@@ -44,7 +44,7 @@ int SceEmailEngine_41E65FEE(SceEmailEngineEvent *event);
 int SceEmailEngine_56D2822B(SceEmailEngineEvent *event);
 void *SceEmailEngine_D4411D62(SceEmailEngineEvent *event);
 int SceEmailEngine_17D538BC(void *payload);
-int SceEmailEngine_CB66C2F0(SceEmailEngineEvent *event);
+const char *SceEmailEngine_CB66C2F0(SceEmailEngineEvent *event);
 int SceEmailEngine_504F4211(SceEmailEngineEvent *event);
 void *SceEmailEngine_6D662F64(SceEmailEngineEvent *event);
 int SceEmailEngine_C98F6B4A(void *stats);

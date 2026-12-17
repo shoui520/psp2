@@ -1,5 +1,6 @@
 #include "PRXMain.h"
 #include "EventResultBase.h"
+#include "EventResult.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/MessageBody.h"
@@ -605,4 +606,29 @@ extern "C" bool SceEmailEngine_504F4211(const EventResultBase *event)
 extern "C" EmailConsoleInfo *SceEmailEngine_6D662F64(const EventResultBase *event)
 {
 	return event->consoleInfo;
+}
+
+extern "C" int SceEmailEngine_8991108E(const MessageListInitResult *result)
+{
+	return result->GetCount();
+}
+
+extern "C" int SceEmailEngine_E7BA9D0D(const MessageListInitResult *result)
+{
+	return result->GetListID();
+}
+
+extern "C" int *SceEmailEngine_5CD803CD(const MessageBufferIDList *result)
+{
+	return result->GetIDs();
+}
+
+extern "C" int SceEmailEngine_BDAD05B0(const MessageBufferIDList *result)
+{
+	return result->GetCount();
+}
+
+extern "C" SceDateTime *SceEmailEngine_19E78D50(const UpdateDateResult *result)
+{
+	return result->GetDate();
 }

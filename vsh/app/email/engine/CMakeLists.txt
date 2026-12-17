@@ -36,6 +36,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
+	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
@@ -63,6 +64,7 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
+	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
@@ -102,6 +104,14 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EmailAccountD2Ev
 	-Wl,--undefined=_ZN15EmailAttachmentC2Ev
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
+	-Wl,--undefined=_ZN16UpdateDateResultC1EP11SceDateTime
+	-Wl,--undefined=_ZN16UpdateDateResultD2Ev
+	-Wl,--undefined=_ZN19MessageBufferIDListC1EPii
+	-Wl,--undefined=_ZN19MessageBufferIDListD2Ev
+	-Wl,--undefined=_ZN21MessageListInitResultC1Ev
+	-Wl,--undefined=_ZN21MessageListInitResultD2Ev
+	-Wl,--undefined=_ZN21MessageListInitResult8SetCountEi
+	-Wl,--undefined=_ZN21MessageListInitResult9SetListIDEi
 	-Wl,--undefined=_ZN15EventResultBaseC1Eii
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiP10IbisObject
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiiiPKcS1_i
