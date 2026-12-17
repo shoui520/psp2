@@ -31,6 +31,28 @@ set(email_unicode
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
 	${email_ces}/SBCS/ISO_646/ASCII.c
+	${email_ces}/SBCS/CP/cp1250.c
+	${email_ces}/SBCS/CP/cp1251.c
+	${email_ces}/SBCS/CP/cp1252.c
+	${email_ces}/SBCS/CP/cp1253.c
+	${email_ces}/SBCS/CP/cp1254.c
+	${email_ces}/SBCS/CP/cp1255.c
+	${email_ces}/SBCS/CP/cp1256.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_1.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_2.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_3.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_4.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_5.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_6.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_7.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_8.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_9.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_10.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_13.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_14.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_15.c
+	${email_ces}/SBCS/ISO_8859/ISO_8859_16.c
+	${email_ces}/SBCS/RFC/KOI8_R.c
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
 	${email_ces}/MBCS/ces_mbcs_context.c
@@ -606,6 +628,28 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17ReceiveClientBaseC2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBaseD2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBase19CreateMessageStatusEPK12EmailMessage
+	-Wl,--undefined=sceCesRefersUcsProfileCp1250
+	-Wl,--undefined=sceCesRefersUcsProfileCp1251
+	-Wl,--undefined=sceCesRefersUcsProfileCp1252
+	-Wl,--undefined=sceCesRefersUcsProfileCp1253
+	-Wl,--undefined=sceCesRefersUcsProfileCp1254
+	-Wl,--undefined=sceCesRefersUcsProfileCp1255
+	-Wl,--undefined=sceCesRefersUcsProfileCp1256
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_1
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_2
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_3
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_4
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_5
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_6
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_7
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_8
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_9
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_10
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_13
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_14
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_15
+	-Wl,--undefined=sceCesRefersUcsProfileIso8859_16
+	-Wl,--undefined=sceCesRefersUcsProfileKoi8R
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText

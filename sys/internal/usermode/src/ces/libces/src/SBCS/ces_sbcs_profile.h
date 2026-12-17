@@ -47,5 +47,27 @@ int sceCesUcs4ToSbc(uint32_t ucs4, const SceCesSbcsUcsProfile *prof, uint8_t *sb
 
 const SceCesSbcsUcsProfile *sceCesRefersUcsProfileAscii(void);
 const SceCesSbcsUcsProfile *sceCesRefersUcsProfileJisX0201Katakana(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1250(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1251(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1252(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1253(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1254(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1255(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileCp1256(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_1(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_2(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_3(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_4(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_5(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_6(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_7(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_8(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_9(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_10(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_13(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_14(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_15(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileIso8859_16(void);
+const SceCesSbcsUcsProfile *sceCesRefersUcsProfileKoi8R(void);
 
 #endif /* _CES_SBCS_PROFILE_H */
