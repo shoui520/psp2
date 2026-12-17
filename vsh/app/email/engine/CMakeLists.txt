@@ -26,4 +26,5 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
-target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3")
+target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+	"${PSP2_SRC}/vsh/paf/include")
