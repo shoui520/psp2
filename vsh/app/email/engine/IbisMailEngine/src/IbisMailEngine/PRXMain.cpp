@@ -1,5 +1,7 @@
 #include "PRXMain.h"
 #include "../Utility/Object.h"
+#include "../../../../common/email_engine_init.h"
+#include <kernel/threadmgr.h>
 #include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
@@ -185,4 +187,51 @@ extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
 extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
 {
 	delete object;
+}
+
+extern "C" SceEmailEngineInitParam *SceEmailEngine_D9BEFA1E(SceEmailEngineInitParam *param)
+{
+	param->taskEnabled = 0;
+	param->receiveEnabled = 0;
+	param->requestEnabled = 0;
+	param->workerEnabled = 0;
+	param->allocator = NULL;
+	param->workDir = "";
+	param->startupSettings[0] = 20000;
+	param->startupSettings[1] = 20000;
+	param->syncMessageCount = 50;
+	param->moreMessageCount = 50;
+	param->maxMessageCount = 1000;
+	param->maxListMessageCount = 1000;
+	param->maxFolderPathLength = 1024;
+	param->maxFolderCount = 100;
+	param->maxFormattedMessageLength = 10000;
+	param->maxAttachmentSize = 0x200000;
+	param->maxCacheSize = 0xa00000;
+	param->defaultThreadName = "SceEmailThread";
+	param->defaultThreadStackSize = 0x50000;
+	param->defaultThreadPriority = SCE_KERNEL_DEFAULT_PRIORITY;
+	param->defaultThreadCpuMask = 0;
+	param->workerThreadName = "SceEmailThread";
+	param->workerThreadStackSize = 0x50000;
+	param->workerThreadPriority = SCE_KERNEL_DEFAULT_PRIORITY;
+	param->workerThreadCpuMask = 0;
+	param->requestThreadName = "SceEmailThread";
+	param->requestThreadStackSize = 0x50000;
+	param->requestThreadPriority = SCE_KERNEL_DEFAULT_PRIORITY;
+	param->requestThreadCpuMask = 0;
+	param->receiveThreadName = "SceEmailThread";
+	param->receiveThreadStackSize = 0x50000;
+	param->receiveThreadPriority = SCE_KERNEL_DEFAULT_PRIORITY;
+	param->receiveThreadCpuMask = 0;
+	param->taskThreadName = "SceEmailThread";
+	param->taskThreadStackSize = 0x50000;
+	param->taskThreadPriority = SCE_KERNEL_DEFAULT_PRIORITY;
+	param->taskThreadCpuMask = 0;
+	return param;
+}
+
+extern "C" SceEmailEngineInitParam *SceEmailEngine_97BD03BB(SceEmailEngineInitParam *param)
+{
+	return SceEmailEngine_D9BEFA1E(param);
 }

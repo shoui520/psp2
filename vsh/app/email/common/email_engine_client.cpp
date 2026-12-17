@@ -3,6 +3,7 @@
  * console information counter reporting (shared by SceEmailBg and SceEmail).
  */
 #include "email_engine_client.h"
+#include "email_engine_init.h"
 
 #include <stddef.h>
 #include <scetypes.h>
@@ -14,51 +15,9 @@ struct SceEmailEngineEvent {
 	virtual ~SceEmailEngineEvent() {}
 };
 
-struct SceEmailEngineInitParam {
-	paf::memory::HeapAllocator *allocator;
-	const char *workDir;
-	SceUInt32 reserved08;
-	SceUInt32 reserved0c;
-	SceUInt32 syncMessageCount;	/* engine default 50 */
-	SceUInt32 moreMessageCount;	/* RequestMoreMessageList fetch step */
-	SceUInt32 maxMessageCount;	/* bound to :MaxMessageCount */
-	SceUInt32 maxListMessageCount;	/* cap RequestMoreMessageList keeps */
-	SceUInt32 reserved20;
-	SceUInt32 reserved24;
-	SceUInt32 reserved28;
-	SceUInt32 reserved2c;
-	SceUInt32 maxCacheSize;
-	const char *defaultThreadName;
-	SceSize defaultThreadStackSize;
-	SceInt32 defaultThreadPriority;
-	SceInt32 defaultThreadCpuMask;
-	SceUInt8 workerEnabled;
-	const char *workerThreadName;
-	SceSize workerThreadStackSize;
-	SceInt32 workerThreadPriority;
-	SceInt32 workerThreadCpuMask;
-	SceUInt8 requestEnabled;
-	const char *requestThreadName;
-	SceSize requestThreadStackSize;
-	SceInt32 requestThreadPriority;
-	SceInt32 requestThreadCpuMask;
-	SceUInt8 receiveEnabled;
-	const char *receiveThreadName;
-	SceSize receiveThreadStackSize;
-	SceInt32 receiveThreadPriority;
-	SceInt32 receiveThreadCpuMask;
-	SceUInt8 taskEnabled;
-	const char *taskThreadName;
-	SceSize taskThreadStackSize;
-	SceInt32 taskThreadPriority;
-	SceInt32 taskThreadCpuMask;
-};
-
 struct SceEmailEngineCore;
 
 extern "C" {
-void SceEmailEngine_D9BEFA1E(SceEmailEngineInitParam *param, const char *workDir,
-			     int basePriority, SceSize size);
 int SceEmailEngine_B5D1D32D(const SceEmailEngineInitParam *param);
 int SceEmailEngine_15922ECF(void);
 SceEmailEngineCore *SceEmailEngine_2163858E(void);
@@ -324,7 +283,7 @@ int EmailEngineClient::Initialize(paf::memory::HeapAllocator *heap, const char *
 				  int basePriority, SceInt32 cpuMask, bool syncConsoleInfo)
 {
 	SceEmailEngineInitParam param;
-	SceEmailEngine_D9BEFA1E(&param, workDir, basePriority, 184);
+	SceEmailEngine_D9BEFA1E(&param);
 	param.allocator = heap;
 	param.workDir = workDir;
 	param.syncMessageCount = 25;
