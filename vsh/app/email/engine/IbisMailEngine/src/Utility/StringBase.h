@@ -14,6 +14,7 @@ public:
 	void Append(const char *text, int length = -1);
 	char *GetBuffer();
 	const char *GetString() const;
+	int GetLength() const { return m_length; }
 	unsigned int GetHashCode() const;
 	bool operator==(const StringBase &other) const;
 	char CharAt(int index) const;

@@ -3,7 +3,18 @@
 #include "EventResult.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
+#include "../Data/BaseSetting.h"
+#include "../Data/DraftMessage.h"
+#include "../Data/Folder.h"
+#include "../Data/Message.h"
 #include "../Data/MessageBody.h"
+#include "../Data/MessagePart.h"
+#include "../Data/MessagePartInfo.h"
+#include "../Data/MessageStatus.h"
+#include "../Data/ServerCheckResult.h"
+#include "../Data/SmtpInfo.h"
+#include "../Utility/Integer.h"
+#include "../Utility/List.h"
 #include "../Utility/Object.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
@@ -631,4 +642,660 @@ extern "C" int SceEmailEngine_BDAD05B0(const MessageBufferIDList *result)
 extern "C" SceDateTime *SceEmailEngine_19E78D50(const UpdateDateResult *result)
 {
 	return result->GetDate();
+}
+
+StringBase *g_emailWorkDir = NULL;
+
+extern "C" IbisList *SceEmailEngine_6E5EB135()
+{
+	IbisVector *vector = new IbisVector();
+	return new IbisList(vector);
+}
+
+extern "C" EmailDraftMessage *SceEmailEngine_8988D476()
+{
+	return new EmailDraftMessage();
+}
+
+extern "C" EmailSmtpInfo *SceEmailEngine_C9D460A2()
+{
+	return new EmailSmtpInfo();
+}
+
+extern "C" EmailBaseSetting *SceEmailEngine_35DD41BB()
+{
+	return new EmailBaseSetting();
+}
+
+extern "C" int SceEmailEngine_7610EB81(const ReceiveProgressResult *result)
+{
+	return result->GetCurrent();
+}
+
+extern "C" int SceEmailEngine_244648E1(const ReceiveProgressResult *result)
+{
+	return result->GetTotal();
+}
+
+extern "C" int SceEmailEngine_4B98CC5D(const ReceiveProgressResult *result)
+{
+	return result->GetPhase();
+}
+
+extern "C" int SceEmailEngine_4B6743CB(const SendProgressResult *result)
+{
+	return result->GetCurrent();
+}
+
+extern "C" int SceEmailEngine_14609790(const SendProgressResult *result)
+{
+	return result->GetTotal();
+}
+
+extern "C" int SceEmailEngine_03F8512B(const SendProgressResult *result)
+{
+	return result->GetPhase();
+}
+
+extern "C" int SceEmailEngine_74D6828B(const EmailFolder *folder)
+{
+	return folder->accountId;
+}
+
+extern "C" int SceEmailEngine_1C311182(const EmailFolder *folder)
+{
+	return folder->folderId;
+}
+
+extern "C" const char *SceEmailEngine_8B356843(const EmailFolder *folder)
+{
+	return folder->folderName ? folder->folderName->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_47F9CB99(const EmailFolder *folder)
+{
+	return folder->delimiter ? folder->delimiter->GetString() : NULL;
+}
+
+extern "C" int SceEmailEngine_D5465A42(const EmailFolder *folder)
+{
+	return folder->parentId;
+}
+
+extern "C" const char *SceEmailEngine_AADA1832(const EmailFolder *folder)
+{
+	return folder->serverPath ? folder->serverPath->GetString() : NULL;
+}
+
+extern "C" int SceEmailEngine_590B41AF(const EmailFolder *folder)
+{
+	return folder->messageCount;
+}
+
+extern "C" int SceEmailEngine_43EFFE97(const EmailFolder *folder)
+{
+	return folder->unreadCount;
+}
+
+extern "C" int SceEmailEngine_0B1CF007(const EmailFolder *folder)
+{
+	return folder->flags;
+}
+
+extern "C" int SceEmailEngine_6E23D0F6(const EmailFolder *folder)
+{
+	return folder->flags & 1;
+}
+
+extern "C" bool SceEmailEngine_400DEE9A(const EmailFolder *folder)
+{
+	return (folder->flags & 2) != 0;
+}
+
+extern "C" int SceEmailEngine_17D538BC(const IbisInteger *integer)
+{
+	return integer->value;
+}
+
+extern "C" int SceEmailEngine_0E3C96C1(const IbisList *list)
+{
+	return list->GetCount();
+}
+
+extern "C" IbisObject *SceEmailEngine_4C3B10C4(const IbisList *list, int index)
+{
+	return list->GetAt(index);
+}
+
+extern "C" void SceEmailEngine_68114F8C(IbisList *list, IbisObject *item)
+{
+	list->Add(item);
+}
+
+extern "C" void SceEmailEngine_24109EF5(IbisList *list, int index)
+{
+	list->RemoveAt(index);
+}
+
+extern "C" int SceEmailEngine_ECCBBB02(const EmailMessagePartInfo *info)
+{
+	return info->accountId;
+}
+
+extern "C" int SceEmailEngine_75307546(const EmailMessagePartInfo *info)
+{
+	return info->folderId;
+}
+
+extern "C" int SceEmailEngine_45F97ED8(const EmailMessagePartInfo *info)
+{
+	return info->messageId;
+}
+
+extern "C" int SceEmailEngine_0A5163BD(const EmailMessagePartInfo *info)
+{
+	return info->partId;
+}
+
+extern "C" IbisObject *SceEmailEngine_DAD41171(const EmailMessagePartInfo *info)
+{
+	return info->payload;
+}
+
+extern "C" int SceEmailEngine_1F29019A(const EmailMessageStatus *status)
+{
+	return status->accountId;
+}
+
+extern "C" int SceEmailEngine_B1DEA7C2(const EmailMessageStatus *status)
+{
+	return status->folderId;
+}
+
+extern "C" int SceEmailEngine_5272681C(const EmailMessageStatus *status)
+{
+	return status->messageId;
+}
+
+extern "C" bool SceEmailEngine_84BC6B35(const EmailMessageStatus *status)
+{
+	return (status->flags & 1) ? true : false;
+}
+
+extern "C" StringBase *SceEmailEngine_4429D098(const EmailDraftMessage *draft)
+{
+	return draft->to;
+}
+
+extern "C" void SceEmailEngine_AEF70163(EmailDraftMessage *draft, const char *value)
+{
+	if (draft->to) {
+		delete draft->to;
+		draft->to = NULL;
+	}
+	draft->to = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_3B89D1F3(const EmailDraftMessage *draft)
+{
+	return draft->cc;
+}
+
+extern "C" void SceEmailEngine_D81F5612(EmailDraftMessage *draft, const char *value)
+{
+	if (draft->cc) {
+		delete draft->cc;
+		draft->cc = NULL;
+	}
+	draft->cc = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_43E6D761(const EmailDraftMessage *draft)
+{
+	return draft->bcc;
+}
+
+extern "C" void SceEmailEngine_626D8CE9(EmailDraftMessage *draft, const char *value)
+{
+	if (draft->bcc) {
+		delete draft->bcc;
+		draft->bcc = NULL;
+	}
+	draft->bcc = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_482CB854(const EmailDraftMessage *draft)
+{
+	return draft->subject;
+}
+
+extern "C" void SceEmailEngine_006B1246(EmailDraftMessage *draft, const char *value)
+{
+	if (draft->subject) {
+		delete draft->subject;
+		draft->subject = NULL;
+	}
+	draft->subject = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_FB742FE1(const EmailDraftMessage *draft)
+{
+	return draft->body;
+}
+
+extern "C" void SceEmailEngine_561A3905(EmailDraftMessage *draft, const char *value)
+{
+	if (draft->body) {
+		delete draft->body;
+		draft->body = NULL;
+	}
+	draft->body = new StringBase(value);
+}
+
+extern "C" IbisList *SceEmailEngine_8054EA5E(const EmailDraftMessage *draft)
+{
+	return draft->accounts;
+}
+
+extern "C" void SceEmailEngine_76695D5B(EmailDraftMessage *draft, const IbisList *accounts)
+{
+	draft->SetAccounts(accounts);
+}
+
+extern "C" int SceEmailEngine_B629A66C(const EmailDraftMessage *draft)
+{
+	return draft->flags;
+}
+
+extern "C" void SceEmailEngine_337910A0(EmailDraftMessage *draft, int value)
+{
+	draft->flags = value;
+}
+
+extern "C" IbisList *SceEmailEngine_6438F4A9(const EmailDraftMessage *draft)
+{
+	return draft->attachments;
+}
+
+extern "C" void SceEmailEngine_B9983E8D(EmailDraftMessage *draft, const IbisList *attachments)
+{
+	draft->SetAttachments(attachments);
+}
+
+extern "C" int SceEmailEngine_C75ACB68(const EmailDraftMessage *draft)
+{
+	return draft->accountId;
+}
+
+extern "C" void SceEmailEngine_FACC67AC(EmailDraftMessage *draft, int value)
+{
+	draft->accountId = value;
+}
+
+extern "C" int SceEmailEngine_B2EBD24A(const EmailDraftMessage *draft)
+{
+	return draft->messageId;
+}
+
+extern "C" void SceEmailEngine_6BD44F0D(EmailDraftMessage *draft, int value)
+{
+	draft->messageId = value;
+}
+
+extern "C" int SceEmailEngine_C7112777(const EmailMessage *message)
+{
+	return message->accountId;
+}
+
+extern "C" int SceEmailEngine_87E99CEC(const EmailMessage *message)
+{
+	return message->folderId;
+}
+
+extern "C" int SceEmailEngine_6F257A67(const EmailMessage *message)
+{
+	return message->messageId;
+}
+
+extern "C" const char *SceEmailEngine_8C99B5D3(const EmailMessage *message)
+{
+	return message->fromAddress ? message->fromAddress->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_FD3513E8(const EmailMessage *message)
+{
+	return message->toAddress ? message->toAddress->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_984F5FC0(const EmailMessage *message)
+{
+	return message->ccAddress ? message->ccAddress->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_A8830CAC(const EmailMessage *message)
+{
+	return message->bccAddress ? message->bccAddress->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_C407D626(const EmailMessage *message)
+{
+	return message->replyToAddress ? message->replyToAddress->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_FF9A39CB(const EmailMessage *message)
+{
+	return message->subject ? message->subject->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_B5B97F93(const EmailMessage *message)
+{
+	return message->dateHeader ? message->dateHeader->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_D22628E2(const EmailMessage *message)
+{
+	return message->receivedDate ? message->receivedDate->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_E7B63B4C(const EmailMessage *message)
+{
+	return message->references ? message->references->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_5A661B26(const EmailMessage *message)
+{
+	return message->preview ? message->preview->GetString() : NULL;
+}
+
+extern "C" int SceEmailEngine_8767E9A4(const EmailMessage *message)
+{
+	return message->size;
+}
+
+extern "C" const char *SceEmailEngine_66AB6F74(const EmailMessage *message)
+{
+	return message->charset ? message->charset->GetString() : NULL;
+}
+
+extern "C" int SceEmailEngine_D9C993DF(const EmailMessage *message)
+{
+	return message->attachCount;
+}
+
+extern "C" int SceEmailEngine_7FFCAF41(const EmailMessage *message)
+{
+	return message->flags;
+}
+
+extern "C" int SceEmailEngine_257F6E66(const EmailMessage *message)
+{
+	return message->flags & 1;
+}
+
+extern "C" bool SceEmailEngine_A9C5470B(const EmailMessage *message)
+{
+	return (message->flags & 2) != 0;
+}
+
+extern "C" bool SceEmailEngine_B436B4DB(const EmailMessage *message)
+{
+	return (message->flags & 4) != 0;
+}
+
+extern "C" bool SceEmailEngine_4FDE1EE2(const EmailMessage *message)
+{
+	return (message->flags & 8) != 0;
+}
+
+extern "C" bool SceEmailEngine_FAE8BE07(const EmailMessage *message)
+{
+	return (message->flags & 0x10) != 0;
+}
+
+extern "C" bool SceEmailEngine_85852D44(const EmailMessage *message)
+{
+	return (message->flags & 0x20) != 0;
+}
+
+extern "C" bool SceEmailEngine_49A5BBB1(const EmailMessage *message)
+{
+	return (message->flags & 0x40) != 0;
+}
+
+extern "C" bool SceEmailEngine_4FC17C22(const EmailMessage *message)
+{
+	return (message->flags & 0x80) != 0;
+}
+
+extern "C" bool SceEmailEngine_004CABC9(const EmailMessage *message)
+{
+	return (message->flags & 0x100) != 0;
+}
+
+extern "C" int SceEmailEngine_5CE160BC(const EmailMessage *message)
+{
+	switch (message->receiveStatus) {
+	case 1:
+		return 1;
+	case -1:
+		return -1;
+	case -3:
+		return -3;
+	default:
+		return 1;
+	}
+}
+
+extern "C" const char *SceEmailEngine_54E2677C(EmailMessage *message)
+{
+	message->EnsureMhtmlPath();
+	return message->mhtmlPath ? message->mhtmlPath->GetString() : NULL;
+}
+
+extern "C" int SceEmailEngine_00EB5866(const EmailMessage *message)
+{
+	return message->extraFlag;
+}
+
+extern "C" int SceEmailEngine_104D7544(const EmailMessagePart *part)
+{
+	return part->accountId;
+}
+
+extern "C" int SceEmailEngine_69DB5835(const EmailMessagePart *part)
+{
+	return part->folderId;
+}
+
+extern "C" int SceEmailEngine_10A83AAB(const EmailMessagePart *part)
+{
+	return part->messageId;
+}
+
+extern "C" int SceEmailEngine_8D5DEFCC(const EmailMessagePart *part)
+{
+	return part->partId;
+}
+
+extern "C" int SceEmailEngine_E3DDA3D6(const EmailMessagePart *part)
+{
+	return part->size;
+}
+
+extern "C" const char *SceEmailEngine_D4EAEDFE(const EmailMessagePart *part)
+{
+	return part->contentType->GetString();
+}
+
+extern "C" const char *SceEmailEngine_544C4FC1(const EmailMessagePart *part)
+{
+	return part->charset->GetString();
+}
+
+extern "C" const char *SceEmailEngine_B9670DE6(const EmailMessagePart *part)
+{
+	return part->fileName->GetString();
+}
+
+extern "C" const char *SceEmailEngine_5FC7300D(const EmailMessagePart *part)
+{
+	return part->filePath->GetString();
+}
+
+extern "C" int SceEmailEngine_44FBCC00(const EmailMessagePart *part)
+{
+	switch (part->downloadStatus) {
+	case 1:
+		return 1;
+	case -1:
+		return -1;
+	case -2:
+		return -2;
+	case -3:
+		return -3;
+	default:
+		return 0;
+	}
+}
+
+extern "C" const char *SceEmailEngine_7E33F351(const EmailMessagePart *part)
+{
+	return part->contentId->GetString();
+}
+
+extern "C" int SceEmailEngine_BDE3C3C6(const EmailServerCheckResult *result)
+{
+	return result->sslType;
+}
+
+extern "C" int SceEmailEngine_E35461B2(const EmailServerCheckResult *result)
+{
+	return result->authType;
+}
+
+extern "C" int SceEmailEngine_A1CE5306(const EmailBaseSetting *setting)
+{
+	return setting->autoFetchInterval;
+}
+
+extern "C" int SceEmailEngine_2CAB4860(const EmailBaseSetting *setting)
+{
+	return setting->bccMe;
+}
+
+extern "C" int SceEmailEngine_63D5F9A1(const EmailBaseSetting *setting)
+{
+	return setting->viewOrder;
+}
+
+extern "C" int SceEmailEngine_214CBCE8(const EmailBaseSetting *setting)
+{
+	return setting->unreadCountDisplay;
+}
+
+extern "C" int SceEmailEngine_5FFB10EA(const EmailSmtpInfo *info)
+{
+	return info->smtpId;
+}
+
+extern "C" void SceEmailEngine_62BB1463(EmailSmtpInfo *info, int value)
+{
+	info->smtpId = value;
+}
+
+extern "C" StringBase *SceEmailEngine_3C5B6EDE(const EmailSmtpInfo *info)
+{
+	return info->hostName;
+}
+
+extern "C" void SceEmailEngine_AD85D1D6(EmailSmtpInfo *info, const char *value)
+{
+	if (info->hostName) {
+		delete info->hostName;
+		info->hostName = NULL;
+	}
+	info->hostName = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_9A5052AB(const EmailSmtpInfo *info)
+{
+	return info->userId;
+}
+
+extern "C" void SceEmailEngine_82E55FDC(EmailSmtpInfo *info, const char *value)
+{
+	if (info->userId) {
+		delete info->userId;
+		info->userId = NULL;
+	}
+	info->userId = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_64D0F044(const EmailSmtpInfo *info)
+{
+	return info->password;
+}
+
+extern "C" void SceEmailEngine_8E928334(EmailSmtpInfo *info, const char *value)
+{
+	if (info->password) {
+		delete info->password;
+		info->password = NULL;
+	}
+	info->password = new StringBase(value);
+}
+
+extern "C" int SceEmailEngine_C322E3E1(const EmailSmtpInfo *info)
+{
+	return info->port;
+}
+
+extern "C" void SceEmailEngine_121374D2(EmailSmtpInfo *info, int value)
+{
+	info->port = value;
+}
+
+extern "C" int SceEmailEngine_A377D285(const EmailSmtpInfo *info)
+{
+	return info->useSSL;
+}
+
+extern "C" void SceEmailEngine_C37EBA8D(EmailSmtpInfo *info, int value)
+{
+	switch (value) {
+	case 0:
+	case 1:
+	case 2:
+		info->useSSL = value;
+		break;
+	default:
+		info->useSSL = -1;
+		break;
+	}
+}
+
+extern "C" int SceEmailEngine_A502374C(const EmailSmtpInfo *info)
+{
+	return info->authType;
+}
+
+extern "C" void SceEmailEngine_8F7E0375(EmailSmtpInfo *info, int value)
+{
+	switch (value) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 5:
+		info->authType = value;
+		break;
+	default:
+		info->authType = -1;
+		break;
+	}
+}
+
+extern "C" int SceEmailEngine_812E7ADA(const StringBase *strObj)
+{
+	return strObj->GetLength();
 }

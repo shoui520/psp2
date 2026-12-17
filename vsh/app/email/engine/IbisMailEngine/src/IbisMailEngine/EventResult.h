@@ -38,3 +38,29 @@ private:
 	int m_count;
 	int m_listId;
 };
+
+class ReceiveProgressResult : public IbisObject {
+public:
+	virtual ~ReceiveProgressResult();
+	int GetCurrent() const;
+	int GetTotal() const;
+	int GetPhase() const;
+
+private:
+	int m_current;
+	int m_total;
+	int m_phase;
+};
+
+class SendProgressResult : public IbisObject {
+public:
+	virtual ~SendProgressResult();
+	int GetCurrent() const;
+	int GetTotal() const;
+	int GetPhase() const;
+
+private:
+	int m_current;
+	int m_total;
+	int m_phase;
+};

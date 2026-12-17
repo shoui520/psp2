@@ -25,13 +25,13 @@ SceEmailEngine:
         - SceEmailEngine_0A5163BD: 0x0A5163BD
         - SceEmailEngine_0B1CF007: 0x0B1CF007
         - SceEmailEngine_0C32AA66: 0x0C32AA66
-        - SceEmailEngine_0DDE384D: 0x0DDE384D
+        - _ZN23SceEmailMessagePartInfoD2Ev: 0x0DDE384D
         - SceEmailEngine_0E3C96C1: 0x0E3C96C1
-        - SceEmailEngine_0FB7D5E8: 0x0FB7D5E8
+        - _ZN21SceEmailMessageStatusD2Ev: 0x0FB7D5E8
         - SceEmailEngine_104D7544: 0x104D7544
         - SceEmailEngine_10A83AAB: 0x10A83AAB
         - SceEmailEngine_121374D2: 0x121374D2
-        - SceEmailEngine_12ADE0C3: 0x12ADE0C3
+        - _ZN25SceEmailServerCheckResultD2Ev: 0x12ADE0C3
         - SceEmailEngine_13CF9623: 0x13CF9623
         - SceEmailEngine_14609790: 0x14609790
         - SceEmailEngine_15922ECF: 0x15922ECF
@@ -43,7 +43,7 @@ SceEmailEngine:
         - _ZN18SceEmailAttachmentC1Ev: 0x1ADE394F
         - SceEmailEngine_1C1DC6D1: 0x1C1DC6D1
         - SceEmailEngine_1C311182: 0x1C311182
-        - SceEmailEngine_1D62246A: 0x1D62246A
+        - _ZN16SceEmailSmtpInfoD2Ev: 0x1D62246A
         - SceEmailEngine_1E92D1EA: 0x1E92D1EA
         - SceEmailEngine_1F29019A: 0x1F29019A
         - SceEmailEngine_214CBCE8: 0x214CBCE8
@@ -51,19 +51,19 @@ SceEmailEngine:
         - _ZN15SceEmailAccountD0Ev: 0x217FB53A
         - SceEmailEngine_23EE303F: 0x23EE303F
         - SceEmailEngine_24109EF5: 0x24109EF5
-        - SceEmailEngine_241770B2: 0x241770B2
+        - _ZN19SceEmailBaseSettingD0Ev: 0x241770B2
         - SceEmailEngine_244648E1: 0x244648E1
         - SceEmailEngine_246C1BD5: 0x246C1BD5
         - SceEmailEngine_257F6E66: 0x257F6E66
         - SceEmailEngine_2657D93F: 0x2657D93F
         - SceEmailEngine_27797A30: 0x27797A30
-        - SceEmailEngine_2AEFA636: 0x2AEFA636
+        - _ZN15SceEmailIntegerD2Ev: 0x2AEFA636
         - _ZN24SceEmailUpdateDateResultD1Ev: 0x2B375662
         - SceEmailEngine_2CAB4860: 0x2CAB4860
         - _ZN15SceEmailAccountD1Ev: 0x2DCF62D3
-        - SceEmailEngine_2DD0FE2E: 0x2DD0FE2E
+        - _ZN23SceEmailMessagePartInfoD1Ev: 0x2DD0FE2E
         - SceEmailEngine_2E77130B: 0x2E77130B
-        - SceEmailEngine_3020F2A4: 0x3020F2A4
+        - _ZN12SceEmailListD2Ev: 0x3020F2A4
         - SceEmailEngine_30C55F0D: 0x30C55F0D
         - SceEmailEngine_315EA608: 0x315EA608
         - SceEmailEngine_31E1EB7E: 0x31E1EB7E
@@ -72,13 +72,13 @@ SceEmailEngine:
         - SceEmailEngine_350598E0: 0x350598E0
         - SceEmailEngine_35BA5B04: 0x35BA5B04
         - SceEmailEngine_35DD41BB: 0x35DD41BB
-        - SceEmailEngine_37760A24: 0x37760A24
+        - _ZN16SceEmailSmtpInfoD1Ev: 0x37760A24
         - SceEmailEngine_389EFB83: 0x389EFB83
-        - SceEmailEngine_39EDFC4C: 0x39EDFC4C
+        - _ZN15SceEmailMessageD0Ev: 0x39EDFC4C
         - SceEmailEngine_3B89D1F3: 0x3B89D1F3
         - SceEmailEngine_3C529DB1: 0x3C529DB1
         - SceEmailEngine_3C5B6EDE: 0x3C5B6EDE
-        - SceEmailEngine_3E444910: 0x3E444910
+        - _ZN14SceEmailStringD1Ev: 0x3E444910
         - SceEmailEngine_3EDE583A: 0x3EDE583A
         - SceEmailEngine_400DEE9A: 0x400DEE9A
         - SceEmailEngine_41E65FEE: 0x41E65FEE
@@ -86,7 +86,7 @@ SceEmailEngine:
         - SceEmailEngine_42C394E5: 0x42C394E5
         - SceEmailEngine_43E6D761: 0x43E6D761
         - SceEmailEngine_43EFFE97: 0x43EFFE97
-        - SceEmailEngine_43F9CE1A: 0x43F9CE1A
+        - _ZN19SceEmailBaseSettingD2Ev: 0x43F9CE1A
         - SceEmailEngine_4429D098: 0x4429D098
         - SceEmailEngine_44FBCC00: 0x44FBCC00
         - SceEmailEngine_450ED2B6: 0x450ED2B6
@@ -94,7 +94,7 @@ SceEmailEngine:
         - SceEmailEngine_4772C441: 0x4772C441
         - SceEmailEngine_47F9CB99: 0x47F9CB99
         - SceEmailEngine_480C79A1: 0x480C79A1
-        - SceEmailEngine_480E5B3A: 0x480E5B3A
+        - _ZN23SceEmailMessagePartInfoD0Ev: 0x480E5B3A
         - SceEmailEngine_482CB854: 0x482CB854
         - SceEmailEngine_48F0095D: 0x48F0095D
         - SceEmailEngine_49A5BBB1: 0x49A5BBB1
@@ -116,20 +116,20 @@ SceEmailEngine:
         - SceEmailEngine_5306EEA4: 0x5306EEA4
         - SceEmailEngine_544C4FC1: 0x544C4FC1
         - SceEmailEngine_54E2677C: 0x54E2677C
-        - SceEmailEngine_5528B26F: 0x5528B26F
+        - _ZN19SceEmailMessagePartD1Ev: 0x5528B26F
         - SceEmailEngine_561A3905: 0x561A3905
-        - SceEmailEngine_56719901: 0x56719901
+        - _ZN15SceEmailMessageD2Ev: 0x56719901
         - SceEmailEngine_56C70B77: 0x56C70B77
         - SceEmailEngine_56D2822B: 0x56D2822B
         - SceEmailEngine_5720A113: 0x5720A113
         - SceEmailEngine_572322F2: 0x572322F2
-        - SceEmailEngine_57F68D7E: 0x57F68D7E
+        - _ZN26SceEmailSendProgressResultD1Ev: 0x57F68D7E
         - SceEmailEngine_590B41AF: 0x590B41AF
         - SceEmailEngine_59C58A43: 0x59C58A43
         - SceEmailEngine_59FC55AD: 0x59FC55AD
         - SceEmailEngine_5A57CCE4: 0x5A57CCE4
         - SceEmailEngine_5A661B26: 0x5A661B26
-        - SceEmailEngine_5ABDAF24: 0x5ABDAF24
+        - _ZN25SceEmailServerCheckResultD1Ev: 0x5ABDAF24
         - SceEmailEngine_5CD803CD: 0x5CD803CD
         - SceEmailEngine_5CE160BC: 0x5CE160BC
         - SceEmailEngine_5D97FFED: 0x5D97FFED
@@ -137,7 +137,7 @@ SceEmailEngine:
         - SceEmailEngine_5FC7300D: 0x5FC7300D
         - SceEmailEngine_5FCE13FC: 0x5FCE13FC
         - SceEmailEngine_5FFB10EA: 0x5FFB10EA
-        - SceEmailEngine_601FD68C: 0x601FD68C
+        - _ZN29SceEmailReceiveProgressResultD1Ev: 0x601FD68C
         - SceEmailEngine_621D8498: 0x621D8498
         - SceEmailEngine_626D8CE9: 0x626D8CE9
         - SceEmailEngine_62BB1463: 0x62BB1463
@@ -160,10 +160,10 @@ SceEmailEngine:
         - SceEmailEngine_6D9F320E: 0x6D9F320E
         - SceEmailEngine_6E23D0F6: 0x6E23D0F6
         - SceEmailEngine_6E5EB135: 0x6E5EB135
-        - SceEmailEngine_6EAB3752: 0x6EAB3752
+        - _ZN15SceEmailMessageD1Ev: 0x6EAB3752
         - SceEmailEngine_6F257A67: 0x6F257A67
         - SceEmailEngine_6F69965F: 0x6F69965F
-        - SceEmailEngine_72593196: 0x72593196
+        - _ZN14SceEmailStringD0Ev: 0x72593196
         - SceEmailEngine_74D6828B: 0x74D6828B
         - SceEmailEngine_75307546: 0x75307546
         - _ZN24SceEmailUpdateDateResultD2Ev: 0x75360AE2
@@ -171,13 +171,13 @@ SceEmailEngine:
         - SceEmailEngine_7610EB81: 0x7610EB81
         - SceEmailEngine_76695D5B: 0x76695D5B
         - SceEmailEngine_7B49E9B5: 0x7B49E9B5
-        - SceEmailEngine_7BC53F9E: 0x7BC53F9E
-        - SceEmailEngine_7BD079F1: 0x7BD079F1
+        - _ZN14SceEmailFolderD1Ev: 0x7BC53F9E
+        - _ZN14SceEmailFolderD2Ev: 0x7BD079F1
         - SceEmailEngine_7CA1A435: 0x7CA1A435
         - SceEmailEngine_7D21729E: 0x7D21729E
         - SceEmailEngine_7E1B659F: 0x7E1B659F
         - SceEmailEngine_7E33F351: 0x7E33F351
-        - SceEmailEngine_7E7F7FDA: 0x7E7F7FDA
+        - _ZN19SceEmailBaseSettingD1Ev: 0x7E7F7FDA
         - SceEmailEngine_7E9080E8: 0x7E9080E8
         - SceEmailEngine_7EF99AC1: 0x7EF99AC1
         - SceEmailEngine_7FBE4D9B: 0x7FBE4D9B
@@ -206,22 +206,22 @@ SceEmailEngine:
         - SceEmailEngine_8D7D8D85: 0x8D7D8D85
         - SceEmailEngine_8E928334: 0x8E928334
         - SceEmailEngine_8F7E0375: 0x8F7E0375
-        - SceEmailEngine_8FD1FF3B: 0x8FD1FF3B
+        - _ZN29SceEmailReceiveProgressResultD0Ev: 0x8FD1FF3B
         - _ZN27SceEmailMessageBufferIDListD0Ev: 0x90626240
         - SceEmailEngine_92636820: 0x92636820
         - SceEmailEngine_9399EA3F: 0x9399EA3F
-        - SceEmailEngine_95F9D6B2: 0x95F9D6B2
+        - _ZN20SceEmailDraftMessageD0Ev: 0x95F9D6B2
         - SceEmailEngine_972944A5: 0x972944A5
         - SceEmailEngine_97BD03BB: 0x97BD03BB
         - SceEmailEngine_984F5FC0: 0x984F5FC0
         - SceEmailEngine_9A5052AB: 0x9A5052AB
         - SceEmailEngine_9B7497D2: 0x9B7497D2
         - _ZN29SceEmailMessageListInitResultD0Ev: 0x9DD7512F
-        - SceEmailEngine_9F1D0AAB: 0x9F1D0AAB
-        - SceEmailEngine_9F9CD11C: 0x9F9CD11C
+        - _ZN14SceEmailFolderD0Ev: 0x9F1D0AAB
+        - _ZN19SceEmailMessagePartD0Ev: 0x9F9CD11C
         - SceEmailEngine_A1CE5306: 0xA1CE5306
         - SceEmailEngine_A377D285: 0xA377D285
-        - SceEmailEngine_A3DB8385: 0xA3DB8385
+        - _ZN15SceEmailIntegerD1Ev: 0xA3DB8385
         - SceEmailEngine_A4A71F4D: 0xA4A71F4D
         - SceEmailEngine_A502374C: 0xA502374C
         - SceEmailEngine_A51A5C80: 0xA51A5C80
@@ -232,10 +232,10 @@ SceEmailEngine:
         - SceEmailEngine_AADA1832: 0xAADA1832
         - _ZN24SceEmailUpdateDateResultD0Ev: 0xAC691FBA
         - SceEmailEngine_AD85D1D6: 0xAD85D1D6
-        - SceEmailEngine_AEBAF700: 0xAEBAF700
+        - _ZN12SceEmailListD1Ev: 0xAEBAF700
         - SceEmailEngine_AEF70163: 0xAEF70163
-        - SceEmailEngine_AFC222E5: 0xAFC222E5
-        - SceEmailEngine_B00491E1: 0xB00491E1
+        - _ZN21SceEmailMessageStatusD0Ev: 0xAFC222E5
+        - _ZN29SceEmailReceiveProgressResultD2Ev: 0xB00491E1
         - SceEmailEngine_B1CED422: 0xB1CED422
         - SceEmailEngine_B1DEA7C2: 0xB1DEA7C2
         - SceEmailEngine_B2EBD24A: 0xB2EBD24A
@@ -246,7 +246,7 @@ SceEmailEngine:
         - SceEmailEngine_B5D1D32D: 0xB5D1D32D
         - SceEmailEngine_B629A66C: 0xB629A66C
         - SceEmailEngine_B8052939: 0xB8052939
-        - SceEmailEngine_B8784661: 0xB8784661
+        - _ZN15SceEmailIntegerD0Ev: 0xB8784661
         - SceEmailEngine_B9670DE6: 0xB9670DE6
         - SceEmailEngine_B9983E8D: 0xB9983E8D
         - SceEmailEngine_BBE17130: 0xBBE17130
@@ -258,13 +258,13 @@ SceEmailEngine:
         - SceEmailEngine_BE440F9F: 0xBE440F9F
         - SceEmailEngine_BF317049: 0xBF317049
         - SceEmailEngine_C061ED3C: 0xC061ED3C
-        - SceEmailEngine_C2972D9E: 0xC2972D9E
-        - SceEmailEngine_C304E451: 0xC304E451
+        - _ZN21SceEmailMessageStatusD1Ev: 0xC2972D9E
+        - _ZN16SceEmailSmtpInfoD0Ev: 0xC304E451
         - SceEmailEngine_C322E3E1: 0xC322E3E1
         - SceEmailEngine_C37EBA8D: 0xC37EBA8D
         - SceEmailEngine_C3F0A31F: 0xC3F0A31F
         - SceEmailEngine_C407D626: 0xC407D626
-        - SceEmailEngine_C6011694: 0xC6011694
+        - _ZN26SceEmailSendProgressResultD0Ev: 0xC6011694
         - SceEmailEngine_C607AA19: 0xC607AA19
         - SceEmailEngine_C61CD202: 0xC61CD202
         - SceEmailEngine_C7112777: 0xC7112777
@@ -286,7 +286,7 @@ SceEmailEngine:
         - SceEmailEngine_D4EAEDFE: 0xD4EAEDFE
         - SceEmailEngine_D527E669: 0xD527E669
         - SceEmailEngine_D5282EC4: 0xD5282EC4
-        - SceEmailEngine_D531CE52: 0xD531CE52
+        - _ZN25SceEmailServerCheckResultD0Ev: 0xD531CE52
         - SceEmailEngine_D5465A42: 0xD5465A42
         - SceEmailEngine_D5692AEC: 0xD5692AEC
         - SceEmailEngine_D81F5612: 0xD81F5612
@@ -295,8 +295,8 @@ SceEmailEngine:
         - SceEmailEngine_DAD41171: 0xDAD41171
         - _ZN15SceEmailAccountD2Ev: 0xDBF7EBC2
         - SceEmailEngine_DBFFA207: 0xDBFFA207
-        - SceEmailEngine_DCE7026B: 0xDCE7026B
-        - SceEmailEngine_DD5A0809: 0xDD5A0809
+        - _ZN12SceEmailListD0Ev: 0xDCE7026B
+        - _ZN26SceEmailSendProgressResultD2Ev: 0xDD5A0809
         - SceEmailEngine_DDE26C8B: 0xDDE26C8B
         - SceEmailEngine_DF7A6D44: 0xDF7A6D44
         - SceEmailEngine_E1DC4A2F: 0xE1DC4A2F
@@ -305,7 +305,7 @@ SceEmailEngine:
         - SceEmailEngine_E3DDA3D6: 0xE3DDA3D6
         - _ZN19SceEmailEventResultD0Ev: 0xE3ED4ED9
         - SceEmailEngine_E496AA91: 0xE496AA91
-        - SceEmailEngine_E4DE6493: 0xE4DE6493
+        - _ZN19SceEmailMessagePartD2Ev: 0xE4DE6493
         - _ZN29SceEmailMessageListInitResultD1Ev: 0xE552006E
         - SceEmailEngine_E5B16593: 0xE5B16593
         - SceEmailEngine_E7B63B4C: 0xE7B63B4C
@@ -314,19 +314,19 @@ SceEmailEngine:
         - SceEmailEngine_ECCBBB02: 0xECCBBB02
         - SceEmailEngine_EF50475B: 0xEF50475B
         - SceEmailEngine_EF520A00: 0xEF520A00
-        - SceEmailEngine_EF928E06: 0xEF928E06
+        - _ZN20SceEmailDraftMessageD1Ev: 0xEF928E06
         - SceEmailEngine_F1ECC0C3: 0xF1ECC0C3
         - SceEmailEngine_F26C97C5: 0xF26C97C5
         - SceEmailEngine_F31AAD03: 0xF31AAD03
         - SceEmailEngine_F4152974: 0xF4152974
         - SceEmailEngine_F4420BD1: 0xF4420BD1
         - SceEmailEngine_F4871458: 0xF4871458
-        - SceEmailEngine_F4BADF48: 0xF4BADF48
+        - _ZN20SceEmailDraftMessageD2Ev: 0xF4BADF48
         - SceEmailEngine_F56D417E: 0xF56D417E
         - _ZN19SceEmailEventResultD1Ev: 0xF5E7FDCA
         - SceEmailEngine_F69EB05A: 0xF69EB05A
         - _ZN19SceEmailMessageBodyD0Ev: 0xF6CB38CE
-        - SceEmailEngine_F78BD639: 0xF78BD639
+        - _ZN14SceEmailStringD2Ev: 0xF78BD639
         - SceEmailEngine_FA5D426F: 0xFA5D426F
         - SceEmailEngine_FACC67AC: 0xFACC67AC
         - SceEmailEngine_FAE8BE07: 0xFAE8BE07

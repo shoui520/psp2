@@ -7,8 +7,9 @@ public:
 	virtual bool Equals(const IbisObject *other) const;
 
 private:
+	friend class IbisInteger;
 	friend class StringBase;
-	enum { StringType = 2 };
+	enum { IntegerType = 1, StringType = 2 };
 	bool m_enabled;
 	unsigned int m_type;
 };

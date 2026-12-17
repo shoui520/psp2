@@ -67,3 +67,41 @@ void MessageListInitResult::SetListID(int id)
 {
 	m_listId = id;
 }
+
+ReceiveProgressResult::~ReceiveProgressResult()
+{
+}
+
+int ReceiveProgressResult::GetCurrent() const
+{
+	return m_current;
+}
+
+int ReceiveProgressResult::GetTotal() const
+{
+	return m_total;
+}
+
+int ReceiveProgressResult::GetPhase() const
+{
+	return m_phase;
+}
+
+SendProgressResult::~SendProgressResult()
+{
+}
+
+int SendProgressResult::GetCurrent() const
+{
+	return m_current;
+}
+
+int SendProgressResult::GetTotal() const
+{
+	return m_total;
+}
+
+int SendProgressResult::GetPhase() const
+{
+	return m_phase;
+}

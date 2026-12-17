@@ -42,7 +42,21 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
+	IbisMailEngine/src/Data/Folder.cpp
+	IbisMailEngine/src/Data/MessagePartInfo.cpp
+	IbisMailEngine/src/Data/MessageStatus.cpp
+	IbisMailEngine/src/Data/DraftMessage.cpp
+	IbisMailEngine/src/Data/Message.cpp
+	IbisMailEngine/src/Data/MessagePart.cpp
+	IbisMailEngine/src/Data/ServerCheckResult.cpp
+	IbisMailEngine/src/Data/SearchCondition.cpp
+	IbisMailEngine/src/Data/BaseSetting.cpp
+	IbisMailEngine/src/Data/SmtpInfo.cpp
 	IbisMailEngine/src/Data/Connection.cpp
+	IbisMailEngine/src/Utility/Integer.cpp
+	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/MessagePath.cpp
+	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
@@ -70,6 +84,20 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
+	IbisMailEngine/src/Data/Folder.cpp
+	IbisMailEngine/src/Data/MessagePartInfo.cpp
+	IbisMailEngine/src/Data/MessageStatus.cpp
+	IbisMailEngine/src/Data/DraftMessage.cpp
+	IbisMailEngine/src/Data/Message.cpp
+	IbisMailEngine/src/Data/MessagePart.cpp
+	IbisMailEngine/src/Data/ServerCheckResult.cpp
+	IbisMailEngine/src/Data/SearchCondition.cpp
+	IbisMailEngine/src/Data/BaseSetting.cpp
+	IbisMailEngine/src/Data/SmtpInfo.cpp
+	IbisMailEngine/src/Utility/Integer.cpp
+	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/MessagePath.cpp
+	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -84,10 +112,6 @@ set_source_files_properties(${email_unicode} PROPERTIES
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
 	-Wl,--undefined=_ZN10StringBase5ClearEv
-	-Wl,--undefined=_ZN10StringBaseC1Ev
-	-Wl,--undefined=_ZN10StringBaseC1EPKS_
-	-Wl,--undefined=_ZN10StringBaseD2Ev
-	-Wl,--undefined=_ZN10StringBase6AppendEPKci
 	-Wl,--undefined=_ZN10StringBase9GetBufferEv
 	-Wl,--undefined=_ZNK10StringBase11GetHashCodeEv
 	-Wl,--undefined=_ZNK10StringBaseeqERKS_
@@ -103,6 +127,23 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK10StringBase16EqualsIgnoreCaseEPKci
 	-Wl,--undefined=_ZNK10StringBase7IndexOfEPKci
 	-Wl,--undefined=_ZNK10StringBase11LastIndexOfEPKci
+	-Wl,--undefined=_ZN11IbisIntegerC1Ei
+	-Wl,--undefined=_ZNK11IbisInteger11EqualsValueEPKS_
+	-Wl,--undefined=_ZN11IbisInteger8ParseIntEPKci
+	-Wl,--undefined=_ZN11IbisInteger11ToHexStringEi
+	-Wl,--undefined=_ZN11EmailFolderC1Ev
+	-Wl,--undefined=_ZN20EmailMessagePartInfoC1Ev
+	-Wl,--undefined=_ZN18EmailMessageStatusC1Ev
+	-Wl,--undefined=_ZN12EmailMessageC1Ev
+	-Wl,--undefined=_ZN12EmailMessage14BuildMhtmlPathEi
+	-Wl,--undefined=_ZN16EmailMessagePartC1Ev
+	-Wl,--undefined=_ZN22EmailServerCheckResultC1Ev
+	-Wl,--undefined=_ZN20EmailSearchConditionC1Ev
+	-Wl,--undefined=_ZN20EmailSearchCondition12SetMatchTypeEii
+	-Wl,--undefined=_ZNK20EmailSearchCondition12GetMatchTypeEi
+	-Wl,--undefined=_ZN20EmailSearchCondition13AppendKeywordEiPKc
+	-Wl,--undefined=_ZNK20EmailSearchCondition10GetKeywordEi
+	-Wl,--undefined=_ZNK20EmailSearchCondition7HasFlagEi
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
 	-Wl,--undefined=_ZN16UpdateDateResultC1EP11SceDateTime
 	-Wl,--undefined=_ZN19MessageBufferIDListC1EPii
@@ -113,7 +154,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiP10IbisObject
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiiiPKcS1_i
 	-Wl,--undefined=_ZN11MessageBody6AppendEPKci
-	-Wl,--undefined=_ZN15EmailAttachmentC1EPKS_
 	-Wl,--undefined=_ZN15EmailAttachmentC1EPK10StringBaseS2_S2_i
 	-Wl,--undefined=sceCesRefersUcsProfileAscii
 	-Wl,--undefined=sceCesRefersUcsProfileJisX0201Katakana

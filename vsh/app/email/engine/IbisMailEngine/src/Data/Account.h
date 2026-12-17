@@ -5,6 +5,7 @@
 class EmailAccount : public IbisObject {
 public:
 	EmailAccount();
+	explicit EmailAccount(const EmailAccount *source);
 	virtual ~EmailAccount();
 
 	int accountId;
