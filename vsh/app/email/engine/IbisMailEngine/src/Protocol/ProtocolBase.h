@@ -17,7 +17,7 @@ public:
 	virtual int SendStartTls() = 0;
 	virtual int Authenticate(int *outAuthResult) = 0;
 	virtual int Quit() = 0;
-	virtual int Noop() = 0;
+	virtual int Noop(bool waitResponse) = 0;
 	virtual void OnBeforeStartTls() = 0;
 	virtual void ResetProtocolState() = 0;
 

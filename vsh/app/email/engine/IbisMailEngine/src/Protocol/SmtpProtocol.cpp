@@ -940,7 +940,7 @@ int SmtpProtocol::Quit()
 	return Join();
 }
 
-int SmtpProtocol::Noop()
+int SmtpProtocol::Noop(bool)
 {
 	return 0;
 }

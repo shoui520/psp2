@@ -13,7 +13,7 @@ public:
 	virtual int SendStartTls();
 	virtual int Authenticate(int *outAuthResult);
 	virtual int Quit();
-	virtual int Noop();
+	virtual int Noop(bool waitResponse);
 	virtual void OnBeforeStartTls();
 	virtual void ResetProtocolState() {}
 
