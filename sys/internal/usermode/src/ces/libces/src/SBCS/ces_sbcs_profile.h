@@ -44,6 +44,10 @@ int _sceCesSbcToUcs4(const SceCesSbcsUcsProfile *prof, uint8_t sbc, uint32_t *uc
 int sceCesSbcToUcs4(const SceCesSbcsUcsProfile *prof, uint8_t sbc, uint32_t *ucs4);
 int _sceCesUcs4ToSbc(uint32_t ucs4, const SceCesSbcsUcsProfile *prof, uint8_t *sbc);
 int sceCesUcs4ToSbc(uint32_t ucs4, const SceCesSbcsUcsProfile *prof, uint8_t *sbc);
+int sceCesSbcToUtf8(const SceCesSbcsUcsProfile *prof, uint8_t sbc, uint8_t *utf8Buf,
+		    uint32_t utf8Max, uint32_t *utf8Size);
+int sceCesUtf8ToSbc(const uint8_t *utf8Buf, uint32_t utf8Max, uint32_t *utf8Size,
+		    const SceCesSbcsUcsProfile *prof, uint8_t *sbc);
 
 const SceCesSbcsUcsProfile *sceCesRefersUcsProfileAscii(void);
 const SceCesSbcsUcsProfile *sceCesRefersUcsProfileJisX0201Katakana(void);

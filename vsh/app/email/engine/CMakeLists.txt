@@ -55,6 +55,7 @@ set(email_unicode
 	${email_ces}/SBCS/RFC/KOI8_R.c
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
+	${email_ces}/SBCS/Sbc_UTF8.c
 	${email_ces}/MBCS/ces_mbcs_context.c
 	${email_ces}/MBCS/MbcsCtx_Ucs_Sdk.c
 	${email_ces}/ISO_2022/ces_iso2022_context.c
@@ -177,6 +178,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
+	IbisMailEngine/src/Utility/CharsetCodecs.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -273,6 +275,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/ByteArrayInputStream.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
+	IbisMailEngine/src/Utility/CharsetCodecs.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -671,11 +674,12 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN16CharsetCodecBaseD2Ev
 	-Wl,--undefined=_ZN16CharsetCodecBase18InitIso2022ContextEv
 	-Wl,--undefined=_ZN23CharsetCodecInputStreamC1EP15IbisInputStreamP16CharsetCodecBase
+	-Wl,--undefined=_ZN14Iso8859_1CodecC1Ev
+	-Wl,--undefined=_ZN13ShiftJisCodecC1Ev
+	-Wl,--undefined=_ZN10Utf16CodecC1Ev
+	-Wl,--undefined=sceCesSbcToUtf8
 	-Wl,--undefined=sceCesEucCnToUtf8
 	-Wl,--undefined=sceCesEucJpToUtf8
-	-Wl,--undefined=sceCesUtf16ToSJis
-	-Wl,--undefined=sceCesUtf8ToSJis
-	-Wl,--undefined=sceCesSJisToUtf16
 	-Wl,--undefined=sceCesSJisToUtf8
 	-Wl,--undefined=sceCesEucKrToUtf8
 	-Wl,--undefined=sceCesBig5ToUtf8

@@ -77,6 +77,13 @@ int sceCesUcs4ToSJis(uint32_t ucs4, const SceCesJisUcsProfile *prof, uint8_t *sj
 int sceCesUtf16ToSJis(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len,
 		      const SceCesJisUcsProfile *prof, uint8_t *sjisBuf, uint32_t sjisMax,
 		      uint32_t *sjisSize);
+int sceCesUtf8ToSJis(const uint8_t *utf8Buf, uint32_t utf8Max, uint32_t *utf8Size,
+		     const SceCesSJisUcsProfile *prof, uint8_t *sjisBuf, uint32_t sjisMax,
+		     uint32_t *sjisSize);
+int sceCesSJisToUtf16(const SceCesSJisUcsProfile *prof, const uint8_t *sjisBuf, uint32_t sjisMax,
+		      uint32_t *sjisSize, uint16_t *utf16Buf, uint32_t utf16Max, uint32_t *utf16Len);
+int sceCesSJisToUtf8(const SceCesSJisUcsProfile *prof, const uint8_t *sjisBuf, uint32_t sjisMax,
+		     uint32_t *sjisSize, uint8_t *utf8Buf, uint32_t utf8Max, uint32_t *utf8Size);
 SceCesSJisUcsProfile *sceCesUcsProfileInitSJis1997Cp932(SceCesJisUcsProfile *prof);
 SceCesEucJpUcsProfile *sceCesUcsProfileInitEucJpCp51932(SceCesJisUcsProfile *prof);
 SceCesIso2022JpUcsProfile *sceCesUcsProfileInitIso2022JpCp50221(SceCesJisUcsProfile *prof);
