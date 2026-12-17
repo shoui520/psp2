@@ -61,23 +61,23 @@ static SceUInt64 _sceSfmt19937GenRandCore(SceSfmt19937Context *pCtx, SceUInt32 u
 {
 	SceUInt32 *state = &pCtx->sfmt[0][0];
 	const uint32x4_t mask = vld1q_u32(_sceSfmt19937Mask);
-	uint32x4_t r1, r2, r;
+	uint32x4_t penultimate, previous, r;
 	int i;
 
-	r1 = vld1q_u32(&state[(SFMT_N - 2) * 4]);
-	r2 = vld1q_u32(&state[(SFMT_N - 1) * 4]);
+	penultimate = vld1q_u32(&state[(SFMT_N - 2) * 4]);
+	previous = vld1q_u32(&state[(SFMT_N - 1) * 4]);
 	for (i = 0; i < SFMT_N - SFMT_POS1; i++) {
 		r = sfmtRecursion(vld1q_u32(&state[i * 4]), vld1q_u32(&state[(i + SFMT_POS1) * 4]),
-				  r1, r2, mask);
-		r1 = r2;
-		r2 = r;
+				  penultimate, previous, mask);
+		penultimate = previous;
+		previous = r;
 		vst1q_u32(&state[i * 4], r);
 	}
 	for (; i < SFMT_N; i++) {
 		r = sfmtRecursion(vld1q_u32(&state[i * 4]),
-				  vld1q_u32(&state[(i + SFMT_POS1 - SFMT_N) * 4]), r1, r2, mask);
-		r1 = r2;
-		r2 = r;
+				  vld1q_u32(&state[(i + SFMT_POS1 - SFMT_N) * 4]), penultimate, previous, mask);
+		penultimate = previous;
+		previous = r;
 		vst1q_u32(&state[i * 4], r);
 	}
 	pCtx->idx = used;
@@ -118,32 +118,32 @@ SceInt32 _sceSfmt19937FillArrayCore(SceSfmt19937Context *pCtx, SceUInt32 *array,
 {
 	const uint32x4_t mask = vld1q_u32(_sceSfmt19937Mask);
 	SceUInt32 *state, *a, *b, *out;
-	uint32x4_t r1, r2, r;
+	uint32x4_t penultimate, previous, r;
 	int i, j;
 
 	pCtx->idx = SFMT_N32;
 	state = &pCtx->sfmt[0][0];
-	r1 = vld1q_u32(&state[(SFMT_N - 2) * 4]);
-	r2 = vld1q_u32(&state[(SFMT_N - 1) * 4]);
+	penultimate = vld1q_u32(&state[(SFMT_N - 2) * 4]);
+	previous = vld1q_u32(&state[(SFMT_N - 1) * 4]);
 	a = state;
 	b = &state[SFMT_POS1 * 4];
 	out = array;
 	for (i = 0; i < SFMT_N - SFMT_POS1; i++) {
-		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), r1, r2, mask);
+		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), penultimate, previous, mask);
 		a += 4;
 		b += 4;
-		r1 = r2;
-		r2 = r;
+		penultimate = previous;
+		previous = r;
 		vst1q_u32(out, r);
 		out += 4;
 	}
 	b = out - (SFMT_N - SFMT_POS1) * 4;
 	for (; i < SFMT_N; i++) {
-		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), r1, r2, mask);
+		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), penultimate, previous, mask);
 		a += 4;
 		b += 4;
-		r1 = r2;
-		r2 = r;
+		penultimate = previous;
+		previous = r;
 		vst1q_u32(out, r);
 		out += 4;
 	}
@@ -151,11 +151,11 @@ SceInt32 _sceSfmt19937FillArrayCore(SceSfmt19937Context *pCtx, SceUInt32 *array,
 		a = out - SFMT_N * 4;
 		b = a + SFMT_POS1 * 4;
 		do {
-			r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), r1, r2, mask);
+			r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), penultimate, previous, mask);
 			a += 4;
 			b += 4;
-			r1 = r2;
-			r2 = r;
+			penultimate = previous;
+			previous = r;
 			vst1q_u32(out, r);
 			out += 4;
 			i++;
@@ -171,11 +171,11 @@ SceInt32 _sceSfmt19937FillArrayCore(SceSfmt19937Context *pCtx, SceUInt32 *array,
 		}
 	}
 	for (; i < size; i++) {
-		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), r1, r2, mask);
+		r = sfmtRecursion(vld1q_u32(a), vld1q_u32(b), penultimate, previous, mask);
 		a += 4;
 		b += 4;
-		r1 = r2;
-		r2 = r;
+		penultimate = previous;
+		previous = r;
 		vst1q_u32(out, r);
 		out += 4;
 		vst1q_u32(state, r);

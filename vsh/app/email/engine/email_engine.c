@@ -6,9 +6,6 @@
 
 #include <skeleton.h>
 
-STUB_MAIN(module_exit)
-STUB_MAIN(module_start)
-STUB_MAIN(module_stop)
 
 STUB(SceEmailEngine_004CABC9)
 STUB(SceEmailEngine_006B1246)
