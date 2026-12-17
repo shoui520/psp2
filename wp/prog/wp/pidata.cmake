@@ -1,4 +1,4 @@
-# 3.650.011-CEX: pd0:app/NPXS10007/eboot.bin (generated)
+# pidata (SDK 0.996): pd0:app/NPXS10007/eboot.bin (generated)
 set(MODULE_NID 0xA7388B50)
 set(MODULE_ATTR 0)
 set(MODULE_EXPORTS exports.yml)
