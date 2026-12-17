@@ -22,6 +22,9 @@ set(email_unicode
 	${email_ces}/UCS/UTF16BE.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
+	${email_ces}/SBCS/ISO_646/ASCII.c
+	${email_ces}/SBCS/ces_sbcs_profile.c
+	${email_ces}/SBCS/Sbc_UCS.c
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
@@ -60,6 +63,7 @@ set_source_files_properties(${email_unicode} PROPERTIES
 # Keep the original entry points until their callers are built.
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=sceCesRefersUcsProfileAscii
 	-Wl,--undefined=sceCesUtf16ToCopyAndUcs
 	-Wl,--undefined=sceCesUcs2ToUtf16
 	-Wl,--undefined=sceCesUtf16ToUcs2
