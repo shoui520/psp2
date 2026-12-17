@@ -11,8 +11,10 @@ set(email_crypto
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
+	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/Data/Connection.cpp
+	IbisMailEngine/src/Utility/Object.cpp
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${email_crypto}
@@ -28,3 +30,24 @@ set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 	"${PSP2_SRC}/vsh/paf/include")
+
+set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
+	IbisMailEngine/src/Utility/Object.cpp PROPERTIES
+	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+
+# Keep the original entry points until their callers are built.
+target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=email_sqlite3_open_v2
+	-Wl,--undefined=__aeabi_unwind_cpp_pr0
+	-Wl,--undefined=__aeabi_unwind_cpp_pr1
+	-Wl,--undefined=sceSfmt19937GenRand32
+	-Wl,--undefined=sceAesScheduleKey
+	-Wl,--undefined=sceMd5Digest
+	-Wl,--undefined=_sceHmacCommonDigest
+	-Wl,--undefined=_ZN16EmailConsoleInfoC1Ev
+	-Wl,--undefined=_ZN16EmailConsoleInfo10AddCounterEi
+	-Wl,--undefined=_ZN16EmailConsoleInfo18AddMessageCountersEiii
+	-Wl,--undefined=_ZN16EmailConsoleInfo16AddAccountCountsEiiii
+	-Wl,--undefined=_ZN16EmailConsoleInfo12SetAutoFetchEi
+)
