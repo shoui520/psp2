@@ -9,6 +9,11 @@ set(email_crypto
 	${email_sdk}/md5/libmd5.c
 	${email_sdk}/md5/md5.S
 )
+set(email_runtime
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/i64ops.c
+)
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
@@ -18,6 +23,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${email_crypto}
+	${email_runtime}
 	${email_sdk}/sfmt19937/sfmt19937.c
 )
 set_source_files_properties(${email_crypto} PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
@@ -32,12 +38,20 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 	"${PSP2_SRC}/vsh/paf/include")
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
-	IbisMailEngine/src/Utility/Object.cpp PROPERTIES
+	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+
+set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 # Keep the original entry points until their callers are built.
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=__divsi3
+	-Wl,--undefined=__umodsi3
+	-Wl,--undefined=__udivdi3
+	-Wl,--undefined=__ashldi3
+	-Wl,--undefined=__lshrdi3
+	-Wl,--undefined=__u64_shift_right_1bit
 	-Wl,--undefined=email_sqlite3_open_v2
 	-Wl,--undefined=__aeabi_unwind_cpp_pr0
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
