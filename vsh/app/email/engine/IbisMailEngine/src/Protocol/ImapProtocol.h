@@ -2,6 +2,48 @@
 
 #include "ProtocolBase.h"
 #include "../Utility/Hashtable.h"
+#include "../Utility/Integer.h"
+
+struct ImapSelectResult {
+	int exists;
+	int recent;
+};
+
+class ImapProtocol;
+
+class ImapListInputStream : public IbisInputStream {
+public:
+	ImapListInputStream(ImapProtocol *protocol, const char *tag)
+		: m_protocol(protocol)
+		, m_tag(new StringBase(tag, -1))
+	{
+	}
+
+	virtual ~ImapListInputStream();
+	virtual void Close();
+
+private:
+	ImapProtocol *m_protocol;
+	StringBase *m_tag;
+};
+
+class ImapFetchInputStream : public IbisInputStream {
+public:
+	ImapFetchInputStream(ImapProtocol *protocol, const char *tag)
+		: m_protocol(protocol)
+		, m_tag(new StringBase(tag, -1))
+		, m_extra(NULL)
+	{
+	}
+
+	virtual ~ImapFetchInputStream();
+	virtual void Close();
+
+private:
+	ImapProtocol *m_protocol;
+	StringBase *m_tag;
+	IbisObject *m_extra;
+};
 
 class ImapProtocol : public ProtocolBase {
 public:
@@ -17,6 +59,16 @@ public:
 	virtual int Noop(bool waitResponse);
 	virtual void OnBeforeStartTls();
 	virtual void ResetProtocolState();
+
+	ImapListInputStream *List(const char *reference, int *outError);
+	bool IsUntaggedLine(const StringBase *line);
+	ImapSelectResult *SelectMailbox(const char *mailbox, int *outError);
+	ImapSelectResult *Select(const char *mailbox, int *outError, bool useLock);
+	bool CloseMailbox(int *outError, bool useLock);
+	ImapFetchInputStream *Fetch(const char *mailbox, const char *seqSet, const char *items, int *outError);
+	ImapFetchInputStream *UidFetch(const char *mailbox, const char *uidSet, const char *items, int *outError);
+	int UidStore(const char *mailbox, const char *uidSet, int flagOp, int *outError, bool useLock);
+	IbisInteger *ParseAppendUid(const StringBase *line);
 
 private:
 	StringBase *SendImapCommand(const char *command, StringBase **outTag);

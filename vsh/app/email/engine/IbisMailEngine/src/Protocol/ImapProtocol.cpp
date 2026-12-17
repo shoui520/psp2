@@ -5,6 +5,7 @@
 #include "../Utility/Base64Encoder.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Integer.h"
+#include "../Utility/List.h"
 #include "../Utility/MessageDigest.h"
 #include "../Utility/System.h"
 extern "C" {
@@ -1118,4 +1119,555 @@ void ImapProtocol::ResetProtocolState()
 		m_selectedMailbox->Clear();
 	else
 		m_selectedMailbox = new StringBase();
+}
+
+ImapListInputStream *ImapProtocol::List(const char *reference, int *outError)
+{
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("LIST \"", -1);
+	if (reference)
+		cmd->Append(reference, -1);
+	else
+		cmd->Append("", -1);
+	cmd->Append("\" *", -1);
+
+	int err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	*outError = 0;
+	ImapListInputStream *stream = new ImapListInputStream(this, tag->GetString());
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return stream;
+}
+
+bool ImapProtocol::IsUntaggedLine(const StringBase *line)
+{
+	if (!line)
+		return false;
+	const char *str = line->GetString();
+	if (!str || line->GetLength() < 2)
+		return false;
+	return str[0] == '*' && str[1] == ' ';
+}
+
+ImapSelectResult *ImapProtocol::SelectMailbox(const char *mailbox, int *outError)
+{
+	int err = 0;
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("SELECT \"", -1);
+	cmd->Append(mailbox, -1);
+	cmd->Append("\"", -1);
+
+	err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	ImapSelectResult *res = new ImapSelectResult();
+	if (res) {
+		res->exists = 0;
+		res->recent = 0;
+	}
+
+	while (true) {
+		StringBase *line = ReadLine(&err);
+		int readErr = err;
+		if (readErr < 0) {
+			*outError = readErr;
+			if (line)
+				delete line;
+			if (res)
+				delete res;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+		if (!line)
+			break;
+
+		if (line->StartsWith(tag->GetString(), 0)) {
+			if (line->StartsWith("OK", tag->GetLength())) {
+				*outError = 0;
+				delete line;
+				break;
+			}
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			*outError = (int)0x80106A11;
+			delete line;
+			if (res)
+				delete res;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+
+		if (IsUntaggedLine(line)) {
+			StringBase *sub = line->Substring(2);
+			delete line;
+			StringBase *trimmed = sub->Trim();
+			if (sub)
+				delete sub;
+			line = trimmed->ToUpperCase();
+			if (trimmed)
+				delete trimmed;
+
+			int existsPos = line->IndexOf("EXISTS", 0);
+			if (existsPos > 0) {
+				res->exists = IbisInteger::ParseInt(line->GetString(), existsPos - 1);
+			} else {
+				int recentPos = line->IndexOf("RECENT", 0);
+				if (recentPos > 0)
+					res->recent = IbisInteger::ParseInt(line->GetString(), recentPos - 1);
+			}
+		}
+
+		if (line)
+			delete line;
+	}
+
+	m_selectedMailbox->Clear();
+	m_selectedMailbox->Append(mailbox, -1);
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return res;
+}
+
+ImapSelectResult *ImapProtocol::Select(const char *mailbox, int *outError, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+	return SelectMailbox(mailbox, outError);
+}
+
+bool ImapProtocol::CloseMailbox(int *outError, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	int err = 0;
+	m_selectedMailbox->Clear();
+
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("CLOSE", -1);
+
+	err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+
+	StringBase *line = ReadLine(&err);
+	int readErr = err;
+	if (readErr < 0) {
+		*outError = readErr;
+		if (line)
+			delete line;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+	if (!line) {
+		*outError = (int)0x80106A14;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+
+	if (!line->StartsWith(tag->GetString(), 0)) {
+		*outError = (int)0x80106A13;
+		delete line;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+
+	if (!line->StartsWith("OK", tag->GetLength())) {
+		SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+		*outError = (int)0x80106A11;
+		delete line;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return false;
+	}
+
+	*outError = 0;
+	delete line;
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return true;
+}
+
+ImapFetchInputStream *ImapProtocol::Fetch(const char *mailbox, const char *seqSet, const char *items, int *outError)
+{
+	if (!mailbox || email_strlen(mailbox) == 0) {
+		*outError = (int)0x80106A92;
+		return NULL;
+	}
+
+	if (!m_selectedMailbox->GetString() || m_selectedMailbox->GetLength() == 0 ||
+	    email_strcasecmp(m_selectedMailbox->GetString(), mailbox) != 0) {
+		int selErr = 0;
+		ImapSelectResult *sel = SelectMailbox(mailbox, &selErr);
+		if (selErr < 0) {
+			*outError = selErr;
+			if (sel)
+				delete sel;
+			return NULL;
+		}
+		if (sel)
+			delete sel;
+	}
+
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("FETCH ", -1);
+	cmd->Append(seqSet, -1);
+	cmd->Append(" (", -1);
+	cmd->Append(items, -1);
+	cmd->Append(")", -1);
+
+	int err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	ImapFetchInputStream *stream = new ImapFetchInputStream(this, tag->GetString());
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return stream;
+}
+
+ImapFetchInputStream *ImapProtocol::UidFetch(const char *mailbox, const char *uidSet, const char *items, int *outError)
+{
+	if (!mailbox || email_strlen(mailbox) == 0) {
+		*outError = (int)0x80106A92;
+		return NULL;
+	}
+
+	if (!m_selectedMailbox->GetString() || m_selectedMailbox->GetLength() == 0 ||
+	    email_strcasecmp(m_selectedMailbox->GetString(), mailbox) != 0) {
+		int selErr = 0;
+		ImapSelectResult *sel = SelectMailbox(mailbox, &selErr);
+		if (selErr < 0) {
+			*outError = selErr;
+			if (sel)
+				delete sel;
+			return NULL;
+		}
+		if (sel)
+			delete sel;
+	}
+
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("UID FETCH ", -1);
+	cmd->Append(uidSet, -1);
+	cmd->Append(" (", -1);
+	cmd->Append(items, -1);
+	cmd->Append(")", -1);
+
+	int err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	ImapFetchInputStream *stream = new ImapFetchInputStream(this, tag->GetString());
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return stream;
+}
+
+int ImapProtocol::UidStore(const char *mailbox, const char *uidSet, int flagOp, int *outError, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	if (!mailbox || email_strlen(mailbox) == 0) {
+		*outError = (int)0x80106A92;
+		return 0;
+	}
+
+	if (!m_selectedMailbox->GetString() || m_selectedMailbox->GetLength() == 0 ||
+	    email_strcasecmp(m_selectedMailbox->GetString(), mailbox) != 0) {
+		int selErr = 0;
+		ImapSelectResult *sel = SelectMailbox(mailbox, &selErr);
+		if (selErr < 0) {
+			*outError = selErr;
+			if (sel)
+				delete sel;
+			return 0;
+		}
+		if (sel)
+			delete sel;
+	}
+
+	StringBase *cmd = new StringBase();
+	cmd->Append("UID STORE ", -1);
+	cmd->Append(uidSet, -1);
+	if (flagOp == 0)
+		cmd->Append(" -", -1);
+	else if (flagOp == 1)
+		cmd->Append(" +", -1);
+	else if (flagOp == 2)
+		cmd->Append(" +", -1);
+	else if (flagOp == 3)
+		cmd->Append(" -", -1);
+	else if (flagOp == 4)
+		cmd->Append(" +", -1);
+
+	cmd->Append("FLAGS.SILENT (", -1);
+	if (flagOp == 0)
+		cmd->Append("\\Seen", -1);
+	else if (flagOp == 1)
+		cmd->Append("\\Seen", -1);
+	else if (flagOp == 2)
+		cmd->Append("\\Deleted", -1);
+	else if (flagOp == 3)
+		cmd->Append("\\Answered", -1);
+	else if (flagOp == 4)
+		cmd->Append("\\Answered", -1);
+	cmd->Append(")", -1);
+
+	StringBase *tag = NULL;
+	StringBase *response = SendImapCommand(cmd->GetString(), &tag);
+	if (!response) {
+		int err = m_lastError;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (cmd)
+			delete cmd;
+		return err;
+	}
+
+	int pos = response->IndexOf(tag->GetString(), 0);
+	if (pos < 0) {
+		delete response;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (cmd)
+			delete cmd;
+		return (int)0x80106A13;
+	}
+
+	int okPos = pos + tag->GetLength();
+	if (response->IndexOf("OK", okPos) == okPos) {
+		delete response;
+		if (tag) {
+			delete tag;
+			tag = NULL;
+		}
+		if (cmd)
+			delete cmd;
+		return 0;
+	}
+
+	SetServerMessage(tag->GetString(), s_imapErrorTags, response);
+	delete response;
+	if (tag) {
+		delete tag;
+		tag = NULL;
+	}
+	if (cmd)
+		delete cmd;
+	return (int)0x80106A11;
+}
+
+IbisInteger *ImapProtocol::ParseAppendUid(const StringBase *line)
+{
+	int start = line->IndexOf("[APPENDUID ", 0);
+	if (start < 0)
+		return NULL;
+	int end = line->IndexOf("]", start);
+	if (end < 0)
+		return NULL;
+
+	StringBase *sub = line->Substring(start + 11, end);
+	if (!sub)
+		return NULL;
+
+	IbisVector *parts = sub->Split(" ");
+	if (!parts) {
+		delete sub;
+		return NULL;
+	}
+
+	if (parts->GetCount() != 2) {
+		delete parts;
+		delete sub;
+		return NULL;
+	}
+
+	StringBase *uidStr = (StringBase *)parts->GetAt(1);
+	int uid = IbisInteger::ParseInt(uidStr->GetString(), -1);
+	IbisInteger *res = new IbisInteger(uid);
+	delete parts;
+	delete sub;
+	return res;
+}
+
+void ImapListInputStream::Close()
+{
+	if (m_protocol) {
+		m_protocol->ResetResponseBuffer();
+		m_protocol = NULL;
+	}
+}
+
+ImapListInputStream::~ImapListInputStream()
+{
+	Close();
+	if (m_tag) {
+		delete m_tag;
+		m_tag = NULL;
+	}
+}
+
+void ImapFetchInputStream::Close()
+{
+	if (m_protocol) {
+		m_protocol->ResetResponseBuffer();
+		m_protocol = NULL;
+	}
+}
+
+__attribute__((noinline)) ImapFetchInputStream::~ImapFetchInputStream()
+{
+	Close();
+	if (m_tag) {
+		delete m_tag;
+		m_tag = NULL;
+	}
+	if (m_extra) {
+		delete m_extra;
+		m_extra = NULL;
+	}
 }
