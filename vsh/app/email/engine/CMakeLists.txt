@@ -129,7 +129,9 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/SqlQuery.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
+	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
+	IbisMailEngine/src/Protocol/Socket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
@@ -209,7 +211,9 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/SqlQuery.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
-	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
+	IbisMailEngine/src/Utility/Thread.cpp
+	IbisMailEngine/src/Utility/Object.cpp
+	IbisMailEngine/src/Protocol/Socket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
@@ -479,6 +483,27 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN8SqlQuery18SetMessageFlagBitsEv
 	-Wl,--undefined=_ZN8SqlQuery20ClearMessageFlagBitsEv
 	-Wl,--undefined=_ZN8SqlQuery21SelectTaskParamsByUidEv
+	-Wl,--undefined=_ZN10IbisThread18GetProcessTimeWideEv
+	-Wl,--undefined=_ZN10IbisThread5SleepEi
+	-Wl,--undefined=_ZN10IbisThreadC2EPKcjii
+	-Wl,--undefined=_ZN10IbisThread4JoinEv
+	-Wl,--undefined=_ZN10IbisThread4StopEv
+	-Wl,--undefined=_ZN10IbisThreadD1Ev
+	-Wl,--undefined=_ZN10IbisThreadD0Ev
+	-Wl,--undefined=_ZN10IbisThreadD2Ev
+	-Wl,--undefined=_ZN10IbisThread5StartEv
+	-Wl,--undefined=_ZN10IbisSocketC1EP19SocketEventListener
+	-Wl,--undefined=_ZN10IbisSocketC2EP19SocketEventListener
+	-Wl,--undefined=_ZN10IbisSocketD2Ev
+	-Wl,--undefined=_ZN10IbisSocket14GetInputStreamEv
+	-Wl,--undefined=_ZN10IbisSocket15GetOutputStreamEv
+	-Wl,--undefined=_ZN10IbisSocket9BeginSendEv
+	-Wl,--undefined=_ZN10IbisSocket7EndSendEv
+	-Wl,--undefined=_ZNK10IbisSocket9IsClosingEv
+	-Wl,--undefined=_ZN10IbisSocket14SetRecvTimeoutEi
+	-Wl,--undefined=_ZN10IbisSocket14SetSendTimeoutEi
+	-Wl,--undefined=_ZN10IbisSocket18SetResolverTimeoutEii
+	-Wl,--undefined=_ZN17SocketInputStream4ReadEPcijb
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
