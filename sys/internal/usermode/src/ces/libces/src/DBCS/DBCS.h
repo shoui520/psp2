@@ -36,6 +36,8 @@ uint16_t _sceCesUcsDbcDB_getDbc(const CesUcsDbcDB_t *tbl0, const CesUcsDbcDB_t *
 				uint32_t ucs4);
 uint32_t _sceCesDbcUcsDB_getUcs4(const CesDbcUcsDB_t *tbl0, const CesDbcUcsDB_t *tbl1,
 				 uint32_t dbc);
+int _sceCesUcsArray_search(const uint16_t *ucsTbl, int startIdx, int endIdx,
+			   const uint16_t *searchIdx, uint32_t ucs4);
 
 /* a table's last entry, and an index table's last run (the entry before its end entry) */
 #define CES_DB_LAST(db)		(&(db)[sizeof(db) / sizeof((db)[0]) - 1])
