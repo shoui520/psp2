@@ -20,11 +20,14 @@ set(email_unicode
 	${email_ces}/UCS/UTF16.c
 	${email_ces}/UCS/UTF16_UTF8.c
 	${email_ces}/UCS/UTF16BE.c
+	${email_ces}/UCS/UTF16BE_UTF8.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
 	${email_ces}/SBCS/ISO_646/ASCII.c
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
+	${email_ces}/JIS/JIS_X_0201_Katakana.c
+	${email_ces}/DBCS/DBCS.c
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
@@ -64,6 +67,10 @@ set_source_files_properties(${email_unicode} PROPERTIES
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
 	-Wl,--undefined=sceCesRefersUcsProfileAscii
+	-Wl,--undefined=sceCesRefersUcsProfileJisX0201Katakana
+	-Wl,--undefined=_sceCesIndexUcsDB_getIndex
+	-Wl,--undefined=_sceCesIndexUcsDB_getUcs4
+	-Wl,--undefined=_sceCesUcsDbcDB_getDbc
 	-Wl,--undefined=sceCesUtf16ToCopyAndUcs
 	-Wl,--undefined=sceCesUcs2ToUtf16
 	-Wl,--undefined=sceCesUtf16ToUcs2
@@ -71,7 +78,7 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUtf16ToUtf32
 	-Wl,--undefined=sceCesUtf16ToUcsUtf8
 	-Wl,--undefined=sceCesUtf8ToUcsUtf16
-	-Wl,--undefined=sceCesUtf16beToUcs4
+	-Wl,--undefined=sceCesUtf16beToUcsUtf8
 	-Wl,--undefined=sceCesUcs4ToUtf8
 	-Wl,--undefined=sceCesUtf8CheckCode
 	-Wl,--undefined=sceCesUtf8ToCopyAndUcs
