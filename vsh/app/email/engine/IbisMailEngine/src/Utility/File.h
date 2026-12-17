@@ -23,6 +23,7 @@ public:
 	SceOff GetTotalSize();
 
 	StringBase *GetPathString() const { return m_path; }
+	int GetLastError() const { return m_lastError; }
 
 private:
 	friend class FileInputStream;

@@ -120,6 +120,12 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/OutputStream.cpp
 	IbisMailEngine/src/Utility/QuotedPrintableDecoder.cpp
 	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
+	IbisMailEngine/src/Utility/SqliteCredentialCrypto.cpp
+	IbisMailEngine/src/Utility/SqliteCrypto.cpp
+	IbisMailEngine/src/Utility/SqliteDatabase.cpp
+	IbisMailEngine/src/Utility/SqlitePreparedStatement.cpp
+	IbisMailEngine/src/Utility/SqliteResultSet.cpp
+	IbisMailEngine/src/Utility/SqliteStatement.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp
@@ -193,6 +199,12 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/OutputStream.cpp
 	IbisMailEngine/src/Utility/QuotedPrintableDecoder.cpp
 	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
+	IbisMailEngine/src/Utility/SqliteCredentialCrypto.cpp
+	IbisMailEngine/src/Utility/SqliteCrypto.cpp
+	IbisMailEngine/src/Utility/SqliteDatabase.cpp
+	IbisMailEngine/src/Utility/SqlitePreparedStatement.cpp
+	IbisMailEngine/src/Utility/SqliteResultSet.cpp
+	IbisMailEngine/src/Utility/SqliteStatement.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
@@ -302,6 +314,31 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceHmacMd5BlockInit
 	-Wl,--undefined=sceHmacMd5BlockUpdate
 	-Wl,--undefined=sceHmacMd5BlockResult
+	-Wl,--undefined=email_sqlite3_config
+	-Wl,--undefined=_ZN14SqliteDatabase10InitializeEv
+	-Wl,--undefined=_ZN14SqliteDatabase8FinalizeEv
+	-Wl,--undefined=_ZN14SqliteDatabase16BeginTransactionEv
+	-Wl,--undefined=_ZN14SqliteDatabase17CommitTransactionEv
+	-Wl,--undefined=_ZN14SqliteDatabase19RollbackTransactionEv
+	-Wl,--undefined=_ZN14SqliteDatabase4LockEv
+	-Wl,--undefined=_ZN14SqliteDatabase6UnlockEv
+	-Wl,--undefined=_ZN14SqliteDatabase15CreateStatementEv
+	-Wl,--undefined=_ZN14SqliteDatabase16PrepareStatementEPP23SqlitePreparedStatementPKc
+	-Wl,--undefined=_ZN17SqliteDatabaseRefC1Ev
+	-Wl,--undefined=_ZN17SqliteDatabaseRefD1Ev
+	-Wl,--undefined=_ZN17SqliteDatabaseRefptEv
+	-Wl,--undefined=_ZN17SqliteDatabaseRef3GetEv
+	-Wl,--undefined=_ZN12SqliteCrypto10InitializeEv
+	-Wl,--undefined=_ZN23SqlitePreparedStatement5CloseEv
+	-Wl,--undefined=_ZN23SqlitePreparedStatement13ExecuteUpdateEv
+	-Wl,--undefined=_ZN23SqlitePreparedStatement12ExecuteQueryEPP15SqliteResultSet
+	-Wl,--undefined=_ZN23SqlitePreparedStatement7BindIntEPKci
+	-Wl,--undefined=_ZN23SqlitePreparedStatement8BindTextEPKcS1_
+	-Wl,--undefined=_ZNK23SqlitePreparedStatement18GetLastInsertRowIdEv
+	-Wl,--undefined=_ZN15SqliteResultSet4NextEPi
+	-Wl,--undefined=_ZN15SqliteResultSet6GetIntEiPi
+	-Wl,--undefined=_ZN15SqliteResultSet9GetStringEiPi
+	-Wl,--undefined=_ZN15SqliteStatement13ExecuteUpdateEPKc
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
