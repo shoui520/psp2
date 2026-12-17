@@ -37,6 +37,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/Data/Account.cpp
+	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/Connection.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/Object.cpp
@@ -60,6 +61,7 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Data/Account.cpp
+	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -94,6 +96,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK10StringBase7IndexOfEPKci
 	-Wl,--undefined=_ZNK10StringBase11LastIndexOfEPKci
 	-Wl,--undefined=_ZN12EmailAccountD2Ev
+	-Wl,--undefined=_ZN15EmailAttachmentC2Ev
+	-Wl,--undefined=_ZN15EmailAttachmentD2Ev
+	-Wl,--undefined=_ZN15EmailAttachmentC1EPKS_
+	-Wl,--undefined=_ZN15EmailAttachmentC1EPK10StringBaseS2_S2_i
 	-Wl,--undefined=sceCesRefersUcsProfileAscii
 	-Wl,--undefined=sceCesRefersUcsProfileJisX0201Katakana
 	-Wl,--undefined=_sceCesJisMenKuTenNECExFromUcs

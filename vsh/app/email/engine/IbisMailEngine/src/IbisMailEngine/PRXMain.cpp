@@ -1,5 +1,6 @@
 #include "PRXMain.h"
 #include "../Data/Account.h"
+#include "../Data/Attachment.h"
 #include "../Utility/Object.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
@@ -482,4 +483,64 @@ extern "C" void SceEmailEngine_7E1B659F(EmailAccount *account, const char *value
 extern "C" const char *SceEmailEngine_350598E0(void *strObj)
 {
 	return static_cast<StringBase *>(strObj)->GetString();
+}
+
+extern "C" EmailAttachment *SceEmailEngine_C61CD202()
+{
+	return new EmailAttachment;
+}
+
+extern "C" StringBase *SceEmailEngine_CB4B2DDC(const EmailAttachment *attachment)
+{
+	return attachment->mimeType;
+}
+
+extern "C" void SceEmailEngine_EF520A00(EmailAttachment *attachment, const char *value)
+{
+	if (attachment->mimeType) {
+		delete attachment->mimeType;
+		attachment->mimeType = NULL;
+	}
+	if (!value)
+		attachment->mimeType = new StringBase("application/octetstream");
+	else
+		attachment->mimeType = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_B2F60098(const EmailAttachment *attachment)
+{
+	return attachment->fileName;
+}
+
+extern "C" void SceEmailEngine_6D9F320E(EmailAttachment *attachment, const char *value)
+{
+	if (attachment->fileName) {
+		delete attachment->fileName;
+		attachment->fileName = NULL;
+	}
+	attachment->fileName = new StringBase(value);
+}
+
+extern "C" StringBase *SceEmailEngine_56C70B77(const EmailAttachment *attachment)
+{
+	return attachment->filePath;
+}
+
+extern "C" void SceEmailEngine_F26C97C5(EmailAttachment *attachment, const char *value)
+{
+	if (attachment->filePath) {
+		delete attachment->filePath;
+		attachment->filePath = NULL;
+	}
+	attachment->filePath = new StringBase(value);
+}
+
+extern "C" int SceEmailEngine_C3F0A31F(const EmailAttachment *attachment)
+{
+	return attachment->partIndex;
+}
+
+extern "C" void SceEmailEngine_5FCE13FC(EmailAttachment *attachment, int index)
+{
+	attachment->partIndex = index;
 }
