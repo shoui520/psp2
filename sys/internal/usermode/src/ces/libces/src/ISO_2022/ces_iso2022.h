@@ -1,0 +1,48 @@
+#ifndef _CES_ISO2022_H
+#define _CES_ISO2022_H
+
+#include <stdint.h>
+
+typedef struct SceCesIso2022Designation {
+	uint32_t csType;
+	uint8_t flags;
+	uint8_t gRegister;
+	uint8_t byteLen;
+	uint8_t seqLen;
+	const uint8_t *escSeq;
+} SceCesIso2022Designation;
+
+typedef struct SceCesIso2022Context {
+	uint16_t type;
+	uint8_t activeCes;
+	uint8_t escapeState;
+	const SceCesIso2022Designation *C[2];
+	const SceCesIso2022Designation *G[4];
+	int8_t gl;
+	int8_t gr;
+	int8_t cl;
+	int8_t cr;
+	const struct SceCesJisIso2022Profile *profile;
+} SceCesIso2022Context;
+
+typedef struct SceCesJisIso2022Profile {
+	uint16_t initType;
+	uint8_t initActiveCes;
+	uint8_t initEscapeState;
+	const SceCesIso2022Designation *initC[2];
+	const SceCesIso2022Designation *initG[4];
+	int8_t initGl;
+	int8_t initGr;
+	int8_t initCl;
+	int8_t initCr;
+	uint32_t Policy;
+	const SceCesIso2022Designation *const *Designation;
+	const SceCesIso2022Designation *jisC1;
+	const SceCesIso2022Designation *jisRoman;
+	const SceCesIso2022Designation *jisKatakana;
+	const SceCesIso2022Designation *jisPlane1;
+	const SceCesIso2022Designation *jisPlane2;
+	const SceCesIso2022Designation *jisX0212;
+} SceCesJisIso2022Profile;
+
+#endif /* _CES_ISO2022_H */

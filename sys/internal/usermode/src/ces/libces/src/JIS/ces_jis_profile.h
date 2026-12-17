@@ -79,7 +79,13 @@ int sceCesUtf16ToSJis(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf
 		      uint32_t *sjisSize);
 SceCesSJisUcsProfile *sceCesUcsProfileInitSJis1997Cp932(SceCesJisUcsProfile *prof);
 SceCesEucJpUcsProfile *sceCesUcsProfileInitEucJpCp51932(SceCesJisUcsProfile *prof);
+SceCesIso2022JpUcsProfile *sceCesUcsProfileInitIso2022JpCp50221(SceCesJisUcsProfile *prof);
 uint8_t _sceCesJisX0213Plane2RowGetSJisRow(uint8_t ku);
+struct SceCesMbcsUcsContext;
+int sceCesIso2022JpToUcs4(const struct SceCesMbcsUcsContext *context, uint32_t csType, uint32_t code,
+			  uint32_t *ucs4);
+int sceCesUcs4ToIso2022Jp(uint32_t ucs4, struct SceCesMbcsUcsContext *context, uint8_t *dstBuf,
+			  uint32_t dstMax, uint32_t *dstSize);
 int sceCesEucJpToUcs4(const SceCesEucJpUcsProfile *prof, const uint8_t *eucBuf, uint32_t eucMax,
 		      uint32_t *eucSize, uint32_t *ucs4);
 int sceCesUcs4ToEucJp(uint32_t ucs4, const SceCesEucJpUcsProfile *prof, uint8_t *eucBuf,

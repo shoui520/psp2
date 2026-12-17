@@ -81,6 +81,9 @@ set(email_unicode
 	${email_ces}/JIS/EucJp_FromUCS.c
 	${email_ces}/JIS/EucJp_ToUTF8.c
 	${email_ces}/JIS/JisProfile_EucJp_CP51932.c
+	${email_ces}/JIS/Iso2022Jp_FromUCS.c
+	${email_ces}/JIS/Iso2022Jp_ToUCS.c
+	${email_ces}/JIS/JisProfile_Iso2022Jp_CP50221.c
 	${email_ces}/JIS/jis1990_Ext_FromUcs.c
 	${email_ces}/JIS/jis1990_Ext_row85_94.c
 	${email_ces}/JIS/jis2004_FromUcs.c
@@ -673,6 +676,7 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUtf8ToSJis
 	-Wl,--undefined=sceCesSJisToUtf16
 	-Wl,--undefined=sceCesSJisToUtf8
+	-Wl,--undefined=sceCesUcsProfileInitIso2022JpCp50221
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText
