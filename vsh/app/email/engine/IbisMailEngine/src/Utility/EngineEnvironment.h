@@ -5,6 +5,7 @@
 class IbisObject;
 class IbisMutex;
 class ReceiveProtocolMutex;
+class ResponseBufferStream;
 class StringBase;
 
 struct EngineThreadConfig {
@@ -52,7 +53,7 @@ public:
 	bool m_receiveLocked;
 	IbisMutex *m_messageBufferMutex;
 	StringBase *m_swVersion;
-	IbisObject *m_responseBufferStream;
+	ResponseBufferStream *m_responseBufferStream;
 };
 
 extern EngineEnvironment g_env;

@@ -1,6 +1,7 @@
 #include "EngineEnvironment.h"
 #include "Object.h"
 #include "Mutex.h"
+#include "ResponseBufferStream.h"
 #include "StringBase.h"
 
 EngineEnvironment g_env;

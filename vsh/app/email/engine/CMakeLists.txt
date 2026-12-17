@@ -131,6 +131,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
+	IbisMailEngine/src/Protocol/ProtocolBase.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
@@ -214,6 +215,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
+	IbisMailEngine/src/Protocol/ProtocolBase.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -508,6 +510,29 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17SocketInputStream4ReadEPcijb
 	-Wl,--undefined=_ZN13IbisSslSocketC1EP19SocketEventListener
 	-Wl,--undefined=_ZN13IbisSslSocket8StartTlsEv
+	-Wl,--undefined=_ZN12ProtocolBaseC1EPKciS1_S1_
+	-Wl,--undefined=_ZN12ProtocolBaseC2EPKciS1_S1_
+	-Wl,--undefined=_ZN12ProtocolBaseD2Ev
+	-Wl,--undefined=_ZN12ProtocolBase6CancelEv
+	-Wl,--undefined=_ZN12ProtocolBase7ConnectEP19SocketEventListeneriiii
+	-Wl,--undefined=_ZN12ProtocolBase19ResetResponseBufferEv
+	-Wl,--undefined=_ZNK12ProtocolBase16GetServerMessageEv
+	-Wl,--undefined=_ZN12ProtocolBase16SetServerMessageEPKcPS1_PK10StringBase
+	-Wl,--undefined=_ZN12ProtocolBase8SendLineEPKcib
+	-Wl,--undefined=_ZN12ProtocolBase8SendFileEPKc
+	-Wl,--undefined=_ZN12ProtocolBase8SendQuitEPKci
+	-Wl,--undefined=_ZN12ProtocolBase12WaitResponseEv
+	-Wl,--undefined=_ZN12ProtocolBase13WaitAvailableEv
+	-Wl,--undefined=_ZN12ProtocolBase8WaitLineEv
+	-Wl,--undefined=_ZN12ProtocolBase12ReadResponseEPci
+	-Wl,--undefined=_ZN12ProtocolBase8ReadLineEPi
+	-Wl,--undefined=_ZN12ProtocolBase9FindBytesEPKciPKvj
+	-Wl,--undefined=_ZN12ProtocolBase14ComputeCramMd5EPK10StringBase
+	-Wl,--undefined=_ZN12ProtocolBase20ParseDigestChallengeEPK10StringBasePS0_S3_S3_S3_S3_
+	-Wl,--undefined=_ZN12ProtocolBase16ComputeDigestHa1EPK10StringBaseS2_S2_S2_S2_S2_PS0_
+	-Wl,--undefined=_ZN12ProtocolBase16ComputeDigestHa2EPKcPK10StringBaseS4_S4_PS2_
+	-Wl,--undefined=_ZN12ProtocolBase21ComputeDigestResponseEPK10StringBaseS2_S2_S2_S2_S2_PS0_
+	-Wl,--undefined=_ZN19ProtocolInputStreamC1EP12ProtocolBase
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
