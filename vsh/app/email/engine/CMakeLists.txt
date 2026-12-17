@@ -568,6 +568,7 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ImapProtocolC1EPKciS1_S1_
 	-Wl,--undefined=_ZN12ImapProtocolC1EPKciS1_S1_S1_
 	-Wl,--undefined=_ZN12ImapProtocol4ListEPKcPi
+	-Wl,--undefined=_ZN12ImapProtocol6StatusEPKcS1_Pib
 	-Wl,--undefined=_ZN12ImapProtocol14IsUntaggedLineEPK10StringBase
 	-Wl,--undefined=_ZN12ImapProtocol6SelectEPKcPib
 	-Wl,--undefined=_ZN12ImapProtocol12CloseMailboxEPib
@@ -578,6 +579,11 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ImapProtocol14ParseAppendUidEPK10StringBase
 	-Wl,--undefined=_ZN12ImapProtocol7UidCopyEPKcS1_S1_PP13IbisHashtableI11IbisIntegerS3_Eb
 	-Wl,--undefined=_ZN19ImapListInputStream13ReadListEntryEPi
+	-Wl,--undefined=_ZN20ImapFetchInputStream17ReadLiteralStringEiPi
+	-Wl,--undefined=_ZN22ImapLiteralInputStreamD1Ev
+	-Wl,--undefined=_ZN26ImapBodyStructureTokenizerC1EP23IbisPushbackInputStream
+	-Wl,--undefined=_ZN26ImapBodyStructureTokenizerD1Ev
+	-Wl,--undefined=_ZN26ImapBodyStructureTokenizer9NextTokenEv
 	-Wl,--undefined=_ZN12Pop3ProtocolC1EPKciS1_S1_
 	-Wl,--undefined=_ZN12Pop3Protocol4StatEP8Pop3Statb
 	-Wl,--undefined=_ZN12Pop3Protocol4UidlEPP19Pop3UidlInputStream

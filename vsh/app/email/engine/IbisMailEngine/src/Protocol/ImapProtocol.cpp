@@ -1167,6 +1167,386 @@ ImapListInputStream *ImapProtocol::List(const char *reference, int *outError)
 	return stream;
 }
 
+ImapStatusResult::ImapStatusResult(const StringBase *line, int literalLen)
+	: uidValidity(NULL)
+{
+	const char *str = line->GetString();
+	int len = line->GetLength();
+	IbisPointerVector<StringBase> *tokens = new IbisPointerVector<StringBase>(false, true);
+
+	int start = (literalLen > 0) ? 0 : 9;
+	int state = 0;
+	int tokenStart = 0;
+	for (int i = start; i < len; ++i) {
+		char ch = str[i];
+		switch (state) {
+		case 0:
+			if (ch != ' ') {
+				if (ch == '"') {
+					tokenStart = i + 1;
+					state = 2;
+				} else if (ch == '(') {
+					tokenStart = i + 1;
+					state = 3;
+				} else {
+					state = 1;
+					tokenStart = i;
+				}
+			}
+			break;
+		case 1:
+			if (ch == '"' || ch == '(') {
+				if (literalLen > 0) {
+					if (i - tokenStart - 1 >= literalLen) {
+						tokens->Add(new StringBase(str + tokenStart, literalLen));
+						--i;
+						state = 0;
+					}
+				} else {
+					tokens->Add(new StringBase(str + tokenStart, i - tokenStart - 1));
+					--i;
+					state = 0;
+				}
+			}
+			break;
+		case 2:
+			if (ch == '"') {
+				tokens->Add(new StringBase(str + tokenStart, i - tokenStart));
+				state = 4;
+			}
+			break;
+		case 3:
+			if (ch == ')') {
+				tokens->Add(new StringBase(str + tokenStart, i - tokenStart));
+				state = 4;
+			}
+			break;
+		default:
+			if (ch == ' ')
+				state = 0;
+			break;
+		}
+	}
+
+	if (tokens->GetCount() > 1) {
+		IbisVector *fields = tokens->GetAt(1)->Split(" ");
+		for (int n = 0; n < fields->GetCount(); ++n) {
+			StringBase *key = (StringBase *)fields->GetAt(n);
+			if (email_strcasecmp(key->GetString(), "UIDVALIDITY") == 0)
+				uidValidity = new StringBase((StringBase *)fields->GetAt(n + 1));
+			key = (StringBase *)fields->GetAt(n);
+			if (email_strcasecmp(key->GetString(), "UNSEEN") == 0) {
+				StringBase *val = (StringBase *)fields->GetAt(n + 1);
+				unseen = IbisInteger::ParseInt(val->GetString(), -1);
+			}
+		}
+		if (fields)
+			delete fields;
+	}
+
+	if (tokens)
+		delete tokens;
+}
+
+ImapStatusResult *ImapProtocol::Status(const char *mailbox, const char *items, int *outError, bool useLock)
+{
+	IbisScopedLock lock(NULL);
+	if (useLock)
+		lock = IbisScopedLock(g_env.m_receiveProtocolMutex);
+
+	char tagBuf[8];
+	m_tagCounter = (unsigned char)(m_tagCounter + 1);
+	sceClibSnprintf(tagBuf, sizeof(tagBuf), "IBIS%02X ", m_tagCounter);
+	tagBuf[7] = '\0';
+
+	StringBase *tag = new StringBase(tagBuf, -1);
+	SceSize tagLen = email_strlen(tag->GetString());
+	StringBase *cmd = new StringBase();
+	cmd->Append(tag);
+	cmd->Append("STATUS \"", -1);
+	cmd->Append(mailbox, -1);
+	cmd->Append("\" (", -1);
+	cmd->Append(items, -1);
+	cmd->Append(")", -1);
+
+	int err = SendLine(cmd->GetString(), -1, false);
+	if (err != 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	err = WaitResponse();
+	if (err < 0) {
+		*outError = err;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	int lineLen = WaitLine();
+	if (lineLen == 0) {
+		*outError = (int)0x80106A14;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+	if (lineLen > 1024) {
+		*outError = (int)0x80106A13;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	char statusBuf[1024];
+	SceSize statusRead = ReadResponse(statusBuf, (SceSize)lineLen);
+	if (statusRead == 0) {
+		*outError = (int)0x80106A13;
+		if (cmd)
+			delete cmd;
+		if (tag)
+			delete tag;
+		return NULL;
+	}
+
+	StringBase *line = new StringBase(statusBuf, (int)statusRead);
+	IbisVector *parts = line->Split(" ");
+	int literalLen = 0;
+
+	if (line->StartsWith("*", 0) && parts->GetCount() >= 3) {
+		StringBase *tok1 = (StringBase *)parts->GetAt(1);
+		if (tok1->Equals("STATUS", -1)) {
+			StringBase *tok2 = (StringBase *)parts->GetAt(2);
+			StringBase *trimmed = tok2->Trim();
+			if (trimmed->StartsWith("{", 0) && trimmed->EndsWith("}")) {
+				StringBase *numStr = trimmed->Substring(1, trimmed->GetLength() - 1);
+				literalLen = IbisInteger::ParseInt(numStr->GetString(), -1);
+				if (literalLen > 0) {
+					int litLineLen = WaitLine();
+					if (litLineLen == 0) {
+						*outError = (int)0x80106A14;
+						if (trimmed)
+							delete trimmed;
+						if (parts)
+							delete parts;
+						if (line)
+							delete line;
+						if (cmd)
+							delete cmd;
+						if (tag)
+							delete tag;
+						return NULL;
+					}
+					if (litLineLen > 1024) {
+						*outError = (int)0x80106A13;
+						if (trimmed)
+							delete trimmed;
+						if (parts)
+							delete parts;
+						if (line)
+							delete line;
+						if (cmd)
+							delete cmd;
+						if (tag)
+							delete tag;
+						return NULL;
+					}
+					char literalBuf[1024];
+					SceSize literalRead = ReadResponse(literalBuf, (SceSize)litLineLen);
+					if (literalRead == 0) {
+						*outError = (int)0x80106A13;
+						if (trimmed)
+							delete trimmed;
+						if (parts)
+							delete parts;
+						if (line)
+							delete line;
+						if (cmd)
+							delete cmd;
+						if (tag)
+							delete tag;
+						return NULL;
+					}
+					StringBase *litLine = new StringBase(literalBuf, (int)literalRead);
+					if (line)
+						delete line;
+					line = litLine;
+				}
+			}
+			if (trimmed)
+				delete trimmed;
+
+			ImapStatusResult *res = new ImapStatusResult(line, literalLen);
+			if (!res) {
+				*outError = (int)0x80106A11;
+				if (parts)
+					delete parts;
+				if (line)
+					delete line;
+				if (cmd)
+					delete cmd;
+				if (tag)
+					delete tag;
+				return NULL;
+			}
+
+			int okLineLen = WaitLine();
+			if (okLineLen == 0) {
+				*outError = (int)0x80106A14;
+				delete res;
+				if (parts)
+					delete parts;
+				if (line)
+					delete line;
+				if (cmd)
+					delete cmd;
+				if (tag)
+					delete tag;
+				return NULL;
+			}
+			if (okLineLen > 1024) {
+				*outError = (int)0x80106A13;
+				delete res;
+				if (parts)
+					delete parts;
+				if (line)
+					delete line;
+				if (cmd)
+					delete cmd;
+				if (tag)
+					delete tag;
+				return NULL;
+			}
+
+			char taggedBuf[1024];
+			SceSize taggedRead = ReadResponse(taggedBuf, (SceSize)okLineLen);
+			if (taggedRead == 0) {
+				*outError = (int)0x80106A13;
+				delete res;
+				if (parts)
+					delete parts;
+				if (line)
+					delete line;
+				if (cmd)
+					delete cmd;
+				if (tag)
+					delete tag;
+				return NULL;
+			}
+
+			StringBase *okLine = new StringBase(taggedBuf, (int)taggedRead);
+			if (line)
+				delete line;
+
+			if (okLine->StartsWith(tag->GetString(), 0)) {
+				if (okLine->IndexOf("OK", 0) == (int)tagLen) {
+					*outError = 0;
+					if (parts)
+						delete parts;
+					if (okLine)
+						delete okLine;
+					if (cmd)
+						delete cmd;
+					if (tag)
+						delete tag;
+					return res;
+				}
+				if (okLine->IndexOf("NO", 0) == (int)tagLen) {
+					SetServerMessage(tag->GetString(), s_imapErrorTags, okLine);
+					*outError = (int)0x80106AAB;
+					delete res;
+					if (parts)
+						delete parts;
+					if (okLine)
+						delete okLine;
+					if (cmd)
+						delete cmd;
+					if (tag)
+						delete tag;
+					return NULL;
+				}
+				if (okLine->IndexOf("BAD", 0) == (int)tagLen) {
+					SetServerMessage(tag->GetString(), s_imapErrorTags, okLine);
+					*outError = (int)0x80106A11;
+					delete res;
+					if (parts)
+						delete parts;
+					if (okLine)
+						delete okLine;
+					if (cmd)
+						delete cmd;
+					if (tag)
+						delete tag;
+					return NULL;
+				}
+			}
+
+			SetServerMessage(tag->GetString(), s_imapErrorTags, okLine);
+			*outError = (int)0x80106A11;
+			delete res;
+			if (parts)
+				delete parts;
+			if (okLine)
+				delete okLine;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+	}
+
+	if (line->StartsWith(tag->GetString(), 0)) {
+		if (line->IndexOf("NO", 0) == (int)tagLen) {
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			*outError = (int)0x80106AAB;
+			if (parts)
+				delete parts;
+			if (line)
+				delete line;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+		if (line->IndexOf("BAD", 0) == (int)tagLen) {
+			SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+			*outError = (int)0x80106A11;
+			if (parts)
+				delete parts;
+			if (line)
+				delete line;
+			if (cmd)
+				delete cmd;
+			if (tag)
+				delete tag;
+			return NULL;
+		}
+	}
+
+	SetServerMessage(tag->GetString(), s_imapErrorTags, line);
+	*outError = (int)0x80106A11;
+	if (parts)
+		delete parts;
+	if (line)
+		delete line;
+	if (cmd)
+		delete cmd;
+	if (tag)
+		delete tag;
+	return NULL;
+}
+
 bool ImapProtocol::IsUntaggedLine(const StringBase *line)
 {
 	if (!line)
@@ -2196,5 +2576,184 @@ __attribute__((noinline)) ImapFetchInputStream::~ImapFetchInputStream()
 	if (m_extra) {
 		delete m_extra;
 		m_extra = NULL;
+	}
+}
+
+StringBase *ImapFetchInputStream::ReadLiteralString(int length, int *outError)
+{
+	StringBase *res = new StringBase();
+	int toRead = length;
+	if (toRead > 256)
+		toRead = 256;
+
+	int avail = m_protocol->WaitAvailable();
+	if (avail == 0) {
+		*outError = (int)0x80106A14;
+		if (res)
+			delete res;
+		return NULL;
+	}
+	if (toRead > avail)
+		toRead = avail;
+
+	char chunk[256];
+	while (res->GetLength() < length) {
+		int n = (int)m_protocol->ReadResponse(chunk, (SceSize)toRead);
+		if (n > 0)
+			res->Append(chunk, n);
+
+		toRead = length - res->GetLength();
+		if (toRead > 256)
+			toRead = 256;
+
+		avail = m_protocol->WaitAvailable();
+		if (avail == 0) {
+			*outError = (int)0x80106A14;
+			if (res)
+				delete res;
+			return NULL;
+		}
+		if (toRead > avail)
+			toRead = avail;
+	}
+
+	return res;
+}
+
+void ImapLiteralInputStream::Close()
+{
+	if (m_protocol)
+		m_protocol = NULL;
+}
+
+ImapLiteralInputStream::~ImapLiteralInputStream()
+{
+	Close();
+}
+
+int ImapLiteralInputStream::Read(char *buffer, int offset, int length)
+{
+	if (!buffer)
+		return 0;
+	if (m_readBytes >= m_length)
+		return 0;
+
+	int avail = m_protocol->WaitAvailable();
+	if (avail <= 0)
+		return avail;
+
+	int toRead = (length < avail) ? length : avail;
+	int remaining = m_length - m_readBytes;
+	if (toRead > remaining)
+		toRead = remaining;
+
+	int n = (int)m_protocol->ReadResponse(buffer + offset, (SceSize)toRead);
+	m_readBytes += n;
+	return n;
+}
+
+int ImapLiteralInputStream::Read()
+{
+	if (m_readBytes >= m_length)
+		return -1;
+
+	int avail = m_protocol->WaitAvailable();
+	if (avail < 0)
+		return avail;
+
+	char ch;
+	int n = (int)m_protocol->ReadResponse(&ch, 1);
+	if (n == 0)
+		return -1;
+	if (n < 0)
+		return n;
+
+	++m_readBytes;
+	return (unsigned char)ch;
+}
+
+ImapBodyStructureTokenizer::ImapBodyStructureTokenizer(IbisPushbackInputStream *stream)
+	: m_stream(stream)
+	, m_buf(NULL)
+	, m_bufCap(0)
+	, m_bufPos(0)
+	, m_bufLen(0)
+{
+}
+
+ImapBodyStructureTokenizer::~ImapBodyStructureTokenizer()
+{
+	m_stream = NULL;
+	delete[] m_buf;
+}
+
+StringBase *ImapBodyStructureTokenizer::NextToken()
+{
+	StringBase *token = new StringBase("", -1);
+	if (!m_stream)
+		return NULL;
+
+	if (!m_buf) {
+		for (int attempt = 0; attempt < 5 && !m_buf; ++attempt) {
+			delete[] m_buf;
+			int size = 78 >> attempt;
+			m_buf = new char[size];
+			m_bufCap = size;
+		}
+		if (!m_buf)
+			return NULL;
+	}
+
+	bool inQuote = false;
+	while (true) {
+		if (m_bufPos == m_bufLen) {
+			int n = m_stream->Read(m_buf, 0, m_bufCap);
+			if (n <= 0)
+				return token;
+			m_bufPos = 0;
+			m_bufLen = n;
+		}
+
+		char ch = m_buf[m_bufPos];
+		if (ch < 0)
+			return token;
+		++m_bufPos;
+
+		if (ch < 32 || ch == 127)
+			continue;
+
+		if (ch == '"') {
+			if (inQuote)
+				return token;
+			inQuote = true;
+			continue;
+		}
+
+		if (inQuote) {
+			token->Append(ch);
+			continue;
+		}
+
+		switch (ch) {
+		case ' ':
+			if (token->GetLength() != 0)
+				return token;
+			break;
+		case '(':
+		case ')':
+			if (token->GetLength() == 0) {
+				token->Append(ch);
+				return token;
+			}
+			if (m_bufPos > 0) {
+				--m_bufPos;
+				return token;
+			}
+			m_stream->Unread(1);
+			return token;
+		default:
+			token->Append(ch);
+			break;
+		}
 	}
 }

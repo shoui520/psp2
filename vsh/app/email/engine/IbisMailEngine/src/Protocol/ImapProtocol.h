@@ -9,6 +9,21 @@ struct ImapSelectResult {
 	int recent;
 };
 
+struct ImapStatusResult {
+	ImapStatusResult(const StringBase *line, int literalLen);
+
+	~ImapStatusResult()
+	{
+		if (uidValidity) {
+			delete uidValidity;
+			uidValidity = NULL;
+		}
+	}
+
+	StringBase *uidValidity;
+	int unseen;
+};
+
 struct ImapUidList {
 	ImapUidList()
 		: uids(NULL)
@@ -91,10 +106,47 @@ public:
 	virtual ~ImapFetchInputStream();
 	virtual void Close();
 
+	StringBase *ReadLiteralString(int length, int *outError);
+
 private:
 	ImapProtocol *m_protocol;
 	StringBase *m_tag;
 	IbisObject *m_extra;
+};
+
+class ImapLiteralInputStream : public IbisInputStream {
+public:
+	ImapLiteralInputStream(ImapProtocol *protocol, int length)
+		: m_protocol(protocol)
+		, m_length(length)
+		, m_readBytes(0)
+	{
+	}
+
+	virtual ~ImapLiteralInputStream();
+	virtual int Read(char *buffer, int offset, int length);
+	virtual int Read();
+	virtual void Close();
+
+private:
+	ImapProtocol *m_protocol;
+	int m_length;
+	int m_readBytes;
+};
+
+class ImapBodyStructureTokenizer {
+public:
+	explicit ImapBodyStructureTokenizer(IbisPushbackInputStream *stream);
+	~ImapBodyStructureTokenizer();
+
+	StringBase *NextToken();
+
+private:
+	IbisPushbackInputStream *m_stream;
+	char *m_buf;
+	int m_bufCap;
+	int m_bufPos;
+	int m_bufLen;
 };
 
 class ImapProtocol : public ProtocolBase {
@@ -113,6 +165,7 @@ public:
 	virtual void ResetProtocolState();
 
 	ImapListInputStream *List(const char *reference, int *outError);
+	ImapStatusResult *Status(const char *mailbox, const char *items, int *outError, bool useLock);
 	bool IsUntaggedLine(const StringBase *line);
 	ImapSelectResult *SelectMailbox(const char *mailbox, int *outError);
 	ImapSelectResult *Select(const char *mailbox, int *outError, bool useLock);
