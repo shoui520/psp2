@@ -148,6 +148,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	IbisMailEngine/src/Protocol/ProtocolBase.cpp
+	IbisMailEngine/src/Protocol/ImapProtocol.cpp
 	IbisMailEngine/src/Protocol/Pop3Protocol.cpp
 	IbisMailEngine/src/Protocol/SmtpPart.cpp
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
@@ -240,6 +241,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/Thread.cpp
 	IbisMailEngine/src/Utility/Object.cpp
 	IbisMailEngine/src/Protocol/ProtocolBase.cpp
+	IbisMailEngine/src/Protocol/ImapProtocol.cpp
 	IbisMailEngine/src/Protocol/Pop3Protocol.cpp
 	IbisMailEngine/src/Protocol/SmtpPart.cpp
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
@@ -563,6 +565,8 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12ProtocolBase16ComputeDigestHa2EPKcPK10StringBaseS4_S4_PS2_
 	-Wl,--undefined=_ZN12ProtocolBase21ComputeDigestResponseEPK10StringBaseS2_S2_S2_S2_S2_PS0_
 	-Wl,--undefined=_ZN19ProtocolInputStreamC1EP12ProtocolBase
+	-Wl,--undefined=_ZN12ImapProtocolC1EPKciS1_S1_
+	-Wl,--undefined=_ZN12ImapProtocolC1EPKciS1_S1_S1_
 	-Wl,--undefined=_ZN12Pop3ProtocolC1EPKciS1_S1_
 	-Wl,--undefined=_ZN12Pop3Protocol4StatEP8Pop3Statb
 	-Wl,--undefined=_ZN12Pop3Protocol4UidlEPP19Pop3UidlInputStream

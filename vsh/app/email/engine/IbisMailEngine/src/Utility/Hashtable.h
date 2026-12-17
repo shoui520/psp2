@@ -287,6 +287,57 @@ public:
 		return m_count;
 	}
 
+	class Iterator {
+	public:
+		explicit Iterator(IbisHashtable<K, V> *table)
+			: m_table(table)
+			, m_bucketIndex(0)
+			, m_entryIndex(0)
+		{
+			IbisScopedLock lock(m_table->m_mutex);
+			AdvanceToValid();
+		}
+
+		virtual ~Iterator() {}
+
+		virtual bool HasNext()
+		{
+			IbisScopedLock lock(m_table->m_mutex);
+			return m_bucketIndex < m_table->m_buckets->GetCount();
+		}
+
+		virtual Entry *Next()
+		{
+			IbisScopedLock lock(m_table->m_mutex);
+			Bucket *bucket = m_table->m_buckets->GetAt(m_bucketIndex);
+			Entry *entry = bucket->GetAt(m_entryIndex);
+			++m_entryIndex;
+			AdvanceToValid();
+			return entry;
+		}
+
+	private:
+		void AdvanceToValid()
+		{
+			while (m_bucketIndex < m_table->m_buckets->GetCount()) {
+				Bucket *bucket = m_table->m_buckets->GetAt(m_bucketIndex);
+				if (bucket) {
+					while (m_entryIndex < bucket->GetCount()) {
+						if (bucket->GetAt(m_entryIndex))
+							return;
+						++m_entryIndex;
+					}
+					m_entryIndex = 0;
+				}
+				++m_bucketIndex;
+			}
+		}
+
+		IbisHashtable<K, V> *m_table;
+		int m_bucketIndex;
+		int m_entryIndex;
+	};
+
 private:
 	Bucket *FindOrUpdateBucket(K *key, V *value, BucketList *buckets)
 	{
