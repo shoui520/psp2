@@ -27,6 +27,9 @@ set(email_unicode
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
 	${email_ces}/JIS/JIS_X_0201_Katakana.c
+	${email_ces}/JIS/jis1990_Ext_FromUcs.c
+	${email_ces}/JIS/jis1990_Ext_row85_94.c
+	${email_ces}/JIS/jis2004_FromUcs.c
 	${email_ces}/DBCS/DBCS.c
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
@@ -68,6 +71,13 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--gc-sections
 	-Wl,--undefined=sceCesRefersUcsProfileAscii
 	-Wl,--undefined=sceCesRefersUcsProfileJisX0201Katakana
+	-Wl,--undefined=_sceCesJisMenKuTenNECExFromUcs
+	-Wl,--undefined=_sceCesSJisRow_85_94_ToUcs4
+	-Wl,--undefined=_sceCesSJisRow_95_120_ToUcs4
+	-Wl,--undefined=_sceCesJIS2004_Ucs_3000_30FF_To_JisMenkuten
+	-Wl,--undefined=_sceCesJIS2004_Ucs_4E00_9FFF_To_JisMenkuten
+	-Wl,--undefined=_sceCesJIS2004_Ucs_FF01_FF60_To_JisMenkuten
+	-Wl,--undefined=_sceCesJIS2004_Ucs_Other_ToJisMenKuten
 	-Wl,--undefined=_sceCesIndexUcsDB_getIndex
 	-Wl,--undefined=_sceCesIndexUcsDB_getUcs4
 	-Wl,--undefined=_sceCesUcsDbcDB_getDbc
