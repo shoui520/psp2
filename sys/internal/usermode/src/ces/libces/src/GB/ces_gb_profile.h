@@ -64,14 +64,25 @@ typedef struct SceCesGbUcsProfile {
 
 /* the profiles */
 SceCesGbUcsProfile *sceCesUcsProfileInitGb18030_2000(SceCesGbUcsProfile *prof);
+SceCesEucCnUcsProfile *sceCesUcsProfileInitEucCnGb2312(SceCesEucCnUcsProfile *prof);
 int sceCesGbUcsProfileSetUdaMapping(SceCesGbUcsProfile *prof, int gbUda);
 int sceCesGbUcsProfileSet4ByteCharRange(SceCesGbUcsProfile *prof, int gb4byte);
 
 /* GB and UCS */
 int sceCesGbToUcs4(const SceCesGbUcsProfile *prof, const uint8_t *gbBuf, uint32_t gbMax,
 		   uint32_t *gbSize, uint32_t *ucs4);
+int sceCesGbToUtf8(const SceCesGbUcsProfile *prof, const uint8_t *gbBuf, uint32_t gbMax,
+		   uint32_t *gbSize, uint8_t *utf8Buf, uint32_t utf8Max, uint32_t *utf8Size);
+int sceCesEucCnToUcs4(const SceCesEucCnUcsProfile *prof, const uint8_t *eucCnBuf,
+		      uint32_t eucCnMax, uint32_t *eucCnSize, uint32_t *ucs4);
+int sceCesEucCnToUtf8(const SceCesEucCnUcsProfile *prof, const uint8_t *eucCnBuf,
+		      uint32_t eucCnMax, uint32_t *eucCnSize, uint8_t *utf8Buf,
+		      uint32_t utf8Max, uint32_t *utf8Size);
 int sceCesUcs4ToGb(uint32_t ucs4, const SceCesGbUcsProfile *prof, uint8_t *gbBuf, uint32_t gbMax,
 		   uint32_t *gbSize);
+int sceCesUcs4ToEucCn(uint32_t ucs4, const SceCesEucCnUcsProfile *prof, uint8_t *eucCnBuf,
+		      uint32_t eucCnMax, uint32_t *eucCnSize);
+uint32_t _sceCesGB2312GetCodeFromUcs4(const SceCesGbUcsProfile *prof, uint32_t ucs4);
 int sceCesUtf16ToGb(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len,
 		    const SceCesGbUcsProfile *prof, uint8_t *gbBuf, uint32_t gbMax, uint32_t *gbSize);
 

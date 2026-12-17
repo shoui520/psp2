@@ -78,6 +78,14 @@ int sceCesUtf16ToSJis(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf
 		      const SceCesJisUcsProfile *prof, uint8_t *sjisBuf, uint32_t sjisMax,
 		      uint32_t *sjisSize);
 SceCesSJisUcsProfile *sceCesUcsProfileInitSJis1997Cp932(SceCesJisUcsProfile *prof);
+SceCesEucJpUcsProfile *sceCesUcsProfileInitEucJpCp51932(SceCesJisUcsProfile *prof);
+uint8_t _sceCesJisX0213Plane2RowGetSJisRow(uint8_t ku);
+int sceCesEucJpToUcs4(const SceCesEucJpUcsProfile *prof, const uint8_t *eucBuf, uint32_t eucMax,
+		      uint32_t *eucSize, uint32_t *ucs4);
+int sceCesUcs4ToEucJp(uint32_t ucs4, const SceCesEucJpUcsProfile *prof, uint8_t *eucBuf,
+		      uint32_t eucMax, uint32_t *eucSize);
+int sceCesEucJpToUtf8(const SceCesEucJpUcsProfile *prof, const uint8_t *eucBuf, uint32_t eucMax,
+		      uint32_t *eucSize, uint8_t *utf8Buf, uint32_t utf8Max, uint32_t *utf8Size);
 
 /* the rows, JIS X 0208/0213 to UCS */
 int _sceCesSJis2004Row_1_8_ToUcs4(const SceCesJisUcsProfile *prof, uint8_t ku, uint8_t ten,

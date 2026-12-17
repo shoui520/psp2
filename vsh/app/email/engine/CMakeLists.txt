@@ -67,11 +67,16 @@ set(email_unicode
 	${email_ces}/MBCS/MbcsStr_FromUTF16.c
 	${email_ces}/JIS/JIS_X_0201_Katakana.c
 	${email_ces}/JIS/JisMenKuTen.c
+	${email_ces}/JIS/JisX0213Plane2.c
 	${email_ces}/JIS/ShiftJIS.c
 	${email_ces}/JIS/Jis_FromUCS.c
 	${email_ces}/JIS/SJis_ToUCS.c
 	${email_ces}/JIS/SJis_FromUCS.c
 	${email_ces}/JIS/JisProfile_SJis1997_CP932.c
+	${email_ces}/JIS/EucJp_ToUCS.c
+	${email_ces}/JIS/EucJp_FromUCS.c
+	${email_ces}/JIS/EucJp_ToUTF8.c
+	${email_ces}/JIS/JisProfile_EucJp_CP51932.c
 	${email_ces}/JIS/jis1990_Ext_FromUcs.c
 	${email_ces}/JIS/jis1990_Ext_row85_94.c
 	${email_ces}/JIS/jis2004_FromUcs.c
@@ -82,8 +87,14 @@ set(email_unicode
 	${email_ces}/DBCS/DBCS.c
 	${email_ces}/GB/GB.c
 	${email_ces}/GB/GBProfile_GB18030_2000.c
+	${email_ces}/GB/GBProfile_EucCn_GB2312.c
 	${email_ces}/GB/GB_ToUCS.c
 	${email_ces}/GB/GB_FromUCS.c
+	${email_ces}/GB/GB_ToUTF8.c
+	${email_ces}/GB/EucCn_ToUCS.c
+	${email_ces}/GB/EucCn_FromUCS.c
+	${email_ces}/GB/EucCn_ToUTF8.c
+	${email_ces}/GB/gb2312_FromUcs.c
 	${email_ces}/GB/gbk_FromUcs.c
 	${email_ces}/GB/gb18030_FromUcs.c
 	${email_ces}/GB/gbc_FromUcsPrivate.c
@@ -650,6 +661,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesRefersUcsProfileIso8859_15
 	-Wl,--undefined=sceCesRefersUcsProfileIso8859_16
 	-Wl,--undefined=sceCesRefersUcsProfileKoi8R
+	-Wl,--undefined=sceCesUcsProfileInitEucCnGb2312
+	-Wl,--undefined=sceCesEucCnToUtf8
+	-Wl,--undefined=sceCesUcsProfileInitEucJpCp51932
+	-Wl,--undefined=sceCesEucJpToUtf8
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText
