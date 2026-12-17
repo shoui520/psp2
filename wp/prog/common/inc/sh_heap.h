@@ -17,12 +17,18 @@ struct ShHeapBlock {
 	unsigned short mInfoShort;
 	unsigned short mInfoPad;
 	ShHeap *mMyHeap;
+
+	bool split(int inOffsetSize) __attribute__((noinline));
 };
 
 class ShHeap {
 public:
 	void *allocate(unsigned int size, bool clear);
-	void free(void *&ptr) __attribute__((noinline));
+	void *allocateAligned(unsigned int inAlign, unsigned int size);
+	void *reallocate(void *&ptr, unsigned int size, bool copy);
+	void *resize(void *&ptr, int alcSize);
+	void free(void *&ptr);
+	unsigned int getUsedSize();
 	static ShHeap *getMyHeap(void *ptr);
 
 private:
@@ -30,7 +36,10 @@ private:
 	friend void *operator new[](unsigned int size);
 	friend void operator delete(void *ptr);
 	friend void operator delete[](void *ptr);
+	friend ShHeap **wpSetMainHeap(ShHeap *heap);
 	void *allocateNoLock(unsigned int size, bool clear);
+	void *reallocateNoLock(void *&ptr, unsigned int size, bool copy);
+	void *resizeNoLock(void *&ptr, int alcSize);
 
 	char mName[24];
 	ShHeapBlock *mFirstBlock;
@@ -42,4 +51,6 @@ private:
 	int mHeapId;
 	SyncObj mSyncObj;
 };
+
+ShHeap **wpSetMainHeap(ShHeap *heap);
 

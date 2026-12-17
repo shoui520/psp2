@@ -217,3 +217,167 @@ void operator delete[](void *ptr)
 		heap->free(p);
 	}
 }
+
+bool ShHeapBlock::split(int inOffsetSize)
+{
+	ShHeapBlock *prevBlock = mPrevBlock;
+	ShHeapBlock *nextBlock = mNextBlock;
+	unsigned int size = mSize;
+	unsigned int flags = mFlags;
+	unsigned int realSize = mRealSize;
+	unsigned int blockInfo = mBlockInfo;
+	unsigned int infoPad = (unsigned int)mInfoShort | ((unsigned int)mInfoPad << 16);
+	ShHeap *myHeap = mMyHeap;
+
+	ShHeapBlock *newBlock = (ShHeapBlock *)((char *)this + inOffsetSize);
+	newBlock->mPrevBlock = NULL;
+	newBlock->mNextBlock = NULL;
+	newBlock->mRealSize = 0;
+	newBlock->mBlockInfo = 0;
+	newBlock->mInfoShort = 0;
+	newBlock->mFlags = 0;
+	newBlock->mMyHeap = NULL;
+	if (inOffsetSize % SH_HEAP_ALIGNMENT != 0)
+		wpHeapAssert("inOffsetSize%cHEAP_ALIGNMENT == 0", SH_HEAP_SOURCE_FILE, 226);
+	prevBlock->mSize += (unsigned int)(inOffsetSize / SH_HEAP_ALIGNMENT);
+	if ((prevBlock->mFlags & 1) != 0)
+		prevBlock->mRealSize += (unsigned int)inOffsetSize;
+	prevBlock->mNextBlock = newBlock;
+	nextBlock->mPrevBlock = newBlock;
+	if (inOffsetSize % SH_HEAP_ALIGNMENT != 0)
+		wpHeapAssert("inOffsetSize%cHEAP_ALIGNMENT == 0", SH_HEAP_SOURCE_FILE, 226);
+	if ((flags & 1) != 0)
+		realSize -= (unsigned int)inOffsetSize;
+	newBlock->mPrevBlock = prevBlock;
+	newBlock->mNextBlock = nextBlock;
+	newBlock->mSize = size - (unsigned int)(inOffsetSize / SH_HEAP_ALIGNMENT);
+	newBlock->mFlags = flags;
+	newBlock->mRealSize = realSize;
+	newBlock->mBlockInfo = blockInfo;
+	newBlock->mInfoShort = (unsigned short)(infoPad & 0xFFFF);
+	newBlock->mInfoPad = (unsigned short)(infoPad >> 16);
+	newBlock->mMyHeap = myHeap;
+	return true;
+}
+
+void *ShHeap::reallocateNoLock(void *&ptr, unsigned int size, bool copy)
+{
+	unsigned int copySize = size;
+	if (copySize > ((ShHeapBlock *)ptr - 1)->mRealSize)
+		copySize = ((ShHeapBlock *)ptr - 1)->mRealSize;
+	void *newPtr = allocateNoLock(size, false);
+	if (newPtr != NULL) {
+		void *oldPtr = ptr;
+		if (copy) {
+			memmove(newPtr, oldPtr, copySize);
+			oldPtr = ptr;
+		}
+		if (oldPtr != NULL) {
+			ShHeapBlock *block = (ShHeapBlock *)oldPtr - 1;
+			block->mMyHeap = NULL;
+			unsigned int realSize = block->mRealSize;
+			block->mFlags = block->mFlags & 0xFFFF8000u;
+			mUsedSize -= realSize;
+			ShHeapBlock *nextBlock = block->mNextBlock;
+			if (nextBlock != mLastBlock && (nextBlock->mFlags & 1) == 0) {
+				ShHeapBlock *afterNext = nextBlock->mNextBlock;
+				block->mNextBlock = afterNext;
+				block->mSize += nextBlock->mSize;
+				afterNext->mPrevBlock = block;
+			}
+			ShHeapBlock *prevBlock = block->mPrevBlock;
+			if (block != mFirstBlock && (prevBlock->mFlags & 1) == 0) {
+				prevBlock->mNextBlock = block->mNextBlock;
+				prevBlock->mSize += block->mSize;
+				block->mNextBlock->mPrevBlock = prevBlock;
+			}
+			ptr = NULL;
+		}
+	}
+	return newPtr;
+}
+
+void *ShHeap::reallocate(void *&ptr, unsigned int size, bool copy)
+{
+	SyncObjLock lock(&mSyncObj);
+	return reallocateNoLock(ptr, size, copy);
+}
+
+void *ShHeap::resizeNoLock(void *&ptr, int alcSize)
+{
+	void *p = ptr;
+	ShHeapBlock *block = (ShHeapBlock *)p - 1;
+	unsigned int realSize = block->mRealSize;
+	if (realSize < (unsigned int)alcSize) {
+		wpHeapAssert("now_h->mRealSize >= static_cast<unsigned int>(alc_size)",
+			     SH_HEAP_SOURCE_FILE, 657);
+		realSize = block->mRealSize;
+	}
+	if (((realSize - (unsigned int)alcSize) >> 5) < 3)
+		return p;
+	mUsedSize -= realSize;
+	unsigned int offset = (unsigned int)(SH_HEAP_ALIGNMENT * (alcSize / SH_HEAP_ALIGNMENT + 1));
+	ShHeapBlock *tailBlock = (ShHeapBlock *)((char *)block + offset);
+	tailBlock->mPrevBlock = NULL;
+	tailBlock->mNextBlock = NULL;
+	tailBlock->mRealSize = 0;
+	tailBlock->mFlags = 0;
+	tailBlock->mBlockInfo = 0;
+	tailBlock->mInfoShort = 0;
+	tailBlock->mMyHeap = NULL;
+	tailBlock->mNextBlock = block->mNextBlock;
+	unsigned int tailBlocks = (unsigned int)(alcSize / SH_HEAP_ALIGNMENT + 2);
+	block->mNextBlock = tailBlock;
+	tailBlock->mNextBlock->mPrevBlock = tailBlock;
+	block->mRealSize = (unsigned int)alcSize;
+	unsigned int restBlocks = block->mSize - tailBlocks;
+	mUsedSize += (unsigned int)alcSize;
+	block->mSize = tailBlocks;
+	tailBlock->mSize = restBlocks;
+	return p;
+}
+
+void *ShHeap::resize(void *&ptr, int alcSize)
+{
+	SyncObjLock lock(&mSyncObj);
+	return resizeNoLock(ptr, alcSize);
+}
+
+void *ShHeap::allocateAligned(unsigned int inAlign, unsigned int size)
+{
+	SyncObjLock lock(&mSyncObj);
+	char *ptr = (char *)allocateNoLock(size + inAlign - 1, false);
+	char *aligned = NULL;
+	if (ptr != NULL) {
+		aligned = (char *)((uintptr_t)&ptr[inAlign - 1] & -(intptr_t)inAlign);
+		unsigned int offset = (unsigned int)(aligned - ptr);
+		if (offset != 0) {
+			if (((ShHeapBlock *)ptr - 1)->split((int)offset) != true)
+				wpHeapLog("res == true", SH_HEAP_SOURCE_FILE, 721,
+					  "first block align:%s\n", mName);
+			mUsedSize -= offset;
+		}
+		if ((int)(uintptr_t)aligned % (int)inAlign != 0)
+			wpHeapAssert("int(align_addr)%int(inAlign) == 0", SH_HEAP_SOURCE_FILE, 728);
+	}
+	return aligned;
+}
+
+unsigned int ShHeap::getUsedSize()
+{
+	SyncObjLock lock(&mSyncObj);
+	unsigned int usedBlocks = 0;
+	for (ShHeapBlock *block = mFirstBlock; block != mLastBlock; block = block->mNextBlock) {
+		if ((block->mFlags & 1) != 0)
+			usedBlocks += block->mSize;
+	}
+	return usedBlocks;
+}
+
+ShHeap **wpSetMainHeap(ShHeap *heap)
+{
+	if (heap->mFirstBlock == NULL)
+		wpHeapAssert("p != NULL", SH_HEAP_SOURCE_FILE, 1279);
+	sMainHeap = heap;
+	return &sMainHeap;
+}
