@@ -18,6 +18,7 @@
 #include "../Utility/Object.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
+#include <libkernel/libkernel.h>
 #include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
@@ -173,6 +174,16 @@ size_t email_strlen(const char *text)
 char *email_strtok_r(char *text, const char *delimiters, char **save)
 {
 	return sce_paf_strtok_r(text, delimiters, save);
+}
+
+__attribute__((noinline)) int emailToLower(int ch)
+{
+	return sceClibTolower(ch);
+}
+
+__attribute__((noinline)) int emailToUpper(int ch)
+{
+	return sceClibToupper(ch);
 }
 
 extern "C" void SceEmailEngine_621D8498(IbisObject *object)

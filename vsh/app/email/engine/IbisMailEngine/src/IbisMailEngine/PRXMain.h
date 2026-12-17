@@ -22,4 +22,6 @@ int email_strncasecmp(const char *left, const char *right, size_t size);
 char *email_strncpy(char *dst, const char *src, size_t size);
 size_t email_strlen(const char *text);
 char *email_strtok_r(char *text, const char *delimiters, char **save);
+int emailToLower(int ch);
+int emailToUpper(int ch);
 }

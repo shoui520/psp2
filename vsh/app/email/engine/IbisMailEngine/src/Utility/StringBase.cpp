@@ -1,5 +1,7 @@
 #include "StringBase.h"
+#include "List.h"
 #include "../IbisMailEngine/PRXMain.h"
+#include <libkernel/libkernel.h>
 
 void StringBase::Clear()
 {
@@ -35,7 +37,7 @@ char *StringBase::Resize(int size)
 	return m_buffer;
 }
 
-StringBase::StringBase()
+__attribute__((noinline)) StringBase::StringBase()
 {
 	m_type = StringType;
 	m_buffer = NULL;
@@ -44,7 +46,7 @@ StringBase::StringBase()
 	m_hash = -1;
 }
 
-StringBase::StringBase(const char *text, int length)
+__attribute__((noinline)) StringBase::StringBase(const char *text, int length)
 {
 	m_type = StringType;
 	m_buffer = NULL;
@@ -65,7 +67,7 @@ StringBase::StringBase(const char *text, int length)
 	}
 }
 
-StringBase::StringBase(const StringBase *source)
+__attribute__((noinline)) StringBase::StringBase(const StringBase *source)
 {
 	m_type = StringType;
 	if (!source) {
@@ -319,4 +321,234 @@ int StringBase::LastIndexOf(const char *text, int start) const
 			return i;
 	}
 	return -1;
+}
+
+IbisVector *StringBase::Split(const char *delim) const
+{
+	IbisVector *vec = new IbisVector();
+	if (!delim) {
+		vec->Add(new StringBase(this));
+		return vec;
+	}
+	int delimLen = static_cast<int>(email_strlen(delim));
+	int pos = 0;
+	if (delimLen > 0) {
+		while (true) {
+			int idx = IndexOf(delim, pos);
+			if (idx < 0)
+				break;
+			vec->Add(new StringBase(m_buffer + pos, idx - pos));
+			pos = idx + delimLen;
+		}
+	}
+	vec->Add(new StringBase(m_buffer + pos, m_length - pos));
+	return vec;
+}
+
+StringBase *StringBase::ValueOf(int value)
+{
+	char buf[32];
+	sceClibSnprintf(buf, sizeof(buf), "%d", value);
+	return new StringBase(buf);
+}
+
+StringBase *StringBase::ValueOf(unsigned int value)
+{
+	char buf[32];
+	sceClibSnprintf(buf, sizeof(buf), "%u", value);
+	return new StringBase(buf);
+}
+
+StringBase *StringBase::Substring(int start, int end) const
+{
+	if (start < 0)
+		start = 0;
+	if (end > m_length)
+		end = m_length;
+	if (start > end)
+		return new StringBase("");
+	return new StringBase(m_buffer + start, end - start);
+}
+
+StringBase *StringBase::Substring(int start) const
+{
+	int end = m_length;
+	if (start < 0)
+		start = 0;
+	if (start > end)
+		return new StringBase("");
+	return new StringBase(m_buffer + start, end - start);
+}
+
+StringBase *StringBase::Replace(const char *target, const char *replacement) const
+{
+	if (!target || !replacement)
+		return new StringBase(this);
+	int targetLen = static_cast<int>(email_strlen(target));
+	int replLen = static_cast<int>(email_strlen(replacement));
+	StringBase *out = new StringBase();
+	int searchPos = 0;
+	int copyPos = 0;
+	while (searchPos <= m_length) {
+		int found = IndexOf(target, searchPos);
+		if (found < 0)
+			break;
+		if (copyPos < found)
+			out->Append(m_buffer + copyPos, found - copyPos);
+		searchPos = found + targetLen + 1;
+		copyPos = found + targetLen;
+		if (replLen > 0)
+			out->Append(replacement, replLen);
+	}
+	int totalLen = m_length;
+	if (totalLen > copyPos)
+		out->Append(m_buffer + copyPos, totalLen - copyPos);
+	return out;
+}
+
+StringBase *StringBase::Trim() const
+{
+	if (!m_buffer)
+		return new StringBase("");
+	int start = 0;
+	int end = m_length - 1;
+	while (start <= end && m_buffer[start] <= 0x20)
+		++start;
+	while (end >= start && m_buffer[end] <= 0x20)
+		--end;
+	int stop = end + 1;
+	if (start == stop)
+		return new StringBase("");
+	return Substring(start, stop);
+}
+
+StringBase *StringBase::TrimSpace() const
+{
+	if (!m_buffer)
+		return new StringBase("");
+	int start = 0;
+	int end = m_length - 1;
+	while (start <= end && m_buffer[start] == ' ')
+		++start;
+	while (end >= start && m_buffer[end] == ' ')
+		--end;
+	int stop = end + 1;
+	if (start == stop)
+		return new StringBase("");
+	return Substring(start, stop);
+}
+
+StringBase *StringBase::ToUpperCase() const
+{
+	StringBase *out = new StringBase();
+	int needed = m_length + 1;
+	out->Clear();
+	out->Resize(needed);
+	if (!out->GetString())
+		return NULL;
+	int i = 0;
+	while (i < m_length) {
+		unsigned char c = static_cast<unsigned char>(m_buffer[i]);
+		if (c <= 0x7Fu) {
+			out->m_buffer[i] = static_cast<char>(emailToUpper(c));
+			++i;
+		} else if ((c & 0xE0) == 0xC0 && i + 1 < m_length && (m_buffer[i + 1] & 0xC0) == 0x80) {
+			int cp = ((c & 0x1F) << 6) | (m_buffer[i + 1] & 0x3F);
+			cp = emailToUpper(cp);
+			out->m_buffer[i] = static_cast<char>(((cp >> 6) & 0x1F) | 0xC0);
+			out->m_buffer[i + 1] = static_cast<char>((cp & 0x3F) | 0x80);
+			i += 2;
+		} else {
+			out->m_buffer[i] = static_cast<char>(c);
+			++i;
+		}
+	}
+	out->m_buffer[i] = 0;
+	return out;
+}
+
+StringBase *StringBase::ToLowerCase() const
+{
+	StringBase *out = new StringBase();
+	int needed = m_length + 1;
+	out->Clear();
+	out->Resize(needed);
+	if (!out->GetString())
+		return NULL;
+	int i = 0;
+	while (i < m_length) {
+		unsigned char c = static_cast<unsigned char>(m_buffer[i]);
+		if (c <= 0x7Fu) {
+			out->m_buffer[i] = static_cast<char>(emailToLower(c));
+			++i;
+		} else if ((c & 0xE0) == 0xC0 && i + 1 < m_length && (m_buffer[i + 1] & 0xC0) == 0x80) {
+			int cp = ((c & 0x1F) << 6) | (m_buffer[i + 1] & 0x3F);
+			cp = emailToLower(cp);
+			out->m_buffer[i] = static_cast<char>(((cp >> 6) & 0x1F) | 0xC0);
+			out->m_buffer[i + 1] = static_cast<char>((cp & 0x3F) | 0x80);
+			i += 2;
+		} else {
+			out->m_buffer[i] = static_cast<char>(c);
+			++i;
+		}
+	}
+	out->m_buffer[i] = 0;
+	return out;
+}
+
+StringBase *StringBase::SubstringByCount(int, int count) const
+{
+	int found = 0;
+	for (int i = 0; i < m_length; ++i) {
+		if (GetString()[i] == ',')
+			++found;
+		if (found == count)
+			return Substring(0, i);
+	}
+	return new StringBase(this);
+}
+
+void StringBase::ConvertLfToCrLf(const unsigned char *src, unsigned char *dst, int srcLen, int *outLen)
+{
+	*outLen = 0;
+	int segLen = 0;
+	const unsigned char *segStart = src;
+	for (int i = 0; i < srcLen; ++i) {
+		if (segStart[segLen] == '\n') {
+			if (segLen == 0) {
+				dst[0] = '\r';
+				dst[1] = '\n';
+				dst += 2;
+				*outLen += 2;
+			} else if (segStart[segLen - 1] == '\r') {
+				email_memcpy(dst, segStart, segLen + 1);
+				dst += segLen + 1;
+				*outLen += 1;
+			} else {
+				email_memcpy(dst, segStart, segLen);
+				dst[segLen] = '\r';
+				dst[segLen + 1] = '\n';
+				dst += segLen + 2;
+				*outLen += 2;
+			}
+			segStart += segLen + 1;
+			segLen = 0;
+		} else {
+			++segLen;
+			*outLen += 1;
+		}
+	}
+	if (segLen != 0)
+		email_memcpy(dst, segStart, segLen + 1);
+}
+
+bool StringBase::IsNumeric() const
+{
+	if (m_length <= 0)
+		return false;
+	for (int i = 0; i < m_length; ++i) {
+		if (m_buffer[i] < '0' || m_buffer[i] > '9')
+			return false;
+	}
+	return true;
 }

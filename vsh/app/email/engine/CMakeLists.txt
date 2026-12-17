@@ -86,12 +86,19 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
 	IbisMailEngine/src/Data/Connection.cpp
+	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/MessageDigest.cpp
+	IbisMailEngine/src/Utility/Md5MessageDigest.cpp
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
+	IbisMailEngine/src/Utility/OutputStream.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
+	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${email_crypto}
@@ -99,11 +106,16 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${email_unicode}
 	${email_sdk}/sfmt19937/sfmt19937.c
 )
-set_source_files_properties(${email_crypto} PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
+set_source_files_properties(${email_crypto}
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_source_files_properties(
 	${email_sdk}/hmac/libhmac.c
 	${email_sdk}/md5/libmd5.c
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceFios2Kernel_stub/fios2_kernel_overlay_stub.c
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_property(SOURCE ${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
 	APPEND PROPERTY COMPILE_OPTIONS -O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
@@ -127,11 +139,16 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Data/SearchCondition.cpp
 	IbisMailEngine/src/Data/BaseSetting.cpp
 	IbisMailEngine/src/Data/SmtpInfo.cpp
+	IbisMailEngine/src/Utility/InputStream.cpp
 	IbisMailEngine/src/Utility/Integer.cpp
 	IbisMailEngine/src/Utility/List.cpp
+	IbisMailEngine/src/Utility/MessageDigest.cpp
+	IbisMailEngine/src/Utility/Md5MessageDigest.cpp
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
+	IbisMailEngine/src/Utility/OutputStream.cpp
 	IbisMailEngine/src/Utility/StringBase.cpp
+	IbisMailEngine/src/Utility/System.cpp
 	IbisMailEngine/src/Utility/Object.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 
@@ -160,6 +177,40 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK10StringBase16EqualsIgnoreCaseEPKci
 	-Wl,--undefined=_ZNK10StringBase7IndexOfEPKci
 	-Wl,--undefined=_ZNK10StringBase11LastIndexOfEPKci
+	-Wl,--undefined=_ZNK10StringBase5SplitEPKc
+	-Wl,--undefined=_ZN10StringBase7ValueOfEi
+	-Wl,--undefined=_ZN10StringBase7ValueOfEj
+	-Wl,--undefined=_ZNK10StringBase9SubstringEii
+	-Wl,--undefined=_ZNK10StringBase9SubstringEi
+	-Wl,--undefined=_ZNK10StringBase7ReplaceEPKcS1_
+	-Wl,--undefined=_ZNK10StringBase4TrimEv
+	-Wl,--undefined=_ZNK10StringBase9TrimSpaceEv
+	-Wl,--undefined=_ZNK10StringBase11ToUpperCaseEv
+	-Wl,--undefined=_ZNK10StringBase11ToLowerCaseEv
+	-Wl,--undefined=_ZNK10StringBase16SubstringByCountEii
+	-Wl,--undefined=_ZN10StringBase15ConvertLfToCrLfEPKhPhiPi
+	-Wl,--undefined=_ZNK10StringBase9IsNumericEv
+	-Wl,--undefined=_ZN15IbisInputStreamC2Ev
+	-Wl,--undefined=_ZN15IbisInputStreamD2Ev
+	-Wl,--undefined=_ZN15IbisInputStream18FilterControlCharsEPcPKcj
+	-Wl,--undefined=_ZN16IbisOutputStreamC1Ev
+	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
+	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv
+	-Wl,--undefined=_ZN17IbisMessageDigest11GetInstanceEPKc
+	-Wl,--undefined=_ZN17IbisMessageDigest11ToHexStringEPKhiPcii
+	-Wl,--undefined=_ZN10IbisSystem17CurrentTimeMillisEv
+	-Wl,--undefined=_ZN10IbisSystem20GetProcessTimeMillisEv
+	-Wl,--undefined=vshSblSsGenerateAppKey
+	-Wl,--undefined=sceFiosKernelOverlayAddForProcess
+	-Wl,--undefined=sceFiosKernelOverlayRemoveForProcess
+	-Wl,--undefined=sceFiosKernelOverlayGetInfoForProcess
+	-Wl,--undefined=sceFiosKernelOverlayModifyForProcess
+	-Wl,--undefined=sceFiosKernelOverlayGetList
+	-Wl,--undefined=sceFiosKernelOverlayResolveSync
+	-Wl,--undefined=sceFiosKernelOverlayResolveWithRangeSync
+	-Wl,--undefined=sceFiosKernelOverlayThreadSetDisabled
+	-Wl,--undefined=sceFiosKernelOverlayThreadIsDisabled
+	-Wl,--undefined=sceFiosKernelOverlayGetRecommendedScheduler
 	-Wl,--undefined=_ZN11IbisIntegerC1Ei
 	-Wl,--undefined=_ZNK11IbisInteger11EqualsValueEPKS_
 	-Wl,--undefined=_ZN11IbisInteger8ParseIntEPKci
