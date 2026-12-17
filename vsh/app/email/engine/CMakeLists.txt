@@ -21,6 +21,11 @@ set(email_unicode
 	${email_ces}/UCS/UTF16_UTF8.c
 	${email_ces}/UCS/UTF16BE.c
 	${email_ces}/UCS/UTF16BE_UTF8.c
+	${email_ces}/UCS/UTF16LE.c
+	${email_ces}/UCS/UTF32_UTF8.c
+	${email_ces}/UCS/Str_UTF8_UTF16.c
+	${email_ces}/UCS/Str_UTF16_UTF8.c
+	${email_ces}/UCS/Str_UTF8_Copy.c
 	${email_ces}/UCS/ces_ucs_callback.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
@@ -28,11 +33,15 @@ set(email_unicode
 	${email_ces}/SBCS/ces_sbcs_profile.c
 	${email_ces}/SBCS/Sbc_UCS.c
 	${email_ces}/MBCS/ces_mbcs_context.c
+	${email_ces}/MBCS/ces_mbcs_callback.c
 	${email_ces}/MBCS/Mbcs_ToUCS4.c
 	${email_ces}/MBCS/Mbcs_ToUTF16.c
 	${email_ces}/MBCS/Mbcs_ToUTF8.c
 	${email_ces}/MBCS/Mbcs_FromUCS4.c
 	${email_ces}/MBCS/Mbcs_FromUTF32.c
+	${email_ces}/MBCS/MbcsStr_ToUTF16.c
+	${email_ces}/MBCS/MbcsStr_ToUTF8.c
+	${email_ces}/MBCS/MbcsStr_FromUTF16.c
 	${email_ces}/JIS/JIS_X_0201_Katakana.c
 	${email_ces}/JIS/JisMenKuTen.c
 	${email_ces}/JIS/ShiftJIS.c
@@ -304,6 +313,20 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_sceCesStrSetFilterEscSeq
 	-Wl,--undefined=sceCesUcsSetUtf16StrEndian
 	-Wl,--undefined=sceCesSetReplacementCharUCode
+	-Wl,--undefined=sceCesUtf16leToUcs4
+	-Wl,--undefined=sceCesUtf8ToUtf32
+	-Wl,--undefined=sceCesUtf8StrToUtf16Str
+	-Wl,--undefined=sceCesUtf16StrToUtf8Str
+	-Wl,--undefined=sceCesUtf8StrToCopyStr
+	-Wl,--undefined=_sceCesSetupMbcsToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupMbcsToUtf8ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupUtf16ToMbcsErrorCallbacks
+	-Wl,--undefined=sceCesMbcsStrToUtf16Str
+	-Wl,--undefined=sceCesMbcsStrGetUtf16Len
+	-Wl,--undefined=sceCesMbcsStrToUtf8Str
+	-Wl,--undefined=sceCesMbcsStrGetUtf8Len
+	-Wl,--undefined=sceCesUtf16StrToMbcsStr
+	-Wl,--undefined=sceCesUtf16StrGetMbcsLen
 	-Wl,--undefined=__divsi3
 	-Wl,--undefined=__umodsi3
 	-Wl,--undefined=__udivdi3
