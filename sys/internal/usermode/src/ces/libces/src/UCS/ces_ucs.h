@@ -31,22 +31,49 @@ int sceCesUtf8ToCopy(const uint8_t *utf8, uint32_t utf8max, uint32_t *utf8Len,
 int sceCesUcs2GetUtf8CodeLen(uint16_t ucs2, uint32_t *utf8Size);
 int sceCesUcs2ToUtf8(uint16_t ucs2, uint8_t *utf8buf, uint32_t bufSize, uint32_t *utf8Size);
 
+/* UCS-2 / UCS-4 */
+int sceCesUcs4ToUcs2(uint32_t ucs4, uint16_t *ucs2);
+int sceCesUcs2ToUcs4(uint16_t ucs2, uint32_t *ucs4);
+
 /* UTF-16 */
 int sceCesUcs4GetUtf16CodeLen(uint32_t ucs4, uint32_t *utf16Count);
 int sceCesUtf16ToUcs4(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
 		      uint32_t *ucs4);
+int sceCesUtf16ToUcs2(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
+		      uint16_t *ucs2);
+int sceCesUtf16ToCopyAndUcs(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
+			    uint16_t *copyBuf, uint32_t copyMax, uint32_t *copyLen, uint32_t *ucs4);
 int sceCesUcs4ToUtf16(uint32_t ucs4, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Count);
+int sceCesUcs2ToUtf16(uint16_t ucs2, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Count);
+int sceCesUtf32ToUtf16(uint32_t utf32, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Count);
 int sceCesUtf16beToUcs4(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
 			uint32_t *ucs4);
+int sceCesUtf16beToUcs2(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
+			uint16_t *ucs2);
+int sceCesUtf16beToUtf32(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
+			 uint32_t *utf32);
+int sceCesUtf16beToCopyAndUcs(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
+			      uint16_t *copyBuf, uint32_t copyMax, uint32_t *copyLen, uint32_t *ucs4);
 int sceCesUtf16leToUcs4(const uint16_t *utf16le, uint32_t utf16max, uint32_t *utf16size,
 			uint32_t *ucs4);
+
+/* UTF-32 */
+int sceCesUcs4ToUtf32(uint32_t ucs4, uint32_t *utf32);
+int sceCesUtf32ToUcs4(uint32_t utf32, uint32_t *ucs4);
+int sceCesUcs2ToUtf32(uint16_t ucs2, uint32_t *utf32);
+int sceCesUtf32ToUcs2(uint32_t utf32, uint16_t *ucs2);
+int sceCesUtf32ToUtf8(uint32_t utf32, uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Size);
 
 /* UTF-16 and UTF-8 together */
 int sceCesUtf16ToUcsUtf8(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Size,
 			 uint32_t *ucsCode, uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Size);
+int sceCesUtf16beToUtf8(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Size,
+			uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Size);
 int sceCesUtf16beToUcsUtf8(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Size,
 			   uint32_t *ucsCode, uint8_t *utf8buf, uint32_t utf8max,
 			   uint32_t *utf8Size);
+int sceCesUtf16leToUtf8(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Size,
+			uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Size);
 int sceCesUtf8ToUcsUtf16(const uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Size,
 			 uint32_t *ucsCode, uint16_t *utf16buf, uint32_t utf16max,
 			 uint32_t *utf16Count);

@@ -17,13 +17,19 @@ set(email_runtime
 )
 set(email_ces ${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src)
 set(email_unicode
+	${email_ces}/UCS/UCS_Sdk.c
 	${email_ces}/UCS/UTF8.c
 	${email_ces}/UCS/UTF16.c
 	${email_ces}/UCS/UTF16_UTF8.c
-	${email_ces}/UCS/UTF16BE.c
+	${email_ces}/UCS/UTF16BE_Sdk.c
 	${email_ces}/UCS/UTF16BE_UTF8.c
+	${email_ces}/UCS/UTF16BE_UTF8_Sdk.c
 	${email_ces}/UCS/UTF16LE.c
+	${email_ces}/UCS/UTF16LE_UTF8.c
+	${email_ces}/UCS/UTF32.c
 	${email_ces}/UCS/UTF32_UTF8.c
+	${email_ces}/UCS/UTF32_UTF8_Sdk.c
+	${email_ces}/UCS/Str_UTF8_UCS2_Sdk.c
 	${email_ces}/UCS/Str_UTF8_UTF16.c
 	${email_ces}/UCS/Str_UTF16_UTF8.c
 	${email_ces}/UCS/Str_UTF8_Copy.c
@@ -75,7 +81,7 @@ set(email_unicode
 	${email_ces}/JIS/Jis_FromUCS.c
 	${email_ces}/JIS/SJis_ToUCS.c
 	${email_ces}/JIS/SJis_FromUCS.c
-	${email_ces}/JIS/SJis_FromUTF16.c
+	${email_ces}/JIS/SJis_FromUTF16_Sdk.c
 	${email_ces}/JIS/SJis_FromUTF8.c
 	${email_ces}/JIS/SJis_ToUTF16.c
 	${email_ces}/JIS/SJis_ToUTF8.c
@@ -321,7 +327,7 @@ set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES CO
 
 set_source_files_properties(${email_unicode} PROPERTIES
 	INCLUDE_DIRECTORIES "${email_ces}" COMPILE_OPTIONS -Xautoinlinesize=40
-	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
+	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;SCE_CES_SDK_UTF16")
 
 # Keep the original entry points until their callers are built.
 target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
@@ -683,6 +689,19 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesSJisToUtf8
 	-Wl,--undefined=sceCesEucKrToUtf8
 	-Wl,--undefined=sceCesBig5ToUtf8
+	-Wl,--undefined=sceCesUcs4ToUcs2
+	-Wl,--undefined=sceCesUcs2ToUcs4
+	-Wl,--undefined=sceCesUtf16beToCopyAndUcs
+	-Wl,--undefined=sceCesUtf16beToUcs2
+	-Wl,--undefined=sceCesUtf16beToUtf32
+	-Wl,--undefined=sceCesUtf16beToUtf8
+	-Wl,--undefined=sceCesUtf16leToUtf8
+	-Wl,--undefined=sceCesUcs4ToUtf32
+	-Wl,--undefined=sceCesUtf32ToUcs4
+	-Wl,--undefined=sceCesUcs2ToUtf32
+	-Wl,--undefined=sceCesUtf32ToUcs2
+	-Wl,--undefined=sceCesUtf32ToUtf8
+	-Wl,--undefined=sceCesUtf8StrToUcs2Str
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText
