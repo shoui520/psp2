@@ -87,6 +87,18 @@ int sceCesIso2022StrToUcs4Str(struct SceCesMbcsUcsContext *ces, const uint8_t *m
 			      uint32_t mbcsMax, uint32_t *mbcsLen, uint32_t *ucs4buf,
 			      uint32_t ucs4max, uint32_t *ucs4Len);
 
+int sceCesIso2022StrGetUcs2Len(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			       uint32_t mbcsMax, uint32_t *mbcsLen, uint32_t *ucs2Len);
+int sceCesIso2022StrToUcs2Str(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			      uint32_t mbcsMax, uint32_t *mbcsLen, uint16_t *ucs2buf,
+			      uint32_t ucs2max, uint32_t *ucs2Len);
+
+int sceCesIso2022StrGetUtf32Len(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			       uint32_t mbcsMax, uint32_t *mbcsLen, uint32_t *utf32Len);
+int sceCesIso2022StrToUtf32Str(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			      uint32_t mbcsMax, uint32_t *mbcsLen, uint32_t *utf32buf,
+			      uint32_t utf32max, uint32_t *utf32Len);
+
 void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work);
 void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work);
 
