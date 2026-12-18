@@ -297,7 +297,7 @@ const char *SqlQuery::SelectMessageDetailWithReplyForward()
 	return " SELECT   `AccountID`,`FolderID`,`MessageID`,`MessageUID`,`MessageIDHeader`,`From`,`OriginalFrom`,`To`,   `OriginalTo`,`Cc`,`OriginalCc`,`Bcc`,`OriginalBcc`,`ReplyTo`,`OriginalReplyTo`,`InReplyTo`,   `References`,`Subject`,`OriginalSubject`,`SentDate`,`ReceiveDate`,`Priority`,`PreviewBody`,`AttachmentCount`,   `Flag`, `DownloadedFlag`,`MessageSize`, `ReplyMessageID`, `ForwardMessageID`  FROM `DT_MESSAGE_LIST` WHERE `AccountID` = :AccountID AND `MessageID` = :MessageID; ";
 }
 
-const char *SqlQuery::InsertMessagePart()
+const char *SqlQuery::InsertMessagePart(int mode)
 {
 	return " INSERT INTO `DT_MESSAGE_PART`(    `AccountID`,`FolderID`,`MessageID`,`PartIndex`,`Type`,`OriginalHeader`,`MimeType`,`Charset`,   `Encoding`,`FileName`,`CID`,`Section`,`FilePath`,`DownloadedFlag`,`StatusFlag`)  VALUES(    :AccountID, :FolderID, :MessageID, :PartIndex, :Type, :OriginalHeader, :MimeType, :Charset,    :Encoding, :FileName, :CID, :Section, :FilePath, :DownloadedFlag, :StatusFlag); ";
 }
@@ -316,7 +316,7 @@ const char *SqlQuery::SelectSettingTemplate(int mode)
 	return " SELECT `Signature`,`BccMe`,`DefaultAccountID`,`ForwardMessageTemplate` FROM `DT_SETTING` WHERE `SettingID` = 1; ";
 }
 
-const char *SqlQuery::UpdateMessageSize()
+const char *SqlQuery::UpdateMessageSize(int mode)
 {
 	return " UPDATE `DT_MESSAGE_LIST`\tSET `MessageSize` = :MessageSize\tWHERE `AccountID` = :AccountID \tAND `MessageID` = :MessageID ;";
 }
@@ -376,17 +376,17 @@ const char *SqlQuery::SelectMessageAccountAttachmentSize()
 	return " SELECT `AccountID`,`AttachmentCount`,`MessageSize` FROM `DT_MESSAGE_LIST` WHERE `MessageID` = :MessageID; ";
 }
 
-const char *SqlQuery::UpdateDraftPartDownloadedFlagByIndex()
+const char *SqlQuery::UpdateDraftPartDownloadedFlagByIndex(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `DownloadedFlag` = :DownloadedFlag\tWHERE `AccountID` = :AccountID    AND `FolderID` = -4 \tAND `MessageID` = :MessageID \tAND `PartIndex` = :PartIndex ;";
 }
 
-const char *SqlQuery::UpdateMessageDownloadedAndAttachmentCount()
+const char *SqlQuery::UpdateMessageDownloadedAndAttachmentCount(int mode)
 {
 	return " UPDATE `DT_MESSAGE_LIST`\tSET `DownloadedFlag` = :DownloadedFlag, `AttachmentCount` = :AttachmentCount\tWHERE `MessageID` = :MessageID ;";
 }
 
-const char *SqlQuery::UpdateDraftPartsDownloadedFlag()
+const char *SqlQuery::UpdateDraftPartsDownloadedFlag(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `DownloadedFlag` = :DownloadedFlag\tWHERE `AccountID` = :AccountID    AND `FolderID` = -4 \tAND `MessageID` = :MessageID ;";
 }

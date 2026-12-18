@@ -52,10 +52,10 @@ public:
 	static const char *InsertMessageList();
 	static const char *InsertDraftMessageList();
 	static const char *SelectMessageDetailWithReplyForward();
-	static const char *InsertMessagePart();
+	static const char *InsertMessagePart(int mode);
 	static const char *SelectMessagePartByIndex();
 	static const char *SelectSettingTemplate(int mode);
-	static const char *UpdateMessageSize();
+	static const char *UpdateMessageSize(int mode);
 	static const char *UpdateMessagePartCharsetEncoding();
 	static const char *UpdateMessageDownloadedFlag();
 	static const char *UpdateMessagePartsDownloadedFlag();
@@ -67,9 +67,9 @@ public:
 	static const char *SelectAccountNameAddress();
 	static const char *SelectMessageAccountAndFolder();
 	static const char *SelectMessageAccountAttachmentSize();
-	static const char *UpdateDraftPartDownloadedFlagByIndex();
-	static const char *UpdateMessageDownloadedAndAttachmentCount();
-	static const char *UpdateDraftPartsDownloadedFlag();
+	static const char *UpdateDraftPartDownloadedFlagByIndex(int mode);
+	static const char *UpdateMessageDownloadedAndAttachmentCount(int mode);
+	static const char *UpdateDraftPartsDownloadedFlag(int mode);
 	static const char *SelectPartFilePath();
 	static const char *UpdateDraftPartsDownloadedFlagFromIndex();
 	static const char *DeleteDraftPartByIndex();

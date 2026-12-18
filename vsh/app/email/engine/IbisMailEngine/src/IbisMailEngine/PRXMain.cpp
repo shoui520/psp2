@@ -8,6 +8,7 @@
 #include "RequestAccountList.h"
 #include "RequestAccountRegist.h"
 #include "RequestAccountUpdate.h"
+#include "RequestAttachmentAdd.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
@@ -910,6 +911,20 @@ extern "C" EventResultBase *SceEmailEngine_F69EB05A(void *context, int sequenceI
 {
 	RequestMessageListReset *request = new RequestMessageListReset(sequenceId);
 	request->m_worker = g_env.m_worker;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_572322F2(void *context, int sequenceId, int messageId,
+						   EmailAttachment *attachment)
+{
+	RequestAttachmentAdd *request = new RequestAttachmentAdd(sequenceId);
+	request->m_messageId = messageId;
+	request->m_attachment = attachment;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

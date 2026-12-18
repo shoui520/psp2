@@ -1,5 +1,6 @@
 #pragma once
 
+class EmailAttachment;
 class EmailSmtpInfo;
 class StringBase;
 
@@ -24,4 +25,8 @@ StringBase *SceEmailEngine_64D0F044(const EmailSmtpInfo *info);
 int SceEmailEngine_C322E3E1(const EmailSmtpInfo *info);
 int SceEmailEngine_A377D285(const EmailSmtpInfo *info);
 int SceEmailEngine_A502374C(const EmailSmtpInfo *info);
+StringBase *SceEmailEngine_CB4B2DDC(const EmailAttachment *attachment);
+StringBase *SceEmailEngine_B2F60098(const EmailAttachment *attachment);
+StringBase *SceEmailEngine_56C70B77(const EmailAttachment *attachment);
+int SceEmailEngine_812E7ADA(const StringBase *strObj);
 }

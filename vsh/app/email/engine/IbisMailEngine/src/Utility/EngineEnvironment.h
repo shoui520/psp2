@@ -41,7 +41,7 @@ public:
 	SceUInt32 m_maxFolderPathLength;
 	SceUInt32 m_maxFolderCount;
 	SceUInt32 m_maxFormattedMessageLength;
-	SceUInt32 m_maxAttachmentSize;
+	int m_maxAttachmentSize;
 	SceUInt32 m_maxCacheSize;
 	EngineThreadConfig m_workerThread;
 	EngineThreadConfig m_requestThread;
