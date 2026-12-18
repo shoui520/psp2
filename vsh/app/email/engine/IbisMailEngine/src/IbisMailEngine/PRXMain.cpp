@@ -6,13 +6,16 @@
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
+#include "RequestDefaultAccountUpdate.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
+#include "RequestMessagePartList.h"
 #include "RequestSettingInit.h"
 #include "RequestSignature.h"
 #include "RequestSignatureUpdate.h"
 #include "RequestSmtpInfo.h"
 #include "RequestSmtpRegist.h"
+#include "RequestSmtpUpdate.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
@@ -329,6 +332,56 @@ extern "C" EventResultBase *SceEmailEngine_9399EA3F(void *context, int sequenceI
 {
 	RequestSmtpInfo *request = new RequestSmtpInfo(sequenceId);
 	request->m_smtpId = smtpId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_FDAF04B5(void *context, int sequenceId,
+						   const EmailSmtpInfo *info)
+{
+	RequestSmtpUpdate *request = new RequestSmtpUpdate(sequenceId);
+	if (info) {
+		request->m_smtpId = SceEmailEngine_5FFB10EA(info);
+		if (SceEmailEngine_3C5B6EDE(info))
+			request->SetHostName(SceEmailEngine_350598E0(SceEmailEngine_3C5B6EDE(info)));
+		request->m_port = SceEmailEngine_C322E3E1(info);
+		if (SceEmailEngine_9A5052AB(info))
+			request->SetUserId(SceEmailEngine_350598E0(SceEmailEngine_9A5052AB(info)));
+		if (SceEmailEngine_64D0F044(info))
+			request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_64D0F044(info)));
+		request->m_useSSL = SceEmailEngine_A377D285(info);
+		request->m_authType = SceEmailEngine_A502374C(info);
+	}
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_59FC55AD(void *context, int sequenceId, int accountId)
+{
+	RequestDefaultAccountUpdate *request = new RequestDefaultAccountUpdate(sequenceId);
+	request->m_accountId = accountId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_30C55F0D(void *context, int sequenceId, int accountId, int folderId, int messageId)
+{
+	RequestMessagePartList *request = new RequestMessagePartList(sequenceId);
+	request->m_accountId = accountId;
+	request->m_messageId = messageId;
+	request->m_folderId = folderId;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();
