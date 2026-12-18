@@ -12,6 +12,7 @@
 #include "RequestFolderInit.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
+#include "RequestMessageBodyDivide.h"
 #include "RequestMessagePartList.h"
 #include "RequestSettingInit.h"
 #include "RequestSignature.h"
@@ -448,6 +449,23 @@ extern "C" EventResultBase *SceEmailEngine_35BA5B04(void *context, int sequenceI
 		request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_4B69C62C(account)));
 	request->m_useSSL = SceEmailEngine_4F4F2193(account);
 	request->m_authType = SceEmailEngine_2E77130B(account);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_DBFFA207(void *context, int sequenceId, int accountId, int folderId, int messageId, int offset, int length, int mode)
+{
+	RequestMessageBodyDivide *request = new RequestMessageBodyDivide(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->m_messageId = messageId;
+	request->m_offset = offset;
+	request->m_length = length;
+	request->m_mode = mode;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();
