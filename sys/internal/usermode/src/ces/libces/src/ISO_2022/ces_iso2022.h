@@ -69,6 +69,12 @@ int _sceCesIso2022ToUcs4(struct SceCesMbcsUcsContext *ctx, const uint8_t *cesStr
 			 uint32_t *cesLen, uint32_t *ucs4, void *escBuf, uint32_t escMax,
 			 uint32_t escOctet, uint32_t *ucs4Len);
 
+int sceCesIso2022StrGetUtf8Len(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			       uint32_t mbcsMax, uint32_t *mbcsLen, uint32_t *utf8Len);
+int sceCesIso2022StrToUtf8Str(struct SceCesMbcsUcsContext *ces, const uint8_t *mbcsStr,
+			      uint32_t mbcsMax, uint32_t *mbcsLen, uint8_t *utf8buf,
+			      uint32_t utf8max, uint32_t *utf8Len);
+
 void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work);
 void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work);
 
