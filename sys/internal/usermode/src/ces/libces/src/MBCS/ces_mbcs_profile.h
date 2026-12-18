@@ -42,4 +42,11 @@ int sceCesUcs4ToMbc(uint32_t ucs4, const SceCesMbcsUcsProfile *prof, uint8_t *mb
 int sceCesUtf32ToMbc(uint32_t utf32code, const SceCesMbcsUcsProfile *prof, uint8_t *mbcsBuf,
 		     uint32_t mbcsMax, uint32_t *mbcsSize);
 
+int sceCesUcs2ToMbc(uint16_t ucs2, const SceCesMbcsUcsProfile *prof, uint8_t *mbcsBuf,
+		    uint32_t mbcsMax, uint32_t *mbcsSize);
+int sceCesMbcToUcs2(const SceCesMbcsUcsProfile *prof, const uint8_t *mbcsBuf, uint32_t mbcsMax,
+		    uint32_t *mbcsSize, uint16_t *ucs2);
+int sceCesMbcToUtf32(const SceCesMbcsUcsProfile *prof, const uint8_t *mbcsBuf, uint32_t mbcsMax,
+		     uint32_t *mbcsSize, uint32_t *utf32code);
+
 #endif /* _CES_MBCS_PROFILE_H */
