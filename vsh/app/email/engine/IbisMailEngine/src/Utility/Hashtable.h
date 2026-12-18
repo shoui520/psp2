@@ -2,6 +2,7 @@
 
 #include "Mutex.h"
 #include "Object.h"
+#include "StringBase.h"
 #include "../IbisMailEngine/PRXMain.h"
 #include <stddef.h>
 
@@ -12,9 +13,9 @@ public:
 		: m_items(NULL)
 		, m_count(0)
 		, m_capacity(16)
-		, m_ownElements(ownElements)
 		, m_mutex(NULL)
 	{
+		m_ownElements = ownElements;
 		if (threadSafe)
 			m_mutex = new IbisMutex("SceEmailEngineVector");
 	}
@@ -207,6 +208,8 @@ template <typename K, typename V>
 class IbisHashtable : public IbisObject {
 public:
 	struct Entry {
+		Entry(K *entryKey, V *entryValue) : key(entryKey), value(entryValue) {}
+
 		K *key;
 		V *value;
 	};
@@ -225,31 +228,21 @@ public:
 				if (bucket) {
 					for (int j = 0; j < bucket->GetCount(); ++j) {
 						Entry *entry = bucket->GetAt(j);
-						if (entry) {
-							if (entry->key) {
-								delete entry->key;
-								entry->key = NULL;
-							}
-							if (entry->value) {
-								delete entry->value;
-								entry->value = NULL;
-							}
-						}
+						if (entry->key)
+							delete entry->key;
+						if (entry->value)
+							delete entry->value;
 					}
-					bucket->Clear();
 				}
 			}
-			m_buckets->Clear();
-			if (m_buckets) {
-				delete m_buckets;
-				m_buckets = NULL;
-			}
-			m_count = 0;
+			int size = m_buckets->GetCount();
+			m_buckets->DeleteAll();
+			m_buckets->SetSize(size);
 		}
-		if (m_mutex) {
+		if (m_buckets)
+			delete m_buckets;
+		if (m_mutex)
 			delete m_mutex;
-			m_mutex = NULL;
-		}
 	}
 
 	void Put(K *key, V *value)
@@ -263,18 +256,12 @@ public:
 		IbisScopedLock lock(m_mutex);
 		Bucket *bucket = FindOrUpdateBucket(key, value, m_buckets);
 		if (bucket) {
-			Entry *entry = new Entry();
-			if (entry) {
-				entry->key = key;
-				entry->value = value;
-			}
-			bucket->Add(entry);
+			bucket->Add(new Entry(key, value));
 		}
 		++m_count;
 		if (m_count > m_buckets->GetCount()) {
 			++m_primeIndex;
-			int prime = kPrimes[m_primeIndex];
-			BucketList *newBuckets = new BucketList(prime != 0, false);
+			BucketList *newBuckets = new BucketList(kPrimes[m_primeIndex] != 0, false);
 			newBuckets->SetSize(kPrimes[m_primeIndex]);
 			newBuckets->ClearNulls(kPrimes[m_primeIndex]);
 			for (int i = 0; i < m_buckets->GetCount(); ++i) {
@@ -299,6 +286,11 @@ public:
 		}
 	}
 
+	void Put(const char *key, V *value)
+	{
+		Put(new StringBase(key, -1), value);
+	}
+
 	V *Get(const K *key) const
 	{
 		static const int kPrimes[25] = {
@@ -318,6 +310,18 @@ public:
 				return entry->value;
 		}
 		return NULL;
+	}
+
+	V *Get(const char *key) const
+	{
+		StringBase *keyString = new StringBase(key, -1);
+		V *value;
+		{
+			IbisScopedLock lock(m_mutex);
+			value = Get(keyString);
+		}
+		delete keyString;
+		return value;
 	}
 
 	int GetCount() const
@@ -418,8 +422,7 @@ private:
 			50331653, 100663319, 201326611
 		};
 		m_primeIndex = 0;
-		int prime = kPrimes[m_primeIndex];
-		m_buckets = new BucketList(prime != 0, false);
+		m_buckets = new BucketList(kPrimes[m_primeIndex] != 0, false);
 		m_buckets->SetSize(kPrimes[m_primeIndex]);
 		m_buckets->ClearNulls(kPrimes[m_primeIndex]);
 		m_count = 0;

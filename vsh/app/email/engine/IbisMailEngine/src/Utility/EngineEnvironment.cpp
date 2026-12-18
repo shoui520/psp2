@@ -51,9 +51,9 @@ void EngineEnvironment::Initialize()
 	m_taskThread.name = NULL;
 	m_taskThread.stackSize = 0;
 	m_taskThread.priority = 0;
-	m_accountStatusMap = new IbisHashtable<IbisInteger, IbisObject>();
+	m_accountStatusMap = new IbisHashtable<StringBase, IbisInteger>();
 	m_accountStatusMutex = new IbisMutex("SceEmailEngineAccountProcessStatus");
-	m_networkErrorMap = new IbisHashtable<IbisInteger, IbisObject>();
+	m_networkErrorMap = new IbisHashtable<StringBase, IbisInteger>();
 	m_networkErrorMutex = new IbisMutex("SceEmailEngineNetworkError");
 	m_messageIdMutex = new IbisMutex("SceEmailEngineMessageID");
 	m_receiveProtocolMutex = new ReceiveProtocolMutex();

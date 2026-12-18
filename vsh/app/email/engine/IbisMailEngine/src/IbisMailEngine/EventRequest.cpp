@@ -7,6 +7,7 @@
 #include "../Utility/Date.h"
 #include "../Utility/DeviceSpace.h"
 #include "../Utility/File.h"
+#include "../Utility/Hashtable.h"
 #include "../Utility/Integer.h"
 #include "../Utility/SqlQuery.h"
 #include "../Utility/SqliteDatabase.h"
@@ -558,6 +559,76 @@ int EventRequest::CheckMessageExists(SqliteDatabase *db, int accountId, int fold
 	stmt->Close();
 	db->Unlock();
 	return ret;
+}
+
+int EventRequest::GetAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectAccountList(0));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisInteger *accountId = rs->GetInt(0, &ret);
+		if (ret != 0) {
+			delete accountId;
+			break;
+		}
+		accountIds->Add(accountId);
+	}
+	stmt->Close();
+	db->Unlock();
+	return 0;
+}
+
+int EventRequest::GetDeletedAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectDeletedAccounts());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisInteger *accountId = rs->GetInt(0, &ret);
+		if (ret != 0) {
+			delete accountId;
+			break;
+		}
+		accountIds->Add(accountId);
+	}
+	stmt->Close();
+	db->Unlock();
+	return 0;
 }
 
 int EventRequest::UpdateConsoleAccountCounts(SqliteDatabase *db)

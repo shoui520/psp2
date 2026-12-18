@@ -7,9 +7,11 @@
 #include <stddef.h>
 
 class EventResultBase;
+class IbisInteger;
 class IbisMutex;
 class RequestThread;
 class StringBase;
+template <typename T> class IbisPointerVector;
 
 class EventListener {
 public:
@@ -83,6 +85,8 @@ public:
 	bool IsSmtpExists(SqliteDatabase *db, int smtpId, int *outError);
 	int CheckFolderExists(SqliteDatabase *db, int accountId, int folderId);
 	int CheckMessageExists(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int GetAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds);
+	int GetDeletedAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds);
 	int UpdateConsoleAccountCounts(SqliteDatabase *db);
 
 protected:
