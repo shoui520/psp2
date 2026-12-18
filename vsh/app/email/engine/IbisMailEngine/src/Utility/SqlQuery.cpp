@@ -396,17 +396,17 @@ const char *SqlQuery::SelectPartFilePath()
 	return " SELECT `FilePath` FROM `DT_MESSAGE_PART`\tWHERE `MessageID` = :MessageID\tAND `PartIndex` = :PartIndex;";
 }
 
-const char *SqlQuery::UpdateDraftPartsDownloadedFlagFromIndex()
+const char *SqlQuery::UpdateDraftPartsDownloadedFlagFromIndex(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `DownloadedFlag` = :DownloadedFlag\tWHERE `AccountID` = :AccountID    AND `FolderID` = -4 \tAND `MessageID` = :MessageID \tAND `PartIndex` >= :PartIndex ;";
 }
 
-const char *SqlQuery::DeleteDraftPartByIndex()
+const char *SqlQuery::DeleteDraftPartByIndex(int mode)
 {
 	return " DELETE FROM `DT_MESSAGE_PART`\tWHERE `AccountID` = :AccountID    AND `FolderID` = -4 \tAND `MessageID` = :MessageID \tAND `PartIndex` = :PartIndex ;";
 }
 
-const char *SqlQuery::UpdateMessageAttachmentCount()
+const char *SqlQuery::UpdateMessageAttachmentCount(int mode)
 {
 	return " UPDATE `DT_MESSAGE_LIST`\tSET `AttachmentCount` = :AttachmentCount\tWHERE `MessageID` = :MessageID ;";
 }
@@ -416,22 +416,22 @@ const char *SqlQuery::SelectPartsFromIndex()
 	return " SELECT `MimeType`,`FileName`,`FilePath`,`PartIndex` FROM `DT_MESSAGE_PART`\tWHERE `MessageID` = :MessageID\tAND `PartIndex` >= :PartIndex\tORDER BY `PartIndex` ASC;";
 }
 
-const char *SqlQuery::UpdatePartFilePath()
+const char *SqlQuery::UpdatePartFilePath(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `FilePath` = :FilePath\tWHERE `MessageID` = :MessageID\tAND `PartIndex` = :PartIndex;";
 }
 
-const char *SqlQuery::DecrementPartIndicesFrom()
+const char *SqlQuery::DecrementPartIndicesFrom(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `PartIndex` = `PartIndex` - 1\tWHERE `MessageID` = :MessageID \tAND `PartIndex` >= :PartIndex;";
 }
 
-const char *SqlQuery::UpdateMessageDownloadedFlagById()
+const char *SqlQuery::UpdateMessageDownloadedFlagById(int mode)
 {
 	return " UPDATE `DT_MESSAGE_LIST`\tSET `DownloadedFlag` = :DownloadedFlag\tWHERE `MessageID` = :MessageID ;";
 }
 
-const char *SqlQuery::UpdateDraftPartsDownloadedFlagFromIndexNoSpace()
+const char *SqlQuery::UpdateDraftPartsDownloadedFlagFromIndexNoSpace(int mode)
 {
 	return " UPDATE `DT_MESSAGE_PART`\tSET `DownloadedFlag` = :DownloadedFlag\tWHERE `AccountID` = :AccountID    AND `FolderID` = -4 \tAND `MessageID` = :MessageID \tAND `PartIndex` >= :PartIndex;";
 }

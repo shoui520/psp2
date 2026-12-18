@@ -128,15 +128,15 @@ bool IbisFile::Delete()
 	return false;
 }
 
-bool IbisFile::RenameTo(const char *newPath)
+int IbisFile::RenameTo(const char *newPath)
 {
 	if (!Exists())
-		return false;
+		return 0;
 	int res = sceIoRename(m_path->GetString(), newPath);
 	if (res == 0)
-		return true;
+		return 1;
 	m_lastError = res;
-	return false;
+	return 0;
 }
 
 __attribute__((noinline)) IbisVector *IbisFile::List()

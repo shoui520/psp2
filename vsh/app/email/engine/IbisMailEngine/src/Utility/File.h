@@ -16,7 +16,7 @@ public:
 	bool IsDirectory();
 	SceOff Length();
 	bool Delete();
-	bool RenameTo(const char *newPath);
+	int RenameTo(const char *newPath);
 	IbisVector *List();
 	IbisVector *ListFiles();
 	bool Mkdirs();

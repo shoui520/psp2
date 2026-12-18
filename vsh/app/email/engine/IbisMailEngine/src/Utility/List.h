@@ -10,9 +10,9 @@ public:
 		: m_items(NULL)
 		, m_count(0)
 		, m_capacity(16)
-		, m_reserved(false)
 		, m_mutex(NULL)
 	{
+		m_reserved = false;
 		m_mutex = new IbisMutex("SceEmailEngineVector");
 	}
 
