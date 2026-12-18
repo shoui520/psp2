@@ -6,6 +6,7 @@
 
 class EventResultBase;
 class IbisMutex;
+class RequestThread;
 class StringBase;
 
 class EventListener {
@@ -60,9 +61,11 @@ public:
 
 protected:
 	friend class SyncEventListener;
+	friend class RequestThread;
+	friend class WorkerThread;
 
 	IbisMutex *m_mutex;
-	int m_reserved;
+	RequestThread *m_thread;
 	int m_sequenceId;
 	int m_startEventId;
 	int m_eventId;

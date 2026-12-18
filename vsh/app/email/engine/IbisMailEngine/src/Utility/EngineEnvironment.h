@@ -8,6 +8,7 @@ class MailReceiveManager;
 class ReceiveProtocolMutex;
 class ResponseBufferStream;
 class StringBase;
+class WorkerThread;
 
 struct EngineThreadConfig {
 	StringBase *name;
@@ -26,7 +27,7 @@ public:
 
 	bool m_initialized;
 	int m_errorCode;
-	int m_dbErrorCode;
+	WorkerThread *m_worker;
 	MailReceiveManager *m_receiveManager;
 	StringBase *m_workDir;
 	bool m_workDirSet;

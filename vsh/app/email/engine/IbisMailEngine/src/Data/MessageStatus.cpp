@@ -1,4 +1,5 @@
 #include "MessageStatus.h"
+#include "../Utility/StringBase.h"
 #include <stddef.h>
 
 EmailMessageStatus::EmailMessageStatus()
@@ -6,7 +7,7 @@ EmailMessageStatus::EmailMessageStatus()
 	, folderId(0)
 	, messageId(-1)
 	, uid(NULL)
-	, extra(NULL)
+	, sortKey(NULL)
 	, flags(0)
 {
 }
@@ -17,8 +18,8 @@ EmailMessageStatus::~EmailMessageStatus()
 		delete uid;
 		uid = NULL;
 	}
-	if (extra) {
-		delete extra;
-		extra = NULL;
+	if (sortKey) {
+		delete sortKey;
+		sortKey = NULL;
 	}
 }

@@ -27,7 +27,7 @@ void EngineEnvironment::Initialize()
 	m_initialized = true;
 	m_workDirSet = false;
 	m_errorCode = 0;
-	m_dbErrorCode = 0;
+	m_worker = NULL;
 	m_receiveManager = NULL;
 	m_workDir = NULL;
 	m_socketTimeout = 5000;

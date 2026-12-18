@@ -2,6 +2,8 @@
 
 #include "../Utility/Object.h"
 
+class StringBase;
+
 class EmailMessageStatus : public IbisObject {
 public:
 	EmailMessageStatus();
@@ -11,6 +13,6 @@ public:
 	int folderId;
 	int messageId;
 	IbisObject *uid;
-	IbisObject *extra;
+	StringBase *sortKey;
 	int flags;
 };

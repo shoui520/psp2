@@ -170,12 +170,15 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.cpp
 	IbisMailEngine/src/IbisMailEngine/SyncEventListener.cpp
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
+	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
+	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
@@ -278,6 +281,9 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
+	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
+	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
 	IbisMailEngine/src/Protocol/MailReceiveManager.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
@@ -941,4 +947,57 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN11RequestBase12IsInboxReadyEP14SqliteDatabaseP12EmailAccountPb
 	-Wl,--undefined=_ZN11RequestBase24DecrementPop3UnreadCountEP14SqliteDatabaseiii
 	-Wl,--undefined=_ZN11RequestBase9GetFolderEP14SqliteDatabaseiiP11EmailFolder
+	-Wl,--undefined=_ZN17EventQueueAdapterC1Ev
+	-Wl,--undefined=_ZN17EventQueueAdapterD1Ev
+	-Wl,--undefined=_ZN17EventQueueAdapterD0Ev
+	-Wl,--undefined=_ZN17EventQueueAdapter3PopEv
+	-Wl,--undefined=_ZN17EventQueueAdapter4PushEP15EventResultBase
+	-Wl,--undefined=_ZN17IbisPointerVectorI15EventResultBaseED1Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI15EventResultBaseED0Ev
+	-Wl,--undefined=_ZN12WorkerThread8AbortAllEi
+	-Wl,--undefined=_ZN12WorkerThreadD1Ev
+	-Wl,--undefined=_ZN12WorkerThreadD0Ev
+	-Wl,--undefined=_ZN12WorkerThread21RemoveFinishedThreadsEv
+	-Wl,--undefined=_ZN12WorkerThread3RunEv
+	-Wl,--undefined=_ZN12WorkerThread10AddRequestEP12EventRequest
+	-Wl,--undefined=_ZN12WorkerThread10PushResultEP15EventResultBase
+	-Wl,--undefined=_ZN12WorkerThread9CancelAllEv
+	-Wl,--undefined=_ZN12WorkerThread6CancelEi
+	-Wl,--undefined=_ZN12WorkerThread15GetRequestCountEv
+	-Wl,--undefined=_ZN12WorkerThread19InsertMessageStatusEP18EmailMessageStatusi
+	-Wl,--undefined=_ZN12WorkerThread18FindInsertPositionEP18EmailMessageStatus
+	-Wl,--undefined=_ZN12WorkerThread17FindMessageStatusEP18EmailMessageStatus
+	-Wl,--undefined=_ZN12WorkerThread20ReplaceMessageStatusEP18EmailMessageStatusi
+	-Wl,--undefined=_ZN12WorkerThread19RemoveMessageStatusEiiiPi
+	-Wl,--undefined=_ZN12WorkerThread16FindMessageIndexEi
+	-Wl,--undefined=_ZN12WorkerThread23RemoveLastMessageStatusEii
+	-Wl,--undefined=_ZN12WorkerThread16ResetMessageListEv
+	-Wl,--undefined=_ZN12WorkerThread19SetLoadingMessageIdEi
+	-Wl,--undefined=_ZN12WorkerThread18IsLoadingMessageIdEi
+	-Wl,--undefined=_ZN12WorkerThread21ClearSearchConditionsEv
+	-Wl,--undefined=_ZN12WorkerThread21ResetSearchConditionsEv
+	-Wl,--undefined=_ZN12WorkerThread18AddSearchConditionEi
+	-Wl,--undefined=_ZN12WorkerThread18GetSearchConditionEi
+	-Wl,--undefined=_ZN12WorkerThread23GetSearchConditionCountEv
+	-Wl,--undefined=_ZN12WorkerThread18SetSearchConditionEiiiPKc
+	-Wl,--undefined=_ZN12WorkerThread7OnStartEP12EventRequesti
+	-Wl,--undefined=_ZN12WorkerThread8OnCancelEP12EventRequesti
+	-Wl,--undefined=_ZN12WorkerThread7OnErrorEP12EventRequestiiiP10StringBasePKci
+	-Wl,--undefined=_ZN12WorkerThread9OnSuccessEP12EventRequestiP10IbisObject
+	-Wl,--undefined=_ZN12WorkerThread10OnCompleteEP12EventRequestiP10IbisObject
+	-Wl,--undefined=_ZThn80_N12WorkerThreadD0Ev
+	-Wl,--undefined=_ZThn80_N12WorkerThreadD1Ev
+	-Wl,--undefined=_ZThn80_N12WorkerThread7OnStartEP12EventRequesti
+	-Wl,--undefined=_ZThn80_N12WorkerThread8OnCancelEP12EventRequesti
+	-Wl,--undefined=_ZThn80_N12WorkerThread7OnErrorEP12EventRequestiiiP10StringBasePKci
+	-Wl,--undefined=_ZThn80_N12WorkerThread9OnSuccessEP12EventRequestiP10IbisObject
+	-Wl,--undefined=_ZThn80_N12WorkerThread10OnCompleteEP12EventRequestiP10IbisObject
+	-Wl,--undefined=_ZN17IbisPointerVectorI12EventRequestED1Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI12EventRequestED0Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI13RequestThreadED1Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI13RequestThreadED0Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI20EmailSearchConditionED1Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI20EmailSearchConditionED0Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED1Ev
+	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED0Ev
 )

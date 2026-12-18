@@ -51,48 +51,48 @@ EmailMessageStatus *ReceiveClientBase::CreateMessageStatus(const EmailMessage *m
 
 	if (m_statusText) {
 		StringBase *copy = new StringBase(m_statusText);
-		if (status->extra)
-			delete status->extra;
-		status->extra = copy;
+		if (status->sortKey)
+			delete status->sortKey;
+		status->sortKey = copy;
 	} else if (message) {
 		switch (m_targetType) {
 		case 0:
 		case 1: {
 			StringBase *copy = new StringBase(message->references ? message->references->GetString() : NULL, -1);
-			if (status->extra)
-				delete status->extra;
-			status->extra = copy;
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
 			break;
 		}
 		case 2:
 		case 3: {
 			StringBase *copy = new StringBase(message->fromAddress ? message->fromAddress->GetString() : NULL, -1);
-			if (status->extra)
-				delete status->extra;
-			status->extra = copy;
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
 			break;
 		}
 		case 4:
 		case 5: {
 			StringBase *copy = new StringBase(message->receivedDate ? message->receivedDate->GetString() : NULL, -1);
-			if (status->extra)
-				delete status->extra;
-			status->extra = copy;
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
 			break;
 		}
 		default: {
 			StringBase *copy = new StringBase("", -1);
-			if (status->extra)
-				delete status->extra;
-			status->extra = copy;
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
 			break;
 		}
 		}
 	} else {
 		StringBase *copy = new StringBase("", -1);
-		if (status->extra)
-			delete status->extra;
-		status->extra = copy;
+		if (status->sortKey)
+			delete status->sortKey;
+		status->sortKey = copy;
 	}
 
 	return status;

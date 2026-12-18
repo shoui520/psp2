@@ -76,10 +76,10 @@ public:
 		while (newCap < required)
 			newCap *= 2;
 		T **newItems = (T **)emailRealloc(m_items, (SceSize)(newCap * sizeof(T *)));
-		if (newItems) {
-			m_items = newItems;
-			m_capacity = newCap;
-		}
+		if (!newItems)
+			return;
+		m_items = newItems;
+		m_capacity = newCap;
 	}
 
 	void SetSize(int newSize)
@@ -116,8 +116,10 @@ public:
 		EnsureCapacity(m_count + 1);
 		if (!m_items)
 			return;
-		for (int i = m_count - 1; i >= index; --i)
-			m_items[i + 1] = m_items[i];
+		if (index < m_count) {
+			for (int i = m_count - 1; i >= index; --i)
+				m_items[i + 1] = m_items[i];
+		}
 		m_items[index] = item;
 		++m_count;
 	}
@@ -125,6 +127,58 @@ public:
 	void Add(T *item)
 	{
 		InsertAt(m_count, item);
+	}
+
+	void RemoveRange(int start, int end)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items)
+			return;
+		if (start < 0 || end > m_count)
+			return;
+		int tail = m_count - end;
+		if (tail > 0) {
+			for (int i = 0; i < tail; ++i)
+				m_items[start + i] = m_items[end + i];
+		}
+		m_count -= (end - start);
+	}
+
+	void DeleteRange(int start, int end)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items)
+			return;
+		if (start < 0 || end > m_count)
+			return;
+		for (int i = start; i < end; ++i) {
+			if (m_items[i])
+				delete m_items[i];
+		}
+		int tail = m_count - end;
+		if (tail > 0) {
+			for (int i = 0; i < tail; ++i)
+				m_items[start + i] = m_items[end + i];
+		}
+		m_count -= (end - start);
+	}
+
+	void DeleteAll()
+	{
+		IbisScopedLock lock(m_mutex);
+		if (m_items) {
+			for (int i = 0; i < m_count; ++i) {
+				if (m_items[i]) {
+					delete m_items[i];
+					m_items[i] = NULL;
+				}
+			}
+			if (m_items) {
+				emailFree(m_items);
+				m_items = NULL;
+			}
+		}
+		m_count = 0;
 	}
 
 	void Clear()
