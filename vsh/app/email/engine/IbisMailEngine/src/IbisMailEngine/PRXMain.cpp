@@ -7,6 +7,9 @@
 #include "RequestBccMeUpdate.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
+#include "RequestSettingInit.h"
+#include "RequestSignature.h"
+#include "RequestSignatureUpdate.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
@@ -274,6 +277,42 @@ extern "C" EventResultBase *SceEmailEngine_A79F60E9(void *context, int sequenceI
 {
 	RequestLocalFolderList *request = new RequestLocalFolderList(sequenceId);
 	request->m_accountId = accountId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_8A201A7F(void *context, int sequenceId)
+{
+	RequestSignature *request = new RequestSignature(sequenceId);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_BBE17130(void *context, int sequenceId, const char *signature)
+{
+	RequestSignatureUpdate *request = new RequestSignatureUpdate(sequenceId);
+	request->SetSignature(signature);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_7B49E9B5(void *context, int sequenceId, int initMode, int autoFetch)
+{
+	RequestSettingInit *request = new RequestSettingInit(sequenceId, initMode);
+	request->m_initMode = initMode;
+	request->m_autoFetch = autoFetch;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();
