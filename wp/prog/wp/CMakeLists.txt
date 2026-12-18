@@ -27,6 +27,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/display_buffers_psp2.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/shd_patcher.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/vrm_admin.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_math.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/snd_sys.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_resources.cpp
