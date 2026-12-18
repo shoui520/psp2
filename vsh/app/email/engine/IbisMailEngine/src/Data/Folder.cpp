@@ -5,13 +5,13 @@ EmailFolder::EmailFolder()
 {
 	accountId = -1;
 	folderId = -6;
+	folderUid = new StringBase();
 	folderName = new StringBase();
-	delimiter = new StringBase();
 	parentId = 0;
-	serverPath = new StringBase();
+	folderPath = new StringBase();
 	decodedPath = new StringBase();
-	messageCount = 0;
 	unreadCount = 0;
+	unreadCountDisplayFlag = 0;
 	flags = 0;
 	selected = false;
 	synced = false;
@@ -20,17 +20,17 @@ EmailFolder::EmailFolder()
 
 EmailFolder::~EmailFolder()
 {
+	if (folderUid) {
+		delete folderUid;
+		folderUid = NULL;
+	}
 	if (folderName) {
 		delete folderName;
 		folderName = NULL;
 	}
-	if (delimiter) {
-		delete delimiter;
-		delimiter = NULL;
-	}
-	if (serverPath) {
-		delete serverPath;
-		serverPath = NULL;
+	if (folderPath) {
+		delete folderPath;
+		folderPath = NULL;
 	}
 	if (decodedPath) {
 		delete decodedPath;

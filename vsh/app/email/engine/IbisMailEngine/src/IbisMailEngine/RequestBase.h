@@ -14,9 +14,19 @@ class EventListener;
 class EventRequest;
 class SocketEventListener;
 class EmailAccount;
+class EmailFolder;
 class IbisVector;
 class SqliteDatabase;
 class StringBase;
+
+struct TaskRecord {
+	int taskId;
+	int accountId;
+	int sequenceId;
+	int type;
+	int process;
+	StringBase *params[10];
+};
 
 class RequestBase : public IbisObject {
 public:
@@ -56,6 +66,22 @@ public:
 	int DeleteTask(SqliteDatabase *db, int taskId);
 	bool IsSameString(StringBase *left, StringBase *right);
 	int UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement);
+	int GetFolderCount(SqliteDatabase *db, const char *sql, int accountId, int folderId,
+			   int *outCount);
+	int GetSpecialFolderMessageCount(SqliteDatabase *db, int accountId, int *outCount);
+	int MoveFolderUnreadCount(SqliteDatabase *db, int accountId, int srcFolderId,
+				  int dstFolderId);
+	int SetMessageFlag(SqliteDatabase *db, int accountId, int folderId, int messageId,
+			   bool set);
+	int InsertTask(SqliteDatabase *db, const TaskRecord *task);
+	int GetFolderMessageCount(SqliteDatabase *db, int accountId, int folderId, int *outCount);
+	int GetFolderMessageIds(SqliteDatabase *db, int accountId, int folderId, int *outIds,
+				int maxCount);
+	int MoveMessage(SqliteDatabase *db, int accountId, int srcFolderId, int dstFolderId,
+			int messageId, StringBase *messageUid, bool moved, bool synced);
+	int IsInboxReady(SqliteDatabase *db, EmailAccount *account, bool *outReady);
+	int DecrementPop3UnreadCount(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int GetFolder(SqliteDatabase *db, int accountId, int folderId, EmailFolder *folder);
 	void DecrementAccountUnreadCount(SqliteDatabase *db, int accountId, int *outError);
 	void DecrementFolderUnreadCount(SqliteDatabase *db, int accountId, int folderId,
 					int *outError);

@@ -930,4 +930,15 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN11RequestBase10DeleteTaskEP14SqliteDatabasei
 	-Wl,--undefined=_ZN11RequestBase12IsSameStringEP10StringBaseS1_
 	-Wl,--undefined=_ZN11RequestBase24UpdateAccountUnreadCountEP14SqliteDatabaseib
+	-Wl,--undefined=_ZN11RequestBase14GetFolderCountEP14SqliteDatabasePKciiPi
+	-Wl,--undefined=_ZN11RequestBase28GetSpecialFolderMessageCountEP14SqliteDatabaseiPi
+	-Wl,--undefined=_ZN11RequestBase21MoveFolderUnreadCountEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN11RequestBase14SetMessageFlagEP14SqliteDatabaseiiib
+	-Wl,--undefined=_ZN11RequestBase10InsertTaskEP14SqliteDatabasePK10TaskRecord
+	-Wl,--undefined=_ZN11RequestBase21GetFolderMessageCountEP14SqliteDatabaseiiPi
+	-Wl,--undefined=_ZN11RequestBase19GetFolderMessageIdsEP14SqliteDatabaseiiPii
+	-Wl,--undefined=_ZN11RequestBase11MoveMessageEP14SqliteDatabaseiiiiP10StringBasebb
+	-Wl,--undefined=_ZN11RequestBase12IsInboxReadyEP14SqliteDatabaseP12EmailAccountPb
+	-Wl,--undefined=_ZN11RequestBase24DecrementPop3UnreadCountEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN11RequestBase9GetFolderEP14SqliteDatabaseiiP11EmailFolder
 )

@@ -13,6 +13,7 @@
 #include "../Utility/SqliteResultSet.h"
 #include "../Utility/StringBase.h"
 #include "../Data/Account.h"
+#include "../Data/Folder.h"
 #include "../Data/Message.h"
 #include "../Data/MessagePart.h"
 #include "../Utility/List.h"
@@ -841,6 +842,477 @@ int RequestBase::UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, boo
 	}
 	stmt->BindInt(":AccountID", accountId);
 	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetFolderCount(SqliteDatabase *db, const char *sql, int accountId, int folderId,
+				int *outCount)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisInteger *count = rs->GetInt(0, &ret);
+		if (ret != 0)
+			stmt->Close();
+		*outCount = count->value;
+		delete count;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetSpecialFolderMessageCount(SqliteDatabase *db, int accountId, int *outCount)
+{
+	return GetFolderCount(db, g_sqlSelectMessageCount, accountId, -3, outCount);
+}
+
+int RequestBase::MoveFolderUnreadCount(SqliteDatabase *db, int accountId, int srcFolderId,
+				       int dstFolderId)
+{
+	int ret = 0;
+	db->Lock();
+	if (srcFolderId != -6) {
+		IbisAutoPtr<SqlitePreparedStatement> stmt;
+		int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateFolderUnreadCount(1));
+		if (err < 0) {
+			db->Unlock();
+			return err;
+		}
+		stmt->BindInt(":AccountID", accountId);
+		stmt->BindInt(":FolderID", srcFolderId);
+		ret = stmt->ExecuteUpdate();
+		stmt->Close();
+		if (ret < 0) {
+			db->Unlock();
+			return ret;
+		}
+	}
+	if (dstFolderId != -6) {
+		IbisAutoPtr<SqlitePreparedStatement> stmt;
+		int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateFolderUnreadCount(2));
+		if (err < 0) {
+			db->Unlock();
+			return err;
+		}
+		stmt->BindInt(":AccountID", accountId);
+		stmt->BindInt(":FolderID", dstFolderId);
+		ret = stmt->ExecuteUpdate();
+		stmt->Close();
+	}
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::SetMessageFlag(SqliteDatabase *db, int accountId, int folderId, int messageId,
+				bool set)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), set ? SqlQuery::SetMessageFlagBits() :
+								 SqlQuery::ClearMessageFlagBits());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	stmt->BindInt(":Flag", 256);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::InsertTask(SqliteDatabase *db, const TaskRecord *task)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::InsertTask(1));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", task->accountId);
+	stmt->BindInt(":SequenceID", task->sequenceId);
+	stmt->BindInt(":Type", task->type);
+	stmt->BindInt(":Process", task->process);
+	stmt->BindText(":Prameter1", task->params[0]->GetString());
+	stmt->BindText(":Prameter2", task->params[1]->GetString());
+	stmt->BindText(":Prameter3", task->params[2]->GetString());
+	stmt->BindText(":Prameter4", task->params[3]->GetString());
+	stmt->BindText(":Prameter5", task->params[4]->GetString());
+	stmt->BindText(":Prameter6", task->params[5]->GetString());
+	stmt->BindText(":Prameter7", task->params[6]->GetString());
+	stmt->BindText(":Prameter8", task->params[7]->GetString());
+	stmt->BindText(":Prameter9", task->params[8]->GetString());
+	stmt->BindText(":Prameter10", task->params[9]->GetString());
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetFolderMessageCount(SqliteDatabase *db, int accountId, int folderId,
+				       int *outCount)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderMessageCount());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":DownloadedFlag", -1);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> count(rs->GetInt(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		*outCount = count->value;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetFolderMessageIds(SqliteDatabase *db, int accountId, int folderId,
+				     int *outIds, int maxCount)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderMessageIds());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":DownloadedFlag", -1);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	int count = 0;
+	while (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> messageId(rs->GetInt(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		++count;
+		*outIds++ = messageId->value;
+		if (count >= maxCount)
+			break;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::MoveMessage(SqliteDatabase *db, int accountId, int srcFolderId, int dstFolderId,
+			     int messageId, StringBase *messageUid, bool moved, bool synced)
+{
+	int mode = 0;
+	if (moved) {
+		mode = 1;
+		if (synced)
+			mode = 2;
+	}
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> listStmt;
+	int ret = db->PrepareStatement(listStmt.GetAddress(), SqlQuery::UpdateMessageFolderSync(mode));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	listStmt->BindInt(":AccountID", accountId);
+	listStmt->BindInt(":MessageID", messageId);
+	listStmt->BindInt(":srcFolderID", srcFolderId);
+	listStmt->BindInt(":destFolderID", dstFolderId);
+	if (mode == 1) {
+		listStmt->BindInt(":StatusFlag", 3);
+	} else if (mode == 2) {
+		if (messageUid != NULL && messageUid->GetLength() > 0)
+			listStmt->BindText(":MessageUID", messageUid->GetString());
+		else
+			listStmt->BindText(":MessageUID", "");
+		listStmt->BindInt(":StatusFlag", 1);
+	}
+	ret = listStmt->ExecuteUpdate();
+	if (ret < 0) {
+		listStmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	listStmt->Close();
+	IbisAutoPtr<SqlitePreparedStatement> partStmt;
+	ret = db->PrepareStatement(partStmt.GetAddress(),
+				   SqlQuery::UpdateMessagePartFolderByMessage(mode));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	partStmt->BindInt(":AccountID", accountId);
+	partStmt->BindInt(":MessageID", messageId);
+	partStmt->BindInt(":srcFolderID", srcFolderId);
+	partStmt->BindInt(":destFolderID", dstFolderId);
+	if (mode == 1)
+		partStmt->BindInt(":StatusFlag", 3);
+	else if (mode == 2)
+		partStmt->BindInt(":StatusFlag", 1);
+	ret = partStmt->ExecuteUpdate();
+	partStmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::IsInboxReady(SqliteDatabase *db, EmailAccount *account, bool *outReady)
+{
+	db->Lock();
+	int ret = 0;
+	*outReady = false;
+	if (account->type == 1) {
+		*outReady = true;
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderById());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", account->accountId);
+	stmt->BindInt(":FolderID", -1);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> folderUid(rs->GetString(1, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> folderPath(rs->GetString(4, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		*outReady = !folderUid->IsEmpty() && !folderPath->IsEmpty();
+	} else {
+		*outReady = true;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::DecrementPop3UnreadCount(SqliteDatabase *db, int accountId, int folderId,
+					  int messageId)
+{
+	int type = -1;
+	db->Lock();
+	int ret = 0;
+	IbisAutoPtr<SqlitePreparedStatement> typeStmt;
+	ret = db->PrepareStatement(typeStmt.GetAddress(), SqlQuery::SelectAccountType());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	typeStmt->BindInt(":AccountID", accountId);
+	IbisAutoPtr<SqliteResultSet> typeRs;
+	ret = typeStmt->ExecuteQuery(typeRs.GetAddress());
+	if (ret != 0) {
+		typeStmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (typeRs.Get() == NULL) {
+		typeStmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (typeRs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> typeValue(typeRs->GetInt(0, &ret));
+		if (ret != 0) {
+			typeStmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		type = typeValue->value;
+	}
+	if (type != 1) {
+		typeStmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	typeStmt->Close();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageList(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> flag(rs->GetInt(24, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		if ((flag->value & 1) == 0) {
+			int error = 0;
+			DecrementFolderUnreadCount(db, accountId, folderId, &error);
+			if (error != 0) {
+				stmt->Close();
+				db->Unlock();
+				ret = error;
+				return error;
+			}
+			DecrementAccountUnreadCount(db, accountId, &error);
+			if (error != 0) {
+				stmt->Close();
+				db->Unlock();
+				ret = error;
+				return error;
+			}
+		}
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetFolder(SqliteDatabase *db, int accountId, int folderId, EmailFolder *folder)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderById());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> id(rs->GetInt(0, &ret));
+		IbisAutoPtr<StringBase> uid(rs->GetString(1, &ret));
+		IbisAutoPtr<StringBase> name(rs->GetString(2, &ret));
+		IbisAutoPtr<IbisInteger> parentId(rs->GetInt(3, &ret));
+		IbisAutoPtr<StringBase> path(rs->GetString(4, &ret));
+		IbisAutoPtr<IbisInteger> unreadCount(rs->GetInt(5, &ret));
+		IbisAutoPtr<IbisInteger> unreadCountDisplayFlag(rs->GetInt(6, &ret));
+		IbisAutoPtr<IbisInteger> flags(rs->GetInt(7, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		folder->accountId = accountId;
+		folder->folderId = id->value;
+		folder->SetFolderUid(uid->GetString(), uid->GetLength());
+		folder->SetFolderName(name->GetString(), name->GetLength());
+		folder->parentId = parentId->value;
+		folder->SetFolderPath(path->GetString(), path->GetLength());
+		folder->unreadCount = unreadCount->value;
+		folder->unreadCountDisplayFlag = unreadCountDisplayFlag->value;
+		folder->flags = flags->value;
+	} else {
+		ret = 0x80106A92;
+	}
 	stmt->Close();
 	db->Unlock();
 	return ret;

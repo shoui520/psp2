@@ -1,21 +1,48 @@
 #pragma once
 
 #include "../Utility/StringBase.h"
+#include <stddef.h>
 
 class EmailFolder : public IbisObject {
 public:
 	EmailFolder();
 	virtual ~EmailFolder();
 
+	void SetFolderUid(const char *value, int length)
+	{
+		if (folderUid) {
+			delete folderUid;
+			folderUid = NULL;
+		}
+		folderUid = new StringBase(value, length);
+	}
+	void SetFolderName(const char *value, int length)
+	{
+		if (folderName) {
+			delete folderName;
+			folderName = NULL;
+		}
+		folderName = new StringBase(value, length);
+	}
+	void SetFolderPath(const char *value, int length)
+	{
+		if (folderPath) {
+			delete folderPath;
+			folderPath = NULL;
+		}
+		folderPath = new StringBase(value, length);
+	}
+
+
 	int accountId;
 	int folderId;
+	StringBase *folderUid;
 	StringBase *folderName;
-	StringBase *delimiter;
 	int parentId;
-	StringBase *serverPath;
+	StringBase *folderPath;
 	StringBase *decodedPath;
-	int messageCount;
 	int unreadCount;
+	int unreadCountDisplayFlag;
 	int flags;
 	bool selected;
 	bool synced;

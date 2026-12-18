@@ -911,5 +911,8 @@ const char *SqlQuery::SelectTaskParamsByUid()
 	return " SELECT   `Prameter9`,   `Prameter7`  FROM `DT_TASK`  WHERE `AccountID` = :AccountID  AND   `Prameter1` = :FolderID  AND   `Prameter8` = :MessageUID ";
 }
 
+const char *g_sqlSelectMessageCount =
+	" SELECT COUNT(`MessageID`) AS Cnt FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID; ";
+
 const char *g_sqlUpdateMessageUid =
 	" UPDATE `DT_MESSAGE_LIST` SET  `MessageUID` = :MessageUID  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID    AND `MessageID` = :MessageID; ";

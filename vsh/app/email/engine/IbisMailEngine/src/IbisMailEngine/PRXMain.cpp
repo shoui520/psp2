@@ -720,12 +720,12 @@ extern "C" int SceEmailEngine_1C311182(const EmailFolder *folder)
 
 extern "C" const char *SceEmailEngine_8B356843(const EmailFolder *folder)
 {
-	return folder->folderName ? folder->folderName->GetString() : NULL;
+	return folder->folderUid ? folder->folderUid->GetString() : NULL;
 }
 
 extern "C" const char *SceEmailEngine_47F9CB99(const EmailFolder *folder)
 {
-	return folder->delimiter ? folder->delimiter->GetString() : NULL;
+	return folder->folderName ? folder->folderName->GetString() : NULL;
 }
 
 extern "C" int SceEmailEngine_D5465A42(const EmailFolder *folder)
@@ -735,17 +735,17 @@ extern "C" int SceEmailEngine_D5465A42(const EmailFolder *folder)
 
 extern "C" const char *SceEmailEngine_AADA1832(const EmailFolder *folder)
 {
-	return folder->serverPath ? folder->serverPath->GetString() : NULL;
+	return folder->folderPath ? folder->folderPath->GetString() : NULL;
 }
 
 extern "C" int SceEmailEngine_590B41AF(const EmailFolder *folder)
 {
-	return folder->messageCount;
+	return folder->unreadCount;
 }
 
 extern "C" int SceEmailEngine_43EFFE97(const EmailFolder *folder)
 {
-	return folder->unreadCount;
+	return folder->unreadCountDisplayFlag;
 }
 
 extern "C" int SceEmailEngine_0B1CF007(const EmailFolder *folder)
