@@ -3,6 +3,10 @@
 #include "EventResult.h"
 #include "EventRequest.h"
 #include "RequestAutoFetchUpdate.h"
+#include "RequestBaseSetting.h"
+#include "RequestBccMeUpdate.h"
+#include "RequestLeaveMessageFlagUpdate.h"
+#include "RequestLocalFolderList.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
@@ -222,6 +226,54 @@ extern "C" EventResultBase *SceEmailEngine_42C394E5(void *context, int sequenceI
 {
 	RequestAutoFetchUpdate *request = new RequestAutoFetchUpdate(sequenceId);
 	request->m_autoFetch = autoFetch;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_5F165787(void *context, int sequenceId, int bccMe)
+{
+	RequestBccMeUpdate *request = new RequestBccMeUpdate(sequenceId);
+	request->m_bccMe = bccMe;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_CDF71863(void *context, int sequenceId)
+{
+	RequestBaseSetting *request = new RequestBaseSetting(sequenceId);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_C809C152(void *context, int sequenceId, int accountId, int leaveMessageFlag)
+{
+	RequestLeaveMessageFlagUpdate *request = new RequestLeaveMessageFlagUpdate(sequenceId);
+	request->m_accountId = accountId;
+	request->m_leaveMessageFlag = leaveMessageFlag;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_A79F60E9(void *context, int sequenceId, int accountId)
+{
+	RequestLocalFolderList *request = new RequestLocalFolderList(sequenceId);
+	request->m_accountId = accountId;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

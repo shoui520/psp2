@@ -30,6 +30,13 @@ public:
 		m_ptr = ptr;
 	}
 
+	T *Release()
+	{
+		T *ptr = m_ptr;
+		m_ptr = NULL;
+		return ptr;
+	}
+
 	T *Get() const { return m_ptr; }
 	T **GetAddress() { return &m_ptr; }
 	T *operator->() const { return m_ptr; }

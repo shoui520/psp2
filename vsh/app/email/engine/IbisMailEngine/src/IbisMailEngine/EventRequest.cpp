@@ -3,6 +3,13 @@
 #include "EventResultBase.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
+#include "../Utility/AutoPtr.h"
+#include "../Utility/File.h"
+#include "../Utility/Integer.h"
+#include "../Utility/SqlQuery.h"
+#include "../Utility/SqliteDatabase.h"
+#include "../Utility/SqlitePreparedStatement.h"
+#include "../Utility/SqliteResultSet.h"
 #include "../Utility/StringBase.h"
 #include <stddef.h>
 
@@ -90,4 +97,361 @@ void EventRequest::SetConsoleAutoFetch(int setting)
 		m_consoleInfo = new EmailConsoleInfo();
 	m_consoleInfo->pending = true;
 	m_consoleInfo->SetAutoFetch(setting);
+}
+
+int EventRequest::DeleteMessageData(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	int ret = DeleteMessagePartFiles(db, accountId, folderId, messageId);
+	if (ret != 0)
+		return ret;
+	ret = DeleteMessagePart(db, accountId, folderId, messageId);
+	if (ret != 0)
+		return ret;
+	return DeleteMessage(db, accountId, folderId, messageId);
+}
+
+int EventRequest::DeleteMessageRecord(SqliteDatabase *db, int accountId, int folderId, int messageId,
+				      EventListener *listener, int eventId, EventResultBase *result)
+{
+	int ret = 0;
+	{
+		IbisScopedLock lock(g_env.m_messageBufferMutex);
+		if (m_active && listener) {
+			ret = RemoveMessageStatus(accountId, folderId, messageId, listener, eventId, result);
+			if (ret != 0)
+				return ret;
+		}
+	}
+	bool isImap = IsImapAccount(db, accountId, &ret);
+	if (ret != 0)
+		return ret;
+	if (!isImap) {
+		ret = DeleteReceivedUid(db, accountId, folderId, messageId);
+		if (ret != 0)
+			return ret;
+		ret = DecrementPop3UnreadCount(db, accountId, folderId, messageId);
+		if (ret != 0)
+			return ret;
+	}
+	ret = DeleteMessageData(db, accountId, folderId, messageId);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+int EventRequest::ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessageListDownloadedFlag(0));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":DownloadedFlag", -3);
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	int count = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (count < 0)
+		return count;
+	return 0;
+}
+
+int EventRequest::ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessagePartDownloadedFlag(0));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":DownloadedFlag", -3);
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	int count = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (count < 0)
+		return count;
+	return 0;
+}
+
+int EventRequest::GetOverflowPopMessage(SqliteDatabase *db, int accountId, int excludeMessageId,
+					int *outFolderId, int *outMessageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectOverflowPopMessage());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":ExcludeMessageID", excludeMessageId);
+	int maxCount = g_env.m_maxMessageCount;
+	if (excludeMessageId > 0)
+		maxCount++;
+	stmt->BindInt(":MaxMessageCount", maxCount);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> folderId(rs->GetInt(1, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> messageId(rs->GetInt(2, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		*outFolderId = folderId->value;
+		*outMessageId = messageId->value;
+	} else {
+		ret = 0x80106A95;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int EventRequest::DeleteOverflowPopMessages(int accountId, int excludeMessageId, bool *outDeleted,
+					    EventListener *listener, int eventId, EventResultBase *result,
+					    bool repeat, SqliteDatabase *db)
+{
+	if (!g_env.m_workDirSet)
+		return 0x80106A83;
+	IbisAutoPtr<StringBase> path(new StringBase(g_env.m_workDir));
+	path->Append("message/", -1);
+	IbisAutoPtr<IbisFile> dir(new IbisFile(path->GetString(), false));
+	if (!dir->Exists())
+		return 0x80106A92;
+	int ret = 0;
+	bool deleted = false;
+	*outDeleted = false;
+	while (repeat || !deleted) {
+		if (!db->BeginTransaction())
+			return db->GetLastError();
+		int folderId = -6;
+		int messageId = -1;
+		int err = GetOverflowPopMessage(db, accountId, excludeMessageId, &folderId, &messageId);
+		if (err != 0 && err != (int)0x80106A95) {
+			db->RollbackTransaction();
+			return err;
+		}
+		if (err == (int)0x80106A95) {
+			db->RollbackTransaction();
+			return ret;
+		}
+		err = ResetMessagePartDownloadedFlag(db, accountId, folderId, messageId);
+		if (err == 0)
+			err = ResetMessageListDownloadedFlag(db, accountId, folderId, messageId);
+		if (err != 0) {
+			db->RollbackTransaction();
+			return err;
+		}
+		if (!db->CommitTransaction()) {
+			err = db->GetLastError();
+			db->RollbackTransaction();
+			return err;
+		}
+		if (!db->BeginTransaction())
+			return db->GetLastError();
+		err = DeleteMessageRecord(db, accountId, folderId, messageId, listener, eventId, result);
+		if (err != 0) {
+			db->RollbackTransaction();
+			return err;
+		}
+		if (!db->CommitTransaction()) {
+			err = db->GetLastError();
+			db->RollbackTransaction();
+			return err;
+		}
+		deleted = true;
+		*outDeleted = true;
+	}
+	return ret;
+}
+
+bool EventRequest::IsActiveAccount(SqliteDatabase *db, int accountId, int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectActiveAccount());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return true;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		*outError = ret;
+		return true;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		*outError = 0x80106A04;
+		return true;
+	}
+	bool found = rs->Next(&ret);
+	*outError = ret;
+	stmt->Close();
+	db->Unlock();
+	return found;
+}
+
+bool EventRequest::IsEnabledAccount(SqliteDatabase *db, int accountId, int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectEnabledAccount());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return true;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		*outError = ret;
+		return true;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		*outError = 0x80106A04;
+		return true;
+	}
+	bool found = rs->Next(&ret);
+	*outError = ret;
+	stmt->Close();
+	db->Unlock();
+	return found;
+}
+
+bool EventRequest::IsSmtpExists(SqliteDatabase *db, int smtpId, int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectSmtpExists());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return true;
+	}
+	stmt->BindInt(":SmtpID", smtpId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		*outError = ret;
+		return true;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		*outError = 0x80106A04;
+		return true;
+	}
+	bool found = rs->Next(&ret);
+	*outError = ret;
+	stmt->Close();
+	db->Unlock();
+	return found;
+}
+
+int EventRequest::CheckFolderExists(SqliteDatabase *db, int accountId, int folderId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderIds(1));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret))
+		IbisAutoPtr<IbisInteger> id(rs->GetInt(0, &ret));
+	else
+		ret = 0x80106A92;
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int EventRequest::CheckMessageExists(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageIdExists());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret))
+		IbisAutoPtr<IbisInteger> id(rs->GetInt(0, &ret));
+	else
+		ret = 0x80106A95;
+	stmt->Close();
+	db->Unlock();
+	return ret;
 }

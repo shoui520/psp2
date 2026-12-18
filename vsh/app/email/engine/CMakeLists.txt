@@ -177,6 +177,10 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAutoFetchUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBaseSetting.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBccMeUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestLeaveMessageFlagUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestLocalFolderList.cpp
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
@@ -281,6 +285,10 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAutoFetchUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBccMeUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBaseSetting.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestLeaveMessageFlagUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestLocalFolderList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
@@ -1008,4 +1016,15 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN11RequestBase19TrimMessageStatusesEiiP13EventListenerii
 	-Wl,--undefined=_ZN11RequestBase19RemoveMessageStatusEiiiP13EventListeneriP15EventResultBase
 	-Wl,--undefined=_ZN11RequestBase21RemoveMessageStatusesEiiP10StringBaseP13EventListeneriP15EventResultBase
+	-Wl,--undefined=_ZN12EventRequest15IsActiveAccountEP14SqliteDatabaseiPi
+	-Wl,--undefined=_ZN12EventRequest16IsEnabledAccountEP14SqliteDatabaseiPi
+	-Wl,--undefined=_ZN12EventRequest12IsSmtpExistsEP14SqliteDatabaseiPi
+	-Wl,--undefined=_ZN12EventRequest17CheckFolderExistsEP14SqliteDatabaseii
+	-Wl,--undefined=_ZN12EventRequest18CheckMessageExistsEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN12EventRequest17DeleteMessageDataEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN12EventRequest19DeleteMessageRecordEP14SqliteDatabaseiiiP13EventListeneriP15EventResultBase
+	-Wl,--undefined=_ZN12EventRequest30ResetMessageListDownloadedFlagEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN12EventRequest30ResetMessagePartDownloadedFlagEP14SqliteDatabaseiii
+	-Wl,--undefined=_ZN12EventRequest21GetOverflowPopMessageEP14SqliteDatabaseiiPiS2_
+	-Wl,--undefined=_ZN12EventRequest25DeleteOverflowPopMessagesEiiPbP13EventListeneriP15EventResultBasebP14SqliteDatabase
 )

@@ -3,6 +3,7 @@
 #include "../Utility/Object.h"
 #include "RequestBase.h"
 #include "EmailConsoleInfo.h"
+#include <stddef.h>
 
 class EventResultBase;
 class IbisMutex;
@@ -58,6 +59,21 @@ public:
 	void AddConsoleCounter(int count);
 	void AddConsoleMessageCounters(int first, int second, int third);
 	void SetConsoleAutoFetch(int setting);
+	int DeleteMessageData(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int DeleteMessageRecord(SqliteDatabase *db, int accountId, int folderId, int messageId,
+				EventListener *listener, int eventId, EventResultBase *result);
+	int ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int GetOverflowPopMessage(SqliteDatabase *db, int accountId, int excludeMessageId,
+				  int *outFolderId, int *outMessageId);
+	int DeleteOverflowPopMessages(int accountId, int excludeMessageId, bool *outDeleted,
+				      EventListener *listener, int eventId, EventResultBase *result,
+				      bool repeat, SqliteDatabase *db);
+	bool IsActiveAccount(SqliteDatabase *db, int accountId, int *outError);
+	bool IsEnabledAccount(SqliteDatabase *db, int accountId, int *outError);
+	bool IsSmtpExists(SqliteDatabase *db, int smtpId, int *outError);
+	int CheckFolderExists(SqliteDatabase *db, int accountId, int folderId);
+	int CheckMessageExists(SqliteDatabase *db, int accountId, int folderId, int messageId);
 
 protected:
 	friend class SyncEventListener;
