@@ -18,6 +18,7 @@
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
 #include "RequestMessageBodyDivide.h"
+#include "RequestMessageEditCancel.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -669,6 +670,18 @@ extern "C" EventResultBase *SceEmailEngine_F4420BD1(void *context, int sequenceI
 {
 	RequestAccountInfo *request = new RequestAccountInfo(sequenceId);
 	request->m_accountId = accountId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_7CA1A435(void *context, int sequenceId, int messageId)
+{
+	RequestMessageEditCancel *request = new RequestMessageEditCancel(sequenceId);
+	request->m_messageId = messageId;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

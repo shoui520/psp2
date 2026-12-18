@@ -2,6 +2,7 @@
 
 #include "../Utility/StringBase.h"
 #include <scetypes.h>
+#include <stddef.h>
 
 int emailFormatMessageDir(int messageId, char *dst, SceSize dstMaxSize);
 int emailGetMessageDirLeaf(int messageId);
@@ -13,6 +14,78 @@ public:
 
 	static StringBase *BuildMhtmlPath(int messageId);
 	void EnsureMhtmlPath();
+	void SetMessageId(int value)
+	{
+		messageId = value;
+		if (mhtmlPath) {
+			delete mhtmlPath;
+			mhtmlPath = NULL;
+		}
+	}
+	void SetUid(const char *value)
+	{
+		if (uid) {
+			delete uid;
+			uid = NULL;
+		}
+		uid = new StringBase(value, -1);
+	}
+	void SetFromAddress(const char *value)
+	{
+		if (fromAddress) {
+			delete fromAddress;
+			fromAddress = NULL;
+		}
+		fromAddress = new StringBase(value, -1);
+	}
+	void SetToAddress(const char *value)
+	{
+		if (toAddress) {
+			delete toAddress;
+			toAddress = NULL;
+		}
+		toAddress = new StringBase(value, -1);
+	}
+	void SetCcAddress(const char *value)
+	{
+		if (ccAddress) {
+			delete ccAddress;
+			ccAddress = NULL;
+		}
+		ccAddress = new StringBase(value, -1);
+	}
+	void SetBccAddress(const char *value)
+	{
+		if (bccAddress) {
+			delete bccAddress;
+			bccAddress = NULL;
+		}
+		bccAddress = new StringBase(value, -1);
+	}
+	void SetReceivedDate(const char *value)
+	{
+		if (receivedDate) {
+			delete receivedDate;
+			receivedDate = NULL;
+		}
+		receivedDate = new StringBase(value, -1);
+	}
+	void SetReferences(const char *value)
+	{
+		if (references) {
+			delete references;
+			references = NULL;
+		}
+		references = new StringBase(value, -1);
+	}
+	void SetCharset(const char *value)
+	{
+		if (charset) {
+			delete charset;
+			charset = NULL;
+		}
+		charset = new StringBase(value, -1);
+	}
 
 	int accountId;
 	int folderId;
