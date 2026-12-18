@@ -30,9 +30,12 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_math.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_font.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_camera.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_render_target.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/snd_sys.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_resources.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_pose.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
@@ -77,5 +80,8 @@ target_compile_definitions(pd0_app_NPXS10007_eboot PRIVATE
 
 set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
 	COMPILE_OPTIONS "-Xfastmath=1")
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp PROPERTIES
+	COMPILE_OPTIONS "-O3")
+
 
 target_link_options(pd0_app_NPXS10007_eboot PRIVATE -Wl,--gc-sections)

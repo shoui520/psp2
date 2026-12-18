@@ -160,7 +160,9 @@ struct WpSkeleton;
 struct WpModelDefineRecord;
 struct WpModelDefineList;
 
+class RenderSystem;
 class WpModelInstance : public WpModelResources {
+	friend class RenderSystem;
 	friend WpModelDefineRecord *wpFindModelDefine(WpModelDefineList *, const char *);
 	friend struct WpModelPose;
 public:
@@ -173,6 +175,11 @@ public:
 private:
 	struct WpSkeleton *m_metadata;
 	unsigned int *m_entry;
+};
+
+struct WpModelDataHeader {
+	unsigned int m_header[2];
+	int m_nameOffset;
 };
 
 struct WpModelDefineRecord {
@@ -375,3 +382,5 @@ const SceGxmProgram *wpGetCachedShaderProgram(WpShaderContext *, WpShaderCache *
 	const WpShaderArchive *, unsigned);
 WpShaderCacheEntry *wpGetCachedShaderEntry(WpShaderContext *, WpShaderCache *,
 	const WpShaderArchive *, unsigned);
+
+WpModelPose *wpCreateModelPose(WpModelDefineRecord *record);
