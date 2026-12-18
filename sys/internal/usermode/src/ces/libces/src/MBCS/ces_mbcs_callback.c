@@ -248,3 +248,220 @@ static int cesErrorCallbackUtf16ToMbcs(const uint16_t *utf16buf, uint32_t utf16m
 	}
 	return ret;
 }
+
+int sceCesCallbackMbcsToUcs4ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState)
+{
+	cbState->codeLen = 0;
+	return SCE_CES_OK;
+}
+
+static int cesErrorCallbackMbcsToUcs4(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				     uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				     SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesMbcsToUcsErrorCallback *callback = cbState->callback;
+
+	if (callback != NULL) {
+		uint32_t ucs;
+
+		ret = callback(mbcsBuf, mbcsMax, mbcsLen, &ucs, 1, bufLen, cbState);
+		if (ret == SCE_CES_OK && *bufLen != 0 && buf != NULL) {
+			if (bufMax != 0)
+				*buf = (uint32_t)ucs;
+			else
+				ret = SCE_CES_ERROR_DST_BUFFER_END;
+		}
+	}
+	return ret;
+}
+
+void _sceCesSetupMbcsToUcs4ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUcs4ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks)
+{
+	uint32_t mode;
+	SceCesMbcsToUcs4ErrorCallback *callback;
+
+	mode = CES_ERR_INVALID_ENCODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->InvalidEncode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUcs4;
+	} else {
+		callback = NULL;
+		subCallbacks->InvalidEncode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUcs4ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUcs4ErrorSkip;
+	}
+	callbacks->InvalidEncode = callback;
+
+	mode = CES_ERR_UNASSIGNED_CODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->UnassignedCode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUcs4;
+	} else {
+		callback = NULL;
+		subCallbacks->UnassignedCode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUcs4ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUcs4ErrorSkip;
+	}
+	callbacks->UnassignedCode = callback;
+}
+
+int sceCesCallbackMbcsToUcs2ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint16_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState)
+{
+	cbState->codeLen = 0;
+	return SCE_CES_OK;
+}
+
+static int cesErrorCallbackMbcsToUcs2(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				     uint16_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				     SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesMbcsToUcsErrorCallback *callback = cbState->callback;
+
+	if (callback != NULL) {
+		uint32_t ucs;
+
+		ret = callback(mbcsBuf, mbcsMax, mbcsLen, &ucs, 1, bufLen, cbState);
+		if (ret == SCE_CES_OK && *bufLen != 0 && buf != NULL) {
+			if (ucs > UINT16_MAX) {
+				*bufLen = 0;
+				return SCE_CES_ERROR_OUT_OF_CODE_RANGE;
+			}
+			if (bufMax != 0)
+				*buf = (uint16_t)ucs;
+			else
+				ret = SCE_CES_ERROR_DST_BUFFER_END;
+		}
+	}
+	return ret;
+}
+
+void _sceCesSetupMbcsToUcs2ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUcs2ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks)
+{
+	uint32_t mode;
+	SceCesMbcsToUcs2ErrorCallback *callback;
+
+	mode = CES_ERR_INVALID_ENCODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->InvalidEncode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUcs2;
+	} else {
+		callback = NULL;
+		subCallbacks->InvalidEncode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+	}
+	callbacks->InvalidEncode = callback;
+
+	mode = CES_ERR_OUT_OF_CODE_RANGE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->OutOfCodeRange = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUcs2;
+	} else {
+		callback = NULL;
+		subCallbacks->OutOfCodeRange = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+	}
+	callbacks->OutOfCodeRange = callback;
+
+	mode = CES_ERR_UNASSIGNED_CODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->UnassignedCode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUcs2;
+	} else {
+		callback = NULL;
+		subCallbacks->UnassignedCode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUcs2ErrorSkip;
+	}
+	callbacks->UnassignedCode = callback;
+}
+
+int sceCesCallbackMbcsToUtf32ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState)
+{
+	cbState->codeLen = 0;
+	return SCE_CES_OK;
+}
+
+static int cesErrorCallbackMbcsToUtf32(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				     uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				     SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesMbcsToUcsErrorCallback *callback = cbState->callback;
+
+	if (callback != NULL) {
+		uint32_t ucs;
+
+		ret = callback(mbcsBuf, mbcsMax, mbcsLen, &ucs, 1, bufLen, cbState);
+		if (ret == SCE_CES_OK && *bufLen != 0 && buf != NULL) {
+			if (ucs > CES_UCS_CODE_LIMIT - 1) {
+				*bufLen = 0;
+				return SCE_CES_ERROR_OUT_OF_CODE_RANGE;
+			}
+			if (bufMax != 0)
+				*buf = (uint32_t)ucs;
+			else
+				ret = SCE_CES_ERROR_DST_BUFFER_END;
+		}
+	}
+	return ret;
+}
+
+void _sceCesSetupMbcsToUtf32ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUtf32ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks)
+{
+	uint32_t mode;
+	SceCesMbcsToUtf32ErrorCallback *callback;
+
+	mode = CES_ERR_INVALID_ENCODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->InvalidEncode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUtf32;
+	} else {
+		callback = NULL;
+		subCallbacks->InvalidEncode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUtf32ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUtf32ErrorSkip;
+	}
+	callbacks->InvalidEncode = callback;
+
+	mode = CES_ERR_UNASSIGNED_CODE(operation);
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) {
+		subCallbacks->UnassignedCode = sceCesCallbackMbcsToUcsErrorReplace;
+		callback = cesErrorCallbackMbcsToUtf32;
+	} else {
+		callback = NULL;
+		subCallbacks->UnassignedCode = NULL;
+		if (mode == SCE_CES_ERR_OPERATION_SKIP)
+			callback = sceCesCallbackMbcsToUtf32ErrorSkip;
+		else if (mode == SCE_CES_ERR_OPERATION_OK)
+			callback = sceCesCallbackMbcsToUtf32ErrorSkip;
+	}
+	callbacks->UnassignedCode = callback;
+}

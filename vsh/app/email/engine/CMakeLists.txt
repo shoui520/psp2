@@ -834,6 +834,9 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUtf16StrToUtf8Str
 	-Wl,--undefined=sceCesUtf8StrToCopyStr
 	-Wl,--undefined=_sceCesSetupMbcsToUtf16ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupMbcsToUcs4ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupMbcsToUcs2ErrorCallbacks
+	-Wl,--undefined=_sceCesSetupMbcsToUtf32ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupMbcsToUtf8ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupUtf16ToMbcsErrorCallbacks
 	-Wl,--undefined=sceCesMbcsStrToUtf16Str

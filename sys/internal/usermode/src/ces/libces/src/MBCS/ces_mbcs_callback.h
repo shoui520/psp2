@@ -136,4 +136,23 @@ typedef struct SceCesMbcsUcsCallbacks {
 	void *reserved[21];
 } SceCesMbcsUcsCallbacks;
 
+int sceCesCallbackMbcsToUcs4ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState);
+void _sceCesSetupMbcsToUcs4ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUcs4ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks);
+int sceCesCallbackMbcsToUcs2ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint16_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState);
+void _sceCesSetupMbcsToUcs2ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUcs2ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks);
+int sceCesCallbackMbcsToUtf32ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax, uint32_t *mbcsLen,
+				    uint32_t *buf, uint32_t bufMax, uint32_t *bufLen,
+				    SceCesState *cbState);
+void _sceCesSetupMbcsToUtf32ErrorCallbacks(uint32_t operation,
+					 SceCesMbcsToUtf32ErrorCallbacks *callbacks,
+					 SceCesMbcsToUcsErrorCallbacks *subCallbacks);
+
 #endif /* _CES_MBCS_CALLBACK_H */
