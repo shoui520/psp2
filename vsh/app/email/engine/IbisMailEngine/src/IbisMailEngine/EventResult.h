@@ -39,6 +39,11 @@ private:
 	int m_listId;
 };
 
+class SceEmailMessageListInitResult : public MessageListInitResult {
+public:
+	virtual ~SceEmailMessageListInitResult();
+};
+
 class ReceiveProgressResult : public IbisObject {
 public:
 	virtual ~ReceiveProgressResult();

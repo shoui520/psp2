@@ -194,6 +194,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestLocalFolderList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
@@ -325,6 +326,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
@@ -612,7 +614,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN8SqlQuery22UpdateLeaveMessageFlagEv
 	-Wl,--undefined=_ZN8SqlQuery26UpdateFolderIdAcrossTablesEi
 	-Wl,--undefined=_ZN8SqlQuery22SelectAccountUnreadSumEv
-	-Wl,--undefined=_ZN8SqlQuery25SelectMessageHeadersPagedEv
 	-Wl,--undefined=_ZN8SqlQuery26SelectMessagePartSummariesEv
 	-Wl,--undefined=_ZN8SqlQuery24SelectMessageIdsAndDatesEv
 	-Wl,--undefined=_ZN8SqlQuery25SelectDownloadedBodyPartsEv
@@ -811,7 +812,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN11IbisInteger11ToHexStringEi
 	-Wl,--undefined=_ZN11EmailFolderC1Ev
 	-Wl,--undefined=_ZN20EmailMessagePartInfoC1Ev
-	-Wl,--undefined=_ZN18EmailMessageStatusC1Ev
 	-Wl,--undefined=_ZN12EmailMessageC1Ev
 	-Wl,--undefined=_ZN12EmailMessage14BuildMhtmlPathEi
 	-Wl,--undefined=_ZN16EmailMessagePartC1Ev
@@ -825,9 +825,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
 	-Wl,--undefined=_ZN16UpdateDateResultC1EP11SceDateTime
 	-Wl,--undefined=_ZN19MessageBufferIDListC1EPii
-	-Wl,--undefined=_ZN21MessageListInitResultC1Ev
-	-Wl,--undefined=_ZN21MessageListInitResult8SetCountEi
-	-Wl,--undefined=_ZN21MessageListInitResult9SetListIDEi
 	-Wl,--undefined=_ZN15EventResultBaseC1Eii
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiP10IbisObject
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiiiPKcS1_i
@@ -1008,7 +1005,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12WorkerThread19RemoveMessageStatusEiiiPi
 	-Wl,--undefined=_ZN12WorkerThread16FindMessageIndexEi
 	-Wl,--undefined=_ZN12WorkerThread23RemoveLastMessageStatusEii
-	-Wl,--undefined=_ZN12WorkerThread16ResetMessageListEv
 	-Wl,--undefined=_ZN12WorkerThread18IsLoadingMessageIdEi
 	-Wl,--undefined=_ZN12WorkerThread21ClearSearchConditionsEv
 	-Wl,--undefined=_ZN12WorkerThread21ResetSearchConditionsEv

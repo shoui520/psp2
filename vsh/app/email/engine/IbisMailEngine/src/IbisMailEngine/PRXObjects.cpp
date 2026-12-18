@@ -58,11 +58,6 @@ SceEmailEventResult::~SceEmailEventResult()
 {
 }
 
-class SceEmailMessageListInitResult : public MessageListInitResult {
-public:
-	virtual ~SceEmailMessageListInitResult();
-};
-
 SceEmailMessageListInitResult::~SceEmailMessageListInitResult()
 {
 }

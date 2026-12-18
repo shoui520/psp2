@@ -21,6 +21,7 @@
 #include "RequestLocalFolderList.h"
 #include "RequestMessageBodyDivide.h"
 #include "RequestMessageEditCancel.h"
+#include "RequestMessageListInit.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -869,4 +870,23 @@ extern "C" EventResultBase *SceEmailEngine_4772C441(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_692DE1F7(void *context, int sequenceId, int accountId,
+						 int folderId, int sortType)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1091, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1382);
+
+	RequestMessageListInit *request = new RequestMessageListInit(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->m_sortType = sortType;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1091, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1398);
+	return NULL;
 }
