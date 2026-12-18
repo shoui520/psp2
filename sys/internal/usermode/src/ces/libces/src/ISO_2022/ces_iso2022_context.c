@@ -8,6 +8,26 @@
 
 #define CES_UCS_ENDIAN_LE_LE	0x11
 
+void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work)
+{
+	uint32_t size = sizeof(*work) / sizeof(uint32_t);
+	const uint32_t *src = (const uint32_t *)iso2022 + size;
+	uint32_t *dst = (uint32_t *)work + size;
+
+	for (; size != 0; --size)
+		*--dst = *--src;
+}
+
+void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work)
+{
+	uint32_t size = sizeof(*work) / sizeof(uint32_t);
+	const uint32_t *src = (const uint32_t *)work + size;
+	uint32_t *dst = (uint32_t *)iso2022 + size;
+
+	for (; size != 0; --size)
+		*--dst = *--src;
+}
+
 int _sceCesIso2022UcsContextInit(SceCesMbcsUcsContext *context, const SceCesJisUcsProfile *prof)
 {
 	uint32_t *p;

@@ -837,6 +837,8 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUcs2ToMbc
 	-Wl,--undefined=sceCesMbcToUcs2
 	-Wl,--undefined=sceCesMbcToUtf32
+	-Wl,--undefined=_sceCesIso2022ContextStoreWork
+	-Wl,--undefined=_sceCesIso2022ContextLoadWork
 	-Wl,--undefined=sceCesMbcsStrGetUtf16Len
 	-Wl,--undefined=sceCesMbcsStrToUtf8Str
 	-Wl,--undefined=sceCesMbcsStrGetUtf8Len

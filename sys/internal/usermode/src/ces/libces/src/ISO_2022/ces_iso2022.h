@@ -12,6 +12,18 @@ typedef struct SceCesIso2022Designation {
 	const uint8_t *escSeq;
 } SceCesIso2022Designation;
 
+typedef struct SceCesIso2022Context0 {
+	uint16_t type;
+	uint8_t activeCes;
+	uint8_t escapeState;
+	const SceCesIso2022Designation *C[2];
+	const SceCesIso2022Designation *G[4];
+	int8_t gl;
+	int8_t gr;
+	int8_t cl;
+	int8_t cr;
+} SceCesIso2022Context0;
+
 typedef struct SceCesIso2022Context {
 	uint16_t type;
 	uint8_t activeCes;
@@ -44,5 +56,8 @@ typedef struct SceCesJisIso2022Profile {
 	const SceCesIso2022Designation *jisPlane2;
 	const SceCesIso2022Designation *jisX0212;
 } SceCesJisIso2022Profile;
+
+void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work);
+void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work);
 
 #endif /* _CES_ISO2022_H */
