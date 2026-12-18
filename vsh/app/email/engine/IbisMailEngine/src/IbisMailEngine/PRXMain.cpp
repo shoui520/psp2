@@ -10,10 +10,12 @@
 #include "RequestBccMeUpdate.h"
 #include "RequestDefaultAccountUpdate.h"
 #include "RequestFolderInit.h"
+#include "RequestGetUpdateDate.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
 #include "RequestMessageBodyDivide.h"
 #include "RequestMessagePartList.h"
+#include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
 #include "RequestSignature.h"
 #include "RequestSignatureUpdate.h"
@@ -466,6 +468,81 @@ extern "C" EventResultBase *SceEmailEngine_DBFFA207(void *context, int sequenceI
 	request->m_offset = offset;
 	request->m_length = length;
 	request->m_mode = mode;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_19ADA491(void *context, int sequenceId, const SceDateTime *updateDate)
+{
+	RequestRecordUpdateDate *request = new RequestRecordUpdateDate(sequenceId);
+	request->SetUpdateDate(updateDate);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_23EE303F(void *context, int sequenceId, int accountId, const SceDateTime *updateDate)
+{
+	RequestRecordUpdateDate *request = new RequestRecordUpdateDate(sequenceId);
+	request->m_accountId = accountId;
+	request->SetUpdateDate(updateDate);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_D5282EC4(void *context, int sequenceId, int accountId, int folderId, const SceDateTime *updateDate)
+{
+	RequestRecordUpdateDate *request = new RequestRecordUpdateDate(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->SetUpdateDate(updateDate);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_A51A5C80(void *context, int sequenceId)
+{
+	RequestGetUpdateDate *request = new RequestGetUpdateDate(sequenceId);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_D5692AEC(void *context, int sequenceId, int accountId)
+{
+	RequestGetUpdateDate *request = new RequestGetUpdateDate(sequenceId);
+	request->m_accountId = accountId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_E3A03865(void *context, int sequenceId, int accountId, int folderId)
+{
+	RequestGetUpdateDate *request = new RequestGetUpdateDate(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();
