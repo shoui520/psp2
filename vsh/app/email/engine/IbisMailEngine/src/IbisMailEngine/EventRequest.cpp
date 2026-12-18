@@ -631,6 +631,47 @@ int EventRequest::GetDeletedAccountIdList(SqliteDatabase *db, IbisPointerVector<
 	return 0;
 }
 
+int EventRequest::GetMessageCount(SqliteDatabase *db, int accountId, int *outCount, bool deletedOnly)
+{
+	int count = 0;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = 0;
+	if (deletedOnly) {
+		ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageFoldersByDownloadedFlag());
+		if (ret < 0) {
+			db->Unlock();
+			return db->GetLastError();
+		}
+		stmt->BindInt(":AccountID", accountId);
+		stmt->BindInt(":DownloadedFlag", -3);
+	} else {
+		ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageFoldersByAccount());
+		if (ret < 0) {
+			db->Unlock();
+			return db->GetLastError();
+		}
+		stmt->BindInt(":AccountID", accountId);
+	}
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret == 0) {
+		if (rs.Get() != NULL) {
+			while (rs->Next(&ret))
+				++count;
+			stmt->Close();
+			db->Unlock();
+			*outCount = count;
+			return ret;
+		}
+		ret = 0x80106A04;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
 int EventRequest::UpdateConsoleAccountCounts(SqliteDatabase *db)
 {
 	int ret = 0;

@@ -87,6 +87,7 @@ public:
 	int CheckMessageExists(SqliteDatabase *db, int accountId, int folderId, int messageId);
 	int GetAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds);
 	int GetDeletedAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds);
+	int GetMessageCount(SqliteDatabase *db, int accountId, int *outCount, bool deletedOnly);
 	int UpdateConsoleAccountCounts(SqliteDatabase *db);
 
 protected:

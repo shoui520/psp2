@@ -11,6 +11,7 @@
 #include "RequestAttachmentAdd.h"
 #include "RequestAttachmentDelete.h"
 #include "RequestCheckClean.h"
+#include "RequestClean.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
@@ -282,6 +283,16 @@ extern "C" int SceEmailEngine_037D0470()
 {
 	g_env.m_worker->SetLoadingMessageId(-1);
 	return 0;
+}
+
+extern "C" EventResultBase *SceEmailEngine_6B8D4F7E(void *context, int sequenceId)
+{
+	RequestClean *request = new RequestClean(sequenceId);
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1643, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 607);
+	return NULL;
 }
 
 extern "C" EventResultBase *SceEmailEngine_42C394E5(void *context, int sequenceId, int autoFetch)
