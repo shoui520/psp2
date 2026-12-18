@@ -51,6 +51,7 @@ struct GxmCmdBufferPart {
 struct GxmCmdBuffer {
 	GxmCmdBufferPart m_first;
 	GxmCmdBufferPart m_second;
+	GxmCmdBufferPart m_third;
 };
 
 class ClearObj {
