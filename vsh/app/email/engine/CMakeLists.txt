@@ -184,6 +184,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignature.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignatureUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestSmtpInfo.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestSmtpRegist.cpp
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
@@ -295,6 +297,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestSignature.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignatureUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestSmtpInfo.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestSmtpRegist.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
@@ -1033,4 +1037,9 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EventRequest30ResetMessagePartDownloadedFlagEP14SqliteDatabaseiii
 	-Wl,--undefined=_ZN12EventRequest21GetOverflowPopMessageEP14SqliteDatabaseiiPiS2_
 	-Wl,--undefined=_ZN12EventRequest25DeleteOverflowPopMessagesEiiPbP13EventListeneriP15EventResultBasebP14SqliteDatabase
+	-Wl,--undefined=_ZN12EventRequest25DeletePopOverflowMessagesEiiP13EventListeneriP15EventResultBaseP14SqliteDatabase
+	-Wl,--undefined=_ZN12EventRequest18GetDeviceFreeSpaceEv
+	-Wl,--undefined=_ZN12EventRequest20GetCurrentDateStringEv
+	-Wl,--undefined=_ZN12EventRequest17IsValidUtf8StringEP10StringBase
+	-Wl,--undefined=_ZN12EventRequest22IsPrintableAsciiStringEP10StringBase
 )

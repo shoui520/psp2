@@ -4,6 +4,8 @@
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
 #include "../Utility/AutoPtr.h"
+#include "../Utility/Date.h"
+#include "../Utility/DeviceSpace.h"
 #include "../Utility/File.h"
 #include "../Utility/Integer.h"
 #include "../Utility/SqlQuery.h"
@@ -11,6 +13,8 @@
 #include "../Utility/SqlitePreparedStatement.h"
 #include "../Utility/SqliteResultSet.h"
 #include "../Utility/StringBase.h"
+#include <ces/libces_ucs.h>
+#include <libkernel/libkernel.h>
 #include <stddef.h>
 
 EventRequest::EventRequest(int sequenceId, int startEventId, int eventId)
@@ -289,6 +293,71 @@ int EventRequest::DeleteOverflowPopMessages(int accountId, int excludeMessageId,
 		*outDeleted = true;
 	}
 	return ret;
+}
+
+int EventRequest::DeletePopOverflowMessages(int accountType, int accountId,
+					    EventListener *listener, int eventId,
+					    EventResultBase *result, SqliteDatabase *db)
+{
+	if (accountType == 1) {
+		bool deleted = false;
+		return DeleteOverflowPopMessages(accountId, -1, &deleted, listener, eventId, result, true,
+						 db);
+	}
+	return 0;
+}
+
+SceUInt64 EventRequest::GetDeviceFreeSpace()
+{
+	SceUInt64 maxSize = 0;
+	SceUInt64 freeSize = 0;
+	if (emailGetFreeSpace("ux0:", &maxSize, &freeSize) != 0 || freeSize > maxSize)
+		return 0;
+	return maxSize - freeSize;
+}
+
+StringBase *EventRequest::GetCurrentDateString()
+{
+	IbisDate *date = new IbisDate();
+	StringBase *text = NULL;
+	char buf[20];
+	sceClibSnprintf(buf, sizeof(buf), "%04d-%02d-%02d %02d:%02d:%02d", date->m_year,
+			date->m_month, date->m_day, date->m_hour, date->m_minute, date->m_second);
+	text = new StringBase(buf, -1);
+	delete date;
+	return text;
+}
+
+bool EventRequest::IsValidUtf8String(StringBase *str)
+{
+	if (str == NULL)
+		return false;
+	const char *text = str->GetString();
+	int length = str->GetLength();
+	uint32_t codeSize = 0;
+	for (int pos = 0; pos < length; pos += codeSize) {
+		if (sceCesUtf8CheckCode(reinterpret_cast<const uint8_t *>(text + pos), length - pos,
+					&codeSize) != 0)
+			return false;
+	}
+	return true;
+}
+
+bool EventRequest::IsPrintableAsciiString(StringBase *str)
+{
+	if (str == NULL)
+		return false;
+	const signed char *text = reinterpret_cast<const signed char *>(str->GetString());
+	int length = str->GetLength();
+	for (int pos = 0; length < 0 || pos < length; pos++, text++) {
+		if (*text == 0)
+			break;
+		if (*text < 0x20)
+			return false;
+		if (*text > 0x7E)
+			return false;
+	}
+	return true;
 }
 
 bool EventRequest::IsActiveAccount(SqliteDatabase *db, int accountId, int *outError)

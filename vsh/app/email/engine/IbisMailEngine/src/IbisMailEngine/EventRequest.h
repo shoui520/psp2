@@ -3,6 +3,7 @@
 #include "../Utility/Object.h"
 #include "RequestBase.h"
 #include "EmailConsoleInfo.h"
+#include <scetypes.h>
 #include <stddef.h>
 
 class EventResultBase;
@@ -69,6 +70,12 @@ public:
 	int DeleteOverflowPopMessages(int accountId, int excludeMessageId, bool *outDeleted,
 				      EventListener *listener, int eventId, EventResultBase *result,
 				      bool repeat, SqliteDatabase *db);
+	int DeletePopOverflowMessages(int accountType, int accountId, EventListener *listener,
+				      int eventId, EventResultBase *result, SqliteDatabase *db);
+	static SceUInt64 GetDeviceFreeSpace();
+	static StringBase *GetCurrentDateString();
+	bool IsValidUtf8String(StringBase *str);
+	bool IsPrintableAsciiString(StringBase *str);
 	bool IsActiveAccount(SqliteDatabase *db, int accountId, int *outError);
 	bool IsEnabledAccount(SqliteDatabase *db, int accountId, int *outError);
 	bool IsSmtpExists(SqliteDatabase *db, int smtpId, int *outError);
