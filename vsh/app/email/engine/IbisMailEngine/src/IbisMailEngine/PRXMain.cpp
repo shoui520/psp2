@@ -8,6 +8,7 @@
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
+#include "RequestCheckIncomingServer.h"
 #include "RequestDefaultAccountUpdate.h"
 #include "RequestFolderInit.h"
 #include "RequestGetUpdateDate.h"
@@ -22,6 +23,7 @@
 #include "RequestSmtpInfo.h"
 #include "RequestSmtpRegist.h"
 #include "RequestSmtpUpdate.h"
+#include "WorkerThread.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
@@ -549,6 +551,35 @@ extern "C" EventResultBase *SceEmailEngine_E3A03865(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_E5B16593(void *context, int sequenceId,
+						   const EmailAccount *account)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 106, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 625);
+	RequestCheckIncomingServer *request = new RequestCheckIncomingServer(sequenceId);
+	if (account) {
+		StringBase *hostName = account->hostName;
+		request->m_type = account->type;
+		if (hostName)
+			request->SetHostName(hostName->GetString(), hostName->GetLength());
+		request->m_port = account->port;
+		if (account->userId)
+			request->SetUserId(account->userId->GetString());
+		if (account->password)
+			request->SetPassword(account->password->GetString());
+		if (account->address)
+			request->SetAddress(account->address->GetString());
+		request->m_useSSL = account->useSSL;
+		request->m_authType = account->authType;
+	}
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 106, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 658);
+	return NULL;
 }
 
 extern "C" SceEmailEngineInitParam *SceEmailEngine_D9BEFA1E(SceEmailEngineInitParam *param)
