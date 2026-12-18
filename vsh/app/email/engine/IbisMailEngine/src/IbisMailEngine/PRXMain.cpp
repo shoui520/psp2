@@ -4,6 +4,7 @@
 #include "EventResultBase.h"
 #include "EventResult.h"
 #include "EventRequest.h"
+#include "RequestAccountDelete.h"
 #include "RequestAccountInfo.h"
 #include "RequestAccountList.h"
 #include "RequestAccountRegist.h"
@@ -292,6 +293,21 @@ extern "C" EventResultBase *SceEmailEngine_6B8D4F7E(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 1643, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 607);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_13CF9623(void *context, int sequenceId, int accountId)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 303, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1998);
+	RequestAccountDelete *request = new RequestAccountDelete(sequenceId);
+	request->m_accountId = accountId;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 303, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2011);
 	return NULL;
 }
 
