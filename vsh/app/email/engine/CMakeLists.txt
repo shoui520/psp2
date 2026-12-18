@@ -185,6 +185,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/CharsetCodecs.cpp
+	IbisMailEngine/src/Utility/CharsetConverter.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -282,6 +283,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/Utility/ByteArrayOutputStream.cpp
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/CharsetCodecs.cpp
+	IbisMailEngine/src/Utility/CharsetConverter.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -344,7 +346,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK10StringBase7IsEmptyEv
 	-Wl,--undefined=_ZNK10StringBase10StartsWithEPKci
 	-Wl,--undefined=_ZNK10StringBase8EndsWithEPKc
-	-Wl,--undefined=_ZNK10StringBase6EqualsEPKci
 	-Wl,--undefined=_ZNK10StringBase16EqualsIgnoreCaseEPKci
 	-Wl,--undefined=_ZNK10StringBase7IndexOfEPKci
 	-Wl,--undefined=_ZNK10StringBase11LastIndexOfEPKci
@@ -356,7 +357,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK10StringBase7ReplaceEPKcS1_
 	-Wl,--undefined=_ZNK10StringBase4TrimEv
 	-Wl,--undefined=_ZNK10StringBase9TrimSpaceEv
-	-Wl,--undefined=_ZNK10StringBase11ToUpperCaseEv
 	-Wl,--undefined=_ZNK10StringBase11ToLowerCaseEv
 	-Wl,--undefined=_ZNK10StringBase16SubstringByCountEii
 	-Wl,--undefined=_ZN10StringBase15ConvertLfToCrLfEPKhPhiPi
@@ -676,6 +676,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17ReceiveClientBaseC2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBaseD2Ev
 	-Wl,--undefined=_ZN17ReceiveClientBase19CreateMessageStatusEPK12EmailMessage
+	-Wl,--undefined=_ZN16CharsetConverterC1EP15IbisInputStreami
+	-Wl,--undefined=_ZN16CharsetConverter12ReleaseCodecEv
+	-Wl,--undefined=_ZN16CharsetConverter14GetCharsetNameEi
+	-Wl,--undefined=_ZN16CharsetConverter12GetCharsetIdEPK10StringBase
 	-Wl,--undefined=_ZN16CharsetCodecBaseC2Ev
 	-Wl,--undefined=_ZN16CharsetCodecBaseD2Ev
 	-Wl,--undefined=_ZN16CharsetCodecBase18InitIso2022ContextEv
