@@ -3,6 +3,7 @@
 #include "EventResultBase.h"
 #include "EventResult.h"
 #include "EventRequest.h"
+#include "RequestAccountInfo.h"
 #include "RequestAccountList.h"
 #include "RequestAccountRegist.h"
 #include "RequestAccountUpdate.h"
@@ -656,6 +657,18 @@ extern "C" EventResultBase *SceEmailEngine_27797A30(void *context, int sequenceI
 		request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_4B69C62C(account)));
 	request->m_useSSL = SceEmailEngine_4F4F2193(account);
 	request->m_authType = SceEmailEngine_2E77130B(account);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_F4420BD1(void *context, int sequenceId, int accountId)
+{
+	RequestAccountInfo *request = new RequestAccountInfo(sequenceId);
+	request->m_accountId = accountId;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();
