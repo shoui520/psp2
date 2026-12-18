@@ -4,6 +4,18 @@ class EmailSmtpInfo;
 class StringBase;
 
 extern "C" {
+int SceEmailEngine_D4476660(void *account);
+int SceEmailEngine_E1DC4A2F(void *account);
+int SceEmailEngine_3C529DB1(void *account);
+void *SceEmailEngine_972944A5(void *account);
+void *SceEmailEngine_B38BC5FB(void *account);
+void *SceEmailEngine_BD00A9F1(void *account);
+void *SceEmailEngine_04BD344B(void *account);
+int SceEmailEngine_8D7D8D85(void *account);
+void *SceEmailEngine_246C1BD5(void *account);
+void *SceEmailEngine_4B69C62C(void *account);
+int SceEmailEngine_4F4F2193(void *account);
+int SceEmailEngine_2E77130B(void *account);
 const char *SceEmailEngine_350598E0(void *strObj);
 int SceEmailEngine_5FFB10EA(const EmailSmtpInfo *info);
 StringBase *SceEmailEngine_3C5B6EDE(const EmailSmtpInfo *info);

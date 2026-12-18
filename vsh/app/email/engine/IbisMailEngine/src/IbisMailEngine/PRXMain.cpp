@@ -3,10 +3,13 @@
 #include "EventResultBase.h"
 #include "EventResult.h"
 #include "EventRequest.h"
+#include "RequestAccountList.h"
+#include "RequestAccountUpdate.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
 #include "RequestDefaultAccountUpdate.h"
+#include "RequestFolderInit.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
 #include "RequestMessagePartList.h"
@@ -382,6 +385,69 @@ extern "C" EventResultBase *SceEmailEngine_30C55F0D(void *context, int sequenceI
 	request->m_accountId = accountId;
 	request->m_messageId = messageId;
 	request->m_folderId = folderId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_BE440F9F(void *context, int sequenceId, int enabledOnly)
+{
+	RequestAccountList *request = new RequestAccountList(sequenceId);
+	request->m_enabledOnly = enabledOnly;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_EF50475B(void *context, int sequenceId, int accountId)
+{
+	RequestFolderInit *request = new RequestFolderInit(sequenceId);
+	request->m_accountId = accountId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_35BA5B04(void *context, int sequenceId, void *account)
+{
+	RequestAccountUpdate *request = new RequestAccountUpdate(sequenceId);
+	request->m_accountId = SceEmailEngine_D4476660(account);
+	switch (SceEmailEngine_E1DC4A2F(account)) {
+	case 0:
+		request->m_enable = 0;
+		break;
+	case 1:
+		request->m_enable = 1;
+		break;
+	case -1:
+		request->m_enable = -1;
+		break;
+	}
+	request->m_type = SceEmailEngine_3C529DB1(account);
+	if (SceEmailEngine_972944A5(account))
+		request->SetAccountName(SceEmailEngine_350598E0(SceEmailEngine_972944A5(account)));
+	if (SceEmailEngine_B38BC5FB(account))
+		request->SetName(SceEmailEngine_350598E0(SceEmailEngine_B38BC5FB(account)));
+	if (SceEmailEngine_BD00A9F1(account))
+		request->SetAddress(SceEmailEngine_350598E0(SceEmailEngine_BD00A9F1(account)));
+	if (SceEmailEngine_04BD344B(account))
+		request->SetHostName(SceEmailEngine_350598E0(SceEmailEngine_04BD344B(account)));
+	request->m_port = SceEmailEngine_8D7D8D85(account);
+	if (SceEmailEngine_246C1BD5(account))
+		request->SetUserId(SceEmailEngine_350598E0(SceEmailEngine_246C1BD5(account)));
+	if (SceEmailEngine_4B69C62C(account))
+		request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_4B69C62C(account)));
+	request->m_useSSL = SceEmailEngine_4F4F2193(account);
+	request->m_authType = SceEmailEngine_2E77130B(account);
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

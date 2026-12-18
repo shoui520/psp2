@@ -31,6 +31,7 @@ public:
 	void CancelAll();
 	void Cancel(int sequenceId);
 	int GetRequestCount();
+	TaskThread *GetTaskThread() { return m_taskThread; }
 
 	int InsertMessageStatus(EmailMessageStatus *status, int index);
 	int FindInsertPosition(EmailMessageStatus *status);

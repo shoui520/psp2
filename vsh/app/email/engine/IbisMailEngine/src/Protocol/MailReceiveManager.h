@@ -17,6 +17,7 @@ public:
 		    const char *password, const char *pathPrefix, int useSsl, int useStartTls,
 		    int authType, SocketEventListener *listener);
 
+	int GetAccountId() const { return m_accountId; }
 	int GetProtocolType() const { return m_protocolType; }
 	bool IsConnected(int accountId) const
 	{
