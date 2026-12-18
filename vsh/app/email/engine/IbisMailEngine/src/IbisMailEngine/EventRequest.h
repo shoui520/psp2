@@ -75,7 +75,7 @@ public:
 	int DeletePopOverflowMessages(int accountType, int accountId, EventListener *listener,
 				      int eventId, EventResultBase *result, SqliteDatabase *db);
 	static SceUInt64 GetDeviceFreeSpace();
-	static StringBase *GetCurrentDateString();
+	StringBase *GetCurrentDateString();
 	bool IsValidUtf8String(StringBase *str);
 	bool IsPrintableAsciiString(StringBase *str);
 	bool IsAccountRegistered(SqliteDatabase *db, StringBase *hostName, StringBase *userId,

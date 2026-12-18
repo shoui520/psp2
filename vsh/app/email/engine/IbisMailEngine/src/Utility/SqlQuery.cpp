@@ -914,6 +914,9 @@ const char *SqlQuery::SelectTaskParamsByUid()
 const char *g_sqlReserveDatabase =
 	" CREATE TABLE IF NOT EXISTS `MT_DUMMY` (a);  INSERT INTO `MT_DUMMY` VALUES(zeroblob(10000000));  DROP TABLE `MT_DUMMY`; ";
 
+const char *g_sqlSelectMessageById =
+	" SELECT    `AccountID`, `FolderID`, `MessageID`, `MessageUID`, `From`, `To`, `Cc`, `Bcc`,    `Subject`, `SentDate`, `AttachmentCount`, `PreviewBody`, `Flag`, `DownloadedFlag`, `StatusFlag`  FROM  `DT_MESSAGE_LIST`    WHERE `MessageID` = :MessageID; ";
+
 const char *g_sqlSelectMessageCount =
 	" SELECT COUNT(`MessageID`) AS Cnt FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID; ";
 

@@ -6,6 +6,7 @@
 
 int emailFormatMessageDir(int messageId, char *dst, SceSize dstMaxSize);
 int emailGetMessageDirLeaf(int messageId);
+StringBase *emailBuildMessagePartPath(const StringBase *messageDir, int messageId, int partIndex);
 
 class EmailMessage : public IbisObject {
 public:

@@ -40,6 +40,14 @@ public:
 		}
 		contentId = new StringBase(value, -1);
 	}
+	void SetEncoding(const char *value)
+	{
+		if (encoding) {
+			delete encoding;
+			encoding = NULL;
+		}
+		encoding = new StringBase(value, -1);
+	}
 	void SetCharset(const char *value)
 	{
 		if (charset) {

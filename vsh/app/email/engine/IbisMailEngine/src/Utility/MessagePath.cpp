@@ -11,3 +11,14 @@ int emailGetMessageDirLeaf(int messageId)
 {
 	return messageId % 100;
 }
+
+StringBase *emailBuildMessagePartPath(const StringBase *messageDir, int messageId, int partIndex)
+{
+	StringBase *path = new StringBase(messageDir);
+	if (path != NULL) {
+		char name[32];
+		sceClibSnprintf(name, sizeof(name), "/%02d.Part.%d.dat", messageId % 100, partIndex);
+		path->Append(name, -1);
+	}
+	return path;
+}

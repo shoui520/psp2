@@ -13,6 +13,7 @@
 #include "RequestAttachmentDelete.h"
 #include "RequestCheckClean.h"
 #include "RequestClean.h"
+#include "RequestCreateMhtmlFile.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
@@ -309,6 +310,21 @@ extern "C" EventResultBase *SceEmailEngine_13CF9623(void *context, int sequenceI
 		return new EventResultBase(sequenceId, 303, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2011);
 	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_5A57CCE4(void *context, int sequenceId, int accountId,
+						      int folderId, int messageId)
+{
+	RequestCreateMhtmlFile *request = new RequestCreateMhtmlFile(sequenceId);
+	request->m_accountId = accountId;
+	request->m_messageId = messageId;
+	request->m_folderId = folderId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }
 
 extern "C" EventResultBase *SceEmailEngine_42C394E5(void *context, int sequenceId, int autoFetch)
