@@ -1,0 +1,22 @@
+#pragma once
+
+#include "surface_psp2.h"
+
+class DepthStencilSurfacePsp2 : public SurfacePsp2 {
+public:
+	~DepthStencilSurfacePsp2();
+
+	SurfacePsp2 *clear();
+	int initialize(unsigned int format, unsigned short width,
+		       unsigned short height, int heapKind, unsigned int align);
+	int initializeWithData(unsigned int format, unsigned short width,
+			       unsigned short height, void *data);
+	int deleteData();
+	SurfacePsp2 *release();
+
+private:
+	unsigned int m_hasStencil;
+	SceGxmDepthStencilSurface m_surface;
+	unsigned int m_reserved;
+	unsigned int m_strideInSamples;
+};

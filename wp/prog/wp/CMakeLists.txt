@@ -5,29 +5,53 @@ set(WP_OPENCV_DIR "${PSP2_SRC}/contrib/opencv-2.1.0")
 set(WP_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
 set(WP_OPENCV_SOURCES
-	# Vendored pristine OpenCV 2.1.0 (Wave 2: cvcolor + cvtables)
+	# Vendored pristine OpenCV 2.1.0
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtables.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvcolor.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp
+	# Sony-patched copy (throw delta in cv::error)
+	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
 )
 
 psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/control/touch/src/touch_sys.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/surface_psp2.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/depthstencil_surface_psp2.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/clear_obj.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/display_buffers_psp2.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/shd_patcher.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/vrm_admin.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/snd_sys.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_resources.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
+	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
 )
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
 
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c PROPERTIES
+	COMPILE_OPTIONS "-O1")
+
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_DEFINITIONS "LIBSNC_0996")
 
 target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/common/inc"
+	"${WP_ROOT_DIR}/prog/control/touch/inc"
+	"${WP_ROOT_DIR}/prog/graphics/inc"
+	"${WP_ROOT_DIR}/prog/sound/inc"
+	"${WP_ROOT_DIR}/prog/app/inc"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"
 	"${WP_OPENCV_DIR}/include/opencv"

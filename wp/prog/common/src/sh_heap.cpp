@@ -13,6 +13,12 @@
 static unsigned char sWpHeapLogFlag;
 static ShHeap *sMainHeap;
 
+ShHeapEntry g_wpHeaps[6];
+
+ShHeap::ShHeap()
+{
+}
+
 char *wpHeapAssert(const char *expr, const char *file, int line)
 {
 	(void)expr;
@@ -429,4 +435,25 @@ int ShHeap::initialize(void *memStart, void *memEnd, const char *name, bool clea
 	mTotalSize = firstBlock->mSize;
 	mPeakUsedSize = 0;
 	return 0;
+}
+
+ShHeap **wpInitHeaps(ShHeapEntry *entries, const ShHeapDesc *descs)
+{
+	ShHeapEntry *entry = entries;
+	const ShHeapDesc *desc = descs;
+	for (int i = 0; i < 3; i++, desc++) {
+		char *mem = (char *)desc->mBase;
+		for (int j = 0; j < 2; j++, entry++) {
+			char name[16];
+			strcpy(name, desc->mName);
+			unsigned int size = (j == 0) ? desc->mSize1 : desc->mSize2;
+			if (size != 0)
+				entry->mHeap.initialize(mem, mem + size, name, true);
+			entry->mMemStart = mem;
+			entry->mInitialized = true;
+			entry->mMemEnd = mem + size;
+			mem += size;
+		}
+	}
+	return wpSetMainHeap(&entries[4].mHeap);
 }

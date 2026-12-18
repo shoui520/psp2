@@ -23,6 +23,8 @@ struct ShHeapBlock {
 
 class ShHeap {
 public:
+	ShHeap();
+	~ShHeap() {}
 	int initialize(void *memStart, void *memEnd, const char *name, bool clear);
 	void *allocate(unsigned int size, bool clear);
 	void *allocateAligned(unsigned int inAlign, unsigned int size);
@@ -56,5 +58,23 @@ private:
 	unsigned int mPeakUsedSize;
 };
 
-ShHeap **wpSetMainHeap(ShHeap *heap);
+struct ShHeapEntry {
+	void *mMemStart;
+	void *mMemEnd;
+	bool mInitialized;
+	ShHeap mHeap;
+};
+
+struct ShHeapDesc {
+	void *mBase;
+	unsigned int mTotalSize;
+	unsigned int mSize1;
+	unsigned int mSize2;
+	char mName[8];
+};
+
+extern ShHeapEntry g_wpHeaps[6];
+
+ShHeap **wpSetMainHeap(ShHeap *heap) __attribute__((noinline));
+ShHeap **wpInitHeaps(ShHeapEntry *entries, const ShHeapDesc *descs);
 
