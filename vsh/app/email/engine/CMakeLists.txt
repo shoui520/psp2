@@ -182,6 +182,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestBaseSetting.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBccMeUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestCheckOutgoingServer.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestDefaultAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestFolderInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
@@ -319,6 +320,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestCheckOutgoingServer.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp

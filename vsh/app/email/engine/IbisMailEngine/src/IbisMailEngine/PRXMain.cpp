@@ -9,6 +9,7 @@
 #include "RequestBaseSetting.h"
 #include "RequestBccMeUpdate.h"
 #include "RequestCheckIncomingServer.h"
+#include "RequestCheckOutgoingServer.h"
 #include "RequestDefaultAccountUpdate.h"
 #include "RequestFolderInit.h"
 #include "RequestGetUpdateDate.h"
@@ -579,6 +580,48 @@ extern "C" EventResultBase *SceEmailEngine_E5B16593(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 106, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 658);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_5720A113(void *context, int sequenceId,
+						   const EmailSmtpInfo *smtp, const EmailAccount *account)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 126, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 728);
+	RequestCheckOutgoingServer *request = new RequestCheckOutgoingServer(sequenceId);
+	if (smtp) {
+		if (smtp->hostName)
+			request->SetHostName(smtp->hostName->GetString());
+		StringBase *userId = smtp->userId;
+		request->m_port = smtp->port;
+		if (userId)
+			request->SetUserId(userId->GetString());
+		if (smtp->password)
+			request->SetPassword(smtp->password->GetString());
+		request->m_useSSL = smtp->useSSL;
+		request->m_authType = smtp->authType;
+	}
+	if (account) {
+		StringBase *hostName = account->hostName;
+		request->m_incomingType = account->type;
+		if (hostName)
+			request->SetIncomingHostName(hostName->GetString());
+		StringBase *userId = account->userId;
+		request->m_incomingPort = account->port;
+		if (userId)
+			request->SetIncomingUserId(userId->GetString());
+		if (account->password)
+			request->SetIncomingPassword(account->password->GetString());
+		if (account->address)
+			request->SetIncomingAddress(account->address->GetString());
+		request->m_incomingUseSSL = account->useSSL;
+		request->m_incomingAuthType = account->authType;
+	}
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 126, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 777);
 	return NULL;
 }
 
