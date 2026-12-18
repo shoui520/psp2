@@ -4,6 +4,7 @@
 #include "EventResult.h"
 #include "EventRequest.h"
 #include "RequestAccountList.h"
+#include "RequestAccountRegist.h"
 #include "RequestAccountUpdate.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
@@ -623,6 +624,44 @@ extern "C" EventResultBase *SceEmailEngine_5720A113(void *context, int sequenceI
 		return new EventResultBase(sequenceId, 126, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 777);
 	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_27797A30(void *context, int sequenceId, void *account)
+{
+	RequestAccountRegist *request = new RequestAccountRegist(sequenceId);
+	switch (SceEmailEngine_E1DC4A2F(account)) {
+	case 0:
+		request->m_enable = 0;
+		break;
+	case 1:
+		request->m_enable = 1;
+		break;
+	case -1:
+		request->m_enable = -1;
+		break;
+	}
+	request->m_type = SceEmailEngine_3C529DB1(account);
+	if (SceEmailEngine_972944A5(account))
+		request->SetAccountName(SceEmailEngine_350598E0(SceEmailEngine_972944A5(account)));
+	if (SceEmailEngine_B38BC5FB(account))
+		request->SetName(SceEmailEngine_350598E0(SceEmailEngine_B38BC5FB(account)));
+	if (SceEmailEngine_BD00A9F1(account))
+		request->SetAddress(SceEmailEngine_350598E0(SceEmailEngine_BD00A9F1(account)));
+	if (SceEmailEngine_04BD344B(account))
+		request->SetHostName(SceEmailEngine_350598E0(SceEmailEngine_04BD344B(account)));
+	request->m_port = SceEmailEngine_8D7D8D85(account);
+	if (SceEmailEngine_246C1BD5(account))
+		request->SetUserId(SceEmailEngine_350598E0(SceEmailEngine_246C1BD5(account)));
+	if (SceEmailEngine_4B69C62C(account))
+		request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_4B69C62C(account)));
+	request->m_useSSL = SceEmailEngine_4F4F2193(account);
+	request->m_authType = SceEmailEngine_2E77130B(account);
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }
 
 extern "C" SceEmailEngineInitParam *SceEmailEngine_D9BEFA1E(SceEmailEngineInitParam *param)

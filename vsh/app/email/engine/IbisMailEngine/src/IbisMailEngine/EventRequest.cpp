@@ -360,6 +360,41 @@ bool EventRequest::IsPrintableAsciiString(StringBase *str)
 	return true;
 }
 
+bool EventRequest::IsAccountRegistered(SqliteDatabase *db, StringBase *hostName, StringBase *userId,
+				       int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectDecryptedUserId());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return true;
+	}
+	stmt->BindText(":hostName", hostName->GetString());
+	stmt->BindText(":userID", userId->GetString());
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		*outError = ret;
+		return true;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		*outError = 0x80106A04;
+		return true;
+	}
+	ret = 0;
+	bool found = rs->Next(&ret);
+	*outError = ret;
+	stmt->Close();
+	db->Unlock();
+	return found;
+}
+
 bool EventRequest::IsActiveAccount(SqliteDatabase *db, int accountId, int *outError)
 {
 	db->Lock();
@@ -520,6 +555,62 @@ int EventRequest::CheckMessageExists(SqliteDatabase *db, int accountId, int fold
 		IbisAutoPtr<IbisInteger> id(rs->GetInt(0, &ret));
 	else
 		ret = 0x80106A95;
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int EventRequest::UpdateConsoleAccountCounts(SqliteDatabase *db)
+{
+	int ret = 0;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectAccountCountByTypeAndHost());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	int pop3Count = 0;
+	int yahooCount = 0;
+	int gmailCount = 0;
+	int imapCount = 0;
+	while (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> type(rs->GetInt(0, &ret));
+		if (ret != 0)
+			break;
+		IbisAutoPtr<StringBase> hostName(rs->GetString(1, &ret));
+		if (ret != 0)
+			break;
+		IbisAutoPtr<IbisInteger> count(rs->GetInt(2, &ret));
+		if (ret != 0)
+			break;
+		int accountType = type->value;
+		int accountCount = count->value;
+		if (accountType == 1)
+			pop3Count += accountCount;
+		if (accountType == 0)
+			imapCount += accountCount;
+		if (hostName->IndexOf(".gmail.com", 0) >= 0)
+			gmailCount += accountCount;
+		if (hostName->IndexOf(".mail.yahoo.", 0) >= 0)
+			yahooCount += accountCount;
+	}
+	if (m_consoleInfo == NULL)
+		m_consoleInfo = new EmailConsoleInfo();
+	m_consoleInfo->pending = true;
+	m_consoleInfo->AddAccountCounts(pop3Count, imapCount, gmailCount, yahooCount);
 	stmt->Close();
 	db->Unlock();
 	return ret;

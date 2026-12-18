@@ -176,6 +176,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestAccountRegist.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAutoFetchUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
@@ -314,6 +315,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestDefaultAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestAccountRegist.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestFolderInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp

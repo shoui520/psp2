@@ -911,6 +911,9 @@ const char *SqlQuery::SelectTaskParamsByUid()
 	return " SELECT   `Prameter9`,   `Prameter7`  FROM `DT_TASK`  WHERE `AccountID` = :AccountID  AND   `Prameter1` = :FolderID  AND   `Prameter8` = :MessageUID ";
 }
 
+const char *g_sqlReserveDatabase =
+	" CREATE TABLE IF NOT EXISTS `MT_DUMMY` (a);  INSERT INTO `MT_DUMMY` VALUES(zeroblob(10000000));  DROP TABLE `MT_DUMMY`; ";
+
 const char *g_sqlSelectMessageCount =
 	" SELECT COUNT(`MessageID`) AS Cnt FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID; ";
 

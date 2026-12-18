@@ -76,11 +76,14 @@ public:
 	static StringBase *GetCurrentDateString();
 	bool IsValidUtf8String(StringBase *str);
 	bool IsPrintableAsciiString(StringBase *str);
+	bool IsAccountRegistered(SqliteDatabase *db, StringBase *hostName, StringBase *userId,
+				 int *outError);
 	bool IsActiveAccount(SqliteDatabase *db, int accountId, int *outError);
 	bool IsEnabledAccount(SqliteDatabase *db, int accountId, int *outError);
 	bool IsSmtpExists(SqliteDatabase *db, int smtpId, int *outError);
 	int CheckFolderExists(SqliteDatabase *db, int accountId, int folderId);
 	int CheckMessageExists(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int UpdateConsoleAccountCounts(SqliteDatabase *db);
 
 protected:
 	friend class SyncEventListener;

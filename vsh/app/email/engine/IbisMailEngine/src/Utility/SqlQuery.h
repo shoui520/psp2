@@ -2,6 +2,7 @@
 
 #include "StringBase.h"
 
+extern const char *g_sqlReserveDatabase;
 extern const char *g_sqlSelectMessageCount;
 extern const char *g_sqlUpdateMessageUid;
 
