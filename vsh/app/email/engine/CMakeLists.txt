@@ -167,11 +167,15 @@ set(email_icu_pristine
 )
 psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	email_engine.c
+	IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.cpp
+	IbisMailEngine/src/IbisMailEngine/SyncEventListener.cpp
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
+	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
 	IbisMailEngine/src/Data/MessageBody.cpp
@@ -232,6 +236,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/MimeHeaderParser.cpp
 	IbisMailEngine/src/Protocol/ReceiveClientBase.cpp
+	IbisMailEngine/src/Protocol/MailReceiveManager.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
@@ -267,8 +272,13 @@ set_source_files_properties(${email_icu_pristine} PROPERTIES
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim;${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu;${email_icu_src};${email_icu_src}/common;${email_icu_src}/i18n"
 	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;U_OVERRIDE_CXX_ALLOCATION=0;U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1;U_I18N_IMPLEMENTATION=1;U_COMMON_IMPLEMENTATION=1")
 
-set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
+set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.cpp
+	IbisMailEngine/src/IbisMailEngine/SyncEventListener.cpp
+	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
+	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
+	IbisMailEngine/src/Protocol/MailReceiveManager.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResultBase.cpp
 	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/Data/Account.cpp
@@ -877,4 +887,22 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN16EmailConsoleInfo18AddMessageCountersEiii
 	-Wl,--undefined=_ZN16EmailConsoleInfo16AddAccountCountsEiiii
 	-Wl,--undefined=_ZN16EmailConsoleInfo12SetAutoFetchEi
+	-Wl,--undefined=_ZN17SyncEventListenerC1Ev
+	-Wl,--undefined=_ZN12EventRequestC2Eiii
+	-Wl,--undefined=_ZN12EventRequestD2Ev
+	-Wl,--undefined=_ZNK12EventRequest13GetSequenceIdEv
+	-Wl,--undefined=_ZNK12EventRequest15GetStartEventIdEv
+	-Wl,--undefined=_ZNK12EventRequest10GetEventIdEv
+	-Wl,--undefined=_ZN12EventRequest6CancelEv
+	-Wl,--undefined=_ZN12EventRequest5AbortEv
+	-Wl,--undefined=_ZN12EventRequest9IsAbortedEv
+	-Wl,--undefined=_ZNK12EventRequest14HasConsoleInfoEv
+	-Wl,--undefined=_ZN12EventRequest17AddConsoleCounterEi
+	-Wl,--undefined=_ZN12EventRequest25AddConsoleMessageCountersEiii
+	-Wl,--undefined=_ZN12EventRequest19SetConsoleAutoFetchEi
+	-Wl,--undefined=_ZN11RequestBaseC2Ev
+	-Wl,--undefined=_ZN11RequestBaseD2Ev
+	-Wl,--undefined=_ZN11RequestBase24ReleaseReceiveConnectionEv
+	-Wl,--undefined=_ZN11RequestBase20ConnectReceiveServerEiiPKciS1_S1_S1_iiiP13EventListenerP19SocketEventListener
+	-Wl,--undefined=_ZN13EventListenerD2Ev
 )

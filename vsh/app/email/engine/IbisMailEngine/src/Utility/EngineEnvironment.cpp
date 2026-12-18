@@ -28,7 +28,7 @@ void EngineEnvironment::Initialize()
 	m_workDirSet = false;
 	m_errorCode = 0;
 	m_dbErrorCode = 0;
-	m_netErrorCode = 0;
+	m_receiveManager = NULL;
 	m_workDir = NULL;
 	m_socketTimeout = 5000;
 	for (int i = 0; i < 5; ++i)

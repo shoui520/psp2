@@ -56,6 +56,7 @@ public:
 
 protected:
 	friend class ProtocolInputStream;
+	friend class MailReceiveManager;
 
 	int ConnectStartTls(SocketEventListener *listener, int recvTimeout, int sendTimeout,
 			    int resolverTimeout, int resolverRetry);

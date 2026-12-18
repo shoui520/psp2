@@ -1,26 +1,72 @@
 #pragma once
 
 #include "../Utility/Object.h"
+#include "RequestBase.h"
+#include "EmailConsoleInfo.h"
 
+class EventResultBase;
+class IbisMutex;
+class StringBase;
 
-class EmailConsoleInfo : public IbisObject {
+class EventListener {
 public:
-	enum Kind {
-		None = 0,
-		SingleCounter = 1,
-		MessageCounters = 2,
-		AccountCounts = 4,
-		AutoFetch = 5
-	};
+	virtual ~EventListener() = 0;
+	virtual void OnStart(EventRequest *request, int eventId) = 0;
+	virtual void OnCancel(EventRequest *request, int eventId) = 0;
+	virtual void OnError(EventRequest *request, int eventId, int error, int detail,
+			     StringBase *message, const char *file, int line) = 0;
+	virtual void OnSuccess(EventRequest *request, int eventId, IbisObject *result) = 0;
+	virtual void OnComplete(EventRequest *request, int eventId, IbisObject *result) = 0;
+};
 
-	EmailConsoleInfo();
-	virtual ~EmailConsoleInfo();
-	void AddCounter(int count);
-	void AddMessageCounters(int first, int second, int third);
-	void AddAccountCounts(int protocolOne, int protocolZero, int gmail, int yahoo);
-	void SetAutoFetch(int setting);
+class SyncEventListener : public EventListener {
+public:
+	SyncEventListener();
+	virtual ~SyncEventListener();
+	virtual void OnStart(EventRequest *request, int eventId) {}
+	virtual void OnCancel(EventRequest *request, int eventId);
+	virtual void OnError(EventRequest *request, int eventId, int error, int detail,
+			     StringBase *message, const char *file, int line);
+	virtual void OnSuccess(EventRequest *request, int eventId, IbisObject *result);
+	virtual void OnComplete(EventRequest *request, int eventId, IbisObject *result);
 
-	bool pending;
-	Kind kind;
-	int *values;
+	EventResultBase *GetResult() const { return m_result; }
+
+private:
+	static void TakeConsoleInfo(EventRequest *request, EventResultBase *result);
+
+	EventResultBase *m_result;
+};
+
+class EventRequest : public RequestBase {
+public:
+	EventRequest(int sequenceId, int startEventId, int eventId);
+	virtual ~EventRequest();
+	virtual bool IsCanceled(bool ignoreLock);
+	virtual bool Execute(EventListener *listener) = 0;
+	virtual bool CheckParameter(EventListener *listener) = 0;
+	virtual void OnCancel() = 0;
+
+	int GetSequenceId() const;
+	int GetStartEventId() const;
+	int GetEventId() const;
+	void Cancel();
+	void Abort();
+	bool IsAborted();
+	bool HasConsoleInfo() const;
+	void AddConsoleCounter(int count);
+	void AddConsoleMessageCounters(int first, int second, int third);
+	void SetConsoleAutoFetch(int setting);
+
+protected:
+	friend class SyncEventListener;
+
+	IbisMutex *m_mutex;
+	int m_reserved;
+	int m_sequenceId;
+	int m_startEventId;
+	int m_eventId;
+	bool m_canceled;
+	bool m_aborted;
+	EmailConsoleInfo *m_consoleInfo;
 };

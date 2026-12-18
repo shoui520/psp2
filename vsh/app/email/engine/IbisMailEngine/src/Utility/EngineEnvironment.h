@@ -4,6 +4,7 @@
 
 class IbisObject;
 class IbisMutex;
+class MailReceiveManager;
 class ReceiveProtocolMutex;
 class ResponseBufferStream;
 class StringBase;
@@ -26,7 +27,7 @@ public:
 	bool m_initialized;
 	int m_errorCode;
 	int m_dbErrorCode;
-	int m_netErrorCode;
+	MailReceiveManager *m_receiveManager;
 	StringBase *m_workDir;
 	bool m_workDirSet;
 	int m_socketTimeout;

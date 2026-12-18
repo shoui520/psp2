@@ -1,87 +1,93 @@
 #include "EventRequest.h"
-#include <std/new>
+#include "EmailConsoleInfo.h"
+#include "EventResultBase.h"
+#include "../Utility/EngineEnvironment.h"
+#include "../Utility/Mutex.h"
+#include "../Utility/StringBase.h"
+#include <stddef.h>
 
-extern "C" int SceEmailEngine_C98F6B4A(void *stats)
+EventRequest::EventRequest(int sequenceId, int startEventId, int eventId)
 {
-	return static_cast<EmailConsoleInfo *>(stats)->kind;
+	m_eventRequest = this;
+	m_sequenceId = sequenceId;
+	m_startEventId = startEventId;
+	m_eventId = eventId;
+	m_aborted = false;
+	m_canceled = false;
+	m_mutex = NULL;
+	m_active = true;
+	m_consoleInfo = NULL;
 }
 
-extern "C" int *SceEmailEngine_4E62EF1C(void *stats)
-{
-	return static_cast<EmailConsoleInfo *>(stats)->values;
-}
-
-EmailConsoleInfo::EmailConsoleInfo() : pending(false), kind(None), values(NULL)
+EventRequest::~EventRequest()
 {
 }
 
-EmailConsoleInfo::~EmailConsoleInfo()
+int EventRequest::GetSequenceId() const
 {
-	if (values) {
-		::operator delete(values);
-		values = NULL;
-	}
+	return m_sequenceId;
 }
 
-void EmailConsoleInfo::AddCounter(int count)
+int EventRequest::GetStartEventId() const
 {
-	if (!values) {
-		values = new int(count);
-		kind = SingleCounter;
-	} else {
-		*values += count;
-	}
+	return m_startEventId;
 }
 
-void EmailConsoleInfo::AddMessageCounters(int first, int second, int third)
+int EventRequest::GetEventId() const
 {
-	if (!values) {
-		int *counts = static_cast<int *>(::operator new(3 * sizeof(int)));
-		if (counts) {
-			counts[0] = first;
-			counts[1] = second;
-			counts[2] = third;
-		}
-		values = counts;
-		kind = MessageCounters;
-	} else {
-		values[0] += first;
-		values[1] += second;
-		values[2] += third;
-	}
+	return m_eventId;
 }
 
-void EmailConsoleInfo::AddAccountCounts(int protocolOne, int protocolZero, int gmail, int yahoo)
+void EventRequest::Cancel()
 {
-	if (!values) {
-		int *counts = static_cast<int *>(::operator new(4 * sizeof(int)));
-		if (counts) {
-			counts[0] = protocolOne;
-			counts[1] = protocolZero;
-			counts[2] = gmail;
-			counts[3] = yahoo;
-		}
-		values = counts;
-		kind = AccountCounts;
-	} else {
-		values[0] += protocolOne;
-		values[1] += protocolZero;
-		values[2] += gmail;
-		values[3] += yahoo;
-	}
+	m_canceled = true;
+	OnCancel();
 }
 
-void EmailConsoleInfo::SetAutoFetch(int setting)
+bool EventRequest::IsCanceled(bool ignoreLock)
 {
-	static const int minutes[] = { 0, 15, 30, 60 };
+	IbisScopedLock lock(m_mutex);
+	if (!ignoreLock && g_env.m_receiveLocked)
+		return false;
+	return m_canceled || m_aborted;
+}
 
-	if (setting < 0 || setting > 3)
-		return;
-	int interval = minutes[setting];
-	if (!values) {
-		values = new int(interval);
-		kind = AutoFetch;
-	} else {
-		*values = interval;
-	}
+void EventRequest::Abort()
+{
+	m_aborted = true;
+}
+
+bool EventRequest::IsAborted()
+{
+	IbisScopedLock lock(m_mutex);
+	return m_aborted;
+}
+
+bool EventRequest::HasConsoleInfo() const
+{
+	return m_consoleInfo != NULL && m_consoleInfo->pending;
+}
+
+void EventRequest::AddConsoleCounter(int count)
+{
+	if (m_consoleInfo == NULL)
+		m_consoleInfo = new EmailConsoleInfo();
+	m_consoleInfo->pending = true;
+	m_consoleInfo->AddCounter(count);
+}
+
+void EventRequest::AddConsoleMessageCounters(int first, int second, int third)
+{
+	if (m_consoleInfo == NULL)
+		m_consoleInfo = new EmailConsoleInfo();
+	m_consoleInfo->pending = true;
+	m_consoleInfo->AddMessageCounters(first, second, third);
+}
+
+void EventRequest::SetConsoleAutoFetch(int setting)
+{
+	if (m_consoleInfo == NULL)
+		m_consoleInfo = new EmailConsoleInfo();
+	m_consoleInfo->pending = true;
+	m_consoleInfo->SetAutoFetch(setting);
 }
