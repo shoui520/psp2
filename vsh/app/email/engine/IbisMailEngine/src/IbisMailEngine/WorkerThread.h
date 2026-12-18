@@ -11,6 +11,8 @@ class EventResultBase;
 class RequestThread;
 class TaskThread;
 
+extern "C" EventResultBase *SceEmailEngine_F4871458();
+
 class WorkerThread : public IbisThread, public EventListener {
 public:
 	WorkerThread();
@@ -60,6 +62,8 @@ public:
 	void SetSearchCondition(int mode, int index, int matchType, const char *keyword);
 
 private:
+	friend EventResultBase *SceEmailEngine_F4871458();
+
 	static void TakeConsoleInfo(EventRequest *request, EventResultBase *result);
 	void QueueResult(EventRequest *request, EventResultBase *result);
 

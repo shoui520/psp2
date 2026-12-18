@@ -1,5 +1,6 @@
 #include "PRXMain.h"
 #include "PRXObjects.h"
+#include "EventQueueAdapter.h"
 #include "EventResultBase.h"
 #include "EventResult.h"
 #include "EventRequest.h"
@@ -243,6 +244,38 @@ extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
 extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
 {
 	delete object;
+}
+
+extern "C" void SceEmailEngine_F31AAD03()
+{
+	g_env.m_worker->CancelAll();
+}
+
+extern "C" void SceEmailEngine_3EDE583A(void *context, int sequenceId)
+{
+	g_env.m_worker->Cancel(sequenceId);
+}
+
+extern "C" EventResultBase *SceEmailEngine_F4871458()
+{
+	return g_env.m_worker->m_queue->Pop();
+}
+
+extern "C" int SceEmailEngine_B1CED422()
+{
+	return g_env.m_worker->GetRequestCount();
+}
+
+extern "C" int SceEmailEngine_A88C2871(void *context, int sequenceId, int messageId)
+{
+	g_env.m_worker->SetLoadingMessageId(messageId);
+	return 0;
+}
+
+extern "C" int SceEmailEngine_037D0470()
+{
+	g_env.m_worker->SetLoadingMessageId(-1);
+	return 0;
 }
 
 extern "C" EventResultBase *SceEmailEngine_42C394E5(void *context, int sequenceId, int autoFetch)

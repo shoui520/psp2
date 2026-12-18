@@ -991,7 +991,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17EventQueueAdapterC1Ev
 	-Wl,--undefined=_ZN17EventQueueAdapterD1Ev
 	-Wl,--undefined=_ZN17EventQueueAdapterD0Ev
-	-Wl,--undefined=_ZN17EventQueueAdapter3PopEv
 	-Wl,--undefined=_ZN17EventQueueAdapter4PushEP15EventResultBase
 	-Wl,--undefined=_ZN17IbisPointerVectorI15EventResultBaseED1Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI15EventResultBaseED0Ev
@@ -1002,9 +1001,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12WorkerThread3RunEv
 	-Wl,--undefined=_ZN12WorkerThread10AddRequestEP12EventRequest
 	-Wl,--undefined=_ZN12WorkerThread10PushResultEP15EventResultBase
-	-Wl,--undefined=_ZN12WorkerThread9CancelAllEv
-	-Wl,--undefined=_ZN12WorkerThread6CancelEi
-	-Wl,--undefined=_ZN12WorkerThread15GetRequestCountEv
 	-Wl,--undefined=_ZN12WorkerThread19InsertMessageStatusEP18EmailMessageStatusi
 	-Wl,--undefined=_ZN12WorkerThread18FindInsertPositionEP18EmailMessageStatus
 	-Wl,--undefined=_ZN12WorkerThread17FindMessageStatusEP18EmailMessageStatus
@@ -1013,7 +1009,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12WorkerThread16FindMessageIndexEi
 	-Wl,--undefined=_ZN12WorkerThread23RemoveLastMessageStatusEii
 	-Wl,--undefined=_ZN12WorkerThread16ResetMessageListEv
-	-Wl,--undefined=_ZN12WorkerThread19SetLoadingMessageIdEi
 	-Wl,--undefined=_ZN12WorkerThread18IsLoadingMessageIdEi
 	-Wl,--undefined=_ZN12WorkerThread21ClearSearchConditionsEv
 	-Wl,--undefined=_ZN12WorkerThread21ResetSearchConditionsEv
