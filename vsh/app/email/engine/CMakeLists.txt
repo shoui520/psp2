@@ -193,8 +193,10 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestLeaveMessageFlagUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestLocalFolderList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
@@ -325,8 +327,10 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestFolderInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
@@ -824,7 +828,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZNK20EmailSearchCondition7HasFlagEi
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
 	-Wl,--undefined=_ZN16UpdateDateResultC1EP11SceDateTime
-	-Wl,--undefined=_ZN19MessageBufferIDListC1EPii
 	-Wl,--undefined=_ZN15EventResultBaseC1Eii
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiP10IbisObject
 	-Wl,--undefined=_ZN15EventResultBaseC1EiiiiPKcS1_i

@@ -20,8 +20,10 @@
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
 #include "RequestMessageBodyDivide.h"
+#include "RequestMessageBufferIDList.h"
 #include "RequestMessageEditCancel.h"
 #include "RequestMessageListInit.h"
+#include "RequestMessageListReset.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -889,4 +891,29 @@ extern "C" EventResultBase *SceEmailEngine_692DE1F7(void *context, int sequenceI
 		return new EventResultBase(sequenceId, 1091, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1398);
 	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_480C79A1(void *context, int sequenceId, int listId)
+{
+	RequestMessageBufferIDList *request = new RequestMessageBufferIDList(sequenceId);
+	request->m_listId = listId;
+	request->m_worker = g_env.m_worker;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_F69EB05A(void *context, int sequenceId)
+{
+	RequestMessageListReset *request = new RequestMessageListReset(sequenceId);
+	request->m_worker = g_env.m_worker;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }
