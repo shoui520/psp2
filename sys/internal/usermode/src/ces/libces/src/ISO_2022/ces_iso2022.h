@@ -57,6 +57,18 @@ typedef struct SceCesJisIso2022Profile {
 	const SceCesIso2022Designation *jisX0212;
 } SceCesJisIso2022Profile;
 
+struct SceCesMbcsUcsContext;
+int _sceCesIso2022StrGetCode(struct SceCesMbcsUcsContext *ces, const void *cesBuf, uint32_t cesMax,
+			     uint32_t cesOctet, uint32_t *cesLen, uint32_t *csType,
+			     uint32_t *iso2022code, uint32_t *iso2022Len);
+int _sceCesIso2022GetEnableEscapeCodes(struct SceCesMbcsUcsContext *ces, const void *cesStr,
+				       uint32_t cesMax, uint32_t cesOctet, uint32_t *cesLen,
+				       uint8_t *escBuf, uint32_t escMax, uint32_t *escLen);
+
+int _sceCesIso2022ToUcs4(struct SceCesMbcsUcsContext *ctx, const uint8_t *cesStr, uint32_t cesMax,
+			 uint32_t *cesLen, uint32_t *ucs4, void *escBuf, uint32_t escMax,
+			 uint32_t escOctet, uint32_t *ucs4Len);
+
 void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work);
 void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work);
 

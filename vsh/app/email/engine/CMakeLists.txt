@@ -65,6 +65,7 @@ set(email_unicode
 	${email_ces}/MBCS/ces_mbcs_context.c
 	${email_ces}/MBCS/MbcsCtx_Ucs_Sdk.c
 	${email_ces}/ISO_2022/ces_iso2022_context.c
+	${email_ces}/ISO_2022/ISO2022Str.c
 	${email_ces}/MBCS/ces_mbcs_callback.c
 	${email_ces}/MBCS/Mbcs_ToUCS4.c
 	${email_ces}/MBCS/Mbcs_FromUCS2.c
@@ -839,6 +840,8 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesMbcToUtf32
 	-Wl,--undefined=_sceCesIso2022ContextStoreWork
 	-Wl,--undefined=_sceCesIso2022ContextLoadWork
+	-Wl,--undefined=_sceCesIso2022GetEnableEscapeCodes
+	-Wl,--undefined=_sceCesIso2022ToUcs4
 	-Wl,--undefined=sceCesMbcsStrGetUtf16Len
 	-Wl,--undefined=sceCesMbcsStrToUtf8Str
 	-Wl,--undefined=sceCesMbcsStrGetUtf8Len

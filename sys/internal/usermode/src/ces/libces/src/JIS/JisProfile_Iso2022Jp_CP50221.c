@@ -3,11 +3,11 @@
 #include "../ISO_2022/ces_iso2022.h"
 #include "ces_jis_profile.h"
 
-static const uint8_t cesEscAscii[3] = { 0x1b, 0x28, 0x42 };
-static const uint8_t cesEscJisRoman[3] = { 0x1b, 0x28, 0x4a };
-static const uint8_t cesEscJisKana[3] = { 0x1b, 0x28, 0x49 };
-static const uint8_t cesEscJis1978[3] = { 0x1b, 0x24, 0x40 };
-static const uint8_t cesEscJis1983[3] = { 0x1b, 0x24, 0x42 };
+static const uint8_t cesEscAscii[4] = { 0x1b, 0x28, 0x42, 0 };
+static const uint8_t cesEscJisRoman[4] = { 0x1b, 0x28, 0x4a, 0 };
+static const uint8_t cesEscJisKana[4] = { 0x1b, 0x28, 0x49, 0 };
+static const uint8_t cesEscJis1978[4] = { 0x1b, 0x24, 0x40, 0 };
+static const uint8_t cesEscJis1983[4] = { 0x1b, 0x24, 0x42, 0 };
 
 static const SceCesIso2022Designation cesDesigAscii = {
 	0x04420000, 0, 0, 1, 3, cesEscAscii
