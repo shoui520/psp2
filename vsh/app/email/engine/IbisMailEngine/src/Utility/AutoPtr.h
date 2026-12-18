@@ -31,6 +31,7 @@ public:
 	}
 
 	T *Get() const { return m_ptr; }
+	T **GetAddress() { return &m_ptr; }
 	T *operator->() const { return m_ptr; }
 	operator T *() const { return m_ptr; }
 

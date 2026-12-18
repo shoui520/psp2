@@ -2,6 +2,8 @@
 
 #include "StringBase.h"
 
+extern const char *g_sqlUpdateMessageUid;
+
 class SqlQuery {
 public:
 	static const char *InsertAccount();

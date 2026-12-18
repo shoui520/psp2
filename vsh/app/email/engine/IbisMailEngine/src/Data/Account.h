@@ -1,12 +1,71 @@
 #pragma once
 
 #include "../Utility/StringBase.h"
+#include <stddef.h>
 
 class EmailAccount : public IbisObject {
 public:
 	EmailAccount();
 	explicit EmailAccount(const EmailAccount *source);
 	virtual ~EmailAccount();
+
+	void SetAccountName(const char *value)
+	{
+		if (accountName) {
+			delete accountName;
+			accountName = NULL;
+		}
+		accountName = new StringBase(value, -1);
+	}
+	void SetName(const char *value)
+	{
+		if (name) {
+			delete name;
+			name = NULL;
+		}
+		name = new StringBase(value, -1);
+	}
+	void SetAddress(const char *value)
+	{
+		if (address) {
+			delete address;
+			address = NULL;
+		}
+		address = new StringBase(value, -1);
+	}
+	void SetHostName(const char *value)
+	{
+		if (hostName) {
+			delete hostName;
+			hostName = NULL;
+		}
+		hostName = new StringBase(value, -1);
+	}
+	void SetUserId(const char *value)
+	{
+		if (userId) {
+			delete userId;
+			userId = NULL;
+		}
+		userId = new StringBase(value, -1);
+	}
+	void SetPassword(const char *value)
+	{
+		if (password) {
+			delete password;
+			password = NULL;
+		}
+		password = new StringBase(value, -1);
+	}
+	void SetImapPathPrefix(const char *value)
+	{
+		if (imapPathPrefix) {
+			delete imapPathPrefix;
+			imapPathPrefix = NULL;
+		}
+		imapPathPrefix = new StringBase(value, -1);
+	}
+
 
 	int accountId;
 	int enable;

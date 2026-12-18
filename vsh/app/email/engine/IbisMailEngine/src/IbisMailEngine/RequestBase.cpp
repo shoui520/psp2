@@ -3,6 +3,20 @@
 #include "../Protocol/MailReceiveManager.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
+#include "../Utility/Thread.h"
+#include "../Utility/AutoPtr.h"
+#include "../Utility/File.h"
+#include "../Utility/Integer.h"
+#include "../Utility/SqlQuery.h"
+#include "../Utility/SqliteDatabase.h"
+#include "../Utility/SqlitePreparedStatement.h"
+#include "../Utility/SqliteResultSet.h"
+#include "../Utility/StringBase.h"
+#include "../Data/Account.h"
+#include "../Data/Message.h"
+#include "../Data/MessagePart.h"
+#include "../Utility/List.h"
+#include "PRXMain.h"
 #include <stddef.h>
 
 #define REQUEST_BASE_FILE EMAIL_ENGINE_SOURCE("RequestBase.cpp")
@@ -72,4 +86,807 @@ int RequestBase::ConnectReceiveServer(int accountId, int protocol, const char *h
 		return ret;
 	}
 	return 0;
+}
+
+int RequestBase::AcquireReceiveConnection(SqliteDatabase *db, int accountId, int eventId,
+					  EventListener *listener,
+					  SocketEventListener *socketListener)
+{
+	int ret = 0;
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (IsCanceled(true)) {
+		if (listener)
+			listener->OnCancel(m_eventRequest, eventId);
+		return 0x80106A02;
+	}
+	while (s_connectedAccountId != -1 && s_connectedAccountId != accountId) {
+		g_env.m_receiveProtocolMutex->Unlock();
+		IbisThread::Sleep(10);
+		g_env.m_receiveProtocolMutex->Lock();
+		if (IsCanceled(true)) {
+			if (listener)
+				listener->OnCancel(m_eventRequest, eventId);
+			return 0x80106A02;
+		}
+	}
+	MailReceiveManager *manager = g_env.m_receiveManager;
+	if (manager == NULL || !manager->IsConnected(accountId)) {
+		EmailAccount *account = GetAccountDetail(db, accountId, &ret);
+		if (ret != 0) {
+			if (m_eventRequest && listener)
+				listener->OnError(m_eventRequest, eventId, ret, 0, NULL,
+						  REQUEST_BASE_FILE, 96);
+			delete account;
+			return ret;
+		}
+		ret = ConnectReceiveServer(accountId, account->type, account->hostName->GetString(),
+					     account->port, account->userId->GetString(),
+					     account->password->GetString(),
+					     account->address->GetString(), account->useSSL,
+					     account->authType, eventId, listener, socketListener);
+		if (ret != 0) {
+			delete account;
+			return ret;
+		}
+		delete account;
+	}
+	if (!m_connected) {
+		m_connected = true;
+		s_connectedAccountId = accountId;
+		++s_connectionCount;
+	}
+	return ret;
+}
+
+EmailAccount *RequestBase::GetAccountDetail(SqliteDatabase *db, int accountId, int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectAccountDetail());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return NULL;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		*outError = ret;
+		db->Unlock();
+		return NULL;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		*outError = 0x80106A04;
+		db->Unlock();
+		return NULL;
+	}
+	EmailAccount *account = new EmailAccount();
+	if (rs->Next(&ret)) {
+		do {
+			IbisAutoPtr<IbisInteger> id(rs->GetInt(0, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> enable(rs->GetInt(1, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> type(rs->GetInt(2, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> accountName(rs->GetString(3, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> name(rs->GetString(4, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> address(rs->GetString(5, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> hostName(rs->GetString(6, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> port(rs->GetInt(7, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> userId(rs->GetString(8, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> password(rs->GetString(9, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> useSSL(rs->GetInt(10, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> authType(rs->GetInt(11, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> viewOrder(rs->GetInt(12, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> unreadCount(rs->GetInt(13, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> primarySmtpId(rs->GetInt(14, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<IbisInteger> leaveMessageFlag(rs->GetInt(15, &ret));
+			if (ret != 0)
+				break;
+			IbisAutoPtr<StringBase> imapPathPrefix(rs->GetString(16, &ret));
+			if (ret != 0)
+				break;
+
+			account->accountId = id->value;
+			switch (enable->value) {
+			case 0:
+				account->enable = 0;
+				break;
+			case -1:
+				account->enable = -1;
+				break;
+			default:
+				account->enable = 1;
+				break;
+			}
+			switch (type->value) {
+			case 0:
+			case 1:
+				account->type = type->value;
+				break;
+			default:
+				account->type = -1;
+				break;
+			}
+			account->SetAccountName(accountName->GetString());
+			account->SetName(name->GetString());
+			account->SetAddress(address->GetString());
+			account->SetHostName(hostName->GetString());
+			account->port = port->value;
+			account->SetUserId(userId->GetString());
+			account->SetPassword(password->GetString());
+			switch (useSSL->value) {
+			case 0:
+			case 1:
+			case 2:
+				account->useSSL = useSSL->value;
+				break;
+			default:
+				account->useSSL = -1;
+				break;
+			}
+			switch (authType->value) {
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+			case 6:
+				account->authType = authType->value;
+				break;
+			default:
+				account->authType = -1;
+				break;
+			}
+			account->viewOrder = viewOrder->value;
+			account->unreadCount = unreadCount->value;
+			account->primarySmtpId = primarySmtpId->value;
+			account->leaveMessageFlag = leaveMessageFlag->value;
+			account->SetImapPathPrefix(imapPathPrefix->GetString());
+		} while (0);
+	}
+	if (rs->GetRowCount() == 0)
+		ret = 0x80106A91;
+	stmt->Close();
+	db->Unlock();
+	*outError = ret;
+	if (ret != 0) {
+		delete account;
+		return NULL;
+	}
+	return account;
+}
+
+int RequestBase::GetMessageParts(SqliteDatabase *db, int accountId, int folderId, int messageId,
+				 IbisVector *parts)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessagePartSummaries());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> partIndex(rs->GetInt(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> type(rs->GetInt(1, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> fileName(rs->GetString(2, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> mimeType(rs->GetString(3, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> filePath(rs->GetString(4, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> downloadedFlag(rs->GetInt(5, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> contentId(rs->GetString(6, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> charset(rs->GetString(7, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		EmailMessagePart *part = new EmailMessagePart();
+		part->accountId = accountId;
+		part->folderId = folderId;
+		part->messageId = messageId;
+		part->partId = partIndex->value;
+		part->type = type->value;
+		part->SetFileName(fileName->GetString());
+		part->SetContentType(mimeType->GetString());
+		part->SetFilePath(filePath->GetString());
+		part->SetContentId(contentId->GetString());
+		part->SetCharset(charset->GetString());
+		switch (downloadedFlag->value) {
+		case 1:
+			part->downloadStatus = 1;
+			break;
+		case -1:
+			part->downloadStatus = -1;
+			break;
+		case -2:
+			part->downloadStatus = -2;
+			break;
+		case -3:
+			part->downloadStatus = -3;
+			break;
+		default:
+			part->downloadStatus = 0;
+			break;
+		}
+		parts->Add(part);
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::DeleteTask(SqliteDatabase *db, StringBase *taskId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::DeleteTaskById());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindText(":Prameter7", taskId->GetString());
+	ret = stmt->ExecuteUpdate();
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	stmt->Close();
+	db->Unlock();
+	return 0;
+}
+
+StringBase *RequestBase::GetMhtmlPath(int messageId)
+{
+	return EmailMessage::BuildMhtmlPath(messageId);
+}
+
+int RequestBase::DeleteMhtmlFile(int messageId)
+{
+	StringBase *path = EmailMessage::BuildMhtmlPath(messageId);
+	if (path == NULL)
+		return 0x80106A04;
+	IbisFile *file = new IbisFile(path->GetString(), false);
+	if (file == NULL) {
+		delete path;
+		return 0x80106A04;
+	}
+	if (file->Exists())
+		file->Delete();
+	delete file;
+	delete path;
+	return 0;
+}
+
+int RequestBase::DeleteMessagePartFiles(SqliteDatabase *db, int accountId, int folderId,
+					int messageId)
+{
+	db->Lock();
+	int ret = DeleteMhtmlFile(messageId);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectPartFilePaths(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisAutoPtr<StringBase> path(rs->GetString(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisFile> file(new IbisFile(path->GetString(), false));
+		if (file->Exists() && file->Delete())
+			continue;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::DeleteMessagePartFiles(SqliteDatabase *db, int accountId, int folderId,
+					StringBase *messageIds)
+{
+	db->Lock();
+	int ret = DeleteMhtmlFile(email_atoi(messageIds->GetString()));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	StringBase *query = new StringBase(SqlQuery::SelectPartFilePaths(3), -1);
+	IbisAutoPtr<StringBase> sql(query->Replace(":MessageID", messageIds->GetString()));
+	delete query;
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisAutoPtr<StringBase> path(rs->GetString(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisFile> file(new IbisFile(path->GetString(), false));
+		if (!file->Exists())
+			continue;
+		if (file->Delete())
+			continue;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::DeleteMessagePart(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::DeleteMessagePart(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteMessagePart(SqliteDatabase *db, int accountId, int folderId, StringBase *messageIds)
+{
+	StringBase *query = new StringBase(SqlQuery::DeleteMessagePart(5), -1);
+	IbisAutoPtr<StringBase> sql(query->Replace(":MessageID", messageIds->GetString()));
+	delete query;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteMessage(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::DeleteMessageList(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteMessage(SqliteDatabase *db, int accountId, int folderId, StringBase *messageIds)
+{
+	StringBase *query = new StringBase(SqlQuery::DeleteMessageList(5), -1);
+	IbisAutoPtr<StringBase> sql(query->Replace(":MessageID", messageIds->GetString()));
+	delete query;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteReceivedUids(SqliteDatabase *db, int accountId)
+{
+	IbisAutoPtr<StringBase> sql(new StringBase(SqlQuery::DeleteReceivedUidList(0), -1));
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteReceivedUid(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::DeleteReceivedUidList(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::DeleteReceivedUid(SqliteDatabase *db, int accountId, int folderId,
+				   StringBase *messageIds)
+{
+	StringBase *query = new StringBase(SqlQuery::DeleteReceivedUidList(3), -1);
+	IbisAutoPtr<StringBase> sql(query->Replace(":MessageID", messageIds->GetString()));
+	delete query;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int RequestBase::UpdateMessageUid(SqliteDatabase *db, int accountId, int folderId, int messageId,
+				  StringBase *messageUid)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), g_sqlUpdateMessageUid);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindText(":MessageUID", messageUid->GetString());
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+bool RequestBase::IsImapAccount(SqliteDatabase *db, int accountId, int *outError)
+{
+	bool isImap = true;
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectAccountType());
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return isImap;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		*outError = ret;
+		db->Unlock();
+		return isImap;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		*outError = 0x80106A04;
+		db->Unlock();
+		return isImap;
+	}
+	ret = 0;
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> type(rs->GetInt(0, &ret));
+		if (ret != 0) {
+			*outError = ret;
+			stmt->Close();
+			db->Unlock();
+			return isImap;
+		}
+		isImap = type->value == 0;
+	}
+	*outError = ret;
+	stmt->Close();
+	db->Unlock();
+	return isImap;
+}
+
+int RequestBase::UpdateMessageStatusFlag(SqliteDatabase *db, int messageId, int statusFlag)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessageListStatusFlag());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":MessageID", messageId);
+	stmt->BindInt(":StatusFlag", statusFlag);
+	ret = stmt->ExecuteUpdate();
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	stmt->Close();
+	db->Unlock();
+	return 0;
+}
+
+int RequestBase::UpdateMessagePartStatusFlag(SqliteDatabase *db, int messageId, int statusFlag)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessagePartStatusFlag());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":MessageID", messageId);
+	stmt->BindInt(":StatusFlag", statusFlag);
+	ret = stmt->ExecuteUpdate();
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	stmt->Close();
+	db->Unlock();
+	return 0;
+}
+
+bool RequestBase::IsNonGmailTrash(int flag, StringBase *hostName, int folderType)
+{
+	if (folderType != -4)
+		return false;
+	if (flag != 0)
+		return false;
+	if (hostName != NULL && email_strcmp(hostName->GetString(), "imap.gmail.com") == 0)
+		return false;
+	return true;
+}
+
+int RequestBase::DeleteTask(SqliteDatabase *db, int taskId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::DeleteTaskById());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":TaskID", taskId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+bool RequestBase::IsSameString(StringBase *left, StringBase *right)
+{
+	bool same = false;
+	if (((left == NULL || left->IsEmpty()) && (right == NULL || right->IsEmpty())) ||
+	    (left != NULL && left->Equals(right)))
+		same = true;
+	return same;
+}
+
+int RequestBase::UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), decrement ?
+						       SqlQuery::UpdateAccountUnreadCount(1) :
+						       SqlQuery::UpdateAccountUnreadCount(2));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+void RequestBase::DecrementAccountUnreadCount(SqliteDatabase *db, int accountId, int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateAccountUnreadCount(1));
+	if (ret < 0) {
+		db->Unlock();
+		*outError = ret;
+		return;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	ret = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (ret < 0) {
+		*outError = ret;
+		return;
+	}
+	*outError = 0;
+}
+
+void RequestBase::DecrementFolderUnreadCount(SqliteDatabase *db, int accountId, int folderId,
+					     int *outError)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateFolderUnreadCount(1));
+	if (ret < 0) {
+		*outError = ret;
+		db->Unlock();
+		return;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	ret = stmt->ExecuteUpdate();
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		*outError = ret;
+		return;
+	}
+	*outError = 0;
+	db->Unlock();
 }

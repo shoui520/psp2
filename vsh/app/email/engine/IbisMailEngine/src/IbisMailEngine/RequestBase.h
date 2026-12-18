@@ -13,6 +13,10 @@
 class EventListener;
 class EventRequest;
 class SocketEventListener;
+class EmailAccount;
+class IbisVector;
+class SqliteDatabase;
+class StringBase;
 
 class RequestBase : public IbisObject {
 public:
@@ -25,6 +29,36 @@ public:
 				 const char *user, const char *password, const char *pathPrefix,
 				 int useSsl, int authType, int eventId, EventListener *listener,
 				 SocketEventListener *socketListener);
+	int AcquireReceiveConnection(SqliteDatabase *db, int accountId, int eventId,
+				     EventListener *listener, SocketEventListener *socketListener);
+	EmailAccount *GetAccountDetail(SqliteDatabase *db, int accountId, int *outError);
+	int GetMessageParts(SqliteDatabase *db, int accountId, int folderId, int messageId,
+			    IbisVector *parts);
+	int DeleteTask(SqliteDatabase *db, StringBase *taskId);
+	StringBase *GetMhtmlPath(int messageId);
+	int DeleteMhtmlFile(int messageId);
+	int DeleteMessagePartFiles(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int DeleteMessagePartFiles(SqliteDatabase *db, int accountId, int folderId,
+				   StringBase *messageIds);
+	int DeleteMessagePart(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int DeleteMessagePart(SqliteDatabase *db, int accountId, int folderId, StringBase *messageIds);
+	int DeleteMessage(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int DeleteMessage(SqliteDatabase *db, int accountId, int folderId, StringBase *messageIds);
+	int DeleteReceivedUids(SqliteDatabase *db, int accountId);
+	int DeleteReceivedUid(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int DeleteReceivedUid(SqliteDatabase *db, int accountId, int folderId, StringBase *messageIds);
+	int UpdateMessageUid(SqliteDatabase *db, int accountId, int folderId, int messageId,
+			     StringBase *messageUid);
+	bool IsImapAccount(SqliteDatabase *db, int accountId, int *outError);
+	int UpdateMessageStatusFlag(SqliteDatabase *db, int messageId, int statusFlag);
+	int UpdateMessagePartStatusFlag(SqliteDatabase *db, int messageId, int statusFlag);
+	bool IsNonGmailTrash(int flag, StringBase *hostName, int folderType);
+	int DeleteTask(SqliteDatabase *db, int taskId);
+	bool IsSameString(StringBase *left, StringBase *right);
+	int UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement);
+	void DecrementAccountUnreadCount(SqliteDatabase *db, int accountId, int *outError);
+	void DecrementFolderUnreadCount(SqliteDatabase *db, int accountId, int folderId,
+					int *outError);
 
 protected:
 	EventRequest *m_eventRequest;

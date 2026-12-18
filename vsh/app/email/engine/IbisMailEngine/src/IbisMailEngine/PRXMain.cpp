@@ -1130,7 +1130,7 @@ extern "C" int SceEmailEngine_8D5DEFCC(const EmailMessagePart *part)
 
 extern "C" int SceEmailEngine_E3DDA3D6(const EmailMessagePart *part)
 {
-	return part->size;
+	return part->type;
 }
 
 extern "C" const char *SceEmailEngine_D4EAEDFE(const EmailMessagePart *part)
@@ -1140,12 +1140,12 @@ extern "C" const char *SceEmailEngine_D4EAEDFE(const EmailMessagePart *part)
 
 extern "C" const char *SceEmailEngine_544C4FC1(const EmailMessagePart *part)
 {
-	return part->charset->GetString();
+	return part->fileName->GetString();
 }
 
 extern "C" const char *SceEmailEngine_B9670DE6(const EmailMessagePart *part)
 {
-	return part->fileName->GetString();
+	return part->contentId->GetString();
 }
 
 extern "C" const char *SceEmailEngine_5FC7300D(const EmailMessagePart *part)
@@ -1171,7 +1171,7 @@ extern "C" int SceEmailEngine_44FBCC00(const EmailMessagePart *part)
 
 extern "C" const char *SceEmailEngine_7E33F351(const EmailMessagePart *part)
 {
-	return part->contentId->GetString();
+	return part->charset->GetString();
 }
 
 extern "C" int SceEmailEngine_BDE3C3C6(const EmailServerCheckResult *result)

@@ -18,6 +18,11 @@ public:
 		    int authType, SocketEventListener *listener);
 
 	int GetProtocolType() const { return m_protocolType; }
+	bool IsConnected(int accountId) const
+	{
+		return m_accountId == accountId && m_protocol != NULL &&
+		       m_protocol->m_socket != NULL && m_protocol->m_recvStopped != true;
+	}
 
 private:
 	void SaveServerMessage()

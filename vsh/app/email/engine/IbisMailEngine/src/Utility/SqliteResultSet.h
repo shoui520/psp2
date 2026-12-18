@@ -14,6 +14,7 @@ public:
 	bool Next(int *outError);
 	IbisInteger *GetInt(int column, int *outError);
 	StringBase *GetString(int column, int *outError);
+	int GetRowCount() const { return m_rowCount; }
 
 private:
 	SqlitePreparedStatement *m_stmt;
