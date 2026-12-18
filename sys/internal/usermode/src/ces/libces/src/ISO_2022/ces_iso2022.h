@@ -58,6 +58,14 @@ typedef struct SceCesJisIso2022Profile {
 } SceCesJisIso2022Profile;
 
 struct SceCesMbcsUcsContext;
+struct SceCesUcsContext;
+int sceCesIso2022StrGetUcsEncodingSize(struct SceCesUcsContext *ctx, const void *iso2022Str,
+				      uint32_t iso2022Max, uint32_t *iso2022Len,
+				      int ucsEncode, uint32_t *ucsSize);
+int sceCesIso2022StrToUcsStr(struct SceCesUcsContext *ctx, const void *iso2022Str, uint32_t iso2022Max,
+			    uint32_t *iso2022Len, int ucsEncode, void *ucsBuf,
+			    uint32_t ucsMax, uint32_t *ucsLen);
+
 int _sceCesIso2022StrGetCode(struct SceCesMbcsUcsContext *ces, const void *cesBuf, uint32_t cesMax,
 			     uint32_t cesOctet, uint32_t *cesLen, uint32_t *csType,
 			     uint32_t *iso2022code, uint32_t *iso2022Len);
