@@ -40,6 +40,13 @@ public:
 	int FindMessageIndex(int messageId);
 	int RemoveLastMessageStatus(int accountId, int folderId);
 	void ResetMessageList();
+	int GetMessageCount()
+	{
+		int count = 0;
+		if (m_messages)
+			count = m_messages->GetCount();
+		return count;
+	}
 
 	void SetLoadingMessageId(int messageId);
 	bool IsLoadingMessageId(int messageId);

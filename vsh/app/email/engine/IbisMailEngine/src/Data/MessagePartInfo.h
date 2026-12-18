@@ -7,9 +7,16 @@ public:
 	EmailMessagePartInfo();
 	virtual ~EmailMessagePartInfo();
 
-	int accountId;
-	int folderId;
-	int messageId;
-	int partId;
-	IbisObject *payload;
+	void SetData(IbisObject *value)
+	{
+		if (data)
+			delete data;
+		data = value;
+	}
+
+	int updateType;
+	int index;
+	int count;
+	int version;
+	IbisObject *data;
 };

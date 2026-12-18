@@ -16,6 +16,10 @@
 #include "../Data/Folder.h"
 #include "../Data/Message.h"
 #include "../Data/MessagePart.h"
+#include "../Data/MessagePartInfo.h"
+#include "../Data/MessageStatus.h"
+#include "EventResultBase.h"
+#include "WorkerThread.h"
 #include "../Utility/List.h"
 #include "PRXMain.h"
 #include <stddef.h>
@@ -1361,4 +1365,213 @@ void RequestBase::DecrementFolderUnreadCount(SqliteDatabase *db, int accountId, 
 	}
 	*outError = 0;
 	db->Unlock();
+}
+
+int RequestBase::InsertMessageStatus(EmailMessageStatus *status, IbisObject *message,
+				     EventListener *listener, int eventId, EventResultBase *result,
+				     bool ignoreLimit)
+{
+	int index = g_env.m_worker->FindInsertPosition(status);
+	if (index >= 0) {
+		if (ignoreLimit || g_env.m_maxListMessageCount > g_env.m_worker->GetMessageCount()) {
+			if (g_env.m_worker->InsertMessageStatus(status, index) != 0) {
+				if (status)
+					delete status;
+				if (message)
+					delete message;
+				return 2;
+			}
+			int version = ++g_env.m_worker->m_listVersion;
+			if (listener == NULL && result == NULL) {
+				if (message)
+					delete message;
+				return 0;
+			}
+			EmailMessagePartInfo *info = new EmailMessagePartInfo();
+			info->index = index;
+			info->updateType = 2;
+			info->count = g_env.m_worker->GetMessageCount();
+			info->version = version;
+			info->SetData(message);
+			if (result) {
+				result->SetResult(info);
+				g_env.m_worker->PushResult(result);
+			} else if (listener) {
+				listener->OnSuccess(m_eventRequest, eventId, info);
+			}
+			return 0;
+		}
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 1;
+	}
+	if (index == -2) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 3;
+	}
+	if (status)
+		delete status;
+	if (message)
+		delete message;
+	return 2;
+}
+
+EmailMessagePartInfo *RequestBase::CreateRemovedInfo(int index)
+{
+	EmailMessagePartInfo *info = new EmailMessagePartInfo();
+	info->index = index;
+	info->updateType = 3;
+	info->count = g_env.m_worker->GetMessageCount();
+	info->version = g_env.m_worker->m_listVersion;
+	info->SetData(NULL);
+	return info;
+}
+
+int RequestBase::UpdateMessageStatus(EmailMessageStatus *status, IbisObject *message,
+				     EventListener *listener, int eventId, bool insertIfMissing,
+				     bool ignoreLimit)
+{
+	int index = g_env.m_worker->FindMessageStatus(status);
+	if (index == -1) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 2;
+	}
+	if (!insertIfMissing && index == -2) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 3;
+	}
+	if (index >= 0) {
+		if (g_env.m_worker->ReplaceMessageStatus(status, index) != 0) {
+			if (status)
+				delete status;
+			if (message)
+				delete message;
+			return 2;
+		}
+		int version = ++g_env.m_worker->m_listVersion;
+		if (listener == NULL) {
+			if (message)
+				delete message;
+			return 0;
+		}
+		EmailMessagePartInfo *info = new EmailMessagePartInfo();
+		info->index = index;
+		info->updateType = 1;
+		info->count = g_env.m_worker->GetMessageCount();
+		info->version = version;
+		info->SetData(message);
+		listener->OnSuccess(m_eventRequest, eventId, info);
+		return 0;
+	}
+	if (index != -2) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 2;
+	}
+	int position = g_env.m_worker->FindInsertPosition(status);
+	if (position < 0) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 2;
+	}
+	if (!ignoreLimit && g_env.m_maxListMessageCount <= g_env.m_worker->GetMessageCount()) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 1;
+	}
+	if (g_env.m_worker->InsertMessageStatus(status, position) != 0) {
+		if (status)
+			delete status;
+		if (message)
+			delete message;
+		return 2;
+	}
+	int version = ++g_env.m_worker->m_listVersion;
+	if (listener == NULL) {
+		if (message)
+			delete message;
+		return 0;
+	}
+	EmailMessagePartInfo *info = new EmailMessagePartInfo();
+	info->index = position;
+	info->updateType = 2;
+	info->count = g_env.m_worker->GetMessageCount();
+	info->version = version;
+	info->SetData(message);
+	listener->OnSuccess(m_eventRequest, eventId, info);
+	return 0;
+}
+
+int RequestBase::TrimMessageStatuses(int accountId, int folderId, EventListener *listener,
+				     int eventId, int maxCount)
+{
+	while (maxCount < g_env.m_worker->GetMessageCount()) {
+		int index = g_env.m_worker->RemoveLastMessageStatus(accountId, folderId);
+		if (index < 0)
+			return -1;
+		int version = ++g_env.m_worker->m_listVersion;
+		int count = g_env.m_worker->GetMessageCount();
+		if (listener) {
+			EmailMessagePartInfo *info = new EmailMessagePartInfo();
+			info->index = index;
+			info->updateType = 3;
+			info->count = count;
+			info->version = version;
+			info->SetData(NULL);
+			listener->OnSuccess(m_eventRequest, eventId, info);
+		}
+	}
+	return 0;
+}
+
+int RequestBase::RemoveMessageStatus(int accountId, int folderId, int messageId,
+				     EventListener *listener, int eventId, EventResultBase *result)
+{
+	int index = -1;
+	g_env.m_worker->RemoveMessageStatus(accountId, folderId, messageId, &index);
+	if (index < 0)
+		return 0;
+	++g_env.m_worker->m_listVersion;
+	if ((listener && eventId) || result) {
+		EmailMessagePartInfo *info = CreateRemovedInfo(index);
+		if (result) {
+			result->SetResult(info);
+			g_env.m_worker->PushResult(result);
+		} else if (listener) {
+			listener->OnSuccess(m_eventRequest, eventId, info);
+		}
+	}
+	return 0;
+}
+
+int RequestBase::RemoveMessageStatuses(int accountId, int folderId, StringBase *messageIds,
+				       EventListener *listener, int eventId,
+				       EventResultBase *result)
+{
+	IbisVector *ids = messageIds->Split(",");
+	for (int i = 0; i < ids->GetCount(); ++i) {
+		StringBase *id = static_cast<StringBase *>(ids->GetAt(i));
+		RemoveMessageStatus(accountId, folderId, IbisInteger::ParseInt(id->GetString(), -1),
+				    listener, eventId, result);
+	}
+	if (ids)
+		delete ids;
+	return 0;
 }

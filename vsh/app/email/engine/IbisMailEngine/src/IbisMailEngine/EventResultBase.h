@@ -13,6 +13,13 @@ public:
 	bool IsError() const;
 	virtual StringBase *ToString() const;
 
+	void SetResult(IbisObject *value)
+	{
+		if (result)
+			delete result;
+		result = value;
+	}
+
 	int sequenceId;
 	int eventId;
 	int error;

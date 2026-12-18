@@ -18,6 +18,8 @@ public:
 	static void Finalize();
 	static SqliteDatabase *GetInstance();
 	static sqlite3 *GetRawDb() { return s_db; }
+	static int GetInitializeError() { return s_lastError; }
+	int GetLastError() const { return m_lastError; }
 
 	bool BeginTransaction();
 	bool CommitTransaction();

@@ -1,6 +1,8 @@
 #include "PRXMain.h"
 #include "EventResultBase.h"
 #include "EventResult.h"
+#include "EventRequest.h"
+#include "RequestAutoFetchUpdate.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
@@ -214,6 +216,18 @@ extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
 extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
 {
 	delete object;
+}
+
+extern "C" EventResultBase *SceEmailEngine_42C394E5(void *context, int sequenceId, int autoFetch)
+{
+	RequestAutoFetchUpdate *request = new RequestAutoFetchUpdate(sequenceId);
+	request->m_autoFetch = autoFetch;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }
 
 extern "C" SceEmailEngineInitParam *SceEmailEngine_D9BEFA1E(SceEmailEngineInitParam *param)
@@ -790,27 +804,27 @@ extern "C" void SceEmailEngine_24109EF5(IbisList *list, int index)
 
 extern "C" int SceEmailEngine_ECCBBB02(const EmailMessagePartInfo *info)
 {
-	return info->accountId;
+	return info->updateType;
 }
 
 extern "C" int SceEmailEngine_75307546(const EmailMessagePartInfo *info)
 {
-	return info->folderId;
+	return info->index;
 }
 
 extern "C" int SceEmailEngine_45F97ED8(const EmailMessagePartInfo *info)
 {
-	return info->messageId;
+	return info->count;
 }
 
 extern "C" int SceEmailEngine_0A5163BD(const EmailMessagePartInfo *info)
 {
-	return info->partId;
+	return info->version;
 }
 
 extern "C" IbisObject *SceEmailEngine_DAD41171(const EmailMessagePartInfo *info)
 {
-	return info->payload;
+	return info->data;
 }
 
 extern "C" int SceEmailEngine_1F29019A(const EmailMessageStatus *status)

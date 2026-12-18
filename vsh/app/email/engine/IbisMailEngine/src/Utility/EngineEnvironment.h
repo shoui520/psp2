@@ -37,7 +37,7 @@ public:
 	SceUInt32 m_syncMessageCount;
 	SceUInt32 m_moreMessageCount;
 	SceUInt32 m_maxMessageCount;
-	SceUInt32 m_maxListMessageCount;
+	int m_maxListMessageCount;
 	SceUInt32 m_maxFolderPathLength;
 	SceUInt32 m_maxFolderCount;
 	SceUInt32 m_maxFormattedMessageLength;

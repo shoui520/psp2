@@ -14,6 +14,9 @@ class EventListener;
 class EventRequest;
 class SocketEventListener;
 class EmailAccount;
+class EmailMessagePartInfo;
+class EmailMessageStatus;
+class EventResultBase;
 class EmailFolder;
 class IbisVector;
 class SqliteDatabase;
@@ -85,6 +88,19 @@ public:
 	void DecrementAccountUnreadCount(SqliteDatabase *db, int accountId, int *outError);
 	void DecrementFolderUnreadCount(SqliteDatabase *db, int accountId, int folderId,
 					int *outError);
+	int InsertMessageStatus(EmailMessageStatus *status, IbisObject *message,
+				EventListener *listener, int eventId, EventResultBase *result,
+				bool ignoreLimit);
+	EmailMessagePartInfo *CreateRemovedInfo(int index);
+	int UpdateMessageStatus(EmailMessageStatus *status, IbisObject *message,
+				EventListener *listener, int eventId, bool insertIfMissing,
+				bool ignoreLimit);
+	int TrimMessageStatuses(int accountId, int folderId, EventListener *listener, int eventId,
+				int maxCount);
+	int RemoveMessageStatus(int accountId, int folderId, int messageId,
+				EventListener *listener, int eventId, EventResultBase *result);
+	int RemoveMessageStatuses(int accountId, int folderId, StringBase *messageIds,
+				  EventListener *listener, int eventId, EventResultBase *result);
 
 protected:
 	EventRequest *m_eventRequest;

@@ -175,6 +175,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/EventResult.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXMain.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestAutoFetchUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
@@ -279,6 +280,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/SyncEventListener.cpp
 	IbisMailEngine/src/IbisMailEngine/EventRequest.cpp
 	IbisMailEngine/src/IbisMailEngine/PRXObjects.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestAutoFetchUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
@@ -1000,4 +1002,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17IbisPointerVectorI20EmailSearchConditionED0Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED1Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED0Ev
+	-Wl,--undefined=_ZN11RequestBase19InsertMessageStatusEP18EmailMessageStatusP10IbisObjectP13EventListeneriP15EventResultBaseb
+	-Wl,--undefined=_ZN11RequestBase17CreateRemovedInfoEi
+	-Wl,--undefined=_ZN11RequestBase19UpdateMessageStatusEP18EmailMessageStatusP10IbisObjectP13EventListeneribb
+	-Wl,--undefined=_ZN11RequestBase19TrimMessageStatusesEiiP13EventListenerii
+	-Wl,--undefined=_ZN11RequestBase19RemoveMessageStatusEiiiP13EventListeneriP15EventResultBase
+	-Wl,--undefined=_ZN11RequestBase21RemoveMessageStatusesEiiP10StringBaseP13EventListeneriP15EventResultBase
 )

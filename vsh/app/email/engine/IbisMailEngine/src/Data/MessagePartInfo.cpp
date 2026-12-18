@@ -2,18 +2,18 @@
 #include <stddef.h>
 
 EmailMessagePartInfo::EmailMessagePartInfo()
-	: accountId(0)
-	, folderId(0)
-	, messageId(0)
-	, partId(0)
-	, payload(NULL)
+	: updateType(0)
+	, index(0)
+	, count(0)
+	, version(0)
+	, data(NULL)
 {
 }
 
 EmailMessagePartInfo::~EmailMessagePartInfo()
 {
-	if (payload) {
-		delete payload;
-		payload = NULL;
+	if (data) {
+		delete data;
+		data = NULL;
 	}
 }
