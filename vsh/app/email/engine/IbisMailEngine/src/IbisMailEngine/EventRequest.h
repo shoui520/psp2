@@ -14,6 +14,39 @@ class RequestThread;
 class StringBase;
 template <typename T> class IbisPointerVector;
 
+struct ParsedAddress {
+	ParsedAddress()
+		: groupName(NULL)
+		, displayName(NULL)
+		, hasDisplayName(false)
+		, address(NULL)
+		, hasAddress(false)
+	{
+	}
+
+	~ParsedAddress()
+	{
+		if (groupName != NULL) {
+			delete groupName;
+			groupName = NULL;
+		}
+		if (displayName != NULL) {
+			delete displayName;
+			displayName = NULL;
+		}
+		if (address != NULL) {
+			delete address;
+			address = NULL;
+		}
+	}
+
+	StringBase *groupName;
+	StringBase *displayName;
+	bool hasDisplayName;
+	StringBase *address;
+	bool hasAddress;
+};
+
 class EventListener {
 public:
 	virtual ~EventListener() = 0;
@@ -117,6 +150,17 @@ public:
 	int DeleteMessagesBeyondOffset(SqliteDatabase *db, int accountId, int folderId, int offset);
 	int AcquireReceiveConnection(SqliteDatabase *db, int accountId, EventListener *listener,
 				     SocketEventListener *socketListener);
+	int FormatTemplateBody(const char *tmpl, const char *from, const char *to, const char *cc,
+			       const char *date, const char *subject, const char *name,
+			       const char *address, const char *signature, const char *accountName,
+			       const char *accountAddress, const char *quotePrefix,
+			       const char *bodyFilePath, const char *srcCharset,
+			       const char *outFilePath, const char *outCharset,
+			       StringBase **outFormattedText, bool *outFallbackUtf8);
+	StringBase *StripAddressDelimiters(const char *text);
+	IbisPointerVector<ParsedAddress> *ParseAddressList(StringBase *text);
+	int GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int accountId, int messageId);
+	StringBase *EncodeMimeHeaderWord(const char *text, int charsetType, int *outError);
 
 protected:
 	friend class SyncEventListener;

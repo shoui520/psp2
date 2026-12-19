@@ -41,7 +41,9 @@
 #include "RequestMessageMoveTrash.h"
 #include "RequestMessagePartFileDownloadImap.h"
 #include "RequestMessageRetry.h"
+#include "RequestMessageSave.h"
 #include "RequestMoreMessageList.h"
+#include "RequestNewMessageEdit.h"
 #include "RequestNewMessageList.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
@@ -1576,4 +1578,61 @@ extern "C" EventResultBase *SceEmailEngine_9B7497D2(void *context, int sequenceI
 		return new EventResultBase(sequenceId, 446, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1019);
 	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_315EA608(void *context, int sequenceId, int accountId,
+						   EmailAttachment *attachment)
+{
+	(void)context;
+	RequestNewMessageEdit *request = new RequestNewMessageEdit(sequenceId);
+	request->m_attachment = attachment;
+	request->m_accountId = accountId;
+	if (attachment != NULL) {
+		if (SceEmailEngine_CB4B2DDC(attachment) != NULL) {
+			const char *mime = SceEmailEngine_350598E0(SceEmailEngine_CB4B2DDC(attachment));
+			if (request->m_mimeType != NULL) {
+				delete request->m_mimeType;
+				request->m_mimeType = NULL;
+			}
+			request->m_mimeType = new StringBase(mime, -1);
+		}
+		if (SceEmailEngine_B2F60098(attachment) != NULL) {
+			const char *name = SceEmailEngine_350598E0(SceEmailEngine_B2F60098(attachment));
+			if (request->m_fileName != NULL) {
+				delete request->m_fileName;
+				request->m_fileName = NULL;
+			}
+			request->m_fileName = new StringBase(name, -1);
+		}
+		if (SceEmailEngine_56C70B77(attachment) != NULL) {
+			const char *path = SceEmailEngine_350598E0(SceEmailEngine_56C70B77(attachment));
+			if (request->m_filePath != NULL) {
+				delete request->m_filePath;
+				request->m_filePath = NULL;
+			}
+			request->m_filePath = new StringBase(path, -1);
+		}
+		request->m_partIndexParam = SceEmailEngine_C3F0A31F(attachment);
+	}
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_7EF99AC1(void *context, int sequenceId,
+						   EmailDraftMessage *draft, int charsetType)
+{
+	(void)context;
+	RequestMessageSave *request = new RequestMessageSave(sequenceId);
+	request->m_draft = draft;
+	request->m_charsetType = charsetType;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }

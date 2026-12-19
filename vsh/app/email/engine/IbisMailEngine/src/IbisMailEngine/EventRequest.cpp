@@ -6,17 +6,28 @@
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
 #include "../Utility/AutoPtr.h"
+#include "../Utility/Base64Encoder.h"
+#include "../Utility/BufferedInputStream.h"
+#include "../Utility/BufferedOutputStream.h"
+#include "../Utility/ByteArrayInputStream.h"
+#include "../Utility/ByteArrayOutputStream.h"
+#include "../Utility/CharsetCodecs.h"
+#include "../Utility/CharsetConverter.h"
 #include "../Utility/Date.h"
 #include "../Utility/DeviceSpace.h"
 #include "../Utility/File.h"
+#include "../Utility/FileInputStream.h"
+#include "../Utility/FileOutputStream.h"
 #include "../Utility/Hashtable.h"
+#include "../Utility/ISO2022JPEncoder.h"
 #include "../Utility/Integer.h"
 #include "../Utility/SqlQuery.h"
 #include "../Utility/SqliteDatabase.h"
 #include "../Utility/SqlitePreparedStatement.h"
 #include "../Utility/SqliteResultSet.h"
 #include "../Utility/StringBase.h"
-#include <ces/libces_ucs.h>
+#include "../Utility/System.h"
+#include "../Utility/UTF8Encoder.h"
 #include <libkernel/libkernel.h>
 #include <stddef.h>
 
@@ -1192,4 +1203,650 @@ int EventRequest::MarkMessagePartDeleted(SqliteDatabase *db, int accountId, int 
 	if (updated < 0)
 		return updated;
 	return 0;
+}
+
+int EventRequest::FormatTemplateBody(const char *tmpl, const char *from, const char *to,
+				     const char *cc, const char *date, const char *subject,
+				     const char *name, const char *address, const char *signature,
+				     const char *accountName, const char *accountAddress,
+				     const char *quotePrefix, const char *bodyFilePath,
+				     const char *srcCharset, const char *outFilePath,
+				     const char *outCharset, StringBase **outFormattedText,
+				     bool *outFallbackUtf8)
+{
+	StringBase *work = new StringBase(tmpl, -1);
+	StringBase *next = work->Replace("%%", "%");
+	delete work;
+	work = next;
+
+	next = work->Replace("%f", from != NULL ? from : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%t", to != NULL ? to : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%c", cc != NULL ? cc : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%d", date != NULL ? date : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%s", subject != NULL ? subject : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%n", name != NULL ? name : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%a", address != NULL ? address : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%S", signature != NULL ? signature : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%N", accountName != NULL ? accountName : "");
+	delete work;
+	work = next;
+
+	next = work->Replace("%A", accountAddress != NULL ? accountAddress : "");
+	delete work;
+	work = next;
+
+	int tmplLen = work->GetLength();
+	if (work->IndexOf("%m", 0) >= 0 || work->IndexOf("%M", 0) >= 0)
+		tmplLen -= 2;
+
+	int maxBodyLen = (int)g_env.m_maxFormattedMessageLength - tmplLen;
+	if (tmplLen >= (int)g_env.m_maxFormattedMessageLength) {
+		maxBodyLen = 0;
+		work->Replace("%m", "");
+		work->Replace("%M", "");
+	}
+
+	BufferedInputStream *bufferedIn = NULL;
+	ByteArrayOutputStream *bodyBuf = new ByteArrayOutputStream();
+	bool rawFallback = false;
+
+	if (bodyFilePath != NULL && bodyFilePath[0] != '\0') {
+		IbisFile *bodyFile = new IbisFile(bodyFilePath, false);
+		if (!bodyFile->Exists()) {
+			delete bodyFile;
+			delete bodyBuf;
+			delete work;
+			return 0x80106AA0;
+		}
+		FileInputStream *fileIn = new FileInputStream(bodyFile, false);
+		bodyFile->Length();
+		bufferedIn = new BufferedInputStream(fileIn, 0, true);
+		char chBuf[16];
+		for (int i = 0; i < 16; ++i)
+			chBuf[i] = 0;
+		UTF8Encoder *decoder = new UTF8Encoder();
+		decoder->SetSourceCharset(CharsetConverter::GetCharsetId(srcCharset));
+		int totalRead = 0;
+		int readRet = 0;
+		while (true) {
+			readRet = decoder->DecodeChunk(bufferedIn, chBuf, 16);
+			if (readRet <= 0)
+				break;
+			if (chBuf[0] != '\r') {
+				readRet = bodyBuf->Write(chBuf, 0, readRet);
+				if (readRet <= 0)
+					break;
+				totalRead += readRet;
+				if (totalRead > maxBodyLen)
+					break;
+			}
+		}
+		bufferedIn->Close();
+		if (readRet < 0) {
+			bodyBuf->Reset();
+			FileInputStream *rawIn = new FileInputStream(bodyFile, false);
+			int rawTotal = 0;
+			bodyFile->Length();
+			rawFallback = true;
+			int n;
+			while ((n = rawIn->Read(chBuf, 0, 16)) > 0) {
+				int w = bodyBuf->Write(chBuf, 0, n);
+				if (w < -1) {
+					rawIn->Close();
+					delete rawIn;
+					delete decoder;
+					delete bodyFile;
+					delete bodyBuf;
+					delete bufferedIn;
+					delete work;
+					return w;
+				}
+				rawTotal += w;
+				if (rawTotal > maxBodyLen)
+					break;
+			}
+			rawIn->Close();
+			delete rawIn;
+		}
+		fileIn->Close();
+		delete decoder;
+		delete bodyFile;
+	}
+
+	StringBase *bodyStr = new StringBase(bodyBuf->GetBuffer(), -1);
+	bodyBuf->Close();
+
+	StringBase *bodyHolder = new StringBase("%body", -1);
+	if (work->IndexOf("%m", 0) != -1) {
+		StringBase *replaced = bodyHolder->Replace("%body", bodyStr->GetString());
+		delete bodyHolder;
+		bodyHolder = replaced;
+	} else if (work->IndexOf("%M", 0) != -1) {
+		const char *p = bodyStr->GetString();
+		const char *end = p + bodyStr->GetLength();
+		const char *lineStart = p;
+		StringBase *quoted = new StringBase();
+		int lineLen = 0;
+		while (p < end) {
+			char c = *p++;
+			++lineLen;
+			if (c == '\n') {
+				quoted->Append(quotePrefix, -1);
+				quoted->Append(lineStart, lineLen);
+				lineLen = 0;
+				lineStart = p;
+			}
+		}
+		if (lineLen != 0) {
+			quoted->Append(quotePrefix, -1);
+			quoted->Append(lineStart, lineLen);
+		}
+		StringBase *replaced = bodyHolder->Replace("%body", quoted->GetString());
+		delete bodyHolder;
+		bodyHolder = replaced;
+		delete quoted;
+	}
+
+	if (!rawFallback && maxBodyLen > 0 && bodyHolder->GetLength() > maxBodyLen) {
+		const char *s = bodyHolder->GetString();
+		unsigned char b = (unsigned char)s[maxBodyLen];
+		if ((b & 0x80) != 0) {
+			if ((b & 0xC0) == 0x80) {
+				int back = 0;
+				int pos = maxBodyLen;
+				while (back < 4) {
+					unsigned char c = (unsigned char)s[pos];
+					int charLen;
+					if ((c & 0x80) == 0)
+						charLen = 0;
+					else if ((c & 0xC0) == 0x80)
+						charLen = 1;
+					else if ((c & 0xE0) == 0xC0)
+						charLen = 2;
+					else if ((c & 0xF0) == 0xE0)
+						charLen = 3;
+					else if ((c & 0xF8) == 0xF0)
+						charLen = 4;
+					else
+						charLen = -1;
+					if (charLen != 1)
+						break;
+					++back;
+					pos = maxBodyLen - back;
+				}
+				maxBodyLen = pos;
+			} else if ((b & 0xE0) != 0xC0 && (b & 0xF0) != 0xE0 && (b & 0xF8) != 0xF0) {
+				delete bodyHolder;
+				delete bodyStr;
+				delete bodyBuf;
+				if (bufferedIn != NULL)
+					delete bufferedIn;
+				delete work;
+				return 0x80106A04;
+			}
+		}
+	}
+
+	StringBase *trimmedBody = bodyHolder->Substring(0, maxBodyLen);
+	delete bodyHolder;
+	if (work->IndexOf("%m", 0) != -1) {
+		StringBase *replaced = work->Replace("%m", trimmedBody->GetString());
+		delete work;
+		work = replaced;
+	} else if (work->IndexOf("%M", 0) != -1) {
+		StringBase *replaced = work->Replace("%M", trimmedBody->GetString());
+		delete work;
+		work = replaced;
+	}
+
+	*outFormattedText = new StringBase(work);
+	StringBase *encodedStr = new StringBase();
+	ByteArrayInputStream *inStream =
+		new ByteArrayInputStream(work->GetString(), 0, work->GetLength(), false);
+	ByteArrayOutputStream *outBuf = new ByteArrayOutputStream();
+	char encChunk[16];
+	int ret = 0;
+
+	if (email_strcasecmp(outCharset, "UTF-8") == 0) {
+		UTF8Encoder *enc = new UTF8Encoder();
+		enc->SetSourceCharset(1);
+		while (true) {
+			ret = enc->DecodeChunk(inStream, encChunk, 16);
+			if (ret <= 0)
+				break;
+			ret = outBuf->Write(encChunk, 0, ret);
+			if (ret <= 0)
+				break;
+		}
+		inStream->Close();
+		delete enc;
+		if (ret < 0) {
+			delete outBuf;
+			delete inStream;
+			delete encodedStr;
+			delete trimmedBody;
+			delete bodyStr;
+			delete bodyBuf;
+			if (bufferedIn != NULL)
+				delete bufferedIn;
+			delete work;
+			return ret;
+		}
+	} else if (email_strcasecmp(outCharset, "ISO-2022-JP") == 0 ||
+		   email_strcasecmp(outCharset, "ISO-8859-1") == 0) {
+		CharsetCodecBase *codec = NULL;
+		if (email_strcasecmp(outCharset, "ISO-2022-JP") == 0)
+			codec = new ISO2022JPEncoder();
+		else
+			codec = new Iso8859_1Codec();
+		codec->SetSourceCharset(1);
+		int decodeErr = 0;
+		while (true) {
+			int n = codec->DecodeChunk(inStream, encChunk, 16);
+			ret = n;
+			if (n <= 0) {
+				decodeErr = n;
+				break;
+			}
+			ret = outBuf->Write(encChunk, 0, n);
+			if (ret <= 0)
+				break;
+		}
+		inStream->Close();
+		delete codec;
+		if (decodeErr < 0) {
+			*outFallbackUtf8 = true;
+			outBuf->Reset();
+			delete inStream;
+			inStream = new ByteArrayInputStream(work->GetString(), 0, work->GetLength(), false);
+			UTF8Encoder *enc = new UTF8Encoder();
+			enc->SetSourceCharset(1);
+			while (true) {
+				ret = enc->DecodeChunk(inStream, encChunk, 16);
+				if (ret <= 0)
+					break;
+				ret = outBuf->Write(encChunk, 0, ret);
+				if (ret <= 0)
+					break;
+			}
+			inStream->Close();
+			delete enc;
+		}
+		if (ret < 0) {
+			delete outBuf;
+			delete inStream;
+			delete encodedStr;
+			delete trimmedBody;
+			delete bodyStr;
+			delete bodyBuf;
+			if (bufferedIn != NULL)
+				delete bufferedIn;
+			delete work;
+			return ret;
+		}
+	} else {
+		char *copyBuf = new char[0x2000];
+		while (true) {
+			ret = inStream->Read(copyBuf, 0, 4);
+			if (ret <= 0)
+				break;
+			ret = outBuf->Write(copyBuf, 0, ret);
+			if (ret <= 0)
+				break;
+		}
+		inStream->Close();
+		delete[] copyBuf;
+		if (ret < -1) {
+			delete outBuf;
+			delete inStream;
+			delete encodedStr;
+			delete trimmedBody;
+			delete bodyStr;
+			delete bodyBuf;
+			if (bufferedIn != NULL)
+				delete bufferedIn;
+			delete work;
+			return ret;
+		}
+		ret = 0;
+	}
+
+	encodedStr->Append(outBuf->GetBuffer(), -1);
+	outBuf->Close();
+	delete outBuf;
+	delete inStream;
+
+	IbisFile *outFile = new IbisFile(outFilePath, false);
+	outFile->Delete();
+	BufferedOutputStream *fileOut = new BufferedOutputStream(new FileOutputStream(outFile), true);
+	int written = 0;
+	while (written < encodedStr->GetLength()) {
+		int w = fileOut->Write(encodedStr->GetString(), written, encodedStr->GetLength() - written);
+		if (w < 0) {
+			ret = w;
+			break;
+		}
+		written += w;
+	}
+	fileOut->Close();
+	delete fileOut;
+	delete encodedStr;
+	delete trimmedBody;
+	delete bodyStr;
+	delete bodyBuf;
+	if (bufferedIn != NULL)
+		delete bufferedIn;
+	delete work;
+	return ret;
+}
+
+StringBase *EventRequest::StripAddressDelimiters(const char *text)
+{
+	StringBase *str = new StringBase(text, -1);
+	int end = str->GetLength();
+	if (end < 2)
+		return str;
+	int start = 0;
+	if (str->StartsWith("<", 0) || str->StartsWith("\"", 0))
+		start = 1;
+	if (str->EndsWith(">") || str->EndsWith("\""))
+		--end;
+	StringBase *unused = new StringBase();
+	StringBase *result = str->Substring(start, end);
+	delete unused;
+	delete str;
+	return result;
+}
+
+IbisPointerVector<ParsedAddress> *EventRequest::ParseAddressList(StringBase *text)
+{
+	IbisPointerVector<ParsedAddress> *result = new IbisPointerVector<ParsedAddress>();
+	IbisVector *initTokens = new IbisVector();
+	IbisVector *tokens = text->Split(",");
+	delete initTokens;
+
+	for (int i = 0; i < tokens->GetCount(); ++i) {
+		StringBase *item = new StringBase(static_cast<StringBase *>(tokens->GetAt(i)));
+		StringBase *replaced = item->Replace("\xe3\x80\x80", " ");
+		delete item;
+		StringBase *trimmed = replaced->Trim();
+		delete replaced;
+		if (trimmed->GetLength() == 0) {
+			delete trimmed;
+			continue;
+		}
+
+		ParsedAddress *parsed = new ParsedAddress();
+		StringBase *groupName = new StringBase();
+		int colonPos = trimmed->IndexOf(":", 0);
+		if (colonPos != -1) {
+			StringBase *grp = trimmed->Substring(0, colonPos);
+			delete groupName;
+			groupName = grp;
+			parsed->groupName = new StringBase(groupName->GetString(), -1);
+			StringBase *rest = trimmed->Substring(colonPos + 1);
+			delete trimmed;
+			trimmed = rest;
+		}
+		if (trimmed->EndsWith(";")) {
+			parsed->groupName = new StringBase(groupName->GetString(), -1);
+			StringBase *rest = trimmed->Substring(0, trimmed->GetLength() - 1);
+			delete trimmed;
+			trimmed = rest;
+		}
+		StringBase *clean = trimmed->Trim();
+		delete trimmed;
+		trimmed = clean;
+		if (trimmed->GetLength() == 0) {
+			delete groupName;
+			delete parsed;
+			delete trimmed;
+			continue;
+		}
+
+		if (trimmed->IndexOf("<", 0) != -1) {
+			IbisVector *tmp = new IbisVector();
+			IbisVector *parts = trimmed->Split("<");
+			delete tmp;
+			StringBase *namePart = new StringBase("", -1);
+			StringBase *addrPart = new StringBase("", -1);
+			if (parts->GetCount() == 1) {
+				StringBase *t = static_cast<StringBase *>(parts->GetAt(0))->Trim();
+				delete addrPart;
+				addrPart = t;
+			} else if (parts->GetCount() == 2) {
+				StringBase *trimmedName = static_cast<StringBase *>(parts->GetAt(0))->Trim();
+				delete namePart;
+				namePart = trimmedName;
+				StringBase *trimmedAddr = static_cast<StringBase *>(parts->GetAt(1))->Trim();
+				delete addrPart;
+				addrPart = trimmedAddr;
+			}
+			parsed->hasDisplayName = namePart->GetLength() > 0 && namePart->StartsWith("\"", 0);
+			StringBase *strippedName = StripAddressDelimiters(namePart->GetString());
+			delete namePart;
+			parsed->displayName = strippedName->Trim();
+			delete strippedName;
+			StringBase *strippedAddr = StripAddressDelimiters(addrPart->GetString());
+			delete addrPart;
+			parsed->address = strippedAddr->Trim();
+			delete strippedAddr;
+			parsed->hasAddress = true;
+			result->Add(parsed);
+			delete parts;
+		} else if (trimmed->IndexOf(" ", 0) != -1) {
+			IbisVector *tmp = new IbisVector();
+			IbisVector *parts = trimmed->Split(" ");
+			delete tmp;
+			StringBase *namePart = new StringBase("", -1);
+			StringBase *addrPart = new StringBase("", -1);
+			if (parts->GetCount() == 1) {
+				StringBase *t = static_cast<StringBase *>(parts->GetAt(0))->Trim();
+				delete addrPart;
+				addrPart = t;
+			} else if (parts->GetCount() == 2) {
+				StringBase *trimmedName = static_cast<StringBase *>(parts->GetAt(0))->Trim();
+				delete namePart;
+				namePart = trimmedName;
+				StringBase *trimmedAddr = static_cast<StringBase *>(parts->GetAt(1))->Trim();
+				delete addrPart;
+				addrPart = trimmedAddr;
+			}
+			parsed->hasDisplayName = namePart->GetLength() > 0 && namePart->StartsWith("\"", 0);
+			StringBase *strippedName = StripAddressDelimiters(namePart->GetString());
+			delete namePart;
+			parsed->displayName = strippedName->Trim();
+			StringBase *strippedAddr = StripAddressDelimiters(addrPart->GetString());
+			delete addrPart;
+			parsed->address = strippedAddr->Trim();
+			parsed->hasAddress = false;
+			result->Add(parsed);
+			delete strippedAddr;
+			delete strippedName;
+			delete parts;
+		} else {
+			parsed->displayName = new StringBase("", -1);
+			parsed->address = new StringBase(trimmed->GetString(), -1);
+			parsed->hasDisplayName = false;
+			parsed->hasAddress = false;
+			result->Add(parsed);
+		}
+		delete groupName;
+		delete trimmed;
+	}
+	delete tokens;
+	return result;
+}
+
+int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int accountId,
+				     int messageId)
+{
+	db->Lock();
+	SqlitePreparedStatement *stmt = NULL;
+	int err = db->PrepareStatement(&stmt, SqlQuery::SelectTasks(3));
+	if (err < 0) {
+		db->Unlock();
+		delete stmt;
+		return err;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	StringBase *msgIdStr = StringBase::ValueOf(messageId);
+	stmt->BindText(":Prameter7", msgIdStr->GetString());
+	SqliteResultSet *rs = NULL;
+	err = stmt->ExecuteQuery(&rs);
+	if (err != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete rs;
+		delete msgIdStr;
+		delete stmt;
+		return err;
+	}
+	if (rs == NULL) {
+		stmt->Close();
+		db->Unlock();
+		delete rs;
+		delete msgIdStr;
+		delete stmt;
+		return 0x80106A04;
+	}
+	if (rs->Next(&err)) {
+		IbisInteger *col0 = rs->GetInt(0, &err);
+		IbisInteger *col1 = rs->GetInt(1, &err);
+		IbisInteger *col2 = rs->GetInt(2, &err);
+		IbisInteger *col3 = rs->GetInt(3, &err);
+		IbisInteger *col4 = rs->GetInt(4, &err);
+		StringBase *p[10];
+		for (int i = 0; i < 10; ++i)
+			p[i] = rs->GetString(5 + i, &err);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
+			for (int i = 9; i >= 0; --i)
+				delete p[i];
+			delete col4;
+			delete col3;
+			delete col2;
+			delete col1;
+			delete col0;
+			delete rs;
+			delete msgIdStr;
+			delete stmt;
+			return err;
+		}
+		task->taskId = col1->value;
+		task->accountId = col0->value;
+		task->sequenceId = col2->value;
+		task->type = col3->value;
+		task->process = col4->value;
+		for (int i = 0; i < 10; ++i) {
+			if (p[i] != NULL)
+				task->params[i] = new StringBase(p[i]);
+			else
+				task->params[i] = new StringBase("0", -1);
+		}
+		for (int i = 9; i >= 0; --i)
+			delete p[i];
+		delete col4;
+		delete col3;
+		delete col2;
+		delete col1;
+		delete col0;
+	}
+	stmt->Close();
+	db->Unlock();
+	delete rs;
+	delete msgIdStr;
+	delete stmt;
+	return err;
+}
+
+StringBase *EventRequest::EncodeMimeHeaderWord(const char *text, int charsetType, int *outError)
+{
+	if (text == NULL) {
+		*outError = 0x80106AB6;
+		return NULL;
+	}
+	int charsetId;
+	if (charsetType == 0) {
+		charsetId = 1;
+	} else if (charsetType == 1) {
+		charsetId = 5;
+	} else if (charsetType == 2) {
+		charsetId = 13;
+	} else {
+		*outError = 0x80106AB6;
+		return NULL;
+	}
+
+	StringBase *converted = NULL;
+	if (charsetId == 1) {
+		converted = new StringBase(text, -1);
+	} else {
+		ByteArrayInputStream *in =
+			new ByteArrayInputStream(text, 0, email_strlen(text), false);
+		CharsetConverter *conv = new CharsetConverter(in, 1);
+		IbisInputStream *convStream = conv->GetInputStream(charsetId);
+		converted = new StringBase();
+		char buf[256];
+		while (true) {
+			int n = convStream->Read(buf, 0, 256);
+			if (n <= 0)
+				break;
+			converted->Append(buf, n);
+		}
+		convStream->Close();
+		delete convStream;
+		delete conv;
+		delete in;
+	}
+
+	ByteArrayInputStream *b64In =
+		new ByteArrayInputStream(converted->GetString(), 0, converted->GetLength(), false);
+	Base64Encoder *encoder = new Base64Encoder(b64In);
+	IbisInputStream *b64Stream = encoder->GetInputStream();
+	email_strlen(CharsetConverter::GetCharsetName(charsetId));
+	email_strlen("\r\n");
+	StringBase *result = new StringBase();
+	result->Append("=?", -1);
+	result->Append(CharsetConverter::GetCharsetName(charsetId), -1);
+	result->Append("?B?", -1);
+	char chunk[4];
+	while (true) {
+		int n = b64Stream->Read(chunk, 0, 4);
+		if (n <= 0)
+			break;
+		result->Append(chunk, n);
+	}
+	result->Append("?=", -1);
+	b64Stream->Close();
+	delete b64Stream;
+	delete encoder;
+	delete b64In;
+	delete converted;
+	return result;
 }

@@ -7,9 +7,7 @@
 #include <skeleton.h>
 
 
-STUB(SceEmailEngine_315EA608)
 STUB(SceEmailEngine_389EFB83)
-STUB(SceEmailEngine_7EF99AC1)
 STUB(SceEmailEngine_891AAE26)
 STUB(SceEmailEngine_893DE2FB)
 STUB(SceEmailEngine_FCFA821C)
