@@ -28,6 +28,7 @@
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
 #include "RequestMessageBodyDivide.h"
+#include "RequestMessageBodyLine.h"
 #include "RequestMessageBufferIDList.h"
 #include "RequestMessageEditCancel.h"
 #include "RequestMessageList.h"
@@ -638,6 +639,22 @@ extern "C" EventResultBase *SceEmailEngine_DBFFA207(void *context, int sequenceI
 	request->m_offset = offset;
 	request->m_length = length;
 	request->m_mode = mode;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_CFFF805F(void *context, int sequenceId, int accountId, int folderId, int messageId, int offset, int length)
+{
+	RequestMessageBodyLine *request = new RequestMessageBodyLine(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->m_messageId = messageId;
+	request->m_offset = offset;
+	request->m_length = length;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

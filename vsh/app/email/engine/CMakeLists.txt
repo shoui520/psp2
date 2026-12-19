@@ -223,6 +223,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestLeaveMessageFlagUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestLocalFolderList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyLine.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
@@ -264,6 +265,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/CharsetCodecs.cpp
 	IbisMailEngine/src/Utility/CharsetConverter.cpp
+	IbisMailEngine/src/Utility/ISO2022JPEncoder.cpp
+	IbisMailEngine/src/Utility/UTF8Encoder.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -369,6 +372,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestAttachmentAdd.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAttachmentDelete.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyDivide.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyLine.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
@@ -410,6 +414,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/Utility/CharsetCodecBase.cpp
 	IbisMailEngine/src/Utility/CharsetCodecs.cpp
 	IbisMailEngine/src/Utility/CharsetConverter.cpp
+	IbisMailEngine/src/Utility/ISO2022JPEncoder.cpp
+	IbisMailEngine/src/Utility/UTF8Encoder.cpp
 	IbisMailEngine/src/Utility/Date.cpp
 	IbisMailEngine/src/Utility/DeviceSpace.cpp
 	IbisMailEngine/src/Utility/EngineEnvironment.cpp
@@ -946,7 +952,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_sceCesSetupMbcsToUtf16ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupMbcsToUtf8ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupUtf16ToMbcsErrorCallbacks
-	-Wl,--undefined=sceCesUcsStrConvertEncoding
 	-Wl,--undefined=sceCesMbcsStrToUtf16Str
 	-Wl,--undefined=sceCesUcs2ToMbc
 	-Wl,--undefined=sceCesMbcToUcs2

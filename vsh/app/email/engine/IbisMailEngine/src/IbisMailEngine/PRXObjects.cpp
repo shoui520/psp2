@@ -14,6 +14,7 @@
 #include "../Data/ServerCheckResult.h"
 #include "../Data/SmtpInfo.h"
 #include "../Utility/Integer.h"
+#include "../Utility/CharsetConverter.h"
 #include "../Utility/List.h"
 #include "../Utility/StringBase.h"
 
@@ -641,6 +642,22 @@ extern "C" int SceEmailEngine_D5465A42(const EmailFolder *folder)
 extern "C" const char *SceEmailEngine_AADA1832(const EmailFolder *folder)
 {
 	return folder->folderPath ? folder->folderPath->GetString() : NULL;
+}
+
+extern "C" const char *SceEmailEngine_4BF2FBAE(EmailFolder *folder)
+{
+	StringBase *decoded;
+
+	if (!folder->folderPath || !folder->folderPath->GetString())
+		return NULL;
+	decoded = CharsetConverter::DecodeImapUtf7(folder->folderPath->GetString(), -1);
+	if (folder->decodedPath) {
+		delete folder->decodedPath;
+		folder->decodedPath = NULL;
+	}
+	folder->decodedPath = new StringBase(decoded);
+	delete decoded;
+	return folder->decodedPath->GetString();
 }
 
 extern "C" int SceEmailEngine_590B41AF(const EmailFolder *folder)
