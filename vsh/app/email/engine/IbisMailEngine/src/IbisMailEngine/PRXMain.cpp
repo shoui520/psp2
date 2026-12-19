@@ -21,6 +21,7 @@
 #include "RequestCheckIncomingServer.h"
 #include "RequestCheckOutgoingServer.h"
 #include "RequestDefaultAccountUpdate.h"
+#include "RequestFindIncomingServer.h"
 #include "RequestFindOutgoingServer.h"
 #include "RequestFolderInit.h"
 #include "RequestGetUpdateDate.h"
@@ -746,6 +747,35 @@ extern "C" EventResultBase *SceEmailEngine_5720A113(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 126, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 777);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_88D5D621(void *context, int sequenceId, void *account,
+						      int useSecurePort)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 116, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 678);
+	RequestFindIncomingServer *request = new RequestFindIncomingServer(sequenceId);
+	if (account) {
+		request->m_type = SceEmailEngine_3C529DB1(account);
+		if (SceEmailEngine_04BD344B(account))
+			request->SetHostName(SceEmailEngine_350598E0(SceEmailEngine_04BD344B(account)));
+		request->m_port = SceEmailEngine_8D7D8D85(account);
+		if (SceEmailEngine_246C1BD5(account))
+			request->SetUserId(SceEmailEngine_350598E0(SceEmailEngine_246C1BD5(account)));
+		if (SceEmailEngine_4B69C62C(account))
+			request->SetPassword(SceEmailEngine_350598E0(SceEmailEngine_4B69C62C(account)));
+		if (SceEmailEngine_BD00A9F1(account))
+			request->SetAddress(SceEmailEngine_350598E0(SceEmailEngine_BD00A9F1(account)));
+		request->m_useSSL = SceEmailEngine_4F4F2193(account);
+		request->m_authType = SceEmailEngine_2E77130B(account);
+	}
+	request->m_useSecurePort = useSecurePort;
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 116, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 708);
 	return NULL;
 }
 

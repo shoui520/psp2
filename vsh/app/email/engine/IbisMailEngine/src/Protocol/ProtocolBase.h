@@ -59,6 +59,7 @@ protected:
 	friend class MailReceiveManager;
 	friend class RequestCheckIncomingServer;
 	friend class RequestCheckOutgoingServer;
+	friend class RequestFindIncomingServer;
 	friend class RequestFindOutgoingServer;
 
 	int ConnectStartTls(SocketEventListener *listener, int recvTimeout, int sendTimeout,
