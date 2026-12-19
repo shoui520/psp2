@@ -6,6 +6,7 @@ extern const char *g_sqlReserveDatabase;
 extern const char *g_sqlSelectMessageById;
 extern const char *g_sqlSelectMessageCount;
 extern const char *g_sqlUpdateMessageUid;
+extern const char *g_sqlSelectUnreadMessageCount;
 
 class SqlQuery {
 public:

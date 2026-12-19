@@ -981,6 +981,63 @@ bool RequestBase::IsSameString(StringBase *left, StringBase *right)
 	return same;
 }
 
+TaskRecord *RequestBase::MergeTask(TaskRecord *existing, TaskRecord *update)
+{
+	if (existing->accountId == update->accountId &&
+	    IsSameString(existing->params[0], update->params[3]) &&
+	    IsSameString(existing->params[1], update->params[4]) &&
+	    IsSameString(existing->params[2], update->params[5]) &&
+	    IsSameString(existing->params[6], update->params[6]) &&
+	    IsSameString(existing->params[8], update->params[9]))
+		return NULL;
+	TaskRecord *task = new TaskRecord();
+	task->accountId = update->accountId;
+	task->sequenceId = update->sequenceId;
+	task->process = update->process;
+	task->params[0] = new StringBase(existing->params[0]->GetString(), -1);
+	task->params[1] = new StringBase(existing->params[1]->GetString(), -1);
+	task->params[2] = new StringBase(existing->params[2]->GetString(), -1);
+	task->params[3] = new StringBase(update->params[3]->GetString(), -1);
+	task->params[4] = new StringBase(update->params[4]->GetString(), -1);
+	task->params[5] = new StringBase(update->params[5]->GetString(), -1);
+	task->params[6] = new StringBase(update->params[6]->GetString(), -1);
+	task->params[7] = new StringBase(existing->params[7]->GetString(), -1);
+	task->params[8] = new StringBase(existing->params[8]->GetString(), -1);
+	task->params[9] = new StringBase(update->params[9]->GetString(), -1);
+	if (IsSameString(existing->params[0], update->params[3])) {
+		if (task->params[1] != NULL && !task->params[1]->IsEmpty()) {
+			if (IsSameString(existing->params[8], update->params[9])) {
+				delete task;
+				return NULL;
+			}
+			task->type = 0;
+			return task;
+		}
+		delete task;
+		return NULL;
+	}
+	if ((task->params[1] != NULL && !task->params[1]->IsEmpty()) ||
+	    (task->params[4] != NULL && !task->params[4]->IsEmpty())) {
+		if ((task->params[1] != NULL && !task->params[1]->IsEmpty()) &&
+		    (task->params[4] == NULL || task->params[4]->IsEmpty())) {
+			StringBase *trashId = StringBase::ValueOf(-6);
+			task->type = IsSameString(task->params[3], trashId) ? 4 : 2;
+			delete trashId;
+		} else if ((task->params[1] == NULL || task->params[1]->IsEmpty()) &&
+			   (task->params[4] != NULL && !task->params[4]->IsEmpty())) {
+			StringBase *trashId = StringBase::ValueOf(-6);
+			task->type = IsSameString(task->params[0], trashId) ? 5 : 3;
+			delete trashId;
+		} else {
+			task->type = 1;
+		}
+	} else {
+		delete task;
+		return NULL;
+	}
+	return task;
+}
+
 int RequestBase::UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement)
 {
 	db->Lock();
@@ -1868,4 +1925,177 @@ int RequestBase::RemoveMessageStatuses(int accountId, int folderId, StringBase *
 	if (ids)
 		delete ids;
 	return 0;
+}
+
+int RequestBase::GetMessageStatus(SqliteDatabase *db, int messageId, int sortType,
+				  EmailMessageStatus *status, EmailMessage *message)
+{
+	IbisAutoPtr<StringBase> sql(new StringBase(g_sqlSelectMessageById, -1));
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":MessageID", messageId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	if (stmt->ExecuteQuery(rs.GetAddress()) != 0 || rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	ret = 0;
+	if (rs->Next(&ret)) {
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> accountId(rs->GetInt(0, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> folderId(rs->GetInt(1, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> messageIdValue(rs->GetInt(2, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> uid(rs->GetString(3, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> from(rs->GetString(4, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> to(rs->GetString(5, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> cc(rs->GetString(6, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> bcc(rs->GetString(7, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> subject(rs->GetString(8, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> sentDate(rs->GetString(9, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> attachmentCount(rs->GetInt(10, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> previewBody(rs->GetString(11, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> flag(rs->GetInt(12, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> downloadedFlag(rs->GetInt(13, &ret));
+		if (ret < 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		status->accountId = accountId->value;
+		status->folderId = folderId->value;
+		status->messageId = messageIdValue->value;
+		switch (sortType) {
+		case 2:
+		case 3: {
+			StringBase *copy = new StringBase(from.Get());
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
+			break;
+		}
+		case 4:
+		case 5: {
+			StringBase *copy = new StringBase(subject.Get());
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
+			break;
+		}
+		default: {
+			StringBase *copy = new StringBase(sentDate.Get());
+			if (status->sortKey)
+				delete status->sortKey;
+			status->sortKey = copy;
+			break;
+		}
+		}
+		if (flag->value & 1)
+			status->flags |= 1;
+		else
+			status->flags &= ~1;
+		message->accountId = accountId->value;
+		message->folderId = folderId->value;
+		message->SetMessageId(messageIdValue->value);
+		message->SetUid(uid->GetString());
+		message->SetFromAddress(from->GetString());
+		message->SetToAddress(to->GetString());
+		message->SetCcAddress(cc->GetString());
+		message->SetBccAddress(bcc->GetString());
+		message->SetReceivedDate(subject->GetString());
+		message->SetReferences(sentDate->GetString());
+		message->attachCount = attachmentCount->value;
+		message->SetCharset(previewBody->GetString());
+		message->flags = flag->value;
+		switch (downloadedFlag->value) {
+		case 1:
+			message->receiveStatus = 1;
+			break;
+		case -1:
+			message->receiveStatus = -1;
+			break;
+		case -3:
+			message->receiveStatus = -3;
+			break;
+		}
+	} else {
+		ret = 0x80106A95;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
 }

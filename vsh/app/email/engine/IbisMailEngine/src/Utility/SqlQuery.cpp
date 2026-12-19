@@ -922,3 +922,6 @@ const char *g_sqlSelectMessageCount =
 
 const char *g_sqlUpdateMessageUid =
 	" UPDATE `DT_MESSAGE_LIST` SET  `MessageUID` = :MessageUID  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID    AND `MessageID` = :MessageID; ";
+
+const char *g_sqlSelectUnreadMessageCount =
+	" SELECT COUNT(`AccountID`) FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID  AND `FolderID` = :FolderID  AND 0 = `Flag` & 1; ";

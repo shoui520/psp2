@@ -135,6 +135,7 @@ public:
 	int DeleteTask(SqliteDatabase *db, int taskId);
 	int GetTask(SqliteDatabase *db, int taskId, TaskRecord *task, bool remove);
 	bool IsSameString(StringBase *left, StringBase *right);
+	TaskRecord *MergeTask(TaskRecord *existing, TaskRecord *update);
 	int UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement);
 	int GetFolderCount(SqliteDatabase *db, const char *sql, int accountId, int folderId,
 			   int *outCount);
@@ -169,6 +170,8 @@ public:
 				EventListener *listener, int eventId, EventResultBase *result);
 	int RemoveMessageStatuses(int accountId, int folderId, StringBase *messageIds,
 				  EventListener *listener, int eventId, EventResultBase *result);
+	int GetMessageStatus(SqliteDatabase *db, int messageId, int sortType,
+			     EmailMessageStatus *status, EmailMessage *message);
 
 protected:
 	EventRequest *m_eventRequest;

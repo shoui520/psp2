@@ -40,6 +40,7 @@
 #include "RequestSmtpInfo.h"
 #include "RequestSmtpRegist.h"
 #include "RequestSmtpUpdate.h"
+#include "RequestSwitchSeen.h"
 #include "WorkerThread.h"
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
@@ -574,6 +575,27 @@ extern "C" EventResultBase *SceEmailEngine_35BA5B04(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_8384E311(void *context, int sequenceId, int accountId,
+						      int folderId, const int *messageIds, int count,
+						      bool seen)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1302, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2175);
+	RequestSwitchSeen *request = new RequestSwitchSeen(sequenceId);
+	request->m_taskSequenceId = sequenceId;
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->SetMessageIds(messageIds, count);
+	request->m_seen = seen;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1302, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2193);
+	return NULL;
 }
 
 extern "C" EventResultBase *SceEmailEngine_DBFFA207(void *context, int sequenceId, int accountId, int folderId, int messageId, int offset, int length, int mode)
