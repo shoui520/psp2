@@ -5,6 +5,7 @@
 
 #include "model_resources.h"
 
+struct GxmCmdBuffer;
 class RenderLightSystem;
 
 struct WpRenderView {
@@ -42,6 +43,8 @@ public:
 
 	void add_view(WpRenderView *instance);
 	void remove_view(WpRenderView *instance);
+
+	void uploadPosePalettes(GxmCmdBuffer *buffer);
 
 private:
 	std::vector<WpModelPose *> m_shadowcasts;

@@ -1,5 +1,6 @@
 #include "render_system.h"
 #include "render_light_system.h"
+#include "render_queue.h"
 #include "clear_obj.h"
 
 #include <algorithm>
@@ -153,6 +154,25 @@ void RenderSystem::remove_view(WpRenderView *instance)
 	std::vector<WpRenderView *>::iterator it =
 		std::find(m_views.begin(), m_views.end(), instance);
 	m_views.erase(it);
+}
+
+void RenderSystem::uploadPosePalettes(GxmCmdBuffer *buffer)
+{
+	for (std::vector<WpModelPose *>::iterator it = m_objects.begin();
+	     it != m_objects.end(); ++it) {
+		if (*it != NULL)
+			wpUploadPosePalette(buffer, *it);
+	}
+	for (std::vector<WpModelPose *>::iterator it = m_gauges.begin();
+	     it != m_gauges.end(); ++it) {
+		if (*it != NULL)
+			wpUploadPosePalette(buffer, *it);
+	}
+	for (std::vector<WpModelPose *>::iterator it = m_bgGauges.begin();
+	     it != m_bgGauges.end(); ++it) {
+		if (*it != NULL)
+			wpUploadPosePalette(buffer, *it);
+	}
 }
 
 RenderLightSystem::RenderLightSystem()
