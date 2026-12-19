@@ -7,7 +7,56 @@
 #include <new>
 
 #include "model_resources.h"
+#include "display_buffers_psp2.h"
 #include "sh_heap.h"
+#include "wp_font.h"
+
+extern "C" {
+int sceGxmTextureInitLinear(SceGxmTexture *texture, const void *data,
+			    unsigned int texFormat, unsigned int width,
+			    unsigned int height, unsigned int mipCount);
+int sceGxmTextureInitCube(SceGxmTexture *texture, const void *data,
+			  unsigned int texFormat, unsigned int width,
+			  unsigned int height, unsigned int mipCount);
+int sceGxmTextureInitCubeArbitrary(SceGxmTexture *texture, const void *data,
+				   unsigned int texFormat, unsigned int width,
+				   unsigned int height, unsigned int mipCount);
+int sceGxmTextureInitSwizzled(SceGxmTexture *texture, const void *data,
+			      unsigned int texFormat, unsigned int width,
+			      unsigned int height, unsigned int mipCount);
+int sceGxmTextureInitSwizzledArbitrary(SceGxmTexture *texture, const void *data,
+				       unsigned int texFormat, unsigned int width,
+				       unsigned int height, unsigned int mipCount);
+int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, int mode);
+int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, int mode);
+unsigned int sceGxmTextureGetFormat(const SceGxmTexture *texture);
+}
+
+struct SceGxtHeader {
+	unsigned int m_tag;
+	unsigned int m_version;
+	unsigned int m_numTextures;
+	unsigned int m_dataOffset;
+	unsigned int m_dataSize;
+	unsigned int m_numP4Palettes;
+	unsigned int m_numP8Palettes;
+	unsigned int m_pad;
+};
+
+struct SceGxtTextureInfo {
+	unsigned int m_dataOffset;
+	unsigned int m_dataSize;
+	unsigned int m_paletteIndex;
+	unsigned int m_flags;
+	unsigned int m_type;
+	unsigned int m_format;
+	unsigned short m_width;
+	unsigned short m_height;
+	unsigned char m_mipCount;
+	unsigned char m_pad[3];
+};
+
+unsigned char g_charaGlobalState[0x100];
 
 extern "C" int sceSndxInstanceSetVolume(int handle, float volume);
 extern "C" int sceSndxInstanceDoFade(int handle, float target, float fadeTime);
@@ -501,4 +550,196 @@ unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned i
 		offset += *p++;
 	}
 	return (unsigned int *)p;
+}
+
+void *wpCharaGetGlobalState()
+{
+	return g_charaGlobalState;
+}
+
+WpShaderContext::~WpShaderContext()
+{
+	wpCharaDestroyShaderContext(this);
+}
+
+int WpShaderContext::isActive()
+{
+	return 0;
+}
+
+unsigned WpShaderContext::adjustVertexBits(WpMaterial *, unsigned bits)
+{
+	return bits;
+}
+
+unsigned WpShaderContext::adjustFragmentBits(WpMaterial *, unsigned bits)
+{
+	return bits;
+}
+
+void wpCharaLoadGxtTexture(const char *path, WpModelTexture *texture)
+{
+	unsigned char *fileData = static_cast<unsigned char *>(wpCharaLoadResource(path, 2));
+	if (fileData == NULL)
+		fileData = static_cast<unsigned char *>(
+			wpCharaLoadResource("/graphics/checker.gxt", 2));
+	const SceGxtHeader *header = reinterpret_cast<const SceGxtHeader *>(fileData);
+	unsigned int dataSize = header->m_dataSize;
+	unsigned char *texData = static_cast<unsigned char *>(
+		wpCharaAllocTextureMem(dataSize, 0x800, 2));
+	memcpy(texData, fileData + header->m_dataOffset, dataSize);
+
+	SceGxmTexture *gxmTex = reinterpret_cast<SceGxmTexture *>(texture);
+	if (gxmTex != NULL && fileData != NULL && texData != NULL &&
+	    header->m_numTextures != 0) {
+		const SceGxtTextureInfo *info = reinterpret_cast<const SceGxtTextureInfo *>(
+			fileData + sizeof(SceGxtHeader));
+		unsigned int align = (info->m_paletteIndex != 0xFFFFFFFFu) ? 64u : 16u;
+		if ((reinterpret_cast<uintptr_t>(texData) & (align - 1)) == 0 &&
+		    header->m_version == 0x10000003u) {
+			unsigned char *pixels = texData - header->m_dataOffset + info->m_dataOffset;
+			switch (info->m_type) {
+			case 0x60000000u:
+				sceGxmTextureInitLinear(gxmTex, pixels, info->m_format,
+							info->m_width, info->m_height,
+							info->m_mipCount);
+				break;
+			case 0x40000000u:
+				sceGxmTextureInitCube(gxmTex, pixels, info->m_format,
+						      info->m_width, info->m_height,
+						      info->m_mipCount == 1 ? 0 : info->m_mipCount);
+				break;
+			case 0x00000000u:
+				sceGxmTextureInitSwizzled(gxmTex, pixels, info->m_format,
+							  info->m_width, info->m_height,
+							  info->m_mipCount);
+				break;
+			case 0xE0000000u:
+				sceGxmTextureInitCubeArbitrary(
+					gxmTex, pixels, info->m_format,
+					info->m_width, info->m_height,
+					info->m_mipCount == 1 ? 0 : info->m_mipCount);
+				break;
+			case 0xA0000000u:
+				sceGxmTextureInitSwizzledArbitrary(gxmTex, pixels, info->m_format,
+								   info->m_width, info->m_height,
+								   info->m_mipCount);
+				break;
+			default:
+				break;
+			}
+			if ((info->m_flags & 1u) != 0) {
+				sceGxmTextureSetUAddrModeSafe(gxmTex, 5);
+				sceGxmTextureSetVAddrModeSafe(gxmTex, 5);
+			}
+			if (info->m_paletteIndex != 0xFFFFFFFFu &&
+			    (reinterpret_cast<uintptr_t>(texData) & 0x3Fu) == 0) {
+				unsigned int baseFmt = sceGxmTextureGetFormat(gxmTex) & 0xFFFF8FFFu;
+				if (baseFmt == 0x94000000u) {
+					if (info->m_paletteIndex < header->m_numP4Palettes) {
+						const unsigned char *pal =
+							texData + header->m_dataSize -
+							(header->m_numP8Palettes << 10) -
+							((header->m_numP4Palettes -
+							  info->m_paletteIndex) << 6);
+						sceGxmTextureSetPalette(gxmTex, pal);
+					}
+				} else if (baseFmt == 0x95000000u) {
+					if (info->m_paletteIndex < header->m_numP8Palettes) {
+						const unsigned char *pal =
+							texData + header->m_dataSize -
+							((header->m_numP8Palettes -
+							  info->m_paletteIndex) << 10);
+						sceGxmTextureSetPalette(gxmTex, pal);
+					}
+				}
+			}
+		}
+	}
+	void *owned = fileData;
+	if (owned != NULL)
+		ShHeap::getMyHeap(owned)->free(owned);
+	wpCharaTextureSetLodBiasSafe(gxmTex, 20);
+}
+
+WpModelTextureManager::~WpModelTextureManager()
+{
+	m_textures.clear();
+}
+
+const WpModelTexture *WpModelTextureManager::load(const char *name)
+{
+	std::map<std::string, WpManagedModelTexture *>::iterator it =
+		m_textures.find(std::string(name));
+	if (it != m_textures.end()) {
+		it->second->m_refCount++;
+		return it->second;
+	}
+	std::string path = std::string(name) + std::string(".gxt");
+	WpManagedModelTexture *texture = static_cast<WpManagedModelTexture *>(
+		wpCharaAllocTextureMem(sizeof(WpManagedModelTexture), 16, 0));
+	wpCharaLoadGxtTexture(path.c_str(), texture);
+	texture->m_refCount = 1;
+	m_textures[std::string(name)] = texture;
+	return texture;
+}
+
+void WpModelTextureManager::release(WpModelTexture *texture)
+{
+	for (std::map<std::string, WpManagedModelTexture *>::iterator it = m_textures.begin();
+	     it != m_textures.end(); ++it) {
+		WpManagedModelTexture *entry = it->second;
+		if (entry == texture) {
+			if (--entry->m_refCount == 0) {
+				wpCharaTextureIsNull(entry);
+				void *data = wpCharaTextureGetDataSafe(entry);
+				wpCharaFreeTextureObject(data, 2);
+				wpCharaFreeTextureObject(entry, 0);
+				m_textures.erase(it);
+			}
+			return;
+		}
+	}
+}
+
+void WpModelTextureManager::releaseByName(const char *name)
+{
+	std::map<std::string, WpManagedModelTexture *>::iterator it =
+		m_textures.find(std::string(name));
+	WpManagedModelTexture *entry = it->second;
+	if (--entry->m_refCount == 0) {
+		wpCharaTextureIsNull(entry);
+		void *data = wpCharaTextureGetDataSafe(entry);
+		wpCharaFreeTextureObject(data, 2);
+		wpCharaFreeTextureObject(entry, 0);
+		m_textures.erase(it);
+	}
+}
+
+int wpCharaInitManagerShaders(CharaManagerStorage *manager)
+{
+	if (wpCharaCheckShaderEnv(0x10005) == 0 && wpCharaCheckShaderEnvB(0) == 0)
+		wpCharaInitShaderEnv(0x400000, 0x100000, 0x2000000, 0x2000000);
+	ShHeap *heap = &g_wpHeaps[4].mHeap;
+	void *contextMemory = heap->allocate(sizeof(WpShaderContext), false);
+	WpShaderContext *context = NULL;
+	if (contextMemory != NULL)
+		context = new (contextMemory) WpShaderContext();
+	manager->m_shaderContext = context;
+	wpCharaSetBasePathStorages("shader/vsd/", "");
+	const WpShaderArchive *vertexShader =
+		static_cast<const WpShaderArchive *>(
+			wpCharaLoadResource("irh_surface_v.psp2.vsd", 2));
+	const WpShaderArchive *fragmentShader =
+		static_cast<const WpShaderArchive *>(
+			wpCharaLoadResource("irh_surface_f.psp2.vsd", 2));
+	wpCharaInitShaderContext(manager->m_shaderContext, vertexShader, fragmentShader);
+	unsigned int shaderParams[3] = {3000, 2000, 2500};
+	wpCharaInitResourceSpan(&manager->m_shaderSpan, shaderParams);
+	void *managerMemory = heap->allocate(sizeof(WpModelTextureManager), false);
+	WpModelTextureManager *textureManager = NULL;
+	if (managerMemory != NULL)
+		textureManager = new (managerMemory) WpModelTextureManager();
+	manager->m_textureManager = textureManager;
+	return (int)(uintptr_t)textureManager;
 }

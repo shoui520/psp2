@@ -128,7 +128,7 @@ WpModelResources::WpModelResources(unsigned int *record,
 		const char *name = *offset ? (const char *)((uintptr_t)offset + *offset) : NULL;
 		WpModelTexture *texture = &bindings[i].m_texture;
 		if (texture) {
-			*texture = *m_manager->m_dispatch->m_load(m_manager, name);
+			*texture = *m_manager->load(name);
 			wpCharaTextureSetUAddrModeSafe(texture, 0);
 			wpCharaTextureSetVAddrModeSafe(texture, 0);
 			wpCharaTextureSetMinFilterSafe(texture, 1);
@@ -203,7 +203,7 @@ WpModelResources::~WpModelResources()
 			(int *)((uintptr_t)&m_directory->m_namesOffset + m_directory->m_namesOffset) : NULL;
 		int *offset = &names[bindings[i].m_nameIndex];
 		const char *name = *offset ? (const char *)((uintptr_t)offset + *offset) : NULL;
-		m_manager->m_dispatch->m_releaseByName(m_manager, name);
+		m_manager->releaseByName(name);
 	}
 	if (m_programs) {
 		for (unsigned int i = 0; i < m_directory->m_partCount * m_variantCount; ++i)
@@ -932,9 +932,9 @@ int wpCharaBuildPartProgram(WpPartProgram *program, WpModelPart *part, WpTexture
 		| params->m_vertexOr;
 	unsigned fragmentBits = wpFragmentShaderOptionBits(part, material, context) & params->m_fragmentAnd
 		| params->m_fragmentOr;
-	if (context->m_dispatch->m_isActive(context)) {
-		vertexBits = context->m_dispatch->m_adjustVertexBits(context, material, vertexBits);
-		fragmentBits = context->m_dispatch->m_adjustFragmentBits(context, material, fragmentBits);
+	if (context->isActive()) {
+		vertexBits = context->adjustVertexBits(material, vertexBits);
+		fragmentBits = context->adjustFragmentBits(material, fragmentBits);
 	}
 	if (wpShaderHasOption(context, context->m_vertexArchive, "FLAG_SKINNING")) {
 		unsigned char flags = program->m_flags;
@@ -1003,4 +1003,37 @@ __attribute__((noinline)) void wpCharaInitShaderContext(WpShaderContext *context
 		sizeof(WpShaderCache), 16, 1)) WpShaderCache();
 	context->m_fragmentCache = new (wpCharaAllocTextureMem(
 		sizeof(WpShaderCache), 16, 1)) WpShaderCache();
+}
+
+__attribute__((noinline)) static void wpClearShaderCache(WpShaderContext *context,
+							 WpShaderCache *cache)
+{
+	(void)context;
+	for (WpShaderCache::iterator it = cache->begin(); it != cache->end(); ++it) {
+		wpGxmUnregisterProgram(it->second.m_id);
+		wpCharaFreeTextureObject((void *)it->second.m_program, 1);
+	}
+	cache->clear();
+}
+
+__attribute__((noinline)) void wpCharaDestroyShaderContext(WpShaderContext *context)
+{
+	context->m_vertexArchive = NULL;
+	context->m_fragmentArchive = NULL;
+	if (context->m_vertexCache != NULL) {
+		wpClearShaderCache(context, context->m_vertexCache);
+		if (context->m_vertexCache != NULL) {
+			context->m_vertexCache->~WpShaderCache();
+			wpCharaFreeTextureObject(context->m_vertexCache, 1);
+		}
+		context->m_vertexCache = NULL;
+	}
+	if (context->m_fragmentCache != NULL) {
+		wpClearShaderCache(context, context->m_fragmentCache);
+		if (context->m_fragmentCache != NULL) {
+			context->m_fragmentCache->~WpShaderCache();
+			wpCharaFreeTextureObject(context->m_fragmentCache, 1);
+		}
+		context->m_fragmentCache = NULL;
+	}
 }

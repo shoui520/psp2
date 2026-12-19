@@ -80,6 +80,10 @@ struct WpModelTexture {
 	unsigned int m_control[4];
 };
 
+struct WpManagedModelTexture : public WpModelTexture {
+	unsigned int m_refCount;
+};
+
 struct WpTextureBinding {
 	unsigned int m_nameIndex;
 	unsigned int m_attributes;
@@ -138,23 +142,22 @@ struct WpModelGroupBinding {
 	WpPartProgram *m_programs;
 };
 
-struct WpModelTextureManager;
-typedef void (*WpModelTextureReleaseByHandle)(WpModelTextureManager *, unsigned int);
-struct WpModelTextureDispatch {
-	void *m_destructors[2];
-	const WpModelTexture *(*m_load)(WpModelTextureManager *, const char *);
-	WpModelTextureReleaseByHandle m_releaseByHandle;
-	void (*m_releaseByName)(WpModelTextureManager *, const char *);
+class WpModelTextureManagerBase {
+public:
+	virtual ~WpModelTextureManagerBase() {}
+	virtual const WpModelTexture *load(const char *name) = 0;
+	virtual void release(WpModelTexture *texture) = 0;
+	virtual void releaseByName(const char *name) = 0;
 };
 
-struct WpModelTextureManager {
-	const WpModelTextureDispatch *m_dispatch;
-	std::map<std::string, WpModelTexture *> m_textures;
+class WpModelTextureManager : public WpModelTextureManagerBase {
+public:
+	virtual ~WpModelTextureManager();
+	virtual const WpModelTexture *load(const char *name);
+	virtual void release(WpModelTexture *texture);
+	virtual void releaseByName(const char *name);
 
-	explicit WpModelTextureManager(const WpModelTextureDispatch *dispatch)
-		: m_dispatch(dispatch)
-	{
-	}
+	std::map<std::string, WpManagedModelTexture *> m_textures;
 };
 
 class WpModelResources {
@@ -403,33 +406,29 @@ typedef std::map<unsigned, WpShaderCacheEntry, std::less<unsigned>,
 		 WpShaderCacheAllocator<std::pair<const unsigned, WpShaderCacheEntry> > >
 	WpShaderCache;
 
-struct WpShaderContext;
-struct WpShaderContextDispatch {
-	void *m_destructors[2];
-	int (*m_isActive)(WpShaderContext *);
-	unsigned (*m_adjustVertexBits)(WpShaderContext *, WpMaterial *, unsigned);
-	unsigned (*m_adjustFragmentBits)(WpShaderContext *, WpMaterial *, unsigned);
-};
+class WpShaderContext {
+public:
+	WpShaderContext()
+		: m_loading(0), m_vertexArchive(NULL), m_fragmentArchive(NULL),
+		  m_vertexCache(NULL), m_fragmentCache(NULL)
+	{
+	}
+	virtual ~WpShaderContext();
+	virtual int isActive();
+	virtual unsigned adjustVertexBits(WpMaterial *material, unsigned bits);
+	virtual unsigned adjustFragmentBits(WpMaterial *material, unsigned bits);
 
-struct WpShaderContext {
-	const WpShaderContextDispatch *m_dispatch;
 	unsigned char m_loading;
 	unsigned char m_padding[3];
 	const WpShaderArchive *m_vertexArchive;
 	const WpShaderArchive *m_fragmentArchive;
 	WpShaderCache *m_vertexCache;
 	WpShaderCache *m_fragmentCache;
-	unsigned m_variantCount;
-
-	explicit WpShaderContext(const WpShaderContextDispatch *dispatch)
-		: m_dispatch(dispatch), m_loading(0), m_vertexArchive(NULL),
-		  m_fragmentArchive(NULL), m_vertexCache(NULL), m_fragmentCache(NULL)
-	{
-	}
 };
 
 void wpCharaInitShaderContext(WpShaderContext *context,
 	const WpShaderArchive *vertexArchive, const WpShaderArchive *fragmentArchive);
+void wpCharaDestroyShaderContext(WpShaderContext *context);
 
 struct WpShaderProgramParams {
 	unsigned m_unused0;

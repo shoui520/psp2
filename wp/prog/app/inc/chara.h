@@ -352,12 +352,15 @@ int wpCharaTrophyInitialize(CharaTrophyRequestState *state);
 int wpCharaNpInitialize(CharaTrophyRequestState *state);
 
 const int *wpCharaInitSavedataState(CharaInputState *state, unsigned char direct);
+CharaSavedataState *wpCharaSavedataInit(CharaSavedataState *state);
+int wpCharaSavedataSave(CharaSavedataState *state, unsigned char direct);
 int wpCharaSavedataRequest(CharaSavedataState *state, unsigned char direct);
-int wpCharaSavedataReadThread(void *unused);
 
 void wpCharaSetBasePathStorages(const char *soundBasePath, const char *resourceBasePath);
 void *wpCharaLoadResource(const char *name, int mode);
 unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned int *counts);
 
+int wpCharaInitManagerShaders(CharaManagerStorage *manager);
+void wpCharaLoadGxtTexture(const char *path, WpModelTexture *texture);
 void *wpCharaGetGlobalState();
 int wpCharaInitMenuObject(CharaObject *object, unsigned int globalArg);

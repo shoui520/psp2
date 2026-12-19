@@ -102,8 +102,7 @@ int wpCharaShaderPatcherCall(int argA, int argB)
 int wpCharaDisplayAuxInitSlot(unsigned int *out, int arg)
 {
 	CharaTextureSlot *slot = reinterpret_cast<CharaTextureSlot *>(out);
-	slot->m_texture = g_charaHeapManager.m_textureManager->m_dispatch->m_load(
-		g_charaHeapManager.m_textureManager,
+	slot->m_texture = g_charaHeapManager.m_textureManager->load(
 		reinterpret_cast<const char *>(static_cast<uintptr_t>(arg)));
 	slot->m_bound = 1;
 	return 1;
@@ -113,8 +112,8 @@ int wpCharaDisplayAuxReleaseSlot(unsigned int *slotPtr)
 {
 	CharaTextureSlot *slot = reinterpret_cast<CharaTextureSlot *>(slotPtr);
 	if (slot->m_bound != 0) {
-		g_charaHeapManager.m_textureManager->m_dispatch->m_releaseByHandle(
-			g_charaHeapManager.m_textureManager, (unsigned int)(uintptr_t)slot->m_texture);
+		g_charaHeapManager.m_textureManager->release(
+			const_cast<WpModelTexture *>(slot->m_texture));
 		slot->m_bound = 0;
 		return 0;
 	}

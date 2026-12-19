@@ -29,6 +29,11 @@ int wpGxmInitMemA(int setupValue)
 	return 0;
 }
 
+SceGxmContext *wpGxmGetContext()
+{
+	return (SceGxmContext *)g_gxmRegisteredMemA;
+}
+
 int wpGxmInitMemB(int setupValue, int setupA)
 {
 	if (setupValue == 0)
