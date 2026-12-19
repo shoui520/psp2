@@ -7,6 +7,7 @@
 
 struct GxmCmdBuffer;
 class RenderLightSystem;
+class WpRenderQueue;
 
 struct WpRenderView {
 	void setOrtho(int width, int height, float size,
@@ -45,6 +46,11 @@ public:
 	void remove_view(WpRenderView *instance);
 
 	void uploadPosePalettes(GxmCmdBuffer *buffer);
+	static void collectDrawList(WpRenderQueue *queue,
+				    std::vector<WpModelPose *> &list,
+				    const sce::Vectormath::Simd::Aos::Matrix4 &proj,
+				    const sce::Vectormath::Simd::Aos::Matrix4 &view,
+				    unsigned int variant);
 
 private:
 	std::vector<WpModelPose *> m_shadowcasts;

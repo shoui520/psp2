@@ -69,3 +69,10 @@ struct WpFrustum {
 	sce::Vectormath::Simd::boolInVec
 	containsSphere(const sce::Vectormath::Simd::Aos::Vector4 &sphere) const;
 };
+
+void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj,
+				 const sce::Vectormath::Simd::Aos::Matrix4 &view,
+				 WpRenderQueue *queue,
+				 WpModelPose *pose,
+				 unsigned int variant,
+				 unsigned int mask);

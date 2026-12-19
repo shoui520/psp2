@@ -175,6 +175,34 @@ void RenderSystem::uploadPosePalettes(GxmCmdBuffer *buffer)
 	}
 }
 
+void RenderSystem::collectDrawList(WpRenderQueue *queue,
+				   std::vector<WpModelPose *> &list,
+				   const sce::Vectormath::Simd::Aos::Matrix4 &proj,
+				   const sce::Vectormath::Simd::Aos::Matrix4 &view,
+				   unsigned int variant)
+{
+	unsigned int nullCount = 0;
+	for (std::vector<WpModelPose *>::iterator it = list.begin();
+	     it != list.end(); ++it) {
+		if (*it != NULL) {
+			if (variant < (*it)->m_variantCount)
+				wpModelPoseCollectDrawItems(proj, view, queue, *it, variant, 0xFFFFFFFFu);
+		} else {
+			++nullCount;
+		}
+	}
+	if (nullCount * 4u > list.size()) {
+		std::vector<WpModelPose *> compacted;
+		compacted.reserve(list.size());
+		for (std::vector<WpModelPose *>::iterator it = list.begin();
+		     it != list.end(); ++it) {
+			if (*it != NULL)
+				compacted.push_back(*it);
+		}
+		compacted.swap(list);
+	}
+}
+
 RenderLightSystem::RenderLightSystem()
 {
 }
