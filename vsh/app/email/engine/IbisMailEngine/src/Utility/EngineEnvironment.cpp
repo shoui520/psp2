@@ -26,7 +26,7 @@ void EngineEnvironment::Initialize()
 {
 	m_initialized = true;
 	m_workDirSet = false;
-	m_errorCode = 0;
+	m_core = NULL;
 	m_worker = NULL;
 	m_receiveManager = NULL;
 	m_workDir = NULL;

@@ -30,6 +30,7 @@
 #include "RequestMessageBodyDivide.h"
 #include "RequestMessageBufferIDList.h"
 #include "RequestMessageEditCancel.h"
+#include "RequestMessageList.h"
 #include "RequestMessageListInit.h"
 #include "RequestMessageListReset.h"
 #include "RequestMessagePartList.h"
@@ -59,6 +60,8 @@
 #include "../Utility/Integer.h"
 #include "../Utility/List.h"
 #include "../Utility/Object.h"
+#include "../Utility/SqliteDatabase.h"
+#include "../Protocol/MailReceiveManager.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
@@ -66,6 +69,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <scetypes.h>
+#include <stdint.h>
 
 extern "C" {
 #include "../../../../../../paf/src/std/stdc++/atexit.h"
@@ -257,6 +261,32 @@ extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
 extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
 {
 	delete object;
+}
+
+extern "C" int SceEmailEngine_15922ECF()
+{
+	if (g_env.m_worker) {
+		delete g_env.m_worker;
+		g_env.m_worker = NULL;
+	}
+	if (g_env.m_receiveManager) {
+		delete g_env.m_receiveManager;
+		g_env.m_receiveManager = NULL;
+	}
+	if (g_env.m_core) {
+		operator delete(g_env.m_core);
+		g_env.m_core = NULL;
+	}
+	SqliteDatabase::Finalize();
+	g_env.Finalize();
+	g_env.m_initialized = false;
+	// The original leaves the environment address in the return register.
+	return reinterpret_cast<intptr_t>(&g_env);
+}
+
+extern "C" SceEmailEngineCore *SceEmailEngine_2163858E()
+{
+	return g_env.m_core;
 }
 
 extern "C" void SceEmailEngine_F31AAD03()
@@ -1048,6 +1078,21 @@ extern "C" EventResultBase *SceEmailEngine_692DE1F7(void *context, int sequenceI
 		return new EventResultBase(sequenceId, 1091, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1398);
 	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_BF317049(void *context, int sequenceId, int listId,
+						  int index)
+{
+	RequestMessageList *request = new RequestMessageList(sequenceId);
+	request->m_listId = listId;
+	request->m_index = index;
+	request->m_worker = g_env.m_worker;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
 }
 
 extern "C" EventResultBase *SceEmailEngine_480C79A1(void *context, int sequenceId, int listId)

@@ -8,8 +8,6 @@
 
 
 STUB(SceEmailEngine_03569354)
-STUB(SceEmailEngine_15922ECF)
-STUB(SceEmailEngine_2163858E)
 STUB(SceEmailEngine_2657D93F)
 STUB(SceEmailEngine_315EA608)
 STUB(SceEmailEngine_31E1EB7E)
@@ -23,7 +21,6 @@ STUB(SceEmailEngine_893DE2FB)
 STUB(SceEmailEngine_9B7497D2)
 STUB(SceEmailEngine_A4A71F4D)
 STUB(SceEmailEngine_B5D1D32D)
-STUB(SceEmailEngine_BF317049)
 STUB(SceEmailEngine_C607AA19)
 STUB(SceEmailEngine_CC9FBA67)
 STUB(SceEmailEngine_CFFF805F)

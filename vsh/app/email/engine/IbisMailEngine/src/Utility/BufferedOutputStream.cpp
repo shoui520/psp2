@@ -28,7 +28,7 @@ __attribute__((noinline)) int BufferedOutputStream::FlushBuffer()
 		return 0;
 	int rOff = m_readPos & m_bufMask;
 	int wOff = m_writePos & m_bufMask;
-	int written = 0;
+	int result = 0;
 	if (rOff >= wOff) {
 		int rem = m_bufSize - rOff;
 		int total = 0;
@@ -43,12 +43,15 @@ __attribute__((noinline)) int BufferedOutputStream::FlushBuffer()
 		}
 		if (total < 0)
 			return total;
-		m_readPos += total;
-		rOff = m_readPos & m_bufMask;
+		int readPos = m_readPos + total;
+		rOff = readPos & m_bufMask;
 		wOff = m_writePos & m_bufMask;
+		m_readPos = readPos;
+		result = total;
 	}
 	if (rOff < wOff) {
 		int rem = wOff - rOff;
+		int written = 0;
 		while (rem > 0) {
 			int n = m_stream->Write(m_buffer, rOff, rem - written);
 			if (n == 0)
@@ -60,11 +63,12 @@ __attribute__((noinline)) int BufferedOutputStream::FlushBuffer()
 		}
 		if (written >= 0)
 			m_readPos += written;
+		result = written;
 	}
-	return written;
+	return result;
 }
 
-BufferedOutputStream::~BufferedOutputStream()
+__attribute__((always_inline)) BufferedOutputStream::~BufferedOutputStream()
 {
 	while (m_writePos > m_readPos) {
 		if (FlushBuffer() < 0)
@@ -103,37 +107,54 @@ int BufferedOutputStream::Write(const char *buffer, int offset, int length)
 	}
 	int total = 0;
 	int rem = length;
-	while (rem > 0) {
-		if (m_writePos == m_readPos + m_bufSize) {
-			int err = FlushBuffer();
-			if (err < 0)
-				return err;
-			if (m_writePos == m_readPos + m_bufSize)
-				return total;
-		} else {
-			int wOff = m_writePos & m_bufMask;
-			int rOff = m_readPos & m_bufMask;
-			int chunk;
-			if (wOff < rOff) {
-				chunk = rOff - wOff;
-				if (chunk > rem)
-					chunk = rem;
-				email_memcpy(m_buffer + wOff, buffer + offset + total, chunk);
-			} else {
-				chunk = m_bufSize - wOff;
-				if (chunk > rem)
-					chunk = rem;
-				email_memcpy(m_buffer + wOff, buffer + offset + total, chunk);
-			}
-			total += chunk;
-			m_writePos += chunk;
-			rem -= chunk;
-			if (m_autoFlush) {
+	if (rem > 0) {
+		const char *src = buffer + offset;
+		do {
+			int readPos = m_readPos;
+			int bufSize = m_bufSize;
+			int writePos = m_writePos;
+			if (writePos == readPos + bufSize) {
 				int err = FlushBuffer();
 				if (err < 0)
 					return err;
+				if (m_writePos == m_readPos + m_bufSize)
+					return total;
+			} else {
+				int wOff = writePos & m_bufMask;
+				int rOff = readPos & m_bufMask;
+				char *dst = m_buffer + wOff;
+				const char *data = src + total;
+				if (wOff < rOff) {
+					int chunk = rem;
+					if (rOff - wOff <= chunk)
+						chunk = rOff - wOff;
+					email_memcpy(dst, data, chunk);
+					bool autoFlush = m_autoFlush;
+					total += chunk;
+					m_writePos += chunk;
+					rem -= chunk;
+					if (autoFlush) {
+						int err = FlushBuffer();
+						if (err < 0)
+							return err;
+					}
+				} else {
+					int chunk = rem;
+					if (bufSize - wOff <= chunk)
+						chunk = bufSize - wOff;
+					email_memcpy(dst, data, chunk);
+					bool autoFlush = m_autoFlush;
+					total += chunk;
+					m_writePos += chunk;
+					rem -= chunk;
+					if (autoFlush) {
+						int err = FlushBuffer();
+						if (err < 0)
+							return err;
+					}
+				}
 			}
-		}
+		} while (rem > 0);
 	}
 	return total;
 }

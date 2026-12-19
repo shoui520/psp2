@@ -9,6 +9,7 @@ class ReceiveProtocolMutex;
 class ResponseBufferStream;
 class StringBase;
 class WorkerThread;
+struct SceEmailEngineCore;
 
 struct EngineThreadConfig {
 	StringBase *name;
@@ -26,7 +27,7 @@ public:
 	void Finalize();
 
 	bool m_initialized;
-	int m_errorCode;
+	SceEmailEngineCore *m_core;
 	WorkerThread *m_worker;
 	MailReceiveManager *m_receiveManager;
 	StringBase *m_workDir;
