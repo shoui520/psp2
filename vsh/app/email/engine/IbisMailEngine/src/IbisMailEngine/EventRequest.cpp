@@ -1,6 +1,7 @@
 #include "EventRequest.h"
 #include "EmailConsoleInfo.h"
 #include "EventResultBase.h"
+#include "WorkerThread.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
 #include "../Utility/AutoPtr.h"
@@ -669,6 +670,57 @@ int EventRequest::GetMessageCount(SqliteDatabase *db, int accountId, int *outCou
 	}
 	stmt->Close();
 	db->Unlock();
+	return ret;
+}
+
+int EventRequest::DeleteMessagesBeyondOffset(SqliteDatabase *db, int accountId, int folderId,
+					     int offset)
+{
+	int ret;
+	IbisPointerVector<IbisInteger> messageIds(false, true);
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessagesBeyondOffset());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":DownloadedFlag", -3);
+	stmt->BindInt(":Offset", offset);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	while (rs->Next(&ret)) {
+		IbisInteger *messageId = rs->GetInt(0, &ret);
+		if (ret != 0) {
+			delete messageId;
+			break;
+		}
+		messageIds.Add(messageId);
+	}
+	stmt->Close();
+	db->Unlock();
+	for (int i = 0; i < messageIds.GetCount(); i++) {
+		if (!g_env.m_worker->IsLoadingMessageId(messageIds.GetAt(i)->value)) {
+			db->Lock();
+			ret = DeleteMessageRecord(db, accountId, folderId, messageIds.GetAt(i)->value, NULL,
+						  0, NULL);
+			db->Unlock();
+			if (ret != 0)
+				return ret;
+		}
+	}
 	return ret;
 }
 

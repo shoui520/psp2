@@ -8,25 +8,25 @@ ReceiveClientBase::ReceiveClientBase()
 	, m_folderId(-1)
 	, m_messageId(-1)
 	, m_statusCode(0)
-	, m_headerMap(NULL)
-	, m_bodyParts(NULL)
+	, m_messageUid(NULL)
+	, m_messageDirectory(NULL)
 	, m_lastError(0)
 	, m_serverMessage(NULL)
 	, m_statusText(NULL)
-	, m_statusExtra(NULL)
+	, m_mailbox(NULL)
 {
 }
 
 ReceiveClientBase::~ReceiveClientBase()
 {
 	m_callback = NULL;
-	if (m_headerMap) {
-		delete m_headerMap;
-		m_headerMap = NULL;
+	if (m_messageUid) {
+		delete m_messageUid;
+		m_messageUid = NULL;
 	}
-	if (m_bodyParts) {
-		delete m_bodyParts;
-		m_bodyParts = NULL;
+	if (m_messageDirectory) {
+		delete m_messageDirectory;
+		m_messageDirectory = NULL;
 	}
 	if (m_serverMessage) {
 		delete m_serverMessage;
@@ -36,9 +36,9 @@ ReceiveClientBase::~ReceiveClientBase()
 		delete m_statusText;
 		m_statusText = NULL;
 	}
-	if (m_statusExtra) {
-		delete m_statusExtra;
-		m_statusExtra = NULL;
+	if (m_mailbox) {
+		delete m_mailbox;
+		m_mailbox = NULL;
 	}
 }
 
@@ -47,26 +47,27 @@ EmailMessageStatus *ReceiveClientBase::CreateMessageStatus(const EmailMessage *m
 	EmailMessageStatus *status = new EmailMessageStatus();
 	status->accountId = m_accountId;
 	status->folderId = m_folderId;
+	StringBase *sortKey = m_statusText;
 	status->messageId = m_statusCode;
 
-	if (m_statusText) {
+	if (sortKey) {
 		StringBase *copy = new StringBase(m_statusText);
 		if (status->sortKey)
 			delete status->sortKey;
 		status->sortKey = copy;
 	} else if (message) {
 		switch (m_targetType) {
-		case 0:
-		case 1: {
-			StringBase *copy = new StringBase(message->references ? message->references->GetString() : NULL, -1);
+		case 2:
+		case 3: {
+			StringBase *copy = new StringBase(message->fromAddress ? message->fromAddress->GetString() : NULL, -1);
 			if (status->sortKey)
 				delete status->sortKey;
 			status->sortKey = copy;
 			break;
 		}
-		case 2:
-		case 3: {
-			StringBase *copy = new StringBase(message->fromAddress ? message->fromAddress->GetString() : NULL, -1);
+		case 0:
+		case 1: {
+			StringBase *copy = new StringBase(message->references ? message->references->GetString() : NULL, -1);
 			if (status->sortKey)
 				delete status->sortKey;
 			status->sortKey = copy;

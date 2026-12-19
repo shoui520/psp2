@@ -49,7 +49,7 @@ SearchThread::SearchThread(const char *name, SceSize stackSize, int priority, in
 	}
 }
 
-SearchThread::~SearchThread()
+__attribute__((noinline)) SearchThread::~SearchThread()
 {
 	if (m_eventFlag > 0)
 		sceKernelSetEventFlag(m_eventFlag, SEARCH_EVENT_EXIT);

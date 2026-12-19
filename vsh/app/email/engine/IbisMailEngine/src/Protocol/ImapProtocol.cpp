@@ -3277,9 +3277,9 @@ __attribute__((noinline)) ImapFetchInputStream::~ImapFetchInputStream()
 		delete m_tag;
 		m_tag = NULL;
 	}
-	if (m_extra) {
-		delete m_extra;
-		m_extra = NULL;
+	if (m_preview) {
+		delete m_preview;
+		m_preview = NULL;
 	}
 }
 
@@ -3397,67 +3397,61 @@ StringBase *ImapBodyStructureTokenizer::NextToken()
 	if (!m_stream)
 		return NULL;
 
-	if (!m_buf) {
-		for (int attempt = 0; attempt < 5 && !m_buf; ++attempt) {
-			delete[] m_buf;
+	char *buffer = m_buf;
+	if (buffer == NULL) {
+		for (int attempt = 0; attempt < 5 && buffer == NULL; ++attempt) {
+			delete[] buffer;
 			int size = 78 >> attempt;
-			m_buf = new char[size];
+			buffer = new char[size];
 			m_bufCap = size;
+			m_buf = buffer;
 		}
-		if (!m_buf)
+		if (buffer == NULL)
 			return NULL;
 	}
 
 	bool inQuote = false;
-	while (true) {
-		if (m_bufPos == m_bufLen) {
-			int n = m_stream->Read(m_buf, 0, m_bufCap);
-			if (n <= 0)
+	for (;;) {
+		int position = m_bufPos;
+		if (position == m_bufLen) {
+			int count = m_stream->Read(buffer, 0, m_bufCap);
+			if (count <= 0)
 				return token;
 			m_bufPos = 0;
-			m_bufLen = n;
+			position = 0;
+			m_bufLen = count;
+			buffer = m_buf;
 		}
-
-		char ch = m_buf[m_bufPos];
+		char ch = buffer[position];
 		if (ch < 0)
 			return token;
-		++m_bufPos;
-
-		if (ch < 32 || ch == 127)
+		const int nextPosition = position + 1;
+		m_bufPos = nextPosition;
+		if (ch < 32 || ch > 126)
 			continue;
 
 		if (ch == '"') {
 			if (inQuote)
 				return token;
 			inQuote = true;
-			continue;
-		}
-
-		if (inQuote) {
+		} else if (inQuote) {
 			token->Append(ch);
-			continue;
-		}
-
-		switch (ch) {
-		case ' ':
-			if (token->GetLength() != 0)
-				return token;
-			break;
-		case '(':
-		case ')':
+			buffer = m_buf;
+		} else if (ch == '(' || ch == ')') {
 			if (token->GetLength() == 0) {
 				token->Append(ch);
-				return token;
+			} else if (nextPosition > 0) {
+				m_bufPos = position;
+			} else {
+				m_stream->Unread(1);
 			}
-			if (m_bufPos > 0) {
-				--m_bufPos;
-				return token;
-			}
-			m_stream->Unread(1);
 			return token;
-		default:
+		} else if (ch == ' ') {
+			if (token->GetLength() != 0)
+				return token;
+		} else {
 			token->Append(ch);
-			break;
+			buffer = m_buf;
 		}
 	}
 }

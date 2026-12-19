@@ -36,6 +36,8 @@
 #include "RequestMessageListReset.h"
 #include "RequestMessageListSearch2.h"
 #include "RequestMoreMessageListSearch2.h"
+#include "RequestMessageMove.h"
+#include "RequestMessageMoveTrash.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -171,7 +173,7 @@ int email_atoi(const char *text)
 	return sce_paf_atoi(text);
 }
 
-void *email_memcpy(void *dst, const void *src, size_t size)
+__attribute__((noinline)) void *email_memcpy(void *dst, const void *src, size_t size)
 {
 	return sce_paf_memcpy(dst, src, size);
 }
@@ -211,7 +213,7 @@ int email_strncasecmp(const char *left, const char *right, size_t size)
 	return sce_paf_strncasecmp(left, right, size);
 }
 
-char *email_strncpy(char *dst, const char *src, size_t size)
+__attribute__((noinline)) char *email_strncpy(char *dst, const char *src, size_t size)
 {
 	return sce_paf_strncpy(dst, src, size);
 }
@@ -609,6 +611,76 @@ extern "C" EventResultBase *SceEmailEngine_35BA5B04(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_FB54E8F9(void *context, int sequenceId, int accountId,
+						      int sourceId, int destinationId,
+						      const int *messageIds, int count)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1277, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2321);
+	RequestMessageMove *request = new RequestMessageMove(sequenceId);
+	request->m_accountId = accountId;
+	request->m_sourceFolderId = sourceId;
+	request->m_destinationFolderId = destinationId;
+	request->SetMessageIds(messageIds, count);
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1277, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2337);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_A4A71F4D(void *context, int sequenceId, int accountId,
+						      int folderId, const int *messageIds, int count)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1218, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2348);
+	RequestMessageMoveTrash *request = new RequestMessageMoveTrash(sequenceId);
+	request->m_taskSequenceId = sequenceId;
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->SetMessageIds(messageIds, count);
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1218, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2364);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_D527E669(void *context, int sequenceId, int accountId,
+						      int folderId)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1218, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2376);
+	RequestMessageMoveTrash *request = new RequestMessageMoveTrash(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1218, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2391);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_450ED2B6(void *context, int sequenceId, int accountId)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1218, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2403);
+	RequestMessageMoveTrash *request = new RequestMessageMoveTrash(sequenceId);
+	request->m_accountId = accountId;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1218, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2417);
+	return NULL;
 }
 
 extern "C" EventResultBase *SceEmailEngine_8384E311(void *context, int sequenceId, int accountId,

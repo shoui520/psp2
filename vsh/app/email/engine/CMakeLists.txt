@@ -230,6 +230,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageMove.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
@@ -318,7 +320,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	${email_runtime}
 	${email_unicode}
 	${email_icu_pristine}
-	${email_sdk}/sfmt19937/sfmt19937.c
+	${email_sdk}/sfmt19937/sfmt19937.S
 	${email_sdk}/base64/base64.c
 )
 set_source_files_properties(${email_crypto}
@@ -365,6 +367,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestSpecialFolderChange.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSwitchSeen.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestDefaultAccountUpdate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageMove.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountDelete.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountInfo.cpp

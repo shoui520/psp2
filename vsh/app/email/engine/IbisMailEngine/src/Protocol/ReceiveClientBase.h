@@ -24,11 +24,11 @@ protected:
 	int m_folderId;
 	int m_messageId;
 	int m_statusCode;
-	IbisObject *m_headerMap;
-	IbisObject *m_bodyParts;
+	StringBase *m_messageUid;
+	StringBase *m_messageDirectory;
 	int m_lastError;
 	StringBase *m_serverMessage;
 	int m_targetType;
 	StringBase *m_statusText;
-	StringBase *m_statusExtra;
+	StringBase *m_mailbox;
 };

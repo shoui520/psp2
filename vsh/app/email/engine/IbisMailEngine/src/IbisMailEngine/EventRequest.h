@@ -89,6 +89,7 @@ public:
 	int GetDeletedAccountIdList(SqliteDatabase *db, IbisPointerVector<IbisInteger> *accountIds);
 	int GetMessageCount(SqliteDatabase *db, int accountId, int *outCount, bool deletedOnly);
 	int UpdateConsoleAccountCounts(SqliteDatabase *db);
+	int DeleteMessagesBeyondOffset(SqliteDatabase *db, int accountId, int folderId, int offset);
 
 protected:
 	friend class SyncEventListener;

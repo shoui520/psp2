@@ -99,7 +99,7 @@ public:
 	ImapFetchInputStream(ImapProtocol *protocol, const char *tag)
 		: m_protocol(protocol)
 		, m_tag(new StringBase(tag, -1))
-		, m_extra(NULL)
+		, m_preview(NULL)
 	{
 	}
 
@@ -111,7 +111,7 @@ public:
 private:
 	ImapProtocol *m_protocol;
 	StringBase *m_tag;
-	IbisObject *m_extra;
+	StringBase *m_preview;
 };
 
 class ImapLiteralInputStream : public IbisInputStream {
