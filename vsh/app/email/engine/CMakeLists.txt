@@ -229,6 +229,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
@@ -284,6 +285,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/OutputStream.cpp
+	IbisMailEngine/src/Utility/PartFileStream.cpp
 	IbisMailEngine/src/Utility/QuotedPrintableDecoder.cpp
 	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
 	IbisMailEngine/src/Utility/SqliteCredentialCrypto.cpp
@@ -378,6 +380,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
@@ -433,6 +436,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/Utility/MessagePath.cpp
 	IbisMailEngine/src/Utility/Mutex.cpp
 	IbisMailEngine/src/Utility/OutputStream.cpp
+	IbisMailEngine/src/Utility/PartFileStream.cpp
 	IbisMailEngine/src/Utility/QuotedPrintableDecoder.cpp
 	IbisMailEngine/src/Utility/ResponseBufferStream.cpp
 	IbisMailEngine/src/Utility/SqliteCredentialCrypto.cpp
@@ -869,12 +873,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EmailMessage14BuildMhtmlPathEi
 	-Wl,--undefined=_ZN16EmailMessagePartC1Ev
 	-Wl,--undefined=_ZN22EmailServerCheckResultC1Ev
-	-Wl,--undefined=_ZN20EmailSearchConditionC1Ev
-	-Wl,--undefined=_ZN20EmailSearchCondition12SetMatchTypeEii
-	-Wl,--undefined=_ZNK20EmailSearchCondition12GetMatchTypeEi
-	-Wl,--undefined=_ZN20EmailSearchCondition13AppendKeywordEiPKc
-	-Wl,--undefined=_ZNK20EmailSearchCondition10GetKeywordEi
-	-Wl,--undefined=_ZNK20EmailSearchCondition7HasFlagEi
 	-Wl,--undefined=_ZN11MessageBodyC1EPKc
 	-Wl,--undefined=_ZN16UpdateDateResultC1EP11SceDateTime
 	-Wl,--undefined=_ZN15EventResultBaseC1Eii
@@ -1055,12 +1053,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12WorkerThread16FindMessageIndexEi
 	-Wl,--undefined=_ZN12WorkerThread23RemoveLastMessageStatusEii
 	-Wl,--undefined=_ZN12WorkerThread18IsLoadingMessageIdEi
-	-Wl,--undefined=_ZN12WorkerThread21ClearSearchConditionsEv
-	-Wl,--undefined=_ZN12WorkerThread21ResetSearchConditionsEv
-	-Wl,--undefined=_ZN12WorkerThread18AddSearchConditionEi
-	-Wl,--undefined=_ZN12WorkerThread18GetSearchConditionEi
-	-Wl,--undefined=_ZN12WorkerThread23GetSearchConditionCountEv
-	-Wl,--undefined=_ZN12WorkerThread18SetSearchConditionEiiiPKc
 	-Wl,--undefined=_ZN12WorkerThread7OnStartEP12EventRequesti
 	-Wl,--undefined=_ZN12WorkerThread8OnCancelEP12EventRequesti
 	-Wl,--undefined=_ZN12WorkerThread7OnErrorEP12EventRequestiiiP10StringBasePKci
@@ -1077,8 +1069,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN17IbisPointerVectorI12EventRequestED0Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI13RequestThreadED1Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI13RequestThreadED0Ev
-	-Wl,--undefined=_ZN17IbisPointerVectorI20EmailSearchConditionED1Ev
-	-Wl,--undefined=_ZN17IbisPointerVectorI20EmailSearchConditionED0Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED1Ev
 	-Wl,--undefined=_ZN17IbisPointerVectorI18EmailMessageStatusED0Ev
 	-Wl,--undefined=_ZN11RequestBase19InsertMessageStatusEP18EmailMessageStatusP10IbisObjectP13EventListeneriP15EventResultBaseb
@@ -1103,4 +1093,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EventRequest20GetCurrentDateStringEv
 	-Wl,--undefined=_ZN12EventRequest17IsValidUtf8StringEP10StringBase
 	-Wl,--undefined=_ZN12EventRequest22IsPrintableAsciiStringEP10StringBase
+	-Wl,--undefined=_ZN25RequestMessageListSearch24InitEv
+	-Wl,--undefined=_ZN25RequestMessageListSearch2C2Eiii
+	-Wl,--undefined=_ZN25RequestMessageListSearch2D2Ev
+	-Wl,--undefined=_ZN25RequestMessageListSearch212NotifyCancelEv
+	-Wl,--undefined=_ZN25RequestMessageListSearch211NotifyErrorEi
+	-Wl,--undefined=_ZN25RequestMessageListSearch214ProcessMatchedEv
 )

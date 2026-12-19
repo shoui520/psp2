@@ -20,10 +20,10 @@ public:
 	const char *GetKeyword(int index) const;
 	bool HasFlag(int mask) const;
 
-	int mode;
+	int messageId;
 	EmailSearchTerm terms[2];
-	bool caseSensitive;
-	bool includeSubfolders;
-	bool unreadOnly;
+	bool matched;
+	bool searched;
+	bool headerMatched;
 	int activeMask;
 };

@@ -56,10 +56,19 @@ public:
 
 	int ClearSearchConditions();
 	int ResetSearchConditions();
-	void AddSearchCondition(int mode);
+	void AddSearchCondition(int messageId);
 	EmailSearchCondition *GetSearchCondition(int index);
 	int GetSearchConditionCount();
-	void SetSearchCondition(int mode, int index, int matchType, const char *keyword);
+	void SetSearchCondition(int messageId, int index, int matchType, const char *keyword);
+	void SetListSearchKeyword(StringBase *keyword)
+	{
+		if (m_listSearchKeyword) {
+			delete m_listSearchKeyword;
+			m_listSearchKeyword = NULL;
+		}
+		if (keyword)
+			m_listSearchKeyword = keyword;
+	}
 
 private:
 	friend EventResultBase *SceEmailEngine_F4871458();
@@ -87,5 +96,7 @@ public:
 private:
 	int m_loadingMessageId;
 	IbisPointerVector<EmailSearchCondition> *m_searchConditions;
-	int m_searchConditionIndex;
+
+public:
+	int m_searchProgress;
 };

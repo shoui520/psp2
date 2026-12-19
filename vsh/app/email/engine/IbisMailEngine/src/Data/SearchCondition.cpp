@@ -3,10 +3,10 @@
 #include <stddef.h>
 
 EmailSearchCondition::EmailSearchCondition()
-	: mode(0)
-	, caseSensitive(false)
-	, includeSubfolders(false)
-	, unreadOnly(false)
+	: messageId(0)
+	, matched(false)
+	, searched(false)
+	, headerMatched(false)
 	, activeMask(0)
 {
 	email_memset(terms, 0, sizeof(terms));

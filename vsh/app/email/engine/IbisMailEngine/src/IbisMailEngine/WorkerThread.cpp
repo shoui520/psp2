@@ -26,7 +26,7 @@ WorkerThread::WorkerThread()
 	m_listVersion = 0;
 	m_loadingMessageId = -1;
 	m_searchConditions = NULL;
-	m_searchConditionIndex = 0;
+	m_searchProgress = 0;
 }
 
 void WorkerThread::AbortAll(int keepSequenceId)
@@ -344,7 +344,7 @@ int WorkerThread::ClearSearchConditions()
 		delete m_searchConditions;
 		m_searchConditions = NULL;
 	}
-	m_searchConditionIndex = 0;
+	m_searchProgress = 0;
 	return 0;
 }
 
@@ -353,21 +353,21 @@ int WorkerThread::ResetSearchConditions()
 	if (m_searchConditions) {
 		delete m_searchConditions;
 		m_searchConditions = NULL;
-		m_searchConditionIndex = 0;
+		m_searchProgress = 0;
 	}
 	m_searchConditions = new IbisPointerVector<EmailSearchCondition>(false, true);
-	m_searchConditionIndex = 0;
+	m_searchProgress = 0;
 	return 0;
 }
 
-void WorkerThread::AddSearchCondition(int mode)
+void WorkerThread::AddSearchCondition(int messageId)
 {
 	if (m_searchConditions == NULL)
 		return;
 	EmailSearchCondition *condition = new EmailSearchCondition();
-	condition->unreadOnly = true;
-	condition->mode = mode;
-	condition->caseSensitive = true;
+	condition->headerMatched = true;
+	condition->messageId = messageId;
+	condition->matched = true;
 	m_searchConditions->Add(condition);
 }
 
@@ -385,16 +385,16 @@ int WorkerThread::GetSearchConditionCount()
 	return m_searchConditions->GetCount();
 }
 
-void WorkerThread::SetSearchCondition(int mode, int index, int matchType, const char *keyword)
+void WorkerThread::SetSearchCondition(int messageId, int index, int matchType, const char *keyword)
 {
 	if (m_searchConditions == NULL)
 		return;
 	int count = m_searchConditions->GetCount();
 	for (int i = 0; i < count; ++i) {
 		EmailSearchCondition *condition = GetSearchCondition(i);
-		if (condition != NULL && condition->mode == mode) {
+		if (condition != NULL && condition->messageId == messageId) {
 			condition = GetSearchCondition(i);
-			if (!condition->unreadOnly) {
+			if (!condition->headerMatched) {
 				condition->SetMatchType(index, matchType);
 				condition->AppendKeyword(index, keyword);
 			}
@@ -402,7 +402,7 @@ void WorkerThread::SetSearchCondition(int mode, int index, int matchType, const 
 		}
 	}
 	EmailSearchCondition *condition = new EmailSearchCondition();
-	condition->mode = mode;
+	condition->messageId = messageId;
 	condition->SetMatchType(index, matchType);
 	condition->AppendKeyword(index, keyword);
 	m_searchConditions->Add(condition);
