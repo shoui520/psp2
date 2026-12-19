@@ -11,13 +11,17 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp
-	# Sony-patched copy (throw delta in cv::error)
+	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
+	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
 )
 
 psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c
+	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/control/touch/src/touch_sys.cpp
@@ -31,16 +35,36 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_font.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_camera.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_render_target.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_light_source.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_params.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/snd_sys.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_resources.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_pose.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_extra.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_shader.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_define.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_mutex.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_memory.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_material.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_object_extra.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers2.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_display.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_input_tracker.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_system_helpers.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_sound.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_random.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
+	${WP_ROOT_DIR}/opencv_compat/wp_error.cpp
 )
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c PROPERTIES
@@ -48,6 +72,17 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c PR
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c PROPERTIES
 	COMPILE_OPTIONS "-O1")
+
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-Os;-fno-stack-protector")
+
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S PROPERTIES
+	COMPILE_DEFINITIONS "SCE_DEFLT_2014;DEFLATE_MEMCPY=sceClibMemcpy_safe")
+
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c PROPERTIES
+	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_DEFLT_2014"
+	COMPILE_OPTIONS "-Os;-fno-stack-protector;-fno-move-loop-invariants")
 
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_DEFINITIONS "LIBSNC_0996")
@@ -58,6 +93,7 @@ target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/graphics/inc"
 	"${WP_ROOT_DIR}/prog/sound/inc"
 	"${WP_ROOT_DIR}/prog/app/inc"
+	"${PSP2_SRC}/sys/sdk/target/src/deflt"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"
 	"${WP_OPENCV_DIR}/include/opencv"
@@ -80,8 +116,27 @@ target_compile_definitions(pd0_app_NPXS10007_eboot PRIVATE
 
 set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
 	COMPILE_OPTIONS "-Xfastmath=1")
-set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp PROPERTIES
-	COMPILE_OPTIONS "-O3")
 
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxsystem.cpp\"")
+
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xblxcall=1")
+
+set_source_files_properties(
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_params.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_define.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_object_extra.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
+	PROPERTIES COMPILE_OPTIONS "-O3")
+
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_mutex.cpp PROPERTIES
+	COMPILE_OPTIONS "-O0")
+
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_random.cpp PROPERTIES
+	COMPILE_OPTIONS "-O1")
 
 target_link_options(pd0_app_NPXS10007_eboot PRIVATE -Wl,--gc-sections)

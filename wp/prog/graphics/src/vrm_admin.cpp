@@ -79,7 +79,7 @@ int wpCmdBufferInit(DisplayAllocator *allocator, int setupA, int setupB, int set
 
 // SDK-internal command helpers (0x810c25f6 / 0x810c3328); declared until their TU lands.
 int wpFlushCmdBuffer(unsigned int base, unsigned int cur);
-int wpProcessCmdBuffer(DisplayAllocator *allocator);
+__attribute__((noinline)) int wpProcessCmdBuffer(DisplayAllocator *allocator);
 
 int wpCmdBufferProcess(DisplayAllocator *allocator)
 {
@@ -252,5 +252,13 @@ int wpGxmCreateFragmentProgram(unsigned id, int format, int samples, const void 
 	if (sceGxmShaderPatcherCreateFragmentProgram(registration->m_patcher, id, format, samples,
 						    blend, vertex, out))
 		return 13;
+	return 0;
+}
+
+__attribute__((noinline)) int wpProcessCmdBuffer(DisplayAllocator *allocator)
+{
+	allocator->m_parts[0].m_cur = (uint8_t *)(uintptr_t)allocator->m_parts[0].m_bufferBase;
+	allocator->m_parts[1].m_cur = (uint8_t *)(uintptr_t)allocator->m_parts[1].m_bufferBase;
+	allocator->m_parts[2].m_cur = (uint8_t *)(uintptr_t)allocator->m_parts[2].m_bufferBase;
 	return 0;
 }

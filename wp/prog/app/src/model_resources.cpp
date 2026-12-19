@@ -300,7 +300,8 @@ __attribute__((noinline)) WpModelPose *WpModelPose::initialize(WpModelInstance *
 	unsigned groups, unsigned parts, void *storage)
 {
 	static const float identity[16] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
-	m_state[0] = m_state[1] = 0;
+	m_state = 0;
+	m_renderData = NULL;
 	m_definition = NULL;
 	m_index = -1;
 	m_skeleton = model ? &model->m_metadata : NULL;
@@ -455,19 +456,25 @@ __attribute__((noinline)) int wpLoadShader(void *dest, const WpShaderArchive *ar
 
 __attribute__((noinline)) int wpCheckShaderOption(const WpShaderArchive *archive, const char *name)
 {
-	if (!name || !archive)
+	if (!name)
+		return 2;
+	if (!archive)
 		return 2;
 	if (archive->m_magic != 0x445356)
 		return 1;
 	if (archive->m_version != 0x9300)
 		return 3;
 	int length = 0;
-	while (name[length])
+	const char *cursor = name;
+	while (*cursor != 0) {
+		++cursor;
 		++length;
-	unsigned hash = wpCharaCrc32((const unsigned char *)name, length);
-	const WpShaderOption *options = (const WpShaderOption *)((uintptr_t)archive + archive->m_optionsOffset);
+	}
+	unsigned int hash = wpCharaCrc32((const unsigned char *)name, length);
+	const WpShaderOption *options = (const WpShaderOption *)
+		((uintptr_t)archive + archive->m_optionsOffset);
 	const WpShaderOption *found = NULL;
-	for (unsigned i = 0; i < archive->m_optionCount; ++i) {
+	for (unsigned int i = 0; i < archive->m_optionCount; ++i) {
 		if (options[i].m_hash == hash) {
 			found = &options[i];
 			break;
@@ -479,25 +486,32 @@ __attribute__((noinline)) int wpCheckShaderOption(const WpShaderArchive *archive
 __attribute__((noinline)) unsigned wpPackShaderOption(const WpShaderArchive *archive,
 	const char *name, unsigned value)
 {
-	if (!name || !archive)
+	if (!name)
+		return 2;
+	if (!archive)
 		return 2;
 	if (archive->m_magic != 0x445356)
 		return 1;
 	if (archive->m_version != 0x9300)
 		return 3;
 	int length = 0;
-	while (name[length])
+	const char *cursor = name;
+	while (*cursor != 0) {
+		++cursor;
 		++length;
-	unsigned hash = wpCharaCrc32((const unsigned char *)name, length);
-	const WpShaderOption *options = (const WpShaderOption *)((uintptr_t)archive + archive->m_optionsOffset);
-	for (unsigned i = 0; i < archive->m_optionCount; ++i) {
+	}
+	unsigned int hash = wpCharaCrc32((const unsigned char *)name, length);
+	const WpShaderOption *options = (const WpShaderOption *)
+		((uintptr_t)archive + archive->m_optionsOffset);
+	const WpShaderOption *option = NULL;
+	for (unsigned int i = 0; i < archive->m_optionCount; ++i) {
 		if (options[i].m_hash == hash) {
-			const WpShaderOption *option = &options[i];
-			if (option && value < option->m_limit)
-				return (value << option->m_shift) & option->m_mask;
+			option = &options[i];
 			break;
 		}
 	}
+	if (option && value < option->m_limit)
+		return (value << option->m_shift) & option->m_mask;
 	return 0;
 }
 
@@ -847,10 +861,10 @@ __attribute__((noinline)) int wpSetupPartProgramFallback(WpPartProgram **outProg
 		(const char *)((uintptr_t)&material->m_shaderNameOffset + material->m_shaderNameOffset) : NULL;
 	std::string vertexKey = std::string("VP_") + std::string(shaderName);
 	std::string fragmentKey = std::string("FP_") + std::string(shaderName);
-	unsigned vertexBits = wpCharaLookupRecordFlag((unsigned int *)context,
-		(unsigned int *)context->m_vertexArchive, vertexKey.c_str());
-	unsigned fragmentBits = wpCharaLookupRecordFlag((unsigned int *)context,
-		(unsigned int *)context->m_fragmentArchive, fragmentKey.c_str());
+	unsigned vertexBits = wpCharaLookupRecordFlag(context, context->m_vertexArchive,
+		vertexKey.c_str());
+	unsigned fragmentBits = wpCharaLookupRecordFlag(context, context->m_fragmentArchive,
+		fragmentKey.c_str());
 	context->m_loading = 0;
 	const SceGxmProgram *vertexProgram = wpGetCachedShaderProgram(context, context->m_vertexCache,
 		context->m_vertexArchive, vertexBits);
@@ -978,4 +992,15 @@ int wpCharaBuildPartProgram(WpPartProgram *program, WpModelPart *part, WpTexture
 	flags = program->m_flags;
 	program->m_flags = flags & 0xdf | (shadow << 5);
 	return (int)(uintptr_t)program;
+}
+
+__attribute__((noinline)) void wpCharaInitShaderContext(WpShaderContext *context,
+	const WpShaderArchive *vertexArchive, const WpShaderArchive *fragmentArchive)
+{
+	context->m_vertexArchive = vertexArchive;
+	context->m_fragmentArchive = fragmentArchive;
+	context->m_vertexCache = new (wpCharaAllocTextureMem(
+		sizeof(WpShaderCache), 16, 1)) WpShaderCache();
+	context->m_fragmentCache = new (wpCharaAllocTextureMem(
+		sizeof(WpShaderCache), 16, 1)) WpShaderCache();
 }

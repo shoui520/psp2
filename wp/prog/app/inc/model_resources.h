@@ -70,6 +70,10 @@ struct WpTextureBlock {
 	unsigned int *m_record;
 	unsigned int *m_secondary;
 	unsigned int m_callback;
+
+	unsigned int *secondary() const __attribute__((noinline));
+	unsigned char *recordEntry() const __attribute__((noinline));
+	unsigned int *updateSecondary();
 };
 
 struct WpModelTexture {
@@ -93,6 +97,8 @@ struct WpModelDirectory {
 	int m_namesOffset;
 	unsigned int m_textureCount;
 	int m_texturesOffset;
+
+	WpTextureBinding *textureBinding(unsigned int index);
 };
 
 struct WpModelPart {
@@ -116,6 +122,12 @@ struct WpPartProgram {
 	unsigned char m_options;
 	unsigned int m_mode;
 	unsigned int m_settings[2];
+
+	bool usesPoseTransform() const;
+	bool usesDefaultLight() const;
+	unsigned char options() const;
+	unsigned int *materialSecondary() const;
+	unsigned char *materialRecordEntry() const;
 };
 
 class WpModelResources;
@@ -127,19 +139,27 @@ struct WpModelGroupBinding {
 };
 
 struct WpModelTextureManager;
+typedef void (*WpModelTextureReleaseByHandle)(WpModelTextureManager *, unsigned int);
 struct WpModelTextureDispatch {
 	void *m_destructors[2];
 	const WpModelTexture *(*m_load)(WpModelTextureManager *, const char *);
-	void *m_releaseByHandle;
+	WpModelTextureReleaseByHandle m_releaseByHandle;
 	void (*m_releaseByName)(WpModelTextureManager *, const char *);
 };
 
 struct WpModelTextureManager {
 	const WpModelTextureDispatch *m_dispatch;
+	std::map<std::string, WpModelTexture *> m_textures;
+
+	explicit WpModelTextureManager(const WpModelTextureDispatch *dispatch)
+		: m_dispatch(dispatch)
+	{
+	}
 };
 
 class WpModelResources {
 	friend struct WpModelPose;
+struct WpLightDesc;
 	friend struct WpModelGroupBinding;
 public:
 	WpModelResources(unsigned int *record, unsigned int *context, unsigned int *manager,
@@ -165,11 +185,18 @@ class WpModelInstance : public WpModelResources {
 	friend class RenderSystem;
 	friend WpModelDefineRecord *wpFindModelDefine(WpModelDefineList *, const char *);
 	friend struct WpModelPose;
+	friend int wpCharaCreateModelInstance(unsigned int *entry, unsigned int *context,
+		unsigned int *manager, unsigned int *params, unsigned int count,
+		WpModelInstance **out);
 public:
 	WpModelInstance(unsigned int *entry, unsigned int *context, unsigned int *manager,
 			unsigned int *params, unsigned int count)
 		: WpModelResources(&entry[7], context, manager, params, count),
 		  m_metadata((WpSkeleton *)&entry[3]), m_entry(entry) {}
+	WpModelInstance(unsigned int *entry, unsigned int *context, unsigned int *manager,
+			unsigned int *params, unsigned int count, bool)
+		: WpModelResources(&entry[7], context, manager, params, count),
+		  m_entry(entry) {}
 	virtual ~WpModelInstance();
 
 private:
@@ -186,12 +213,45 @@ struct WpModelDefineRecord {
 	unsigned int *m_entry;
 	WpModelInstance *m_model;
 	int m_tag;
+
+	WpModelDefineRecord(unsigned int *entry, WpModelInstance *model, int tag)
+		: m_entry(entry), m_model(model), m_tag(tag)
+	{
+	}
+};
+
+struct WpSkeletonDefineData {
+	std::string m_name;
+	void *m_resource;
+	void *m_data;
+
+	WpSkeletonDefineData(const std::string &name, void *resource)
+		: m_name(name), m_resource(resource), m_data(resource)
+	{
+	}
+};
+
+struct WpAnimationDefineData {
+	std::string m_name;
+	void *m_resource;
+	void *m_data;
+
+	WpAnimationDefineData(const std::string &name, void *resource)
+		: m_name(name), m_resource(resource), m_data(resource)
+	{
+	}
 };
 
 struct WpModelDefineList {
-	unsigned int m_headWord;
+	WpModelDefineList();
+	~WpModelDefineList();
 	std::vector<WpModelDefineRecord *> m_records;
+	std::vector<WpSkeletonDefineData *> m_skeletons;
+	std::vector<WpAnimationDefineData *> m_animations;
 };
+
+bool wpFloatLess(const float *a, const float *b);
+unsigned int *wpCharaTextureBlockGetRecord(WpTextureBlock *block);
 
 struct WpSkeleton {
 	unsigned m_header[2];
@@ -246,7 +306,8 @@ struct WpModelPose {
 	WpPosePart *m_pool, *m_free;
 	WpPosePart **m_parts;
 	WpPoseGroup *m_groups;
-	unsigned m_state[2];
+	unsigned m_state;
+	struct WpLightDesc *m_renderData;
 	unsigned m_groupCapacity, m_groupCount;
 	unsigned m_partCapacity, m_partCount, m_variantCount;
 	WpModelDefineRecord *m_definition;
@@ -257,6 +318,7 @@ struct WpModelPose {
 	static int release(WpModelPose *);
 	WpModelPose *initialize(WpModelInstance *, unsigned, unsigned, void *);
 	int addGroup(WpModelGroupBinding *, WpPoseJoint *);
+	WpPosePart *part(unsigned int, unsigned int) const;
 };
 
 struct WpShaderVariant {
@@ -273,6 +335,14 @@ struct WpShaderArchive {
 	unsigned m_magic, m_header, m_version, m_flags;
 	unsigned m_variantCount, m_variantsOffset, m_data;
 	unsigned m_optionCount, m_optionsOffset;
+	unsigned m_flagCount, m_flagsOffset;
+};
+
+struct WpShaderFlagEntry {
+	unsigned int m_hash;
+	unsigned int : 32;
+	unsigned int m_value;
+	unsigned int : 32;
 };
 
 struct WpShaderData {
@@ -302,7 +372,36 @@ struct WpShaderCacheEntry {
 	const SceGxmProgram *m_program;
 };
 
-typedef std::map<unsigned, WpShaderCacheEntry> WpShaderCache;
+extern void *wpCharaAllocTextureMem(unsigned int size, unsigned int alignment, int mode);
+extern void wpCharaFreeTextureObject(void *ptr, int mode);
+
+template <class T>
+class WpShaderCacheAllocator : public std::allocator<T> {
+public:
+	template <class U>
+	struct rebind {
+		typedef WpShaderCacheAllocator<U> other;
+	};
+	WpShaderCacheAllocator()
+	{
+	}
+	template <class U>
+	WpShaderCacheAllocator(const WpShaderCacheAllocator<U> &)
+	{
+	}
+	T *allocate(size_t count)
+	{
+		return (T *)wpCharaAllocTextureMem((unsigned int)(count * sizeof(T)), 16, 1);
+	}
+	void deallocate(T *ptr, size_t)
+	{
+		wpCharaFreeTextureObject(ptr, 1);
+	}
+};
+
+typedef std::map<unsigned, WpShaderCacheEntry, std::less<unsigned>,
+		 WpShaderCacheAllocator<std::pair<const unsigned, WpShaderCacheEntry> > >
+	WpShaderCache;
 
 struct WpShaderContext;
 struct WpShaderContextDispatch {
@@ -321,7 +420,16 @@ struct WpShaderContext {
 	WpShaderCache *m_vertexCache;
 	WpShaderCache *m_fragmentCache;
 	unsigned m_variantCount;
+
+	explicit WpShaderContext(const WpShaderContextDispatch *dispatch)
+		: m_dispatch(dispatch), m_loading(0), m_vertexArchive(NULL),
+		  m_fragmentArchive(NULL), m_vertexCache(NULL), m_fragmentCache(NULL)
+	{
+	}
 };
+
+void wpCharaInitShaderContext(WpShaderContext *context,
+	const WpShaderArchive *vertexArchive, const WpShaderArchive *fragmentArchive);
 
 struct WpShaderProgramParams {
 	unsigned m_unused0;
@@ -330,7 +438,7 @@ struct WpShaderProgramParams {
 	unsigned m_fragmentAnd;
 	unsigned m_fragmentOr;
 	const unsigned *m_blend;
-	unsigned m_modeFlag;
+	uint8_t m_modeFlag;
 	unsigned m_mode;
 	unsigned m_setting0, m_setting1;
 };
@@ -351,9 +459,13 @@ unsigned char *wpCharaTextureDataGetEntry(unsigned int *record, int index);
 unsigned int *wpCharaTextureBlockGetRecord(WpTextureBlock *block);
 
 extern unsigned int wpCharaCrc32(const unsigned char *data, int length);
-extern int wpCharaLookupRecordFlag(unsigned int *context, unsigned int *record, const char *name);
-extern unsigned int wpCharaAllocTextureMem(unsigned int size, unsigned int alignment, int mode);
+unsigned int wpCharaLookupRecordFlagValue(const WpShaderArchive *archive, const char *name);
+unsigned int wpCharaLookupRecordFlag(WpShaderContext *context, const WpShaderArchive *archive,
+	const char *name);
+extern void *wpCharaAllocTextureMem(unsigned int size, unsigned int alignment, int mode);
 extern void wpCharaFreeTextureObject(void *ptr, int mode);
+int wpCharaInitShaderEnv(unsigned int defaultSize, unsigned int shaderSize,
+	unsigned int cdramSize, unsigned int lpddrSize);
 extern void wpCharaLinearizeMaterial(WpMaterial *material);
 extern unsigned int wpCharaTextureBlockInit(WpTextureBlock *block, unsigned int *record,
 					    unsigned int *owner);
@@ -384,3 +496,15 @@ WpShaderCacheEntry *wpGetCachedShaderEntry(WpShaderContext *, WpShaderCache *,
 	const WpShaderArchive *, unsigned);
 
 WpModelPose *wpCreateModelPose(WpModelDefineRecord *record);
+int wpCharaPrint(const char *text);
+int wpCharaWidePrint(const wchar_t *text);
+int wpCharaPrintf(const char *format, ...);
+int wpCharaWidePrintf(const wchar_t *format, ...);
+extern int (*g_charaPrintCallback)(const char *);
+extern int (*g_charaWidePrintCallback)(const wchar_t *);
+int wpCharaCheckShaderEnv(int version);
+int wpCharaCheckShaderEnvB(int value);
+
+int wpCharaCreateModelInstance(unsigned int *entry, unsigned int *context,
+	unsigned int *manager, unsigned int *params, unsigned int count,
+	WpModelInstance **out);

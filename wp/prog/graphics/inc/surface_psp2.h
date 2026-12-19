@@ -105,6 +105,8 @@ protected:
 class ColorSurfacePsp2 : public SurfacePsp2 {
 public:
 	friend class ColorDisplayBuffersPsp2;
+	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
+					  unsigned int *outC, unsigned int **outD);
 	~ColorSurfacePsp2();
 
 	SurfacePsp2 *clear();

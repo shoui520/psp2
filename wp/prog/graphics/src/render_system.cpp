@@ -1,9 +1,14 @@
 #include "render_system.h"
 #include "render_light_system.h"
+#include "clear_obj.h"
 
 #include <algorithm>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
+
+template void std::vector<WpModelPose *>::reserve(std::vector<WpModelPose *>::size_type);
+template void std::vector<WpModelPose *>::swap(std::vector<WpModelPose *> &);
 
 RenderSystem::~RenderSystem()
 {
@@ -97,6 +102,17 @@ void RenderSystem::add_view(WpRenderView *instance)
 	m_views.push_back(instance);
 }
 
+void RenderSystem::remove_view(WpRenderView *instance)
+{
+	std::vector<WpRenderView *>::iterator it =
+		std::find(m_views.begin(), m_views.end(), instance);
+	m_views.erase(it);
+}
+
+RenderLightSystem::RenderLightSystem()
+{
+}
+
 RenderLightSystem::~RenderLightSystem()
 {
 	if (m_instances.size() != 0) {
@@ -118,4 +134,40 @@ void RenderLightSystem::remove_instance(WpModelPose *instance)
 		printf("[wanring] instance(%p) unfound\n", instance);
 	else
 		m_instances.erase(it);
+}
+
+
+void RenderLightSystem::update(GxmCmdBuffer *buffer, const WpMat4 *matrix)
+{
+	float32x4_t row0 = vld1q_f32(&matrix->m[0]);
+	float32x4_t row1 = vld1q_f32(&matrix->m[4]);
+	float32x4_t row2 = vld1q_f32(&matrix->m[8]);
+	float32x4_t row3 = vld1q_f32(&matrix->m[12]);
+	m_source.m_matrix[0] = row0;
+	m_source.m_matrix[1] = row1;
+	m_source.m_matrix[2] = row2;
+	m_source.m_matrix[3] = row3;
+	{
+		WpLightDesc desc(m_source, buffer);
+		m_desc = desc;
+	}
+	int hasNull = 0;
+	std::vector<WpModelPose *>::iterator it = m_instances.begin();
+	while (it != m_instances.end()) {
+		if (*it != NULL)
+			(*it)->m_renderData = &m_desc;
+		else
+			hasNull = 1;
+		++it;
+	}
+	if (hasNull) {
+		std::vector<WpModelPose *> live;
+		live.reserve(m_instances.size());
+		for (std::vector<WpModelPose *>::iterator it = m_instances.begin();
+		     it != m_instances.end(); ++it) {
+			if (*it != NULL)
+				live.push_back(*it);
+		}
+		live.swap(m_instances);
+	}
 }

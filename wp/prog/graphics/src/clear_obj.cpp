@@ -163,3 +163,20 @@ unsigned int ClearObj::submitClear(GxmCmdBuffer *buffer)
 	emitVertexData(buffer);
 	return emitPair(&buffer->m_first, 16, 0x400000);
 }
+
+int ClearObj::reset()
+{
+	if (m_allocated != 0) {
+		if (m_vertexData != NULL) {
+			void *ptr = m_vertexData;
+			ShHeap::getMyHeap(ptr)->free(ptr);
+		}
+		if (m_indexData != NULL) {
+			void *ptr = m_indexData;
+			ShHeap::getMyHeap(ptr)->free(ptr);
+		}
+	}
+	m_vertexData = NULL;
+	m_indexData = NULL;
+	return 0;
+}

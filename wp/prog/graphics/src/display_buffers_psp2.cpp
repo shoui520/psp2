@@ -5,6 +5,9 @@
 #include <string.h>
 
 #include "sh_log.h"
+#include "sh_heap.h"
+
+unsigned char g_charaDisplayStorage[sizeof(ColorDisplayBuffersPsp2)];
 
 #define DISPLAY_BUFFERS_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/graphics/src/display_buffers_psp2.cpp"
 #define SCE_DISPLAY_SETBUF_NEXTFRAME 1
@@ -268,10 +271,12 @@ int ColorDisplayBuffersPsp2::submit(int unusedFirst, int unusedSecond, int extra
 
 extern "C" int sceGxmTextureSetMinFilter(void *texture, int filter);
 extern "C" int sceGxmTextureSetMagFilter(void *texture, int filter);
+extern "C" int sceGxmTextureSetLodBias(void *texture, unsigned int bias);
 extern "C" int sceGxmTextureSetUAddrModeSafe(void *texture, int mode);
 extern "C" int sceGxmTextureSetVAddrModeSafe(void *texture, int mode);
 extern "C" int sceGxmTextureSetMipFilter(void *texture, int filter);
 extern "C" unsigned int sceGxmTextureGetType(const void *texture);
+extern "C" void *sceGxmTextureGetData(const void *texture);
 extern "C" int sceGxmTextureSetGammaMode(void *texture, int gammaMode);
 
 int wpTextureInitFromSurface(void *texturePtr, void *surfacePtr)
@@ -350,6 +355,27 @@ int wpCharaTextureSetGammaModeSafe(void *texture, int gammaMode)
 	return 13;
 }
 
+int wpCharaTextureSetLodBiasSafe(void *texture, int bias)
+{
+	if (texture == NULL)
+		return 1;
+	if (sceGxmTextureSetLodBias(texture, (unsigned int)bias) == 0)
+		return 0;
+	return 13;
+}
+
+void *wpCharaTextureGetDataSafe(const void *texture)
+{
+	if (texture == NULL)
+		return NULL;
+	return sceGxmTextureGetData(texture);
+}
+
+bool wpCharaTextureIsNull(const void *texture)
+{
+	return texture == NULL;
+}
+
 extern int wpCmdBufferInit(DisplayAllocator *allocator, int setupA, int setupB,
 			   int setupC, int setupD);
 
@@ -364,4 +390,75 @@ int wpDisplayInitCmdBuffer(unsigned int *display, int arg)
 	return wpCmdBufferInit((DisplayAllocator *)&display[11],
 			       (int)display[10], arg,
 			       (int)(uintptr_t)&wpDisplayQueueCallback, 16);
+}
+
+void ColorDisplayBuffersPsp2::initializeContext()
+{
+	void *vdm = g_wpHeaps[0].mHeap.allocateAligned(4, 0x20000);
+	void *vertex = g_wpHeaps[0].mHeap.allocateAligned(4, 0x200000);
+	void *fragment = g_wpHeaps[0].mHeap.allocateAligned(4, 0x80000);
+	void *usse = g_wpHeaps[0].mHeap.allocateAligned(0x1000, 0x4000);
+	unsigned int offset;
+	if (sceGxmMapFragmentUsseMemory(usse, 0x4000, &offset) != 0)
+		wpHeapAssert("err == SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 52);
+	SceGxmContextParams params;
+	memset(&params, 0, sizeof(params));
+	params.hostMem = g_wpHeaps[2].mHeap.allocateAligned(4, 0x800);
+	params.hostMemSize = 2048;
+	params.vdmRingBufferMem = vdm;
+	params.vdmRingBufferMemSize = 0x20000;
+	params.vertexRingBufferMem = vertex;
+	params.vertexRingBufferMemSize = 0x200000;
+	params.fragmentRingBufferMem = fragment;
+	params.fragmentRingBufferMemSize = 0x80000;
+	params.fragmentUsseRingBufferMem = usse;
+	params.fragmentUsseRingBufferMemSize = 0x4000;
+	params.fragmentUsseRingBufferOffset = offset;
+	if (sceGxmCreateContext(&params, &m_context) != 0)
+		wpHeapAssert("err == SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 68);
+	volatile uint32_t *region = sceGxmGetNotificationRegion();
+	m_notifications[0].address = region;
+	m_notifications[0].value = 0;
+	region[0] = 0;
+	m_notifications[1].address = region + 1;
+	m_notifications[1].value = 0;
+	region[1] = 0;
+	m_notifications[2].address = region + 2;
+	m_notifications[2].value = 0;
+	region[2] = 0;
+	m_prevIndex = 0;
+	m_curIndex = 0;
+	m_frameCounter = 0;
+	m_notifyEnabled = 1;
+}
+
+int wpDisplayAllocateMemoryBlock(int useCdram, unsigned int size,
+				 unsigned int alignment, unsigned int attribs,
+				 int *uidOut)
+{
+	unsigned int alignedSize;
+	unsigned int memoryType;
+	if (useCdram == 1) {
+		alignedSize = (alignment * ((size + alignment - 1) / alignment) +
+			       0x3FFFFu) & 0xFFFC0000u;
+		memoryType = 0x09408060u;
+	} else {
+		alignedSize = (alignment * ((size + alignment - 1) / alignment) +
+			       0xFFFu) & 0xFFFFF000u;
+		memoryType = 0x0C208060u;
+	}
+	int uid = sceKernelAllocMemBlock("basic", memoryType, alignedSize, NULL);
+	*uidOut = uid;
+	if (uid < 0) {
+		wpHeapLog("*uid >= SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 432,
+			  "ret:%08x", uid);
+		uid = *uidOut;
+	}
+	void *base = NULL;
+	if (sceKernelGetMemBlockBase(uid, &base) != 0)
+		wpHeapAssert("err == SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 437);
+	if (sceGxmMapMemory(base, alignedSize, attribs) != 0)
+		wpHeapAssert("err == SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 441);
+	return alignment *
+	       ((reinterpret_cast<uintptr_t>(base) + alignment - 1) / alignment);
 }

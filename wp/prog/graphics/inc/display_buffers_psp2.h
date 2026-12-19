@@ -16,11 +16,27 @@ struct SceDisplayFrameBuf {
 };
 
 struct SceGxmNotification {
-	unsigned int value;
-	unsigned int reserved;
+	volatile uint32_t *address;
+	uint32_t value;
 };
 
 typedef int (*SceGxmDisplayQueueCallback)(const void *callbackData);
+
+struct SceGxmContext;
+
+struct SceGxmContextParams {
+	void *hostMem;
+	uint32_t hostMemSize;
+	void *vdmRingBufferMem;
+	uint32_t vdmRingBufferMemSize;
+	void *vertexRingBufferMem;
+	uint32_t vertexRingBufferMemSize;
+	void *fragmentRingBufferMem;
+	uint32_t fragmentRingBufferMemSize;
+	void *fragmentUsseRingBufferMem;
+	uint32_t fragmentUsseRingBufferMemSize;
+	uint32_t fragmentUsseRingBufferOffset;
+};
 
 struct SceGxmInitializeParams {
 	uint32_t flags;
@@ -34,6 +50,17 @@ extern "C" int sceDisplaySetFrameBuf(const SceDisplayFrameBuf *pParam, int sync)
 extern "C" int sceDisplayWaitSetFrameBufMulti(unsigned int vcount);
 extern "C" int sceGxmInitialize(const SceGxmInitializeParams *params);
 extern "C" int sceGxmNotificationWait(const SceGxmNotification *notification);
+extern "C" int sceGxmMapFragmentUsseMemory(void *base, uint32_t size, uint32_t *offset);
+extern "C" int sceGxmCreateContext(const SceGxmContextParams *params, SceGxmContext **context);
+extern "C" volatile uint32_t *sceGxmGetNotificationRegion(void);
+extern "C" int sceGxmMapMemory(void *base, uint32_t size, uint32_t attribs);
+extern "C" int sceKernelAllocMemBlock(const char *name, unsigned int type,
+				      unsigned int size, void *options);
+extern "C" int sceKernelGetMemBlockBase(int uid, void **base);
+
+int wpDisplayAllocateMemoryBlock(int useCdram, unsigned int size,
+				 unsigned int alignment, unsigned int attribs,
+				 int *uidOut);
 
 struct DisplayAllocator {
 	GxmCmdBufferPart m_parts[3];
@@ -57,6 +84,10 @@ struct DisplayCallbackData {
 
 int wpDisplayQueueCallback(const void *data);
 unsigned int wpGetDisplayDataSize();
+int wpProcessCmdBuffer(DisplayAllocator *allocator);
+int wpCharaTextureSetLodBiasSafe(void *texture, int bias);
+void *wpCharaTextureGetDataSafe(const void *texture);
+bool wpCharaTextureIsNull(const void *texture);
 
 class DisplayBuffersPsp2 {
 public:
@@ -77,16 +108,23 @@ protected:
 };
 
 class ColorDisplayBuffersPsp2 : public DisplayBuffersPsp2 {
+	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
+					  unsigned int *outC, unsigned int **outD);
+	friend unsigned int wpCharaSetDisplayFlag(unsigned int value);
+	friend int wpCharaGetDisplayWord();
+	friend int wpCharaFreeDisplayMemory(unsigned int unused, void *addr);
 public:
 	~ColorDisplayBuffersPsp2();
 
 	int initializeGxm();
+	void initializeContext();
 	void update();
 	int createBuffers(const DisplayCreateParams *params);
 	int submit(int unusedFirst, int unusedSecond, int extraArg);
 
 private:
-	uint8_t m_headFields[16];
+	uint8_t m_displayState[12];
+	SceGxmContext *m_context;
 	DisplayAllocator m_allocator;
 	ColorSurfacePsp2 *m_colorSurfaces;
 	ColorSurfacePsp2 m_colorSurfacesArray[3];

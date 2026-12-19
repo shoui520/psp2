@@ -41,6 +41,7 @@
 //M*/
 
 #include "_cxcore.h"
+#include "cxalloc_compat.h"
 
 #if defined WIN32 || defined WIN64 || defined _WIN64 || defined WINCE
 #include <tchar.h>
@@ -114,18 +115,8 @@ struct HWFeatures
     bool have[MAX_FEATURE+1];
 };
 
-static HWFeatures* currentFeatures;
-
 static HWFeatures featuresEnabled = HWFeatures::initialize(), featuresDisabled = HWFeatures();
-
-namespace {
-struct CurrentFeaturesInit
-{
-    CurrentFeaturesInit() { currentFeatures = &featuresEnabled; }
-};
-}
-
-static CurrentFeaturesInit currentFeaturesInit;
+static HWFeatures* currentFeatures = &featuresEnabled;
 
 bool checkHardwareSupport(int feature)
 {
@@ -136,6 +127,7 @@ bool checkHardwareSupport(int feature)
 static int numThreads = 0;
 static int numProcs = 0;
 
+#ifndef PSP2_STRIP_UNUSED
 int getNumThreads(void)
 {
     if( !numProcs )
@@ -154,6 +146,7 @@ int getThreadNum(void)
     return 0;
 #endif
 }
+#endif
 
 
 string format( const char* fmt, ... )
@@ -230,12 +223,22 @@ cvGuiBoxReport( int code, const char *func_name, const char *err_msg,
 #endif
 }*/
 
-CV_IMPL int cvGetThreadNum()
+CV_IMPL int cvGetNumThreads(void)
 {
-    return cv::getThreadNum();
+    if( !cv::numProcs )
+    {
+        cv::numProcs = 1;
+        cv::numThreads = 1;
+    }
+    return cv::numThreads;
 }
 
+CV_IMPL int cvGetThreadNum()
+{
+    return 0;
+}
 
+#ifndef PSP2_STRIP_UNUSED
 CV_IMPL int cvNulDevReport( int, const char*, const char*,
                             const char*, int, void* )
 {
@@ -258,6 +261,7 @@ CV_IMPL int cvGetErrInfo( const char**, const char**, const char**, int* )
 {
     return 0;
 }
+#endif
 
 
 CV_IMPL const char* cvErrorStr( int status )
@@ -300,6 +304,7 @@ CV_IMPL const char* cvErrorStr( int status )
     return buf;
 }
 
+#ifndef PSP2_STRIP_UNUSED
 CV_IMPL int cvGetErrMode(void)
 {
     return -4;
@@ -326,6 +331,7 @@ CV_IMPL void cvError( int code, const char* func_name,
 {
     cv::error(cv::Exception(code, err_msg, func_name, file_name, line));
 }
+#endif
 
 /* function, which converts int to int */
 static CvModuleInfo cxcore_info = { 0, "cxcore", CV_VERSION, 0 };
@@ -351,7 +357,7 @@ CvModule::~CvModule()
             first = info->next;
         if( last == info )
             last = p;
-        free( info );
+        cvFreeDebug( info, __FILE__, __LINE__ );
         info = 0;
     }
 }
@@ -364,8 +370,8 @@ cvRegisterModule( const CvModuleInfo* module )
     size_t name_len = strlen(module->name);
     size_t version_len = strlen(module->version);
 
-    CvModuleInfo* module_copy = (CvModuleInfo*)malloc( sizeof(*module_copy) +
-                                name_len + 1 + version_len + 1 );
+    CvModuleInfo* module_copy = (CvModuleInfo*)cvAllocDebug( 16, sizeof(*module_copy) +
+                                name_len + 1 + version_len + 1, __FILE__, __LINE__ );
 
     *module_copy = *module;
     module_copy->name = (char*)(module_copy + 1);
@@ -385,6 +391,7 @@ cvRegisterModule( const CvModuleInfo* module )
 
 CvModule cxcore_module( &cxcore_info );
 
+#ifndef PSP2_STRIP_UNUSED
 CV_IMPL void
 cvGetModuleInfo( const char* name, const char **version, const char **plugin_list )
 {
@@ -441,6 +448,7 @@ cvGetModuleInfo( const char* name, const char **version, const char **plugin_lis
     if( plugin_list )
         *plugin_list = plugin_list_buf;
 }
+#endif
 
 #if defined CVAPI_EXPORTS && defined WIN32 && !defined WINCE
 BOOL WINAPI DllMain( HINSTANCE, DWORD  fdwReason, LPVOID )

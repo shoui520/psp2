@@ -15,9 +15,19 @@ struct SceGxmVertexAttribute {
 	uint16_t regIndex;
 };
 
+struct SceGxmBlendInfo {
+	uint8_t colorMask;
+	uint8_t colorFunc : 4;
+	uint8_t alphaFunc : 4;
+	uint8_t colorSrc : 4;
+	uint8_t colorDst : 4;
+	uint8_t alphaSrc : 4;
+	uint8_t alphaDst : 4;
+};
+
 struct SceGxmVertexStream {
-	uint16_t indexSource;
 	uint16_t stride;
+	uint16_t indexSource;
 };
 
 extern "C" int sceGxmShaderPatcherCreateVertexProgram(SceGxmShaderPatcher *shaderPatcher,
@@ -57,6 +67,7 @@ struct GxmCmdBuffer {
 class ClearObj {
 public:
 	~ClearObj();
+	int reset();
 
 	int createShaders(int arg);
 	unsigned int submitClear(GxmCmdBuffer *buffer);
@@ -90,3 +101,7 @@ int wpGxmCreateVertexProgram(unsigned id, const SceGxmVertexAttribute *attribute
 	unsigned count, const SceGxmVertexStream *streams, unsigned streamCount, SceGxmVertexProgram **out);
 int wpGxmCreateFragmentProgram(unsigned id, int format, int samples, const void *blend,
 	const SceGxmProgram *vertex, SceGxmFragmentProgram **out);
+
+SceGxmShaderPatcher *wpGetShaderPatcher(unsigned char *object);
+unsigned int wpGetProgramSemanticRegIndex(unsigned int programId, unsigned int semantic,
+					  unsigned int index);

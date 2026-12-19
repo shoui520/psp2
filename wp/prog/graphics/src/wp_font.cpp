@@ -588,21 +588,16 @@ ScePvfError WpFont::create(int language, ScePvfU16 style)
 	memset(&fontStyleInfo, 0, sizeof(fontStyleInfo));
 	fontStyleInfo.style = style;
 	fontStyleInfo.familyCode = 1;
-	switch (language) {
-	case 10:
-	case 11:
+	if (language == 11)
 		fontStyleInfo.languageCode = 4;
-		break;
-	case 9:
+	else if (language == 10)
+		fontStyleInfo.languageCode = 4;
+	else if (language == 9)
 		fontStyleInfo.languageCode = 3;
-		break;
-	default:
-		if (language != 0)
-			fontStyleInfo.languageCode = 2;
-		else
-			fontStyleInfo.languageCode = 1;
-		break;
-	}
+	else if (language == 0)
+		fontStyleInfo.languageCode = 1;
+	else
+		fontStyleInfo.languageCode = 2;
 
 	ScePvfFontIndex fontIndex = scePvfFindOptimumFont(m_lib, &fontStyleInfo, &errorCode);
 	ScePvfFontId fontId = scePvfOpen(m_lib, fontIndex, 1, &errorCode);

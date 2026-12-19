@@ -1,0 +1,363 @@
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+#include <map>
+#include <string>
+#include <vector>
+
+struct WpModelInstance;
+struct WpModelPose;
+struct CharaManagerStorage;
+struct WpShaderContext;
+struct WpModelTexture;
+struct WpModelTextureManager;
+
+/* Core character-object state. Layout follows the object initialization and
+ * update paths in chara_object. */
+class CharaObject {
+public:
+	int allocateHeapHandle(const char *name, unsigned int *params, int mode);
+	int setHeapHandle(int id);
+	int getHeapId();
+	int isModeCurrent();
+	CharaObject *setPendingModeReset();
+	CharaObject *setPendingModeTwo();
+	void cleanup();
+
+	unsigned int m_dispatch;
+	int m_currentMode;
+	int m_pendingMode;
+	uint8_t m_modeLocked;
+	uint8_t m_modeState[3];
+	unsigned int m_modeParam;
+	float m_position[3];
+	uint8_t m_positionState[4];
+	float m_eulerX;
+	float m_eulerY;
+	float m_eulerZ;
+	uint8_t m_eulerState[8];
+	float m_quaternion[4];
+	float m_localMatrix[16];
+	uint8_t m_useLocalMatrix;
+	uint8_t m_useQuaternion;
+	uint8_t m_scaleState[2];
+	float m_scaleX;
+	float m_scaleY;
+	float m_scaleZ;
+	uint8_t m_scaleTail[4];
+	float m_modeTimer;
+	unsigned int m_parentParam;
+	uint8_t m_transformState[228];
+	int m_heapId;
+	void *m_heapPtr;
+	void *m_globalPtr;
+	unsigned int m_globalParamA;
+	unsigned int m_globalParamB;
+	unsigned int m_globalParamC;
+	uint8_t m_controllerState[112];
+	unsigned int m_preSubStateWord;
+	uint8_t m_preSubState[4];
+	uint8_t m_subObjectA[768];
+	unsigned int m_subObjectAState;
+	uint8_t m_subObjectATail[28];
+	uint8_t m_subObjectB[768];
+	unsigned int m_subObjectBState;
+	uint8_t m_secondSubState[28];
+	unsigned int m_secondSubStateWord;
+	uint8_t m_renderState[668];
+	float m_worldMatrix[16];
+	uint8_t m_initialized;
+	uint8_t m_initializedState[3];
+	void *m_ownedVector;
+	void *m_ownedMatrix;
+};
+
+struct CharaHeapEntry {
+	unsigned int m_referenceCount;
+	void *m_resource;
+	WpModelInstance *m_model;
+};
+
+struct CharaInputTimers {
+	unsigned long long m_minTimeA;
+	unsigned long long m_minTimeB;
+	unsigned long long m_minTimeC;
+	unsigned long long m_minTimeD;
+	unsigned long long m_maxTimeI;
+	unsigned long long m_minTimeE;
+	unsigned long long m_minTimeF;
+	unsigned long long m_minTimeG;
+	unsigned long long m_minTimeH;
+};
+
+struct CharaInputState {
+	uint8_t m_stateBytes[37];
+	uint8_t m_tags[7];
+	unsigned int m_stateWord;
+	uint8_t m_enabledFlag;
+	uint8_t m_initializedFlag;
+	uint8_t m_transitionPad[2];
+	unsigned int m_transitionWord;
+	CharaInputTimers m_timers;
+	unsigned int m_slotCounters[9];
+	unsigned int m_counter;
+	unsigned long long m_cycleCounter;
+	uint8_t m_flags[5];
+	uint8_t m_flagsPad[7];
+	unsigned int m_direction;
+	uint8_t m_directionState[8];
+	unsigned int m_target;
+};
+
+struct CharaSavedataState {
+	int m_threadId;
+	int m_phase;
+	int m_queueTokenA;
+	int m_queueTokenB;
+	int m_result;
+	int m_resultFlags;
+};
+
+struct CharaTrophyRequestState {
+	int m_state;
+	int m_threadId;
+	std::vector<int> m_queue;
+};
+
+struct WpResourceLookup {
+	std::string m_name;
+	std::string m_basePath;
+	void *m_file;
+	std::map<std::string, unsigned int> m_records;
+
+	WpResourceLookup(const std::string &name, const std::string &basePath, void *file);
+};
+
+struct CharaAnimPlayer {
+	void *m_channel;
+	void *m_source;
+	float m_time;
+	float m_prevTime;
+	float m_step;
+	int m_repeatCount;
+	uint8_t m_finished;
+};
+
+struct CharaMotDataHeader {
+	unsigned int m_magic;
+	uint8_t m_mid[12];
+	unsigned short m_blockCount;
+	unsigned short m_fieldCount;
+	uint8_t m_reservedHeader[12];
+	unsigned int m_tableOffset;
+	uint8_t m_reservedTable[24];
+	unsigned int m_blendRecordCount;
+};
+
+struct CharaMotStateBlock {
+	void *m_buffer;
+	unsigned int m_bufferSize;
+	void *m_bufferBase;
+	unsigned int m_capacity;
+	unsigned int m_reserved;
+	unsigned int m_arenaSize;
+	unsigned int m_blockBytes;
+	unsigned int m_nodeBytes;
+	unsigned int m_alignedBlocks;
+	unsigned int m_alignedNodes;
+	unsigned int m_combinedBytes;
+	unsigned int m_headerSize;
+	unsigned int m_extra;
+	const CharaMotDataHeader *m_header;
+};
+
+struct CharaMotionController {
+	CharaMotStateBlock m_state;
+	void *m_buffer;
+	unsigned int m_bufferSize;
+	void *m_motionData;
+	char m_names[32][16];
+	void *m_dataPtrs[32];
+	void *m_channel;
+	unsigned int m_nameCount;
+	uint8_t m_nameTail[4];
+	float m_matrix[12];
+	void *m_blendBuffer;
+	float m_time;
+	float m_fallbackDt;
+	int m_repeatCount;
+	float m_prevTime;
+	float m_limit;
+	uint8_t m_active;
+	uint8_t m_reverse;
+	uint8_t m_modeState[2];
+	float m_rate;
+	CharaAnimPlayer m_players[24];
+};
+
+struct CharaSubTrack {
+	unsigned int m_streamFields[12];
+};
+
+struct CharaSubTrackBounds {
+	unsigned int m_baseOffset;
+	unsigned int m_endOffset;
+	unsigned int m_midOffset;
+	unsigned int m_endExtraA;
+	unsigned int m_midExtra;
+	unsigned int m_endExtraB;
+};
+
+struct CharaSubRecord {
+	unsigned int m_fields[14];
+};
+
+struct CharaSubObject {
+	uint8_t m_runtimeState[800];
+	CharaSubRecord m_records[12];
+};
+
+struct CharaObjectStateBlock {
+	uint8_t m_initialized;
+	uint8_t m_stateBytes[7];
+	unsigned int m_operationState[4];
+	uint8_t m_finished;
+	uint8_t m_tail[3];
+};
+
+struct CharaAppObjectSubState {
+	unsigned int m_owner;
+	unsigned int m_state[3];
+	unsigned char m_flags[2];
+	unsigned char m_tail[2];
+};
+
+struct CharaTextureSlot {
+	const WpModelTexture *m_texture;
+	uint8_t m_bound;
+	uint8_t m_tail[3];
+};
+
+struct CharaAppObjectEntries {
+	unsigned int m_value;
+	void *m_owner;
+	void **m_entries;
+	void **m_entriesEnd;
+	void **m_capacity;
+	unsigned int m_count;
+};
+
+struct CharaShaderPatcherState {
+	unsigned int m_status;
+	unsigned int m_reserved;
+	unsigned long long m_data[4];
+};
+
+struct CharaShaderPatcherOutput {
+	unsigned long long m_data[4];
+};
+
+struct WpCharaManagerSpan {
+	unsigned int *m_storage;
+	unsigned int *m_entries[3];
+	unsigned int m_counts[3];
+	unsigned int m_locks[3];
+};
+
+struct CharaManagerStorage {
+	CharaHeapEntry m_entries[512];
+	WpShaderContext *m_shaderContext;
+	WpCharaManagerSpan m_shaderSpan;
+	WpModelTextureManager *m_textureManager;
+};
+
+extern CharaManagerStorage g_charaHeapManager;
+extern CharaInputState g_charaInputStateStorage;
+extern CharaSavedataState g_charaSavedataState;
+extern unsigned int g_charaSubObjectRegistry[8];
+extern const char *const g_charaInputDirTable[18];
+extern WpModelTextureManager *g_charaTextureManager;
+extern unsigned char g_shaderPatcherObject[84];
+extern unsigned char g_charaDisplayStorage[];
+
+int wpCharaFlushRange(unsigned int address, unsigned int count);
+void *wpCharaHeapAllocPtr(void *manager, int id);
+int wpCharaHeapReleaseWithId(void *manager, int id, void *ptr);
+int wpCharaHeapReleaseId(void *manager, int id);
+void wpCharaSubObjectDestroy(CharaMotionController *ctrl);
+int wpCharaStreamElementTeardown(unsigned int *element);
+int wpCharaManagerSubmitData(unsigned char *manager);
+unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData);
+unsigned int wpCharaInputStateGetMode(void *state);
+void wpCharaInputStateSet1(void *state, int value);
+unsigned int wpCharaInputStateGetEnabled(void *state);
+int wpCharaInputStateGetTag(void *state, int index);
+void *wpCharaInputStateMarkTag(void *state, int index);
+const char *wpCharaInputStateGetDir(void *state);
+int wpCharaInputStateCall(int index);
+char *wpCharaInputApplyLocaleSuffix(CharaInputState *state, char *text);
+int wpCharaGetInputStateWord();
+int wpCharaGetInputStateFlag();
+unsigned char *wpCharaTouchInputState();
+int wpCharaIncrementInputCounter();
+
+int wpCharaMotStop(void *object);
+int wpCharaMotIsPlaying(void *object);
+int wpCharaMotSetTime(void *object, float time);
+int wpCharaMotResume(void *object);
+int wpCharaMotPlayReverse(void *object);
+int wpCharaMotPlayForwardFrames(void *object, unsigned int frames);
+int wpCharaMotPlayReverseFrames(void *object, unsigned int frames);
+int wpCharaMotPause(void *object);
+int wpCharaMotIsActive(void *object);
+
+int wpCharaAnimPlayerInit(void *player, void *source, void *channel, int repeat);
+int wpCharaAnimPlayerClear(void *player);
+
+void wpCharaSubObjectReset(void *subObject);
+void *wpCharaSubSetPair(void *subObject, unsigned int first, unsigned int second);
+int wpCharaSubBegin(void *subObject, int count);
+int wpCharaSubEnd(void *subObject, int count);
+
+unsigned short *wpCharaInitSizePair(unsigned short *result);
+unsigned int *wpCharaInitObjectStateBlock(unsigned int *block);
+unsigned int *wpCharaInitObjectStateBlockAlt(unsigned int *block);
+int wpCharaTopMenuBgmSetVolume(void *state, float volume);
+int wpCharaTopMenuBgmFadeOut(void *state, float target, float fadeTime);
+
+int wpCharaSubGetState(void *subObject, CharaSubTrackBounds *bounds, int back);
+int wpCharaMotFindIndex(void *object, const char *name);
+unsigned int wpCharaMotInitData(void *object, void *buffer, unsigned int bufferSize,
+				const CharaMotDataHeader *header, unsigned int extra);
+int wpCharaRegisterMotData(void *object, const char *path, const char *key);
+int wpCharaFindMotIndexByName(void *object, const char *name);
+unsigned int *wpCharaInitAppObjectSubFields(unsigned int *result, unsigned int value);
+int wpCharaShaderPatcherService(void *object, int argA, int argB);
+int wpCharaShaderPatcherCall(int argA, int argB);
+int wpCharaDisplayAuxInitSlot(unsigned int *out, int arg);
+int wpCharaDisplayAuxReleaseSlot(unsigned int *slot);
+void wpCharaInitAppObjectCSubB(void *dest);
+void *wpCharaAllocAlignedByHeapIndex(unsigned int alignment, unsigned int size, int heapIndex);
+void wpCharaFreeObject(void *ptr, void *unused);
+int wpCharaResetMotCtrl(void *object);
+int wpCharaResetMotCtrlAlt(void *object);
+int wpCharaInitMotCtrl(void *object, const char *name);
+
+int wpCharaSetupNarrationSound(void);
+void wpCharaStopNarrationSound(void);
+int wpCharaSetupCommonDialog(void);
+
+int wpCharaTrophyInitialize(CharaTrophyRequestState *state);
+int wpCharaNpInitialize(CharaTrophyRequestState *state);
+
+const int *wpCharaInitSavedataState(CharaInputState *state, unsigned char direct);
+int wpCharaSavedataRequest(CharaSavedataState *state, unsigned char direct);
+int wpCharaSavedataReadThread(void *unused);
+
+void wpCharaSetBasePathStorages(const char *soundBasePath, const char *resourceBasePath);
+void *wpCharaLoadResource(const char *name, int mode);
+unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned int *counts);
+
+void *wpCharaGetGlobalState();
+int wpCharaInitMenuObject(CharaObject *object, unsigned int globalArg);
