@@ -12,6 +12,8 @@ public:
 	virtual void Run();
 	virtual bool IsCanceled(bool ignoreLock);
 
+	void SetSequenceId(int sequenceId) { m_sequenceId = sequenceId; }
+
 private:
 	WorkerThread *m_worker;
 	int m_sequenceId;

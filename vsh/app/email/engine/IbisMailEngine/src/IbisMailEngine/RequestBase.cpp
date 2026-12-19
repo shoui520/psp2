@@ -824,6 +824,154 @@ int RequestBase::DeleteTask(SqliteDatabase *db, int taskId)
 	return ret;
 }
 
+int RequestBase::GetTask(SqliteDatabase *db, int taskId, TaskRecord *task, bool remove)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = 0;
+	if (taskId > 0) {
+		db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectTasks(4));
+		if (ret < 0) {
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> taskIdText(StringBase::ValueOf(taskId));
+		stmt->BindText(":Prameter7", taskIdText->GetString());
+	} else {
+		db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectTasks(5));
+		if (ret < 0) {
+			db->Unlock();
+			return ret;
+		}
+	}
+	IbisAutoPtr<SqliteResultSet> rs;
+	if (stmt->ExecuteQuery(rs.GetAddress()) != 0) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (!rs->Next(&ret)) {
+		stmt->Close();
+		db->Unlock();
+		return 0;
+	}
+	IbisAutoPtr<IbisInteger> taskIdValue(rs->GetInt(0, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<IbisInteger> accountId(rs->GetInt(1, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<IbisInteger> sequenceId(rs->GetInt(2, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<IbisInteger> type(rs->GetInt(3, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<IbisInteger> process(rs->GetInt(4, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter1(rs->GetString(5, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter2(rs->GetString(6, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter3(rs->GetString(7, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter4(rs->GetString(8, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter5(rs->GetString(9, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter6(rs->GetString(10, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter7(rs->GetString(11, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter8(rs->GetString(12, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter9(rs->GetString(13, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	IbisAutoPtr<StringBase> prameter10(rs->GetString(14, &ret));
+	if (ret < 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	task->taskId = taskIdValue->value;
+	task->accountId = accountId->value;
+	task->sequenceId = sequenceId->value;
+	task->type = type->value;
+	task->process = process->value;
+	task->params[0] = prameter1.Release();
+	task->params[1] = prameter2.Release();
+	task->params[2] = prameter3.Release();
+	task->params[3] = prameter4.Release();
+	task->params[4] = prameter5.Release();
+	task->params[5] = prameter6.Release();
+	task->params[6] = prameter7.Release();
+	task->params[7] = prameter8.Release();
+	task->params[8] = prameter9.Release();
+	task->params[9] = prameter10.Release();
+	stmt->Close();
+	if (remove)
+		ret = DeleteTask(db, task->taskId);
+	db->Unlock();
+	return 0;
+}
+
 bool RequestBase::IsSameString(StringBase *left, StringBase *right)
 {
 	bool same = false;
@@ -1056,6 +1204,152 @@ int RequestBase::GetFolderMessageIds(SqliteDatabase *db, int accountId, int fold
 		*outIds++ = messageId->value;
 		if (count >= maxCount)
 			break;
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int RequestBase::GetMessage(SqliteDatabase *db, int messageId, EmailMessage *message)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectMessageById);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":MessageID", messageId);
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return 0x80106A04;
+	}
+	if (rs->Next(&ret)) {
+		IbisAutoPtr<IbisInteger> accountId(rs->GetInt(0, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> folderId(rs->GetInt(1, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> messageIdValue(rs->GetInt(2, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> uid(rs->GetString(3, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> from(rs->GetString(4, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> to(rs->GetString(5, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> cc(rs->GetString(6, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> bcc(rs->GetString(7, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> subject(rs->GetString(8, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> sentDate(rs->GetString(9, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> attachmentCount(rs->GetInt(10, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<StringBase> previewBody(rs->GetString(11, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> flag(rs->GetInt(12, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> downloadedFlag(rs->GetInt(13, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> statusFlag(rs->GetInt(14, &ret));
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		message->accountId = accountId->value;
+		message->folderId = folderId->value;
+		message->SetMessageId(messageIdValue->value);
+		message->SetUid(uid->GetString());
+		message->SetFromAddress(from->GetString());
+		message->SetToAddress(to->GetString());
+		message->SetCcAddress(cc->GetString());
+		message->SetBccAddress(bcc->GetString());
+		message->SetReceivedDate(subject->GetString());
+		message->SetReferences(sentDate->GetString());
+		message->attachCount = attachmentCount->value;
+		message->SetCharset(previewBody->GetString());
+		message->flags = flag->value;
+		switch (downloadedFlag->value) {
+		case 1:
+			message->receiveStatus = 1;
+			break;
+		case -1:
+			message->receiveStatus = -1;
+			break;
+		case -3:
+			message->receiveStatus = -3;
+			break;
+		}
+		message->sortOrder = statusFlag->value;
+	} else {
+		ret = 0x80106A95;
 	}
 	stmt->Close();
 	db->Unlock();

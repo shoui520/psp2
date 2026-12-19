@@ -13,6 +13,7 @@
 #include "RequestAttachmentDelete.h"
 #include "RequestCheckClean.h"
 #include "RequestClean.h"
+#include "RequestCleanRecycleBin.h"
 #include "RequestCreateMhtmlFile.h"
 #include "RequestAutoFetchUpdate.h"
 #include "RequestBaseSetting.h"
@@ -309,6 +310,32 @@ extern "C" EventResultBase *SceEmailEngine_13CF9623(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 303, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2011);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_B8052939(void *context, int sequenceId, int accountId)
+{
+	RequestCleanRecycleBin *request = new RequestCleanRecycleBin(sequenceId);
+	request->m_accountId = accountId;
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 507, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2036);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_92636820(void *context, int sequenceId, int accountId,
+						      const int *messageIds, int count)
+{
+	RequestCleanRecycleBin *request = new RequestCleanRecycleBin(sequenceId);
+	request->m_accountId = accountId;
+	request->SetMessageIds(messageIds, count);
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 507, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2165);
 	return NULL;
 }
 

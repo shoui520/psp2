@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../Utility/Object.h"
+#include "../Utility/StringBase.h"
+#include <stddef.h>
 
 #if defined(FW_TYPE_CEX)
 #define EMAIL_ENGINE_BUILD "J01509657"
@@ -18,11 +20,75 @@ class EmailMessagePartInfo;
 class EmailMessageStatus;
 class EventResultBase;
 class EmailFolder;
+class EmailMessage;
 class IbisVector;
 class SqliteDatabase;
 class StringBase;
 
 struct TaskRecord {
+	TaskRecord()
+	{
+		taskId = -1;
+		accountId = -1;
+		sequenceId = -1;
+		type = -1;
+		process = 0;
+		params[0] = NULL;
+		params[1] = NULL;
+		params[2] = NULL;
+		params[3] = NULL;
+		params[4] = NULL;
+		params[5] = NULL;
+		params[6] = NULL;
+		params[7] = NULL;
+		params[8] = NULL;
+		params[9] = NULL;
+	}
+
+	__attribute__((always_inline)) ~TaskRecord()
+	{
+		if (params[0]) {
+			delete params[0];
+			params[0] = NULL;
+		}
+		if (params[1]) {
+			delete params[1];
+			params[1] = NULL;
+		}
+		if (params[2]) {
+			delete params[2];
+			params[2] = NULL;
+		}
+		if (params[3]) {
+			delete params[3];
+			params[3] = NULL;
+		}
+		if (params[4]) {
+			delete params[4];
+			params[4] = NULL;
+		}
+		if (params[5]) {
+			delete params[5];
+			params[5] = NULL;
+		}
+		if (params[6]) {
+			delete params[6];
+			params[6] = NULL;
+		}
+		if (params[7]) {
+			delete params[7];
+			params[7] = NULL;
+		}
+		if (params[8]) {
+			delete params[8];
+			params[8] = NULL;
+		}
+		if (params[9]) {
+			delete params[9];
+			params[9] = NULL;
+		}
+	}
+
 	int taskId;
 	int accountId;
 	int sequenceId;
@@ -67,6 +133,7 @@ public:
 	int UpdateMessagePartStatusFlag(SqliteDatabase *db, int messageId, int statusFlag);
 	bool IsNonGmailTrash(int flag, StringBase *hostName, int folderType);
 	int DeleteTask(SqliteDatabase *db, int taskId);
+	int GetTask(SqliteDatabase *db, int taskId, TaskRecord *task, bool remove);
 	bool IsSameString(StringBase *left, StringBase *right);
 	int UpdateAccountUnreadCount(SqliteDatabase *db, int accountId, bool decrement);
 	int GetFolderCount(SqliteDatabase *db, const char *sql, int accountId, int folderId,
@@ -80,6 +147,7 @@ public:
 	int GetFolderMessageCount(SqliteDatabase *db, int accountId, int folderId, int *outCount);
 	int GetFolderMessageIds(SqliteDatabase *db, int accountId, int folderId, int *outIds,
 				int maxCount);
+	int GetMessage(SqliteDatabase *db, int messageId, EmailMessage *message);
 	int MoveMessage(SqliteDatabase *db, int accountId, int srcFolderId, int dstFolderId,
 			int messageId, StringBase *messageUid, bool moved, bool synced);
 	int IsInboxReady(SqliteDatabase *db, EmailAccount *account, bool *outReady);
