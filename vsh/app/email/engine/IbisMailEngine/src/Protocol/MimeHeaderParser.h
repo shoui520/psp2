@@ -39,6 +39,7 @@ public:
 	int TerminateLine();
 	int ReadHeaderLine();
 	IbisHashtable<StringBase, StringBase> *ParseHeaders(int *outError);
+	static MimeContentType *ParseContentType(const StringBase *headerValue);
 	static MimeHeaderParams *ParseHeaderParams(const StringBase *headerValue);
 
 private:

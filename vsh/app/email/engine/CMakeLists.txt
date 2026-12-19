@@ -232,6 +232,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMove.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessagePartFileDownloadImap.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
@@ -309,6 +310,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/MimeHeaderParser.cpp
 	IbisMailEngine/src/Protocol/ReceiveClientBase.cpp
+	IbisMailEngine/src/Protocol/IMAPMailDownloadManager.cpp
+	IbisMailEngine/src/Protocol/POPMailDownloadManager.cpp
 	IbisMailEngine/src/Protocol/MailReceiveManager.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp
@@ -344,6 +347,12 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 set_source_files_properties(${email_icu_pristine} PROPERTIES
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim;${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu;${email_icu_src};${email_icu_src}/common;${email_icu_src}/i18n"
 	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;U_OVERRIDE_CXX_ALLOCATION=0;U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1;U_I18N_IMPLEMENTATION=1;U_COMMON_IMPLEMENTATION=1")
+set_property(SOURCE IbisMailEngine/src/Protocol/ReceiveClientBase.cpp APPEND PROPERTY
+	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim"
+	"${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu"
+	"${email_icu_src}" "${email_icu_src}/common" "${email_icu_src}/i18n")
+set_property(SOURCE IbisMailEngine/src/Protocol/ReceiveClientBase.cpp APPEND PROPERTY
+	COMPILE_DEFINITIONS "U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1")
 
 set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.cpp
 	IbisMailEngine/src/IbisMailEngine/SyncEventListener.cpp
@@ -369,6 +378,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestDefaultAccountUpdate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMove.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessagePartFileDownloadImap.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountDelete.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountInfo.cpp
@@ -463,6 +473,8 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/Protocol/SmtpProtocol.cpp
 	IbisMailEngine/src/Protocol/MimeHeaderParser.cpp
 	IbisMailEngine/src/Protocol/ReceiveClientBase.cpp
+	IbisMailEngine/src/Protocol/IMAPMailDownloadManager.cpp
+	IbisMailEngine/src/Protocol/POPMailDownloadManager.cpp
 	IbisMailEngine/src/Protocol/Socket.cpp
 	IbisMailEngine/src/Protocol/SslSocket.cpp ${email_runtime} PROPERTIES
 	COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
@@ -846,11 +858,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUcs2ToUtf32
 	-Wl,--undefined=sceCesUtf32ToUcs2
 	-Wl,--undefined=sceCesUtf32ToUtf8
-	-Wl,--undefined=ucsdet_open
-	-Wl,--undefined=ucsdet_close
-	-Wl,--undefined=ucsdet_setText
-	-Wl,--undefined=ucsdet_detect
-	-Wl,--undefined=ucsdet_getName
 	-Wl,--undefined=_ZN16IbisOutputStreamC2Ev
 	-Wl,--undefined=_ZN16IbisOutputStreamD2Ev
 	-Wl,--undefined=_ZN16IbisOutputStream5FlushEv

@@ -74,6 +74,81 @@ struct ImapListEntry {
 };
 
 class ImapProtocol;
+class RequestBase;
+
+struct ImapFetchResponse {
+	ImapFetchResponse()
+		: seqNum(0)
+		, uid(NULL)
+		, flags(NULL)
+		, header(NULL)
+		, body(NULL)
+	{
+	}
+
+	virtual ~ImapFetchResponse()
+	{
+		if (uid) {
+			delete uid;
+			uid = NULL;
+		}
+		if (flags) {
+			delete flags;
+			flags = NULL;
+		}
+		if (header) {
+			delete header;
+			header = NULL;
+		}
+		if (body) {
+			delete body;
+			body = NULL;
+		}
+	}
+
+	int seqNum;
+	StringBase *uid;
+	StringBase *flags;
+	StringBase *header;
+	StringBase *body;
+};
+
+struct ImapBodyStructurePart {
+	enum MediaType {
+		Text = 1,
+		Image = 2,
+		Message = 3,
+		Other = 4
+	};
+
+	enum Subtype {
+		Plain = 1,
+		Html = 2,
+		Rfc822 = 3,
+		Gif = 4,
+		Png = 5,
+		Jpeg = 6,
+		OtherSubtype = 7
+	};
+
+	ImapBodyStructurePart();
+	~ImapBodyStructurePart();
+
+	MediaType mediaType;
+	Subtype subtype;
+	StringBase *mimeType;
+	IbisHashtable<StringBase, StringBase> *parameters;
+	StringBase *contentId;
+	StringBase *description;
+	StringBase *encoding;
+	int octets;
+	int lines;
+	unsigned int flags;
+	StringBase *section;
+	int partType;
+	StringBase *fileName;
+	StringBase *filePath;
+};
 
 class ImapListInputStream : public IbisInputStream {
 public:
@@ -107,6 +182,17 @@ public:
 	virtual void Close();
 
 	StringBase *ReadLiteralString(int length, int *outError);
+	StringBase *ReadToken(StringBase **line, int *position, bool splitLists, int *error);
+	ImapFetchResponse *ReadFetchResponse(int *outError);
+	StringBase *WriteFetchBody(const char *path, const char *encoding, int *downloadState,
+				   RequestBase *request, int accountId, SceUInt32 maxSize,
+				   bool capturePreview, int *error);
+	StringBase *TakePreview()
+	{
+		StringBase *p = m_preview;
+		m_preview = NULL;
+		return p;
+	}
 
 private:
 	ImapProtocol *m_protocol;
@@ -140,6 +226,11 @@ public:
 	~ImapBodyStructureTokenizer();
 
 	StringBase *NextToken();
+	ImapBodyStructurePart *ReadPart(const StringBase *media);
+	int ReadParts(IbisPointerVector<ImapBodyStructurePart> *parts, const StringBase *section,
+		      int *plainIndex, int *htmlIndex);
+	IbisPointerVector<ImapBodyStructurePart> *ReadRootParts(int *plainIndex, int *htmlIndex);
+	IbisPointerVector<ImapBodyStructurePart> *ReadBodyStructure(int *plainIndex, int *htmlIndex);
 
 private:
 	IbisPushbackInputStream *m_stream;

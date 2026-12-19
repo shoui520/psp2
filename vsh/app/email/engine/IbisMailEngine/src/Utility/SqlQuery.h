@@ -7,6 +7,18 @@ extern const char *g_sqlSelectMessageById;
 extern const char *g_sqlSelectMessageCount;
 extern const char *g_sqlUpdateMessageUid;
 extern const char *g_sqlSelectUnreadMessageCount;
+extern const char *g_sqlInsertMessageList;
+extern const char *g_sqlInsertMessagePart;
+extern const char *g_sqlUpdatePartDownloadedFlag;
+extern const char *g_sqlUpdatePartCharset;
+extern const char *g_sqlUpdateMessageFlagByUid;
+extern const char *g_sqlSelectMessageFlagByUid;
+extern const char *g_sqlUpdatePartCharsetAndDownloadedFlag;
+extern const char *g_sqlInsertReceivedUid;
+extern const char *g_sqlSelectReceivedUid;
+extern const char *g_sqlUpdateMessageList;
+extern const char *g_sqlUpdateMessageListPreview;
+extern const char *g_sqlSelectTextParts;
 
 class SqlQuery {
 public:

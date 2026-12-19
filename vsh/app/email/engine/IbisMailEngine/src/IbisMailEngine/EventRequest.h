@@ -90,6 +90,8 @@ public:
 	int GetMessageCount(SqliteDatabase *db, int accountId, int *outCount, bool deletedOnly);
 	int UpdateConsoleAccountCounts(SqliteDatabase *db);
 	int DeleteMessagesBeyondOffset(SqliteDatabase *db, int accountId, int folderId, int offset);
+	int AcquireReceiveConnection(SqliteDatabase *db, int accountId, EventListener *listener,
+				     SocketEventListener *socketListener);
 
 protected:
 	friend class SyncEventListener;

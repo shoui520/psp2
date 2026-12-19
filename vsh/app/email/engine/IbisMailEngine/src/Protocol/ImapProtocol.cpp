@@ -15,6 +15,7 @@
 #include "../Utility/Integer.h"
 #include "../Utility/List.h"
 #include "../Utility/MessageDigest.h"
+#include "../Utility/QuotedPrintableDecoder.h"
 #include "../Utility/System.h"
 extern "C" {
 #include <libkernel/libkernel.h>
@@ -3454,4 +3455,776 @@ StringBase *ImapBodyStructureTokenizer::NextToken()
 			buffer = m_buf;
 		}
 	}
+}
+
+StringBase *ImapFetchInputStream::ReadToken(StringBase **line, int *position, bool splitLists,
+					    int *error)
+{
+	*error = 0;
+	if (*line == NULL || *position < 0 || *position >= (*line)->GetLength())
+		return NULL;
+
+	const char *text = (*line)->GetString();
+	int length = (*line)->GetLength();
+	int cursor = *position;
+	IbisAutoPtr<StringBase> token(new StringBase());
+	int depth = 0;
+	int literalStart = -1;
+	bool quoted = false;
+	bool started = false;
+
+	while (cursor < length) {
+		char ch = text[cursor];
+		if (literalStart >= 0) {
+			if (ch == '}' && cursor == length - 1 && literalStart + 1 < cursor) {
+				int size = IbisInteger::ParseInt(text + literalStart, cursor - literalStart);
+				if (size > 102400) {
+					*error = 0;
+					return NULL;
+				}
+				IbisAutoPtr<StringBase> literal(ReadLiteralString(size, error));
+				if (*error < 0)
+					return NULL;
+				if (depth && !literal->StartsWith("\""))
+					token->Append("\"", -1);
+				token->Append(literal.Get());
+				if (depth && !literal->EndsWith("\""))
+					token->Append("\"", -1);
+				*position = 0;
+				(*line)->Clear();
+				IbisAutoPtr<StringBase> next(m_protocol->ReadLine(error));
+				if (*error < 0 || next.Get() == NULL)
+					return NULL;
+				(*line)->Append(next->GetString(), -1);
+				if (!depth)
+					return token.Release();
+				length = (*line)->GetLength();
+				if (length <= 0)
+					return NULL;
+				text = (*line)->GetString();
+				literalStart = -1;
+				cursor = 0;
+				continue;
+			}
+			if (ch < '0' || ch > '9') {
+				for (int i = literalStart - 1; i <= cursor; i++)
+					token->Append(text[i]);
+				literalStart = -1;
+			}
+		} else if (!started) {
+			if (ch != ' ') {
+				started = true;
+				if (ch == '{') {
+					literalStart = cursor + 1;
+				} else {
+					token->Append(ch);
+					if (ch == '(' && !splitLists)
+						depth++;
+					else if (ch == '(' || ch == ')') {
+						*position = cursor + 1;
+						return token.Release();
+					}
+					quoted = ch == '"';
+				}
+			}
+		} else if (quoted) {
+			token->Append(ch);
+			if (ch == '"')
+				quoted = false;
+		} else if (depth) {
+			if (ch == '{') {
+				literalStart = cursor + 1;
+			} else {
+				token->Append(ch);
+				if (ch == '(')
+					depth++;
+				else if (ch == ')' && --depth == 0) {
+					*position = cursor + 1;
+					return token.Release();
+				}
+				quoted = ch == '"';
+			}
+		} else if (ch == ' ' || ch == '(' || ch == ')' || ch == '{') {
+			*position = cursor + (ch == ' ');
+			return token.Release();
+		} else {
+			token->Append(ch);
+			quoted = ch == '"';
+		}
+		cursor++;
+	}
+	*position = length;
+	return token.Release();
+}
+
+ImapFetchResponse *ImapFetchInputStream::ReadFetchResponse(int *outError)
+{
+	if (!m_protocol || !m_tag || m_tag->GetLength() == 0)
+		return NULL;
+
+	int status = 0;
+	for (;;) {
+		IbisAutoPtr<StringBase> line(m_protocol->ReadLine(&status));
+		if (status < 0) {
+			*outError = status;
+			return NULL;
+		}
+		if (!line) {
+			*outError = 0;
+			return NULL;
+		}
+		if (line->StartsWith(m_tag->GetString(), 0)) {
+			if (line->IndexOf("OK", m_tag->GetLength()) >= 0) {
+				*outError = 0;
+				return NULL;
+			}
+			m_protocol->SetServerMessage(m_tag->GetString(), s_imapErrorTags, line);
+			*outError = static_cast<int>(0x80106A11u);
+			return NULL;
+		}
+		if (!m_protocol->IsUntaggedLine(line))
+			continue;
+
+		int position = 0;
+		IbisAutoPtr<StringBase> marker(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0 || !marker || !marker->Equals("*", -1)) {
+			*outError = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		IbisAutoPtr<StringBase> sequence(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0) {
+			*outError = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		if (!sequence || !sequence->IsNumeric())
+			continue;
+
+		IbisAutoPtr<StringBase> command(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0) {
+			*outError = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		if (!command || !command->EqualsIgnoreCase("FETCH", -1))
+			continue;
+
+		IbisAutoPtr<ImapFetchResponse> response(new ImapFetchResponse());
+		response->seqNum = IbisInteger::ParseInt(sequence->GetString(), -1);
+		IbisAutoPtr<StringBase> key(new StringBase());
+		int state = 0;
+		bool splitLists = true;
+		for (;;) {
+			IbisAutoPtr<StringBase> tok(ReadToken(line.GetAddress(), &position, splitLists, &status));
+			if (status < 0) {
+				*outError = status;
+				return NULL;
+			}
+			if (!tok) {
+				*outError = 0;
+				return response.Release();
+			}
+			switch (state) {
+			case 0:
+				if (!tok->Equals("(", -1))
+					return response.Release();
+				state = 1;
+				splitLists = false;
+				break;
+			case 1:
+				if (tok->Equals(")", -1))
+					return response.Release();
+				key->Clear();
+				key->Append(tok->GetString(), -1);
+				state = 2;
+				break;
+			case 2:
+				if (command->Equals(")", -1))
+					return response.Release();
+				if (key->Equals("UID", -1)) {
+					delete response->uid;
+					response->uid = tok.Release();
+				} else if (key->Equals("FLAGS", -1)) {
+					delete response->flags;
+					response->flags = tok.Release();
+				} else if (key->Equals("RFC822.HEADER", -1)) {
+					delete response->header;
+					response->header = tok.Release();
+				} else if (key->Equals("BODY", -1)) {
+					delete response->body;
+					response->body = tok.Release();
+				} else if (key->Equals("BODYSTRUCTURE", -1)) {
+					delete response->body;
+					response->body = tok.Release();
+				}
+				state = 1;
+				break;
+			default:
+				break;
+			}
+		}
+	}
+}
+
+StringBase *ImapFetchInputStream::WriteFetchBody(const char *path, const char *encoding,
+						 int *downloadState, RequestBase *, int,
+						 SceUInt32, bool capturePreview, int *error)
+{
+	if (!m_protocol || !m_tag || m_tag->GetLength() == 0)
+		return NULL;
+
+	enum {
+		kChunkSize = 0x8000,
+		kPreviewSize = 0x2000
+	};
+	IbisAutoPtr<StringBase> result(new StringBase());
+	int status = 0;
+	for (;;) {
+		IbisAutoPtr<StringBase> line(m_protocol->ReadLine(&status));
+		if (status < 0 || !line) {
+			*error = status < 0 ? status : 0;
+			return NULL;
+		}
+		if (line->StartsWith(m_tag->GetString(), 0)) {
+			if (line->IndexOf("OK", m_tag->GetLength()) >= 0) {
+				*error = 0;
+				return result.Release();
+			}
+			m_protocol->SetServerMessage(m_tag->GetString(), s_imapErrorTags, line);
+			*error = static_cast<int>(0x80106A11u);
+			return NULL;
+		}
+		if (!m_protocol->IsUntaggedLine(line))
+			continue;
+
+		int position = 0;
+		IbisAutoPtr<StringBase> marker(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0 || !marker || !marker->Equals("*", -1)) {
+			*error = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		IbisAutoPtr<StringBase> sequence(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0) {
+			*error = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		if (!sequence || !sequence->IsNumeric())
+			continue;
+
+		IbisAutoPtr<StringBase> command(ReadToken(line.GetAddress(), &position, false, &status));
+		if (status < 0) {
+			*error = static_cast<int>(0x80106A13u);
+			return NULL;
+		}
+		if (!command || !command->EqualsIgnoreCase("FETCH", -1))
+			continue;
+
+		IbisAutoPtr<StringBase> bodyPrefix(new StringBase("BODY", -1));
+		IbisAutoPtr<StringBase> opening(ReadToken(line.GetAddress(), &position, true, &status));
+		if (status < 0 || !opening) {
+			*error = status < 0 ? status : static_cast<int>(0x80106A14u);
+			return NULL;
+		}
+		if (!opening->Equals("(", -1)) {
+			*error = 0;
+			return NULL;
+		}
+		opening.Reset(NULL);
+
+		bool skipValue = false;
+		bool wroteBody = false;
+		for (;;) {
+			IbisAutoPtr<StringBase> name(ReadToken(line.GetAddress(), &position, false, &status));
+			if (status < 0 || !name) {
+				*error = status < 0 ? status : static_cast<int>(0x80106A14u);
+				return NULL;
+			}
+			if (name->Equals(")", -1)) {
+				*error = 0;
+				if (!wroteBody)
+					return NULL;
+				break;
+			}
+			if (skipValue) {
+				skipValue = false;
+				continue;
+			}
+
+			IbisAutoPtr<StringBase> bodyName(name->ToUpperCase());
+			if (!bodyName->StartsWith(bodyPrefix->GetString(), 0)) {
+				skipValue = true;
+				continue;
+			}
+
+			IbisFile *file = new IbisFile(path, false);
+			IbisAutoPtr<BufferedOutputStream> output(
+				new BufferedOutputStream(new FileOutputStream(file, true), true));
+			const SceUInt32 existingSize = static_cast<SceUInt32>(file->GetTotalSize());
+			const int end = line->GetLength() - 1;
+			IbisAutoPtr<StringBase> literalSize;
+			if (position < end - 1 && line->CharAt(position) == '{' && line->CharAt(end) == '}')
+				literalSize.Reset(line->Substring(position + 1, end));
+
+			const bool literal = literalSize && literalSize->IsNumeric();
+			int literalLength = 0;
+			IbisAutoPtr<StringBase> value;
+			if (literal) {
+				literalLength = IbisInteger::ParseInt(literalSize->GetString(), -1);
+			} else {
+				literalSize.Reset(NULL);
+				value.Reset(ReadToken(line.GetAddress(), &position, false, &status));
+				if (value && value->GetLength() > 1 && value->CharAt(0) == '"' &&
+				    value->CharAt(value->GetLength() - 1) == '"')
+					value->Clear();
+				if (status < 0 || !value) {
+					output->Close();
+					*error = status < 0 ? status : 0;
+					return NULL;
+				}
+			}
+
+			const bool base64 = email_strcasecmp(encoding, "BASE64") == 0;
+			const bool quotedPrintable = !base64 &&
+				email_strcasecmp(encoding, "QUOTED-PRINTABLE") == 0;
+			IbisAutoPtr<IbisPushbackInputStream> encoded;
+			IbisAutoPtr<IbisInputStream> input;
+			if (literal) {
+				if (base64 || quotedPrintable) {
+					encoded.Reset(new BufferedInputStream(
+						new ImapLiteralInputStream(m_protocol, literalLength),
+						base64 ? 5 : 2, true));
+				} else {
+					input.Reset(new ImapLiteralInputStream(m_protocol, literalLength));
+				}
+			} else {
+				encoded.Reset(new ByteArrayInputStream(value->GetString(), 0,
+								       value->GetLength(), false));
+			}
+
+			if (base64) {
+				IbisAutoPtr<Base64Decoder> decoder(new Base64Decoder(encoded));
+				input.Reset(decoder->GetInputStream());
+			} else if (quotedPrintable) {
+				IbisAutoPtr<QuotedPrintableDecoder> decoder(new QuotedPrintableDecoder(encoded));
+				input.Reset(decoder->GetInputStream(false));
+			} else if (!literal) {
+				input.Reset(encoded.Release());
+			}
+
+			char *chunk = static_cast<char *>(emailMalloc(kChunkSize));
+			char *preview = NULL;
+			if (literal && capturePreview) {
+				preview = new char[kPreviewSize];
+				email_memset(preview, 0, kPreviewSize);
+			}
+			int previewLength = 0;
+			int totalWritten = 0;
+			int writeError = 0;
+			bool truncated = false;
+			for (;;) {
+				int count = input->Read(chunk, 0, kChunkSize);
+				if (count <= 0 || (literal && totalWritten >= literalLength))
+					break;
+				if (truncated)
+					continue;
+				if (literal && count > literalLength - totalWritten)
+					count = literalLength - totalWritten;
+				const int available = static_cast<int>(g_env.m_maxCacheSize -
+					static_cast<SceUInt32>(totalWritten) - (literal ? existingSize : 0));
+				if (count > available) {
+					truncated = true;
+					count = available;
+				}
+				if (count <= 0)
+					continue;
+
+				int written = 0;
+				while (written < count) {
+					const int bytes = output->Write(chunk, written, count - written);
+					if (bytes < 0) {
+						writeError = bytes;
+						break;
+					}
+					written += bytes;
+					totalWritten += bytes;
+				}
+				if (writeError < 0)
+					break;
+				if (preview && previewLength < kPreviewSize) {
+					if (count > kPreviewSize - previewLength)
+						count = kPreviewSize - previewLength;
+					email_memcpy(&preview[previewLength], chunk, count);
+					previewLength += count;
+				}
+			}
+			emailFree(chunk);
+			output->Close();
+			if (writeError < 0) {
+				delete[] preview;
+				*error = writeError;
+				return NULL;
+			}
+
+			*downloadState = truncated ? -1 : 1;
+			if (capturePreview) {
+				if (literal) {
+					delete m_preview;
+					m_preview = new StringBase(preview, previewLength);
+					delete[] preview;
+				} else if (value->GetLength() > kPreviewSize) {
+					m_preview = value->Substring(0, kPreviewSize);
+				} else {
+					m_preview = new StringBase(value->GetString(), -1);
+				}
+			}
+			result->Clear();
+			result->Append(bodyName->GetString(), -1);
+			if (literal) {
+				line.Reset(m_protocol->ReadLine(&status));
+				position = 0;
+			}
+			wroteBody = true;
+		}
+	}
+}
+
+ImapBodyStructurePart::ImapBodyStructurePart()
+	: mediaType(Other)
+	, subtype(OtherSubtype)
+	, mimeType(NULL)
+	, parameters(NULL)
+	, contentId(NULL)
+	, description(NULL)
+	, encoding(NULL)
+	, octets(0)
+	, lines(0)
+	, flags(0)
+	, section(NULL)
+	, partType(0)
+	, fileName(NULL)
+	, filePath(NULL)
+{
+}
+
+ImapBodyStructurePart::~ImapBodyStructurePart()
+{
+	if (mimeType) {
+		delete mimeType;
+		mimeType = NULL;
+	}
+	if (parameters) {
+		delete parameters;
+		parameters = NULL;
+	}
+	if (contentId) {
+		delete contentId;
+		contentId = NULL;
+	}
+	if (description) {
+		delete description;
+		description = NULL;
+	}
+	if (encoding) {
+		delete encoding;
+		encoding = NULL;
+	}
+	if (section) {
+		delete section;
+		section = NULL;
+	}
+	if (fileName) {
+		delete fileName;
+		fileName = NULL;
+	}
+	if (filePath) {
+		delete filePath;
+		filePath = NULL;
+	}
+}
+
+ImapBodyStructurePart *ImapBodyStructureTokenizer::ReadPart(const StringBase *media)
+{
+	enum ParseState {
+		Subtype = 101,
+		Parameters,
+		ContentId,
+		Description,
+		Encoding,
+		Octets,
+		Lines,
+		Envelope,
+		Md5,
+		Disposition,
+		Language,
+		Location,
+		Extensions,
+		ParameterName = 1021,
+		ParameterValue,
+	};
+	ImapBodyStructurePart *part = new ImapBodyStructurePart();
+	part->parameters = new IbisHashtable<StringBase, StringBase>();
+	if (media->EqualsIgnoreCase("TEXT") || media->EqualsIgnoreCase("NIL"))
+		part->mediaType = ImapBodyStructurePart::Text;
+	else if (media->EqualsIgnoreCase("IMAGE"))
+		part->mediaType = ImapBodyStructurePart::Image;
+	else if (media->EqualsIgnoreCase("MESSAGE"))
+		part->mediaType = ImapBodyStructurePart::Message;
+	else
+		part->mediaType = ImapBodyStructurePart::Other;
+	part->mimeType = media ? media->ToUpperCase() : new StringBase();
+
+	IbisAutoPtr<StringBase> parameterName(new StringBase());
+	ParseState state = Subtype;
+	for (;;) {
+		IbisAutoPtr<StringBase> token(NextToken());
+		if (!token || token->GetLength() <= 0)
+			break;
+		switch (state) {
+		case Subtype: {
+			if (token->EqualsIgnoreCase("PLAIN") || token->EqualsIgnoreCase("NIL"))
+				part->subtype = ImapBodyStructurePart::Plain;
+			else if (token->EqualsIgnoreCase("HTML"))
+				part->subtype = ImapBodyStructurePart::Html;
+			else if (token->EqualsIgnoreCase("RFC822"))
+				part->subtype = ImapBodyStructurePart::Rfc822;
+			else if (token->EqualsIgnoreCase("GIF"))
+				part->subtype = ImapBodyStructurePart::Gif;
+			else if (token->EqualsIgnoreCase("JPEG") || token->EqualsIgnoreCase("JPG"))
+				part->subtype = ImapBodyStructurePart::Jpeg;
+			else
+				part->subtype = token->EqualsIgnoreCase("PNG") ?
+					ImapBodyStructurePart::Png : ImapBodyStructurePart::OtherSubtype;
+			part->mimeType->Append("/", -1);
+			IbisAutoPtr<StringBase> uppercase(token->ToUpperCase());
+			part->mimeType->Append(uppercase->GetString(), -1);
+			state = Parameters;
+			break;
+		}
+		case Parameters:
+			state = token->Equals("(") ? ParameterName : ContentId;
+			break;
+		case ParameterName:
+			if (token->Equals(")")) {
+				state = ContentId;
+			} else {
+				parameterName->Clear();
+				IbisAutoPtr<StringBase> uppercase(token->ToUpperCase());
+				parameterName->Append(uppercase->GetString(), -1);
+				state = ParameterValue;
+			}
+			break;
+		case ParameterValue:
+			part->parameters->Put(parameterName->Trim(), token.Release());
+			state = ParameterName;
+			break;
+		case ContentId:
+			if (!token->EqualsIgnoreCase("NIL"))
+				part->contentId = token.Release();
+			state = Description;
+			break;
+		case Description:
+			if (!token->EqualsIgnoreCase("NIL"))
+				part->description = token.Release();
+			state = Encoding;
+			break;
+		case Encoding:
+			part->encoding = token->EqualsIgnoreCase("NIL") ? new StringBase("7BIT", -1) :
+									  token->ToUpperCase();
+			state = Octets;
+			break;
+		case Octets:
+			part->octets = token->EqualsIgnoreCase("NIL") ? 0 : IbisInteger::ParseInt(token->GetString());
+			if (part->mediaType == ImapBodyStructurePart::Text)
+				state = Lines;
+			else if (part->mediaType == ImapBodyStructurePart::Message &&
+				 part->subtype == ImapBodyStructurePart::Rfc822)
+				state = Envelope;
+			else
+				state = Md5;
+			break;
+		case Lines:
+			part->lines = token->EqualsIgnoreCase("NIL") ? 0 : IbisInteger::ParseInt(token->GetString());
+			state = Md5;
+			break;
+		case Envelope: {
+			if (token->Equals(")"))
+				return part;
+			int depth = 1;
+			do {
+				IbisAutoPtr<StringBase> entry(NextToken());
+				if (!entry || entry->GetLength() <= 0)
+					return part;
+				if (entry->Equals("("))
+					++depth;
+				else if (entry->Equals(")"))
+					--depth;
+			} while (depth > 0);
+			IbisAutoPtr<StringBase> next(NextToken());
+			state = next->Equals("(") ? Envelope : Md5;
+			break;
+		}
+		case Md5:
+			if (token->Equals(")"))
+				return part;
+			state = Disposition;
+			break;
+		case Disposition:
+			if (token->Equals(")"))
+				return part;
+			if (token->Equals("(")) {
+				int depth = 1;
+				bool readValue = false;
+				do {
+					IbisAutoPtr<StringBase> entry(NextToken());
+					if (!entry || entry->GetLength() <= 0)
+						return part;
+					if (entry->Equals("(")) {
+						++depth;
+						readValue = false;
+					} else if (entry->Equals(")")) {
+						--depth;
+						readValue = false;
+					} else if (readValue) {
+						part->parameters->Put(parameterName->Trim(), entry.Release());
+						readValue = false;
+					} else {
+						parameterName->Clear();
+						IbisAutoPtr<StringBase> uppercase(entry->ToUpperCase());
+						parameterName->Append(uppercase->GetString(), -1);
+						readValue = true;
+					}
+				} while (depth > 0);
+			} else {
+				token->EqualsIgnoreCase("NIL");
+			}
+			state = Language;
+			break;
+		case Language:
+		case Location:
+		case Extensions:
+			if (token->Equals(")"))
+				return part;
+			if (state == Language)
+				state = Location;
+			else
+				state = Extensions;
+			break;
+		}
+	}
+	return part;
+}
+
+int ImapBodyStructureTokenizer::ReadParts(IbisPointerVector<ImapBodyStructurePart> *parts,
+					  const StringBase *section, int *plainIndex, int *htmlIndex)
+{
+	int alternativeStart = -1;
+	int childNumber = 1;
+	bool multipart = false;
+	for (;;) {
+		IbisAutoPtr<StringBase> token(NextToken());
+		if (!token || token->GetLength() <= 0)
+			return 0;
+		IbisAutoPtr<StringBase> type(token->ToUpperCase());
+		token.Reset(NULL);
+		if (type->Equals(")"))
+			return 0;
+
+		if (type->Equals("(")) {
+			if (!multipart) {
+				multipart = true;
+				alternativeStart = parts->GetCount();
+			}
+			IbisAutoPtr<StringBase> childSection(new StringBase());
+			IbisAutoPtr<StringBase> child(StringBase::ValueOf(childNumber));
+			if (section && section->GetLength() > 0) {
+				childSection->Append(section->GetString(), -1);
+				childSection->Append(".", -1);
+			}
+			childSection->Append(child.Get());
+			int ret = ReadParts(parts, childSection.Get(), plainIndex, htmlIndex);
+			if (ret < 0)
+				return ret;
+			++childNumber;
+			continue;
+		}
+
+		if (!multipart) {
+			ImapBodyStructurePart *part = ReadPart(type.Get());
+			if (!part)
+				return 0;
+			if (*plainIndex == -1 && *htmlIndex == -1 &&
+			    part->mediaType == ImapBodyStructurePart::Text) {
+				if (part->subtype == ImapBodyStructurePart::Plain)
+					*plainIndex = parts->GetCount();
+				else if (part->subtype == ImapBodyStructurePart::Html)
+					*htmlIndex = parts->GetCount();
+			}
+			part->section = new StringBase();
+			if (section && section->GetLength() > 0) {
+				part->section->Append(section->GetString(), -1);
+			} else {
+				IbisAutoPtr<StringBase> index(StringBase::ValueOf(childNumber));
+				part->section->Append(index.Get());
+			}
+			parts->InsertAt(parts->GetCount(), part);
+			return 0;
+		}
+
+		if (type->EqualsIgnoreCase("ALTERNATIVE")) {
+			if (alternativeStart > *htmlIndex) {
+				if (alternativeStart <= *plainIndex) {
+					for (int i = alternativeStart; i < parts->GetCount(); ++i) {
+						if (parts->GetAt(i)->mediaType == ImapBodyStructurePart::Text &&
+						    parts->GetAt(i)->subtype == ImapBodyStructurePart::Html)
+							*htmlIndex = i;
+						parts->GetAt(i)->flags |= 1u;
+					}
+				}
+			} else {
+				for (int i = alternativeStart; i < parts->GetCount(); ++i) {
+					if (parts->GetAt(i)->mediaType == ImapBodyStructurePart::Text &&
+					    parts->GetAt(i)->subtype == ImapBodyStructurePart::Plain)
+						*plainIndex = i;
+					parts->GetAt(i)->flags |= 1u;
+				}
+			}
+		}
+
+		bool firstExtension = true;
+		for (;;) {
+			IbisAutoPtr<StringBase> extension(NextToken());
+			if (!extension || extension->GetLength() <= 0 || extension->Equals(")"))
+				return 0;
+			if (firstExtension && extension->Equals("(")) {
+				int depth = 1;
+				do {
+					IbisAutoPtr<StringBase> entry(NextToken());
+					if (!entry || entry->GetLength() <= 0)
+						return -1;
+					if (entry->Equals("("))
+						++depth;
+					else if (entry->Equals(")"))
+						--depth;
+				} while (depth > 0);
+			}
+			firstExtension = false;
+		}
+	}
+}
+
+IbisPointerVector<ImapBodyStructurePart> *ImapBodyStructureTokenizer::ReadRootParts(
+	int *plainIndex, int *htmlIndex)
+{
+	IbisAutoPtr<IbisPointerVector<ImapBodyStructurePart> > parts(
+		new IbisPointerVector<ImapBodyStructurePart>(false, true));
+	IbisAutoPtr<StringBase> opening(NextToken());
+	if (!opening->Equals("("))
+		return NULL;
+	if (ReadParts(parts.Get(), NULL, plainIndex, htmlIndex) < 0)
+		return NULL;
+	return parts.Release();
+}
+
+IbisPointerVector<ImapBodyStructurePart> *ImapBodyStructureTokenizer::ReadBodyStructure(
+	int *plainIndex, int *htmlIndex)
+{
+	return ReadRootParts(plainIndex, htmlIndex);
 }

@@ -2,6 +2,7 @@
 #include "EmailConsoleInfo.h"
 #include "EventResultBase.h"
 #include "WorkerThread.h"
+#include "TaskThread.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
 #include "../Utility/AutoPtr.h"
@@ -777,5 +778,15 @@ int EventRequest::UpdateConsoleAccountCounts(SqliteDatabase *db)
 	m_consoleInfo->AddAccountCounts(pop3Count, imapCount, gmailCount, yahooCount);
 	stmt->Close();
 	db->Unlock();
+	return ret;
+}
+
+int EventRequest::AcquireReceiveConnection(SqliteDatabase *db, int accountId, EventListener *listener,
+					   SocketEventListener *socketListener)
+{
+	int ret = RequestBase::AcquireReceiveConnection(db, accountId, m_eventId, listener,
+							socketListener);
+	if (ret == 0)
+		g_env.m_worker->GetTaskThread()->Start();
 	return ret;
 }

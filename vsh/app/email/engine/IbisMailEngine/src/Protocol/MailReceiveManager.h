@@ -3,6 +3,12 @@
 #include "../Utility/Object.h"
 #include "ProtocolBase.h"
 
+class ImapFetchInputStream;
+class ImapSelectResult;
+class ImapStatusResult;
+class Pop3UidlInputStream;
+class ProtocolInputStream;
+class ReceiveClientBase;
 class SocketEventListener;
 class StringBase;
 
@@ -16,6 +22,16 @@ public:
 	int Connect(int accountId, const char *host, int protocolType, int port, const char *user,
 		    const char *password, const char *pathPrefix, int useSsl, int useStartTls,
 		    int authType, SocketEventListener *listener);
+
+	ReceiveClientBase *CreateReceiveClient(int accountId, int callbackContext, int *outError);
+	ImapStatusResult *GetImapFolderStatus(int accountId, const char *mailbox, const char *items, int *outError);
+	ImapSelectResult *SelectImapFolder(int accountId, const char *mailbox, int *outError);
+	ImapFetchInputStream *Fetch(int accountId, const char *mailbox, const char *seqSet,
+				    const char *items, int *outError);
+	ImapFetchInputStream *UidFetch(int accountId, const char *mailbox, const char *uidSet,
+				       const char *items, int *outError);
+	int Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream **outStream);
+	int Pop3Retr(int accountId, int msgNum, ProtocolInputStream **outStream);
 
 	int GetAccountId() const { return m_accountId; }
 	int GetProtocolType() const { return m_protocolType; }

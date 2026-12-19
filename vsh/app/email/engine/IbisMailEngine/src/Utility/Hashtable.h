@@ -291,7 +291,7 @@ public:
 		Put(new StringBase(key, -1), value);
 	}
 
-	V *Get(const K *key) const
+	__attribute__((always_inline)) inline V *Get(const K *key) const
 	{
 		static const int kPrimes[25] = {
 			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,

@@ -6,7 +6,7 @@ public:
 	virtual ~IbisObject() = 0;
 	virtual bool Equals(const IbisObject *other) const;
 
-private:
+protected:
 	friend class IbisInteger;
 	friend class StringBase;
 	enum { IntegerType = 1, StringType = 2 };

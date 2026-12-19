@@ -1,4 +1,5 @@
 #include "MimeHeaderParser.h"
+#include "ReceiveClientBase.h"
 
 #include "../IbisMailEngine/PRXMain.h"
 
@@ -273,5 +274,82 @@ MimeHeaderParams *MimeHeaderParser::ParseHeaderParams(const StringBase *headerVa
 
 	if (upper)
 		delete upper;
+	return result;
+}
+
+MimeContentType *MimeHeaderParser::ParseContentType(const StringBase *headerValue)
+{
+	MimeContentType *result = new MimeContentType();
+	StringBase *upper = headerValue->ToUpperCase();
+	const char *str = upper->GetString();
+	int len = upper->GetLength();
+
+	int semi = upper->IndexOf(";", 0);
+	result->type = new StringBase(str, semi < 0 ? len : semi);
+	if (semi < 0) {
+		delete upper;
+		return result;
+	}
+
+	int pos = semi + 1;
+	for (;;) {
+		while (str[pos] == ' ' || str[pos] == '\t' || str[pos] == '\r' || str[pos] == '\n')
+			++pos;
+		int eq = upper->IndexOf("=", pos);
+		if (eq < 0)
+			break;
+
+		StringBase *rawKey = new StringBase(str + pos, eq - pos);
+		StringBase *key = rawKey->Trim();
+		delete rawKey;
+
+		int valStart = eq + 1;
+		while (str[valStart] == ' ' || str[valStart] == '\t' ||
+		       str[valStart] == '\r' || str[valStart] == '\n')
+			++valStart;
+
+		int valEnd;
+		if (str[valStart] == '"') {
+			++valStart;
+			valEnd = upper->IndexOf("\"", valStart);
+			if (valEnd < 0) {
+				delete key;
+				break;
+			}
+		} else {
+			valEnd = upper->IndexOf(";", valStart);
+			if (valEnd < 0)
+				valEnd = len;
+			while (valEnd > valStart &&
+			       (str[valEnd - 1] == ' ' || str[valEnd - 1] == '\t' ||
+				str[valEnd - 1] == '\r' || str[valEnd - 1] == '\n'))
+				--valEnd;
+		}
+
+		StringBase *rawVal = new StringBase(headerValue->GetString() + valStart, valEnd - valStart);
+		StringBase *val = rawVal->Trim();
+		delete rawVal;
+
+		if (email_strcasecmp(key->GetString(), "CHARSET") == 0) {
+			result->charset = val;
+			val = NULL;
+		}
+		if (email_strcasecmp(key->GetString(), "NAME") == 0) {
+			result->name = ReceiveClientBase::DecodeHeaderString(val);
+		}
+		if (email_strcasecmp(key->GetString(), "BOUNDARY") == 0) {
+			result->boundary = val;
+			val = NULL;
+		}
+
+		int nextSemi = upper->IndexOf(";", valEnd);
+		delete val;
+		delete key;
+		if (nextSemi < 0)
+			break;
+		pos = nextSemi + 1;
+	}
+
+	delete upper;
 	return result;
 }

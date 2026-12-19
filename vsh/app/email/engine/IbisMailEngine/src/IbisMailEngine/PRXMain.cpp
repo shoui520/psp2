@@ -38,6 +38,7 @@
 #include "RequestMoreMessageListSearch2.h"
 #include "RequestMessageMove.h"
 #include "RequestMessageMoveTrash.h"
+#include "RequestMessagePartFileDownloadImap.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -1275,4 +1276,22 @@ extern "C" EventResultBase *SceEmailEngine_C061ED3C(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_CC9FBA67(void *context, int sequenceId, int accountId,
+						   int folderId, int messageId, int partIndex)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 1267, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2635);
+	RequestMessagePartFileDownloadImap *request = new RequestMessagePartFileDownloadImap(sequenceId);
+	request->m_accountId = accountId;
+	request->m_folderId = folderId;
+	request->m_messageId = messageId;
+	request->m_partIndex = partIndex;
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1267, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2651);
+	return NULL;
 }

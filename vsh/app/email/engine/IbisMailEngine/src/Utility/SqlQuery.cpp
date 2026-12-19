@@ -925,3 +925,39 @@ const char *g_sqlUpdateMessageUid =
 
 const char *g_sqlSelectUnreadMessageCount =
 	" SELECT COUNT(`AccountID`) FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID  AND `FolderID` = :FolderID  AND 0 = `Flag` & 1; ";
+
+const char *g_sqlInsertMessageList =
+	" INSERT INTO `DT_MESSAGE_LIST`(    `AccountID`,`FolderID`,`MessageUID`,`MessageIDHeader`,`From`,`OriginalFrom`,`To`,   `OriginalTo`,`Cc`,`OriginalCc`,`Bcc`,`OriginalBcc`,`ReplyTo`,`OriginalReplyTo`,`InReplyTo`,   `References`,`Subject`,`OriginalSubject`,`SentDate`,`ReceiveDate`,`Priority`,`PreviewBody`,`AttachmentCount`,   `Flag`, `DownloadedFlag`)  VALUES(    :AccountID, :FolderID, :MessageUID, :MessageIDHeader, :From, :OriginalFrom, :To,    :OriginalTo, :Cc, :OriginalCc, :Bcc, :OriginalBcc, :ReplyTo, :OriginalReplyTo, :InReplyTo,    :References, :Subject, :OriginalSubject, :SentDate, :ReceiveDate, :Priority, :PreviewBody, :AttachmentCount,    :Flag, :DownloadedFlag); ";
+
+const char *g_sqlInsertMessagePart =
+	" INSERT INTO `DT_MESSAGE_PART`(    `AccountID`,`FolderID`,`MessageID`,`PartIndex`,`Type`,`OriginalHeader`,    `MimeType`,`Charset`,`Encoding`,`FileName`,`CID`,`Section`,`FilePath`,`DownloadedFlag`)  VALUES(    :AccountID, :FolderID, :MessageID, :PartIndex, :Type, :OriginalHeader,    :MimeType, :Charset, :Encoding, :FileName, :CID, :Section, :FilePath, :DownloadedFlag); ";
+
+const char *g_sqlUpdatePartDownloadedFlag =
+	" UPDATE `DT_MESSAGE_PART` SET    `DownloadedFlag` = :DownloadedFlag  WHERE `AccountID` = :AccountID    AND `MessageID` = :MessageID    AND `PartIndex` = :PartIndex; ";
+
+const char *g_sqlUpdatePartCharset =
+	" UPDATE `DT_MESSAGE_PART` SET    `Charset` = :Charset  WHERE `AccountID` = :AccountID    AND `MessageID` = :MessageID    AND `PartIndex` = :PartIndex; ";
+
+const char *g_sqlUpdateMessageFlagByUid =
+	" UPDATE `DT_MESSAGE_LIST` SET `Flag` = :Flag  WHERE `AccountID` = :AccountID  AND `FolderID` = :FolderID    AND `MessageUID` = :MessageUID; ";
+
+const char *g_sqlSelectMessageFlagByUid =
+	" SELECT `Flag`,`MessageID` FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID  AND `FolderID` = :FolderID    AND `MessageUID` = :MessageUID; ";
+
+const char *g_sqlUpdatePartCharsetAndDownloadedFlag =
+	" UPDATE `DT_MESSAGE_PART` SET  `Charset` = :Charset,  `DownloadedFlag` = :DownloadedFlag  WHERE `AccountID` = :AccountID    AND `MessageID` = :MessageID    AND `PartIndex` = :PartIndex; ";
+
+const char *g_sqlInsertReceivedUid =
+	" INSERT INTO `DT_RECEIVED_UID_LIST`(    `AccountID`,`FolderID`,`MessageUID`,`MessageID`) VALUES(    :AccountID, :FolderID, :MessageUID, :MessageID); ";
+
+const char *g_sqlSelectReceivedUid =
+	" SELECT `MessageID` FROM `DT_RECEIVED_UID_LIST`  WHERE `AccountID` = :AccountID    AND `MessageUID` = :MessageUID; ";
+
+const char *g_sqlUpdateMessageList =
+	" UPDATE `DT_MESSAGE_LIST` SET   `MessageUID` = :MessageUID,    `MessageIDHeader` = :MessageIDHeader,    `From` = :From,    `OriginalFrom` = :OriginalFrom,    `To` = :To,    `OriginalTo` = :OriginalTo,    `Cc` = :Cc,    `OriginalCc` = :OriginalCc,    `Bcc` = :Bcc,    `OriginalBcc` = :OriginalBcc,    `ReplyTo` = :ReplyTo,    `OriginalReplyTo` = :OriginalReplyTo,    `InReplyTo` = :InReplyTo,    `References` = :References,    `Subject` = :Subject,    `OriginalSubject` = :OriginalSubject,    `SentDate` = :SentDate,    `ReceiveDate` = :ReceiveDate,    `Priority` = :Priority,    `PreviewBody` = :PreviewBody,    `AttachmentCount` = :AttachmentCount,    `Flag` = (`Flag` & :KeepFlagMask),    `DownloadedFlag` = :DownloadedFlag  WHERE `AccountID` = :AccountID    AND `FolderID` = :FolderID    AND `MessageID` = :MessageID; ";
+
+const char *g_sqlUpdateMessageListPreview =
+	" UPDATE `DT_MESSAGE_LIST` SET    `PreviewBody` = :PreviewBody,    `Subject` = :Subject,    `From` = :From,    `To` = :To,    `Cc` = :Cc,    `Bcc` = :Bcc,    `ReplyTo` = :ReplyTo,    `AttachmentCount` = (      SELECT COUNT(`PartIndex`) FROM `DT_MESSAGE_PART`      WHERE `Type` = 2 AND `AccountID` = :AccountID         AND `MessageID` = :MessageID     )  WHERE `AccountID` = :AccountID    AND `MessageID` = :MessageID; ";
+
+const char *g_sqlSelectTextParts =
+	" SELECT `PartIndex`, `FilePath`, UPPER(`Charset`) FROM `DT_MESSAGE_PART`  WHERE `Type` = 0    AND `AccountID` = :AccountID    AND `MessageID` = :MessageID; ";

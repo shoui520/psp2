@@ -1,5 +1,7 @@
 #include "MailReceiveManager.h"
+#include "IMAPMailDownloadManager.h"
 #include "ImapProtocol.h"
+#include "POPMailDownloadManager.h"
 #include "Pop3Protocol.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Mutex.h"
@@ -112,4 +114,138 @@ int MailReceiveManager::Connect(int accountId, const char *host, int protocolTyp
 	m_accountId = accountId;
 	m_protocolType = protocolType;
 	return 0;
+}
+
+ReceiveClientBase *MailReceiveManager::CreateReceiveClient(int accountId, int callbackContext,
+							   int *outError)
+{
+	ReceiveClientBase *client = NULL;
+	{
+		IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+		if (accountId != m_accountId) {
+			*outError = static_cast<int>(0x80106A10u);
+			return NULL;
+		}
+		switch (m_protocolType) {
+		case 0:
+			client = new IMAPMailDownloadManager(this);
+			break;
+		case 1:
+			client = new POPMailDownloadManager(this);
+			break;
+		case -1:
+			*outError = static_cast<int>(0x80106A03u);
+			return NULL;
+		default:
+			break;
+		}
+	}
+	if (client) {
+		*outError = 0;
+		client->SetCallbackContext(callbackContext);
+	} else {
+		*outError = static_cast<int>(0x80106A04u);
+	}
+	return client;
+}
+
+ImapStatusResult *MailReceiveManager::GetImapFolderStatus(int accountId, const char *mailbox,
+							  const char *items, int *outError)
+{
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	ImapStatusResult *result =
+		static_cast<ImapProtocol *>(m_protocol)->Status(mailbox, items, outError, false);
+	SaveServerMessage();
+	return result;
+}
+
+ImapSelectResult *MailReceiveManager::SelectImapFolder(int accountId, const char *mailbox,
+						       int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->Select(mailbox, outError, false);
+}
+
+ImapFetchInputStream *MailReceiveManager::Fetch(int accountId, const char *mailbox,
+						const char *seqSet, const char *items,
+						int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->Fetch(mailbox, seqSet, items, outError);
+}
+
+ImapFetchInputStream *MailReceiveManager::UidFetch(int accountId, const char *mailbox,
+						   const char *uidSet, const char *items,
+						   int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->UidFetch(mailbox, uidSet, items, outError);
+}
+
+int MailReceiveManager::Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream **outStream)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType == 1)
+		return static_cast<Pop3Protocol *>(m_protocol)->Uidl(msgNum, outStream);
+	return static_cast<int>(0x80106A03u);
+}
+
+int MailReceiveManager::Pop3Retr(int accountId, int msgNum, ProtocolInputStream **outStream)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType == 1)
+		return static_cast<Pop3Protocol *>(m_protocol)->Retr(msgNum, outStream);
+	return static_cast<int>(0x80106A03u);
 }
