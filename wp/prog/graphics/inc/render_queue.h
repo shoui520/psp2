@@ -61,3 +61,11 @@ sce::Vectormath::Simd::Aos::Vector4
 wpPosePartTransformCenter(const WpPosePart *part,
 			  const sce::Vectormath::Simd::Aos::Matrix4 *viewProj);
 void wpUploadPosePalette(GxmCmdBuffer *buffer, WpModelPose *pose);
+
+struct WpFrustum {
+	sce::Vectormath::Simd::Aos::Vector4 m_planes[6];
+
+	WpFrustum(sce::Vectormath::Simd::Aos::Matrix4 mvp);
+	sce::Vectormath::Simd::boolInVec
+	containsSphere(const sce::Vectormath::Simd::Aos::Vector4 &sphere) const;
+};

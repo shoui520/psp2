@@ -241,3 +241,60 @@ void wpUploadPosePalette(GxmCmdBuffer *buffer, WpModelPose *pose)
 	wpModelPoseWriteSkinMatrices(pose,
 				     reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(dst));
 }
+
+static inline sce::Vectormath::Simd::Aos::Vector4
+wpNormalizePlane(const sce::Vectormath::Simd::Aos::Vector4 &plane)
+{
+	sce::Vectormath::Simd::floatInVec lenSq =
+		sce::Vectormath::Simd::Aos::lengthSqr(plane.getXYZ());
+	sce::Vectormath::Simd::floatInVec zero(0.0f);
+	sce::Vectormath::Simd::boolInVec valid = lenSq > zero;
+	sce::Vectormath::Simd::floatInVec len =
+		sce::Vectormath::Simd::select(
+			sce::Vectormath::Simd::floatInVec(0.0f),
+			sce::Vectormath::Simd::Aos::length(plane.getXYZ()), valid);
+	return plane / len;
+}
+
+WpFrustum::WpFrustum(sce::Vectormath::Simd::Aos::Matrix4 mvp)
+{
+	sce::Vectormath::Simd::Aos::Matrix4 transposed =
+		sce::Vectormath::Simd::Aos::transpose(mvp);
+	sce::Vectormath::Simd::Aos::Vector4 row0 = transposed.getCol0();
+	sce::Vectormath::Simd::Aos::Vector4 row1 = transposed.getCol1();
+	sce::Vectormath::Simd::Aos::Vector4 row2 = transposed.getCol2();
+	sce::Vectormath::Simd::Aos::Vector4 row3 = transposed.getCol3();
+
+	m_planes[0] = wpNormalizePlane(row3 - row0);
+	m_planes[1] = wpNormalizePlane(row3 + row0);
+	m_planes[2] = wpNormalizePlane(row3 - row1);
+	m_planes[3] = wpNormalizePlane(row3 + row1);
+	m_planes[4] = wpNormalizePlane(row3 - row2);
+	m_planes[5] = wpNormalizePlane(row3 + row2);
+}
+
+sce::Vectormath::Simd::boolInVec
+WpFrustum::containsSphere(const sce::Vectormath::Simd::Aos::Vector4 &sphere) const
+{
+	sce::Vectormath::Simd::Aos::Vector3 center = sphere.getXYZ();
+	sce::Vectormath::Simd::floatInVec negRadius = -sphere.getW();
+	sce::Vectormath::Simd::boolInVec insideRight =
+		sce::Vectormath::Simd::Aos::dot(m_planes[0].getXYZ(), center) >=
+		(negRadius - m_planes[0].getW());
+	sce::Vectormath::Simd::boolInVec insideLeft =
+		sce::Vectormath::Simd::Aos::dot(m_planes[1].getXYZ(), center) >=
+		(negRadius - m_planes[1].getW());
+	sce::Vectormath::Simd::boolInVec insideTop =
+		sce::Vectormath::Simd::Aos::dot(m_planes[2].getXYZ(), center) >=
+		(negRadius - m_planes[2].getW());
+	sce::Vectormath::Simd::boolInVec insideBottom =
+		sce::Vectormath::Simd::Aos::dot(m_planes[3].getXYZ(), center) >=
+		(negRadius - m_planes[3].getW());
+	sce::Vectormath::Simd::boolInVec insideFar =
+		sce::Vectormath::Simd::Aos::dot(m_planes[4].getXYZ(), center) >=
+		(negRadius - m_planes[4].getW());
+	sce::Vectormath::Simd::boolInVec insideNear =
+		sce::Vectormath::Simd::Aos::dot(m_planes[5].getXYZ(), center) >=
+		(negRadius - m_planes[5].getW());
+	return insideRight & insideLeft & insideTop & insideBottom & insideFar & insideNear;
+}
