@@ -332,3 +332,39 @@ int MailReceiveManager::Pop3Retr(int accountId, int msgNum, ProtocolInputStream 
 		return static_cast<Pop3Protocol *>(m_protocol)->Retr(msgNum, outStream);
 	return static_cast<int>(0x80106A03u);
 }
+
+ImapListInputStream *MailReceiveManager::ImapList(int accountId, const char *reference, int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->List(reference, outError);
+}
+
+void MailReceiveManager::GetImapFolderStatusList(int accountId, IbisPointerVector<EmailFolder> *folders,
+						 const char *items, int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return;
+	}
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return;
+	}
+	static_cast<ImapProtocol *>(m_protocol)->Status(folders, items, outError, false);
+}

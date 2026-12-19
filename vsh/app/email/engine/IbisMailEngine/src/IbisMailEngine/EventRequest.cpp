@@ -1147,3 +1147,49 @@ int EventRequest::AcquireReceiveConnection(SqliteDatabase *db, int accountId, Ev
 		g_env.m_worker->GetTaskThread()->Start();
 	return ret;
 }
+
+int EventRequest::MarkMessageListDeleted(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessageListDownloadedFlag(0));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	stmt->BindInt(":DownloadedFlag", -3);
+	int updated = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (updated == 0)
+		return 0x80106A95;
+	if (updated < 0)
+		return updated;
+	return 0;
+}
+
+int EventRequest::MarkMessagePartDeleted(SqliteDatabase *db, int accountId, int folderId, int messageId)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessagePartDownloadedFlag(0));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":MessageID", messageId);
+	stmt->BindInt(":DownloadedFlag", -3);
+	int updated = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (updated == 0)
+		return 0x80106A95;
+	if (updated < 0)
+		return updated;
+	return 0;
+}

@@ -4,12 +4,15 @@
 #include "../Utility/Hashtable.h"
 #include "../Utility/Integer.h"
 
+class EmailFolder;
+
 struct ImapSelectResult {
 	int exists;
 	int recent;
 };
 
 struct ImapStatusResult {
+	ImapStatusResult();
 	ImapStatusResult(const StringBase *line, int literalLen);
 
 	~ImapStatusResult()
@@ -257,6 +260,7 @@ public:
 
 	ImapListInputStream *List(const char *reference, int *outError);
 	ImapStatusResult *Status(const char *mailbox, const char *items, int *outError, bool useLock);
+	void Status(IbisPointerVector<EmailFolder> *folders, const char *items, int *outError, bool useLock);
 	bool IsUntaggedLine(const StringBase *line);
 	ImapSelectResult *SelectMailbox(const char *mailbox, int *outError);
 	ImapSelectResult *Select(const char *mailbox, int *outError, bool useLock);

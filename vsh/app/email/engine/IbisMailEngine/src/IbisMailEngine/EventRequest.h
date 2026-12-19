@@ -70,9 +70,11 @@ public:
 				 StringBase *messageIds, EventListener *listener, int eventId,
 				 EventResultBase *result);
 	int ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int MarkMessageListDeleted(SqliteDatabase *db, int accountId, int folderId, int messageId);
 	int ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
 					   StringBase *messageIds);
 	int ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int MarkMessagePartDeleted(SqliteDatabase *db, int accountId, int folderId, int messageId);
 	int ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
 					   StringBase *messageIds);
 	int GetOverflowPopMessage(SqliteDatabase *db, int accountId, int excludeMessageId,

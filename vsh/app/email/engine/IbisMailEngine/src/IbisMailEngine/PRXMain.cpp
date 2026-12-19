@@ -24,6 +24,7 @@
 #include "RequestFindIncomingServer.h"
 #include "RequestFindOutgoingServer.h"
 #include "RequestFolderInit.h"
+#include "RequestFolderListUpdate.h"
 #include "RequestGetUpdateDate.h"
 #include "RequestLeaveMessageFlagUpdate.h"
 #include "RequestLocalFolderList.h"
@@ -1366,5 +1367,30 @@ extern "C" EventResultBase *SceEmailEngine_DF7A6D44(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 1117, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1571);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_9B7497D2(void *context, int sequenceId, int accountId,
+						   int mode, const char *imapPathPrefix,
+						   bool autoAssignSpecial, bool resetFolders)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 446, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1003);
+	RequestFolderListUpdate *request = new RequestFolderListUpdate(sequenceId);
+	request->m_accountId = accountId;
+	request->m_mode = mode;
+	if (request->m_imapPathPrefix != NULL) {
+		delete request->m_imapPathPrefix;
+		request->m_imapPathPrefix = NULL;
+	}
+	if (imapPathPrefix != NULL)
+		request->m_imapPathPrefix = new StringBase(imapPathPrefix, -1);
+	request->m_autoAssignSpecial = autoAssignSpecial;
+	request->m_resetFolders = resetFolders;
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 446, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1019);
 	return NULL;
 }

@@ -1,5 +1,6 @@
 #include "ImapProtocol.h"
 #include "SmtpPart.h"
+#include "../Data/Folder.h"
 #include "../IbisMailEngine/PRXMain.h"
 #include "../Utility/AutoPtr.h"
 #include "../Utility/Base64Decoder.h"
@@ -7,6 +8,7 @@
 #include "../Utility/BufferedInputStream.h"
 #include "../Utility/BufferedOutputStream.h"
 #include "../Utility/ByteArrayInputStream.h"
+#include "../Utility/ByteArrayOutputStream.h"
 #include "../Utility/Date.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/File.h"
@@ -1176,6 +1178,11 @@ ImapListInputStream *ImapProtocol::List(const char *reference, int *outError)
 	return stream;
 }
 
+ImapStatusResult::ImapStatusResult()
+	: uidValidity(NULL)
+{
+}
+
 ImapStatusResult::ImapStatusResult(const StringBase *line, int literalLen)
 	: uidValidity(NULL)
 {
@@ -1554,6 +1561,269 @@ ImapStatusResult *ImapProtocol::Status(const char *mailbox, const char *items, i
 	if (tag)
 		delete tag;
 	return NULL;
+}
+
+void ImapProtocol::Status(IbisPointerVector<EmailFolder> *folders, const char *items, int *outError, bool useLock)
+{
+	IbisMutex *mutex = NULL;
+	if (useLock && g_env.m_receiveProtocolMutex != NULL) {
+		mutex = g_env.m_receiveProtocolMutex;
+		mutex->Lock();
+		mutex->Unlock();
+	}
+
+	IbisAutoPtr<StringBase> cmd(new StringBase());
+	IbisAutoPtr<IbisHashtable<StringBase, IbisInteger> > folderMap(
+		new IbisHashtable<StringBase, IbisInteger>());
+	int folderCount = folders->GetCount();
+	int pendingCount = folderCount;
+	IbisAutoPtr<ByteArrayOutputStream> scratch(new ByteArrayOutputStream());
+
+	int sendErr = 0;
+	bool firstSend = true;
+	for (int i = 0; i < folderCount; ++i) {
+		EmailFolder *folder = folders->GetAt(i);
+		if (folder->folderPath == NULL || folder->folderPath->IsEmpty() ||
+		    (folder->flags & 1) != 0) {
+			--pendingCount;
+			continue;
+		}
+
+		m_tagCounter = (unsigned char)(m_tagCounter + 1);
+		char tagBuf[12];
+		sceClibSnprintf(tagBuf, 8, "IBIS%02X ", m_tagCounter);
+		tagBuf[7] = '\0';
+		IbisAutoPtr<StringBase> tag(new StringBase(tagBuf, -1));
+
+		const char *pathStr = folder->folderPath ? folder->folderPath->GetString() : NULL;
+		folderMap->Put(new StringBase(pathStr, -1), new IbisInteger(i));
+
+		cmd->Append(tag->GetString(), -1);
+		cmd->Append("STATUS \"", -1);
+		cmd->Append(pathStr, -1);
+		cmd->Append("\" (", -1);
+		cmd->Append(items, -1);
+		cmd->Append(")", -1);
+
+		sendErr = SendLine(cmd->GetString(), -1, !firstSend);
+		cmd->Clear();
+		if (sendErr != 0)
+			break;
+		firstSend = false;
+	}
+
+	if (sendErr != 0) {
+		*outError = sendErr;
+		if (mutex != NULL)
+			mutex->Unlock();
+		return;
+	}
+
+	int waitErr = WaitResponse();
+	if (waitErr < 0) {
+		*outError = waitErr;
+		if (mutex != NULL)
+			mutex->Unlock();
+		return;
+	}
+
+	int uidValiditySkip = (int)email_strlen("UIDVALIDITY") + 1;
+	int unseenSkip = (int)email_strlen("UNSEEN") + 1;
+	int statusCount = 0;
+	int taggedCount = 0;
+
+	for (int received = 0; received < pendingCount; ) {
+		SceSize lineLen = WaitLine();
+		if (lineLen == 0) {
+			*outError = (int)0x80106A14;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		if (lineLen > 1024) {
+			*outError = (int)0x80106A13;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		char lineBuf[1024];
+		SceSize readLen = ReadResponse(lineBuf, lineLen);
+		if (readLen == 0) {
+			*outError = (int)0x80106A13;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		IbisAutoPtr<StringBase> line(new StringBase(lineBuf, (int)readLen));
+		if (!line->StartsWith("*", 0)) {
+			++taggedCount;
+			int sp = line->IndexOf(" ", 0);
+			if (sp == -1) {
+				SetServerMessage(NULL, NULL, line.Get());
+				*outError = (int)0x80106A11;
+				if (mutex != NULL)
+					mutex->Unlock();
+				return;
+			}
+			if (line->IndexOf("OK", sp + 1) >= 0)
+				continue;
+			IbisAutoPtr<StringBase> msg(line->Substring(sp + 1));
+			SetServerMessage(NULL, s_imapErrorTags, msg.Get());
+			*outError = (int)0x80106A11;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+
+		IbisAutoPtr<IbisVector> parts(line->Split(" "));
+		int nameLen = 0;
+		if (parts->GetCount() >= 3 &&
+		    static_cast<StringBase *>(parts->GetAt(1))->Equals("STATUS", -1)) {
+			++statusCount;
+			IbisAutoPtr<StringBase> trimmed(
+				static_cast<StringBase *>(parts->GetAt(2))->Trim());
+			if (trimmed->StartsWith("{", 0) && trimmed->EndsWith("}")) {
+				IbisAutoPtr<StringBase> litLenStr(
+					trimmed->Substring(1, trimmed->GetLength() - 1));
+				nameLen = IbisInteger::ParseInt(litLenStr->GetString(), -1);
+				if (nameLen > 0) {
+					SceSize litLineLen = WaitLine();
+					if (litLineLen == 0) {
+						*outError = (int)0x80106A14;
+						if (mutex != NULL)
+							mutex->Unlock();
+						return;
+					}
+					if (litLineLen > 1024) {
+						*outError = (int)0x80106A13;
+						if (mutex != NULL)
+							mutex->Unlock();
+						return;
+					}
+					char litBuf[1024];
+					SceSize litRead = ReadResponse(litBuf, litLineLen);
+					if (litRead == 0) {
+						*outError = (int)0x80106A13;
+						if (mutex != NULL)
+							mutex->Unlock();
+						return;
+					}
+					line.Reset(new StringBase(litBuf, (int)litRead));
+				}
+			} else {
+				int state = 0;
+				int pos = 9;
+				int count = 0;
+				while (pos < line->GetLength()) {
+					if (state == 0) {
+						if (line->CharAt(pos++) == '"') {
+							state = 1;
+						} else {
+							state = 2;
+							++count;
+						}
+					} else if (state == 1) {
+						if (line->CharAt(pos) == '"') {
+							nameLen = count;
+							line.Reset(line->Substring(10));
+							break;
+						}
+						if (line->CharAt(pos++) == '\\')
+							state = 3;
+						++count;
+					} else if (state == 2) {
+						char ch = line->CharAt(pos);
+						if (ch == '"' || ch == '(') {
+							nameLen = count - 1;
+							line.Reset(line->Substring(9));
+							break;
+						}
+						++count;
+						++pos;
+					} else {
+						++pos;
+						if (state == 3) {
+							state = 1;
+							++count;
+						}
+					}
+				}
+			}
+		}
+
+		++received;
+		int uvStart = line->IndexOf("UIDVALIDITY", 0) + uidValiditySkip;
+		IbisAutoPtr<StringBase> uvStr(new StringBase());
+		int uvEnd = line->IndexOf(" ", uvStart);
+		if (uvEnd != -1) {
+			uvStr.Reset(line->Substring(uvStart, uvEnd));
+		} else {
+			uvEnd = line->IndexOf(")", uvStart);
+			if (uvEnd != -1)
+				uvStr.Reset(line->Substring(uvStart, uvEnd));
+		}
+
+		int unseenStart = line->IndexOf("UNSEEN", 0) + unseenSkip;
+		IbisAutoPtr<StringBase> unseenStr(new StringBase());
+		int unseenVal = 0;
+		int unseenEnd = line->IndexOf(" ", unseenStart);
+		if (unseenEnd != -1) {
+			unseenStr.Reset(line->Substring(unseenStart, unseenEnd));
+			unseenVal = IbisInteger::ParseInt(unseenStr->GetString(), -1);
+		} else {
+			unseenEnd = line->IndexOf(")", uvStart);
+			if (unseenEnd != -1) {
+				unseenStr.Reset(line->Substring(unseenStart, unseenEnd));
+				unseenVal = IbisInteger::ParseInt(unseenStr->GetString(), -1);
+			}
+		}
+
+		IbisAutoPtr<StringBase> mailboxKey(line->Substring(0, nameLen));
+		IbisInteger *idxObj = folderMap->Get(mailboxKey.Get());
+		if (idxObj != NULL) {
+			EmailFolder *folder = folders->GetAt(idxObj->value);
+			folder->SetFolderUid(uvStr->GetString(), -1);
+			folders->GetAt(idxObj->value)->unreadCount = unseenVal;
+		}
+		*outError = 0;
+	}
+
+	if (statusCount > taggedCount) {
+		SceSize finalLen = WaitLine();
+		if (finalLen == 0) {
+			*outError = (int)0x80106A14;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		if (finalLen > 1024) {
+			*outError = (int)0x80106A13;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		char finalBuf[1024];
+		SceSize finalRead = ReadResponse(finalBuf, finalLen);
+		if (finalRead == 0) {
+			*outError = (int)0x80106A13;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+		IbisAutoPtr<StringBase> finalLine(new StringBase(finalBuf, (int)finalRead));
+		int sp = finalLine->IndexOf(" ", 0);
+		if (sp == -1 || finalLine->IndexOf("OK", sp + 1) < 0) {
+			IbisAutoPtr<StringBase> msg(finalLine->Substring(sp + 1));
+			SetServerMessage(NULL, s_imapErrorTags, msg.Get());
+			*outError = (int)0x80106A11;
+			if (mutex != NULL)
+				mutex->Unlock();
+			return;
+		}
+	}
+
+	if (mutex != NULL)
+		mutex->Unlock();
 }
 
 bool ImapProtocol::IsUntaggedLine(const StringBase *line)

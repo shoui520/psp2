@@ -9,6 +9,8 @@ class ImapStatusResult;
 struct ImapUidList;
 class Pop3UidlInputStream;
 class ProtocolInputStream;
+class EmailFolder;
+class ImapListInputStream;
 class ReceiveClientBase;
 class SocketEventListener;
 class StringBase;
@@ -45,7 +47,9 @@ public:
 		    int authType, SocketEventListener *listener);
 
 	ReceiveClientBase *CreateReceiveClient(int accountId, int callbackContext, int *outError);
+	ImapListInputStream *ImapList(int accountId, const char *reference, int *outError);
 	ImapStatusResult *GetImapFolderStatus(int accountId, const char *mailbox, const char *items, int *outError);
+	void GetImapFolderStatusList(int accountId, IbisPointerVector<EmailFolder> *folders, const char *items, int *outError);
 	ImapSelectResult *SelectImapFolder(int accountId, const char *mailbox, int *outError);
 	ImapFetchInputStream *Fetch(int accountId, const char *mailbox, const char *seqSet,
 				    const char *items, int *outError);
