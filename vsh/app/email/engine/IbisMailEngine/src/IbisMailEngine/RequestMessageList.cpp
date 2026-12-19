@@ -228,3 +228,11 @@ bool RequestMessageList::CheckParameter(EventListener *listener)
 {
 	return false;
 }
+
+int RequestMessageList::LoadMessageExtra(SqliteDatabase *db, int messageId, EmailMessage *message)
+{
+	(void)db;
+	(void)messageId;
+	(void)message;
+	return 0;
+}

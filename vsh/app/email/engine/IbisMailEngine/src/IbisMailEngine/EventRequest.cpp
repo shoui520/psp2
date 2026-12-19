@@ -146,6 +146,40 @@ int EventRequest::DeleteMessageRecord(SqliteDatabase *db, int accountId, int fol
 	return 0;
 }
 
+int EventRequest::DeleteMessageRecords(SqliteDatabase *db, int accountId, int folderId,
+				       StringBase *messageIds, EventListener *listener,
+				       int eventId, EventResultBase *result)
+{
+	int ret = 0;
+	{
+		IbisScopedLock lock(g_env.m_messageBufferMutex);
+		if (m_active && listener != NULL) {
+			ret = RemoveMessageStatuses(accountId, folderId, messageIds, listener,
+						    eventId, result);
+			if (ret != 0)
+				return ret;
+		}
+	}
+	ret = DeleteMessagePartFiles(db, accountId, folderId, messageIds);
+	if (ret != 0)
+		return ret;
+	ret = 0;
+	ret = DeleteMessagePart(db, accountId, folderId, messageIds);
+	if (ret != 0)
+		return ret;
+	ret = 0;
+	ret = DeleteMessage(db, accountId, folderId, messageIds);
+	if (ret != 0)
+		return ret;
+	ret = 0;
+	bool isImap = IsImapAccount(db, accountId, &ret);
+	if (ret != 0)
+		return ret;
+	if (!isImap)
+		return DeleteReceivedUid(db, accountId, folderId, messageIds);
+	return 0;
+}
+
 int EventRequest::ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId)
 {
 	db->Lock();
@@ -167,6 +201,34 @@ int EventRequest::ResetMessageListDownloadedFlag(SqliteDatabase *db, int account
 	return 0;
 }
 
+int EventRequest::ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
+						 StringBase *messageIds)
+{
+	db->Lock();
+	IbisAutoPtr<StringBase> sql;
+	{
+		IbisAutoPtr<StringBase> tmpl(new StringBase(SqlQuery::UpdateMessageListDownloadedFlag(4), -1));
+		sql.Reset(tmpl->Replace(":MessageID", messageIds->GetString()));
+	}
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql->GetString());
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindInt(":DownloadedFlag", -3);
+	int count = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (count == 0)
+		return static_cast<int>(0x80106A95u);
+	if (count < 0)
+		return count;
+	return 0;
+}
+
 int EventRequest::ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId)
 {
 	db->Lock();
@@ -183,6 +245,30 @@ int EventRequest::ResetMessagePartDownloadedFlag(SqliteDatabase *db, int account
 	int count = stmt->ExecuteUpdate();
 	stmt->Close();
 	db->Unlock();
+	if (count < 0)
+		return count;
+	return 0;
+}
+
+int EventRequest::ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
+						 StringBase *messageIds)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessagePartDownloadedFlag(4));
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindInt(":FolderID", folderId);
+	stmt->BindText(":MessageID", messageIds->GetString());
+	stmt->BindInt(":DownloadedFlag", -3);
+	int count = stmt->ExecuteUpdate();
+	stmt->Close();
+	db->Unlock();
+	if (count == 0)
+		return static_cast<int>(0x80106A95u);
 	if (count < 0)
 		return count;
 	return 0;
@@ -308,6 +394,277 @@ int EventRequest::DeletePopOverflowMessages(int accountType, int accountId,
 						 db);
 	}
 	return 0;
+}
+
+int EventRequest::DeleteOverflowPopAccounts(int accountId, int excludeMessageId, bool *outDeleted,
+					    EventListener *listener, int eventId,
+					    EventResultBase *result, SqliteDatabase *db)
+{
+	IbisAutoPtr<IbisPointerVector<IbisInteger> > accountIds(new IbisPointerVector<IbisInteger>());
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectPopAccounts);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return static_cast<int>(0x80106A04u);
+	}
+	while (rs->Next(&ret)) {
+		IbisInteger *id = rs->GetInt(0, &ret);
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			if (id != NULL)
+				delete id;
+			return ret;
+		}
+		accountIds->Add(id);
+	}
+	stmt->Close();
+	db->Unlock();
+
+	if (accountIds->GetCount() <= 0) {
+		*outDeleted = false;
+		return 0;
+	}
+
+	for (int i = 0; i < accountIds->GetCount(); ++i) {
+		(void)accountIds->GetAt(i);
+		ret = DeleteOverflowPopMessages(accountId, excludeMessageId, outDeleted,
+						listener, eventId, result, false, db);
+		if (ret < 0)
+			return ret;
+		if (*outDeleted)
+			break;
+	}
+	return 0;
+}
+
+int EventRequest::SelectOldestMessageForEviction(SqliteDatabase *db, int *outAccountId,
+						 int *outFolderId, int *outMessageId,
+						 StringBase *outSentDate, int mode)
+{
+	const char *sql = NULL;
+	switch (mode) {
+	case 1:
+		sql = SqlQuery::SelectOldestTrashMessage(true);
+		break;
+	case 2:
+		sql = SqlQuery::SelectOldestCustomFolderMessage();
+		break;
+	case 3:
+		sql = SqlQuery::SelectOldestSentFolderMessage();
+		break;
+	case 4:
+		sql = SqlQuery::SelectOldestDraftFolderMessage();
+		break;
+	case 5:
+		sql = SqlQuery::SelectOldestInboxOrPopMessage();
+		break;
+	case 6:
+		sql = SqlQuery::SelectOldestTrashMessage(false);
+		break;
+	default:
+		return static_cast<int>(0x80106A03u);
+	}
+
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), sql);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return static_cast<int>(0x80106A04u);
+	}
+	if (rs->Next(&ret)) {
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		IbisAutoPtr<IbisInteger> accountId(rs->GetInt(0, &ret));
+		IbisAutoPtr<IbisInteger> folderId(rs->GetInt(1, &ret));
+		IbisAutoPtr<IbisInteger> messageId(rs->GetInt(2, &ret));
+		IbisAutoPtr<StringBase> sentDate(rs->GetString(3, &ret));
+		*outAccountId = accountId->value;
+		*outFolderId = folderId->value;
+		*outMessageId = messageId->value;
+		outSentDate->Append(sentDate->GetString(), -1);
+	} else {
+		ret = static_cast<int>(0x80106A95u);
+	}
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int EventRequest::EvictOldestMessage(SqliteDatabase *db, IbisFile *messageDir, int mode,
+				     bool *outDeleted, bool *outReachedCurrent,
+				     int curAccountId, int curFolderId, int curMessageId,
+				     const char *curSentDate, EventListener *listener,
+				     int eventId, EventResultBase *result)
+{
+	(void)messageDir;
+	*outDeleted = false;
+	*outReachedCurrent = false;
+	if (!db->BeginTransaction())
+		return db->GetLastError();
+
+	int accountId = 0;
+	int folderId = -6;
+	int messageId = -1;
+	IbisAutoPtr<StringBase> sentDate(new StringBase());
+	int ret = SelectOldestMessageForEviction(db, &accountId, &folderId, &messageId,
+						 sentDate.Get(), mode);
+	if (ret < 0) {
+		db->RollbackTransaction();
+		*outDeleted = false;
+		*outReachedCurrent = false;
+		return ret;
+	}
+	if (curMessageId == messageId) {
+		db->RollbackTransaction();
+		*outDeleted = false;
+		*outReachedCurrent = true;
+		return 0;
+	}
+	if (accountId == curAccountId && folderId == curFolderId &&
+	    sentDate.Get() != NULL && sentDate->GetLength() > 0) {
+		if (curSentDate == NULL || email_strlen(curSentDate) == 0 ||
+		    email_strcmp(sentDate->GetString(), curSentDate) >= 0) {
+			db->RollbackTransaction();
+			*outDeleted = false;
+			*outReachedCurrent = true;
+			return 0;
+		}
+	}
+
+	ret = ResetMessagePartDownloadedFlag(db, accountId, folderId, messageId);
+	if (ret == 0)
+		ret = ResetMessageListDownloadedFlag(db, accountId, folderId, messageId);
+	if (ret != 0) {
+		db->RollbackTransaction();
+		return ret;
+	}
+	if (!db->CommitTransaction()) {
+		int err = db->GetLastError();
+		db->RollbackTransaction();
+		return err;
+	}
+
+	if (!db->BeginTransaction())
+		return db->GetLastError();
+	ret = DeleteMessageRecord(db, accountId, folderId, messageId, listener, eventId, result);
+	if (ret != 0) {
+		db->RollbackTransaction();
+		return ret;
+	}
+	if (!db->CommitTransaction()) {
+		int err = db->GetLastError();
+		db->RollbackTransaction();
+		return err;
+	}
+	*outDeleted = true;
+	*outReachedCurrent = false;
+	return 0;
+}
+
+int EventRequest::FreeDiskSpaceForReceive(bool *outReachedCurrent, int curAccountId,
+					  int curFolderId, int curMessageId,
+					  const char *curSentDate, EventListener *listener,
+					  int eventId, EventResultBase *result,
+					  SqliteDatabase *db)
+{
+	if (!g_env.m_workDirSet)
+		return static_cast<int>(0x80106A83u);
+	IbisAutoPtr<StringBase> path(new StringBase(g_env.m_workDir));
+	path->Append("message/", -1);
+	IbisAutoPtr<IbisFile> dir(new IbisFile(path->GetString(), false));
+	if (!dir->Exists())
+		return static_cast<int>(0x80106A92u);
+
+	bool deleted = false;
+	*outReachedCurrent = false;
+	int ret = EvictOldestMessage(db, dir.Get(), 1, &deleted, outReachedCurrent,
+				     curAccountId, curFolderId, curMessageId, curSentDate,
+				     listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = EvictOldestMessage(db, dir.Get(), 2, &deleted, outReachedCurrent,
+				 curAccountId, curFolderId, curMessageId, curSentDate,
+				 listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = EvictOldestMessage(db, dir.Get(), 3, &deleted, outReachedCurrent,
+				 curAccountId, curFolderId, curMessageId, curSentDate,
+				 listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = EvictOldestMessage(db, dir.Get(), 4, &deleted, outReachedCurrent,
+				 curAccountId, curFolderId, curMessageId, curSentDate,
+				 listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = DeleteOverflowPopAccounts(curAccountId, curMessageId, &deleted,
+					listener, eventId, result, db);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = EvictOldestMessage(db, dir.Get(), 5, &deleted, outReachedCurrent,
+				 curAccountId, curFolderId, curMessageId, curSentDate,
+				 listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	ret = EvictOldestMessage(db, dir.Get(), 6, &deleted, outReachedCurrent,
+				 curAccountId, curFolderId, curMessageId, curSentDate,
+				 listener, eventId, result);
+	if (ret != 0 && ret != static_cast<int>(0x80106A95u))
+		return ret;
+	if (deleted || *outReachedCurrent)
+		return 0;
+
+	return static_cast<int>(0x80106AB4u);
 }
 
 SceUInt64 EventRequest::GetDeviceFreeSpace()

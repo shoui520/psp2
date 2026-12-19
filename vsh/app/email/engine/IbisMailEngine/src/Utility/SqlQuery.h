@@ -3,7 +3,11 @@
 #include "StringBase.h"
 
 extern const char *g_sqlReserveDatabase;
+extern const char *g_sqlSelectPopAccounts;
 extern const char *g_sqlSelectMessageById;
+extern const char *g_sqlSelectMessageByUid;
+extern const char *g_sqlSelectUndownloadedMessages;
+extern const char *g_sqlSelectMessageListPaged;
 extern const char *g_sqlSelectMessageCount;
 extern const char *g_sqlUpdateMessageUid;
 extern const char *g_sqlSelectUnreadMessageCount;

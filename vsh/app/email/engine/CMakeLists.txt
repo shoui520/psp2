@@ -234,6 +234,10 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartFileDownloadImap.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageReceiveBase.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageRetry.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestNewMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
@@ -380,6 +384,10 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestMessageMoveTrash.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartFileDownloadImap.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageReceiveBase.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageRetry.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestNewMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountDelete.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountInfo.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestAccountList.cpp

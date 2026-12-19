@@ -43,7 +43,9 @@ public:
 	void SetAccountId(int accountId) { m_accountId = accountId; }
 	void SetFolderId(int folderId) { m_folderId = folderId; }
 	void SetMessageId(int messageId) { m_messageId = messageId; }
+	void SetStatusCode(int statusCode) { m_statusCode = statusCode; }
 	void SetTargetType(int targetType) { m_targetType = targetType; }
+	void SetCheckUidLimit(bool check) { m_checkUidLimit = check; }
 	void SetMessageUid(const char *uid)
 	{
 		if (m_messageUid) {
@@ -63,6 +65,8 @@ public:
 			m_mailbox = new StringBase(mailbox, -1);
 	}
 	int GetLastError() const { return m_lastError; }
+	int GetStatusCode() const { return m_statusCode; }
+	StringBase *GetMessageUid() const { return m_messageUid; }
 	StringBase *GetServerMessage() const { return m_serverMessage; }
 	bool IsDiskFull() const { return m_cancelled; }
 

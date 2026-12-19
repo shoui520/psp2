@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 class EventResultBase;
+class IbisFile;
 class IbisInteger;
 class IbisMutex;
 class RequestThread;
@@ -65,8 +66,15 @@ public:
 	int DeleteMessageData(SqliteDatabase *db, int accountId, int folderId, int messageId);
 	int DeleteMessageRecord(SqliteDatabase *db, int accountId, int folderId, int messageId,
 				EventListener *listener, int eventId, EventResultBase *result);
+	int DeleteMessageRecords(SqliteDatabase *db, int accountId, int folderId,
+				 StringBase *messageIds, EventListener *listener, int eventId,
+				 EventResultBase *result);
 	int ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int ResetMessageListDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
+					   StringBase *messageIds);
 	int ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId, int messageId);
+	int ResetMessagePartDownloadedFlag(SqliteDatabase *db, int accountId, int folderId,
+					   StringBase *messageIds);
 	int GetOverflowPopMessage(SqliteDatabase *db, int accountId, int excludeMessageId,
 				  int *outFolderId, int *outMessageId);
 	int DeleteOverflowPopMessages(int accountId, int excludeMessageId, bool *outDeleted,
@@ -74,6 +82,21 @@ public:
 				      bool repeat, SqliteDatabase *db);
 	int DeletePopOverflowMessages(int accountType, int accountId, EventListener *listener,
 				      int eventId, EventResultBase *result, SqliteDatabase *db);
+	int DeleteOverflowPopAccounts(int accountId, int excludeMessageId, bool *outDeleted,
+				      EventListener *listener, int eventId,
+				      EventResultBase *result, SqliteDatabase *db);
+	int SelectOldestMessageForEviction(SqliteDatabase *db, int *outAccountId,
+					   int *outFolderId, int *outMessageId,
+					   StringBase *outSentDate, int mode);
+	int EvictOldestMessage(SqliteDatabase *db, IbisFile *messageDir, int mode,
+			       bool *outDeleted, bool *outReachedCurrent,
+			       int curAccountId, int curFolderId, int curMessageId,
+			       const char *curSentDate, EventListener *listener,
+			       int eventId, EventResultBase *result);
+	int FreeDiskSpaceForReceive(bool *outReachedCurrent, int curAccountId, int curFolderId,
+				    int curMessageId, const char *curSentDate,
+				    EventListener *listener, int eventId,
+				    EventResultBase *result, SqliteDatabase *db);
 	static SceUInt64 GetDeviceFreeSpace();
 	StringBase *GetCurrentDateString();
 	bool IsValidUtf8String(StringBase *str);

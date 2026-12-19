@@ -6,11 +6,32 @@
 class ImapFetchInputStream;
 class ImapSelectResult;
 class ImapStatusResult;
+struct ImapUidList;
 class Pop3UidlInputStream;
 class ProtocolInputStream;
 class ReceiveClientBase;
 class SocketEventListener;
 class StringBase;
+template <typename T> class IbisPointerVector;
+
+struct Pop3UidlEntry {
+	Pop3UidlEntry()
+		: msgNum(0)
+		, uid(NULL)
+	{
+	}
+	~Pop3UidlEntry()
+	{
+		msgNum = 0;
+		if (uid) {
+			delete uid;
+			uid = NULL;
+		}
+	}
+
+	int msgNum;
+	StringBase *uid;
+};
 
 class MailReceiveManager : public IbisObject {
 public:
@@ -30,7 +51,10 @@ public:
 				    const char *items, int *outError);
 	ImapFetchInputStream *UidFetch(int accountId, const char *mailbox, const char *uidSet,
 				       const char *items, int *outError);
+	ImapUidList *UidSearch(int accountId, const char *mailbox, const char *criteria, int *outError);
+	int GetPop3MessageCount(int accountId, int unused, int *outCount);
 	int Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream **outStream);
+	int Pop3UidlList(int accountId, IbisPointerVector<Pop3UidlEntry> *outList);
 	int Pop3Retr(int accountId, int msgNum, ProtocolInputStream **outStream);
 
 	int GetAccountId() const { return m_accountId; }

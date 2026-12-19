@@ -7,15 +7,11 @@
 #include <skeleton.h>
 
 
-STUB(SceEmailEngine_03569354)
 STUB(SceEmailEngine_315EA608)
-STUB(SceEmailEngine_31E1EB7E)
 STUB(SceEmailEngine_389EFB83)
-STUB(SceEmailEngine_7D21729E)
 STUB(SceEmailEngine_7EF99AC1)
 STUB(SceEmailEngine_891AAE26)
 STUB(SceEmailEngine_893DE2FB)
 STUB(SceEmailEngine_9B7497D2)
 STUB(SceEmailEngine_B5D1D32D)
-STUB(SceEmailEngine_DF7A6D44)
 STUB(SceEmailEngine_FCFA821C)

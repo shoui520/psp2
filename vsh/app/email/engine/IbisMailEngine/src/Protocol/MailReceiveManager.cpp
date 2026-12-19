@@ -3,7 +3,9 @@
 #include "ImapProtocol.h"
 #include "POPMailDownloadManager.h"
 #include "Pop3Protocol.h"
+#include "../Utility/AutoPtr.h"
 #include "../Utility/EngineEnvironment.h"
+#include "../Utility/List.h"
 #include "../Utility/Mutex.h"
 #include "../Utility/StringBase.h"
 
@@ -228,6 +230,53 @@ ImapFetchInputStream *MailReceiveManager::UidFetch(int accountId, const char *ma
 	return static_cast<ImapProtocol *>(m_protocol)->UidFetch(mailbox, uidSet, items, outError);
 }
 
+ImapUidList *MailReceiveManager::UidSearch(int accountId, const char *mailbox,
+					   const char *criteria, int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId) {
+		*outError = static_cast<int>(0x80106A10u);
+		return NULL;
+	}
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return NULL;
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->UidSearch(mailbox, criteria, outError, false);
+}
+
+int MailReceiveManager::GetPop3MessageCount(int accountId, int unused, int *outCount)
+{
+	(void)unused;
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 1)
+		return static_cast<int>(0x80106A03u);
+
+	Pop3Stat stat;
+	int ret = static_cast<Pop3Protocol *>(m_protocol)->Stat(&stat, false);
+	if (ret != 0) {
+		if (m_serverMessage != NULL) {
+			delete m_serverMessage;
+			m_serverMessage = NULL;
+		}
+		const char *msg = NULL;
+		if (m_protocol->GetServerMessage() != NULL)
+			msg = m_protocol->GetServerMessage()->GetString();
+		m_serverMessage = new StringBase(msg, -1);
+		return ret;
+	}
+	*outCount = stat.messageCount;
+	return 0;
+}
+
 int MailReceiveManager::Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream **outStream)
 {
 	if (m_protocol == NULL)
@@ -237,6 +286,40 @@ int MailReceiveManager::Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream 
 	if (m_protocolType == 1)
 		return static_cast<Pop3Protocol *>(m_protocol)->Uidl(msgNum, outStream);
 	return static_cast<int>(0x80106A03u);
+}
+
+int MailReceiveManager::Pop3UidlList(int accountId, IbisPointerVector<Pop3UidlEntry> *outList)
+{
+	if (m_protocol == NULL || outList == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 1)
+		return static_cast<int>(0x80106A03u);
+
+	Pop3UidlInputStream *rawStream = NULL;
+	int ret = static_cast<Pop3Protocol *>(m_protocol)->Uidl(&rawStream);
+	if (ret != 0)
+		return ret;
+
+	IbisAutoPtr<Pop3UidlInputStream> stream(rawStream);
+	for (;;) {
+		int msgNum = 0;
+		StringBase *uid = NULL;
+		ret = stream->ReadUidl(&msgNum, &uid);
+		if (ret != 0) {
+			if (ret == 1) {
+				stream->Close();
+				return 0;
+			}
+			return ret;
+		}
+		Pop3UidlEntry *entry = new Pop3UidlEntry();
+		entry->msgNum = msgNum;
+		entry->uid = uid;
+		outList->Add(entry);
+	}
 }
 
 int MailReceiveManager::Pop3Retr(int accountId, int msgNum, ProtocolInputStream **outStream)

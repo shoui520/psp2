@@ -26,4 +26,5 @@ public:
 
 	static int GetMessage(SqliteDatabase *db, int accountId, int folderId, int messageId,
 			      EmailMessage *message);
+	static int LoadMessageExtra(SqliteDatabase *db, int messageId, EmailMessage *message);
 };

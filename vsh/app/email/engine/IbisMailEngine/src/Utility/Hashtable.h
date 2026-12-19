@@ -164,6 +164,28 @@ public:
 		m_count -= (end - start);
 	}
 
+	void RemoveAt(int index, bool deleteElement)
+	{
+		IbisScopedLock lock(m_mutex);
+		if (!m_items)
+			return;
+		int end = index + 1;
+		if (index < 0 || end > m_count)
+			return;
+		if (deleteElement) {
+			for (int i = index; i < end; ++i) {
+				if (m_items[i])
+					delete m_items[i];
+			}
+		}
+		int tail = m_count - end;
+		if (tail > 0) {
+			for (int i = 0; i < tail; ++i)
+				m_items[index + i] = m_items[end + i];
+		}
+		m_count -= (end - index);
+	}
+
 	void DeleteAll()
 	{
 		IbisScopedLock lock(m_mutex);
