@@ -361,6 +361,47 @@ public:
 		return m_count;
 	}
 
+	__attribute__((always_inline)) inline Entry *FindFirstEntry()
+	{
+		int bucketIdx = 0;
+		int entryIdx = 0;
+		{
+			IbisScopedLock lock(m_mutex);
+			while (bucketIdx < m_buckets->GetCount()) {
+				Bucket *bucket = m_buckets->GetAt(bucketIdx);
+				if (bucket) {
+					while (entryIdx < bucket->GetCount()) {
+						if (bucket->GetAt(entryIdx))
+							break;
+						++entryIdx;
+					}
+					if (entryIdx < bucket->GetCount())
+						break;
+					entryIdx = 0;
+				}
+				++bucketIdx;
+			}
+		}
+		IbisScopedLock lock(m_mutex);
+		Bucket *bucket = m_buckets->GetAt(bucketIdx);
+		Entry *entry = bucket->GetAt(entryIdx);
+		bool first = true;
+		while (bucketIdx < m_buckets->GetCount()) {
+			Bucket *cur = m_buckets->GetAt(bucketIdx);
+			if (cur) {
+				while (entryIdx < cur->GetCount()) {
+					if (!first && cur->GetAt(entryIdx))
+						return entry;
+					first = false;
+					++entryIdx;
+				}
+				entryIdx = 0;
+			}
+			++bucketIdx;
+		}
+		return entry;
+	}
+
 	class Iterator {
 	public:
 		explicit Iterator(IbisHashtable<K, V> *table)

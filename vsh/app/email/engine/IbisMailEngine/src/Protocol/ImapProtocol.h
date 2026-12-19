@@ -278,6 +278,7 @@ public:
 	int UidCopy(const char *mailbox, const char *uidSet, const char *destMailbox, IbisHashtable<IbisInteger, IbisInteger> **outUidMap, bool useLock);
 
 private:
+	friend class MailReceiveManager;
 	StringBase *SendImapCommand(const char *command, StringBase **outTag);
 	StringBase *FormatCurrentTag();
 	StringBase *SendRawCommand(const char *command);

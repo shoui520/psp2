@@ -27,6 +27,7 @@ public:
 		    int resolverTimeout, int resolverRetry);
 	void ResetResponseBuffer();
 	StringBase *GetServerMessage() const;
+	StringBase *GetHost() const { return m_host; }
 	void SetServerMessage(const char *prefix, const char **tags, const StringBase *response);
 
 	int SendCommand(const char *command, bool appendCrLf, int length, bool keepBuffer);

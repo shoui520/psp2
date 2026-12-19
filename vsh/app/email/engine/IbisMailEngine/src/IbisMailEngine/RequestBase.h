@@ -21,12 +21,14 @@ class EmailMessageStatus;
 class EventResultBase;
 class EmailFolder;
 class EmailMessage;
+class EmailMessagePart;
 class IbisVector;
+template <typename T> class IbisPointerVector;
 class SqliteDatabase;
 class StringBase;
 
 struct TaskRecord {
-	TaskRecord()
+	__attribute__((always_inline)) TaskRecord()
 	{
 		taskId = -1;
 		accountId = -1;
@@ -172,6 +174,10 @@ public:
 				  EventListener *listener, int eventId, EventResultBase *result);
 	int GetMessageStatus(SqliteDatabase *db, int messageId, int sortType,
 			     EmailMessageStatus *status, EmailMessage *message);
+	int BuildMimeHeaders(SqliteDatabase *db, EmailMessage *message,
+			     IbisPointerVector<EmailMessagePart> *parts, StringBase *outHeaders,
+			     IbisPointerVector<StringBase> *outPartHeaders, StringBase *outUtcDate,
+			     bool useNow);
 
 protected:
 	EventRequest *m_eventRequest;

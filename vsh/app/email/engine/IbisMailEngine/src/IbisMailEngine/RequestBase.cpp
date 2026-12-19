@@ -5,6 +5,7 @@
 #include "../Utility/Mutex.h"
 #include "../Utility/Thread.h"
 #include "../Utility/AutoPtr.h"
+#include "../Utility/Date.h"
 #include "../Utility/File.h"
 #include "../Utility/Integer.h"
 #include "../Utility/SqlQuery.h"
@@ -2098,4 +2099,115 @@ int RequestBase::GetMessageStatus(SqliteDatabase *db, int messageId, int sortTyp
 	stmt->Close();
 	db->Unlock();
 	return ret;
+}
+
+int RequestBase::BuildMimeHeaders(SqliteDatabase *, EmailMessage *message,
+				  IbisPointerVector<EmailMessagePart> *parts, StringBase *outHeaders,
+				  IbisPointerVector<StringBase> *outPartHeaders,
+				  StringBase *outUtcDate, bool useNow)
+{
+	outHeaders->Append("Message-ID: ", -1);
+	outHeaders->Append(message->messageIdHeader ? message->messageIdHeader->GetString() : NULL, -1);
+	outHeaders->Append("\r\n", -1);
+
+	IbisAutoPtr<StringBase> unusedStr(new StringBase());
+	IbisDate *date = useNow
+		? new IbisDate()
+		: new IbisDate(message->references ? message->references->GetString() : NULL);
+
+	outHeaders->Append("Date: ", -1);
+	StringBase *rfc2822 = date->ToRfc2822String();
+	outHeaders->Append(rfc2822->GetString(), -1);
+	outHeaders->Append("\r\n", -1);
+
+	outHeaders->Append("From: ", -1);
+	outHeaders->Append(message->fromName ? message->fromName->GetString() : NULL, -1);
+	outHeaders->Append("\r\n", -1);
+
+	outHeaders->Append("To: ", -1);
+	outHeaders->Append(message->toName ? message->toName->GetString() : NULL, -1);
+	outHeaders->Append("\r\n", -1);
+
+	if (message->ccName != NULL && message->ccName->GetString() != NULL) {
+		const char *cc = message->ccName ? message->ccName->GetString() : NULL;
+		if (email_strlen(cc) != 0) {
+			outHeaders->Append("CC: ", -1);
+			outHeaders->Append(message->ccName ? message->ccName->GetString() : NULL, -1);
+			outHeaders->Append("\r\n", -1);
+		}
+	}
+
+	if (message->replyToAddress != NULL && message->replyToAddress->GetString() != NULL) {
+		const char *replyTo = message->replyToAddress ? message->replyToAddress->GetString() : NULL;
+		if (email_strlen(replyTo) != 0) {
+			outHeaders->Append("Reply-To: ", -1);
+			outHeaders->Append(message->replyToAddress ? message->replyToAddress->GetString() : NULL, -1);
+			outHeaders->Append("\r\n", -1);
+		}
+	}
+
+	if (message->subject != NULL && message->subject->GetString() != NULL) {
+		const char *inReplyTo = message->subject ? message->subject->GetString() : NULL;
+		if (email_strlen(inReplyTo) != 0) {
+			outHeaders->Append("In-Reply-To: ", -1);
+			outHeaders->Append(message->subject ? message->subject->GetString() : NULL, -1);
+			outHeaders->Append("\r\n", -1);
+		}
+	}
+
+	if (message->dateHeader != NULL && message->dateHeader->GetString() != NULL) {
+		const char *refs = message->dateHeader ? message->dateHeader->GetString() : NULL;
+		if (email_strlen(refs) != 0) {
+			outHeaders->Append("References: ", -1);
+			outHeaders->Append(message->dateHeader ? message->dateHeader->GetString() : NULL, -1);
+			outHeaders->Append("\r\n", -1);
+		}
+	}
+
+	outHeaders->Append("Subject: ", -1);
+	if (message->inReplyTo != NULL && message->inReplyTo->GetString() != NULL) {
+		outHeaders->Append(message->inReplyTo ? message->inReplyTo->GetString() : NULL, -1);
+	}
+	outHeaders->Append("\r\n", -1);
+
+	outHeaders->Append("MIME-Version: 1.0\r\n", -1);
+	outHeaders->Append("X-Mailer: PlayStation(R)Vita Email (", -1);
+	outHeaders->Append(g_env.m_swVersion->GetString(), -1);
+	outHeaders->Append(")\r\n", -1);
+
+	for (int i = 0; i < parts->GetCount(); ++i) {
+		EmailMessagePart *part = parts->GetAt(i);
+		StringBase *partHeader = new StringBase("", -1);
+		partHeader->Append("Content-Type: ", -1);
+		partHeader->Append(part->contentType->GetString(), -1);
+		partHeader->Append("; ", -1);
+		if (static_cast<unsigned int>(part->type) > 1u) {
+			partHeader->Append("\r\n name=\"", -1);
+			partHeader->Append(part->fileName->GetString(), -1);
+			partHeader->Append('"');
+		} else {
+			partHeader->Append("charset=", -1);
+			partHeader->Append(part->charset->GetString(), -1);
+		}
+		partHeader->Append("\r\n", -1);
+		partHeader->Append("Content-Transfer-Encoding: ", -1);
+		partHeader->Append(part->encoding->GetString(), -1);
+		partHeader->Append("\r\n", -1);
+		partHeader->Append("\r\n", -1);
+		outPartHeaders->Add(partHeader);
+	}
+
+	if (outUtcDate != NULL) {
+		outUtcDate->Clear();
+		StringBase *utc = date->ToUtcString();
+		outUtcDate->Append(utc);
+		if (utc)
+			delete utc;
+	}
+
+	if (rfc2822)
+		delete rfc2822;
+	if (date)
+		delete date;
+	return 0;
 }

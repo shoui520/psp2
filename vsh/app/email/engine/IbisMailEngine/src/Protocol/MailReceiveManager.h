@@ -13,8 +13,11 @@ class EmailFolder;
 class ImapListInputStream;
 class ReceiveClientBase;
 class SocketEventListener;
+class SqliteDatabase;
 class StringBase;
+class IbisInteger;
 template <typename T> class IbisPointerVector;
+template <typename K, typename V> class IbisHashtable;
 
 struct Pop3UidlEntry {
 	Pop3UidlEntry()
@@ -58,11 +61,25 @@ public:
 	ImapUidList *UidSearch(int accountId, const char *mailbox, const char *criteria, int *outError);
 	int GetPop3MessageCount(int accountId, int unused, int *outCount);
 	int Pop3Uidl(int accountId, int msgNum, Pop3UidlInputStream **outStream);
+	int Pop3UidlSingle(int accountId, int msgNum, IbisPointerVector<Pop3UidlEntry> *outList);
 	int Pop3UidlList(int accountId, IbisPointerVector<Pop3UidlEntry> *outList);
 	int Pop3Retr(int accountId, int msgNum, ProtocolInputStream **outStream);
+	int Pop3Dele(int accountId, int msgNum);
+	int IsReceivedUid(int accountId, SqliteDatabase *db, StringBase *messageUid);
+	int Pop3GetMessageUid(int accountId, SqliteDatabase *db, int msgNum, StringBase **outUid);
+	bool CloseImapMailbox(int accountId, int *outError);
+	int ImapUidStore(int accountId, const char *mailbox, const char *uidSet, int flagOp,
+			 int *outError);
+	int ImapAppend(int accountId, const char *mailbox, const char *flags, const char *headers,
+		       IbisPointerVector<IbisObject> *parts, StringBase *boundary,
+		       StringBase *outAppendUid);
+	int ImapUidCopy(int accountId, const char *mailbox, const char *uidSet,
+			const char *destMailbox,
+			IbisHashtable<IbisInteger, IbisInteger> **outUidMap);
 
 	int GetAccountId() const { return m_accountId; }
 	int GetProtocolType() const { return m_protocolType; }
+	ProtocolBase *GetProtocol() const { return m_protocol; }
 	bool IsConnected(int accountId) const
 	{
 		return m_accountId == accountId && m_protocol != NULL &&

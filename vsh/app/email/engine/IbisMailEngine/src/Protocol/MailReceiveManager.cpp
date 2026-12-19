@@ -4,9 +4,19 @@
 #include "POPMailDownloadManager.h"
 #include "Pop3Protocol.h"
 #include "../Utility/AutoPtr.h"
+#include "../Utility/ByteArrayInputStream.h"
+#include "../Utility/ByteArrayOutputStream.h"
 #include "../Utility/EngineEnvironment.h"
+#include "../Utility/Hashtable.h"
+#include "../Utility/Integer.h"
 #include "../Utility/List.h"
+#include "../Utility/MessageDigest.h"
+#include "MimeHeaderParser.h"
 #include "../Utility/Mutex.h"
+#include "../Utility/SqlQuery.h"
+#include "../Utility/SqliteDatabase.h"
+#include "../Utility/SqlitePreparedStatement.h"
+#include "../Utility/SqliteResultSet.h"
 #include "../Utility/StringBase.h"
 
 MailReceiveManager::MailReceiveManager()
@@ -367,4 +377,207 @@ void MailReceiveManager::GetImapFolderStatusList(int accountId, IbisPointerVecto
 		return;
 	}
 	static_cast<ImapProtocol *>(m_protocol)->Status(folders, items, outError, false);
+}
+
+int MailReceiveManager::Pop3UidlSingle(int accountId, int msgNum,
+				       IbisPointerVector<Pop3UidlEntry> *outList)
+{
+	if (m_protocol == NULL || outList == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 1)
+		return static_cast<int>(0x80106A03u);
+
+	Pop3UidlInputStream *rawStream = NULL;
+	int ret = static_cast<Pop3Protocol *>(m_protocol)->Uidl(msgNum, &rawStream);
+	if (ret != 0)
+		return ret;
+
+	IbisAutoPtr<Pop3UidlInputStream> stream(rawStream);
+	int parsedMsgNum = 0;
+	StringBase *uid = NULL;
+	ret = stream->ReadUidl(&parsedMsgNum, &uid);
+	if (ret != 0)
+		return ret;
+	stream->Close();
+	Pop3UidlEntry *entry = new Pop3UidlEntry();
+	entry->msgNum = parsedMsgNum;
+	entry->uid = uid;
+	outList->Add(entry);
+	return ret;
+}
+
+int MailReceiveManager::Pop3Dele(int accountId, int msgNum)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 1)
+		return static_cast<int>(0x80106A03u);
+
+	int ret = static_cast<Pop3Protocol *>(m_protocol)->Dele(msgNum, false);
+	if (ret != 0)
+		return ret;
+	return 0;
+}
+
+int MailReceiveManager::IsReceivedUid(int accountId, SqliteDatabase *db, StringBase *messageUid)
+{
+	db->Lock();
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int ret = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectReceivedUid);
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
+	stmt->BindInt(":AccountID", accountId);
+	stmt->BindText(":MessageUID", messageUid->GetString());
+	ret = 0;
+	IbisAutoPtr<SqliteResultSet> rs;
+	ret = stmt->ExecuteQuery(rs.GetAddress());
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		return ret;
+	}
+	if (rs.Get() == NULL) {
+		stmt->Close();
+		db->Unlock();
+		return static_cast<int>(0x80106A04u);
+	}
+	if (rs->Next(&ret))
+		ret = 1;
+	stmt->Close();
+	db->Unlock();
+	return ret;
+}
+
+int MailReceiveManager::Pop3GetMessageUid(int accountId, SqliteDatabase *db, int msgNum,
+					  StringBase **outUid)
+{
+	if (m_protocol == NULL || outUid == NULL)
+		return static_cast<int>(0x80106A03u);
+
+	int ret = 0;
+	IbisAutoPtr<ByteArrayOutputStream> baos;
+	{
+		IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+		if (accountId != m_accountId)
+			ret = static_cast<int>(0x80106A10u);
+		if (ret < 0)
+			return ret;
+		if (m_protocolType != 1)
+			return static_cast<int>(0x80106A03u);
+		baos.Reset(new ByteArrayOutputStream());
+		ret = static_cast<Pop3Protocol *>(m_protocol)->Top(msgNum, 0, baos.Get(), false);
+		if (ret < 0)
+			return ret;
+	}
+
+	IbisAutoPtr<ByteArrayInputStream> bais(
+		new ByteArrayInputStream(baos->GetBuffer(), 0, baos->GetLength(), false));
+	IbisAutoPtr<MimeHeaderParser> parser(new MimeHeaderParser(bais.Get()));
+	IbisAutoPtr<IbisHashtable<StringBase, StringBase> > headers(parser->ParseHeaders(&ret));
+	if (ret < 0)
+		return ret;
+
+	StringBase *msgId = NULL;
+	{
+		IbisAutoPtr<StringBase> key(new StringBase("MESSAGE-ID", -1));
+		msgId = headers->Get(key.Get());
+	}
+	StringBase *uid = NULL;
+	if (msgId != NULL) {
+		IbisAutoPtr<StringBase> key(new StringBase("MESSAGE-ID", -1));
+		uid = new StringBase(headers->Get(key.Get()));
+		if (uid == NULL)
+			return static_cast<int>(0x80106A04u);
+	} else {
+		IbisAutoPtr<IbisMessageDigest> md5(IbisMessageDigest::GetInstance("MD5"));
+		if (md5.Get() == NULL)
+			return static_cast<int>(0x80106A04u);
+		md5->Update(baos->GetBuffer(), 0, baos->GetLength());
+		int digestLen = md5->GetDigestLength();
+		char digestBuf[digestLen];
+		ret = md5->Digest(digestBuf, 0, digestLen);
+		if (ret < 0)
+			return ret;
+		uid = new StringBase(digestBuf, digestLen);
+		if (uid == NULL)
+			return static_cast<int>(0x80106A04u);
+		ret = IsReceivedUid(accountId, db, uid);
+		if (ret != 0) {
+			delete uid;
+			return ret;
+		}
+	}
+	*outUid = uid;
+	return ret;
+}
+
+bool MailReceiveManager::CloseImapMailbox(int accountId, int *outError)
+{
+	if (m_protocol == NULL) {
+		*outError = static_cast<int>(0x80106A03u);
+		return false;
+	}
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return true;
+	ImapProtocol *imap = static_cast<ImapProtocol *>(m_protocol);
+	if (imap->m_selectedMailbox == NULL || imap->m_selectedMailbox->GetString() == NULL)
+		return true;
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return false;
+	}
+	return imap->CloseMailbox(outError, false);
+}
+
+int MailReceiveManager::ImapUidStore(int accountId, const char *mailbox, const char *uidSet,
+				     int flagOp, int *outError)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 0) {
+		*outError = static_cast<int>(0x80106A03u);
+		return static_cast<int>(0x80106A03u);
+	}
+	return static_cast<ImapProtocol *>(m_protocol)->UidStore(mailbox, uidSet, flagOp, outError, false);
+}
+
+int MailReceiveManager::ImapAppend(int accountId, const char *mailbox, const char *flags,
+				   const char *headers, IbisPointerVector<IbisObject> *parts,
+				   StringBase *boundary, StringBase *outAppendUid)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 0)
+		return static_cast<int>(0x80106A03u);
+	return static_cast<ImapProtocol *>(m_protocol)->Append(mailbox, flags, headers, parts, boundary,
+							       outAppendUid, true);
+}
+
+int MailReceiveManager::ImapUidCopy(int accountId, const char *mailbox, const char *uidSet,
+				    const char *destMailbox,
+				    IbisHashtable<IbisInteger, IbisInteger> **outUidMap)
+{
+	if (m_protocol == NULL)
+		return static_cast<int>(0x80106A03u);
+	IbisScopedLock lock(g_env.m_receiveProtocolMutex);
+	if (accountId != m_accountId)
+		return static_cast<int>(0x80106A10u);
+	if (m_protocolType != 0)
+		return static_cast<int>(0x80106A03u);
+	return static_cast<ImapProtocol *>(m_protocol)->UidCopy(mailbox, uidSet, destMailbox, outUidMap, false);
 }

@@ -57,6 +57,7 @@
 #include "../Data/Account.h"
 #include "../Data/Attachment.h"
 #include "../Data/BaseSetting.h"
+#include "../Data/Connection.h"
 #include "../Data/DraftMessage.h"
 #include "../Data/Folder.h"
 #include "../Data/Message.h"
@@ -66,15 +67,21 @@
 #include "../Data/MessageStatus.h"
 #include "../Data/ServerCheckResult.h"
 #include "../Data/SmtpInfo.h"
+#include "../Utility/AutoPtr.h"
 #include "../Utility/EngineEnvironment.h"
 #include "../Utility/Integer.h"
 #include "../Utility/List.h"
 #include "../Utility/Object.h"
+#include "../Utility/ResponseBufferStream.h"
+#include "../Utility/SqlQuery.h"
+#include "../Utility/SqliteCrypto.h"
 #include "../Utility/SqliteDatabase.h"
+#include "../Utility/SqliteStatement.h"
 #include "../Protocol/MailReceiveManager.h"
 #include "../../../../common/email_engine_init.h"
 #include <kernel/threadmgr.h>
 #include <libkernel/libkernel.h>
+#include <kernel/sysmodule.h>
 #include <allocator/heap_allocator.h>
 #include <std/stdlib.h>
 #include <std/string.h>
@@ -271,6 +278,182 @@ extern "C" void SceEmailEngine_1655DFDE(IbisObject *object)
 extern "C" void SceEmailEngine_CDAFC449(IbisObject *object)
 {
 	delete object;
+}
+
+extern "C" int SceEmailEngine_B5D1D32D(const SceEmailEngineInitParam *param)
+{
+	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_NET) != 0)
+		return static_cast<int>(0x80106A80u);
+	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_HTTPS) != 0)
+		return static_cast<int>(0x80106A80u);
+	if (sceSysmoduleIsLoadedInternal(SCE_SYSMODULE_INTERNAL_SQLITE_VSH) != 0)
+		return static_cast<int>(0x80106A80u);
+	if (param->allocator == NULL)
+		return static_cast<int>(0x80106A04u);
+
+	emailSetAllocator(param->allocator);
+	g_env.Initialize();
+
+	if (param->workDir == NULL || email_strlen(param->workDir) == 0) {
+		g_env.m_workDirSet = false;
+		return static_cast<int>(0x80106A83u);
+	}
+
+	IbisAutoPtr<StringBase> workDir(new StringBase(param->workDir, -1));
+	if (!workDir->EndsWith("\\") && !workDir->EndsWith("/"))
+		workDir->Append("/", -1);
+
+	const char *workDirStr = workDir->GetString();
+	if (g_env.m_workDir) {
+		delete g_env.m_workDir;
+		g_env.m_workDir = NULL;
+	}
+	g_env.m_workDir = new StringBase(workDirStr, -1);
+	g_env.m_workDirSet = true;
+
+	g_env.m_startupSettings[0] = param->startupSettings[0];
+	g_env.m_startupSettings[1] = param->startupSettings[1];
+	g_env.m_syncMessageCount = param->syncMessageCount;
+	g_env.m_moreMessageCount = param->moreMessageCount;
+	g_env.m_maxMessageCount = param->maxMessageCount;
+	g_env.m_maxListMessageCount = static_cast<int>(param->maxListMessageCount);
+	g_env.m_maxFolderPathLength = param->maxFolderPathLength;
+	g_env.m_maxFolderCount = param->maxFolderCount;
+	g_env.m_maxFormattedMessageLength = param->maxFormattedMessageLength;
+	g_env.m_maxAttachmentSize = static_cast<int>(param->maxAttachmentSize);
+	g_env.m_maxCacheSize = param->maxCacheSize;
+
+	if (param->workerEnabled) {
+		if (g_env.m_workerThread.name) {
+			delete g_env.m_workerThread.name;
+			g_env.m_workerThread.name = NULL;
+		}
+		g_env.m_workerThread.name = new StringBase(param->workerThreadName, -1);
+		g_env.m_workerThread.stackSize = param->workerThreadStackSize;
+		g_env.m_workerThread.priority = param->workerThreadPriority;
+		g_env.m_workerThread.cpuMask = param->workerThreadCpuMask;
+	} else {
+		if (g_env.m_workerThread.name) {
+			delete g_env.m_workerThread.name;
+			g_env.m_workerThread.name = NULL;
+		}
+		g_env.m_workerThread.name = new StringBase(param->defaultThreadName, -1);
+		g_env.m_workerThread.stackSize = param->defaultThreadStackSize;
+		g_env.m_workerThread.priority = param->defaultThreadPriority;
+		g_env.m_workerThread.cpuMask = param->defaultThreadCpuMask;
+	}
+
+	if (param->requestEnabled) {
+		if (g_env.m_requestThread.name) {
+			delete g_env.m_requestThread.name;
+			g_env.m_requestThread.name = NULL;
+		}
+		g_env.m_requestThread.name = new StringBase(param->requestThreadName, -1);
+		g_env.m_requestThread.stackSize = param->requestThreadStackSize;
+		g_env.m_requestThread.priority = param->requestThreadPriority;
+		g_env.m_requestThread.cpuMask = param->requestThreadCpuMask;
+	} else {
+		if (g_env.m_requestThread.name) {
+			delete g_env.m_requestThread.name;
+			g_env.m_requestThread.name = NULL;
+		}
+		g_env.m_requestThread.name = new StringBase(param->defaultThreadName, -1);
+		g_env.m_requestThread.stackSize = param->defaultThreadStackSize;
+		g_env.m_requestThread.priority = param->defaultThreadCpuMask;
+		g_env.m_requestThread.cpuMask = param->defaultThreadCpuMask;
+	}
+
+	if (param->receiveEnabled) {
+		if (g_env.m_receiveThread.name) {
+			delete g_env.m_receiveThread.name;
+			g_env.m_receiveThread.name = NULL;
+		}
+		g_env.m_receiveThread.name = new StringBase(param->receiveThreadName, -1);
+		g_env.m_receiveThread.stackSize = param->receiveThreadStackSize;
+		g_env.m_receiveThread.priority = param->receiveThreadPriority;
+		g_env.m_receiveThread.cpuMask = param->receiveThreadCpuMask;
+	} else {
+		if (g_env.m_receiveThread.name) {
+			delete g_env.m_receiveThread.name;
+			g_env.m_receiveThread.name = NULL;
+		}
+		g_env.m_receiveThread.name = new StringBase(param->defaultThreadName, -1);
+		g_env.m_receiveThread.stackSize = param->defaultThreadStackSize;
+		g_env.m_receiveThread.priority = param->defaultThreadPriority;
+		g_env.m_receiveThread.cpuMask = param->defaultThreadCpuMask;
+	}
+
+	if (param->taskEnabled) {
+		if (g_env.m_taskThread.name) {
+			delete g_env.m_taskThread.name;
+			g_env.m_taskThread.name = NULL;
+		}
+		g_env.m_taskThread.name = new StringBase(param->taskThreadName, -1);
+		g_env.m_taskThread.stackSize = param->taskThreadStackSize;
+		g_env.m_taskThread.priority = param->taskThreadPriority;
+		g_env.m_taskThread.cpuMask = param->taskThreadCpuMask;
+	} else {
+		if (g_env.m_taskThread.name) {
+			delete g_env.m_taskThread.name;
+			g_env.m_taskThread.name = NULL;
+		}
+		g_env.m_taskThread.name = new StringBase(param->defaultThreadName, -1);
+		g_env.m_taskThread.stackSize = param->defaultThreadStackSize;
+		g_env.m_taskThread.priority = param->defaultThreadPriority;
+		g_env.m_taskThread.cpuMask = param->defaultThreadCpuMask;
+	}
+
+	if (g_env.m_responseBufferStream->Init() != 0)
+		return static_cast<int>(0x80106A04u);
+
+	if (g_env.m_core == NULL) {
+		SceEmailEngineCore *core = reinterpret_cast<SceEmailEngineCore *>(operator new(1));
+		if (g_env.m_core == NULL)
+			g_env.m_core = core;
+	}
+
+	if (g_env.m_worker == NULL) {
+		WorkerThread *worker = new WorkerThread();
+		if (g_env.m_worker == NULL)
+			g_env.m_worker = worker;
+		g_env.m_worker->Start();
+	}
+
+	int ret = SqliteCrypto::GetInstance()->Initialize();
+	if (ret < 0)
+		return ret;
+
+	email_sqlite3_config(13, 0, 0);
+	ret = SqliteDatabase::Initialize();
+	if (ret != 0)
+		return ret;
+
+	SqliteDatabaseRef db;
+	if (db.operator->() == NULL)
+		return SqliteDatabase::GetInitializeError();
+
+	if (!db.Get()->BeginTransaction())
+		return db.Get()->GetLastError();
+
+	IbisAutoPtr<SqliteStatement> stmt(db.Get()->CreateStatement());
+	if (stmt.Get() == NULL) {
+		db.Get()->RollbackTransaction();
+		return static_cast<int>(0x80106A04u);
+	}
+
+	ret = stmt->ExecuteUpdate(g_sqlCreateTables);
+	if (ret < 0) {
+		db.Get()->RollbackTransaction();
+		return ret;
+	}
+
+	if (!db.Get()->CommitTransaction()) {
+		ret = db.Get()->GetLastError();
+		db.Get()->RollbackTransaction();
+		return ret;
+	}
+
+	return 0;
 }
 
 extern "C" int SceEmailEngine_15922ECF()

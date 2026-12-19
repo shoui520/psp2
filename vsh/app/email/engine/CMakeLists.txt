@@ -250,6 +250,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestSpecialFolderChange.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSwitchSeen.cpp
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
+	IbisMailEngine/src/IbisMailEngine/TaskThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
 	IbisMailEngine/src/Data/Account.cpp
