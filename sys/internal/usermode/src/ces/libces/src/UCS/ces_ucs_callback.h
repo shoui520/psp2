@@ -313,4 +313,47 @@ const SceCesUtf8ToUtf16ErrorCallbacks *_sceCesSetupUtf8ToUtf16ErrorCallbacks(uin
 const SceCesUtf16ToUtf8ErrorCallbacks *_sceCesSetupUtf16ToUtf8ErrorCallbacks(uint32_t operation,
 	SceCesUtf16ToUtf8ErrorCallbacks *callbacks);
 
+const SceCesUcs2ToCopyErrorCallbacks *_sceCesSetupUcs2ToCopyErrorCallbacks(uint32_t operation,
+	SceCesUcs2ToCopyErrorCallbacks *callbacks);
+const SceCesUcs2ToUcs4ErrorCallbacks *_sceCesSetupUcs2ToUcs4ErrorCallbacks(uint32_t operation,
+	SceCesUcs2ToUcs4ErrorCallbacks *callbacks);
+const SceCesUcs2ToUtf8ErrorCallbacks *_sceCesSetupUcs2ToUtf8ErrorCallbacks(uint32_t operation,
+	SceCesUcs2ToUtf8ErrorCallbacks *callbacks);
+const SceCesUcs2ToUtf16ErrorCallbacks *_sceCesSetupUcs2ToUtf16ErrorCallbacks(uint32_t operation,
+	SceCesUcs2ToUtf16ErrorCallbacks *callbacks);
+const SceCesUcs2ToUtf32ErrorCallbacks *_sceCesSetupUcs2ToUtf32ErrorCallbacks(uint32_t operation,
+	SceCesUcs2ToUtf32ErrorCallbacks *callbacks);
+const SceCesUcs4ToCopyErrorCallbacks *_sceCesSetupUcs4ToCopyErrorCallbacks(uint32_t operation,
+	SceCesUcs4ToCopyErrorCallbacks *callbacks);
+const SceCesUcs4ToUcs2ErrorCallbacks *_sceCesSetupUcs4ToUcs2ErrorCallbacks(uint32_t operation,
+	SceCesUcs4ToUcs2ErrorCallbacks *callbacks);
+const SceCesUcs4ToUtf8ErrorCallbacks *_sceCesSetupUcs4ToUtf8ErrorCallbacks(uint32_t operation,
+	SceCesUcs4ToUtf8ErrorCallbacks *callbacks);
+const SceCesUcs4ToUtf16ErrorCallbacks *_sceCesSetupUcs4ToUtf16ErrorCallbacks(uint32_t operation,
+	SceCesUcs4ToUtf16ErrorCallbacks *callbacks);
+const SceCesUcs4ToUtf32ErrorCallbacks *_sceCesSetupUcs4ToUtf32ErrorCallbacks(uint32_t operation,
+	SceCesUcs4ToUtf32ErrorCallbacks *callbacks);
+const SceCesUtf16ToCopyErrorCallbacks *_sceCesSetupUtf16ToCopyErrorCallbacks(uint32_t operation,
+	SceCesUtf16ToCopyErrorCallbacks *callbacks);
+const SceCesUtf16ToUcs2ErrorCallbacks *_sceCesSetupUtf16ToUcs2ErrorCallbacks(uint32_t operation,
+	SceCesUtf16ToUcs2ErrorCallbacks *callbacks);
+const SceCesUtf16ToUcs4ErrorCallbacks *_sceCesSetupUtf16ToUcs4ErrorCallbacks(uint32_t operation,
+	SceCesUtf16ToUcs4ErrorCallbacks *callbacks);
+const SceCesUtf16ToUtf32ErrorCallbacks *_sceCesSetupUtf16ToUtf32ErrorCallbacks(uint32_t operation,
+	SceCesUtf16ToUtf32ErrorCallbacks *callbacks);
+const SceCesUtf32ToCopyErrorCallbacks *_sceCesSetupUtf32ToCopyErrorCallbacks(uint32_t operation,
+	SceCesUtf32ToCopyErrorCallbacks *callbacks);
+const SceCesUtf32ToUcs2ErrorCallbacks *_sceCesSetupUtf32ToUcs2ErrorCallbacks(uint32_t operation,
+	SceCesUtf32ToUcs2ErrorCallbacks *callbacks);
+const SceCesUtf32ToUcs4ErrorCallbacks *_sceCesSetupUtf32ToUcs4ErrorCallbacks(uint32_t operation,
+	SceCesUtf32ToUcs4ErrorCallbacks *callbacks);
+const SceCesUtf32ToUtf8ErrorCallbacks *_sceCesSetupUtf32ToUtf8ErrorCallbacks(uint32_t operation,
+	SceCesUtf32ToUtf8ErrorCallbacks *callbacks);
+const SceCesUtf32ToUtf16ErrorCallbacks *_sceCesSetupUtf32ToUtf16ErrorCallbacks(uint32_t operation,
+	SceCesUtf32ToUtf16ErrorCallbacks *callbacks);
+const SceCesUtf8ToUcs4ErrorCallbacks *_sceCesSetupUtf8ToUcs4ErrorCallbacks(uint32_t operation,
+	SceCesUtf8ToUcs4ErrorCallbacks *callbacks);
+const SceCesUtf8ToUtf32ErrorCallbacks *_sceCesSetupUtf8ToUtf32ErrorCallbacks(uint32_t operation,
+	SceCesUtf8ToUtf32ErrorCallbacks *callbacks);
+
 #endif /* _CES_UCS_CALLBACK_H */

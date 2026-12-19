@@ -15,6 +15,21 @@ typedef int CesUtf16ToUcs4Func(const uint16_t *utf16buf, uint32_t utf16max, uint
 typedef int CesUtf16ToUcsUtf8Func(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Size,
 				  uint32_t *ucsCode, uint8_t *utf8buf, uint32_t utf8max,
 				  uint32_t *utf8Size);
+typedef int CesUtf16ToUcs2Func(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
+			       uint16_t *ucs2);
+typedef int CesUtf16ToUtf32Func(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
+				uint32_t *utf32);
+typedef int CesUtf16ToCopyAndUcsFunc(const uint16_t *utf16buf, uint32_t utf16max,
+				     uint32_t *utf16size, uint16_t *copyBuf, uint32_t copyMax,
+				     uint32_t *copyLen, uint32_t *ucs4);
+
+/* a UTF-32 code in the other byte order: both halves of the swap built apart, then joined */
+#define CES_UCS_SWAP32(dst, code) \
+	do { \
+		uint32_t outer_ = (code) << 24 | (code) >> 24; \
+		uint32_t inner_ = (uint8_t)((code) >> 8) << 16 | (uint8_t)((code) >> 16) << 8; \
+		(dst) = outer_ | inner_; \
+	} while (0)
 
 /* UTF-8 */
 int sceCesUtf8CheckCode(const uint8_t *utf8buf, uint32_t bufsize, uint32_t *codeSize);
@@ -50,6 +65,8 @@ int sceCesUtf16beToUcs4(const uint16_t *utf16be, uint32_t utf16max, uint32_t *ut
 			uint32_t *ucs4);
 int sceCesUtf16beToUcs2(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
 			uint16_t *ucs2);
+int sceCesUtf16ToUtf32(const uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16size,
+			uint32_t *utf32);
 int sceCesUtf16beToUtf32(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,
 			 uint32_t *utf32);
 int sceCesUtf16beToCopyAndUcs(const uint16_t *utf16be, uint32_t utf16max, uint32_t *utf16size,

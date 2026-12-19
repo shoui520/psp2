@@ -30,9 +30,31 @@ set(email_unicode
 	${email_ces}/UCS/UTF32_UTF8.c
 	${email_ces}/UCS/UTF32_UTF8_Sdk.c
 	${email_ces}/UCS/Str_UTF8_UCS2_Sdk.c
+	${email_ces}/UCS/Str_UTF8_UCS4.c
 	${email_ces}/UCS/Str_UTF8_UTF16.c
+	${email_ces}/UCS/Str_UTF8_UTF32.c
 	${email_ces}/UCS/Str_UTF16_UTF8.c
 	${email_ces}/UCS/Str_UTF8_Copy.c
+	${email_ces}/UCS/Str_Ucs.c
+	${email_ces}/UCS/Str_UCS2_Copy.c
+	${email_ces}/UCS/Str_UCS2_UCS4.c
+	${email_ces}/UCS/Str_UCS2_UTF16.c
+	${email_ces}/UCS/Str_UCS2_UTF32.c
+	${email_ces}/UCS/Str_UCS2_UTF8.c
+	${email_ces}/UCS/Str_UCS4_Copy.c
+	${email_ces}/UCS/Str_UCS4_UCS2.c
+	${email_ces}/UCS/Str_UCS4_UTF16.c
+	${email_ces}/UCS/Str_UCS4_UTF32.c
+	${email_ces}/UCS/Str_UCS4_UTF8.c
+	${email_ces}/UCS/Str_UTF16_Copy.c
+	${email_ces}/UCS/Str_UTF16_UCS2.c
+	${email_ces}/UCS/Str_UTF16_UCS4.c
+	${email_ces}/UCS/Str_UTF16_UTF32.c
+	${email_ces}/UCS/Str_UTF32_Copy.c
+	${email_ces}/UCS/Str_UTF32_UCS2.c
+	${email_ces}/UCS/Str_UTF32_UCS4.c
+	${email_ces}/UCS/Str_UTF32_UTF16.c
+	${email_ces}/UCS/Str_UTF32_UTF8.c
 	${email_ces}/UCS/ces_ucs_callback.c
 	${email_ces}/ces_context.c
 	${email_ces}/UCS/ces_ucs_context.c
@@ -808,7 +830,6 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesUcs2ToUtf32
 	-Wl,--undefined=sceCesUtf32ToUcs2
 	-Wl,--undefined=sceCesUtf32ToUtf8
-	-Wl,--undefined=sceCesUtf8StrToUcs2Str
 	-Wl,--undefined=ucsdet_open
 	-Wl,--undefined=ucsdet_close
 	-Wl,--undefined=ucsdet_setText
@@ -922,12 +943,10 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=sceCesSetReplacementCharUCode
 	-Wl,--undefined=sceCesUtf16leToUcs4
 	-Wl,--undefined=sceCesUtf8ToUtf32
-	-Wl,--undefined=sceCesUtf8StrToUtf16Str
-	-Wl,--undefined=sceCesUtf16StrToUtf8Str
-	-Wl,--undefined=sceCesUtf8StrToCopyStr
 	-Wl,--undefined=_sceCesSetupMbcsToUtf16ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupMbcsToUtf8ErrorCallbacks
 	-Wl,--undefined=_sceCesSetupUtf16ToMbcsErrorCallbacks
+	-Wl,--undefined=sceCesUcsStrConvertEncoding
 	-Wl,--undefined=sceCesMbcsStrToUtf16Str
 	-Wl,--undefined=sceCesUcs2ToMbc
 	-Wl,--undefined=sceCesMbcToUcs2

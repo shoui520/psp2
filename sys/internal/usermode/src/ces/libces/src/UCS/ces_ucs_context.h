@@ -117,4 +117,59 @@ int sceCesUtf8StrGetUtf16Len(SceCesUcsContext *ces, const uint8_t *utf8str, uint
 int sceCesUtf8StrToUtf16Str(SceCesUcsContext *ces, const uint8_t *utf8str, uint32_t utf8max,
 			    uint32_t *utf8Size, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len);
 
+/* the string conversions between the UCS forms sceCesUcsStrConvertEncoding picks from */
+int sceCesUcs2StrToCopyStr(SceCesUcsContext *ces, const uint16_t *ucs2str, uint32_t ucs2max,
+			uint32_t *ucs2Len, uint16_t *copyBuf, uint32_t copyMax, uint32_t *copyLen);
+int sceCesUcs2StrToUcs4Str(SceCesUcsContext *ces, const uint16_t *ucs2str, uint32_t ucs2max,
+			uint32_t *ucs2Len, uint32_t *ucs4buf, uint32_t ucs4max, uint32_t *ucs4Len);
+int sceCesUcs2StrToUtf16Str(SceCesUcsContext *ces, const uint16_t *ucs2str, uint32_t ucs2max,
+			uint32_t *ucs2Len, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len);
+int sceCesUcs2StrToUtf32Str(SceCesUcsContext *ces, const uint16_t *ucs2str, uint32_t ucs2max,
+			uint32_t *ucs2Len, uint32_t *utf32buf, uint32_t utf32max, uint32_t *utf32Len);
+int sceCesUcs2StrToUtf8Str(SceCesUcsContext *ces, const uint16_t *ucs2str, uint32_t ucs2max,
+			uint32_t *ucs2Len, uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Len);
+int sceCesUcs4StrToCopyStr(SceCesUcsContext *ces, const uint32_t *ucs4str, uint32_t ucs4max,
+			uint32_t *ucs4Len, uint32_t *copyBuf, uint32_t copyMax, uint32_t *copyLen);
+int sceCesUcs4StrToUcs2Str(SceCesUcsContext *ces, const uint32_t *ucs4str, uint32_t ucs4max,
+			uint32_t *ucs4Len, uint16_t *ucs2buf, uint32_t ucs2max, uint32_t *ucs2Len);
+int sceCesUcs4StrToUtf16Str(SceCesUcsContext *ces, const uint32_t *ucs4str, uint32_t ucs4max,
+			uint32_t *ucs4Len, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len);
+int sceCesUcs4StrToUtf32Str(SceCesUcsContext *ces, const uint32_t *ucs4str, uint32_t ucs4max,
+			uint32_t *ucs4Len, uint32_t *utf32buf, uint32_t utf32max, uint32_t *utf32Len);
+int sceCesUcs4StrToUtf8Str(SceCesUcsContext *ces, const uint32_t *ucs4str, uint32_t ucs4max,
+			uint32_t *ucs4Len, uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Len);
+int sceCesUtf16StrToCopyStr(SceCesUcsContext *ces, const uint16_t *utf16str, uint32_t utf16max,
+			uint32_t *utf16Len, uint16_t *copyBuf, uint32_t copyMax, uint32_t *copyLen);
+int sceCesUtf16StrToUcs2Str(SceCesUcsContext *ces, const uint16_t *utf16str, uint32_t utf16max,
+			uint32_t *utf16Len, uint16_t *ucs2buf, uint32_t ucs2max, uint32_t *ucs2Len);
+int sceCesUtf16StrToUcs4Str(SceCesUcsContext *ces, const uint16_t *utf16str, uint32_t utf16max,
+			uint32_t *utf16Len, uint32_t *ucs4buf, uint32_t ucs4max, uint32_t *ucs4Len);
+int sceCesUtf16StrToUtf32Str(SceCesUcsContext *ces, const uint16_t *utf16str, uint32_t utf16max,
+			uint32_t *utf16Len, uint32_t *utf32buf, uint32_t utf32max, uint32_t *utf32Len);
+int sceCesUtf32StrToCopyStr(SceCesUcsContext *ces, const uint32_t *utf32str, uint32_t utf32max,
+			uint32_t *utf32Len, uint32_t *copybuf, uint32_t copymax, uint32_t *copyLen);
+int sceCesUtf32StrToUcs2Str(SceCesUcsContext *ces, const uint32_t *utf32str, uint32_t utf32max,
+			uint32_t *utf32Len, uint16_t *ucs2buf, uint32_t ucs2max, uint32_t *ucs2Len);
+int sceCesUtf32StrToUcs4Str(SceCesUcsContext *ces, const uint32_t *utf32str, uint32_t utf32max,
+			uint32_t *utf32Len, uint32_t *ucs4buf, uint32_t ucs4max, uint32_t *ucs4Len);
+int sceCesUtf32StrToUtf16Str(SceCesUcsContext *ces, const uint32_t *utf32str, uint32_t utf32max,
+			uint32_t *utf32Len, uint16_t *utf16buf, uint32_t utf16max, uint32_t *utf16Len);
+int sceCesUtf32StrToUtf8Str(SceCesUcsContext *ces, const uint32_t *utf32str, uint32_t utf32max,
+			uint32_t *utf32Len, uint8_t *utf8buf, uint32_t utf8max, uint32_t *utf8Len);
+int sceCesUtf8StrToCopyStr(SceCesUcsContext *ces, const uint8_t *utf8str, uint32_t utf8max, uint32_t
+			*utf8Len, uint8_t *copyStr, uint32_t copyMax, uint32_t *copyLen);
+int sceCesUtf8StrToUcs2Str(SceCesUcsContext *ces, const uint8_t *utf8str, uint32_t utf8max, uint32_t
+			*utf8Size, uint16_t *ucs2buf, uint32_t ucs2max, uint32_t *ucs2Len);
+int sceCesUtf8StrToUcs4Str(SceCesUcsContext *ces, const uint8_t *utf8str, uint32_t utf8max, uint32_t
+			*utf8Len, uint32_t *ucs4buf, uint32_t ucs4max, uint32_t *ucs4Len);
+int sceCesUtf8StrToUtf32Str(SceCesUcsContext *ces, const uint8_t *utf8str, uint32_t utf8max,
+			uint32_t *utf8Size, uint32_t *utf32buf, uint32_t utf32max, uint32_t *utf32Len);
+
+typedef int SceCesUcsStrConvertEncodingFunc(SceCesUcsContext *ctx, const void *srcStr,
+					     uint32_t srcMax, uint32_t *srcLen, void *dstBuf,
+					     uint32_t dstMax, uint32_t *dstLen);
+int sceCesUcsStrConvertEncoding(SceCesUcsContext *ctx, int srcCesType, const void *srcStr,
+				uint32_t srcMax, uint32_t *srcLenSize, int dstCesType, void *dstBuf,
+				uint32_t dstMax, uint32_t *dstLenSize);
+
 #endif /* _CES_UCS_CONTEXT_H */
