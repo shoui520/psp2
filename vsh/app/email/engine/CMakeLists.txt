@@ -231,6 +231,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessagePartList.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignature.cpp
@@ -381,6 +382,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
@@ -1093,10 +1095,4 @@ target_link_options(vs0_app_NPXS10072_email_engine PRIVATE
 	-Wl,--undefined=_ZN12EventRequest20GetCurrentDateStringEv
 	-Wl,--undefined=_ZN12EventRequest17IsValidUtf8StringEP10StringBase
 	-Wl,--undefined=_ZN12EventRequest22IsPrintableAsciiStringEP10StringBase
-	-Wl,--undefined=_ZN25RequestMessageListSearch24InitEv
-	-Wl,--undefined=_ZN25RequestMessageListSearch2C2Eiii
-	-Wl,--undefined=_ZN25RequestMessageListSearch2D2Ev
-	-Wl,--undefined=_ZN25RequestMessageListSearch212NotifyCancelEv
-	-Wl,--undefined=_ZN25RequestMessageListSearch211NotifyErrorEi
-	-Wl,--undefined=_ZN25RequestMessageListSearch214ProcessMatchedEv
 )

@@ -35,6 +35,7 @@
 #include "RequestMessageListInit.h"
 #include "RequestMessageListReset.h"
 #include "RequestMessageListSearch2.h"
+#include "RequestMoreMessageListSearch2.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
 #include "RequestSettingInit.h"
@@ -1129,6 +1130,25 @@ extern "C" EventResultBase *SceEmailEngine_2657D93F(void *context, int sequenceI
 	if (ret != 0)
 		return new EventResultBase(sequenceId, 1662, ret, 0, NULL,
 					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1606);
+	return NULL;
+}
+
+extern "C" EventResultBase *SceEmailEngine_C607AA19(void *context, int sequenceId)
+{
+	if (g_env.m_worker == NULL || g_env.m_worker->m_listSearchKeyword == NULL)
+		return new EventResultBase(sequenceId, 1672, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1619);
+	RequestMoreMessageListSearch2 *request = new RequestMoreMessageListSearch2(sequenceId);
+	request->m_accountId = g_env.m_worker->m_listAccountId;
+	request->m_folderId = g_env.m_worker->m_listFolderId;
+	request->m_searchFlags = g_env.m_worker->m_listSearchType;
+	email_strncpy(request->m_keyword, g_env.m_worker->m_listSearchKeyword->GetString(),
+		      SEARCH_KEYWORD_SIZE);
+	request->m_worker = g_env.m_worker;
+	int ret = request->m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 1672, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1636);
 	return NULL;
 }
 
