@@ -10,6 +10,52 @@
 template void std::vector<WpModelPose *>::reserve(std::vector<WpModelPose *>::size_type);
 template void std::vector<WpModelPose *>::swap(std::vector<WpModelPose *> &);
 
+void WpRenderView::setOrtho(int width, int height, float size,
+			    const sce::Vectormath::Simd::Aos::Vector4 *param)
+{
+	m_width = width;
+	m_height = height;
+	m_isOrtho = 1;
+	float half = size * 0.5f;
+	float negHalf = size * -0.5f;
+	m_proj = sce::Vectormath::Simd::Aos::Matrix4::orthographic(
+		negHalf, half, negHalf, half, 1.0f, 10000.0f);
+	m_param = *param;
+	m_orthoSize = size;
+}
+
+sce::Vectormath::Simd::Aos::Matrix4 WpRenderView::getViewProjection() const
+{
+	const sce::Vectormath::Simd::Aos::Matrix4 zFlip(
+		sce::Vectormath::Simd::Aos::Vector4(1.0f, 0.0f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 0.0f, -1.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	return (zFlip * m_proj) * m_view;
+}
+
+sce::Vectormath::Simd::Aos::Matrix4
+WpRenderView::getLookAtViewProjection(sce::Vectormath::Simd::Aos::Point3 target,
+				      sce::Vectormath::Simd::Aos::Vector3 up) const
+{
+	const sce::Vectormath::Simd::Aos::Matrix4 zFlip(
+		sce::Vectormath::Simd::Aos::Vector4(1.0f, 0.0f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 0.0f, -1.0f, 0.0f),
+		sce::Vectormath::Simd::Aos::Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+	sce::Vectormath::Simd::Aos::Matrix4 view =
+		sce::Vectormath::Simd::Aos::Matrix4::lookAt(m_eye, target, up);
+	return (zFlip * m_proj) * view;
+}
+
+void WpRenderView::setLookAt(sce::Vectormath::Simd::Aos::Point3 eye,
+			     sce::Vectormath::Simd::Aos::Point3 target)
+{
+	m_eye = eye;
+	m_view = sce::Vectormath::Simd::Aos::Matrix4::lookAt(
+		eye, target, sce::Vectormath::Simd::Aos::Vector3::yAxis());
+}
+
 RenderSystem::~RenderSystem()
 {
 	int count = (int)std::count(m_objects.begin(), m_objects.end(), (WpModelPose *)NULL);

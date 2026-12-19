@@ -3,6 +3,7 @@
 #include "surface_psp2.h"
 
 class DepthStencilSurfacePsp2 : public SurfacePsp2 {
+	friend class ColorDisplayBuffersPsp2;
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
 public:
@@ -19,6 +20,6 @@ public:
 private:
 	unsigned int m_hasStencil;
 	SceGxmDepthStencilSurface m_surface;
-	unsigned int m_reserved;
+	void *m_renderTarget;
 	unsigned int m_strideInSamples;
 };

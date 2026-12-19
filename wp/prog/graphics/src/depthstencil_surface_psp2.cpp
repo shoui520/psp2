@@ -54,7 +54,7 @@ int DepthStencilSurfacePsp2::initialize(unsigned int format, unsigned short widt
 					  m_strideInSamples, m_data, NULL) != 0)
 		wpHeapAssert("err == SCE_OK", DEPTHSTENCIL_SURFACE_SOURCE_FILE, 82);
 	unsigned int strideBytes = m_strideInSamples * m_bytesPerSample;
-	m_reserved = 0;
+	m_renderTarget = 0;
 	m_strideBytes = strideBytes;
 	return (int)strideBytes;
 }
@@ -92,7 +92,7 @@ int DepthStencilSurfacePsp2::initializeWithData(unsigned int format, unsigned sh
 					  m_strideInSamples, m_data, NULL) != 0)
 		wpHeapAssert("err == SCE_OK", DEPTHSTENCIL_SURFACE_SOURCE_FILE, 142);
 	unsigned int strideBytes = m_strideInSamples * m_bytesPerSample;
-	m_reserved = 0;
+	m_renderTarget = 0;
 	m_strideBytes = strideBytes;
 	return (int)strideBytes;
 }

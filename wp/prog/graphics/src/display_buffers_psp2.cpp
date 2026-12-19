@@ -462,3 +462,115 @@ int wpDisplayAllocateMemoryBlock(int useCdram, unsigned int size,
 	return alignment *
 	       ((reinterpret_cast<uintptr_t>(base) + alignment - 1) / alignment);
 }
+
+int ColorDisplayBuffersPsp2::beginScene(ColorSurfacePsp2 *colorSurface,
+					DepthStencilSurfacePsp2 *depthSurface,
+					unsigned char useSync)
+{
+	void *sync = NULL;
+	void *gxmColor;
+	void *gxmRt;
+	if (colorSurface == NULL) {
+		ColorSurfacePsp2 *cur = &m_colorSurfaces[m_curIndex];
+		gxmColor = &cur->m_surface;
+		if (useSync != 0)
+			sync = cur->m_syncObject;
+		gxmRt = cur->m_renderTarget;
+	} else if (colorSurface == reinterpret_cast<ColorSurfacePsp2 *>(-1)) {
+		gxmColor = NULL;
+		gxmRt = depthSurface->m_renderTarget;
+	} else {
+		gxmColor = &colorSurface->m_surface;
+		if (useSync != 0)
+			sync = colorSurface->m_syncObject;
+		gxmRt = colorSurface->m_renderTarget;
+	}
+
+	void *gxmDepth;
+	if (depthSurface == NULL) {
+		gxmDepth = &m_depthSurfaces[0].m_surface;
+	} else if (depthSurface == reinterpret_cast<DepthStencilSurfacePsp2 *>(-1)) {
+		gxmDepth = NULL;
+	} else {
+		gxmDepth = &depthSurface->m_surface;
+	}
+
+	GxmCmdBufferPart *dataPart = &m_allocator.m_parts[1];
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+	dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	if (static_cast<unsigned int>(dataPart->m_cur - dataPart->m_base) + 28u > dataPart->m_size) {
+		int err = dataPart->m_grow(dataPart, 28);
+		if (err != 0)
+			return err;
+		aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	}
+
+	void **args = reinterpret_cast<void **>(aligned);
+	args[0] = NULL;
+	args[1] = gxmRt;
+	args[2] = NULL;
+	args[3] = NULL;
+	args[4] = sync;
+	args[5] = gxmColor;
+	args[6] = gxmDepth;
+	dataPart->m_cur = reinterpret_cast<uint8_t *>(args + 7);
+
+	GxmCmdBufferPart *cmdPart = &m_allocator.m_parts[0];
+	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u > cmdPart->m_size) {
+		int err = cmdPart->m_grow(cmdPart, 8);
+		if (err != 0)
+			return err;
+	}
+
+	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
+	cmd[0] = 0;
+	cmd[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args));
+	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
+	return 0;
+}
+
+static inline int wpEmitEndScene(DisplayAllocator *allocator, SceGxmNotification *notification)
+{
+	GxmCmdBufferPart *dataPart = &allocator->m_parts[1];
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+	dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	if (static_cast<unsigned int>(dataPart->m_cur - dataPart->m_base) + 8u >
+	    dataPart->m_size) {
+		int err = dataPart->m_grow(dataPart, 8);
+		if (err != 0)
+			return err;
+		aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	}
+	void **args = reinterpret_cast<void **>(aligned);
+	args[0] = NULL;
+	args[1] = notification;
+	dataPart->m_cur = reinterpret_cast<uint8_t *>(args + 2);
+
+	GxmCmdBufferPart *cmdPart = &allocator->m_parts[0];
+	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u >
+	    cmdPart->m_size) {
+		int err = cmdPart->m_grow(cmdPart, 8);
+		if (err != 0)
+			return err;
+	}
+	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
+	cmd[0] = 3;
+	cmd[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args));
+	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
+	return 0;
+}
+
+void ColorDisplayBuffersPsp2::endScene(unsigned char notify)
+{
+	int err;
+	if (notify != 0) {
+		unsigned int index = wpCmdBufferGetIndex(&m_allocator);
+		err = wpEmitEndScene(&m_allocator, &m_notifications[index]);
+	} else {
+		err = wpEmitEndScene(&m_allocator, NULL);
+	}
+	if (err != 0)
+		wpHeapAssert("err == SCE_OK", DISPLAY_BUFFERS_SOURCE_FILE, 0x15B);
+}

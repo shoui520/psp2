@@ -1,11 +1,31 @@
 #pragma once
 
 #include <vector>
+#include <vectormath/cpp/vectormath_aos.h>
 
 #include "model_resources.h"
 
-struct WpRenderView;
 class RenderLightSystem;
+
+struct WpRenderView {
+	void setOrtho(int width, int height, float size,
+		      const sce::Vectormath::Simd::Aos::Vector4 *param);
+	sce::Vectormath::Simd::Aos::Matrix4 getViewProjection() const;
+	sce::Vectormath::Simd::Aos::Matrix4
+	getLookAtViewProjection(sce::Vectormath::Simd::Aos::Point3 target,
+				sce::Vectormath::Simd::Aos::Vector3 up) const;
+	void setLookAt(sce::Vectormath::Simd::Aos::Point3 eye,
+		       sce::Vectormath::Simd::Aos::Point3 target);
+
+	int m_width;
+	int m_height;
+	sce::Vectormath::Simd::Aos::Matrix4 m_view;
+	sce::Vectormath::Simd::Aos::Matrix4 m_proj;
+	sce::Vectormath::Simd::Aos::Point3 m_eye;
+	int m_isOrtho;
+	sce::Vectormath::Simd::Aos::Vector4 m_param;
+	float m_orthoSize;
+};
 
 class RenderSystem {
 public:

@@ -121,6 +121,9 @@ public:
 	void update();
 	int createBuffers(const DisplayCreateParams *params);
 	int submit(int unusedFirst, int unusedSecond, int extraArg);
+	int beginScene(ColorSurfacePsp2 *colorSurface, DepthStencilSurfacePsp2 *depthSurface,
+		       unsigned char useSync);
+	void endScene(unsigned char notify);
 
 private:
 	uint8_t m_displayState[12];

@@ -38,6 +38,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_render_target.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_light_source.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_params.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_queue.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/snd_sys.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
@@ -126,6 +127,7 @@ set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
 
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_system.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_queue.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/render_params.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/model_define.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_object_extra.cpp

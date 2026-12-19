@@ -1,0 +1,54 @@
+#pragma once
+
+#include <stdint.h>
+#include <vectormath/cpp/vectormath_aos.h>
+
+#include "render_light_system.h"
+
+struct GxmCmdBuffer;
+struct WpModelPose;
+
+struct WpDrawItem {
+	void (*m_draw)(WpDrawItem *item, void *ctx);
+};
+
+struct WpRenderQueueEntry {
+	float m_sortKey;
+	WpDrawItem *m_item;
+};
+
+class WpRenderQueue {
+public:
+	uint32_t m_flags;
+	WpRenderQueueEntry *m_entries[6];
+	volatile uint32_t m_counts[6];
+
+	void sortTransparentBucket();
+	void executeBucket(void *ctx, int bucket);
+};
+
+class WpUniformParams;
+
+class WpUniformParamsData : public WpLightDescBase {
+public:
+	WpUniformParamsData(const WpUniformParams *params, GxmCmdBuffer *buffer);
+	virtual ~WpUniformParamsData() {}
+	virtual void emit(GxmCmdBuffer *buffer);
+
+	void *m_data;
+};
+
+class WpUniformParams {
+public:
+	WpUniformParams();
+	virtual ~WpUniformParams() {}
+
+	void setColor(const sce::Vectormath::Simd::Aos::Vector4 *color);
+	void emit(GxmCmdBuffer *buffer);
+
+	uint32_t m_flags;
+	uint8_t m_data[0x20];
+	sce::Vectormath::Simd::Aos::Vector4 m_color;
+};
+
+void wpUploadPosePalette(GxmCmdBuffer *buffer, WpModelPose *pose);
