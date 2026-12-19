@@ -312,6 +312,15 @@ public:
 		return NULL;
 	}
 
+	V *Get(K *key)
+	{
+		IbisScopedLock lock(m_mutex);
+		Entry *entry = FindEntry(key);
+		if (entry)
+			return entry->value;
+		return NULL;
+	}
+
 	V *Get(const char *key) const
 	{
 		StringBase *keyString = new StringBase(key, -1);
@@ -382,6 +391,27 @@ public:
 	};
 
 private:
+	Entry *FindEntry(const K *key) const
+	{
+		static const int kPrimes[25] = {
+			13, 29, 53, 97, 193, 389, 769, 1543, 3079, 6151,
+			12289, 24593, 49157, 98317, 196613, 393241, 786433,
+			1572869, 3145739, 6291469, 12582917, 25165843,
+			50331653, 100663319, 201326611
+		};
+		IbisScopedLock lock(m_mutex);
+		unsigned int idx = key->GetHashCode() % (unsigned int)kPrimes[m_primeIndex];
+		Bucket *bucket = m_buckets->GetAt((int)idx);
+		if (!bucket)
+			return NULL;
+		for (int i = 0; i < bucket->GetCount(); ++i) {
+			Entry *entry = bucket->GetAt(i);
+			if (*entry->key == *key)
+				return entry;
+		}
+		return NULL;
+	}
+
 	Bucket *FindOrUpdateBucket(K *key, V *value, BucketList *buckets)
 	{
 		static const int kPrimes[25] = {

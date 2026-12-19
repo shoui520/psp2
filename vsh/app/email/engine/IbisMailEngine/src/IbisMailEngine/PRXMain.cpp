@@ -40,6 +40,7 @@
 #include "RequestSmtpInfo.h"
 #include "RequestSmtpRegist.h"
 #include "RequestSmtpUpdate.h"
+#include "RequestSpecialFolderChange.h"
 #include "RequestSwitchSeen.h"
 #include "WorkerThread.h"
 #include "../Data/Account.h"
@@ -652,6 +653,26 @@ extern "C" EventResultBase *SceEmailEngine_D5282EC4(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_F1ECC0C3(void *context, int sequenceId, int accountId,
+						      int sentFolderId, int trashFolderId,
+						      int draftFolderId)
+{
+	if (g_env.m_worker == NULL)
+		return new EventResultBase(sequenceId, 451, 0x80106A81, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2610);
+	RequestSpecialFolderChange *request = new RequestSpecialFolderChange(sequenceId);
+	request->m_accountId = accountId;
+	request->m_sentFolderId = sentFolderId;
+	request->m_multipleFolders = true;
+	request->m_trashFolderId = trashFolderId;
+	request->m_draftFolderId = draftFolderId;
+	int ret = g_env.m_worker->AddRequest(request);
+	if (ret != 0)
+		return new EventResultBase(sequenceId, 451, ret, 0, NULL,
+					   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 2625);
+	return NULL;
 }
 
 extern "C" EventResultBase *SceEmailEngine_F4152974(void *context, int sequenceId)

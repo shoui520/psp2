@@ -66,6 +66,62 @@ public:
 		imapPathPrefix = new StringBase(value, -1);
 	}
 
+	void SetAccountName(const StringBase *value)
+	{
+		if (accountName) {
+			delete accountName;
+			accountName = NULL;
+		}
+		accountName = new StringBase(value);
+	}
+	void SetName(const StringBase *value)
+	{
+		if (name) {
+			delete name;
+			name = NULL;
+		}
+		name = new StringBase(value);
+	}
+	void SetAddress(const StringBase *value)
+	{
+		if (address) {
+			delete address;
+			address = NULL;
+		}
+		address = new StringBase(value);
+	}
+	void SetHostName(const StringBase *value)
+	{
+		if (hostName) {
+			delete hostName;
+			hostName = NULL;
+		}
+		hostName = new StringBase(value);
+	}
+	void SetUserId(const StringBase *value)
+	{
+		if (userId) {
+			delete userId;
+			userId = NULL;
+		}
+		userId = new StringBase(value);
+	}
+	void SetPassword(const StringBase *value)
+	{
+		if (password) {
+			delete password;
+			password = NULL;
+		}
+		password = new StringBase(value);
+	}
+	void SetImapPathPrefix(const StringBase *value)
+	{
+		if (imapPathPrefix) {
+			delete imapPathPrefix;
+			imapPathPrefix = NULL;
+		}
+		imapPathPrefix = new StringBase(value);
+	}
 
 	int accountId;
 	int enable;
