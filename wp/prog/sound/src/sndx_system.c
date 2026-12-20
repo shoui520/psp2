@@ -167,6 +167,11 @@ int sndxSystemGetUpdateThreadId(void)
 	return g_sndxSystemCtx->m_ownerThreadId;
 }
 
+int sndxAudioGetDuckState(void)
+{
+	return g_sndxSystemCtx->m_outputReady;
+}
+
 void sndxSystemFree(void *ptr)
 {
 	if (ptr != NULL)

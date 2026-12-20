@@ -139,9 +139,132 @@ extern void sndxResourceLock(void *res);
 extern void sndxResourceUnlock(void *res);
 extern void sndxResourceRelease(void *res);
 extern void *sndxResourceGetRequest(void *res, unsigned int index);
+extern const char *sndxResourceGetName(void *res, int index, const char *fallback);
+extern int sndxWildcardMatch(const char *str, const char *pattern);
 extern int sndxStreamAcquireHandle(int mode, int path, int arg, void **outStream);
 extern void sndxStreamReleaseHandle(void *stream);
 extern void sndxInstanceSetupFromRequest(SndxInstanceObject *inst, void *request);
+
+typedef struct SndxVoiceParamDesc {
+	uint8_t m_width;
+	uint8_t m_offset;
+	uint8_t m_group;
+	uint8_t m_flagBit;
+	int32_t m_defaultVal;
+	int32_t m_minVal;
+	int32_t m_maxVal;
+} SndxVoiceParamDesc;
+
+typedef struct SndxVoiceState {
+	uint32_t m_dirtyMask[2];    /* 0x00 */
+	uint32_t m_pendingMask[2];  /* 0x08 */
+	uint32_t m_groupDirty;      /* 0x10 */
+	uint32_t m_groupPending;    /* 0x14 */
+	uint8_t m_cmdFlags;         /* 0x18 */
+	uint8_t m_cmdSnapshot;      /* 0x19 */
+	uint8_t m_payload[0x68 - 0x1A];
+} SndxVoiceState;
+
+static const SndxVoiceParamDesc s_sndxVoiceParamTable[45] = {
+	{ 1, 0x1a, 1,  0, 0,      0,      16    },
+	{ 3, 0x1c, 6,  0, 16384,  0,      16384 },
+	{ 2, 0x1e, 3,  1, 0,      -72,    6144  },
+	{ 3, 0x20, 6,  0, 16384,  0,      16384 },
+	{ 3, 0x22, 6,  0, 16384,  0,      16384 },
+	{ 3, 0x24, 6,  0, 16384,  0,      16384 },
+	{ 2, 0x26, 3,  0, 0,      0,      16384 },
+	{ 2, 0x28, 8,  0, 0,      -16,    4096  },
+	{ 2, 0x2a, 7,  0, 16384,  -64,    16384 },
+	{ 3, 0x2c, 4,  1, 4096,   0,      16384 },
+	{ 2, 0x2e, 3,  1, 0,      -72,    6144  },
+	{ 2, 0x30, 0,  2, 6,      0,      72    },
+	{ 2, 0x32, 0,  2, 6,      0,      24    },
+	{ 2, 0x34, 0,  2, 0,      -64,    16384 },
+	{ 3, 0x36, 4,  3, 4096,   0,      16384 },
+	{ 3, 0x38, 5,  4, 4096,   0,      16384 },
+	{ 3, 0x3a, 5,  4, 4096,   0,      16384 },
+	{ 1, 0x40, 1, 16, 0,      -1,     9     },
+	{ 1, 0x41, 1, 17, 0,      -1,     9     },
+	{ 1, 0x42, 1, 18, 0,      -1,     9     },
+	{ 1, 0x43, 1, 19, 0,      -1,     9     },
+	{ 1, 0x3c, 1, 16, 0,      -1,     5     },
+	{ 1, 0x3d, 1, 17, 0,      -1,     5     },
+	{ 1, 0x3e, 1, 18, 0,      -1,     5     },
+	{ 1, 0x3f, 1, 19, 0,      -1,     5     },
+	{ 3, 0x44, 2, 16, 0,      0,      24000 },
+	{ 3, 0x46, 2, 17, 0,      0,      24000 },
+	{ 3, 0x48, 2, 18, 0,      0,      24000 },
+	{ 3, 0x4a, 2, 19, 0,      0,      24000 },
+	{ 3, 0x4c, 2, 16, 0,      0,      16384 },
+	{ 3, 0x4e, 2, 17, 0,      0,      16384 },
+	{ 3, 0x50, 2, 18, 0,      0,      16384 },
+	{ 3, 0x52, 2, 19, 0,      0,      16384 },
+	{ 3, 0x54, 2, 16, 4096,   0,      16384 },
+	{ 3, 0x56, 2, 17, 4096,   0,      16384 },
+	{ 3, 0x58, 2, 18, 4096,   0,      16384 },
+	{ 3, 0x5a, 2, 19, 4096,   0,      16384 },
+	{ 0, 0x5c, 1, 24, 0,      -1,     127   },
+	{ 0, 0x5d, 1, 25, -1,     -1,     127   },
+	{ 0, 0x5e, 1, 26, -1,     -1,     127   },
+	{ 0, 0x5f, 1, 27, -1,     -1,     127   },
+	{ 3, 0x60, 6, 24, 16384,  0,      16384 },
+	{ 3, 0x62, 6, 25, 16384,  0,      16384 },
+	{ 3, 0x64, 6, 26, 16384,  0,      16384 },
+	{ 3, 0x66, 6, 27, 16384,  0,      16384 },
+};
+
+void sndxVoiceInit(void *voiceParams)
+{
+	SndxVoiceState *v = (SndxVoiceState *)voiceParams;
+
+	sndxMemZero(v->m_dirtyMask, sizeof(v->m_dirtyMask));
+	v->m_groupPending = 0;
+	v->m_cmdFlags = 0;
+	sndxMemZero(v->m_pendingMask, sizeof(v->m_pendingMask));
+	v->m_groupDirty = 0;
+	v->m_cmdSnapshot = v->m_cmdFlags;
+}
+
+void sndxVoiceCmd(void *voiceParams, int cmd)
+{
+	SndxVoiceState *v = (SndxVoiceState *)voiceParams;
+	uint8_t flags = v->m_cmdFlags;
+
+	if (cmd == 1)
+		flags = (uint8_t)((flags & 0xF9u) | 2u);
+	else if (cmd == 2)
+		flags = (uint8_t)((flags & 0xF9u) | 4u);
+	else
+		flags = (uint8_t)(flags | (1u << cmd));
+	v->m_cmdFlags = flags;
+}
+
+void sndxVoiceSetParam(void *voiceParams, int paramId, int value)
+{
+	SndxVoiceState *v = (SndxVoiceState *)voiceParams;
+	const SndxVoiceParamDesc *desc;
+	unsigned int wordIdx;
+	unsigned int bit;
+	uint8_t *raw;
+	unsigned int groupBit;
+
+	if ((unsigned int)paramId >= 45u)
+		return;
+	desc = &s_sndxVoiceParamTable[paramId];
+	raw = (uint8_t *)voiceParams;
+	if (desc->m_width <= 1u)
+		raw[desc->m_offset] = (uint8_t)value;
+	else if (desc->m_width <= 3u)
+		*(uint16_t *)(raw + desc->m_offset) = (uint16_t)value;
+
+	wordIdx = (unsigned int)paramId >> 5;
+	bit = 1u << ((unsigned int)paramId & 31u);
+	v->m_pendingMask[wordIdx] |= bit;
+	v->m_dirtyMask[wordIdx] |= bit;
+	groupBit = 1u << desc->m_flagBit;
+	v->m_groupDirty |= groupBit;
+	v->m_groupPending |= groupBit;
+}
 extern int sndxInstanceStart(const SndxInstancePlayParam *param, int a, int b, int c,
 			     unsigned int flags);
 extern int sndxInstanceCommand(int handle, int cmd, const float *args, int argCount,
@@ -848,6 +971,134 @@ void sndxEngineFlushState(void)
 		sndxVoiceSetParam(inst->m_voiceParams, 3, sndxComputeDuckedVolume(inst));
 		sndxSpinUnlockU32(&inst->m_paramLock);
 	}
+}
+
+typedef struct SndxInstanceFilter {
+	int m_flags;
+	int m_resourceHandle;
+	const char *m_pattern;
+	unsigned int m_categoryMask;
+} SndxInstanceFilter;
+
+unsigned int sndxInstanceCollectFiltered(SndxInstanceObject **outList, unsigned int maxCount,
+					 const int *filterRaw, unsigned int filterCount,
+					 int lockFlag)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	const SndxInstanceFilter *filter = (const SndxInstanceFilter *)filterRaw;
+	unsigned int count = 0;
+	SndxInstanceObject *it;
+
+	(void)filterCount;
+	if (lockFlag != 0)
+		sndxSpinLockU32(&ctx->m_listLock);
+	it = ctx->m_activeList.m_owner;
+	while (it != NULL) {
+		int skip = 0;
+		if ((it->m_voiceParams[0x18] & 0x40u) != 0)
+			skip = 1;
+		if (skip == 0 && filter != NULL && (filter->m_flags & 1) == 0) {
+			if ((filter->m_flags & 4) != 0) {
+				const char *name;
+				int matched;
+				sndxResourceLock(it->m_resourcePtr);
+				name = sndxResourceGetName(it->m_resourcePtr, it->m_activeRef, "");
+				matched = sndxWildcardMatch(name, filter->m_pattern);
+				sndxResourceUnlock(it->m_resourcePtr);
+				if (matched == 0)
+					skip = 1;
+			}
+			if (skip == 0 && (filter->m_flags & 2) != 0 &&
+			    it->m_resourceHandle != filter->m_resourceHandle)
+				skip = 1;
+			if (skip == 0 && (filter->m_flags & 8) != 0 &&
+			    (it->m_categoryMask & filter->m_categoryMask) == 0)
+				skip = 1;
+			if (skip == 0 && filter->m_flags < 0 && (it->m_playFlags & 0x8000u) == 0)
+				skip = 1;
+		}
+		if (skip == 0) {
+			if (count < maxCount)
+				outList[count] = it;
+			count++;
+		}
+		it = it->m_node.m_prev->m_owner;
+	}
+	if (lockFlag != 0)
+		sndxSpinUnlockU32(&ctx->m_listLock);
+	return count;
+}
+
+int sndxInstanceStopImmediate(int handle)
+{
+	void *rawInst = NULL;
+	SndxInstanceObject *inst;
+	int ret;
+	int claimed = 0;
+	unsigned int *lockPtr;
+	int cur;
+	unsigned int got;
+
+	ret = sndxInstanceAcquire(handle, 0, NULL, &rawInst);
+	if (ret < 0)
+		return ret;
+	inst = (SndxInstanceObject *)rawInst;
+	lockPtr = (unsigned int *)&inst->m_lockWord;
+	do {
+		cur = inst->m_lockWord;
+		if (cur < 0) {
+			claimed = 0;
+			break;
+		}
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == (unsigned int)cur &&
+			 __strex((unsigned int)cur | 0x80000000u, lockPtr) != 0);
+		claimed = 1;
+	} while (got != (unsigned int)cur);
+	sndxInstanceReleaseLock(inst);
+	if (claimed == 0)
+		return -7;
+
+	while (((unsigned int)inst->m_lockWord & 0x7FFFFFFFu) != 0)
+		sceKernelDelayThread(1000);
+	if (inst->m_resourcePtr != NULL)
+		sndxResourceRelease(inst->m_resourcePtr);
+	if (inst->m_streamHandle != NULL)
+		sndxStreamReleaseHandle(inst->m_streamHandle);
+	inst->m_statusFlags = 0;
+
+	{
+		SndxInstanceState *ctx = g_sndxInstanceCtx;
+		SndxListNode *node = &inst->m_node;
+		sndxSpinLockU32(&ctx->m_listLock);
+		if (node->m_next != node) {
+			node->m_next->m_prev = node->m_prev;
+			node->m_prev->m_next = node->m_next;
+		}
+		node->m_next = ctx->m_freeList->m_next;
+		node->m_prev = ctx->m_freeList;
+		ctx->m_freeList->m_next->m_prev = node;
+		ctx->m_freeList->m_next = node;
+		sndxSpinUnlockU32(&ctx->m_listLock);
+	}
+	return 0;
+}
+
+int sndxInstanceCommandList(const unsigned int *target, int cmd, const void *arg,
+			    int argCount, int flags)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	SndxInstanceObject *list[ctx->m_maxInstances];
+	unsigned int count;
+	unsigned int i;
+
+	count = sndxInstanceCollectFiltered(list, ctx->m_maxInstances, (const int *)target,
+					    (unsigned int)argCount, 1);
+	for (i = 0; i < count; i++)
+		sndxInstanceCommand(list[i]->m_handle, cmd, (const float *)arg, argCount,
+				    (const char *)(uintptr_t)flags);
+	return 0;
 }
 
 static int sndxEnterApi(void)

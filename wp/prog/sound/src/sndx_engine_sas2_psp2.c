@@ -1,4 +1,5 @@
 #include "sndx_helpers.h"
+#include "sndx_system.h"
 
 #include <stdarg.h>
 #include <stddef.h>
@@ -9,8 +10,10 @@ typedef struct SndxEngineContext {
 	int m_numGrains;              /* 0x04 */
 	uint8_t m_configMeta[0x20 - 0x08];
 	int m_sasCore;                /* 0x20 */
-	uint8_t m_mixerMeta[0x2C - 0x24];
+	int m_defaultBuss;            /* 0x24 */
+	int m_inputRack;              /* 0x28 */
 	void *m_mixerHandle;          /* 0x2C */
+	unsigned int m_rackMemUsed;   /* 0x30 */
 } SndxEngineContext;
 
 typedef struct SndxBussFxEngineHandle {
@@ -73,6 +76,8 @@ typedef struct SndxRackRouteParam {
 
 SndxEngineContext *g_sndxEngineCtx = NULL;
 
+extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
+			 const char *fmt, va_list args);
 extern int sndxSnprintf(char *dst, unsigned int size, const char *fmt, ...);
 extern void sndxMemZero(void *dst, unsigned int size);
 extern const char *sndxParseToken(const char *src, char *dst, unsigned int size,
@@ -82,13 +87,93 @@ extern int sndxEngineCreateRack(SndxArena *arena, int core, const char *name,
 extern int sndxEngineSetRouting(void *bussRack, void **stage0Racks, unsigned int stage0Count,
 				void **stage1Racks, unsigned int stage1Count);
 extern int sndxEngineLogLocal(int err, const char *file, int line, const char *fmt, ...);
+extern int sndxSasGetRackNeededMem(const char *name, const char *params, unsigned int *outSize);
+extern int sndxSasCreateRack(int core, const char *name, const char *params, void *mem,
+			     unsigned int memSize, void **outRack);
 extern int sndxSasDestroyRack(void *rack, int a, int b);
+extern int sndxSasSetBuss(int core, void *bussRack);
+extern int sndxSasSetRacks(int core, void **racks, unsigned int count);
 extern int sndxSasRackReset(void *rack);
 extern int sndxSasRackSetParam(void *rack, const char *key, const char *value);
 extern int sndxSasRackLockParams(void *rack, unsigned int id, void **outParam);
 extern int sndxSasRackUnlockParams(void *param);
 
 #define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
+
+int sndxEngineLogLocal(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
+__attribute__((noinline)) int sndxEngineCreateRack(SndxArena *arena, int core, const char *name,
+						 const char *params, void **outRack)
+{
+	unsigned int needSize = 0;
+	int ret;
+	void *mem;
+
+	*outRack = NULL;
+	ret = sndxSasGetRackNeededMem(name, params, &needSize);
+	if (ret < 0) {
+		if (ret == -9)
+			ret = sndxEngineLogLocal(-11, SNDX_ENGINE_SOURCE_FILE, 155,
+						 "Unknown AS system name (%s)\n", name);
+		else
+			ret = sndxEngineLogLocal(
+				-1, SNDX_ENGINE_SOURCE_FILE, 158,
+				"Failed to get AS system needed memory (%X,%s,%d)\n", ret, name,
+				params);
+		sndxSasDestroyRack(*outRack, 0, 0);
+		return ret;
+	}
+	mem = sndxArenaAlloc(arena, needSize, 1);
+	if (mem == NULL)
+		return 0;
+	ret = sndxSasCreateRack(core, name, params, mem, needSize, outRack);
+	if (ret < 0) {
+		ret = sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 174,
+					 "Failed to create AS system (%X,%s,%d)\n", ret, name,
+					 params);
+		sndxSasDestroyRack(*outRack, 0, 0);
+		return ret;
+	}
+	g_sndxEngineCtx->m_rackMemUsed += needSize;
+	return 0;
+}
+
+int sndxEngineSetRouting(void *bussRack, void **stage0Racks, unsigned int stage0Count,
+			 void **stage1Racks, unsigned int stage1Count)
+{
+	SndxEngineContext *ctx = g_sndxEngineCtx;
+	void *target = (bussRack != NULL) ? bussRack : (void *)(uintptr_t)ctx->m_defaultBuss;
+	void *rackList[129];
+	unsigned int count = 1;
+	unsigned int i;
+	int ret;
+
+	ret = sndxSasSetBuss(ctx->m_sasCore, target);
+	if (ret < 0)
+		return sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 257,
+					  "Failed to create buss (%X)\n", ret);
+	ctx = g_sndxEngineCtx;
+	rackList[0] = (void *)(uintptr_t)ctx->m_inputRack;
+	for (i = 0; i < stage0Count; i++)
+		rackList[count++] = stage0Racks[i];
+	for (i = 0; i < stage1Count; i++)
+		rackList[count++] = stage1Racks[i];
+	rackList[count++] = ctx->m_mixerHandle;
+	ret = sndxSasSetRacks(ctx->m_sasCore, rackList, count);
+	if (ret < 0)
+		return sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 280,
+					  "Failed to set racks (%X)\n", ret);
+	return 0;
+}
 
 static void sndxEngineApplyRackParams(void *rack, const char *params)
 {
