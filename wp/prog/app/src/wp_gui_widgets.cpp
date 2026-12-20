@@ -12259,6 +12259,25 @@ namespace cv {
 			  int thickness, int lineType,
 			  const std::vector<Vec<int, 4> > &hierarchy,
 			  int maxLevel, Point_<int> offset);
+	void findContours(Mat &image,
+			  std::vector<std::vector<Point_<int> > > &contours,
+			  std::vector<Vec<int, 4> > &hierarchy,
+			  int mode, int method, Point_<int> offset);
+	void GaussianBlur(const Mat &src, Mat &dst, Size_<int> ksize,
+			  double sigma1, double sigma2, int borderType);
+	void Laplacian(const Mat &src, Mat &dst, int ddepth, int ksize,
+		       double scale, double delta, int borderType);
+	void absdiff(const Mat &src1, const Scalar_<double> &sc, Mat &dst);
+	void compare(const Mat &src1, double val, Mat &dst, int cmpop);
+	void min(const Mat &src1, double val, Mat &dst);
+	void normalize(const Mat &src, Mat &dst, double alpha, double beta,
+		       int normType, int dtype, const Mat &mask);
+	void erode(const Mat &src, Mat &dst, const Mat &kernel,
+		   Point_<int> anchor, int iterations, int borderType,
+		   const Scalar_<double> &borderValue);
+	void dilate(const Mat &src, Mat &dst, const Mat &kernel,
+		    Point_<int> anchor, int iterations, int borderType,
+		    const Scalar_<double> &borderValue);
 	void cvtColor(const Mat &src, Mat &dst, int code, int dstCn);
 	double contourArea(const Mat &contour, bool oriented);
 	double arcLength(const Mat &curve, bool closed);
@@ -12303,12 +12322,16 @@ namespace cv {
 			void *nnIndex;
 			Index(const Mat &features, const IndexParams &params);
 			~Index();
+			void knnSearch(const Mat &queries, Mat &indices, Mat &dists,
+				       int knn, const SearchParams &params);
 			int radiusSearch(const std::vector<float> &query,
 					 std::vector<int> &indices,
 					 std::vector<float> &dists,
 					 float radius,
 					 const SearchParams &params);
 		};
+		int hierarchicalClustering(const Mat &features, Mat &centers, Mat &indices,
+					   const KMeansIndexParams &params);
 	}
 }
 
@@ -12374,7 +12397,6 @@ void *wpCvVecMoveRange(void *firstPtr, void *lastPtr, void *dstPtr) __attribute_
 extern void *g_helloFaceAlloc;
 extern void *g_helloFaceClassifier;
 extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
-extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
 void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst) __attribute__((noinline));
 extern "C" {
 int wpHelloFaceImageQuerySize(const void *srcBuf, unsigned int srcSize,
@@ -13337,12 +13359,446 @@ struct WpHelloFaceEyePair {
 	int m_idxA;
 	int m_idxB;
 	float m_score;
+	bool operator<(const WpHelloFaceEyePair &other) const
+	{
+		return m_score < other.m_score;
+	}
 };
 
 struct WpHelloFaceMouthScore {
 	int m_idx;
 	float m_score;
+	bool operator<(const WpHelloFaceMouthScore &other) const
+	{
+		return m_score < other.m_score;
+	}
 };
+
+struct WpHelloFaceDetector {
+	int m_width;
+	int m_height;
+	float m_areaScale;
+	WpGuiCvMatFull m_srcMat;
+	WpGuiCvMatFull m_blurMat;
+	WpGuiCvMatFull m_edgeMat;
+	WpGuiCvMatFull m_sampleMat;
+	float m_meanDist;
+	int m_clusterCount;
+};
+
+static inline void wpHelloFaceMatZero(WpGuiCvMatFull *mat)
+{
+	memset(mat, 0, sizeof(*mat));
+}
+
+static inline uint8_t wpHelloFaceClampU8(float val)
+{
+	float rounded = val + ((val >= 0.0f) ? 0.5f : -0.5f);
+	int ival = static_cast<int>(rounded);
+	if (static_cast<unsigned int>(ival) > 255u)
+		return (ival > 0) ? 255u : 0u;
+	return static_cast<uint8_t>(ival);
+}
+
+/* 0x81077c60 */
+__attribute__((noinline))
+void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
+			     std::vector<WpHelloFacePart> *outParts, float maxMeanDist)
+{
+	int sampleCount = detector->m_sampleMat.m_rows;
+	WpGuiCvMatFull labels;
+	WpGuiCvMatFull centers;
+	wpHelloFaceMatZero(&labels);
+	wpHelloFaceMatZero(&centers);
+	if (sampleCount > 0)
+		reinterpret_cast<cv::Mat *>(&labels)->create(sampleCount, 1, 4);
+
+	detector->m_clusterCount = initClusters;
+	float invSampleCount = 1.0f / static_cast<float>(sampleCount);
+	int numClusters = 0;
+
+	for (;;) {
+		WpGuiCvMatFull tmpCenters;
+		wpHelloFaceMatZero(&tmpCenters);
+		if (detector->m_clusterCount > 0)
+			reinterpret_cast<cv::Mat *>(&tmpCenters)->create(detector->m_clusterCount, 3, 5);
+
+		cv::flann::KMeansIndexParams kmParams(detector->m_clusterCount, 11, 2, 0.2f);
+		numClusters = cv::flann::hierarchicalClustering(
+			*reinterpret_cast<cv::Mat *>(&detector->m_sampleMat),
+			*reinterpret_cast<cv::Mat *>(&tmpCenters),
+			*reinterpret_cast<cv::Mat *>(&labels),
+			kmParams);
+
+		float distSum = 0.0f;
+		for (int i = 0; i < sampleCount; ++i) {
+			const int *labelRow = reinterpret_cast<const int *>(labels.m_data + labels.m_step * i);
+			const float *sampleRow = reinterpret_cast<const float *>(
+				detector->m_sampleMat.m_data + detector->m_sampleMat.m_step * i);
+			const float *centerRow = reinterpret_cast<const float *>(
+				tmpCenters.m_data + tmpCenters.m_step * labelRow[0]);
+			float diffR = sampleRow[0] - centerRow[0];
+			float diffG = sampleRow[1] - centerRow[1];
+			float diffB = sampleRow[2] - centerRow[2];
+			distSum += sqrtf(diffG * diffG + diffR * diffR + diffB * diffB);
+		}
+		detector->m_meanDist = distSum * invSampleCount;
+
+		if (detector->m_meanDist < maxMeanDist || detector->m_clusterCount >= 20) {
+			cv::Range rowRange;
+			rowRange.start = 0;
+			rowRange.end = numClusters;
+			cv::Range colRange;
+			colRange.start = static_cast<int>(0x80000000u);
+			colRange.end = 0x7FFFFFFF;
+			cv::Mat sliced(*reinterpret_cast<const cv::Mat *>(&tmpCenters), rowRange, colRange);
+			wpHelloFaceMatAssign(&centers, reinterpret_cast<const WpGuiCvMatFull *>(&sliced));
+			wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(&sliced));
+			wpGuiCvMatRelease(&tmpCenters);
+			break;
+		}
+
+		int step = 2;
+		if (detector->m_clusterCount >= 6)
+			step = (detector->m_clusterCount < 16) ? 4 : 6;
+		detector->m_clusterCount += step;
+		wpGuiCvMatRelease(&tmpCenters);
+	}
+
+	cv::flann::KMeansIndexParams searchKmParams(8, 11, 2, 0.2f);
+	cv::flann::Index flannIndex(*reinterpret_cast<const cv::Mat *>(&centers), searchKmParams);
+
+	std::vector<uint8_t> centerRgb(static_cast<size_t>(numClusters) * 3u);
+	for (int i = 0; i < numClusters; ++i) {
+		const float *centerRow = reinterpret_cast<const float *>(centers.m_data + centers.m_step * i);
+		centerRgb[static_cast<size_t>(i) * 3u + 0u] = wpHelloFaceClampU8(centerRow[0] * 255.0f);
+		centerRgb[static_cast<size_t>(i) * 3u + 1u] = wpHelloFaceClampU8(centerRow[1] * 255.0f);
+		centerRgb[static_cast<size_t>(i) * 3u + 2u] = wpHelloFaceClampU8(centerRow[2] * 255.0f);
+	}
+
+	WpGuiCvMatFull *lutMat = reinterpret_cast<WpGuiCvMatFull *>(g_helloFaceLut);
+	for (int idx = 0; idx < 4096; ++idx) {
+		float *lutRow = reinterpret_cast<float *>(lutMat->m_data + lutMat->m_step * idx);
+		lutRow[0] = static_cast<float>((idx >> 8) & 0xF) * 0.06666667f;
+		lutRow[1] = static_cast<float>((idx >> 4) & 0xF) * 0.06666667f;
+		lutRow[2] = static_cast<float>(idx & 0xF) * 0.06666667f;
+	}
+
+	WpGuiCvMatFull nnIndices;
+	WpGuiCvMatFull nnDists;
+	wpHelloFaceMatZero(&nnIndices);
+	wpHelloFaceMatZero(&nnDists);
+	reinterpret_cast<cv::Mat *>(&nnIndices)->create(4096, 1, 4);
+	reinterpret_cast<cv::Mat *>(&nnDists)->create(4096, 1, 5);
+	cv::flann::SearchParams searchParams(32);
+	flannIndex.knnSearch(*reinterpret_cast<const cv::Mat *>(lutMat),
+			     *reinterpret_cast<cv::Mat *>(&nnIndices),
+			     *reinterpret_cast<cv::Mat *>(&nnDists),
+			     1, searchParams);
+
+	std::vector<int> lutLabel(4096);
+	std::vector<uint8_t> lutColor(4096u * 3u);
+	for (int idx = 0; idx < 4096; ++idx) {
+		int lbl = *reinterpret_cast<const int *>(nnIndices.m_data + nnIndices.m_step * idx);
+		lutLabel[static_cast<size_t>(idx)] = lbl;
+		lutColor[static_cast<size_t>(idx) * 3u + 0u] = centerRgb[static_cast<size_t>(lbl) * 3u + 0u];
+		lutColor[static_cast<size_t>(idx) * 3u + 1u] = centerRgb[static_cast<size_t>(lbl) * 3u + 1u];
+		lutColor[static_cast<size_t>(idx) * 3u + 2u] = centerRgb[static_cast<size_t>(lbl) * 3u + 2u];
+	}
+
+	WpGuiCvMatFull quantizedRgb;
+	WpGuiCvMatFull labelMap;
+	wpHelloFaceMatZero(&quantizedRgb);
+	wpHelloFaceMatZero(&labelMap);
+	int rows = detector->m_blurMat.m_rows;
+	int cols = detector->m_blurMat.m_cols;
+	if (rows > 0 && cols > 0) {
+		reinterpret_cast<cv::Mat *>(&quantizedRgb)->create(rows, cols, static_cast<int>(detector->m_blurMat.m_flags & 0x1FFu));
+		reinterpret_cast<cv::Mat *>(&labelMap)->create(rows, cols, 4);
+	}
+
+	for (int y = 0; y < detector->m_height; ++y) {
+		const uint8_t *srcRow = detector->m_blurMat.m_data + detector->m_blurMat.m_step * y;
+		uint8_t *dstRgbRow = quantizedRgb.m_data + quantizedRgb.m_step * y;
+		int *dstLblRow = reinterpret_cast<int *>(labelMap.m_data + labelMap.m_step * y);
+		for (int x = 0; x < detector->m_width; ++x) {
+			unsigned int bucket =
+				static_cast<unsigned int>(srcRow[2] >> 4) |
+				(static_cast<unsigned int>(srcRow[0] >> 4) << 8) |
+				static_cast<unsigned int>(srcRow[1] & 0xF0u);
+			dstRgbRow[0] = lutColor[bucket * 3u + 0u];
+			dstRgbRow[1] = lutColor[bucket * 3u + 1u];
+			dstRgbRow[2] = lutColor[bucket * 3u + 2u];
+			dstLblRow[x] = lutLabel[bucket];
+			srcRow += 3;
+			dstRgbRow += 3;
+		}
+	}
+
+	int borderMargin = detector->m_height / 16;
+	cv::Scalar_<double> maxBorder(1.7976931348623157e308, 1.7976931348623157e308,
+				      1.7976931348623157e308, 1.7976931348623157e308);
+	cv::Point_<int> defaultAnchor(-1, -1);
+
+	for (int clusterIdx = 0; clusterIdx < numClusters; ++clusterIdx) {
+		WpGuiCvMatFull mask;
+		WpGuiCvMatFull emptyKernel;
+		wpHelloFaceMatZero(&mask);
+		wpHelloFaceMatZero(&emptyKernel);
+
+		cv::compare(*reinterpret_cast<const cv::Mat *>(&labelMap),
+			    static_cast<double>(clusterIdx),
+			    *reinterpret_cast<cv::Mat *>(&mask), 0);
+		cv::erode(*reinterpret_cast<const cv::Mat *>(&mask),
+			  *reinterpret_cast<cv::Mat *>(&mask),
+			  *reinterpret_cast<const cv::Mat *>(&emptyKernel),
+			  defaultAnchor, 1, 0, maxBorder);
+		wpGuiCvMatRelease(&emptyKernel);
+		cv::dilate(*reinterpret_cast<const cv::Mat *>(&mask),
+			   *reinterpret_cast<cv::Mat *>(&mask),
+			   *reinterpret_cast<const cv::Mat *>(&emptyKernel),
+			   defaultAnchor, 1, 0, maxBorder);
+		wpGuiCvMatRelease(&emptyKernel);
+
+		std::vector<std::vector<cv::Point_<int> > > contours;
+		std::vector<cv::Vec<int, 4> > hierarchy;
+		WpGuiCvMatFull maskCopy;
+		wpHelloFaceMatZero(&maskCopy);
+		reinterpret_cast<const cv::Mat *>(&mask)->copyTo(*reinterpret_cast<cv::Mat *>(&maskCopy));
+		cv::findContours(*reinterpret_cast<cv::Mat *>(&maskCopy),
+				 contours, hierarchy, 2, 4, cv::Point_<int>(0, 0));
+		wpGuiCvMatRelease(&maskCopy);
+
+		if (!contours.empty()) {
+			const float *centerRow = reinterpret_cast<const float *>(centers.m_data + centers.m_step * clusterIdx);
+			float clusterColor[4];
+			clusterColor[0] = centerRow[0];
+			clusterColor[1] = centerRow[1];
+			clusterColor[2] = centerRow[2];
+			clusterColor[3] = 0.0f;
+
+			for (int cIdx = 0; cIdx >= 0; cIdx = hierarchy[static_cast<size_t>(cIdx)].val[0]) {
+				const std::vector<cv::Point_<int> > &pts = contours[static_cast<size_t>(cIdx)];
+				if (pts.size() <= 2u)
+					continue;
+				WpGuiCvMatFull contourMat;
+				wpHelloFaceMatZero(&contourMat);
+				contourMat.m_flags = 0x42FF400Cu;
+				contourMat.m_rows = static_cast<int>(pts.size());
+				contourMat.m_cols = 1;
+				contourMat.m_step = 8;
+				contourMat.m_data = const_cast<uint8_t *>(reinterpret_cast<const uint8_t *>(&pts[0]));
+				contourMat.m_datastart = contourMat.m_data;
+				contourMat.m_dataend = contourMat.m_data + static_cast<size_t>(contourMat.m_rows) * 8u;
+
+				cv::Rect_<int> bbox = cv::boundingRect(*reinterpret_cast<const cv::Mat *>(&contourMat));
+				if (bbox.x > borderMargin && bbox.y > borderMargin &&
+				    bbox.x + bbox.width < detector->m_width - borderMargin &&
+				    bbox.y + bbox.height < detector->m_height - borderMargin) {
+					float edgeSum = 0.0f;
+					for (int pIdx = 0; pIdx < contourMat.m_rows; ++pIdx) {
+						const int *pt = reinterpret_cast<const int *>(
+							contourMat.m_data + contourMat.m_step * pIdx);
+						const float *edgeRow = reinterpret_cast<const float *>(
+							detector->m_edgeMat.m_data + detector->m_edgeMat.m_step * pt[1]);
+						edgeSum += edgeRow[pt[0]];
+					}
+					float edgeDiff = 1.0f - (edgeSum / static_cast<float>(contourMat.m_rows));
+					if (edgeDiff * edgeDiff < 0.6f) {
+						WpHelloFaceBlob blob;
+						wpHelloFaceBlobInit(&blob, &contourMat,
+								    reinterpret_cast<const double *>(clusterColor),
+								    0.0f);
+						float *blobAreaRatio = reinterpret_cast<float *>(
+							reinterpret_cast<uint8_t *>(&blob) + 0x70);
+						float *blobScore = reinterpret_cast<float *>(
+							reinterpret_cast<uint8_t *>(&blob) + 0x6C);
+						int *blobRect = reinterpret_cast<int *>(
+							reinterpret_cast<uint8_t *>(&blob) + 0x58);
+						*blobAreaRatio += *blobScore / static_cast<float>(blobRect[0] * blobRect[1]);
+						if (*reinterpret_cast<float *>(
+							reinterpret_cast<uint8_t *>(&blob) + 0x68) > 2.0f) {
+							outParts->push_back(*reinterpret_cast<WpHelloFacePart *>(&blob));
+						}
+						wpGuiCvMatRelease(&blob.m_mat);
+					}
+				}
+			}
+		}
+
+		wpGuiCvMatRelease(&mask);
+	}
+
+	wpGuiCvMatRelease(&labelMap);
+	wpGuiCvMatRelease(&quantizedRgb);
+	wpGuiCvMatRelease(&nnDists);
+	wpGuiCvMatRelease(&nnIndices);
+	wpGuiCvMatRelease(&labels);
+	wpGuiCvMatRelease(&centers);
+}
+
+void wpHelloFaceMatchEyes(const int *detector, const std::vector<WpHelloFacePart> &parts,
+			  const int *modePtr, std::vector<WpHelloFaceEyePair> *outPairs) __attribute__((noinline));
+void wpHelloFaceFindMouths(const int *detector, const std::vector<WpHelloFacePart> &parts,
+			   int eyeIdxA, int eyeIdxB, float eyeScore,
+			   const int *modePtr, std::vector<WpHelloFaceMouthScore> *outMouths) __attribute__((noinline));
+void wpHelloFaceDeduplicateBlobs(std::vector<WpHelloFacePart> &parts, float invScale) __attribute__((noinline));
+
+/* 0x8107937c */
+__attribute__((noinline))
+int wpHelloFaceDetectRaw(void *handle, const void *matPtr, const int *modePtr, void *outVec)
+{
+	WpHelloFaceDetector *detector = static_cast<WpHelloFaceDetector *>(handle);
+	const WpGuiCvMatFull *srcMat = static_cast<const WpGuiCvMatFull *>(matPtr);
+
+	wpHelloFaceMatAssign(&detector->m_srcMat, srcMat);
+	detector->m_width = detector->m_srcMat.m_cols;
+	detector->m_height = detector->m_srcMat.m_rows;
+	detector->m_areaScale = static_cast<float>(detector->m_width * detector->m_height) * 0.001f;
+
+	cv::Size_<int> blurSize(5, 5);
+	cv::GaussianBlur(*reinterpret_cast<const cv::Mat *>(&detector->m_srcMat),
+			 *reinterpret_cast<cv::Mat *>(&detector->m_blurMat),
+			 blurSize, 0.0, 0.0, 4);
+
+	WpGuiCvMatFull grayMat;
+	wpHelloFaceMatZero(&grayMat);
+	cv::cvtColor(*reinterpret_cast<const cv::Mat *>(&detector->m_blurMat),
+		     *reinterpret_cast<cv::Mat *>(&grayMat), 7, 0);
+	cv::Laplacian(*reinterpret_cast<const cv::Mat *>(&grayMat),
+		      *reinterpret_cast<cv::Mat *>(&detector->m_edgeMat),
+		      5, 5, 1.0, 0.0, 4);
+
+	cv::Scalar_<double> zeroScalar(0.0, 0.0, 0.0, 0.0);
+	cv::absdiff(*reinterpret_cast<const cv::Mat *>(&detector->m_edgeMat),
+		    zeroScalar,
+		    *reinterpret_cast<cv::Mat *>(&detector->m_edgeMat));
+
+	WpGuiCvMatFull emptyMask;
+	wpHelloFaceMatZero(&emptyMask);
+	cv::normalize(*reinterpret_cast<const cv::Mat *>(&detector->m_edgeMat),
+		      *reinterpret_cast<cv::Mat *>(&detector->m_edgeMat),
+		      0.0, 1.0, 32, -1,
+		      *reinterpret_cast<const cv::Mat *>(&emptyMask));
+	wpGuiCvMatRelease(&emptyMask);
+
+	reinterpret_cast<const cv::Mat *>(&detector->m_edgeMat)->convertTo(
+		*reinterpret_cast<cv::Mat *>(&detector->m_edgeMat), -1, 1.0, 0.0);
+	cv::min(*reinterpret_cast<const cv::Mat *>(&detector->m_edgeMat),
+		1.0,
+		*reinterpret_cast<cv::Mat *>(&detector->m_edgeMat));
+	cv::GaussianBlur(*reinterpret_cast<const cv::Mat *>(&detector->m_edgeMat),
+			 *reinterpret_cast<cv::Mat *>(&detector->m_edgeMat),
+			 blurSize, 0.0, 0.0, 4);
+
+	reinterpret_cast<cv::Mat *>(&detector->m_sampleMat)->create(1024, 3, 5);
+	for (int i = 0; i < 1024; ++i) {
+		float *sampleRow = reinterpret_cast<float *>(
+			detector->m_sampleMat.m_data + detector->m_sampleMat.m_step * i);
+		float randU = (static_cast<float>(rand()) * 4.656613e-10f +
+			       static_cast<float>(rand()) * 4.656613e-10f) * 0.5f;
+		float randV = (static_cast<float>(rand()) * 4.656613e-10f +
+			       static_cast<float>(rand()) * 4.656613e-10f) * 0.5f;
+		int px = static_cast<int>(randU * static_cast<float>(detector->m_width));
+		int py = static_cast<int>(randV * static_cast<float>(detector->m_height));
+		const uint8_t *rgb = detector->m_blurMat.m_data +
+				     detector->m_blurMat.m_step * py + px * 3;
+		sampleRow[0] = static_cast<float>(rgb[0]) * 0.003921569f;
+		sampleRow[1] = static_cast<float>(rgb[1]) * 0.003921569f;
+		sampleRow[2] = static_cast<float>(rgb[2]) * 0.003921569f;
+	}
+
+	std::vector<WpHelloFaceEyePair> eyePairs;
+	std::vector<WpHelloFaceMouthScore> mouths;
+	std::vector<WpHelloFacePart> parts;
+
+	int status = 0;
+	int initClusters = 2;
+	float meanThresh = 0.5f;
+	float dedupScale = 0.05f;
+	detector->m_clusterCount = 0;
+
+	do {
+		if (detector->m_clusterCount >= 30)
+			break;
+		while (meanThresh > dedupScale) {
+			wpHelloFaceExtractBlobs(detector, initClusters, &parts, dedupScale);
+			if (detector->m_clusterCount >= 30)
+				break;
+			initClusters = detector->m_clusterCount + 2;
+			meanThresh = detector->m_meanDist * 0.6f;
+		}
+		if (!parts.empty()) {
+			wpHelloFaceDeduplicateBlobs(parts, dedupScale);
+			eyePairs.clear();
+			wpHelloFaceMatchEyes(reinterpret_cast<const int *>(detector), parts, modePtr, &eyePairs);
+			if (!eyePairs.empty()) {
+				std::sort(eyePairs.begin(), eyePairs.end());
+				if (eyePairs[0].m_score < 0.3f)
+					break;
+			} else {
+				status = 4;
+			}
+		} else {
+			status = 3;
+		}
+		dedupScale -= 0.03f;
+	} while (dedupScale > 0.01f);
+
+	int eyePairCount = static_cast<int>(eyePairs.size());
+	if (eyePairCount > 10)
+		eyePairCount = 10;
+
+	for (int epIdx = 0; epIdx < eyePairCount; ++epIdx) {
+		const WpHelloFaceEyePair &pair = eyePairs[static_cast<size_t>(epIdx)];
+		mouths.clear();
+		wpHelloFaceFindMouths(reinterpret_cast<const int *>(detector),
+				      parts, pair.m_idxA, pair.m_idxB, pair.m_score,
+				      modePtr, &mouths);
+		int mouthCount = static_cast<int>(mouths.size());
+		if (mouthCount <= 0) {
+			status = 5;
+			continue;
+		}
+		std::sort(mouths.begin(), mouths.end());
+		if (mouthCount > 3)
+			mouthCount = 3;
+
+		for (int mIdx = 0; mIdx < mouthCount; ++mIdx) {
+			const WpHelloFaceMouthScore &mouth = mouths[static_cast<size_t>(mIdx)];
+			const WpHelloFacePart &mouthPart = parts[static_cast<size_t>(mouth.m_idx)];
+			float rankScore = pair.m_score + mouth.m_score;
+			float invWidth = 1.0f / static_cast<float>(detector->m_width);
+			float mouthArea = *reinterpret_cast<const float *>(mouthPart.m_data + 0x58) +
+					  *reinterpret_cast<const float *>(mouthPart.m_data + 0x5C);
+
+			for (int k = 0; k < mouthCount; ++k) {
+				const WpHelloFacePart &otherPart =
+					parts[static_cast<size_t>(mouths[static_cast<size_t>(k)].m_idx)];
+				float otherArea = *reinterpret_cast<const float *>(otherPart.m_data + 0x58) +
+						  *reinterpret_cast<const float *>(otherPart.m_data + 0x5C);
+				float diffTerm = (detector->m_areaScale / mouthArea -
+						  detector->m_areaScale / otherArea) * 5.0f +
+						 (*reinterpret_cast<const float *>(otherPart.m_data + 0x44) -
+						  *reinterpret_cast<const float *>(mouthPart.m_data + 0x44)) * invWidth;
+				if (diffTerm > 0.0f)
+					rankScore += diffTerm;
+			}
+
+			WpHelloFaceCandidate candidate;
+			memset(&candidate, 0, sizeof(candidate));
+			candidate.m_parts[0] = parts[static_cast<size_t>(pair.m_idxA)];
+			candidate.m_parts[1] = parts[static_cast<size_t>(pair.m_idxB)];
+			candidate.m_parts[2] = mouthPart;
+			candidate.m_score = rankScore;
+			wpHelloFaceVecAssign(outVec, &candidate);
+			status = 1;
+		}
+	}
+
+	wpGuiCvMatRelease(&grayMat);
+	return status;
+}
 
 static inline int wpHelloFaceRoundToInt(float v)
 {
@@ -13734,7 +14190,7 @@ int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *c
 	tmp.m_end = NULL;
 	tmp.m_cap = NULL;
 
-	int ret = wpHelloFaceDetectRaw(handle, mat, modePtr, &tmp);
+	int ret = wpHelloFaceDetectRaw(static_cast<WpHelloFaceDetector *>(handle), mat, modePtr, &tmp);
 	if (tmp.m_begin == NULL)
 		return ret;
 
