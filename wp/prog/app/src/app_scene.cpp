@@ -26,10 +26,6 @@ public:
 extern void *wpTrophyDialogStateInit(void *state);
 extern "C" int wpCharaTrophyRequest(void *state, int trophyId);
 
-WpAppSceneBase::~WpAppSceneBase()
-{
-}
-
 void WpAppSceneBase::onExit()
 {
 }

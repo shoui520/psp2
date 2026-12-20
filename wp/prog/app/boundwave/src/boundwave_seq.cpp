@@ -1,0 +1,881 @@
+#include "boundwave_seq.h"
+
+#include <audioin.h>
+#include <kernel.h>
+#include <math.h>
+#include <motion.h>
+#include <new>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "chara.h"
+#include "display_buffers_psp2.h"
+#include "menu.h"
+#include "sh_heap.h"
+#include "shd_patcher.h"
+#include "snd_sys.h"
+#include "topmenu2_seq.h"
+
+#include <map>
+#include <string>
+#include <vectormath/cpp/vectormath_aos.h>
+
+extern SndSys g_charaSndSysStorage;
+extern CharaInputState g_charaInputStateStorage;
+extern unsigned char g_charaDisplayStorage[];
+extern unsigned char g_hintAppState[];
+extern unsigned char g_charaRenderContext[];
+extern unsigned int g_wpDefaultFontId;
+extern unsigned char g_swMicActiveFlag;
+extern unsigned char g_charaLanguageFlag;
+
+extern "C" {
+int sceSndxInstanceSetVolumeGroup(int handle, int group);
+void wpCharaMotionControlSetVolume(int channel, float vol);
+}
+
+extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
+extern void wpCharaSetupResourceDir(const char *name);
+extern void wpCharaReleaseResourceDir(const char *name);
+extern int wpCharaStopNarration(float fade);
+extern int wpCharaPlayNarrationForce(int id);
+extern int wpCharaSndSysIsCurrentPlaying();
+extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
+extern void wpCharaTrophyUnlock(void *state, int trophyId);
+extern void *wpCharaGetTrophyState(void *storage);
+extern void wpCharaInitAppObjectCSubB(void *obj);
+extern void wpCharaReleaseVoiceRes(int channel, int arg);
+extern int wpCharaSndSysPlayVoice(SndSys *sys, int id, int group, int loop);
+extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
+extern void wpCharaDrawOverlayMask(GxmCmdBuffer *cmd, unsigned int color);
+extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
+extern void wpCharaSetLightMatrix(RenderLightSystem *light, const void *vecA, const void *vecB);
+extern void wpCharaSetLightColors(RenderLightSystem *light, const void *vecA, const void *vecB,
+				  const void *vecC);
+extern void wpCharaSetLightPos(RenderLightSystem *light, const void *pos, const void *dir,
+			       float inner, float outer);
+extern void wpCharaInitFont(WpFont *font, unsigned int fontId, int maxGlyphs);
+extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
+extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
+extern void wpCharaDrawVoiceShadow(GxmCmdBuffer *cmd, WpModelPose *pose, const void *shaderParams,
+				   const void *pos, const void *scale, const void *color, int flag);
+extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *cmd,
+				       const void *viewMat);
+extern void wpCharaRenderSysFlushA(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
+extern void wpCharaRenderSysFlushB(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
+extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
+extern void wpCharaUpdateVoiceBillboard(void *anim, GxmCmdBuffer *cmd, const void *mat);
+extern void wpCharaInitMicRing(void *ring, int size, int initVal);
+extern int wpCharaSndSysClearQueue(SndSys *sys, int flag);
+extern int wpCharaTopMenuBgmStop(void *state, float fade);
+extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
+extern int wpCharaLoadSoundBank(void *sys, const char *name, int flag);
+extern int wpCharaReloadSoundBank(int *state, const char *name);
+extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
+				const std::map<std::string, int> &modelMap);
+extern void wpCharaMenuLoadGroup(void *menu, int group);
+extern void *wpCharaCreateWaveTex(const char *name, const char *brightness);
+extern void *wpCharaCreateWaveEffect(void *tex, int mode);
+extern void *wpCharaCreateWaveDefault();
+extern void wpMenuTouchMeInitCustom(void *view, WpCamera *camera, const char *a, const char *b);
+extern void *wpCharaCreateLightParam(float val);
+extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
+extern void wpCharaStepRecordState(void *state);
+extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active);
+extern void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame);
+extern void wpMsgDialogShowSystemMsg(int msgId, int mode);
+extern unsigned char g_charaMotionReady;
+extern unsigned char g_charaBgmState[];
+extern unsigned char g_charaCtrlState[];
+
+extern "C" {
+int sceDisplayWaitSetFrameBuf(void);
+int sceMsgDialogGetStatus(void);
+int sceMsgDialogTerm(void);
+int sceMotionSetDeadband(int enable);
+int sceMotionSetTiltCorrection(int enable);
+int sceAudioInGetStatus(int flag);
+}
+
+static const int kCommonDialogStatusNone = 0;
+static const int kCommonDialogStatusFinished = 2;
+
+extern void *g_trophyDialogState;
+extern unsigned char g_charaTrophyStorage[];
+
+static const char *s_boundWaveBgmNames[4] = {
+	NULL,
+	"SW_RHYTHM_LOOP",
+	"SW_RHYTHM_LOOP_JAZZ",
+	"SW_RHYTHM_LOOP_ROCK",
+};
+
+static const char *s_boundWaveVoiceModelNames[6] = {
+	"m010_base",
+	"m011_base",
+	"m012_base",
+	"m013_base",
+	"m014_base",
+	"m015_base",
+};
+
+static const char *s_boundWaveMusicIconNames[4] = {
+	"m030_music00",
+	"m031_music01",
+	"m032_music02",
+	"m033_music03",
+};
+
+static const char *s_boundWaveCenterModelName = "m006_center_sphere";
+static const char *s_boundWaveBgModelName = "m004_bg";
+
+static SceUID s_micThreadId = -1;
+static volatile int s_micThreadState = 0;
+static volatile unsigned int s_micFrameIndex = 0;
+static int s_micWriteCursor = 0;
+static int s_voiceModelCursor = 0;
+static int16_t s_micRingBuffer[256 * 256];
+
+static int wpBoundWaveMicThread(SceSize args, void *argp)
+{
+	(void)args;
+	(void)argp;
+	int port = sceAudioInOpenPort(SCE_AUDIO_IN_PORT_TYPE_VOICE, 256, 16000,
+				      SCE_AUDIO_IN_PARAM_FORMAT_S16_MONO);
+	if (port < 0) {
+		printf("Error: sceAudioInOpenPort 0x%08x\n", port);
+		return -1;
+	}
+	sceDisplayWaitSetFrameBuf();
+	s_micThreadState = 1;
+	s_micFrameIndex = 0;
+	while (s_micThreadState == 1) {
+		unsigned int slot = s_micFrameIndex & 0xFFu;
+		int err = sceAudioInInput(port, &s_micRingBuffer[slot * 256]);
+		if (err < 0) {
+			printf("Error: sceAudioInInput %d 0x%08x\n", err, err);
+			sceKernelDelayThread(4000000);
+			s_micThreadState = 3;
+			break;
+		}
+		s_micFrameIndex++;
+	}
+	sceAudioInReleasePort(port);
+	return 0;
+}
+
+static CBoundWaveMusicIcons *wpBoundWaveInitMusicIcons(CBoundWaveMusicIcons *icons,
+						       WpModelDefineList *models,
+						       RenderSystem *renderSys)
+{
+	icons->m_renderSys = renderSys;
+	WpModelPose **buf = static_cast<WpModelPose **>(operator new(4 * sizeof(WpModelPose *)));
+	for (int i = 0; i < 4; i++)
+		buf[i] = NULL;
+	icons->m_poses.reserve(4);
+	for (unsigned int i = 0; i < 4; i++) {
+		WpModelPose *pose = wpCreateNamedModelPose(models, s_boundWaveMusicIconNames[i]);
+		buf[i] = pose;
+		if (pose != NULL) {
+			pose->m_state = 0;
+			renderSys->add_gauge(pose);
+		} else {
+			printf("%s unfound\n", s_boundWaveMusicIconNames[i]);
+		}
+	}
+	operator delete(buf);
+	return icons;
+}
+
+CBoundWaveSeq::CBoundWaveSeq()
+	: m_cameraDragging(false)
+	, m_camElevation(wpDegToRad(20.0f))
+	, m_camDist(300.0f)
+	, m_touchActive(0)
+	, m_touchTimer(0)
+	, m_poseList(&m_lightMain, &m_renderSys)
+	, m_poseCollection(&m_lightMain, &m_renderSys)
+	, m_bgmHandle(-1)
+	, m_recording(0)
+	, m_bgmDirty(0)
+	, m_bgmSlot(4)
+	, m_centerSphere(NULL)
+	, m_bgModel(NULL)
+	, m_lightParam(NULL)
+	, m_musicIcons(NULL)
+	, m_guideState(5)
+	, m_idleTimer(0.0f)
+	, m_glyph(NULL)
+	, m_touchMeObj(NULL)
+	, m_deletePose(NULL)
+{
+	m_defState[0] = 0;
+	m_defState[1] = 0;
+	m_defState[2] = 0;
+	memset(m_voiceState, 0, sizeof(m_voiceState));
+	memset(m_recReserved, 0, sizeof(m_recReserved));
+	memset(m_micReserved, 0, sizeof(m_micReserved));
+	memset(m_ringMeta, 0, sizeof(m_ringMeta));
+	memset(m_sceneTail, 0, sizeof(m_sceneTail));
+	wpCharaInitAppObjectCSubB(m_micReserved + 2);
+
+	float32x4_t amb = { 0.0f, 0.0f, 0.0f, 0.0f };
+	float32x4_t dir = { 0.0f, 1.0f, 0.0f, 0.0f };
+	float32x4_t colA = { 0.0f, 0.0f, 0.0f, 0.0f };
+	float32x4_t colB = { 2.6f, 2.6f, 2.6f, 0.0f };
+	float32x4_t colC = { 0.2f, 0.2f, 0.2f, 0.0f };
+	float32x4_t pos = { 0.0f, 10000.0f, 0.0f, 0.0f };
+	float32x4_t posCol = { 2.0f, 2.0f, 2.0f, 0.0f };
+
+	wpCharaSetLightMatrix(&m_lightMain, &dir, &amb);
+	wpCharaSetLightColors(&m_lightMain, &dir, &colB, &colC);
+	wpCharaSetLightPos(&m_lightMain, &pos, &posCol, 500.0f, 50.0f);
+
+	wpCharaSetLightMatrix(&m_lightSub, &dir, &amb);
+	wpCharaSetLightColors(&m_lightSub, &dir, &colB, &colC);
+	wpCharaSetLightPos(&m_lightSub, &pos, &posCol, 500.0f, 50.0f);
+	(void)colA;
+}
+
+int CBoundWaveSeq::isFinished()
+{
+	return 0;
+}
+
+int CBoundWaveSeq::setVoiceSlot(unsigned int slot)
+{
+	if (m_bgmHandle >= 0) {
+		g_charaSndSysStorage.stopSound(m_bgmHandle);
+		m_bgmHandle = -1;
+	}
+	m_bgmSlot = slot;
+	if (slot < 4 && s_boundWaveBgmNames[slot] != NULL) {
+		int handle = g_charaSndSysStorage.playByName(s_boundWaveBgmNames[slot], 4);
+		m_bgmHandle = handle;
+		if (handle >= 0)
+			sceSndxInstanceSetVolumeGroup(handle, 4);
+	} else {
+		m_bgmHandle = -1;
+	}
+
+	if (m_musicIcons != NULL) {
+		unsigned int count = static_cast<unsigned int>(m_musicIcons->m_poses.size());
+		for (unsigned int i = 0; i < count; i++) {
+			WpModelPose *pose = m_musicIcons->m_poses[i];
+			if (pose == NULL)
+				break;
+			pose->m_state = (i == m_bgmSlot) ? (unsigned)-1 : 0;
+		}
+	}
+	m_bgmDirty = 1;
+	return 1;
+}
+
+int CBoundWaveSeq::initAssets()
+{
+	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
+	menu->startApp("sw_app");
+	sceMotionStartSampling();
+	wpCharaMotionControlSetVolume(1, 1.0f);
+	wpCharaMotionControlSetVolume(2, 1.0f);
+
+	m_recording = 0;
+	WpModelPose *center = wpCreateNamedModelPose(&m_modelDefs, s_boundWaveCenterModelName);
+	if (center != NULL)
+		m_poseCollection.addMain(center);
+	else
+		printf("%s unfound\n", s_boundWaveCenterModelName);
+
+	m_deletePose = wpCreateNamedModelPose(&m_modelDefs, "m025_delete");
+	if (m_deletePose != NULL)
+		m_poseCollection.addFront(m_deletePose);
+	else
+		printf("m025_delete unfound\n");
+
+	WpModelPose *bg = wpCreateNamedModelPose(&m_modelDefs, s_boundWaveBgModelName);
+	if (bg != NULL)
+		m_poseCollection.addBack(bg);
+	else
+		printf("%s unfound\n", s_boundWaveBgModelName);
+
+	CBoundWaveMusicIcons *icons = new CBoundWaveMusicIcons();
+	if (icons != NULL)
+		wpBoundWaveInitMusicIcons(icons, &m_modelDefs, &m_renderSys);
+	m_musicIcons = icons;
+	if (m_musicIcons != NULL) {
+		for (unsigned int i = 0; i < m_musicIcons->m_poses.size(); i++) {
+			WpModelPose *pose = m_musicIcons->m_poses[i];
+			if (pose == NULL)
+				break;
+			pose->m_state = (i == m_bgmSlot) ? (unsigned)-1 : 0;
+		}
+	}
+
+	if (m_touchMeObj != NULL)
+		m_touchMeObj->setPendingModeReset();
+
+	wpCharaInitFont(&m_font, g_wpDefaultFontId, 5);
+	m_font.setSize(20.25f, 10.125f);
+	const char *label = menu->getLocalizedString(0);
+	if (label != NULL) {
+		WpGlyph *glyph = m_font.createGlyph(reinterpret_cast<const unsigned char *>(label), 0);
+		m_glyph = glyph;
+		if (glyph != NULL) {
+			glyph->m_alignX = 1;
+			glyph->m_alignY = 2;
+		}
+	}
+
+	s_micThreadState = 0;
+	memset(s_micRingBuffer, 0, sizeof(s_micRingBuffer));
+	s_micFrameIndex = 0;
+	s_micThreadId = sceKernelCreateThread("microphone", wpBoundWaveMicThread,
+					      0x10000100, 0x1000u, 0, 0x70000, NULL);
+	if (s_micThreadId >= 0) {
+		sceKernelStartThread(s_micThreadId, 0, NULL);
+		s_micWriteCursor = 0;
+	} else {
+		printf("Error: sceKernelCreateThread micThread 0x%08x\n", s_micThreadId);
+	}
+
+	m_guideState = (g_charaLanguageFlag != 0) ? 5 : 0;
+	m_idleTimer = 0.0f;
+	g_swMicActiveFlag = 1;
+	return setVoiceSlot(4u);
+}
+
+void CBoundWaveSeq::cleanupVoices()
+{
+	std::vector<CBoundWaveVoice *> *lists[2] = { &m_activeVoices, &m_fadingVoices };
+	for (int l = 0; l < 2; l++) {
+		std::vector<CBoundWaveVoice *> &vec = *lists[l];
+		for (size_t i = 0; i < vec.size(); i++) {
+			CBoundWaveVoice *voice = vec[i];
+			if (voice == NULL)
+				continue;
+			if (voice->m_mainPose != NULL) {
+				m_renderSys.remove_instance(voice->m_mainPose);
+				m_lightMain.remove_instance(voice->m_mainPose);
+				WpModelPose::release(voice->m_mainPose);
+				voice->m_mainPose = NULL;
+			}
+			if (voice->m_shadowPose != NULL) {
+				m_renderSys.remove_instance(voice->m_shadowPose);
+				WpModelPose::release(voice->m_shadowPose);
+				voice->m_shadowPose = NULL;
+			}
+			CBoundWaveSoundRes *res = voice->m_soundRes;
+			if (res != NULL) {
+				if (res->m_resId >= 0) {
+					int err = sceSndxResourceUnregister(res->m_resId, 0, 0);
+					if (err < 0)
+						printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n",
+						       res->m_resId, err);
+					else
+						res->m_resId = -1;
+				}
+				delete res;
+				voice->m_soundRes = NULL;
+			}
+			if (voice->m_anim != NULL) {
+				delete voice->m_anim;
+				voice->m_anim = NULL;
+			}
+			delete voice;
+		}
+		vec.clear();
+	}
+}
+
+static CBoundWaveVoice *wpBoundWaveCreateVoice(CBoundWaveSeq *owner,
+						 WpModelDefineList *models,
+						 int kind, CBoundWaveAnimParams *anim,
+						 float radius, float phase)
+{
+	WpModelPose *mainPose = wpCreateNamedModelPose(models, s_boundWaveVoiceModelNames[kind]);
+	if (mainPose == NULL)
+		return NULL;
+	WpModelPose *shadowPose = wpCreateNamedModelPose(models, "m019_shadow_low");
+	if (shadowPose == NULL) {
+		WpModelPose::release(mainPose);
+		return NULL;
+	}
+
+	CBoundWaveVoice *voice = new CBoundWaveVoice();
+	if (voice == NULL) {
+		WpModelPose::release(shadowPose);
+		WpModelPose::release(mainPose);
+		return NULL;
+	}
+	voice->m_owner = owner;
+	voice->m_mainPose = mainPose;
+	voice->m_shadowPose = shadowPose;
+
+	float sx = sinf(phase) * radius;
+	float cz = cosf(phase) * radius;
+	float32x4_t pos = { sx, 2.0f, cz, 1.0f };
+	voice->m_position = pos;
+	voice->m_radius = radius;
+	voice->m_phase = phase;
+	voice->m_kind = kind;
+	voice->m_soundRes = NULL;
+	voice->m_playHandle = -1;
+	voice->m_flags = 0;
+	voice->m_startTime = 0;
+	voice->m_reservedA = 0;
+	voice->m_reservedB = 0;
+	voice->m_anim = anim;
+	voice->m_animTime = -1.0f;
+	voice->m_state = 0;
+	voice->m_scale = 2.0f;
+	anim->m_pos = pos;
+
+	owner->m_lightMain.add_instance(mainPose);
+	owner->m_renderSys.add_instance(mainPose);
+	if (owner->m_lightParam != NULL) {
+		const unsigned char *base = static_cast<const unsigned char *>(owner->m_lightParam);
+		voice->m_shaderParams.setVertexVector(0, base + 8);
+		voice->m_shaderParams.setFragmentVector(5, base + 8);
+	}
+	if (voice->m_shadowPose != NULL)
+		owner->m_renderSys.add_instance(voice->m_shadowPose);
+	return voice;
+}
+
+void CBoundWaveSeq::spawnVoice()
+{
+	if (m_activeVoices.size() >= 12) {
+		CBoundWaveVoice *oldest = m_activeVoices.front();
+		if (oldest->m_state < 2)
+			oldest->m_state = 2;
+		m_fadingVoices.push_back(oldest);
+		m_activeVoices.erase(m_activeVoices.begin());
+	}
+
+	int count = static_cast<int>(wpCharaInputIncrementCycleCounter(&g_charaInputStateStorage));
+	if (count == 20) {
+		void *trophy = wpCharaGetTrophyState(g_charaTrophyStorage);
+		wpCharaTrophyUnlock(trophy, 11);
+	} else if (count == 500) {
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMasterActivity(4);
+	}
+	if (count > 0 && count <= 500 && count % 50 == 0)
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMilestoneActivity(4, count);
+
+	if (m_guideState <= 2)
+		m_guideState = 3;
+
+	float angle = (static_cast<float>(rand()) / 32767.0f) * 6.2831855f;
+	if (m_micReserved[0] != 0) {
+		CBoundWaveAnimParams *anim = new CBoundWaveAnimParams();
+		if (anim != NULL) {
+			anim->m_cur = 0.0f;
+			anim->m_start = 13.0f;
+			anim->m_end = 90.0f;
+			anim->m_limit = 30.0f;
+			anim->m_pos = vdupq_n_f32(0.0f);
+			anim->m_out = 13.0f;
+			anim->m_t = 0.0f;
+			CBoundWaveVoice *voice = wpBoundWaveCreateVoice(
+				this, &m_modelDefs, s_voiceModelCursor, anim, 100.0f, angle);
+			if (voice != NULL) {
+				m_activeVoices.push_back(voice);
+				s_voiceModelCursor++;
+				if (s_voiceModelCursor >= 6)
+					s_voiceModelCursor = 0;
+			} else {
+				delete anim;
+			}
+		}
+	}
+}
+
+void CBoundWaveSeq::updateGuideAndHint()
+{
+	if (!m_activeVoices.empty() || m_recording != 0 || m_bgmSlot >= 4) {
+		m_idleTimer = 0.0f;
+		if (m_touchMeObj != NULL && m_touchMeObj->isModeCurrent() != 0)
+			m_touchMeObj->setPendingModeTwo();
+	} else {
+		m_idleTimer += 1.0f / 60.0f;
+		if (m_idleTimer >= 5.0f && m_touchMeObj != NULL &&
+		    m_touchMeObj->isModeCurrent() == 0)
+			m_touchMeObj->setPendingModeReset();
+	}
+
+	switch (m_guideState) {
+	case 0:
+		if (m_recording == 0) {
+			wpCharaPlayNarrationForce(20);
+			m_guideState = 1;
+		}
+		break;
+	case 1:
+		if (m_recording != 0) {
+			wpCharaStopNarration(0.0f);
+			m_guideState = 0;
+		} else if (wpCharaSndSysIsCurrentPlaying() == 0) {
+			m_guideState = 2;
+		}
+		break;
+	case 3:
+		if (m_recording == 0) {
+			wpCharaPlayNarrationForce(21);
+			m_guideState = 4;
+		}
+		break;
+	case 4:
+		if (m_recording != 0) {
+			wpCharaStopNarration(0.0f);
+			m_guideState = 3;
+		} else if (wpCharaSndSysIsCurrentPlaying() == 0) {
+			m_guideState = 5;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+static void wpBoundWaveUpdateVoiceMaterial(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
+{
+	float t = (voice->m_radius - 50.0f) / 250.0f;
+	t = fminf(fmaxf(t, 0.0f), 1.0f);
+	float emissive = (1.0f - t) * 2.0f + t * 20.0f;
+
+	WpModelPose *pose = voice->m_mainPose;
+	if (pose == NULL)
+		return;
+	unsigned int count = pose->m_partCount;
+	for (unsigned int i = 0; i < count; i++) {
+		WpPosePart *part = pose->part(i, 0);
+		const void *src = part->m_program->materialSecondary();
+		unsigned int *dst = static_cast<unsigned int *>(cmd->m_third.allocAligned(80, 16));
+		memcpy(dst, src, 80);
+		reinterpret_cast<float *>(dst)[15] = emissive;
+		part->m_state[1] = reinterpret_cast<unsigned int>(dst);
+	}
+}
+
+static void wpBoundWaveUpdateVoiceTransform(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
+{
+	float scale = voice->m_scale / 10.0f;
+	WpModelPose *pose = voice->m_mainPose;
+	if (pose != NULL) {
+		float32x4_t *mat = reinterpret_cast<float32x4_t *>(pose);
+		float32x4_t x = { scale, 0.0f, 0.0f, 0.0f };
+		float32x4_t y = { 0.0f, scale, 0.0f, 0.0f };
+		float32x4_t z = { 0.0f, 0.0f, scale, 0.0f };
+		float32x4_t w = voice->m_position;
+		mat[0] = x;
+		mat[1] = y;
+		mat[2] = z;
+		mat[3] = w;
+	}
+	if (voice->m_shadowPose != NULL) {
+		float32x4_t color = { 0.0f, 0.0f, 0.0f, 1.0f };
+		wpCharaDrawVoiceShadow(cmd, voice->m_shadowPose, &voice->m_shaderParams,
+				       &voice->m_position, &scale, &color, 0);
+	}
+}
+
+void CBoundWaveSeq::onEnter()
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	wpGetShaderPatcher(reinterpret_cast<unsigned char *>(g_shaderPatcherObject));
+
+	Matrix4 viewMat = Matrix4::lookAt(Point3(0.0f, 240.0f, 240.0f), Point3(0.0f, 0.0f, 0.0f),
+					  Vector3(0.0f, 1.0f, 0.0f));
+	Matrix4 projMat =
+		Matrix4::perspective(wpDegToRad(37.0f), 16.0f / 9.0f, 0.1f, 32768.0f);
+	(void)viewMat;
+	(void)projMat;
+
+	wpCharaTopMenuBgmStop(g_charaBgmState, 0.1f);
+	g_charaLanguageFlag = 1;
+	g_charaMotionReady = 1;
+	sceMotionSetDeadband(1);
+	sceMotionSetTiltCorrection(1);
+	m_lightParam = wpCharaCreateLightParam(0.3f);
+
+	unsigned int bufW = 960;
+	unsigned int bufH = 544;
+	ColorDisplayBuffersPsp2 *display =
+		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
+	display->getBuffers(&bufW, &bufH);
+	m_camera.setup(16.0f, 9.0f, static_cast<float>(bufW), static_cast<float>(bufH), 0.1f, 1.0f);
+
+	Matrix4 orthoView = Matrix4::lookAt(Point3(0.0f, 0.0f, 1000.0f), Point3(0.0f, 0.0f, 0.0f),
+					    Vector3(0.0f, 1.0f, 0.0f));
+	WpMat4 view;
+	wpMat4Identity(&view);
+	memcpy(&view, &orthoView, 0x40u);
+	m_camera.setViewMatrix(&view);
+	m_camera.setOrthographic(1.0f, -1000.0f, 10000.0f);
+
+	onExit();
+	initAssets();
+}
+
+void CBoundWaveSeq::onExit()
+{
+	wpCharaSetupResourceDir("boundwave");
+
+	std::map<std::string, int> models;
+	models["m004_bg"] = 1;
+	models["m006_center_sphere"] = 1;
+	models["m010_base"] = 1;
+	models["m011_base"] = 1;
+	models["m012_base"] = 1;
+	models["m013_base"] = 1;
+	models["m014_base"] = 1;
+	models["m015_base"] = 1;
+	models["m016_base"] = 1;
+	models["m025_delete"] = 1;
+	models["m030_music00"] = 1;
+	models["m031_music01"] = 1;
+	models["m032_music02"] = 1;
+	models["m033_music03"] = 1;
+	models["m019_shadow"] = 128;
+	models["m019_shadow_low"] = 128;
+	wpCharaLoadModelMap(&m_modelDefs, "graphics/boundwave/", models);
+
+	wpCharaSetBasePathStorages("sound/", "");
+	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_SW_SE.sxd", 1);
+	wpCharaMenuLoadGroup(g_hintAppState, 4);
+
+	void *texWave = wpCharaCreateWaveTex("tex_wave", "tex_brightness");
+	m_defState[0] = reinterpret_cast<uintptr_t>(texWave);
+	if (texWave != NULL) {
+		void *fx = wpCharaCreateWaveEffect(texWave, 0);
+		m_micReserved[3] = reinterpret_cast<uintptr_t>(fx);
+	}
+	void *texWaveS = wpCharaCreateWaveTex("tex_wave_s", "tex_brightness_s");
+	m_defState[1] = reinterpret_cast<uintptr_t>(texWaveS);
+	if (texWaveS != NULL) {
+		void *fx = wpCharaCreateWaveEffect(texWaveS, 1);
+		m_micReserved[4] = reinterpret_cast<uintptr_t>(fx);
+	}
+	m_defState[2] = reinterpret_cast<uintptr_t>(wpCharaCreateWaveDefault());
+
+	if (m_touchMeObj == NULL) {
+		CharaObject *obj = new CharaObject();
+		m_touchMeObj = obj;
+		if (obj != NULL) {
+			wpMenuTouchMeInitCustom(obj, &m_camera, NULL, NULL);
+			obj->m_initializedState[0] = 0;
+		}
+	}
+}
+
+WpAppSceneBase *CBoundWaveSeq::update()
+{
+	if (m_voiceState[7] != 0) {
+		m_micReserved[0] = 0;
+		m_voiceState[7] = 0;
+	} else {
+		unsigned int tick = m_micReserved[0] + 1;
+		m_micReserved[0] = tick;
+		if (m_bgmHandle < 0) {
+			if (m_bgmSlot >= 4 && tick >= 60u)
+				setVoiceSlot(1u);
+		} else if (tick >= 255u) {
+			setVoiceSlot(m_bgmSlot);
+			m_voiceState[7] = 2;
+		}
+	}
+
+	bool pressed = false;
+	char back = 0;
+	wpCharaUpdateTouchInput(this, &pressed, &back);
+	pressed = pressed && (m_bgmSlot < 4u);
+	wpCharaStepRecordState(&m_micReserved[1]);
+
+	wpCharaUpdateMicCapture(this, pressed ? 1 : 0);
+	m_poseList.resetMatrices();
+	m_poseCollection.resetMatrices();
+
+	int nextRec = 0;
+	if (back != 0) {
+		nextRec = 1;
+	} else if (m_recording == 1 || m_recording == 2) {
+		nextRec = 2;
+	}
+	if (static_cast<int>(m_recording) != nextRec) {
+		wpCharaMotionControlSetVolume(1, 1.0f);
+		wpCharaMotionControlSetVolume(2, 1.0f);
+		m_recording = static_cast<unsigned int>(nextRec);
+	}
+
+	updateGuideAndHint();
+	int status = sceMsgDialogGetStatus();
+	if (status == kCommonDialogStatusFinished) {
+		sceMsgDialogTerm();
+	} else if (status == kCommonDialogStatusNone && m_recording != 0 &&
+		   m_bgmSlot == 4 &&
+		   (sceAudioInGetAdopt(SCE_AUDIO_IN_PORT_TYPE_VOICE) == 0 ||
+		    sceAudioInGetStatus(1) == 1)) {
+		wpMsgDialogShowSystemMsg(4, 0);
+	}
+
+	for (size_t i = 0; i < m_fadingVoices.size();) {
+		CBoundWaveVoice *voice = m_fadingVoices[i];
+		if (voice != NULL && voice->m_state == 3) {
+			if (voice->m_mainPose != NULL) {
+				m_renderSys.remove_instance(voice->m_mainPose);
+				m_lightMain.remove_instance(voice->m_mainPose);
+				WpModelPose::release(voice->m_mainPose);
+				voice->m_mainPose = NULL;
+			}
+			if (voice->m_shadowPose != NULL) {
+				m_renderSys.remove_instance(voice->m_shadowPose);
+				WpModelPose::release(voice->m_shadowPose);
+				voice->m_shadowPose = NULL;
+			}
+			if (voice->m_soundRes != NULL) {
+				if (voice->m_soundRes->m_resId >= 0) {
+					int err = sceSndxResourceUnregister(voice->m_soundRes->m_resId, 0, 0);
+					if (err < 0)
+						printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n",
+						       voice->m_soundRes->m_resId, err);
+				}
+				delete voice->m_soundRes;
+				voice->m_soundRes = NULL;
+			}
+			delete voice->m_anim;
+			delete voice;
+			m_fadingVoices.erase(m_fadingVoices.begin() + static_cast<ptrdiff_t>(i));
+		} else {
+			i++;
+		}
+	}
+
+	unsigned int frame = m_micReserved[0] & 0x7Fu;
+	for (size_t i = 0; i < m_fadingVoices.size(); i++)
+		wpCharaUpdateVoicePhysics(m_fadingVoices[i], frame);
+	for (size_t i = 0; i < m_activeVoices.size(); i++)
+		wpCharaUpdateVoicePhysics(m_activeVoices[i], frame);
+
+	if (m_touchMeObj != NULL)
+		m_touchMeObj->update(1.0f / 60.0f);
+
+	if (m_recording == 3) {
+		void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CTopMenu2Seq), false);
+		if (mem != NULL)
+			return new (mem) CTopMenu2Seq();
+		return NULL;
+	}
+	return NULL;
+}
+
+void CBoundWaveSeq::onPause()
+{
+	g_swMicActiveFlag = 0;
+	if (m_bgmHandle >= 0) {
+		g_charaSndSysStorage.stopSound(m_bgmHandle);
+		m_bgmHandle = -1;
+	}
+	wpCharaSndSysClearQueue(&g_charaSndSysStorage, 1);
+	wpCharaMotionControlSetVolume(1, 1.0f);
+	wpCharaMotionControlSetVolume(2, 1.0f);
+
+	if (m_ringMeta[0] != 0) {
+		delete reinterpret_cast<void *>(m_ringMeta[0]);
+		m_ringMeta[0] = 0;
+	}
+	cleanupVoices();
+	m_poseList.clear();
+	m_poseCollection.clear();
+
+	sceMotionStopSampling();
+	if (s_micThreadState == 1)
+		s_micThreadState = 2;
+	int stat = 0;
+	SceUInt timeout = 1000000;
+	int err = sceKernelWaitThreadEnd(s_micThreadId, &stat, &timeout);
+	if (err != 0)
+		printf("[error] sceKernelWaitThreadEnd() %x\n", err);
+	sceKernelDeleteThread(s_micThreadId);
+	s_micThreadId = -1;
+	s_micThreadState = 0;
+
+	if (m_touchMeObj != NULL) {
+		m_touchMeObj->cleanup();
+		delete m_touchMeObj;
+		m_touchMeObj = NULL;
+	}
+	if (m_glyph != NULL) {
+		delete m_glyph;
+		m_glyph = NULL;
+	}
+	if (m_musicIcons != NULL) {
+		for (size_t i = 0; i < m_musicIcons->m_poses.size(); i++) {
+			WpModelPose *pose = m_musicIcons->m_poses[i];
+			if (pose != NULL) {
+				m_musicIcons->m_renderSys->remove_gauge(pose);
+				WpModelPose::release(pose);
+			}
+		}
+		m_musicIcons->m_poses.clear();
+		delete m_musicIcons;
+		m_musicIcons = NULL;
+	}
+	wpCharaReleaseResourceDir("boundwave");
+}
+
+int CBoundWaveSeq::render()
+{
+	ColorDisplayBuffersPsp2 *display =
+		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
+	GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(g_charaDisplayStorage + 0x2c);
+
+	wpCharaManagerBeginScene(reinterpret_cast<unsigned char *>(&g_charaHeapManager), cmd, &m_camera);
+	m_renderSys.uploadPosePalettes(cmd);
+
+	for (size_t i = 0; i < m_fadingVoices.size(); i++) {
+		wpBoundWaveUpdateVoiceTransform(m_fadingVoices[i], cmd);
+		wpBoundWaveUpdateVoiceMaterial(m_fadingVoices[i], cmd);
+	}
+	for (size_t i = 0; i < m_activeVoices.size(); i++) {
+		wpBoundWaveUpdateVoiceTransform(m_activeVoices[i], cmd);
+		wpBoundWaveUpdateVoiceMaterial(m_activeVoices[i], cmd);
+	}
+	if (m_deletePose != NULL)
+		wpCharaRenderPoseDirect(cmd, m_deletePose);
+
+	display->beginScene(NULL, NULL, 1);
+	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
+
+	if (m_recording != 3) {
+		wpCharaRenderSysFlushA(&m_renderSys, cmd, g_charaRenderContext);
+		wpCharaRenderSysFlushB(&m_renderSys, cmd, g_charaRenderContext);
+		wpCharaSetRenderBlend(cmd, 0);
+		cmd->emit(39, 0);
+		cmd->emit(20, 0x00100000u);
+
+		wpCharaRenderSysFlushC(&m_renderSys, cmd, g_charaRenderContext);
+		wpCharaManagerFinalizeSubmit(g_charaRenderContext);
+		cmd->emit(20, 0);
+
+		if (m_touchMeObj != NULL) {
+			m_touchMeObj->render(0);
+			wpCharaManagerSubmitData(reinterpret_cast<unsigned char *>(&g_charaHeapManager));
+		}
+	}
+
+	wpCharaRenderOverlayMenu(g_hintAppState, cmd);
+	display->endScene(1);
+	wpCharaManagerFinalizeSubmit(g_charaRenderContext);
+	return 0;
+}
+
+WpAppSceneBase *wpCreateSwSeq(int arg)
+{
+	(void)arg;
+	void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CBoundWaveSeq), false);
+	if (mem != NULL)
+		return new (mem) CBoundWaveSeq();
+	return NULL;
+}

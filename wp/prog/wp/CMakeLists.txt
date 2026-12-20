@@ -85,7 +85,10 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe_model.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/pict.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/opening.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/survival/src/survival_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
@@ -121,6 +124,8 @@ target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/app/cdialog/inc"
 	"${WP_ROOT_DIR}/prog/app/menu/inc"
 	"${WP_ROOT_DIR}/prog/app/firsttouch/inc"
+	"${WP_ROOT_DIR}/prog/app/boundwave/inc"
+	"${WP_ROOT_DIR}/prog/app/survival/inc"
 	"${WP_ROOT_DIR}/prog/app/topmenuseq/inc"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"

@@ -7,7 +7,7 @@
 
 class WpAppSceneBase {
 public:
-	virtual ~WpAppSceneBase();
+	virtual ~WpAppSceneBase() {}
 	virtual void onEnter() = 0;
 	virtual void onExit();
 	virtual void onPause() = 0;
