@@ -3859,8 +3859,8 @@ struct WpGuiRandWalk {
 
 extern "C" int rand(void);
 extern "C" float floorf(float x);
+extern "C" float fmaxf(float x, float y);
 extern void wpGuiEmitterSpawnOne(uint8_t *emitter);
-extern void wpGuiApplyForceFields(void *scene, void *pos, void *vel);
 extern void wpGuiAnimPlayerDestroy(void *anim);
 extern void wpGuiAnimPlayerStep(void *anim, int frame, float blend, int flag);
 
@@ -3962,6 +3962,173 @@ void wpGuiEmitterUpdate(uint8_t *emitter, void *scene, float dt)
 	}
 }
 
+/* 0x8112aa60 */
+__attribute__((noinline))
+bool wpGuiColliderTestSphere(const uint8_t *node,
+			     const sce::Vectormath::Simd::Aos::Vector4 *sphere)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Matrix4 *invMat = reinterpret_cast<const Matrix4 *>(node + 0x48);
+	const Vector4 *bounds = *reinterpret_cast<const Vector4 *const *>(node + 0x284);
+	Vector3 localPos = ((*invMat) * Point3(sphere->getXYZ())).getXYZ();
+	float dist = length(localPos - bounds->getXYZ());
+	return dist <= (sphere->getW() + bounds->getW());
+}
+
+/* 0x8112ab36 */
+__attribute__((noinline))
+int wpGuiColliderResolveSphere(const uint8_t *node,
+			       sce::Vectormath::Simd::Aos::Vector4 *outPush,
+			       const sce::Vectormath::Simd::Aos::Vector4 *sphere)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Matrix4 *world = reinterpret_cast<const Matrix4 *>(node + 0x08);
+	const Matrix4 *invMat = reinterpret_cast<const Matrix4 *>(node + 0x48);
+	Vector3 local = ((*invMat) * Point3(sphere->getXYZ())).getXYZ();
+	float radius = sphere->getW();
+	uint32_t kind = *reinterpret_cast<const uint32_t *>(node + 0x348);
+	const Vector4 *extents = reinterpret_cast<const Vector4 *>(node + 0x338);
+	if (kind == 0u) {
+		float pen = local.getZ() - radius;
+		if (pen < 0.0f) {
+			Vector3 absLocal = absPerElem(local) - extents->getXYZ();
+			if (absLocal.getX() < 0.0f && absLocal.getY() < 0.0f &&
+			    (pen + 4.0f * radius) > 0.0f) {
+				*outPush = world->getCol2() * (-pen);
+				return 1;
+			}
+		}
+	} else if (kind == 1u) {
+		float dist = length(local);
+		float sep = dist - radius;
+		if (sep < 0.0f)
+			sep = 0.0f;
+		float colR = extents->getX();
+		if (sep < colR) {
+			const Vector4 *scale = reinterpret_cast<const Vector4 *>(node + 0x328);
+			Vector3 dir = mulPerElem(normalize(local), scale->getXYZ());
+			Vector3 pushLocal = normalize(dir) * (colR - sep);
+			*outPush = Vector4(world->getUpper3x3() * pushLocal, 0.0f);
+			return 1;
+		}
+	}
+	return 0;
+}
+
+/* 0x8112ad38 */
+__attribute__((noinline))
+void wpGuiForceFieldUpdate(uint8_t *node)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float strength = *reinterpret_cast<const float *>(node + 0x37C);
+	float scale = 0.129f;
+	if (*reinterpret_cast<const uint32_t *>(node + 0x378) != 0u) {
+		wpGuiRandWalkStep(reinterpret_cast<WpGuiRandWalk *>(node + 0x388));
+		float rangeX = *reinterpret_cast<const float *>(node + 0x380);
+		float rangeZ = *reinterpret_cast<const float *>(node + 0x384);
+		Matrix4 basis(Vector4(rangeX, 0.0f, 0.0f, 0.0f),
+			      Vector4(0.0f, rangeX, 0.0f, 0.0f),
+			      Vector4(0.0f, 0.0f, rangeZ, 0.0f),
+			      Vector4(0.0f, 0.0f, 0.0f, 1.0f));
+		const Matrix4 *invMat = reinterpret_cast<const Matrix4 *>(node + 0x48);
+		*reinterpret_cast<Matrix4 *>(node + 0x338) = basis * (*invMat);
+		scale = strength + 1.0f;
+	}
+	const Vector4 *dir = reinterpret_cast<const Vector4 *>(node + 0x28);
+	*reinterpret_cast<Vector4 *>(node + 0x328) = (*dir) * (strength * scale);
+}
+
+/* 0x8112aea4 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiForceFieldEval(const uint8_t *node,
+							const sce::Vectormath::Simd::Aos::Vector4 *pos,
+							float dt)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Vector4 *force = reinterpret_cast<const Vector4 *>(node + 0x328);
+	if (*reinterpret_cast<const uint32_t *>(node + 0x378) == 0u)
+		return (*force) * dt;
+	const Matrix4 *xform = reinterpret_cast<const Matrix4 *>(node + 0x338);
+	Vector4 local = (*xform) * Point3(pos->getXYZ());
+	if (local.getZ() < 0.0f)
+		return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
+	float attenZ = fmaxf(0.0f, 1.0f - local.getZ() * 0.5f);
+	float rad = length(Vector3(local.getX(), local.getY(), 0.0f));
+	float attenR = fmaxf(0.0f, 1.0f - rad * 0.5f);
+	return (*force) * (attenR * attenZ * dt);
+}
+
+struct WpGuiSceneNodeList {
+	void *m_vtable;
+	WpGuiSceneNodeList *m_prev;
+	WpGuiSceneNodeList *m_next;
+	uint8_t *m_scene;
+};
+
+/* 0x8112b002 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiSceneResolveColliders(const uint8_t *root,
+							       const sce::Vectormath::Simd::Aos::Vector4 *pos,
+							       float radius)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 sphere(pos->getX(), pos->getY(), pos->getZ(), radius);
+	const WpGuiSceneNodeList *entry =
+		*reinterpret_cast<const WpGuiSceneNodeList *const *>(root + 0x94);
+	while (entry != NULL) {
+		const uint8_t *scene = entry->m_scene;
+		if (scene[0x114] != 0u) {
+			const int16_t *colliders =
+				*reinterpret_cast<const int16_t *const *>(scene + 0x1F0);
+			if (colliders != NULL) {
+				const uint8_t *const *nodes =
+					*reinterpret_cast<const uint8_t *const *const *>(scene + 0x170);
+				int16_t rootIdx = *reinterpret_cast<const int16_t *>(scene + 0x220);
+				if (wpGuiColliderTestSphere(nodes[rootIdx], &sphere)) {
+					for (int idx = *colliders; idx >= 0; idx = *++colliders) {
+						Vector4 push;
+						if (wpGuiColliderResolveSphere(nodes[idx], &push, &sphere) != 0)
+							return push;
+					}
+				}
+			}
+		}
+		entry = entry->m_next;
+	}
+	return Vector4(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+/* 0x8112b0a4 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiApplyForceFields(const uint8_t *root,
+							  const sce::Vectormath::Simd::Aos::Vector4 *pos,
+							  sce::Vectormath::Simd::Aos::Vector4 *vel,
+							  float weight, float dt)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 total(0.0f, 0.0f, 0.0f, 0.0f);
+	const WpGuiSceneNodeList *entry =
+		*reinterpret_cast<const WpGuiSceneNodeList *const *>(root + 0x94);
+	while (entry != NULL) {
+		const uint8_t *scene = entry->m_scene;
+		if (scene[0x114] != 0u &&
+		    (*reinterpret_cast<const uint16_t *>(scene + 0x126) & 0x400u) != 0u) {
+			const int16_t *fields =
+				*reinterpret_cast<const int16_t *const *>(scene + 0x1B8);
+			const uint8_t *const *nodes =
+				*reinterpret_cast<const uint8_t *const *const *>(scene + 0x170);
+			Vector4 sum(0.0f, 0.0f, 0.0f, 0.0f);
+			for (int idx = *fields; idx >= 0; idx = *++fields)
+				sum += wpGuiForceFieldEval(nodes[idx], pos, weight);
+			total += sum;
+		}
+		entry = entry->m_next;
+	}
+	(void)vel;
+	(void)weight;
+	return total;
+}
+
 /* 0x81134980 */
 __attribute__((noinline))
 void wpGuiParticleIntegrate(uint8_t *particle, void *scene, float dt)
@@ -3970,7 +4137,9 @@ void wpGuiParticleIntegrate(uint8_t *particle, void *scene, float dt)
 	Vector4 *pos = reinterpret_cast<Vector4 *>(particle + 0x348);
 	Vector4 *vel = reinterpret_cast<Vector4 *>(particle + 0x358);
 	*pos += (*vel) * dt;
-	wpGuiApplyForceFields(scene, pos, vel);
+	wpGuiApplyForceFields(static_cast<const uint8_t *>(scene), pos, vel,
+			      *reinterpret_cast<const float *>(particle + 0x378),
+			      *reinterpret_cast<const float *>(particle + 0x37C));
 	Vector3 accel = *reinterpret_cast<const Vector3 *>(particle + 0x378) * dt;
 	const Matrix3 *basis = reinterpret_cast<const Matrix3 *>(particle + 0x108);
 	*vel += Vector4((*basis) * accel, 0.0f);
