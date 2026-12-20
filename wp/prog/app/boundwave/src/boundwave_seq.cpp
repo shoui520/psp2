@@ -42,14 +42,13 @@ extern int wpCharaStopNarration();
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying();
 extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
-extern void wpCharaTrophyUnlock(void *state, int trophyId);
+extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void *wpCharaGetTrophyState(void *storage);
 extern void wpCharaInitAppObjectCSubB(void *obj);
 extern void wpCharaReleaseVoiceRes(int channel, int arg);
 extern int wpCharaSndSysPlayVoice(SndSys *sys, int id, int group, int loop);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaDrawOverlayMask(GxmCmdBuffer *cmd, unsigned int color);
-extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
 extern void wpCharaSetLightMatrix(RenderLightSystem *light, const void *vecA, const void *vecB);
 extern void wpCharaSetLightColors(RenderLightSystem *light, const void *vecA, const void *vecB,
 				  const void *vecC);
@@ -70,11 +69,9 @@ extern void wpCharaInitMicRing(void *ring, int size, int initVal);
 extern int wpCharaSndSysClearQueue(SndSys *sys, int flag);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
-extern int wpCharaLoadSoundBank(void *sys, const char *name, int flag);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
-extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern void *wpCharaCreateWaveTex(const char *name, const char *brightness);
 extern void *wpCharaCreateWaveEffect(void *tex, int mode);
 extern void *wpCharaCreateWaveDefault();
@@ -457,7 +454,7 @@ void CBoundWaveSeq::spawnVoice()
 	int count = static_cast<int>(wpCharaInputIncrementCycleCounter(&g_charaInputStateStorage));
 	if (count == 20) {
 		void *trophy = wpCharaGetTrophyState(g_charaTrophyStorage);
-		wpCharaTrophyUnlock(trophy, 11);
+		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(trophy), 11);
 	} else if (count == 500) {
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMasterActivity(4);
 	}
@@ -644,8 +641,8 @@ void CBoundWaveSeq::onExit()
 	wpCharaLoadModelMap(&m_modelDefs, "graphics/boundwave/", models);
 
 	wpCharaSetBasePathStorages("sound/", "");
-	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_SW_SE.sxd", 1);
-	wpCharaMenuLoadGroup(g_hintAppState, 4);
+	g_charaSndSysStorage.loadResource("WP_SW_SE.sxd", 1);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(4);
 
 	void *texWave = wpCharaCreateWaveTex("tex_wave", "tex_brightness");
 	m_defState[0] = reinterpret_cast<uintptr_t>(texWave);
@@ -866,7 +863,7 @@ int CBoundWaveSeq::render()
 		}
 	}
 
-	wpCharaRenderOverlayMenu(g_hintAppState, cmd);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(cmd);
 	display->endScene(1);
 	wpCharaManagerFinalizeSubmit(g_charaRenderContext);
 	return 0;

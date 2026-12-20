@@ -47,11 +47,9 @@ extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
-extern int wpCharaLoadSoundBank(void *sys, const char *name, int flag);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
-extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern void *wpCharaCreateScoreDigits();
 extern void *wpCharaCreateHintIcons();
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
@@ -64,7 +62,6 @@ extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigne
 extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *cmd,
 				       const void *viewMat);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
-extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
 extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
 extern void wpCharaResetDualList(CSurvivalDualList *list);
 extern void wpCharaUpdateDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
@@ -85,7 +82,6 @@ extern void wpCharaUpdatePictomanPose(void *pictoman, GxmCmdBuffer *cmd);
 extern void wpCharaRenderStageShadow(void *stage);
 extern void wpCharaGetPictomanTransform(const void *pictoman);
 extern void wpCharaResetPictoman();
-extern void wpCharaSoundBankStop(void *sys, int flag);
 extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern void wpCharaDrawSprite2D(WpSprite2D *sprite, GxmCmdBuffer *cmd);
 
@@ -379,9 +375,9 @@ void CSurvivalSeq::onExit()
 	models["m055_rainbow05"] = 1;
 	wpCharaLoadModelMap(&m_modelDefs, "graphics/survival/", models);
 	wpCharaSetBasePathStorages("sound/", "");
-	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_BB_SE.sxd", 1);
+	g_charaSndSysStorage.loadResource("WP_BB_SE.sxd", 1);
 	wpCharaReloadSoundBank(reinterpret_cast<int *>(g_charaBgmState), "BGM_InGame2.sxd");
-	wpCharaMenuLoadGroup(g_hintAppState, 4);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(4);
 	m_digitBank = static_cast<WpMenuDigitBank *>(wpCharaCreateScoreDigits());
 	m_hintIcons = static_cast<CSurvivalHintIcons *>(wpCharaCreateHintIcons());
 }
@@ -423,7 +419,7 @@ void CSurvivalSeq::onPause()
 	}
 
 	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
-	wpCharaSoundBankStop(&g_charaSndSysStorage, 1);
+	g_charaSndSysStorage.releaseResource(1);
 	sceMotionStopSampling();
 	m_poseList.clear();
 	m_poseCollection.clear();
@@ -537,7 +533,7 @@ int CSurvivalSeq::render()
 		}
 	}
 
-	wpCharaRenderOverlayMenu(g_hintAppState, cmd);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(cmd);
 	display->endScene(1);
 	wpCharaManagerFinalizeSubmit(g_charaRenderContext);
 	return 0;
@@ -901,7 +897,7 @@ extern float wpDegToRad(float deg);
 extern TouchSys g_charaTouchSys;
 extern unsigned char g_charaTrophyStorage[];
 extern void *wpTrophyDialogStateInit(void *storage);
-extern void wpCharaTrophyUnlock(void *state, int trophyId);
+extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void wpCharaUpdateModelPose(WpModelPose *pose, const float32x4_t *jointMats);
 extern void wpMenuPollDialogState(void *menu, void *out);
 
@@ -940,7 +936,7 @@ static inline void pictomanTriggerMiss(CSurvivalPictoman *pm)
 	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
 	seq->m_phase = 6;
 	if (seq->m_scoreVal >= 500u)
-		wpCharaTrophyUnlock(wpTrophyDialogStateInit(g_charaTrophyStorage), 10);
+		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_charaTrophyStorage)), 10);
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 	menu->startApp("bb_result");
 	wpMenuSetResultScore(menu, 4, seq->m_scoreVal, 0);

@@ -39,7 +39,7 @@ extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, 
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
 extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
-extern void wpCharaTrophyUnlock(void *state, int trophyId);
+extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void wpBackTouchInitCamera();
 extern void wpBackTouchStopCamera();
 extern void wpBackTouchBindSingleAnim(uint32_t src, uint32_t *outHandle, int flag);
@@ -717,7 +717,7 @@ int CFirstTouchBackState::update(float dt)
 			uint64_t ms = m_elapsedTime / 1000ULL;
 			*reinterpret_cast<uint64_t *>(ownerBase + 493720) = ms;
 			if (ms <= 20000ULL)
-				wpCharaTrophyUnlock(wpTrophyDialogStateInit(g_charaTrophyStorage),
+				wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_charaTrophyStorage)),
 						    5);
 		}
 		break;

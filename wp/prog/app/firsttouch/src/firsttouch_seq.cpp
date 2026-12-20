@@ -25,19 +25,15 @@ extern float g_firstTouchDeltaTime;
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
-extern int wpCharaLoadSoundBank(void *sys, const char *name, int flag);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
-extern void wpCharaSoundBankStop(void *sys, int flag);
-extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaRenderFirstTouchUi(void *ui, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
 extern void wpCharaUpdateFirstTouchHint(void *menu, void *arg);
-extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerDrawOverlay(unsigned char *manager, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
@@ -70,12 +66,12 @@ void CFirstTouchSeq::onEnter()
 
 	wpCharaSetupResourceDir("firsttouch");
 	g_firstTouchFlag = 0;
-	wpCharaMenuLoadGroup(g_hintAppState, 1);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(1);
 	wpCharaStopNarration();
 	wpCharaInitModelDefs(&m_modelDefs);
 	m_hand.init(&m_camera);
 	wpCharaSetBasePathStorages("sound/", "");
-	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_1st_SE.sxd", 1);
+	g_charaSndSysStorage.loadResource("WP_1st_SE.sxd", 1);
 	wpCharaReloadSoundBank(reinterpret_cast<int *>(g_charaBgmState), "BGM_InGame1.sxd");
 	wpCharaTopMenuBgmStart(g_charaBgmState);
 	g_firstTouchDeltaTime = 1.0f / 60.0f;
@@ -106,7 +102,7 @@ void CFirstTouchSeq::onPause()
 	}
 	m_hand.cleanup();
 	wpFirstTouchStageRelease(&m_bgObj);
-	wpCharaSoundBankStop(&g_charaSndSysStorage, 1);
+	g_charaSndSysStorage.releaseResource(1);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 3.0f);
 	wpCharaReleaseResourceDir("firsttouch");
 }
@@ -198,7 +194,7 @@ int CFirstTouchSeq::render()
 	}
 
 	if (m_subState->m_showMenu != 0)
-		wpCharaRenderOverlayMenu(g_hintAppState, cmd);
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(cmd);
 
 	display->endScene(1);
 	return 0;

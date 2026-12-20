@@ -50,12 +50,9 @@ extern unsigned char g_charaCtrlSampleStorage[];
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
-extern int wpCharaLoadSoundBank(void *sys, const char *name, int flag);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
-extern void wpCharaSoundBankStop(void *sys, int flag);
-extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitSlideStage(void *stage);
 extern void wpCharaDestroySlideStage(void *stage);
@@ -66,11 +63,11 @@ extern void wpCharaApplyCameraToCmd(WpCamera *camera, GxmCmdBuffer *cmd, int mod
 extern void wpCharaManagerSetCamera(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerDrawOverlay(unsigned char *manager, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
-extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
 extern void wpCharaStopNarration(void);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying(void);
-extern void wpCharaRenderIfReady(void *slot);
+struct CharaRenderSlot;
+extern void wpCharaRenderIfReady(CharaRenderSlot *slot);
 extern void wpCharaSlideUpdateEffect(CSlideEffect *effect);
 extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
@@ -79,7 +76,7 @@ extern CSlideBoardHolder *wpCharaInitAppObjectSubFields(void *mem, CSlideSeq *se
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 				  const WpCamera *camera, short x, short y);
 extern void *wpTrophyDialogStateInit(void *state);
-extern void wpCharaTrophyUnlock(void *state, int id);
+extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void wpCharaSlideResultNotify(void *menu, int id, uint64_t time);
 extern void wpCharaSlideClearEffectDestroy(void *obj);
 extern void *wpCharaSlideCreateEffect(void *pool, void *ctx, int kind);
@@ -267,9 +264,9 @@ void CSlideSeq::onExit()
 	wpCharaSetupResourceDir("photopazzle");
 	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->load(&m_camera);
 	wpCharaInitModelDefs(&m_modelDefs);
-	wpCharaMenuLoadGroup(g_hintAppState, 2);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(2);
 	wpCharaSetBasePathStorages("sound/", "");
-	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_15P_SE.sxd", 1);
+	g_charaSndSysStorage.loadResource("WP_15P_SE.sxd", 1);
 	wpCharaReloadSoundBank(reinterpret_cast<int *>(g_charaBgmState), "BGM_InGame1.sxd");
 }
 
@@ -297,7 +294,7 @@ void CSlideSeq::onPause()
 	m_history.clear();
 	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->release();
 	wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
-	wpCharaSoundBankStop(&g_charaSndSysStorage, 1);
+	g_charaSndSysStorage.releaseResource(1);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
 	wpCharaReleaseResourceDir("photopazzle");
 	sceScreenShotEnable();
@@ -377,7 +374,7 @@ int CSlideSeq::render()
 	display->endScene(0);
 
 	display->beginScene(NULL, NULL, 1);
-	wpCharaRenderOverlayMenu(g_hintAppState, cmd);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(cmd);
 	display->endScene(1);
 	wpCharaManagerSubmitData(manager);
 	return 0;
@@ -893,11 +890,11 @@ void CSlideStateClear::onPause()
 void CSlideStateClear::render()
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	wpCharaRenderIfReady(&board->m_effects[3]);
-	wpCharaRenderIfReady(&board->m_effects[4]);
-	wpCharaRenderIfReady(&board->m_effects[5]);
-	wpCharaRenderIfReady(&board->m_effects[6]);
-	wpCharaRenderIfReady(&board->m_effects[7]);
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[3]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[4]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[5]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[6]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[7]));
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 	     it != m_targets.end(); ++it) {
 		wpCharaQueueObj(*it, 0, 0);
@@ -1086,9 +1083,9 @@ void CSlideStateTitle::render()
 	     it != m_targets.end(); ++it) {
 		wpCharaQueueObj(*it, 0, 0);
 	}
-	wpCharaRenderIfReady(m_effectPhoto);
-	wpCharaRenderIfReady(m_effectInCam);
-	wpCharaRenderIfReady(m_effectOutCam);
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectPhoto));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectInCam));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectOutCam));
 }
 
 /* 0x81012444 */
@@ -1481,8 +1478,8 @@ void CSlideStatePlay::render()
 		wpCharaQueueObj(&m_pieces[i].m_objs[1], 0, 0);
 		wpCharaQueueObj(&m_pieces[i].m_objs[2], 0, 0);
 	}
-	wpCharaRenderIfReady(m_effectHint);
-	wpCharaRenderIfReady(m_effectBack);
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectHint));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectBack));
 	if (m_holder != NULL) {
 		if (m_holder->m_flipAnim != NULL) {
 			for (std::vector<CharaObject *>::iterator it =
@@ -2175,7 +2172,7 @@ int CSlideStatePlay::update()
 				break;
 			}
 			if (m_elapsedTime < limit && trophyId < 13)
-				wpCharaTrophyUnlock(wpTrophyDialogStateInit(g_trophyDialogState),
+				wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_trophyDialogState)),
 						    trophyId);
 		}
 		++m_clearFrames;
