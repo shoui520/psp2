@@ -47,7 +47,8 @@ void ShiftJisCodec::SetSourceCharset(int charsetId)
 
 int ShiftJisCodec::DecodeChunk(IbisInputStream *stream, char *outBuf, int outMax)
 {
-	if (m_sourceCharset == 1) {
+	switch (m_sourceCharset) {
+	case 1: {
 		char inBuf[4];
 		int readLen = stream->Read(inBuf, 0, 4);
 		if (readLen <= 0)
@@ -65,7 +66,7 @@ int ShiftJisCodec::DecodeChunk(IbisInputStream *stream, char *outBuf, int outMax
 			email_memcpy(outBuf, sjisBuf, written);
 		return (int)written;
 	}
-	if (m_sourceCharset == 4) {
+	case 4: {
 		uint16_t inBuf[2];
 		int readLen = stream->Read((char *)inBuf, 0, 2);
 		if (readLen <= 0)
@@ -81,7 +82,9 @@ int ShiftJisCodec::DecodeChunk(IbisInputStream *stream, char *outBuf, int outMax
 			email_memcpy(outBuf, sjisBuf, written);
 		return (int)written;
 	}
-	return -1;
+	default:
+		return -1;
+	}
 }
 
 Utf16Codec::Utf16Codec()

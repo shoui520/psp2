@@ -138,18 +138,13 @@ ReceiveClientBase *MailReceiveManager::CreateReceiveClient(int accountId, int ca
 			*outError = static_cast<int>(0x80106A10u);
 			return NULL;
 		}
-		switch (m_protocolType) {
-		case 0:
+		if (m_protocolType == 0) {
 			client = new IMAPMailDownloadManager(this);
-			break;
-		case 1:
+		} else if (m_protocolType == 1) {
 			client = new POPMailDownloadManager(this);
-			break;
-		case -1:
+		} else if (m_protocolType == -1) {
 			*outError = static_cast<int>(0x80106A03u);
 			return NULL;
-		default:
-			break;
 		}
 	}
 	if (client) {

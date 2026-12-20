@@ -208,9 +208,11 @@ const char *ReceiveClientBase::DetectCharset(const StringBase *text)
 		return NULL;
 	}
 	const char *name = ucsdet_getName(match, &err);
-	ucsdet_close(detector);
-	if (err != U_ZERO_ERROR)
+	if (err != U_ZERO_ERROR) {
+		ucsdet_close(detector);
 		return NULL;
+	}
+	ucsdet_close(detector);
 	return name;
 }
 
