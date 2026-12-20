@@ -942,3 +942,61 @@ int sndxSystemSetSpeakerConfig(unsigned int layoutId, const void *configPtr, int
 	g_sndxSystemCtx->m_speakerCounts[layoutId] = sortedCount + 2u;
 	return 0;
 }
+
+int sndxSpeakerAngleCmp(const void *a, const void *b)
+{
+	const SndxSortedSpeakerEntry *lhs = (const SndxSortedSpeakerEntry *)a;
+	const SndxSortedSpeakerEntry *rhs = (const SndxSortedSpeakerEntry *)b;
+
+	return (int)lhs->m_angleQ12 - (int)rhs->m_angleQ12;
+}
+
+typedef struct SndxVoicePool {
+	int m_kind;                 /* 0x00 */
+	void *m_slots;              /* 0x04 */
+	unsigned int m_elemSize;    /* 0x08 */
+	unsigned int m_count;       /* 0x0C */
+	unsigned int m_unusedMeta;  /* 0x10 */
+	int m_mode;                 /* 0x14 */
+	unsigned int m_usedCount;   /* 0x18 */
+	unsigned int m_allocCursor; /* 0x1C */
+	uint16_t m_groupHead[32];   /* 0x20 (64B) */
+	uint16_t m_groupLimit[32];  /* 0x60 (64B) */
+} SndxVoicePool;
+
+typedef struct SndxVoicePoolSlot {
+	uint32_t m_slotMeta;        /* 0x00 */
+	uint16_t m_index;           /* 0x04 */
+	uint16_t m_slotAlign;       /* 0x06 */
+	SndxVoicePool *m_pool;      /* 0x08 */
+} SndxVoicePoolSlot;
+
+void *sndxVoicePoolCreate(SndxArena *arena, int kind, unsigned int elemSize,
+			  unsigned int count, int mode)
+{
+	SndxVoicePool *pool = (SndxVoicePool *)sndxArenaAlloc(arena, sizeof(*pool), 1);
+	uint8_t *slots = (uint8_t *)sndxArenaAlloc(arena, count * elemSize, 1);
+	unsigned int i;
+
+	if (slots != NULL) {
+		for (i = 0; i < count; i++) {
+			SndxVoicePoolSlot *slot = (SndxVoicePoolSlot *)(slots + i * 112);
+			slot->m_pool = pool;
+			slot->m_index = (uint16_t)(uint8_t)i;
+		}
+	}
+	if (pool != NULL) {
+		pool->m_kind = kind;
+		pool->m_slots = slots;
+		pool->m_elemSize = elemSize;
+		pool->m_count = count;
+		pool->m_mode = mode;
+		pool->m_allocCursor = 0;
+		for (i = 0; i < 32u; i++) {
+			pool->m_groupHead[i] = 0;
+			pool->m_groupLimit[i] = (uint16_t)(count - 1u);
+		}
+		pool->m_usedCount = 0;
+	}
+	return pool;
+}

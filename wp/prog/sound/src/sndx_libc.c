@@ -590,6 +590,16 @@ static int sndxContainsChar(const char *set, char ch)
 	return 0;
 }
 
+extern void sndxQuickSort(void *base, unsigned int elemSize,
+			  int (*cmp)(const void *, const void *), int left, int right);
+
+void sndxSortArray(void *base, unsigned int count, unsigned int elemSize,
+		   int (*cmp)(const void *, const void *))
+{
+	if (base != NULL && count != 0u && elemSize != 0u && cmp != NULL)
+		sndxQuickSort(base, elemSize, cmp, 0, (int)(count - 1u));
+}
+
 const char *sndxParseToken(const char *src, char *dst, unsigned int size,
 			   const char *delims, const char *trim)
 {
