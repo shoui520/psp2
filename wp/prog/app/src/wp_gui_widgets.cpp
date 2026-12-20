@@ -1709,7 +1709,6 @@ extern int wpCharaGetInputStateFlag();
 extern void wpGuiAppUpdateIntro(WpGuiApp *app);
 extern void wpGuiAppStartRetry(WpGuiApp *app);
 extern void wpGuiOverlayResetIdle(void *overlay);
-extern int wpGuiOverlayGetPendingAction(void *overlay);
 extern void wpGuiOverlayTriggerAction(void *overlay, int action);
 extern void wpGuiOverlayTick(void *overlay);
 extern void wpGuiShutterTick(WpGuiShutterButton *button);
@@ -1724,7 +1723,6 @@ extern void wpCharaPostMilestoneActivity5(int count);
 extern void wpCharaPostMasterActivity5();
 extern void wpCharaSavedataSaveGlobal(uint8_t flag);
 extern int wpGuiFaceExec(WpGuiApp *app);
-extern void wpGuiOverlaySetScale(void *overlay, int scale);
 
 struct WpGuiOverlayPanel {
 	uint8_t m_data[0x1C];
@@ -1739,6 +1737,10 @@ struct WpGuiOverlayTextState {
 struct WpGuiOverlayTouchPanel {
 	uint8_t m_data[0x54];
 	float m_alpha;
+	int m_pressState;
+	uint8_t m_mid[0x14];
+	float m_holdTimePad;
+	float m_holdTime;
 };
 
 struct WpGuiOverlayTexSlot {
@@ -1785,7 +1787,9 @@ struct WpGuiOverlayInner {
 	uint8_t m_stateAlign[0x05];
 	uint8_t m_headTarget[0x08];
 	void *m_headOwner;
-	uint8_t m_headAnimData[0x80];
+	uint8_t m_headAnimData[0x4C];
+	float m_idleTime;
+	uint8_t m_headIdleAlign[0x30];
 	uint8_t m_headMatrix[0x0C];
 	uint8_t m_headResetFlag;
 	uint8_t m_headTailAlign[3];
@@ -1802,6 +1806,7 @@ struct WpGuiOverlayInner {
 	uint8_t m_floatFlag;
 	uint8_t m_floatAlign[3];
 	WpGuiOverlayTouchPanel *m_touchPanel;
+	void *m_button;
 };
 
 struct WpGuiOverlay {
@@ -1816,7 +1821,7 @@ struct WpGuiOverlay {
 	int m_talkTimer;
 	uint8_t m_talking;
 	uint8_t m_talkingPad[3];
-	uint32_t m_flags;
+	void *m_textObj;
 	WpGuiOverlayInner *m_inner;
 };
 
@@ -1898,6 +1903,78 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inne
 		g_guiAudioEngine->play("S_float", &g_guiFloatSoundHandle, 1.0f);
 		inner->m_floatFlag = 0;
 	}
+}
+
+extern void wpGuiOverlayCancelText(void *textObj);
+extern void wpGuiOverlayInnerSetFlagA(WpGuiOverlayInner *inner, int val);
+extern void wpGuiOverlayInnerSetFlagB(WpGuiOverlayInner *inner, int val);
+extern void wpGuiOverlayInnerSetActive(WpGuiOverlayInner *inner, uint8_t active);
+extern uint8_t g_guiTapSoundHandleB;
+
+__attribute__((noinline)) void wpGuiOverlaySetScale(void *overlay, int scale)
+{
+	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
+	uint8_t active = static_cast<uint8_t>(scale);
+	ov->m_state = 5;
+	ov->m_subState = 5;
+	ov->m_scriptId = -1;
+	wpGuiOverlayCancelText(ov->m_textObj);
+	wpGuiOverlayInnerSetFlagA(ov->m_inner, 0);
+	wpGuiOverlayInnerSetFlagB(ov->m_inner, 0);
+	wpGuiOverlayInnerShowBox(ov->m_inner, 1);
+	wpGuiOverlayInnerSetActive(ov->m_inner, active);
+}
+
+__attribute__((noinline)) int wpGuiOverlayGetPendingAction(void *overlay)
+{
+	if (g_guiDeltaMs == 0)
+		return 0;
+	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
+	WpGuiOverlayInner *inner = ov->m_inner;
+	int state = ov->m_state;
+	WpGuiOverlayTouchPanel *touch = inner->m_touchPanel;
+	void *btn = inner->m_button;
+
+	if (state != 5 && state != 3) {
+		if (state == 2) {
+			float32x2_t hold = vld1_f32(&touch->m_holdTimePad);
+			if (vget_lane_u32(vcgt_f32(vdup_lane_f32(hold, 1), vdup_n_f32(544.0f)), 0) != 0)
+				return 4;
+			return 0;
+		}
+		if (state != 1)
+			return 0;
+	}
+
+	uint8_t *touchRaw = reinterpret_cast<uint8_t *>(touch);
+	intptr_t touchVt = *reinterpret_cast<intptr_t *>(touchRaw);
+	int touchBaseOff = *reinterpret_cast<const int *>(touchVt - 12);
+	uint8_t *touchBase = touchRaw + touchBaseOff;
+	typedef int (*TouchQueryFn)(void *);
+	if (reinterpret_cast<TouchQueryFn>(
+		    (*reinterpret_cast<void ***>(touchBase))[0x18 / sizeof(void *)])(touchBase) != 0)
+		g_guiAudioEngine->play("S_tap", &g_guiTapSoundHandleB, 1.0f);
+
+	int press = touch->m_pressState;
+	if (press > 0)
+		return (press == 1) ? 2 : 3;
+
+	WpGuiOverlayInner *curInner = ov->m_inner;
+	if (curInner->m_idleTime > 18.849556f) {
+		curInner->m_idleTime = 0.0f;
+		return 5;
+	}
+
+	uint8_t *btnRaw = reinterpret_cast<uint8_t *>(btn);
+	intptr_t btnVt = *reinterpret_cast<intptr_t *>(btnRaw);
+	int btnBaseOff = *reinterpret_cast<const int *>(btnVt - 16);
+	uint8_t *btnBase = btnRaw + btnBaseOff;
+	int btnState = reinterpret_cast<TouchQueryFn>(
+		(*reinterpret_cast<void ***>(btnBase))[0x18 / sizeof(void *)])(btnBase);
+	if (btnState <= 0)
+		return 0;
+	g_guiAudioEngine->play("S_tap", &g_guiTapSoundHandleB, 1.0f);
+	return (btnState == 1) ? 6 : 7;
 }
 
 __attribute__((noinline)) int wpGuiOverlayInnerIsDone(WpGuiOverlayInner *inner)
