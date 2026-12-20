@@ -14,10 +14,12 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxcopy.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvimgwarp.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvutils.cpp
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
@@ -219,6 +221,30 @@ set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxsystem.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvthresh.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvmoments.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvshapedescr.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvimgwarp.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvimgwarp.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvcolor.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvcolor.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxarithm.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxconvert.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmathfuncs.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdrawing.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmatrix.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdatastructs.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvutils.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvutils.cpp\"")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
