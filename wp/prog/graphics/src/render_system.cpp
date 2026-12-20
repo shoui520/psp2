@@ -5,8 +5,10 @@
 #include "wp_render_target.h"
 #include "clear_obj.h"
 #include "chara.h"
+#include "sh_heap.h"
 
 #include <algorithm>
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -482,6 +484,119 @@ void RenderSystem::renderViews(ColorDisplayBuffersPsp2 *display, WpRenderQueue *
 		args[1] = 0;
 		wpEmitCmd(cmdBuffer, 3, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
 	}
+}
+
+extern void *g_fadeFragmentProgram;
+
+void wpRenderFadeQuad(GxmCmdBuffer *buffer, float alpha, unsigned char isInset)
+{
+	uint32_t color = static_cast<uint32_t>(alpha * 255.0f) << 24;
+	wpEmitCmd(buffer, 64,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitVertexProgram)));
+	wpEmitCmd(buffer, 66,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_fadeFragmentProgram)));
+	void *rawVerts = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 64, 3u, &rawVerts)) {
+		WpBlitVertex *verts = reinterpret_cast<WpBlitVertex *>(rawVerts);
+		float left = -1.0f;
+		float right = 1.0f;
+		float top = 1.0f;
+		float bottom = -1.0f;
+		if (isInset != 0) {
+			left = -0.4f;
+			right = 0.4f;
+			top = -0.1f;
+			bottom = -0.7f;
+		}
+		verts[0].m_x = left;  verts[0].m_y = top;    verts[0].m_z = 0.0f; verts[0].m_color = color;
+		verts[1].m_x = right; verts[1].m_y = top;    verts[1].m_z = 0.0f; verts[1].m_color = color;
+		verts[2].m_x = left;  verts[2].m_y = bottom; verts[2].m_z = 0.0f; verts[2].m_color = color;
+		verts[3].m_x = right; verts[3].m_y = bottom; verts[3].m_z = 0.0f; verts[3].m_color = color;
+	}
+	void *rawVtxArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 8, 3u, &rawVtxArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawVtxArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawVerts));
+		args[1] = 0;
+		wpEmitCmd(buffer, 81, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 20, 0x00100000u);
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	void *rawDrawArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 16, 3u, &rawDrawArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawDrawArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitIndexBuffer));
+		args[1] = 0x0C000000u;
+		args[2] = 0;
+		args[3] = 4;
+		wpEmitCmd(buffer, 82, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 16, 0x00400000u);
+	wpEmitCmd(buffer, 20, 0u);
+}
+
+extern "C" {
+int sceGxmTextureInitLinearStrided(SceGxmTexture *texture, const void *data,
+				   unsigned int texFormat, unsigned int width,
+				   unsigned int height, unsigned int byteStride);
+int sceGxmTextureSetMinFilter(SceGxmTexture *texture, int minFilter);
+int sceGxmTextureSetMagFilter(SceGxmTexture *texture, int magFilter);
+}
+
+static inline void wpInitLutTexture(WpLutTexture *tex, void *data, unsigned int size)
+{
+	tex->m_data = data;
+	tex->m_size = size;
+	memset(&tex->m_texture, 0, sizeof(tex->m_texture));
+	sceGxmTextureInitLinearStrided(&tex->m_texture, data, 0x3000u, size, size, size);
+	sceGxmTextureSetMinFilter(&tex->m_texture, 1);
+	sceGxmTextureSetMagFilter(&tex->m_texture, 1);
+	sceGxmTextureSetUAddrModeSafe(&tex->m_texture, 2);
+	sceGxmTextureSetVAddrModeSafe(&tex->m_texture, 2);
+}
+
+WpLutTexture *wpCreateShadowLutTexture(float minVal)
+{
+	unsigned char *buf =
+		static_cast<unsigned char *>(g_wpHeaps[3].mHeap.allocateAligned(16, 0x1000));
+	for (unsigned int y = 0; y < 64; ++y) {
+		float fy = static_cast<float>(y) / 63.0f;
+		for (unsigned int x = 0; x < 64; ++x) {
+			float fx = static_cast<float>(x) / 63.0f;
+			float d = (fx - fy) + 0.5f;
+			float r = (fx + fy) - 0.5f;
+			float coverage;
+			if (d < 0.0f || r < 0.0f) {
+				coverage = 0.0f;
+			} else if (d >= r + 1.0f) {
+				coverage = 0.0f;
+			} else if (d + 1.0f <= r) {
+				coverage = 1.0f;
+			} else if (r + d <= 1.0f) {
+				coverage = r * r;
+			} else {
+				float semiPerim = ((r + 1.0f) + d) * 0.5f;
+				float triArea = sqrtf(semiPerim * (semiPerim - r) *
+						      (semiPerim - 1.0f) * (semiPerim - d));
+				float distSq = d * d;
+				float radiusSq = r * r;
+				float angleInner = acosf((distSq + radiusSq - 1.0f) /
+							 ((r * 2.0f) * d));
+				float angleOuter = acosf((distSq + 1.0f - radiusSq) /
+							 (d * 2.0f));
+				coverage = (((radiusSq * angleInner) * 0.5f +
+					     angleOuter * 0.5f) -
+					    triArea) *
+					   2.0f / 3.1415927f;
+			}
+			float val = powf((1.0f - coverage) + (minVal * coverage), 0.45454544f);
+			buf[y * 64 + x] = static_cast<unsigned char>(val * 255.0f);
+		}
+	}
+	WpLutTexture *tex = new WpLutTexture();
+	if (tex != NULL)
+		wpInitLutTexture(tex, buf, 64);
+	return tex;
 }
 
 RenderLightSystem::RenderLightSystem()

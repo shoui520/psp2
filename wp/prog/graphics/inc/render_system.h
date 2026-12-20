@@ -4,6 +4,7 @@
 #include <vectormath/cpp/vectormath_aos.h>
 
 #include "model_resources.h"
+#include "wp_font.h"
 
 class ColorDisplayBuffersPsp2;
 struct GxmCmdBuffer;
@@ -76,6 +77,15 @@ private:
 };
 
 void wpRenderFullscreenClearQuad(GxmCmdBuffer *buffer);
+void wpRenderFadeQuad(GxmCmdBuffer *buffer, float alpha, unsigned char isInset);
+
+struct WpLutTexture {
+	void *m_data;
+	unsigned int m_size;
+	SceGxmTexture m_texture;
+};
+
+WpLutTexture *wpCreateShadowLutTexture(float minVal);
 
 class WpPoseList {
 public:
