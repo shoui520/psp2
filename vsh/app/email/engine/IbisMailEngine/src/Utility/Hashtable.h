@@ -105,8 +105,9 @@ public:
 			return;
 		if (count > m_count)
 			count = m_count;
-		if (count > 0)
-			email_memset(m_items, 0, (SceSize)(count * sizeof(T *)));
+		if (count <= 0)
+			return;
+		email_memset(m_items, 0, (SceSize)(count * sizeof(T *)));
 	}
 
 	void InsertAt(int index, T *item)
@@ -544,7 +545,7 @@ IbisHashtable<K, V>::IbisHashtable()
 class IbisInteger;
 
 template <>
-inline IbisHashtable<IbisInteger, IbisInteger>::IbisHashtable()
+inline __attribute__((always_inline)) IbisHashtable<IbisInteger, IbisInteger>::IbisHashtable()
 {
 	InitTable();
 }
