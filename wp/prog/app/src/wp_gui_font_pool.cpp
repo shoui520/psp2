@@ -38,7 +38,7 @@ void *wpUltCreateFontEngine(const void *params)
 	return NULL;
 }
 
-void wpUltFreeA(void *ptr)
+__attribute__((noinline)) void wpUltFreeA(void *ptr)
 {
 	g_ultAlloc->free(ptr);
 }
@@ -62,4 +62,67 @@ int *wpUltResetHandle(int *handle)
 {
 	*handle = 0;
 	return handle;
+}
+
+struct BxVFontObjectBase {
+	virtual ~BxVFontObjectBase() {}
+	static void operator delete(void *ptr) { wpUltFreeA(ptr); }
+};
+
+struct BxVFontRwLock {
+	SceUltReaderWriterLock m_lock;
+
+	BxVFontRwLock(SceUltWaitingQueueResourcePool *pool);
+	~BxVFontRwLock();
+	void lockWrite();
+	void unlockWrite();
+};
+
+BxVFontRwLock::BxVFontRwLock(SceUltWaitingQueueResourcePool *pool)
+{
+	memset(&m_lock, 0, sizeof(m_lock));
+	sceUltReaderWriterLockCreate(&m_lock, "ReadWriteLock", pool, NULL);
+}
+
+BxVFontRwLock::~BxVFontRwLock()
+{
+	sceUltReaderWriterLockLockWrite(&m_lock);
+	sceUltReaderWriterLockUnlockWrite(&m_lock);
+	sceUltReaderWriterLockDestroy(&m_lock);
+}
+
+void BxVFontRwLock::lockWrite()
+{
+	sceUltReaderWriterLockLockWrite(&m_lock);
+}
+
+void BxVFontRwLock::unlockWrite()
+{
+	sceUltReaderWriterLockUnlockWrite(&m_lock);
+}
+
+struct BxVFontEventQueue : public BxVFontObjectBase {
+	SceUltQueueDataResourcePool m_pool;
+	void *m_workArea;
+	SceUltQueue m_queue;
+
+	BxVFontEventQueue(SceUltWaitingQueueResourcePool *pool);
+	virtual ~BxVFontEventQueue();
+	static void operator delete(void *ptr) { g_ultAlloc->free(ptr); }
+};
+
+BxVFontEventQueue::BxVFontEventQueue(SceUltWaitingQueueResourcePool *pool)
+{
+	uint32_t workAreaSize = sceUltQueueDataResourcePoolGetWorkAreaSize(16, 12, 1);
+	m_workArea = g_ultAlloc->alloc(workAreaSize);
+	sceUltQueueDataResourcePoolCreate(&m_pool, "bxVFont::EventQueueData", 16, 12, 1,
+					  pool, m_workArea, NULL);
+	sceUltQueueCreate(&m_queue, "bxVFont::EventQueue", 12, &m_pool, pool, NULL);
+}
+
+BxVFontEventQueue::~BxVFontEventQueue()
+{
+	sceUltQueueDestroy(&m_queue);
+	sceUltQueueDataResourcePoolDestroy(&m_pool);
+	g_ultAlloc->free(m_workArea);
 }
