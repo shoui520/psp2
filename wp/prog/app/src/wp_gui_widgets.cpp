@@ -2,6 +2,7 @@
 #include "app_scene.h"
 #include "wp_gui_audio.h"
 #include "wp_gui_font_pool.h"
+#include "wp_gui_material.h"
 #include "chara.h"
 #include "cxalloc_compat.h"
 #include "sh_heap.h"
@@ -13,6 +14,7 @@
 #include <gxm.h>
 #include <kernel.h>
 #include <libsysmodule.h>
+#include <map>
 #include <math.h>
 #include <new>
 #include <rtc.h>
@@ -1302,12 +1304,11 @@ extern void wpBpmInitArchives();
 extern void *wpGuiAllocGfxObj(size_t size);
 extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int count);
 extern WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
-extern void wpGuiInitEvents();
-extern void wpGuiInitResources();
+void wpGuiInitEvents();
+void wpGuiInitResources();
 extern void wpGuiInitTextures();
 extern void *wpGuiInitTalkScriptMap(void *mem);
 extern void wpGuiLoadTalkScript(void *map, void *script);
-extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
 extern void wpGuiOverlaySetEnabled(void *overlay, int enabled) __attribute__((noinline));
 extern void wpGuiOverlayUpdate(void *overlay) __attribute__((noinline));
 extern void *wpGuiCreateDisplay(int width, int height, int bufferCount);
@@ -1379,7 +1380,11 @@ __attribute__((noinline)) void wpGuiInitWidgets(WpGuiApp *app)
 				480, 480, 480, 0, 0, 0, 0, 0, 0);
 
 	void *meshAMem = wpGuiAllocGfxObj(36);
-	WpGuiAllocatorBase *meshA = (meshAMem != NULL) ? wpGuiCameraTexInit(meshAMem) : NULL;
+	WpGuiAllocatorBase *meshA =
+		(meshAMem != NULL)
+			? reinterpret_cast<WpGuiAllocatorBase *>(
+				  bxVFontTexInit(static_cast<WpGuiTexture *>(meshAMem)))
+			: NULL;
 	app->m_meshA = meshA;
 	wpGuiMeshAAttach(meshA, &meshB->m_data[0x64]);
 
@@ -1434,9 +1439,6 @@ __attribute__((noinline)) void wpGuiInitWidgets(WpGuiApp *app)
 	shutter->setOpen(1u);
 }
 
-extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
-extern void wpGuiCameraTexSetup(WpGuiAllocatorBase *tex, int width, int height, uint32_t fmt, int mip, uint32_t usage);
-extern void *wpGuiCameraTexData(WpGuiAllocatorBase *tex);
 extern WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
 extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b) __attribute__((noinline));
 extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h) __attribute__((noinline));
@@ -2165,17 +2167,27 @@ __attribute__((noinline)) void wpGuiInitShaders(WpGuiApp *app)
 	info->wBuffer = 0;
 
 	void *texAMem = wpGuiAllocGfxObj(36);
-	WpGuiAllocatorBase *texA = (texAMem != NULL) ? wpGuiCameraTexInit(texAMem) : NULL;
+	WpGuiAllocatorBase *texA =
+		(texAMem != NULL)
+			? reinterpret_cast<WpGuiAllocatorBase *>(
+				  bxVFontTexInit(static_cast<WpGuiTexture *>(texAMem)))
+			: NULL;
 	app->m_shaderA = texA;
-	wpGuiCameraTexSetup(texA, 640, 480, 0x0C000000u, 1, 0x60000000u);
-	info->pvIBase = wpGuiCameraTexData(app->m_shaderA);
+	bxVFontTexSetup(reinterpret_cast<WpGuiTexture *>(texA), 640, 480,
+			static_cast<SceGxmTextureFormat>(0x0C000000u), 1, 0x60000000u);
+	info->pvIBase = bxVFontTexData(app->m_shaderA);
 	info->pvUBase = NULL;
 	info->pvVBase = NULL;
 
 	void *texBMem = wpGuiAllocGfxObj(36);
-	WpGuiAllocatorBase *texB = (texBMem != NULL) ? wpGuiCameraTexInit(texBMem) : NULL;
+	WpGuiAllocatorBase *texB =
+		(texBMem != NULL)
+			? reinterpret_cast<WpGuiAllocatorBase *>(
+				  bxVFontTexInit(static_cast<WpGuiTexture *>(texBMem)))
+			: NULL;
 	app->m_shaderB = texB;
-	wpGuiCameraTexSetup(texB, 480, 480, 0x0C000000u, 1, 0x60000000u);
+	bxVFontTexSetup(reinterpret_cast<WpGuiTexture *>(texB), 480, 480,
+			static_cast<SceGxmTextureFormat>(0x0C000000u), 1, 0x60000000u);
 
 	*read = SceCameraRead();
 	read->sizeThis = sizeof(SceCameraRead);
@@ -3331,4 +3343,67 @@ int WpGuiApp::render()
 			  SCE_GXM_CULL_CCW);
 	wpCharaAppMenuRender();
 	return 0;
+}
+
+typedef std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > WpGuiResKey;
+typedef std::map<WpGuiResKey, WpGuiTextureRes *, std::less<WpGuiResKey>,
+		 WpGuiAllocator<std::pair<const WpGuiResKey, WpGuiTextureRes *> > >
+	WpGuiPanelResMap;
+typedef std::map<WpGuiResKey, WpGuiAnimRes *, std::less<WpGuiResKey>,
+		 WpGuiAllocator<std::pair<const WpGuiResKey, WpGuiAnimRes *> > >
+	WpGuiAnimResMap;
+
+WpGuiPanelResMap *g_guiPanelResMap = NULL;
+WpGuiAnimResMap *g_guiAnimResMap = NULL;
+
+/* 0x81068e60 */
+void wpGuiInitEvents()
+{
+	void *mem = wpGuiAlloc(sizeof(WpGuiPanelResMap), g_guiAllocator);
+	g_guiPanelResMap = (mem != NULL) ? new (mem) WpGuiPanelResMap() : NULL;
+}
+
+/* 0x81068ecc */
+void wpGuiTermEvents()
+{
+	if (g_guiPanelResMap == NULL)
+		return;
+	for (WpGuiPanelResMap::iterator it = g_guiPanelResMap->begin();
+	     it != g_guiPanelResMap->end(); ++it) {
+		WpGuiTextureRes *res = it->second;
+		if (res != NULL) {
+			res->~WpGuiTextureRes();
+			g_guiAllocator->deallocate(res);
+		}
+	}
+	g_guiPanelResMap->clear();
+	g_guiPanelResMap->~WpGuiPanelResMap();
+	g_guiAllocator->deallocate(g_guiPanelResMap);
+	g_guiPanelResMap = NULL;
+}
+
+/* 0x81069c10 */
+void wpGuiInitResources()
+{
+	void *mem = wpGuiAlloc(sizeof(WpGuiAnimResMap), g_guiAllocator);
+	g_guiAnimResMap = (mem != NULL) ? new (mem) WpGuiAnimResMap() : NULL;
+}
+
+/* 0x81069c7c */
+void wpGuiTermResources()
+{
+	if (g_guiAnimResMap == NULL)
+		return;
+	for (WpGuiAnimResMap::iterator it = g_guiAnimResMap->begin();
+	     it != g_guiAnimResMap->end(); ++it) {
+		WpGuiAnimRes *res = it->second;
+		if (res != NULL) {
+			res->~WpGuiAnimRes();
+			g_guiAllocator->deallocate(res);
+		}
+	}
+	g_guiAnimResMap->clear();
+	g_guiAnimResMap->~WpGuiAnimResMap();
+	g_guiAllocator->deallocate(g_guiAnimResMap);
+	g_guiAnimResMap = NULL;
 }
