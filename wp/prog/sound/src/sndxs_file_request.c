@@ -521,3 +521,41 @@ int sndxsRequestExecute(void *payload)
 			484, "Unknown request type %d\n", pkt->m_op);
 	}
 }
+
+/* 0x810a188a */
+int sndxsRequestTerm(void)
+{
+	unsigned int i;
+
+	for (i = 0; i < g_sndxsQueueCount; i++) {
+		SndxsRequestQueue *q = &g_sndxsQueues[i];
+		int j;
+
+		q->m_thread.m_stopFlag = 1;
+		sceKernelSignalSema(q->m_notifySema, 1);
+		if (q->m_thread.m_threadId >= 0) {
+			q->m_thread.m_stopFlag = 1;
+			sceKernelWaitThreadEnd(q->m_thread.m_threadId, NULL, NULL);
+			sceKernelDeleteThread(q->m_thread.m_threadId);
+		}
+		sndxMemZero(&q->m_thread, sizeof(q->m_thread));
+		if (q->m_notifySema >= 0) {
+			sceKernelDeleteSema(q->m_notifySema);
+			q->m_notifySema = -1;
+		}
+		q->m_notifyFlag = 0;
+		if (q->m_mutexCreated != 0)
+			sceKernelDeleteLwMutex(&q->m_mutex);
+		q->m_mutexCreated = 0;
+		sndxMemZero(&q->m_mutex, sizeof(q->m_mutex));
+		for (j = 0; j < 3; j++) {
+			if (q->m_prios[j].m_spaceSema >= 0) {
+				sceKernelDeleteSema(q->m_prios[j].m_spaceSema);
+				q->m_prios[j].m_spaceSema = -1;
+			}
+			q->m_prios[j].m_slotSema = 0;
+		}
+	}
+	sndxMemZero(&g_sndxsQueues, 16);
+	return 0;
+}

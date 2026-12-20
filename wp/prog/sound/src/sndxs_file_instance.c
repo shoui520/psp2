@@ -106,7 +106,7 @@ extern int sndxsQueuePush(unsigned int priority, unsigned int queueId,
 extern void sndxsIoCompleteCallback(SndxsFileInstance *inst,
 				    const SndxsFileIoRequest *req, int result);
 
-int sndxsRequestTerm(void)
+int sndxsInstanceTerm(void)
 {
 	sndxMemZero(&g_sndxsFileMgr, sizeof(g_sndxsFileMgr));
 	return 0;
