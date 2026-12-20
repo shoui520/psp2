@@ -10917,3 +10917,434 @@ __attribute__((noinline)) void wpGuiAppUpdateIntro(WpGuiApp *app)
 	}
 	sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
 }
+
+/* 0x81069870 */
+__attribute__((noinline))
+void wpGuiPanelBindMaterial(WpGuiPanel *panel, const char *nodeName,
+			    WpGuiMaterial *dstMat, WpGuiTexture *tex)
+{
+	WpGuiNode *node = reinterpret_cast<WpGuiNode *>(wpSceneFindNode(panel->m_node, nodeName));
+	uint8_t *nodeRaw = reinterpret_cast<uint8_t *>(node);
+	WpGuiMaterial *srcMat = *reinterpret_cast<WpGuiMaterial **>(nodeRaw + 0x354);
+	WpGuiTexture *srcTex = reinterpret_cast<WpGuiTexture *>(srcMat->m_textures[0]);
+	WpGuiTexture *targetTex = (tex != NULL) ? tex : reinterpret_cast<WpGuiTexture *>(dstMat->m_textures[0]);
+	SceGxmTextureAddrMode uAddr = wpGuiTextureGetUAddrMode(srcTex);
+	SceGxmTextureAddrMode vAddr = wpGuiTextureGetVAddrMode(srcTex);
+	wpGuiTextureSetAddrMode(targetTex, uAddr, vAddr);
+	SceGxmTextureFilter minFilt = wpGuiTextureGetMinFilter(srcTex);
+	SceGxmTextureFilter magFilt = wpGuiTextureGetMagFilter(srcTex);
+	wpGuiTextureSetFilter(targetTex, minFilt, magFilt);
+	targetTex->m_scale = srcTex->m_scale;
+	dstMat->m_defaultTag = srcMat->m_defaultTag;
+	dstMat->m_flags = srcMat->m_flags;
+	dstMat->m_dirtyFlags = srcMat->m_dirtyFlags;
+	memcpy(dstMat->m_color0, srcMat->m_color0, 64u);
+	memcpy(dstMat->m_textures, srcMat->m_textures, sizeof(dstMat->m_textures));
+	memcpy(dstMat->m_params, srcMat->m_params, sizeof(dstMat->m_params));
+	wpGuiMaterialSetTexture(dstMat, targetTex);
+	*reinterpret_cast<WpGuiMaterial **>(nodeRaw + 0x354) = dstMat;
+}
+
+struct WpGuiCubeHeadMatBind {
+	WpGuiNode *m_node;
+	WpGuiMaterial *m_origMat;
+	WpGuiMaterial *m_cloneMat;
+};
+
+/* 0x8106a596 */
+__attribute__((noinline))
+WpGuiMaterial *wpGuiOverlayBindCubeHeadMat(WpGuiCubeHeadMatBind *out, WpGuiPanel *panel,
+					   const char *nodeName, WpGuiTexture *tex)
+{
+	WpGuiNode *node = reinterpret_cast<WpGuiNode *>(wpSceneFindNode(panel->m_node, nodeName));
+	out->m_node = node;
+	uint8_t *nodeRaw = reinterpret_cast<uint8_t *>(node);
+	WpGuiMaterial *srcMat = *reinterpret_cast<WpGuiMaterial **>(nodeRaw + 0x354);
+	out->m_origMat = srcMat;
+	WpGuiTexture *srcTex = reinterpret_cast<WpGuiTexture *>(srcMat->m_textures[0]);
+	WpGuiTexture *targetTex = (tex != NULL) ? tex : srcTex;
+	SceGxmTextureAddrMode uAddr = wpGuiTextureGetUAddrMode(srcTex);
+	SceGxmTextureAddrMode vAddr = wpGuiTextureGetVAddrMode(srcTex);
+	wpGuiTextureSetAddrMode(targetTex, uAddr, vAddr);
+	SceGxmTextureFilter minFilt = wpGuiTextureGetMinFilter(srcTex);
+	SceGxmTextureFilter magFilt = wpGuiTextureGetMagFilter(srcTex);
+	wpGuiTextureSetFilter(targetTex, minFilt, magFilt);
+	targetTex->m_scale = srcTex->m_scale;
+	void *matMem = wpGuiAllocGfxObj(sizeof(WpGuiMaterial));
+	WpGuiMaterial *clone = NULL;
+	if (matMem != NULL) {
+		clone = static_cast<WpGuiMaterial *>(matMem);
+		new (clone) WpGuiMaterial();
+		clone->init();
+	}
+	out->m_cloneMat = clone;
+	clone->m_defaultTag = srcMat->m_defaultTag;
+	clone->m_flags = srcMat->m_flags;
+	clone->m_dirtyFlags = srcMat->m_dirtyFlags;
+	memcpy(clone->m_color0, srcMat->m_color0, 64u);
+	memcpy(clone->m_textures, srcMat->m_textures, sizeof(clone->m_textures));
+	memcpy(clone->m_params, srcMat->m_params, sizeof(clone->m_params));
+	wpGuiMaterialSetTexture(clone, targetTex);
+	*reinterpret_cast<WpGuiMaterial **>(nodeRaw + 0x354) = clone;
+	return clone;
+}
+
+/* 0x8107c7de */
+__attribute__((noinline))
+int wpGuiOverlayTexHolderSetWink(WpGuiOverlayTexHolderFull *holder, int period)
+{
+	int usedPeriod = period;
+	if (usedPeriod <= 0) {
+		usedPeriod = 0;
+	} else if (holder->m_blinkPeriod != 0) {
+		(void)rand();
+	}
+	holder->m_blinkPeriod = usedPeriod;
+	holder->m_blinkTimer = 0;
+	return 0;
+}
+
+struct WpGuiFacePoseData {
+	const char *m_smileName;
+	const char *m_normalNameA;
+	const char *m_normalNameB;
+	uint32_t m_flags;
+	uint8_t m_blendParams[194];
+};
+
+static const char *const kCubeHeadNodeNames[6] = {
+	"CubeHead_01", "CubeHead_02", "CubeHead_03",
+	"CubeHead_04", "CubeHead_05", "CubeHead_06"
+};
+
+static const uint8_t kCubeHeadSlotFlags[6] = { 6, 0, 0, 0, 0, 0 };
+
+static WpGuiFacePoseData g_facePoseDefaults = {
+	"smile_open1", "Normal01", "Normal01", 0, { 0 }
+};
+
+static const char *const kHeadEventCmds[4] = { "ANIME", "WINK", "PLAY", NULL };
+static const char *const kHeadPartCmds[5] = { "Mouth", "EyeS", "EyeL", "EyeR", NULL };
+
+/* 0x8107bd0e */
+__attribute__((noinline))
+WpGuiOverlayTextureHolder *wpGuiOverlayInnerTexHolderInit(
+	void *mem, WpGuiTexture *fallbackTex, void *renderLayer, int mode)
+{
+	(void)mode;
+	WpGuiOverlayTexHolderFull *holder = static_cast<WpGuiOverlayTexHolderFull *>(mem);
+	new (&holder->m_basePanel) WpGuiPanel();
+	wpGuiSurfaceHolderInit(holder->m_surfaceHolder);
+	new (&holder->m_panelA) WpGuiPanel();
+	new (&holder->m_animA) WpGuiAnim();
+	holder->m_strA.m_storage.m_buf[0] = '\0';
+	holder->m_strA.m_size = 0;
+	holder->m_strA.m_capacity = 15u;
+	new (&holder->m_panelB) WpGuiPanel();
+	new (&holder->m_panelC) WpGuiPanel();
+	new (&holder->m_animB) WpGuiAnim();
+	new (&holder->m_animC) WpGuiAnim();
+	holder->m_strB.m_storage.m_buf[0] = '\0';
+	holder->m_strB.m_size = 0;
+	holder->m_strB.m_capacity = 15u;
+	holder->m_strC.m_storage.m_buf[0] = '\0';
+	holder->m_strC.m_size = 0;
+	holder->m_strC.m_capacity = 15u;
+	holder->m_renderLayer = renderLayer;
+
+	holder->m_basePanel.load("Face/Face_Base", NULL, 0);
+	wpGuiRenderLayerSetTarget(static_cast<WpGuiAllocatorBase *>(renderLayer), holder->m_basePanel.m_node);
+	wpGuiRenderLayerBindNode(static_cast<WpGuiAllocatorBase *>(renderLayer), holder->m_basePanel.m_node);
+	WpGuiNode *baseNode = reinterpret_cast<WpGuiNode *>(
+		wpSceneFindNode(holder->m_basePanel.m_node, "hf_mdl_base"));
+	WpGuiTexture *srcTex = fallbackTex;
+	if (srcTex == NULL) {
+		WpGuiMaterial *baseMat = *reinterpret_cast<WpGuiMaterial **>(
+			reinterpret_cast<uint8_t *>(baseNode) + 0x354);
+		srcTex = reinterpret_cast<WpGuiTexture *>(baseMat->m_textures[0]);
+	}
+	void *matMem = wpGuiAllocGfxObj(sizeof(WpGuiMaterial));
+	WpGuiMaterial *capMat = NULL;
+	if (matMem != NULL) {
+		capMat = static_cast<WpGuiMaterial *>(matMem);
+		new (capMat) WpGuiMaterial();
+		capMat->init();
+	}
+	holder->m_nodeA = reinterpret_cast<WpGuiOverlayVirtualObj *>(capMat);
+	bxVFontMaterialSetName(capMat, "AM captureMat");
+	wpGuiMaterialSetTexture(capMat, srcTex);
+	wpGuiPanelBindMaterial(&holder->m_basePanel, "hf_mdl_base", capMat, NULL);
+	capMat->m_dirtyFlags |= 0x10u;
+
+	static const float kIdentityMat[16] = {
+		1.0f, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f, 0.0f, 0.0f,
+		0.0f, 0.0f, 1.0f, 0.0f,
+		0.0f, 0.0f, 0.0f, 1.0f
+	};
+	wpGuiOverlayInnerTexSetParamC(reinterpret_cast<WpGuiOverlayTextureHolder *>(holder), "Normal01", kIdentityMat);
+	wpGuiOverlayInnerTexSetParamA(reinterpret_cast<WpGuiOverlayTextureHolder *>(holder), "Normal01", kIdentityMat);
+	wpGuiOverlayInnerTexSetParamB(reinterpret_cast<WpGuiOverlayTextureHolder *>(holder), "Normal01", kIdentityMat);
+
+	void *texMem = wpGuiAllocGfxObj(sizeof(WpGuiTexture));
+	WpGuiTexture *rtTex = NULL;
+	if (texMem != NULL)
+		rtTex = bxVFontTexInit(static_cast<WpGuiTexture *>(texMem));
+	holder->m_nodeB = reinterpret_cast<WpGuiOverlayVirtualObj *>(rtTex);
+	bxVFontTexSetup(rtTex, 256u, 256u, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, 1,
+			SCE_GXM_TEXTURE_SWIZZLED);
+	wpGuiTexAttachSurface(holder->m_surfaceHolder, rtTex, 0);
+	uint8_t *holderRaw = reinterpret_cast<uint8_t *>(holder);
+	holderRaw[0xA4] = 0;
+	holderRaw[0xA5] = 1;
+	holder->m_blinkPeriod = 0;
+	holder->m_blinkTimer = 0;
+	return reinterpret_cast<WpGuiOverlayTextureHolder *>(holder);
+}
+
+/* 0x81073758 */
+__attribute__((noinline))
+void wpGuiOverlayHeadEventCb(void *innerPtr, int nodeId, int eventId, const char *eventStr, char eventType)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	WpGuiOverlayTexHolderFull *holder =
+		reinterpret_cast<WpGuiOverlayTexHolderFull *>(inner->m_texHolder);
+	if (eventType != 'D') {
+		wpGuiPanelEventCallback(nodeId, eventId, 0, eventStr, static_cast<uint8_t>(eventType));
+		return;
+	}
+	WpGuiEventArgs args(eventStr);
+	int cmd = args.findCommand(kHeadEventCmds);
+	if (cmd == 0) {
+		WpGuiEventArgs subArgs(args.m_tokens[1].data());
+		int part = subArgs.findCommand(kHeadPartCmds);
+		if (part >= 0 && part <= 3) {
+			WpGuiStdString str;
+			str.m_storage.m_buf[0] = '\0';
+			str.m_size = 0;
+			str.m_capacity = 15u;
+			reinterpret_cast<std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > *>(&str)
+				->assign(args.m_tokens[2].data(), args.m_tokens[2].length());
+			const char *val = (str.m_capacity >= 16u) ? str.m_storage.m_ptr : str.m_storage.m_buf;
+			if (part == 0) {
+				wpGuiOverlayTexHolderSetFlagB(inner->m_texHolder, val);
+			} else if (part == 1) {
+				wpGuiOverlayTexHolderActionA(holder, val);
+				wpGuiOverlayTexHolderActionB(holder, val);
+			} else if (part == 2) {
+				wpGuiOverlayTexHolderActionA(holder, val);
+			} else {
+				wpGuiOverlayTexHolderActionB(holder, val);
+			}
+			if (str.m_capacity >= 16u)
+				g_guiAllocator->deallocate(str.m_storage.m_ptr);
+		}
+	} else if (cmd == 1) {
+		int period = 0;
+		if (args.m_tokens[1].length() == 2 &&
+		    strncmp(args.m_tokens[1].data(), "ON", 2) == 0)
+			period = args.m_tokens[3].toInt();
+		WpGuiStdString str;
+		str.m_storage.m_buf[0] = '\0';
+		str.m_size = 0;
+		str.m_capacity = 15u;
+		reinterpret_cast<std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > *>(&str)
+			->assign(args.m_tokens[2].data(), args.m_tokens[2].length());
+		const char *val = (str.m_capacity >= 16u) ? str.m_storage.m_ptr : str.m_storage.m_buf;
+		wpGuiOverlayTexHolderActionA(holder, val);
+		wpGuiOverlayTexHolderActionB(holder, val);
+		wpGuiOverlayTexHolderSetWink(holder, period);
+		if (str.m_capacity >= 16u)
+			g_guiAllocator->deallocate(str.m_storage.m_ptr);
+	} else if (cmd == 2) {
+		WpGuiStdString strA;
+		strA.m_storage.m_buf[0] = '\0';
+		strA.m_size = 0;
+		strA.m_capacity = 15u;
+		reinterpret_cast<std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > *>(&strA)
+			->assign(args.m_tokens[1].data(), args.m_tokens[1].length());
+		WpGuiStdString strB;
+		strB.m_storage.m_buf[0] = '\0';
+		strB.m_size = 0;
+		strB.m_capacity = 15u;
+		reinterpret_cast<std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > *>(&strB)
+			->assign(args.m_tokens[2].data(), args.m_tokens[2].length());
+		const char *valB = (strB.m_capacity >= 16u) ? strB.m_storage.m_ptr : strB.m_storage.m_buf;
+		wpGuiOverlayInnerPlaySound(innerPtr, valB, 1.0f);
+		if (strB.m_capacity >= 16u)
+			g_guiAllocator->deallocate(strB.m_storage.m_ptr);
+		if (strA.m_capacity >= 16u)
+			g_guiAllocator->deallocate(strA.m_storage.m_ptr);
+	} else {
+		wpGuiPanelEventCallback(nodeId, eventId, 0, eventStr, static_cast<uint8_t>(eventType));
+	}
+}
+
+static float g_headRotPresets[6][3];
+
+/* 0x810705f0 */
+__attribute__((noinline))
+WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(mem);
+	uint8_t *raw = static_cast<uint8_t *>(mem);
+	new (&inner->m_panel) WpGuiPanel();
+	inner->m_headSlots = NULL;
+	inner->m_headCapacity = 0;
+	inner->m_headFront = 0;
+	inner->m_headCount = 0;
+	new (&inner->m_headAnim) WpGuiAnim();
+	new (&inner->m_recogAnim) WpGuiAnim();
+	new (&inner->m_statusAnim) WpGuiAnim();
+	new (&inner->m_talkAnim) WpGuiAnim();
+	new (&inner->m_extraAnim) WpGuiAnim();
+
+	inner->m_panel.load("Head/Head_Base01", NULL, 0);
+	wpSceneNodeSetCallback(inner->m_panel.m_node, reinterpret_cast<int>(inner),
+			       reinterpret_cast<void *>(wpGuiOverlayHeadEventCb));
+	inner->m_headAnim.load("Head/Head_Talk", &inner->m_panel);
+	inner->m_headIdle = 0;
+	*reinterpret_cast<WpGuiNode **>(raw + 0xAA4) =
+		reinterpret_cast<WpGuiNode *>(wpSceneFindNode(inner->m_panel.m_node, "hf_head_Control2"));
+
+	static const float kIdentityMat[16] = {
+		1.0f, 0.0f, 0.0f, 0.0f,
+		0.0f, 1.0f, 0.0f, 0.0f,
+		0.0f, 0.0f, 1.0f, 0.0f,
+		0.0f, 0.0f, 0.0f, 1.0f
+	};
+	memcpy(raw + 0xAA8, kIdentityMat, sizeof(kIdentityMat));
+	*reinterpret_cast<uint32_t *>(raw + 0xAE8) = 0;
+	*reinterpret_cast<uint32_t *>(raw + 0xAEC) = 0;
+	*reinterpret_cast<float *>(raw + 0xAF0) = -1.0f;
+	*reinterpret_cast<float *>(raw + 0xAF4) = -1.0f;
+	*reinterpret_cast<float *>(raw + 0xAF8) = 1.0f;
+	*reinterpret_cast<uint32_t *>(raw + 0xAFC) = 0;
+	*reinterpret_cast<float *>(raw + 0xB00) = 1.0f;
+	*reinterpret_cast<uint32_t *>(raw + 0xB04) = g_guiFrameCount;
+	raw[0xB08] = 0;
+	raw[0xB64] = 0;
+
+	g_headRotPresets[0][0] = 1.5707964f; g_headRotPresets[0][1] = 0.0f;        g_headRotPresets[0][2] = 0.0f;
+	g_headRotPresets[1][0] = 0.0f;       g_headRotPresets[1][1] = 0.0f;        g_headRotPresets[1][2] = 0.0f;
+	g_headRotPresets[2][0] = 0.0f;       g_headRotPresets[2][1] = 0.0f;        g_headRotPresets[2][2] = -1.5707964f;
+	g_headRotPresets[3][0] = 0.0f;       g_headRotPresets[3][1] = 0.0f;        g_headRotPresets[3][2] = 3.1415927f;
+	g_headRotPresets[4][0] = 0.0f;       g_headRotPresets[4][1] = 0.0f;        g_headRotPresets[4][2] = 1.5707964f;
+	g_headRotPresets[5][0] = -1.5707964f; g_headRotPresets[5][1] = 0.0f;       g_headRotPresets[5][2] = 0.0f;
+
+	inner->m_recogState = 4;
+	inner->m_recogAnim.load("Head/Head_ModeChange", &inner->m_panel);
+	inner->m_statusAnim.load("Head/Head_Slide", &inner->m_panel);
+	WpGuiAnimPlayer *slidePlayer = inner->m_statusAnim.m_player;
+	if (slidePlayer != NULL) {
+		int frame = wpGuiAnimFindFrame(inner->m_statusAnim.m_resource->m_data, "SlideCenter_1");
+		wpGuiAnimSetFrame(slidePlayer, frame);
+		slidePlayer = inner->m_statusAnim.m_player;
+	}
+	if (slidePlayer != NULL) {
+		wpGuiAnimPlayBlend(slidePlayer, 2400, 1, 0.0f, slidePlayer);
+		slidePlayer = inner->m_statusAnim.m_player;
+	}
+	int startFrame = 0;
+	if (slidePlayer != NULL) {
+		startFrame = wpGuiAnimFindFrame(inner->m_statusAnim.m_resource->m_data, "SlideCenter_1");
+		slidePlayer = inner->m_statusAnim.m_player;
+	}
+	*reinterpret_cast<int *>(raw + 0xB4C) = startFrame;
+	int endFrame = 0;
+	if (slidePlayer != NULL)
+		endFrame = wpGuiAnimFindFrame(inner->m_statusAnim.m_resource->m_data, "SlideRight_1");
+	*reinterpret_cast<int *>(raw + 0xB50) = endFrame;
+	*reinterpret_cast<int *>(raw + 0xB54) = endFrame - startFrame;
+	raw[0xB58] = 1;
+	*reinterpret_cast<WpGuiNode **>(raw + 0xB80) =
+		reinterpret_cast<WpGuiNode *>(wpSceneFindNode(inner->m_panel.m_node, "hf_head_Control3"));
+	inner->m_extraAnim.load("Head/Head_FlickEffects", &inner->m_panel);
+
+	*reinterpret_cast<int *>(raw + 0x00) = 1;
+	*reinterpret_cast<int *>(raw + 0x04) = 1;
+	inner->m_boxVisible = 1;
+	inner->m_resetFlag = 0;
+	inner->m_texActive = 0;
+	inner->m_prevActive = 0;
+	raw[0xA90] = 0;
+
+	for (int i = 0; i < 6; ++i) {
+		uint8_t *slotRaw = raw + i * 448;
+		void *texMem = wpGuiAllocGfxObj(sizeof(WpGuiTexture));
+		WpGuiTexture *rtTex = NULL;
+		if (texMem != NULL)
+			rtTex = bxVFontTexInit(static_cast<WpGuiTexture *>(texMem));
+		bxVFontTexSetup(rtTex, 480u, 480u, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, 1,
+				SCE_GXM_TEXTURE_SWIZZLED);
+		*reinterpret_cast<WpGuiTexture **>(slotRaw + 0x0C) = rtTex;
+		char pathBuf[64];
+		sprintf(pathBuf, "Face/MrFace%d", (i + 5) % 6 + 1);
+		void *faceTexMem = wpGuiAllocGfxObj(sizeof(WpGuiTexture));
+		WpGuiTexture *faceTex = NULL;
+		if (faceTexMem != NULL)
+			faceTex = wpGuiTexCreateFromName(static_cast<WpGuiTexture *>(faceTexMem),
+							 pathBuf,
+							 reinterpret_cast<WpGuiTexLoader *>(&g_guiTextFilter),
+							 NULL);
+		*reinterpret_cast<WpGuiTexture **>(slotRaw + 0x08) = faceTex;
+		g_facePoseDefaults.m_blendParams[192] = kCubeHeadSlotFlags[i];
+		memcpy(slotRaw + 0xE8, &g_facePoseDefaults, 210u);
+		memcpy(slotRaw + 0x10, &g_facePoseDefaults, 210u);
+		slotRaw[0x1C4] = 1;
+		slotRaw[0x1C5] = 1;
+		slotRaw[0x1C6] = 0;
+		void *bindMem = wpGuiAlloc(sizeof(WpGuiCubeHeadMatBind), g_guiAllocator);
+		WpGuiCubeHeadMatBind *bind = NULL;
+		if (bindMem != NULL) {
+			bind = static_cast<WpGuiCubeHeadMatBind *>(bindMem);
+			wpGuiOverlayBindCubeHeadMat(bind, &inner->m_panel, kCubeHeadNodeNames[i], faceTex);
+		}
+		*reinterpret_cast<WpGuiCubeHeadMatBind **>(slotRaw + 0x1C0) = bind;
+	}
+
+	int activeSlot = *reinterpret_cast<int *>(raw + 0x00);
+	WpGuiTexture *activeTex = *reinterpret_cast<WpGuiTexture **>(raw + activeSlot * 448 + 0x0C);
+	void *texHolderMem = wpGuiAlloc(sizeof(WpGuiOverlayTexHolderFull), g_guiAllocator);
+	WpGuiOverlayTextureHolder *texHolder = NULL;
+	if (texHolderMem != NULL)
+		texHolder = wpGuiOverlayInnerTexHolderInit(texHolderMem, activeTex, g_guiRenderLayerD, activeSlot << 6);
+	inner->m_texHolder = texHolder;
+	wpGuiOverlayInnerTexSetParamA(texHolder, g_facePoseDefaults.m_normalNameA,
+				     g_facePoseDefaults.m_blendParams + 64);
+	wpGuiOverlayInnerTexSetParamB(texHolder, g_facePoseDefaults.m_normalNameB,
+				     g_facePoseDefaults.m_blendParams + 128);
+	wpGuiOverlayInnerTexSetParamC(texHolder, g_facePoseDefaults.m_smileName,
+				     g_facePoseDefaults.m_blendParams);
+
+	void *headWidgetMem = wpGuiAlloc(0xA0u, g_guiAllocator);
+	WpGuiOverlayVirtualObj *headWidget = NULL;
+	if (headWidgetMem != NULL)
+		headWidget = static_cast<WpGuiOverlayVirtualObj *>(
+			wpGuiRectFlickInit(headWidgetMem, "Head", 460, 20, 1000, 1000));
+	inner->m_virtB = headWidget;
+	if (headWidget != NULL) {
+		int off = *reinterpret_cast<const int *>(
+			reinterpret_cast<const uint8_t *>(headWidget->m_vtable) - 12);
+		uint8_t *base = reinterpret_cast<uint8_t *>(headWidget) + off;
+		wpGuiPanelHelperAttach(g_guiPanelB, base);
+		WpGuiOverlayVirtualObj *baseObj = reinterpret_cast<WpGuiOverlayVirtualObj *>(base);
+		reinterpret_cast<void (*)(void *, int)>(baseObj->m_vtable[2])(baseObj, 1);
+	}
+
+	void *backWidgetMem = wpGuiAlloc(0x38u, g_guiAllocator);
+	WpGuiOverlayVirtualObj *backWidget = NULL;
+	if (backWidgetMem != NULL)
+		backWidget = static_cast<WpGuiOverlayVirtualObj *>(
+			wpGuiConsoleInit(backWidgetMem, "Back", 0, 0, 1920, 1088));
+	inner->m_virtA = backWidget;
+	if (backWidget != NULL) {
+		int off = *reinterpret_cast<const int *>(
+			reinterpret_cast<const uint8_t *>(backWidget->m_vtable) - 16);
+		uint8_t *base = reinterpret_cast<uint8_t *>(backWidget) + off;
+		wpGuiPanelHelperAttach(g_guiPanelD, base);
+		WpGuiOverlayVirtualObj *baseObj = reinterpret_cast<WpGuiOverlayVirtualObj *>(base);
+		reinterpret_cast<void (*)(void *, int)>(baseObj->m_vtable[2])(baseObj, 1);
+	}
+	return static_cast<WpGuiOverlayInner *>(mem);
+}

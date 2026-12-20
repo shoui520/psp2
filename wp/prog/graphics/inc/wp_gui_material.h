@@ -30,12 +30,16 @@ struct WpGuiTextureData {
 };
 
 struct WpMemAllocator;
+extern void wpGuiMaterialFree(void *ptr);
 
 struct WpGuiMaterialBase {
 	virtual ~WpGuiMaterialBase() {}
 };
 
 struct WpGuiTexture : public WpGuiMaterialBase {
+	virtual ~WpGuiTexture();
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+
 	const WpGuiTextureData *m_data;
 	SceGxmTexture m_gxmTexture;
 	uint8_t m_valid;
@@ -46,9 +50,15 @@ struct WpGuiTexture : public WpGuiMaterialBase {
 	uint8_t m_tailPad[3];
 };
 
+struct WpGuiTexLoader {
+	virtual ~WpGuiTexLoader() {}
+	virtual const void *load(const char *path, int flags) = 0;
+	virtual void release(const void *data) = 0;
+};
+
 struct WpGuiTexCacheEntry {
 	const void *m_data;
-	uint32_t m_reserved;
+	WpGuiTexLoader *m_loader;
 	WpMemAllocator *m_allocator;
 	char *m_name;
 	WpGuiTexCacheEntry *m_prev;
@@ -58,8 +68,8 @@ struct WpGuiTexCacheEntry {
 
 extern WpMemAllocator *g_guiLibAllocator;
 extern WpMemAllocator *g_guiLibVramAllocator;
+extern WpGuiTexLoader *g_guiDefaultTexLoader;
 extern WpGuiTexCacheEntry *g_guiTexCacheBuckets[32];
-extern void wpGuiMaterialFree(void *ptr);
 void *bxVFontPoolAlloc(size_t size, void *pool);
 void *wpGuiAllocGfxObj(size_t size);
 void *bxVFontMaterialArrayNew(size_t size);
@@ -67,6 +77,12 @@ void bxVFontArrayFree(void *ptr);
 unsigned int wpGuiAdler32(unsigned int adler, const unsigned char *buf, int len);
 unsigned int wpGuiHashString(const char *str);
 void bxVFontMaterialSetName(void *mat, const char *name);
+
+WpGuiTexCacheEntry *wpGuiTexCacheEntryDestroy(WpGuiTexCacheEntry *entry);
+WpGuiTexCacheEntry *wpGuiTexCacheLoad(const char *path, WpGuiTexLoader *loader);
+int wpGuiTexLoadFile(WpGuiTexture *tex, const char *name, WpGuiTexLoader *loader, const char *dir);
+WpGuiTexture *wpGuiTexCreateFromName(WpGuiTexture *tex, const char *name,
+				     WpGuiTexLoader *loader, const char *dir);
 
 struct WpGuiMaterial : public WpGuiMaterialBase {
 	void init();

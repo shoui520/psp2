@@ -3,12 +3,14 @@
 
 #include <arm_neon.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 #include <vectormath.h>
 
 extern const uint32_t g_guiMaterialDefaultTag;
 WpMemAllocator *g_guiLibAllocator;
 WpMemAllocator *g_guiLibVramAllocator;
+WpGuiTexLoader *g_guiDefaultTexLoader;
 WpGuiTexCacheEntry *g_guiTexCacheBuckets[32];
 
 extern "C" {
@@ -370,7 +372,7 @@ int bxVFontTexSetup(WpGuiTexture *tex, unsigned int width, unsigned int height,
 		entry->m_data = raw;
 		entry->m_prev = NULL;
 		entry->m_refCount = 0;
-		entry->m_reserved = 0;
+		entry->m_loader = NULL;
 		entry->m_allocator = vramAlloc;
 	}
 	tex->m_data = reinterpret_cast<const WpGuiTextureData *>(entry);
@@ -3202,4 +3204,126 @@ __attribute__((noinline)) void *bxVFontPanelInit(
 	(void)flags;
 	(void)extra;
 	return new (mem) BxVFontPanel(name, faceCount, mats, nodeCount, nodes);
+}
+
+static const char *g_guiDefaultTexDir = "";
+
+/* 0x811377c0 */
+__attribute__((noinline))
+WpGuiTexCacheEntry *wpGuiTexCacheEntryDestroy(WpGuiTexCacheEntry *entry)
+{
+	if (entry->m_name != NULL) {
+		if (entry->m_prev != NULL) {
+			entry->m_prev->m_next = entry->m_next;
+		} else {
+			g_guiTexCacheBuckets[wpGuiHashString(entry->m_name) & 0x1Fu] = entry->m_next;
+		}
+		if (entry->m_next != NULL)
+			entry->m_next->m_prev = entry->m_prev;
+		g_guiLibAllocator->deallocate(entry->m_name);
+	}
+	if (entry->m_data != NULL) {
+		if (entry->m_loader != NULL) {
+			entry->m_loader->release(entry->m_data);
+		} else if (entry->m_allocator != NULL) {
+			entry->m_allocator->deallocate(const_cast<void *>(entry->m_data));
+		}
+	}
+	return entry;
+}
+
+/* 0x8113783e */
+__attribute__((noinline))
+WpGuiTexCacheEntry *wpGuiTexCacheLoad(const char *path, WpGuiTexLoader *loader)
+{
+	WpGuiTexCacheEntry *entry = static_cast<WpGuiTexCacheEntry *>(
+		bxVFontPoolAlloc(sizeof(WpGuiTexCacheEntry), g_guiLibAllocator));
+	if (entry != NULL) {
+		if (path != NULL) {
+			size_t len = strlen(path);
+			char *copy = static_cast<char *>(g_guiLibAllocator->allocate(len + 1));
+			strcpy(copy, path);
+			entry->m_name = copy;
+			unsigned int bucket = wpGuiHashString(copy) & 0x1Fu;
+			entry->m_next = g_guiTexCacheBuckets[bucket];
+			g_guiTexCacheBuckets[bucket] = entry;
+			if (entry->m_next != NULL)
+				entry->m_next->m_prev = entry;
+		} else {
+			entry->m_name = NULL;
+			entry->m_next = NULL;
+		}
+		entry->m_prev = NULL;
+		entry->m_refCount = 0;
+		entry->m_data = NULL;
+		entry->m_loader = NULL;
+		entry->m_allocator = NULL;
+	}
+	WpGuiTexLoader *usedLoader = (loader != NULL) ? loader : g_guiDefaultTexLoader;
+	const void *data = usedLoader->load(path, 0);
+	entry->m_data = data;
+	entry->m_loader = usedLoader;
+	if (data != NULL)
+		return entry;
+	if (entry != NULL) {
+		wpGuiTexCacheEntryDestroy(entry);
+		g_guiLibAllocator->deallocate(entry);
+	}
+	return NULL;
+}
+
+/* 0x8113792e */
+__attribute__((noinline))
+int wpGuiTexLoadFile(WpGuiTexture *tex, const char *name, WpGuiTexLoader *loader, const char *dir)
+{
+	char fullPath[256];
+	const char *baseDir = (dir != NULL) ? dir : g_guiDefaultTexDir;
+	sprintf(fullPath, "%s%s.gxt", baseDir, name);
+	WpGuiTexCacheEntry *entry = g_guiTexCacheBuckets[wpGuiHashString(fullPath) & 0x1Fu];
+	while (entry != NULL && strcmp(fullPath, entry->m_name) != 0)
+		entry = entry->m_next;
+	tex->m_data = reinterpret_cast<const WpGuiTextureData *>(entry);
+	if (entry != NULL) {
+		printf("TEXTURE::Init:dup:[%s]\n", fullPath);
+		entry->m_refCount++;
+	} else {
+		tex->m_data = reinterpret_cast<const WpGuiTextureData *>(
+			wpGuiTexCacheLoad(fullPath, loader));
+	}
+	tex->m_scale = 1.0f;
+	wpGuiTextureInit(tex);
+	tex->m_valid = 1;
+	sceGxmTextureSetUAddrModeSafe(&tex->m_gxmTexture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+	sceGxmTextureSetVAddrModeSafe(&tex->m_gxmTexture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+	if (tex->m_valid != 0) {
+		sceGxmTextureSetMinFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+		sceGxmTextureSetMagFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+	}
+	sceGxmTextureSetMipFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_MIP_FILTER_ENABLED);
+	return (tex->m_data != NULL) ? 0 : -1;
+}
+
+/* 0x81137b3a */
+__attribute__((noinline))
+WpGuiTexture *wpGuiTexCreateFromName(WpGuiTexture *tex, const char *name,
+				     WpGuiTexLoader *loader, const char *dir)
+{
+	new (tex) WpGuiTexture();
+	wpGuiTexLoadFile(tex, name, loader, dir);
+	return tex;
+}
+
+/* 0x81137b56 / 0x81137ba4 */
+WpGuiTexture::~WpGuiTexture()
+{
+	WpGuiTexCacheEntry *entry =
+		reinterpret_cast<WpGuiTexCacheEntry *>(const_cast<WpGuiTextureData *>(m_data));
+	if (entry != NULL) {
+		uint32_t prev = entry->m_refCount;
+		entry->m_refCount = prev - 1;
+		if (prev == 0) {
+			wpGuiTexCacheEntryDestroy(entry);
+			g_guiLibAllocator->deallocate(entry);
+		}
+	}
 }
