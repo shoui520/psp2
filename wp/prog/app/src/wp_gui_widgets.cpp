@@ -32,8 +32,9 @@
 #include <string.h>
 #include <touch.h>
 
-extern void wpSceneSetBgNodeA(void *parent, WpGuiNode *node);
-extern void wpSceneSetBgNodeB(void *parent, WpGuiNode *node);
+struct WpGuiAllocatorBase;
+extern void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
+extern int wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layer, void *target);
 extern int wpGuiAnimFindFrame(WpGuiNode *animData, const char *name);
 extern void wpGuiAnimSetFrame(WpGuiAnimPlayer *player, int frame);
 extern void wpGuiAnimPlay(WpGuiAnimPlayer *player);
@@ -71,8 +72,8 @@ __attribute__((noinline)) WpGuiBg::WpGuiBg(void *parent)
 	, m_anim()
 {
 	m_panel.load("BG/BG01", parent, 0);
-	wpSceneSetBgNodeA(parent, m_panel.m_node);
-	wpSceneSetBgNodeB(parent, m_panel.m_node);
+	wpGuiRenderLayerBindNode(static_cast<WpGuiAllocatorBase *>(parent), m_panel.m_node);
+	wpGuiRenderLayerSetTarget(static_cast<WpGuiAllocatorBase *>(parent), m_panel.m_node);
 	m_panel.m_node->m_visible = 1;
 	m_anim.load("BG/Effects", &m_panel);
 	g_guiBg = this;
@@ -81,8 +82,8 @@ __attribute__((noinline)) WpGuiBg::WpGuiBg(void *parent)
 __attribute__((noinline)) WpGuiBg::~WpGuiBg()
 {
 	void *parent = m_panel.m_node->m_parent;
-	wpSceneSetBgNodeA(parent, NULL);
-	wpSceneSetBgNodeB(parent, NULL);
+	wpGuiRenderLayerBindNode(static_cast<WpGuiAllocatorBase *>(parent), NULL);
+	wpGuiRenderLayerSetTarget(static_cast<WpGuiAllocatorBase *>(parent), NULL);
 	g_guiBg = NULL;
 }
 
@@ -6333,6 +6334,63 @@ void wpGuiAnimPlayerInit(void *playerPtr, WpGuiNode *node, WpGuiNode *animData)
 	*slotListHead = link;
 	wpGuiNodeAnimReset(node);
 	wpGuiAnimSetFrame(static_cast<WpGuiAnimPlayer *>(playerPtr), 0);
+}
+
+/* 0x81136290 */
+__attribute__((noinline))
+void wpGuiPanelDetachParent(void *parentPtr, void *panelPtr)
+{
+	uint8_t *parent = static_cast<uint8_t *>(parentPtr);
+	WpGuiNode *panel = static_cast<WpGuiNode *>(panelPtr);
+	WpGuiNodeRefLink **listA = reinterpret_cast<WpGuiNodeRefLink **>(parent + 0x94);
+	for (WpGuiNodeRefLink *link = *listA; link != NULL; link = link->m_next) {
+		if (link->m_node == panel) {
+			if (link->m_prev != NULL)
+				link->m_prev->m_next = link->m_next;
+			if (link->m_next != NULL)
+				link->m_next->m_prev = link->m_prev;
+			delete link;
+			break;
+		}
+	}
+	for (WpGuiNodeRefLink *link = *listA; link != NULL; link = link->m_next) {
+		WpGuiNode *other = link->m_node;
+		if (other == panel)
+			continue;
+		int16_t count = *reinterpret_cast<const int16_t *>(
+			reinterpret_cast<const uint8_t *>(other) + 0x120);
+		WpGuiNode *const *children = *reinterpret_cast<WpGuiNode *const *const *>(
+			reinterpret_cast<const uint8_t *>(other) + 0x170);
+		for (int i = 0; i < count; ++i) {
+			WpGuiNode *child = children[i];
+			uint8_t *owner = *reinterpret_cast<uint8_t *const *>(
+				reinterpret_cast<const uint8_t *>(child) + 0x288);
+			if (owner != NULL &&
+			    *reinterpret_cast<WpGuiNode *const *>(owner + 0x27C) == panel) {
+				wpGuiNodeSetParent(child, NULL);
+			}
+		}
+	}
+	if ((*reinterpret_cast<const uint16_t *>(
+		     reinterpret_cast<const uint8_t *>(panel) + 0x126) & 0x200u) != 0u) {
+		WpGuiNodeRefLink **listB = reinterpret_cast<WpGuiNodeRefLink **>(parent + 0xA8);
+		for (WpGuiNodeRefLink *link = *listB; link != NULL; link = link->m_next) {
+			if (link->m_node == panel) {
+				if (link->m_prev != NULL)
+					link->m_prev->m_next = link->m_next;
+				if (link->m_next != NULL)
+					link->m_next->m_prev = link->m_prev;
+				delete link;
+				break;
+			}
+		}
+	}
+	WpGuiNode **slotA = reinterpret_cast<WpGuiNode **>(parent + 0xB4);
+	WpGuiNode **slotB = reinterpret_cast<WpGuiNode **>(parent + 0xB8);
+	if (*slotA == panel)
+		*slotA = NULL;
+	if (*slotB == panel)
+		*slotB = NULL;
 }
 
 /* 0x811259a6 */
