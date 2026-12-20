@@ -32,34 +32,128 @@ void WpAppMenu::deactivate()
 	wpMenuDeactivateView(&m_activeView);
 }
 
-void WpMenuTextWidget::release()
+__attribute__((noinline)) void WpMenuTextWidget::release()
 {
 	if (m_glyph != NULL)
 		delete m_glyph;
 	m_glyph = NULL;
 }
 
-void WpMenuImageWidgetA::release()
+__attribute__((noinline)) void WpMenuImageWidgetA::release()
 {
 	wpCharaDisplayAuxReleaseSlot(&m_texSlot);
 }
 
-void WpMenuImageWidgetB::release()
+__attribute__((noinline)) void WpMenuImageWidgetB::release()
 {
 	wpCharaDisplayAuxReleaseSlot(&m_texSlot);
 }
 
-void WpMenuButtonWidget::release()
+__attribute__((noinline)) void WpMenuButtonWidget::release()
 {
 	wpCharaDisplayAuxReleaseSlot(&m_texSlotA);
 	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
 	wpCharaDisplayAuxReleaseSlot(&m_texSlotC);
 }
 
-void WpMenuStripWidget::release()
+__attribute__((noinline)) void WpMenuStripWidget::release()
 {
 	for (int i = 0; i < m_slotCount; ++i)
 		wpCharaDisplayAuxReleaseSlot(&m_slots[i].m_slot);
+}
+
+__attribute__((noinline)) void WpMenuDigitBank::release()
+{
+	for (int i = 0; i < 2; ++i) {
+		for (int j = 0; j < 5; ++j) {
+			wpCharaDisplayAuxReleaseSlot(&m_digits[i * 10 + j * 2].m_slot);
+			wpCharaDisplayAuxReleaseSlot(&m_digits[i * 10 + j * 2 + 1].m_slot);
+		}
+	}
+	wpCharaDisplayAuxReleaseSlot(&m_extraA[0].m_slot);
+	wpCharaDisplayAuxReleaseSlot(&m_extraA[1].m_slot);
+	wpCharaDisplayAuxReleaseSlot(&m_extraB[0].m_slot);
+	wpCharaDisplayAuxReleaseSlot(&m_extraB[1].m_slot);
+}
+
+WpMenuDigitBank::~WpMenuDigitBank()
+{
+	release();
+	for (int i = 1; i >= 0; --i)
+		wpCharaDisplayAuxReleaseSlot(&m_extraB[i].m_slot);
+	for (int i = 1; i >= 0; --i)
+		wpCharaDisplayAuxReleaseSlot(&m_extraA[i].m_slot);
+	for (int i = 19; i >= 0; --i)
+		wpCharaDisplayAuxReleaseSlot(&m_digits[i].m_slot);
+}
+
+__attribute__((noinline)) void WpMenuCounterWidget::release()
+{
+	for (int i = 0; i < 3; ++i) {
+		m_banksB[i]->release();
+		delete m_banksB[i];
+		m_banksB[i] = NULL;
+	}
+	for (int i = 0; i < 3; ++i) {
+		m_banksA[i]->release();
+		delete m_banksA[i];
+		m_banksA[i] = NULL;
+	}
+	for (int i = 0; i < 3; ++i) {
+		if (m_labels[i].m_glyph != NULL)
+			delete m_labels[i].m_glyph;
+		m_labels[i].m_glyph = NULL;
+	}
+	wpCharaDisplayAuxReleaseSlot(&m_texSlot);
+}
+
+__attribute__((noinline)) void WpMenuBadgeWidgetA::release()
+{
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotA);
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
+}
+
+__attribute__((noinline)) void WpMenuBadgeWidgetB::release()
+{
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotA);
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
+}
+
+__attribute__((noinline)) int WpMenuAppEntry::reset()
+{
+	for (unsigned int i = 0; i < m_textCount; ++i)
+		m_texts[i].release();
+	m_textCount = 0;
+	for (unsigned int i = 0; i < m_imageACount; ++i)
+		m_imagesA[i].release();
+	m_imageACount = 0;
+	for (unsigned int i = 0; i < m_imageBCount; ++i)
+		m_imagesB[i].release();
+	m_imageBCount = 0;
+	for (unsigned int i = 0; i < m_stripCount; ++i)
+		m_strips[i].release();
+	m_stripCount = 0;
+	for (unsigned int i = 0; i < m_buttonCount; ++i)
+		m_buttons[i].release();
+	m_buttonCount = 0;
+	for (unsigned int i = 0; i < m_counterCount; ++i)
+		m_counters[i].release();
+	m_counterCount = 0;
+	for (int i = 0; i < 2; ++i) {
+		m_tiles[i * 4 + 0].release();
+		m_tiles[i * 4 + 1].release();
+		m_tiles[i * 4 + 2].release();
+		m_tiles[i * 4 + 3].release();
+	}
+	m_tileCount = 0;
+	for (unsigned int i = 0; i < m_badgeACount; ++i)
+		m_badgesA[i].release();
+	m_badgeACount = 0;
+	for (unsigned int i = 0; i < m_badgeBCount; ++i)
+		m_badgesB[i].release();
+	m_badgeBCount = 0;
+	m_tailFlag = 0;
+	return 124004;
 }
 
 void WpMenuTileWidget::release()
@@ -85,7 +179,7 @@ void WpMenuTileWidget::release()
 void WpAppMenu::loadGroup(int groupId)
 {
 	for (int i = 0; i < 13; ++i)
-		wpMenuEntryReset(&m_apps[i]);
+		m_apps[i].reset();
 
 	m_appCount = 0;
 	m_groupId = -1;

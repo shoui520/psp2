@@ -16,11 +16,6 @@ struct WpMenuActivityStrings {
 	const char *m_helloFaceMaster;
 };
 
-struct WpMenuAppEntry {
-	int m_type;
-	char m_name[124324];
-};
-
 struct WpMenuActiveView {
 	uint8_t m_viewState[0xB44];
 	uint8_t m_deactivating;
@@ -38,12 +33,14 @@ struct WpMenuImageWidgetA {
 	void release();
 	uint8_t m_widgetState[0x104];
 	unsigned int m_texSlot;
+	uint32_t m_slotParam;
 };
 
 struct WpMenuImageWidgetB {
 	void release();
 	uint8_t m_widgetState[0x100];
 	unsigned int m_texSlot;
+	uint32_t m_slotParam;
 };
 
 struct WpMenuButtonWidget {
@@ -54,6 +51,7 @@ struct WpMenuButtonWidget {
 	unsigned int m_texSlotB;
 	uint32_t m_slotBParam;
 	unsigned int m_texSlotC;
+	uint8_t m_tailState[0x7C];
 };
 
 struct WpMenuTexSlot {
@@ -67,6 +65,48 @@ struct WpMenuStripWidget {
 	WpMenuTexSlot m_slots[8];
 	uint32_t m_slotState;
 	int m_slotCount;
+	uint8_t m_tailState[0x120];
+};
+
+struct WpMenuDigitBank {
+	~WpMenuDigitBank();
+	void release();
+	uint32_t m_bankState;
+	WpMenuTexSlot m_digits[20];
+	WpMenuTexSlot m_extraA[2];
+	WpMenuTexSlot m_extraB[2];
+};
+
+struct WpMenuCounterWidget {
+	void release();
+	uint8_t m_widgetState[0x104];
+	unsigned int m_texSlot;
+	uint32_t m_slotParam;
+	uint32_t m_bankHeader;
+	WpMenuDigitBank *m_banksA[3];
+	WpMenuDigitBank *m_banksB[3];
+	WpMenuTextWidget m_labels[3];
+	uint8_t m_tailState[0x1C];
+};
+
+struct WpMenuBadgeWidgetA {
+	void release();
+	uint8_t m_widgetState[0x104];
+	unsigned int m_texSlotA;
+	uint32_t m_slotAParam;
+	unsigned int m_texSlotB;
+	uint32_t m_slotBParam;
+	uint32_t m_tailState;
+};
+
+struct WpMenuBadgeWidgetB {
+	void release();
+	uint8_t m_widgetState[0xFC];
+	unsigned int m_texSlotA;
+	uint32_t m_slotAParam;
+	unsigned int m_texSlotB;
+	uint32_t m_slotBParam;
+	uint8_t m_tailState[0x28];
 };
 
 struct WpMenuTileSlotGroup {
@@ -90,6 +130,35 @@ struct WpMenuTileWidget {
 	WpGlyph *m_titleGlyph;
 	uint8_t m_titleGlyphState[0x24];
 	WpMenuTileModelPair m_modelPairs[2];
+	uint8_t m_tailState[0x10];
+};
+
+struct WpMenuAppEntry {
+	int reset();
+
+	int m_type;
+	char m_name[0x10];
+	unsigned int m_textCount;
+	WpMenuTextWidget m_texts[16];
+	unsigned int m_imageACount;
+	WpMenuImageWidgetA m_imagesA[16];
+	unsigned int m_imageBCount;
+	WpMenuImageWidgetB m_imagesB[4];
+	unsigned int m_stripCount;
+	WpMenuStripWidget m_strips[3];
+	unsigned int m_buttonCount;
+	WpMenuButtonWidget m_buttons[16];
+	unsigned int m_counterCount;
+	WpMenuCounterWidget m_counters[4];
+	unsigned int m_tileCount;
+	uint32_t m_tileHeader;
+	WpMenuTileWidget m_tiles[8];
+	unsigned int m_badgeACount;
+	WpMenuBadgeWidgetA m_badgesA[1];
+	unsigned int m_badgeBCount;
+	WpMenuBadgeWidgetB m_badgesB[1];
+	unsigned int m_tailFlag;
+	uint8_t m_tailState[0x140];
 };
 
 class WpAppMenu {
