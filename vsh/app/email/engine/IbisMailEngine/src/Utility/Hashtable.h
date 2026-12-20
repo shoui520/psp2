@@ -425,14 +425,16 @@ public:
 
 		virtual bool HasNext()
 		{
-			IbisScopedLock lock(m_table->m_mutex);
-			return m_bucketIndex < m_table->m_buckets->GetCount();
+			IbisHashtable<K, V> *table = m_table;
+			IbisScopedLock lock(table->m_mutex);
+			return m_bucketIndex < table->m_buckets->GetCount();
 		}
 
 		virtual Entry *Next()
 		{
-			IbisScopedLock lock(m_table->m_mutex);
-			Bucket *bucket = m_table->m_buckets->GetAt(m_bucketIndex);
+			IbisHashtable<K, V> *table = m_table;
+			IbisScopedLock lock(table->m_mutex);
+			Bucket *bucket = table->m_buckets->GetAt(m_bucketIndex);
 			Entry *entry = bucket->GetAt(m_entryIndex);
 			++m_entryIndex;
 			AdvanceToValid();
@@ -442,8 +444,9 @@ public:
 	private:
 		void AdvanceToValid()
 		{
-			while (m_bucketIndex < m_table->m_buckets->GetCount()) {
-				Bucket *bucket = m_table->m_buckets->GetAt(m_bucketIndex);
+			IbisHashtable<K, V> *table = m_table;
+			while (m_bucketIndex < table->m_buckets->GetCount()) {
+				Bucket *bucket = table->m_buckets->GetAt(m_bucketIndex);
 				if (bucket) {
 					while (m_entryIndex < bucket->GetCount()) {
 						if (bucket->GetAt(m_entryIndex))
