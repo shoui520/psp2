@@ -1,6 +1,7 @@
 #include "wp_gui_font_pool.h"
 
 #include <font/libpvf.h>
+#include <map>
 #include <set>
 #include <string.h>
 #include <ult.h>
@@ -207,23 +208,159 @@ struct BxVFontUltAllocator {
 	const_pointer address(const_reference x) const { return &x; }
 };
 
-struct BxVFontGlyphMetrics {
-	int8_t m_pad[7];
+struct BxVFontGlyphInfo {
+	uint8_t m_faceIndex;
+	int8_t m_offsetX;
+	int8_t m_offsetY;
+	int8_t m_width;
+	int8_t m_height;
 	int8_t m_advanceX;
-	uint8_t m_tail[4];
+	int16_t m_u;
+	int16_t m_v;
+	uint16_t m_reserved;
+};
+
+struct BxVFontBmpGlyphEntry {
+	uint16_t m_code;
+	uint8_t m_reserved;
+	int8_t m_offsetX;
+	int8_t m_offsetY;
+	int8_t m_width;
+	int8_t m_height;
+	int8_t m_advanceX;
+	int16_t m_u;
+	int16_t m_v;
 };
 
 struct BxVFontFace : public BxVFontObjectBase {
 	virtual ~BxVFontFace() {}
-	virtual int drawGlyph(int code, int outGlyph) = 0;
-	virtual int hasGlyph(uint32_t code) = 0;
-	virtual void getGlyphMetrics(uint32_t code, BxVFontGlyphMetrics *out) = 0;
+	virtual void drawGlyph(int code, int outGlyph) = 0;
+	virtual bool hasGlyph(uint16_t code) = 0;
+	virtual int getGlyphMetrics(uint16_t code, BxVFontGlyphInfo *out) = 0;
+	virtual const BxVFontGlyphInfo *findGlyph(uint16_t code) = 0;
+	virtual void flush() = 0;
 
 	int m_index;
 	ScePvf_t_fontId m_fontId;
 	uint8_t m_faceState[0x0C];
 	int m_lineHeight;
 };
+
+extern unsigned int bxVFontTexWidth(void *texture);
+extern unsigned int bxVFontTexHeight(void *texture);
+extern unsigned int *bxVFontTexPalette(void *texture);
+
+class BxVFontBmpFace : public BxVFontObjectBase {
+public:
+	BxVFontBmpFace(int index, void *texture, const BxVFontBmpGlyphEntry *entries);
+	virtual ~BxVFontBmpFace();
+	virtual void drawGlyph(int code, int outGlyph);
+	virtual bool hasGlyph(uint16_t code);
+	virtual int getGlyphMetrics(uint16_t code, BxVFontGlyphInfo *out);
+	virtual const BxVFontGlyphInfo *findGlyph(uint16_t code);
+	virtual void flush();
+	void setPalette(uint32_t colorA, uint32_t colorB);
+
+	int m_index;
+	void *m_texture;
+	float m_invTexW;
+	float m_invTexH;
+	int m_fontSize;
+	int m_lineHeight;
+	int m_charAdvance;
+	std::map<uint16_t, BxVFontGlyphInfo, std::less<uint16_t>,
+		 BxVFontUltAllocator<std::pair<const uint16_t, BxVFontGlyphInfo> > > m_glyphs;
+};
+
+BxVFontBmpFace::BxVFontBmpFace(int index, void *texture, const BxVFontBmpGlyphEntry *entries)
+	: m_index(index)
+	, m_texture(NULL)
+	, m_invTexW(0.0f)
+	, m_invTexH(0.0f)
+	, m_glyphs()
+{
+	m_texture = texture;
+	m_invTexW = 1.0f / static_cast<float>(bxVFontTexWidth(texture));
+	m_invTexH = 1.0f / static_cast<float>(bxVFontTexHeight(texture));
+	while (entries->m_code != 0) {
+		BxVFontGlyphInfo info;
+		info.m_faceIndex = static_cast<uint8_t>(m_index);
+		info.m_offsetX = entries->m_offsetX;
+		info.m_offsetY = entries->m_offsetY;
+		info.m_width = entries->m_width;
+		info.m_height = entries->m_height;
+		info.m_advanceX = entries->m_advanceX;
+		info.m_u = entries->m_u;
+		info.m_v = entries->m_v;
+		m_glyphs.insert(std::make_pair(entries->m_code, info));
+		++entries;
+	}
+}
+
+BxVFontBmpFace::~BxVFontBmpFace()
+{
+}
+
+void BxVFontBmpFace::drawGlyph(int code, int outGlyph)
+{
+	(void)code;
+	(void)outGlyph;
+}
+
+bool BxVFontBmpFace::hasGlyph(uint16_t code)
+{
+	return m_glyphs.find(code) != m_glyphs.end();
+}
+
+int BxVFontBmpFace::getGlyphMetrics(uint16_t code, BxVFontGlyphInfo *out)
+{
+	std::map<uint16_t, BxVFontGlyphInfo, std::less<uint16_t>,
+		 BxVFontUltAllocator<std::pair<const uint16_t, BxVFontGlyphInfo> > >::const_iterator it =
+		m_glyphs.find(code);
+	if (it == m_glyphs.end())
+		return -1;
+	*out = it->second;
+	return 0;
+}
+
+const BxVFontGlyphInfo *BxVFontBmpFace::findGlyph(uint16_t code)
+{
+	std::map<uint16_t, BxVFontGlyphInfo, std::less<uint16_t>,
+		 BxVFontUltAllocator<std::pair<const uint16_t, BxVFontGlyphInfo> > >::const_iterator it =
+		m_glyphs.find(code);
+	if (it != m_glyphs.end())
+		return &it->second;
+	return NULL;
+}
+
+void BxVFontBmpFace::flush()
+{
+}
+
+void BxVFontBmpFace::setPalette(uint32_t colorA, uint32_t colorB)
+{
+	unsigned int *pal = bxVFontTexPalette(m_texture);
+	int baseR = static_cast<int>(colorB & 0xFFu);
+	int baseG = static_cast<int>((colorB >> 8) & 0xFFu);
+	int baseB = static_cast<int>((colorB >> 16) & 0xFFu);
+	int baseA = static_cast<int>((colorB >> 24) & 0xFFu);
+	int dr = static_cast<int>(colorA & 0xFFu) - baseR;
+	int dg = static_cast<int>((colorA >> 8) & 0xFFu) - baseG;
+	int db = static_cast<int>((colorA >> 16) & 0xFFu) - baseB;
+	int da = static_cast<int>((colorA >> 24) & 0xFFu) - baseA;
+	int sr = 0, sg = 0, sb = 0, sa = 0;
+	for (int i = 0; i < 16; ++i) {
+		uint32_t r = static_cast<uint8_t>(sr / 15 + baseR);
+		uint32_t g = static_cast<uint8_t>(sg / 15 + baseG);
+		uint32_t b = static_cast<uint8_t>(sb / 15 + baseB);
+		uint32_t a = static_cast<uint8_t>(sa / 15 + baseA);
+		*pal++ = r | (g << 8) | (b << 16) | (a << 24);
+		sr += dr;
+		sg += dg;
+		sb += db;
+		sa += da;
+	}
+}
 
 struct BxVFontText : public BxVFontObjectBase {
 	uint8_t m_data[0x34];
@@ -369,7 +506,8 @@ int BxVFont::drawGlyph(unsigned int faceIdx, int code, int outGlyph)
 	BxVFontFace *face = NULL;
 	if (faceIdx < m_faces.size())
 		face = m_faces[faceIdx];
-	return face->drawGlyph(code, outGlyph);
+	face->drawGlyph(code, outGlyph);
+	return 0;
 }
 
 void BxVFont::measureString(const uint16_t *str, const uint16_t *end, int *outW, int *outH)
@@ -394,8 +532,8 @@ void BxVFont::measureString(const uint16_t *str, const uint16_t *end, int *outW,
 			if (found != NULL) {
 				if (lineH < found->m_lineHeight)
 					lineH = found->m_lineHeight;
-				BxVFontGlyphMetrics metrics;
-				found->getGlyphMetrics(ch, &metrics);
+				BxVFontGlyphInfo metrics;
+				found->getGlyphMetrics(static_cast<uint16_t>(ch), &metrics);
 				curW += metrics.m_advanceX;
 			}
 		} else if (ch == '\n') {
