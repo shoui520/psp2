@@ -25,6 +25,12 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvapprox.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvconvhull.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvderiv.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvaccum.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmorph.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvsmooth.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtemplmatch.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
@@ -260,6 +266,18 @@ set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvconvhull.c
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvconvhull.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvderiv.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvderiv.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvaccum.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvaccum.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmorph.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvmorph.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvsmooth.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvsmooth.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtemplmatch.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvtemplmatch.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdxt.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxstat.cpp\"")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
