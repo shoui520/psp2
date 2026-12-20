@@ -576,6 +576,7 @@ struct WpMenuAppEntry {
 	void addButton(float x, float y, int param, int texIdC, int texIdAB, int argX, int argY);
 	void addLogo(float x, float y, float w, float h, int param,
 		     int texIdA, int texIdB, int fadeInDuration, int fadeOutWait);
+	void sortWidgets();
 
 	int m_type;
 	char m_name[0x10];
@@ -599,7 +600,7 @@ struct WpMenuAppEntry {
 	unsigned int m_badgeBCount;
 	WpMenuBadgeWidgetB m_badgesB[1];
 	unsigned int m_tailFlag;
-	uint8_t m_tailState[0x124];
+	WpMenuWidgetBase *m_drawList[73];
 	WpFont *m_font;
 	uint32_t m_touchPad;
 	void *m_touchSys;

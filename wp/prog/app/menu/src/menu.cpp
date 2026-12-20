@@ -2026,6 +2026,107 @@ void WpMenuAppEntry::addLogo(float x, float y, float w, float h, int param,
 	++m_tailFlag;
 }
 
+void WpMenuAppEntry::sortWidgets()
+{
+	uint8_t available[9][16];
+	for (unsigned int g = 0; g < 9; ++g) {
+		for (unsigned int i = 0; i < 16; ++i)
+			available[g][i] = 1;
+	}
+
+	unsigned int bestGroup = 0;
+	unsigned int bestIndex = 0;
+	for (unsigned int slot = 0; slot < m_tailFlag; ++slot) {
+		unsigned int bestParam = 0xFFFFFFFFu;
+		WpMenuWidgetBase *bestWidget = NULL;
+
+		WpMenuImageWidgetA *imgA = m_imagesA;
+		for (unsigned int i = 0; i < m_imageACount; ++i, ++imgA) {
+			if (available[0][i] != 0 && static_cast<unsigned int>(imgA->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(imgA->m_param);
+				bestWidget = imgA;
+				bestGroup = 0;
+				bestIndex = i;
+			}
+		}
+		WpMenuImageWidgetB *imgB = m_imagesB;
+		for (unsigned int i = 0; i < m_imageBCount; ++i, ++imgB) {
+			if (available[1][i] != 0 && static_cast<unsigned int>(imgB->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(imgB->m_param);
+				bestWidget = imgB;
+				bestGroup = 1;
+				bestIndex = i;
+			}
+		}
+		WpMenuStripWidget *strip = m_strips;
+		for (unsigned int i = 0; i < m_stripCount; ++i, ++strip) {
+			if (available[2][i] != 0 && static_cast<unsigned int>(strip->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(strip->m_param);
+				bestWidget = strip;
+				bestGroup = 2;
+				bestIndex = i;
+			}
+		}
+		WpMenuTextWidget *txt = m_texts;
+		for (unsigned int i = 0; i < m_textCount; ++i, ++txt) {
+			if (available[3][i] != 0 && static_cast<unsigned int>(txt->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(txt->m_param);
+				bestWidget = txt;
+				bestGroup = 3;
+				bestIndex = i;
+			}
+		}
+		WpMenuButtonWidget *btn = m_buttons;
+		for (unsigned int i = 0; i < m_buttonCount; ++i, ++btn) {
+			if (available[4][i] != 0 && static_cast<unsigned int>(btn->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(btn->m_param);
+				bestWidget = btn;
+				bestGroup = 4;
+				bestIndex = i;
+			}
+		}
+		WpMenuCounterWidget *ctr = m_counters;
+		for (unsigned int i = 0; i < m_counterCount; ++i, ++ctr) {
+			if (available[5][i] != 0 && static_cast<unsigned int>(ctr->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(ctr->m_param);
+				bestWidget = ctr;
+				bestGroup = 5;
+				bestIndex = i;
+			}
+		}
+		WpMenuTileWidget *tile = m_tiles;
+		for (unsigned int i = 0; i < m_tileCount; ++i, ++tile) {
+			if (available[6][i] != 0 && static_cast<unsigned int>(tile->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(tile->m_param);
+				bestWidget = tile;
+				bestGroup = 6;
+				bestIndex = i;
+			}
+		}
+		WpMenuBadgeWidgetA *bdgA = m_badgesA;
+		for (unsigned int i = 0; i < m_badgeACount; ++i, ++bdgA) {
+			if (available[7][i] != 0 && static_cast<unsigned int>(bdgA->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(bdgA->m_param);
+				bestWidget = bdgA;
+				bestGroup = 7;
+				bestIndex = i;
+			}
+		}
+		WpMenuBadgeWidgetB *bdgB = m_badgesB;
+		for (unsigned int i = 0; i < m_badgeBCount; ++i, ++bdgB) {
+			if (available[8][i] != 0 && static_cast<unsigned int>(bdgB->m_param) <= bestParam) {
+				bestParam = static_cast<unsigned int>(bdgB->m_param);
+				bestWidget = bdgB;
+				bestGroup = 8;
+				bestIndex = i;
+			}
+		}
+
+		m_drawList[slot] = bestWidget;
+		available[bestGroup][bestIndex] = 0;
+	}
+}
+
 WpMenuTileWidget::~WpMenuTileWidget()
 {
 	for (int i = 1; i >= 0; --i) {
