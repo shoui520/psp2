@@ -691,6 +691,16 @@ __attribute__((noinline)) void WpMenuButtonWidget::release()
 	wpCharaDisplayAuxReleaseSlot(&m_texSlots[2].m_slot);
 }
 
+int WpMenuButtonWidget::getArgX() const
+{
+	return m_argX;
+}
+
+int WpMenuButtonWidget::getArgY() const
+{
+	return m_argY;
+}
+
 int WpMenuButtonWidget::update()
 {
 	unsigned int color = m_color;
@@ -1668,6 +1678,40 @@ WpMenuBadgeWidgetB::~WpMenuBadgeWidgetB()
 {
 	for (int i = 1; i >= 0; --i)
 		wpCharaDisplayAuxReleaseSlot(&m_texSlots[i].m_slot);
+}
+
+void WpMenuBadgeWidgetB::init(float x, float y, float w, float h, int param, unsigned int color,
+			      int texIdA, int texIdB, TouchPanel *touchPanel, int argX, int argY)
+{
+	WpMenuWidgetBase::init(x, y, w, h, param, color);
+	wpCharaDisplayAuxInitSlot(&m_texSlots[0].m_slot, texIdA);
+	wpCharaDisplayAuxInitSlot(&m_texSlots[1].m_slot, texIdB);
+	m_subX = 28.0f;
+	m_subY = 22.0f;
+	m_subW = 64.0f;
+	m_subH = 64.0f;
+	m_subColor = 0x00FFFFFFu;
+	unsigned int tx = static_cast<unsigned int>(x + 28.0f);
+	unsigned int ty = static_cast<unsigned int>(y + 22.0f);
+	unsigned int tw = static_cast<unsigned int>(m_subW);
+	unsigned int th = static_cast<unsigned int>(m_subH);
+	m_touchX1 = static_cast<uint16_t>(tx);
+	m_touchY1 = static_cast<uint16_t>(ty);
+	m_touchX2 = static_cast<uint16_t>(tx + tw);
+	m_touchY2 = static_cast<uint16_t>(ty + th);
+	m_argX = argX;
+	m_argY = argY;
+	m_touchPanel = touchPanel;
+}
+
+int WpMenuBadgeWidgetB::getArgX() const
+{
+	return m_argX;
+}
+
+int WpMenuBadgeWidgetB::getArgY() const
+{
+	return m_argY;
 }
 
 __attribute__((noinline)) void WpMenuBadgeWidgetB::release()

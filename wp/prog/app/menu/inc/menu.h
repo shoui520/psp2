@@ -382,6 +382,8 @@ struct WpMenuButtonWidget : public WpMenuWidgetBase {
 	void init(float x, float y, float w, float h, int param, unsigned int color,
 		  int texIdC, int texIdAB, void *touchPanel, int argX, int argY,
 		  int mode, unsigned char flagA, unsigned char flagB);
+	int getArgX() const;
+	int getArgY() const;
 
 	WpMenuTexSlot m_texSlots[3];
 	int m_mode;
@@ -494,6 +496,10 @@ struct WpMenuBadgeWidgetB : public WpMenuWidgetBase {
 	virtual void draw(GxmCmdBuffer *cmd);
 	virtual void setFadeOutAlpha(int frames) { (void)frames; }
 	virtual void resetAnims(unsigned char resetToEnd);
+	void init(float x, float y, float w, float h, int param, unsigned int color,
+		  int texIdA, int texIdB, TouchPanel *touchPanel, int argX, int argY);
+	int getArgX() const;
+	int getArgY() const;
 
 	WpMenuTexSlot m_texSlots[2];
 	float m_subX;
@@ -505,8 +511,8 @@ struct WpMenuBadgeWidgetB : public WpMenuWidgetBase {
 	uint16_t m_touchY1;
 	uint16_t m_touchX2;
 	uint16_t m_touchY2;
-	uint32_t m_reservedA;
-	uint32_t m_reservedB;
+	int m_argX;
+	int m_argY;
 	TouchPanel *m_touchPanel;
 };
 
