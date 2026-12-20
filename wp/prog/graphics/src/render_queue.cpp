@@ -289,6 +289,21 @@ void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int va
 	}
 }
 
+static inline void *wpAllocAligned16(GxmCmdBufferPart *part, unsigned int size)
+{
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 15u) & ~15u;
+	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(part->m_base)) + size >
+	    part->m_size) {
+		part->m_cur = reinterpret_cast<uint8_t *>(aligned);
+		if (part->m_grow(part, size) != 0)
+			return NULL;
+		aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 15u) & ~15u;
+	}
+	void *result = reinterpret_cast<void *>(aligned);
+	part->m_cur = reinterpret_cast<uint8_t *>(aligned + size);
+	return result;
+}
+
 void wpCharaMaterialSetAlphaValue(GxmCmdBuffer *cmdBuffer,
 				  WpModelPose *pose,
 				  float alpha)
@@ -296,27 +311,13 @@ void wpCharaMaterialSetAlphaValue(GxmCmdBuffer *cmdBuffer,
 	unsigned int partCount = pose->m_partCount;
 	for (unsigned int i = 0; i < partCount; ++i) {
 		WpPosePart *part = pose->part(i, 0);
-		GxmCmdBufferPart *cmdPart = &cmdBuffer->m_third;
-		uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
-		void *dst = NULL;
-		if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmdPart->m_base)) +
-			    80u >
-		    cmdPart->m_size) {
-			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
-			if (cmdPart->m_grow(cmdPart, 80) == 0) {
-				aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
-				dst = reinterpret_cast<void *>(aligned);
-				cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
-			}
-		} else {
-			dst = reinterpret_cast<void *>(aligned);
-			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
-		}
+		void *dst = wpAllocAligned16(&cmdBuffer->m_third, 80);
 		const void *src = part->m_program->materialSecondary();
 		memcpy(dst, src, 80);
-		float *color = reinterpret_cast<float *>(dst);
+		sce::Vectormath::Simd::Aos::Vector4 *color =
+			reinterpret_cast<sce::Vectormath::Simd::Aos::Vector4 *>(dst);
 		part->m_state[1] = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(dst));
-		color[3] = alpha;
+		color->setW(alpha);
 	}
 }
 
@@ -330,22 +331,7 @@ void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 	unsigned int partCount = pose->m_partCount;
 	for (unsigned int i = 0; i < partCount; ++i) {
 		WpPosePart *part = pose->part(i, 0);
-		GxmCmdBufferPart *cmdPart = &cmdBuffer->m_third;
-		uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
-		void *dst = NULL;
-		if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmdPart->m_base)) +
-			    80u >
-		    cmdPart->m_size) {
-			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
-			if (cmdPart->m_grow(cmdPart, 80) == 0) {
-				aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
-				dst = reinterpret_cast<void *>(aligned);
-				cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
-			}
-		} else {
-			dst = reinterpret_cast<void *>(aligned);
-			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
-		}
+		void *dst = wpAllocAligned16(&cmdBuffer->m_third, 80);
 		memcpy(dst, part->m_program->materialSecondary(), 80);
 		float alpha = overrideAlpha;
 		if (alpha <= 0.0f) {
@@ -353,9 +339,10 @@ void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 			if (alpha > 1.0f)
 				alpha = 1.0f;
 		}
-		float *dstFloats = reinterpret_cast<float *>(dst);
-		dstFloats[3] = alpha;
+		sce::Vectormath::Simd::Aos::Vector4 *color =
+			reinterpret_cast<sce::Vectormath::Simd::Aos::Vector4 *>(dst);
 		part->m_state[1] = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(dst));
+		color->setW(alpha);
 	}
 }
 

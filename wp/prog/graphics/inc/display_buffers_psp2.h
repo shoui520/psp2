@@ -15,6 +15,7 @@ struct SceDisplayFrameBuf {
 	uint32_t height;
 };
 
+#ifndef _SCE_GXM_STRUCTS_H
 struct SceGxmNotification {
 	volatile uint32_t *address;
 	uint32_t value;
@@ -46,17 +47,21 @@ struct SceGxmInitializeParams {
 	uint32_t parameterBufferSize;
 };
 
-extern "C" int sceDisplaySetFrameBuf(const SceDisplayFrameBuf *pParam, int sync);
-extern "C" int sceDisplayWaitSetFrameBufMulti(unsigned int vcount);
 extern "C" int sceGxmInitialize(const SceGxmInitializeParams *params);
 extern "C" int sceGxmNotificationWait(const SceGxmNotification *notification);
 extern "C" int sceGxmMapFragmentUsseMemory(void *base, uint32_t size, uint32_t *offset);
 extern "C" int sceGxmCreateContext(const SceGxmContextParams *params, SceGxmContext **context);
 extern "C" volatile uint32_t *sceGxmGetNotificationRegion(void);
 extern "C" int sceGxmMapMemory(void *base, uint32_t size, uint32_t attribs);
+#endif
+
+extern "C" int sceDisplaySetFrameBuf(const SceDisplayFrameBuf *pParam, int sync);
+extern "C" int sceDisplayWaitSetFrameBufMulti(unsigned int vcount);
+#ifndef _SCE_KERNEL_SYSMEM_MEMBLOCK_H
 extern "C" int sceKernelAllocMemBlock(const char *name, unsigned int type,
 				      unsigned int size, void *options);
 extern "C" int sceKernelGetMemBlockBase(int uid, void **base);
+#endif
 
 int wpDisplayAllocateMemoryBlock(int useCdram, unsigned int size,
 				 unsigned int alignment, unsigned int attribs,
@@ -111,6 +116,8 @@ protected:
 class RenderSystem;
 class ColorDisplayBuffersPsp2 : public DisplayBuffersPsp2 {
 	friend class RenderSystem;
+	friend int wpCommonDialogUpdateCallback(void);
+	friend int wpCommonDialogQueueUpdate(void);
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
 	friend unsigned int wpCharaSetDisplayFlag(unsigned int value);

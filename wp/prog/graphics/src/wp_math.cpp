@@ -547,3 +547,49 @@ int wpQuatToMat4(const WpQuat *q, WpMat4 *out)
 	out->m[15] = 1.0f;
 	return 0;
 }
+
+static const float WP_PI = 3.1415927f;
+
+short wpDegToFixedAngle(float deg)
+{
+	return static_cast<short>(static_cast<int>((deg * 32768.0f) / 180.0f));
+}
+
+short wpRadToFixedAngle(float rad)
+{
+	return static_cast<short>(static_cast<int>((rad * 32768.0f) / WP_PI));
+}
+
+float wpFixedAngleToDeg(short angle)
+{
+	return (static_cast<float>(angle) * 180.0f) / 32768.0f;
+}
+
+float wpFixedAngleToRad(short angle)
+{
+	return (static_cast<float>(angle) * WP_PI) / 32768.0f;
+}
+
+float wpDegToRad(float deg)
+{
+	return (deg * WP_PI) / 180.0f;
+}
+
+short wpAtan2FixedAngle(float x, float y)
+{
+	if (x > 0.0f)
+		return wpRadToFixedAngle(atanf(y / x));
+	if (x < 0.0f)
+		return wpRadToFixedAngle(atanf(y / x) + WP_PI);
+	return (y > 0.0f) ? static_cast<short>(0x4000) : static_cast<short>(-0x4000);
+}
+
+short wpFixedAngleDiff(short from, short to)
+{
+	int diff = static_cast<int>(to) - static_cast<int>(from);
+	if (diff >= 0x8000)
+		return static_cast<short>(diff - 0x10000);
+	if (diff < -0x8000)
+		return static_cast<short>(diff + 0x10000);
+	return static_cast<short>(diff);
+}

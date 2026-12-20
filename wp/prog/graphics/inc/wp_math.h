@@ -56,3 +56,11 @@ WpQuat *wpQuatAxisAngleVec(WpQuat *out, const float *axis, float angle);
 WpQuat *wpQuatMul(WpQuat *out, const WpQuat *a, const WpQuat *b);
 WpQuat *wpQuatMulB(WpQuat *out, const WpQuat *a, const WpQuat *b);
 int wpQuatToMat4(const WpQuat *q, WpMat4 *out);
+
+short wpDegToFixedAngle(float deg);
+short wpRadToFixedAngle(float rad);
+float wpFixedAngleToDeg(short angle);
+float wpFixedAngleToRad(short angle);
+float wpDegToRad(float deg);
+short wpAtan2FixedAngle(float x, float y);
+short wpFixedAngleDiff(short from, short to);

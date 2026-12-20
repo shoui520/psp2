@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#ifndef _SCE_GXM_STRUCTS_H
 struct SceGxmShaderPatcher;
 struct SceGxmVertexProgram;
 struct SceGxmFragmentProgram;
@@ -43,6 +44,7 @@ extern "C" int sceGxmShaderPatcherCreateFragmentProgram(SceGxmShaderPatcher *sha
 							int multisampleMode, const void *blendInfo,
 							const SceGxmProgram *vertexProgram,
 							SceGxmFragmentProgram **fragmentProgram);
+#endif
 
 extern unsigned int g_clearVertexProgramId;
 extern unsigned int g_clearFragmentProgramId;

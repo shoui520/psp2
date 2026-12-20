@@ -61,6 +61,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_sound.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_random.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
@@ -95,6 +96,7 @@ target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/graphics/inc"
 	"${WP_ROOT_DIR}/prog/sound/inc"
 	"${WP_ROOT_DIR}/prog/app/inc"
+	"${WP_ROOT_DIR}/prog/app/cdialog/inc"
 	"${PSP2_SRC}/sys/sdk/target/src/deflt"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"

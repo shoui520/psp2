@@ -17,65 +17,11 @@ extern unsigned char g_displaySyncFlag;
 int wpCmdBufferProcess(DisplayAllocator *allocator);
 unsigned int wpCmdBufferGetIndex(DisplayAllocator *allocator);
 int wpCmdBufferSubmit(DisplayAllocator *allocator);
-int wpSubmitExtraCommand(unsigned int height, unsigned int width, unsigned int stride, int arg);
+int wpCommonDialogQueueUpdate(void);
 
 unsigned int g_displayWaitVcount = 1;
 unsigned int g_displayDataSize;
 unsigned char g_displaySyncFlag;
-
-extern void wpCharaExtraCommandMarker();
-
-struct CharaCmdRings {
-	uint8_t m_head[0x2C];
-	uint8_t m_ringBAlignArg[4];
-	unsigned int m_ringBBase;
-	unsigned int m_ringBCursor;
-	unsigned int m_ringBSize;
-	int (*m_ringBReserve)(unsigned int arg, unsigned int size);
-	uint8_t m_ringAAlignArg[4];
-	uint8_t m_ringAAlignArgHigh[4];
-	unsigned int m_ringABase;
-	unsigned int m_ringACursor;
-	unsigned int m_ringASize;
-	int (*m_ringAReserve)(unsigned int arg, unsigned int size);
-};
-
-static CharaCmdRings g_charaCmdRings;
-
-int wpSubmitExtraCommand(unsigned int height, unsigned int width, unsigned int stride, int arg)
-{
-	(void)height;
-	(void)width;
-	(void)stride;
-	(void)arg;
-	unsigned int *cursor = (unsigned int *)(uintptr_t)((g_charaCmdRings.m_ringACursor + 3) & ~3u);
-	g_charaCmdRings.m_ringACursor = (unsigned int)(uintptr_t)cursor;
-	if ((unsigned int)(uintptr_t)cursor - g_charaCmdRings.m_ringABase + 8 >
-	    g_charaCmdRings.m_ringASize) {
-		int result = g_charaCmdRings.m_ringAReserve(
-			(unsigned int)(uintptr_t)g_charaCmdRings.m_ringAAlignArgHigh, 8);
-		if (result != 0)
-			return result;
-		cursor = (unsigned int *)(uintptr_t)((g_charaCmdRings.m_ringACursor + 3) & ~3u);
-		g_charaCmdRings.m_ringACursor = (unsigned int)(uintptr_t)cursor;
-	}
-	cursor[0] = (unsigned int)(uintptr_t)&wpCharaExtraCommandMarker;
-	cursor[1] = 0;
-	g_charaCmdRings.m_ringACursor = (unsigned int)(uintptr_t)(cursor + 2);
-	unsigned int *cursorB = (unsigned int *)(uintptr_t)g_charaCmdRings.m_ringBCursor;
-	if ((unsigned int)(uintptr_t)cursorB - g_charaCmdRings.m_ringBBase + 8 >
-	    g_charaCmdRings.m_ringBSize) {
-		int result = g_charaCmdRings.m_ringBReserve(
-			(unsigned int)(uintptr_t)g_charaCmdRings.m_ringBAlignArg, 8);
-		if (result != 0)
-			return result;
-		cursorB = (unsigned int *)(uintptr_t)g_charaCmdRings.m_ringBCursor;
-	}
-	cursorB[1] = (unsigned int)(uintptr_t)cursor;
-	cursorB[0] = 516;
-	g_charaCmdRings.m_ringBCursor = (unsigned int)(uintptr_t)(cursorB + 2);
-	return 516;
-}
 
 SceGxmRenderTargetParams *wpInitRenderTargetParams(SceGxmRenderTargetParams *params,
 						   unsigned short width, unsigned short height,
@@ -193,7 +139,8 @@ int ColorDisplayBuffersPsp2::submit(int unusedFirst, int unusedSecond, int extra
 	packet[1] = cur->m_strideInPixels;
 	packet[2] = cur->m_width;
 	packet[3] = cur->m_height;
-	wpSubmitExtraCommand(cur->m_height, cur->m_width, cur->m_strideInPixels, extraArg);
+	(void)extraArg;
+	wpCommonDialogQueueUpdate();
 	ColorSurfacePsp2 *prev = &m_colorSurfaces[m_prevIndex];
 	unsigned int prevSync = (unsigned int)(uintptr_t)prev->m_syncObject;
 	unsigned int curSync = (unsigned int)(uintptr_t)cur->m_syncObject;

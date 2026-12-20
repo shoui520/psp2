@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#ifndef _SCE_GXM_STRUCTS_H
 // SceGxmDepthStencilSurface layout and SceGxmDepthStencilFormat values are
 // verbatim from SDK 0.996 DWARF (gxm/structs.h, gxm/constants.h).
 
@@ -61,11 +62,6 @@ struct SceGxmRenderTargetParams {
 	int driverMemBlock;
 };
 
-// Implemented in display_buffers_psp2.cpp (0x8104c692); declared here for surface init.
-SceGxmRenderTargetParams *wpInitRenderTargetParams(SceGxmRenderTargetParams *params,
-						   unsigned short width, unsigned short height,
-						   unsigned short multisampleMode);
-
 extern "C" int sceGxmColorSurfaceInit(SceGxmColorSurface *surface, unsigned int colorFormat,
 				      int surfaceType, int scaleMode, int outputRegisterSize,
 				      unsigned int width, unsigned int height,
@@ -75,12 +71,19 @@ extern "C" int sceGxmCreateRenderTarget(const SceGxmRenderTargetParams *params,
 extern "C" int sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget);
 extern "C" int sceGxmSyncObjectCreate(SceGxmSyncObject **syncObject);
 extern "C" int sceGxmSyncObjectDestroy(SceGxmSyncObject *syncObject);
+#endif
+
+// Implemented in display_buffers_psp2.cpp (0x8104c692); declared here for surface init.
+SceGxmRenderTargetParams *wpInitRenderTargetParams(SceGxmRenderTargetParams *params,
+						   unsigned short width, unsigned short height,
+						   unsigned short multisampleMode);
 
 class ColorDisplayBuffersPsp2;
 
 class SurfacePsp2 {
 public:
 	friend class ColorDisplayBuffersPsp2;
+	friend int wpCommonDialogUpdateCallback(void);
 	virtual SurfacePsp2 *clear() __attribute__((noinline));
 	virtual int initialize(unsigned int format, unsigned short width,
 			       unsigned short height, int heapKind, unsigned int align) = 0;
@@ -105,6 +108,7 @@ protected:
 class ColorSurfacePsp2 : public SurfacePsp2 {
 public:
 	friend class ColorDisplayBuffersPsp2;
+	friend int wpCommonDialogUpdateCallback(void);
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
 	~ColorSurfacePsp2();
