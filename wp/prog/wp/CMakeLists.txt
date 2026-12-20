@@ -4,6 +4,10 @@ enable_language(CXX)
 set(WP_OPENCV_DIR "${PSP2_SRC}/contrib/opencv-2.1.0")
 set(WP_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
+file(READ "${WP_OPENCV_DIR}/3rdparty/flann/algorithms/kmeans_index.h" _WP_KMEANS_H)
+string(REPLACE "void centers_init()" "inline void centers_init()" _WP_KMEANS_H "${_WP_KMEANS_H}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flann_kmeans_index_inline.h" "${_WP_KMEANS_H}")
+
 set(WP_OPENCV_SOURCES
 	# Vendored pristine OpenCV 2.1.0
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtables.cpp
@@ -40,6 +44,12 @@ set(WP_OPENCV_SOURCES
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
 	${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxflann.cpp
+	${WP_ROOT_DIR}/opencv_compat/flann.cpp
+	${WP_OPENCV_DIR}/3rdparty/flann/algorithms/dist.cpp
+	${WP_ROOT_DIR}/opencv_compat/flann_index_testing.cpp
+	${WP_ROOT_DIR}/opencv_compat/flann_logger.cpp
+	${WP_ROOT_DIR}/opencv_compat/flann_random.cpp
+	${WP_ROOT_DIR}/opencv_compat/flann_saving.cpp
 )
 
 set(WP_SHADER_DIR "${WP_ROOT_DIR}/prog/graphics/shader")
@@ -201,6 +211,7 @@ set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 	COMPILE_DEFINITIONS "LIBSNC_0996")
 
 target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
+	"${CMAKE_CURRENT_BINARY_DIR}"
 	"${WP_ROOT_DIR}/prog/common/inc"
 	"${WP_ROOT_DIR}/prog/control/touch/inc"
 	"${WP_ROOT_DIR}/prog/graphics/inc"
@@ -242,6 +253,18 @@ set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp PROPERTI
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvcontours.cpp\"")
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxflann.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxflann.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/flann.cpp\"")
+set_source_files_properties(${WP_OPENCV_DIR}/3rdparty/flann/algorithms/dist.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/algorithms/dist.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_index_testing.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/nn/index_testing.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_logger.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/util/logger.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_random.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/util/random.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_saving.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/util/saving.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvthresh.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp PROPERTIES
