@@ -697,3 +697,72 @@ int sndxsRequestRead(int handle, void *buf, unsigned int size, unsigned int offs
 		return -7;
 	return sndxsInstanceSubmitOp(handle, 2, buf, size, offset, extraA, extraB, flags, "Read");
 }
+
+extern int sndxParamGetInt(const void *params, const char *key, int defaultVal, int *outVal);
+extern void *sndxArenaBase(void *arena);
+extern void *sndxArenaAlloc(void *arena, unsigned int size, unsigned int align);
+
+int sndxsInstanceInit(void *arena, const void *params, unsigned int *handleRange)
+{
+	int maxHandles = 0;
+	int maxRegions = 0;
+	SndxsFileInstance *pool;
+	SndxsStreamSegment *segs;
+	int i;
+
+	sndxParamGetInt(params, "maxFileHandles", 128, &maxHandles);
+	if (maxHandles < 1)
+		maxHandles = 1;
+	else if (maxHandles > 1024)
+		maxHandles = 1024;
+
+	sndxParamGetInt(params, "maxFileStreamRegions", 8, &maxRegions);
+	if (maxHandles < 1)
+		maxRegions = 1;
+	else if (maxHandles > 127)
+		maxRegions = 127;
+	else
+		maxRegions = maxHandles;
+
+	if (sndxArenaBase(arena) != NULL)
+		sndxMemZero(&g_sndxsFileMgr, sizeof(g_sndxsFileMgr));
+
+	pool = (SndxsFileInstance *)sndxArenaAlloc(arena, (unsigned int)maxHandles * sizeof(SndxsFileInstance), 1u);
+	segs = (SndxsStreamSegment *)sndxArenaAlloc(arena, (unsigned int)(maxRegions * maxHandles) * sizeof(SndxsStreamSegment), 1u);
+	if (pool != NULL) {
+		g_sndxsFileMgr.m_listLock = 0;
+		g_sndxsFileMgr.m_usedList.m_next = &g_sndxsFileMgr.m_usedList;
+		g_sndxsFileMgr.m_usedList.m_prev = &g_sndxsFileMgr.m_usedList;
+		g_sndxsFileMgr.m_usedList.m_owner = NULL;
+		g_sndxsFileMgr.m_handleBase = handleRange[1];
+		g_sndxsFileMgr.m_handleEnd = handleRange[1] + (unsigned int)maxHandles;
+		g_sndxsFileMgr.m_handleMask = (1u << handleRange[0]) - 1u;
+		g_sndxsFileMgr.m_genShift = handleRange[0] + 1u;
+		g_sndxsFileMgr.m_freeList.m_next = &g_sndxsFileMgr.m_freeList;
+		g_sndxsFileMgr.m_freeList.m_prev = &g_sndxsFileMgr.m_freeList;
+		g_sndxsFileMgr.m_freeList.m_owner = NULL;
+
+		for (i = 0; i < maxHandles; i++) {
+			SndxsFileInstance *inst = &pool[i];
+			SndxsFileNode *head;
+
+			inst->m_handle = -1;
+			inst->m_generation = 0;
+			inst->m_index = (unsigned int)i;
+			inst->m_lockWord = (int)0x80000000u;
+			inst->m_node.m_owner = inst;
+			head = g_sndxsFileMgr.m_freeList.m_next;
+			inst->m_node.m_next = head;
+			inst->m_node.m_prev = &g_sndxsFileMgr.m_freeList;
+			head->m_prev = &inst->m_node;
+			g_sndxsFileMgr.m_freeList.m_next = &inst->m_node;
+			inst->m_segments = &segs[maxRegions];
+		}
+
+		g_sndxsFileMgr.m_pool = pool;
+		g_sndxsFileMgr.m_poolCount = (unsigned int)maxHandles;
+		g_sndxsFileMgr.m_maxSegments = (unsigned int)maxRegions;
+	}
+	handleRange[1] += (unsigned int)maxHandles;
+	return 0;
+}

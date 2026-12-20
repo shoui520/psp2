@@ -33,7 +33,7 @@ extern void sndxSubUpdateD(void);
 extern void sndxSubUpdateE(void);
 extern void sndxResourceUpdate(void);
 extern int sndxSystemInitSubsystems(SndxArena *arena, void *params, unsigned int *outAlignShift);
-extern void sndxSystemTermSubsystems(int err);
+static inline void sndxSystemTermSubsystems(int err);
 extern int sndxSystemSetSpeakerConfig(unsigned int index, const void *config, int count);
 extern int sndxAudioOutStart(void *params);
 
@@ -815,6 +815,22 @@ int sndxSystemInitSubsystems(SndxArena *arena, void *params, unsigned int *outAl
 		g_sndxGuardEnd = tailTag;
 	}
 	return 0;
+}
+
+static inline void sndxSystemTermSubsystems(int err)
+{
+	int count = 0;
+
+	(void)err;
+	while (s_sndxSubsystems[count].m_term != NULL)
+		count++;
+	while (count > 0) {
+		count--;
+		s_sndxSubsystems[count].m_term();
+	}
+	g_sndxGuardHead = NULL;
+	g_sndxGuardStart = NULL;
+	g_sndxGuardEnd = NULL;
 }
 
 typedef struct SndxSpeakerConfigInput {

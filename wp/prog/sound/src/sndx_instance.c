@@ -91,8 +91,12 @@ typedef struct SndxInstanceObject {
 } SndxInstanceObject;
 
 typedef struct SndxCategoryEntry {
+	int16_t m_fadeFromQ14;
+	int16_t m_fadeToQ14;
 	int16_t m_volumeQ14;
-	uint8_t m_catMeta[14];
+	int16_t m_reserved;
+	float m_fadeElapsed;
+	float m_fadeDuration;
 } SndxCategoryEntry;
 
 typedef struct SndxInstanceState {
@@ -112,11 +116,9 @@ typedef struct SndxInstanceState {
 	unsigned int m_poolAvailMask;    /* 0x78 */
 	uint8_t m_categoryState[0xFC - 0x7C];
 	unsigned int m_categoryMaskWord; /* 0xFC */
-	uint32_t m_categoryExtraA;       /* 0x100 */
-	uint32_t m_categoryExtraB;       /* 0x104 */
-	uint32_t m_categoryExtraC;       /* 0x108 */
-	SndxCategoryEntry m_categories[31]; /* 0x10C */
-	uint8_t m_duckAlign[0x308 - (0x10C + 31 * 16)];
+	unsigned int m_categoryLock;     /* 0x100 */
+	unsigned int m_categoryFadeMask; /* 0x104 */
+	SndxCategoryEntry m_categories[32]; /* 0x108 (512B) */
 	int m_duckOverride;              /* 0x308 */
 } SndxInstanceState;
 
@@ -175,8 +177,8 @@ typedef struct SndxVoiceParamDesc {
 } SndxVoiceParamDesc;
 
 typedef struct SndxVoiceState {
-	uint32_t m_dirtyMask[2];    /* 0x00 */
-	uint32_t m_pendingMask[2];  /* 0x08 */
+	uint32_t m_pendingMask[2];  /* 0x00 */
+	uint32_t m_dirtyMask[2];    /* 0x08 */
 	uint32_t m_groupDirty;      /* 0x10 */
 	uint32_t m_groupPending;    /* 0x14 */
 	uint8_t m_cmdFlags;         /* 0x18 */
@@ -1480,15 +1482,15 @@ int sndxInstanceSubsystemInit(SndxArena *arena, void *params, SndxHandleRange *r
 				(uint16_t)(numInstances - 1u);
 		}
 		ctx->m_categoryMaskWord = 0;
-		ctx->m_categoryExtraA = 0;
-		ctx->m_categoryExtraB = 0;
-		ctx->m_categoryExtraC = 0;
+		ctx->m_categoryLock = 0;
+		ctx->m_categoryFadeMask = 0;
 		for (i = 0; i < 32u; i++) {
+			ctx->m_categories[i].m_fadeFromQ14 = 0x4000;
+			ctx->m_categories[i].m_fadeToQ14 = 0x4000;
 			ctx->m_categories[i].m_volumeQ14 = 0x4000;
-			*(uint16_t *)&ctx->m_categories[i].m_catMeta[0] = 0x4000;
-			*(uint16_t *)&ctx->m_categories[i].m_catMeta[2] = 0x4000;
-			*(uint32_t *)&ctx->m_categories[i].m_catMeta[6] = 0;
-			*(uint32_t *)&ctx->m_categories[i].m_catMeta[10] = 0;
+			ctx->m_categories[i].m_reserved = 0;
+			ctx->m_categories[i].m_fadeElapsed = 0.0f;
+			ctx->m_categories[i].m_fadeDuration = 0.0f;
 		}
 	}
 
@@ -1805,4 +1807,191 @@ int wpSndxGetStatus(int handle)
 	if (sndxLeaveApi() != 0)
 		return -3;
 	return ret;
+}
+
+extern int sndxAudioOutIsBgmAdopted(void);
+extern int ksceKernelDelayThread(unsigned int usec);
+
+void sndxVoiceClearDirty(void *voiceParams)
+{
+	SndxVoiceState *v = (SndxVoiceState *)voiceParams;
+
+	sndxMemZero(v->m_dirtyMask, sizeof(v->m_dirtyMask));
+	v->m_cmdSnapshot = v->m_cmdFlags;
+	v->m_groupDirty = 0;
+}
+
+void sndxVoiceCommitDirty(void *dstParams, const void *srcParams)
+{
+	SndxVoiceState *dst = (SndxVoiceState *)dstParams;
+	const SndxVoiceState *src = (const SndxVoiceState *)srcParams;
+	uint8_t *dstRaw = (uint8_t *)dstParams;
+	const uint8_t *srcRaw = (const uint8_t *)srcParams;
+	unsigned int wordIdx;
+
+	dst->m_cmdFlags = src->m_cmdFlags;
+	dst->m_cmdSnapshot = src->m_cmdSnapshot;
+	for (wordIdx = 0; wordIdx < 2u; wordIdx++) {
+		unsigned int mask = src->m_dirtyMask[wordIdx];
+
+		if (mask != 0) {
+			const SndxVoiceParamDesc *desc = &s_sndxVoiceParamTable[wordIdx * 32u];
+			unsigned int bit = 0;
+
+			while (mask != 0 && bit < 32u) {
+				if ((mask & 1u) != 0) {
+					if (desc->m_width <= 1u)
+						dstRaw[desc->m_offset] = srcRaw[desc->m_offset];
+					else if (desc->m_width <= 3u)
+						*(uint16_t *)(dstRaw + desc->m_offset) =
+							*(const uint16_t *)(srcRaw + desc->m_offset);
+				}
+				mask >>= 1;
+				desc++;
+				bit++;
+			}
+			dst->m_dirtyMask[wordIdx] = src->m_dirtyMask[wordIdx];
+			dst->m_pendingMask[wordIdx] = src->m_pendingMask[wordIdx];
+		}
+	}
+	dst->m_groupDirty = src->m_groupDirty;
+	dst->m_groupPending = src->m_groupPending;
+}
+
+static void sndxSpinLock(unsigned int *lockPtr)
+{
+	unsigned int tries = 0;
+
+	for (;;) {
+		unsigned int prev;
+
+		do {
+			prev = __ldrex(lockPtr);
+		} while (prev == 0 && __strex(1u, lockPtr) != 0);
+		if (prev == 0)
+			return;
+		if (tries > 128u)
+			ksceKernelDelayThread(1000);
+		else if (tries > 64u)
+			ksceKernelDelayThread(500);
+		else if (tries > 32u)
+			ksceKernelDelayThread(199);
+		else if (tries > 16u)
+			ksceKernelDelayThread(100);
+		tries++;
+	}
+}
+
+static void sndxSpinUnlock(unsigned int *lockPtr)
+{
+	unsigned int prev;
+
+	do {
+		do {
+			prev = __ldrex(lockPtr);
+		} while (prev == 1u && __strex(0, lockPtr) != 0);
+	} while (prev != 1u);
+}
+
+int sndxSubFlush(float dt)
+{
+	SndxInstanceState *st = g_sndxInstanceCtx;
+	unsigned int updatedCatMask = 0;
+	unsigned int fadeMask;
+	unsigned int catIdx = 0;
+	int duckChanged = 0;
+	int bgmAdopted;
+	unsigned int count;
+	unsigned int i;
+
+	sndxSpinLock(&st->m_categoryLock);
+	fadeMask = st->m_categoryFadeMask;
+	while (fadeMask != 0) {
+		if ((fadeMask & 1u) != 0) {
+			SndxCategoryEntry *cat = &st->m_categories[catIdx];
+			unsigned int catBit = 1u << catIdx;
+			float ratio;
+
+			if ((st->m_categoryMaskWord & catBit) == 0)
+				cat->m_fadeElapsed += dt;
+			if (cat->m_fadeElapsed < cat->m_fadeDuration) {
+				ratio = cat->m_fadeElapsed / cat->m_fadeDuration;
+			} else {
+				cat->m_fadeElapsed = 0.0f;
+				cat->m_fadeDuration = 0.0f;
+				ratio = 1.0f;
+				st->m_categoryFadeMask &= ~catBit;
+			}
+			updatedCatMask |= catBit;
+			cat->m_volumeQ14 = (int16_t)(unsigned int)(
+				(float)cat->m_fadeFromQ14 +
+				(float)(cat->m_fadeToQ14 - cat->m_fadeFromQ14) * ratio);
+		}
+		fadeMask >>= 1;
+		catIdx++;
+	}
+	sndxSpinUnlock(&st->m_categoryLock);
+
+	bgmAdopted = (sndxAudioOutIsBgmAdopted() != 0);
+	if (bgmAdopted != st->m_duckOverride) {
+		st->m_duckOverride = bgmAdopted;
+		duckChanged = 1;
+	}
+
+	{
+		SndxInstanceObject *list[st->m_maxInstances];
+
+		count = sndxInstanceCollectFiltered(list, st->m_maxInstances, 0, 0, 1);
+		for (i = 0; i < count; i++) {
+			SndxInstanceObject *inst = list[i];
+			int volDirty = duckChanged;
+
+			if (inst->m_fadeDuration >= 0.0f &&
+			    (inst->m_releaseFlag != 0 || (inst->m_voiceMutedFlag & 2u) == 0)) {
+				sndxSpinLock(&inst->m_paramLock);
+				if (inst->m_fadeElapsed < inst->m_fadeDuration) {
+					float ratio;
+
+					inst->m_fadeElapsed += dt;
+					if (inst->m_fadeElapsed < inst->m_fadeDuration) {
+						ratio = inst->m_fadeElapsed / inst->m_fadeDuration;
+					} else {
+						inst->m_fadeElapsed = 0.0f;
+						inst->m_fadeDuration = 0.0f;
+						ratio = 1.0f;
+					}
+					inst->m_gainQ14 = (int16_t)(unsigned int)(
+						(float)inst->m_fadeFromQ14 +
+						(float)(inst->m_fadeToQ14 - inst->m_fadeFromQ14) * ratio);
+					volDirty = 1;
+				}
+				sndxSpinUnlock(&inst->m_paramLock);
+			}
+
+			if (volDirty != 0 || (updatedCatMask & inst->m_categoryMask) != 0)
+				sndxVoiceSetParam(inst->m_voiceParams, 3, sndxComputeDuckedVolume(inst));
+
+			if (inst->m_releaseFlag != 0 && inst->m_fadeDuration <= inst->m_fadeElapsed) {
+				if (inst->m_releaseFlag == 1u)
+					inst->m_releaseFlag = 2u;
+				else if (inst->m_releaseFlag == 2u)
+					wpSndxStopSound(inst->m_handle, 0.0f);
+			}
+
+			sndxSpinLock(&inst->m_paramLock);
+			sndxVoiceCommitDirty(inst->m_secondaryVoice, inst->m_voiceParams);
+			sndxVoiceClearDirty(inst->m_voiceParams);
+			sndxSpinUnlock(&inst->m_paramLock);
+
+			if (inst->m_state == 0 && (inst->m_voiceCmdFlags & 1u) != 0) {
+				unsigned int *statePtr = (unsigned int *)&inst->m_state;
+				unsigned int prev;
+
+				do {
+					prev = __ldrex(statePtr);
+				} while (prev == 0 && __strex(1u, statePtr) != 0);
+			}
+		}
+	}
+	return 0;
 }

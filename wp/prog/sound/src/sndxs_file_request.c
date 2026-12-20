@@ -23,8 +23,16 @@ typedef struct SndxsPriorityQueue {
 	SceUID m_spaceSema;          /* 0x14 */
 } SndxsPriorityQueue;
 
+typedef struct SndxsThreadCtx {
+	SceUID m_threadId;           /* 0x00 */
+	int (*m_entry)(void *arg);   /* 0x04 */
+	void *m_arg;                 /* 0x08 */
+	uint8_t m_stopFlag;          /* 0x0C */
+	uint8_t m_align[3];
+} SndxsThreadCtx;
+
 typedef struct SndxsRequestQueue {
-	uint8_t m_header[0x10];
+	SndxsThreadCtx m_thread;     /* 0x00 (16B) */
 	uint8_t m_notifyFlag;        /* 0x10 */
 	uint8_t m_notifyAlign[3];
 	SceUID m_notifySema;         /* 0x14 */
@@ -40,6 +48,14 @@ unsigned int g_sndxsQueueDepth = 0;
 int g_sndxsRequestSeq = 0;
 
 extern unsigned int g_sndxsApiFlags;
+extern void sndxMemZero(void *dst, unsigned int size);
+extern int sndxSnprintf(char *dst, unsigned int size, const char *fmt, ...);
+extern int sndxParamGetInt(const void *params, const char *key, int defaultVal, int *outVal);
+extern int sndxParamGetIntRequired(const void *params, const char *key, int defaultVal, int *outVal);
+extern int sndxParamGetString(const void *params, const char *key, const char *defaultVal, char *outBuf, unsigned int outSize);
+extern void *sndxArenaBase(void *arena);
+extern void *sndxArenaAlloc(void *arena, unsigned int size, unsigned int align);
+extern int sndxsRequestExecute(void *payload);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
 			 const char *fmt, va_list args);
 
@@ -102,5 +118,260 @@ int sndxsQueuePush(unsigned int queueId, unsigned int priority, const uint64_t *
 
 	sceKernelUnlockLwMutex(&queue->m_mutex, 1u);
 	sceKernelSignalSema(queue->m_notifySema, 1);
+	return 0;
+}
+
+static int sndxsRequestThreadEntry(SceSize args, void *argp)
+{
+	SndxsThreadCtx *ctx = *(SndxsThreadCtx **)argp;
+	int ret;
+
+	(void)args;
+	ret = ctx->m_entry(ctx);
+	sceKernelExitThread(ret);
+	return ret;
+}
+
+static int sndxsRequestWorker(void *arg)
+{
+	SndxsThreadCtx *ctx = (SndxsThreadCtx *)arg;
+	SndxsRequestQueue *queue = (ctx != NULL) ? (SndxsRequestQueue *)ctx->m_arg : NULL;
+
+	for (;;) {
+		SndxsQueuedRequest item;
+		int i;
+
+		if (queue != NULL)
+			sceKernelWaitSema(queue->m_notifySema, 1, NULL);
+		if (ctx != NULL && ctx->m_stopFlag != 0)
+			return 0;
+
+		item.m_active = 0;
+		if (queue != NULL)
+			sceKernelLockLwMutex(&queue->m_mutex, 1u, NULL);
+		for (i = 0; i < 3; i++) {
+			SndxsPriorityQueue *prio = &queue->m_prios[i];
+
+			if (prio->m_pendingCount != 0) {
+				SndxsQueuedRequest *src = &prio->m_ring[prio->m_readIdx];
+
+				item = *src;
+				prio->m_readIdx = (prio->m_readIdx + 1u) % g_sndxsQueueDepth;
+				prio->m_pendingCount--;
+				sceKernelSignalSema(prio->m_spaceSema, 1);
+				break;
+			}
+		}
+		if (queue != NULL)
+			sceKernelUnlockLwMutex(&queue->m_mutex, 1u);
+
+		if (item.m_active != 0) {
+			int res = sndxsRequestExecute(item.m_payload);
+			int prev;
+			unsigned int got;
+
+			if (item.m_callback != NULL) {
+				void (*cb)(void *, void *, int) =
+					(void (*)(void *, void *, int))item.m_callback;
+				cb(item.m_owner, item.m_payload, res);
+			}
+			do {
+				prev = g_sndxsRequestSeq;
+				do {
+					got = __ldrex((unsigned int *)&g_sndxsRequestSeq);
+				} while (got == (unsigned int)prev &&
+					 __strex((unsigned int)(prev - 1),
+						 (unsigned int *)&g_sndxsRequestSeq) != 0);
+			} while (got != (unsigned int)prev);
+		}
+	}
+}
+
+static inline void sndxsRequestCleanupQueues(SndxsRequestQueue *queues, unsigned int count)
+{
+	unsigned int i;
+
+	if (queues == NULL)
+		return;
+	for (i = 0; i < count; i++) {
+		SndxsRequestQueue *q = &queues[i];
+		int j;
+
+		if (q->m_thread.m_threadId >= 0) {
+			q->m_thread.m_stopFlag = 1;
+			sceKernelWaitThreadEnd(q->m_thread.m_threadId, NULL, NULL);
+			sceKernelDeleteThread(q->m_thread.m_threadId);
+		}
+		sndxMemZero(&q->m_thread, sizeof(q->m_thread));
+		if (q->m_notifySema >= 0) {
+			sceKernelDeleteSema(q->m_notifySema);
+			q->m_notifySema = -1;
+		}
+		q->m_notifyFlag = 0;
+		if (q->m_mutexCreated != 0)
+			sceKernelDeleteLwMutex(&q->m_mutex);
+		q->m_mutexCreated = 0;
+		sndxMemZero(&q->m_mutex, sizeof(q->m_mutex));
+		for (j = 0; j < 3; j++) {
+			if (q->m_prios[j].m_spaceSema >= 0) {
+				sceKernelDeleteSema(q->m_prios[j].m_spaceSema);
+				q->m_prios[j].m_spaceSema = -1;
+			}
+			q->m_prios[j].m_slotSema = 0;
+		}
+	}
+}
+
+int sndxsRequestInit(void *arena, const void *params)
+{
+	int maxQueues = 0;
+	int maxRequests = 0;
+	int defPriority = 0;
+	int reqPriority = 0;
+	int defStackSize = 0;
+	int reqStackSize = 0;
+	char defCpu[4];
+	char reqCpu[4];
+	char keyBuf[256];
+	char nameBuf[64];
+	char deqNameBuf[64];
+	char lockNameBuf[64];
+	unsigned int cpuMask = 0;
+	SndxsRequestQueue *queues;
+	int i;
+	int j;
+	int ret;
+
+	if (sndxArenaBase(arena) != NULL) {
+		g_sndxsQueues = NULL;
+		g_sndxsQueueCount = 0;
+		g_sndxsQueueDepth = 0;
+		g_sndxsRequestSeq = 0;
+	}
+
+	sndxParamGetInt(params, "maxFileQueues", 1, &maxQueues);
+	if (maxQueues < 1)
+		maxQueues = 1;
+	else if (maxQueues > 256)
+		maxQueues = 256;
+
+	sndxParamGetInt(params, "maxFileRequests", 256, &maxRequests);
+	if (maxRequests < 1)
+		maxRequests = 1;
+
+	sndxParamGetIntRequired(params, "priority", 130, &defPriority);
+	sndxSnprintf(keyBuf, sizeof(keyBuf), "%sPriority", "request");
+	sndxParamGetIntRequired(params, keyBuf, defPriority, &reqPriority);
+
+	sndxParamGetIntRequired(params, "stackSize", 0x8000, &defStackSize);
+	sndxSnprintf(keyBuf, sizeof(keyBuf), "%sStackSize", "request");
+	sndxParamGetIntRequired(params, keyBuf, defStackSize, &reqStackSize);
+
+	sndxParamGetString(params, "cpuEnableFlags", "111", defCpu, sizeof(defCpu));
+	sndxSnprintf(keyBuf, sizeof(keyBuf), "%sCpuEnableFlags", "request");
+	sndxParamGetString(params, keyBuf, defCpu, reqCpu, sizeof(reqCpu));
+
+	for (i = 0; i < 3 && reqCpu[i] != '\0'; i++) {
+		if (reqCpu[i] != '0')
+			cpuMask |= 1u << (unsigned int)i;
+	}
+	for (; i < 3; i++)
+		cpuMask |= 1u << (unsigned int)i;
+
+	queues = (SndxsRequestQueue *)sndxArenaAlloc(
+		arena, (unsigned int)maxQueues * sizeof(SndxsRequestQueue), 1u);
+	for (i = 0; i < maxQueues; i++) {
+		SndxsRequestQueue *q = (queues != NULL) ? &queues[i] : NULL;
+
+		for (j = 0; j < 3; j++) {
+			SndxsPriorityQueue *prio = (q != NULL) ? &q->m_prios[j] : NULL;
+			SndxsQueuedRequest *ring = (SndxsQueuedRequest *)sndxArenaAlloc(
+				arena, (unsigned int)maxRequests * sizeof(SndxsQueuedRequest), 1u);
+
+			if (prio != NULL) {
+				prio->m_ring = ring;
+				sndxSnprintf(nameBuf, sizeof(nameBuf), "sndx_file_enqueue_%d_%d", i, j);
+				prio->m_spaceSema = sceKernelCreateSema(nameBuf, 0, maxRequests, maxRequests, NULL);
+				if (prio->m_spaceSema < 0) {
+					ret = sndxsRequestLogLocal(
+						prio->m_spaceSema,
+						"c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+						129, "Failed to create file synchronize object\n");
+					sndxsRequestCleanupQueues(queues, (unsigned int)maxQueues);
+					return ret;
+				}
+				prio->m_slotSema = 1;
+			}
+		}
+
+		if (q != NULL) {
+			int affinity = 0;
+			SndxsThreadCtx *argp;
+
+			sndxSnprintf(nameBuf, sizeof(nameBuf), "sndx_file_queue_%d", i);
+			sndxSnprintf(deqNameBuf, sizeof(deqNameBuf), "sndx_file_dequeue_%d", i);
+			sndxSnprintf(lockNameBuf, sizeof(lockNameBuf), "sndx_file_lock_%d_%d", i, 3);
+
+			q->m_notifySema = sceKernelCreateSema(deqNameBuf, 0, 0, maxRequests * 3, NULL);
+			if (q->m_notifySema < 0) {
+				ret = sndxsRequestLogLocal(
+					q->m_notifySema,
+					"c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+					146, "Failed to create file synchronize object\n");
+				sndxsRequestCleanupQueues(queues, (unsigned int)maxQueues);
+				return ret;
+			}
+			q->m_notifyFlag = 1;
+
+			ret = sceKernelCreateLwMutex(&q->m_mutex, lockNameBuf, 2u, 0, NULL);
+			if (ret < 0) {
+				ret = sndxsRequestLogLocal(
+					ret,
+					"c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+					146, "Failed to create file synchronize object\n");
+				sndxsRequestCleanupQueues(queues, (unsigned int)maxQueues);
+				return ret;
+			}
+			q->m_mutexCreated = 1;
+
+			argp = &q->m_thread;
+			sndxMemZero(argp, sizeof(*argp));
+			argp->m_threadId = -1;
+			argp->m_entry = sndxsRequestWorker;
+			argp->m_arg = q;
+			argp->m_stopFlag = 0;
+
+			if ((cpuMask & 1u) != 0)
+				affinity |= 0x10000;
+			if ((cpuMask & 2u) != 0)
+				affinity |= 0x20000;
+			if ((cpuMask & 4u) != 0)
+				affinity |= 0x40000;
+
+			argp->m_threadId = sceKernelCreateThread(
+				nameBuf, sndxsRequestThreadEntry, reqPriority,
+				(SceSize)reqStackSize, 0, affinity, NULL);
+			if (argp->m_threadId < 0 ||
+			    (ret = sceKernelStartThread(argp->m_threadId, sizeof(argp), &argp)) < 0) {
+				if (argp->m_threadId >= 0) {
+					sceKernelDeleteThread(argp->m_threadId);
+				} else {
+					ret = argp->m_threadId;
+				}
+				ret = sndxsRequestLogLocal(
+					ret,
+					"c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+					157, "Failed to create file queue thread\n");
+				sndxsRequestCleanupQueues(queues, (unsigned int)maxQueues);
+				return ret;
+			}
+		}
+	}
+
+	if (queues != NULL) {
+		g_sndxsQueues = queues;
+		g_sndxsQueueCount = (unsigned int)maxQueues;
+		g_sndxsQueueDepth = (unsigned int)maxRequests;
+	}
 	return 0;
 }
