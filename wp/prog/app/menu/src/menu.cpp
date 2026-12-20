@@ -14,7 +14,6 @@
 
 extern int g_menuThemeId;
 extern void wpMenuEntryReset(WpMenuAppEntry *entry);
-extern void wpMenuBuildBg(WpAppMenu *menu, const char *name, int index, int themeId, int isTop);
 extern void wpMenuBuildHeader(WpAppMenu *menu, int kind, int index, int themeId);
 extern void wpMenuBuildTopTile(WpAppMenu *menu, int kind, int index, int themeId);
 extern void wpMenuBuildSubTile(WpAppMenu *menu, int kind, int index, int themeId);
@@ -2206,6 +2205,56 @@ static void wpMenuInitFadeInAlpha(WpMenuWidgetBase *widget, int duration)
 	alphaAnim->m_dir = 1;
 	widget->m_color &= 0x00FFFFFFu;
 	alphaAnim->m_active = 1;
+}
+
+static const char *const kMenuThemeIcons[5] = {
+	"common/com_icon.gxt",
+	"common/com_icon2.gxt",
+	"common/com_icon3.gxt",
+	"common/com_icon4.gxt",
+	"common/com_icon5.gxt",
+};
+
+static inline void wpMenuInitBgButton(WpMenuAppEntry *entry, float x, float y, float w, float h,
+				      const char *texC, const char *texAB,
+				      int argX, int argY, int mode,
+				      unsigned char flagA, unsigned char flagB)
+{
+	TouchPanel *panel = entry->m_touchSys->getPanel(0);
+	WpMenuButtonWidget *btn = &entry->m_buttons[entry->m_buttonCount];
+	btn->init(x, y, w, h, -1, 0xFFFFFFFFu,
+		  reinterpret_cast<int>(texC), reinterpret_cast<int>(texAB),
+		  panel, argX, argY, mode, flagA, flagB);
+	wpMenuSetAnimFloat(&entry->m_buttons[entry->m_buttonCount].m_anims[5], 0.0f, 1.0f, 24);
+	++entry->m_buttonCount;
+	if (static_cast<int>(entry->m_buttonCount) > 16)
+		wpHeapAssert("m_button_num <= mMaxMenuButtonNum", MENU_SOURCE_FILE, 377);
+	++entry->m_tailFlag;
+}
+
+__attribute__((noinline)) void wpMenuBuildBg(WpAppMenu *menu, const char *name,
+					     int index, int themeId, int isTop)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[index];
+	strcpy(entry->m_name, name);
+	if (static_cast<unsigned char>(isTop) == 1) {
+		wpMenuInitBgButton(entry, 893.0f, 477.0f, 56.0f, 56.0f,
+				   "common/com_help.gxt", kMenuThemeIcons[themeId],
+				   1, index + 1, 1, 1, 0);
+		wpMenuInitBgButton(entry, 30.0f, 80.0f, 100.0f, 100.0f,
+				   "common/com_close2.gxt", kMenuThemeIcons[themeId],
+				   12, -9, 2, 0, 0);
+	} else {
+		wpMenuInitBgButton(entry, 11.0f, 477.0f, 56.0f, 56.0f,
+				   "common/com_exit.gxt", kMenuThemeIcons[themeId],
+				   7, index + 2, 0, 0, 0);
+		wpMenuInitBgButton(entry, 893.0f, 477.0f, 56.0f, 56.0f,
+				   "common/com_help.gxt", kMenuThemeIcons[themeId],
+				   1, index + 1, 1, 0, 0);
+	}
+	entry->sortWidgets();
+	entry->m_resetDone = 0;
+	entry->m_entryState = 4;
 }
 
 __attribute__((noinline)) void wpMenuBuildHintGroup(WpAppMenu *menu)

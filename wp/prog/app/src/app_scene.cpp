@@ -23,7 +23,8 @@ public:
 	int update(struct WpMenuUpdateResult *out);
 	void render(struct GxmCmdBuffer *cmd);
 };
-extern void wpTrophyDialogStateInit(void *state);
+extern void *wpTrophyDialogStateInit(void *state);
+extern "C" int wpCharaTrophyRequest(void *state, int trophyId);
 
 WpAppSceneBase::~WpAppSceneBase()
 {
@@ -97,6 +98,11 @@ int WpAppBootScene::render()
 			reinterpret_cast<GxmCmdBuffer *>(g_charaDisplayStorage + 0x2c));
 	display->endScene(1);
 	return 0;
+}
+
+int wpRequestTrophy12()
+{
+	return wpCharaTrophyRequest(wpTrophyDialogStateInit(g_trophyDialogState), 12);
 }
 
 void WpAppMainMenuScene::onEnter()

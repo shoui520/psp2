@@ -1091,12 +1091,50 @@ int wpCharaSavedataSaveGlobal(unsigned char flag)
 	return wpCharaSavedataSave(&g_charaSavedataState, flag);
 }
 
+struct WpMenuUpdateResult;
+
 class WpAppMenu {
 public:
+	int update(WpMenuUpdateResult *out);
+	void render(GxmCmdBuffer *cmd);
 	int postMasterActivity(int gameId);
 	int postMilestoneActivity(int gameId, int count);
 };
 extern WpAppMenu g_appMenu;
+extern int wpRequestTrophy12();
+
+class TouchSys {
+public:
+	void update();
+};
+extern TouchSys g_touchSys;
+
+int wpCharaAppMenuUpdate(WpMenuUpdateResult *out)
+{
+	g_touchSys.update();
+	return g_appMenu.update(out);
+}
+
+void wpCharaAppMenuRender()
+{
+	ColorDisplayBuffersPsp2 *display =
+		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_renderContext);
+	display->beginScene(0, 0, 1);
+	g_appMenu.render(reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C));
+	display->endScene(1);
+}
+
+int wpCharaRequestTrophy12()
+{
+	return wpRequestTrophy12();
+}
+
+void wpCharaSetClampedTimer(uint8_t *obj, float value)
+{
+	if (value > 9.0f)
+		value = 9.0f;
+	*reinterpret_cast<float *>(obj + 0xBA8) = value;
+}
 
 void wpCharaPostMasterActivity5()
 {
