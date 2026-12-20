@@ -1,3 +1,4 @@
+#include <kernel.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -9,19 +10,39 @@ typedef int (*SndxSasLockParamFn)(void *rack, unsigned int id, void **outParam);
 typedef int (*SndxSasUnlockParamFn)(void *rack, uint32_t token);
 typedef int (*SndxSasGetStatesFn)(void *sys, unsigned int paramId, void *outStates);
 
+typedef struct SndxSasVtable {
+	uint32_t m_magic;              /* 0x00 */
+	const char *m_name;            /* 0x04 */
+	uint32_t m_ops[4];             /* 0x08..0x18 */
+	int (*m_destroy)(void *obj);   /* 0x18 */
+} SndxSasVtable;
+
 typedef struct SndxSasObject {
 	uint32_t m_magic;              /* 0x00 */
 	uint32_t m_kind;               /* 0x04 */
-	uint32_t m_activeHandle;       /* 0x08 */
-	uint32_t m_meta[3];            /* 0x0C..0x18 */
+	SndxSasVtable *m_vtable;       /* 0x08 */
+	struct SndxSasObject *m_parent;/* 0x0C */
+	void *m_mem;                   /* 0x10 */
+	unsigned int m_memSize;        /* 0x14 */
 	int m_refCount;                /* 0x18 */
-	uint32_t m_vtableMeta[5];      /* 0x1C..0x30 */
+	unsigned int m_childLock;      /* 0x1C */
+	struct SndxSasObject *m_child; /* 0x20 */
+	uint32_t m_vtableMeta[3];      /* 0x24..0x30 */
 	SndxSasResetFn m_reset;        /* 0x30 */
 	SndxSasLockParamFn m_lockParam;/* 0x34 */
 	SndxSasUnlockParamFn m_unlockParam; /* 0x38 */
 	uint32_t m_extraOps[2];        /* 0x3C..0x44 */
 	SndxSasGetStatesFn m_getStates;/* 0x44 */
+	uint32_t m_footerMeta[3];      /* 0x48..0x54 */
+	uint32_t *m_footer;            /* 0x54 */
 } SndxSasObject;
+
+typedef struct SndxSasQuery {
+	uint32_t m_flagsA;
+	uint32_t m_flagsB;
+	unsigned int m_baseSize;
+	unsigned int m_extraSize;
+} SndxSasQuery;
 
 typedef struct SndxSasRackListParam {
 	void **m_racks;                /* 0x00 */
@@ -34,10 +55,33 @@ typedef struct SndxSasParamBlockHeader {
 	uint32_t m_token;
 } SndxSasParamBlockHeader;
 
-extern void sndxSasQueryInit(void *query, int flags);
 extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
 				 const char *params, int extra);
-extern unsigned int sndxSasQueryGetNeededSize(void *query);
+extern int sndxSasLogError(int err, const char *fmt, ...);
+extern void sndxSasUnlinkChild(SndxSasObject *obj);
+extern void sndxSasZeroMem(void *dst, unsigned int size);
+
+void *sndxSasQueryInit(void *queryPtr, int flags)
+{
+	SndxSasQuery *query = (SndxSasQuery *)queryPtr;
+
+	if (query != NULL) {
+		query->m_flagsA = (uint32_t)flags;
+		query->m_flagsB = (uint32_t)flags;
+		query->m_baseSize = 0;
+		query->m_extraSize = 0;
+	}
+	return query;
+}
+
+unsigned int sndxSasQueryGetNeededSize(void *queryPtr)
+{
+	const SndxSasQuery *query = (const SndxSasQuery *)queryPtr;
+
+	if (query == NULL)
+		return 0;
+	return query->m_baseSize + query->m_extraSize;
+}
 
 static inline int sndxSasAcquireRef(SndxSasObject *obj)
 {
@@ -152,7 +196,7 @@ int sndxSasSetBuss(void *sasCore, void *bussRack)
 	int ret;
 
 	if (core == NULL || core->m_magic != SNDX_SAS_MAGIC_HANDLE ||
-	    core->m_kind != SNDX_SAS_MAGIC_CORE || core->m_activeHandle == 0)
+	    core->m_kind != SNDX_SAS_MAGIC_CORE || core->m_vtable == NULL)
 		return -4;
 	ret = sndxSasRackLockParams(core, 0, (void **)&slot);
 	if (ret >= 0) {
@@ -171,7 +215,7 @@ int sndxSasSetRacks(void *sasCore, void **racks, int count)
 	int ret;
 
 	if (core == NULL || core->m_magic != SNDX_SAS_MAGIC_HANDLE ||
-	    core->m_kind != SNDX_SAS_MAGIC_CORE || core->m_activeHandle == 0)
+	    core->m_kind != SNDX_SAS_MAGIC_CORE || core->m_vtable == NULL)
 		return -4;
 	ret = sndxSasRackLockParams(core, 1, (void **)&list);
 	if (ret >= 0) {
@@ -190,4 +234,79 @@ int sndxSasSetRacks(void *sasCore, void **racks, int count)
 			return 0;
 	}
 	return ret;
+}
+
+int sndxSasDestroyRack(void *rack, void **outMem, unsigned int *outSize)
+{
+	SndxSasObject *obj = (SndxSasObject *)rack;
+	unsigned int spinCount;
+	int cur;
+	unsigned int got;
+
+	if (obj == NULL || obj->m_magic != SNDX_SAS_MAGIC_HANDLE)
+		return -6;
+	if (*obj->m_footer != 0x41534654u)
+		sndxSasLogError(-100, "Sub system has broken (%X,%X)\n",
+				obj->m_magic, *obj->m_footer);
+
+	while (1) {
+		SndxSasObject *child;
+		spinCount = 0;
+		do {
+			for (cur = (int)obj->m_childLock; (cur & 1) != 0;
+			     cur = (int)obj->m_childLock) {
+				if (spinCount > 0x80u)
+					sceKernelDelayThread(1000);
+				else if (spinCount > 0x40u)
+					sceKernelDelayThread(500);
+				else if (spinCount > 0x20u)
+					sceKernelDelayThread(199);
+				else if (spinCount > 0x10u)
+					sceKernelDelayThread(100);
+				spinCount++;
+			}
+			got = __ldrex(&obj->m_childLock);
+		} while (got != (unsigned int)cur ||
+			 __strex((unsigned int)(cur | 1), &obj->m_childLock) != 0);
+
+		child = obj->m_child;
+		do {
+			cur = (int)obj->m_childLock;
+			if ((cur & 1) == 0)
+				break;
+			got = __ldrex(&obj->m_childLock);
+		} while (got == (unsigned int)cur &&
+			 __strex((unsigned int)(cur & ~1), &obj->m_childLock) != 0);
+
+		if (child == NULL)
+			break;
+		{
+			int ret = sndxSasDestroyRack(child, NULL, NULL);
+			if (ret < 0)
+				return ret;
+		}
+	}
+
+	do {
+		got = __ldrex((unsigned int *)&obj->m_refCount);
+	} while (got == 0u && __strex(0xFFFFFFFFu, (unsigned int *)&obj->m_refCount) != 0);
+
+	if (got != 0u)
+		return sndxSasLogError(-1,
+				       "Couldn't destroy AS handle. The handler is still using. (%p,%s)\n",
+				       obj, obj->m_vtable->m_name);
+
+	if (obj->m_vtable->m_destroy(obj) < 0)
+		sndxSasLogError(-1, "Failed to destroy AS handle. (%p,%s)\n",
+				obj, obj->m_vtable->m_name);
+
+	sndxSasUnlinkChild(obj);
+	if (outMem != NULL)
+		*outMem = obj->m_mem;
+	if (outSize != NULL)
+		*outSize = obj->m_memSize;
+	if (obj->m_parent != NULL)
+		sndxSasReleaseRef(obj->m_parent);
+	sndxSasZeroMem(obj, 88);
+	return 0;
 }
