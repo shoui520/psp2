@@ -2432,8 +2432,238 @@ extern void wpCharaRequestTrophy12();
 extern void wpCharaPostMilestoneActivity5(int count);
 extern void wpCharaPostMasterActivity5();
 extern void wpCharaSavedataSaveGlobal(uint8_t flag);
-extern void wpGuiFaceDetectorProcess(void *texData, int mode);
-extern int wpGuiBgSetup(WpGuiApp *app, void *bg, int mode);
+extern int wpCharaReadSysStateA();
+extern int wpCharaReadOptionSlotA();
+extern int wpCharaReadOptionSlotB();
+extern int wpCharaReadOptionSlotC();
+extern float *wpCharaCopyFloatGroupA(float *result);
+extern float *wpCharaCopyFloatGroupB(float *result);
+extern float *wpCharaCopyFloatGroupC(float *result);
+extern int wpGuiFaceDetectorRun(const int *modePtr);
+extern void wpGuiCvStringInit(void *str, const char *path);
+extern void wpGuiCvImread(const void *str, void *outMat, const int *dims, int mode);
+extern void cvFreeDebug(void *ptr, const char *file, int line);
+extern void wpGuiOverlayConfigure(void *overlay, int mode, int flags, int target, int extra);
+
+static void *g_guiFaceDetectorTexData = NULL;
+static int g_guiFaceDetectorActive = 0;
+
+static const char *const kFacePartNamesA[16] = {
+	"Normal01", "Normal01", "Normal01", "frown_close",
+	"frown_open1", "frown_open2", "heart", "omega1",
+	"omega2", "omega1", "smile_close", "smile_open1",
+	"smile_open2", "star", "Horizontal", "Vertical",
+};
+
+static const char *const kFacePartNamesB[16] = {
+	"Normal01", "Normal01", "Normal01", "frown_close",
+	"frown_open1", "frown_open2", "Normal01", "omega1",
+	"omega2", "omega1", "smile_close", "smile_open1",
+	"smile_open2", "Normal01", "Horizontal", "Vertical",
+};
+
+struct WpGuiFaceUvRect {
+	float m_x0;
+	float m_y0;
+	float m_x1;
+	float m_y1;
+};
+
+struct WpGuiFaceMat4 {
+	float m_m[16];
+};
+
+struct WpGuiFaceSlotConfig {
+	const char *m_partNames[3];
+	WpGuiFaceUvRect m_uvs[3];
+	WpGuiFaceMat4 m_mats[3];
+	int m_randSlot;
+	int m_mood;
+};
+
+static WpGuiFaceMat4 wpGuiFaceBuildTransform(
+	const float *faceBounds, const float *params, const float *centerOffset, const WpGuiFaceUvRect *uv)
+{
+	WpGuiFaceMat4 out;
+	float rad = params[4] * (3.14159265358979323846f / 180.0f);
+	float c = cosf(rad);
+	float s = sinf(rad);
+	float sx = (params[2] * 100.0f) / (faceBounds[0] * (uv->m_x1 - uv->m_x0));
+	float sy = (params[3] * 100.0f) / (faceBounds[1] * (uv->m_y1 - uv->m_y0));
+	float tx = (params[0] + centerOffset[0]) / faceBounds[0] - 0.5f;
+	float ty = (params[1] + centerOffset[1]) / faceBounds[1] - 0.5f;
+	out.m_m[0] = c * sx;   out.m_m[1] = s * sx;   out.m_m[2] = 0.0f; out.m_m[3] = 0.0f;
+	out.m_m[4] = -s * sy;  out.m_m[5] = c * sy;   out.m_m[6] = 0.0f; out.m_m[7] = 0.0f;
+	out.m_m[8] = 0.0f;     out.m_m[9] = 0.0f;     out.m_m[10] = 1.0f; out.m_m[11] = 0.0f;
+	out.m_m[12] = tx;      out.m_m[13] = ty;      out.m_m[14] = 0.0f; out.m_m[15] = 1.0f;
+	return out;
+}
+
+/* 0x8106decc */
+__attribute__((noinline)) void wpGuiFaceDetectorProcess(void *texData, int mode)
+{
+	int modeVal = mode;
+	g_guiFaceDetectorTexData = texData;
+	g_guiFaceDetectorActive = 1;
+	wpGuiFaceDetectorRun(&modeVal);
+}
+
+/* 0x81068556 */
+__attribute__((noinline)) void wpGuiLoadDemoFacePng(WpGuiApp *app, const char *path)
+{
+	struct WpGuiCvMat {
+		uint32_t m_flags;
+		uint32_t m_dims;
+		int m_rows;
+		int m_cols;
+		uint8_t *m_data;
+		int *m_refcount;
+		uint8_t *m_datastart;
+		uint8_t *m_dataend;
+	};
+	struct WpGuiCvStr {
+		void *m_buf;
+		int *m_refcount;
+		uint8_t *m_data;
+		uint32_t m_reserved;
+	};
+	WpGuiCvStr pathStr;
+	wpGuiCvStringInit(&pathStr, path);
+	WpGuiCvMat mat;
+	memset(&mat, 0, sizeof(mat));
+	int dims[2] = { 640, 480 };
+	wpGuiCvImread(&pathStr, &mat, dims, 3);
+	uint8_t *dst = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderA));
+	for (int y = 0; y < 480; ++y) {
+		uint8_t *row = dst;
+		const uint8_t *src = mat.m_data + mat.m_cols * y;
+		for (int x = 0; x < 640; ++x) {
+			row[0] = src[0];
+			row[1] = src[1];
+			row[2] = src[2];
+			src += 3;
+			row += 4;
+		}
+		dst += 2560;
+	}
+	if (mat.m_refcount != NULL) {
+		if ((*mat.m_refcount)-- == 1)
+			cvFreeDebug(mat.m_datastart,
+				    "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp",
+				    413);
+	}
+	if (pathStr.m_refcount != NULL) {
+		if ((*pathStr.m_refcount)-- == 1)
+			cvFreeDebug(pathStr.m_data,
+				    "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp",
+				    413);
+	}
+}
+
+/* 0x81068170 */
+__attribute__((noinline)) int wpGuiBgSetup(WpGuiApp *app, void *overlay, int mode)
+{
+	int sysState = wpCharaReadSysStateA();
+	const uint32_t *vec = reinterpret_cast<const uint32_t *>(sysState);
+	if (vec[1] == 0u || (vec[2] - vec[1]) / 392u == 0u)
+		return 0;
+
+	int optA = wpCharaReadOptionSlotA();
+	int optB = wpCharaReadOptionSlotB();
+	int optC = wpCharaReadOptionSlotC();
+	float faceBounds[2] = { 192.0f, 192.0f };
+	float centerOffset[2] = { 0.0f, 0.0f };
+	float raw[5];
+	float params[5];
+
+	wpCharaCopyFloatGroupA(raw);
+	for (int i = 0; i < 5; ++i)
+		params[i] = raw[i];
+	WpGuiFaceUvRect uvA;
+	if (optA == 14) {
+		uvA.m_x0 = 0.26f; uvA.m_y0 = 0.02f; uvA.m_x1 = 1.0f; uvA.m_y1 = 1.0f;
+	} else if (optA == 15) {
+		uvA.m_x0 = 0.02f; uvA.m_y0 = 0.26f; uvA.m_x1 = 1.0f; uvA.m_y1 = 1.0f;
+	} else {
+		uvA.m_x0 = 0.26f; uvA.m_y0 = 0.26f; uvA.m_x1 = 1.0f; uvA.m_y1 = 1.0f;
+	}
+	WpGuiFaceMat4 matA = wpGuiFaceBuildTransform(faceBounds, params, centerOffset, &uvA);
+
+	wpCharaCopyFloatGroupB(raw);
+	params[0] = raw[0]; params[1] = raw[1]; params[2] = -raw[2];
+	params[3] = raw[3]; params[4] = -raw[4];
+	WpGuiFaceUvRect uvB;
+	if (optB == 14) {
+		uvB.m_x0 = 0.26f; uvB.m_y0 = 0.02f; uvB.m_x1 = 1.0f; uvB.m_y1 = 1.0f;
+	} else if (optB == 15) {
+		uvB.m_x0 = 0.02f; uvB.m_y0 = 0.26f; uvB.m_x1 = 1.0f; uvB.m_y1 = 1.0f;
+	} else {
+		uvB.m_x0 = 0.26f; uvB.m_y0 = 0.26f; uvB.m_x1 = 1.0f; uvB.m_y1 = 1.0f;
+	}
+	WpGuiFaceMat4 matB = wpGuiFaceBuildTransform(faceBounds, params, centerOffset, &uvB);
+
+	wpCharaCopyFloatGroupC(raw);
+	for (int i = 0; i < 5; ++i)
+		params[i] = raw[i];
+	WpGuiFaceUvRect uvC;
+	if (optC == 14) {
+		uvC.m_x0 = 0.26f; uvC.m_y0 = 0.02f; uvC.m_x1 = 1.0f; uvC.m_y1 = 1.0f;
+	} else if (optC == 15) {
+		uvC.m_x0 = 0.02f; uvC.m_y0 = 0.26f; uvC.m_x1 = 1.0f; uvC.m_y1 = 1.0f;
+	} else {
+		uvC.m_x0 = 0.26f; uvC.m_y0 = 0.26f; uvC.m_x1 = 1.0f; uvC.m_y1 = 1.0f;
+	}
+	WpGuiFaceMat4 matC = wpGuiFaceBuildTransform(faceBounds, params, centerOffset, &uvC);
+
+	int mood = 0;
+	if (optC > 6) {
+		if (optC <= 7) mood = 2;
+		else if (optC <= 8) mood = 1;
+	} else if (optC == 2) {
+		mood = 3;
+	}
+
+	WpGuiFaceSlotConfig cfg;
+	cfg.m_partNames[0] = kFacePartNamesB[optC];
+	cfg.m_partNames[1] = kFacePartNamesA[optA];
+	cfg.m_partNames[2] = kFacePartNamesA[optB];
+	cfg.m_uvs[0] = uvC;
+	cfg.m_uvs[1] = uvB;
+	cfg.m_uvs[2] = uvA;
+	cfg.m_mats[0] = matC;
+	cfg.m_mats[1] = matB;
+	cfg.m_mats[2] = matA;
+	cfg.m_randSlot = rand() % 7;
+	cfg.m_mood = mood;
+
+	wpGuiOverlayConfigure(overlay, -1,
+			      static_cast<int>(reinterpret_cast<uintptr_t>(app->m_shaderB)),
+			      static_cast<int>(reinterpret_cast<uintptr_t>(&cfg)),
+			      mode);
+	return 1;
+}
+
+/* 0x81068640 */
+static int wpGuiTutorialFaceExecThread(SceSize args, void *argp)
+{
+	(void)args;
+	WpGuiApp *app = *static_cast<WpGuiApp **>(argp);
+	wpGuiLoadDemoFacePng(app, "Face/DemoFace1.png");
+	uint8_t *src = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderA)) + 320;
+	uint8_t *dst = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderB));
+	for (int i = 0; i < 480; ++i) {
+		memcpy(dst, src, 0x780u);
+		src += 2560;
+		dst += 1920;
+	}
+	void *outData = bxVFontTexData(app->m_shaderB);
+	wpGuiFaceDetectorProcess(outData, 2);
+	int res = wpGuiBgSetup(app, app->m_overlay, 1);
+	app->m_flagA = 0;
+	app->m_flagB = (res > 0) ? 1 : 0;
+	sceKernelExitDeleteThread(0);
+	return 0;
+}
 
 /* 0x810686c2 */
 __attribute__((noinline)) int wpGuiFaceExec(WpGuiApp *app)
@@ -8898,4 +9128,191 @@ __attribute__((noinline)) void wpGuiOverlayApplySlotName(void *overlayPtr, int s
 		}
 		ov->m_talkChoices[slot][picked++] = candidate;
 	}
+}
+
+/* 0x81066eb2 */
+__attribute__((noinline)) void wpGuiAppUpdateIntro(WpGuiApp *app)
+{
+	switch (app->m_subState) {
+	case 0:
+		app->m_timer -= g_guiDeltaMs;
+		if (app->m_timer <= 0)
+			app->m_subState = 1;
+		break;
+	case 1: {
+		app->m_subState = 2;
+		int scriptId = wpGuiTalkScriptFind(g_guiTalkScriptMap, WpGuiWString(L"[Tutorial1]"), 1);
+		wpGuiOverlayStartScript(app->m_overlay, scriptId, WpGuiWString());
+		app->m_timer = 0;
+		app->m_shutterButton->setMode(0);
+		wpGuiGetStreamTarget(app)->setMode(1);
+		break;
+	}
+	case 2:
+		if (wpGuiOverlayIsWaitingTap(app->m_overlay) != 0 &&
+		    wpGuiGetStreamTarget(app)->isReady() != 0) {
+			g_guiAudioEngine->play("S_tap_txt", &g_guiTapSoundHandle, 1.0f);
+			wpGuiOverlayNotifyTap(app->m_overlay);
+		} else if (wpGuiOverlayIsIdle(app->m_overlay) != 0) {
+			app->m_timer -= g_guiDeltaMs;
+			if (app->m_timer <= 0) {
+				app->m_subState = 3;
+				g_guiFingerHand->setState(1);
+				app->m_shutterButton->setMode(3);
+				wpGuiGetStreamTarget(app)->setMode(0);
+			}
+		}
+		break;
+	case 3:
+		if (g_guiFingerHand->m_anim.m_player == NULL ||
+		    g_guiFingerHand->m_anim.m_player->m_mode != 3) {
+			app->m_subState = 4;
+			app->m_finderFrame->setOpen(1u);
+			g_guiDemoOverlay->setState(1);
+			wpGuiOverlaySetScale(app->m_overlay, 1);
+			wpGuiOverlaySetActive(app->m_overlay,
+					      static_cast<int>(reinterpret_cast<uintptr_t>(app->m_meshA)));
+			wpGuiOverlaySetEnabled(app->m_overlay, 0);
+			app->m_shutterButton->setMode(4);
+			app->m_shutterButton->press();
+			g_guiFingerHand->setState(2);
+		}
+		break;
+	case 4:
+		if (wpGuiOverlayIsDone(app->m_overlay) != 0) {
+			app->m_subState = 5;
+			g_guiDemoOverlay->setState(2);
+		}
+		break;
+	case 5:
+		if (g_guiDemoOverlay->m_anim.m_player == NULL ||
+		    g_guiDemoOverlay->m_anim.m_player->m_mode != 3) {
+			app->m_subState = 6;
+			void *mem = wpGuiAlloc(sizeof(WpTextWindow), g_guiAllocator);
+			WpTextWindow *win = (mem != NULL) ? new (mem) WpTextWindow(g_guiTextParent) : NULL;
+			app->m_textWindow = win;
+			int scriptId = wpGuiTalkScriptFind(g_guiTalkScriptMap, WpGuiWString(L"[Tutorial1]"), 2);
+			int entryIdx = wpGuiTableLookup(
+				static_cast<const WpGuiTableEntry *const *>(g_guiTalkScriptMap), scriptId, 0);
+			WpGuiWString tag;
+			WpGuiWString text;
+			wpGuiTalkReadEntry(
+				static_cast<const WpGuiTableEntry *const *>(g_guiTalkScriptMap),
+				entryIdx, &tag, &text);
+			static_cast<WpTextWindow *>(app->m_textWindow)->open(text.c_str());
+		}
+		break;
+	case 6:
+		if (static_cast<WpTextWindow *>(app->m_textWindow)->isTextFinished() != 0) {
+			WpTextWindow *win = static_cast<WpTextWindow *>(app->m_textWindow);
+			app->m_subState = 7;
+			int info = win->updateText();
+			const int16_t *dims = reinterpret_cast<const int16_t *>(info);
+			sce::Vectormath::Simd::Aos::Vector4 pos(
+				0.0f, -static_cast<float>(dims[0]) * 0.5f, 256.0f, 0.0f);
+			win->setPosition(&pos);
+			win->setFlagA();
+			app->m_timer = 300;
+		}
+		break;
+	case 7:
+		app->m_subState = 8;
+		g_guiDemoOverlay->setState(3);
+		break;
+	case 8:
+		if (g_guiDemoOverlay->m_anim.m_player == NULL ||
+		    g_guiDemoOverlay->m_anim.m_player->m_mode != 3) {
+			app->m_subState = 9;
+			g_guiFingerHand->setState(1);
+			static_cast<WpTextWindow *>(app->m_textWindow)->setFlagB();
+		}
+		break;
+	case 9:
+		if (g_guiFingerHand->m_anim.m_player == NULL ||
+		    g_guiFingerHand->m_anim.m_player->m_mode != 3) {
+			app->m_subState = 10;
+			app->m_shutterButton->playShutter();
+			app->m_finderFrame->setOpen(0u);
+			wpGuiFaceDetectorBegin(g_guiFaceDetector);
+			g_guiFingerHand->setState(3);
+			app->m_shutterButton->setMode(0);
+			app->m_flagA = 1;
+			SceUID tid = sceKernelCreateThread(
+				"tutorial ffr", wpGuiTutorialFaceExecThread,
+				0x10000105, 0x40000u, 0, 0x70000, NULL);
+			WpGuiApp *arg = app;
+			sceKernelStartThread(tid, sizeof(arg), &arg);
+		}
+		break;
+	case 10:
+		if (wpGuiFaceDetectorIsBusy(g_guiFaceDetector) == 0) {
+			app->m_subState = 11;
+			g_guiDemoOverlay->setState(0);
+			wpGuiFaceDetectorEnd(g_guiFaceDetector);
+			wpGuiOverlayBeginCapture(app->m_overlay);
+		}
+		break;
+	case 11:
+		if (app->m_flagA == 0) {
+			app->m_subState = 12;
+			wpGuiOverlayEndCapture(app->m_overlay, app->m_flagB);
+		}
+		break;
+	case 12:
+		if (wpGuiOverlayIsCaptureDone(app->m_overlay) != 0) {
+			app->m_subState = 13;
+			wpGuiOverlaySetActive(app->m_overlay, 0);
+			wpGuiOverlayUpdate(app->m_overlay);
+			int scriptId = wpGuiTalkScriptFind(g_guiTalkScriptMap, WpGuiWString(L"[Tutorial1]"), 3);
+			wpGuiOverlayStartScript(app->m_overlay, scriptId, WpGuiWString());
+			app->m_timer = 120;
+			app->m_shutterButton->setMode(0);
+			wpGuiGetStreamTarget(app)->setMode(1);
+		}
+		break;
+	case 13:
+		if (wpGuiOverlayIsWaitingTap(app->m_overlay) != 0 &&
+		    wpGuiGetStreamTarget(app)->isReady() != 0) {
+			g_guiAudioEngine->play("S_tap_txt", &g_guiTapSoundHandle, 1.0f);
+			wpGuiOverlayNotifyTap(app->m_overlay);
+		} else if (wpGuiOverlayIsIdle(app->m_overlay) != 0) {
+			app->m_timer -= g_guiDeltaMs;
+			if (app->m_timer <= 0) {
+				app->m_subState = 14;
+				wpGuiGetStreamTarget(app)->setMode(0);
+			}
+		}
+		break;
+	case 14: {
+		wpGuiAppStartCapture(app);
+		WpGuiFingerHand *hand = app->m_fingerHand;
+		if (hand != NULL) {
+			hand->~WpGuiFingerHand();
+			g_guiAllocator->deallocate(hand);
+		}
+		WpGuiDemoOverlay *demo = app->m_demoOverlay;
+		if (demo != NULL) {
+			demo->~WpGuiDemoOverlay();
+			g_guiAllocator->deallocate(demo);
+		}
+		app->m_fingerHand = NULL;
+		app->m_demoOverlay = NULL;
+		wpCharaTouchInputState();
+		wpCharaSavedataSaveGlobal(1u);
+		break;
+	}
+	default:
+		break;
+	}
+
+	WpTextWindow *win = static_cast<WpTextWindow *>(app->m_textWindow);
+	if (win != NULL) {
+		win->update();
+		if (win->isClosed() != 0) {
+			win->~WpTextWindow();
+			g_guiAllocator->deallocate(win);
+			app->m_textWindow = NULL;
+		}
+	}
+	sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
 }
