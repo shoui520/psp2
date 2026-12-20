@@ -1,4 +1,5 @@
 #include <kernel.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -57,10 +58,84 @@ typedef struct SndxSasParamBlockHeader {
 
 extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
 				 const char *params, int extra);
-extern int sndxSasLogError(int err, const char *fmt, ...);
 extern void sndxSasUnlinkChild(SndxSasObject *obj);
-extern void sndxSasZeroMem(void *dst, unsigned int size);
 extern void sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains);
+extern int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
+
+typedef void (*SndxSasLogCallback)(int channel, int err, const char *msg);
+
+static SndxSasLogCallback g_sndxSasLogCallbacks[4];
+
+int sndxSasUnregisterLog(void *logFn)
+{
+	int i;
+
+	for (i = 0; i < 4; i++) {
+		unsigned int got;
+		do {
+			got = __ldrex((unsigned int *)&g_sndxSasLogCallbacks[i]);
+		} while (got == (unsigned int)(uintptr_t)logFn &&
+			 __strex(0u, (unsigned int *)&g_sndxSasLogCallbacks[i]) != 0);
+		if (got == (unsigned int)(uintptr_t)logFn)
+			return 0;
+	}
+	return -4;
+}
+
+int sndxSasLogError(int err, const char *fmt, ...)
+{
+	char buf[1024];
+	va_list args;
+	int i;
+
+	va_start(args, fmt);
+	for (i = 0; i < 4; i++) {
+		SndxSasLogCallback cb = g_sndxSasLogCallbacks[i];
+		if (cb != NULL) {
+			sndxSasVsnprintf(buf, sizeof(buf), fmt, args);
+			cb(0, err, buf);
+		}
+	}
+	va_end(args);
+	return err;
+}
+
+void *sndxSasZeroMem(void *dst, unsigned int size)
+{
+	uintptr_t addr = (uintptr_t)dst;
+
+	if ((addr & 1u) == 0 && (size & 7u) == 0) {
+		uint64_t *q = (uint64_t *)dst;
+		unsigned int n = size >> 3;
+		while (n != 0u) {
+			*q++ = 0u;
+			n--;
+		}
+		return dst;
+	}
+	if (((addr | size) & 3u) == 0) {
+		uint32_t *w = (uint32_t *)dst;
+		unsigned int n = size >> 2;
+		while (n != 0u) {
+			*w++ = 0u;
+			n--;
+		}
+	} else if (((addr | size) & 1u) == 0) {
+		uint16_t *h = (uint16_t *)dst;
+		unsigned int n = size >> 1;
+		while (n != 0u) {
+			*h++ = 0u;
+			n--;
+		}
+	} else {
+		uint8_t *b = (uint8_t *)dst;
+		while (size != 0u) {
+			*b++ = 0u;
+			size--;
+		}
+	}
+	return dst;
+}
 
 void *sndxSasQueryInit(void *queryPtr, int flags)
 {

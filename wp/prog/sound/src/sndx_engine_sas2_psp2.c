@@ -543,6 +543,17 @@ void sndxEngineInfoLog(const char *fmt, ...)
 	va_end(args);
 }
 
+int sndxEngineWarnLog(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 2u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 2, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
 void sndxEngineLogPrint(int level, int err, const char *msg)
 {
 	if (level == 0) {
