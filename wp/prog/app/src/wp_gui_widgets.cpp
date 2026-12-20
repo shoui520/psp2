@@ -5748,9 +5748,9 @@ struct WpGuiOverlayFull {
 
 extern void *wpGuiOverlayTextObjInit(void *mem);
 extern WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem);
-extern void wpGuiOverlayPostInit();
+void wpGuiOverlayPostInit(WpGuiOverlayInner *inner) __attribute__((noinline));
 extern void wpGuiOverlayRegisterTag(void *scriptMap, const wchar_t *tag, void *cb, void *user);
-extern void wpGuiOverlayTagCallback();
+int wpGuiOverlayTagCallback(void *overlay) __attribute__((noinline));
 extern uint16_t g_guiHourOfDay;
 extern int wpCharaInputStateCall(int idx);
 extern void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *inner, int mode);
@@ -5812,7 +5812,7 @@ __attribute__((noinline)) void *wpGuiOverlayInit(void *mem, void *talkScriptMap)
 	ov->m_textObj = (textMem != NULL) ? wpGuiOverlayTextObjInit(textMem) : NULL;
 	void *innerMem = wpGuiAlloc(0xB88u, g_guiAllocator);
 	ov->m_inner = (innerMem != NULL) ? wpGuiOverlayInnerInit(innerMem) : NULL;
-	wpGuiOverlayPostInit();
+	wpGuiOverlayPostInit(ov->m_inner);
 	wpGuiOverlayRegisterTag(talkScriptMap, L"[Top]", reinterpret_cast<void *>(wpGuiOverlayTagCallback), ov);
 	wpGuiOverlayRegisterTag(talkScriptMap, L"[End]", reinterpret_cast<void *>(wpGuiOverlayTagCallback), ov);
 	for (int i = 0; i < 3; ++i) {
@@ -6048,25 +6048,26 @@ static const uint8_t g_1dotWhiteGxt[80] = {
 };
 
 extern void *g_1dotWhiteTex;
-extern void wpGuiGfxInitStepA();
+void wpGuiGfxInitStepA(void *const *allocs) __attribute__((noinline));
 extern void wpGuiGfxInitStepB(uint32_t displayWord, int count);
 extern void wpGuiGfxInitStepC(void *shaderPatcher);
 extern void *wpGuiTexObjInit(void *mem, const char *name, void *gxtData, void *alloc);
-extern void *wpGuiTexGetDefaultHolder();
-extern void wpGuiTexCommitDefault(void *holder);
+void wpGuiTexGetDefaultHolder() __attribute__((noinline));
+void wpGuiTexCommitDefault() __attribute__((noinline));
 
 /* 0x8112a7d4 */
 __attribute__((noinline)) int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher)
 {
 	(void)heaps;
-	wpGuiGfxInitStepA();
+	wpGuiGfxInitStepA(NULL);
 	wpGuiGfxInitStepB(displayWord, 3);
 	wpGuiGfxInitStepC(shaderPatcher);
 	void *gxtBuf = g_guiLibVramAllocator->allocateAligned(128, 80);
 	memcpy(gxtBuf, g_1dotWhiteGxt, sizeof(g_1dotWhiteGxt));
 	void *texMem = wpGuiAllocGfxObj(0x24u);
 	g_1dotWhiteTex = (texMem != NULL) ? wpGuiTexObjInit(texMem, "1dotWhite", gxtBuf, g_guiLibVramAllocator) : NULL;
-	wpGuiTexCommitDefault(wpGuiTexGetDefaultHolder());
+	wpGuiTexGetDefaultHolder();
+	wpGuiTexCommitDefault();
 	return 0;
 }
 
@@ -6293,4 +6294,131 @@ __attribute__((noinline)) int wpGuiTalkScriptFind(void *mapPtr, const WpGuiWStri
 	if (index >= 0 && index < entry->m_count)
 		return values[index];
 	return -1;
+}
+
+/* 0x81071b1c */
+__attribute__((noinline)) int wpGuiOverlayInnerGetTagOffset(WpGuiOverlayInner *innerPtr)
+{
+	uint8_t *inner = reinterpret_cast<uint8_t *>(innerPtr);
+	int activePlane = *reinterpret_cast<const int *>(inner);
+	uint8_t *planeBase = inner + activePlane * 0x1C0;
+	int useAlt = (planeBase[0x1C4] != 0) ? 1 : 0;
+	return static_cast<int8_t>(planeBase[useAlt * 0xD8 + 0xE1]);
+}
+
+/* 0x810702be */
+__attribute__((noinline)) int wpGuiOverlayTagCallback(void *overlayPtr)
+{
+	WpGuiOverlayFull *ov = static_cast<WpGuiOverlayFull *>(overlayPtr);
+	return wpGuiOverlayInnerGetTagOffset(ov->m_inner) - 1;
+}
+
+/* 0x81071b98 */
+__attribute__((noinline)) void wpGuiOverlayPostInit(WpGuiOverlayInner *innerPtr)
+{
+	uint8_t *inner = reinterpret_cast<uint8_t *>(innerPtr);
+	uint8_t *node = *reinterpret_cast<uint8_t **>(inner + 0xA9C);
+	WpGuiAnimPlayer *anim = *reinterpret_cast<WpGuiAnimPlayer **>(inner + 0xB28);
+	node[0x114] = 1;
+	if (anim != NULL) {
+		wpGuiAnimSetFrame(anim, 0);
+		anim = *reinterpret_cast<WpGuiAnimPlayer **>(inner + 0xB28);
+		if (anim != NULL)
+			wpGuiAnimPlay(anim);
+	}
+	inner[0xB2C] = 0;
+}
+
+extern void *g_guiOverlayRenderCtx;
+
+/* 0x8107c898 */
+__attribute__((noinline)) void wpGuiOverlayLayerFlush(void *holderPtr)
+{
+	uint8_t *holder = static_cast<uint8_t *>(holderPtr);
+	WpGuiAllocatorBase *layer = *reinterpret_cast<WpGuiAllocatorBase **>(holder);
+	wpGuiRenderLayerDraw(layer, g_guiOverlayRenderCtx, holder + 0x1C);
+}
+
+/* 0x81073744 */
+__attribute__((noinline)) void wpGuiOverlayDrawIfVisible(void *innerPtr)
+{
+	uint8_t *inner = static_cast<uint8_t *>(innerPtr);
+	if (inner[0xA8E] != 0)
+		wpGuiOverlayLayerFlush(*reinterpret_cast<void **>(inner + 0xA88));
+}
+
+extern WpMemAllocator *g_guiLibAllocatorAlt;
+extern void *g_guiGfxMap;
+
+typedef std::map<uint32_t, void *> WpGuiGfxRegistryMap;
+
+/* 0x8112a514 */
+__attribute__((noinline)) void wpGuiGfxInitStepA(void *const *allocs)
+{
+	if (allocs != NULL) {
+		if (allocs[0] != NULL)
+			g_guiLibAllocator = static_cast<WpMemAllocator *>(allocs[0]);
+		if (allocs[1] != NULL)
+			g_guiLibVramAllocator = static_cast<WpMemAllocator *>(allocs[1]);
+		if (allocs[2] != NULL)
+			g_guiLibAllocatorAlt = static_cast<WpMemAllocator *>(allocs[2]);
+	} else {
+		g_guiGfxMap = new WpGuiGfxRegistryMap();
+	}
+}
+
+static const float g_fullscreenTriVerts[9] = {
+	-1.0f, -1.0f, 0.0f,
+	 3.0f, -1.0f, 0.0f,
+	-1.0f,  3.0f, 0.0f,
+};
+
+static const uint8_t g_fullscreenQuadVerts[64] = {
+	0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3c,
+	0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3c, 0x00, 0x3c,
+	0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3c, 0x00, 0x00,
+};
+
+extern void *g_fsTriVerts;
+extern uint16_t *g_fsTriIndices;
+extern void *g_fsQuadVerts;
+extern uint16_t *g_fsQuadIndices;
+
+/* 0x8113802a */
+__attribute__((noinline)) void wpGuiTexGetDefaultHolder()
+{
+	g_fsTriVerts = g_guiLibVramAllocator->allocateAligned(4, sizeof(g_fullscreenTriVerts));
+	g_fsTriIndices = static_cast<uint16_t *>(g_guiLibVramAllocator->allocateAligned(2, 6));
+	memcpy(g_fsTriVerts, g_fullscreenTriVerts, sizeof(g_fullscreenTriVerts));
+	for (int i = 0; i < 3; ++i)
+		g_fsTriIndices[i] = static_cast<uint16_t>(i);
+
+	g_fsQuadVerts = g_guiLibVramAllocator->allocateAligned(4, sizeof(g_fullscreenQuadVerts));
+	g_fsQuadIndices = static_cast<uint16_t *>(g_guiLibVramAllocator->allocateAligned(2, 8));
+	memcpy(g_fsQuadVerts, g_fullscreenQuadVerts, sizeof(g_fullscreenQuadVerts));
+	for (int i = 0; i < 4; ++i)
+		g_fsQuadIndices[i] = static_cast<uint16_t>(i);
+}
+
+extern void *g_defaultTexA;
+extern void *g_defaultTexB;
+extern uint8_t g_defaultSurfaceA[];
+extern uint8_t g_defaultSurfaceB[];
+extern void wpGuiTexAttachSurface(void *surface, void *tex, int flag);
+
+/* 0x81137304 */
+__attribute__((noinline)) void wpGuiTexCommitDefault()
+{
+	void *memA = wpGuiAllocGfxObj(0x24u);
+	g_defaultTexA = (memA != NULL) ? bxVFontTexInit(static_cast<WpGuiTexture *>(memA)) : NULL;
+	bxVFontTexSetup(static_cast<WpGuiTexture *>(g_defaultTexA), 64, 64,
+			SCE_GXM_TEXTURE_FORMAT_U8_1RRR, 1, 0x80000000u);
+	wpGuiTexAttachSurface(g_defaultSurfaceA, g_defaultTexA, 0);
+
+	void *memB = wpGuiAllocGfxObj(0x24u);
+	g_defaultTexB = (memB != NULL) ? bxVFontTexInit(static_cast<WpGuiTexture *>(memB)) : NULL;
+	bxVFontTexSetup(static_cast<WpGuiTexture *>(g_defaultTexB), 64, 64,
+			SCE_GXM_TEXTURE_FORMAT_U8_1RRR, 1, 0x80000000u);
+	wpGuiTexAttachSurface(g_defaultSurfaceB, g_defaultTexB, 0);
 }
