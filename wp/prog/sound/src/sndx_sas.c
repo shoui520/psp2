@@ -105,16 +105,9 @@ typedef struct SndxSasParamBlockHeader {
 
 extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 extern SndxSasVtable *g_sndxSasVtableList[];
-extern int sndxSasStrCaseCmp(const char *a, const char *b);
-extern int sndxSasParseGetSize(const char *params, unsigned int *outSize);
-extern int sndxSasParseInit(const char *params, void *buf, unsigned int size, const char **outParsed);
-extern int sndxSasParseGetInt(const char *parsed, const char *key, int defaultVal, int *outVal);
-extern void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int align);
-extern void *sndxSasQueryGetBase(void *query);
-extern void sndxSasAttachChild(SndxSasObject *obj, SndxSasObject *parent);
-extern void *sndxSasBussGetState(void *bussRack, uint32_t *outChannels);
-extern void sndxSasBussBeginMix(void *bussRack);
-extern void sndxSasBussEndMix(void *bussRack);
+extern void *sndxSasArenaAllocAligned(void *query, unsigned int size, unsigned int align,
+				      unsigned char zero);
+extern int sndxSasParseScan(void *arena, const char *params, void *outList);
 extern int sndxSasEngineLock(void *engineCtx);
 extern int sndxSasEngineSetStage(void *engineCtx, int stage);
 extern int sndxSasEngineUnlock(void *engineCtx);
@@ -554,6 +547,218 @@ int sndxSasDestroyRack(void *rack, void **outMem, unsigned int *outSize)
 	if (obj->m_parent != NULL)
 		sndxSasReleaseRef(obj->m_parent);
 	sndxSasZeroMem(obj, 88);
+	return 0;
+}
+
+static SndxSasObject *g_sndxSasRootChild = NULL;
+static unsigned int g_sndxSasRootLock = 0;
+
+/* 0x810a42c6 */
+int sndxSasAttachChild(SndxSasObject *obj, SndxSasObject *parent)
+{
+	if (parent != NULL) {
+		int oldRef;
+		unsigned int got;
+		if (parent->m_magic != SNDX_SAS_MAGIC_HANDLE)
+			return -4;
+		do {
+			oldRef = parent->m_refCount;
+			if (oldRef < 0)
+				return -4;
+			do {
+				got = __ldrex((unsigned int *)&parent->m_refCount);
+			} while (got == (unsigned int)oldRef &&
+				 __strex((unsigned int)(oldRef + 1),
+					 (unsigned int *)&parent->m_refCount) != 0);
+		} while (got != (unsigned int)oldRef);
+
+		sndxSasLockChildren(parent);
+		obj->m_nextSibling = parent->m_child;
+		parent->m_child = obj;
+		sndxSasUnlockChildren(parent);
+		sndxSasReleaseRef(parent);
+		return 0;
+	}
+
+	sndxSasLockChildren((SndxSasObject *)((uint8_t *)&g_sndxSasRootLock - 0x1C));
+	obj->m_nextSibling = g_sndxSasRootChild;
+	g_sndxSasRootChild = obj;
+	sndxSasUnlockChildren((SndxSasObject *)((uint8_t *)&g_sndxSasRootLock - 0x1C));
+	return 0;
+}
+
+typedef struct SndxSasBussHeader {
+	uint8_t m_hdr[0x73];
+	uint8_t m_channels;            /* 0x73 */
+	void *m_state;                 /* 0x74 */
+	uint8_t m_hasSema;             /* 0x78 */
+	uint8_t m_semaPad[7];          /* 0x79..0x7F */
+	SceUID m_sema;                 /* 0x80 */
+} SndxSasBussHeader;
+
+/* 0x810a55c0 */
+void *sndxSasBussGetState(void *bussRack, uint32_t *outChannels)
+{
+	SndxSasBussHeader *buss = (SndxSasBussHeader *)bussRack;
+
+	if (outChannels != NULL)
+		*outChannels = buss->m_channels;
+	return buss->m_state;
+}
+
+/* 0x810a55ce */
+int sndxSasBussBeginMix(void *bussRack)
+{
+	SndxSasBussHeader *buss = (SndxSasBussHeader *)bussRack;
+
+	if (buss != NULL && buss->m_hasSema != 0)
+		sceKernelWaitSema(buss->m_sema, 1, NULL);
+	return 0;
+}
+
+/* 0x810a55ec */
+int sndxSasBussEndMix(void *bussRack)
+{
+	SndxSasBussHeader *buss = (SndxSasBussHeader *)bussRack;
+
+	if (buss != NULL && buss->m_hasSema != 0)
+		sceKernelSignalSema(buss->m_sema, 1);
+	return 0;
+}
+
+/* 0x810a5f16 */
+int sndxSasStrCaseCmp(const char *a, const char *b)
+{
+	int ca = *a;
+	int cb = *b;
+
+	while (ca != 0 && cb != 0 && ca == cb) {
+		ca = *++a;
+		cb = *++b;
+	}
+	return ca - cb;
+}
+
+/* 0x810a6b80 */
+void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int zero)
+{
+	return sndxSasArenaAllocAligned(query, size, 16u, (unsigned char)zero);
+}
+
+/* 0x810a6bee */
+void *sndxSasQueryGetBase(void *query)
+{
+	return (query != NULL) ? *(void **)query : NULL;
+}
+
+typedef struct SndxSasParseArena {
+	void *m_base;
+	void *m_cursor;
+	unsigned int m_sizeA;
+	unsigned int m_sizeB;
+} SndxSasParseArena;
+
+/* 0x810a6f30 */
+int sndxSasParseGetSize(const char *params, unsigned int *outSize)
+{
+	SndxSasParseArena arena = { NULL, NULL, 0, 0 };
+	int ret = sndxSasParseScan(&arena, params, NULL);
+
+	if (ret >= 0) {
+		if (outSize != NULL)
+			*outSize = arena.m_sizeA + arena.m_sizeB;
+		return 0;
+	}
+	return ret;
+}
+
+/* 0x810a6f62 */
+int sndxSasParseInit(const char *params, void *buf, unsigned int size, const char **outParsed)
+{
+	SndxSasParseArena arena = { NULL, NULL, 0, 0 };
+	int ret = sndxSasParseScan(&arena, params, NULL);
+
+	if (ret < 0)
+		return ret;
+	if (arena.m_sizeA + arena.m_sizeB != size)
+		return -4;
+
+	arena.m_base = buf;
+	arena.m_cursor = buf;
+	arena.m_sizeA = 0;
+	arena.m_sizeB = 0;
+	ret = sndxSasParseScan(&arena, params, outParsed);
+	return (ret >= 0) ? 0 : ret;
+}
+
+typedef struct SndxSasParamEntry {
+	struct SndxSasParamEntry *m_next;
+	const char *m_key;
+	const char *m_val;
+	int m_refCount;
+} SndxSasParamEntry;
+
+typedef struct SndxSasParamList {
+	SndxSasParamEntry *m_head;
+} SndxSasParamList;
+
+/* 0x810a6fd4 */
+int sndxSasParseGetInt(const char *parsed, const char *key, int defaultVal, int *outVal)
+{
+	const SndxSasParamList *list = (const SndxSasParamList *)parsed;
+	SndxSasParamEntry *e;
+
+	if (list != NULL && (e = list->m_head) != NULL) {
+		while (e != NULL) {
+			const char *p = e->m_key;
+			const char *q = key;
+			int cp = *p;
+			int cq = *q;
+			while (cp != 0 && cq != 0 && cp == cq) {
+				cp = *++p;
+				cq = *++q;
+			}
+			if (cp == cq)
+				break;
+			e = e->m_next;
+		}
+		if (e != NULL) {
+			const char *s;
+			const char *chk;
+			int val = 0;
+			int sign = 1;
+
+			e->m_refCount++;
+			s = e->m_val;
+			chk = s;
+			if (*chk == '\0')
+				return -5;
+			if (*chk == '-' || *chk == '+')
+				chk++;
+			while (*chk != '\0' && *chk >= '0' && *chk <= '9')
+				chk++;
+			if (*chk != '\0')
+				return -5;
+			if (outVal != NULL) {
+				while (*s == ' ' || *s == '\t')
+					s++;
+				if (*s == '-') {
+					sign = -1;
+					s++;
+				} else if (*s == '+') {
+					s++;
+				}
+				while (*s >= '0' && *s <= '9') {
+					val = val * 10 + (*s - '0');
+					s++;
+				}
+				*outVal = sign * val;
+			}
+			return 0;
+		}
+	}
+	if (outVal != NULL)
+		*outVal = defaultVal;
 	return 0;
 }
 
