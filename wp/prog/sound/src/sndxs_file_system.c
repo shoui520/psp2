@@ -376,7 +376,7 @@ int sndxsSplitPath(const char *path, char *dirOut, unsigned int dirSize,
 	return 0;
 }
 
-extern unsigned int g_sndxsApiFlags;
+unsigned int g_sndxsApiFlags = 0;
 
 static int sndxsIoLogTrace(int err, const char *fmt, ...)
 {

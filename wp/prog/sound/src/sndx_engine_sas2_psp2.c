@@ -148,7 +148,7 @@ extern void sndxLogPrintf(int channel, int level, int err, const char *file, int
 			  const char *fmt, ...);
 
 extern unsigned int g_sndxApiFlags;
-extern int g_sndxLogVoiceState;
+int g_sndxLogVoiceState = -1;
 extern int sndxSasProcess(void *sasCore, void *buffer, int numGrains);
 extern int sndxPerfEnterPhase(int phase);
 extern void sndxPerfUpdateA(int phase);

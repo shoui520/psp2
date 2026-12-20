@@ -51,8 +51,84 @@ static const int s_defaultChannelCounts[16] = {
 	2, 2, 2, 2
 };
 
-extern const void *g_sndxChannelConfigs[16];
-extern void (*g_sndxProfileCallback)(const float *times, int count);
+typedef struct SndxSpeakerAngleEntry {
+	int m_speakerIdx;
+	int m_channelIdx;
+	float m_angle;
+	float m_gain;
+} SndxSpeakerAngleEntry;
+
+static const SndxSpeakerAngleEntry s_spk2chWide[2] = {
+	{ 0, 0, -90.0f, 1.0f },
+	{ 1, 1,  90.0f, 1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk2chNarrow[2] = {
+	{ 0, 0, -30.0f, 1.0f },
+	{ 1, 1,  30.0f, 1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk2chSurround[4] = {
+	{ 1, 1, -270.0f, -1.0f },
+	{ 0, 0,  -90.0f,  1.0f },
+	{ 1, 1,   90.0f,  1.0f },
+	{ 0, 0,  270.0f, -1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk51[5] = {
+	{ 0, 0,  -30.0f, 1.0f },
+	{ 1, 1,   30.0f, 1.0f },
+	{ 2, 2,    0.0f, 1.0f },
+	{ 4, 4, -110.0f, 1.0f },
+	{ 5, 5,  110.0f, 1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk71[7] = {
+	{ 0, 0,  -30.0f, 1.0f },
+	{ 1, 1,   30.0f, 1.0f },
+	{ 2, 2,    0.0f, 1.0f },
+	{ 4, 4,  -90.0f, 1.0f },
+	{ 5, 5,   90.0f, 1.0f },
+	{ 6, 6, -135.0f, 1.0f },
+	{ 7, 7,  135.0f, 1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk40[4] = {
+	{ 0, 0,  -30.0f, 1.0f },
+	{ 1, 1,   30.0f, 1.0f },
+	{ 4, 4, -110.0f, 1.0f },
+	{ 5, 5,  110.0f, 1.0f },
+};
+
+static const SndxSpeakerAngleEntry s_spk60[6] = {
+	{ 0, 0,  -30.0f, 1.0f },
+	{ 1, 1,   30.0f, 1.0f },
+	{ 4, 4,  -90.0f, 1.0f },
+	{ 5, 5,   90.0f, 1.0f },
+	{ 6, 6, -135.0f, 1.0f },
+	{ 7, 7,  135.0f, 1.0f },
+};
+
+const void *g_sndxChannelConfigs[16] = {
+	s_spk2chWide,
+	s_spk2chNarrow,
+	s_spk51,
+	s_spk71,
+	s_spk40,
+	s_spk60,
+	s_spk2chSurround,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+	s_spk2chWide,
+};
+
+void (*g_sndxProfileCallback)(const float *times, int count) = NULL;
 
 void *g_sndxSystemMemBase = NULL;
 unsigned int g_sndxSystemMemSize = 0;

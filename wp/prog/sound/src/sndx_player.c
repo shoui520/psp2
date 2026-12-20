@@ -72,6 +72,13 @@ typedef struct SndxPlayerDriver {
 	int (*m_init)(SndxArena *arena, void *params, void **outPool,
 		      unsigned int *outElemSize, unsigned int *outCount);
 	void (*m_term)(void *pool, unsigned int elemSize, unsigned int count);
+	int (*m_setup)(void *voice, const void *param);
+	int (*m_release)(void *voice);
+	int (*m_notify)(void *voice, unsigned int event, int param);
+	void *m_reservedA;
+	void *m_reservedB;
+	void *m_reservedC;
+	int (*m_process)(void *voice, float dt);
 } SndxPlayerDriver;
 
 typedef struct SndxPlayerDriverState {
@@ -98,7 +105,49 @@ typedef struct SndxPlayerState {
 } SndxPlayerState;
 
 static SndxPlayerState *s_sndxPlayerState = NULL;
-extern const SndxPlayerDriver *const g_sndxPlayerDrivers[];
+extern int sndxWaveDriverInit(SndxArena *arena, void *params, void **outPool,
+			      unsigned int *outElemSize, unsigned int *outCount);
+extern int sndxWaveDriverSetup(void *voice, const void *param);
+extern int sndxWaveDriverRelease(void *voice);
+extern int sndxWaveHandleNotify(void *voice, unsigned int event, int param);
+extern int sndxWaveDriverProcess(void *voice, float dt);
+
+extern int sndxSeqDriverInit(SndxArena *arena, void *params, void **outPool,
+			     unsigned int *outElemSize, unsigned int *outCount);
+extern int sndxSeqDriverSetup(void *voice, const void *param);
+extern int sndxSeqDriverProcess(void *voice, float dt);
+
+static const SndxPlayerDriver s_sndxWaveDriver = {
+	0u,
+	sndxWaveDriverInit,
+	NULL,
+	sndxWaveDriverSetup,
+	sndxWaveDriverRelease,
+	sndxWaveHandleNotify,
+	NULL,
+	NULL,
+	NULL,
+	sndxWaveDriverProcess,
+};
+
+static const SndxPlayerDriver s_sndxSeqDriver = {
+	1u,
+	sndxSeqDriverInit,
+	NULL,
+	sndxSeqDriverSetup,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	sndxSeqDriverProcess,
+};
+
+const SndxPlayerDriver *const g_sndxPlayerDrivers[] = {
+	&s_sndxWaveDriver,
+	&s_sndxSeqDriver,
+	NULL,
+};
 
 /* 0x81090064 */
 int sndxPlayerSubsystemInit(SndxArena *arena, void *params, unsigned int *outAlignShift)
