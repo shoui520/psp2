@@ -7,8 +7,8 @@ enable_language(CXX)
 find_program(PSP2_LLD ld.lld)
 set(SHELL_KEEP_SYMS
 	KdcGetActInfo KdcGetRifInfo KdcGetRifKey KdcGetRifName KdcRemoveActData
-	_Z13mtpDialogNoopv _Z15mediaDetectNoopv _Z17musicCoreMainNoopv _Z17shellDesIsWeakKeyy
-	_Z18mailResidentOnExitv _Z18mailResidentOnInitv _Z19mailResidentAppNoopv _Z20musicCoreConvertNoopv
+	_Z13mtpDialogNoopv _Z15mediaDetectNoopv _Z17shellDesIsWeakKeyy
+	_Z18mailResidentOnExitv _Z18mailResidentOnInitv _Z19mailResidentAppNoopv
 	_Z20sceNetEthSetLinkModeii _Z21sceNetNotifyLinkStatei _Z21sceNetWlanGetCardInfoiPv
 	_Z21sceNetWlanSetWakeScaniPv _Z21shellSvcAppInfoDbNoopv _Z22sceNetWlanGetGpioInputitPj
 	_Z22sceNetWlanGetWakePeersiPv _Z22sceNetWlanReadSettingsiPv _Z22sceNetWlanSetWakeAdhociPv
@@ -28,7 +28,7 @@ set(SHELL_KEEP_SYMS
 	_Z34sceNetWlanSetEnergyDetectionOffsetis _ZN12power_manage23AuthActionViewInterfaceD1Ev
 	_ZN12power_manage24powerManageGetPageWidgetEv _ZN13BgdlSizeAlignC1Eii
 	_ZN14HeadingManager14UpdateLocationEPKd _ZN17LiveAreaStatusDlg15OnStatusUpdatedEv
-	_ZN17XmlElementHandlerD0Ev _ZN23SystemUpdateDownloadJob10OnFinishedEi
+	_ZN23SystemUpdateDownloadJob10OnFinishedEi
 	_ZN24LiveAreaContentParserJob15CancelAndDetachEv _ZN24LiveAreaRequestUpdateJob9CancelJobEv
 	_ZN24ProviderGpsEventCloseRaw8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
 	_ZN25FlyingStartEventTimerStop8DispatchEP16FlyingStartStateP23FlyingStartStateMachine
@@ -38,18 +38,10 @@ set(SHELL_KEEP_SYMS
 	_ZN29ProviderGpsEventStatusStarted8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
 	_ZN30ProviderGpsEventStatusReqStart8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
 	_ZN31ProviderGpsEventStatusWaitStart8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
-	_ZN3sce9MusicCore10FilterBaseD0Ev _ZN3sce9MusicCore13PipeInterfaceD0Ev
-	_ZN3sce9MusicCore18CodecEventListenerD0Ev _ZN3sce9MusicCore21PipelineEventListenerD0Ev
-	_ZN3sce9MusicCore22PositionChangeListenerD0Ev
 	_ZN45_GLOBAL__N__21_shell_util_server_cpp_0289778019ShellUtilIntRequestD0Ev
 	_ZN45_GLOBAL__N__21_shell_util_server_cpp_0289778019ShellUtilIntRequestD1Ev
 	_ZN8filelist27basicVisualizerDeleteObjectEPv
-	_ZN9telephony14TelBbmcAdapter16WriteDebugStringEPKc
-	_ZN9telephony23TelGeneralLogicMediator10IsComExistEv
-	_ZN9telephony23TelGeneralLogicMediator14GetNetworkInfoEPNS_14TelNetworkInfoE
-	_ZN9telephony23TelGeneralLogicMediator14GetRoamingInfoEPNS_14TelRoamingInfoE
-	_ZN9telephony23TelGeneralLogicMediator14GetSignalLevelEPNS_24TelAntennaLevelThresholdE
-	_ZNK3sce9MusicCore8CmdQueue13getTotalBytesEv _sceSfmt19937FillArrayCore
+	_sceSfmt19937FillArrayCore
 	_stop getargc getargv
 	motionCalibAsinf motionCalibAtan2f motionCalibClearMagnCalib motionCalibConvertGyroRaw
 	motionCalibGetCurrentOffset motionCalibGetFitPoints motionCalibGetResidual
@@ -81,7 +73,7 @@ set(SHELL_KEEP_SYMS
 	_Z14wmmExtrapolateP10WmmContextiiff
 	_Z18gameCategoryIsEgMeRKN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
 	_Z18npImpsUtilShutdownv _Z20npCommunityLinkEntryPviP24NpCommunityClientContext
-	_Z20npUtilityProfileInitjPFPvjEPFvS_EjS_ _Z20shellXmlNodeGetChildPK10NsxXmlNodePKc
+	_Z20npUtilityProfileInitjPFPvjEPFvS_EjS_
 	_Z21shellCloudDataGetMcIdiPv _Z21shellCloudDataSetMcIdiPKv _Z22consoleInfoFileAddTimeiy
 	_Z24shellPlaylogGetPlayStatsPKcjP12PlaylogStats _Z25activityUiGetItemCategoryPP14ActivityRecord
 	_Z25npImpsSvcParsePlatformTagPKv _Z26DbCheckGetMemoryCardStatusv _Z26applauncherHomeGetLiveareav
@@ -107,10 +99,9 @@ set(SHELL_KEEP_SYMS
 	_ZN17LocationLogWriter8FlushOneEv _ZN17NpImpsUtilMpState15PostGlobalEventEii
 	_ZN17NpImpsUtilMpState16PostProcessEventEii _ZN17NpImpsUtilMpState21PostProcessErrorEventEiii
 	_ZN17PictureFileStream16WaitPendingWriteEv _ZN17TopmenuBootScreen16ClearSplashImageEv
-	_ZN17TrophyClientState14SuspendStreamsEi _ZN18LocationRegWatcher4StopEv
+	_ZN18LocationRegWatcher4StopEv
 	_ZN18PatchChkController19StopMinDisplayTimerEv
 	_ZN19LiveAreaUpdatorImpl11RemoveEntryERK20LiveAreaUpdatorEntry
-	_ZN19TrophyXmlDocBuilder26AppendPlatformMaskElementsEjj
 	_ZN20MtpServiceSessionMgr19findSlotByProcessIdEiPj _ZN20TeleportHttpProtocol16HasPendingLaunchEv
 	_ZN20TeleportHttpProtocol16IsUpperHexStringERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEb
 	_ZN20TeleportHttpProtocol16SetPendingLaunchERK21TeleportPendingLaunch
@@ -126,31 +117,13 @@ set(SHELL_KEEP_SYMS
 	_ZN3paf6vectorIN9telephony23TelSmsLegacyEventRecordENS_9allocatorIS2_EEEC1ERKS5_
 	_ZN3paf6vectorIN9telephony27TelGeneralLegacyEventRecordENS_9allocatorIS2_EEEC1ERKS5_
 	_ZN3paf6vectorINS_2ui14ResolutionDataENS_9allocatorIS2_EEEC1ERKS5_
-	_ZN3sce9MusicCore10PlayerPool8calcSizeEchi _ZN3sce9MusicCore11Id3v2Reader16probeTagPresenceEhPi
-	_ZN3sce9MusicCore12LocalCacheIo13isRegularFileEPKc
-	_ZN3sce9MusicCore15DecoderPipeline20requestQueryMetadataEPv
-	_ZN3sce9MusicCore16AudioDecoderBaseC1EiPKc _ZN3sce9MusicCore18PipelineEventQueue4pushEjitt
-	_ZN3sce9MusicCore20loadAudioCodecModuleEv _ZN3sce9MusicCore22unloadAudioCodecModuleEv
-	_ZN3sce9MusicCore8CmdQueue15enqueueDeferredEPNS0_7CmdNodeEPj
-	_ZN3sce9MusicCore9At9Parser17initFramePositionEPNS0_12At9PacketOutEiji
-	_ZN3sce9MusicCore9Mp3ParserC1EPKci _ZN8filelist26activityUiInvokeNetConnectEv
+	_ZN8filelist26activityUiInvokeNetConnectEv
 	_ZN9telephony13TelObservableC2Ev _ZN9telephony13TelSmsMessage15SetConcatenatedEb
-	_ZN9telephony15TelTimerManagerC1Ev _ZN9telephony15telCountSetBitsEj
-	_ZN9telephony17TelSmsLogicActionC1EPNS_19TelSmsLogicMediatorEPNS_12TelSmsSenderEPNS_14TelSmsReceiverE
-	_ZN9telephony18TelGeneralLogicGui19HandleMmRejectCauseERKNS_12TelEventInfoE
-	_ZN9telephony18TelGeneralLogicGui20HandleDialogAcceptedERKNS_12TelEventInfoE
-	_ZN9telephony19TelSmsLogicMediator16HandleSendResultERKNS_12TelEventInfoE
-	_ZN9telephony19TelSmsLogicMediator18HandleResendResultERKNS_12TelEventInfoE
+	_ZN9telephony15TelTimerManagerC1Ev
 	_ZN9telephony19TelSmsMessageHelper19RequiresUcs2DefaultERKN3paf12basic_stringIwNS1_11char_traitsIwEENS1_9allocatorIwEEEE
-	_ZN9telephony21TelGeneralLogicAction18LoadApnListForImsiEv
-	_ZN9telephony21TelGeneralLogicAction21HandleBbmcSimDisabledEv
-	_ZN9telephony21TelGeneralLogicAction22HandleBbmcEnterLowBattEv
-	_ZN9telephony21TelGeneralLogicAction26IsSimPermanentlyBlockedNowEv
-	_ZN9telephony23TelBbmcSubscriberThread12SubscribeAllEv _ZNK12TrophyHandle7HasRefsEv
-	_ZNK17IdDatStateManager19IsMemoryCardChangedEv _ZNK17TrophyConfStorage6IsOpenEv
+	_ZNK17IdDatStateManager19IsMemoryCardChangedEv
 	_ZNK9telephony14TelNetScanInfo15GetOperatorNameEPN3paf12basic_stringIwNS1_11char_traitsIwEENS1_9allocatorIwEEEE
 	_ZNK9telephony14TelNetworkInfo13GetSignalRssiEPi
-	_ZNK9telephony15TelSmsPduParser18ValidateGsmDeliverERKNS_15WmsClientTsDataE
 	sceSblUsExtractSpackage vshCoredumpCreateDump
 )
 if(PSP2_LLD)
@@ -172,6 +145,7 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/cdlg/src/npeula_dialog/state_check.imports.yml)
 psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
+	ripped_stubs.c
 	boot.cpp
 	boot_screen.cpp
 	boot_tasks.cpp
@@ -547,38 +521,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/mtp/src/mtp_server.cpp
 	src/mtp/src/mtp_marlin_service.cpp
 	src/mtp/src/mtp_wrapper.cpp
-	src/musiccore_plugin/src/musiccore_plugin.cpp
-	src/musiccore_plugin/src/musiccore_main_thread.cpp
-	src/musiccore_plugin/src/musiccore_ctrl_client.cpp
-	src/musiccore_plugin/src/musiccore_heap.cpp
-	src/musiccore_plugin/src/musiccore_queue.cpp
-	src/musiccore_plugin/src/musiccore_factory.cpp
-	src/musiccore_plugin/src/musiccore_controller.cpp
-	src/musiccore_plugin/src/musiccore_player_base.cpp
-	src/musiccore_plugin/src/musiccore_db_manager.cpp
-	src/musiccore_plugin/src/musiccore_state_manager.cpp
-	src/musiccore_plugin/src/musiccore_state_machine.cpp
-	src/musiccore_plugin/src/musiccore_audio_output.cpp
-	src/musiccore_plugin/src/musiccore_decoder_manager.cpp
-	src/musiccore_plugin/src/musiccore_worker_pool_instance.cpp
-	src/musiccore_plugin/src/musiccore_mp3_media.cpp
-	src/musiccore_plugin/src/musiccore_mp4_media.cpp
-	src/musiccore_plugin/src/musiccore_wav_at9_media.cpp
-	src/musiccore_plugin/src/musiccore_media_list.cpp
-	src/musiccore_plugin/src/musiccore_sync_cache_io.cpp
-	src/musiccore_plugin/src/musiccore_players.cpp
-	src/musiccore_plugin/src/musiccore_decoder_pipeline.cpp
-	src/musiccore_plugin/src/musiccore_mp3_codec.cpp
-	src/musiccore_plugin/src/musiccore_mp4_codec.cpp
-	src/musiccore_plugin/src/musiccore_wav_codec.cpp
-	src/musiccore_plugin/src/musiccore_at9_codec.cpp
-	src/musiccore_plugin/src/musiccore_state_impls.cpp
-	src/musiccore_plugin/src/musiccore_mp3_readers.cpp
-	src/musiccore_plugin/src/musiccore_mp4_boxes.cpp
-	src/musiccore_plugin/src/musiccore_cache_io_engine.cpp
-	src/musiccore_plugin/src/musiccore_filter_base.cpp
-	src/musiccore_plugin/src/musiccore_codec_decoders.cpp
-	src/musiccore_plugin/src/musiccore_ipc_service.cpp
 	src/netctl/netctl_ipc_server.cpp
 	src/netctl/netctl_api.cpp
 	src/netctl/netctl_core.cpp
@@ -604,16 +546,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/ipc/nptrophy/nptrophy_job.cpp
 	src/np/ipc/nptrophy/nptrophy_notify.cpp
 	src/np/trophy/nptrophy_runtime.cpp
-	src/np/trophy/nptrophy_io.cpp
-	src/np/trophy/nptrophy_sfm.cpp
-	src/np/trophy/nptrophy_data_files.cpp
-	src/np/trophy/nptrophy_storage.cpp
-	src/np/trophy/nptrophy_http.cpp
-	src/np/trophy/nptrophy_net_client.cpp
-	src/np/trophy/nptrophy_trp.cpp
-	src/np/trophy/nptrophy_arbiter.cpp
-	src/np/trophy/nptrophy_service.cpp
-	src/np/trophy/nptrophy_core_api.cpp
 	src/np/imps/np_imps_util_server.cpp
 	src/np/imps/np_imps_util_mpstate.cpp
 	src/np/imps/np_imps_svc.cpp
@@ -622,8 +554,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/imps/np_imps_cache_core.cpp
 	src/np/imps/np_imps_cache_stores.cpp
 	src/np/imps/np_imps_cache_events.cpp
-	src/np/roster/np_roster_client.cpp
-	src/np/roster/np_roster_xml.cpp
 	src/np/polling/np_polling.cpp
 	src/np/rt/np_rt_stanza.cpp
 	src/np/rt/np_rt_core.cpp
@@ -644,10 +574,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/community/np_score_backend.cpp
 	src/np/community/np_tus_backend.cpp
 	src/np/community/np_community_server_list.cpp
-	src/np/sns_fb/np_sns_fb_util.cpp
-	src/np/sns_fb/np_sns_fb_lib.cpp
-	src/np/sns_fb/np_sns_fb_share.cpp
-	src/np/sns_fb/np_sns_fb_server.cpp
 	sfo.cpp
 	shell_text_util.cpp
 	shell_regmgr_error.cpp
@@ -666,10 +592,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/manager/np_manager_core.cpp
 	src/np/manager/np_update_clock.cpp
 	src/np/manager/np_common_service.cpp
-	src/nsx/nsx_clock_updater.cpp
-	src/nsx/nsx_push_info.cpp
-	src/nsx/nsx_whats_new.cpp
-	src/nsx/nsx_xml_http.cpp
 	parental_control_mgr.cpp
 	playlog.cpp
 	src/power_manage_plugin/src/power_manage_plugin.cpp
@@ -710,46 +632,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
 	src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
 	src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
-	src/telephony_plugin/src/dbmanager/src/tel_sms_dbmanager_factory.cpp
-	src/telephony_plugin/src/dbmanager/src/dbmanager/tel_sms_dbmanager.cpp
-	src/telephony_plugin/src/sms_pdu_transcoder/src/tel_sms_pdu_transcoder_factory.cpp
-	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/amsslib/LibWMS.cpp
-	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/tel_sms_pdu_generator.cpp
-	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/tel_sms_pdu_parser.cpp
-	src/telephony_plugin/src/bbmc/src/tel_bbmc_adapter_factory.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_sync.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_job_items.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_shared_data.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_handler.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_general_handler.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_packet_handler.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_sim_handler.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_sms_handler.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_subscriber_thread.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor/tel_bbmc_adapter.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor_loopback/tel_bbmc_adapter_periodic_thread.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor_loopback/tel_bbmc_adapter_loopback_core.cpp
-	src/telephony_plugin/src/bbmc/src/bbmc_adaptor_loopback/tel_bbmc_adapter_loopback.cpp
-	src/telephony_plugin/src/telephony_plugin.cpp
-	src/telephony_plugin/src/attribute/tel_sms_manager_registory_attribute.cpp
-	src/telephony_plugin/src/sms/tel_sms_manager_attribute_factory.cpp
-	src/telephony_plugin/src/tel_logic_factory.cpp
-	src/telephony_plugin/src/sms/tel_sms_logic_gui.cpp
-	src/telephony_plugin/src/sms/tel_sms_logic_mediator.cpp
-	src/telephony_plugin/src/sms/tel_sms_logic_mediator_sm.cpp
-	src/telephony_plugin/src/sms/tel_sms_receiver.cpp
-	src/telephony_plugin/src/sms/tel_sms_sender.cpp
-	src/telephony_plugin/src/general/tel_general_logic_gui.cpp
-	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
-	src/telephony_plugin/src/general/tel_general_logic_comfailure.cpp
-	src/telephony_plugin/src/general/tel_general_logic_action_api_param.cpp
-	src/telephony_plugin/src/general/tel_general_logic_action_event_param.cpp
-	src/telephony_plugin/src/general/tel_general_logic_sm.cpp
-	src/telephony_plugin/src/general/tel_general_logic_action.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator2.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator_mini.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator_mini2.cpp
 	src/trigger_mgr/trigger_mgr.cpp
 	src/trigger_mgr/periodic_timer.cpp
 	src/trigger_mgr/time_of_day_timer.cpp
@@ -876,7 +758,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/ipc/npparty/server/np_party_vsh_context.cpp
 	src/np/ipc/npparty/server/np_party_ipc_server.cpp
 	src/np/profile/np_utility_profile.cpp
-	src/nsx/nsx_xml_dom.cpp
 	src/activity_drawobj/activity_drawobj.cpp
 	src/activity_drawobj/activity_shader.cpp
 	src/activity_drawobj/cg/programs.S
@@ -893,42 +774,8 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/teleport/teleport_http_server.cpp
 	src/teleport/teleport_http_protocol.cpp
 	src/teleport/teleport_multicast.cpp
-	src/np/oauth/np_oauth_vsh.cpp
-	src/np/oauth/np_oauth_request.cpp
-	src/np/oauth/np_oauth_response.cpp
-	src/np/np_push_vsh/core/np_push_core.cpp
-	src/np/np_push_vsh/core/np_push_ctl.cpp
-	src/np/np_push_vsh/core/np_push_ctl_cmd.cpp
-	src/np/np_push_vsh/core/np_push_net.cpp
-	src/np/np_push_vsh/core/np_push_packet.cpp
-	src/np/np_push_vsh/core/np_push_user_request.cpp
-	src/np/np_push_vsh/core/np_push_callout.cpp
-	src/np/np_push_vsh/core/np_push_context.cpp
-	src/np/np_push_vsh/core/np_push_session.cpp
-	src/np/np_push_vsh/core/np_push_session_cmd.cpp
-	src/np/np_push_vsh/core/np_push_user_context.cpp
-	src/np/np_push_vsh/core/np_push_connection.cpp
-	src/np/np_push_vsh/core/np_push_request.cpp
-	src/np/np_push_vsh/core/np_push_get_server_addr_trans.cpp
-	src/np/np_push_vsh/service/np_push_dispatcher.cpp
-	src/np/np_push_vsh/service/np_push_ipc_context.cpp
-	src/np/np_push_vsh/service/np_push_ipc_server.cpp
-	src/np/np_push_vsh/service/np_push_ipc_data.cpp
-	src/np/np_push_vsh/service/np_push_ipc_tlv.cpp
-	src/np/np_websocket/np_websocket_connection.cpp
-	src/np/np_websocket/np_websocket_handshake.cpp
-	src/np/np_websocket/np_websocket_net.cpp
-	src/np/np_websocket/util/np_websocket_util_stream.cpp
-	src/np/np_ipc2/np_ipc2_server.cpp
-	src/np/np_ipc2/np_ipc2_instance.cpp
-	src/np/np_ipc2/np_ipc2_service_server.cpp
-	src/np/np_ipc2/np_ipc2_ipmi_server.cpp
-	src/np/np_ipc2/np_ipc2_server_blocking.cpp
-	src/np/np_ipc2/np_ipc2_server_eventflag.cpp
-	src/np/np_ipc2/np_ipc2_server_eventqueue.cpp
 	src/np/asm/np_service_base_url_cache.cpp
 	src/np/game_presence/np_game_presence.cpp
-	src/np/csla/np_csla.cpp
 	np_friend_importer.cpp
 	np_friend_profile_importer.cpp
 	np_friend_cache.cpp
@@ -1012,28 +859,6 @@ set_source_files_properties(
 	src/mtp/src/mtp_service_dispatch.cpp
 	src/mtp/src/mtp_storage_usb_handler.cpp
 	src/mtp/src/mtp_wrapper.cpp
-	src/musiccore_plugin/src/musiccore_audio_output.cpp
-	src/musiccore_plugin/src/musiccore_cache_io_engine.cpp
-	src/musiccore_plugin/src/musiccore_controller.cpp
-	src/musiccore_plugin/src/musiccore_db_manager.cpp
-	src/musiccore_plugin/src/musiccore_decoder_manager.cpp
-	src/musiccore_plugin/src/musiccore_filter_base.cpp
-	src/musiccore_plugin/src/musiccore_heap.cpp
-	src/musiccore_plugin/src/musiccore_ipc_service.cpp
-	src/musiccore_plugin/src/musiccore_main_thread.cpp
-	src/musiccore_plugin/src/musiccore_media_list.cpp
-	src/musiccore_plugin/src/musiccore_mp3_media.cpp
-	src/musiccore_plugin/src/musiccore_mp3_readers.cpp
-	src/musiccore_plugin/src/musiccore_mp4_boxes.cpp
-	src/musiccore_plugin/src/musiccore_mp4_media.cpp
-	src/musiccore_plugin/src/musiccore_player_base.cpp
-	src/musiccore_plugin/src/musiccore_plugin.cpp
-	src/musiccore_plugin/src/musiccore_queue.cpp
-	src/musiccore_plugin/src/musiccore_state_impls.cpp
-	src/musiccore_plugin/src/musiccore_state_machine.cpp
-	src/musiccore_plugin/src/musiccore_sync_cache_io.cpp
-	src/musiccore_plugin/src/musiccore_wav_at9_media.cpp
-	src/musiccore_plugin/src/musiccore_wav_codec.cpp
 	src/netctl/net_config.cpp
 	src/netctl/net_stun.cpp
 	src/netctl/net_upnp.cpp
@@ -1053,7 +878,6 @@ set_source_files_properties(
 	src/np/community/np_score_ipc_server.cpp
 	src/np/community/np_tus_backend.cpp
 	src/np/community/np_tus_ipc_server.cpp
-	src/np/csla/np_csla.cpp
 	src/np/game_presence/np_game_presence.cpp
 	src/np/imps/np_imps_cache_core.cpp
 	src/np/imps/np_imps_cache_events.cpp
@@ -1076,58 +900,15 @@ set_source_files_properties(
 	src/np/ipc/nptrophy/nptrophy_notify.cpp
 	src/np/ipc/rt_netinfo_udpp2p.cpp
 	src/np/manager/np_manager_core.cpp
-	src/np/np_ipc2/np_ipc2_server.cpp
-	src/np/np_ipc2/np_ipc2_instance.cpp
-	src/np/np_ipc2/np_ipc2_service_server.cpp
-	src/np/np_push_vsh/core/np_push_callout.cpp
-	src/np/np_push_vsh/core/np_push_connection.cpp
-	src/np/np_push_vsh/core/np_push_context.cpp
-	src/np/np_push_vsh/core/np_push_ctl.cpp
-	src/np/np_push_vsh/core/np_push_get_server_addr_trans.cpp
-	src/np/np_push_vsh/core/np_push_packet.cpp
-	src/np/np_push_vsh/core/np_push_request.cpp
-	src/np/np_push_vsh/core/np_push_session.cpp
-	src/np/np_push_vsh/core/np_push_session_cmd.cpp
-	src/np/np_push_vsh/core/np_push_user_context.cpp
-	src/np/np_push_vsh/core/np_push_user_request.cpp
-	src/np/np_push_vsh/service/np_push_dispatcher.cpp
-	src/np/np_push_vsh/service/np_push_ipc_context.cpp
-	src/np/np_push_vsh/service/np_push_ipc_data.cpp
-	src/np/np_push_vsh/service/np_push_ipc_server.cpp
-	src/np/np_websocket/np_websocket_connection.cpp
-	src/np/np_websocket/np_websocket_handshake.cpp
-	src/np/np_websocket/np_websocket_net.cpp
-	src/np/np_websocket/util/np_websocket_util_stream.cpp
-	src/np/oauth/np_oauth_request.cpp
-	src/np/oauth/np_oauth_response.cpp
-	src/np/oauth/np_oauth_vsh.cpp
 	src/np/polling/np_polling.cpp
-	src/np/roster/np_roster_client.cpp
-	src/np/roster/np_roster_xml.cpp
 	src/np/rt/np_rt_basic.cpp
 	src/np/rt/np_rt_core.cpp
 	src/np/rt/np_rt_ext.cpp
 	src/np/rt/np_rt_stanza.cpp
 	src/np/rt/np_rt_util.cpp
 	src/np/rt/np_rt_xmpp.cpp
-	src/np/sns_fb/np_sns_fb_lib.cpp
-	src/np/sns_fb/np_sns_fb_server.cpp
-	src/np/sns_fb/np_sns_fb_util.cpp
-	src/np/trophy/nptrophy_arbiter.cpp
-	src/np/trophy/nptrophy_core_api.cpp
-	src/np/trophy/nptrophy_data_files.cpp
-	src/np/trophy/nptrophy_http.cpp
-	src/np/trophy/nptrophy_io.cpp
-	src/np/trophy/nptrophy_net_client.cpp
 	src/np/trophy/nptrophy_runtime.cpp
-	src/np/trophy/nptrophy_service.cpp
-	src/np/trophy/nptrophy_sfm.cpp
-	src/np/trophy/nptrophy_storage.cpp
-	src/np/trophy/nptrophy_trp.cpp
 	src/npdrm_package/npdrm_install_api.cpp
-	src/nsx/nsx_clock_updater.cpp
-	src/nsx/nsx_whats_new.cpp
-	src/nsx/nsx_xml_http.cpp
 	src/photo_export/photo_export_convert.cpp
 	src/picture_file_creator/picture_encoder.cpp
 	src/picture_file_creator/picture_exif_writer.cpp
@@ -1148,9 +929,6 @@ set_source_files_properties(
 	src/telephony_plugin/src/common/src/tel_message_thread.cpp
 	src/telephony_plugin/src/common/src/tel_operator_profile.cpp
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
-	src/telephony_plugin/src/general/tel_general_logic_mediator2.cpp
-	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
-	src/telephony_plugin/src/sms_pdu_transcoder/src/sms_pdu_transcoder/amsslib/LibWMS.cpp
 	src/filelist/live2_cell_source.cpp
 	src/filelist/lv1status_activity2_visualizer.cpp
 	np_friend_importer.cpp

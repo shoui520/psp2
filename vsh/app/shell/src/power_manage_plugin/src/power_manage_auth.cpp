@@ -964,7 +964,7 @@ public:
 
 	AuthActionBase(AuthViewBase *view, AuthPasscodeStoreBase *store,
 		       AuthSessionListener *session, int priority);
-	virtual ~AuthActionBase();
+	virtual ~AuthActionBase() = 0;
 
 	int Start();
 	void Finish(int result);
