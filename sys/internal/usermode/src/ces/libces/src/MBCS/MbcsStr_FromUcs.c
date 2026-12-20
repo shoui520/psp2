@@ -44,9 +44,13 @@ static __attribute__((noinline)) int cesUcsToMbcsResetReport(CesStrContext *ctx,
 	}
 }
 
-static int sceCesUcsStrGetMbcsLen(SceCesMbcsUcsContext *ctx, int ucsEncode, const void *ucsStr,
-				  uint32_t ucsMax, uint32_t *ucsLen, uint32_t *mbcsLen)
+static __attribute__((noinline)) int sceCesUcsStrGetMbcsLen(SceCesMbcsUcsContext *ctx,
+							    int ucsEncode, const void *ucsStr,
+							    uint32_t ucsMax, uint32_t *ucsLen,
+							    uint32_t *mbcsLen)
 {
+	int err = SCE_CES_ERROR_INVALID_PARAMETER;
+
 	if (ctx != NULL) {
 		uint32_t endian;
 		uint8_t detectBom = ctx->UcsSetting.detectBom;
@@ -63,13 +67,13 @@ static int sceCesUcsStrGetMbcsLen(SceCesMbcsUcsContext *ctx, int ucsEncode, cons
 			ucsCodeOctetShift = 1;
 			break;
 		case CES_UTF16BE:
-			ctx->UcsSetting.utf16 = CES_ENDIAN_BE;
+			ctx->UcsSetting.utf16 = 0;
 			ctx->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			getMbcsLen = (SceCesUcsStrGetMbcsLenFunc *)sceCesUtf16StrGetMbcsLen;
 			ucsCodeOctetShift = 1;
 			break;
 		case CES_UTF16LE:
-			ctx->UcsSetting.utf16 = CES_ENDIAN_LE;
+			ctx->UcsSetting.utf16 = 0x10;
 			ctx->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			getMbcsLen = (SceCesUcsStrGetMbcsLenFunc *)sceCesUtf16StrGetMbcsLen;
 			ucsCodeOctetShift = 1;
@@ -79,13 +83,13 @@ static int sceCesUcsStrGetMbcsLen(SceCesMbcsUcsContext *ctx, int ucsEncode, cons
 			ucsCodeOctetShift = 2;
 			break;
 		case CES_UTF32BE:
-			ctx->UcsSetting.utf32 = CES_ENDIAN_BE;
+			ctx->UcsSetting.utf32 = 0;
 			ctx->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			getMbcsLen = (SceCesUcsStrGetMbcsLenFunc *)sceCesUtf32StrGetMbcsLen;
 			ucsCodeOctetShift = 2;
 			break;
 		case CES_UTF32LE:
-			ctx->UcsSetting.utf32 = CES_ENDIAN_LE;
+			ctx->UcsSetting.utf32 = 0x10;
 			ctx->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			getMbcsLen = (SceCesUcsStrGetMbcsLenFunc *)sceCesUtf32StrGetMbcsLen;
 			ucsCodeOctetShift = 2;
@@ -102,44 +106,40 @@ static int sceCesUcsStrGetMbcsLen(SceCesMbcsUcsContext *ctx, int ucsEncode, cons
 		if (getMbcsLen != NULL) {
 			uint32_t maxUnits = ucsMax >> ucsCodeOctetShift;
 			uint32_t consumed = 0;
-			int ret;
 
 			if (ucsMax != 0 && maxUnits == 0) {
 				__builtin_memcpy(&ctx->UcsSetting, &endian, sizeof(endian));
 				ctx->UcsSetting.detectBom = detectBom;
-				ret = SCE_CES_ERROR_INVALID_SRC_BUFFER;
+				err = SCE_CES_ERROR_SRC_BUFFER_END;
 			} else {
-				ret = getMbcsLen(ctx, ucsStr, maxUnits, &consumed, mbcsLen);
+				int ret = getMbcsLen(ctx, ucsStr, maxUnits, &consumed, mbcsLen);
+
+				if (ret == SCE_CES_OK && consumed == maxUnits &&
+				    (consumed << ucsCodeOctetShift) < ucsMax)
+					ret = SCE_CES_ERROR_SRC_BUFFER_END;
 				if (ucsLen != NULL)
 					*ucsLen = consumed << ucsCodeOctetShift;
 				__builtin_memcpy(&ctx->UcsSetting, &endian, sizeof(endian));
 				ctx->UcsSetting.detectBom = detectBom;
 				return ret;
 			}
-			if (ucsLen != NULL)
-				*ucsLen = 0;
-			if (mbcsLen != NULL)
-				*mbcsLen = 0;
-			return cesUcsToMbcsResetReport((CesStrContext *)ctx, ret, ucsEncode);
 		}
 	}
 	if (ucsLen != NULL)
 		*ucsLen = 0;
 	if (mbcsLen != NULL)
 		*mbcsLen = 0;
-	return cesUcsToMbcsResetReport((CesStrContext *)ctx, SCE_CES_ERROR_INVALID_PARAMETER,
-				       ucsEncode);
+	return cesUcsToMbcsResetReport((CesStrContext *)ctx, err, ucsEncode);
 }
 
 int sceCesUcsStrGetMbcsEncodingSize(SceCesUcsContext *ctx, int ucsEncode, const void *ucsStr,
 				    uint32_t ucsMax, uint32_t *ucsLen, uint32_t *mbcsSize)
 {
-	uint32_t len = 0;
 	int ret = sceCesUcsStrGetMbcsLen((SceCesMbcsUcsContext *)ctx, ucsEncode, ucsStr, ucsMax,
-					 ucsLen, &len);
+					 ucsLen, mbcsSize);
 
 	if (mbcsSize != NULL)
-		*mbcsSize = len + 1;
+		*mbcsSize += 1;
 	return ret;
 }
 
@@ -148,6 +148,7 @@ int sceCesUcsStrToMbcsStr(SceCesUcsContext *ctx, int ucsEncode, const void *ucsS
 			  uint32_t mbcsMax, uint32_t *mbcsLen)
 {
 	SceCesMbcsUcsContext *mbcs = (SceCesMbcsUcsContext *)ctx;
+	int err = SCE_CES_ERROR_INVALID_PARAMETER;
 
 	if (mbcs != NULL) {
 		uint32_t endian;
@@ -165,13 +166,13 @@ int sceCesUcsStrToMbcsStr(SceCesUcsContext *ctx, int ucsEncode, const void *ucsS
 			ucsCodeOctetShift = 1;
 			break;
 		case CES_UTF16BE:
-			mbcs->UcsSetting.utf16 = CES_ENDIAN_BE;
+			mbcs->UcsSetting.utf16 = 0;
 			mbcs->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			ucsToMbcs = (SceCesUcsStrToMbcsStrFunc *)sceCesUtf16StrToMbcsStr;
 			ucsCodeOctetShift = 1;
 			break;
 		case CES_UTF16LE:
-			mbcs->UcsSetting.utf16 = CES_ENDIAN_LE;
+			mbcs->UcsSetting.utf16 = 0x10;
 			mbcs->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			ucsToMbcs = (SceCesUcsStrToMbcsStrFunc *)sceCesUtf16StrToMbcsStr;
 			ucsCodeOctetShift = 1;
@@ -181,13 +182,13 @@ int sceCesUcsStrToMbcsStr(SceCesUcsContext *ctx, int ucsEncode, const void *ucsS
 			ucsCodeOctetShift = 2;
 			break;
 		case CES_UTF32BE:
-			mbcs->UcsSetting.utf32 = CES_ENDIAN_BE;
+			mbcs->UcsSetting.utf32 = 0;
 			mbcs->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			ucsToMbcs = (SceCesUcsStrToMbcsStrFunc *)sceCesUtf32StrToMbcsStr;
 			ucsCodeOctetShift = 2;
 			break;
 		case CES_UTF32LE:
-			mbcs->UcsSetting.utf32 = CES_ENDIAN_LE;
+			mbcs->UcsSetting.utf32 = 0x10;
 			mbcs->UcsSetting.detectBom = SCE_CES_DETECT_DISABLE;
 			ucsToMbcs = (SceCesUcsStrToMbcsStrFunc *)sceCesUtf32StrToMbcsStr;
 			ucsCodeOctetShift = 2;
@@ -204,32 +205,29 @@ int sceCesUcsStrToMbcsStr(SceCesUcsContext *ctx, int ucsEncode, const void *ucsS
 		if (ucsToMbcs != NULL) {
 			uint32_t maxUnits = ucsMax >> ucsCodeOctetShift;
 			uint32_t consumed = 0;
-			int ret;
 
 			if (ucsMax != 0 && maxUnits == 0) {
 				__builtin_memcpy(&mbcs->UcsSetting, &endian, sizeof(endian));
 				mbcs->UcsSetting.detectBom = detectBom;
-				ret = SCE_CES_ERROR_INVALID_SRC_BUFFER;
+				err = SCE_CES_ERROR_SRC_BUFFER_END;
 			} else {
-				ret = ucsToMbcs(mbcs, ucsStr, maxUnits, &consumed,
-						(uint8_t *)mbcsBuf, mbcsMax, mbcsLen);
+				int ret = ucsToMbcs(mbcs, ucsStr, maxUnits, &consumed,
+						    (uint8_t *)mbcsBuf, mbcsMax, mbcsLen);
+
+				if (ret == SCE_CES_OK && consumed == maxUnits &&
+				    (consumed << ucsCodeOctetShift) < ucsMax)
+					ret = SCE_CES_ERROR_SRC_BUFFER_END;
 				if (ucsLen != NULL)
 					*ucsLen = consumed << ucsCodeOctetShift;
 				__builtin_memcpy(&mbcs->UcsSetting, &endian, sizeof(endian));
 				mbcs->UcsSetting.detectBom = detectBom;
 				return ret;
 			}
-			if (ucsLen != NULL)
-				*ucsLen = 0;
-			if (mbcsLen != NULL)
-				*mbcsLen = 0;
-			return cesUcsToMbcsResetReport((CesStrContext *)ctx, ret, ucsEncode);
 		}
 	}
 	if (ucsLen != NULL)
 		*ucsLen = 0;
 	if (mbcsLen != NULL)
 		*mbcsLen = 0;
-	return cesUcsToMbcsResetReport((CesStrContext *)ctx, SCE_CES_ERROR_INVALID_PARAMETER,
-				       ucsEncode);
+	return cesUcsToMbcsResetReport((CesStrContext *)ctx, err, ucsEncode);
 }

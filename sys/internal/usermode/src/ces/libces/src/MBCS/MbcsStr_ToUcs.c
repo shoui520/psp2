@@ -207,7 +207,15 @@ int sceCesMbcsStrToUcsStr(SceCesUcsContext *ctx, const void *mbcsStr, uint32_t m
 			*mbcsLen = 0;
 		if (ucsLen != NULL)
 			*ucsLen = 0;
-		return _sceCesStrResetReport((CesStrContext *)ctx, 1, ucsOctet,
-					     SCE_CES_ERROR_INVALID_PARAMETER);
+		int ret = _sceCesStrResetReport((CesStrContext *)ctx, 1, ucsOctet,
+						SCE_CES_ERROR_INVALID_PARAMETER);
+		if (ucsBuf != NULL) {
+			uint32_t n = ucsMax < ucsOctet ? ucsMax : ucsOctet;
+			uint8_t *buf = ucsBuf;
+
+			while (n != 0)
+				buf[--n] = 0;
+		}
+		return ret;
 	}
 }

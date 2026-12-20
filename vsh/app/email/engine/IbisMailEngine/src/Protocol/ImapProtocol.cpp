@@ -3595,6 +3595,13 @@ StringBase *ImapFetchInputStream::ReadLiteralString(int length, int *outError)
 	return res;
 }
 
+__attribute__((noinline)) ImapLiteralInputStream::ImapLiteralInputStream(ImapProtocol *protocol, int length)
+	: m_protocol(protocol)
+	, m_length(length)
+	, m_readBytes(0)
+{
+}
+
 void ImapLiteralInputStream::Close()
 {
 	if (m_protocol)

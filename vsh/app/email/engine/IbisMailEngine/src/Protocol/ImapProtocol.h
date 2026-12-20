@@ -205,12 +205,7 @@ private:
 
 class ImapLiteralInputStream : public IbisInputStream {
 public:
-	ImapLiteralInputStream(ImapProtocol *protocol, int length)
-		: m_protocol(protocol)
-		, m_length(length)
-		, m_readBytes(0)
-	{
-	}
+	ImapLiteralInputStream(ImapProtocol *protocol, int length);
 
 	virtual ~ImapLiteralInputStream();
 	virtual int Read(char *buffer, int offset, int length);

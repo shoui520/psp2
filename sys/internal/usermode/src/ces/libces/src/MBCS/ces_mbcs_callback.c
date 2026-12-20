@@ -477,7 +477,7 @@ static int sceCesCallbackUcs4ToMbcsErrorSkip(const uint32_t *ucs4buf, uint32_t u
 	(void)mbcsBuf;
 	(void)mbcsMax;
 	(void)mbcsLen;
-	cbState->setCharCount = 0;
+	cbState->codeLen = 0;
 	return SCE_CES_OK;
 }
 
@@ -492,7 +492,7 @@ static int sceCesCallbackUcs2ToMbcsErrorSkip(const uint16_t *ucs2buf, uint32_t u
 	(void)mbcsBuf;
 	(void)mbcsMax;
 	(void)mbcsLen;
-	cbState->setCharCount = 0;
+	cbState->codeLen = 0;
 	return SCE_CES_OK;
 }
 
@@ -507,7 +507,7 @@ static int sceCesCallbackUtf8ToMbcsErrorSkip(const uint8_t *utf8buf, uint32_t ut
 	(void)mbcsBuf;
 	(void)mbcsMax;
 	(void)mbcsLen;
-	cbState->setCharCount = 0;
+	cbState->codeLen = 0;
 	return SCE_CES_OK;
 }
 
@@ -522,7 +522,7 @@ static int sceCesCallbackUtf32ToMbcsErrorSkip(const uint32_t *utf32buf, uint32_t
 	(void)mbcsBuf;
 	(void)mbcsMax;
 	(void)mbcsLen;
-	cbState->setCharCount = 0;
+	cbState->codeLen = 0;
 	return SCE_CES_OK;
 }
 
@@ -587,15 +587,17 @@ static int cesErrorCallbackUtf32ToMbcs(const uint32_t *utf32buf, uint32_t utf32m
 	(void)utf32size;
 	if (callback != NULL) {
 		const uint8_t *p = (const uint8_t *)utf32buf;
-		uint32_t ucs4;
+		uint32_t lo;
+		uint32_t hi;
 
-		if (cbState->ctx.src.endian != 0)
-			ucs4 = ((uint32_t)p[0]) | ((uint32_t)p[1] << 8) |
-			       ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-		else
-			ucs4 = ((uint32_t)p[3]) | ((uint32_t)p[2] << 8) |
-			       ((uint32_t)p[1] << 16) | ((uint32_t)p[0] << 24);
-		ret = callback(ucs4, mbcsBuf, mbcsMax, mbcsLen, cbState);
+		if (cbState->ctx.src.endian != 0) {
+			lo = (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+			hi = ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+		} else {
+			lo = (uint32_t)p[3] | ((uint32_t)p[2] << 8);
+			hi = ((uint32_t)p[1] << 16) | ((uint32_t)p[0] << 24);
+		}
+		ret = callback(lo | hi, mbcsBuf, mbcsMax, mbcsLen, cbState);
 	}
 	return ret;
 }
