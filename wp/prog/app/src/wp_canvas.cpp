@@ -1,13 +1,109 @@
 #include "wp_canvas.h"
+#include "wp_gui_font_pool.h"
 #include "wp_gui_panel.h"
 
 #include <new>
 #include <string.h>
 
 extern void *g_canvasDefaultContext;
+extern WpGuiFontEngine *g_guiFontEngine;
 class WpGuiPanel;
 extern void *wpSceneFindNode(void *rootPtr, const char *name);
 extern void wpCanvasNodeAttach(WpGuiPanel *src, const char *srcName, WpGuiPanel *dst, const char *dstName);
+
+struct WpCanvasTextObj {
+	virtual ~WpCanvasTextObj() {}
+	virtual void release() = 0;
+	virtual void setText(const wchar_t *text, int mode) = 0;
+};
+
+/* 0x8107abea */
+void WpCanvas::renderTextThread(const wchar_t *text)
+{
+	typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> > GuiWStr;
+	GuiWStr out;
+	WpGuiWideCursor cur;
+	wpGuiWideCursorInit(&cur, text);
+	while (*cur.m_ptr != 0 && static_cast<uint16_t>(*cur.m_ptr) <= 0x20u)
+		++cur.m_ptr;
+	while (*cur.m_ptr != 0) {
+		WpGuiWideCursor lineStart;
+		WpGuiWideCursor scan;
+		wpGuiWideCursorInit(&lineStart, cur.m_ptr);
+		wpGuiWideCursorInit(&scan, NULL);
+		int w = 0;
+		int h = 0;
+		while (*cur.m_ptr != 0 && *cur.m_ptr != '\n') {
+			scan.m_ptr = cur.m_ptr;
+			wpGuiWideCursorAdvanceWord(&scan);
+			g_guiFontEngine->measureString(
+				reinterpret_cast<const uint16_t *>(lineStart.m_ptr),
+				reinterpret_cast<const uint16_t *>(scan.m_ptr),
+				&w, &h);
+			if (w > m_width) {
+				g_guiFontEngine->measureString(
+					reinterpret_cast<const uint16_t *>(cur.m_ptr),
+					reinterpret_cast<const uint16_t *>(scan.m_ptr),
+					&w, &h);
+				if (w > m_width) {
+					for (;;) {
+						scan.m_ptr = cur.m_ptr;
+						wpGuiWideCursorAdvanceChar(&scan);
+						g_guiFontEngine->measureString(
+							reinterpret_cast<const uint16_t *>(lineStart.m_ptr),
+							reinterpret_cast<const uint16_t *>(scan.m_ptr),
+							&w, &h);
+						if (w > m_width)
+							break;
+						cur.m_ptr = scan.m_ptr;
+					}
+					g_guiFontEngine->measureString(
+						reinterpret_cast<const uint16_t *>(cur.m_ptr),
+						reinterpret_cast<const uint16_t *>(scan.m_ptr),
+						&w, &h);
+					if (w > m_width) {
+						for (;;) {
+							scan.m_ptr = cur.m_ptr + 1;
+							g_guiFontEngine->measureString(
+								reinterpret_cast<const uint16_t *>(lineStart.m_ptr),
+								reinterpret_cast<const uint16_t *>(scan.m_ptr),
+								&w, &h);
+							if (w > m_width)
+								break;
+							cur.m_ptr = scan.m_ptr;
+						}
+					}
+				}
+				break;
+			}
+			cur.m_ptr = scan.m_ptr;
+		}
+		scan.m_ptr = cur.m_ptr;
+		while (static_cast<uint16_t>(scan.m_ptr[-1]) <= 0x20u) {
+			--scan.m_ptr;
+		}
+		g_guiFontEngine->measureString(
+			reinterpret_cast<const uint16_t *>(lineStart.m_ptr),
+			reinterpret_cast<const uint16_t *>(scan.m_ptr),
+			&w, &h);
+		if (m_rect.m_x < w)
+			m_rect.m_x = static_cast<int16_t>(w);
+		m_rect.m_y = static_cast<int16_t>(m_rect.m_y + h);
+		if (!out.empty())
+			out.append(L"\n");
+		GuiWStr line(lineStart.m_ptr, static_cast<size_t>(scan.m_ptr - lineStart.m_ptr));
+		out.append(line);
+		while (*cur.m_ptr != 0 && static_cast<uint16_t>(*cur.m_ptr) <= 0x20u)
+			++cur.m_ptr;
+	}
+	size_t len = out.size();
+	m_font = g_guiAllocator->allocate((len + 1) * sizeof(wchar_t));
+	wcsncpy(static_cast<wchar_t *>(m_font), out.c_str(), len);
+	static_cast<wchar_t *>(m_font)[len] = 0;
+	WpCanvasTextObj *textObj = static_cast<WpCanvasTextObj *>(g_guiFontEngine->createText());
+	m_surface = reinterpret_cast<WpCanvasSurface *>(textObj);
+	textObj->setText(static_cast<const wchar_t *>(m_font), 0);
+}
 
 static int wpCanvasThreadEntry(SceSize argSize, void *argBlock)
 {

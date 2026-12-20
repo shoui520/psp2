@@ -13,6 +13,7 @@
 #include <camera.h>
 #include <ctrl.h>
 #include <ctype.h>
+#include <wctype.h>
 #include <display.h>
 #include <gxm.h>
 #include <kernel.h>
@@ -855,30 +856,6 @@ void wpGuiTickReleaseQueue()
 {
 	static_cast<WpGuiReleaseQueue *>(g_guiRoot)->tick();
 }
-
-struct WpGuiFontEngineParams {
-	uint32_t m_flags;
-	uint32_t m_maxOpenFiles;
-	uint32_t m_cacheSize;
-	void *m_userData;
-	void *(*m_alloc)(void *userData, size_t size);
-	void *(*m_realloc)(void *userData, void *ptr, size_t size);
-	void (*m_free)(void *userData, void *ptr);
-};
-
-struct WpGuiFontEngine {
-	virtual ~WpGuiFontEngine() {}
-	virtual int openFont(uint16_t lang, uint16_t family, uint16_t style, float size) = 0;
-	virtual int openUserFile(void *filename) = 0;
-	virtual int openUserMemory(void *addr, uint32_t size) = 0;
-	virtual int addBitmapFont(void *texture, const void *glyphs) = 0;
-	virtual int setPalette(unsigned int faceIdx, int code, int color) = 0;
-	virtual void measureString(const uint16_t *str, const uint16_t *end, int *outW, int *outH) = 0;
-	virtual void *createText() = 0;
-	virtual int markPending(void *text) = 0;
-	virtual int markRelease(void *text) = 0;
-	virtual void update() = 0;
-};
 
 extern WpGuiFontProxyBase *g_guiFontProxy;
 extern WpGuiFontEngine *g_guiFontEngine;
@@ -5553,4 +5530,196 @@ void wpGuiPanelEventCallback(int unusedA, int unusedB, int unusedC, const char *
 			volume = static_cast<float>(args.m_tokens[3].toInt()) * (1.0f / 128.0f);
 		g_guiAudioEngine->play(argB.c_str(), &g_guiPanelSoundHandle, volume);
 	}
+}
+
+static const wchar_t g_kinsokuOpenA[] = {
+	0x002b, 0x0028, 0x005b, 0x007b, 0xff0b, 0xff0d, 0xff08, 0xff3b, 0xff5b, 0x300c,
+	0x3014, 0x300a, 0x300e, 0x3010, 0x3008, 0x226a, 0x2018, 0x201c, 0x201e, 0
+};
+static const wchar_t g_kinsokuOpenB[] = {
+	0x002b, 0x0028, 0x005b, 0x007b, 0xff0b, 0xff0d, 0xff08, 0xff3b, 0xff5b, 0x300c,
+	0x3014, 0x300a, 0x300e, 0x3010, 0x3008, 0x226a, 0x2018, 0x201c, 0x201e, 0x0022,
+	0x201d, 0
+};
+static const wchar_t g_kinsokuCloseShort[] = {
+	0x0022, 0x002c, 0x002e, 0x003a, 0x003b, 0x0021, 0x003f, 0x0029, 0x005d, 0x007d,
+	0x30fb, 0x3001, 0x3002, 0xff0c, 0xff0e, 0xff1a, 0xff1b, 0xff01, 0xff1f, 0x266a,
+	0x2661, 0x2665, 0x309b, 0x309c, 0x2026, 0x2025, 0x201d, 0xff09, 0xff3d, 0xff5d,
+	0x300b, 0x300d, 0x300f, 0x3011, 0x226b, 0
+};
+static const wchar_t g_kinsokuCloseFull[] = {
+	0x002c, 0x002e, 0x003a, 0x003b, 0x0025, 0x0021, 0x003f, 0x0022, 0x0029, 0x005d,
+	0x007d, 0x30fb, 0x3001, 0x3002, 0xff0c, 0xff0e, 0xff1a, 0xff1b, 0xff05, 0xff01,
+	0xff1f, 0x266a, 0x2665, 0x2661, 0x309b, 0x309c, 0x2026, 0x2025, 0x30fd, 0x30fe,
+	0x309d, 0x309e, 0x3005, 0x30fc, 0xff5e, 0x201d, 0xff09, 0xff3d, 0xff5d, 0x300b,
+	0x300d, 0x300f, 0x3011, 0x226b, 0x3041, 0x3043, 0x3045, 0x3047, 0x3049, 0x3063,
+	0x3083, 0x3085, 0x3087, 0x30a1, 0x30a3, 0x30a5, 0x30a7, 0x30a9, 0x30c3, 0x30e3,
+	0x30e5, 0x30e7, 0
+};
+
+static const wchar_t *g_kinsokuEndTable = NULL;
+static const wchar_t *g_kinsokuStartTable = NULL;
+static const wchar_t *g_kinsokuStartAltTable = NULL;
+static const wchar_t g_emptyWideStr[] = { 0 };
+
+static inline bool wpGuiInWideTable(uint16_t ch, const wchar_t *table)
+{
+	while (*table != 0) {
+		if (*table == ch)
+			return true;
+		++table;
+	}
+	return false;
+}
+
+/* 0x81075408 */
+const wchar_t *wpGuiKinsokuInit()
+{
+	g_kinsokuEndTable = g_kinsokuCloseFull;
+	g_kinsokuStartTable = g_kinsokuOpenA;
+	g_kinsokuStartAltTable = g_kinsokuOpenB;
+	return g_kinsokuOpenB;
+}
+
+/* 0x81074b78 */
+void wpGuiWideCursorInit(WpGuiWideCursor *cur, const wchar_t *str)
+{
+	cur->m_ptr = (str != NULL) ? str : g_emptyWideStr;
+}
+
+/* 0x81075190 */
+int wpGuiKinsokuClassify(uint16_t ch, uint8_t isStart)
+{
+	static const wchar_t *const s_openA = g_kinsokuOpenA;
+	static const wchar_t *const s_openB = g_kinsokuOpenB;
+	static const wchar_t *const s_closeShort = g_kinsokuCloseShort;
+	if (ch < 0x20u)
+		return 0;
+	if (ch == 0x20u || ch == 0x3000u)
+		return 1;
+	if (isStart != 0 && wpGuiInWideTable(ch, s_openB))
+		return 2;
+	if (isStart == 0 && wpGuiInWideTable(ch, s_openA))
+		return 2;
+	if (wpGuiInWideTable(ch, s_closeShort))
+		return 3;
+	return 4;
+}
+
+/* 0x810752d6 */
+int wpGuiWideCursorAdvanceWord(WpGuiWideCursor *cur)
+{
+	int done = 0;
+	uint8_t isStart = 1;
+	while (!done) {
+		if (*cur->m_ptr == 0)
+			break;
+		switch (wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), isStart)) {
+		case 0:
+			done = 1;
+			++cur->m_ptr;
+			break;
+		case 1:
+			do {
+				++cur->m_ptr;
+			} while (*cur->m_ptr != 0 &&
+				 wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), 0) == 1);
+			done = 1;
+			break;
+		case 2:
+			while (*cur->m_ptr != 0 &&
+			       wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), 1) == 2)
+				++cur->m_ptr;
+			break;
+		case 3:
+			while (*cur->m_ptr != 0 &&
+			       wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), 0) == 3)
+				++cur->m_ptr;
+			done = 1;
+			break;
+		case 4:
+			do {
+				++cur->m_ptr;
+			} while (*cur->m_ptr != 0 &&
+				 wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), 0) == 4);
+			while (*cur->m_ptr != 0 &&
+			       wpGuiKinsokuClassify(static_cast<uint16_t>(*cur->m_ptr), 0) == 3)
+				++cur->m_ptr;
+			done = 1;
+			break;
+		default:
+			break;
+		}
+		isStart = 0;
+	}
+	return done;
+}
+
+/* 0x81074fc4 */
+int wpGuiWideCursorAdvanceChar(WpGuiWideCursor *cur)
+{
+	int done = 0;
+	int isStart = 1;
+	while (!done) {
+		uint16_t ch = static_cast<uint16_t>(*cur->m_ptr);
+		if (ch == 0)
+			break;
+		uint16_t next = static_cast<uint16_t>(cur->m_ptr[1]);
+		int cls = 0;
+		if (ch >= 0x20u) {
+			if (ch == 0x20u || ch == 0x3000u) {
+				cls = 1;
+			} else if (iswctype(ch, 1) != 0 || iswctype(next, 1) != 0) {
+				cls = 2;
+			} else if (isStart != 0 && wpGuiInWideTable(ch, g_kinsokuStartTable)) {
+				cls = 4;
+			} else if (isStart == 0 && wpGuiInWideTable(ch, g_kinsokuStartTable)) {
+				cls = 4;
+			} else if (wpGuiInWideTable(ch, g_kinsokuEndTable)) {
+				cls = 3;
+			} else {
+				cls = 5;
+			}
+		}
+		switch (cls) {
+		case 0:
+			done = 1;
+			++cur->m_ptr;
+			break;
+		case 1:
+			do {
+				++cur->m_ptr;
+			} while (*cur->m_ptr != 0 && *cur->m_ptr == 0x20);
+			done = 1;
+			break;
+		case 2:
+			do {
+				++cur->m_ptr;
+				if (*cur->m_ptr == 0)
+					break;
+			} while (iswctype(static_cast<uint16_t>(*cur->m_ptr), 1) != 0 ||
+				 iswctype(static_cast<uint16_t>(cur->m_ptr[1]), 1) != 0);
+			while (*cur->m_ptr != 0 &&
+			       wpGuiInWideTable(static_cast<uint16_t>(*cur->m_ptr), g_kinsokuEndTable))
+				++cur->m_ptr;
+			done = 1;
+			break;
+		case 3:
+		case 5:
+			++cur->m_ptr;
+			while (*cur->m_ptr != 0 &&
+			       wpGuiInWideTable(static_cast<uint16_t>(*cur->m_ptr), g_kinsokuEndTable))
+				++cur->m_ptr;
+			done = 1;
+			break;
+		case 4:
+			++cur->m_ptr;
+			while (*cur->m_ptr != 0 &&
+			       wpGuiInWideTable(static_cast<uint16_t>(*cur->m_ptr), g_kinsokuStartTable))
+				++cur->m_ptr;
+			break;
+		}
+		isStart = 0;
+	}
+	return done;
 }
