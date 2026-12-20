@@ -1111,14 +1111,14 @@ extern WpGuiAllocatorBase *g_guiRenderLayerD;
 extern void wpGuiStopDisplay();
 extern void wpCharaSetDisplayFlag(unsigned int flag);
 extern void wpGuiReleaseDisplay(void *display);
-extern void wpGuiDestroyTalkScriptMap(void *map);
+void wpGuiDestroyTalkScriptMap(void *map);
 extern void wpGuiAudioDestroyEngine(int status);
-extern void wpGuiDestroyFontReleaseQueue(void *queue, WpMemAllocator *alloc, int flags);
-extern void wpGuiTermTextures();
+void wpGuiDestroyFontReleaseQueue(void *queue, WpMemAllocator *alloc, int flags);
+void wpGuiTermTextures();
 extern void wpGuiTermResources();
 extern void wpGuiTermEvents();
 extern void wpBpmTerminateArchives();
-extern void wpGuiTermGfx();
+void wpGuiTermGfx();
 
 struct WpGuiCameraPanel {
 	virtual ~WpGuiCameraPanel() {}
@@ -1307,7 +1307,7 @@ extern WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
 void wpGuiInitEvents();
 void wpGuiInitResources();
 extern void wpGuiInitTextures();
-extern void *wpGuiInitTalkScriptMap(void *mem);
+void *wpGuiInitTalkScriptMap(void *mem);
 extern void wpGuiLoadTalkScript(void *map, void *script);
 extern void wpGuiOverlaySetEnabled(void *overlay, int enabled) __attribute__((noinline));
 extern void wpGuiOverlayUpdate(void *overlay) __attribute__((noinline));
@@ -2429,7 +2429,7 @@ extern void wpGuiOverlayResetIdle(void *overlay) __attribute__((noinline));
 extern void wpGuiAppStartRetry(WpGuiApp *app) __attribute__((noinline));
 extern void wpGuiOverlayTriggerAction(void *overlay, int action);
 void wpGuiOverlayTick(void *overlay);
-extern void wpGuiShutterTick(WpGuiShutterButton *button);
+void wpGuiShutterTick(WpGuiShutterButton *button);
 void wpGuiFaceDetectorBegin(void *detector);
 int wpGuiFaceDetectorIsBusy(void *detector);
 void wpGuiFaceDetectorEnd(void *detector);
@@ -4032,4 +4032,241 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlaneSetTexture(void *planePtr, 
 {
 	WpGuiFinderPlaneFields *plane = static_cast<WpGuiFinderPlaneFields *>(planePtr);
 	wpGuiMaterialSetTexture(plane->m_material, static_cast<WpGuiMaterialBase *>(tex));
+}
+
+struct WpGuiFontReleaseNode {
+	uint32_t m_key;
+	void *m_value;
+};
+
+struct WpGuiFontReleaseQueueFields {
+	uint32_t m_generation;
+	uint32_t m_reserved;
+	void (*m_callback)(void *value);
+	uint32_t m_allocTag;
+	WpGuiFontReleaseNode **m_map;
+	uint32_t m_mapSize;
+	uint32_t m_offset;
+	uint32_t m_count;
+};
+
+/* 0x81147f2c */
+void wpGuiDestroyFontReleaseQueue(void *queuePtr, WpMemAllocator *alloc, int flags)
+{
+	(void)flags;
+	WpGuiFontReleaseQueueFields *queue =
+		static_cast<WpGuiFontReleaseQueueFields *>(queuePtr);
+	if (queue == NULL)
+		return;
+	++queue->m_generation;
+	while (queue->m_count != 0) {
+		uint32_t block = queue->m_offset >> 1;
+		if (queue->m_mapSize <= block)
+			block -= queue->m_mapSize;
+		void *val = queue->m_map[block][queue->m_offset & 1u].m_value;
+		queue->m_callback(val);
+		if (queue->m_count != 0) {
+			uint32_t cap = queue->m_mapSize * 2u;
+			uint32_t nextOff = queue->m_offset + 1u;
+			queue->m_offset = (cap <= nextOff) ? 0u : nextOff;
+			--queue->m_count;
+			if (queue->m_count == 0)
+				queue->m_offset = 0;
+		}
+	}
+	queue->m_callback = NULL;
+	for (uint32_t i = queue->m_mapSize; i != 0; --i) {
+		WpGuiFontReleaseNode *blk = queue->m_map[i - 1u];
+		if (blk != NULL)
+			g_guiAllocator->deallocate(blk);
+	}
+	g_guiAllocator->deallocate(queue->m_map);
+	queue->m_map = NULL;
+	queue->m_mapSize = 0;
+	alloc->deallocate(queue);
+}
+
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> >
+	WpGuiTalkKey;
+typedef std::map<WpGuiTalkKey, void *, std::less<WpGuiTalkKey>,
+		 WpGuiAllocator<std::pair<const WpGuiTalkKey, void *> > >
+	WpGuiTalkMap;
+
+struct WpGuiTalkScriptMapFields {
+	void *m_owner;
+	uint32_t m_flags;
+	WpGuiTalkMap m_map;
+
+	WpGuiTalkScriptMapFields() : m_owner(NULL), m_flags(1), m_map() {}
+	~WpGuiTalkScriptMapFields() {}
+};
+
+/* 0x8106a838 */
+void *wpGuiInitTalkScriptMap(void *mem)
+{
+	return new (mem) WpGuiTalkScriptMapFields();
+}
+
+/* 0x8106a892 */
+void wpGuiDestroyTalkScriptMap(void *mapPtr)
+{
+	WpGuiTalkScriptMapFields *map = static_cast<WpGuiTalkScriptMapFields *>(mapPtr);
+	map->~WpGuiTalkScriptMapFields();
+}
+
+extern void *g_guiTexMgrA;
+extern void *g_guiTexMgrB;
+extern void *g_guiTexMgrC;
+extern void wpGuiTexMgrDestroyA(void *mgr, WpMemAllocator *alloc, int flags);
+extern void wpGuiTexMgrDestroyB(void *mgr, WpMemAllocator *alloc, int flags);
+extern void wpGuiTexMgrTermB(void *mgr);
+extern void wpGuiTexMgrDestroyC(void *mgr, WpMemAllocator *alloc, int flags);
+
+/* 0x8106e244 */
+void wpGuiTermTextures()
+{
+	wpGuiTexMgrDestroyA(g_guiTexMgrA, g_guiAllocator, 0);
+	wpGuiTexMgrDestroyB(g_guiTexMgrB, g_guiAllocator, 0);
+	wpGuiTexMgrTermB(g_guiTexMgrB);
+	wpGuiTexMgrDestroyC(g_guiTexMgrC, g_guiAllocator, 0);
+}
+
+extern int g_guiGxmInitialized;
+extern SceUID g_guiGxmEventFlag;
+extern SceGxmSyncObject *g_guiDisplaySyncs[3];
+extern WpGuiSurfaceHolderFields g_guiDisplaySurfaces[3];
+extern WpGuiAllocatorBase *g_guiTexPool;
+extern void wpGuiGxmTermSubA();
+extern void wpGuiGxmTermSubB(void *ctx);
+extern void wpGuiGxmTermSubC(void *ctx);
+extern void wpGuiGxmTermSubD();
+
+/* 0x8112a858 */
+void wpGuiTermGfx()
+{
+	sceGxmFinish(g_guiGxmContext);
+	wpGuiGxmTermSubA();
+	if (g_guiTexPool != NULL)
+		delete g_guiTexPool;
+	wpGuiGxmTermSubB(g_guiTexPool);
+	wpGuiGxmTermSubC(g_guiTexPool);
+	if (g_guiGxmInitialized != 0) {
+		sceKernelDeleteEventFlag(g_guiGxmEventFlag);
+		for (int i = 0; i < 3; ++i) {
+			sceGxmSyncObjectDestroy(g_guiDisplaySyncs[i]);
+			g_guiLibVramAllocator->deallocate(g_guiDisplaySurfaces[i].m_colorData);
+			sceGxmDestroyRenderTarget(g_guiDisplaySurfaces[i].m_renderTarget);
+		}
+		wpGuiGxmTermSubD();
+		sceGxmTerminate();
+	}
+}
+
+extern uint8_t g_sndTapIcon[0x40];
+
+/* 0x8106eea2 */
+void wpGuiShutterTick(WpGuiShutterButton *btn)
+{
+	if (wpGuiHasFlag(reinterpret_cast<const WpGuiStateBlock *>(g_guiInputState), 0x10000u) == 0 &&
+	    btn->m_button != NULL) {
+		WpGuiGestureBase *gesture =
+			reinterpret_cast<WpGuiGestureBase *>(btn->m_button);
+		if (gesture->isEnabled() != 0 && btn->m_flagA == 0) {
+			if (gesture->isHit() != 0)
+				g_guiAudioEngine->play("S_tap_icon", g_sndTapIcon, 1.0f);
+			if (gesture->m_touchState != 0) {
+				btn->m_lockCount = 8;
+				const char *pressName =
+					(btn->m_mode == 2 || btn->m_mode == 4) ? "Item1_5" : "Item1_2";
+				if (btn->m_animShutter.m_player != NULL) {
+					int frame = wpGuiAnimFindFrame(
+						static_cast<WpGuiNode *>(
+							reinterpret_cast<WpGuiBgAnimNode *>(
+								btn->m_animShutter.m_resource)
+								->m_animData),
+						pressName);
+					wpGuiAnimSetFrame(btn->m_animShutter.m_player, frame);
+					if (btn->m_animShutter.m_player != NULL)
+						reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(
+							btn->m_animShutter.m_player)
+							->m_playMode = 2;
+				}
+				if (btn->m_animFlying.m_player != NULL)
+					reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(
+						btn->m_animFlying.m_player)
+						->m_playMode = 2;
+			}
+		}
+	}
+
+	if (btn->m_lockCount > 0) {
+		if (--btn->m_lockCount == 0) {
+			if (btn->m_flagB != 0) {
+				if (btn->m_animRainbow.m_player != NULL &&
+				    reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(
+					    btn->m_animRainbow.m_player)
+						    ->m_playMode == 3) {
+					btn->m_lockCount = 1;
+					return;
+				}
+				btn->m_flagB = 0;
+			}
+			if (btn->m_flagA != 0) {
+				btn->setMode(0);
+				btn->m_flagA = 0;
+			}
+			const char *itemName = NULL;
+			const char *inName = NULL;
+			switch (btn->m_mode) {
+			case 0:
+				itemName = "Item1_3";
+				inName = "IN_4";
+				break;
+			case 1:
+				itemName = "Item1_1";
+				inName = "IN_4";
+				break;
+			case 2:
+				itemName = "Item1_4";
+				inName = "IN_5";
+				break;
+			case 3:
+				itemName = "Item1_1";
+				inName = "IN_4";
+				break;
+			case 4:
+				itemName = "Item1_4";
+				inName = "IN_4";
+				break;
+			default:
+				break;
+			}
+			if (itemName != NULL && btn->m_animShutter.m_player != NULL) {
+				int frame = wpGuiAnimFindFrame(
+					static_cast<WpGuiNode *>(
+						reinterpret_cast<WpGuiBgAnimNode *>(
+							btn->m_animShutter.m_resource)
+							->m_animData),
+					itemName);
+				wpGuiAnimSetFrame(btn->m_animShutter.m_player, frame);
+				if (btn->m_animShutter.m_player != NULL)
+					reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(
+						btn->m_animShutter.m_player)
+						->m_playMode = 2;
+			}
+			if (inName != NULL && btn->m_animRainbow.m_player != NULL) {
+				int frame = wpGuiAnimFindFrame(
+					static_cast<WpGuiNode *>(
+						reinterpret_cast<WpGuiBgAnimNode *>(
+							btn->m_animRainbow.m_resource)
+							->m_animData),
+					inName);
+				wpGuiAnimSetFrame(btn->m_animRainbow.m_player, frame);
+				if (btn->m_animRainbow.m_player != NULL)
+					wpGuiAnimPlay(btn->m_animRainbow.m_player);
+			}
+			if (btn->m_animFlying.m_player != NULL)
+				wpGuiAnimPlay(btn->m_animFlying.m_player);
+		}
+	}
 }
