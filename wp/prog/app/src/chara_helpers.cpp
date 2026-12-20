@@ -6,6 +6,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <new>
 
@@ -1103,8 +1104,116 @@ WpCharaVecPair *wpCharaVecPairInit(WpCharaVecPair *pair)
 	return pair;
 }
 
-extern void wpCharaPosePrepare(void *ctrl, void *poseOut, int flag);
-extern void wpCharaAnimEval(void *channel, void *pose, void *poseOut);
+extern void wpCharaEvalKeyframes(unsigned int posePtr, unsigned int flagsPtr,
+				 const void *channel, const void *segment,
+				 unsigned int segLen, unsigned int segFrame);
+
+struct WpPoseHandle {
+	unsigned int m_pose;
+	void *m_extra;
+	unsigned int m_flags;
+	unsigned int m_tailA;
+	unsigned int *m_mask;
+	unsigned int m_tailB;
+};
+
+__attribute__((noinline)) void wpCharaCopyPoseVecs(uint64_t *dst, const uint64_t *src, unsigned int count)
+{
+	while (count != 0) {
+		uint64_t lo = src[0];
+		uint64_t hi = src[1];
+		src += 2;
+		--count;
+		dst[0] = lo;
+		dst[1] = hi;
+		dst += 2;
+	}
+}
+
+struct WpAnimSegEntry {
+	uint16_t m_start;
+	uint16_t m_length;
+};
+
+struct WpAnimDataHeader {
+	uint32_t m_magic;
+	float m_duration;
+	float m_fps;
+	uint32_t m_flags;
+	uint16_t m_nodeCount;
+	uint16_t m_segCount;
+	uint32_t m_headerFields[5];
+	uint32_t m_extraSize;
+	uint32_t m_extraFields[2];
+	uint32_t m_extraOffset;
+	uint32_t m_segDataOff;
+	uint32_t m_segTableOff;
+};
+
+struct WpAnimPoseHeader {
+	uint32_t m_headerFields[4];
+	uint16_t m_vecCount;
+	uint16_t m_flagCount;
+	uint32_t m_poseFlags;
+	uint32_t m_vecTableOff;
+};
+
+__attribute__((noinline)) void wpCharaAnimEval(void *channelPtr, void *posePtr, void *poseOut, float time)
+{
+	const WpAnimDataHeader *ch = static_cast<const WpAnimDataHeader *>(channelPtr);
+	const WpAnimPoseHeader *pose = static_cast<const WpAnimPoseHeader *>(posePtr);
+	WpPoseHandle *out = static_cast<WpPoseHandle *>(poseOut);
+	const uint8_t *chBytes = static_cast<const uint8_t *>(channelPtr);
+	const uint8_t *poseBytes = static_cast<const uint8_t *>(posePtr);
+
+	const WpAnimSegEntry *segs = NULL;
+	if (ch->m_segTableOff != 0)
+		segs = reinterpret_cast<const WpAnimSegEntry *>(chBytes + ch->m_segTableOff + 60);
+	float frame = time * ch->m_fps;
+	if (frame < 0.0f)
+		frame = 0.0f;
+	unsigned int lo = 0;
+	unsigned int hi = static_cast<unsigned int>(ch->m_segCount) - 1u;
+	if (hi > 1u) {
+		do {
+			unsigned int mid = (lo + hi) >> 1;
+			unsigned int frameIdx = static_cast<unsigned int>(frame);
+			if (frameIdx < segs[mid].m_start)
+				hi = mid;
+			else
+				lo = mid;
+		} while (lo + 1u < hi);
+	}
+	unsigned int segLen = segs[lo].m_length;
+	unsigned int segFrame = static_cast<unsigned int>(frame - static_cast<float>(segs[lo].m_start));
+	if (segFrame > segLen)
+		segFrame = segLen;
+
+	const uint32_t *segData = NULL;
+	if (ch->m_segDataOff != 0)
+		segData = reinterpret_cast<const uint32_t *>(chBytes + ch->m_segDataOff + 56);
+	const void *segment = chBytes + segData[lo * 2 + 1];
+
+	if (ch->m_extraSize != 0) {
+		*out->m_mask |= 3u;
+		memcpy(out->m_extra, chBytes + ch->m_extraOffset, ch->m_extraSize);
+	}
+	const uint64_t *vecs = NULL;
+	if (pose->m_vecTableOff != 0)
+		vecs = reinterpret_cast<const uint64_t *>(poseBytes + pose->m_vecTableOff + 24);
+	if (out->m_pose != 0) {
+		wpCharaCopyPoseVecs(reinterpret_cast<uint64_t *>(static_cast<uintptr_t>(out->m_pose)),
+				    vecs, static_cast<unsigned int>(pose->m_vecCount) * 3u);
+		*out->m_mask |= 8u;
+	}
+	if (out->m_flags != 0) {
+		wpCharaFlushRange(out->m_flags, (static_cast<unsigned int>(pose->m_flagCount) + 3u) >> 2);
+		*out->m_mask |= 0x10u;
+	}
+	wpCharaEvalKeyframes(out->m_pose, out->m_flags, ch, segment, segLen, segFrame);
+}
+
+extern void wpCharaPoseBlend(void *ctrl, int idxA, int idxB, int count, float rate, int flag);
 extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
 				    void *dst, unsigned int count);
 
@@ -1148,8 +1257,8 @@ __attribute__((noinline)) int wpCharaMotUpdate(void *object, float dt)
 	}
 
 	wpCharaSubBegin(ctrl, 1);
-	unsigned int poseHandle[6];
-	wpCharaPosePrepare(ctrl, poseHandle, 0);
+	CharaSubTrackBounds poseHandle;
+	wpCharaSubGetState(ctrl, &poseHandle, 0);
 	WpMotChannelHeader *channel = static_cast<WpMotChannelHeader *>(ctrl->m_channel);
 	float wrappedTime = fmodf(ctrl->m_time, channel->m_duration);
 	if (ctrl->m_reverse != 0) {
@@ -1175,11 +1284,94 @@ __attribute__((noinline)) int wpCharaMotUpdate(void *object, float dt)
 	}
 
 	WpMotPoseRef *pose = static_cast<WpMotPoseRef *>(ctrl->m_motionData);
-	wpCharaAnimEval(channel, pose, poseHandle);
-	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle[0], ctrl->m_matrix,
+	wpCharaAnimEval(channel, pose, &poseHandle, wrappedTime);
+	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle.m_baseOffset, ctrl->m_matrix,
 				pose->m_data, pose->m_count);
 	wpCharaSubEnd(ctrl, 1);
 	return 1;
+}
+
+struct WpMotBlendSlot {
+	WpMotChannelHeader *m_channel;
+	void *m_pose;
+	float m_time;
+	float m_prevTime;
+	float m_dt;
+	int m_repeatCount;
+	uint8_t m_finished;
+};
+
+int wpCharaMotBlendStep(WpMotBlendSlot *slot, void *ctrl)
+{
+	int finished = 0;
+	CharaSubTrackBounds poseHandle;
+	wpCharaSubGetState(ctrl, &poseHandle, 0);
+	float wrappedTime = fmodf(slot->m_time, slot->m_channel->m_duration);
+	wpCharaAnimEval(slot->m_channel, slot->m_pose, &poseHandle, wrappedTime);
+	slot->m_time += slot->m_dt;
+	if (wrappedTime < slot->m_prevTime) {
+		if (slot->m_repeatCount != 0) {
+			--slot->m_repeatCount;
+			if (slot->m_repeatCount == 0) {
+				slot->m_channel = NULL;
+				slot->m_pose = NULL;
+				slot->m_time = 0.0f;
+				slot->m_prevTime = 0.0f;
+				slot->m_repeatCount = 0;
+				finished = 1;
+				slot->m_finished = 1;
+			} else {
+				slot->m_time = 0.0f;
+				slot->m_prevTime = 0.0f;
+			}
+		} else {
+			slot->m_time = 0.0f;
+			slot->m_prevTime = 0.0f;
+		}
+	} else {
+		slot->m_prevTime = wrappedTime;
+	}
+	return finished;
+}
+
+int wpCharaMotBlendStepEx(WpMotBlendSlot *slot, void *ctrl, float blendRate)
+{
+	int finished = 0;
+	CharaSubTrackBounds poseHandle;
+	wpCharaSubGetState(ctrl, &poseHandle, 0);
+	float wrappedTime = fmodf(slot->m_time, slot->m_channel->m_duration);
+	wpCharaAnimEval(slot->m_channel, slot->m_pose, &poseHandle, wrappedTime);
+	if (blendRate < 0.0f) {
+		blendRate = 1.0f - (1.0f / slot->m_channel->m_duration) * slot->m_time;
+		if (blendRate > 1.0f)
+			blendRate = 1.0f;
+		printf("blend_rate = %f\n", static_cast<double>(blendRate));
+	}
+	wpCharaPoseBlend(ctrl, 1, 0, 1, blendRate, 0);
+	slot->m_time += slot->m_dt;
+	if (wrappedTime < slot->m_prevTime) {
+		if (slot->m_repeatCount != 0) {
+			--slot->m_repeatCount;
+			if (slot->m_repeatCount == 0) {
+				slot->m_channel = NULL;
+				slot->m_pose = NULL;
+				slot->m_time = 0.0f;
+				slot->m_prevTime = 0.0f;
+				slot->m_repeatCount = 0;
+				finished = 1;
+				slot->m_finished = 1;
+			} else {
+				slot->m_time = 0.0f;
+				slot->m_prevTime = 0.0f;
+			}
+		} else {
+			slot->m_time = 0.0f;
+			slot->m_prevTime = 0.0f;
+		}
+	} else {
+		slot->m_prevTime = wrappedTime;
+	}
+	return finished;
 }
 
 int wpCharaMotPlayByName(void *object, const char *name, int repeatCount, int startFrame)
