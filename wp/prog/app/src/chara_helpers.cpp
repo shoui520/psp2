@@ -541,6 +541,91 @@ void CharaObject::render(int variant)
 	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
+extern int wpCharaSubmitSecondary(unsigned char *target, int arg);
+
+void CharaObject::renderDirect(int arg)
+{
+	if (m_currentMode == 2)
+		return;
+	if (m_initialized == 0)
+		return;
+	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	if (m_ownedVector != NULL) {
+		wpCharaMaterialSetUvOffset(
+			reinterpret_cast<const WpCharaUvOffsetParam *>(m_ownedVector),
+			cmdBuffer, pose);
+	}
+	WpMat4 view;
+	wpMat4Identity(&view);
+	WpCamera *camera = reinterpret_cast<WpCamera *>(m_parentParam);
+	camera->getViewMatrix(&view);
+	float32x4_t viewCopy[4];
+	memcpy(viewCopy, &view, sizeof(viewCopy));
+	WpLightSource *lightSource = reinterpret_cast<WpLightSource *>(m_globalPtr);
+	lightSource->m_matrix[0] = viewCopy[0];
+	lightSource->m_matrix[1] = viewCopy[1];
+	lightSource->m_matrix[2] = viewCopy[2];
+	lightSource->m_matrix[3] = viewCopy[3];
+	WpLightDesc desc(*lightSource, cmdBuffer);
+	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
+	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
+	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
+	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
+		wpModelPoseApplyWorldMatrices(
+			pose,
+			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
+				m_subObjectAState));
+	} else if (m_secondSubStateWord != 0) {
+		wpModelPoseApplyWorldMatrices(
+			pose,
+			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
+				m_subObjectBState));
+	}
+	wpUploadPosePalette(cmdBuffer, pose);
+	wpCharaSubmitSecondary(g_charaManager + 0x1804, arg);
+}
+
+void CharaObject::renderWithMatrices(const void *matrices, int variant)
+{
+	if (m_currentMode == 2)
+		return;
+	if (m_initialized == 0)
+		return;
+	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	if (m_ownedVector != NULL) {
+		wpCharaMaterialSetUvOffset(
+			reinterpret_cast<const WpCharaUvOffsetParam *>(m_ownedVector),
+			cmdBuffer, pose);
+	}
+	WpMat4 view;
+	wpMat4Identity(&view);
+	WpCamera *camera = reinterpret_cast<WpCamera *>(m_parentParam);
+	camera->getViewMatrix(&view);
+	float32x4_t viewCopy[4];
+	memcpy(viewCopy, &view, sizeof(viewCopy));
+	WpLightSource *lightSource = reinterpret_cast<WpLightSource *>(m_globalPtr);
+	lightSource->m_matrix[0] = viewCopy[0];
+	lightSource->m_matrix[1] = viewCopy[1];
+	lightSource->m_matrix[2] = viewCopy[2];
+	lightSource->m_matrix[3] = viewCopy[3];
+	WpLightDesc desc(*lightSource, cmdBuffer);
+	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
+	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
+	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
+	if (matrices != NULL) {
+		wpModelPoseApplyWorldMatrices(
+			pose,
+			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(matrices));
+	}
+	const WpMat4 *proj = camera->getProjectionMatrix();
+	const WpMat4 *viewPtr = camera->getViewMatrixPtr();
+	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
+}
+
 __attribute__((noinline)) unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData)
 {
 	unsigned int *word = reinterpret_cast<unsigned int *>(submitData + 28);

@@ -25,6 +25,8 @@ public:
 	CharaObject *setPendingModeTwo();
 	void cleanup();
 	void render(int variant);
+	void renderDirect(int arg);
+	void renderWithMatrices(const void *matrices, int variant);
 
 	unsigned int m_dispatch;
 	int m_currentMode;
