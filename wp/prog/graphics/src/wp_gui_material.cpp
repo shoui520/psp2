@@ -4463,8 +4463,48 @@ void wpGuiParticleUpdateMatrix(uint8_t *particle)
 	}
 }
 
-extern uint8_t *wpGuiNodeBase3Init(uint8_t *self);
-extern void wpGuiNodeBase3Destroy(uint8_t *self);
+/* 0x812295d0 */
+struct WpGuiNodeBase3 : public WpGuiNodeBase2 {
+	uint32_t m_base3Field; /* 0x324 */
+
+	__attribute__((noinline)) WpGuiNodeBase3();
+	__attribute__((noinline)) virtual ~WpGuiNodeBase3();
+
+	virtual void queueDraw(const void *camCtx) = 0;
+	virtual void draw(void *renderCtx, const void *camCtx) = 0;
+	virtual void drawDepth(void *renderCtx, const void *camCtx) = 0;
+};
+
+/* 0x811332ee */
+__attribute__((noinline))
+WpGuiNodeBase3::WpGuiNodeBase3()
+	: WpGuiNodeBase2()
+	, m_base3Field(0u)
+{
+}
+
+/* 0x811c1940 / 0x811c1978 */
+__attribute__((noinline))
+WpGuiNodeBase3::~WpGuiNodeBase3()
+{
+}
+
+/* 0x811332ee */
+__attribute__((noinline))
+uint8_t *wpGuiNodeBase3Init(uint8_t *self)
+{
+	new (self) WpGuiNodeBase2();
+	*reinterpret_cast<uint32_t *>(self + 0x324) = 0u;
+	return self;
+}
+
+/* 0x811331ba */
+__attribute__((noinline))
+void wpGuiNodeBase3Destroy(uint8_t *self)
+{
+	reinterpret_cast<WpGuiNodeBase2 *>(self)->WpGuiNodeBase2::~WpGuiNodeBase2();
+}
+
 struct WpGuiAnimTrackSlot;
 extern void wpGuiAnimTrackInit(WpGuiAnimTrackSlot *slot, uint8_t *owner, void *ctx, const uint8_t *desc);
 extern void *bxVFontPoolAllocRaw(unsigned int size, void *alloc);
