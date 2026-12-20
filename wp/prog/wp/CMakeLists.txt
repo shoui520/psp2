@@ -52,6 +52,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_stream.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_player.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_player_wave.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_player_sequence.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_buss_fx.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_engine_sas2_psp2.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/sound/src/sndx_sas.c
