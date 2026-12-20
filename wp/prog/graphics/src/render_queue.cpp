@@ -3,6 +3,7 @@
 #include "clear_obj.h"
 
 #include <algorithm>
+#include <math.h>
 #include <string.h>
 
 static inline unsigned int wpAtomicLoadU32(volatile uint32_t *ptr)
@@ -208,6 +209,84 @@ WpCharaAlphaParam::WpCharaAlphaParam()
 WpCharaUvOffsetParam::WpCharaUvOffsetParam()
 	: m_u(0.0f), m_v(0.0f), m_speedU(0.0f), m_speedV(0.0f), m_filterUvScroll(0)
 {
+}
+
+int WpCharaAlphaParam::update()
+{
+	if (m_enabled == 0)
+		return 0;
+	if (m_speed == 0.0f)
+		return 0;
+	m_alpha += m_speed;
+	if (m_speed > 0.0f) {
+		if (m_alpha >= m_target) {
+			m_alpha = m_target;
+			m_animating = 1;
+			return 1;
+		}
+	} else if (m_speed < 0.0f) {
+		if (m_alpha <= m_target) {
+			m_alpha = m_target;
+			m_animating = 1;
+			return 1;
+		}
+	}
+	return 0;
+}
+
+void WpCharaAlphaParam::reset()
+{
+	m_animating = 0;
+	m_enabled = 1;
+	m_alpha = 1.0f;
+	m_speed = 0.0f;
+}
+
+void WpCharaAlphaParam::startFade(float startAlpha, float speed)
+{
+	m_alpha = startAlpha;
+	m_enabled = 1;
+	m_speed = speed;
+	m_animating = 0;
+	m_target = (speed > 0.0f) ? 1.0f : 0.0f;
+}
+
+void WpCharaAlphaParam::startFadeTo(float startAlpha, float targetAlpha, float speed)
+{
+	m_alpha = startAlpha;
+	m_enabled = 1;
+	m_target = targetAlpha;
+	m_animating = 0;
+	m_speed = speed;
+}
+
+int WpCharaAlphaParam::isFading() const
+{
+	return m_animating == 0;
+}
+
+void WpCharaUvOffsetParam::update(float dt)
+{
+	m_u = fmodf(m_u + m_speedU * dt, 1.0f);
+	m_v = fmodf(m_v + m_speedV * dt, 1.0f);
+}
+
+void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int variant)
+{
+	unsigned int partCount = pose->m_partCount;
+	for (unsigned int i = 0; i < partCount; ++i) {
+		WpPosePart *part = pose->part(i, variant);
+		int bucket = part->m_category;
+		unsigned int *countPtr = const_cast<unsigned int *>(
+			reinterpret_cast<volatile unsigned int *>(&queue->m_counts[bucket]));
+		unsigned int index;
+		do {
+			index = __ldrex(countPtr);
+		} while (__strex(index + 1, countPtr) != 0);
+		WpRenderQueueEntry *entry = &queue->m_entries[bucket][index];
+		entry->m_sortKey = 0.0f;
+		entry->m_item = reinterpret_cast<WpDrawItem *>(part);
+	}
 }
 
 void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,

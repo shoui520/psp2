@@ -62,6 +62,11 @@ void wpModelPoseWriteSkinMatrices(WpModelPose *pose,
 
 struct WpCharaAlphaParam {
 	WpCharaAlphaParam();
+	int update();
+	void reset();
+	void startFade(float startAlpha, float speed);
+	void startFadeTo(float startAlpha, float targetAlpha, float speed);
+	int isFading() const;
 
 	float m_alpha;
 	float m_target;
@@ -73,6 +78,7 @@ struct WpCharaAlphaParam {
 
 struct WpCharaUvOffsetParam {
 	WpCharaUvOffsetParam();
+	void update(float dt);
 
 	float m_u;
 	float m_v;
@@ -81,6 +87,8 @@ struct WpCharaUvOffsetParam {
 	uint8_t m_filterUvScroll;
 	uint8_t m_pad[3];
 };
+
+void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int variant);
 
 void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 			     GxmCmdBuffer *cmdBuffer,
