@@ -15,6 +15,7 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarray.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp
@@ -243,6 +244,8 @@ set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmatrix.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdatastructs.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarray.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxarray.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvutils.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvutils.cpp\"")
 
