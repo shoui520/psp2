@@ -56,7 +56,13 @@ public:
 
 class BpmArchiveBase : public virtual BpmMemory, public virtual BpmLocale {
 public:
-	BpmArchiveBase();
+	BpmArchiveBase()
+		: m_buffer(0)
+		, m_header(0)
+		, m_entries(0)
+		, m_strings(0)
+	{
+	}
 	virtual ~BpmArchiveBase();
 	virtual int getFileSize(const char *path);
 	virtual int loadFile(const char *path, void **outBuf, int *outSize);

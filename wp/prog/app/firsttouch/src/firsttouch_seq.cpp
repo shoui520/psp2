@@ -19,9 +19,9 @@ extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_charaRenderContext[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaBgmState[];
-extern unsigned char g_charaTrophyStorage[];
-extern unsigned char g_firstTouchFlag;
-extern float g_firstTouchDeltaTime;
+extern unsigned char g_trophyDialogState[];
+unsigned char g_firstTouchFlag;
+float g_firstTouchDeltaTime;
 
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
@@ -217,7 +217,7 @@ void CFirstTouchResultState::onEnter()
 	uint64_t total = times[1] + times[2] + times[3];
 	times[0] = total;
 	if (total <= 60000ULL) {
-		void *trophyState = wpTrophyDialogStateInit(g_charaTrophyStorage);
+		void *trophyState = wpTrophyDialogStateInit(g_trophyDialogState);
 		wpCharaTrophyRequest(trophyState, 2);
 	}
 }

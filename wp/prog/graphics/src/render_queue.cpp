@@ -78,16 +78,18 @@ void WpUniformParams::emit(GxmCmdBuffer *buffer)
 	data.emit(buffer);
 }
 
-static bool wpEntryLess(const WpRenderQueueEntry &a, const WpRenderQueueEntry &b)
-{
-	return a.m_sortKey < b.m_sortKey;
-}
+struct WpEntryLess {
+	bool operator()(const WpRenderQueueEntry &a, const WpRenderQueueEntry &b) const
+	{
+		return a.m_sortKey < b.m_sortKey;
+	}
+};
 
 void WpRenderQueue::sortTransparentBucket()
 {
 	WpRenderQueueEntry *begin = m_entries[2];
 	uint32_t count = wpAtomicLoadU32(&m_counts[2]);
-	std::sort(begin, begin + count, wpEntryLess);
+	std::sort(begin, begin + count, WpEntryLess());
 }
 
 void WpRenderQueue::executeBucket(void *ctx, int bucket)
@@ -612,17 +614,6 @@ void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj
 		entry->m_sortKey = depth;
 		entry->m_item = reinterpret_cast<WpDrawItem *>(part);
 	}
-}
-
-WpDrawContext::WpDrawContext()
-	: m_reserved(0),
-	  m_view(sce::Vectormath::Simd::Aos::Matrix4::identity()),
-	  m_proj(sce::Vectormath::Simd::Aos::Matrix4::identity()),
-	  m_cmdBuffer(NULL)
-{
-	m_state[0] = 0;
-	m_state[1] = 0;
-	m_state[2] = 0;
 }
 
 WpDrawContext::~WpDrawContext()

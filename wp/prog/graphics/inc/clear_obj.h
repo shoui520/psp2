@@ -248,8 +248,11 @@ struct WpVertex {
 	float m_uv[2];
 };
 
+extern unsigned int *wpCharaInitObjectStateBlock(unsigned int *block);
+
 class WpVertexBuffer {
 public:
+	WpVertexBuffer() { wpCharaInitObjectStateBlock(reinterpret_cast<unsigned int *>(this)); }
 	~WpVertexBuffer();
 
 	int reset();

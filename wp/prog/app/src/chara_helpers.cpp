@@ -601,8 +601,8 @@ void wpCharaManagerFlushQueue(unsigned char *manager,
 		wpEmitQueueCmd(cmdBuffer, 20, 0u);
 }
 
-extern unsigned char g_charaManager[];
-extern unsigned char g_renderContext[];
+extern unsigned char g_charaManagerStorage[];
+extern unsigned char g_charaRenderContext[];
 
 void CharaObject::render(int variant)
 {
@@ -613,7 +613,7 @@ void CharaObject::render(int variant)
 	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
 	if (pose == NULL)
 		return;
-	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_charaRenderContext + 0x2C);
 	if (m_pUvOffset != NULL) {
 		wpCharaMaterialSetUvOffset(
 			m_pUvOffset,
@@ -652,7 +652,7 @@ void CharaObject::render(int variant)
 	}
 	const WpMat4 *proj = camera->getProjectionMatrix();
 	const WpMat4 *viewPtr = camera->getViewMatrixPtr();
-	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
+	wpCharaManagerQueuePose(g_charaManagerStorage, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
 struct WpRenderQueue;
@@ -665,7 +665,7 @@ void CharaObject::renderDirect(int arg)
 	if (m_initialized == 0)
 		return;
 	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
-	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_charaRenderContext + 0x2C);
 	if (m_pUvOffset != NULL) {
 		wpCharaMaterialSetUvOffset(
 			m_pUvOffset,
@@ -698,7 +698,7 @@ void CharaObject::renderDirect(int arg)
 				m_layers.m_blendBuffer));
 	}
 	wpUploadPosePalette(cmdBuffer, pose);
-	wpCharaSubmitSecondary(reinterpret_cast<WpRenderQueue *>(g_charaManager + 0x1804), pose);
+	wpCharaSubmitSecondary(reinterpret_cast<WpRenderQueue *>(g_charaManagerStorage + 0x1804), pose);
 }
 
 void CharaObject::renderWithMatrices(const void *matrices, int variant)
@@ -708,7 +708,7 @@ void CharaObject::renderWithMatrices(const void *matrices, int variant)
 	if (m_initialized == 0)
 		return;
 	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
-	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_charaRenderContext + 0x2C);
 	if (m_pUvOffset != NULL) {
 		wpCharaMaterialSetUvOffset(
 			m_pUvOffset,
@@ -736,7 +736,7 @@ void CharaObject::renderWithMatrices(const void *matrices, int variant)
 	}
 	const WpMat4 *proj = camera->getProjectionMatrix();
 	const WpMat4 *viewPtr = camera->getViewMatrixPtr();
-	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
+	wpCharaManagerQueuePose(g_charaManagerStorage, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
 extern void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int variant);
@@ -768,7 +768,7 @@ void CharaObject::queueWithLight(void *lightDesc, int arg)
 	if (m_initialized == 0)
 		return;
 	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
-	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_charaRenderContext + 0x2C);
 	if (m_pUvOffset != NULL) {
 		wpCharaMaterialSetUvOffset(
 			m_pUvOffset,
@@ -781,7 +781,7 @@ void CharaObject::queueWithLight(void *lightDesc, int arg)
 	}
 	pose->m_renderData = reinterpret_cast<WpLightDesc *>(lightDesc);
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
-	wpCharaQueueDirect(reinterpret_cast<WpRenderQueue *>(g_charaManager + 0x1804), pose,
+	wpCharaQueueDirect(reinterpret_cast<WpRenderQueue *>(g_charaManagerStorage + 0x1804), pose,
 			   static_cast<unsigned int>(arg));
 }
 
@@ -1184,7 +1184,7 @@ int wpCharaSavedataSaveGlobal(unsigned char flag)
 {
 	return wpCharaSavedataSave(&g_charaSavedataState, flag);
 }
-extern WpAppMenu g_appMenu;
+extern unsigned char g_hintAppState[];
 extern int wpRequestTrophy12();
 
 extern TouchSys g_touchSys;
@@ -1192,15 +1192,15 @@ extern TouchSys g_touchSys;
 int wpCharaAppMenuUpdate(WpMenuUpdateResult *out)
 {
 	g_touchSys.update();
-	return g_appMenu.update(out);
+	return reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(out);
 }
 
 void wpCharaAppMenuRender()
 {
 	ColorDisplayBuffersPsp2 *display =
-		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_renderContext);
+		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaRenderContext);
 	display->beginScene(0, 0, 1);
-	g_appMenu.render(reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C));
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(reinterpret_cast<GxmCmdBuffer *>(g_charaRenderContext + 0x2C));
 	display->endScene(1);
 }
 
@@ -1216,12 +1216,12 @@ uint8_t wpCharaGetStateFlag(const uint8_t *obj)
 
 void wpCharaPostMasterActivity5()
 {
-	g_appMenu.postMasterActivity(5);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMasterActivity(5);
 }
 
 void wpCharaPostMilestoneActivity5(int count)
 {
-	g_appMenu.postMilestoneActivity(5, count);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMilestoneActivity(5, count);
 }
 
 WpCharaVecPair *wpCharaVecPairInit(WpCharaVecPair *pair)

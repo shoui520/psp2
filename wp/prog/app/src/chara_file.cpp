@@ -43,9 +43,10 @@ extern int wpCharaLoadInt(const int *value);
 extern int wpCharaParseOctalField(const char **base);
 extern char *wpCharaAdvanceAlignedBuffer(char **base);
 
-extern std::string g_charaSoundBasePathStorage;
-extern std::string g_charaMainBasePathStorage;
-extern std::string g_charaResourceBasePathStorage;
+std::string g_charaResourceBasePathStorage("host0:");
+std::string g_charaSoundBasePathStorage("");
+std::string g_charaMainBasePathStorage("");
+WpModelTextureManager *g_charaTextureManager;
 std::vector<WpResourceLookup *> *g_charaResourceLookups;
 
 std::string wpCharaResourceDirname(const std::string &path)

@@ -7,7 +7,7 @@
 #include <string.h>
 #include <utility>
 
-extern void *g_canvasDefaultContext;
+void *g_canvasDefaultContext;
 extern WpGuiFontEngine *g_guiFontEngine;
 
 struct WpCanvasReleaseQueue {

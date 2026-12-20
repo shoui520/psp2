@@ -16,7 +16,7 @@
 extern TouchSys g_touchSys;
 extern unsigned char g_hintAppState[];
 extern unsigned char g_trophyDialogState[];
-extern SceNpTrophyContext g_trophyContext;
+SceNpTrophyContext g_trophyContext;
 
 class WpAppMenu {
 public:

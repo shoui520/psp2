@@ -305,17 +305,17 @@ CV_IMPL const char* cvErrorStr( int status )
 }
 
 #ifndef PSP2_STRIP_UNUSED
+CV_IMPL int cvGetErrStatus()
+{
+    return 0;
+}
+
 CV_IMPL int cvGetErrMode(void)
 {
     return -4;
 }
 
 CV_IMPL int cvSetErrMode(int)
-{
-    return 0;
-}
-
-CV_IMPL int cvGetErrStatus()
 {
     return 0;
 }

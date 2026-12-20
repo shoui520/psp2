@@ -83,7 +83,7 @@ public:
 	virtual void onEnter() = 0;
 	virtual void onPause() = 0;
 	virtual void render() = 0;
-	virtual void drawTimer(GxmCmdBuffer *cmd) {}
+	virtual void drawTimer(GxmCmdBuffer *cmd) = 0;
 	virtual int update() = 0;
 	virtual void updateTimer() = 0;
 };
@@ -246,11 +246,11 @@ struct CSlideFlipAnim {
 	float m_elapsed;
 	uint8_t m_done;
 	uint8_t m_pad[3];
-	std::vector<CharaObject *> m_ownedTargets;
-	std::vector<CharaObject *> m_groupA;
-	std::vector<CharaObject *> m_groupB;
-	std::vector<CharaObject *> m_groupC;
-	std::vector<CharaObject *> m_groupD;
+	std::vector<CSlideFlipTarget *> m_ownedTargets;
+	std::vector<CSlideFlipTarget *> m_groupA;
+	std::vector<CSlideFlipTarget *> m_groupB;
+	std::vector<CSlideFlipTarget *> m_groupC;
+	std::vector<CSlideFlipTarget *> m_groupD;
 };
 
 /* Welcome Park "Snap Slide" (slide / sp_app2) minigame scene (0x46660 bytes). */

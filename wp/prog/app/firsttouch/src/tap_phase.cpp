@@ -16,12 +16,12 @@
 #include "wp_fade.h"
 
 extern SndSys g_charaSndSysStorage;
-extern TouchSys g_charaTouchSys;
+extern TouchSys g_touchSys;
 extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_charaBgmState[];
 extern unsigned char g_hintAppState[];
-extern unsigned char g_firstTouchTapIntroDone;
-extern unsigned char g_charaTrophyStorage[];
+unsigned char g_firstTouchTapIntroDone;
+extern unsigned char g_trophyDialogState[];
 
 extern int wpCharaMotIsPlaying(void *motCtrl);
 extern int wpCharaMotPlayByName(void *motCtrl, const char *name, int loop, int startFrame);
@@ -458,7 +458,7 @@ int CTapTarget::update()
 /* 0x810337c2 */
 int CTapTarget::handleTouch()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	TouchSlot *slots = NULL;
 	unsigned int count = 0;
 	if (panel->getCurrentTouches(&slots, &count) != 0 && m_touchId == -1) {
@@ -581,13 +581,13 @@ void CFirstTouchTapState::onPause()
 /* 0x81033e40 */
 int CFirstTouchTapState::pollHover()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	if (panel->isNewTouchInRect(0, 0, 1920, 1088) == 0)
 		return 0;
 
 	for (std::vector<CTapTarget>::iterator it = m_targets.begin(); it != m_targets.end(); ++it) {
 		if (it->m_state == 0 || it->m_state == 1) {
-			TouchPanel *hoverPanel = g_charaTouchSys.getPanel(0);
+			TouchPanel *hoverPanel = g_touchSys.getPanel(0);
 			if (hoverPanel->isTouchInRect(
 				    static_cast<unsigned short>(it->m_hitRect[0]),
 				    static_cast<unsigned short>(it->m_hitRect[1]),
@@ -630,7 +630,7 @@ int CFirstTouchTapState::checkTouch()
 			} else if (idx + 1 < m_targets.size() && first.m_slot == m_targets[idx + 1].m_slot) {
 				steppedTwo = 1;
 				CTapTarget &second = m_targets[idx + 1];
-				TouchPanel *panelFirst = g_charaTouchSys.getPanel(0);
+				TouchPanel *panelFirst = g_touchSys.getPanel(0);
 				bool hitFirst = panelFirst->isTouchInRect(
 					static_cast<unsigned short>(first.m_hitRect[0]),
 					static_cast<unsigned short>(first.m_hitRect[1]),
@@ -643,7 +643,7 @@ int CFirstTouchTapState::checkTouch()
 					}
 					first.m_hitPlayed = 1;
 
-					TouchPanel *panelSecond = g_charaTouchSys.getPanel(0);
+					TouchPanel *panelSecond = g_touchSys.getPanel(0);
 					bool hitSecond = panelSecond->isTouchInRect(
 						static_cast<unsigned short>(second.m_hitRect[0]),
 						static_cast<unsigned short>(second.m_hitRect[1]),
@@ -678,7 +678,7 @@ int CFirstTouchTapState::checkTouch()
 
 				TouchSlot histFirst;
 				TouchSlot histSecond;
-				TouchPanel *checkFirst = g_charaTouchSys.getPanel(0);
+				TouchPanel *checkFirst = g_touchSys.getPanel(0);
 				if (checkFirst->isTouchInRect(
 					    static_cast<unsigned short>(first.m_hitRect[0]),
 					    static_cast<unsigned short>(first.m_hitRect[1]),
@@ -702,7 +702,7 @@ int CFirstTouchTapState::checkTouch()
 
 				bool relSecond = false;
 				if (!relFirst) {
-					TouchPanel *checkSecond = g_charaTouchSys.getPanel(0);
+					TouchPanel *checkSecond = g_touchSys.getPanel(0);
 					if (checkSecond->isTouchInRect(
 						    static_cast<unsigned short>(second.m_hitRect[0]),
 						    static_cast<unsigned short>(second.m_hitRect[1]),
@@ -788,7 +788,7 @@ int CFirstTouchTapState::checkTouch()
 		for (std::vector<CTapTarget>::iterator iter = m_targets.begin();
 		     iter != m_targets.end(); ++iter) {
 			if (iter->m_state < 2) {
-				TouchPanel *hoverPanel = g_charaTouchSys.getPanel(0);
+				TouchPanel *hoverPanel = g_touchSys.getPanel(0);
 				if (hoverPanel->isTouchInRect(
 					    static_cast<unsigned short>(iter->m_hitRect[0]),
 					    static_cast<unsigned short>(iter->m_hitRect[1]),
@@ -1067,7 +1067,7 @@ int CFirstTouchTapState::update()
 		m_hitCount = 0;
 		spawnPattern(m_patterns.at(m_roundIndex));
 		for (unsigned int i = 0; i < m_targets.size(); i++)
-			m_targets.at(i).m_state = 5;
+			m_targets[i].m_state = 5;
 		m_phase = 4;
 		break;
 	case 4: {
@@ -1146,7 +1146,7 @@ int CFirstTouchTapState::update()
 			uint64_t seconds = m_elapsedTime / 1000ULL;
 			*reinterpret_cast<uint64_t *>(seqBytes + 0x78888) = seconds;
 			if (seconds <= 30000ULL) {
-				void *trophyState = wpTrophyDialogStateInit(g_charaTrophyStorage);
+				void *trophyState = wpTrophyDialogStateInit(g_trophyDialogState);
 				wpCharaTrophyRequest(trophyState, 3);
 			}
 			m_phase = 9;
@@ -1215,8 +1215,8 @@ void CFirstTouchTapState::render()
 		reinterpret_cast<CFirstTouchTimer *>(digitBank)->render();
 
 	for (unsigned int i = 0; i < m_targets.size(); i++) {
-		if (m_targets.at(i).m_active != 0)
-			m_targets.at(i).m_vis.hide();
+		if (m_targets[i].m_active != 0)
+			m_targets[i].m_vis.hide();
 	}
 
 	if (m_phase != 0)

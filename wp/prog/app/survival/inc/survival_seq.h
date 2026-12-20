@@ -150,7 +150,6 @@ public:
 
 	void loadResources(WpModelDefineList *models, std::vector<const char *> *names);
 	void initStage();
-	void updateCameraFromPictoman();
 	void updateLightPos(const float32x4_t *mat);
 	void syncPictomanLight(float32x4_t *outMat);
 	void spawnStar(float dt);

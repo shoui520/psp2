@@ -5,6 +5,11 @@
 
 extern "C" int sceAppUtilSystemParamGetInt(unsigned int param, int *value);
 
+const char *const g_charaInputDirTable[18] = {
+	"ja", "en", "fr", "sp", "ge", "it", "du", "pr", "ru",
+	"ko", "ct", "cs", "fi", "sw", "da", "no", "pl", "pb",
+};
+
 struct SceCtrlData {
 	unsigned long long timeStamp;
 	unsigned int buttons;

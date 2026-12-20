@@ -1,6 +1,7 @@
 #include "wp_gui_material.h"
 #include "wp_bpm_loader.h"
 
+#include <alloca.h>
 #include <arm_neon.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -10,7 +11,7 @@
 #include <vector>
 #include <vectormath.h>
 
-extern const uint32_t g_guiMaterialDefaultTag;
+const uint32_t g_guiMaterialDefaultTag = 0u;
 WpMemAllocator *g_guiLibAllocator;
 WpMemAllocator *g_guiLibVramAllocator;
 WpGuiTexLoader *g_guiDefaultTexLoader;
@@ -1125,7 +1126,7 @@ __attribute__((noinline)) int wpGuiPanelFindRootNode(BxVFontPanelBucketState *pa
 {
 	uint8_t *base = reinterpret_cast<uint8_t *>(panel);
 	int16_t nodeCount = *reinterpret_cast<const int16_t *>(base + 0x120);
-	int *visits = static_cast<int *>(__builtin_alloca(static_cast<size_t>(nodeCount) * sizeof(int)));
+	int *visits = static_cast<int *>(alloca(static_cast<size_t>(nodeCount) * sizeof(int)));
 	memset(visits, 0, static_cast<size_t>(nodeCount) * sizeof(int));
 
 	const int16_t *roots = *reinterpret_cast<const int16_t *const *>(base + 0x1F0);
@@ -1980,13 +1981,6 @@ struct WpGuiPosNormKey {
 	}
 };
 
-__attribute__((noinline))
-static void wpGuiPosMapInsert(std::map<WpGuiPosKey, uint16_t> &seen,
-			      const WpGuiPosKey &key, uint16_t idx)
-{
-	seen[key] = idx;
-}
-
 /* 0x81130314 */
 __attribute__((noinline)) void wpGuiMeshDedupPos(WpGuiVtxBuildDesc *desc)
 {
@@ -2019,7 +2013,7 @@ __attribute__((noinline)) void wpGuiMeshDedupPos(WpGuiVtxBuildDesc *desc)
 			scratch[idx * 3 + 0] = key.m_pos[0];
 			scratch[idx * 3 + 1] = key.m_pos[1];
 			scratch[idx * 3 + 2] = key.m_pos[2];
-			wpGuiPosMapInsert(seen, key, idx);
+			seen.insert(std::make_pair(key, idx));
 		}
 	}
 
@@ -2048,8 +2042,8 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 	raw[19] = reinterpret_cast<uint32_t>(uniqueIdx);
 
 	std::map<WpGuiPosNormKey, uint16_t> seen;
-	std::vector<int16_t> uniquePos;
-	std::vector<int8_t> uniqueNorm;
+	int16_t *scratchPos = new int16_t[static_cast<size_t>(count * 3)];
+	int8_t *scratchNorm = new int8_t[static_cast<size_t>(count * 3)];
 	const int16_t *posArr = reinterpret_cast<const int16_t *>(raw[2]);
 	const int8_t *normArr = reinterpret_cast<const int8_t *>(raw[6]);
 	int uniqueCount = 0;
@@ -2067,10 +2061,10 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 			remap[i] = idx;
 			uniqueIdx[idx] = static_cast<uint16_t>(i);
 			for (int c = 0; c < 3; ++c) {
-				uniquePos.push_back(key.m_pos[c]);
-				uniqueNorm.push_back(key.m_norm[c]);
+				scratchPos[idx * 3 + c] = key.m_pos[c];
+				scratchNorm[idx * 3 + c] = key.m_norm[c];
 			}
-			seen[key] = idx;
+			seen.insert(std::make_pair(key, idx));
 		}
 	}
 
@@ -2082,9 +2076,11 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 	raw[16] = reinterpret_cast<uint32_t>(packedPos);
 	raw[17] = reinterpret_cast<uint32_t>(packedNorm);
 	for (int i = 0; i < uniqueCount * 3; ++i) {
-		packedPos[i] = uniquePos[static_cast<size_t>(i)];
-		packedNorm[i] = uniqueNorm[static_cast<size_t>(i)];
+		packedPos[i] = scratchPos[i];
+		packedNorm[i] = scratchNorm[i];
 	}
+	delete[] scratchNorm;
+	delete[] scratchPos;
 }
 
 extern float32x4_t wpGuiUnpackRgbU8(const uint8_t *rgb);
@@ -5485,9 +5481,7 @@ WpGuiNodeBase3::~WpGuiNodeBase3()
 {
 }
 
-/* 0x811332ee */
-__attribute__((noinline))
-uint8_t *wpGuiNodeBase3Init(uint8_t *self)
+static inline uint8_t *wpGuiNodeBase3Init(uint8_t *self)
 {
 	new (self) WpGuiNodeBase2();
 	*reinterpret_cast<uint32_t *>(self + 0x324) = 0u;
@@ -5504,12 +5498,12 @@ void wpGuiNodeBase3Destroy(uint8_t *self)
 struct WpGuiAnimTrackSlot;
 extern void wpGuiAnimTrackInit(WpGuiAnimTrackSlot *slot, uint8_t *owner, void *ctx, const uint8_t *desc);
 extern void *bxVFontPoolAllocRaw(unsigned int size, void *alloc);
-extern const void *const g_wpGuiParticleVtbl[];
-extern const void *const g_wpGuiBillboardParticleVtbl[];
-extern const void *const g_wpGuiParticleLinkVtbl[];
-extern const void *const g_wpGuiNodeBase3Vtbl[];
-extern const void *const g_wpGuiAnimTrackVtblA[];
-extern const void *const g_wpGuiAnimTrackVtblB[];
+const void *const g_wpGuiParticleVtbl[1] = { 0 };
+const void *const g_wpGuiBillboardParticleVtbl[1] = { 0 };
+const void *const g_wpGuiParticleLinkVtbl[1] = { 0 };
+const void *const g_wpGuiNodeBase3Vtbl[1] = { 0 };
+const void *const g_wpGuiAnimTrackVtblA[1] = { 0 };
+const void *const g_wpGuiAnimTrackVtblB[1] = { 0 };
 
 /* 0x81134092 */
 __attribute__((noinline))
@@ -6872,10 +6866,10 @@ void wpGuiAnimSubmitTrack(void *ownerPtr, void *trackPtr)
 	float maxCoord = 1.0f;
 
 	float32x4_t *posAccum = static_cast<float32x4_t *>(
-		__builtin_alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u));
+		alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u));
 	float32x4_t *nrmAccum = hasNormals
 		? static_cast<float32x4_t *>(
-			__builtin_alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u))
+			alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u))
 		: NULL;
 
 	for (int i = 0; i < count; ++i) {

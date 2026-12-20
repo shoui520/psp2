@@ -27,9 +27,9 @@ extern CharaInputState g_charaInputStateStorage;
 extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaRenderContext[];
-extern unsigned int g_wpDefaultFontId;
-extern unsigned char g_swMicActiveFlag;
-extern unsigned char g_charaLanguageFlag;
+unsigned int g_wpDefaultFontId;
+unsigned char g_swMicActiveFlag;
+unsigned char g_charaLanguageFlag;
 
 extern "C" {
 int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, int mode);
@@ -53,7 +53,7 @@ extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying();
 extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
-extern "C" void *wpTrophyDialogStateInit(void *storage);
+extern void *wpTrophyDialogStateInit(void *storage);
 extern void wpCharaInitAppObjectCSubB(void *obj);
 extern void wpCharaReleaseVoiceRes(int channel, int arg);
 extern int wpCharaSndSysPlayVoice(SndSys *sys, int id, int group, int loop);
@@ -87,15 +87,17 @@ extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, c
 #include "touch_sys.h"
 
 extern TouchSys g_touchSys;
-extern unsigned char g_charaCtrlState[];
+struct CharaCtrlSample;
+extern CharaCtrlSample g_charaCtrlSample;
 extern void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack);
 void wpCharaStepRecordState(void *state) __attribute__((noinline));
 extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active) __attribute__((noinline));
 void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame) __attribute__((noinline));
 extern void wpMsgDialogShowSystemMsg(int msgId, int mode);
-extern unsigned char g_charaMotionReady;
+unsigned char g_charaMotionReady;
 extern unsigned char g_charaBgmState[];
-extern unsigned char g_charaCtrlState[];
+struct CharaCtrlSample;
+extern CharaCtrlSample g_charaCtrlSample;
 
 extern "C" {
 int sceDisplayWaitSetFrameBuf(void);
@@ -110,7 +112,6 @@ static const int kCommonDialogStatusNone = 0;
 static const int kCommonDialogStatusFinished = 2;
 
 extern void *g_trophyDialogState;
-extern unsigned char g_charaTrophyStorage[];
 
 static const char *s_boundWaveBgmNames[4] = {
 	NULL,
@@ -463,7 +464,7 @@ void CBoundWaveSeq::spawnVoice()
 
 	int count = static_cast<int>(wpCharaInputIncrementCycleCounter(&g_charaInputStateStorage));
 	if (count == 20) {
-		void *trophy = wpTrophyDialogStateInit(g_charaTrophyStorage);
+		void *trophy = wpTrophyDialogStateInit(g_trophyDialogState);
 		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(trophy), 11);
 	} else if (count == 500) {
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMasterActivity(4);
@@ -903,7 +904,7 @@ struct WpBoundWaveTexMgr {
 	virtual void release(SceGxmTexture *tex) = 0;
 };
 
-extern WpBoundWaveTexMgr *g_boundWaveTexMgr;
+WpBoundWaveTexMgr *g_boundWaveTexMgr;
 
 struct WpBoundWaveTexSet4 {
 	SceGxmTexture *m_tex[4];
@@ -1150,13 +1151,13 @@ struct CBoundWaveMicSample {
 	int m_resId;
 };
 
-static std::vector<int> &wpBoundWaveMicAvgHistory()
+static inline __attribute__((always_inline)) std::vector<int> &wpBoundWaveMicAvgHistory()
 {
 	static std::vector<int> s_history;
 	return s_history;
 }
 
-static std::vector<int> &wpBoundWaveMicPeakHistory()
+static inline __attribute__((always_inline)) std::vector<int> &wpBoundWaveMicPeakHistory()
 {
 	static std::vector<int> s_history;
 	return s_history;
@@ -1502,7 +1503,7 @@ void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack
 				    0u) != 0) {
 		nextSlot = (seq->m_bgmSlot + 1u) & 3u;
 	} else {
-		CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(g_charaCtrlState);
+		CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(&g_charaCtrlSample);
 		if (ctrl->isTriggered(0x40u) != 0)
 			nextSlot = 0u;
 		else if (ctrl->isTriggered(0x80u) != 0)
@@ -1562,7 +1563,7 @@ void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack
 
 	WpBoundWaveRearTouch *rt = reinterpret_cast<WpBoundWaveRearTouch *>(&seq->m_ringItems);
 	wpBoundWaveRearTouchUpdate(rt, g_touchSys.getPanel(1));
-	CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(g_charaCtrlState);
+	CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(&g_charaCtrlSample);
 	if (seq->m_guideState == 5 &&
 	    (rt->m_hitRight != 0u || rt->m_hitLeft != 0u || ctrl->isTriggered(0x4000u) != 0)) {
 		int handle = g_charaSndSysStorage.playByName(
@@ -1572,16 +1573,15 @@ void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack
 	}
 }
 
+#include "wp_embedded_shaders.h"
 extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern "C" const void *sceGxmProgramFindParameterByName(const void *program, const char *name);
 
-extern const SceGxmProgram g_boundWaveVertProg;
-extern const SceGxmProgram g_boundWaveSimpleVertProg;
-extern SceGxmShaderPatcherId g_boundWaveVertProgId;
-extern SceGxmShaderPatcherId g_boundWaveFragProgId;
-extern SceGxmShaderPatcherId g_boundWaveSimpleVertProgId;
-extern SceGxmShaderPatcherId g_boundWaveSimpleFragProgId;
-extern SceGxmShaderPatcherId g_boundWaveSpriteFragProgId;
+SceGxmShaderPatcherId g_boundWaveVertProgId;
+SceGxmShaderPatcherId g_boundWaveFragProgId;
+SceGxmShaderPatcherId g_boundWaveSimpleVertProgId;
+SceGxmShaderPatcherId g_boundWaveSimpleFragProgId;
+SceGxmShaderPatcherId g_boundWaveSpriteFragProgId;
 
 struct WpBoundWaveEffect {
 	WpBoundWaveTexSet4 *m_texSet;
@@ -1611,11 +1611,11 @@ WpBoundWaveEffect *wpCharaCreateWaveEffect(WpBoundWaveEffect *fx, WpBoundWaveTex
 	fx->m_mvpParam = NULL;
 	fx->m_simpleMode = static_cast<uint8_t>(mode);
 
-	const SceGxmProgram *prog = &g_boundWaveVertProg;
+	const SceGxmProgram *prog = reinterpret_cast<const SceGxmProgram *>(g_wpProgModelV);
 	SceGxmShaderPatcherId vprogId = g_boundWaveVertProgId;
 	SceGxmShaderPatcherId fprogId = g_boundWaveFragProgId;
 	if (fx->m_simpleMode != 0u) {
-		prog = &g_boundWaveSimpleVertProg;
+		prog = reinterpret_cast<const SceGxmProgram *>(g_wpProgModelSimpleV);
 		vprogId = g_boundWaveSimpleVertProgId;
 		fprogId = g_boundWaveSimpleFragProgId;
 	}

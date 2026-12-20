@@ -8,37 +8,114 @@ file(READ "${WP_OPENCV_DIR}/3rdparty/flann/algorithms/kmeans_index.h" _WP_KMEANS
 string(REPLACE "void centers_init()" "inline void centers_init()" _WP_KMEANS_H "${_WP_KMEANS_H}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flann_kmeans_index_inline.h" "${_WP_KMEANS_H}")
 
+# Sony's Welcome Park redirects OpenCV cvAlloc/cvFree_/fastMalloc/fastFree to cvAllocDebug/cvFreeDebug
+# in the headers so every call site passes (__FILE__, __LINE__) directly. Generate build-dir headers
+# so contrib/opencv-2.1.0/ remains 100% pristine.
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv")
+file(READ "${WP_OPENCV_DIR}/include/opencv/cv.h" _WP_CV_H)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cv.h" "${_WP_CV_H}")
+
+file(READ "${WP_OPENCV_DIR}/include/opencv/cxcore.h" _WP_CXCORE_H)
+string(REPLACE "CVAPI(void*)  cvAlloc( size_t size );"
+	"#include \"cxalloc_compat.h\"\n#define cvAlloc(size) cvAllocDebug(16, (size), __FILE__, __LINE__)"
+	_WP_CXCORE_H "${_WP_CXCORE_H}")
+string(REPLACE "CVAPI(void)   cvFree_( void* ptr );"
+	"#define cvFree_(ptr) cvFreeDebug((ptr), __FILE__, __LINE__)"
+	_WP_CXCORE_H "${_WP_CXCORE_H}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxcore.h" "${_WP_CXCORE_H}")
+
+file(READ "${WP_OPENCV_DIR}/include/opencv/cxcore.hpp" _WP_CXCORE_HPP)
+string(REPLACE "CV_EXPORTS void* fastMalloc(size_t);"
+	"#define fastMalloc(size) ::cvAllocDebug(16, (size), __FILE__, __LINE__)"
+	_WP_CXCORE_HPP "${_WP_CXCORE_HPP}")
+string(REPLACE "CV_EXPORTS void fastFree(void* ptr);"
+	"#define fastFree(ptr) ::cvFreeDebug((ptr), __FILE__, __LINE__)"
+	_WP_CXCORE_HPP "${_WP_CXCORE_HPP}")
+string(REPLACE "void copyTo(vector<_Tp>& vec, const Range& range=Range::all()) const;"
+	"__attribute__((always_inline)) void copyTo(vector<_Tp>& vec, const Range& range=Range::all()) const;"
+	_WP_CXCORE_HPP "${_WP_CXCORE_HPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxcore.hpp" "${_WP_CXCORE_HPP}")
+
+file(READ "${WP_OPENCV_DIR}/include/opencv/cxmat.hpp" _WP_CXMAT_HPP)
+string(REPLACE "inline Mat::Mat(int _rows, int _cols, int _type)"
+	"inline __attribute__((always_inline)) Mat::Mat(int _rows, int _cols, int _type)"
+	_WP_CXMAT_HPP "${_WP_CXMAT_HPP}")
+string(REPLACE "static inline Mat cvarrToMat(const CvArr* arr, bool copyData=false,"
+	"static __attribute__((noinline)) Mat cvarrToMat(const CvArr* arr, bool copyData=false,"
+	_WP_CXMAT_HPP "${_WP_CXMAT_HPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxmat.hpp" "${_WP_CXMAT_HPP}")
+
+file(READ "${WP_OPENCV_DIR}/include/opencv/cxoperations.hpp" _WP_CXOPERATIONS_HPP)
+string(REPLACE "template<typename _Tp> inline void Seq<_Tp>::copyTo(vector<_Tp>& vec, const Range& range) const"
+	"template<typename _Tp> inline __attribute__((always_inline)) void Seq<_Tp>::copyTo(vector<_Tp>& vec, const Range& range) const"
+	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
+string(REPLACE "static inline void scalarToRawData(const Scalar& s, void* buf, int type, int unroll_to=0)"
+	"static __attribute__((noinline)) void scalarToRawData(const Scalar& s, void* buf, int type, int unroll_to=0)"
+	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxoperations.hpp" "${_WP_CXOPERATIONS_HPP}")
+
+# Trim Sony-stripped (unused) OpenCV 2.1.0 functions at build time using wp/opencv_compat/cv_trim_spec.txt
+# so contrib/opencv-2.1.0/ stays 100% pristine while SNC 0.996's single-.text TUs only emit Sony-used code.
+find_program(WP_PYTHON3 python3 REQUIRED)
+set(_WP_CV_TRIM_SPEC "${WP_ROOT_DIR}/opencv_compat/cv_trim_spec.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_WP_CV_TRIM_SPEC}")
+set(_WP_CV_TRIMMED_TUS
+	"cxcore/cxconvert.cpp"
+	"cxcore/cxarithm.cpp"
+	"cxcore/cxmathfuncs.cpp"
+	"cxcore/cxcopy.cpp"
+	"cxcore/cxdrawing.cpp"
+	"cxcore/cxmatrix.cpp"
+	"cxcore/cxdatastructs.cpp"
+	"cxcore/cxarray.cpp"
+	"cxcore/cxdxt.cpp"
+	"cxcore/cxstat.cpp"
+	"cxcore/cxmatmul.cpp"
+	"cv/cvmoments.cpp"
+	"cv/cvthresh.cpp"
+	"cv/cvshapedescr.cpp"
+	"cv/cvimgwarp.cpp"
+	"cv/cvutils.cpp"
+	"cv/cvapprox.cpp"
+	"cv/cvconvhull.cpp"
+	"cv/cvderiv.cpp"
+	"cv/cvaccum.cpp"
+	"cv/cvmorph.cpp"
+	"cv/cvsmooth.cpp"
+	"cv/cvtemplmatch.cpp"
+	"cv/cvfilter.cpp"
+)
+set(_WP_CV_TRIMMED_SRCS "")
+foreach(_rel ${_WP_CV_TRIMMED_TUS})
+	get_filename_component(_base "${_rel}" NAME)
+	execute_process(COMMAND "${WP_PYTHON3}" "${WP_ROOT_DIR}/opencv_compat/trim_cv_tu.py"
+		--spec "${_WP_CV_TRIM_SPEC}"
+		"${WP_OPENCV_DIR}/src/${_rel}" "${CMAKE_CURRENT_BINARY_DIR}/${_base}"
+		RESULT_VARIABLE _wp_trim_rc)
+	if(NOT _wp_trim_rc EQUAL 0)
+		message(FATAL_ERROR "trim_cv_tu.py failed on ${_rel}")
+	endif()
+	list(APPEND _WP_CV_TRIMMED_SRCS "${CMAKE_CURRENT_BINARY_DIR}/${_base}")
+	set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/${_base}" PROPERTIES
+		COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/${_rel}\"")
+endforeach()
+execute_process(COMMAND "${WP_PYTHON3}" "${WP_ROOT_DIR}/opencv_compat/trim_cv_tu.py"
+	--spec "${_WP_CV_TRIM_SPEC}"
+	"${WP_OPENCV_DIR}/src/cv/cvcontours.cpp" "${CMAKE_CURRENT_BINARY_DIR}/cvcontours_trimmed.cpp"
+	RESULT_VARIABLE _wp_trim_rc)
+if(NOT _wp_trim_rc EQUAL 0)
+	message(FATAL_ERROR "trim_cv_tu.py failed on cvcontours.cpp")
+endif()
+
 set(WP_OPENCV_SOURCES
-	# Vendored pristine OpenCV 2.1.0
+	# Vendored pristine OpenCV 2.1.0 (untrimmed)
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtables.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvcolor.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxcopy.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarray.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvimgwarp.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvutils.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvrotcalipers.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvapprox.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvconvhull.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvderiv.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvaccum.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmorph.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvsmooth.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtemplmatch.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxtables.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvfilter.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmatchcontours.cpp
-	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatmul.cpp
+	# Vendored pristine OpenCV 2.1.0 (build-dir trimmed of Sony-stripped unused funcs)
+	${_WP_CV_TRIMMED_SRCS}
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
@@ -159,6 +236,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_canvas.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_fade.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/app_scene.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/avplayer/src/avplayer_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_icon_ball.cpp
@@ -201,7 +279,7 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c PROP
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/png.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
-	COMPILE_OPTIONS "-Os;-fno-stack-protector")
+	COMPILE_OPTIONS "-O2;-fno-stack-protector")
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
@@ -212,6 +290,8 @@ set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
 
 target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${CMAKE_CURRENT_BINARY_DIR}"
+	"${CMAKE_CURRENT_BINARY_DIR}/opencv_inc"
+	"${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv"
 	"${WP_ROOT_DIR}/prog/common/inc"
 	"${WP_ROOT_DIR}/prog/control/touch/inc"
 	"${WP_ROOT_DIR}/prog/graphics/inc"
@@ -245,7 +325,7 @@ target_compile_definitions(pd0_app_NPXS10007_eboot PRIVATE
 )
 
 set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
-	COMPILE_OPTIONS "-Xfastmath=1")
+	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxsystem.cpp\"")
@@ -265,58 +345,12 @@ set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_random.cpp PROPER
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/util/random.cpp\"")
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_saving.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/util/saving.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvthresh.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvmoments.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvshapedescr.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvimgwarp.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvimgwarp.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvcolor.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvcolor.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxarithm.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxconvert.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmathfuncs.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdrawing.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmatrix.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdatastructs.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdatastructs.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarray.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxarray.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvutils.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvutils.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvrotcalipers.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvrotcalipers.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvapprox.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvapprox.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvconvhull.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvconvhull.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvderiv.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvderiv.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvaccum.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvaccum.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmorph.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvmorph.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvsmooth.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvsmooth.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtemplmatch.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvtemplmatch.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdxt.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxstat.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvfilter.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvfilter.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmatchcontours.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvmatchcontours.cpp\"")
-set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatmul.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxmatmul.cpp\"")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
@@ -330,6 +364,12 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/main.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/survival/src/survival_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/slide/src/slide_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/tap_phase.cpp
 	PROPERTIES COMPILE_OPTIONS "-O3")
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend.cpp PROPERTIES

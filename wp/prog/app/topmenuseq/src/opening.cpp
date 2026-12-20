@@ -21,9 +21,9 @@ extern TouchSys g_touchSys;
 extern SndSys g_charaSndSysStorage;
 extern CharaInputState g_charaInputStateStorage;
 extern unsigned char g_charaDisplayStorage[];
-extern unsigned int g_reflectVprogId;
-extern unsigned int g_shadowFprogId;
-extern unsigned int g_reflectFprogId;
+unsigned int g_reflectVprogId;
+unsigned int g_shadowFprogId;
+unsigned int g_reflectFprogId;
 
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);

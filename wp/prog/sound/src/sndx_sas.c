@@ -116,7 +116,6 @@ static int sndxSasDefaultLockParam(void *rack, unsigned int id, void **outParam)
 { (void)rack; (void)id; (void)outParam; return -4; }
 static int sndxSasDefaultUnlockParam(void *rack, uint32_t token)
 { (void)rack; (void)token; return -4; }
-extern int sndxSasDefaultFlush(void *rack);
 static int sndxSasDefaultSendCmd(void *rack, const unsigned int *cmds, int count)
 { (void)rack; (void)cmds; (void)count; return -4; }
 static int sndxSasDefaultGetStates(void *sys, unsigned int paramId, void *outStates)
@@ -1143,7 +1142,7 @@ int sndxSasQueryConfigure(void *query, SndxSasObject *parent, const char *name,
 			obj->m_reset = vt->m_reset ? vt->m_reset : sndxSasDefaultReset;
 			obj->m_lockParam = vt->m_lockParam ? vt->m_lockParam : sndxSasDefaultLockParam;
 			obj->m_unlockParam = vt->m_unlockParam ? vt->m_unlockParam : sndxSasDefaultUnlockParam;
-			obj->m_opFlush = vt->m_opFlush ? vt->m_opFlush : (void *)sndxSasDefaultFlush;
+			obj->m_opFlush = vt->m_opFlush ? vt->m_opFlush : (void *)sndxSasDefaultUnlockParam;
 			obj->m_sendCmd = vt->m_sendCmd ? vt->m_sendCmd : sndxSasDefaultSendCmd;
 			obj->m_getStates = vt->m_getStates ? vt->m_getStates : sndxSasDefaultGetStates;
 			obj->m_prepare = sndxSasDefaultPrepare;
@@ -1296,12 +1295,6 @@ int sndxSasProcess(void *sasCore, void *buffer, int numGrains)
 		return -4;
 	sndxSasProcessInternal(core, buffer, numGrains);
 	return 0;
-}
-
-int sndxSasDefaultFlush(void *rack)
-{
-	(void)rack;
-	return -4;
 }
 
 /* 0x810a4eda */

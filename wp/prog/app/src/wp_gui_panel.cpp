@@ -4,7 +4,7 @@
 struct WpGuiReleaseQueue {
 	void push(void *handle);
 };
-extern WpGuiReleaseQueue *g_guiSceneContext;
+WpGuiReleaseQueue *g_guiSceneContext;
 
 extern WpGuiResource *wpGuiResourceFindPanel(const char *name, const char *alias);
 extern void wpGuiResourceReleasePanel(WpGuiResource *res);

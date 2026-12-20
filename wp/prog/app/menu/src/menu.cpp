@@ -17,10 +17,10 @@
 #define MENU_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/menu/src/menu.cpp"
 
 extern unsigned char g_shaderPatcherObject[];
-extern unsigned int g_menuTexVprogId;
-extern unsigned int g_menuTexFprogId;
-extern unsigned int g_menuColorVprogId;
-extern unsigned int g_menuColorFprogId;
+unsigned int g_menuTexVprogId;
+unsigned int g_menuTexFprogId;
+unsigned int g_menuColorVprogId;
+unsigned int g_menuColorFprogId;
 
 __attribute__((noinline)) void WpAppMenu::createShaders()
 {
@@ -154,11 +154,11 @@ void WpAppMenu::init(TouchSys *touchSys)
 	wpMenuActiveViewInit(&m_activeView, NULL);
 }
 
-extern int g_menuThemeId;
+int g_menuThemeId;
 extern void wpMenuEntryReset(WpMenuAppEntry *entry);
 extern int wpCharaPostActivityStatus(char *buffer, const char *text);
 extern SndSys g_charaSndSysStorage;
-extern unsigned char g_charaManagerStorage[];
+unsigned char g_charaManagerStorage[0x200];
 extern int wpCharaMotPlayByName(void *motCtrl, const char *name, int loop, int frame);
 extern int wpCharaMotIsPlaying(void *motCtrl);
 class WpCamera;
@@ -1194,12 +1194,12 @@ int WpMenuButtonWidget::update()
 	TouchSlot historySlot;
 	if (panel->getHistoryInRect(&historySlot, minX, minY, maxX, maxY, 0) != 0) {
 		if (m_argX != 12)
-			g_appMenu.deactivate();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 		return 1;
 	}
 	if (m_argX == 7 && g_charaCtrlSample.isTriggered(8u) != 0) {
 		if (m_argX != 12)
-			g_appMenu.deactivate();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 		return 1;
 	}
 	if (m_argX == 12)
@@ -1210,14 +1210,14 @@ int WpMenuButtonWidget::update()
 		hovering = 1;
 		m_isPressed = 1;
 		if (m_argX != 12)
-			g_appMenu.activateHover();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->activateHover();
 	}
 
 	TouchSlot *touches = NULL;
 	unsigned int touchCount = 0;
 	if (panel->getCurrentTouches(&touches, &touchCount) == 0) {
 		if (m_hoverState != 0) {
-			g_appMenu.deactivate();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 			m_isPressed = 0;
 			m_hoverState = 0;
 		}
@@ -1238,7 +1238,7 @@ int WpMenuButtonWidget::update()
 				m_scale = 1.0f;
 				if (m_argX != 12) {
 					m_hoverState = 0;
-					g_appMenu.setHoverCursor(m_x + m_slotOffsets[0].m_x,
+					reinterpret_cast<WpAppMenu *>(g_hintAppState)->setHoverCursor(m_x + m_slotOffsets[0].m_x,
 								 m_y + m_slotOffsets[0].m_y);
 				}
 				m_hoverState = 1;
@@ -1268,7 +1268,7 @@ int WpMenuButtonWidget::update()
 		    m_slotOffsets[3].m_y < h * -2.0f || m_slotOffsets[3].m_y > h * 2.0f) {
 			m_touchId = -1;
 			m_scale = 0.6f;
-			g_appMenu.deactivate();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 			m_isPressed = 0;
 			m_hoverState = 0;
 		}
@@ -1276,12 +1276,12 @@ int WpMenuButtonWidget::update()
 		m_touchId = -1;
 		m_scale = 0.6f;
 		if (hovering != 1)
-			g_appMenu.deactivate();
+			reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 		m_isPressed = 0;
 		m_hoverState = 0;
 	}
 	if (m_argX != 12)
-		g_appMenu.setHoverCursor(m_x + m_slotOffsets[0].m_x, m_y + m_slotOffsets[0].m_y);
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->setHoverCursor(m_x + m_slotOffsets[0].m_x, m_y + m_slotOffsets[0].m_y);
 	return 0;
 }
 
@@ -1389,7 +1389,7 @@ __attribute__((noinline)) void WpMenuButtonWidget::setFadeOutAlpha(int frames)
 	m_pulseOffset = 0.0f;
 	m_pulseCount = 0.0f;
 	m_pulseTimer = 0.0f;
-	g_appMenu.deactivate();
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->deactivate();
 	m_isPressed = 0;
 }
 
@@ -1809,17 +1809,6 @@ void WpMenuDigitBank::draw(GxmCmdBuffer *cmd, int sizeMode, int format,
 	default:
 		break;
 	}
-}
-
-WpMenuDigitBank::~WpMenuDigitBank()
-{
-	release();
-	for (int i = 1; i >= 0; --i)
-		wpCharaDisplayAuxReleaseSlot(&m_extraB[i].m_slot);
-	for (int i = 1; i >= 0; --i)
-		wpCharaDisplayAuxReleaseSlot(&m_extraA[i].m_slot);
-	for (int i = 19; i >= 0; --i)
-		wpCharaDisplayAuxReleaseSlot(&m_digits[i].m_slot);
 }
 
 int WpMenuCounterWidget::update()
@@ -2793,9 +2782,12 @@ struct WpMenuLocalePageTable {
 	WpMenuTextPage m_pages[14];
 };
 
-extern const WpMenuStripDesc g_menuStripTable[];
-extern const WpMenuLocalePageTable g_menuLocalePages[];
-extern const WpMenuSlideCoordGroup g_menuSlideIconCoords[][4];
+const WpMenuStripDesc g_menuStripTable[1] = { { 0 } };
+const WpMenuLocalePageTable g_menuLocalePages[1] = { { 0 } };
+const WpMenuSlideCoordGroup g_menuSlideIconCoords[1][4] = { { { 0 } } };
+char g_activityBuffer[0x400];
+WpMenuActivityStrings *g_menuActivityStrings[16];
+const char **g_menuLocalizedStrings[24];
 
 static const char *const g_wpNumberDigitTexNames[2][10] = {
 	{

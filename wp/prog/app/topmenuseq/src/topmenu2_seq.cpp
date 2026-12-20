@@ -19,17 +19,16 @@ extern CharaInputState g_charaInputStateStorage;
 extern CharaSavedataState g_charaSavedataState;
 extern CharaTrophyRequestState g_trophyDialogState;
 extern unsigned char g_charaDisplayStorage[];
-extern unsigned char g_charaCtrlState[];
 extern unsigned char g_hintAppState[];
-extern int g_topMenuBgmState;
+int g_topMenuBgmState;
 
 extern "C" {
 int sceSndxInstanceDoFade(int handle, float targetVolume, float duration);
 int sceSndxInstanceSetVolume(int handle, float volume);
 }
 
-extern int g_globeTypeIndex;
-extern int g_topMenuVisited;
+int g_globeTypeIndex;
+int g_topMenuVisited;
 static float s_alignTwistDeg;
 static WpVec4 s_iconBasePositions[CTopMenu2Seq::ICON_NUM];
 
@@ -60,7 +59,7 @@ extern "C" int wpCharaTrophyRequest(void *state, int trophyId);
 struct CharaCtrlSample {
 	unsigned int isTriggered(unsigned int mask) const;
 };
-extern CharaCtrlSample g_charaCtrlSample;
+CharaCtrlSample g_charaCtrlSample;
 extern int wpRaySphereIntersect(WpVec4 *out, const WpVec4 *center, WpVec4 *dir,
 				const WpVec4 *origin, float radius);
 

@@ -27,7 +27,7 @@ extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_charaRenderContext[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaBgmState[];
-extern unsigned char g_survivalActiveFlag;
+unsigned char g_survivalActiveFlag;
 
 static SceGxmVertexProgram *s_survivalVertProg = NULL;
 static SceGxmFragmentProgram *s_survivalFragProg = NULL;
@@ -107,11 +107,11 @@ extern void wpCharaRenderStageShadow(void *stage);
 extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern void wpCharaDrawSprite2D(WpSprite2D *sprite, GxmCmdBuffer *cmd);
 
-extern unsigned int g_survivalVertShaderId;
-extern unsigned int g_survivalFragShaderId;
-extern unsigned char g_survivalVertShaderProg[];
-extern unsigned char g_survivalFragShaderProg[];
-extern float g_survivalStageWidth;
+unsigned int g_survivalVertShaderId;
+unsigned int g_survivalFragShaderId;
+unsigned char g_survivalVertShaderProg[0x100];
+unsigned char g_survivalFragShaderProg[0x100];
+float g_survivalStageWidth;
 extern float g_survivalLevelDurations[];
 
 /* 0x8104a468 */
@@ -257,13 +257,22 @@ int CSurvivalSeq::isFinished()
 	return 0;
 }
 
+extern void *wpCharaFindAnimation(WpModelDefineList *list, const char *name);
+extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
+
 void CSurvivalSeq::loadResources(WpModelDefineList *models, std::vector<const char *> *names)
 {
-	(void)models;
-	if (names->size() < 13)
-		names->resize(13, NULL);
-	else if (names->size() > 13)
-		names->resize(13);
+	names->resize(13);
+	for (unsigned int i = 0; i < 13; ++i) {
+		(*names)[i] = NULL;
+		if (g_survivalPictomanAnims[i].m_name != NULL) {
+			(*names)[i] = reinterpret_cast<const char *>(
+				wpCharaFindAnimation(models, g_survivalPictomanAnims[i].m_name));
+			if ((*names)[i] == NULL)
+				printf("[warning] psinfo_setup() %s unfound\n",
+				       g_survivalPictomanAnims[i].m_name);
+		}
+	}
 }
 
 void CSurvivalSeq::initStage()
@@ -477,15 +486,6 @@ void CSurvivalSeq::onPause()
 	}
 	wpCharaReleaseResourceDir("survival");
 	g_survivalActiveFlag = 0;
-}
-
-void CSurvivalSeq::updateCameraFromPictoman()
-{
-	if (m_pictoman != NULL) {
-		float32x4_t pmMat[3];
-		reinterpret_cast<const CSurvivalInputState *>(m_pictoman->m_input)->toMatrix(pmMat);
-		updateLightPos(pmMat);
-	}
 }
 
 WpAppSceneBase *CSurvivalSeq::update()
@@ -967,10 +967,10 @@ extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys,
 						   void *defs, int kind);
 extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
-extern unsigned char g_charaBgmStartedFlag;
+unsigned char g_charaBgmStartedFlag;
 extern float wpDegToRad(float deg);
-extern TouchSys g_charaTouchSys;
-extern unsigned char g_charaTrophyStorage[];
+extern TouchSys g_touchSys;
+extern unsigned char g_trophyDialogState[];
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void wpModelPoseApplyWorldMatrices(WpModelPose *pose, const sce::Vectormath::Simd::Aos::Matrix4 *worldMatrices);
@@ -1010,7 +1010,7 @@ static inline void pictomanTriggerMiss(CSurvivalPictoman *pm)
 	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
 	seq->m_phase = 6;
 	if (seq->m_scoreVal >= 500u)
-		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_charaTrophyStorage)), 10);
+		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_trophyDialogState)), 10);
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 	menu->startApp("bb_result");
 	wpMenuSetResultTime(menu, 4, seq->m_scoreVal);
@@ -1366,8 +1366,8 @@ static inline void resetPictomanForRetry(CSurvivalPictoman *pm)
 /* 0x8102575e */
 void CSurvivalSeq::updateInput()
 {
-	g_charaTouchSys.update();
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	g_touchSys.update();
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	uint32_t touchCount = *reinterpret_cast<const uint32_t *>(
 		reinterpret_cast<const uint8_t *>(panel) + 0x1AC);
 	if (m_phase <= 2 || m_phase == 8 || m_phase == 3 || m_phase == 4)

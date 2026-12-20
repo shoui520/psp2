@@ -3,4 +3,4 @@
 #define try if (1)
 #define catch(...) else if (0)
 #define throw
-#include "../../../contrib/opencv-2.1.0/src/cv/cvcontours.cpp"
+#include "cvcontours_trimmed.cpp"

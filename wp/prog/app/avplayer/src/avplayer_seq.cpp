@@ -20,12 +20,13 @@
 #define AVPLAYER_SEQ_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/avplayer/src/avplayer_seq.cpp"
 
 extern SceUID g_charaOpenedFileHandle;
-extern SceAvPlayerHandle g_avPlayerHandle;
+SceAvPlayerHandle g_avPlayerHandle;
 extern TouchSys g_touchSys;
 extern unsigned char g_charaDisplayStorage[];
-extern unsigned char g_charaCtrlState[];
-extern unsigned int g_avPlayerVprogId;
-extern unsigned int g_avPlayerFprogId;
+struct CharaCtrlSample;
+extern CharaCtrlSample g_charaCtrlSample;
+unsigned int g_avPlayerVprogId;
+unsigned int g_avPlayerFprogId;
 
 extern void *wpCharaAllocateAlignedHeap4(unsigned int unused, unsigned int align, unsigned int size);
 extern void wpCharaFreeHeapObject(unsigned int unused, void *ptr);
@@ -39,6 +40,7 @@ extern int wpCharaOutputBgm(const void *buf, uint32_t sampleRate, uint16_t chann
 struct CharaCtrlSample {
 	unsigned int isTriggered(unsigned int mask) const;
 };
+struct CharaCtrlSample;
 extern CharaCtrlSample g_charaCtrlSample;
 
 static SceGxmVertexProgram *s_avPlayerVertexProgram = NULL;

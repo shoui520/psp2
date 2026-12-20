@@ -21,14 +21,14 @@
 extern TouchSys g_touchSys;
 extern SndSys g_charaSndSysStorage;
 extern unsigned char g_charaDisplayStorage[];
-extern unsigned char g_charaRenderContext[];
-extern unsigned char g_hintAppState[];
-extern unsigned char g_charaBgmState[];
-extern unsigned char g_trophyDialogState[];
-extern unsigned char g_slideFlagA;
-extern unsigned char g_slideFlagB;
-extern unsigned char g_slidePlayActive;
-extern int g_slideStateCounter;
+unsigned char g_charaRenderContext[0x100];
+unsigned char g_hintAppState[0x2000];
+unsigned char g_charaBgmState[0x100];
+unsigned char g_trophyDialogState[0x400];
+unsigned char g_slideFlagA;
+unsigned char g_slideFlagB;
+unsigned char g_slidePlayActive;
+int g_slideStateCounter;
 
 extern "C" int sceScreenShotEnable(void);
 extern "C" int sceScreenShotDisable(void);
@@ -45,7 +45,7 @@ int g_slideCameraThreadQuit = 0;
 int g_slideCameraMode = 0;
 int g_slideFrameTick = 0;
 int g_slideSavedTick = 0;
-extern unsigned char g_charaCtrlSampleStorage[];
+extern CharaCtrlSample g_charaCtrlSample;
 
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
@@ -234,7 +234,7 @@ __attribute__((noinline)) CSlidePuzzleBoard::CSlidePuzzleBoard()
 {
 }
 
-__attribute__((noinline)) static void
+static inline void
 wpSlideVectorResize48(std::vector<CSlideStateBase *> &history)
 {
 	history.resize(48, NULL);
@@ -749,6 +749,7 @@ static inline float slideFlipComputeAngle(const CSlideFlipAnim *anim, const Char
 }
 
 /* 0x8100f660 */
+__attribute__((noinline))
 CSlideFlipAnim::CSlideFlipAnim(int axis, float duration, float delayStep)
 	: m_axis(axis)
 	, m_duration(duration)
@@ -761,7 +762,7 @@ CSlideFlipAnim::CSlideFlipAnim(int axis, float duration, float delayStep)
 /* 0x8100f690 */
 CSlideFlipAnim::~CSlideFlipAnim()
 {
-	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_ownedTargets.begin();
 	     it != m_ownedTargets.end(); ++it) {
 		CSlideFlipTarget *target = reinterpret_cast<CSlideFlipTarget *>(*it);
 		target->onFinish();
@@ -812,40 +813,43 @@ int CSlideFlipAnim::update(float dt)
 
 	m_elapsed += dt;
 
-	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_ownedTargets.begin();
 	     it != m_ownedTargets.end(); ++it) {
-		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
-		slideFlipApplyEuler(this, *it, angle);
+		CharaObject *obj = reinterpret_cast<CharaObject *>(*it);
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, obj), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, obj, angle);
 	}
-	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_ownedTargets.begin();
 	     it != m_ownedTargets.end(); ++it) {
-		reinterpret_cast<CSlideFlipTarget *>(*it)->step(0.0f, 0);
+		(*it)->step(0.0f, 0);
 	}
 
-	for (std::vector<CharaObject *>::iterator it = m_groupA.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupA.begin();
 	     it != m_groupA.end(); ++it) {
-		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
-		slideFlipApplyEuler(this, *it, angle);
+		CharaObject *obj = reinterpret_cast<CharaObject *>(*it);
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, obj), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, obj, angle);
 	}
-	for (std::vector<CharaObject *>::iterator it = m_groupA.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupA.begin();
 	     it != m_groupA.end(); ++it) {
-		reinterpret_cast<CSlideFlipTarget *>(*it)->step(0.0f, 0);
+		(*it)->step(0.0f, 0);
 	}
 
-	for (std::vector<CharaObject *>::iterator it = m_groupB.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupB.begin();
 	     it != m_groupB.end(); ++it) {
-		applyFlipB(*it);
+		applyFlipB(reinterpret_cast<CharaObject *>(*it));
 	}
 
-	for (std::vector<CharaObject *>::iterator it = m_groupC.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupC.begin();
 	     it != m_groupC.end(); ++it) {
-		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
-		slideFlipApplyEuler(this, *it, angle);
+		CharaObject *obj = reinterpret_cast<CharaObject *>(*it);
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, obj), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, obj, angle);
 	}
 
-	for (std::vector<CharaObject *>::iterator it = m_groupD.begin();
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupD.begin();
 	     it != m_groupD.end(); ++it) {
-		applyFlipD(*it);
+		applyFlipD(reinterpret_cast<CharaObject *>(*it));
 	}
 	return 0;
 }
@@ -853,21 +857,21 @@ int CSlideFlipAnim::update(float dt)
 /* 0x8100fc04 */
 __attribute__((noinline)) void CSlideFlipAnim::addOwned(CSlideFlipTarget *target)
 {
-	m_ownedTargets.push_back(reinterpret_cast<CharaObject *>(target));
+	m_ownedTargets.push_back(target);
 }
 
 /* 0x8100fc4e */
 __attribute__((noinline)) void CSlideFlipAnim::addGroupA(CharaObject *obj)
 {
 	if (obj->m_initialized != 0)
-		m_groupA.push_back(obj);
+		m_groupA.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 }
 
 /* 0x8100fca0 */
 __attribute__((noinline)) void CSlideFlipAnim::addGroupB(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
-		m_groupB.push_back(obj);
+		m_groupB.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 270.0f);
 		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
 	}
@@ -877,7 +881,7 @@ __attribute__((noinline)) void CSlideFlipAnim::addGroupB(CharaObject *obj)
 __attribute__((noinline)) void CSlideFlipAnim::addGroupC(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
-		m_groupC.push_back(obj);
+		m_groupC.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 0.0f);
 		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
 	}
@@ -887,7 +891,7 @@ __attribute__((noinline)) void CSlideFlipAnim::addGroupC(CharaObject *obj)
 __attribute__((noinline)) void CSlideFlipAnim::addGroupD(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
-		m_groupD.push_back(obj);
+		m_groupD.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 0.0f);
 		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
 	}
@@ -1240,7 +1244,7 @@ int CSlideStateTitle::update()
 		break;
 	case 3: {
 		const CharaCtrlSample *ctrl =
-			reinterpret_cast<const CharaCtrlSample *>(g_charaCtrlSampleStorage);
+			reinterpret_cast<const CharaCtrlSample *>(&g_charaCtrlSample);
 		if (!ctrl->isHeld(0x10000u) &&
 		    (m_effectPhoto->m_activeFlag != 0 || ctrl->isTriggered(0x200u)) &&
 		    m_seq->m_flipAnim == NULL) {
@@ -1566,12 +1570,12 @@ void CSlideStatePlay::render()
 	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectBack));
 	if (m_holder != NULL) {
 		if (m_holder->m_flipAnim != NULL) {
-			for (std::vector<CharaObject *>::iterator it =
+			for (std::vector<CSlideFlipTarget *>::iterator it =
 				     m_holder->m_flipAnim->m_groupA.begin();
 			     it != m_holder->m_flipAnim->m_groupA.end(); ++it) {
 				wpCharaQueueObj(*it, 0, 0);
 			}
-			for (std::vector<CharaObject *>::iterator it =
+			for (std::vector<CSlideFlipTarget *>::iterator it =
 				     m_holder->m_flipAnim->m_groupB.begin();
 			     it != m_holder->m_flipAnim->m_groupB.end(); ++it) {
 				wpCharaQueueObj(*it, 0, 0);
@@ -1729,6 +1733,7 @@ wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, unsigned int row, unsigned 
 }
 
 /* 0x81012fba */
+__attribute__((noinline))
 void CSlideBoardHolder::build(bool flipA, bool flipB)
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_seq->m_stage);

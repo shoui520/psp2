@@ -16,7 +16,7 @@
 
 class BxVFont;
 static BxVFont *bxVFontNewEngine(void *mem, const void *params);
-extern WpGuiFontProxyBase *g_ultAlloc;
+WpGuiFontProxyBase *g_ultAlloc;
 static void *g_ultPoolWorkArea;
 static SceUltWaitingQueueResourcePool g_ultPool;
 

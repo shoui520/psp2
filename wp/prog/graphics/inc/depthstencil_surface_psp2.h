@@ -7,6 +7,7 @@ class DepthStencilSurfacePsp2 : public SurfacePsp2 {
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
 public:
+	DepthStencilSurfacePsp2() { DepthStencilSurfacePsp2::clear(); }
 	~DepthStencilSurfacePsp2();
 
 	SurfacePsp2 *clear();

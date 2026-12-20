@@ -84,6 +84,7 @@ class SurfacePsp2 {
 public:
 	friend class ColorDisplayBuffersPsp2;
 	friend int wpCommonDialogUpdateCallback(void);
+	SurfacePsp2() { SurfacePsp2::clear(); }
 	virtual SurfacePsp2 *clear() __attribute__((noinline));
 	virtual int initialize(unsigned int format, unsigned short width,
 			       unsigned short height, int heapKind, unsigned int align) = 0;
@@ -113,6 +114,7 @@ public:
 	friend int wpCommonDialogUpdateCallback(void);
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
+	ColorSurfacePsp2() { ColorSurfacePsp2::clear(); }
 	~ColorSurfacePsp2();
 
 	SurfacePsp2 *clear();

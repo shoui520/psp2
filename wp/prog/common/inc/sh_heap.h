@@ -84,6 +84,15 @@ struct ShHeapDesc {
 	char mName[8];
 };
 
+template <typename T>
+struct WpStaticSingleton {
+	static T &instance() { return s_instance; }
+	static T s_instance;
+};
+
+template <typename T>
+T WpStaticSingleton<T>::s_instance;
+
 extern ShHeapEntry g_wpHeaps[6];
 
 ShHeap **wpSetMainHeap(ShHeap *heap) __attribute__((noinline));

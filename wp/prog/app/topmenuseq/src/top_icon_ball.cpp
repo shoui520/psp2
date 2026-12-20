@@ -8,8 +8,8 @@
 #include "shd_patcher.h"
 #include "wp_camera.h"
 
-extern unsigned int g_iconTrailVprogId;
-extern unsigned int g_iconTrailFprogId;
+unsigned int g_iconTrailVprogId;
+unsigned int g_iconTrailFprogId;
 
 static SceGxmVertexProgram *s_trailVertexProgram = NULL;
 static SceGxmFragmentProgram *s_trailFragmentProgram = NULL;

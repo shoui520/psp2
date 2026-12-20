@@ -143,7 +143,16 @@ struct WpShaderParamDesc {
 
 class WpDrawContext {
 public:
-	WpDrawContext();
+	WpDrawContext()
+		: m_reserved(0),
+		  m_view(sce::Vectormath::Simd::Aos::Matrix4::identity()),
+		  m_proj(sce::Vectormath::Simd::Aos::Matrix4::identity()),
+		  m_cmdBuffer(NULL)
+	{
+		m_state[0] = 0;
+		m_state[1] = 0;
+		m_state[2] = 0;
+	}
 	virtual ~WpDrawContext();
 	virtual void writeTransformParam(void *base, const WpPosePart *part,
 					 const WpShaderParamDesc *desc);

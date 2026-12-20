@@ -34,6 +34,7 @@ extern void wpGuiMaterialFree(void *ptr);
 
 struct WpGuiMaterialBase {
 	virtual ~WpGuiMaterialBase() {}
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
 };
 
 struct WpGuiTexture : public WpGuiMaterialBase {

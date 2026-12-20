@@ -15,13 +15,13 @@
 #include "wp_fade.h"
 
 extern SndSys g_charaSndSysStorage;
-extern TouchSys g_charaTouchSys;
+extern TouchSys g_touchSys;
 extern unsigned char g_charaDisplayStorage[];
 extern CharaManagerStorage g_charaHeapManager;
 extern unsigned char g_charaBgmState[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_firstTouchFlickIntroDone;
-extern unsigned char g_charaTrophyStorage[];
+extern unsigned char g_trophyDialogState[];
 
 extern int wpCharaMotIsActive(void *motCtrl);
 extern void wpCharaMotApplyFrame(void *motCtrl, unsigned int frame);
@@ -143,7 +143,7 @@ int CFlickSticker::update()
 /* 0x8102eac0 */
 int CFlickSticker::handleTouch()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	if (m_state == 6 || m_state == 9)
 		return 0;
 
@@ -392,7 +392,7 @@ void CFlickCarousel::updateInertia()
 /* 0x8102f204 */
 int CFlickCarousel::handleTouch()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	if (panel->isTouchInRect(0, 500, 1920, 1000) == 0) {
 		if (m_touchHist[0] != -1) {
 			if (m_touchHist[1] != -1 &&
@@ -470,7 +470,7 @@ int CFlickCarousel::handleTouch()
 /* 0x8102f4ac */
 int CFirstTouchFlickState::pollStartTouch()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	TouchPanel *panel = g_touchSys.getPanel(0);
 	int started = 0;
 	TouchSlot *slots;
 	unsigned int count;
@@ -748,7 +748,7 @@ int CFirstTouchFlickState::update()
 			uint64_t ms = m_elapsedTime / 1000ULL;
 			*reinterpret_cast<uint64_t *>(ownerBase + 493712) = ms;
 			if (ms <= 20000ULL)
-				wpCharaTrophyRequest(wpTrophyDialogStateInit(g_charaTrophyStorage),
+				wpCharaTrophyRequest(wpTrophyDialogStateInit(g_trophyDialogState),
 						     4);
 		}
 		break;

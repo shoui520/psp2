@@ -449,7 +449,16 @@ struct WpMenuStripWidget : public WpMenuWidgetBase {
 };
 
 struct WpMenuDigitBank {
-	~WpMenuDigitBank();
+	~WpMenuDigitBank()
+	{
+		release();
+		for (int i = 1; i >= 0; --i)
+			wpCharaDisplayAuxReleaseSlot(&m_extraB[i].m_slot);
+		for (int i = 1; i >= 0; --i)
+			wpCharaDisplayAuxReleaseSlot(&m_extraA[i].m_slot);
+		for (int i = 19; i >= 0; --i)
+			wpCharaDisplayAuxReleaseSlot(&m_digits[i].m_slot);
+	}
 	void release();
 	void draw(GxmCmdBuffer *cmd, int sizeMode, int format, float x, float y, float scale,
 		  uint64_t value, unsigned int color);
@@ -704,5 +713,5 @@ public:
 extern WpMenuActivityStrings *g_menuActivityStrings[];
 extern const char **g_menuLocalizedStrings[];
 extern char g_activityBuffer[];
-extern WpAppMenu g_appMenu;
+extern unsigned char g_hintAppState[];
 void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);

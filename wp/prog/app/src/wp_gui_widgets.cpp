@@ -1410,10 +1410,7 @@ void *wpGuiOverlayInit(void *mem, void *talkScriptMap) __attribute__((noinline))
 void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
 int wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
 
-struct WpGuiSurfaceHolderBase {
-	virtual ~WpGuiSurfaceHolderBase() {}
-	static void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
-};
+typedef WpGuiMaterialBase WpGuiSurfaceHolderBase;
 
 struct WpGuiSurfaceHolder : public WpGuiSurfaceHolderBase {
 	uint8_t m_data[0x84];
@@ -2160,14 +2157,13 @@ int WpGuiHitCircle::contains(int x, int y)
 
 class WpGuiTouchListener : virtual public WpGuiGestureBase {
 public:
-	WpGuiTouchListener();
+	WpGuiTouchListener() : m_pressed(0) {}
 	virtual ~WpGuiTouchListener();
 	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
 
 	uint8_t m_pressed;
 };
 
-__attribute__((noinline)) WpGuiTouchListener::WpGuiTouchListener() : m_pressed(0) {}
 WpGuiTouchListener::~WpGuiTouchListener() {}
 void WpGuiTouchListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
 {
@@ -2192,14 +2188,13 @@ void WpGuiTouchListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *e
 
 class WpGuiHoverListener : virtual public WpGuiGestureBase {
 public:
-	WpGuiHoverListener();
+	WpGuiHoverListener() : m_pressed(0) {}
 	virtual ~WpGuiHoverListener();
 	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
 
 	uint8_t m_pressed;
 };
 
-__attribute__((noinline)) WpGuiHoverListener::WpGuiHoverListener() : m_pressed(0) {}
 WpGuiHoverListener::~WpGuiHoverListener() {}
 void WpGuiHoverListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
 {
@@ -2399,14 +2394,7 @@ void WpGuiRectFlickWidget::update()
 	}
 }
 
-class WpGuiWidgetIface {
-public:
-	virtual ~WpGuiWidgetIface();
-};
-
-WpGuiWidgetIface::~WpGuiWidgetIface() {}
-
-class WpGuiRectTouchWidget : public WpGuiWidgetIface, public virtual WpGuiTouchListener, public virtual WpGuiHitRect {
+class WpGuiRectTouchWidget : public virtual WpGuiTouchListener, public virtual WpGuiHitRect {
 public:
 	__attribute__((noinline)) WpGuiRectTouchWidget(const char *name, int x, int y, int w, int h)
 		: WpGuiHitRect(static_cast<int16_t>(x), static_cast<int16_t>(y),
@@ -2419,7 +2407,7 @@ public:
 
 WpGuiRectTouchWidget::~WpGuiRectTouchWidget() {}
 
-class WpGuiCircleHoverWidget : public WpGuiWidgetIface, public virtual WpGuiHoverListener, public virtual WpGuiHitCircle {
+class WpGuiCircleHoverWidget : public virtual WpGuiHoverListener, public virtual WpGuiHitCircle {
 public:
 	__attribute__((noinline)) WpGuiCircleHoverWidget(const char *name, int cx, int cy, int r)
 		: WpGuiHitCircle(static_cast<int16_t>(cx), static_cast<int16_t>(cy), static_cast<int16_t>(r))
@@ -4840,14 +4828,20 @@ void wpGuiDestroyFontReleaseQueue(void *queuePtr, WpMemAllocator *alloc, int fla
 
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> >
 	WpGuiTalkKey;
-typedef std::map<WpGuiTalkKey, void *, std::less<WpGuiTalkKey>,
-		 WpGuiAllocator<std::pair<const WpGuiTalkKey, void *> > >
-	WpGuiTalkMap;
+struct WpGuiTalkScriptSelector {
+	int (*m_select)(void *user);
+	void *m_user;
+};
+
+typedef std::map<WpGuiTalkKey, WpGuiTalkScriptSelector,
+		 std::less<WpGuiTalkKey>,
+		 WpGuiAllocator<std::pair<const WpGuiTalkKey, WpGuiTalkScriptSelector> > >
+	WpGuiTalkSelectorMap;
 
 struct WpGuiTalkScriptMapFields {
 	void *m_owner;
 	uint32_t m_flags;
-	WpGuiTalkMap m_map;
+	WpGuiTalkSelectorMap m_map;
 
 	WpGuiTalkScriptMapFields() : m_owner(NULL), m_flags(1), m_map() {}
 	~WpGuiTalkScriptMapFields() {}
@@ -5998,10 +5992,7 @@ void wpSceneNodeDetach(WpGuiNode *nodePtr)
 		wpGuiNodeSetParent(node->m_children[i], NULL);
 }
 
-struct WpGuiLayerBase {
-	virtual ~WpGuiLayerBase() {}
-	static void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
-};
+typedef WpGuiMaterialBase WpGuiLayerBase;
 
 struct WpGuiLayerListNode : public WpGuiLayerBase {
 	WpGuiLayerListNode *m_prev;
@@ -8794,28 +8785,11 @@ struct WpGuiTalkScriptEntry {
 	int m_pad;
 };
 
-struct WpGuiTalkScriptSelector {
-	int (*m_select)(void *user);
-	void *m_user;
-};
-
-typedef std::map<WpGuiWString, WpGuiTalkScriptSelector,
-		 std::less<WpGuiWString>,
-		 WpGuiAllocator<std::pair<const WpGuiWString, WpGuiTalkScriptSelector> > >
-	WpGuiTalkSelectorMap;
-
 struct WpGuiTalkScriptCtx {
 	WpGuiTalkScriptHeader *m_header;
 	uint32_t m_flags;
 	WpGuiTalkSelectorMap m_selectors;
 };
-
-/* 0x8114a7cc */
-__attribute__((noinline)) static WpGuiTalkSelectorMap::iterator
-wpGuiTalkSelectorErase(WpGuiTalkSelectorMap &map, WpGuiTalkSelectorMap::iterator it)
-{
-	return map.erase(it);
-}
 
 /* 0x8106a966 */
 __attribute__((noinline)) void wpGuiOverlayRegisterTag(
@@ -8829,7 +8803,7 @@ __attribute__((noinline)) void wpGuiOverlayRegisterTag(
 			it->second.m_select = reinterpret_cast<int (*)(void *)>(cb);
 			it->second.m_user = user;
 		} else {
-			wpGuiTalkSelectorErase(ctx->m_selectors, it);
+			ctx->m_selectors.erase(it);
 		}
 	} else if (cb != NULL) {
 		WpGuiTalkScriptSelector sel;
@@ -12594,6 +12568,12 @@ struct WpHelloFaceCandidate {
 	float m_score;
 	uint32_t m_flags;
 
+	WpHelloFaceCandidate &operator=(const WpHelloFaceCandidate &other)
+	{
+		wpHelloFaceVecMoveElem(this, const_cast<WpHelloFaceCandidate *>(&other));
+		return *this;
+	}
+
 	bool operator<(const WpHelloFaceCandidate &other) const
 	{
 		return m_score < other.m_score;
@@ -13468,7 +13448,8 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 	cv::flann::KMeansIndexParams searchKmParams(8, 11, 2, 0.2f);
 	cv::flann::Index flannIndex(*reinterpret_cast<const cv::Mat *>(&centers), searchKmParams);
 
-	std::vector<uint8_t> centerRgb(static_cast<size_t>(numClusters) * 3u);
+	std::vector<uint8_t> centerRgb;
+	centerRgb.resize(static_cast<size_t>(numClusters) * 3u);
 	for (int i = 0; i < numClusters; ++i) {
 		const float *centerRow = reinterpret_cast<const float *>(centers.m_data + centers.m_step * i);
 		centerRgb[static_cast<size_t>(i) * 3u + 0u] = wpHelloFaceClampU8(centerRow[0] * 255.0f);
@@ -13497,7 +13478,8 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 			     1, searchParams);
 
 	std::vector<int> lutLabel(4096);
-	std::vector<uint8_t> lutColor(4096u * 3u);
+	std::vector<uint8_t> lutColor;
+	lutColor.resize(4096u * 3u);
 	for (int idx = 0; idx < 4096; ++idx) {
 		int lbl = *reinterpret_cast<const int *>(nnIndices.m_data + nnIndices.m_step * idx);
 		lutLabel[static_cast<size_t>(idx)] = lbl;
@@ -13638,10 +13620,10 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 }
 
 void wpHelloFaceMatchEyes(const int *detector, const std::vector<WpHelloFacePart> &parts,
-			  const int *modePtr, std::vector<WpHelloFaceEyePair> *outPairs) __attribute__((noinline));
+			  const int *modePtr, std::vector<WpHelloFaceEyePair> &outPairs) __attribute__((noinline));
 void wpHelloFaceFindMouths(const int *detector, const std::vector<WpHelloFacePart> &parts,
-			   int eyeIdxA, int eyeIdxB, float eyeScore,
-			   const int *modePtr, std::vector<WpHelloFaceMouthScore> *outMouths) __attribute__((noinline));
+			   int eyeAIdx, int eyeBIdx, float eyeScore,
+			   const int *modePtr, std::vector<WpHelloFaceMouthScore> &outMouths) __attribute__((noinline));
 void wpHelloFaceDeduplicateBlobs(std::vector<WpHelloFacePart> &parts, float invScale) __attribute__((noinline));
 
 /* 0x8107937c */
@@ -13731,7 +13713,7 @@ int wpHelloFaceDetectRaw(void *handle, const void *matPtr, const int *modePtr, v
 		if (!parts.empty()) {
 			wpHelloFaceDeduplicateBlobs(parts, dedupScale);
 			eyePairs.clear();
-			wpHelloFaceMatchEyes(reinterpret_cast<const int *>(detector), parts, modePtr, &eyePairs);
+			wpHelloFaceMatchEyes(reinterpret_cast<const int *>(detector), parts, modePtr, eyePairs);
 			if (!eyePairs.empty()) {
 				std::sort(eyePairs.begin(), eyePairs.end());
 				if (eyePairs[0].m_score < 0.3f)
@@ -13754,7 +13736,7 @@ int wpHelloFaceDetectRaw(void *handle, const void *matPtr, const int *modePtr, v
 		mouths.clear();
 		wpHelloFaceFindMouths(reinterpret_cast<const int *>(detector),
 				      parts, pair.m_idxA, pair.m_idxB, pair.m_score,
-				      modePtr, &mouths);
+				      modePtr, mouths);
 		int mouthCount = static_cast<int>(mouths.size());
 		if (mouthCount <= 0) {
 			status = 5;
@@ -14334,3 +14316,134 @@ int wpGuiFaceDetectorRun(const int *modePtr)
 	wpGuiCvMatRelease(&grayMat);
 	return 0;
 }
+
+/* =========================================================================
+ * Module globals owned by wp_gui_widgets.cpp (125 symbols)
+ * ========================================================================= */
+void *g_1dotWhiteTex;
+uint8_t g_defaultLightNode[0x100];
+uint8_t g_defaultSurfaceA[0x100];
+uint8_t g_defaultSurfaceB[0x100];
+void *g_defaultTexA;
+void *g_defaultTexB;
+void *g_drawQueueA[512];
+int g_drawQueueACount;
+void *g_drawQueueB[512];
+int g_drawQueueBCount;
+uint16_t *g_fsQuadIndices;
+void *g_fsQuadVerts;
+uint16_t *g_fsTriIndices;
+void *g_fsTriVerts;
+uint32x4_t g_guiAbsMask = { 0x7FFFFFFFu, 0x7FFFFFFFu, 0x7FFFFFFFu, 0x7FFFFFFFu };
+void *g_guiActiveRenderBuffer;
+WpGuiApp *g_guiApp;
+WpGuiAllocatorBase *g_guiAuxObjA;
+WpGuiAllocatorBase *g_guiAuxObjB;
+WpGuiSurfaceHolderFields g_guiAuxSurfaceA;
+WpGuiSurfaceHolderFields g_guiAuxSurfaceB;
+int g_guiBackBufIndex;
+const uint32_t g_guiBatchConstA[36] = { 0 };
+const uint32_t g_guiBatchConstB[36] = { 0 };
+int g_guiBatchFlagA;
+int g_guiBatchFlagB;
+void *g_guiButtonParent;
+void *g_guiCtxFragmentMem;
+SceUID g_guiCtxFragmentUsseUid;
+void *g_guiCtxHostMem;
+void *g_guiCtxMemA;
+void *g_guiCtxMemB;
+void *g_guiCtxMemC;
+void *g_guiCtxMemD;
+void *g_guiCtxMemE;
+void *g_guiCtxVdmMem;
+void *g_guiCtxVertexMem;
+WpGuiCvAllocator g_guiCvAllocator;
+WpGuiCvMatHeader *g_guiCvSingleMat;
+WpMemAllocator *g_guiCvVecAllocator;
+const uint32_t g_guiDefaultMoodTable[6] = { 6u, 0u, 2u, 3u, 4u, 5u };
+uint32_t g_guiDefaultRenderParam;
+const WpGuiOverlayTalkProfile g_guiDefaultTalkProfile = {
+	"smile_open1", "Normal01", "Normal01", 0u, { 0 }, 0u, 0u, { 0 }
+};
+int g_guiDeltaMs;
+WpGuiDisplayBufEntry g_guiDisplayBufs[3];
+WpGuiSurfaceHolderFields g_guiDisplaySurfaces[3];
+uint8_t g_guiDisplaySurfacesA[0x100];
+uint8_t g_guiDisplaySurfacesB[0x100];
+SceGxmSyncObject *g_guiDisplaySyncs[3];
+void *g_guiFaceDetector;
+void *g_guiFinderOverlayPtr;
+void *g_guiFinderParent;
+SceUID g_guiFlipEventFlag;
+uint8_t g_guiFloatSoundHandle;
+WpGuiFontEngine *g_guiFontEngine;
+WpGuiFontProxyBase *g_guiFontProxy;
+WpGuiReleaseQueue *g_guiFontReleaseQueue;
+WpGuiFragProgCacheEntry g_guiFragProgCacheA[4096];
+WpGuiFragProgCacheEntry g_guiFragProgCacheB[4096];
+int16_t g_guiFragProgMap[4096];
+WpGuiFragProgCacheEntry *g_guiFragProgTable;
+uint32_t g_guiFrameCount;
+int g_guiFrameStep;
+int g_guiFrontBufIndex;
+float g_guiGaussSigma;
+float g_guiGaussValid;
+float g_guiGaussWeights[8];
+void *g_guiGfxMap;
+SceGxmContext *g_guiGxmContext;
+SceGxmContext *g_guiGxmContextSaved;
+SceGxmContext *g_guiGxmCtxOwned;
+SceUID g_guiGxmEventFlag;
+int g_guiGxmInitialized;
+void *g_guiGxmVramA;
+void *g_guiGxmVramB;
+void *g_guiGxmVramC;
+void *g_guiGxmVramD;
+uint16_t g_guiHourOfDay;
+uint32_t g_guiInputPresetTable[16];
+WpGuiClearableState *g_guiInputState;
+WpMemAllocator *g_guiLibAllocatorAlt;
+void *g_guiOverlayRenderCtx;
+WpGuiOverlaySlot g_guiOverlaySlots[6];
+uint8_t g_guiOverlaySoundState[0x100];
+WpGuiCameraPanel *g_guiPanelA;
+WpGuiAllocatorBase *g_guiPanelB;
+WpGuiCameraPanel *g_guiPanelC;
+WpGuiAllocatorBase *g_guiPanelD;
+void *g_guiPatcherMemA;
+void *g_guiPatcherMemB;
+void *g_guiPatcherMemC;
+int g_guiPendingBufIndex;
+uint8_t g_guiRenderBufA[0x100];
+uint8_t g_guiRenderBufB[0x100];
+WpGuiAllocatorBase *g_guiRenderLayerA;
+WpGuiAllocatorBase *g_guiRenderLayerB;
+WpGuiAllocatorBase *g_guiRenderLayerC;
+WpGuiAllocatorBase *g_guiRenderLayerD;
+uint32_t g_guiRunning;
+WpGuiShaderMap *g_guiShaderMap;
+SceGxmShaderPatcher *g_guiShaderPatcher;
+SceGxmShaderPatcher *g_guiShaderPatcherOwned;
+SceDateTime g_guiStartTime;
+void *g_guiTalkScript;
+void *g_guiTalkScriptMap;
+const WpGuiTalkSeEntry g_guiTalkSeTable[1] = { { NULL, NULL } };
+uint8_t g_guiTapSoundHandle;
+uint8_t g_guiTapSoundHandleB;
+void *g_guiTexMgrA;
+void *g_guiTexMgrB;
+void *g_guiTexMgrC;
+uint32_t g_guiTexMgrCtx;
+WpGuiAllocatorBase *g_guiTexPool;
+void *g_guiTextFilter;
+void *g_guiTextParent;
+uint32_t g_guiTextPreset;
+unsigned int g_guiVblankCount;
+WpGuiVertProgCacheEntry g_guiVertProgCache[1024];
+int g_guiVertProgMap[1024];
+WpGuiVertProgCacheEntry g_guiVertProgTable[1024];
+WpGuiAllocatorBase *g_guiVertexRing;
+void *g_helloFaceAlloc;
+void *g_helloFaceClassifier;
+uint8_t g_sndClose[0x10];
+uint8_t g_sndShutter[0x10];

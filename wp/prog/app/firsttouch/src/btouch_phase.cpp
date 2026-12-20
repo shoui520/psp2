@@ -18,7 +18,7 @@
 #include "wp_job_queue.h"
 
 extern SndSys g_charaSndSysStorage;
-extern TouchSys g_charaTouchSys;
+extern TouchSys g_touchSys;
 extern unsigned char g_charaBgmState[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaDisplayStorage[];
@@ -26,7 +26,7 @@ extern CharaManagerStorage g_charaHeapManager;
 extern unsigned char g_charaBackTouchReady;
 extern unsigned char g_charaBackTouchFlag;
 extern unsigned char g_firstTouchBackIntroDone;
-extern unsigned char g_charaTrophyStorage[];
+extern unsigned char g_trophyDialogState[];
 
 extern int wpCharaMotionPlayByName(void *motCtrl, const char *name, int loop, int flag);
 extern void wpCharaSubObjectReset(void *motCtrl);
@@ -536,7 +536,7 @@ int CFirstTouchBackState::onEnter()
 /* 0x81027df6 */
 int CFirstTouchBackState::pollBackTouch()
 {
-	TouchPanel *panel = g_charaTouchSys.getPanel(1);
+	TouchPanel *panel = g_touchSys.getPanel(1);
 	TouchSlot *slots = NULL;
 	unsigned int count = 0;
 	if (panel->getCurrentTouches(&slots, &count) != 0) {
@@ -960,7 +960,7 @@ int CFirstTouchBackState::update(float dt)
 			uint64_t ms = m_elapsedTime / 1000ULL;
 			*reinterpret_cast<uint64_t *>(ownerBase + 493720) = ms;
 			if (ms <= 20000ULL)
-				wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_charaTrophyStorage)),
+				wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_trophyDialogState)),
 						    5);
 		}
 		break;

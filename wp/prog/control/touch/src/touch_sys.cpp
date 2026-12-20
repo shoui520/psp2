@@ -1,5 +1,7 @@
 #include "touch_sys.h"
 
+TouchSys g_touchSys;
+
 #include <math.h>
 #include <string.h>
 

@@ -3,6 +3,8 @@
 #include "clear_obj.h"
 #include "depthstencil_surface_psp2.h"
 #include "display_buffers_psp2.h"
+#include "render_queue.h"
+#include "sh_heap.h"
 #include "model_resources.h"
 #include "shd_patcher.h"
 #include "surface_psp2.h"
@@ -35,31 +37,32 @@ struct WpFlickShaderCtx {
 	void *m_fpCache;
 };
 
-extern WpFlickShaderCtx *g_charaShaderContext;
+WpFlickShaderCtx *g_charaShaderContext;
 extern unsigned char g_charaDisplayStorage[];
 
-static __attribute__((noinline)) ColorSurfacePsp2 &flickMainColor()
+static ColorSurfacePsp2 s_flickMainColor;
+static ColorSurfacePsp2 s_flickBlurColors[4];
+static DepthStencilSurfacePsp2 s_flickDepthStencil;
+static WpVertexBuffer s_flickQuadVb;
+
+static inline ColorSurfacePsp2 &flickMainColor()
 {
-	static ColorSurfacePsp2 s_surface;
-	return s_surface;
+	return s_flickMainColor;
 }
 
-static __attribute__((noinline)) ColorSurfacePsp2 *flickBlurColors()
+static inline ColorSurfacePsp2 *flickBlurColors()
 {
-	static ColorSurfacePsp2 s_surfaces[4];
-	return s_surfaces;
+	return s_flickBlurColors;
 }
 
-static __attribute__((noinline)) DepthStencilSurfacePsp2 &flickDepthStencil()
+static inline DepthStencilSurfacePsp2 &flickDepthStencil()
 {
-	static DepthStencilSurfacePsp2 s_depth;
-	return s_depth;
+	return s_flickDepthStencil;
 }
 
-static __attribute__((noinline)) WpVertexBuffer &flickQuadVb()
+static inline WpVertexBuffer &flickQuadVb()
 {
-	static WpVertexBuffer s_vb;
-	return s_vb;
+	return s_flickQuadVb;
 }
 
 static CharaObject *g_flickStickerObjs[10];
@@ -274,6 +277,8 @@ void wpFlickRenderStage(GxmCmdBuffer *cmd, WpCamera *camera)
 {
 	ColorDisplayBuffersPsp2 *display =
 		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
+	(void)&WpStaticSingleton<WpUniformParams>::instance();
+	(void)&WpStaticSingleton<ShHeapEntry[6]>::instance();
 	display->endScene(0);
 
 	emitFlickDefaultUniform(cmd, &cmd->m_second, 76, 0.0f, g_flickBlurScaleH, 0.0f, 0.0f);
