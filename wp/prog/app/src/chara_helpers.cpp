@@ -344,6 +344,52 @@ void wpCharaSubObjectReset(void *subObject)
 	}
 }
 
+/* 0x8100485e */
+int wpCharaMotionPlayByName(void *subObject, const char *name, int repeatCount, int blendFrames)
+{
+	CharaSubObject *sub = static_cast<CharaSubObject *>(subObject);
+	CharaAnimPlayer *slot = NULL;
+	for (int i = 0; i < 24; i++) {
+		if (sub->m_players[i].m_channel == NULL) {
+			slot = &sub->m_players[i];
+			break;
+		}
+	}
+	if (slot == NULL) {
+		printf("CALL OVER\n");
+		return 0;
+	}
+
+	unsigned int found = 0;
+	for (; found < sub->m_nameCount; found++) {
+		if (strcmp(sub->m_names[found], name) == 0)
+			break;
+	}
+	if (found >= sub->m_nameCount) {
+		wpHeapLog("0", "d:/sce_prj/psp2/wp/prog/app/motctrl/src/motctrl.cpp", 711,
+			  "can't find motion. name:%s\n", name);
+		return 0;
+	}
+
+	slot->m_source = sub->m_motionData;
+	slot->m_channel = sub->m_dataPtrs[found];
+	slot->m_prevTime = 0.0f;
+	slot->m_step = 1.0f / 60.0f;
+	slot->m_repeatCount = repeatCount;
+	slot->m_finished = 0;
+
+	if (blendFrames < 0) {
+		slot->m_time = 0.0f;
+		sub->m_time = 0.0f;
+	} else {
+		float frames = static_cast<float>(blendFrames);
+		slot->m_time = (1.0f / 60.0f) * frames;
+		sub->m_time = sub->m_fallbackDt * frames;
+	}
+	sub->m_prevTime = 0.0f;
+	return 1;
+}
+
 void *wpCharaSubSetPair(void *subObject, unsigned int first, unsigned int second)
 {
 	CharaSubTrack *track = static_cast<CharaSubTrack *>(subObject);

@@ -3,7 +3,9 @@
 #include <stdint.h>
 #include <vector>
 
+#include "btouch_ring.h"
 #include "chara.h"
+#include "firsttouch_hand.h"
 #include "wp_camera.h"
 #include "wp_timer.h"
 
@@ -49,26 +51,17 @@ struct CBackTouchPatternFile {
 	CBackTouchPatternRecord m_records[1];
 };
 
-struct CBackTouchTarget {
-	uint8_t m_data[28];
-	int m_index;
-	uint8_t m_extra[8];
-	uint8_t m_active;
-	uint8_t m_tail[3];
-
-	float getPosY() const { return *reinterpret_cast<const float *>(&m_data[24]); }
-};
-
 struct CFirstTouchBackState {
 	int loadPatternData();
-	int onEnter();
-	void onPause();
+	virtual int onEnter();
+	virtual void onPause();
+	virtual int update(float dt);
+	virtual void render();
+	virtual void renderOverlay(GxmCmdBuffer *cmd);
 	int pollBackTouch();
 	void initRound(int roundIdx);
-	int update(float dt);
-	void renderOverlay(GxmCmdBuffer *cmd);
+	int updateIntro();
 
-	uint32_t m_vptr;
 	uint32_t m_owner;
 	WpCamera *m_camera;
 	CFirstTouchSeq *m_seq;
