@@ -1549,6 +1549,13 @@ int sndxInstanceSubsystemTerm(void)
 	return 0;
 }
 
+int sndxInstanceGetOwnerId(const int *ownerKey)
+{
+	if (ownerKey == NULL)
+		return -7;
+	return *ownerKey;
+}
+
 static int sndxEnterApi(void)
 {
 	int value;

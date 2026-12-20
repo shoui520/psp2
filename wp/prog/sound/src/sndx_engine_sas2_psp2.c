@@ -152,8 +152,9 @@ extern void sndxPerfUpdateA(int phase);
 extern void sndxPerfUpdateB(int phase);
 extern void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float elapsedSec);
 extern void sndxSasUnregisterLog(void *logFn);
-extern void sndxEngineLogPrint(const char *fmt, ...);
-extern void sndxEngineInfoLog(const char *fmt, ...);
+extern int sndxEngineWarnLog(int err, const char *file, int line, const char *fmt, ...);
+void sndxEngineInfoLog(const char *fmt, ...);
+void sndxEngineLogPrint(int level, int err, const char *msg);
 
 #define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
 
@@ -530,4 +531,25 @@ int sndxEngineSubsystemTerm(void)
 	sndxMemZero(g_sndxEngineCtx, 80);
 	g_sndxEngineCtx = NULL;
 	return 0;
+}
+
+void sndxEngineInfoLog(const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 4u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 4, 0, NULL, 0, fmt, args);
+	va_end(args);
+}
+
+void sndxEngineLogPrint(int level, int err, const char *msg)
+{
+	if (level == 0) {
+		sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 329, "as(%X):%s", err, msg);
+	} else if (level == 1) {
+		sndxEngineWarnLog(-1, SNDX_ENGINE_SOURCE_FILE, 332, "as(%X):%s", err, msg);
+	} else if (level == 2) {
+		sndxEngineInfoLog("as: %s", msg);
+	}
 }
