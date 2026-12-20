@@ -2169,3 +2169,246 @@ int sndxInstanceNotify(void *instPtr, unsigned int event, int argA, int argB, vo
 	}
 	return 0;
 }
+
+/* 0x8108ed98 */
+int sceSndxInstanceStart(int handle)
+{
+	struct {
+		int handle;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		ret = sndxInstanceCommand(args.handle, 0, NULL, 1, "Start");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceStart", "H",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108ee70 */
+int sceSndxInstanceStopCond(const unsigned int *cond, float fadeSec)
+{
+	struct {
+		const unsigned int *cond;
+		float fadeSec;
+	} args;
+	int ret;
+
+	args.cond = cond;
+	args.fadeSec = fadeSec;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[1];
+		cmdArgs[0] = fadeSec;
+		ret = sndxInstanceCommandList(args.cond, 1, cmdArgs, 0, "StopCond");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceStopCond", "P F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f03c */
+int sceSndxInstanceDoFade2(int handle, float startVolume, float targetVolume, float duration)
+{
+	struct {
+		int handle;
+		float startVolume;
+		float targetVolume;
+		float duration;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.startVolume = startVolume;
+	args.targetVolume = targetVolume;
+	args.duration = duration;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[3];
+		cmdArgs[0] = startVolume;
+		cmdArgs[1] = targetVolume;
+		cmdArgs[2] = duration;
+		ret = sndxInstanceCommand(args.handle, 6, cmdArgs, 1, "Fade2");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceDoFade2", "H F F F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f12c */
+int sceSndxInstanceDoFadeCond(const unsigned int *cond, float targetVolume, float duration)
+{
+	struct {
+		const unsigned int *cond;
+		float targetVolume;
+		float duration;
+	} args;
+	int ret;
+
+	args.cond = cond;
+	args.targetVolume = targetVolume;
+	args.duration = duration;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[3];
+		cmdArgs[0] = 0.0f;
+		cmdArgs[1] = targetVolume;
+		cmdArgs[2] = duration;
+		ret = sndxInstanceCommandList(args.cond, 5, cmdArgs, 1, NULL);
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceDoFadeCond", "P F F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f3de */
+int sceSndxInstanceSetPitch(int handle, float pitch)
+{
+	struct {
+		int handle;
+		float pitch;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.pitch = pitch;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[1];
+		cmdArgs[0] = pitch;
+		ret = sndxInstanceCommand(args.handle, 17, cmdArgs, 1, "SetPitch");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetPitch", "H F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f4ba */
+int sceSndxInstanceSetSpeed(int handle, float speed)
+{
+	struct {
+		int handle;
+		float speed;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.speed = speed;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[1];
+		cmdArgs[0] = speed;
+		ret = sndxInstanceCommand(args.handle, 18, cmdArgs, 1, "SetSpeed");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetSpeed", "H F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f750 */
+int sceSndxInstanceSetCallbackHandler(int handle, const void *cb, const void *userData)
+{
+	struct {
+		int handle;
+		const void *cb;
+		const void *userData;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.cb = cb;
+	args.userData = userData;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		const void *cmdArgs[2];
+		cmdArgs[0] = cb;
+		cmdArgs[1] = userData;
+		ret = sndxInstanceCommand(args.handle, 28, (const float *)cmdArgs, 1,
+					  "SetCallbackHandler");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetCallbackHandler", "H P P",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f830 */
+int sceSndxInstanceSetMidiCmCallbackRange(int handle, unsigned int start, unsigned int end)
+{
+	struct {
+		int handle;
+		unsigned int start;
+		unsigned int end;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.start = start;
+	args.end = end;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		unsigned int cmdArgs[2];
+		cmdArgs[0] = start;
+		cmdArgs[1] = end;
+		ret = sndxInstanceCommand(args.handle, 29, (const float *)cmdArgs, 1,
+					  "SetMidiCcCallbackRange");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetMidiCmCallbackRange", "H U U",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f910 */
+int sceSndxInstanceSetMidiCcCallbackRange(int handle, unsigned int start, unsigned int end)
+{
+	struct {
+		int handle;
+		unsigned int start;
+		unsigned int end;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.start = start;
+	args.end = end;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		unsigned int cmdArgs[2];
+		cmdArgs[0] = start;
+		cmdArgs[1] = end;
+		ret = sndxInstanceCommand(args.handle, 30, (const float *)cmdArgs, 1,
+					  "SetMidiCcCallbackRange");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetMidiCcCallbackRange", "H U U",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}

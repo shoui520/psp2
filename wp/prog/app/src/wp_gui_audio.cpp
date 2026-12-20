@@ -18,19 +18,19 @@ extern "C" int sceSndxInstancePlay(int handle, int toneIndex, int mode);
 extern "C" int sceSndxInstancePlayByName(int handle, const char *name, int mode);
 extern "C" int sceSndxInstanceSetVolume(int instanceHandle, float volume);
 extern "C" int sceSndxInstanceSetPan(int instanceHandle, float pan, float maxPan, float scale);
-extern "C" int sceSndxInstanceDoFade(int instanceHandle, int flags, float targetVol, float duration);
+extern "C" int sceSndxInstanceDoFade(int instanceHandle, float targetVol, float duration);
 extern "C" int sceSndxInstanceSetMasterVolume(float volume);
-extern "C" int wpSndxStopSound(int instanceHandle, int flags, float fadeSec);
+extern "C" int wpSndxStopSound(int instanceHandle, float fadeSec);
 extern "C" int wpSndxGetStatus(int instanceHandle);
-extern "C" int wpSndxInstanceSetVolumeRange(int instanceHandle, float minVol, float maxVol, float dist);
-extern "C" int wpSndxInstanceSetPitch(int instanceHandle, float pitch);
-extern "C" int wpSndxInstanceSetSpeed(int instanceHandle, float speed);
-extern "C" int wpSndxInstanceStart(int instanceHandle);
-extern "C" int wpSndxStopCond(const void *cond);
-extern "C" int wpSndxFadeCond(const void *cond, int flags, float targetVol, float duration);
-extern "C" int wpSndxSetParamA(int instanceHandle, int first, int second);
-extern "C" int wpSndxSetParamB(int instanceHandle, int first, int second);
-extern "C" int wpSndxSetParamC(int instanceHandle, int first, int second);
+extern "C" int sceSndxInstanceDoFade2(int instanceHandle, float startVol, float targetVol, float duration);
+extern "C" int sceSndxInstanceSetPitch(int instanceHandle, float pitch);
+extern "C" int sceSndxInstanceSetSpeed(int instanceHandle, float speed);
+extern "C" int sceSndxInstanceStart(int instanceHandle);
+extern "C" int sceSndxInstanceStopCond(const void *cond, float fadeSec);
+extern "C" int sceSndxInstanceDoFadeCond(const void *cond, float targetVol, float duration);
+extern "C" int sceSndxInstanceSetCallbackHandler(int instanceHandle, int first, int second);
+extern "C" int sceSndxInstanceSetMidiCmCallbackRange(int instanceHandle, int first, int second);
+extern "C" int sceSndxInstanceSetMidiCcCallbackRange(int instanceHandle, int first, int second);
 
 WpGuiSoundFileLoaderBase *g_guiSoundFileLoader;
 WpGuiSoundEngine *g_guiAudioEngine;
@@ -584,14 +584,14 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 		if (m_spatialMode != 0)
 			applySpatial(inst, pos, volume);
 		else if (range > 0.0f)
-			wpSndxInstanceSetVolumeRange(inst, 0.0f, volume, range);
+			sceSndxInstanceDoFade2(inst, 0.0f, volume, range);
 		else
 			sceSndxInstanceSetVolume(inst, volume);
 		if (pitch != 1.0f)
-			wpSndxInstanceSetPitch(inst, pitch);
+			sceSndxInstanceSetPitch(inst, pitch);
 		if (speed != 1.0f)
-			wpSndxInstanceSetSpeed(inst, speed);
-		wpSndxInstanceStart(inst);
+			sceSndxInstanceSetSpeed(inst, speed);
+		sceSndxInstanceStart(inst);
 		WpGuiSoundSlot *slot = m_freeList.m_head;
 		if (slot == NULL)
 			return -1;
@@ -613,7 +613,7 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 			: sceSndxInstancePlay(bank->m_resourceHandle, toneIndex, 3);
 		if (inst < 0)
 			return -1;
-		wpSndxInstanceStart(inst);
+		sceSndxInstanceStart(inst);
 		WpGuiSoundSlot *slot = m_freeList.m_head;
 		if (slot == NULL)
 			return -1;
@@ -657,7 +657,7 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 				wpGuiSoundListRemove(&m_activeList, slot);
 				wpGuiSoundListPushBack(&m_freeList, slot);
 			} else if ((status & 0x100) != 0 || (status & 1) == 0 || (status & 0x200) != 0) {
-				wpSndxStopSound(slot->m_instanceHandle, 0, 0.0f);
+				wpSndxStopSound(slot->m_instanceHandle, 0.0f);
 				wpGuiSoundListRemove(&m_activeList, slot);
 				wpGuiSoundListPushBack(&m_freeList, slot);
 			} else {
@@ -845,13 +845,13 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 	virtual int stopByName(const char *name)
 	{
 		WpGuiSoundSlot *s = findSlotByName(name);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxStopSound(s->m_instanceHandle, 0, 0.0f)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(wpSndxStopSound(s->m_instanceHandle, 0.0f)) >> 31) : 0;
 	}
 
 	virtual int stopById(int id)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxStopSound(s->m_instanceHandle, 0, 0.0f)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(wpSndxStopSound(s->m_instanceHandle, 0.0f)) >> 31) : 0;
 	}
 
 	virtual int stopBankByName(const char *bankName)
@@ -860,7 +860,7 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 		if (bank == NULL)
 			return 0;
 		uint32_t cond[5] = { 1, static_cast<uint32_t>(bank->m_resourceHandle), 0, 0, 0 };
-		return static_cast<unsigned int>(wpSndxStopCond(cond)) >> 31;
+		return static_cast<unsigned int>(sceSndxInstanceStopCond(cond, 0.0f)) >> 31;
 	}
 
 	virtual int stopBankById(int bankId)
@@ -869,13 +869,13 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 		if (bank == NULL)
 			return 0;
 		uint32_t cond[5] = { 1, static_cast<uint32_t>(bank->m_resourceHandle), 0, 0, 0 };
-		return static_cast<unsigned int>(wpSndxStopCond(cond)) >> 31;
+		return static_cast<unsigned int>(sceSndxInstanceStopCond(cond, 0.0f)) >> 31;
 	}
 
 	virtual int stopAll()
 	{
 		uint32_t cond[5] = { 1, 0, 0, 0, 0 };
-		return static_cast<unsigned int>(wpSndxStopCond(cond)) >> 31;
+		return static_cast<unsigned int>(sceSndxInstanceStopCond(cond, 0.0f)) >> 31;
 	}
 
 	virtual void setAttenuationScale(float scale)
@@ -911,19 +911,19 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 	virtual int fadeOutByName(const char *name, float duration)
 	{
 		WpGuiSoundSlot *s = findSlotByName(name);
-		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceDoFade(s->m_instanceHandle, 0, 0.0f, duration)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceDoFade(s->m_instanceHandle, 0.0f, duration)) >> 31) : 0;
 	}
 
 	virtual int fadeOutById(int id, float duration)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceDoFade(s->m_instanceHandle, 0, 0.0f, duration)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceDoFade(s->m_instanceHandle, 0.0f, duration)) >> 31) : 0;
 	}
 
 	virtual int fadeOutAll(float duration)
 	{
 		uint32_t cond[5] = { 1, 0, 0, 0, 0 };
-		return static_cast<unsigned int>(wpSndxFadeCond(cond, 0, 0.0f, duration)) >> 31;
+		return static_cast<unsigned int>(sceSndxInstanceDoFadeCond(cond, 0.0f, duration)) >> 31;
 	}
 
 	virtual int isPausedByName(const char *name)
@@ -971,43 +971,43 @@ struct WpGuiSoundEngineImpl : public WpGuiSoundEngine {
 	virtual int setPitchByName(const char *name, float pitch)
 	{
 		WpGuiSoundSlot *s = findSlotByName(name);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxInstanceSetPitch(s->m_instanceHandle, pitch)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetPitch(s->m_instanceHandle, pitch)) >> 31) : 0;
 	}
 
 	virtual int setPitchById(int id, float pitch)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxInstanceSetPitch(s->m_instanceHandle, pitch)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetPitch(s->m_instanceHandle, pitch)) >> 31) : 0;
 	}
 
 	virtual int setSpeedByName(const char *name, float speed)
 	{
 		WpGuiSoundSlot *s = findSlotByName(name);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxInstanceSetSpeed(s->m_instanceHandle, speed)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetSpeed(s->m_instanceHandle, speed)) >> 31) : 0;
 	}
 
 	virtual int setSpeedById(int id, float speed)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxInstanceSetSpeed(s->m_instanceHandle, speed)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetSpeed(s->m_instanceHandle, speed)) >> 31) : 0;
 	}
 
 	virtual int setParamA(int id, int a, int b)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxSetParamA(s->m_instanceHandle, a, b)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetCallbackHandler(s->m_instanceHandle, a, b)) >> 31) : 0;
 	}
 
 	virtual int setParamB(int id, int a, int b)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxSetParamB(s->m_instanceHandle, a, b)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetMidiCmCallbackRange(s->m_instanceHandle, a, b)) >> 31) : 0;
 	}
 
 	virtual int setParamC(int id, int a, int b)
 	{
 		WpGuiSoundSlot *s = findSlotById(id);
-		return s != NULL ? (static_cast<unsigned int>(wpSndxSetParamC(s->m_instanceHandle, a, b)) >> 31) : 0;
+		return s != NULL ? (static_cast<unsigned int>(sceSndxInstanceSetMidiCcCallbackRange(s->m_instanceHandle, a, b)) >> 31) : 0;
 	}
 
 	virtual int getBankInfo(int bankId, WpGuiSoundBankInfo *out)

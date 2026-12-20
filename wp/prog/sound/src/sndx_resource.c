@@ -1663,3 +1663,220 @@ int sndxResourceGetRefCount(int handle)
 
 	return ret;
 }
+
+extern void sndxResourceParseHeaderInfo(const void *base, void *outInfo);
+
+typedef struct SndxResourceHandleSlot {
+	uint32_t m_slotHeader[2];
+	uint32_t m_refCount;
+	uint32_t m_lockWord;
+	const void *m_base;
+	uint8_t m_mid[0x28 - 0x14];
+	const uint32_t *m_toneOffsets;
+	unsigned int m_toneCount;
+	uint8_t m_nameHead[0x50 - 0x30];
+	char m_name[0x100];
+	uint32_t m_attrA;
+	uint32_t m_attrB;
+} SndxResourceHandleSlot;
+
+typedef struct SxdToneOption {
+	uint8_t m_tag;
+	uint8_t m_optFlags;
+	int16_t m_skip;
+	uint32_t m_value;
+} SxdToneOption;
+
+typedef struct SxdToneEntry {
+	uint32_t m_flags;
+	uint8_t m_kind;
+	uint8_t m_entryAlign[3];
+	uint32_t m_metaOffset;
+	uint32_t m_nameOffset;
+	SxdToneOption m_firstOpt;
+} SxdToneEntry;
+
+typedef struct SndxResourceInfoOut {
+	const void *m_base;
+	const char *m_name;
+	uint32_t m_attrA;
+	uint32_t m_attrB;
+	uint32_t m_headerInfo[6];
+} SndxResourceInfoOut;
+
+typedef struct SndxResourceToneOut {
+	int m_handle;
+	const char *m_name;
+	const char *m_extraName;
+	uint8_t m_isLoop;
+	uint8_t m_isStream;
+	uint16_t m_toneFlags;
+	uint32_t m_kind;
+	unsigned int m_index;
+	uint32_t m_extraValue;
+} SndxResourceToneOut;
+
+/* 0x81098d1a */
+int sndxResourceGetInfo(int handle, void *outPtr)
+{
+	SndxResourceInfoOut *out = (SndxResourceInfoOut *)outPtr;
+	SndxResourceHandleSlot *res = NULL;
+	int ref, ret;
+	unsigned int cur, lockWord;
+
+	if (out != NULL)
+		sndxMemZero(out, 0x28u);
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref + 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	ret = sndxResourceLookupAndLock(handle, 0, NULL, (SndxResource **)&res);
+	if (ret >= 0) {
+		if (out != NULL) {
+			sndxResourceLock((SndxResource *)res);
+			out->m_base = res->m_base;
+			out->m_name = res->m_name;
+			out->m_attrA = res->m_attrA;
+			out->m_attrB = res->m_attrB;
+			sndxResourceParseHeaderInfo(res->m_base, out->m_headerInfo);
+			do {
+				lockWord = res->m_lockWord;
+				uint32_t next = lockWord - 1u;
+				if ((uint16_t)next == 0u)
+					next = 0u;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_lockWord);
+				} while (cur == lockWord &&
+					 __strex(next, (unsigned int *)&res->m_lockWord) != 0);
+			} while (cur != lockWord);
+		}
+		if (res != NULL) {
+			do {
+				lockWord = res->m_refCount;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_refCount);
+				} while (cur == lockWord &&
+					 __strex(lockWord - 1u, (unsigned int *)&res->m_refCount) != 0);
+			} while (cur != lockWord);
+		}
+		ret = 0;
+	}
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref - 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	return ret;
+}
+
+/* 0x81099182 */
+int sndxResourceGetToneInfo(int handle, unsigned int index, void *outPtr)
+{
+	SndxResourceToneOut *out = (SndxResourceToneOut *)outPtr;
+	SndxResourceHandleSlot *res = NULL;
+	int ref, ret;
+	unsigned int cur, lockWord;
+
+	if (out != NULL)
+		sndxMemZero(out, 0x1Cu);
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref + 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	ret = sndxResourceLookupAndLock(handle, 0, NULL, (SndxResource **)&res);
+	if (ret >= 0) {
+		sndxResourceLock((SndxResource *)res);
+		if (res != NULL && res->m_toneCount > index &&
+		    res->m_toneOffsets[index] != 0) {
+			const uint8_t *slotBase = (const uint8_t *)&res->m_toneOffsets[index];
+			uint32_t rel = res->m_toneOffsets[index];
+			const SxdToneEntry *entry = (const SxdToneEntry *)(slotBase + rel);
+			const char *name = entry->m_nameOffset != 0
+				? ((const char *)&entry->m_nameOffset) + entry->m_nameOffset
+				: "";
+			out->m_handle = handle;
+			out->m_name = name;
+			out->m_isStream = (entry->m_flags & 4u) != 0 ? 1 : 0;
+			out->m_isLoop = (entry->m_flags & 2u) != 0 ? 1 : 0;
+			out->m_extraValue = 0;
+			out->m_extraName = "";
+			out->m_kind = entry->m_kind;
+			out->m_index = index;
+			if ((entry->m_flags & 1u) != 0) {
+				const SxdToneOption *opt = &entry->m_firstOpt;
+				while (opt != NULL) {
+					if (opt->m_tag == 9u) {
+						out->m_extraName = opt->m_value != 0
+							? ((const char *)&opt->m_value) + opt->m_value
+							: NULL;
+					} else if (opt->m_tag == 8u) {
+						out->m_extraValue = opt->m_value;
+					}
+					opt = opt->m_skip != 0
+						? (const SxdToneOption *)(((const char *)&opt->m_skip) + opt->m_skip)
+						: NULL;
+				}
+			}
+			ret = 0;
+		} else {
+			ret = -11;
+		}
+		if (res != NULL) {
+			do {
+				lockWord = res->m_lockWord;
+				uint32_t next = lockWord - 1u;
+				if ((uint16_t)next == 0u)
+					next = 0u;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_lockWord);
+				} while (cur == lockWord &&
+					 __strex(next, (unsigned int *)&res->m_lockWord) != 0);
+			} while (cur != lockWord);
+		}
+		if (res != NULL) {
+			do {
+				lockWord = res->m_refCount;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_refCount);
+				} while (cur == lockWord &&
+					 __strex(lockWord - 1u, (unsigned int *)&res->m_refCount) != 0);
+			} while (cur != lockWord);
+		}
+	}
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref - 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	return ret;
+}
