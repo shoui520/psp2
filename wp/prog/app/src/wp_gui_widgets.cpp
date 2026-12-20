@@ -11663,14 +11663,12 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 extern void *g_charaSysStateA;
 extern void wpCvMatCreate(void *mat, int rows, int cols, int type);
 extern void wpCvCvtColor(const void *srcMat, void *dstMat, int code, int dstCn);
-extern void wpHelloFaceLoadTemplate(void *classifier, int id, int flag, const void *mat);
 extern void *wpCvVecMoveRange(void *dst, void *end, void *begin);
 
 extern void *g_helloFaceAlloc;
 extern void *g_helloFaceClassifier;
 extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
 extern void wpHelloFaceBoundingRect(int *outRect, const void *contour);
-extern int wpHelloFaceClassifyShape(void *classifier, const void *contour, int flag);
 extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
 extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
 extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
@@ -11679,7 +11677,18 @@ extern int wpHelloFaceImageQuerySize(const void *buf, int size, int *w, int *h, 
 extern void wpHelloFaceImageDecode(void *dst, int dstSize, const void *src, int srcSize,
 				   int *w, int *h, int *fmt);
 extern void wpHelloFaceImageConvert(void *dstData, const void *srcData, int w, int h, int fmt);
-extern void wpHelloFaceMatCopyTo(const void *srcMat, void *dstMat);
+extern void wpCvMatCopyTo(const void *srcMat, void *dstMat, const void *mask);
+extern double wpCvContourArea(const void *contour, int oriented);
+extern double wpCvArcLength(const void *curve, int closed);
+extern void wpCvMoments(double *outMoments, const void *mat, int binaryImage);
+extern void wpCvMomentsInit(double *outMoments);
+extern void wpCvHuMoments(const double *moments, double *outHu);
+extern void wpCvThreshold(const void *src, void *dst, int mode, double maxVal);
+extern void wpCvMatSubRect(void *outMat, const void *srcMat, const int *rowRange, const int *colRange);
+extern void wpCvDrawContourMask(void *maskMat, const void *contour);
+extern void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData);
+extern int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
+extern void wpGuiShutterWidgetInitEx(void *self, int flag, int a, int b, int c, int d);
 
 struct WpHelloFaceLut {
 	uint32_t m_words[8];
@@ -11745,11 +11754,15 @@ WpHelloFaceLut **wpHelloFaceInitLut()
 	return &g_helloFaceLut;
 }
 
+struct WpHelloFaceTemplate {
+	int m_partId;
+	int m_subId;
+	double m_moments[5][24];
+};
+
 struct WpHelloFaceShapeClassifier {
 	std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_type;
-	uint32_t m_vecBegin;
-	uint32_t m_vecEnd;
-	uint32_t m_vecCap;
+	std::vector<WpHelloFaceTemplate> m_templates;
 };
 
 struct WpGuiCvMatFull {
@@ -11779,6 +11792,526 @@ static inline void wpGuiCvMatRelease(WpGuiCvMatFull *mat)
 	mat->m_refcount = NULL;
 	mat->m_datastart = NULL;
 	mat->m_dataend = NULL;
+}
+
+/* 0x8106c458 */
+__attribute__((noinline))
+void wpGuiShutterWidgetInit(void *self, int a, int b, int c, int d)
+{
+	wpGuiShutterWidgetInitEx(self, 0, a, b, c, d);
+}
+
+/* 0x8107106a */
+__attribute__((noinline))
+void wpGuiOverlayApplySlotTex(void *overlayPtr, void *tex)
+{
+	uint8_t *base = static_cast<uint8_t *>(overlayPtr);
+	int idx = *reinterpret_cast<int *>(base);
+	base[0xA8E] = 0;
+	base[0xA8F] = 0;
+	uint8_t *slot = base + idx * 448;
+	void *mat = tex;
+	if (mat == NULL) {
+		if (slot[0x1C6] != 0) {
+			slot[0x1C4] = 0;
+			slot[0x1C5] = 0;
+			mat = *reinterpret_cast<void **>(slot + 0x0C);
+		} else if (slot[0x1C5] != 0) {
+			mat = *reinterpret_cast<void **>(slot + 0x08);
+		} else {
+			mat = *reinterpret_cast<void **>(slot + 0x0C);
+		}
+	}
+	WpGuiFinderPlane *plane = *reinterpret_cast<WpGuiFinderPlane **>(slot + 0x1C0);
+	plane->setTexture(static_cast<WpGuiMaterialBase *>(mat));
+}
+
+/* 0x810744d6 */
+__attribute__((noinline))
+void wpHelloFaceMatCopyTo(const void *srcMatPtr, void *dstMatPtr)
+{
+	const WpGuiCvMatFull *src = static_cast<const WpGuiCvMatFull *>(srcMatPtr);
+	WpGuiCvMatFull *dst = static_cast<WpGuiCvMatFull *>(dstMatPtr);
+	int rows = src->m_rows;
+	int cols = src->m_cols;
+	int depth = static_cast<int>(src->m_flags & 7u);
+	int channels = static_cast<int>((src->m_flags >> 3) & 0x3Fu) + 1;
+
+	wpCvMatCreate(dst, rows, cols, 16);
+
+	switch (channels) {
+	case 1:
+		switch (depth) {
+		case 0:
+		case 1:
+			for (int y = 0; y < rows; ++y) {
+				const uint8_t *sp = src->m_data + src->m_step * y;
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					uint8_t v = *sp++;
+					dp[0] = v;
+					dp[1] = v;
+					dp[2] = v;
+					dp += 3;
+				}
+			}
+			break;
+		case 2:
+		case 3:
+			for (int y = 0; y < rows; ++y) {
+				const uint16_t *sp = reinterpret_cast<const uint16_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					uint8_t v = static_cast<uint8_t>((*sp++) >> 8);
+					dp[0] = v;
+					dp[1] = v;
+					dp[2] = v;
+					dp += 3;
+				}
+			}
+			break;
+		case 4:
+			for (int y = 0; y < rows; ++y) {
+				const uint32_t *sp = reinterpret_cast<const uint32_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					uint8_t v = static_cast<uint8_t>((*sp++) >> 24);
+					dp[0] = v;
+					dp[1] = v;
+					dp[2] = v;
+					dp += 3;
+				}
+			}
+			break;
+		case 5:
+			for (int y = 0; y < rows; ++y) {
+				const float *sp = reinterpret_cast<const float *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					uint8_t v = static_cast<uint8_t>(static_cast<int>(*sp++ * 255.0f));
+					dp[0] = v;
+					dp[1] = v;
+					dp[2] = v;
+					dp += 3;
+				}
+			}
+			break;
+		default:
+			break;
+		}
+		break;
+	case 3:
+		switch (depth) {
+		case 0:
+		case 1:
+			for (int y = 0; y < rows; ++y) {
+				const uint8_t *sp = src->m_data + src->m_step * y;
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = sp[0];
+					dp[1] = sp[1];
+					dp[2] = sp[2];
+					sp += 3;
+					dp += 3;
+				}
+			}
+			break;
+		case 2:
+		case 3:
+			for (int y = 0; y < rows; ++y) {
+				const uint16_t *sp = reinterpret_cast<const uint16_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(sp[0] >> 8);
+					dp[1] = static_cast<uint8_t>(sp[1] >> 8);
+					dp[2] = static_cast<uint8_t>(sp[2] >> 8);
+					sp += 3;
+					dp += 3;
+				}
+			}
+			break;
+		case 4:
+			for (int y = 0; y < rows; ++y) {
+				const uint32_t *sp = reinterpret_cast<const uint32_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(sp[0] >> 24);
+					dp[1] = static_cast<uint8_t>(sp[1] >> 24);
+					dp[2] = static_cast<uint8_t>(sp[2] >> 24);
+					sp += 3;
+					dp += 3;
+				}
+			}
+			break;
+		case 5:
+			for (int y = 0; y < rows; ++y) {
+				const float *sp = reinterpret_cast<const float *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(static_cast<int>(sp[0] * 255.0f));
+					dp[1] = static_cast<uint8_t>(static_cast<int>(sp[1] * 255.0f));
+					dp[2] = static_cast<uint8_t>(static_cast<int>(sp[2] * 255.0f));
+					sp += 3;
+					dp += 3;
+				}
+			}
+			break;
+		default:
+			break;
+		}
+		break;
+	case 4:
+		switch (depth) {
+		case 0:
+		case 1:
+			for (int y = 0; y < rows; ++y) {
+				const uint8_t *sp = src->m_data + src->m_step * y;
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = sp[0];
+					dp[1] = sp[1];
+					dp[2] = sp[2];
+					sp += 4;
+					dp += 3;
+				}
+			}
+			break;
+		case 2:
+		case 3:
+			for (int y = 0; y < rows; ++y) {
+				const uint16_t *sp = reinterpret_cast<const uint16_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(sp[0] >> 8);
+					dp[1] = static_cast<uint8_t>(sp[1] >> 8);
+					dp[2] = static_cast<uint8_t>(sp[2] >> 8);
+					sp += 4;
+					dp += 3;
+				}
+			}
+			break;
+		case 4:
+			for (int y = 0; y < rows; ++y) {
+				const uint32_t *sp = reinterpret_cast<const uint32_t *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(sp[0] >> 24);
+					dp[1] = static_cast<uint8_t>(sp[1] >> 24);
+					dp[2] = static_cast<uint8_t>(sp[2] >> 24);
+					sp += 4;
+					dp += 3;
+				}
+			}
+			break;
+		case 5:
+			for (int y = 0; y < rows; ++y) {
+				const float *sp = reinterpret_cast<const float *>(
+					src->m_data + src->m_step * y);
+				uint8_t *dp = dst->m_data + dst->m_step * y;
+				for (int x = 0; x < cols; ++x) {
+					dp[0] = static_cast<uint8_t>(static_cast<int>(sp[0] * 255.0f));
+					dp[1] = static_cast<uint8_t>(static_cast<int>(sp[1] * 255.0f));
+					dp[2] = static_cast<uint8_t>(static_cast<int>(sp[2] * 255.0f));
+					sp += 4;
+					dp += 3;
+				}
+			}
+			break;
+		default:
+			break;
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+struct WpHelloFaceBlob {
+	WpGuiCvMatFull m_mat;
+	double m_rect[4];
+	float m_cx;
+	float m_cy;
+	int m_brect[4];
+	float m_area;
+	float m_perimeter;
+	float m_areaRatio;
+	float m_hu[7];
+};
+
+/* 0x8107600e */
+__attribute__((noinline))
+WpHelloFaceBlob *wpHelloFaceBlobCopyCtor(WpHelloFaceBlob *dst, const WpHelloFaceBlob *src)
+{
+	memset(&dst->m_mat, 0, sizeof(dst->m_mat));
+	dst->m_rect[0] = 0.0;
+	dst->m_rect[1] = 0.0;
+	dst->m_rect[2] = 0.0;
+	dst->m_rect[3] = 0.0;
+	dst->m_cx = 0.0f;
+	dst->m_cy = 0.0f;
+	dst->m_brect[0] = 0;
+	dst->m_brect[1] = 0;
+	dst->m_brect[2] = 0;
+	dst->m_brect[3] = 0;
+
+	WpGuiCvMatFull tmp;
+	memset(&tmp, 0, sizeof(tmp));
+	wpCvMatCopyTo(&src->m_mat, &tmp, NULL);
+	if (&dst->m_mat != &tmp) {
+		if (tmp.m_refcount != NULL)
+			++(*tmp.m_refcount);
+		wpGuiCvMatRelease(&dst->m_mat);
+		dst->m_mat = tmp;
+	}
+	wpGuiCvMatRelease(&tmp);
+
+	dst->m_rect[0] = src->m_rect[0];
+	dst->m_rect[1] = src->m_rect[1];
+	dst->m_rect[2] = src->m_rect[2];
+	dst->m_rect[3] = src->m_rect[3];
+	dst->m_cx = src->m_cx;
+	dst->m_cy = src->m_cy;
+	for (int i = 0; i < 4; ++i)
+		dst->m_brect[i] = src->m_brect[i];
+	dst->m_area = src->m_area;
+	dst->m_perimeter = src->m_perimeter;
+	dst->m_areaRatio = src->m_areaRatio;
+	for (int i = 0; i < 7; ++i)
+		dst->m_hu[i] = src->m_hu[i];
+	return dst;
+}
+
+/* 0x810767cc */
+__attribute__((noinline))
+float wpHelloFaceHuDistance(const double *a, const double *b)
+{
+	float diffM00 = static_cast<float>(a[10] - b[10]);
+	float diffBase = static_cast<float>(a[0] - b[0]);
+	float diffMu1 = static_cast<float>(a[11] - b[11]);
+	float diffMu2 = static_cast<float>(a[12] - b[12]);
+	float diffMu3 = static_cast<float>(a[13] - b[13]);
+	float diffMu4 = static_cast<float>(a[14] - b[14]);
+	float diffMu5 = static_cast<float>(a[15] - b[15]);
+	float diffMu6 = static_cast<float>(a[16] - b[16]);
+	return sqrtf(diffM00 * diffM00 + diffBase * diffBase + diffMu1 * diffMu1 + diffMu2 * diffMu2 +
+		     diffMu3 * diffMu3 + diffMu4 * diffMu4 + diffMu5 * diffMu5 + diffMu6 * diffMu6);
+}
+
+/* 0x81076874 */
+__attribute__((noinline))
+WpHelloFaceBlob *wpHelloFaceBlobInit(WpHelloFaceBlob *dst, const WpGuiCvMatFull *mask,
+				     const double *rect, float areaRatio)
+{
+	memset(&dst->m_mat, 0, sizeof(dst->m_mat));
+	dst->m_rect[0] = 0.0;
+	dst->m_rect[1] = 0.0;
+	dst->m_rect[2] = 0.0;
+	dst->m_rect[3] = 0.0;
+	dst->m_cx = 0.0f;
+	dst->m_cy = 0.0f;
+	dst->m_brect[0] = 0;
+	dst->m_brect[1] = 0;
+	dst->m_brect[2] = 0;
+	dst->m_brect[3] = 0;
+
+	WpGuiCvMatFull tmp;
+	memset(&tmp, 0, sizeof(tmp));
+	wpCvMatCopyTo(mask, &tmp, NULL);
+	if (&dst->m_mat != &tmp) {
+		if (tmp.m_refcount != NULL)
+			++(*tmp.m_refcount);
+		wpGuiCvMatRelease(&dst->m_mat);
+		dst->m_mat = tmp;
+	}
+	wpGuiCvMatRelease(&tmp);
+
+	dst->m_areaRatio = areaRatio;
+	dst->m_rect[0] = rect[0];
+	dst->m_rect[1] = rect[1];
+	dst->m_rect[2] = rect[2];
+	dst->m_rect[3] = rect[3];
+	dst->m_area = fabsf(static_cast<float>(wpCvContourArea(&dst->m_mat, 0)));
+	dst->m_perimeter = static_cast<float>(wpCvArcLength(&dst->m_mat, 1));
+	wpHelloFaceBoundingRect(dst->m_brect, &dst->m_mat);
+
+	double moments[24];
+	wpCvMoments(moments, &dst->m_mat, 0);
+	dst->m_cx = static_cast<float>(moments[1] / moments[0]);
+	dst->m_cy = static_cast<float>(moments[2] / moments[0]);
+
+	double hu[7];
+	wpCvHuMoments(moments, hu);
+	for (int i = 0; i < 7; ++i) {
+		float v = static_cast<float>(hu[i]);
+		float lv = logf(fabsf(v));
+		float signedLog = (v > 0.0f) ? lv : -lv;
+		dst->m_hu[i] = 1.0f / signedLog;
+	}
+	return dst;
+}
+
+/* 0x81076a52 */
+__attribute__((noinline))
+WpHelloFaceTemplate *wpHelloFaceExtractTemplate(WpHelloFaceTemplate *out, int partId,
+						int subId, const WpGuiCvMatFull *mat64)
+{
+	for (int i = 0; i < 5; ++i)
+		wpCvMomentsInit(out->m_moments[i]);
+	out->m_partId = partId;
+	out->m_subId = subId;
+
+	double whole[24];
+	wpCvMoments(whole, mat64, 0);
+	for (int i = 0; i < 24; ++i)
+		out->m_moments[0][i] = whole[i];
+
+	{
+		int rowRange[2] = { 0, 32 };
+		int colRange[2] = { 0, 32 };
+		WpGuiCvMatFull roi;
+		wpCvMatSubRect(&roi, mat64, rowRange, colRange);
+		double qm[24];
+		wpCvMoments(qm, &roi, 0);
+		for (int g = 0; g < 6; ++g) {
+			out->m_moments[1][g * 4 + 0] = whole[g * 4 + 0];
+			out->m_moments[1][g * 4 + 1] = whole[g * 4 + 1];
+			out->m_moments[1][g * 4 + 2] = qm[g * 4 + 2];
+			out->m_moments[1][g * 4 + 3] = qm[g * 4 + 3];
+		}
+		wpGuiCvMatRelease(&roi);
+	}
+	{
+		int rowRange[2] = { 32, 64 };
+		int colRange[2] = { 0, 32 };
+		WpGuiCvMatFull roi;
+		wpCvMatSubRect(&roi, mat64, rowRange, colRange);
+		double qm[24];
+		wpCvMoments(qm, &roi, 0);
+		for (int g = 0; g < 6; ++g) {
+			out->m_moments[2][g * 4 + 0] = whole[g * 4 + 0];
+			out->m_moments[2][g * 4 + 1] = whole[g * 4 + 1];
+			out->m_moments[2][g * 4 + 2] = qm[g * 4 + 2];
+			out->m_moments[2][g * 4 + 3] = qm[g * 4 + 3];
+		}
+		wpGuiCvMatRelease(&roi);
+	}
+	{
+		int rowRange[2] = { 0, 32 };
+		int colRange[2] = { 32, 64 };
+		WpGuiCvMatFull roi;
+		wpCvMatSubRect(&roi, mat64, rowRange, colRange);
+		double qm[24];
+		wpCvMoments(qm, &roi, 0);
+		for (int g = 0; g < 6; ++g) {
+			out->m_moments[3][g * 4 + 0] = whole[g * 4 + 0];
+			out->m_moments[3][g * 4 + 1] = whole[g * 4 + 1];
+			out->m_moments[3][g * 4 + 2] = qm[g * 4 + 2];
+			out->m_moments[3][g * 4 + 3] = qm[g * 4 + 3];
+		}
+		wpGuiCvMatRelease(&roi);
+	}
+	{
+		int rowRange[2] = { 32, 64 };
+		int colRange[2] = { 32, 64 };
+		WpGuiCvMatFull roi;
+		wpCvMatSubRect(&roi, mat64, rowRange, colRange);
+		double qm[24];
+		wpCvMoments(qm, &roi, 0);
+		for (int g = 0; g < 6; ++g) {
+			out->m_moments[4][g * 4 + 0] = whole[g * 4 + 0];
+			out->m_moments[4][g * 4 + 1] = whole[g * 4 + 1];
+			out->m_moments[4][g * 4 + 2] = qm[g * 4 + 2];
+			out->m_moments[4][g * 4 + 3] = qm[g * 4 + 3];
+		}
+		wpGuiCvMatRelease(&roi);
+	}
+	return out;
+}
+
+/* 0x81076e04 */
+__attribute__((noinline))
+void wpHelloFaceLoadTemplate(void *classifierPtr, int partId, int subId, const void *srcMatPtr)
+{
+	const WpGuiCvMatFull *src = static_cast<const WpGuiCvMatFull *>(srcMatPtr);
+	WpHelloFaceShapeClassifier *cls = static_cast<WpHelloFaceShapeClassifier *>(classifierPtr);
+	if (src->m_data == NULL)
+		return;
+
+	WpGuiCvMatFull gray;
+	memset(&gray, 0, sizeof(gray));
+	int channels = static_cast<int>((src->m_flags >> 3) & 0x3Fu) + 1;
+	if (channels > 1) {
+		wpCvCvtColor(src, &gray, 7, 0);
+	} else if (&gray != src) {
+		if (src->m_refcount != NULL) {
+			++(*src->m_refcount);
+			wpGuiCvMatRelease(&gray);
+		}
+		gray = *src;
+	}
+	wpCvThreshold(&gray, &gray, 1, 255.0);
+
+	int minY = gray.m_rows;
+	int maxY = 0;
+	int minX = gray.m_cols;
+	int maxX = 0;
+	for (int y = 0; y < gray.m_rows; ++y) {
+		const uint8_t *row = gray.m_data + gray.m_step * y;
+		for (int x = 0; x < gray.m_cols; ++x) {
+			if (row[x] != 0) {
+				if (x < minX) minX = x;
+				if (x > maxX) maxX = x;
+				if (y < minY) minY = y;
+				if (y > maxY) maxY = y;
+			}
+		}
+	}
+
+	int rowRange[2] = { minY, maxY + 1 };
+	int colRange[2] = { minX, maxX + 1 };
+	WpGuiCvMatFull cropped;
+	wpCvMatSubRect(&cropped, &gray, rowRange, colRange);
+
+	WpGuiCvMatFull resized;
+	memset(&resized, 0, sizeof(resized));
+	int dims[2] = { 64, 64 };
+	wpGuiCvImread(&cropped, &resized, dims, 3);
+
+	WpHelloFaceTemplate tmpl;
+	wpHelloFaceExtractTemplate(&tmpl, partId, subId, &resized);
+	cls->m_templates.push_back(tmpl);
+
+	wpGuiCvMatRelease(&resized);
+	wpGuiCvMatRelease(&cropped);
+	wpGuiCvMatRelease(&gray);
+}
+
+/* 0x81077ba4 */
+__attribute__((noinline))
+int wpHelloFaceClassifyShape(void *classifier, const void *contour, int flag)
+{
+	WpGuiCvMatFull mask;
+	memset(&mask, 0, sizeof(mask));
+	wpCvMatCreate(&mask, 64, 64, 0);
+
+	WpGuiCvMatFull contourMat;
+	memset(&contourMat, 0, sizeof(contourMat));
+	contourMat.m_flags = 12;
+	wpCvContourFromVec(&contourMat, contour, 1);
+	wpCvDrawContourMask(&mask, &contourMat);
+	wpGuiCvMatRelease(&contourMat);
+
+	int res = wpHelloFaceMatchTemplate(classifier, &mask, flag);
+	wpGuiCvMatRelease(&mask);
+	return res;
 }
 
 /* 0x81074968 */
@@ -12011,9 +12544,7 @@ void wpGuiInitTextures()
 	if (cls != NULL) {
 		std::string name("ShapeType");
 		cls->m_type = name;
-		cls->m_vecBegin = 0;
-		cls->m_vecEnd = 0;
-		cls->m_vecCap = 0;
+		memset(&cls->m_templates, 0, sizeof(cls->m_templates));
 	}
 	g_guiFaceShapeClassifier = cls;
 	for (int i = 0; kHelloFaceShapeTemplates[i].m_id != -1; ++i) {
