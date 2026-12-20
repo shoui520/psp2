@@ -132,48 +132,37 @@ RequestMessageDraft::~RequestMessageDraft()
 int RequestMessageDraft::GetMessageSizeById(SqliteDatabase *db, int messageId, int *outSize)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, g_sqlSelectMessageById);
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectMessageById);
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":MessageID", messageId);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
 	while (rs->Next(&err)) {
-		IbisInteger *val = rs->GetInt(12, &err);
+		IbisAutoPtr<IbisInteger> val(rs->GetInt(12, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete val;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		*outSize = val->value;
-		delete val;
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
@@ -181,41 +170,33 @@ int RequestMessageDraft::GetMessageUid(SqliteDatabase *db, int accountId, int fo
 				      int messageId, StringBase **outUid)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectMessageUids(0));
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageUids(0));
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":AccountID", accountId);
 	stmt->BindInt(":FolderID", folderId);
 	stmt->BindInt(":MessageID", messageId);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
 	if (rs->Next(&err)) {
-		StringBase *uid = rs->GetString(0, &err);
+		IbisAutoPtr<StringBase> uid(rs->GetString(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete uid;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		if (*outUid != NULL) {
@@ -225,14 +206,11 @@ int RequestMessageDraft::GetMessageUid(SqliteDatabase *db, int accountId, int fo
 		*outUid = new StringBase(uid->GetString(), -1);
 		if (*outUid == NULL)
 			err = 0x80106A95;
-		delete uid;
 	} else {
 		err = 0x80106A95;
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
@@ -240,90 +218,77 @@ int RequestMessageDraft::GetFolderById(SqliteDatabase *db, int accountId, int fo
 				      EmailFolder *folder)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectFolderById());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderById());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":AccountID", accountId);
 	stmt->BindInt(":FolderID", folderId);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
 	if (rs->Next(&err)) {
-		IbisInteger *colFolderId = rs->GetInt(0, &err);
-		StringBase *colFolderUid = rs->GetString(1, &err);
-		StringBase *colFolderName = rs->GetString(2, &err);
-		IbisInteger *colParentId = rs->GetInt(3, &err);
-		StringBase *colFolderPath = rs->GetString(4, &err);
-		IbisInteger *colUnreadCount = rs->GetInt(5, &err);
-		IbisInteger *colUnreadDisplay = rs->GetInt(6, &err);
-		IbisInteger *colFlags = rs->GetInt(7, &err);
+		IbisAutoPtr<IbisInteger> colFolderId(rs->GetInt(0, &err));
+		IbisAutoPtr<StringBase> colFolderUid(rs->GetString(1, &err));
+		IbisAutoPtr<StringBase> colFolderName(rs->GetString(2, &err));
+		IbisAutoPtr<IbisInteger> colParentId(rs->GetInt(3, &err));
+		IbisAutoPtr<StringBase> colFolderPath(rs->GetString(4, &err));
+		IbisAutoPtr<IbisInteger> colUnreadCount(rs->GetInt(5, &err));
+		IbisAutoPtr<IbisInteger> colUnreadDisplay(rs->GetInt(6, &err));
+		IbisAutoPtr<IbisInteger> colFlags(rs->GetInt(7, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete colFlags;
-			delete colUnreadDisplay;
-			delete colUnreadCount;
-			delete colFolderPath;
-			delete colParentId;
-			delete colFolderName;
-			delete colFolderUid;
-			delete colFolderId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		folder->accountId = accountId;
 		folder->folderId = colFolderId->value;
-		if (folder->folderUid != NULL) {
-			delete folder->folderUid;
-			folder->folderUid = NULL;
+		{
+			const char *s = colFolderUid->GetString();
+			int len = colFolderUid->GetLength();
+			if (folder->folderUid != NULL) {
+				delete folder->folderUid;
+				folder->folderUid = NULL;
+			}
+			folder->folderUid = new StringBase(s, len);
 		}
-		folder->folderUid = new StringBase(colFolderUid->GetString(), colFolderUid->GetLength());
-		if (folder->folderName != NULL) {
-			delete folder->folderName;
-			folder->folderName = NULL;
+		{
+			const char *s = colFolderName->GetString();
+			int len = colFolderName->GetLength();
+			if (folder->folderName != NULL) {
+				delete folder->folderName;
+				folder->folderName = NULL;
+			}
+			folder->folderName = new StringBase(s, len);
 		}
-		folder->folderName = new StringBase(colFolderName->GetString(), colFolderName->GetLength());
 		folder->parentId = colParentId->value;
-		if (folder->folderPath != NULL) {
-			delete folder->folderPath;
-			folder->folderPath = NULL;
+		{
+			const char *s = colFolderPath->GetString();
+			int len = colFolderPath->GetLength();
+			if (folder->folderPath != NULL) {
+				delete folder->folderPath;
+				folder->folderPath = NULL;
+			}
+			folder->folderPath = new StringBase(s, len);
 		}
-		folder->folderPath = new StringBase(colFolderPath->GetString(), colFolderPath->GetLength());
 		folder->unreadCount = colUnreadCount->value;
 		folder->unreadCountDisplayFlag = colUnreadDisplay->value;
 		folder->flags = colFlags->value;
-		delete colFlags;
-		delete colUnreadDisplay;
-		delete colUnreadCount;
-		delete colFolderPath;
-		delete colParentId;
-		delete colFolderName;
-		delete colFolderUid;
-		delete colFolderId;
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
@@ -752,11 +717,10 @@ int RequestMessageDraft::ProcessBodyPart(EmailMessagePart *part,
 int RequestMessageDraft::UpdateMessageSize(SqliteDatabase *db, SceInt64 size, int mode)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::UpdateMessageSize(mode));
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateMessageSize(mode));
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":AccountID", SceEmailEngine_B629A66C(m_draft));
@@ -765,7 +729,6 @@ int RequestMessageDraft::UpdateMessageSize(SqliteDatabase *db, SceInt64 size, in
 	int upd = stmt->ExecuteUpdate();
 	stmt->Close();
 	db->Unlock();
-	delete stmt;
 	if (upd < 0)
 		return upd;
 	return 0;
@@ -824,25 +787,22 @@ int RequestMessageDraft::UpdateDraftParts(SqliteDatabase *db, EmailAccount *newA
 
 int RequestMessageDraft::FormatRecipients(EmailMessage *message, int fieldType)
 {
-	StringBase *display = new StringBase("", -1);
-	StringBase *encoded = new StringBase("", -1);
-	IbisPointerVector<ParsedAddress> *addrs = NULL;
+	IbisAutoPtr<StringBase> display(new StringBase("", -1));
+	IbisAutoPtr<StringBase> encoded(new StringBase("", -1));
+	IbisAutoPtr<IbisPointerVector<ParsedAddress> > addrs;
 
 	if (fieldType == 0) {
-		StringBase *raw = new StringBase();
+		IbisAutoPtr<StringBase> raw(new StringBase());
 		raw->Append(SceEmailEngine_350598E0(SceEmailEngine_4429D098(m_draft)), -1);
-		addrs = ParseAddressList(raw);
-		delete raw;
+		addrs.Reset(ParseAddressList(raw.Get()));
 	} else if (fieldType == 1) {
-		StringBase *raw = new StringBase();
+		IbisAutoPtr<StringBase> raw(new StringBase());
 		raw->Append(SceEmailEngine_350598E0(SceEmailEngine_3B89D1F3(m_draft)), -1);
-		addrs = ParseAddressList(raw);
-		delete raw;
+		addrs.Reset(ParseAddressList(raw.Get()));
 	} else if (fieldType == 2) {
-		StringBase *raw = new StringBase();
+		IbisAutoPtr<StringBase> raw(new StringBase());
 		raw->Append(SceEmailEngine_350598E0(SceEmailEngine_43E6D761(m_draft)), -1);
-		addrs = ParseAddressList(raw);
-		delete raw;
+		addrs.Reset(ParseAddressList(raw.Get()));
 	}
 
 	int err = 0;
@@ -857,18 +817,12 @@ int RequestMessageDraft::FormatRecipients(EmailMessage *message, int fieldType)
 			display->Append(item->displayName);
 			display->Append("\" ", -1);
 			encoded->Append("\"", -1);
-			StringBase *encWord =
-				EncodeMimeHeaderWord(item->displayName->GetString(), m_charsetType, &err);
-			if (err != 0) {
-				delete encWord;
-				delete addrs;
-				delete encoded;
-				delete display;
+			IbisAutoPtr<StringBase> encWord(
+				EncodeMimeHeaderWord(item->displayName->GetString(), m_charsetType, &err));
+			if (err != 0)
 				return err;
-			}
-			encoded->Append(encWord);
+			encoded->Append(encWord.Get());
 			encoded->Append("\" ", -1);
-			delete encWord;
 		}
 		if (item->address->GetLength() > 0) {
 			display->Append("<", -1);
@@ -881,25 +835,40 @@ int RequestMessageDraft::FormatRecipients(EmailMessage *message, int fieldType)
 	}
 
 	if (fieldType == 0) {
-		if (message->toAddress != NULL) { delete message->toAddress; message->toAddress = NULL; }
-		message->toAddress = new StringBase(display->GetString(), -1);
-		if (message->toName != NULL) { delete message->toName; message->toName = NULL; }
-		message->toName = new StringBase(encoded->GetString(), -1);
+		{
+			const char *s = display->GetString();
+			if (message->toAddress != NULL) { delete message->toAddress; message->toAddress = NULL; }
+			message->toAddress = new StringBase(s, -1);
+		}
+		{
+			const char *s = encoded->GetString();
+			if (message->toName != NULL) { delete message->toName; message->toName = NULL; }
+			message->toName = new StringBase(s, -1);
+		}
 	} else if (fieldType == 1) {
-		if (message->ccAddress != NULL) { delete message->ccAddress; message->ccAddress = NULL; }
-		message->ccAddress = new StringBase(display->GetString(), -1);
-		if (message->ccName != NULL) { delete message->ccName; message->ccName = NULL; }
-		message->ccName = new StringBase(encoded->GetString(), -1);
+		{
+			const char *s = display->GetString();
+			if (message->ccAddress != NULL) { delete message->ccAddress; message->ccAddress = NULL; }
+			message->ccAddress = new StringBase(s, -1);
+		}
+		{
+			const char *s = encoded->GetString();
+			if (message->ccName != NULL) { delete message->ccName; message->ccName = NULL; }
+			message->ccName = new StringBase(s, -1);
+		}
 	} else if (fieldType == 2) {
-		if (message->bccAddress != NULL) { delete message->bccAddress; message->bccAddress = NULL; }
-		message->bccAddress = new StringBase(display->GetString(), -1);
-		if (message->bccName != NULL) { delete message->bccName; message->bccName = NULL; }
-		message->bccName = new StringBase(encoded->GetString(), -1);
+		{
+			const char *s = display->GetString();
+			if (message->bccAddress != NULL) { delete message->bccAddress; message->bccAddress = NULL; }
+			message->bccAddress = new StringBase(s, -1);
+		}
+		{
+			const char *s = encoded->GetString();
+			if (message->bccName != NULL) { delete message->bccName; message->bccName = NULL; }
+			message->bccName = new StringBase(s, -1);
+		}
 	}
 
-	delete addrs;
-	delete encoded;
-	delete display;
 	return 0;
 }
 
@@ -909,37 +878,38 @@ int RequestMessageDraft::UpdateDraftMessage(SqliteDatabase *db, EmailAccount *ne
 	message->accountId = SceEmailEngine_B629A66C(m_draft);
 	message->folderId = -4;
 
-	StringBase *fromDisplay = new StringBase("", -1);
+	IbisAutoPtr<StringBase> fromDisplay(new StringBase("", -1));
 	fromDisplay->Append("\"", -1);
 	fromDisplay->Append(newAccount->name->GetString(), -1);
 	fromDisplay->Append("\" <", -1);
 	fromDisplay->Append(newAccount->address->GetString(), -1);
 	fromDisplay->Append(">", -1);
-	if (message->fromAddress != NULL) { delete message->fromAddress; message->fromAddress = NULL; }
-	message->fromAddress = new StringBase(fromDisplay->GetString(), -1);
+	{
+		const char *s = fromDisplay->GetString();
+		if (message->fromAddress != NULL) { delete message->fromAddress; message->fromAddress = NULL; }
+		message->fromAddress = new StringBase(s, -1);
+	}
 
 	int err = 0;
-	StringBase *fromEncoded = new StringBase("", -1);
+	IbisAutoPtr<StringBase> fromEncoded(new StringBase("", -1));
 	if (newAccount->name->IsEmpty()) {
 		fromEncoded->Append("<", -1);
 	} else {
-		StringBase *encName =
-			EncodeMimeHeaderWord(newAccount->name->GetString(), m_charsetType, &err);
-		if (err != 0) {
-			delete encName;
-			delete fromEncoded;
-			delete fromDisplay;
+		IbisAutoPtr<StringBase> encName(
+			EncodeMimeHeaderWord(newAccount->name->GetString(), m_charsetType, &err));
+		if (err != 0)
 			return err;
-		}
 		fromEncoded->Append("\"", -1);
 		fromEncoded->Append(encName->GetString(), -1);
 		fromEncoded->Append("\" <", -1);
-		delete encName;
 	}
 	fromEncoded->Append(newAccount->address->GetString(), -1);
 	fromEncoded->Append(">", -1);
-	if (message->fromName != NULL) { delete message->fromName; message->fromName = NULL; }
-	message->fromName = new StringBase(fromEncoded->GetString(), -1);
+	{
+		const char *s = fromEncoded->GetString();
+		if (message->fromName != NULL) { delete message->fromName; message->fromName = NULL; }
+		message->fromName = new StringBase(s, -1);
+	}
 
 	FormatRecipients(message, 0);
 	FormatRecipients(message, 1);
@@ -949,38 +919,30 @@ int RequestMessageDraft::UpdateDraftMessage(SqliteDatabase *db, EmailAccount *ne
 	if (message->receivedDate != NULL) { delete message->receivedDate; message->receivedDate = NULL; }
 	message->receivedDate = new StringBase(subjText, -1);
 
-	StringBase *encSubj = new StringBase();
+	IbisAutoPtr<StringBase> encSubj(new StringBase());
 	if (SceEmailEngine_812E7ADA(SceEmailEngine_482CB854(m_draft)) > 0) {
-		StringBase *w = EncodeMimeHeaderWord(
+		IbisAutoPtr<StringBase> w(EncodeMimeHeaderWord(
 			SceEmailEngine_350598E0(SceEmailEngine_482CB854(m_draft)),
-			m_charsetType, &err);
-		encSubj->Append(w);
-		if (err != 0) {
-			delete w;
-			delete encSubj;
-			delete fromEncoded;
-			delete fromDisplay;
+			m_charsetType, &err));
+		encSubj->Append(w.Get());
+		if (err != 0)
 			return err;
-		}
-		delete w;
 	}
-	if (message->inReplyTo != NULL) { delete message->inReplyTo; message->inReplyTo = NULL; }
-	message->inReplyTo = new StringBase(encSubj->GetString(), -1);
+	{
+		const char *s = encSubj->GetString();
+		if (message->inReplyTo != NULL) { delete message->inReplyTo; message->inReplyTo = NULL; }
+		message->inReplyTo = new StringBase(s, -1);
+	}
 
-	StringBase *nowDate = GetCurrentDateString();
+	IbisAutoPtr<StringBase> nowDate(GetCurrentDateString());
 	message->sortDate = 0;
 	message->sortOrder = 3;
 
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	err = db->PrepareStatement(&stmt, SqlQuery::UpdateDraftMessageList());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateDraftMessageList());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
-		delete nowDate;
-		delete encSubj;
-		delete fromEncoded;
-		delete fromDisplay;
 		return err;
 	}
 
@@ -1008,11 +970,6 @@ int RequestMessageDraft::UpdateDraftMessage(SqliteDatabase *db, EmailAccount *ne
 	err = stmt->ExecuteUpdate();
 	stmt->Close();
 	db->Unlock();
-	delete stmt;
-	delete nowDate;
-	delete encSubj;
-	delete fromEncoded;
-	delete fromDisplay;
 	if (err < 0)
 		return err;
 	return 0;
@@ -1021,205 +978,152 @@ int RequestMessageDraft::UpdateDraftMessage(SqliteDatabase *db, EmailAccount *ne
 int RequestMessageDraft::GetBodyPartPath(SqliteDatabase *db, EmailMessagePart *part)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectPartFilePathByFolderAndType());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectPartFilePathByFolderAndType());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":FolderID", -4);
 	stmt->BindInt(":MessageID", SceEmailEngine_C75ACB68(m_draft));
 	stmt->BindInt(":Type", 0);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
 	part->messageId = -1;
 	if (rs->Next(&err)) {
-		IbisInteger *msgId = rs->GetInt(0, &err);
+		IbisAutoPtr<IbisInteger> msgId(rs->GetInt(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete msgId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		part->messageId = msgId->value;
-		StringBase *path = rs->GetString(1, &err);
+		IbisAutoPtr<StringBase> path(rs->GetString(1, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete path;
-			delete msgId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
+		const char *pathStr = path->GetString();
 		if (part->filePath != NULL) {
 			delete part->filePath;
 			part->filePath = NULL;
 		}
-		part->filePath = new StringBase(path->GetString(), -1);
-		delete path;
-		delete msgId;
+		part->filePath = new StringBase(pathStr, -1);
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
 int RequestMessageDraft::GetMessageAccountId(SqliteDatabase *db, int messageId, int *outAccountId)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, g_sqlSelectMessageById);
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectMessageById);
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":MessageID", messageId);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0;
 	}
 	while (rs->Next(&err)) {
-		IbisInteger *val = rs->GetInt(0, &err);
+		IbisAutoPtr<IbisInteger> val(rs->GetInt(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete val;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		*outAccountId = val->value;
-		delete val;
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
 int RequestMessageDraft::GetAccountInfo(SqliteDatabase *db, int accountId, EmailAccount *account)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectAccountDetail());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectAccountDetail());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":AccountID", accountId);
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
-	account->accountId = accountId;
+	account->enable = 0;
 	if (rs->Next(&err)) {
-		IbisInteger *enabled = rs->GetInt(0, &err);
+		account->accountId = accountId;
+		account->enable = 1;
+		IbisAutoPtr<IbisInteger> proto(rs->GetInt(2, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete enabled;
-			delete rs;
-			delete stmt;
 			return err;
 		}
-		account->enable = enabled->value;
-		IbisInteger *proto = rs->GetInt(1, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete proto;
-			delete enabled;
-			delete rs;
-			delete stmt;
-			return err;
-		}
-		account->type = proto->value;
-		StringBase *name = rs->GetString(2, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete name;
-			delete proto;
-			delete enabled;
-			delete rs;
-			delete stmt;
-			return err;
-		}
+		if (proto->value == 1)
+			account->type = 1;
+		else if (proto->value == 0)
+			account->type = 0;
+		else
+			account->enable = 0;
+		IbisAutoPtr<StringBase> name(rs->GetString(4, &err));
+		const char *nameStr = name->GetString();
 		if (account->name != NULL) { delete account->name; account->name = NULL; }
-		account->name = new StringBase(name->GetString(), -1);
-		StringBase *addr = rs->GetString(3, &err);
+		account->name = new StringBase(nameStr, -1);
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete addr;
-			delete name;
-			delete proto;
-			delete enabled;
-			delete rs;
-			delete stmt;
 			return err;
 		}
+		IbisAutoPtr<StringBase> addr(rs->GetString(5, &err));
+		const char *addrStr = addr->GetString();
 		if (account->address != NULL) { delete account->address; account->address = NULL; }
-		account->address = new StringBase(addr->GetString(), -1);
-		delete addr;
-		delete name;
-		delete proto;
-		delete enabled;
+		account->address = new StringBase(addrStr, -1);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
+			return err;
+		}
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
@@ -1227,75 +1131,61 @@ int RequestMessageDraft::GetDraftMessageInfo(SqliteDatabase *db, EmailMessage *m
 					    int *outOldAccountId)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectMessageSizeByFolderAndId());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageSizeByFolderAndId());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":FolderID", -4);
 	stmt->BindInt(":MessageID", SceEmailEngine_C75ACB68(m_draft));
 	err = 0;
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete stmt;
 		return 0x80106A04;
 	}
-	message->SetMessageId(-1);
+	message->messageId = -1;
+	if (message->mhtmlPath != NULL) {
+		delete message->mhtmlPath;
+		message->mhtmlPath = NULL;
+	}
 	if (rs->Next(&err)) {
-		IbisInteger *accId = rs->GetInt(0, &err);
+		IbisAutoPtr<IbisInteger> accId(rs->GetInt(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete accId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		*outOldAccountId = accId->value;
-		IbisInteger *msgId = rs->GetInt(1, &err);
+		IbisAutoPtr<IbisInteger> msgId(rs->GetInt(1, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete msgId;
-			delete accId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
-		message->SetMessageId(msgId->value);
-		IbisInteger *msgSize = rs->GetInt(2, &err);
+		message->messageId = msgId->value;
+		if (message->mhtmlPath != NULL) {
+			delete message->mhtmlPath;
+			message->mhtmlPath = NULL;
+		}
+		IbisAutoPtr<IbisInteger> msgSize(rs->GetInt(2, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete msgSize;
-			delete msgId;
-			delete accId;
-			delete rs;
-			delete stmt;
 			return err;
 		}
 		message->sortDate = msgSize->value;
-		delete msgSize;
-		delete msgId;
-		delete accId;
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete stmt;
 	return err;
 }
 
@@ -1309,7 +1199,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  SqliteDatabase::GetInitializeError(), 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 218);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 220);
 		}
 		return false;
 	}
@@ -1317,7 +1207,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  db.Get()->GetLastError(), 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 224);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 226);
 		}
 		return false;
 	}
@@ -1329,7 +1219,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 233);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 235);
 		}
 		delete newAccount;
 		return false;
@@ -1339,19 +1229,19 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106A91, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 238);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 240);
 		}
 		delete newAccount;
 		return false;
 	}
 	bool ready = false;
 	err = IsInboxReady(db.operator->(), newAccount, &ready);
-	if (err != 0) {
+	if (err < 0) {
 		db.Get()->RollbackTransaction();
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 246);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 249);
 		}
 		delete newAccount;
 		return false;
@@ -1361,7 +1251,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106AB9, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 251);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 254);
 		}
 		delete newAccount;
 		return false;
@@ -1375,7 +1265,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 248);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 264);
 		}
 		delete message;
 		delete newAccount;
@@ -1386,7 +1276,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106A95, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 253);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 269);
 		}
 		delete message;
 		delete newAccount;
@@ -1400,7 +1290,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 262);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 278);
 		}
 		delete oldAccount;
 		delete message;
@@ -1412,7 +1302,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106A91, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 267);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 283);
 		}
 		delete oldAccount;
 		delete message;
@@ -1429,7 +1319,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 			if (listener != NULL) {
 				listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 						  err, 0, NULL,
-						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 279);
+						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 295);
 			}
 			delete oldAccount;
 			delete message;
@@ -1441,7 +1331,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 			if (listener != NULL) {
 				listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 						  0x80106A91, 0, NULL,
-						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 285);
+						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 301);
 			}
 			delete oldAccount;
 			delete message;
@@ -1458,7 +1348,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 296);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 312);
 		}
 		delete part;
 		delete oldAccount;
@@ -1471,7 +1361,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106AA0, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 301);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 317);
 		}
 		delete part;
 		delete oldAccount;
@@ -1489,7 +1379,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 315);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 331);
 		}
 		delete part;
 		delete oldAccount;
@@ -1498,13 +1388,13 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		return false;
 	}
 
-	SceInt64 totalSize = curMsgSize + newBodySize - oldBodySize;
+	SceInt64 totalSize = curMsgSize + (newBodySize - oldBodySize);
 	if ((SceInt64)g_env.m_maxAttachmentSize < totalSize) {
 		db.Get()->RollbackTransaction();
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106AB7, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 323);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 339);
 		}
 		delete part;
 		delete oldAccount;
@@ -1519,7 +1409,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 332);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 348);
 		}
 		delete part;
 		delete oldAccount;
@@ -1534,7 +1424,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 340);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 356);
 		}
 		delete part;
 		delete oldAccount;
@@ -1543,13 +1433,13 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		return false;
 	}
 
-	err = UpdateMessageSize(db.operator->(), totalSize, 0);
+	err = UpdateMessageSize(db.operator->(), (int)totalSize, 0);
 	if (err != 0) {
 		db.Get()->RollbackTransaction();
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 350);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 366);
 		}
 		delete part;
 		delete oldAccount;
@@ -1564,7 +1454,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 358);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 374);
 		}
 		delete part;
 		delete oldAccount;
@@ -1581,7 +1471,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 367);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 383);
 		}
 		delete notifications;
 		delete part;
@@ -1599,7 +1489,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  err, 0, NULL,
-					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 377);
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 393);
 		}
 		delete notifications;
 		delete part;
@@ -1616,7 +1506,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 			if (listener != NULL) {
 				listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 						  0x80106A95, 0, NULL,
-						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 388);
+						  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 404);
 			}
 			delete notifications;
 			delete part;
@@ -1644,7 +1534,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 	}
 
 	err = DeleteMessagesBeyondOffset(db.operator->(), SceEmailEngine_B629A66C(m_draft), -4,
-					 g_env.m_maxMessageCount);
+					 g_env.m_maxListMessageCount);
 	if (err < 0) {
 		if (listener != NULL) {
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
@@ -1659,16 +1549,16 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 		return false;
 	}
 
-	if (notifications->GetCount() <= 0) {
-		if (listener != NULL)
-			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), NULL);
-	} else {
+	if (notifications->GetCount() > 0) {
 		IbisList *list = new IbisList(reinterpret_cast<IbisVector *>(notifications));
 		notifications = NULL;
 		if (listener != NULL)
 			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), list);
 		else
 			delete list;
+	} else {
+		if (listener != NULL)
+			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), NULL);
 	}
 
 	g_env.m_worker->GetTaskThread()->SetSequenceId(seqId);
