@@ -51,6 +51,7 @@ struct __attribute__((aligned(8))) CSlideEffect {
 };
 
 struct CSlidePuzzleBoard {
+	CSlidePuzzleBoard();
 	~CSlidePuzzleBoard();
 	void initBorderPieces(WpCamera *camera);
 	void load(WpCamera *camera);

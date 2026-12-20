@@ -53,7 +53,6 @@ extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
 extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank);
-extern void *wpCharaCreateHintIcons();
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
 extern WpModelDefineRecord *wpFindModelDefine(WpModelDefineList *list, const char *name);
 extern unsigned int *wpCharaFindSkeleton(WpModelDefineList *list, const char *name);
@@ -105,7 +104,6 @@ void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC)
 extern void *wpCharaCreateStageEffect();
 extern void wpCharaUpdatePictomanPose(void *pictoman, GxmCmdBuffer *cmd);
 extern void wpCharaRenderStageShadow(void *stage);
-extern void wpCharaResetPictoman();
 extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern void wpCharaDrawSprite2D(WpSprite2D *sprite, GxmCmdBuffer *cmd);
 
@@ -317,12 +315,29 @@ void CSurvivalSeq::initStage()
 		}
 	}
 	m_pictoman = pictoman;
-	wpCharaResetPictoman();
+	sceSndxInstanceSetMasterVolume(1.0f);
 	g_survivalActiveFlag = 1;
 	m_stateFlag = 0;
 	m_paused = 0;
 	m_mode = 1;
 	m_pauseFlag = 0;
+	if (m_pictoman != NULL) {
+		uint8_t *pm = reinterpret_cast<uint8_t *>(m_pictoman);
+		int prevState = *reinterpret_cast<const int *>(pm + 0x1B8);
+		if (prevState != 1) {
+			float prevTimer = *reinterpret_cast<const float *>(pm + 0x1C4);
+			*reinterpret_cast<int *>(pm + 0x1B8) = 1;
+			*reinterpret_cast<int *>(pm + 0x1C0) = 0;
+			*reinterpret_cast<float *>(pm + 0x1C8) = prevTimer;
+			*reinterpret_cast<float *>(pm + 0x1C4) = 0.0f;
+			*reinterpret_cast<int *>(pm + 0x1B0) = 0;
+			*reinterpret_cast<int *>(pm + 0x1AC) = 0;
+			*reinterpret_cast<float *>(pm + 0x1A8) = 40.0f + g_survivalStageWidth * 0.5f;
+			pm[0x1B4] = 1u;
+			pm[0x1B5] = 0u;
+			*reinterpret_cast<int *>(pm + 0x1BC) = 0;
+		}
+	}
 	m_phase = 0;
 	m_phaseTimer = 0.0f;
 	m_scoreState = 0;
@@ -404,7 +419,6 @@ void CSurvivalSeq::onExit()
 		wpMenuDigitBankReset(m_digitBank);
 		wpMenuDigitBankLoad(m_digitBank);
 	}
-	m_hintIcons = static_cast<CSurvivalHintIcons *>(wpCharaCreateHintIcons());
 }
 
 void CSurvivalSeq::onPause()

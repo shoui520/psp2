@@ -54,7 +54,6 @@ extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
-extern void wpCharaInitSlideStage(void *stage);
 extern void wpCharaDestroySlideStage(void *stage);
 extern "C" void *_ZN15WpQuadDrawStateD1Ev(void *quad);
 extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
@@ -228,7 +227,11 @@ CSlideSeq::CSlideSeq()
 	, m_flagF(0)
 	, m_quadDraw(NULL)
 {
-	wpCharaInitSlideStage(m_stage);
+	new (m_stage) CSlidePuzzleBoard();
+}
+
+__attribute__((noinline)) CSlidePuzzleBoard::CSlidePuzzleBoard()
+{
 }
 
 __attribute__((noinline)) static void
