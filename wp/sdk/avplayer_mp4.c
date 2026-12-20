@@ -37,10 +37,10 @@ extern int SceMp4_A870587F(void *handle);
 extern int SceMp4_D2871F1C(void *handle);
 extern int SceMp4_CB91CEBC(void *handle);
 
-extern const void *const g_avPlayerDemuxVtbl[];
-extern const void *const g_avPlayerBaseVtbl[];
-extern const void *const g_avPlayerAudioDecVtbl[];
-extern const void *const g_avPlayerDecBaseVtbl[];
+extern const void *const g_avPlayerDemuxVtbl[12];
+extern const void *const g_avPlayerBaseVtbl[2];
+extern const void *const g_avPlayerAudioDecVtbl[5];
+extern const void *const g_avPlayerDecBaseVtbl[2];
 
 struct AvPlayerFileCb {
 	void *m_objectPtr;
@@ -545,3 +545,31 @@ struct AvPlayerAudioDecObj *avPlayerAudioDecDeletingDtor(struct AvPlayerAudioDec
 	}
 	return obj;
 }
+
+extern int avPlayerAacDecInit(void *dec, void *desc);
+extern int avPlayerAacDecDecode(void *dec, void *au, void *out);
+extern int avPlayerAacDecShutdown(void *dec);
+
+const void *const g_avPlayerBaseVtbl[2] = { 0, 0 };
+const void *const g_avPlayerDecBaseVtbl[2] = { 0, 0 };
+const void *const g_avPlayerDemuxVtbl[12] = {
+	(const void *)avPlayerDemuxDtor,
+	(const void *)avPlayerDemuxDeletingDtor,
+	(const void *)avPlayerMp4Open,
+	(const void *)avPlayerMp4Init,
+	(const void *)avPlayerMp4Close,
+	(const void *)avPlayerMp4GetStreamInfo,
+	(const void *)avPlayerMp4EnableTrack,
+	(const void *)avPlayerMp4DisableTrack,
+	(const void *)avPlayerMp4SeekStart,
+	(const void *)avPlayerMp4GetNextAUInfo,
+	(const void *)avPlayerMp4GetAUData,
+	(const void *)avPlayerMp4Reset,
+};
+const void *const g_avPlayerAudioDecVtbl[5] = {
+	(const void *)avPlayerAudioDecDtor,
+	(const void *)avPlayerAudioDecDeletingDtor,
+	(const void *)avPlayerAacDecInit,
+	(const void *)avPlayerAacDecDecode,
+	(const void *)avPlayerAacDecShutdown,
+};

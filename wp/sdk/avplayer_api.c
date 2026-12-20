@@ -19,9 +19,9 @@ extern int avPlayerLogInfo(int level, const char *fn, int line, const char *fmt,
 extern int avPlayerLogError(int level, const char *fn, int line, const char *fmt, ...);
 extern int avPlayerLogDebug(int level, const char *fn, int line, const char *fmt, ...);
 
-extern void *avPlayerCreateDemux(void);
-extern void *avPlayerCreateVideoDecoder(void);
-extern void *avPlayerCreateAudioDecoder(void);
+extern void *avPlayerDemuxCtor(void *obj);
+extern void *avPlayerAvcDecCtor(void *obj);
+extern void *avPlayerAudioDecCtor(void *obj);
 extern int avPlayerCoreInit(void *core, const SceAvPlayerMemAllocator *memAlloc,
 			    const SceAvPlayerEventReplacement *evtRep, int dbgLevel,
 			    uint32_t vidBufSize, int32_t audBufSize, uint8_t autoStart,
@@ -223,7 +223,7 @@ int sceAvPlayerEnableStream(SceAvPlayerHandle h, uint32_t argStreamId)
 		if (impl->m_videoDec == NULL) {
 			void *raw = avPlayerHeapCalloc(1, 96);
 			struct AvPlayerObjHeader *dec = (raw != NULL)
-				? (struct AvPlayerObjHeader *)avPlayerCreateVideoDecoder()
+				? (struct AvPlayerObjHeader *)avPlayerAvcDecCtor(raw)
 				: NULL;
 			impl->m_videoDec = dec;
 			avPlayerCoreSetVideoDecoder(impl->m_core, dec);
@@ -234,7 +234,7 @@ int sceAvPlayerEnableStream(SceAvPlayerHandle h, uint32_t argStreamId)
 		if (impl->m_audioDec == NULL) {
 			void *raw = avPlayerHeapCalloc(1, 96);
 			struct AvPlayerObjHeader *dec = (raw != NULL)
-				? (struct AvPlayerObjHeader *)avPlayerCreateAudioDecoder()
+				? (struct AvPlayerObjHeader *)avPlayerAudioDecCtor(raw)
 				: NULL;
 			impl->m_audioDec = dec;
 			avPlayerCoreSetAudioDecoder(impl->m_core, dec);
@@ -534,7 +534,7 @@ int sceAvPlayerAddSource(SceAvPlayerHandle h, const char *argFilename)
 	if (impl->m_demux == NULL) {
 		void *raw = avPlayerHeapCalloc(4, 112);
 		struct AvPlayerDemuxHeader *demux = (raw != NULL)
-			? (struct AvPlayerDemuxHeader *)avPlayerCreateDemux()
+			? (struct AvPlayerDemuxHeader *)avPlayerDemuxCtor(raw)
 			: NULL;
 		impl->m_demux = demux;
 		demux->m_fileReplacement = &impl->m_init.fileReplacement;

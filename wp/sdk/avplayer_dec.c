@@ -40,7 +40,7 @@ extern int sceAvcdecCreateDecoder(uint32_t codecType, void *decoder, void *query
 extern int sceAvcdecDecode(const void *decoder, const void *au, void *arrayPicture);
 extern int sceAvcdecDeleteDecoder(void *decoder);
 
-extern const void *const g_avPlayerVideoDecVtbl[];
+extern const void *const g_avPlayerVideoDecVtbl[5];
 extern const void *const g_avPlayerDecBaseVtbl[];
 
 struct AvDecMemAlloc {
@@ -741,3 +741,11 @@ int avPlayerAuFifoPush(struct AvAuFifo *fifo, void *item)
 		return -1;
 	return 0;
 }
+
+const void *const g_avPlayerVideoDecVtbl[5] = {
+	(const void *)avPlayerAvcDecDtor,
+	(const void *)avPlayerAvcDecDeletingDtor,
+	(const void *)avPlayerAvcDecInit,
+	(const void *)avPlayerAvcDecDecode,
+	(const void *)avPlayerAvcDecShutdown,
+};

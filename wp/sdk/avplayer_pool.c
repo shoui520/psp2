@@ -29,7 +29,6 @@ extern void *avPlayerListNodeAtAu(void *head, int idx, int pos);
 extern void *avPlayerListNodePrevAu(void *node, void *cur);
 extern void *avPlayerListNodeAtOut(void *head, int idx, int pos);
 extern void *avPlayerListNodePrevOut(void *node, void *cur);
-extern int64_t avPlayerScaleTime(int64_t val, int64_t num, int den);
 extern int avPlayerDecThreadLoop(void *decThread);
 extern void *avPlayerOutPoolPeek(void *pool);
 extern void *avPlayerOutPoolPop(void *pool, uint32_t wait);
@@ -325,8 +324,8 @@ int avPlayerAuFifoDestroy(struct AvAuQueue *fifo)
 int avPlayerClockMarkPause(struct AvClock *clock, int unused, int64_t pts)
 {
 	(void)unused;
-	clock->m_pauseTime = avPlayerScaleTime((int64_t)sceKernelGetProcessTimeWide(), 100, 0);
-	clock->m_lastPts = avPlayerScaleTime(pts, 9, 0);
+	clock->m_pauseTime = (int64_t)((uint64_t)sceKernelGetProcessTimeWide() / 100u);
+	clock->m_lastPts = (int64_t)((uint64_t)pts / 9u);
 	return 0;
 }
 
@@ -334,8 +333,8 @@ int avPlayerClockMarkPause(struct AvClock *clock, int unused, int64_t pts)
 int avPlayerClockReset(struct AvClock *clock, int unused, int64_t pts)
 {
 	(void)unused;
-	int64_t wall = avPlayerScaleTime((int64_t)sceKernelGetProcessTimeWide(), 100, 0);
-	int64_t scaled = avPlayerScaleTime(pts, 9, 0);
+	int64_t wall = (int64_t)((uint64_t)sceKernelGetProcessTimeWide() / 100u);
+	int64_t scaled = (int64_t)((uint64_t)pts / 9u);
 	avPoolAtomicSetI64(&clock->m_baseWall, wall);
 	avPoolAtomicSetI64(&clock->m_basePts, scaled);
 	avPoolAtomicSetI64(&clock->m_offset, wall - scaled);
@@ -347,7 +346,7 @@ int avPlayerClockCheckSync(struct AvClock *clock)
 {
 	if (clock->m_offset == -1 || clock->m_lastPts == -1)
 		return 4;
-	int64_t now = avPlayerScaleTime((int64_t)sceKernelGetProcessTimeWide(), 100, 0);
+	int64_t now = (int64_t)((uint64_t)sceKernelGetProcessTimeWide() / 100u);
 	int64_t pts = clock->m_lastPts;
 	if (clock->m_rate != 100) {
 		int64_t diff = (now - clock->m_rateBaseWall) -
@@ -374,11 +373,11 @@ int avPlayerClockCheckSync(struct AvClock *clock)
 /* 0x810bbbfa */
 int avPlayerClockSyncResume(struct AvClock *clock)
 {
-	int64_t wall = avPlayerScaleTime((int64_t)sceKernelGetProcessTimeWide(), 100, 0);
+	int64_t wall = (int64_t)((uint64_t)sceKernelGetProcessTimeWide() / 100u);
 	uint64_t raw = sceKernelGetProcessTimeWide();
 	avPoolAtomicSetI64(&clock->m_baseWall, wall);
 	avPoolAtomicSetI64(&clock->m_offset, wall - clock->m_basePts);
-	avPoolAtomicSetI64(&clock->m_pauseTime, avPlayerScaleTime((int64_t)raw, 100, 0));
+	avPoolAtomicSetI64(&clock->m_pauseTime, (int64_t)(raw / 100u));
 	return 0;
 }
 

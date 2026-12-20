@@ -1460,7 +1460,7 @@ void wpBoundWaveRearTouchUpdate(WpBoundWaveRearTouch *rt, TouchPanel *panel)
 }
 
 struct CharaCtrlSample {
-	int isTriggered(unsigned int mask);
+	unsigned int isTriggered(unsigned int mask) const;
 };
 
 /* 0x8101c092 */

@@ -2659,3 +2659,240 @@ unsigned int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_
 		dst[pos] = '\0';
 	return pos + 1u;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Built-in SAS rack / effect vtable registry (0x81239298)                   */
+/* ------------------------------------------------------------------------- */
+
+extern int sndxSynthCreate(void *query, const char *params, void **outObj);
+extern int sndxSynthLockClear(void *obj);
+extern int sndxSynthParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxSynthParamCommit(void *rack, unsigned int id);
+extern int sndxSynthSendCommands(void *rack, const unsigned int *cmds, unsigned int count);
+extern int sndxSynthGetState(void *rack, unsigned int stateId, void *outBuf);
+extern int sndxSynthPrepare(void *rack);
+extern int sndxSynthBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxSynthEndFrame(void *rack, void *ctx);
+
+extern int sndxLimiterCreate(void *query, const char *params, void **outObj);
+extern int sndxLimiterNoop(void *obj);
+extern int sndxLimiterReset(void *rack);
+extern int sndxLimiterParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxLimiterSetParam(void *rack, unsigned int id);
+extern int sndxLimiterPrepare(void *rack);
+extern int sndxLimiterBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxLimiterEndFrame(void *rack, void *ctx);
+
+extern int sndxThruCreate(void *query, const char *params, void **outObj);
+extern int sndxThruNoop(void *obj);
+extern int sndxThruReset(void *rack);
+extern int sndxThruParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxThruParamCommit(void *rack, unsigned int id);
+extern int sndxThruPrepare(void *rack);
+extern int sndxThruBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxThruEndFrame(void *rack, void *ctx);
+
+extern int sndxGainCreate(void *query, const char *params, void **outObj);
+extern int sndxGainNoop(void *obj);
+extern int sndxGainReset(void *rack);
+extern int sndxGainParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxGainParamCommit(void *rack, unsigned int id);
+extern int sndxGainPrepare(void *rack);
+extern int sndxGainBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxGainEndFrame(void *rack, void *ctx);
+
+extern int sndxEqCreate(void *query, const char *params, void **outObj);
+extern int sndxEqNoop(void *obj);
+extern int sndxEqReset(void *rack);
+extern int sndxEqParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxEqParamCommit(void *rack, unsigned int id);
+extern int sndxEqCommit(void *rack);
+extern int sndxEqBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxEqEndFrame(void *rack, void *ctx);
+
+extern int sndxChorusCreate(void *query, const char *params, void **outObj);
+extern int sndxChorusNoop(void *obj);
+extern int sndxChorusReset(void *rack);
+extern int sndxChorusParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxChorusParamCommit(void *rack, unsigned int id);
+extern int sndxChorusPrepare(void *rack);
+extern int sndxChorusBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxChorusEndFrame(void *rack, void *ctx);
+
+extern int sndxMatrixCreate(void *query, const char *params, void **outObj);
+extern int sndxMatrixNoop(void *obj);
+extern int sndxMatrixReset(void *rack);
+extern int sndxMatrixParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxMatrixParamCommit(void *rack, unsigned int id);
+extern int sndxMatrixPrepare(void *rack);
+extern int sndxMatrixBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxMatrixEndFrame(void *rack, void *ctx);
+
+extern int sndxCompCreate(void *query, const char *params, void **outObj);
+extern int sndxCompNoop(void *obj);
+extern int sndxCompReset(void *rack);
+extern int sndxCompParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxCompParamCommit(void *rack, unsigned int id);
+extern int sndxCompPrepare(void *rack);
+extern int sndxCompBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxCompEndFrame(void *rack, void *ctx);
+
+extern int sndxDelayCreate(void *query, const char *params, void **outObj);
+extern int sndxDelayNoop(void *obj);
+extern int sndxDelayReset(void *rack);
+extern int sndxDelayParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxDelayParamCommit(void *rack, unsigned int id);
+extern int sndxDelayPrepare(void *rack);
+extern int sndxDelayBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxDelayEndFrame(void *rack, void *ctx);
+
+extern int sndxDistCreate(void *query, const char *params, void **outObj);
+extern int sndxDistNoop(void *obj);
+extern int sndxDistReset(void *rack);
+extern int sndxDistParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxDistParamCommit(void *rack, unsigned int id);
+extern int sndxDistPrepare(void *rack);
+extern int sndxDistBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxDistEndFrame(void *rack, void *ctx);
+
+extern int sndxDecimCreate(void *query, const char *params, void **outObj);
+extern int sndxDecimNoop(void *obj);
+extern int sndxDecimReset(void *rack);
+extern int sndxDecimParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxDecimParamCommit(void *rack, unsigned int id);
+extern int sndxDecimPrepare(void *rack);
+extern int sndxDecimBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxDecimEndFrame(void *rack, void *ctx);
+
+extern int sndxReverbCreate(void *query, const char *params, void **outObj);
+extern int sndxReverbNoop(void *obj);
+extern int sndxReverbReset(void *rack);
+extern int sndxReverbParamLock(void *rack, unsigned int id, void **outParam);
+extern int sndxReverbParamCommit(void *rack, unsigned int id);
+extern int sndxReverbPrepare(void *rack);
+extern int sndxReverbBeginFrame(void *rack, void *ctx, void *engine);
+extern int sndxReverbEndFrame(void *rack, void *ctx);
+
+static SndxSasVtable s_sndxCoreVtable = {
+	0x434F5245u, "CORE", { 0x1000u, 0u, 0u },
+	(int (*)(void *, const char *, void **))sndxSasCoreCreate,
+	(int (*)(void *))sndxSasCoreDestroy,
+	(void (*)(void *, void *))sndxSasCoreUnlinkChild,
+	NULL,
+	(SndxSasLockParamFn)sndxSasCoreLockParam,
+	(SndxSasUnlockParamFn)sndxSasCoreUnlockParam,
+	NULL, NULL, NULL, NULL, NULL, NULL
+};
+
+static SndxSasVtable s_sndxBussVtable = {
+	0x42555353u, "BUSS", { 0x1000u, 0u, 0u },
+	(int (*)(void *, const char *, void **))sndxSasBussCreate,
+	(int (*)(void *))sndxSasBussDestroy,
+	NULL, NULL,
+	(SndxSasLockParamFn)sndxSasBussLockParam,
+	(SndxSasUnlockParamFn)sndxSasBussUnlockParam,
+	NULL, NULL, NULL, NULL, NULL, NULL
+};
+
+static SndxSasVtable s_sndxSynthVtable = {
+	0x5241434Bu, "SYNTH", { 0x1000u, 0u, 0u },
+	sndxSynthCreate, sndxSynthLockClear, NULL, NULL,
+	sndxSynthParamLock, sndxSynthParamCommit, NULL,
+	sndxSynthSendCommands, sndxSynthGetState,
+	(void *)sndxSynthPrepare, sndxSynthBeginFrame, sndxSynthEndFrame
+};
+
+static SndxSasVtable s_sndxLimiterVtable = {
+	0x5241434Bu, "FINAL", { 0x1000u, 0u, 0u },
+	sndxLimiterCreate, sndxLimiterNoop, NULL, sndxLimiterReset,
+	sndxLimiterParamLock, sndxLimiterSetParam, NULL, NULL, NULL,
+	(void *)sndxLimiterPrepare, sndxLimiterBeginFrame, sndxLimiterEndFrame
+};
+
+static SndxSasVtable s_sndxThruVtable = {
+	0x5241434Bu, "THRU", { 0x1000u, 0u, 0u },
+	sndxThruCreate, sndxThruNoop, NULL, sndxThruReset,
+	sndxThruParamLock, sndxThruParamCommit, NULL, NULL, NULL,
+	(void *)sndxThruPrepare, sndxThruBeginFrame, sndxThruEndFrame
+};
+
+static SndxSasVtable s_sndxGainVtable = {
+	0x5241434Bu, "AMP", { 0x1000u, 0u, 0u },
+	sndxGainCreate, sndxGainNoop, NULL, sndxGainReset,
+	sndxGainParamLock, sndxGainParamCommit, NULL, NULL, NULL,
+	(void *)sndxGainPrepare, sndxGainBeginFrame, sndxGainEndFrame
+};
+
+static SndxSasVtable s_sndxEqVtable = {
+	0x5241434Bu, "EQ", { 0x1000u, 0u, 0u },
+	sndxEqCreate, sndxEqNoop, NULL, sndxEqReset,
+	sndxEqParamLock, sndxEqParamCommit, NULL, NULL, NULL,
+	(void *)sndxEqCommit, sndxEqBeginFrame, sndxEqEndFrame
+};
+
+static SndxSasVtable s_sndxChorusVtable = {
+	0x5241434Bu, "CHORUS", { 0x1000u, 0u, 0u },
+	sndxChorusCreate, sndxChorusNoop, NULL, sndxChorusReset,
+	sndxChorusParamLock, sndxChorusParamCommit, NULL, NULL, NULL,
+	(void *)sndxChorusPrepare, sndxChorusBeginFrame, sndxChorusEndFrame
+};
+
+static SndxSasVtable s_sndxMatrixVtable = {
+	0x5241434Bu, "CHMIX", { 0x1000u, 0u, 0u },
+	sndxMatrixCreate, sndxMatrixNoop, NULL, sndxMatrixReset,
+	sndxMatrixParamLock, sndxMatrixParamCommit, NULL, NULL, NULL,
+	(void *)sndxMatrixPrepare, sndxMatrixBeginFrame, sndxMatrixEndFrame
+};
+
+static SndxSasVtable s_sndxCompVtable = {
+	0x5241434Bu, "COMP", { 0x1000u, 0u, 0u },
+	sndxCompCreate, sndxCompNoop, NULL, sndxCompReset,
+	sndxCompParamLock, sndxCompParamCommit, NULL, NULL, NULL,
+	(void *)sndxCompPrepare, sndxCompBeginFrame, sndxCompEndFrame
+};
+
+static SndxSasVtable s_sndxDelayVtable = {
+	0x5241434Bu, "DELAY", { 0x1000u, 0u, 0u },
+	sndxDelayCreate, sndxDelayNoop, NULL, sndxDelayReset,
+	sndxDelayParamLock, sndxDelayParamCommit, NULL, NULL, NULL,
+	(void *)sndxDelayPrepare, sndxDelayBeginFrame, sndxDelayEndFrame
+};
+
+static SndxSasVtable s_sndxDistVtable = {
+	0x5241434Bu, "DISTO", { 0x1000u, 0u, 0u },
+	sndxDistCreate, sndxDistNoop, NULL, sndxDistReset,
+	sndxDistParamLock, sndxDistParamCommit, NULL, NULL, NULL,
+	(void *)sndxDistPrepare, sndxDistBeginFrame, sndxDistEndFrame
+};
+
+static SndxSasVtable s_sndxDecimVtable = {
+	0x5241434Bu, "LOFI", { 0x1000u, 0u, 0u },
+	sndxDecimCreate, sndxDecimNoop, NULL, sndxDecimReset,
+	sndxDecimParamLock, sndxDecimParamCommit, NULL, NULL, NULL,
+	(void *)sndxDecimPrepare, sndxDecimBeginFrame, sndxDecimEndFrame
+};
+
+static SndxSasVtable s_sndxReverbVtable = {
+	0x5241434Bu, "TVERB", { 0x1000u, 0u, 0u },
+	sndxReverbCreate, sndxReverbNoop, NULL, sndxReverbReset,
+	sndxReverbParamLock, sndxReverbParamCommit, NULL, NULL, NULL,
+	(void *)sndxReverbPrepare, sndxReverbBeginFrame, sndxReverbEndFrame
+};
+
+SndxSasVtable *g_sndxSasVtableList[] = {
+	&s_sndxCoreVtable,
+	&s_sndxBussVtable,
+	&s_sndxSynthVtable,
+	&s_sndxLimiterVtable,
+	&s_sndxThruVtable,
+	&s_sndxGainVtable,
+	&s_sndxEqVtable,
+	&s_sndxChorusVtable,
+	&s_sndxMatrixVtable,
+	&s_sndxCompVtable,
+	&s_sndxDelayVtable,
+	&s_sndxDistVtable,
+	&s_sndxDecimVtable,
+	&s_sndxReverbVtable,
+	NULL
+};

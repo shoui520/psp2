@@ -34,20 +34,18 @@ extern void *avPlayerListNodeAtStream(void *head, int idx, int pos);
 extern void *avPlayerListNodePrevStream(void *node, void *cur);
 extern void *avPlayerListNodeAtTrack(void *head, int idx, int pos);
 
-extern int avPlayerQueueGetCount(void *queue);
-extern void *avPlayerQueuePop(void *queue);
-extern int avPlayerQueueFreeItem(void *queue, void *item);
-extern int avPlayerPoolCount(void *pool);
+extern void *avPlayerAuFifoPeek(void *fifo);
+extern int avPlayerAuFifoPopFree(void *fifo, void *item);
+extern int avPlayerOutPoolCount(void *pool);
 
 extern int avPlayerDemuxAddSource(void *demux, void *sourceFilter, void *memRep, void *fileRep,
 				  void *entry, int srcId, int heapSize, int dbgLevel);
 extern void avPlayerStateMachineInit(void *sm);
-extern void avPlayerStateMachineReset(void *sm);
+extern int avPlayerStateMachineDestroy(void *sm);
 extern int avPlayerStateMachineGet(void *sm);
 extern void avPlayerStateMachineSet(void *sm, int state);
 extern int avPlayerCoreTransitionState(void *core, int state);
 extern int avPlayerCoreInitTrack(void *core, void *track, SceSize auBufSize);
-extern int64_t avPlayerScaleTime(int64_t val, int64_t num, int den);
 
 extern int avPlayerDecStartVideo(void *dec, int prio, const char *name);
 extern int avPlayerDecStartAudio(void *dec, int prio, const char *name);
@@ -615,17 +613,17 @@ int avPlayerDemuxShutdown(void *demuxPtr)
 			struct AvDemuxStreamEntry **slot = (i >= demux->m_streamListCount)
 				? (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_sentinel, 0, 0)
 				: (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_streamHead, 0, (int)i);
-			if (avPlayerQueueGetCount((*slot)->m_queue) <= 0)
+			if (avPlayerAuFifoCount((*slot)->m_queue) <= 0)
 				break;
 			slot = (i >= demux->m_streamListCount)
 				? (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_sentinel, 0, 0)
 				: (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_streamHead, 0, (int)i);
-			void *item = avPlayerQueuePop((*slot)->m_queue);
+			void *item = avPlayerAuFifoPeek((*slot)->m_queue);
 			if (item != NULL) {
 				slot = (i >= demux->m_streamListCount)
 					? (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_sentinel, 0, 0)
 					: (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_streamHead, 0, (int)i);
-				avPlayerQueueFreeItem((*slot)->m_queue, item);
+				avPlayerAuFifoPopFree((*slot)->m_queue, item);
 				avPlayerHeapFree(item);
 			}
 		}
@@ -855,7 +853,7 @@ int avPlayerCoreGetStreamInfo(void *corePtr, uint32_t idx, SceAvPlayerStreamInfo
 		return -1;
 	}
 	sceClibMemset(info, 0, sizeof(*info));
-	info->duration = (uint64_t)avPlayerScaleTime(avCoreGetStreamDesc(core, idx)->m_duration, 10, 0);
+	info->duration = (uint64_t)avCoreGetStreamDesc(core, idx)->m_duration / 10u;
 	info->startTime = (uint64_t)avCoreGetStreamDesc(core, idx)->m_startTime;
 
 	if (avCoreGetStreamDesc(core, idx)->m_type == SCE_AVPLAYER_VIDEO) {
@@ -1110,7 +1108,7 @@ int avPlayerCoreGetAudioData(void *corePtr, SceAvPlayerFrameInfo *outFrame)
 
 		outFrame->pData = track->m_curFrame->m_buffer + track->m_curFrame->m_consumedBytes;
 		track->m_curFrame->m_consumedBytes += 4096u;
-		outFrame->timeStamp = (uint64_t)avPlayerScaleTime(track->m_curFrame->m_pts, 90, 0);
+		outFrame->timeStamp = (uint64_t)track->m_curFrame->m_pts / 90u;
 		outFrame->details.audio.sampleRate = track->m_desc->m_sampleRate;
 		outFrame->details.audio.channelCount = track->m_desc->m_channels;
 		outFrame->details.audio.size = 4096u;
@@ -1244,8 +1242,8 @@ int avPlayerCoreGetVideoData(void *corePtr, SceAvPlayerFrameInfo *outFrame)
 			core->m_avClock, 0,
 			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts);
 		outFrame->pData = avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_buffer;
-		outFrame->timeStamp = (uint64_t)avPlayerScaleTime(
-			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts, 90, 0);
+		outFrame->timeStamp =
+			(uint64_t)avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts / 90u;
 		outFrame->details.video.width =
 			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_width;
 		outFrame->details.video.height =
@@ -1285,11 +1283,11 @@ int avPlayerCoreIsActive(void *corePtr)
 		if (track->m_enabled == 0)
 			continue;
 		if (track->m_desc->m_type == SCE_AVPLAYER_VIDEO && track->m_outputPool != NULL)
-			videoOut = avPlayerPoolCount(track->m_outputPool);
+			videoOut = avPlayerOutPoolCount(track->m_outputPool);
 		if (track->m_desc->m_type == SCE_AVPLAYER_AUDIO && track->m_outputPool != NULL)
-			audioOut = avPlayerPoolCount(track->m_outputPool);
+			audioOut = avPlayerOutPoolCount(track->m_outputPool);
 		if (track->m_inputPool != NULL)
-			queued += avPlayerQueueGetCount(track->m_inputPool);
+			queued += avPlayerAuFifoCount(track->m_inputPool);
 	}
 	int st = avPlayerStateMachineGet(&core->m_stateMachine);
 	return (st != 8 || queued > 0 || audioOut > 2 || videoOut > 1) &&
@@ -1672,7 +1670,7 @@ int avPlayerCoreClose(void *corePtr)
 			}
 			SceLibKernel_499EA781(&core->m_srcMutex, 1);
 		}
-		avPlayerStateMachineReset(&core->m_stateMachine);
+		avPlayerStateMachineDestroy(&core->m_stateMachine);
 	}
 	return (sceSysmoduleUnloadModule(SCE_SYSMODULE_MP4) >= 0) ? 0 : -1;
 }
