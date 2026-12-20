@@ -30,10 +30,10 @@ __attribute__((noinline)) int FileOutputStream::CheckWritePath(const char *path)
 }
 
 FileOutputStream::FileOutputStream(IbisFile *file)
-	: m_fd(-1)
-	, m_file(file)
-	, m_error(0)
+	: m_file(file)
 {
+	m_error = 0;
+	m_fd = -1;
 	if (!file->m_path->GetString()) {
 		m_error = static_cast<int>(0x80106A41u);
 		return;
@@ -44,10 +44,10 @@ FileOutputStream::FileOutputStream(IbisFile *file)
 		return;
 	}
 	SceUID fd = sceIoOpen(file->m_path->GetString(), SCE_O_WRONLY | SCE_O_CREAT | 0x10000, 6);
-	if (fd >= 0)
-		m_fd = fd;
-	else
+	if (fd < 0)
 		m_error = fd;
+	else
+		m_fd = fd;
 }
 
 FileOutputStream::FileOutputStream(IbisFile *file, bool append)
