@@ -1691,64 +1691,163 @@ int RequestFolderListUpdate::SelectFolderById(SqliteDatabase *db, EmailFolder *o
 					      int accountId, int folderId)
 {
 	db->Lock();
-	IbisAutoPtr<SqlitePreparedStatement> stmt;
-	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolderById());
+	SqlitePreparedStatement *stmt = NULL;
+	int ret = db->PrepareStatement(&stmt, SqlQuery::SelectFolderById());
 	if (ret < 0) {
 		db->Unlock();
+		delete stmt;
 		return ret;
 	}
 	stmt->BindInt(":AccountID", accountId);
 	stmt->BindInt(":FolderID", folderId);
 
-	IbisAutoPtr<SqliteResultSet> rs;
-	ret = stmt->ExecuteQuery(rs.GetAddress());
+	SqliteResultSet *rs = NULL;
+	ret = stmt->ExecuteQuery(&rs);
 	if (ret != 0) {
 		stmt->Close();
 		db->Unlock();
+		delete rs;
+		delete stmt;
 		return ret;
 	}
-	if (rs.Get() == NULL) {
+	if (rs == NULL) {
 		stmt->Close();
 		db->Unlock();
+		delete rs;
+		delete stmt;
 		return 0x80106A04;
 	}
-	if (rs->Next(&ret)) {
-		IbisAutoPtr<IbisInteger> fid(rs->GetInt(0, &ret));
-		if (ret == 0) {
-			IbisAutoPtr<StringBase> fuid(rs->GetString(1, &ret));
-			if (ret == 0) {
-				IbisAutoPtr<StringBase> fname(rs->GetString(2, &ret));
-				if (ret == 0) {
-					IbisAutoPtr<IbisInteger> pid(rs->GetInt(3, &ret));
-					if (ret == 0) {
-						IbisAutoPtr<StringBase> fpath(rs->GetString(4, &ret));
-						if (ret == 0) {
-							IbisAutoPtr<IbisInteger> unread(rs->GetInt(5, &ret));
-							if (ret == 0) {
-								IbisAutoPtr<IbisInteger> displayFlag(rs->GetInt(6, &ret));
-								if (ret == 0) {
-									IbisAutoPtr<IbisInteger> flags(rs->GetInt(7, &ret));
-									if (ret == 0) {
-										outFolder->accountId = accountId;
-										outFolder->folderId = fid->value;
-										outFolder->SetFolderUid(fuid->GetString(), fuid->GetLength());
-										outFolder->SetFolderName(fname->GetString(), fname->GetLength());
-										outFolder->parentId = pid->value;
-										outFolder->SetFolderPath(fpath->GetString(), fpath->GetLength());
-										outFolder->unreadCount = unread->value;
-										outFolder->unreadCountDisplayFlag = displayFlag->value;
-										outFolder->flags = flags->value;
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+	if (!rs->Next(&ret)) {
+		stmt->Close();
+		db->Unlock();
+		delete rs;
+		delete stmt;
+		return 0x80106A92;
 	}
+
+	IbisInteger *fid = rs->GetInt(0, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	StringBase *fuid = rs->GetString(1, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	StringBase *fname = rs->GetString(2, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	IbisInteger *pid = rs->GetInt(3, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete pid;
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	StringBase *fpath = rs->GetString(4, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete fpath;
+		delete pid;
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	IbisInteger *unread = rs->GetInt(5, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete unread;
+		delete fpath;
+		delete pid;
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	IbisInteger *displayFlag = rs->GetInt(6, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete displayFlag;
+		delete unread;
+		delete fpath;
+		delete pid;
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+	IbisInteger *flags = rs->GetInt(7, &ret);
+	if (ret != 0) {
+		stmt->Close();
+		db->Unlock();
+		delete flags;
+		delete displayFlag;
+		delete unread;
+		delete fpath;
+		delete pid;
+		delete fname;
+		delete fuid;
+		delete fid;
+		delete rs;
+		delete stmt;
+		return ret;
+	}
+
+	outFolder->accountId = accountId;
+	outFolder->folderId = fid->value;
+	outFolder->SetFolderUid(fuid->GetString(), fuid->GetLength());
+	outFolder->SetFolderName(fname->GetString(), fname->GetLength());
+	outFolder->parentId = pid->value;
+	outFolder->SetFolderPath(fpath->GetString(), fpath->GetLength());
+	outFolder->unreadCount = unread->value;
+	outFolder->unreadCountDisplayFlag = displayFlag->value;
+	outFolder->flags = flags->value;
+
+	delete flags;
+	delete displayFlag;
+	delete unread;
+	delete fpath;
+	delete pid;
+	delete fname;
+	delete fuid;
+	delete fid;
 	stmt->Close();
 	db->Unlock();
+	delete rs;
+	delete stmt;
 	return ret;
 }
 

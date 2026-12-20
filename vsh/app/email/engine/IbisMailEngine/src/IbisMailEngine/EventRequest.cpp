@@ -1736,18 +1736,55 @@ int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int a
 	}
 	if (rs->Next(&err)) {
 		IbisInteger *col0 = rs->GetInt(0, &err);
-		IbisInteger *col1 = rs->GetInt(1, &err);
-		IbisInteger *col2 = rs->GetInt(2, &err);
-		IbisInteger *col3 = rs->GetInt(3, &err);
-		IbisInteger *col4 = rs->GetInt(4, &err);
-		StringBase *p[10];
-		for (int i = 0; i < 10; ++i)
-			p[i] = rs->GetString(5 + i, &err);
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			for (int i = 9; i >= 0; --i)
-				delete p[i];
+			delete col0;
+			delete rs;
+			delete msgIdStr;
+			delete stmt;
+			return err;
+		}
+		IbisInteger *col1 = rs->GetInt(1, &err);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
+			delete col1;
+			delete col0;
+			delete rs;
+			delete msgIdStr;
+			delete stmt;
+			return err;
+		}
+		IbisInteger *col2 = rs->GetInt(2, &err);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
+			delete col2;
+			delete col1;
+			delete col0;
+			delete rs;
+			delete msgIdStr;
+			delete stmt;
+			return err;
+		}
+		IbisInteger *col3 = rs->GetInt(3, &err);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
+			delete col3;
+			delete col2;
+			delete col1;
+			delete col0;
+			delete rs;
+			delete msgIdStr;
+			delete stmt;
+			return err;
+		}
+		IbisInteger *col4 = rs->GetInt(4, &err);
+		if (err != 0) {
+			stmt->Close();
+			db->Unlock();
 			delete col4;
 			delete col3;
 			delete col2;
@@ -1757,6 +1794,25 @@ int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int a
 			delete msgIdStr;
 			delete stmt;
 			return err;
+		}
+		StringBase *p[10];
+		for (int i = 0; i < 10; ++i) {
+			p[i] = rs->GetString(5 + i, &err);
+			if (err != 0) {
+				stmt->Close();
+				db->Unlock();
+				for (int j = i; j >= 0; --j)
+					delete p[j];
+				delete col4;
+				delete col3;
+				delete col2;
+				delete col1;
+				delete col0;
+				delete rs;
+				delete msgIdStr;
+				delete stmt;
+				return err;
+			}
 		}
 		task->taskId = col1->value;
 		task->accountId = col0->value;
