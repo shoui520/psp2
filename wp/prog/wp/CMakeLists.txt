@@ -11,6 +11,13 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxconvert.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxarithm.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmathfuncs.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxcopy.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdrawing.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxmatrix.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvshapedescr.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvimgwarp.cpp
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
