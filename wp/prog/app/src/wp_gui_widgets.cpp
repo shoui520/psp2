@@ -11609,3 +11609,201 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 	}
 	*reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(inner->m_panel.m_node) + 0x11C) = 2;
 }
+
+extern void *g_charaSysStateA;
+extern void wpCvMatCreate(void *mat, int rows, int cols, int type);
+extern void wpCvCvtColor(const void *srcMat, void *dstMat, int code, int dstCn);
+extern void wpHelloFaceLoadTemplate(void *classifier, int id, int flag, const void *mat);
+extern int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *ctx);
+extern int wpHelloFaceClassifyPart(void *part, int flag, float *outBounds);
+extern void *wpCvVecMoveRange(void *dst, void *end, void *begin);
+
+struct WpHelloFaceLut {
+	uint32_t m_words[8];
+};
+
+struct WpHelloFaceCtx {
+	uint32_t m_header[3];
+	uint32_t m_state[34];
+};
+
+struct WpHelloFaceShapeEntry {
+	int m_id;
+	const char *m_path;
+	int m_flag;
+};
+
+struct WpHelloFaceResultVec {
+	uint32_t m_reserved;
+	uint8_t *m_begin;
+	uint8_t *m_end;
+	uint8_t *m_cap;
+};
+
+static WpHelloFaceLut *g_helloFaceLut;
+static void *g_guiFaceDetectorHandle;
+static void *g_guiFaceShapeClassifier;
+static int g_guiFaceDetectorResult;
+static float g_guiFacePartBoundsA[6];
+static float g_guiFacePartBoundsB[6];
+static float g_guiFacePartBoundsC[6];
+static int g_guiFacePartResA;
+static int g_guiFacePartResB;
+static int g_guiFacePartResC;
+
+static const WpHelloFaceShapeEntry kHelloFaceShapeTemplates[6] = {
+	{ 0, "FaceTemplates/shape_rect.png",        3 },
+	{ 1, "FaceTemplates/shape_circle.png",      3 },
+	{ 2, "FaceTemplates/shape_dia.png",         3 },
+	{ 3, "FaceTemplates/shape_frown_close.png", 3 },
+	{ 4, "FaceTemplates/shape_frown_open1.png", 3 },
+	{ -1, NULL, 0 },
+};
+
+/* 0x81079f38 */
+__attribute__((noinline))
+WpHelloFaceCtx *wpHelloFaceCtxInit(WpHelloFaceCtx *ctx)
+{
+	for (int i = 0; i < 34; ++i)
+		ctx->m_state[i] = 0;
+	return ctx;
+}
+
+/* 0x8107a242 */
+__attribute__((noinline))
+WpHelloFaceLut **wpHelloFaceInitLut()
+{
+	WpHelloFaceLut *lut = static_cast<WpHelloFaceLut *>(operator new(sizeof(WpHelloFaceLut)));
+	if (lut != NULL) {
+		memset(lut, 0, sizeof(WpHelloFaceLut));
+		wpCvMatCreate(lut, 4096, 3, 5);
+	}
+	g_helloFaceLut = lut;
+	return &g_helloFaceLut;
+}
+
+struct WpHelloFaceShapeClassifier {
+	std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_type;
+	uint32_t m_vecBegin;
+	uint32_t m_vecEnd;
+	uint32_t m_vecCap;
+};
+
+struct WpGuiCvMatFull {
+	uint32_t m_flags;
+	int m_rows;
+	int m_cols;
+	uint32_t m_step;
+	uint8_t *m_data;
+	int *m_refcount;
+	uint8_t *m_datastart;
+	uint8_t *m_dataend;
+};
+
+static inline void wpGuiCvMatRelease(WpGuiCvMatFull *mat)
+{
+	if (mat->m_refcount != NULL) {
+		if ((*mat->m_refcount)-- == 1)
+			cvFreeDebug(mat->m_datastart,
+				    "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp",
+				    413);
+	}
+	mat->m_flags = 0;
+	mat->m_rows = 0;
+	mat->m_cols = 0;
+	mat->m_step = 0;
+	mat->m_data = NULL;
+	mat->m_refcount = NULL;
+	mat->m_datastart = NULL;
+	mat->m_dataend = NULL;
+}
+
+/* 0x8106dfb8 */
+__attribute__((noinline))
+void wpGuiInitTextures()
+{
+	g_guiFaceDetectorActive = 0;
+	WpHelloFaceResultVec *resVec = static_cast<WpHelloFaceResultVec *>(
+		wpGuiAlloc(sizeof(WpHelloFaceResultVec), g_guiAllocator));
+	if (resVec != NULL) {
+		resVec->m_begin = NULL;
+		resVec->m_end = NULL;
+		resVec->m_cap = NULL;
+	}
+	g_charaSysStateA = resVec;
+	wpHelloFaceInitLut();
+	WpHelloFaceCtx *ctx = static_cast<WpHelloFaceCtx *>(
+		wpGuiAlloc(sizeof(WpHelloFaceCtx), g_guiAllocator));
+	if (ctx != NULL)
+		wpHelloFaceCtxInit(ctx);
+	g_guiFaceDetectorHandle = ctx;
+	WpHelloFaceShapeClassifier *cls = static_cast<WpHelloFaceShapeClassifier *>(
+		wpGuiAlloc(sizeof(WpHelloFaceShapeClassifier), g_guiAllocator));
+	if (cls != NULL) {
+		std::string name("ShapeType");
+		cls->m_type = name;
+		cls->m_vecBegin = 0;
+		cls->m_vecEnd = 0;
+		cls->m_vecCap = 0;
+	}
+	g_guiFaceShapeClassifier = cls;
+	for (int i = 0; kHelloFaceShapeTemplates[i].m_id != -1; ++i) {
+		WpGuiCvMatFull mat;
+		memset(&mat, 0, sizeof(mat));
+		wpGuiCvStringInit(&mat, kHelloFaceShapeTemplates[i].m_path);
+		wpHelloFaceLoadTemplate(g_guiFaceShapeClassifier,
+					kHelloFaceShapeTemplates[i].m_id,
+					kHelloFaceShapeTemplates[i].m_flag,
+					&mat);
+		wpGuiCvMatRelease(&mat);
+	}
+}
+
+/* 0x8106dc04 */
+__attribute__((noinline))
+int wpGuiFaceDetectorRun(const int *modePtr)
+{
+	WpGuiCvMatFull grayMat;
+	memset(&grayMat, 0, sizeof(grayMat));
+	WpGuiCvMatFull srcMat;
+	uint8_t *texBytes = static_cast<uint8_t *>(g_guiFaceDetectorTexData);
+	srcMat.m_flags = 0x42FF4018u;
+	srcMat.m_rows = 480;
+	srcMat.m_cols = 480;
+	srcMat.m_step = 1920u;
+	srcMat.m_data = texBytes;
+	srcMat.m_refcount = NULL;
+	srcMat.m_datastart = texBytes;
+	srcMat.m_dataend = texBytes + 921600;
+	wpCvCvtColor(&srcMat, &grayMat, 1, 0);
+	wpGuiCvMatRelease(&srcMat);
+
+	WpGuiCvMatFull smallMat;
+	memset(&smallMat, 0, sizeof(smallMat));
+	int dims[2] = { 192, 192 };
+	wpGuiCvImread(&grayMat, &smallMat, dims, 3);
+
+	WpHelloFaceResultVec *resVec = static_cast<WpHelloFaceResultVec *>(g_charaSysStateA);
+	if (resVec->m_begin != resVec->m_end) {
+		uint8_t *newEnd = static_cast<uint8_t *>(
+			wpCvVecMoveRange(resVec->m_end, resVec->m_end, resVec->m_begin));
+		for (uint8_t *it = newEnd; it != resVec->m_end; it += 392) {
+			wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x100));
+			wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x80));
+			wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it));
+		}
+		resVec->m_end = newEnd;
+	}
+
+	g_guiFaceDetectorResult = wpHelloFaceDetect(g_guiFaceDetectorHandle, &smallMat, modePtr, resVec);
+	if (resVec->m_begin != NULL && (resVec->m_end - resVec->m_begin) / 392 != 0) {
+		uint8_t *first = resVec->m_begin;
+		g_guiFacePartResA = wpHelloFaceClassifyPart(first + 128, 1, g_guiFacePartBoundsA);
+		g_guiFacePartResB = wpHelloFaceClassifyPart(first, 1, g_guiFacePartBoundsB);
+		g_guiFacePartResC = wpHelloFaceClassifyPart(first + 256, 2, g_guiFacePartBoundsC);
+	}
+	g_guiFaceDetectorActive = 2;
+	wpGuiCvMatRelease(&smallMat);
+	wpGuiCvMatRelease(&grayMat);
+	return 0;
+}
