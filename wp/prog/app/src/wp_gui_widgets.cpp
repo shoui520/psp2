@@ -11960,14 +11960,97 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 }
 
 extern void *g_charaSysStateA;
-extern void wpCvMatCreate(void *mat, int rows, int cols, int type);
-extern void wpCvCvtColor(const void *srcMat, void *dstMat, int code, int dstCn);
+struct WpGuiCvMatFull;
+namespace cv {
+	struct Range { int start, end; };
+	template<typename T> struct Rect_ { T x, y, width, height; };
+	struct Moments {
+		double spatial[10];
+		double central[7];
+		double normalized[7];
+		Moments();
+	};
+	struct Mat {
+		uint32_t flags;
+		int rows, cols;
+		uint32_t step;
+		uint8_t *data;
+		int *refcount;
+		uint8_t *datastart, *dataend;
+		Mat(const Mat &m, const Range &rowRange, const Range &colRange);
+		void create(int rows, int cols, int type);
+		void copyTo(Mat &m) const;
+	};
+	void cvtColor(const Mat &src, Mat &dst, int code, int dstCn);
+	double contourArea(const Mat &contour, bool oriented);
+	double arcLength(const Mat &curve, bool closed);
+	Rect_<int> boundingRect(const Mat &points);
+	Moments moments(const Mat &array, bool binaryImage);
+	void HuMoments(const Moments &m, double *hu);
+	double threshold(const Mat &src, Mat &dst, double thresh, double maxval, int type);
+}
+
+static inline void wpCvMatCreate(void *mat, int rows, int cols, int type)
+{
+	reinterpret_cast<cv::Mat *>(mat)->create(rows, cols, type);
+}
+static inline void wpCvCvtColor(const void *srcMat, void *dstMat, int code, int dstCn)
+{
+	cv::cvtColor(*reinterpret_cast<const cv::Mat *>(srcMat),
+		     *reinterpret_cast<cv::Mat *>(dstMat), code, dstCn);
+}
+static inline void wpCvMatCopyTo(const void *srcMat, void *dstMat, const void *mask)
+{
+	(void)mask;
+	reinterpret_cast<const cv::Mat *>(srcMat)->copyTo(*reinterpret_cast<cv::Mat *>(dstMat));
+}
+static inline double wpCvContourArea(const void *contour, int oriented)
+{
+	return cv::contourArea(*reinterpret_cast<const cv::Mat *>(contour), oriented != 0);
+}
+static inline double wpCvArcLength(const void *curve, int closed)
+{
+	return cv::arcLength(*reinterpret_cast<const cv::Mat *>(curve), closed != 0);
+}
+static inline void wpHelloFaceBoundingRect(int *outRect, const void *contour)
+{
+	cv::Rect_<int> r = cv::boundingRect(*reinterpret_cast<const cv::Mat *>(contour));
+	outRect[0] = r.x;
+	outRect[1] = r.y;
+	outRect[2] = r.width;
+	outRect[3] = r.height;
+}
+static inline void wpCvMoments(double *outMoments, const void *mat, int binaryImage)
+{
+	cv::Moments m = cv::moments(*reinterpret_cast<const cv::Mat *>(mat), binaryImage != 0);
+	memcpy(outMoments, &m, sizeof(m));
+}
+static inline void wpCvMomentsInit(double *outMoments)
+{
+	cv::Moments m;
+	memcpy(outMoments, &m, sizeof(m));
+}
+static inline void wpCvHuMoments(const double *moments, double *outHu)
+{
+	cv::HuMoments(*reinterpret_cast<const cv::Moments *>(moments), outHu);
+}
+static inline void wpCvThreshold(const void *src, void *dst, int mode, double maxVal)
+{
+	cv::threshold(*reinterpret_cast<const cv::Mat *>(src),
+		      *reinterpret_cast<cv::Mat *>(dst), 0.0, maxVal, mode);
+}
+static inline void wpCvMatSubRect(void *outMat, const void *srcMat, const int *rowRange, const int *colRange)
+{
+	cv::Range rr = { rowRange[0], rowRange[1] };
+	cv::Range cr = { colRange[0], colRange[1] };
+	new (outMat) cv::Mat(*reinterpret_cast<const cv::Mat *>(srcMat), rr, cr);
+}
+
 extern void *wpCvVecMoveRange(void *dst, void *end, void *begin);
 
 extern void *g_helloFaceAlloc;
 extern void *g_helloFaceClassifier;
 extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
-extern void wpHelloFaceBoundingRect(int *outRect, const void *contour);
 extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
 extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
 extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
@@ -11976,14 +12059,6 @@ extern int wpHelloFaceImageQuerySize(const void *buf, int size, int *w, int *h, 
 extern void wpHelloFaceImageDecode(void *dst, int dstSize, const void *src, int srcSize,
 				   int *w, int *h, int *fmt);
 extern void wpHelloFaceImageConvert(void *dstData, const void *srcData, int w, int h, int fmt);
-extern void wpCvMatCopyTo(const void *srcMat, void *dstMat, const void *mask);
-extern double wpCvContourArea(const void *contour, int oriented);
-extern double wpCvArcLength(const void *curve, int closed);
-extern void wpCvMoments(double *outMoments, const void *mat, int binaryImage);
-extern void wpCvMomentsInit(double *outMoments);
-extern void wpCvHuMoments(const double *moments, double *outHu);
-extern void wpCvThreshold(const void *src, void *dst, int mode, double maxVal);
-extern void wpCvMatSubRect(void *outMat, const void *srcMat, const int *rowRange, const int *colRange);
 extern void wpCvDrawContourMask(void *maskMat, const void *contour);
 extern void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData);
 int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
