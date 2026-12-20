@@ -83,6 +83,7 @@ public:
 	virtual int getCurrentTouches(TouchSlot **out, unsigned int *num);
 	int getTouchById(TouchSlot *out, int id);
 	int getHistoryById(TouchSlot *out, int id);
+	const SceTouchPanelInfo &getPanelInfo() const { return m_panel_info; }
 
 private:
 	friend class TouchSys;

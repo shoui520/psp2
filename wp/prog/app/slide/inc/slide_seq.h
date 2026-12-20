@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <deque>
 #include <map>
 #include <vector>
 
@@ -10,6 +11,7 @@
 #include "model_resources.h"
 #include "render_system.h"
 #include "wp_camera.h"
+#include "wp_timer.h"
 
 struct __attribute__((aligned(8))) CSlidePiece {
 	void updateBounce(float x, float y, float size);
@@ -131,6 +133,80 @@ public:
 	int m_narrationState;
 	bool m_isAlt;
 };
+
+struct CSlideHintEvent {
+	int m_kind;
+	int m_index;
+	int m_dir;
+	uint8_t m_flagA;
+	uint8_t m_flagB;
+	uint8_t m_pad[2];
+};
+
+struct CSlideFlipAnim;
+
+struct CSlideBoardHolder {
+	std::vector<CSlideFlipTarget *> m_targets;
+	CSlideFlipAnim *m_flipAnim;
+};
+
+/* vtable 0x81223d64 (0x108 bytes) */
+class CSlideStatePlay : public CSlideStateBase {
+public:
+	CSlideStatePlay(CSlideSeq *seq, int difficulty, int subMode);
+	virtual ~CSlideStatePlay() {}
+	virtual void onEnter();
+	virtual void onPause();
+	virtual void render();
+	virtual void drawTimer(GxmCmdBuffer *cmd);
+	virtual int update();
+	virtual void updateTimer();
+
+	int stepGridIndex(int index, int dir, int count, bool wrapRow, bool wrapCol);
+	int tryGrabPiece(const WpVec4 &worldPos);
+	void updateTouch();
+	void updateIdleFlip();
+
+	CSlideSeq *m_seq;
+	uint8_t *m_stage;
+	WpTimer m_timer;
+	uint64_t m_elapsedTime;
+	CSlidePiece *m_pieces;
+	float m_cellSize;
+	float m_originX;
+	float m_originZ;
+	int m_gridSize;
+	CSlideEffect *m_effectHint;
+	CSlideEffect *m_effectBack;
+	uint8_t m_subB[0x14];
+	int m_playState;
+	int m_difficulty;
+	int m_subMode;
+	int m_totalCells;
+	std::vector<int> m_boardIndices;
+	int m_pieceCount;
+	int m_dragTouchId;
+	WpVec4 m_dragStart;
+	WpVec4 m_dragCurr;
+	int m_dragCell;
+	int m_dragDir;
+	int m_dragLockDir;
+	int m_dragMoved;
+	int m_dragSteps;
+	int m_introPhase;
+	float m_introTimer;
+	int m_startFrames;
+	int m_clearFrames;
+	uint8_t m_flipA;
+	uint8_t m_flipB;
+	uint8_t m_flipPad[2];
+	int m_idleFrames;
+	CSlideBoardHolder *m_holder;
+	std::deque<CSlideHintEvent> m_hintQueue;
+	uint32_t m_tailFlag;
+};
+
+int wpSlideGetTileKind(unsigned int row, unsigned int col, int mode);
 
 struct CSlideFlipTarget {
 	virtual ~CSlideFlipTarget() {}

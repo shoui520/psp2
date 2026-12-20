@@ -11,6 +11,8 @@ WpMemAllocator *g_guiLibVramAllocator;
 WpGuiTexCacheEntry *g_guiTexCacheBuckets[32];
 
 extern "C" {
+SceGxmTextureAddrMode sceGxmTextureGetUAddrModeSafe(const SceGxmTexture *texture);
+SceGxmTextureAddrMode sceGxmTextureGetVAddrModeSafe(const SceGxmTexture *texture);
 int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
 int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
 }
@@ -183,8 +185,8 @@ void wpGuiTextureInit(WpGuiTexture *tex)
 	}
 
 	if ((gxt->m_flags & 1u) != 0) {
-		sceGxmTextureSetUAddrMode(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP_FULL_BORDER);
-		sceGxmTextureSetVAddrMode(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP_FULL_BORDER);
+		sceGxmTextureSetUAddrModeSafe(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP_FULL_BORDER);
+		sceGxmTextureSetVAddrModeSafe(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP_FULL_BORDER);
 	}
 
 	uint32_t palIdx = gxt->m_paletteIndex;
@@ -210,12 +212,12 @@ void wpGuiTextureInit(WpGuiTexture *tex)
 
 SceGxmTextureAddrMode wpGuiTextureGetUAddrMode(const WpGuiTexture *tex)
 {
-	return sceGxmTextureGetUAddrMode(&tex->m_gxmTexture);
+	return sceGxmTextureGetUAddrModeSafe(&tex->m_gxmTexture);
 }
 
 SceGxmTextureAddrMode wpGuiTextureGetVAddrMode(const WpGuiTexture *tex)
 {
-	return sceGxmTextureGetVAddrMode(&tex->m_gxmTexture);
+	return sceGxmTextureGetVAddrModeSafe(&tex->m_gxmTexture);
 }
 
 SceGxmTextureFilter wpGuiTextureGetMinFilter(const WpGuiTexture *tex)
@@ -239,8 +241,8 @@ void wpGuiTextureSetFilter(WpGuiTexture *tex, SceGxmTextureFilter minFilter, Sce
 void wpGuiTextureSetAddrMode(WpGuiTexture *tex, SceGxmTextureAddrMode uMode, SceGxmTextureAddrMode vMode)
 {
 	if (tex->m_valid != 0) {
-		sceGxmTextureSetUAddrMode(&tex->m_gxmTexture, uMode);
-		sceGxmTextureSetVAddrMode(&tex->m_gxmTexture, vMode);
+		sceGxmTextureSetUAddrModeSafe(&tex->m_gxmTexture, uMode);
+		sceGxmTextureSetVAddrModeSafe(&tex->m_gxmTexture, vMode);
 	}
 }
 
