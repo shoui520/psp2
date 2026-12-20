@@ -190,9 +190,6 @@ int RequestReplyMessageEdit::GetAccountList(SqliteDatabase *db,
 		return 0x80106A04;
 	}
 	while (rs->Next(&err)) {
-		IbisAutoPtr<IbisInteger> accId(rs->GetInt(2, &err));
-		if (err != 0)
-			break;
 		IbisAutoPtr<StringBase> name(rs->GetString(0, &err));
 		if (err != 0)
 			break;
@@ -983,9 +980,7 @@ int RequestReplyMessageEdit::GetMessageDetail(SqliteDatabase *db)
 int RequestReplyMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 {
 	int tmplMode = 0;
-	if (m_editType == 0)
-		tmplMode = 0;
-	else if (m_editType == 1)
+	if (m_editType == 0 || m_editType == 1)
 		tmplMode = 1;
 	else if (m_editType == 2)
 		tmplMode = 2;

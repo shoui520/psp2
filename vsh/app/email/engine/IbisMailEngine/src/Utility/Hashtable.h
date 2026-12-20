@@ -402,7 +402,14 @@ public:
 		return entry;
 	}
 
-	class Iterator {
+	class IteratorBase {
+	public:
+		virtual ~IteratorBase() {}
+		virtual bool HasNext() = 0;
+		virtual Entry *Next() = 0;
+	};
+
+	class Iterator : public IteratorBase {
 	public:
 		explicit Iterator(IbisHashtable<K, V> *table)
 			: m_table(table)
