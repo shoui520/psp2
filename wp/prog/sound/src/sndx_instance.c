@@ -160,7 +160,8 @@ extern void sndxResourceLock(void *res);
 extern void sndxResourceUnlock(void *res);
 extern void sndxResourceRelease(void *res);
 extern void *sndxResourceGetRequest(void *res, unsigned int index);
-extern const char *sndxResourceGetName(void *res, int index, const char *fallback);
+extern const char *sndxResourceFindSubDataWithDefault(const void *res, unsigned int offset,
+						      const char *fallback);
 extern int sndxWildcardMatch(const char *str, const char *pattern);
 extern int sndxStreamAcquireHandle(int mode, int path, int arg, void **outStream);
 extern void sndxStreamReleaseHandle(void *stream);
@@ -989,7 +990,8 @@ unsigned int sndxInstanceCollectFiltered(SndxInstanceObject **outList, unsigned 
 				const char *name;
 				int matched;
 				sndxResourceLock(it->m_resourcePtr);
-				name = sndxResourceGetName(it->m_resourcePtr, it->m_activeRef, "");
+				name = sndxResourceFindSubDataWithDefault(
+					it->m_resourcePtr, (unsigned int)it->m_activeRef, "");
 				matched = sndxWildcardMatch(name, filter->m_pattern);
 				sndxResourceUnlock(it->m_resourcePtr);
 				if (matched == 0)

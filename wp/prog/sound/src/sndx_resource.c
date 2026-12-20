@@ -1573,6 +1573,15 @@ int sndxResourceGetHandle(const SndxResourceHandleNode *node)
 	return -1;
 }
 
+/* 0x810979f0 */
+const char *sndxResourceFindSubDataWithDefault(const SxdResourceSectionTable *resource,
+					       unsigned int offset, const char *fallback)
+{
+	if (offset != 0)
+		return (const char *)resource->m_base + offset;
+	return fallback;
+}
+
 /* 0x81097a0e */
 const void *sndxResourceGetWave(const SxdResourceSectionTable *resource, unsigned int index)
 {
