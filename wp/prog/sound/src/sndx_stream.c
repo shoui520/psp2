@@ -1497,6 +1497,48 @@ int sndxStreamThreadNotify(void *argp)
 	return 0;
 }
 
+/* 0x8109c05c */
+__attribute__((noinline)) int sndxStreamSchedulePush(SndxStreamHandle *stream, int cmd,
+						     uint64_t offset, uint32_t size, uint32_t arg)
+{
+	SndxStreamSchedCtx *sctx = (SndxStreamSchedCtx *)g_sndxStreamCtx;
+	unsigned int cap = sctx->m_queueCap;
+	unsigned int writeIdx;
+	SndxStreamSchedEntry *entry;
+	int oldCount;
+	unsigned int got;
+
+	if (cap <= (unsigned int)sctx->m_queueCount)
+		return -67;
+	writeIdx = sctx->m_queueWrite;
+	entry = &sctx->m_queue[writeIdx];
+	entry->m_stream = stream;
+	entry->m_cmd = cmd;
+	entry->m_offset = offset;
+	entry->m_size = size;
+	entry->m_arg = arg;
+	stream->m_lastErr = 1;
+	sctx->m_queueWrite = (writeIdx + 1u) % cap;
+	do {
+		oldCount = sctx->m_queueCount;
+		do {
+			got = __ldrex((unsigned int *)&sctx->m_queueCount);
+		} while (got == (unsigned int)oldCount &&
+			 __strex((unsigned int)(oldCount + 1),
+				 (unsigned int *)&sctx->m_queueCount) != 0);
+	} while (got != (unsigned int)oldCount);
+	sceKernelSetEventFlag(sctx->m_eventFlag, 1u);
+	return 0;
+}
+
+/* 0x8109c168 */
+int sndxStreamScheduleClose(int unusedA, int unusedB, SndxStreamHandle *stream)
+{
+	(void)unusedA;
+	(void)unusedB;
+	return sndxStreamSchedulePush(stream, 1, 0, 0, 0);
+}
+
 /* 0x81099f58 */
 int sndxStreamFreeBuf(void *bufRefPtr)
 {

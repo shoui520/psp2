@@ -766,3 +766,110 @@ int sndxsInstanceInit(void *arena, const void *params, unsigned int *handleRange
 	handleRange[1] += (unsigned int)maxHandles;
 	return 0;
 }
+
+/* 0x810a0fb2 */
+int sndxsInstanceGetParam(int handle, int paramType, unsigned int *outVals, const char *caller)
+{
+	SndxsFileInstance *inst = sndxsInstanceAcquire(caller, handle);
+	int result = 0;
+	int needPump = 0;
+	unsigned int spinCount = 0;
+	unsigned int got;
+	unsigned int oldLock;
+
+	if (inst == NULL)
+		return -9;
+
+	for (;;) {
+		do {
+			got = __ldrex(&inst->m_ringLock);
+		} while (got == 0u && __strex(1u, &inst->m_ringLock) != 0);
+		if (got == 0u)
+			break;
+		if (spinCount > 0x80u)
+			sceKernelDelayThread(1000);
+		else if (spinCount > 0x40u)
+			sceKernelDelayThread(500);
+		else if (spinCount > 0x20u)
+			sceKernelDelayThread(199);
+		else if (spinCount > 0x10u)
+			sceKernelDelayThread(100);
+		spinCount++;
+	}
+
+	switch (paramType) {
+	case 0:
+		outVals[0] = (unsigned int)inst->m_pendingAlign;
+		outVals[1] = (unsigned int)inst->m_opStatus;
+		break;
+	case 1:
+		outVals[0] = (unsigned int)inst->m_opAlign;
+		break;
+	case 2:
+		outVals[0] = (unsigned int)(uintptr_t)inst->m_ringBuf;
+		outVals[1] = inst->m_ringSize;
+		break;
+	case 3:
+		*(float *)&outVals[0] = inst->m_ringRatio;
+		break;
+	case 4:
+	case 6:
+	case 7:
+		result = sndxsInstanceLogLocal(
+			-7, "c:/projects/sndx_systems/source/sndxs_file/sndxs_file_instance.c",
+			716, "Specified parameter is read only (%d,%p)\n", paramType, outVals);
+		break;
+	case 5: {
+		unsigned int readPos = inst->m_ringReadPos;
+		unsigned int avail = inst->m_ringSize - readPos;
+		unsigned int ringAvail = inst->m_ringAvailable;
+
+		outVals[0] = (unsigned int)(uintptr_t)(inst->m_ringBuf + readPos);
+		if (ringAvail < avail)
+			avail = ringAvail;
+		outVals[1] = avail;
+		outVals[2] = ringAvail;
+		result = (inst->m_segCount != 0 || inst->m_streamSubmitted != 0 ||
+			  ringAvail != 0) ? 1 : 0;
+		needPump = 1;
+		break;
+	}
+	default:
+		result = sndxsInstanceLogLocal(
+			-7, "c:/projects/sndx_systems/source/sndxs_file/sndxs_file_instance.c",
+			719, "Unknown file parameter type (%d,%p)\n", paramType, outVals);
+		break;
+	}
+
+	do {
+		do {
+			got = __ldrex(&inst->m_ringLock);
+		} while (got == 1u && __strex(0u, &inst->m_ringLock) != 0);
+	} while (got != 1u);
+
+	do {
+		oldLock = (unsigned int)inst->m_lockWord;
+		do {
+			got = __ldrex((unsigned int *)&inst->m_lockWord);
+		} while (got == oldLock &&
+			 __strex((oldLock & 0x80000000u) | ((oldLock & 0x7FFFFFFFu) - 1u),
+				 (unsigned int *)&inst->m_lockWord) != 0);
+	} while (got != oldLock);
+
+	if (needPump != 0) {
+		while (sndxsInstanceSubmitOp(handle, 3, 0, 0, 0, 0, 0, 0, caller) > 0)
+			;
+	}
+	return result;
+}
+
+/* 0x810a11c0 */
+int sndxsRequestStatus(int handle)
+{
+	unsigned int vals[4];
+	int ret = sndxsInstanceGetParam(handle, 0, vals, "GetLastError");
+
+	if (ret >= 0)
+		return (int)vals[0];
+	return ret;
+}

@@ -582,6 +582,153 @@ typedef struct SndxWaveChCmd {
 	float m_valB;
 } SndxWaveChCmd;
 
+typedef struct SndxWaveMemVoice {
+	uint8_t m_hdr[0x114];
+	uint32_t m_engineVoice[0x68 / 4]; /* 0x114 */
+	uint8_t m_mid[0x19D - 0x17C];
+	uint8_t m_codec;                  /* 0x19D */
+	uint8_t m_codecTail[0x1AC - 0x19E];
+	uint16_t m_leadOffset;            /* 0x1AC */
+	uint16_t m_startOffset;           /* 0x1AE */
+	uint16_t m_frameSamplesB;         /* 0x1B0 */
+	uint16_t m_samplesPerBlock;       /* 0x1B2 */
+	uint16_t m_frameAlign;            /* 0x1B4 */
+	uint16_t m_bytesPerBlock;         /* 0x1B6 */
+	uint8_t m_tail[0x1D4 - 0x1B8];
+	uint32_t m_sampleStart;           /* 0x1D4 */
+	uint32_t m_sampleEnd;             /* 0x1D8 */
+	uint32_t m_loopStart;             /* 0x1DC */
+	uint32_t m_loopEnd;               /* 0x1E0 */
+	uint32_t m_configA;               /* 0x1E4 */
+	uint32_t m_configB;               /* 0x1E8 */
+} SndxWaveMemVoice;
+
+typedef struct SndxWaveMemSegment {
+	uint32_t m_zero;
+	uint32_t m_codec;
+	uint32_t m_configA;
+	uint32_t m_configB;
+	uint32_t m_dataPtr;
+	uint32_t m_dataSize;
+	uint16_t m_flags;
+	uint16_t m_sampleOffset;
+	uint32_t m_sampleCount;
+} SndxWaveMemSegment;
+
+typedef struct SndxWaveMemStartCmd {
+	uint32_t m_segCount;
+	SndxWaveMemSegment m_segs[2];
+} SndxWaveMemStartCmd;
+
+/* 0x81095e9e */
+int sndxWaveStartMemory(void *voicePtr, const void *dataPtr)
+{
+	SndxWaveMemVoice *v = (SndxWaveMemVoice *)voicePtr;
+	const uint32_t *hdr = (const uint32_t *)dataPtr;
+	uint32_t basePtr = 0;
+	uint32_t codec = v->m_codec;
+	SndxWaveMemStartCmd cmd;
+
+	if (hdr[9] != 0)
+		basePtr = (uint32_t)((uintptr_t)hdr + 36u + hdr[9]);
+
+	if (codec <= 31u) {
+		switch (codec) {
+		case 0:
+		case 1:
+		case 4:
+		case 5:
+		case 8:
+		case 9:
+		case 12:
+		case 13:
+		case 16:
+		case 17:
+			break;
+		default:
+			return sndxWaveLogError(-8, SNDX_PLAYER_WAVE_FILE, 1032,
+						"Unsupported wave format (%d)\n", codec);
+		}
+	} else if (codec <= 34u || codec == 66u) {
+		/* block-based codec */
+	} else if (codec == 40u || (codec >= 48u && codec <= 53u)) {
+		cmd.m_segCount = 1u;
+		cmd.m_segs[0].m_zero = 0;
+		cmd.m_segs[0].m_codec = codec;
+		cmd.m_segs[0].m_configA = v->m_configA;
+		cmd.m_segs[0].m_configB = v->m_configB;
+		cmd.m_segs[0].m_dataPtr = 0;
+		cmd.m_segs[0].m_dataSize = 0;
+		cmd.m_segs[0].m_flags = 0;
+		cmd.m_segs[0].m_sampleOffset = 0;
+		cmd.m_segs[0].m_sampleCount = (uint32_t)-1;
+		sndxEngineVoiceCommand(v->m_engineVoice, 0, &cmd);
+		return 0;
+	} else {
+		return sndxWaveLogError(-8, SNDX_PLAYER_WAVE_FILE, 1032,
+					"Unsupported wave format (%d)\n", codec);
+	}
+
+	{
+		uint32_t start = v->m_sampleStart;
+		uint32_t loopStart = v->m_loopStart;
+		uint32_t loopEnd = v->m_loopEnd;
+		uint32_t spb = v->m_samplesPerBlock;
+		uint32_t bpb = v->m_bytesPerBlock;
+		uint32_t adjStart = v->m_startOffset + start;
+		uint32_t lead = v->m_leadOffset;
+
+		if (loopStart < loopEnd) {
+			uint32_t firstLen = loopEnd - start;
+			uint32_t startBlock = (adjStart - lead) / spb;
+			uint32_t endBlock = (adjStart + firstLen + spb - 1u) / spb;
+			uint32_t lAdj = v->m_startOffset + loopStart;
+			uint32_t lLen = loopEnd - loopStart;
+			uint32_t lb0 = (lAdj - lead) / spb;
+			uint32_t lb1 = (lAdj + lLen + spb - 1u) / spb;
+
+			cmd.m_segCount = 2u;
+			cmd.m_segs[0].m_zero = 0;
+			cmd.m_segs[0].m_codec = codec;
+			cmd.m_segs[0].m_configA = v->m_configA;
+			cmd.m_segs[0].m_configB = v->m_configB;
+			cmd.m_segs[0].m_dataPtr = basePtr + startBlock * bpb;
+			cmd.m_segs[0].m_dataSize = (endBlock - startBlock) * bpb;
+			cmd.m_segs[0].m_flags = 0x0100u;
+			cmd.m_segs[0].m_sampleOffset = (uint16_t)(adjStart - startBlock * spb);
+			cmd.m_segs[0].m_sampleCount = firstLen;
+
+			cmd.m_segs[1].m_zero = 0;
+			cmd.m_segs[1].m_codec = codec;
+			cmd.m_segs[1].m_configA = v->m_configA;
+			cmd.m_segs[1].m_configB = v->m_configB;
+			cmd.m_segs[1].m_dataPtr = basePtr + lb0 * bpb;
+			cmd.m_segs[1].m_dataSize = (lb1 - lb0) * bpb;
+			cmd.m_segs[1].m_flags = 0;
+			cmd.m_segs[1].m_sampleOffset = (uint16_t)(lAdj - lb0 * spb);
+			cmd.m_segs[1].m_sampleCount = lLen;
+		} else {
+			uint32_t len = v->m_sampleEnd - start;
+			uint32_t startBlock = (adjStart - lead) / spb;
+			uint32_t endBlock = (adjStart + len + spb - 1u) / spb;
+
+			cmd.m_segCount = 1u;
+			cmd.m_segs[0].m_zero = 0;
+			cmd.m_segs[0].m_codec = codec;
+			cmd.m_segs[0].m_configA = v->m_configA;
+			cmd.m_segs[0].m_configB = v->m_configB;
+			cmd.m_segs[0].m_dataPtr = basePtr + startBlock * bpb;
+			cmd.m_segs[0].m_dataSize = (endBlock - startBlock) * bpb;
+			cmd.m_segs[0].m_flags = 0x0100u;
+			cmd.m_segs[0].m_sampleOffset = (uint16_t)(adjStart - startBlock * spb);
+			cmd.m_segs[0].m_sampleCount = len;
+		}
+	}
+
+	sndxEngineVoiceCommand(v->m_engineVoice, 0, &cmd);
+	return 0;
+}
+
 /* 0x81096108 */
 int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 {
