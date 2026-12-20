@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <algorithm>
 #include <string.h>
+#include <vectormath.h>
 
 #include "chara.h"
 #include "display_buffers_psp2.h"
@@ -63,7 +64,43 @@ extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
 extern void wpCharaUpdateDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaRenderDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaInitSurvivalLight(RenderLightSystem *light);
-extern void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
+void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
+static float g_survivalCamHalfWidth = 213.33333f;
+
+/* 0x8101ec82 */
+__attribute__((noinline))
+void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const float fov = wpDegToRad(20.0f);
+	const float pitch = wpDegToRad(30.0f);
+	const float halfFov = fov * 0.5f;
+	const float dist = (185.0f / (sinf(fov) * 2.0f)) * 2.0f;
+	const float alpha = (1.5707964f - halfFov) - pitch;
+	const float zDist = dist * sinf(alpha);
+	const float yDist = dist * sinf((3.1415927f - fov) - alpha);
+	const float eyeY = (yDist * sinf(halfFov)) / sinf((3.1415927f - halfFov) - alpha);
+	const float targetY = yDist * sinf(halfFov + alpha);
+	(void)targetY;
+	const float targetZ = 40.0f - yDist * cosf(alpha);
+	const float eyeZ = yDist * sinf(alpha);
+
+	Vector3 eye(0.0f, eyeY - 40.0f, 0.0f);
+	Vector3 target(0.0f, eyeZ, targetZ);
+	Vector3 up(0.0f, 1.0f, 0.0f);
+	Vector3 vz = normalize(eye - target);
+	Vector3 vx = normalize(cross(up, vz));
+	Vector3 vy = cross(vz, vx);
+	Matrix4 view = orthoInverse(Matrix4(
+		Vector4(vx, 0.0f),
+		Vector4(vy, 0.0f),
+		Vector4(vz, 0.0f),
+		Vector4(eye, 1.0f)));
+	*static_cast<Matrix4 *>(camB) = view;
+	*static_cast<Matrix4 *>(camA) = orthoInverse(view);
+	*static_cast<Matrix4 *>(camC) = Matrix4::perspective(fov, 16.0f / 9.0f, 0.1f, 32768.0f);
+	g_survivalCamHalfWidth = (zDist * 2.0f) * tanf((halfFov * 16.0f) / 9.0f);
+}
 extern void *wpCharaCreateStageEffect();
 extern void wpCharaStepSurvivalTimer(CSurvivalSeq *seq, float dt);
 extern void wpCharaStepSurvivalEntities(CSurvivalSeq *seq, float dt);
