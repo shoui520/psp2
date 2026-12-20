@@ -2438,3 +2438,19 @@ int sceSndxInstanceSetCategoryFlags(int handle, unsigned int flags)
 			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
 	return ret;
 }
+
+/* 0x8108bc3a */
+int sceSndxCategorySetVolume(unsigned int categoryId, float volume)
+{
+	if (categoryId >= 32u)
+		return sndxInstanceLogError(
+			-7, "c:/projects/sndx_systems/source/sndx/sndx_instance.c", 1530,
+			"Invalid category ID (%d)\n", categoryId);
+	if (volume < 0.0f)
+		volume = 0.0f;
+	else if (volume > 1.0f)
+		volume = 1.0f;
+	g_sndxInstanceCtx->m_categoryVolQ14[categoryId] = (int16_t)(int)(volume * 16384.0f);
+	sndxEngineFlushState();
+	return 0;
+}

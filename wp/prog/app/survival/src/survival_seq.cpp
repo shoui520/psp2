@@ -64,7 +64,6 @@ extern void wpCharaUpdateDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaRenderDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaInitSurvivalLight(RenderLightSystem *light);
 extern void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
-extern void *wpCharaCreateEffectParam(float val);
 extern void *wpCharaCreateStageEffect();
 extern void wpCharaStepSurvivalTimer(CSurvivalSeq *seq, float dt);
 extern void wpCharaStepSurvivalEntities(CSurvivalSeq *seq, float dt);
@@ -331,7 +330,7 @@ void CSurvivalSeq::onEnter()
 	wpCharaSetupSurvivalCamera(NULL, NULL, NULL);
 	sceMotionSetDeadband(1);
 	sceMotionSetTiltCorrection(1);
-	m_effectA = reinterpret_cast<uintptr_t>(wpCharaCreateEffectParam(0.5f));
+	m_effectA = reinterpret_cast<uintptr_t>(wpCreateShadowLutTexture(0.5f));
 	m_effectB = reinterpret_cast<uintptr_t>(wpCharaCreateStageEffect());
 	onExit();
 	initStage();
@@ -1889,7 +1888,6 @@ WpAppSceneBase *wpCreateBbSeq(int arg)
 
 extern "C" {
 int sceSndxInstanceSetPan(int handle, float pan, float gain);
-int wpCharaMotInitData(void *motCtrl);
 }
 
 static uint32_t wpSurvivalCrc32(const char *str)
@@ -1952,7 +1950,8 @@ CSurvivalPictoman::CSurvivalPictoman(CSurvivalSeq *owner, WpModelPose *mainPose,
 				   (((((jointCount + 3u) & ~3u) + ((extraCount + 3u) & ~3u)) + 15u) & 0x7FFF0u) +
 				   16u);
 	m_jointMats = static_cast<float32x4_t *>(g_wpHeaps[0].mHeap.allocateAligned(16u, allocSize));
-	wpCharaMotInitData(m_motionCtrl);
+	wpCharaMotInitData(m_motionCtrl, m_jointMats, allocSize,
+			   reinterpret_cast<const CharaMotDataHeader *>(skel), 0u);
 	uint32_t skinBytes = ((jointCount + 3u) >> 2) << 8;
 	void *skinBuf = g_wpHeaps[0].mHeap.allocateAligned(16u, skinBytes);
 	*reinterpret_cast<void **>(m_skinBuf) = skinBuf;

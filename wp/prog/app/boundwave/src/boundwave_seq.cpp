@@ -41,7 +41,7 @@ int sceSndxInstanceSetCategoryFlags(int handle, unsigned int flags);
 int sceSndxBuilderGetSndxNeededMemorySize(const void *desc, unsigned int *outSize, void *outInfo);
 int sceSndxBuildPackSndxd(const void *desc, void *outBuf, unsigned int bufSize,
 			  void *bodyBuf, unsigned int bodySize);
-void wpCharaMotionControlSetVolume(int channel, float vol);
+extern "C" int sceSndxCategorySetVolume(unsigned int categoryId, float volume);
 }
 
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
@@ -63,7 +63,6 @@ extern void wpCharaSetLightColors(RenderLightSystem *light, const void *vecA, co
 				  const void *vecC);
 extern void wpCharaSetLightPos(RenderLightSystem *light, const void *pos, const void *dir,
 			       float inner, float outer);
-extern void wpCharaInitFont(WpFont *font, unsigned int fontId, int maxGlyphs);
 extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
 extern void wpCharaDrawVoiceShadow(GxmCmdBuffer *cmd, WpModelPose *pose, const void *shaderParams,
 				   const void *pos, const void *scale, const void *color, int flag);
@@ -71,7 +70,6 @@ extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *c
 				       const void *viewMat);
 extern void wpCharaUpdateVoiceBillboard(void *anim, GxmCmdBuffer *cmd, const void *mat);
 extern void wpCharaInitMicRing(void *ring, int size, int initVal);
-extern int wpCharaSndSysClearQueue(SndSys *sys, int flag);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
@@ -82,7 +80,6 @@ void *wpCharaCreateWaveEffect(void *tex, int mode);
 void *wpCharaCreateWaveDefault() __attribute__((noinline));
 struct WpMenuTouchMeView;
 extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
-extern void *wpCharaCreateLightParam(float val);
 extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
 void wpCharaStepRecordState(void *state) __attribute__((noinline));
 extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active) __attribute__((noinline));
@@ -280,8 +277,8 @@ int CBoundWaveSeq::initAssets()
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 	menu->startApp("sw_app");
 	sceMotionStartSampling();
-	wpCharaMotionControlSetVolume(1, 1.0f);
-	wpCharaMotionControlSetVolume(2, 1.0f);
+	sceSndxCategorySetVolume(1u, 1.0f);
+	sceSndxCategorySetVolume(2u, 1.0f);
 
 	m_recording = 0;
 	WpModelPose *center = wpCreateNamedModelPose(&m_modelDefs, s_boundWaveCenterModelName);
@@ -318,7 +315,7 @@ int CBoundWaveSeq::initAssets()
 	if (m_touchMeObj != NULL)
 		m_touchMeObj->setPendingModeReset();
 
-	wpCharaInitFont(&m_font, g_wpDefaultFontId, 5);
+	m_font.create(g_wpDefaultFontId, 5);
 	m_font.setSize(20.25f, 10.125f);
 	const char *label = menu->getLocalizedString(0);
 	if (label != NULL) {
@@ -601,7 +598,7 @@ void CBoundWaveSeq::onEnter()
 	g_charaMotionReady = 1;
 	sceMotionSetDeadband(1);
 	sceMotionSetTiltCorrection(1);
-	m_lightParam = wpCharaCreateLightParam(0.3f);
+	m_lightParam = wpCreateShadowLutTexture(0.3f);
 
 	unsigned int bufW = 960;
 	unsigned int bufH = 544;
@@ -707,8 +704,8 @@ WpAppSceneBase *CBoundWaveSeq::update()
 		nextRec = 2;
 	}
 	if (static_cast<int>(m_recording) != nextRec) {
-		wpCharaMotionControlSetVolume(1, 1.0f);
-		wpCharaMotionControlSetVolume(2, 1.0f);
+		sceSndxCategorySetVolume(1u, 1.0f);
+		sceSndxCategorySetVolume(2u, 1.0f);
 		m_recording = static_cast<unsigned int>(nextRec);
 	}
 
@@ -780,9 +777,9 @@ void CBoundWaveSeq::onPause()
 		g_charaSndSysStorage.stopSound(m_bgmHandle);
 		m_bgmHandle = -1;
 	}
-	wpCharaSndSysClearQueue(&g_charaSndSysStorage, 1);
-	wpCharaMotionControlSetVolume(1, 1.0f);
-	wpCharaMotionControlSetVolume(2, 1.0f);
+	g_charaSndSysStorage.releaseResource(1);
+	sceSndxCategorySetVolume(1u, 1.0f);
+	sceSndxCategorySetVolume(2u, 1.0f);
 
 	if (m_ringMeta[0] != 0) {
 		delete reinterpret_cast<void *>(m_ringMeta[0]);
