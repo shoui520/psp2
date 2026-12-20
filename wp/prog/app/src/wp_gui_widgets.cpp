@@ -23,6 +23,7 @@
 #include <math.h>
 #include <new>
 #include <rtc.h>
+#include <set>
 #include <screenshot.h>
 #include <shutter_sound.h>
 #include <stddef.h>
@@ -3799,12 +3800,11 @@ struct WpGuiOverlayFields {
 
 uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
 extern void wpGuiOverlayInnerAttachSlot(void *inner, int slot, void *handle, uint8_t *name, int flag);
-extern void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
+void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
 void wpGuiOverlaySubDestroy(void *subA);
 void wpGuiOverlayInnerDestroy(void *inner);
 void wpGuiOverlayInnerDraw(void *inner);
 void wpGuiOverlayInnerTick(void *inner);
-extern void wpGuiOverlayStepState(void *overlay);
 void wpGuiOverlayInnerFinish(void *inner);
 
 /* 0x8106f2fc */
@@ -3854,7 +3854,7 @@ void wpGuiOverlayTick(void *overlayPtr)
 {
 	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
 	wpGuiOverlayInnerDraw(overlay->m_inner);
-	wpGuiOverlayStepState(overlay);
+	wpGuiOverlayInnerTick(overlay);
 	switch (overlay->m_state) {
 	case 2:
 		if (overlay->m_busy == 0) {
@@ -8413,8 +8413,8 @@ struct WpGuiOverlayScriptState {
 	WpGuiOverlayInnerState *m_inner;   /* 0x44 */
 };
 
-extern void wpGuiTalkReadEntry(const WpGuiTableEntry *const *table, int index,
-			       WpGuiWString *outTag, WpGuiWString *outText);
+int wpGuiTalkReadEntry(const WpGuiTableEntry *const *table, int index,
+		       WpGuiWString *outTag, WpGuiWString *outText);
 
 /* 0x8106f832 */
 __attribute__((noinline)) int wpGuiOverlayAdvanceScript(WpGuiOverlayScriptState *ov)
@@ -8643,5 +8643,130 @@ __attribute__((noinline)) void wpGuiOverlayInnerTick(void *overlayPtr)
 	}
 	default:
 		break;
+	}
+}
+
+/* 0x8106ae86 */
+__attribute__((noinline)) void wpGuiTalkCollectTags(
+	const WpGuiTalkTableHeader *const *table,
+	const WpGuiWString &src,
+	std::set<WpGuiWString> *outTags)
+{
+	(void)table;
+	size_t pos = 0;
+	for (;;) {
+		size_t openPos = src.find(L"[", pos);
+		if (openPos == WpGuiWString::npos)
+			break;
+		size_t closePos = src.find(L"]", openPos);
+		if (closePos == WpGuiWString::npos)
+			break;
+		outTags->insert(src.substr(openPos, closePos - openPos + 1));
+		pos = closePos + 1;
+	}
+}
+
+struct WpGuiTalkStrTableHeader {
+	uint32_t m_magic;
+	const WpGuiTalkTableEntry *m_entries;
+	uint32_t m_entryCount;
+	const uint8_t *m_entryBase;
+	const int32_t *m_offsetBase;
+	const uint8_t *m_stringBase;
+};
+
+struct WpGuiTalkTableDesc {
+	const WpGuiTalkStrTableHeader *m_header;
+	int m_colStride;
+};
+
+/* 0x8106b134 */
+__attribute__((noinline)) int wpGuiTalkReadEntry(
+	const WpGuiTableEntry *const *tablePtr, int index,
+	WpGuiWString *outTag, WpGuiWString *outText)
+{
+	if (index < 0) {
+		*outTag = L"";
+		*outText = L"";
+		return -1;
+	}
+	const WpGuiTalkTableDesc *desc =
+		reinterpret_cast<const WpGuiTalkTableDesc *>(tablePtr);
+	const WpGuiTalkStrTableHeader *hdr = desc->m_header;
+	int32_t tagOff = *reinterpret_cast<const int32_t *>(
+		reinterpret_cast<const uint8_t *>(hdr->m_offsetBase) + index);
+	const wchar_t *tagPtr = (tagOff >= 0)
+		? reinterpret_cast<const wchar_t *>(hdr->m_stringBase + tagOff)
+		: NULL;
+	int32_t textOff = *reinterpret_cast<const int32_t *>(
+		reinterpret_cast<const uint8_t *>(hdr->m_offsetBase) + index + desc->m_colStride * 4);
+	const wchar_t *textPtr = (textOff >= 0)
+		? reinterpret_cast<const wchar_t *>(hdr->m_stringBase + textOff)
+		: NULL;
+	WpGuiWString tag(tagPtr);
+	WpGuiWString text(textPtr);
+
+	std::set<WpGuiWString> tags;
+	wpGuiTalkCollectTags(reinterpret_cast<const WpGuiTalkTableHeader *const *>(tablePtr), tag, &tags);
+	wpGuiTalkCollectTags(reinterpret_cast<const WpGuiTalkTableHeader *const *>(tablePtr), text, &tags);
+
+	for (std::set<WpGuiWString>::iterator it = tags.begin(); it != tags.end(); ++it) {
+		WpGuiWString repTag;
+		WpGuiWString repText;
+		int keyIdx = wpGuiTalkScriptFind(const_cast<WpGuiTableEntry **>(tablePtr), *it, -1);
+		int subIdx = -1;
+		if (keyIdx >= 0)
+			subIdx = *reinterpret_cast<const int32_t *>(hdr->m_entryBase + keyIdx + 4);
+		wpGuiTalkReadEntry(tablePtr, subIdx, &repTag, &repText);
+		size_t found;
+		while ((found = tag.find(*it)) != WpGuiWString::npos)
+			tag.replace(found, it->size(), repTag);
+		while ((found = text.find(*it)) != WpGuiWString::npos)
+			text.replace(found, it->size(), repText);
+	}
+	*outTag = tag;
+	*outText = text;
+	return 0;
+}
+
+struct WpGuiOverlaySlotChoiceFields {
+	uint32_t m_flags;
+	const WpGuiTableEntry *const *m_scriptTable;
+	uint32_t m_scriptState[15];
+	WpGuiOverlayInnerState *m_inner;
+	uint32_t m_innerAlign;
+	int m_talkChoices[3][4];
+};
+
+/* 0x8106f342 */
+__attribute__((noinline)) void wpGuiOverlayApplySlotName(void *overlayPtr, int slot, uint8_t *profile)
+{
+	if (profile == NULL)
+		return;
+	WpGuiOverlaySlotChoiceFields *ov = static_cast<WpGuiOverlaySlotChoiceFields *>(overlayPtr);
+	if (slot < 0)
+		slot = static_cast<int>(ov->m_inner->m_slots[0].m_slotState[0]);
+	std::set<int> used;
+	for (int r = 0; r < 3; ++r) {
+		for (int c = 0; c < 3; ++c)
+			used.insert(ov->m_talkChoices[r][c]);
+	}
+	int8_t mood = static_cast<int8_t>(profile[0xD1]);
+	int picked = 0;
+	while (picked < 3) {
+		const wchar_t *tagName = wpGuiTalkTagName(mood);
+		WpGuiWString tagKey(tagName);
+		int candidate = wpGuiTalkScriptFind(const_cast<WpGuiTableEntry **>(ov->m_scriptTable), tagKey, -1);
+		if (wpGuiTalkTableCount(
+			reinterpret_cast<const WpGuiTalkTableHeader *const *>(ov->m_scriptTable),
+			tagName) > 1) {
+			int entryIdx = wpGuiTableLookup(ov->m_scriptTable, candidate, 0);
+			WpGuiWString repTag;
+			WpGuiWString repText;
+			wpGuiTalkReadEntry(ov->m_scriptTable, entryIdx, &repTag, &repText);
+			if (used.find(candidate) != used.end())
+				continue;
+		}
+		ov->m_talkChoices[slot][picked++] = candidate;
 	}
 }
