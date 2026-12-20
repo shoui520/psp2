@@ -9,7 +9,7 @@ extern void *sndxSasArenaAllocAligned(void *ctx, unsigned int size,
 				      unsigned int align, unsigned int zero);
 extern void *sndxSasQueryAlloc(void *ctx, unsigned int size, unsigned int zero);
 extern int sndxSasParseGetInt(void *query, const char *name, int defVal, int *out);
-extern int sndxSasQueryRegister(void *ctx, void *obj, unsigned int id);
+extern int sndxSasQueryRegister(void *ctx, const void *obj);
 extern void sndxSasSetStage(void *stage, void *params);
 extern int sndxSynthTermSub(void *sub, int *outMem, int *outSize);
 extern float sndxCalcDbToLinear(float db, float minDb);
@@ -632,7 +632,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 		rev->m_inputObj = inputObj;
 		rev->m_inputSlotId = 0u;
 		rev->m_inputSlotObj = inputObj;
-		rev->m_inputSlotHandle = sndxSasQueryRegister(ctx, inputObj, 0u);
+		rev->m_inputSlotHandle = sndxSasQueryRegister(ctx, inputObj);
 	}
 	SndxReverbDelayObj *delayObj = (SndxReverbDelayObj *)sndxSasQueryAlloc(ctx, 148u, 1u);
 	void *delayBuf = sndxSasArenaAllocAligned(ctx, bufBytes, 16u, 1u);
@@ -643,7 +643,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 		rev->m_delayObj = delayObj;
 		rev->m_delaySlotId = 2u;
 		rev->m_delaySlotObj = delayObj;
-		rev->m_delaySlotHandle = sndxSasQueryRegister(ctx, delayObj, 2u);
+		rev->m_delaySlotHandle = sndxSasQueryRegister(ctx, delayObj);
 		sndxReverbResetInline(rev);
 	}
 	if (outState != NULL)
@@ -892,7 +892,7 @@ int sndxEqCreate(void *ctx, void *params, SndxEqState **outState)
 		eq->m_paramObj = paramObj;
 		eq->m_paramSlotId = 0u;
 		eq->m_paramSlotObj = paramObj;
-		eq->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		eq->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	SndxEqDspObj *dspObj = (SndxEqDspObj *)sndxSasQueryAlloc(ctx, 24u, 1u);
 	void *history = sndxSasQueryAlloc(
@@ -905,7 +905,7 @@ int sndxEqCreate(void *ctx, void *params, SndxEqState **outState)
 		eq->m_dspObj = dspObj;
 		eq->m_dspSlotId = 2u;
 		eq->m_dspSlotObj = dspObj;
-		eq->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		eq->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = eq;
@@ -1052,7 +1052,7 @@ int sndxGainCreate(void *ctx, void *params, SndxGainState **outState)
 		gain->m_paramObj = (SndxGainParamObj *)paramObj;
 		gain->m_paramSlotId = 0u;
 		gain->m_paramSlotObj = paramObj;
-		gain->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		gain->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 16u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -1060,7 +1060,7 @@ int sndxGainCreate(void *ctx, void *params, SndxGainState **outState)
 		gain->m_dspObj = dspObj;
 		gain->m_dspSlotId = 2u;
 		gain->m_dspSlotObj = dspObj;
-		gain->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		gain->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = gain;
@@ -1233,7 +1233,7 @@ int sndxCompCreate(void *ctx, void *params, SndxCompState **outState)
 		comp->m_paramObj = (SndxCompParamObj *)paramObj;
 		comp->m_paramSlotId = 0u;
 		comp->m_paramSlotObj = paramObj;
-		comp->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		comp->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 16u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -1241,7 +1241,7 @@ int sndxCompCreate(void *ctx, void *params, SndxCompState **outState)
 		comp->m_dspObj = dspObj;
 		comp->m_dspSlotId = 2u;
 		comp->m_dspSlotObj = dspObj;
-		comp->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		comp->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = comp;
@@ -1544,7 +1544,7 @@ int sndxDelayCreate(void *ctx, void *params, SndxDelayState **outState)
 		delay->m_paramObj = paramObj;
 		delay->m_paramSlotId = 0u;
 		delay->m_paramSlotObj = paramObj;
-		delay->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		delay->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	SndxDelayDspObj *dspObj = (SndxDelayDspObj *)sndxSasQueryAlloc(ctx, 32u, 1u);
 	void *buffer = sndxSasArenaAllocAligned(ctx, bufferBytes, 16u, 1u);
@@ -1561,7 +1561,7 @@ int sndxDelayCreate(void *ctx, void *params, SndxDelayState **outState)
 		delay->m_dspObj = dspObj;
 		delay->m_dspSlotId = 2u;
 		delay->m_dspSlotObj = dspObj;
-		delay->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		delay->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = delay;
@@ -1775,7 +1775,7 @@ int sndxChorusCreate(void *ctx, void *params, SndxChorusState **outState)
 		chorus->m_paramObj = paramObj;
 		chorus->m_paramSlotId = 0u;
 		chorus->m_paramSlotObj = paramObj;
-		chorus->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		chorus->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	SndxChorusDspObj *dspObj = (SndxChorusDspObj *)sndxSasQueryAlloc(ctx, 28u, 1u);
 	void *buffer = sndxSasArenaAllocAligned(ctx, bufferBytes, 16u, 1u);
@@ -1787,7 +1787,7 @@ int sndxChorusCreate(void *ctx, void *params, SndxChorusState **outState)
 		chorus->m_dspObj = dspObj;
 		chorus->m_dspSlotId = 2u;
 		chorus->m_dspSlotObj = dspObj;
-		chorus->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		chorus->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = chorus;
@@ -1941,7 +1941,7 @@ int sndxDistCreate(void *ctx, void *params, SndxDistState **outState)
 		dist->m_paramObj = paramObj;
 		dist->m_paramSlotId = 0u;
 		dist->m_paramSlotObj = paramObj;
-		dist->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		dist->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 12u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -1949,7 +1949,7 @@ int sndxDistCreate(void *ctx, void *params, SndxDistState **outState)
 		dist->m_dspObj = dspObj;
 		dist->m_dspSlotId = 2u;
 		dist->m_dspSlotObj = dspObj;
-		dist->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		dist->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = dist;
@@ -2112,7 +2112,7 @@ int sndxDecimCreate(void *ctx, void *params, SndxDecimState **outState)
 		decim->m_paramObj = paramObj;
 		decim->m_paramSlotId = 0u;
 		decim->m_paramSlotObj = paramObj;
-		decim->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		decim->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 12u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -2120,7 +2120,7 @@ int sndxDecimCreate(void *ctx, void *params, SndxDecimState **outState)
 		decim->m_dspObj = dspObj;
 		decim->m_dspSlotId = 2u;
 		decim->m_dspSlotObj = dspObj;
-		decim->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		decim->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = decim;
@@ -2225,7 +2225,7 @@ int sndxThruCreate(void *ctx, void *params, SndxThruState **outState)
 		thru->m_paramObj = paramObj;
 		thru->m_paramSlotId = 0u;
 		thru->m_paramSlotObj = paramObj;
-		thru->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		thru->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 12u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -2233,7 +2233,7 @@ int sndxThruCreate(void *ctx, void *params, SndxThruState **outState)
 		thru->m_dspObj = dspObj;
 		thru->m_dspSlotId = 2u;
 		thru->m_dspSlotObj = dspObj;
-		thru->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		thru->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = thru;
@@ -2422,7 +2422,7 @@ int sndxMatrixCreate(void *ctx, void *params, SndxMatrixState **outState)
 		matrix->m_paramObj = paramObj;
 		matrix->m_paramSlotId = 0u;
 		matrix->m_paramSlotObj = paramObj;
-		matrix->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		matrix->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	SndxMatrixDspObj *dspObj = (SndxMatrixDspObj *)sndxSasQueryAlloc(ctx, 20u, 1u);
 	void *work = sndxSasQueryAlloc(ctx, q12Bytes, 1u);
@@ -2434,7 +2434,7 @@ int sndxMatrixCreate(void *ctx, void *params, SndxMatrixState **outState)
 		matrix->m_dspObj = dspObj;
 		matrix->m_dspSlotId = 2u;
 		matrix->m_dspSlotObj = dspObj;
-		matrix->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+		matrix->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = matrix;
@@ -2614,7 +2614,7 @@ int sndxLimiterCreate(void *ctx, void *params, SndxLimiterState **outState)
 		lim->m_paramObj = paramObj;
 		lim->m_paramSlotId = 0u;
 		lim->m_paramSlotObj = paramObj;
-		lim->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+		lim->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj);
 	}
 	void *dspObj = sndxSasQueryAlloc(ctx, 16u, 1u);
 	sndxFxDspObjInit(ctx, params, dspObj, 0);
@@ -2622,7 +2622,7 @@ int sndxLimiterCreate(void *ctx, void *params, SndxLimiterState **outState)
 		lim->m_dspObj = dspObj;
 		lim->m_dspSlotId = 1u;
 		lim->m_dspSlotObj = dspObj;
-		lim->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 1u);
+		lim->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj);
 	}
 	if (outState != NULL)
 		*outState = lim;

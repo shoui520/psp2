@@ -646,17 +646,17 @@ int sndxSasStrCaseCmp(const char *a, const char *b)
 	return ca - cb;
 }
 
+typedef struct SndxSasArena {
+	uint8_t *m_base;
+	uint8_t *m_cursor;
+	unsigned int m_used;
+	unsigned int m_maxAlign;
+} SndxSasArena;
+
 /* 0x810a6b10 */
 __attribute__((noinline)) void *sndxSasArenaAllocAligned(void *query, unsigned int size,
 							 unsigned int align, unsigned char zero)
 {
-	typedef struct SndxSasArena {
-		uint8_t *m_base;
-		uint8_t *m_cursor;
-		unsigned int m_used;
-		unsigned int m_maxAlign;
-	} SndxSasArena;
-
 	SndxSasArena *arena = (SndxSasArena *)query;
 	unsigned int mask;
 	unsigned int usedAligned;
@@ -699,6 +699,15 @@ void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int zero)
 void *sndxSasQueryGetBase(void *query)
 {
 	return (query != NULL) ? *(void **)query : NULL;
+}
+
+/* 0x810a6bfc */
+int sndxSasQueryRegister(void *query, const void *ptr)
+{
+	SndxSasArena *arena = (SndxSasArena *)query;
+	if (arena == NULL || arena->m_cursor == NULL)
+		return 0;
+	return (int)((((uintptr_t)arena->m_cursor + 15u) & ~(uintptr_t)15u) - (uintptr_t)ptr);
 }
 
 typedef struct SndxSasParseArena {
@@ -900,6 +909,18 @@ int sndxSasEngineSetStage(void *engineCtx, int stage)
 int sndxSasEngineUnlock(void *engineCtx)
 {
 	(void)engineCtx;
+	return 0;
+}
+
+/* 0x810a77c0 */
+int sndxSasSetStage(void *engineCtx, void *task)
+{
+	SndxSasEngineCtx *eng = (SndxSasEngineCtx *)engineCtx;
+	unsigned int count = eng->m_count;
+	if (eng->m_capacity <= count)
+		return sndxSasLogError(-2, "Overflow task entry count (%d)\n", count);
+	eng->m_count = count + 1u;
+	eng->m_tasks[count] = (SndxSasEngineTask *)task;
 	return 0;
 }
 
