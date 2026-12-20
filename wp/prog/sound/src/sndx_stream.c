@@ -470,8 +470,8 @@ int sndxStreamReleaseHandle(void *streamPtr)
 		uint32_t m_flags;      /* 0x80 */
 	} SndxStreamHandleNode;
 
-	extern int sndxStreamPoll(SndxStreamHandleNode *stream);
-	extern void sndxStreamFreeBuf(void *buf);
+	extern int sndxStreamPoll(void *stream);
+	extern int sndxStreamFreeBuf(void *buf);
 
 	SndxStreamHandleNode *stream = (SndxStreamHandleNode *)streamPtr;
 	SndxStreamState *ctx = g_sndxStreamCtx;
@@ -528,5 +528,68 @@ int sndxStreamSubsystemTerm(void)
 		sndxMemZero(g_sndxStreamCtx, 4);
 		g_sndxStreamCtx = NULL;
 	}
+	return 0;
+}
+
+typedef struct SndxStreamPollNode {
+	unsigned int m_head[3];
+	unsigned int m_lock;
+} SndxStreamPollNode;
+
+typedef struct SndxStreamBufPoolMeta {
+	unsigned int m_words[11];
+	unsigned int m_capacity;    /* 0x2C */
+	unsigned int m_usedCount;   /* 0x30 */
+	unsigned int m_usedBits[4]; /* 0x34 */
+} SndxStreamBufPoolMeta;
+
+typedef struct SndxStreamBufRef {
+	SndxStreamBufPoolMeta *m_pool; /* 0x00 */
+	unsigned int m_slotIndex;      /* 0x04 */
+	unsigned int m_dataPtr;        /* 0x08 */
+	unsigned int m_dataSize;       /* 0x0C */
+} SndxStreamBufRef;
+
+extern int sndxStreamAdvance(void *stream);
+
+/* 0x8109a9da */
+int sndxStreamPoll(void *streamPtr)
+{
+	SndxStreamPollNode *stream = (SndxStreamPollNode *)streamPtr;
+	int ret;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	ret = sndxStreamAdvance(stream);
+	sndxSpinUnlockU32(&stream->m_lock);
+	return ret;
+}
+
+/* 0x81099f58 */
+int sndxStreamFreeBuf(void *bufRefPtr)
+{
+	SndxStreamBufRef *ref = (SndxStreamBufRef *)bufRefPtr;
+	SndxStreamBufPoolMeta *pool;
+	unsigned int slot;
+	unsigned int bitMask;
+
+	if (ref == NULL || ref->m_pool == NULL)
+		return 0;
+	pool = ref->m_pool;
+	slot = ref->m_slotIndex;
+	if (pool->m_capacity <= slot)
+		return -7;
+	sndxSpinLockU32(&g_sndxStreamCtx->m_lock);
+	bitMask = 1u << (slot & 31u);
+	if ((pool->m_usedBits[slot >> 5] & bitMask) != 0) {
+		pool->m_usedBits[slot >> 5] &= ~bitMask;
+		--pool->m_usedCount;
+		ref->m_pool = NULL;
+		ref->m_slotIndex = 0;
+		ref->m_dataPtr = 0;
+		ref->m_dataSize = 0;
+	}
+	sndxSpinUnlockU32(&g_sndxStreamCtx->m_lock);
 	return 0;
 }

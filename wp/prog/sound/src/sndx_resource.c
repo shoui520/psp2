@@ -1421,3 +1421,133 @@ int sndxResourceUpdate(void)
 {
 	return 0;
 }
+
+typedef struct SxdToneBank {
+	uint32_t m_flags;
+	uint16_t m_minNote;
+	uint16_t m_maxNote;
+	uint16_t m_entryCount;
+	uint16_t m_align;
+	int32_t m_entriesOff;
+} SxdToneBank;
+
+typedef struct SxdNoteGroup {
+	uint32_t m_flags;
+	uint16_t m_note;
+	uint16_t m_minVel;
+	uint16_t m_maxVel;
+	uint16_t m_regionCount;
+	int32_t m_regionsOff;
+} SxdNoteGroup;
+
+typedef struct SxdRegionRange {
+	uint16_t m_head[4];
+	uint16_t m_minVel;
+	uint16_t m_maxVel;
+} SxdRegionRange;
+
+/* 0x81097b78 */
+unsigned int sndxResourceCollectRegions(const SxdResourceSectionTable *resource,
+					const uint16_t *query,
+					const void **outRegions, unsigned int maxCount)
+{
+	const SxdToneBank *bank;
+	const SxdNoteGroup *group = NULL;
+	unsigned int count = 0;
+	uint16_t bankIdx;
+	uint16_t note;
+	uint16_t vel;
+	const uint8_t *entriesBase;
+	const uint8_t *regionBase;
+	unsigned int stride;
+
+	if (resource == NULL)
+		return 0;
+	bankIdx = query[0];
+	if (bankIdx >= 2u)
+		return 0;
+	bank = (const SxdToneBank *)((bankIdx == 0) ? resource->m_toneA : resource->m_toneB);
+	if (bank == NULL || bank->m_entryCount == 0)
+		return 0;
+	note = query[1];
+	if (bank->m_minNote > note || bank->m_maxNote < note)
+		return 0;
+
+	entriesBase = (bank->m_entriesOff != 0)
+		? ((const uint8_t *)&bank->m_entriesOff + bank->m_entriesOff)
+		: NULL;
+
+	if ((bank->m_flags & 1u) != 0) {
+		group = (const SxdNoteGroup *)(entriesBase + (unsigned int)(note - bank->m_minNote) * 16u);
+	} else {
+		int lo = 0;
+		int hi = (int)bank->m_entryCount - 1;
+		while (lo <= hi) {
+			int mid = (lo + hi) >> 1;
+			const SxdNoteGroup *cand =
+				(const SxdNoteGroup *)(entriesBase + (unsigned int)mid * 16u);
+			if ((int)note >= (int)cand->m_note) {
+				if ((int)cand->m_note >= (int)note) {
+					group = cand;
+					break;
+				}
+				lo = mid + 1;
+			} else {
+				hi = mid - 1;
+			}
+		}
+		if (group == NULL)
+			return 0;
+	}
+
+	vel = query[2];
+	if (group->m_minVel > vel || group->m_maxVel < vel)
+		return 0;
+
+	regionBase = (group->m_regionsOff != 0)
+		? ((const uint8_t *)&group->m_regionsOff + group->m_regionsOff)
+		: NULL;
+	stride = ((group->m_flags & 4u) != 0) ? 20u : 12u;
+
+	if ((group->m_flags & 1u) != 0) {
+		if (outRegions != NULL)
+			outRegions[0] = regionBase + (unsigned int)(vel - group->m_minVel) * stride;
+		return 1u;
+	}
+
+	if ((group->m_flags & 2u) != 0) {
+		unsigned int i;
+		const uint8_t *cur = regionBase;
+		for (i = 0; i < (unsigned int)group->m_regionCount; ++i) {
+			const SxdRegionRange *range = (const SxdRegionRange *)cur;
+			if (range->m_minVel <= vel && range->m_maxVel >= vel) {
+				if (outRegions != NULL && count < maxCount)
+					outRegions[count] = cur;
+				++count;
+			}
+			cur += stride;
+		}
+		return count;
+	}
+
+	{
+		int lo = 0;
+		int hi = (int)group->m_regionCount - 1;
+		while (lo <= hi) {
+			int mid = (lo + hi) >> 1;
+			const SxdRegionRange *cand =
+				(const SxdRegionRange *)(regionBase + (unsigned int)mid * stride);
+			if ((int)vel >= (int)cand->m_minVel) {
+				if ((int)cand->m_maxVel >= (int)vel) {
+					if (outRegions != NULL && maxCount != 0)
+						outRegions[0] = cand;
+					return 1u;
+				}
+				lo = mid + 1;
+			} else {
+				hi = mid - 1;
+			}
+		}
+	}
+	return 0;
+}

@@ -63,7 +63,7 @@ typedef struct SndxSasParamBlockHeader {
 extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
 				 const char *params, int extra);
 extern void sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains);
-extern int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
+extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 
 typedef void (*SndxSasLogCallback)(int channel, int err, const char *msg);
 
@@ -112,7 +112,7 @@ int sndxSasLogError(int err, const char *fmt, ...)
 	for (i = 0; i < 4; i++) {
 		SndxSasLogCallback cb = g_sndxSasLogCallbacks[i];
 		if (cb != NULL) {
-			sndxSasVsnprintf(buf, sizeof(buf), fmt, args);
+			sndxVsnprintf(buf, sizeof(buf), fmt, args);
 			cb(0, err, buf);
 		}
 	}
