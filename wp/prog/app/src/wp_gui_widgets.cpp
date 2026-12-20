@@ -3221,8 +3221,8 @@ void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner) __attribute__((noinlin
 void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex) __attribute__((noinline));
 void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
 			       int duration, int loop, int flag) __attribute__((noinline));
-extern void wpGuiOverlayInnerAnimPlayEx(WpGuiOverlayTextState *anim, int duration,
-					int flag, float speed, WpGuiOverlayTextState *self);
+extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *playerPtr, int duration, uint8_t flag,
+			       float speed, WpGuiAnimPlayer *prevPtr);
 void wpGuiAnimStop(WpGuiAnimPlayer *anim) __attribute__((noinline));
 void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTextureHolder *holder, const char *name) __attribute__((noinline));
 extern uint8_t g_guiFloatSoundHandle;
@@ -3318,8 +3318,9 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inne
 			int frame = wpGuiAnimFindFrame(inner->m_textPanel->m_node, "SlideRight_1");
 			wpGuiAnimSetFrame(reinterpret_cast<WpGuiAnimPlayer *>(textState), frame);
 			if (inner->m_textState != NULL)
-				wpGuiOverlayInnerAnimPlayEx(inner->m_textState, 4800, 1, 0.0f,
-							    inner->m_textState);
+				wpGuiAnimPlayBlend(reinterpret_cast<WpGuiAnimPlayer *>(inner->m_textState),
+						   4800, 1, 0.0f,
+						   reinterpret_cast<WpGuiAnimPlayer *>(inner->m_textState));
 		}
 		g_guiAudioEngine->play("S_float", &g_guiFloatSoundHandle, 1.0f);
 		inner->m_floatFlag = 0;
@@ -3365,8 +3366,9 @@ __attribute__((noinline)) void wpGuiOverlayInnerSetActive(WpGuiOverlayInner *inn
 			int frame = wpGuiAnimFindFrame(inner->m_textPanel->m_node, "SlideCenter_1");
 			wpGuiAnimSetFrame(reinterpret_cast<WpGuiAnimPlayer *>(textState), frame);
 			if (inner->m_textState != NULL)
-				wpGuiOverlayInnerAnimPlayEx(inner->m_textState, 4800, 1, 0.0f,
-							    inner->m_textState);
+				wpGuiAnimPlayBlend(reinterpret_cast<WpGuiAnimPlayer *>(inner->m_textState),
+						   4800, 1, 0.0f,
+						   reinterpret_cast<WpGuiAnimPlayer *>(inner->m_textState));
 		}
 		g_guiAudioEngine->play("S_float", &g_guiFloatSoundHandle, 1.0f);
 		inner->m_floatFlag = 1;
@@ -5176,17 +5178,26 @@ void wpGuiGxmTermSubD()
 }
 
 struct WpGuiAnimChannelDesc {
-	uint8_t m_head[0x0A];
-	uint8_t m_type;
-	uint8_t m_typeAlign;
+	uint8_t *m_keys;          /* 0x00 */
+	int16_t m_stride;         /* 0x04 */
+	int16_t m_chanAlign;      /* 0x06 */
+	int16_t m_count;          /* 0x08 */
+	uint8_t m_type;           /* 0x0A */
+	uint8_t m_interp;         /* 0x0B */
 };
 
 struct WpGuiAnimChannelState {
-	uint8_t m_head[0x64];
-	uint32_t m_key;
-	uint16_t m_flags;
-	uint16_t m_dirty;
-	uint8_t m_tail[0x70 - 0x6C];
+	float m_cur[4];           /* 0x00 */
+	float m_curTanOut[4];     /* 0x10 */
+	float m_curVel[4];        /* 0x20 */
+	float m_next[4];          /* 0x30 */
+	float m_nextTanIn[4];     /* 0x40 */
+	float m_nextExtra[4];     /* 0x50 */
+	int m_curTime;            /* 0x60 */
+	int m_nextTime;           /* 0x64 */
+	int16_t m_keyIndex;       /* 0x68 */
+	int16_t m_dirty;          /* 0x6A */
+	uint32_t m_tail;          /* 0x6C */
 };
 
 struct WpGuiAnimTrackDesc {
@@ -5236,7 +5247,7 @@ void wpGuiAnimSetFrame(WpGuiAnimPlayer *animPtr, int frame)
 		for (int j = 0; j < desc->m_channelCount; ++j) {
 			WpGuiAnimChannelState *ch = &track->m_channels[j];
 			ch->m_dirty = 0;
-			if (ch->m_key != 0x80000000u && desc->m_descs[j].m_type == 'C') {
+			if (ch->m_nextTime != static_cast<int>(0x80000000u) && desc->m_descs[j].m_type == 'C') {
 				wpGuiAnimApplyChannel(animPtr, ch, &desc->m_descs[j]);
 				desc = track->m_desc;
 			}
@@ -6425,8 +6436,673 @@ void wpGuiSceneUpdateInvMatrices(WpGuiNode *scene)
 		}
 	}
 }
-extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *player, int duration, uint8_t flag,
-			       float speed, WpGuiAnimPlayer *prev);
+struct WpGuiAnimEventEntry {
+	void *m_target;           /* 0x00 */
+	int m_paramA;             /* 0x04 */
+	int m_paramB;             /* 0x08 */
+	int m_paramC;             /* 0x0C */
+	uint8_t m_kind;           /* 0x10 */
+	uint8_t m_padTail[3];     /* 0x11 */
+};
+
+struct WpGuiAnimEventQueue {
+	int m_writeIdx;           /* 0x00 */
+	int m_readIdx;            /* 0x04 */
+	WpGuiAnimEventEntry m_entries[32]; /* 0x08 */
+};
+
+struct WpGuiAnimPlayerState {
+	uint32_t m_playerHeader;  /* 0x00 */
+	WpGuiNode *m_animData;    /* 0x04 */
+	WpGuiNode *m_node;        /* 0x08 */
+	uint16_t m_flags;         /* 0x0C */
+	uint16_t m_flagsAlign;    /* 0x0E */
+	int m_loopStart;          /* 0x10 */
+	int m_loopCount;          /* 0x14 */
+	int m_stopTime;           /* 0x18 */
+	int m_mode;               /* 0x1C */
+	int m_curTime;            /* 0x20 */
+	int m_speed;              /* 0x24 */
+	int m_loopEnd;            /* 0x28 */
+	int m_loopLen;            /* 0x2C */
+	int16_t m_trackCount;     /* 0x30 */
+	int16_t m_trackAlign;     /* 0x32 */
+	WpGuiAnimTrackSlot *m_tracks; /* 0x34 */
+	int *m_hashIndices;       /* 0x38 */
+	WpGuiAnimEventQueue *m_events; /* 0x3C */
+};
+
+static inline int wpGuiAnimGetKeyTime(const WpGuiAnimChannelDesc *ch, int idx)
+{
+	if (idx < 0)
+		return static_cast<int>(0x80000000u);
+	if (ch->m_interp == 11u) {
+		float step = *reinterpret_cast<const float *>(ch->m_keys + 4);
+		return static_cast<int>((static_cast<float>(idx) * step) * 80.0f);
+	}
+	if (idx < ch->m_count)
+		return *reinterpret_cast<const int *>(ch->m_keys + idx * ch->m_stride * 4);
+	return static_cast<int>(0x80000000u);
+}
+
+/* 0x81125196 */
+__attribute__((noinline))
+int wpGuiAnimFindKeyIndex(const WpGuiAnimChannelDesc *ch, int time)
+{
+	if (ch->m_interp == 11u) {
+		float step = *reinterpret_cast<const float *>(ch->m_keys + 4);
+		return time / static_cast<int>(step * 80.0f);
+	}
+	int lo = 0;
+	int hi = ch->m_count;
+	while (hi - lo > 1) {
+		int mid = (lo + hi) / 2;
+		int t = wpGuiAnimGetKeyTime(ch, mid);
+		if (t >= time)
+			hi = mid;
+		else
+			lo = mid;
+	}
+	if (wpGuiAnimGetKeyTime(ch, lo) >= time)
+		return lo - 1;
+	return lo;
+}
+
+/* 0x8112538c */
+__attribute__((noinline))
+void wpGuiAnimFindLoopEvent(WpGuiAnimPlayerState *player, const WpGuiAnimChannelState *st,
+			    const WpGuiAnimChannelDesc *ch)
+{
+	int count = ch->m_count;
+	int stride = ch->m_stride;
+	for (int idx = st->m_keyIndex + 1; idx < count; ++idx) {
+		const int *entry = reinterpret_cast<const int *>(ch->m_keys + idx * stride * 4);
+		int16_t kind = *reinterpret_cast<const int16_t *>(entry + 2);
+		if (kind == 1) {
+			player->m_loopEnd = entry[0];
+			player->m_loopLen = -1;
+			return;
+		}
+		if (kind == 2) {
+			player->m_loopEnd = entry[0];
+			player->m_loopLen = entry[0] -
+				*reinterpret_cast<const int *>(ch->m_keys + (idx - 1) * stride * 4);
+			return;
+		}
+		if (kind == 3) {
+			player->m_loopEnd = entry[0];
+			player->m_loopLen = 0;
+			return;
+		}
+	}
+	player->m_loopEnd = 0x7FFFFFFF;
+	player->m_loopLen = -1;
+}
+
+/* 0x81125934 */
+__attribute__((noinline))
+void wpGuiAnimEnqueueEvent(WpGuiAnimPlayerState *player, const WpGuiAnimChannelState *st,
+			   const WpGuiAnimChannelDesc *ch, int target)
+{
+	uint8_t *node = reinterpret_cast<uint8_t *>(player->m_node);
+	if (*reinterpret_cast<const uint32_t *>(node + 548) == 0u)
+		return;
+	int offset = ch->m_stride * st->m_keyIndex * 4;
+	const uint8_t *key = ch->m_keys + offset;
+	int param = reinterpret_cast<int>(key + 4);
+	if (ch->m_type == 68u) {
+		const uint8_t *animBytes = reinterpret_cast<const uint8_t *>(player->m_animData);
+		param = *reinterpret_cast<const int *>(animBytes + 8) +
+			*reinterpret_cast<const int *>(key + 4);
+	}
+	WpGuiAnimEventQueue *q = player->m_events;
+	int nextIdx = (q->m_writeIdx + 1) % 32;
+	if (nextIdx != q->m_readIdx) {
+		WpGuiAnimEventEntry &ev = q->m_entries[q->m_writeIdx];
+		ev.m_target = player->m_node;
+		ev.m_paramA = target;
+		ev.m_paramB = reinterpret_cast<int>(player);
+		ev.m_paramC = param;
+		ev.m_kind = ch->m_type;
+		q->m_writeIdx = nextIdx;
+	}
+}
+
+/* 0x811268ca */
+__attribute__((noinline))
+int wpGuiAnimReadIntKey(WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	int16_t idx = st->m_keyIndex;
+	if (st->m_nextTime != static_cast<int>(0x80000000u) && time >= st->m_nextTime) {
+		int16_t next = static_cast<int16_t>(idx + 1);
+		if (time >= 0) {
+			idx = next;
+			st->m_keyIndex = idx;
+			next = static_cast<int16_t>(idx + 1);
+		}
+		if (next < ch->m_count)
+			st->m_nextTime = *reinterpret_cast<const int *>(ch->m_keys + next * ch->m_stride * 4);
+		else
+			st->m_nextTime = static_cast<int>(0x80000000u);
+	}
+	int clamped = (idx >= 0) ? idx : 0;
+	return *reinterpret_cast<const int *>(ch->m_keys + clamped * ch->m_stride * 4 + 4);
+}
+
+extern void wpGuiAnimLoadKeyValue(WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch,
+				  int idx, int isNext);
+
+/* 0x811252ae */
+__attribute__((noinline))
+void wpGuiAnimSeekTrack(WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	int idx = wpGuiAnimFindKeyIndex(ch, time);
+	st->m_keyIndex = static_cast<int16_t>(idx);
+	st->m_curTime = wpGuiAnimGetKeyTime(ch, idx);
+	st->m_nextTime = wpGuiAnimGetKeyTime(ch, idx + 1);
+	if (idx >= 0 && idx < ch->m_count && ch->m_interp != 11u) {
+		const float *vals = reinterpret_cast<const float *>(ch->m_keys + idx * 16);
+		st->m_cur[0] = vals[1];
+		st->m_cur[1] = vals[2];
+		st->m_cur[2] = vals[3];
+	}
+	int nextIdx = idx + 1;
+	if (nextIdx >= 0 && nextIdx < ch->m_count && ch->m_interp != 11u) {
+		const float *vals = reinterpret_cast<const float *>(ch->m_keys + nextIdx * 16);
+		st->m_next[0] = vals[1];
+		st->m_next[1] = vals[2];
+		st->m_next[2] = vals[3];
+	}
+}
+
+/* 0x811267d8 */
+__attribute__((noinline))
+int wpGuiAnimLoopStep(WpGuiAnimPlayerState *player, int startTime, int endTime)
+{
+	player->m_curTime = endTime;
+	for (int t = 0; t < player->m_trackCount; ++t) {
+		WpGuiAnimTrackSlot *slot = &player->m_tracks[t];
+		const uint8_t *desc = slot->m_desc;
+		int16_t chCount = *reinterpret_cast<const int16_t *>(desc + 0xC8);
+		const WpGuiAnimChannelDesc *descs =
+			*reinterpret_cast<const WpGuiAnimChannelDesc *const *>(desc + 4);
+		WpGuiAnimChannelState *states =
+			static_cast<WpGuiAnimChannelState *>(slot->m_channelStates);
+		for (int c = 0; c < chCount; ++c)
+			wpGuiAnimSeekTrack(&states[c], &descs[c], player->m_curTime);
+		for (int c = 0; c < chCount; ++c) {
+			WpGuiAnimChannelState *st = &states[c];
+			const WpGuiAnimChannelDesc *ch = &descs[c];
+			st->m_dirty = 0;
+			uint8_t type = ch->m_type;
+			if (type == 64u || type == 65u || type == 68u || type == 66u) {
+				if (st->m_curTime >= startTime && st->m_curTime <= endTime) {
+					wpGuiAnimEnqueueEvent(player, st, ch,
+							      reinterpret_cast<int>(slot->m_node));
+				}
+			}
+		}
+	}
+	return ++player->m_loopCount;
+}
+
+/* 0x811bec3c */
+__attribute__((noinline))
+float wpGuiAnimEvalFloat(WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
+		if (time < st->m_nextTime)
+			break;
+		if (st->m_dirty != 0) {
+			wpGuiAnimSeekTrack(st, ch, time);
+			st->m_dirty = 0;
+			continue;
+		}
+		st->m_cur[0] = st->m_next[0];
+		st->m_cur[1] = st->m_next[1];
+		st->m_cur[2] = st->m_next[2];
+		int16_t nextIdx = static_cast<int16_t>(st->m_keyIndex + 1);
+		st->m_keyIndex = nextIdx;
+		st->m_curTime = st->m_nextTime;
+		int lookIdx = nextIdx + 1;
+		if (lookIdx >= ch->m_count) {
+			st->m_nextTime = static_cast<int>(0x80000000u);
+			return st->m_cur[0];
+		}
+		st->m_nextTime = wpGuiAnimGetKeyTime(ch, lookIdx);
+		if (ch->m_interp != 11u) {
+			const float *vals = reinterpret_cast<const float *>(ch->m_keys + lookIdx * 16);
+			st->m_next[0] = vals[1];
+			st->m_next[1] = vals[2];
+			st->m_next[2] = vals[3];
+		}
+	}
+	if (st->m_nextTime == static_cast<int>(0x80000000u))
+		return st->m_cur[0];
+	if (st->m_curTime == static_cast<int>(0x80000000u))
+		return st->m_next[0];
+	if (time <= st->m_curTime)
+		return st->m_cur[0];
+	float t = static_cast<float>(time - st->m_curTime) /
+		  static_cast<float>(st->m_nextTime - st->m_curTime);
+	if (ch->m_interp == 1u)
+		return st->m_next[0] * t + st->m_cur[0] * (1.0f - t);
+	float tanOut = st->m_cur[2];
+	if (isinf(tanOut))
+		return st->m_cur[0];
+	float tanIn = st->m_next[1];
+	float startVal = st->m_cur[0];
+	float endVal = st->m_next[0];
+	float tSq = t * t;
+	float tCube = t * tSq;
+	float coeff2 = (3.0f * endVal) - (3.0f * startVal) - (2.0f * tanOut) - tanIn;
+	float coeff3 = (2.0f * startVal) - (2.0f * endVal) + tanOut + tanIn;
+	return coeff3 * tCube + coeff2 * tSq + tanOut * t + startVal;
+}
+
+/* 0x811bee00 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimEvalVec3(
+	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
+		if (time < st->m_nextTime)
+			break;
+		if (st->m_dirty != 0) {
+			wpGuiAnimSeekTrack(st, ch, time);
+			st->m_dirty = 0;
+			continue;
+		}
+		memcpy(st->m_cur, st->m_next, 48u);
+		int16_t nextIdx = static_cast<int16_t>(st->m_keyIndex + 1);
+		st->m_keyIndex = nextIdx;
+		st->m_curTime = st->m_nextTime;
+		int lookIdx = nextIdx + 1;
+		if (lookIdx >= ch->m_count) {
+			st->m_nextTime = static_cast<int>(0x80000000u);
+			return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+		}
+		st->m_nextTime = wpGuiAnimGetKeyTime(ch, lookIdx);
+	}
+	if (st->m_nextTime == static_cast<int>(0x80000000u))
+		return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	if (st->m_curTime == static_cast<int>(0x80000000u))
+		return Vector4(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	if (time <= st->m_curTime)
+		return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	float t = static_cast<float>(time - st->m_curTime) /
+		  static_cast<float>(st->m_nextTime - st->m_curTime);
+	Vector4 vecStart(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	Vector4 vecEnd(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	return vecStart + (vecEnd - vecStart) * t;
+}
+
+/* 0x811befdc */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Quat wpGuiAnimEvalQuat(
+	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
+		if (time < st->m_nextTime)
+			break;
+		if (st->m_dirty != 0) {
+			wpGuiAnimSeekTrack(st, ch, time);
+			st->m_dirty = 0;
+			continue;
+		}
+		memcpy(st->m_cur, st->m_next, 48u);
+		int16_t nextIdx = static_cast<int16_t>(st->m_keyIndex + 1);
+		st->m_keyIndex = nextIdx;
+		st->m_curTime = st->m_nextTime;
+		int lookIdx = nextIdx + 1;
+		if (lookIdx >= ch->m_count) {
+			st->m_nextTime = static_cast<int>(0x80000000u);
+			return Quat(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+		}
+		st->m_nextTime = wpGuiAnimGetKeyTime(ch, lookIdx);
+	}
+	if (st->m_nextTime == static_cast<int>(0x80000000u))
+		return Quat(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	if (st->m_curTime == static_cast<int>(0x80000000u))
+		return Quat(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	if (time <= st->m_curTime)
+		return Quat(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	float t = static_cast<float>(time - st->m_curTime) /
+		  static_cast<float>(st->m_nextTime - st->m_curTime);
+	Quat quatStart(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	Quat quatEnd(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	return slerp(t, quatStart, quatEnd);
+}
+
+/* 0x811bf434 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimEvalVec4(
+	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
+		if (time < st->m_nextTime)
+			break;
+		if (st->m_dirty != 0) {
+			wpGuiAnimSeekTrack(st, ch, time);
+			st->m_dirty = 0;
+			continue;
+		}
+		memcpy(st->m_cur, st->m_next, 48u);
+		int16_t nextIdx = static_cast<int16_t>(st->m_keyIndex + 1);
+		st->m_keyIndex = nextIdx;
+		st->m_curTime = st->m_nextTime;
+		int lookIdx = nextIdx + 1;
+		if (lookIdx >= ch->m_count) {
+			st->m_nextTime = static_cast<int>(0x80000000u);
+			return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+		}
+		st->m_nextTime = wpGuiAnimGetKeyTime(ch, lookIdx);
+		if (ch->m_interp != 11u) {
+			const float *vals = reinterpret_cast<const float *>(ch->m_keys + lookIdx * 16);
+			st->m_next[0] = vals[1];
+			st->m_next[1] = vals[2];
+			st->m_next[2] = vals[3];
+		}
+	}
+	if (st->m_nextTime == static_cast<int>(0x80000000u))
+		return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	if (st->m_curTime == static_cast<int>(0x80000000u))
+		return Vector4(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	if (time <= st->m_curTime)
+		return Vector4(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	float t = static_cast<float>(time - st->m_curTime) /
+		  static_cast<float>(st->m_nextTime - st->m_curTime);
+	Vector4 vecStart(st->m_cur[0], st->m_cur[1], st->m_cur[2], st->m_cur[3]);
+	Vector4 vecEnd(st->m_next[0], st->m_next[1], st->m_next[2], st->m_next[3]);
+	if (ch->m_interp == 1u)
+		return vecStart + (vecEnd - vecStart) * t;
+	Vector4 tanOut(st->m_curVel[0], st->m_curVel[1], st->m_curVel[2], st->m_curVel[3]);
+	Vector4 tanIn(st->m_nextTanIn[0], st->m_nextTanIn[1], st->m_nextTanIn[2], st->m_nextTanIn[3]);
+	float tSq = t * t;
+	float tCube = t * tSq;
+	Vector4 coeff2 = vecEnd * 3.0f - vecStart * 3.0f - tanOut * 2.0f - tanIn;
+	Vector4 coeff3 = vecStart * 2.0f - vecEnd * 2.0f + tanOut + tanIn;
+	Vector4 result = coeff3 * tCube + coeff2 * tSq + tanOut * t + vecStart;
+	if (isinf(st->m_curVel[0]))
+		result.setX(st->m_cur[0]);
+	if (isinf(st->m_curVel[1]))
+		result.setY(st->m_cur[1]);
+	if (isinf(st->m_curVel[2]))
+		result.setZ(st->m_cur[2]);
+	return result;
+}
+
+/* 0x8112621e */
+__attribute__((noinline))
+void wpGuiAnimBlendPos(int time, WpGuiAnimTrackSlot *slot, const WpGuiAnimChannelDesc *ch,
+		       WpGuiAnimChannelState *st, float invDuration)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 target = wpGuiAnimEvalVec4(st, ch, time);
+	const uint8_t *desc = slot->m_desc;
+	Vector4 base = *reinterpret_cast<const Vector4 *>(desc + 0xB0);
+	float scale = *reinterpret_cast<const float *>(desc + 0xC0);
+	Vector4 cur = *reinterpret_cast<const Vector4 *>(slot->m_transformA);
+	Vector4 start = (cur - base) / scale;
+	*reinterpret_cast<Vector4 *>(st->m_cur) = start;
+	*reinterpret_cast<Vector4 *>(st->m_next) = target;
+	Vector4 vel = (target - start) * invDuration;
+	*reinterpret_cast<Vector4 *>(st->m_nextTanIn) = vel;
+	*reinterpret_cast<Vector4 *>(st->m_curVel) = vel;
+}
+
+/* 0x811260a2 */
+__attribute__((noinline))
+void wpGuiAnimBlendRot(int time, WpGuiAnimTrackSlot *slot, const WpGuiAnimChannelDesc *ch,
+		       WpGuiAnimChannelState *st, float invDuration)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Quat target = wpGuiAnimEvalQuat(st, ch, time);
+	Quat cur = *reinterpret_cast<const Quat *>(slot->m_transformB);
+	float d = dot(cur, target);
+	if (d < 0.0f)
+		cur = -cur;
+	if (d != 0.0f && fabsf(d) < 0.001f) {
+		Quat perturb(0.0f, 0.04997917f, 0.0f, 0.9987503f);
+		cur = perturb * cur;
+	}
+	*reinterpret_cast<Quat *>(st->m_cur) = cur;
+	*reinterpret_cast<Quat *>(st->m_next) = target;
+	(void)invDuration;
+}
+
+/* 0x811262ac */
+__attribute__((noinline))
+void wpGuiAnimPlayBlend(WpGuiAnimPlayer *playerPtr, int duration, uint8_t flag,
+			float speed, WpGuiAnimPlayer *prevPtr)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	WpGuiAnimPlayerState *player = reinterpret_cast<WpGuiAnimPlayerState *>(playerPtr);
+	WpGuiAnimPlayerState *prev = reinterpret_cast<WpGuiAnimPlayerState *>(prevPtr);
+	if (duration <= 0) {
+		player->m_mode = 3;
+		return;
+	}
+	int origTime = player->m_curTime;
+	if (flag != 0u)
+		player->m_stopTime = origTime;
+	player->m_curTime = origTime - duration;
+
+	for (int t = 0; t < player->m_trackCount; ++t) {
+		WpGuiAnimTrackSlot *slot = &player->m_tracks[t];
+		uint8_t *node = slot->m_node;
+		const uint8_t *desc = slot->m_desc;
+		if (prev != NULL && t < prev->m_trackCount) {
+			WpGuiAnimTrackSlot *prevSlot = &prev->m_tracks[t];
+			uint32_t hashA = *reinterpret_cast<const uint32_t *>(desc + 0xC4);
+			uint32_t hashB = *reinterpret_cast<const uint32_t *>(prevSlot->m_desc + 0xC4);
+			if (hashA == hashB && prevSlot->m_weight > 0.0f) {
+				memcpy(slot->m_transformA, prevSlot->m_transformA, 48u);
+				memcpy(slot->m_transformC, prevSlot->m_transformC, 32u);
+				slot->m_flag = prevSlot->m_flag;
+			}
+		}
+
+		int16_t chCount = *reinterpret_cast<const int16_t *>(desc + 0xC8);
+		const WpGuiAnimChannelDesc *descs =
+			*reinterpret_cast<const WpGuiAnimChannelDesc *const *>(desc + 4);
+		WpGuiAnimChannelState *states =
+			static_cast<WpGuiAnimChannelState *>(slot->m_channelStates);
+		for (int c = 0; c < chCount; ++c) {
+			const WpGuiAnimChannelDesc *ch = &descs[c];
+			WpGuiAnimChannelState *st = &states[c];
+			float curVal = 0.0f;
+			int isScalar = 1;
+			switch (ch->m_type) {
+			case 1u:
+				wpGuiAnimBlendPos(origTime, slot, ch, st, speed);
+				st->m_dirty = 1;
+				isScalar = 0;
+				break;
+			case 2u:
+				wpGuiAnimBlendRot(origTime, slot, ch, st, speed);
+				st->m_dirty = 1;
+				isScalar = 0;
+				break;
+			case 3u: {
+				Vector4 targetScale = *reinterpret_cast<const Vector4 *>(slot->m_transformC);
+				*reinterpret_cast<Vector4 *>(st->m_cur) = targetScale;
+				Vector4 nextScale = wpGuiAnimEvalVec3(st, ch, origTime);
+				*reinterpret_cast<Vector4 *>(st->m_next) = nextScale;
+				Vector4 vel = (nextScale - targetScale) * speed;
+				*reinterpret_cast<Vector4 *>(st->m_nextTanIn) = vel;
+				*reinterpret_cast<Vector4 *>(st->m_curVel) = vel;
+				st->m_dirty = 1;
+				*reinterpret_cast<uint16_t *>(node + 0x29C) |= 2u;
+				isScalar = 0;
+				break;
+			}
+			case 8u:
+				curVal = *reinterpret_cast<const float *>(reinterpret_cast<uint8_t *>(slot->m_transformB));
+				break;
+			case 9u:
+				curVal = *reinterpret_cast<const float *>(reinterpret_cast<uint8_t *>(slot->m_transformB) + 4);
+				break;
+			case 10u:
+				curVal = *reinterpret_cast<const float *>(reinterpret_cast<uint8_t *>(slot->m_transformB) + 8);
+				break;
+			case 16u:
+				curVal = *reinterpret_cast<const float *>(
+					static_cast<const uint8_t *>(slot->m_curveBufs) + c * 8);
+				break;
+			case 0x20u:
+				curVal = *reinterpret_cast<const float *>(node + 0x440);
+				break;
+			case 0x21u:
+				curVal = *reinterpret_cast<const float *>(node + 0x444);
+				break;
+			case 0x50u:
+				curVal = *reinterpret_cast<const float *>(node + 0x31C);
+				break;
+			case 0x60u:
+				curVal = *reinterpret_cast<const float *>(node + 0x350);
+				break;
+			case 0x70u:
+				curVal = *reinterpret_cast<const float *>(node + 0x33C);
+				break;
+			case 0x71u:
+				curVal = *reinterpret_cast<const float *>(node + 0x32C);
+				break;
+			case 0x72u:
+				curVal = *reinterpret_cast<const float *>(node + 0x330);
+				break;
+			case 0x75u:
+				curVal = *reinterpret_cast<const float *>(node + 0x334);
+				break;
+			case 0x76u:
+				curVal = *reinterpret_cast<const float *>(node + 0x338);
+				break;
+			case 0x80u:
+				curVal = *reinterpret_cast<const float *>(node + 0x37C);
+				break;
+			case 0x81u:
+				curVal = *reinterpret_cast<const float *>(node + 0x3E4);
+				break;
+			case 0x90u:
+				curVal = 0.0f;
+				break;
+			default:
+				isScalar = 0;
+				break;
+			}
+			if (isScalar != 0) {
+				float nextVal = wpGuiAnimEvalFloat(st, ch, origTime);
+				st->m_next[0] = nextVal;
+				st->m_cur[0] = curVal;
+				float vel = (nextVal - curVal) * speed;
+				st->m_next[1] = vel;
+				st->m_cur[2] = vel;
+				st->m_dirty = 1;
+			}
+			if (st->m_dirty != 0) {
+				st->m_curTime = player->m_curTime;
+				st->m_nextTime = origTime;
+			}
+		}
+	}
+	player->m_mode = 3;
+}
+
+/* 0x811274a0 */
+__attribute__((noinline))
+void wpGuiNodeAnimStepItem(WpGuiNode *playerNode, int dt)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	WpGuiAnimPlayerState *player = reinterpret_cast<WpGuiAnimPlayerState *>(playerNode);
+	if (player->m_mode == 1)
+		return;
+	if (player->m_mode == 3) {
+		int nextTime = player->m_curTime + (dt * player->m_speed) / 4800;
+		player->m_curTime = nextTime;
+		if (nextTime >= player->m_stopTime) {
+			player->m_curTime = player->m_stopTime;
+			player->m_mode = 2;
+			player->m_stopTime = 0x7FFFFFFF;
+		} else if (nextTime >= player->m_loopEnd) {
+			int len = player->m_loopLen;
+			if (len > 0) {
+				wpGuiAnimLoopStep(player, player->m_loopEnd - len, nextTime - len);
+			} else {
+				player->m_curTime = player->m_loopEnd;
+				player->m_loopEnd = 0x7FFFFFFF;
+				if (len == 0)
+					wpGuiAnimStop(reinterpret_cast<WpGuiAnimPlayer *>(player));
+				else
+					player->m_mode = 2;
+			}
+		} else if (nextTime >= player->m_loopStart) {
+			if ((player->m_flags & 0x1000u) != 0u) {
+				wpGuiAnimLoopStep(player, 0, nextTime - player->m_loopStart);
+			} else {
+				player->m_curTime = player->m_loopStart;
+				player->m_mode = 2;
+			}
+		}
+	}
+
+	for (int t = 0; t < player->m_trackCount; ++t) {
+		WpGuiAnimTrackSlot *slot = &player->m_tracks[t];
+		if (slot->m_weight == 0.0f)
+			continue;
+		uint8_t *node = slot->m_node;
+		if (node != NULL && *reinterpret_cast<const int *>(node + 0x290) == 1)
+			*reinterpret_cast<float *>(node + 0x2A8) = 1.0f - slot->m_weight;
+		if (node == NULL)
+			continue;
+		const WpGuiTransformData *tr =
+			reinterpret_cast<const WpGuiTransformData *>(&slot->m_vtblA);
+		Matrix4 local = wpGuiTransformToMatrix(tr);
+		if ((*reinterpret_cast<const uint16_t *>(node + 0x29C) & 2u) != 0u) {
+			const float *scale = reinterpret_cast<const float *>(slot->m_transformC);
+			local.setCol0(local.getCol0() * scale[0]);
+			local.setCol1(local.getCol1() * scale[1]);
+			local.setCol2(local.getCol2() * scale[2]);
+		}
+		if ((player->m_flags & 0x2000u) != 0u) {
+			if (*reinterpret_cast<const int *>(node + 0x290) != 2) {
+				const WpGuiTransformData *nodeTr =
+					reinterpret_cast<const WpGuiTransformData *>(node + 0x198);
+				Matrix4 base = wpGuiTransformToMatrix(nodeTr);
+				if ((*reinterpret_cast<const uint16_t *>(node + 0x29C) & 2u) != 0u) {
+					const float *scale = reinterpret_cast<const float *>(node + 0x1D8);
+					base.setCol0(base.getCol0() * scale[0]);
+					base.setCol1(base.getCol1() * scale[1]);
+					base.setCol2(base.getCol2() * scale[2]);
+				}
+				*reinterpret_cast<Matrix4 *>(node + 0x88) = base;
+			}
+			Matrix4 nodeLocal = *reinterpret_cast<const Matrix4 *>(node + 0x88);
+			Matrix4 descMat = *reinterpret_cast<const Matrix4 *>(slot->m_desc + 0x70);
+			*reinterpret_cast<Matrix4 *>(node + 0x88) = (nodeLocal * descMat) * local;
+		} else {
+			memcpy(node + 0x2B8, slot->m_transformA, 48u);
+			memcpy(node + 0x2F0, slot->m_transformC, 32u);
+			node[0x310] = slot->m_flag;
+			*reinterpret_cast<Matrix4 *>(node + 0x88) = local;
+		}
+		*reinterpret_cast<int *>(node + 0x290) = 2;
+	}
+
+	WpGuiAnimEventQueue *q = player->m_events;
+	while (q->m_writeIdx != q->m_readIdx) {
+		int idx = q->m_readIdx;
+		q->m_readIdx = (idx + 1) % 32;
+		const WpGuiAnimEventEntry &ev = q->m_entries[idx];
+		uint8_t *target = static_cast<uint8_t *>(ev.m_target);
+		typedef void (*EventCb)(void *, int, int, int, uint8_t);
+		EventCb cb = *reinterpret_cast<EventCb *>(target + 548);
+		void *user = *reinterpret_cast<void **>(target + 552);
+		cb(user, ev.m_paramA, ev.m_paramB, ev.m_paramC, ev.m_kind);
+	}
+}
 
 /* 0x8106a478 */
 __attribute__((noinline)) void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
