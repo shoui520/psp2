@@ -5,6 +5,7 @@
 #include "chara.h"
 #include "display_buffers_psp2.h"
 #include "render_system.h"
+#include "touch_sys.h"
 #include "wp_font.h"
 
 struct WpMenuActivityStrings {
@@ -456,14 +457,27 @@ struct WpMenuBadgeWidgetA : public WpMenuWidgetBase {
 	float m_clipY;
 };
 
-struct WpMenuBadgeWidgetB {
-	void release();
-	uint8_t m_widgetState[0xFC];
-	unsigned int m_texSlotA;
-	uint32_t m_slotAParam;
-	unsigned int m_texSlotB;
-	uint32_t m_slotBParam;
-	uint8_t m_tailState[0x28];
+struct WpMenuBadgeWidgetB : public WpMenuWidgetBase {
+	virtual ~WpMenuBadgeWidgetB();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual int setFadeOutAlpha(int frames) { (void)frames; return 0; }
+	virtual void resetAnims(unsigned char resetToEnd);
+
+	WpMenuTexSlot m_texSlots[2];
+	float m_subX;
+	float m_subY;
+	float m_subW;
+	float m_subH;
+	unsigned int m_subColor;
+	uint16_t m_touchX1;
+	uint16_t m_touchY1;
+	uint16_t m_touchX2;
+	uint16_t m_touchY2;
+	uint32_t m_reservedA;
+	uint32_t m_reservedB;
+	TouchPanel *m_touchPanel;
 };
 
 struct WpMenuTileSlotGroup {

@@ -712,10 +712,132 @@ __attribute__((noinline)) void WpMenuBadgeWidgetA::release()
 	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
 }
 
+WpMenuBadgeWidgetB::~WpMenuBadgeWidgetB()
+{
+	for (int i = 1; i >= 0; --i)
+		wpCharaDisplayAuxReleaseSlot(&m_texSlots[i].m_slot);
+}
+
 __attribute__((noinline)) void WpMenuBadgeWidgetB::release()
 {
-	wpCharaDisplayAuxReleaseSlot(&m_texSlotA);
-	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
+	wpCharaDisplayAuxReleaseSlot(&m_texSlots[0].m_slot);
+	wpCharaDisplayAuxReleaseSlot(&m_texSlots[1].m_slot);
+}
+
+int WpMenuBadgeWidgetB::update()
+{
+	unsigned int color = m_color;
+	WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+	if (fadeOutWaitAnim->m_dir == 1) {
+		int cur = fadeOutWaitAnim->m_cur + fadeOutWaitAnim->m_step;
+		int rem = fadeOutWaitAnim->m_delay - 1;
+		fadeOutWaitAnim->m_cur = cur;
+		fadeOutWaitAnim->m_delay = rem;
+		if (rem >= 0)
+			return 0;
+		fadeOutWaitAnim->m_dir = 2;
+		fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_end;
+	}
+	TouchPanel *panel = m_touchPanel;
+	unsigned short minX = static_cast<unsigned short>((m_touchX1 & 0x7FFFu) * 2u);
+	unsigned short minY = static_cast<unsigned short>((m_touchY1 & 0x7FFFu) * 2u);
+	unsigned short maxX = static_cast<unsigned short>((m_touchX2 & 0x7FFFu) * 2u);
+	unsigned short maxY = static_cast<unsigned short>((m_touchY2 & 0x7FFFu) * 2u);
+	if (m_anims[1].m_dir == 1) {
+		float cur = m_anims[1].m_cur;
+		float step = m_anims[1].m_step;
+		int rem = m_anims[1].m_delay - 1;
+		m_anims[1].m_delay = rem;
+		m_anims[1].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[1].m_dir = 2;
+			m_anims[1].m_cur = m_anims[1].m_end;
+		}
+	}
+	if (m_anims[2].m_dir == 1) {
+		float cur = m_anims[2].m_cur;
+		float step = m_anims[2].m_step;
+		int rem = m_anims[2].m_delay - 1;
+		m_anims[2].m_delay = rem;
+		m_anims[2].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[2].m_dir = 2;
+			m_anims[2].m_cur = m_anims[2].m_end;
+		}
+	}
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+	if (alphaAnim->m_dir == 1) {
+		int cur = alphaAnim->m_cur + alphaAnim->m_step;
+		int rem = alphaAnim->m_delay - 1;
+		alphaAnim->m_cur = cur;
+		alphaAnim->m_delay = rem;
+		if (rem < 0) {
+			alphaAnim->m_dir = 2;
+			alphaAnim->m_cur = alphaAnim->m_end;
+		} else {
+			m_color = (color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
+		}
+	}
+	if (m_anims[4].m_dir == 1) {
+		float cur = m_anims[4].m_cur;
+		float step = m_anims[4].m_step;
+		int rem = m_anims[4].m_delay - 1;
+		m_anims[4].m_delay = rem;
+		m_anims[4].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[4].m_dir = 2;
+			m_anims[4].m_cur = m_anims[4].m_end;
+		}
+	}
+	if (m_anims[5].m_dir == 1) {
+		float cur = m_anims[5].m_cur;
+		float step = m_anims[5].m_step;
+		int rem = m_anims[5].m_delay - 1;
+		m_anims[5].m_delay = rem;
+		m_anims[5].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[5].m_dir = 2;
+			m_anims[5].m_cur = m_anims[5].m_end;
+		}
+	}
+	TouchSlot slot;
+	if (panel->getHistoryInRect(&slot, minX, minY, maxX, maxY, 0) != 0) {
+		m_subColor = 0x00FFFFFFu;
+		return 5;
+	}
+	unsigned short curMinX = static_cast<unsigned short>((m_touchX1 & 0x7FFFu) * 2u);
+	unsigned short curMinY = static_cast<unsigned short>((m_touchY1 & 0x7FFFu) * 2u);
+	unsigned short curMaxX = static_cast<unsigned short>((m_touchX2 & 0x7FFFu) * 2u);
+	unsigned short curMaxY = static_cast<unsigned short>((m_touchY2 & 0x7FFFu) * 2u);
+	if (m_touchPanel->isNewTouchInRect(curMinX, curMinY, curMaxX, curMaxY) != 0)
+		m_subColor = 0xFFFFFFFFu;
+	unsigned short holdMinX = static_cast<unsigned short>((m_touchX1 & 0x7FFFu) * 2u);
+	unsigned short holdMinY = static_cast<unsigned short>((m_touchY1 & 0x7FFFu) * 2u);
+	unsigned short holdMaxX = static_cast<unsigned short>((m_touchX2 & 0x7FFFu) * 2u);
+	unsigned short holdMaxY = static_cast<unsigned short>((m_touchY2 & 0x7FFFu) * 2u);
+	if (m_touchPanel->isTouchInRect(holdMinX, holdMinY, holdMaxX, holdMaxY) == 0) {
+		unsigned int alpha = static_cast<unsigned int>(
+			static_cast<float>(m_subColor >> 24) * 0.8f);
+		m_subColor = (alpha << 24) + 0x00FFFFFFu;
+	}
+	return 0;
+}
+
+void WpMenuBadgeWidgetB::draw(GxmCmdBuffer *cmd)
+{
+	if (m_anims[0].m_dir != 1) {
+		float x = m_x + m_anims[1].m_cur;
+		float y = m_y + m_anims[2].m_cur;
+		wpDrawTexturedQuad2D(reinterpret_cast<SceGxmTexture *const *>(&m_texSlots[0].m_slot),
+				     cmd, m_color, x, y, m_w, m_h);
+		wpDrawTexturedQuad2D(reinterpret_cast<SceGxmTexture *const *>(&m_texSlots[1].m_slot),
+				     cmd, m_subColor, x + m_subX, y + m_subY, m_subW, m_subH);
+	}
+}
+
+void WpMenuBadgeWidgetB::resetAnims(unsigned char resetToEnd)
+{
+	WpMenuWidgetBase::resetAnims(resetToEnd);
 }
 
 __attribute__((noinline)) int WpMenuAppEntry::reset()
