@@ -7,10 +7,12 @@
 
 #include "chara.h"
 #include "clear_obj.h"
+#include "display_buffers_psp2.h"
 #include "sh_heap.h"
 #include "sh_log.h"
 #include "snd_sys.h"
 #include "touch_sys.h"
+#include "wp_camera.h"
 
 #define MENU_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/menu/src/menu.cpp"
 
@@ -20,7 +22,7 @@ extern unsigned int g_menuTexFprogId;
 extern unsigned int g_menuColorVprogId;
 extern unsigned int g_menuColorFprogId;
 
-void WpAppMenu::createShaders()
+__attribute__((noinline)) void WpAppMenu::createShaders()
 {
 	SceGxmShaderPatcher *patcher = wpGetShaderPatcher(g_shaderPatcherObject);
 	SceGxmVertexAttribute attributes[3];
@@ -95,6 +97,63 @@ void WpAppMenu::createShaders()
 		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 869);
 }
 
+__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam);
+
+void WpAppMenu::init(TouchSys *touchSys)
+{
+	unsigned int width;
+	unsigned int height;
+	reinterpret_cast<DisplayBuffersPsp2 *>(g_charaDisplayStorage)->getBuffers(&width, &height);
+	WpCamera *camera = reinterpret_cast<WpCamera *>(this);
+	camera->setup(16.0f, 9.0f, static_cast<float>(width), static_cast<float>(height), 0.1f, 1.0f);
+	camera->WpCamera::setOrthographic(1.0f, 0.1f, 1000.0f);
+	camera->WpCamera::lookAt(0.0f, 0.0f, 700.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+	m_visible = 0;
+	m_hidden = 0;
+	createShaders();
+	m_localeIndex = *reinterpret_cast<const int *>(&g_charaInputStateStorage.m_stateBytes[0xBC]);
+	m_fontMain.create(m_localeIndex, 5);
+	m_fontSub.create(m_localeIndex, 0);
+	for (int i = 0; i < 13; ++i) {
+		WpMenuAppEntry *entry = &m_apps[i];
+		entry->clear();
+		entry->m_vprog = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(m_vprogTex));
+		entry->m_vprogPad = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(m_vprogColor));
+		entry->m_fprog = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(m_fprogTex));
+		entry->m_fprogPad = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(m_fprogColor));
+		entry->m_font = &m_fontMain;
+		entry->m_subFont = &m_fontSub;
+		entry->m_touchSys = touchSys;
+		entry->m_type = static_cast<int>(reinterpret_cast<uintptr_t>(this));
+	}
+	const uint64_t *srcColors =
+		reinterpret_cast<const uint64_t *>(&g_charaInputStateStorage.m_stateBytes[0x38]);
+	struct WpMenuThemeBlock {
+		uint64_t m_entries[9];
+	};
+	*reinterpret_cast<WpMenuThemeBlock *>(m_themeColors) =
+		*reinterpret_cast<const WpMenuThemeBlock *>(srcColors);
+	m_appCount = 0;
+	m_curAppIndex = -1;
+	m_prevAppIndex = -1;
+	m_groupId = -1;
+	uint64_t *slots = reinterpret_cast<uint64_t *>(m_slotState);
+	slots[0] = 0;
+	slots[1] = 0;
+	slots[2] = 0;
+	slots[3] = 0;
+	slots[4] = 0;
+	slots[5] = 0;
+	slots[6] = 0;
+	slots[7] = 0;
+	*reinterpret_cast<uint64_t *>(&m_flagA) = 0;
+	m_flagC = 0;
+	for (int i = 0; i < 6; ++i)
+		m_themeIds[i] = 0;
+	*reinterpret_cast<uint32_t *>(m_themePad) = 0;
+	wpMenuActiveViewInit(&m_activeView, 0);
+}
+
 extern int g_menuThemeId;
 extern void wpMenuEntryReset(WpMenuAppEntry *entry);
 extern void wpMenuBuildHeader(WpAppMenu *menu, int kind, int index, int themeId);
@@ -134,7 +193,7 @@ struct WpCharaLoadOptions {
 	int m_userArgB;
 };
 
-void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam)
+__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
 	wpCharaSetBasePathStorages("graphics/ui/common/", "");
@@ -162,6 +221,82 @@ void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam)
 	view->m_state = 5;
 	obj->setPendingModeTwo();
 	view->m_timer = 0.0f;
+}
+
+struct WpMenuTouchMeView {
+	uint8_t m_objectState[0xB44];
+	uint8_t m_triggered;
+	uint8_t m_ready;
+	uint8_t m_flagPad[2];
+	int m_state;
+	int m_mode;
+};
+
+void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
+{
+	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
+	wpCharaSetBasePathStorages("graphics/ui/common/", "");
+	WpCharaLoadOptions params;
+	params.m_attrSet = 0;
+	params.m_attrMask = 0xFFFFFFDFu;
+	params.m_blendSet = 0;
+	params.m_blendMask = 0xFFFFFBFFu;
+	params.m_stateSet = 0;
+	params.m_stateMask = 0;
+	params.m_useOverride = 0;
+	params.m_priority = 2;
+	params.m_userArgA = 0;
+	params.m_userArgB = 0;
+	wpCharaInitMenuObject(obj, heapParam);
+	obj->allocateHeapHandle("md001_touch_me.irm",
+				reinterpret_cast<unsigned int *>(&params), 1);
+	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm001_touch_me_in.animpsp2", "in");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm001_touch_me_loop.animpsp2", "loop");
+	view->m_triggered = 0;
+	view->m_mode = 4;
+	obj->setPendingModeTwo();
+	view->m_state = 0;
+	view->m_ready = 1;
+}
+
+void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
+			     const char *inAnim, const char *loopAnim)
+{
+	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
+	wpCharaSetBasePathStorages("graphics/ui/common/", "");
+	WpCharaLoadOptions params;
+	params.m_attrSet = 0;
+	params.m_attrMask = 0xFFFFFFDFu;
+	params.m_blendSet = 0;
+	params.m_blendMask = 0xFFFFFBFFu;
+	params.m_stateSet = 0;
+	params.m_stateMask = 0;
+	params.m_useOverride = 0;
+	params.m_priority = 2;
+	params.m_userArgA = 0;
+	params.m_userArgB = 0;
+	wpCharaInitMenuObject(obj, heapParam);
+	obj->allocateHeapHandle("md001_touch_me.irm",
+				reinterpret_cast<unsigned int *>(&params), 1);
+	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
+	wpCharaRegisterMotData(obj->m_subObjectA, inAnim, "in");
+	wpCharaRegisterMotData(obj->m_subObjectA, loopAnim, "loop");
+	view->m_triggered = 0;
+	view->m_mode = 4;
+	obj->setPendingModeTwo();
+}
+
+int wpMenuTouchMeReset(WpMenuTouchMeView *view)
+{
+	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
+	obj->setPendingModeReset();
+	if (view->m_mode != 0) {
+		view->m_triggered = 1;
+		view->m_mode = 0;
+		return 1;
+	}
+	return 0;
 }
 
 __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, float dt)
@@ -2496,7 +2631,7 @@ static inline void wpResetWidgetAnimsZero(WpMenuWidgetBase *w)
 	}
 }
 
-void WpMenuAppEntry::clear()
+__attribute__((noinline)) void WpMenuAppEntry::clear()
 {
 	m_touchSys = NULL;
 	m_textCount = 0;

@@ -634,6 +634,7 @@ struct WpMenuAppEntry {
 
 class WpAppMenu {
 public:
+	void init(TouchSys *touchSys);
 	void createShaders();
 	void loadGroup(int groupId);
 	void deactivate();
@@ -659,10 +660,18 @@ public:
 	unsigned int m_appCount;
 	uint8_t m_appTableAlign[4];
 	WpMenuAppEntry m_apps[13];
-	uint8_t m_postAppsState[0x4F0];
+	WpFont m_fontMain;
+	WpFont m_fontSub;
 	int m_localeIndex;
 	uint8_t m_hidden;
-	uint8_t m_localeState[0xAF];
+	uint8_t m_hiddenPad[3];
+	uint64_t m_themeColors[9];
+	uint32_t m_slotState[16];
+	uint8_t m_themeTail[0x18];
+	uint32_t m_flagA;
+	uint32_t m_flagB;
+	uint8_t m_flagC;
+	uint8_t m_flagCPad[3];
 	int m_themeIds[6];
 	uint8_t m_themePad[4];
 	WpMenuActiveView m_activeView;
