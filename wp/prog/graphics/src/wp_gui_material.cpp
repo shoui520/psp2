@@ -2681,7 +2681,35 @@ struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
 	uint16_t m_meshTagB;       /* 0x374 */
 	uint16_t m_meshAlign;      /* 0x376 */
 
-	WpGuiNodeMeshHolder() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeMeshHolder()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 4u;
+		m_meshTagB = 0u;
+		m_meshParams[1] = 0x3F800000u; /* 1.0f @ 0x32C */
+		m_meshParams[3] = 0x3F800000u; /* 1.0f @ 0x334 */
+		m_meshParams[2] = 0x447A0000u; /* 1000.0f @ 0x330 */
+		m_meshParams[4] = 0x447A0000u; /* 1000.0f @ 0x338 */
+		m_meshParams[5] = 0x3F490FDBu; /* pi/4 @ 0x33C */
+		m_meshParams[0] = 0x3F800000u; /* 1.0f @ 0x328 */
+		m_meshTail[0] = 0x3F800000u;   /* 1.0f @ 0x344 */
+		m_meshTail[1] = 0u;
+		m_meshTail[2] = 0u;
+		m_meshTail[3] = 0u;
+		m_meshTail[4] = 0u;
+		m_meshTail[5] = 0x3F800000u;   /* 1.0f @ 0x358 */
+		m_meshTail[6] = 0x3DCCCCCDu;   /* 0.1f @ 0x35C */
+		m_meshTail[7] = 0u;
+		m_meshTail[8] = 0u;
+		m_meshTail[9] = 0u;
+		m_meshTail[10] = 0u;
+		void *sub = bxVFontPoolAllocRaw(0x118u, g_guiLibAllocator);
+		if (sub != NULL) {
+			reinterpret_cast<uint32_t *>(sub)[0x110 / 4] = 0u;
+			reinterpret_cast<WpGuiNodeMeshHolder **>(sub)[0x100 / 4] = this;
+		}
+		m_meshRes0 = reinterpret_cast<uintptr_t>(sub);
+	}
 	WpGuiNodeMeshHolder(const WpGuiNodeMeshHolder &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(reinterpret_cast<uint8_t *>(this) + sizeof(void *),
@@ -2737,7 +2765,30 @@ struct WpGuiNodeEffect : public WpGuiNodeBase2 {
 	void *m_effectBuf;         /* 0x450 */
 	uint32_t m_effectAlign2;   /* 0x454 */
 
-	WpGuiNodeEffect() : WpGuiNodeBase2(), m_effectBuf(NULL) {}
+	__attribute__((noinline)) WpGuiNodeEffect()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 5u;
+		m_effectType = 1;
+		m_effectFlags = 0u;
+		m_effectAlign = 0xFFFFu;
+		for (int i = 0; i < 4; ++i) {
+			m_effectColorA[i] = 0.0f;
+			m_effectColorB[i] = 0.0f;
+		}
+		uint32_t *words = reinterpret_cast<uint32_t *>(m_effectData);
+		words[0] = 0x3F800000u;  /* 1.0f */
+		words[1] = 0x4CBEBC20u;  /* 1.0e8f */
+		words[2] = 0x4CBEBC20u;
+		words[3] = 0x4CBEBC20u;
+		words[4] = 0xBF800000u;  /* -1.0f */
+		words[5] = 0x4CBEBC20u;
+		words[6] = 0x3F800000u;  /* 1.0f */
+		words[7] = 0xC0000000u;  /* -2.0f */
+		words[8] = 0x3F800000u;  /* 1.0f */
+		words[9] = 0x3F800000u;  /* 1.0f */
+		m_effectBuf = NULL;
+	}
 	WpGuiNodeEffect(const WpGuiNodeEffect &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_effectType, &src.m_effectType, 0x458u - offsetof(WpGuiNodeEffect, m_effectType));
@@ -2929,9 +2980,30 @@ struct WpGuiNodeLocator : public WpGuiNodeBase2 {
 		}
 		m_nodeFlags |= 0x100u;
 	}
+	__attribute__((noinline)) void updateInvRowLengths()
+	{
+		float32x4_t row0 = vld1q_f32(reinterpret_cast<const float *>(this) + 2);
+		float32x4_t row1 = vld1q_f32(reinterpret_cast<const float *>(this) + 6);
+		float32x4_t row2 = vld1q_f32(reinterpret_cast<const float *>(this) + 10);
+		float lenSq0 = vgetq_lane_f32(row0, 0) * vgetq_lane_f32(row0, 0) +
+			       vgetq_lane_f32(row0, 1) * vgetq_lane_f32(row0, 1) +
+			       vgetq_lane_f32(row0, 2) * vgetq_lane_f32(row0, 2);
+		float lenSq1 = vgetq_lane_f32(row1, 0) * vgetq_lane_f32(row1, 0) +
+			       vgetq_lane_f32(row1, 1) * vgetq_lane_f32(row1, 1) +
+			       vgetq_lane_f32(row1, 2) * vgetq_lane_f32(row1, 2);
+		float lenSq2 = vgetq_lane_f32(row2, 0) * vgetq_lane_f32(row2, 0) +
+			       vgetq_lane_f32(row2, 1) * vgetq_lane_f32(row2, 1) +
+			       vgetq_lane_f32(row2, 2) * vgetq_lane_f32(row2, 2);
+		float32x4_t lens = { lenSq0, lenSq1, lenSq2, lenSq2 };
+		float32x4_t est = vrecpeq_f32(lens);
+		est = vmulq_f32(est, vrecpsq_f32(est, lens));
+		est = vmulq_f32(est, vrecpsq_f32(est, lens));
+		vst1q_f32(reinterpret_cast<float *>(reinterpret_cast<uint8_t *>(this) + 0x328), est);
+	}
 	virtual void updateMatrix()
 	{
 		WpGuiNodeBase2::updateMatrix();
+		updateInvRowLengths();
 	}
 };
 
