@@ -53,13 +53,13 @@ extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying();
 extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
-extern void *wpCharaGetTrophyState(void *storage);
+extern "C" void *wpTrophyDialogStateInit(void *storage);
 extern void wpCharaInitAppObjectCSubB(void *obj);
 extern void wpCharaReleaseVoiceRes(int channel, int arg);
 extern int wpCharaSndSysPlayVoice(SndSys *sys, int id, int group, int loop);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaDrawOverlayMask(GxmCmdBuffer *cmd, unsigned int color);
-extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
+extern void wpCharaMaterialSetAlphaValue(GxmCmdBuffer *cmdBuffer, WpModelPose *pose, float alpha);
 extern int wpCharaSetupCausticShadow(GxmCmdBuffer *cmd,
 				     sce::Vectormath::Simd::Aos::Matrix4 *outWorld,
 				     WpShaderParams *params,
@@ -463,7 +463,7 @@ void CBoundWaveSeq::spawnVoice()
 
 	int count = static_cast<int>(wpCharaInputIncrementCycleCounter(&g_charaInputStateStorage));
 	if (count == 20) {
-		void *trophy = wpCharaGetTrophyState(g_charaTrophyStorage);
+		void *trophy = wpTrophyDialogStateInit(g_charaTrophyStorage);
 		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(trophy), 11);
 	} else if (count == 500) {
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMasterActivity(4);
@@ -860,7 +860,7 @@ int CBoundWaveSeq::render()
 		wpBoundWaveUpdateVoiceMaterial(m_activeVoices[i], cmd);
 	}
 	if (m_deletePose != NULL)
-		wpCharaRenderPoseDirect(cmd, m_deletePose);
+		wpCharaMaterialSetAlphaValue(cmd, m_deletePose, 1.0f);
 
 	display->beginScene(NULL, NULL, 1);
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));

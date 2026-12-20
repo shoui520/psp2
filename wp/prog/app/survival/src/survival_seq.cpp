@@ -934,15 +934,14 @@ extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys,
 						   void *defs, int kind);
-extern void wpMenuSetResultScore(void *menu, int appId, uint32_t score, int extra);
+extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
 extern unsigned char g_charaBgmStartedFlag;
 extern float wpDegToRad(float deg);
 extern TouchSys g_charaTouchSys;
 extern unsigned char g_charaTrophyStorage[];
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
-extern void wpCharaUpdateModelPose(WpModelPose *pose, const float32x4_t *jointMats);
-extern void wpMenuPollDialogState(void *menu, void *out);
+extern void wpModelPoseApplyWorldMatrices(WpModelPose *pose, const sce::Vectormath::Simd::Aos::Matrix4 *worldMatrices);
 
 struct CSurvivalAnimEntry {
 	uint32_t m_reserved;
@@ -982,7 +981,7 @@ static inline void pictomanTriggerMiss(CSurvivalPictoman *pm)
 		wpCharaTrophyRequest(reinterpret_cast<CharaTrophyRequestState *>(wpTrophyDialogStateInit(g_charaTrophyStorage)), 10);
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 	menu->startApp("bb_result");
-	wpMenuSetResultScore(menu, 4, seq->m_scoreVal, 0);
+	wpMenuSetResultTime(menu, 4, seq->m_scoreVal);
 }
 
 static inline void pictomanChooseRunAnim(CSurvivalPictoman *pm, uint16_t buttons)
@@ -1270,7 +1269,7 @@ void CSurvivalPictoman::render(GxmCmdBuffer *cmd)
 	mainXf[1] = axisY;
 	mainXf[2] = axisZ;
 	mainXf[3] = basePos;
-	wpCharaUpdateModelPose(m_mainPose, m_jointMats);
+	wpModelPoseApplyWorldMatrices(m_mainPose, reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(m_jointMats));
 
 	const float32x4_t *hipPos = &m_jointMats[m_hipJointIdx * 4 + 3];
 	float32x4_t focusPos = { m_posX + vgetq_lane_f32(*hipPos, 0),
@@ -1344,7 +1343,7 @@ void CSurvivalSeq::updateInput()
 		return;
 
 	CSurvivalMenuEvent ev;
-	wpMenuPollDialogState(g_hintAppState, &ev);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(reinterpret_cast<WpMenuUpdateResult *>(&ev));
 	CSurvivalPictoman *pm = m_pictoman;
 
 	if (m_paused == 0) {
@@ -1598,7 +1597,7 @@ void CSurvivalSeq::updatePhase()
 				m_pictoman->m_damaged = 1;
 			WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 			menu->startApp("bb_result");
-			wpMenuSetResultScore(menu, 4, m_scoreVal, 0);
+			wpMenuSetResultTime(menu, 4, m_scoreVal);
 		}
 		return;
 	}

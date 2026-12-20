@@ -11993,6 +11993,12 @@ namespace cv {
 	Moments moments(const Mat &array, bool binaryImage);
 	void HuMoments(const Moments &m, double *hu);
 	double threshold(const Mat &src, Mat &dst, double thresh, double maxval, int type);
+	struct RotatedRect {
+		struct { float x, y; } center;
+		struct { float width, height; } size;
+		float angle;
+	};
+	RotatedRect minAreaRect(const Mat &points);
 }
 
 static inline void wpCvMatCreate(void *mat, int rows, int cols, int type)
@@ -12060,10 +12066,16 @@ extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePt
 extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
 extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
 extern void wpHelloFaceVecMoveElem(void *dst, void *src);
-extern int wpHelloFaceImageQuerySize(const void *buf, int size, int *w, int *h, int *fmt, void *extra);
-extern void wpHelloFaceImageDecode(void *dst, int dstSize, const void *src, int srcSize,
-				   int *w, int *h, int *fmt);
-extern void wpHelloFaceImageConvert(void *dstData, const void *srcData, int w, int h, int fmt);
+extern "C" {
+int wpHelloFaceImageQuerySize(const void *srcBuf, unsigned int srcSize,
+			      int *outWidth, int *outHeight,
+			      unsigned int *outFormat, unsigned int *outRawFormat);
+int wpHelloFaceImageDecode(uint8_t *dstBuf, int dstSize,
+			   const uint8_t *srcBuf, unsigned int srcSize,
+			   int *outWidth, int *outHeight, unsigned int *outFormat);
+int wpHelloFaceImageConvert(uint32_t *dst, const uint8_t *src,
+			    int width, int height, unsigned int format);
+}
 extern void wpCvDrawContourMask(void *maskMat, const void *contour);
 extern void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData);
 int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
@@ -12741,11 +12753,13 @@ void wpHelloFaceDecodeImage(WpGuiCvMatFull *outMat, const void *buf, int size)
 
 	int width = 0;
 	int height = 0;
-	int fmt = 0;
-	uint8_t extra[16];
-	int decodeSize = wpHelloFaceImageQuerySize(buf, size, &width, &height, &fmt, extra);
+	unsigned int fmt = 0;
+	unsigned int rawFmt = 0;
+	int decodeSize = wpHelloFaceImageQuerySize(buf, static_cast<unsigned int>(size), &width, &height, &fmt, &rawFmt);
 	void *decoded = alloc->m_vtable->m_alloc(alloc, (decodeSize + 3) & 0xFFFFFC);
-	wpHelloFaceImageDecode(decoded, decodeSize, buf, size, &width, &height, &fmt);
+	wpHelloFaceImageDecode(static_cast<uint8_t *>(decoded), decodeSize,
+			       static_cast<const uint8_t *>(buf), static_cast<unsigned int>(size),
+			       &width, &height, &fmt);
 	memset(outMat, 0, sizeof(*outMat));
 
 	if (fmt == 1056) {
@@ -12767,7 +12781,8 @@ void wpHelloFaceDecodeImage(WpGuiCvMatFull *outMat, const void *buf, int size)
 		memset(&tmp, 0, sizeof(tmp));
 		if (height > 0 && width > 0)
 			wpCvMatCreate(&tmp, height, width, 24);
-		wpHelloFaceImageConvert(tmp.m_data, decoded, width, height, fmt);
+		wpHelloFaceImageConvert(reinterpret_cast<uint32_t *>(tmp.m_data),
+					static_cast<const uint8_t *>(decoded), width, height, fmt);
 		wpHelloFaceMatCopyTo(&tmp, outMat);
 		wpGuiCvMatRelease(&tmp);
 	}
@@ -12810,8 +12825,13 @@ int wpHelloFaceClassifyPart(void *contour, int flag, float *outBounds)
 		float m_h;
 		float m_angle;
 	};
+	cv::RotatedRect cvRr = cv::minAreaRect(*reinterpret_cast<const cv::Mat *>(contour));
 	HelloFaceRotatedRect rr;
-	wpHelloFaceMinAreaRect(&rr, contour);
+	rr.m_cx = cvRr.center.x;
+	rr.m_cy = cvRr.center.y;
+	rr.m_w = cvRr.size.width;
+	rr.m_h = cvRr.size.height;
+	rr.m_angle = cvRr.angle;
 	float angle = rr.m_angle;
 	float w = rr.m_w;
 	float h = rr.m_h;
