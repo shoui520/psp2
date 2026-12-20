@@ -13,6 +13,8 @@ extern int sceKernelCloseMutex(SceUID mutexid);
 extern int sceKernelWaitCond(SceUID condId, unsigned int *timeout);
 extern int sceKernelSignalCond(SceUID condId);
 extern int sceKernelDeleteCond(SceUID condId);
+extern int sceKernelDelayThread(unsigned int usec);
+extern int sceKernelExitThread(int status);
 extern uint64_t sceKernelGetProcessTimeWide(void);
 extern void sceClibMspaceFree(SceClibMspace mspace, void *ptr);
 extern void *sceClibMemset(void *dst, int ch, SceSize len);
@@ -25,6 +27,8 @@ extern int avPlayerLogError(int level, const char *fn, int line, const char *fmt
 
 extern void *avPlayerListNodeAtAu(void *head, int idx, int pos);
 extern void *avPlayerListNodePrevAu(void *node, void *cur);
+extern void *avPlayerListNodeAtOut(void *head, int idx, int pos);
+extern void *avPlayerListNodePrevOut(void *node, void *cur);
 extern int64_t avPlayerScaleTime(int64_t val, int64_t num, int den);
 extern int avPlayerDecThreadLoop(void *decThread);
 extern void *avPlayerOutPoolPeek(void *pool);
@@ -80,20 +84,36 @@ struct AvClock {
 	uint8_t m_buffering;                    /* 0x40 */
 };
 
+struct AvPoolOutIter {
+	struct AvPoolListNode **m_owner;
+	struct AvPoolListNode *m_cur;
+	uint32_t m_index;
+};
+
 struct AvOutPool {
 	struct AvPoolListNode *m_head;          /* 0x00 */
 	struct AvPoolListNode *m_tail;          /* 0x04 */
 	uint32_t m_count;                       /* 0x08 */
 	uint32_t m_bytes;                       /* 0x0C */
-	uint32_t m_meta[3];                     /* 0x10..0x1B */
+	uint32_t m_meta0;                       /* 0x10 */
+	struct AvPoolOutIter *m_iter;           /* 0x14 */
+	uint32_t m_meta1;                       /* 0x18 */
 	struct AvPoolListNode *m_sentinel;      /* 0x1C */
 	SceKernelLwMutexWork m_listMutex;       /* 0x20..0x3F */
-	uint32_t m_poolMeta[16];                /* 0x40..0x7F */
+	struct AvPoolListNode *m_filledHead;    /* 0x40 */
+	struct AvPoolListNode *m_filledTail;    /* 0x44 */
+	uint32_t m_filledCount;                 /* 0x48 */
+	uint32_t m_filledBytes;                 /* 0x4C */
+	uint32_t m_filledMeta0;                 /* 0x50 */
+	struct AvPoolOutIter *m_filledIter;     /* 0x54 */
+	uint32_t m_filledMeta1;                 /* 0x58 */
+	struct AvPoolListNode *m_filledSentinel;/* 0x5C */
+	SceKernelLwMutexWork m_filledListMutex; /* 0x60..0x7F */
 	uint8_t *m_baseMem;                     /* 0x80 */
 	uint32_t m_capacity;                    /* 0x84 */
 	uint32_t m_slotAlign;                   /* 0x88 */
 	volatile uint32_t m_writeIdx;           /* 0x8C */
-	volatile int32_t m_filledCount;         /* 0x90 */
+	volatile int32_t m_readyCount;          /* 0x90 */
 	uint32_t m_slotSize;                    /* 0x94 */
 	volatile int32_t m_active;              /* 0x98 */
 	uint32_t m_userArg;                     /* 0x9C */
@@ -111,11 +131,25 @@ struct AvCropState {
 	SceUID m_mutex;                         /* 0x28 */
 };
 
+struct AvDecOutItem {
+	void *m_buffer;                         /* 0x00 */
+	uint32_t m_bufMeta;                     /* 0x04 */
+	uint64_t m_timeStamp;                   /* 0x08 */
+	uint8_t m_isEos;                        /* 0x10 */
+	uint8_t m_pad[39];                      /* 0x11..0x37 */
+};
+
+struct AvDecAuItem {
+	uint32_t m_meta[10];                    /* 0x00..0x27 */
+	void *m_data;                           /* 0x28 */
+	uint8_t m_consumed;                     /* 0x2C */
+};
+
 struct AvCodecVtbl {
 	void *m_dtor;
 	void *m_destroy;
 	int (*m_init)(void *self);
-	void *m_decode;
+	int (*m_decode)(void *self, struct AvDecAuItem *au, struct AvDecOutItem *out, uint32_t arg);
 	int (*m_shutdown)(void *self);
 };
 
@@ -128,10 +162,14 @@ struct AvCodecObj {
 struct AvDecThreadCtx {
 	struct AvCodecObj *m_codec;             /* 0x00 */
 	volatile int32_t m_stopFlag;            /* 0x04 */
-	uint32_t m_meta[5];                     /* 0x08..0x1B */
+	volatile int32_t m_pauseFlag;           /* 0x08 */
+	volatile uint32_t m_busy;               /* 0x0C */
+	uint32_t m_meta[2];                     /* 0x10..0x17 */
+	struct AvAuQueue *m_inQueue;            /* 0x18 */
 	struct AvOutPool *m_outPool;            /* 0x1C */
 	SceUID m_threadId;                      /* 0x20 */
-	uint32_t m_threadMeta[2];               /* 0x24..0x2B */
+	uint32_t m_decArg;                      /* 0x24 */
+	SceUID m_mutex;                         /* 0x28 */
 	int32_t m_dbgLevel;                     /* 0x2C */
 };
 
@@ -416,20 +454,172 @@ int avPlayerOutPoolPush(struct AvOutPool *pool, void *item)
 	if (SceLibKernel_499EA781(&pool->m_critical, 1) < 0)
 		return -1;
 	avPoolAtomicSetU32(&pool->m_writeIdx, (pool->m_writeIdx + 1u) % pool->m_capacity);
-	avPoolAtomicInc(&pool->m_filledCount);
+	avPoolAtomicInc(&pool->m_readyCount);
 	return 0;
+}
+
+static void avPoolAtomicDec(volatile int32_t *dst)
+{
+	int32_t val;
+	do {
+		val = (int32_t)__ldrex((volatile unsigned int *)dst);
+	} while (__strex((unsigned int)(val - 1), (volatile unsigned int *)dst) != 0);
+}
+
+/* 0x810bbe78 */
+void *avPlayerOutPoolPeek(void *poolPtr)
+{
+	struct AvOutPool *pool = (struct AvOutPool *)poolPtr;
+	if (pool->m_count == 0 || pool->m_active == 0)
+		return NULL;
+	int lockErr = SceLibKernel_A7819967(&pool->m_critical, 1, NULL);
+	void *result = NULL;
+	if (pool->m_filledCount != 0)
+		result = *(void **)avPlayerListNodeAtOut(pool->m_filledHead, 0,
+							 (int)(pool->m_filledCount - 1u));
+	if (lockErr < 0)
+		return NULL;
+
+	void *item = (pool->m_count != 0)
+		? *(void **)avPlayerListNodeAtOut(pool->m_head, 0, 0)
+		: *(void **)avPlayerListNodeAtOut(pool->m_sentinel, 0, 0);
+	if (item != NULL) {
+		SceLibKernel_A7819967(&pool->m_filledListMutex, 1, NULL);
+		struct AvPoolListNode *node =
+			(struct AvPoolListNode *)avPlayerHeapCalloc(8, sizeof(*node));
+		if (node != NULL) {
+			node->m_prev = NULL;
+			node->m_next = NULL;
+			sceClibMemcpy(&node->m_value, &item, sizeof(item));
+		}
+		if (pool->m_filledTail != NULL) {
+			pool->m_filledTail->m_next = node;
+			node->m_prev = pool->m_filledTail;
+		} else {
+			pool->m_filledHead = node;
+		}
+		pool->m_filledTail = node;
+		pool->m_filledCount++;
+		pool->m_filledBytes += sizeof(*node);
+		SceLibKernel_499EA781(&pool->m_filledListMutex, 1);
+
+		struct AvPoolOutIter *iter = pool->m_iter;
+		if (iter == NULL) {
+			iter = (struct AvPoolOutIter *)avPlayerHeapCalloc(8, sizeof(*iter));
+			if (iter != NULL) {
+				iter->m_owner = NULL;
+				iter->m_cur = NULL;
+				iter->m_index = 0;
+			}
+			pool->m_iter = iter;
+		}
+		iter->m_owner = &pool->m_head;
+		iter->m_cur = pool->m_head;
+		iter->m_index = 0;
+
+		SceLibKernel_A7819967(&pool->m_listMutex, 1, NULL);
+		struct AvOutPool *owner = (struct AvOutPool *)iter->m_owner;
+		void *pos = (owner != NULL && iter->m_index < owner->m_count)
+			? avPlayerListNodeAtOut(owner->m_head, 0, (int)iter->m_index)
+			: avPlayerListNodeAtOut(owner->m_sentinel, 0, 0);
+		if (pool->m_count != 0 && pool->m_head != NULL) {
+			struct AvPoolListNode *removed =
+				(struct AvPoolListNode *)avPlayerListNodePrevOut(pool->m_head, pos);
+			struct AvPoolListNode *next = removed->m_next;
+			if (next != NULL) {
+				if (removed == pool->m_head)
+					pool->m_head = next;
+				else
+					pool->m_head->m_next = next;
+			} else {
+				pool->m_head = NULL;
+				pool->m_tail = NULL;
+			}
+			if (removed != NULL)
+				avPlayerHeapFree(removed);
+			pool->m_count--;
+			pool->m_bytes -= sizeof(*removed);
+		}
+		SceLibKernel_499EA781(&pool->m_listMutex, 1);
+	}
+	return (SceLibKernel_499EA781(&pool->m_critical, 1) >= 0) ? result : NULL;
+}
+
+/* 0x810bc054 */
+void *avPlayerOutPoolPop(void *poolPtr, uint32_t wait)
+{
+	struct AvOutPool *pool = (struct AvOutPool *)poolPtr;
+	if (pool->m_active == 0 || pool->m_mutex == 0 || pool->m_cond == 0)
+		return NULL;
+	if (pool->m_filledCount == 0 || (pool->m_filledCount < pool->m_userArg && (wait & 0xFFu) == 0))
+		return NULL;
+	if (SceLibKernel_A7819967(&pool->m_critical, 1, NULL) < 0)
+		return NULL;
+
+	void *item = (pool->m_filledCount != 0)
+		? *(void **)avPlayerListNodeAtOut(pool->m_filledHead, 0, 0)
+		: *(void **)avPlayerListNodeAtOut(pool->m_filledSentinel, 0, 0);
+
+	struct AvPoolOutIter *iter = pool->m_filledIter;
+	if (iter == NULL) {
+		iter = (struct AvPoolOutIter *)avPlayerHeapCalloc(8, sizeof(*iter));
+		if (iter != NULL) {
+			iter->m_owner = NULL;
+			iter->m_cur = NULL;
+			iter->m_index = 0;
+		}
+		pool->m_filledIter = iter;
+	}
+	iter->m_owner = &pool->m_filledHead;
+	iter->m_cur = pool->m_filledHead;
+	iter->m_index = 0;
+
+	SceLibKernel_A7819967(&pool->m_filledListMutex, 1, NULL);
+	struct AvPoolListNode *ownerHead = iter->m_owner[0];
+	uint32_t ownerCount = (uint32_t)(uintptr_t)iter->m_owner[2];
+	void *pos = (iter->m_owner != NULL && iter->m_index < ownerCount)
+		? avPlayerListNodeAtOut(ownerHead, 0, (int)iter->m_index)
+		: avPlayerListNodeAtOut(iter->m_owner[7], 0, 0);
+	if (pool->m_filledCount != 0 && pool->m_filledHead != NULL) {
+		struct AvPoolListNode *removed =
+			(struct AvPoolListNode *)avPlayerListNodePrevOut(pool->m_filledHead, pos);
+		struct AvPoolListNode *next = removed->m_next;
+		if (next != NULL) {
+			if (removed == pool->m_filledHead)
+				pool->m_filledHead = next;
+			else
+				pool->m_filledHead->m_next = next;
+		} else {
+			pool->m_filledHead = NULL;
+			pool->m_filledTail = NULL;
+		}
+		if (removed != NULL)
+			avPlayerHeapFree(removed);
+		pool->m_filledCount--;
+		pool->m_filledBytes -= sizeof(*removed);
+	}
+	SceLibKernel_499EA781(&pool->m_filledListMutex, 1);
+
+	avPoolAtomicDec(&pool->m_readyCount);
+	if (SceLibKernel_499EA781(&pool->m_critical, 1) < 0)
+		return NULL;
+	if (sceKernelLockMutex(pool->m_mutex, 1, NULL) < 0)
+		return NULL;
+	if (sceKernelSignalCond(pool->m_cond) < 0)
+		return NULL;
+	return (sceKernelUnlockMutex(pool->m_mutex, 1) >= 0) ? item : NULL;
 }
 
 /* 0x810bc214 */
 int avPlayerOutPoolIsLow(struct AvOutPool *pool)
 {
-	return (pool->m_active == 0 || pool->m_filledCount < 2) ? 1 : 0;
+	return (pool->m_active == 0 || pool->m_readyCount < 2) ? 1 : 0;
 }
 
 /* 0x810bc22e */
 int avPlayerOutPoolCount(struct AvOutPool *pool)
 {
-	return (pool->m_active != 0) ? pool->m_filledCount : -1;
+	return (pool->m_active != 0) ? pool->m_readyCount : -1;
 }
 
 /* 0x810bc242 */
@@ -445,6 +635,67 @@ int avPlayerOutPoolDestroy(struct AvOutPool *pool)
 		return -1;
 	pool->m_mutex = 0;
 	return 0;
+}
+
+/* 0x810bc29c */
+int avPlayerDecThreadLoop(void *decThread)
+{
+	struct AvDecThreadCtx *ctx = (struct AvDecThreadCtx *)decThread;
+	while (ctx->m_stopFlag == 0) {
+		sceKernelLockMutex(ctx->m_mutex, 1, NULL);
+		if (ctx->m_inQueue == NULL)
+			break;
+		if (avPlayerAuFifoCount(ctx->m_inQueue) <= 0 || ctx->m_pauseFlag != 0) {
+			sceKernelUnlockMutex(ctx->m_mutex, 1);
+			sceKernelDelayThread(30);
+			continue;
+		}
+		struct AvDecOutItem *out =
+			(struct AvDecOutItem *)avPlayerHeapCalloc(1, sizeof(*out));
+		out->m_buffer = NULL;
+		out->m_timeStamp = 0;
+		out->m_isEos = 0;
+		out->m_buffer = avPlayerOutPoolAcquire(ctx->m_outPool);
+		avPoolAtomicSetU32(&ctx->m_busy, 1u);
+
+		struct AvDecAuItem *au = (struct AvDecAuItem *)avPlayerAuFifoPeek(ctx->m_inQueue);
+		if (ctx->m_stopFlag != 0 || ctx->m_pauseFlag != 0 || au == NULL || au->m_data == NULL) {
+			avPlayerHeapFree(out);
+			avPoolAtomicSetU32(&ctx->m_busy, 0u);
+		} else {
+			int ret = 999;
+			while (ctx->m_stopFlag == 0 && ctx->m_pauseFlag == 0 && ret > 1) {
+				au->m_consumed = 1;
+				ret = ctx->m_codec->m_vtable->m_decode(ctx->m_codec, au, out, ctx->m_decArg);
+				if (ret <= 0) {
+					avPlayerHeapFree(out);
+					out = NULL;
+				} else {
+					avPlayerOutPoolPush(ctx->m_outPool, out);
+					out = NULL;
+					if (ret > 1) {
+						out = (struct AvDecOutItem *)avPlayerHeapCalloc(1, sizeof(*out));
+						out->m_buffer = NULL;
+						out->m_timeStamp = 0;
+						if (ctx->m_pauseFlag == 1)
+							break;
+						out->m_buffer = avPlayerOutPoolAcquire(ctx->m_outPool);
+					}
+				}
+			}
+			if (out != NULL)
+				avPlayerHeapFree(out);
+			if (ctx->m_stopFlag == 0 && ctx->m_pauseFlag == 0 &&
+			    au->m_data != NULL && au->m_consumed == 1) {
+				avPlayerAuFifoPopFree(ctx->m_inQueue, (struct AvAuItem *)au);
+				avPlayerHeapFree(au);
+			}
+			avPoolAtomicSetU32(&ctx->m_busy, 0u);
+		}
+		sceKernelUnlockMutex(ctx->m_mutex, 1);
+	}
+	avPlayerLogInfo(ctx->m_dbgLevel, "DecodeThread", 177, " Decode Thread Closed");
+	return sceKernelExitThread(0);
 }
 
 /* 0x810bc434 */

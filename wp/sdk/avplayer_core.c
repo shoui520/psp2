@@ -21,6 +21,11 @@ extern void avPlayerHeapFree(void *ptr);
 
 extern int avPlayerLogInfo(int level, const char *fn, int line, const char *fmt, ...);
 extern int avPlayerLogError(int level, const char *fn, int line, const char *fmt, ...);
+extern int avPlayerLogWarn(int level, const char *fn, int line, const char *fmt, ...);
+extern int avPlayerAuFifoCount(void *fifo);
+extern void *avPlayerAuFifoAlloc(void *fifo, uint32_t size);
+extern int avPlayerAuFifoPush(void *fifo, void *item);
+extern int sceKernelExitThread(int status);
 
 extern void *avPlayerListNodeAtDemux(void *head, int idx, int pos);
 extern void *avPlayerListNodePrevDemux(void *node, void *cur);
@@ -37,14 +42,27 @@ extern int avPlayerPoolCount(void *pool);
 extern int avPlayerDemuxAddSource(void *demux, void *sourceFilter, void *memRep, void *fileRep,
 				  void *entry, int srcId, int heapSize, int dbgLevel);
 extern void avPlayerStateMachineInit(void *sm);
+extern void avPlayerStateMachineReset(void *sm);
 extern int avPlayerStateMachineGet(void *sm);
 extern void avPlayerStateMachineSet(void *sm, int state);
 extern int avPlayerCoreTransitionState(void *core, int state);
+extern int avPlayerCoreInitTrack(void *core, void *track, SceSize auBufSize);
 extern int64_t avPlayerScaleTime(int64_t val, int64_t num, int den);
 
 extern int avPlayerDecStartVideo(void *dec, int prio, const char *name);
 extern int avPlayerDecStartAudio(void *dec, int prio, const char *name);
 extern int avPlayerDecStop(void *dec);
+extern int avPlayerDecShutdown(void *dec);
+extern int avPlayerAuFifoInit(void *fifo, SceSize size, void *memblock, const char *name);
+extern int avPlayerAuFifoDestroy(void *fifo);
+extern int avPlayerOutPoolInit(void *pool, int totalSize, int slotSize,
+			       uint32_t userArg, uint8_t *baseMem, const char *name);
+extern void avPlayerCropUpdate(void *dec, void *inPool, int extra, void *outPool);
+extern int avPlayerDecInitCodec(void *dec, void *desc, void *memAlloc, int dbgLevel);
+extern int sceKernelLockMutex(SceUID mutexid, int lockCount, unsigned int *timeout);
+extern int sceKernelUnlockMutex(SceUID mutexid, int unlockCount);
+extern int sceKernelCloseMutex(SceUID mutexid);
+extern int sceKernelDeleteLwMutex(SceKernelLwMutexWork *mutex);
 
 struct AvCoreListNode {
 	struct AvCoreListNode *m_prev;
@@ -55,11 +73,16 @@ struct AvCoreListNode {
 struct AvSourceFilterVtbl {
 	void *m_dtor;
 	void *m_destroy;
-	void *m_open;
-	void *m_read;
+	int (*m_open)(void *self, void *entry, int prio);
+	int (*m_getStreamCount)(void *self);
 	int (*m_shutdown)(void *self);
 	int (*m_getStreamInfo)(void *self, uint32_t streamIdx, void *outInfo);
 	int (*m_selectStream)(void *self, uint32_t streamIdx);
+	int (*m_deselectStream)(void *self, uint32_t streamIdx);
+	int (*m_seekStart)(void *self);
+	int (*m_readAuHeader)(void *self, void *au);
+	int (*m_readAuData)(void *self, void *buf);
+	int (*m_skipAuData)(void *self);
 };
 
 struct AvSourceFilter {
@@ -98,16 +121,33 @@ struct AvDemuxState {
 	SceUID m_threadId;                      /* 0x6C overlap handled below */
 };
 
+struct AvDemuxAuHeader {
+	uint8_t m_streamId;                     /* 0x00 */
+	uint8_t m_idAlign[3];                   /* 0x01 */
+	uint32_t m_size;                        /* 0x04 */
+	uint32_t m_meta[7];                     /* 0x08..0x23 */
+	uint8_t m_trackAlign;                   /* 0x24 */
+	uint8_t m_isLoopStart;                  /* 0x25 */
+	uint8_t m_flagAlign[2];                 /* 0x26 */
+	void *m_data;                           /* 0x28 */
+	uint32_t m_consumed;                    /* 0x2C */
+};
+
+struct AvDemuxEvtCb {
+	void *m_objectPtr;
+	void (*m_callback)(void *obj, int evt, void *userArg, void *data);
+};
+
 struct AvDemuxFull {
 	volatile int32_t m_stopFlag;            /* 0x00 */
-	uint32_t m_threadActive;                /* 0x04 */
+	volatile int32_t m_threadActive;        /* 0x04 */
 	int32_t m_streamCount;                  /* 0x08 */
 	struct AvSourceFilter *m_source;        /* 0x0C */
 	uint8_t m_looping;                      /* 0x10 */
 	uint8_t m_eosFlag;                      /* 0x11 */
 	uint8_t m_flagAlign[6];                 /* 0x12 */
 	int64_t m_duration;                     /* 0x18 */
-	uint32_t m_readPos;                     /* 0x20 */
+	uint32_t m_readMode;                    /* 0x20 */
 	uint32_t m_writePos;                    /* 0x24 */
 	struct AvCoreListNode *m_streamHead;    /* 0x28 */
 	struct AvCoreListNode *m_streamTail;    /* 0x2C */
@@ -116,9 +156,10 @@ struct AvDemuxFull {
 	uint32_t m_streamListMeta[3];           /* 0x38 */
 	struct AvCoreListNode *m_sentinel;      /* 0x44 */
 	SceKernelLwMutexWork m_mutex;           /* 0x48..0x67 */
-	uint32_t m_mutexAlign;                  /* 0x68 */
+	uint8_t *m_stateMachine;                /* 0x68 */
 	SceUID m_threadId;                      /* 0x6C */
-	uint32_t m_threadMeta[2];               /* 0x70 */
+	struct AvDemuxEvtCb *m_evtCb;           /* 0x70 */
+	void *m_evtUserArg;                     /* 0x74 */
 	int32_t m_dbgLevel;                     /* 0x78 */
 	uint32_t m_tailAlign;                   /* 0x7C */
 };
@@ -146,8 +187,41 @@ struct AvTrackNode {
 	struct AvStreamDesc *m_desc;            /* 0x04 */
 	void *m_decoder;                        /* 0x08 */
 	void *m_inputPool;                      /* 0x0C */
-	uint32_t m_trackMeta;                   /* 0x10 */
+	void *m_cropObj;                        /* 0x10 */
 	void *m_outputPool;                     /* 0x14 */
+	void *m_codecWork;                      /* 0x18 */
+	void *m_textureMem;                     /* 0x1C */
+};
+
+struct AvPoolCleanup {
+	uint32_t m_meta0[4];                    /* 0x00..0x0F */
+	uint32_t m_extOwned0;                   /* 0x10 */
+	void *m_listIter0;                      /* 0x14 */
+	void *m_listCursor0;                    /* 0x18 */
+	void *m_listSentinel0;                  /* 0x1C */
+	SceKernelLwMutexWork m_mutex0;          /* 0x20..0x3F */
+	uint32_t m_meta1[2];                    /* 0x40..0x47 */
+	SceClibMspace m_mspace;                 /* 0x48 */
+	uint32_t m_meta2;                       /* 0x4C */
+	uint32_t m_extOwned1;                   /* 0x50 */
+	void *m_listIter1;                      /* 0x54 */
+	void *m_listCursor1;                    /* 0x58 */
+	void *m_listSentinel1;                  /* 0x5C */
+	SceKernelLwMutexWork m_mutex1;          /* 0x60..0x7F */
+};
+
+struct AvDemuxCleanup {
+	uint32_t m_meta0[14];                   /* 0x00..0x37 */
+	uint32_t m_extOwned;                    /* 0x38 */
+	void *m_bufA;                           /* 0x3C */
+	void *m_bufB;                           /* 0x40 */
+	void *m_bufC;                           /* 0x44 */
+	SceKernelLwMutexWork m_mutex;           /* 0x48..0x67 */
+};
+
+struct AvDecCleanup {
+	uint32_t m_meta[10];                    /* 0x00..0x27 */
+	SceUID m_mutex;                         /* 0x28 */
 };
 
 struct AvCoreState {
@@ -210,7 +284,9 @@ struct AvCoreLayout {
 	uint32_t m_streamMeta[3];               /* 0x58 */
 	struct AvCoreListNode *m_streamSentinel;/* 0x64 */
 	SceKernelLwMutexWork m_streamMutex;     /* 0x68 */
-	uint32_t m_streamSemaMeta[36];          /* 0x88..0xFB */
+	uint32_t m_streamSemaMeta[25];          /* 0x88..0xEB */
+	SceUID m_trackEnableMutex;              /* 0xEC */
+	uint32_t m_trackEnableMeta[3];          /* 0xF0..0xFB */
 	uint8_t m_stateMachine;                 /* 0xFC */
 	uint8_t m_smAlign[3];                   /* 0xFD */
 	SceAvPlayerMemAllocator m_memAlloc;     /* 0x100..0x113 */
@@ -253,6 +329,176 @@ static struct AvCoreListNode *avCoreAllocNode(void *val)
 		sceClibMemcpy(&node->m_value, &val, sizeof(val));
 	}
 	return node;
+}
+
+static struct AvDemuxFull *g_avDemuxThreadCtx = NULL;
+
+static struct AvDemuxStreamEntry *avDemuxGetStreamEntry(struct AvDemuxFull *demux, uint32_t idx)
+{
+	struct AvDemuxStreamEntry **slot = (idx >= demux->m_streamListCount)
+		? (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_sentinel, 0, 0)
+		: (struct AvDemuxStreamEntry **)avPlayerListNodeAtDemux(demux->m_streamHead, 0, (int)idx);
+	return *slot;
+}
+
+/* 0x810b7224 */
+int avPlayerDemuxThreadLoop(struct AvDemuxFull *demux)
+{
+	int *loopFlags = NULL;
+	int streamCount = demux->m_source->m_vtable->m_getStreamCount(demux->m_source);
+	demux->m_streamCount = streamCount;
+	if (streamCount <= 0) {
+		avPlayerStateMachineSet(demux->m_stateMachine, 8);
+		avPlayerLogError(demux->m_dbgLevel, "DemuxThread", 155,
+				 " No streams to start Demux Thread. Exiting");
+		return sceKernelExitThread(0);
+	}
+	avPlayerStateMachineSet(demux->m_stateMachine, 3);
+	demux->m_evtCb->m_callback(demux->m_evtCb->m_objectPtr, 2, demux->m_evtUserArg, NULL);
+
+	while (demux->m_streamListCount == 0) {
+		sceKernelDelayThread(100);
+		if (demux->m_stopFlag == 1)
+			break;
+	}
+	if (demux->m_looping != 0) {
+		loopFlags = (int *)avPlayerHeapCalloc(1, demux->m_streamListCount);
+		for (uint32_t i = 0; i < demux->m_streamListCount; ++i)
+			loopFlags[i] = 0;
+	}
+	avPlayerLogInfo(demux->m_dbgLevel, "DemuxThread", 179, " Demux Thread started ");
+
+	int readRet = 0;
+	while (readRet == 0 && demux->m_stopFlag == 0) {
+		int st;
+		while ((st = avPlayerStateMachineGet(demux->m_stateMachine)) == 10 ||
+		       st == 11 || st == 9) {
+			demux->m_eosFlag = 1;
+			sceKernelDelayThread(100);
+		}
+		demux->m_eosFlag = 0;
+
+		struct AvDemuxAuHeader *au =
+			(struct AvDemuxAuHeader *)avPlayerHeapCalloc(1, sizeof(*au));
+		au->m_data = NULL;
+		readRet = demux->m_source->m_vtable->m_readAuHeader(demux->m_source, au);
+		if (readRet != 0) {
+			if (readRet <= 0) {
+				avPlayerHeapFree(au);
+				avPlayerStateMachineSet(demux->m_stateMachine, 8);
+				avPlayerLogError(demux->m_dbgLevel, "DemuxThread", 225,
+						 " Failure retrieving next AU. Mode %d ",
+						 demux->m_readMode);
+				for (uint32_t i = 0; i < demux->m_streamListCount; ++i) {
+					int count = avPlayerAuFifoCount(
+						avDemuxGetStreamEntry(demux, i)->m_queue);
+					avPlayerLogInfo(demux->m_dbgLevel, "DemuxThread", 227,
+							"Stream %d AUs count: %d ", i, count);
+				}
+				break;
+			}
+			if (demux->m_looping != 0) {
+				avPlayerLogInfo(demux->m_dbgLevel, "DemuxThread", 196,
+						" Looping back to start of the file");
+				demux->m_source->m_vtable->m_seekStart(demux->m_source);
+				readRet = demux->m_source->m_vtable->m_readAuHeader(demux->m_source, au);
+				for (uint32_t i = 0; i < demux->m_streamListCount; ++i)
+					loopFlags[i] = 1;
+			} else {
+				avPlayerHeapFree(au);
+				readRet = 0;
+				if (demux->m_readMode == 0) {
+					int totalAus = 0;
+					for (uint32_t i = 0; i < demux->m_streamListCount; ++i)
+						totalAus += avPlayerAuFifoCount(
+							avDemuxGetStreamEntry(demux, i)->m_queue);
+					if (totalAus == 0) {
+						avPlayerStateMachineSet(demux->m_stateMachine, 8);
+						avPlayerLogWarn(demux->m_dbgLevel, "DemuxThread", 213,
+								" End of Stream reached ");
+						break;
+					}
+				}
+				sceKernelDelayThread(100);
+				continue;
+			}
+		}
+
+		int matched = -1;
+		for (uint32_t i = 0; i < demux->m_streamListCount; ++i) {
+			if (avDemuxGetStreamEntry(demux, i)->m_streamId == au->m_streamId)
+				matched = (int)i;
+		}
+		if (loopFlags != NULL && loopFlags[matched] == 1) {
+			au->m_isLoopStart = 1;
+			loopFlags[matched] = 0;
+		}
+		if (matched == -1) {
+			avPlayerHeapFree(au);
+			continue;
+		}
+		if (demux->m_readMode == 2 || demux->m_readMode == 3) {
+			while (avPlayerAuFifoCount(
+				       avDemuxGetStreamEntry(demux, (uint32_t)matched)->m_queue) > 20 &&
+			       avPlayerStateMachineGet(demux->m_stateMachine) != 9) {
+				sceKernelDelayThread(100);
+			}
+		}
+		if (au->m_size == 0 || avPlayerStateMachineGet(demux->m_stateMachine) == 9) {
+			avPlayerHeapFree(au);
+			continue;
+		}
+		au->m_data = NULL;
+		void *buf = avPlayerAuFifoAlloc(
+			avDemuxGetStreamEntry(demux, (uint32_t)matched)->m_queue, au->m_size);
+		au->m_data = buf;
+		if (demux->m_stopFlag != 0 || buf == NULL) {
+			avPlayerLogWarn(demux->m_dbgLevel, "DemuxThread", 265, " SKIP DATA ");
+			demux->m_source->m_vtable->m_skipAuData(demux->m_source);
+			avPlayerHeapFree(au);
+			continue;
+		}
+		if (demux->m_source->m_vtable->m_readAuData(demux->m_source, buf) < 0)
+			continue;
+		avPlayerAuFifoPush(avDemuxGetStreamEntry(demux, (uint32_t)matched)->m_queue, au);
+	}
+
+	if (demux->m_looping != 0 && loopFlags != NULL)
+		avPlayerHeapFree(loopFlags);
+	avPlayerLogInfo(demux->m_dbgLevel, "DemuxThread", 280, " Demux Thread Exited ");
+	return sceKernelExitThread(0);
+}
+
+/* 0x810b768a */
+static int avPlayerDemuxThreadEntry(SceSize args, void *argp)
+{
+	(void)args;
+	(void)argp;
+	return avPlayerDemuxThreadLoop(g_avDemuxThreadCtx);
+}
+
+/* 0x810b769c */
+int avPlayerDemuxAddSource(void *demuxPtr, void *sourceFilter, void *memRep, void *fileRep,
+			   void *entry, int srcId, int heapSize, int dbgLevel)
+{
+	struct AvDemuxFull *demux = (struct AvDemuxFull *)demuxPtr;
+	demux->m_source = (struct AvSourceFilter *)sourceFilter;
+	demux->m_stateMachine = (uint8_t *)memRep;
+	demux->m_evtCb = (struct AvDemuxEvtCb *)fileRep;
+	demux->m_evtUserArg = (void *)(uintptr_t)srcId;
+	demux->m_dbgLevel = dbgLevel;
+	if (demux->m_source->m_vtable->m_open(demux->m_source, entry, heapSize) < 0)
+		return -1;
+	avDemuxAtomicSet(&demux->m_threadActive, 1);
+	g_avDemuxThreadCtx = demux;
+	SceUID thid = sceKernelCreateThread("avPlayer Demux", avPlayerDemuxThreadEntry,
+					    heapSize + 5, 0x4000u, 0, 0, NULL);
+	if (thid >= 0) {
+		demux->m_threadId = thid;
+		if (sceKernelStartThread(thid, 8u, demux) >= 0)
+			return 0;
+	}
+	return -1;
 }
 
 /* 0x810b7742 */
@@ -636,6 +882,39 @@ static struct AvTrackNode *avCoreGetTrack(struct AvCoreLayout *core, uint32_t id
 	return *slot;
 }
 
+/* 0x810b8940 */
+int avPlayerCoreTransitionState(void *corePtr, int state)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	int8_t nextState = (int8_t)state;
+	int evt = 0;
+	avPlayerLogInfo(core->m_dbgLevel, "ChangeFlowState", 325,
+			"State changed to %d ", (int)nextState);
+	switch (nextState) {
+	case 3:
+		evt = 2;
+		break;
+	case 4:
+		evt = 3;
+		break;
+	case 7:
+		evt = 1;
+		break;
+	case 9:
+		evt = 4;
+		break;
+	case 13:
+		evt = 5;
+		break;
+	default:
+		break;
+	}
+	core->m_evtRep.eventCallback(core->m_evtRep.objectPointer, evt,
+				     (void *)(uintptr_t)core->m_curSrcId, NULL);
+	avPlayerStateMachineSet(&core->m_stateMachine, nextState);
+	return 0;
+}
+
 /* 0x810b89ba */
 int avPlayerCoreStart(void *corePtr)
 {
@@ -741,9 +1020,383 @@ int avPlayerCoreIsActive(void *corePtr)
 	       (avPlayerStateMachineGet(&core->m_stateMachine) != 7);
 }
 
+struct AvCoreOutPoolInit {
+	uint32_t m_freeHead[7];                 /* 0x00..0x1B */
+	struct AvCoreListNode *m_freeSentinel;  /* 0x1C */
+	SceKernelLwMutexWork m_freeMutex;       /* 0x20..0x3F */
+	uint32_t m_filledHead[7];               /* 0x40..0x5B */
+	struct AvCoreListNode *m_filledSentinel;/* 0x5C */
+	SceKernelLwMutexWork m_filledMutex;     /* 0x60..0x7F */
+	uint32_t m_poolTail[8];                 /* 0x80..0x9F */
+	uint32_t m_poolPad[10];                 /* 0xA0..0xC7 */
+};
+
+struct AvCoreAuFifoInit {
+	uint32_t m_listHead[7];                 /* 0x00..0x1B */
+	struct AvCoreListNode *m_sentinel;      /* 0x1C */
+	SceKernelLwMutexWork m_listMutex;       /* 0x20..0x3F */
+	uint32_t m_state[3];                    /* 0x40..0x4B */
+	uint32_t m_meta[11];                    /* 0x4C..0x77 */
+	int32_t m_dbgLevel;                     /* 0x78 */
+	uint32_t m_tailAlign;                   /* 0x7C */
+};
+
+struct AvCoreDecInit {
+	uint32_t m_head[4];                     /* 0x00..0x0F */
+	int64_t m_pts;                          /* 0x10..0x17 */
+	uint32_t m_mid[2];                      /* 0x18..0x1F */
+	uint32_t m_state;                       /* 0x20 */
+	uint32_t m_flag;                        /* 0x24 */
+	SceUID m_mutex;                         /* 0x28 */
+	uint32_t m_dbgLevel;                    /* 0x2C */
+};
+
+/* 0x810b82ce */
+int avPlayerCoreInitTrack(void *corePtr, void *trackPtr, SceSize auBufSize)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	struct AvTrackNode *track = (struct AvTrackNode *)trackPtr;
+
+	struct AvCoreOutPoolInit *outPool =
+		(struct AvCoreOutPoolInit *)avPlayerHeapCalloc(32, sizeof(*outPool));
+	if (outPool != NULL) {
+		sceClibMemset(outPool->m_freeHead, 0, sizeof(outPool->m_freeHead));
+		SceKernelLwMutexOptParam opt;
+		sceClibMemset(&opt, 0, sizeof(opt));
+		opt.size = sizeof(opt);
+		sceKernelCreateLwMutex(&outPool->m_freeMutex, "Stl Handler Mutex ", 0, 0, &opt);
+		void *zero = NULL;
+		outPool->m_freeSentinel = avCoreAllocNode(zero);
+
+		sceClibMemset(outPool->m_filledHead, 0, sizeof(outPool->m_filledHead));
+		SceKernelLwMutexOptParam filledOpt;
+		sceClibMemset(&filledOpt, 0, sizeof(filledOpt));
+		filledOpt.size = sizeof(filledOpt);
+		sceKernelCreateLwMutex(&outPool->m_filledMutex, "Stl Handler Mutex ", 0, 0, &filledOpt);
+		outPool->m_filledSentinel = avCoreAllocNode(zero);
+		sceClibMemset(outPool->m_poolTail, 0, sizeof(outPool->m_poolTail));
+	}
+	track->m_outputPool = outPool;
+
+	struct AvCoreDecInit *dec =
+		(struct AvCoreDecInit *)avPlayerHeapCalloc(4, sizeof(*dec));
+	if (dec != NULL) {
+		dec->m_head[0] = 0;
+		dec->m_head[1] = 0;
+		dec->m_head[2] = 0;
+		dec->m_head[3] = 0;
+		dec->m_pts = -1;
+		dec->m_mid[0] = 0;
+		dec->m_mid[1] = 0;
+		dec->m_flag = 0;
+		dec->m_dbgLevel = 2;
+		dec->m_mutex = 0;
+		SceUID mtx = sceKernelCreateMutex("CoreDecoder", 0x2000u, 0, NULL);
+		dec->m_mutex = (mtx >= 0) ? mtx : 0;
+	}
+	track->m_decoder = dec;
+
+	struct AvStreamDesc *desc = track->m_desc;
+	int totalSize = 0;
+	int slotSize = 0;
+	uint32_t poolCount = 0;
+	void *poolMem = NULL;
+	int extraArg = 0;
+
+	if (desc->m_type == 0) {
+		uint32_t alignedW = (desc->m_width + 15u) & ~15u;
+		uint32_t alignedH = (desc->m_height + 15u) & ~15u;
+		int32_t audBufs = core->m_audBufSize;
+		extraArg = (int)core->m_evtMeta[5];
+		poolCount = (uint32_t)(audBufs - 1);
+		slotSize = (int)((3u * alignedW * alignedH) >> 1);
+		totalSize = slotSize * audBufs;
+		if (core->m_memAlloc.allocateTexture != NULL) {
+			poolMem = core->m_memAlloc.allocateTexture(
+				core->m_memAlloc.objectPointer, 32, (uint32_t)totalSize);
+		} else {
+			avPlayerLogError(core->m_dbgLevel, "avGraphicsMemAlign", 468,
+					 " texture allocation fun not found ");
+		}
+		track->m_textureMem = poolMem;
+		if (poolMem == NULL) {
+			avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 541,
+					 " Video Frame Output Memory of %d cannot be allocated ",
+					 totalSize);
+			return -1;
+		}
+	} else if (desc->m_type == 1) {
+		extraArg = (int)core->m_evtMeta[4];
+		auBufSize = 0x20000u;
+		totalSize = 0x20000;
+		slotSize = 0x8000;
+		poolCount = 3;
+		poolMem = core->m_memAlloc.allocate(
+			core->m_memAlloc.objectPointer, 32, 0x20000u);
+		sceClibMemset(poolMem, 0, 0x20000u);
+		track->m_textureMem = poolMem;
+		if (poolMem == NULL) {
+			avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 558,
+					 " Audio Frame Output Memory of %d cannot be allocated ",
+					 0x20000);
+			return -1;
+		}
+	} else {
+		avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 563,
+				 " Invalid Stream Type ");
+		return -1;
+	}
+
+	avPlayerOutPoolInit(track->m_outputPool, totalSize, slotSize, poolCount,
+			    (uint8_t *)poolMem, "decbuff");
+
+	void *auMem = NULL;
+	if (auBufSize != 0) {
+		auMem = core->m_memAlloc.allocate(
+			core->m_memAlloc.objectPointer, 1, auBufSize);
+		sceClibMemset(auMem, 0, auBufSize);
+	} else {
+		avPlayerLogError(core->m_dbgLevel, "avMemAlign", 436,
+				 "Error in allocation size");
+	}
+	track->m_cropObj = auMem;
+	if (auMem == NULL) {
+		avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 570,
+				 " AU buffer of %d cannot be allocated ", (int)auBufSize);
+		return -1;
+	}
+	sceClibMemset(auMem, 0, auBufSize);
+
+	struct AvCoreAuFifoInit *auFifo =
+		(struct AvCoreAuFifoInit *)avPlayerHeapCalloc(1, sizeof(*auFifo));
+	if (auFifo != NULL) {
+		int dbgLevel = core->m_dbgLevel;
+		sceClibMemset(auFifo->m_listHead, 0, sizeof(auFifo->m_listHead));
+		SceKernelLwMutexOptParam opt;
+		sceClibMemset(&opt, 0, sizeof(opt));
+		opt.size = sizeof(opt);
+		sceKernelCreateLwMutex(&auFifo->m_listMutex, "Stl Handler Mutex ", 0, 0, &opt);
+		void *zero = NULL;
+		auFifo->m_sentinel = avCoreAllocNode(zero);
+		auFifo->m_state[0] = 0;
+		auFifo->m_state[1] = 0;
+		auFifo->m_state[2] = 0;
+		auFifo->m_dbgLevel = dbgLevel;
+	}
+	track->m_inputPool = auFifo;
+	if (avPlayerAuFifoInit(auFifo, auBufSize, track->m_cropObj, "FilterAu") < 0) {
+		avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 579,
+				 " Cannot Initialze AU buffer for decoder with size: %d ",
+				 (int)auBufSize);
+		return -1;
+	}
+	avPlayerCropUpdate(track->m_decoder, track->m_inputPool, extraArg, track->m_outputPool);
+	int ret = avPlayerDecInitCodec(track->m_decoder, track->m_desc,
+				       &core->m_memAlloc, core->m_dbgLevel);
+	if (ret < 0) {
+		avPlayerLogError(core->m_dbgLevel, "EnableDecoder", 588,
+				 " Cannot supply details to decoder filter ");
+		return -1;
+	}
+	return ret;
+}
+
+/* 0x810b86f4 */
+int avPlayerCoreEnableStream(void *corePtr, uint32_t streamIdx)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	int st = avPlayerStateMachineGet(&core->m_stateMachine);
+	if (st == 8 || st == 7) {
+		avPlayerLogError(core->m_dbgLevel, "EnableStream", 598,
+				 " Cannot Enable stream, state in %d ",
+				 avPlayerStateMachineGet(&core->m_stateMachine));
+		return -1;
+	}
+	if (streamIdx < core->m_trackCount) {
+		sceKernelLockMutex(core->m_trackEnableMutex, 1, NULL);
+		struct AvTrackNode *track = avCoreGetTrack(core, streamIdx);
+		track->m_enabled = 1;
+		sceKernelUnlockMutex(core->m_trackEnableMutex, 1);
+		avPlayerLogInfo(core->m_dbgLevel, "EnableStream", 612,
+				" Enabled Stream:\t%d ", streamIdx);
+		return 0;
+	}
+	avPlayerStateMachineSet(&core->m_stateMachine, 14);
+	struct AvTrackNode *track =
+		(struct AvTrackNode *)avPlayerHeapCalloc(1, sizeof(*track));
+	track->m_codecWork = NULL;
+	track->m_desc = avCoreGetStreamDesc(core, streamIdx);
+	int meta = avPlayerDemuxGetStreamMeta(core->m_demux, streamIdx);
+	int ret = avPlayerCoreInitTrack(core, track, meta);
+
+	SceLibKernel_A7819967(&core->m_trackMutex, 1, NULL);
+	struct AvCoreListNode *node = avCoreAllocNode(track);
+	if (core->m_trackTail != NULL) {
+		core->m_trackTail->m_next = node;
+		node->m_prev = core->m_trackTail;
+	} else {
+		core->m_trackHead = node;
+	}
+	core->m_trackTail = node;
+	core->m_trackCount++;
+	core->m_trackBytes += sizeof(*node);
+	SceLibKernel_499EA781(&core->m_trackMutex, 1);
+
+	if (ret < 0) {
+		avPlayerLogError(core->m_dbgLevel, "EnableStream", 621,
+				 " Cannot create & enable Stream:\t%d ", track);
+		if (avPlayerStateMachineGet(&core->m_stateMachine) == 14)
+			avPlayerStateMachineSet(&core->m_stateMachine, 3);
+		return -1;
+	}
+	avPlayerDemuxSelectStream(core->m_demux, streamIdx, track->m_inputPool);
+	avPlayerLogInfo(core->m_dbgLevel, "EnableStream", 628,
+			" Added & Enabled Stream:\t%d\t", streamIdx);
+	if (avPlayerStateMachineGet(&core->m_stateMachine) == 14)
+		avPlayerStateMachineSet(&core->m_stateMachine, 3);
+	return 0;
+}
+
 /* 0x810b9f0e */
 int avPlayerCoreIsBuffering(void *corePtr)
 {
 	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
 	return avPlayerStateMachineGet(&core->m_stateMachine) == 8;
+}
+
+/* 0x810b9f28 */
+int avPlayerCoreClose(void *corePtr)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	avPlayerCoreStop(core);
+	if (core->m_demux != NULL) {
+		for (uint32_t i = 0; i < core->m_trackCount; ++i) {
+			struct AvTrackNode *track = avCoreGetTrack(core, i);
+			track->m_enabled = 0;
+			if (avPlayerDecShutdown(avCoreGetTrack(core, i)->m_decoder) < 0)
+				avPlayerLogError(core->m_dbgLevel, "Finalize", 1058,
+						 " Failed to Shutdown Decoder");
+		}
+		if (avPlayerDemuxShutdown(core->m_demux) < 0)
+			avPlayerLogError(core->m_dbgLevel, "Finalize", 1068,
+					 " Failed to Shutdown Demux");
+
+		for (uint32_t i = 0; i < core->m_trackCount; ++i) {
+			struct AvTrackNode *track = avCoreGetTrack(core, i);
+			if (track->m_desc->m_type == 0) {
+				void *texMem = avCoreGetTrack(core, i)->m_textureMem;
+				if (core->m_memAlloc.deallocateTexture != NULL)
+					core->m_memAlloc.deallocateTexture(
+						core->m_memAlloc.objectPointer, texMem);
+				else
+					avPlayerLogError(core->m_dbgLevel, "avGraphicsFree", 477,
+							 " texture deallocation fun not found ");
+			} else {
+				void *texMem = avCoreGetTrack(core, i)->m_textureMem;
+				core->m_memAlloc.deallocate(core->m_memAlloc.objectPointer, texMem);
+			}
+			struct AvPoolCleanup *inPool =
+				(struct AvPoolCleanup *)avCoreGetTrack(core, i)->m_inputPool;
+			if (inPool != NULL) {
+				sceClibMspaceDestroy(inPool->m_mspace);
+				if (inPool->m_extOwned0 == 0) {
+					if (inPool->m_listIter0 != NULL)
+						avPlayerHeapFree(inPool->m_listIter0);
+					if (inPool->m_listCursor0 != NULL)
+						avPlayerHeapFree(inPool->m_listCursor0);
+					if (inPool->m_listSentinel0 != NULL)
+						avPlayerHeapFree(inPool->m_listSentinel0);
+				}
+				sceKernelDeleteLwMutex(&inPool->m_mutex0);
+				avPlayerHeapFree(inPool);
+			}
+			struct AvPoolCleanup *outPool =
+				(struct AvPoolCleanup *)avCoreGetTrack(core, i)->m_outputPool;
+			if (outPool != NULL) {
+				if (outPool->m_extOwned1 == 0) {
+					if (outPool->m_listIter1 != NULL)
+						avPlayerHeapFree(outPool->m_listIter1);
+					if (outPool->m_listCursor1 != NULL)
+						avPlayerHeapFree(outPool->m_listCursor1);
+					if (outPool->m_listSentinel1 != NULL)
+						avPlayerHeapFree(outPool->m_listSentinel1);
+				}
+				sceKernelDeleteLwMutex(&outPool->m_mutex1);
+				if (outPool->m_extOwned0 == 0) {
+					if (outPool->m_listIter0 != NULL)
+						avPlayerHeapFree(outPool->m_listIter0);
+					if (outPool->m_listCursor0 != NULL)
+						avPlayerHeapFree(outPool->m_listCursor0);
+					if (outPool->m_listSentinel0 != NULL)
+						avPlayerHeapFree(outPool->m_listSentinel0);
+				}
+				sceKernelDeleteLwMutex(&outPool->m_mutex0);
+				avPlayerHeapFree(outPool);
+			}
+			avPlayerAuFifoDestroy(avCoreGetTrack(core, i)->m_inputPool);
+			core->m_memAlloc.deallocate(core->m_memAlloc.objectPointer,
+						    avCoreGetTrack(core, i)->m_cropObj);
+			struct AvDecCleanup *dec =
+				(struct AvDecCleanup *)avCoreGetTrack(core, i)->m_decoder;
+			if (dec != NULL) {
+				sceKernelCloseMutex(dec->m_mutex);
+				avPlayerHeapFree(dec);
+			}
+			avPlayerHeapFree(avCoreGetTrack(core, i));
+		}
+
+		while (core->m_trackCount != 0) {
+			SceLibKernel_A7819967(&core->m_trackMutex, 1, NULL);
+			struct AvCoreListNode *tail = core->m_trackTail;
+			if (core->m_trackCount != 0 && tail != NULL) {
+				struct AvCoreListNode *prev = (struct AvCoreListNode *)
+					avPlayerListNodePrevStream(tail, tail);
+				if (prev != NULL)
+					prev->m_next = NULL;
+				avPlayerHeapFree(tail);
+				core->m_trackTail = prev;
+				core->m_trackCount--;
+				core->m_trackBytes -= sizeof(*tail);
+			}
+			SceLibKernel_499EA781(&core->m_trackMutex, 1);
+		}
+
+		struct AvDemuxCleanup *demux = (struct AvDemuxCleanup *)core->m_demux;
+		if (demux != NULL) {
+			if (demux->m_extOwned == 0) {
+				if (demux->m_bufA != NULL)
+					avPlayerHeapFree(demux->m_bufA);
+				if (demux->m_bufB != NULL)
+					avPlayerHeapFree(demux->m_bufB);
+				if (demux->m_bufC != NULL)
+					avPlayerHeapFree(demux->m_bufC);
+			}
+			sceKernelDeleteLwMutex(&demux->m_mutex);
+			avPlayerHeapFree(demux);
+		}
+
+		for (uint32_t i = 0; i < core->m_srcCount; ++i) {
+			void **slot = (i >= core->m_srcCount)
+				? (void **)avPlayerListNodeAtSrc(core->m_srcSentinel, 0, 0)
+				: (void **)avPlayerListNodeAtSrc(core->m_srcHead, 0, (int)i);
+			avPlayerHeapFree(*slot);
+		}
+		while (core->m_srcCount != 0) {
+			SceLibKernel_A7819967(&core->m_srcMutex, 1, NULL);
+			struct AvCoreListNode *tail = core->m_srcTail;
+			if (core->m_srcCount != 0 && tail != NULL) {
+				struct AvCoreListNode *prev = (struct AvCoreListNode *)
+					avPlayerListNodePrevDemux(tail, tail);
+				if (prev != NULL)
+					prev->m_next = NULL;
+				avPlayerHeapFree(tail);
+				core->m_srcTail = prev;
+				core->m_srcCount--;
+				core->m_srcBytes -= sizeof(*tail);
+			}
+			SceLibKernel_499EA781(&core->m_srcMutex, 1);
+		}
+		avPlayerStateMachineReset(&core->m_stateMachine);
+	}
+	return (sceSysmoduleUnloadModule(SCE_SYSMODULE_MP4) >= 0) ? 0 : -1;
 }

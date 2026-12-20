@@ -396,6 +396,139 @@ struct AvPlayerAvcDec *avPlayerAvcDecDeletingDtor(struct AvPlayerAvcDec *dec)
 	return dec;
 }
 
+/* 0x810badcc */
+int avPlayerAvcDecInit(struct AvPlayerAvcDec *dec, struct AvDecStreamDesc *desc)
+{
+	avPlayerLogInfo(dec->m_dbgLevel, "Init", 53, " AVC Decoder Started ... ");
+	sceClibMemset(&dec->m_videoCtrl, 0, sizeof(dec->m_videoCtrl));
+	sceClibMemset(&dec->m_avcCtrl, 0, sizeof(dec->m_avcCtrl));
+
+	struct AvVideodecInit initInfo;
+	uint32_t vdecMemSize;
+	sceClibMemset(&initInfo, 0, sizeof(initInfo));
+	sceClibMemset(&vdecMemSize, 0, sizeof(vdecMemSize));
+
+	initInfo.m_size = sizeof(dec->m_videoCtrl);
+	uint32_t width = (desc->m_width + 15u) & ~15u;
+	uint32_t height = (desc->m_height + 15u) & ~15u;
+	initInfo.m_horizontal = width;
+	initInfo.m_vertical = height;
+	initInfo.m_numOfUid = 1;
+
+	if (width > 1280u || height > 720u) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 71,
+				 " Resolution %d x %d not supported by AVC decoder ", width, height);
+		return -1;
+	}
+	uint32_t maxRef = 4608000u / (width * height);
+	if (maxRef > 16u)
+		maxRef = 16u;
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 82,
+			 " Calculated max numof ref frames: %d ", maxRef);
+
+	uint32_t refFrames = desc->m_maxRefFrames;
+	if (refFrames > maxRef) {
+		desc->m_maxRefFrames = (uint8_t)maxRef;
+		refFrames = maxRef;
+	}
+	initInfo.m_numOfRefFrames = refFrames;
+	dec->m_framePitch = initInfo.m_horizontal;
+	dec->m_width = initInfo.m_horizontal;
+	dec->m_height = initInfo.m_vertical;
+
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 93, "AVC Decoder initialized with: ");
+	const char *profileName;
+	if (desc->m_profile == 66u)
+		profileName = "Baseline Profile";
+	else if (desc->m_profile == 77u)
+		profileName = "Main Profile";
+	else if (desc->m_profile == 88u)
+		profileName = "Extended Profile";
+	else
+		profileName = "High profile";
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 94, "\t\tAVC Profile:\t\t%s ", profileName);
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 95, "\t\tAVC Level:\t\t\t%1.2f ",
+			 (float)desc->m_level / 10.0f);
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 96, "\t\tWidth: \t\t\t\t%d ", dec->m_width);
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 97, "\t\tHeight: \t\t\t%d ", dec->m_height);
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 98, "\t\tMax Ref Frames: \t%d ",
+			 initInfo.m_numOfRefFrames);
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 99, "\t\tMax Decoding frames %d ",
+			 desc->m_maxDecFrames);
+
+	int err = sceVideodecQueryMemSize(0x1001u, &initInfo, &vdecMemSize);
+	if (err < 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 103,
+				 " Error retrieving Decoder Query, 0x%x ", err);
+		return err;
+	}
+	struct AvAvcdecQuery query;
+	struct AvAvcdecMemSize avcMemSize;
+	sceClibMemset(&query, 0, sizeof(query));
+	sceClibMemset(&avcMemSize, 0, sizeof(avcMemSize));
+	query.m_horizontal = initInfo.m_horizontal;
+	query.m_vertical = initInfo.m_vertical;
+	query.m_numOfRefFrames = initInfo.m_numOfRefFrames;
+
+	err = sceAvcdecQueryDecoderMemSize(0x1001u, &query, &avcMemSize);
+	if (err < 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 119,
+				 " Error retrieving AVC Decoder Query, 0x%x", err);
+		return err;
+	}
+	uint32_t totalSize = (avcMemSize.m_frameMemSize + vdecMemSize + 0x0023FFFFu) & 0xFFF00000u;
+	avPlayerLogDebug(dec->m_dbgLevel, "Init", 125,
+			 "AVC Decoder created with Memory: %d ", totalSize);
+	dec->m_unmapMem = dec->m_memAlloc->m_allocUnmap(dec->m_memAlloc->m_objectPtr,
+							0x100000u, totalSize);
+	if (dec->m_unmapMem == NULL) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 128,
+				 "Vdec cannot allocate req memory: %d ", totalSize);
+		return -1;
+	}
+	dec->m_codecEngineUid = sceCodecEngineOpenUnmapMemBlock(dec->m_unmapMem, totalSize);
+	if (dec->m_codecEngineUid < 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 133,
+				 "Vdec Codec Engine cannot be Opened, 0x%x [%p 0x%x]",
+				 dec->m_codecEngineUid, dec->m_unmapMem, totalSize);
+		return dec->m_codecEngineUid;
+	}
+	dec->m_workAddr = sceCodecEngineAllocMemoryFromUnmapMemBlock(dec->m_codecEngineUid,
+								     vdecMemSize, 0x40000u);
+	if (dec->m_workAddr == 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 138,
+				 "Vdec Codec Engine unmap allocation failed, 0x%x [0x%x %p 0x%x]",
+				 0, dec->m_codecEngineUid, dec->m_unmapMem, vdecMemSize);
+		return -1;
+	}
+	dec->m_frameAddr = sceCodecEngineAllocMemoryFromUnmapMemBlock(dec->m_codecEngineUid,
+								      avcMemSize.m_frameMemSize,
+								      0x100000u);
+	if (dec->m_frameAddr == 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 143,
+				 "AVC Codec Engine unmap allocation failed, 0x%x [0x%x %p 0x%x]",
+				 0, dec->m_codecEngineUid, dec->m_unmapMem,
+				 avcMemSize.m_frameMemSize);
+		return -1;
+	}
+	dec->m_videoCtrl.m_pUnmapMem = (void *)dec->m_workAddr;
+	dec->m_videoCtrl.m_unmapMemSize = vdecMemSize;
+	err = sceVideodecInitLibraryWithUnmapMem(0x1001u, &dec->m_videoCtrl, &initInfo);
+	if (err < 0) {
+		avPlayerLogError(dec->m_dbgLevel, "Init", 153,
+				 "Error Initializing AVC library, 0x%x", err);
+		return -1;
+	}
+	dec->m_avcCtrl.m_handle = 0;
+	dec->m_avcCtrl.m_pFrameBuf = (void *)dec->m_frameAddr;
+	dec->m_avcCtrl.m_frameBufSize = avcMemSize.m_frameMemSize;
+	err = sceAvcdecCreateDecoder(0x1001u, &dec->m_avcCtrl, &query);
+	if (err < 0)
+		avPlayerLogError(dec->m_dbgLevel, "Init", 164,
+				 "Error Creating AVC Decoder, 0x%x", err);
+	return err;
+}
+
 /* 0x810bb1e0 */
 int avPlayerAvcDecDecode(struct AvPlayerAvcDec *dec, struct AvDecAuPacket *au,
 			 struct AvDecOutFrame *out)
