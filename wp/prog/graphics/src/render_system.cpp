@@ -995,13 +995,25 @@ void **wpFreeOwnedPtrB(void **ptr)
 	return ptr;
 }
 
+struct WpQuadSkeleton {
+	uint8_t m_header[0x3C];
+	int m_boneCount;
+	unsigned short m_boneParents[1];
+};
+
+struct WpQuadAnimChannel {
+	uint32_t m_header;
+	float m_duration;
+};
+
 struct WpQuadItem {
 	WpModelPose *m_pose;
-	void *m_skeleton;
+	WpQuadSkeleton *m_skeleton;
 	uint8_t m_subState[0x38];
 	void *m_bufA;
 	void *m_bufB;
-	uint8_t m_poseState[0x38];
+	float m_matrix[12];
+	WpQuadAnimChannel *m_animChannel;
 	sce::Vectormath::Simd::Aos::Vector4 m_translation;
 
 	~WpQuadItem()
@@ -1026,6 +1038,7 @@ struct WpQuadDrawState {
 
 	WpQuadDrawState(RenderSystem *renderSystem, void *target);
 	~WpQuadDrawState();
+	void update(float dt);
 	void render(GxmCmdBuffer *buffer);
 };
 
@@ -1050,6 +1063,38 @@ WpQuadDrawState::~WpQuadDrawState()
 		delete *it;
 	}
 	m_items.clear();
+}
+
+extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
+				    unsigned short *boneParents, int boneCount);
+extern void wpCharaAnimEval(void *channelPtr, void *posePtr, void *poseOut, float time);
+
+void WpQuadDrawState::update(float dt)
+{
+	WpCharaUvOffsetParam *uv = m_uvOffset;
+	if (uv != NULL) {
+		uv->m_u = fmodf(uv->m_u + uv->m_speedU * dt, 1.0f);
+		uv->m_v = fmodf(uv->m_v + uv->m_speedV * dt, 1.0f);
+	}
+	float curTime = m_time;
+	for (std::vector<WpQuadItem *>::iterator it = m_items.begin();
+	     it != m_items.end(); ++it) {
+		WpQuadItem *item = *it;
+		if (item->m_animChannel != NULL) {
+			wpCharaSubBegin(item->m_subState, 1);
+			CharaSubTrackBounds bounds;
+			wpCharaSubGetState(item->m_subState, &bounds, 0);
+			float t = fminf(curTime, item->m_animChannel->m_duration);
+			wpCharaAnimEval(item->m_animChannel, item->m_skeleton, &bounds, t);
+			wpCharaEvalSkinMatrices(item->m_bufB, bounds.m_baseOffset, item->m_matrix,
+						item->m_skeleton->m_boneParents,
+						item->m_skeleton->m_boneCount);
+			wpCharaSubEnd(item->m_subState, 1);
+			curTime = m_time;
+		}
+	}
+	m_finished = (curTime == m_duration) ? 1 : 0;
+	m_time = fminf(m_duration, curTime + dt);
 }
 
 __attribute__((noinline)) void WpQuadDrawState::render(GxmCmdBuffer *buffer)

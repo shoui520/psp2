@@ -4,6 +4,7 @@
 #include "chara.h"
 #include "sh_heap.h"
 
+#include <arm_neon.h>
 #include <kernel.h>
 #include <shutter_sound.h>
 #include <stddef.h>
@@ -627,4 +628,20 @@ WpGuiClearableState *WpGuiClearableState::reset()
 	m_capacity = 0;
 	memset(m_data, 0, sizeof(m_data));
 	return this;
+}
+
+extern uint32x4_t g_guiAbsMask;
+extern void *g_guiRoot;
+extern int wpGuiDestroyTree(void *root, WpMemAllocator *allocator, int flags);
+
+uint32x4_t *wpGuiInitAbsMask()
+{
+	static const uint32_t kAbsMask = 0x7fffffffu;
+	g_guiAbsMask = vdupq_lane_u32(vld1_dup_u32(&kAbsMask), 0);
+	return &g_guiAbsMask;
+}
+
+int wpGuiReleaseRoot()
+{
+	return wpGuiDestroyTree(g_guiRoot, g_guiAllocator, 0);
 }

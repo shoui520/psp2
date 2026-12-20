@@ -57,3 +57,9 @@ void wpUltFreeB(void *ptr)
 {
 	g_ultAlloc->free(ptr);
 }
+
+int *wpUltResetHandle(int *handle)
+{
+	*handle = 0;
+	return handle;
+}
