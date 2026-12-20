@@ -7,6 +7,13 @@
 
 extern const uint32_t g_guiMaterialDefaultTag;
 WpMemAllocator *g_guiLibAllocator;
+WpMemAllocator *g_guiLibVramAllocator;
+WpGuiTexCacheEntry *g_guiTexCacheBuckets[32];
+
+extern "C" {
+int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
+int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
+}
 
 /* 0x8112f6fe */
 void *bxVFontPoolAlloc(size_t size, void *pool)
@@ -302,4 +309,94 @@ unsigned int *bxVFontTexPalette(void *tex)
 {
 	return static_cast<unsigned int *>(
 		sceGxmTextureGetPalette(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture));
+}
+
+/* 0x81137758 */
+WpGuiTexture *bxVFontTexInit(WpGuiTexture *tex)
+{
+	tex->m_valid = 0;
+	tex->m_initialized = 0;
+	tex->m_data = NULL;
+	tex->m_scale = 1.0f;
+	tex->m_flag = 0;
+	return tex;
+}
+
+/* 0x81137d1e */
+int bxVFontTexSetup(WpGuiTexture *tex, unsigned int width, unsigned int height,
+		    SceGxmTextureFormat format, int mipCount, int texType)
+{
+	(void)mipCount;
+	unsigned int bpp = static_cast<unsigned int>(wpGuiTexFormatBpp(format));
+	unsigned int dataSize = ((width * bpp) >> 3) * height;
+	unsigned int baseFmt = static_cast<unsigned int>(format) & 0xFF000000u;
+	unsigned int palSize = 0;
+	if (baseFmt == 0x94000000u)
+		palSize = 64u;
+	else if (baseFmt == 0x95000000u)
+		palSize = 1024u;
+
+	void *raw = g_guiLibVramAllocator->allocateAligned(64u, dataSize + palSize);
+	WpMemAllocator *vramAlloc = g_guiLibVramAllocator;
+	const void *pixels = static_cast<const unsigned char *>(raw) + palSize;
+	WpGuiTexCacheEntry *entry =
+		static_cast<WpGuiTexCacheEntry *>(bxVFontPoolAlloc(sizeof(WpGuiTexCacheEntry),
+								   g_guiLibAllocator));
+	if (entry != NULL) {
+		size_t nameLen = strlen("blank");
+		char *nameCopy = static_cast<char *>(g_guiLibAllocator->allocate(nameLen + 1));
+		strcpy(nameCopy, "blank");
+		entry->m_name = nameCopy;
+		unsigned int bucket = wpGuiHashString(nameCopy) & 0x1Fu;
+		entry->m_next = g_guiTexCacheBuckets[bucket];
+		g_guiTexCacheBuckets[bucket] = entry;
+		if (entry->m_next != NULL)
+			entry->m_next->m_prev = entry;
+		entry->m_data = raw;
+		entry->m_prev = NULL;
+		entry->m_refCount = 0;
+		entry->m_reserved = 0;
+		entry->m_allocator = vramAlloc;
+	}
+	tex->m_data = reinterpret_cast<const WpGuiTextureData *>(entry);
+
+	SceGxmTexture *gxmTex = &tex->m_gxmTexture;
+	switch (static_cast<unsigned int>(texType)) {
+	case SCE_GXM_TEXTURE_SWIZZLED:
+		sceGxmTextureInitSwizzled(gxmTex, pixels, format, width, height, 0);
+		break;
+	case SCE_GXM_TEXTURE_TILED:
+		sceGxmTextureInitTiled(gxmTex, pixels, format, width, height, 0);
+		break;
+	case SCE_GXM_TEXTURE_LINEAR:
+		sceGxmTextureInitLinear(gxmTex, pixels, format, width, height, 0);
+		break;
+	default:
+		break;
+	}
+	if (palSize != 0)
+		sceGxmTextureSetPalette(gxmTex, raw);
+	tex->m_valid = 1;
+	sceGxmTextureSetUAddrModeSafe(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP);
+	sceGxmTextureSetVAddrModeSafe(gxmTex, SCE_GXM_TEXTURE_ADDR_CLAMP);
+	if (tex->m_valid != 0) {
+		sceGxmTextureSetMinFilter(gxmTex, SCE_GXM_TEXTURE_FILTER_LINEAR);
+		sceGxmTextureSetMagFilter(gxmTex, SCE_GXM_TEXTURE_FILTER_LINEAR);
+	}
+	tex->m_initialized = 1;
+	return 0;
+}
+
+/* 0x811331c2 */
+void bxVFontNodeSetName(WpGuiNodeBase *node, const char *name)
+{
+	node->m_name = name;
+	node->m_nameHash = wpGuiHashString(name);
+}
+
+/* 0x811278ee */
+void bxVFontNodeSetScale(WpGuiNodeBase *node, float scale)
+{
+	node->m_scaleX = scale;
+	node->m_scaleY = scale;
 }

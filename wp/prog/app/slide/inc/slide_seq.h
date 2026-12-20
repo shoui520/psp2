@@ -69,13 +69,36 @@ struct CSlidePuzzleBoard {
 	uint8_t m_boardTail[8];
 };
 
+class CSlideSeq;
+struct CSlideFlipTarget;
+
 class CSlideStateBase {
 public:
 	virtual ~CSlideStateBase() {}
 	virtual void onEnter() = 0;
 	virtual void onPause() = 0;
-	virtual int update() = 0;
 	virtual void render() = 0;
+	virtual void drawTimer(GxmCmdBuffer *cmd) {}
+	virtual int update() = 0;
+	virtual void updateTimer() = 0;
+};
+
+/* vtable 0x81223d3c (0x20 bytes) */
+class CSlideStateClear : public CSlideStateBase {
+public:
+	CSlideStateClear(CSlideSeq *seq);
+	virtual ~CSlideStateClear() {}
+	virtual void onEnter();
+	virtual void onPause();
+	virtual void render();
+	virtual void drawTimer(GxmCmdBuffer *cmd) {}
+	virtual int update();
+	virtual void updateTimer();
+
+	CSlideSeq *m_seq;
+	uint8_t *m_stage;
+	std::vector<CSlideFlipTarget *> m_targets;
+	int m_narrationState;
 };
 
 struct CSlideFlipTarget {
@@ -134,7 +157,7 @@ public:
 	uint32_t m_initB;
 	uint32_t m_reserved;
 	std::vector<CSlideStateBase *> m_history;
-	void *m_dialog;
+	CSlideFlipAnim *m_flipAnim;
 	uint32_t m_flagA;
 	uint32_t m_flagB;
 	uint32_t m_flagC;

@@ -43,6 +43,13 @@ extern void wpCharaManagerSetCamera(unsigned char *manager, GxmCmdBuffer *cmd, W
 extern void wpCharaManagerDrawOverlay(unsigned char *manager, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
 extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
+extern void wpCharaStopNarration(void);
+extern int wpCharaPlayNarrationForce(int id);
+extern int wpCharaSndSysIsCurrentPlaying(void);
+extern void wpCharaRenderIfReady(void *slot);
+extern void wpCharaSlideUpdateEffect(CSlideEffect *effect);
+extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
+					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaQueueObj(void *obj, int a, int b);
 extern void wpCharaRegisterBoardPiece(void *board, CharaObject *piece);
 extern int wpCharaGetSlidePieceType(unsigned int row, unsigned int col, int mode);
@@ -145,7 +152,7 @@ CSlideSeq::CSlideSeq()
 	, m_initA(1)
 	, m_initB(1)
 	, m_reserved(0)
-	, m_dialog(NULL)
+	, m_flipAnim(NULL)
 	, m_flagA(0)
 	, m_flagB(0)
 	, m_flagC(0)
@@ -190,11 +197,11 @@ void CSlideSeq::switchState(int mode)
 			m_history[row * 8 + col] = reinterpret_cast<CSlideStateBase *>(piece);
 		}
 	}
-	if (m_dialog != NULL) {
+	if (m_flipAnim != NULL) {
 		for (size_t i = 0; i < m_history.size(); i++) {
 			if (m_history[i] != NULL)
 				wpCharaRegisterBoardPiece(
-					m_dialog, reinterpret_cast<CharaObject *>(m_history[i]));
+					m_flipAnim, reinterpret_cast<CharaObject *>(m_history[i]));
 		}
 	}
 }
@@ -241,9 +248,9 @@ void CSlideSeq::onPause()
 		delete m_subState;
 		m_subState = NULL;
 	}
-	if (m_dialog != NULL) {
-		operator delete(wpCharaDestroySlideDialog(m_dialog));
-		m_dialog = NULL;
+	if (m_flipAnim != NULL) {
+		operator delete(wpCharaDestroySlideDialog(m_flipAnim));
+		m_flipAnim = NULL;
 	}
 	if (m_quadDraw != NULL) {
 		operator delete(wpCharaDestroyQuadDraw(m_quadDraw));
@@ -334,7 +341,7 @@ int CSlideSeq::render()
 
 	display->beginScene(NULL, NULL, 1);
 	if (m_subState != NULL)
-		m_subState->render();
+		m_subState->drawTimer(cmd);
 	display->endScene(0);
 
 	display->beginScene(NULL, NULL, 1);
@@ -777,5 +784,156 @@ void CSlideFlipAnim::addGroupD(CharaObject *obj)
 		m_groupD.push_back(obj);
 		slideFlipApplyEuler(this, obj, 0.0f);
 		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+	}
+}
+
+/* 0x810107de */
+CSlideStateClear::CSlideStateClear(CSlideSeq *seq)
+	: m_seq(seq)
+	, m_stage(seq->m_stage)
+	, m_narrationState(0)
+{
+}
+
+/* 0x810128d8 */
+void CSlideStateClear::onEnter()
+{
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
+	board->m_effects[0].m_model.m_initialized = 0;
+	board->m_effects[1].m_model.m_initialized = 0;
+	board->m_effects[2].m_model.m_initialized = 0;
+	board->m_effects[3].m_model.m_initialized = 1;
+
+	for (std::vector<CSlideStateBase *>::iterator it = m_seq->m_history.begin();
+	     it != m_seq->m_history.end(); ++it) {
+		if (*it != NULL) {
+			if (m_seq->m_flipAnim != NULL) {
+				m_seq->m_flipAnim->addOwned(
+					reinterpret_cast<CSlideFlipTarget *>(*it));
+			} else {
+				(*it)->onPause();
+				delete *it;
+			}
+		}
+	}
+	m_seq->m_history.clear();
+
+	m_seq->switchState(1);
+	m_targets.clear();
+	wpCharaSlidePopulateClearBoard(m_seq, &m_targets);
+
+	if (m_seq->m_flipAnim != NULL) {
+		m_seq->m_flipAnim->addGroupB(&board->m_effects[3].m_model);
+		m_seq->m_flipAnim->addGroupB(&board->m_effects[4].m_model);
+		m_seq->m_flipAnim->addGroupB(&board->m_effects[5].m_model);
+		m_seq->m_flipAnim->addGroupB(&board->m_effects[6].m_model);
+		m_seq->m_flipAnim->addGroupB(&board->m_effects[7].m_model);
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			m_seq->m_flipAnim->addGroupB(reinterpret_cast<CharaObject *>(*it));
+		}
+	}
+}
+
+/* 0x81012a40 */
+void CSlideStateClear::onPause()
+{
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
+	wpCharaStopNarration();
+	if (m_seq->m_flipAnim != NULL) {
+		m_seq->m_flipAnim->addGroupA(&board->m_effects[3].m_model);
+		m_seq->m_flipAnim->addGroupA(&board->m_effects[4].m_model);
+		m_seq->m_flipAnim->addGroupA(&board->m_effects[5].m_model);
+		m_seq->m_flipAnim->addGroupA(&board->m_effects[6].m_model);
+		m_seq->m_flipAnim->addGroupA(&board->m_effects[7].m_model);
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			m_seq->m_flipAnim->addOwned(*it);
+		}
+	} else {
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			(*it)->onFinish();
+			delete *it;
+		}
+	}
+	m_targets.clear();
+}
+
+/* 0x81012b28 */
+void CSlideStateClear::render()
+{
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
+	wpCharaRenderIfReady(&board->m_effects[3]);
+	wpCharaRenderIfReady(&board->m_effects[4]);
+	wpCharaRenderIfReady(&board->m_effects[5]);
+	wpCharaRenderIfReady(&board->m_effects[6]);
+	wpCharaRenderIfReady(&board->m_effects[7]);
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+	     it != m_targets.end(); ++it) {
+		wpCharaQueueObj(*it, 0, 0);
+	}
+}
+
+/* 0x81012b90 */
+int CSlideStateClear::update()
+{
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
+	wpCharaSlideUpdateEffect(&board->m_effects[3]);
+	wpCharaSlideUpdateEffect(&board->m_effects[4]);
+	wpCharaSlideUpdateEffect(&board->m_effects[5]);
+	wpCharaSlideUpdateEffect(&board->m_effects[6]);
+	wpCharaSlideUpdateEffect(&board->m_effects[7]);
+
+	if (m_seq->m_flipAnim == NULL && wpCharaSndSysIsCurrentPlaying() == 0) {
+		if (board->m_effects[3].m_activeFlag != 0) {
+			m_seq->m_flagA = 3;
+			m_seq->m_state = 0;
+			m_seq->m_initA = 2;
+			g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+		} else if (board->m_effects[4].m_activeFlag != 0) {
+			m_seq->m_flagA = 3;
+			m_seq->m_state = 1;
+			m_seq->m_initA = 2;
+			g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+		} else if (board->m_effects[5].m_activeFlag != 0) {
+			m_seq->m_flagA = 3;
+			m_seq->m_state = 2;
+			m_seq->m_initA = 2;
+			g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+		} else if (board->m_effects[6].m_activeFlag != 0) {
+			m_seq->m_flagA = 3;
+			m_seq->m_state = 3;
+			m_seq->m_initA = 2;
+			g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+		} else if (board->m_effects[7].m_activeFlag != 0) {
+			m_seq->m_flagA = 1;
+			g_charaSndSysStorage.playByName("15P_ICON_TAP1", 1);
+		}
+	}
+
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+	     it != m_targets.end(); ++it) {
+		(*it)->step(0.0f, 0);
+	}
+	return 0;
+}
+
+/* 0x81012d92 */
+void CSlideStateClear::updateTimer()
+{
+	if (m_narrationState == 0) {
+		if (m_seq->m_flagC == 4) {
+			wpCharaPlayNarrationForce(18);
+			m_narrationState = 1;
+		}
+	} else if (m_narrationState == 1) {
+		if (m_seq->m_flagC == 4) {
+			if (wpCharaSndSysIsCurrentPlaying() == 0)
+				m_narrationState = 2;
+		} else {
+			wpCharaStopNarration();
+			m_narrationState = 0;
+		}
 	}
 }
