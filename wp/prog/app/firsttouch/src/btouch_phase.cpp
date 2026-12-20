@@ -10,10 +10,12 @@
 
 #include "firsttouch_seq.h"
 #include "menu.h"
+#include "model_resources.h"
 #include "render_queue.h"
 #include "sh_heap.h"
 #include "snd_sys.h"
 #include "touch_sys.h"
+#include "wp_job_queue.h"
 
 extern SndSys g_charaSndSysStorage;
 extern TouchSys g_charaTouchSys;
@@ -40,6 +42,8 @@ extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
 extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
+extern void *wpCharaAllocTextureMem(unsigned int size, unsigned int align, int mode);
+extern void *wpCharaLoadResource(const char *name, int heapIdx);
 extern void wpBackTouchInitCamera();
 extern void wpBackTouchStopCamera();
 extern void wpBackTouchBindSingleAnim(uint32_t src, uint32_t *outHandle, int flag);
@@ -47,6 +51,241 @@ extern void wpBackTouchBindIndexedAnim(uint32_t src, uint32_t *outHandle, int id
 extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
 
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
+
+struct CBackTouchAdjRange {
+	uint32_t m_start;
+	uint32_t m_count;
+};
+
+struct CBackTouchModelPartData {
+	uint32_t m_flags;
+	uint32_t m_indexCount;
+	uint32_t m_vertexCount;
+	uint32_t m_reserved;
+	uint32_t m_indexOffset;
+	uint32_t m_vertexStreamOffset;
+};
+
+struct CBackTouchModelPart {
+	uint32_t m_header[2];
+	uint32_t m_geomInfo;
+	uint32_t m_dataOffset;
+};
+
+struct CBackTouchAdjPart {
+	void (*m_fn)(void *);
+	uint32_t m_reserved;
+	const CBackTouchModelPart *m_part;
+	void *m_faceIndexList;
+	void *m_vertexFaceList;
+};
+
+struct CBackTouchAdjList {
+	uint32_t m_count;
+	CBackTouchAdjPart *m_parts;
+};
+
+struct CBackTouchAdjJob : public WpJob {
+	virtual void execute() {}
+
+	volatile uint32_t *m_triCursor;
+	uint32_t m_triCount;
+	uint32_t m_vertexIndex;
+	volatile uint32_t *m_outCount;
+	const uint8_t *m_vertexData;
+	const uint16_t *m_indices;
+	CBackTouchAdjPart *m_part;
+};
+
+static uint8_t g_backTouchJobPoolReady = 0;
+static WpJob **g_backTouchJobBuf = NULL;
+static WpJobWorkerPool g_backTouchJobPool;
+
+__attribute__((noinline)) static CBackTouchAdjJob *wpBackTouchAdjJobs()
+{
+	static uint8_t s_storage[sizeof(CBackTouchAdjJob) * 3];
+	static uint8_t s_inited = 0;
+	CBackTouchAdjJob *jobs = reinterpret_cast<CBackTouchAdjJob *>(s_storage);
+	if (s_inited == 0) {
+		for (int i = 0; i < 3; ++i)
+			new (&jobs[i]) CBackTouchAdjJob();
+		s_inited = 1;
+	}
+	return jobs;
+}
+
+static const wchar_t kBackTouchAdjStartMsg[] = L"\x96a3\x63a5\x3059\x308b\x30e2\x30c7\x30eb\x60c5\x5831\x306e\x4f5c\x6210\x4e2d\x2026\n";
+static const wchar_t kBackTouchAdjEndMsg[] = L"\x7d42\x4e86.\n";
+static const wchar_t kBackTouchFileEndMsg[] = L"\x30d5\x30a1\x30a4\x30eb\x8aad\x307f\x8fbc\x307f\x7d42\x4e86.\n";
+
+static void wpBackTouchAdjNoop(void *) {}
+
+/* 0x8102a0d4 */
+__attribute__((noinline)) void wpBackTouchInitCamera()
+{
+	g_backTouchJobBuf = static_cast<WpJob **>(wpCharaAllocTextureMem(4000u, 16u, 0));
+	g_backTouchJobPool.create(0x10000100, 0x10000u);
+	g_backTouchJobPoolReady = 1;
+}
+
+/* 0x8102a112 */
+__attribute__((noinline)) void wpBackTouchStopCamera()
+{
+	g_backTouchJobPool.destroy();
+	wpCharaFreeTextureObject(g_backTouchJobBuf, 0);
+	g_backTouchJobPoolReady = 0;
+}
+
+/* 0x8102a140 */
+__attribute__((noinline)) void wpBackTouchBuildAdjPart(
+	CBackTouchAdjPart *outPart, const CBackTouchModelPart *part)
+{
+	outPart->m_part = part;
+	outPart->m_fn = &wpBackTouchAdjNoop;
+	wpCharaWidePrintf(kBackTouchAdjStartMsg);
+
+	const uint8_t *geomBase = reinterpret_cast<const uint8_t *>(part->m_geomInfo);
+	uint32_t dataOff = *reinterpret_cast<const uint32_t *>(geomBase + 0xC);
+	const CBackTouchModelPartData *data = (dataOff != 0u)
+		? reinterpret_cast<const CBackTouchModelPartData *>(geomBase + dataOff + 0xC)
+		: NULL;
+	uint32_t indexCount = data->m_indexCount;
+	uint32_t triCount = indexCount / 3u;
+	uint32_t vertexCount = data->m_vertexCount;
+	const uint8_t *streamBase = (data->m_vertexStreamOffset != 0u)
+		? reinterpret_cast<const uint8_t *>(data) + data->m_vertexStreamOffset + 0x14
+		: NULL;
+	uint32_t vtxOff = (streamBase != NULL) ? *reinterpret_cast<const uint32_t *>(streamBase) : 0u;
+	const uint8_t *vertexData = (vtxOff != 0u) ? (streamBase + vtxOff) : NULL;
+	const uint16_t *indices = (data->m_indexOffset != 0u)
+		? reinterpret_cast<const uint16_t *>(
+			  reinterpret_cast<const uint8_t *>(data) + data->m_indexOffset + 0x10)
+		: NULL;
+
+	outPart->m_faceIndexList = wpCharaAllocTextureMem(40u * indexCount, 16u, 0);
+	outPart->m_vertexFaceList = wpCharaAllocTextureMem(8u * vertexCount, 16u, 0);
+
+	volatile uint32_t outCount = 0u;
+	CBackTouchAdjRange *ranges = static_cast<CBackTouchAdjRange *>(outPart->m_vertexFaceList);
+	for (uint32_t v = 0u; v < vertexCount; ++v) {
+		ranges[v].m_start = outCount;
+		if (g_backTouchJobPoolReady != 0) {
+			WpJobQueue queue(g_backTouchJobBuf, 1000u);
+			volatile uint32_t triCursor = 0u;
+			CBackTouchAdjJob *jobs = wpBackTouchAdjJobs();
+			for (int j = 0; j < 3; ++j) {
+				CBackTouchAdjJob &job = jobs[j];
+				job.m_triCursor = &triCursor;
+				job.m_triCount = triCount;
+				job.m_vertexIndex = v;
+				job.m_outCount = &outCount;
+				job.m_vertexData = vertexData;
+				job.m_indices = indices;
+				job.m_part = outPart;
+				queue.push(&job);
+			}
+			g_backTouchJobPool.dispatch(&queue);
+			g_backTouchJobPool.flush();
+		} else {
+			uint16_t target = static_cast<uint16_t>(v);
+			uint16_t *dst = static_cast<uint16_t *>(outPart->m_faceIndexList) + outCount;
+			const uint16_t *tri = indices;
+			for (uint32_t t = 0u; t < triCount; ++t, tri += 3) {
+				if (target == tri[0] || target == tri[1] || target == tri[2]) {
+					*dst++ = static_cast<uint16_t>(t);
+					++outCount;
+				}
+			}
+		}
+		ranges[v].m_count = outCount - ranges[v].m_start;
+	}
+	wpCharaWidePrintf(kBackTouchAdjEndMsg);
+}
+
+/* 0x8102a2fc */
+__attribute__((noinline)) void wpBackTouchBindSingleAnim(
+	uint32_t src, uint32_t *outHandle, int flag)
+{
+	const WpModelPose *pose = reinterpret_cast<const WpModelPose *>(src);
+	CBackTouchAdjList *list = reinterpret_cast<CBackTouchAdjList *>(outHandle);
+	unsigned int count = pose->m_partCount;
+	list->m_count = count;
+	CBackTouchAdjPart *parts = static_cast<CBackTouchAdjPart *>(
+		wpCharaAllocTextureMem(sizeof(CBackTouchAdjPart) * count, 16u, 0));
+	for (unsigned int i = 0u; i < count; ++i) {
+		CBackTouchAdjPart &p = parts[i];
+		p.m_fn = NULL;
+		p.m_reserved = 0u;
+		p.m_part = NULL;
+		uint8_t *raw = reinterpret_cast<uint8_t *>(&p);
+		for (unsigned int b = 12u; b < sizeof(CBackTouchAdjPart); ++b)
+			raw[b] = 0u;
+	}
+	list->m_parts = parts;
+	for (unsigned int i = 0u; i < count; ++i) {
+		const CBackTouchModelPart *part = reinterpret_cast<const CBackTouchModelPart *>(
+			pose->part(i, static_cast<unsigned int>(flag)));
+		wpBackTouchBuildAdjPart(&parts[i], part);
+	}
+}
+
+/* 0x8102a38a */
+__attribute__((noinline)) void wpBackTouchBindIndexedAnim(
+	uint32_t src, uint32_t *outHandle, int idx, int flag)
+{
+	const WpModelPose *pose = reinterpret_cast<const WpModelPose *>(src);
+	CBackTouchAdjList *list = reinterpret_cast<CBackTouchAdjList *>(outHandle);
+	unsigned int count = pose->m_partCount;
+	list->m_count = count;
+	CBackTouchAdjPart *parts = static_cast<CBackTouchAdjPart *>(
+		wpCharaAllocTextureMem(sizeof(CBackTouchAdjPart) * count, 16u, 0));
+	for (unsigned int i = 0u; i < count; ++i) {
+		CBackTouchAdjPart &p = parts[i];
+		p.m_fn = NULL;
+		p.m_reserved = 0u;
+		p.m_part = NULL;
+		uint8_t *raw = reinterpret_cast<uint8_t *>(&p);
+		for (unsigned int b = 12u; b < sizeof(CBackTouchAdjPart); ++b)
+			raw[b] = 0u;
+	}
+	list->m_parts = parts;
+
+	static const char *const kAdjFiles[8] = {
+		"model01_FaceIndexList_00.fil", "model01_VertexFaceList_00.vfl",
+		"model01_FaceIndexList_01.fil", "model01_VertexFaceList_01.vfl",
+		"model02_FaceIndexList_00.fil", "model02_VertexFaceList_00.vfl",
+		"model02_FaceIndexList_01.fil", "model02_VertexFaceList_01.vfl",
+	};
+	const char *const *files = &kAdjFiles[idx * 4];
+	for (unsigned int i = 0u; i < count; ++i, files += 2) {
+		parts[i].m_part = reinterpret_cast<const CBackTouchModelPart *>(
+			pose->part(i, static_cast<unsigned int>(flag)));
+		parts[i].m_fn = &wpBackTouchAdjNoop;
+		wpCharaWidePrintf(kBackTouchAdjStartMsg);
+		wpCharaSetBasePathStorages("graphics/firsttouch/03_backtouch/", "");
+		parts[i].m_faceIndexList = wpCharaLoadResource(files[0], 2);
+		parts[i].m_vertexFaceList = wpCharaLoadResource(files[1], 2);
+		wpCharaWidePrintf(kBackTouchFileEndMsg);
+	}
+}
+
+/* 0x8102a4e0 */
+__attribute__((noinline)) void wpBackTouchReleaseAdjList(CBackTouchAdjList *list)
+{
+	for (uint32_t i = 0u; i < list->m_count; ++i) {
+		CBackTouchAdjPart &part = list->m_parts[i];
+		if (part.m_faceIndexList != NULL) {
+			void *ptr = part.m_faceIndexList;
+			ShHeap::getMyHeap(ptr)->free(ptr);
+		}
+		if (part.m_vertexFaceList != NULL) {
+			void *ptr = part.m_vertexFaceList;
+			ShHeap::getMyHeap(ptr)->free(ptr);
+		}
+	}
+	if (list->m_parts != NULL)
+		wpCharaFreeTextureObject(list->m_parts, 0);
+}
 
 static const int g_backTouchSpawnInterval = 3;
 

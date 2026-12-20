@@ -2432,7 +2432,55 @@ extern void wpCharaRequestTrophy12();
 extern void wpCharaPostMilestoneActivity5(int count);
 extern void wpCharaPostMasterActivity5();
 extern void wpCharaSavedataSaveGlobal(uint8_t flag);
-extern int wpGuiFaceExec(WpGuiApp *app);
+extern void wpGuiFaceDetectorProcess(void *texData, int mode);
+extern int wpGuiBgSetup(WpGuiApp *app, void *bg, int mode);
+
+/* 0x810686c2 */
+__attribute__((noinline)) int wpGuiFaceExec(WpGuiApp *app)
+{
+	SceCameraRead *readInfo = static_cast<SceCameraRead *>(app->m_shaderDataB);
+	int ret = sceCameraRead(1, readInfo);
+	uint8_t ready = app->m_camReady;
+	if (ready == 0 && readInfo->dwStatus == 0) {
+		ready = 1;
+		app->m_camReady = 1;
+	}
+	if (ret < 0 || (ready != 0 && readInfo->dwStatus < 0)) {
+		sceCameraStop(1);
+		sceCameraClose(1);
+		SceCameraInfo *camInfo = static_cast<SceCameraInfo *>(app->m_shaderDataA);
+		sceCameraOpen(1, camInfo);
+		sceCameraStart(1);
+		app->m_camReady = 0;
+		memset(camInfo->pvIBase, 0, 0x12C000u);
+		app->m_camErrA = 0;
+		app->m_camErrB = 0;
+	}
+	uint8_t *src = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderA)) + 320;
+	uint8_t *dst = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderB));
+	for (int i = 0; i < 480; ++i) {
+		memcpy(dst, src, 0x780u);
+		src += 2560;
+		dst += 1920;
+	}
+	sceCameraStop(1);
+	sceCameraClose(1);
+	sceScreenShotEnable();
+	void *outData = bxVFontTexData(app->m_shaderB);
+	int stateB = static_cast<int>(app->m_stateC);
+	int mode;
+	if (stateB > 0)
+		mode = (stateB <= 1) ? 1 : 0;
+	else if (stateB < 0)
+		mode = 0;
+	else
+		mode = 2;
+	wpGuiFaceDetectorProcess(outData, mode);
+	int res = wpGuiBgSetup(app, app->m_overlay, 0);
+	app->m_flagB = (res > 0) ? 1 : 0;
+	app->m_flagA = 0;
+	return 0;
+}
 
 struct WpGuiOverlayPanel {
 	uint8_t m_data[0x1C];
@@ -4353,10 +4401,90 @@ struct WpGuiNodeAnimFields {
 	WpGuiGxmTermChildNode **m_children;
 	WpGuiGxmTermEntryFlag *m_childFlags;
 	uint8_t m_tail[0x190 - 0x178];
+	void *m_slotList;
+	uint8_t m_afterSlot[0x1A4 - 0x194];
 	WpGuiGxmTermListNode *m_animList;
 };
 
-extern void wpGuiNodeAnimReset(WpGuiNode *node);
+struct WpGuiNodeAnimChildTarget {
+	uint8_t m_header[0x27C];
+	WpGuiNodeAnimFields *m_owner;
+	uint8_t m_mid[0x288 - 0x280];
+	WpGuiNodeAnimChildTarget *m_link;
+	uint8_t m_tail[0x296 - 0x28C];
+	uint8_t m_flag;
+};
+
+struct WpGuiNodeAnimSlotOwner {
+	uint8_t m_header[0x30];
+	int16_t m_slotCount;
+	uint16_t m_align;
+	int16_t *m_slots;
+};
+
+struct WpGuiNodeAnimSlotListNode {
+	uint32_t m_prev;
+	uint32_t m_data;
+	WpGuiNodeAnimSlotListNode *m_next;
+	WpGuiNodeAnimSlotOwner *m_owner;
+};
+
+struct WpGuiNodeAnimChildRef {
+	uint8_t m_header[0x27C];
+	WpGuiNodeAnimFields *m_owner;
+	uint8_t m_mid[0x288 - 0x280];
+	WpGuiNodeAnimChildRef *m_ref;
+};
+
+/* 0x81125508 */
+__attribute__((noinline)) void wpGuiNodeAnimReset(WpGuiNode *nodePtr)
+{
+	WpGuiNodeAnimFields *node = reinterpret_cast<WpGuiNodeAnimFields *>(nodePtr);
+	int16_t count = node->m_childCount;
+	WpGuiGxmTermListNode *animList = node->m_animList;
+	if (node->m_mode == 2) {
+		WpGuiGxmTermEntryFlag *flags = node->m_childFlags;
+		for (int i = 0; i < count; ++i)
+			flags[i].m_flags = 0x13u;
+	} else {
+		WpGuiGxmTermChildNode **children = node->m_children;
+		WpGuiGxmTermEntryFlag *flags = node->m_childFlags;
+		WpGuiNodeAnimSlotListNode *slotList =
+			static_cast<WpGuiNodeAnimSlotListNode *>(node->m_slotList);
+		for (int i = 0; i < count; ++i) {
+			const uint8_t *childBytes = reinterpret_cast<const uint8_t *>(children[i]);
+			flags[i].m_flags = (childBytes[0x296] != 0) ? 0x11u : 0u;
+		}
+		for (WpGuiNodeAnimSlotListNode *it = slotList; it != NULL; it = it->m_next) {
+			WpGuiNodeAnimSlotOwner *owner = it->m_owner;
+			int16_t slotCount = owner->m_slotCount;
+			const uint8_t *slotBytes = reinterpret_cast<const uint8_t *>(owner->m_slots);
+			WpGuiNodeAnimFields *ownerNode =
+				*reinterpret_cast<WpGuiNodeAnimFields **>(
+					reinterpret_cast<uint8_t *>(owner) + 8);
+			for (int j = 0; j < slotCount; ++j, slotBytes += 0x88) {
+				int16_t idx = *reinterpret_cast<const int16_t *>(slotBytes);
+				if (idx >= 0)
+					ownerNode->m_childFlags[idx].m_flags |= 0x11u;
+			}
+		}
+		for (int i = 0; i < count; ++i) {
+			int16_t parentIdx = *reinterpret_cast<const int16_t *>(&flags[i]);
+			if (parentIdx >= 0)
+				flags[i].m_flags |= flags[parentIdx].m_flags & 3u;
+			WpGuiNodeAnimChildRef *ref =
+				*reinterpret_cast<WpGuiNodeAnimChildRef *const *>(
+					reinterpret_cast<const uint8_t *>(children[i]) + 0x288);
+			if (ref != NULL) {
+				uint16_t refIdx = *reinterpret_cast<const uint16_t *>(
+					reinterpret_cast<const uint8_t *>(ref) + 0x268);
+				flags[i].m_flags |= ref->m_owner->m_childFlags[refIdx].m_flags & 3u;
+			}
+		}
+	}
+	for (WpGuiGxmTermListNode *it = animList; it != NULL; it = it->m_next)
+		wpGuiNodeAnimReset(it->m_node);
+}
 extern void wpGuiNodeAnimStepItem(WpGuiNode *node, int delta);
 
 /* 0x811280a0 */
@@ -4379,7 +4507,8 @@ void wpGuiNodeStepAnim(WpGuiNode *nodePtr, int delta)
 			}
 		}
 	}
-	for (WpGuiGxmTermListNode *it = node->m_animList; it != NULL; it = it->m_next)
+	for (WpGuiGxmTermListNode *it = static_cast<WpGuiGxmTermListNode *>(node->m_slotList);
+	     it != NULL; it = it->m_next)
 		wpGuiNodeAnimStepItem(it->m_node, delta);
 }
 

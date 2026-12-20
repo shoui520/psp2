@@ -1709,18 +1709,198 @@ struct BxVFontPanel : public WpGuiMaterialBase {
 	}
 };
 
-extern void wpGuiVertexDescRelease(WpGuiVtxBuildDesc *desc);
+static const SceGxmPrimitiveType g_guiPrimitiveTypes[8] = {
+	SCE_GXM_PRIMITIVE_POINTS,         /* 0x08000000 */
+	SCE_GXM_PRIMITIVE_LINES,          /* 0x04000000 */
+	SCE_GXM_PRIMITIVE_LINES,          /* 0x04000000 */
+	SCE_GXM_PRIMITIVE_LINES,          /* 0x04000000 */
+	SCE_GXM_PRIMITIVE_TRIANGLES,      /* 0x00000000 */
+	SCE_GXM_PRIMITIVE_TRIANGLE_STRIP, /* 0x0C000000 */
+	SCE_GXM_PRIMITIVE_TRIANGLE_FAN,   /* 0x10000000 */
+	SCE_GXM_PRIMITIVE_TRIANGLES,      /* 0x00000000 */
+};
+
 extern void wpGuiBindShaderState(void *ctx, int flags);
 extern void *wpGuiBindShaderProgram(void *ctx, int flags);
 extern void wpGuiBindFragmentTexture(void *ctx, unsigned int index, void *tex);
 extern const void *wpGuiGetShaderParam(void *program, int index);
-extern void *wpGuiAllocTempUniform(void *ctx, unsigned int words);
 extern void wpGuiBillboardCalc(void *node, const void *camPos, int mode);
-extern void wpGuiApplyLightUniforms(void *node, void *program, void *uniformBuf);
-extern void wpGuiDrawIndexedStream(void *vtxDesc, SceGxmContext *ctx);
-extern void wpGuiDrawableCopyFromNode(void *dst, void *src);
-extern void wpGuiDrawableInitBounds(void *node, const float32x4_t *minVec, const float32x4_t *maxVec);
 extern void wpGuiDrawableReadMesh(WpGuiVtxBuildDesc *desc, void *stream, void *node, float32x4_t *outColor);
+
+/* 0x811387d8 */
+__attribute__((noinline)) void wpGuiVertexDescFreeBufs(WpGuiVtxBuildDesc *desc)
+{
+	if (desc->m_shadowBuf != NULL) {
+		WpGuiPackedVtxBuf *buf = desc->m_shadowBuf;
+		g_guiLibVramAllocator->deallocate(reinterpret_cast<void *>(buf->m_handle));
+		g_guiLibVramAllocator->deallocate(buf->m_data);
+		g_guiLibAllocator->deallocate(buf);
+	}
+	if (desc->m_primaryBuf != NULL) {
+		WpGuiPackedVtxBuf *buf = desc->m_primaryBuf;
+		g_guiLibVramAllocator->deallocate(reinterpret_cast<void *>(buf->m_handle));
+		g_guiLibVramAllocator->deallocate(buf->m_data);
+		g_guiLibAllocator->deallocate(buf);
+	}
+}
+
+/* 0x8113010e */
+__attribute__((noinline)) void wpGuiVertexDescRelease(WpGuiVtxBuildDesc *desc)
+{
+	wpGuiVertexDescFreeBufs(desc);
+	if (desc->m_mid[6] != 0u)
+		g_guiLibAllocator->deallocate(reinterpret_cast<void *>(desc->m_mid[6]));
+	if (desc->m_mid[1] != 0u)
+		g_guiLibAllocator->deallocate(reinterpret_cast<void *>(desc->m_mid[1]));
+	if (desc->m_mid[2] != 0u)
+		g_guiLibAllocator->deallocate(reinterpret_cast<void *>(desc->m_mid[2]));
+	if (desc->m_mid[3] != 0u)
+		g_guiLibAllocator->deallocate(reinterpret_cast<void *>(desc->m_mid[3]));
+	if (desc->m_mid[4] != 0u)
+		g_guiLibAllocator->deallocate(reinterpret_cast<void *>(desc->m_mid[4]));
+	if (desc->m_posMeta[1] != 0u) {
+		if (desc->m_normals != NULL)
+			g_guiLibAllocator->deallocate(const_cast<uint8_t *>(desc->m_normals));
+		if (desc->m_positions != NULL)
+			g_guiLibAllocator->deallocate(const_cast<uint16_t *>(desc->m_positions));
+	}
+}
+
+/* 0x81133e90 */
+__attribute__((noinline)) void *wpGuiAllocTempUniform(void *ctx, unsigned int words)
+{
+	struct WpGuiRenderScratch {
+		uint32_t m_header[6];
+		uint32_t *m_cursor;
+	};
+	WpGuiRenderScratch *scratch = static_cast<WpGuiRenderScratch *>(ctx);
+	uint32_t *ptr = scratch->m_cursor;
+	scratch->m_cursor = ptr + words;
+	return ptr;
+}
+
+/* 0x811366b2 */
+__attribute__((noinline)) const void *wpGuiGetShaderArrayParam(
+	const void *program, int paramGroup, int index)
+{
+	struct WpGuiShaderParamArrays {
+		uint32_t m_header[0x90 / 4];
+		const void *const *m_groups[8];
+	};
+	struct WpGuiShaderHandle {
+		uint32_t m_tag;
+		const WpGuiShaderParamArrays *m_params;
+	};
+	const WpGuiShaderHandle *handle = static_cast<const WpGuiShaderHandle *>(program);
+	return handle->m_params->m_groups[paramGroup][index];
+}
+
+/* 0x811382cc */
+__attribute__((noinline)) void wpGuiDrawIndexedMesh(void *meshPtr, SceGxmContext *ctx)
+{
+	WpGuiVtxBuildDesc *desc = static_cast<WpGuiVtxBuildDesc *>(meshPtr);
+	const int16_t *cursor = reinterpret_cast<const int16_t *>(desc->m_indexData);
+	int batchCount = cursor[0];
+	cursor += 2;
+	for (int i = 0; i < batchCount; ++i) {
+		uint16_t header = static_cast<uint16_t>(*cursor++);
+		SceGxmPrimitiveType primType = g_guiPrimitiveTypes[(header >> 8) & 0xFFu];
+		unsigned int indexCount = header & 0xFFu;
+		if (primType == SCE_GXM_PRIMITIVE_LINES) {
+			sceGxmSetFrontPolygonMode(ctx, SCE_GXM_POLYGON_MODE_LINE);
+			for (unsigned int j = 1u; j < indexCount; ++j) {
+				sceGxmDraw(ctx, SCE_GXM_PRIMITIVE_LINES, SCE_GXM_INDEX_FORMAT_U16,
+					   cursor, 2u);
+				++cursor;
+			}
+			++cursor;
+		} else {
+			sceGxmSetFrontPolygonMode(ctx, SCE_GXM_POLYGON_MODE_TRIANGLE_FILL);
+			sceGxmDraw(ctx, primType, SCE_GXM_INDEX_FORMAT_U16, cursor, indexCount);
+			cursor += indexCount;
+		}
+	}
+}
+
+/* 0x81138864 */
+__attribute__((noinline)) void wpGuiDrawIndexedStream(void *vtxDesc, SceGxmContext *ctx)
+{
+	WpGuiVtxBuildDesc *desc = static_cast<WpGuiVtxBuildDesc *>(vtxDesc);
+	sceGxmSetVertexStream(ctx, 0u, desc->m_primaryBuf->m_data);
+	wpGuiDrawIndexedMesh(desc, ctx);
+}
+
+/* 0x81128354 */
+__attribute__((noinline)) void wpGuiApplyLightUniforms(
+	void *nodePtr, void *program, void *uniformBuf)
+{
+	struct WpGuiLightNode {
+		uint32_t m_header[0x38 / 4];
+		float m_pos[4];              /* 0x38 */
+		uint32_t m_mid[0x2E8 / 4];
+		float32x4_t m_colorA;        /* 0x330 */
+		float32x4_t m_colorB;        /* 0x340 */
+		float m_intensity;           /* 0x350 */
+		float m_atten[3];            /* 0x354 */
+		float m_attenW;              /* 0x360 */
+		uint32_t m_attenTail[2];
+		float m_innerCos;            /* 0x36C */
+		float m_outerCos;            /* 0x370 */
+		uint32_t m_coneTail[3];
+		float m_dir[4];              /* 0x380 */
+	};
+	const uint8_t *nodeBytes = static_cast<const uint8_t *>(nodePtr);
+	const WpGuiLightNode *mainLight =
+		*reinterpret_cast<const WpGuiLightNode *const *>(nodeBytes + 0x424);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(program, 6)),
+			      0u, 3u, mainLight->m_dir);
+	float32x4_t scaled = vmulq_n_f32(mainLight->m_colorA, mainLight->m_intensity);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(program, 7)),
+			      0u, 3u, reinterpret_cast<const float *>(&scaled));
+	scaled = vmulq_n_f32(mainLight->m_colorB, mainLight->m_intensity);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(program, 8)),
+			      0u, 3u, reinterpret_cast<const float *>(&scaled));
+
+	const WpGuiLightNode *const *slot =
+		reinterpret_cast<const WpGuiLightNode *const *>(nodeBytes + 0x428);
+	int idx = 0;
+	while (*slot != NULL) {
+		const WpGuiLightNode *light = *slot++;
+		scaled = vmulq_n_f32(light->m_colorA, light->m_intensity);
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 2, idx)),
+				      0u, 3u, reinterpret_cast<const float *>(&scaled));
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 0, idx)),
+				      0u, 3u, light->m_pos);
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 1, idx)),
+				      0u, 3u, light->m_dir);
+		float inner = light->m_innerCos;
+		float outer = light->m_outerCos;
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 3, idx)),
+				      0u, 1u, &inner);
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 4, idx)),
+				      0u, 1u, &outer);
+		float atten[4] = { light->m_atten[0], light->m_atten[1],
+				   light->m_atten[2], light->m_attenW };
+		sceGxmSetUniformDataF(uniformBuf,
+				      static_cast<const SceGxmProgramParameter *>(
+					      wpGuiGetShaderArrayParam(program, 5, idx)),
+				      0u, 4u, atten);
+		++idx;
+	}
+}
 
 void *g_guiOpaqueQueue[1024];
 void *g_guiTransQueue[1024];
@@ -1793,6 +1973,41 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 	float m_colorVec2[4];        /* 0x460 */
 	float m_colorVec3[4];        /* 0x470 */
 	uint8_t m_drawableTail;      /* 0x480 */
+
+	__attribute__((noinline)) void initBounds(
+		const float32x4_t *minVec, const float32x4_t *maxVec)
+	{
+		wpGuiNodeBoundsInit(reinterpret_cast<float32x4_t *>(m_boundsBox), minVec, maxVec);
+		float32x4_t center = vmulq_f32(vaddq_f32(*minVec, *maxVec), vdupq_n_f32(0.5f));
+		float32x4_t halfExt = vsubq_f32(*maxVec, center);
+		float hx = vgetq_lane_f32(halfExt, 0);
+		float hy = vgetq_lane_f32(halfExt, 1);
+		float hz = vgetq_lane_f32(halfExt, 2);
+		float lenSq = hx * hx + hy * hy + hz * hz;
+		float rad = (lenSq > 0.0f) ? sqrtf(lenSq) : 0.0f;
+		vst1q_f32(m_boundsSphere, center);
+		m_boundsSphere[3] = rad;
+	}
+
+	__attribute__((noinline)) void copyFromNode(const WpGuiDrawableNode *src)
+	{
+		m_vtxArr = src->m_vtxArr;
+		m_vtxCur = src->m_vtxCur;
+		m_boundsBox = src->m_boundsBox;
+		m_quadCount = src->m_quadCount;
+		m_boundsSphere = src->m_boundsSphere;
+		m_pivotVec = src->m_pivotVec;
+		if (src->m_materialData != NULL) {
+			float *copy = static_cast<float *>(
+				bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
+			m_materialData = copy;
+			vst1q_f32(copy, vld1q_f32(static_cast<const float *>(src->m_materialData)));
+		}
+		memcpy(m_uvBasis0, src->m_uvBasis0, sizeof(m_uvBasis0) * 4u);
+		memcpy(m_nodeBounds, src->m_nodeBounds, sizeof(m_nodeBounds));
+		memcpy(m_drawableRes3, src->m_drawableRes3, sizeof(m_drawableRes3));
+		m_drawableRes4 = src->m_drawableRes4;
+	}
 
 	__attribute__((noinline)) WpGuiDrawableNode()
 	{
@@ -1896,7 +2111,7 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 			m_drawId = static_cast<uint16_t>(srcIdx);
 			const uint8_t *panelBytes = reinterpret_cast<const uint8_t *>(m_ownerPanel);
 			void *const *nodes = *reinterpret_cast<void *const *const *>(panelBytes + 0x170);
-			wpGuiDrawableCopyFromNode(this, nodes[srcIdx]);
+			copyFromNode(static_cast<const WpGuiDrawableNode *>(nodes[srcIdx]));
 			return;
 		}
 		if (m_charFlags != 5u && (m_geomType & 9u) == 0u)
@@ -1906,7 +2121,7 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 		m_boundsSphere = static_cast<float *>(bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
 		float32x4_t minVec = { reader->readF32(), reader->readF32(), reader->readF32(), 0.0f };
 		float32x4_t maxVec = { reader->readF32(), reader->readF32(), reader->readF32(), 0.0f };
-		wpGuiDrawableInitBounds(this, &minVec, &maxVec);
+		initBounds(&minVec, &maxVec);
 
 		uint16_t lodCount = reader->readU16();
 		reader->m_cursor += 2;
