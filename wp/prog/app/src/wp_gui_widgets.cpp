@@ -1,8 +1,12 @@
 #include "wp_gui_widgets.h"
 #include "wp_gui_audio.h"
+#include "chara.h"
+#include "sh_heap.h"
 
+#include <kernel.h>
 #include <shutter_sound.h>
 #include <stddef.h>
+#include <string.h>
 
 extern void wpSceneSetBgNodeA(void *parent, WpGuiNode *node);
 extern void wpSceneSetBgNodeB(void *parent, WpGuiNode *node);
@@ -380,4 +384,79 @@ int wpGuiTableLookup(const WpGuiTableEntry *const *table, int offset, int index)
 		return -1;
 	const uint8_t *base = reinterpret_cast<const uint8_t *>((*table)->m_base);
 	return *reinterpret_cast<const int *>(base + offset + index * 4 + 4);
+}
+
+struct WpGuiHeap {
+	void *m_vptr;
+	int m_heapIndex;
+	SceUID m_memBlockId;
+	void *m_base;
+	ShHeap m_heap;
+};
+
+int wpGuiHeapInit(WpGuiHeap *heap, SceSize size, int heapIndex, const char *name)
+{
+	heap->m_heapIndex = heapIndex;
+	void *base;
+	if (heapIndex < 0) {
+		SceUID uid = sceKernelAllocMemBlock(
+			name, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, NULL);
+		heap->m_memBlockId = uid;
+		sceKernelGetMemBlockBase(uid, &heap->m_base);
+		memset(heap->m_base, 0, size);
+		base = heap->m_base;
+	} else {
+		base = wpCharaAllocAlignedByHeapIndex(0x10u, size, heapIndex);
+		heap->m_base = base;
+	}
+	return heap->m_heap.initialize(
+		base, static_cast<uint8_t *>(base) + size, name, true);
+}
+
+void wpGuiHeapDestroy(WpGuiHeap *heap)
+{
+	void *base = heap->m_base;
+	if (base != NULL) {
+		heap->m_heap.resetState();
+		if (heap->m_heapIndex < 0)
+			sceKernelFreeMemBlock(heap->m_memBlockId);
+		else
+			wpCharaFreeObject(base, base);
+	}
+}
+
+struct WpGuiBpmLoader {
+	void *findResource(const char *path, int *outSize);
+	void releaseResource(void *ptr);
+};
+
+extern void *wpBpmFindResource(const char *path, int *outSize);
+extern void wpBpmReleaseResource(void *ptr);
+
+void *WpGuiBpmLoader::findResource(const char *path, int *outSize)
+{
+	return wpBpmFindResource(path, outSize);
+}
+
+void WpGuiBpmLoader::releaseResource(void *ptr)
+{
+	wpBpmReleaseResource(ptr);
+}
+
+struct WpGuiClearableState {
+	uint8_t m_data[0x120];
+	uint32_t m_count;
+	uint32_t m_capacity;
+	uint32_t m_flags;
+
+	WpGuiClearableState *reset();
+};
+
+WpGuiClearableState *WpGuiClearableState::reset()
+{
+	m_count = 0;
+	m_flags = 0;
+	m_capacity = 0;
+	memset(m_data, 0, sizeof(m_data));
+	return this;
 }

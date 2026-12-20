@@ -1,5 +1,6 @@
 #include "chara.h"
 #include "render_queue.h"
+#include "snd_sys.h"
 #include "wp_camera.h"
 
 #include <arm_neon.h>
@@ -1514,4 +1515,21 @@ int wpCharaMotApplyFrame(void *object, unsigned int frame)
 	wpCharaMotUpdate(ctrl, 0.0f);
 	ctrl->m_active = 0;
 	return 1;
+}
+
+extern SndSys g_charaSndSysStorage;
+
+int wpCharaReloadSoundBank(int *handle, const char *path)
+{
+	wpCharaSetBasePathStorages("sound/", "");
+	if (*handle != -1) {
+		g_charaSndSysStorage.releaseResource(4);
+		*handle = -1;
+	}
+	return g_charaSndSysStorage.loadResource(path, 4);
+}
+
+void wpCharaRenderDispatch(CharaObject *obj, int variant)
+{
+	obj->render(variant);
 }

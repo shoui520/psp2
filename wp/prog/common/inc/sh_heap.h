@@ -33,6 +33,17 @@ public:
 	void free(void *&ptr);
 	unsigned int getUsedSize();
 	static ShHeap *getMyHeap(void *ptr);
+	void resetState()
+	{
+		mName[0] = '\0';
+		mCurrentBlock = NULL;
+		mLastBlock = NULL;
+		mFirstBlock = NULL;
+		mUsedSize = 0;
+		mTotalSize = 0;
+		mAllocCount = 0;
+		mHeapId = -1;
+	}
 
 private:
 	friend void *operator new(unsigned int size);

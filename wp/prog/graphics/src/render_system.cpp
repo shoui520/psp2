@@ -122,7 +122,7 @@ void RenderSystem::add_gauge(WpModelPose *instance)
 	m_gauges.push_back(instance);
 }
 
-void RenderSystem::remove_gauge(WpModelPose *instance)
+__attribute__((noinline)) void RenderSystem::remove_gauge(WpModelPose *instance)
 {
 	std::vector<WpModelPose *>::iterator it =
 		std::find(m_gauges.begin(), m_gauges.end(), instance);
@@ -995,34 +995,91 @@ void **wpFreeOwnedPtrB(void **ptr)
 	return ptr;
 }
 
-struct WpQuadDrawState {
-	void *m_owner;
-	void *m_target;
-	unsigned int m_flags;
-	WpShaderParams m_shaderParams;
-	sce::Vectormath::Simd::Aos::Vector4 m_viewSize;
-	uint32_t m_mode;
-	uint32_t m_stateA;
-	uint32_t m_stateB;
-	uint32_t m_stateC;
-	uint32_t m_stateD;
-	uint32_t m_stateE;
-	uint8_t m_dirty;
+struct WpQuadItem {
+	WpModelPose *m_pose;
+	void *m_skeleton;
+	uint8_t m_subState[0x38];
+	void *m_bufA;
+	void *m_bufB;
+	uint8_t m_poseState[0x38];
+	sce::Vectormath::Simd::Aos::Vector4 m_translation;
 
-	WpQuadDrawState(void *owner, void *target);
+	~WpQuadItem()
+	{
+		WpModelPose::release(m_pose);
+		m_pose = NULL;
+		wpFreeOwnedPtrA(&m_bufA);
+		wpFreeOwnedPtrB(&m_bufB);
+	}
 };
 
-WpQuadDrawState::WpQuadDrawState(void *owner, void *target)
-	: m_owner(owner)
+struct WpQuadDrawState {
+	RenderSystem *m_renderSystem;
+	void *m_target;
+	WpCharaUvOffsetParam *m_uvOffset;
+	WpShaderParams m_shaderParams;
+	sce::Vectormath::Simd::Aos::Vector4 m_viewSize;
+	std::vector<WpQuadItem *> m_items;
+	float m_time;
+	float m_duration;
+	uint8_t m_finished;
+
+	WpQuadDrawState(RenderSystem *renderSystem, void *target);
+	~WpQuadDrawState();
+	void render(GxmCmdBuffer *buffer);
+};
+
+WpQuadDrawState::WpQuadDrawState(RenderSystem *renderSystem, void *target)
+	: m_renderSystem(renderSystem)
 	, m_target(target)
-	, m_flags(0)
+	, m_uvOffset(NULL)
 	, m_shaderParams()
 {
 	m_viewSize = sce::Vectormath::Simd::Aos::Vector4(960.0f, 544.0f, 720.0f, 240.0f);
-	m_stateA = 0;
-	m_stateB = 0;
-	m_stateC = 0;
-	m_stateD = 0;
-	m_stateE = 0;
-	m_dirty = 0;
+	m_time = 0.0f;
+	m_duration = 0.0f;
+	m_finished = 0;
+}
+
+WpQuadDrawState::~WpQuadDrawState()
+{
+	delete m_uvOffset;
+	m_uvOffset = NULL;
+	for (std::vector<WpQuadItem *>::iterator it = m_items.begin(); it != m_items.end(); ++it) {
+		m_renderSystem->remove_gauge((*it)->m_pose);
+		delete *it;
+	}
+	m_items.clear();
+}
+
+void WpQuadDrawState::render(GxmCmdBuffer *buffer)
+{
+	if (m_uvOffset != NULL) {
+		for (std::vector<WpQuadItem *>::iterator it = m_items.begin();
+		     it != m_items.end(); ++it) {
+			wpCharaMaterialSetUvOffset(m_uvOffset, buffer, (*it)->m_pose);
+		}
+	}
+	void *rawHalfSize = NULL;
+	if (wpAllocCmdData(&buffer->m_third, 16u, 15u, &rawHalfSize)) {
+		sce::Vectormath::Simd::Aos::Vector4 *halfSize =
+			static_cast<sce::Vectormath::Simd::Aos::Vector4 *>(rawHalfSize);
+		*halfSize = m_viewSize * 0.5f;
+	}
+	m_shaderParams.setFragmentScalar(5u,
+					 static_cast<unsigned int>(reinterpret_cast<uintptr_t>(rawHalfSize)),
+					 16u);
+	for (std::vector<WpQuadItem *>::iterator it = m_items.begin();
+	     it != m_items.end(); ++it) {
+		WpQuadItem *item = *it;
+		sce::Vectormath::Simd::Aos::Matrix4 world =
+			sce::Vectormath::Simd::Aos::Matrix4::identity();
+		world.setCol3(sce::Vectormath::Simd::Aos::Vector4(
+			item->m_translation.getX(),
+			item->m_translation.getY(),
+			item->m_translation.getZ(),
+			1.0f));
+		*reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(item->m_pose) = world;
+		wpModelPoseApplyWorldMatrices(item->m_pose, NULL);
+	}
 }
