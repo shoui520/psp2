@@ -5634,7 +5634,216 @@ __attribute__((noinline)) void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inn
 	queue->m_slots = NULL;
 }
 
-extern WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animData);
+/* 0x811321da */
+__attribute__((noinline))
+int wpGuiNodeFindAnimHashIdx(const void *nodePtr, uint32_t hash)
+{
+	const uint8_t *base = static_cast<const uint8_t *>(nodePtr);
+	const WpGuiAnimHashBucket *bucket = *reinterpret_cast<const WpGuiAnimHashBucket *const *>(
+		base + 0x8C + (hash & 0x1Fu) * 4u);
+	if (bucket == NULL)
+		return -1;
+	const WpGuiAnimHashNode *cur = bucket->m_head;
+	if (cur == NULL)
+		return -1;
+	const uint8_t *entries = *reinterpret_cast<const uint8_t *const *>(base + 0x180);
+	while (cur != NULL) {
+		int16_t idx = static_cast<int16_t>(cur->m_index);
+		uint32_t entryHash = *reinterpret_cast<const uint32_t *>(entries + idx * 136 + 8);
+		if (entryHash == hash)
+			return idx;
+		cur = cur->m_next;
+	}
+	return -1;
+}
+
+/* 0x8113214e */
+__attribute__((noinline))
+int wpGuiNodeFindChildHashIdx(const void *nodePtr, uint32_t hash)
+{
+	const uint8_t *base = static_cast<const uint8_t *>(nodePtr);
+	const WpGuiAnimHashBucket *bucket = *reinterpret_cast<const WpGuiAnimHashBucket *const *>(
+		base + 0xC + (hash & 0x1Fu) * 4u);
+	if (bucket == NULL)
+		return -1;
+	const WpGuiAnimHashNode *cur = bucket->m_head;
+	if (cur == NULL)
+		return -1;
+	const uint8_t *const *children = *reinterpret_cast<const uint8_t *const *const *>(
+		base + 0x170);
+	while (cur != NULL) {
+		int16_t idx = static_cast<int16_t>(cur->m_index);
+		uint32_t childHash = *reinterpret_cast<const uint32_t *>(children[idx] + 0x270);
+		if (childHash == hash)
+			return idx;
+		cur = cur->m_next;
+	}
+	return -1;
+}
+
+struct WpGuiAnimTrackSlot {
+	int m_nodeIdx;              /* 0x00 */
+	uint8_t *m_node;            /* 0x04 */
+	const uint8_t *m_desc;      /* 0x08 */
+	void *m_channelStates;      /* 0x0C */
+	void *m_player;             /* 0x10 */
+	float m_weight;             /* 0x14 */
+	uint32_t m_vtblA;           /* 0x18 */
+	uint32_t m_reservedA;       /* 0x1C */
+	uint32_t m_transformA[8];   /* 0x20 */
+	uint32_t m_transformB[4];   /* 0x40 */
+	uint32_t m_vtblB;           /* 0x50 */
+	uint32_t m_reservedB;       /* 0x54 */
+	uint32_t m_transformC[8];   /* 0x58 */
+	uint8_t m_flag;             /* 0x78 */
+	uint8_t m_alignBytes[7];    /* 0x79 */
+	void *m_curveBufs;          /* 0x80 */
+	uint8_t m_dirty;            /* 0x84 */
+	uint8_t m_alignTail[3];     /* 0x85 */
+};
+
+extern void *bxVFontPoolAllocRaw(unsigned int size, void *alloc);
+extern void *bxVFontPoolAlloc(unsigned int size, void *alloc);
+extern void wpGuiAnimSetFrame(WpGuiAnimPlayer *player, int frame);
+
+/* 0x81125654 */
+__attribute__((noinline))
+void wpGuiAnimTrackInit(WpGuiAnimTrackSlot *slot, uint8_t *node, void *player, const uint8_t *desc)
+{
+	slot->m_node = node;
+	slot->m_player = player;
+	slot->m_desc = desc;
+	slot->m_dirty = 0;
+	if (node != NULL) {
+		slot->m_nodeIdx = *reinterpret_cast<const uint16_t *>(node + 0x268);
+		*reinterpret_cast<const uint8_t **>(node + 0x28C) = desc;
+	} else {
+		slot->m_nodeIdx = -1;
+	}
+	int16_t channelCount = *reinterpret_cast<const int16_t *>(desc + 0xC8);
+	if (channelCount > 0) {
+		slot->m_channelStates = bxVFontPoolAlloc(
+			static_cast<unsigned int>(channelCount) * 112u, g_guiLibAllocator);
+		const uint8_t *channels = *reinterpret_cast<const uint8_t *const *>(desc + 4);
+		int hasCurve = 0;
+		for (int i = 0; i < channelCount; ++i) {
+			uint8_t type = channels[i * 12 + 10];
+			if (type == 3u)
+				*reinterpret_cast<uint16_t *>(slot->m_node + 0x29C) |= 2u;
+			else if (type == 16u)
+				hasCurve = 1;
+		}
+		if (hasCurve != 0) {
+			uint32_t *bufs = static_cast<uint32_t *>(bxVFontPoolAlloc(
+				static_cast<unsigned int>(channelCount) * 8u, g_guiLibAllocator));
+			slot->m_curveBufs = bufs;
+			for (int i = 0; i < channelCount; ++i) {
+				bufs[i * 2] = 0u;
+				bufs[i * 2 + 1] = 0u;
+			}
+		} else {
+			slot->m_curveBufs = NULL;
+		}
+	} else {
+		slot->m_channelStates = NULL;
+		slot->m_curveBufs = NULL;
+	}
+	memcpy(slot->m_transformA, desc + 0x10, 32u);
+	memcpy(slot->m_transformB, desc + 0x30, 16u);
+	memcpy(slot->m_transformC, desc + 0x48, 32u);
+	uint16_t flags = *reinterpret_cast<const uint16_t *>(desc + 0xCA);
+	slot->m_flag = ((flags & 0x4000u) != 0u) ? 1u : 0u;
+	slot->m_weight = 1.0f;
+}
+
+/* 0x811257a0 */
+__attribute__((noinline))
+void wpGuiAnimPlayerInit(void *playerPtr, WpGuiNode *node, WpGuiNode *animData)
+{
+	uint8_t *player = static_cast<uint8_t *>(playerPtr);
+	const uint8_t *data = reinterpret_cast<const uint8_t *>(animData);
+	*reinterpret_cast<WpGuiNode **>(player + 4) = animData;
+	*reinterpret_cast<WpGuiNode **>(player + 8) = node;
+	*reinterpret_cast<uint16_t *>(player + 12) = *reinterpret_cast<const uint16_t *>(data + 36);
+	*reinterpret_cast<uint32_t *>(player + 16) = *reinterpret_cast<const uint32_t *>(data + 32);
+	*reinterpret_cast<int *>(player + 20) = 0;
+	*reinterpret_cast<int *>(player + 24) = 0x7FFFFFFF;
+	*reinterpret_cast<int *>(player + 40) = 0x7FFFFFFF;
+	uint32_t *extra = static_cast<uint32_t *>(bxVFontPoolAllocRaw(0x288u, g_guiLibAllocator));
+	if (extra != NULL) {
+		extra[0] = 0u;
+		extra[1] = 0u;
+	}
+	*reinterpret_cast<uint32_t **>(player + 60) = extra;
+	*reinterpret_cast<int *>(player + 28) = 1;
+	*reinterpret_cast<int *>(player + 32) = 0;
+	*reinterpret_cast<int *>(player + 36) = 4800;
+
+	int16_t hashCount = *reinterpret_cast<const int16_t *>(data + 40);
+	if (hashCount != 0) {
+		int *indices = static_cast<int *>(bxVFontPoolAlloc(
+			static_cast<unsigned int>(hashCount) * 4u, g_guiLibAllocator));
+		*reinterpret_cast<int **>(player + 56) = indices;
+		const uint32_t *hashes = *reinterpret_cast<const uint32_t *const *>(data + 44);
+		for (int i = 0; i < hashCount; ++i)
+			indices[i] = wpGuiNodeFindAnimHashIdx(node, hashes[i]);
+	} else {
+		*reinterpret_cast<int **>(player + 56) = NULL;
+	}
+
+	int16_t trackCount = *reinterpret_cast<const int16_t *>(data + 38);
+	*reinterpret_cast<int16_t *>(player + 48) = trackCount;
+	uint32_t *raw = static_cast<uint32_t *>(bxVFontPoolAlloc(
+		static_cast<unsigned int>(trackCount) * sizeof(WpGuiAnimTrackSlot) + 8u,
+		g_guiLibAllocator));
+	WpGuiAnimTrackSlot *tracks = NULL;
+	if (raw != NULL) {
+		raw[0] = sizeof(WpGuiAnimTrackSlot);
+		raw[1] = static_cast<uint32_t>(trackCount);
+		tracks = reinterpret_cast<WpGuiAnimTrackSlot *>(raw + 2);
+		for (int i = 0; i < trackCount; ++i)
+			tracks[i].m_flag = 0u;
+	}
+	*reinterpret_cast<WpGuiAnimTrackSlot **>(player + 52) = tracks;
+
+	const uint8_t *descs = *reinterpret_cast<const uint8_t *const *>(data + 28);
+	uint8_t *const *children = *reinterpret_cast<uint8_t *const *const *>(
+		reinterpret_cast<const uint8_t *>(node) + 0x170);
+	for (int i = 0; i < trackCount; ++i) {
+		const uint8_t *desc = descs + i * 208;
+		uint32_t targetHash = *reinterpret_cast<const uint32_t *>(desc + 196);
+		uint8_t *targetNode = NULL;
+		if (targetHash != 0u) {
+			int childIdx = wpGuiNodeFindChildHashIdx(node, targetHash);
+			if (childIdx >= 0)
+				targetNode = children[childIdx];
+		}
+		wpGuiAnimTrackInit(&tracks[i], targetNode, playerPtr, desc);
+	}
+
+	void *linkMem = wpGuiAllocGfxObj(sizeof(WpGuiNodeRefLink));
+	WpGuiNodeRefLink *link = (linkMem != NULL) ? new (linkMem) WpGuiNodeRefLink() : NULL;
+	link->m_node = static_cast<WpGuiNode *>(playerPtr);
+	link->m_prev = reinterpret_cast<WpGuiNodeRefLink *>(
+		reinterpret_cast<uint8_t *>(node) + 0x188);
+	WpGuiNodeRefLink **slotListHead = reinterpret_cast<WpGuiNodeRefLink **>(
+		reinterpret_cast<uint8_t *>(node) + 0x190);
+	link->m_next = *slotListHead;
+	if (*slotListHead != NULL)
+		(*slotListHead)->m_prev = link;
+	*slotListHead = link;
+	wpGuiNodeAnimReset(node);
+	wpGuiAnimSetFrame(static_cast<WpGuiAnimPlayer *>(playerPtr), 0);
+}
+
+/* 0x811259a6 */
+__attribute__((noinline))
+WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animData)
+{
+	WpGuiAnimPlayer *player = static_cast<WpGuiAnimPlayer *>(mem);
+	wpGuiAnimPlayerInit(player, node, animData);
+	return player;
+}
 extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *player, int duration, uint8_t flag,
 			       float speed, WpGuiAnimPlayer *prev);
 
