@@ -384,13 +384,14 @@ int RequestFolderListUpdate::SelectAccountUnreadSum(SqliteDatabase *db, int acco
 	if (rs->Next(&ret)) {
 		IbisAutoPtr<IbisInteger> sumVal(rs->GetInt(0, &ret));
 		*outUnreadCount = sumVal->value;
+	} else {
 		stmt->Close();
 		db->Unlock();
-		return 0;
+		return ret;
 	}
 	stmt->Close();
 	db->Unlock();
-	return ret;
+	return 0;
 }
 
 void RequestFolderListUpdate::InsertFolder(SqliteDatabase *db, EmailFolder *folder, int *outErr)
@@ -1259,11 +1260,15 @@ void RequestFolderListUpdate::EnsureSpecialEntryIncluded(
 				if (slot != *firstProtectedIdx && slot != *secondProtectedIdx &&
 				    slot != *thirdProtectedIdx &&
 				    (fallbackIdx == NULL || slot != *fallbackIdx) &&
-				    (firstFallbackIdx == NULL || slot != *firstFallbackIdx) &&
-				    (secondFallbackIdx == NULL || slot != *secondFallbackIdx)) {
-					ReplaceEntryAt(slot, metaList, entries, primaryEntry);
-					*primaryIdx = slot;
-					return;
+				    (firstFallbackIdx == NULL || slot != *firstFallbackIdx)) {
+					bool ok = true;
+					if (secondFallbackIdx != NULL)
+						ok = (slot != *secondFallbackIdx);
+					if (ok) {
+						ReplaceEntryAt(slot, metaList, entries, primaryEntry);
+						*primaryIdx = slot;
+						return;
+					}
 				}
 			}
 		}

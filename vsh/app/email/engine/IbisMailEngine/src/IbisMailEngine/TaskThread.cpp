@@ -511,8 +511,9 @@ int TaskThread::LoadMessageParts(SqliteDatabase *db, int accountId, int folderId
 				 IbisPointerVector<EmailMessagePart> *outParts)
 {
 	db->Lock();
+	int ret = 0;
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
-	int ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageParts(1));
+	ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageParts(1));
 	if (ret < 0) {
 		db->Unlock();
 		return ret;
