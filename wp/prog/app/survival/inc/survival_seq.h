@@ -15,15 +15,38 @@ class CSurvivalSeq;
 class WpMenuDigitBank;
 
 struct CSurvivalTask {
+	CSurvivalTask();
 	virtual ~CSurvivalTask() {}
-	virtual void onAdded() = 0;
+	virtual void onAdded() {}
 	virtual void drawMain() = 0;
-	virtual void drawPassA(int pass) = 0;
-	virtual void drawPassB(int pass) = 0;
+	virtual void drawPassA(int pass) { (void)pass; }
+	virtual void drawPassB(int pass) { (void)pass; }
 	virtual void update(float dt) = 0;
 
 	uint32_t m_flags;
 };
+
+struct CSurvivalTargetRect {
+	uint32_t m_state;
+	float m_x;
+	float m_y;
+	float m_w;
+	float m_h;
+};
+
+struct CSurvivalPictomanAnimInfo {
+	uint32_t m_id;
+	const char *m_name;
+	float m_blendTime;
+	uint8_t m_looping;
+	uint8_t m_blockScore;
+	uint8_t m_allowChain;
+	uint8_t m_reserved;
+};
+
+extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
+extern const float g_survivalBoundWidth;
+extern float32x4_t g_survivalGravity;
 
 struct CSurvivalDualList {
 	CSurvivalDualList();
@@ -60,7 +83,11 @@ struct CSurvivalPictoman {
 	WpModelPose *m_mainPose;
 	WpModelPose *m_shadowPoseA;
 	WpModelPose *m_shadowPoseB;
-	uint32_t m_reservedB[100];
+	uint32_t m_reservedB[98];
+	uint8_t m_stateByte;
+	uint8_t m_damaged;
+	uint8_t m_stateAlign[2];
+	int m_animId;
 };
 
 /* Welcome Park "Digit Space" / "Bounce" (survival / bb_app) minigame scene (0x7E8 bytes). */
@@ -118,4 +145,52 @@ public:
 	void *m_starHolder;
 	void *m_stageObj;
 	CSurvivalHintIcons *m_hintIcons;
+};
+
+struct CSurvivalBall : public CSurvivalTask {
+	CSurvivalBall(CSurvivalSeq *seq, WpModelPose *mainPose, WpModelPose *shadowPose,
+		      WpModelPose *wallShadowPose, float32x4_t pos, float32x4_t vel,
+		      float radius, uint32_t color);
+	virtual ~CSurvivalBall()
+	{
+		if (m_mainPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_mainPose);
+			m_seq->m_lightMain.remove_instance(m_mainPose);
+			WpModelPose::release(m_mainPose);
+			m_mainPose = NULL;
+		}
+		if (m_shadowPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_shadowPose);
+			WpModelPose::release(m_shadowPose);
+			m_shadowPose = NULL;
+		}
+		if (m_wallShadowPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_wallShadowPose);
+			WpModelPose::release(m_wallShadowPose);
+			m_wallShadowPose = NULL;
+		}
+	}
+	virtual void onAdded();
+	virtual void drawMain();
+	virtual void drawPassA(int pass);
+	virtual void update(float dt);
+
+	CSurvivalSeq *m_seq;
+	CSurvivalTargetRect *m_target;
+	WpModelPose *m_mainPose;
+	WpModelPose *m_shadowPose;
+	WpModelPose *m_wallShadowPose;
+	WpShaderParams m_shaderParamsA;
+	WpShaderParams m_shaderParamsB;
+	float32x4_t m_basis[3];
+	float32x4_t m_pos;
+	float32x4_t m_vel;
+	float m_radius;
+	float m_timeToBound;
+	uint32_t m_color;
+	int16_t m_prevAngle;
+	float m_spinAngle;
+	float m_spinTarget;
+	uint8_t m_scored;
+	const char *m_boundSeName;
 };

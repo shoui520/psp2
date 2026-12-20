@@ -76,8 +76,6 @@ extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
 extern CSlideBoardHolder *wpCharaInitAppObjectSubFields(void *mem, CSlideSeq *seq);
-extern CharaObject *wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, int col, int row,
-					      int kind, bool active, CharaObject *src);
 extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
 				float x, float y, float scale, uint64_t time, int color);
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
@@ -89,7 +87,6 @@ extern void wpCharaSlideClearEffectDestroy(void *obj);
 extern void *wpCharaSlideCreateEffect(void *pool, void *ctx, int kind);
 extern void wpCharaQueueObj(void *obj, int a, int b);
 extern void wpCharaRegisterBoardPiece(void *board, CharaObject *piece);
-extern int wpCharaGetSlidePieceType(unsigned int row, unsigned int col, int mode);
 
 /* 0x8100d05c */
 void CSlidePiece::updateBounce(float x, float y, float size)
@@ -212,7 +209,7 @@ void CSlideSeq::switchState(int mode)
 	wpSlideVectorResize48(m_history);
 	for (unsigned int row = 0; row < 6; row++) {
 		for (unsigned int col = 0; col < 8; col++) {
-			int kind = wpCharaGetSlidePieceType(row, col, mode);
+			int kind = wpSlideGetTileKind(row, col, mode);
 			CharaObject *piece = NULL;
 			if (kind >= 0) {
 				piece = new CharaObject();
@@ -1625,6 +1622,34 @@ static inline WpVec4 slideDirOffset(int dir, float mag)
 		break;
 	}
 	return v;
+}
+
+/* 0x81012df6 */
+__attribute__((noinline)) CharaObject *
+wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, unsigned int row, unsigned int col,
+			  int kind, bool active, CharaObject *src)
+{
+	(void)kind;
+	CharaObject *obj = new CharaObject();
+	obj->initMenuObject(&holder->m_seq->m_camera);
+	int heapId;
+	if (active) {
+		heapId = src->getHeapId();
+	} else {
+		CSlidePuzzleBoard *board =
+			reinterpret_cast<CSlidePuzzleBoard *>(holder->m_seq->m_stage);
+		int tileKind = wpSlideGetTileKind(row, col, 0);
+		heapId = board->m_extraFrames[tileKind].getHeapId();
+	}
+	obj->setHeapHandle(heapId);
+	obj->m_position.x = static_cast<float>(col) * 60.0f - 210.0f;
+	obj->m_position.y = 50.0f;
+	obj->m_position.z = static_cast<float>(row) * 60.0f - 150.0f;
+	obj->m_scaleX = 0.5f;
+	obj->m_scaleY = 0.5f;
+	obj->m_scaleZ = 0.5f;
+	obj->m_initialized = 1;
+	return obj;
 }
 
 /* 0x81012fba */

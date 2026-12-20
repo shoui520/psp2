@@ -1708,6 +1708,33 @@ int sceSndxInstanceSetVolume(int handle, float volume)
 	return ret;
 }
 
+int sceSndxInstanceSetPan(int handle, float pan, float fadeTime)
+{
+	struct {
+		int handle;
+		float pan;
+		float fadeTime;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.pan = pan;
+	args.fadeTime = fadeTime;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[2];
+		cmdArgs[0] = fadeTime;
+		cmdArgs[1] = pan;
+		ret = sndxInstanceCommand(args.handle, 14, cmdArgs, 1, "SetPan");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetPan", "H F F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
 int wpSndxStopSound(int handle, float fadeTime)
 {
 	struct {

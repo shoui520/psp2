@@ -541,6 +541,282 @@ int CSurvivalSeq::render()
 	return 0;
 }
 
+extern "C" {
+int sceSndxInstanceSetPan(int handle, float pan, float fadeTime);
+}
+
+extern void wpCharaDrawShadowPlane(GxmCmdBuffer *cmd, WpModelPose *pose,
+				   WpShaderParams *shaderParams, const float32x4_t *pos,
+				   float farDist, float radius, float scale, float alpha,
+				   const float *lightPos, const float *plane, uint32_t color);
+extern void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
+				 const float32x4_t &pos);
+
+const float g_survivalBoundWidth = 213.3333f;
+float32x4_t g_survivalGravity = { 0.0f, -240.0f, 0.0f, 0.0f };
+
+const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
+	{ 0, NULL, 0.0f, 0, 1, 0, 0 },
+	{ 1, "mm001_run_i", 0.0f, 0, 1, 0, 0 },
+	{ 2, "mm001_run_null_l", 0.3f, 1, 0, 1, 0 },
+	{ 3, "mm001_run_fore2_l", 0.3f, 1, 0, 1, 0 },
+	{ 4, "mm001_run_back_l", 0.3f, 1, 0, 1, 0 },
+	{ 5, "mm001_run_fore_l", 0.3f, 1, 0, 1, 0 },
+	{ 6, "mm001_dam_i", 0.0f, 0, 1, 1, 0 },
+	{ 7, "mm001_dam_l", 0.0f, 1, 1, 0, 0 },
+	{ 8, "mm001_dam_o", 0.0f, 0, 1, 0, 0 },
+	{ 9, "mm001_jump_i", 0.0f, 0, 0, 1, 0 },
+	{ 10, "mm001_jump_l", 0.0f, 0, 0, 1, 0 },
+	{ 11, "mm001_jump_o", 0.0f, 0, 0, 1, 0 },
+	{ 12, "mm001_run_null_l", 0.3f, 1, 1, 0, 0 },
+};
+
+/* 0x8104a452 */
+__attribute__((noinline)) CSurvivalTask::CSurvivalTask()
+{
+	m_flags |= 7u;
+}
+
+/* 0x8101eac0 */
+CSurvivalBall::CSurvivalBall(CSurvivalSeq *seq, WpModelPose *mainPose, WpModelPose *shadowPose,
+			     WpModelPose *wallShadowPose, float32x4_t pos, float32x4_t vel,
+			     float radius, uint32_t color)
+	: m_seq(seq)
+	, m_target(reinterpret_cast<CSurvivalTargetRect *>(&seq->m_stageState))
+	, m_mainPose(mainPose)
+	, m_shadowPose(shadowPose)
+	, m_wallShadowPose(wallShadowPose)
+	, m_color(color)
+{
+	float32x4_t row0 = { 1.0f, 0.0f, 0.0f, 0.0f };
+	float32x4_t row1 = { 0.0f, 1.0f, 0.0f, 0.0f };
+	float32x4_t row2 = { 0.0f, 0.0f, 1.0f, 0.0f };
+	m_basis[0] = row0;
+	m_basis[1] = row1;
+	m_basis[2] = row2;
+	m_pos = pos;
+	m_vel = vel;
+	m_radius = radius;
+	m_timeToBound = 0.0f;
+	m_prevAngle = wpDegToFixedAngle(90.0f);
+	m_spinAngle = 0.0f;
+	m_spinTarget = 0.0f;
+	m_scored = 0;
+	m_boundSeName = NULL;
+
+	float gy = vgetq_lane_f32(g_survivalGravity, 1);
+	float vy = vgetq_lane_f32(m_vel, 1);
+	float py = vgetq_lane_f32(m_pos, 1);
+	float disc = vy * vy - (gy * 2.0f) * (py - m_radius);
+	m_timeToBound = (-vy - sqrtf(disc)) / gy;
+
+	if (radius < 12.0f) {
+		m_boundSeName = "BB_BALL_BOUND_HIGH";
+	} else if (radius < 18.0f) {
+		m_boundSeName = "BB_BALL_BOUND_MID";
+	} else {
+		m_boundSeName = "BB_BALL_BOUND";
+	}
+}
+
+/* 0x81020906 */
+void CSurvivalBall::onAdded()
+{
+	if (m_mainPose != NULL) {
+		m_seq->m_lightMain.add_instance(m_mainPose);
+		m_seq->m_renderSys.add_instance(m_mainPose);
+	}
+	const uint8_t *paramA = reinterpret_cast<const uint8_t *>(m_seq->m_effectA) + 8;
+	const uint8_t *paramB = reinterpret_cast<const uint8_t *>(m_seq->m_effectB) + 8;
+	m_shaderParamsA.setVertexVector(0, paramA);
+	m_shaderParamsA.setFragmentVector(5, paramA);
+	m_shaderParamsA.setFragmentVector(6, paramB);
+	m_shaderParamsB.setVertexVector(0, paramA);
+	m_shaderParamsB.setFragmentVector(5, paramA);
+	m_shaderParamsB.setFragmentVector(6, paramB);
+	if (m_shadowPose != NULL) {
+		m_seq->m_renderSys.add_instance(m_shadowPose);
+		m_shadowPose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_shaderParamsA);
+	}
+	if (m_wallShadowPose != NULL) {
+		m_seq->m_renderSys.add_instance(m_wallShadowPose);
+		m_wallShadowPose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_shaderParamsB);
+	}
+}
+
+/* 0x810209be */
+void CSurvivalBall::drawMain()
+{
+	if (m_mainPose == NULL)
+		return;
+	const float32x4_t *src = reinterpret_cast<const float32x4_t *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x368);
+	float32x4_t colX = src[0];
+	float32x4_t colY = src[1];
+	float32x4_t colZ = src[2];
+	float32x4_t outX = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[0]), 0),
+			       colY, vget_low_f32(m_basis[0]), 1),
+		colZ, vget_high_f32(m_basis[0]), 0);
+	float32x4_t outY = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[1]), 0),
+			       colY, vget_low_f32(m_basis[1]), 1),
+		colZ, vget_high_f32(m_basis[1]), 0);
+	float32x4_t outZ = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[2]), 0),
+			       colY, vget_low_f32(m_basis[2]), 1),
+		colZ, vget_high_f32(m_basis[2]), 0);
+	outX = vsetq_lane_f32(0.0f, outX, 3);
+	outY = vsetq_lane_f32(0.0f, outY, 3);
+	outZ = vsetq_lane_f32(0.0f, outZ, 3);
+	float32x4_t posVec = vsetq_lane_f32(1.0f, m_pos, 3);
+	float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_mainPose->m_transform);
+	dst[0] = outX;
+	dst[1] = outY;
+	dst[2] = outZ;
+	dst[3] = posVec;
+}
+
+/* 0x81020a66 */
+void CSurvivalBall::drawPassA(int pass)
+{
+	GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(pass);
+	float scale = m_radius / 10.0f;
+	const float *lightPos = reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x428);
+	if (m_shadowPose != NULL) {
+		float plane[4] = { 0.0f, 0.0f, 1.0f, -19.8f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawShadowPlane(cmd, m_shadowPose, &m_shaderParamsA, &m_pos,
+				       80.0f, m_radius, scale, 0.5f, lp, plane, m_color);
+	}
+	if (m_wallShadowPose != NULL) {
+		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.2f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawShadowPlane(cmd, m_wallShadowPose, &m_shaderParamsB, &m_pos,
+				       80.0f, m_radius, scale, 0.5f, lp, plane, m_color);
+	}
+}
+
+static inline void survivalAddScore(CSurvivalSeq *seq, int delta)
+{
+	CSurvivalPictoman *pm = seq->m_pictoman;
+	if (pm != NULL && g_survivalPictomanAnims[pm->m_animId].m_blockScore == 0 &&
+	    pm->m_damaged == 0) {
+		uint32_t score = seq->m_scoreVal + static_cast<uint32_t>(delta);
+		if (score > 99990u)
+			score = 99990u;
+		seq->m_scoreVal = score;
+		if (score > static_cast<uint32_t>(reinterpret_cast<uintptr_t>(seq->m_digitBank)))
+			seq->m_digitBank = reinterpret_cast<WpMenuDigitBank *>(
+				static_cast<uintptr_t>(score));
+	}
+}
+
+/* 0x810203b8 */
+void CSurvivalBall::update(float dt)
+{
+	float32x4_t grav = g_survivalGravity;
+	float32x4_t half = vdupq_n_f32(0.5f);
+	if (m_timeToBound <= dt) {
+		float dtBefore = m_timeToBound;
+		float32x4_t velMid = vmlaq_n_f32(m_vel, grav, dtBefore);
+		float32x4_t posMid = vmlaq_n_f32(
+			vmlaq_n_f32(m_pos, m_vel, dtBefore),
+			vmulq_n_f32(vmulq_f32(grav, half), dtBefore), dtBefore);
+		velMid = vsetq_lane_f32(-vgetq_lane_f32(velMid, 1), velMid, 1);
+		float dtAfter = dt - dtBefore;
+		float32x4_t velNext = vmlaq_n_f32(velMid, grav, dtAfter);
+		float32x4_t posNext = vmlaq_n_f32(
+			vmlaq_n_f32(posMid, velMid, dtAfter),
+			vmulq_n_f32(vmulq_f32(grav, half), dtAfter), dtAfter);
+		m_vel = velNext;
+		m_pos = posNext;
+
+		float gy = vgetq_lane_f32(grav, 1);
+		float vy = vgetq_lane_f32(velNext, 1);
+		float py = vgetq_lane_f32(posNext, 1);
+		float disc = vy * vy - (gy * 2.0f) * (py - m_radius);
+		m_timeToBound = (-vy - sqrtf(disc)) / gy;
+
+		int handle = g_charaSndSysStorage.playByName(m_boundSeName, 1);
+		float pan = fminf(vgetq_lane_f32(m_pos, 0) / 600.0f, 0.25f);
+		sceSndxInstanceSetPan(handle, pan, 1.0f);
+	} else {
+		m_vel = vmlaq_n_f32(m_vel, grav, dt);
+		m_pos = vmlaq_n_f32(
+			vmlaq_n_f32(m_pos, m_vel, dt),
+			vmulq_n_f32(vmulq_f32(grav, half), dt), dt);
+		m_timeToBound -= dt;
+	}
+
+	float scale = m_radius / 10.0f;
+	float32x4_t basisX = { scale, 0.0f, 0.0f, 0.0f };
+	float32x4_t basisY = { 0.0f, scale, 0.0f, 0.0f };
+	float32x4_t basisZ = { 0.0f, 0.0f, scale, 0.0f };
+	m_basis[0] = basisX;
+	m_basis[1] = basisY;
+	m_basis[2] = basisZ;
+
+	float px = vgetq_lane_f32(m_pos, 0);
+	float py = vgetq_lane_f32(m_pos, 1);
+	if (px + m_radius < g_survivalBoundWidth * -0.7f)
+		m_flags &= ~6u;
+
+	float hitRadius = m_radius * 0.75f;
+	if (m_target->m_state == 1) {
+		float dx = fabsf(px - m_target->m_x);
+		float dy = fabsf(py - m_target->m_y);
+		float hw = m_target->m_w * 0.5f;
+		float hh = m_target->m_h * 0.5f;
+		bool hit;
+		if (dx < hw) {
+			hit = dy < hh + hitRadius;
+		} else if (dy < hh) {
+			hit = dx < hw + hitRadius;
+		} else {
+			float ex = dx - hw;
+			float ey = dy - hh;
+			hit = (ex * ex + ey * ey) < (hitRadius * hitRadius);
+		}
+		if (hit)
+			m_target->m_state = 2;
+	}
+
+	if (m_seq->m_pictoman != NULL) {
+		short ang = wpAtan2FixedAngle(m_target->m_x - px, m_target->m_y - py);
+		short diff = wpFixedAngleDiff(m_prevAngle, ang);
+		float deg = wpFixedAngleToDeg(diff);
+		m_prevAngle = ang;
+		m_spinAngle += deg;
+
+		if (m_spinAngle > m_spinTarget + 405.0f) {
+			m_spinTarget += 360.0f;
+			float base = ((m_radius * m_radius - 100.0f) * 16.0f) / 300.0f + 5.0f;
+			int pts = static_cast<int>(fminf(fmaxf(base, 5.0f), 20.0f) * 3.0f) * 10;
+			if (pts > 0) {
+				float32x4_t targetPos = { m_target->m_x, m_target->m_y, 0.0f, 0.0f };
+				float32x4_t popupPos = vmlaq_n_f32(m_pos, vsubq_f32(targetPos, m_pos), 0.33f);
+				wpCharaAddScorePopup(m_seq, pts, "BB_POINT_GET", 1, popupPos);
+			}
+		} else if (m_spinAngle < m_spinTarget - 45.0f) {
+			m_spinTarget -= 360.0f;
+			float base = ((m_radius * m_radius - 100.0f) * 16.0f) / 300.0f + 5.0f;
+			int pts = static_cast<int>(fminf(fmaxf(base, 5.0f), 20.0f)) * 10;
+			if (pts > 0) {
+				float32x4_t targetPos = { m_target->m_x, m_target->m_y, 0.0f, 0.0f };
+				float32x4_t popupPos = vmlaq_n_f32(m_pos, vsubq_f32(targetPos, m_pos), 0.33f);
+				wpCharaAddScorePopup(m_seq, pts, "BB_POINT_GET", 1, popupPos);
+			}
+		}
+
+		if (m_scored == 0 && (m_spinAngle > 185.0f || m_spinAngle < -185.0f)) {
+			m_scored = 1;
+			survivalAddScore(m_seq, 10);
+		}
+	}
+}
+
 WpAppSceneBase *wpCreateBbSeq(int arg)
 {
 	(void)arg;
