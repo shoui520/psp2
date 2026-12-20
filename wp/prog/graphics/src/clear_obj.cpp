@@ -180,3 +180,40 @@ int ClearObj::reset()
 	m_indexData = NULL;
 	return 0;
 }
+
+int ClearObj::allocVertexData(GxmCmdBuffer *buffer, unsigned int size)
+{
+	m_vertexFormat = 0x0C000000u;
+	GxmCmdBufferPart *part = &buffer->m_second;
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 3u) & ~static_cast<uintptr_t>(3u);
+	if (static_cast<unsigned int>(reinterpret_cast<uint8_t *>(aligned) - part->m_base) + size >
+	    part->m_size) {
+		part->m_cur = reinterpret_cast<uint8_t *>(aligned);
+		int err = part->m_grow(part, size);
+		if (err != 0)
+			return err;
+		aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 3u) & ~static_cast<uintptr_t>(3u);
+	}
+	m_vertexData = reinterpret_cast<float *>(aligned);
+	part->m_cur = reinterpret_cast<uint8_t *>(aligned) + size;
+	return static_cast<int>(aligned);
+}
+
+int ClearObj::allocIndexData(GxmCmdBuffer *buffer, unsigned int count)
+{
+	m_indexCount = count;
+	GxmCmdBufferPart *part = &buffer->m_second;
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 3u) & ~static_cast<uintptr_t>(3u);
+	unsigned int size = count * 2u;
+	if (static_cast<unsigned int>(reinterpret_cast<uint8_t *>(aligned) - part->m_base) + size >
+	    part->m_size) {
+		part->m_cur = reinterpret_cast<uint8_t *>(aligned);
+		int err = part->m_grow(part, size);
+		if (err != 0)
+			return err;
+		aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 3u) & ~static_cast<uintptr_t>(3u);
+	}
+	m_indexData = reinterpret_cast<uint16_t *>(aligned);
+	part->m_cur = reinterpret_cast<uint8_t *>(aligned) + size;
+	return static_cast<int>(aligned);
+}

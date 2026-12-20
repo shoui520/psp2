@@ -974,3 +974,23 @@ void WpSprite2D::draw(GxmCmdBuffer *buffer, float x, float y) const
 	}
 	wpEmitCmd(buffer, 16, 0x00400000u);
 }
+
+void **wpFreeOwnedPtrA(void **ptr)
+{
+	if (*ptr != NULL) {
+		void *val = *ptr;
+		ShHeap::getMyHeap(val)->free(val);
+	}
+	*ptr = NULL;
+	return ptr;
+}
+
+void **wpFreeOwnedPtrB(void **ptr)
+{
+	if (*ptr != NULL) {
+		void *val = *ptr;
+		ShHeap::getMyHeap(val)->free(val);
+	}
+	*ptr = NULL;
+	return ptr;
+}

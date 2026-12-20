@@ -72,6 +72,8 @@ public:
 	int reset();
 
 	int createShaders(int arg);
+	int allocVertexData(GxmCmdBuffer *buffer, unsigned int size);
+	int allocIndexData(GxmCmdBuffer *buffer, unsigned int count);
 	unsigned int submitClear(GxmCmdBuffer *buffer);
 
 private:

@@ -1136,6 +1136,13 @@ void wpCharaSetClampedTimer(uint8_t *obj, float value)
 	*reinterpret_cast<float *>(obj + 0xBA8) = value;
 }
 
+void wpCharaResetFadeTimer(uint8_t *obj, uint8_t flag)
+{
+	obj[0x1718] = flag;
+	*reinterpret_cast<float *>(obj + 0x171C) = 0.0f;
+	*reinterpret_cast<float *>(obj + 0x1720) = 0.0066666664f;
+}
+
 void wpCharaPostMasterActivity5()
 {
 	g_appMenu.postMasterActivity(5);
