@@ -566,9 +566,8 @@ void CharaObject::render(int variant)
 	lightSource->m_matrix[2] = viewCopy[2];
 	lightSource->m_matrix[3] = viewCopy[3];
 	WpLightDesc desc(*lightSource, cmdBuffer);
-	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
-	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
-	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	m_lightDesc = desc;
+	pose->m_renderData = &m_lightDesc;
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
 	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
 		wpModelPoseApplyWorldMatrices(
@@ -618,9 +617,8 @@ void CharaObject::renderDirect(int arg)
 	lightSource->m_matrix[2] = viewCopy[2];
 	lightSource->m_matrix[3] = viewCopy[3];
 	WpLightDesc desc(*lightSource, cmdBuffer);
-	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
-	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
-	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	m_lightDesc = desc;
+	pose->m_renderData = &m_lightDesc;
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
 	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
 		wpModelPoseApplyWorldMatrices(
@@ -662,9 +660,8 @@ void CharaObject::renderWithMatrices(const void *matrices, int variant)
 	lightSource->m_matrix[2] = viewCopy[2];
 	lightSource->m_matrix[3] = viewCopy[3];
 	WpLightDesc desc(*lightSource, cmdBuffer);
-	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
-	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
-	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	m_lightDesc = desc;
+	pose->m_renderData = &m_lightDesc;
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
 	if (matrices != NULL) {
 		wpModelPoseApplyWorldMatrices(
@@ -834,33 +831,33 @@ __attribute__((noinline)) void CharaObject::cleanup()
 	m_ownedMatrix = NULL;
 }
 
-int wpCharaInitMenuObject(CharaObject *object, unsigned int globalArg)
+int CharaObject::initMenuObject(unsigned int globalArg)
 {
-	object->m_parentParam = globalArg;
-	object->m_position[2] = 0.0f;
-	object->m_position[1] = 0.0f;
-	object->m_position[0] = 0.0f;
-	object->m_eulerZ = 0.0f;
-	object->m_eulerY = 0.0f;
-	object->m_eulerX = 0.0f;
+	m_parentParam = globalArg;
+	m_position[2] = 0.0f;
+	m_position[1] = 0.0f;
+	m_position[0] = 0.0f;
+	m_eulerZ = 0.0f;
+	m_eulerY = 0.0f;
+	m_eulerX = 0.0f;
 	float32x4_t values = {0.0f, 0.0f, 0.0f, 1.0f};
-	vst1q_f32(object->m_quaternion, values);
-	object->m_useLocalMatrix = 0;
-	object->m_useQuaternion = 0;
-	object->m_scaleZ = 1.0f;
-	object->m_scaleY = 1.0f;
-	object->m_scaleX = 1.0f;
-	object->m_modeTimer = 0.0f;
-	object->m_currentMode = 0;
-	object->m_pendingMode = -1;
-	object->m_modeLocked = 0;
-	object->m_heapPtr = NULL;
-	object->m_heapId = -1;
-	object->m_preSubStateWord = 0;
-	object->m_globalPtr = wpCharaGetGlobalState();
-	object->m_initialized = 1;
-	object->m_ownedVector = NULL;
-	object->m_ownedMatrix = NULL;
+	vst1q_f32(m_quaternion, values);
+	m_useLocalMatrix = 0;
+	m_useQuaternion = 0;
+	m_scaleZ = 1.0f;
+	m_scaleY = 1.0f;
+	m_scaleX = 1.0f;
+	m_modeTimer = 0.0f;
+	m_currentMode = 0;
+	m_pendingMode = -1;
+	m_modeLocked = 0;
+	m_heapPtr = NULL;
+	m_heapId = -1;
+	m_preSubStateWord = 0;
+	m_globalPtr = wpCharaGetGlobalState();
+	m_initialized = 1;
+	m_ownedVector = NULL;
+	m_ownedMatrix = NULL;
 	return 1;
 }
 
@@ -882,7 +879,7 @@ unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned i
 	return (unsigned int *)p;
 }
 
-void *wpCharaGetGlobalState()
+__attribute__((noinline)) void *wpCharaGetGlobalState()
 {
 	return g_charaGlobalState;
 }
@@ -1610,8 +1607,6 @@ void wpCharaRenderIfReady(CharaRenderSlot *slot)
 		slot->m_object.render(0);
 }
 
-extern void wpCharaModelUpdate(CharaObject *obj, float dt);
-extern void wpCharaModelRender(CharaObject *obj, int cmdBuf);
 extern void wpCharaSubUpdate();
 
 struct CharaSubTextureMgr {
@@ -1637,13 +1632,13 @@ __attribute__((noinline)) void wpCharaSubCleanup(CharaSubObjectEntry *obj)
 			g_charaSubHandles[i] = NULL;
 		}
 	}
-	obj->cleanup();
+	obj->CharaObject::cleanup();
 }
 
 void wpCharaSubRender(CharaSubObjectEntry *obj)
 {
 	wpCharaSubUpdate();
-	wpCharaModelRender(obj, obj->m_subIndex);
+	obj->CharaObject::render(obj->m_subIndex);
 }
 
 __attribute__((noinline)) void wpCharaSubInit(CharaSubObjectEntry *obj, int index)
@@ -1716,7 +1711,7 @@ void CharaFadeObject::update()
 		}
 		*ptr = next;
 	}
-	wpCharaModelUpdate(&m_model, 0.0f);
+	m_model.update(0.0f);
 }
 
 void CharaFadeObject::render(int unused, int cmdBuf)
@@ -1724,7 +1719,7 @@ void CharaFadeObject::render(int unused, int cmdBuf)
 	(void)unused;
 	getTarget()->onRender(cmdBuf);
 	if (m_transparency > 0.0f)
-		wpCharaModelRender(&m_model, cmdBuf);
+		m_model.render(cmdBuf);
 }
 
 struct CharaSubHolder {

@@ -37,7 +37,7 @@ static uint8_t *align4(uint8_t *ptr)
 	return (uint8_t *)(((uintptr_t)ptr + 3) & ~(uintptr_t)3);
 }
 
-ClearObj::~ClearObj()
+WpVertexBuffer::~WpVertexBuffer()
 {
 	if (m_allocated != 0) {
 		if (m_vertexData != NULL) {

@@ -176,7 +176,6 @@ struct CharaCtrlSample {
 };
 extern CharaCtrlSample g_charaCtrlSample;
 
-extern int wpCharaInitMenuObject(CharaObject *obj, unsigned int heapParam);
 extern int wpCharaInitMotCtrl(void *object, const char *name);
 
 struct WpCharaLoadOptions {
@@ -208,7 +207,7 @@ __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsi
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	wpCharaInitMenuObject(obj, heapParam);
+	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("ui010_touch_circle.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(obj->m_subObjectA, "ui010_touch_circle.skelpsp2");
@@ -219,7 +218,7 @@ __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsi
 	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_out.animpsp2", "tc_out");
 	view->m_deactivating = 0;
 	view->m_state = 5;
-	obj->setPendingModeTwo();
+	obj->CharaObject::setPendingModeTwo();
 	view->m_timer = 0.0f;
 }
 
@@ -247,7 +246,7 @@ void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	wpCharaInitMenuObject(obj, heapParam);
+	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
@@ -255,7 +254,7 @@ void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
 	wpCharaRegisterMotData(obj->m_subObjectA, "mm001_touch_me_loop.animpsp2", "loop");
 	view->m_triggered = 0;
 	view->m_mode = 4;
-	obj->setPendingModeTwo();
+	obj->CharaObject::setPendingModeTwo();
 	view->m_state = 0;
 	view->m_ready = 1;
 }
@@ -276,7 +275,7 @@ void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	wpCharaInitMenuObject(obj, heapParam);
+	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
@@ -284,13 +283,13 @@ void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
 	wpCharaRegisterMotData(obj->m_subObjectA, loopAnim, "loop");
 	view->m_triggered = 0;
 	view->m_mode = 4;
-	obj->setPendingModeTwo();
+	obj->CharaObject::setPendingModeTwo();
 }
 
 int wpMenuTouchMeReset(WpMenuTouchMeView *view)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
-	obj->setPendingModeReset();
+	obj->CharaObject::setPendingModeReset();
 	if (view->m_mode != 0) {
 		view->m_triggered = 1;
 		view->m_mode = 0;
@@ -307,7 +306,7 @@ __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, fl
 	switch (view->m_state) {
 	case 0:
 		if (view->m_deactivating != 0) {
-			obj->setPendingModeReset();
+			obj->CharaObject::setPendingModeReset();
 			wpCharaMotPlayByName(motCtrl, "tc_touch", 1, -1);
 			view->m_deactivating = 0;
 		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && view->m_state != 1) {
@@ -349,7 +348,7 @@ __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, fl
 		} else if (wpCharaMotIsPlaying(motCtrl) == 0) {
 			view->m_state = 5;
 			view->m_deactivating = 0;
-			obj->setPendingModeTwo();
+			obj->CharaObject::setPendingModeTwo();
 		}
 		break;
 	default:
@@ -364,12 +363,12 @@ __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, fl
 
 __attribute__((noinline)) void wpMenuRenderActiveView(CharaObject *obj, int variant)
 {
-	obj->render(variant);
+	obj->CharaObject::render(variant);
 }
 
 __attribute__((noinline)) void wpMenuActivateHoverView(WpMenuActiveView *view)
 {
-	reinterpret_cast<CharaObject *>(view)->setPendingModeReset();
+	reinterpret_cast<CharaObject *>(view)->CharaObject::setPendingModeReset();
 	if (view->m_state != 0) {
 		view->m_deactivating = 1;
 		view->m_state = 0;
@@ -492,16 +491,13 @@ __attribute__((noinline)) void WpMenuWidgetBase::init(float x, float y, float w,
 	m_w = w;
 	m_h = h;
 	m_color = color;
-	for (int i = 0; i < 7; ++i) {
-		m_anims[i].m_start = 0.0f;
-		m_anims[i].m_end = 0.0f;
-		m_anims[i].m_delay = 0;
-		m_anims[i].m_duration = 0;
-		m_anims[i].m_step = 0.0f;
-		m_anims[i].m_cur = 0.0f;
-		m_anims[i].m_dir = 0;
-		m_anims[i].m_active = 0;
-	}
+	m_anims[0].reset();
+	m_anims[1].reset();
+	m_anims[2].reset();
+	m_anims[3].reset();
+	m_anims[4].reset();
+	m_anims[5].reset();
+	m_anims[6].reset();
 }
 
 __attribute__((noinline)) void WpMenuTextWidget::init(float x, float y, float scale, int param, unsigned int color,
@@ -2844,18 +2840,6 @@ void WpMenuAppEntry::render(GxmCmdBuffer *cmd)
 		}
 	}
 	wpEmitCmd(cmd, 16u, 0x00400000u);
-}
-
-WpMenuTileWidget::~WpMenuTileWidget()
-{
-	for (int i = 1; i >= 0; --i) {
-		m_modelPairs[i].m_second.cleanup();
-		m_modelPairs[i].m_first.cleanup();
-	}
-	for (int i = 5; i >= 0; --i) {
-		for (int j = 2; j >= 0; --j)
-			wpCharaDisplayAuxReleaseSlot(&m_slotGroups[i].m_slots[j].m_slot);
-	}
 }
 
 void WpMenuTileWidget::release()

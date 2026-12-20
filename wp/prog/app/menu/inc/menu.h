@@ -29,6 +29,18 @@ struct WpMenuWidgetAnim {
 	int m_dir;
 	uint8_t m_active;
 	uint8_t m_pad[3];
+
+	void reset()
+	{
+		m_start = 0.0f;
+		m_end = 0.0f;
+		m_delay = 0;
+		m_duration = 0;
+		m_step = 0.0f;
+		m_cur = 0.0f;
+		m_dir = 0;
+		m_active = 0;
+	}
 };
 
 struct WpMenuWidgetAnimInt {
@@ -520,6 +532,12 @@ struct WpMenuBadgeWidgetB : public WpMenuWidgetBase {
 };
 
 struct WpMenuTileSlotGroup {
+	~WpMenuTileSlotGroup()
+	{
+		for (int i = 2; i >= 0; --i)
+			wpCharaDisplayAuxReleaseSlot(&m_slots[i].m_slot);
+	}
+
 	WpMenuTexSlot m_slots[3];
 };
 
@@ -531,7 +549,7 @@ struct WpMenuTileModelPair {
 };
 
 struct WpMenuTileWidget : public WpMenuWidgetBase {
-	virtual ~WpMenuTileWidget();
+	virtual ~WpMenuTileWidget() {}
 	virtual void release();
 	virtual int update();
 	virtual void draw(GxmCmdBuffer *cmd);

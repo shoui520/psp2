@@ -6,6 +6,9 @@
 #include <string>
 #include <vector>
 
+#include "clear_obj.h"
+#include "render_light_system.h"
+
 struct WpModelInstance;
 struct WpModelPose;
 struct CharaManagerStorage;
@@ -21,17 +24,19 @@ public:
 	int setHeapHandle(int id);
 	int getHeapId();
 	int isModeCurrent();
-	CharaObject *setPendingModeReset();
-	CharaObject *setPendingModeTwo();
-	void cleanup();
-	void render(int variant);
+	virtual ~CharaObject() {}
+	virtual int initMenuObject(unsigned int globalArg);
+	virtual void cleanup();
+	virtual void update(float dt);
+	virtual void render(int variant);
+	virtual CharaObject *setPendingModeReset();
+	virtual CharaObject *setPendingModeTwo();
 	void renderDirect(int arg);
 	void renderWithMatrices(const void *matrices, int variant);
 	void setUvOffset(float offsetU, float speedU, float offsetV, float speedV);
 	void ensureAlphaParam();
 	void queueWithLight(void *lightDesc, int arg);
 
-	unsigned int m_dispatch;
 	int m_currentMode;
 	int m_pendingMode;
 	uint8_t m_modeLocked;
@@ -54,13 +59,11 @@ public:
 	uint8_t m_scaleTail[4];
 	float m_modeTimer;
 	unsigned int m_parentParam;
-	uint8_t m_transformState[228];
+	WpVertexBuffer m_geometry;
 	int m_heapId;
 	void *m_heapPtr;
 	void *m_globalPtr;
-	unsigned int m_globalParamA;
-	unsigned int m_globalParamB;
-	unsigned int m_globalParamC;
+	WpLightDesc m_lightDesc;
 	uint8_t m_controllerState[112];
 	unsigned int m_preSubStateWord;
 	uint8_t m_preSubState[4];
@@ -370,4 +373,3 @@ unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned i
 int wpCharaInitManagerShaders(CharaManagerStorage *manager);
 void wpCharaLoadGxtTexture(const char *path, WpModelTexture *texture);
 void *wpCharaGetGlobalState();
-int wpCharaInitMenuObject(CharaObject *object, unsigned int globalArg);

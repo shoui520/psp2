@@ -66,9 +66,24 @@ struct GxmCmdBuffer {
 	GxmCmdBufferPart m_third;
 };
 
-class ClearObj {
+class WpVertexBuffer {
 public:
-	~ClearObj();
+	~WpVertexBuffer();
+
+protected:
+	uint8_t m_enabled;
+	uint8_t m_enabledAlign[3];
+	unsigned int m_vertexFormat;
+	unsigned int m_vertexCount;
+	unsigned int m_indexCount;
+	float *m_vertexData;
+	uint16_t *m_indexData;
+	uint8_t m_allocated;
+	uint8_t m_internalState[203];
+};
+
+class ClearObj : public WpVertexBuffer {
+public:
 	int reset();
 
 	int createShaders(int arg);
@@ -80,15 +95,6 @@ private:
 	int setupVertices(int color);
 	int emitVertexData(GxmCmdBuffer *buffer);
 
-	uint8_t m_enabled;
-	uint8_t m_enabledAlign[3];
-	unsigned int m_vertexFormat;
-	unsigned int m_vertexCount;
-	unsigned int m_indexCount;
-	float *m_vertexData;
-	uint16_t *m_indexData;
-	uint8_t m_allocated;
-	uint8_t m_internalState[203];
 	SceGxmVertexProgram *m_vertexProgram;
 	SceGxmFragmentProgram *m_fragmentProgram;
 };
