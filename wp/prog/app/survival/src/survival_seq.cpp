@@ -5,6 +5,7 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include <algorithm>
 #include <string.h>
 
 #include "chara.h"
@@ -63,12 +64,9 @@ extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *c
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaRenderOverlayMenu(void *menu, GxmCmdBuffer *cmd);
 extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
-extern void wpCharaInitDualList(CSurvivalDualList *list);
-extern void wpCharaDestroyDualList(CSurvivalDualList *list);
 extern void wpCharaResetDualList(CSurvivalDualList *list);
 extern void wpCharaUpdateDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaRenderDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
-extern void wpCharaClearDualList(CSurvivalDualList *list, int flag);
 extern void wpCharaInitSurvivalLight(RenderLightSystem *light);
 extern void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
 extern void *wpCharaCreateEffectParam(float val);
@@ -96,9 +94,109 @@ extern unsigned char g_survivalFragShaderProg[];
 extern float g_survivalStageWidth;
 extern float g_survivalLevelDurations[];
 
+/* 0x8104a468 */
+CSurvivalDualList::CSurvivalDualList()
+{
+}
+
+/* 0x8104a478 */
 CSurvivalDualList::~CSurvivalDualList()
 {
-	wpCharaDestroyDualList(this);
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		delete *it;
+	}
+	for (std::vector<CSurvivalTask *>::iterator it = m_pending.begin();
+	     it != m_pending.end(); ++it) {
+		delete *it;
+	}
+}
+
+/* 0x8104a4f0 */
+void CSurvivalDualList::flush()
+{
+	std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	while (it != m_active.end()) {
+		CSurvivalTask *task = *it;
+		if ((task->m_flags & 4u) != 0) {
+			++it;
+		} else {
+			it = m_active.erase(it);
+			delete task;
+		}
+	}
+
+	std::vector<CSurvivalTask *> added;
+	added.swap(m_pending);
+	for (std::vector<CSurvivalTask *>::iterator addIt = added.begin();
+	     addIt != added.end(); ++addIt) {
+		m_active.push_back(*addIt);
+		(*addIt)->onAdded();
+	}
+}
+
+/* 0x8104a5b4 */
+void CSurvivalDualList::update(float dt)
+{
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		if (((*it)->m_flags & 2u) != 0)
+			(*it)->update(dt);
+	}
+}
+
+/* 0x8104a5f0 */
+void CSurvivalDualList::drawMain()
+{
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		if (((*it)->m_flags & 1u) != 0)
+			(*it)->drawMain();
+	}
+}
+
+/* 0x8104a61c */
+void CSurvivalDualList::drawPassA(int pass)
+{
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		if (((*it)->m_flags & 1u) != 0)
+			(*it)->drawPassA(pass);
+	}
+}
+
+/* 0x8104a64c */
+void CSurvivalDualList::drawPassB(int pass)
+{
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		if (((*it)->m_flags & 1u) != 0)
+			(*it)->drawPassB(pass);
+	}
+}
+
+/* 0x8104a67c */
+void CSurvivalDualList::add(CSurvivalTask *task)
+{
+	m_pending.push_back(task);
+}
+
+/* 0x8104a690 */
+int CSurvivalDualList::isEmpty() const
+{
+	if (m_active.empty() && m_pending.empty())
+		return 1;
+	return 0;
+}
+
+/* 0x8104a6b8 */
+void CSurvivalDualList::clear(int flag)
+{
+	(void)flag;
+	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
+	     it != m_active.end(); ++it) {
+		(*it)->m_flags &= ~6u;
+	}
 }
 
 CSurvivalSeq::CSurvivalSeq()
@@ -130,10 +228,6 @@ CSurvivalSeq::CSurvivalSeq()
 {
 	memset(m_stageVars, 0, sizeof(m_stageVars));
 	memset(m_modeTail, 0, sizeof(m_modeTail));
-	wpCharaInitDualList(&m_listA);
-	wpCharaInitDualList(&m_listB);
-	wpCharaInitDualList(&m_listC);
-	wpCharaInitDualList(&m_listD);
 	wpCharaInitSurvivalLight(&m_lightMain);
 	wpCharaInitSurvivalLight(&m_lightSub);
 }
@@ -214,8 +308,8 @@ void CSurvivalSeq::initStage()
 	m_phaseTimer = 0.0f;
 	m_scoreState = 0;
 	m_levelIndex = 0;
-	wpCharaClearDualList(&m_listB, 0);
-	wpCharaClearDualList(&m_listC, 0);
+	m_listB.clear(0);
+	m_listC.clear(0);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 0.0f);
 }
 

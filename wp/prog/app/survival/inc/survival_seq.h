@@ -14,9 +14,31 @@
 class CSurvivalSeq;
 class WpMenuDigitBank;
 
+struct CSurvivalTask {
+	virtual ~CSurvivalTask() {}
+	virtual void onAdded() = 0;
+	virtual void drawMain() = 0;
+	virtual void drawPassA(int pass) = 0;
+	virtual void drawPassB(int pass) = 0;
+	virtual void update(float dt) = 0;
+
+	uint32_t m_flags;
+};
+
 struct CSurvivalDualList {
+	CSurvivalDualList();
 	~CSurvivalDualList();
-	uint32_t m_raw[8];
+	void flush();
+	void update(float dt);
+	void drawMain();
+	void drawPassA(int pass);
+	void drawPassB(int pass);
+	void add(CSurvivalTask *task);
+	int isEmpty() const;
+	void clear(int flag);
+
+	std::vector<CSurvivalTask *> m_active;
+	std::vector<CSurvivalTask *> m_pending;
 };
 
 struct CSurvivalHintIcons {
