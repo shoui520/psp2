@@ -582,8 +582,7 @@ static int npCommunityTxListInit(void)
 	return 0;
 }
 
-/* 0x8132A9BC */
-int npCommunityReleaseBackendTx(NpCommunityBackendTx *tx)
+static inline __attribute__((always_inline)) int npCommunityReleaseBackendTxInline(NpCommunityBackendTx *tx)
 {
 	int ret = sceKernelLockMutex(s_txListMutex, 1, NULL);
 	if (ret < 0)
@@ -595,8 +594,8 @@ int npCommunityReleaseBackendTx(NpCommunityBackendTx *tx)
 	return sceKernelUnlockMutex(s_txListMutex, 1);
 }
 
-/* 0x8132AA32 */
-int npCommunityAcquireBackendTx(SceInt32 txId, NpCommunityBackendTx **outTx)
+static inline __attribute__((always_inline)) int npCommunityAcquireBackendTxInline(
+	SceInt32 txId, NpCommunityBackendTx **outTx)
 {
 	*outTx = NULL;
 	if (txId == 0)
@@ -628,11 +627,23 @@ int npCommunityAcquireBackendTx(SceInt32 txId, NpCommunityBackendTx **outTx)
 	return ret;
 }
 
+/* 0x8132A9BC */
+int npCommunityReleaseBackendTx(NpCommunityBackendTx *tx)
+{
+	return npCommunityReleaseBackendTxInline(tx);
+}
+
+/* 0x8132AA32 */
+int npCommunityAcquireBackendTx(SceInt32 txId, NpCommunityBackendTx **outTx)
+{
+	return npCommunityAcquireBackendTxInline(txId, outTx);
+}
+
 /* 0x8132AAB8 */
 static int npCommunityTxDestroyByOwner(SceInt32 txId, int ownerKind)
 {
 	NpCommunityBackendTx *tx = NULL;
-	int ret = npCommunityAcquireBackendTx(txId, &tx);
+	int ret = npCommunityAcquireBackendTxInline(txId, &tx);
 	if (ret >= 0) {
 		if (tx->ownerKind != ownerKind) {
 			ret = NP_COMMUNITY_ERR_TX_NOT_FOUND;
@@ -652,7 +663,7 @@ static int npCommunityTxDestroyByOwner(SceInt32 txId, int ownerKind)
 	}
 
 	if (tx != NULL)
-		npCommunityReleaseBackendTx(tx);
+		npCommunityReleaseBackendTxInline(tx);
 	return ret;
 }
 
@@ -731,11 +742,11 @@ static int npCommunityTxCreateInternal(NpCommunityBackendClient *client, int ser
 int npCommunityGetTxHttpTemplate(SceInt32 txId)
 {
 	NpCommunityBackendTx *tx = NULL;
-	int ret = npCommunityAcquireBackendTx(txId, &tx);
+	int ret = npCommunityAcquireBackendTxInline(txId, &tx);
 	if (ret >= 0)
 		ret = tx->client->httpTemplateId;
 	if (tx != NULL)
-		npCommunityReleaseBackendTx(tx);
+		npCommunityReleaseBackendTxInline(tx);
 	return ret;
 }
 

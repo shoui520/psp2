@@ -55,8 +55,7 @@ private:
 	int m_value;
 };
 
-/* 0x81294B24 */
-__attribute__((noinline)) SetRegKeyJob::SetRegKeyJob(const char *category, const char *keyName, int value)
+SetRegKeyJob::SetRegKeyJob(const char *category, const char *keyName, int value)
 	: paf::job::JobItem("SetRegKeyJob", NULL),
 	  m_category(category),
 	  m_keyName(keyName),
@@ -64,12 +63,13 @@ __attribute__((noinline)) SetRegKeyJob::SetRegKeyJob(const char *category, const
 {
 }
 
-static int enqueueSetRegKeyJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
-			       const char *category, const char *keyName, int value)
+/* 0x81294B24 */
+static __attribute__((noinline)) paf::common::SharedPtr<paf::job::JobItem> enqueueSetRegKeyJob(
+	const char *category, const char *keyName, int value)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new SetRegKeyJob(category, keyName, value));
-	*outJob = job;
-	return paf::job::JobQueue::default_queue->Enqueue(*outJob);
+	paf::job::JobQueue::default_queue->Enqueue(job);
+	return job;
 }
 
 /* 0x81294C04 */
@@ -88,8 +88,7 @@ public:
 		topmenuEndGameHold();
 		SceCommonGuiDialog_BC311DC0(dialogId);
 
-		paf::common::SharedPtr<paf::job::JobItem> job;
-		enqueueSetRegKeyJob(&job, m_category, m_keyName, m_value);
+		enqueueSetRegKeyJob(m_category, m_keyName, m_value);
 
 		if (sce_paf_strncmp(m_keyName, "edit_help", 4) == 0) {
 			paf::Plugin *gamePlugin = paf::Plugin::Find("game_plugin");

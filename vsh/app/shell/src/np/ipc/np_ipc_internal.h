@@ -431,7 +431,10 @@ extern void npLwMutexLock(NpIpcLwMutex *mutex);								/* 0x812EB094 */
 extern void npLwMutexUnlock(NpIpcLwMutex *mutex);							/* 0x812EB0D0 */
 extern int npLwMutexCreate(NpIpcLwMutex *mutex, const char *name, int recursive);			/* 0x81326562 */
 
-extern NpJobQueue *npJobQueueConstruct(void *mem);							/* 0x81325FE0 */
+static inline __attribute__((always_inline)) NpJobQueue *npJobQueueConstruct(void *mem)
+{
+	return new (mem) NpJobQueue();
+}
 static inline __attribute__((always_inline)) int npJobQueueInit(NpJobQueue *queue, const char *name,
 								SceUInt32 attr, SceSize stackSize)
 {

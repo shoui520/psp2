@@ -33,12 +33,6 @@ int sceAppMgrGetPidListForShell(SceUID *pidList, unsigned int count);
 #define TELEPORT_CONSOLE_INFO_VIDEO_METRIC	226
 #define TELEPORT_APPMGR_SUSPENDED_APP_ID	(-6)
 
-TeleportHttpProtocol::TeleportHttpProtocol()
-	: m_mutex("SceTeleportHttpProtocol", 0),
-	  m_responseBuffer(new char[TELEPORT_HTTP_BUFFER_SIZE])
-{
-}
-
 TeleportHttpProtocol::~TeleportHttpProtocol()
 {
 	delete[] m_responseBuffer;

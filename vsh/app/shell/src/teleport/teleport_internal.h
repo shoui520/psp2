@@ -238,7 +238,11 @@ private:
 /* HTTP protocol handler singleton (teleport_http_protocol.cpp, 0x813A1E34..0x813A6123) */
 class TeleportHttpProtocol {
 public:
-	TeleportHttpProtocol();
+	TeleportHttpProtocol()
+		: m_mutex("SceTeleportHttpProtocol", 0),
+		  m_responseBuffer(new char[TELEPORT_HTTP_BUFFER_SIZE])
+	{
+	}
 	~TeleportHttpProtocol();
 
 	static inline __attribute__((always_inline)) TeleportHttpProtocol *GetInstance(void)
