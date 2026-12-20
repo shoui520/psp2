@@ -6995,6 +6995,121 @@ __attribute__((noinline)) void wpGuiLightSetupA(void *layerPtr, void *lightPtr)
 	}
 }
 
+extern "C" {
+int sceGxmMapVertexUsseMemory(void *base, SceSize size, unsigned int *offset);
+int sceGxmUnmapVertexUsseMemory(void *base);
+int sceGxmMapFragmentUsseMemory(void *base, SceSize size, unsigned int *offset);
+int sceGxmUnmapFragmentUsseMemory(void *base);
+}
+
+extern int16_t g_guiFragProgMap[4096];
+extern WpGuiFragProgCacheEntry *g_guiFragProgTable;
+extern uint32_t g_guiDefaultRenderParam;
+extern void wpGuiBatchFlush(float val);
+extern void wpGuiBatchDraw(void *ctx, const void *a, int b, const void *c, int d);
+extern const uint32_t g_guiBatchConstA[];
+extern const uint32_t g_guiBatchConstB[];
+extern int g_guiBatchFlagA;
+extern int g_guiBatchFlagB;
+
+/* 0x8112f832 */
+__attribute__((noinline)) void wpGuiGxmFreeBlock(void *ptr)
+{
+	SceUID uid = static_cast<SceUID>(reinterpret_cast<uintptr_t>(ptr));
+	void *base = NULL;
+	sceKernelGetMemBlockBase(uid, &base);
+	sceGxmUnmapFragmentUsseMemory(base);
+	sceKernelFreeMemBlock(uid);
+}
+
+/* 0x8112f7c6 */
+__attribute__((noinline)) void wpGuiPatcherFreeB(void *ptr)
+{
+	SceUID uid = static_cast<SceUID>(reinterpret_cast<uintptr_t>(ptr));
+	void *base = NULL;
+	sceKernelGetMemBlockBase(uid, &base);
+	sceGxmUnmapVertexUsseMemory(base);
+	sceKernelFreeMemBlock(uid);
+}
+
+/* 0x8112f77a */
+__attribute__((noinline)) void *wpGuiVusseAlloc(unsigned int size, SceUID *outUid, unsigned int *outOffset)
+{
+	unsigned int aligned = (size + 0xFFFu) & ~0xFFFu;
+	SceUID uid = sceKernelAllocMemBlock("vUSSE", 0x0C208060u, aligned, NULL);
+	*outUid = uid;
+	void *base = NULL;
+	sceKernelGetMemBlockBase(uid, &base);
+	sceGxmMapVertexUsseMemory(base, aligned, outOffset);
+	return base;
+}
+
+/* 0x8112f7e6 */
+__attribute__((noinline)) void *wpGuiFusseAlloc(unsigned int size, SceUID *outUid, unsigned int *outOffset)
+{
+	unsigned int aligned = (size + 0xFFFu) & ~0xFFFu;
+	SceUID uid = sceKernelAllocMemBlock("fUSSE", 0x0C208060u, aligned, NULL);
+	*outUid = uid;
+	void *base = NULL;
+	sceKernelGetMemBlockBase(uid, &base);
+	sceGxmMapFragmentUsseMemory(base, aligned, outOffset);
+	return base;
+}
+
+/* 0x811369fe */
+__attribute__((noinline)) void *wpGuiPatcherHostAlloc(void *userData, unsigned int size)
+{
+	(void)userData;
+	return malloc(size);
+}
+
+/* 0x81136a08 */
+__attribute__((noinline)) void wpGuiPatcherHostFree(void *userData, void *mem)
+{
+	(void)userData;
+	free(mem);
+}
+
+/* 0x811366e0 */
+__attribute__((noinline)) void *wpGuiFindFragmentProgram(int id)
+{
+	return &g_guiFragProgTable[g_guiFragProgMap[id]];
+}
+
+/* 0x811372c6 */
+__attribute__((noinline)) void wpGuiRenderLayerFlushPass(void *ctx)
+{
+	wpGuiBatchFlush(4.0f);
+	wpGuiBatchDraw(ctx, g_guiBatchConstA, g_guiBatchFlagA, g_guiBatchConstB, g_guiBatchFlagB);
+}
+
+struct WpGuiGfxRingCtx {
+	uint32_t m_vtable;
+	uint32_t m_meta[2];
+	void *m_buffers[3];
+	void *m_curPtr;
+	uint32_t m_writeOffset;
+	int m_fenceA;
+	int m_fenceB;
+	uint32_t m_state[2];
+	uint32_t m_slots[8];
+	uint32_t m_defaultParam;
+};
+
+/* 0x81133d60 */
+__attribute__((noinline)) void wpGuiGfxInitStepC(void *ctxPtr)
+{
+	WpGuiGfxRingCtx *ctx = static_cast<WpGuiGfxRingCtx *>(ctxPtr);
+	for (int i = 0; i < 3; ++i)
+		ctx->m_buffers[i] = g_guiLibVramAllocator->allocateAligned(16u, 0x100000u);
+	ctx->m_curPtr = ctx->m_buffers[0];
+	ctx->m_writeOffset = 0u;
+	ctx->m_defaultParam = g_guiDefaultRenderParam;
+	ctx->m_fenceB = -1;
+	ctx->m_fenceA = -1;
+	memset(ctx->m_slots, 0, sizeof(ctx->m_slots));
+}
+
 /* 0x8113a0c8 */
 __attribute__((noinline)) void wpGuiLightSetupB(void *layerPtr, void *param)
 {
