@@ -2778,7 +2778,15 @@ struct WpGuiNodeLightFalloff : public WpGuiNodeBase2 {
 	uint32_t m_lightColor;     /* 0x330 */
 	uint32_t m_lightTail[3];   /* 0x334 */
 
-	WpGuiNodeLightFalloff() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeLightFalloff()
+		: WpGuiNodeBase2()
+	{
+		m_lightColor = 0u;
+		m_nodeType = 6u;
+		m_lightIntensity = 1.0f;
+		m_lightTail[0] = 0u;
+		m_lightTail[1] = 0u;
+	}
 	WpGuiNodeLightFalloff(const WpGuiNodeLightFalloff &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_lightRes, &src.m_lightRes, 0x340u - offsetof(WpGuiNodeLightFalloff, m_lightRes));
@@ -2810,7 +2818,12 @@ struct WpGuiNodeSpriteIndex : public WpGuiNodeBase2 {
 	float m_spriteBias;        /* 0x328 */
 	uint32_t m_spriteFlags;    /* 0x32C */
 
-	WpGuiNodeSpriteIndex() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeSpriteIndex()
+		: WpGuiNodeBase2()
+	{
+		m_spriteFlags = 0u;
+		m_nodeType = 8u;
+	}
 	WpGuiNodeSpriteIndex(const WpGuiNodeSpriteIndex &src) : WpGuiNodeBase2(src)
 	{
 		m_spriteMode = src.m_spriteMode;
@@ -2835,7 +2848,17 @@ struct WpGuiNodeCameraTarget : public WpGuiNodeBase2 {
 	float m_camTargetVec[4];   /* 0x328 */
 	uint32_t m_camTargetTail[18]; /* 0x338 */
 
-	WpGuiNodeCameraTarget() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeCameraTarget()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 12u;
+		m_camTargetMode = 0u;
+		m_camTargetVec[0] = 1.0f;
+		m_camTargetVec[1] = 1.0f;
+		m_camTargetVec[2] = 1.0f;
+		m_camTargetVec[3] = 1.0f;
+		m_camTargetTail[16] = static_cast<uint32_t>(-1);
+	}
 	WpGuiNodeCameraTarget(const WpGuiNodeCameraTarget &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_camTargetMode, &src.m_camTargetMode,
@@ -2868,7 +2891,16 @@ struct WpGuiNodeLocator : public WpGuiNodeBase2 {
 	uint32_t m_locMode;        /* 0x348 */
 	uint32_t m_locAlign;       /* 0x34C */
 
-	WpGuiNodeLocator() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeLocator()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 14u;
+		m_locMode = 1u;
+		m_locOffset[0] = 1.0f;
+		m_locOffset[1] = 1.0f;
+		m_locOffset[2] = 1.0f;
+		m_locOffset[3] = 1.0f;
+	}
 	WpGuiNodeLocator(const WpGuiNodeLocator &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_locRes[0], &src.m_locRes[0], 0x350u - offsetof(WpGuiNodeLocator, m_locRes));
@@ -2910,7 +2942,13 @@ struct WpGuiNodeJoint : public WpGuiNodeBase2 {
 	float m_jointScale;        /* 0x358 */
 	uint32_t m_jointAlign;     /* 0x35C */
 
-	WpGuiNodeJoint() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeJoint()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 7u;
+		m_jointPos[0] = 1.0f;
+		m_matDirty = 1u;
+	}
 	WpGuiNodeJoint(const WpGuiNodeJoint &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_jointPos[0], &src.m_jointPos[0],
@@ -2943,7 +2981,17 @@ struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 	uint32_t m_camExtra;       /* 0x384 */
 	uint32_t m_camTail[4];     /* 0x388 */
 
-	WpGuiNodeCameraAspect() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeCameraAspect()
+		: WpGuiNodeBase2()
+	{
+		m_camMode = 0u;
+		m_camTail[1] = 0u;
+		m_camTail[2] = 0x3DCCCCCDu; /* 0.1f */
+		m_nodeType = 9u;
+		m_camFlags = 0x3F800000u;  /* 1.0f */
+		m_camInvAspect = 0.0f;
+		m_camExtra = 0u;
+	}
 	WpGuiNodeCameraAspect(const WpGuiNodeCameraAspect &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_camData[0], &src.m_camData[0],
@@ -2987,7 +3035,11 @@ struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
 	uint16_t m_bsMode;         /* 0x3E0 */
 	uint16_t m_bsTail[7];      /* 0x3E2 */
 
-	WpGuiNodeBlendShape() : WpGuiNodeBase2() {}
+	__attribute__((noinline)) WpGuiNodeBlendShape()
+		: WpGuiNodeBase2()
+	{
+		m_nodeType = 10u;
+	}
 	WpGuiNodeBlendShape(const WpGuiNodeBlendShape &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_bsHead[0], &src.m_bsHead[0],

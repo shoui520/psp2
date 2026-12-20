@@ -6344,6 +6344,197 @@ WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animDa
 	return player;
 }
 
+extern void wpGuiSceneReleaseEmitterAnims(uint8_t *scene, const uint8_t *ownerNode);
+
+struct WpGuiAnimPlayerDestroyFields {
+	void *m_vtbl;                  /* 0x00 */
+	void *m_animData;              /* 0x04 */
+	WpGuiNode *m_node;             /* 0x08 */
+	int16_t m_flags;               /* 0x0C */
+	uint16_t m_flagsPad;           /* 0x0E */
+	uint32_t m_header[8];          /* 0x10 */
+	int16_t m_trackCount;          /* 0x30 */
+	uint16_t m_trackPad;           /* 0x32 */
+	WpGuiAnimTrackSlot *m_tracks;  /* 0x34 */
+	int *m_hashIndices;            /* 0x38 */
+	void *m_eventQueue;            /* 0x3C */
+};
+
+/* 0x81125406 */
+__attribute__((noinline))
+void wpGuiAnimTrackSeekChannels(WpGuiAnimTrackSlot *slot, int frame)
+{
+	const uint8_t *desc = slot->m_desc;
+	int16_t count = *reinterpret_cast<const int16_t *>(desc + 0xC8);
+	if (count <= 0)
+		return;
+	WpGuiAnimChannelState *states = static_cast<WpGuiAnimChannelState *>(slot->m_channelStates);
+	const WpGuiAnimChannelDesc *descs =
+		*reinterpret_cast<const WpGuiAnimChannelDesc *const *>(desc + 4);
+	for (int i = 0; i < count; ++i)
+		wpGuiAnimSeekTrack(&states[i], &descs[i], frame);
+}
+
+/* 0x811259c2 */
+__attribute__((noinline))
+WpGuiAnimTrackSlot *wpGuiAnimTrackDestroy(WpGuiAnimTrackSlot *slot)
+{
+	if (slot->m_curveBufs != NULL)
+		g_guiLibAllocator->deallocate(slot->m_curveBufs);
+	if (slot->m_channelStates != NULL)
+		g_guiLibAllocator->deallocate(slot->m_channelStates);
+	return slot;
+}
+
+/* 0x81125a0c */
+__attribute__((noinline))
+void wpGuiAnimPlayerDestroy(void *playerPtr)
+{
+	WpGuiAnimPlayerDestroyFields *player =
+		static_cast<WpGuiAnimPlayerDestroyFields *>(playerPtr);
+	WpGuiAnimTrackSlot *tracks = player->m_tracks;
+	int16_t count = player->m_trackCount;
+	for (int i = 0; i < count; ++i) {
+		uint8_t *targetNode = tracks[i].m_node;
+		if (targetNode != NULL &&
+		    (*reinterpret_cast<const uint16_t *>(targetNode + 0x29C) & 0x40u) != 0u) {
+			wpGuiSceneReleaseEmitterAnims(
+				reinterpret_cast<uint8_t *>(player->m_node), targetNode);
+		}
+	}
+	if (tracks != NULL) {
+		uint32_t *hdr = reinterpret_cast<uint32_t *>(tracks) - 2;
+		uint32_t elemCount = hdr[1];
+		for (uint32_t i = elemCount; i > 0; --i)
+			wpGuiAnimTrackDestroy(&tracks[i - 1u]);
+		g_guiLibAllocator->deallocate(hdr);
+	}
+	if (player->m_hashIndices != NULL)
+		g_guiLibAllocator->deallocate(player->m_hashIndices);
+	if (player->m_eventQueue != NULL)
+		g_guiLibAllocator->deallocate(player->m_eventQueue);
+	WpGuiNode *node = player->m_node;
+	if (node != NULL) {
+		WpGuiNodeRefLink **headPtr = reinterpret_cast<WpGuiNodeRefLink **>(
+			reinterpret_cast<uint8_t *>(node) + 0x190);
+		for (WpGuiNodeRefLink *link = *headPtr; link != NULL; link = link->m_next) {
+			if (link->m_node == static_cast<WpGuiNode *>(playerPtr)) {
+				if (link->m_prev != NULL)
+					link->m_prev->m_next = link->m_next;
+				if (link->m_next != NULL)
+					link->m_next->m_prev = link->m_prev;
+				delete link;
+				break;
+			}
+		}
+		wpGuiNodeAnimReset(node);
+	}
+}
+
+/* 0x81125ae4 */
+__attribute__((noinline))
+void wpGuiAnimPlayerDeletingDestroy(void *playerPtr)
+{
+	if (playerPtr != NULL) {
+		wpGuiAnimPlayerDestroy(playerPtr);
+		wpGuiMaterialFree(playerPtr);
+	}
+}
+
+/* 0x81125afa */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimHermiteClampVec3(
+	const sce::Vectormath::Simd::Aos::Vector4 &startVal,
+	const sce::Vectormath::Simd::Aos::Vector4 &endVal,
+	const sce::Vectormath::Simd::Aos::Vector4 &startTangent,
+	const sce::Vectormath::Simd::Aos::Vector4 &endTangent,
+	float param)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float paramSq = param * param;
+	float paramCube = param * paramSq;
+	float basisStart = 2.0f * paramCube - 3.0f * paramSq + 1.0f;
+	float basisStartTan = paramCube - 2.0f * paramSq + param;
+	float basisEnd = -2.0f * paramCube + 3.0f * paramSq;
+	float basisEndTan = paramCube - paramSq;
+	Vector4 out = startVal * basisStart + startTangent * basisStartTan +
+		      endVal * basisEnd + endTangent * basisEndTan;
+	float tangentX = startTangent.getX();
+	if (isnan(tangentX))
+		out.setX(startVal.getX());
+	float tangentY = startTangent.getY();
+	if (isnan(tangentY))
+		out.setY(startVal.getY());
+	float tangentZ = startTangent.getZ();
+	if (isnan(tangentZ))
+		out.setZ(startVal.getZ());
+	return out;
+}
+
+/* 0x81125fe4 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Quat wpGuiAnimSlerpQuat(
+	const sce::Vectormath::Simd::Aos::Quat &firstQuat,
+	const sce::Vectormath::Simd::Aos::Quat &secondQuat,
+	float blend)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float cosAngle = dot(firstQuat, secondQuat);
+	float weightFirst = 1.0f - blend;
+	float weightSecond = blend;
+	if (cosAngle > -0.9990234375f && cosAngle < 0.9990234375f) {
+		float theta = acosf(cosAngle);
+		float invSin = 1.0f / sinf(theta);
+		weightFirst = sinf(weightFirst * theta) * invSin;
+		weightSecond = sinf(weightSecond * theta) * invSin;
+	}
+	return secondQuat * weightFirst + firstQuat * weightSecond;
+}
+
+/* 0x811282c4 */
+__attribute__((noinline))
+const uint8_t *wpGuiAnimDescFindType(const uint8_t *desc, uint8_t targetType)
+{
+	int16_t count = *reinterpret_cast<const int16_t *>(desc + 0xC8);
+	const uint8_t *entries = *reinterpret_cast<const uint8_t *const *>(desc + 4);
+	for (int i = 0; i < count; ++i) {
+		if (entries[i * 12 + 10] == targetType)
+			return entries + i * 12;
+	}
+	return NULL;
+}
+
+extern uint8_t g_guiDisplaySurfacesA[];
+extern uint8_t g_guiDisplaySurfacesB[];
+
+/* 0x8112a8ec */
+__attribute__((noinline))
+void wpGuiTermDisplaySurfacesA()
+{
+	WpGuiSurfaceHolderFields *surfs =
+		reinterpret_cast<WpGuiSurfaceHolderFields *>(g_guiDisplaySurfacesA);
+	for (int i = 2; i >= 0; --i) {
+		if (surfs[i].m_ownsTarget != 0 && surfs[i].m_renderTarget != NULL) {
+			sceGxmDestroyRenderTarget(surfs[i].m_renderTarget);
+			surfs[i].m_renderTarget = NULL;
+		}
+	}
+}
+
+/* 0x8112a93a */
+__attribute__((noinline))
+void wpGuiTermDisplaySurfacesB()
+{
+	WpGuiSurfaceHolderFields *surfs =
+		reinterpret_cast<WpGuiSurfaceHolderFields *>(g_guiDisplaySurfacesB);
+	for (int i = 2; i >= 0; --i) {
+		if (surfs[i].m_ownsTarget != 0 && surfs[i].m_renderTarget != NULL) {
+			sceGxmDestroyRenderTarget(surfs[i].m_renderTarget);
+			surfs[i].m_renderTarget = NULL;
+		}
+	}
+}
+
 /* 0x8112aff4 */
 __attribute__((noinline))
 void wpGuiAnimClearBoneOffset(uint8_t *node)
