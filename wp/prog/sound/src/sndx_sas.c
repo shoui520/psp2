@@ -9,6 +9,7 @@
 typedef int (*SndxSasResetFn)(void *rack);
 typedef int (*SndxSasLockParamFn)(void *rack, unsigned int id, void **outParam);
 typedef int (*SndxSasUnlockParamFn)(void *rack, uint32_t token);
+typedef int (*SndxSasSendCmdFn)(void *rack, const unsigned int *cmds, int count);
 typedef int (*SndxSasGetStatesFn)(void *sys, unsigned int paramId, void *outStates);
 
 typedef struct SndxSasVtable {
@@ -34,7 +35,8 @@ typedef struct SndxSasObject {
 	SndxSasResetFn m_reset;        /* 0x30 */
 	SndxSasLockParamFn m_lockParam;/* 0x34 */
 	SndxSasUnlockParamFn m_unlockParam; /* 0x38 */
-	uint32_t m_extraOps[2];        /* 0x3C..0x44 */
+	uint32_t m_extraOps[1];        /* 0x3C */
+	SndxSasSendCmdFn m_sendCmd;    /* 0x40 */
 	SndxSasGetStatesFn m_getStates;/* 0x44 */
 	uint32_t m_footerMeta[3];      /* 0x48..0x54 */
 	uint32_t *m_footer;            /* 0x54 */
@@ -219,6 +221,19 @@ int sndxSasRackReset(void *rack)
 	if (sndxSasAcquireRef(obj) != 0)
 		return -4;
 	ret = obj->m_reset(obj);
+	sndxSasReleaseRef(obj);
+	return ret;
+}
+
+int sndxSasSendCommand(void *rack, unsigned int cmdId)
+{
+	SndxSasObject *obj = (SndxSasObject *)rack;
+	unsigned int cmd = cmdId;
+	int ret;
+
+	if (sndxSasAcquireRef(obj) != 0)
+		return -4;
+	ret = obj->m_sendCmd(obj, &cmd, 1);
 	sndxSasReleaseRef(obj);
 	return ret;
 }
