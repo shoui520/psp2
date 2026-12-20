@@ -62,6 +62,7 @@ protected:
 	friend class RequestCheckOutgoingServer;
 	friend class RequestFindIncomingServer;
 	friend class RequestFindOutgoingServer;
+	friend class RequestMessageSend;
 
 	int ConnectStartTls(SocketEventListener *listener, int recvTimeout, int sendTimeout,
 			    int resolverTimeout, int resolverRetry);

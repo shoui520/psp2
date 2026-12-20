@@ -44,6 +44,7 @@
 #include "RequestMessagePartFileDownloadImap.h"
 #include "RequestMessageRetry.h"
 #include "RequestMessageSave.h"
+#include "RequestMessageSend.h"
 #include "RequestMoreMessageList.h"
 #include "RequestNewMessageEdit.h"
 #include "RequestNewMessageList.h"
@@ -1682,4 +1683,16 @@ extern "C" EventResultBase *SceEmailEngine_FCFA821C(void *context, int sequenceI
 	delete listener;
 	delete request;
 	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_893DE2FB(void *context, int sequenceId, int accountId)
+{
+	(void)context;
+	RequestMessageSend *request = new RequestMessageSend(sequenceId);
+	request->m_accountId = accountId;
+	int reqId = g_env.m_worker->AddRequest(request);
+	if (reqId == 0)
+		return NULL;
+	return new EventResultBase(sequenceId, 1639, reqId, 0, NULL,
+				   EMAIL_ENGINE_SOURCE("PRXMain.cpp"), 1908);
 }

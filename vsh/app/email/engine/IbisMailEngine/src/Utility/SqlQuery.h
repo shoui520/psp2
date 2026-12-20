@@ -25,6 +25,7 @@ extern const char *g_sqlSelectReceivedUid;
 extern const char *g_sqlUpdateMessageList;
 extern const char *g_sqlUpdateMessageListPreview;
 extern const char *g_sqlSelectTextParts;
+extern const char *g_sqlUpdateMessageSentDate;
 
 class SqlQuery {
 public:

@@ -16,6 +16,7 @@ class EventListener;
 class EventRequest;
 class SocketEventListener;
 class EmailAccount;
+class EmailSmtpInfo;
 class EmailMessagePartInfo;
 class EmailMessageStatus;
 class EventResultBase;
@@ -154,6 +155,8 @@ public:
 	int MoveMessage(SqliteDatabase *db, int accountId, int srcFolderId, int dstFolderId,
 			int messageId, StringBase *messageUid, bool moved, bool synced);
 	int IsInboxReady(SqliteDatabase *db, EmailAccount *account, bool *outReady);
+	bool IsCustomSentFolder(EmailAccount *account, EmailSmtpInfo *smtpInfo,
+				EmailFolder *folder);
 	int DecrementPop3UnreadCount(SqliteDatabase *db, int accountId, int folderId, int messageId);
 	int GetFolder(SqliteDatabase *db, int accountId, int folderId, EmailFolder *folder);
 	void DecrementAccountUnreadCount(SqliteDatabase *db, int accountId, int *outError);

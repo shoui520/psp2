@@ -944,6 +944,9 @@ const char *g_sqlUpdateMessageUid =
 const char *g_sqlSelectUnreadMessageCount =
 	" SELECT COUNT(`AccountID`) FROM `DT_MESSAGE_LIST`  WHERE `AccountID` = :AccountID  AND `FolderID` = :FolderID  AND 0 = `Flag` & 1; ";
 
+const char *g_sqlUpdateMessageSentDate =
+	" UPDATE `DT_MESSAGE_LIST` SET    `SentDate` = :SentDate  WHERE `MessageID` = :MessageID; ";
+
 const char *g_sqlInsertMessageList =
 	" INSERT INTO `DT_MESSAGE_LIST`(    `AccountID`,`FolderID`,`MessageUID`,`MessageIDHeader`,`From`,`OriginalFrom`,`To`,   `OriginalTo`,`Cc`,`OriginalCc`,`Bcc`,`OriginalBcc`,`ReplyTo`,`OriginalReplyTo`,`InReplyTo`,   `References`,`Subject`,`OriginalSubject`,`SentDate`,`ReceiveDate`,`Priority`,`PreviewBody`,`AttachmentCount`,   `Flag`, `DownloadedFlag`)  VALUES(    :AccountID, :FolderID, :MessageUID, :MessageIDHeader, :From, :OriginalFrom, :To,    :OriginalTo, :Cc, :OriginalCc, :Bcc, :OriginalBcc, :ReplyTo, :OriginalReplyTo, :InReplyTo,    :References, :Subject, :OriginalSubject, :SentDate, :ReceiveDate, :Priority, :PreviewBody, :AttachmentCount,    :Flag, :DownloadedFlag); ";
 

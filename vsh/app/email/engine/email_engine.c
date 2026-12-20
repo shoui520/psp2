@@ -1,10 +1,5 @@
 /*
  * SceEmailEngine skeleton: export stubs.
  *
- * Generated (T2). Every body is a placeholder.
+ * All exports are implemented in C/C++ sources.
  */
-
-#include <skeleton.h>
-
-
-STUB(SceEmailEngine_893DE2FB)
