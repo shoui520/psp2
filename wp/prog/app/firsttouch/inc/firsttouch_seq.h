@@ -37,8 +37,18 @@ public:
 	CFirstTouchSeq *m_owner;
 	WpCamera *m_camera;
 	void *m_stage;
-	uint8_t m_pad[76];
+	uint8_t m_pad[80];
 	uint8_t m_showMenu;
+};
+
+/* Result summary state for First Touch (0x68 bytes, vtable 0x812241d8). */
+class CFirstTouchResultState : public CFirstTouchStateBase {
+public:
+	virtual void onEnter();
+	virtual void onPause() {}
+	virtual int update();
+	virtual void render();
+	virtual void renderOverlay(GxmCmdBuffer *cmd) {}
 };
 
 /* Welcome Park "Quick Touch" (firsttouch) minigame scene (0x788A0 bytes). */
