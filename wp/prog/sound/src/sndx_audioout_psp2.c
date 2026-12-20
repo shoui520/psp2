@@ -100,7 +100,7 @@ static int sndxAudioOutThreadEntry(SceSize args, void *argp)
 	return ret;
 }
 
-int sndxAudioOutReset(void)
+__attribute__((noinline)) int sndxAudioOutReset(void)
 {
 	unsigned int prev;
 
