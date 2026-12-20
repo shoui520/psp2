@@ -1,6 +1,7 @@
 #include "slide_seq.h"
 
 #include <new>
+#include <stdio.h>
 #include <vectormath/cpp/vectormath_aos.h>
 
 #include "chara.h"
@@ -33,8 +34,6 @@ extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitSlideStage(void *stage);
 extern void wpCharaDestroySlideStage(void *stage);
-extern void wpCharaLoadSlideStage(void *stage, WpCamera *camera);
-extern void wpCharaReleaseSlideStage(void *stage);
 extern void *wpCharaDestroySlideDialog(void *dialog);
 extern void *wpCharaDestroyQuadDraw(void *quad);
 extern void wpCharaRenderQuadDraw(void *quad, GxmCmdBuffer *cmd);
@@ -226,7 +225,7 @@ void CSlideSeq::onEnter()
 void CSlideSeq::onExit()
 {
 	wpCharaSetupResourceDir("photopazzle");
-	wpCharaLoadSlideStage(m_stage, &m_camera);
+	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->load(&m_camera);
 	wpCharaInitModelDefs(&m_modelDefs);
 	wpCharaMenuLoadGroup(g_hintAppState, 2);
 	wpCharaSetBasePathStorages("sound/", "");
@@ -256,7 +255,7 @@ void CSlideSeq::onPause()
 		}
 	}
 	m_history.clear();
-	wpCharaReleaseSlideStage(m_stage);
+	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->release();
 	wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
 	wpCharaSoundBankStop(&g_charaSndSysStorage, 1);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
@@ -351,4 +350,264 @@ WpAppSceneBase *wpCreateSlideSeq(int arg)
 	if (mem != NULL)
 		return new (mem) CSlideSeq();
 	return NULL;
+}
+
+extern "C" void *sceGxmTextureGetData(const SceGxmTexture *texture);
+extern "C" int sceGxmTextureSetData(SceGxmTexture *texture, const void *data);
+
+extern SceGxmTexture *wpCharaCreateRenderTexture(WpModelTextureManager *mgr, const char *name,
+						 unsigned int format, unsigned int width,
+						 unsigned int height);
+extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank, unsigned int id);
+extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
+
+static const char *const s_slidePieceTexNames[2] = {
+	"tx001_piece_top",
+	"dummy",
+};
+
+/* 0x81016254 */
+void CSlideEffect::load(const char *name, WpCamera *camera, unsigned int *flags,
+			int mode, float scale)
+{
+	m_enabled = 1;
+	m_loaded = 0;
+	if (name != NULL) {
+		m_camera = camera;
+		m_model.initMenuObject(camera);
+		m_model.allocateHeapHandle(name, flags, mode);
+		m_model.m_scaleX = scale;
+		m_model.m_scaleY = scale;
+		m_model.m_scaleZ = scale;
+		m_model.setPendingModeReset();
+		m_loaded = 1;
+	}
+	m_map.clear();
+	m_activeFlag = 0;
+}
+
+/* 0x810168e8 */
+void CSlideEffect::setPosition(float x, float y, float z)
+{
+	m_rectW = 60.0f;
+	m_rectH = 60.0f;
+	m_rectX = x - (60.0f * 0.5f);
+	m_rectY = z - (60.0f * 0.5f);
+	m_model.m_position.x = x;
+	m_model.m_position.y = y;
+	m_model.m_position.z = z;
+}
+
+/* 0x810161a0 */
+void CSlideEffect::release()
+{
+	m_model.cleanup();
+	m_map.clear();
+}
+
+/* 0x8100ebb2 */
+void CSlidePuzzleBoard::load(WpCamera *camera)
+{
+	unsigned int loadFlags[10];
+	char numName[64];
+	char pieceName[64];
+	char frameName[64];
+
+	loadFlags[0] = 0;
+	loadFlags[1] = 0xFFFFFFDFu;
+	loadFlags[2] = 0;
+	loadFlags[3] = 0xFFFFFBFFu;
+	loadFlags[4] = 0;
+	loadFlags[5] = 0;
+	loadFlags[6] = 0;
+	loadFlags[7] = 2u;
+	loadFlags[8] = 0;
+	loadFlags[9] = 0;
+
+	for (int i = 0; i < 2; ++i) {
+		SceGxmTexture *tex = wpCharaCreateRenderTexture(
+			g_charaTextureManager, s_slidePieceTexNames[i], 0x0C001000u, 640u, 480u);
+		m_pieceTex[i] = tex;
+		void *data = sceGxmTextureGetData(tex);
+		m_pieceTexData[i] = data;
+		memset(data, 0, 0x12C000u);
+	}
+
+	wpCharaSetBasePathStorages("graphics/photopazzle/", "");
+
+	m_centerFrames[0].initMenuObject(camera);
+	m_centerFrames[0].allocateHeapHandle("md099_mask.irm", loadFlags, 1);
+	m_centerFrames[0].m_scaleX = 0.5f;
+	m_centerFrames[0].m_scaleY = 0.5f;
+	m_centerFrames[0].m_scaleZ = 0.5f;
+
+	m_centerFrames[1].initMenuObject(camera);
+	m_centerFrames[1].allocateHeapHandle("m3d090_15pzl_bg.irm", loadFlags, 1);
+	m_centerFrames[1].m_scaleX = 0.5f;
+	m_centerFrames[1].m_scaleY = 0.5f;
+	m_centerFrames[1].m_scaleZ = 0.5f;
+	m_centerFrames[1].m_position.x = 0.0f;
+	m_centerFrames[1].m_position.y = -100.0f;
+	m_centerFrames[1].m_position.z = 0.0f;
+
+	m_centerFrames[2].initMenuObject(camera);
+	m_centerFrames[2].allocateHeapHandle("m3d091_8pzl_bg.irm", loadFlags, 1);
+	m_centerFrames[2].m_scaleX = 0.5f;
+	m_centerFrames[2].m_scaleY = 0.5f;
+	m_centerFrames[2].m_scaleZ = 0.5f;
+	m_centerFrames[2].m_position.x = 0.0f;
+	m_centerFrames[2].m_position.y = -100.0f;
+	m_centerFrames[2].m_position.z = 0.0f;
+
+	m_centerFrames[3].initMenuObject(camera);
+	m_centerFrames[3].allocateHeapHandle("md103_stage_frame.irm", loadFlags, 1);
+	m_centerFrames[3].m_scaleX = 0.5f;
+	m_centerFrames[3].m_scaleY = 0.5f;
+	m_centerFrames[3].m_scaleZ = 0.5f;
+	m_centerFrames[3].m_position.x = 0.0f;
+	m_centerFrames[3].m_position.y = 300.0f;
+	m_centerFrames[3].m_position.z = 0.0f;
+
+	for (int i = 0; i < 9; ++i) {
+		sprintf(numName, "md%03d_08pzl_num%02d.irm", i + 61, i + 1);
+		sprintf(pieceName, "md%03d_08pzl_piece%02d.irm", i + 51, i + 1);
+
+		m_smallPieces[i].m_objs[0].initMenuObject(camera);
+		m_smallPieces[i].m_objs[0].allocateHeapHandle(pieceName, loadFlags, 1);
+		m_smallPieces[i].m_objs[0].m_scaleX = 0.5f;
+		m_smallPieces[i].m_objs[0].m_scaleY = 0.5f;
+		m_smallPieces[i].m_objs[0].m_scaleZ = 0.5f;
+
+		m_smallPieces[i].m_objs[1].initMenuObject(camera);
+		m_smallPieces[i].m_objs[1].allocateHeapHandle(numName, loadFlags, 1);
+		m_smallPieces[i].m_objs[1].m_scaleX = 0.5f;
+		m_smallPieces[i].m_objs[1].m_scaleY = 0.5f;
+		m_smallPieces[i].m_objs[1].m_scaleZ = 0.5f;
+
+		m_smallPieces[i].m_objs[2].initMenuObject(camera);
+		m_smallPieces[i].m_objs[2].setHeapHandle(m_smallPieces[i].m_objs[0].getHeapId());
+		m_smallPieces[i].m_objs[2].m_scaleX = 0.5f;
+		m_smallPieces[i].m_objs[2].m_scaleY = 0.5f;
+		m_smallPieces[i].m_objs[2].m_scaleZ = 0.5f;
+
+		m_smallPieces[i].m_wrapX = 0.0f;
+		m_smallPieces[i].m_padX = 0;
+		m_smallPieces[i].m_wrapY = 0.0f;
+		m_smallPieces[i].m_edgeX = 0.0f;
+		m_smallPieces[i].m_padEdgeX = 0;
+		m_smallPieces[i].m_edgeY = 0.0f;
+	}
+
+	for (int i = 0; i < 16; ++i) {
+		sprintf(numName, "md%03d_15pzl_num%02d.irm", i + 21, i + 1);
+		sprintf(pieceName, "md%03d_15pzl_piece%02d.irm", i + 1, i + 1);
+
+		m_bigPieces[i].m_objs[0].initMenuObject(camera);
+		m_bigPieces[i].m_objs[0].allocateHeapHandle(pieceName, loadFlags, 1);
+		m_bigPieces[i].m_objs[0].m_scaleX = 0.5f;
+		m_bigPieces[i].m_objs[0].m_scaleY = 0.5f;
+		m_bigPieces[i].m_objs[0].m_scaleZ = 0.5f;
+
+		m_bigPieces[i].m_objs[1].initMenuObject(camera);
+		m_bigPieces[i].m_objs[1].allocateHeapHandle(numName, loadFlags, 1);
+		m_bigPieces[i].m_objs[1].m_scaleX = 0.5f;
+		m_bigPieces[i].m_objs[1].m_scaleY = 0.5f;
+		m_bigPieces[i].m_objs[1].m_scaleZ = 0.5f;
+
+		m_bigPieces[i].m_objs[2].initMenuObject(camera);
+		m_bigPieces[i].m_objs[2].setHeapHandle(m_bigPieces[i].m_objs[0].getHeapId());
+		m_bigPieces[i].m_objs[2].m_scaleX = 0.5f;
+		m_bigPieces[i].m_objs[2].m_scaleY = 0.5f;
+		m_bigPieces[i].m_objs[2].m_scaleZ = 0.5f;
+
+		m_bigPieces[i].m_wrapX = 0.0f;
+		m_bigPieces[i].m_padX = 0;
+		m_bigPieces[i].m_wrapY = 0.0f;
+		m_bigPieces[i].m_edgeX = 0.0f;
+		m_bigPieces[i].m_padEdgeX = 0;
+		m_bigPieces[i].m_edgeY = 0.0f;
+	}
+
+	for (int i = 0; i < 6; ++i) {
+		sprintf(frameName, "m3d07%d_15pzl_piece%c.irm", i, i + 'A');
+		m_extraFrames[i].initMenuObject(camera);
+		m_extraFrames[i].allocateHeapHandle(frameName, loadFlags, 1);
+		m_extraFrames[i].m_initialized = 1;
+	}
+
+	initBorderPieces(camera);
+
+	m_effects[0].load("m3d400_icon_camera.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[0].setPosition(150.0f, 300.0f, 30.0f);
+	m_effects[2].load("m3d401_icon_incam.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[2].setPosition(-150.0f, 300.0f, 30.0f);
+	m_effects[1].load("m3d402_icon_outcam.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[1].setPosition(-150.0f, 300.0f, 30.0f);
+	m_effects[3].load("m3d404_icon_8pzl.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[3].setPosition(150.0f, 300.0f, -90.0f);
+	m_effects[4].load("m3d403_icon_15pzl.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[4].setPosition(150.0f, 300.0f, -30.0f);
+	m_effects[5].load("m3d406_icon_7pzl.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[5].setPosition(-150.0f, 300.0f, -90.0f);
+	m_effects[6].load("m3d405_icon_14pzl.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[6].setPosition(-150.0f, 300.0f, -30.0f);
+	m_effects[7].load("m3d407_icon_up_arrow.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[7].setPosition(-150.0f, 300.0f, 30.0f);
+	m_effects[8].load("m3d408_icon_exp.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[8].setPosition(210.0f, 300.0f, 30.0f);
+	m_effects[9].load("m3d409_icon_back.irm", camera, loadFlags, 1, 0.5f);
+	m_effects[9].setPosition(-210.0f, 300.0f, 30.0f);
+
+	void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(WpMenuDigitBank), false);
+	m_digitBank = (mem != NULL) ? new (mem) WpMenuDigitBank() : NULL;
+	wpMenuDigitBankLoad(m_digitBank, 0x61D8u);
+	wpMenuDigitBankReset(m_digitBank);
+}
+
+/* 0x8100f442 */
+void CSlidePuzzleBoard::release()
+{
+	for (int i = 0; i < 2; ++i) {
+		sceGxmTextureSetData(m_pieceTex[i], m_pieceTexData[i]);
+		g_charaTextureManager->release(reinterpret_cast<WpModelTexture *>(m_pieceTex[i]));
+	}
+
+	for (int i = 0; i < 9; ++i) {
+		m_smallPieces[i].m_objs[0].cleanup();
+		m_smallPieces[i].m_objs[1].cleanup();
+		m_smallPieces[i].m_objs[2].cleanup();
+	}
+	for (int i = 0; i < 16; ++i) {
+		m_bigPieces[i].m_objs[0].cleanup();
+		m_bigPieces[i].m_objs[1].cleanup();
+		m_bigPieces[i].m_objs[2].cleanup();
+	}
+
+	m_centerFrames[0].cleanup();
+	m_centerFrames[2].cleanup();
+	m_centerFrames[1].cleanup();
+	m_centerFrames[3].cleanup();
+
+	for (int i = 0; i < 6; ++i)
+		m_extraFrames[i].cleanup();
+
+	m_borderL.cleanup();
+	m_borderR.cleanup();
+	m_borderTop.cleanup();
+	m_borderBottom.cleanup();
+
+	m_effects[8].release();
+	m_effects[0].release();
+	m_effects[1].release();
+	m_effects[2].release();
+	m_effects[3].release();
+	m_effects[4].release();
+	m_effects[5].release();
+	m_effects[6].release();
+	m_effects[7].release();
+	m_effects[9].release();
+
+	m_digitBank->release();
+	delete m_digitBank;
+	m_digitBank = NULL;
 }

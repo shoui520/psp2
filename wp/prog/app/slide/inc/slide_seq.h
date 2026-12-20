@@ -6,6 +6,7 @@
 
 #include "app_scene.h"
 #include "chara.h"
+#include "menu.h"
 #include "model_resources.h"
 #include "render_system.h"
 #include "wp_camera.h"
@@ -26,17 +27,30 @@ struct __attribute__((aligned(8))) CSlidePiece {
 
 struct __attribute__((aligned(8))) CSlideEffect {
 	~CSlideEffect();
+	void load(const char *name, WpCamera *camera, unsigned int *flags, int mode, float scale);
+	void setPosition(float x, float y, float z);
+	void release();
 
-	uint32_t m_header[2];
+	WpCamera *m_camera;
+	uint32_t m_camPad;
 	CharaObject m_model;
-	uint8_t m_effectPad[0x14];
+	uint8_t m_loaded;
+	uint8_t m_enabled;
+	uint8_t m_statePad[2];
+	float m_rectX;
+	float m_rectY;
+	float m_rectW;
+	float m_rectH;
 	std::map<unsigned int, unsigned int> m_map;
-	uint32_t m_tail[2];
+	uint8_t m_activeFlag;
+	uint8_t m_tailPad[7];
 };
 
 struct CSlidePuzzleBoard {
 	~CSlidePuzzleBoard();
 	void initBorderPieces(WpCamera *camera);
+	void load(WpCamera *camera);
+	void release();
 
 	CSlidePiece m_smallPieces[9];
 	CSlidePiece m_bigPieces[16];
@@ -48,7 +62,11 @@ struct CSlidePuzzleBoard {
 	CharaObject m_borderBottom;
 	uint8_t m_borderPad[0x400];
 	CSlideEffect m_effects[10];
-	uint8_t m_boardTail[0x24];
+	WpMenuDigitBank *m_digitBank;
+	SceGxmTexture *m_pieceTex[2];
+	uint32_t m_pieceTexPad[2];
+	void *m_pieceTexData[2];
+	uint8_t m_boardTail[8];
 };
 
 class CSlideStateBase {
