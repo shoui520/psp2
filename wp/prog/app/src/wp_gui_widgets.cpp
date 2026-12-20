@@ -3259,7 +3259,7 @@ struct WpGuiOverlay {
 
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> > WpGuiWString;
 
-extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
+extern int wpGuiOverlayAdvanceScript(struct WpGuiOverlayScriptState *ov);
 void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
 void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
 void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
@@ -3543,7 +3543,8 @@ __attribute__((noinline)) int wpGuiOverlayStartScript(void *overlay, int scriptI
 	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
 	ov->m_scriptId = scriptId;
 	ov->m_scriptStep = 0;
-	int ret = wpGuiOverlayRunScript(ov, arg);
+	(void)arg;
+	int ret = wpGuiOverlayAdvanceScript(reinterpret_cast<WpGuiOverlayScriptState *>(ov));
 	if (ret == 0) {
 		ov->m_state = 2;
 		wpGuiOverlayInnerShowBox(ov->m_inner, 1);
@@ -3563,7 +3564,7 @@ __attribute__((noinline)) void wpGuiOverlayResetIdle(void *overlay)
 	ov->m_scriptId = id;
 	if (id >= 0) {
 		ov->m_scriptStep = 0;
-		if (wpGuiOverlayRunScript(ov, WpGuiWString()) == 0) {
+		if (wpGuiOverlayAdvanceScript(reinterpret_cast<WpGuiOverlayScriptState *>(ov)) == 0) {
 			ov->m_state = 3;
 			wpGuiOverlayInnerShowBox(ov->m_inner, 0);
 			wpGuiOverlayInnerSetActive(ov->m_inner, 0);
@@ -5277,7 +5278,9 @@ struct WpGuiAnimPlayerFull {
 
 extern void wpGuiAnimSeekTrack(WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc, int frame);
 
-extern void wpGuiAnimApplyChannel(WpGuiAnimPlayer *anim, WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc);
+extern void wpGuiAnimFindLoopEvent(struct WpGuiAnimPlayerState *player,
+				   const WpGuiAnimChannelState *st,
+				   const WpGuiAnimChannelDesc *ch);
 
 /* 0x81125446 */
 void wpGuiAnimSetFrame(WpGuiAnimPlayer *animPtr, int frame)
@@ -5295,7 +5298,7 @@ void wpGuiAnimSetFrame(WpGuiAnimPlayer *animPtr, int frame)
 			WpGuiAnimChannelState *ch = &track->m_channels[j];
 			ch->m_dirty = 0;
 			if (ch->m_nextTime != static_cast<int>(0x80000000u) && desc->m_descs[j].m_type == 'C') {
-				wpGuiAnimApplyChannel(animPtr, ch, &desc->m_descs[j]);
+				wpGuiAnimFindLoopEvent(reinterpret_cast<WpGuiAnimPlayerState *>(animPtr), ch, &desc->m_descs[j]);
 				desc = track->m_desc;
 			}
 		}
@@ -5430,7 +5433,7 @@ struct WpGuiLayerFlushFields {
 	WpGuiLayerFlushLink *m_nodeList;
 };
 
-extern void wpGuiNodeDrawItem(WpGuiNode *item);
+extern void wpGuiForceFieldUpdate(uint8_t *node);
 
 /* 0x8112b74c */
 void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layerPtr)
@@ -5443,7 +5446,7 @@ void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layerPtr)
 		const int16_t *order = node->m_drawOrder;
 		if (order != NULL) {
 			for (; *order >= 0; ++order)
-				wpGuiNodeDrawItem(node->m_children[*order]);
+				wpGuiForceFieldUpdate(reinterpret_cast<uint8_t *>(node->m_children[*order]));
 		}
 	}
 }
@@ -8067,7 +8070,7 @@ int wpGuiOverlayTagCallback(void *overlay) __attribute__((noinline));
 extern uint16_t g_guiHourOfDay;
 extern int wpCharaInputStateCall(int idx);
 void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *inner, int mode);
-extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
+extern int wpGuiOverlayAdvanceScript(struct WpGuiOverlayScriptState *ov);
 extern int wpGuiOverlayAdvanceScript(struct WpGuiOverlayScriptState *ov);
 
 static const wchar_t *const g_overlayFirstTalkTags[6] = {

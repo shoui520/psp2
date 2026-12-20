@@ -1,14 +1,16 @@
 #include "wp_gui_panel.h"
 #include "wp_gui_material.h"
 
-extern void *g_guiSceneContext;
+struct WpGuiReleaseQueue {
+	void push(void *handle);
+};
+extern WpGuiReleaseQueue *g_guiSceneContext;
 
 extern WpGuiResource *wpGuiResourceFindPanel(const char *name, const char *alias);
 extern void wpGuiResourceReleasePanel(WpGuiResource *res);
 extern WpGuiResource *wpGuiResourceFindAnim(const char *name);
 extern void wpGuiResourceReleaseAnim(WpGuiResource *res);
 
-extern void wpSceneFree(void *ctx, void *ptr);
 extern WpGuiNode *wpSceneNodeCreate(void *mem, void *parent, WpGuiNode *src, int flag);
 extern void wpSceneNodeSetCallback(WpGuiNode *node, int slot, void *cb);
 extern void wpSceneNodeDetach(WpGuiNode *node);
@@ -83,7 +85,7 @@ int WpGuiPanel::release()
 	if (m_node != NULL) {
 		m_node->m_visible = 0;
 		wpSceneNodeDetach(m_node);
-		wpSceneFree(g_guiSceneContext, m_node);
+		g_guiSceneContext->push(m_node);
 		m_node = NULL;
 	}
 	if (m_resource != NULL) {

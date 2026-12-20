@@ -1574,7 +1574,8 @@ struct BxVFontPanelLinkList : public WpGuiMaterialBase {
 	}
 };
 
-extern void wpGuiNodeReleaseOwner(void *node, int flag);
+struct WpGuiNode;
+extern void wpGuiNodeSetParent(WpGuiNode *child, WpGuiNode *parent);
 extern void wpGuiPanelDetachParent(void *parent, void *panel);
 
 struct BxVFontPanel : public WpGuiMaterialBase {
@@ -1667,7 +1668,7 @@ struct BxVFontPanel : public WpGuiMaterialBase {
 			if (m_parentBind != NULL)
 				wpGuiMaterialFree(m_parentBind);
 			for (int i = 0; i < m_nodeCount; ++i)
-				wpGuiNodeReleaseOwner(m_nodes[i], 0);
+				wpGuiNodeSetParent(reinterpret_cast<WpGuiNode *>(m_nodes[i]), NULL);
 			wpGuiPanelDetachParent(m_parent, this);
 		} else {
 			if (m_extraMeshC != NULL) wpGuiMaterialFree(m_extraMeshC);
