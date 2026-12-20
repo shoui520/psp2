@@ -301,3 +301,8 @@ extern "C" int wpCharaTrophyInvoke(CharaTrophyRequestState *state)
 	wpCharaTrophyUpdate(state);
 	return 1;
 }
+
+void *wpTrophyDialogStateInit(void *state)
+{
+	return state;
+}

@@ -16,10 +16,10 @@ extern unsigned char g_hintAppState[];
 extern unsigned char g_trophyDialogState[];
 extern SceNpTrophyContext g_trophyContext;
 
-extern void wpHintAppInit(void *state, int mode);
-extern int wpHintAppStart(void *state, const char *name);
 class WpAppMenu {
 public:
+	void loadGroup(int groupId);
+	int startApp(const char *name);
 	int update(struct WpMenuUpdateResult *out);
 	void render(struct GxmCmdBuffer *cmd);
 };
@@ -46,8 +46,8 @@ void WpAppBootScene::onEnter()
 	m_showingHint = 0;
 	if (g_charaInputStateStorage.m_stateBytes[0] == 0) {
 		g_touchSys.setPanelEnabled(0, true);
-		wpHintAppInit(g_hintAppState, 6);
-		wpHintAppStart(g_hintAppState, "hint_app");
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(6);
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->startApp("hint_app");
 		m_showingHint = 1;
 	}
 }

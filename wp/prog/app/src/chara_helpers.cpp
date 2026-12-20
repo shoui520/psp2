@@ -1091,33 +1091,33 @@ int wpCharaInitManagerShaders(CharaManagerStorage *manager)
 }
 
 extern unsigned char g_hintAppState[];
-extern void wpHintAppInit(void *state, int mode);
-extern int wpHintAppStart(void *state, const char *name);
+
+struct WpMenuUpdateResult;
+
+class WpAppMenu {
+public:
+	void loadGroup(int groupId);
+	int startApp(const char *name);
+	int update(WpMenuUpdateResult *out);
+	void render(GxmCmdBuffer *cmd);
+	int postMasterActivity(int gameId);
+	int postMilestoneActivity(int gameId, int count);
+};
 
 void wpHintAppInitGlobal()
 {
-	wpHintAppInit(g_hintAppState, 5);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(5);
 }
 
 int wpHintAppStartGlobal(const char *name)
 {
-	return wpHintAppStart(g_hintAppState, name);
+	return reinterpret_cast<WpAppMenu *>(g_hintAppState)->startApp(name);
 }
 
 int wpCharaSavedataSaveGlobal(unsigned char flag)
 {
 	return wpCharaSavedataSave(&g_charaSavedataState, flag);
 }
-
-struct WpMenuUpdateResult;
-
-class WpAppMenu {
-public:
-	int update(WpMenuUpdateResult *out);
-	void render(GxmCmdBuffer *cmd);
-	int postMasterActivity(int gameId);
-	int postMilestoneActivity(int gameId, int count);
-};
 extern WpAppMenu g_appMenu;
 extern int wpRequestTrophy12();
 
