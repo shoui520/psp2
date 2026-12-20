@@ -1135,3 +1135,459 @@ __attribute__((noinline)) void wpGuiPanelInitBindings(BxVFontPanelBucketState *p
 	bxVFontPanelLinkBucketA(panel);
 	bxVFontPanelLinkBucketB(panel);
 }
+
+struct WpGuiShaderProgramDesc {
+	uint32_t m_header;
+	const SceGxmProgramParameter *const *m_paramTable;
+};
+
+/* 0x8113669e */
+__attribute__((noinline)) const SceGxmProgramParameter *wpGuiGetProgramParam(
+	const WpGuiShaderProgramDesc *prog, int index)
+{
+	return prog->m_paramTable[index + 4];
+}
+
+struct WpGuiVertexDrawStream {
+	uint32_t m_header[27];
+	const void *const *m_streamPtr;
+};
+
+extern void wpGuiDrawIndexedMesh(void *mesh, SceGxmContext *ctx);
+
+/* 0x81138880 */
+__attribute__((noinline)) void wpGuiVertexStreamDraw(
+	WpGuiVertexDrawStream *mesh, SceGxmContext *ctx)
+{
+	sceGxmSetVertexStream(ctx, 0, *mesh->m_streamPtr);
+	wpGuiDrawIndexedMesh(mesh, ctx);
+}
+
+struct WpGuiAnimVecTrack : public WpGuiMaterialBase {
+	uint32_t m_trackFlags;
+	float m_offset[4];
+	float m_scale[4];
+	uint8_t m_active;
+	uint8_t m_align[3];
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+};
+
+struct WpGuiAnimTarget : public WpGuiMaterialBase {
+	float m_pos[4];
+	float m_rot[4];
+	float m_scale[4];
+	uint32_t m_flags;
+	WpGuiAnimVecTrack m_track;
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+};
+
+struct WpGuiMat4x4 {
+	float m_col[4][4];
+};
+
+static inline void wpGuiMat4SetIdentity(WpGuiMat4x4 *m)
+{
+	const float32x4_t colX = { 1.0f, 0.0f, 0.0f, 0.0f };
+	const float32x4_t colY = { 0.0f, 1.0f, 0.0f, 0.0f };
+	const float32x4_t colZ = { 0.0f, 0.0f, 1.0f, 0.0f };
+	const float32x4_t colW = { 0.0f, 0.0f, 0.0f, 1.0f };
+	vst1q_f32(m->m_col[0], colX);
+	vst1q_f32(m->m_col[1], colY);
+	vst1q_f32(m->m_col[2], colZ);
+	vst1q_f32(m->m_col[3], colW);
+}
+
+static inline float32x4_t wpGuiMat4MulVec(const WpGuiMat4x4 &m, float32x4_t v)
+{
+	float32x2_t lo = vget_low_f32(v);
+	float32x2_t hi = vget_high_f32(v);
+	float32x4_t partA = vmlaq_lane_f32(
+		vmulq_lane_f32(vld1q_f32(m.m_col[0]), lo, 0), vld1q_f32(m.m_col[2]), hi, 0);
+	float32x4_t partB = vmlaq_lane_f32(
+		vmulq_lane_f32(vld1q_f32(m.m_col[1]), lo, 1), vld1q_f32(m.m_col[3]), hi, 1);
+	return vaddq_f32(partA, partB);
+}
+
+static inline WpGuiMat4x4 wpGuiMat4Mul(const WpGuiMat4x4 &a, const WpGuiMat4x4 &b)
+{
+	WpGuiMat4x4 out;
+	vst1q_f32(out.m_col[0], wpGuiMat4MulVec(a, vld1q_f32(b.m_col[0])));
+	vst1q_f32(out.m_col[1], wpGuiMat4MulVec(a, vld1q_f32(b.m_col[1])));
+	vst1q_f32(out.m_col[2], wpGuiMat4MulVec(a, vld1q_f32(b.m_col[2])));
+	vst1q_f32(out.m_col[3], wpGuiMat4MulVec(a, vld1q_f32(b.m_col[3])));
+	return out;
+}
+
+struct WpGuiPanelRef {
+	uint32_t m_header[76];
+	WpGuiMat4x4 m_worldMatrix;   /* 0x130 */
+	uint8_t **m_nodes;           /* 0x170 */
+};
+
+struct WpGuiNodeBase2 : public WpGuiMaterialBase {
+	uint32_t m_headerAlign;      /* 0x004 */
+	WpGuiMat4x4 m_worldMatrix;   /* 0x008 */
+	WpGuiMat4x4 m_invWorld;      /* 0x048 */
+	WpGuiMat4x4 m_localMatrix;   /* 0x088 */
+	WpGuiMat4x4 m_parentLocal;   /* 0x0C8 */
+	WpGuiMat4x4 m_extraMatrix;   /* 0x108 */
+	WpGuiMat4x4 m_bindMatrix;    /* 0x148 */
+	float m_pivotPos[4];         /* 0x188 */
+	WpGuiAnimTarget m_animA;     /* 0x198 */
+	uint32_t m_animAAlign;       /* 0x1FC */
+	WpGuiMat4x4 m_offsetMatrix;  /* 0x200 */
+	float m_depth;               /* 0x240 */
+	uint32_t m_depthAlign;       /* 0x244 */
+	uint64_t m_nameHash;         /* 0x248 */
+	void *m_animDataA;           /* 0x250 */
+	WpGuiMaterialBase **m_animBuckets; /* 0x254 */
+	void *m_animDataB;           /* 0x258 */
+	uint32_t m_animState;        /* 0x25C */
+	uint32_t m_stateA;           /* 0x260 */
+	uint32_t m_stateB;           /* 0x264 */
+	uint32_t m_nodeIndex;        /* 0x268 */
+	int m_nodeType;              /* 0x26C */
+	uint32_t m_flagsA;           /* 0x270 */
+	const char *m_name;          /* 0x274 */
+	int m_isAlias;               /* 0x278 */
+	WpGuiPanelRef *m_ownerPanel; /* 0x27C */
+	void *m_extraPtrA;           /* 0x280 */
+	void *m_extraPtrB;           /* 0x284 */
+	WpGuiNodeBase2 *m_parentPtr; /* 0x288 */
+	uint32_t m_linkFlags;        /* 0x28C */
+	uint32_t m_linkState;        /* 0x290 */
+	uint8_t m_visDirty;          /* 0x294 */
+	uint8_t m_animDirty;         /* 0x295 */
+	uint8_t m_matDirty;          /* 0x296 */
+	uint8_t m_alphaFlag;         /* 0x297 */
+	int16_t m_parentIndex;       /* 0x298 */
+	int16_t m_childIndex;        /* 0x29A */
+	uint16_t m_nodeFlags;        /* 0x29C */
+	uint16_t m_reservedAlign;    /* 0x29E */
+	uint16_t m_maskFlags;        /* 0x2A0 */
+	uint16_t m_subCount;         /* 0x2A2 */
+	uint16_t m_subOffset;        /* 0x2A4 */
+	uint8_t m_subFlag;           /* 0x2A6 */
+	uint8_t m_subAlign;          /* 0x2A7 */
+	uint32_t m_userState;        /* 0x2A8 */
+	uint32_t m_userAlign;        /* 0x2AC */
+	WpGuiAnimTarget m_animB;     /* 0x2B0 */
+	uint32_t m_animBAlign;       /* 0x314 */
+	float m_scaleX;              /* 0x318 */
+	float m_scaleY;              /* 0x31C */
+	float m_scaleZ;              /* 0x320 */
+	uint32_t m_tailAlign;        /* 0x324 */
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+
+	__attribute__((noinline)) WpGuiNodeBase2()
+	{
+		m_animA.m_track.m_active = 0;
+		m_animB.m_track.m_active = 0;
+		wpGuiMat4SetIdentity(&m_worldMatrix);
+		wpGuiMat4SetIdentity(&m_invWorld);
+		m_name = "unknown";
+		wpGuiMat4SetIdentity(&m_localMatrix);
+		m_nodeType = 0;
+		wpGuiMat4SetIdentity(&m_parentLocal);
+		wpGuiMat4SetIdentity(&m_offsetMatrix);
+		const float32x4_t zero = { 0.0f, 0.0f, 0.0f, 0.0f };
+		const float32x4_t one = { 1.0f, 1.0f, 1.0f, 1.0f };
+		m_animA.m_pos[0] = 0.0f; m_animA.m_pos[1] = 0.0f; m_animA.m_pos[2] = 0.0f; m_animA.m_pos[3] = 0.0f;
+		m_animA.m_rot[0] = 0.0f; m_animA.m_rot[1] = 0.0f; m_animA.m_rot[2] = 0.0f; m_animA.m_rot[3] = 1.0f;
+		m_animA.m_scale[0] = 0.0f; m_animA.m_scale[1] = 0.0f; m_animA.m_scale[2] = 0.0f; m_animA.m_scale[3] = 0.0f;
+		m_animA.m_flags = 0;
+		m_animA.m_track.m_offset[0] = 1.0f; m_animA.m_track.m_offset[1] = 1.0f;
+		m_animA.m_track.m_offset[2] = 1.0f; m_animA.m_track.m_offset[3] = 1.0f;
+		m_animA.m_track.m_scale[0] = 0.0f; m_animA.m_track.m_scale[1] = 0.0f;
+		m_animA.m_track.m_scale[2] = 0.0f; m_animA.m_track.m_scale[3] = 1.0f;
+		vst1q_f32(m_pivotPos, zero);
+		m_userState = 0;
+		m_visDirty = 0;
+		m_animDirty = 0;
+		m_matDirty = 0;
+		m_parentIndex = -1;
+		m_childIndex = -1;
+		m_subOffset = 0;
+		m_subFlag = 0;
+		m_nodeFlags = 0;
+		m_subCount = 0;
+		m_maskFlags = 0xFF;
+		m_extraPtrA = NULL;
+		m_extraPtrB = NULL;
+		m_isAlias = 0;
+		m_animState = 0;
+		m_linkState = 0;
+		m_linkFlags = 0;
+		m_scaleX = 1.0f;
+		m_scaleY = 1.0f;
+		m_scaleZ = 1.0f;
+		m_animDataA = NULL;
+		m_animBuckets = NULL;
+		m_animDataB = NULL;
+		m_nameHash = 0;
+		(void)one;
+	}
+
+	__attribute__((noinline)) virtual ~WpGuiNodeBase2()
+	{
+		if (m_isAlias == 0) {
+			if (m_extraPtrB != NULL)
+				wpGuiMaterialFree(m_extraPtrB);
+			if (m_extraPtrA != NULL)
+				wpGuiMaterialFree(m_extraPtrA);
+			if (m_animBuckets != NULL) {
+				for (int i = 0; i < 32; ++i) {
+					if (m_animBuckets[i] != NULL)
+						delete m_animBuckets[i];
+				}
+				wpGuiMaterialFree(m_animBuckets);
+				if (m_animDataA != NULL)
+					wpGuiMaterialFree(m_animDataA);
+			}
+		}
+	}
+
+	virtual void updateNode() {}
+	virtual void updateMatrix()
+	{
+		WpGuiNodeBase2 *parent = m_parentPtr;
+		if (parent == NULL && m_parentIndex >= 0)
+			parent = reinterpret_cast<WpGuiNodeBase2 *>(m_ownerPanel->m_nodes[m_parentIndex]);
+
+		if (parent != NULL) {
+			m_parentLocal = wpGuiMat4Mul(parent->m_parentLocal, m_localMatrix);
+			m_scaleY *= parent->m_scaleY;
+		} else {
+			m_parentLocal = wpGuiMat4Mul(m_ownerPanel->m_worldMatrix, m_localMatrix);
+		}
+
+		if ((m_nodeFlags & 1u) != 0)
+			m_worldMatrix = wpGuiMat4Mul(m_parentLocal, m_offsetMatrix);
+		else
+			m_worldMatrix = m_parentLocal;
+
+		if ((m_nodeFlags & 0x100u) != 0) {
+			float32x4_t colX = vld1q_f32(m_worldMatrix.m_col[0]);
+			float32x4_t colY = vld1q_f32(m_worldMatrix.m_col[1]);
+			float32x4_t colZ = vld1q_f32(m_worldMatrix.m_col[2]);
+			float32x4_t colW = vld1q_f32(m_worldMatrix.m_col[3]);
+			float32x4_t rowX = { vgetq_lane_f32(colX, 0), vgetq_lane_f32(colY, 0), vgetq_lane_f32(colZ, 0), 0.0f };
+			float32x4_t rowY = { vgetq_lane_f32(colX, 1), vgetq_lane_f32(colY, 1), vgetq_lane_f32(colZ, 1), 0.0f };
+			float32x4_t rowZ = { vgetq_lane_f32(colX, 2), vgetq_lane_f32(colY, 2), vgetq_lane_f32(colZ, 2), 0.0f };
+			vst1q_f32(m_invWorld.m_col[0], rowX);
+			vst1q_f32(m_invWorld.m_col[1], rowY);
+			vst1q_f32(m_invWorld.m_col[2], rowZ);
+			float32x4_t negT = vnegq_f32(colW);
+			float32x4_t invT = wpGuiMat4MulVec(m_invWorld, negT);
+			invT = vsetq_lane_f32(1.0f, invT, 3);
+			vst1q_f32(m_invWorld.m_col[3], invT);
+		}
+
+		if ((m_nodeFlags & 0x20u) != 0) {
+			m_bindMatrix = wpGuiMat4Mul(m_parentLocal, m_extraMatrix);
+		}
+	}
+
+	virtual float calcDepth(const WpGuiMat4x4 *view)
+	{
+		float32x4_t pos = vld1q_f32(m_worldMatrix.m_col[3]);
+		pos = vsetq_lane_f32(1.0f, pos, 3);
+		float32x4_t res = wpGuiMat4MulVec(*view, pos);
+		float z = vgetq_lane_f32(res, 2);
+		m_depth = z;
+		return z;
+	}
+};
+
+struct BxVFontRootNode : public WpGuiNodeBase2 {
+	BxVFontRootNode() : WpGuiNodeBase2()
+	{
+		m_nodeType = 3;
+	}
+	virtual ~BxVFontRootNode() {}
+	virtual void updateNode() {}
+};
+
+/* 0x811335f2 */
+__attribute__((noinline)) void *bxVFontRootNodeInit(void *mem)
+{
+	return new (mem) BxVFontRootNode();
+}
+
+struct BxVFontPanelLinkList : public WpGuiMaterialBase {
+	WpGuiMaterialBase m_selfLink;
+	uint32_t m_count;
+	WpGuiMaterialBase *m_head;
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+	BxVFontPanelLinkList() : m_count(0), m_head(NULL) {}
+	virtual ~BxVFontPanelLinkList()
+	{
+		WpGuiMaterialBase *node = m_head;
+		while (node != NULL) {
+			WpGuiMaterialBase *next = reinterpret_cast<WpGuiMaterialBase **>(node)[2];
+			delete node;
+			node = next;
+		}
+		m_count = 0;
+		m_head = NULL;
+	}
+};
+
+extern void wpGuiNodeReleaseOwner(void *node, int flag);
+extern void wpGuiPanelDetachParent(void *parent, void *panel);
+
+struct BxVFontPanel : public WpGuiMaterialBase {
+	uint8_t m_header[4];
+	uint16_t m_capacity;
+	uint16_t m_capacityAlign;
+	BxVFontPanelBucketList *m_nodeBuckets[32]; /* 0x00C */
+	BxVFontPanelBucketList *m_matBuckets[32];  /* 0x08C */
+	const char *m_name;                        /* 0x10C */
+	uint32_t m_nameAlign;                      /* 0x110 */
+	uint8_t m_dirty;                           /* 0x114 */
+	uint8_t m_visible;                         /* 0x115 */
+	uint16_t m_panelFlags;                     /* 0x116 */
+	float m_scale;                             /* 0x118 */
+	uint32_t m_refCount;                       /* 0x11C */
+	int16_t m_nodeCount;                       /* 0x120 */
+	int16_t m_rootIndex;                       /* 0x122 */
+	int16_t m_matCount;                        /* 0x124 */
+	int16_t m_extraFlags;                      /* 0x126 */
+	uint32_t m_userAlign;                      /* 0x128 */
+	void *m_parent;                            /* 0x12C */
+	WpGuiMat4x4 m_worldMatrix;                 /* 0x130 */
+	void **m_nodes;                            /* 0x170 */
+	WpGuiPanelNodeBind *m_nodeBinds;           /* 0x174 */
+	void *m_nodeVisA;                          /* 0x178 */
+	void *m_nodeVisB;                          /* 0x17C */
+	WpGuiMaterial *m_materials;                /* 0x180 */
+	BxVFontPanelLinkList m_listA;              /* 0x184 */
+	uint32_t m_listAAlign;                     /* 0x194 */
+	BxVFontPanelLinkList m_listB;              /* 0x198 */
+	uint32_t m_listBAlign;                     /* 0x1A8 */
+	int16_t m_type4Slots[4];                   /* 0x1AC */
+	void *m_meshDataA;                         /* 0x1B4 */
+	void *m_meshDataB;                         /* 0x1B8 */
+	void *m_meshDataC;                         /* 0x1BC */
+	void *m_extraMeshA;                        /* 0x1C0 */
+	void *m_extraMeshB;                        /* 0x1C4 */
+	void *m_extraMeshC;                        /* 0x1C8 */
+	void *m_parentBind;                        /* 0x1CC */
+	const int16_t *m_hierarchyTable;           /* 0x1D0 */
+	void *m_skinTable;                         /* 0x1D4 */
+	void *m_boneTable;                         /* 0x1D8 */
+	void *m_jointTable;                        /* 0x1DC */
+	void *m_texNameTable;                      /* 0x1E0 */
+	void *m_morphTable;                        /* 0x1E4 */
+	void *m_matNameTable;                      /* 0x1E8 */
+	void *m_nodeNameTable;                     /* 0x1EC */
+	void *m_lightTable;                        /* 0x1F0 */
+	void *m_cameraTable;                       /* 0x1F4 */
+	void *m_drawOrderTable;                    /* 0x1F8 */
+	uint32_t m_panelState;                     /* 0x1FC */
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+
+	BxVFontPanel(const char *name, int faceCount, void *mats,
+		     int nodeCount, void **nodes)
+	{
+		m_panelState = 0;
+		wpGuiPanelStateInit(this);
+		m_name = name;
+		m_matCount = static_cast<int16_t>(faceCount);
+		m_materials = static_cast<WpGuiMaterial *>(mats);
+		m_nodeCount = static_cast<int16_t>(nodeCount);
+		m_nodes = nodes;
+		wpGuiPanelInitBindings(reinterpret_cast<BxVFontPanelBucketState *>(this));
+
+		const int16_t *cur = m_hierarchyTable;
+		for (;;) {
+			int16_t parentIdx = *cur++;
+			if (parentIdx < 0)
+				break;
+			uint8_t *node = static_cast<uint8_t *>(m_nodes[parentIdx]);
+			int16_t limit = static_cast<int16_t>(
+				parentIdx + *reinterpret_cast<const int16_t *>(node + 0x2A2));
+			int16_t count = 0;
+			for (;;) {
+				int16_t child = *cur;
+				if (child < 0 || child > limit)
+					break;
+				++count;
+				++cur;
+			}
+			*reinterpret_cast<int16_t *>(node + 0x40C) = count;
+		}
+	}
+
+	virtual ~BxVFontPanel()
+	{
+		if (m_parent != NULL) {
+			if (m_parentBind != NULL)
+				wpGuiMaterialFree(m_parentBind);
+			for (int i = 0; i < m_nodeCount; ++i)
+				wpGuiNodeReleaseOwner(m_nodes[i], 0);
+			wpGuiPanelDetachParent(m_parent, this);
+		} else {
+			if (m_extraMeshC != NULL) wpGuiMaterialFree(m_extraMeshC);
+			if (m_extraMeshA != NULL) wpGuiMaterialFree(m_extraMeshA);
+			if (m_drawOrderTable != NULL) wpGuiMaterialFree(m_drawOrderTable);
+			if (m_morphTable != NULL) wpGuiMaterialFree(m_morphTable);
+			if (m_boneTable != NULL) wpGuiMaterialFree(m_boneTable);
+			if (m_skinTable != NULL) wpGuiMaterialFree(m_skinTable);
+			if (m_jointTable != NULL) wpGuiMaterialFree(m_jointTable);
+			if (m_meshDataA != NULL) wpGuiMaterialFree(m_meshDataA);
+			if (m_meshDataB != NULL) wpGuiMaterialFree(m_meshDataB);
+			if (m_meshDataC != NULL) wpGuiMaterialFree(m_meshDataC);
+			if (m_cameraTable != NULL) wpGuiMaterialFree(m_cameraTable);
+			if (m_lightTable != NULL) wpGuiMaterialFree(m_lightTable);
+			if (m_materials != NULL) {
+				uint32_t *hdr = reinterpret_cast<uint32_t *>(m_materials);
+				int count = static_cast<int>(hdr[-1]);
+				for (int i = count - 1; i >= 0; --i)
+					m_materials[i].~WpGuiMaterial();
+				bxVFontArrayFree(hdr - 2);
+			}
+			if (m_texNameTable != NULL) wpGuiMaterialFree(m_texNameTable);
+			if (m_matNameTable != NULL) wpGuiMaterialFree(m_matNameTable);
+			if (m_nodeNameTable != NULL) wpGuiMaterialFree(m_nodeNameTable);
+			for (int i = 0; i < 32; ++i) {
+				if (m_nodeBuckets[i] != NULL) {
+					delete m_nodeBuckets[i];
+					m_nodeBuckets[i] = NULL;
+				}
+			}
+			for (int i = 0; i < 32; ++i) {
+				if (m_matBuckets[i] != NULL) {
+					delete m_matBuckets[i];
+					m_matBuckets[i] = NULL;
+				}
+			}
+			if (m_hierarchyTable != NULL)
+				wpGuiMaterialFree(const_cast<int16_t *>(m_hierarchyTable));
+		}
+
+		if (m_nodes != NULL) {
+			for (void **p = m_nodes; *p != NULL; ++p)
+				delete static_cast<WpGuiMaterialBase *>(*p);
+		}
+		if (m_nodeVisB != NULL) wpGuiMaterialFree(m_nodeVisB);
+		if (m_nodeVisA != NULL) wpGuiMaterialFree(m_nodeVisA);
+		if (m_nodeBinds != NULL) wpGuiMaterialFree(m_nodeBinds);
+		if (m_nodes != NULL) wpGuiMaterialFree(m_nodes);
+	}
+};
+
+/* 0x81131cd2 */
+__attribute__((noinline)) void *bxVFontPanelInit(
+	void *mem, const char *name, int faceCount,
+	void *mats, int nodeCount, void **nodes, int flags, int extra)
+{
+	(void)flags;
+	(void)extra;
+	return new (mem) BxVFontPanel(name, faceCount, mats, nodeCount, nodes);
+}
