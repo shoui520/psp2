@@ -16,7 +16,6 @@ const uint8_t _sceDeflateLengthOrder[19] = {
 };
 
 
-#ifdef SCE_DEFLT_2014
 int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
 {
 	int code = 0;
@@ -28,7 +27,7 @@ int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
 		if (flags != 0) {
 			pW->u.s.flags[i] = 0;
 			do {
-				int sym = __clz(flags);
+				int sym = __builtin_clz(flags);
 				int pos;
 				int entry = i + sym * 8;
 
@@ -36,7 +35,9 @@ int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
 				pos = code;
 				code += 128 >> i;
 				do {
-					pW->tail.s.sym.len[__rbit((unsigned int)pos << 25)] = entry;
+					unsigned int index;
+					__asm__("rbit %0, %1" : "=r"(index) : "r"((unsigned int)pos << 25));
+					pW->tail.s.sym.len[index] = entry;
 				} while (++pos < code);
 			} while (flags != 0);
 		}
@@ -107,7 +108,7 @@ int _sceDeflateMakeHuffmanTable(deflateInternalData_t *pW)
 				distMinLen = bitLen;
 			pDistsym = &pW->dist.d.distsym[distPos];
 			do {
-				int sym = __clz(flags);
+				int sym = __builtin_clz(flags);
 
 				flags -= 0x80000000u >> sym;
 				distPos++;
@@ -161,5 +162,3 @@ int _sceDeflateMakeHuffmanFixcode(deflateInternalData_t *pW)
 	pW->dist.d.distmaxinfo[14] = (uint32_t)-65531;
 	return 7;
 }
-
-#endif

@@ -20,7 +20,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c
-	${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate.S
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
@@ -99,11 +99,8 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c PROP
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-Os;-fno-stack-protector")
 
-set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S PROPERTIES
-	COMPILE_DEFINITIONS "SCE_DEFLT_2014;DEFLATE_MEMCPY=sceClibMemcpy_safe")
-
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c PROPERTIES
-	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_DEFLT_2014"
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-Os;-fno-stack-protector;-fno-move-loop-invariants")
 
 set_source_files_properties(${PSP2_SRC}/toolchains/libsnc/i64ops.c PROPERTIES
@@ -116,7 +113,6 @@ target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/sound/inc"
 	"${WP_ROOT_DIR}/prog/app/inc"
 	"${WP_ROOT_DIR}/prog/app/cdialog/inc"
-	"${PSP2_SRC}/sys/sdk/target/src/deflt"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"
 	"${WP_OPENCV_DIR}/include/opencv"
