@@ -1350,7 +1350,133 @@ struct WpGuiNodeBase2 : public WpGuiMaterialBase {
 		}
 	}
 
-	virtual void updateNode() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		struct WpGuiStreamReader {
+			uint32_t m_flags;
+			uint8_t *m_cursor;
+			uint16_t readU16()
+			{
+				uint16_t val = *reinterpret_cast<const uint16_t *>(m_cursor);
+				m_cursor += 2;
+				return val;
+			}
+			int16_t readS16()
+			{
+				int16_t val = *reinterpret_cast<const int16_t *>(m_cursor);
+				m_cursor += 2;
+				return val;
+			}
+			uint32_t readU32()
+			{
+				uint32_t val = *reinterpret_cast<const uint32_t *>(m_cursor);
+				m_cursor += 4;
+				return val;
+			}
+			float readF32()
+			{
+				float val = *reinterpret_cast<const float *>(m_cursor);
+				m_cursor += 4;
+				return val;
+			}
+			float readF16()
+			{
+				uint16_t bits = readU16();
+				uint32_t sign = static_cast<uint32_t>(bits & 0x8000u) << 16;
+				uint32_t exp = (bits >> 10) & 0x1Fu;
+				uint32_t mant = bits & 0x3FFu;
+				uint32_t outBits;
+				if (exp == 0) {
+					if (mant == 0) {
+						outBits = sign;
+					} else {
+						exp = 113u;
+						while ((mant & 0x400u) == 0) {
+							mant <<= 1;
+							--exp;
+						}
+						mant &= 0x3FFu;
+						outBits = sign | (exp << 23) | (mant << 13);
+					}
+				} else if (exp == 31u) {
+					outBits = sign | 0x7F800000u | (mant << 13);
+				} else {
+					outBits = sign | ((exp + 112u) << 23) | (mant << 13);
+				}
+				float result;
+				memcpy(&result, &outBits, sizeof(result));
+				return result;
+			}
+		};
+
+		WpGuiStreamReader *stream = static_cast<WpGuiStreamReader *>(streamPtr);
+		m_subCount = stream->readU16();
+		m_flagsA = stream->readU32();
+		m_nodeFlags = stream->readU16();
+		m_parentIndex = stream->readS16();
+		m_childIndex = stream->readS16();
+		m_maskFlags = stream->readU16();
+		m_reservedAlign = stream->readU16();
+		float halfScale = stream->readF16();
+		m_scaleX = halfScale;
+		m_scaleY = halfScale;
+
+		m_animA.m_pos[0] = stream->readF32();
+		m_animA.m_pos[1] = stream->readF32();
+		m_animA.m_pos[2] = stream->readF32();
+		m_animA.m_pos[3] = 0.0f;
+		m_animA.m_rot[0] = stream->readF32();
+		m_animA.m_rot[1] = stream->readF32();
+		m_animA.m_rot[2] = stream->readF32();
+		m_animA.m_rot[3] = stream->readF32();
+		m_animA.m_track.m_scale[0] = stream->readF32();
+		m_animA.m_track.m_scale[1] = stream->readF32();
+		m_animA.m_track.m_scale[2] = stream->readF32();
+		m_animA.m_track.m_scale[3] = stream->readF32();
+		m_animA.m_track.m_offset[0] = stream->readF32();
+		m_animA.m_track.m_offset[1] = stream->readF32();
+		m_animA.m_track.m_offset[2] = stream->readF32();
+		m_animA.m_track.m_offset[3] = 0.0f;
+		m_animA.m_track.m_active = 0;
+
+		if ((m_nodeFlags & 1u) != 0) {
+			for (int col = 0; col < 4; ++col) {
+				for (int row = 0; row < 4; ++row)
+					m_offsetMatrix.m_col[col][row] = stream->readF32();
+			}
+		}
+
+		if ((m_nodeFlags & 4u) != 0) {
+			float minVals[4] = { stream->readF32(), stream->readF32(), stream->readF32(), 0.0f };
+			float maxVals[4] = { stream->readF32(), stream->readF32(), stream->readF32(), 0.0f };
+			float32x4_t minVec = vld1q_f32(minVals);
+			float32x4_t maxVec = vld1q_f32(maxVals);
+			m_extraPtrA = bxVFontPoolAlloc(0x80u, g_guiLibAllocator);
+			wpGuiNodeBoundsInit(static_cast<float32x4_t *>(m_extraPtrA), &minVec, &maxVec);
+
+			float32x4_t diff = vsubq_f32(maxVec, minVec);
+			float dx = vgetq_lane_f32(diff, 0);
+			float dy = vgetq_lane_f32(diff, 1);
+			float dz = vgetq_lane_f32(diff, 2);
+			float lenSq = dx * dx + dy * dy + dz * dz;
+			float radius = 0.0f;
+			if (lenSq > 0.0f) {
+				float32x2_t d = vdup_n_f32(lenSq);
+				float32x2_t est = vrsqrte_f32(d);
+				est = vmul_f32(est, vrsqrts_f32(vmul_f32(est, est), d));
+				est = vmul_f32(est, vrsqrts_f32(vmul_f32(est, est), d));
+				radius = vget_lane_f32(vmul_f32(d, est), 0) * 0.5f;
+			}
+			float *sphere = static_cast<float *>(bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
+			m_extraPtrB = sphere;
+			if (sphere != NULL) {
+				sphere[0] = (minVals[0] + maxVals[0]) * 0.5f;
+				sphere[1] = (minVals[1] + maxVals[1]) * 0.5f;
+				sphere[2] = (minVals[2] + maxVals[2]) * 0.5f;
+				sphere[3] = radius;
+			}
+		}
+	}
 	virtual void updateMatrix()
 	{
 		WpGuiNodeBase2 *parent = m_parentPtr;
@@ -1408,7 +1534,7 @@ struct BxVFontRootNode : public WpGuiNodeBase2 {
 		m_nodeType = 3;
 	}
 	virtual ~BxVFontRootNode() {}
-	virtual void updateNode() {}
+	virtual void updateNode(void *streamPtr) { (void)streamPtr; }
 };
 
 /* 0x811335f2 */
