@@ -6,8 +6,13 @@
 #include "sh_heap.h"
 
 #include <arm_neon.h>
+#include <camera.h>
 #include <ctrl.h>
+#include <gxm.h>
 #include <kernel.h>
+#include <libsysmodule.h>
+#include <rtc.h>
+#include <screenshot.h>
 #include <shutter_sound.h>
 #include <stddef.h>
 #include <string.h>
@@ -629,7 +634,7 @@ struct WpGuiClearableState {
 
 extern int wpCharaShaderPatcherCall(int state, int mode);
 
-WpGuiClearableState *WpGuiClearableState::reset()
+__attribute__((noinline)) WpGuiClearableState *WpGuiClearableState::reset()
 {
 	m_index = 0;
 	m_prevTotal = 0;
@@ -680,7 +685,7 @@ uint32x4_t *wpGuiInitAbsMask()
 	return &g_guiAbsMask;
 }
 
-int wpGuiReleaseRoot()
+__attribute__((noinline)) int wpGuiReleaseRoot()
 {
 	return wpGuiDestroyTree(g_guiRoot, g_guiAllocator, 0);
 }
@@ -747,7 +752,7 @@ static inline WpGuiHeap *wpGuiCreateIndexedHeap(SceSize size, int heapIndex, con
 	return heap;
 }
 
-void wpGuiInitHeaps()
+__attribute__((noinline)) void wpGuiInitHeaps()
 {
 	g_guiAllocator = reinterpret_cast<WpMemAllocator *>(
 		wpGuiCreateIndexedHeap(0xA00000u, 2, "pk_main"));
@@ -756,7 +761,7 @@ void wpGuiInitHeaps()
 	wpCvSetAllocator(&g_guiCvAllocator);
 }
 
-void wpGuiTermHeaps()
+__attribute__((noinline)) void wpGuiTermHeaps()
 {
 	wpCvSetAllocator(NULL);
 	if (g_guiRwHeap != NULL)
@@ -819,7 +824,7 @@ void wpGuiReleaseTarget(void *target)
 		delete static_cast<WpGuiAllocatorBase *>(target);
 }
 
-void wpGuiInitReleaseQueue()
+__attribute__((noinline)) void wpGuiInitReleaseQueue()
 {
 	WpGuiReleaseQueue *queue = static_cast<WpGuiReleaseQueue *>(
 		wpGuiAlloc(sizeof(WpGuiReleaseQueue), g_guiAllocator));
@@ -869,7 +874,7 @@ extern WpGuiReleaseQueue *g_guiFontReleaseQueue;
 extern void wpGuiFontReleaseCb(void *target);
 extern int wpCharaGetInputStateWord();
 
-void wpGuiFontSystemInit()
+__attribute__((noinline)) void wpGuiFontSystemInit()
 {
 	WpGuiHeap *heap = new WpGuiHeap();
 	if (heap != NULL)
@@ -1030,4 +1035,252 @@ WpGuiAnimRes::~WpGuiAnimRes()
 		m_resource = NULL;
 	}
 	m_name.reset();
+}
+
+struct WpGuiStreamBase {
+	virtual ~WpGuiStreamBase() {}
+	virtual void setMode(int mode) = 0;
+};
+
+struct WpGuiApp {
+	uint32_t m_mode;
+	uint32_t m_displayWord;
+	void *m_shaderPatcher;
+	void *m_display;
+	void *m_depthData;
+	SceGxmDepthStencilSurface m_depthSurface;
+	uint32_t m_stateA;
+	uint32_t m_subState;
+	uint8_t m_flagA;
+	uint8_t m_flagB;
+	uint8_t m_flagsAlign[2];
+	int m_timer;
+	uint32_t m_stateB;
+	uint32_t m_stateC;
+	uint32_t m_stateD;
+	void *m_finderStream;
+	uint32_t m_streamData[12];
+	void *m_overlay;
+	WpGuiShutterButton *m_shutterButton;
+};
+
+extern WpGuiApp *g_guiApp;
+extern void *g_guiTalkScriptMap;
+extern void *g_guiTalkScript;
+extern WpGuiClearableState *g_guiInputState;
+extern WpGuiAllocatorBase *g_guiVertexRing;
+extern WpGuiAllocatorBase *g_guiRenderLayerA;
+extern WpGuiAllocatorBase *g_guiRenderLayerB;
+extern WpGuiAllocatorBase *g_guiRenderLayerC;
+extern WpGuiAllocatorBase *g_guiRenderLayerD;
+
+extern void wpGuiStopDisplay();
+extern void wpCharaSetDisplayFlag(unsigned int flag);
+extern void wpGuiDestroyWidgets(WpGuiApp *app);
+extern void wpGuiReleaseDisplay(void *display);
+extern void wpGuiDestroyTalkScriptMap(void *map);
+extern void wpGuiAudioDestroyEngine(int status);
+extern void wpGuiDestroyFontReleaseQueue(void *queue, WpMemAllocator *alloc, int flags);
+extern void wpGuiTermTextures();
+extern void wpGuiTermPanels(WpGuiApp *app);
+extern void wpGuiTermShaders(WpGuiApp *app);
+extern void wpGuiTermResources();
+extern void wpGuiTermEvents();
+extern void wpBpmTerminateArchives();
+extern void wpGuiTermGfx();
+
+extern SceDateTime g_guiStartTime;
+extern uint32_t g_guiFrameCount;
+extern uint32_t g_guiRunning;
+extern uint32_t g_guiInputPresetTable[];
+extern uint32_t wpCharaGetDisplayWord();
+extern void *wpCharaGetShaderPatcherSingleton();
+extern void wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher);
+extern void wpBpmInitArchives();
+extern void *wpGuiAllocGfxObj(size_t size);
+extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int count);
+extern WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
+extern void wpGuiInitEvents();
+extern void wpGuiInitResources();
+extern void wpGuiInitShaders(WpGuiApp *app);
+extern void wpGuiInitPanels(WpGuiApp *app);
+extern void wpGuiInitTextures();
+extern void *wpGuiInitTalkScriptMap(void *mem);
+extern void wpGuiLoadTalkScript(void *map, void *script);
+extern void wpGuiInitWidgets(WpGuiApp *app);
+extern void wpGuiOverlaySetEnabled(void *overlay, int enabled);
+extern void wpGuiOverlayUpdate(void *overlay);
+extern void *wpGuiCreateDisplay(int width, int height, int bufferCount);
+extern void wpHintAppInitGlobal();
+extern int wpHintAppStartGlobal(const char *name);
+extern void *wpBpmFindResource(const char *path, int *outSize);
+
+int wpGuiAppInit(WpGuiApp *app)
+{
+	g_guiApp = app;
+	sceSysmoduleLoadModule(SCE_SYSMODULE_FIBER);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_ULT);
+	sceSysmoduleLoadModule(SCE_SYSMODULE_SHUTTER_SOUND);
+	sceRtcGetCurrentClockLocalTime(&g_guiStartTime);
+	g_guiFrameCount = 0;
+	g_guiRunning = 1;
+	app->m_displayWord = wpCharaGetDisplayWord();
+	app->m_shaderPatcher = wpCharaGetShaderPatcherSingleton();
+	wpGuiInitHeaps();
+
+	void *heaps[3];
+	heaps[0] = g_guiAllocator;
+	heaps[1] = g_guiRoHeap;
+	heaps[2] = g_guiRwHeap;
+	wpGuiInitGfx(heaps, app->m_displayWord, app->m_shaderPatcher);
+
+	wpBpmInitArchives();
+
+	void *ringMem = wpGuiAllocGfxObj(84);
+	WpGuiAllocatorBase *ring = NULL;
+	if (ringMem != NULL)
+		ring = wpGuiVertexRingInit(ringMem, "myot1", 100);
+	g_guiVertexRing = ring;
+
+	void *layerAMem = wpGuiAllocGfxObj(188);
+	g_guiRenderLayerA = (layerAMem != NULL) ? wpGuiRenderLayerInit(layerAMem) : NULL;
+	void *layerBMem = wpGuiAllocGfxObj(188);
+	g_guiRenderLayerB = (layerBMem != NULL) ? wpGuiRenderLayerInit(layerBMem) : NULL;
+	void *layerCMem = wpGuiAllocGfxObj(188);
+	g_guiRenderLayerC = (layerCMem != NULL) ? wpGuiRenderLayerInit(layerCMem) : NULL;
+	void *layerDMem = wpGuiAllocGfxObj(188);
+	g_guiRenderLayerD = (layerDMem != NULL) ? wpGuiRenderLayerInit(layerDMem) : NULL;
+
+	wpGuiInitReleaseQueue();
+	wpGuiInitEvents();
+	wpGuiInitResources();
+
+	WpGuiClearableState *inputMem = static_cast<WpGuiClearableState *>(
+		wpGuiAlloc(sizeof(WpGuiClearableState), g_guiAllocator));
+	g_guiInputState = (inputMem != NULL) ? inputMem->reset() : NULL;
+
+	wpGuiInitShaders(app);
+	wpGuiInitPanels(app);
+	wpGuiInitTextures();
+	wpGuiFontSystemInit();
+	wpGuiAudioInit();
+
+	g_guiTalkScript = wpBpmFindResource("Script/TalkScript.hfs", NULL);
+	void *mapMem = wpGuiAlloc(20, g_guiAllocator);
+	g_guiTalkScriptMap = (mapMem != NULL) ? wpGuiInitTalkScriptMap(mapMem) : NULL;
+	wpGuiLoadTalkScript(g_guiTalkScriptMap, g_guiTalkScript);
+	static_cast<uint32_t *>(g_guiTalkScriptMap)[1] =
+		g_guiInputPresetTable[wpCharaGetInputStateWord()];
+
+	wpGuiInitWidgets(app);
+	app->m_stateA = 0;
+	app->m_flagA = 0;
+	app->m_flagB = 0;
+	app->m_stateB = 0;
+	app->m_stateC = 0;
+	app->m_shutterButton->setMode(0);
+	uint8_t *streamBase = static_cast<uint8_t *>(app->m_finderStream);
+	intptr_t vtableAddr = *reinterpret_cast<intptr_t *>(streamBase);
+	int vbaseOffset = *reinterpret_cast<const int *>(vtableAddr - 16);
+	WpGuiStreamBase *stream = reinterpret_cast<WpGuiStreamBase *>(streamBase + vbaseOffset);
+	stream->setMode(0);
+	wpGuiOverlaySetEnabled(app->m_overlay, 1);
+	wpGuiOverlayUpdate(app->m_overlay);
+	app->m_stateD = 0;
+	app->m_timer = 120;
+	wpCharaSetDisplayFlag(0);
+
+	app->m_display = wpGuiCreateDisplay(960, 544, 2);
+	app->m_depthData = g_guiRwHeap->allocAligned(16, 0x900000u);
+	sceGxmDepthStencilSurfaceInit(&app->m_depthSurface,
+				      SCE_GXM_DEPTH_STENCIL_FORMAT_DF32,
+				      SCE_GXM_DEPTH_STENCIL_SURFACE_LINEAR,
+				      0x800u,
+				      app->m_depthData,
+				      NULL);
+	wpHintAppInitGlobal();
+	return wpHintAppStartGlobal("hf_app");
+}
+
+__attribute__((noinline)) void wpGuiClearableStateDestroy(WpGuiClearableState *state)
+{
+	(void)state;
+}
+
+void wpGuiAppTerm(WpGuiApp *app)
+{
+	g_guiApp = NULL;
+	wpGuiStopDisplay();
+	sceCameraStop(1);
+	sceCameraClose(1);
+	sceScreenShotEnable();
+	wpCharaSetDisplayFlag(1u);
+	wpGuiDestroyWidgets(app);
+	g_guiRwHeap->free(app->m_depthData);
+	wpGuiReleaseDisplay(app->m_display);
+
+	void *scriptMap = g_guiTalkScriptMap;
+	if (scriptMap != NULL) {
+		WpMemAllocator *alloc = g_guiAllocator;
+		wpGuiDestroyTalkScriptMap(scriptMap);
+		alloc->deallocate(scriptMap);
+	}
+	if (g_guiTalkScript != NULL)
+		wpBpmReleaseResource(g_guiTalkScript);
+
+	g_guiAudioEngine->unloadBankByName("Sound/BGM_InGame2.sxd");
+	g_guiAudioEngine->unloadBankByName("Sound/WP_HELLOFACE_SE.sxd");
+	g_guiAudioEngine->unloadBankByName("Sound/HalloFace_VoiceData.sxd");
+	wpGuiAudioDestroyEngine(g_guiAudioEngine->terminate());
+
+	WpGuiSoundFileLoaderBase *loader = g_guiSoundFileLoader;
+	WpMemAllocator *alloc = g_guiAllocator;
+	if (loader != NULL) {
+		loader->~WpGuiSoundFileLoaderBase();
+		alloc->deallocate(loader);
+	}
+	wpGuiAudioSetAllocators(NULL, NULL);
+
+	wpGuiDestroyFontReleaseQueue(g_guiFontReleaseQueue, g_guiAllocator, 0);
+	if (g_guiFontEngine != NULL)
+		delete g_guiFontEngine;
+	wpUltPoolTerm();
+	if (g_guiFontProxy != NULL)
+		delete g_guiFontProxy;
+	if (g_guiFontHeap != NULL)
+		delete g_guiFontHeap;
+
+	wpGuiTermTextures();
+	wpGuiTermPanels(app);
+	wpGuiTermShaders(app);
+
+	WpGuiClearableState *inputState = g_guiInputState;
+	WpMemAllocator *inputAlloc = g_guiAllocator;
+	if (inputState != NULL) {
+		wpGuiClearableStateDestroy(inputState);
+		inputAlloc->deallocate(inputState);
+	}
+
+	wpGuiTermResources();
+	wpGuiTermEvents();
+	wpGuiReleaseRoot();
+
+	if (g_guiRenderLayerD != NULL)
+		delete g_guiRenderLayerD;
+	if (g_guiRenderLayerC != NULL)
+		delete g_guiRenderLayerC;
+	if (g_guiRenderLayerB != NULL)
+		delete g_guiRenderLayerB;
+	if (g_guiRenderLayerA != NULL)
+		delete g_guiRenderLayerA;
+	if (g_guiVertexRing != NULL)
+		delete g_guiVertexRing;
+
+	wpBpmTerminateArchives();
+	wpGuiTermGfx();
+	wpGuiTermHeaps();
+
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_SHUTTER_SOUND);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_ULT);
+	sceSysmoduleUnloadModule(SCE_SYSMODULE_FIBER);
 }
