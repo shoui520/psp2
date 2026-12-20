@@ -922,3 +922,101 @@ int sndxEngineVoiceRelease(void *voicePtr)
 	sndxEngineVoiceEvent(voice, 6);
 	return sndxEngineVoiceReset(voice, 0);
 }
+
+typedef struct SndxEngineVoiceAllocDesc {
+	int m_waveType;        /* 0x00 */
+	uint32_t m_flags;      /* 0x04 */
+	uint32_t m_sampleRate; /* 0x08 */
+	unsigned int m_channels; /* 0x0C */
+	uint32_t m_reserved[5];  /* 0x10..0x23 */
+	void *m_ownerKey;      /* 0x24 */
+} SndxEngineVoiceAllocDesc;
+
+typedef struct SndxEngineVoiceAllocCtx {
+	SndxEngineVoiceHandle *m_voice;       /* 0x00 */
+	void *m_stolen[24];                   /* 0x04..0x63 */
+	unsigned int m_stolenCount;           /* 0x64 */
+	const SndxEngineVoiceAllocDesc *m_desc; /* 0x68 */
+} SndxEngineVoiceAllocCtx;
+
+/* 0x8109e3ce */
+int sndxEngineVoiceAllocBegin(SndxEngineVoiceAllocCtx *ctx, SndxEngineVoiceHandle *voice,
+			      const SndxEngineVoiceAllocDesc *desc)
+{
+	if (voice->m_decoderCount != 0 || voice->m_channelCount != 0)
+		sndxEngineVoiceReset(voice, 0);
+	ctx->m_voice = voice;
+	ctx->m_desc = desc;
+	ctx->m_stolenCount = 0;
+	voice->m_ownerKey = desc->m_ownerKey;
+	return 0;
+}
+
+typedef struct SndxEngineVoiceSlotFull {
+	void *m_owner;                /* 0x00 */
+	uint16_t m_id;                /* 0x04 */
+	uint16_t m_reservedIdAlign;   /* 0x06 */
+	const SndxEngineVoicePoolOps *m_ops; /* 0x08 */
+	uint32_t m_poolMeta;          /* 0x0C */
+	uint32_t m_flags;             /* 0x10 */
+	uint8_t m_state;              /* 0x14 */
+	uint8_t m_priority;           /* 0x15 */
+	uint8_t m_channelIdx;         /* 0x16 */
+	uint8_t m_stateAlign;         /* 0x17 */
+	uint16_t m_activePort;        /* 0x18 */
+	uint16_t m_cfgPort;           /* 0x1A */
+	uint32_t m_activeCtx;         /* 0x1C */
+	uint32_t m_cfgCtx;            /* 0x20 */
+	uint32_t m_posLo;             /* 0x24 */
+	uint64_t m_samplePos;         /* 0x28 */
+	uint64_t m_totalSamples;      /* 0x30 */
+	uint8_t m_dspMeta[48];        /* 0x38 */
+	float m_pitch;                /* 0x68 */
+	float m_volume;               /* 0x6C */
+} SndxEngineVoiceSlotFull;
+
+/* 0x8109e3fc */
+int sndxEngineVoiceAllocEnd(SndxEngineVoiceAllocCtx *ctx)
+{
+	SndxEngineVoiceHandle *voice = ctx->m_voice;
+	unsigned int i;
+
+	for (i = 0; i < ctx->m_stolenCount; ++i) {
+		void **ownerPtr = (void **)ctx->m_stolen[i];
+		if (*ownerPtr != NULL)
+			sndxEngineVoiceReset(*ownerPtr, 2);
+	}
+	for (i = 0; i < voice->m_decoderCount; ++i) {
+		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_decoders[i];
+		if (slot->m_owner != NULL)
+			sndxEngineVoiceReset(slot->m_owner, 1);
+		slot->m_owner = voice;
+		slot->m_flags = 1u;
+		slot->m_state = 0;
+		slot->m_priority = slot->m_channelIdx;
+		slot->m_activePort = slot->m_cfgPort;
+		slot->m_activeCtx = slot->m_cfgCtx;
+		slot->m_posLo = 0;
+		slot->m_samplePos = 0;
+		slot->m_totalSamples = 0;
+		slot->m_pitch = 0.0f;
+		slot->m_volume = 0.0f;
+	}
+	for (i = 0; i < voice->m_channelCount; ++i) {
+		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_channels[i];
+		if (slot->m_owner != NULL)
+			sndxEngineVoiceReset(slot->m_owner, 1);
+		slot->m_owner = voice;
+		slot->m_flags = 1u;
+		slot->m_state = 0;
+		slot->m_priority = slot->m_channelIdx;
+		slot->m_activePort = slot->m_cfgPort;
+		slot->m_activeCtx = slot->m_cfgCtx;
+		slot->m_posLo = 0;
+		slot->m_samplePos = 0;
+		slot->m_totalSamples = 0;
+		slot->m_pitch = 0.0f;
+		slot->m_volume = 0.0f;
+	}
+	return 0;
+}

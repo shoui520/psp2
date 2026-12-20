@@ -1991,3 +1991,70 @@ int sndxStreamIsClosing(void *streamPtr)
 		return 1;
 	return 0;
 }
+
+extern void sndxMemMove(void *dst, const void *src, unsigned int size);
+
+/* 0x8109b4b6 */
+int sndxStreamMidiRead(void *streamPtr, void *dstPtr, unsigned int size)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	uint8_t *dst = (uint8_t *)dstPtr;
+	unsigned int total = 0;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	while (total < size) {
+		SndxStreamChunkInfo info;
+		unsigned int step;
+		unsigned int consumed;
+		unsigned int remain;
+
+		sndxStreamPeekRange(stream, total, &info);
+		step = size - total;
+		if (info.m_avail < step)
+			step = info.m_avail;
+		if (step == 0)
+			break;
+		sndxMemMove(dst + total, (const void *)(uintptr_t)info.m_addr, step);
+		consumed = stream->m_filledBytes;
+		if (consumed > step)
+			consumed = step;
+		remain = stream->m_filledBytes - consumed;
+		stream->m_filledBytes = remain;
+		if (remain < stream->m_totalWritten)
+			sndxStreamConsumeRange(stream, stream->m_totalWritten - remain);
+		if (stream->m_sectionCount != 0)
+			sndxStreamAdvance(stream);
+		total += step;
+	}
+	sndxSpinUnlockU32(&stream->m_lock);
+	return (int)total;
+}
+
+/* 0x8109b5ba */
+int sndxStreamMidiPeek(void *streamPtr, void *dstPtr, unsigned int size)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	uint8_t *dst = (uint8_t *)dstPtr;
+	unsigned int total = 0;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	while (total < size) {
+		SndxStreamChunkInfo info;
+		unsigned int step;
+
+		sndxStreamPeekRange(stream, total, &info);
+		step = size - total;
+		if (info.m_avail < step)
+			step = info.m_avail;
+		if (step == 0)
+			break;
+		sndxMemMove(dst + total, (const void *)(uintptr_t)info.m_addr, step);
+		total += step;
+	}
+	sndxSpinUnlockU32(&stream->m_lock);
+	return (int)total;
+}

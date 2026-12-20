@@ -259,6 +259,11 @@ void sndxSystemFree(void *ptr)
 		g_sndxFree(ptr);
 }
 
+extern int SceLibKernel_A7819967(void *work, unsigned int lockCount, unsigned int *timeout);
+extern int SceLibKernel_499EA781(void *work, unsigned int unlockCount);
+#define sceKernelLockLwMutex(w, c, t) SceLibKernel_A7819967((w), (c), (t))
+#define sceKernelUnlockLwMutex(w, c) SceLibKernel_499EA781((w), (c))
+
 void sndxLockSystem(void)
 {
 	if (g_sndxSystemCtx != NULL)
@@ -1143,7 +1148,7 @@ int sndxWaveTimerStart(SndxWaveTimer *timer)
 	sys = (uint8_t *)g_sndxSystemCtx;
 	tb = (SndxTimerBucket *)(sys + bucket * 40u);
 	if (tb != (SndxTimerBucket *)(intptr_t)-88) {
-		sceKernelWaitSema(tb->m_semaId, 1, NULL);
+		SceLibKernel_A7819967(&tb->m_semaId, 1, NULL);
 		bucket = timer->m_bucket;
 		sys = (uint8_t *)g_sndxSystemCtx;
 	}
@@ -1158,7 +1163,7 @@ int sndxWaveTimerStart(SndxWaveTimer *timer)
 	timer->m_prev->m_next = timer;
 	tb = (SndxTimerBucket *)(sys + bucket * 40u);
 	if (tb != (SndxTimerBucket *)(intptr_t)-88)
-		sceKernelSignalSema(tb->m_semaId, 1);
+		SceLibKernel_499EA781(&tb->m_semaId, 1);
 	return 0;
 }
 
@@ -1174,7 +1179,7 @@ int sndxWaveTimerStop(SndxWaveTimer *timer)
 	sys = (uint8_t *)g_sndxSystemCtx;
 	tb = (SndxTimerBucket *)(sys + bucket * 40u);
 	if (tb != (SndxTimerBucket *)(intptr_t)-88) {
-		sceKernelWaitSema(tb->m_semaId, 1, NULL);
+		SceLibKernel_A7819967(&tb->m_semaId, 1, NULL);
 		bucket = timer->m_bucket;
 		sys = (uint8_t *)g_sndxSystemCtx;
 	}
@@ -1186,7 +1191,7 @@ int sndxWaveTimerStop(SndxWaveTimer *timer)
 	}
 	tb = (SndxTimerBucket *)(sys + bucket * 40u);
 	if (tb != (SndxTimerBucket *)(intptr_t)-88)
-		sceKernelSignalSema(tb->m_semaId, 1);
+		SceLibKernel_499EA781(&tb->m_semaId, 1);
 	return 0;
 }
 

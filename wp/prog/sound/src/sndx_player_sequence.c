@@ -39,11 +39,11 @@ extern int sndxPlayerVisitWithCallback(void *seq, unsigned int target, int op, u
 extern int sndxPlayerCountNodes(void *seq, unsigned int target, unsigned int mask);
 extern int sndxVoiceGetParam(const void *voice, unsigned int index);
 extern int sndxSeqCalcRandom(unsigned int seed, unsigned int offset, int mode, int range);
-extern int sndxStreamMidiGetAvailable(void *stream, int a, int b, unsigned int *outAvail);
+extern int sndxStreamPeekRegion(void *stream, void *a, void *b, unsigned int *outAvail);
 extern int sndxStreamMidiPeek(void *stream, void *buf, unsigned int size);
 extern int sndxStreamMidiRead(void *stream, void *buf, unsigned int size);
-extern int sndxStreamMidiSkip(void *stream, unsigned int size);
-extern int sndxStreamMidiIsEof(void *stream);
+extern int sndxStreamAdvancePos(void *stream, unsigned int size);
+extern int sndxStreamIsClosing(void *stream);
 
 typedef struct SndxSeqInstanceRef {
 	unsigned int m_ownerId;
@@ -1666,7 +1666,7 @@ int sndxSeqProcessRealtimeMidi(SndxSeqVoice *seq)
 		unsigned int avail = 0;
 		unsigned char msg[3];
 		int err = 0;
-		sndxStreamMidiGetAvailable(stream, 0, 0, &avail);
+		sndxStreamPeekRegion(stream, NULL, NULL, &avail);
 		if (avail == 0)
 			break;
 		sndxStreamMidiPeek(stream, msg, 1u);
@@ -1744,7 +1744,7 @@ int sndxSeqProcessRealtimeMidi(SndxSeqVoice *seq)
 			err = sndxSeqMidiPitchBend(seq, msg);
 			break;
 		default:
-			sndxStreamMidiSkip(stream, 1u);
+			sndxStreamAdvancePos(stream, 1u);
 			break;
 		}
 		if (err < 0) {
@@ -1753,7 +1753,7 @@ int sndxSeqProcessRealtimeMidi(SndxSeqVoice *seq)
 		}
 	}
 
-	if (sndxStreamMidiIsEof(stream) != 0)
+	if (sndxStreamIsClosing(stream) != 0)
 		seq->m_isFinished = 1;
 	return 0;
 }
