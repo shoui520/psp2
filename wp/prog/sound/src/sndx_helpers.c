@@ -8,8 +8,8 @@ extern int sndxAtoi(const char *str);
 extern void sndxLogOutput(int level, int kind, int err, const char *file, int line, const char *fmt,
 			  va_list args);
 
-extern unsigned int g_sndxLogFlags;
-extern int g_sndxLogCallback;
+extern unsigned int g_sndxApiFlags;
+extern int g_sndxLogErrState;
 
 static const char *s_emptyParamStr = "";
 
@@ -18,7 +18,7 @@ static int sndxLogLocal(int err, const char *file, int line, const char *fmt, ..
 	va_list args;
 
 	va_start(args, fmt);
-	if ((g_sndxLogFlags & 1u) != 0 || g_sndxLogCallback != 0)
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
 		sndxLogOutput(0, 1, err, file, line, fmt, args);
 	va_end(args);
 	return err;
