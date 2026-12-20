@@ -28,7 +28,7 @@ extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaSoundBankStop(void *sys, int flag);
 extern void wpCharaMenuLoadGroup(void *menu, int group);
-extern int wpCharaStopNarration(float fade);
+extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitFirstTouchStage(void *stage, WpCamera *camera);
 extern void wpCharaReleaseFirstTouchStage(void *stage);
@@ -67,7 +67,7 @@ void CFirstTouchSeq::onEnter()
 	wpCharaSetupResourceDir("firsttouch");
 	g_firstTouchFlag = 0;
 	wpCharaMenuLoadGroup(g_hintAppState, 1);
-	wpCharaStopNarration(0.0f);
+	wpCharaStopNarration();
 	wpCharaInitModelDefs(&m_modelDefs);
 	wpCharaInitFirstTouchStage(&m_tailObjs[0], &m_camera);
 	wpCharaSetBasePathStorages("sound/", "");

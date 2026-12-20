@@ -86,7 +86,7 @@ extern void wpCharaRenderStageShadow(void *stage);
 extern void wpCharaGetPictomanTransform(const void *pictoman);
 extern void wpCharaResetPictoman();
 extern void wpCharaSoundBankStop(void *sys, int flag);
-extern unsigned short wpGetProgramParameterRegIndex(const void *prog, const char *name);
+extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern void wpCharaDrawSprite2D(WpSprite2D *sprite, GxmCmdBuffer *cmd);
 
 extern unsigned int g_survivalVertShaderId;
@@ -227,12 +227,14 @@ void CSurvivalSeq::onEnter()
 	attrs[0].offset = 0;
 	attrs[0].format = 9;
 	attrs[0].componentCount = 3;
-	attrs[0].regIndex = wpGetProgramParameterRegIndex(g_survivalVertShaderProg, "vert");
+	attrs[0].regIndex = wpGetProgramParameterRegIndex(
+		reinterpret_cast<const SceGxmProgram *>(g_survivalVertShaderProg), "vert");
 	attrs[1].streamIndex = 0;
 	attrs[1].offset = 12;
 	attrs[1].format = 4;
 	attrs[1].componentCount = 4;
-	attrs[1].regIndex = wpGetProgramParameterRegIndex(g_survivalVertShaderProg, "col");
+	attrs[1].regIndex = wpGetProgramParameterRegIndex(
+		reinterpret_cast<const SceGxmProgram *>(g_survivalVertShaderProg), "col");
 
 	SceGxmVertexStream stream;
 	stream.stride = 16;

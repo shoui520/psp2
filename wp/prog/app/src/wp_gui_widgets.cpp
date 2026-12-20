@@ -1321,7 +1321,7 @@ extern void wpGuiSetTextFilter(void *filter);
 extern void wpGuiSetTextPreset(uint32_t *preset);
 extern void wpGuiSurfaceHolderInit(void *holder);
 extern void wpGuiSurfaceHolderTerm(void *holder);
-extern void wpGuiFreeGfxObj(void *ptr);
+extern void wpGuiMaterialFree(void *ptr);
 extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
 				    int w, int h, int pitch,
 				    int a, int b, int c, int d, int e, int f);
@@ -1334,7 +1334,7 @@ extern void wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
 
 struct WpGuiSurfaceHolderBase {
 	virtual ~WpGuiSurfaceHolderBase() {}
-	static void operator delete(void *ptr) { wpGuiFreeGfxObj(ptr); }
+	static void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
 };
 
 struct WpGuiSurfaceHolder : public WpGuiSurfaceHolderBase {

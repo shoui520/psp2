@@ -38,7 +38,7 @@ void wpCharaMotionControlSetVolume(int channel, float vol);
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
-extern int wpCharaStopNarration(float fade);
+extern int wpCharaStopNarration();
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying();
 extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
@@ -513,7 +513,7 @@ void CBoundWaveSeq::updateGuideAndHint()
 		break;
 	case 1:
 		if (m_recording != 0) {
-			wpCharaStopNarration(0.0f);
+			wpCharaStopNarration();
 			m_guideState = 0;
 		} else if (wpCharaSndSysIsCurrentPlaying() == 0) {
 			m_guideState = 2;
@@ -527,7 +527,7 @@ void CBoundWaveSeq::updateGuideAndHint()
 		break;
 	case 4:
 		if (m_recording != 0) {
-			wpCharaStopNarration(0.0f);
+			wpCharaStopNarration();
 			m_guideState = 3;
 		} else if (wpCharaSndSysIsCurrentPlaying() == 0) {
 			m_guideState = 5;

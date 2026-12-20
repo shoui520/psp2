@@ -27,12 +27,12 @@ extern unsigned char g_charaCtrlState[];
 extern unsigned int g_avPlayerVprogId;
 extern unsigned int g_avPlayerFprogId;
 
-extern void *wpCharaAllocateAlignedHeap4(void *arg, uint32_t alignment, uint32_t size);
-extern void wpCharaFreeHeapObject(void *arg, void *ptr);
-extern void *wpCharaAllocateDisplayMemory(void *arg, uint32_t alignment, uint32_t size);
-extern void wpCharaFreeDisplayMemory(void *arg, void *ptr);
-extern int wpCharaOpenFile(void *arg, const char *filename);
-extern int wpCharaCloseFile(void *arg);
+extern void *wpCharaAllocateAlignedHeap4(unsigned int unused, unsigned int align, unsigned int size);
+extern void wpCharaFreeHeapObject(unsigned int unused, void *ptr);
+extern void *wpCharaAllocateDisplayMemory(unsigned int unused, unsigned int align, unsigned int size);
+extern int wpCharaFreeDisplayMemory(unsigned int unused, void *addr);
+extern int wpCharaOpenFile(unsigned int unused, const char *filename);
+extern int wpCharaCloseFile();
 extern int wpCharaOpenBgmPort();
 extern int wpCharaCloseBgmPort();
 extern int wpCharaOutputBgm(const void *buf, uint32_t sampleRate, uint16_t channelCount);
@@ -164,12 +164,18 @@ void CAvPlayerSeq::onEnter()
 {
 	SceAvPlayerInitData initData;
 	memset(&initData, 0, sizeof(initData));
-	initData.memoryReplacement.allocate = wpCharaAllocateAlignedHeap4;
-	initData.memoryReplacement.deallocate = wpCharaFreeHeapObject;
-	initData.memoryReplacement.allocateTexture = wpCharaAllocateDisplayMemory;
-	initData.memoryReplacement.deallocateTexture = wpCharaFreeDisplayMemory;
-	initData.fileReplacement.open = wpCharaOpenFile;
-	initData.fileReplacement.close = wpCharaCloseFile;
+	initData.memoryReplacement.allocate =
+		reinterpret_cast<void *(*)(void *, uint32_t, uint32_t)>(wpCharaAllocateAlignedHeap4);
+	initData.memoryReplacement.deallocate =
+		reinterpret_cast<void (*)(void *, void *)>(wpCharaFreeHeapObject);
+	initData.memoryReplacement.allocateTexture =
+		reinterpret_cast<void *(*)(void *, uint32_t, uint32_t)>(wpCharaAllocateDisplayMemory);
+	initData.memoryReplacement.deallocateTexture =
+		reinterpret_cast<void (*)(void *, void *)>(wpCharaFreeDisplayMemory);
+	initData.fileReplacement.open =
+		reinterpret_cast<int (*)(void *, const char *)>(wpCharaOpenFile);
+	initData.fileReplacement.close =
+		reinterpret_cast<int (*)(void *)>(wpCharaCloseFile);
 	initData.fileReplacement.readOffset = wpAvPlayerReadFile;
 	initData.fileReplacement.size = wpAvPlayerFileSize;
 	initData.eventReplacement.eventCallback = wpAvPlayerEventCallback;
