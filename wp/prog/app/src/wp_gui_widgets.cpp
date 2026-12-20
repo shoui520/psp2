@@ -1288,7 +1288,7 @@ extern uint32_t g_guiRunning;
 extern uint32_t g_guiInputPresetTable[];
 extern uint32_t wpCharaGetDisplayWord();
 extern void *wpCharaGetShaderPatcherSingleton();
-extern void wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher);
+int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher) __attribute__((noinline));
 extern void wpBpmInitArchives();
 extern void *wpGuiAllocGfxObj(size_t size);
 extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int count);
@@ -1297,7 +1297,7 @@ void wpGuiInitEvents();
 void wpGuiInitResources();
 extern void wpGuiInitTextures();
 void *wpGuiInitTalkScriptMap(void *mem);
-extern void wpGuiLoadTalkScript(void *map, void *script);
+void wpGuiLoadTalkScript(void *map, void *script) __attribute__((noinline));
 extern void wpGuiOverlaySetEnabled(void *overlay, int enabled) __attribute__((noinline));
 extern void wpGuiOverlayUpdate(void *overlay) __attribute__((noinline));
 extern void *wpGuiCreateDisplay(int width, int height, int bufferCount);
@@ -1312,9 +1312,9 @@ extern void wpGuiSetTextPreset(uint32_t *preset);
 void wpGuiSurfaceHolderInit(void *holder);
 void wpGuiSurfaceHolderTerm(void *holder);
 extern void wpGuiMaterialFree(void *ptr);
-extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
-				    int w, int h, int pitch,
-				    int a, int b, int c, int d, int e, int f);
+void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
+			     int w, int h, int pitch,
+			     int a, int b, int c, int d, int e, int f) __attribute__((noinline));
 void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
 void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
 void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
@@ -2843,7 +2843,7 @@ __attribute__((noinline)) int wpGuiOverlayStartScript(void *overlay, int scriptI
 	return ret;
 }
 
-extern int wpGuiTalkScriptFind(void *scriptMap, const WpGuiWString &key, int index);
+int wpGuiTalkScriptFind(void *scriptMap, const WpGuiWString &key, int index) __attribute__((noinline));
 void wpGuiOverlayConfigure(void *overlay, int mode, int flags, int target, int extra);
 
 __attribute__((noinline)) void wpGuiOverlayResetIdle(void *overlay)
@@ -3234,9 +3234,9 @@ __attribute__((noinline)) void wpGuiShutterDraw(WpGuiShutterButton *button)
 }
 void wpGuiRenderCtxFlush(void *ctx);
 void wpGuiRenderLayerSubmit(WpGuiAllocatorBase *layer);
-extern void wpGuiSurfaceHolderBind(WpGuiSurfaceHolder *holder, unsigned int colorData,
-				   const void *surface, const void *depth,
-				   int width, int height, int mip, int usage);
+void wpGuiSurfaceHolderBind(WpGuiSurfaceHolder *holder, unsigned int colorData,
+			    const void *surface, const void *depth,
+			    int width, int height, int mip, int usage) __attribute__((noinline));
 
 extern int g_guiBgmHandle;
 extern void *g_guiRenderCtx;
@@ -6036,4 +6036,261 @@ __attribute__((noinline)) void wpGuiRenderLayerDraw(WpGuiAllocatorBase *layerPtr
 		wpGuiRenderLayerDrawLight(layer, ctxPtr, light);
 	}
 	sceGxmEndScene(g_guiGxmContext, NULL, NULL);
+}
+
+/* 0x8123c380..0x8123c3d0 (80 x uint8_t): 1x1 white GXT texture. */
+static const uint8_t g_1dotWhiteGxt[80] = {
+	0x47, 0x58, 0x54, 0x00, 0x03, 0x00, 0x00, 0x10, 0x01, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+	0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x40, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x0c, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00,
+	0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+extern void *g_1dotWhiteTex;
+extern void wpGuiGfxInitStepA();
+extern void wpGuiGfxInitStepB(uint32_t displayWord, int count);
+extern void wpGuiGfxInitStepC(void *shaderPatcher);
+extern void *wpGuiTexObjInit(void *mem, const char *name, void *gxtData, void *alloc);
+extern void *wpGuiTexGetDefaultHolder();
+extern void wpGuiTexCommitDefault(void *holder);
+
+/* 0x8112a7d4 */
+__attribute__((noinline)) int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher)
+{
+	(void)heaps;
+	wpGuiGfxInitStepA();
+	wpGuiGfxInitStepB(displayWord, 3);
+	wpGuiGfxInitStepC(shaderPatcher);
+	void *gxtBuf = g_guiLibVramAllocator->allocateAligned(128, 80);
+	memcpy(gxtBuf, g_1dotWhiteGxt, sizeof(g_1dotWhiteGxt));
+	void *texMem = wpGuiAllocGfxObj(0x24u);
+	g_1dotWhiteTex = (texMem != NULL) ? wpGuiTexObjInit(texMem, "1dotWhite", gxtBuf, g_guiLibVramAllocator) : NULL;
+	wpGuiTexCommitDefault(wpGuiTexGetDefaultHolder());
+	return 0;
+}
+
+struct WpGuiSurfaceHolderBindFields {
+	void *m_vtable;
+	uint8_t m_managed;
+	uint8_t m_pad[3];
+	void *m_colorData;
+	void *m_depthData;
+	int m_width;
+	int m_height;
+	int m_stride;
+	int m_msaa;
+	unsigned int m_surfaceWord;
+	uint32_t m_colorWords[12];
+	uint32_t m_depthWords[5];
+};
+
+/* 0x8112a406 */
+__attribute__((noinline)) void wpGuiSurfaceHolderBind(WpGuiSurfaceHolder *holderPtr,
+						      unsigned int colorData,
+						      const void *srcMat, const void *srcVec,
+						      int width, int height, int stride, int msaa)
+{
+	WpGuiSurfaceHolderBindFields *holder = reinterpret_cast<WpGuiSurfaceHolderBindFields *>(holderPtr);
+	const uint32_t *colorWords = static_cast<const uint32_t *>(srcMat);
+	const uint32_t *depthWords = static_cast<const uint32_t *>(srcVec);
+	holder->m_width = width;
+	holder->m_height = height;
+	holder->m_stride = stride;
+	holder->m_managed = 0;
+	holder->m_msaa = msaa;
+	holder->m_colorData = NULL;
+	holder->m_surfaceWord = colorData;
+	for (int i = 0; i < 12; ++i)
+		holder->m_colorWords[i] = colorWords[i];
+	holder->m_depthWords[0] = depthWords[0];
+	holder->m_depthWords[1] = depthWords[1];
+	holder->m_depthWords[2] = depthWords[2];
+	holder->m_depthWords[3] = depthWords[3];
+	holder->m_depthWords[4] = depthWords[4];
+}
+
+struct WpGuiSurfaceHolderSetupFields {
+	void *m_vtable;
+	uint8_t m_managed;
+	uint8_t m_pad[3];
+	void *m_colorData;
+	void *m_depthData;
+	unsigned int m_width;
+	unsigned int m_height;
+	unsigned int m_stride;
+	int m_msaa;
+	SceGxmRenderTarget *m_renderTarget;
+	SceGxmColorSurface m_colorSurface;
+	SceGxmDepthStencilSurface m_depthSurface;
+	SceGxmTexture m_colorTex;
+	SceGxmTexture m_depthTex;
+};
+
+/* 0x8112a158 */
+__attribute__((noinline)) void wpGuiSurfaceHolderSetup(void *holderPtr, void *colorData, void *depthData,
+						       int widthIn, int heightIn, int strideIn, int msaa,
+						       int colorFormatIn, int surfaceTypeIn,
+						       int scaleModeIn, int gammaModeIn, int outRegSizeIn)
+{
+	WpGuiSurfaceHolderSetupFields *holder = static_cast<WpGuiSurfaceHolderSetupFields *>(holderPtr);
+	unsigned int width = static_cast<unsigned int>(widthIn);
+	unsigned int height = static_cast<unsigned int>(heightIn);
+	unsigned int stride = static_cast<unsigned int>(strideIn);
+	SceGxmColorFormat colorFormat = static_cast<SceGxmColorFormat>(colorFormatIn);
+	SceGxmColorSurfaceType surfaceType = static_cast<SceGxmColorSurfaceType>(surfaceTypeIn);
+	SceGxmColorSurfaceScaleMode scaleMode = static_cast<SceGxmColorSurfaceScaleMode>(scaleModeIn);
+	SceGxmColorSurfaceGammaMode gammaMode = static_cast<SceGxmColorSurfaceGammaMode>(gammaModeIn);
+	SceGxmOutputRegisterSize outRegSize = static_cast<SceGxmOutputRegisterSize>(outRegSizeIn);
+
+	holder->m_managed = 1;
+	SceGxmRenderTargetParams params;
+	params.flags = 0;
+	params.width = static_cast<uint16_t>(width);
+	params.height = static_cast<uint16_t>(height);
+	params.scenesPerFrame = 1;
+	params.multisampleMode = static_cast<uint16_t>(msaa);
+	params.multisampleLocations = 0;
+	params.driverMemBlock = -1;
+	SceGxmRenderTarget *rt = NULL;
+	sceGxmCreateRenderTarget(&params, &rt);
+
+	holder->m_colorData = colorData;
+	holder->m_width = width;
+	holder->m_height = height;
+	holder->m_stride = stride;
+	holder->m_msaa = msaa;
+	holder->m_renderTarget = rt;
+
+	sceGxmColorSurfaceInit(&holder->m_colorSurface, colorFormat, surfaceType, scaleMode,
+			       outRegSize, width, height, stride, colorData);
+	sceGxmColorSurfaceSetGammaMode(&holder->m_colorSurface, gammaMode);
+
+	SceGxmTextureFormat texFormat = SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR;
+	switch (colorFormat) {
+	case SCE_GXM_COLOR_FORMAT_U4U4U4U4_ARGB:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U4U4U4U4_ARGB;
+		break;
+	case SCE_GXM_COLOR_FORMAT_U1U5U5U5_ARGB:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U1U5U5U5_ARGB;
+		break;
+	case SCE_GXM_COLOR_FORMAT_U5U6U5_RGB:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U5U6U5_RGB;
+		break;
+	case SCE_GXM_COLOR_FORMAT_U8U8U8U8_ARGB:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ARGB;
+		break;
+	case SCE_GXM_COLOR_FORMAT_U8U8U8U8_ABGR:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR;
+		break;
+	case SCE_GXM_COLOR_FORMAT_U8_R:
+		texFormat = SCE_GXM_TEXTURE_FORMAT_U8_1RRR;
+		break;
+	default:
+		break;
+	}
+	sceGxmTextureInitLinear(&holder->m_colorTex, holder->m_colorData, texFormat, stride, height, 0);
+
+	if (depthData != NULL) {
+		unsigned int depthStride = stride;
+		unsigned int depthWidth = width;
+		unsigned int depthHeight = height;
+		holder->m_depthData = depthData;
+		if (holder->m_msaa == 1) {
+			depthStride = stride * 2;
+			depthWidth = width * 2;
+		} else if (holder->m_msaa == 2) {
+			depthHeight = height * 2;
+			depthStride = stride * 2;
+			depthWidth = width * 2;
+		}
+		sceGxmDepthStencilSurfaceInit(&holder->m_depthSurface,
+					      SCE_GXM_DEPTH_STENCIL_FORMAT_DF32,
+					      SCE_GXM_DEPTH_STENCIL_SURFACE_LINEAR,
+					      depthStride, depthData, NULL);
+		sceGxmTextureInitLinearStrided(&holder->m_depthTex, holder->m_depthData,
+					       SCE_GXM_TEXTURE_FORMAT_F32M_R,
+					       depthWidth, depthHeight, depthStride * 4);
+	}
+}
+
+struct WpGuiTalkScriptHeader {
+	uint32_t m_magic;
+	uint8_t *m_sectionBase;
+	uint8_t *m_entries;
+	uint8_t *m_strings;
+	uint8_t *m_tableA;
+	uint8_t *m_tableB;
+	uint32_t m_reserved[2];
+};
+
+struct WpGuiTalkScriptEntry {
+	int m_nameOffset;
+	int m_valueOffset;
+	int m_count;
+	int m_pad;
+};
+
+struct WpGuiTalkScriptSelector {
+	int (*m_select)(void *user);
+	void *m_user;
+};
+
+typedef std::map<WpGuiWString, WpGuiTalkScriptSelector,
+		 std::less<WpGuiWString>,
+		 WpGuiAllocator<std::pair<const WpGuiWString, WpGuiTalkScriptSelector> > >
+	WpGuiTalkSelectorMap;
+
+struct WpGuiTalkScriptCtx {
+	WpGuiTalkScriptHeader *m_header;
+	uint32_t m_pad[2];
+	WpGuiTalkSelectorMap m_selectors;
+};
+
+/* 0x8106a936 */
+__attribute__((noinline)) void wpGuiLoadTalkScript(void *mapPtr, void *scriptPtr)
+{
+	WpGuiTalkScriptCtx *ctx = static_cast<WpGuiTalkScriptCtx *>(mapPtr);
+	WpGuiTalkScriptHeader *hdr = static_cast<WpGuiTalkScriptHeader *>(scriptPtr);
+	ctx->m_header = hdr;
+	if (hdr->m_sectionBase == NULL) {
+		uint8_t *base = reinterpret_cast<uint8_t *>(hdr + 1);
+		hdr->m_sectionBase = base;
+		hdr->m_entries = base + reinterpret_cast<uintptr_t>(hdr->m_entries);
+		hdr->m_strings = base + reinterpret_cast<uintptr_t>(hdr->m_strings);
+		hdr->m_tableA = base + reinterpret_cast<uintptr_t>(hdr->m_tableA);
+		hdr->m_tableB = base + reinterpret_cast<uintptr_t>(hdr->m_tableB);
+	}
+}
+
+/* 0x8106acfa */
+__attribute__((noinline)) int wpGuiTalkScriptFind(void *mapPtr, const WpGuiWString &key, int index)
+{
+	WpGuiTalkScriptCtx *ctx = static_cast<WpGuiTalkScriptCtx *>(mapPtr);
+	WpGuiTalkScriptHeader *hdr = ctx->m_header;
+	const WpGuiTalkScriptEntry *entry =
+		reinterpret_cast<const WpGuiTalkScriptEntry *>(hdr->m_entries);
+	const wchar_t *keyStr = key.c_str();
+	for (;;) {
+		const wchar_t *name = NULL;
+		if (entry->m_nameOffset >= 0)
+			name = reinterpret_cast<const wchar_t *>(hdr->m_tableB + entry->m_nameOffset);
+		if (name == NULL)
+			return -1;
+		if (wcscmp(keyStr, name) == 0)
+			break;
+		++entry;
+		hdr = ctx->m_header;
+	}
+	const int *values = reinterpret_cast<const int *>(ctx->m_header->m_entries + entry->m_valueOffset);
+	if (index < 0) {
+		WpGuiTalkSelectorMap::iterator it = ctx->m_selectors.find(key);
+		if (it == ctx->m_selectors.end())
+			index = rand() % entry->m_count;
+		else
+			index = it->second.m_select(it->second.m_user);
+	}
+	if (index >= 0 && index < entry->m_count)
+		return values[index];
+	return -1;
 }
