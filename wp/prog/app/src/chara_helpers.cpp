@@ -1078,6 +1078,24 @@ const WpModelTexture *WpModelTextureManager::load(const char *name)
 	return texture;
 }
 
+/* 0x810037ac */
+SceGxmTexture *wpCharaCreateRenderTexture(WpModelTextureManager *mgr, const char *name,
+					  unsigned int format, unsigned int width,
+					  unsigned int height)
+{
+	std::map<std::string, WpManagedModelTexture *>::iterator it =
+		mgr->m_textures.find(std::string(name));
+	(void)it;
+	WpManagedModelTexture *texture = static_cast<WpManagedModelTexture *>(
+		wpCharaAllocTextureMem(sizeof(WpManagedModelTexture), 16, 0));
+	void *pixels = wpCharaAllocTextureMem(width * height * 4u, 0x800, 2);
+	sceGxmTextureInitLinear(reinterpret_cast<SceGxmTexture *>(texture), pixels,
+				static_cast<SceGxmTextureFormat>(format), width, height, 0);
+	texture->m_refCount = 1;
+	mgr->m_textures[std::string(name)] = texture;
+	return reinterpret_cast<SceGxmTexture *>(texture);
+}
+
 void WpModelTextureManager::release(WpModelTexture *texture)
 {
 	for (std::map<std::string, WpManagedModelTexture *>::iterator it = m_textures.begin();
