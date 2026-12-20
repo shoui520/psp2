@@ -217,7 +217,7 @@ WpModelResources::~WpModelResources()
 	}
 }
 
-extern void wpDispatchPosePart(WpPosePart *part);
+extern void wpDispatchPosePart(WpPosePart *part, WpPosePartDrawContext *ctx);
 
 __attribute__((noinline)) WpPartProgram *WpModelGroupBinding::program(unsigned part, unsigned variant)
 {
@@ -1122,4 +1122,127 @@ unsigned int wpCharaTextureBlockInit(WpTextureBlock *block, unsigned int *record
 		return block->m_callback;
 	}
 	return (unsigned int)(uintptr_t)owner;
+}
+
+struct WpPosePartDrawContext {
+	uint8_t m_renderState[0x88];
+	GxmCmdBuffer *m_cmdBuffer;
+	unsigned int m_drawCount;
+	unsigned int m_indexCount;
+};
+
+struct WpPartStreamDesc {
+	uint8_t m_streamCount;
+	uint8_t m_formatCount;
+};
+
+struct WpPartGeometry {
+	uint8_t m_primitiveType;
+	uint8_t m_indexType;
+	uint8_t m_reserved[2];
+	unsigned int m_indexCount;
+	unsigned int m_vertexCount;
+	int m_formatOffset;
+	int m_indicesOffset;
+	int m_streamsOffset;
+};
+
+typedef void (*WpTextureBlockCallback)(WpPosePartDrawContext *ctx, WpPosePart *part);
+
+void wpEmitTextureBlock(WpPosePartDrawContext *ctx, WpTextureBlock *block)
+{
+	GxmCmdBuffer *cmd = ctx->m_cmdBuffer;
+
+	for (unsigned int i = 0; i < block->m_count; ++i) {
+		const WpTextureBlockEntry *entry = &block->m_entries[i];
+		if (entry->m_texture != NULL)
+			cmd->setTexture(entry->m_type, entry->m_texture);
+	}
+}
+
+void wpEmitPartProgram(WpPartProgram *prog, WpPosePartDrawContext *ctx, WpPosePart *part)
+{
+	GxmCmdBuffer *cmd = ctx->m_cmdBuffer;
+
+	cmd->emit(64, reinterpret_cast<uint32_t>(prog->m_vertex));
+	cmd->emit(66, reinterpret_cast<uint32_t>(prog->m_fragment));
+	cmd->emit(18, (prog->m_flags & 0x80u) != 0 ? 0u : 0x200000u);
+
+	wpEmitTextureBlock(ctx, prog->m_material);
+	WpTextureBlockCallback cb = reinterpret_cast<WpTextureBlockCallback>(prog->m_material->m_callback);
+	if (cb != NULL)
+		cb(ctx, part);
+
+	cmd->emit(39, prog->m_mode);
+	uint32_t *settings = static_cast<uint32_t *>(cmd->m_second.allocAligned(8u, 4u));
+	if (settings != NULL) {
+		settings[0] = prog->m_settings[0];
+		settings[1] = prog->m_settings[1];
+		cmd->emit(30, reinterpret_cast<uint32_t>(settings));
+	}
+}
+
+void wpEmitPosePartGeometry(WpPosePart *part, WpPosePartDrawContext *ctx)
+{
+	GxmCmdBuffer *cmd = ctx->m_cmdBuffer;
+	WpModelPart *modelPart = part->m_part;
+	WpPartGeometry *geom = modelPart->m_attributesOffset
+		? reinterpret_cast<WpPartGeometry *>(reinterpret_cast<uint8_t *>(&modelPart->m_attributesOffset) +
+						     modelPart->m_attributesOffset)
+		: NULL;
+	WpPartStreamDesc *desc = geom->m_formatOffset
+		? reinterpret_cast<WpPartStreamDesc *>(reinterpret_cast<uint8_t *>(&geom->m_formatOffset) +
+						       geom->m_formatOffset)
+		: NULL;
+
+	for (unsigned int i = 0; i < desc->m_formatCount; ++i) {
+		int *streamOffsets = geom->m_streamsOffset
+			? reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(&geom->m_streamsOffset) +
+						  geom->m_streamsOffset)
+			: NULL;
+		void *streamPtr = streamOffsets[i]
+			? reinterpret_cast<uint8_t *>(&streamOffsets[i]) + streamOffsets[i]
+			: NULL;
+		uint32_t *rec = static_cast<uint32_t *>(cmd->m_second.allocAligned(8u, 4u));
+		if (rec != NULL) {
+			rec[0] = reinterpret_cast<uint32_t>(streamPtr);
+			rec[1] = i;
+			cmd->emit(81, reinterpret_cast<uint32_t>(rec));
+		}
+	}
+
+	void *indices = geom->m_indicesOffset
+		? reinterpret_cast<uint8_t *>(&geom->m_indicesOffset) + geom->m_indicesOffset
+		: NULL;
+	uint32_t *drawRec = static_cast<uint32_t *>(cmd->m_second.allocAligned(16u, 4u));
+	if (drawRec != NULL) {
+		drawRec[0] = reinterpret_cast<uint32_t>(indices);
+		drawRec[1] = static_cast<uint32_t>(geom->m_primitiveType) << 24;
+		drawRec[2] = static_cast<uint32_t>(geom->m_indexType) << 24;
+		drawRec[3] = geom->m_indexCount;
+		cmd->emit(82, reinterpret_cast<uint32_t>(drawRec));
+	}
+
+	++ctx->m_drawCount;
+	ctx->m_indexCount += geom->m_indexCount;
+}
+
+static const wchar_t kMissingLightMsg[] =
+	L"\u30e9\u30f3\u30bf\u30a4\u30e0\u30a8\u30e9\u30fc : "
+	L"\u30e9\u30a4\u30c6\u30a3\u30f3\u30b0\u304c\u5fc5\u8981\u306a\u30de\u30c6\u30ea\u30a2\u30eb"
+	L"\u306b\u5bfe\u3057\u3066\u30e9\u30a4\u30c8\u304c\u8a2d\u5b9a\u3055\u308c\u3066\u3044\u306a\u3044.\n";
+
+void wpDispatchPosePart(WpPosePart *part, WpPosePartDrawContext *ctx)
+{
+	WpLightDesc *light = part->m_pose->m_renderData;
+	if (light != NULL) {
+		light->emit(ctx->m_cmdBuffer);
+	} else if (part->m_program->usesDefaultLight()) {
+		WpLightSource defaultSrc;
+		WpLightDesc defaultDesc(defaultSrc, ctx->m_cmdBuffer);
+		defaultDesc.emit(ctx->m_cmdBuffer);
+		wpCharaWidePrintf(kMissingLightMsg);
+	}
+	wpEmitPartProgram(part->m_program, ctx, part);
+	wpEmitPosePartGeometry(part, ctx);
 }

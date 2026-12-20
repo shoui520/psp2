@@ -284,10 +284,12 @@ struct WpPoseGroup {
 };
 
 struct WpModelPose;
+struct WpPosePartDrawContext;
+
 struct WpPosePart {
 	union {
 		WpPosePart *m_next;
-		void (*m_dispatch)(WpPosePart *);
+		void (*m_dispatch)(WpPosePart *, WpPosePartDrawContext *);
 	};
 	int m_category;
 	WpModelPart *m_part;
