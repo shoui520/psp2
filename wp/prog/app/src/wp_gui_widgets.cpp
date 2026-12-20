@@ -1161,10 +1161,10 @@ extern WpGuiOverlaySlot g_guiOverlaySlots[6];
 extern void wpGuiOverlaySetActive(void *overlay, int active);
 extern uint32_t wpGuiOverlayDetachSlot(void *overlay, int index, uint8_t *name);
 extern void wpGuiOverlayDestroy(void *overlay);
-extern void wpGuiTextWindowDestroy(void *win);
-extern void wpGuiFinderOverlayDestroy(void *overlay);
-extern void wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layer, void *target);
-extern void wpGuiCanvasViewDestroy(void *view);
+void wpGuiTextWindowDestroy(void *win);
+void wpGuiFinderOverlayDestroy(void *overlay);
+int wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layer, void *target);
+void wpGuiCanvasViewDestroy(void *view);
 
 __attribute__((noinline)) void wpGuiTermShaders(WpGuiApp *app)
 {
@@ -1320,18 +1320,18 @@ extern void *g_guiTextFilter;
 extern uint32_t g_guiTextPreset;
 extern void wpGuiSetTextFilter(void *filter);
 extern void wpGuiSetTextPreset(uint32_t *preset);
-extern void wpGuiSurfaceHolderInit(void *holder);
-extern void wpGuiSurfaceHolderTerm(void *holder);
+void wpGuiSurfaceHolderInit(void *holder);
+void wpGuiSurfaceHolderTerm(void *holder);
 extern void wpGuiMaterialFree(void *ptr);
 extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
 				    int w, int h, int pitch,
 				    int a, int b, int c, int d, int e, int f);
-extern void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
+void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
 extern void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
 extern void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
 extern void *wpGuiOverlayInit(void *mem, void *talkScriptMap);
 extern void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
-extern void wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
+int wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
 
 struct WpGuiSurfaceHolderBase {
 	virtual ~WpGuiSurfaceHolderBase() {}
@@ -2420,9 +2420,9 @@ extern uint8_t g_guiTapSoundHandle;
 
 extern void wpGuiPanelTickA(WpGuiAllocatorBase *panel) __attribute__((noinline));
 extern void wpGuiPanelTickB(WpGuiCameraPanel *panel) __attribute__((noinline));
-extern void wpGuiBgPanelStart(WpGuiAllocatorBase *panel, int mode);
-extern int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panel);
-extern int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panel);
+void wpGuiBgPanelStart(WpGuiAllocatorBase *panel, int mode);
+int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panel);
+int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panel);
 extern int wpCharaGetInputStateFlag();
 extern void wpGuiAppUpdateIntro(WpGuiApp *app);
 extern void wpGuiOverlayResetIdle(void *overlay) __attribute__((noinline));
@@ -2432,7 +2432,7 @@ extern void wpGuiOverlayTick(void *overlay);
 extern void wpGuiShutterTick(WpGuiShutterButton *button);
 extern void wpGuiFaceDetectorBegin(void *detector);
 extern int wpGuiFaceDetectorIsBusy(void *detector);
-extern void wpGuiFaceDetectorEnd(void *detector);
+void wpGuiFaceDetectorEnd(void *detector);
 extern void wpGuiRenderLayerTick(WpGuiAllocatorBase *layer, int delta);
 extern void wpGuiRenderLayerFlush(WpGuiAllocatorBase *layer);
 extern int wpCharaIncrementInputCounter();
@@ -3436,4 +3436,256 @@ void *wpGuiCreateDisplay(int width, int height, int msaaMode)
 void wpGuiStopDisplay()
 {
 	sceGxmFinish(g_guiGxmContext);
+}
+
+struct WpGuiSurfaceHolderFields {
+	void *m_vtable;
+	uint8_t m_ownsTarget;
+	uint8_t m_flagPad[3];
+	void *m_colorData;
+	void *m_depthData;
+	uint32_t m_width;
+	uint32_t m_height;
+	uint32_t m_stride;
+	uint32_t m_msaaMode;
+	SceGxmRenderTarget *m_renderTarget;
+	uint8_t m_mid[0x54 - 0x24];
+	SceGxmDepthStencilSurface m_depthSurface;
+};
+
+/* 0x8112a0dc */
+void wpGuiSurfaceHolderInit(void *holderPtr)
+{
+	WpGuiSurfaceHolderFields *holder = static_cast<WpGuiSurfaceHolderFields *>(holderPtr);
+	holder->m_ownsTarget = 0;
+	holder->m_width = 0;
+	holder->m_height = 0;
+	holder->m_stride = 0;
+	holder->m_colorData = NULL;
+	holder->m_renderTarget = NULL;
+	holder->m_msaaMode = 0;
+	sceGxmDepthStencilSurfaceInitDisabled(&holder->m_depthSurface);
+}
+
+/* 0x8112a104 */
+void wpGuiSurfaceHolderTerm(void *holderPtr)
+{
+	WpGuiSurfaceHolderFields *holder = static_cast<WpGuiSurfaceHolderFields *>(holderPtr);
+	if (holder->m_ownsTarget != 0 && holder->m_renderTarget != NULL) {
+		sceGxmDestroyRenderTarget(holder->m_renderTarget);
+		holder->m_renderTarget = NULL;
+	}
+}
+
+struct WpGuiLayerNodeChild {
+	uint8_t m_head[0x31C];
+	float m_alpha;
+};
+
+struct WpGuiLayerNode {
+	uint8_t m_head[0x170];
+	WpGuiLayerNodeChild **m_children;
+	uint8_t m_mid[0x1AC - 0x174];
+	int16_t m_slotIndices[4];
+};
+
+struct WpGuiRenderLayerFields {
+	uint8_t m_head[0xB4];
+	WpGuiNode *m_boundNode;
+	void *m_target;
+};
+
+/* 0x8113637e */
+void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layerPtr, WpGuiNode *node)
+{
+	WpGuiRenderLayerFields *layer = reinterpret_cast<WpGuiRenderLayerFields *>(layerPtr);
+	layer->m_boundNode = node;
+}
+
+/* 0x81136384 */
+int wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layerPtr, void *targetPtr)
+{
+	WpGuiRenderLayerFields *layer = reinterpret_cast<WpGuiRenderLayerFields *>(layerPtr);
+	layer->m_target = targetPtr;
+	if (targetPtr == NULL)
+		return 0;
+	WpGuiLayerNode *target = static_cast<WpGuiLayerNode *>(targetPtr);
+	for (int i = 0; i < 4; ++i) {
+		int16_t idx = target->m_slotIndices[i];
+		if (idx >= 0) {
+			WpGuiLayerNodeChild *child = target->m_children[idx];
+			if (child->m_alpha > 0.0f)
+				return (child != NULL) ? 1 : 0;
+		}
+	}
+	return 0;
+}
+
+struct WpGuiMeshAFields {
+	void *m_vtable;
+	uint32_t m_reserved;
+	SceGxmTexture m_texture;
+	uint8_t m_valid;
+	uint8_t m_owned;
+	uint8_t m_flagPad[2];
+	float m_scale;
+	uint8_t m_dirty;
+};
+
+extern "C" int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
+extern "C" int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, SceGxmTextureAddrMode mode);
+
+/* 0x81137bfa */
+int wpGuiMeshAAttach(WpGuiAllocatorBase *meshPtr, void *surfacePtr)
+{
+	WpGuiMeshAFields *mesh = reinterpret_cast<WpGuiMeshAFields *>(meshPtr);
+	const SceGxmTexture *src = static_cast<const SceGxmTexture *>(surfacePtr);
+	mesh->m_texture = *src;
+	mesh->m_valid = 1;
+	mesh->m_owned = 1;
+	mesh->m_scale = 1.0f;
+	mesh->m_dirty = 0;
+	SceGxmTextureType type = sceGxmTextureGetType(&mesh->m_texture);
+	if (type == SCE_GXM_TEXTURE_SWIZZLED ||
+	    type == SCE_GXM_TEXTURE_LINEAR ||
+	    static_cast<unsigned int>(type) == 0x80000000u) {
+		if (mesh->m_valid != 0) {
+			sceGxmTextureSetUAddrModeSafe(&mesh->m_texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+			sceGxmTextureSetVAddrModeSafe(&mesh->m_texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+		}
+		if (mesh->m_valid != 0) {
+			sceGxmTextureSetMinFilter(&mesh->m_texture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+			sceGxmTextureSetMagFilter(&mesh->m_texture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+		}
+	}
+	return 0;
+}
+
+struct WpGuiBgAnimNode {
+	uint8_t m_head[0x1C];
+	void *m_animData;
+};
+
+struct WpGuiBgAnimState {
+	uint8_t m_head[0x20];
+	int m_curFrame;
+};
+
+struct WpGuiBgPanelFields {
+	uint8_t m_head[0x14];
+	WpGuiBgAnimNode *m_node;
+	WpGuiBgAnimState *m_anim;
+};
+
+extern int wpGuiAnimFindFrame(WpGuiNode *node, const char *name);
+extern void wpGuiAnimSetFrame(WpGuiAnimPlayer *anim, int frame);
+extern void wpGuiAnimPlay(WpGuiAnimPlayer *anim);
+extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
+
+/* 0x81074412 */
+void wpGuiBgPanelStart(WpGuiAllocatorBase *panelPtr, int mode)
+{
+	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
+	const char *name = (static_cast<unsigned char>(mode) == 1) ? "IN_1" : "OUT_1";
+	if (panel->m_anim != NULL) {
+		int frame = wpGuiAnimFindFrame(
+			static_cast<WpGuiNode *>(panel->m_node->m_animData), name);
+		wpGuiAnimSetFrame(reinterpret_cast<WpGuiAnimPlayer *>(panel->m_anim), frame);
+		if (panel->m_anim != NULL)
+			wpGuiAnimPlay(reinterpret_cast<WpGuiAnimPlayer *>(panel->m_anim));
+	}
+}
+
+/* 0x81074454 */
+int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panelPtr)
+{
+	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
+	int cur = (panel->m_anim != NULL) ? panel->m_anim->m_curFrame : 0;
+	int target = (panel->m_anim != NULL)
+			     ? wpGuiAnimFindFrame(
+				       static_cast<WpGuiNode *>(panel->m_node->m_animData), "IN_2")
+			     : 0;
+	return (cur == target) ? 1 : 0;
+}
+
+/* 0x81074484 */
+int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panelPtr)
+{
+	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
+	int cur = (panel->m_anim != NULL) ? panel->m_anim->m_curFrame : 0;
+	int target = (panel->m_anim != NULL)
+			     ? wpGuiAnimFindFrame(
+				       static_cast<WpGuiNode *>(panel->m_node->m_animData), "OUT_2")
+			     : 0;
+	return (cur == target) ? 1 : 0;
+}
+
+struct WpGuiFinderOverlayFields {
+	WpGuiPanel m_panel;
+	WpGuiAnim m_anim;
+};
+
+struct WpGuiFinderNodeState {
+	uint8_t m_head[0x114];
+	uint8_t m_visible;
+	uint8_t m_mid[0x12C - 0x115];
+	WpGuiAllocatorBase *m_layer;
+};
+
+extern void *g_guiFinderOverlayPtr;
+
+/* 0x81073d58 */
+void wpGuiFaceDetectorEnd(void *detectorPtr)
+{
+	WpGuiFinderOverlayFields *det = static_cast<WpGuiFinderOverlayFields *>(detectorPtr);
+	WpGuiFinderNodeState *node = reinterpret_cast<WpGuiFinderNodeState *>(det->m_panel.m_node);
+	node->m_visible = 0;
+	if (det->m_anim.m_player != NULL)
+		wpGuiAnimStop(det->m_anim.m_player);
+}
+
+/* 0x81073d20 */
+void wpGuiFinderOverlayDestroy(void *overlayPtr)
+{
+	WpGuiFinderOverlayFields *overlay = static_cast<WpGuiFinderOverlayFields *>(overlayPtr);
+	WpGuiFinderNodeState *node = reinterpret_cast<WpGuiFinderNodeState *>(overlay->m_panel.m_node);
+	WpGuiAllocatorBase *layer = node->m_layer;
+	wpGuiRenderLayerSetTarget(layer, NULL);
+	wpGuiRenderLayerBindNode(layer, NULL);
+	g_guiFinderOverlayPtr = NULL;
+	overlay->m_anim.~WpGuiAnim();
+	overlay->m_panel.~WpGuiPanel();
+}
+
+struct WpGuiCanvasViewFields {
+	WpGuiPanel m_panel;
+	WpGuiAnim m_anim;
+};
+
+/* 0x810743fa */
+void wpGuiCanvasViewDestroy(void *viewPtr)
+{
+	WpGuiCanvasViewFields *view = static_cast<WpGuiCanvasViewFields *>(viewPtr);
+	view->m_anim.~WpGuiAnim();
+	view->m_panel.~WpGuiPanel();
+}
+
+struct WpGuiTextWindowFields {
+	uint32_t m_header[2];
+	WpGuiPanel m_panel;
+	WpGuiAnim m_anims[5];
+	void *m_canvas;
+};
+
+extern void wpCanvasDestroy(void *canvas);
+
+/* 0x8106e5b4 */
+void wpGuiTextWindowDestroy(void *winPtr)
+{
+	WpGuiTextWindowFields *win = static_cast<WpGuiTextWindowFields *>(winPtr);
+	if (win->m_canvas != NULL)
+		wpCanvasDestroy(win->m_canvas);
+	for (int i = 4; i >= 0; --i)
+		win->m_anims[i].~WpGuiAnim();
+	win->m_panel.~WpGuiPanel();
 }
