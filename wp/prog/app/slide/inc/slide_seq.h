@@ -146,8 +146,11 @@ struct CSlideHintEvent {
 struct CSlideFlipAnim;
 
 struct CSlideBoardHolder {
+	CSlideSeq *m_seq;
 	std::vector<CSlideFlipTarget *> m_targets;
 	CSlideFlipAnim *m_flipAnim;
+
+	void build(bool flipA, bool flipB);
 };
 
 /* vtable 0x81223d64 (0x108 bytes) */
@@ -166,6 +169,11 @@ public:
 	int tryGrabPiece(const WpVec4 &worldPos);
 	void updateTouch();
 	void updateIdleFlip();
+	void updateMoves();
+	void dragUpdate(const WpVec4 &pos, bool released);
+	void stepPieceAnim(float dt);
+	int introStep();
+	void shuffle();
 
 	CSlideSeq *m_seq;
 	uint8_t *m_stage;
@@ -191,8 +199,8 @@ public:
 	int m_dragCell;
 	int m_dragDir;
 	int m_dragLockDir;
-	int m_dragMoved;
-	int m_dragSteps;
+	float m_dragMoved;
+	float m_dragSteps;
 	int m_introPhase;
 	float m_introTimer;
 	int m_startFrames;
