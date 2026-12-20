@@ -5,13 +5,55 @@
 #include <stdarg.h>
 #include <stdlib.h>
 
+typedef struct SndxGuardNode {
+	uint8_t m_tag[8];
+	struct SndxGuardNode *m_self;
+	struct SndxGuardNode *m_next;
+} SndxGuardNode;
+
 extern void sndxMemZero(void *dst, unsigned int size);
+extern int sndxMemCmp(const void *a, const void *b, unsigned int size);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
 			 const char *fmt, va_list args);
 extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
 		     void *argsPtr);
+extern void sndxEngineFlushState(void);
 extern int sndxSystemUpdateInternal(float deltaTime);
 extern int sndxSystemInitInternal(const char *params);
+extern void sndxSubFlush(float dt);
+extern void sndxSubUpdateA(float dt);
+extern void sndxSubUpdateB(void);
+extern void sndxSubUpdateC(void);
+extern void sndxSubUpdateD(void);
+extern void sndxSubUpdateE(void);
+extern void sndxResourceUpdate(void);
+extern int sndxSystemInitSubsystems(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern void sndxSystemTermSubsystems(int err);
+extern void sndxSystemSetSpeakerConfig(unsigned int index, const void *config, int count);
+extern int sndxAudioOutStart(void *params);
+
+static const int s_defaultSpeakerLayout[15] = {
+	0, 0, 6, 2,
+	2, 2, 2, 2,
+	2, 3, 3, 3,
+	3, 3, 3
+};
+
+static const int s_defaultChannelCounts[16] = {
+	2, 2, 5, 7,
+	4, 6, 4, 2,
+	2, 2, 2, 2,
+	2, 2, 2, 2
+};
+
+extern const void *g_sndxChannelConfigs[16];
+extern void (*g_sndxProfileCallback)(const float *times, int count);
+
+void *g_sndxSystemMemBase = NULL;
+unsigned int g_sndxSystemMemSize = 0;
+void *g_sndxGuardStart = NULL;
+void *g_sndxGuardEnd = NULL;
+SndxGuardNode *g_sndxGuardHead = NULL;
 
 SndxSystemState *g_sndxSystemCtx = NULL;
 
@@ -383,5 +425,232 @@ int sndxSystemInitCore(SndxArena *arena, const SndxParamList *params)
 			g_sndxSystemCtx->m_listB.m_count = 0;
 		}
 	}
+	return 0;
+}
+
+static int sndxCheckSystemBuffer(int line)
+{
+	SndxGuardNode *node;
+
+	if (sndxMemCmp(g_sndxGuardStart, "SNDHSNDF", 4u) != 0 ||
+	    sndxMemCmp(g_sndxGuardEnd, "SNDF", 4u) != 0)
+		return sndxSystemLogLocal(-12, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					  line, "System buffer has broken\n");
+	node = g_sndxGuardHead;
+	while (node != NULL) {
+		if ((uintptr_t)node < (uintptr_t)g_sndxGuardStart ||
+		    (uintptr_t)node > (uintptr_t)g_sndxGuardEnd || node->m_self != node)
+			return sndxSystemLogLocal(
+				-12, "c:/projects/sndx_systems/source/sndx/sndx_system.c", line,
+				"System buffer has broken\n");
+		node = node->m_next;
+	}
+	return 0;
+}
+
+int sndxSystemUpdateInternal(float deltaTime)
+{
+	unsigned long long startTime;
+	unsigned long long workStart;
+	unsigned long long endTime;
+	float dt = deltaTime;
+	float totalSec;
+	float prepSec;
+	float procSec;
+	int err;
+
+	g_sndxSystemCtx->m_updatePhase = 1;
+	startTime = sceKernelGetProcessTimeWide();
+	if (dt < 0.0f)
+		dt = 0.0f;
+	else if (dt > 1.0f)
+		dt = 1.0f;
+
+	err = sndxCheckSystemBuffer(773);
+	if (err < 0)
+		return err;
+
+	if (g_sndxSystemCtx != NULL)
+		sceKernelLockLwMutex(&g_sndxSystemCtx->m_updateMutex.m_work, 1u, NULL);
+	g_sndxSystemCtx->m_ownerThreadId = sceKernelGetThreadId();
+	g_sndxSystemCtx->m_updatePhase = 2;
+	sceKernelLockLwMutex(&g_sndxSystemCtx->m_flushMutex.m_work, 1u, NULL);
+	sndxSubFlush(dt);
+	sceKernelUnlockLwMutex(&g_sndxSystemCtx->m_flushMutex.m_work, 1u);
+
+	workStart = sceKernelGetProcessTimeWide();
+	g_sndxSystemCtx->m_updatePhase = 3;
+	sndxSubUpdateA(dt);
+	g_sndxSystemCtx->m_updatePhase = 4;
+	sndxSubUpdateB();
+	g_sndxSystemCtx->m_updatePhase = 5;
+	sndxSubUpdateC();
+	g_sndxSystemCtx->m_updatePhase = 6;
+	sndxSubUpdateD();
+	g_sndxSystemCtx->m_updatePhase = 7;
+	sndxSubUpdateE();
+	g_sndxSystemCtx->m_updatePhase = 8;
+	sndxResourceUpdate();
+
+	g_sndxSystemCtx->m_ownerThreadId = -1;
+	if (g_sndxSystemCtx != NULL)
+		sceKernelUnlockLwMutex(&g_sndxSystemCtx->m_updateMutex.m_work, 1u);
+
+	err = sndxCheckSystemBuffer(839);
+	if (err < 0)
+		return err;
+
+	endTime = sceKernelGetProcessTimeWide();
+	totalSec = (float)(endTime - startTime) * 1e-6f;
+	prepSec = (float)(workStart - startTime) * 1e-6f;
+	procSec = (float)(endTime - workStart) * 1e-6f;
+	g_sndxSystemCtx->m_totalTime = totalSec;
+	g_sndxSystemCtx->m_prepareTime = prepSec;
+	g_sndxSystemCtx->m_processTime = procSec;
+	g_sndxSystemCtx->m_updatePhase = 0;
+	g_sndxSystemCtx->m_frameCount += 1;
+
+	if (g_sndxProfileCallback != NULL) {
+		float frames[3];
+		frames[0] = totalSec * 60.0f;
+		frames[1] = prepSec * 60.0f;
+		frames[2] = procSec * 60.0f;
+		g_sndxProfileCallback(frames, 3);
+	}
+	return 0;
+}
+
+int sndxSystemInitInternal(const char *params)
+{
+	void *mem = NULL;
+	unsigned int memSize = 0;
+	unsigned int paramBufSize = 0;
+	void *paramCtx = NULL;
+	unsigned int alignShift = 0;
+	unsigned int alignUnit = 16;
+	SndxArena arena;
+	int prev;
+	int ret;
+	int flag = 0;
+	unsigned int i;
+
+	do {
+		prev = (int)__ldrex((unsigned int *)&g_sndxApiCounter);
+	} while (prev == -1 &&
+		 __strex((unsigned int)-2, (unsigned int *)&g_sndxApiCounter) != 0);
+	if (prev != -1) {
+		if (prev > -3) {
+			if (prev <= -2)
+				return sndxSystemLogLocal(
+					-6, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					477, "System is already starting now\n");
+		} else if (prev > -4) {
+			return sndxSystemLogLocal(
+				-6, "c:/projects/sndx_systems/source/sndx/sndx_system.c", 479,
+				"System is shutting down now\n");
+		}
+		if (prev < 0)
+			return -1;
+		return sndxSystemLogLocal(-2, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					  483, "System is already started\n");
+	}
+
+	sndxSystemLogInfo("=== sndx system initialize ... ===\n");
+	sndxSystemLogInfo(" Built at %s %s\n", "Jul 29 2011", "11:23:30");
+	ret = sndxMeasureParamsSize(params, &paramBufSize);
+	if (ret < 0)
+		return ret;
+
+	{
+		unsigned int alignedSize = (paramBufSize + 7u) & ~7u;
+		uint8_t paramBuf[alignedSize];
+		sndxParseParamsIntoBuffer(params, paramBuf, paramBufSize, &paramCtx);
+	}
+
+	sndxArenaInit(&arena, NULL);
+	ret = sndxSystemInitSubsystems(&arena, paramCtx, &alignShift);
+	if (ret < 0) {
+		sndxSystemTermSubsystems(ret);
+		g_sndxApiCounter = -1;
+		return ret;
+	}
+
+	memSize = sndxArenaTotalSize(&arena);
+	mem = g_sndxMalloc(memSize);
+	if (mem != NULL) {
+		sndxMemZero(mem, memSize);
+	} else {
+		sndxSystemLogLocal(-4, "c:/projects/sndx_systems/source/sndx/sndx_system.c", 72,
+				   "Couldn't allocate memory (%d)\n", memSize);
+		sndxSystemTermSubsystems(-4);
+		g_sndxApiCounter = -1;
+		return -4;
+	}
+
+	for (i = 1; i < 32u; i++) {
+		if (((alignUnit - 1u) & ((1u << i) - 1u)) == (alignUnit - 1u))
+			break;
+	}
+	alignShift = i;
+	sndxArenaInit(&arena, mem);
+	ret = sndxSystemInitSubsystems(&arena, paramCtx, &alignShift);
+	if (ret < 0) {
+		sndxSystemTermSubsystems(ret);
+		g_sndxFree(mem);
+		g_sndxApiCounter = -1;
+		return ret;
+	}
+
+	g_sndxSystemMemBase = mem;
+	g_sndxSystemMemSize = memSize;
+	sndxSystemLogInfo(" Initialized sub systems\n");
+
+	for (i = 0; i < 15u; i++) {
+		int layout = s_defaultSpeakerLayout[i];
+		if (layout >= 0 && layout < 16) {
+			g_sndxSystemCtx->m_speakerLayout[i] = layout;
+			sndxEngineFlushState();
+		} else {
+			sndxSystemLogLocal(-7, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					   1052,
+					   "Invalid output speaker layout parameter (%d,%d)\n", i,
+					   layout);
+		}
+	}
+
+	for (i = 0; i < 16u; i++)
+		sndxSystemSetSpeakerConfig(i, g_sndxChannelConfigs[i], s_defaultChannelCounts[i]);
+
+	sndxParamGetInt(paramCtx, "isSkipSetOutputMode", 0, &flag);
+	if (flag != 0) {
+		sndxSystemLogInfo(" Skipped : set output mode\n");
+	} else {
+		sceSndxSetOutputMode(1);
+		sndxSystemLogInfo(" Set output mode (%d)\n", g_sndxSystemCtx->m_outputMode);
+	}
+
+	sndxParamGetInt(paramCtx, "isSkipStartAudioOut", 0, &flag);
+	if (flag != 0) {
+		sndxSystemLogInfo(" Skipped : start audio out service\n");
+	} else {
+		ret = sndxAudioOutStart(paramCtx);
+		if (ret < 0) {
+			sndxSystemTermSubsystems(ret);
+			g_sndxFree(mem);
+			g_sndxApiCounter = -1;
+			return ret;
+		}
+		sndxSystemLogInfo(" Started audio out service\n");
+	}
+
+	ret = sndxParamCheckUnknown(paramCtx);
+	if (ret < 0)
+		return ret;
+
+	sndxSystemLogInfo(" Allocated system memory %p-%p(%d[byte])\n", g_sndxSystemMemBase,
+			  (void *)((uintptr_t)g_sndxSystemMemBase + g_sndxSystemMemSize - 1u),
+			  g_sndxSystemMemSize);
+	sndxSystemLogInfo("=== ... sndx system initialize ===\n");
+	g_sndxApiCounter = 0;
 	return 0;
 }

@@ -43,7 +43,14 @@ typedef struct SndxSystemState {
 	int m_outputMode;              /* 0x16C */
 	int m_outputReady;             /* 0x170 */
 	int m_speakerLayout[15];       /* 0x174 */
-	uint8_t m_subsystemState[0xD3C - 0x1B0];
+	uint8_t m_subsystemState[0xD10 - 0x1B0];
+	int m_updatePhase;             /* 0xD10 */
+	int m_updateAlign;             /* 0xD14 */
+	unsigned long long m_frameCount; /* 0xD18 */
+	float m_totalTime;             /* 0xD20 */
+	float m_prepareTime;           /* 0xD24 */
+	float m_processTime;           /* 0xD28 */
+	uint8_t m_timingTail[0xD3C - 0xD2C];
 	unsigned int m_randomListLock; /* 0xD3C */
 	uint8_t m_tailState[0xD60 - 0xD40];
 	SndxRandomGenNode *m_randomGens; /* 0xD60 */
