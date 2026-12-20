@@ -5417,9 +5417,77 @@ extern void *g_guiPatcherMemA;
 extern void *g_guiPatcherMemB;
 extern void *g_guiPatcherMemC;
 extern WpGuiShaderMap *g_guiShaderMap;
-extern void wpGuiShaderMetaRelease(void *meta);
 extern void wpGuiPatcherFreeB(void *ptr);
-extern void wpGuiShaderMapClear(WpGuiShaderMap *map);
+
+struct WpGuiShaderMeta {
+	virtual ~WpGuiShaderMeta() {}
+	uint32_t m_key;
+	SceGxmShaderPatcherId m_programId;
+	int m_refCount;
+};
+
+template <typename T>
+struct WpGuiGfxStlAllocator {
+	typedef T value_type;
+	typedef T *pointer;
+	typedef const T *const_pointer;
+	typedef T &reference;
+	typedef const T &const_reference;
+	typedef size_t size_type;
+	typedef ptrdiff_t difference_type;
+
+	template <typename U>
+	struct rebind {
+		typedef WpGuiGfxStlAllocator<U> other;
+	};
+
+	WpGuiGfxStlAllocator() {}
+	template <typename U>
+	WpGuiGfxStlAllocator(const WpGuiGfxStlAllocator<U> &) {}
+
+	pointer allocate(size_type n, const void * = NULL)
+	{
+		return static_cast<pointer>(
+			g_guiLibAllocator->allocate(static_cast<unsigned int>(n * sizeof(T))));
+	}
+	void deallocate(pointer p, size_type)
+	{
+		g_guiLibAllocator->deallocate(p);
+	}
+	void construct(pointer p, const T &val) { new (p) T(val); }
+	void destroy(pointer p) { p->~T(); }
+	size_type max_size() const { return static_cast<size_type>(-1) / sizeof(T); }
+};
+
+template <typename T, typename U>
+inline bool operator==(const WpGuiGfxStlAllocator<T> &, const WpGuiGfxStlAllocator<U> &)
+{
+	return true;
+}
+
+template <typename T, typename U>
+inline bool operator!=(const WpGuiGfxStlAllocator<T> &, const WpGuiGfxStlAllocator<U> &)
+{
+	return false;
+}
+
+typedef std::multimap<uint32_t, void *, std::less<uint32_t>,
+		      WpGuiGfxStlAllocator<std::pair<const uint32_t, void *> > >
+	WpGuiShaderMultiMap;
+
+/* 0x81136580 */
+__attribute__((noinline)) void wpGuiShaderMetaRelease(void *metaPtr)
+{
+	WpGuiShaderMeta *meta = static_cast<WpGuiShaderMeta *>(metaPtr);
+	if (--meta->m_refCount == 0) {
+		WpGuiShaderMultiMap *map = reinterpret_cast<WpGuiShaderMultiMap *>(g_guiShaderMap);
+		std::pair<WpGuiShaderMultiMap::iterator, WpGuiShaderMultiMap::iterator> range =
+			map->equal_range(meta->m_key);
+		map->erase(range.first, range.second);
+		sceGxmShaderPatcherUnregisterProgram(g_guiShaderPatcher, meta->m_programId);
+		delete meta;
+	}
+}
 
 /* 0x81136e3a */
 __attribute__((noinline))
@@ -5454,7 +5522,8 @@ void wpGuiGxmTermSubC()
 		g_guiLibVramAllocator->deallocate(g_guiPatcherMemA);
 	}
 	if (g_guiShaderMap != NULL) {
-		wpGuiShaderMapClear(g_guiShaderMap);
+		WpGuiShaderMultiMap *map = reinterpret_cast<WpGuiShaderMultiMap *>(g_guiShaderMap);
+		map->erase(map->begin(), map->end());
 		g_guiLibAllocator->deallocate(g_guiShaderMap->m_data);
 		g_guiShaderMap->m_data = NULL;
 		g_guiShaderMap->m_count = 0;
