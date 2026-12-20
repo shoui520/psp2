@@ -70,7 +70,7 @@ struct WpMenuWidgetBase {
 		ai->m_active = 1;
 		return 1;
 	}
-	virtual int setAnimSlideX(float start, float end, int frames)
+	virtual void setAnimSlideX(float start, float end, int frames)
 	{
 		m_anims[1].m_start = start;
 		m_anims[1].m_end = end;
@@ -86,9 +86,8 @@ struct WpMenuWidgetBase {
 		m_anims[1].m_cur = cur;
 		m_anims[1].m_dir = 1;
 		m_anims[1].m_active = 1;
-		return 1;
 	}
-	virtual int setAnimSlideY(float start, float end, int frames)
+	virtual void setAnimSlideY(float start, float end, int frames)
 	{
 		m_anims[2].m_start = start;
 		m_anims[2].m_end = end;
@@ -104,9 +103,8 @@ struct WpMenuWidgetBase {
 		m_anims[2].m_cur = cur;
 		m_anims[2].m_dir = 1;
 		m_anims[2].m_active = 1;
-		return 1;
 	}
-	virtual int setAnimAlpha(int start, int end, int frames)
+	virtual void setAnimAlpha(int start, int end, int frames)
 	{
 		WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
 		ai->m_start = start;
@@ -124,7 +122,6 @@ struct WpMenuWidgetBase {
 		ai->m_dir = 1;
 		ai->m_active = 1;
 		m_color = (m_color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
-		return 1;
 	}
 	virtual void setAnimScaleX(float start, float end, int frames)
 	{
@@ -160,7 +157,7 @@ struct WpMenuWidgetBase {
 		m_anims[5].m_dir = 1;
 		m_anims[5].m_active = 1;
 	}
-	virtual int setFadeOutAlpha(int frames)
+	virtual void setFadeOutAlpha(int frames)
 	{
 		if (frames != 0) {
 			WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[6]);
@@ -173,9 +170,7 @@ struct WpMenuWidgetBase {
 			ai->m_cur = alpha;
 			ai->m_dir = 1;
 			ai->m_active = 1;
-			return 1;
 		}
-		return 0;
 	}
 	virtual void resetAnims(unsigned char resetToEnd)
 	{
@@ -272,7 +267,11 @@ struct WpMenuWidgetBase {
 };
 
 struct WpMenuActiveView {
-	uint8_t m_viewState[0xB44];
+	uint8_t m_viewHead[0x14];
+	float m_cursorX;
+	float m_cursorY;
+	int m_cursorState;
+	uint8_t m_viewState[0xB24];
 	uint8_t m_deactivating;
 	uint8_t m_deactivatingPad[3];
 	int m_state;
@@ -283,7 +282,7 @@ struct WpMenuTextWidget : public WpMenuWidgetBase {
 	virtual void release();
 	virtual int update();
 	virtual void draw(GxmCmdBuffer *cmd);
-	virtual int setAnimSlideX(float start, float end, int frames)
+	virtual void setAnimSlideX(float start, float end, int frames)
 	{
 		float ndcStart = wpSizeXToNdc(start);
 		float ndcEnd = wpSizeXToNdc(end);
@@ -301,9 +300,8 @@ struct WpMenuTextWidget : public WpMenuWidgetBase {
 		m_anims[1].m_cur = cur;
 		m_anims[1].m_dir = 1;
 		m_anims[1].m_active = 1;
-		return 1;
 	}
-	virtual int setAnimSlideY(float start, float end, int frames)
+	virtual void setAnimSlideY(float start, float end, int frames)
 	{
 		float ndcStart = -wpSizeYToNdc(start);
 		float ndcEnd = -wpSizeYToNdc(end);
@@ -321,7 +319,6 @@ struct WpMenuTextWidget : public WpMenuWidgetBase {
 		m_anims[2].m_cur = cur;
 		m_anims[2].m_dir = 1;
 		m_anims[2].m_active = 1;
-		return 1;
 	}
 	virtual void drawClipped(GxmCmdBuffer *cmd, float srcLeft, float srcRight,
 				 float srcTop, float srcBottom);
@@ -365,19 +362,28 @@ struct WpMenuImageWidgetB : public WpMenuWidgetBase {
 	uint32_t m_slotParam;
 };
 
-struct WpMenuButtonWidget {
+struct WpMenuTexSlot {
+	unsigned int m_slot;
+	uint32_t m_param;
+};
+
+struct WpMenuOffset2D {
+	float m_x;
+	float m_y;
+};
+
+struct WpMenuButtonWidget : public WpMenuWidgetBase {
+	virtual ~WpMenuButtonWidget();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual void setFadeOutAlpha(int frames);
+	virtual void resetAnims(unsigned char resetToEnd);
 	void init(float x, float y, float w, float h, int param, unsigned int color,
 		  int texIdC, int texIdAB, void *touchPanel, int argX, int argY,
 		  int mode, unsigned char flagA, unsigned char flagB);
-	void release();
 
-	WpMenuWidgetBase m_base;
-	unsigned int m_texSlotA;
-	uint32_t m_slotAParam;
-	unsigned int m_texSlotB;
-	uint32_t m_slotBParam;
-	unsigned int m_texSlotC;
-	uint32_t m_slotCParam;
+	WpMenuTexSlot m_texSlots[3];
 	int m_mode;
 	uint16_t m_rectX;
 	uint16_t m_rectY;
@@ -387,9 +393,9 @@ struct WpMenuButtonWidget {
 	int m_argY;
 	void *m_touchPanel;
 	int m_touchState;
-	uint32_t m_touchPad[8];
+	WpMenuWidgetAnim m_fadeOutAnim;
 	int m_touchId;
-	uint32_t m_animValues[8];
+	WpMenuOffset2D m_slotOffsets[4];
 	float m_scale;
 	uint8_t m_hoverState;
 	uint8_t m_pulseEnabled;
@@ -399,11 +405,6 @@ struct WpMenuButtonWidget {
 	uint8_t m_pulseReserved;
 	uint8_t m_isEnabled;
 	uint8_t m_isPressed;
-};
-
-struct WpMenuTexSlot {
-	unsigned int m_slot;
-	uint32_t m_param;
 };
 
 struct WpMenuStripWidget : public WpMenuWidgetBase {
@@ -433,22 +434,36 @@ struct WpMenuStripWidget : public WpMenuWidgetBase {
 struct WpMenuDigitBank {
 	~WpMenuDigitBank();
 	void release();
+	void draw(GxmCmdBuffer *cmd, int sizeMode, int format, float x, float y, float scale,
+		  uint64_t value, unsigned int color);
 	uint32_t m_bankState;
 	WpMenuTexSlot m_digits[20];
 	WpMenuTexSlot m_extraA[2];
 	WpMenuTexSlot m_extraB[2];
+	uint32_t m_reserved[3];
+	uint64_t m_maxValue;
+	uint8_t m_clamped;
 };
 
 struct WpMenuCounterWidget : public WpMenuImageWidgetA {
 	virtual ~WpMenuCounterWidget() {}
 	virtual void release();
 	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual void setAnimAlpha(int start, int end, int frames);
+	virtual void resetAnims(unsigned char resetToEnd);
 
 	uint32_t m_bankHeader;
 	WpMenuDigitBank *m_banksA[3];
 	WpMenuDigitBank *m_banksB[3];
 	WpMenuTextWidget m_labels[3];
-	uint8_t m_tailState[0x1C];
+	int m_gameId;
+	int m_mode;
+	uint64_t *m_scoresB;
+	uint64_t *m_scoresA;
+	uint64_t *m_scoresC;
+	uint64_t *m_prevScores;
+	uint8_t *m_flagPtr;
 };
 
 struct WpMenuBadgeWidgetA : public WpMenuWidgetBase {
@@ -477,7 +492,7 @@ struct WpMenuBadgeWidgetB : public WpMenuWidgetBase {
 	virtual void release();
 	virtual int update();
 	virtual void draw(GxmCmdBuffer *cmd);
-	virtual int setFadeOutAlpha(int frames) { (void)frames; return 0; }
+	virtual void setFadeOutAlpha(int frames) { (void)frames; }
 	virtual void resetAnims(unsigned char resetToEnd);
 
 	WpMenuTexSlot m_texSlots[2];
@@ -506,17 +521,42 @@ struct WpMenuTileModelPair {
 	uint32_t m_secondState;
 };
 
-struct WpMenuTileWidget {
-	void release();
-	uint8_t m_widgetState[0x100];
+struct WpMenuTileWidget : public WpMenuWidgetBase {
+	virtual ~WpMenuTileWidget();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual int isActive() { return m_isActive; }
+	virtual void resetAnims(unsigned char resetToEnd);
+	int checkTouch();
+
+	uint8_t m_isActive;
+	uint8_t m_activePad[3];
 	WpMenuTileSlotGroup m_slotGroups[6];
-	uint8_t m_midState[0x144];
-	WpGlyph *m_subGlyph;
-	uint8_t m_subGlyphState[0x118];
-	WpGlyph *m_titleGlyph;
-	uint8_t m_titleGlyphState[0x24];
+	int m_modelGroup;
+	float m_corners[8];
+	uint16_t m_touchX1;
+	uint16_t m_touchY1;
+	uint16_t m_touchX2;
+	uint16_t m_touchY2;
+	uint8_t m_touchPad[8];
+	void *m_touchPanel;
+	WpMenuTextWidget m_subText;
+	uint32_t m_subTextPad[3];
+	WpMenuTextWidget m_titleText;
+	int m_animState;
+	float m_expandSpeed;
+	float m_expandAccel;
+	float m_expandYSpeed;
+	float m_expandYAccel;
+	int m_waitTimer;
+	int m_slideDir;
+	uint8_t m_modelAlign[8];
 	WpMenuTileModelPair m_modelPairs[2];
-	uint8_t m_tailState[0x10];
+	int m_hasDualModels;
+	int m_modelSwitchTimer;
+	int m_stateFlag;
+	uint8_t *m_busyFlag;
 };
 
 struct WpMenuAppEntry {
@@ -564,6 +604,8 @@ class WpAppMenu {
 public:
 	void loadGroup(int groupId);
 	void deactivate();
+	void activateHover();
+	void setHoverCursor(float x, float y);
 	int startApp(const char *name);
 	int postMasterActivity(int gameId);
 	int postMilestoneActivity(int gameId, int count);
