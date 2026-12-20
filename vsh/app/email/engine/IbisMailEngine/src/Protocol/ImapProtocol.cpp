@@ -24,6 +24,16 @@ extern "C" {
 #include <libsfmt19937.h>
 }
 
+template <>
+__attribute__((noinline)) IbisInteger *IbisHashtable<StringBase, IbisInteger>::Get(StringBase *key)
+{
+	IbisScopedLock lock(m_mutex);
+	Entry *entry = FindEntry(key);
+	if (entry)
+		return entry->value;
+	return NULL;
+}
+
 static const char *s_imapErrorTags[] = {
 	"NO [ALERT] ",
 	"BAD [ALERT] ",
@@ -3841,6 +3851,15 @@ __attribute__((noinline)) ImapFetchResponse::ImapFetchResponse()
 	, header(NULL)
 	, body(NULL)
 {
+}
+
+template <>
+__attribute__((noinline)) IbisAutoPtr<ImapFetchResponse>::~IbisAutoPtr()
+{
+	if (m_ptr) {
+		delete m_ptr;
+		m_ptr = NULL;
+	}
 }
 
 ImapFetchResponse *ImapFetchInputStream::ReadFetchResponse(int *outError)
