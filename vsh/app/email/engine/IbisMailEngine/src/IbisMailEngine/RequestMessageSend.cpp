@@ -1130,9 +1130,10 @@ bool RequestMessageSend::AuthenticateSmtp(EventListener *listener, EmailSmtpInfo
 int RequestMessageSend::GetMessageParts(SqliteDatabase *db, int accountId, int folderId,
 					int messageId, IbisPointerVector<EmailMessagePart> *parts)
 {
+	int err = 0;
 	db->Lock();
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
-	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageParts(1));
+	err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectMessageParts(1));
 	if (err < 0) {
 		db->Unlock();
 		return err;
@@ -1141,7 +1142,6 @@ int RequestMessageSend::GetMessageParts(SqliteDatabase *db, int accountId, int f
 	stmt->BindInt(":FolderID", folderId);
 	stmt->BindInt(":MessageID", messageId);
 	IbisAutoPtr<SqliteResultSet> rs;
-	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -1151,7 +1151,7 @@ int RequestMessageSend::GetMessageParts(SqliteDatabase *db, int accountId, int f
 	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		return 0x80106A04;
+		return 0;
 	}
 	while (rs->Next(&err)) {
 		IbisAutoPtr<IbisInteger> colAccountId(rs->GetInt(0, &err));
@@ -1242,12 +1242,39 @@ int RequestMessageSend::GetMessageParts(SqliteDatabase *db, int accountId, int f
 		part->SetContentType(colContentType->GetString());
 		part->SetCharset(colCharset->GetString());
 		part->SetEncoding(colEncoding->GetString());
-		part->SetFileName(colFileName->GetString());
+		{
+			IbisAutoPtr<StringBase> encodedName(new StringBase());
+			if (colFileName->GetLength() > 0) {
+				IbisAutoPtr<StringBase> encWord(
+					EncodeMimeHeaderWord(colFileName->GetString(), 0, &err));
+				encodedName->Append(encWord.Get());
+				if (err != 0) {
+					stmt->Close();
+					db->Unlock();
+					return err;
+				}
+			}
+			part->SetFileName(encodedName->GetString());
+		}
 		part->SetContentId(colCid->GetString());
-		delete part->section;
-		part->section = new StringBase(colSection->GetString(), -1);
 		part->SetFilePath(colFilePath->GetString());
-		part->downloadStatus = colDownloadStatus->value;
+		switch (colDownloadStatus->value) {
+		case 1:
+			part->downloadStatus = 1;
+			break;
+		case -1:
+			part->downloadStatus = -1;
+			break;
+		case -2:
+			part->downloadStatus = -2;
+			break;
+		case -3:
+			part->downloadStatus = -3;
+			break;
+		default:
+			part->downloadStatus = 0;
+			break;
+		}
 		parts->Add(part);
 	}
 	stmt->Close();
@@ -1570,7 +1597,7 @@ int RequestMessageSend::GetOutboxMessages(SqliteDatabase *db, int accountId,
 	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		return 0x80106A04;
+		return 0;
 	}
 	while (rs->Next(&err)) {
 		EmailMessage *msg = new EmailMessage();

@@ -622,28 +622,36 @@ int RequestReplyMessageEdit::InsertMessageList(SqliteDatabase *db, int mode)
 		db->Unlock();
 		return err;
 	}
+	m_priority = 3;
+	if (m_sentDate != NULL) {
+		delete m_sentDate;
+		m_sentDate = NULL;
+	}
+	m_sentDate = GetCurrentDateString();
+	m_receiveDate->Clear();
+	m_receiveDate->Append(m_sentDate);
 	stmt->BindInt(":AccountID", m_msgAccountId);
 	stmt->BindInt(":FolderID", m_msgFolderId);
-	stmt->BindText(":MessageUID", m_msgUid->GetString());
+	stmt->BindText(":MessageUID", NULL);
 	stmt->BindText(":MessageIDHeader", m_msgIdHeader->GetString());
 	stmt->BindText(":From", m_from->GetString());
-	stmt->BindText(":OriginalFrom", m_origFrom->GetString());
+	stmt->BindText(":OriginalFrom", NULL);
 	stmt->BindText(":To", m_to->GetString());
-	stmt->BindText(":OriginalTo", m_origTo->GetString());
+	stmt->BindText(":OriginalTo", NULL);
 	stmt->BindText(":Cc", m_cc->GetString());
-	stmt->BindText(":OriginalCc", m_origCc->GetString());
+	stmt->BindText(":OriginalCc", NULL);
 	stmt->BindText(":Bcc", m_bcc->GetString());
-	stmt->BindText(":OriginalBcc", m_origBcc->GetString());
-	stmt->BindText(":ReplyTo", m_replyTo->GetString());
-	stmt->BindText(":OriginalReplyTo", m_origReplyTo->GetString());
+	stmt->BindText(":OriginalBcc", NULL);
+	stmt->BindText(":ReplyTo", NULL);
+	stmt->BindText(":OriginalReplyTo", NULL);
 	stmt->BindText(":InReplyTo", m_inReplyTo->GetString());
 	stmt->BindText(":References", m_references->GetString());
 	stmt->BindText(":Subject", m_subject->GetString());
-	stmt->BindText(":OriginalSubject", m_origSubject->GetString());
+	stmt->BindText(":OriginalSubject", NULL);
 	stmt->BindText(":SentDate", m_sentDate->GetString());
 	stmt->BindText(":ReceiveDate", m_receiveDate->GetString());
 	stmt->BindInt(":Priority", m_priority);
-	stmt->BindText(":PreviewBody", m_previewBody->GetString());
+	stmt->BindText(":PreviewBody", NULL);
 	stmt->BindInt(":AttachmentCount", m_attachmentCount);
 	stmt->BindInt(":Flag", m_flag);
 	stmt->BindInt(":DownloadedFlag", m_downloadedFlag);
@@ -655,7 +663,9 @@ int RequestReplyMessageEdit::InsertMessageList(SqliteDatabase *db, int mode)
 	m_msgId = stmt->GetLastInsertRowId();
 	stmt->Close();
 	db->Unlock();
-	return upd < 0 ? upd : 0;
+	if (upd < 0)
+		return upd;
+	return 0;
 }
 
 int RequestReplyMessageEdit::PrepareReplyHeaders()

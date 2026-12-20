@@ -4,7 +4,9 @@
 #include "ces_mbcs_context.h"
 
 static const SceCesOtherCesFuncs cesMbcsOtherFuncs = {
-	0x80, 0, NULL, NULL,
+	0x80, 0,
+	(SceCesSetReplacementCharUCodeFunc *)sceCesMbcsUcsSetMbcsReplacementCharUCode,
+	NULL,
 	sceCesMbcsStrGetUcsEncodingSize,
 	sceCesUcsStrGetMbcsEncodingSize,
 	sceCesMbcsStrToUcsStr,
