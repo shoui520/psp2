@@ -88,6 +88,10 @@ struct WpLutTexture {
 WpLutTexture *wpCreateShadowLutTexture(float minVal);
 void wpDrawTexturedQuad2D(SceGxmTexture *const *texPtr, GxmCmdBuffer *buffer, uint32_t color,
 			  float x, float y, float w, float h);
+void wpDrawTexturedQuadClipped2D(SceGxmTexture *const *texPtr, GxmCmdBuffer *buffer,
+				 uint32_t color, float x, float y, float w, float h,
+				 float clipLeft, float clipRight,
+				 float clipTop, float clipBottom);
 void wpDrawRect2D(void *unused, GxmCmdBuffer *buffer, uint32_t color,
 		  float x, float y, float w, float h);
 
