@@ -4,7 +4,10 @@
 
 #include "chara.h"
 
+class WpCamera;
+
 struct CFirstTouchHand {
+	void init(WpCamera *camera);
 	void cleanup();
 	int update(float dt);
 	void render();
@@ -14,7 +17,7 @@ struct CFirstTouchHand {
 	void triggerDrag();
 	void triggerRear(int side);
 
-	uint32_t m_vptr;
+	WpCamera *m_camera;
 	CharaObject m_hand;
 	CharaObject m_tapEffects[3];
 	CharaObject m_flickEffect;

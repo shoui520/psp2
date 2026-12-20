@@ -71,3 +71,5 @@ extern int g_backTouchBindHoldFrames;
 extern float g_backTouchFrameStep;
 
 int wpBackTouchFrameToTick(int frame);
+void wpBackTouchClearState();
+void wpBackTouchSetupMotion(float step);

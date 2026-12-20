@@ -128,6 +128,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_phase.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_ring.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_hand.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/flick_phase.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/slide/src/slide_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}

@@ -24,6 +24,18 @@ int wpBackTouchFrameToTick(int frame)
 	return frame / static_cast<int>(g_backTouchFrameStep * 60.0f);
 }
 
+/* 0x8102cce0 */
+void wpBackTouchClearState()
+{
+	g_backTouchFrameStep = 1.0f / 60.0f;
+}
+
+/* 0x8102e3b0 */
+void wpBackTouchSetupMotion(float step)
+{
+	g_backTouchFrameStep = step;
+}
+
 /* 0x81029542 */
 int CBackTouchRingAnim::step(int state)
 {

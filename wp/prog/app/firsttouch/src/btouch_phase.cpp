@@ -40,12 +40,10 @@ extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
 extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern void wpCharaTrophyUnlock(void *state, int trophyId);
-extern void wpBackTouchSetupMotion(float step);
 extern void wpBackTouchInitCamera();
 extern void wpBackTouchStopCamera();
 extern void wpBackTouchBindSingleAnim(uint32_t src, uint32_t *outHandle, int flag);
 extern void wpBackTouchBindIndexedAnim(uint32_t src, uint32_t *outHandle, int idx, int flag);
-extern void wpBackTouchClearState();
 extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
 
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);

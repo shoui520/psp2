@@ -1,9 +1,121 @@
 #include "firsttouch_hand.h"
 
+#include <string.h>
+
 #include "render_queue.h"
 
 extern int wpCharaMotIsPlaying(void *motCtrl);
 extern int wpCharaMotPlayByName(void *motCtrl, const char *name, int repeat, int blend);
+extern int wpCharaInitMotCtrl(void *motCtrl, const char *path);
+extern int wpCharaRegisterMotData(void *motCtrl, const char *path, const char *name);
+extern void wpCharaSetBasePathStorages(const char *mainPath, const char *localePath);
+extern const char *wpCharaInputStateGetDir(void *state);
+
+/* 0x8102b064 */
+void CFirstTouchHand::init(WpCamera *camera)
+{
+	WpCharaLoadOptions opts;
+	opts.m_attrSet = 0;
+	opts.m_attrMask = 0xFFFFFFDFu;
+	opts.m_blendSet = 0;
+	opts.m_blendMask = 0xFFFFFBFFu;
+	opts.m_stateSet = 0;
+	opts.m_stateMask = 0;
+	opts.m_useOverride = 0;
+	opts.m_priority = 2;
+	opts.m_userArgA = 0;
+	opts.m_userArgB = 0;
+
+	m_camera = camera;
+	wpCharaSetBasePathStorages("graphics/firsttouch/00_common/", "");
+	m_hand.initMenuObject(camera);
+	m_hand.allocateHeapHandle("md001_hand01.irm",
+				  reinterpret_cast<unsigned int *>(&opts), 1);
+	wpCharaInitMotCtrl(&m_hand.m_motion, "md001_hand01.skelpsp2");
+	wpCharaRegisterMotData(&m_hand.m_motion, "mm001_hand01_tap.animpsp2", "hand_tap");
+	wpCharaRegisterMotData(&m_hand.m_motion, "mm001_hand01_flick.animpsp2", "hand_flick");
+	wpCharaRegisterMotData(&m_hand.m_motion, "mm001_hand01_back.animpsp2", "hand_back");
+	m_hand.setPendingModeTwo();
+
+	char baseDir[32];
+	char localeDir[64];
+	memcpy(baseDir, "graphics/firsttouch/00_common/", 31);
+	memcpy(localeDir, "graphics/firsttouch/00_common/xx", 33);
+	size_t len = strlen(localeDir);
+	strcpy(localeDir + len - 2, wpCharaInputStateGetDir(&g_charaInputStateStorage));
+	strcat(localeDir, "/");
+	wpCharaSetBasePathStorages(baseDir, localeDir);
+
+	for (int i = 0; i < 3; i++) {
+		CharaObject &tap = m_tapEffects[i];
+		tap.initMenuObject(camera);
+		tap.allocateHeapHandle("md192_demo_word_tap.irm",
+				       reinterpret_cast<unsigned int *>(&opts), 1);
+		wpCharaInitMotCtrl(&tap.m_motion, "md192_demo_word_tap.skelpsp2");
+		wpCharaRegisterMotData(&tap.m_motion, "mm192_demo_word_tap.animpsp2",
+				       "demo_tap");
+		tap.m_position.x = 0.0f;
+		tap.m_position.y = 30.0f;
+		tap.m_position.z = 0.0f;
+		tap.ensureAlphaParam();
+		tap.setPendingModeTwo();
+	}
+	m_tapActive = 0;
+
+	m_flickEffect.initMenuObject(camera);
+	m_flickEffect.allocateHeapHandle("md193_demo_word_flick.irm",
+					 reinterpret_cast<unsigned int *>(&opts), 1);
+	wpCharaInitMotCtrl(&m_flickEffect.m_motion, "md193_demo_word_flick.skelpsp2");
+	wpCharaRegisterMotData(&m_flickEffect.m_motion, "mm193_demo_word_flick.animpsp2",
+			       "demo_flick");
+	m_flickEffect.m_position.x = 0.0f;
+	m_flickEffect.m_position.y = 30.0f;
+	m_flickEffect.m_position.z = 0.0f;
+	m_flickEffect.ensureAlphaParam();
+	m_flickEffect.setPendingModeTwo();
+	m_flickActive = 0;
+
+	m_dragEffect.initMenuObject(camera);
+	m_dragEffect.allocateHeapHandle("md194_demo_word_drag.irm",
+					reinterpret_cast<unsigned int *>(&opts), 1);
+	wpCharaInitMotCtrl(&m_dragEffect.m_motion, "md194_demo_word_drag.skelpsp2");
+	wpCharaRegisterMotData(&m_dragEffect.m_motion, "mm194_demo_word_drag.animpsp2",
+			       "demo_drag");
+	m_dragEffect.m_position.x = 0.0f;
+	m_dragEffect.m_position.y = 30.0f;
+	m_dragEffect.m_position.z = 0.0f;
+	m_dragEffect.ensureAlphaParam();
+	m_dragEffect.setPendingModeTwo();
+	m_dragActive = 0;
+
+	m_rearEffects[0].initMenuObject(camera);
+	m_rearEffects[0].allocateHeapHandle("md195_demo_word_reartouch.irm",
+					    reinterpret_cast<unsigned int *>(&opts), 1);
+	wpCharaInitMotCtrl(&m_rearEffects[0].m_motion, "md195_demo_word_reartouch.skelpsp2");
+	wpCharaRegisterMotData(&m_rearEffects[0].m_motion,
+			       "mm195_demo_word_reartouch.animpsp2", "demo_rear");
+	m_rearEffects[0].m_position.x = 0.0f;
+	m_rearEffects[0].m_position.y = 30.0f;
+	m_rearEffects[0].m_position.z = 0.0f;
+	m_rearEffects[0].ensureAlphaParam();
+	m_rearEffects[0].setPendingModeTwo();
+
+	m_rearEffects[1].initMenuObject(camera);
+	m_rearEffects[1].allocateHeapHandle("md196_demo_word_reartouch2.irm",
+					    reinterpret_cast<unsigned int *>(&opts), 1);
+	wpCharaInitMotCtrl(&m_rearEffects[1].m_motion, "md196_demo_word_reartouch2.skelpsp2");
+	wpCharaRegisterMotData(&m_rearEffects[1].m_motion,
+			       "mm196_demo_word_reartouch2.animpsp2", "demo_rear");
+	m_rearEffects[1].m_position.x = 0.0f;
+	m_rearEffects[1].m_position.y = 30.0f;
+	m_rearEffects[1].m_position.z = 0.0f;
+	m_rearEffects[1].ensureAlphaParam();
+	m_rearEffects[1].setPendingModeTwo();
+	m_rearActive = 0;
+
+	m_initialized = 1;
+	m_playing = 0;
+}
 
 /* 0x8102b3e2 */
 void CFirstTouchHand::cleanup()
