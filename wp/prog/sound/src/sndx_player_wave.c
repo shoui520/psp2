@@ -11,8 +11,6 @@ extern unsigned int g_sndxApiFlags;
 extern int g_sndxLogErrState;
 
 extern void sndxMemZero(void *dst, unsigned int size);
-extern int sndxParamGetU32(const char *params, const char *key,
-			   unsigned int defaultValue, unsigned int *outValue);
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, va_list ap);
 extern int sndxWaveTimerInit(void *timer, unsigned int flags,
@@ -340,7 +338,7 @@ int sndxWaveDriverInit(SndxArena *arena, void *params, void **outPool,
 	SndxWaveVoice *voices;
 	unsigned int i;
 
-	sndxParamGetU32((const char *)params, "maxWaves", 96u, &maxWaves);
+	sndxParamGetInt((const SndxParamList *)params, "maxWaves", 96, (int *)&maxWaves);
 	if (maxWaves < 1u)
 		maxWaves = 1u;
 	else if (maxWaves > 1024u)

@@ -44,6 +44,42 @@ int sndxParamGetString(const SndxParamList *list, const char *name, const char *
 		       char *out, int outSize);
 int sndxParamCheckUnknown(const SndxParamList *list);
 
+extern int sceKernelDelayThread(unsigned int usec);
+
+static inline void sndxSpinLockU32(unsigned int *lockPtr)
+{
+	unsigned int tries = 0;
+	unsigned int got;
+
+	for (;;) {
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == 0 && __strex(1u, lockPtr) != 0);
+		if (got == 0)
+			break;
+		if (tries > 0x80u)
+			sceKernelDelayThread(1000);
+		else if (tries > 0x40u)
+			sceKernelDelayThread(500);
+		else if (tries > 0x20u)
+			sceKernelDelayThread(199);
+		else if (tries > 0x10u)
+			sceKernelDelayThread(100);
+		++tries;
+	}
+}
+
+static inline void sndxSpinUnlockU32(unsigned int *lockPtr)
+{
+	unsigned int got;
+
+	do {
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == 1u && __strex(0u, lockPtr) != 0);
+	} while (got != 1u);
+}
+
 #ifdef __cplusplus
 }
 #endif

@@ -9,8 +9,6 @@ extern unsigned int g_sndxApiFlags;
 extern int g_sndxLogErrState;
 
 extern void sndxMemZero(void *dst, unsigned int size);
-extern int sndxParamGetU32(const char *params, const char *key,
-			   unsigned int defaultValue, unsigned int *outValue);
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, va_list ap);
 extern int sndxInstanceGetOwnerId(void *instance);
@@ -113,7 +111,7 @@ int sndxPlayerSubsystemInit(SndxArena *arena, void *params, unsigned int *outAli
 	void *faderMem;
 	(void)outAlignShift;
 
-	sndxParamGetU32((const char *)params, "numFaders", 128u, &numFaders);
+	sndxParamGetInt((const SndxParamList *)params, "numFaders", 128, (int *)&numFaders);
 	if (numFaders < 1u)
 		numFaders = 1u;
 	else if (numFaders > 1024u)

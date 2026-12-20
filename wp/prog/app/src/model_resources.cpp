@@ -1094,8 +1094,111 @@ int wpCharaStreamElementTeardown(unsigned int *element)
 	return 0;
 }
 
-extern void wpCharaTextureBlockInitKind1(WpTextureBlock *block, unsigned int *owner);
-extern void wpCharaTextureBlockInitKind2(WpTextureBlock *block, unsigned int *owner);
+struct WpTextureRefEntry {
+	uint16_t m_texIndex;
+	uint8_t m_slot;
+	uint8_t m_pad[3];
+};
+
+struct WpMaterialTexRecord {
+	uint32_t m_kind;
+	uint32_t m_words[4];
+	uint32_t m_texCount;
+	uint32_t m_texOff;
+	uint32_t m_extTexCount;
+	uint32_t m_extTexOff;
+};
+
+extern unsigned int wpCharaTextureGetTypeSafe(const void *texture);
+extern int wpCharaTextureSetGammaModeSafe(void *texture, int gammaMode);
+extern WpTextureBlock *wpCharaTextureBlockAddEntry(WpTextureBlock *block, unsigned int type,
+						   unsigned int *texture);
+
+/* 0x81080a84 */
+void wpCharaTextureBlockInitKind1(WpTextureBlock *block, unsigned int *owner)
+{
+	unsigned int *diffuseTex = NULL;
+	unsigned int *bumpTex = NULL;
+	unsigned int *specularTex = NULL;
+	unsigned int *emissiveTex = NULL;
+	unsigned int *lightmapTex = NULL;
+	unsigned int *envCubeTex = NULL;
+
+	WpMaterialTexRecord *record =
+		reinterpret_cast<WpMaterialTexRecord *>(wpCharaTextureBlockGetRecord(block));
+	WpModelDirectory *dir = reinterpret_cast<WpModelDirectory *>(static_cast<uintptr_t>(owner[1]));
+	const uint8_t *tableBase = (record->m_texOff != 0)
+		? (reinterpret_cast<const uint8_t *>(&record->m_texOff) + record->m_texOff) : NULL;
+
+	for (unsigned int i = 0; i < record->m_texCount; ++i) {
+		const WpTextureRefEntry *entry =
+			reinterpret_cast<const WpTextureRefEntry *>(tableBase + i * 6u);
+		if (diffuseTex == NULL && entry->m_slot == 0) {
+			diffuseTex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+		} else if (bumpTex == NULL && entry->m_slot == 1) {
+			bumpTex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+		} else if (specularTex == NULL && entry->m_slot == 4) {
+			specularTex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+		} else if (emissiveTex == NULL && entry->m_slot == 8) {
+			emissiveTex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+		} else if (lightmapTex == NULL && entry->m_slot == 11) {
+			lightmapTex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+		} else if (envCubeTex == NULL && entry->m_slot == 2) {
+			unsigned int *candidate = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+			if (wpCharaTextureGetTypeSafe(candidate) == 0x40000000u)
+				envCubeTex = candidate;
+		}
+	}
+
+	if (wpCharaIsSrgbEnabled()) {
+		if (diffuseTex != NULL)
+			wpCharaTextureSetGammaModeSafe(diffuseTex, 0x08000000);
+		if (emissiveTex != NULL)
+			wpCharaTextureSetGammaModeSafe(emissiveTex, 0x08000000);
+		if (lightmapTex != NULL)
+			wpCharaTextureSetGammaModeSafe(lightmapTex, 0x08000000);
+		if (envCubeTex != NULL)
+			wpCharaTextureSetGammaModeSafe(envCubeTex, 0x08000000);
+	}
+
+	wpCharaTextureBlockAddEntry(block, 0u, diffuseTex);
+	wpCharaTextureBlockAddEntry(block, 1u, bumpTex);
+	wpCharaTextureBlockAddEntry(block, 2u, specularTex);
+	wpCharaTextureBlockAddEntry(block, 3u, emissiveTex);
+	wpCharaTextureBlockAddEntry(block, 4u, lightmapTex);
+	wpCharaTextureBlockAddEntry(block, 6u, envCubeTex);
+}
+
+/* 0x81080e46 */
+void wpCharaTextureBlockInitKind2(WpTextureBlock *block, unsigned int *owner)
+{
+	WpMaterialTexRecord *record = reinterpret_cast<WpMaterialTexRecord *>(block->m_record);
+	WpModelDirectory *dir = reinterpret_cast<WpModelDirectory *>(static_cast<uintptr_t>(owner[1]));
+	const uint8_t *tableBase = (record->m_extTexOff != 0)
+		? (reinterpret_cast<const uint8_t *>(&record->m_extTexOff) + record->m_extTexOff) : NULL;
+
+	for (unsigned int i = 0; i < record->m_extTexCount; ++i) {
+		const WpTextureRefEntry *entry =
+			reinterpret_cast<const WpTextureRefEntry *>(tableBase + i * 6u);
+		if (entry->m_slot >= 12u && entry->m_slot <= 27u) {
+			unsigned int *tex = reinterpret_cast<unsigned int *>(
+				reinterpret_cast<uint8_t *>(dir->textureBinding(entry->m_texIndex)) + 8);
+			if (tex != NULL) {
+				unsigned int slot = block->m_count;
+				block->m_entries[slot].m_type = static_cast<unsigned int>(entry->m_slot - 12u);
+				block->m_entries[slot].m_texture = tex;
+				block->m_count = slot + 1u;
+			}
+		}
+	}
+}
+
 extern void wpCharaTextureBlockRenderKind1(void);
 extern void wpCharaTextureBlockRenderKind2(void);
 

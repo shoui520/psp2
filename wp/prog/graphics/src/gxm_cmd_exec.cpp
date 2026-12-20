@@ -1,6 +1,9 @@
 #include <gxm.h>
 #include <stdint.h>
 
+extern "C" int _sceGxmSetVertexTexture(SceGxmContext *context, unsigned int textureIndex,
+				       const SceGxmTexture *texture);
+
 extern SceGxmContext *wpGxmGetContext();
 
 struct WpGxmCmdPendingWrite {
@@ -358,7 +361,7 @@ int wpFlushCmdBuffer(unsigned int base, unsigned int cur)
 					const WpGxmTextureSlotArgs *a =
 						reinterpret_cast<const WpGxmTextureSlotArgs *>(arg);
 					if (a != 0)
-						sceGxmSetVertexTexture(ctx, a->m_index, &a->m_texture);
+						_sceGxmSetVertexTexture(ctx, a->m_index, &a->m_texture);
 					break;
 				}
 				case 66:

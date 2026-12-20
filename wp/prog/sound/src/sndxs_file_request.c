@@ -291,7 +291,7 @@ int sndxsRequestInit(void *arena, const void *params)
 			if (prio != NULL) {
 				prio->m_ring = ring;
 				sndxSnprintf(nameBuf, sizeof(nameBuf), "sndx_file_enqueue_%d_%d", i, j);
-				prio->m_spaceSema = sceKernelCreateSema(nameBuf, 0, maxRequests, maxRequests, NULL);
+				prio->m_spaceSema = sceKernelCreateSema_16XX(nameBuf, 0, maxRequests, maxRequests, NULL);
 				if (prio->m_spaceSema < 0) {
 					ret = sndxsRequestLogLocal(
 						prio->m_spaceSema,
@@ -312,7 +312,7 @@ int sndxsRequestInit(void *arena, const void *params)
 			sndxSnprintf(deqNameBuf, sizeof(deqNameBuf), "sndx_file_dequeue_%d", i);
 			sndxSnprintf(lockNameBuf, sizeof(lockNameBuf), "sndx_file_lock_%d_%d", i, 3);
 
-			q->m_notifySema = sceKernelCreateSema(deqNameBuf, 0, 0, maxRequests * 3, NULL);
+			q->m_notifySema = sceKernelCreateSema_16XX(deqNameBuf, 0, 0, maxRequests * 3, NULL);
 			if (q->m_notifySema < 0) {
 				ret = sndxsRequestLogLocal(
 					q->m_notifySema,

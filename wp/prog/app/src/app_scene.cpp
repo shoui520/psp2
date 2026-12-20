@@ -101,6 +101,11 @@ int wpRequestTrophy12()
 	return wpCharaTrophyRequest(wpTrophyDialogStateInit(g_trophyDialogState), 12);
 }
 
+WpAppMainMenuScene::~WpAppMainMenuScene()
+{
+	wpCharaDisplayAuxReleaseSlot(&m_bgTexture);
+}
+
 void WpAppMainMenuScene::onEnter()
 {
 	wpCharaSetBasePathStorages("graphics/ui/ja/common/", "");

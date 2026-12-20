@@ -472,8 +472,6 @@ int sndxStreamReleaseHandle(void *streamPtr)
 
 	extern int sndxStreamPoll(SndxStreamHandleNode *stream);
 	extern void sndxStreamFreeBuf(void *buf);
-	extern void sndxSpinLockU32(unsigned int *lock);
-	extern void sndxSpinUnlockU32(unsigned int *lock);
 
 	SndxStreamHandleNode *stream = (SndxStreamHandleNode *)streamPtr;
 	SndxStreamState *ctx = g_sndxStreamCtx;

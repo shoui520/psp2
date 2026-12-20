@@ -11,8 +11,6 @@ extern unsigned int g_sndxApiFlags;
 extern int g_sndxLogErrState;
 
 extern void sndxMemZero(void *dst, unsigned int size);
-extern int sndxParamGetU32(const char *params, const char *key,
-			   unsigned int defaultValue, unsigned int *outValue);
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, va_list ap);
 extern int sndxInstanceNotify(unsigned int ownerId, unsigned int event,
@@ -197,7 +195,7 @@ int sndxSeqDriverInit(SndxArena *arena, void *params, void **outPool,
 	unsigned int maxSequences = 0;
 	void *pool;
 
-	sndxParamGetU32((const char *)params, "maxSequences", 96u, &maxSequences);
+	sndxParamGetInt((const SndxParamList *)params, "maxSequences", 96, (int *)&maxSequences);
 	if (maxSequences < 1u)
 		maxSequences = 1u;
 	else if (maxSequences > 1024u)

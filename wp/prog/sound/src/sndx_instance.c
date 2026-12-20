@@ -395,40 +395,6 @@ int sndxSystemStopResource(int handle)
 	return sndxInstanceCommandList(target, 1, arg, 0, 0);
 }
 
-static void sndxSpinLockU32(unsigned int *lockPtr)
-{
-	unsigned int tries = 0;
-	unsigned int got;
-
-	for (;;) {
-		do {
-			got = __ldrex(lockPtr);
-		} while (got == 0 && __strex(1u, lockPtr) != 0);
-		if (got == 0)
-			break;
-		if (tries > 0x80u)
-			sceKernelDelayThread(1000);
-		else if (tries > 0x40u)
-			sceKernelDelayThread(500);
-		else if (tries > 0x20u)
-			sceKernelDelayThread(199);
-		else if (tries > 0x10u)
-			sceKernelDelayThread(100);
-		++tries;
-	}
-}
-
-static void sndxSpinUnlockU32(unsigned int *lockPtr)
-{
-	unsigned int got;
-
-	do {
-		do {
-			got = __ldrex(lockPtr);
-		} while (got == 1u && __strex(0u, lockPtr) != 0);
-	} while (got != 1u);
-}
-
 typedef struct SndxRequestTag {
 	uint8_t m_type;
 	uint8_t m_subType;
@@ -1145,18 +1111,15 @@ typedef struct SndxRequestSubDataChunk {
 	uint32_t m_subOffset;
 } SndxRequestSubDataChunk;
 
-extern void *sndxVoiceListNext(void *voice);
-extern void sndxVoiceStopWithReason(void *voice, int reason);
-extern void sndxVoiceUpdate(void *voice, float dt);
-extern void sndxVoiceSetMuted(void *voice, int muted);
-extern void sndxVoiceRelease(void *voice);
-extern void sndxVoiceFlushPending(void *voiceList);
-extern int sndxVoiceStart(int flags, SndxInstanceObject *inst, void *playParam, int arg);
-extern int sndxResourceAcquireByHandle(int handle, void **outRes);
-extern void *sndxResourceFindRequest(void *res, int reqIndex);
+extern void *sndxPlayerNodeNextSibling(void *voice);
+extern void sndxPlayerNodeCallback(void *voice, int reason);
+extern void sndxPlayerUpdateTree(void *voice, float dt);
+extern void sndxPlayerRenderTree(void *voice, int muted);
+extern void sndxPlayerNodeFree(void *voice);
+extern void sndxPlayerClearDirtySubtree(void *voiceList);
+extern int sndxPlayerCreateNode(void *parent, SndxInstanceObject *inst, const void *playParam,
+				void **outNode);
 extern void *sndxResourceFindSubData(void *res, const void *relPtr);
-extern void sndxResourceLockPtr(void *res);
-extern void sndxResourceUnlockPtr(void *res);
 extern int sndxResourceReleasePtr(void *res);
 extern int sndxAudioGetDuckState(void);
 
@@ -1276,22 +1239,22 @@ int sndxSubUpdateA(float dt)
 		if (inst->m_state == 4) {
 			void *v = holder->m_head;
 			while (v != NULL) {
-				sndxVoiceStopWithReason(v, 6);
-				v = sndxVoiceListNext(v);
+				sndxPlayerNodeCallback(v, 6);
+				v = sndxPlayerNodeNextSibling(v);
 			}
 			if (inst->m_resourcePtr != NULL) {
 				sndxResourceRelease(inst->m_resourcePtr);
 				inst->m_resourcePtr = NULL;
-				if (sndxResourceAcquireByHandle(inst->m_resourceHandle,
-								&inst->m_resourcePtr) >= 0 &&
+				if (sndxResourceAcquire(inst->m_resourceHandle,
+							&inst->m_resourcePtr) >= 0 &&
 				    inst->m_requestIndex >= 0) {
 					void *req;
-					sndxResourceLockPtr(inst->m_resourcePtr);
-					req = sndxResourceFindRequest(inst->m_resourcePtr,
-								      inst->m_requestIndex);
+					sndxResourceLock(inst->m_resourcePtr);
+					req = sndxResourceGetRequest(inst->m_resourcePtr,
+								     inst->m_requestIndex);
 					if (req != NULL)
 						sndxInstanceSetupFromRequest(inst, req);
-					sndxResourceUnlockPtr(inst->m_resourcePtr);
+					sndxResourceUnlock(inst->m_resourcePtr);
 					sndxSpinLockU32(&inst->m_paramLock);
 					sndxVoiceSetParam(inst->m_voiceParams, 3,
 							  sndxComputeVoiceUpdateVolume(inst));
@@ -1313,7 +1276,7 @@ int sndxSubUpdateA(float dt)
 			inst->m_statusFlags |= 2u;
 			sndxSpinUnlockU32(&inst->m_paramLock);
 			{
-				int err = sndxVoiceStart(0, inst, inst->m_playParam, 0);
+				int err = sndxPlayerCreateNode(NULL, inst, inst->m_playParam, NULL);
 				if (err < 0) {
 					inst->m_errorState = err;
 					continue;
@@ -1343,7 +1306,7 @@ int sndxSubUpdateA(float dt)
 			{
 				void *v = holder->m_head;
 				while (v != NULL) {
-					void *next = sndxVoiceListNext(v);
+					void *next = sndxPlayerNodeNextSibling(v);
 					unsigned int pending =
 						inst->m_voiceCmdFlags &
 						(inst->m_voiceCmdSnap ^
@@ -1351,11 +1314,11 @@ int sndxSubUpdateA(float dt)
 					int bit = 0;
 					while (pending != 0 && bit < 8) {
 						if ((pending & 1u) != 0)
-							sndxVoiceStopWithReason(v, bit);
+							sndxPlayerNodeCallback(v, bit);
 						pending >>= 1;
 						bit++;
 					}
-					sndxVoiceUpdate(v, dt);
+					sndxPlayerUpdateTree(v, dt);
 					v = next;
 				}
 			}
@@ -1384,8 +1347,8 @@ int sndxSubUpdateC(void)
 			inst->m_fadeMode = 0;
 			inst->m_nextSamplePos = 0;
 			while (v != NULL) {
-				void *next = sndxVoiceListNext(v);
-				sndxVoiceSetMuted(v, muted);
+				void *next = sndxPlayerNodeNextSibling(v);
+				sndxPlayerRenderTree(v, muted);
 				v = next;
 			}
 			inst->m_isMuted = anyMuted;
@@ -1425,10 +1388,10 @@ int sndxSubUpdateE(void)
 		    ((unsigned int)inst->m_lockWord & 0x7FFFFFFFu) != 0) {
 			void *v = holder->m_head;
 			while (v != NULL) {
-				sndxVoiceRelease(v);
-				v = sndxVoiceListNext(v);
+				sndxPlayerNodeFree(v);
+				v = sndxPlayerNodeNextSibling(v);
 			}
-			sndxVoiceFlushPending(inst->m_secondaryVoice);
+			sndxPlayerClearDirtySubtree(inst->m_secondaryVoice);
 		} else {
 			sndxInstanceStopImmediate(inst->m_handle);
 		}
@@ -1810,7 +1773,7 @@ int wpSndxGetStatus(int handle)
 }
 
 extern int sndxAudioOutIsBgmAdopted(void);
-extern int ksceKernelDelayThread(unsigned int usec);
+extern int sceKernelDelayThread(unsigned int usec);
 
 void sndxVoiceClearDirty(void *voiceParams)
 {
@@ -1871,13 +1834,13 @@ static void sndxSpinLock(unsigned int *lockPtr)
 		if (prev == 0)
 			return;
 		if (tries > 128u)
-			ksceKernelDelayThread(1000);
+			sceKernelDelayThread(1000);
 		else if (tries > 64u)
-			ksceKernelDelayThread(500);
+			sceKernelDelayThread(500);
 		else if (tries > 32u)
-			ksceKernelDelayThread(199);
+			sceKernelDelayThread(199);
 		else if (tries > 16u)
-			ksceKernelDelayThread(100);
+			sceKernelDelayThread(100);
 		tries++;
 	}
 }
