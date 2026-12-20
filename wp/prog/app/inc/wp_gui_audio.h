@@ -18,8 +18,24 @@ struct WpGuiSoundFileLoader : public WpGuiSoundFileLoaderBase {
 	virtual void releaseFile(void *ptr);
 };
 
+struct WpGuiSoundBankInfo {
+	char m_name[128];
+	uint32_t m_flags;
+	uint32_t m_dataSize;
+	int m_resourceHandle;
+};
+
+struct WpGuiSoundToneInfo {
+	char m_name[128];
+	uint8_t m_isLoop;
+	uint8_t m_isStream;
+	uint16_t m_reserved;
+	uint32_t m_attrA;
+	uint32_t m_attrB;
+};
+
 struct WpGuiSoundEngine {
-	virtual ~WpGuiSoundEngine() = 0;
+	virtual ~WpGuiSoundEngine() {}
 	virtual int init(WpGuiSoundFileLoaderBase *loader) = 0;
 	virtual int terminate() = 0;
 	virtual int update() = 0;
@@ -28,8 +44,45 @@ struct WpGuiSoundEngine {
 	virtual int unloadBankById(int id) = 0;
 	virtual int unloadAllBanks() = 0;
 	virtual int loadBankFromStream(const char *name, void *stream) = 0;
-	virtual int getSndStatus() = 0;
+	virtual int setMasterVolume(float volume) = 0;
 	virtual int play(const char *name, void *handle, float volume) = 0;
+	virtual int playInBank(const char *bankName, const char *toneName, void *pos, float volume) = 0;
+	virtual int playInBankByIndex(const char *bankName, int toneIndex, void *pos, float volume) = 0;
+	virtual int playByBankId(int bankId, int toneIndex, void *pos, float volume) = 0;
+	virtual int playWithPan(const char *name, void *pos, float pan, float volume) = 0;
+	virtual int playEx(const char *name, void *pos, float volume, float pan, float pitch, float speed) = 0;
+	virtual int playInBankEx(const char *bankName, const char *toneName, void *pos, float volume, float pan, float pitch, float speed) = 0;
+	virtual int playInBankByIndexEx(const char *bankName, int toneIndex, void *pos, float volume, float pan, float pitch, float speed) = 0;
+	virtual int playByBankIdEx(int bankId, int toneIndex, void *pos, float volume, float pan, float pitch, float speed) = 0;
+	virtual int playStreamByName(const char *bankName, const char *toneName, int streamArg, void *extra) = 0;
+	virtual int playStreamById(int bankId, int toneIndex, int streamArg, void *extra) = 0;
+	virtual int stopByName(const char *name) = 0;
+	virtual int stopById(int id) = 0;
+	virtual int stopBankByName(const char *bankName) = 0;
+	virtual int stopBankById(int bankId) = 0;
+	virtual int stopAll() = 0;
+	virtual void setAttenuationScale(float scale) = 0;
+	virtual void setSpatialMode(int mode) = 0;
+	virtual void setListener(const float *pos, const float *dir) = 0;
+	virtual int setSoundPosition(const char *name, const float *pos) = 0;
+	virtual int fadeOutByName(const char *name, float duration) = 0;
+	virtual int fadeOutById(int id, float duration) = 0;
+	virtual int fadeOutAll(float duration) = 0;
+	virtual int isPausedByName(const char *name) = 0;
+	virtual int isPausedById(int id) = 0;
+	virtual int isPlayingByName(const char *name) = 0;
+	virtual int isPlayingById(int id) = 0;
+	virtual int setVolumeByName(const char *name, float volume) = 0;
+	virtual int setVolumeById(int id, float volume) = 0;
+	virtual int setPitchByName(const char *name, float pitch) = 0;
+	virtual int setPitchById(int id, float pitch) = 0;
+	virtual int setSpeedByName(const char *name, float speed) = 0;
+	virtual int setSpeedById(int id, float speed) = 0;
+	virtual int setParamA(int id, int a, int b) = 0;
+	virtual int setParamB(int id, int a, int b) = 0;
+	virtual int setParamC(int id, int a, int b) = 0;
+	virtual int getBankInfo(int bankId, WpGuiSoundBankInfo *out) = 0;
+	virtual int getToneInfos(int bankId, WpGuiSoundToneInfo *out, int maxCount) = 0;
 };
 
 extern WpGuiSoundFileLoaderBase *g_guiSoundFileLoader;
