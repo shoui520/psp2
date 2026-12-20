@@ -16,6 +16,7 @@
 #include "shd_patcher.h"
 #include "snd_sys.h"
 #include "topmenu2_seq.h"
+#include "wp_font.h"
 
 #include <map>
 #include <string>
@@ -76,7 +77,9 @@ extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
 void *wpCharaCreateWaveTex(const char *name, const char *brightness) __attribute__((noinline));
-void *wpCharaCreateWaveEffect(void *tex, int mode);
+struct WpBoundWaveTexSet4;
+struct WpBoundWaveEffect;
+WpBoundWaveEffect *wpCharaCreateWaveEffect(WpBoundWaveEffect *fx, WpBoundWaveTexSet4 *tex, int mode);
 void *wpCharaCreateWaveDefault() __attribute__((noinline));
 struct WpMenuTouchMeView;
 extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
@@ -653,13 +656,17 @@ void CBoundWaveSeq::onExit()
 	void *texWave = wpCharaCreateWaveTex("tex_wave", "tex_brightness");
 	m_defState[0] = reinterpret_cast<uintptr_t>(texWave);
 	if (texWave != NULL) {
-		void *fx = wpCharaCreateWaveEffect(texWave, 0);
+		WpBoundWaveEffect *fx = wpCharaCreateWaveEffect(
+			reinterpret_cast<WpBoundWaveEffect *>(operator new(0x18u)),
+			static_cast<WpBoundWaveTexSet4 *>(texWave), 0);
 		m_micReserved[3] = reinterpret_cast<uintptr_t>(fx);
 	}
 	void *texWaveS = wpCharaCreateWaveTex("tex_wave_s", "tex_brightness_s");
 	m_defState[1] = reinterpret_cast<uintptr_t>(texWaveS);
 	if (texWaveS != NULL) {
-		void *fx = wpCharaCreateWaveEffect(texWaveS, 1);
+		WpBoundWaveEffect *fx = wpCharaCreateWaveEffect(
+			reinterpret_cast<WpBoundWaveEffect *>(operator new(0x18u)),
+			static_cast<WpBoundWaveTexSet4 *>(texWaveS), 1);
 		m_micReserved[4] = reinterpret_cast<uintptr_t>(fx);
 	}
 	m_defState[2] = reinterpret_cast<uintptr_t>(wpCharaCreateWaveDefault());
@@ -1556,5 +1563,297 @@ void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack
 			kBoundWaveScratchSounds[seq->m_bgmSlot * 4u + 3u], 1);
 		if (handle >= 0)
 			sceSndxInstanceSetCategoryFlags(handle, 2u);
+	}
+}
+
+extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
+extern "C" const void *sceGxmProgramFindParameterByName(const void *program, const char *name);
+
+extern const SceGxmProgram g_boundWaveVertProg;
+extern const SceGxmProgram g_boundWaveSimpleVertProg;
+extern SceGxmShaderPatcherId g_boundWaveVertProgId;
+extern SceGxmShaderPatcherId g_boundWaveFragProgId;
+extern SceGxmShaderPatcherId g_boundWaveSimpleVertProgId;
+extern SceGxmShaderPatcherId g_boundWaveSimpleFragProgId;
+extern SceGxmShaderPatcherId g_boundWaveSpriteFragProgId;
+
+struct WpBoundWaveEffect {
+	WpBoundWaveTexSet4 *m_texSet;
+	SceGxmVertexProgram *m_vertProg;
+	SceGxmFragmentProgram *m_fragProg;
+	const SceGxmProgramParameter *m_mvpParam;
+	const SceGxmProgramParameter *m_param;
+	uint8_t m_simpleMode;
+};
+
+struct WpBoundWaveCamera {
+	float m_fovY;
+	float m_aspect;
+	float m_width;
+	float m_height;
+	float m_near;
+	float m_tiltRad;
+	float32x4_t m_eyePos;
+};
+
+/* 0x810173ae */
+WpBoundWaveEffect *wpCharaCreateWaveEffect(WpBoundWaveEffect *fx, WpBoundWaveTexSet4 *tex, int mode)
+{
+	fx->m_texSet = tex;
+	fx->m_vertProg = NULL;
+	fx->m_fragProg = NULL;
+	fx->m_mvpParam = NULL;
+	fx->m_simpleMode = static_cast<uint8_t>(mode);
+
+	const SceGxmProgram *prog = &g_boundWaveVertProg;
+	SceGxmShaderPatcherId vprogId = g_boundWaveVertProgId;
+	SceGxmShaderPatcherId fprogId = g_boundWaveFragProgId;
+	if (fx->m_simpleMode != 0u) {
+		prog = &g_boundWaveSimpleVertProg;
+		vprogId = g_boundWaveSimpleVertProgId;
+		fprogId = g_boundWaveSimpleFragProgId;
+	}
+
+	SceGxmVertexAttribute attrs[3];
+	attrs[0].streamIndex = 0;
+	attrs[0].offset = 0;
+	attrs[0].format = 9;
+	attrs[0].componentCount = 3;
+	attrs[0].regIndex = static_cast<uint16_t>(wpGetProgramParameterRegIndex(prog, "vert"));
+	attrs[1].streamIndex = 1;
+	attrs[1].offset = 0;
+	attrs[1].format = 6;
+	attrs[1].componentCount = 2;
+	attrs[1].regIndex = static_cast<uint16_t>(wpGetProgramParameterRegIndex(prog, "st0"));
+	attrs[2].streamIndex = 2;
+	attrs[2].offset = 0;
+	attrs[2].format = 6;
+	attrs[2].componentCount = 3;
+	attrs[2].regIndex = static_cast<uint16_t>(wpGetProgramParameterRegIndex(prog, "st1"));
+
+	SceGxmVertexStream streams[3];
+	streams[0].stride = 16;
+	streams[0].indexSource = 0;
+	streams[1].stride = 4;
+	streams[1].indexSource = 0;
+	streams[2].stride = 6;
+	streams[2].indexSource = 0;
+
+	SceGxmShaderPatcher *patcher =
+		wpGetShaderPatcher(reinterpret_cast<unsigned char *>(g_shaderPatcherObject));
+	sceGxmShaderPatcherCreateVertexProgram(patcher, reinterpret_cast<unsigned int>(vprogId),
+					       attrs, 3u, streams, 3u, &fx->m_vertProg);
+
+	SceGxmBlendInfo blendInfo;
+	blendInfo.colorMask = 0x0Fu;
+	blendInfo.colorFunc = 1;
+	blendInfo.alphaFunc = 1;
+	blendInfo.colorSrc = 4;
+	blendInfo.colorDst = 1;
+	blendInfo.alphaSrc = 1;
+	blendInfo.alphaDst = 0;
+	sceGxmShaderPatcherCreateFragmentProgram(patcher, reinterpret_cast<unsigned int>(fprogId),
+						 1, 0, &blendInfo, prog, &fx->m_fragProg);
+
+	fx->m_mvpParam = reinterpret_cast<const SceGxmProgramParameter *>(
+		sceGxmProgramFindParameterByName(prog, "mvp"));
+	fx->m_param = reinterpret_cast<const SceGxmProgramParameter *>(
+		sceGxmProgramFindParameterByName(prog, "param"));
+	return fx;
+}
+
+static inline void wpBoundWaveEmitUniform4(GxmCmdBuffer *cmd,
+					   const SceGxmProgramParameter *param,
+					   const float *vals,
+					   unsigned int count)
+{
+	unsigned int byteSize = 12u + count * 4u;
+	uint32_t *rec = cmd->m_second.reserve(byteSize);
+	if (rec == NULL)
+		return;
+	rec[0] = reinterpret_cast<uintptr_t>(param);
+	rec[1] = 0;
+	rec[2] = count;
+	memcpy(rec + 3, vals, count * 4u);
+	cmd->m_second.m_cur += byteSize;
+	cmd->emit(69u, reinterpret_cast<uintptr_t>(rec));
+}
+
+static inline void wpBoundWaveEmitStream(GxmCmdBuffer *cmd, unsigned int index, const void *ptr)
+{
+	uint32_t *rec = cmd->m_second.reserve(8u);
+	if (rec == NULL)
+		return;
+	rec[0] = reinterpret_cast<uintptr_t>(ptr);
+	rec[1] = index;
+	cmd->m_second.m_cur += 8u;
+	cmd->emit(81u, reinterpret_cast<uintptr_t>(rec));
+}
+
+/* 0x81017548 */
+__attribute__((noinline)) void wpBoundWaveDrawRing(WpBoundWaveEffect *fx, GxmCmdBuffer *cmd,
+						   const WpMat4 *mvp, float32x4_t center,
+						   float outerRadius, float ringWidth,
+						   float wavePhase, float period)
+{
+	cmd->setTexture(0u, reinterpret_cast<const uint32_t *>(fx->m_texSet->m_tex[0]));
+	cmd->setTexture(3u, reinterpret_cast<const uint32_t *>(fx->m_texSet->m_tex[3]));
+	if (fx->m_simpleMode == 0u) {
+		cmd->setTexture(1u, reinterpret_cast<const uint32_t *>(fx->m_texSet->m_tex[1]));
+		cmd->setTexture(2u, reinterpret_cast<const uint32_t *>(fx->m_texSet->m_tex[2]));
+	}
+	cmd->emit(64u, reinterpret_cast<uintptr_t>(fx->m_vertProg));
+	cmd->emit(66u, reinterpret_cast<uintptr_t>(fx->m_fragProg));
+
+	wpBoundWaveEmitUniform4(cmd, fx->m_mvpParam, reinterpret_cast<const float *>(mvp), 16u);
+
+	float innerRadius = outerRadius - ringWidth;
+	float normOuter = outerRadius / period;
+	float normInner = innerRadius / period;
+	float twoPi = 6.2831855f;
+	float waveParams[4];
+	waveParams[0] = 12.0f;
+	waveParams[1] = 3.0f;
+	waveParams[2] = sinf(normOuter * twoPi) * 0.5f + 0.5f;
+	waveParams[3] = -wavePhase;
+	wpBoundWaveEmitUniform4(cmd, fx->m_param, waveParams, 4u);
+
+	float maxChord = acosf(0.2f);
+	float denom = 1.0f - (0.2f / outerRadius);
+	unsigned int segments = static_cast<unsigned int>(ceilf(3.1415927f / denom));
+	(void)maxChord;
+	unsigned int vertCount = segments * 2u;
+
+	float *posBuf = static_cast<float *>(cmd->m_second.allocAligned(segments * 32u, 4u));
+	if (posBuf != NULL)
+		wpBoundWaveEmitStream(cmd, 0u, posBuf);
+	uint16_t *uv0Buf = static_cast<uint16_t *>(cmd->m_second.allocAligned(segments * 8u, 4u));
+	if (uv0Buf != NULL)
+		wpBoundWaveEmitStream(cmd, 1u, uv0Buf);
+	uint16_t *uv1Buf = static_cast<uint16_t *>(cmd->m_second.allocAligned(segments * 12u, 4u));
+	if (uv1Buf != NULL)
+		wpBoundWaveEmitStream(cmd, 2u, uv1Buf);
+
+	uint16_t outerU = static_cast<uint16_t>(normOuter * 65535.0f);
+	uint16_t innerU = static_cast<uint16_t>(normInner * 65535.0f);
+	float outerJitter = normOuter * 32767.0f;
+	float innerJitter = normInner * 32767.0f;
+
+	for (unsigned int i = 0; i < segments; ++i) {
+		float t = static_cast<float>(i) / static_cast<float>(segments - 1u);
+		float angle = t * twoPi;
+		float sx = sinf(angle);
+		float cx = cosf(angle);
+		float32x4_t outerOff = { sx * outerRadius, 0.0f, cx * outerRadius, 0.0f };
+		float32x4_t innerOff = { sx * innerRadius, 0.0f, cx * innerRadius, 0.0f };
+		float32x4_t pOut = vaddq_f32(outerOff, center);
+		float32x4_t pIn = vaddq_f32(innerOff, center);
+		posBuf[0] = vgetq_lane_f32(pOut, 0);
+		posBuf[1] = vgetq_lane_f32(pOut, 1);
+		posBuf[2] = vgetq_lane_f32(pOut, 2);
+		posBuf[3] = 0.0f;
+		posBuf[4] = vgetq_lane_f32(pIn, 0);
+		posBuf[5] = vgetq_lane_f32(pIn, 1);
+		posBuf[6] = vgetq_lane_f32(pIn, 2);
+		posBuf[7] = 0.0f;
+		posBuf += 8;
+
+		uint16_t uvOut = static_cast<uint16_t>(angle * outerJitter + 32768.0f);
+		uint16_t uvIn = static_cast<uint16_t>(angle * innerJitter + 32768.0f);
+		uv0Buf[0] = uvOut;
+		uv0Buf[1] = uvOut;
+		uv0Buf[2] = uvIn;
+		uv0Buf[3] = uvIn;
+		uv0Buf += 4;
+
+		uint16_t segU = static_cast<uint16_t>(t * 65535.0f);
+		uv1Buf[0] = segU;
+		uv1Buf[1] = outerU;
+		uv1Buf[2] = 0u;
+		uv1Buf[3] = segU;
+		uv1Buf[4] = innerU;
+		uv1Buf[5] = 0xFFFFu;
+		uv1Buf += 6;
+	}
+
+	uint16_t *idxBuf = static_cast<uint16_t *>(cmd->m_second.allocAligned(segments * 4u, 4u));
+	for (unsigned int i = 0; i < vertCount; ++i)
+		idxBuf[i] = static_cast<uint16_t>(i);
+
+	uint32_t *drawRec = cmd->m_second.reserve(16u);
+	if (drawRec == NULL)
+		return;
+	drawRec[0] = reinterpret_cast<uintptr_t>(idxBuf);
+	drawRec[1] = 0x0C000000u;
+	drawRec[2] = 0u;
+	drawRec[3] = vertCount;
+	cmd->m_second.m_cur += 16u;
+	cmd->emit(82u, reinterpret_cast<uintptr_t>(drawRec));
+}
+
+/* 0x81017e34 */
+__attribute__((noinline)) void wpBoundWaveUpdateCamera(WpBoundWaveCamera *cam,
+						       WpMat4 *outView, WpMat4 *outProj)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	float halfFov = cam->m_fovY * 0.5f;
+	cam->m_near = cam->m_aspect / (tanf(halfFov) * 2.0f);
+	float halfAspect = cam->m_aspect / (sinf(halfFov) * 2.0f);
+	cam->m_width = halfAspect;
+	float tilt = wpDegToRad(-30.0f);
+	cam->m_tiltRad = tilt;
+
+	float eyeY = cam->m_near + cam->m_width * sinf(tilt);
+	float eyeZ = cam->m_aspect * 0.5f + cam->m_width * cosf(tilt);
+	Point3 eye(0.0f, eyeY, eyeZ);
+	Point3 target(0.0f, -15.0f, 0.0f);
+	cam->m_eyePos = eye.get128();
+
+	Matrix4 viewMat = Matrix4::lookAt(eye, target, Vector3(0.0f, 1.0f, 0.0f));
+	Matrix4 projMat = Matrix4::perspective(cam->m_fovY, 16.0f / 9.0f, 0.1f, 32768.0f);
+	memcpy(outView, &viewMat, 0x40u);
+	memcpy(outProj, &projMat, 0x40u);
+}
+
+/* 0x8101d69c */
+__attribute__((noinline)) void wpBoundWaveRenderHud(CBoundWaveSeq *seq, GxmCmdBuffer *cmd,
+						    float level, float alpha)
+{
+	bool isRecording = (seq->m_recording == 2u);
+	uint32_t color = (static_cast<uint32_t>(alpha * 255.0f) << 24) + 0xFFFFFFu;
+	WpBoundWaveTexSet5 *texSet = reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2]);
+
+	WpSprite2D gauge(texSet->m_tex[1]);
+	gauge.m_fragmentProgram = reinterpret_cast<void *>(g_boundWaveSpriteFragProgId);
+	float gaugeFill = level * 0.99607843f;
+	uint32_t gaugeBits = 0;
+	memcpy(&gaugeBits, &gaugeFill, sizeof(gaugeBits));
+	gauge.m_fragmentUniforms.push_back(gaugeBits);
+	gauge.m_scale = 1.0f;
+	gauge.m_color = color;
+	gauge.draw(cmd, 0.0f, 0.0f);
+
+	if (isRecording) {
+		const SceGxmTexture *iconTex = (level > 0.9f) ? texSet->m_tex[4] : texSet->m_tex[3];
+		WpSprite2D icon(iconTex);
+		icon.m_scale = 1.0f;
+		icon.m_color = color;
+		icon.draw(cmd, 0.0f, 0.0f);
+	} else {
+		WpSprite2D icon(texSet->m_tex[2]);
+		icon.m_scale = (level + 1.0f) * 0.5f;
+		icon.m_color = color;
+		icon.draw(cmd, 0.0f, 0.0f);
+	}
+
+	WpSprite2D frame(texSet->m_tex[0]);
+	frame.m_scale = 1.0f;
+	frame.m_color = color;
+	frame.draw(cmd, 0.0f, 0.0f);
+
+	if (seq->m_glyph != NULL) {
+		float scale = isRecording ? 2.0f : 1.0f;
+		wpCmdDrawGlyphQuad(seq->m_glyph, cmd, color, 0.0f, 0.5f, scale);
 	}
 }

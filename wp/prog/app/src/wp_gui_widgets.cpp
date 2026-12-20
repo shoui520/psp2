@@ -11687,7 +11687,7 @@ extern void wpCvThreshold(const void *src, void *dst, int mode, double maxVal);
 extern void wpCvMatSubRect(void *outMat, const void *srcMat, const int *rowRange, const int *colRange);
 extern void wpCvDrawContourMask(void *maskMat, const void *contour);
 extern void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData);
-extern int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
+int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
 extern void wpGuiShutterWidgetInitEx(void *self, int flag, int a, int b, int c, int d);
 
 struct WpHelloFaceLut {
@@ -12292,6 +12292,38 @@ void wpHelloFaceLoadTemplate(void *classifierPtr, int partId, int subId, const v
 	wpGuiCvMatRelease(&resized);
 	wpGuiCvMatRelease(&cropped);
 	wpGuiCvMatRelease(&gray);
+}
+
+/* 0x81077744 */
+__attribute__((noinline))
+int wpHelloFaceMatchTemplate(void *classifierPtr, const void *maskMatPtr, int flag)
+{
+	WpHelloFaceShapeClassifier *cls = static_cast<WpHelloFaceShapeClassifier *>(classifierPtr);
+	const WpGuiCvMatFull *maskMat = static_cast<const WpGuiCvMatFull *>(maskMatPtr);
+	std::vector<float> scores;
+	float bestScore = 999999986991104.0f;
+	size_t bestIdx = 0;
+
+	WpHelloFaceTemplate query;
+	wpHelloFaceExtractTemplate(&query, 0, 0, maskMat);
+
+	for (size_t i = 0; i < cls->m_templates.size(); ++i) {
+		const WpHelloFaceTemplate &tmpl = cls->m_templates[i];
+		if ((tmpl.m_subId & flag) == 0)
+			continue;
+		float distQuadBR = wpHelloFaceHuDistance(tmpl.m_moments[4], query.m_moments[4]);
+		float distQuadBL = wpHelloFaceHuDistance(tmpl.m_moments[3], query.m_moments[3]);
+		float distQuadTR = wpHelloFaceHuDistance(tmpl.m_moments[2], query.m_moments[2]);
+		float distWhole = wpHelloFaceHuDistance(tmpl.m_moments[0], query.m_moments[0]);
+		float distQuadTL = wpHelloFaceHuDistance(tmpl.m_moments[1], query.m_moments[1]);
+		float total = (((distWhole + distQuadTL) + distQuadTR) + distQuadBL) + distQuadBR;
+		scores.push_back(total);
+		if (total < bestScore) {
+			bestScore = total;
+			bestIdx = i;
+		}
+	}
+	return cls->m_templates[bestIdx].m_partId;
 }
 
 /* 0x81077ba4 */
