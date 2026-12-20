@@ -6,6 +6,7 @@
 #include <string.h>
 
 extern const uint32_t g_guiMaterialDefaultTag;
+WpMemAllocator *g_guiLibAllocator;
 
 /* 0x8112f6fe */
 void *bxVFontPoolAlloc(size_t size, void *pool)
@@ -16,24 +17,24 @@ void *bxVFontPoolAlloc(size_t size, void *pool)
 /* 0x8112f710 */
 void *wpGuiAllocGfxObj(size_t size)
 {
-	return g_guiAllocator->allocate(size);
+	return g_guiLibAllocator->allocate(size);
 }
 
 /* 0x8112f72a */
 void *bxVFontMaterialArrayNew(size_t size)
 {
-	return g_guiAllocator->allocate(size);
+	return g_guiLibAllocator->allocate(size);
 }
 
 /* 0x8112f75e */
 void bxVFontArrayFree(void *ptr)
 {
-	g_guiAllocator->deallocate(ptr);
+	g_guiLibAllocator->deallocate(ptr);
 }
 
 __attribute__((noinline)) void wpGuiMaterialFree(void *ptr)
 {
-	g_guiAllocator->deallocate(ptr);
+	g_guiLibAllocator->deallocate(ptr);
 }
 
 /* 0x81122d80 */
@@ -242,4 +243,63 @@ void wpGuiMaterialSetTexture(WpGuiMaterial *material, WpGuiMaterialBase *tex)
 	material->m_textures[0] = tex;
 	material->m_dirtyFlags |= 1u;
 	vst1q_f32(material->m_color1, one);
+}
+
+/* 0x81137c6e */
+int wpGuiTexFormatBpp(SceGxmTextureFormat fmt)
+{
+	unsigned int base = static_cast<unsigned int>(fmt) & 0xFF000000u;
+	switch (base) {
+	case 0x80000000u:
+	case 0x82000000u:
+		return 2;
+	case 0x81000000u:
+	case 0x83000000u:
+	case 0x94000000u:
+		return 4;
+	case 0x00000000u:
+	case 0x95000000u:
+		return 8;
+	case 0x90000000u:
+	case 0x91000000u:
+		return 12;
+	case 0x02000000u:
+	case 0x04000000u:
+	case 0x05000000u:
+	case 0x07000000u:
+	case 0x09000000u:
+	case 0x0B000000u:
+		return 16;
+	case 0x98000000u:
+		return 24;
+	case 0x0C000000u:
+	case 0x11000000u:
+	case 0x13000000u:
+		return 32;
+	default:
+		return 0;
+	}
+}
+
+/* 0x81137ed6 */
+unsigned int wpGuiTexCalcStride(const SceGxmTexture *tex)
+{
+	if (sceGxmTextureGetType(tex) == SCE_GXM_TEXTURE_LINEAR_STRIDED)
+		return sceGxmTextureGetStride(tex);
+	int bpp = wpGuiTexFormatBpp(sceGxmTextureGetFormat(tex));
+	return (((static_cast<unsigned int>(bpp) * sceGxmTextureGetWidth(tex)) >> 3) + 7u) &
+	       ~7u;
+}
+
+/* 0x81137f18 */
+void *bxVFontTexData(void *tex)
+{
+	return sceGxmTextureGetData(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture);
+}
+
+/* 0x81137f24 */
+unsigned int *bxVFontTexPalette(void *tex)
+{
+	return static_cast<unsigned int *>(
+		sceGxmTextureGetPalette(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture));
 }

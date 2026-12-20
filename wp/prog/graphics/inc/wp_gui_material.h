@@ -36,6 +36,8 @@ struct WpGuiTexture {
 	uint8_t m_valid;
 };
 
+struct WpMemAllocator;
+extern WpMemAllocator *g_guiLibAllocator;
 extern void wpGuiMaterialFree(void *ptr);
 void *bxVFontPoolAlloc(size_t size, void *pool);
 void *wpGuiAllocGfxObj(size_t size);
@@ -73,3 +75,7 @@ SceGxmTextureFilter wpGuiTextureGetMagFilter(const WpGuiTexture *tex);
 void wpGuiTextureSetFilter(WpGuiTexture *tex, SceGxmTextureFilter minFilter, SceGxmTextureFilter magFilter);
 void wpGuiTextureSetAddrMode(WpGuiTexture *tex, SceGxmTextureAddrMode uMode, SceGxmTextureAddrMode vMode);
 void wpGuiMaterialSetTexture(WpGuiMaterial *material, WpGuiMaterialBase *tex);
+int wpGuiTexFormatBpp(SceGxmTextureFormat fmt);
+unsigned int wpGuiTexCalcStride(const SceGxmTexture *tex);
+void *bxVFontTexData(void *tex);
+unsigned int *bxVFontTexPalette(void *tex);
