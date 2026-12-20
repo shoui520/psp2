@@ -1,5 +1,56 @@
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+
+void *sndxMemMove(void *dst, const void *src, unsigned int size)
+{
+	if (dst != src) {
+		uintptr_t d = (uintptr_t)dst;
+		uintptr_t s = (uintptr_t)src;
+		unsigned int mask = d | s | size;
+
+		if (s < d && d < s + size) {
+			if ((mask & 3u) == 0) {
+				uint32_t *dp = (uint32_t *)(d + size - 4);
+				const uint32_t *sp = (const uint32_t *)(s + size - 4);
+				unsigned int count = size >> 2;
+				for (; count != 0; count--)
+					*dp-- = *sp--;
+			} else if ((mask & 1u) == 0) {
+				uint16_t *dp = (uint16_t *)(d + size - 2);
+				const uint16_t *sp = (const uint16_t *)(s + size - 2);
+				unsigned int count = size >> 1;
+				for (; count != 0; count--)
+					*dp-- = *sp--;
+			} else {
+				uint8_t *dp = (uint8_t *)(d + size - 1);
+				const uint8_t *sp = (const uint8_t *)(s + size - 1);
+				for (; size != 0; size--)
+					*dp-- = *sp--;
+			}
+		} else {
+			if ((mask & 3u) == 0) {
+				uint32_t *dp = (uint32_t *)dst;
+				const uint32_t *sp = (const uint32_t *)src;
+				unsigned int count = size >> 2;
+				for (; count != 0; count--)
+					*dp++ = *sp++;
+			} else if ((mask & 1u) == 0) {
+				uint16_t *dp = (uint16_t *)dst;
+				const uint16_t *sp = (const uint16_t *)src;
+				unsigned int count = size >> 1;
+				for (; count != 0; count--)
+					*dp++ = *sp++;
+			} else {
+				uint8_t *dp = (uint8_t *)dst;
+				const uint8_t *sp = (const uint8_t *)src;
+				for (; size != 0; size--)
+					*dp++ = *sp++;
+			}
+		}
+	}
+	return dst;
+}
 
 void *sndxMemZero(void *dst, unsigned int size)
 {
@@ -256,4 +307,275 @@ int sndxFormatInt64(char *out, int base, unsigned char flags, int unused, long l
 		*p++ = '0';
 	*p = '\0';
 	return (int)(p - out);
+}
+
+static unsigned int sndxAppendStr(char *dst, unsigned int pos, unsigned int maxSize,
+				  const char *src)
+{
+	if (src == NULL)
+		return sndxAppendStr(dst, pos, maxSize, "(null)");
+	while (*src != '\0') {
+		if (pos < maxSize)
+			dst[pos] = *src;
+		pos++;
+		src++;
+	}
+	return pos;
+}
+
+static unsigned int sndxAppendPadded(char *dst, unsigned int pos, unsigned int maxSize,
+				     unsigned char flags, unsigned int width, const char *str)
+{
+	unsigned int len;
+	unsigned int padCount;
+	char padChar;
+
+	if (str == NULL)
+		return sndxAppendStr(dst, pos, maxSize, "(null)");
+	len = (unsigned int)sndxStrLen(str);
+	if (len >= width)
+		return sndxAppendStr(dst, pos, maxSize, str);
+
+	padCount = width - len;
+	if ((flags & 1u) != 0) {
+		pos = sndxAppendStr(dst, pos, maxSize, str);
+		while (padCount-- > 0) {
+			if (pos < maxSize)
+				dst[pos] = ' ';
+			pos++;
+		}
+		return pos;
+	}
+
+	padChar = (flags & 2u) != 0 ? '0' : ' ';
+	while (padCount-- > 0) {
+		if (pos < maxSize)
+			dst[pos] = padChar;
+		pos++;
+	}
+	return sndxAppendStr(dst, pos, maxSize, str);
+}
+
+unsigned int sndxVsnprintf(char *dst, unsigned int dstSize, const char *fmt, va_list args)
+{
+	const uint8_t *argPtr = (const uint8_t *)args;
+	unsigned int pos = 0;
+	const char *p = fmt;
+	char numBuf[64];
+
+	if (dst != NULL && dstSize != 0)
+		dst[dstSize - 1] = '\0';
+
+	while (*p != '\0') {
+		unsigned char flags = 0;
+		unsigned int width = 0;
+		unsigned int precision = 6;
+		int bitWidth = 32;
+		long long intArg = 0;
+		double dblArg = 0.0;
+		const char *strArg = NULL;
+		char spec;
+
+		if (*p != '%') {
+			if (pos < dstSize)
+				dst[pos] = *p;
+			pos++;
+			p++;
+			continue;
+		}
+		p++;
+		if (*p == '-') {
+			flags |= 1u;
+			p++;
+		}
+		if (*p == '+') {
+			flags |= 4u;
+			p++;
+		}
+		if (*p == '0') {
+			flags |= 2u;
+			p++;
+		}
+		while (*p >= '0' && *p <= '9') {
+			width = width * 10u + (unsigned int)(*p - '0');
+			p++;
+		}
+		if (*p == '.') {
+			precision = 0;
+			p++;
+			while (*p >= '0' && *p <= '9') {
+				precision = precision * 10u + (unsigned int)(*p - '0');
+				p++;
+			}
+		}
+		if (*p == 'l') {
+			p++;
+			if (*p == 'l') {
+				bitWidth = 64;
+				p++;
+			}
+		}
+
+		spec = *p++;
+		switch (spec) {
+		case 'X':
+		case 'b':
+		case 'c':
+		case 'o':
+		case 'u':
+		case 'x':
+			if (bitWidth == 32) {
+				intArg = (long long)*(const unsigned int *)argPtr;
+				argPtr += 4;
+			} else {
+				argPtr += ((uintptr_t)argPtr & 7u);
+				intArg = *(const long long *)argPtr;
+				argPtr += 8;
+			}
+			break;
+		case 'd':
+		case 'i':
+			if (bitWidth == 32) {
+				intArg = (long long)*(const int *)argPtr;
+				argPtr += 4;
+			} else {
+				argPtr += ((uintptr_t)argPtr & 7u);
+				intArg = *(const long long *)argPtr;
+				argPtr += 8;
+			}
+			break;
+		case 'f':
+			argPtr += ((uintptr_t)argPtr & 7u);
+			dblArg = *(const double *)argPtr;
+			argPtr += 8;
+			break;
+		case 'p':
+		case 's':
+			strArg = *(const char *const *)argPtr;
+			argPtr += 4;
+			break;
+		default:
+			break;
+		}
+
+		switch (spec) {
+		case 'b':
+			sndxFormatInt64(numBuf, 2, flags, 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'c':
+			if (pos < dstSize)
+				dst[pos] = (char)intArg;
+			pos++;
+			break;
+		case 'd':
+			sndxFormatInt64(numBuf, 10, (unsigned char)(flags | 8u), 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'i':
+			sndxFormatInt64(numBuf, 8, (unsigned char)(flags | 8u), 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'o':
+			sndxFormatInt64(numBuf, 8, flags, 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'u':
+			sndxFormatInt64(numBuf, 10, flags, 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'x':
+			sndxFormatInt64(numBuf, 16, flags, 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'X':
+			sndxFormatInt64(numBuf, 16, (unsigned char)(flags | 0x10u), 0, intArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 'p':
+		case 'P':
+			sndxFormatInt64(numBuf, 16, flags, 0,
+					(long long)(unsigned long long)(uintptr_t)strArg);
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		case 's':
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, strArg);
+			break;
+		case 'f': {
+			char *out = numBuf;
+			double absVal = dblArg;
+			long long whole;
+			double frac;
+			unsigned int idx;
+
+			if (dblArg < 0.0) {
+				*out++ = '-';
+				absVal = -dblArg;
+			}
+			whole = (long long)absVal;
+			out += sndxFormatInt64(out, 10, (unsigned char)(flags | 8u), 0, whole);
+			*out++ = '.';
+			frac = absVal - (double)whole;
+			for (idx = 0; idx < precision; idx++) {
+				long long digit;
+				frac *= 10.0;
+				digit = (long long)frac;
+				*out++ = (char)(digit + '0');
+				frac -= (double)digit;
+			}
+			*out = '\0';
+			pos = sndxAppendPadded(dst, pos, dstSize, flags, width, numBuf);
+			break;
+		}
+		case '%':
+			if (pos < dstSize)
+				dst[pos] = '%';
+			pos++;
+			break;
+		default:
+			break;
+		}
+	}
+
+	if (pos < dstSize)
+		dst[pos] = '\0';
+	return pos;
+}
+
+unsigned int sndxSnprintf(char *dst, unsigned int dstSize, const char *fmt, ...)
+{
+	va_list args;
+	unsigned int ret;
+
+	va_start(args, fmt);
+	ret = sndxVsnprintf(dst, dstSize, fmt, args);
+	va_end(args);
+	return ret;
+}
+
+unsigned int sndxVsnprintfCat(char *dst, unsigned int dstSize, const char *fmt, va_list args)
+{
+	unsigned int curLen = (unsigned int)sndxStrLen(dst);
+	unsigned int written;
+
+	if (dstSize <= curLen)
+		written = sndxVsnprintf(NULL, 0, fmt, args);
+	else
+		written = sndxVsnprintf(dst + curLen, dstSize - curLen, fmt, args);
+	return curLen + written;
+}
+
+unsigned int sndxSnprintfCat(char *dst, unsigned int dstSize, const char *fmt, ...)
+{
+	va_list args;
+	unsigned int curLen = (unsigned int)sndxStrLen(dst);
+	unsigned int written;
+
+	va_start(args, fmt);
+	if (dstSize <= curLen)
+		written = sndxVsnprintf(NULL, 0, fmt, args);
+	else
+		written = sndxVsnprintf(dst + curLen, dstSize - curLen, fmt, args);
+	va_end(args);
+	return curLen + written;
 }

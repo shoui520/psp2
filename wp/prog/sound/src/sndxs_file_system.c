@@ -23,7 +23,7 @@ typedef int (*SndxsSubInitFn)(SndxArena *arena, const SndxParamList *params,
 typedef void (*SndxsSubTermFn)(void);
 
 extern void sndxMemZero(void *dst, unsigned int size);
-extern void sndxCopyTag(void *dst, const char *tag, unsigned int size);
+extern void *sndxMemMove(void *dst, const void *src, unsigned int size);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
 			 const char *fmt, va_list args);
 
@@ -63,7 +63,7 @@ static int sndxsFileBuildSubsystems(SndxArena *arena, const SndxParamList *param
 
 	tag = sndxArenaAlloc(arena, 4, 0);
 	if (tag != NULL) {
-		sndxCopyTag(tag, "SXFH", 4);
+		sndxMemMove(tag, "SXFH", 4);
 		g_sndxsFileHeaderTag = tag;
 	}
 
@@ -83,7 +83,7 @@ static int sndxsFileBuildSubsystems(SndxArena *arena, const SndxParamList *param
 
 	tag = sndxArenaAlloc(arena, 4, 0);
 	if (tag != NULL) {
-		sndxCopyTag(tag, "SXFF", 4);
+		sndxMemMove(tag, "SXFF", 4);
 		g_sndxsFileFooterTag = tag;
 	}
 	return 0;
