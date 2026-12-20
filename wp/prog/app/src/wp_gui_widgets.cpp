@@ -6,6 +6,7 @@
 #include "sh_heap.h"
 
 #include <arm_neon.h>
+#include <ctrl.h>
 #include <kernel.h>
 #include <shutter_sound.h>
 #include <stddef.h>
@@ -564,7 +565,7 @@ void WpGuiFontHeapProxy::freeArray(void *ptr, int tag, int info)
 	g_guiFontHeap->freeArray(ptr, tag, info);
 }
 
-int wpGuiHeapInit(WpGuiHeap *heap, SceSize size, int heapIndex, const char *name)
+__attribute__((noinline)) int wpGuiHeapInit(WpGuiHeap *heap, SceSize size, int heapIndex, const char *name)
 {
 	heap->m_heapIndex = heapIndex;
 	void *base;
@@ -614,21 +615,58 @@ void WpGuiBpmLoader::releaseResource(void *ptr)
 }
 
 struct WpGuiClearableState {
-	uint8_t m_data[0x120];
-	uint32_t m_count;
-	uint32_t m_capacity;
-	uint32_t m_flags;
+	SceCtrlData m_history[8];
+	SceCtrlData m_current;
+	int m_index;
+	int m_total;
+	int m_prevTotal;
+	uint8_t m_enabled;
 
 	WpGuiClearableState *reset();
+	void update();
+	int wasJustCleared(unsigned int mask) const;
 };
+
+extern int wpCharaShaderPatcherCall(int state, int mode);
 
 WpGuiClearableState *WpGuiClearableState::reset()
 {
-	m_count = 0;
-	m_flags = 0;
-	m_capacity = 0;
-	memset(m_data, 0, sizeof(m_data));
+	m_index = 0;
+	m_prevTotal = 0;
+	m_total = 0;
+	memset(m_history, 0, sizeof(m_history) + sizeof(m_current));
 	return this;
+}
+
+void WpGuiClearableState::update()
+{
+	m_current = m_history[0];
+	m_prevTotal = m_total;
+	int idx = wpCharaShaderPatcherCall(reinterpret_cast<int>(this), 1);
+	m_index = idx;
+	m_total += idx;
+	if (idx <= 7)
+		m_history[idx] = m_current;
+	if (m_enabled != 0)
+		m_history[0].buttons |= 0x10000u;
+}
+
+int WpGuiClearableState::wasJustCleared(unsigned int mask) const
+{
+	int idx = m_index;
+	do {
+		if ((m_history[idx].buttons & mask) == 0)
+			break;
+		idx--;
+	} while (idx >= 0);
+	if (idx < 0)
+		return 0;
+	do {
+		if ((m_history[idx].buttons & mask) != 0)
+			return 1;
+		idx--;
+	} while (idx >= 0);
+	return 0;
 }
 
 extern uint32x4_t g_guiAbsMask;
@@ -758,6 +796,21 @@ struct WpGuiReleaseQueue {
 				m_head = 0;
 		}
 	}
+
+	void tick()
+	{
+		m_frame++;
+		while (m_count != 0) {
+			uint32_t bucket = m_head >> 1;
+			if (bucket >= m_bucketCount)
+				bucket -= m_bucketCount;
+			WpGuiReleaseEntry *entry = &m_buckets[bucket][m_head & 1];
+			if (entry->m_frame > m_frame)
+				break;
+			m_releaseFn(entry->m_target);
+			popFront();
+		}
+	}
 };
 
 void wpGuiReleaseTarget(void *target)
@@ -783,16 +836,198 @@ void wpGuiInitReleaseQueue()
 
 void wpGuiTickReleaseQueue()
 {
-	WpGuiReleaseQueue *queue = static_cast<WpGuiReleaseQueue *>(g_guiRoot);
-	queue->m_frame++;
-	while (queue->m_count != 0) {
-		uint32_t bucket = queue->m_head >> 1;
-		if (bucket >= queue->m_bucketCount)
-			bucket -= queue->m_bucketCount;
-		WpGuiReleaseEntry *entry = &queue->m_buckets[bucket][queue->m_head & 1];
-		if (entry->m_frame > queue->m_frame)
-			break;
-		queue->m_releaseFn(entry->m_target);
-		queue->popFront();
+	static_cast<WpGuiReleaseQueue *>(g_guiRoot)->tick();
+}
+
+struct WpGuiFontEngineParams {
+	uint32_t m_flags;
+	uint32_t m_maxOpenFiles;
+	uint32_t m_cacheSize;
+	void *m_userData;
+	void *(*m_alloc)(void *userData, size_t size);
+	void *(*m_realloc)(void *userData, void *ptr, size_t size);
+	void (*m_free)(void *userData, void *ptr);
+};
+
+struct WpGuiFontEngine {
+	virtual ~WpGuiFontEngine() {}
+	virtual int openFont(uint16_t lang, uint16_t family, uint16_t style, float size) = 0;
+	virtual int openUserFile(void *filename) = 0;
+	virtual int openUserMemory(void *addr, uint32_t size) = 0;
+	virtual int addBitmapFont(void *texture, const void *glyphs) = 0;
+	virtual int setPalette(unsigned int faceIdx, int code, int color) = 0;
+	virtual void measureString(const uint16_t *str, const uint16_t *end, int *outW, int *outH) = 0;
+	virtual void *createText() = 0;
+	virtual int markPending(void *text) = 0;
+	virtual int markRelease(void *text) = 0;
+	virtual void update() = 0;
+};
+
+extern WpGuiFontProxyBase *g_guiFontProxy;
+extern WpGuiFontEngine *g_guiFontEngine;
+extern WpGuiReleaseQueue *g_guiFontReleaseQueue;
+extern void wpGuiFontReleaseCb(void *target);
+extern int wpCharaGetInputStateWord();
+
+void wpGuiFontSystemInit()
+{
+	WpGuiHeap *heap = new WpGuiHeap();
+	if (heap != NULL)
+		wpGuiHeapInit(heap, 0xF00000u, -1, "font");
+	g_guiFontHeap = heap;
+
+	WpGuiFontHeapProxy *proxy = new WpGuiFontHeapProxy();
+	g_guiFontProxy = proxy;
+	wpUltPoolInit(proxy);
+
+	WpGuiFontEngineParams params;
+	params.m_flags = 0;
+	params.m_maxOpenFiles = 4;
+	params.m_cacheSize = 0;
+	params.m_userData = NULL;
+	params.m_alloc = wpGuiFontAlloc;
+	params.m_realloc = wpGuiFontRealloc;
+	params.m_free = wpGuiFontFree;
+	g_guiFontEngine = static_cast<WpGuiFontEngine *>(wpUltCreateFontEngine(&params));
+
+	int preset = 0;
+	switch (wpCharaGetInputStateWord()) {
+	case 0:
+		preset = 1;
+		break;
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+	case 12:
+	case 13:
+	case 14:
+	case 15:
+	case 16:
+	case 17:
+	case 18:
+		preset = 2;
+		break;
+	case 9:
+		preset = 3;
+		break;
+	case 10:
+	case 11:
+		preset = 4;
+		break;
+	default:
+		break;
 	}
+
+	if (preset == 1) {
+		int face = g_guiFontEngine->openFont(1, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+	} else if (preset == 2) {
+		int face = g_guiFontEngine->openFont(2, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+		face = g_guiFontEngine->openFont(1, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+	} else if (preset == 3) {
+		int face = g_guiFontEngine->openFont(1, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+		face = g_guiFontEngine->openFont(3, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+	} else if (preset == 4) {
+		int face = g_guiFontEngine->openFont(4, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+		face = g_guiFontEngine->openFont(1, 0, 1, 15.1875f);
+		g_guiFontEngine->setPalette(face, -1, 0x00454545);
+	}
+
+	WpGuiReleaseQueue *queue = static_cast<WpGuiReleaseQueue *>(
+		wpGuiAlloc(sizeof(WpGuiReleaseQueue), g_guiAllocator));
+	if (queue != NULL) {
+		queue->m_buckets = NULL;
+		queue->m_bucketCount = 0;
+		queue->m_releaseFn = wpGuiFontReleaseCb;
+		queue->m_delay = 3;
+		queue->m_head = 0;
+		queue->m_count = 0;
+	}
+	g_guiFontReleaseQueue = queue;
+}
+
+void wpGuiFontSystemTick()
+{
+	g_guiFontReleaseQueue->tick();
+	g_guiFontEngine->update();
+}
+
+struct WpGuiShortString {
+	union {
+		char m_buf[16];
+		char *m_ptr;
+	} m_storage;
+	size_t m_size;
+	size_t m_capacity;
+
+	void reset()
+	{
+		if (m_capacity >= 16u)
+			g_guiAllocator->deallocate(m_storage.m_ptr);
+		m_capacity = 15u;
+		m_size = 0;
+		m_storage.m_buf[0] = '\0';
+	}
+};
+
+extern void wpGuiQueueRelease(void *queue, void *handle);
+
+struct WpGuiTextureRes {
+	uint32_t m_owner;
+	WpGuiShortString m_name;
+	void *m_handle;
+	uint8_t m_borrowed;
+	void *m_resource;
+
+	~WpGuiTextureRes();
+};
+
+WpGuiTextureRes::~WpGuiTextureRes()
+{
+	if (m_borrowed != 0) {
+		m_handle = NULL;
+		m_borrowed = 0;
+	} else {
+		if (m_handle != NULL) {
+			wpGuiQueueRelease(g_guiRoot, m_handle);
+			m_handle = NULL;
+		}
+		if (m_resource != NULL) {
+			wpBpmReleaseResource(m_resource);
+			m_resource = NULL;
+		}
+	}
+	m_name.reset();
+}
+
+struct WpGuiAnimRes {
+	uint32_t m_owner;
+	WpGuiShortString m_name;
+	WpGuiAllocatorBase *m_object;
+	void *m_resource;
+
+	~WpGuiAnimRes();
+};
+
+WpGuiAnimRes::~WpGuiAnimRes()
+{
+	if (m_object != NULL) {
+		delete m_object;
+		m_object = NULL;
+	}
+	if (m_resource != NULL) {
+		wpBpmReleaseResource(m_resource);
+		m_resource = NULL;
+	}
+	m_name.reset();
 }
