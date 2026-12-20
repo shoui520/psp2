@@ -34,8 +34,6 @@ extern void wpCharaSoundBankStop(void *sys, int flag);
 extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
-extern void wpCharaInitFirstTouchStage(void *stage, WpCamera *camera);
-extern void wpCharaReleaseFirstTouchStage(void *stage);
 extern void wpCharaRenderFirstTouchUi(void *ui, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
 extern void wpCharaUpdateFirstTouchHint(void *menu, void *arg);
@@ -75,7 +73,7 @@ void CFirstTouchSeq::onEnter()
 	wpCharaMenuLoadGroup(g_hintAppState, 1);
 	wpCharaStopNarration();
 	wpCharaInitModelDefs(&m_modelDefs);
-	wpCharaInitFirstTouchStage(&m_tailObjs[0], &m_camera);
+	m_hand.init(&m_camera);
 	wpCharaSetBasePathStorages("sound/", "");
 	wpCharaLoadSoundBank(&g_charaSndSysStorage, "WP_1st_SE.sxd", 1);
 	wpCharaReloadSoundBank(reinterpret_cast<int *>(g_charaBgmState), "BGM_InGame1.sxd");
@@ -106,7 +104,7 @@ void CFirstTouchSeq::onPause()
 		operator delete(wpCharaDestroyQuadDraw(m_quadDraw));
 		m_quadDraw = NULL;
 	}
-	wpCharaReleaseFirstTouchStage(&m_tailObjs[0]);
+	m_hand.cleanup();
 	wpFirstTouchStageRelease(&m_bgObj);
 	wpCharaSoundBankStop(&g_charaSndSysStorage, 1);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 3.0f);

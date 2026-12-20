@@ -1020,3 +1020,305 @@ int sndxEngineVoiceAllocEnd(SndxEngineVoiceAllocCtx *ctx)
 	}
 	return 0;
 }
+
+typedef struct SndxVoicePoolDesc {
+	int m_kind;                /* 0x00 */
+	uint8_t *m_slots;          /* 0x04 */
+	unsigned int m_elemSize;   /* 0x08 */
+	unsigned int m_count;      /* 0x0C */
+	unsigned int m_cursor;     /* 0x10 */
+	uint32_t m_reserved;       /* 0x14 */
+	uint32_t m_poolMeta;       /* 0x18 */
+	uint32_t m_flagMask;       /* 0x1C */
+} SndxVoicePoolDesc;
+
+typedef struct SndxVoiceAllocParam {
+	uint32_t m_reserved[4];    /* 0x00..0x0F */
+	int m_priority;            /* 0x10 */
+	uint32_t m_groupId;        /* 0x14 */
+	int m_groupMode;           /* 0x18 */
+	unsigned int m_groupLimit; /* 0x1C */
+	uint32_t m_flagMask;       /* 0x20 */
+} SndxVoiceAllocParam;
+
+extern int sndxRandInt(void);
+
+static int sndxVoiceLogError(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
+static int sndxVoiceMatchesMask(const SndxVoicePoolDesc *pool,
+				const SndxVoiceAllocParam *param,
+				const SndxEngineVoiceSlotFull *slot)
+{
+	uint32_t reqMask = param->m_flagMask;
+	uint32_t slotMask = slot->m_poolMeta;
+
+	if (reqMask != 0 && (pool->m_flagMask & reqMask) != 0)
+		return (slotMask & reqMask) != 0;
+	return slotMask == 0;
+}
+
+/* 0x8109e4dc */
+int sndxVoiceAllocAbort(SndxEngineVoiceAllocCtx *ctx)
+{
+	SndxEngineVoiceHandle *voice = ctx->m_voice;
+	unsigned int i;
+
+	for (i = 0; i < ctx->m_stolenCount; ++i) {
+		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)ctx->m_stolen[i];
+		slot->m_state = 0;
+	}
+	ctx->m_stolenCount = 0;
+	for (i = 0; i < voice->m_decoderCount; ++i) {
+		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_decoders[i];
+		slot->m_state = 0;
+	}
+	for (i = 0; i < voice->m_channelCount; ++i) {
+		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_channels[i];
+		slot->m_state = 0;
+	}
+	voice->m_channelCount = 0;
+	voice->m_decoderCount = 0;
+	return 0;
+}
+
+/* 0x8109e530 */
+static SndxEngineVoiceSlotFull *sndxVoicePoolFindFree(const SndxVoicePoolDesc *pool,
+						      unsigned int start, unsigned int end,
+						      const SndxVoiceAllocParam *param)
+{
+	unsigned int cursor = pool->m_cursor;
+	unsigned int span = end - start + 1u;
+	unsigned int tried = 0;
+	SndxEngineVoiceSlotFull *best = NULL;
+	int bestPrio = 0x7FFFFFFF;
+	uint32_t bestPos = 0;
+	unsigned int i;
+
+	while (tried < span) {
+		SndxEngineVoiceSlotFull *slot =
+			(SndxEngineVoiceSlotFull *)(pool->m_slots + cursor * pool->m_elemSize);
+		if (slot->m_state == 0 && slot->m_flags == 0 &&
+		    sndxVoiceMatchesMask(pool, param, slot))
+			return slot;
+		if (++cursor > end)
+			cursor = start;
+		++tried;
+	}
+	for (i = start; i < end; ++i) {
+		SndxEngineVoiceSlotFull *slot =
+			(SndxEngineVoiceSlotFull *)(pool->m_slots + i * pool->m_elemSize);
+		if (slot->m_state != 2) {
+			int prio = (int)(int16_t)slot->m_activePort;
+			if (prio >= 0 && prio >= param->m_priority &&
+			    sndxVoiceMatchesMask(pool, param, slot) &&
+			    (prio < bestPrio || (prio == bestPrio && bestPos < slot->m_posLo))) {
+				bestPrio = prio;
+				best = slot;
+				bestPos = slot->m_posLo;
+			}
+		}
+	}
+	return best;
+}
+
+/* 0x8109e6be */
+static SndxEngineVoiceSlotFull *sndxVoicePoolFindGroup(const SndxVoicePoolDesc *pool,
+						       unsigned int start, unsigned int end,
+						       const SndxVoiceAllocParam *param)
+{
+	unsigned int limit = (param->m_groupLimit > 1u) ? param->m_groupLimit : 1u;
+	int mode = param->m_groupMode;
+	int prioReq = param->m_priority;
+	uint32_t groupId = param->m_groupId;
+	SndxEngineVoiceSlotFull *best = NULL;
+	int bestPrio = 0x7FFFFFFF;
+	uint32_t bestPos = 0;
+	unsigned int matched = 0;
+	unsigned int eligible = 0;
+	unsigned int i;
+
+	if (mode == 0 || mode == 1) {
+		for (i = start; i <= end; ++i) {
+			SndxEngineVoiceSlotFull *slot =
+				(SndxEngineVoiceSlotFull *)(pool->m_slots + i * pool->m_elemSize);
+			if (slot->m_state != 1 && slot->m_flags != 0 &&
+			    slot->m_activeCtx == groupId &&
+			    sndxVoiceMatchesMask(pool, param, slot)) {
+				if (slot->m_state != 2) {
+					int prio = (int)(int16_t)slot->m_activePort;
+					int ok = (mode == 0) ? (prioReq <= prio) : (prioReq < prio);
+					if (ok && (prio < bestPrio ||
+						   (prio == bestPrio && bestPos < slot->m_posLo))) {
+						bestPos = slot->m_posLo;
+						bestPrio = prio;
+						best = slot;
+					}
+				}
+				++matched;
+			}
+		}
+		if (limit <= matched)
+			return best;
+		return sndxVoicePoolFindFree(pool, start, end, param);
+	}
+	if (mode == 2) {
+		unsigned int pick;
+		unsigned int seen = 0;
+		for (i = start; i <= end; ++i) {
+			SndxEngineVoiceSlotFull *slot =
+				(SndxEngineVoiceSlotFull *)(pool->m_slots + i * pool->m_elemSize);
+			if (slot->m_state != 1 && slot->m_flags != 0 &&
+			    slot->m_activeCtx == groupId &&
+			    sndxVoiceMatchesMask(pool, param, slot)) {
+				if (slot->m_state != 2 && prioReq <= (int)(int16_t)slot->m_activePort)
+					++eligible;
+				++matched;
+			}
+		}
+		if (limit > matched)
+			return sndxVoicePoolFindFree(pool, start, end, param);
+		if (eligible == 0)
+			return NULL;
+		pick = (unsigned int)sndxRandInt() % eligible;
+		for (i = start; i <= end; ++i) {
+			SndxEngineVoiceSlotFull *slot =
+				(SndxEngineVoiceSlotFull *)(pool->m_slots + i * pool->m_elemSize);
+			if (slot->m_state == 0 && slot->m_flags != 0 &&
+			    slot->m_activeCtx == groupId &&
+			    (int)(int16_t)slot->m_activePort >= prioReq &&
+			    sndxVoiceMatchesMask(pool, param, slot)) {
+				if (seen == pick)
+					return slot;
+				++seen;
+			}
+		}
+		sndxVoiceLogError(-1, "c:/projects/sndx_systems/source/sndx/sndx_voice.c",
+				  529, "Random limit ID internal error (%d,%d,%d,%d)\n",
+				  matched, eligible, seen, pick);
+		return NULL;
+	}
+	sndxVoiceLogError(-7, "c:/projects/sndx_systems/source/sndx/sndx_voice.c",
+			  539, "Unknown group mode (%d)\n", mode);
+	return NULL;
+}
+
+/* 0x8109e9e4 */
+int sndxVoicePoolAlloc(SndxEngineVoiceAllocCtx *ctx, uint8_t channelIdx,
+		       SndxVoicePoolDesc *pool, unsigned int start, unsigned int end)
+{
+	const SndxVoiceAllocParam *param = (const SndxVoiceAllocParam *)ctx->m_desc;
+	SndxEngineVoiceHandle *voice = ctx->m_voice;
+	SndxEngineVoiceSlotFull *slot;
+
+	if (pool->m_kind == 0) {
+		if (voice->m_decoderCount >= 8u)
+			return -4;
+	} else if (pool->m_kind == 1) {
+		if (voice->m_channelCount >= 16u)
+			return -4;
+	} else {
+		return -7;
+	}
+
+	if (param->m_groupId != 0)
+		slot = sndxVoicePoolFindGroup(pool, start, end, param);
+	else
+		slot = sndxVoicePoolFindFree(pool, start, end, param);
+	if (slot == NULL) {
+		sndxVoiceAllocAbort(ctx);
+		return -4;
+	}
+	if (param->m_groupId != 0 && slot->m_flags != 0) {
+		SndxEngineVoiceSlotFull *alt = sndxVoicePoolFindFree(pool, start, end, param);
+		if (alt != NULL) {
+			slot->m_state = 1;
+			ctx->m_stolen[ctx->m_stolenCount++] = slot;
+			slot = alt;
+		}
+	}
+	pool->m_cursor = ((unsigned int)slot->m_id < pool->m_count - 1u)
+		? ((unsigned int)slot->m_id + 1u) : 0u;
+	slot->m_state = 2;
+	slot->m_channelIdx = channelIdx;
+	slot->m_cfgPort = (uint16_t)ctx->m_desc->m_waveType;
+	slot->m_cfgCtx = param->m_groupId;
+	if (pool->m_kind == 0)
+		voice->m_decoders[voice->m_decoderCount++] = (SndxEngineVoice *)slot;
+	else
+		voice->m_channels[voice->m_channelCount++] = (SndxEngineVoice *)slot;
+	return 0;
+}
+
+/* 0x81087c4a */
+int sndxEngineVoiceStart(void *voicePtr, const void *descPtr, unsigned int channels)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+	const SndxEngineVoiceAllocDesc *desc = (const SndxEngineVoiceAllocDesc *)descPtr;
+	SndxEngineVoiceAllocCtx ctx;
+	int err;
+	int waveType;
+	unsigned int i;
+
+	(void)channels;
+	err = sndxEngineVoiceAllocBegin(&ctx, voice, desc);
+	if (err < 0)
+		return sndxEngineLogLocal(err, SNDX_ENGINE_SOURCE_FILE, 606,
+					  "Failed to allocate begin\n");
+	waveType = desc->m_waveType;
+	if (waveType == 65 || waveType == 66) {
+		SndxVoicePoolDesc *decPool = (SndxVoicePoolDesc *)g_sndxEngineCtx->m_decoderPool;
+		for (i = 0; i < desc->m_channels; ++i) {
+			err = sndxVoicePoolAlloc(&ctx, (uint8_t)i, decPool, 0, decPool->m_count - 1u);
+			if (err < 0)
+				return err;
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_ALLOC_AT9 %d/%d\n",
+					      ownerId, voice->m_ownerTag,
+					      voice->m_decoders[i]->m_id, i, desc->m_channels);
+			}
+		}
+	} else if (!((waveType >= 0 && waveType <= 17 &&
+		       ((1u << waveType) & 0x33333u) != 0) ||
+		     (waveType >= 32 && waveType <= 34) ||
+		     waveType == 40 ||
+		     (waveType >= 48 && waveType <= 53))) {
+		sndxEngineLogLocal(-8, SNDX_ENGINE_SOURCE_FILE, 678,
+				   "Unsupported waveform type (%d)\n", waveType);
+		err = sndxEngineVoiceAllocEnd(&ctx);
+		if (err < 0)
+			return sndxEngineLogLocal(err, SNDX_ENGINE_SOURCE_FILE, 686,
+						  "Failed to allocate end\n");
+		return err;
+	}
+	{
+		SndxVoicePoolDesc *chPool = (SndxVoicePoolDesc *)g_sndxEngineCtx->m_voicePool;
+		for (i = 0; i < desc->m_channels; ++i) {
+			err = sndxVoicePoolAlloc(&ctx, (uint8_t)i, chPool, 0, chPool->m_count - 1u);
+			if (err < 0)
+				return err;
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_ALLOC_CHANNEL %d/%d\n",
+					      ownerId, voice->m_ownerTag,
+					      voice->m_channels[i]->m_id, i, desc->m_channels);
+			}
+		}
+	}
+	err = sndxEngineVoiceAllocEnd(&ctx);
+	if (err < 0)
+		return sndxEngineLogLocal(err, SNDX_ENGINE_SOURCE_FILE, 686,
+					  "Failed to allocate end\n");
+	return err;
+}

@@ -4,6 +4,7 @@
 
 #include "app_scene.h"
 #include "chara.h"
+#include "firsttouch_hand.h"
 #include "model_resources.h"
 #include "render_system.h"
 #include "wp_camera.h"
@@ -64,7 +65,14 @@ public:
 		, m_state(-1)
 	{
 	}
-	virtual ~CFirstTouchSeq();
+	virtual ~CFirstTouchSeq()
+	{
+		if (m_hand.m_initialized != 0) {
+			m_hand.cleanup();
+			m_hand.m_initialized = 0;
+		}
+		wpCharaDisplayAuxReleaseSlot(&m_stageHandle);
+	}
 	virtual void onEnter();
 	virtual void onPause();
 	virtual WpAppSceneBase *update();
@@ -98,9 +106,8 @@ public:
 	uint8_t m_stageReady;
 	uint8_t m_stageReadyPad[7];
 	WpFadeState m_fade;
-	CharaObject m_tailObjs[8];
-	uint8_t m_tailBytes[6];
-	uint8_t m_tailPad[2];
+	CFirstTouchHand m_hand;
+	uint8_t m_handPad[2];
 	uint32_t m_tailWord;
 	uint32_t m_tailReserved;
 	CFirstTouchStateBase *m_subState;
