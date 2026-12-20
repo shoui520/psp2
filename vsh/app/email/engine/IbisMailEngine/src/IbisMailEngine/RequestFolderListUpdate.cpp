@@ -23,6 +23,32 @@
 
 #define REQUEST_SOURCE EMAIL_ENGINE_SOURCE("RequestFolderListUpdate.cpp")
 
+template <>
+__attribute__((noinline)) int
+IbisPointerVector<IbisHashtable<StringBase, StringBase> >::GetCount() const
+{
+	IbisScopedLock lock(m_mutex);
+	return m_count;
+}
+
+template <>
+__attribute__((noinline)) IbisHashtable<StringBase, StringBase> *
+IbisPointerVector<IbisHashtable<StringBase, StringBase> >::GetAt(int index) const
+{
+	IbisScopedLock lock(m_mutex);
+	if (!m_items)
+		return NULL;
+	if (index < 0 || index >= m_count)
+		return NULL;
+	return m_items[index];
+}
+
+template <>
+__attribute__((noinline)) void IbisPointerVector<ImapListEntry>::Add(ImapListEntry *item)
+{
+	InsertAt(m_count, item);
+}
+
 static const char *const kSentFolderNames[70] = {
 	"Sent",
 	"\xe9\x80\x81\xe4\xbf\xa1\xe6\xb8\x88",

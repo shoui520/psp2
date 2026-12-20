@@ -28,6 +28,20 @@
 
 #define SEND_FILE EMAIL_ENGINE_SOURCE("RequestMessageSend.cpp")
 
+template <>
+__attribute__((noinline)) int IbisPointerVector<ParsedAddress>::GetCount() const
+{
+	IbisScopedLock lock(m_mutex);
+	return m_count;
+}
+
+template <>
+__attribute__((noinline)) int IbisPointerVector<EmailMessagePart>::GetCount() const
+{
+	IbisScopedLock lock(m_mutex);
+	return m_count;
+}
+
 RequestMessageSend::RequestMessageSend(int sequenceId)
 	: RequestMessageReceiveBase(sequenceId, 1630, 1639)
 	, m_sequenceId(sequenceId)
