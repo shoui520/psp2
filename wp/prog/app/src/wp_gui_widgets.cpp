@@ -11023,6 +11023,17 @@ static WpGuiFacePoseData g_facePoseDefaults = {
 	"smile_open1", "Normal01", "Normal01", 0, { 0 }
 };
 
+static const float kCubeFaceNormals[6][4] = {
+	{  0.0f,  0.0f,  1.0f, 0.0f },
+	{  0.0f, -1.0f,  0.0f, 0.0f },
+	{  1.0f,  0.0f,  0.0f, 0.0f },
+	{  0.0f,  1.0f,  0.0f, 0.0f },
+	{ -1.0f,  0.0f,  0.0f, 0.0f },
+	{  0.0f,  0.0f, -1.0f, 0.0f },
+};
+
+static uint8_t g_guiHeadSoundHandle;
+
 static const char *const kHeadEventCmds[4] = { "ANIME", "WINK", "PLAY", NULL };
 static const char *const kHeadPartCmds[5] = { "Mouth", "EyeS", "EyeL", "EyeR", NULL };
 
@@ -11347,4 +11358,254 @@ WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem)
 		reinterpret_cast<void (*)(void *, int)>(baseObj->m_vtable[2])(baseObj, 1);
 	}
 	return static_cast<WpGuiOverlayInner *>(mem);
+}
+
+/* 0x81072480 */
+__attribute__((noinline))
+void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
+{
+	(void)flag;
+	using namespace sce::Vectormath::Simd::Aos;
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	uint8_t *raw = static_cast<uint8_t *>(innerPtr);
+	int *activeFace = reinterpret_cast<int *>(raw + 0x00);
+	int *prevFace = reinterpret_cast<int *>(raw + 0x04);
+	Matrix4 *headRot = reinterpret_cast<Matrix4 *>(raw + 0xAA8);
+	WpGuiNode *headCtrl2 = *reinterpret_cast<WpGuiNode **>(raw + 0xAA4);
+	WpGuiNode *headCtrl3 = *reinterpret_cast<WpGuiNode **>(raw + 0xB80);
+	float *spinAngle = reinterpret_cast<float *>(raw + 0xAE8);
+	float *lastSpinAngle = reinterpret_cast<float *>(raw + 0xAEC);
+	float *lastTouch = reinterpret_cast<float *>(raw + 0xAF0);
+	float *zoomScale = reinterpret_cast<float *>(raw + 0xAF8);
+	float *zoomVel = reinterpret_cast<float *>(raw + 0xAFC);
+	float *lastZoomSound = reinterpret_cast<float *>(raw + 0xB00);
+	uint32_t *lastZoomFrame = reinterpret_cast<uint32_t *>(raw + 0xB04);
+	uint8_t *pinchPlayed = raw + 0xB08;
+	uint8_t *turnSoundPending = raw + 0xA90;
+	uint8_t *flickActive = raw + 0xB64;
+
+	if (inner->m_boxVisible == 0 && inner->m_resetFlag == 0) {
+		static const Vector4 kViewDir(0.0f, -1.0f, 0.0f, 0.0f);
+		float bestDot = -3.4028235e38f;
+		int bestFace = -1;
+		for (int i = 0; i < 6; ++i) {
+			Vector4 worldNorm = headRot->getCol0() * kCubeFaceNormals[i][0] +
+					    headRot->getCol1() * kCubeFaceNormals[i][1] +
+					    headRot->getCol2() * kCubeFaceNormals[i][2];
+			float d = dot(worldNorm.getXYZ(), kViewDir.getXYZ());
+			if (d > bestDot) {
+				bestDot = d;
+				bestFace = i;
+			}
+		}
+		if (inner->m_texActive != 0 && *activeFace != bestFace) {
+			inner->m_prevActive = inner->m_texActive;
+			inner->m_texActive = 0;
+			uint8_t *curSlot = raw + (*activeFace) * 448;
+			WpGuiMaterialBase *curTex = *reinterpret_cast<WpGuiMaterialBase **>(
+				curSlot + (curSlot[0x1C5] != 0 ? 0x08 : 0x0C));
+			wpGuiOverlayInnerTexClear(inner->m_texHolder);
+			WpGuiFinderPlane *plane = *reinterpret_cast<WpGuiFinderPlane **>(curSlot + 0x1C0);
+			plane->setTexture(curTex);
+		}
+		if (*activeFace != bestFace) {
+			if (inner->m_texActive != 0) {
+				uint8_t *curSlot = raw + (*activeFace) * 448;
+				uint8_t *newSlot = raw + bestFace * 448;
+				WpGuiMaterialBase *curTex = *reinterpret_cast<WpGuiMaterialBase **>(
+					curSlot + (curSlot[0x1C5] != 0 ? 0x08 : 0x0C));
+				WpGuiFinderPlane *curPlane = *reinterpret_cast<WpGuiFinderPlane **>(curSlot + 0x1C0);
+				curPlane->setTexture(curTex);
+				WpGuiMaterialBase *newTex = *reinterpret_cast<WpGuiMaterialBase **>(
+					newSlot + (newSlot[0x1C5] != 0 ? 0x08 : 0x0C));
+				wpGuiOverlayInnerTexSetMain(inner->m_texHolder,
+							    static_cast<uint32_t>(reinterpret_cast<uintptr_t>(newTex)));
+				WpGuiOverlayTexHolderFull *th =
+					reinterpret_cast<WpGuiOverlayTexHolderFull *>(inner->m_texHolder);
+				WpGuiFinderPlane *mainPlane = *reinterpret_cast<WpGuiFinderPlane **>(curSlot + 0x1C0);
+				mainPlane->setTexture(reinterpret_cast<WpGuiMaterialBase *>(th->m_nodeB));
+				wpGuiOverlayInnerTexSetParamA(inner->m_texHolder,
+							      *reinterpret_cast<const char *const *>(newSlot + 0x14),
+							      newSlot + 0x60);
+				wpGuiOverlayInnerTexSetParamB(inner->m_texHolder,
+							      *reinterpret_cast<const char *const *>(newSlot + 0x18),
+							      newSlot + 0xA0);
+				wpGuiOverlayInnerTexSetParamC(inner->m_texHolder,
+							      *reinterpret_cast<const char *const *>(newSlot + 0x10),
+							      newSlot + 0x20);
+				wpGuiOverlayInnerTexCommit(inner->m_texHolder);
+			}
+			*activeFace = bestFace;
+		}
+	}
+
+	WpGuiAnimPlayer *slidePlayer = inner->m_statusAnim.m_player;
+	int slideSpan = *reinterpret_cast<int *>(raw + 0xB54);
+	int slidePos = 0;
+	if (slidePlayer != NULL &&
+	    *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(slidePlayer) + 0x20) < 0) {
+		int curTime = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(slidePlayer) + 0x20);
+		int num = (raw[0xB58] != 0) ? (slideSpan * -curTime) : (slideSpan * (curTime + 4800));
+		slidePos = num / 4800;
+	} else if (raw[0xB58] == 0) {
+		slidePos = slideSpan;
+	}
+
+	WpGuiOverlayVirtualObj *headWidget = inner->m_virtB;
+	uint8_t *hwRaw = reinterpret_cast<uint8_t *>(headWidget);
+	int posBaseOff = *reinterpret_cast<const int *>(
+		reinterpret_cast<const uint8_t *>(headWidget->m_vtable) - 16);
+	WpGuiOverlayVirtualObj *hwPosObj = reinterpret_cast<WpGuiOverlayVirtualObj *>(hwRaw + posBaseOff);
+	reinterpret_cast<void (*)(void *, int, int)>(hwPosObj->m_vtable[2])(
+		hwPosObj, -440 * slidePos / slideSpan + 460, 20);
+
+	int touchBaseOff = *reinterpret_cast<const int *>(
+		reinterpret_cast<const uint8_t *>(headWidget->m_vtable) - 12);
+	WpGuiOverlayVirtualObj *hwTouchObj = reinterpret_cast<WpGuiOverlayVirtualObj *>(hwRaw + touchBaseOff);
+	int isTouched = reinterpret_cast<int (*)(void *)>(hwTouchObj->m_vtable[7])(hwTouchObj);
+
+	if (isTouched != 0) {
+		float prevSpin = *spinAngle;
+		float dx = *reinterpret_cast<float *>(hwRaw + 0x68);
+		float dy = *reinterpret_cast<float *>(hwRaw + 0x6C);
+		Vector3 axis(-dy, 0.0f, dx);
+		float axisLen = length(axis);
+		if (isinf(axisLen) || axisLen == 0.0f) {
+			*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
+		} else {
+			Vector3 unitAxis = axis / axisLen;
+			float angle = axisLen * 0.003f;
+			*spinAngle += angle;
+			Matrix4 delta = Matrix4::rotation(angle, unitAxis);
+			*headRot = delta * (*headRot);
+			*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
+			if (*reinterpret_cast<int *>(hwRaw + 0x08) == 1) {
+				*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl3) + 0x88) =
+					Matrix4::rotationZ(angle);
+				WpGuiAnimPlayer *fxPlayer = inner->m_extraAnim.m_player;
+				if (fxPlayer != NULL) {
+					int frame = wpGuiAnimFindFrame(inner->m_extraAnim.m_resource->m_data, "Particle_ON");
+					wpGuiAnimSetFrame(fxPlayer, frame);
+					if (inner->m_extraAnim.m_player != NULL)
+						wpGuiAnimPlay(inner->m_extraAnim.m_player);
+				}
+			}
+		}
+		if (*spinAngle > 0.17453292f)
+			*turnSoundPending = 1;
+		if (hwRaw[0x0C] != 0) {
+			if (*flickActive != 0) {
+				if (prevSpin != *spinAngle)
+					g_guiAudioEngine->play("S_flick_spin", &g_guiHeadSoundHandle, 1.0f);
+			} else {
+				*flickActive = 1;
+				g_guiAudioEngine->play("S_flick", &g_guiHeadSoundHandle, 1.0f);
+			}
+		} else {
+			*flickActive = 0;
+			const float *touchPt = reinterpret_cast<const float *(*)(void *)>(
+				hwTouchObj->m_vtable[4])(hwTouchObj);
+			if (lastTouch[0] < 0.0f) {
+				lastTouch[0] = touchPt[0];
+				lastTouch[1] = touchPt[1];
+			} else {
+				float distX = lastTouch[0] - touchPt[0];
+				float distY = lastTouch[1] - touchPt[1];
+				if (sqrtf(distX * distX + distY * distY) > 200.0f) {
+					g_guiAudioEngine->play("S_drag", &g_guiHeadSoundHandle, 1.0f);
+					lastTouch[0] = touchPt[0];
+					lastTouch[1] = touchPt[1];
+				}
+			}
+		}
+	} else {
+		if (inner->m_prevActive != 0) {
+			inner->m_texActive = 1;
+			uint8_t *slot = raw + (*activeFace) * 448;
+			WpGuiMaterialBase *tex = *reinterpret_cast<WpGuiMaterialBase **>(
+				slot + (slot[0x1C5] != 0 ? 0x08 : 0x0C));
+			wpGuiOverlayInnerTexSetMain(inner->m_texHolder,
+						    static_cast<uint32_t>(reinterpret_cast<uintptr_t>(tex)));
+			WpGuiOverlayTexHolderFull *th =
+				reinterpret_cast<WpGuiOverlayTexHolderFull *>(inner->m_texHolder);
+			uint8_t *poseBase = slot + (slot[0x1C4] != 0 ? 216 : 0);
+			wpGuiOverlayInnerTexSetParamA(inner->m_texHolder,
+						      *reinterpret_cast<const char *const *>(poseBase + 0x14),
+						      poseBase + 0x60);
+			wpGuiOverlayInnerTexSetParamB(inner->m_texHolder,
+						      *reinterpret_cast<const char *const *>(poseBase + 0x18),
+						      poseBase + 0xA0);
+			wpGuiOverlayInnerTexSetParamC(inner->m_texHolder,
+						      *reinterpret_cast<const char *const *>(poseBase + 0x10),
+						      poseBase + 0x20);
+			wpGuiOverlayInnerTexCommit(inner->m_texHolder);
+			WpGuiFinderPlane *plane = *reinterpret_cast<WpGuiFinderPlane **>(slot + 0x1C0);
+			plane->setTexture(reinterpret_cast<WpGuiMaterialBase *>(th->m_nodeB));
+			inner->m_prevActive = 0;
+		}
+		Quat curQ(headRot->getUpper3x3());
+		float rx = g_headRotPresets[*activeFace][0];
+		float ry = g_headRotPresets[*activeFace][1];
+		float rz = g_headRotPresets[*activeFace][2];
+		Quat targetQ = Quat::rotationZ(rz) * Quat::rotationY(ry) * Quat::rotationX(rx);
+		Quat blended = slerp(0.2f, curQ, targetQ);
+		if (fabsf(dot(targetQ, blended)) >= 0.9997f)
+			inner->m_resetFlag = 0;
+		*headRot = Matrix4(Matrix3(blended), Vector3(0.0f));
+		*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
+		*lastSpinAngle = *spinAngle;
+		*spinAngle = 0.0f;
+		if (*turnSoundPending != 0) {
+			const char *se = (*prevFace == *activeFace) ? "S_drag_return" : "S_drag_turn";
+			g_guiAudioEngine->play(se, &g_guiHeadSoundHandle, 1.0f);
+			*prevFace = *activeFace;
+			*turnSoundPending = 0;
+		}
+		*flickActive = 0;
+		lastTouch[0] = -1.0f;
+		lastTouch[1] = -1.0f;
+	}
+
+	if (hwRaw[0x5C] != 0) {
+		*zoomVel = 0.0f;
+		float newScale = *zoomScale + (*reinterpret_cast<float *>(hwRaw + 0x60) * 0.0001f);
+		if (newScale < 0.5f)
+			newScale = 0.5f;
+		else if (newScale > 1.5f)
+			newScale = 1.5f;
+		*zoomScale = newScale;
+		if (*lastZoomSound - newScale > 0.1f) {
+			*lastZoomSound = newScale;
+			if (g_guiFrameCount - *lastZoomFrame > 15u) {
+				*lastZoomFrame = g_guiFrameCount;
+				g_guiAudioEngine->play("S_pinch_out", &g_guiHeadSoundHandle, 1.0f);
+				*pinchPlayed = 1;
+			}
+		} else if (*lastZoomSound - newScale < -0.1f) {
+			*lastZoomSound = newScale;
+			if (g_guiFrameCount - *lastZoomFrame > 15u) {
+				*lastZoomFrame = g_guiFrameCount;
+				g_guiAudioEngine->play("S_pinch_in", &g_guiHeadSoundHandle, 1.0f);
+				*pinchPlayed = 1;
+			}
+		}
+	} else {
+		float vel = (*zoomVel + (1.0f - *zoomScale) * 0.01f) * 0.97f;
+		*zoomVel = vel;
+		*zoomScale += vel;
+		if (*pinchPlayed != 0) {
+			g_guiAudioEngine->play("S_pinch_react", &g_guiHeadSoundHandle, 1.0f);
+			*pinchPlayed = 0;
+		}
+		*lastZoomSound = *zoomScale;
+		*lastZoomFrame = g_guiFrameCount - 15u;
+	}
+
+	if (*zoomScale != 1.0f) {
+		float s = *zoomScale;
+		Matrix4 scaleMat = Matrix4::scale(Vector3(s, s, s));
+		Matrix4 *ctrlMat = reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88);
+		*ctrlMat = (*ctrlMat) * scaleMat;
+	}
+	*reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(inner->m_panel.m_node) + 0x11C) = 2;
 }
