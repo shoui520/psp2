@@ -194,3 +194,83 @@ struct CSurvivalBall : public CSurvivalTask {
 	uint8_t m_scored;
 	const char *m_boundSeName;
 };
+
+struct WpQuadDrawState;
+struct CSurvivalStarShaderSrc {
+	uint8_t m_header[0x44];
+	float m_color[4];
+};
+
+struct CSurvivalScorePopup : public CSurvivalTask {
+	CSurvivalScorePopup(WpMenuDigitBank *digitBank, int kind, int points,
+			    float posX, float posY);
+	virtual ~CSurvivalScorePopup() {}
+	virtual void drawMain() {}
+	virtual void drawPassB(int pass);
+	virtual void update(float dt);
+
+	WpMenuDigitBank *m_digitBank;
+	float m_posX;
+	float m_posY;
+	int m_kind;
+	int m_points;
+	float m_timer;
+	std::string m_label;
+};
+
+struct CSurvivalStar : public CSurvivalTask {
+	virtual ~CSurvivalStar()
+	{
+		if (m_mainPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_mainPose);
+			m_seq->m_lightMain.remove_instance(m_mainPose);
+			WpModelPose::release(m_mainPose);
+			m_mainPose = NULL;
+		}
+		if (m_shadowPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_shadowPose);
+			WpModelPose::release(m_shadowPose);
+			m_shadowPose = NULL;
+		}
+		if (m_wallShadowPose != NULL) {
+			m_seq->m_renderSys.remove_instance(m_wallShadowPose);
+			WpModelPose::release(m_wallShadowPose);
+			m_wallShadowPose = NULL;
+		}
+	}
+	virtual void onAdded();
+	virtual void drawMain();
+	virtual void drawPassA(int pass);
+	virtual void update(float dt);
+
+	CSurvivalSeq *m_seq;
+	CSurvivalTargetRect *m_target;
+	uint32_t m_isGold;
+	WpModelPose *m_mainPose;
+	WpModelPose *m_shadowPose;
+	WpModelPose *m_wallShadowPose;
+	float32x4_t m_basis[3];
+	float32x4_t m_pos;
+	float m_scale;
+	uint8_t m_visible;
+	uint32_t m_state;
+	float m_timer;
+	CSurvivalStarShaderSrc *m_shaderSrc;
+	WpShaderParams m_shaderParamsA;
+	WpShaderParams m_shaderParamsB;
+};
+
+struct CSurvivalNarrationTask : public CSurvivalTask {
+	virtual ~CSurvivalNarrationTask();
+	virtual void drawMain() {}
+	virtual void drawPassB(int pass);
+	virtual void update(float dt);
+
+	uint32_t m_reserved;
+	float m_timer;
+	WpQuadDrawState *m_quad;
+	int m_kind;
+	float m_delay;
+	unsigned int m_narrationId;
+	uint8_t m_force;
+};

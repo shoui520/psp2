@@ -1128,14 +1128,3 @@ __attribute__((noinline)) void WpQuadDrawState::render(GxmCmdBuffer *buffer)
 		wpModelPoseApplyWorldMatrices(item->m_pose, NULL);
 	}
 }
-
-struct WpQuadHolder {
-	uint8_t m_head[0x10];
-	WpQuadDrawState *m_quad;
-};
-
-void wpQuadRenderIfPresent(WpQuadHolder *holder, GxmCmdBuffer *buffer)
-{
-	if (holder->m_quad != NULL)
-		holder->m_quad->render(buffer);
-}

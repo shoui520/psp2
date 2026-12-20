@@ -551,6 +551,311 @@ extern void wpCharaDrawShadowPlane(GxmCmdBuffer *cmd, WpModelPose *pose,
 				   const float *lightPos, const float *plane, uint32_t color);
 extern void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
 				 const float32x4_t &pos);
+extern void wpCharaDrawStarShadow(GxmCmdBuffer *cmd, WpShaderParams *shaderParams,
+				  const float *plane, const float32x4_t *pos,
+				  float nearDist, float farDist, float yaw,
+				  const float *lightPos, const void *viewProj,
+				  const float *colorOffset);
+extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
+				float x, float y, float scale, uint64_t value, int color);
+extern int wpCharaPlayNarrationForce(int id);
+extern int wpCharaPlayNarration(int id, unsigned char flag);
+extern int wpCharaSndSysIsCurrentPlaying();
+
+extern "C" {
+void _ZN15WpQuadDrawState6updateEf(WpQuadDrawState *self, float dt);
+void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(WpQuadDrawState *self, GxmCmdBuffer *cmd);
+void _ZN15WpQuadDrawStateD1Ev(WpQuadDrawState *self);
+}
+
+static inline void wpQuadDrawStateDelete(WpQuadDrawState *quad)
+{
+	_ZN15WpQuadDrawStateD1Ev(quad);
+	operator delete(quad);
+}
+
+struct WpQuadDrawStateHeader {
+	uint8_t m_opaque[0x58];
+	uint8_t m_finished;
+};
+
+/* 0x81020054 */
+CSurvivalScorePopup::CSurvivalScorePopup(WpMenuDigitBank *digitBank, int kind, int points,
+					 float posX, float posY)
+	: m_digitBank(digitBank)
+	, m_posX(posX)
+	, m_posY(posY)
+	, m_kind(kind)
+	, m_points(points)
+	, m_timer(0.0f)
+{
+	char buf[16];
+	sprintf(buf, "%d", points);
+	m_label = buf;
+}
+
+/* 0x81020bea */
+void CSurvivalScorePopup::update(float dt)
+{
+	float speed = (m_kind == 0) ? 0.6f : 0.2f;
+	float life = (m_kind == 0) ? 0.5f : 1.0f;
+	m_timer += dt;
+	if (m_timer >= life)
+		m_flags &= ~6u;
+	m_posY += speed * dt;
+}
+
+/* 0x81020c50 */
+void CSurvivalScorePopup::drawPassB(int pass)
+{
+	if (m_digitBank != NULL) {
+		GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(pass);
+		float px = static_cast<float>(wpNdcXToPixel(m_posX));
+		float py = static_cast<float>(wpNdcYToPixel(m_posY));
+		wpMenuDigitBankDraw(m_digitBank, cmd, m_kind, 5, px, py, 1.0f,
+				    static_cast<uint64_t>(static_cast<int64_t>(m_points)), -1);
+	}
+}
+
+/* 0x81020de2 */
+void CSurvivalStar::onAdded()
+{
+	m_seq->m_lightMain.add_instance(m_mainPose);
+	m_seq->m_renderSys.add_instance(m_mainPose);
+	if (m_shadowPose != NULL) {
+		m_seq->m_renderSys.add_instance(m_shadowPose);
+		m_shadowPose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_shaderParamsA);
+	}
+	if (m_wallShadowPose != NULL) {
+		m_seq->m_renderSys.add_instance(m_wallShadowPose);
+		m_wallShadowPose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_shaderParamsB);
+	}
+	m_shaderParamsA.setFragmentVector(6, m_shaderSrc->m_color);
+	m_shaderParamsB.setFragmentVector(6, m_shaderSrc->m_color);
+}
+
+/* 0x81020e50 */
+void CSurvivalStar::update(float dt)
+{
+	m_timer += dt;
+	const uint8_t *viewPtr = reinterpret_cast<const uint8_t *>(m_seq->m_renderTarget);
+	float yaw = 0.0f;
+	if (viewPtr != NULL)
+		yaw = *reinterpret_cast<const float *>(viewPtr + 0xC8);
+	float sinYaw = sinf(yaw);
+	float cosYaw = cosf(yaw);
+	float32x4_t starAxisX = { cosYaw, 0.0f, -sinYaw, 0.0f };
+	float32x4_t starAxisY = { 0.0f, 1.0f, 0.0f, 0.0f };
+	float32x4_t starAxisZ = { sinYaw, 0.0f, cosYaw, 0.0f };
+	float32x4_t scaleVec = vdupq_n_f32(m_scale);
+	m_basis[0] = vmulq_f32(starAxisX, scaleVec);
+	m_basis[1] = vmulq_f32(starAxisY, scaleVec);
+	m_basis[2] = vmulq_f32(starAxisZ, scaleVec);
+
+	if (m_state == 2) {
+		if (m_timer > 0.3f)
+			m_flags &= ~6u;
+		float ratio = m_timer / 0.3f;
+		m_scale = (1.0f - ratio) + ratio * 3.0f;
+	} else if (m_state == 1) {
+		if (m_timer > 2.0f)
+			m_flags &= ~6u;
+		m_visible = (fmodf(m_timer, 0.125f) > 0.0625f) ? 1 : 0;
+	} else {
+		if (m_timer > 10.0f || m_target->m_state == 0) {
+			m_state = 1;
+			m_timer = 0.0f;
+			m_visible = 1;
+		}
+	}
+
+	if (m_state >= 2)
+		return;
+
+	if (m_target->m_state == 1) {
+		float px = vgetq_lane_f32(m_pos, 0);
+		float py = vgetq_lane_f32(m_pos, 1);
+		float dx = fabsf(px - m_target->m_x);
+		float dy = fabsf(py - m_target->m_y);
+		float hw = m_target->m_w * 0.5f;
+		float hh = m_target->m_h * 0.5f;
+		bool hit;
+		if (dx < hw) {
+			hit = dy < hh + 10.0f;
+		} else if (dy < hh) {
+			hit = dx < hw + 10.0f;
+		} else {
+			float ex = dx - hw;
+			float ey = dy - hh;
+			hit = (ex * ex + ey * ey) < 100.0f;
+		}
+		if (hit) {
+			m_state = 2;
+			m_timer = 0.0f;
+			m_visible = 1;
+			int pts = (m_isGold != 0) ? 20 : 10;
+			const char *se = (m_isGold != 0) ? "BB_GSTAR_GET" : "BB_SSTAR_GET";
+			wpCharaAddScorePopup(m_seq, pts, se, 0, m_pos);
+		}
+	}
+}
+
+/* 0x8102120a */
+void CSurvivalStar::drawMain()
+{
+	if (m_mainPose == NULL)
+		return;
+	const float32x4_t *src = reinterpret_cast<const float32x4_t *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x368);
+	float32x4_t colX = src[0];
+	float32x4_t colY = src[1];
+	float32x4_t colZ = src[2];
+	float32x4_t outX = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[0]), 0),
+			       colY, vget_low_f32(m_basis[0]), 1),
+		colZ, vget_high_f32(m_basis[0]), 0);
+	float32x4_t outY = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[1]), 0),
+			       colY, vget_low_f32(m_basis[1]), 1),
+		colZ, vget_high_f32(m_basis[1]), 0);
+	float32x4_t outZ = vmlaq_lane_f32(
+		vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[2]), 0),
+			       colY, vget_low_f32(m_basis[2]), 1),
+		colZ, vget_high_f32(m_basis[2]), 0);
+	outX = vsetq_lane_f32(0.0f, outX, 3);
+	outY = vsetq_lane_f32(0.0f, outY, 3);
+	outZ = vsetq_lane_f32(0.0f, outZ, 3);
+	float32x4_t posVec = vsetq_lane_f32(1.0f, m_pos, 3);
+	float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_mainPose->m_transform);
+	dst[0] = outX;
+	dst[1] = outY;
+	dst[2] = outZ;
+	dst[3] = posVec;
+	*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(m_mainPose) + 0x7C) =
+		(m_visible != 0) ? 1u : 0u;
+}
+
+/* 0x810212c2 */
+void CSurvivalStar::drawPassA(int pass)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(pass);
+	float colorOffset[4] = { 0.0f, 0.4f, 0.0f, 0.0f };
+	const WpRenderView *view = reinterpret_cast<const WpRenderView *>(m_seq->m_renderTarget);
+	Point3 targetPt(vgetq_lane_f32(m_pos, 0), vgetq_lane_f32(m_pos, 1),
+			vgetq_lane_f32(m_pos, 2));
+	Vector3 upVec(0.0f, 1.0f, 0.0f);
+	Matrix4 vp = view->getLookAtViewProjection(targetPt, upVec);
+
+	const float32x4_t *src = reinterpret_cast<const float32x4_t *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x368);
+	float32x4_t colX = src[0];
+	float32x4_t colY = src[1];
+	float32x4_t colZ = src[2];
+	float32x4_t outX = vsetq_lane_f32(
+		0.0f,
+		vmlaq_lane_f32(
+			vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[0]), 0),
+				       colY, vget_low_f32(m_basis[0]), 1),
+			colZ, vget_high_f32(m_basis[0]), 0),
+		3);
+	float32x4_t outY = vsetq_lane_f32(
+		0.0f,
+		vmlaq_lane_f32(
+			vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[1]), 0),
+				       colY, vget_low_f32(m_basis[1]), 1),
+			colZ, vget_high_f32(m_basis[1]), 0),
+		3);
+	float32x4_t outZ = vsetq_lane_f32(
+		0.0f,
+		vmlaq_lane_f32(
+			vmlaq_lane_f32(vmulq_lane_f32(colX, vget_low_f32(m_basis[2]), 0),
+				       colY, vget_low_f32(m_basis[2]), 1),
+			colZ, vget_high_f32(m_basis[2]), 0),
+		3);
+	float32x4_t posVec = vsetq_lane_f32(1.0f, m_pos, 3);
+	float yaw = *reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(view) + 0xC0);
+	const float *lightPos = reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x428);
+
+	if (m_shadowPose != NULL) {
+		float plane[4] = { 0.0f, 0.0f, 1.0f, -20.0f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawStarShadow(cmd, &m_shaderParamsA, plane, &m_pos,
+				      10.0f, 80.0f, yaw, lp, &vp, colorOffset);
+		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPose->m_transform);
+		dst[0] = outX;
+		dst[1] = outY;
+		dst[2] = outZ;
+		dst[3] = posVec;
+		*reinterpret_cast<uint32_t *>(
+			reinterpret_cast<uint8_t *>(m_shadowPose) + 0x7C) =
+			(m_visible != 0) ? 1u : 0u;
+	}
+	if (m_wallShadowPose != NULL) {
+		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawStarShadow(cmd, &m_shaderParamsB, plane, &m_pos,
+				      10.0f, 80.0f, yaw, lp, &vp, colorOffset);
+		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_wallShadowPose->m_transform);
+		dst[0] = outX;
+		dst[1] = outY;
+		dst[2] = outZ;
+		dst[3] = posVec;
+		*reinterpret_cast<uint32_t *>(
+			reinterpret_cast<uint8_t *>(m_wallShadowPose) + 0x7C) =
+			(m_visible != 0) ? 1u : 0u;
+	}
+}
+
+/* 0x81021554 / 0x81021586 */
+CSurvivalNarrationTask::~CSurvivalNarrationTask()
+{
+	if (m_quad != NULL) {
+		wpQuadDrawStateDelete(m_quad);
+		m_quad = NULL;
+	}
+}
+
+/* 0x81021686 */
+void CSurvivalNarrationTask::drawPassB(int pass)
+{
+	if (m_quad != NULL)
+		_ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(
+			m_quad, reinterpret_cast<GxmCmdBuffer *>(pass));
+}
+
+/* 0x810215c2 */
+void CSurvivalNarrationTask::update(float dt)
+{
+	if (m_timer < m_delay) {
+		m_timer += dt;
+		if (m_timer >= m_delay) {
+			if (m_kind == 8) {
+				g_charaSndSysStorage.playByName("COM_START", 0);
+				wpCharaPlayNarrationForce(23);
+			} else if (m_narrationId < 36u) {
+				if (m_force != 0)
+					wpCharaPlayNarrationForce(static_cast<int>(m_narrationId));
+				else
+					wpCharaPlayNarration(static_cast<int>(m_narrationId), 0);
+			}
+		}
+	}
+	if (m_quad != NULL) {
+		WpQuadDrawStateHeader *hdr = reinterpret_cast<WpQuadDrawStateHeader *>(m_quad);
+		if (hdr->m_finished != 0) {
+			wpQuadDrawStateDelete(m_quad);
+			m_quad = NULL;
+		} else {
+			_ZN15WpQuadDrawState6updateEf(m_quad, dt);
+		}
+	}
+	if (m_quad == NULL && wpCharaSndSysIsCurrentPlaying() == 0)
+		m_flags &= ~6u;
+}
 
 const float g_survivalBoundWidth = 213.3333f;
 float32x4_t g_survivalGravity = { 0.0f, -240.0f, 0.0f, 0.0f };
