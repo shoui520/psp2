@@ -31,7 +31,7 @@ extern int sndxStreamHasPool(void *streamBuf);
 extern int sndxStreamBindPool(void *streamBuf, unsigned int poolId, int flag);
 extern int sndxStreamPeekRegion(void *streamBuf, int a, int b, int *outHasData);
 extern const void *sndxResourceFindSubDataWithDefault(void *res, unsigned int off, const void *def);
-extern unsigned short sndxVoiceGetPresetFlags(void *res);
+extern int sndxResourceGetRefCount(int handle);
 extern int sndxEngineVoiceStart(void *engineVoice, const void *startParam, unsigned int channels);
 extern int sndxWaveStartMemory(void *voice, const void *data);
 extern unsigned int sndxEngineVoiceGetStatus(void *engineVoice);
@@ -798,7 +798,7 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 					desc.m_extA = (uint32_t)v->m_codecA | 0xFFFF0000u;
 				} else {
 					desc.m_extA = (uint32_t)v->m_codecA |
-						      ((uint32_t)sndxVoiceGetPresetFlags(v->m_resource) << 16);
+						      ((uint32_t)(unsigned short)sndxResourceGetRefCount((int)(uintptr_t)v->m_resource) << 16);
 				}
 				desc.m_extB = v->m_codecB;
 				desc.m_extC = v->m_codecC;

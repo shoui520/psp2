@@ -14,9 +14,9 @@
 #include <vectormath.h>
 #include <wchar.h>
 
-extern void *wpFontEngineInit(void *mem, const void *params);
-
-WpGuiFontProxyBase *g_ultAlloc;
+class BxVFont;
+static BxVFont *bxVFontNewEngine(void *mem, const void *params);
+extern WpGuiFontProxyBase *g_ultAlloc;
 static void *g_ultPoolWorkArea;
 static SceUltWaitingQueueResourcePool g_ultPool;
 
@@ -45,7 +45,7 @@ void *wpUltCreateFontEngine(const void *params)
 {
 	void *mem = wpUltAllocA(0x340);
 	if (mem != NULL)
-		return wpFontEngineInit(mem, params);
+		return bxVFontNewEngine(mem, params);
 	return NULL;
 }
 
@@ -726,7 +726,7 @@ __attribute__((noinline)) int bxVFontNextPow2(int value)
 	return mask + 1;
 }
 
-extern void *bxVFontAllocTex(size_t size);
+#define bxVFontAllocTex wpGuiAllocGfxObj
 extern void *bxVFontTexData(void *tex);
 
 struct BxVFontPvfGlyphNode : public BxVFontObjectBase {
@@ -1282,4 +1282,10 @@ static BxVFontFace *bxVFontNewBmpFace(void *mem, int index, void *texture, const
 static BxVFontText *bxVFontNewText(void *mem, BxVFont *font)
 {
 	return new (mem) BxVFontText(font);
+}
+
+static BxVFont *bxVFontNewEngine(void *mem, const void *params)
+{
+	return new (mem) BxVFont(
+		static_cast<ScePvf_t_initRec *>(const_cast<void *>(params)));
 }

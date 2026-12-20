@@ -1552,12 +1552,12 @@ unsigned int sndxResourceCollectRegions(const SxdResourceSectionTable *resource,
 	return 0;
 }
 
-/* 0x810979f0 */
-int sndxResourceFindSubData(const SxdResourceSectionTable *resource, int offset, int fallback)
+/* 0x810979e2 */
+int sndxResourceFindSubData(const SxdResourceSectionTable *resource, const void *ptr)
 {
-	if (offset != 0)
-		return (int)(uintptr_t)(resource->m_base + offset);
-	return fallback;
+	if (ptr != NULL)
+		return (int)((uintptr_t)ptr - (uintptr_t)resource->m_base);
+	return 0;
 }
 
 typedef struct SndxResourceHandleNode {
@@ -1614,4 +1614,52 @@ const void *sndxResourceGetBussFxSection(const SxdResourceSectionTable *resource
 	if (resource != NULL)
 		return (const uint8_t *)&resource->m_bsfx + 8;
 	return NULL;
+}
+
+/* 0x81099382 */
+int sndxResourceGetRefCount(int handle)
+{
+	SndxResource *res = NULL;
+	int ret;
+	int lockWord;
+	unsigned int cur;
+	int ref;
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref + 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	ret = sndxResourceLookupAndLock(handle, 0, NULL, &res);
+	if (ret >= 0) {
+		ret = (int)res->m_refCount;
+		do {
+			lockWord = res->m_lockWord;
+			do {
+				cur = __ldrex((unsigned int *)&res->m_lockWord);
+			} while (cur == (unsigned int)lockWord &&
+				 __strex(((unsigned int)lockWord & 0x80000000u) |
+						 (((unsigned int)lockWord & 0x7FFFFFFFu) - 1u),
+					 (unsigned int *)&res->m_lockWord) != 0);
+		} while (cur != (unsigned int)lockWord);
+	}
+
+	do {
+		ref = g_sndxApiCounter;
+		if (ref < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)ref &&
+			 __strex((unsigned int)(ref - 1),
+				 (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)ref);
+
+	return ret;
 }

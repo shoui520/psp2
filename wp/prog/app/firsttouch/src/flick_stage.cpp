@@ -21,13 +21,7 @@ extern int wpCharaTextureSetMagFilterSafe(void *texture, int filter);
 extern int wpCharaTextureSetUAddrModeSafe(void *texture, int mode);
 extern int wpCharaTextureSetVAddrModeSafe(void *texture, int mode);
 
-extern void *wpGetCachedShaderProgram(void *ctx, void *map, const void *archive, unsigned int id);
-extern unsigned int *wpGetCachedShaderEntry(void *ctx, void *map, const void *archive, unsigned int id);
 extern unsigned int wpGetProgramRegIndex(unsigned int prog, const char *name);
-extern int wpGxmCreateVertexProgram(unsigned int prog, const void *attrs, unsigned int attrCount,
-				    const void *streams, unsigned int streamCount, void **out);
-extern int wpGxmCreateFragmentProgram(unsigned int prog, int loadFlags, int blendMode,
-				      const void *blendInfo, const void *vp, void **out);
 
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
@@ -189,31 +183,38 @@ void wpFlickStageInit(uint8_t lowRes)
 
 	for (int pass = 0; pass < 2; pass++) {
 		unsigned int id = blurIds[pass];
-		wpGetCachedShaderProgram(ctx, ctx->m_vpCache, ctx->m_vpArchive, id);
-		wpGetCachedShaderProgram(ctx, ctx->m_fpCache, ctx->m_fpArchive, id);
-		unsigned int *vpEntry = wpGetCachedShaderEntry(ctx, ctx->m_vpCache, ctx->m_vpArchive, id);
-		unsigned int *fpEntry = wpGetCachedShaderEntry(ctx, ctx->m_fpCache, ctx->m_fpArchive, id);
+		WpShaderContext *sctx = reinterpret_cast<WpShaderContext *>(ctx);
+		WpShaderCache *vpCache = static_cast<WpShaderCache *>(ctx->m_vpCache);
+		WpShaderCache *fpCache = static_cast<WpShaderCache *>(ctx->m_fpCache);
+		const WpShaderArchive *vpArch = static_cast<const WpShaderArchive *>(ctx->m_vpArchive);
+		const WpShaderArchive *fpArch = static_cast<const WpShaderArchive *>(ctx->m_fpArchive);
+		wpGetCachedShaderProgram(sctx, vpCache, vpArch, id);
+		wpGetCachedShaderProgram(sctx, fpCache, fpArch, id);
+		WpShaderCacheEntry *vpEntry = wpGetCachedShaderEntry(sctx, vpCache, vpArch, id);
+		WpShaderCacheEntry *fpEntry = wpGetCachedShaderEntry(sctx, fpCache, fpArch, id);
 
-		SceGxmVertexAttributeLocal attrs[2];
+		SceGxmVertexAttribute attrs[2];
 		attrs[0].streamIndex = 0;
 		attrs[0].offset = 0;
 		attrs[0].format = 9;
 		attrs[0].componentCount = 3;
-		attrs[0].regIndex = static_cast<uint16_t>(wpGetProgramRegIndex(*vpEntry, "aPosition"));
+		attrs[0].regIndex = static_cast<uint16_t>(wpGetProgramRegIndex(vpEntry->m_id, "aPosition"));
 
 		attrs[1].streamIndex = 0;
 		attrs[1].offset = 28;
 		attrs[1].format = 9;
 		attrs[1].componentCount = 3;
-		attrs[1].regIndex = static_cast<uint16_t>(wpGetProgramRegIndex(*vpEntry, "aTexcoord"));
+		attrs[1].regIndex = static_cast<uint16_t>(wpGetProgramRegIndex(vpEntry->m_id, "aTexcoord"));
 
-		SceGxmVertexStreamLocal stream;
+		SceGxmVertexStream stream;
 		stream.stride = 36;
 		stream.indexSource = 0;
 
-		wpGxmCreateVertexProgram(*vpEntry, attrs, 2u, &stream, 1u, blurVps[pass]);
+		wpGxmCreateVertexProgram(vpEntry->m_id, attrs, 2u, &stream, 1u,
+					 reinterpret_cast<SceGxmVertexProgram **>(blurVps[pass]));
 		int loadFlags = static_cast<int>(wpCharaTextureLoadFlags());
-		wpGxmCreateFragmentProgram(*fpEntry, loadFlags, 0, NULL, NULL, blurFps[pass]);
+		wpGxmCreateFragmentProgram(fpEntry->m_id, loadFlags, 0, NULL, NULL,
+					   reinterpret_cast<SceGxmFragmentProgram **>(blurFps[pass]));
 	}
 
 	g_flickStageObj->m_position.x = 0.0f;

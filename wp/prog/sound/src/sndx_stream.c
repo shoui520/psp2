@@ -1624,7 +1624,9 @@ typedef struct SndxStreamHandleExt {
 	uint32_t m_regionOff;         /* 0x60 */
 	void *m_sections;             /* 0x64 */
 	uint8_t m_sectionCount;       /* 0x68 */
-	uint8_t m_sectionPad[0x78 - 0x69];
+	uint8_t m_sectionReadIdx;     /* 0x69 */
+	uint8_t m_sectionWriteIdx;    /* 0x6A */
+	uint8_t m_sectionPad[0x78 - 0x6B];
 	int m_ioState;                /* 0x78 */
 	const char *m_curPath;        /* 0x7C */
 } SndxStreamHandleExt;
@@ -2057,4 +2059,111 @@ int sndxStreamMidiPeek(void *streamPtr, void *dstPtr, unsigned int size)
 	}
 	sndxSpinUnlockU32(&stream->m_lock);
 	return (int)total;
+}
+
+/* 0x8109ac3c */
+int sndxStreamConfigure(void *streamPtr, unsigned int align, unsigned int unitSize)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	unsigned int i;
+	uint32_t totalSize = 0;
+
+	if (stream == NULL)
+		return -7;
+	stream->m_align = align;
+	stream->m_unitSize = unitSize;
+	for (i = 0; i < stream->m_segCount; ++i) {
+		SndxStreamSegment *seg = &stream->m_segs[i];
+		uint32_t rawOff = seg->m_offset;
+		uint32_t alignedOff = ((rawOff + align - 1u) / align) * align;
+		uint32_t alignedSize = (((seg->m_curSize + rawOff) - alignedOff) / unitSize) * unitSize;
+		seg->m_offset = alignedOff;
+		seg->m_curSize = alignedSize;
+		totalSize += alignedSize;
+	}
+	stream->m_totalSize = totalSize;
+	stream->m_halfTotal = totalSize >> 1;
+	return 0;
+}
+
+/* 0x8109acb6 */
+int sndxStreamSetCrypto(void *streamPtr, uint32_t unused, uint64_t key, uint32_t paramA,
+			uint32_t paramB)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	(void)unused;
+	if (stream == NULL)
+		return -7;
+	stream->m_meta28[0] = (uint32_t)key;
+	stream->m_meta28[1] = (uint32_t)(key >> 32);
+	stream->m_meta28[2] = paramA;
+	stream->m_meta28[3] = paramB;
+	return 0;
+}
+
+/* 0x8109addc */
+static int sndxStreamPushSection(SndxStreamHandleExt *stream, const SndxStreamSection *req)
+{
+	uint8_t count = stream->m_sectionCount;
+	uint32_t maxSections = ((SndxStreamAdvCtx *)g_sndxStreamCtx)->m_maxSections;
+	SndxStreamSection *dst;
+
+	if (maxSections <= count)
+		return -4;
+	if (req->m_size == 0)
+		return 0;
+	dst = (SndxStreamSection *)stream->m_sections + stream->m_sectionWriteIdx;
+	dst->m_kind = req->m_kind;
+	dst->m_loopCount = req->m_loopCount;
+	if (req->m_kind == 0) {
+		dst->m_path = req->m_path;
+	} else if (req->m_kind == 1) {
+		dst->m_path = req->m_path;
+		dst->m_offset = req->m_offset;
+	} else {
+		return -7;
+	}
+	dst->m_size = req->m_size;
+	dst->m_paramA = req->m_paramA;
+	dst->m_paramB = req->m_paramB;
+	stream->m_sectionWriteIdx = (uint8_t)((stream->m_sectionWriteIdx + 1u) % maxSections);
+	stream->m_sectionCount = (uint8_t)(count + 1u);
+	sndxStreamAdvance(stream);
+	return 0;
+}
+
+/* 0x8109ae9a */
+int sndxStreamPushFileSection(void *streamPtr, const char *path, uint64_t fileOff,
+			      uint32_t fileSize, uint8_t flag, uint32_t sampleOff,
+			      uint32_t sampleCount)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	SndxStreamSection req;
+	int ret;
+
+	if (stream == NULL)
+		return -7;
+	req.m_kind = 1;
+	req.m_loopCount = flag;
+	req.m_path = path;
+	req.m_offset = fileOff;
+	req.m_size = fileSize;
+	req.m_paramA = sampleOff;
+	req.m_paramB = sampleCount;
+	sndxSpinLockU32(&stream->m_lock);
+	ret = sndxStreamPushSection(stream, &req);
+	sndxSpinUnlockU32(&stream->m_lock);
+	return ret;
+}
+
+/* 0x8109af68 */
+int sndxStreamMarkReady(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	if (stream == NULL)
+		return -7;
+	stream->m_eof = 1;
+	return 0;
 }

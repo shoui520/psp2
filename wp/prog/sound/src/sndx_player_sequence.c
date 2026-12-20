@@ -17,10 +17,10 @@ extern int sndxLogPrintf(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, ...);
 extern int sndxInstanceNotify(unsigned int ownerId, unsigned int event,
 			      int paramA, int paramB, const void *payload);
-extern int sndxFormatIntArray(void *out, unsigned int value, unsigned int count);
+extern void sndxStrCopyN(char *dst, unsigned int size, const char *src);
 extern int sceSndxSetGlobalVariable(unsigned int index, int value);
 extern const void *sndxResourceGetSeq(const void *resource, unsigned int index);
-extern void *sndxResourceResolveOffset(void *resource, const void *ptr);
+extern int sndxResourceFindSubData(void *resource, const void *ptr);
 extern const void *sndxResourceFindSubDataWithDefault(void *res, unsigned int off, const void *def);
 extern void sndxResourceLock(void *resource);
 extern void sndxResourceUnlock(void *resource);
@@ -367,8 +367,8 @@ int sndxSeqLoopEnd(SndxSeqVoice *seq)
 		if (frame->m_callbackData != NULL) {
 			unsigned int buf[(frame->m_iterCount + 8u) & ~7u];
 			int curCount;
-			sndxFormatIntArray(buf, frame->m_iterCount + 1u,
-					   (unsigned int)frame->m_callbackData);
+			sndxStrCopyN((char *)buf, frame->m_iterCount + 1u,
+				     (const char *)frame->m_callbackData);
 			curCount = frame->m_loopCount;
 			frame->m_loopCount = curCount + 1;
 			if (sndxInstanceNotify(seq->m_instance->m_ownerId, 36u, curCount, 0, buf) == 0) {
@@ -483,8 +483,8 @@ int sndxSeqDriverSetup(SndxSeqVoice *seq, const SndxSeqSetupParam *param)
 		}
 		if (hdr->m_eventOffset != 0)
 			eventPtr = (const unsigned char *)&hdr->m_eventOffset + hdr->m_eventOffset;
-		seq->m_eventDataOff = (unsigned int)sndxResourceResolveOffset(seq->m_resource,
-									      eventPtr);
+		seq->m_eventDataOff = (unsigned int)sndxResourceFindSubData(seq->m_resource,
+									   eventPtr);
 		seq->m_eventSize = hdr->m_eventSize;
 		seq->m_eventOffset = 0;
 		seq->m_eventBase = NULL;
