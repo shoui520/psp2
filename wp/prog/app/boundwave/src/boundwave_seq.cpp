@@ -59,11 +59,6 @@ extern void wpCharaReleaseVoiceRes(int channel, int arg);
 extern int wpCharaSndSysPlayVoice(SndSys *sys, int id, int group, int loop);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaDrawOverlayMask(GxmCmdBuffer *cmd, unsigned int color);
-extern void wpCharaSetLightMatrix(RenderLightSystem *light, const void *vecA, const void *vecB);
-extern void wpCharaSetLightColors(RenderLightSystem *light, const void *vecA, const void *vecB,
-				  const void *vecC);
-extern void wpCharaSetLightPos(RenderLightSystem *light, const void *pos, const void *dir,
-			       float inner, float outer);
 extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
 extern int wpCharaSetupCausticShadow(GxmCmdBuffer *cmd,
 				     sce::Vectormath::Simd::Aos::Matrix4 *outWorld,
@@ -241,13 +236,13 @@ CBoundWaveSeq::CBoundWaveSeq()
 	float32x4_t pos = { 0.0f, 10000.0f, 0.0f, 0.0f };
 	float32x4_t posCol = { 2.0f, 2.0f, 2.0f, 0.0f };
 
-	wpCharaSetLightMatrix(&m_lightMain, &dir, &amb);
-	wpCharaSetLightColors(&m_lightMain, &dir, &colB, &colC);
-	wpCharaSetLightPos(&m_lightMain, &pos, &posCol, 500.0f, 50.0f);
+	m_lightMain.source().setPrimary(dir, amb);
+	m_lightMain.source().setSecondary(dir, colB, colC);
+	m_lightMain.source().setPosition(pos, posCol, 500.0f, 50.0f);
 
-	wpCharaSetLightMatrix(&m_lightSub, &dir, &amb);
-	wpCharaSetLightColors(&m_lightSub, &dir, &colB, &colC);
-	wpCharaSetLightPos(&m_lightSub, &pos, &posCol, 500.0f, 50.0f);
+	m_lightSub.source().setPrimary(dir, amb);
+	m_lightSub.source().setSecondary(dir, colB, colC);
+	m_lightSub.source().setPosition(pos, posCol, 500.0f, 50.0f);
 	(void)colA;
 }
 

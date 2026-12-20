@@ -1734,8 +1734,75 @@ extern void wpGuiBindShaderState(void *ctx, int flags);
 extern void *wpGuiBindShaderProgram(void *ctx, int flags);
 extern void wpGuiBindFragmentTexture(void *ctx, unsigned int index, void *tex);
 extern const void *wpGuiGetShaderParam(void *program, int index);
-extern void wpGuiBillboardCalc(void *node, const void *camPos, int mode);
 extern void wpGuiDrawableReadMesh(WpGuiVtxBuildDesc *desc, void *stream, void *node, float32x4_t *outColor);
+
+static inline float32x4_t wpGuiVec3Cross(float32x4_t a, float32x4_t b)
+{
+	float ax = vgetq_lane_f32(a, 0), ay = vgetq_lane_f32(a, 1), az = vgetq_lane_f32(a, 2);
+	float bx = vgetq_lane_f32(b, 0), by = vgetq_lane_f32(b, 1), bz = vgetq_lane_f32(b, 2);
+	float32x4_t r = vdupq_n_f32(0.0f);
+	r = vsetq_lane_f32(ay * bz - az * by, r, 0);
+	r = vsetq_lane_f32(az * bx - ax * bz, r, 1);
+	r = vsetq_lane_f32(ax * by - ay * bx, r, 2);
+	return r;
+}
+
+static inline float wpGuiVec3Dot(float32x4_t a, float32x4_t b)
+{
+	return vgetq_lane_f32(a, 0) * vgetq_lane_f32(b, 0) +
+	       vgetq_lane_f32(a, 1) * vgetq_lane_f32(b, 1) +
+	       vgetq_lane_f32(a, 2) * vgetq_lane_f32(b, 2);
+}
+
+static inline float32x4_t wpGuiVec3Normalize(float32x4_t v)
+{
+	float lenSq = wpGuiVec3Dot(v, v);
+	float32x4_t invLen = vdupq_n_f32(1.0f / sqrtf(lenSq));
+	return vmulq_f32(v, invLen);
+}
+
+/* 0x8112852a */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Matrix3 wpGuiBillboardCalc(void *node, const void *camPos, int mode)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const uint8_t *nb = static_cast<const uint8_t *>(node);
+	const uint8_t *cb = static_cast<const uint8_t *>(camPos);
+	const uint8_t *matDesc = *reinterpret_cast<const uint8_t *const *>(nb + 0x414);
+	uint16_t matFlags = *reinterpret_cast<const uint16_t *>(matDesc + 4);
+	float32x4_t nodeCol0 = *reinterpret_cast<const float32x4_t *>(nb + 0x08);
+	float32x4_t nodeCol1 = *reinterpret_cast<const float32x4_t *>(nb + 0x18);
+	float32x4_t nodeCol2 = *reinterpret_cast<const float32x4_t *>(nb + 0x28);
+
+	if ((matFlags & 0x200u) == 0u) {
+		float32x4_t camZ = *reinterpret_cast<const float32x4_t *>(cb + 0x20);
+		float32x4_t right = wpGuiVec3Normalize(wpGuiVec3Cross(nodeCol1, camZ));
+		float32x4_t fwd = wpGuiVec3Cross(right, nodeCol1);
+		return Matrix3(Vector3(right), Vector3(nodeCol1), Vector3(fwd));
+	}
+
+	if (mode != 0) {
+		const uint8_t *owner = *reinterpret_cast<const uint8_t *const *>(nb + 0x27C);
+		uint16_t boneIdx = *reinterpret_cast<const uint16_t *>(nb + 0x268);
+		const uint8_t *boneTbl = *reinterpret_cast<const uint8_t *const *>(owner + 0x174);
+		uint16_t boneFlags = *reinterpret_cast<const uint16_t *>(boneTbl + boneIdx * 6u + 4u);
+		if ((boneFlags & 1u) != 0u) {
+			float32x4_t camZ = wpGuiVec3Normalize(*reinterpret_cast<const float32x4_t *>(cb + 0x20));
+			float32x4_t nodeZ = wpGuiVec3Normalize(nodeCol2);
+			Quat rot = Quat::rotation(Vector3(nodeZ), Vector3(camZ));
+			Matrix3 rotMat(rot);
+			Matrix3 basis = Matrix3(Vector3(nodeCol0), Vector3(nodeCol1), Vector3(nodeCol2));
+			return rotMat * basis;
+		}
+	}
+
+	float lenSq = wpGuiVec3Dot(nodeCol0, nodeCol0);
+	float scale = (lenSq > 0.0f) ? sqrtf(lenSq) : 0.0f;
+	float32x4_t scaledX = vmulq_n_f32(*reinterpret_cast<const float32x4_t *>(cb + 0x00), scale);
+	float32x4_t scaledY = vmulq_n_f32(*reinterpret_cast<const float32x4_t *>(cb + 0x10), scale);
+	float32x4_t scaledZ = vmulq_n_f32(*reinterpret_cast<const float32x4_t *>(cb + 0x20), scale);
+	return Matrix3(Vector3(scaledX), Vector3(scaledY), Vector3(scaledZ));
+}
 
 /* 0x811387d8 */
 __attribute__((noinline)) void wpGuiVertexDescFreeBufs(WpGuiVtxBuildDesc *desc)
@@ -2345,12 +2412,15 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 			sceGxmSetVertexUniformBuffer(gxmCtx, 0u, skinBuf);
 		} else if ((m_vtxCur->m_flags & 0x600u) != 0u) {
 			const uint8_t *camNode = *reinterpret_cast<const uint8_t *const *>(camBytes + 0x100);
-			wpGuiBillboardCalc(this, camNode + 8, 1);
+			sce::Vectormath::Simd::Aos::Matrix3 bb = wpGuiBillboardCalc(this, camNode + 8, 1);
 			float worldCopy[16];
-			memcpy(worldCopy, &m_worldMatrix, sizeof(worldCopy));
-			worldCopy[3] = 0.0f;
-			worldCopy[7] = 0.0f;
-			worldCopy[11] = 0.0f;
+			const float *bbCols = reinterpret_cast<const float *>(&bb);
+			worldCopy[0] = bbCols[0]; worldCopy[1] = bbCols[1]; worldCopy[2] = bbCols[2]; worldCopy[3] = 0.0f;
+			worldCopy[4] = bbCols[4]; worldCopy[5] = bbCols[5]; worldCopy[6] = bbCols[6]; worldCopy[7] = 0.0f;
+			worldCopy[8] = bbCols[8]; worldCopy[9] = bbCols[9]; worldCopy[10] = bbCols[10]; worldCopy[11] = 0.0f;
+			worldCopy[12] = m_worldMatrix.m_col[3][0];
+			worldCopy[13] = m_worldMatrix.m_col[3][1];
+			worldCopy[14] = m_worldMatrix.m_col[3][2];
 			worldCopy[15] = 1.0f;
 			sceGxmSetUniformDataF(uniformBuf, static_cast<const SceGxmProgramParameter *>(wpGuiGetProgramParam(vsDesc, 1)), 0, 16u,
 					      worldCopy);
@@ -3426,6 +3496,58 @@ int wpGuiTexLoadFile(WpGuiTexture *tex, const char *name, WpGuiTexLoader *loader
 	}
 	sceGxmTextureSetMipFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_MIP_FILTER_ENABLED);
 	return (tex->m_data != NULL) ? 0 : -1;
+}
+
+/* 0x81137a12 */
+__attribute__((noinline))
+int wpGuiTexObjInitCore(WpGuiTexture *tex, const char *name,
+			const void *gxtData, WpMemAllocator *alloc)
+{
+	WpGuiTexCacheEntry *entry = static_cast<WpGuiTexCacheEntry *>(
+		bxVFontPoolAllocRaw(sizeof(WpGuiTexCacheEntry), g_guiLibAllocator));
+	if (entry != NULL) {
+		if (name != NULL) {
+			size_t len = strlen(name);
+			char *nameCopy = static_cast<char *>(g_guiLibAllocator->allocate(len + 1));
+			strcpy(nameCopy, name);
+			entry->m_name = nameCopy;
+			unsigned int bucket = wpGuiHashString(nameCopy) & 0x1Fu;
+			entry->m_next = g_guiTexCacheBuckets[bucket];
+			g_guiTexCacheBuckets[bucket] = entry;
+			if (entry->m_next != NULL)
+				entry->m_next->m_prev = entry;
+		} else {
+			entry->m_name = NULL;
+			entry->m_next = NULL;
+		}
+		entry->m_prev = NULL;
+		entry->m_refCount = 0;
+		entry->m_loader = NULL;
+		entry->m_data = const_cast<void *>(gxtData);
+		entry->m_allocator = alloc;
+	}
+	tex->m_data = reinterpret_cast<const WpGuiTextureData *>(entry);
+	tex->m_scale = 1.0f;
+	wpGuiTextureInit(tex);
+	tex->m_valid = 1;
+	sceGxmTextureSetUAddrModeSafe(&tex->m_gxmTexture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+	sceGxmTextureSetVAddrModeSafe(&tex->m_gxmTexture, SCE_GXM_TEXTURE_ADDR_REPEAT);
+	if (tex->m_valid != 0) {
+		sceGxmTextureSetMinFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+		sceGxmTextureSetMagFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_FILTER_LINEAR);
+	}
+	sceGxmTextureSetMipFilter(&tex->m_gxmTexture, SCE_GXM_TEXTURE_MIP_FILTER_ENABLED);
+	return (tex->m_data != NULL) ? 0 : -1;
+}
+
+/* 0x81137b1e */
+__attribute__((noinline))
+WpGuiTexture *wpGuiTexObjInit(WpGuiTexture *tex, const char *name,
+			      const void *gxtData, WpMemAllocator *alloc)
+{
+	new (tex) WpGuiTexture();
+	wpGuiTexObjInitCore(tex, name, gxtData, alloc);
+	return tex;
 }
 
 /* 0x81137b3a */

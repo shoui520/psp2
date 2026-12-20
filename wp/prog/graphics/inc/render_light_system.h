@@ -90,6 +90,7 @@ public:
 	void add_instance(WpModelPose *instance);
 	void remove_instance(WpModelPose *instance);
 	void update(GxmCmdBuffer *buffer, const WpMat4 *matrix);
+	WpLightSource &source() { return m_source; }
 
 private:
 	WpLightSource m_source;

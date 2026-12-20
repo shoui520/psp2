@@ -40,8 +40,7 @@ class RenderSystem;
 struct WpQuadDrawState;
 extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys, void *target, int kind);
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
-extern void wpDigitCounterUpdate(void *counter);
-extern void wpDigitCounterDraw(void *counter);
+#include "firsttouch_timer.h"
 
 int g_tapRoundDelay = 10;
 int g_tapClearDelay = 40;
@@ -1187,7 +1186,7 @@ int CFirstTouchTapState::update()
 			*reinterpret_cast<uint64_t *>(digitBank + 0x39D20) = limit;
 			m_timer.stop();
 		}
-		wpDigitCounterUpdate(digitBank);
+		reinterpret_cast<CFirstTouchTimer *>(digitBank)->update();
 	}
 
 	for (std::vector<CTapTarget>::iterator it = m_targets.begin();
@@ -1213,7 +1212,7 @@ void CFirstTouchTapState::render()
 	uint8_t *digitBank = *reinterpret_cast<uint8_t **>(
 		reinterpret_cast<uint8_t *>(m_seq) + 0x729D0);
 	if (digitBank != NULL)
-		wpDigitCounterDraw(digitBank);
+		reinterpret_cast<CFirstTouchTimer *>(digitBank)->render();
 
 	for (unsigned int i = 0; i < m_targets.size(); i++) {
 		if (m_targets.at(i).m_active != 0)
