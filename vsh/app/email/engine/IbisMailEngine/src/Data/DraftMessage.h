@@ -8,6 +8,15 @@ public:
 	EmailDraftMessage();
 	virtual ~EmailDraftMessage();
 
+	void SetTo(const StringBase *value)
+	{
+		if (to != NULL) {
+			delete to;
+			to = NULL;
+		}
+		to = new StringBase(value);
+	}
+
 	void SetTo(const char *value)
 	{
 		if (to != NULL) {
@@ -15,6 +24,15 @@ public:
 			to = NULL;
 		}
 		to = new StringBase(value, -1);
+	}
+
+	void SetCc(const StringBase *value)
+	{
+		if (cc != NULL) {
+			delete cc;
+			cc = NULL;
+		}
+		cc = new StringBase(value);
 	}
 
 	void SetCc(const char *value)
@@ -42,6 +60,15 @@ public:
 			bcc = NULL;
 		}
 		bcc = new StringBase(value, -1);
+	}
+
+	void SetSubject(const StringBase *value)
+	{
+		if (subject != NULL) {
+			delete subject;
+			subject = NULL;
+		}
+		subject = new StringBase(value);
 	}
 
 	void SetSubject(const char *value)

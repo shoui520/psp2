@@ -31,6 +31,8 @@
 #include "RequestMessageBodyDivide.h"
 #include "RequestMessageBodyLine.h"
 #include "RequestMessageBufferIDList.h"
+#include "RequestMessageDraft.h"
+#include "RequestMessageEdit.h"
 #include "RequestMessageEditCancel.h"
 #include "RequestMessageList.h"
 #include "RequestMessageListInit.h"
@@ -47,6 +49,7 @@
 #include "RequestNewMessageList.h"
 #include "RequestMessagePartList.h"
 #include "RequestRecordUpdateDate.h"
+#include "RequestReplyMessageEdit.h"
 #include "RequestSettingInit.h"
 #include "RequestSignature.h"
 #include "RequestSignatureUpdate.h"
@@ -1629,6 +1632,50 @@ extern "C" EventResultBase *SceEmailEngine_7EF99AC1(void *context, int sequenceI
 	RequestMessageSave *request = new RequestMessageSave(sequenceId);
 	request->m_draft = draft;
 	request->m_charsetType = charsetType;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_891AAE26(void *context, int sequenceId,
+						   EmailDraftMessage *draft, int charsetType)
+{
+	(void)context;
+	RequestMessageDraft *request = new RequestMessageDraft(sequenceId);
+	request->m_draft = draft;
+	request->m_charsetType = charsetType;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_389EFB83(void *context, int sequenceId, int messageId)
+{
+	(void)context;
+	RequestMessageEdit *request = new RequestMessageEdit(sequenceId);
+	request->m_messageId = messageId;
+	SyncEventListener *listener = new SyncEventListener();
+	request->Execute(listener);
+	EventResultBase *result = listener->GetResult();
+	delete listener;
+	delete request;
+	return result;
+}
+
+extern "C" EventResultBase *SceEmailEngine_FCFA821C(void *context, int sequenceId, int messageId,
+						   int editType, int maxAttachments)
+{
+	(void)context;
+	RequestReplyMessageEdit *request = new RequestReplyMessageEdit(sequenceId);
+	request->m_messageId = messageId;
+	request->m_editType = editType;
+	request->m_maxAttachments = maxAttachments;
 	SyncEventListener *listener = new SyncEventListener();
 	request->Execute(listener);
 	EventResultBase *result = listener->GetResult();

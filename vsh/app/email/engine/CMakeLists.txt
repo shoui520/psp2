@@ -227,6 +227,8 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyLine.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageDraft.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageEdit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
@@ -243,6 +245,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/RequestNewMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestReplyMessageEdit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSettingInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignature.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestSignatureUpdate.cpp
@@ -254,6 +257,7 @@ psp2_module(vs0_app_NPXS10072_email_engine KIND user COMPILER snc SOURCES
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/TaskThread.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
+	IbisMailEngine/src/IbisMailEngine/AddressParser.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
 	IbisMailEngine/src/Data/Account.cpp
 	IbisMailEngine/src/Data/Attachment.cpp
@@ -407,12 +411,15 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBodyLine.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageBufferIDList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageEditCancel.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageDraft.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestMessageEdit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageList.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListInit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListReset.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestMoreMessageListSearch2.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestRecordUpdateDate.cpp
+	IbisMailEngine/src/IbisMailEngine/RequestReplyMessageEdit.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestGetUpdateDate.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckIncomingServer.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestCheckOutgoingServer.cpp
@@ -420,6 +427,7 @@ set_source_files_properties(IbisMailEngine/src/IbisMailEngine/EmailConsoleInfo.c
 	IbisMailEngine/src/IbisMailEngine/RequestFindOutgoingServer.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestBase.cpp
 	IbisMailEngine/src/IbisMailEngine/SearchThread.cpp
+	IbisMailEngine/src/IbisMailEngine/AddressParser.cpp
 	IbisMailEngine/src/IbisMailEngine/EventQueueAdapter.cpp
 	IbisMailEngine/src/IbisMailEngine/WorkerThread.cpp
 	IbisMailEngine/src/IbisMailEngine/RequestThread.cpp
