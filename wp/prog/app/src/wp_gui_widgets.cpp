@@ -349,3 +349,35 @@ void WpGuiShutterButton::press()
 		m_animFlying.m_player->m_mode = 2;
 	g_guiAudioEngine->play("S_tap_icon", g_sndTapIcon, 1.0f);
 }
+
+struct WpGuiStateBlock {
+	uint8_t m_head[8];
+	unsigned int m_flags;
+	uint8_t m_body[0x120];
+	uint8_t m_enabled;
+};
+
+struct WpGuiTableEntry {
+	uint32_t m_header[3];
+	const uint32_t *m_base;
+};
+
+void wpGuiSetEnabledFlag(WpGuiStateBlock *state, uint8_t enabled)
+{
+	state->m_enabled = enabled;
+	if (enabled != 0)
+		state->m_flags |= 0x10000u;
+}
+
+int wpGuiHasFlag(const WpGuiStateBlock *state, unsigned int mask)
+{
+	return (state->m_flags & mask) != 0;
+}
+
+int wpGuiTableLookup(const WpGuiTableEntry *const *table, int offset, int index)
+{
+	if (offset < 0)
+		return -1;
+	const uint8_t *base = reinterpret_cast<const uint8_t *>((*table)->m_base);
+	return *reinterpret_cast<const int *>(base + offset + index * 4 + 4);
+}

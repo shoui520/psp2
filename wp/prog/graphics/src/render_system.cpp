@@ -994,3 +994,35 @@ void **wpFreeOwnedPtrB(void **ptr)
 	*ptr = NULL;
 	return ptr;
 }
+
+struct WpQuadDrawState {
+	void *m_owner;
+	void *m_target;
+	unsigned int m_flags;
+	WpShaderParams m_shaderParams;
+	sce::Vectormath::Simd::Aos::Vector4 m_viewSize;
+	uint32_t m_mode;
+	uint32_t m_stateA;
+	uint32_t m_stateB;
+	uint32_t m_stateC;
+	uint32_t m_stateD;
+	uint32_t m_stateE;
+	uint8_t m_dirty;
+
+	WpQuadDrawState(void *owner, void *target);
+};
+
+WpQuadDrawState::WpQuadDrawState(void *owner, void *target)
+	: m_owner(owner)
+	, m_target(target)
+	, m_flags(0)
+	, m_shaderParams()
+{
+	m_viewSize = sce::Vectormath::Simd::Aos::Vector4(960.0f, 544.0f, 720.0f, 240.0f);
+	m_stateA = 0;
+	m_stateB = 0;
+	m_stateC = 0;
+	m_stateD = 0;
+	m_stateE = 0;
+	m_dirty = 0;
+}

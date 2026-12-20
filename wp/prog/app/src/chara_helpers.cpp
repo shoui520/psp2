@@ -1143,6 +1143,11 @@ void wpCharaResetFadeTimer(uint8_t *obj, uint8_t flag)
 	*reinterpret_cast<float *>(obj + 0x1720) = 0.0066666664f;
 }
 
+uint8_t wpCharaGetStateFlag(const uint8_t *obj)
+{
+	return obj[0x2AA9C];
+}
+
 void wpCharaPostMasterActivity5()
 {
 	g_appMenu.postMasterActivity(5);
