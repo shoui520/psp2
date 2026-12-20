@@ -65,8 +65,14 @@ extern void wpCharaSetLightColors(RenderLightSystem *light, const void *vecA, co
 extern void wpCharaSetLightPos(RenderLightSystem *light, const void *pos, const void *dir,
 			       float inner, float outer);
 extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
-extern void wpCharaDrawVoiceShadow(GxmCmdBuffer *cmd, WpModelPose *pose, const void *shaderParams,
-				   const void *pos, const void *scale, const void *color, int flag);
+extern int wpCharaSetupCausticShadow(GxmCmdBuffer *cmd,
+				     sce::Vectormath::Simd::Aos::Matrix4 *outWorld,
+				     WpShaderParams *params,
+				     const sce::Vectormath::Simd::Aos::Vector4 *targetPos,
+				     const sce::Vectormath::Simd::Aos::Vector4 *lightPos,
+				     const sce::Vectormath::Simd::Aos::Vector4 *lightColor,
+				     float height, float radius, float scale, float planeY,
+				     unsigned int tintRgb);
 extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *cmd,
 				       const void *viewMat);
 extern void wpCharaUpdateVoiceBillboard(void *anim, GxmCmdBuffer *cmd, const void *mat);
@@ -581,9 +587,14 @@ static void wpBoundWaveUpdateVoiceTransform(CBoundWaveVoice *voice, GxmCmdBuffer
 		mat[3] = w;
 	}
 	if (voice->m_shadowPose != NULL) {
-		float32x4_t color = { 0.0f, 0.0f, 0.0f, 1.0f };
-		wpCharaDrawVoiceShadow(cmd, voice->m_shadowPose, &voice->m_shaderParams,
-				       &voice->m_position, &scale, &color, 0);
+		sce::Vectormath::Simd::Aos::Vector4 color(0.0f, 0.0f, 0.0f, 1.0f);
+		sce::Vectormath::Simd::Aos::Vector4 target(voice->m_position);
+		sce::Vectormath::Simd::Aos::Vector4 lightColor(1.0f, 1.0f, 1.0f, 1.0f);
+		wpCharaSetupCausticShadow(cmd,
+					  reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(voice->m_shadowPose->m_transform),
+					  reinterpret_cast<WpShaderParams *>(&voice->m_shaderParams),
+					  &target, &color, &lightColor,
+					  100.0f, scale, scale, 0.5f, 0u);
 	}
 }
 

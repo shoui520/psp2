@@ -572,17 +572,23 @@ extern "C" {
 int sceSndxInstanceSetPan(int handle, float pan, float fadeTime);
 }
 
-extern void wpCharaDrawShadowPlane(GxmCmdBuffer *cmd, WpModelPose *pose,
-				   WpShaderParams *shaderParams, const float32x4_t *pos,
-				   float farDist, float radius, float scale, float alpha,
-				   const float *lightPos, const float *plane, uint32_t color);
+extern int wpCharaSetupCausticShadow(GxmCmdBuffer *cmd,
+				     sce::Vectormath::Simd::Aos::Matrix4 *outWorld,
+				     WpShaderParams *params,
+				     const sce::Vectormath::Simd::Aos::Vector4 *targetPos,
+				     const sce::Vectormath::Simd::Aos::Vector4 *lightPos,
+				     const sce::Vectormath::Simd::Aos::Vector4 *lightColor,
+				     float height, float radius, float scale, float planeY,
+				     unsigned int tintRgb);
 void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
 			  const float32x4_t &pos);
-extern void wpCharaDrawStarShadow(GxmCmdBuffer *cmd, WpShaderParams *shaderParams,
-				  const float *plane, const float32x4_t *pos,
-				  float nearDist, float farDist, float yaw,
-				  const float *lightPos, const void *viewProj,
-				  const float *colorOffset);
+extern void wpCharaSetupStarCaustic(GxmCmdBuffer *cmd, WpShaderParams *params,
+				    const sce::Vectormath::Simd::Aos::Vector4 *planeColor,
+				    const sce::Vectormath::Simd::Aos::Vector4 *targetPos,
+				    const sce::Vectormath::Simd::Aos::Vector4 *lightPos,
+				    float height, float radius, float falloff,
+				    const sce::Vectormath::Simd::Aos::Matrix4 *projMat,
+				    const sce::Vectormath::Simd::Aos::Vector4 *tintVec);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaPlayNarration(int id, unsigned char flag);
 extern int wpCharaSndSysIsCurrentPlaying();
@@ -806,10 +812,14 @@ void CSurvivalStar::drawPassA(int pass)
 		reinterpret_cast<const uint8_t *>(m_seq) + 0x428);
 
 	if (m_shadowPose != NULL) {
-		float plane[4] = { 0.0f, 0.0f, 1.0f, -20.0f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawStarShadow(cmd, &m_shaderParamsA, plane, &m_pos,
-				      10.0f, 80.0f, yaw, lp, &vp, colorOffset);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 0.0f, 1.0f, -20.0f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(m_pos);
+		sce::Vectormath::Simd::Aos::Vector4 tint(colorOffset[0], colorOffset[1], colorOffset[2], colorOffset[3]);
+		wpCharaSetupStarCaustic(cmd, &m_shaderParamsA, &plane, &target, &lp,
+					10.0f, 80.0f, yaw,
+					reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&vp),
+					&tint);
 		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPose->m_transform);
 		dst[0] = outX;
 		dst[1] = outY;
@@ -820,10 +830,14 @@ void CSurvivalStar::drawPassA(int pass)
 			(m_visible != 0) ? 1u : 0u;
 	}
 	if (m_wallShadowPose != NULL) {
-		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawStarShadow(cmd, &m_shaderParamsB, plane, &m_pos,
-				      10.0f, 80.0f, yaw, lp, &vp, colorOffset);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 1.0f, 0.0f, 0.0f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(m_pos);
+		sce::Vectormath::Simd::Aos::Vector4 tint(colorOffset[0], colorOffset[1], colorOffset[2], colorOffset[3]);
+		wpCharaSetupStarCaustic(cmd, &m_shaderParamsB, &plane, &target, &lp,
+					10.0f, 80.0f, yaw,
+					reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&vp),
+					&tint);
 		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_wallShadowPose->m_transform);
 		dst[0] = outX;
 		dst[1] = outY;
@@ -1271,10 +1285,14 @@ void CSurvivalPictoman::render(GxmCmdBuffer *cmd)
 	float colorOffset[4] = { 0.4f, 0.0f, 0.0f, 0.0f };
 	float32x4_t shadowPos = vsetq_lane_f32(1.0f, focusPos, 3);
 	if (m_shadowPoseA != NULL) {
-		float plane[4] = { 0.0f, 0.0f, 1.0f, -20.0f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawStarShadow(cmd, &m_shaderParamsA, plane, &focusPos,
-				      20.0f, 80.0f, 0.0f, lp, &vp, colorOffset);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 0.0f, 1.0f, -20.0f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(focusPos);
+		sce::Vectormath::Simd::Aos::Vector4 tint(colorOffset[0], colorOffset[1], colorOffset[2], colorOffset[3]);
+		wpCharaSetupStarCaustic(cmd, &m_shaderParamsA, &plane, &target, &lp,
+					20.0f, 80.0f, 0.0f,
+					reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&vp),
+					&tint);
 		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPoseA->m_transform);
 		dst[0] = axisX;
 		dst[1] = axisY;
@@ -1282,10 +1300,14 @@ void CSurvivalPictoman::render(GxmCmdBuffer *cmd)
 		dst[3] = shadowPos;
 	}
 	if (m_shadowPoseB != NULL) {
-		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawStarShadow(cmd, &m_shaderParamsB, plane, &focusPos,
-				      20.0f, 80.0f, 0.0f, lp, &vp, colorOffset);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 1.0f, 0.0f, 0.0f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(focusPos);
+		sce::Vectormath::Simd::Aos::Vector4 tint(colorOffset[0], colorOffset[1], colorOffset[2], colorOffset[3]);
+		wpCharaSetupStarCaustic(cmd, &m_shaderParamsB, &plane, &target, &lp,
+					20.0f, 80.0f, 0.0f,
+					reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&vp),
+					&tint);
 		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPoseB->m_transform);
 		dst[0] = axisX;
 		dst[1] = axisY;
@@ -1782,16 +1804,22 @@ void CSurvivalBall::drawPassA(int pass)
 	const float *lightPos = reinterpret_cast<const float *>(
 		reinterpret_cast<const uint8_t *>(m_seq) + 0x428);
 	if (m_shadowPose != NULL) {
-		float plane[4] = { 0.0f, 0.0f, 1.0f, -19.8f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawShadowPlane(cmd, m_shadowPose, &m_shaderParamsA, &m_pos,
-				       80.0f, m_radius, scale, 0.5f, lp, plane, m_color);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 0.0f, 1.0f, -19.8f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(m_pos);
+		wpCharaSetupCausticShadow(cmd,
+					  reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(m_shadowPose->m_transform),
+					  &m_shaderParamsA, &target, &lp, &plane,
+					  80.0f, m_radius, scale, 0.5f, m_color);
 	}
 	if (m_wallShadowPose != NULL) {
-		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.2f };
-		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
-		wpCharaDrawShadowPlane(cmd, m_wallShadowPose, &m_shaderParamsB, &m_pos,
-				       80.0f, m_radius, scale, 0.5f, lp, plane, m_color);
+		sce::Vectormath::Simd::Aos::Vector4 plane(0.0f, 1.0f, 0.0f, 0.2f);
+		sce::Vectormath::Simd::Aos::Vector4 lp(lightPos[0], lightPos[1], lightPos[2], lightPos[3]);
+		sce::Vectormath::Simd::Aos::Vector4 target(m_pos);
+		wpCharaSetupCausticShadow(cmd,
+					  reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(m_wallShadowPose->m_transform),
+					  &m_shaderParamsB, &target, &lp, &plane,
+					  80.0f, m_radius, scale, 0.5f, m_color);
 	}
 }
 
