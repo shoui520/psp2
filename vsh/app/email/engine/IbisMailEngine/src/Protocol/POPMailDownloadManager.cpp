@@ -314,15 +314,15 @@ int POPMailDownloadManager::InsertMessagePart(SqliteDatabase *db, int partIndex,
 	stmt->BindInt(":DownloadedFlag", downloadedFlag);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
-	if (ret >= 0) {
-		stmt.Reset(NULL);
+	if (ret < 0) {
+		if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
+			m_cancelled = true;
 		db->Unlock();
-		return 0;
+		return ret;
 	}
-	if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
-		m_cancelled = true;
+	stmt.Reset(NULL);
 	db->Unlock();
-	return ret;
+	return 0;
 }
 
 int POPMailDownloadManager::DeleteMessagePart(SqliteDatabase *db, int partIndex)
@@ -685,15 +685,15 @@ int POPMailDownloadManager::UpdateMessage(SqliteDatabase *db, const StringBase *
 	stmt->BindInt(":DownloadedFlag", downloadedFlag);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
-	if (ret >= 0) {
-		stmt.Reset(NULL);
+	if (ret < 0) {
+		if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
+			m_cancelled = true;
 		db->Unlock();
-		return 0;
+		return ret;
 	}
-	if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
-		m_cancelled = true;
+	stmt.Reset(NULL);
 	db->Unlock();
-	return ret;
+	return 0;
 }
 
 int POPMailDownloadManager::InsertMessage(SqliteDatabase *db, const StringBase *messageUid,
@@ -1069,8 +1069,7 @@ int POPMailDownloadManager::UnstuffDotLines(char *dst, const char *src, int srcL
 
 int POPMailDownloadManager::ReadPop3Chunk(ProtocolInputStream *stream, char **buf, int *bufLen)
 {
-	char raw[10240];
-	email_memset(raw, 0, sizeof(raw));
+	char raw[10240] = {0};
 	int n = stream->Read(raw, 0, sizeof(raw));
 	if (n == 0)
 		return 0;
@@ -1084,7 +1083,7 @@ int POPMailDownloadManager::ReadPop3Chunk(ProtocolInputStream *stream, char **bu
 		return static_cast<int>(0x80106A04u);
 	}
 	*buf = grown;
-	int more = (n < 5 || email_memcmp(raw + n - 5, "\r\n.\r\n", 5) != 0) ? 1 : 0;
+	int more = (email_memcmp(raw + n - 5, "\r\n.\r\n", 5) == 0) ? 0 : 1;
 	*bufLen += UnstuffDotLines(*buf + *bufLen, raw, n);
 	return more;
 }
@@ -1098,6 +1097,7 @@ int POPMailDownloadManager::GetReceivedUidCount(SqliteDatabase *db)
 		db->Unlock();
 		return ret;
 	}
+	ret = 0;
 	stmt->BindInt(":AccountID", m_accountId);
 	IbisAutoPtr<SqliteResultSet> rs;
 	ret = stmt->ExecuteQuery(rs.GetAddress());
@@ -1113,12 +1113,20 @@ int POPMailDownloadManager::GetReceivedUidCount(SqliteDatabase *db)
 	}
 	if (rs->Next(&ret)) {
 		IbisAutoPtr<IbisInteger> cnt(rs->GetInt(0, &ret));
-		if (ret == 0 && cnt)
-			m_receivedUidCount = cnt->value;
+		if (ret != 0) {
+			stmt->Close();
+			db->Unlock();
+			return ret;
+		}
+		m_receivedUidCount = cnt->value;
+	} else {
+		stmt->Close();
+		db->Unlock();
+		return static_cast<int>(0x80106A91u);
 	}
 	stmt->Close();
 	db->Unlock();
-	return ret;
+	return 0;
 }
 
 int POPMailDownloadManager::FetchAndCheckUid(SqliteDatabase *db, int msgNum)
