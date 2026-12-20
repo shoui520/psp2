@@ -9,6 +9,7 @@
 #include "cxalloc_compat.h"
 #include "sh_heap.h"
 
+#include <algorithm>
 #include <arm_neon.h>
 #include <camera.h>
 #include <ctrl.h>
@@ -12080,8 +12081,7 @@ extern void *g_helloFaceAlloc;
 extern void *g_helloFaceClassifier;
 extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
 extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
-extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
-extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
+void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst) __attribute__((noinline));
 extern "C" {
 int wpHelloFaceImageQuerySize(const void *srcBuf, unsigned int srcSize,
 			      int *outWidth, int *outHeight,
@@ -12237,6 +12237,55 @@ void *wpCvVecMoveRange(void *firstPtr, void *lastPtr, void *dstPtr)
 	for (; first != last; first += 392, dst += 392)
 		wpHelloFaceVecMoveElem(dst, first);
 	return dst;
+}
+
+struct WpHelloFaceBlob;
+WpHelloFaceBlob *wpHelloFaceBlobCopyCtor(WpHelloFaceBlob *dst, const WpHelloFaceBlob *src) __attribute__((noinline));
+
+struct WpHelloFacePart {
+	WpGuiCvMatFull m_mat;
+	uint8_t m_data[96];
+
+	WpHelloFacePart()
+	{
+		memset(&m_mat, 0, sizeof(m_mat));
+		memset(m_data, 0, sizeof(m_data));
+	}
+	WpHelloFacePart(const WpHelloFacePart &other)
+	{
+		wpHelloFaceBlobCopyCtor(reinterpret_cast<WpHelloFaceBlob *>(this),
+					reinterpret_cast<const WpHelloFaceBlob *>(&other));
+	}
+	WpHelloFacePart &operator=(const WpHelloFacePart &other)
+	{
+		wpHelloFaceMatAssign(&m_mat, &other.m_mat);
+		memcpy(m_data, other.m_data, sizeof(m_data));
+		return *this;
+	}
+	~WpHelloFacePart()
+	{
+		wpGuiCvMatRelease(&m_mat);
+	}
+};
+
+struct WpHelloFaceCandidate {
+	WpHelloFacePart m_parts[3];
+	float m_score;
+	uint32_t m_flags;
+
+	bool operator<(const WpHelloFaceCandidate &other) const
+	{
+		return m_score < other.m_score;
+	}
+};
+
+/* 0x81155a04 */
+__attribute__((noinline))
+void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst)
+{
+	std::vector<WpHelloFaceCandidate> *vec =
+		static_cast<std::vector<WpHelloFaceCandidate> *>(dstVec);
+	vec->push_back(*static_cast<const WpHelloFaceCandidate *>(srcFirst));
 }
 
 /* 0x8106c458 */
@@ -12965,13 +13014,19 @@ int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *c
 	HelloFaceCandidateVec *outVec = static_cast<HelloFaceCandidateVec *>(ctx);
 	int tmpCount = static_cast<int>(tmp.m_end - tmp.m_begin) / 392;
 	if (tmpCount != 0) {
-		if (static_cast<unsigned int>(tmpCount) >= 2u)
-			wpHelloFaceSortCandidates(tmp.m_begin, tmp.m_end, tmpCount);
+		if (static_cast<unsigned int>(tmpCount) >= 2u) {
+			WpHelloFaceCandidate *begin = reinterpret_cast<WpHelloFaceCandidate *>(tmp.m_begin);
+			WpHelloFaceCandidate *end = reinterpret_cast<WpHelloFaceCandidate *>(tmp.m_end);
+			std::sort(begin, end);
+		}
 		wpHelloFaceVecAssign(outVec, tmp.m_begin);
 		if (outVec->m_begin != NULL) {
 			int outCount = static_cast<int>(outVec->m_end - outVec->m_begin) / 392;
-			if (static_cast<unsigned int>(outCount) >= 2u)
-				wpHelloFaceSortCandidates(outVec->m_begin, outVec->m_end, outCount);
+			if (static_cast<unsigned int>(outCount) >= 2u) {
+				WpHelloFaceCandidate *begin = reinterpret_cast<WpHelloFaceCandidate *>(outVec->m_begin);
+				WpHelloFaceCandidate *end = reinterpret_cast<WpHelloFaceCandidate *>(outVec->m_end);
+				std::sort(begin, end);
+			}
 		}
 		float thresh;
 		if (*modePtr == 0)
