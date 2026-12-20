@@ -251,37 +251,37 @@ extern const SceGxmProgram g_wpProgReflectF;
 extern const SceGxmProgram g_wpProgBlurF;
 }
 
-extern unsigned int g_wpProgIdClearV;
-extern unsigned int g_wpProgIdBlitV;
-extern unsigned int g_wpProgIdBlitF;
-extern unsigned int g_wpProgIdSpriteV;
-extern unsigned int g_wpProgIdSpriteMvpV;
-extern unsigned int g_wpProgIdColMvpV;
-extern unsigned int g_wpProgIdColorMvpV;
-extern unsigned int g_wpProgIdFontV;
-extern unsigned int g_wpProgIdModelV;
-extern unsigned int g_wpProgIdModelSimpleV;
-extern unsigned int g_wpProgIdParticleV;
-extern unsigned int g_wpProgIdShadowV;
-extern unsigned int g_wpProgIdSpriteF;
-extern unsigned int g_wpProgIdTexAlphaF;
-extern unsigned int g_wpProgIdQuadUvV;
-extern unsigned int g_wpProgIdTexF;
-extern unsigned int g_wpProgIdAlphaMaskF;
-extern unsigned int g_wpProgIdSolidF;
-extern unsigned int g_wpProgIdReflectF;
-extern unsigned int g_wpProgIdBlurF;
+unsigned int g_wpProgIdClearV;
+unsigned int g_wpProgIdBlitV;
+unsigned int g_wpProgIdBlitF;
+unsigned int g_wpProgIdSpriteV;
+unsigned int g_wpProgIdSpriteMvpV;
+unsigned int g_wpProgIdColMvpV;
+unsigned int g_wpProgIdColorMvpV;
+unsigned int g_wpProgIdFontV;
+unsigned int g_wpProgIdModelV;
+unsigned int g_wpProgIdModelSimpleV;
+unsigned int g_wpProgIdParticleV;
+unsigned int g_wpProgIdShadowV;
+unsigned int g_wpProgIdSpriteF;
+unsigned int g_wpProgIdTexAlphaF;
+unsigned int g_wpProgIdQuadUvV;
+unsigned int g_wpProgIdTexF;
+unsigned int g_wpProgIdAlphaMaskF;
+unsigned int g_wpProgIdSolidF;
+unsigned int g_wpProgIdReflectF;
+unsigned int g_wpProgIdBlurF;
 
-extern uint16_t *g_blitIndexBuffer;
-extern SceGxmVertexProgram *g_spriteVertexProgram;
-extern SceGxmFragmentProgram *g_spriteFragmentProgram;
-extern SceGxmFragmentProgram *g_fadeFragmentProgram;
-extern SceGxmFragmentProgram *g_spriteOpaqueFragmentProgram;
-extern SceGxmVertexProgram *g_blitVertexProgram;
-extern SceGxmFragmentProgram *g_blitFragmentProgram;
-extern SceGxmFragmentProgram *g_blitOpaqueFragmentProgram;
-extern SceGxmVertexProgram *g_quadUvVertexProgram;
-extern SceGxmFragmentProgram *g_quadUvFragmentProgram;
+uint16_t *g_blitIndexBuffer;
+SceGxmVertexProgram *g_spriteVertexProgram;
+SceGxmFragmentProgram *g_spriteFragmentProgram;
+SceGxmFragmentProgram *g_fadeFragmentProgram;
+SceGxmFragmentProgram *g_spriteOpaqueFragmentProgram;
+SceGxmVertexProgram *g_blitVertexProgram;
+SceGxmFragmentProgram *g_blitFragmentProgram;
+SceGxmFragmentProgram *g_blitOpaqueFragmentProgram;
+SceGxmVertexProgram *g_quadUvVertexProgram;
+SceGxmFragmentProgram *g_quadUvFragmentProgram;
 
 /* 0x81057180 */
 void wpCharaInitShaderPatcher(SceGxmShaderPatcher *patcher)

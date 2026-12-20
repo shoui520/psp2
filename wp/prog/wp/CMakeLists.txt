@@ -16,7 +16,25 @@ set(WP_OPENCV_SOURCES
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
 )
 
+set(WP_SHADER_DIR "${WP_ROOT_DIR}/prog/graphics/shader")
+set(WP_SHADER_MANIFEST "${WP_SHADER_DIR}/wp_shaders.json")
+set(WP_EMBEDDED_SHADERS_C "${CMAKE_CURRENT_BINARY_DIR}/wp_embedded_shaders.c")
+set(WP_EMBEDDED_SHADERS_H "${CMAKE_CURRENT_BINARY_DIR}/wp_embedded_shaders.h")
+file(GLOB WP_SHADER_CG_FILES "${WP_SHADER_DIR}/*.cg")
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(
+	OUTPUT "${WP_EMBEDDED_SHADERS_C}" "${WP_EMBEDDED_SHADERS_H}"
+	COMMAND "${Python3_EXECUTABLE}" -I "${WP_ROOT_DIR}/tools/wp_cgc.py" embed-bundle
+		"${WP_SHADER_MANIFEST}"
+		--out-c "${WP_EMBEDDED_SHADERS_C}"
+		--out-h "${WP_EMBEDDED_SHADERS_H}"
+		--work-dir "${CMAKE_CURRENT_BINARY_DIR}/wp_gxp"
+	DEPENDS "${WP_SHADER_MANIFEST}" ${WP_SHADER_CG_FILES} "${WP_ROOT_DIR}/tools/wp_cgc.py"
+	COMMENT "Compiling Welcome Park Cg shaders with SDK 0.996 psp2cgc.exe"
+)
+
 psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
+	${WP_EMBEDDED_SHADERS_C}
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/crt0_main.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflt.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c

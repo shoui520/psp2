@@ -2797,10 +2797,111 @@ extern const WpMenuStripDesc g_menuStripTable[];
 extern const WpMenuLocalePageTable g_menuLocalePages[];
 extern const WpMenuSlideCoordGroup g_menuSlideIconCoords[][4];
 
-extern void wpMenuCounterInit(WpMenuCounterWidget *counter, float x, float y, int param,
-			      int gameId, WpFont *font, unsigned long long *scoresA,
-			      unsigned long long *scoresB, unsigned long long *scoresC,
-			      unsigned long long *prevScores);
+static const char *const g_wpNumberDigitTexNames[2][10] = {
+	{
+		"time_num0_24.gxt", "time_num1_24.gxt", "time_num2_24.gxt", "time_num3_24.gxt",
+		"time_num4_24.gxt", "time_num5_24.gxt", "time_num6_24.gxt", "time_num7_24.gxt",
+		"time_num8_24.gxt", "time_num9_24.gxt",
+	},
+	{
+		"time_num0_48.gxt", "time_num1_48.gxt", "time_num2_48.gxt", "time_num3_48.gxt",
+		"time_num4_48.gxt", "time_num5_48.gxt", "time_num6_48.gxt", "time_num7_48.gxt",
+		"time_num8_48.gxt", "time_num9_48.gxt",
+	},
+};
+
+/* 0x81036fee */
+__attribute__((noinline)) void wpMenuDigitBankLoad(WpMenuDigitBank *bank)
+{
+	wpCharaSetBasePathStorages("graphics/ui/common/number/", "");
+	for (int s = 0; s < 2; ++s) {
+		for (int i = 0; i < 10; ++i)
+			wpCharaDisplayAuxInitSlot(&bank->m_digits[s * 10 + i].m_slot,
+						  reinterpret_cast<int>(g_wpNumberDigitTexNames[s][i]));
+	}
+	wpCharaDisplayAuxInitSlot(&bank->m_extraA[0].m_slot,
+				  reinterpret_cast<int>("time_colon_24.gxt"));
+	wpCharaDisplayAuxInitSlot(&bank->m_extraA[1].m_slot,
+				  reinterpret_cast<int>("time_colon_48.gxt"));
+	wpCharaDisplayAuxInitSlot(&bank->m_extraB[0].m_slot,
+				  reinterpret_cast<int>("time_dot_24.gxt"));
+	wpCharaDisplayAuxInitSlot(&bank->m_extraB[1].m_slot,
+				  reinterpret_cast<int>("time_dot_48.gxt"));
+}
+
+/* 0x810370ae */
+__attribute__((noinline)) void wpMenuDigitBankReset(WpMenuDigitBank *bank)
+{
+	bank->m_reserved[1] = 0;
+	bank->m_reserved[2] = 0;
+	bank->m_maxValue = 0;
+	bank->m_clamped = 0;
+}
+
+/* 0x810412b2 */
+void wpMenuCounterInit(WpMenuCounterWidget *counter, float x, float y, int gameId,
+		       int mode, WpFont *font, unsigned long long *scoresA,
+		       unsigned long long *scoresB, unsigned long long *scoresC,
+		       unsigned long long *prevScores)
+{
+	counter->m_gameId = gameId;
+	counter->m_scoresB = scoresA;
+	counter->m_scoresA = scoresB;
+	counter->m_scoresC = scoresC;
+	counter->m_prevScores = prevScores;
+	counter->m_mode = mode;
+	counter->m_flagPtr = NULL;
+
+	static_cast<WpMenuWidgetBase *>(counter)->init(x, y - 4.0f, 22.0f, 22.0f, -1, 0);
+	counter->m_bankHeader = 0;
+	wpCharaDisplayAuxInitSlot(&counter->m_texSlot,
+				  reinterpret_cast<int>("common/com_star.gxt"));
+
+	const WpMenuCounterSlotLayout *layouts = g_menuCounterTables[counter->m_mode][counter->m_gameId];
+	for (int i = 0; i < 3; ++i) {
+		WpMenuTextWidget *label = &counter->m_labels[i];
+		const WpMenuCounterSlotLayout *slot = &layouts[i];
+		float lx = slot->m_x + x;
+		float ly = slot->m_y + y;
+
+		static_cast<WpMenuWidgetBase *>(label)->init(lx, ly, slot->m_scale, slot->m_scale, -1, 0);
+		label->m_x = wpPixelXToNdc(lx);
+		label->m_y = wpPixelYToNdc(ly);
+		font->setSize(slot->m_scale * 10.125f, slot->m_scale * 10.125f);
+		const unsigned char *text = reinterpret_cast<const unsigned char *>(
+			static_cast<uintptr_t>(static_cast<unsigned int>(slot->m_reserved)));
+		WpGlyph *glyph = font->createGlyph(text, 0);
+		label->m_glyph = glyph;
+		glyph->m_alignX = 0;
+		glyph->m_alignY = 0;
+		label->m_scale = 1.0f;
+	}
+
+	char savedBase[256];
+	strcpy(savedBase, wpCharaDisplayAuxGetBasePath());
+	ShHeap *heap = &g_wpHeaps[4].mHeap;
+	for (int i = 0; i < 3; ++i) {
+		WpMenuDigitBank *bank = static_cast<WpMenuDigitBank *>(
+			heap->allocate(sizeof(WpMenuDigitBank), false));
+		if (bank != NULL) {
+			memset(bank, 0, sizeof(WpMenuDigitBank));
+		}
+		counter->m_banksA[i] = bank;
+		wpMenuDigitBankLoad(bank);
+		wpMenuDigitBankReset(bank);
+	}
+	for (int i = 0; i < 3; ++i) {
+		WpMenuDigitBank *bank = static_cast<WpMenuDigitBank *>(
+			heap->allocate(sizeof(WpMenuDigitBank), false));
+		if (bank != NULL) {
+			memset(bank, 0, sizeof(WpMenuDigitBank));
+		}
+		counter->m_banksB[i] = bank;
+		wpMenuDigitBankLoad(bank);
+		wpMenuDigitBankReset(bank);
+	}
+	wpCharaSetBasePathStorages(savedBase, "");
+}
 
 static inline void wpMenuSetStripAnim(WpMenuStripWidget *strip, int delay, int delta)
 {
