@@ -17,6 +17,7 @@
 #include <job/job.h>
 #include <file/file.h>
 #include <common/shared_ptr.h>
+#include <common/state_check.h>
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 
@@ -83,10 +84,10 @@ struct MtpBgCopyProgress {
 	int reserved;
 };
 
-class MtpBgCopyHost {
+class MtpBgCopyHost : public StateCheck {
 public:
 	virtual ~MtpBgCopyHost() {}
-	virtual int isRequested() = 0;
+	virtual int IsReady() = 0;
 };
 
 struct MtpBgCopyRunParam {

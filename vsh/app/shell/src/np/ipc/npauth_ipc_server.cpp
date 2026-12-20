@@ -136,7 +136,7 @@ void shellSvcDisp_0F_Disconn(IPMI::Session *session)
 }
 
 /* 0x8121E116 / 0x8121E25A shared helper */
-static int npAuthServerCreateRequestCommon(IPMI::Session *session,
+static inline __attribute__((always_inline)) int npAuthServerCreateRequestCommon(IPMI::Session *session,
 					   const NpAuthInternalParam *inParam,
 					   int hasServiceId, const char *serviceId,
 					   int hasCookie, const void *cookie,

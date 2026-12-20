@@ -828,7 +828,7 @@ public:
 	{
 	}
 
-	virtual int isRequested()
+	virtual int IsReady()
 	{
 		{
 			thread::RMutexLock lock(&s_manager->m_cancelMutex);
@@ -846,7 +846,7 @@ public:
 	{
 	}
 
-	virtual int isRequested()
+	virtual int IsReady()
 	{
 		return *m_cancel;
 	}

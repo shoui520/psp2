@@ -2895,7 +2895,7 @@ int Bgdl_8111FEF8(const char *device, const char *url, int flags, int unusedOpti
 					ticker.doTick();
 					ret = trans.ReceiveResponse((common::SharedPtr<Buffer> &)buf, &size);
 					if (ret != 0) {
-						host->isRequested();
+						host->IsReady();
 						break;
 					}
 					if (size == 0)

@@ -164,8 +164,8 @@ public:
  */
 class LocationSusListener {
 public:
-	virtual void OnResume() {}
 	virtual void OnSuspend() {}
+	virtual void OnResume() {}
 	virtual ~LocationSusListener() {}
 };
 
@@ -492,6 +492,7 @@ class LocationRegWatcher : public LocationTask, public LocationSusListener {
 public:
 	virtual ~LocationRegWatcher();
 	virtual int OnNotify();
+	virtual void OnSuspend() {}
 	virtual void OnResume();
 
 	int Stop();
@@ -643,7 +644,11 @@ public:
 class GpsCtrlEvent {
 public:
 	virtual ~GpsCtrlEvent() {}
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm) = 0;
+	virtual int OnClosed(GpsCtrlState *state, GpsCtrlStateMachine *sm) { (void)state; (void)sm; return 0; }
+	virtual int OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm) { (void)state; (void)sm; return 0; }
+	virtual int OnStartReq(GpsCtrlState *state, GpsCtrlStateMachine *sm) { (void)state; (void)sm; return 0; }
+	virtual int OnStarted(GpsCtrlState *state, GpsCtrlStateMachine *sm) { (void)state; (void)sm; return 0; }
+	virtual int OnStopReq(GpsCtrlState *state, GpsCtrlStateMachine *sm) { (void)state; (void)sm; return 0; }
 };
 
 class GpsCtrlStateMachine {
@@ -834,7 +839,6 @@ class DriverController {
 public:
 	DriverController(PositionManager *posMgr);
 	virtual ~DriverController();
-	virtual void OnUnused();
 
 	int SetEmulationFile(const char *path);
 	const char *GetEmulationFile() const { return m_emuFile; }
@@ -1102,9 +1106,8 @@ public:
 	LocationIntervalCtrl(PositionManager *posMgr, HeadingManager *headingMgr,
 			     ClientManager *handleMgr);
 	virtual ~LocationIntervalCtrl();
-	virtual void OnUnused();
-	virtual int SetProvider(LocationProvider *provider);
-	virtual int UpdateInterval(int flag);
+	int SetProvider(LocationProvider *provider);
+	int UpdateInterval(int flag);
 
 	PositionManager *m_posMgr;
 	ClientManager *m_handleMgr;
@@ -1359,6 +1362,7 @@ struct LocationQuat {
 class HeadingConfigObserver {
 public:
 	virtual ~HeadingConfigObserver() {}
+	virtual void UpdateLocation(const double *latLon) = 0;
 	virtual void OnHeadingConfigChanged() = 0;
 };
 
@@ -1374,9 +1378,10 @@ class HeadingManager : public HeadingConfigObserver, public LocationSusListener 
 public:
 	HeadingManager(PositionManager *posMgr);
 	virtual ~HeadingManager();
+	virtual void UpdateLocation(const double *latLon);
 	virtual void OnHeadingConfigChanged();
-	virtual void OnResume();
 	virtual void OnSuspend();
+	virtual void OnResume();
 
 	int StopMotion();
 	int IsMotionStarted();
@@ -1395,7 +1400,6 @@ public:
 	int StopPolling();
 	int IsMagnetometerEnabled();
 	int SaveLastLocation();
-	void UpdateLocation(const double *latLon);
 
 	PositionManager *m_posMgr;
 	unsigned char m_initialized;

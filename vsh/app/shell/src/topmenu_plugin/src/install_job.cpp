@@ -1064,5 +1064,6 @@ int topmenuCheckPsmRuntimeExec(const LsdbAppInfoPtr *appInfo)
 /* (0x8128D510) */
 void topmenuEnqueueInstallJob(paf::common::SharedPtr<paf::job::JobItem> *job)
 {
-	g_execCheckCtx->jobQueue->Enqueue(*job);
+	paf::common::SharedPtr<paf::job::JobItem> local(*job);
+	g_execCheckCtx->jobQueue->Enqueue(local);
 }

@@ -20,31 +20,31 @@ extern int gpsCtrlCallbackEntry(int notifyId, int notifyCount, int notifyArg, vo
 
 class GpsCtrlStateClosed : public GpsCtrlState {
 public:
-	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->Dispatch(this, sm); }
+	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->OnClosed(this, sm); }
 	virtual int GetStateId() { return GPS_CTRL_STATE_CLOSED; }
 };
 
 class GpsCtrlStateOpened : public GpsCtrlState {
 public:
-	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->Dispatch(this, sm); }
+	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->OnOpened(this, sm); }
 	virtual int GetStateId() { return GPS_CTRL_STATE_OPENED; }
 };
 
 class GpsCtrlStateStartReq : public GpsCtrlState {
 public:
-	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->Dispatch(this, sm); }
+	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->OnStartReq(this, sm); }
 	virtual int GetStateId() { return GPS_CTRL_STATE_START_REQ; }
 };
 
 class GpsCtrlStateStarted : public GpsCtrlState {
 public:
-	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->Dispatch(this, sm); }
+	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->OnStarted(this, sm); }
 	virtual int GetStateId() { return GPS_CTRL_STATE_STARTED; }
 };
 
 class GpsCtrlStateStopReq : public GpsCtrlState {
 public:
-	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->Dispatch(this, sm); }
+	virtual int HandleEvent(GpsCtrlEvent *ev, GpsCtrlStateMachine *sm) { return ev->OnStopReq(this, sm); }
 	virtual int GetStateId() { return GPS_CTRL_STATE_STOP_REQ; }
 };
 
@@ -57,44 +57,48 @@ static GpsCtrlStateStopReq s_gpsStateStopReq;
 class GpsCtrlEventOpen : public GpsCtrlEvent {
 public:
 	GpsCtrlEventOpen(SceUID cbId) : m_cbId(cbId) {}
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193EEE */
+	virtual int OnClosed(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193EEE */
 	SceUID m_cbId;
 };
 
 class GpsCtrlEventStart : public GpsCtrlEvent {
 public:
 	GpsCtrlEventStart(int mode) : m_mode(mode) {}
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F0A */
+	virtual int OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F0A */
 	int m_mode;
 };
 
 class GpsCtrlEventStartResult : public GpsCtrlEvent {
 public:
 	GpsCtrlEventStartResult(int err) : m_err(err) {}
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F26 */
+	virtual int OnStartReq(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F26 */
 	int m_err;
 };
 
 class GpsCtrlEventStop : public GpsCtrlEvent {
 public:
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F48 */
+	virtual int OnStarted(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F48 */
 };
 
 class GpsCtrlEventStopResult : public GpsCtrlEvent {
 public:
 	GpsCtrlEventStopResult(int err) : m_err(err) {}
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F82 */
+	virtual int OnStopReq(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193F82 */
 	int m_err;
 };
 
 class GpsCtrlEventClose : public GpsCtrlEvent {
 public:
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193FA4 */
+	virtual int OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193FA4 */
 };
 
 class GpsCtrlEventCheckStatus : public GpsCtrlEvent {
 public:
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193FDE */
+	int CheckStatus(GpsCtrlState *state, GpsCtrlStateMachine *sm); /* 0x81193FDE */
+	virtual int OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm) { return CheckStatus(state, sm); }
+	virtual int OnStartReq(GpsCtrlState *state, GpsCtrlStateMachine *sm) { return CheckStatus(state, sm); }
+	virtual int OnStarted(GpsCtrlState *state, GpsCtrlStateMachine *sm) { return CheckStatus(state, sm); }
+	virtual int OnStopReq(GpsCtrlState *state, GpsCtrlStateMachine *sm) { return CheckStatus(state, sm); }
 };
 
 /* 0x81193DF6 */
@@ -148,7 +152,7 @@ int GpsCtrlStateMachine::InitState()
 }
 
 /* 0x81193EEE */
-int GpsCtrlEventOpen::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventOpen::OnClosed(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	int ret = sceGpsOpen(m_cbId);
@@ -158,7 +162,7 @@ int GpsCtrlEventOpen::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 }
 
 /* 0x81193F0A */
-int GpsCtrlEventStart::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventStart::OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	int ret = sceGpsStart(m_mode);
@@ -168,7 +172,7 @@ int GpsCtrlEventStart::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 }
 
 /* 0x81193F26 */
-int GpsCtrlEventStartResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventStartResult::OnStartReq(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	if (m_err != 0)
@@ -179,7 +183,7 @@ int GpsCtrlEventStartResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *
 }
 
 /* 0x81193F48 */
-int GpsCtrlEventStop::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventStop::OnStarted(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	int ret = sceGpsStop();
@@ -191,7 +195,7 @@ int GpsCtrlEventStop::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 }
 
 /* 0x81193F82 */
-int GpsCtrlEventStopResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventStopResult::OnStopReq(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	if (m_err != 0)
@@ -202,7 +206,7 @@ int GpsCtrlEventStopResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *s
 }
 
 /* 0x81193FA4 */
-int GpsCtrlEventClose::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventClose::OnOpened(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	int ret = sceGpsClose();
@@ -212,7 +216,7 @@ int GpsCtrlEventClose::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 }
 
 /* 0x81193FDE */
-int GpsCtrlEventCheckStatus::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
+int GpsCtrlEventCheckStatus::CheckStatus(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
 	int status = 0;

@@ -938,17 +938,6 @@ AuthSessionListener::~AuthSessionListener()
 {
 }
 
-class AuthActionViewInterface {
-public:
-	virtual ~AuthActionViewInterface();
-	virtual void OnViewInput(int eventCode, const paf::string &passcode) = 0;
-	virtual void OnViewClosed(int result) = 0;
-};
-
-AuthActionViewInterface::~AuthActionViewInterface()
-{
-}
-
 class AuthActionBase : public AuthViewListener {
 public:
 	class ErrorDialogHandler : public CommonGuiDialogHandler {

@@ -60,7 +60,7 @@ QualCommAdapter::~QualCommAdapter()
 }
 
 /* 0x8119773A */
-int QualCommAdapter::StartAGpsThread()
+__attribute__((noinline)) int QualCommAdapter::StartAGpsThread()
 {
 	m_agpsEvf = sceKernelCreateEventFlag("SceLocationAGpsEvent", 0x1000, 0, NULL);
 	if (m_agpsEvf < 0)
