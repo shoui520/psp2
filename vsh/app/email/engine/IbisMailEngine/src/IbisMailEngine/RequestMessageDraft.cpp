@@ -777,11 +777,10 @@ int RequestMessageDraft::UpdateDraftParts(SqliteDatabase *db, EmailAccount *newA
 {
 	(void)newAccount;
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::UpdateDraftPartWithCharset());
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::UpdateDraftPartWithCharset());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":NewAccountID", message->accountId);
@@ -798,16 +797,13 @@ int RequestMessageDraft::UpdateDraftParts(SqliteDatabase *db, EmailAccount *newA
 	stmt->Close();
 	if (upd < 0) {
 		db->Unlock();
-		delete stmt;
 		return upd;
 	}
 
-	SqlitePreparedStatement *stmt2 = NULL;
-	err = db->PrepareStatement(&stmt2, SqlQuery::UpdateDraftPartWithoutCharset());
+	IbisAutoPtr<SqlitePreparedStatement> stmt2;
+	err = db->PrepareStatement(stmt2.GetAddress(), SqlQuery::UpdateDraftPartWithoutCharset());
 	if (err < 0) {
 		db->Unlock();
-		delete stmt2;
-		delete stmt;
 		return err;
 	}
 	stmt2->BindInt(":NewAccountID", message->accountId);
@@ -821,8 +817,6 @@ int RequestMessageDraft::UpdateDraftParts(SqliteDatabase *db, EmailAccount *newA
 	int upd2 = stmt2->ExecuteUpdate();
 	stmt2->Close();
 	db->Unlock();
-	delete stmt2;
-	delete stmt;
 	if (upd2 < 0)
 		return upd2;
 	return 0;
@@ -1690,12 +1684,17 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 
 bool RequestMessageDraft::CheckParameter(EventListener *listener)
 {
-	if (m_charsetType >= 0 && m_charsetType <= 2)
+	switch (m_charsetType) {
+	case 0:
+	case 1:
+	case 2:
 		return false;
-	if (listener != NULL) {
-		listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
-				  0x80106A03, 8, NULL,
-				  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 441);
+	default:
+		if (listener != NULL) {
+			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
+					  0x80106A03, 8, NULL,
+					  EMAIL_ENGINE_SOURCE("RequestMessageDraft.cpp"), 465);
+		}
+		return true;
 	}
-	return true;
 }
