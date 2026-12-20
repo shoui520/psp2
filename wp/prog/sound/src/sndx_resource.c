@@ -1,0 +1,896 @@
+#include "sndx_resource.h"
+
+#include "sndx_helpers.h"
+#include "sndx_system.h"
+
+#include <kernel.h>
+#include <stdarg.h>
+
+extern void sndxMemZero(void *dst, unsigned int size);
+extern int sndxMemCmp(const void *a, const void *b, unsigned int size);
+extern int sndxStrCmp(const char *a, const char *b);
+extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
+			 const char *fmt, va_list args);
+extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
+		     void *argsPtr);
+
+extern void sndxSystemStopResource(int handle);
+extern void sndxSystemRebindAlias(int handle);
+extern int sndxSystemGetUpdateThreadId(void);
+extern int sndxSystemUpdateInternal(float deltaTime);
+extern int sndxSystemReleaseRandomByOwner(uint32_t owner);
+extern int sndxResourceRegisterInternal(void *data, const char *name, unsigned long long size,
+					unsigned int flags);
+
+SndxResourceManager *g_sndxResourceMgr = NULL;
+
+static int sndxEnterApi(void)
+{
+	int value;
+	unsigned int cur;
+
+	do {
+		value = g_sndxApiCounter;
+		if (value < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)value &&
+			 __strex(value + 1, (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)value);
+	return 0;
+}
+
+static int sndxLeaveApi(void)
+{
+	int value;
+	unsigned int cur;
+
+	do {
+		value = g_sndxApiCounter;
+		if (value < 0)
+			return -3;
+		do {
+			cur = __ldrex((unsigned int *)&g_sndxApiCounter);
+		} while (cur == (unsigned int)value &&
+			 __strex(value - 1, (unsigned int *)&g_sndxApiCounter) != 0);
+	} while (cur != (unsigned int)value);
+	return 0;
+}
+
+static void sndxSpinLock(unsigned int *lock)
+{
+	unsigned int tries = 0;
+	unsigned int cur;
+
+	while (1) {
+		do {
+			cur = __ldrex(lock);
+		} while (cur == 0 && __strex(1u, lock) != 0);
+		if (cur == 0)
+			break;
+		if (tries > 0x80u)
+			sceKernelDelayThread(1000);
+		else if (tries > 0x40u)
+			sceKernelDelayThread(500);
+		else if (tries > 0x20u)
+			sceKernelDelayThread(199);
+		else if (tries > 0x10u)
+			sceKernelDelayThread(100);
+		tries++;
+	}
+}
+
+static void sndxSpinUnlock(unsigned int *lock)
+{
+	unsigned int cur;
+
+	do {
+		do {
+			cur = __ldrex(lock);
+		} while (cur == 1 && __strex(0u, lock) != 0);
+	} while (cur != 1);
+}
+
+static int sndxResourceLogLocal(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
+int sndxResourceInit(SndxArena *arena, const SndxParamList *params,
+		     SndxResourceHandleLayout *layout)
+{
+	int maxResources = 32;
+	SndxResourceManager *mgr;
+	SndxResource *pool;
+
+	mgr = (SndxResourceManager *)sndxArenaAlloc(arena, sizeof(SndxResourceManager), 1);
+	if (mgr != NULL)
+		g_sndxResourceMgr = mgr;
+
+	sndxParamGetInt(params, "maxResources", 32, &maxResources);
+	if (maxResources < 1)
+		maxResources = 1;
+	else if (maxResources > 1024)
+		maxResources = 1024;
+
+	pool = (SndxResource *)sndxArenaAlloc(arena, (unsigned int)maxResources * 528u, 1);
+	if (pool != NULL) {
+		unsigned int i;
+		mgr = g_sndxResourceMgr;
+		mgr->m_listLock = 0;
+		mgr->m_usedList.m_next = &mgr->m_usedList;
+		mgr->m_usedList.m_prev = &mgr->m_usedList;
+		mgr->m_usedList.m_owner = NULL;
+		mgr->m_freeList.m_next = &mgr->m_freeList;
+		mgr->m_freeList.m_prev = &mgr->m_freeList;
+		mgr->m_freeList.m_owner = NULL;
+		mgr->m_handleBase = layout->m_nextBase;
+		mgr->m_handleEnd = layout->m_nextBase + (unsigned int)maxResources;
+		mgr->m_handleMask = (1u << layout->m_indexBits) - 1u;
+		mgr->m_genShift = layout->m_indexBits + 1u;
+
+		for (i = 0; i < (unsigned int)maxResources; i++) {
+			SndxResource *res = &pool[i];
+			res->m_listNode.m_owner = res;
+			res->m_refCount = i;
+			res->m_handle = -1;
+			res->m_generation = 0;
+			res->m_lockWord = (int)0x80000000u;
+			res->m_listNode.m_next = &res->m_listNode;
+			res->m_listNode.m_prev = &res->m_listNode;
+
+			res->m_listNode.m_next = mgr->m_freeList.m_next;
+			res->m_listNode.m_prev = &mgr->m_freeList;
+			res->m_listNode.m_next->m_prev = &res->m_listNode;
+			res->m_listNode.m_prev->m_next = &res->m_listNode;
+		}
+		mgr->m_pool = pool;
+		mgr->m_poolCount = (unsigned int)maxResources;
+	}
+	layout->m_nextBase += (unsigned int)maxResources;
+	return 0;
+}
+
+int sndxResourceTerm(void)
+{
+	if (g_sndxResourceMgr != NULL) {
+		sndxMemZero(g_sndxResourceMgr, sizeof(SndxResourceManager));
+		g_sndxResourceMgr = NULL;
+	}
+	return 0;
+}
+
+unsigned int sndxResourceEnumActive(SndxResource **outList, unsigned int maxCount,
+				    unsigned char lockList)
+{
+	SndxResourceManager *mgr = g_sndxResourceMgr;
+	SndxResource *cur;
+	unsigned int count = 0;
+
+	if (lockList != 0) {
+		sndxSpinLock(&mgr->m_listLock);
+		mgr = g_sndxResourceMgr;
+	}
+
+	cur = mgr->m_usedList.m_prev->m_owner;
+	while (cur != NULL) {
+		if (outList != NULL && count < maxCount)
+			outList[count] = cur;
+		count++;
+		cur = cur->m_listNode.m_prev->m_owner;
+	}
+
+	if (lockList != 0)
+		sndxSpinUnlock(&mgr->m_listLock);
+	return count;
+}
+
+static int sndxResourceLookupAndLock(int handle, unsigned char requireActive, const char *funcName,
+				     SndxResource **outRes)
+{
+	SndxResourceManager *mgr = g_sndxResourceMgr;
+	unsigned int masked = (unsigned int)handle & mgr->m_handleMask;
+	SndxResource *res;
+	int idx;
+	int lockWord;
+	unsigned int cur;
+
+	*outRes = NULL;
+	if (masked < mgr->m_handleBase || masked > mgr->m_handleEnd) {
+		if (funcName != NULL) {
+			sndxResourceLogLocal(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 374,
+				"sceSndxResource%s() invalid handle (%d)\n", funcName, handle);
+		}
+		return -9;
+	}
+	idx = (int)(masked - mgr->m_handleBase);
+	if (idx < 0) {
+		if (funcName != NULL) {
+			sndxResourceLogLocal(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 374,
+				"sceSndxResource%s() invalid handle (%d)\n", funcName, handle);
+		}
+		return -9;
+	}
+
+	res = &mgr->m_pool[idx];
+	do {
+		lockWord = res->m_lockWord;
+		if (lockWord < 0) {
+			if (funcName != NULL) {
+				sndxResourceLogLocal(
+					-9, "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+					384, "sceSndxResource%s() unknown handle (%d)\n", funcName,
+					handle);
+			}
+			return -9;
+		}
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == (unsigned int)lockWord &&
+			 __strex((unsigned int)(lockWord + 1),
+				 (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != (unsigned int)lockWord);
+
+	if (res->m_handle != handle) {
+		do {
+			lockWord = res->m_lockWord;
+			do {
+				cur = __ldrex((unsigned int *)&res->m_lockWord);
+			} while (cur == (unsigned int)lockWord &&
+				 __strex(((unsigned int)lockWord & 0x80000000u) |
+						 (((unsigned int)lockWord & 0x7FFFFFFFu) - 1u),
+					 (unsigned int *)&res->m_lockWord) != 0);
+		} while (cur != (unsigned int)lockWord);
+		if (funcName != NULL) {
+			sndxResourceLogLocal(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 384,
+				"sceSndxResource%s() unknown handle (%d)\n", funcName, handle);
+		}
+		return -9;
+	}
+
+	if (requireActive != 0 && res->m_state != 1u) {
+		do {
+			lockWord = res->m_lockWord;
+			do {
+				cur = __ldrex((unsigned int *)&res->m_lockWord);
+			} while (cur == (unsigned int)lockWord &&
+				 __strex(((unsigned int)lockWord & 0x80000000u) |
+						 (((unsigned int)lockWord & 0x7FFFFFFFu) - 1u),
+					 (unsigned int *)&res->m_lockWord) != 0);
+		} while (cur != (unsigned int)lockWord);
+		if (funcName != NULL) {
+			sndxResourceLogLocal(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 396,
+				"sceSndxResource%s() unregistering handle (%d)\n", funcName,
+				handle);
+		}
+		return -9;
+	}
+
+	*outRes = res;
+	return 0;
+}
+
+typedef struct SxdBussEntry {
+	uint32_t m_id;
+	uint8_t m_bussId;
+	uint8_t m_flags;
+	uint16_t m_reserved;
+	uint32_t m_paramA;
+	uint32_t m_paramB;
+} SxdBussEntry;
+
+typedef struct SxdFxEntry {
+	uint32_t m_id;
+	uint8_t m_stage;
+	uint8_t m_flags[3];
+	uint32_t m_typeNameOff;
+	uint32_t m_paramsOff;
+	uint32_t m_extraA;
+	uint32_t m_extraB;
+} SxdFxEntry;
+
+typedef struct SxdPatchBussItem {
+	uint32_t m_nameOff;
+	uint8_t m_bussId;
+	uint8_t m_flags[3];
+} SxdPatchBussItem;
+
+typedef struct SxdPatchSendItem {
+	uint8_t m_destId;
+	uint8_t m_flags;
+	int16_t m_gainQ7;
+} SxdPatchSendItem;
+
+typedef struct SxdPatchFxItem {
+	uint32_t m_id;
+	uint32_t m_nameOff;
+	uint16_t m_fxIndex;
+	uint8_t m_mode;
+	uint8_t m_sendCount;
+	uint32_t m_paramsOff;
+	uint32_t m_sendsOff;
+	uint32_t m_extra[3];
+} SxdPatchFxItem;
+
+typedef struct SxdPatchEntry {
+	uint32_t m_id;
+	uint32_t m_nameOff;
+	uint32_t m_descOff;
+	uint8_t m_stage;
+	uint8_t m_bussCount;
+	uint8_t m_fxCount;
+	uint8_t m_masterMode;
+	uint32_t m_bussOff;
+	uint32_t m_fxOff;
+	uint32_t m_masterParamsOff;
+	uint32_t m_extra[5];
+} SxdPatchEntry;
+
+typedef struct SxdBussFxSection {
+	uint32_t m_header;
+	uint32_t m_bussCount;
+	uint32_t m_bussOff;
+	uint32_t m_fxCount;
+	uint32_t m_fxOff;
+	uint32_t m_patchCount;
+	uint32_t m_patchOff;
+} SxdBussFxSection;
+
+__attribute__((noinline)) static int sndxResourceUnlinkAndRebind(SndxResource *res)
+{
+	SndxResourceManager *mgr;
+	SndxResource *rebindTarget = NULL;
+	SndxResourceNode *node = &res->m_listNode;
+
+	sndxSpinLock(&g_sndxResourceMgr->m_listLock);
+	mgr = g_sndxResourceMgr;
+
+	if (node->m_next != node) {
+		node->m_next->m_prev = node->m_prev;
+		node->m_prev->m_next = node->m_next;
+	}
+	node->m_next = mgr->m_freeList.m_next;
+	node->m_prev = &mgr->m_freeList;
+	node->m_next->m_prev = node;
+	node->m_prev->m_next = node;
+
+	if (res->m_aliasNode.m_tail != res) {
+		SndxResource *child = res->m_aliasNode.m_tail;
+		SndxResource *best = NULL;
+		SndxResource *iter;
+
+		rebindTarget = child;
+		child->m_aliasTarget = (SndxResource *)&child->m_aliasNode;
+
+		iter = mgr->m_usedList.m_prev->m_owner;
+		while (iter != NULL) {
+			if (iter != res) {
+				int matched = 0;
+				if ((iter->m_flags & 2u) != 0 &&
+				    sndxStrCmp(iter->m_name, res->m_name) == 0)
+					matched = 1;
+				else if ((iter->m_flags & 4u) != 0 &&
+					 sndxMemCmp(iter->m_digest, res->m_digest, 16) == 0)
+					matched = 1;
+				if (matched != 0 && (best == NULL || best->m_handle < iter->m_handle))
+					best = iter;
+			}
+			iter = iter->m_listNode.m_prev->m_owner;
+		}
+		if (best != NULL) {
+			child->m_aliasTarget = (SndxResource *)&best->m_aliasNode;
+			best->m_aliasNode.m_tail = child;
+		}
+	}
+
+	res->m_aliasTarget = (SndxResource *)&res->m_aliasNode;
+
+	if ((res->m_flags & 6u) != 0) {
+		int oldCount;
+		unsigned int cur;
+		do {
+			oldCount = mgr->m_namedCount;
+			do {
+				cur = __ldrex((unsigned int *)&mgr->m_namedCount);
+			} while (cur == (unsigned int)oldCount &&
+				 __strex((unsigned int)(oldCount - 1),
+					 (unsigned int *)&mgr->m_namedCount) != 0);
+		} while (cur != (unsigned int)oldCount);
+	}
+
+	sndxSpinUnlock(&mgr->m_listLock);
+
+	if (rebindTarget != NULL)
+		sndxSystemRebindAlias(rebindTarget->m_handle);
+	return 0;
+}
+
+__attribute__((noinline)) static int sndxResourceUnregisterInternal(int handle, void **outData,
+								    unsigned int *outSize)
+{
+	SndxResource *res = NULL;
+	int ret;
+	int lockWord;
+	unsigned int cur;
+	int claimed;
+
+	if (outData != NULL)
+		*outData = NULL;
+	if (outSize != NULL)
+		*outSize = 0;
+
+	if (sceKernelGetThreadId() == sndxSystemGetUpdateThreadId()) {
+		return sndxResourceLogLocal(
+			-6, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 881,
+			"Resource unregister is called in updating (%X)",
+			sndxSystemGetUpdateThreadId());
+	}
+
+	ret = sndxResourceLookupAndLock(handle, 1, NULL, &res);
+	if (ret < 0)
+		return ret;
+
+	claimed = 1;
+	do {
+		lockWord = res->m_lockWord;
+		if (lockWord < 0) {
+			claimed = 0;
+			break;
+		}
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == (unsigned int)lockWord &&
+			 __strex((unsigned int)lockWord | 0x80000000u,
+				 (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != (unsigned int)lockWord);
+
+	do {
+		lockWord = res->m_lockWord;
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == (unsigned int)lockWord &&
+			 __strex(((unsigned int)lockWord & 0x80000000u) |
+					 (((unsigned int)lockWord & 0x7FFFFFFFu) - 1u),
+				 (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != (unsigned int)lockWord);
+
+	if (claimed == 0)
+		return -7;
+
+	while (((unsigned int)res->m_lockWord & 0x7FFFFFFFu) != 0)
+		sceKernelDelayThread(1000);
+
+	sndxResourceUnlinkAndRebind(res);
+	res->m_state = 2u;
+
+	if (res->m_activeVoiceCount > 0) {
+		int waitTick = 0;
+		do {
+			if (waitTick-- == 0) {
+				sndxSystemStopResource(handle);
+				if (res->m_aliasNode.m_tail != res)
+					sndxSystemStopResource(res->m_aliasNode.m_tail->m_handle);
+				waitTick = 1000;
+			}
+			sndxSystemUpdateInternal(0.0f);
+			sceKernelDelayThread(1000);
+		} while (res->m_activeVoiceCount > 0);
+	}
+
+	if (res->m_copyBuffer != NULL) {
+		sndxSystemFree(res->m_copyBuffer);
+		res->m_copyBuffer = NULL;
+	} else {
+		if (outData != NULL)
+			*outData = res->m_userData;
+		if (outSize != NULL)
+			*outSize = res->m_userSize;
+	}
+
+	sndxSystemReleaseRandomByOwner((uint32_t)handle);
+	res->m_state = 0;
+	return 0;
+}
+
+int sndxResourceAcquire(int handle, SndxResource **outRes)
+{
+	SndxResource *res = NULL;
+	int ret;
+	int lockWord;
+	unsigned int cur;
+
+	if (outRes == NULL)
+		return -7;
+	ret = sndxResourceLookupAndLock(handle, 1, NULL, &res);
+	if (ret < 0)
+		return ret;
+
+	if (res->m_state == 1u) {
+		SndxResource *target = res->m_aliasTarget;
+		sndxResourceAddRef(target);
+		*outRes = target;
+	} else {
+		*outRes = NULL;
+	}
+
+	do {
+		lockWord = res->m_lockWord;
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == (unsigned int)lockWord &&
+			 __strex(((unsigned int)lockWord & 0x80000000u) |
+					 (((unsigned int)lockWord & 0x7FFFFFFFu) - 1u),
+				 (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != (unsigned int)lockWord);
+
+	return (*outRes != NULL) ? 0 : -9;
+}
+
+int sndxResourceAddRef(SndxResource *res)
+{
+	unsigned int oldVal;
+	unsigned int cur;
+
+	if (res == NULL)
+		return -7;
+	do {
+		oldVal = res->m_refCount;
+		do {
+			cur = __ldrex(&res->m_refCount);
+		} while (cur == oldVal && __strex(oldVal + 1u, &res->m_refCount) != 0);
+	} while (cur != oldVal);
+	return 0;
+}
+
+int sndxResourceRelease(SndxResource *res)
+{
+	unsigned int oldVal;
+	unsigned int cur;
+
+	if (res == NULL)
+		return -7;
+	do {
+		oldVal = res->m_refCount;
+		do {
+			cur = __ldrex(&res->m_refCount);
+		} while (cur == oldVal && __strex(oldVal - 1u, &res->m_refCount) != 0);
+	} while (cur != oldVal);
+	return 0;
+}
+
+int sndxResourceLock(SndxResource *res)
+{
+	unsigned int tries = 0;
+	unsigned int lockWord;
+	unsigned int nextWord;
+	unsigned int cur;
+
+	if (res == NULL)
+		return -7;
+	do {
+		for (lockWord = (unsigned int)res->m_lockWord; (lockWord & 0x7FFF0000u) != 0;
+		     lockWord = (unsigned int)res->m_lockWord) {
+			if (tries > 0x80u)
+				sceKernelDelayThread(1000);
+			else if (tries > 0x40u)
+				sceKernelDelayThread(500);
+			else if (tries > 0x20u)
+				sceKernelDelayThread(199);
+			else if (tries > 0x10u)
+				sceKernelDelayThread(100);
+			tries++;
+		}
+		nextWord = lockWord + 1u;
+		if (lockWord == 0)
+			nextWord |= 0x80000000u;
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == lockWord && __strex(nextWord, (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != lockWord);
+	return 0;
+}
+
+int sndxResourceUnlock(SndxResource *res)
+{
+	unsigned int oldVal;
+	unsigned int nextVal;
+	unsigned int cur;
+
+	if (res == NULL)
+		return -7;
+	do {
+		oldVal = (unsigned int)res->m_lockWord;
+		nextVal = oldVal - 1u;
+		if ((uint16_t)oldVal == 1u)
+			nextVal = 0;
+		do {
+			cur = __ldrex((unsigned int *)&res->m_lockWord);
+		} while (cur == oldVal && __strex(nextVal, (unsigned int *)&res->m_lockWord) != 0);
+	} while (cur != oldVal);
+	return 0;
+}
+
+int sndxResourceGetBussFxSetup(SndxResource *res, void *outParam, unsigned int *outSize)
+{
+	const SxdBussFxSection *sec;
+	SndxArena arena;
+	unsigned int *outWords = (unsigned int *)outParam;
+	unsigned int *bussIds;
+	unsigned int *fxDescs;
+	unsigned int i;
+	int ret;
+
+	if (outSize != NULL)
+		*outSize = 0;
+	ret = sndxResourceLock(res);
+	if (ret < 0)
+		return ret;
+
+	sec = (const SxdBussFxSection *)res->m_bussFxSection;
+	if (sec == NULL) {
+		ret = -11;
+	} else {
+		const SxdBussEntry *bussBase = NULL;
+		const SxdFxEntry *fxBase = NULL;
+
+		sndxArenaInit(&arena, outParam);
+		sndxArenaAlloc(&arena, 16, 1);
+
+		if (sec->m_bussOff != 0)
+			bussBase = (const SxdBussEntry *)((const uint8_t *)&sec->m_bussOff +
+							  sec->m_bussOff);
+		bussIds = (unsigned int *)sndxArenaAlloc(&arena, sec->m_bussCount * 4u, 1);
+		for (i = 0; i < sec->m_bussCount; i++) {
+			if (bussIds != NULL)
+				bussIds[i] = bussBase[i].m_bussId;
+		}
+
+		if (sec->m_fxOff != 0)
+			fxBase = (const SxdFxEntry *)((const uint8_t *)&sec->m_fxOff + sec->m_fxOff);
+		fxDescs = (unsigned int *)sndxArenaAlloc(&arena, sec->m_fxCount * 12u, 1);
+		for (i = 0; i < sec->m_fxCount; i++) {
+			if (fxDescs != NULL) {
+				const SxdFxEntry *src = &fxBase[i];
+				fxDescs[i * 3u + 0u] = src->m_stage;
+				fxDescs[i * 3u + 1u] =
+					src->m_typeNameOff != 0
+						? (unsigned int)(uintptr_t)((const uint8_t *)&src->m_typeNameOff +
+									    src->m_typeNameOff)
+						: 0;
+				fxDescs[i * 3u + 2u] =
+					src->m_paramsOff != 0
+						? (unsigned int)(uintptr_t)((const uint8_t *)&src->m_paramsOff +
+									    src->m_paramsOff)
+						: 0;
+			}
+		}
+
+		if (outWords != NULL) {
+			outWords[0] = sec->m_bussCount;
+			outWords[1] = (unsigned int)(uintptr_t)bussIds;
+			outWords[2] = sec->m_fxCount;
+			outWords[3] = (unsigned int)(uintptr_t)fxDescs;
+		}
+		if (outSize != NULL)
+			*outSize = sndxArenaTotalSize(&arena);
+		ret = 0;
+	}
+
+	sndxResourceUnlock(res);
+	return ret;
+}
+
+int sndxResourceFindBussFxPatch(SndxResource *res, const char *name)
+{
+	const SxdBussFxSection *sec;
+	int ret;
+
+	ret = sndxResourceLock(res);
+	if (ret < 0)
+		return ret;
+
+	sec = (const SxdBussFxSection *)res->m_bussFxSection;
+	ret = -11;
+	if (sec != NULL && sec->m_patchOff != 0) {
+		const SxdPatchEntry *patchBase =
+			(const SxdPatchEntry *)((const uint8_t *)&sec->m_patchOff +
+						sec->m_patchOff);
+		unsigned int i;
+		for (i = 0; i < sec->m_patchCount; i++) {
+			const SxdPatchEntry *entry = &patchBase[i];
+			if (entry->m_nameOff != 0 &&
+			    sndxStrCmp((const char *)((const uint8_t *)&entry->m_nameOff +
+						      entry->m_nameOff),
+				       name) == 0) {
+				ret = (int)i;
+				break;
+			}
+		}
+	}
+
+	sndxResourceUnlock(res);
+	return ret;
+}
+
+int sndxResourceGetBussFxPatch(SndxResource *res, unsigned int index, void *outPatch,
+			       unsigned int *outSize)
+{
+	const SxdBussFxSection *sec;
+	int ret;
+
+	if (outSize != NULL)
+		*outSize = 0;
+	ret = sndxResourceLock(res);
+	if (ret < 0)
+		return ret;
+
+	sec = (const SxdBussFxSection *)res->m_bussFxSection;
+	if (sec == NULL || index >= sec->m_patchCount || sec->m_patchOff == 0) {
+		ret = -11;
+	} else {
+		const SxdPatchEntry *patchBase =
+			&((const SxdPatchEntry *)((const uint8_t *)&sec->m_patchOff +
+						  sec->m_patchOff))[index];
+		SndxArena arena;
+		unsigned int *outWords = (unsigned int *)outPatch;
+		unsigned int bussCount = patchBase->m_bussCount;
+		unsigned int fxCount = patchBase->m_fxCount;
+		unsigned int *bussItems;
+		unsigned int *fxItems;
+		unsigned int i;
+
+		sndxArenaInit(&arena, outPatch);
+		sndxArenaAlloc(&arena, 36, 1);
+
+		bussItems = (unsigned int *)sndxArenaAlloc(&arena, bussCount * 8u, 1);
+		if (patchBase->m_bussOff != 0) {
+			const SxdPatchBussItem *bussSrc =
+				(const SxdPatchBussItem *)((const uint8_t *)&patchBase->m_bussOff +
+							   patchBase->m_bussOff);
+			for (i = 0; i < bussCount; i++) {
+				if (bussItems != NULL) {
+					const SxdPatchBussItem *item = &bussSrc[i];
+					bussItems[i * 2u + 0u] =
+						item->m_nameOff != 0
+							? (unsigned int)(uintptr_t)((const uint8_t *)&item->m_nameOff +
+										    item->m_nameOff)
+							: 0;
+					bussItems[i * 2u + 1u] = item->m_bussId;
+				}
+			}
+		}
+
+		fxItems = (unsigned int *)sndxArenaAlloc(&arena, fxCount * 24u, 1);
+		if (patchBase->m_fxOff != 0) {
+			const SxdPatchFxItem *fxSrcBase =
+				(const SxdPatchFxItem *)((const uint8_t *)&patchBase->m_fxOff +
+							 patchBase->m_fxOff);
+			for (i = 0; i < fxCount; i++) {
+				const SxdPatchFxItem *fxSrc = &fxSrcBase[i];
+				unsigned int sendCount = fxSrc->m_sendCount;
+				unsigned int *sendItems =
+					(unsigned int *)sndxArenaAlloc(&arena, sendCount * 8u, 1);
+				if (fxSrc->m_sendsOff != 0) {
+					const SxdPatchSendItem *sendSrc =
+						(const SxdPatchSendItem *)((const uint8_t *)&fxSrc->m_sendsOff +
+									   fxSrc->m_sendsOff);
+					unsigned int j;
+					for (j = 0; j < sendCount; j++) {
+						if (sendItems != NULL) {
+							float gain =
+								(float)sendSrc[j].m_gainQ7 *
+								0.0078125f;
+							sendItems[j * 2u + 0u] = sendSrc[j].m_destId;
+							*(float *)&sendItems[j * 2u + 1u] = gain;
+						}
+					}
+				}
+				if (fxItems != NULL) {
+					fxItems[i * 6u + 0u] =
+						fxSrc->m_nameOff != 0
+							? (unsigned int)(uintptr_t)((const uint8_t *)&fxSrc->m_nameOff +
+										    fxSrc->m_nameOff)
+							: 0;
+					fxItems[i * 6u + 1u] = fxSrc->m_fxIndex;
+					fxItems[i * 6u + 2u] = fxSrc->m_mode;
+					fxItems[i * 6u + 3u] =
+						fxSrc->m_paramsOff != 0
+							? (unsigned int)(uintptr_t)((const uint8_t *)&fxSrc->m_paramsOff +
+										    fxSrc->m_paramsOff)
+							: 0;
+					fxItems[i * 6u + 4u] = sendCount;
+					fxItems[i * 6u + 5u] = (unsigned int)(uintptr_t)sendItems;
+				}
+			}
+		}
+
+		if (outWords != NULL) {
+			outWords[0] = patchBase->m_stage;
+			outWords[1] =
+				patchBase->m_nameOff != 0
+					? (unsigned int)(uintptr_t)((const uint8_t *)&patchBase->m_nameOff +
+								    patchBase->m_nameOff)
+					: 0;
+			outWords[2] =
+				patchBase->m_descOff != 0
+					? (unsigned int)(uintptr_t)((const uint8_t *)&patchBase->m_descOff +
+								    patchBase->m_descOff)
+					: 0;
+			outWords[3] = bussCount;
+			outWords[4] = (unsigned int)(uintptr_t)bussItems;
+			outWords[5] = fxCount;
+			outWords[6] = (unsigned int)(uintptr_t)fxItems;
+			outWords[7] = patchBase->m_masterMode;
+			outWords[8] =
+				patchBase->m_masterParamsOff != 0
+					? (unsigned int)(uintptr_t)((const uint8_t *)&patchBase->m_masterParamsOff +
+								    patchBase->m_masterParamsOff)
+					: 0;
+		}
+		if (outSize != NULL)
+			*outSize = sndxArenaTotalSize(&arena);
+		ret = 0;
+	}
+
+	sndxResourceUnlock(res);
+	return ret;
+}
+
+int wpSndxRegisterResource(void *data, const char *name, unsigned long long size, unsigned int flags)
+{
+	struct {
+		void *data;
+		const char *name;
+		unsigned long long size;
+		unsigned int flags;
+	} args;
+	int ret;
+
+	args.data = data;
+	args.name = name;
+	args.size = size;
+	args.flags = flags;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		ret = sndxResourceRegisterInternal(data, name, size, flags);
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxResourceRegister", "P T U64 X",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+int sceSndxResourceUnregister(int handle, void **outData, unsigned int *outSize)
+{
+	int args[1];
+	int ret;
+
+	args[0] = handle;
+	if (outData != NULL)
+		*outData = NULL;
+	if (outSize != NULL)
+		*outSize = 0;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		ret = sndxResourceUnregisterInternal(handle, outData, outSize);
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxResourceUnregister", "H &P &S",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, args);
+	return ret;
+}
