@@ -24,6 +24,7 @@ public:
 	CharaObject *setPendingModeReset();
 	CharaObject *setPendingModeTwo();
 	void cleanup();
+	void render(int variant);
 
 	unsigned int m_dispatch;
 	int m_currentMode;

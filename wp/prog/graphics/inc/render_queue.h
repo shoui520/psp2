@@ -55,8 +55,31 @@ public:
 
 void wpJointHierarchyUpdate(WpPoseJoint *joints, unsigned int count);
 void wpModelPoseUpdateJoints(WpModelPose *pose);
+void wpModelPoseApplyWorldMatrices(WpModelPose *pose,
+				   const sce::Vectormath::Simd::Aos::Matrix4 *matrices);
 void wpModelPoseWriteSkinMatrices(WpModelPose *pose,
 				  sce::Vectormath::Simd::Aos::Matrix4 *outMatrices);
+
+struct WpCharaAlphaParam {
+	float m_alpha;
+	uint8_t m_pad[9];
+	uint8_t m_enabled;
+};
+
+struct WpCharaUvOffsetParam {
+	float m_u;
+	float m_v;
+	uint8_t m_pad[8];
+	uint8_t m_filterUvScroll;
+};
+
+void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
+			     GxmCmdBuffer *cmdBuffer,
+			     WpModelPose *pose,
+			     float overrideAlpha);
+void wpCharaMaterialSetUvOffset(const WpCharaUvOffsetParam *param,
+				GxmCmdBuffer *cmdBuffer,
+				WpModelPose *pose);
 sce::Vectormath::Simd::Aos::Vector4
 wpPosePartTransformCenter(const WpPosePart *part,
 			  const sce::Vectormath::Simd::Aos::Matrix4 *viewProj);

@@ -160,6 +160,132 @@ struct WpSkinHeader {
 	int m_jointsBaseOffset;
 };
 
+void wpModelPoseApplyWorldMatrices(WpModelPose *pose,
+				   const sce::Vectormath::Simd::Aos::Matrix4 *matrices)
+{
+	const WpSkinHeader *skin = reinterpret_cast<const WpSkinHeader *>(*pose->m_skeleton);
+	for (unsigned int i = 0; i < skin->m_count; ++i) {
+		const WpSkinJointRef *refs =
+			skin->m_refsOffset != 0
+				? reinterpret_cast<const WpSkinJointRef *>(
+					  reinterpret_cast<uintptr_t>(skin) + skin->m_refsOffset + 4)
+				: NULL;
+		const WpSkinJointRef *ref = &refs[i];
+		const uint8_t *jointAddr =
+			ref->m_jointOffset != 0
+				? reinterpret_cast<const uint8_t *>(
+					  reinterpret_cast<uintptr_t>(ref) + ref->m_jointOffset)
+				: NULL;
+		const uint8_t *jointsBase =
+			skin->m_jointsBaseOffset != 0
+				? reinterpret_cast<const uint8_t *>(
+					  reinterpret_cast<uintptr_t>(skin) +
+					  skin->m_jointsBaseOffset + 12)
+				: NULL;
+		int jointIndex = static_cast<int>(jointAddr - jointsBase) / 20;
+		WpPoseJoint *joint = &pose->m_joints[jointIndex];
+		sce::Vectormath::Simd::Aos::Vector4 col0 = matrices[i].getCol0();
+		sce::Vectormath::Simd::Aos::Vector4 col1 = matrices[i].getCol1();
+		sce::Vectormath::Simd::Aos::Vector4 col2 = matrices[i].getCol2();
+		sce::Vectormath::Simd::Aos::Vector4 col3 = matrices[i].getCol3();
+		col0.setW(0.0f);
+		col1.setW(0.0f);
+		col2.setW(0.0f);
+		col3.setW(1.0f);
+		vst1q_f32(&joint->m_world[0], col0.get128());
+		vst1q_f32(&joint->m_world[4], col1.get128());
+		vst1q_f32(&joint->m_world[8], col2.get128());
+		vst1q_f32(&joint->m_world[12], col3.get128());
+		joint->m_flags |= 1u;
+	}
+}
+
+void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
+			     GxmCmdBuffer *cmdBuffer,
+			     WpModelPose *pose,
+			     float overrideAlpha)
+{
+	if (param->m_enabled == 0)
+		return;
+	unsigned int partCount = pose->m_partCount;
+	for (unsigned int i = 0; i < partCount; ++i) {
+		WpPosePart *part = pose->part(i, 0);
+		GxmCmdBufferPart *cmdPart = &cmdBuffer->m_third;
+		uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+		void *dst = NULL;
+		if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmdPart->m_base)) +
+			    80u >
+		    cmdPart->m_size) {
+			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+			if (cmdPart->m_grow(cmdPart, 80) == 0) {
+				aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+				dst = reinterpret_cast<void *>(aligned);
+				cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+			}
+		} else {
+			dst = reinterpret_cast<void *>(aligned);
+			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+		}
+		memcpy(dst, part->m_program->materialSecondary(), 80);
+		float alpha = overrideAlpha;
+		if (alpha <= 0.0f) {
+			alpha = param->m_alpha;
+			if (alpha > 1.0f)
+				alpha = 1.0f;
+		}
+		float *dstFloats = reinterpret_cast<float *>(dst);
+		dstFloats[3] = alpha;
+		part->m_state[1] = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(dst));
+	}
+}
+
+void wpCharaMaterialSetUvOffset(const WpCharaUvOffsetParam *param,
+				GxmCmdBuffer *cmdBuffer,
+				WpModelPose *pose)
+{
+	GxmCmdBufferPart *cmdPart = &cmdBuffer->m_second;
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+	float *dst = NULL;
+	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmdPart->m_base)) + 32u >
+	    cmdPart->m_size) {
+		cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+		if (cmdPart->m_grow(cmdPart, 32) == 0) {
+			aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+			dst = reinterpret_cast<float *>(aligned);
+			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 32);
+		}
+	} else {
+		dst = reinterpret_cast<float *>(aligned);
+		cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 32);
+	}
+	unsigned int partCount = pose->m_partCount;
+	for (unsigned int i = 0; i < partCount; ++i) {
+		WpPosePart *part = pose->part(i, 0);
+		if (part == NULL)
+			continue;
+		bool apply = true;
+		if (param->m_filterUvScroll != 0) {
+			std::string name(reinterpret_cast<const char *>(
+				part->m_program->materialRecordEntry()));
+			if (name != "UV_scroll")
+				apply = false;
+		}
+		if (apply)
+			part->m_state[0] =
+				static_cast<unsigned int>(reinterpret_cast<uintptr_t>(dst));
+	}
+	if (dst != NULL) {
+		dst[0] = 1.0f;
+		dst[1] = 0.0f;
+		dst[2] = 0.0f;
+		dst[3] = param->m_u;
+		dst[4] = 0.0f;
+		dst[5] = 1.0f;
+		dst[6] = 0.0f;
+		dst[7] = param->m_v;
+	}
+}
+
 void wpModelPoseWriteSkinMatrices(WpModelPose *pose,
 				  sce::Vectormath::Simd::Aos::Matrix4 *outMatrices)
 {

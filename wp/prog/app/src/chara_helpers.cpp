@@ -1,5 +1,6 @@
 #include "chara.h"
 #include "render_queue.h"
+#include "wp_camera.h"
 
 #include <arm_neon.h>
 #include <stddef.h>
@@ -433,6 +434,111 @@ void wpCharaManagerQueuePose(unsigned char *manager,
 	memcpy(&projMat, proj, sizeof(projMat));
 	memcpy(&viewMat, view, sizeof(viewMat));
 	wpModelPoseCollectDrawItems(projMat, viewMat, queue, pose, variant);
+}
+
+static inline void wpEmitQueueCmd(GxmCmdBuffer *cmdBuffer, uint32_t opcode, uint32_t arg)
+{
+	GxmCmdBufferPart *cmdPart = &cmdBuffer->m_first;
+	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u >
+	    cmdPart->m_size) {
+		if (cmdPart->m_grow(cmdPart, 8) != 0)
+			return;
+	}
+	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
+	cmd[0] = opcode;
+	cmd[1] = arg;
+	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
+}
+
+static inline void wpFlushRenderBucket(WpRenderQueue *queue, WpDrawContext *ctx, int bucket)
+{
+	unsigned int i = 0;
+	for (;;) {
+		unsigned int count;
+		unsigned int *addr = const_cast<unsigned int *>(
+			reinterpret_cast<volatile unsigned int *>(&queue->m_counts[bucket]));
+		do {
+			count = __ldrex(addr);
+		} while (__strex(count, addr) != 0);
+		if (i >= count)
+			break;
+		WpDrawItem *item = queue->m_entries[bucket][i].m_item;
+		if (item->m_draw != NULL)
+			item->m_draw(item, ctx);
+		++i;
+	}
+}
+
+void wpCharaManagerFlushQueue(unsigned char *manager,
+			      GxmCmdBuffer *cmdBuffer,
+			      unsigned char skipBlend)
+{
+	WpDrawContext *ctx = reinterpret_cast<WpDrawContext *>(manager + 0x1830);
+	ctx->m_cmdBuffer = cmdBuffer;
+	WpRenderQueue *queue = reinterpret_cast<WpRenderQueue *>(manager + 0x1804);
+	queue->sortTransparentBucket();
+	wpFlushRenderBucket(queue, ctx, 0);
+	wpFlushRenderBucket(queue, ctx, 1);
+	if (skipBlend == 0)
+		wpEmitQueueCmd(cmdBuffer, 20, 0x100000u);
+	wpFlushRenderBucket(queue, ctx, 2);
+	if (skipBlend == 0)
+		wpEmitQueueCmd(cmdBuffer, 20, 0u);
+}
+
+extern unsigned char g_charaManager[];
+extern unsigned char g_renderContext[];
+
+void CharaObject::render(int variant)
+{
+	if (m_currentMode == 2)
+		return;
+	if (m_initialized == 0)
+		return;
+	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
+	if (pose == NULL)
+		return;
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	if (m_ownedVector != NULL) {
+		wpCharaMaterialSetUvOffset(
+			reinterpret_cast<const WpCharaUvOffsetParam *>(m_ownedVector),
+			cmdBuffer, pose);
+	}
+	WpMat4 view;
+	wpMat4Identity(&view);
+	WpCamera *camera = reinterpret_cast<WpCamera *>(m_parentParam);
+	camera->getViewMatrix(&view);
+	float32x4_t viewCopy[4];
+	memcpy(viewCopy, &view, sizeof(viewCopy));
+	WpLightSource *lightSource = reinterpret_cast<WpLightSource *>(m_globalPtr);
+	lightSource->m_matrix[0] = viewCopy[0];
+	lightSource->m_matrix[1] = viewCopy[1];
+	lightSource->m_matrix[2] = viewCopy[2];
+	lightSource->m_matrix[3] = viewCopy[3];
+	WpLightDesc desc(*lightSource, cmdBuffer);
+	m_globalParamB = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_data));
+	m_globalParamC = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(desc.m_customData));
+	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_globalParamA);
+	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
+	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
+		wpModelPoseApplyWorldMatrices(
+			pose,
+			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
+				m_subObjectAState));
+	} else if (m_secondSubStateWord != 0) {
+		wpModelPoseApplyWorldMatrices(
+			pose,
+			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
+				m_subObjectBState));
+	}
+	if (m_ownedMatrix != NULL) {
+		wpCharaMaterialSetAlpha(
+			reinterpret_cast<const WpCharaAlphaParam *>(m_ownedMatrix),
+			cmdBuffer, pose, -0.1f);
+	}
+	const WpMat4 *proj = camera->getProjectionMatrix();
+	const WpMat4 *viewPtr = camera->getViewMatrixPtr();
+	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
 __attribute__((noinline)) unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData)
