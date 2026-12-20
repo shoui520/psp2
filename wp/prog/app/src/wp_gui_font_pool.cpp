@@ -1013,7 +1013,7 @@ struct BxVFontCharNode {
 	uint16_t m_flags;
 };
 
-extern int g_bxVFontTextCounter;
+int g_bxVFontTextCounter = 0;
 extern void *bxVFontPoolAlloc(size_t size, void *pool);
 extern void *bxVFontRootNodeInit(void *mem);
 extern BxVFontCharNode *bxVFontCharNodeInit(

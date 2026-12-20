@@ -701,3 +701,398 @@ __attribute__((noinline)) void wpGuiPanelStateInit(void *objPtr)
 	*reinterpret_cast<uint16_t *>(base + 0x1C4) = 0;
 	*reinterpret_cast<uint16_t *>(base + 0x220) = 0;
 }
+
+/* 0x8112f6ec */
+__attribute__((noinline)) void *bxVFontPoolAllocRaw(unsigned int size, void *pool)
+{
+	return static_cast<WpMemAllocator *>(pool)->allocate(size);
+}
+
+/* 0x8113835c */
+__attribute__((noinline)) unsigned int wpGuiVertexStride(unsigned int flags)
+{
+	unsigned int stride = 8u;
+	if ((flags & 2u) != 0)
+		stride = 12u;
+	if ((flags & 4u) != 0)
+		stride += 4u;
+	if ((flags & 8u) != 0)
+		stride += 4u;
+	if ((flags & 0x10u) != 0)
+		stride += 4u;
+	if ((flags & 0x80u) != 0)
+		stride += 4u;
+	if ((flags & 0x20u) != 0)
+		stride += 4u;
+	if ((flags & 0x40u) != 0)
+		stride += 4u;
+	if ((flags & 0x10000u) != 0)
+		stride += 4u;
+	if ((flags & 0x20000u) != 0)
+		stride += 4u;
+	if ((flags & 0x100u) != 0)
+		stride += 4u;
+	if ((flags & 0x200u) != 0)
+		stride += 4u;
+	return stride;
+}
+
+struct WpGuiPackedVtxBuf {
+	uint8_t *m_data;
+	uint32_t m_handle;
+	unsigned int m_flags;
+	unsigned int m_count;
+	unsigned int m_stride;
+	int m_usage;
+	unsigned int m_posOffset;
+	unsigned int m_normOffset;
+	unsigned int m_uvOffset;
+};
+
+struct WpGuiVtxBuildDesc {
+	int m_count;
+	uint16_t m_flags;
+	uint16_t m_type;
+	const uint16_t *m_positions;
+	uint32_t m_posMeta[3];
+	const uint8_t *m_normals;
+	uint32_t m_normMeta;
+	const uint8_t *m_tangents;
+	const uint8_t *m_binormals;
+	const uint16_t *m_uvs;
+	const uint8_t *m_weights;
+	const uint8_t *m_indices;
+	const uint8_t *m_extraUv;
+	const uint32_t *m_colors;
+	uint32_t m_mid[7];
+	const uint8_t *m_blendData;
+	uint32_t m_tail[3];
+	WpGuiPackedVtxBuf *m_primaryBuf;
+	WpGuiPackedVtxBuf *m_shadowBuf;
+};
+
+/* 0x811383bc */
+__attribute__((noinline)) int wpGuiVertexBufferPack(
+	WpGuiPackedVtxBuf *buf, unsigned int count, unsigned int flags, int usage,
+	const uint16_t *positions, const uint8_t *normals,
+	const uint8_t *tangents, const uint8_t *binormals,
+	const uint16_t *uvs, const uint8_t *weights, const uint8_t *indices,
+	const uint8_t *extraUv, const uint32_t *colors, const uint8_t *blendData)
+{
+	(void)weights;
+	(void)indices;
+	(void)extraUv;
+	buf->m_flags = flags;
+	buf->m_count = count;
+	buf->m_usage = usage;
+	unsigned int stride = wpGuiVertexStride(flags);
+	buf->m_stride = stride;
+
+	uint8_t *dst = static_cast<uint8_t *>(
+		g_guiLibVramAllocator->allocateAligned(16u, stride * count));
+	buf->m_data = dst;
+	buf->m_posOffset = 0u;
+
+	unsigned int wordIdx = 2u;
+	unsigned int normWord = 0u;
+	if ((flags & 2u) != 0) {
+		normWord = 2u;
+		wordIdx = 3u;
+	}
+	buf->m_normOffset = normWord;
+
+	unsigned int tanWord = 0u;
+	unsigned int binormWord = 0u;
+	if ((flags & 4u) != 0) {
+		tanWord = wordIdx;
+		binormWord = wordIdx + 1u;
+		wordIdx += 2u;
+	}
+
+	unsigned int uvWord = 0u;
+	if ((flags & 0x10u) != 0)
+		uvWord = wordIdx++;
+	buf->m_uvOffset = uvWord;
+
+	unsigned int colorWord = 0u;
+	if ((flags & 0x100u) != 0)
+		colorWord = wordIdx++;
+
+	unsigned int blendWordA = 0u;
+	unsigned int blendWordB = 0u;
+	if ((flags & 0x30000u) != 0) {
+		blendWordA = wordIdx;
+		blendWordB = wordIdx + 1u;
+	}
+
+	const uint8_t *blendPtr = blendData;
+	const uint8_t *blendPtrHi = blendData + 4;
+	const uint16_t *posPtr = positions;
+	const uint8_t *normPtr = normals;
+	const uint8_t *tanPtr = tangents;
+	const uint8_t *binormPtr = binormals;
+	const uint16_t *uvPtr = uvs;
+	const uint32_t *colPtr = colors;
+	unsigned int step = buf->m_stride & ~3u;
+
+	for (unsigned int i = 0; i < count; ++i) {
+		uint16_t *pOut = reinterpret_cast<uint16_t *>(dst + buf->m_posOffset * 4u);
+		pOut[0] = posPtr[0];
+		pOut[1] = posPtr[1];
+		pOut[2] = posPtr[2];
+		pOut[3] = static_cast<uint16_t>(i);
+
+		if ((buf->m_flags & 2u) != 0) {
+			uint8_t *nOut = dst + buf->m_normOffset * 4u;
+			nOut[0] = static_cast<uint8_t>(normPtr[0] + 0x80u);
+			nOut[1] = static_cast<uint8_t>(normPtr[1] + 0x80u);
+			nOut[2] = static_cast<uint8_t>(normPtr[2] + 0x80u);
+		}
+		if ((buf->m_flags & 4u) != 0) {
+			uint8_t *tOut = dst + tanWord * 4u;
+			tOut[0] = static_cast<uint8_t>(tanPtr[0] + 0x80u);
+			tOut[1] = static_cast<uint8_t>(tanPtr[1] + 0x80u);
+			tOut[2] = static_cast<uint8_t>(tanPtr[2] + 0x80u);
+		}
+		if ((buf->m_flags & 8u) != 0) {
+			uint8_t *bOut = dst + binormWord * 4u;
+			bOut[0] = static_cast<uint8_t>(binormPtr[0] + 0x80u);
+			bOut[1] = static_cast<uint8_t>(binormPtr[1] + 0x80u);
+			bOut[2] = static_cast<uint8_t>(binormPtr[2] + 0x80u);
+		}
+		if ((buf->m_flags & 0x10u) != 0) {
+			uint16_t *uOut = reinterpret_cast<uint16_t *>(dst + buf->m_uvOffset * 4u);
+			if (uvs != NULL) {
+				uOut[0] = uvPtr[0];
+				uOut[1] = uvPtr[1];
+			} else {
+				uOut[0] = 0u;
+				uOut[1] = 0u;
+			}
+		}
+		if ((buf->m_flags & 0x100u) != 0) {
+			uint32_t *cOut = reinterpret_cast<uint32_t *>(dst + colorWord * 4u);
+			*cOut = (colors != NULL) ? *colPtr : 0xFFFFFFFFu;
+		}
+		if ((buf->m_flags & 0x10000u) != 0) {
+			uint8_t *ba = dst + blendWordA * 4u;
+			ba[0] = blendPtr[0];
+			ba[1] = blendPtr[1];
+			ba[2] = blendPtr[2];
+			ba[3] = blendPtr[3];
+			uint8_t *bb = dst + blendWordB * 4u;
+			bb[0] = blendPtrHi[0];
+			bb[1] = blendPtrHi[1];
+			bb[2] = blendPtrHi[2];
+			bb[3] = blendPtrHi[3];
+		}
+
+		dst += step;
+		posPtr += 3;
+		normPtr += 3;
+		tanPtr += 3;
+		binormPtr += 3;
+		uvPtr += 2;
+		++colPtr;
+		blendPtr += 8;
+		blendPtrHi += 8;
+	}
+	return 0;
+}
+
+/* 0x81138678 */
+__attribute__((noinline)) void wpGuiVertexBufferBuild(
+	WpGuiVtxBuildDesc *desc, char withShadow, int usage)
+{
+	if (desc->m_count <= 0)
+		return;
+
+	unsigned int flags = 1u;
+	if (desc->m_normals != NULL)
+		flags = 3u;
+	if (desc->m_tangents != NULL)
+		flags |= 0xCu;
+	if (desc->m_uvs != NULL)
+		flags |= 0x10u;
+	if (desc->m_weights != NULL)
+		flags |= 0x80u;
+	if (desc->m_indices != NULL)
+		flags |= 0x20u;
+	if (desc->m_extraUv != NULL)
+		flags |= 0x40u;
+	if (desc->m_blendData != NULL)
+		flags |= 0x30000u;
+	if ((desc->m_flags & 2u) != 0)
+		flags |= 0x100u;
+
+	WpGuiPackedVtxBuf *primary = static_cast<WpGuiPackedVtxBuf *>(
+		bxVFontPoolAllocRaw(sizeof(WpGuiPackedVtxBuf), g_guiLibAllocator));
+	if (primary != NULL) {
+		primary->m_data = NULL;
+		primary->m_handle = 0;
+		primary->m_stride = 0;
+	}
+	desc->m_primaryBuf = primary;
+	const uint32_t *colPtr = ((desc->m_flags & 2u) != 0) ? desc->m_colors : NULL;
+	wpGuiVertexBufferPack(
+		primary, static_cast<unsigned int>(desc->m_count), flags, usage,
+		desc->m_positions, desc->m_normals, desc->m_tangents, desc->m_binormals,
+		desc->m_uvs, desc->m_weights, desc->m_indices, desc->m_extraUv,
+		colPtr, desc->m_blendData);
+
+	if ((withShadow & 1) != 0) {
+		WpGuiPackedVtxBuf *shadow = static_cast<WpGuiPackedVtxBuf *>(
+			bxVFontPoolAllocRaw(sizeof(WpGuiPackedVtxBuf), g_guiLibAllocator));
+		if (shadow != NULL) {
+			shadow->m_data = NULL;
+			shadow->m_handle = 0;
+			shadow->m_stride = 0;
+		}
+		desc->m_shadowBuf = shadow;
+		wpGuiVertexBufferPack(
+			shadow, static_cast<unsigned int>(desc->m_count), 1u, 0,
+			desc->m_positions, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+	} else {
+		desc->m_shadowBuf = NULL;
+	}
+}
+
+struct WpGuiVertexPosStream {
+	int m_count;
+	uint32_t m_meta;
+	int16_t *m_posData;
+	float m_scale;
+};
+
+/* 0x811301f4 */
+__attribute__((noinline)) void wpGuiVertexPosQuantize(
+	WpGuiVertexPosStream *stream, const float32x4_t *verts, float scale)
+{
+	stream->m_scale = scale;
+	float32x2_t s = vdup_n_f32(scale);
+	float32x2_t est = vrecpe_f32(s);
+	est = vmul_f32(est, vrecps_f32(est, s));
+	float inv = vget_lane_f32(vmul_f32(est, vrecps_f32(est, s)), 0);
+
+	int count = stream->m_count;
+	int16_t *dst = stream->m_posData;
+	for (int i = 0; i < count; ++i) {
+		float32x4_t v = vmulq_n_f32(*verts++, inv);
+		dst[0] = static_cast<int16_t>(vget_lane_s32(vcvt_s32_f32(vget_low_f32(v)), 0));
+		dst[1] = static_cast<int16_t>(vget_lane_s32(vcvt_s32_f32(vget_low_f32(v)), 1));
+		dst[2] = static_cast<int16_t>(vget_lane_s32(vcvt_s32_f32(vget_high_f32(v)), 0));
+		dst += 3;
+	}
+}
+
+/* 0x81130260 */
+__attribute__((noinline)) void wpGuiVertexPosUpload(
+	WpGuiVertexPosStream *stream, const float32x4_t *verts)
+{
+	float32x2_t maxAbs = vdup_n_f32(0.0f);
+	int count = stream->m_count;
+	const float32x4_t *p = verts;
+	for (int i = 0; i < count; ++i) {
+		float32x4_t a = vabsq_f32(*p++);
+		float32x2_t m = vpmax_f32(vget_low_f32(a), vdup_lane_f32(vget_high_f32(a), 0));
+		maxAbs = vmax_f32(maxAbs, vdup_lane_f32(vpmax_f32(m, m), 0));
+	}
+	float scale = vget_lane_f32(maxAbs, 0) * (1.0f / 32767.0f);
+	wpGuiVertexPosQuantize(stream, verts, scale);
+}
+
+struct BxVFontPanelBucketNode : public WpGuiMaterialBase {
+	BxVFontPanelBucketNode *m_prev;
+	BxVFontPanelBucketNode *m_next;
+	uint16_t m_index;
+	uint16_t m_indexAlign;
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+	virtual ~BxVFontPanelBucketNode() {}
+};
+
+struct BxVFontPanelBucketList : public WpGuiMaterialBase {
+	BxVFontPanelBucketNode m_sentinel;
+
+	BxVFontPanelBucketList()
+	{
+		m_sentinel.m_prev = NULL;
+		m_sentinel.m_next = NULL;
+	}
+
+	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+	virtual ~BxVFontPanelBucketList()
+	{
+		BxVFontPanelBucketNode *n = m_sentinel.m_next;
+		while (n != NULL) {
+			BxVFontPanelBucketNode *next = n->m_next;
+			delete n;
+			n = next;
+		}
+		m_sentinel.m_prev = NULL;
+		m_sentinel.m_next = NULL;
+	}
+};
+
+struct BxVFontPanelBucketState {
+	uint32_t m_vtable;
+	uint32_t m_stateA[2];
+	BxVFontPanelBucketList *m_nodeBuckets[32]; /* 0x00C */
+	BxVFontPanelBucketList *m_matBuckets[32];  /* 0x08C */
+	uint32_t m_stateB[5];                      /* 0x10C..0x120 */
+	int16_t m_nodeCount;                       /* 0x120 */
+	int16_t m_nodeCountAlign;                  /* 0x122 */
+	int16_t m_matCount;                        /* 0x124 */
+	int16_t m_matCountAlign;                   /* 0x126 */
+	uint32_t m_stateC[18];                     /* 0x128..0x170 */
+	WpGuiNodeBase **m_nodes;                   /* 0x170 */
+	uint32_t m_stateD[3];                      /* 0x174..0x180 */
+	uint8_t *m_materials;                      /* 0x180 */
+};
+
+/* 0x81131000 */
+__attribute__((noinline)) void bxVFontPanelLinkBucketA(BxVFontPanelBucketState *panel)
+{
+	for (int i = 0; i < panel->m_nodeCount; ++i) {
+		unsigned int bucketIdx = panel->m_nodes[i]->m_nameHash & 0x1Fu;
+		BxVFontPanelBucketList *list = panel->m_nodeBuckets[bucketIdx];
+		if (list == NULL) {
+			void *mem = wpGuiAllocGfxObj(sizeof(BxVFontPanelBucketList));
+			list = (mem != NULL) ? new (mem) BxVFontPanelBucketList() : NULL;
+			panel->m_nodeBuckets[bucketIdx] = list;
+		}
+		void *nodeMem = wpGuiAllocGfxObj(sizeof(BxVFontPanelBucketNode));
+		BxVFontPanelBucketNode *entry = (nodeMem != NULL) ? new (nodeMem) BxVFontPanelBucketNode() : NULL;
+		entry->m_index = static_cast<uint16_t>(i);
+		entry->m_prev = &list->m_sentinel;
+		BxVFontPanelBucketNode *oldHead = list->m_sentinel.m_next;
+		entry->m_next = oldHead;
+		if (oldHead != NULL)
+			oldHead->m_prev = entry;
+		list->m_sentinel.m_next = entry;
+	}
+}
+
+/* 0x81130f50 */
+__attribute__((noinline)) void bxVFontPanelLinkBucketB(BxVFontPanelBucketState *panel)
+{
+	for (int i = 0; i < panel->m_matCount; ++i) {
+		unsigned int hash = *reinterpret_cast<const unsigned int *>(panel->m_materials + i * 0x88 + 8);
+		unsigned int bucketIdx = hash & 0x1Fu;
+		BxVFontPanelBucketList *list = panel->m_matBuckets[bucketIdx];
+		if (list == NULL) {
+			void *mem = wpGuiAllocGfxObj(sizeof(BxVFontPanelBucketList));
+			list = (mem != NULL) ? new (mem) BxVFontPanelBucketList() : NULL;
+			panel->m_matBuckets[bucketIdx] = list;
+		}
+		void *nodeMem = wpGuiAllocGfxObj(sizeof(BxVFontPanelBucketNode));
+		BxVFontPanelBucketNode *entry = (nodeMem != NULL) ? new (nodeMem) BxVFontPanelBucketNode() : NULL;
+		entry->m_index = static_cast<uint16_t>(i);
+		entry->m_prev = &list->m_sentinel;
+		BxVFontPanelBucketNode *oldHead = list->m_sentinel.m_next;
+		entry->m_next = oldHead;
+		if (oldHead != NULL)
+			oldHead->m_prev = entry;
+		list->m_sentinel.m_next = entry;
+	}
+}
