@@ -106,9 +106,6 @@ typedef struct SndxSasParamBlockHeader {
 
 extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 extern SndxSasVtable *g_sndxSasVtableList[];
-extern int sndxSasParseCopyToken(const char *src, char *dst, unsigned int dstSize,
-				 unsigned int *outLen);
-extern char *sndxSasArenaStrdup(void *query, const char *str);
 extern int sceKernelWaitSema(SceUID semaid, int signal, SceUInt *timeout);
 extern int sceKernelSignalSema(SceUID semaid, int signalCount);
 
@@ -698,6 +695,102 @@ typedef struct SndxSasParseArena {
 	unsigned int m_sizeB;
 } SndxSasParseArena;
 
+static int sndxSasIsDelim(char c)
+{
+	return c == ' ' || c == '\t' || c == ';' || c == ',' || c == '\r' || c == '\n';
+}
+
+/* 0x810a6b8c */
+char *sndxSasArenaStrdup(void *query, const char *str)
+{
+	unsigned int len = 0;
+	char *dst;
+
+	if (query == NULL)
+		return NULL;
+	while (str[len] != '\0')
+		len++;
+	dst = (char *)sndxSasArenaAllocAligned(query, len + 1u, 1u, 0);
+	if (dst != NULL && len + 1u != 0u && str != NULL) {
+		unsigned int i;
+		for (i = 0; i < len; i++)
+			dst[i] = str[i];
+		dst[len] = '\0';
+	}
+	return dst;
+}
+
+/* 0x810a6c24 */
+const char *sndxSasParseCopyToken(const char *src, char *dst, unsigned int dstSize,
+				  unsigned int *outLen)
+{
+	const char *p = src;
+	unsigned int len = 0;
+	char c;
+
+	while (*p != '\0' && sndxSasIsDelim(*p))
+		p++;
+
+	c = *p;
+	if (c == '=') {
+		len = 1;
+		if (dst != NULL && dstSize > 1u)
+			dst[0] = c;
+		p++;
+	} else if (c == '\'' || c == '"') {
+		char quote = c;
+		p++;
+		while (*p != '\0' && *p != quote) {
+			len++;
+			if (dst != NULL && len < dstSize)
+				dst[len - 1] = *p;
+			p++;
+		}
+		if (*p == quote)
+			p++;
+	} else if ((c >= '0' && c <= '9') || c == '+' || c == '-') {
+		if (c == '+' || c == '-') {
+			if (dst != NULL && dstSize > 1u)
+				dst[0] = c;
+			len = 1;
+			p++;
+		}
+		while (*p != '\0' && *p >= '0' && *p <= '9') {
+			len++;
+			if (dst != NULL && len < dstSize)
+				dst[len - 1] = *p;
+			p++;
+		}
+		if (*p == '.') {
+			if (dst != NULL && len + 1u < dstSize)
+				dst[len] = '.';
+			p++;
+			len++;
+		}
+		while (*p != '\0' && *p >= '0' && *p <= '9') {
+			len++;
+			if (dst != NULL && len < dstSize)
+				dst[len - 1] = *p;
+			p++;
+		}
+	} else {
+		while (*p != '\0' && !sndxSasIsDelim(*p) && *p != '=') {
+			len++;
+			if (dst != NULL && len < dstSize)
+				dst[len - 1] = *p;
+			p++;
+		}
+	}
+
+	while (*p != '\0' && sndxSasIsDelim(*p))
+		p++;
+	if (dst != NULL && dstSize != 0u)
+		dst[dstSize - 1] = '\0';
+	if (outLen != NULL)
+		*outLen = len + 1u;
+	return p;
+}
+
 /* 0x810a6e00 */
 int sndxSasParseScan(void *arena, const char *params, void **outList)
 {
@@ -721,7 +814,7 @@ int sndxSasParseScan(void *arena, const char *params, void **outList)
 		sndxSasParseCopyToken(p, NULL, 0u, &tokLen);
 		{
 			char keyBuf[(tokLen + 7u) & ~7u];
-			afterKey = p + sndxSasParseCopyToken(p, keyBuf, tokLen, NULL);
+			afterKey = sndxSasParseCopyToken(p, keyBuf, tokLen, NULL);
 			keyCopy = sndxSasArenaStrdup(arena, keyBuf);
 		}
 		if (*afterKey != '=')
@@ -731,7 +824,7 @@ int sndxSasParseScan(void *arena, const char *params, void **outList)
 		sndxSasParseCopyToken(p, NULL, 0u, &tokLen);
 		{
 			char valBuf[(tokLen + 7u) & ~7u];
-			afterVal = p + sndxSasParseCopyToken(p, valBuf, tokLen, NULL);
+			afterVal = sndxSasParseCopyToken(p, valBuf, tokLen, NULL);
 			valCopy = sndxSasArenaStrdup(arena, valBuf);
 		}
 
