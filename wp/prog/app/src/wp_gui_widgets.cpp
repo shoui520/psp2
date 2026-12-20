@@ -1318,7 +1318,7 @@ extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
 void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
 void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
 void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
-extern void *wpGuiOverlayInit(void *mem, void *talkScriptMap);
+void *wpGuiOverlayInit(void *mem, void *talkScriptMap) __attribute__((noinline));
 void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
 int wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
 
@@ -3226,7 +3226,7 @@ extern int wpCharaAppMenuUpdate(WpMenuUpdateResult *result);
 extern void wpCharaAppMenuRender();
 extern void wpCharaGetDisplayEntry(unsigned int **outSurface, unsigned int *outFlag,
 				   unsigned int *outColorData, unsigned int **outDepth);
-extern void wpGuiRenderLayerDraw(WpGuiAllocatorBase *layer, void *ctx, void *target);
+void wpGuiRenderLayerDraw(WpGuiAllocatorBase *layer, void *ctx, void *target) __attribute__((noinline));
 void wpGuiOverlayDraw(void *overlay);
 __attribute__((noinline)) void wpGuiShutterDraw(WpGuiShutterButton *button)
 {
@@ -5722,4 +5722,318 @@ int wpGuiWideCursorAdvanceChar(WpGuiWideCursor *cur)
 		isStart = 0;
 	}
 	return done;
+}
+
+struct WpGuiOverlaySlotState {
+	int m_count;
+	int m_ids[3];
+	uint32_t m_extra[4];
+};
+
+struct WpGuiOverlayFull {
+	int m_state;
+	void *m_scriptMap;
+	int m_subState;
+	int m_scriptId;
+	int m_scriptStep;
+	std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > m_name;
+	int m_pendingVoice;
+	int m_voiceHandle;
+	uint32_t m_reserved[2];
+	void *m_textObj;
+	WpGuiOverlayInner *m_inner;
+	WpGuiOverlaySlotState m_slots[3];
+	uint8_t m_usedFallback;
+};
+
+extern void *wpGuiOverlayTextObjInit(void *mem);
+extern WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem);
+extern void wpGuiOverlayPostInit();
+extern void wpGuiOverlayRegisterTag(void *scriptMap, const wchar_t *tag, void *cb, void *user);
+extern void wpGuiOverlayTagCallback();
+extern uint16_t g_guiHourOfDay;
+extern int wpCharaInputStateCall(int idx);
+extern void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *inner, int mode);
+extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
+extern int wpGuiOverlayRunScriptCurrent(WpGuiOverlay *ov);
+
+static const wchar_t *const g_overlayFirstTalkTags[6] = {
+	L"[FirstTalk_Everning2]",
+	L"[FirstTalk_Morning1]",
+	L"[FirstTalk_Morning2]",
+	L"[FirstTalk_Morning3]",
+	L"[FirstTalk_Afternoon]",
+	L"[FirstTalk_Everning1]",
+};
+
+static const wchar_t *const g_overlayEndTalkTimeTags[4] = {
+	L"[EndTalk]",
+	L"[EndTalk]",
+	L"[EndTalk_Night1]",
+	L"[EndTalk_Night2]",
+};
+
+static const wchar_t *const g_overlayEndTalkGameTags[8] = {
+	L"[EndTalk_Rhythm]",
+	L"[EndTalk_Rhythm]",
+	L"[EndTalk_Puzzle_NP]",
+	L"[EndTalk_Puzzle]",
+	L"[EndTalk_Mike_NP]",
+	L"[EndTalk_Mike]",
+	L"[EndTalk_Gyro2_NP]",
+	L"[EndTalk_Gyro2]",
+};
+
+/* 0x8114cad0 */
+__attribute__((noinline)) void wpGuiStrAssign(
+	std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > *s,
+	const char *ptr, size_t n)
+{
+	s->assign(ptr, n);
+}
+
+/* 0x8106f1a2 */
+__attribute__((noinline)) void *wpGuiOverlayInit(void *mem, void *talkScriptMap)
+{
+	WpGuiOverlayFull *ov = static_cast<WpGuiOverlayFull *>(mem);
+	WpGuiStdString *nameStr = reinterpret_cast<WpGuiStdString *>(&ov->m_name);
+	nameStr->m_storage.m_buf[0] = '\0';
+	nameStr->m_size = 0;
+	nameStr->m_capacity = 15;
+	ov->m_state = 0;
+	ov->m_scriptMap = talkScriptMap;
+	ov->m_subState = 0;
+	ov->m_scriptId = -1;
+	ov->m_scriptStep = 0;
+	wpGuiStrAssign(&ov->m_name, "", strlen(""));
+	ov->m_pendingVoice = 0;
+	ov->m_voiceHandle = -1;
+	void *textMem = wpGuiAlloc(0x24u, g_guiAllocator);
+	ov->m_textObj = (textMem != NULL) ? wpGuiOverlayTextObjInit(textMem) : NULL;
+	void *innerMem = wpGuiAlloc(0xB88u, g_guiAllocator);
+	ov->m_inner = (innerMem != NULL) ? wpGuiOverlayInnerInit(innerMem) : NULL;
+	wpGuiOverlayPostInit();
+	wpGuiOverlayRegisterTag(talkScriptMap, L"[Top]", reinterpret_cast<void *>(wpGuiOverlayTagCallback), ov);
+	wpGuiOverlayRegisterTag(talkScriptMap, L"[End]", reinterpret_cast<void *>(wpGuiOverlayTagCallback), ov);
+	for (int i = 0; i < 3; ++i) {
+		ov->m_slots[i].m_count = 0;
+		ov->m_slots[i].m_ids[0] = 0;
+		ov->m_slots[i].m_ids[1] = 0;
+		ov->m_slots[i].m_ids[2] = 0;
+		ov->m_slots[i].m_extra[0] = 0;
+		ov->m_slots[i].m_extra[1] = 0;
+		ov->m_slots[i].m_extra[2] = 0;
+		ov->m_slots[i].m_extra[3] = 0;
+	}
+	ov->m_usedFallback = 0;
+	return ov;
+}
+
+/* 0x8106fb06 */
+__attribute__((noinline)) void wpGuiOverlayTriggerAction(void *overlay, int action)
+{
+	WpGuiOverlayFull *ov = static_cast<WpGuiOverlayFull *>(overlay);
+	const wchar_t *tag = NULL;
+	int nextState = 2;
+	switch (action) {
+	case 1: {
+		int idx = 0;
+		uint16_t hour = g_guiHourOfDay;
+		if (hour >= 9u) {
+			idx = 5;
+			if (hour < 18u) {
+				idx = 4;
+				if (hour < 10u && (rand() & 0x1000) != 0)
+					idx = 3;
+			}
+		} else if (hour >= 6u) {
+			idx = 2;
+			if (hour >= 8u) {
+				idx = 3;
+				if ((rand() & 0x1000) != 0)
+					idx = 2;
+			}
+		} else {
+			idx = (hour >= 4u) ? 1 : 0;
+		}
+		tag = g_overlayFirstTalkTags[idx];
+		break;
+	}
+	case 2: {
+		uint8_t *innerRaw = reinterpret_cast<uint8_t *>(ov->m_inner);
+		int activePlane = *reinterpret_cast<int *>(innerRaw);
+		if (innerRaw[0x1C4 + activePlane * 0x1C0] != 0) {
+			tag = L"[Tutorial3]";
+		} else if ((rand() & 0x1000) != 0) {
+			tag = L"[TouchPanel_1tap]";
+			nextState = 3;
+		} else {
+			WpGuiOverlaySlotState *slot = &ov->m_slots[activePlane];
+			if (slot->m_count < 3) {
+				ov->m_scriptId = slot->m_ids[slot->m_count++];
+				break;
+			}
+			if ((rand() & 7) != 0) {
+				uint16_t hour = g_guiHourOfDay;
+				int r = rand();
+				int idx = 0;
+				if (hour >= 3u) {
+					if (hour >= 21u)
+						idx = (r >> 12) & 2;
+				} else {
+					idx = (r >> 12) & 3;
+					if (hour > 0u)
+						idx = ((r >> 12) & 2) + 1;
+				}
+				tag = g_overlayEndTalkTimeTags[idx];
+			} else {
+				int gameIdx = (rand() >> 12) & 3;
+				int tblIdx = gameIdx * 2;
+				if (wpCharaInputStateCall(gameIdx) != 0)
+					++tblIdx;
+				tag = g_overlayEndTalkGameTags[tblIdx];
+			}
+			ov->m_usedFallback = 1;
+		}
+		wpGuiOverlayInnerSetTalkMode(ov->m_inner, 0);
+		break;
+	}
+	case 3:
+		tag = L"[TouchPanel_3Tap]";
+		nextState = 3;
+		wpGuiOverlayInnerSetTalkMode(ov->m_inner, 1);
+		break;
+	case 4:
+		tag = L"[TouchPanel_Mumble]";
+		break;
+	case 5:
+		tag = L"[TouchPanel_Dizzy]";
+		nextState = 3;
+		break;
+	case 6:
+		tag = L"[TouchPanel_1tap]";
+		nextState = 3;
+		wpGuiOverlayInnerSetTalkMode(ov->m_inner, 2);
+		break;
+	case 7:
+		tag = L"[TouchPanel_3tap]";
+		nextState = 3;
+		wpGuiOverlayInnerSetTalkMode(ov->m_inner, 3);
+		break;
+	case 8:
+		tag = L"[Tutorial4]";
+		break;
+	default:
+		break;
+	}
+
+	if (tag != NULL) {
+		WpGuiWString key(tag);
+		ov->m_scriptId = wpGuiTalkScriptFind(ov->m_scriptMap, key, -1);
+	}
+	if (ov->m_scriptId >= 0) {
+		ov->m_scriptStep = 0;
+		if (wpGuiOverlayRunScriptCurrent(reinterpret_cast<WpGuiOverlay *>(ov)) == 0) {
+			ov->m_state = nextState;
+			wpGuiOverlayInnerShowBox(ov->m_inner, 1);
+			if (nextState > 2)
+				wpGuiOverlayInnerSetActive(ov->m_inner, static_cast<uint8_t>(0));
+			else
+				wpGuiOverlayInnerPlayText(ov->m_inner);
+		}
+	}
+}
+
+extern SceGxmContext *g_guiGxmContext;
+extern void *g_guiActiveRenderBuffer;
+extern uint8_t g_guiRenderBufA[];
+extern uint8_t g_guiRenderBufB[];
+extern void wpGuiRenderLayerCollect(void *layer);
+extern void wpGuiRenderLayerUploadPass(void *layer, void *ctx, void *node);
+extern void wpGuiRenderLayerFlushPass(void *ctx);
+extern void wpGuiRenderLayerPrepareLight(void *light, void *node, void *target);
+extern void wpGuiRenderLayerDrawLight(void *layer, void *ctx, void *light);
+
+struct WpGuiRenderLayerDrawFields {
+	uint8_t m_head[0x70];
+	void *m_activeLight;
+	uint8_t m_mid[0xB0 - 0x74];
+	uint8_t *m_drawList;
+	uint8_t m_listPad[4];
+	uint8_t *m_lightHolder;
+};
+
+struct WpGuiRenderTargetFields {
+	uint8_t m_head[0x1C];
+	int m_mode;
+	SceGxmRenderTarget *m_renderTarget;
+	SceGxmColorSurface m_colorSurface;
+	SceGxmDepthStencilSurface m_depthSurface;
+};
+
+/* 0x811363d0 */
+__attribute__((noinline)) void *wpGuiRenderLayerPickLight(void *layerPtr)
+{
+	WpGuiRenderLayerDrawFields *layer = static_cast<WpGuiRenderLayerDrawFields *>(layerPtr);
+	uint8_t *holder = layer->m_lightHolder;
+	if (holder == NULL)
+		return NULL;
+	const int16_t *indices = reinterpret_cast<const int16_t *>(holder + 0x1AC);
+	void *const *nodes = *reinterpret_cast<void *const *const *>(holder + 0x170);
+	for (int i = 0; i < 4; ++i) {
+		int16_t idx = indices[i];
+		if (idx >= 0) {
+			uint8_t *node = static_cast<uint8_t *>(nodes[idx]);
+			if (*reinterpret_cast<const float *>(node + 0x31C) > 0.0f)
+				return node;
+		}
+	}
+	return NULL;
+}
+
+/* 0x81136722 */
+__attribute__((noinline)) void *wpGuiRenderCtxSelect(void *targetPtr)
+{
+	WpGuiRenderTargetFields *target = static_cast<WpGuiRenderTargetFields *>(targetPtr);
+	void *buf = g_guiRenderBufA;
+	if (target != NULL && target->m_mode != 0)
+		buf = g_guiRenderBufB;
+	g_guiActiveRenderBuffer = buf;
+	return buf;
+}
+
+/* 0x81129ffc */
+__attribute__((noinline)) void wpGuiRenderLayerDraw(WpGuiAllocatorBase *layerPtr,
+						    void *ctxPtr, void *targetPtr)
+{
+	WpGuiRenderLayerDrawFields *layer = reinterpret_cast<WpGuiRenderLayerDrawFields *>(layerPtr);
+	WpGuiRenderTargetFields *target = static_cast<WpGuiRenderTargetFields *>(targetPtr);
+	SceGxmContext *ctx = *reinterpret_cast<SceGxmContext **>(static_cast<uint8_t *>(ctxPtr) + 0x50);
+	wpGuiRenderLayerCollect(layer);
+	uint8_t *rootList = *reinterpret_cast<uint8_t **>(layer->m_drawList + 0x200);
+	if ((*reinterpret_cast<const uint16_t *>(rootList + 0x328) & 1u) != 0) {
+		wpGuiRenderLayerUploadPass(layer, ctxPtr, rootList);
+		wpGuiRenderLayerFlushPass(ctxPtr);
+	}
+	sceGxmBeginScene(g_guiGxmContext, 0, target->m_renderTarget, NULL, NULL, NULL,
+			 &target->m_colorSurface, &target->m_depthSurface);
+	wpGuiRenderCtxSelect(target);
+	sceGxmSetFrontPolygonMode(ctx, SCE_GXM_POLYGON_MODE_TRIANGLE_FILL);
+	sceGxmSetCullMode(ctx, SCE_GXM_CULL_CW);
+	sceGxmSetTwoSidedEnable(ctx, SCE_GXM_TWO_SIDED_DISABLED);
+	if (sceGxmDepthStencilSurfaceIsEnabled(&target->m_depthSurface) == 0) {
+		sceGxmSetFrontDepthFunc(ctx, SCE_GXM_DEPTH_FUNC_ALWAYS);
+		sceGxmSetFrontDepthWriteEnable(ctx, SCE_GXM_DEPTH_WRITE_DISABLED);
+	} else {
+		sceGxmSetFrontDepthFunc(ctx, SCE_GXM_DEPTH_FUNC_LESS_EQUAL);
+		sceGxmSetFrontDepthWriteEnable(ctx, SCE_GXM_DEPTH_WRITE_ENABLED);
+	}
+	void *lightNode = wpGuiRenderLayerPickLight(layer);
+	layer->m_activeLight = lightNode;
+	if (lightNode != NULL) {
+		void *light = *reinterpret_cast<void **>(static_cast<uint8_t *>(lightNode) + 0x324);
+		wpGuiRenderLayerPrepareLight(light, lightNode, target);
+		wpGuiRenderLayerDrawLight(layer, ctxPtr, light);
+	}
+	sceGxmEndScene(g_guiGxmContext, NULL, NULL);
 }
