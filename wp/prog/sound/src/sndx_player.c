@@ -14,9 +14,13 @@ extern int sndxParamGetU32(const char *params, const char *key,
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, va_list ap);
 extern int sndxInstanceGetOwnerId(void *instance);
+extern int sndxResourceAddRef(void *resource);
+extern int sndxResourceRelease(void *resource);
+extern int sndxVoiceInit(void *voiceState);
+extern int sndxVoiceCmd(void *voiceState, unsigned int cmd);
+extern int sndxVoiceSetParam(void *voiceState, unsigned int paramId, int value);
 extern int sndxVoiceClearDirty(void *voiceState);
 extern int sndxVoiceGetParam(void *voiceState, unsigned int paramId);
-extern int sndxPlayerNodeCallback(void *node, const void *arg, unsigned int flags);
 extern int sndxPlayerControlCallback(void *node, const void *arg, unsigned int flags);
 extern int sndxPlayerPostUpdate(void *node, float scale);
 
@@ -44,7 +48,11 @@ typedef struct SndxPlayerFaderNode {
 	struct SndxPlayerFaderNode *m_next;
 	struct SndxPlayerFaderNode *m_prev;
 	struct SndxPlayerFaderNode *m_self;
-	unsigned int m_data[7];
+	void *m_owner;
+	unsigned int m_paramType;
+	int m_curValue;
+	int m_targetValue;
+	int m_data[3];
 } SndxPlayerFaderNode;
 
 typedef struct SndxPlayerDriver {
@@ -73,8 +81,8 @@ typedef struct SndxPlayerState {
 	SndxPlayerFaderNode *m_faders;
 	unsigned int m_faderCount;
 	SndxListNode m_faderFreeList;
+	unsigned int m_faderListTail;
 	unsigned int m_faderFreeCount;
-	unsigned int m_tail;
 } SndxPlayerState;
 
 static SndxPlayerState *s_sndxPlayerState = NULL;
@@ -229,10 +237,25 @@ typedef struct SndxPlayerNodeLink {
 } SndxPlayerNodeLink;
 
 typedef struct SndxPlayerNodeVtbl {
-	unsigned int m_header[8];
+	unsigned int m_header[3];
+	int (*m_onInit)(struct SndxPlayerNode *node, const void *param);
+	void (*m_onTerm)(struct SndxPlayerNode *node);
+	int (*m_onSetParam)(struct SndxPlayerNode *node, unsigned int paramType, int value);
+	unsigned int m_mid[2];
 	void (*m_onUpdate)(struct SndxPlayerNode *node, float scale);
 	void (*m_onRender)(struct SndxPlayerNode *node, unsigned int flag);
 } SndxPlayerNodeVtbl;
+
+typedef struct SndxPlayerExtSlot {
+	unsigned char m_modeA;
+	unsigned char m_modeB;
+	unsigned short m_valA;
+	unsigned short m_valB;
+	unsigned short m_valC;
+	unsigned short m_valD;
+	unsigned short m_valE;
+	unsigned int m_data;
+} SndxPlayerExtSlot;
 
 typedef struct SndxPlayerNode {
 	void *m_instance;
@@ -240,19 +263,40 @@ typedef struct SndxPlayerNode {
 	SndxPlayerNodeLink m_sibling;
 	SndxPlayerNodeLink m_global;
 	SndxPlayerNodeLink m_children;
-	unsigned int m_extraState[7];
+	SndxPlayerNodeLink m_faders;
+	unsigned int m_extraState[3];
+	SndxPlayerDriverState *m_driverState;
 	const SndxPlayerNodeVtbl *m_vtbl;
 	unsigned int m_ownerId;
 	void *m_resource;
 	unsigned int m_channelId;
 	unsigned int m_handle;
 	unsigned char m_nodeType;
-	unsigned char m_nodeFlags[11];
+	unsigned char m_nodeFlagsBytes[3];
+	unsigned char m_stateA;
+	unsigned char m_stateB;
+	unsigned short m_stateWord;
+	unsigned int m_nodeFlags;
 	unsigned int m_voiceState[4];
 	unsigned int m_activeFlag;
 	unsigned int m_midState[21];
-	unsigned int m_busyFlag;
+	unsigned int m_extMask;
+	SndxPlayerExtSlot m_extSlots[4];
 } SndxPlayerNode;
+
+typedef struct SndxPlayerNodeReq {
+	unsigned int m_header;
+	unsigned int m_ownerId;
+	unsigned int m_channelId;
+	unsigned char m_nodeType;
+	unsigned char m_driverId;
+	unsigned short m_flags;
+} SndxPlayerNodeReq;
+
+typedef struct SndxPlayerInstanceHead {
+	unsigned char m_header[0x7C];
+	SndxPlayerNodeLink m_rootChildren;
+} SndxPlayerInstanceHead;
 
 typedef struct SndxPlayerControlArg {
 	unsigned int m_paramType;
@@ -267,11 +311,240 @@ static inline SndxPlayerNode *sndxNodeFromLink(SndxPlayerNodeLink *link)
 	return (link != NULL) ? link->m_owner : NULL;
 }
 
+static inline void sndxLinkRemove(SndxPlayerNodeLink *link)
+{
+	if (link->m_next != link) {
+		link->m_next->m_prev = link->m_prev;
+		link->m_prev->m_next = link->m_next;
+		link->m_prev = link;
+		link->m_next = link;
+	}
+}
+
+static inline void sndxLinkPushHead(SndxPlayerNodeLink *head, SndxPlayerNodeLink *link)
+{
+	sndxLinkRemove(link);
+	link->m_next = head->m_next;
+	link->m_prev = head;
+	head->m_next->m_prev = link;
+	head->m_next = link;
+}
+
+/* 0x810902c8 */
+SndxPlayerNode *sndxPlayerNodeNextSibling(SndxPlayerNode *node)
+{
+	return sndxNodeFromLink(node->m_sibling.m_prev);
+}
+
+/* 0x810902d8 */
+int sndxPlayerLogError(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, ap);
+	va_end(ap);
+	return err;
+}
+
+/* 0x81090342 */
+int sndxPlayerNodeAlloc(void *resource, SndxPlayerNode *parent, void *instance,
+			const SndxPlayerNodeReq *req, SndxPlayerNode **outNode)
+{
+	SndxPlayerState *state;
+	SndxPlayerDriverState *ds;
+	SndxPlayerNode *node = NULL;
+	int err = 0;
+
+	if (outNode != NULL)
+		*outNode = NULL;
+	if (resource != NULL)
+		sndxResourceAddRef(resource);
+
+	state = s_sndxPlayerState;
+	if (req->m_driverId >= state->m_driverCount) {
+		err = -8;
+	} else {
+		ds = &state->m_drivers[req->m_driverId];
+		node = sndxNodeFromLink((SndxPlayerNodeLink *)ds->m_freeList.m_prev);
+		if (node == NULL) {
+			err = -4;
+		} else {
+			sndxLinkRemove(&node->m_sibling);
+			node->m_parent = parent;
+			node->m_instance = instance;
+			node->m_driverState = ds;
+			node->m_vtbl = (const SndxPlayerNodeVtbl *)ds->m_driver;
+			node->m_ownerId = req->m_ownerId;
+			node->m_resource = resource;
+			node->m_channelId = req->m_channelId;
+			node->m_handle = 0;
+			node->m_nodeType = req->m_nodeType;
+			node->m_stateA = 0;
+			node->m_stateB = 0;
+			node->m_stateWord = 0;
+			node->m_nodeFlags = 0;
+			sndxVoiceInit(node->m_voiceState);
+			node->m_extMask = 0;
+
+			if (node->m_vtbl->m_onInit != NULL)
+				err = node->m_vtbl->m_onInit(node, req);
+			if (err < 0) {
+				sndxLinkPushHead((SndxPlayerNodeLink *)&ds->m_freeList,
+						 &node->m_sibling);
+				sndxLinkRemove(&node->m_global);
+			} else {
+				sndxVoiceCmd(node->m_voiceState, 0u);
+				if (parent != NULL) {
+					sndxLinkPushHead(&parent->m_children, &node->m_sibling);
+				} else {
+					SndxPlayerInstanceHead *instHead =
+						(SndxPlayerInstanceHead *)instance;
+					sndxLinkPushHead(&instHead->m_rootChildren,
+							 &node->m_sibling);
+				}
+				sndxLinkPushHead(
+					(SndxPlayerNodeLink *)&s_sndxPlayerState->m_driverFreeList,
+					&node->m_global);
+				++ds->m_freeCount;
+				if (outNode != NULL)
+					*outNode = node;
+				return 0;
+			}
+		}
+	}
+
+	if (resource != NULL)
+		sndxResourceRelease(resource);
+	return err;
+}
+
+/* 0x81090908 */
+int sndxPlayerNodeSetParam(SndxPlayerNode *node, unsigned int paramType, int value)
+{
+	if (paramType < 0x2Du)
+		return sndxVoiceSetParam(node->m_voiceState, paramType, value);
+
+	if (paramType >= 0x1000u && paramType <= 0x1017u) {
+		unsigned int slotIdx = paramType & 3u;
+		unsigned int bit = 1u << slotIdx;
+		SndxPlayerExtSlot *slot = &node->m_extSlots[slotIdx];
+		if ((node->m_extMask & bit) == 0) {
+			slot->m_modeA = 0;
+			slot->m_modeB = 0;
+			slot->m_valA = 0;
+			slot->m_valB = 0;
+			slot->m_valC = 4096u;
+			slot->m_valD = 1000u;
+			slot->m_valE = 0;
+			slot->m_data = 0;
+			node->m_extMask |= bit;
+		}
+		if (paramType <= 0x1003u)
+			slot->m_modeA = (unsigned char)value;
+		else if (paramType <= 0x1007u)
+			slot->m_modeB = (unsigned char)value;
+		else if (paramType <= 0x100Bu)
+			slot->m_valA = (unsigned short)value;
+		else if (paramType <= 0x100Fu)
+			slot->m_valB = (unsigned short)value;
+		else if (paramType <= 0x1013u)
+			slot->m_valC = (unsigned short)value;
+		else
+			slot->m_valD = (unsigned short)value;
+		return value;
+	}
+
+	if (node->m_vtbl->m_onSetParam != NULL)
+		return node->m_vtbl->m_onSetParam(node, paramType, value);
+	return value;
+}
+
+/* 0x81090a3c */
+int sndxPlayerFaderFree(SndxPlayerFaderNode *fader)
+{
+	SndxPlayerState *state;
+	SndxPlayerFaderNode *headNext;
+
+	if (fader->m_owner != NULL)
+		sndxPlayerNodeSetParam((SndxPlayerNode *)fader->m_owner,
+				       fader->m_paramType, fader->m_targetValue);
+
+	if (fader->m_next != fader) {
+		fader->m_next->m_prev = fader->m_prev;
+		fader->m_prev->m_next = fader->m_next;
+		fader->m_prev = fader;
+		fader->m_next = fader;
+	}
+
+	state = s_sndxPlayerState;
+	headNext = (SndxPlayerFaderNode *)state->m_faderFreeList.m_next;
+	fader->m_next = headNext;
+	fader->m_prev = (SndxPlayerFaderNode *)&state->m_faderFreeList;
+	headNext->m_prev = fader;
+	state->m_faderFreeList.m_next = (SndxListNode *)fader;
+	--state->m_faderFreeCount;
+	return 0;
+}
+
+/* 0x81090a84 */
+int sndxPlayerNodeFree(SndxPlayerNode *node)
+{
+	SndxPlayerDriverState *ds;
+	SndxPlayerNode *child;
+	SndxPlayerFaderNode *fader;
+
+	for (;;) {
+		child = sndxNodeFromLink(node->m_children.m_prev);
+		if (child == NULL)
+			break;
+		sndxPlayerNodeFree(child);
+	}
+
+	if (node->m_vtbl->m_onTerm != NULL)
+		node->m_vtbl->m_onTerm(node);
+
+	if (node->m_resource != NULL) {
+		sndxResourceRelease(node->m_resource);
+		node->m_resource = NULL;
+	}
+
+	for (;;) {
+		fader = (SndxPlayerFaderNode *)node->m_faders.m_prev->m_owner;
+		if (fader == NULL)
+			break;
+		sndxPlayerFaderFree(fader);
+	}
+
+	node->m_stateWord = 0;
+	ds = node->m_driverState;
+	sndxLinkPushHead((SndxPlayerNodeLink *)&ds->m_freeList, &node->m_sibling);
+	sndxLinkRemove(&node->m_global);
+	--ds->m_freeCount;
+	return 0;
+}
+
+/* 0x81090b28 */
+int sndxPlayerNodeCallback(SndxPlayerNode *node, const unsigned int *cmd, unsigned int flags)
+{
+	if (*cmd != 3u || (node->m_nodeFlags & 1u) == 0) {
+		sndxVoiceCmd(node->m_voiceState, *cmd);
+		if (*cmd != 3u || (node->m_nodeFlags & 2u) == 0) {
+			SndxPlayerNode *child = sndxNodeFromLink(node->m_children.m_prev);
+			while (child != NULL) {
+				sndxPlayerNodeCallback(child, cmd, flags);
+				child = sndxNodeFromLink(child->m_sibling.m_prev);
+			}
+		}
+	}
+	return 0;
+}
+
 /* 0x81090b8c */
 int sndxPlayerNodeCallSingle(void *node, int value)
 {
-	int arg = value;
-	return sndxPlayerNodeCallback(node, &arg, 0u);
+	unsigned int arg = (unsigned int)value;
+	return sndxPlayerNodeCallback((SndxPlayerNode *)node, &arg, 0u);
 }
 
 /* 0x81090b9e */
@@ -443,7 +716,7 @@ int sndxPlayerRenderSubtree(SndxPlayerNode *node, unsigned char flag)
 
 	if (node->m_activeFlag != 0)
 		curFlag = 1u;
-	if (node->m_busyFlag != 0)
+	if (node->m_extMask != 0)
 		curFlag = 1u;
 	if (node->m_vtbl->m_onRender != NULL)
 		node->m_vtbl->m_onRender(node, curFlag);
