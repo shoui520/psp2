@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "chara.h"
+#include "render_system.h"
 #include "wp_font.h"
 
 struct WpMenuActivityStrings {
@@ -41,9 +42,222 @@ struct WpMenuWidgetAnimInt {
 };
 
 struct WpMenuWidgetBase {
+	virtual ~WpMenuWidgetBase();
+	virtual void onInit() {}
+	virtual void release() {}
+	virtual int update() { return 0; }
+	virtual void draw(GxmCmdBuffer *cmd) { (void)cmd; }
+	virtual int isActive() { return 0; }
+	virtual int isComplete() { return 0; }
+	virtual int setFadeOutWait(int frames)
+	{
+		WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+		ai->m_start = frames;
+		ai->m_end = 0;
+		ai->m_delay = frames;
+		ai->m_duration = frames;
+		int step = 0;
+		int cur = 0;
+		if (frames != 0) {
+			step = -frames / frames;
+			cur = frames;
+		}
+		ai->m_step = step;
+		ai->m_cur = cur;
+		ai->m_dir = 1;
+		ai->m_active = 1;
+		return 1;
+	}
+	virtual void setAnimSlideX(float start, float end, int frames)
+	{
+		m_anims[1].m_start = start;
+		m_anims[1].m_end = end;
+		m_anims[1].m_delay = frames;
+		m_anims[1].m_duration = frames;
+		float step = 0.0f;
+		float cur = end;
+		if (frames != 0) {
+			step = (end - start) / static_cast<float>(frames);
+			cur = start;
+		}
+		m_anims[1].m_step = step;
+		m_anims[1].m_cur = cur;
+		m_anims[1].m_dir = 1;
+		m_anims[1].m_active = 1;
+	}
+	virtual void setAnimSlideY(float start, float end, int frames)
+	{
+		m_anims[2].m_start = start;
+		m_anims[2].m_end = end;
+		m_anims[2].m_delay = frames;
+		m_anims[2].m_duration = frames;
+		float step = 0.0f;
+		float cur = end;
+		if (frames != 0) {
+			step = (end - start) / static_cast<float>(frames);
+			cur = start;
+		}
+		m_anims[2].m_step = step;
+		m_anims[2].m_cur = cur;
+		m_anims[2].m_dir = 1;
+		m_anims[2].m_active = 1;
+	}
+	virtual int setAnimAlpha(int start, int end, int frames)
+	{
+		WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+		ai->m_start = start;
+		ai->m_end = end;
+		ai->m_delay = frames;
+		ai->m_duration = frames;
+		int step = 0;
+		int cur = end;
+		if (frames != 0) {
+			step = (end - start) / frames;
+			cur = start;
+		}
+		ai->m_step = step;
+		ai->m_cur = cur;
+		ai->m_dir = 1;
+		ai->m_active = 1;
+		m_color = (m_color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
+		return 1;
+	}
+	virtual void setAnimScaleX(float start, float end, int frames)
+	{
+		m_anims[4].m_start = start;
+		m_anims[4].m_end = end;
+		m_anims[4].m_delay = frames;
+		m_anims[4].m_duration = frames;
+		float step = 0.0f;
+		float cur = end;
+		if (frames != 0) {
+			step = (end - start) / static_cast<float>(frames);
+			cur = start;
+		}
+		m_anims[4].m_step = step;
+		m_anims[4].m_cur = cur;
+		m_anims[4].m_dir = 1;
+		m_anims[4].m_active = 1;
+	}
+	virtual void setAnimScaleY(float start, float end, int frames)
+	{
+		m_anims[5].m_start = start;
+		m_anims[5].m_end = end;
+		m_anims[5].m_delay = frames;
+		m_anims[5].m_duration = frames;
+		float step = 0.0f;
+		float cur = end;
+		if (frames != 0) {
+			step = (end - start) / static_cast<float>(frames);
+			cur = start;
+		}
+		m_anims[5].m_step = step;
+		m_anims[5].m_cur = cur;
+		m_anims[5].m_dir = 1;
+		m_anims[5].m_active = 1;
+	}
+	virtual int setFadeOutAlpha(int frames)
+	{
+		if (frames != 0) {
+			WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[6]);
+			int alpha = static_cast<int>(m_color >> 24);
+			ai->m_start = alpha;
+			ai->m_end = 0;
+			ai->m_delay = frames;
+			ai->m_duration = frames;
+			ai->m_step = -alpha / frames;
+			ai->m_cur = alpha;
+			ai->m_dir = 1;
+			ai->m_active = 1;
+			return 1;
+		}
+		return 0;
+	}
+	virtual void resetAnims(unsigned char resetToEnd)
+	{
+		WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+		WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+		WpMenuWidgetAnimInt *fadeOutAlphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[6]);
+		uint8_t act0 = fadeOutWaitAnim->m_active;
+		uint8_t act1 = m_anims[1].m_active;
+		uint8_t act2 = m_anims[2].m_active;
+		uint8_t act3 = alphaAnim->m_active;
+		uint8_t act4 = m_anims[4].m_active;
+		uint8_t act5 = m_anims[5].m_active;
+		uint8_t act6 = fadeOutAlphaAnim->m_active;
+		int dur1 = m_anims[1].m_duration;
+		float start1 = m_anims[1].m_start;
+		int dur2 = m_anims[2].m_duration;
+		float start2 = m_anims[2].m_start;
+		int dur3 = alphaAnim->m_duration;
+		int start3 = alphaAnim->m_start;
+		unsigned int color = m_color;
+		int dur4 = m_anims[4].m_duration;
+		float start4 = m_anims[4].m_start;
+		int dur5 = m_anims[5].m_duration;
+		float start5 = m_anims[5].m_start;
+		int dur6 = fadeOutAlphaAnim->m_duration;
+		int start6 = fadeOutAlphaAnim->m_start;
+
+		if (act0 != 0) {
+			fadeOutWaitAnim->m_delay = fadeOutWaitAnim->m_duration;
+			fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_start;
+			if (resetToEnd != 0)
+				fadeOutWaitAnim->m_dir = 0;
+			else
+				fadeOutWaitAnim->m_dir = 1;
+		}
+		if (act1 != 0) {
+			m_anims[1].m_delay = dur1;
+			m_anims[1].m_cur = start1;
+			if (resetToEnd != 0)
+				m_anims[1].m_dir = 0;
+			else
+				m_anims[1].m_dir = 1;
+		}
+		if (act2 != 0) {
+			m_anims[2].m_delay = dur2;
+			m_anims[2].m_cur = start2;
+			if (resetToEnd != 0)
+				m_anims[2].m_dir = 0;
+			else
+				m_anims[2].m_dir = 1;
+		}
+		if (act3 != 0) {
+			alphaAnim->m_delay = dur3;
+			alphaAnim->m_cur = start3;
+			if (resetToEnd != 0)
+				alphaAnim->m_dir = 0;
+			else
+				alphaAnim->m_dir = 1;
+			m_color = (color & 0x00FFFFFFu) |
+				  (static_cast<unsigned int>((start3 % 255) & 0xFF) << 24);
+		}
+		if (act4 != 0) {
+			m_anims[4].m_delay = dur4;
+			m_anims[4].m_cur = start4;
+			if (resetToEnd != 0)
+				m_anims[4].m_dir = 0;
+			else
+				m_anims[4].m_dir = 1;
+		}
+		if (act5 != 0) {
+			m_anims[5].m_delay = dur5;
+			m_anims[5].m_cur = start5;
+			if (resetToEnd != 0)
+				m_anims[5].m_dir = 0;
+			else
+				m_anims[5].m_dir = 1;
+		}
+		if (act6 != 0) {
+			fadeOutAlphaAnim->m_delay = dur6;
+			fadeOutAlphaAnim->m_cur = start6;
+			fadeOutAlphaAnim->m_dir = 0;
+		}
+	}
+
 	void init(float x, float y, float w, float h, int param, unsigned int color);
 
-	uint32_t m_tag;
 	float m_x;
 	float m_y;
 	float m_w;
@@ -71,11 +285,15 @@ struct WpMenuTextWidget {
 	WpGlyph *m_glyph;
 };
 
-struct WpMenuImageWidgetA {
+struct WpMenuImageWidgetA : public WpMenuWidgetBase {
+	virtual ~WpMenuImageWidgetA();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual int isComplete() { return m_texFlag; }
+	virtual void setTexFlag() { m_texFlag = 1; }
 	void init(float x, float y, float w, float h, int param, unsigned int color, int texId);
-	void release();
 
-	WpMenuWidgetBase m_base;
 	uint8_t m_tailFlags[4];
 	uint8_t m_texFlag;
 	uint8_t m_texPad[3];
@@ -83,25 +301,53 @@ struct WpMenuImageWidgetA {
 	uint32_t m_slotParam;
 };
 
-struct WpMenuImageWidgetB {
+struct WpMenuImageWidgetB : public WpMenuWidgetBase {
+	virtual ~WpMenuImageWidgetB();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual void resetAnims(unsigned char resetToEnd);
 	void init(float x, float y, float w, float h, int param, unsigned int color, int texId);
-	void release();
 
-	WpMenuWidgetBase m_base;
 	uint8_t m_tailFlags[4];
 	unsigned int m_texSlot;
 	uint32_t m_slotParam;
 };
 
 struct WpMenuButtonWidget {
+	void init(float x, float y, float w, float h, int param, unsigned int color,
+		  int texIdC, int texIdAB, void *touchPanel, int argX, int argY,
+		  int mode, unsigned char flagA, unsigned char flagB);
 	void release();
-	uint8_t m_widgetState[0xFC];
+
+	WpMenuWidgetBase m_base;
 	unsigned int m_texSlotA;
 	uint32_t m_slotAParam;
 	unsigned int m_texSlotB;
 	uint32_t m_slotBParam;
 	unsigned int m_texSlotC;
-	uint8_t m_tailState[0x7C];
+	uint32_t m_slotCParam;
+	int m_mode;
+	uint16_t m_rectX;
+	uint16_t m_rectY;
+	uint16_t m_rectX2;
+	uint16_t m_rectY2;
+	int m_argX;
+	int m_argY;
+	void *m_touchPanel;
+	int m_touchState;
+	uint32_t m_touchPad[8];
+	int m_touchId;
+	uint32_t m_animValues[8];
+	float m_scale;
+	uint8_t m_hoverState;
+	uint8_t m_pulseEnabled;
+	float m_pulseOffset;
+	float m_pulseCount;
+	float m_pulseTimer;
+	uint8_t m_pulseReserved;
+	uint8_t m_isEnabled;
+	uint8_t m_isPressed;
 };
 
 struct WpMenuTexSlot {
@@ -191,9 +437,15 @@ struct WpMenuTileWidget {
 
 struct WpMenuAppEntry {
 	int reset();
+	void addString(float x, float y, float scale, int param, unsigned int color,
+		       const unsigned char *text, int fadeOutWait, int alignX, int alignY);
 	void addLine(float x, float y, float w, float h, int param, int fadeOutWait, int fadeInDuration);
 	void addPicture(float x, float y, float w, float h, int param, unsigned int color,
 			const char *path, int fadeInDuration, int fadeOutWait, unsigned char flag);
+	void addPictureSlide(float x, float y, int param, int texId);
+	void addButton(float x, float y, int param, int texIdC, int texIdAB, int argX, int argY);
+	void addLogo(float x, float y, float w, float h, int param,
+		     int texIdA, int texIdB, int fadeInDuration, int fadeOutWait);
 
 	int m_type;
 	char m_name[0x10];
@@ -217,7 +469,11 @@ struct WpMenuAppEntry {
 	unsigned int m_badgeBCount;
 	WpMenuBadgeWidgetB m_badgesB[1];
 	unsigned int m_tailFlag;
-	uint8_t m_tailState[0x140];
+	uint8_t m_tailState[0x124];
+	WpFont *m_font;
+	uint32_t m_touchPad;
+	void *m_touchSys;
+	uint8_t m_endState[0x10];
 };
 
 class WpAppMenu {
