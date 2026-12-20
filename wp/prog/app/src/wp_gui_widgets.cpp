@@ -386,13 +386,116 @@ int wpGuiTableLookup(const WpGuiTableEntry *const *table, int offset, int index)
 	return *reinterpret_cast<const int *>(base + offset + index * 4 + 4);
 }
 
-struct WpGuiHeap {
-	void *m_vptr;
+struct WpGuiAllocatorBase {
+	virtual ~WpGuiAllocatorBase() {}
+	virtual void *alloc(size_t size) = 0;
+	virtual void *allocAligned(size_t align, size_t size) = 0;
+	virtual void *realloc(void *ptr, size_t size) = 0;
+	virtual void free(void *ptr) = 0;
+	virtual void *allocArray(size_t size) = 0;
+	virtual void *allocAlignedArray(size_t align, size_t size) = 0;
+	virtual void *reallocArray(void *ptr, size_t size) = 0;
+	virtual void freeArray(void *ptr) = 0;
+};
+
+struct WpGuiHeap : public WpGuiAllocatorBase {
+	virtual ~WpGuiHeap();
+	virtual void *alloc(size_t size);
+	virtual void *allocAligned(size_t align, size_t size);
+	virtual void *realloc(void *ptr, size_t size);
+	virtual void free(void *ptr);
+	virtual void *allocArray(size_t size);
+	virtual void *allocAlignedArray(size_t align, size_t size);
+	virtual void *reallocArray(void *ptr, size_t size);
+	virtual void freeArray(void *ptr);
+
 	int m_heapIndex;
 	SceUID m_memBlockId;
 	void *m_base;
 	ShHeap m_heap;
 };
+
+__attribute__((noinline)) void wpGuiHeapDestroy(WpGuiHeap *heap);
+
+WpGuiHeap::~WpGuiHeap()
+{
+	wpGuiHeapDestroy(this);
+	m_heap.resetState();
+}
+
+void *WpGuiHeap::alloc(size_t size)
+{
+	return m_heap.allocate(static_cast<unsigned int>(size), false);
+}
+
+void *WpGuiHeap::allocAligned(size_t align, size_t size)
+{
+	return m_heap.allocateAligned(static_cast<unsigned int>(align),
+				      static_cast<unsigned int>(size));
+}
+
+void *WpGuiHeap::realloc(void *ptr, size_t size)
+{
+	void *cur = ptr;
+	if (m_heapIndex < 0)
+		return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
+	return m_heap.resize(cur, static_cast<int>(size));
+}
+
+void WpGuiHeap::free(void *ptr)
+{
+	if (ptr != NULL) {
+		void *cur = ptr;
+		m_heap.free(cur);
+	}
+}
+
+void *WpGuiHeap::allocArray(size_t size)
+{
+	return m_heap.allocate(static_cast<unsigned int>(size), false);
+}
+
+void *WpGuiHeap::allocAlignedArray(size_t align, size_t size)
+{
+	return m_heap.allocateAligned(static_cast<unsigned int>(align),
+				      static_cast<unsigned int>(size));
+}
+
+void *WpGuiHeap::reallocArray(void *ptr, size_t size)
+{
+	void *cur = ptr;
+	if (m_heapIndex < 0)
+		return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
+	return m_heap.resize(cur, static_cast<int>(size));
+}
+
+void WpGuiHeap::freeArray(void *ptr)
+{
+	if (ptr != NULL) {
+		void *cur = ptr;
+		m_heap.free(cur);
+	}
+}
+
+extern WpGuiHeap *g_guiFontHeap;
+
+void *wpGuiFontAlloc(void *userData, size_t size)
+{
+	(void)userData;
+	return g_guiFontHeap->alloc(size);
+}
+
+void *wpGuiFontRealloc(void *userData, void *ptr, size_t size)
+{
+	(void)userData;
+	return g_guiFontHeap->realloc(ptr, size);
+}
+
+void wpGuiFontFree(void *userData, void *ptr)
+{
+	(void)userData;
+	g_guiFontHeap->free(ptr);
+}
 
 int wpGuiHeapInit(WpGuiHeap *heap, SceSize size, int heapIndex, const char *name)
 {
