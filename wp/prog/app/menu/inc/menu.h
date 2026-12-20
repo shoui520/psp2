@@ -634,6 +634,7 @@ struct WpMenuAppEntry {
 
 class WpAppMenu {
 public:
+	void createShaders();
 	void loadGroup(int groupId);
 	void deactivate();
 	void activateHover();
@@ -649,7 +650,10 @@ public:
 	uint8_t m_visible;
 	uint8_t m_visPad[3];
 	int m_groupId;
-	uint8_t m_groupState[0x10];
+	void *m_vprogTex;
+	void *m_vprogColor;
+	void *m_fprogTex;
+	void *m_fprogColor;
 	int m_prevAppIndex;
 	int m_curAppIndex;
 	unsigned int m_appCount;

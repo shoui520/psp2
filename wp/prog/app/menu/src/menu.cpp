@@ -6,11 +6,94 @@
 #include <string.h>
 
 #include "chara.h"
+#include "clear_obj.h"
+#include "sh_heap.h"
 #include "sh_log.h"
 #include "snd_sys.h"
 #include "touch_sys.h"
 
 #define MENU_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/menu/src/menu.cpp"
+
+extern unsigned char g_shaderPatcherObject[];
+extern unsigned int g_menuTexVprogId;
+extern unsigned int g_menuTexFprogId;
+extern unsigned int g_menuColorVprogId;
+extern unsigned int g_menuColorFprogId;
+
+void WpAppMenu::createShaders()
+{
+	SceGxmShaderPatcher *patcher = wpGetShaderPatcher(g_shaderPatcherObject);
+	SceGxmVertexAttribute attributes[3];
+	SceGxmVertexStream streams;
+	SceGxmBlendInfo blendInfo;
+
+	unsigned int vprogId = g_menuTexVprogId;
+	unsigned int fprogId = g_menuTexFprogId;
+	attributes[0].streamIndex = 0;
+	attributes[0].offset = 0;
+	attributes[0].format = 9;
+	attributes[0].componentCount = 3;
+	attributes[0].regIndex =
+		(uint16_t)wpGetProgramSemanticRegIndex(vprogId, 0xBu, 0u);
+	attributes[1].streamIndex = 0;
+	attributes[1].offset = 24;
+	attributes[1].format = 4;
+	attributes[1].componentCount = 4;
+	attributes[1].regIndex =
+		(uint16_t)wpGetProgramSemanticRegIndex(vprogId, 6u, 0u);
+	attributes[2].streamIndex = 0;
+	attributes[2].offset = 28;
+	attributes[2].format = 9;
+	attributes[2].componentCount = 2;
+	attributes[2].regIndex =
+		(uint16_t)wpGetProgramSemanticRegIndex(vprogId, 0xEu, 0u);
+
+	streams.stride = 36;
+	streams.indexSource = 0;
+
+	blendInfo.colorMask = 15;
+	blendInfo.colorFunc = 1;
+	blendInfo.alphaFunc = 1;
+	blendInfo.colorSrc = 4;
+	blendInfo.colorDst = 5;
+	blendInfo.alphaSrc = 4;
+	blendInfo.alphaDst = 5;
+
+	if (sceGxmShaderPatcherCreateVertexProgram(
+		    patcher, vprogId, attributes, 3u, &streams, 1u,
+		    reinterpret_cast<SceGxmVertexProgram **>(&m_vprogTex)) != 0)
+		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 842);
+	const SceGxmProgram *texProgram = sceGxmShaderPatcherGetProgramFromId(vprogId);
+	if (sceGxmShaderPatcherCreateFragmentProgram(
+		    patcher, fprogId, 1, 0, &blendInfo, texProgram,
+		    reinterpret_cast<SceGxmFragmentProgram **>(&m_fprogTex)) != 0)
+		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 845);
+
+	vprogId = g_menuColorVprogId;
+	fprogId = g_menuColorFprogId;
+	attributes[0].streamIndex = 0;
+	attributes[0].offset = 0;
+	attributes[0].format = 9;
+	attributes[0].componentCount = 3;
+	attributes[0].regIndex =
+		(uint16_t)wpGetProgramSemanticRegIndex(vprogId, 0xBu, 0u);
+	attributes[1].streamIndex = 0;
+	attributes[1].offset = 24;
+	attributes[1].format = 4;
+	attributes[1].componentCount = 4;
+	attributes[1].regIndex =
+		(uint16_t)wpGetProgramSemanticRegIndex(vprogId, 6u, 0u);
+
+	if (sceGxmShaderPatcherCreateVertexProgram(
+		    patcher, vprogId, attributes, 2u, &streams, 1u,
+		    reinterpret_cast<SceGxmVertexProgram **>(&m_vprogColor)) != 0)
+		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 866);
+	const SceGxmProgram *colorProgram = sceGxmShaderPatcherGetProgramFromId(vprogId);
+	if (sceGxmShaderPatcherCreateFragmentProgram(
+		    patcher, fprogId, 1, 0, &blendInfo, colorProgram,
+		    reinterpret_cast<SceGxmFragmentProgram **>(&m_fprogColor)) != 0)
+		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 869);
+}
 
 extern int g_menuThemeId;
 extern void wpMenuEntryReset(WpMenuAppEntry *entry);
@@ -33,6 +116,53 @@ struct CharaCtrlSample {
 	unsigned int isTriggered(unsigned int mask) const;
 };
 extern CharaCtrlSample g_charaCtrlSample;
+
+extern int wpCharaInitMenuObject(CharaObject *obj, unsigned int heapParam);
+extern int wpCharaInitMotCtrl(void *object, const char *name);
+
+struct WpCharaLoadOptions {
+	unsigned int m_attrSet;
+	unsigned int m_attrMask;
+	unsigned int m_blendSet;
+	unsigned int m_blendMask;
+	unsigned int m_stateSet;
+	unsigned int m_stateMask;
+	uint8_t m_useOverride;
+	uint8_t m_overridePad[3];
+	int m_priority;
+	int m_userArgA;
+	int m_userArgB;
+};
+
+void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam)
+{
+	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
+	wpCharaSetBasePathStorages("graphics/ui/common/", "");
+	WpCharaLoadOptions params;
+	params.m_attrSet = 0;
+	params.m_attrMask = 0xFFFFFFDFu;
+	params.m_blendSet = 0;
+	params.m_blendMask = 0xFFFFFBFFu;
+	params.m_stateSet = 0;
+	params.m_stateMask = 0;
+	params.m_useOverride = 0;
+	params.m_priority = 2;
+	params.m_userArgA = 0;
+	params.m_userArgB = 0;
+	wpCharaInitMenuObject(obj, heapParam);
+	obj->allocateHeapHandle("ui010_touch_circle.irm",
+				reinterpret_cast<unsigned int *>(&params), 1);
+	wpCharaInitMotCtrl(obj->m_subObjectA, "ui010_touch_circle.skelpsp2");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_touch.animpsp2", "tc_touch");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_in.animpsp2", "rot_in");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_loop.animpsp2", "rot_loop");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_out.animpsp2", "rot_out");
+	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_out.animpsp2", "tc_out");
+	view->m_deactivating = 0;
+	view->m_state = 5;
+	obj->setPendingModeTwo();
+	view->m_timer = 0.0f;
+}
 
 __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, float dt)
 {
