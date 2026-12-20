@@ -897,8 +897,9 @@ ImapFetchInputStream *IMAPMailDownloadManager::FetchRange(SqliteDatabase *db,
 	m_lastError = 0;
 	ImapFetchInputStream *stream = FetchRangeStream("UID FLAGS RFC822.HEADER BODYSTRUCTURE",
 							startSeq, endSeq);
+	int err = m_lastError;
 	if (!stream) {
-		*outError = m_lastError;
+		*outError = err;
 		return NULL;
 	}
 	*outError = 0;

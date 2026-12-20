@@ -21,6 +21,8 @@
 #include "../Utility/System.h"
 #include <std/string.h>
 
+extern "C" void *memcpy(void *, const void *, SceSize);
+
 #define REQUEST_SOURCE EMAIL_ENGINE_SOURCE("RequestFolderListUpdate.cpp")
 
 template <>
@@ -87,7 +89,7 @@ static const char *const kSentFolderNames[70] = {
 	"Elk\xc3\xbcld\xc3\xb6tt levelek",
 	"Verzonden berichten",
 	"Sendt e-post",
-	"Wys\xc5\x82ane",
+	"Wys\xc5\x82" "ane",
 	"E-mails enviados",
 	"Correio enviado",
 	"Mesaje trimise",
@@ -239,7 +241,7 @@ static const char *const kTrashFolderNames[69] = {
 	"Smetnjak",
 	"Roskakori",
 	"Papperskorgen",
-	"Th\xc3\xb9ng r\xc3\xa1c",
+	"Th\xc3\xb9ng r\xc3\xa1" "c",
 	"\xc3\x87\xc3\xb6p kutusu",
 	"\xce\x9a\xce\xac\xce\xb4\xce\xbf\xcf\x82 \xce\xb1\xcf\x80\xce\xbf\xcf\x81\xcf\x81\xce\xb9\xce\xbc\xce\xbc\xce\xac\xcf\x84\xcf\x89\xce\xbd",
 	"\xd0\x9a\xd0\xbe\xd1\x80\xd0\xb7\xd0\xb8\xd0\xbd\xd0\xb0",
@@ -1307,14 +1309,14 @@ bool RequestFolderListUpdate::MatchesFolderNameList(ImapListEntry *entry,
 bool RequestFolderListUpdate::MatchesTrashName(ImapListEntry *entry, ImapListEntry *currentBest)
 {
 	const char *names[69];
-	email_memcpy(names, kTrashFolderNames, sizeof(names));
+	memcpy(names, kTrashFolderNames, sizeof(names));
 	return MatchesFolderNameList(entry, currentBest, names, 69);
 }
 
 bool RequestFolderListUpdate::MatchesSentName(ImapListEntry *entry, ImapListEntry *currentBest)
 {
 	const char *names[70];
-	email_memcpy(names, kSentFolderNames, sizeof(names));
+	memcpy(names, kSentFolderNames, sizeof(names));
 	return MatchesFolderNameList(entry, currentBest, names, 70);
 }
 
