@@ -230,6 +230,10 @@ __attribute__((noinline)) void WpGuiFinderFrame::setOpen(unsigned char open)
 	}
 }
 
+extern WpGuiAllocatorBase *g_guiPanelB;
+extern void wpGuiShutterWidgetInit(void *self, int a, int b, int c, int d);
+extern void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helperPtr, void *consoleBase);
+
 __attribute__((noinline)) WpGuiShutterButton::WpGuiShutterButton()
 	: m_panel()
 	, m_animInOut()
@@ -250,9 +254,12 @@ __attribute__((noinline)) WpGuiShutterButton::WpGuiShutterButton()
 	node->m_dirty = 2;
 	WpGuiButton *btn = static_cast<WpGuiButton *>(wpGuiAlloc(sizeof(WpGuiButton), g_guiAllocator));
 	if (btn != NULL)
-		btn = new (btn) WpGuiButton("Button", 1670, 570, 150);
+		wpGuiShutterWidgetInit(btn, reinterpret_cast<int>("Button"), 1670, 570, 150);
 	m_button = btn;
-	wpGuiButtonManagerAdd(g_guiButtonManager, static_cast<WpGuiHitObject *>(btn));
+	WpGuiHitObject *hit = NULL;
+	if (btn != NULL)
+		hit = static_cast<WpGuiHitObject *>(btn);
+	wpGuiPanelHelperAttach(g_guiPanelB, hit);
 	setMode(0);
 	m_lockCount = 0;
 	m_flagA = 0;
@@ -818,6 +825,44 @@ struct WpGuiReleaseQueue {
 		}
 	}
 
+	__attribute__((noinline)) void push(void *target)
+	{
+		WpGuiReleaseEntry entry;
+		entry.m_frame = m_frame + m_delay;
+		entry.m_target = target;
+		if (m_buckets == NULL || m_bucketCount == 0u || m_count >= (m_bucketCount << 1)) {
+			uint32_t newCap = (m_bucketCount == 0u) ? 8u : (m_bucketCount << 1);
+			WpGuiReleaseEntry **newBuckets = static_cast<WpGuiReleaseEntry **>(
+				wpGuiAlloc(newCap * sizeof(WpGuiReleaseEntry *), g_guiAllocator));
+			if (m_buckets != NULL) {
+				for (uint32_t i = 0; i < m_count; ++i) {
+					uint32_t idx = m_head + i;
+					uint32_t oldB = (idx >> 1) % m_bucketCount;
+					uint32_t newB = i >> 1;
+					if ((i & 1u) == 0u) {
+						newBuckets[newB] = static_cast<WpGuiReleaseEntry *>(
+							wpGuiAlloc(2 * sizeof(WpGuiReleaseEntry), g_guiAllocator));
+					}
+					newBuckets[newB][i & 1u] = m_buckets[oldB][idx & 1u];
+				}
+				for (uint32_t b = 0; b < m_bucketCount; ++b)
+					g_guiAllocator->deallocate(m_buckets[b]);
+				g_guiAllocator->deallocate(m_buckets);
+			}
+			m_buckets = newBuckets;
+			m_bucketCount = newCap;
+			m_head = 0u;
+		}
+		uint32_t tail = m_head + m_count;
+		uint32_t bucket = (tail >> 1) % m_bucketCount;
+		if (m_buckets[bucket] == NULL) {
+			m_buckets[bucket] = static_cast<WpGuiReleaseEntry *>(
+				wpGuiAlloc(2 * sizeof(WpGuiReleaseEntry), g_guiAllocator));
+		}
+		m_buckets[bucket][tail & 1u] = entry;
+		m_count++;
+	}
+
 	void tick()
 	{
 		m_frame++;
@@ -1004,7 +1049,7 @@ WpGuiTextureRes::~WpGuiTextureRes()
 		m_borrowed = 0;
 	} else {
 		if (m_handle != NULL) {
-			wpGuiQueueRelease(g_guiRoot, m_handle);
+			static_cast<WpGuiReleaseQueue *>(g_guiRoot)->push(m_handle);
 			m_handle = NULL;
 		}
 		if (m_resource != NULL) {

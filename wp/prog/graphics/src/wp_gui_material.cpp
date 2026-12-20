@@ -4852,24 +4852,109 @@ void wpGuiSceneReleaseEmitterAnims(uint8_t *scene, const uint8_t *ownerNode)
 
 /* 0x812296f4, size 0x4A4 */
 struct WpGuiNodeBoneDrawable : public WpGuiDrawableNode {
-	uint8_t m_bonePad[0x49C - 0x481]; /* 0x481 */
-	void *m_boneWeights;              /* 0x49C */
-	void *m_boneIndices;              /* 0x4A0 */
+	uint8_t m_bonePad[0x498 - 0x481]; /* 0x481 */
+	int m_boneCount;                  /* 0x498 */
+	float *m_boneMatrices;            /* 0x49C */
+	int16_t *m_boneIndices;           /* 0x4A0 */
 
 	__attribute__((noinline)) WpGuiNodeBoneDrawable()
 		: WpGuiDrawableNode()
 	{
 		m_nodeType = 15u;
 		m_boneIndices = NULL;
-		m_boneWeights = NULL;
+		m_boneMatrices = NULL;
 	}
 
 	__attribute__((noinline)) virtual ~WpGuiNodeBoneDrawable()
 	{
-		if (m_boneWeights != NULL)
-			g_guiLibAllocator->deallocate(m_boneWeights);
+		if (m_boneMatrices != NULL)
+			g_guiLibAllocator->deallocate(m_boneMatrices);
 		if (m_boneIndices != NULL)
 			g_guiLibAllocator->deallocate(m_boneIndices);
+	}
+
+	/* 0x8112c44e */
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
+	{
+		WpGuiDrawableNode::updateNode(streamPtr);
+		const uint8_t *cur = *reinterpret_cast<const uint8_t *const *>(
+			static_cast<uint8_t *>(streamPtr) + 4);
+		int count = *reinterpret_cast<const int16_t *>(cur);
+		m_boneCount = count;
+		cur += 4;
+		*reinterpret_cast<const uint8_t **>(
+			static_cast<uint8_t *>(streamPtr) + 4) = cur;
+		m_boneIndices = static_cast<int16_t *>(
+			bxVFontPoolAlloc(static_cast<size_t>(count * 2), g_guiLibAllocator));
+		void *matBuf = bxVFontPoolAlloc(static_cast<size_t>(m_boneCount << 6),
+						g_guiLibAllocator);
+		m_boneMatrices = (matBuf != NULL) ? static_cast<float *>(matBuf) : NULL;
+		cur = *reinterpret_cast<const uint8_t *const *>(
+			static_cast<uint8_t *>(streamPtr) + 4);
+		for (int i = 0; i < m_boneCount; ++i) {
+			m_boneIndices[i] = *reinterpret_cast<const int16_t *>(cur);
+			const float *src = reinterpret_cast<const float *>(cur + 16);
+			float *dst = m_boneMatrices + i * 16;
+			for (int row = 0; row < 4; ++row) {
+				for (int col = 0; col < 4; ++col) {
+					dst[col * 4 + row] = src[row * 4 + col];
+				}
+			}
+			cur += 0x50;
+			*reinterpret_cast<const uint8_t **>(
+				static_cast<uint8_t *>(streamPtr) + 4) = cur;
+		}
+	}
+
+	/* 0x8112926e */
+	__attribute__((noinline)) void drawBones(void *renderCtx, const void *camNode,
+						 const void *camCtx)
+	{
+		(void)renderCtx;
+		const uint8_t *panelBytes = reinterpret_cast<const uint8_t *>(m_ownerPanel);
+		const uint8_t *camBytes = reinterpret_cast<const uint8_t *>(camCtx);
+		for (int i = 0; i < m_boneCount; ++i) {
+			int16_t boneIdx = m_boneIndices[i];
+			const float *matSrc;
+			if (boneIdx >= 0) {
+				const uint8_t *const *boneArr =
+					*reinterpret_cast<const uint8_t *const *const *>(
+						panelBytes + 0x170);
+				matSrc = reinterpret_cast<const float *>(
+					boneArr[boneIdx] + 0xC8);
+			} else {
+				matSrc = reinterpret_cast<const float *>(panelBytes + 0x130);
+			}
+			const float *localPos = m_boneMatrices + i * 16 + 12;
+			float worldX = matSrc[0] * localPos[0] + matSrc[4] * localPos[1]
+				     + matSrc[8] * localPos[2] + matSrc[12] * localPos[3];
+			float worldY = matSrc[1] * localPos[0] + matSrc[5] * localPos[1]
+				     + matSrc[9] * localPos[2] + matSrc[13] * localPos[3];
+			float worldZ = matSrc[2] * localPos[0] + matSrc[6] * localPos[1]
+				     + matSrc[10] * localPos[2] + matSrc[14] * localPos[3];
+			if (m_quadCount > 1u) {
+				const float *viewMat = reinterpret_cast<const float *>(camBytes);
+				float viewZ = viewMat[2] * worldX + viewMat[6] * worldY
+					    + viewMat[10] * worldZ + viewMat[14];
+				selectLod(viewZ, camCtx);
+				if (static_cast<int>(m_vtxCur->m_flags) <= 0)
+					continue;
+			}
+			if ((m_vtxCur->m_flags & 0x600u) != 0u) {
+				wpGuiBillboardCalc(this,
+						   reinterpret_cast<const uint8_t *>(camNode) + 8,
+						   0);
+			}
+		}
+	}
+
+	/* 0x811293a6 */
+	__attribute__((noinline)) virtual void draw(void *renderCtx, const void *camCtx)
+	{
+		WpGuiDrawableNode::draw(renderCtx, camCtx);
+		const uint8_t *camNode = *reinterpret_cast<const uint8_t *const *>(
+			reinterpret_cast<const uint8_t *>(camCtx) + 0x100);
+		drawBones(renderCtx, camNode, camCtx);
 	}
 };
 
