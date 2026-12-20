@@ -61,9 +61,9 @@ __attribute__((noinline)) void WpMenuWidgetBase::init(float x, float y, float w,
 __attribute__((noinline)) void WpMenuTextWidget::init(float x, float y, float scale, int param, unsigned int color,
 						      const unsigned char *text, WpFont *font, int alignX, int alignY)
 {
-	m_base.init(x, y, scale, scale, param, color);
-	m_base.m_x = wpPixelXToNdc(x);
-	m_base.m_y = wpPixelYToNdc(y);
+	WpMenuWidgetBase::init(x, y, scale, scale, param, color);
+	m_x = wpPixelXToNdc(x);
+	m_y = wpPixelYToNdc(y);
 	float fontSize = scale * 10.125f;
 	font->setSize(fontSize, fontSize);
 	WpGlyph *glyph = font->createGlyph(text, 0);
@@ -71,6 +71,110 @@ __attribute__((noinline)) void WpMenuTextWidget::init(float x, float y, float sc
 	glyph->m_alignX = alignX;
 	glyph->m_alignY = alignY;
 	m_scale = 1.0f;
+}
+
+int WpMenuTextWidget::update()
+{
+	unsigned int color = m_color;
+	WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+	if (fadeOutWaitAnim->m_dir == 1) {
+		int cur = fadeOutWaitAnim->m_cur + fadeOutWaitAnim->m_step;
+		int rem = fadeOutWaitAnim->m_delay - 1;
+		fadeOutWaitAnim->m_cur = cur;
+		fadeOutWaitAnim->m_delay = rem;
+		if (rem >= 0)
+			return 0;
+		fadeOutWaitAnim->m_dir = 2;
+		fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_end;
+	}
+	if (m_anims[1].m_dir == 1) {
+		float cur = m_anims[1].m_cur;
+		float step = m_anims[1].m_step;
+		int rem = m_anims[1].m_delay - 1;
+		m_anims[1].m_delay = rem;
+		m_anims[1].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[1].m_dir = 2;
+			m_anims[1].m_cur = m_anims[1].m_end;
+		}
+	}
+	if (m_anims[2].m_dir == 1) {
+		float cur = m_anims[2].m_cur;
+		float step = m_anims[2].m_step;
+		int rem = m_anims[2].m_delay - 1;
+		m_anims[2].m_delay = rem;
+		m_anims[2].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[2].m_dir = 2;
+			m_anims[2].m_cur = m_anims[2].m_end;
+		}
+	}
+	if (m_anims[4].m_dir == 1) {
+		float cur = m_anims[4].m_cur;
+		float step = m_anims[4].m_step;
+		int rem = m_anims[4].m_delay - 1;
+		m_anims[4].m_delay = rem;
+		m_anims[4].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[4].m_dir = 2;
+			m_anims[4].m_cur = m_anims[4].m_end;
+		}
+	}
+	WpMenuWidgetAnimInt *fadeOutAlphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[6]);
+	if (fadeOutAlphaAnim->m_dir == 1) {
+		int cur = fadeOutAlphaAnim->m_cur + fadeOutAlphaAnim->m_step;
+		int rem = fadeOutAlphaAnim->m_delay - 1;
+		fadeOutAlphaAnim->m_cur = cur;
+		fadeOutAlphaAnim->m_delay = rem;
+		if (rem >= 0) {
+			m_color = (color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
+			return 0;
+		}
+		fadeOutAlphaAnim->m_dir = 2;
+		fadeOutAlphaAnim->m_cur = fadeOutAlphaAnim->m_end;
+	}
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+	if (alphaAnim->m_dir == 1) {
+		int cur = alphaAnim->m_cur + alphaAnim->m_step;
+		int rem = alphaAnim->m_delay - 1;
+		alphaAnim->m_cur = cur;
+		alphaAnim->m_delay = rem;
+		if (rem < 0) {
+			alphaAnim->m_dir = 2;
+			alphaAnim->m_cur = alphaAnim->m_end;
+		} else {
+			m_color = (color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
+		}
+	}
+	return 0;
+}
+
+void WpMenuTextWidget::draw(GxmCmdBuffer *cmd)
+{
+	if (m_anims[0].m_dir != 1) {
+		wpCmdDrawGlyphQuad(m_glyph, cmd, m_color,
+				   m_x + m_anims[1].m_cur,
+				   m_y + m_anims[2].m_cur,
+				   m_scale + m_anims[4].m_cur);
+		wpEmitCmd(cmd, 16u, 0x01C00000u);
+	}
+}
+
+void WpMenuTextWidget::drawClipped(GxmCmdBuffer *cmd, float srcLeft, float srcRight,
+				   float srcTop, float srcBottom)
+{
+	if (m_anims[0].m_dir != 1) {
+		float scale = m_scale + m_anims[4].m_cur;
+		float x = m_x + m_anims[1].m_cur;
+		float y = m_y + m_anims[2].m_cur;
+		WpGlyph *glyph = m_glyph;
+		float l = wpSizeXToNdc(srcLeft * scale);
+		float r = wpSizeXToNdc(srcRight * scale);
+		float t = wpSizeYToNdc(scale * srcTop);
+		float b = wpSizeYToNdc(srcBottom * scale);
+		wpCmdDrawTexturedQuad(glyph, cmd, m_color, x, y, l, r, t, b, scale);
+		wpEmitCmd(cmd, 16u, 0x01C00000u);
+	}
 }
 
 __attribute__((noinline)) void WpMenuImageWidgetA::init(float x, float y, float w, float h,
@@ -307,11 +411,179 @@ void WpMenuImageWidgetB::resetAnims(unsigned char resetToEnd)
 __attribute__((noinline)) void WpMenuBadgeWidgetA::init(float x, float y, float w, float h,
 							int param, unsigned int color, int texIdA, int texIdB)
 {
-	m_base.init(x, y, w, h, param, color);
+	WpMenuWidgetBase::init(x, y, w, h, param, color);
 	m_texFlag = 0;
 	wpCharaDisplayAuxInitSlot(&m_texSlotA, texIdA);
 	wpCharaDisplayAuxInitSlot(&m_texSlotB, texIdB);
-	m_tailState = 0;
+	m_clipY = 0.0f;
+}
+
+WpMenuBadgeWidgetA::~WpMenuBadgeWidgetA()
+{
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotB);
+	wpCharaDisplayAuxReleaseSlot(&m_texSlotA);
+}
+
+int WpMenuBadgeWidgetA::update()
+{
+	unsigned int color = m_color;
+	WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+	if (fadeOutWaitAnim->m_dir == 1) {
+		int cur = fadeOutWaitAnim->m_cur + fadeOutWaitAnim->m_step;
+		int rem = fadeOutWaitAnim->m_delay - 1;
+		fadeOutWaitAnim->m_cur = cur;
+		fadeOutWaitAnim->m_delay = rem;
+		if (rem >= 0)
+			return 0;
+		fadeOutWaitAnim->m_dir = 2;
+		fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_end;
+	}
+	if (m_anims[1].m_dir == 1) {
+		float cur = m_anims[1].m_cur;
+		float step = m_anims[1].m_step;
+		int rem = m_anims[1].m_delay - 1;
+		m_anims[1].m_delay = rem;
+		m_anims[1].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[1].m_dir = 2;
+			m_anims[1].m_cur = m_anims[1].m_end;
+		}
+	}
+	if (m_anims[2].m_dir == 1) {
+		float cur = m_anims[2].m_cur;
+		float step = m_anims[2].m_step;
+		int rem = m_anims[2].m_delay - 1;
+		m_anims[2].m_delay = rem;
+		m_anims[2].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[2].m_dir = 2;
+			m_anims[2].m_cur = m_anims[2].m_end;
+		}
+	}
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+	if (alphaAnim->m_dir == 1) {
+		int cur = alphaAnim->m_cur + alphaAnim->m_step;
+		int rem = alphaAnim->m_delay - 1;
+		alphaAnim->m_cur = cur;
+		alphaAnim->m_delay = rem;
+		if (rem < 0) {
+			alphaAnim->m_dir = 2;
+			alphaAnim->m_cur = alphaAnim->m_end;
+		} else {
+			m_color = (color & 0x00FFFFFFu) | (static_cast<unsigned int>(cur & 0xFF) << 24);
+		}
+	}
+	if (m_anims[4].m_dir == 1) {
+		float cur = m_anims[4].m_cur;
+		float step = m_anims[4].m_step;
+		int rem = m_anims[4].m_delay - 1;
+		m_anims[4].m_delay = rem;
+		m_anims[4].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[4].m_dir = 2;
+			m_anims[4].m_cur = m_anims[4].m_end;
+		}
+	}
+	if (m_anims[5].m_dir == 1) {
+		float cur = m_anims[5].m_cur;
+		float step = m_anims[5].m_step;
+		int rem = m_anims[5].m_delay - 1;
+		m_anims[5].m_delay = rem;
+		m_anims[5].m_cur = cur + step;
+		if (rem < 0) {
+			m_anims[5].m_dir = 2;
+			m_anims[5].m_cur = m_anims[5].m_end;
+		}
+	}
+	return 0;
+}
+
+void WpMenuBadgeWidgetA::draw(GxmCmdBuffer *cmd)
+{
+	if (m_anims[0].m_dir != 1) {
+		float y = m_y + m_anims[2].m_cur;
+		float x = m_x + m_anims[1].m_cur;
+		float clip = m_clipY - y;
+		if (clip < 0.0f)
+			clip = 0.0f;
+		if (clip > m_h)
+			clip = m_h;
+		float clipRatioTop = clip / m_h;
+		wpDrawTexturedQuadClipped2D(reinterpret_cast<SceGxmTexture *const *>(&m_texSlotA),
+					    cmd, m_color, x, y, m_w, m_h,
+					    0.0f, m_w, m_h * clipRatioTop, m_h);
+		float clipRatioBottom = clip / m_h;
+		wpDrawTexturedQuadClipped2D(reinterpret_cast<SceGxmTexture *const *>(&m_texSlotB),
+					    cmd, m_color, x, y, m_w, m_h,
+					    0.0f, m_w, 0.0f, m_h * clipRatioBottom);
+	}
+}
+
+void WpMenuBadgeWidgetA::resetAnims(unsigned char resetToEnd)
+{
+	(void)resetToEnd;
+	WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[0]);
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[3]);
+	WpMenuWidgetAnimInt *fadeOutAlphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&m_anims[6]);
+	uint8_t act0 = fadeOutWaitAnim->m_active;
+	uint8_t act1 = m_anims[1].m_active;
+	uint8_t act2 = m_anims[2].m_active;
+	uint8_t act3 = alphaAnim->m_active;
+	uint8_t act4 = m_anims[4].m_active;
+	uint8_t act5 = m_anims[5].m_active;
+	uint8_t act6 = fadeOutAlphaAnim->m_active;
+	float start1 = m_anims[1].m_start;
+	float start2 = m_anims[2].m_start;
+	int dur1 = m_anims[1].m_duration;
+	int dur2 = m_anims[2].m_duration;
+	int dur3 = alphaAnim->m_duration;
+	int start3 = alphaAnim->m_start;
+	unsigned int color = m_color;
+	int dur4 = m_anims[4].m_duration;
+	float start4 = m_anims[4].m_start;
+	int dur5 = m_anims[5].m_duration;
+	float start5 = m_anims[5].m_start;
+	int dur6 = fadeOutAlphaAnim->m_duration;
+	int start6 = fadeOutAlphaAnim->m_start;
+
+	if (act0 != 0) {
+		fadeOutWaitAnim->m_dir = 1;
+		fadeOutWaitAnim->m_delay = fadeOutWaitAnim->m_duration;
+		fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_start;
+	}
+	if (act1 != 0) {
+		m_anims[1].m_delay = dur1;
+		m_anims[1].m_cur = start1;
+		m_anims[1].m_dir = 1;
+	}
+	if (act2 != 0) {
+		m_anims[2].m_delay = dur2;
+		m_anims[2].m_cur = start2;
+		m_anims[2].m_dir = 1;
+	}
+	if (act3 != 0) {
+		alphaAnim->m_delay = dur3;
+		alphaAnim->m_cur = start3;
+		alphaAnim->m_dir = 1;
+		m_color = (color & 0x00FFFFFFu) |
+			  (static_cast<unsigned int>((start3 % 255) & 0xFF) << 24);
+	}
+	if (act4 != 0) {
+		m_anims[4].m_delay = dur4;
+		m_anims[4].m_cur = start4;
+		m_anims[4].m_dir = 1;
+	}
+	if (act5 != 0) {
+		m_anims[5].m_delay = dur5;
+		m_anims[5].m_cur = start5;
+		m_anims[5].m_dir = 1;
+	}
+	if (act6 != 0) {
+		fadeOutAlphaAnim->m_delay = dur6;
+		fadeOutAlphaAnim->m_cur = start6;
+		fadeOutAlphaAnim->m_dir = 0;
+	}
+	m_clipY = 0.0f;
 }
 
 __attribute__((noinline)) void WpMenuTextWidget::release()
@@ -527,13 +799,13 @@ void WpMenuAppEntry::addString(float x, float y, float scale, int param, unsigne
 	WpMenuTextWidget *txt = &m_texts[m_textCount];
 	float startX = wpSizeXToNdc(10.0f);
 	float endX = wpSizeXToNdc(0.0f);
-	wpMenuSetAnimFloat(&txt->m_base.m_anims[1], startX, endX, 24);
+	wpMenuSetAnimFloat(&txt->m_anims[1], startX, endX, 24);
 	WpMenuTextWidget *alphaTxt = &m_texts[m_textCount];
-	wpMenuSetAnimInt(&alphaTxt->m_base.m_anims[3], 0, 255, 20);
-	int curAlpha = reinterpret_cast<WpMenuWidgetAnimInt *>(&alphaTxt->m_base.m_anims[3])->m_cur;
-	alphaTxt->m_base.m_color = (alphaTxt->m_base.m_color & 0x00FFFFFFu) |
-				   (static_cast<unsigned int>(curAlpha & 0xFF) << 24);
-	wpMenuSetAnimInt(&m_texts[m_textCount].m_base.m_anims[0],
+	wpMenuSetAnimInt(&alphaTxt->m_anims[3], 0, 255, 20);
+	int curAlpha = reinterpret_cast<WpMenuWidgetAnimInt *>(&alphaTxt->m_anims[3])->m_cur;
+	alphaTxt->m_color = (alphaTxt->m_color & 0x00FFFFFFu) |
+			    (static_cast<unsigned int>(curAlpha & 0xFF) << 24);
+	wpMenuSetAnimInt(&m_texts[m_textCount].m_anims[0],
 			 fadeOutWait, 0, fadeOutWait);
 	++m_textCount;
 	if (static_cast<int>(m_textCount) > 16)
@@ -624,11 +896,11 @@ void WpMenuAppEntry::addLogo(float x, float y, float w, float h, int param,
 	m_badgesA[m_badgeACount].init(x, y, w, h, param, 0xFFFFFFFFu, texIdA, texIdB);
 	WpMenuBadgeWidgetA *logo = &m_badgesA[m_badgeACount];
 	logo->m_texFlag = 1;
-	wpMenuSetAnimInt(&logo->m_base.m_anims[3], 0, 255, fadeInDuration);
-	int curAlpha = reinterpret_cast<WpMenuWidgetAnimInt *>(&logo->m_base.m_anims[3])->m_cur;
-	logo->m_base.m_color = (logo->m_base.m_color & 0x00FFFFFFu) |
-			       (static_cast<unsigned int>(curAlpha & 0xFF) << 24);
-	wpMenuSetAnimInt(&m_badgesA[m_badgeACount].m_base.m_anims[0],
+	wpMenuSetAnimInt(&logo->m_anims[3], 0, 255, fadeInDuration);
+	int curAlpha = reinterpret_cast<WpMenuWidgetAnimInt *>(&logo->m_anims[3])->m_cur;
+	logo->m_color = (logo->m_color & 0x00FFFFFFu) |
+			(static_cast<unsigned int>(curAlpha & 0xFF) << 24);
+	wpMenuSetAnimInt(&m_badgesA[m_badgeACount].m_anims[0],
 			 fadeOutWait, 0, fadeOutWait);
 	++m_badgeACount;
 	if (static_cast<int>(m_badgeACount) > 1)

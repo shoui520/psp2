@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "chara.h"
+#include "display_buffers_psp2.h"
 #include "render_system.h"
 #include "wp_font.h"
 
@@ -68,7 +69,7 @@ struct WpMenuWidgetBase {
 		ai->m_active = 1;
 		return 1;
 	}
-	virtual void setAnimSlideX(float start, float end, int frames)
+	virtual int setAnimSlideX(float start, float end, int frames)
 	{
 		m_anims[1].m_start = start;
 		m_anims[1].m_end = end;
@@ -84,8 +85,9 @@ struct WpMenuWidgetBase {
 		m_anims[1].m_cur = cur;
 		m_anims[1].m_dir = 1;
 		m_anims[1].m_active = 1;
+		return 1;
 	}
-	virtual void setAnimSlideY(float start, float end, int frames)
+	virtual int setAnimSlideY(float start, float end, int frames)
 	{
 		m_anims[2].m_start = start;
 		m_anims[2].m_end = end;
@@ -101,6 +103,7 @@ struct WpMenuWidgetBase {
 		m_anims[2].m_cur = cur;
 		m_anims[2].m_dir = 1;
 		m_anims[2].m_active = 1;
+		return 1;
 	}
 	virtual int setAnimAlpha(int start, int end, int frames)
 	{
@@ -274,12 +277,59 @@ struct WpMenuActiveView {
 	int m_state;
 };
 
-struct WpMenuTextWidget {
+struct WpMenuTextWidget : public WpMenuWidgetBase {
+	virtual ~WpMenuTextWidget() {}
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual int setAnimSlideX(float start, float end, int frames)
+	{
+		float ndcStart = wpSizeXToNdc(start);
+		float ndcEnd = wpSizeXToNdc(end);
+		m_anims[1].m_start = ndcStart;
+		m_anims[1].m_end = ndcEnd;
+		m_anims[1].m_delay = frames;
+		m_anims[1].m_duration = frames;
+		float step = 0.0f;
+		float cur = ndcEnd;
+		if (frames != 0) {
+			step = (ndcEnd - ndcStart) / static_cast<float>(frames);
+			cur = ndcStart;
+		}
+		m_anims[1].m_step = step;
+		m_anims[1].m_cur = cur;
+		m_anims[1].m_dir = 1;
+		m_anims[1].m_active = 1;
+		return 1;
+	}
+	virtual int setAnimSlideY(float start, float end, int frames)
+	{
+		float ndcStart = -wpSizeYToNdc(start);
+		float ndcEnd = -wpSizeYToNdc(end);
+		m_anims[2].m_start = ndcStart;
+		m_anims[2].m_end = ndcEnd;
+		m_anims[2].m_delay = frames;
+		m_anims[2].m_duration = frames;
+		float step = 0.0f;
+		float cur = ndcEnd;
+		if (frames != 0) {
+			step = (ndcEnd - ndcStart) / static_cast<float>(frames);
+			cur = ndcStart;
+		}
+		m_anims[2].m_step = step;
+		m_anims[2].m_cur = cur;
+		m_anims[2].m_dir = 1;
+		m_anims[2].m_active = 1;
+		return 1;
+	}
+	virtual void drawClipped(GxmCmdBuffer *cmd, float srcLeft, float srcRight,
+				 float srcTop, float srcBottom);
+	virtual float getGlyphWidth() { return static_cast<float>(static_cast<int>(m_glyph->m_width)); }
+	virtual float getGlyphHeight() { return static_cast<float>(static_cast<int>(m_glyph->m_height)); }
+	virtual void setColor(unsigned int color) { m_color = color; }
 	void init(float x, float y, float scale, int param, unsigned int color,
 		  const unsigned char *text, WpFont *font, int optA, int optB);
-	void release();
 
-	WpMenuWidgetBase m_base;
 	float m_scale;
 	uint8_t m_tailState[0x0C];
 	WpGlyph *m_glyph;
@@ -385,12 +435,17 @@ struct WpMenuCounterWidget {
 	uint8_t m_tailState[0x1C];
 };
 
-struct WpMenuBadgeWidgetA {
+struct WpMenuBadgeWidgetA : public WpMenuWidgetBase {
+	virtual ~WpMenuBadgeWidgetA();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual int isComplete() { return m_texFlag; }
+	virtual void resetAnims(unsigned char resetToEnd);
+	virtual void setTexFlag() { m_texFlag = 1; }
 	void init(float x, float y, float w, float h, int param, unsigned int color,
 		  int texIdA, int texIdB);
-	void release();
 
-	WpMenuWidgetBase m_base;
 	uint8_t m_tailFlags[4];
 	uint8_t m_texFlag;
 	uint8_t m_texPad[3];
@@ -398,7 +453,7 @@ struct WpMenuBadgeWidgetA {
 	uint32_t m_slotAParam;
 	unsigned int m_texSlotB;
 	uint32_t m_slotBParam;
-	uint32_t m_tailState;
+	float m_clipY;
 };
 
 struct WpMenuBadgeWidgetB {
