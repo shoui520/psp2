@@ -5750,7 +5750,7 @@ struct WpGuiOverlayFull {
 void *wpGuiOverlayTextObjInit(void *mem) __attribute__((noinline));
 extern WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem);
 void wpGuiOverlayPostInit(WpGuiOverlayInner *inner) __attribute__((noinline));
-extern void wpGuiOverlayRegisterTag(void *scriptMap, const wchar_t *tag, void *cb, void *user);
+void wpGuiOverlayRegisterTag(void *scriptMap, const wchar_t *tag, void *cb, void *user) __attribute__((noinline));
 int wpGuiOverlayTagCallback(void *overlay) __attribute__((noinline));
 extern uint16_t g_guiHourOfDay;
 extern int wpCharaInputStateCall(int idx);
@@ -6245,9 +6245,38 @@ typedef std::map<WpGuiWString, WpGuiTalkScriptSelector,
 
 struct WpGuiTalkScriptCtx {
 	WpGuiTalkScriptHeader *m_header;
-	uint32_t m_pad[2];
+	uint32_t m_flags;
 	WpGuiTalkSelectorMap m_selectors;
 };
+
+/* 0x8114a7cc */
+__attribute__((noinline)) static WpGuiTalkSelectorMap::iterator
+wpGuiTalkSelectorErase(WpGuiTalkSelectorMap &map, WpGuiTalkSelectorMap::iterator it)
+{
+	return map.erase(it);
+}
+
+/* 0x8106a966 */
+__attribute__((noinline)) void wpGuiOverlayRegisterTag(
+	void *mapPtr, const wchar_t *tag, void *cb, void *user)
+{
+	WpGuiTalkScriptCtx *ctx = static_cast<WpGuiTalkScriptCtx *>(mapPtr);
+	WpGuiWString key(tag);
+	WpGuiTalkSelectorMap::iterator it = ctx->m_selectors.find(key);
+	if (it != ctx->m_selectors.end()) {
+		if (cb != NULL) {
+			it->second.m_select = reinterpret_cast<int (*)(void *)>(cb);
+			it->second.m_user = user;
+		} else {
+			wpGuiTalkSelectorErase(ctx->m_selectors, it);
+		}
+	} else if (cb != NULL) {
+		WpGuiTalkScriptSelector sel;
+		sel.m_select = reinterpret_cast<int (*)(void *)>(cb);
+		sel.m_user = user;
+		ctx->m_selectors.insert(WpGuiTalkSelectorMap::value_type(key, sel));
+	}
+}
 
 /* 0x8106a936 */
 __attribute__((noinline)) void wpGuiLoadTalkScript(void *mapPtr, void *scriptPtr)
@@ -6424,7 +6453,7 @@ __attribute__((noinline)) void wpGuiTexCommitDefault()
 	wpGuiTexAttachSurface(g_defaultSurfaceB, g_defaultTexB, 0);
 }
 
-extern void wpGuiTexAttachRaw(void *surface, const SceGxmTexture *tex, int flag);
+void wpGuiTexAttachRaw(void *surface, const SceGxmTexture *tex, int flag) __attribute__((noinline));
 
 /* 0x8112a3fc */
 __attribute__((noinline)) void wpGuiTexAttachSurface(void *surface, void *tex, int flag)
@@ -6533,11 +6562,11 @@ __attribute__((noinline)) void wpGuiRenderLayerCollect(void *layerPtr)
 
 static const float g_uploadClearColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-extern void wpGuiSetClearTarget(void *colorPtr);
-extern void wpGuiBindShaderState(void *ctx, int flags);
-extern void *wpGuiBindShaderProgram(void *ctx, int id);
-extern const SceGxmProgramParameter *wpGuiGetShaderParam(void *prog, int idx);
-extern void wpGuiDrawFullscreenQuad(SceGxmContext *ctx);
+void wpGuiSetClearTarget(void *colorPtr) __attribute__((noinline));
+void wpGuiBindShaderState(void *ctx, int flags) __attribute__((noinline));
+void *wpGuiBindShaderProgram(void *ctx, int id) __attribute__((noinline));
+const SceGxmProgramParameter *wpGuiGetShaderParam(void *prog, int idx) __attribute__((noinline));
+void wpGuiDrawFullscreenQuad(SceGxmContext *ctx) __attribute__((noinline));
 
 /* 0x81137182 */
 __attribute__((noinline)) void wpGuiRenderLayerUploadPass(void *layerPtr, void *ctxPtr, void *lightNode)
@@ -6591,12 +6620,12 @@ extern int g_drawQueueACount;
 extern int g_drawQueueBCount;
 extern void *g_drawQueueA[];
 extern void *g_drawQueueB[];
-extern void wpGuiLightSetupA(void *layer, void *light);
-extern void wpGuiLightSetupB(void *layer, void *param);
+void wpGuiLightSetupA(void *layer, void *light) __attribute__((noinline));
+void wpGuiLightSetupB(void *layer, void *param) __attribute__((noinline));
 extern void wpGuiNodeSetupDraw(uint8_t *node);
-extern void wpGuiBindFragmentTexture(void *ctx, unsigned int idx, void *tex);
-extern int wpGuiDrawSortCmpA(const void *a, const void *b);
-extern int wpGuiDrawSortCmpB(const void *a, const void *b);
+void wpGuiBindFragmentTexture(void *ctx, unsigned int idx, void *tex) __attribute__((noinline));
+int wpGuiDrawSortCmpA(const void *a, const void *b) __attribute__((noinline));
+int wpGuiDrawSortCmpB(const void *a, const void *b) __attribute__((noinline));
 
 /* 0x8112951e */
 __attribute__((noinline)) void wpGuiRenderLayerDrawLight(void *layerPtr, void *ctxPtr, void *lightPtr)
@@ -6700,7 +6729,7 @@ extern int g_guiBackBufIndex;
 extern int g_guiFrontBufIndex;
 extern int g_guiPendingBufIndex;
 extern SceUID g_guiFlipEventFlag;
-extern void wpGuiDisplayQueueCb(const void *callbackData);
+void wpGuiDisplayQueueCb(const void *callbackData) __attribute__((noinline));
 extern SceGxmContext *wpGuiCreateGxmContext(int initRes);
 
 /* 0x8112a598 */
@@ -6774,4 +6803,220 @@ __attribute__((noinline)) void wpGuiGfxInitStepB(uint32_t existingCtx, int modeI
 	g_guiFrontBufIndex = 1;
 	g_guiPendingBufIndex = 2;
 	g_guiFlipEventFlag = sceKernelCreateEventFlag("Pk::flip", 0x1000, 0, NULL);
+}
+
+/* 0x8112a2f6 */
+__attribute__((noinline)) void wpGuiTexAttachRaw(void *surface, const SceGxmTexture *tex, int msaa)
+{
+	unsigned int baseFmt = static_cast<unsigned int>(sceGxmTextureGetFormat(tex)) & 0xFF000000u;
+	int colorFmt;
+	unsigned int bpp;
+	switch (baseFmt) {
+	case 0x0C000000u:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U8U8U8U8_ABGR;
+		bpp = 4;
+		break;
+	case 0x05000000u:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U5U6U5_RGB;
+		bpp = 2;
+		break;
+	case 0x04000000u:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U1U5U5U5_ARGB;
+		bpp = 2;
+		break;
+	case 0x02000000u:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U4U4U4U4_ARGB;
+		bpp = 2;
+		break;
+	case 0x00000000u:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U8_R;
+		bpp = 1;
+		break;
+	default:
+		colorFmt = SCE_GXM_COLOR_FORMAT_U8U8U8U8_ARGB;
+		bpp = 4;
+		break;
+	}
+
+	SceGxmTextureType texType = sceGxmTextureGetType(tex);
+	int surfType = SCE_GXM_COLOR_SURFACE_LINEAR;
+	if (texType == SCE_GXM_TEXTURE_SWIZZLED)
+		surfType = SCE_GXM_COLOR_SURFACE_SWIZZLED;
+	else if (texType == SCE_GXM_TEXTURE_TILED)
+		surfType = SCE_GXM_COLOR_SURFACE_TILED;
+
+	void *data = sceGxmTextureGetData(tex);
+	unsigned int w = sceGxmTextureGetWidth(tex);
+	unsigned int h = sceGxmTextureGetHeight(tex);
+	unsigned int strideBytes = wpGuiTexCalcStride(tex);
+	unsigned int stridePixels = strideBytes / bpp;
+	wpGuiSurfaceHolderSetup(surface, data, NULL,
+				static_cast<int>(w), static_cast<int>(h),
+				static_cast<int>(stridePixels), msaa,
+				colorFmt, surfType,
+				(msaa != 0) ? SCE_GXM_COLOR_SURFACE_SCALE_MSAA_DOWNSCALE
+					    : SCE_GXM_COLOR_SURFACE_SCALE_NONE,
+				0, 0);
+}
+
+#ifndef SCE_DISPLAY_SETBUF_NEXTFRAME
+#define SCE_DISPLAY_SETBUF_NEXTFRAME 1
+#endif
+
+extern unsigned int g_guiVblankCount;
+
+/* 0x8112a4d4 */
+__attribute__((noinline)) void wpGuiDisplayQueueCb(const void *callbackData)
+{
+	int bufIdx = *static_cast<const int *>(callbackData);
+	sceDisplaySetFrameBuf(reinterpret_cast<const SceDisplayFrameBuf *>(&g_guiDisplayBufs[bufIdx]),
+			      SCE_DISPLAY_SETBUF_NEXTFRAME);
+	sceDisplayWaitVblankStartMulti(g_guiVblankCount);
+	sceKernelSetEventFlag(g_guiFlipEventFlag, 1u << bufIdx);
+}
+
+/* 0x8112a4b2 */
+__attribute__((noinline)) int wpGuiDrawSortCmpA(const void *a, const void *b)
+{
+	const uint8_t *objA = *static_cast<const uint8_t *const *>(a);
+	const uint8_t *objB = *static_cast<const uint8_t *const *>(b);
+	int keyA = *reinterpret_cast<const int *>(objA + 0x340);
+	int keyB = *reinterpret_cast<const int *>(objB + 0x340);
+	return keyA - keyB;
+}
+
+/* 0x8112a482 */
+__attribute__((noinline)) int wpGuiDrawSortCmpB(const void *a, const void *b)
+{
+	const uint8_t *objA = *static_cast<const uint8_t *const *>(a);
+	const uint8_t *objB = *static_cast<const uint8_t *const *>(b);
+	float depthA = *reinterpret_cast<const float *>(objA + 0x33C);
+	float depthB = *reinterpret_cast<const float *>(objB + 0x33C);
+	if (depthA < depthB)
+		return -1;
+	return (depthA > depthB) ? 1 : 0;
+}
+
+struct WpGuiShaderCtxFields {
+	uint8_t m_head[0x20];
+	int m_curVpId;
+	int m_curFpId;
+	void *m_curVp;
+	void *m_curFp;
+	void *m_boundTex[8];
+	SceGxmContext *m_gxmCtx;
+};
+
+extern void *wpGuiFindVertexProgram(int id);
+extern void *wpGuiFindFragmentProgram(int id);
+
+/* 0x81133e9c */
+__attribute__((noinline)) void wpGuiBindShaderState(void *ctxPtr, int vpId)
+{
+	WpGuiShaderCtxFields *ctx = static_cast<WpGuiShaderCtxFields *>(ctxPtr);
+	if (vpId != ctx->m_curVpId) {
+		void *vp = wpGuiFindVertexProgram(vpId);
+		ctx->m_curVp = vp;
+		if (vp != NULL) {
+			const SceGxmVertexProgram *gxmVp =
+				*reinterpret_cast<const SceGxmVertexProgram *const *>(
+					static_cast<const uint8_t *>(vp) + 8);
+			sceGxmSetVertexProgram(ctx->m_gxmCtx, gxmVp);
+		}
+	}
+}
+
+/* 0x81133ec0 */
+__attribute__((noinline)) void *wpGuiBindShaderProgram(void *ctxPtr, int fpId)
+{
+	WpGuiShaderCtxFields *ctx = static_cast<WpGuiShaderCtxFields *>(ctxPtr);
+	if (fpId != ctx->m_curFpId) {
+		void *fp = wpGuiFindFragmentProgram(fpId);
+		ctx->m_curFp = fp;
+		if (fp != NULL) {
+			const SceGxmFragmentProgram *gxmFp =
+				*reinterpret_cast<const SceGxmFragmentProgram *const *>(
+					static_cast<const uint8_t *>(fp) + 8);
+			sceGxmSetFragmentProgram(ctx->m_gxmCtx, gxmFp);
+		}
+	}
+	return ctx->m_curFp;
+}
+
+/* 0x81133ee4 */
+__attribute__((noinline)) void wpGuiBindFragmentTexture(void *ctxPtr, unsigned int idx, void *texPtr)
+{
+	WpGuiShaderCtxFields *ctx = static_cast<WpGuiShaderCtxFields *>(ctxPtr);
+	uint8_t *tex = static_cast<uint8_t *>(texPtr);
+	if (tex[0x19] != 0 || texPtr != ctx->m_boundTex[idx]) {
+		sceGxmSetFragmentTexture(ctx->m_gxmCtx, idx,
+					 reinterpret_cast<const SceGxmTexture *>(tex + 8));
+		ctx->m_boundTex[idx] = texPtr;
+	}
+}
+
+/* 0x811366a8 */
+__attribute__((noinline)) const SceGxmProgramParameter *wpGuiGetShaderParam(void *progPtr, int idx)
+{
+	const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(
+		static_cast<const uint8_t *>(progPtr) + 4);
+	return *reinterpret_cast<const SceGxmProgramParameter *const *>(table + idx * 4 + 0x10);
+}
+
+/* 0x81136700 */
+__attribute__((noinline)) void wpGuiSetClearTarget(void *colorPtr)
+{
+	int mode = *static_cast<const int *>(colorPtr);
+	g_guiActiveRenderBuffer = (mode != 0) ? g_guiRenderBufB : g_guiRenderBufA;
+}
+
+/* 0x81137ff4 */
+__attribute__((noinline)) void wpGuiDrawFullscreenQuad(SceGxmContext *ctx)
+{
+	sceGxmSetVertexStream(ctx, 0, g_fsTriVerts);
+	sceGxmDraw(ctx, SCE_GXM_PRIMITIVE_TRIANGLE_STRIP, SCE_GXM_INDEX_FORMAT_U16, g_fsTriIndices, 3u);
+}
+
+extern void wpGuiNodeApplyLightA(uint8_t *node, uint32_t mask, int zero, int count);
+extern void wpGuiNodeApplyLightB(uint8_t *node, void *param);
+
+/* 0x8113a098 */
+__attribute__((noinline)) void wpGuiLightSetupA(void *layerPtr, void *lightPtr)
+{
+	WpGuiLayerCollectFields *layer = static_cast<WpGuiLayerCollectFields *>(layerPtr);
+	uint8_t *light = static_cast<uint8_t *>(lightPtr);
+	for (WpGuiSceneNodeLink *link = layer->m_nodes; link != NULL; link = link->m_next) {
+		uint8_t *node = link->m_node;
+		if (node[0x114] != 0) {
+			uint32_t mask = *reinterpret_cast<const uint32_t *>(light + 0x114);
+			int count = *reinterpret_cast<const int16_t *>(node + 0x122);
+			wpGuiNodeApplyLightA(node, mask, 0, count);
+		}
+	}
+}
+
+/* 0x8113a0c8 */
+__attribute__((noinline)) void wpGuiLightSetupB(void *layerPtr, void *param)
+{
+	WpGuiLayerCollectFields *layer = static_cast<WpGuiLayerCollectFields *>(layerPtr);
+	for (WpGuiSceneNodeLink *link = layer->m_nodes; link != NULL; link = link->m_next) {
+		uint8_t *node = link->m_node;
+		if (node[0x114] == 0)
+			continue;
+		uint8_t *flags = *reinterpret_cast<uint8_t *const *>(node + 0x178);
+		int count = *reinterpret_cast<const int16_t *>(node + 0x122);
+		uint8_t *const *children = *reinterpret_cast<uint8_t *const *const *>(node + 0x170);
+		for (int i = 0; i < count; ++i) {
+			if (flags[i] == 0) {
+				uint8_t *child = children[i];
+				wpGuiNodeApplyLightB(child, param);
+				uint8_t val = child[0x2A6];
+				uint16_t span = *reinterpret_cast<const uint16_t *>(child + 0x2A2);
+				flags[i] = val;
+				if (val != 0 && span != 0)
+					memset(flags + i + 1, val, span);
+				i += span;
+			}
+		}
+	}
 }
