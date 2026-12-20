@@ -1101,9 +1101,28 @@ extern void wpGuiTermEvents();
 extern void wpBpmTerminateArchives();
 extern void wpGuiTermGfx();
 
-extern WpGuiAllocatorBase *g_guiPanelA;
+struct WpGuiCameraPanel {
+	virtual ~WpGuiCameraPanel() {}
+
+	uint8_t m_active;
+	uint8_t m_paused;
+	uint32_t m_flags;
+	uint8_t m_body[0x3CC];
+	void *m_helper;
+	uint32_t m_tail;
+
+	WpGuiCameraPanel()
+		: m_active(1)
+		, m_paused(0)
+		, m_flags(0)
+		, m_helper(NULL)
+	{
+	}
+};
+
+extern WpGuiCameraPanel *g_guiPanelA;
 extern WpGuiAllocatorBase *g_guiPanelB;
-extern WpGuiAllocatorBase *g_guiPanelC;
+extern WpGuiCameraPanel *g_guiPanelC;
 extern WpGuiAllocatorBase *g_guiPanelD;
 
 struct WpGuiOverlaySlot {
@@ -1145,10 +1164,10 @@ __attribute__((noinline)) void wpGuiTermPanels(WpGuiApp *app)
 		alloc->deallocate(panel);
 		alloc = g_guiAllocator;
 	}
-	panel = g_guiPanelC;
-	if (panel != NULL) {
-		panel->~WpGuiAllocatorBase();
-		alloc->deallocate(panel);
+	WpGuiCameraPanel *camPanel = g_guiPanelC;
+	if (camPanel != NULL) {
+		camPanel->~WpGuiCameraPanel();
+		alloc->deallocate(camPanel);
 		alloc = g_guiAllocator;
 	}
 	WpGuiAllocatorBase *stream = static_cast<WpGuiAllocatorBase *>(app->m_finderStream);
@@ -1157,16 +1176,16 @@ __attribute__((noinline)) void wpGuiTermPanels(WpGuiApp *app)
 		alloc->deallocate(stream);
 		alloc = g_guiAllocator;
 	}
-	panel = g_guiPanelB;
-	if (panel != NULL) {
-		panel->~WpGuiAllocatorBase();
-		alloc->deallocate(panel);
+	WpGuiAllocatorBase *helperB = g_guiPanelB;
+	if (helperB != NULL) {
+		helperB->~WpGuiAllocatorBase();
+		alloc->deallocate(helperB);
 		alloc = g_guiAllocator;
 	}
-	panel = g_guiPanelA;
-	if (panel != NULL) {
-		panel->~WpGuiAllocatorBase();
-		alloc->deallocate(panel);
+	camPanel = g_guiPanelA;
+	if (camPanel != NULL) {
+		camPanel->~WpGuiCameraPanel();
+		alloc->deallocate(camPanel);
 	}
 }
 
@@ -1261,8 +1280,6 @@ extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int 
 extern WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
 extern void wpGuiInitEvents();
 extern void wpGuiInitResources();
-extern void wpGuiInitShaders(WpGuiApp *app);
-extern void wpGuiInitPanels(WpGuiApp *app);
 extern void wpGuiInitTextures();
 extern void *wpGuiInitTalkScriptMap(void *mem);
 extern void wpGuiLoadTalkScript(void *map, void *script);
@@ -1273,6 +1290,98 @@ extern void *wpGuiCreateDisplay(int width, int height, int bufferCount);
 extern void wpHintAppInitGlobal();
 extern int wpHintAppStartGlobal(const char *name);
 extern void *wpBpmFindResource(const char *path, int *outSize);
+
+extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
+extern void wpGuiCameraTexSetup(WpGuiAllocatorBase *tex, int width, int height, uint32_t fmt, int mip, uint32_t usage);
+extern void *wpGuiCameraTexData(WpGuiAllocatorBase *tex);
+extern WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
+extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b);
+extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h);
+extern void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
+
+struct WpGuiCameraPanel;
+
+__attribute__((noinline)) void wpGuiInitShaders(WpGuiApp *app)
+{
+	SceCameraInfo *info = static_cast<SceCameraInfo *>(
+		wpGuiAlloc(sizeof(SceCameraInfo), g_guiAllocator));
+	app->m_shaderDataA = info;
+	SceCameraRead *read = static_cast<SceCameraRead *>(
+		wpGuiAlloc(sizeof(SceCameraRead), g_guiAllocator));
+	app->m_shaderDataB = read;
+
+	info->sizeThis = sizeof(SceCameraInfo);
+	info->wPriority = 0;
+	info->wFormat = 5;
+	info->wResolution = 1;
+	info->wFramerate = 60;
+	info->wWidth = 0;
+	info->wHeight = 0;
+	info->wRange = 0;
+	info->sizeIBase = 640 * 480 * 4;
+	info->sizeUBase = 0;
+	info->sizeVBase = 0;
+	info->pvIBase = NULL;
+	info->pvUBase = NULL;
+	info->pvVBase = NULL;
+	info->wPitch = 0;
+	info->wBuffer = 0;
+
+	void *texAMem = wpGuiAllocGfxObj(36);
+	WpGuiAllocatorBase *texA = (texAMem != NULL) ? wpGuiCameraTexInit(texAMem) : NULL;
+	app->m_shaderA = texA;
+	wpGuiCameraTexSetup(texA, 640, 480, 0x0C000000u, 1, 0x60000000u);
+	info->pvIBase = wpGuiCameraTexData(app->m_shaderA);
+	info->pvUBase = NULL;
+	info->pvVBase = NULL;
+
+	void *texBMem = wpGuiAllocGfxObj(36);
+	WpGuiAllocatorBase *texB = (texBMem != NULL) ? wpGuiCameraTexInit(texBMem) : NULL;
+	app->m_shaderB = texB;
+	wpGuiCameraTexSetup(texB, 480, 480, 0x0C000000u, 1, 0x60000000u);
+
+	*read = SceCameraRead();
+	read->sizeThis = sizeof(SceCameraRead);
+	read->dwMode = 1;
+}
+
+__attribute__((noinline)) void wpGuiInitPanels(WpGuiApp *app)
+{
+	void *panelAMem = wpGuiAlloc(sizeof(WpGuiCameraPanel), g_guiAllocator);
+	WpGuiCameraPanel *panelA = NULL;
+	if (panelAMem != NULL)
+		panelA = new (panelAMem) WpGuiCameraPanel();
+	g_guiPanelA = panelA;
+
+	void *helperAMem = wpGuiAlloc(20, g_guiAllocator);
+	g_guiPanelB = (helperAMem != NULL) ? wpGuiPanelHelperInit(helperAMem) : NULL;
+
+	void *panelBMem = wpGuiAlloc(sizeof(WpGuiCameraPanel), g_guiAllocator);
+	WpGuiCameraPanel *panelB = NULL;
+	if (panelBMem != NULL)
+		panelB = new (panelBMem) WpGuiCameraPanel();
+	g_guiPanelC = panelB;
+
+	void *helperBMem = wpGuiAlloc(20, g_guiAllocator);
+	g_guiPanelD = (helperBMem != NULL) ? wpGuiPanelHelperInit(helperBMem) : NULL;
+
+	wpGuiPanelConfigure(g_guiPanelA, 0, 1, 0);
+	static_cast<WpGuiCameraPanel *>(g_guiPanelA)->m_helper = g_guiPanelB;
+	wpGuiPanelConfigure(g_guiPanelC, 1, 0, 0);
+	static_cast<WpGuiCameraPanel *>(g_guiPanelC)->m_helper = g_guiPanelD;
+
+	void *consoleMem = wpGuiAlloc(56, g_guiAllocator);
+	void *console = (consoleMem != NULL) ? wpGuiConsoleInit(consoleMem, "Console", 1050, 50, 850, 850) : NULL;
+	app->m_finderStream = console;
+	void *consoleBase = NULL;
+	if (console != NULL) {
+		uint8_t *raw = static_cast<uint8_t *>(console);
+		intptr_t vtableAddr = *reinterpret_cast<intptr_t *>(raw);
+		int vbaseOffset = *reinterpret_cast<const int *>(vtableAddr - 16);
+		consoleBase = raw + vbaseOffset;
+	}
+	wpGuiPanelHelperAttach(g_guiPanelB, consoleBase);
+}
 
 int wpGuiAppInit(WpGuiApp *app)
 {
