@@ -87,6 +87,7 @@ struct CSurvivalReplayStream {
 
 struct CSurvivalPictoman {
 	void updateState(float dt);
+	void update(float dt);
 	void render(GxmCmdBuffer *cmd);
 
 	CSurvivalSeq *m_owner;

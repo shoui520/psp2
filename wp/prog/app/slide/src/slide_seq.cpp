@@ -388,10 +388,7 @@ int CSlideSeq::render()
 WpAppSceneBase *wpCreateSlideSeq(int arg)
 {
 	(void)arg;
-	void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CSlideSeq), false);
-	if (mem != NULL)
-		return new (mem) CSlideSeq();
-	return NULL;
+	return new CSlideSeq();
 }
 
 extern "C" void *sceGxmTextureGetData(const SceGxmTexture *texture);

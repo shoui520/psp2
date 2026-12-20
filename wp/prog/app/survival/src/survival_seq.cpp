@@ -962,6 +962,151 @@ static inline void pictomanChooseRunAnim(CSurvivalPictoman *pm, uint16_t buttons
 		pictomanSetAnim(pm, 2);
 }
 
+/* 0x8102169e */
+void wpCharaInitSurvivalLight(RenderLightSystem *light)
+{
+	WpLightSource *src = reinterpret_cast<WpLightSource *>(light);
+	float32x4_t dirRaw = { 0.0f, -1.0f, -1.0f, -1.0f };
+	float32x4_t dirSq = vmulq_f32(dirRaw, dirRaw);
+	float32x2_t lenSq = vadd_f32(
+		vpadd_f32(vget_low_f32(dirSq), vget_low_f32(dirSq)),
+		vdup_lane_f32(vget_high_f32(dirSq), 0));
+	float32x4_t lenSqVec = vdupq_lane_f32(lenSq, 0);
+	float32x4_t est = vrsqrteq_f32(lenSqVec);
+	est = vmulq_f32(est, vrsqrtsq_f32(vmulq_f32(est, est), lenSqVec));
+	est = vmulq_f32(est, vrsqrtsq_f32(vmulq_f32(est, est), lenSqVec));
+	float32x4_t lightDir = vmulq_f32(
+		(float32x4_t){ 0.0f, -1.0f, -1.0f, 0.0f }, est);
+	float32x4_t primaryColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+	src->setPrimary(lightDir, primaryColor);
+
+	float32x4_t secDir = { 0.0f, 1.0f, 0.0f, 0.0f };
+	float32x4_t secColorA = { 0.0f, 0.0f, 0.0f, 0.0f };
+	float32x4_t secColorB = { 0.05f, 0.05f, 0.05f, 0.05f };
+	src->setSecondary(secDir, secColorA, secColorB);
+
+	float32x4_t posVec = { -5777.0f, 5777.0f, 5777.0f, 0.0f };
+	float32x4_t posColor = { 0.5f, 0.5f, 0.5f, 0.5f };
+	src->setPosition(posVec, posColor, 0.0f, 0.0f);
+}
+
+extern void wpCharaReadPictomanInput(uint16_t *outInput);
+extern int wpCharaSubBegin(void *subObject, int count);
+extern int wpCharaSubEnd(void *subObject, int count);
+extern int wpCharaSubGetState(void *subObject, CharaSubTrackBounds *bounds, int back);
+extern void wpCharaAnimEval(void *channelPtr, void *posePtr, void *poseOut, float time);
+extern void wpCharaPoseBlend(void *ctrl, int dstIndex, int firstIndex,
+			     int secondIndex, float rate, int flag);
+extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
+				    unsigned short *parentIndices, int count);
+
+struct CSurvivalSkelHeader {
+	uint8_t m_opaque[0x3C];
+	int m_jointCount;
+	unsigned short m_parentIndices[1];
+};
+
+/* 0x81024c1e */
+void CSurvivalPictoman::update(float dt)
+{
+	if (m_player != NULL) {
+		CSurvivalReplayBuf *buf = m_player->m_buf;
+		uint32_t cursor = m_player->m_cursor;
+		if (cursor < buf->m_count) {
+			for (int i = 0; i < 6; i++)
+				m_input[i] = buf->m_frames[cursor][i];
+			m_player->m_cursor = cursor + 1;
+		}
+	} else {
+		wpCharaReadPictomanInput(m_input);
+		if (m_recorder != NULL) {
+			CSurvivalReplayBuf *buf = m_recorder->m_buf;
+			uint32_t count = buf->m_count;
+			if (count < 3600u) {
+				for (int i = 0; i < 6; i++)
+					buf->m_frames[count][i] = m_input[i];
+				buf->m_count = count + 1;
+			}
+		}
+	}
+
+	updateState(dt);
+
+	int curAnim = m_animId;
+	if (g_survivalPictomanAnims[curAnim].m_allowChain != 0) {
+		m_posX += static_cast<float>(static_cast<int16_t>(m_input[1])) * dt;
+	} else if (curAnim == 6 || curAnim == 7) {
+		m_posX += dt * -70.0f;
+	}
+	if (curAnim != 1) {
+		float clamped = fmaxf(m_posX, g_survivalBoundWidth * -0.5f);
+		m_posX = fminf(clamped, g_survivalBoundWidth * 0.5f);
+		curAnim = m_animId;
+	}
+
+	CSurvivalSeq *seq = m_owner;
+	CSurvivalAnimEntry *const *animTable =
+		*reinterpret_cast<CSurvivalAnimEntry *const *const *>(
+			reinterpret_cast<const uint8_t *>(seq) + 0x43C);
+	CSurvivalAnimEntry *curEntry = animTable[curAnim];
+	CSurvivalAnimEntry *prevEntry = animTable[m_prevAnimId];
+
+	if (curEntry != NULL) {
+		wpCharaSubBegin(m_motionCtrl, 1);
+		CharaSubTrackBounds curBounds;
+		wpCharaSubGetState(m_motionCtrl, &curBounds, 0);
+		float curTime;
+		if (g_survivalPictomanAnims[m_animId].m_looping != 0)
+			curTime = fmodf(m_animTime, curEntry->m_duration);
+		else
+			curTime = fminf(m_animTime, curEntry->m_duration);
+		wpCharaAnimEval(curEntry, m_skel, &curBounds, curTime);
+
+		if (prevEntry != NULL && m_animTime < g_survivalPictomanAnims[m_animId].m_blendTime) {
+			wpCharaSubBegin(m_motionCtrl, 1);
+			CharaSubTrackBounds prevBounds;
+			wpCharaSubGetState(m_motionCtrl, &prevBounds, 0);
+			float prevTime;
+			if (g_survivalPictomanAnims[m_prevAnimId].m_looping != 0)
+				prevTime = fmodf(m_prevAnimTime, prevEntry->m_duration);
+			else
+				prevTime = fminf(m_prevAnimTime, prevEntry->m_duration);
+			wpCharaAnimEval(prevEntry, m_skel, &prevBounds, prevTime);
+			float blendRate = fminf(
+				m_animTime / g_survivalPictomanAnims[m_animId].m_blendTime, 1.0f);
+			wpCharaPoseBlend(m_motionCtrl, 1, 0, 1, blendRate, 0);
+			wpCharaSubEnd(m_motionCtrl, 1);
+		}
+
+		CSurvivalSkelHeader *skelHdr = reinterpret_cast<CSurvivalSkelHeader *>(m_skel);
+		wpCharaEvalSkinMatrices(m_jointMats, curBounds.m_baseOffset,
+					reinterpret_cast<float *>(m_skinBuf),
+					skelHdr->m_parentIndices, skelHdr->m_jointCount);
+		wpCharaSubEnd(m_motionCtrl, 1);
+
+		curAnim = m_animId;
+		if (g_survivalPictomanAnims[curAnim].m_allowChain != 0 && m_onGround != 0) {
+			float step = static_cast<float>(static_cast<int16_t>(m_input[0])) * 0.1f * dt;
+			m_animTime += step;
+			m_prevAnimTime += step;
+		} else {
+			m_animTime += dt;
+			m_prevAnimTime += dt;
+		}
+	}
+
+	if (g_survivalPictomanAnims[curAnim].m_blockScore == 0) {
+		const float32x4_t *hipPos = &m_jointMats[m_hipJointIdx * 4 + 3];
+		m_target->m_w = 5.0f;
+		m_target->m_h = 20.0f;
+		m_target->m_x = m_posX + vgetq_lane_f32(*hipPos, 0);
+		m_target->m_y = m_posY + vgetq_lane_f32(*hipPos, 1);
+		m_target->m_state = 1;
+	} else {
+		m_target->m_state = 0;
+	}
+}
+
 /* 0x810244a6 */
 void CSurvivalPictoman::updateState(float dt)
 {
