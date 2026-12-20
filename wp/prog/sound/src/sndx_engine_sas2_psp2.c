@@ -1,0 +1,266 @@
+#include "sndx_helpers.h"
+
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct SndxEngineContext {
+	uint8_t m_header[0x04];
+	int m_numGrains;              /* 0x04 */
+	uint8_t m_configMeta[0x20 - 0x08];
+	int m_sasCore;                /* 0x20 */
+	uint8_t m_mixerMeta[0x2C - 0x24];
+	void *m_mixerHandle;          /* 0x2C */
+} SndxEngineContext;
+
+typedef struct SndxBussFxEngineHandle {
+	void *m_bussRack;             /* 0x00 */
+	void **m_fxRacks;             /* 0x04 */
+	unsigned int m_fxCount;       /* 0x08 */
+	int m_fxFlags;                /* 0x0C */
+	void **m_stageRacks[2];       /* 0x10 */
+	unsigned int m_stageCounts[2];/* 0x18 */
+} SndxBussFxEngineHandle;
+
+typedef struct SndxBussFxFxDesc {
+	unsigned int m_stage;         /* 0x00 */
+	const char *m_name;           /* 0x04 */
+	const char *m_params;         /* 0x08 */
+} SndxBussFxFxDesc;
+
+typedef struct SndxBussFxSetupDesc {
+	unsigned int m_bussCount;     /* 0x00 */
+	const unsigned int *m_bussIds;/* 0x04 */
+	unsigned int m_fxCount;       /* 0x08 */
+	const SndxBussFxFxDesc *m_fx; /* 0x0C */
+} SndxBussFxSetupDesc;
+
+typedef struct SndxBussFxSendDesc {
+	unsigned int m_target;        /* 0x00 */
+	float m_level;                /* 0x04 */
+} SndxBussFxSendDesc;
+
+typedef struct SndxBussFxPatchItemDesc {
+	unsigned int m_reserved;      /* 0x00 */
+	unsigned int m_rackIndex;     /* 0x04 */
+	unsigned int m_outputBuss;    /* 0x08 */
+	const char *m_params;         /* 0x0C */
+	unsigned int m_sendCount;     /* 0x10 */
+	const SndxBussFxSendDesc *m_sends; /* 0x14 */
+} SndxBussFxPatchItemDesc;
+
+typedef struct SndxBussFxPatchDesc {
+	unsigned int m_stage;         /* 0x00 */
+	uint32_t m_stagePad[4];       /* 0x04..0x14 */
+	unsigned int m_itemCount;     /* 0x14 */
+	const SndxBussFxPatchItemDesc *m_items; /* 0x18 */
+	unsigned int m_mixerOutput;   /* 0x1C */
+	const char *m_mixerParams;    /* 0x20 */
+} SndxBussFxPatchDesc;
+
+typedef struct SndxRackSendEntry {
+	uint8_t m_target;             /* 0x00 */
+	uint8_t m_pad[3];
+	float m_level;                /* 0x04 */
+} SndxRackSendEntry;
+
+typedef struct SndxRackRouteParam {
+	uint8_t m_output;             /* 0x00 */
+	uint8_t m_pad[3];
+	unsigned int m_sendMask;      /* 0x04 */
+	SndxRackSendEntry *m_sends;   /* 0x08 */
+} SndxRackRouteParam;
+
+SndxEngineContext *g_sndxEngineCtx = NULL;
+
+extern int sndxSnprintf(char *dst, unsigned int size, const char *fmt, ...);
+extern void sndxMemZero(void *dst, unsigned int size);
+extern const char *sndxParseToken(const char *src, char *dst, unsigned int size,
+				  const char *delims, int flags);
+extern int sndxEngineCreateRack(SndxArena *arena, int core, const char *name,
+				const char *params, void **outRack);
+extern int sndxEngineSetRouting(void *bussRack, void **stage0Racks, unsigned int stage0Count,
+				void **stage1Racks, unsigned int stage1Count);
+extern int sndxEngineLogLocal(int err, const char *file, int line, const char *fmt, ...);
+extern int sndxSasDestroyRack(void *rack, int a, int b);
+extern int sndxSasRackReset(void *rack);
+extern int sndxSasRackSetParam(void *rack, const char *key, const char *value);
+extern int sndxSasRackLockParams(void *rack, unsigned int id, void **outParam);
+extern int sndxSasRackUnlockParams(void *param);
+
+#define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
+
+static void sndxEngineApplyRackParams(void *rack, const char *params)
+{
+	char pairBuf[64];
+	char keyBuf[32];
+	char valBuf[32];
+
+	if (params == NULL || params[0] == '\0')
+		return;
+	for (;;) {
+		params = sndxParseToken(params, pairBuf, 64u, "; \t\n", 0);
+		if (params[0] == '\0' && pairBuf[0] == '\0')
+			break;
+		{
+			const char *rest = sndxParseToken(pairBuf, keyBuf, 32u, "=", 0);
+			int ret;
+			sndxParseToken(rest, valBuf, 32u, "", 0);
+			ret = sndxSasRackSetParam(rack, keyBuf, valBuf);
+			if (ret < 0)
+				sndxEngineLogLocal(-7, SNDX_ENGINE_SOURCE_FILE, 227,
+						   "Invlaid rack parameter (%X,%s=%s)\n", ret,
+						   keyBuf, valBuf);
+		}
+	}
+}
+
+int sndxEngineBussFxCreate(SndxArena *arena, const SndxBussFxSetupDesc *setup,
+			   SndxBussFxEngineHandle **outHandle)
+{
+	char bussIdMap[128];
+	char paramBuf[1024];
+	unsigned int stageCounts[2];
+	void **stageRacks[2];
+	void *bussRack = NULL;
+	void *rackMeta[3];
+	void **fxRacks;
+	unsigned int maxBuss = 0;
+	unsigned int i;
+	int ret;
+	SndxBussFxEngineHandle *handle;
+
+	if (outHandle != NULL)
+		*outHandle = NULL;
+	for (i = 0; i < 128u; i++)
+		bussIdMap[i] = '0';
+	for (i = 0; i < setup->m_bussCount; i++) {
+		unsigned int id = setup->m_bussIds[i];
+		bussIdMap[id] = '1';
+		if (id > maxBuss)
+			maxBuss = id;
+	}
+	if (bussIdMap[0] == '0')
+		bussIdMap[0] = '1';
+	bussIdMap[maxBuss + 1] = '\0';
+
+	sndxSnprintf(paramBuf, 1024u, "numGrains=%d numBusses=%d bussIdMap=%s",
+		     g_sndxEngineCtx->m_numGrains, maxBuss + 1, bussIdMap);
+	ret = sndxEngineCreateRack(arena, g_sndxEngineCtx->m_sasCore, "BUSS", paramBuf, &bussRack);
+	if (ret < 0) {
+		if (bussRack != NULL)
+			sndxSasDestroyRack(bussRack, 0, 0);
+		return ret;
+	}
+
+	sndxMemZero(stageCounts, sizeof(stageCounts));
+	fxRacks = (void **)sndxArenaAlloc(arena, setup->m_fxCount * 4u, 1);
+	for (i = 0; i < setup->m_fxCount; i++) {
+		const SndxBussFxFxDesc *fx = &setup->m_fx[i];
+		ret = sndxEngineCreateRack(arena, g_sndxEngineCtx->m_sasCore, fx->m_name,
+					   fx->m_params, &rackMeta[0]);
+		if (ret < 0) {
+			if (fxRacks != NULL) {
+				unsigned int j;
+				for (j = 0; j < setup->m_fxCount; j++) {
+					if (fxRacks[j] != NULL)
+						sndxSasDestroyRack(fxRacks[j], 0, 0);
+				}
+			}
+			if (bussRack != NULL)
+				sndxSasDestroyRack(bussRack, 0, 0);
+			return ret;
+		}
+		if (fxRacks != NULL)
+			fxRacks[i] = rackMeta[0];
+		stageCounts[fx->m_stage]++;
+	}
+
+	for (i = 0; i < 2u; i++)
+		stageRacks[i] = (void **)sndxArenaAlloc(arena, stageCounts[i] * 4u, 1);
+
+	handle = (SndxBussFxEngineHandle *)sndxArenaAlloc(arena, sizeof(SndxBussFxEngineHandle), 1);
+	if (handle != NULL) {
+		handle->m_bussRack = bussRack;
+		handle->m_fxRacks = fxRacks;
+		handle->m_fxCount = setup->m_fxCount;
+		handle->m_fxFlags = (int)(uintptr_t)rackMeta[1];
+		handle->m_stageRacks[0] = stageRacks[0];
+		handle->m_stageRacks[1] = stageRacks[1];
+		handle->m_stageCounts[0] = stageCounts[0];
+		handle->m_stageCounts[1] = stageCounts[1];
+	}
+	if (outHandle != NULL)
+		*outHandle = handle;
+	return 0;
+}
+
+int sndxEngineBussFxDestroy(SndxBussFxEngineHandle *handle)
+{
+	unsigned int i;
+
+	if (handle == NULL)
+		return -7;
+	sndxSasRackReset(g_sndxEngineCtx->m_mixerHandle);
+	sndxEngineSetRouting(NULL, NULL, 0, NULL, 0);
+	if (handle->m_bussRack != NULL)
+		sndxSasDestroyRack(handle->m_bussRack, 0, 0);
+	for (i = 0; i < handle->m_fxCount; i++) {
+		if (handle->m_fxRacks[i] != NULL)
+			sndxSasDestroyRack(handle->m_fxRacks[i], 0, 0);
+	}
+	return 0;
+}
+
+int sndxEngineBussFxPatch(SndxBussFxEngineHandle *handle, const SndxBussFxPatchDesc *patch)
+{
+	unsigned int i;
+	SndxRackRouteParam *routeParam;
+
+	if (handle == NULL || patch == NULL || patch->m_stage >= 2u)
+		return -7;
+	for (i = 0; i < patch->m_itemCount; i++) {
+		const SndxBussFxPatchItemDesc *item = &patch->m_items[i];
+		void *rack = handle->m_fxRacks[item->m_rackIndex];
+
+		sndxSasRackReset(rack);
+		sndxEngineApplyRackParams(rack, item->m_params);
+		if (sndxSasRackLockParams(rack, 0x81010000u, (void **)&routeParam) == 0) {
+			unsigned int s;
+			routeParam->m_output = (uint8_t)item->m_outputBuss;
+			routeParam->m_sendMask = 0;
+			for (s = 0; s < item->m_sendCount; s++) {
+				routeParam->m_sends[s].m_target = (uint8_t)item->m_sends[s].m_target;
+				routeParam->m_sends[s].m_level = item->m_sends[s].m_level;
+				routeParam->m_sendMask |= 1u << s;
+			}
+			sndxSasRackUnlockParams(routeParam);
+		}
+		handle->m_stageRacks[patch->m_stage][i] = rack;
+	}
+	handle->m_stageCounts[patch->m_stage] = patch->m_itemCount;
+	if (patch->m_stage == 1u) {
+		uint8_t *mixerParam;
+		if (sndxSasRackLockParams(g_sndxEngineCtx->m_mixerHandle, 0x81010000u,
+					  (void **)&mixerParam) == 0) {
+			*mixerParam = (uint8_t)patch->m_mixerOutput;
+			sndxSasRackUnlockParams(mixerParam);
+		}
+		sndxEngineApplyRackParams(g_sndxEngineCtx->m_mixerHandle, patch->m_mixerParams);
+	}
+	return sndxEngineSetRouting(handle->m_bussRack, handle->m_stageRacks[0],
+				    handle->m_stageCounts[0], handle->m_stageRacks[1],
+				    handle->m_stageCounts[1]);
+}
+
+int sndxEngineBussFxUnpatchStage(SndxBussFxEngineHandle *handle, unsigned int stage)
+{
+	if (handle == NULL || stage >= 2u)
+		return -7;
+	handle->m_stageCounts[stage] = 0;
+	if (stage == 1u)
+		sndxSasRackReset(g_sndxEngineCtx->m_mixerHandle);
+	return sndxEngineSetRouting(handle->m_bussRack, handle->m_stageRacks[0],
+				    handle->m_stageCounts[0], handle->m_stageRacks[1],
+				    handle->m_stageCounts[1]);
+}

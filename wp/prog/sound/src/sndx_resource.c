@@ -21,6 +21,8 @@ extern int sndxSystemUpdateInternal(float deltaTime);
 extern int sndxSystemReleaseRandomByOwner(uint32_t owner);
 extern int sndxResourceRegisterInternal(void *data, const char *name, unsigned long long size,
 					unsigned int flags);
+extern unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount);
+extern int sndxResourceLookupTone(SndxResource *res, const char *name, int *outIndex);
 
 SndxResourceManager *g_sndxResourceMgr = NULL;
 
@@ -892,5 +894,57 @@ int sceSndxResourceUnregister(int handle, void **outData, unsigned int *outSize)
 	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
 		wpSndxLog(0, "sceSndxResourceUnregister", "H &P &S",
 			  (int)(uintptr_t)__builtin_return_address(0), ret, args);
+	return ret;
+}
+
+int sndxResourceFindToneByName(int resourceHandle, const char *name, int *outHandle)
+{
+	int ret;
+
+	if (outHandle != NULL)
+		*outHandle = -1;
+	ret = sndxEnterApi();
+	if (ret != 0)
+		return ret;
+	if (name == NULL) {
+		ret = sndxResourceLogLocal(-7, "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+					   1908, "Invalid request name (%p)\n", NULL);
+	} else if (resourceHandle == 15) {
+		unsigned int maxCount = g_sndxResourceMgr->m_poolCount;
+		int handles[16];
+		unsigned int count = sndxResourceCollectHandles(handles, maxCount);
+		unsigned int i;
+
+		ret = -11;
+		for (i = 0; i < count; i++) {
+			int curHandle = handles[count - 1 - i];
+			ret = sndxResourceFindToneByName(curHandle, name, NULL);
+			if (ret >= 0) {
+				if (outHandle != NULL)
+					*outHandle = curHandle;
+				break;
+			}
+		}
+		if (i >= count)
+			ret = -11;
+	} else {
+		SndxResource *res = NULL;
+		ret = sndxResourceAcquire(resourceHandle, &res);
+		if (ret >= 0) {
+			int toneIndex = 0;
+			sndxResourceLock(res);
+			if (sndxResourceLookupTone(res, name, &toneIndex) != 0) {
+				ret = toneIndex;
+				if (outHandle != NULL)
+					*outHandle = resourceHandle;
+			} else {
+				ret = -11;
+			}
+			sndxResourceUnlock(res);
+			sndxResourceRelease(res);
+		}
+	}
+	if (sndxLeaveApi() != 0)
+		return -3;
 	return ret;
 }

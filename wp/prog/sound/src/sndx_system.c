@@ -120,6 +120,11 @@ void *sndxSystemAlloc(unsigned int size, unsigned char zero)
 	return ptr;
 }
 
+int sndxSystemGetUpdateThreadId(void)
+{
+	return g_sndxSystemCtx->m_ownerThreadId;
+}
+
 void sndxSystemFree(void *ptr)
 {
 	if (ptr != NULL)

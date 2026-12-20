@@ -24,7 +24,7 @@ unsigned long long SndSys::update()
 		prev = now;
 	}
 	float dt = (float)(now - prev) * 1e-6f;
-	int result = sceSndxUpdate(0x358637BD, dt);
+	int result = sceSndxUpdate(dt);
 	if (result < 0)
 		wpHeapLog("0", SND_SYS_SOURCE_FILE, 277, "Error: sceSndxUpdate() %X\n", result);
 	unsigned long long current = m_currentTime;

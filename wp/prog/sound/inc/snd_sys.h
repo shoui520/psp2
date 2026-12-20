@@ -7,7 +7,7 @@ extern "C" unsigned long long sceKernelGetProcessTimeWide();
 // SndX library entry points (sndx_systems TU range 0x81085xxx+); names coined
 // from snd_sys.cpp assert strings until the sndx TUs land.
 extern "C" {
-int sceSndxUpdate(unsigned int handle, float dt);
+int sceSndxUpdate(float dt);
 int wpSndxsFileInit(int param);
 int sceSndxInit(const char *param);
 unsigned int *wpSndxGetStream(int initResult);

@@ -1,11 +1,40 @@
 #include "sndx_system.h"
+#include "sndx_helpers.h"
 
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
+typedef struct SndxInstanceObject {
+	int m_handle;              /* 0x000 */
+	uint8_t m_headPad[0x0C - 0x04];
+	int m_lockWord;            /* 0x00C */
+	uint8_t m_metaA[0x24 - 0x10];
+	int m_errorState;          /* 0x024 */
+	uint8_t m_metaB[0x88 - 0x28];
+	uint16_t m_statusFlags;    /* 0x088 */
+	uint8_t m_metaC[0x8E - 0x8A];
+	uint8_t m_isPaused;        /* 0x08E */
+	uint8_t m_isMuted;         /* 0x08F */
+	uint8_t m_metaD[0xB8 - 0x90];
+	uint8_t m_voiceFlags;      /* 0x0B8 */
+	uint8_t m_metaE[0x190 - 0xB9];
+	uint8_t m_releaseFlag;     /* 0x190 */
+	uint8_t m_metaF[0x198 - 0x191];
+	float m_currentVolume;     /* 0x198 */
+	float m_targetVolume;      /* 0x19C */
+	uint8_t m_tail[0x280 - 0x1A0];
+} SndxInstanceObject;
+
 typedef struct SndxInstanceState {
-	uint8_t m_header[0x34];
-	int16_t m_masterVolumeQ14;
+	uint8_t m_header[0x1C];
+	SndxInstanceObject *m_instances; /* 0x1C */
+	unsigned int m_maxInstances;     /* 0x20 */
+	unsigned int m_handleMin;        /* 0x24 */
+	unsigned int m_handleMax;        /* 0x28 */
+	unsigned int m_handleMask;       /* 0x2C */
+	unsigned int m_stateFlags;       /* 0x30 */
+	int16_t m_masterVolumeQ14;       /* 0x34 */
 } SndxInstanceState;
 
 typedef struct SndxInstancePlayParam {
@@ -21,6 +50,8 @@ typedef struct SndxInstancePlayParam {
 
 SndxInstanceState *g_sndxInstanceCtx = NULL;
 
+extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
+			 const char *fmt, va_list args);
 extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
 		     void *argsPtr);
 extern void sndxEngineFlushState(void);
@@ -28,25 +59,110 @@ extern int sndxInstanceStart(const SndxInstancePlayParam *param, int a, int b, i
 			     unsigned int flags);
 extern int sndxInstanceCommand(int handle, int cmd, const float *args, int argCount,
 			       const char *cmdName);
-extern int sndxInstanceAcquire(int handle, unsigned char requireActive, const char *funcName,
-			       void **outInstance);
+extern int sndxInstanceCommandList(const unsigned int *target, int cmd, const void *arg,
+				   int argCount, int flags);
 extern int sndxResourceFindToneByName(int resourceHandle, const char *name, int *outHandle);
-extern int sndxInstanceLogError(int err, const char *file, int line, const char *fmt, ...);
 
-typedef struct SndxInstanceObject {
-	uint8_t m_header[0x0C];
-	int m_lockWord;            /* 0x00C */
-	uint8_t m_metaA[0x24 - 0x10];
-	int m_errorState;          /* 0x024 */
-	uint8_t m_metaB[0x88 - 0x28];
-	uint16_t m_statusFlags;    /* 0x088 */
-	uint8_t m_metaC[0x8E - 0x8A];
-	uint8_t m_isPaused;        /* 0x08E */
-	uint8_t m_isMuted;         /* 0x08F */
-	uint8_t m_metaD[0x198 - 0x90];
-	float m_currentVolume;     /* 0x198 */
-	float m_targetVolume;      /* 0x19C */
-} SndxInstanceObject;
+int sndxInstanceLogError(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
+static void sndxInstanceReleaseLock(SndxInstanceObject *inst)
+{
+	unsigned int *lockPtr = (unsigned int *)&inst->m_lockWord;
+	int cur;
+	unsigned int got;
+
+	do {
+		cur = inst->m_lockWord;
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == (unsigned int)cur &&
+			 __strex(((unsigned int)cur & 0x80000000u) |
+				 (((unsigned int)cur & 0x7FFFFFFFu) - 1u),
+				 lockPtr) != 0);
+	} while (got != (unsigned int)cur);
+}
+
+int sndxInstanceAcquire(int handle, unsigned char requireActive, const char *funcName,
+			void **outInstance)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	unsigned int masked;
+	unsigned int index;
+	SndxInstanceObject *inst;
+	unsigned int *lockPtr;
+	int cur;
+	unsigned int got;
+
+	*outInstance = NULL;
+	masked = (unsigned int)handle & ctx->m_handleMask;
+	if (ctx->m_handleMin > masked || masked > ctx->m_handleMax) {
+		if (funcName != NULL)
+			sndxInstanceLogError(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_instance.c", 332,
+				"sceSndxInstance%s() unknown handle (%d)\n", funcName, handle);
+		return -9;
+	}
+	index = masked - ctx->m_handleMin;
+	if ((int)index < 0) {
+		if (funcName != NULL)
+			sndxInstanceLogError(
+				-9, "c:/projects/sndx_systems/source/sndx/sndx_instance.c", 332,
+				"sceSndxInstance%s() unknown handle (%d)\n", funcName, handle);
+		return -9;
+	}
+	inst = &ctx->m_instances[index];
+	lockPtr = (unsigned int *)&inst->m_lockWord;
+	do {
+		cur = inst->m_lockWord;
+		if (cur < 0)
+			return -9;
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == (unsigned int)cur && __strex(cur + 1, lockPtr) != 0);
+	} while (got != (unsigned int)cur);
+	if (inst->m_handle != handle) {
+		sndxInstanceReleaseLock(inst);
+		return -9;
+	}
+	if ((inst->m_statusFlags & 1u) == 0 ||
+	    (requireActive != 0 &&
+	     ((inst->m_voiceFlags & 0x40u) != 0 || inst->m_releaseFlag != 0))) {
+		sndxInstanceReleaseLock(inst);
+		return -9;
+	}
+	*outInstance = inst;
+	return 0;
+}
+
+int sndxSystemRebindAlias(int handle)
+{
+	unsigned int target[2];
+	unsigned char buf[32];
+
+	target[0] = 2;
+	target[1] = (unsigned int)handle;
+	return sndxInstanceCommandList(target, 8, buf, 0, 0);
+}
+
+int sndxSystemStopResource(int handle)
+{
+	unsigned int target[2];
+	unsigned int arg[8];
+
+	target[0] = 2;
+	target[1] = (unsigned int)handle;
+	arg[0] = 0;
+	return sndxInstanceCommandList(target, 1, arg, 0, 0);
+}
 
 static int sndxEnterApi(void)
 {

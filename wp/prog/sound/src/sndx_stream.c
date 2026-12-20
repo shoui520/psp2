@@ -1,5 +1,7 @@
 #include "sndx_system.h"
+#include "sndx_helpers.h"
 
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -10,20 +12,336 @@ typedef struct SndxStreamHandlers {
 	void *m_userData;
 } SndxStreamHandlers;
 
+typedef struct SndxStreamListNode {
+	struct SndxStreamListNode *m_next;
+	struct SndxStreamListNode *m_prev;
+} SndxStreamListNode;
+
+typedef struct SndxStreamBuffer {
+	int m_handle;                   /* 0x00 */
+	int m_generation;               /* 0x04 */
+	unsigned int m_index;           /* 0x08 */
+	int m_state;                    /* 0x0C */
+	SndxStreamListNode m_node;      /* 0x10 */
+	uint8_t m_nodePad[0x1C - 0x18];
+	unsigned int m_streamSlot;      /* 0x1C */
+	void *m_memory;                 /* 0x20 */
+	unsigned int m_totalSize;       /* 0x24 */
+	unsigned int m_unitSize;        /* 0x28 */
+	unsigned int m_unitCount;       /* 0x2C */
+	unsigned int m_flags;           /* 0x30 */
+	uint8_t m_runtime[0x10];        /* 0x34 */
+} SndxStreamBuffer;
+
+typedef struct SndxStreamBufferPool {
+	uint8_t m_poolPad[0x08];
+	SndxStreamBuffer *m_freeHead;   /* 0x08 */
+} SndxStreamBufferPool;
+
 typedef struct SndxStreamState {
-	uint8_t m_streamData[0xC4];
-	SndxStreamHandlers m_handlers;
+	unsigned int m_lock;            /* 0x00 */
+	SndxStreamListNode m_active;    /* 0x04 */
+	uint8_t m_activeMeta[0x14 - 0x0C];
+	SndxStreamBufferPool *m_pool;   /* 0x14 */
+	uint8_t m_poolMeta[0x24 - 0x18];
+	unsigned int m_handleBase;      /* 0x24 */
+	uint8_t m_handleMeta[0x30 - 0x28];
+	unsigned int m_handleShift;     /* 0x30 */
+	uint8_t m_schedMeta[0x58 - 0x34];
+	int m_schedState;               /* 0x58 */
+	uint8_t m_eventCreated;         /* 0x5C */
+	uint8_t m_eventAlign[3];
+	SceUID m_eventFlag;             /* 0x60 */
+	int m_threadPriority;           /* 0x64 */
+	int m_threadStackSize;          /* 0x68 */
+	int m_threadAffinity;           /* 0x6C */
+	SceUID m_threadId;              /* 0x70 */
+	void *m_threadFunc;             /* 0x74 */
+	void *m_threadArg;              /* 0x78 */
+	uint8_t m_threadStop;           /* 0x7C */
+	uint8_t m_threadAlign[0x88 - 0x7D];
+	unsigned int m_stats[3];        /* 0x88 */
+	uint8_t m_handlerMeta[0xC4 - 0x94];
+	SndxStreamHandlers m_handlers;  /* 0xC4 */
 } SndxStreamState;
 
 SndxStreamState *g_sndxStreamCtx = NULL;
 
 extern void sndxMemZero(void *dst, unsigned int size);
+extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
+			 const char *fmt, va_list args);
 extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
 		     void *argsPtr);
-extern int sndxStreamEnsureReady(void);
-extern int sndxStreamStartThread(void);
-extern int sndxStreamRegisterBufferInternal(unsigned int streamId, void *buffer, unsigned int size,
-					    unsigned int count, unsigned int flags);
+extern unsigned int sndxStreamScheduleThread(SceSize args, void *argp);
+extern void sndxStreamThreadNotify(void);
+
+static int sndxStreamLogLocal(int err, const char *file, int line, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(0, 1, err, file, line, fmt, args);
+	va_end(args);
+	return err;
+}
+
+static void sndxStreamSpinLock(void)
+{
+	SndxStreamState *ctx = g_sndxStreamCtx;
+	unsigned int tries = 0;
+	unsigned int got;
+
+	for (;;) {
+		do {
+			got = __ldrex(&ctx->m_lock);
+		} while (got == 0 && __strex(1u, &ctx->m_lock) != 0);
+		if (got == 0)
+			break;
+		if (tries > 0x80u)
+			sceKernelDelayThread(1000);
+		else if (tries > 0x40u)
+			sceKernelDelayThread(500);
+		else if (tries > 0x20u)
+			sceKernelDelayThread(199);
+		else if (tries > 0x10u)
+			sceKernelDelayThread(100);
+		++tries;
+	}
+}
+
+static void sndxStreamSpinUnlock(void)
+{
+	SndxStreamState *ctx = g_sndxStreamCtx;
+	unsigned int got;
+
+	do {
+		do {
+			got = __ldrex(&ctx->m_lock);
+		} while (got == 1u && __strex(0u, &ctx->m_lock) != 0);
+	} while (got != 1u);
+}
+
+int sndxStreamEnsureReady(void)
+{
+	SndxStreamState *ctx = g_sndxStreamCtx;
+	int prev;
+	unsigned int cur;
+
+	do {
+		prev = (int)__ldrex((unsigned int *)&ctx->m_schedState);
+	} while (prev == 0 &&
+		 __strex((unsigned int)-3, (unsigned int *)&ctx->m_schedState) != 0);
+	if (prev != 0) {
+		if (prev > -3) {
+			if (prev <= -2)
+				return sndxStreamLogLocal(
+					-6, "c:/projects/sndx_systems/source/sndx/sndx_stream.c",
+					1025, "Stream schedular is already starting now\n");
+			if (prev < 0)
+				return 0;
+		} else if (prev > -4) {
+			return sndxStreamLogLocal(
+				-6, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 1027,
+				"Stream schedular is already shutting down now\n");
+		}
+		return -1;
+	}
+
+	ctx->m_threadStop = 1;
+	sceKernelSetEventFlag(ctx->m_eventFlag, 1u);
+	ctx = g_sndxStreamCtx;
+	if (ctx->m_threadId >= 0) {
+		ctx->m_threadStop = 1;
+		sceKernelWaitThreadEnd(ctx->m_threadId, NULL, NULL);
+		sceKernelDeleteThread(ctx->m_threadId);
+	}
+	sndxMemZero(&ctx->m_threadId, 16);
+	ctx = g_sndxStreamCtx;
+	if (ctx->m_eventCreated != 0) {
+		sceKernelDeleteEventFlag(ctx->m_eventFlag);
+		ctx->m_eventFlag = -1;
+		ctx = g_sndxStreamCtx;
+	}
+	ctx->m_eventCreated = 0;
+	do {
+		cur = __ldrex((unsigned int *)&ctx->m_schedState);
+	} while (cur == (unsigned int)-3 &&
+		 __strex((unsigned int)-1, (unsigned int *)&ctx->m_schedState) != 0);
+	return 0;
+}
+
+static void sndxStreamTeardownObjects(void)
+{
+	SndxStreamState *ctx = g_sndxStreamCtx;
+
+	if (ctx->m_eventCreated != 0) {
+		sceKernelDeleteEventFlag(ctx->m_eventFlag);
+		ctx->m_eventFlag = -1;
+		ctx = g_sndxStreamCtx;
+	}
+	ctx->m_eventCreated = 0;
+	if (ctx->m_threadId >= 0) {
+		ctx->m_threadStop = 1;
+		sceKernelWaitThreadEnd(ctx->m_threadId, NULL, NULL);
+		sceKernelDeleteThread(ctx->m_threadId);
+	}
+	sndxMemZero(&ctx->m_threadId, 16);
+}
+
+int sndxStreamStartThread(void)
+{
+	SndxStreamState *ctx;
+	int prev;
+	int ret;
+	int affinity;
+	void *argp;
+	unsigned int cur;
+
+	sndxStreamEnsureReady();
+	ctx = g_sndxStreamCtx;
+	do {
+		prev = (int)__ldrex((unsigned int *)&ctx->m_schedState);
+	} while (prev == -1 &&
+		 __strex((unsigned int)-2, (unsigned int *)&ctx->m_schedState) != 0);
+	if (prev != -1) {
+		if (prev > -3) {
+			if (prev <= -2)
+				return sndxStreamLogLocal(
+					-6, "c:/projects/sndx_systems/source/sndx/sndx_stream.c",
+					952, "Stream schedular is already starting now\n");
+		} else if (prev > -4) {
+			return sndxStreamLogLocal(
+				-6, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 954,
+				"Stream schedular is shutting down now\n");
+		}
+		if (prev < 0)
+			return -1;
+		return sndxStreamLogLocal(
+			-2, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 958,
+			"Stream schedular is already started\n");
+	}
+
+	ctx->m_stats[0] = 0;
+	ctx->m_stats[1] = 0;
+	ctx->m_stats[2] = 0;
+	ret = sceKernelCreateEventFlag("sndx_stream_schedular_notify", 0x1000u, 0, NULL);
+	ctx->m_eventFlag = ret;
+	if (ret < 0) {
+		sndxStreamLogLocal(ret, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 976,
+				   "Failed to create stream schedular event flag (%X)\n", ret);
+		sndxStreamTeardownObjects();
+		return ret;
+	}
+	ctx->m_eventCreated = 1;
+
+	ctx = g_sndxStreamCtx;
+	argp = &ctx->m_threadId;
+	sndxMemZero(argp, 16);
+	ctx->m_threadId = -1;
+	ctx->m_threadFunc = (void *)sndxStreamThreadNotify;
+	ctx->m_threadArg = NULL;
+	ctx->m_threadStop = 0;
+	affinity = 0;
+	if ((ctx->m_threadAffinity & 1) != 0)
+		affinity |= 0x10000;
+	if ((ctx->m_threadAffinity & 2) != 0)
+		affinity |= 0x20000;
+	if ((ctx->m_threadAffinity & 4) != 0)
+		affinity |= 0x40000;
+	ret = sceKernelCreateThread("sndx_stream_schedule_thread",
+				    (SceKernelThreadEntry)sndxStreamScheduleThread,
+				    ctx->m_threadPriority, (SceSize)ctx->m_threadStackSize, 0u,
+				    affinity, NULL);
+	ctx->m_threadId = ret;
+	if (ret < 0 || (ret = sceKernelStartThread(ctx->m_threadId, 4u, &argp)) < 0) {
+		if (ctx->m_threadId >= 0)
+			sceKernelDeleteThread(ctx->m_threadId);
+		sndxStreamLogLocal(ret, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 989,
+				   "Failed to create stream schedular thread (%X)\n", ret);
+		sndxStreamTeardownObjects();
+		return ret;
+	}
+
+	do {
+		cur = __ldrex((unsigned int *)&ctx->m_schedState);
+	} while (cur == (unsigned int)-2 &&
+		 __strex(0u, (unsigned int *)&ctx->m_schedState) != 0);
+	return 0;
+}
+
+int sndxStreamRegisterBufferInternal(unsigned int streamId, void *buffer, unsigned int size,
+				     unsigned int count, unsigned int flags)
+{
+	unsigned int unitSize;
+	SndxStreamState *ctx;
+	SndxStreamBuffer *buf = NULL;
+	SndxStreamListNode *node;
+	unsigned int handle;
+
+	if (streamId >= 0x40u || buffer == NULL || count == 0)
+		return sndxStreamLogLocal(
+			-7, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 553,
+			"Invalid stream buffer parameter (%d,%p,%d,%d,%X)\n", streamId, buffer, size,
+			count, flags);
+
+	unitSize = (size / count + 15u) & ~15u;
+	if (unitSize == 0)
+		return sndxStreamLogLocal(
+			-7, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 568,
+			"Too small stream unit buffer size (%d=%d/%d)\n", 0, size, count);
+
+	sndxStreamSpinLock();
+	ctx = g_sndxStreamCtx;
+	if (ctx->m_pool->m_freeHead != NULL) {
+		buf = ctx->m_pool->m_freeHead;
+		node = &buf->m_node;
+		if (node->m_next != node) {
+			node->m_next->m_prev = node->m_prev;
+			node->m_prev->m_next = node->m_next;
+			node->m_prev = node;
+			node->m_next = node;
+		}
+	}
+	sndxStreamSpinUnlock();
+
+	if (buf == NULL)
+		return sndxStreamLogLocal(
+			-4, "c:/projects/sndx_systems/source/sndx/sndx_stream.c", 589,
+			"Empty buffer pool\n");
+
+	buf->m_streamSlot = streamId;
+	buf->m_memory = buffer;
+	buf->m_totalSize = size;
+	buf->m_unitSize = unitSize;
+	buf->m_unitCount = count;
+	buf->m_flags = 0;
+	sndxMemZero(buf->m_runtime, sizeof(buf->m_runtime));
+
+	ctx = g_sndxStreamCtx;
+	buf->m_generation += 1;
+	buf->m_state = 0;
+	handle = (buf->m_index + ctx->m_handleBase) |
+		 (((unsigned int)buf->m_generation << ctx->m_handleShift) >> 1);
+	buf->m_handle = (int)handle;
+
+	sndxStreamSpinLock();
+	ctx = g_sndxStreamCtx;
+	node = &buf->m_node;
+	if (node->m_next != node) {
+		node->m_next->m_prev = node->m_prev;
+		node->m_prev->m_next = node->m_next;
+		node->m_prev = node;
+		node->m_next = node;
+	}
+	node->m_next = ctx->m_active.m_next;
+	node->m_prev = &ctx->m_active;
+	ctx->m_active.m_next->m_prev = node;
+	ctx->m_active.m_next = node;
+	sndxStreamSpinUnlock();
+
+	return (int)handle;
+}
 
 static int sndxEnterApi(void)
 {
