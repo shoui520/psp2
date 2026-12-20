@@ -18,16 +18,16 @@ extern float sndxCalcLogFast(float x);
 extern float sndxSasSinf(float x);
 extern float sndxSasCosf(float x);
 extern float sndxSasSqrtf(float x);
-extern void sndxEqProcess(void);
+int sndxEqProcess(void *dspObj, void *execArg);
 int sndxGainProcess(void *dspObj, void *execArg);
 int sndxCompProcess(void *dspObj, void *execArg);
-extern void sndxDelayProcess(void);
+int sndxDelayProcess(void *dspObj, void *execArg);
 int sndxChorusProcess(void *dspObj, void *execArg);
 int sndxDistProcess(void *dspObj, void *execArg);
 int sndxDecimProcess(void *dspObj, void *execArg);
 int sndxThruProcess(void *dspObj, void *execArg);
-extern void sndxMatrixProcess(void);
-extern void sndxLimiterProcess(void);
+int sndxMatrixProcess(void *dspObj, void *execArg);
+int sndxLimiterProcess(void *dspObj, void *execArg);
 
 typedef struct SndxFxSendParam {
 	uint8_t m_enabled;
@@ -655,16 +655,16 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 	return 0;
 }
 
-extern void sndxEqProcess(void);
+int sndxEqProcess(void *dspObj, void *execArg);
 int sndxGainProcess(void *dspObj, void *execArg);
 int sndxCompProcess(void *dspObj, void *execArg);
-extern void sndxDelayProcess(void);
+int sndxDelayProcess(void *dspObj, void *execArg);
 int sndxChorusProcess(void *dspObj, void *execArg);
 int sndxDistProcess(void *dspObj, void *execArg);
 int sndxDecimProcess(void *dspObj, void *execArg);
 int sndxThruProcess(void *dspObj, void *execArg);
-extern void sndxMatrixProcess(void);
-extern void sndxLimiterProcess(void);
+int sndxMatrixProcess(void *dspObj, void *execArg);
+int sndxLimiterProcess(void *dspObj, void *execArg);
 
 static inline void sndxMaskLockAllU32(unsigned int *lockPtr)
 {
@@ -3830,4 +3830,503 @@ int32_t sndxAt9SoftClip(const SndxFxDspCommon *dsp, const SndxAt9SoftClipState *
 		--count;
 	}
 	return last;
+}
+
+static inline int32_t sndxFxSaturate19(int32_t val)
+{
+	if (val > 262143)
+		return 262143;
+	if (val < -262144)
+		return -262144;
+	return val;
+}
+
+typedef struct SndxEqExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	uint8_t m_numBands;
+	uint8_t m_changedMask;
+	uint8_t m_activeMask;
+	uint8_t m_maskAlign;
+	int16_t m_gainInQ10;
+	int16_t m_gainOutQ10;
+	const int16_t *m_bandCoeffs;
+} SndxEqExecParam;
+
+typedef struct SndxEqExecHist {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	int16_t m_prevGainIn;
+	int16_t m_prevGainOut;
+	int32_t *m_filterState;
+} SndxEqExecHist;
+
+/* 0x810acf9c */
+int sndxEqProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxEqExecParam *param = (const SndxEqExecParam *)arg->m_param;
+	SndxEqExecHist *hist = (SndxEqExecHist *)arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t numSamples = dsp->m_numSamples;
+	int32_t gainIn = param->m_gainInQ10;
+	int32_t prevIn = hist->m_prevGainIn;
+
+	for (uint32_t ch = 0; ch < numCh; ++ch) {
+		int32_t *buf = srcBus[ch];
+		if (gainIn == prevIn) {
+			if (gainIn == 1024) {
+				for (uint32_t i = 0; i < numSamples; ++i)
+					buf[i] = sndxFxSaturate19(buf[i]);
+			} else {
+				for (uint32_t i = 0; i < numSamples; ++i)
+					buf[i] = sndxFxSaturate19((gainIn * sndxFxSaturate19(buf[i])) >> 10);
+			}
+		} else {
+			int32_t cur = prevIn << 16;
+			int32_t step = ((gainIn - prevIn) << 16) / (int32_t)numSamples;
+			for (uint32_t i = 0; i < numSamples; ++i) {
+				buf[i] = sndxFxSaturate19(((cur >> 16) * sndxFxSaturate19(buf[i])) >> 10);
+				cur += step;
+			}
+		}
+	}
+	hist->m_prevGainIn = (int16_t)gainIn;
+
+	for (uint32_t band = 0; band < param->m_numBands; ++band) {
+		if ((param->m_changedMask & (1u << band)) != 0u) {
+			for (uint32_t ch = 0; ch < numCh; ++ch)
+				sndxSasZeroMem(hist->m_filterState + (band * numCh + ch) * 4u, 16u);
+		}
+		if ((param->m_activeMask & (1u << band)) != 0u) {
+			const int16_t *coeffs = param->m_bandCoeffs + band * 5u;
+			int32_t coeffB0 = coeffs[0];
+			int32_t coeffB1 = coeffs[1];
+			int32_t coeffB2 = coeffs[2];
+			int32_t coeffA1 = coeffs[3];
+			int32_t coeffA2 = coeffs[4];
+			int32_t *stBase = hist->m_filterState + band * numCh * 4u;
+			uint32_t blocks = numSamples >> 2;
+			for (uint32_t ch = 0; ch < numCh; ++ch) {
+				int32_t *buf = srcBus[ch];
+				int32_t inPrev1 = stBase[0];
+				int32_t inPrev2 = stBase[1];
+				int32_t outPrev1 = stBase[2];
+				int32_t outPrev2 = stBase[3];
+				for (uint32_t i = 0; i < blocks; ++i) {
+					int32_t samp0 = buf[0];
+					int32_t samp1 = buf[1];
+					int32_t out0 = sndxFxSaturate19((inPrev1 * coeffB1 + samp0 * coeffB0 + inPrev2 * coeffB2 + outPrev1 * coeffA1 + outPrev2 * coeffA2) / 1024);
+					int32_t out1 = sndxFxSaturate19((samp0 * coeffB1 + samp1 * coeffB0 + inPrev1 * coeffB2 + out0 * coeffA1 + outPrev1 * coeffA2) / 1024);
+					int32_t samp2 = buf[2];
+					int32_t samp3 = buf[3];
+					int32_t out2 = sndxFxSaturate19((samp1 * coeffB1 + samp2 * coeffB0 + samp0 * coeffB2 + out1 * coeffA1 + out0 * coeffA2) / 1024);
+					int32_t out3 = sndxFxSaturate19((samp2 * coeffB1 + samp3 * coeffB0 + samp1 * coeffB2 + out2 * coeffA1 + out1 * coeffA2) / 1024);
+					buf[0] = out0;
+					buf[1] = out1;
+					buf[2] = out2;
+					buf[3] = out3;
+					buf += 4;
+					inPrev1 = samp3;
+					inPrev2 = samp2;
+					outPrev1 = out3;
+					outPrev2 = out2;
+				}
+				stBase[0] = inPrev1;
+				stBase[1] = inPrev2;
+				stBase[2] = outPrev1;
+				stBase[3] = outPrev2;
+				stBase += 4;
+			}
+		}
+	}
+
+	int32_t gainOut = param->m_gainOutQ10;
+	int32_t prevOut = hist->m_prevGainOut;
+	for (uint32_t ch = 0; ch < numCh; ++ch) {
+		int32_t *buf = srcBus[ch];
+		if (gainOut == prevOut) {
+			if (gainOut != 1024) {
+				for (uint32_t i = 0; i < numSamples; ++i)
+					buf[i] = sndxFxSaturate19((gainOut * buf[i]) >> 10);
+			}
+		} else {
+			int32_t cur = prevOut << 16;
+			int32_t step = ((gainOut - prevOut) << 16) / (int32_t)numSamples;
+			for (uint32_t i = 0; i < numSamples; ++i) {
+				buf[i] = sndxFxSaturate19(((cur >> 16) * buf[i]) >> 10);
+				cur += step;
+			}
+		}
+	}
+	hist->m_prevGainOut = (int16_t)gainOut;
+	sndxFxMixSends(dsp, (const SndxFxExecParam *)param, (SndxFxSendHistory *)hist, srcBus);
+	return 0;
+}
+
+typedef struct SndxDelayExecTap {
+	uint32_t m_delaySamples;
+	int16_t m_gainQ12;
+	uint16_t m_tapAlign;
+} SndxDelayExecTap;
+
+typedef struct SndxDelayExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	uint16_t m_dryGain;
+	uint16_t m_wetGain;
+	uint16_t m_masterGain;
+	uint16_t m_feedbackGain;
+	uint8_t m_downshift;
+	uint8_t m_numTaps;
+	uint8_t m_tapAlign[2];
+	const SndxDelayExecTap *m_taps;
+} SndxDelayExecParam;
+
+typedef struct SndxDelayExecHist {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	uint32_t m_writePos;
+	uint32_t m_bufLen;
+	int16_t *m_ringBuf;
+	int16_t *m_interpHist;
+} SndxDelayExecHist;
+
+/* 0x810af0f6 */
+int sndxDelayProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxDelayExecParam *param = (const SndxDelayExecParam *)arg->m_param;
+	SndxDelayExecHist *hist = (SndxDelayExecHist *)arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint32_t downLen = dsp->m_numSamples >> param->m_downshift;
+	int16_t wetBuf[256];
+	int16_t dryBuf[256];
+	uint32_t nextWritePos = 0;
+
+	for (uint32_t ch = 0; ch < dsp->m_numCh; ++ch) {
+		int16_t *chRing = hist->m_ringBuf + ch * hist->m_bufLen;
+		sndxSasZeroMem(wetBuf, downLen * 2u);
+		const int32_t *src = srcBus[ch];
+		if (param->m_downshift == 0u) {
+			for (uint32_t i = 0; i < dsp->m_numSamples; ++i)
+				dryBuf[i] = (int16_t)src[i];
+		} else if (param->m_downshift == 1u) {
+			uint32_t pairs = dsp->m_numSamples >> 1;
+			for (uint32_t i = 0; i < pairs; ++i)
+				dryBuf[i] = (int16_t)src[i * 2u];
+		} else if (param->m_downshift == 2u) {
+			uint32_t quads = dsp->m_numSamples >> 2;
+			for (uint32_t i = 0; i < quads; ++i)
+				dryBuf[i] = (int16_t)src[i * 4u];
+		}
+
+		uint32_t ringLen = hist->m_bufLen;
+		uint32_t writePos = hist->m_writePos;
+		for (uint32_t tap = 0; tap < param->m_numTaps; ++tap) {
+			int32_t tapGain = param->m_taps[tap].m_gainQ12;
+			uint32_t tapDelay = param->m_taps[tap].m_delaySamples;
+			if (tapGain == 0 || tapDelay < downLen)
+				continue;
+			uint32_t readPos = (writePos + ringLen - tapDelay) % ringLen;
+			uint32_t done = 0;
+			while (done < downLen) {
+				uint32_t chunk = ringLen - readPos;
+				if (chunk > downLen - done)
+					chunk = downLen - done;
+				for (uint32_t i = 0; i < chunk; ++i)
+					wetBuf[done + i] = (int16_t)sndxFxSaturate16(
+						wetBuf[done + i] + (tapGain * chRing[readPos + i]) / 4096);
+				readPos += chunk;
+				if (readPos >= ringLen)
+					readPos = 0;
+				done += chunk;
+			}
+		}
+
+		int32_t fbGain = (param->m_masterGain * param->m_feedbackGain) >> 12;
+		uint32_t done = 0;
+		while (done < downLen) {
+			uint32_t chunk = ringLen - writePos;
+			if (chunk > downLen - done)
+				chunk = downLen - done;
+			for (uint32_t i = 0; i < chunk; ++i)
+				chRing[writePos + i] = (int16_t)sndxFxSaturate16(
+					dryBuf[done + i] + (fbGain * wetBuf[done + i]) / 4096);
+			writePos += chunk;
+			if (writePos >= ringLen)
+				writePos = 0;
+			done += chunk;
+		}
+		nextWritePos = writePos;
+		sndxChorusInterpMix(dsp, (const SndxFxExecParam *)param,
+				    hist->m_interpHist + ch * 3u, wetBuf, srcBus[ch]);
+	}
+	hist->m_writePos = nextWritePos;
+	sndxFxMixSends(dsp, (const SndxFxExecParam *)param, (SndxFxSendHistory *)hist, srcBus);
+	return 0;
+}
+
+typedef struct SndxMatrixExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	const int16_t *m_gains;
+} SndxMatrixExecParam;
+
+typedef struct SndxMatrixExecHist {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	int16_t *m_prevMatrixGains;
+} SndxMatrixExecHist;
+
+/* 0x810b204c */
+int sndxMatrixProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxMatrixExecParam *param = (const SndxMatrixExecParam *)arg->m_param;
+	SndxMatrixExecHist *hist = (SndxMatrixExecHist *)arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t numSamples = dsp->m_numSamples;
+	int32_t tempBuf[8][256];
+	for (uint32_t ch = 0; ch < numCh; ++ch)
+		sndxSasCopyMem(tempBuf[ch], srcBus[ch], numSamples * 4u);
+
+	uint32_t idx = 0;
+	for (uint32_t outCh = 0; outCh < numCh; ++outCh) {
+		int32_t *dst = srcBus[outCh];
+		for (uint32_t inCh = 0; inCh < numCh; ++inCh) {
+			int16_t targetGain = param->m_gains[idx];
+			int16_t prevGain = hist->m_prevMatrixGains[idx];
+			const int32_t *src = tempBuf[inCh];
+			if (inCh == 0u) {
+				if (prevGain == targetGain) {
+					if (targetGain == 0) {
+						for (uint32_t i = 0; i < numSamples; ++i)
+							dst[i] = 0;
+					} else if (targetGain == 4096) {
+						if (dst != src) {
+							for (uint32_t i = 0; i < numSamples; ++i)
+								dst[i] = src[i];
+						}
+					} else {
+						int64_t gain64 = targetGain;
+						for (uint32_t i = 0; i < numSamples; ++i)
+							dst[i] = (int32_t)((src[i] * gain64) >> 12);
+					}
+				} else {
+					int32_t cur = prevGain << 16;
+					int32_t step = ((targetGain << 16) - cur) / (int32_t)numSamples;
+					for (uint32_t i = 0; i < numSamples; ++i) {
+						dst[i] = (int32_t)(((int64_t)src[i] * (int64_t)(cur >> 16)) >> 12);
+						cur += step;
+					}
+				}
+			} else {
+				if (prevGain == targetGain) {
+					if (targetGain == 4096) {
+						for (uint32_t i = 0; i < numSamples; ++i)
+							dst[i] += src[i];
+					} else if (targetGain != 0) {
+						int64_t gain64 = targetGain;
+						for (uint32_t i = 0; i < numSamples; ++i)
+							dst[i] += (int32_t)((src[i] * gain64) >> 12);
+					}
+				} else {
+					int32_t cur = prevGain << 16;
+					int32_t step = ((targetGain << 16) - cur) / (int32_t)numSamples;
+					for (uint32_t i = 0; i < numSamples; ++i) {
+						dst[i] += (int32_t)(((int64_t)src[i] * (int64_t)(cur >> 16)) >> 12);
+						cur += step;
+					}
+				}
+			}
+			hist->m_prevMatrixGains[idx] = targetGain;
+			++idx;
+		}
+	}
+	sndxFxMixSends(dsp, (const SndxFxExecParam *)param, (SndxFxSendHistory *)hist, srcBus);
+	return 0;
+}
+
+typedef struct SndxLimiterDsp {
+	uint32_t m_sampleRate;
+	uint32_t m_numSamples;
+	uint8_t m_numCh;
+	uint8_t m_numBuses;
+	uint8_t m_countAlign[2];
+	int32_t **m_busPtrs;
+	int16_t *m_outInterleaved;
+} SndxLimiterDsp;
+
+typedef struct SndxLimiterExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	uint8_t m_enabled;
+	uint8_t m_enableAlign[3];
+	int64_t m_makeupQ14;
+	int32_t m_attackCoeff;
+	int32_t m_releaseCoeff;
+	int32_t m_threshold;
+	int32_t m_ratioQ14;
+	int32_t m_outputGainQ14;
+} SndxLimiterExecParam;
+
+typedef struct SndxLimiterExecHist {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	int32_t m_envGainQ24;
+} SndxLimiterExecHist;
+
+/* 0x810b2af8 */
+int sndxLimiterProcess(void *dspObj, void *execArg)
+{
+	SndxLimiterDsp *dsp = (SndxLimiterDsp *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxLimiterExecParam *param = (const SndxLimiterExecParam *)arg->m_param;
+	SndxLimiterExecHist *hist = (SndxLimiterExecHist *)arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t numSamples = dsp->m_numSamples;
+
+	if (param->m_enabled != 0u) {
+		uint32_t pos = 0;
+		while (pos < numSamples) {
+			uint32_t chunk = numSamples - pos;
+			if (chunk > 32u)
+				chunk = 32u;
+
+			int32x4_t maxVec = vdupq_n_s32(0);
+			int32x4_t minVec = vdupq_n_s32(0);
+			for (uint32_t ch = 0; ch < numCh; ++ch) {
+				const int32_t *buf = srcBus[ch] + pos;
+				uint32_t vecChunks = chunk >> 4;
+				for (uint32_t v = 0; v < vecChunks; ++v) {
+					int32x4_t sampVec0 = vld1q_s32(buf);
+					int32x4_t sampVec1 = vld1q_s32(buf + 4);
+					int32x4_t sampVec2 = vld1q_s32(buf + 8);
+					int32x4_t sampVec3 = vld1q_s32(buf + 12);
+					maxVec = vmaxq_s32(vmaxq_s32(vmaxq_s32(vmaxq_s32(maxVec, sampVec0), sampVec1), sampVec2), sampVec3);
+					minVec = vminq_s32(vminq_s32(vminq_s32(vminq_s32(minVec, sampVec0), sampVec1), sampVec2), sampVec3);
+					buf += 16;
+				}
+			}
+			int32x4_t absMax = vmaxq_s32(maxVec, vabsq_s32(minVec));
+			int32_t peak0 = (vgetq_lane_s32(absMax, 0) < vgetq_lane_s32(absMax, 2))
+						? vgetq_lane_s32(absMax, 2)
+						: vgetq_lane_s32(absMax, 0);
+			int32_t peak1 = (vgetq_lane_s32(absMax, 1) < vgetq_lane_s32(absMax, 3))
+						? vgetq_lane_s32(absMax, 3)
+						: vgetq_lane_s32(absMax, 1);
+			int32_t peak = (peak0 < peak1) ? peak1 : peak0;
+
+			int32_t envGain = hist->m_envGainQ24;
+			int32_t targetGain = 0x1000000;
+			int32_t thresh = param->m_threshold;
+			if (thresh < peak) {
+				int32_t over = thresh + (((peak - thresh) * param->m_ratioQ14) >> 14);
+				targetGain = (int32_t)(((int64_t)over << 24) / peak);
+			}
+			int32_t coeff = (envGain <= targetGain) ? param->m_releaseCoeff : param->m_attackCoeff;
+
+			if (targetGain != 0x1000000 || envGain != 0x1000000) {
+				for (uint32_t ch = 0; ch < numCh; ++ch) {
+					int32_t *buf = srcBus[ch] + pos;
+					envGain = hist->m_envGainQ24;
+					for (uint32_t i = 0; i < chunk; ++i) {
+						int64_t diff = (int64_t)coeff * (int64_t)(targetGain - envGain);
+						envGain += (int32_t)((diff + 0x3FFFFFFF) >> 30);
+						int64_t scaled = ((int64_t)buf[i] * (int64_t)envGain) >> 24;
+						buf[i] = (int32_t)((scaled * param->m_makeupQ14) >> 14);
+					}
+				}
+			}
+			hist->m_envGainQ24 = envGain;
+			pos += chunk;
+		}
+	} else {
+		hist->m_envGainQ24 = 0x1000000;
+	}
+
+	int32_t outGain = param->m_outputGainQ14;
+	if (outGain != 0x4000) {
+		for (uint32_t ch = 0; ch < numCh; ++ch) {
+			int32_t *buf = srcBus[ch];
+			for (uint32_t i = 0; i < numSamples; ++i)
+				buf[i] = sndxFxSaturate16((int32_t)(((int64_t)outGain * buf[i]) >> 14));
+		}
+	}
+
+	if (numCh == 2u) {
+		const int32_t *left = srcBus[0];
+		const int32_t *right = srcBus[1];
+		int16_t *out = dsp->m_outInterleaved;
+		for (uint32_t i = 0; i < numSamples; ++i) {
+			out[0] = (int16_t)sndxFxSaturate16(left[i]);
+			out[1] = (int16_t)sndxFxSaturate16(right[i]);
+			out += 2;
+		}
+	} else {
+		for (uint32_t ch = 0; ch < numCh; ++ch) {
+			const int32_t *src = srcBus[ch];
+			int16_t *out = dsp->m_outInterleaved + ch;
+			for (uint32_t i = 0; i < numSamples; ++i) {
+				*out = (int16_t)sndxFxSaturate16(src[i]);
+				out += numCh;
+			}
+		}
+	}
+	return 0;
 }
