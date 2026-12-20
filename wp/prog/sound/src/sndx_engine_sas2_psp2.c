@@ -866,3 +866,59 @@ int sndxEngineVoiceEvent(void *voicePtr, int eventType)
 					  "Failed to set play evnet (%X)\n", err);
 	return 0;
 }
+
+typedef struct SndxEngineVoicePoolOps {
+	uint32_t m_reserved[5];
+	void (*m_onRelease)(SndxEngineVoice *slot, int reason); /* 0x14 */
+} SndxEngineVoicePoolOps;
+
+typedef struct SndxEngineVoiceSlot {
+	void *m_owner;                /* 0x00 */
+	uint16_t m_id;                /* 0x04 */
+	uint16_t m_reservedIdAlign;   /* 0x06 */
+	const SndxEngineVoicePoolOps *m_ops; /* 0x08 */
+	uint32_t m_poolMeta;          /* 0x0C */
+	uint32_t m_flags;             /* 0x10 */
+	uint8_t m_state;              /* 0x14 */
+	uint8_t m_stateAlign[3];      /* 0x15 */
+} SndxEngineVoiceSlot;
+
+/* 0x8109e33a */
+int sndxEngineVoiceReset(void *voicePtr, int reason)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+	unsigned int decCount = voice->m_decoderCount;
+	unsigned int chCount = voice->m_channelCount;
+	unsigned int i;
+
+	for (i = 0; i < decCount; ++i) {
+		SndxEngineVoiceSlot *slot = (SndxEngineVoiceSlot *)voice->m_decoders[i];
+		if ((slot->m_flags & 2u) != 0)
+			slot->m_ops->m_onRelease((SndxEngineVoice *)slot, reason);
+		slot->m_state = 0;
+		slot->m_flags = 0;
+		slot->m_owner = NULL;
+	}
+	for (i = 0; i < chCount; ++i) {
+		SndxEngineVoiceSlot *slot = (SndxEngineVoiceSlot *)voice->m_channels[i];
+		if ((slot->m_flags & 2u) != 0)
+			slot->m_ops->m_onRelease((SndxEngineVoice *)slot, reason);
+		slot->m_state = 0;
+		slot->m_flags = 0;
+		slot->m_owner = NULL;
+	}
+	voice->m_channelCount = 0;
+	voice->m_decoderCount = 0;
+	return 0;
+}
+
+/* 0x810881f8 */
+int sndxEngineVoiceRelease(void *voicePtr)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+
+	if (voice->m_decoderCount == 0 && voice->m_channelCount == 0)
+		return 0;
+	sndxEngineVoiceEvent(voice, 6);
+	return sndxEngineVoiceReset(voice, 0);
+}

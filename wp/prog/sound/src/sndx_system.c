@@ -1293,3 +1293,125 @@ unsigned int sndxSeqCalcRandom(uint32_t keyA, uint32_t keyB, int mode, unsigned 
 	sndxSpinUnlockU32(lock);
 	return result;
 }
+
+extern float sndxCalcSineQ14(unsigned int angle);
+
+typedef struct SndxChannelVolQuery {
+	int m_mode;                    /* 0x00 */
+	unsigned int m_channelCount;   /* 0x04 */
+	float m_gain;                  /* 0x08 */
+	float m_lfeScale;              /* 0x0C */
+	float m_lfeBase;               /* 0x10 */
+	int m_baseAngle;               /* 0x14 */
+	int m_spread;                  /* 0x18 */
+	uint32_t m_reserved;           /* 0x1C */
+	const SndxSortedSpeakerEntry *m_overrideEntries; /* 0x20 */
+	unsigned int m_overrideCount;  /* 0x24 */
+} SndxChannelVolQuery;
+
+/* 0x8109ced4 */
+static void sndxCalcChannelVolumeEntry(const SndxSortedSpeakerEntry *entries,
+				       unsigned int count, int16_t rawAngle,
+				       float *outVols, float gain, float *outWeights)
+{
+	const SndxSortedSpeakerEntry *lo = entries;
+	const SndxSortedSpeakerEntry *hi = entries + 1;
+	int16_t loAngle = lo->m_angleQ12;
+	int wrapped = (int)(rawAngle & 0x1FFF);
+	unsigned int limit = count - 1u;
+	unsigned int i;
+	int interpQ14;
+	float loGain, hiGain;
+	float loVol, hiVol;
+
+	for (i = 0; i < limit; ++i) {
+		if (loAngle <= wrapped && wrapped <= hi->m_angleQ12)
+			break;
+		loAngle = hi->m_angleQ12;
+		++lo;
+		++hi;
+	}
+	interpQ14 = ((wrapped - loAngle) << 14) / (hi->m_angleQ12 - loAngle);
+	loGain = sndxCalcSineQ14((unsigned int)(0x4000 - interpQ14)) *
+		 ((float)(int16_t)lo->m_gainQ14 * (1.0f / 16384.0f));
+	hiGain = sndxCalcSineQ14((unsigned int)interpQ14) *
+		 ((float)(int16_t)hi->m_gainQ14 * (1.0f / 16384.0f));
+	loVol = outVols[(int8_t)lo->m_channelId] + loGain * gain;
+	outVols[(int8_t)lo->m_channelId] = (loVol < 1.0f) ? loVol : 1.0f;
+	hiVol = outVols[(int8_t)hi->m_channelId] + hiGain * gain;
+	outVols[(int8_t)hi->m_channelId] = (hiVol < 1.0f) ? hiVol : 1.0f;
+	if (outWeights != NULL) {
+		outWeights[(int8_t)lo->m_channelId] *= (float)lo->m_sign;
+		outWeights[(int8_t)hi->m_channelId] *= (float)hi->m_sign;
+	}
+}
+
+/* 0x8109d012 */
+void sndxCalcChannelVolumes(const void *queryPtr, unsigned int channelIdx, float *outVols)
+{
+	const SndxChannelVolQuery *query = (const SndxChannelVolQuery *)queryPtr;
+	SndxSystemState *sys = g_sndxSystemCtx;
+	int mode = query->m_mode;
+	const SndxSortedSpeakerEntry *table;
+	unsigned int tableCount;
+	unsigned int spkCount;
+	const SndxSortedSpeakerEntry *sorted;
+	float weights[8];
+	unsigned int i;
+
+	if (mode < 0)
+		mode = sys->m_speakerLayout[sys->m_outputMode];
+	spkCount = sys->m_speakerCounts[mode];
+	sorted = (const SndxSortedSpeakerEntry *)sys->m_sortedSpeakers[mode];
+	sndxMemZero(outVols, 32);
+	outVols[3] = query->m_lfeBase;
+	for (i = 0; i < 8u; ++i)
+		weights[i] = 1.0f;
+	if (query->m_overrideEntries != NULL) {
+		table = query->m_overrideEntries;
+		tableCount = query->m_overrideCount;
+	} else {
+		table = (const SndxSortedSpeakerEntry *)g_sndxChannelConfigs[query->m_channelCount];
+		tableCount = query->m_channelCount;
+	}
+	for (i = 0; i < tableCount; ++i) {
+		const SndxSortedSpeakerEntry *entry = &table[i];
+		if ((unsigned int)entry->m_speakerId == channelIdx) {
+			if (entry->m_channelId == 3u) {
+				float val = outVols[3] + query->m_lfeScale *
+					    ((float)(int16_t)entry->m_gainQ14 * (1.0f / 16384.0f));
+				outVols[3] += (val < 1.0f) ? val : 1.0f;
+			} else {
+				int angle = query->m_baseAngle +
+					    sys->m_speakerAngles[mode][entry->m_channelId] +
+					    entry->m_angleQ12;
+				int spread = query->m_spread;
+				if (spread == 0x4000) {
+					sndxCalcChannelVolumeEntry(sorted, spkCount, (int16_t)angle,
+								   outVols, query->m_gain, weights);
+				} else if (spread == -0x4000) {
+					sndxCalcChannelVolumeEntry(sorted, spkCount,
+								   (int16_t)(angle + 0x800),
+								   outVols, query->m_gain, weights);
+				} else {
+					int half = (0x4000 - spread) >> 1;
+					float gA = query->m_gain *
+						   sndxCalcSineQ14((unsigned int)(0x4000 - half));
+					float gB = query->m_gain *
+						   sndxCalcSineQ14((unsigned int)half);
+					float *wA = (spread >= 0) ? weights : NULL;
+					float *wB = (spread >= 0) ? NULL : weights;
+					sndxCalcChannelVolumeEntry(sorted, spkCount, (int16_t)angle,
+								   outVols, gA, wA);
+					sndxCalcChannelVolumeEntry(sorted, spkCount,
+								   (int16_t)(angle + 0x800),
+								   outVols, gB, wB);
+				}
+			}
+		}
+	}
+	for (i = 0; i < 8u; i += 2u) {
+		outVols[i] *= weights[i];
+		outVols[i + 1u] *= weights[i + 1u];
+	}
+}

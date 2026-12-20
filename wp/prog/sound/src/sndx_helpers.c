@@ -587,6 +587,18 @@ float sndxCalcSine(float phase)
 	return sign * (table[idx] * (1.0f - lerp) + table[idx + 1] * lerp);
 }
 
+/* 0x8108b544 */
+float sndxCalcSineQ14(unsigned int angle)
+{
+	const float *table = (const float *)s_sndxSineTableBits;
+	unsigned int fracBits = angle & 0xFFu;
+	float frac = (float)fracBits * (1.0f / 256.0f);
+	float invFrac = (float)(256u - fracBits) * (1.0f / 256.0f);
+	unsigned int idx = angle >> 6;
+
+	return table[idx + 1u] * frac + table[idx] * invFrac;
+}
+
 /* 0x8108b596 */
 float sndxCalcGainScale(int value)
 {

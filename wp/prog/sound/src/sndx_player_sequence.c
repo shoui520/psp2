@@ -19,7 +19,7 @@ extern int sndxInstanceNotify(unsigned int ownerId, unsigned int event,
 			      int paramA, int paramB, const void *payload);
 extern int sndxFormatIntArray(void *out, unsigned int value, unsigned int count);
 extern int sceSndxSetGlobalVariable(unsigned int index, int value);
-extern void *sndxResourceGetSeqEntry(void *resource, unsigned int index);
+extern const void *sndxResourceGetSeq(const void *resource, unsigned int index);
 extern void *sndxResourceResolveOffset(void *resource, const void *ptr);
 extern const void *sndxResourceFindSubDataWithDefault(void *res, unsigned int off, const void *def);
 extern void sndxResourceLock(void *resource);
@@ -458,7 +458,7 @@ int sndxSeqDriverSetup(SndxSeqVoice *seq, const SndxSeqSetupParam *param)
 		}
 	} else if (param->m_seqType >= 0) {
 		const SndxSeqHeader *hdr =
-			(const SndxSeqHeader *)sndxResourceGetSeqEntry(seq->m_resource,
+			(const SndxSeqHeader *)sndxResourceGetSeq(seq->m_resource,
 								       param->m_seqIndex);
 		const void *eventPtr = NULL;
 		if (hdr == NULL)

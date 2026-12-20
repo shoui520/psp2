@@ -297,6 +297,19 @@ int sndxSasSendCommand(void *rack, unsigned int cmdId)
 	return ret;
 }
 
+/* 0x810a4ffa */
+int sndxSasSendCommands(void *rack, const unsigned int *cmds, int count)
+{
+	SndxSasObject *obj = (SndxSasObject *)rack;
+	int ret;
+
+	if (sndxSasAcquireRef(obj) != 0)
+		return -4;
+	ret = obj->m_sendCmd(obj, cmds, count);
+	sndxSasReleaseRef(obj);
+	return ret;
+}
+
 int sndxSasRackLockParams(void *rack, unsigned int id, void **outParam)
 {
 	SndxSasObject *obj = (SndxSasObject *)rack;
