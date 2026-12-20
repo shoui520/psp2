@@ -125,6 +125,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/survival/src/survival_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_phase.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/slide/src/slide_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}
