@@ -57,7 +57,10 @@ extern int wpCharaPlayNarration(int id, unsigned char loop);
 extern int wpCharaStopNarration();
 extern void *wpTrophyDialogStateInit(void *state);
 extern "C" int wpCharaTrophyRequest(void *state, int trophyId);
-extern int wpCharaCtrlIsTriggered(const unsigned char *ctrl, unsigned int mask);
+struct CharaCtrlSample {
+	unsigned int isTriggered(unsigned int mask) const;
+};
+extern CharaCtrlSample g_charaCtrlSample;
 extern int wpRaySphereIntersect(WpVec4 *out, const WpVec4 *center, WpVec4 *dir,
 				const WpVec4 *origin, float radius);
 
@@ -273,7 +276,7 @@ int CTopMenu2Seq::updateTouch(bool blocked, short fallbackCoord)
 
 	if (blocked)
 		touchId = -1;
-	if (touchId == -1 && wpCharaCtrlIsTriggered(g_charaCtrlState, 0xF3F0u) != 0) {
+	if (touchId == -1 && g_charaCtrlSample.isTriggered(0xF3F0u) != 0) {
 		curX = 2048;
 		touchId = 129;
 	}

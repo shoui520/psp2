@@ -6,7 +6,7 @@ unsigned int bpmHashPath(const char *path)
 {
 	unsigned int hash = 0;
 	while (*path != '\0') {
-		int ch = tolower(*path++);
+		int ch = toupper(*path++);
 		hash = hash * 31u + static_cast<unsigned int>(ch);
 	}
 	return hash;
@@ -36,7 +36,7 @@ int bpmLowerCopyPath(char *dst, const char *src, int maxLen)
 				break;
 			ch = *src++;
 			if (static_cast<unsigned char>(ch) < 0x80u)
-				ch = tolower(ch);
+				ch = toupper(ch);
 			*out++ = static_cast<char>(ch);
 		} while (static_cast<char>(ch) != '\0');
 		if (maxLen == 0)

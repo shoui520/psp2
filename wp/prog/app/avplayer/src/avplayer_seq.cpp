@@ -36,7 +36,10 @@ extern int wpCharaCloseFile();
 extern int wpCharaOpenBgmPort();
 extern int wpCharaCloseBgmPort();
 extern int wpCharaOutputBgm(const void *buf, uint32_t sampleRate, uint16_t channelCount);
-extern int wpCharaCtrlIsTriggered(const unsigned char *ctrl, unsigned int mask);
+struct CharaCtrlSample {
+	unsigned int isTriggered(unsigned int mask) const;
+};
+extern CharaCtrlSample g_charaCtrlSample;
 
 static SceGxmVertexProgram *s_avPlayerVertexProgram = NULL;
 static SceGxmFragmentProgram *s_avPlayerFragmentProgram = NULL;
@@ -243,7 +246,7 @@ WpAppSceneBase *CAvPlayerSeq::update()
 	} else {
 		TouchPanel *panel = g_touchSys.getPanel(0);
 		if (panel->isTouchInRect(0, 0, 1920, 1088) != 0 ||
-		    wpCharaCtrlIsTriggered(g_charaCtrlState, 8) != 0) {
+		    g_charaCtrlSample.isTriggered(8u) != 0) {
 			m_exiting = 1;
 			m_fade.start(1, 0xFFFFFFu, 0.0f);
 		}
