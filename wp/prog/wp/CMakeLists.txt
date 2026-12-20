@@ -77,6 +77,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_canvas.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_fade.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/app_scene.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/avplayer/src/avplayer_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}
