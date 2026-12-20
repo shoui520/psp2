@@ -74,20 +74,50 @@ struct CSurvivalHintIcons {
 	uint8_t m_visible;
 };
 
+struct CSurvivalReplayBuf {
+	uint8_t m_header[8];
+	uint32_t m_count;
+	uint16_t m_frames[3600][6];
+};
+
+struct CSurvivalReplayStream {
+	CSurvivalReplayBuf *m_buf;
+	uint32_t m_cursor;
+};
+
 struct CSurvivalPictoman {
+	void updateState(float dt);
+	void render(GxmCmdBuffer *cmd);
+
 	CSurvivalSeq *m_owner;
-	uint32_t m_state[3];
-	uint32_t m_renderTarget;
-	uint32_t m_vertices;
-	uint32_t m_reservedA[2];
+	uint16_t m_input[6];
+	CSurvivalReplayStream *m_recorder;
+	CSurvivalReplayStream *m_player;
+	CSurvivalTargetRect *m_target;
+	int m_hipJointIdx;
 	WpModelPose *m_mainPose;
 	WpModelPose *m_shadowPoseA;
 	WpModelPose *m_shadowPoseB;
-	uint32_t m_reservedB[98];
-	uint8_t m_stateByte;
+	uint32_t m_viewAlign;
+	WpRenderView m_view;
+	WpShaderParams m_shaderParamsA;
+	WpShaderParams m_shaderParamsB;
+	void *m_skel;
+	uint8_t m_motionCtrl[0x3C];
+	float32x4_t *m_jointMats;
+	uint32_t m_jointAlign;
+	uint8_t m_skinBuf[0x30];
+	float m_posX;
+	float m_velY;
+	float m_posY;
+	uint8_t m_onGround;
 	uint8_t m_damaged;
 	uint8_t m_stateAlign[2];
 	int m_animId;
+	int m_prevAnimId;
+	float m_stateTimer;
+	float m_animTime;
+	float m_prevAnimTime;
 };
 
 /* Welcome Park "Digit Space" / "Bounce" (survival / bb_app) minigame scene (0x7E8 bytes). */
@@ -105,6 +135,11 @@ public:
 	void loadResources(WpModelDefineList *models, std::vector<const char *> *names);
 	void initStage();
 	void updateCameraFromPictoman();
+	void updateLightPos(const float32x4_t *mat);
+	void spawnStar(float dt);
+	void spawnBall(float minY, float maxY);
+	void updatePhase();
+	void updateInput();
 
 	uint32_t m_stateFlag;
 	WpModelDefineList m_modelDefs;
@@ -274,3 +309,19 @@ struct CSurvivalNarrationTask : public CSurvivalTask {
 	unsigned int m_narrationId;
 	uint8_t m_force;
 };
+
+struct CSurvivalStarLight {
+	CSurvivalSeq *m_seq;
+	WpModelPose *m_pose;
+	uint32_t m_effectHandle;
+	uint32_t m_reserved;
+	WpRenderView m_view;
+	float m_yaw;
+	uint32_t m_reservedTail;
+	float32x4_t m_pos;
+
+	void update();
+};
+
+extern const char *const g_survivalBallModels[7];
+extern const uint32_t g_survivalBallColors[7];

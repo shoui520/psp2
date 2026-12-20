@@ -1,5 +1,6 @@
 #include "survival_seq.h"
 
+#include <kernel.h>
 #include <math.h>
 #include <motion.h>
 #include <new>
@@ -15,6 +16,7 @@
 #include "shd_patcher.h"
 #include "snd_sys.h"
 #include "topmenu2_seq.h"
+#include "touch_sys.h"
 
 #include <map>
 #include <string>
@@ -860,7 +862,7 @@ void CSurvivalNarrationTask::update(float dt)
 const float g_survivalBoundWidth = 213.3333f;
 float32x4_t g_survivalGravity = { 0.0f, -240.0f, 0.0f, 0.0f };
 
-const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
+extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
 	{ 0, NULL, 0.0f, 0, 1, 0, 0 },
 	{ 1, "mm001_run_i", 0.0f, 0, 1, 0, 0 },
 	{ 2, "mm001_run_null_l", 0.3f, 1, 0, 1, 0 },
@@ -875,6 +877,628 @@ const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
 	{ 11, "mm001_jump_o", 0.0f, 0, 0, 1, 0 },
 	{ 12, "mm001_run_null_l", 0.3f, 1, 1, 0, 0 },
 };
+
+extern const char *const g_survivalBallModels[7] = {
+	"m010_base",
+	"m011_base",
+	"m012_base",
+	"m013_base",
+	"m014_base",
+	"m015_base",
+	"m016_base",
+};
+
+extern const uint32_t g_survivalBallColors[7] = {
+	0x00aad0ca, 0x00a0aed8, 0x00a2ca9a, 0x00b888a0,
+	0x00a8aca5, 0x00c0a4a5, 0x00e4a68c,
+};
+
+extern int wpCharaTopMenuBgmStart(void *state);
+extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
+extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys,
+						   WpModelDefineList *defs, int kind);
+extern void wpMenuSetResultScore(void *menu, int appId, uint32_t score, int extra);
+extern unsigned char g_charaBgmStartedFlag;
+extern float wpDegToRad(float deg);
+extern TouchSys g_charaTouchSys;
+extern unsigned char g_charaTrophyStorage[];
+extern void *wpTrophyDialogStateInit(void *storage);
+extern void wpCharaTrophyUnlock(void *state, int trophyId);
+extern void wpCharaUpdateModelPose(WpModelPose *pose, const float32x4_t *jointMats);
+extern void wpMenuPollDialogState(void *menu, void *out);
+
+struct CSurvivalAnimEntry {
+	uint32_t m_reserved;
+	float m_duration;
+};
+
+struct CSurvivalMenuEvent {
+	uint32_t m_kind;
+	uint32_t m_action;
+	uint32_t m_button;
+	uint32_t m_extra[2];
+};
+
+static inline void pictomanSetAnim(CSurvivalPictoman *pm, int animId)
+{
+	if (pm->m_animId != animId) {
+		pm->m_prevAnimId = pm->m_animId;
+		pm->m_animId = animId;
+		pm->m_stateTimer = 0.0f;
+		pm->m_prevAnimTime = pm->m_animTime;
+		pm->m_animTime = 0.0f;
+	}
+}
+
+static inline void pictomanTriggerMiss(CSurvivalPictoman *pm)
+{
+	if (pm->m_animId == 6)
+		return;
+	pictomanSetAnim(pm, 6);
+	g_charaSndSysStorage.playByName("BB_MISS", 1);
+	pm->m_onGround = 0;
+	pm->m_velY = 160.0f;
+	CSurvivalSeq *seq = pm->m_owner;
+	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
+	seq->m_phase = 6;
+	if (seq->m_scoreVal >= 500u)
+		wpCharaTrophyUnlock(wpTrophyDialogStateInit(g_charaTrophyStorage), 10);
+	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
+	menu->startApp("bb_result");
+	wpMenuSetResultScore(menu, 4, seq->m_scoreVal, 0);
+}
+
+static inline void pictomanChooseRunAnim(CSurvivalPictoman *pm, uint16_t buttons)
+{
+	if (pm->m_damaged != 0)
+		pictomanSetAnim(pm, 12);
+	else if ((buttons & 2u) != 0)
+		pictomanSetAnim(pm, 5);
+	else if ((buttons & 4u) != 0)
+		pictomanSetAnim(pm, 3);
+	else if ((buttons & 8u) != 0)
+		pictomanSetAnim(pm, 4);
+	else
+		pictomanSetAnim(pm, 2);
+}
+
+/* 0x810244a6 */
+void CSurvivalPictoman::updateState(float dt)
+{
+	int curAnim = m_animId;
+	uint16_t buttons = m_input[2];
+	uint8_t isDamaged = m_damaged;
+	float curPosX = m_posX;
+	m_stateTimer += dt;
+	uint32_t targetState = m_target->m_state;
+
+	if (m_onGround != 0) {
+		m_posY = 0.0f;
+		m_velY = 0.0f;
+	} else {
+		float nextVelY = m_velY - dt * 320.0f;
+		float nextPosY = m_posY + ((nextVelY + m_velY) * 0.5f) * dt;
+		if (nextPosY < 0.0f) {
+			m_onGround = 1;
+			m_posY = 0.0f;
+			m_velY = 0.0f;
+		} else {
+			m_velY = nextVelY;
+			m_posY = nextPosY;
+		}
+	}
+
+	CSurvivalSeq *seq = m_owner;
+	CSurvivalAnimEntry *const *animTable =
+		*reinterpret_cast<CSurvivalAnimEntry *const *const *>(
+			reinterpret_cast<const uint8_t *>(seq) + 0x43C);
+	CSurvivalAnimEntry *animEntry = animTable[curAnim];
+	bool animDone = (animEntry != NULL) && (m_animTime > animEntry->m_duration);
+	bool hitActive = (targetState == 2u) && (isDamaged == 0);
+
+	switch (curAnim) {
+	case 1:
+		if (animEntry != NULL && animEntry->m_duration > m_animTime)
+			m_posX = curPosX + (-curPosX / (animEntry->m_duration - m_animTime)) * dt;
+		if (animDone) {
+			pictomanSetAnim(this, 2);
+			seq->m_scoreVal = 0;
+			seq->m_phase = 2;
+			CSurvivalNarrationTask *task = new CSurvivalNarrationTask();
+			if (task != NULL) {
+				task->m_reserved = static_cast<uint32_t>(
+					reinterpret_cast<uintptr_t>(seq));
+				task->m_timer = 0.0f;
+				task->m_kind = 8;
+				task->m_force = 0;
+				task->m_delay = 1.1f;
+				task->m_narrationId = 36;
+				task->m_quad = wpCharaCreateQuadDrawState(&seq->m_renderSys,
+									  &seq->m_modelDefs, 8);
+			}
+			seq->m_listC.add(task);
+		}
+		break;
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		if (hitActive) {
+			pictomanTriggerMiss(this);
+		} else if (isDamaged != 0) {
+			pictomanSetAnim(this, 12);
+		} else if ((buttons & 1u) != 0) {
+			m_posY = 0.0f;
+			m_velY = 160.0f;
+			m_onGround = 0;
+			pictomanSetAnim(this, 9);
+			int handle = g_charaSndSysStorage.playByName("BB_SKATE_JUMP", 1);
+			sceSndxInstanceSetPan(handle, fminf(m_posX / 600.0f, 0.25f), 1.0f);
+		} else if (m_animTime > g_survivalPictomanAnims[curAnim].m_blendTime) {
+			pictomanChooseRunAnim(this, buttons);
+		}
+		break;
+	case 6:
+		if (animDone)
+			pictomanSetAnim(this, 7);
+		break;
+	case 7:
+		if (animDone && m_onGround != 0) {
+			pictomanSetAnim(this, 8);
+			g_charaSndSysStorage.playByName("COM_GAMEOVER", 0);
+		}
+		break;
+	case 9:
+		if (hitActive)
+			pictomanTriggerMiss(this);
+		else if (animDone)
+			pictomanSetAnim(this, 10);
+		break;
+	case 10:
+		if (hitActive) {
+			pictomanTriggerMiss(this);
+		} else if (m_onGround != 0) {
+			pictomanSetAnim(this, 11);
+			int handle = g_charaSndSysStorage.playByName("BB_CHAKUCHI", 1);
+			sceSndxInstanceSetPan(handle, fminf(m_posX / 600.0f, 0.25f), 1.0f);
+		}
+		break;
+	case 11:
+		if (hitActive)
+			pictomanTriggerMiss(this);
+		else if (animDone)
+			pictomanChooseRunAnim(this, buttons);
+		break;
+	default:
+		break;
+	}
+}
+
+/* 0x810269d0 */
+void CSurvivalPictoman::render(GxmCmdBuffer *cmd)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	float32x4_t *mainXf = reinterpret_cast<float32x4_t *>(m_mainPose->m_transform);
+	float32x4_t axisX = { 1.0f, 0.0f, 0.0f, 0.0f };
+	float32x4_t axisY = { 0.0f, 1.0f, 0.0f, 0.0f };
+	float32x4_t axisZ = { 0.0f, 0.0f, 1.0f, 0.0f };
+	float32x4_t basePos = { m_posX, m_posY, 0.0f, 1.0f };
+	mainXf[0] = axisX;
+	mainXf[1] = axisY;
+	mainXf[2] = axisZ;
+	mainXf[3] = basePos;
+	wpCharaUpdateModelPose(m_mainPose, m_jointMats);
+
+	const float32x4_t *hipPos = &m_jointMats[m_hipJointIdx * 4 + 3];
+	float32x4_t focusPos = { m_posX + vgetq_lane_f32(*hipPos, 0),
+				 m_posY + vgetq_lane_f32(*hipPos, 1), 0.0f, 0.0f };
+	const float *lightPos = reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(m_owner) + 0x428);
+	Point3 eye(lightPos[0], lightPos[1], lightPos[2]);
+	Point3 target(vgetq_lane_f32(focusPos, 0), vgetq_lane_f32(focusPos, 1), 0.0f);
+	m_view.setLookAt(eye, target);
+	Matrix4 vp = m_view.getViewProjection();
+
+	float colorOffset[4] = { 0.4f, 0.0f, 0.0f, 0.0f };
+	float32x4_t shadowPos = vsetq_lane_f32(1.0f, focusPos, 3);
+	if (m_shadowPoseA != NULL) {
+		float plane[4] = { 0.0f, 0.0f, 1.0f, -20.0f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawStarShadow(cmd, &m_shaderParamsA, plane, &focusPos,
+				      20.0f, 80.0f, 0.0f, lp, &vp, colorOffset);
+		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPoseA->m_transform);
+		dst[0] = axisX;
+		dst[1] = axisY;
+		dst[2] = axisZ;
+		dst[3] = shadowPos;
+	}
+	if (m_shadowPoseB != NULL) {
+		float plane[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
+		float lp[4] = { lightPos[0], lightPos[1], lightPos[2], lightPos[3] };
+		wpCharaDrawStarShadow(cmd, &m_shaderParamsB, plane, &focusPos,
+				      20.0f, 80.0f, 0.0f, lp, &vp, colorOffset);
+		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_shadowPoseB->m_transform);
+		dst[0] = axisX;
+		dst[1] = axisY;
+		dst[2] = axisZ;
+		dst[3] = shadowPos;
+	}
+}
+
+static inline void resetPictomanForRetry(CSurvivalPictoman *pm)
+{
+	if (pm == NULL || pm->m_animId == 1)
+		return;
+	pm->m_prevAnimId = pm->m_animId;
+	pm->m_animId = 1;
+	pm->m_stateTimer = 0.0f;
+	pm->m_prevAnimTime = pm->m_animTime;
+	pm->m_animTime = 0.0f;
+	pm->m_posY = 0.0f;
+	pm->m_velY = 0.0f;
+	pm->m_posX = g_survivalBoundWidth * -0.5f - 40.0f;
+	pm->m_onGround = 1;
+	pm->m_damaged = 0;
+	pm->m_prevAnimId = 0;
+}
+
+/* 0x8102575e */
+void CSurvivalSeq::updateInput()
+{
+	g_charaTouchSys.update();
+	TouchPanel *panel = g_charaTouchSys.getPanel(0);
+	uint32_t touchCount = *reinterpret_cast<const uint32_t *>(
+		reinterpret_cast<const uint8_t *>(panel) + 0x1AC);
+	if (m_phase <= 2 || m_phase == 8 || m_phase == 3 || m_phase == 4)
+		return;
+
+	CSurvivalMenuEvent ev;
+	wpMenuPollDialogState(g_hintAppState, &ev);
+	CSurvivalPictoman *pm = m_pictoman;
+
+	if (m_paused == 0) {
+		if (m_phase == 5 || m_phase == 3 || m_phase == 4) {
+			if (ev.m_action == 1 || ev.m_action == 3) {
+				m_paused = 1;
+				wpCharaTopMenuBgmSetVolume(g_charaBgmState, 0.25f);
+			}
+		} else if ((m_phase == 6 || m_phase == 7) && ev.m_action == 2) {
+			if (ev.m_button == 5) {
+				m_phase = 8;
+			} else if (ev.m_button == 2) {
+				m_stateFlag = (m_stageObj != NULL && touchCount == 2) ? 1u : 0u;
+				m_paused = 0;
+				m_phase = 1;
+				m_scoreVal = 0;
+				resetPictomanForRetry(pm);
+				m_mode = 0;
+				m_scoreState = 0;
+				m_levelIndex = 0;
+				m_phaseTimer = 0.0f;
+				m_listA.clear(0);
+				m_listB.clear(0);
+				wpCharaTopMenuBgmStop(g_charaBgmState, 0.0f);
+			}
+		}
+	} else if (ev.m_action == 3 && ev.m_button == 5) {
+		m_phase = 8;
+	} else if (ev.m_action == 3 && ev.m_button == 2) {
+		m_stateFlag = (m_stageObj != NULL && touchCount == 2) ? 1u : 0u;
+		m_listC.clear(0);
+		m_paused = 0;
+		m_phase = 1;
+		m_scoreVal = 0;
+		resetPictomanForRetry(pm);
+		m_mode = 0;
+		m_scoreState = 0;
+		m_levelIndex = 0;
+		m_phaseTimer = 0.0f;
+		m_listA.clear(0);
+		m_listB.clear(0);
+		wpCharaTopMenuBgmStop(g_charaBgmState, 0.0f);
+	} else if (ev.m_action == 4) {
+		m_paused = 0;
+		wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
+	}
+
+	CSurvivalReplayStream *rec = reinterpret_cast<CSurvivalReplayStream *>(m_stageObj);
+	if (rec != NULL && ev.m_action == 4 && touchCount == 3) {
+		SceUID fd = sceIoOpen("host0:replay.dat", 0x602, 0x180);
+		if (fd >= 0) {
+			const uint8_t *src = reinterpret_cast<const uint8_t *>(rec->m_buf);
+			int remaining = 43212;
+			while (remaining > 0) {
+				int written = sceIoWrite(fd, src, static_cast<SceSize>(remaining));
+				if (written < 0) {
+					printf("sceIoWrite(%s) error %s\n",
+					       "host0:replay.dat",
+					       reinterpret_cast<const char *>(
+						       static_cast<uintptr_t>(written)));
+					break;
+				}
+				remaining -= written;
+				src += written;
+			}
+			sceIoClose(fd);
+		} else {
+			printf("sceIoOpen(%s) error %x\n", "host0:replay.dat", fd);
+		}
+	}
+	if (ev.m_action == 4)
+		sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+}
+
+/* 0x810243ca */
+void CSurvivalSeq::updateLightPos(const float32x4_t *mat)
+{
+	float32x4_t localPos = vmlaq_n_f32(
+		vmlaq_n_f32(vmulq_n_f32(mat[0], -200.0f), mat[1], 550.0f),
+		mat[2], -50.0f);
+	const float32x4_t *camBasis = reinterpret_cast<const float32x4_t *>(
+		reinterpret_cast<const uint8_t *>(this) + 0x368);
+	float32x4_t worldPos = vaddq_f32(
+		vmlaq_lane_f32(
+			vmulq_lane_f32(camBasis[0], vget_low_f32(localPos), 0),
+			camBasis[2], vget_high_f32(localPos), 0),
+		vmlaq_lane_f32(camBasis[3], camBasis[1], vget_low_f32(localPos), 1));
+	float lx = fmaxf(vgetq_lane_f32(worldPos, 0), 250.0f);
+	float ly = vgetq_lane_f32(worldPos, 1);
+	float lz = fmaxf(vgetq_lane_f32(worldPos, 2), 270.0f);
+	float *dst = reinterpret_cast<float *>(reinterpret_cast<uint8_t *>(this) + 0x428);
+	dst[0] = lx;
+	dst[1] = ly;
+	dst[2] = lz;
+	dst[3] = 0.4f;
+}
+
+/* 0x81024f9a */
+void CSurvivalSeq::spawnStar(float dt)
+{
+	if (m_phase != 5)
+		return;
+	if (!m_listB.isEmpty())
+		return;
+	if (m_mode == 0)
+		return;
+	m_phaseTimer += dt;
+	if (m_phaseTimer <= 1.0f)
+		return;
+	m_phaseTimer = 0.0f;
+
+	int isGold = 0;
+	float baseY = 25.0f;
+	if (rand() > 0x3FFFFFFF) {
+		baseY = 70.0f;
+		isGold = 1;
+	}
+	float randFrac = static_cast<float>(rand()) * 4.656613e-10f;
+	float minX = g_survivalBoundWidth * -0.45f;
+	float maxX = g_survivalBoundWidth * 0.45f - 60.0f;
+	float baseX = maxX * (1.0f - randFrac) + minX * randFrac;
+
+	static const char *const starModelNames[2] = {
+		"m021_star_silver",
+		"m020_star_gold",
+	};
+	const char *modelName = starModelNames[isGold];
+	CSurvivalTargetRect *target = reinterpret_cast<CSurvivalTargetRect *>(&m_stageState);
+
+	for (int idx = 0; idx < 3; idx++) {
+		uint32_t effectHandle = m_textureObj;
+		WpModelPose *mainPose = wpCreateNamedModelPose(&m_modelDefs, modelName);
+		if (mainPose == NULL)
+			continue;
+		WpModelPose *shadowPose = NULL;
+		WpModelPose *wallShadowPose = NULL;
+		WpModelDefineRecord *shadowDef =
+			wpFindModelDefine(&m_modelDefs, "m022_star_shadow");
+		if (shadowDef != NULL) {
+			shadowPose = wpCreateModelPose(shadowDef);
+			wallShadowPose = wpCreateModelPose(shadowDef);
+		}
+		CSurvivalStar *star = new CSurvivalStar();
+		if (star != NULL) {
+			star->m_seq = this;
+			star->m_target = target;
+			star->m_isGold = static_cast<uint32_t>(isGold);
+			star->m_mainPose = mainPose;
+			star->m_shadowPose = shadowPose;
+			star->m_wallShadowPose = wallShadowPose;
+			float32x4_t basisX = { 1.0f, 0.0f, 0.0f, 0.0f };
+			float32x4_t basisY = { 0.0f, 1.0f, 0.0f, 0.0f };
+			float32x4_t basisZ = { 0.0f, 0.0f, 1.0f, 0.0f };
+			star->m_basis[0] = basisX;
+			star->m_basis[1] = basisY;
+			star->m_basis[2] = basisZ;
+			float32x4_t starPos = { baseX + static_cast<float>(idx) * 20.0f,
+						baseY, 0.0f, 0.0f };
+			star->m_pos = starPos;
+			star->m_scale = 1.0f;
+			star->m_visible = 1;
+			star->m_state = 0;
+			star->m_timer = 0.0f;
+			star->m_shaderSrc =
+				reinterpret_cast<CSurvivalStarShaderSrc *>(effectHandle);
+			m_listB.add(star);
+		}
+	}
+
+	float32x4_t lightPos = { baseX + 20.0f, baseY, 0.0f, 0.0f };
+	CSurvivalStarLight *starLight =
+		reinterpret_cast<CSurvivalStarLight *>(m_renderTarget);
+	if (starLight != NULL) {
+		starLight->m_pos = lightPos;
+	} else {
+		uint32_t effectHandle = m_textureObj;
+		WpModelPose *pose = wpCreateNamedModelPose(&m_modelDefs, "m021_star_silver");
+		if (pose != NULL) {
+			CSurvivalStarLight *created = new CSurvivalStarLight();
+			if (created != NULL) {
+				created->m_seq = this;
+				created->m_pose = pose;
+				created->m_effectHandle = effectHandle;
+				sce::Vectormath::Simd::Aos::Vector4 upAxis(0.0f, 1.0f, 0.0f, 0.0f);
+				created->m_view.setOrtho(static_cast<int>(reinterpret_cast<uintptr_t>(pose)),
+							 static_cast<int>(effectHandle),
+							 20.0f, &upAxis);
+				created->m_yaw = 0.0f;
+				created->m_pos = lightPos;
+				m_renderSys.add_view(&created->m_view);
+				m_renderTarget = static_cast<uint32_t>(
+					reinterpret_cast<uintptr_t>(created));
+			}
+		} else {
+			m_renderTarget = 0;
+		}
+	}
+}
+
+/* 0x81025290 */
+void CSurvivalSeq::spawnBall(float minY, float maxY)
+{
+	float speed = (static_cast<float>(rand()) * 4.656613e-10f) * 100.0f + 120.0f;
+	float rad = wpDegToRad(120.0f);
+	float velX = cosf(rad) * speed;
+	float velY = sinf(rad) * speed;
+	float randT = static_cast<float>(rand()) * 4.656613e-10f;
+	float radius = (1.0f - randT) * maxY + randT * minY;
+	float startY = (g_survivalBoundWidth * 1.3f) * 0.5f;
+	float gy = vgetq_lane_f32(g_survivalGravity, 1);
+	float disc = velY * velY - (gy * 2.0f) * (startY - radius);
+	float sqrtDisc = sqrtf(disc);
+	float tNeg = (-velY - sqrtDisc) / gy;
+	float tPos = (sqrtDisc - velY) / gy;
+	float timeFrac = static_cast<float>(rand()) * 4.656613e-10f;
+	float spawnY = velY + gy * ((1.0f - timeFrac) * tPos + timeFrac * tNeg);
+
+	int nextIdx = (m_levelIndex + 1 + static_cast<int>((static_cast<int64_t>(rand()) * 6) >> 31)) % 7;
+	m_levelIndex = static_cast<uint32_t>(nextIdx);
+
+	WpModelDefineRecord *ballDef =
+		wpFindModelDefine(&m_modelDefs, g_survivalBallModels[nextIdx]);
+	if (ballDef == NULL)
+		return;
+	WpModelDefineRecord *shadowDef = wpFindModelDefine(&m_modelDefs, "m017_shadow");
+	if (shadowDef == NULL)
+		return;
+
+	WpModelPose *mainPose = wpCreateModelPose(ballDef);
+	WpModelPose *shadowPose = wpCreateModelPose(shadowDef);
+	WpModelPose *wallShadowPose = wpCreateModelPose(shadowDef);
+	float32x4_t initPos = { 120.0f, startY, 0.0f, 0.0f };
+	float32x4_t initVel = { velX, spawnY, 0.0f, 0.0f };
+	CSurvivalBall *ball = new CSurvivalBall(this, mainPose, shadowPose, wallShadowPose,
+						initPos, initVel, radius,
+						g_survivalBallColors[nextIdx]);
+	if (ball != NULL)
+		m_listA.add(ball);
+}
+
+/* 0x8102555e */
+void CSurvivalSeq::updatePhase()
+{
+	if (m_phase == 5) {
+		m_phaseTimer += 1.0f;
+		if (m_scoreVal >= 99990u) {
+			wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
+			m_phase = 7;
+			g_charaSndSysStorage.playByName("COM_CLEAR", 0);
+			if (m_pictoman != NULL)
+				m_pictoman->m_damaged = 1;
+			WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
+			menu->startApp("bb_result");
+			wpMenuSetResultScore(menu, 4, m_scoreVal, 0);
+		}
+		return;
+	}
+	if (m_phase == 2) {
+		if (!m_listC.isEmpty())
+			return;
+		wpCharaTopMenuBgmStart(g_charaBgmState);
+		wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
+		if (g_charaBgmStartedFlag == 0) {
+			m_phase = 3;
+			CSurvivalNarrationTask *task = new CSurvivalNarrationTask();
+			if (task != NULL) {
+				task->m_reserved = static_cast<uint32_t>(
+					reinterpret_cast<uintptr_t>(this));
+				task->m_timer = 0.0f;
+				task->m_kind = 10;
+				task->m_delay = 1.5f;
+				task->m_narrationId = 19;
+				task->m_force = 0;
+				task->m_quad = wpCharaCreateQuadDrawState(&m_renderSys,
+									  &m_modelDefs, 10);
+			}
+			m_listC.add(task);
+			return;
+		}
+	} else if (m_phase == 3) {
+		if (!m_listC.isEmpty())
+			return;
+		m_phase = 4;
+		CSurvivalNarrationTask *task = new CSurvivalNarrationTask();
+		if (task != NULL) {
+			task->m_reserved = static_cast<uint32_t>(
+				reinterpret_cast<uintptr_t>(this));
+			task->m_timer = 0.0f;
+			task->m_kind = 11;
+			task->m_delay = 1.5f;
+			task->m_narrationId = 31;
+			task->m_force = 0;
+			task->m_quad = wpCharaCreateQuadDrawState(&m_renderSys,
+								  &m_modelDefs, 11);
+		}
+		m_listC.add(task);
+		return;
+	} else if (m_phase == 4) {
+		if (!m_listC.isEmpty())
+			return;
+	} else {
+		return;
+	}
+
+	m_phaseTimer = 0.0f;
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->startApp("bb_app");
+	m_paused = 0;
+	m_phase = 5;
+}
+
+/* 0x81026800 */
+void CSurvivalStarLight::update()
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	if (m_pose != NULL) {
+		float sinYaw = sinf(m_yaw);
+		float cosYaw = cosf(m_yaw);
+		const float32x4_t *camBasis = reinterpret_cast<const float32x4_t *>(
+			reinterpret_cast<const uint8_t *>(m_seq) + 0x368);
+		float32x4_t colX = camBasis[0];
+		float32x4_t colY = camBasis[1];
+		float32x4_t colZ = camBasis[2];
+		float32x4_t outX = vsetq_lane_f32(
+			0.0f,
+			vmlaq_n_f32(vmulq_n_f32(colX, cosYaw), colZ, -sinYaw), 3);
+		float32x4_t outY = vsetq_lane_f32(0.0f, colY, 3);
+		float32x4_t outZ = vsetq_lane_f32(
+			0.0f,
+			vmlaq_n_f32(vmulq_n_f32(colX, sinYaw), colZ, cosYaw), 3);
+		float32x4_t posVec = vsetq_lane_f32(1.0f, m_pos, 3);
+		float32x4_t *dst = reinterpret_cast<float32x4_t *>(m_pose->m_transform);
+		dst[0] = outX;
+		dst[1] = outY;
+		dst[2] = outZ;
+		dst[3] = posVec;
+	}
+	const float *lightPos = reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(m_seq) + 0x428);
+	Point3 eye(lightPos[0], lightPos[1], lightPos[2]);
+	Point3 target(vgetq_lane_f32(m_pos, 0), vgetq_lane_f32(m_pos, 1),
+		      vgetq_lane_f32(m_pos, 2));
+	m_view.setLookAt(eye, target);
+}
 
 /* 0x8104a452 */
 __attribute__((noinline)) CSurvivalTask::CSurvivalTask()
