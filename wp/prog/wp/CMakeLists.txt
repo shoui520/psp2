@@ -36,6 +36,8 @@ set(WP_OPENCV_SOURCES
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
+	${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp
+	${WP_ROOT_DIR}/opencv_compat/cxflann.cpp
 )
 
 set(WP_SHADER_DIR "${WP_ROOT_DIR}/prog/graphics/shader")
@@ -234,6 +236,10 @@ set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxsystem.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvcontours.cpp\"")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxflann.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxflann.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvthresh.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvthresh.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvmoments.cpp PROPERTIES
