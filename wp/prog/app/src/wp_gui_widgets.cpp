@@ -12272,6 +12272,44 @@ namespace cv {
 		float angle;
 	};
 	RotatedRect minAreaRect(const Mat &points);
+	namespace flann {
+		struct IndexFactory {
+			virtual ~IndexFactory() {}
+			virtual void *createIndex(const Mat &dataset) const = 0;
+		};
+		struct IndexParams : public IndexFactory {
+		protected:
+			IndexParams() {}
+		};
+		struct KMeansIndexParams : public IndexParams {
+			KMeansIndexParams(int branchingVal = 32, int iterationsVal = 11,
+					  int centersInitVal = 0, float cbIndexVal = 0.2f)
+				: branching(branchingVal)
+				, iterations(iterationsVal)
+				, centers_init(centersInitVal)
+				, cb_index(cbIndexVal)
+			{}
+			int branching;
+			int iterations;
+			int centers_init;
+			float cb_index;
+			void *createIndex(const Mat &dataset) const;
+		};
+		struct SearchParams {
+			SearchParams(int checksVal = 32) : checks(checksVal) {}
+			int checks;
+		};
+		struct Index {
+			void *nnIndex;
+			Index(const Mat &features, const IndexParams &params);
+			~Index();
+			int radiusSearch(const std::vector<float> &query,
+					 std::vector<int> &indices,
+					 std::vector<float> &dists,
+					 float radius,
+					 const SearchParams &params);
+		};
+	}
 }
 
 static inline void wpCvMatCreate(void *mat, int rows, int cols, int type)
@@ -12517,6 +12555,11 @@ struct WpHelloFacePart {
 		wpHelloFaceMatAssign(&m_mat, &other.m_mat);
 		memcpy(m_data, other.m_data, sizeof(m_data));
 		return *this;
+	}
+	bool operator<(const WpHelloFacePart &other) const
+	{
+		return *reinterpret_cast<const float *>(m_data + 0x38) <
+		       *reinterpret_cast<const float *>(other.m_data + 0x38);
 	}
 	~WpHelloFacePart()
 	{
@@ -13606,6 +13649,67 @@ void wpHelloFaceFindMouths(const int *detector, const std::vector<WpHelloFacePar
 			outMouths.push_back(ms);
 		}
 	}
+}
+
+/* 0x81076160 */
+__attribute__((noinline))
+void wpHelloFaceDeduplicateBlobs(std::vector<WpHelloFacePart> &parts, float invScale)
+{
+	std::sort(parts.begin(), parts.end());
+	int count = static_cast<int>(parts.size());
+
+	WpGuiCvMatFull featMat;
+	memset(&featMat, 0, sizeof(featMat));
+	if (count > 0)
+		reinterpret_cast<cv::Mat *>(&featMat)->create(count, 7, 5);
+
+	for (int i = 0; i < count; ++i) {
+		const WpHelloFacePart &p = parts[static_cast<size_t>(i)];
+		float *row = reinterpret_cast<float *>(featMat.m_data + featMat.m_step * i);
+		row[0] = *reinterpret_cast<const float *>(p.m_data + 0x20) * invScale;
+		row[1] = *reinterpret_cast<const float *>(p.m_data + 0x24) * invScale;
+		row[2] = *reinterpret_cast<const float *>(p.m_data + 0x38) * invScale;
+		row[3] = *reinterpret_cast<const float *>(p.m_data + 0x44);
+		row[4] = *reinterpret_cast<const float *>(p.m_data + 0x48);
+		row[5] = *reinterpret_cast<const float *>(p.m_data + 0x4C);
+		row[6] = *reinterpret_cast<const float *>(p.m_data + 0x50);
+	}
+
+	cv::flann::KMeansIndexParams params(32, 11, 0, 0.2f);
+	cv::flann::Index index(*reinterpret_cast<const cv::Mat *>(&featMat), params);
+	cv::flann::SearchParams searchParams(32);
+
+	uint8_t *removed = (count > 0) ? new uint8_t[static_cast<size_t>(count)]() : NULL;
+	for (int i = 0; i < count; ++i) {
+		if (removed[i] != 0u)
+			continue;
+		const float *row = reinterpret_cast<const float *>(featMat.m_data + featMat.m_step * i);
+		std::vector<float> query(7);
+		for (int k = 0; k < 7; ++k)
+			query[static_cast<size_t>(k)] = row[k];
+		std::vector<int> indices(static_cast<size_t>(count));
+		std::vector<float> dists(static_cast<size_t>(count));
+		int found = index.radiusSearch(query, indices, dists, 0.01f, searchParams);
+		if (found >= 2) {
+			for (int k = 0; k < found; ++k)
+				removed[indices[static_cast<size_t>(k)]] = 1u;
+			removed[i] = 0u;
+		}
+	}
+
+	int writeIdx = 0;
+	for (int i = 0; i < count; ++i) {
+		if (removed[i] == 0u) {
+			if (i > writeIdx)
+				parts[static_cast<size_t>(writeIdx)] = parts[static_cast<size_t>(i)];
+			++writeIdx;
+		}
+	}
+	if (static_cast<int>(parts.size()) >= writeIdx)
+		parts.resize(static_cast<size_t>(writeIdx));
+	if (removed != NULL)
+		delete[] removed;
+	wpGuiCvMatRelease(&featMat);
 }
 
 /* 0x81079f82 */
