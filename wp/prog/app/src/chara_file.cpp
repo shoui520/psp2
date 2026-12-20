@@ -2,6 +2,7 @@
 #include "sh_heap.h"
 
 #include <stdint.h>
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -13,11 +14,21 @@ struct SceIoStat {
 	unsigned char st_private[72];
 };
 
+struct SceIoDirent {
+	SceIoStat d_stat;
+	char d_name[256];
+	void *d_private;
+	int d_reserved;
+};
+
 extern "C" {
 int sceIoGetstat(const char *path, SceIoStat *stat);
 int sceIoOpen(const char *path, int flags, int mode);
 int sceIoRead(int fd, void *buffer, unsigned int size);
 int sceIoClose(int fd);
+int sceIoDopen(const char *dirname);
+int sceIoDread(int fd, SceIoDirent *dir);
+int sceIoDclose(int fd);
 int sceGzipIsValid(const void *pSrc);
 const char *sceGzipGetName(const void *pSrcGzip);
 int sceGzipDecompress(void *dst, unsigned int size, const void *src,
@@ -296,4 +307,109 @@ std::string wpCharaPathExtension(const std::string &path)
 	if (pos == std::string::npos)
 		return std::string("");
 	return name.substr(pos);
+}
+
+/* 0x8105d502 */
+__attribute__((noinline)) int wpCharaPakArchiveListDir(
+	WpResourceLookup *archive,
+	std::vector<std::string> *outFiles,
+	std::vector<std::string> *outDirs,
+	const std::string &path)
+{
+	(void)outDirs;
+	int found = 0;
+	std::string::size_type prefixLen = path.size();
+	for (std::map<std::string, unsigned int>::iterator it = archive->m_records.begin();
+	     it != archive->m_records.end(); ++it) {
+		if (it->first.compare(0, prefixLen, path) == 0) {
+			if (it->first.find('/', prefixLen) == std::string::npos) {
+				outFiles->push_back(it->first.substr(prefixLen));
+				found = 1;
+			}
+		}
+	}
+	return found;
+}
+
+/* 0x8105db16 */
+__attribute__((noinline)) int wpCharaPakListDir(
+	std::vector<WpResourceLookup *> *lookups,
+	std::vector<std::string> *outFiles,
+	std::vector<std::string> *outDirs,
+	std::string path)
+{
+	std::string::size_type slash = path.rfind("/");
+	if (slash == std::string::npos || slash != path.size() - 1)
+		path += "/";
+	for (std::vector<WpResourceLookup *>::iterator it = lookups->begin();
+	     it != lookups->end(); ++it) {
+		if (wpCharaPakArchiveListDir(*it, outFiles, outDirs, path) != 0)
+			return 1;
+	}
+	return 0;
+}
+
+/* 0x81060a50 */
+__attribute__((noinline)) void wpCharaFsListDir(
+	std::vector<std::string> *outFiles,
+	std::vector<std::string> *outDirs,
+	std::string path)
+{
+	std::string::size_type slash = path.rfind("/");
+	if (slash != std::string::npos && slash == path.size() - 1)
+		path.erase(slash, 1);
+
+	int dfd = sceIoDopen(path.c_str());
+	if (dfd < 0)
+		return;
+
+	for (;;) {
+		SceIoDirent dir;
+		dir.d_private = NULL;
+		if (sceIoDread(dfd, &dir) <= 0)
+			break;
+		unsigned int mode = static_cast<unsigned int>(dir.d_stat.st_mode) & 0xF000u;
+		if (mode == 0x2000u)
+			outFiles->push_back(std::string(dir.d_name));
+		else if (mode == 0x1000u)
+			outDirs->push_back(std::string(dir.d_name));
+	}
+	sceIoDclose(dfd);
+}
+
+/* 0x81060ea2 */
+__attribute__((noinline)) void wpCharaListDirFiles(
+	std::vector<std::string> *outFiles,
+	std::vector<std::string> *outDirs,
+	const char *path)
+{
+	if (path == NULL)
+		return;
+
+	std::vector<std::string> roots;
+	if (path[0] == '/') {
+		roots.push_back(g_charaMainBasePathStorage + std::string(path + 1));
+	} else {
+		if (g_charaResourceBasePathStorage != "") {
+			roots.push_back(g_charaMainBasePathStorage +
+					g_charaResourceBasePathStorage +
+					std::string(path));
+		}
+		roots.push_back(g_charaMainBasePathStorage +
+				g_charaSoundBasePathStorage +
+				std::string(path));
+	}
+
+	for (std::vector<std::string>::iterator it = roots.begin();
+	     it != roots.end(); ++it) {
+		if (g_charaResourceLookups == NULL ||
+		    wpCharaPakListDir(g_charaResourceLookups, outFiles, outDirs, *it) == 0) {
+			wpCharaFsListDir(outFiles, outDirs, *it);
+		}
+	}
+
+	std::sort(outFiles->begin(), outFiles->end());
+	outFiles->erase(std::unique(outFiles->begin(), outFiles->end()), outFiles->end());
+	std::sort(outDirs->begin(), outDirs->end());
+	outDirs->erase(std::unique(outDirs->begin(), outDirs->end()), outDirs->end());
 }
