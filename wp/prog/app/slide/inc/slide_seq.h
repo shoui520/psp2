@@ -174,6 +174,8 @@ public:
 	void stepPieceAnim(float dt);
 	int introStep();
 	void shuffle();
+	void swapLine(int startCell, int dir, int steps, int runLen);
+	void initGrid();
 
 	CSlideSeq *m_seq;
 	uint8_t *m_stage;

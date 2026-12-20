@@ -1,9 +1,12 @@
+#include <camera.h>
 #include "slide_seq.h"
 
 #include <math.h>
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <time.h>
 #include <vectormath/cpp/vectormath_aos.h>
 
 #include "chara.h"
@@ -36,12 +39,12 @@ struct CharaCtrlSample {
 	unsigned int isTriggered(unsigned int mask) const;
 };
 
-extern int wpCharaSlideCameraThread(unsigned int arglen, void *argp);
-extern int g_slideCameraThreadId;
-extern int g_slideCameraThreadQuit;
-extern int g_slideCameraMode;
-extern int g_slideFrameTick;
-extern int g_slideSavedTick;
+int wpCharaSlideCameraThread(unsigned int arglen, void *argp);
+int g_slideCameraThreadId = -1;
+int g_slideCameraThreadQuit = 0;
+int g_slideCameraMode = 0;
+int g_slideFrameTick = 0;
+int g_slideSavedTick = 0;
 extern unsigned char g_charaCtrlSampleStorage[];
 
 extern void wpCharaSetupResourceDir(const char *name);
@@ -72,12 +75,9 @@ extern void wpCharaSlideUpdateEffect(CSlideEffect *effect);
 extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
-extern void wpCharaInitSlideGrid(CSlideStatePlay *play);
 extern CSlideBoardHolder *wpCharaInitAppObjectSubFields(void *mem, CSlideSeq *seq);
 extern CharaObject *wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, int col, int row,
 					      int kind, bool active, CharaObject *src);
-extern void wpCharaSlideSwapLine(CSlideStatePlay *play, int startCell, int dir, int steps,
-				 int runLen);
 extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
 				float x, float y, float scale, uint64_t time, int color);
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
@@ -1350,7 +1350,7 @@ void CSlideStatePlay::onEnter()
 	m_effectHint->m_model.m_initialized = 1;
 	m_effectBack->m_model.m_initialized = 1;
 
-	wpCharaInitSlideGrid(this);
+	initGrid();
 
 	if (m_subMode == 1) {
 		m_flipB = 1;
@@ -1655,6 +1655,74 @@ void CSlideBoardHolder::build(bool flipA, bool flipB)
 	}
 }
 
+/* 0x8101329a */
+void CSlideStatePlay::swapLine(int startCell, int dir, int steps, int runLen)
+{
+	std::vector<int> saved(runLen, 0);
+	for (int i = 0; i < runLen; ++i) {
+		int src = stepGridIndex(startCell, dir, i, true, true);
+		int piece = m_boardIndices[src];
+		if (piece >= m_pieceCount)
+			piece = -1;
+		saved[i] = piece;
+		if (src >= 0 && src < m_gridSize * m_gridSize)
+			m_boardIndices[src] = -1;
+	}
+	for (int i = 0; i < runLen; ++i) {
+		int dst = stepGridIndex(startCell, dir, steps + i, true, true);
+		int piece = saved[i];
+		if (dst >= 0 && dst < m_gridSize * m_gridSize)
+			m_boardIndices[dst] = piece;
+		CSlidePiece &p = m_pieces[piece];
+		float x = m_originX + m_cellSize * static_cast<float>(dst % m_gridSize);
+		float z = m_originZ + m_cellSize * static_cast<float>(dst / m_gridSize);
+		p.m_wrapX = x;
+		p.m_padX = 0;
+		p.m_wrapY = z;
+		p.m_edgeX = x;
+		p.m_padEdgeX = 0;
+		p.m_edgeY = z;
+	}
+}
+
+/* 0x8101380c */
+void CSlideStatePlay::initGrid()
+{
+	m_boardIndices.resize(m_totalCells, 0);
+	for (int i = 0; i < m_totalCells; ++i)
+		m_boardIndices[i] = (i < m_pieceCount) ? i : -1;
+
+	for (int i = 0; i < m_totalCells; ++i) {
+		CSlidePiece &p = m_pieces[i];
+		float x = m_originX + m_cellSize * static_cast<float>(i % m_gridSize);
+		float z = m_originZ + m_cellSize * static_cast<float>(i / m_gridSize);
+		p.m_wrapX = x;
+		p.m_padX = 0;
+		p.m_wrapY = z;
+		p.m_edgeX = x;
+		p.m_padEdgeX = 0;
+		p.m_edgeY = z;
+		p.m_objs[0].m_initialized = (i < m_pieceCount) ? 1 : 0;
+		p.m_objs[0].m_useQuaternion = 0;
+		p.m_objs[0].m_eulerX = 0.0f;
+		p.m_objs[0].m_eulerY = 0.0f;
+		p.m_objs[0].m_eulerZ = 0.0f;
+		p.m_objs[2].m_initialized = 0;
+		p.m_objs[2].m_useQuaternion = 0;
+		p.m_objs[2].m_eulerX = 0.0f;
+		p.m_objs[2].m_eulerY = 0.0f;
+		p.m_objs[2].m_eulerZ = 0.0f;
+		p.m_objs[1].m_initialized = 0;
+		p.m_objs[1].m_useQuaternion = 0;
+		p.m_objs[1].m_eulerX = 0.0f;
+		p.m_objs[1].m_eulerY = 0.0f;
+		p.m_objs[1].m_eulerZ = 0.0f;
+	}
+
+	srand(static_cast<unsigned int>(time(NULL)));
+	shuffle();
+}
+
 /* 0x81013616 */
 void CSlideStatePlay::shuffle()
 {
@@ -1663,7 +1731,7 @@ void CSlideStatePlay::shuffle()
 			int cell = rand() % m_totalCells;
 			int dir = rand() % 4;
 			int count = (rand() % (m_gridSize - 1)) + 1;
-			wpCharaSlideSwapLine(this, cell, dir, count, m_gridSize);
+			swapLine(cell, dir, count, m_gridSize);
 		}
 	} else {
 		int blank = m_totalCells - 1;
@@ -1760,7 +1828,7 @@ void CSlideStatePlay::updateMoves()
 	}
 
 	if (prog >= 1.0f) {
-		wpCharaSlideSwapLine(this, m_dragCell, m_dragLockDir, 1, runLen);
+		swapLine(m_dragCell, m_dragLockDir, 1, runLen);
 		m_dragCell = stepGridIndex(m_dragCell, m_dragLockDir, 1, m_flipA != 0, m_flipB != 0);
 		WpVec4 cellStep = slideDirOffset(m_dragLockDir, m_cellSize);
 		wpVec4AddTo(&m_dragStart, &cellStep);
@@ -2157,4 +2225,93 @@ void CSlideStatePlay::drawTimer(GxmCmdBuffer *cmd)
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
 	wpMenuDigitBankDraw(board->m_digitBank, cmd, 1, 2, 8.0f, 20.0f, 1.0f, m_elapsedTime, -1);
+}
+
+/* 0x81015a08 */
+int wpCharaSlideCameraThread(unsigned int arglen, void *argp)
+{
+	(void)arglen;
+	void **bufs = static_cast<void **>(argp);
+	SceCameraInfo info;
+	SceCameraRead readParam;
+
+	memset(&info, 0, sizeof(info));
+	info.sizeThis = sizeof(info);
+	info.wPriority = SCE_CAMERA_PRIORITY_SHARE;
+	info.wFormat = SCE_CAMERA_FORMAT_YUV422_TO_ARGB;
+	info.wResolution = SCE_CAMERA_RESOLUTION_VGA;
+	info.wFramerate = 60;
+	info.sizeIBase = 0x12C000u;
+	info.wBuffer = SCE_CAMERA_BUFFER_SETBYREAD;
+
+	memset(&readParam, 0, sizeof(readParam));
+	readParam.sizeThis = sizeof(readParam);
+	readParam.sizeIBase = 0x12C000u;
+
+	g_slideFrameTick = 0;
+	g_slideSavedTick = 0;
+	sceCameraOpen(SCE_CAMERA_DEVICE_FRONT, &info);
+	sceCameraOpen(SCE_CAMERA_DEVICE_BACK, &info);
+
+	int curDev = -1;
+	bool firstFrame = true;
+	for (;;) {
+		int wantDev = (g_slideCameraThreadQuit > 0) ? -1 : g_slideCameraMode;
+		if (curDev != wantDev) {
+			if (curDev >= 0) {
+				sceCameraStop(curDev);
+				curDev = -1;
+			}
+			if (wantDev >= 0 && sceCameraStart(wantDev) == 0) {
+				firstFrame = true;
+				curDev = wantDev;
+			}
+		}
+
+		bool needSleep = true;
+		bool needReopen = false;
+		if (curDev >= 0 && g_slideFrameTick == g_slideSavedTick) {
+			int active = sceCameraIsActive(curDev);
+			if (active > 0) {
+				readParam.pvIBase = firstFrame ? bufs[1] : bufs[0];
+				if (sceCameraRead(curDev, &readParam) != 0) {
+					needSleep = false;
+					needReopen = true;
+				} else if (readParam.dwStatus == 0) {
+					firstFrame = false;
+					++g_slideFrameTick;
+					needSleep = false;
+				} else if (readParam.dwStatus != SCE_CAMERA_STATUS_IS_NOT_STABLE) {
+					needSleep = false;
+					needReopen = true;
+				}
+			} else if (active < 0) {
+				needSleep = false;
+				needReopen = true;
+			}
+		}
+
+		if ((curDev & wantDev) < 0)
+			break;
+		if (needSleep)
+			sceKernelDelayThread(10000);
+		if (needReopen) {
+			memset(bufs[0], 0, 0x12C000u);
+			int err = sceCameraClose(curDev);
+			if (err != 0) {
+				printf("sceCameraClose(%d) -> %x\n", curDev, err);
+			} else {
+				err = sceCameraOpen(curDev, &info);
+				if (err != 0)
+					printf("sceCameraOpen(%d) -> %x\n", curDev, err);
+				else
+					sceCameraStart(curDev);
+			}
+			firstFrame = true;
+		}
+	}
+
+	sceCameraClose(SCE_CAMERA_DEVICE_FRONT);
+	sceCameraClose(SCE_CAMERA_DEVICE_BACK);
+	return 0;
 }
