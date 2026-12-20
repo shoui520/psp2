@@ -1016,3 +1016,11 @@ void *sndxVoicePoolCreate(SndxArena *arena, int kind, unsigned int elemSize,
 	}
 	return pool;
 }
+
+extern int sndxRandNext(unsigned int *state);
+
+/* 0x8109cc1c */
+int sndxRandInt(void)
+{
+	return sndxRandNext((unsigned int *)&g_sndxSystemCtx->m_randomSeed);
+}

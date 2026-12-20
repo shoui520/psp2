@@ -1958,3 +1958,163 @@ int sndxSubFlush(float dt)
 	}
 	return 0;
 }
+
+/* 0x8108fcf2 */
+int sndxVoiceGetParam(const void *voiceState, unsigned int paramId)
+{
+	const unsigned int *mask = (const unsigned int *)voiceState;
+	const uint8_t *base = (const uint8_t *)voiceState;
+	const SndxVoiceParamDesc *desc;
+
+	if (paramId >= 0x2Du)
+		return 0;
+	desc = &s_sndxVoiceParamTable[paramId];
+	if ((mask[paramId >> 5] & (1u << (paramId & 31u))) == 0)
+		return desc->m_defaultVal;
+	switch (desc->m_width) {
+	case 0:
+		return (int)(int8_t)base[desc->m_offset];
+	case 1:
+		return (int)(uint8_t)base[desc->m_offset];
+	case 2:
+		return (int)*(const int16_t *)(base + desc->m_offset);
+	case 3:
+		return (int)*(const uint16_t *)(base + desc->m_offset);
+	default:
+		return 0;
+	}
+}
+
+/* 0x8108fdf2 */
+unsigned int sndxVoiceMergeState(void *dstVoice, const void *srcVoice)
+{
+	unsigned int *dstWords = (unsigned int *)dstVoice;
+	const unsigned int *srcWords = (const unsigned int *)srcVoice;
+	uint8_t *dstBytes = (uint8_t *)dstVoice;
+	const uint8_t *srcBytes = (const uint8_t *)srcVoice;
+	unsigned int wordIdx;
+
+	if ((srcWords[5] & 2u) != 0) {
+		int pan = sndxVoiceGetParam(dstVoice, 10u);
+		int lfo = sndxVoiceGetParam(srcVoice, 13u);
+		if (lfo != 0) {
+			int range = sndxVoiceGetParam(srcVoice, (lfo < 0) ? 11u : 12u);
+			pan += (lfo * range) >> 14;
+		}
+		sndxVoiceSetParam(dstVoice, 10u, pan);
+	}
+
+	for (wordIdx = 0; wordIdx < 2u; ++wordIdx) {
+		unsigned int srcMask = srcWords[wordIdx];
+		if (srcMask != 0) {
+			unsigned int dstMask = dstWords[wordIdx];
+			const SndxVoiceParamDesc *desc = &s_sndxVoiceParamTable[wordIdx * 32u];
+			unsigned int bit = 0;
+			do {
+				if (bit >= 32u)
+					break;
+				if ((srcMask & 1u) != 0) {
+					unsigned int off = desc->m_offset;
+					switch (desc->m_group) {
+					case 1:
+						dstBytes[off] = srcBytes[off];
+						break;
+					case 2:
+						*(uint16_t *)(dstBytes + off) =
+							*(const uint16_t *)(srcBytes + off);
+						break;
+					case 3: {
+						int cur = ((dstMask & 1u) != 0)
+							? (int)*(const int16_t *)(dstBytes + off)
+							: (int)(int16_t)desc->m_defaultVal;
+						int sum = cur + (int)*(const int16_t *)(srcBytes + off);
+						if (sum < -32768)
+							sum = -32768;
+						else if (sum > 0x7FFF)
+							sum = 0x7FFF;
+						*(int16_t *)(dstBytes + off) = (int16_t)sum;
+						break;
+					}
+					case 4: {
+						unsigned int cur = ((dstMask & 1u) != 0)
+							? (unsigned int)*(const uint16_t *)(dstBytes + off)
+							: (unsigned int)(uint16_t)desc->m_defaultVal;
+						unsigned int prod = ((unsigned int)*(const uint16_t *)(srcBytes + off) * cur) >> 12;
+						if (prod > 0x3FFFu)
+							prod = 0x3FFFu;
+						*(uint16_t *)(dstBytes + off) = (uint16_t)prod;
+						break;
+					}
+					case 5: {
+						unsigned int cur = ((dstMask & 1u) != 0)
+							? (unsigned int)*(const uint16_t *)(dstBytes + off)
+							: (unsigned int)(uint16_t)desc->m_defaultVal;
+						unsigned int prod = ((unsigned int)*(const uint16_t *)(srcBytes + off) * cur) >> 12;
+						if (prod > 0xFFFFu)
+							prod = 0xFFFFu;
+						*(uint16_t *)(dstBytes + off) = (uint16_t)prod;
+						break;
+					}
+					case 6: {
+						unsigned int cur = ((dstMask & 1u) != 0)
+							? (unsigned int)*(const uint16_t *)(dstBytes + off)
+							: (unsigned int)(uint16_t)desc->m_defaultVal;
+						unsigned int prod = ((unsigned int)*(const uint16_t *)(srcBytes + off) * cur) >> 14;
+						if (prod > 0x3FFFu)
+							prod = 0x3FFFu;
+						*(uint16_t *)(dstBytes + off) = (uint16_t)prod;
+						break;
+					}
+					case 7: {
+						int cur = ((dstMask & 1u) != 0)
+							? (int)*(const int16_t *)(dstBytes + off)
+							: (int)(int16_t)desc->m_defaultVal;
+						int prod = ((int)*(const int16_t *)(srcBytes + off) * cur) >> 14;
+						if (prod < -16383)
+							prod = -16383;
+						else if (prod > 0x3FFF)
+							prod = 0x3FFF;
+						*(int16_t *)(dstBytes + off) = (int16_t)prod;
+						break;
+					}
+					case 8: {
+						int cur = ((dstMask & 1u) != 0)
+							? (int)*(const uint16_t *)(dstBytes + off)
+							: desc->m_defaultVal;
+						*(uint16_t *)(dstBytes + off) =
+							(uint16_t)((cur + (int)*(const uint16_t *)(srcBytes + off)) & 0x1FFF);
+						break;
+					}
+					default:
+						break;
+					}
+				}
+				srcMask >>= 1;
+				dstMask >>= 1;
+				++desc;
+				++bit;
+			} while (srcMask != 0);
+			dstWords[wordIdx + 2u] |= srcWords[wordIdx + 2u];
+			dstWords[wordIdx] |= srcWords[wordIdx];
+		}
+	}
+
+	dstWords[4] |= srcWords[4];
+	dstWords[5] = (srcWords[5] & ~2u) | dstWords[5];
+	return dstWords[5];
+}
+
+/* 0x8109003a */
+int sndxVoiceClampParam(unsigned int paramType, int value)
+{
+	const SndxVoiceParamDesc *desc;
+
+	if (paramType >= 0x2Du)
+		return value;
+	desc = &s_sndxVoiceParamTable[paramType];
+	if (value < desc->m_minVal)
+		return desc->m_minVal;
+	if (value > desc->m_maxVal)
+		return desc->m_maxVal;
+	return value;
+}
