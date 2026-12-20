@@ -189,8 +189,8 @@ int RequestMessageEdit::GetAccountList(SqliteDatabase *db,
 		if (err != 0)
 			break;
 		EmailAccount *acc = new EmailAccount();
-		acc->SetName(new StringBase(name.Get()));
-		acc->SetAddress(new StringBase(addr.Get()));
+		acc->SetName(name.Get());
+		acc->SetAddress(addr.Get());
 		accounts->Add(acc);
 	}
 	stmt->Close();
@@ -215,7 +215,9 @@ int RequestMessageEdit::UpdateMessagePartsDownloadedFlag(SqliteDatabase *db, int
 	int upd = stmt->ExecuteUpdate();
 	stmt->Close();
 	db->Unlock();
-	return upd < 0 ? upd : 0;
+	if (upd < 0)
+		return upd;
+	return 0;
 }
 
 int RequestMessageEdit::UpdateMessageDownloadedFlag(SqliteDatabase *db, int mode)
@@ -235,7 +237,9 @@ int RequestMessageEdit::UpdateMessageDownloadedFlag(SqliteDatabase *db, int mode
 	int upd = stmt->ExecuteUpdate();
 	stmt->Close();
 	db->Unlock();
-	return upd < 0 ? upd : 0;
+	if (upd < 0)
+		return upd;
+	return 0;
 }
 
 int RequestMessageEdit::UpdateMessageSize(SqliteDatabase *db, SceInt64 size, int mode)
@@ -740,38 +744,28 @@ int RequestMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 		return 0x80106A04;
 	}
 	if (rs->Next(&err)) {
-		StringBase *sig = rs->GetString(0, &err);
+		IbisAutoPtr<StringBase> sig(rs->GetString(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete sig;
 			return err;
 		}
-		IbisInteger *bccMe = rs->GetInt(1, &err);
+		IbisAutoPtr<IbisInteger> bccMe(rs->GetInt(1, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete bccMe;
-			delete sig;
 			return err;
 		}
-		IbisInteger *defAcc = rs->GetInt(2, &err);
+		IbisAutoPtr<IbisInteger> defAcc(rs->GetInt(2, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete defAcc;
-			delete bccMe;
-			delete sig;
 			return err;
 		}
-		StringBase *tmpl = rs->GetString(3, &err);
+		IbisAutoPtr<StringBase> tmpl(rs->GetString(3, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete tmpl;
-			delete defAcc;
-			delete bccMe;
-			delete sig;
 			return err;
 		}
 		if (m_signature != NULL) {
@@ -786,10 +780,6 @@ int RequestMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 			m_template = NULL;
 		}
 		m_template = new StringBase(tmpl->GetString(), -1);
-		delete tmpl;
-		delete defAcc;
-		delete bccMe;
-		delete sig;
 	} else {
 		err = 0x80106A94;
 	}

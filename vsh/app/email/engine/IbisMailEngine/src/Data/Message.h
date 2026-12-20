@@ -15,13 +15,10 @@ public:
 
 	static StringBase *BuildMhtmlPath(int messageId);
 	void EnsureMhtmlPath();
-	void SetMessageId(int value)
+	void SetMessageId(int value);
+	__attribute__((noinline)) const char *GetToAddress() const
 	{
-		messageId = value;
-		if (mhtmlPath) {
-			delete mhtmlPath;
-			mhtmlPath = NULL;
-		}
+		return toAddress ? toAddress->GetString() : NULL;
 	}
 	void SetUid(const char *value)
 	{

@@ -465,3 +465,209 @@ void _sceCesSetupMbcsToUtf32ErrorCallbacks(uint32_t operation,
 	}
 	callbacks->UnassignedCode = callback;
 }
+
+static int sceCesCallbackUcs4ToMbcsErrorSkip(const uint32_t *ucs4buf, uint32_t ucs4max,
+					     uint32_t *ucs4size, uint8_t *mbcsBuf,
+					     uint32_t mbcsMax, uint32_t *mbcsLen,
+					     SceCesState *cbState)
+{
+	(void)ucs4buf;
+	(void)ucs4max;
+	(void)ucs4size;
+	(void)mbcsBuf;
+	(void)mbcsMax;
+	(void)mbcsLen;
+	cbState->setCharCount = 0;
+	return SCE_CES_OK;
+}
+
+static int sceCesCallbackUcs2ToMbcsErrorSkip(const uint16_t *ucs2buf, uint32_t ucs2max,
+					     uint32_t *ucs2size, uint8_t *mbcsBuf,
+					     uint32_t mbcsMax, uint32_t *mbcsLen,
+					     SceCesState *cbState)
+{
+	(void)ucs2buf;
+	(void)ucs2max;
+	(void)ucs2size;
+	(void)mbcsBuf;
+	(void)mbcsMax;
+	(void)mbcsLen;
+	cbState->setCharCount = 0;
+	return SCE_CES_OK;
+}
+
+static int sceCesCallbackUtf8ToMbcsErrorSkip(const uint8_t *utf8buf, uint32_t utf8max,
+					     uint32_t *utf8size, uint8_t *mbcsBuf,
+					     uint32_t mbcsMax, uint32_t *mbcsLen,
+					     SceCesState *cbState)
+{
+	(void)utf8buf;
+	(void)utf8max;
+	(void)utf8size;
+	(void)mbcsBuf;
+	(void)mbcsMax;
+	(void)mbcsLen;
+	cbState->setCharCount = 0;
+	return SCE_CES_OK;
+}
+
+static int sceCesCallbackUtf32ToMbcsErrorSkip(const uint32_t *utf32buf, uint32_t utf32max,
+					      uint32_t *utf32size, uint8_t *mbcsBuf,
+					      uint32_t mbcsMax, uint32_t *mbcsLen,
+					      SceCesState *cbState)
+{
+	(void)utf32buf;
+	(void)utf32max;
+	(void)utf32size;
+	(void)mbcsBuf;
+	(void)mbcsMax;
+	(void)mbcsLen;
+	cbState->setCharCount = 0;
+	return SCE_CES_OK;
+}
+
+static int cesErrorCallbackUcs4ToMbcs(const uint32_t *ucs4buf, uint32_t ucs4max,
+				      uint32_t *ucs4size, uint8_t *mbcsBuf, uint32_t mbcsMax,
+				      uint32_t *mbcsLen, SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesUcsToMbcsErrorCallback *callback = cbState->callback;
+
+	(void)ucs4max;
+	(void)ucs4size;
+	if (callback != NULL)
+		ret = callback(*ucs4buf, mbcsBuf, mbcsMax, mbcsLen, cbState);
+	return ret;
+}
+
+static int cesErrorCallbackUcs2ToMbcs(const uint16_t *ucs2buf, uint32_t ucs2max,
+				      uint32_t *ucs2size, uint8_t *mbcsBuf, uint32_t mbcsMax,
+				      uint32_t *mbcsLen, SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesUcsToMbcsErrorCallback *callback = cbState->callback;
+
+	(void)ucs2max;
+	(void)ucs2size;
+	if (callback != NULL)
+		ret = callback(*ucs2buf, mbcsBuf, mbcsMax, mbcsLen, cbState);
+	return ret;
+}
+
+static int cesErrorCallbackUtf8ToMbcs(const uint8_t *utf8buf, uint32_t utf8max,
+				      uint32_t *utf8size, uint8_t *mbcsBuf, uint32_t mbcsMax,
+				      uint32_t *mbcsLen, SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesUcsToMbcsErrorCallback *callback = cbState->callback;
+
+	if (callback != NULL) {
+		uint32_t ucs4 = 0;
+
+		if (ret == SCE_CES_ERROR_INVALID_ENCODE) {
+			ucs4 = 0xffffffff;
+		} else {
+			if (utf8max == 0)
+				utf8max = 6;
+			sceCesUtf8ToUcs4(utf8buf, utf8max, utf8size, &ucs4);
+		}
+		ret = callback(ucs4, mbcsBuf, mbcsMax, mbcsLen, cbState);
+	}
+	return ret;
+}
+
+static int cesErrorCallbackUtf32ToMbcs(const uint32_t *utf32buf, uint32_t utf32max,
+				       uint32_t *utf32size, uint8_t *mbcsBuf, uint32_t mbcsMax,
+				       uint32_t *mbcsLen, SceCesState *cbState)
+{
+	int ret = cbState->returnValue;
+	SceCesUcsToMbcsErrorCallback *callback = cbState->callback;
+
+	(void)utf32max;
+	(void)utf32size;
+	if (callback != NULL) {
+		const uint8_t *p = (const uint8_t *)utf32buf;
+		uint32_t ucs4;
+
+		if (cbState->ctx.src.endian != 0)
+			ucs4 = ((uint32_t)p[0]) | ((uint32_t)p[1] << 8) |
+			       ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+		else
+			ucs4 = ((uint32_t)p[3]) | ((uint32_t)p[2] << 8) |
+			       ((uint32_t)p[1] << 16) | ((uint32_t)p[0] << 24);
+		ret = callback(ucs4, mbcsBuf, mbcsMax, mbcsLen, cbState);
+	}
+	return ret;
+}
+
+#define DEFINE_SETUP_UCS_TO_MBCS(NAME, CB_TYPE, CB_FN, SKIP_FN, WRAP_FN) \
+void NAME(uint32_t operation, CB_TYPE *callbacks, SceCesUcsToMbcsErrorCallbacks *subCallbacks) \
+{ \
+	uint32_t mode; \
+	CB_FN *callback; \
+	mode = CES_ERR_INVALID_ENCODE(operation); \
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) { \
+		subCallbacks->InvalidEncode = sceCesCallbackUcsToMbcsErrorReplace; \
+		callback = WRAP_FN; \
+	} else { \
+		callback = NULL; \
+		subCallbacks->InvalidEncode = NULL; \
+		if (mode == SCE_CES_ERR_OPERATION_SKIP) \
+			callback = SKIP_FN; \
+		else if (mode == SCE_CES_ERR_OPERATION_OK) \
+			callback = SKIP_FN; \
+	} \
+	callbacks->InvalidEncode = callback; \
+	mode = CES_ERR_ILLEGAL_CODE(operation); \
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) { \
+		subCallbacks->IllegalCode = sceCesCallbackUcsToMbcsErrorReplace; \
+		callback = WRAP_FN; \
+	} else { \
+		callback = NULL; \
+		subCallbacks->IllegalCode = NULL; \
+		if (mode == SCE_CES_ERR_OPERATION_SKIP) \
+			callback = SKIP_FN; \
+		else if (mode == SCE_CES_ERR_OPERATION_OK) \
+			callback = SKIP_FN; \
+	} \
+	callbacks->IllegalCode = callback; \
+	mode = CES_ERR_OUT_OF_CODE_RANGE(operation); \
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) { \
+		subCallbacks->OutOfCodeRange = sceCesCallbackUcsToMbcsErrorReplace; \
+		callback = WRAP_FN; \
+	} else { \
+		callback = NULL; \
+		subCallbacks->OutOfCodeRange = NULL; \
+		if (mode == SCE_CES_ERR_OPERATION_SKIP) \
+			callback = SKIP_FN; \
+		else if (mode == SCE_CES_ERR_OPERATION_OK) \
+			callback = SKIP_FN; \
+	} \
+	callbacks->OutOfCodeRange = callback; \
+	mode = CES_ERR_UNASSIGNED_CODE(operation); \
+	if (mode == SCE_CES_ERR_OPERATION_REPLACE) { \
+		subCallbacks->UnassignedCode = sceCesCallbackUcsToMbcsErrorReplace; \
+		callback = WRAP_FN; \
+	} else { \
+		callback = NULL; \
+		subCallbacks->UnassignedCode = NULL; \
+		if (mode == SCE_CES_ERR_OPERATION_SKIP) \
+			callback = SKIP_FN; \
+		else if (mode == SCE_CES_ERR_OPERATION_OK) \
+			callback = SKIP_FN; \
+	} \
+	callbacks->UnassignedCode = callback; \
+}
+
+DEFINE_SETUP_UCS_TO_MBCS(_sceCesSetupUcs4ToMbcsErrorCallbacks, SceCesUcs4ToMbcsErrorCallbacks,
+			 SceCesUcs4ToMbcsErrorCallback, sceCesCallbackUcs4ToMbcsErrorSkip,
+			 cesErrorCallbackUcs4ToMbcs)
+DEFINE_SETUP_UCS_TO_MBCS(_sceCesSetupUcs2ToMbcsErrorCallbacks, SceCesUcs2ToMbcsErrorCallbacks,
+			 SceCesUcs2ToMbcsErrorCallback, sceCesCallbackUcs2ToMbcsErrorSkip,
+			 cesErrorCallbackUcs2ToMbcs)
+DEFINE_SETUP_UCS_TO_MBCS(_sceCesSetupUtf8ToMbcsErrorCallbacks, SceCesUtf8ToMbcsErrorCallbacks,
+			 SceCesUtf8ToMbcsErrorCallback, sceCesCallbackUtf8ToMbcsErrorSkip,
+			 cesErrorCallbackUtf8ToMbcs)
+DEFINE_SETUP_UCS_TO_MBCS(_sceCesSetupUtf32ToMbcsErrorCallbacks, SceCesUtf32ToMbcsErrorCallbacks,
+			 SceCesUtf32ToMbcsErrorCallback, sceCesCallbackUtf32ToMbcsErrorSkip,
+			 cesErrorCallbackUtf32ToMbcs)

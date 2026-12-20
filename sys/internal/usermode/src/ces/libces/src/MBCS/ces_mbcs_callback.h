@@ -154,5 +154,17 @@ int sceCesCallbackMbcsToUtf32ErrorSkip(const uint8_t *mbcsBuf, uint32_t mbcsMax,
 void _sceCesSetupMbcsToUtf32ErrorCallbacks(uint32_t operation,
 					 SceCesMbcsToUtf32ErrorCallbacks *callbacks,
 					 SceCesMbcsToUcsErrorCallbacks *subCallbacks);
+void _sceCesSetupUcs4ToMbcsErrorCallbacks(uint32_t operation,
+					 SceCesUcs4ToMbcsErrorCallbacks *callbacks,
+					 SceCesUcsToMbcsErrorCallbacks *subCallbacks);
+void _sceCesSetupUcs2ToMbcsErrorCallbacks(uint32_t operation,
+					 SceCesUcs2ToMbcsErrorCallbacks *callbacks,
+					 SceCesUcsToMbcsErrorCallbacks *subCallbacks);
+void _sceCesSetupUtf8ToMbcsErrorCallbacks(uint32_t operation,
+					 SceCesUtf8ToMbcsErrorCallbacks *callbacks,
+					 SceCesUcsToMbcsErrorCallbacks *subCallbacks);
+void _sceCesSetupUtf32ToMbcsErrorCallbacks(uint32_t operation,
+					  SceCesUtf32ToMbcsErrorCallbacks *callbacks,
+					  SceCesUcsToMbcsErrorCallbacks *subCallbacks);
 
 #endif /* _CES_MBCS_CALLBACK_H */

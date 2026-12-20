@@ -34,6 +34,11 @@ public:
 	}
 
 
+	__attribute__((noinline)) bool IsFolderPathEmpty() const
+	{
+		return folderPath ? folderPath->IsEmpty() : true;
+	}
+
 	int accountId;
 	int folderId;
 	StringBase *folderUid;

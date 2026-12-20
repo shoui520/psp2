@@ -97,7 +97,9 @@ int _sceCesIso2022UcsContextInit(SceCesMbcsUcsContext *context, const SceCesJisU
 static const SceCesOtherCesFuncs cesIso2022OtherFuncs = {
 	.cesType = 0x70,
 	.OtherStrGetUcsEncodingSize = sceCesIso2022StrGetUcsEncodingSize,
+	.UcsStrGetOtherEncodingSize = sceCesUcsStrGetIso2022EncodingSize,
 	.OtherStrToUcsStr = sceCesIso2022StrToUcsStr,
+	.UcsStrToOtherStr = sceCesUcsStrToIso2022Str,
 };
 
 int sceCesIso2022UcsContextInit(SceCesMbcsUcsContext *context, const SceCesJisUcsProfile *prof)

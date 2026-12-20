@@ -1646,8 +1646,8 @@ int RequestMessageSend::SendMessages(EventListener *listener, SqliteDatabase *db
 
 		IbisAutoPtr<IbisPointerVector<StringBase> > toList(
 			new IbisPointerVector<StringBase>(false, true));
-		if (msg->toAddress != NULL && msg->toAddress->GetString() != NULL &&
-		    email_strlen(msg->toAddress->GetString()) != 0) {
+		if (msg->GetToAddress() != NULL &&
+		    email_strlen(msg->GetToAddress()) != 0) {
 			IbisAutoPtr<StringBase> toCopy(
 				new StringBase(msg->toAddress->GetString(), -1));
 			IbisAutoPtr<IbisPointerVector<ParsedAddress> > parsed(
@@ -1731,17 +1731,12 @@ int RequestMessageSend::SendMessages(EventListener *listener, SqliteDatabase *db
 			if (n < reinterpret_cast<IbisVector *>(partHeaders.Get())->GetCount()) {
 				StringBase *ph = static_cast<StringBase *>(
 					reinterpret_cast<IbisVector *>(partHeaders.Get())->GetAt(n));
-				delete smtpPart->header;
-				smtpPart->header = new StringBase(ph->GetString(), -1);
+				smtpPart->SetHeader(ph->GetString(), -1);
 			}
-			delete smtpPart->contentType;
-			smtpPart->contentType = new StringBase(part->contentType->GetString(), -1);
-			delete smtpPart->charset;
-			smtpPart->charset = new StringBase(part->charset->GetString(), -1);
-			delete smtpPart->fileName;
-			smtpPart->fileName = new StringBase(part->fileName->GetString(), -1);
-			delete smtpPart->filePath;
-			smtpPart->filePath = new StringBase(part->filePath->GetString(), -1);
+			smtpPart->SetContentType(part->contentType->GetString(), -1);
+			smtpPart->SetCharset(part->charset->GetString(), -1);
+			smtpPart->SetFileName(part->fileName->GetString(), -1);
+			smtpPart->SetFilePath(part->filePath->GetString(), -1);
 			delete smtpPart->encoding;
 			smtpPart->encoding = new StringBase(part->encoding->GetString(), -1);
 			smtpPart->partType = part->type;

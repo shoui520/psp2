@@ -193,8 +193,6 @@ int RequestReplyMessageEdit::GetAccountList(SqliteDatabase *db,
 		IbisAutoPtr<IbisInteger> accId(rs->GetInt(2, &err));
 		if (err != 0)
 			break;
-		if (accId->value != m_accountId)
-			continue;
 		IbisAutoPtr<StringBase> name(rs->GetString(0, &err));
 		if (err != 0)
 			break;
@@ -202,8 +200,8 @@ int RequestReplyMessageEdit::GetAccountList(SqliteDatabase *db,
 		if (err != 0)
 			break;
 		EmailAccount *acc = new EmailAccount();
-		acc->SetName(new StringBase(name.Get()));
-		acc->SetAddress(new StringBase(addr.Get()));
+		acc->SetName(name.Get());
+		acc->SetAddress(addr.Get());
 		accounts->Add(acc);
 	}
 	stmt->Close();
@@ -473,10 +471,10 @@ int RequestReplyMessageEdit::CopyAttachmentFile()
 	BufferedOutputStream *outStream =
 		new BufferedOutputStream(new FileOutputStream(dstFile), true);
 
-	char buf[4096];
+	char *buf = static_cast<char *>(emailMemalign(0x40, 0x2000));
 	int ret = 0;
 	while (true) {
-		int n = inStream->Read(buf, 0, sizeof(buf));
+		int n = inStream->Read(buf, 0, 0x2000);
 		if (n <= 0)
 			break;
 		int off = 0;
@@ -487,6 +485,7 @@ int RequestReplyMessageEdit::CopyAttachmentFile()
 			if (w < 0) {
 				outStream->Close();
 				inStream->Close();
+				delete[] buf;
 				delete outStream;
 				delete inStream;
 				delete srcFile;
@@ -497,6 +496,7 @@ int RequestReplyMessageEdit::CopyAttachmentFile()
 	}
 	outStream->Close();
 	inStream->Close();
+	emailFree(buf);
 	delete outStream;
 	delete inStream;
 	delete srcFile;
@@ -982,11 +982,15 @@ int RequestReplyMessageEdit::GetMessageDetail(SqliteDatabase *db)
 
 int RequestReplyMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 {
+	int tmplMode = 0;
+	if (m_editType == 0)
+		tmplMode = 0;
+	else if (m_editType == 1)
+		tmplMode = 1;
+	else if (m_editType == 2)
+		tmplMode = 2;
 	db->Lock();
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
-	int tmplMode = 1;
-	if (m_editType == 2)
-		tmplMode = 2;
 	int err = db->PrepareStatement(stmt.GetAddress(),
 				       SqlQuery::SelectSettingTemplate(tmplMode));
 	if (err < 0) {
@@ -1007,38 +1011,28 @@ int RequestReplyMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 		return 0x80106A04;
 	}
 	if (rs->Next(&err)) {
-		StringBase *sig = rs->GetString(0, &err);
+		IbisAutoPtr<StringBase> sig(rs->GetString(0, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete sig;
 			return err;
 		}
-		IbisInteger *bccMe = rs->GetInt(1, &err);
+		IbisAutoPtr<IbisInteger> bccMe(rs->GetInt(1, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete bccMe;
-			delete sig;
 			return err;
 		}
-		IbisInteger *defAcc = rs->GetInt(2, &err);
+		IbisAutoPtr<IbisInteger> defAcc(rs->GetInt(2, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete defAcc;
-			delete bccMe;
-			delete sig;
 			return err;
 		}
-		StringBase *tmpl = rs->GetString(3, &err);
+		IbisAutoPtr<StringBase> tmpl(rs->GetString(3, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete tmpl;
-			delete defAcc;
-			delete bccMe;
-			delete sig;
 			return err;
 		}
 		if (m_signature != NULL) {
@@ -1053,10 +1047,6 @@ int RequestReplyMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 			m_template = NULL;
 		}
 		m_template = new StringBase(tmpl->GetString(), -1);
-		delete tmpl;
-		delete defAcc;
-		delete bccMe;
-		delete sig;
 	} else {
 		err = 0x80106A94;
 	}
@@ -1089,16 +1079,17 @@ int RequestReplyMessageEdit::GetAccountNameAddress(SqliteDatabase *db)
 		return 0x80106A04;
 	}
 	while (rs->Next(&err)) {
-		StringBase *name = rs->GetString(0, &err);
+		IbisAutoPtr<StringBase> name(rs->GetString(0, &err));
 		if (err != 0) {
-			delete name;
-			break;
+			stmt->Close();
+			db->Unlock();
+			return err;
 		}
-		StringBase *addr = rs->GetString(1, &err);
+		IbisAutoPtr<StringBase> addr(rs->GetString(1, &err));
 		if (err != 0) {
-			delete addr;
-			delete name;
-			break;
+			stmt->Close();
+			db->Unlock();
+			return err;
 		}
 		if (m_accountName != NULL) {
 			delete m_accountName;
@@ -1119,8 +1110,6 @@ int RequestReplyMessageEdit::GetAccountNameAddress(SqliteDatabase *db)
 		m_accountFormatted->Append("<", -1);
 		m_accountFormatted->Append(m_accountAddress);
 		m_accountFormatted->Append(">", -1);
-		delete addr;
-		delete name;
 	}
 	stmt->Close();
 	db->Unlock();

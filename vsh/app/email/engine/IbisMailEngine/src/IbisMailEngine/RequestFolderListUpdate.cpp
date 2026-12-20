@@ -619,7 +619,7 @@ int RequestFolderListUpdate::AssignSpecialFolders(
 		if (IsCanceled(false))
 			return 0x80106A02;
 		EmailFolder *f = mergedFolders->GetAt(i);
-		if (f->folderPath == NULL || f->folderPath->IsEmpty() || f->folderId == 0)
+		if (f->IsFolderPathEmpty() || f->folderId == 0)
 			continue;
 
 		const char *pathStr = f->folderPath->GetString();
@@ -677,7 +677,7 @@ int RequestFolderListUpdate::AssignSpecialFolders(
 			if (IsCanceled(false))
 				return 0x80106A02;
 			EmailFolder *f = mergedFolders->GetAt(i);
-			if (f->folderPath == NULL || f->folderPath->IsEmpty() || f->folderId == 0)
+			if (f->IsFolderPathEmpty() || f->folderId == 0)
 				continue;
 
 			if (!foundSentAttr && f->selected) {

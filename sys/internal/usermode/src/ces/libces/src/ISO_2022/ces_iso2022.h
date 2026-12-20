@@ -110,4 +110,36 @@ int sceCesIso2022StrToUtf32Str(struct SceCesMbcsUcsContext *ces, const uint8_t *
 void _sceCesIso2022ContextStoreWork(const SceCesIso2022Context *iso2022, SceCesIso2022Context0 *work);
 void _sceCesIso2022ContextLoadWork(SceCesIso2022Context *iso2022, const SceCesIso2022Context0 *work);
 
+int sceCesUcsStrGetIso2022EncodingSize(struct SceCesUcsContext *ctx, int ucsEncode,
+				       const void *ucsStr, uint32_t ucsMax,
+				       uint32_t *ucsLen, uint32_t *dstSize);
+int sceCesUcsStrToIso2022Str(struct SceCesUcsContext *ctx, int ucsEncode, const void *ucsStr,
+			     uint32_t ucsMax, uint32_t *ucsLen, void *dstBuf,
+			     uint32_t dstMax, uint32_t *dstLen);
+int sceCesUcs2StrGetIso2022Len(struct SceCesMbcsUcsContext *ces, const uint16_t *ucs2str,
+			       uint32_t ucs2max, uint32_t *ucs2Len, uint32_t *dstLen);
+int sceCesUcs2StrToIso2022Str(struct SceCesMbcsUcsContext *ces, const uint16_t *ucs2str,
+			      uint32_t ucs2max, uint32_t *ucs2Len, uint8_t *dstBuf,
+			      uint32_t dstMax, uint32_t *dstLen);
+int sceCesUcs4StrGetIso2022Len(struct SceCesMbcsUcsContext *ces, const uint32_t *ucs4str,
+			       uint32_t ucs4max, uint32_t *ucs4Len, uint32_t *dstLen);
+int sceCesUcs4StrToIso2022Str(struct SceCesMbcsUcsContext *ces, const uint32_t *ucs4str,
+			      uint32_t ucs4max, uint32_t *ucs4Len, uint8_t *dstBuf,
+			      uint32_t dstMax, uint32_t *dstLen);
+int sceCesUtf16StrGetIso2022Len(struct SceCesMbcsUcsContext *ces, const uint16_t *utf16str,
+				uint32_t utf16max, uint32_t *utf16Len, uint32_t *dstLen);
+int sceCesUtf16StrToIso2022Str(struct SceCesMbcsUcsContext *ces, const uint16_t *utf16str,
+			       uint32_t utf16max, uint32_t *utf16Len, uint8_t *dstBuf,
+			       uint32_t dstMax, uint32_t *dstLen);
+int sceCesUtf32StrGetIso2022Len(struct SceCesMbcsUcsContext *ces, const uint32_t *utf32str,
+				uint32_t utf32max, uint32_t *utf32Len, uint32_t *dstLen);
+int sceCesUtf32StrToIso2022Str(struct SceCesMbcsUcsContext *ces, const uint32_t *utf32str,
+			       uint32_t utf32max, uint32_t *utf32Len, uint8_t *dstBuf,
+			       uint32_t dstMax, uint32_t *dstLen);
+int sceCesUtf8StrGetIso2022Len(struct SceCesMbcsUcsContext *ces, const uint8_t *utf8str,
+			       uint32_t utf8max, uint32_t *utf8Len, uint32_t *dstLen);
+int sceCesUtf8StrToIso2022Str(struct SceCesMbcsUcsContext *ces, const uint8_t *utf8str,
+			      uint32_t utf8max, uint32_t *utf8Len, uint8_t *dstBuf,
+			      uint32_t dstMax, uint32_t *dstLen);
+
 #endif /* _CES_ISO2022_H */

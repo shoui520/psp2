@@ -4,7 +4,11 @@
 #include "ces_mbcs_context.h"
 
 static const SceCesOtherCesFuncs cesMbcsOtherFuncs = {
-	0x80, 0, NULL, NULL, NULL, NULL, NULL, NULL
+	0x80, 0, NULL, NULL,
+	sceCesMbcsStrGetUcsEncodingSize,
+	sceCesUcsStrGetMbcsEncodingSize,
+	sceCesMbcsStrToUcsStr,
+	sceCesUcsStrToMbcsStr
 };
 
 int sceCesMbcsUcsContextInit(SceCesMbcsUcsContext *context, const SceCesMbcsUcsProfile *prof)

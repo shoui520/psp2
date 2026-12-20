@@ -88,6 +88,12 @@ set(email_unicode
 	${email_ces}/MBCS/MbcsCtx_Ucs_Sdk.c
 	${email_ces}/ISO_2022/ces_iso2022_context.c
 	${email_ces}/ISO_2022/ISO2022Str.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUcs.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUCS2.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUCS4.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUTF16.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUTF32.c
+	${email_ces}/ISO_2022/ISO2022Str_FromUTF8.c
 	${email_ces}/ISO_2022/ISO2022Str_ToUcs.c
 	${email_ces}/ISO_2022/ISO2022Str_ToUTF8.c
 	${email_ces}/ISO_2022/ISO2022Str_ToUTF16.c
@@ -103,9 +109,18 @@ set(email_unicode
 	${email_ces}/MBCS/Mbcs_ToUTF8.c
 	${email_ces}/MBCS/Mbcs_FromUCS4.c
 	${email_ces}/MBCS/Mbcs_FromUTF32.c
-	${email_ces}/MBCS/MbcsStr_ToUTF16.c
-	${email_ces}/MBCS/MbcsStr_ToUTF8.c
+	${email_ces}/MBCS/MbcsStr_FromUcs.c
+	${email_ces}/MBCS/MbcsStr_FromUCS2.c
+	${email_ces}/MBCS/MbcsStr_FromUCS4.c
 	${email_ces}/MBCS/MbcsStr_FromUTF16.c
+	${email_ces}/MBCS/MbcsStr_FromUTF32.c
+	${email_ces}/MBCS/MbcsStr_FromUTF8.c
+	${email_ces}/MBCS/MbcsStr_ToUcs.c
+	${email_ces}/MBCS/MbcsStr_ToUCS2.c
+	${email_ces}/MBCS/MbcsStr_ToUCS4.c
+	${email_ces}/MBCS/MbcsStr_ToUTF16.c
+	${email_ces}/MBCS/MbcsStr_ToUTF32.c
+	${email_ces}/MBCS/MbcsStr_ToUTF8.c
 	${email_ces}/JIS/JIS_X_0201_Katakana.c
 	${email_ces}/JIS/JisMenKuTen.c
 	${email_ces}/JIS/JisX0213Plane2.c

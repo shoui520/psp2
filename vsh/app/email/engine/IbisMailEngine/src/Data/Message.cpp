@@ -147,3 +147,12 @@ void EmailMessage::EnsureMhtmlPath()
 		}
 	}
 }
+
+void EmailMessage::SetMessageId(int value)
+{
+	messageId = value;
+	if (mhtmlPath) {
+		delete mhtmlPath;
+		mhtmlPath = NULL;
+	}
+}
