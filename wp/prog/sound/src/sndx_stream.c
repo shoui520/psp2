@@ -77,8 +77,8 @@ extern int sndxLogOutput(int channel, int level, int err, const char *file, int 
 			 const char *fmt, va_list args);
 extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
 		     void *argsPtr);
-extern unsigned int sndxStreamScheduleThread(SceSize args, void *argp);
-extern void sndxStreamThreadNotify(void);
+unsigned int sndxStreamScheduleThread(SceSize args, void *argp);
+int sndxStreamThreadNotify(void *argp);
 
 static int sndxStreamLogLocal(int err, const char *file, int line, const char *fmt, ...)
 {
@@ -564,6 +564,282 @@ int sndxStreamPoll(void *streamPtr)
 	ret = sndxStreamAdvance(stream);
 	sndxSpinUnlockU32(&stream->m_lock);
 	return ret;
+}
+
+typedef struct SndxStreamHandle {
+	SndxStreamListNode m_node;      /* 0x00 */
+	uint32_t m_handleMeta;          /* 0x08 */
+	int m_lastErr;                  /* 0x0C */
+	int m_resHandle;                /* 0x10 */
+	void *m_resource;               /* 0x14 */
+	uint8_t m_stateA;               /* 0x18 */
+	uint8_t m_stateB;               /* 0x19 */
+	uint8_t m_stateC;               /* 0x1A */
+	uint8_t m_statePad;             /* 0x1B */
+	uint32_t m_flags;               /* 0x1C */
+	uint32_t m_align;               /* 0x20 */
+	uint32_t m_unitSize;            /* 0x24 */
+	uint64_t m_offset;              /* 0x28 */
+	uint32_t m_curPos;              /* 0x30 */
+	uint32_t m_endPos;              /* 0x34 */
+	struct SndxStreamSegment *m_segs; /* 0x38 */
+	uint8_t m_segCount;             /* 0x3C */
+	uint8_t m_segIdx;               /* 0x3D */
+	uint8_t m_segFlag;              /* 0x3E */
+	uint8_t m_segPad;               /* 0x3F */
+	uint32_t m_segWords[4];         /* 0x40 */
+	uint32_t m_halfTotal;           /* 0x50 */
+	uint32_t m_totalSize;           /* 0x54 */
+	uint32_t m_extraWords[12];      /* 0x58..0x88 */
+} SndxStreamHandle;
+
+typedef struct SndxStreamSegment {
+	uint32_t m_curOffset;           /* 0x00 */
+	uint32_t m_curSize;             /* 0x04 */
+	uint32_t m_offset;              /* 0x08 */
+	uint32_t m_size;                /* 0x0C */
+} SndxStreamSegment;
+
+typedef struct SndxStreamSchedEntry {
+	SndxStreamHandle *m_stream;     /* 0x00 */
+	int m_cmd;                      /* 0x04 */
+	uint64_t m_offset;              /* 0x08 */
+	uint32_t m_size;                /* 0x10 */
+	uint32_t m_arg;                 /* 0x14 */
+} SndxStreamSchedEntry;
+
+typedef struct SndxStreamSchedCtx {
+	uint8_t m_hdr[0x5C];
+	uint8_t m_eventCreated;         /* 0x5C */
+	uint8_t m_eventPad[3];
+	SceUID m_eventFlag;             /* 0x60 */
+	uint8_t m_threadMeta[0x80 - 0x64];
+	SndxStreamSchedEntry *m_queue;  /* 0x80 */
+	unsigned int m_queueCap;        /* 0x84 */
+	uint32_t m_queueWrite;          /* 0x88 */
+	unsigned int m_queueRead;       /* 0x8C */
+	int m_queueCount;               /* 0x90 */
+	uint8_t m_cbMeta[0xC4 - 0x94];
+	int (*m_open)(int resHandle, void *resPtr, uint32_t *outArg); /* 0xC4 */
+	void (*m_close)(int resHandle, void *resPtr, uint32_t arg);   /* 0xC8 */
+	int (*m_read)(int resHandle, void *resPtr, uint32_t arg,
+		      uint64_t offset, uint32_t size, uint32_t extra);/* 0xCC */
+} SndxStreamSchedCtx;
+
+typedef struct SndxStreamThreadBlock {
+	SceUID m_threadId;              /* 0x00 */
+	int (*m_entry)(struct SndxStreamThreadBlock *tb); /* 0x04 */
+	void *m_arg;                    /* 0x08 */
+	uint8_t m_stop;                 /* 0x0C */
+} SndxStreamThreadBlock;
+
+typedef struct SndxStreamAcquireCtx {
+	uint8_t m_head[0x34];
+	unsigned int m_listLock;        /* 0x34 */
+	SndxStreamListNode m_active;    /* 0x38 */
+	uint8_t m_mid[0x44 - 0x40];
+	SndxStreamListNode m_freeList;  /* 0x44 */
+} SndxStreamAcquireCtx;
+
+extern int sndxResourceAcquire(int handle, void **outRes);
+extern int sndxResourceGetHandle(int handle);
+extern void sndxStreamNotifyComplete(SndxStreamHandle *stream);
+extern int sceKernelWaitEventFlag(SceUID evid, unsigned int bits, unsigned int wait,
+				  unsigned int *outBits, SceUInt *timeout);
+
+static void sndxStreamReturnFree(SndxStreamAcquireCtx *actx, SndxStreamHandle *stream)
+{
+	SndxStreamListNode *node = &stream->m_node;
+	SndxStreamListNode *freeHead = &actx->m_freeList;
+
+	sndxSpinLockU32(&actx->m_listLock);
+	if (node->m_next != node) {
+		node->m_next->m_prev = node->m_prev;
+		node->m_prev->m_next = node->m_next;
+		node->m_prev = node;
+		node->m_next = node;
+	}
+	node->m_next = freeHead->m_next;
+	node->m_prev = freeHead;
+	freeHead->m_next->m_prev = node;
+	freeHead->m_next = node;
+	sndxSpinUnlockU32(&actx->m_listLock);
+}
+
+/* 0x8109a042 */
+int sndxStreamAcquireHandle(int resHandle, uint32_t segOffset, uint32_t segSize,
+			    SndxStreamHandle **outStream)
+{
+	SndxStreamAcquireCtx *actx = (SndxStreamAcquireCtx *)g_sndxStreamCtx;
+	SndxStreamHandle *stream = NULL;
+	void *res = NULL;
+	int err = 0;
+
+	sndxSpinLockU32(&actx->m_listLock);
+	stream = (SndxStreamHandle *)g_sndxStreamCtx->m_pool->m_freeHead;
+	if (stream != NULL) {
+		SndxStreamListNode *node = &stream->m_node;
+		if (node->m_next != node) {
+			node->m_next->m_prev = node->m_prev;
+			node->m_prev->m_next = node->m_next;
+			node->m_prev = node;
+			node->m_next = node;
+		}
+	}
+	sndxSpinUnlockU32(&actx->m_listLock);
+
+	if (stream == NULL)
+		return -4;
+
+	if (resHandle >= 0) {
+		err = sndxResourceAcquire(resHandle, &res);
+		if (err < 0) {
+			sndxStreamReturnFree(actx, stream);
+			if (res != NULL)
+				sndxResourceRelease(res);
+			return err;
+		}
+	}
+
+	stream->m_resHandle = resHandle;
+	stream->m_resource = res;
+	stream->m_stateA = 0;
+	stream->m_stateB = 0;
+	stream->m_stateC = 0;
+	stream->m_flags = 0;
+	stream->m_align = 16;
+	stream->m_unitSize = 1;
+	stream->m_offset = 0;
+	stream->m_curPos = 0;
+	stream->m_endPos = 0;
+
+	if (segOffset != 0 && segSize != 0) {
+		stream->m_segs[0].m_offset = segOffset;
+		stream->m_segs[0].m_size = segSize;
+		stream->m_segs[0].m_curOffset = 0;
+		stream->m_segs[0].m_curSize = 0;
+		stream->m_segCount = 1;
+	} else {
+		stream->m_segCount = 0;
+	}
+	stream->m_segIdx = 0;
+	stream->m_segFlag = 0;
+	stream->m_totalSize = 0;
+	stream->m_halfTotal = 0;
+	sndxMemZero(stream->m_segWords, sizeof(stream->m_segWords));
+	sndxMemZero(stream->m_extraWords, sizeof(stream->m_extraWords));
+
+	{
+		uint32_t total = 0;
+		uint32_t i;
+		for (i = 0; i < (uint32_t)stream->m_segCount; i++) {
+			SndxStreamSegment *seg = &stream->m_segs[i];
+			uint32_t align = stream->m_align;
+			uint32_t unit = stream->m_unitSize;
+			uint32_t alignedOff = ((seg->m_offset + align - 1u) / align) * align;
+			uint32_t alignedSize =
+				((seg->m_offset + seg->m_size - alignedOff) / unit) * unit;
+			seg->m_offset = alignedOff;
+			seg->m_size = alignedSize;
+			total += alignedSize;
+		}
+		stream->m_totalSize = total;
+		stream->m_halfTotal = total >> 1;
+	}
+
+	sndxSpinLockU32(&actx->m_listLock);
+	{
+		SndxStreamListNode *node = &stream->m_node;
+		SndxStreamListNode *activeHead = &actx->m_active;
+		if (node->m_next != node) {
+			node->m_next->m_prev = node->m_prev;
+			node->m_prev->m_next = node->m_next;
+			node->m_prev = node;
+			node->m_next = node;
+		}
+		node->m_next = activeHead->m_next;
+		node->m_prev = activeHead;
+		activeHead->m_next->m_prev = node;
+		activeHead->m_next = node;
+	}
+	sndxSpinUnlockU32(&actx->m_listLock);
+
+	if (outStream != NULL)
+		*outStream = stream;
+	return 0;
+}
+
+/* 0x8109bb56 */
+unsigned int sndxStreamScheduleThread(SceSize args, void *argp)
+{
+	SndxStreamThreadBlock *tb = *(SndxStreamThreadBlock **)argp;
+	int ret;
+
+	(void)args;
+	ret = tb->m_entry(tb);
+	sceKernelExitThread(ret);
+	return (unsigned int)ret;
+}
+
+/* 0x8109beea */
+int sndxStreamThreadNotify(void *argp)
+{
+	SndxStreamThreadBlock *tb = (SndxStreamThreadBlock *)argp;
+
+	for (;;) {
+		SndxStreamSchedCtx *sctx;
+		if (tb != NULL && tb->m_stop != 0)
+			break;
+		sctx = (SndxStreamSchedCtx *)g_sndxStreamCtx;
+		sceKernelWaitEventFlag(sctx->m_eventFlag, 1u, 2u, NULL, NULL);
+		sctx = (SndxStreamSchedCtx *)g_sndxStreamCtx;
+		while (sctx->m_queueCount != 0) {
+			SndxStreamSchedEntry *entry = &sctx->m_queue[sctx->m_queueRead];
+			SndxStreamHandle *stream = entry->m_stream;
+			int cmd = entry->m_cmd;
+
+			if (cmd == 0) {
+				if (sctx->m_open != NULL) {
+					int h = sndxResourceGetHandle(stream->m_resHandle);
+					stream->m_lastErr = sctx->m_open(h, stream->m_resource,
+									 &stream->m_segWords[0]);
+				} else {
+					stream->m_lastErr = 0;
+				}
+			} else if (cmd == 1) {
+				if (sctx->m_close != NULL) {
+					int h = sndxResourceGetHandle(stream->m_resHandle);
+					sctx->m_close(h, stream->m_resource, stream->m_segWords[0]);
+				}
+				sndxStreamNotifyComplete(stream);
+			} else if (cmd == 2) {
+				if (sctx->m_read != NULL) {
+					int h = sndxResourceGetHandle(stream->m_resHandle);
+					stream->m_lastErr = sctx->m_read(
+						h, stream->m_resource, stream->m_segWords[0],
+						entry->m_offset, entry->m_size, entry->m_arg);
+				} else {
+					stream->m_lastErr = -65;
+				}
+			}
+
+			sctx = (SndxStreamSchedCtx *)g_sndxStreamCtx;
+			sctx->m_queueRead = (sctx->m_queueRead + 1u) % sctx->m_queueCap;
+			{
+				int oldCount;
+				unsigned int got;
+				do {
+					oldCount = sctx->m_queueCount;
+					do {
+						got = __ldrex((unsigned int *)&sctx->m_queueCount);
+					} while (got == (unsigned int)oldCount &&
+						 __strex((unsigned int)(oldCount - 1),
+							 (unsigned int *)&sctx->m_queueCount) != 0);
+				} while (got != (unsigned int)oldCount);
+			}
+		}
+	}
+	return 0;
 }
 
 /* 0x81099f58 */

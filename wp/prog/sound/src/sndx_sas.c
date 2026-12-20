@@ -11,13 +11,24 @@ typedef int (*SndxSasLockParamFn)(void *rack, unsigned int id, void **outParam);
 typedef int (*SndxSasUnlockParamFn)(void *rack, uint32_t token);
 typedef int (*SndxSasSendCmdFn)(void *rack, const unsigned int *cmds, int count);
 typedef int (*SndxSasGetStatesFn)(void *sys, unsigned int paramId, void *outStates);
+typedef void (*SndxSasPrepareFn)(void *rack, void *ctx);
 
 typedef struct SndxSasVtable {
 	uint32_t m_magic;              /* 0x00 */
 	const char *m_name;            /* 0x04 */
-	uint32_t m_ops[4];             /* 0x08..0x18 */
+	uint32_t m_ops[3];             /* 0x08..0x14 */
+	int (*m_create)(void *query, const char *params, void **outObj); /* 0x14 */
 	int (*m_destroy)(void *obj);   /* 0x18 */
 	void (*m_unlinkChild)(void *parent, void *child); /* 0x1C */
+	SndxSasResetFn m_reset;        /* 0x20 */
+	SndxSasLockParamFn m_lockParam;/* 0x24 */
+	SndxSasUnlockParamFn m_unlockParam; /* 0x28 */
+	void *m_opFlush;               /* 0x2C */
+	SndxSasSendCmdFn m_sendCmd;    /* 0x30 */
+	SndxSasGetStatesFn m_getStates;/* 0x34 */
+	void *m_op18;                  /* 0x38 */
+	int (*m_beginMix)(void *rack, void *ctx, void *engine); /* 0x3C */
+	int (*m_endMix)(void *rack, void *ctx); /* 0x40 */
 } SndxSasVtable;
 
 typedef struct SndxSasObject {
@@ -31,16 +42,48 @@ typedef struct SndxSasObject {
 	unsigned int m_childLock;      /* 0x1C */
 	struct SndxSasObject *m_child; /* 0x20 */
 	struct SndxSasObject *m_nextSibling; /* 0x24 */
-	uint32_t m_vtableMeta[2];      /* 0x28..0x30 */
+	uint32_t m_numChannels;        /* 0x28 */
+	uint32_t m_numGrains;          /* 0x2C */
 	SndxSasResetFn m_reset;        /* 0x30 */
 	SndxSasLockParamFn m_lockParam;/* 0x34 */
 	SndxSasUnlockParamFn m_unlockParam; /* 0x38 */
-	uint32_t m_extraOps[1];        /* 0x3C */
+	void *m_opFlush;               /* 0x3C */
 	SndxSasSendCmdFn m_sendCmd;    /* 0x40 */
 	SndxSasGetStatesFn m_getStates;/* 0x44 */
-	uint32_t m_footerMeta[3];      /* 0x48..0x54 */
+	SndxSasPrepareFn m_prepare;    /* 0x48 */
+	void *m_op19;                  /* 0x4C */
+	void *m_op20;                  /* 0x50 */
 	uint32_t *m_footer;            /* 0x54 */
+	uint32_t m_sampleRate;         /* 0x58 */
+	uint16_t m_grainSize;          /* 0x5C */
+	uint8_t m_channels;            /* 0x5E */
+	uint8_t m_sampleBytes;         /* 0x5F */
+	void *m_engineCtx;             /* 0x60 */
+	uint32_t m_coreMeta[2];        /* 0x64..0x6C */
+	void *m_bussRack;              /* 0x6C */
+	uint32_t m_rackMeta[2];        /* 0x70..0x78 */
+	struct SndxSasObject **m_racks;/* 0x78 */
+	uint16_t m_rackCount;          /* 0x7C */
+	uint16_t m_rackCountPad;       /* 0x7E */
+	uint8_t m_hasCoreSema;         /* 0x80 */
+	uint8_t m_coreSemaPad[7];      /* 0x81..0x88 */
+	SceUID m_coreSema;             /* 0x88 */
+	uint8_t m_midMeta[0xA8 - 0x8C];
+	uint8_t m_hasRackSema;         /* 0xA8 */
+	uint8_t m_rackSemaPad[7];      /* 0xA9..0xB0 */
+	SceUID m_rackSema;             /* 0xB0 */
 } SndxSasObject;
+
+typedef struct SndxSasMixContext {
+	uint32_t m_sampleRate;         /* 0x00 */
+	uint32_t m_numGrains;          /* 0x04 */
+	uint8_t m_channels;            /* 0x08 */
+	uint8_t m_bussChannels;        /* 0x09 */
+	uint8_t m_outChannels;         /* 0x0A */
+	uint8_t m_sampleBytes;         /* 0x0B */
+	void *m_bussState;             /* 0x0C */
+	void *m_buffer;                /* 0x10 */
+} SndxSasMixContext;
 
 typedef struct SndxSasQuery {
 	uint32_t m_flagsA;
@@ -60,10 +103,39 @@ typedef struct SndxSasParamBlockHeader {
 	uint32_t m_token;
 } SndxSasParamBlockHeader;
 
-extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
-				 const char *params, int extra);
-extern void sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains);
 extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
+extern SndxSasVtable *g_sndxSasVtableList[];
+extern int sndxSasStrCaseCmp(const char *a, const char *b);
+extern int sndxSasParseGetSize(const char *params, unsigned int *outSize);
+extern int sndxSasParseInit(const char *params, void *buf, unsigned int size, const char **outParsed);
+extern int sndxSasParseGetInt(const char *parsed, const char *key, int defaultVal, int *outVal);
+extern void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int align);
+extern void *sndxSasQueryGetBase(void *query);
+extern void sndxSasAttachChild(SndxSasObject *obj, SndxSasObject *parent);
+extern void *sndxSasBussGetState(void *bussRack, uint32_t *outChannels);
+extern void sndxSasBussBeginMix(void *bussRack);
+extern void sndxSasBussEndMix(void *bussRack);
+extern int sndxSasEngineLock(void *engineCtx);
+extern int sndxSasEngineSetStage(void *engineCtx, int stage);
+extern int sndxSasEngineUnlock(void *engineCtx);
+extern int sndxSasEngineMix(void *engineCtx, SndxSasMixContext *mixCtx, int numGrains);
+extern int sceKernelWaitSema(SceUID semaid, int signal, SceUInt *timeout);
+extern int sceKernelSignalSema(SceUID semaid, int signalCount);
+
+static int sndxSasDefaultReset(void *rack) { (void)rack; return 0; }
+static int sndxSasDefaultLockParam(void *rack, unsigned int id, void **outParam)
+{ (void)rack; (void)id; (void)outParam; return -4; }
+static int sndxSasDefaultUnlockParam(void *rack, uint32_t token)
+{ (void)rack; (void)token; return -4; }
+extern int sndxSasDefaultFlush(void *rack);
+static int sndxSasDefaultSendCmd(void *rack, const unsigned int *cmds, int count)
+{ (void)rack; (void)cmds; (void)count; return -4; }
+static int sndxSasDefaultGetStates(void *sys, unsigned int paramId, void *outStates)
+{ (void)sys; (void)paramId; (void)outStates; return -4; }
+static void sndxSasDefaultPrepare(void *rack, void *ctx) { (void)rack; (void)ctx; }
+static int sndxSasDefaultBeginMix(void *rack, void *ctx, void *engine)
+{ (void)rack; (void)ctx; (void)engine; return 0; }
+static int sndxSasDefaultEndMix(void *rack, void *ctx) { (void)rack; (void)ctx; return 0; }
 
 typedef void (*SndxSasLogCallback)(int channel, int err, const char *msg);
 
@@ -482,6 +554,230 @@ int sndxSasDestroyRack(void *rack, void **outMem, unsigned int *outSize)
 	if (obj->m_parent != NULL)
 		sndxSasReleaseRef(obj->m_parent);
 	sndxSasZeroMem(obj, 88);
+	return 0;
+}
+
+/* 0x810a44e8 */
+int sndxSasQueryConfigure(void *query, SndxSasObject *parent, const char *name,
+			  const char *params, SndxSasObject **outObj)
+{
+	SndxSasVtable *vt = NULL;
+	unsigned int i;
+	unsigned int parseBufSize = 0;
+	const char *parsed = NULL;
+	int numChannels = 0;
+	int numGrains = 0;
+	int shift;
+	unsigned int grainPow;
+	SndxSasObject *obj = NULL;
+	int ret;
+
+	for (i = 0; g_sndxSasVtableList[i] != NULL; i++) {
+		if (sndxSasStrCaseCmp(g_sndxSasVtableList[i]->m_name, name) == 0) {
+			vt = g_sndxSasVtableList[i];
+			break;
+		}
+	}
+	if (vt == NULL)
+		return -9;
+
+	ret = sndxSasParseGetSize(params, &parseBufSize);
+	if (ret < 0)
+		return ret;
+
+	{
+		unsigned int alignedSize = (parseBufSize + 7u) & ~7u;
+		uint8_t parseBuf[alignedSize];
+
+		ret = sndxSasParseInit(params, parseBuf, parseBufSize, &parsed);
+		if (ret < 0)
+			return ret;
+
+		sndxSasParseGetInt(parsed, "numChannels", 2, &numChannels);
+		if (numChannels < 2)
+			numChannels = 2;
+		else if (numChannels > 8)
+			numChannels = 8;
+
+		sndxSasParseGetInt(parsed, "numGrains", 256, &numGrains);
+		if (numGrains < 32)
+			numGrains = 32;
+		else if (numGrains > 2048)
+			numGrains = 2048;
+
+		shift = 0;
+		{
+			unsigned int tmp = (unsigned int)numGrains;
+			while (tmp != 0u) {
+				tmp >>= 1;
+				shift++;
+			}
+			grainPow = (shift > 0) ? (1u << (shift - 1)) : 0u;
+		}
+		numGrains = (int)(((unsigned int)numGrains + grainPow - 1u) & ~(grainPow - 1u));
+
+		ret = vt->m_create(query, parsed, (void **)&obj);
+		if (ret < 0)
+			return ret;
+	}
+
+	{
+		uint32_t *footer = (uint32_t *)sndxSasQueryAlloc(query, 4u, 1u);
+		if (obj != NULL) {
+			obj->m_magic = SNDX_SAS_MAGIC_HANDLE;
+			obj->m_kind = vt->m_magic;
+			obj->m_vtable = vt;
+			obj->m_parent = parent;
+			obj->m_mem = sndxSasQueryGetBase(query);
+			obj->m_memSize = sndxSasQueryGetNeededSize(query);
+			obj->m_child = NULL;
+			obj->m_nextSibling = NULL;
+			obj->m_numChannels = (uint32_t)numChannels;
+			obj->m_numGrains = (uint32_t)numGrains;
+			obj->m_reset = vt->m_reset ? vt->m_reset : sndxSasDefaultReset;
+			obj->m_lockParam = vt->m_lockParam ? vt->m_lockParam : sndxSasDefaultLockParam;
+			obj->m_unlockParam = vt->m_unlockParam ? vt->m_unlockParam : sndxSasDefaultUnlockParam;
+			obj->m_opFlush = vt->m_opFlush ? vt->m_opFlush : (void *)sndxSasDefaultFlush;
+			obj->m_sendCmd = vt->m_sendCmd ? vt->m_sendCmd : sndxSasDefaultSendCmd;
+			obj->m_getStates = vt->m_getStates ? vt->m_getStates : sndxSasDefaultGetStates;
+			obj->m_prepare = sndxSasDefaultPrepare;
+			obj->m_op19 = (void *)sndxSasDefaultBeginMix;
+			obj->m_op20 = (void *)sndxSasDefaultEndMix;
+			obj->m_footer = footer;
+			*footer = 0x41534654u;
+			sndxSasAttachChild(obj, parent);
+			if (vt->m_reset != NULL)
+				vt->m_reset(obj);
+		}
+	}
+
+	if (outObj != NULL)
+		*outObj = obj;
+	return 0;
+}
+
+/* 0x810a47c0 */
+int sndxSasCreateRack(SndxSasObject *parent, const char *name, const char *params,
+		      void *mem, unsigned int memSize, SndxSasObject **outRack)
+{
+	uint8_t query[32];
+	unsigned int needed = 0;
+	int refAdded = 0;
+	int ret;
+
+	sndxSasQueryInit(query, NULL);
+	ret = sndxSasQueryConfigure(query, NULL, name, params, NULL);
+	if (ret >= 0) {
+		needed = sndxSasQueryGetNeededSize(query);
+		ret = 0;
+	}
+	if (ret < 0)
+		return ret;
+	if (memSize < needed)
+		return -4;
+
+	if (parent != NULL) {
+		int oldRef;
+		unsigned int got;
+		do {
+			oldRef = parent->m_refCount;
+			if (oldRef < 0)
+				return sndxSasLogError(-6, "Parent handle is invalid handle (%p)\n",
+						       parent);
+			do {
+				got = __ldrex((unsigned int *)&parent->m_refCount);
+			} while (got == (unsigned int)oldRef &&
+				 __strex((unsigned int)(oldRef + 1),
+					 (unsigned int *)&parent->m_refCount) != 0);
+		} while (got != (unsigned int)oldRef);
+		refAdded = 1;
+	}
+
+	sndxSasQueryInit(query, mem);
+	ret = sndxSasQueryConfigure(query, parent, name, params, outRack);
+	if (ret < 0) {
+		if (refAdded != 0)
+			sndxSasReleaseRef(parent);
+		return ret;
+	}
+	return 0;
+}
+
+/* 0x810a5a00 */
+int sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains)
+{
+	SndxSasMixContext mixCtx;
+	uint32_t bussChannels = 0;
+	int ret;
+	unsigned int i;
+
+	if (core == NULL || core->m_magic != SNDX_SAS_MAGIC_HANDLE ||
+	    core->m_kind != SNDX_SAS_MAGIC_CORE)
+		return -6;
+
+	if (core->m_hasCoreSema != 0)
+		sceKernelWaitSema(core->m_coreSema, 1, NULL);
+
+	mixCtx.m_bussState = sndxSasBussGetState(core->m_bussRack, &bussChannels);
+	mixCtx.m_sampleRate = core->m_sampleRate;
+	mixCtx.m_numGrains = core->m_grainSize;
+	mixCtx.m_channels = core->m_channels;
+	mixCtx.m_bussChannels = (uint8_t)bussChannels;
+	mixCtx.m_outChannels = core->m_channels;
+	mixCtx.m_sampleBytes = core->m_sampleBytes;
+	mixCtx.m_buffer = buffer;
+
+	if (core->m_hasRackSema != 0)
+		sceKernelWaitSema(core->m_rackSema, 1, NULL);
+
+	for (i = 0; i < (unsigned int)core->m_rackCount; i++) {
+		SndxSasObject *rack = core->m_racks[i];
+		if (rack != NULL)
+			rack->m_prepare(rack, &mixCtx);
+	}
+
+	if (core->m_hasRackSema != 0)
+		sceKernelSignalSema(core->m_rackSema, 1);
+
+	if (core->m_bussRack != NULL && core->m_rackCount != 0) {
+		ret = sndxSasEngineLock(core->m_engineCtx);
+		if (ret < 0)
+			return ret;
+		ret = sndxSasEngineSetStage(core->m_engineCtx, 1);
+		if (ret < 0)
+			return ret;
+		for (i = 0; i < (unsigned int)core->m_rackCount; i++) {
+			SndxSasObject *rack = core->m_racks[i];
+			if (rack != NULL && rack->m_vtable->m_beginMix != NULL) {
+				ret = rack->m_vtable->m_beginMix(rack, &mixCtx, core->m_engineCtx);
+				if (ret < 0)
+					return ret;
+			}
+		}
+		ret = sndxSasEngineUnlock(core->m_engineCtx);
+		if (ret < 0)
+			return ret;
+		sndxSasBussBeginMix(core->m_bussRack);
+		ret = sndxSasEngineMix(core->m_engineCtx, &mixCtx, numGrains);
+		if (ret < 0)
+			return ret;
+		sndxSasBussEndMix(core->m_bussRack);
+		for (i = (unsigned int)core->m_rackCount; i-- > 0; ) {
+			SndxSasObject *rack = core->m_racks[i];
+			if (rack != NULL && rack->m_vtable->m_endMix != NULL) {
+				ret = rack->m_vtable->m_endMix(rack, &mixCtx);
+				if (ret < 0)
+					return ret;
+			}
+		}
+	} else {
+		sndxSasZeroMem(buffer, (unsigned int)core->m_sampleBytes *
+					       (unsigned int)core->m_channels *
+					       (unsigned int)core->m_grainSize);
+	}
+
+	if (core->m_hasCoreSema != 0)
+		sceKernelSignalSema(core->m_coreSema, 1);
 	return 0;
 }
 
