@@ -7005,3 +7005,1009 @@ int sndxReverbProcess(void *dspObj, void *execArg)
 	sndxFxMixSends(dsp, fxParam, &state->m_sendHist, srcBus);
 	return 0;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Synth engine: create, prepare, and main process loop                      */
+/* ------------------------------------------------------------------------- */
+
+extern void *sndxSasQueryGetBase(void *query);
+
+typedef struct SndxSynthLfoEntry {
+	uint32_t m_curve;
+	float m_level;
+	int32_t m_duration;
+} SndxSynthLfoEntry;
+
+typedef struct SndxSynthFilterEntry {
+	uint8_t m_type;
+	uint8_t m_stage;
+	uint16_t m_align;
+	float m_coeff[5];
+} SndxSynthFilterEntry;
+
+typedef struct SndxSynthSendEntry {
+	uint8_t m_busIdx;
+	uint8_t m_volIdx;
+	uint16_t m_align;
+	float m_gain;
+} SndxSynthSendEntry;
+
+typedef struct SndxSynthVoiceParamIn {
+	uint32_t m_lock;
+	uint32_t m_dirty;
+	uint16_t m_cmdFlags;
+	uint16_t m_prevCmdFlags;
+	uint16_t m_keyId;
+	uint16_t m_keyAlign;
+	void *m_owner;
+	uint32_t m_voiceId;
+	uint8_t m_numSources;
+	uint8_t m_waveFlags;
+	uint8_t m_format;
+	uint8_t m_numCh;
+	uint8_t m_chIndex;
+	uint8_t m_groupId;
+	uint8_t m_outSlot;
+	uint8_t m_srcAlign;
+	uint32_t m_configWord;
+	const void *m_srcTable;
+	void *m_pitchOwner;
+	uint32_t m_pitchId;
+	float m_pitch;
+	void *m_envOwner;
+	uint32_t m_envId;
+	uint8_t m_envEnabled;
+	uint8_t m_envAlign[3];
+	int32_t m_sustainLevel;
+	int32_t m_envAttack;
+	int32_t m_envDecay;
+	int32_t m_envRelease;
+	int32_t m_envSustainRate;
+	int32_t m_envHold;
+	void *m_lfoOwner;
+	uint32_t m_lfoId;
+	uint8_t m_lfoStartIdx;
+	uint8_t m_lfoCount;
+	uint8_t m_numEnvelopes;
+	uint8_t m_lfoAlign;
+	const SndxSynthLfoEntry *m_lfoTable;
+	void *m_clipOwner;
+	uint32_t m_clipId;
+	uint8_t m_clipEnabled;
+	uint8_t m_clipAlign[3];
+	float m_clipThresh;
+	float m_clipGain;
+	void *m_volOwner;
+	uint32_t m_volId;
+	uint8_t m_numVols;
+	uint8_t m_numVolCh;
+	uint8_t m_volAlign[2];
+	float *m_volGains;
+	void *m_gainOwner;
+	uint32_t m_gainId;
+	float m_preGain;
+	float m_postGain;
+	void *m_filtOwner;
+	uint32_t m_filtId;
+	uint32_t m_filtMask;
+	uint32_t m_filtMeta;
+	uint8_t m_numFilters;
+	uint8_t m_filtAlign[3];
+	const SndxSynthFilterEntry *m_filtTable;
+	void *m_sendOwner;
+	uint32_t m_sendId;
+	uint32_t m_sendMask;
+	uint8_t m_numSends;
+	uint8_t m_sendAlign[3];
+	const SndxSynthSendEntry *m_sendTable;
+} SndxSynthVoiceParamIn;
+
+typedef struct SndxSynthVoiceRuntimeParam {
+	uint16_t m_cmdFlags;
+	uint16_t m_keyId;
+	uint8_t m_waveFlags;
+	uint8_t m_format;
+	uint8_t m_chIndex;
+	uint8_t m_numCh;
+	uint8_t m_groupId;
+	uint8_t m_outSlot;
+	uint16_t m_srcAlign;
+	uint32_t m_configWord;
+	uint32_t m_pitchStepQ14;
+	int32_t m_envRate[4];
+	int32_t m_sustainLevel;
+	uint8_t m_envCurve[4];
+	uint8_t m_envEnabled;
+	uint8_t m_lfoStartIdx;
+	uint8_t m_lfoCount;
+	uint8_t m_clipEnabled;
+	int16_t m_clipThresh;
+	int16_t m_clipGain;
+	int16_t m_preGainQ10;
+	int16_t m_postGainQ10;
+	uint32_t m_filtMask;
+	uint32_t m_sendMask;
+	uint8_t *m_segs;
+	int16_t *m_volGains;
+	uint8_t *m_lfoCurves;
+	uint8_t *m_lfoTargets;
+	int32_t *m_lfoDurations;
+	uint8_t *m_filtMeta;
+	int16_t *m_filtSpecs;
+	uint8_t *m_sendMeta;
+	int16_t *m_sendGains;
+} SndxSynthVoiceRuntimeParam;
+
+typedef struct SndxSynthVoiceExecState {
+	uint16_t m_keyId;
+	uint16_t m_flags;
+	uint16_t m_ctrlFlags;
+	int16_t m_errorCode;
+	int16_t m_carryPcm[28];
+	uint8_t m_carryCount;
+	int8_t m_peakIdx;
+	uint8_t m_segIdx;
+	uint8_t m_loopIter;
+	uint32_t m_segSamplePos;
+	uint32_t m_segBytePos;
+	uint32_t m_oscOrLfsr;
+	void *m_at9Job;
+	uint32_t m_histWord;
+	uint64_t m_totalSamples;
+	uint64_t m_totalBytes;
+	int16_t m_peakHist[8];
+	int16_t m_peakMax;
+	uint16_t m_resamplePhase;
+	int16_t m_resampleCarry[4];
+	int32_t m_envLevel;
+	uint8_t m_envStage;
+	uint8_t m_lfoSegIdx;
+	uint8_t m_lfoPrevVal;
+	uint8_t m_lfoAlign;
+	uint32_t m_lfoPos;
+	uint16_t m_lfoLevel;
+	uint16_t m_envGainQ14;
+	uint32_t m_filterMask;
+	int16_t *m_filterCoeffs;
+	int16_t *m_filterHist;
+	int16_t *m_prevVolGains;
+	int16_t *m_prevSendGains;
+} SndxSynthVoiceExecState;
+
+typedef struct SndxSynthRuntimeDesc {
+	uint8_t m_numDecoders;
+	uint8_t m_numSources;
+	uint8_t m_numEnvelopes;
+	uint8_t m_numVolumes;
+	uint8_t m_numVolCh;
+	uint8_t m_numFilters;
+	uint8_t m_numSends;
+	uint8_t m_descAlign;
+	uint32_t m_numVoices;
+	SndxSynthVoiceRuntimeParam *m_rtParams;
+	SndxSynthVoiceExecState *m_execStates;
+	SndxSynthVoiceState *m_activeOut;
+	SndxAt9Context *m_at9Ctx;
+	int16_t **m_scratchBufs;
+} SndxSynthRuntimeDesc;
+
+typedef struct SndxSynthRackFull {
+	uint32_t m_header[22];
+	uint16_t m_numGrains;
+	uint8_t m_numChannels;
+	uint8_t m_numSources;
+	uint8_t m_numEnvelopes;
+	uint8_t m_numVolumes;
+	uint8_t m_numFilters;
+	uint8_t m_numSends;
+	uint16_t m_numVoices;
+	uint16_t m_numVoicesAlign;
+	SndxSynthVoiceParamIn *m_voices;
+	SndxSynthVoiceRuntimeParam *m_rtParams;
+	SndxSynthVoiceExecState *m_execStates;
+	SndxSynthVoiceState *m_stateBufs[2];
+	unsigned int m_frontBuf;
+	SndxSynthRuntimeDesc *m_runtime;
+	unsigned int m_cmdLock;
+	unsigned int m_stateLock;
+	uint32_t m_processSlotId;
+	void *m_processCb;
+	uint32_t m_rtSlotId;
+	void *m_rtSlotObj;
+	int m_rtSlotHandle;
+	uint32_t m_tail[21];
+	uint32_t m_readyFlag;
+} SndxSynthRackFull;
+
+static inline int sndxRoundUpPow2(int val)
+{
+	int tmp = val;
+	int shift = 0;
+	int pow2 = 0;
+	if (tmp != 0) {
+		do {
+			shift++;
+			tmp >>= 1;
+		} while (tmp != 0);
+		pow2 = 1 << (shift - 1);
+	}
+	return (val + pow2 - 1) & -pow2;
+}
+
+static inline int16_t sndxSynthClampI16(float val)
+{
+	if (val < -32768.0f)
+		val = -32768.0f;
+	else if (val > 32767.0f)
+		val = 32767.0f;
+	return (int16_t)(int32_t)val;
+}
+
+int sndxSynthProcess(void *dspObj, void *execArg);
+
+/* 0x810a7888 */
+int sndxSynthCreate(void *ctx, void *params, void **outSynth)
+{
+	int numCh = 2;
+	int numGrains = 256;
+	int numDecoders = 8;
+	int numVoices = 128;
+	int numSources = 8;
+	int numEnvelopes = 4;
+	int numFilters = 4;
+	int numVolumes = 1;
+	int numSends = 4;
+	SndxSynthRackFull *rack;
+	SndxSynthVoiceParamIn *voices;
+	SndxSynthVoiceRuntimeParam *rtParams;
+	SndxSynthVoiceExecState *execStates;
+	SndxSynthVoiceState *stateBufA;
+	SndxSynthVoiceState *stateBufB;
+	SndxAt9Context *at9Ctx = NULL;
+	int16_t **scratchBufs = NULL;
+	SndxSynthRuntimeDesc *rtDesc;
+	uint8_t *vSrc;
+	uint8_t *vEnv;
+	uint8_t *vVol;
+	uint8_t *vFilt;
+	uint8_t *vSend;
+	uint8_t *rtSrc;
+	uint8_t *rtEnvCurve;
+	uint8_t *rtEnvTarget;
+	uint8_t *rtEnvDur;
+	uint8_t *rtVol;
+	uint8_t *rtFiltSpec;
+	uint8_t *rtFiltMeta;
+	uint8_t *rtSendGain;
+	uint8_t *rtSendMeta;
+	uint8_t *esFiltCoeff;
+	uint8_t *esFiltHist;
+	uint8_t *esPrevVol;
+	uint8_t *esPrevSend;
+	int i;
+
+	sndxSasParseGetInt(params, "numChannels", 2, &numCh);
+	if (numCh < 2)
+		numCh = 2;
+	else if (numCh > 8)
+		numCh = 8;
+
+	sndxSasParseGetInt(params, "numGrains", 256, &numGrains);
+	if (numGrains < 32)
+		numGrains = 32;
+	else if (numGrains > 2048)
+		numGrains = 2048;
+	numGrains = sndxRoundUpPow2(numGrains);
+
+	sndxSasParseGetInt(params, "numDecoders", 8, &numDecoders);
+	if (numDecoders > 255)
+		numDecoders = 255;
+
+	sndxSasParseGetInt(params, "numVoices", 128, &numVoices);
+	if (numVoices == 0)
+		numVoices = 1;
+	else if (numVoices > 1024)
+		numVoices = 1024;
+
+	sndxSasParseGetInt(params, "numVoiceSources", 8, &numSources);
+	if (numSources == 0)
+		numSources = 1;
+	else if (numSources > 32)
+		numSources = 32;
+	numSources = sndxRoundUpPow2(numSources);
+
+	sndxSasParseGetInt(params, "numVoiceEnvelopes", 4, &numEnvelopes);
+	if (numEnvelopes == 0)
+		numEnvelopes = 1;
+	else if (numEnvelopes > 32)
+		numEnvelopes = 32;
+	numEnvelopes = sndxRoundUpPow2(numEnvelopes);
+
+	sndxSasParseGetInt(params, "numVoiceFilters", 4, &numFilters);
+	if (numFilters > 32)
+		numFilters = 32;
+	numFilters = sndxRoundUpPow2(numFilters);
+
+	sndxSasParseGetInt(params, "numVoiceVolumes", 1, &numVolumes);
+	if (numVolumes == 0)
+		numVolumes = 1;
+	else if (numVolumes > 32)
+		numVolumes = 32;
+	numVolumes = sndxRoundUpPow2(numVolumes);
+
+	sndxSasParseGetInt(params, "numVoiceSends", 4, &numSends);
+	if (numSends == 0)
+		numSends = 1;
+	else if (numSends > 32)
+		numSends = 32;
+	numSends = sndxRoundUpPow2(numSends);
+
+	rack = (SndxSynthRackFull *)sndxSasArenaAllocAligned(ctx, 244u, 16u, 1u);
+	if (rack != NULL) {
+		rack->m_numGrains = (uint16_t)numGrains;
+		rack->m_numChannels = (uint8_t)numCh;
+		rack->m_numVoices = (uint16_t)numVoices;
+		rack->m_numSources = (uint8_t)numSources;
+		rack->m_numEnvelopes = (uint8_t)numEnvelopes;
+		rack->m_numVolumes = (uint8_t)numVolumes;
+		rack->m_numFilters = (uint8_t)numFilters;
+		rack->m_numSends = (uint8_t)numSends;
+		rack->m_processSlotId = 0u;
+		rack->m_processCb = (void *)sndxSynthProcess;
+		rack->m_readyFlag = 1u;
+	}
+
+	voices = (SndxSynthVoiceParamIn *)sndxSasQueryAlloc(ctx, (unsigned int)(200 * numVoices), 1u);
+	vSrc = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 16 * numSources), 1u);
+	vEnv = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(12 * numVoices * numEnvelopes), 1u);
+	vVol = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * numCh * 4 * numVolumes), 1u);
+	vFilt = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(24 * numVoices * numFilters), 1u);
+	vSend = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 8 * numSends), 1u);
+
+	if (voices != NULL) {
+		for (i = 0; i < numVoices; ++i) {
+			SndxSynthVoiceParamIn *v = &voices[i];
+			uint32_t j;
+			float *volPtr;
+
+			v->m_owner = rack;
+			v->m_voiceId = (uint32_t)i;
+			v->m_numSources = (uint8_t)numSources;
+			v->m_srcTable = vSrc + (i * numSources) * 16;
+			for (j = 0; j < (uint32_t)numSources; ++j) {
+				uint8_t *slot = (uint8_t *)v->m_srcTable + j * 16u;
+				slot[0] = 0xFFu;
+				slot[1] = 1u;
+			}
+			v->m_envOwner = rack;
+			v->m_envId = (uint32_t)i | 0x20000u;
+			v->m_numEnvelopes = (uint8_t)numEnvelopes;
+			v->m_pitchOwner = rack;
+			v->m_pitchId = (uint32_t)i | 0x10000u;
+			v->m_pitch = 1.0f;
+			v->m_lfoTable = (const SndxSynthLfoEntry *)(vEnv + (i * numEnvelopes) * 12);
+			v->m_clipOwner = rack;
+			v->m_clipId = (uint32_t)i | 0x40000u;
+			v->m_clipEnabled = 0u;
+			v->m_clipThresh = 1.0f;
+			v->m_clipGain = 1.0f;
+			v->m_lfoOwner = rack;
+			v->m_lfoId = (uint32_t)i | 0x30000u;
+			v->m_gainOwner = rack;
+			v->m_gainId = (uint32_t)i | 0x50000u;
+			v->m_preGain = 1.0f;
+			v->m_postGain = 1.0f;
+			v->m_filtOwner = rack;
+			v->m_filtId = (uint32_t)i | 0x60000u;
+			v->m_numFilters = (uint8_t)numFilters;
+			v->m_filtTable = (const SndxSynthFilterEntry *)(vFilt + (i * numFilters) * 24);
+			v->m_volOwner = rack;
+			v->m_volId = (uint32_t)i | 0x70000u;
+			v->m_numVols = (uint8_t)numVolumes;
+			v->m_numVolCh = (uint8_t)numCh;
+			volPtr = (float *)(vVol + (i * numCh * numVolumes) * 4);
+			v->m_volGains = volPtr;
+			for (j = 0; j < (uint32_t)(numCh * numVolumes); ++j)
+				volPtr[j] = 1.0f;
+			v->m_sendOwner = rack;
+			v->m_sendId = (uint32_t)i | 0x80000u;
+			v->m_sendMask = 1u;
+			v->m_numSends = (uint8_t)numSends;
+			v->m_sendTable = (const SndxSynthSendEntry *)(vSend + (i * numSends) * 8);
+			for (j = 0; j < (uint32_t)numSends; ++j) {
+				SndxSynthSendEntry *sSlot = (SndxSynthSendEntry *)v->m_sendTable + j;
+				sSlot->m_busIdx = 0u;
+				sSlot->m_gain = 1.0f;
+			}
+		}
+	}
+	if (rack != NULL)
+		rack->m_voices = voices;
+
+	rtParams = (SndxSynthVoiceRuntimeParam *)sndxSasQueryAlloc(ctx, (unsigned int)(100 * numVoices), 1u);
+	rtSrc = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 16 * numSources), 1u);
+	rtEnvCurve = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * numEnvelopes), 1u);
+	rtEnvTarget = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * numEnvelopes), 1u);
+	rtEnvDur = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 4 * numEnvelopes), 1u);
+	rtVol = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * numVolumes * 2 * numCh), 1u);
+	rtFiltSpec = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(10 * numVoices * numFilters), 1u);
+	rtFiltMeta = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 2 * numFilters), 1u);
+	rtSendGain = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 2 * numSends), 1u);
+	rtSendMeta = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 2 * numSends), 1u);
+
+	if (rtParams != NULL) {
+		for (i = 0; i < numVoices; ++i) {
+			SndxSynthVoiceRuntimeParam *rp = &rtParams[i];
+			uint32_t j;
+			int16_t *volGains = (int16_t *)(rtVol + (i * numCh * numVolumes) * 2);
+
+			rp->m_segs = rtSrc + (i * numSources) * 16;
+			rp->m_lfoCurves = rtEnvCurve + (i * numEnvelopes);
+			rp->m_lfoTargets = rtEnvTarget + (i * numEnvelopes);
+			rp->m_lfoDurations = (int32_t *)(rtEnvDur + (i * numEnvelopes) * 4);
+			rp->m_volGains = volGains;
+			rp->m_filtMeta = rtFiltMeta + (i * numFilters) * 2;
+			rp->m_filtSpecs = (int16_t *)(rtFiltSpec + (i * numFilters) * 10);
+			rp->m_sendMeta = rtSendMeta + (i * numSends) * 2;
+			rp->m_sendGains = (int16_t *)(rtSendGain + (i * numSends) * 2);
+			rp->m_pitchStepQ14 = 0x4000u;
+			for (j = 0; j < (uint32_t)(numCh * numVolumes); ++j)
+				volGains[j] = 4096;
+			rp->m_preGainQ10 = 1024;
+			rp->m_postGainQ10 = 1024;
+			rp->m_sendMask = 1u;
+			rp->m_sendGains[0] = 4096;
+		}
+	}
+	if (rack != NULL)
+		rack->m_rtParams = rtParams;
+
+	execStates = (SndxSynthVoiceExecState *)sndxSasQueryAlloc(ctx, (unsigned int)(168 * numVoices), 1u);
+	esFiltCoeff = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(10 * numVoices * numFilters), 1u);
+	esFiltHist = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 8 * numFilters), 1u);
+	esPrevVol = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * numVolumes * 2 * numCh), 1u);
+	esPrevSend = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)(numVoices * 2 * numSends), 1u);
+
+	if (execStates != NULL) {
+		for (i = 0; i < numVoices; ++i) {
+			SndxSynthVoiceExecState *es = &execStates[i];
+			es->m_filterCoeffs = (int16_t *)(esFiltCoeff + (i * numFilters) * 10);
+			es->m_filterHist = (int16_t *)(esFiltHist + (i * numFilters) * 8);
+			es->m_prevVolGains = (int16_t *)(esPrevVol + (i * numCh * numVolumes) * 2);
+			es->m_prevSendGains = (int16_t *)(esPrevSend + (i * numSends) * 2);
+		}
+	}
+	if (rack != NULL)
+		rack->m_execStates = execStates;
+
+	stateBufA = (SndxSynthVoiceState *)sndxSasQueryAlloc(ctx, (unsigned int)(32 * numVoices), 1u);
+	stateBufB = (SndxSynthVoiceState *)sndxSasQueryAlloc(ctx, (unsigned int)(32 * numVoices), 1u);
+	if (rack != NULL) {
+		rack->m_stateBufs[0] = stateBufA;
+		rack->m_stateBufs[1] = stateBufB;
+		rack->m_frontBuf = 0u;
+	}
+
+	if (numDecoders != 0) {
+		unsigned int at9Bytes = 0u;
+		int err;
+
+		scratchBufs = (int16_t **)sndxSasQueryAlloc(ctx, (unsigned int)(4 * numDecoders), 1u);
+		for (i = 0; i < numDecoders; ++i) {
+			int16_t *buf = (int16_t *)sndxSasArenaAllocAligned(ctx, (unsigned int)(2 * numGrains), 256u, 1u);
+			if (scratchBufs != NULL)
+				scratchBufs[i] = buf;
+		}
+		err = sndxAt9QuerySize((unsigned int)numDecoders, &at9Bytes);
+		if (err < 0)
+			return err;
+		{
+			void *at9Mem = sndxSasQueryAlloc(ctx, at9Bytes, 1u);
+			if (sndxSasQueryGetBase(ctx) != NULL) {
+				err = sndxAt9Init((unsigned int)numDecoders, (unsigned int)at9Mem, at9Bytes, &at9Ctx);
+				if (err < 0)
+					return err;
+			}
+		}
+	}
+
+	rtDesc = (SndxSynthRuntimeDesc *)sndxSasQueryAlloc(ctx, 32u, 1u);
+	if (rtDesc != NULL && rack != NULL) {
+		rtDesc->m_numDecoders = (uint8_t)numDecoders;
+		rtDesc->m_numVoices = (uint32_t)numVoices;
+		rtDesc->m_numSources = (uint8_t)numSources;
+		rtDesc->m_numEnvelopes = (uint8_t)numEnvelopes;
+		rtDesc->m_numVolumes = (uint8_t)numVolumes;
+		rtDesc->m_numVolCh = (uint8_t)(numCh * numVolumes);
+		rtDesc->m_numFilters = (uint8_t)numFilters;
+		rtDesc->m_numSends = (uint8_t)numSends;
+		rtDesc->m_rtParams = rack->m_rtParams;
+		rtDesc->m_execStates = rack->m_execStates;
+		rtDesc->m_activeOut = NULL;
+		rtDesc->m_at9Ctx = at9Ctx;
+		rtDesc->m_scratchBufs = scratchBufs;
+		rack->m_runtime = rtDesc;
+		rack->m_rtSlotId = 2u;
+		rack->m_rtSlotObj = rtDesc;
+		rack->m_rtSlotHandle = sndxSasQueryRegister(ctx, rtDesc);
+	}
+
+	if (outSynth != NULL)
+		*outSynth = rack;
+	return 0;
+}
+
+/* 0x810a8848 */
+int sndxSynthPrepare(SndxSynthRackFull *rack)
+{
+	uint32_t i;
+
+	sndxBitLockU32(&rack->m_cmdLock, 1u);
+	for (i = 0; i < rack->m_numVoices; ++i) {
+		SndxSynthVoiceParamIn *v = &rack->m_voices[i];
+		SndxSynthVoiceRuntimeParam *rp = &rack->m_rtParams[i];
+		uint32_t dirty;
+
+		sndxFxAcquireLock(&v->m_lock);
+		dirty = v->m_dirty;
+		if (dirty == 0u) {
+			rp->m_cmdFlags = 0u;
+			sndxFxReleaseLock(&v->m_lock);
+			continue;
+		}
+
+		uint16_t cmdFlags = 0u;
+		if ((dirty & 1u) != 0u) {
+			if (rp->m_keyId != v->m_keyId) {
+				rp->m_cmdFlags = 0u;
+				rp->m_keyId = v->m_keyId;
+				rp->m_waveFlags = v->m_waveFlags;
+				rp->m_format = v->m_format;
+				rp->m_numCh = v->m_numCh;
+				rp->m_chIndex = v->m_chIndex;
+				rp->m_groupId = v->m_groupId;
+				rp->m_outSlot = v->m_outSlot;
+				rp->m_configWord = v->m_configWord;
+				v->m_prevCmdFlags = 0u;
+				sndxSasCopyMem(rp->m_segs, v->m_srcTable, (unsigned int)rack->m_numSources * 16u);
+			} else if ((v->m_cmdFlags & 0x40u) != 0u && rp->m_format == v->m_format) {
+				sndxSasCopyMem(rp->m_segs, v->m_srcTable, (unsigned int)rack->m_numSources * 16u);
+			}
+			cmdFlags = (uint16_t)(v->m_prevCmdFlags ^ v->m_cmdFlags);
+			v->m_cmdFlags &= 0xFF3Fu;
+			v->m_prevCmdFlags = v->m_cmdFlags;
+		}
+
+		if ((dirty & 4u) != 0u) {
+			float pitch = v->m_pitch;
+			if (pitch < 0.0f)
+				pitch = 0.0f;
+			else if (pitch > 4.0f)
+				pitch = 4.0f;
+			rp->m_pitchStepQ14 = (uint32_t)sndxReverbClampQ14(pitch);
+		}
+
+		if ((dirty & 8u) != 0u) {
+			rp->m_envEnabled = v->m_envEnabled;
+			rp->m_sustainLevel = v->m_sustainLevel;
+			rp->m_envRate[0] = v->m_envAttack;
+			rp->m_envRate[1] = v->m_envDecay;
+			rp->m_envRate[2] = v->m_envSustainRate;
+			rp->m_envRate[3] = v->m_envHold;
+			rp->m_envCurve[0] = (uint8_t)v->m_envRelease;
+			rp->m_envCurve[1] = (uint8_t)(v->m_envRelease >> 8);
+			rp->m_envCurve[2] = (uint8_t)(v->m_envRelease >> 16);
+			rp->m_envCurve[3] = (uint8_t)(v->m_envRelease >> 24);
+		}
+
+		if ((dirty & 0x10u) != 0u) {
+			uint32_t start = (v->m_lfoStartIdx < rack->m_numEnvelopes) ? v->m_lfoStartIdx : rack->m_numEnvelopes;
+			uint32_t rem = rack->m_numEnvelopes - start;
+			uint32_t count = (v->m_lfoCount < rem) ? v->m_lfoCount : rem;
+			uint32_t j;
+			rp->m_lfoStartIdx = (uint8_t)start;
+			rp->m_lfoCount = (uint8_t)count;
+			for (j = 0; j < start + count; ++j) {
+				const SndxSynthLfoEntry *src = &v->m_lfoTable[j];
+				float lvl = src->m_level;
+				if (lvl < 0.0f)
+					lvl = 0.0f;
+				else if (lvl > 1.0f)
+					lvl = 1.0f;
+				rp->m_lfoCurves[j] = (uint8_t)src->m_curve;
+				rp->m_lfoTargets[j] = (uint8_t)(lvl * 128.0f);
+				rp->m_lfoDurations[j] = src->m_duration;
+			}
+		}
+
+		if ((dirty & 0x20u) != 0u) {
+			float thr = v->m_clipThresh;
+			float gn = v->m_clipGain;
+			if (thr < 0.0f)
+				thr = 0.0f;
+			else if (thr > 31.0f)
+				thr = 31.0f;
+			if (gn < 0.0f)
+				gn = 0.0f;
+			else if (gn > 7.0f)
+				gn = 7.0f;
+			rp->m_clipEnabled = v->m_clipEnabled;
+			rp->m_clipThresh = sndxSynthClampI16(thr * 1024.0f);
+			rp->m_clipGain = sndxSynthClampI16(gn * 4096.0f);
+		}
+
+		if ((dirty & 0x40u) != 0u) {
+			float pre = v->m_preGain;
+			float post = v->m_postGain;
+			if (pre < 0.0f)
+				pre = 0.0f;
+			else if (pre > 31.0f)
+				pre = 31.0f;
+			if (post < 0.0f)
+				post = 0.0f;
+			else if (post > 31.0f)
+				post = 31.0f;
+			rp->m_preGainQ10 = sndxSynthClampI16(pre * 1024.0f);
+			rp->m_postGainQ10 = sndxSynthClampI16(post * 1024.0f);
+		}
+
+		if ((dirty & 0x80u) != 0u) {
+			uint32_t mask = v->m_filtMask & ((1u << rack->m_numFilters) - 1u);
+			uint8_t *meta = rp->m_filtMeta;
+			int16_t *spec = rp->m_filtSpecs;
+			const SndxSynthFilterEntry *src = v->m_filtTable;
+			rp->m_filtMask = mask;
+			while (mask != 0u) {
+				if ((mask & 1u) != 0u) {
+					meta[0] = src->m_type;
+					meta[1] = src->m_stage;
+					if (src->m_type == 11u) {
+						spec[0] = sndxSynthClampI16(src->m_coeff[0] * 4096.0f);
+						spec[1] = sndxSynthClampI16(src->m_coeff[1] * 4096.0f);
+						spec[2] = sndxSynthClampI16(src->m_coeff[2] * 4096.0f);
+						spec[3] = sndxSynthClampI16(src->m_coeff[3] * 4096.0f);
+						spec[4] = sndxSynthClampI16(src->m_coeff[4] * 4096.0f);
+					} else {
+						spec[0] = (int16_t)sndxFxSaturate16((int32_t)src->m_coeff[0]);
+						spec[1] = sndxSynthClampI16(src->m_coeff[1] * 16384.0f);
+						spec[2] = sndxSynthClampI16(src->m_coeff[2] * 4096.0f);
+						spec[3] = 0;
+						spec[4] = 0;
+					}
+				}
+				mask >>= 1;
+				meta += 2;
+				spec += 5;
+				++src;
+			}
+			cmdFlags |= 0x80u;
+		}
+
+		if ((dirty & 0x100u) != 0u) {
+			uint32_t cnt = (uint32_t)v->m_numVols * v->m_numVolCh;
+			uint32_t j;
+			for (j = 0; j < cnt; ++j)
+				rp->m_volGains[j] = sndxSynthClampI16(v->m_volGains[j] * 4096.0f);
+		}
+
+		if ((dirty & 0x200u) != 0u) {
+			uint32_t mask = v->m_sendMask & ((1u << rack->m_numSends) - 1u);
+			uint8_t *meta = rp->m_sendMeta;
+			int16_t *gain = rp->m_sendGains;
+			const SndxSynthSendEntry *src = v->m_sendTable;
+			rp->m_sendMask = mask;
+			while (mask != 0u) {
+				if ((mask & 1u) != 0u) {
+					meta[0] = src->m_busIdx;
+					meta[1] = src->m_volIdx;
+					*gain = sndxSynthClampI16(src->m_gain * 4096.0f);
+				}
+				mask >>= 1;
+				meta += 2;
+				++gain;
+				++src;
+			}
+		}
+
+		rp->m_cmdFlags = cmdFlags;
+		v->m_dirty = 0u;
+		sndxFxReleaseLock(&v->m_lock);
+	}
+	sndxBitUnlockU32(&rack->m_cmdLock, 1u);
+	return 0;
+}
+
+/* 0x810a92b8 */
+int sndxSynthProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	SndxSynthRuntimeDesc *rt = (SndxSynthRuntimeDesc *)arg->m_param;
+	uint32_t busActiveMask[8];
+	uint32_t numVoices = rt->m_numVoices;
+	uint32_t numSamples = dsp->m_numSamples;
+	uint32_t numCh = dsp->m_numCh;
+	uint32_t numBuses = dsp->m_numBuses;
+	SndxAt9Job at9JobsPri[8];
+	SndxAt9Job at9JobsSec[8];
+	uint32_t numJobsPri = 0u;
+	uint32_t numJobsSec = 0u;
+	int16_t scratchPcm[512];
+	int16_t outPcm[512];
+	uint32_t i;
+
+	sndxSasZeroMem(busActiveMask, sizeof(busActiveMask));
+
+	for (i = 0; i < numVoices; ++i) {
+		SndxSynthVoiceRuntimeParam *rp = &rt->m_rtParams[i];
+		SndxSynthVoiceExecState *es = &rt->m_execStates[i];
+		SndxSynthVoiceState *outState = &rt->m_activeOut[i];
+		uint16_t cmd = rp->m_cmdFlags;
+
+		if (es->m_flags == 0u && es->m_keyId == rp->m_keyId) {
+			outState->m_status = 0u;
+			outState->m_keyId = rp->m_keyId;
+			continue;
+		}
+
+		if (rp->m_keyId != es->m_keyId) {
+			es->m_keyId = rp->m_keyId;
+			if ((cmd & 8u) != 0u) {
+				outState->m_status = 0u;
+				outState->m_keyId = rp->m_keyId;
+				continue;
+			}
+			es->m_flags = 1u;
+			es->m_ctrlFlags = 2u;
+			es->m_segIdx = 0u;
+			es->m_loopIter = 0u;
+			es->m_segSamplePos = 0u;
+			es->m_segBytePos = 0u;
+			es->m_oscOrLfsr = 0u;
+			es->m_at9Job = NULL;
+			es->m_histWord = 0u;
+			es->m_carryCount = 0u;
+			es->m_resamplePhase = 0u;
+			sndxSasZeroMem(es->m_resampleCarry, sizeof(es->m_resampleCarry));
+			es->m_envStage = 0u;
+			es->m_totalSamples = 0u;
+			es->m_totalBytes = 0u;
+			es->m_envLevel = (rp->m_envEnabled != 0u) ? 0 : 0x40000000;
+			es->m_lfoSegIdx = 0u;
+			es->m_lfoPos = 0u;
+			es->m_lfoPrevVal = 0u;
+			es->m_envGainQ14 = (rp->m_lfoStartIdx > 0u) ? 0u : 0x4000u;
+			es->m_peakMax = 0;
+			es->m_peakIdx = -1;
+			es->m_filterMask = 0u;
+			sndxSasCopyMem(es->m_prevVolGains, rp->m_volGains, (unsigned int)rt->m_numVolCh * 2u);
+			sndxSasCopyMem(es->m_prevSendGains, rp->m_sendGains, (unsigned int)rt->m_numSends * 2u);
+		}
+
+		if (cmd != 0u) {
+			if ((es->m_flags & 4u) != 0u) {
+				if ((cmd & 0x20u) != 0u) {
+					es->m_flags &= (uint16_t)~4u;
+					es->m_ctrlFlags |= 0x20u;
+				}
+			} else if ((cmd & 0x10u) != 0u) {
+				if ((es->m_ctrlFlags & 2u) != 0u)
+					es->m_flags |= 4u;
+				else
+					es->m_ctrlFlags |= 0x10u;
+			}
+			if ((cmd & 4u) != 0u && (es->m_flags & 8u) == 0u) {
+				es->m_flags |= 8u;
+				if (rp->m_envEnabled != 0u || rp->m_lfoCount != 0u)
+					es->m_ctrlFlags |= 4u;
+				else
+					es->m_ctrlFlags |= 8u;
+			}
+			if ((cmd & 8u) != 0u && (es->m_flags & 0x10u) == 0u)
+				es->m_ctrlFlags |= 8u;
+			if ((cmd & 0x100u) != 0u) {
+				es->m_peakIdx = 0;
+				sndxSasZeroMem(es->m_peakHist, sizeof(es->m_peakHist));
+			}
+		}
+
+		if (rp->m_format == 66u) {
+			if ((es->m_ctrlFlags & 8u) != 0u) {
+				numJobsSec = sndxAt9BuildJob((const SndxVoiceFrame *)dsp, (const SndxVoiceBank *)rt,
+							     (const SndxWaveDesc *)rp, (SndxVoiceJobState *)es,
+							     at9JobsSec, numJobsSec);
+			} else if ((es->m_flags & 4u) == 0u) {
+				numJobsPri = sndxAt9BuildJob((const SndxVoiceFrame *)dsp, (const SndxVoiceBank *)rt,
+							     (const SndxWaveDesc *)rp, (SndxVoiceJobState *)es,
+							     at9JobsPri, numJobsPri);
+			}
+		}
+	}
+
+	if (numJobsSec != 0u) {
+		sndxAt9DecodeBatch(rt->m_at9Ctx, at9JobsSec, numJobsSec);
+		sndxAt9DummyReset();
+	}
+	if (numJobsPri != 0u) {
+		sndxAt9DecodeBatch(rt->m_at9Ctx, at9JobsPri, numJobsPri);
+		sndxAt9DummyReset();
+	}
+
+	for (i = 0; i < numVoices; ++i) {
+		SndxSynthVoiceRuntimeParam *rp = &rt->m_rtParams[i];
+		SndxSynthVoiceExecState *es = &rt->m_execStates[i];
+		SndxSynthVoiceState *outState = &rt->m_activeOut[i];
+		int16_t *voiceBuf = outPcm;
+		uint32_t j;
+
+		if (es->m_flags == 0u)
+			continue;
+
+		if (rp->m_format == 66u && (es->m_flags & 4u) == 0u) {
+			voiceBuf = sndxAt9FinishJob((const SndxVoiceFrame *)dsp, (const SndxVoiceBank *)rt,
+						    (const SndxWaveDesc *)rp, (SndxVoiceJobState *)es);
+		} else if ((es->m_flags & 4u) != 0u) {
+			sndxSasZeroMem(voiceBuf, numSamples * 2u);
+		} else {
+			sndxVoiceDecodeAndResample((const SndxVoiceFrame *)dsp, (const SndxVoiceBank *)rt,
+						   (const SndxWaveDesc *)rp, (SndxVoiceState *)es,
+						   scratchPcm, voiceBuf);
+		}
+
+		if ((es->m_flags & 4u) == 0u) {
+			if (rp->m_envEnabled != 0u)
+				sndxVoiceEnvelopeProcess((const SndxVoiceFrame *)dsp, (const SndxVoiceParam *)rp,
+							 (SndxVoiceState *)es, voiceBuf);
+			if (rp->m_lfoStartIdx != 0u || rp->m_lfoCount != 0u)
+				sndxVoiceLfoProcess((const SndxVoiceFrame *)dsp, (const SndxVoiceParam *)rp,
+						    (SndxVoiceState *)es, voiceBuf);
+		}
+
+		if (rp->m_preGainQ10 != 1024) {
+			for (j = 0; j < numSamples; ++j)
+				voiceBuf[j] = (int16_t)sndxFxSaturate16(((int32_t)voiceBuf[j] * rp->m_preGainQ10) >> 10);
+		}
+
+		if (rp->m_filtMask != 0u)
+			sndxVoiceBiquadProcess((const SndxVoiceFrame *)dsp, (const SndxVoiceParam *)rp,
+					       (SndxVoiceState *)es, 0, voiceBuf, voiceBuf);
+
+		if (rp->m_postGainQ10 != 1024) {
+			for (j = 0; j < numSamples; ++j)
+				voiceBuf[j] = (int16_t)sndxFxSaturate16(((int32_t)voiceBuf[j] * rp->m_postGainQ10) >> 10);
+		}
+
+		if ((rp->m_clipEnabled & 1u) != 0u) {
+			for (j = 0; j < numSamples; ++j)
+				voiceBuf[j] = (int16_t)sndxAt9SoftClip(
+					(const SndxFxDspCommon *)dsp, (const SndxAt9SoftClipState *)rp,
+					(const SndxFxExecParam *)es, &voiceBuf[j]);
+		}
+
+		if ((es->m_ctrlFlags & 8u) != 0u) {
+			int32_t ramp = 0x10000000;
+			for (j = 0; j < 32u && j < numSamples; ++j) {
+				voiceBuf[j] = (int16_t)(((ramp >> 16) * voiceBuf[j]) >> 12);
+				ramp -= 0x800000;
+			}
+			for (j = 32u; j < numSamples; ++j)
+				voiceBuf[j] = 0;
+		}
+		if ((es->m_ctrlFlags & 0x10u) != 0u && numSamples >= 32u) {
+			int32_t ramp = 0x10000000;
+			for (j = 0; j < 32u; ++j) {
+				voiceBuf[numSamples - 32u + j] = (int16_t)(((ramp >> 16) * voiceBuf[numSamples - 32u + j]) >> 12);
+				ramp -= 0x800000;
+			}
+		}
+		if ((es->m_ctrlFlags & 0x20u) != 0u) {
+			int32_t ramp = 0;
+			for (j = 0; j < 32u && j < numSamples; ++j) {
+				voiceBuf[j] = (int16_t)(((ramp >> 16) * voiceBuf[j]) >> 12);
+				ramp += 0x800000;
+			}
+		}
+
+		if (es->m_peakIdx >= 0) {
+			int16_t peak = 0;
+			for (j = 0; j < numSamples; ++j) {
+				int32_t absVal = (voiceBuf[j] < 0) ? -voiceBuf[j] : voiceBuf[j];
+				if (absVal > peak)
+					peak = (int16_t)absVal;
+			}
+			es->m_peakHist[(uint8_t)es->m_peakIdx] = peak;
+			es->m_peakIdx = (int8_t)((es->m_peakIdx + 1) & 7);
+			peak = 0;
+			for (j = 0; j < 8u; ++j) {
+				if (es->m_peakHist[j] > peak)
+					peak = es->m_peakHist[j];
+			}
+			es->m_peakMax = peak;
+		}
+
+		for (j = 0; j < rt->m_numSends; ++j) {
+			int16_t *sendBuf = voiceBuf;
+			if (rp->m_filtMask != 0u) {
+				if (sndxVoiceBiquadProcess((const SndxVoiceFrame *)dsp, (const SndxVoiceParam *)rp,
+							   (SndxVoiceState *)es, (int)(j + 1u),
+							   voiceBuf, scratchPcm) != 0) {
+					sendBuf = scratchPcm;
+				}
+			}
+			if ((rp->m_sendMask & (1u << j)) != 0u) {
+				uint8_t busIdx = rp->m_sendMeta[j * 2u];
+				uint8_t volIdx = rp->m_sendMeta[j * 2u + 1u];
+				if (busIdx < numBuses && volIdx < rt->m_numVolumes) {
+					uint32_t wordIdx = busIdx >> 5;
+					uint32_t bit = 1u << (busIdx & 0x1Fu);
+					int active = (busActiveMask[wordIdx] & bit) != 0u;
+					uint32_t ch;
+					for (ch = 0; ch < numCh; ++ch) {
+						int32_t *dst = dsp->m_busPtrs[busIdx * numCh + ch];
+						int32_t curG;
+						int32_t prevG;
+						uint32_t k;
+						if (dst == NULL)
+							continue;
+						curG = (rp->m_volGains[volIdx * numCh + ch] * rp->m_sendGains[j]) >> 12;
+						prevG = (es->m_prevVolGains[volIdx * numCh + ch] * es->m_prevSendGains[j]) >> 12;
+						if (curG == prevG) {
+							if (active) {
+								for (k = 0; k < numSamples; ++k)
+									dst[k] += (sendBuf[k] * curG) >> 12;
+							} else {
+								for (k = 0; k < numSamples; ++k)
+									dst[k] = (sendBuf[k] * curG) >> 12;
+							}
+						} else {
+							int32_t gAcc = prevG << 16;
+							int32_t gStep = ((curG << 16) - gAcc) / (int32_t)numSamples;
+							if (active) {
+								for (k = 0; k < numSamples; ++k) {
+									dst[k] += (sendBuf[k] * (gAcc >> 16)) >> 12;
+									gAcc += gStep;
+								}
+							} else {
+								for (k = 0; k < numSamples; ++k) {
+									dst[k] = (sendBuf[k] * (gAcc >> 16)) >> 12;
+									gAcc += gStep;
+								}
+							}
+						}
+					}
+					busActiveMask[wordIdx] |= bit;
+				}
+			}
+			es->m_prevSendGains[j] = rp->m_sendGains[j];
+		}
+
+		sndxSasCopyMem(es->m_prevVolGains, rp->m_volGains, (unsigned int)rt->m_numVolCh * 2u);
+		if ((es->m_ctrlFlags & 0x10u) != 0u)
+			es->m_flags = (uint16_t)((es->m_flags & 0xFFF9u) | 4u);
+		if ((es->m_ctrlFlags & 8u) != 0u)
+			es->m_flags = 0u;
+
+		outState->m_status = es->m_flags;
+		outState->m_keyId = rp->m_keyId;
+		outState->m_pitch = (uint16_t)es->m_peakMax;
+		outState->m_pitchAlign = (uint16_t)es->m_errorCode;
+		outState->m_envStage = es->m_segIdx;
+		outState->m_frameTag = es->m_segSamplePos;
+		outState->m_phaseInfo = es->m_totalSamples;
+		outState->m_samplePos = es->m_totalBytes;
+		outState->m_envLevel = es->m_envGainQ14;
+		es->m_ctrlFlags = 0u;
+	}
+
+	for (i = 0; i < numBuses; ++i) {
+		if ((busActiveMask[i >> 5] & (1u << (i & 0x1Fu))) == 0u) {
+			uint32_t ch;
+			for (ch = 0; ch < numCh; ++ch) {
+				int32_t *dst = dsp->m_busPtrs[i * numCh + ch];
+				if (dst != NULL)
+					sndxSasZeroMem(dst, numSamples * 4u);
+			}
+		}
+	}
+	return 0;
+}
