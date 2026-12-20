@@ -62,7 +62,7 @@ protected:
 
 public:
 
-    __attribute__((noinline)) virtual ~CharsetRecog_mbcs();
+    virtual ~CharsetRecog_mbcs();
 
     /**
      * Get the IANA name of this charset.
@@ -117,7 +117,7 @@ public:
 class CharsetRecog_euc : public CharsetRecog_mbcs
 {
 public:
-    __attribute__((noinline)) virtual ~CharsetRecog_euc();
+    virtual ~CharsetRecog_euc();
 
     const char *getName() const = 0;
     const char *getLanguage() const = 0;

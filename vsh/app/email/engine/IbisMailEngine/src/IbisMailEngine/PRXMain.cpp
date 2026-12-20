@@ -462,7 +462,7 @@ extern "C" int SceEmailEngine_B5D1D32D(const SceEmailEngineInitParam *param)
 	return 0;
 }
 
-extern "C" int SceEmailEngine_15922ECF()
+extern "C" void SceEmailEngine_15922ECF()
 {
 	if (g_env.m_worker) {
 		delete g_env.m_worker;
@@ -478,9 +478,8 @@ extern "C" int SceEmailEngine_15922ECF()
 	}
 	SqliteDatabase::Finalize();
 	g_env.Finalize();
-	g_env.m_initialized = false;
-	// The original leaves the environment address in the return register.
-	return reinterpret_cast<intptr_t>(&g_env);
+	g_env.~EngineEnvironment();
+	g_env.~EngineEnvironment();
 }
 
 extern "C" SceEmailEngineCore *SceEmailEngine_2163858E()

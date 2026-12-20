@@ -27,7 +27,7 @@ class CharsetRecog_Unicode : public CharsetRecognizer
 
 public:
 
-    __attribute__((noinline)) virtual ~CharsetRecog_Unicode();
+    virtual ~CharsetRecog_Unicode();
     /* (non-Javadoc)
      * @see com.ibm.icu.text.CharsetRecognizer#getName()
      */
@@ -68,7 +68,7 @@ protected:
     virtual int32_t getChar(const uint8_t *input, int32_t index) const = 0;
 public:
 
-    __attribute__((noinline)) virtual ~CharsetRecog_UTF_32();
+    virtual ~CharsetRecog_UTF_32();
 
     const char* getName() const = 0;
 
