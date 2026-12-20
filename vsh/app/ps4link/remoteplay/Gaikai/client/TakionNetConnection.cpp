@@ -43,6 +43,7 @@ TakionCaptureConnection::TakionCaptureConnection(const std::string &remoteHost, 
 {
 	if (!m_file.is_open())
 		s_netLog->warn("Unable to open file for saving stream: %s", dumpPath.c_str());
+	m_file.flush();
 }
 
 TakionCaptureConnection::~TakionCaptureConnection()
@@ -218,13 +219,34 @@ TakionNetConnection::TakionNetConnection(MediaPacketQueue *videoQueue, MediaPack
 
 TakionNetConnection::~TakionNetConnection()
 {
-	close();
+	s_netLog->info("Closing TakionNetConnection");
+	m_stopRequested = true;
+	m_sendEvent.set();
+	m_sendThread.join();
+	m_recvThread.join();
+	if (m_connection != 0) {
+		m_connection->close();
+		delete m_connection;
+		m_connection = 0;
+	}
+	if (m_listener != 0) {
+		std::string empty;
+		m_listener->onConnectionClosed(empty, m_disconnectJson);
+		m_listener = 0;
+	}
+	m_videoQueue = 0;
+	m_audioQueue = 0;
 	if (m_inputHistory != 0) {
 		delete m_inputHistory;
 		m_inputHistory = 0;
 	}
 	{
 		AutoLock lock(&m_poolLock);
+		if (m_poolInUse > 0 || m_bufferPool.size() != static_cast<size_t>(m_poolCapacity)) {
+			s_netLog->warn("WARNING! memory leak detected!!!");
+			s_netLog->warn("Not all buffers have been returned to bufferpool");
+			s_netLog->warn("UsedBuffers:%d, BufferPoolSize:%d", m_poolInUse, static_cast<int>(m_bufferPool.size()));
+		}
 		while (!m_bufferPool.empty()) {
 			TakionMessagePacket *pkt = m_bufferPool.front();
 			m_bufferPool.pop();
@@ -237,7 +259,10 @@ TakionNetConnection::~TakionNetConnection()
 			while (!m_sendQueues[i].empty()) {
 				TakionMessagePacket *pkt = m_sendQueues[i].front();
 				m_sendQueues[i].pop();
-				delete pkt;
+				if (pkt != 0) {
+					pkt->release();
+					delete pkt;
+				}
 			}
 		}
 	}
@@ -272,6 +297,10 @@ void TakionNetConnection::releaseBuffer(TakionMessagePacket *pkt)
 {
 	if (pkt == 0)
 		return;
+	if (pkt->type == TakionMessagePacket::TYPE_CONTROL &&
+		pkt->controlMsg.type() == GK::takion::proto::TakionMessage::DISCONNECT) {
+		s_netLog->info("Failed to send disconnect packet");
+	}
 	pkt->release();
 	AutoLock lock(&m_poolLock);
 	m_bufferPool.push(pkt);
@@ -441,8 +470,13 @@ bool TakionNetConnection::sendInputHistory()
 	uint8_t *buf = new uint8_t[1024];
 	int len = m_inputHistory->serialize(reinterpret_cast<InputHeader *>(pkt->audioHeader), buf, 1024);
 	if (len <= 0) {
+		s_netLog->error("encoding feedback history failed!");
 		delete[] buf;
-		releaseBuffer(pkt);
+		pkt->release();
+		AutoLock lock(&m_poolLock);
+		m_bufferPool.push(pkt);
+		++m_poolAvailable;
+		--m_poolInUse;
 		return false;
 	}
 	int keyPos = 0;
@@ -466,10 +500,17 @@ bool TakionNetConnection::sendFeedback(const InputEvent *ev)
 	PacketCodec *codec = m_connection->getCodec();
 	pkt->audioHeader = codec->createAudioHeader();
 	uint8_t *buf = new uint8_t[1024];
+	if (ev->type == 0)
+		s_netLog->trace("EncryptLowByte val %x : %x", ev->type, ev->type);
 	int len = m_inputHistory->encodeInput(ev, reinterpret_cast<InputHeader *>(pkt->audioHeader), buf, 1024);
 	if (len <= 0) {
+		s_netLog->error("error in writing feedback event");
 		delete[] buf;
-		releaseBuffer(pkt);
+		pkt->release();
+		AutoLock lock(&m_poolLock);
+		m_bufferPool.push(pkt);
+		++m_poolAvailable;
+		--m_poolInUse;
 		return false;
 	}
 	int keyPos = 0;
@@ -481,17 +522,38 @@ bool TakionNetConnection::sendFeedback(const InputEvent *ev)
 	return true;
 }
 
-bool TakionNetConnection::sendControllerConnection(int controllerId, bool connected)
+bool TakionNetConnection::sendControllerConnection(int controllerId, bool connected, int controllerType)
 {
-	TakionMessagePacket *pkt = getBuffer();
+	TakionMessagePacket *pkt = getCleanBuffer();
 	if (pkt == 0)
 		return false;
-	pkt->type = TakionMessagePacket::TYPE_CONTROL;
-	pkt->controlMsg.Clear();
 	pkt->controlMsg.set_type(GK::takion::proto::TakionMessage::CONTROLLERCONNECTION);
-	GK::takion::proto::ControllerConnectionPayload *payload = pkt->controlMsg.mutable_controllerconnectionpayload();
-	payload->set_controllerid(controllerId);
-	payload->set_connected(connected);
+	pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllerid(controllerId);
+	pkt->controlMsg.mutable_controllerconnectionpayload()->set_connected(connected);
+	switch (controllerType) {
+	case 0:
+		pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllertype(
+			GK::takion::proto::ControllerConnectionPayload::NOTSET);
+		break;
+	case 1:
+		pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllertype(
+			GK::takion::proto::ControllerConnectionPayload::DUALSHOCK3);
+		break;
+	case 2:
+		pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllertype(
+			GK::takion::proto::ControllerConnectionPayload::DUALSHOCK4);
+		break;
+	case 3:
+		pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllertype(
+			GK::takion::proto::ControllerConnectionPayload::VITA);
+		break;
+	case 4:
+		pkt->controlMsg.mutable_controllerconnectionpayload()->set_controllertype(
+			GK::takion::proto::ControllerConnectionPayload::XINPUT);
+		break;
+	default:
+		break;
+	}
 	enqueueSend(pkt);
 	return true;
 }
@@ -645,11 +707,9 @@ void TakionNetConnection::sendBitrateDebugMessage(bool enable, float bitrate)
 
 bool TakionNetConnection::sendXmbCommand(int command)
 {
-	TakionMessagePacket *pkt = getBuffer();
+	TakionMessagePacket *pkt = getCleanBuffer();
 	if (pkt == 0)
 		return false;
-	pkt->type = TakionMessagePacket::TYPE_CONTROL;
-	pkt->controlMsg.Clear();
 	pkt->controlMsg.set_type(GK::takion::proto::TakionMessage::XMBCOMMAND);
 	pkt->controlMsg.mutable_xmbcommandpayload()->set_command(
 		(GK::takion::proto::XmbCommandPayload_XmbCommand)command);
@@ -818,8 +878,12 @@ void TakionNetConnection::handleStreamInfo(const GK::takion::proto::TakionMessag
 	const GK::takion::proto::StreamInfoPayload &info = msg.streaminfopayload();
 	if (m_videoProcessor != 0)
 		m_videoProcessor->setVideoHeaders(info);
+	else
+		s_netLog->error("Video frame processor not set!");
 	if (m_audioProcessor != 0)
 		m_audioProcessor->initAudioDecoder(info);
+	else
+		s_netLog->error("Audio frame processor not set!");
 	m_gotStreamInfo = true;
 	if (m_listener != 0)
 		m_listener->startDecodeThreads();
@@ -836,22 +900,54 @@ void TakionNetConnection::handleDisconnectMsg(const GK::takion::proto::TakionMes
 void TakionNetConnection::handleTakionMessage(const GK::takion::proto::TakionMessage &msg)
 {
 	switch (msg.type()) {
+	case 1:
+		s_netLog->debug("bang packet received: ignoring\n");
+		break;
+	case 3: {
+		TakionMessagePacket *pkt = getBuffer();
+		if (pkt != 0) {
+			pkt->type = TakionMessagePacket::TYPE_CONTROL;
+			pkt->controlMsg.Clear();
+			pkt->controlMsg.set_type(GK::takion::proto::TakionMessage::HEARTBEAT);
+			enqueueSend(pkt);
+		}
+		break;
+	}
+	case GK::takion::proto::TakionMessage::DISCONNECT: {
+		const GK::takion::proto::DisconnectPayload &disc = msg.disconnectpayload();
+		s_netLog->warn("received disconnect message from server: %s", disc.reason().c_str());
+		if (disc.has_extendedinfo()) {
+			const GK::takion::proto::EventCode &ev = disc.extendedinfo();
+			s_netLog->warn("{ eventCode = %s, name = %s, description = %s }",
+				ev.eventcode().c_str(), ev.name().c_str(), ev.description().c_str());
+			cJSON *obj = cJSON_CreateObject();
+			ScopedJson scoped(obj);
+			cJSON_AddItemToObject(obj, "eventCode", cJSON_CreateString(ev.eventcode().c_str()));
+			cJSON_AddItemToObject(obj, "eventName", cJSON_CreateString(ev.name().c_str()));
+			cJSON_AddItemToObject(obj, "description", cJSON_CreateString(ev.description().c_str()));
+			m_disconnectJson = cJSON_ToString(obj, false);
+		}
+		m_disconnected = true;
+		m_stopRequested = true;
+		break;
+	}
 	case GK::takion::proto::TakionMessage::STREAMINFO:
+		s_netLog->info("received streaminfo message from server");
 		handleStreamInfo(msg);
 		break;
-	case GK::takion::proto::TakionMessage::DISCONNECT:
-		handleDisconnectMsg(msg);
-		break;
 	case GK::takion::proto::TakionMessage::CONNECTIONQUALITY:
+		s_netLog->debug("received connectionquality message from server");
 		handleFpsChange(msg);
 		break;
 	case GK::takion::proto::TakionMessage::PLAYTIMELEFT:
+		s_netLog->debug("received playtimeleft message from server");
 		handleCongestion(msg);
 		break;
 	case GK::takion::proto::TakionMessage::SERVERMESSAGE:
 		handleKeyFrameRequest(msg);
 		break;
 	default:
+		s_netLog->warn("cannot handle case for control type: %d", static_cast<int>(msg.type()));
 		break;
 	}
 }
@@ -1029,14 +1125,14 @@ void TakionNetConnection::onRecvErrorCallback(void *userData, const std::string 
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->sendSocketErrorEvent(err);
+		self->m_listener->sendSocketErrorEvent(std::string(err));
 }
 
 void TakionNetConnection::onSendErrorCallback(void *userData, const std::string &err)
 {
 	TakionNetConnection *self = static_cast<TakionNetConnection *>(userData);
 	if (self != 0 && self->m_listener != 0)
-		self->m_listener->sendSocketSuspendEvent(err);
+		self->m_listener->sendSocketSuspendEvent(std::string(err));
 }
 
 void TakionNetConnection::onGmacErrorCallback(void *userData, uint32_t mismatchCount)

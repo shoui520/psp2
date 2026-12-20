@@ -167,6 +167,7 @@ int PacketCodecV5::encodeAudioHeader(const AudioPacketHeader *hdr, uint8_t *buf,
 class PacketCodecBaseV5 {
 public:
 	virtual ~PacketCodecBaseV5();
+	virtual int encodeHeader() = 0;
 };
 
 PacketCodecBaseV5::~PacketCodecBaseV5()

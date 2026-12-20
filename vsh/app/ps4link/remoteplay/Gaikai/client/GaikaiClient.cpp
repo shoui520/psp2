@@ -15,6 +15,7 @@
 #include <kernel/threadmgr.h>
 #include <cmath>
 #include <cstring>
+#include <fstream>
 #include <list>
 
 static GaikaiLog *g_clientLogger = GaikaiLog::getLogger(8);
@@ -258,8 +259,14 @@ bool GaikaiClient::checkFsmAvailable()
 
 void GaikaiClient::requestClientId()
 {
-	if (!checkFsmAvailable() || m_shutdownEvent.isSet())
+	if (!checkFsmAvailable() || !m_shutdownEvent.isNotSet())
 		return;
+	AutoLock lock(&m_fsmLock);
+	m_session.anonymousStreaming = m_config->anonymousStreaming.get();
+	m_session.demoStreaming = m_config->demo.get();
+	m_session.demoPassword = m_config->demoPassword.get();
+	m_session.anonDemoCertFile = m_config->anonDemoCertFile.get();
+	m_session.anonDemoKeyFile = m_config->anonDemoKeyFile.get();
 	m_currentFsm = new RequestClientIdFsm(&m_session, &m_eventMgr);
 	m_currentFsm->init(m_listener, m_config);
 	m_currentFsm->start();
@@ -322,13 +329,16 @@ bool GaikaiClient::runSenkushaRtt(ClientEventListener *listener, int *outRtt)
 	}
 	sendEventJson(listener, 0x0016000Fu, 0);
 	*outRtt = m_senkushaClient->testRtt(0);
-	if (*outRtt < 0) {
-		sendErrorEmpty(listener, 0x001607D8u);
+	cJSON *obj = cJSON_CreateObject();
+	if (obj)
+		cJSON_AddItemToObject(obj, "rtt", cJSON_CreateNumber(*outRtt));
+	sendEventJson(listener, 0x00160010u, obj);
+	if (*outRtt >= 9999) {
+		m_eventMgr.sendEvent(0x001607D8u, 0, "");
+		if (listener)
+			listener->onError(0x001607D8u, "");
 		return false;
 	}
-	cJSON *obj = cJSON_CreateObject();
-	cJSON_AddItemToObject(obj, "rtt", cJSON_CreateNumber(*outRtt));
-	sendEventJson(listener, 0x00160010u, obj);
 	g_clientLogger->info("Senkusha Results - rtt:%d\n", *outRtt);
 	return true;
 }
@@ -396,8 +406,19 @@ void GaikaiClient::recordPerfSample()
 void GaikaiClient::updateConnectionQuality()
 {
 	AutoLock lock(&m_qualityLock);
-	g_clientLogger->debug("updating %d", m_serverQuality);
-	if (m_serverQuality != m_reportedQuality) {
+	int serverQuality = m_serverQuality;
+	g_clientLogger->debug("updating %d", serverQuality);
+	if (serverQuality == -1) {
+		cJSON *obj = cJSON_CreateObject();
+		cJSON_AddItemToObject(obj, "quality", cJSON_CreateNumber(0));
+		cJSON_AddItemToObject(obj, "corruption", cJSON_CreateFalse());
+		cJSON_AddItemToObject(obj, "disconnect", cJSON_CreateTrue());
+		cJSON_AddItemToObject(obj, "timer", cJSON_CreateNumber(20000.0));
+		sendEventJson(m_listener, 0x00160023u, obj);
+		g_clientLogger->info("Quality too low. Requesting Disconnect in %fms", 20000.0);
+		return;
+	}
+	if (m_serverQuality != m_reportedQuality && m_config->playbackFile.get().empty()) {
 		m_reportedQuality = m_serverQuality;
 		cJSON *obj = cJSON_CreateObject();
 		cJSON_AddItemToObject(obj, "quality", cJSON_CreateNumber(m_reportedQuality));
@@ -415,7 +436,7 @@ void GaikaiClient::checkControllerChanges()
 		return;
 	for (int i = 0; i < 4; ++i) {
 		if (m_controllerState[i] != m_controllerPending[i]) {
-			if (m_connection->sendControllerConnection(i, m_controllerPending[i]))
+			if (m_connection->sendControllerConnection(i, m_controllerPending[i], 3))
 				m_controllerState[i] = m_controllerPending[i];
 		}
 	}
@@ -423,25 +444,71 @@ void GaikaiClient::checkControllerChanges()
 
 void GaikaiClient::sendConnectError()
 {
-	sendErrorEmpty(m_listener, 0x001607D1u);
+	m_initEvent.set();
+	m_eventMgr.sendEvent(0x001607D1u, 0, "");
+	if (m_listener)
+		m_listener->onError(0x001607D1u, "");
 }
 
 bool GaikaiClient::initCrypt()
 {
-	uint8_t sendKey[16];
-	uint8_t sendIv[16];
-	uint8_t recvKey[16];
-	uint8_t recvIv[16];
-	std::memcpy(sendKey, m_ecdhSecret, 16);
-	std::memcpy(sendIv, m_ecdhSecret + 16, 16);
-	std::memcpy(recvKey, m_ecdhSecret + 32, 16);
-	std::memcpy(recvIv, m_ecdhSecret + 48, 16);
+	if (!m_encryptionEnabled)
+		return false;
 
-	m_sendCrypt = new Crypt(16, 16, 0, 0, sendKey, sendIv);
-	m_recvCrypt = new Crypt(16, 16, 0, 0, recvKey, recvIv);
+	uint8_t key[16];
+	uint8_t iv[16];
+	std::memcpy(key, m_ecdhSecret, 16);
+	std::memcpy(iv, m_ecdhSecret + 16, 16);
 
-	if (!m_connection->setSendCrypt(m_sendCrypt) ||
-		!m_connection->setRecvCrypt(m_recvCrypt) ||
+	m_sendCrypt = new Crypt(0x20000u, 0x4000u, 0x4000u, 0, key, iv);
+	if (!m_connection->setSendCrypt(m_sendCrypt))
+		return false;
+
+	std::memcpy(key, m_ecdhSecret + 32, 16);
+	std::memcpy(iv, m_ecdhSecret + 48, 16);
+
+	std::string dumpPath = m_config->dumpFile.get();
+	if (!dumpPath.empty()) {
+		std::ofstream ofs(dumpPath.c_str(), std::ios::out | std::ios::binary);
+		if (ofs.is_open()) {
+			ofs.write(reinterpret_cast<const char *>(key), 16);
+			if (ofs.fail()) {
+				g_clientLogger->error("::Failed to write key");
+				ofs.close();
+				return false;
+			}
+			ofs.write(reinterpret_cast<const char *>(iv), 16);
+			if (ofs.fail()) {
+				g_clientLogger->error("::Failed to write iv");
+				ofs.close();
+				return false;
+			}
+			ofs.close();
+		}
+	}
+
+	std::string playbackPath = m_config->playbackFile.get();
+	if (!playbackPath.empty()) {
+		std::ifstream ifs(playbackPath.c_str(), std::ios::in | std::ios::binary);
+		if (ifs.is_open()) {
+			ifs.read(reinterpret_cast<char *>(key), 16);
+			if (ifs.fail()) {
+				g_clientLogger->error("::Failed to read key");
+				ifs.close();
+				return false;
+			}
+			ifs.read(reinterpret_cast<char *>(iv), 16);
+			if (ifs.fail()) {
+				g_clientLogger->error("::Failed to read iv");
+				ifs.close();
+				return false;
+			}
+			ifs.close();
+		}
+	}
+
+	m_recvCrypt = new Crypt(0x20000u, 0x4000u, 0x4000u, 0, key, iv);
+	if (!m_connection->setRecvCrypt(m_recvCrypt) ||
 		!m_sendCrypt->init() ||
 		!m_recvCrypt->init()) {
 		return false;
@@ -553,7 +620,7 @@ void GaikaiClient::run()
 		return;
 	}
 
-	while (!m_shutdownEvent.isSet()) {
+	while (m_shutdownEvent.isNotSet()) {
 		checkControllerChanges();
 		updateConnectionQuality();
 		if (m_systemInfo && m_perfSampleTimer.elapsed() >= 1.0) {
@@ -561,6 +628,7 @@ void GaikaiClient::run()
 			m_perfSampleTimer.reset();
 		}
 		if (m_connection && m_connection->isDisconnected()) {
+			g_clientLogger->debug("GaikaiClient - Connection state changed.");
 			requestTermination(0x00160038u, "");
 			break;
 		}
@@ -628,8 +696,10 @@ bool GaikaiClient::parseConfigStrings(const char *const *items, int count, bool 
 
 bool GaikaiClient::parseConfigKeyValue(const char *key, const char *value)
 {
-	bool ok = m_configParser.parseKeyValue(m_config, key, value);
-	applyConfigSideEffects();
+	static ClientConfigParser parser;
+	bool ok = parser.parseKeyValue(m_config, key, value);
+	if (ok)
+		applyConfigSideEffects();
 	return ok;
 }
 
@@ -682,9 +752,14 @@ void GaikaiClient::resetAfkTimer(const InputEvent *ev)
 
 bool GaikaiClient::addFeedback(const InputEvent *ev)
 {
+	AutoLock lock(&m_clientLock);
 	if (!m_connection) {
 		g_clientLogger->warn("%s : TakionConnection not ready, dropping input.", "addFeedback");
 		return false;
+	}
+	if (!m_config->sendMouseAndKeyboard.get()) {
+		if (ev->type == 0 || ev->type == 1 || ev->type == 2 || ev->type == 3)
+			return true;
 	}
 	resetAfkTimer(ev);
 	return m_connection->sendFeedback(ev);
@@ -822,14 +897,30 @@ void GaikaiClient::waitForThreads()
 
 void GaikaiClient::checkCorruptFrame(bool isVideo)
 {
+	static int maxSeq = 0xFFFF;
+	static int highThresh = static_cast<int>(static_cast<double>(maxSeq) * 0.75);
+	static int lowThresh = static_cast<int>(static_cast<double>(maxSeq) * 0.25);
+
 	FrameProcessor *proc = isVideo ? m_videoProcessor : m_audioProcessor;
 	if (!proc)
 		return;
 	int start = proc->getCorruptStart();
 	int end = proc->getCorruptEnd();
-	if (start >= 0 && end >= start) {
-		sendCorruptFrameRange(static_cast<uint32_t>(start), static_cast<uint32_t>(end));
-		proc->resetCorruptRange();
+	if (start != -1 && end != -1) {
+		int delta;
+		if (start > highThresh && end < lowThresh)
+			delta = maxSeq + end - start + 2;
+		else
+			delta = end - start + 1;
+		int prev;
+		do {
+			prev = __builtin_ldrex(&m_reportedQuality);
+		} while (__builtin_strex(prev + delta, &m_reportedQuality));
+		if (isVideo) {
+			AutoLock lock(&m_clientLock);
+			sendCorruptFrameRange(static_cast<uint32_t>(start), static_cast<uint32_t>(end));
+			proc->resetCorruptRange();
+		}
 	}
 }
 
@@ -986,6 +1077,7 @@ void GaikaiClient::onAudioDecoded(const void *data, size_t size, int frameNo)
 void GaikaiClient::decodeAudioFrames()
 {
 	bool bypass = m_config->audioBypassModeEnabled.get();
+	bool resample = m_config->audioResamplingEnabled.get();
 	g_clientLogger->info("Audio Bypass Mode is %s", bypass ? "ENABLED" : "DISABLED");
 	if (!bypass)
 		m_decodeThreads.audioFeedThread.start(feedAudioThreadProc, this);
@@ -993,11 +1085,20 @@ void GaikaiClient::decodeAudioFrames()
 	int frameBytes = m_audioProcessor ? m_audioProcessor->getAudioFrameBytes() : 1920;
 	if (frameBytes <= 0)
 		frameBytes = 1920;
+	int ringCap = frameBytes * 16;
+	int ringUsed = 0;
 	uint8_t *outBuf = static_cast<uint8_t *>(gk_malloc(static_cast<size_t>(frameBytes) * 4));
 	std::vector<int> frameNos;
 	std::vector<int> frameSizes;
+	int lastFrame = -1;
 
-	while (!m_shutdownEvent.isSet()) {
+	while (m_shutdownEvent.isNotSet()) {
+		if (!bypass && ringUsed + frameBytes > ringCap) {
+			g_clientLogger->warn("No room in ring buffer. Wait decoding for %d msec.", 20);
+			sceKernelDelayThread(20000);
+			ringUsed = 0;
+			continue;
+		}
 		MediaPacket pkt;
 		if (!m_audioQueue.pop(pkt, 100))
 			continue;
@@ -1006,9 +1107,47 @@ void GaikaiClient::decodeAudioFrames()
 		frameSizes.clear();
 		int n = feedNaluToProcessor(m_audioProcessor, reinterpret_cast<VideoPacketHeader *>(pkt.m_header),
 			pkt.m_data, pkt.m_size, outBuf, frameBytes * 4, 0, 0, 0, frameNos, frameSizes);
+		if (!frameNos.empty()) {
+			int cur = frameNos[0];
+			if (lastFrame >= 0 && cur < lastFrame) {
+				g_clientLogger->debug("Discarding old/concealed frame %d", cur);
+			} else if (lastFrame >= 0 && cur > lastFrame + 1) {
+				int lost = cur - lastFrame - 1;
+				g_clientLogger->debug(
+					"Detected %d lost frames at frame %d.  Total frames to conceal = %d, Interval = %f",
+					lost, cur, lost, 0.0);
+				for (int i = 1; i <= lost; ++i) {
+					g_clientLogger->debug("Inserting concealment frame for LOST frame - %d", lastFrame + i);
+					std::vector<int> cNos;
+					std::vector<int> cSizes;
+					if (m_audioProcessor->decodePayload(0, 0, 0, lastFrame + i, outBuf, frameBytes, cNos, cSizes) < 0)
+						g_clientLogger->info("FAILED to generate a concealment frame");
+				}
+			}
+			lastFrame = cur;
+		}
 		checkCorruptFrame(false);
-		if (n > 0)
-			onAudioDecoded(outBuf, static_cast<size_t>(n), frameNos.empty() ? 0 : frameNos[0]);
+		if (n > 0) {
+			if (!bypass && resample) {
+				double level = static_cast<double>(ringUsed) / static_cast<double>(ringCap);
+				g_clientLogger->debug(
+					"Resample:  ringBufferLevel: %f, (%d / %d), rate = %f %%",
+					level, ringUsed, ringCap, 100.0);
+			}
+			if (!bypass && n > ringCap - ringUsed) {
+				g_clientLogger->warn(
+					"FAILED to write audio frame to ring buffer.  Available = %d",
+					ringCap - ringUsed);
+			} else {
+				{
+					AutoLock lock(&m_audioRingLock);
+					m_audioFrameIds.push_back(static_cast<uint16_t>(frameNos.empty() ? 0 : frameNos[0]));
+					ringUsed += n;
+				}
+				m_audioCond.signal();
+				onAudioDecoded(outBuf, static_cast<size_t>(n), frameNos.empty() ? 0 : frameNos[0]);
+			}
+		}
 		delete pkt.m_header;
 	}
 
@@ -1023,8 +1162,64 @@ void *GaikaiClient::decodeAudioThreadProc(void *arg)
 
 void GaikaiClient::feedAudioFrames()
 {
-	while (!m_shutdownEvent.isSet())
+	uint32_t frameBytes = m_audioProcessor->getAudioFrameBytes();
+	uint8_t *buf = static_cast<uint8_t *>(gk_aligned_malloc(16, frameBytes));
+	if (!buf)
+		return;
+
+	while (m_shutdownEvent.isNotSet()) {
+		if (!m_audioFrameIds.empty() && m_audioFrameIds.size() >= 5)
+			break;
 		sceKernelDelayThread(10000);
+	}
+
+	int bits = m_audioProcessor->getAudioBitsPerSample();
+	int channels = m_audioProcessor->getAudioChannels();
+	int sampleRate = m_audioProcessor->getAudioSampleRate();
+	double frameMs = 1000.0 / (static_cast<double>(sampleRate) /
+		(static_cast<double>(frameBytes) / (static_cast<double>(bits * channels) * 0.125)));
+
+	GaikaiTimer feedTimer(true, 1000.0);
+	double nextTime = feedTimer.elapsed() + frameMs;
+
+	while (m_shutdownEvent.isNotSet()) {
+		double now = feedTimer.elapsed();
+		if (now - nextTime > frameMs * 2.0) {
+			g_clientLogger->debug(
+				"Audio feed thread - drift detected in expected feed time and measured feed timer:  %f",
+				now - nextTime);
+			nextTime = now + frameMs;
+		}
+		bool haveData = false;
+		{
+			AutoLock lock(&m_audioRingLock);
+			haveData = !m_audioFrameIds.empty();
+		}
+		if (!haveData) {
+			g_clientLogger->debug(
+				"Audio ringbuffer is too low (%d bytes).  Using concealment.",
+				0);
+			std::vector<int> frameNos;
+			std::vector<int> frameSizes;
+			if (m_audioProcessor->decodePayload(0, 0, 0, 0, buf, static_cast<int>(frameBytes), frameNos, frameSizes) < 0) {
+				g_clientLogger->info("FAILED to generate a concealment frame");
+				std::memset(buf, 0, frameBytes);
+			}
+		}
+		if (m_sessionListener) {
+			StreamAudioPacket pkt;
+			pkt.data = buf;
+			pkt.size = frameBytes;
+			pkt.frameId = 0;
+			m_sessionListener->onAudioFrame(&pkt);
+		}
+		nextTime += frameMs;
+		double remain = nextTime - feedTimer.elapsed();
+		if (remain > 0.0)
+			sceKernelDelayThread(static_cast<SceUInt>(remain * 1000.0));
+	}
+
+	gk_free(buf);
 }
 
 void *GaikaiClient::feedAudioThreadProc(void *arg)
@@ -1063,6 +1258,17 @@ void GaikaiClient::sendTagMismatchEvent(uint32_t count)
 void GaikaiClient::resetPlayback()
 {
 	g_clientLogger->info("Playback again. Cleanup will take time");
+	if (m_recvCrypt) {
+		delete m_recvCrypt;
+		m_recvCrypt = 0;
+	}
+	uint8_t key[16];
+	uint8_t iv[16];
+	std::memset(key, 0, sizeof(key));
+	std::memset(iv, 0, sizeof(iv));
+	m_reportedQuality = 11;
+	m_tagMismatchTimer.reset();
+	m_serverQuality = 0;
 	if (m_audioProcessor) {
 		m_audioProcessor->resetCorruptRange();
 		m_audioProcessor->reset();
@@ -1071,11 +1277,34 @@ void GaikaiClient::resetPlayback()
 		m_videoProcessor->resetCorruptRange();
 		m_videoProcessor->reset();
 	}
+	std::string playbackPath = m_config->playbackFile.get();
+	if (!playbackPath.empty()) {
+		std::ifstream ifs(playbackPath.c_str(), std::ios::in | std::ios::binary);
+		if (ifs.is_open()) {
+			ifs.read(reinterpret_cast<char *>(key), 16);
+			if (ifs.fail()) {
+				g_clientLogger->error("::Failed to read");
+				ifs.close();
+				return;
+			}
+			ifs.read(reinterpret_cast<char *>(iv), 16);
+			if (ifs.fail()) {
+				g_clientLogger->error("::Failed to read");
+				ifs.close();
+				return;
+			}
+			ifs.close();
+		}
+	}
+	m_recvCrypt = new Crypt(0x20000u, 0x4000u, 0x4000u, 0, key, iv);
+	if (m_connection)
+		m_connection->setRecvCrypt(m_recvCrypt);
 }
 
 void GaikaiClient::onQueueFlushed(const int *flushedCount)
 {
-	(void)flushedCount;
+	AutoLock lock(&m_qualityLock);
+	m_reportedQuality += *flushedCount;
 }
 
 bool GaikaiClient::unwrapKeyPos(uint32_t keyPos, uint64_t *outKeyPos)
@@ -1100,7 +1329,21 @@ struct DispatchListenerBase {
 
 class EventDispatcher : public DispatchListenerBase, public GaikaiRunnable {
 public:
-	virtual ~EventDispatcher();
+	virtual ~EventDispatcher()
+	{
+		m_stop = true;
+		m_cond.signal();
+		if (m_thread) {
+			m_thread->join();
+			delete m_thread;
+			m_thread = 0;
+		}
+		for (std::list<DispatchEventItem *>::iterator it = m_queue.begin(); it != m_queue.end(); ++it) {
+			if (*it)
+				delete *it;
+		}
+		m_queue.clear();
+	}
 	virtual void onStatusEvent(const DispatchEventItem &ev);
 	virtual void onErrorEvent(const DispatchEventItem &ev);
 	virtual void run();
@@ -1112,22 +1355,6 @@ public:
 	SessionListenerBase *m_listener;
 	GaikaiThread *m_thread;
 };
-
-EventDispatcher::~EventDispatcher()
-{
-	m_stop = true;
-	m_cond.signal();
-	if (m_thread) {
-		m_thread->join();
-		delete m_thread;
-		m_thread = 0;
-	}
-	for (std::list<DispatchEventItem *>::iterator it = m_queue.begin(); it != m_queue.end(); ++it) {
-		if (*it)
-			delete *it;
-	}
-	m_queue.clear();
-}
 
 void EventDispatcher::onStatusEvent(const DispatchEventItem &ev)
 {

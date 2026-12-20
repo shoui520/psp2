@@ -7,7 +7,10 @@
 
 #include <kernel/threadmgr.h>
 #include <cstdlib>
+#include <iostream>
 #include <string>
+
+static GaikaiLog *s_simLogger = GaikaiLog::getLogger(8);
 
 static std::string buildSimulationErrorJson(uint32_t errorCode, const std::string &simCode, const std::string &simName)
 {

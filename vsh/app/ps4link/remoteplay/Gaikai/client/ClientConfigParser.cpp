@@ -119,6 +119,10 @@ bool ClientConfigParser::applyJsonItem(ClientConfig *config, const cJSON *item)
 		&config->password,
 		&config->curlCAPath,
 		&config->curlCAInfo,
+		&config->demo,
+		&config->demoPassword,
+		&config->anonDemoCertFile,
+		&config->anonDemoKeyFile,
 	};
 	const size_t count = sizeof(options) / sizeof(options[0]);
 	for (size_t i = 0; i < count; ++i) {
@@ -209,23 +213,184 @@ bool ClientConfigParser::applyJsonItem(ClientConfig *config, const cJSON *const 
 	return applyJsonItem(config, *rootPtr);
 }
 
+template <typename T>
+static bool setBinaryOption(ConfigValueBase *opt, T value)
+{
+	bool ok = false;
+	switch (opt->getType()) {
+	case 1:
+		static_cast<IntOption *>(opt)->set(static_cast<int>(value));
+		ok = true;
+		break;
+	case 2:
+		static_cast<BoolOption *>(opt)->set(value != 0);
+		ok = true;
+		break;
+	case 3:
+		static_cast<CharOption *>(opt)->set(static_cast<uint8_t>(value));
+		ok = true;
+		break;
+	case 4:
+		static_cast<DoubleOption *>(opt)->set(static_cast<double>(value));
+		ok = true;
+		break;
+	default:
+		break;
+	}
+	std::vector<std::string> names = opt->getNames();
+	if (ok)
+		g_configParserLogger->info("Set binary parameter: %s", names[0].c_str());
+	else
+		g_configParserLogger->warn("Illegal binary parameter setting: %s", names[0].c_str());
+	return ok;
+}
+
 bool ClientConfigParser::setOption(ClientConfig *config, const char *key, const ConfigValueBase &val)
 {
-	if (!config || !key)
-		return false;
-	if (val.getType() == 0) {
-		const StringOption &opt = static_cast<const StringOption &>(val);
-		return parseKeyValue(config, key, opt.get().c_str());
+	ConfigValueBase *options[] = {
+		&config->encryptionEnabled,
+		&config->decodeType,
+		&config->enable3D,
+		&config->noAudio,
+		&config->noVideo,
+		&config->pullData,
+		&config->enableAudioQMonitor,
+		&config->enableVideoQMonitor,
+		&config->deviceId,
+		&config->gamepadFilterMs,
+		&config->forceGamepad,
+		&config->force3DMode,
+		&config->videoWidth,
+		&config->videoHeight,
+		&config->maxVideoQueueSize,
+		&config->maxAudioQueueSize,
+		&config->loglevel,
+		&config->publishCDR,
+		&config->debugSession,
+		&config->launchConfig,
+		&config->simulationQueueNumber,
+		&config->simulationQueueInterval,
+		&config->launchSpecification,
+		&config->sessionId,
+		&config->sessionKey,
+		&config->launchSlot,
+		&config->publicIp,
+		&config->publicPort,
+		&config->senkushaBindPort,
+		&config->streamBindPort,
+		&config->privateIp,
+		&config->mtu,
+		&config->upstreamMtu,
+		&config->entitlementId,
+		&config->language,
+		&config->acceptButton,
+		&config->clientWidth,
+		&config->clientHeight,
+		&config->audioChannels,
+		&config->model,
+		&config->platform,
+		&config->input,
+		&config->cloudEndpoint,
+		&config->videoEncoderProfile,
+		&config->audioEncoderProfile,
+		&config->adaptiveStreamMode,
+		&config->gkCloudAuthCode,
+		&config->gkPs3AuthCode,
+		&config->resolutionSetting,
+		&config->npEnv,
+		&config->yuvCoefficient,
+		&config->parentalLevel,
+		&config->launchTarget,
+		&config->homeSharing,
+		&config->fakeFrames,
+		&config->afkTimer,
+		&config->minAllowedBitrate,
+		&config->badQualityBitrate,
+		&config->simulationMode,
+		&config->simulationStep,
+		&config->simulationCode,
+		&config->simulationName,
+		&config->redirectUri,
+		&config->dumpFile,
+		&config->playbackFile,
+		&config->dumpVideoNalu,
+		&config->maxRttOverride,
+		&config->AVTimeoutThreshold,
+		&config->timeZone,
+		&config->summerTime,
+		&config->dropAudio,
+		&config->dropVideo,
+		&config->handshakeKey,
+		&config->encryptionSupported,
+		&config->notifySettings,
+		&config->startTimeStamp,
+		&config->bwOverride,
+		&config->trpEnabled,
+		&config->anonymousStreaming,
+		&config->audioResamplingEnabled,
+		&config->audioBypassModeEnabled,
+		&config->ipToUse,
+		&config->signInId,
+		&config->password,
+		&config->curlCAPath,
+		&config->curlCAInfo,
+		&config->demo,
+		&config->demoPassword,
+		&config->anonDemoCertFile,
+		&config->anonDemoKeyFile,
+	};
+	const size_t count = sizeof(options) / sizeof(options[0]);
+	bool matched = false;
+	for (size_t i = 0; i < count && !matched; ++i) {
+		std::vector<std::string> names = options[i]->getNames();
+		std::string firstName = names[0];
+		for (size_t j = 0; j < names.size() && !matched; ++j) {
+			if (strcasecmp(key, names[j].c_str()) == 0) {
+				if (options[i]->isSet())
+					g_configParserLogger->warn("Parameter %s has already been set once.", firstName.c_str());
+				bool ok = false;
+				switch (val.getType()) {
+				case 0: {
+					const StringOption &opt = static_cast<const StringOption &>(val);
+					ok = options[i]->parseString(opt.get());
+					break;
+				}
+				case 1: {
+					const IntOption &opt = static_cast<const IntOption &>(val);
+					ok = setBinaryOption(options[i], opt.get());
+					break;
+				}
+				case 2: {
+					const BoolOption &opt = static_cast<const BoolOption &>(val);
+					ok = setBinaryOption(options[i], opt.get());
+					break;
+				}
+				case 3: {
+					const CharOption &opt = static_cast<const CharOption &>(val);
+					ok = setBinaryOption(options[i], opt.get());
+					break;
+				}
+				case 4: {
+					const DoubleOption &opt = static_cast<const DoubleOption &>(val);
+					ok = setBinaryOption(options[i], opt.get());
+					break;
+				}
+				default:
+					continue;
+				}
+				if (ok)
+					matched = true;
+			}
+		}
 	}
-	if (val.getType() == 1) {
-		const IntOption &opt = static_cast<const IntOption &>(val);
-		char buf[32];
-		snprintf(buf, sizeof(buf), "%d", opt.get());
-		return parseKeyValue(config, key, buf);
+	if (!matched) {
+		std::vector<std::string> deviceNames = config->deviceId.getNames();
+		if (strcasecmp(key, deviceNames[0].c_str()) == 0)
+			matched = true;
 	}
-	if (val.getType() == 2) {
-		const BoolOption &opt = static_cast<const BoolOption &>(val);
-		return parseKeyValue(config, key, opt.get() ? "true" : "false");
+	if (matched) {
+		g_configParserLogger->debug("Set parameter: %s", key);
+		return true;
 	}
 	g_configParserLogger->warn("Unexpected parameter: %s ", key);
 	return false;

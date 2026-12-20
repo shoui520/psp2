@@ -24,9 +24,9 @@ public:
 	virtual ~StringGuard();
 
 	virtual bool evaluate(const FsmEvent *event) const;
-	virtual const std::string *getValue() const;
+	const std::string *getValue() const;
 
-	std::string *m_value;
+	FsmEvent *m_value;
 };
 
 typedef StringGuard FsmGuard;

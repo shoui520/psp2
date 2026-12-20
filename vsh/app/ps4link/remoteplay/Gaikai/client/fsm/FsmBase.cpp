@@ -17,7 +17,7 @@ std::string FsmEvent::getName() const
 }
 
 StringGuard::StringGuard(const std::string &value)
-	: m_value(new std::string(value))
+	: m_value(new FsmEvent(std::string(value)))
 {
 }
 
@@ -29,14 +29,12 @@ StringGuard::~StringGuard()
 
 bool StringGuard::evaluate(const FsmEvent *event) const
 {
-	std::string lhs(*m_value);
-	std::string rhs = event->getName();
-	return lhs.compare(rhs) == 0;
+	return m_value->getName().compare(event->getName()) == 0;
 }
 
 const std::string *StringGuard::getValue() const
 {
-	return m_value;
+	return &m_value->m_name;
 }
 
 FsmState::FsmState(const std::string &name, FsmBase *fsm, bool isTerminal)

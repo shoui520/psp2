@@ -1,4 +1,5 @@
 #include "gaikai-player.h"
+#include "Base64.h"
 #include "ClientConfig.h"
 #include "EventMgr.h"
 #include "FileUtil.h"
@@ -7,6 +8,7 @@
 #include "SenkushaClient.h"
 #include "heap.h"
 #include <cJSON.h>
+#include <openssl/rand.h>
 #include <iostream>
 #include <math.h>
 #include <stdio.h>
@@ -800,20 +802,66 @@ bool gaikai_player_5B953896(RemotePlayPlayer *player, const char *hostIp, int po
 		return false;
 
 	cJSON *slot = cJSON_GetObjectItem(player->launchSlot, "launchSlot");
-	if (slot) {
-		if (hostIp)
-			cJSON_ReplaceItemInObject(slot, "publicIp", cJSON_CreateString(hostIp));
-		cJSON_ReplaceItemInObject(slot, "port", cJSON_CreateNumber(port));
-	}
+	if (!slot)
+		return false;
+
+	cJSON_ReplaceItemInObject(slot, "publicIp", cJSON_CreateString(hostIp));
+	cJSON_ReplaceItemInObject(slot, "port", cJSON_CreateNumber(static_cast<uint16_t>(port)));
 	SetStreamBindPortInJson(player, 0);
+
+	unsigned char randKey[16];
+	memset(randKey, 0, sizeof(randKey));
+	RAND_bytes(randKey, sizeof(randKey));
+	std::string keyB64 = base64_encode(randKey, sizeof(randKey));
+
+	cJSON *launchSpec = cJSON_GetObjectItem(player->launchSlot, "launchSpecification");
+	cJSON *rootHandshakeKey = cJSON_CreateString(keyB64.c_str());
+	cJSON *specHandshakeKey = cJSON_CreateString(keyB64.c_str());
+	if (cJSON_GetObjectItem(player->launchSlot, "handshakeKey"))
+		cJSON_ReplaceItemInObject(player->launchSlot, "handshakeKey", rootHandshakeKey);
+	else
+		cJSON_AddItemToObject(player->launchSlot, "handshakeKey", rootHandshakeKey);
+	if (cJSON_GetObjectItem(launchSpec, "handshakeKey"))
+		cJSON_ReplaceItemInObject(launchSpec, "handshakeKey", specHandshakeKey);
+	else
+		cJSON_AddItemToObject(launchSpec, "handshakeKey", specHandshakeKey);
+
+	bool useEncryption = true;
+	cJSON *disableEnc = cJSON_GetObjectItem(player->launchSlot, "disableRPEncryption");
+	if (disableEnc)
+		useEncryption = (disableEnc->valueint != 1);
+	if (!useEncryption) {
+		cJSON_ReplaceItemInObject(player->launchSlot, "handshakeKey", cJSON_CreateString(""));
+		cJSON_ReplaceItemInObject(launchSpec, "handshakeKey", cJSON_CreateString(""));
+	}
+
+	char *specStr = cJSON_PrintUnformatted(launchSpec);
+	size_t rawLen = strlen(specStr) + 1;
+	unsigned int paddedLen = static_cast<unsigned int>((rawLen + 15) & ~15U);
+	unsigned char *encBuf = new unsigned char[paddedLen];
+	memset(encBuf, 0, paddedLen);
+	unsigned char *plainBuf = new unsigned char[paddedLen];
+	memset(plainBuf, 0, paddedLen);
+	memcpy(plainBuf, specStr, rawLen);
+
+	if (!player->launchCallback)
+		return false;
+
+	player->launchCallback(encBuf, paddedLen, 0);
+	for (size_t i = 0; i < rawLen; ++i)
+		encBuf[i] ^= plainBuf[i];
+
+	std::string encB64 = base64_encode(encBuf, paddedLen);
+	cJSON_ReplaceItemInObject(player->launchSlot, "launchSpecification", cJSON_CreateString(encB64.c_str()));
+	delete[] plainBuf;
+	delete[] encBuf;
+	gk_free(specStr);
 
 	char *cfgStr = cJSON_PrintUnformatted(player->launchSlot);
 	bool ok = false;
-	if (cfgStr) {
-		if (player->impl->parseConfigString(cfgStr))
-			ok = player->impl->start();
-		gk_free(cfgStr);
-	}
+	if (player->impl->parseConfigString(cfgStr))
+		ok = player->impl->start();
+	gk_free(cfgStr);
 	return ok;
 }
 

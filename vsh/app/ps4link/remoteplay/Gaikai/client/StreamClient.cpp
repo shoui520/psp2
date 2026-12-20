@@ -18,7 +18,7 @@ StreamClient::StreamClient()
 StreamClient *gk_client_create(const std::string &appName, const std::string &localIp)
 {
 	StreamClient *sc = new StreamClient();
-	sc->client = new GaikaiClient(appName, localIp);
+	sc->client = new GaikaiClient(std::string(appName), std::string(localIp));
 	sc->logOverlayEnabled = false;
 	sc->logOverlayLevel = 0;
 	sc->logOverlayLocation = 0;
@@ -147,8 +147,9 @@ bool gk_client_run(StreamClient *sc)
 
 void gk_client_stop(StreamClient *sc, const std::string &reason)
 {
+	(void)reason;
 	if (sc && sc->client)
-		sc->client->requestTermination(0x00160034u, reason);
+		sc->client->requestTermination(0x00160034u, std::string(""));
 }
 
 void gk_client_set_fps_high(StreamClient *sc, bool highFps)
@@ -267,8 +268,8 @@ void SessionListenerBase::onAudioFormat(int, int, int, bool, uint32_t) {}
 void SessionListenerBase::onVideoConfig(const StreamVideoPacket *) {}
 void SessionListenerBase::onVideoFrame(const StreamVideoPacket *) {}
 void SessionListenerBase::onAudioFrame(const StreamAudioPacket *) {}
-void SessionListenerBase::onRumble(const void *) {}
-void SessionListenerBase::onLed(const void *) {}
+void SessionListenerBase::onPerfStats(const void *) {}
 void SessionListenerBase::onError(int, const std::string &) {}
 void SessionListenerBase::onStatus(int, const std::string &) {}
+void SessionListenerBase::onStreamEvent(const void *) {}
 void SessionListenerBase::onLog(int, int, const char *) {}

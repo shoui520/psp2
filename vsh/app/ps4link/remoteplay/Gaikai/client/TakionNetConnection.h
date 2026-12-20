@@ -123,7 +123,7 @@ public:
 	bool sendDisconnect();
 	bool sendInputHistory();
 	bool sendFeedback(const InputEvent *ev);
-	bool sendControllerConnection(int controllerId, bool connected);
+	bool sendControllerConnection(int controllerId, bool connected, int controllerType);
 	bool sendPacketLoss(uint32_t startFrame, uint32_t endFrame, uint32_t packetsLost);
 	bool sendCorruptFrame(uint32_t startFrame, uint32_t endFrame);
 	bool sendLogs(const std::string &logData);

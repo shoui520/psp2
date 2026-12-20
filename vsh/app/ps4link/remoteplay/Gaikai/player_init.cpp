@@ -11,18 +11,6 @@ void gk_player_hook_noop(void *arg)
 	(void)arg;
 }
 
-void gk_player_pair_noop_a(void *first, void *second)
-{
-	(void)first;
-	(void)second;
-}
-
-void gk_player_pair_noop_b(void *first, void *second)
-{
-	(void)first;
-	(void)second;
-}
-
 void *gk_player_identity_a(void *ptr)
 {
 	return ptr;

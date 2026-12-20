@@ -89,16 +89,9 @@ public:
 		}
 	}
 
-	virtual void onRumble(const void *rumble)
+	virtual void onPerfStats(const void *stats)
 	{
-		if (m_player->m_listener)
-			m_player->m_listener->onRumble(rumble);
-	}
-
-	virtual void onLed(const void *led)
-	{
-		if (m_player->m_listener)
-			m_player->m_listener->onLed(led);
+		(void)stats;
 	}
 
 	virtual void onError(int code, const std::string &msg)
@@ -156,6 +149,11 @@ public:
 			m_player->m_listener->onStatus(code, text);
 	}
 
+	virtual void onStreamEvent(const void *data)
+	{
+		(void)data;
+	}
+
 	virtual void onLog(int level, int cat, const char *msg)
 	{
 		(void)level;
@@ -163,15 +161,27 @@ public:
 		(void)msg;
 	}
 
-	virtual void onPerfStats(const void *stats)
+	virtual void onRumble(const void *rumble)
 	{
-		(void)stats;
+		if (m_player->m_listener)
+			m_player->m_listener->onRumble(rumble);
+	}
+
+	virtual void onLed(const void *led)
+	{
+		if (m_player->m_listener)
+			m_player->m_listener->onLed(led);
 	}
 
 	virtual void onProfilerSummary(const void *summary)
 	{
 		if (m_player->m_debugManager)
 			m_player->m_debugManager->dumpProfilerSummary(static_cast<const GaikaiProfilerSummary *>(summary));
+	}
+
+	virtual void onPerfStatsReport(const void *data)
+	{
+		(void)data;
 	}
 
 private:

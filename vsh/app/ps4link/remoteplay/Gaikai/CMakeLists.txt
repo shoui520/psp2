@@ -220,6 +220,7 @@ set_source_files_properties(
 	COMPILE_OPTIONS "-O3;-fno-rtti;-fno-exceptions"
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR};${CMAKE_CURRENT_SOURCE_DIR}/client;${CMAKE_CURRENT_SOURCE_DIR}/client/fsm;${CMAKE_CURRENT_SOURCE_DIR}/gaikai-utils/include;${CMAKE_CURRENT_SOURCE_DIR}/tak-p;${CMAKE_CURRENT_SOURCE_DIR}/tak-c;${PSP2_SRC}/contrib/cjson-70984d4;${PSP2_SRC}/contrib/opus-1.1/include;${GAIKAI_OPENSSL_CONFIG_DIR};${GAIKAI_OPENSSL_DIR}/include;${GAIKAI_PROTOBUF_CONFIG_DIR};${GAIKAI_PROTOBUF_DIR}/src;$ENV{PSP2_SDK}/target/include"
 )
+set_property(SOURCE client/TakionNetConnection.cpp APPEND PROPERTY COMPILE_DEFINITIONS "NDEBUG")
 set_source_files_properties(
 	gaikai-utils/src/Base64.cpp
 	CryptOpenSsl.cpp
@@ -1135,7 +1136,7 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN19TakionNetConnection21handleKeyFrameRequestERKN2GK6takion5proto13TakionMessageE
 -u _ZN19TakionNetConnection23sendBitrateDebugMessageEbf
 -u _ZN19TakionNetConnection24onAudioGmacErrorCallbackEPvj
--u _ZN19TakionNetConnection24sendControllerConnectionEib
+-u _ZN19TakionNetConnection24sendControllerConnectionEibi
 -u _ZN19TakionNetConnection26sendLogOverlayDebugMessageEbih
 -u _ZN19TakionNetConnection5closeEv
 -u _ZN19TakionNetConnection7connectERK12ClientConfigPK10EcdhCryptoPvPKh
@@ -2798,10 +2799,10 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _ZN19SessionListenerBase13onVideoConfigEPK17StreamVideoPacket
 -u _ZN19SessionListenerBase12onVideoFrameEPK17StreamVideoPacket
 -u _ZN19SessionListenerBase12onAudioFrameEPK17StreamAudioPacket
--u _ZN19SessionListenerBase8onRumbleEPKv
--u _ZN19SessionListenerBase5onLedEPKv
+-u _ZN19SessionListenerBase11onPerfStatsEPKv
 -u _ZN19SessionListenerBase7onErrorEiRKSs
 -u _ZN19SessionListenerBase8onStatusEiRKSs
+-u _ZN19SessionListenerBase13onStreamEventEPKv
 -u _ZN19SessionListenerBase5onLogEiiPKc
 -u _ZN18ClientConfigParserD1Ev
 -u _ZN18ClientConfigParserD0Ev
@@ -2862,8 +2863,6 @@ file(WRITE "${GAIKAI_KEEP_RSP}" "
 -u _Z15copyStringValueRKSs
 -u _ZN14GaikaiProfiler17getThreadInstanceEv
 -u _Z19gk_player_hook_noopPv
--u _Z21gk_player_pair_noop_aPvS_
--u _Z21gk_player_pair_noop_bPvS_
 -u _Z20gk_player_identity_aPv
 -u _Z20gk_player_identity_bPv
 -u _Z19gk_player_read_flagPKh

@@ -83,12 +83,13 @@ public:
 	virtual void onVideoConfig(const StreamVideoPacket *pkt);
 	virtual void onVideoFrame(const StreamVideoPacket *pkt);
 	virtual void onAudioFrame(const StreamAudioPacket *pkt);
-	virtual void onRumble(const void *rumble);
-	virtual void onLed(const void *led);
+	virtual void onPerfStats(const void *stats);
 	virtual void onError(int code, const std::string &msg);
 	virtual void onStatus(int code, const std::string &msg);
+	virtual void onStreamEvent(const void *data);
 	virtual void onLog(int level, int cat, const char *msg);
-	virtual void onPerfStats(const void *stats) = 0;
+	virtual void onRumble(const void *rumble) = 0;
+	virtual void onLed(const void *led) = 0;
 	virtual void onProfilerSummary(const void *summary) = 0;
 };
 
