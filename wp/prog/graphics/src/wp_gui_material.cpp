@@ -1576,7 +1576,7 @@ struct WpGuiNodeBase2 : public WpGuiMaterialBase {
 		}
 	}
 
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		struct WpGuiStreamReader {
 			uint32_t m_flags;
@@ -1760,7 +1760,7 @@ struct BxVFontRootNode : public WpGuiNodeBase2 {
 		m_nodeType = 3;
 	}
 	virtual ~BxVFontRootNode() {}
-	virtual void updateNode(void *streamPtr) { (void)streamPtr; }
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr) { (void)streamPtr; }
 };
 
 /* 0x811335f2 */
@@ -3678,7 +3678,7 @@ struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
 			g_guiLibAllocator->deallocate(sub);
 		}
 	}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint16_t *words = reinterpret_cast<const uint16_t *>(stream->m_cursor);
@@ -3746,7 +3746,7 @@ struct WpGuiNodeEffect : public WpGuiNodeBase2 {
 			m_effectBuf = NULL;
 		}
 	}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint8_t *b = stream->m_cursor;
@@ -3787,7 +3787,7 @@ struct WpGuiNodeLightFalloff : public WpGuiNodeBase2 {
 		memcpy(&m_lightRes, &src.m_lightRes, 0x340u - offsetof(WpGuiNodeLightFalloff, m_lightRes));
 	}
 	virtual ~WpGuiNodeLightFalloff() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const float *f = reinterpret_cast<const float *>(stream->m_cursor);
@@ -3826,7 +3826,7 @@ struct WpGuiNodeSpriteIndex : public WpGuiNodeBase2 {
 		m_spriteFlags = src.m_spriteFlags;
 	}
 	virtual ~WpGuiNodeSpriteIndex() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
@@ -3860,7 +3860,7 @@ struct WpGuiNodeCameraTarget : public WpGuiNodeBase2 {
 		       0x380u - offsetof(WpGuiNodeCameraTarget, m_camTargetMode));
 	}
 	virtual ~WpGuiNodeCameraTarget() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint8_t *b = stream->m_cursor;
@@ -3901,7 +3901,7 @@ struct WpGuiNodeLocator : public WpGuiNodeBase2 {
 		memcpy(&m_locRes[0], &src.m_locRes[0], 0x350u - offsetof(WpGuiNodeLocator, m_locRes));
 	}
 	virtual ~WpGuiNodeLocator() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
@@ -3971,7 +3971,7 @@ struct WpGuiNodeJoint : public WpGuiNodeBase2 {
 		       0x360u - offsetof(WpGuiNodeJoint, m_jointPos));
 	}
 	virtual ~WpGuiNodeJoint() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint16_t *h = reinterpret_cast<const uint16_t *>(stream->m_cursor);
@@ -4014,7 +4014,7 @@ struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 		       0x398u - offsetof(WpGuiNodeCameraAspect, m_camData));
 	}
 	virtual ~WpGuiNodeCameraAspect() {}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
@@ -4076,7 +4076,7 @@ struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
 			it = reinterpret_cast<WpGuiMaterialBase **>(it)[2];
 		}
 	}
-	virtual void updateNode(void *streamPtr)
+	__attribute__((noinline)) virtual void updateNode(void *streamPtr)
 	{
 		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
 		const uint8_t *b = stream->m_cursor;
@@ -6210,3 +6210,484 @@ struct WpGuiNodeProxy : public WpGuiNodeBase2 {
 		reinterpret_cast<WpGuiDrawableNode *>(m_target)->drawDepth(renderCtx, camCtx);
 	}
 };
+
+WpGuiTexture *g_guiDefaultWhiteTex;
+
+static inline float32x4_t wpGuiReadRgbaU8(const uint8_t *src)
+{
+	float32x4_t v = {
+		static_cast<float>(src[0]),
+		static_cast<float>(src[1]),
+		static_cast<float>(src[2]),
+		static_cast<float>(src[3]),
+	};
+	return vmulq_f32(v, vdupq_n_f32(1.0f / 255.0f));
+}
+
+/* 0x8112dad4 */
+__attribute__((noinline))
+WpGuiTexture *wpGuiDvsReadTexture(WpGuiStreamReader *stream, void *texMgrCtx, const char *gxtDir)
+{
+	uint8_t *cur = stream->m_cur;
+	int16_t scaleRaw = *reinterpret_cast<const int16_t *>(cur);
+	uint8_t filterByte = cur[2];
+	uint8_t addrFlags = cur[3];
+	const char *texName = reinterpret_cast<const char *>(cur + 4);
+	stream->m_cur = cur + 0x24;
+
+	WpGuiTexture *tex = NULL;
+	if (texName[0] != '\0') {
+		void *mem = wpGuiAllocGfxObj(sizeof(WpGuiTexture));
+		if (mem != NULL)
+			tex = wpGuiTexCreateFromName(static_cast<WpGuiTexture *>(mem), texName,
+						     static_cast<WpGuiTexLoader *>(texMgrCtx), gxtDir);
+	} else {
+		void *mem = wpGuiAllocGfxObj(sizeof(WpGuiTexture));
+		if (mem != NULL)
+			tex = new (mem) WpGuiTexture(*g_guiDefaultWhiteTex);
+	}
+
+	tex->m_flag = static_cast<uint8_t>(filterByte >> 4);
+	tex->m_scale = static_cast<float>(scaleRaw) * 0.0078125f;
+	SceGxmTextureFilter filt = ((filterByte & 0x0Fu) != 0u)
+		? SCE_GXM_TEXTURE_FILTER_LINEAR
+		: SCE_GXM_TEXTURE_FILTER_POINT;
+	wpGuiTextureSetFilter(tex, filt, filt);
+
+	SceGxmTextureAddrMode uMode;
+	if ((addrFlags & 1u) != 0u)
+		uMode = SCE_GXM_TEXTURE_ADDR_REPEAT;
+	else if ((addrFlags & 4u) != 0u)
+		uMode = SCE_GXM_TEXTURE_ADDR_MIRROR;
+	else
+		uMode = SCE_GXM_TEXTURE_ADDR_CLAMP;
+
+	SceGxmTextureAddrMode vMode;
+	if ((addrFlags & 2u) != 0u)
+		vMode = SCE_GXM_TEXTURE_ADDR_REPEAT;
+	else if ((addrFlags & 8u) != 0u)
+		vMode = SCE_GXM_TEXTURE_ADDR_MIRROR;
+	else
+		vMode = SCE_GXM_TEXTURE_ADDR_CLAMP;
+
+	wpGuiTextureSetAddrMode(tex, uMode, vMode);
+
+	if (texName[0] != '\0' && tex->m_data == NULL) {
+		delete tex;
+		return NULL;
+	}
+	return tex;
+}
+
+/* 0x8112dbdc */
+__attribute__((noinline))
+void wpGuiDvsReadMaterial(WpGuiMaterial *mat, WpGuiStreamReader *stream,
+			  void *texMgrCtx, const char *gxtDir)
+{
+	uint8_t *cur = stream->m_cur;
+	uint32_t wordCount = *reinterpret_cast<const uint32_t *>(cur);
+	uint32_t flags = *reinterpret_cast<const uint32_t *>(cur + 4);
+	uint32_t dirtyFlags = *reinterpret_cast<const uint32_t *>(cur + 8);
+	mat->m_flags = flags;
+	mat->m_dirtyFlags = dirtyFlags;
+
+	float32x4_t ambientColor = wpGuiReadRgbaU8(cur + 16);
+	float32x4_t diffuseColor = wpGuiReadRgbaU8(cur + 20);
+	float32x4_t specularColor = wpGuiReadRgbaU8(cur + 24);
+	float32x4_t emissiveColor = wpGuiReadRgbaU8(cur + 28);
+	vst1q_f32(mat->m_color0, ambientColor);
+	vst1q_f32(mat->m_color1, diffuseColor);
+	vst1q_f32(mat->m_color2, specularColor);
+	vst1q_f32(mat->m_color3, emissiveColor);
+
+	float shininess = static_cast<float>(cur[32]) * 0.03125f;
+	float specularScale = static_cast<float>(cur[33]) * 0.0078125f;
+	float32x4_t scaledSpecular = vmulq_n_f32(specularColor, specularScale);
+	vst1q_f32(mat->m_color2, scaledSpecular);
+	mat->m_params[0] = shininess;
+	mat->m_params[2] = specularScale;
+	mat->m_params[3] = static_cast<float>(cur[34]) * 0.0078125f;
+	mat->m_params[1] = static_cast<float>(cur[35]);
+
+	float sx = vgetq_lane_f32(scaledSpecular, 0);
+	float sy = vgetq_lane_f32(scaledSpecular, 1);
+	float sz = vgetq_lane_f32(scaledSpecular, 2);
+	if (sx * sx + sy * sy + sz * sz > 0.0f) {
+		dirtyFlags |= 0x02000000u;
+		mat->m_dirtyFlags = dirtyFlags;
+	}
+
+	mat->m_params[4] = *reinterpret_cast<const float *>(cur + 36);
+	mat->m_params[5] = *reinterpret_cast<const float *>(cur + 40);
+	mat->m_params[6] = *reinterpret_cast<const float *>(cur + 44);
+	stream->m_cur = cur + 48;
+
+	WpGuiTexture *tex0 = NULL;
+	if ((dirtyFlags & 1u) != 0u) {
+		tex0 = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		dirtyFlags = mat->m_dirtyFlags;
+	}
+	mat->m_textures[0] = tex0;
+
+	WpGuiTexture *tex1 = NULL;
+	if ((dirtyFlags & 0x1000u) != 0u) {
+		tex1 = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		dirtyFlags = mat->m_dirtyFlags;
+		tex0 = static_cast<WpGuiTexture *>(mat->m_textures[0]);
+	}
+	mat->m_textures[1] = tex1;
+
+	if (tex0 == NULL && tex1 != NULL) {
+		mat->m_textures[0] = tex1;
+		mat->m_textures[1] = NULL;
+		dirtyFlags = (dirtyFlags & ~0x1000u) | 1u;
+		mat->m_dirtyFlags = dirtyFlags;
+	}
+
+	WpGuiTexture *tex2 = NULL;
+	if ((dirtyFlags & 8u) != 0u) {
+		tex2 = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		dirtyFlags = mat->m_dirtyFlags;
+	}
+	mat->m_textures[2] = tex2;
+
+	WpGuiTexture *tex3 = NULL;
+	if ((dirtyFlags & 0x8002u) != 0u) {
+		tex3 = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		dirtyFlags = mat->m_dirtyFlags;
+	}
+	mat->m_textures[3] = tex3;
+
+	WpGuiTexture *tex4 = NULL;
+	if ((dirtyFlags & 4u) != 0u) {
+		tex4 = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		dirtyFlags = mat->m_dirtyFlags;
+	}
+	mat->m_textures[4] = tex4;
+
+	if ((dirtyFlags & 0x400u) != 0u) {
+		mat->m_textures[2] = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+		mat->m_textures[1] = wpGuiDvsReadTexture(stream, texMgrCtx, gxtDir);
+	}
+
+	stream->m_cur = stream->m_base + wordCount * 4u;
+}
+
+/* 0x8112f49e */
+__attribute__((noinline))
+void wpGuiDvsReadMaterials(BxVFontPanelBucketState *panel, WpGuiStreamReader *stream,
+			   void *texMgrCtx, const char *gxtDir)
+{
+	uint8_t *panelBytes = reinterpret_cast<uint8_t *>(panel);
+	const uint32_t *hdr = reinterpret_cast<const uint32_t *>(stream->m_cur);
+	uint32_t wordCount = hdr[0];
+	int16_t matCount = static_cast<int16_t>(hdr[1]);
+	*reinterpret_cast<int16_t *>(panelBytes + 0x124) = matCount;
+
+	if (matCount <= 0) {
+		*reinterpret_cast<WpGuiMaterial **>(panelBytes + 0x180) = NULL;
+	} else {
+		stream->m_cur += 8;
+		void *raw = bxVFontMaterialArrayNew(static_cast<size_t>(matCount) * sizeof(WpGuiMaterial) + 8u);
+		WpGuiMaterial *mats = NULL;
+		if (raw != NULL) {
+			static_cast<int *>(raw)[1] = matCount;
+			mats = reinterpret_cast<WpGuiMaterial *>(static_cast<uint8_t *>(raw) + 8);
+			for (int i = 0; i < matCount; ++i) {
+				new (&mats[i]) WpGuiMaterial();
+				mats[i].init();
+			}
+		}
+		*reinterpret_cast<WpGuiMaterial **>(panelBytes + 0x180) = mats;
+		for (int i = 0; i < matCount; ++i)
+			wpGuiDvsReadMaterial(&mats[i], stream, texMgrCtx, gxtDir);
+	}
+	stream->m_cur = stream->m_base + wordCount * 4u;
+}
+
+struct WpGuiNodePropBucket {
+	virtual ~WpGuiNodePropBucket() {}
+	void *m_listVtable;
+	void *m_head;
+	void *m_tail;
+};
+
+struct WpGuiNodePropEntry {
+	virtual ~WpGuiNodePropEntry() {}
+	WpGuiNodePropEntry *m_prev;
+	WpGuiNodePropEntry *m_next;
+	int m_index;
+};
+
+/* 0x8112e4ae */
+__attribute__((noinline))
+void wpGuiNodeReadProps(WpGuiNodeBase2 *node, WpGuiStreamReader *stream)
+{
+	uint8_t *nodeBytes = reinterpret_cast<uint8_t *>(node);
+	int propCount = *reinterpret_cast<const int *>(stream->m_cur);
+	stream->m_cur += 4;
+
+	uint8_t **props = static_cast<uint8_t **>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(propCount * 4), g_guiLibAllocator));
+	*reinterpret_cast<uint8_t ***>(nodeBytes + 0x250) = props;
+
+	WpGuiNodePropBucket **buckets = static_cast<WpGuiNodePropBucket **>(
+		bxVFontPoolAlloc(0x80u, g_guiLibAllocator));
+	*reinterpret_cast<WpGuiNodePropBucket ***>(nodeBytes + 0x254) = buckets;
+	memset(buckets, 0, 0x80u);
+
+	for (int i = 0; i < propCount; ++i) {
+		uint8_t *propData = stream->m_cur;
+		props[i] = propData;
+		uint32_t bucketIdx = *reinterpret_cast<const uint32_t *>(propData) & 0x1Fu;
+		WpGuiNodePropBucket *bucket = buckets[bucketIdx];
+		if (bucket == NULL) {
+			void *bmem = wpGuiAllocGfxObj(0x14u);
+			if (bmem != NULL) {
+				bucket = static_cast<WpGuiNodePropBucket *>(bmem);
+				*reinterpret_cast<void **>(bucket) = NULL;
+				bucket->m_listVtable = NULL;
+				bucket->m_head = NULL;
+				bucket->m_tail = NULL;
+			}
+			buckets[bucketIdx] = bucket;
+		}
+		void *emem = wpGuiAllocGfxObj(0x10u);
+		WpGuiNodePropEntry *entry = NULL;
+		if (emem != NULL) {
+			entry = static_cast<WpGuiNodePropEntry *>(emem);
+			*reinterpret_cast<void **>(entry) = NULL;
+		}
+		entry->m_index = i;
+		entry->m_prev = reinterpret_cast<WpGuiNodePropEntry *>(&bucket->m_listVtable);
+		entry->m_next = static_cast<WpGuiNodePropEntry *>(bucket->m_tail);
+		if (bucket->m_tail != NULL)
+			static_cast<WpGuiNodePropEntry *>(bucket->m_tail)->m_prev = entry;
+		bucket->m_tail = entry;
+
+		int16_t payloadLen = *reinterpret_cast<const int16_t *>(propData + 6);
+		stream->m_cur += payloadLen + 8;
+	}
+}
+
+/* 0x8112f102 */
+__attribute__((noinline))
+void wpGuiDvsReadNodes(BxVFontPanelBucketState *panel, WpGuiStreamReader *stream)
+{
+	uint8_t *panelBytes = reinterpret_cast<uint8_t *>(panel);
+	int16_t nodeCount = *reinterpret_cast<const int16_t *>(stream->m_cur);
+	*reinterpret_cast<int16_t *>(panelBytes + 0x120) = nodeCount;
+	stream->m_cur += 4;
+
+	WpGuiNodeBase2 **nodes = static_cast<WpGuiNodeBase2 **>(
+		bxVFontPoolAlloc(static_cast<unsigned int>((nodeCount + 1) * 4), g_guiLibAllocator));
+	*reinterpret_cast<WpGuiNodeBase2 ***>(panelBytes + 0x170) = nodes;
+
+	uint8_t *nodeStates = static_cast<uint8_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(nodeCount * 6), g_guiLibAllocator));
+	*reinterpret_cast<uint8_t **>(panelBytes + 0x174) = nodeStates;
+
+	const int16_t *meta = reinterpret_cast<const int16_t *>(stream->m_cur);
+	*reinterpret_cast<int16_t *>(panelBytes + 0x1AC) = meta[0];
+	*reinterpret_cast<int16_t *>(panelBytes + 0x1AE) = meta[1];
+	*reinterpret_cast<int16_t *>(panelBytes + 0x1B0) = meta[2];
+	*reinterpret_cast<int16_t *>(panelBytes + 0x1B2) = meta[3];
+	stream->m_cur = reinterpret_cast<uint8_t *>(
+		(reinterpret_cast<uintptr_t>(&meta[meta[4] + 6]) + 1u) & ~3u);
+
+	for (int i = 0; i < nodeCount; ++i) {
+		uint8_t *cur = stream->m_cur;
+		uint32_t wordOffset = *reinterpret_cast<const uint32_t *>(cur);
+		stream->m_cur = cur + 4;
+		uint8_t *namePtr = cur + 6;
+		uint8_t *state = nodeStates + i * 6;
+		*reinterpret_cast<uint16_t *>(state + 2) = 0;
+		*reinterpret_cast<uint16_t *>(state + 4) = 0;
+
+		uint16_t nameLen = *reinterpret_cast<const uint16_t *>(cur + 4);
+		stream->m_cur = namePtr + nameLen;
+		int16_t nodeType = *reinterpret_cast<const int16_t *>(namePtr + nameLen);
+		stream->m_cur += 2;
+
+		WpGuiNodeBase2 *node = NULL;
+		void *mem = NULL;
+		switch (nodeType) {
+		case 1:
+			mem = wpGuiAllocGfxObj(0x498u);
+			if (mem != NULL)
+				node = new (mem) WpGuiDrawableNode();
+			break;
+		case 3:
+			mem = wpGuiAllocGfxObj(0x328u);
+			if (mem != NULL)
+				node = static_cast<WpGuiNodeBase2 *>(bxVFontRootNodeInit(mem));
+			break;
+		case 4:
+			mem = wpGuiAllocGfxObj(0x378u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeMeshHolder();
+			break;
+		case 5:
+			mem = wpGuiAllocGfxObj(0x458u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeEffect();
+			break;
+		case 6:
+			mem = wpGuiAllocGfxObj(0x340u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeLightFalloff();
+			if (*reinterpret_cast<int16_t *>(panelBytes + 0x122) < 0)
+				*reinterpret_cast<int16_t *>(panelBytes + 0x122) = static_cast<int16_t>(i);
+			break;
+		case 7:
+			mem = wpGuiAllocGfxObj(0x360u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeJoint();
+			break;
+		case 8:
+			mem = wpGuiAllocGfxObj(0x330u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeSpriteIndex();
+			break;
+		case 9:
+			mem = wpGuiAllocGfxObj(0x398u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeCameraAspect();
+			break;
+		case 10:
+			mem = wpGuiAllocGfxObj(0x3F0u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeBlendShape();
+			break;
+		case 12:
+			mem = wpGuiAllocGfxObj(0x380u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeCameraTarget();
+			break;
+		case 14:
+			mem = wpGuiAllocGfxObj(0x350u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeLocator();
+			break;
+		case 15:
+			mem = wpGuiAllocGfxObj(0x4A8u);
+			if (mem != NULL)
+				node = new (mem) WpGuiNodeBoneDrawable();
+			break;
+		default:
+			break;
+		}
+
+		nodes[i] = node;
+		uint8_t *nodeBytes = reinterpret_cast<uint8_t *>(node);
+		*reinterpret_cast<uint8_t **>(nodeBytes + 0x274) = namePtr;
+		*reinterpret_cast<int16_t *>(nodeBytes + 0x268) = static_cast<int16_t>(i);
+		*reinterpret_cast<BxVFontPanelBucketState **>(nodeBytes + 0x27C) = panel;
+
+		node->WpGuiNodeBase2::updateNode(stream);
+		if ((*reinterpret_cast<const uint16_t *>(nodeBytes + 0x29C) & 0x10u) != 0u)
+			wpGuiNodeReadProps(node, stream);
+
+		uint8_t *afterNode = stream->m_base + wordOffset * 4u;
+		uint32_t endWord = *reinterpret_cast<const uint32_t *>(afterNode);
+		stream->m_cur = afterNode + 4;
+		node->updateNode(stream);
+
+		int16_t parentIdx = *reinterpret_cast<const int16_t *>(nodeBytes + 0x298);
+		if (nodeType == 1 || nodeType == 15) {
+			*reinterpret_cast<uint16_t *>(state + 2) =
+				*reinterpret_cast<const uint16_t *>(nodeBytes + 0x348);
+		} else if (nodeType == 7) {
+			*reinterpret_cast<uint16_t *>(state + 4) = 1u;
+		} else if (nodeType == 12 && parentIdx >= 0) {
+			uint8_t *parentBytes = reinterpret_cast<uint8_t *>(nodes[parentIdx]);
+			if (*reinterpret_cast<const uint32_t *>(parentBytes + 0x26C) == 12u)
+				wpGuiNodeSetRootClipParent(parentBytes, i);
+		}
+
+		*reinterpret_cast<int16_t *>(state) = parentIdx;
+		if (parentIdx >= 0) {
+			uint8_t *pstate = nodeStates + parentIdx * 6;
+			if ((*reinterpret_cast<const uint16_t *>(pstate + 4) & 1u) != 0u)
+				*reinterpret_cast<uint16_t *>(state + 4) |= 1u;
+		}
+		stream->m_cur = stream->m_base + endWord * 4u;
+	}
+
+	nodes[nodeCount] = NULL;
+	if (*reinterpret_cast<int16_t *>(panelBytes + 0x122) < 0)
+		*reinterpret_cast<int16_t *>(panelBytes + 0x122) = nodeCount;
+}
+
+/* 0x81131afc */
+__attribute__((noinline))
+void wpGuiPanelBuildBindCounts(BxVFontPanelBucketState *panel)
+{
+	uint8_t *panelBytes = reinterpret_cast<uint8_t *>(panel);
+	const int16_t *list = *reinterpret_cast<const int16_t *const *>(panelBytes + 0x1D0);
+	WpGuiNodeBase2 **nodes = *reinterpret_cast<WpGuiNodeBase2 ***>(panelBytes + 0x170);
+	for (;;) {
+		int16_t nodeIdx = *list++;
+		if (nodeIdx < 0)
+			break;
+		uint8_t *nodeBytes = reinterpret_cast<uint8_t *>(nodes[nodeIdx]);
+		int16_t maxIdx = static_cast<int16_t>(
+			nodeIdx + *reinterpret_cast<const uint16_t *>(nodeBytes + 0x2A2));
+		int16_t count = 0;
+		for (;;) {
+			int16_t child = *list++;
+			if (child < 0 || child > maxIdx)
+				break;
+			++count;
+		}
+		*reinterpret_cast<int16_t *>(nodeBytes + 0x40C) = count;
+	}
+}
+
+/* 0x8112f560 */
+__attribute__((noinline))
+void *wpGuiDvsCreate(void *mem, void *data, void *texMgrCtx, const char *gxtDir)
+{
+	uint8_t *panelBytes = static_cast<uint8_t *>(mem);
+	BxVFontPanelBucketState *panel = static_cast<BxVFontPanelBucketState *>(mem);
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x18C) = 0u;
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x190) = 0u;
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x1A0) = 0u;
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x1A4) = 0u;
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x1FC) = 0u;
+
+	wpGuiPanelStateInit(panel);
+	*reinterpret_cast<uint16_t *>(panelBytes + 0x08) |= 0x10u;
+	*reinterpret_cast<int16_t *>(panelBytes + 0x120) = -1;
+
+	uint8_t *src = static_cast<uint8_t *>(data);
+	const char *name = reinterpret_cast<const char *>(src + 14);
+	uint32_t version = *reinterpret_cast<const uint32_t *>(src + 4);
+	uint32_t headerWords = *reinterpret_cast<const uint32_t *>(src + 8);
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x04) = version;
+	*reinterpret_cast<const char **>(panelBytes + 0x10C) = name;
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x110) = wpGuiHashString(name);
+
+	uint16_t nameLen = *reinterpret_cast<const uint16_t *>(src + 12);
+	uint8_t *cur = src + 14 + nameLen;
+	uint32_t panelColorFlags = static_cast<uint32_t>(cur[0]) |
+		(static_cast<uint32_t>(cur[1]) << 8) |
+		(static_cast<uint32_t>(cur[2]) << 16) |
+		(static_cast<uint32_t>(cur[3]) << 24);
+	*reinterpret_cast<uint32_t *>(panelBytes + 0x1FC) = panelColorFlags;
+
+	float32x4_t color = wpGuiReadRgbaU8(cur + 4);
+	vst1q_f32(reinterpret_cast<float *>(panelBytes + 0x200), color);
+
+	WpGuiStreamReader stream;
+	stream.m_base = src;
+	stream.m_cur = src + headerWords * 4u;
+
+	wpGuiDvsReadMaterials(panel, &stream, texMgrCtx, gxtDir);
+	wpGuiDvsReadNodes(panel, &stream);
+	wpGuiPanelBuildMesh(panel);
+	bxVFontPanelLinkBucketA(panel);
+	bxVFontPanelLinkBucketB(panel);
+	wpGuiPanelBuildBindCounts(panel);
+	return panel;
+}
