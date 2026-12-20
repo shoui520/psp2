@@ -151,6 +151,9 @@ extern int sndxPerfEnterPhase(int phase);
 extern void sndxPerfUpdateA(int phase);
 extern void sndxPerfUpdateB(int phase);
 extern void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float elapsedSec);
+extern void sndxSasUnregisterLog(void *logFn);
+extern void sndxEngineLogPrint(const char *fmt, ...);
+extern void sndxEngineInfoLog(const char *fmt, ...);
 
 #define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
 
@@ -501,5 +504,30 @@ int sndxEngineRenderAudio(void *buffer, int numGrains)
 	phase = sndxPerfEnterPhase(3);
 	sndxPerfUpdateB(phase);
 	sndxPerfEnterPhase(0);
+	return 0;
+}
+
+int sndxEngineSubsystemTerm(void)
+{
+	SndxEngineContext *ctx = g_sndxEngineCtx;
+
+	if (ctx->m_mixerHandle != NULL) {
+		sndxSasDestroyRack(ctx->m_mixerHandle, 0, 0);
+		ctx = g_sndxEngineCtx;
+	}
+	if (ctx->m_inputRack != 0) {
+		sndxSasDestroyRack((void *)(uintptr_t)ctx->m_inputRack, 0, 0);
+		ctx = g_sndxEngineCtx;
+	}
+	if (ctx->m_defaultBuss != 0) {
+		sndxSasDestroyRack((void *)(uintptr_t)ctx->m_defaultBuss, 0, 0);
+		ctx = g_sndxEngineCtx;
+	}
+	if (ctx->m_sasCore != 0)
+		sndxSasDestroyRack((void *)(uintptr_t)ctx->m_sasCore, 0, 0);
+	sndxSasUnregisterLog((void *)sndxEngineLogPrint);
+	sndxEngineInfoLog(" Low level systems are shutdown\n");
+	sndxMemZero(g_sndxEngineCtx, 80);
+	g_sndxEngineCtx = NULL;
 	return 0;
 }

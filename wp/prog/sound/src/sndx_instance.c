@@ -112,11 +112,18 @@ typedef struct SndxInstanceState {
 	unsigned int m_poolAvailMask;    /* 0x78 */
 	uint8_t m_categoryState[0xFC - 0x7C];
 	unsigned int m_categoryMaskWord; /* 0xFC */
-	uint8_t m_categoryMetaTail[0x10C - 0x100];
+	uint32_t m_categoryExtraA;       /* 0x100 */
+	uint32_t m_categoryExtraB;       /* 0x104 */
+	uint32_t m_categoryExtraC;       /* 0x108 */
 	SndxCategoryEntry m_categories[31]; /* 0x10C */
 	uint8_t m_duckAlign[0x308 - (0x10C + 31 * 16)];
 	int m_duckOverride;              /* 0x308 */
 } SndxInstanceState;
+
+typedef struct SndxHandleRange {
+	unsigned int m_genBits;
+	unsigned int m_nextBase;
+} SndxHandleRange;
 
 typedef struct SndxInstancePlayParam {
 	unsigned int m_size;
@@ -1440,6 +1447,105 @@ int sndxInstanceCommandList(const unsigned int *target, int cmd, const void *arg
 	for (i = 0; i < count; i++)
 		sndxInstanceCommand(list[i]->m_handle, cmd, (const float *)arg, argCount,
 				    (const char *)(uintptr_t)flags);
+	return 0;
+}
+
+int sndxInstanceSubsystemInit(SndxArena *arena, void *params, SndxHandleRange *range)
+{
+	unsigned int numInstances;
+	unsigned int clamped;
+	SndxInstanceState *ctx;
+	SndxInstanceObject *pool;
+
+	sndxParamGetInt(params, "numInstances", 96, (int *)&numInstances);
+	if (numInstances == 0u)
+		clamped = 1u;
+	else if (numInstances > 1024u)
+		clamped = 1024u;
+	else
+		clamped = numInstances;
+	numInstances = clamped;
+
+	ctx = (SndxInstanceState *)sndxArenaAlloc(arena, sizeof(*ctx), 1);
+	if (ctx != NULL) {
+		unsigned int i;
+		ctx->m_duckOverride = 1;
+		g_sndxInstanceCtx = ctx;
+		ctx->m_masterVolumeQ14 = 0x4000;
+		for (i = 0; i < 32u; i++) {
+			ctx->m_categoryVolQ14[i] = 0x4000;
+			ctx->m_categoryState[i * 2] = 0;
+			ctx->m_categoryState[i * 2 + 1] = 0;
+			*(uint16_t *)&ctx->m_categoryState[0x40 + i * 2] =
+				(uint16_t)(numInstances - 1u);
+		}
+		ctx->m_categoryMaskWord = 0;
+		ctx->m_categoryExtraA = 0;
+		ctx->m_categoryExtraB = 0;
+		ctx->m_categoryExtraC = 0;
+		for (i = 0; i < 32u; i++) {
+			ctx->m_categories[i].m_volumeQ14 = 0x4000;
+			*(uint16_t *)&ctx->m_categories[i].m_catMeta[0] = 0x4000;
+			*(uint16_t *)&ctx->m_categories[i].m_catMeta[2] = 0x4000;
+			*(uint32_t *)&ctx->m_categories[i].m_catMeta[6] = 0;
+			*(uint32_t *)&ctx->m_categories[i].m_catMeta[10] = 0;
+		}
+	}
+
+	pool = (SndxInstanceObject *)sndxArenaAlloc(arena, numInstances * sizeof(*pool), 1);
+	if (pool != NULL) {
+		SndxListNode *activeHead;
+		SndxListNode *freeHead;
+		unsigned int i;
+
+		ctx = g_sndxInstanceCtx;
+		ctx->m_listLock = 0;
+		activeHead = &ctx->m_activeList;
+		activeHead->m_next = activeHead;
+		activeHead->m_prev = activeHead;
+		activeHead->m_owner = NULL;
+		freeHead = (SndxListNode *)&ctx->m_activeMeta[0];
+		freeHead->m_next = freeHead;
+		freeHead->m_prev = freeHead;
+		freeHead->m_owner = NULL;
+		ctx->m_handleMin = range->m_nextBase;
+		ctx->m_handleMax = range->m_nextBase + numInstances;
+		ctx->m_handleMask = (1u << range->m_genBits) - 1u;
+		ctx->m_genShift = range->m_genBits + 1u;
+
+		for (i = 0; i < numInstances; i++) {
+			SndxInstanceObject *inst = &pool[i];
+			SndxListNode *node = &inst->m_node;
+			SndxListNode *voiceList = (SndxListNode *)&inst->m_paramMeta[0];
+
+			inst->m_index = i;
+			inst->m_paramTail = 0;
+			inst->m_handle = -1;
+			inst->m_generation = 0;
+			inst->m_lockWord = (int)0x80000000u;
+			inst->m_node.m_owner = inst;
+			inst->m_paramLock = 0;
+			voiceList->m_next = voiceList;
+			voiceList->m_prev = voiceList;
+
+			node->m_next = freeHead->m_next;
+			node->m_prev = freeHead;
+			freeHead->m_next->m_prev = node;
+			freeHead->m_next = node;
+		}
+		ctx->m_instances = pool;
+		ctx->m_maxInstances = numInstances;
+	}
+	range->m_nextBase += numInstances;
+	return 0;
+}
+
+int sndxInstanceSubsystemTerm(void)
+{
+	if (g_sndxInstanceCtx != NULL) {
+		sndxMemZero(g_sndxInstanceCtx, sizeof(*g_sndxInstanceCtx));
+		g_sndxInstanceCtx = NULL;
+	}
 	return 0;
 }
 

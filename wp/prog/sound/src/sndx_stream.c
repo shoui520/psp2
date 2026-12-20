@@ -522,3 +522,15 @@ int sndxStreamReleaseHandle(void *streamPtr)
 	}
 	return 0;
 }
+
+extern void sndxStreamStopThread(void);
+
+int sndxStreamSubsystemTerm(void)
+{
+	if (g_sndxStreamCtx != NULL) {
+		sndxStreamStopThread();
+		sndxMemZero(g_sndxStreamCtx, 4);
+		g_sndxStreamCtx = NULL;
+	}
+	return 0;
+}
