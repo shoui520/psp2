@@ -590,8 +590,50 @@ static int sndxContainsChar(const char *set, char ch)
 	return 0;
 }
 
-extern void sndxQuickSort(void *base, unsigned int elemSize,
-			  int (*cmp)(const void *, const void *), int left, int right);
+void sndxQuickSort(void *base, unsigned int elemSize,
+		   int (*cmp)(const void *, const void *), int left, int right)
+{
+	uint8_t *bytes = (uint8_t *)base;
+
+	while (1) {
+		uint8_t pivot[elemSize];
+		uint8_t temp[elemSize];
+		int i = left;
+		int j = right;
+		int mid = (left + right) / 2;
+		uint8_t *pi;
+		uint8_t *pj;
+
+		sndxMemMove(pivot, bytes + (unsigned int)mid * elemSize, elemSize);
+		pi = bytes + (unsigned int)i * elemSize;
+		pj = bytes + (unsigned int)j * elemSize;
+		do {
+			while (cmp(pi, pivot) < 0) {
+				i++;
+				pi += elemSize;
+			}
+			while (cmp(pivot, pj) < 0) {
+				j--;
+				pj -= elemSize;
+			}
+			if (i <= j) {
+				sndxMemMove(temp, pi, elemSize);
+				sndxMemMove(pi, pj, elemSize);
+				sndxMemMove(pj, temp, elemSize);
+				i++;
+				pi += elemSize;
+				j--;
+				pj -= elemSize;
+			}
+		} while (i <= j);
+
+		if (j > left)
+			sndxQuickSort(bytes, elemSize, cmp, left, j);
+		if (i >= right)
+			break;
+		left = i;
+	}
+}
 
 void sndxSortArray(void *base, unsigned int count, unsigned int elemSize,
 		   int (*cmp)(const void *, const void *))

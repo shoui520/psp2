@@ -35,7 +35,10 @@ typedef void (*SndxOutputCallbackFn)(int fmt, int sampleRate, int channels, int 
 typedef struct SndxEngineContext {
 	uint8_t m_header[0x04];
 	int m_numGrains;              /* 0x04 */
-	uint8_t m_configMeta[0x18 - 0x08];
+	void *m_decoderPool;          /* 0x08 */
+	void *m_decoderSlots;         /* 0x0C */
+	unsigned int m_maxDecoders;   /* 0x10 */
+	void *m_voicePool;            /* 0x14 */
 	SndxEngineVoice *m_voices;    /* 0x18 */
 	unsigned int m_voiceCount;    /* 0x1C */
 	int m_sasCore;                /* 0x20 */
@@ -153,6 +156,11 @@ extern void sndxPerfUpdateB(int phase);
 extern void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float elapsedSec);
 extern void sndxSasUnregisterLog(void *logFn);
 extern int sndxEngineWarnLog(int err, const char *file, int line, const char *fmt, ...);
+extern void sndxSasRegisterLog(void *logFn);
+extern void *sndxVoicePoolCreate(SndxArena *arena, int kind, unsigned int elemSize,
+				 unsigned int count, void *releaseFn);
+extern void sndxDecoderSlotRelease(void *slot);
+extern void sndxVoiceSlotRelease(void *slot);
 void sndxEngineInfoLog(const char *fmt, ...);
 void sndxEngineLogPrint(int level, int err, const char *msg);
 
@@ -506,6 +514,112 @@ int sndxEngineRenderAudio(void *buffer, int numGrains)
 	sndxPerfUpdateB(phase);
 	sndxPerfEnterPhase(0);
 	return 0;
+}
+
+int sndxEngineSubsystemInit(SndxArena *arena, void *params)
+{
+	void *coreRack = NULL;
+	void *bussRack = NULL;
+	void *synthRack = NULL;
+	void *finalRack = NULL;
+	unsigned int numGrains;
+	unsigned int maxDecoders;
+	unsigned int maxVoices;
+	SndxEngineContext *ctx;
+	void **decPool;
+	void **voicePool;
+	char coreParams[256];
+	char bussParams[256];
+	char synthParams[256];
+	int ret;
+
+	sndxParamGetInt(params, "numGrains", 256, (int *)&numGrains);
+	sndxParamGetInt(params, "numSynthGrains", (int)numGrains, (int *)&numGrains);
+	sndxParamGetInt(params, "numGranularity", (int)numGrains, (int *)&numGrains);
+	if (numGrains < 64u)
+		numGrains = 64u;
+	else if (numGrains > 2048u)
+		numGrains = 2048u;
+
+	sndxParamGetInt(params, "maxAtrac9Decoders", 8, (int *)&maxDecoders);
+	if (maxDecoders > 8u)
+		maxDecoders = 8u;
+
+	sndxParamGetInt(params, "maxVoiceChannels", 64, (int *)&maxVoices);
+	if (maxVoices == 0u)
+		maxVoices = 1u;
+	else if (maxVoices > 256u)
+		maxVoices = 256u;
+
+	ctx = (SndxEngineContext *)sndxArenaAlloc(arena, sizeof(*ctx), 1);
+	if (ctx != NULL)
+		g_sndxEngineCtx = ctx;
+	if (sndxArenaBase(arena) != NULL)
+		sndxSasRegisterLog((void *)sndxEngineLogPrint);
+
+	decPool = (void **)sndxVoicePoolCreate(arena, 0, 112, maxDecoders,
+					       (void *)sndxDecoderSlotRelease);
+	voicePool = (void **)sndxVoicePoolCreate(arena, 1, 112, maxVoices,
+						 (void *)sndxVoiceSlotRelease);
+	if (decPool != NULL && voicePool != NULL) {
+		ctx = g_sndxEngineCtx;
+		ctx->m_decoderPool = decPool;
+		ctx->m_decoderSlots = decPool[1];
+		ctx->m_maxDecoders = maxDecoders;
+		ctx->m_voicePool = voicePool;
+		ctx->m_voices = (SndxEngineVoice *)voicePool[1];
+		ctx->m_voiceCount = maxVoices;
+	}
+
+	sndxSnprintf(coreParams, sizeof(coreParams), "numGrains=%d", numGrains);
+	sndxSnprintf(bussParams, sizeof(bussParams), "numGrains=%d numBusses=1", numGrains);
+	sndxSnprintf(synthParams, sizeof(synthParams),
+		     "numGrains=%d numVoices=%d numVoiceEnvelopes=4", numGrains, maxVoices);
+
+	ret = sndxEngineCreateRack(arena, 0, "CORE", coreParams, &coreRack);
+	if (ret >= 0) {
+		ret = sndxEngineCreateRack(arena, (int)(uintptr_t)coreRack, "BUSS",
+					   bussParams, &bussRack);
+		if (ret >= 0) {
+			ret = sndxEngineCreateRack(arena, (int)(uintptr_t)coreRack, "SYNTH",
+						   synthParams, &synthRack);
+			if (ret >= 0) {
+				ret = sndxEngineCreateRack(arena, (int)(uintptr_t)coreRack, "FINAL",
+							   "", &finalRack);
+				if (ret >= 0) {
+					if (sndxArenaBase(arena) != NULL) {
+						ctx = g_sndxEngineCtx;
+						ctx->m_numGrains = (int)numGrains;
+						ctx->m_sasCore = (int)(uintptr_t)coreRack;
+						ctx->m_defaultBuss = (int)(uintptr_t)bussRack;
+						ctx->m_inputRack = (int)(uintptr_t)synthRack;
+						ctx->m_mixerHandle = finalRack;
+					}
+					if (sndxArenaBase(arena) == NULL)
+						return 0;
+					ret = sndxEngineSetRouting(NULL, NULL, 0, NULL, 0);
+					if (ret >= 0) {
+						ctx = g_sndxEngineCtx;
+						sndxEngineInfoLog(
+							" Low level sound systems are initialized (%d[decoders],%d[channels],%d[samples],%d[byte])\n",
+							ctx->m_maxDecoders, ctx->m_voiceCount,
+							ctx->m_numGrains, ctx->m_rackMemUsed);
+						return 0;
+					}
+				}
+			}
+		}
+	}
+
+	if (finalRack != NULL)
+		sndxSasDestroyRack(finalRack, 0, 0);
+	if (synthRack != NULL)
+		sndxSasDestroyRack(synthRack, 0, 0);
+	if (bussRack != NULL)
+		sndxSasDestroyRack(bussRack, 0, 0);
+	if (coreRack != NULL)
+		sndxSasDestroyRack(coreRack, 0, 0);
+	return ret;
 }
 
 int sndxEngineSubsystemTerm(void)
