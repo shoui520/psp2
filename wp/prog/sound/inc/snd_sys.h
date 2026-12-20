@@ -27,7 +27,7 @@ int sceSndxInstanceSetMasterVolume(float volume);
 
 // Sound file helpers (TU after snd_sys.cpp); declared here until it lands.
 void *wpLoadSoundFile(const char *path, int mode);
-void *wpLoadResourceFile(const char *path, int mode);
+void *wpCharaLoadResource(const char *path, int mode);
 const char *wpGetSoundFilePath(void *data);
 
 class SndSys {

@@ -241,6 +241,24 @@ void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int va
 	}
 }
 
+void wpCharaSubmitSecondary(WpRenderQueue *queue, WpModelPose *pose)
+{
+	unsigned int partCount = pose->m_partCount;
+	for (unsigned int i = 0; i < partCount; ++i) {
+		WpPosePart *part = pose->part(i, 0);
+		int bucket = part->m_category;
+		unsigned int *countPtr = const_cast<unsigned int *>(
+			reinterpret_cast<volatile unsigned int *>(&queue->m_counts[bucket]));
+		unsigned int index;
+		do {
+			index = __ldrex(countPtr);
+		} while (__strex(index + 1, countPtr) != 0);
+		WpRenderQueueEntry *entry = &queue->m_entries[bucket][index];
+		entry->m_sortKey = 0.0f;
+		entry->m_item = reinterpret_cast<WpDrawItem *>(part);
+	}
+}
+
 static inline void *wpAllocAligned16(GxmCmdBufferPart *part, unsigned int size)
 {
 	uintptr_t aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + 15u) & ~15u;

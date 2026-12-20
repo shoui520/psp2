@@ -1081,3 +1081,12 @@ void wpModelPoseUpdateJoints(WpModelPose *pose)
 	const unsigned int *skel = reinterpret_cast<const unsigned int *>(*pose->m_skeleton);
 	wpJointHierarchyUpdate(pose->m_joints, skel[2]);
 }
+
+int wpCharaStreamElementTeardown(unsigned int *element)
+{
+	if (element != NULL) {
+		reinterpret_cast<WpModelResources *>(element)->~WpModelResources();
+		wpCharaFreeTextureObject(element, 0);
+	}
+	return 0;
+}

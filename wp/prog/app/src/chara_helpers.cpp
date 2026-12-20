@@ -609,7 +609,8 @@ void CharaObject::render(int variant)
 	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
-extern int wpCharaSubmitSecondary(unsigned char *target, int arg);
+struct WpRenderQueue;
+extern void wpCharaSubmitSecondary(WpRenderQueue *queue, WpModelPose *pose);
 
 void CharaObject::renderDirect(int arg)
 {
@@ -651,7 +652,7 @@ void CharaObject::renderDirect(int arg)
 				m_layers.m_blendBuffer));
 	}
 	wpUploadPosePalette(cmdBuffer, pose);
-	wpCharaSubmitSecondary(g_charaManager + 0x1804, arg);
+	wpCharaSubmitSecondary(reinterpret_cast<WpRenderQueue *>(g_charaManager + 0x1804), pose);
 }
 
 void CharaObject::renderWithMatrices(const void *matrices, int variant)
@@ -692,7 +693,7 @@ void CharaObject::renderWithMatrices(const void *matrices, int variant)
 	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
 }
 
-extern void wpCharaQueueDirect(unsigned char *queue, WpModelPose *pose, int arg);
+extern void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int variant);
 
 void CharaObject::setUvOffset(float offsetU, float speedU, float offsetV, float speedV)
 {
@@ -734,7 +735,8 @@ void CharaObject::queueWithLight(void *lightDesc, int arg)
 	}
 	pose->m_renderData = reinterpret_cast<WpLightDesc *>(lightDesc);
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
-	wpCharaQueueDirect(g_charaManager + 0x1804, pose, arg);
+	wpCharaQueueDirect(reinterpret_cast<WpRenderQueue *>(g_charaManager + 0x1804), pose,
+			   static_cast<unsigned int>(arg));
 }
 
 int wpRaySphereIntersect(WpVec4 *outHit, const WpVec4 *sphereCenter,

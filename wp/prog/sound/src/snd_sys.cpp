@@ -67,7 +67,7 @@ int SndSys::initialize(const char *param)
 
 int SndSys::loadResource(const char *path, int index)
 {
-	void *data = wpLoadResourceFile(path, 2);
+	void *data = wpCharaLoadResource(path, 2);
 	if (data == NULL)
 		wpHeapLog("0", SND_SYS_SOURCE_FILE, 110, "Error: Failed to load file (%s)\n", path);
 	int result = wpSndxRegisterResource(data, s_resourceName, 0, 0, 0);
@@ -81,7 +81,7 @@ int SndSys::loadResource(const char *path, int index)
 
 int SndSys::loadResourceFromDir(const char *path, int index)
 {
-	void *data = wpLoadResourceFile(path, 2);
+	void *data = wpCharaLoadResource(path, 2);
 	if (data == NULL)
 		wpHeapLog("0", SND_SYS_SOURCE_FILE, 127,
 			  "Error: Failed to load file (%s)\n", path);
