@@ -4113,18 +4113,18 @@ void wpGuiDestroyTalkScriptMap(void *mapPtr)
 extern void *g_guiTexMgrA;
 extern void *g_guiTexMgrB;
 extern void *g_guiTexMgrC;
-extern void wpGuiTexMgrDestroyA(void *mgr, WpMemAllocator *alloc, int flags);
-extern void wpGuiTexMgrDestroyB(void *mgr, WpMemAllocator *alloc, int flags);
-extern void wpGuiTexMgrTermB(void *mgr);
-extern void wpGuiTexMgrDestroyC(void *mgr, WpMemAllocator *alloc, int flags);
+extern void wpGuiTexMgrDestroyA(void *mgr, WpMemAllocator *alloc);
+extern void wpGuiTexMgrDestroyB(void *mgr, WpMemAllocator *alloc);
+extern void wpGuiTexMgrTermB();
+extern void wpGuiTexMgrDestroyC(void *mgr, WpMemAllocator *alloc);
 
 /* 0x8106e244 */
 void wpGuiTermTextures()
 {
-	wpGuiTexMgrDestroyA(g_guiTexMgrA, g_guiAllocator, 0);
-	wpGuiTexMgrDestroyB(g_guiTexMgrB, g_guiAllocator, 0);
-	wpGuiTexMgrTermB(g_guiTexMgrB);
-	wpGuiTexMgrDestroyC(g_guiTexMgrC, g_guiAllocator, 0);
+	wpGuiTexMgrDestroyA(g_guiTexMgrA, g_guiAllocator);
+	wpGuiTexMgrDestroyB(g_guiTexMgrB, g_guiAllocator);
+	wpGuiTexMgrTermB();
+	wpGuiTexMgrDestroyC(g_guiTexMgrC, g_guiAllocator);
 }
 
 extern int g_guiGxmInitialized;
@@ -6730,7 +6730,7 @@ extern int g_guiFrontBufIndex;
 extern int g_guiPendingBufIndex;
 extern SceUID g_guiFlipEventFlag;
 void wpGuiDisplayQueueCb(const void *callbackData) __attribute__((noinline));
-extern SceGxmContext *wpGuiCreateGxmContext(int initRes);
+extern SceGxmContext *wpGuiCreateGxmContext();
 
 /* 0x8112a598 */
 __attribute__((noinline)) void wpGuiGfxInitStepB(uint32_t existingCtx, int modeIdx)
@@ -6746,7 +6746,7 @@ __attribute__((noinline)) void wpGuiGfxInitStepB(uint32_t existingCtx, int modeI
 	params.displayQueueCallbackDataSize = 4;
 	params.parameterBufferSize = 0x1000000;
 	int initRes = sceGxmInitialize(&params);
-	g_guiGxmContext = wpGuiCreateGxmContext(initRes);
+	g_guiGxmContext = wpGuiCreateGxmContext();
 	g_guiGxmContextSaved = g_guiGxmContext;
 
 	const WpGuiDisplayModeDesc *mode = &g_guiDisplayModes[modeIdx];
@@ -7002,15 +7002,203 @@ int sceGxmMapFragmentUsseMemory(void *base, SceSize size, unsigned int *offset);
 int sceGxmUnmapFragmentUsseMemory(void *base);
 }
 
+extern int g_guiVertProgMap[1024];
+extern WpGuiVertProgCacheEntry g_guiVertProgTable[1024];
 extern int16_t g_guiFragProgMap[4096];
 extern WpGuiFragProgCacheEntry *g_guiFragProgTable;
 extern uint32_t g_guiDefaultRenderParam;
-extern void wpGuiBatchFlush(float val);
 extern void wpGuiBatchDraw(void *ctx, const void *a, int b, const void *c, int d);
 extern const uint32_t g_guiBatchConstA[];
 extern const uint32_t g_guiBatchConstB[];
 extern int g_guiBatchFlagA;
 extern int g_guiBatchFlagB;
+extern float g_guiGaussValid;
+extern float g_guiGaussSigma;
+extern float g_guiGaussWeights[8];
+extern void *g_guiCtxHostMem;
+extern void *g_guiCtxVdmMem;
+extern void *g_guiCtxVertexMem;
+extern void *g_guiCtxFragmentMem;
+extern SceUID g_guiCtxFragmentUsseUid;
+extern WpMemAllocator *g_guiCvVecAllocator;
+
+extern void *wpGuiFusseAlloc(unsigned int size, SceUID *outUid, unsigned int *outOffset);
+extern "C" {
+void cvFreeDebug(void *ptr, const char *file, int line);
+}
+
+struct WpGuiGxmCtxParams {
+	void *hostMem;
+	SceSize hostMemSize;
+	void *vdmRingBufferMem;
+	SceSize vdmRingBufferMemSize;
+	void *vertexRingBufferMem;
+	SceSize vertexRingBufferMemSize;
+	void *fragmentRingBufferMem;
+	SceSize fragmentRingBufferMemSize;
+	void *fragmentUsseRingBufferMem;
+	SceSize fragmentUsseRingBufferMemSize;
+	unsigned int fragmentUsseRingBufferOffset;
+};
+
+/* 0x81133f14 */
+__attribute__((noinline)) SceGxmContext *wpGuiCreateGxmContext()
+{
+	g_guiCtxHostMem = g_guiLibAllocator->allocate(2048u);
+	g_guiCtxVdmMem = g_guiLibVramAllocator->allocateAligned(4096u, 0x100000u);
+	g_guiCtxVertexMem = g_guiLibVramAllocator->allocateAligned(4096u, 0x200000u);
+	g_guiCtxFragmentMem = g_guiLibVramAllocator->allocateAligned(4096u, 0x80000u);
+	unsigned int fusseOffset = 0;
+	void *fusseMem = wpGuiFusseAlloc(0x4000u, &g_guiCtxFragmentUsseUid, &fusseOffset);
+
+	SceGxmContextParams params;
+	memset(&params, 0, sizeof(params));
+	params.hostMem = g_guiCtxHostMem;
+	params.hostMemSize = 2048u;
+	params.vdmRingBufferMem = g_guiCtxVdmMem;
+	params.vdmRingBufferMemSize = 0x100000u;
+	params.vertexRingBufferMem = g_guiCtxVertexMem;
+	params.vertexRingBufferMemSize = 0x200000u;
+	params.fragmentRingBufferMem = g_guiCtxFragmentMem;
+	params.fragmentRingBufferMemSize = 0x80000u;
+	params.fragmentUsseRingBufferMem = fusseMem;
+	params.fragmentUsseRingBufferMemSize = 0x4000u;
+	params.fragmentUsseRingBufferOffset = fusseOffset;
+
+	SceGxmContext *ctx = NULL;
+	sceGxmCreateContext(&params, &ctx);
+	return ctx;
+}
+
+/* 0x8113a37c */
+__attribute__((noinline)) void wpGuiBatchFlush(float sigma)
+{
+	if (g_guiGaussValid != 1.0f || g_guiGaussSigma != sigma) {
+		g_guiGaussSigma = sigma;
+		float invDenom = -0.5f / sigma;
+		g_guiGaussValid = 1.0f;
+		float sum = 0.0f;
+		for (int i = 0; i < 8; ++i) {
+			float x = static_cast<float>(i) + 0.5f;
+			float w = expf((x * x) * invDenom);
+			g_guiGaussWeights[i] = w;
+			sum += w * 2.0f;
+		}
+		float invSum = 1.0f / sum;
+		for (int i = 0; i < 8; ++i)
+			g_guiGaussWeights[i] *= invSum;
+	}
+}
+
+struct WpGuiCvMatHeader {
+	int flags;
+	int dims;
+	int rows;
+	int cols;
+	unsigned char *data;
+	int *refcount;
+	unsigned char *datastart;
+	unsigned char *dataend;
+};
+
+static inline void wpGuiCvMatRelease(WpGuiCvMatHeader *mat)
+{
+	if (mat->refcount != NULL) {
+		if ((*mat->refcount)-- == 1)
+			cvFreeDebug(mat->datastart,
+				    "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp",
+				    413);
+	}
+	mat->dataend = NULL;
+	mat->datastart = NULL;
+	mat->data = NULL;
+	mat->rows = 0;
+	mat->dims = 0;
+	mat->cols = 0;
+	mat->refcount = NULL;
+}
+
+struct WpGuiTexMgrEntryA {
+	std::string m_name;
+	std::vector<uint8_t> m_bytes;
+};
+
+/* 0x8114c524 */
+__attribute__((noinline)) void wpGuiTexMgrDestroyA(void *mgrPtr, WpMemAllocator *alloc)
+{
+	WpGuiTexMgrEntryA *entry = static_cast<WpGuiTexMgrEntryA *>(mgrPtr);
+	if (entry != NULL) {
+		entry->m_bytes.~vector<uint8_t>();
+		entry->m_name.~basic_string();
+		alloc->deallocate(entry);
+	}
+}
+
+struct WpGuiTexMgrEntryB {
+	uint32_t m_meta[3];
+	WpGuiCvMatHeader m_mats[4];
+};
+
+/* 0x8114c568 */
+__attribute__((noinline)) void wpGuiTexMgrDestroyB(void *mgrPtr, WpMemAllocator *alloc)
+{
+	WpGuiTexMgrEntryB *entry = static_cast<WpGuiTexMgrEntryB *>(mgrPtr);
+	if (entry != NULL) {
+		wpGuiCvMatRelease(&entry->m_mats[3]);
+		wpGuiCvMatRelease(&entry->m_mats[2]);
+		wpGuiCvMatRelease(&entry->m_mats[1]);
+		wpGuiCvMatRelease(&entry->m_mats[0]);
+		alloc->deallocate(entry);
+	}
+}
+
+extern WpGuiCvMatHeader *g_guiCvSingleMat;
+
+/* 0x8107a27c */
+__attribute__((noinline)) void wpGuiTexMgrTermB()
+{
+	WpGuiCvMatHeader *mat = g_guiCvSingleMat;
+	if (mat != NULL) {
+		wpGuiCvMatRelease(mat);
+		operator delete(mat);
+	}
+}
+
+struct WpGuiTexMgrItemC {
+	WpGuiCvMatHeader m_mat0;
+	uint8_t m_meta0[0x60];
+	WpGuiCvMatHeader m_mat1;
+	uint8_t m_meta1[0x60];
+	WpGuiCvMatHeader m_mat2;
+	uint8_t m_meta2[0x68];
+};
+
+struct WpGuiTexMgrEntryC {
+	uint32_t m_tag;
+	WpGuiTexMgrItemC *m_begin;
+	WpGuiTexMgrItemC *m_end;
+	WpGuiTexMgrItemC *m_cap;
+};
+
+/* 0x8114c660 */
+__attribute__((noinline)) void wpGuiTexMgrDestroyC(void *mgrPtr, WpMemAllocator *alloc)
+{
+	WpGuiTexMgrEntryC *entry = static_cast<WpGuiTexMgrEntryC *>(mgrPtr);
+	if (entry != NULL) {
+		if (entry->m_begin != NULL) {
+			for (WpGuiTexMgrItemC *p = entry->m_begin; p != entry->m_end; ++p) {
+				wpGuiCvMatRelease(&p->m_mat2);
+				wpGuiCvMatRelease(&p->m_mat1);
+				wpGuiCvMatRelease(&p->m_mat0);
+			}
+			g_guiCvVecAllocator->deallocate(entry->m_begin);
+		}
+		entry->m_begin = NULL;
+		entry->m_end = NULL;
+		entry->m_cap = NULL;
+		alloc->deallocate(entry);
+	}
+}
 
 /* 0x8112f832 */
 __attribute__((noinline)) void wpGuiGxmFreeBlock(void *ptr)
@@ -7068,6 +7256,12 @@ __attribute__((noinline)) void wpGuiPatcherHostFree(void *userData, void *mem)
 {
 	(void)userData;
 	free(mem);
+}
+
+/* 0x811366c2 */
+__attribute__((noinline)) void *wpGuiFindVertexProgram(int id)
+{
+	return &g_guiVertProgTable[g_guiVertProgMap[id]];
 }
 
 /* 0x811366e0 */
