@@ -337,18 +337,10 @@ int wpCharaAnimPlayerClear(void *playerPtr)
 
 void wpCharaSubObjectReset(void *subObject)
 {
-	CharaSubRecord *records = static_cast<CharaSubObject *>(subObject)->m_records;
-	for (int i = 0; i < 12; i++) {
-		records[i].m_fields[0] = 0;
-		records[i].m_fields[1] = 0;
-		records[i].m_fields[2] = 0;
-		records[i].m_fields[3] = 0;
-		records[i].m_fields[5] = 0;
-		records[i].m_fields[7] = 0;
-		records[i].m_fields[8] = 0;
-		records[i].m_fields[9] = 0;
-		records[i].m_fields[10] = 0;
-		records[i].m_fields[12] = 0;
+	CharaAnimPlayer *players = static_cast<CharaSubObject *>(subObject)->m_players;
+	for (int i = 0; i < 24; i += 2) {
+		wpCharaAnimPlayerClear(&players[i]);
+		wpCharaAnimPlayerClear(&players[i + 1]);
 	}
 }
 
@@ -569,16 +561,16 @@ void CharaObject::render(int variant)
 	m_lightDesc = desc;
 	pose->m_renderData = &m_lightDesc;
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
-	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
+	if (wpCharaMotIsPlaying(&m_motion) != 0) {
 		wpModelPoseApplyWorldMatrices(
 			pose,
 			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
-				m_subObjectAState));
-	} else if (m_secondSubStateWord != 0) {
+				m_motion.m_blendBuffer));
+	} else if (m_layers.m_players[0].m_channel != NULL) {
 		wpModelPoseApplyWorldMatrices(
 			pose,
 			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
-				m_subObjectBState));
+				m_layers.m_blendBuffer));
 	}
 	if (m_ownedMatrix != NULL) {
 		wpCharaMaterialSetAlpha(
@@ -620,16 +612,16 @@ void CharaObject::renderDirect(int arg)
 	m_lightDesc = desc;
 	pose->m_renderData = &m_lightDesc;
 	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
-	if (wpCharaMotIsPlaying(m_subObjectA) != 0) {
+	if (wpCharaMotIsPlaying(&m_motion) != 0) {
 		wpModelPoseApplyWorldMatrices(
 			pose,
 			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
-				m_subObjectAState));
-	} else if (m_secondSubStateWord != 0) {
+				m_motion.m_blendBuffer));
+	} else if (m_layers.m_players[0].m_channel != NULL) {
 		wpModelPoseApplyWorldMatrices(
 			pose,
 			reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(
-				m_subObjectBState));
+				m_layers.m_blendBuffer));
 	}
 	wpUploadPosePalette(cmdBuffer, pose);
 	wpCharaSubmitSecondary(g_charaManager + 0x1804, arg);
@@ -814,9 +806,9 @@ __attribute__((noinline)) void wpCharaSubObjectDestroy(CharaMotionController *ct
 
 __attribute__((noinline)) void CharaObject::cleanup()
 {
-	wpCharaSubObjectDestroy(reinterpret_cast<CharaMotionController *>(m_subObjectA));
-	wpCharaSubObjectReset(m_subObjectB);
-	wpCharaSubObjectDestroy(reinterpret_cast<CharaMotionController *>(m_subObjectB));
+	wpCharaSubObjectDestroy(&m_motion);
+	wpCharaSubObjectReset(&m_layers);
+	wpCharaSubObjectDestroy(&m_layers);
 	if (m_heapPtr != NULL) {
 		wpCharaHeapReleaseWithId(g_charaHeapManager.m_entries, m_heapId, m_heapPtr);
 		m_heapPtr = NULL;
@@ -1186,15 +1178,6 @@ extern void wpCharaEvalKeyframes(unsigned int posePtr, unsigned int flagsPtr,
 				 const void *channel, const void *segment,
 				 unsigned int segLen, unsigned int segFrame);
 
-struct WpPoseHandle {
-	unsigned int m_pose;
-	void *m_extra;
-	unsigned int m_flags;
-	unsigned int m_tailA;
-	unsigned int *m_mask;
-	unsigned int m_tailB;
-};
-
 __attribute__((noinline)) void wpCharaCopyPoseVecs(uint64_t *dst, const uint64_t *src, unsigned int count)
 {
 	while (count != 0) {
@@ -1240,7 +1223,7 @@ __attribute__((noinline)) void wpCharaAnimEval(void *channelPtr, void *posePtr, 
 {
 	const WpAnimDataHeader *ch = static_cast<const WpAnimDataHeader *>(channelPtr);
 	const WpAnimPoseHeader *pose = static_cast<const WpAnimPoseHeader *>(posePtr);
-	WpPoseHandle *out = static_cast<WpPoseHandle *>(poseOut);
+	CharaSubTrackBounds *out = static_cast<CharaSubTrackBounds *>(poseOut);
 	const uint8_t *chBytes = static_cast<const uint8_t *>(channelPtr);
 	const uint8_t *poseBytes = static_cast<const uint8_t *>(posePtr);
 
@@ -1274,24 +1257,88 @@ __attribute__((noinline)) void wpCharaAnimEval(void *channelPtr, void *posePtr, 
 
 	if (ch->m_extraSize != 0) {
 		*out->m_mask |= 3u;
-		memcpy(out->m_extra, chBytes + ch->m_extraOffset, ch->m_extraSize);
+		memcpy(reinterpret_cast<void *>(out->m_endOffset), chBytes + ch->m_extraOffset, ch->m_extraSize);
 	}
 	const uint64_t *vecs = NULL;
 	if (pose->m_vecTableOff != 0)
 		vecs = reinterpret_cast<const uint64_t *>(poseBytes + pose->m_vecTableOff + 24);
-	if (out->m_pose != 0) {
-		wpCharaCopyPoseVecs(reinterpret_cast<uint64_t *>(static_cast<uintptr_t>(out->m_pose)),
+	if (out->m_baseOffset != 0) {
+		wpCharaCopyPoseVecs(reinterpret_cast<uint64_t *>(static_cast<uintptr_t>(out->m_baseOffset)),
 				    vecs, static_cast<unsigned int>(pose->m_vecCount) * 3u);
 		*out->m_mask |= 8u;
 	}
-	if (out->m_flags != 0) {
-		wpCharaFlushRange(out->m_flags, (static_cast<unsigned int>(pose->m_flagCount) + 3u) >> 2);
+	if (out->m_midOffset != 0) {
+		wpCharaFlushRange(out->m_midOffset, (static_cast<unsigned int>(pose->m_flagCount) + 3u) >> 2);
 		*out->m_mask |= 0x10u;
 	}
-	wpCharaEvalKeyframes(out->m_pose, out->m_flags, ch, segment, segLen, segFrame);
+	wpCharaEvalKeyframes(out->m_baseOffset, out->m_midOffset, ch, segment, segLen, segFrame);
 }
 
-extern void wpCharaPoseBlend(void *ctrl, int idxA, int idxB, int count, float rate, int flag);
+extern void wpCharaBlendJoints(unsigned int dst, unsigned int dstExtra,
+	unsigned int first, unsigned int firstExtra, unsigned int second, unsigned int secondExtra,
+	unsigned int count, float rate);
+extern void wpCharaBlendJointsMasked(unsigned int dst, unsigned int dstExtra,
+	unsigned int first, unsigned int firstExtra, unsigned int second, unsigned int secondExtra,
+	int mode, unsigned int count, float rate);
+extern void wpCharaBlendFields(unsigned int dst, unsigned int dstExtra,
+	unsigned int first, unsigned int firstExtra, unsigned int second, unsigned int secondExtra,
+	const void *defaults, unsigned int count, float rate);
+extern void wpCharaBlendFieldsMasked(unsigned int dst, unsigned int dstExtra,
+	unsigned int first, unsigned int firstExtra, unsigned int second, unsigned int secondExtra,
+	const void *defaults, int mode, unsigned int count, float rate);
+
+__attribute__((noinline)) void wpCharaPoseBlend(void *ctrl, int dstIndex, int firstIndex,
+					       int secondIndex, float rate, int flag)
+{
+	CharaSubTrackBounds dst, first, second;
+	wpCharaSubGetState(ctrl, &dst, dstIndex);
+	wpCharaSubGetState(ctrl, &first, firstIndex);
+	wpCharaSubGetState(ctrl, &second, secondIndex);
+	const CharaMotDataHeader *header = static_cast<CharaMotStateBlock *>(ctrl)->m_header;
+	const void *defaults = NULL;
+	if (header->m_fieldOffset != 0)
+		defaults = reinterpret_cast<const uint8_t *>(&header->m_fieldOffset) + header->m_fieldOffset;
+	unsigned int firstMask = *first.m_mask;
+	unsigned int secondMask = *second.m_mask;
+	unsigned int firstJoints = (firstMask & 1) ? first.m_endOffset : 0;
+	unsigned int secondJoints = (secondMask & 1) ? second.m_endOffset : 0;
+	unsigned int firstFields = (firstMask & 2) ? first.m_endExtraA : 0;
+	unsigned int secondFields = (secondMask & 2) ? second.m_endExtraA : 0;
+	int mode;
+	switch (flag) {
+	case 1:
+	case 2:
+		mode = 0;
+		break;
+	case 3:
+	case 4:
+		mode = 16;
+		break;
+	case 5:
+	case 6:
+		mode = 17;
+		break;
+	default:
+		mode = -1;
+		break;
+	}
+	if (mode < 0) {
+		wpCharaBlendJoints(dst.m_baseOffset, dst.m_endOffset, first.m_baseOffset,
+			firstJoints, second.m_baseOffset, secondJoints, header->m_blockCount, rate);
+		if (header->m_fieldCount != 0)
+			wpCharaBlendFields(dst.m_midOffset, dst.m_endExtraA, first.m_midOffset,
+				firstFields, second.m_midOffset, secondFields, defaults, header->m_fieldCount, rate);
+	} else {
+		wpCharaBlendJointsMasked(dst.m_baseOffset, dst.m_endOffset, first.m_baseOffset,
+			firstJoints, second.m_baseOffset, secondJoints, mode, header->m_blockCount, rate);
+		if (header->m_fieldCount != 0)
+			wpCharaBlendFieldsMasked(dst.m_midOffset, dst.m_endExtraA, first.m_midOffset,
+				firstFields, second.m_midOffset, secondFields, defaults, mode, header->m_fieldCount, rate);
+	}
+	*dst.m_mask |= 3;
+	*dst.m_mask |= (*first.m_mask | *second.m_mask) & 4;
+}
+
 extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
 				    void *dst, unsigned int count);
 
@@ -1369,30 +1416,33 @@ __attribute__((noinline)) int wpCharaMotUpdate(void *object, float dt)
 	return 1;
 }
 
-struct WpMotBlendSlot {
-	WpMotChannelHeader *m_channel;
-	void *m_pose;
-	float m_time;
-	float m_prevTime;
-	float m_dt;
-	int m_repeatCount;
-	uint8_t m_finished;
-};
-
-int wpCharaMotBlendStep(WpMotBlendSlot *slot, void *ctrl)
+template<bool Blend>
+static inline __attribute__((always_inline)) int wpCharaAdvancePlayer(CharaAnimPlayer *slot, void *ctrl,
+								     float blendRate)
 {
 	int finished = 0;
 	CharaSubTrackBounds poseHandle;
 	wpCharaSubGetState(ctrl, &poseHandle, 0);
-	float wrappedTime = fmodf(slot->m_time, slot->m_channel->m_duration);
-	wpCharaAnimEval(slot->m_channel, slot->m_pose, &poseHandle, wrappedTime);
-	slot->m_time += slot->m_dt;
+	const WpMotChannelHeader *channel = static_cast<WpMotChannelHeader *>(slot->m_channel);
+	float wrappedTime = fmodf(slot->m_time, channel->m_duration);
+	wpCharaAnimEval(slot->m_channel, slot->m_source, &poseHandle, wrappedTime);
+	if (Blend) {
+		if (blendRate < 0.0f) {
+			channel = static_cast<WpMotChannelHeader *>(slot->m_channel);
+			blendRate = 1.0f - (1.0f / channel->m_duration) * slot->m_time;
+			if (blendRate > 1.0f)
+				blendRate = 1.0f;
+			printf("blend_rate = %f\n", static_cast<double>(blendRate));
+		}
+		wpCharaPoseBlend(ctrl, 1, 0, 1, blendRate, 0);
+	}
+	slot->m_time += slot->m_step;
 	if (wrappedTime < slot->m_prevTime) {
 		if (slot->m_repeatCount != 0) {
 			--slot->m_repeatCount;
 			if (slot->m_repeatCount == 0) {
 				slot->m_channel = NULL;
-				slot->m_pose = NULL;
+				slot->m_source = NULL;
 				slot->m_time = 0.0f;
 				slot->m_prevTime = 0.0f;
 				slot->m_repeatCount = 0;
@@ -1412,44 +1462,104 @@ int wpCharaMotBlendStep(WpMotBlendSlot *slot, void *ctrl)
 	return finished;
 }
 
-int wpCharaMotBlendStepEx(WpMotBlendSlot *slot, void *ctrl, float blendRate)
+int wpCharaMotBlendStep(CharaAnimPlayer *slot, void *ctrl)
 {
-	int finished = 0;
+	return wpCharaAdvancePlayer<false>(slot, ctrl, 0.0f);
+}
+
+int wpCharaMotBlendStepEx(CharaAnimPlayer *slot, void *ctrl, float blendRate)
+{
+	return wpCharaAdvancePlayer<true>(slot, ctrl, blendRate);
+}
+
+__attribute__((noinline)) void wpCharaUpdateLayers(CharaSubObject *ctrl)
+{
+	CharaAnimPlayer *players = ctrl->m_players;
+	if (players[0].m_channel == NULL)
+		return;
+
+	wpCharaSubBegin(ctrl, 1);
+	wpCharaAdvancePlayer<false>(players, ctrl, 0.0f);
+	for (int i = 1; i < 24; ++i) {
+		if (players[i].m_channel != NULL) {
+			wpCharaSubBegin(ctrl, 1);
+			wpCharaAdvancePlayer<true>(&players[i], ctrl, 0.5f);
+			wpCharaSubEnd(ctrl, 1);
+		}
+	}
 	CharaSubTrackBounds poseHandle;
 	wpCharaSubGetState(ctrl, &poseHandle, 0);
-	float wrappedTime = fmodf(slot->m_time, slot->m_channel->m_duration);
-	wpCharaAnimEval(slot->m_channel, slot->m_pose, &poseHandle, wrappedTime);
-	if (blendRate < 0.0f) {
-		blendRate = 1.0f - (1.0f / slot->m_channel->m_duration) * slot->m_time;
-		if (blendRate > 1.0f)
-			blendRate = 1.0f;
-		printf("blend_rate = %f\n", static_cast<double>(blendRate));
-	}
-	wpCharaPoseBlend(ctrl, 1, 0, 1, blendRate, 0);
-	slot->m_time += slot->m_dt;
-	if (wrappedTime < slot->m_prevTime) {
-		if (slot->m_repeatCount != 0) {
-			--slot->m_repeatCount;
-			if (slot->m_repeatCount == 0) {
-				slot->m_channel = NULL;
-				slot->m_pose = NULL;
-				slot->m_time = 0.0f;
-				slot->m_prevTime = 0.0f;
-				slot->m_repeatCount = 0;
-				finished = 1;
-				slot->m_finished = 1;
-			} else {
-				slot->m_time = 0.0f;
-				slot->m_prevTime = 0.0f;
+	WpMotPoseRef *pose = static_cast<WpMotPoseRef *>(ctrl->m_motionData);
+	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle.m_baseOffset, ctrl->m_matrix,
+				pose->m_data, pose->m_count);
+	wpCharaSubEnd(ctrl, 1);
+
+	// The original scans every later slot even after filling the gap.
+	// Copy through the finished byte only, leaving the tail padding alone.
+	for (int i = 0; i < 23; ++i) {
+		if (players[i].m_channel != NULL)
+			continue;
+		for (int j = i + 1; j < 24; ++j) {
+			if (players[j].m_channel != NULL) {
+				memcpy(&players[i], &players[j], offsetof(CharaAnimPlayer, m_finished) + 1);
+				wpCharaAnimPlayerClear(&players[j]);
 			}
-		} else {
-			slot->m_time = 0.0f;
-			slot->m_prevTime = 0.0f;
 		}
-	} else {
-		slot->m_prevTime = wrappedTime;
 	}
-	return finished;
+}
+
+void CharaObject::update(float dt)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	wpCharaMotUpdate(&m_motion, dt);
+	wpCharaUpdateLayers(&m_layers);
+
+	Vector3 scale(m_scaleX, m_scaleY, m_scaleZ);
+	if (m_pendingMode != -1 && !m_modeLocked) {
+		m_currentMode = m_pendingMode;
+		m_pendingMode = -1;
+		if (m_currentMode == 1) {
+			m_modeLocked = 1;
+			m_modeTimer = m_modeParam;
+		}
+	}
+	if (m_currentMode == 1) {
+		m_position[1] += m_modeTimer;
+		m_modeTimer -= 1.0f;
+		if (m_position[1] < 0.0f) {
+			m_position[1] = 0.0f;
+			m_modeTimer = 0.0f;
+			m_modeLocked = 0;
+			m_pendingMode = 0;
+		}
+	}
+
+	Vector3 position(m_position[0], m_position[1], m_position[2]);
+	Vector3 radians(m_eulerX * 3.1415927f / 180.0f, m_eulerY * 3.1415927f / 180.0f,
+			m_eulerZ * 3.1415927f / 180.0f);
+	WpMat4 model;
+	wpMat4Identity(&model);
+	model = *reinterpret_cast<WpCamera *>(m_parentParam)->getModelMatrix();
+	Matrix4 parent(Vector4(vld1q_f32(model.m)), Vector4(vld1q_f32(model.m + 4)),
+		       Vector4(vld1q_f32(model.m + 8)), Vector4(vld1q_f32(model.m + 12)));
+	Matrix4 world = parent * Matrix4::translation(position);
+	WpCharaAlphaParam *alpha = static_cast<WpCharaAlphaParam *>(m_ownedMatrix);
+	Matrix4 rotation;
+	if (m_useLocalMatrix) {
+		rotation = Matrix4(Vector4(vld1q_f32(m_localMatrix)), Vector4(vld1q_f32(m_localMatrix + 4)),
+				   Vector4(vld1q_f32(m_localMatrix + 8)), Vector4(vld1q_f32(m_localMatrix + 12)));
+	} else if (m_useQuaternion) {
+		rotation = Matrix4::rotation(Quat(vld1q_f32(m_quaternion)));
+	} else {
+		rotation = Matrix4::rotationZYX(radians);
+	}
+	world = world * rotation * Matrix4::scale(scale);
+	storeXYZW(world.getCol0(), m_worldMatrix);
+	storeXYZW(world.getCol1(), m_worldMatrix + 4);
+	storeXYZW(world.getCol2(), m_worldMatrix + 8);
+	storeXYZW(world.getCol3(), m_worldMatrix + 12);
+	if (alpha != NULL)
+		alpha->update();
 }
 
 int wpCharaMotPlayByName(void *object, const char *name, int repeatCount, int startFrame)

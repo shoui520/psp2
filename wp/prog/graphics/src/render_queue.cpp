@@ -101,54 +101,6 @@ void WpRenderQueue::executeBucket(void *ctx, int bucket)
 	}
 }
 
-static inline sce::Vectormath::Simd::Aos::Matrix4 wpLoadMat4(const float *m)
-{
-	return sce::Vectormath::Simd::Aos::Matrix4(
-		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[0])),
-		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[4])),
-		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[8])),
-		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[12])));
-}
-
-static inline void wpStoreMat4(float *dst, const sce::Vectormath::Simd::Aos::Matrix4 &mat)
-{
-	vst1q_f32(&dst[0], mat.getCol0().get128());
-	vst1q_f32(&dst[4], mat.getCol1().get128());
-	vst1q_f32(&dst[8], mat.getCol2().get128());
-	vst1q_f32(&dst[12], mat.getCol3().get128());
-}
-
-void wpJointHierarchyUpdate(WpPoseJoint *joints, unsigned int count)
-{
-	for (unsigned int i = 0; i < count; ++i) {
-		WpPoseJoint *joint = &joints[i];
-		WpPoseJoint *parent = joint->m_parent;
-		if ((joint->m_flags & 1) != 0) {
-			if (parent != NULL) {
-				sce::Vectormath::Simd::Aos::Matrix4 invParent =
-					sce::Vectormath::Simd::Aos::inverse(
-						wpLoadMat4(parent->m_world));
-				wpStoreMat4(joint->m_local,
-					    invParent * wpLoadMat4(joint->m_world));
-			}
-			joint->m_flags = 2;
-		} else if (parent != NULL && (parent->m_flags & 2) != 0) {
-			wpStoreMat4(joint->m_world,
-				    wpLoadMat4(parent->m_world) * wpLoadMat4(joint->m_local));
-			joint->m_flags |= 2;
-		} else {
-			joint->m_flags &= ~2u;
-		}
-	}
-}
-
-__attribute__((noinline))
-void wpModelPoseUpdateJoints(WpModelPose *pose)
-{
-	const unsigned int *skel = reinterpret_cast<const unsigned int *>(*pose->m_skeleton);
-	wpJointHierarchyUpdate(pose->m_joints, skel[2]);
-}
-
 struct WpSkinJointRef {
 	int m_jointOffset;
 	int m_invBindOffset;

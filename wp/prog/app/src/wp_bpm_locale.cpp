@@ -17,16 +17,16 @@ static const size_t kPrimeBucketCounts[28] = {
 static inline size_t bpmNextPrimeBucketCount(size_t n)
 {
 	const size_t *first = kPrimeBucketCounts;
-	size_t count = 28;
+	ptrdiff_t count = 28;
 	do {
-		size_t step = count / 2;
+		ptrdiff_t step = count / 2;
 		if (first[step] >= n) {
 			count = step;
 		} else {
 			first += step + 1;
 			count -= step + 1;
 		}
-	} while (static_cast<ptrdiff_t>(count) > 0);
+	} while (count > 0);
 	if (first == kPrimeBucketCounts + 28)
 		--first;
 	return *first;
@@ -42,8 +42,8 @@ inline BpmAliasMap::BpmAliasMap()
 	m_beginBucket = 0;
 	m_tail = 0;
 	BpmAliasNode **buckets = static_cast<BpmAliasNode **>(::operator new(sizeof(BpmAliasNode *) * (bucketCount + 1)));
-	for (size_t i = 0; i < bucketCount + 1; ++i)
-		buckets[i] = 0;
+	for (BpmAliasNode **it = buckets; it != buckets + bucketCount + 1; ++it)
+		::new (it) BpmAliasNode *();
 	BpmAliasNode **endBucket = &buckets[bucketCount];
 	m_beginBucket = endBucket;
 	*endBucket = reinterpret_cast<BpmAliasNode *>(endBucket);
@@ -79,7 +79,6 @@ BpmLocale::BpmLocale()
 	: m_str0("")
 	, m_str1("")
 	, m_suffix("")
-	, m_aliasMap(0)
 	, m_initialized(false)
 {
 	m_aliasMap = new BpmAliasMap();

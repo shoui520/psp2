@@ -16,6 +16,73 @@ struct WpShaderContext;
 struct WpModelTexture;
 struct WpModelTextureManager;
 
+struct CharaAnimPlayer {
+	void *m_channel;
+	void *m_source;
+	float m_time;
+	float m_prevTime;
+	float m_step;
+	int m_repeatCount;
+	uint8_t m_finished;
+};
+
+struct CharaMotDataHeader {
+	unsigned int m_magic;
+	uint8_t m_mid[12];
+	unsigned short m_blockCount;
+	unsigned short m_fieldCount;
+	uint8_t m_reservedHeader[12];
+	unsigned int m_tableOffset;
+	uint8_t m_reservedTable[8];
+	unsigned int m_fieldOffset;
+	uint8_t m_fieldTail[12];
+	unsigned int m_blendRecordCount;
+};
+
+struct CharaMotStateBlock {
+	void *m_buffer;
+	unsigned int m_bufferSize;
+	void *m_bufferBase;
+	unsigned int m_capacity;
+	unsigned int m_reserved;
+	unsigned int m_arenaSize;
+	unsigned int m_blockBytes;
+	unsigned int m_nodeBytes;
+	unsigned int m_alignedBlocks;
+	unsigned int m_alignedNodes;
+	unsigned int m_combinedBytes;
+	unsigned int m_headerSize;
+	unsigned int m_extra;
+	const CharaMotDataHeader *m_header;
+};
+
+struct CharaMotionController {
+	CharaMotStateBlock m_state;
+	void *m_buffer;
+	unsigned int m_bufferSize;
+	void *m_motionData;
+	char m_names[32][16];
+	void *m_dataPtrs[32];
+	void *m_channel;
+	unsigned int m_nameCount;
+	uint8_t m_nameTail[4];
+	float m_matrix[12];
+	void *m_blendBuffer;
+	float m_time;
+	float m_fallbackDt;
+	int m_repeatCount;
+	float m_prevTime;
+	float m_limit;
+	uint8_t m_active;
+	uint8_t m_reverse;
+	uint8_t m_modeState[2];
+	float m_rate;
+};
+
+struct CharaSubObject : public CharaMotionController {
+	CharaAnimPlayer m_players[24];
+};
+
 /* Core character-object state. Layout follows the object initialization and
  * update paths in chara_object. */
 class CharaObject {
@@ -41,7 +108,7 @@ public:
 	int m_pendingMode;
 	uint8_t m_modeLocked;
 	uint8_t m_modeState[3];
-	unsigned int m_modeParam;
+	float m_modeParam;
 	float m_position[3];
 	uint8_t m_positionState[4];
 	float m_eulerX;
@@ -67,14 +134,8 @@ public:
 	uint8_t m_controllerState[112];
 	unsigned int m_preSubStateWord;
 	uint8_t m_preSubState[4];
-	uint8_t m_subObjectA[768];
-	unsigned int m_subObjectAState;
-	uint8_t m_subObjectATail[28];
-	uint8_t m_subObjectB[768];
-	unsigned int m_subObjectBState;
-	uint8_t m_secondSubState[28];
-	unsigned int m_secondSubStateWord;
-	uint8_t m_renderState[668];
+	CharaMotionController m_motion;
+	CharaSubObject m_layers;
 	float m_worldMatrix[16];
 	uint8_t m_initialized;
 	uint8_t m_initializedState[3];
@@ -143,68 +204,6 @@ struct WpResourceLookup {
 	WpResourceLookup(const std::string &name, const std::string &basePath, void *file);
 };
 
-struct CharaAnimPlayer {
-	void *m_channel;
-	void *m_source;
-	float m_time;
-	float m_prevTime;
-	float m_step;
-	int m_repeatCount;
-	uint8_t m_finished;
-};
-
-struct CharaMotDataHeader {
-	unsigned int m_magic;
-	uint8_t m_mid[12];
-	unsigned short m_blockCount;
-	unsigned short m_fieldCount;
-	uint8_t m_reservedHeader[12];
-	unsigned int m_tableOffset;
-	uint8_t m_reservedTable[24];
-	unsigned int m_blendRecordCount;
-};
-
-struct CharaMotStateBlock {
-	void *m_buffer;
-	unsigned int m_bufferSize;
-	void *m_bufferBase;
-	unsigned int m_capacity;
-	unsigned int m_reserved;
-	unsigned int m_arenaSize;
-	unsigned int m_blockBytes;
-	unsigned int m_nodeBytes;
-	unsigned int m_alignedBlocks;
-	unsigned int m_alignedNodes;
-	unsigned int m_combinedBytes;
-	unsigned int m_headerSize;
-	unsigned int m_extra;
-	const CharaMotDataHeader *m_header;
-};
-
-struct CharaMotionController {
-	CharaMotStateBlock m_state;
-	void *m_buffer;
-	unsigned int m_bufferSize;
-	void *m_motionData;
-	char m_names[32][16];
-	void *m_dataPtrs[32];
-	void *m_channel;
-	unsigned int m_nameCount;
-	uint8_t m_nameTail[4];
-	float m_matrix[12];
-	void *m_blendBuffer;
-	float m_time;
-	float m_fallbackDt;
-	int m_repeatCount;
-	float m_prevTime;
-	float m_limit;
-	uint8_t m_active;
-	uint8_t m_reverse;
-	uint8_t m_modeState[2];
-	float m_rate;
-	CharaAnimPlayer m_players[24];
-};
-
 struct CharaSubTrack {
 	unsigned int m_streamFields[12];
 };
@@ -214,17 +213,8 @@ struct CharaSubTrackBounds {
 	unsigned int m_endOffset;
 	unsigned int m_midOffset;
 	unsigned int m_endExtraA;
-	unsigned int m_midExtra;
+	unsigned int *m_mask;
 	unsigned int m_endExtraB;
-};
-
-struct CharaSubRecord {
-	unsigned int m_fields[14];
-};
-
-struct CharaSubObject {
-	uint8_t m_runtimeState[800];
-	CharaSubRecord m_records[12];
 };
 
 struct CharaObjectStateBlock {

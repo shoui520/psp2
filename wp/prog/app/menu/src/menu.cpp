@@ -165,7 +165,6 @@ extern SndSys g_charaSndSysStorage;
 extern unsigned char g_charaManagerStorage[];
 extern int wpCharaMotPlayByName(void *motCtrl, const char *name, int loop, int frame);
 extern int wpCharaMotIsPlaying(void *motCtrl);
-extern void wpCharaObjectPrepareDraw(CharaObject *obj, float param, int flag);
 class WpCamera;
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
@@ -210,12 +209,12 @@ __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsi
 	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("ui010_touch_circle.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
-	wpCharaInitMotCtrl(obj->m_subObjectA, "ui010_touch_circle.skelpsp2");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_touch.animpsp2", "tc_touch");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_in.animpsp2", "rot_in");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_loop.animpsp2", "rot_loop");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_rot_out.animpsp2", "rot_out");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm010_tc_out.animpsp2", "tc_out");
+	wpCharaInitMotCtrl(&obj->m_motion, "ui010_touch_circle.skelpsp2");
+	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_touch.animpsp2", "tc_touch");
+	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_in.animpsp2", "rot_in");
+	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_loop.animpsp2", "rot_loop");
+	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_out.animpsp2", "rot_out");
+	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_out.animpsp2", "tc_out");
 	view->m_deactivating = 0;
 	view->m_state = 5;
 	obj->CharaObject::setPendingModeTwo();
@@ -249,9 +248,9 @@ void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
 	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
-	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm001_touch_me_in.animpsp2", "in");
-	wpCharaRegisterMotData(obj->m_subObjectA, "mm001_touch_me_loop.animpsp2", "loop");
+	wpCharaInitMotCtrl(&obj->m_motion, "md001_touch_me.skelpsp2");
+	wpCharaRegisterMotData(&obj->m_motion, "mm001_touch_me_in.animpsp2", "in");
+	wpCharaRegisterMotData(&obj->m_motion, "mm001_touch_me_loop.animpsp2", "loop");
 	view->m_triggered = 0;
 	view->m_mode = 4;
 	obj->CharaObject::setPendingModeTwo();
@@ -278,9 +277,9 @@ void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
 	obj->CharaObject::initMenuObject(heapParam);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
-	wpCharaInitMotCtrl(obj->m_subObjectA, "md001_touch_me.skelpsp2");
-	wpCharaRegisterMotData(obj->m_subObjectA, inAnim, "in");
-	wpCharaRegisterMotData(obj->m_subObjectA, loopAnim, "loop");
+	wpCharaInitMotCtrl(&obj->m_motion, "md001_touch_me.skelpsp2");
+	wpCharaRegisterMotData(&obj->m_motion, inAnim, "in");
+	wpCharaRegisterMotData(&obj->m_motion, loopAnim, "loop");
 	view->m_triggered = 0;
 	view->m_mode = 4;
 	obj->CharaObject::setPendingModeTwo();
@@ -302,7 +301,7 @@ __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, fl
 {
 	(void)dt;
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
-	void *motCtrl = obj->m_subObjectA;
+	void *motCtrl = &obj->m_motion;
 	switch (view->m_state) {
 	case 0:
 		if (view->m_deactivating != 0) {
@@ -358,7 +357,7 @@ __attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, fl
 	obj->m_eulerX = 0.0f;
 	obj->m_eulerY = 0.0f;
 	obj->m_eulerZ = view->m_timer;
-	wpCharaObjectPrepareDraw(obj, 0.0f, 0);
+	obj->CharaObject::update(0.0f);
 }
 
 __attribute__((noinline)) void wpMenuRenderActiveView(CharaObject *obj, int variant)
@@ -2959,11 +2958,11 @@ int WpMenuTileWidget::update()
 				WpMenuTileModelPair *pair = &m_modelPairs[m_modelGroup];
 				pair->m_first.setPendingModeReset();
 				wpCharaMotPlayByName(
-					reinterpret_cast<uint8_t *>(&pair->m_first) + 0x218,
+					&pair->m_first.m_motion,
 					"change", 1, -1);
 				pair->m_second.setPendingModeReset();
 				wpCharaMotPlayByName(
-					reinterpret_cast<uint8_t *>(&pair->m_second) + 0x218,
+					&pair->m_second.m_motion,
 					"change", 1, -1);
 			}
 		}
@@ -3170,8 +3169,8 @@ void WpMenuTileWidget::draw(GxmCmdBuffer *cmd)
 
 	if (m_hasDualModels != 0) {
 		WpMenuTileModelPair *pair = &m_modelPairs[m_modelGroup];
-		wpCharaObjectPrepareDraw(&pair->m_first, 0.0f, 0);
-		wpCharaObjectPrepareDraw(&pair->m_second, 0.0f, 0);
+		pair->m_first.update(0.0f);
+		pair->m_second.update(0.0f);
 		pair->m_first.render(0);
 		pair->m_second.render(0);
 		wpEmitCmd(cmd, 16u, 0x01C00000u);

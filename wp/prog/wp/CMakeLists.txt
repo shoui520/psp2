@@ -153,6 +153,9 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
 	PROPERTIES COMPILE_OPTIONS "-O3")
 
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_bpm_locale.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xinlinesize=300;-Xinlinemaxsize=1200")
+
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_mutex.cpp PROPERTIES
 	COMPILE_OPTIONS "-O0")
 

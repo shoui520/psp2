@@ -53,6 +53,15 @@ public:
 	sce::Vectormath::Simd::Aos::Vector4 m_color;
 };
 
+static inline sce::Vectormath::Simd::Aos::Matrix4 wpLoadMat4(const float *m)
+{
+	return sce::Vectormath::Simd::Aos::Matrix4(
+		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[0])),
+		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[4])),
+		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[8])),
+		sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&m[12])));
+}
+
 void wpJointHierarchyUpdate(WpPoseJoint *joints, unsigned int count);
 void wpModelPoseUpdateJoints(WpModelPose *pose);
 void wpModelPoseApplyWorldMatrices(WpModelPose *pose,

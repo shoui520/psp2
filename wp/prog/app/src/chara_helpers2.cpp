@@ -65,7 +65,7 @@ int wpCharaSubGetState(void *subObject, CharaSubTrackBounds *bounds, int back)
 	bounds->m_midOffset = midOffset;
 	bounds->m_endOffset = endOffset;
 	bounds->m_endExtraA = endOffset + track->m_streamFields[8];
-	bounds->m_midExtra = midOffset + track->m_streamFields[7];
+	bounds->m_mask = reinterpret_cast<unsigned int *>(midOffset + track->m_streamFields[7]);
 	bounds->m_endExtraB = endOffset + track->m_streamFields[10];
 	return (int)(endOffset + track->m_streamFields[10]);
 }
