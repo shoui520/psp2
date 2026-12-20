@@ -429,3 +429,275 @@ void wpGuiSetTextPreset(unsigned int *preset)
 {
 	g_guiTextPresetPtr = preset;
 }
+
+/* 0x811300da */
+__attribute__((noinline)) void wpGuiVertexDataInit(uint32_t *data)
+{
+	*reinterpret_cast<uint16_t *>(data + 1) = 0;
+	data[0] = 0;
+	data[15] = 0;
+	data[16] = 0;
+	data[17] = 0;
+	data[18] = 0;
+	data[19] = 0;
+	data[2] = 0;
+	data[4] = 0;
+	data[6] = 0;
+	data[7] = 0;
+	data[8] = 0;
+	data[9] = 0;
+	data[10] = 0;
+	data[11] = 0;
+	data[12] = 0;
+	data[13] = 0;
+	data[14] = 0;
+	data[20] = 0;
+	data[21] = 0;
+	data[22] = 0;
+	data[25] = 0;
+	data[26] = 0;
+	data[27] = 0;
+}
+
+/* 0x8112bc3c */
+__attribute__((noinline)) void wpGuiNodeBoundsInit(
+	float32x4_t *outCorners, const float32x4_t *minPt, const float32x4_t *maxPt)
+{
+	float32x4_t mn = *minPt;
+	float32x4_t mx = *maxPt;
+	float32x2_t mnXY = vget_low_f32(mn);
+	float32x2_t mnZW = vget_high_f32(mn);
+	float32x2_t mxXY = vget_low_f32(mx);
+	float32x2_t mxZW = vget_high_f32(mx);
+	const uint32x2_t loMask = { 0xFFFFFFFFu, 0u };
+
+	outCorners[0] = mn;
+	outCorners[1] = vcombine_f32(vbsl_f32(loMask, mxXY, mnXY), mnZW);
+	outCorners[2] = vcombine_f32(vbsl_f32(loMask, mnXY, mxXY), mnZW);
+	outCorners[3] = vcombine_f32(mxXY, mnZW);
+	outCorners[4] = vcombine_f32(mnXY, vbsl_f32(loMask, mxZW, mnZW));
+	outCorners[5] = vcombine_f32(vbsl_f32(loMask, mxXY, mnXY), vbsl_f32(loMask, mxZW, mnZW));
+	outCorners[6] = vcombine_f32(vbsl_f32(loMask, mnXY, mxXY), vbsl_f32(loMask, mxZW, mnZW));
+	outCorners[7] = vcombine_f32(mxXY, vbsl_f32(loMask, mxZW, mnZW));
+}
+
+struct WpGuiVertexColorStream {
+	int m_count;
+	uint32_t m_streamMeta[5];
+	uint8_t *m_rgbData;
+};
+
+/* 0x811302ba */
+__attribute__((noinline)) void wpGuiVertexColorUpload(
+	WpGuiVertexColorStream *stream, const float32x4_t *colors)
+{
+	uint8_t *dst = stream->m_rgbData;
+	float32x4_t scale = vdupq_n_f32(127.0f);
+	for (int i = 0; i < stream->m_count; ++i) {
+		float32x4_t c = vmulq_f32(*colors++, scale);
+		int32x4_t iv = vcvtq_s32_f32(c);
+		dst[0] = static_cast<uint8_t>(vgetq_lane_s32(iv, 0));
+		dst[1] = static_cast<uint8_t>(vgetq_lane_s32(iv, 1));
+		dst[2] = static_cast<uint8_t>(vgetq_lane_s32(iv, 2));
+		dst += 3;
+	}
+}
+
+struct WpGuiMaterialFlags {
+	uint32_t m_meta[3];
+	uint32_t m_flags;
+};
+
+struct WpGuiVertexStreamInfo {
+	uint32_t m_count;
+	uint16_t m_flags;
+	uint16_t m_typeAlign;
+	uint32_t m_meta[4];
+	void *m_colors;
+};
+
+struct WpGuiNodeState {
+	uint8_t m_header[0x297];
+	uint8_t m_alphaFlag;          /* 0x297 */
+	uint8_t m_stateMid[0x84];     /* 0x298..0x31C */
+	float m_opacity;              /* 0x31C */
+	uint8_t m_stateA[0x14];       /* 0x320..0x334 */
+	uint32_t m_renderMask;        /* 0x334 */
+	uint32_t m_blendMask;         /* 0x338 */
+	uint8_t m_stateB[0x0C];       /* 0x33C..0x348 */
+	uint16_t m_nodeFlags;         /* 0x348 */
+	uint16_t m_nodeFlagsAlign;    /* 0x34A */
+	uint32_t m_stateC[2];         /* 0x34C..0x354 */
+	WpGuiMaterialFlags *m_mat;    /* 0x354 */
+	void *m_colorOverride;        /* 0x358 */
+	uint8_t m_stateD[0xB8];       /* 0x35C..0x414 */
+	WpGuiVertexStreamInfo *m_vtx; /* 0x414 */
+	uint8_t m_stateE[0x0C];       /* 0x418..0x424 */
+	uint8_t *m_parentNode;        /* 0x424 */
+	uint8_t m_stateF[0x58];       /* 0x428..0x480 */
+	uint8_t m_doubleSided;        /* 0x480 */
+};
+
+/* 0x81128c86 */
+__attribute__((noinline)) int wpGuiNodeCalcAlphaFlag(const WpGuiNodeState *node)
+{
+	if (node->m_opacity < 1.0f ||
+	    (node->m_nodeFlags & 0x800u) != 0 ||
+	    (node->m_mat->m_flags & 0x900u) != 0)
+		return 1;
+	return 0;
+}
+
+/* 0x811289a8 */
+__attribute__((noinline)) void wpGuiNodeUpdateFlags(WpGuiNodeState *node)
+{
+	WpGuiVertexStreamInfo *vtx = node->m_vtx;
+	uint32_t renderMask = 0x201u;
+	uint32_t blendMask = 0u;
+	uint16_t nodeFlags = node->m_nodeFlags;
+	float opacity = node->m_opacity;
+	WpGuiMaterialFlags *mat = node->m_mat;
+	uint16_t vtxFlags = vtx->m_flags;
+	void *colorOverride = node->m_colorOverride;
+	void *vtxColors = vtx->m_colors;
+	uint8_t alphaFlag = node->m_alphaFlag;
+
+	node->m_renderMask = renderMask;
+	node->m_blendMask = blendMask;
+	if ((nodeFlags & 4u) != 0) {
+		renderMask = 0x221u;
+		node->m_renderMask = renderMask;
+	}
+	if ((vtxFlags & 2u) != 0) {
+		blendMask = 2u;
+		node->m_blendMask = blendMask;
+		renderMask |= 0x100u;
+		node->m_renderMask = renderMask;
+	}
+	if ((mat->m_flags & 1u) != 0) {
+		renderMask |= 0x40u;
+		node->m_renderMask = renderMask;
+		blendMask |= 4u;
+		node->m_blendMask = blendMask;
+		if (node->m_doubleSided != 0) {
+			renderMask |= 0x80u;
+			node->m_renderMask = renderMask;
+		}
+		if ((nodeFlags & 0x200u) != 0) {
+			blendMask |= 8u;
+			node->m_blendMask = blendMask;
+		}
+	}
+	if (colorOverride != NULL || opacity < 1.0f) {
+		blendMask |= 0x10u;
+		node->m_blendMask = blendMask;
+	}
+	if (vtxColors != NULL) {
+		renderMask |= 2u;
+		node->m_renderMask = renderMask;
+		blendMask |= 0x20u;
+		node->m_blendMask = blendMask;
+		if ((mat->m_flags & 4u) != 0) {
+			renderMask |= 0x48u;
+			node->m_renderMask = renderMask;
+			blendMask |= 0x100u;
+			node->m_blendMask = blendMask;
+		}
+		if ((mat->m_flags & 0x2000000u) != 0) {
+			renderMask |= 0x10u;
+			node->m_renderMask = renderMask;
+			blendMask |= 0x200u;
+			node->m_blendMask = blendMask;
+		}
+		if ((mat->m_flags & 2u) != 0) {
+			renderMask |= 0x10u;
+			node->m_renderMask = renderMask;
+			blendMask |= 0x80u;
+			node->m_blendMask = blendMask;
+		}
+		if ((nodeFlags & 2u) != 0 && node->m_parentNode != NULL &&
+		    (*reinterpret_cast<const uint16_t *>(node->m_parentNode + 0x328) & 1u) != 0) {
+			renderMask |= 4u;
+			node->m_renderMask = renderMask;
+			blendMask |= 0x40u;
+			node->m_blendMask = blendMask;
+		}
+	}
+	if (alphaFlag != 0) {
+		if ((mat->m_flags & 0x20u) != 0)
+			node->m_blendMask = blendMask | 0x800u;
+		else
+			node->m_blendMask = blendMask | 1u;
+	}
+}
+
+struct WpGuiPanelStateInitObj {
+	uint8_t m_header[8];
+	uint16_t m_capacity;          /* 0x08 */
+	uint16_t m_capacityAlign;     /* 0x0A */
+	void *m_bucketsA[32];         /* 0x0C..0x8C */
+	void *m_bucketsB[32];         /* 0x8C..0x10C */
+	const char *m_name;           /* 0x10C */
+	uint32_t m_nameAlign;         /* 0x110 */
+	uint8_t m_dirty;              /* 0x114 */
+	uint8_t m_visible;            /* 0x115 */
+	uint16_t m_panelFlags;        /* 0x116 */
+	float m_scale;                /* 0x118 */
+	uint32_t m_refCount;          /* 0x11C */
+	uint16_t m_nodeCount;         /* 0x120 */
+	uint16_t m_rootIndex;         /* 0x122 */
+	uint16_t m_materialCount;     /* 0x124 */
+	uint16_t m_extraFlags;        /* 0x126 */
+	uint32_t m_userAlign;         /* 0x128 */
+	void *m_parent;               /* 0x12C */
+	float m_worldMatrix[16];      /* 0x130..0x170 */
+	void *m_nodes;                /* 0x170 */
+	void *m_nodeStates;           /* 0x174 */
+	void *m_nodeVisA;             /* 0x178 */
+	void *m_nodeVisB;             /* 0x17C */
+	void *m_materials;            /* 0x180 */
+	uint32_t m_metaA[3];          /* 0x184..0x190 */
+	void *m_eventA;               /* 0x18C -> note overlap checked below */
+};
+
+/* 0x81131b50 */
+__attribute__((noinline)) void wpGuiPanelStateInit(void *objPtr)
+{
+	uint8_t *base = static_cast<uint8_t *>(objPtr);
+	WpGuiPanelStateInitObj *p = static_cast<WpGuiPanelStateInitObj *>(objPtr);
+	p->m_name = "unknown";
+	p->m_capacity = 16;
+	p->m_dirty = 0;
+	p->m_visible = 1;
+	p->m_parent = NULL;
+	p->m_panelFlags = 0x4000;
+	p->m_extraFlags = 0;
+	p->m_scale = 1.0f;
+	p->m_nodeCount = 0;
+	p->m_nodes = NULL;
+	p->m_rootIndex = static_cast<uint16_t>(-1);
+	memset(p->m_bucketsA, 0, sizeof(p->m_bucketsA));
+	memset(p->m_bucketsB, 0, sizeof(p->m_bucketsB));
+	p->m_materials = NULL;
+	p->m_materialCount = 0;
+	p->m_worldMatrix[0] = 1.0f; p->m_worldMatrix[1] = 0.0f;
+	p->m_worldMatrix[2] = 0.0f; p->m_worldMatrix[3] = 0.0f;
+	p->m_worldMatrix[4] = 0.0f; p->m_worldMatrix[5] = 1.0f;
+	p->m_worldMatrix[6] = 0.0f; p->m_worldMatrix[7] = 0.0f;
+	p->m_worldMatrix[8] = 0.0f; p->m_worldMatrix[9] = 0.0f;
+	p->m_worldMatrix[10] = 1.0f; p->m_worldMatrix[11] = 0.0f;
+	p->m_worldMatrix[12] = 0.0f; p->m_worldMatrix[13] = 0.0f;
+	p->m_worldMatrix[14] = 0.0f; p->m_worldMatrix[15] = 1.0f;
+	p->m_refCount = 1;
+	*reinterpret_cast<uint32_t *>(base + 0x18C) = 0;
+	*reinterpret_cast<uint32_t *>(base + 0x190) = 0;
+	*reinterpret_cast<uint32_t *>(base + 0x1FC) = 0x80000000u;
+	memset(base + 0x200, 0, 0x20);
+	*reinterpret_cast<uint32_t *>(base + 0x224) = 0;
+	*reinterpret_cast<uint32_t *>(base + 0x228) = 0;
+	p->m_nodeVisA = NULL;
+	p->m_nodeVisB = NULL;
+	memset(base + 0x1B4, 0, 0x3C);
+	*reinterpret_cast<uint16_t *>(base + 0x1C4) = 0;
+	*reinterpret_cast<uint16_t *>(base + 0x220) = 0;
+}

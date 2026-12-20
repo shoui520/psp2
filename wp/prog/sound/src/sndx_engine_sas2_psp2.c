@@ -1322,3 +1322,663 @@ int sndxEngineVoiceStart(void *voicePtr, const void *descPtr, unsigned int chann
 					  "Failed to allocate end\n");
 	return err;
 }
+
+typedef struct SndxVoiceCmdSegment {
+	int m_waveType;               /* 0x00 */
+	uint32_t m_sampleRate;        /* 0x04 */
+	uint32_t m_sampleRateAlign;   /* 0x08 */
+	uint32_t m_dataAddr;          /* 0x0C */
+	uint32_t m_dataSize;          /* 0x10 */
+	uint8_t m_flagAlign;          /* 0x14 */
+	uint8_t m_segmentFlags;       /* 0x15 */
+	uint16_t m_loopOffset;        /* 0x16 */
+	uint32_t m_sampleCount;       /* 0x18 */
+} SndxVoiceCmdSegment;
+
+typedef struct SndxVoiceCmdWave {
+	int m_mode;                   /* 0x00 */
+	SndxVoiceCmdSegment m_segs[8];/* 0x04..0xE4 */
+	int m_segCount;               /* 0xE4 */
+} SndxVoiceCmdWave;
+
+typedef struct SndxVoiceCmdVolume {
+	int m_channel;                /* 0x00 */
+	float m_left;                 /* 0x04 */
+	float m_right;                /* 0x08 */
+	uint32_t m_reserved[6];       /* 0x0C..0x24 */
+	uint32_t m_extra[3];          /* 0x24..0x30 */
+} SndxVoiceCmdVolume;
+
+typedef struct SndxVoiceCmdFilter {
+	int m_type;                   /* 0x00 */
+	int m_order;                  /* 0x04 */
+	float m_freq;                 /* 0x08 */
+	float m_q;                    /* 0x0C */
+	float m_gain;                 /* 0x10 */
+} SndxVoiceCmdFilter;
+
+typedef struct SndxVoiceCmdSend {
+	int m_target;                 /* 0x00 */
+	float m_level;                /* 0x04 */
+} SndxVoiceCmdSend;
+
+typedef struct SndxVoiceCmdAdsr {
+	int m_mode;                   /* 0x00 */
+	int m_count;                  /* 0x04 */
+	uint32_t m_values[4];         /* 0x08..0x18 */
+} SndxVoiceCmdAdsr;
+
+typedef struct SndxSasSegEntry {
+	uint8_t m_next;               /* 0x00 */
+	uint8_t m_flags;              /* 0x01 */
+	uint16_t m_loopOffset;        /* 0x02 */
+	uint32_t m_sampleCount;       /* 0x04 */
+	uint32_t m_addr;              /* 0x08 */
+	uint32_t m_size;              /* 0x0C */
+} SndxSasSegEntry;
+
+typedef struct SndxSasWaveParam {
+	uint8_t m_headerFlags;        /* 0x00 */
+	uint8_t m_groupIdx;           /* 0x01 */
+	uint8_t m_format;             /* 0x02 */
+	uint8_t m_channelCount;       /* 0x03 */
+	uint8_t m_channelIdx;         /* 0x04 */
+	uint8_t m_decoderId;          /* 0x05 */
+	uint8_t m_pairDecoderId;      /* 0x06 */
+	uint8_t m_decoderAlign;       /* 0x07 */
+	uint32_t m_sampleRate;        /* 0x08 */
+	SndxSasSegEntry *m_segs;      /* 0x0C */
+} SndxSasWaveParam;
+
+typedef struct SndxSasVolPair {
+	float m_left;                 /* 0x00 */
+	float m_right;                /* 0x04 */
+} SndxSasVolPair;
+
+typedef struct SndxSasVolParam {
+	uint32_t m_reserved;          /* 0x00 */
+	SndxSasVolPair *m_pair;       /* 0x04 */
+} SndxSasVolParam;
+
+typedef struct SndxSasAdsrParam {
+	uint8_t m_enabled;            /* 0x00 */
+	uint8_t m_pad[3];             /* 0x01..0x04 */
+	uint8_t m_attackMode;         /* 0x04 */
+	uint8_t m_sustainMode;        /* 0x05 */
+	uint8_t m_decayMode;          /* 0x06 */
+	uint8_t m_releaseMode;        /* 0x07 */
+	uint32_t m_attackRate;        /* 0x08 */
+	uint32_t m_sustainLevel;      /* 0x0C */
+	uint32_t m_sustainRate;       /* 0x10 */
+	uint32_t m_decayRate;         /* 0x14 */
+	uint32_t m_releaseRate;       /* 0x18 */
+} SndxSasAdsrParam;
+
+typedef struct SndxSasEnvStage {
+	int m_type;                   /* 0x00 */
+	float m_level;                /* 0x04 */
+	uint32_t m_rate;              /* 0x08 */
+} SndxSasEnvStage;
+
+typedef struct SndxSasEnvParam {
+	uint8_t m_attackCount;        /* 0x00 */
+	uint8_t m_releaseCount;       /* 0x01 */
+	uint8_t m_pad[2];             /* 0x02..0x04 */
+	SndxSasEnvStage *m_stages;    /* 0x04 */
+} SndxSasEnvParam;
+
+typedef struct SndxSasFilterEntry {
+	uint8_t m_type;               /* 0x00 */
+	uint8_t m_order;              /* 0x01 */
+	uint8_t m_pad[2];             /* 0x02..0x04 */
+	float m_freq;                 /* 0x04 */
+	float m_q;                    /* 0x08 */
+	float m_gain;                 /* 0x0C */
+	uint32_t m_reserved[2];       /* 0x10..0x18 */
+} SndxSasFilterEntry;
+
+typedef struct SndxSasFilterParam {
+	unsigned int m_mask;          /* 0x00 */
+	uint32_t m_reserved[2];       /* 0x04..0x0C */
+	SndxSasFilterEntry *m_entries;/* 0x0C */
+} SndxSasFilterParam;
+
+typedef struct SndxSasSendParam {
+	unsigned int m_mask;          /* 0x00 */
+	uint32_t m_reserved;          /* 0x04 */
+	SndxRackSendEntry *m_entries; /* 0x08 */
+} SndxSasSendParam;
+
+typedef struct SndxVoiceSlotRuntime {
+	void *m_owner;                /* 0x00 */
+	uint16_t m_id;                /* 0x04 */
+	uint8_t m_meta[0x32];         /* 0x06..0x38 */
+	float m_left;                 /* 0x38 */
+	float m_right;                /* 0x3C */
+	uint8_t m_meta40[0x18];       /* 0x40..0x58 */
+	uint32_t m_extra[3];          /* 0x58..0x64 */
+	float m_pitch;                /* 0x64 */
+} SndxVoiceSlotRuntime;
+
+typedef struct SndxVoiceCmdState {
+	SndxVoiceSlotRuntime *m_decoders[8]; /* 0x00..0x20 */
+	SndxVoiceSlotRuntime *m_channels[8]; /* 0x20..0x40 */
+	uint8_t m_meta40[0x20];              /* 0x40..0x60 */
+	uint8_t m_decoderCount;              /* 0x60 */
+	uint8_t m_channelCount;              /* 0x61 */
+	uint8_t m_segCursor;                 /* 0x62 */
+	uint8_t m_cursorAlign;               /* 0x63 */
+	void *m_ownerKey;                    /* 0x64 */
+	const void *m_ownerTag;              /* 0x68 */
+} SndxVoiceCmdState;
+
+static const uint8_t s_sndxAdsrAttackMode[2] = { 1, 2 };
+static const uint8_t s_sndxAdsrDecayMode[4] = { 1, 0, 2, 3 };
+static const uint8_t s_sndxAdsrReleaseMode[2] = { 0, 3 };
+
+static inline uint8_t sndxMapWaveFormat(int waveType)
+{
+	switch (waveType) {
+	case 0: return 32;
+	case 1: return 33;
+	case 4: return 34;
+	case 5: return 35;
+	case 8: return 36;
+	case 9: return 37;
+	case 12: return 38;
+	case 13: return 39;
+	case 16: return 40;
+	case 17: return 41;
+	case 32:
+	case 33: return 48;
+	case 34: return 49;
+	case 40: return 22;
+	case 48: return 16;
+	case 49: return 17;
+	case 50: return 18;
+	case 51: return 19;
+	case 52: return 20;
+	case 53: return 21;
+	case 66: return 66;
+	default:
+		sndxEngineLogLocal(-8, SNDX_ENGINE_SOURCE_FILE, 857,
+				   "Unsupported waveform type (%d)\n", waveType);
+		return 0;
+	}
+}
+
+/* 0x81088222 */
+int sndxEngineVoiceCommand(void *voicePtr, int cmdId, const void *data)
+{
+	SndxVoiceCmdState *voice = (SndxVoiceCmdState *)voicePtr;
+	void *sasRack = (void *)(uintptr_t)g_sndxEngineCtx->m_inputRack;
+	int ret = 0;
+
+	switch (cmdId) {
+	case 0: {
+		const SndxVoiceCmdWave *wave = (const SndxVoiceCmdWave *)data;
+		int mode = wave->m_mode;
+		int endNext;
+		int startCursor = 0;
+		int sendPlay = 0;
+		uint8_t decoderId = 0;
+		unsigned int cmdBuf[8];
+		int cmdCount = 0;
+		unsigned int ch;
+
+		if (voice->m_channelCount == 0 || voice->m_channels[0] == NULL)
+			return -1;
+		if (mode <= 1) {
+			if (mode < 0) {
+				return sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 936,
+							  "Unknown segment type (%d)\n", mode);
+			}
+			endNext = (mode <= 0) ? -1 : -2;
+		} else if (mode <= 2) {
+			uint32_t stateBuf[4];
+			int stateErr = sndxSasGetEngineStates(
+				sasRack,
+				(unsigned int)voice->m_channels[0]->m_id | 0x20000000u,
+				stateBuf);
+			int freeSlots;
+			if (stateErr < 0)
+				return -1;
+			freeSlots = (((int)voice->m_segCursor - (int)stateBuf[1] + 8) & 7) - 2;
+			if (freeSlots < 0)
+				freeSlots = 0;
+			if (wave->m_segCount <= freeSlots)
+				return -4;
+			endNext = -2;
+			startCursor = voice->m_segCursor;
+			sendPlay = 1;
+		} else if (mode == 3) {
+			endNext = -1;
+			startCursor = voice->m_segCursor;
+			sendPlay = 1;
+		} else {
+			return sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 936,
+						  "Unknown segment type (%d)\n", mode);
+		}
+		if (voice->m_decoderCount != 0)
+			decoderId = (uint8_t)voice->m_decoders[0]->m_id;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			SndxVoiceSlotRuntime *dec = (ch < voice->m_decoderCount)
+				? voice->m_decoders[ch] : NULL;
+			SndxSasWaveParam *param = NULL;
+			int cursor = startCursor;
+			int i;
+
+			if (slot == NULL)
+				continue;
+			if (sndxSasRackLockParams(sasRack, slot->m_id, (void **)&param) != 0)
+				continue;
+			for (i = 0; i < wave->m_segCount; ++i) {
+				const SndxVoiceCmdSegment *seg = &wave->m_segs[i];
+				uint8_t fmt = sndxMapWaveFormat(seg->m_waveType);
+				SndxSasSegEntry *dst;
+
+				if (mode == 2) {
+					SndxSasSegEntry *prev = &param->m_segs[cursor];
+					if (param->m_format == fmt &&
+					    prev->m_addr + prev->m_size == seg->m_dataAddr &&
+					    seg->m_loopOffset == 0) {
+						prev->m_size += seg->m_dataSize;
+						prev->m_sampleCount += seg->m_sampleCount;
+						if ((g_sndxApiFlags & 0x40000u) != 0 ||
+						    g_sndxLogVoiceState != 0) {
+							int ownerId = sndxInstanceGetOwnerId(
+								voice->m_ownerKey);
+							sndxLogPrintf(
+								0, 0x40000, 0, NULL, 0,
+								"$%x,$%p,%d:VOICE_ADD_SEGMENT %d/%d,%d,%d,%d,%d\n",
+								ownerId, voice->m_ownerTag,
+								slot->m_id, ch, voice->m_channelCount,
+								cursor, wave->m_segCount,
+								seg->m_sampleCount, prev->m_sampleCount);
+						}
+						continue;
+					}
+					prev->m_next = (uint8_t)((cursor + 1) & 7);
+					cursor = (cursor + 1) & 7;
+				}
+				param->m_groupIdx = 0;
+				param->m_format = fmt;
+				param->m_channelCount = voice->m_channelCount;
+				param->m_channelIdx = (uint8_t)ch;
+				param->m_decoderId = decoderId;
+				param->m_pairDecoderId = (dec != NULL) ? (uint8_t)dec->m_id : 0;
+				param->m_sampleRate = seg->m_sampleRate;
+				dst = &param->m_segs[cursor];
+				dst->m_next = (i < wave->m_segCount - 1)
+					? (uint8_t)((cursor + 1) & 7) : (uint8_t)endNext;
+				dst->m_flags = seg->m_segmentFlags;
+				dst->m_sampleCount = seg->m_sampleCount;
+				dst->m_loopOffset = seg->m_loopOffset;
+				if (seg->m_waveType == 40) {
+					dst->m_addr = seg->m_sampleRate;
+				} else {
+					dst->m_addr = seg->m_dataAddr;
+					dst->m_size = seg->m_dataSize;
+				}
+				if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+					int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+					sndxLogPrintf(
+						0, 0x40000, 0, NULL, 0,
+						"$%x,$%p,%d:VOICE_SEGMENT %d/%d,%d,%d,%d,%d/%d,$%p,%d,%d,%d\n",
+						ownerId, voice->m_ownerTag, slot->m_id,
+						ch, voice->m_channelCount, mode, fmt,
+						seg->m_segmentFlags, cursor, wave->m_segCount,
+						(const void *)(uintptr_t)seg->m_dataAddr,
+						seg->m_loopOffset,
+						seg->m_loopOffset + seg->m_sampleCount,
+						seg->m_sampleCount);
+				}
+				if (mode == 0 || mode == 1)
+					cursor = (cursor + 1) & 7;
+			}
+			if (mode == 3)
+				param->m_segs[cursor].m_next = (uint8_t)endNext;
+			sndxSasRackUnlockParams(param);
+			voice->m_segCursor = (uint8_t)cursor;
+			if (sendPlay)
+				cmdBuf[cmdCount++] = (unsigned int)slot->m_id | 0x10060000u;
+		}
+		if (cmdCount != 0) {
+			int sendErr = sndxSasSendCommands(sasRack, cmdBuf, cmdCount);
+			if (sendErr < 0)
+				sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 1074,
+						   "Failed to set play evnet (%X)\n", sendErr);
+		}
+		return ret;
+	}
+	case 1: {
+		const SndxVoiceCmdVolume *vol = (const SndxVoiceCmdVolume *)data;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			if (slot == NULL || (int)ch != vol->m_channel)
+				continue;
+			{
+				SndxSasVolParam *param = NULL;
+				if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x70000u,
+							  (void **)&param) == 0) {
+					param->m_pair->m_left = vol->m_left;
+					param->m_pair->m_right = vol->m_right;
+					sndxSasRackUnlockParams(param);
+				}
+			}
+			slot->m_left = vol->m_left;
+			slot->m_right = vol->m_right;
+			slot->m_extra[0] = vol->m_extra[0];
+			slot->m_extra[1] = vol->m_extra[1];
+			slot->m_extra[2] = vol->m_extra[2];
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_VOLUME %d/%d,%f,%f\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount,
+					      (double)vol->m_left, (double)vol->m_right);
+			}
+		}
+		return ret;
+	}
+	case 2: {
+		const float *pitch = (const float *)data;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			if (slot == NULL)
+				continue;
+			{
+				float *param = NULL;
+				if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x10000u,
+							  (void **)&param) == 0) {
+					*param = *pitch;
+					sndxSasRackUnlockParams(param);
+				}
+			}
+			slot->m_pitch = *pitch;
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_PITCH %d/%d,%f\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount, (double)*pitch);
+			}
+		}
+		return ret;
+	}
+	case 3: {
+		const SndxVoiceCmdAdsr *adsr = (const SndxVoiceCmdAdsr *)data;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			SndxSasAdsrParam *param = NULL;
+			SndxSasEnvParam *envParam = NULL;
+
+			if (slot == NULL)
+				continue;
+			if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x30000u,
+						  (void **)&param) == 0) {
+				if (adsr->m_mode == 1 && adsr->m_values[0] != 0) {
+					uint32_t raw = adsr->m_values[0];
+					uint8_t atkMode = s_sndxAdsrAttackMode[raw >> 31];
+					uint8_t decMode = s_sndxAdsrDecayMode[(raw >> 14) & 3u];
+					uint8_t relMode = s_sndxAdsrReleaseMode[(raw & 0x20u) != 0];
+					unsigned int relShift = raw & 0x1Fu;
+					uint32_t rate;
+
+					param->m_enabled = 1;
+					param->m_attackMode = atkMode;
+					param->m_sustainMode = 3;
+					param->m_decayMode = decMode;
+					param->m_releaseMode = relMode;
+					rate = 0;
+					if (((raw >> 24) & 0x7Fu) != 0x7Fu) {
+						unsigned int v = (7u - ((raw >> 24) & 3u)) << 26;
+						v >>= (raw >> 26) & 0x1Fu;
+						rate = (v > 1u) ? v : 1u;
+					}
+					param->m_attackRate = rate;
+					param->m_sustainLevel = 0x80000000u >> ((raw >> 20) & 0xFu);
+					rate = 0;
+					if (((raw >> 6) & 0x7Fu) != 0x7Fu) {
+						unsigned int exp = (raw >> 8) & 0x1Fu;
+						unsigned int base = 7u - ((raw >> 6) & 3u);
+						unsigned int v = (decMode == 3)
+							? ((base << 24) >> exp)
+							: ((base << 26) >> exp);
+						rate = (v > 1u) ? v : 1u;
+					}
+					param->m_decayRate = rate;
+					rate = 0;
+					if (relShift < 0x1Fu) {
+						unsigned int v = relMode
+							? (0x80000000u >> relShift)
+							: (0x40000000u >> (relShift + 2u));
+						rate = (v > 1u) ? v : 1u;
+					}
+					param->m_releaseRate = rate;
+					param->m_sustainRate = (((raw >> 16) & 0xFu) + 1u) << 26;
+				} else {
+					param->m_enabled = 0;
+				}
+				sndxSasRackUnlockParams(param);
+			}
+			if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x20000u,
+						  (void **)&envParam) == 0) {
+				envParam->m_attackCount = 0;
+				envParam->m_releaseCount = 0;
+				if (adsr->m_mode == 2) {
+					int i;
+					for (i = 0; i < adsr->m_count; ++i) {
+						uint32_t raw = adsr->m_values[i];
+						uint32_t kind = (raw >> 24) & 0x7Fu;
+						SndxSasEnvStage *st = &envParam->m_stages[i];
+						int type = 0;
+						if (kind != 0) {
+							if (kind <= 1u)
+								type = 1;
+							else if (kind <= 2u)
+								type = 2;
+							else if (kind <= 3u)
+								type = 3;
+							else if (kind <= 4u)
+								type = 4;
+						}
+						st->m_type = type;
+						st->m_level = (float)((raw >> 16) & 0xFFu) * 0.0078125f;
+						st->m_rate = (raw & 0xFFFu) << ((raw >> 12) & 0xFu);
+						if ((raw & 0x80000000u) != 0)
+							++envParam->m_releaseCount;
+						else
+							++envParam->m_attackCount;
+					}
+				}
+				sndxSasRackUnlockParams(envParam);
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_ADSR %d/%d,%d,$%x,$%x,$%x,$%x\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount, adsr->m_mode,
+					      adsr->m_values[0], adsr->m_values[1],
+					      adsr->m_values[2], adsr->m_values[3]);
+			}
+		}
+		return ret;
+	}
+	case 5: {
+		const float *io = (const float *)data;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			if (slot == NULL)
+				continue;
+			{
+				float *param = NULL;
+				if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x50000u,
+							  (void **)&param) == 0) {
+					param[0] = io[0];
+					param[1] = io[1];
+					sndxSasRackUnlockParams(param);
+				}
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_FILTER_IO %d/%d,%f,%f\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount,
+					      (double)io[0], (double)io[1]);
+			}
+		}
+		return ret;
+	}
+	case 6: {
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			if (slot == NULL)
+				continue;
+			{
+				unsigned int *param = NULL;
+				if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x60000u,
+							  (void **)&param) == 0) {
+					*param = 0;
+					sndxSasRackUnlockParams(param);
+				}
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_FILTER_RESET %d/%d\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount);
+			}
+		}
+		return ret;
+	}
+	case 7:
+	case 8:
+	case 9:
+	case 10: {
+		const SndxVoiceCmdFilter *flt = (const SndxVoiceCmdFilter *)data;
+		int idx = cmdId - 7;
+		unsigned int bit = 1u << idx;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			SndxSasFilterParam *param = NULL;
+
+			if (slot == NULL)
+				continue;
+			if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x60000u,
+						  (void **)&param) == 0) {
+				static const uint8_t s_typeMap[9] = { 0, 1, 2, 4, 5, 3, 8, 6, 7 };
+				SndxSasFilterEntry *entry = &param->m_entries[idx];
+				if (flt->m_type >= 1 && flt->m_type <= 8 &&
+				    flt->m_order >= 0 && flt->m_order <= 4) {
+					entry->m_type = s_typeMap[flt->m_type];
+					entry->m_order = (uint8_t)flt->m_order;
+					entry->m_freq = flt->m_freq;
+					entry->m_q = flt->m_q;
+					entry->m_gain = flt->m_gain;
+					param->m_mask |= bit;
+				} else {
+					param->m_mask &= ~bit;
+				}
+				sndxSasRackUnlockParams(param);
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_FILTER %d/%d,%d,%d,%d,%f,%f,%f\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount, idx,
+					      flt->m_type, flt->m_order,
+					      (double)flt->m_freq, (double)flt->m_q,
+					      (double)flt->m_gain);
+			}
+		}
+		return ret;
+	}
+	case 12: {
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			SndxSasSendParam *param = NULL;
+
+			if (slot == NULL)
+				continue;
+			if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x80000u,
+						  (void **)&param) == 0) {
+				param->m_mask = 1u;
+				param->m_entries[0].m_target = 0;
+				param->m_entries[0].m_level = 1.0f;
+				sndxSasRackUnlockParams(param);
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_SEND_RESET %d/%d\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount);
+			}
+		}
+		return ret;
+	}
+	case 13:
+	case 14:
+	case 15:
+	case 16: {
+		const SndxVoiceCmdSend *snd = (const SndxVoiceCmdSend *)data;
+		int idx = cmdId - 13;
+		unsigned int bit = 1u << idx;
+		unsigned int ch;
+
+		for (ch = 0; ch < voice->m_channelCount; ++ch) {
+			SndxVoiceSlotRuntime *slot = voice->m_channels[ch];
+			SndxSasSendParam *param = NULL;
+
+			if (slot == NULL)
+				continue;
+			if (sndxSasRackLockParams(sasRack, (unsigned int)slot->m_id | 0x80000u,
+						  (void **)&param) == 0) {
+				if (snd->m_target < 0) {
+					param->m_mask &= ~bit;
+				} else {
+					param->m_mask |= bit;
+					param->m_entries[idx].m_target = (uint8_t)snd->m_target;
+					param->m_entries[idx].m_level = snd->m_level;
+				}
+				sndxSasRackUnlockParams(param);
+			}
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_SEND %d/%d,%d,%d,%f\n",
+					      ownerId, voice->m_ownerTag, slot->m_id,
+					      ch, voice->m_channelCount, idx,
+					      snd->m_target, (double)snd->m_level);
+			}
+		}
+		return ret;
+	}
+	default:
+		sndxEngineLogLocal(-7, SNDX_ENGINE_SOURCE_FILE, 1577,
+				   "Unknown parameter (%d)\n", cmdId);
+		return 0;
+	}
+}
