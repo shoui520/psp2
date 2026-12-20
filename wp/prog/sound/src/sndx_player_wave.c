@@ -30,7 +30,7 @@ extern int sndxStreamIsClosing(void *streamBuf);
 extern int sndxStreamHasPool(void *streamBuf);
 extern int sndxStreamBindPool(void *streamBuf, unsigned int poolId, int flag);
 extern int sndxStreamPeekRegion(void *streamBuf, int a, int b, int *outHasData);
-extern const void *sndxResourceFindSubData(void *res, unsigned int off, const void *def);
+extern const void *sndxResourceFindSubDataWithDefault(void *res, unsigned int off, const void *def);
 extern unsigned short sndxVoiceGetPresetFlags(void *res);
 extern int sndxEngineVoiceStart(void *engineVoice, const void *startParam, unsigned int channels);
 extern int sndxWaveStartMemory(void *voice, const void *data);
@@ -777,7 +777,7 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 			int ret;
 
 			if (v->m_waveDataOff != 0)
-				waveData = sndxResourceFindSubData(v->m_toneData, v->m_waveDataOff, NULL);
+				waveData = sndxResourceFindSubDataWithDefault(v->m_toneData, v->m_waveDataOff, NULL);
 
 			if (vol >= 0) {
 				int sum = inst->m_volume + vol;
