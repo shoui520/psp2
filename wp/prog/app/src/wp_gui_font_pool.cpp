@@ -3,6 +3,8 @@
 #include <font/libpvf.h>
 #include <map>
 #include <set>
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 #include <ult.h>
 #include <vector>
@@ -63,10 +65,54 @@ __attribute__((noinline)) void wpUltFreeB(void *ptr)
 	g_ultAlloc->free(ptr);
 }
 
-int *wpUltResetHandle(int *handle)
+struct BxVFontStringBlock {
+	BxVFontStringBlock *m_next;
+	char *m_cursor;
+};
+
+struct BxVFontStringPool {
+	BxVFontStringBlock *m_head;
+
+	BxVFontStringPool();
+	~BxVFontStringPool();
+	char *format(const char *fmt, ...);
+};
+
+__attribute__((noinline)) BxVFontStringPool::BxVFontStringPool()
+	: m_head(NULL)
 {
-	*handle = 0;
-	return handle;
+}
+
+__attribute__((noinline)) BxVFontStringPool::~BxVFontStringPool()
+{
+	BxVFontStringBlock *block = m_head;
+	while (block != NULL) {
+		BxVFontStringBlock *next = block->m_next;
+		g_ultAlloc->free(block);
+		block = next;
+	}
+}
+
+char *BxVFontStringPool::format(const char *fmt, ...)
+{
+	char buf[64];
+	va_list args;
+	va_start(args, fmt);
+	int len = vsprintf(buf, fmt, args);
+	va_end(args);
+	BxVFontStringBlock *block = m_head;
+	if (block == NULL ||
+	    reinterpret_cast<char *>(block) + 512 - block->m_cursor <= len) {
+		BxVFontStringBlock *prev = block;
+		block = static_cast<BxVFontStringBlock *>(g_ultAlloc->allocAligned(16, 512));
+		block->m_next = prev;
+		block->m_cursor = reinterpret_cast<char *>(block) + 8;
+		m_head = block;
+	}
+	strcpy(block->m_cursor, buf);
+	char *out = block->m_cursor;
+	block->m_cursor += len + 1;
+	return out;
 }
 
 struct BxVFontObjectBase {
@@ -362,12 +408,15 @@ struct WpGuiMaterialBase;
 extern void wpGuiMaterialSetTexture(WpGuiMaterial *mat, WpGuiMaterialBase *tex);
 extern void bxVFontMaterialDtor(void *mat);
 extern void bxVFontArrayFree(void *ptr);
-extern void bxVFontStringFree(int *handle);
+extern void *bxVFontMaterialArrayNew(size_t totalBytes, size_t countBytes);
+extern void bxVFontMaterialInit(void *mat);
+extern void bxVFontMaterialSetName(void *mat, const char *name);
 
 class BxVFont;
 
 class BxVFontText : public BxVFontObjectBase {
 public:
+	explicit BxVFontText(BxVFont *font);
 	virtual ~BxVFontText();
 	virtual int setString(const uint16_t *str, const uint16_t *end);
 	virtual int isReady();
@@ -384,7 +433,7 @@ public:
 	int16_t m_lineCount;
 	const BxVFontPvfGlyphEntry **m_glyphs;
 	int16_t *m_lineHeights;
-	int m_handle;
+	BxVFontStringPool m_strings;
 	int m_faceCount;
 	uint8_t *m_materials;
 	void **m_nodes;
@@ -774,6 +823,54 @@ BxVFontPvfFace::BxVFontPvfFace(int index, ScePvf_t_fontId fontId, float size)
 	m_lruHead = m_cacheNodes + 255;
 }
 
+extern BxVFont *g_guiFontEngine;
+
+int wpGuiFontReleaseCb(BxVFontText *text)
+{
+	return g_guiFontEngine->markRelease(text);
+}
+
+BxVFontText::BxVFontText(BxVFont *font)
+	: m_font(font)
+	, m_str(NULL)
+	, m_len(0)
+	, m_lineCount(0)
+	, m_glyphs(NULL)
+	, m_lineHeights(NULL)
+	, m_strings()
+	, m_faceCount(0)
+	, m_materials(NULL)
+	, m_nodes(NULL)
+	, m_panel(NULL)
+	, m_state(0)
+{
+	m_size.m_width = 0.0f;
+	m_size.m_height = 0.0f;
+	int count = static_cast<int>(font->m_faces.size());
+	m_faceCount = count;
+	uint8_t *raw = static_cast<uint8_t *>(
+		bxVFontMaterialArrayNew(static_cast<size_t>(136 * count + 8),
+					static_cast<size_t>(8 * count)));
+	if (raw != NULL) {
+		*reinterpret_cast<int *>(raw + 4) = count;
+		raw += 8;
+		for (int i = 0; i < count; ++i)
+			bxVFontMaterialInit(raw + i * 136);
+	}
+	m_materials = raw;
+	for (int i = 0; i < m_faceCount; ++i) {
+		BxVFontFace *face = NULL;
+		if (static_cast<unsigned int>(i) < font->m_faces.size())
+			face = font->m_faces[static_cast<unsigned int>(i)];
+		char *name = m_strings.format("Tx2Mat%02x", i);
+		uint8_t *mat = m_materials + i * 136;
+		bxVFontMaterialSetName(mat, name);
+		wpGuiMaterialSetTexture(reinterpret_cast<WpGuiMaterial *>(mat),
+					static_cast<WpGuiMaterialBase *>(face->m_fontId));
+		*reinterpret_cast<float *>(mat + 116) = 1.0f;
+	}
+}
+
 BxVFontText::~BxVFontText()
 {
 	for (int i = 0; i < m_faceCount; ++i) {
@@ -793,7 +890,6 @@ BxVFontText::~BxVFontText()
 	g_ultAlloc->free(m_lineHeights);
 	g_ultAlloc->free(m_glyphs);
 	g_ultAlloc->free(m_str);
-	bxVFontStringFree(&m_handle);
 }
 
 int BxVFontText::setString(const uint16_t *str, const uint16_t *end)
