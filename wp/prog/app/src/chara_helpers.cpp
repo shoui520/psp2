@@ -1609,3 +1609,138 @@ void wpCharaRenderIfReady(CharaRenderSlot *slot)
 	if (slot->m_ready != 0 && slot->m_visible != 0)
 		slot->m_object.render(0);
 }
+
+extern void wpCharaModelUpdate(CharaObject *obj, float dt);
+extern void wpCharaModelRender(CharaObject *obj, int cmdBuf);
+extern void wpCharaSubUpdate();
+
+struct CharaSubTextureMgr {
+	virtual ~CharaSubTextureMgr() {}
+	virtual void *load(const char *path) = 0;
+	virtual void release(void *handle) = 0;
+};
+
+struct CharaSubObjectEntry : public CharaObject {
+	int m_subIndex;
+};
+
+extern CharaSubTextureMgr *g_charaSubTextureMgr;
+extern void *g_charaSubHandles[7];
+extern const char *const g_charaSubPaths[][7];
+
+__attribute__((noinline)) void wpCharaSubCleanup(CharaSubObjectEntry *obj)
+{
+	CharaSubTextureMgr *mgr = g_charaSubTextureMgr;
+	for (unsigned int i = 0; i < 7; i++) {
+		if (g_charaSubHandles[i] != NULL) {
+			mgr->release(g_charaSubHandles[i]);
+			g_charaSubHandles[i] = NULL;
+		}
+	}
+	obj->cleanup();
+}
+
+void wpCharaSubRender(CharaSubObjectEntry *obj)
+{
+	wpCharaSubUpdate();
+	wpCharaModelRender(obj, obj->m_subIndex);
+}
+
+__attribute__((noinline)) void wpCharaSubInit(CharaSubObjectEntry *obj, int index)
+{
+	obj->m_subIndex = index;
+	CharaSubTextureMgr *mgr = g_charaSubTextureMgr;
+	for (unsigned int i = 0; i < 7; i++) {
+		const char *path = g_charaSubPaths[obj->m_subIndex][i];
+		if (path != NULL)
+			g_charaSubHandles[i] = mgr->load(path);
+		else
+			g_charaSubHandles[i] = NULL;
+	}
+}
+
+struct CharaFadeTarget {
+	virtual ~CharaFadeTarget() {}
+	virtual void onInit() = 0;
+	virtual void onCleanup() = 0;
+	virtual void onUpdate(float dt) = 0;
+	virtual void onRender(int cmdBuf) = 0;
+};
+
+struct CharaFadeObject {
+	virtual ~CharaFadeObject() {}
+	virtual CharaFadeTarget *getTarget() = 0;
+
+	uint8_t m_header[0xBCC];
+	CharaObject m_model;
+	uint32_t m_transparencyMode;
+	uint8_t m_oscillate;
+	float m_transparency;
+	float m_transparencyStep;
+	uint8_t m_bodyBeforeClear[0x1F4];
+	ClearObj m_clearObj;
+
+	void cleanup();
+	void update();
+	void render(int unused, int cmdBuf);
+};
+
+void CharaFadeObject::cleanup()
+{
+	getTarget()->onCleanup();
+	m_model.cleanup();
+	m_clearObj.reset();
+}
+
+void CharaFadeObject::update()
+{
+	getTarget()->onUpdate(0.0f);
+	if (m_oscillate != 0) {
+		float cur = m_transparency;
+		float next = cur + m_transparencyStep;
+		float *ptr = static_cast<float *>(m_model.m_ownedMatrix);
+		if (next < 0.0f) {
+			m_transparencyStep = 0.01f;
+			next = cur + 0.01f;
+		} else if (next > 0.55f) {
+			m_transparencyStep = -0.01f;
+			next = cur - 0.01f;
+		}
+		m_transparency = next;
+		if (ptr == NULL) {
+			wpHeapLog("m_pTransparency",
+				  "D:/sce_prj/psp2/wp/prog/wp//../app/chara/inc/chara.h",
+				  188, "aaa");
+			ptr = static_cast<float *>(m_model.m_ownedMatrix);
+			next = m_transparency;
+		}
+		*ptr = next;
+	}
+	wpCharaModelUpdate(&m_model, 0.0f);
+}
+
+void CharaFadeObject::render(int unused, int cmdBuf)
+{
+	(void)unused;
+	getTarget()->onRender(cmdBuf);
+	if (m_transparency > 0.0f)
+		wpCharaModelRender(&m_model, cmdBuf);
+}
+
+struct CharaSubHolder {
+	uint8_t m_prefix[0xC20];
+	CharaSubObjectEntry m_sub;
+
+	void cleanup();
+	void init(int index);
+};
+
+void CharaSubHolder::cleanup()
+{
+	wpCharaSubCleanup(&m_sub);
+}
+
+void CharaSubHolder::init(int index)
+{
+	wpCharaSubInit(&m_sub, index);
+}
