@@ -1,5 +1,6 @@
 #include "sndx_helpers.h"
 
+#include <arm_neon.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -15,13 +16,13 @@ extern int sndxSynthTermSub(void *sub, int *outMem, int *outSize);
 extern float sndxCalcDbToLinear(float db, float minDb);
 extern float sndxCalcLogFast(float x);
 extern void sndxEqProcess(void);
-extern void sndxGainProcess(void);
+int sndxGainProcess(void *dspObj, void *execArg);
 extern void sndxCompProcess(void);
 extern void sndxDelayProcess(void);
-extern void sndxChorusProcess(void);
-extern void sndxDistProcess(void);
-extern void sndxDecimProcess(void);
-extern void sndxThruProcess(void);
+int sndxChorusProcess(void *dspObj, void *execArg);
+int sndxDistProcess(void *dspObj, void *execArg);
+int sndxDecimProcess(void *dspObj, void *execArg);
+int sndxThruProcess(void *dspObj, void *execArg);
 extern void sndxMatrixProcess(void);
 extern void sndxLimiterProcess(void);
 
@@ -652,13 +653,13 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 }
 
 extern void sndxEqProcess(void);
-extern void sndxGainProcess(void);
+int sndxGainProcess(void *dspObj, void *execArg);
 extern void sndxCompProcess(void);
 extern void sndxDelayProcess(void);
-extern void sndxChorusProcess(void);
-extern void sndxDistProcess(void);
-extern void sndxDecimProcess(void);
-extern void sndxThruProcess(void);
+int sndxChorusProcess(void *dspObj, void *execArg);
+int sndxDistProcess(void *dspObj, void *execArg);
+int sndxDecimProcess(void *dspObj, void *execArg);
+int sndxThruProcess(void *dspObj, void *execArg);
 extern void sndxMatrixProcess(void);
 extern void sndxLimiterProcess(void);
 
@@ -2855,5 +2856,618 @@ __attribute__((noinline)) int sndxSynthTermSub(void *sub, int *outMem, int *outS
 			sceAudiodecDeleteDecoder(&ctx->m_ctrls[i]);
 	}
 	sceAudiodecTermLibrary(0x1003u);
+	return 0;
+}
+
+typedef struct SndxFxDspCommon {
+	uint32_t m_sampleRate;
+	uint32_t m_numSamples;
+	uint8_t m_numCh;
+	uint8_t m_numBuses;
+	uint8_t m_countAlign[2];
+	int32_t **m_busPtrs;
+} SndxFxDspCommon;
+
+typedef struct SndxFxExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	uint16_t m_primaryParam;
+	uint16_t m_secondaryParam;
+	uint8_t m_modeAlign[4];
+	uint8_t m_interpOrder;
+} SndxFxExecParam;
+
+typedef struct SndxFxSendHistory {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	uint16_t m_prevInputGain;
+} SndxFxSendHistory;
+
+typedef struct SndxFxExecArg {
+	uint32_t m_execFlags;
+	const SndxFxExecParam *m_param;
+	uint32_t m_execMeta;
+	uint32_t m_execState;
+	SndxFxSendHistory *m_hist;
+} SndxFxExecArg;
+
+static inline int32_t sndxFxSaturate16(int32_t val)
+{
+	if (val > 32767)
+		return 32767;
+	if (val < -32768)
+		return -32768;
+	return val;
+}
+
+static inline void sndxFxMixSends(SndxFxDspCommon *dsp, const SndxFxExecParam *param,
+				  SndxFxSendHistory *hist, int32_t **srcBus)
+{
+	uint16_t sendMask = param->m_sendMask;
+	uint32_t sendIdx = 0;
+
+	while (sendMask != 0u) {
+		if ((sendMask & 1u) != 0u) {
+			uint8_t dstBusIdx = param->m_sendBus[sendIdx];
+			if (dstBusIdx < dsp->m_numBuses) {
+				uint16_t targetGain = param->m_sendGain[sendIdx];
+				uint16_t prevGain = (hist->m_initialized != 0u)
+							? hist->m_prevGain[sendIdx]
+							: targetGain;
+				uint8_t numCh = dsp->m_numCh;
+				for (uint32_t ch = 0; ch < numCh; ++ch) {
+					int32_t *src = srcBus[ch];
+					int32_t *dst = dsp->m_busPtrs[dstBusIdx * numCh + ch];
+					uint32_t count = dsp->m_numSamples;
+					if (src == NULL || dst == NULL)
+						continue;
+					if (prevGain == targetGain) {
+						if (targetGain == 0u)
+							continue;
+						if (targetGain == 4096u) {
+							if (dst != src) {
+								for (uint32_t i = 0; i < count; ++i)
+									dst[i] += src[i];
+							}
+						} else {
+							uint64_t gain64 = targetGain;
+							for (uint32_t i = 0; i < count; ++i)
+								dst[i] += (int32_t)((src[i] * (int64_t)gain64) >> 12);
+						}
+					} else {
+						int32_t curGain = (int32_t)prevGain << 16;
+						int32_t step = (((int32_t)targetGain << 16) - curGain) / (int32_t)count;
+						for (uint32_t i = 0; i < count; ++i) {
+							dst[i] += (int32_t)(((int64_t)src[i] * (int64_t)(curGain >> 16)) >> 12);
+							curGain += step;
+						}
+					}
+				}
+				hist->m_prevGain[sendIdx] = targetGain;
+			}
+		}
+		sendMask >>= 1;
+		++sendIdx;
+	}
+	hist->m_initialized = 1u;
+}
+
+typedef struct SndxReverbTankParam {
+	int16_t m_inGainA;
+	int16_t m_inGainB;
+	uint32_t m_tapMask;
+	uint16_t m_tapDelay[4];
+	int16_t m_tapGain[4];
+	uint16_t m_lateDelay;
+	int16_t m_lateGain;
+} SndxReverbTankParam;
+
+typedef struct SndxReverbTankState {
+	uint32_t m_header[6];
+	uint32_t m_bufLen;
+	const SndxReverbTankParam *m_param;
+	uint16_t m_writePos[4];
+} SndxReverbTankState;
+
+static const uint16_t kSndxReverbTapOffset[10] = {
+	4u, 0u, 0u, 4u, 4u, 0u, 0u, 4u, 0u, 0u
+};
+
+/* 0x810ab4b4 */
+int sndxReverbBeginFrame(SndxReverbState *rev, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &rev->m_initSlotId);
+	return 0;
+}
+
+/* 0x810ab4c4 */
+int sndxReverbEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810ab4c8 */
+int16_t *sndxReverbProcessTankChannel(uint32_t numSamples, SndxReverbTankState *tank,
+				      uint32_t chIdx, const int32_t *inA, const int32_t *inB,
+				      int16_t *tankBuf, int16_t *outEarly, int16_t *outLate)
+{
+	const SndxReverbTankParam *param = tank->m_param;
+	uint32_t bufLen = tank->m_bufLen;
+	uint32_t startWritePos = tank->m_writePos[chIdx];
+	uint32_t writePos = startWritePos;
+	uint32_t written = 0;
+
+	while (written < numSamples) {
+		uint32_t chunk = bufLen - writePos;
+		uint32_t rem = numSamples - written;
+		if (chunk > rem)
+			chunk = rem;
+
+		int16x4_t gainA = vdup_n_s16(param->m_inGainA);
+		int16x4_t gainB = vdup_n_s16(param->m_inGainB);
+		uint32_t vecCount = chunk >> 2;
+		int16_t *dst = tankBuf + writePos;
+		const int32_t *pA = inA;
+		const int32_t *pB = inB;
+		while (vecCount != 0u) {
+			int16x4_t vecInALo = vmovn_s32(vld1q_s32(pA));
+			int16x4_t vecInAHi = vmovn_s32(vld1q_s32(pA + 4));
+			int16x4_t vecInBLo = vmovn_s32(vld1q_s32(pB));
+			int16x4_t vecInBHi = vmovn_s32(vld1q_s32(pB + 4));
+			int16x4_t mask = vreinterpret_s16_u32(vdup_n_u32(0x0000FFFFu));
+			int16x4_t sumA = vpadd_s16(vand_s16(vecInALo, mask), vand_s16(vecInAHi, mask));
+			int16x4_t sumB = vpadd_s16(vand_s16(vecInBLo, mask), vand_s16(vecInBHi, mask));
+			int32x4_t acc = vaddq_s32(vmull_s16(sumA, gainA), vmull_s16(sumB, gainB));
+			vst1_s16(dst, vshrn_n_s32(acc, 14));
+			pA += 8;
+			pB += 8;
+			dst += 4;
+			--vecCount;
+		}
+		inA = pA;
+		inB = pB;
+		writePos += chunk;
+		if (writePos >= bufLen)
+			writePos = 0;
+		written += chunk;
+	}
+	tank->m_writePos[chIdx] = (uint16_t)writePos;
+
+	int earlyAccum = 0;
+	for (uint32_t tap = 0; tap < 5u; ++tap) {
+		int16_t *outPtr;
+		uint32_t delay;
+		int16_t gain;
+		if (tap < 4u) {
+			if ((param->m_tapMask & (1u << tap)) == 0u)
+				continue;
+			outPtr = outEarly;
+			delay = param->m_tapDelay[tap];
+			gain = param->m_tapGain[tap];
+		} else {
+			outPtr = outLate;
+			delay = param->m_lateDelay;
+			gain = param->m_lateGain;
+		}
+		if (gain > 0) {
+			uint32_t tapOff = kSndxReverbTapOffset[tap * 2u + chIdx];
+			uint32_t readPos = (bufLen + startWritePos - delay - tapOff) % bufLen;
+			uint32_t done = 0;
+			int16x4_t gainVec = vdup_n_s16(gain);
+			while (done < numSamples) {
+				uint32_t chunk = bufLen - readPos;
+				uint32_t rem = numSamples - done;
+				if (chunk > rem)
+					chunk = rem;
+				int16_t *src = tankBuf + readPos;
+				uint32_t vecCount = chunk >> 2;
+				if (earlyAccum != 0 && tap < 4u) {
+					while (vecCount != 0u) {
+						int16x4_t cur = vld1_s16(outPtr);
+						int16x4_t sample = vld1_s16(src);
+						int32x4_t acc = vmlal_s16(vmovl_s16(cur), sample, gainVec);
+						vst1_s16(outPtr, vqshrn_n_s32(acc, 14));
+						outPtr += 4;
+						src += 4;
+						--vecCount;
+					}
+				} else {
+					while (vecCount != 0u) {
+						int16x4_t sample = vld1_s16(src);
+						vst1_s16(outPtr, vshrn_n_s32(vmull_s16(sample, gainVec), 14));
+						outPtr += 4;
+						src += 4;
+						--vecCount;
+					}
+				}
+				readPos += chunk;
+				if (readPos >= bufLen)
+					readPos = 0;
+				done += chunk;
+			}
+			earlyAccum = 1;
+		}
+	}
+
+	if ((param->m_tapMask & 7u) == 0u)
+		sndxSasZeroMem(outEarly, numSamples * 2u);
+	if (param->m_lateGain <= 0)
+		sndxSasZeroMem(outLate, numSamples * 2u);
+	return tankBuf + bufLen;
+}
+
+/* 0x810ab768 */
+int sndxReverbApplyComb4(uint32_t numSamples, const int16_t *coeffs, int16_t *state,
+			 int16_t *samples)
+{
+	int32_t coeffB0 = coeffs[0];
+	int32_t coeffB1 = coeffs[1];
+	int32_t coeffB2 = coeffs[2];
+	int32_t coeffA1 = coeffs[3];
+	int32_t coeffA2 = coeffs[4];
+	int32_t inPrev1 = state[0];
+	int32_t inPrev2 = state[1];
+	int32_t outPrev1 = state[2];
+	int32_t outPrev2 = state[3];
+	uint32_t blocks = numSamples >> 2;
+
+	while (blocks != 0u) {
+		int32_t samp0 = samples[0];
+		int32_t samp1 = samples[1];
+		int32_t out0 = sndxFxSaturate16((samp0 * coeffB0 + inPrev1 * coeffB1 + inPrev2 * coeffB2 + outPrev1 * coeffA1 + outPrev2 * coeffA2) / 4096);
+		int32_t out1 = sndxFxSaturate16((samp1 * coeffB0 + samp0 * coeffB1 + inPrev1 * coeffB2 + out0 * coeffA1 + outPrev1 * coeffA2) / 4096);
+		int32_t samp2 = samples[2];
+		int32_t samp3 = samples[3];
+		int32_t out2 = sndxFxSaturate16((samp2 * coeffB0 + samp1 * coeffB1 + samp0 * coeffB2 + out1 * coeffA1 + out0 * coeffA2) / 4096);
+		int32_t out3 = sndxFxSaturate16((samp3 * coeffB0 + samp2 * coeffB1 + samp1 * coeffB2 + out2 * coeffA1 + out1 * coeffA2) / 4096);
+		samples[0] = (int16_t)out0;
+		samples[1] = (int16_t)out1;
+		samples[2] = (int16_t)out2;
+		samples[3] = (int16_t)out3;
+		samples += 4;
+		inPrev1 = samp3;
+		inPrev2 = samp2;
+		outPrev1 = out3;
+		outPrev2 = out2;
+		--blocks;
+	}
+	state[0] = (int16_t)inPrev1;
+	state[1] = (int16_t)inPrev2;
+	state[2] = (int16_t)outPrev1;
+	state[3] = (int16_t)outPrev2;
+	return inPrev2;
+}
+
+extern void sndxEqUpdateBand(void *ctx, void *bandCfg, void *bandOut);
+
+typedef struct SndxEqBandCfg {
+	uint32_t m_enabled;
+	uint32_t m_bandParams[3];
+} SndxEqBandCfg;
+
+typedef struct SndxEqRuntime {
+	uint8_t m_header[0x11];
+	uint8_t m_changedMask;
+	uint8_t m_activeMask;
+	uint8_t m_maskAlign;
+	int16_t m_gainInQ10;
+	int16_t m_gainOutQ10;
+	uint8_t *m_bandCoeffs;
+} SndxEqRuntime;
+
+typedef struct SndxEqCommitState {
+	uint32_t m_header[22];
+	uint32_t m_lock;
+	uint32_t m_dirty;
+	uint32_t m_ctrlAlign;
+	uint8_t m_commonCtrl[0x1F];
+	uint8_t m_numBands;
+	SndxEqBandCfg *m_bandCfg;
+	uint32_t m_portCfg[2];
+	float m_gainInDb;
+	float m_gainOutDb;
+	uint8_t *m_prevEnabled;
+	SndxEqRuntime *m_runtime;
+} SndxEqCommitState;
+
+/* 0x810acc80 */
+int sndxEqCommit(SndxEqCommitState *eq, void *ctx)
+{
+	SndxEqRuntime *rt = eq->m_runtime;
+	rt->m_changedMask = 0u;
+
+	if (eq->m_dirty != 0u) {
+		sndxBitLockU32(&eq->m_lock, 0xFFFFFFFFu);
+		uint32_t dirty = eq->m_dirty;
+		{
+			uint32_t oldVal;
+			uint32_t got;
+			do {
+				oldVal = eq->m_dirty;
+				do {
+					got = __ldrex(&eq->m_dirty);
+				} while (got == oldVal && __strex(0u, &eq->m_dirty) != 0);
+			} while (got != oldVal);
+		}
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(eq->m_commonCtrl, rt);
+		if ((dirty & 2u) != 0u) {
+			rt->m_activeMask = 0u;
+			for (uint32_t i = 0; i < eq->m_numBands; ++i) {
+				sndxEqUpdateBand(ctx, &eq->m_bandCfg[i], rt->m_bandCoeffs + i * 10u);
+				if (eq->m_bandCfg[i].m_enabled != eq->m_prevEnabled[i]) {
+					rt->m_changedMask |= (uint8_t)(1u << i);
+					eq->m_prevEnabled[i] = (uint8_t)eq->m_bandCfg[i].m_enabled;
+				}
+				if (eq->m_bandCfg[i].m_enabled != 0u)
+					rt->m_activeMask |= (uint8_t)(1u << i);
+			}
+		}
+		if ((dirty & 4u) != 0u) {
+			float inDb = eq->m_gainInDb;
+			if (inDb < -96.0f) inDb = -96.0f;
+			else if (inDb > 18.0f) inDb = 18.0f;
+			float inLin = sndxCalcDbToLinear(inDb, -96.0f) * 1024.0f;
+			if (inLin < -32768.0f) inLin = -32768.0f;
+			else if (inLin > 32767.0f) inLin = 32767.0f;
+			rt->m_gainInQ10 = (int16_t)(int32_t)inLin;
+
+			float outDb = eq->m_gainOutDb;
+			if (outDb < -96.0f) outDb = -96.0f;
+			else if (outDb > 18.0f) outDb = 18.0f;
+			float outLin = sndxCalcDbToLinear(outDb, -96.0f) * 1024.0f;
+			if (outLin < -32768.0f) outLin = -32768.0f;
+			else if (outLin > 32767.0f) outLin = 32767.0f;
+			rt->m_gainOutQ10 = (int16_t)(int32_t)outLin;
+		}
+		sndxBitUnlockU32(&eq->m_lock, 0xFFFFFFFFu);
+	}
+	return 0;
+}
+
+/* 0x810ad900 */
+int sndxGainProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxFxExecParam *param = arg->m_param;
+	SndxFxSendHistory *hist = arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	int16_t targetGain = (int16_t)param->m_primaryParam;
+	int16_t prevGain = (int16_t)hist->m_prevInputGain;
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t count = dsp->m_numSamples;
+
+	for (uint32_t ch = 0; ch < numCh; ++ch) {
+		int32_t *buf = srcBus[ch];
+		if (prevGain == targetGain) {
+			if (targetGain == 0) {
+				for (uint32_t i = 0; i < count; ++i)
+					buf[i] = 0;
+			} else if (targetGain != 4096) {
+				int64_t gain64 = targetGain;
+				for (uint32_t i = 0; i < count; ++i)
+					buf[i] = (int32_t)((gain64 * (int64_t)buf[i]) >> 12);
+			}
+		} else {
+			int32_t cur = prevGain << 16;
+			int32_t step = ((targetGain << 16) - cur) / (int32_t)count;
+			for (uint32_t i = 0; i < count; ++i) {
+				buf[i] = (int32_t)(((int64_t)buf[i] * (int64_t)(cur >> 16)) >> 12);
+				cur += step;
+			}
+		}
+	}
+	hist->m_prevInputGain = (uint16_t)targetGain;
+	sndxFxMixSends(dsp, param, hist, srcBus);
+	return 0;
+}
+
+static const int16_t kSndxChorusInterpKernel[16] = {
+	0, 16384, 0, 0,
+	-707, 15830, 1336, -10,
+	-911, 14222, 3363, -78,
+	-82, 3436, 14157, -911,
+};
+
+/* 0x810aee50 */
+void sndxChorusInterpMix(SndxFxDspCommon *dsp, const SndxFxExecParam *param,
+			 int16_t *delayHist, const int16_t *wetIn, int32_t *dstOut)
+{
+	int32_t dryGain = (int32_t)param->m_primaryParam;
+	int32_t wetGain = (int32_t)param->m_secondaryParam;
+	uint8_t order = param->m_interpOrder;
+
+	if (order == 0u) {
+		uint32_t count = dsp->m_numSamples;
+		for (uint32_t i = 0; i < count; ++i)
+			dstOut[i] = sndxFxSaturate16((wetGain * wetIn[i] + dryGain * sndxFxSaturate16(dstOut[i])) >> 12);
+	} else if (order == 1u) {
+		uint32_t pairs = dsp->m_numSamples >> 1;
+		for (uint32_t i = 0; i < pairs; ++i) {
+			int32_t wet = wetGain * wetIn[i];
+			dstOut[0] = sndxFxSaturate16((wet + dryGain * sndxFxSaturate16(dstOut[0])) >> 12);
+			dstOut[1] = sndxFxSaturate16((wet + dryGain * sndxFxSaturate16(dstOut[1])) >> 12);
+			dstOut += 2;
+		}
+	} else if (order == 2u) {
+		int32_t hist0 = delayHist[0];
+		int32_t hist1 = delayHist[1];
+		int32_t hist2 = delayHist[2];
+		uint32_t quads = dsp->m_numSamples >> 2;
+		const int16_t *kernel = kSndxChorusInterpKernel;
+		for (uint32_t i = 0; i < quads; ++i) {
+			int32_t sampleNew = (wetIn[i] * wetGain) >> 12;
+			int32_t interp0 = kernel[0] * hist2 + kernel[1] * hist1 + kernel[2] * hist0 + kernel[3] * sampleNew;
+			int32_t interp1 = kernel[4] * hist2 + kernel[5] * hist1 + kernel[6] * hist0 + kernel[7] * sampleNew;
+			int32_t interp2 = kernel[8] * hist2 + kernel[9] * hist1 + kernel[10] * hist0 + kernel[11] * sampleNew;
+			int32_t interp3 = kernel[12] * hist2 + kernel[13] * hist1 + kernel[14] * hist0 + kernel[15] * sampleNew;
+			dstOut[0] = sndxFxSaturate16(((dryGain * sndxFxSaturate16(dstOut[0])) >> 12) + (interp0 >> 14));
+			dstOut[1] = sndxFxSaturate16(((dryGain * sndxFxSaturate16(dstOut[1])) >> 12) + (interp1 >> 14));
+			dstOut[2] = sndxFxSaturate16(((dryGain * sndxFxSaturate16(dstOut[2])) >> 12) + (interp2 >> 14));
+			dstOut[3] = sndxFxSaturate16(((dryGain * sndxFxSaturate16(dstOut[3])) >> 12) + (interp3 >> 14));
+			dstOut += 4;
+			hist2 = hist1;
+			hist1 = hist0;
+			hist0 = sampleNew;
+		}
+		delayHist[0] = (int16_t)hist0;
+		delayHist[1] = (int16_t)hist1;
+		delayHist[2] = (int16_t)hist2;
+	}
+}
+
+extern void sndxChorusProcessCore(SndxFxDspCommon *dsp, const SndxFxExecParam *param,
+				  SndxFxSendHistory *hist, int32_t **srcBus);
+
+/* 0x810b0604 */
+int sndxChorusProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxFxExecParam *param = arg->m_param;
+	SndxFxSendHistory *hist = arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+	sndxChorusProcessCore(dsp, param, hist, srcBus);
+	sndxFxMixSends(dsp, param, hist, srcBus);
+	return 0;
+}
+
+/* 0x810b0cc0 */
+int sndxDistProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxFxExecParam *param = arg->m_param;
+	SndxFxSendHistory *hist = arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint32_t drive = param->m_primaryParam;
+	uint32_t level = param->m_secondaryParam;
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t count = dsp->m_numSamples;
+
+	for (uint32_t ch = 0; ch < numCh; ++ch) {
+		int32_t *buf = srcBus[ch];
+		for (uint32_t i = 0; i < count; ++i) {
+			int32_t driven = (sndxFxSaturate16(buf[i]) * (int32_t)drive) >> 10;
+			int32_t absDriven = (driven < 0) ? -driven : driven;
+			int32_t shaped;
+			if (absDriven < 10922) {
+				shaped = driven * 2;
+			} else if (absDriven < 21845) {
+				int32_t term = 65536 - 3 * absDriven;
+				shaped = 32768 - ((5461 * ((term * term) >> 16)) >> 14);
+				if (driven < 0)
+					shaped = -shaped;
+			} else {
+				shaped = (driven < 0) ? -32768 : 32767;
+			}
+			buf[i] = sndxFxSaturate16(((int32_t)level * shaped) >> 10);
+		}
+	}
+	sndxFxMixSends(dsp, param, hist, srcBus);
+	return 0;
+}
+
+/* 0x810b1360 */
+int sndxDecimProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxFxExecParam *param = arg->m_param;
+	SndxFxSendHistory *hist = arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint32_t bits = param->m_primaryParam;
+	uint32_t targetRate = param->m_secondaryParam;
+	uint32_t shift = 16u - bits;
+	int32_t roundBias = (bits != 16u) ? ((1 << shift) - 1) : 0;
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t count = dsp->m_numSamples;
+	float sampleRate = (float)dsp->m_sampleRate;
+	float downRatio = (float)targetRate / sampleRate;
+	float upRatio = sampleRate / (float)targetRate;
+
+	for (uint32_t ch = 0; ch < numCh; ++ch) {
+		int32_t *buf = srcBus[ch];
+		for (uint32_t i = 0; i < count; ++i)
+			buf[i] = ((buf[i] + roundBias) >> shift) << shift;
+		for (int32_t i = (int32_t)count - 1; i >= 0; --i) {
+			uint32_t quantIdx = (uint32_t)((float)i * downRatio);
+			uint32_t srcIdx = (uint32_t)((float)quantIdx * upRatio);
+			buf[i] = buf[srcIdx];
+		}
+	}
+	sndxFxMixSends(dsp, param, hist, srcBus);
+	return 0;
+}
+
+/* 0x810b1954 */
+int sndxThruProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxFxExecParam *param = arg->m_param;
+	SndxFxSendHistory *hist = arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+	sndxFxMixSends(dsp, param, hist, srcBus);
+	return 0;
+}
+
+/* 0x810b2528 */
+int sndxLimiterSetParam(SndxLimiterState *lim, unsigned int paramId)
+{
+	uint32_t hi = paramId >> 16;
+	uint32_t mask;
+	if (hi == 0x8101u)
+		mask = 1u;
+	else if (hi == 0u)
+		mask = 2u;
+	else if (hi == 1u)
+		mask = 4u;
+	else
+		return -4;
+
+	sndxBitOrU32(&lim->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&lim->m_lock, mask);
+}
+
+/* 0x810b3baa */
+int sndxAt9DummyReset(void)
+{
 	return 0;
 }
