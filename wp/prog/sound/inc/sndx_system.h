@@ -42,7 +42,9 @@ typedef struct SndxSystemState {
 	int m_outputMode;              /* 0x16C */
 	int m_outputReady;             /* 0x170 */
 	int m_speakerLayout[15];       /* 0x174 */
-	uint8_t m_subsystemState[0xD10 - 0x1B0];
+	int16_t m_speakerAngles[16][9];/* 0x1B0 (288B) */
+	uint8_t m_sortedSpeakers[16][160]; /* 0x2D0 (2560B) */
+	unsigned int m_speakerCounts[16];  /* 0xCD0 (64B) */
 	int m_updatePhase;             /* 0xD10 */
 	int m_updateAlign;             /* 0xD14 */
 	unsigned long long m_frameCount; /* 0xD18 */

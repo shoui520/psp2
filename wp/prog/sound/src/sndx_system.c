@@ -6,13 +6,18 @@
 #include <stdlib.h>
 
 typedef struct SndxGuardNode {
-	uint8_t m_tag[8];
+	char m_tag[4];
+	unsigned int m_size;
 	struct SndxGuardNode *m_self;
 	struct SndxGuardNode *m_next;
 } SndxGuardNode;
 
 extern void sndxMemZero(void *dst, unsigned int size);
+extern void sndxMemMove(void *dst, const void *src, unsigned int size);
 extern int sndxMemCmp(const void *a, const void *b, unsigned int size);
+extern void sndxSortArray(void *base, unsigned int count, unsigned int elemSize,
+			  int (*cmp)(const void *, const void *));
+extern int sndxSpeakerAngleCmp(const void *a, const void *b);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
 			 const char *fmt, va_list args);
 extern int wpSndxLog(int channel, const char *func, const char *fmt, int lr, int result,
@@ -29,7 +34,7 @@ extern void sndxSubUpdateE(void);
 extern void sndxResourceUpdate(void);
 extern int sndxSystemInitSubsystems(SndxArena *arena, void *params, unsigned int *outAlignShift);
 extern void sndxSystemTermSubsystems(int err);
-extern void sndxSystemSetSpeakerConfig(unsigned int index, const void *config, int count);
+extern int sndxSystemSetSpeakerConfig(unsigned int index, const void *config, int count);
 extern int sndxAudioOutStart(void *params);
 
 static const int s_defaultSpeakerLayout[15] = {
@@ -725,12 +730,215 @@ void sndxPerfDispatch(int kind)
 		sceKernelUnlockLwMutex(&mtx->m_work, 1);
 }
 
-int sndxCategoryInit(void)
+int sndxCategoryInit(SndxArena *arena, void *params, unsigned int *outAlignShift)
 {
+	(void)arena;
+	(void)params;
+	(void)outAlignShift;
 	return 0;
 }
 
 int sndxCategoryTerm(void)
 {
+	return 0;
+}
+
+typedef struct SndxSubsystemEntry {
+	char m_tag[4];
+	int (*m_init)(SndxArena *arena, void *params, unsigned int *outAlignShift);
+	int (*m_term)(void);
+} SndxSubsystemEntry;
+
+extern int sndxEngineSubsystemInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxEngineSubsystemTerm(void);
+extern int sndxBussFxInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxBussFxTerm(void);
+extern int sndxStreamSubsystemInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxStreamSubsystemTerm(void);
+extern int sndxResourceInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxResourceTerm(void);
+extern int sndxCategoryInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxCategoryTerm(void);
+extern int sndxInstanceSubsystemInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxInstanceSubsystemTerm(void);
+extern int sndxPlayerSubsystemInit(SndxArena *arena, void *params, unsigned int *outAlignShift);
+extern int sndxPlayerSubsystemTerm(void);
+
+static const SndxSubsystemEntry s_sndxSubsystems[] = {
+	{ { 'C', 'O', 'R', 'E' }, sndxSystemInitCore, sndxSystemDestroyMutexes },
+	{ { 'E', 'N', 'G', 'N' }, sndxEngineSubsystemInit, sndxEngineSubsystemTerm },
+	{ { 'B', 'S', 'F', 'X' }, sndxBussFxInit, sndxBussFxTerm },
+	{ { 'S', 'T', 'R', 'M' }, sndxStreamSubsystemInit, sndxStreamSubsystemTerm },
+	{ { 'R', 'E', 'S', 'O' }, sndxResourceInit, sndxResourceTerm },
+	{ { 'C', 'A', 'T', 'E' }, sndxCategoryInit, sndxCategoryTerm },
+	{ { 'I', 'N', 'S', 'T' }, sndxInstanceSubsystemInit, sndxInstanceSubsystemTerm },
+	{ { 'P', 'L', 'Y', 'R' }, sndxPlayerSubsystemInit, sndxPlayerSubsystemTerm },
+	{ { 0, 0, 0, 0 }, NULL, NULL }
+};
+
+int sndxSystemInitSubsystems(SndxArena *arena, void *params, unsigned int *outAlignShift)
+{
+	void *headTag;
+	void *tailTag;
+	int i;
+
+	headTag = sndxArenaAlloc(arena, 4, 0);
+	if (headTag != NULL) {
+		sndxMemMove(headTag, "SNDHSNDF", 4);
+		g_sndxGuardStart = headTag;
+	}
+
+	for (i = 0; s_sndxSubsystems[i].m_init != NULL; i++) {
+		SndxGuardNode *node = (SndxGuardNode *)sndxArenaAllocAligned(arena, 16, 16, 1);
+		int ret = s_sndxSubsystems[i].m_init(arena, params, outAlignShift);
+		if (ret < 0) {
+			if (sndxArenaBase(arena) != NULL) {
+				while (i > 0) {
+					i--;
+					s_sndxSubsystems[i].m_term();
+				}
+			}
+			return ret;
+		}
+		if (node != NULL) {
+			sndxMemMove(node->m_tag, s_sndxSubsystems[i].m_tag, 4);
+			node->m_self = node;
+			node->m_size = sndxArenaAlignedDiff(arena, node);
+			node->m_next = g_sndxGuardHead;
+			g_sndxGuardHead = node;
+		}
+	}
+
+	tailTag = sndxArenaAlloc(arena, 4, 0);
+	if (tailTag != NULL) {
+		sndxMemMove(tailTag, "SNDF", 4);
+		g_sndxGuardEnd = tailTag;
+	}
+	return 0;
+}
+
+typedef struct SndxSpeakerConfigInput {
+	unsigned int m_speakerId;
+	int m_channelId;
+	float m_angle;
+	float m_gain;
+} SndxSpeakerConfigInput;
+
+typedef struct SndxSortedSpeakerEntry {
+	uint8_t m_speakerId;
+	uint8_t m_channelId;
+	int8_t m_sign;
+	uint8_t m_reserved;
+	int16_t m_angleQ12;
+	uint16_t m_gainQ14;
+} SndxSortedSpeakerEntry;
+
+static const uint8_t s_defaultSpeakerHeader[4] = { 0xAB, 0xFE, 0x55, 0x01 };
+
+int sndxSystemSetSpeakerConfig(unsigned int layoutId, const void *configPtr, int count)
+{
+	const SndxSpeakerConfigInput *entries = (const SndxSpeakerConfigInput *)configPtr;
+	SndxSortedSpeakerEntry sorted[18];
+	SndxSortedSpeakerEntry *table;
+	unsigned int sortedCount = 0;
+	int i;
+
+	if (layoutId >= 16u)
+		return sndxSystemLogLocal(-7, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					  1100, "Unknown speaker layout ID (%d)\n", layoutId);
+	if ((unsigned int)count >= 9u)
+		return sndxSystemLogLocal(-7, "c:/projects/sndx_systems/source/sndx/sndx_system.c",
+					  1107, "Out of range number of speakers (%d)\n", count);
+
+	sndxMemMove(g_sndxSystemCtx->m_speakerAngles[layoutId], s_defaultSpeakerHeader, 4);
+
+	for (i = 0; i < count; i++) {
+		unsigned int speakerId = entries[i].m_speakerId;
+		int channelId = entries[i].m_channelId;
+		float angle = entries[i].m_angle;
+		float gain = entries[i].m_gain;
+		float clamped;
+		float absGain;
+		int8_t sign;
+
+		if (speakerId > 8u || channelId < -1 || channelId > 7 || speakerId == 3u)
+			return sndxSystemLogLocal(
+				-7, "c:/projects/sndx_systems/source/sndx/sndx_system.c", 1130,
+				"Invalid speaker ID (%d)\n", speakerId);
+		if (angle < -360.0f || angle > 360.0f)
+			return sndxSystemLogLocal(
+				-7, "c:/projects/sndx_systems/source/sndx/sndx_system.c", 1137,
+				"Out of range speaker angle (%f)\n", (double)angle);
+
+		if (channelId >= 0) {
+			clamped = (gain < -1.0f) ? -1.0f : ((gain > 1.0f) ? 1.0f : gain);
+			absGain = (clamped < 0.0f) ? -clamped : clamped;
+			sign = (gain > 0.0f) ? 1 : -1;
+
+			sorted[sortedCount].m_speakerId = (uint8_t)speakerId;
+			sorted[sortedCount].m_channelId = (uint8_t)channelId;
+			sorted[sortedCount].m_sign = sign;
+			sorted[sortedCount].m_reserved = 0;
+			sorted[sortedCount].m_angleQ12 =
+				(int16_t)((int)((angle / 360.0f) * 4096.0f) & 0x1FFF);
+			sorted[sortedCount].m_gainQ14 = (uint16_t)(int)(absGain * 16384.0f);
+			sortedCount++;
+
+			if (angle >= 0.0f) {
+				int j;
+				int found = 0;
+				for (j = 0; j < count; j++) {
+					if (entries[j].m_angle == angle - 360.0f) {
+						found = 1;
+						break;
+					}
+				}
+				if (!found) {
+					sorted[sortedCount].m_speakerId = (uint8_t)speakerId;
+					sorted[sortedCount].m_channelId = (uint8_t)channelId;
+					sorted[sortedCount].m_sign = sign;
+					sorted[sortedCount].m_reserved = 0;
+					sorted[sortedCount].m_angleQ12 =
+						(int16_t)((int)(((angle + 360.0f) / 360.0f) * 4096.0f) & 0x1FFF);
+					sorted[sortedCount].m_gainQ14 =
+						(uint16_t)(int)(absGain * 16384.0f);
+					sortedCount++;
+				}
+			} else {
+				int j;
+				int found = 0;
+				for (j = 0; j < count; j++) {
+					if (entries[j].m_angle == angle + 360.0f) {
+						found = 1;
+						break;
+					}
+				}
+				if (!found) {
+					sorted[sortedCount].m_speakerId = (uint8_t)speakerId;
+					sorted[sortedCount].m_channelId = (uint8_t)channelId;
+					sorted[sortedCount].m_sign = sign;
+					sorted[sortedCount].m_reserved = 0;
+					sorted[sortedCount].m_angleQ12 =
+						(int16_t)((int)(((angle + 360.0f) / 360.0f) * 4096.0f) & 0x1FFF);
+					sorted[sortedCount].m_gainQ14 =
+						(uint16_t)(int)(absGain * 16384.0f);
+					sortedCount++;
+				}
+			}
+		}
+
+		g_sndxSystemCtx->m_speakerAngles[layoutId][speakerId] =
+			(int16_t)(int)((angle / 360.0f) * 4096.0f);
+	}
+
+	sndxSortArray(sorted, sortedCount, sizeof(sorted[0]), sndxSpeakerAngleCmp);
+	table = (SndxSortedSpeakerEntry *)g_sndxSystemCtx->m_sortedSpeakers[layoutId];
+	table[0] = sorted[sortedCount - 1u];
+	table[0].m_angleQ12 = (int16_t)(table[0].m_angleQ12 - 0x2000);
+	for (i = 0; i < (int)sortedCount; i++)
+		table[i + 1] = sorted[i];
+	table[sortedCount + 1] = sorted[0];
+	table[sortedCount + 1].m_angleQ12 = (int16_t)(table[sortedCount + 1].m_angleQ12 + 0x2000);
+	g_sndxSystemCtx->m_speakerCounts[layoutId] = sortedCount + 2u;
 	return 0;
 }
