@@ -1339,7 +1339,7 @@ __attribute__((noinline)) void wpCharaPoseBlend(void *ctrl, int dstIndex, int fi
 }
 
 extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
-				    void *dst, unsigned int count);
+				    unsigned short *boneParents, int boneCount);
 
 struct WpMotChannelHeader {
 	uint32_t m_flags;
@@ -1410,7 +1410,8 @@ __attribute__((noinline)) int wpCharaMotUpdate(void *object, float dt)
 	WpMotPoseRef *pose = static_cast<WpMotPoseRef *>(ctrl->m_motionData);
 	wpCharaAnimEval(channel, pose, &poseHandle, wrappedTime);
 	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle.m_baseOffset, ctrl->m_matrix,
-				pose->m_data, pose->m_count);
+				reinterpret_cast<unsigned short *>(pose->m_data),
+				static_cast<int>(pose->m_count));
 	wpCharaSubEnd(ctrl, 1);
 	return 1;
 }
@@ -1490,7 +1491,8 @@ __attribute__((noinline)) void wpCharaUpdateLayers(CharaSubObject *ctrl)
 	wpCharaSubGetState(ctrl, &poseHandle, 0);
 	WpMotPoseRef *pose = static_cast<WpMotPoseRef *>(ctrl->m_motionData);
 	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle.m_baseOffset, ctrl->m_matrix,
-				pose->m_data, pose->m_count);
+				reinterpret_cast<unsigned short *>(pose->m_data),
+				static_cast<int>(pose->m_count));
 	wpCharaSubEnd(ctrl, 1);
 
 	// The original scans every later slot even after filling the gap.

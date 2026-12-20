@@ -4,6 +4,7 @@
 #include <libdeflt.h>
 #include <stddef.h>
 #include <arm_neon.h>
+#include <vectormath.h>
 #include <string.h>
 
 static bool sSrgbEnabled;
@@ -216,7 +217,6 @@ WpModelResources::~WpModelResources()
 	}
 }
 
-extern float32x4x4_t wpInverseMatrix(float32x4x4_t matrix);
 extern void wpDispatchPosePart(WpPosePart *part);
 
 __attribute__((noinline)) WpPartProgram *WpModelGroupBinding::program(unsigned part, unsigned variant)
@@ -349,16 +349,19 @@ __attribute__((noinline)) WpModelPose *WpModelPose::initialize(WpModelInstance *
 			joint.m_parent = &m_joints[parent - table];
 			float *matrix = parent->m_matrixOffset ?
 				(float *)((uintptr_t)&parent->m_matrixOffset + parent->m_matrixOffset) : NULL;
-			float32x4x4_t basis;
-			for (unsigned column = 0; column < 4; ++column)
-				basis.val[column] = vld1q_f32(&matrix[column * 4]);
-			float32x4x4_t inverse = wpInverseMatrix(basis);
+			sce::Vectormath::Simd::Aos::Matrix4 basis(
+				sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&matrix[0])),
+				sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&matrix[4])),
+				sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&matrix[8])),
+				sce::Vectormath::Simd::Aos::Vector4(vld1q_f32(&matrix[12])));
+			sce::Vectormath::Simd::Aos::Matrix4 inverse =
+				sce::Vectormath::Simd::Aos::inverse(basis);
 			for (unsigned column = 0; column < 4; ++column) {
 				const float *axis = &joint.m_world[column * 4];
-				float32x4_t even = vmulq_n_f32(inverse.val[0], axis[0]);
-				float32x4_t odd = vmulq_n_f32(inverse.val[1], axis[1]);
-				even = vmlaq_n_f32(even, inverse.val[2], axis[2]);
-				odd = vmlaq_n_f32(odd, inverse.val[3], axis[3]);
+				float32x4_t even = vmulq_n_f32(inverse.getCol0().get128(), axis[0]);
+				float32x4_t odd = vmulq_n_f32(inverse.getCol1().get128(), axis[1]);
+				even = vmlaq_n_f32(even, inverse.getCol2().get128(), axis[2]);
+				odd = vmlaq_n_f32(odd, inverse.getCol3().get128(), axis[3]);
 				vst1q_f32(&joint.m_local[column * 4], vaddq_f32(even, odd));
 			}
 		} else {
