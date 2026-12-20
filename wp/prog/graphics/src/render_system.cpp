@@ -1232,3 +1232,233 @@ __attribute__((noinline)) void WpQuadDrawState::render(GxmCmdBuffer *buffer)
 		wpModelPoseApplyWorldMatrices(item->m_pose, NULL);
 	}
 }
+
+/* ------------------------------------------------------------------------- */
+/* Ortho screen camera & soft-shadow caustic LUT helpers                     */
+/* ------------------------------------------------------------------------- */
+
+/* 0x81052518 */
+void wpCharaInitOrthoCamera(uint8_t *cam)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 *rows = reinterpret_cast<Vector4 *>(cam);
+	rows[0].setY(0.0f);
+	rows[0].setZ(0.0f);
+	rows[0].setW(0.0f);
+	rows[1].setY(0.0f);
+	rows[1].setZ(0.0f);
+	rows[1].setW(0.0f);
+	rows[2].setY(0.0f);
+	rows[2].setZ(0.0f);
+	rows[2].setW(0.0f);
+	rows[3].setY(0.0f);
+	rows[3].setZ(0.0f);
+	rows[3].setW(0.0f);
+	rows[4].setY(0.0f);
+	rows[4].setZ(0.0f);
+	rows[4].setW(0.0f);
+	*reinterpret_cast<Matrix4 *>(cam + 0x1D0) =
+		Matrix4::orthographic(-480.0f, 480.0f, -272.0f, 272.0f, -1000.0f, 10000.0f);
+}
+
+struct WpCausticRay {
+	float m_slope;
+	float m_intercept;
+	float m_transmittance;
+	float m_weight;
+};
+
+static float s_causticLutAccum[64][64];
+
+/* 0x8104b4c0 */
+void wpCharaCalcCausticRays(unsigned int count, std::vector<WpCausticRay> *outRays,
+			    float ior, float radius, float thickness)
+{
+	outRays->resize(count);
+	if (count == 0u)
+		return;
+	float invCount = 1.0f / static_cast<float>(count - 1u);
+	float f0Outer = ((1.0f - ior) / (ior + 1.0f)) * ((1.0f - ior) / (ior + 1.0f));
+	float f0Inner = ((ior - 1.0f) / (ior + 1.0f)) * ((ior - 1.0f) / (ior + 1.0f));
+
+	for (unsigned int i = 0u; i < count; ++i) {
+		float u = static_cast<float>(i) * invCount;
+		float theta = asinf(u);
+		float phi = asinf(u / ior);
+		float devAngle = 2.0f * (phi - theta);
+		float slope = tanf(devAngle);
+		float exitY = sinf(2.0f * phi - theta);
+		float exitX = cosf(2.0f * phi - theta);
+		float rOuter = f0Outer + (1.0f - f0Outer) * powf(1.0f - cosf(theta), 5.0f);
+		float rInner = f0Inner + (1.0f - f0Inner) * powf(1.0f - cosf(phi), 5.0f);
+
+		WpCausticRay &ray = (*outRays)[i];
+		ray.m_slope = slope;
+		ray.m_intercept = exitY - slope * exitX;
+		ray.m_transmittance = (1.0f - rOuter) * (1.0f - rInner);
+		ray.m_weight = powf(radius, 2.0f * thickness * cosf(phi));
+	}
+}
+
+/* 0x8104bb5c */
+void wpCharaBuildCausticLut(uint8_t *dstTex, float heightScale, float span,
+			    float energyScale)
+{
+	std::vector<WpCausticRay> rays;
+	wpCharaCalcCausticRays(64u, &rays, 1.52f, 0.58f, 1.0f);
+	memset(s_causticLutAccum, 0, sizeof(s_causticLutAccum));
+
+	const float invMax = 1.0f / 63.0f;
+	const float scale = 64.0f / energyScale;
+	const float norm = 255.0f / energyScale;
+
+	for (unsigned int h = 0u; h < 64u; ++h) {
+		float planeZ = (heightScale * static_cast<float>(h)) * invMax + 1.0f;
+		for (unsigned int r = 0u; r < 63u; ++r) {
+			const WpCausticRay &rayA = rays[r];
+			const WpCausticRay &rayB = rays[r + 1u];
+			float xA = rayA.m_intercept + rayA.m_slope * planeZ;
+			float xB = rayB.m_intercept + rayB.m_slope * planeZ;
+			float radius0 = static_cast<float>(r) * invMax;
+			float radius1 = static_cast<float>(r + 1u) * invMax;
+			float weight = ((rayA.m_weight + rayB.m_weight) * 0.5f) *
+				       ((rayA.m_transmittance + rayB.m_transmittance) * 0.5f);
+			float ringArea = weight * ((radius1 * radius1 - radius0 * radius0) * 3.1415927f);
+			(void)span;
+
+			if (xA * xB < 0.0f) {
+				float denom = (xB * xB + xA * xA) * 3.1415927f;
+				if (denom > 0.0f) {
+					float contrib = ringArea / denom;
+					int hiA = static_cast<int>(fabsf(xA) * scale);
+					int hiB = static_cast<int>(fabsf(xB) * scale);
+					if (hiA > 63)
+						hiA = 63;
+					if (hiB > 63)
+						hiB = 63;
+					for (int x = 0; x <= hiA; ++x)
+						s_causticLutAccum[h][x] += contrib;
+					for (int x = 0; x <= hiB; ++x)
+						s_causticLutAccum[h][x] += contrib;
+				}
+			} else {
+				float lo = fminf(fabsf(xA), fabsf(xB));
+				float hi = fmaxf(fabsf(xA), fabsf(xB));
+				float denom = (hi * hi - lo * lo) * 3.1415927f;
+				if (denom > 0.0f) {
+					float contrib = ringArea / denom;
+					int iLo = static_cast<int>(lo * scale);
+					int iHi = static_cast<int>(hi * scale);
+					if (iLo < 63) {
+						if (iHi > 63)
+							iHi = 63;
+						for (int x = iLo; x <= iHi; ++x)
+							s_causticLutAccum[h][x] += contrib;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int y = 0u; y < 64u; ++y) {
+		for (unsigned int x = 0u; x < 64u; ++x) {
+			float v = s_causticLutAccum[x][y] * norm - 7.0f;
+			v = fminf(v, 255.0f);
+			v = fmaxf(v, 0.0f);
+			dstTex[y * 64u + x] = static_cast<uint8_t>(static_cast<int>(v));
+		}
+	}
+}
+
+/* 0x81056a58 */
+WpLutTexture *wpCharaCreateStageEffect()
+{
+	void *mem = g_wpHeaps[1].mHeap.allocateAligned(16u, 4096u);
+	wpCharaBuildCausticLut(static_cast<uint8_t *>(mem), 4.0f, 1.5f, 1.5f);
+	WpLutTexture *tex = new WpLutTexture();
+	if (tex != NULL)
+		wpInitLutTexture(tex, mem, 64u);
+	return tex;
+}
+
+extern void wpShaderScalarSet(std::vector<WpShaderScalar> &vec,
+			      unsigned int stage, unsigned int reg,
+			      unsigned int addr, unsigned int size);
+
+/* 0x81056afe */
+int wpCharaSetupCausticShadow(GxmCmdBuffer *cmd,
+			      sce::Vectormath::Simd::Aos::Matrix4 *outWorld,
+			      WpShaderParams *params,
+			      const sce::Vectormath::Simd::Aos::Vector4 *targetPos,
+			      const sce::Vectormath::Simd::Aos::Vector4 *lightPos,
+			      const sce::Vectormath::Simd::Aos::Vector4 *lightColor,
+			      float height, float radius, float scale, float planeY,
+			      unsigned int tintRgb)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 delta = *targetPos - *lightPos;
+	delta.setW(0.0f);
+	float lenSq = delta.getX() * delta.getX() + delta.getY() * delta.getY() +
+		      delta.getZ() * delta.getZ();
+	float dist = (lenSq > 0.0f) ? sqrtf(lenSq) : 0.0f;
+	float tPlane = height / (radius + height);
+	float invDist = 1.0f / ((dist > 0.0f) ? dist : 1.0f);
+	Vector4 dir = delta * invDist;
+	dir.setW(0.0f);
+
+	Vector4 *vsUniform = static_cast<Vector4 *>(cmd->m_second.allocAligned(48u, 16u));
+	vsUniform[0] = *lightColor;
+	Vector4 mid = *lightPos + delta * tPlane;
+	mid.setW(planeY);
+	vsUniform[1] = mid;
+	vsUniform[2] = dir;
+	params->setVertexScalar(6u,
+				static_cast<unsigned int>(reinterpret_cast<uintptr_t>(vsUniform)), 48u);
+
+	Vector4 *fsUniform = static_cast<Vector4 *>(cmd->m_third.allocAligned(64u, 16u));
+	fsUniform[0] = dir;
+	fsUniform[1] = Vector4(dist, dist / height, 255.0f, 0.0f);
+	fsUniform[2] = Vector4(1.0f / (radius * 4.0f), 1.0f / (radius * 1.5f),
+			       radius / height, -0.25f);
+	fsUniform[3] = Vector4(static_cast<float>(tintRgb & 0xFFu),
+			       static_cast<float>((tintRgb >> 8) & 0xFFu),
+			       static_cast<float>((tintRgb >> 16) & 0xFFu),
+			       255.0f) * (1.0f / 255.0f);
+	params->setFragmentScalar(5u,
+				  static_cast<unsigned int>(reinterpret_cast<uintptr_t>(fsUniform)), 64u);
+
+	*outWorld = Matrix4::identity();
+	outWorld->setCol0(Vector4(scale, 0.0f, 0.0f, 0.0f));
+	outWorld->setCol1(Vector4(0.0f, scale, 0.0f, 0.0f));
+	outWorld->setCol2(Vector4(0.0f, 0.0f, scale, 0.0f));
+	outWorld->setCol3(Vector4(targetPos->getX(), targetPos->getY(), targetPos->getZ(), 1.0f));
+	return 0;
+}
+
+/* 0x81056e10 */
+void wpCharaSetupStarCaustic(GxmCmdBuffer *cmd, WpShaderParams *params,
+			     const sce::Vectormath::Simd::Aos::Vector4 *planeColor,
+			     const sce::Vectormath::Simd::Aos::Vector4 *targetPos,
+			     const sce::Vectormath::Simd::Aos::Vector4 *lightPos,
+			     float height, float radius, float falloff,
+			     const sce::Vectormath::Simd::Aos::Matrix4 *projMat,
+			     const sce::Vectormath::Simd::Aos::Vector4 *tintVec)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float tPlane = radius / (radius + height);
+	Vector4 mid = *lightPos + (*targetPos - *lightPos) * tPlane;
+	mid.setW(0.5f);
+
+	Vector4 *vsUniform = static_cast<Vector4 *>(cmd->m_third.allocAligned(80u, 16u));
+	vsUniform[0] = *planeColor;
+	vsUniform[1] = mid;
+	vsUniform[2] = Vector4((radius * 0.0234375f) / falloff, 0.0f, 0.0f, 0.0f);
+	params->setVertexScalar(6u,
+				static_cast<unsigned int>(reinterpret_cast<uintptr_t>(vsUniform)), 48u);
+
+	uint8_t *fsUniform = static_cast<uint8_t *>(cmd->m_third.allocAligned(80u, 16u));
+	*reinterpret_cast<Matrix4 *>(fsUniform) = *projMat;
+	*reinterpret_cast<Vector4 *>(fsUniform + 64) = *tintVec;
+	params->setFragmentScalar(5u,
+				  static_cast<unsigned int>(reinterpret_cast<uintptr_t>(fsUniform)), 80u);
+}

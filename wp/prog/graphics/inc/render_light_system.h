@@ -58,6 +58,11 @@ struct WpShaderScalar {
 	uint32_t m_data;
 };
 
+void wpShaderVectorSet(std::vector<WpShaderVector> &list, unsigned int type,
+		       unsigned int value, const void *data);
+void wpShaderScalarSet(std::vector<WpShaderScalar> &list, unsigned int type,
+		       unsigned int index, uint32_t data, unsigned int value);
+
 class WpShaderParams : public WpLightDescBase {
 public:
 	WpShaderParams();
@@ -66,17 +71,16 @@ public:
 
 	void setVertexVector(uint16_t value, const void *data);
 	void setFragmentVector(uint16_t value, const void *data);
+	void setVertexScalar(uint8_t index, uint32_t data, uint16_t value)
+	{
+		wpShaderScalarSet(m_scalars, 0u, index, data, value);
+	}
 	void setFragmentScalar(uint8_t index, uint32_t data, uint16_t value);
 
 private:
 	std::vector<WpShaderVector> m_vectors;
 	std::vector<WpShaderScalar> m_scalars;
 };
-
-void wpShaderVectorSet(std::vector<WpShaderVector> &list, unsigned int type,
-		       unsigned int value, const void *data);
-void wpShaderScalarSet(std::vector<WpShaderScalar> &list, unsigned int type,
-		       unsigned int index, uint32_t data, unsigned int value);
 
 class RenderLightSystem {
 public:

@@ -1298,3 +1298,135 @@ void wpCharaOpeningGetTarget(const CharaOpeningState *state, WpVec4 *out)
 	wpVec4Set(&front, 0.0f, 0.0f, 240.0f, 1.0f);
 	*out = (state->m_targetBack != 0) ? front : back;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Opening finger icon & intro character motion helpers                      */
+/* ------------------------------------------------------------------------- */
+
+extern int wpCharaMotPlayByName(void *motCtrl, const char *name, int loop, int startFrame);
+extern int wpCharaMotIsPlaying(void *motCtrl);
+extern int wpCharaMotFindIndex(void *motCtrl, const char *name);
+extern int wpCharaMotPlayById(void *motCtrl, unsigned int id, int loop);
+extern int wpCharaMotStop(void *motCtrl);
+
+struct WpOpeningFingerIcon : public CharaObject {
+	uint8_t m_pendingFlag;
+	uint8_t m_playSound;
+	uint16_t m_iconAlign;
+	int m_soundTimer;
+	int m_iconState;
+};
+
+/* 0x81044698 */
+void wpOpeningFingerIconUpdate(WpOpeningFingerIcon *icon)
+{
+	if (icon->m_iconState != 4) {
+		switch (icon->m_iconState) {
+		case 3:
+			if (icon->m_pendingFlag != 0u) {
+				icon->m_iconState = 4;
+				icon->m_pendingFlag = 0u;
+				icon->setPendingModeTwo();
+			}
+			break;
+		case 2:
+			if (icon->m_pendingFlag != 0u) {
+				wpCharaMotPlayByName(&icon->m_motion, "loop", 1, -1);
+				icon->m_pendingFlag = 0u;
+			} else if (wpCharaMotIsPlaying(&icon->m_motion) != 0) {
+				if (icon->m_soundTimer > 0) {
+					icon->m_soundTimer--;
+					if (icon->m_soundTimer == 0 && icon->m_playSound != 0u)
+						g_charaSndSysStorage.playByName("TOP_FINGER_ICON", 1);
+				}
+			} else {
+				wpCharaMotPlayByName(&icon->m_motion, "loop", 1, -1);
+				icon->m_soundTimer = 60;
+			}
+			break;
+		case 0:
+			if (icon->m_pendingFlag != 0u) {
+				icon->setPendingModeReset();
+				wpCharaMotPlayByName(&icon->m_motion, "in", 1, -1);
+				icon->m_pendingFlag = 0u;
+			} else if (wpCharaMotIsPlaying(&icon->m_motion) == 0 && icon->m_iconState != 2) {
+				icon->m_pendingFlag = 1u;
+				icon->m_iconState = 2;
+			}
+			break;
+		default:
+			break;
+		}
+	}
+	icon->CharaObject::update(0.0f);
+}
+
+/* 0x810447d8 */
+void wpOpeningFingerIconFadeOut(WpOpeningFingerIcon *icon)
+{
+	if (icon->m_iconState != 3) {
+		icon->m_pendingFlag = 1u;
+		icon->m_iconState = 3;
+	}
+}
+
+struct WpOpeningMotSlot {
+	int m_actorIdx;
+	int m_motStartId;
+	int m_motLoopId;
+	int m_paramA;
+	int m_paramB;
+	const char *m_soundName;
+	int m_phase;
+	int m_timer;
+};
+
+struct WpOpeningMotCmd {
+	uint32_t m_cmdHdr[2];
+	int m_actorIdx;
+	const char *m_startMot;
+	const char *m_loopMot;
+	int m_paramA;
+	int m_paramB;
+	const char *m_soundName;
+};
+
+/* 0x81044b36 */
+void wpOpeningPlayMot(uint8_t *opening, const WpOpeningMotCmd *cmd)
+{
+	CharaObject **actors = reinterpret_cast<CharaObject **>(opening + 0x394);
+	CharaObject *actor = actors[cmd->m_actorIdx * 2];
+	WpOpeningMotSlot *slots = reinterpret_cast<WpOpeningMotSlot *>(opening + 0x2B468);
+	int *curSound = reinterpret_cast<int *>(opening + 0x2B4CC);
+
+	if (cmd->m_startMot == NULL) {
+		for (int i = 0; i < 3; ++i) {
+			if (slots[i].m_actorIdx == cmd->m_actorIdx) {
+				slots[i].m_actorIdx = -1;
+				wpCharaMotStop(&actor->m_motion);
+				return;
+			}
+		}
+	}
+
+	WpOpeningMotSlot *slot = slots;
+	while (slot->m_actorIdx != -1)
+		++slot;
+
+	slot->m_actorIdx = cmd->m_actorIdx;
+	slot->m_motStartId = wpCharaMotFindIndex(&actor->m_motion, cmd->m_startMot);
+	slot->m_motLoopId = wpCharaMotFindIndex(&actor->m_motion, cmd->m_loopMot);
+	slot->m_paramA = cmd->m_paramA;
+	slot->m_paramB = cmd->m_paramB;
+	slot->m_soundName = cmd->m_soundName;
+	if (cmd->m_soundName != NULL) {
+		if (*curSound != 0) {
+			g_charaSndSysStorage.stopSound(*curSound);
+			*curSound = 0;
+		}
+		*curSound = g_charaSndSysStorage.playByName(cmd->m_soundName, 1);
+	}
+	wpCharaMotPlayById(&actor->m_motion, static_cast<unsigned int>(slot->m_motStartId), 1);
+	slot->m_phase = 0;
+	slot->m_timer = 0;
+}

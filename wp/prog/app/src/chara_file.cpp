@@ -413,3 +413,11 @@ __attribute__((noinline)) void wpCharaListDirFiles(
 	std::sort(outDirs->begin(), outDirs->end());
 	outDirs->erase(std::unique(outDirs->begin(), outDirs->end()), outDirs->end());
 }
+
+/* 0x8105d6ae */
+void wpCharaResetResourceList(uint32_t *list)
+{
+	list[1] = 0u;
+	list[2] = 0u;
+	list[3] = 0u;
+}
