@@ -19,6 +19,8 @@ struct WpGuiNode {
 	uint32_t m_sceneFlags;
 	uint32_t m_nodeFlags;
 	uint8_t m_visible;
+	uint8_t m_visibilityFlags[0x17];
+	void *m_parent;
 };
 
 struct WpGuiResource {

@@ -65,6 +65,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/text_window.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_bpm_loader.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_panel.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_widgets.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_canvas.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_fade.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/app_scene.cpp
