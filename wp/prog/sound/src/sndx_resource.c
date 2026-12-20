@@ -7,6 +7,8 @@
 #include <stdarg.h>
 
 extern void sndxMemZero(void *dst, unsigned int size);
+extern void sndxMemMove(void *dst, const void *src, unsigned int size);
+extern void sndxStrCopyN(char *dst, unsigned int size, const char *src);
 extern int sndxMemCmp(const void *a, const void *b, unsigned int size);
 extern int sndxStrCmp(const char *a, const char *b);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
@@ -19,8 +21,9 @@ extern void sndxSystemRebindAlias(int handle);
 extern int sndxSystemGetUpdateThreadId(void);
 extern int sndxSystemUpdateInternal(float deltaTime);
 extern int sndxSystemReleaseRandomByOwner(uint32_t owner);
-extern int sndxResourceRegisterInternal(void *data, const char *name, unsigned long long size,
-					unsigned int flags);
+extern int sndxResourceValidateHeader(const void *data);
+extern int sndxResourceParseSections(SndxResource *res, const void *data);
+extern int sndxResourceRegisterActive(SndxResource *res);
 extern unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount);
 extern int sndxResourceLookupTone(SndxResource *res, const char *name, int *outIndex);
 
@@ -846,6 +849,172 @@ int sndxResourceGetBussFxPatch(SndxResource *res, unsigned int index, void *outP
 	}
 
 	sndxResourceUnlock(res);
+	return ret;
+}
+
+typedef struct SxdFileHeader {
+	uint32_t m_magic;
+	uint32_t m_version;
+	uint32_t m_fileSize;
+	uint32_t m_flags;
+	uint8_t m_digest[16];
+	uint8_t m_info[64];
+} SxdFileHeader;
+
+typedef struct SndxResourceSourceInfo {
+	uint8_t m_prefix[0x48];
+	uint32_t m_sourceType;
+	uint32_t m_sourceAlign;
+	char m_sourceName[256];
+	unsigned long long m_sourceSize;
+} SndxResourceSourceInfo;
+
+static void sndxResourceListSpinLock(void)
+{
+	unsigned int *lockPtr = &g_sndxResourceMgr->m_listLock;
+	unsigned int tries = 0;
+	unsigned int got;
+
+	for (;;) {
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == 0 && __strex(1u, lockPtr) != 0);
+		if (got == 0)
+			break;
+		if (tries > 0x80u)
+			sceKernelDelayThread(1000);
+		else if (tries > 0x40u)
+			sceKernelDelayThread(500);
+		else if (tries > 0x20u)
+			sceKernelDelayThread(199);
+		else if (tries > 0x10u)
+			sceKernelDelayThread(100);
+		++tries;
+	}
+}
+
+static void sndxResourceListSpinUnlock(void)
+{
+	unsigned int *lockPtr = &g_sndxResourceMgr->m_listLock;
+	unsigned int got;
+
+	do {
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == 1u && __strex(0u, lockPtr) != 0);
+	} while (got != 1u);
+}
+
+int sndxResourceRegisterInternal(void *data, const char *name, unsigned long long size,
+				 unsigned int flags)
+{
+	const uint8_t *src = (const uint8_t *)data;
+	uint8_t *copyBuf = NULL;
+	SndxResource *res = NULL;
+	int ret;
+
+	if ((flags & 1u) != 0) {
+		SxdFileHeader hdr;
+		if (src == NULL)
+			return sndxResourceLogLocal(
+				-7, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 738,
+				"Invalid data address (%s)\n", NULL);
+		sndxMemMove(&hdr, src, sizeof(hdr));
+		if (hdr.m_magic != 0x46445853u)
+			return sndxResourceLogLocal(
+				-8, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 744,
+				"Unknown format (%p,%02X%02X%02X%02X)\n", src, src[0], src[1],
+				src[2], src[3]);
+		copyBuf = (uint8_t *)sndxSystemAlloc(hdr.m_fileSize, 0);
+		if (copyBuf == NULL) {
+			ret = sndxResourceLogLocal(
+				-4, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 757,
+				"Couldn't allocate resource copy buffer (%d)\n", hdr.m_fileSize);
+			return ret;
+		}
+		sndxMemMove(copyBuf, src, hdr.m_fileSize);
+		src = copyBuf;
+	}
+
+	ret = sndxResourceValidateHeader(src);
+	if (ret >= 0) {
+		sndxResourceListSpinLock();
+		res = g_sndxResourceMgr->m_freeList.m_owner;
+		if (res != NULL) {
+			SndxResourceNode *node = &res->m_listNode;
+			if (node->m_next != node) {
+				node->m_next->m_prev = node->m_prev;
+				node->m_prev->m_next = node->m_next;
+				node->m_prev = node;
+				node->m_next = node;
+			}
+		}
+		sndxResourceListSpinUnlock();
+
+		if (res == NULL) {
+			ret = sndxResourceLogLocal(
+				-4, "c:/projects/sndx_systems/source/sndx/sndx_resource.c", 786,
+				"Empty resource\n");
+		} else {
+			uint32_t *extraSlots = (uint32_t *)res->m_extraData;
+			res->m_flags = flags;
+			res->m_state = 1u;
+			sndxMemMove(res->m_name, src + 0x20, 64u);
+			sndxMemMove(res->m_digest, src + 0x10, 16u);
+			sndxMemZero(res->m_sectionData, 32u);
+			res->m_activeVoiceCount = 0;
+			extraSlots[0] = (uint32_t)-1;
+			extraSlots[1] = (uint32_t)-1;
+			extraSlots[2] = (uint32_t)-1;
+			extraSlots[3] = (uint32_t)-1;
+			res->m_copyBuffer = copyBuf;
+			res->m_aliasTarget = (SndxResource *)&res->m_aliasNode;
+			res->m_aliasNode.m_head = (SndxResourceAliasNode *)res;
+			res->m_aliasNode.m_tail = res;
+			ret = sndxResourceParseSections(res, src);
+			if (ret >= 0) {
+				SndxResourceSourceInfo *info =
+					(SndxResourceSourceInfo *)res->m_aliasTarget;
+				SndxResourceManager *mgr = g_sndxResourceMgr;
+				int handle;
+
+				if (name != NULL) {
+					info->m_sourceType = 2u;
+					sndxStrCopyN(info->m_sourceName, 256u, name);
+					info->m_sourceSize = size;
+				} else {
+					info->m_sourceType = 0u;
+				}
+				res->m_generation += 1u;
+				handle = (int)((res->m_refCount + mgr->m_handleBase) |
+					       ((res->m_generation << mgr->m_genShift) >> 1));
+				res->m_handle = handle;
+				res->m_lockWord = 0;
+				ret = sndxResourceRegisterActive(res);
+				if (ret >= 0)
+					return handle;
+			}
+		}
+
+		if (res != NULL) {
+			SndxResourceNode *node = &res->m_listNode;
+			sndxResourceListSpinLock();
+			if (node->m_next != node) {
+				node->m_next->m_prev = node->m_prev;
+				node->m_prev->m_next = node->m_next;
+				node->m_prev = node;
+				node->m_next = node;
+			}
+			node->m_next = g_sndxResourceMgr->m_freeList.m_next;
+			node->m_prev = &g_sndxResourceMgr->m_freeList;
+			g_sndxResourceMgr->m_freeList.m_next->m_prev = node;
+			g_sndxResourceMgr->m_freeList.m_next = node;
+			sndxResourceListSpinUnlock();
+		}
+	}
+
+	if (copyBuf != NULL)
+		sndxSystemFree(copyBuf);
 	return ret;
 }
 
