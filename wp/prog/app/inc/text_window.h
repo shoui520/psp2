@@ -3,15 +3,8 @@
 #include <stdint.h>
 #include <vectormath/cpp/vectormath_aos.h>
 
-struct WpTextRenderer {
-	virtual ~WpTextRenderer() {}
-	virtual void setSize(int width, int height) = 0;
-	virtual int update() = 0;
-	virtual void setText(const void *text) = 0;
-	virtual int isReady() = 0;
-	virtual void setVisible(unsigned char visible) = 0;
-	virtual void attach(void *panel, const char *name) = 0;
-};
+#include "wp_canvas.h"
+#include "wp_gui_panel.h"
 
 struct WpTextWindowNode {
 	uint8_t m_header[0x114];
@@ -24,8 +17,13 @@ struct WpTextWindowNode {
 
 class WpTextWindow {
 public:
+	explicit WpTextWindow(void *parent);
+	~WpTextWindow();
+
 	void setPosition(const sce::Vectormath::Simd::Aos::Vector4 *pos);
 	int updateText();
+	void setTailSize(float ratio, unsigned char showTail);
+	int open(const wchar_t *text);
 	int isTextFinished() const;
 	void setFlagA();
 	void setFlagB();
@@ -36,8 +34,11 @@ private:
 	uint8_t m_flagA;
 	uint8_t m_flagB;
 	uint8_t m_flagsReserved[2];
-	uint8_t m_panel[8];
-	WpTextWindowNode *m_node;
-	uint8_t m_animData[0x40];
-	WpTextRenderer *m_text;
+	WpGuiPanel m_panel;
+	WpGuiAnim m_animInOut;
+	WpGuiAnim m_animSize2;
+	WpGuiAnim m_animSize1;
+	WpGuiAnim m_animTail;
+	WpGuiAnim m_animTailSize;
+	WpCanvas *m_canvas;
 };

@@ -9,6 +9,9 @@
 
 struct WpGuiAnimPlayer {
 	virtual ~WpGuiAnimPlayer() {}
+	uint8_t m_animState[0x18];
+	int m_mode;
+	int m_frame;
 };
 
 struct WpGuiNode {
@@ -49,6 +52,7 @@ public:
 
 	WpGuiResource *m_resource;
 	WpGuiNode *m_node;
+	uint32_t m_panelState;
 };
 
 class WpGuiAnim {
