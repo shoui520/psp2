@@ -590,12 +590,12 @@ static int cesErrorCallbackUtf32ToMbcs(const uint32_t *utf32buf, uint32_t utf32m
 		uint32_t lo;
 		uint32_t hi;
 
-		if (cbState->ctx.src.endian != 0) {
-			lo = (uint32_t)p[0] | ((uint32_t)p[1] << 8);
-			hi = ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+		if ((cbState->ctx.src.endian & 1) == 0) {
+			lo = ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+			hi = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16);
 		} else {
-			lo = (uint32_t)p[3] | ((uint32_t)p[2] << 8);
-			hi = ((uint32_t)p[1] << 16) | ((uint32_t)p[0] << 24);
+			lo = ((uint32_t)p[1] << 8) | (uint32_t)p[0];
+			hi = ((uint32_t)p[3] << 24) | ((uint32_t)p[2] << 16);
 		}
 		ret = callback(lo | hi, mbcsBuf, mbcsMax, mbcsLen, cbState);
 	}
