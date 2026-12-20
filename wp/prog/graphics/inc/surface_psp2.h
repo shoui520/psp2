@@ -94,6 +94,8 @@ public:
 	virtual SurfacePsp2 *release();
 	int initializeSurface(unsigned int format, unsigned short width,
 			      unsigned short height, int heapKind, unsigned int align);
+	unsigned short getWidth() const { return m_width; }
+	unsigned short getHeight() const { return m_height; }
 
 protected:
 	unsigned int m_flags;
@@ -121,6 +123,7 @@ public:
 	int deleteData() __attribute__((noinline));
 	SurfacePsp2 *release();
 	SceGxmSyncObject *createSyncObject();
+	SceGxmColorSurface *getGxmSurface() { return &m_surface; }
 
 private:
 	SceGxmColorSurface m_surface;

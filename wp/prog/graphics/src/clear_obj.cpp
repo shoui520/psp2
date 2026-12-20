@@ -53,6 +53,119 @@ WpVertexBuffer::~WpVertexBuffer()
 	}
 }
 
+int WpVertexBuffer::setupQuad(uint32_t color, float x, float y, float z, float width, float height)
+{
+	ShHeap *heap = &g_wpHeaps[3].mHeap;
+	m_vertexData = (float *)heap->allocateAligned(4, 4 * sizeof(WpVertex));
+	m_indexData = (uint16_t *)heap->allocateAligned(2, 4 * sizeof(uint16_t));
+	m_vprogVattrInfo.m_attr_num = 4;
+	m_allocated = 1;
+	m_vprogVattrInfo.m_stride = sizeof(WpVertex);
+	m_vprogVattrInfo.m_attrs[0].m_semantic = 11;
+	m_vprogVattrInfo.m_attrs[0].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[0].m_componentCount = 3;
+	m_vprogVattrInfo.m_attrs[0].m_format = 9;
+	m_vprogVattrInfo.m_attrs[0].m_offset = 0;
+	m_vprogVattrInfo.m_attrs[1].m_semantic = 9;
+	m_vprogVattrInfo.m_attrs[1].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[1].m_componentCount = 3;
+	m_vprogVattrInfo.m_attrs[1].m_format = 9;
+	m_vprogVattrInfo.m_attrs[1].m_offset = 12;
+	m_vprogVattrInfo.m_attrs[2].m_semantic = 6;
+	m_vprogVattrInfo.m_attrs[2].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[2].m_componentCount = 4;
+	m_vprogVattrInfo.m_attrs[2].m_format = 4;
+	m_vprogVattrInfo.m_attrs[2].m_offset = 24;
+	m_vprogVattrInfo.m_attrs[3].m_semantic = 14;
+	m_vprogVattrInfo.m_attrs[3].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[3].m_componentCount = 2;
+	m_vprogVattrInfo.m_attrs[3].m_format = 9;
+	m_vprogVattrInfo.m_attrs[3].m_offset = 28;
+	WpVertex *vertices = reinterpret_cast<WpVertex *>(m_vertexData);
+	vertices[0].m_position[0] = x;
+	vertices[0].m_position[1] = y;
+	vertices[0].m_position[2] = z;
+	vertices[0].m_normal[0] = 0.0f;
+	vertices[0].m_normal[1] = 0.0f;
+	vertices[0].m_normal[2] = 1.0f;
+	vertices[0].m_color = color;
+	vertices[0].m_uv[0] = 0.0f;
+	vertices[0].m_uv[1] = 0.0f;
+	vertices[1].m_position[0] = x + width;
+	vertices[1].m_position[1] = y;
+	vertices[1].m_position[2] = z;
+	vertices[1].m_normal[0] = 0.0f;
+	vertices[1].m_normal[1] = 0.0f;
+	vertices[1].m_normal[2] = 1.0f;
+	vertices[1].m_color = color;
+	vertices[1].m_uv[0] = 1.0f;
+	vertices[1].m_uv[1] = 0.0f;
+	vertices[2].m_position[0] = x;
+	vertices[2].m_position[1] = y - height;
+	vertices[2].m_position[2] = z;
+	vertices[2].m_normal[0] = 0.0f;
+	vertices[2].m_normal[1] = 0.0f;
+	vertices[2].m_normal[2] = 1.0f;
+	vertices[2].m_color = color;
+	vertices[2].m_uv[0] = 0.0f;
+	vertices[2].m_uv[1] = 1.0f;
+	vertices[3].m_position[0] = x + width;
+	vertices[3].m_position[1] = y - height;
+	vertices[3].m_position[2] = z;
+	vertices[3].m_normal[0] = 0.0f;
+	vertices[3].m_normal[1] = 0.0f;
+	vertices[3].m_normal[2] = 1.0f;
+	vertices[3].m_color = color;
+	vertices[3].m_uv[0] = 1.0f;
+	vertices[3].m_uv[1] = 1.0f;
+	m_indexData[0] = 0;
+	m_indexData[1] = 1;
+	m_indexData[2] = 2;
+	m_indexData[3] = 3;
+	m_vertexFormat = 0x0C000000;
+	m_vertexCount = 4;
+	m_indexCount = 4;
+	return 1;
+}
+
+int WpVertexBuffer::setVertices(const WpVertex *vertices, unsigned int count)
+{
+	ShHeap *heap = &g_wpHeaps[3].mHeap;
+	m_vertexData = (float *)heap->allocateAligned(4, count * sizeof(WpVertex));
+	m_indexData = (uint16_t *)heap->allocateAligned(2, count * sizeof(uint16_t));
+	m_vprogVattrInfo.m_attr_num = 4;
+	m_allocated = 1;
+	m_vprogVattrInfo.m_stride = sizeof(WpVertex);
+	m_vprogVattrInfo.m_attrs[0].m_semantic = 11;
+	m_vprogVattrInfo.m_attrs[0].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[0].m_componentCount = 3;
+	m_vprogVattrInfo.m_attrs[0].m_format = 9;
+	m_vprogVattrInfo.m_attrs[0].m_offset = 0;
+	m_vprogVattrInfo.m_attrs[1].m_semantic = 9;
+	m_vprogVattrInfo.m_attrs[1].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[1].m_componentCount = 3;
+	m_vprogVattrInfo.m_attrs[1].m_format = 9;
+	m_vprogVattrInfo.m_attrs[1].m_offset = 12;
+	m_vprogVattrInfo.m_attrs[2].m_semantic = 6;
+	m_vprogVattrInfo.m_attrs[2].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[2].m_componentCount = 4;
+	m_vprogVattrInfo.m_attrs[2].m_format = 4;
+	m_vprogVattrInfo.m_attrs[2].m_offset = 24;
+	m_vprogVattrInfo.m_attrs[3].m_semantic = 14;
+	m_vprogVattrInfo.m_attrs[3].m_semanticIndex = 0;
+	m_vprogVattrInfo.m_attrs[3].m_componentCount = 2;
+	m_vprogVattrInfo.m_attrs[3].m_format = 9;
+	m_vprogVattrInfo.m_attrs[3].m_offset = 28;
+	for (unsigned int i = 0; i < count; i++) {
+		reinterpret_cast<WpVertex *>(m_vertexData)[i] = vertices[i];
+		m_indexData[i] = static_cast<uint16_t>(i);
+	}
+	m_vertexCount = count;
+	m_vertexFormat = 0x0C000000;
+	m_indexCount = count;
+	return 1;
+}
+
 int ClearObj::setupVertices(int color)
 {
 	ShHeap *heap = &g_wpHeaps[3].mHeap;

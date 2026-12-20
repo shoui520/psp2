@@ -17,3 +17,5 @@ void wpCreateShaderPrograms(SceGxmShaderPatcher **patcher,
 			    SceGxmShaderPatcherId fragmentProgramId,
 			    const WpVprogVattrInfo *vattr,
 			    const SceGxmBlendInfo *blendInfo);
+void wpReleaseShaderPrograms(SceGxmShaderPatcher **patcher, SceGxmVertexProgram *vertexProgram,
+			     SceGxmFragmentProgram *fragmentProgram);

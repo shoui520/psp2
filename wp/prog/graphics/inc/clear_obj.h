@@ -172,6 +172,24 @@ struct GxmCmdBuffer {
 		emit(67, reinterpret_cast<uint32_t>(record));
 	}
 
+#ifdef _SCE_GXM_STRUCTS_H
+	// Texture record {texture, unit} queued with a plain command push (opcode 67).
+	void setTexture(unsigned int unit, const SceGxmTexture *texture)
+	{
+		m_third.alignCur4();
+		if (!m_third.fits(20)) {
+			if (m_third.m_grow(&m_third, 20) != 0)
+				return;
+			m_third.alignCur4();
+		}
+		SceGxmTexture *record = reinterpret_cast<SceGxmTexture *>(m_third.m_cur);
+		record[0] = *texture;
+		reinterpret_cast<uint32_t *>(record + 1)[0] = unit;
+		m_third.m_cur += 20;
+		m_first.push(67, reinterpret_cast<uint32_t>(record));
+	}
+#endif
+
 	// Uniform buffer record {buffer index, data, size} (opcode 78).
 	void setUniformBuffer(unsigned int index, const void *data, unsigned int size)
 	{
@@ -222,11 +240,21 @@ struct WpVprogVattrInfo {
 	WpVertexAttributeDesc m_attrs[16];
 };
 
+// Interleaved vertex: position, normal, RGBA8 color and texture coordinate (36-byte stride).
+struct WpVertex {
+	float m_position[3];
+	float m_normal[3];
+	uint32_t m_color;
+	float m_uv[2];
+};
+
 class WpVertexBuffer {
 public:
 	~WpVertexBuffer();
 
 	int reset();
+	int setupQuad(uint32_t color, float x, float y, float z, float width, float height);
+	int setVertices(const WpVertex *vertices, unsigned int count);
 	int allocVertexData(GxmCmdBuffer *buffer, unsigned int size);
 	int allocIndexData(GxmCmdBuffer *buffer, unsigned int count);
 	int emitVertexData(GxmCmdBuffer *buffer);

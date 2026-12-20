@@ -177,20 +177,6 @@ extern CharaCtrlSample g_charaCtrlSample;
 
 extern int wpCharaInitMotCtrl(void *object, const char *name);
 
-struct WpCharaLoadOptions {
-	unsigned int m_attrSet;
-	unsigned int m_attrMask;
-	unsigned int m_blendSet;
-	unsigned int m_blendMask;
-	unsigned int m_stateSet;
-	unsigned int m_stateMask;
-	uint8_t m_useOverride;
-	uint8_t m_overridePad[3];
-	int m_priority;
-	int m_userArgA;
-	int m_userArgB;
-};
-
 __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCamera *camera)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);

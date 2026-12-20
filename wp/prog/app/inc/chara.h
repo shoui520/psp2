@@ -84,6 +84,30 @@ struct CharaMotionController {
 	float m_rate;
 };
 
+/* allocateHeapHandle load parameters. */
+struct WpCharaLoadOptions {
+	unsigned int m_attrSet;
+	unsigned int m_attrMask;
+	unsigned int m_blendSet;
+	unsigned int m_blendMask;
+	unsigned int m_stateSet;
+	unsigned int m_stateMask;
+	uint8_t m_useOverride;
+	uint8_t m_overridePad[3];
+	int m_priority;
+	int m_userArgA;
+	int m_userArgB;
+};
+
+/* Mersenne Twister state used by the sndx random helpers. */
+struct WpSndxMtState {
+	unsigned int m_index;
+	unsigned int m_state[624];
+};
+
+int wpSndxMtSeed(WpSndxMtState *state, unsigned int seed);
+unsigned int wpSndxMtGenerate(WpSndxMtState *state);
+
 struct CharaSubObject : public CharaMotionController {
 	CharaAnimPlayer m_players[24];
 };
@@ -317,6 +341,8 @@ int wpCharaHeapReleaseId(void *manager, int id);
 void wpCharaSubObjectDestroy(CharaMotionController *ctrl);
 int wpCharaStreamElementTeardown(unsigned int *element);
 int wpCharaManagerSubmitData(unsigned char *manager);
+void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
+void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData);
 unsigned int wpCharaInputStateGetMode(void *state);
 void wpCharaInputStateSet1(void *state, int value);
@@ -332,6 +358,7 @@ unsigned char *wpCharaTouchInputState();
 int wpCharaIncrementInputCounter();
 
 int wpCharaMotSetByName(void *object, const char *name, int repeatCount);
+int wpCharaMotPlayByName(void *motCtrl, const char *name, int loop, int frame);
 int wpCharaMotStop(void *object);
 int wpCharaMotIsPlaying(void *object);
 int wpCharaMotSetTime(void *object, float time);

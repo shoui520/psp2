@@ -1,13 +1,6 @@
-#include <stdint.h>
-
-struct WpSndxMtState {
-	unsigned int m_index;
-	unsigned int m_state[624];
-};
+#include "chara.h"
 
 WpSndxMtState g_charaRandomState;
-
-unsigned int wpSndxMtGenerate(WpSndxMtState *state);
 
 int wpSndxMtSeed(WpSndxMtState *state, unsigned int seed)
 {
