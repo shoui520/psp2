@@ -4956,6 +4956,13 @@ struct WpGuiNodeBoneDrawable : public WpGuiDrawableNode {
 			reinterpret_cast<const uint8_t *>(camCtx) + 0x100);
 		drawBones(renderCtx, camNode, camCtx);
 	}
+
+	/* 0x81137180 */
+	__attribute__((noinline)) virtual void drawDepth(void *renderCtx, const void *camCtx)
+	{
+		(void)renderCtx;
+		(void)camCtx;
+	}
 };
 
 extern uint32_t g_guiRenderCtxTag;
@@ -5005,3 +5012,165 @@ float32x4_t wpGuiUnpackRgbU8(const uint8_t *rgb)
 	};
 	return vmulq_n_f32(vec, 1.0f / 255.0f);
 }
+
+/* 0x81137778 */
+__attribute__((noinline))
+WpGuiTexture::WpGuiTexture(const WpGuiTexture &other)
+	: m_data(other.m_data)
+	, m_gxmTexture(other.m_gxmTexture)
+	, m_valid(other.m_valid)
+	, m_initialized(other.m_initialized)
+	, m_scale(other.m_scale)
+	, m_flag(other.m_flag)
+{
+	if (m_data != NULL) {
+		int *refCount = reinterpret_cast<int *>(
+			reinterpret_cast<uint8_t *>(const_cast<WpGuiTextureData *>(m_data)) + 0x18);
+		(*refCount)++;
+	}
+}
+
+static inline float wpHalfToFloat(uint16_t bits)
+{
+	uint32_t sign = static_cast<uint32_t>(bits & 0x8000u) << 16;
+	uint32_t exp = (bits >> 10) & 0x1Fu;
+	uint32_t mant = bits & 0x03FFu;
+	uint32_t out;
+	if (exp == 0u) {
+		if (mant == 0u) {
+			out = sign;
+		} else {
+			exp = 127u - 15u + 1u;
+			while ((mant & 0x0400u) == 0u) {
+				mant <<= 1;
+				exp--;
+			}
+			mant &= 0x03FFu;
+			out = sign | (exp << 23) | (mant << 13);
+		}
+	} else if (exp == 31u) {
+		out = sign | 0x7F800000u | (mant << 13);
+	} else {
+		out = sign | ((exp + (127u - 15u)) << 23) | (mant << 13);
+	}
+	float res;
+	memcpy(&res, &out, sizeof(res));
+	return res;
+}
+
+static inline uint16_t wpFloatToHalf(float val)
+{
+	uint32_t bits;
+	memcpy(&bits, &val, sizeof(bits));
+	uint16_t sign = static_cast<uint16_t>((bits >> 16) & 0x8000u);
+	int32_t exp = static_cast<int32_t>((bits >> 23) & 0xFFu) - 127 + 15;
+	uint32_t mant = bits & 0x007FFFFFu;
+	if (exp <= 0)
+		return sign;
+	if (exp >= 31)
+		return static_cast<uint16_t>(sign | 0x7C00u);
+	return static_cast<uint16_t>(sign | (static_cast<uint32_t>(exp) << 10) | (mant >> 13));
+}
+
+/* 0x81138148 */
+__attribute__((noinline))
+void wpGuiMeshApplyUvMatrix(uint8_t *subMeshPtr, const float32x4_t *uvMat)
+{
+	uint32_t *subMesh = reinterpret_cast<uint32_t *>(subMeshPtr);
+	int count = static_cast<int>(subMesh[0]);
+	uint16_t *tmp = static_cast<uint16_t *>(
+		bxVFontPoolAlloc(static_cast<size_t>(count * 4), g_guiLibAllocator));
+	const float32x4_t halfVec = { 0.5f, -0.5f, 0.5f, 0.0f };
+	const float32x4_t unitVec = { 1.0f, -1.0f, 1.0f, 1.0f };
+	const uint16_t *src = reinterpret_cast<const uint16_t *>(subMesh[10]);
+	for (int i = 0; i < count; ++i) {
+		float32x4_t uv = {
+			wpHalfToFloat(src[i * 2 + 0]),
+			wpHalfToFloat(src[i * 2 + 1]),
+			0.0f,
+			1.0f
+		};
+		uv = vsubq_f32(vmulq_f32(uv, unitVec), halfVec);
+		float32x4_t transformed = vaddq_f32(
+			vaddq_f32(
+				vmlaq_lane_f32(
+					vmulq_n_f32(uvMat[0], vgetq_lane_f32(uv, 0)),
+					uvMat[2], vget_high_f32(uv), 0),
+				vmlaq_lane_f32(
+					vmulq_lane_f32(uvMat[1], vget_low_f32(uv), 1),
+					uvMat[3], vget_high_f32(uv), 1)),
+			halfVec);
+		transformed = vmulq_f32(transformed, unitVec);
+		tmp[i * 2 + 0] = wpFloatToHalf(vgetq_lane_f32(transformed, 0));
+		tmp[i * 2 + 1] = wpFloatToHalf(vgetq_lane_f32(transformed, 1));
+	}
+	uint32_t *stream = reinterpret_cast<uint32_t *>(subMesh[26]);
+	uint8_t *dstBytes = reinterpret_cast<uint8_t *>(stream[0] + stream[8] * 4u);
+	uint32_t stride = stream[4] & ~3u;
+	uint32_t vertCount = stream[3];
+	for (uint32_t i = 0; i < vertCount; ++i) {
+		uint16_t *dst = reinterpret_cast<uint16_t *>(dstBytes);
+		dst[0] = tmp[i * 2 + 0];
+		dst[1] = tmp[i * 2 + 1];
+		dstBytes += stride;
+	}
+	if (tmp != NULL)
+		g_guiLibAllocator->deallocate(tmp);
+}
+
+struct WpGuiNodeProxy : public WpGuiNodeBase2 {
+	uint8_t m_proxyPad[0x36C - 0x324]; /* 0x324 */
+	WpGuiNodeBase2 *m_target;          /* 0x36C */
+
+	/* 0x811293c2 */
+	__attribute__((noinline)) virtual void queueDraw(const void *camCtx)
+	{
+		float alpha = *reinterpret_cast<const float *>(
+			reinterpret_cast<const uint8_t *>(this) + 0x31C);
+		if (alpha <= 0.0f)
+			return;
+		uint8_t *targetBytes = reinterpret_cast<uint8_t *>(m_target);
+		if (targetBytes[0x297] != 0u) {
+			calcDepth(static_cast<const WpGuiMat4x4 *>(camCtx));
+			*reinterpret_cast<float *>(reinterpret_cast<uint8_t *>(this) + 0x33C) =
+				alpha + *reinterpret_cast<const float *>(targetBytes + 0x350);
+			g_guiTransQueue[g_guiTransCount++] = this;
+		} else {
+			uint32_t hi = *reinterpret_cast<const uint32_t *>(targetBytes + 0x334);
+			uint32_t lo = *reinterpret_cast<const uint32_t *>(targetBytes + 0x338);
+			*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x340) =
+				lo | (hi << 16);
+			g_guiOpaqueQueue[g_guiOpaqueCount++] = this;
+		}
+	}
+
+	/* 0x8112944c */
+	__attribute__((noinline)) virtual void draw(void *renderCtx, const void *camCtx)
+	{
+		(void)renderCtx;
+		(void)camCtx;
+		uint8_t *src = reinterpret_cast<uint8_t *>(this);
+		uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
+		memcpy(dst + 8, src + 8, 64u);
+		*reinterpret_cast<uint32_t *>(dst + 0x240) =
+			*reinterpret_cast<const uint32_t *>(src + 0x240);
+		*reinterpret_cast<uint32_t *>(dst + 0x31C) =
+			*reinterpret_cast<const uint32_t *>(src + 0x31C);
+		reinterpret_cast<WpGuiDrawableNode *>(m_target)->draw(renderCtx, camCtx);
+	}
+
+	/* 0x811294b4 */
+	__attribute__((noinline)) virtual void drawDepth(void *renderCtx, const void *camCtx)
+	{
+		(void)renderCtx;
+		(void)camCtx;
+		uint8_t *src = reinterpret_cast<uint8_t *>(this);
+		uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
+		memcpy(dst + 8, src + 8, 64u);
+		*reinterpret_cast<uint32_t *>(dst + 0x240) =
+			*reinterpret_cast<const uint32_t *>(src + 0x240);
+		*reinterpret_cast<uint32_t *>(dst + 0x31C) =
+			*reinterpret_cast<const uint32_t *>(src + 0x31C);
+		reinterpret_cast<WpGuiDrawableNode *>(m_target)->drawDepth(renderCtx, camCtx);
+	}
+};

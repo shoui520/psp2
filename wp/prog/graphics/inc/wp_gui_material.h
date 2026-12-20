@@ -37,6 +37,8 @@ struct WpGuiMaterialBase {
 };
 
 struct WpGuiTexture : public WpGuiMaterialBase {
+	WpGuiTexture() {}
+	WpGuiTexture(const WpGuiTexture &other);
 	virtual ~WpGuiTexture();
 	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
 
