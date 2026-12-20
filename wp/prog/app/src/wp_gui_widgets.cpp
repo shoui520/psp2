@@ -861,7 +861,8 @@ void wpGuiTickReleaseQueue()
 extern WpGuiFontProxyBase *g_guiFontProxy;
 extern WpGuiFontEngine *g_guiFontEngine;
 extern WpGuiReleaseQueue *g_guiFontReleaseQueue;
-extern void wpGuiFontReleaseCb(void *target);
+struct BxVFontText;
+extern void wpGuiFontReleaseCb(BxVFontText *target);
 extern int wpCharaGetInputStateWord();
 
 __attribute__((noinline)) void wpGuiFontSystemInit()
@@ -943,7 +944,7 @@ __attribute__((noinline)) void wpGuiFontSystemInit()
 	if (queue != NULL) {
 		queue->m_buckets = NULL;
 		queue->m_bucketCount = 0;
-		queue->m_releaseFn = wpGuiFontReleaseCb;
+		queue->m_releaseFn = reinterpret_cast<void (*)(void *)>(wpGuiFontReleaseCb);
 		queue->m_delay = 3;
 		queue->m_head = 0;
 		queue->m_count = 0;
@@ -3796,7 +3797,6 @@ struct WpGuiOverlayFields {
 	uint8_t m_pendingReset;
 };
 
-extern void wpGuiOverlayInnerSetActive(void *inner, int active);
 extern uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
 extern void wpGuiOverlayInnerAttachSlot(void *inner, int slot, void *handle, uint8_t *name, int flag);
 extern void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
@@ -3810,7 +3810,7 @@ extern void wpGuiOverlayInnerFinish(void *inner);
 void wpGuiOverlaySetActive(void *overlayPtr, int active)
 {
 	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
-	wpGuiOverlayInnerSetActive(overlay->m_inner, active);
+	wpGuiOverlayInnerSetActive(reinterpret_cast<WpGuiOverlayInner *>(overlay->m_inner), static_cast<uint8_t>(active));
 }
 
 /* 0x8106f6b6 */

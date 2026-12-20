@@ -32,7 +32,7 @@ extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
-extern void wpDrawTexturedQuad2D(const SceGxmTexture *const *tex, GxmCmdBuffer *cmd,
+extern void wpDrawTexturedQuad2D(SceGxmTexture *const *tex, GxmCmdBuffer *cmd,
 				 unsigned int color, float x, float y, float w, float h);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
@@ -181,7 +181,7 @@ int CFirstTouchSeq::render()
 	if (m_state == 2 || m_state == 5) {
 		cmd->emit(20, 0x00100000u);
 		wpDrawTexturedQuad2D(
-			reinterpret_cast<const SceGxmTexture *const *>(&m_bgObj),
+			reinterpret_cast<SceGxmTexture *const *>(&m_bgObj),
 			cmd, ~0u, 0.0f, 0.0f, 960.0f, 544.0f);
 	}
 

@@ -69,7 +69,7 @@ extern void wpCharaRenderIfReady(CharaRenderSlot *slot);
 extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
-extern CSlideBoardHolder *wpCharaInitAppObjectSubFields(void *mem, CSlideSeq *seq);
+extern unsigned int *wpCharaInitAppObjectSubFields(unsigned int *mem, unsigned int seq);
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 				  const WpCamera *camera, short x, short y);
 extern void *wpTrophyDialogStateInit(void *state);
@@ -1406,7 +1406,11 @@ void CSlideStatePlay::onEnter()
 
 	m_seq->switchState(2);
 	void *mem = operator new(sizeof(CSlideBoardHolder));
-	m_holder = (mem != NULL) ? wpCharaInitAppObjectSubFields(mem, m_seq) : NULL;
+	m_holder = (mem != NULL)
+		? reinterpret_cast<CSlideBoardHolder *>(
+			wpCharaInitAppObjectSubFields(static_cast<unsigned int *>(mem),
+						      reinterpret_cast<unsigned int>(m_seq)))
+		: NULL;
 	m_holder->build(m_flipA != 0, m_flipB != 0);
 
 	for (int i = 0; i < m_totalCells; ++i)
