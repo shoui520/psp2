@@ -422,12 +422,12 @@ int sndxSystemInitCore(SndxArena *arena, const SndxParamList *params)
 			}
 		}
 		if (g_sndxSystemCtx != NULL) {
-			g_sndxSystemCtx->m_listA.m_count = 0;
-			g_sndxSystemCtx->m_listA.m_head = &g_sndxSystemCtx->m_listA;
-			g_sndxSystemCtx->m_listA.m_tail = &g_sndxSystemCtx->m_listA;
-			g_sndxSystemCtx->m_listB.m_head = &g_sndxSystemCtx->m_listB;
-			g_sndxSystemCtx->m_listB.m_tail = &g_sndxSystemCtx->m_listB;
-			g_sndxSystemCtx->m_listB.m_count = 0;
+			g_sndxSystemCtx->m_taskLists[0].m_count = 0;
+			g_sndxSystemCtx->m_taskLists[0].m_head = &g_sndxSystemCtx->m_taskLists[0];
+			g_sndxSystemCtx->m_taskLists[0].m_tail = &g_sndxSystemCtx->m_taskLists[0];
+			g_sndxSystemCtx->m_taskLists[1].m_head = &g_sndxSystemCtx->m_taskLists[1];
+			g_sndxSystemCtx->m_taskLists[1].m_tail = &g_sndxSystemCtx->m_taskLists[1];
+			g_sndxSystemCtx->m_taskLists[1].m_count = 0;
 		}
 	}
 	return 0;
@@ -694,4 +694,43 @@ void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float e
 		float ratio = elapsedSec / ((float)numGrains / (float)sampleRate);
 		g_sndxProfileCallback(&ratio, 1);
 	}
+}
+
+typedef struct SndxPerfNode {
+	struct SndxPerfNode *m_next;
+	struct SndxPerfNode *m_prev;
+	struct SndxPerfNode *m_owner;
+	uint32_t m_nodeMeta;
+	void (*m_callback)(void *arg);
+	void *m_arg;
+} SndxPerfNode;
+
+void sndxPerfDispatch(int kind)
+{
+	SndxSystemState *ctx = g_sndxSystemCtx;
+	SndxMutex *mtx = (kind == 0) ? &ctx->m_taskPrepareMutex : &ctx->m_taskPostMutex;
+	SndxPerfNode *head = (SndxPerfNode *)ctx->m_taskLists[kind].m_tail;
+	SndxPerfNode *node;
+
+	if (mtx != NULL)
+		sceKernelLockLwMutex(&mtx->m_work, 1, NULL);
+
+	node = head->m_owner;
+	while (node != NULL) {
+		node->m_callback(node->m_arg);
+		node = node->m_prev->m_owner;
+	}
+
+	if (mtx != NULL)
+		sceKernelUnlockLwMutex(&mtx->m_work, 1);
+}
+
+int sndxCategoryInit(void)
+{
+	return 0;
+}
+
+int sndxCategoryTerm(void)
+{
+	return 0;
 }

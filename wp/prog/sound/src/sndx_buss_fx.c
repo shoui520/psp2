@@ -392,6 +392,32 @@ int wpSndxBussFxPatch(int index, const char *name)
 	return ret;
 }
 
+int sndxBussFxInit(SndxArena *arena)
+{
+	SndxBussFxContext *ctx = (SndxBussFxContext *)sndxArenaAlloc(arena, sizeof(*ctx), 1);
+
+	if (ctx != NULL) {
+		g_sndxBussFxCtx = ctx;
+		ctx->m_resourceHandle = -1;
+	}
+	return 0;
+}
+
+int sndxBussFxTerm(void)
+{
+	SndxBussFxContext *ctx = g_sndxBussFxCtx;
+
+	if (ctx == NULL)
+		return 0;
+	if (ctx->m_engineHandle != NULL) {
+		sndxEngineBussFxDestroy(ctx->m_engineHandle);
+		ctx = g_sndxBussFxCtx;
+	}
+	sndxMemZero(ctx, sizeof(*ctx));
+	g_sndxBussFxCtx = NULL;
+	return 0;
+}
+
 static int sndxEnterApi(void)
 {
 	int value;

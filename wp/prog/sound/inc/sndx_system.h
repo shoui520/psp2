@@ -36,8 +36,7 @@ typedef struct SndxSystemState {
 	SndxMutex m_taskPrepareMutex;  /* 0x058 (40B) */
 	SndxMutex m_taskPostMutex;     /* 0x080 (40B) */
 	SndxMutex m_renderMutex;       /* 0x0A8 (40B) */
-	SndxLinkedList m_listA;        /* 0x0D0 (12B) */
-	SndxLinkedList m_listB;        /* 0x0DC (12B) */
+	SndxLinkedList m_taskLists[2]; /* 0x0D0 (24B) */
 	int m_randomSeed;              /* 0x0E8 */
 	int m_globalVars[32];          /* 0x0EC */
 	int m_outputMode;              /* 0x16C */
