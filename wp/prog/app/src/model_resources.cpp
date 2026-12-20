@@ -1199,8 +1199,263 @@ void wpCharaTextureBlockInitKind2(WpTextureBlock *block, unsigned int *owner)
 	}
 }
 
-extern void wpCharaTextureBlockRenderKind1(void);
-extern void wpCharaTextureBlockRenderKind2(void);
+struct WpUniformBufferDesc {
+	uint8_t m_mode;
+	uint8_t m_index;
+	uint8_t m_patchStart;
+	uint8_t m_patchCount;
+	uint32_t m_size;
+	uint32_t m_offset;
+};
+
+struct WpUniformBufferTable {
+	uint32_t m_count;
+	uint32_t m_entriesOff;
+};
+
+struct WpUniformPatchTable {
+	uint32_t m_count;
+	uint32_t m_entriesOff;
+};
+
+struct WpPosePartRenderVtbl {
+	void *m_dtorD1;
+	void *m_dtorD0;
+	void (*m_patchUniform)(struct WpPosePartDrawContext *ctx, void *dst, WpPosePart *part,
+			       const void *desc);
+};
+
+struct WpPosePartDrawState {
+	const WpPosePartRenderVtbl *m_vtbl;
+	uint32_t m_headerWord;
+	float m_viewProj[16];
+	float m_view[16];
+	GxmCmdBuffer *m_cmdBuffer;
+	unsigned int m_drawCount;
+	unsigned int m_indexCount;
+};
+
+struct WpDrawSkinInfo {
+	uint32_t **m_countPtr;
+};
+
+struct WpDrawObjectState {
+	float m_world[16];
+	WpDrawSkinInfo *m_skinInfo;
+	uint32_t m_skinState[6];
+	const void *m_skinMatrices;
+};
+
+struct WpDrawCameraHolder {
+	uint32_t m_header[2];
+	const float *m_matrices;
+};
+
+struct WpDrawPartNode {
+	uint32_t m_header[3];
+	WpDrawCameraHolder *m_camera;
+	WpPartProgram *m_prog;
+	WpDrawObjectState *m_object;
+	const void *m_vertexExtras;
+	const void *m_fragmentExtras;
+};
+
+static inline void wpCmdEmitUniformBuffer(GxmCmdBuffer *cmd, GxmCmdBufferPart *part,
+					  uint32_t opcode, uint32_t index,
+					  const void *data, uint32_t size)
+{
+	part->alignCur4();
+	if (!part->fits(12u)) {
+		if (part->m_grow(part, 12u) != 0)
+			return;
+		part->alignCur4();
+	}
+	uint32_t *record = reinterpret_cast<uint32_t *>(part->m_cur);
+	record[0] = index;
+	record[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data));
+	record[2] = size;
+	part->m_cur = reinterpret_cast<uint8_t *>(record + 3);
+	cmd->emit(opcode, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record)));
+}
+
+static inline void wpMat4MulColumnMajor(float out[16], const float a[16], const float b[16])
+{
+	for (int col = 0; col < 4; ++col) {
+		float rhsX = b[col * 4 + 0];
+		float rhsY = b[col * 4 + 1];
+		float rhsZ = b[col * 4 + 2];
+		float rhsW = b[col * 4 + 3];
+		out[col * 4 + 0] = a[0] * rhsX + a[4] * rhsY + a[8] * rhsZ + a[12] * rhsW;
+		out[col * 4 + 1] = a[1] * rhsX + a[5] * rhsY + a[9] * rhsZ + a[13] * rhsW;
+		out[col * 4 + 2] = a[2] * rhsX + a[6] * rhsY + a[10] * rhsZ + a[14] * rhsW;
+		out[col * 4 + 3] = a[3] * rhsX + a[7] * rhsY + a[11] * rhsZ + a[15] * rhsW;
+	}
+}
+
+__attribute__((always_inline))
+static inline void wpEmitUniformList(WpPosePartDrawState *ctx, GxmCmdBufferPart *cmdPart,
+				     uint32_t opcode, WpPosePart *part,
+				     const WpUniformBufferTable *bufTable,
+				     const WpUniformPatchTable *patchTable,
+				     const uint8_t *secondary)
+{
+	GxmCmdBuffer *cmd = ctx->m_cmdBuffer;
+	const uint8_t *base = (bufTable->m_entriesOff != 0)
+		? (reinterpret_cast<const uint8_t *>(&bufTable->m_entriesOff) +
+		   bufTable->m_entriesOff)
+		: NULL;
+
+	for (uint32_t i = 0; i < bufTable->m_count; ++i) {
+		const WpUniformBufferDesc *desc =
+			reinterpret_cast<const WpUniformBufferDesc *>(base + i * 12u);
+		if (desc->m_mode == 1u) {
+			wpCmdEmitUniformBuffer(cmd, cmdPart, opcode, desc->m_index,
+					       secondary + desc->m_offset, desc->m_size);
+		} else {
+			void *dst = cmdPart->allocAligned(desc->m_size, 16u);
+			if (dst == NULL)
+				continue;
+			if (desc->m_mode == 2u)
+				memcpy(dst, secondary + desc->m_offset, desc->m_size);
+			const uint8_t *patchBase = (patchTable->m_entriesOff != 0)
+				? (reinterpret_cast<const uint8_t *>(&patchTable->m_entriesOff) +
+				   patchTable->m_entriesOff)
+				: NULL;
+			for (uint32_t j = 0; j < desc->m_patchCount; ++j) {
+				const void *patchDesc =
+					patchBase + (static_cast<uint32_t>(desc->m_patchStart) + j) * 8u;
+				ctx->m_vtbl->m_patchUniform(
+					reinterpret_cast<WpPosePartDrawContext *>(ctx),
+					dst, part, patchDesc);
+			}
+			wpCmdEmitUniformBuffer(cmd, cmdPart, opcode, desc->m_index,
+					       dst, desc->m_size);
+		}
+	}
+}
+
+/* 0x8115be14 */
+void wpEmitVertexUniformBuffers(WpPosePartDrawState *ctx, WpPosePart *part,
+				const WpUniformBufferTable *bufTable,
+				const WpUniformPatchTable *patchTable,
+				const void *unused, const uint8_t *secondary)
+{
+	(void)unused;
+	wpEmitUniformList(ctx, &ctx->m_cmdBuffer->m_second, 76u, part,
+			  bufTable, patchTable, secondary);
+}
+
+/* 0x8115bbdc */
+void wpEmitFragmentUniformBuffers(WpPosePartDrawState *ctx, WpPosePart *part,
+				  const WpUniformBufferTable *bufTable,
+				  const WpUniformPatchTable *patchTable,
+				  const void *unused, const uint8_t *secondary)
+{
+	(void)unused;
+	wpEmitUniformList(ctx, &ctx->m_cmdBuffer->m_third, 78u, part,
+			  bufTable, patchTable, secondary);
+}
+
+/* 0x81081018 */
+void wpCharaTextureBlockRenderKind1(void *ctxPtr, void *partPtr)
+{
+	WpPosePartDrawState *ctx = reinterpret_cast<WpPosePartDrawState *>(ctxPtr);
+	WpDrawPartNode *part = reinterpret_cast<WpDrawPartNode *>(partPtr);
+	GxmCmdBuffer *cmd = ctx->m_cmdBuffer;
+	WpPartProgram *prog = part->m_prog;
+	WpDrawObjectState *obj = part->m_object;
+
+	float *matrices = static_cast<float *>(cmd->m_second.allocAligned(192u, 16u));
+	if (matrices != NULL) {
+		if ((prog->m_flags & 2u) != 0) {
+			wpMat4MulColumnMajor(matrices + 0, ctx->m_view, obj->m_world);
+			wpMat4MulColumnMajor(matrices + 16, ctx->m_viewProj, obj->m_world);
+			memcpy(matrices + 32, obj->m_world, 64u);
+		} else {
+			wpMat4MulColumnMajor(matrices + 32, obj->m_world,
+					     part->m_camera->m_matrices + 16);
+			wpMat4MulColumnMajor(matrices + 16, ctx->m_viewProj, matrices + 32);
+			wpMat4MulColumnMajor(matrices + 0, ctx->m_view, matrices + 32);
+		}
+		wpCmdEmitUniformBuffer(cmd, &cmd->m_second, 76u, 0u, matrices, 192u);
+	}
+
+	if ((prog->m_flags & 2u) != 0) {
+		uint32_t skinCount = **obj->m_skinInfo->m_countPtr;
+		wpCmdEmitUniformBuffer(cmd, &cmd->m_second, 76u, 1u,
+				       obj->m_skinMatrices, skinCount << 6);
+	}
+
+	if (prog->m_options != 0 && (prog->m_flags & 4u) != 0) {
+		uint32_t scrollSize = static_cast<uint32_t>(prog->m_options) * 32u;
+		if (part->m_vertexExtras != NULL) {
+			wpCmdEmitUniformBuffer(cmd, &cmd->m_second, 76u, 3u,
+					       part->m_vertexExtras, scrollSize);
+		} else {
+			float *scroll = static_cast<float *>(
+				cmd->m_second.allocAligned(scrollSize, 16u));
+			if (scroll != NULL) {
+				scroll[0] = 1.0f; scroll[1] = 0.0f;
+				scroll[2] = 0.0f; scroll[3] = 0.0f;
+				scroll[4] = 0.0f; scroll[5] = 1.0f;
+				scroll[6] = 0.0f; scroll[7] = 0.0f;
+				if (prog->m_options > 1u) {
+					scroll[8] = 1.0f; scroll[9] = 0.0f;
+					scroll[10] = 0.0f; scroll[11] = 0.0f;
+					scroll[12] = 0.0f; scroll[13] = 1.0f;
+					scroll[14] = 0.0f; scroll[15] = 0.0f;
+				}
+				wpCmdEmitUniformBuffer(cmd, &cmd->m_second, 76u, 3u,
+						       scroll, scrollSize);
+			}
+		}
+	}
+
+	if ((prog->m_flags & 0x80u) != 0) {
+		const void *fragData = part->m_fragmentExtras;
+		if (fragData == NULL)
+			fragData = prog->m_material->m_secondary;
+		if (fragData != NULL)
+			wpCmdEmitUniformBuffer(cmd, &cmd->m_third, 78u, 0u, fragData, 80u);
+	}
+}
+
+struct WpMaterialShaderBlock {
+	uint8_t m_header[0x24];
+	WpUniformBufferTable m_vertexBuffers;   /* +0x24 */
+	WpUniformBufferTable m_fragmentBuffers; /* +0x2C */
+	WpUniformPatchTable m_vertexPatches;    /* +0x34 */
+	WpUniformPatchTable m_fragmentPatches;  /* +0x3C */
+	uint32_t m_vertexExtra[2];              /* +0x44 */
+	uint32_t m_fragmentExtra[2];            /* +0x4C */
+};
+
+/* 0x8108185c */
+void wpCharaTextureBlockRenderKind2(void *ctxPtr, void *partPtr)
+{
+	WpPosePartDrawState *ctx = reinterpret_cast<WpPosePartDrawState *>(ctxPtr);
+	WpDrawPartNode *part = reinterpret_cast<WpDrawPartNode *>(partPtr);
+	WpPartProgram *prog = part->m_prog;
+	const WpMaterialShaderBlock *shader =
+		reinterpret_cast<const WpMaterialShaderBlock *>(prog->m_material->m_secondary);
+	const uint8_t *secondary = reinterpret_cast<const uint8_t *>(prog->materialSecondary());
+
+	if ((prog->m_flags & 2u) != 0) {
+		uint32_t skinCount = **part->m_object->m_skinInfo->m_countPtr;
+		wpCmdEmitUniformBuffer(ctx->m_cmdBuffer, &ctx->m_cmdBuffer->m_second, 76u, 1u,
+				       part->m_object->m_skinMatrices, skinCount << 6);
+	}
+
+	wpEmitVertexUniformBuffers(ctx, reinterpret_cast<WpPosePart *>(part),
+				   &shader->m_vertexBuffers, &shader->m_vertexPatches,
+				   shader->m_vertexExtra, secondary);
+	if ((prog->m_flags & 0x80u) != 0) {
+		wpEmitFragmentUniformBuffers(ctx, reinterpret_cast<WpPosePart *>(part),
+					     &shader->m_fragmentBuffers,
+					     &shader->m_fragmentPatches,
+					     shader->m_fragmentExtra, secondary);
+	}
+}
 
 unsigned int wpCharaTextureBlockInit(WpTextureBlock *block, unsigned int *record,
 				     unsigned int *owner)
