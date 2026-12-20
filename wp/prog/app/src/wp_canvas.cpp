@@ -5,8 +5,9 @@
 #include <string.h>
 
 extern void *g_canvasDefaultContext;
-extern WpCanvasNodeData *wpSceneFindNode(WpCanvasNodeData *root, const char *name);
-extern void wpCanvasNodeAttach(WpCanvasNode *node, const char *nodeName, void *panel, const char *targetName);
+class WpGuiPanel;
+extern void *wpSceneFindNode(void *rootPtr, const char *name);
+extern void wpCanvasNodeAttach(WpGuiPanel *src, const char *srcName, WpGuiPanel *dst, const char *dstName);
 
 static int wpCanvasThreadEntry(SceSize argSize, void *argBlock)
 {
@@ -85,13 +86,14 @@ void WpCanvas::attach(void *panel, const char *name)
 		m_panel = panel;
 		m_nodeName = name;
 		if (m_state == 3) {
-			WpCanvasNodeData *root = wpSceneFindNode(m_node->m_data, "FontRoot");
+			WpCanvasNodeData *root = static_cast<WpCanvasNodeData *>(wpSceneFindNode(m_node->m_data, "FontRoot"));
 			root->m_transform = sce::Vectormath::Simd::Aos::Matrix4(
 				sce::Vectormath::Simd::Aos::Vector4(1.0f, 0.0f, 0.0f, 0.0f),
 				sce::Vectormath::Simd::Aos::Vector4(0.0f, 1.0f, 0.0f, 0.0f),
 				sce::Vectormath::Simd::Aos::Vector4(0.0f, 0.0f, 1.0f, 0.0f),
 				sce::Vectormath::Simd::Aos::Vector4(0.0f, 3.0f, 0.0f, 1.0f));
-			wpCanvasNodeAttach(m_node, "FontRoot", panel, name);
+			wpCanvasNodeAttach(reinterpret_cast<WpGuiPanel *>(m_node), "FontRoot",
+					   reinterpret_cast<WpGuiPanel *>(panel), name);
 		}
 	}
 }

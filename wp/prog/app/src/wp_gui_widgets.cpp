@@ -12,6 +12,7 @@
 #include <arm_neon.h>
 #include <camera.h>
 #include <ctrl.h>
+#include <ctype.h>
 #include <display.h>
 #include <gxm.h>
 #include <kernel.h>
@@ -5343,4 +5344,213 @@ __attribute__((noinline)) void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTexture
 	WpGuiEyeNode *node = wpSceneFindNode(holder->m_mouthPanel.m_node, "hf_mdl_Mouth");
 	node->m_material = holder->m_material;
 	wpGuiNodeSetEyeTransform(node, data);
+}
+
+static inline bool wpGuiIsTokenEnd(char c, bool quoted)
+{
+	if (c == '\0')
+		return true;
+	if (quoted)
+		return c == '"';
+	return c == ' ' || c == ',';
+}
+
+struct WpGuiEventToken {
+	const char *m_str;
+
+	/* 0x81074bde */
+	__attribute__((noinline)) const char *data() const
+	{
+		const char *p = m_str;
+		if (*p == '"')
+			++p;
+		return p;
+	}
+
+	/* 0x81074b88 */
+	__attribute__((noinline)) int length() const
+	{
+		const char *p = m_str;
+		bool quoted = false;
+		if (*p == '"') {
+			quoted = true;
+			++p;
+		}
+		const char *q = p;
+		while (!wpGuiIsTokenEnd(*q, quoted))
+			++q;
+		return static_cast<int>(q - p);
+	}
+
+	/* 0x81074bec */
+	__attribute__((noinline)) int toInt() const
+	{
+		const char *p = m_str;
+		if (*p == '"')
+			++p;
+		return static_cast<int>(strtol(p, NULL, 0));
+	}
+
+	/* 0x81074c04 */
+	__attribute__((noinline)) int matchWildcard(const char *pattern) const
+	{
+		const char *s = m_str;
+		bool quoted = false;
+		char c = *s;
+		if (c == '"') {
+			c = *++s;
+			quoted = true;
+		}
+		for (;;) {
+			char p = *pattern++;
+			if (p == '*') {
+				while (*pattern == '*' || *pattern == '?')
+					++pattern;
+				if (*pattern == '\0')
+					return 0;
+				if (wpGuiIsTokenEnd(c, quoted))
+					return p;
+				const char *next = strpbrk(pattern, "*?#");
+				int segLen = (next != NULL) ? static_cast<int>(next - pattern)
+							    : static_cast<int>(strlen(pattern));
+				if (segLen <= 0) {
+					while (!isdigit(static_cast<unsigned char>(c))) {
+						c = *++s;
+						if (wpGuiIsTokenEnd(c, quoted))
+							return p;
+					}
+				} else {
+					const char *end = s;
+					while (!wpGuiIsTokenEnd(*end, quoted))
+						++end;
+					int remLen = static_cast<int>(end - s);
+					const char *found = NULL;
+					if (remLen >= segLen) {
+						if (*pattern == '\0') {
+							found = s;
+						} else {
+							const char *scan = s + remLen - segLen;
+							while (*pattern != *scan ||
+							       (segLen != 1 &&
+								strncmp(scan + 1, pattern + 1,
+									static_cast<size_t>(segLen - 1)) != 0)) {
+								if (--scan < s) {
+									scan = NULL;
+									break;
+								}
+							}
+							found = scan;
+						}
+					}
+					if (found == NULL)
+						return p;
+					s = found + segLen;
+					c = *s;
+					pattern += segLen;
+				}
+				continue;
+			}
+			if (p == '?') {
+				if (wpGuiIsTokenEnd(c, quoted))
+					return p;
+				c = *++s;
+				continue;
+			}
+			if (p == '#') {
+				if (!isdigit(static_cast<unsigned char>(c)))
+					return p;
+				do {
+					c = *++s;
+				} while (!wpGuiIsTokenEnd(c, quoted) &&
+					 isdigit(static_cast<unsigned char>(c)));
+				continue;
+			}
+			if (wpGuiIsTokenEnd(c, quoted) && p == '\0')
+				return 0;
+			if (c != p)
+				return p - c;
+			c = *++s;
+		}
+	}
+};
+
+struct WpGuiEventArgs {
+	WpGuiEventToken m_tokens[15];
+	int m_count;
+
+	/* 0x81074f86 */
+	__attribute__((noinline)) WpGuiEventArgs(const char *line)
+	{
+		for (int i = 0; i < 15; ++i)
+			m_tokens[i].m_str = "";
+		parse(line);
+	}
+
+	/* 0x81074fc0 */
+	__attribute__((noinline)) ~WpGuiEventArgs()
+	{
+	}
+
+	/* 0x81074ee8 */
+	__attribute__((noinline)) void parse(const char *line)
+	{
+		m_count = 0;
+		for (;;) {
+			line += strspn(line, " ");
+			if (*line == '\0')
+				break;
+			const char *tok = line;
+			int idx = m_count++;
+			m_tokens[idx].m_str = (tok != NULL) ? tok : "";
+			bool quoted = false;
+			if (*line == '"') {
+				quoted = true;
+				++line;
+			}
+			while (!wpGuiIsTokenEnd(*line, quoted))
+				++line;
+			if (*line == '\0')
+				break;
+			++line;
+		}
+	}
+
+	/* 0x81074eae */
+	__attribute__((noinline)) int findCommand(const char *const *table) const
+	{
+		int idx = 0;
+		while (*table != NULL) {
+			if (m_tokens[0].matchWildcard(*table) == 0)
+				return idx;
+			++table;
+			++idx;
+		}
+		return -1;
+	}
+};
+
+static const char *const g_guiPanelCmdTable[] = {
+	"PLAY",
+	NULL,
+};
+static uint8_t g_guiPanelSoundHandle;
+
+/* 0x81069976 */
+void wpGuiPanelEventCallback(int unusedA, int unusedB, int unusedC, const char *cmd, uint8_t eventType)
+{
+	(void)unusedA;
+	(void)unusedB;
+	(void)unusedC;
+	if (eventType != 0x44)
+		return;
+	WpGuiEventArgs args(cmd);
+	if (args.findCommand(g_guiPanelCmdTable) == 0) {
+		typedef std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > GuiStr;
+		GuiStr argA(args.m_tokens[1].data(), static_cast<size_t>(args.m_tokens[1].length()));
+		GuiStr argB(args.m_tokens[2].data(), static_cast<size_t>(args.m_tokens[2].length()));
+		float volume = 1.0f;
+		if (args.m_count > 3)
+			volume = static_cast<float>(args.m_tokens[3].toInt()) * (1.0f / 128.0f);
+		g_guiAudioEngine->play(argB.c_str(), &g_guiPanelSoundHandle, volume);
+	}
 }

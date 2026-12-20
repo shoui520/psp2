@@ -13,7 +13,7 @@ extern WpGuiNode *wpSceneNodeCreate(void *mem, void *parent, WpGuiNode *src, int
 extern void wpSceneNodeSetCallback(WpGuiNode *node, int slot, void *cb);
 extern void wpSceneNodeDetach(WpGuiNode *node);
 extern void wpGuiNodeSetParent(WpGuiNode *child, WpGuiNode *parent);
-extern void wpGuiPanelEventCallback();
+extern void wpGuiPanelEventCallback(int unusedA, int unusedB, int unusedC, const char *cmd, uint8_t eventType);
 extern WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animData);
 
 WpGuiPanel::WpGuiPanel()
