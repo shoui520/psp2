@@ -3797,13 +3797,13 @@ struct WpGuiOverlayFields {
 	uint8_t m_pendingReset;
 };
 
-extern uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
+uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
 extern void wpGuiOverlayInnerAttachSlot(void *inner, int slot, void *handle, uint8_t *name, int flag);
 extern void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
 void wpGuiOverlaySubDestroy(void *subA);
 void wpGuiOverlayInnerDestroy(void *inner);
 void wpGuiOverlayInnerDraw(void *inner);
-extern void wpGuiOverlayInnerTick(void *inner);
+void wpGuiOverlayInnerTick(void *inner);
 extern void wpGuiOverlayStepState(void *overlay);
 void wpGuiOverlayInnerFinish(void *inner);
 
@@ -8220,5 +8220,428 @@ __attribute__((noinline)) void wpGuiOverlayTextUpdate(WpGuiTextListState *state)
 		}
 		curY = nextY;
 		--readyCount;
+	}
+}
+
+/* 0x810713c4 */
+__attribute__((noinline)) uint32_t wpGuiOverlayInnerDetachSlot(void *innerPtr, int slotIdx,
+							       uint8_t *outProfile)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	uint8_t *slot = reinterpret_cast<uint8_t *>(&inner->m_slots[slotIdx]);
+	if (slot[0x1C6] == 0)
+		return 0;
+	void *buf = wpCharaAllocAlignedByHeapIndex(0x10u, 0xE1000u, 2);
+	const void *texData = bxVFontTexData(*reinterpret_cast<void *const *>(slot + 0x0C));
+	memcpy(buf, texData, 0xE1000u);
+	*reinterpret_cast<WpGuiOverlayTalkProfile *>(outProfile) =
+		*reinterpret_cast<const WpGuiOverlayTalkProfile *>(slot + 0x10);
+	return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buf));
+}
+
+extern void *g_guiTextParent;
+
+/* 0x81073f58 */
+__attribute__((noinline)) void wpGuiOverlayTextPush(WpGuiTextListState *state, const wchar_t *text)
+{
+	WpTextWindow *win = NULL;
+	void *mem = reinterpret_cast<void *>(wpGuiAlloc(sizeof(WpTextWindow), g_guiAllocator));
+	if (mem != NULL)
+		win = new (mem) WpTextWindow(g_guiTextParent);
+	win->open(text);
+	wpGuiTextListPushBack(&state->m_activeList, win);
+	state->m_allFinished = 0;
+}
+
+extern uint8_t g_guiOverlaySoundState[];
+
+/* 0x81071594 */
+__attribute__((noinline)) int wpGuiOverlayInnerPlaySound(void *innerPtr, const char *name,
+							 float volume)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	int curId = static_cast<int>(inner->m_slots[0].m_slotState[0]);
+	uint8_t *slot = reinterpret_cast<uint8_t *>(&inner->m_slots[curId]);
+	int profileOff = (slot[0x1C4] != 0) ? 0xE8 : 0x10;
+	int8_t mood = static_cast<int8_t>(slot[profileOff + 0xD0]);
+
+	WpGuiStdString soundName;
+	soundName.m_allocTag = 0;
+	soundName.m_size = 0;
+	soundName.m_capacity = 15u;
+	soundName.m_storage.m_buf[0] = '\0';
+
+	if (mood != 0 && strncmp(name, "S_", 2u) != 0) {
+		char prefix[2];
+		prefix[0] = static_cast<char>(mood + 'A');
+		prefix[1] = '\0';
+		wpGuiStdStringAssignCStr(&soundName, prefix);
+		size_t preLen = soundName.m_size;
+		size_t nameLen = strlen(name);
+		size_t total = preLen + nameLen;
+		char *dst = (soundName.m_capacity >= 16u)
+			? soundName.m_storage.m_ptr
+			: soundName.m_storage.m_buf;
+		if (total > soundName.m_capacity) {
+			size_t newCap = total | 15u;
+			char *buf = static_cast<char *>(g_guiAllocator->allocate(newCap + 1u));
+			if (preLen != 0)
+				memcpy(buf, dst, preLen);
+			if (soundName.m_capacity >= 16u)
+				g_guiAllocator->deallocate(soundName.m_storage.m_ptr);
+			soundName.m_storage.m_ptr = buf;
+			soundName.m_capacity = newCap;
+			dst = buf;
+		}
+		if (nameLen != 0)
+			memcpy(dst + preLen, name, nameLen);
+		dst[total] = '\0';
+		soundName.m_size = total;
+	} else {
+		wpGuiStdStringAssignCStr(&soundName, name);
+	}
+
+	typedef int (*PlaySeFn)(void *engine, const char *seName, uint8_t *state, float vol);
+	void **vtbl = *reinterpret_cast<void ***>(g_guiAudioEngine);
+	int handle = reinterpret_cast<PlaySeFn>(vtbl[11])(
+		g_guiAudioEngine, wpGuiStdStringCStr(&soundName), g_guiOverlaySoundState, volume);
+	if (soundName.m_capacity >= 16u)
+		g_guiAllocator->deallocate(soundName.m_storage.m_ptr);
+	return handle;
+}
+
+/* 0x81071e6e */
+__attribute__((noinline)) void wpGuiOverlayInnerHeadPush(void *innerPtr,
+							 const WpGuiStdString *name,
+							 int duration)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	if (inner->m_headCapacity <= inner->m_headCount + 1u) {
+		uint32_t oldCap = inner->m_headCapacity;
+		uint32_t grow = oldCap >> 1;
+		if (grow < 8u)
+			grow = 8u;
+		uint32_t newCap = oldCap + grow;
+		WpGuiHeadQueueEntry **newSlots = static_cast<WpGuiHeadQueueEntry **>(
+			g_guiAllocator->allocate(newCap * sizeof(WpGuiHeadQueueEntry *)));
+		memset(newSlots, 0, newCap * sizeof(WpGuiHeadQueueEntry *));
+		for (uint32_t i = 0; i < oldCap; ++i) {
+			uint32_t idx = inner->m_headFront + i;
+			if (idx >= oldCap)
+				idx -= oldCap;
+			newSlots[idx] = inner->m_headSlots[idx];
+		}
+		g_guiAllocator->deallocate(inner->m_headSlots);
+		inner->m_headSlots = newSlots;
+		inner->m_headCapacity = newCap;
+	}
+	uint32_t slotIdx = inner->m_headFront + inner->m_headCount;
+	if (slotIdx >= inner->m_headCapacity)
+		slotIdx -= inner->m_headCapacity;
+	WpGuiHeadQueueEntry *entry = inner->m_headSlots[slotIdx];
+	if (entry == NULL) {
+		entry = static_cast<WpGuiHeadQueueEntry *>(
+			g_guiAllocator->allocate(sizeof(WpGuiHeadQueueEntry)));
+		inner->m_headSlots[slotIdx] = entry;
+	}
+	if (entry != NULL) {
+		entry->m_name.m_allocTag = 0;
+		entry->m_name.m_size = 0;
+		entry->m_name.m_capacity = 15u;
+		entry->m_name.m_storage.m_buf[0] = '\0';
+		wpGuiStdStringAssignCStr(&entry->m_name, wpGuiStdStringCStr(name));
+		entry->m_duration = duration;
+	}
+	++inner->m_headCount;
+}
+
+/* 0x8107222e */
+__attribute__((noinline)) void wpGuiOverlayInnerHeadPop(void *innerPtr)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	if (inner->m_headCount == 0)
+		return;
+	WpGuiAnimPlayer *talkPlayer = inner->m_talkAnim.m_player;
+	if (talkPlayer == NULL || *reinterpret_cast<const int *>(
+			reinterpret_cast<const uint8_t *>(talkPlayer) + 0x1C) != 3) {
+		uint32_t idx = inner->m_headFront;
+		if (idx >= inner->m_headCapacity)
+			idx -= inner->m_headCapacity;
+		WpGuiHeadQueueEntry *entry = inner->m_headSlots[idx];
+		WpGuiStdString animName;
+		animName.m_allocTag = 0;
+		animName.m_size = 0;
+		animName.m_capacity = 15u;
+		animName.m_storage.m_buf[0] = '\0';
+		wpGuiStdStringConcat(&animName, "Head/Head_", &entry->m_name);
+		wpGuiOverlayInnerHeadAnim(&inner->m_headAnim, wpGuiStdStringCStr(&animName),
+					  &inner->m_panel, entry->m_duration, 0, 0);
+		if (inner->m_headCount != 0) {
+			WpGuiStdString *front =
+				&inner->m_headSlots[inner->m_headFront]->m_name;
+			if (front->m_capacity >= 16u)
+				g_guiAllocator->deallocate(front->m_storage.m_ptr);
+			front->m_capacity = 15u;
+			front->m_size = 0;
+			front->m_storage.m_buf[0] = '\0';
+			++inner->m_headFront;
+			if (inner->m_headFront >= inner->m_headCapacity)
+				inner->m_headFront = 0;
+			--inner->m_headCount;
+			if (inner->m_headCount == 0)
+				inner->m_headFront = 0;
+		}
+		if (animName.m_capacity >= 16u)
+			g_guiAllocator->deallocate(animName.m_storage.m_ptr);
+	}
+	inner->m_headIdle = 0;
+}
+
+struct WpGuiOverlayScriptState {
+	uint32_t m_flags;                  /* 0x00 */
+	const WpGuiTableEntry *const *m_scriptTable; /* 0x04 */
+	int m_state;                       /* 0x08 */
+	int m_scriptId;                    /* 0x0C */
+	int m_scriptStep;                  /* 0x10 */
+	WpGuiStdString m_scriptBuf;        /* 0x14..0x30 */
+	const char *m_cursor;              /* 0x30 */
+	int m_voiceHandle;                 /* 0x34 */
+	int m_waitTimer;                   /* 0x38 */
+	uint8_t m_waitHead;                /* 0x3C */
+	uint8_t m_waitPad[3];
+	WpGuiTextListState *m_textState;   /* 0x40 */
+	WpGuiOverlayInnerState *m_inner;   /* 0x44 */
+};
+
+extern void wpGuiTalkReadEntry(const WpGuiTableEntry *const *table, int index,
+			       WpGuiWString *outTag, WpGuiWString *outText);
+
+/* 0x8106f832 */
+__attribute__((noinline)) int wpGuiOverlayAdvanceScript(WpGuiOverlayScriptState *ov)
+{
+	if (ov->m_scriptId < 0)
+		return -1;
+	int step = ov->m_scriptStep++;
+	int entryIdx = wpGuiTableLookup(ov->m_scriptTable, ov->m_scriptId, step);
+	if (entryIdx < 0) {
+		ov->m_scriptId = -1;
+		ov->m_scriptStep = 0;
+		return -1;
+	}
+	WpGuiWString tag;
+	WpGuiWString text;
+	wpGuiTalkReadEntry(ov->m_scriptTable, entryIdx, &tag, &text);
+	ov->m_cursor = NULL;
+	ov->m_voiceHandle = -1;
+	int tagLen = static_cast<int>(tag.size());
+	if (tagLen <= 0) {
+		ov->m_waitTimer = 60;
+	} else {
+		if (static_cast<size_t>(tagLen) > ov->m_scriptBuf.m_capacity) {
+			size_t newCap = static_cast<size_t>(tagLen) | 15u;
+			char *buf = static_cast<char *>(g_guiAllocator->allocate(newCap + 1u));
+			if (ov->m_scriptBuf.m_capacity >= 16u)
+				g_guiAllocator->deallocate(ov->m_scriptBuf.m_storage.m_ptr);
+			ov->m_scriptBuf.m_storage.m_ptr = buf;
+			ov->m_scriptBuf.m_capacity = newCap;
+		}
+		char *dst = (ov->m_scriptBuf.m_capacity >= 16u)
+			? ov->m_scriptBuf.m_storage.m_ptr
+			: ov->m_scriptBuf.m_storage.m_buf;
+		const wchar_t *src = tag.c_str();
+		for (int i = 0; i < tagLen; ++i)
+			dst[i] = static_cast<char>(src[i]);
+		dst[tagLen] = '\0';
+		ov->m_scriptBuf.m_size = static_cast<size_t>(tagLen);
+		ov->m_cursor = dst;
+		ov->m_waitTimer = 0;
+	}
+	if (!text.empty())
+		wpGuiOverlayTextPush(ov->m_textState, text.c_str());
+	ov->m_state = 1;
+	ov->m_inner->m_headIdle = 0;
+	ov->m_waitHead = 0;
+	return 0;
+}
+
+struct WpGuiTalkSeEntry {
+	const char *m_tag;
+	const char *m_sound;
+};
+
+extern const WpGuiTalkSeEntry g_guiTalkSeTable[];
+extern void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner);
+extern void wpGuiOverlayCancelText(void *textState);
+
+/* 0x8106fe8e */
+__attribute__((noinline)) void wpGuiOverlayInnerTick(void *overlayPtr)
+{
+	WpGuiOverlayScriptState *ov = static_cast<WpGuiOverlayScriptState *>(overlayPtr);
+	wpGuiOverlayTextUpdate(ov->m_textState);
+	switch (ov->m_state) {
+	case 1: {
+		WpGuiAnimPlayer *talkPlayer = ov->m_inner->m_talkAnim.m_player;
+		if (talkPlayer == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(talkPlayer) + 0x1C) != 3) {
+			wpGuiOverlayTextMarkReady(ov->m_textState);
+			if (ov->m_textState->m_allFinished != 0) {
+				ov->m_state = 3;
+				wpGuiOverlayInnerSetFlagA(
+					reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner),
+					ov->m_textState->m_activeList.m_size != 0);
+			}
+		}
+		break;
+	}
+	case 3: {
+		if (ov->m_waitTimer > 0) {
+			ov->m_waitTimer -= g_guiFrameStep;
+			return;
+		}
+		if (ov->m_voiceHandle >= 0) {
+			typedef int (*IsPlayingFn)(void *engine, int handle);
+			void **vtbl = *reinterpret_cast<void ***>(g_guiAudioEngine);
+			if (reinterpret_cast<IsPlayingFn>(vtbl[37])(
+					g_guiAudioEngine, ov->m_voiceHandle) != 0)
+				return;
+			ov->m_voiceHandle = -1;
+		}
+		if (ov->m_waitHead != 0) {
+			if (ov->m_inner->m_headIdle == 0)
+				return;
+			ov->m_waitHead = 0;
+		}
+		const char *cursor = ov->m_cursor;
+		if (cursor == NULL) {
+			if (wpGuiOverlayAdvanceScript(ov) != 0) {
+				ov->m_state = 4;
+				ov->m_waitTimer = 60;
+			} else {
+				ov->m_state = 1;
+			}
+			return;
+		}
+		while (*cursor != '\0') {
+			if (*cursor == '<') {
+				bool needReset = true;
+				while (*cursor == '<') {
+					bool waitHead = false;
+					const char *start = cursor + 1;
+					const char *end = NULL;
+					char *p = const_cast<char *>(start);
+					int duration = 640;
+					for (;;) {
+						char *cur = p;
+						ov->m_cursor = ++p;
+						char ch = *cur;
+						if (ch == '>') {
+							if (end == NULL)
+								end = cur;
+							break;
+						}
+						if (ch == '$') {
+							if (end == NULL)
+								end = cur;
+							duration = static_cast<int>(strtol(p, const_cast<char **>(&ov->m_cursor), 10)) * 80;
+							p = const_cast<char *>(ov->m_cursor);
+						}
+						if (ch == '*') {
+							if (end == NULL)
+								end = p - 1;
+							waitHead = true;
+						}
+					}
+					if (end > start) {
+						if (needReset) {
+							wpGuiOverlayInnerHeadReset(
+								reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner));
+							needReset = false;
+						}
+						WpGuiStdString name;
+						name.m_allocTag = 0;
+						name.m_size = 0;
+						name.m_capacity = 15u;
+						name.m_storage.m_buf[0] = '\0';
+						size_t len = static_cast<size_t>(end - start);
+						char *dst = name.m_storage.m_buf;
+						if (len >= 16u) {
+							size_t cap = len | 15u;
+							dst = static_cast<char *>(g_guiAllocator->allocate(cap + 1u));
+							name.m_storage.m_ptr = dst;
+							name.m_capacity = cap;
+						}
+						memcpy(dst, start, len);
+						dst[len] = '\0';
+						name.m_size = len;
+						wpGuiOverlayInnerHeadPush(ov->m_inner, &name, duration);
+						if (name.m_capacity >= 16u)
+							g_guiAllocator->deallocate(name.m_storage.m_ptr);
+					}
+					cursor = ov->m_cursor;
+					if (waitHead) {
+						ov->m_waitHead = 1;
+						break;
+					}
+				}
+				if (!needReset)
+					wpGuiOverlayInnerHeadPop(ov->m_inner);
+				cursor = ov->m_cursor;
+				if (*cursor == '\0' || ov->m_waitHead != 0)
+					break;
+			}
+			if (*cursor == '#') {
+				ov->m_cursor = cursor + 1;
+				if (isdigit(static_cast<unsigned char>(cursor[1]))) {
+					int delay = static_cast<int>(
+						strtol(cursor + 1, const_cast<char **>(&ov->m_cursor), 10));
+					ov->m_waitTimer = (delay != 0) ? delay : 30;
+				} else {
+					ov->m_waitTimer = 30;
+				}
+				return;
+			}
+			const char *sound = "";
+			for (const WpGuiTalkSeEntry *entry = g_guiTalkSeTable;
+			     entry->m_tag != NULL; ++entry) {
+				size_t tagLen = strlen(entry->m_tag);
+				if (strncmp(entry->m_tag, cursor, tagLen) == 0) {
+					ov->m_cursor = cursor + tagLen;
+					sound = entry->m_sound;
+					break;
+				}
+			}
+			if (*sound != '\0') {
+				ov->m_voiceHandle = wpGuiOverlayInnerPlaySound(ov->m_inner, sound, 1.0f);
+				return;
+			}
+			cursor = ov->m_cursor + 1;
+			ov->m_cursor = cursor;
+		}
+		if (*cursor == '\0') {
+			ov->m_cursor = NULL;
+			ov->m_waitTimer = 60;
+			wpGuiOverlayInnerSetFlagA(reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner), 0);
+			wpGuiOverlayInnerSetFlagB(reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner), NULL);
+		}
+		break;
+	}
+	case 4: {
+		if (ov->m_waitTimer <= 0) {
+			ov->m_state = 5;
+			wpGuiOverlayCancelText(ov->m_textState);
+			wpGuiOverlayInnerSetFlagA(reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner), 0);
+			wpGuiOverlayInnerSetFlagB(reinterpret_cast<WpGuiOverlayInner *>(ov->m_inner), NULL);
+		} else {
+			ov->m_waitTimer -= g_guiFrameStep;
+		}
+		break;
+	}
+	case 5: {
+		if (ov->m_textState->m_activeList.m_size == 0)
+			ov->m_state = 0;
+		break;
+	}
+	default:
+		break;
 	}
 }
