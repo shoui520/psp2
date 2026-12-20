@@ -26,6 +26,7 @@ public:
 	bool RollbackTransaction();
 	void Lock();
 	void Unlock();
+	void Flush();
 	SqliteStatement *CreateStatement();
 	int PrepareStatement(SqlitePreparedStatement **outStmt, const char *sql);
 

@@ -2011,6 +2011,7 @@ bool RequestFolderListUpdate::Execute(EventListener *listener)
 		if (listener != NULL)
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(), err, 0,
 					  NULL, REQUEST_SOURCE, 301);
+		db.Get()->Flush();
 		return false;
 	}
 	if (IsCanceled(false)) {

@@ -80,32 +80,25 @@ class ImapProtocol;
 class RequestBase;
 
 struct ImapFetchResponse {
-	ImapFetchResponse()
-		: seqNum(0)
-		, uid(NULL)
-		, flags(NULL)
-		, header(NULL)
-		, body(NULL)
-	{
-	}
+	ImapFetchResponse();
 
 	virtual ~ImapFetchResponse()
 	{
-		if (uid) {
-			delete uid;
-			uid = NULL;
-		}
-		if (flags) {
-			delete flags;
-			flags = NULL;
+		if (body) {
+			delete body;
+			body = NULL;
 		}
 		if (header) {
 			delete header;
 			header = NULL;
 		}
-		if (body) {
-			delete body;
-			body = NULL;
+		if (flags) {
+			delete flags;
+			flags = NULL;
+		}
+		if (uid) {
+			delete uid;
+			uid = NULL;
 		}
 	}
 

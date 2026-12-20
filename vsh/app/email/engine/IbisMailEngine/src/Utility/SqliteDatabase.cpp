@@ -43,6 +43,10 @@ __attribute__((noinline)) SqliteDatabase::SqliteDatabase(sqlite3 *db)
 	m_lastError = 0;
 }
 
+void SqliteDatabase::Flush()
+{
+}
+
 SqliteDatabase::~SqliteDatabase()
 {
 }

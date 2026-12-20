@@ -3834,6 +3834,15 @@ StringBase *ImapFetchInputStream::ReadToken(StringBase **line, int *position, bo
 	return token.Release();
 }
 
+__attribute__((noinline)) ImapFetchResponse::ImapFetchResponse()
+	: seqNum(0)
+	, uid(NULL)
+	, flags(NULL)
+	, header(NULL)
+	, body(NULL)
+{
+}
+
 ImapFetchResponse *ImapFetchInputStream::ReadFetchResponse(int *outError)
 {
 	if (!m_protocol || !m_tag || m_tag->GetLength() == 0)
