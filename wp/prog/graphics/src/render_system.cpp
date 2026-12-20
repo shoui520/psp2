@@ -2,6 +2,7 @@
 #include "render_light_system.h"
 #include "render_queue.h"
 #include "clear_obj.h"
+#include "chara.h"
 
 #include <algorithm>
 #include <stddef.h>
@@ -201,6 +202,153 @@ void RenderSystem::collectDrawList(WpRenderQueue *queue,
 		}
 		compacted.swap(list);
 	}
+}
+
+static inline void wpEmitCmd(GxmCmdBuffer *buffer, uint32_t opcode, uint32_t arg)
+{
+	GxmCmdBufferPart *cmdPart = &buffer->m_first;
+	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u >
+	    cmdPart->m_size) {
+		if (cmdPart->m_grow(cmdPart, 8) != 0)
+			return;
+	}
+	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
+	cmd[0] = opcode;
+	cmd[1] = arg;
+	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
+}
+
+static inline __attribute__((always_inline)) void
+wpRenderObjectsVariant(std::vector<WpModelPose *> &objects,
+					  const sce::Vectormath::Simd::Aos::Matrix4 &proj,
+					  const sce::Vectormath::Simd::Aos::Matrix4 &view,
+					  const sce::Vectormath::Simd::Aos::Vector4 &lightColor,
+					  const sce::Vectormath::Simd::Aos::Vector4 &param,
+					  GxmCmdBuffer *buffer,
+					  WpRenderQueue *queue,
+					  unsigned int variant)
+{
+	if (objects.empty())
+		return;
+	GxmCmdBufferPart *dataPart = &buffer->m_second;
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 15u) & ~15u;
+	float32x4_t *dst = NULL;
+	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(dataPart->m_base)) +
+		    80u >
+	    dataPart->m_size) {
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+		if (dataPart->m_grow(dataPart, 80) == 0) {
+			aligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 15u) & ~15u;
+			dst = reinterpret_cast<float32x4_t *>(aligned);
+			dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+		}
+	} else {
+		dst = reinterpret_cast<float32x4_t *>(aligned);
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+	}
+	sce::Vectormath::Simd::Aos::Matrix4 vp = proj * view;
+	if (dst != NULL) {
+		dst[0] = vp.getCol0().get128();
+		dst[1] = vp.getCol1().get128();
+		dst[2] = vp.getCol2().get128();
+		dst[3] = vp.getCol3().get128();
+		dst[4] = param.get128();
+	}
+	uintptr_t argsAligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+	dataPart->m_cur = reinterpret_cast<uint8_t *>(argsAligned);
+	if (static_cast<unsigned int>(argsAligned - reinterpret_cast<uintptr_t>(dataPart->m_base)) +
+		    12u <=
+	    dataPart->m_size ||
+	    dataPart->m_grow(dataPart, 12) == 0) {
+		argsAligned = (reinterpret_cast<uintptr_t>(dataPart->m_cur) + 3u) & ~3u;
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(argsAligned);
+		uint32_t *args = reinterpret_cast<uint32_t *>(argsAligned);
+		args[0] = 5;
+		args[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(dst));
+		args[2] = 80;
+		dataPart->m_cur = reinterpret_cast<uint8_t *>(args + 3);
+		wpEmitCmd(buffer, 76, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 26, 0u);
+	wpEmitCmd(buffer, 20, 0u);
+	wpEmitCmd(buffer, 16, 0x00400000u);
+	wpEmitCmd(buffer, 39, 1u);
+	wpCharaManagerFinalizeSubmit(reinterpret_cast<unsigned char *>(queue));
+	RenderSystem::collectDrawList(queue, objects, proj, view, variant);
+	WpDrawContext ctx;
+	ctx.m_cmdBuffer = buffer;
+	ctx.m_view = sce::Vectormath::Simd::Aos::Matrix4::identity();
+	ctx.m_proj = vp;
+	ctx.m_params.setColor(&lightColor);
+	ctx.m_params.emit(buffer);
+	queue->sortTransparentBucket();
+	queue->executeBucket(&ctx, 0);
+	queue->executeBucket(&ctx, 1);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0x00100000u);
+	queue->executeBucket(&ctx, 2);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0u);
+}
+
+void RenderSystem::renderObjects(GxmCmdBuffer *buffer, WpRenderQueue *queue)
+{
+	wpRenderObjectsVariant(m_objects, m_proj, m_view, m_lightColor, m_param, buffer, queue, 0);
+}
+
+void RenderSystem::renderObjectsAlt(GxmCmdBuffer *buffer, WpRenderQueue *queue)
+{
+	wpRenderObjectsVariant(m_objects, m_proj, m_view, m_lightColor, m_param, buffer, queue, 1);
+}
+
+void RenderSystem::renderGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue)
+{
+	if (m_gauges.empty())
+		return;
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	wpCharaManagerFinalizeSubmit(reinterpret_cast<unsigned char *>(queue));
+	sce::Vectormath::Simd::Aos::Matrix4 view =
+		sce::Vectormath::Simd::Aos::Matrix4::lookAt(
+			sce::Vectormath::Simd::Aos::Point3(0.0f, 0.0f, 1000.0f),
+			sce::Vectormath::Simd::Aos::Point3(0.0f, 0.0f, 0.0f),
+			sce::Vectormath::Simd::Aos::Vector3::yAxis());
+	collectDrawList(queue, m_gauges, m_ortho, view, 0);
+	WpDrawContext ctx;
+	ctx.m_cmdBuffer = buffer;
+	ctx.m_view = sce::Vectormath::Simd::Aos::Matrix4::identity();
+	ctx.m_proj = m_ortho;
+	queue->sortTransparentBucket();
+	queue->executeBucket(&ctx, 0);
+	queue->executeBucket(&ctx, 1);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0x00100000u);
+	queue->executeBucket(&ctx, 2);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0u);
+	wpEmitCmd(buffer, 16, 0x00400000u);
+}
+
+void RenderSystem::renderBgGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue)
+{
+	if (m_bgGauges.empty())
+		return;
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	wpEmitCmd(buffer, 20, 0x00100000u);
+	wpCharaManagerFinalizeSubmit(reinterpret_cast<unsigned char *>(queue));
+	sce::Vectormath::Simd::Aos::Matrix4 view =
+		sce::Vectormath::Simd::Aos::Matrix4::lookAt(
+			sce::Vectormath::Simd::Aos::Point3(0.0f, 0.0f, 1000.0f),
+			sce::Vectormath::Simd::Aos::Point3(0.0f, 0.0f, 0.0f),
+			sce::Vectormath::Simd::Aos::Vector3::yAxis());
+	collectDrawList(queue, m_bgGauges, m_ortho, view, 0);
+	WpDrawContext ctx;
+	ctx.m_cmdBuffer = buffer;
+	ctx.m_view = sce::Vectormath::Simd::Aos::Matrix4::identity();
+	ctx.m_proj = m_ortho;
+	queue->sortTransparentBucket();
+	queue->executeBucket(&ctx, 0);
+	queue->executeBucket(&ctx, 1);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0x00100000u);
+	queue->executeBucket(&ctx, 2);
+	wpEmitCmd(ctx.m_cmdBuffer, 20, 0u);
+	wpEmitCmd(buffer, 16, 0x00400000u);
+	wpEmitCmd(buffer, 20, 0u);
 }
 
 RenderLightSystem::RenderLightSystem()

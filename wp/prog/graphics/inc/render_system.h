@@ -46,6 +46,10 @@ public:
 	void remove_view(WpRenderView *instance);
 
 	void uploadPosePalettes(GxmCmdBuffer *buffer);
+	void renderObjects(GxmCmdBuffer *buffer, WpRenderQueue *queue);
+	void renderObjectsAlt(GxmCmdBuffer *buffer, WpRenderQueue *queue);
+	void renderGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue);
+	void renderBgGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue);
 	static void collectDrawList(WpRenderQueue *queue,
 				    std::vector<WpModelPose *> &list,
 				    const sce::Vectormath::Simd::Aos::Matrix4 &proj,
@@ -58,6 +62,13 @@ private:
 	std::vector<WpModelPose *> m_gauges;
 	std::vector<WpModelPose *> m_bgGauges;
 	std::vector<WpRenderView *> m_views;
+	uint8_t m_cameraState[0xC0];
+	sce::Vectormath::Simd::Aos::Matrix4 m_proj;
+	uint8_t m_projPad[0x30];
+	sce::Vectormath::Simd::Aos::Vector4 m_lightColor;
+	sce::Vectormath::Simd::Aos::Matrix4 m_view;
+	sce::Vectormath::Simd::Aos::Matrix4 m_ortho;
+	sce::Vectormath::Simd::Aos::Vector4 m_param;
 };
 
 class WpPoseList {
