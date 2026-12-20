@@ -3327,3 +3327,526 @@ WpGuiTexture::~WpGuiTexture()
 		}
 	}
 }
+
+struct WpGuiVertexCopyStream {
+	uint8_t *m_data;
+	uint32_t m_unusedA;
+	uint32_t m_unusedB;
+	uint32_t m_count;
+	uint32_t m_stride;
+	uint32_t m_unusedC;
+	uint32_t m_unusedD;
+	uint32_t m_wordOffset;
+};
+
+/* 0x8113889c */
+__attribute__((noinline))
+WpGuiVertexCopyStream *wpGuiCopyIndexedInt16x3(WpGuiVertexCopyStream *stream,
+					       const int16_t *src,
+					       const int16_t *indices)
+{
+	uint8_t *dst = stream->m_data;
+	uint32_t stride = stream->m_stride & 0xFFFFFFFCu;
+	for (uint32_t i = 0; i < stream->m_count; ++i) {
+		int idx = indices[i] * 3;
+		int16_t *out = reinterpret_cast<int16_t *>(dst);
+		out[0] = src[idx + 0];
+		out[1] = src[idx + 1];
+		out[2] = src[idx + 2];
+		dst += stride;
+	}
+	return stream;
+}
+
+/* 0x811388e2 */
+__attribute__((noinline))
+WpGuiVertexCopyStream *wpGuiCopyIndexedSnorm8x3(WpGuiVertexCopyStream *stream,
+						const int8_t *src,
+						const int16_t *indices)
+{
+	uint8_t *dst = stream->m_data + stream->m_wordOffset * 4u;
+	uint32_t stride = stream->m_stride & 0xFFFFFFFCu;
+	for (uint32_t i = 0; i < stream->m_count; ++i) {
+		int idx = indices[i] * 3;
+		dst[0] = static_cast<uint8_t>(src[idx + 0] + 0x80);
+		dst[1] = static_cast<uint8_t>(src[idx + 1] + 0x80);
+		dst[2] = static_cast<uint8_t>(src[idx + 2] + 0x80);
+		dst += stride;
+	}
+	return stream;
+}
+
+struct WpGuiFrustumPlanes {
+	uint8_t m_header[0x1E8];
+	sce::Vectormath::Simd::Aos::Vector4 m_planes[6];
+};
+
+struct WpGuiObb {
+	sce::Vectormath::Simd::Aos::Matrix4 m_world;
+	sce::Vectormath::Simd::Aos::Matrix3 m_transpose;
+	sce::Vectormath::Simd::Aos::Vector4 m_halfExtents;
+	float m_radius;
+};
+
+struct WpGuiPlane {
+	sce::Vectormath::Simd::Aos::Vector4 m_point;
+	sce::Vectormath::Simd::Aos::Vector4 m_normal;
+};
+
+/* 0x81138934 */
+__attribute__((noinline))
+uint32_t wpGuiFrustumCullSphere(const sce::Vectormath::Simd::Aos::Vector4 *sphere,
+				const WpGuiFrustumPlanes *frustum)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 pt(sphere->getX(), sphere->getY(), sphere->getZ(), 1.0f);
+	float radius = sphere->getW();
+	uint32_t inside = 1u;
+	float dist;
+
+	dist = dot(frustum->m_planes[0], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	dist = dot(frustum->m_planes[1], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	dist = dot(frustum->m_planes[2], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	dist = dot(frustum->m_planes[3], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	dist = dot(frustum->m_planes[5], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	dist = dot(frustum->m_planes[4], pt);
+	if (dist > radius)
+		return 2u;
+	if (dist > -radius)
+		inside = 0u;
+
+	return inside;
+}
+
+/* 0x81138a6e */
+__attribute__((noinline))
+uint32_t wpGuiFrustumCullNodeSphere(const uint8_t *node,
+				    const sce::Vectormath::Simd::Aos::Matrix4 *world,
+				    const WpGuiFrustumPlanes *frustum)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Vector4 *localSphere = *reinterpret_cast<const Vector4 *const *>(node + 0x408);
+	Vector4 worldCenter = (*world) * Point3(localSphere->getXYZ());
+	Vector4 worldSphere(worldCenter.getX(), worldCenter.getY(), worldCenter.getZ(),
+			    localSphere->getW());
+	return wpGuiFrustumCullSphere(&worldSphere, frustum);
+}
+
+/* 0x81138ada */
+__attribute__((noinline))
+uint32_t wpGuiFrustumCullNode(uint8_t *node, const WpGuiFrustumPlanes *frustum)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float alpha = *reinterpret_cast<const float *>(node + 0x31C);
+	uint16_t *cullState = reinterpret_cast<uint16_t *>(node + 0x2A4);
+	uint8_t *culledFlag = node + 0x2A6;
+	if (alpha <= 0.0f) {
+		*cullState = 2u;
+		*culledFlag = 1u;
+		return 1u;
+	}
+	uint16_t nodeFlags = *reinterpret_cast<const uint16_t *>(node + 0x29C);
+	if ((nodeFlags & 8u) != 0 || frustum == NULL) {
+		*cullState = 1u;
+		*culledFlag = 0u;
+		return 0u;
+	}
+	if ((nodeFlags & 4u) != 0) {
+		const Vector4 *sphere = *reinterpret_cast<const Vector4 *const *>(node + 0x284);
+		const Matrix4 *world = reinterpret_cast<const Matrix4 *>(node + 0x08);
+		Vector4 center = (*world) * Point3(sphere->getXYZ());
+		Vector4 worldSphere(center.getX(), center.getY(), center.getZ(), sphere->getW());
+		uint32_t res = wpGuiFrustumCullSphere(&worldSphere, frustum);
+		*cullState = static_cast<uint16_t>(res);
+		if (res != 0u) {
+			uint32_t out = res & 2u;
+			*culledFlag = static_cast<uint8_t>(out);
+			return out;
+		}
+	} else {
+		*cullState = 0u;
+	}
+	uint32_t nodeType = *reinterpret_cast<const uint32_t *>(node + 0x26C);
+	uint16_t subKind = *reinterpret_cast<const uint16_t *>(node + 0x346);
+	uint16_t drawFlags = *reinterpret_cast<const uint16_t *>(node + 0x348);
+	const void *boundPtr = *reinterpret_cast<const void *const *>(node + 0x404);
+	if ((nodeType == 1u || nodeType == 15u) && (subKind == 0u || subKind == 1u) &&
+	    boundPtr != NULL && (drawFlags & 8u) != 0) {
+		const Matrix4 *mat;
+		if ((drawFlags & 4u) != 0) {
+			const uint8_t *scene = *reinterpret_cast<const uint8_t *const *>(node + 0x27C);
+			const uint8_t *const *nodes = *reinterpret_cast<const uint8_t *const *const *>(scene + 0x170);
+			const uint8_t *meshDesc = *reinterpret_cast<const uint8_t *const *>(node + 0x418);
+			int16_t boneIdx = **reinterpret_cast<const int16_t *const *>(meshDesc + 0x54);
+			mat = reinterpret_cast<const Matrix4 *>(nodes[boneIdx] + 0x148);
+		} else {
+			mat = reinterpret_cast<const Matrix4 *>(node + 0x08);
+		}
+		uint32_t res = wpGuiFrustumCullNodeSphere(node, mat, frustum) & 2u;
+		*culledFlag = static_cast<uint8_t>(res);
+		return res;
+	}
+	*culledFlag = 0u;
+	return 0u;
+}
+
+/* 0x81138ca0 */
+__attribute__((noinline))
+int wpGuiObbTestPlane(const WpGuiObb *obb, const WpGuiPlane *plane)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector3 localNormal = transpose(obb->m_world.getUpper3x3()) * plane->m_normal.getXYZ();
+	Vector3 absProj = absPerElem(mulPerElem(localNormal, obb->m_halfExtents.getXYZ()));
+	float radius = absProj.getX() + absProj.getY() + absProj.getZ();
+	Vector3 delta = obb->m_world.getCol3().getXYZ() - plane->m_point.getXYZ();
+	float dist = dot(plane->m_normal.getXYZ(), delta);
+	if (dist > radius)
+		return 1;
+	if (-dist > radius)
+		return 2;
+	return 0;
+}
+
+/* 0x81138d8e */
+__attribute__((noinline))
+void wpGuiObbBuild(WpGuiObb *out, const sce::Vectormath::Simd::Aos::Matrix4 *world,
+		   const sce::Vectormath::Simd::Aos::Vector4 *bounds,
+		   const sce::Vectormath::Simd::Aos::Vector4 *sphere)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector3 center = sphere->getXYZ();
+	Matrix4 xform(world->getUpper3x3(), ((*world) * Point3(center)).getXYZ());
+	out->m_world = xform;
+	out->m_transpose = transpose(xform.getUpper3x3());
+	out->m_halfExtents = absPerElem(bounds[7] - bounds[0]) * 0.5f;
+	out->m_radius = sphere->getW();
+}
+
+/* 0x81138e9c */
+__attribute__((noinline))
+uint32_t wpGuiObbCullNode(uint8_t *node, const WpGuiPlane *plane)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	uint16_t nodeFlags = *reinterpret_cast<const uint16_t *>(node + 0x29C);
+	uint16_t *cullState = reinterpret_cast<uint16_t *>(node + 0x2A4);
+	uint8_t *culledFlag = node + 0x2A6;
+	if ((nodeFlags & 4u) != 0) {
+		WpGuiObb obb;
+		wpGuiObbBuild(&obb,
+			      reinterpret_cast<const Matrix4 *>(node + 0x08),
+			      *reinterpret_cast<const Vector4 *const *>(node + 0x280),
+			      *reinterpret_cast<const Vector4 *const *>(node + 0x284));
+		int res = wpGuiObbTestPlane(&obb, plane);
+		*cullState = static_cast<uint16_t>(res);
+		if (res != 0) {
+			uint32_t out = static_cast<uint32_t>(res) & 2u;
+			*culledFlag = static_cast<uint8_t>(out);
+			return out;
+		}
+	} else {
+		*cullState = 0u;
+	}
+	uint32_t nodeType = *reinterpret_cast<const uint32_t *>(node + 0x26C);
+	uint16_t subKind = *reinterpret_cast<const uint16_t *>(node + 0x346);
+	const Vector4 *bounds = *reinterpret_cast<const Vector4 *const *>(node + 0x404);
+	if ((nodeType == 1u || nodeType == 15u) && (subKind == 0u || subKind == 1u) &&
+	    bounds != NULL) {
+		Matrix4 mat;
+		uint16_t drawFlags = *reinterpret_cast<const uint16_t *>(node + 0x348);
+		if ((drawFlags & 4u) != 0) {
+			const uint8_t *scene = *reinterpret_cast<const uint8_t *const *>(node + 0x27C);
+			const uint8_t *const *nodes = *reinterpret_cast<const uint8_t *const *const *>(scene + 0x170);
+			const uint8_t *meshDesc = *reinterpret_cast<const uint8_t *const *>(node + 0x418);
+			int16_t boneIdx = **reinterpret_cast<const int16_t *const *>(meshDesc + 0x54);
+			mat = *reinterpret_cast<const Matrix4 *>(nodes[boneIdx] + 0x148);
+		} else {
+			mat = *reinterpret_cast<const Matrix4 *>(node + 0x08);
+		}
+		WpGuiObb obb;
+		wpGuiObbBuild(&obb, &mat, bounds,
+			      *reinterpret_cast<const Vector4 *const *>(node + 0x408));
+		uint32_t res = static_cast<uint32_t>(wpGuiObbTestPlane(&obb, plane)) & 2u;
+		*culledFlag = static_cast<uint8_t>(res);
+		return res;
+	}
+	*culledFlag = 0u;
+	return 0u;
+}
+
+/* 0x81138fd0 */
+__attribute__((noinline))
+uint32_t wpGuiAabbContainsTransformedPoint(const sce::Vectormath::Simd::Aos::Vector4 *bounds,
+					   const sce::Vectormath::Simd::Aos::Matrix4 *mat,
+					   const sce::Vectormath::Simd::Aos::Vector4 *pt,
+					   float pad)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 padVec(pad, pad, pad, pad);
+	Vector4 minPt = minPerElem(bounds[0], bounds[7]) - padVec;
+	Vector4 maxPt = maxPerElem(bounds[0], bounds[7]) + padVec;
+	Vector4 xformed = (*mat) * Point3(pt->getXYZ());
+	if (xformed.getX() > minPt.getX() && xformed.getY() > minPt.getY() &&
+	    xformed.getZ() > minPt.getZ() && xformed.getX() < maxPt.getX() &&
+	    xformed.getY() < maxPt.getY() && xformed.getZ() < maxPt.getZ())
+		return 0u;
+	return 2u;
+}
+
+/* 0x81139076 */
+__attribute__((noinline))
+bool wpGuiClipBoxContainsPoint(const uint8_t *node,
+			       const sce::Vectormath::Simd::Aos::Vector4 *pt)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Matrix4 *invMat = reinterpret_cast<const Matrix4 *>(node + 0x338);
+	Vector4 local = (*invMat) * Point3(pt->getXYZ());
+	Vector4 absLocal = absPerElem(local);
+	return absLocal.getX() <= 1.0f && absLocal.getY() <= 1.0f && absLocal.getZ() <= 1.0f;
+}
+
+/* 0x811390e4 */
+__attribute__((noinline))
+int wpGuiClipBoxContainsChain(const uint8_t *node,
+			      const sce::Vectormath::Simd::Aos::Vector4 *pt)
+{
+	if (wpGuiClipBoxContainsPoint(node, pt))
+		return 1;
+	int parentIdx = *reinterpret_cast<const int *>(node + 0x378);
+	if (parentIdx < 0)
+		return 0;
+	const uint8_t *scene = *reinterpret_cast<const uint8_t *const *>(node + 0x27C);
+	const uint8_t *const *nodes = *reinterpret_cast<const uint8_t *const *const *>(scene + 0x170);
+	return wpGuiClipBoxContainsChain(nodes[parentIdx], pt);
+}
+
+/* 0x811393f6 */
+__attribute__((noinline))
+void *wpGuiAllocNodeShadowBuf(uint8_t *node)
+{
+	void *buf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
+	*reinterpret_cast<void **>(node + 0x450) = (buf != NULL) ? buf : NULL;
+	return buf;
+}
+
+struct WpGuiFrustum {
+	sce::Vectormath::Simd::Aos::Matrix4 m_world;       /* 0x00 */
+	sce::Vectormath::Simd::Aos::Vector4 m_fovScale;    /* 0x40 */
+	float m_rangeMin;                                  /* 0x50 */
+	float m_rangeMax;                                  /* 0x54 */
+	sce::Vectormath::Simd::Aos::Vector4 m_localPt[4];  /* 0x58 */
+	sce::Vectormath::Simd::Aos::Vector4 m_localDir[4]; /* 0x98 */
+	sce::Vectormath::Simd::Aos::Vector4 m_localNrm[4]; /* 0xD8 */
+	sce::Vectormath::Simd::Aos::Vector4 m_worldPt[5];  /* 0x118 */
+	sce::Vectormath::Simd::Aos::Vector4 m_worldDir[4]; /* 0x168 */
+	sce::Vectormath::Simd::Aos::Vector4 m_worldNrm[4]; /* 0x1A8 */
+	sce::Vectormath::Simd::Aos::Vector4 m_planes[6];   /* 0x1E8 */
+};
+
+/* 0x8113941a */
+__attribute__((noinline))
+void wpGuiFrustumUpdatePlanes(WpGuiFrustum *f)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const Matrix4 &m = f->m_world;
+	Vector4 col0 = m.getCol0();
+	Vector4 col1 = m.getCol1();
+	Vector4 col2 = m.getCol2();
+	Vector4 col3 = m.getCol3();
+
+	Vector4 pt0 = col0 * f->m_localPt[0].getX() + col1 * f->m_localPt[0].getY() +
+		      col2 * f->m_localPt[0].getZ() + col3;
+	Vector4 pt1 = col0 * f->m_localPt[1].getX() + col1 * f->m_localPt[1].getY() +
+		      col2 * f->m_localPt[1].getZ() + col3;
+	Vector4 pt2 = col0 * f->m_localPt[2].getX() + col1 * f->m_localPt[2].getY() +
+		      col2 * f->m_localPt[2].getZ() + col3;
+	Vector4 pt3 = col0 * f->m_localPt[3].getX() + col1 * f->m_localPt[3].getY() +
+		      col2 * f->m_localPt[3].getZ() + col3;
+
+	f->m_worldPt[0] = col3;
+	f->m_worldPt[1] = pt0;
+	f->m_worldPt[2] = pt1;
+	f->m_worldPt[3] = pt2;
+	f->m_worldPt[4] = pt3;
+
+	Vector4 nrm0 = col0 * f->m_localNrm[0].getX() + col1 * f->m_localNrm[0].getY() +
+		       col2 * f->m_localNrm[0].getZ();
+	Vector4 nrm1 = col0 * f->m_localNrm[1].getX() + col1 * f->m_localNrm[1].getY() +
+		       col2 * f->m_localNrm[1].getZ();
+	Vector4 nrm2 = col0 * f->m_localNrm[2].getX() + col1 * f->m_localNrm[2].getY() +
+		       col2 * f->m_localNrm[2].getZ();
+	Vector4 nrm3 = col0 * f->m_localNrm[3].getX() + col1 * f->m_localNrm[3].getY() +
+		       col2 * f->m_localNrm[3].getZ();
+
+	f->m_worldNrm[0] = nrm0;
+	f->m_worldNrm[1] = nrm1;
+	f->m_worldNrm[2] = nrm2;
+	f->m_worldNrm[3] = nrm3;
+
+	Vector3 fwd = col2.getXYZ();
+	Vector3 negFwd = -fwd;
+	f->m_planes[0] = Vector4(fwd, -dot(fwd, col3.getXYZ()));
+	f->m_planes[1] = Vector4(negFwd, -dot(negFwd, pt0.getXYZ()));
+	f->m_planes[2] = Vector4(nrm0.getXYZ(), -dot(nrm0.getXYZ(), pt1.getXYZ()));
+	f->m_planes[3] = Vector4(nrm1.getXYZ(), -dot(nrm1.getXYZ(), pt0.getXYZ()));
+	f->m_planes[4] = Vector4(nrm2.getXYZ(), -dot(nrm2.getXYZ(), pt2.getXYZ()));
+	f->m_planes[5] = Vector4(nrm3.getXYZ(), -dot(nrm3.getXYZ(), pt0.getXYZ()));
+
+	f->m_worldDir[0] = col0 * f->m_localDir[0].getX() +
+			   col1 * f->m_localDir[0].getY() +
+			   col2 * f->m_localDir[0].getZ();
+	f->m_worldDir[1] = col0 * f->m_localDir[1].getX() +
+			   col1 * f->m_localDir[1].getY() +
+			   col2 * f->m_localDir[1].getZ();
+	f->m_worldDir[2] = col0 * f->m_localDir[2].getX() +
+			   col1 * f->m_localDir[2].getY() +
+			   col2 * f->m_localDir[2].getZ();
+	f->m_worldDir[3] = col0 * f->m_localDir[3].getX() +
+			   col1 * f->m_localDir[3].getY() +
+			   col2 * f->m_localDir[3].getZ();
+}
+
+/* 0x8113979a */
+__attribute__((noinline))
+void wpGuiFrustumBuildLocal(WpGuiFrustum *f)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 base = f->m_fovScale;
+	Vector4 pt0 = base;
+	Vector4 pt1(base.getX() * -1.0f, base.getY(), base.getZ(), base.getW());
+	Vector4 pt2(base.getX(), base.getY() * -1.0f, base.getZ(), base.getW());
+	Vector4 pt3(base.getX() * -1.0f, base.getY() * -1.0f, base.getZ(), base.getW());
+
+	f->m_localPt[0] = pt0;
+	f->m_localPt[1] = pt1;
+	f->m_localPt[2] = pt2;
+	f->m_localPt[3] = pt3;
+
+	Vector3 dir0 = normalize(Vector3(pt0.getXYZ()));
+	Vector3 dir1 = normalize(Vector3(pt1.getXYZ()));
+	Vector3 dir2 = normalize(Vector3(pt2.getXYZ()));
+	Vector3 dir3 = normalize(Vector3(pt3.getXYZ()));
+
+	f->m_localDir[0] = Vector4(dir0, 0.0f);
+	f->m_localDir[1] = Vector4(dir1, 0.0f);
+	f->m_localDir[2] = Vector4(dir2, 0.0f);
+	f->m_localDir[3] = Vector4(dir3, 0.0f);
+
+	f->m_localNrm[0] = Vector4(normalize(cross(dir1, dir0)), 0.0f);
+	f->m_localNrm[1] = Vector4(normalize(cross(dir0, dir2)), 0.0f);
+	f->m_localNrm[2] = Vector4(normalize(cross(dir2, dir3)), 0.0f);
+	f->m_localNrm[3] = Vector4(normalize(cross(dir3, dir1)), 0.0f);
+}
+
+/* 0x81139b26 */
+__attribute__((noinline))
+void wpGuiCameraUpdateFrustum(uint8_t *node)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	WpGuiFrustum *f = *reinterpret_cast<WpGuiFrustum **>(node + 0x450);
+	if (f == NULL)
+		return;
+	f->m_world = *reinterpret_cast<const Matrix4 *>(node + 0x08);
+	float halfFov = *reinterpret_cast<const float *>(node + 0x368) * 0.5f;
+	float aspect = *reinterpret_cast<const float *>(node + 0x364);
+	float tanHalf = vget_lane_f32(sce_vectormath_tanf2(vdup_n_f32(halfFov)), 0);
+	float scaled = aspect * tanHalf;
+	f->m_fovScale = Vector4(scaled, scaled, -aspect, 0.0f);
+	wpGuiFrustumBuildLocal(f);
+	wpGuiFrustumUpdatePlanes(f);
+}
+
+/* 0x81139c94 */
+__attribute__((noinline))
+void wpGuiFreeNodeShadowBuf(uint8_t *node)
+{
+	void *buf = *reinterpret_cast<void **>(node + 0x450);
+	if (buf != NULL) {
+		g_guiLibAllocator->deallocate(buf);
+		*reinterpret_cast<void **>(node + 0x450) = NULL;
+	}
+}
+
+/* 0x81139cbe */
+__attribute__((noinline))
+void wpGuiNodeSetRootClipParent(uint8_t *node, int parentIdx)
+{
+	int cur = *reinterpret_cast<const int *>(node + 0x378);
+	while (cur >= 0) {
+		const uint8_t *scene = *reinterpret_cast<const uint8_t *const *>(node + 0x27C);
+		uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(scene + 0x170);
+		node = nodes[cur];
+		cur = *reinterpret_cast<const int *>(node + 0x378);
+	}
+	*reinterpret_cast<int *>(node + 0x378) = parentIdx;
+}
+
+/* 0x81139ee4 */
+__attribute__((noinline))
+void wpGuiSceneFrustumCullRange(uint8_t *scene, const WpGuiFrustumPlanes *frustum,
+				int start, int count)
+{
+	int end = start + count;
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(scene + 0x170);
+	uint8_t *cullFlags = *reinterpret_cast<uint8_t **>(scene + 0x178);
+	for (int i = start; i < end; ) {
+		uint8_t *node = nodes[i];
+		wpGuiFrustumCullNode(node, frustum);
+		cullFlags[i] = node[0x2A6];
+		int next = i + 1;
+		uint16_t nodeFlags = *reinterpret_cast<const uint16_t *>(node + 0x29C);
+		uint16_t cullState = *reinterpret_cast<const uint16_t *>(node + 0x2A4);
+		uint16_t childCount = *reinterpret_cast<const uint16_t *>(node + 0x2A2);
+		if (((nodeFlags & 0x80u) != 0 || cullState != 0u) && childCount != 0u) {
+			memset(cullFlags + i + 1, node[0x2A6], childCount);
+			int subEnd = i + childCount + 1;
+			for (int j = next; j < subEnd; ++j) {
+				uint8_t *child = nodes[j];
+				if (*reinterpret_cast<const uint32_t *>(child + 0x288) != 0u) {
+					uint16_t subCount = *reinterpret_cast<const uint16_t *>(child + 0x2A2);
+					int innerEnd = j + subCount + 1;
+					for (int k = j; k < innerEnd; ) {
+						uint8_t *inner = nodes[k];
+						wpGuiFrustumCullNode(inner, frustum);
+						cullFlags[k] = inner[0x2A6];
+						uint16_t innerFlags = *reinterpret_cast<const uint16_t *>(inner + 0x29C);
+						uint16_t innerState = *reinterpret_cast<const uint16_t *>(inner + 0x2A4);
+						uint16_t innerCount = *reinterpret_cast<const uint16_t *>(inner + 0x2A2);
+						if (((innerFlags & 0x80u) != 0 || innerState != 0u) && innerCount != 0u) {
+							memset(cullFlags + k + 1, inner[0x2A6], innerCount);
+							k += innerCount;
+						}
+						++k;
+					}
+					j += subCount;
+				}
+			}
+			next = subEnd;
+		}
+		i = next;
+	}
+}
