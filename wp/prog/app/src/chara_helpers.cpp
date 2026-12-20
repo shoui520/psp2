@@ -1062,3 +1062,181 @@ int wpCharaSavedataSaveGlobal(unsigned char flag)
 {
 	return wpCharaSavedataSave(&g_charaSavedataState, flag);
 }
+
+class WpAppMenu {
+public:
+	int postMasterActivity(int gameId);
+	int postMilestoneActivity(int gameId, int count);
+};
+extern WpAppMenu g_appMenu;
+
+void wpCharaPostMasterActivity5()
+{
+	g_appMenu.postMasterActivity(5);
+}
+
+void wpCharaPostMilestoneActivity5(int count)
+{
+	g_appMenu.postMilestoneActivity(5, count);
+}
+
+struct WpCharaVecPair {
+	uint8_t m_vecA[0x10];
+	uint8_t m_vecB[0x10];
+	uint8_t m_vecPad[8];
+	uint8_t m_flags[2];
+	uint8_t m_flagPad[2];
+	int m_mode;
+	uint8_t m_vecC[0x10];
+};
+
+WpCharaVecPair *wpCharaVecPairInit(WpCharaVecPair *pair)
+{
+	wpVec4InitB(reinterpret_cast<WpVec4 *>(pair->m_vecA));
+	wpVec4InitB(reinterpret_cast<WpVec4 *>(pair->m_vecB));
+	wpVec4Init(reinterpret_cast<WpVec4 *>(pair->m_vecC));
+	wpVec4InitC(reinterpret_cast<WpVec4 *>(pair->m_vecA));
+	wpVec4InitC(reinterpret_cast<WpVec4 *>(pair->m_vecB));
+	pair->m_flags[0] = 0;
+	pair->m_flags[1] = 0;
+	pair->m_mode = 0;
+	return pair;
+}
+
+extern void wpCharaPosePrepare(void *ctrl, void *poseOut, int flag);
+extern void wpCharaAnimEval(void *channel, void *pose, void *poseOut);
+extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,
+				    void *dst, unsigned int count);
+
+struct WpMotChannelHeader {
+	uint32_t m_flags;
+	float m_duration;
+};
+
+struct WpMotPoseRef {
+	uint8_t m_head[0x3C];
+	unsigned int m_count;
+	uint8_t m_data[4];
+};
+
+__attribute__((noinline)) int wpCharaMotUpdate(void *object, float dt)
+{
+	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
+	if (ctrl->m_channel == NULL || ctrl->m_active == 0)
+		return 0;
+	float step = dt;
+	if (step <= 0.0f)
+		step = ctrl->m_fallbackDt;
+	float delta = step * ctrl->m_rate;
+	if (ctrl->m_reverse != 0) {
+		float nextTime = ctrl->m_time - delta;
+		ctrl->m_time = nextTime;
+		if (nextTime < 0.0f) {
+			ctrl->m_time = 0.0f;
+			ctrl->m_limit = 0.0f;
+			ctrl->m_active = 0;
+			ctrl->m_reverse = 0;
+			return 1;
+		}
+		if (ctrl->m_limit > 0.0f && nextTime <= ctrl->m_limit)
+			ctrl->m_active = 0;
+	} else {
+		float nextTime = ctrl->m_time + delta;
+		ctrl->m_time = nextTime;
+		if (ctrl->m_limit > 0.0f && nextTime >= ctrl->m_limit)
+			ctrl->m_active = 0;
+	}
+
+	wpCharaSubBegin(ctrl, 1);
+	unsigned int poseHandle[6];
+	wpCharaPosePrepare(ctrl, poseHandle, 0);
+	WpMotChannelHeader *channel = static_cast<WpMotChannelHeader *>(ctrl->m_channel);
+	float wrappedTime = fmodf(ctrl->m_time, channel->m_duration);
+	if (ctrl->m_reverse != 0) {
+		if (ctrl->m_time <= 0.0f) {
+			ctrl->m_time = 0.0f;
+			ctrl->m_channel = NULL;
+			ctrl->m_limit = 0.0f;
+			ctrl->m_active = 0;
+			ctrl->m_reverse = 0;
+		}
+	} else {
+		if (wrappedTime < ctrl->m_prevTime) {
+			if (ctrl->m_repeatCount != 0) {
+				--ctrl->m_repeatCount;
+				if (ctrl->m_repeatCount == 0) {
+					wrappedTime = channel->m_duration;
+					ctrl->m_channel = NULL;
+					ctrl->m_active = 0;
+				}
+			}
+		}
+		ctrl->m_prevTime = wrappedTime;
+	}
+
+	WpMotPoseRef *pose = static_cast<WpMotPoseRef *>(ctrl->m_motionData);
+	wpCharaAnimEval(channel, pose, poseHandle);
+	wpCharaEvalSkinMatrices(ctrl->m_blendBuffer, poseHandle[0], ctrl->m_matrix,
+				pose->m_data, pose->m_count);
+	wpCharaSubEnd(ctrl, 1);
+	return 1;
+}
+
+int wpCharaMotPlayByName(void *object, const char *name, int repeatCount, int startFrame)
+{
+	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
+	for (unsigned int i = 0; i < ctrl->m_nameCount; ++i) {
+		if (strcmp(ctrl->m_names[i], name) == 0) {
+			float savedDt = ctrl->m_fallbackDt;
+			ctrl->m_channel = ctrl->m_dataPtrs[i];
+			float startTime = 0.0f;
+			if (startFrame >= 0)
+				startTime = savedDt * static_cast<float>(startFrame);
+			ctrl->m_time = startTime;
+			ctrl->m_repeatCount = repeatCount;
+			ctrl->m_prevTime = 0.0f;
+			ctrl->m_limit = 0.0f;
+			ctrl->m_active = 1;
+			ctrl->m_fallbackDt = 0.0f;
+			wpCharaMotUpdate(ctrl, 0.0f);
+			ctrl->m_fallbackDt = savedDt;
+			return 1;
+		}
+	}
+	wpHeapLog("0", "d:/sce_prj/psp2/wp/prog/app/motctrl/src/motctrl.cpp", 317,
+		  "can't find motion. name:%s\n", name);
+	return 0;
+}
+
+int wpCharaMotPlayById(void *object, unsigned int id, int repeatCount)
+{
+	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
+	if (id < ctrl->m_nameCount && ctrl->m_names[id][0] != '\0') {
+		float savedDt = ctrl->m_fallbackDt;
+		ctrl->m_channel = ctrl->m_dataPtrs[id];
+		ctrl->m_time = 0.0f;
+		ctrl->m_repeatCount = repeatCount;
+		ctrl->m_prevTime = 0.0f;
+		ctrl->m_limit = 0.0f;
+		ctrl->m_active = 1;
+		ctrl->m_fallbackDt = 0.0f;
+		wpCharaMotUpdate(ctrl, 0.0f);
+		ctrl->m_fallbackDt = savedDt;
+		return 1;
+	}
+	wpHeapLog("0", "d:/sce_prj/psp2/wp/prog/app/motctrl/src/motctrl.cpp", 341,
+		  "can't find motion. id:%d\n", id);
+	return 0;
+}
+
+int wpCharaMotApplyFrame(void *object, unsigned int frame)
+{
+	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
+	ctrl->m_active = 1;
+	ctrl->m_reverse = 0;
+	ctrl->m_prevTime = 0.0f;
+	ctrl->m_time = static_cast<float>(frame) * (1.0f / 60.0f);
+	wpCharaMotUpdate(ctrl, 0.0f);
+	ctrl->m_active = 0;
+	return 1;
+}
