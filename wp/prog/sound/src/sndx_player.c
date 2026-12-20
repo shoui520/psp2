@@ -21,8 +21,13 @@ extern int sndxVoiceCmd(void *voiceState, unsigned int cmd);
 extern int sndxVoiceSetParam(void *voiceState, unsigned int paramId, int value);
 extern int sndxVoiceClearDirty(void *voiceState);
 extern int sndxVoiceGetParam(void *voiceState, unsigned int paramId);
-extern int sndxPlayerControlCallback(void *node, const void *arg, unsigned int flags);
-extern int sndxPlayerPostUpdate(void *node, float scale);
+extern void sndxVoiceMergeState(void *dstVoice, const void *srcVoice);
+extern int sndxVoiceClampParam(unsigned int paramType, int value);
+extern float sndxCalcSine(float phase);
+extern float sndxCalcGainScale(int dbValue);
+extern int sndxRandInt(void);
+typedef struct SndxPlayerNode SndxPlayerNode;
+extern int sndxPlayerPostUpdate(SndxPlayerNode *node, float scale);
 
 typedef struct SndxListNode {
 	struct SndxListNode *m_next;
@@ -52,7 +57,9 @@ typedef struct SndxPlayerFaderNode {
 	unsigned int m_paramType;
 	int m_curValue;
 	int m_targetValue;
-	int m_data[3];
+	float m_elapsed;
+	float m_duration;
+	float m_invDuration;
 } SndxPlayerFaderNode;
 
 typedef struct SndxPlayerDriver {
@@ -241,7 +248,8 @@ typedef struct SndxPlayerNodeVtbl {
 	int (*m_onInit)(struct SndxPlayerNode *node, const void *param);
 	void (*m_onTerm)(struct SndxPlayerNode *node);
 	int (*m_onSetParam)(struct SndxPlayerNode *node, unsigned int paramType, int value);
-	unsigned int m_mid[2];
+	int (*m_onGetParam)(struct SndxPlayerNode *node, unsigned int paramType);
+	void (*m_onEvalVoice)(struct SndxPlayerNode *node, void *outVoice, unsigned int prevChanId);
 	void (*m_onUpdate)(struct SndxPlayerNode *node, float scale);
 	void (*m_onRender)(struct SndxPlayerNode *node, unsigned int flag);
 } SndxPlayerNodeVtbl;
@@ -254,7 +262,7 @@ typedef struct SndxPlayerExtSlot {
 	unsigned short m_valC;
 	unsigned short m_valD;
 	unsigned short m_valE;
-	unsigned int m_data;
+	float m_phase;
 } SndxPlayerExtSlot;
 
 typedef struct SndxPlayerNode {
@@ -296,6 +304,8 @@ typedef struct SndxPlayerNodeReq {
 typedef struct SndxPlayerInstanceHead {
 	unsigned char m_header[0x7C];
 	SndxPlayerNodeLink m_rootChildren;
+	unsigned char m_instanceState[0x80];
+	unsigned int m_voiceState[4];
 } SndxPlayerInstanceHead;
 
 typedef struct SndxPlayerControlArg {
@@ -437,7 +447,7 @@ int sndxPlayerNodeSetParam(SndxPlayerNode *node, unsigned int paramType, int val
 			slot->m_valC = 4096u;
 			slot->m_valD = 1000u;
 			slot->m_valE = 0;
-			slot->m_data = 0;
+			slot->m_phase = 0.0f;
 			node->m_extMask |= bit;
 		}
 		if (paramType <= 0x1003u)
@@ -659,6 +669,355 @@ int sndxPlayerLogWarn(int err, const char *file, int line, const char *fmt, ...)
 		sndxLogOutput(0, 2, err, file, line, fmt, ap);
 	va_end(ap);
 	return err;
+}
+
+static inline int sndxPlayerNodeGetParam(SndxPlayerNode *node, unsigned int paramType)
+{
+	if (paramType < 0x2Du)
+		return sndxVoiceGetParam(node->m_voiceState, paramType);
+	if (paramType >= 0x1000u && paramType <= 0x1017u) {
+		unsigned int slotIdx = paramType & 3u;
+		SndxPlayerExtSlot *slot = &node->m_extSlots[slotIdx];
+		if ((node->m_extMask & (1u << slotIdx)) == 0) {
+			slot->m_modeA = 0;
+			slot->m_modeB = 0;
+			slot->m_valA = 0;
+			slot->m_valB = 0;
+			slot->m_valC = 4096u;
+			slot->m_valD = 1000u;
+			slot->m_valE = 0;
+			slot->m_phase = 0.0f;
+		}
+		if (paramType <= 0x1003u)
+			return slot->m_modeA;
+		if (paramType <= 0x1007u)
+			return slot->m_modeB;
+		if (paramType <= 0x100Bu)
+			return slot->m_valA;
+		if (paramType <= 0x100Fu)
+			return slot->m_valB;
+		if (paramType <= 0x1013u)
+			return slot->m_valC;
+		return slot->m_valD;
+	}
+	if (node->m_vtbl->m_onGetParam != NULL)
+		return node->m_vtbl->m_onGetParam(node, paramType);
+	return 0;
+}
+
+static inline int sndxPlayerNodeClampParam(unsigned int paramType, int value)
+{
+	if (paramType < 0x1000u || paramType > 0x1017u)
+		return sndxVoiceClampParam(paramType, value);
+	if (paramType >= 0x1008u && paramType <= 0x100Bu) {
+		if (value < -16384)
+			return -16384;
+		if (value > 0x4000)
+			return 0x4000;
+		return value;
+	}
+	if (paramType >= 0x100Cu && paramType <= 0x1013u) {
+		if (value < 0)
+			return 0;
+		if (value > 0x4000)
+			return 0x4000;
+		return value;
+	}
+	if (paramType >= 0x1014u)
+		return (value > 1) ? value : 1;
+	return value;
+}
+
+__attribute__((always_inline))
+static inline int sndxPlayerSetParamFadeImpl(SndxPlayerNode *node, unsigned int paramType,
+				      int value, float fadeTime, unsigned int flags)
+{
+	SndxPlayerFaderNode *fader = (SndxPlayerFaderNode *)node->m_faders.m_prev->m_owner;
+	int curValue;
+	int targetValue;
+
+	while (fader != NULL) {
+		if (fader->m_paramType == paramType) {
+			sndxPlayerFaderFree(fader);
+			break;
+		}
+		fader = (SndxPlayerFaderNode *)fader->m_prev->m_self;
+	}
+
+	curValue = sndxPlayerNodeGetParam(node, paramType);
+	targetValue = ((flags & 1u) != 0) ? (curValue + value) : value;
+	targetValue = sndxPlayerNodeClampParam(paramType, targetValue);
+
+	if (curValue == targetValue)
+		return 0;
+
+	if (fadeTime > 0.0f) {
+		SndxPlayerState *state = s_sndxPlayerState;
+		SndxPlayerFaderNode *newFader =
+			(SndxPlayerFaderNode *)((SndxPlayerNodeLink *)state->m_faderFreeList.m_prev)->m_owner;
+		if (newFader != NULL) {
+			if (newFader->m_next != newFader) {
+				newFader->m_next->m_prev = newFader->m_prev;
+				newFader->m_prev->m_next = newFader->m_next;
+				newFader->m_prev = newFader;
+				newFader->m_next = newFader;
+			}
+			newFader->m_owner = node;
+			newFader->m_paramType = paramType;
+			newFader->m_curValue = curValue;
+			newFader->m_targetValue = targetValue;
+			newFader->m_elapsed = 0.0f;
+			newFader->m_duration = fadeTime;
+			newFader->m_invDuration = 1.0f / fadeTime;
+			newFader->m_next = (SndxPlayerFaderNode *)node->m_faders.m_next;
+			newFader->m_prev = (SndxPlayerFaderNode *)&node->m_faders;
+			node->m_faders.m_next->m_prev = (SndxPlayerNodeLink *)newFader;
+			node->m_faders.m_next = (SndxPlayerNodeLink *)newFader;
+			++state->m_faderFreeCount;
+			return 0;
+		}
+		sndxPlayerNodeSetParam(node, paramType, targetValue);
+		return sndxPlayerLogWarn(-4, "c:/projects/sndx_systems/source/sndx/sndx_player.c",
+					 1187, "Empty fader count (%d,%f,%d,%X)\n",
+					 paramType, (double)fadeTime, value, flags);
+	}
+
+	sndxPlayerNodeSetParam(node, paramType, targetValue);
+	return 0;
+}
+
+/* 0x81090e0e */
+int sndxPlayerSetParamFade(SndxPlayerNode *node, unsigned int paramType,
+			   int value, float fadeTime, unsigned int flags)
+{
+	return sndxPlayerSetParamFadeImpl(node, paramType, value, fadeTime, flags);
+}
+
+/* 0x810918a4 */
+int sndxPlayerControlCallback(SndxPlayerNode *node, const SndxPlayerControlArg *arg,
+			      unsigned int flags)
+{
+	return sndxPlayerSetParamFadeImpl(node, arg->m_paramType, arg->m_value,
+					  arg->m_fadeTime, flags);
+}
+
+/* 0x81091188 */
+float sndxPlayerEvalLfo(SndxPlayerNode *node, unsigned int slotIdx,
+			unsigned char unipolar, unsigned int visitedMask)
+{
+	SndxPlayerExtSlot *slot = &node->m_extSlots[slotIdx];
+	unsigned int nextMask = visitedMask | (1u << slotIdx);
+	float phase = slot->m_phase + (float)slot->m_valA * 0.00006103515625f;
+	float depth = (float)slot->m_valB * 0.00006103515625f;
+	unsigned int targetPhaseMod = slotIdx + 0x100Cu;
+	unsigned int targetDepthMod = slotIdx + 0x1008u;
+	float wrapped;
+	float wave = 0.0f;
+	unsigned int i;
+
+	for (i = 0; i < 4u; ++i) {
+		if (i != slotIdx && (nextMask & (1u << i)) == 0 &&
+		    (node->m_extMask & (1u << i)) != 0) {
+			unsigned char mode = node->m_extSlots[i].m_modeA;
+			if (mode == (unsigned char)targetPhaseMod) {
+				depth *= sndxPlayerEvalLfo(node, i, 1u, nextMask);
+			} else if (mode == (unsigned char)targetDepthMod) {
+				phase += sndxPlayerEvalLfo(node, i, 0u, nextMask);
+			}
+		}
+	}
+
+	if (unipolar != 0)
+		phase += 0.5f;
+	wrapped = phase - (float)(int)phase;
+	if (phase < 0.0f)
+		wrapped += 1.0f;
+
+	switch (slot->m_modeB) {
+	case 0:
+		wave = sndxCalcSine(wrapped);
+		break;
+	case 1:
+		wave = (wrapped < 0.5f) ? (wrapped * 2.0f) : (wrapped * 2.0f - 1.0f);
+		break;
+	case 2:
+		wave = (wrapped < 0.5f) ? (wrapped * -2.0f) : (1.0f - wrapped * 2.0f);
+		break;
+	case 3:
+		if (wrapped < 0.25f)
+			wave = wrapped * 4.0f;
+		else if (wrapped < 0.75f)
+			wave = 2.0f - wrapped * 4.0f;
+		else
+			wave = wrapped * 4.0f - 4.0f;
+		break;
+	case 4:
+		wave = (wrapped < 0.5f) ? 1.0f : -1.0f;
+		break;
+	case 5:
+		wave = (float)slot->m_valE * 0.00006103515625f;
+		break;
+	default:
+		wave = 0.0f;
+		break;
+	}
+
+	wave *= depth;
+	if (unipolar != 0)
+		wave = (1.0f - depth * 0.5f) + wave;
+	return wave;
+}
+
+/* 0x81091392 */
+int sndxPlayerPostUpdate(SndxPlayerNode *node, float scale)
+{
+	float dt = scale * ((float)sndxVoiceGetParam(node->m_voiceState, 14u) * 0.000244140625f);
+	SndxPlayerFaderNode *fader = (SndxPlayerFaderNode *)node->m_faders.m_prev->m_owner;
+	unsigned int i;
+	SndxPlayerNode *child;
+
+	while (fader != NULL) {
+		float nextTime = fader->m_elapsed + dt;
+		int delta = fader->m_targetValue - fader->m_curValue;
+		SndxPlayerFaderNode *next;
+
+		if (nextTime >= fader->m_duration)
+			nextTime = fader->m_duration;
+		fader->m_elapsed = nextTime;
+		sndxPlayerNodeSetParam(node, fader->m_paramType,
+				       (int)((float)fader->m_curValue +
+					     ((float)delta * nextTime) * fader->m_invDuration));
+		next = (SndxPlayerFaderNode *)fader->m_prev->m_self;
+		if (fader->m_duration <= fader->m_elapsed)
+			sndxPlayerFaderFree(fader);
+		fader = next;
+	}
+
+	if (node->m_extMask != 0) {
+		for (i = 0; i < 4u; ++i) {
+			SndxPlayerExtSlot *slot = &node->m_extSlots[i];
+			if ((node->m_extMask & (1u << i)) != 0 && slot->m_valB != 0) {
+				float rateScale = dt * ((float)slot->m_valC * 0.000244140625f);
+				float step = rateScale * (1000.0f / (float)slot->m_valD);
+				unsigned int j;
+				for (j = 0; j < 4u; ++j) {
+					if (j != i && (node->m_extMask & (1u << j)) != 0) {
+						unsigned char mode = node->m_extSlots[j].m_modeA;
+						if (mode == (unsigned char)(i + 0x1010u) ||
+						    mode == (unsigned char)(i + 0x1014u)) {
+							float mod = sndxPlayerEvalLfo(node, j, 0u, 0u);
+							step *= sndxCalcGainScale((int)(mod * 3072.0f));
+						}
+					}
+				}
+				slot->m_phase += step;
+				if (slot->m_phase >= 1.0f) {
+					if (slot->m_modeB == 5u)
+						slot->m_valE = (unsigned short)(sndxRandInt() & 0x3FFFu);
+					slot->m_phase = slot->m_phase - (float)(int)slot->m_phase;
+					if (slot->m_phase < 0.0f)
+						slot->m_phase += 1.0f;
+				}
+			}
+		}
+	}
+
+	child = sndxNodeFromLink(node->m_children.m_prev);
+	while (child != NULL) {
+		SndxPlayerNode *next = sndxNodeFromLink(child->m_sibling.m_prev);
+		sndxPlayerPostUpdate(child, dt);
+		child = next;
+	}
+	return 0;
+}
+
+/* 0x81091666 */
+int sndxPlayerEvalVoiceHierarchy(SndxPlayerNode *node, void *outVoice)
+{
+	SndxPlayerNode *cur = node;
+	unsigned int prevChanId = 0xFFFFFFFFu;
+	SndxPlayerInstanceHead *inst;
+
+	sndxVoiceInit(outVoice);
+	while (cur != NULL) {
+		sndxVoiceMergeState(outVoice, cur->m_voiceState);
+		if (cur->m_extMask != 0) {
+			unsigned int i;
+			for (i = 0; i < 4u; ++i) {
+				if ((cur->m_extMask & (1u << i)) != 0) {
+					unsigned char paramId = cur->m_extSlots[i].m_modeA;
+					float baseVal = (float)sndxVoiceGetParam(outVoice, paramId);
+					float result;
+					switch (paramId) {
+					case 3:
+					case 4:
+					case 5:
+					case 6:
+					case 0xF:
+					case 0x10:
+					case 0x1D:
+					case 0x1E:
+					case 0x1F:
+					case 0x20:
+					case 0x21:
+					case 0x22:
+					case 0x23:
+					case 0x24:
+					case 0x29:
+					case 0x2A:
+					case 0x2B:
+					case 0x2C:
+						result = sndxPlayerEvalLfo(cur, i, 1u, 0u) * baseVal;
+						sndxVoiceSetParam(outVoice, paramId,
+								  sndxVoiceClampParam(paramId, (int)result));
+						break;
+					case 7:
+						result = baseVal + sndxPlayerEvalLfo(cur, i, 0u, 0u) * 4096.0f;
+						sndxVoiceSetParam(outVoice, paramId,
+								  sndxVoiceClampParam(paramId, (int)result));
+						break;
+					case 8:
+						result = baseVal + sndxPlayerEvalLfo(cur, i, 0u, 0u) * 16384.0f;
+						sndxVoiceSetParam(outVoice, paramId,
+								  sndxVoiceClampParam(paramId, (int)result));
+						break;
+					case 9:
+					case 0xE:
+					case 0x19:
+					case 0x1A:
+					case 0x1B:
+					case 0x1C: {
+						float mod = sndxPlayerEvalLfo(cur, i, 0u, 0u);
+						result = sndxCalcGainScale((int)(mod * 3072.0f)) * baseVal;
+						sndxVoiceSetParam(outVoice, paramId,
+								  sndxVoiceClampParam(paramId, (int)result));
+						break;
+					}
+					case 0xD: {
+						int panBase = sndxVoiceGetParam(outVoice, 10u);
+						float mod = sndxPlayerEvalLfo(cur, i, 0u, 0u);
+						int panRange = sndxVoiceGetParam(
+							cur->m_voiceState, (mod < 0.0f) ? 11u : 12u);
+						sndxVoiceSetParam(outVoice, 10u,
+								  panBase + (int)(mod * (float)panRange));
+						break;
+					}
+					default:
+						break;
+					}
+				}
+			}
+		}
+		if (cur->m_vtbl->m_onEvalVoice != NULL)
+			cur->m_vtbl->m_onEvalVoice(cur, outVoice, prevChanId);
+		prevChanId = cur->m_channelId;
+		cur = cur->m_parent;
+	}
+
+	inst = (SndxPlayerInstanceHead *)node->m_instance;
+	if (inst != NULL)
+		sndxVoiceMergeState(outVoice, inst->m_voiceState);
+	return 0;
 }
 
 /* 0x810910d8 */
