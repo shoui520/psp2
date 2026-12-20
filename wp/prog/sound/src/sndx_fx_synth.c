@@ -15,9 +15,12 @@ extern void sndxSasSetStage(void *stage, void *params);
 extern int sndxSynthTermSub(void *sub, int *outMem, int *outSize);
 extern float sndxCalcDbToLinear(float db, float minDb);
 extern float sndxCalcLogFast(float x);
+extern float sndxSasSinf(float x);
+extern float sndxSasCosf(float x);
+extern float sndxSasSqrtf(float x);
 extern void sndxEqProcess(void);
 int sndxGainProcess(void *dspObj, void *execArg);
-extern void sndxCompProcess(void);
+int sndxCompProcess(void *dspObj, void *execArg);
 extern void sndxDelayProcess(void);
 int sndxChorusProcess(void *dspObj, void *execArg);
 int sndxDistProcess(void *dspObj, void *execArg);
@@ -654,7 +657,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 
 extern void sndxEqProcess(void);
 int sndxGainProcess(void *dspObj, void *execArg);
-extern void sndxCompProcess(void);
+int sndxCompProcess(void *dspObj, void *execArg);
 extern void sndxDelayProcess(void);
 int sndxChorusProcess(void *dspObj, void *execArg);
 int sndxDistProcess(void *dspObj, void *execArg);
@@ -3145,7 +3148,7 @@ int sndxReverbApplyComb4(uint32_t numSamples, const int16_t *coeffs, int16_t *st
 	return inPrev2;
 }
 
-extern void sndxEqUpdateBand(void *ctx, void *bandCfg, void *bandOut);
+void sndxEqUpdateBand(const uint32_t *sampleRatePtr, const float *bandCfg, int16_t *outCoeffs);
 
 typedef struct SndxEqBandCfg {
 	uint32_t m_enabled;
@@ -3470,4 +3473,361 @@ int sndxLimiterSetParam(SndxLimiterState *lim, unsigned int paramId)
 int sndxAt9DummyReset(void)
 {
 	return 0;
+}
+
+static inline int16_t sndxClampFloatToS16(float val)
+{
+	if (val < -32768.0f)
+		val = -32768.0f;
+	else if (val > 32767.0f)
+		val = 32767.0f;
+	return (int16_t)(int32_t)val;
+}
+
+/* 0x810aa8c8 */
+int sndxReverbCalcShelfCoeffs(int shelfType, int16_t *outCoeffs,
+			      float normFreq, float resonance, float gainLin)
+{
+	if (normFreq < 0.0005f)
+		normFreq = 0.0005f;
+	else if (normFreq > 0.4995f)
+		normFreq = 0.4995f;
+
+	float invRes = 1.0f - resonance;
+	if (invRes <= 0.0001f)
+		invRes = 0.0001f;
+	float qFactor = 0.5f / invRes;
+
+	float omega = normFreq * 6.2831855f;
+	float sinW = sndxSasSinf(omega);
+	float cosW = sndxSasCosf(omega);
+
+	float clampedGain = (gainLin > 0.0001f) ? gainLin : 0.0001f;
+	float ampSqrt = sndxSasSqrtf(clampedGain);
+	float alpha = (sndxSasSqrtf(ampSqrt) / qFactor) * sinW;
+
+	float ampMinus = ampSqrt - 1.0f;
+	float ampPlus = ampSqrt + 1.0f;
+	float tMinusCos = ampMinus * cosW;
+	float tPlusCos = ampPlus * cosW;
+
+	float loA0 = (ampPlus - tMinusCos) + alpha;
+	float loA2 = (ampPlus - tMinusCos) - alpha;
+	float hiA0 = (ampPlus + tMinusCos) + alpha;
+	float hiA2 = (ampPlus + tMinusCos) - alpha;
+	float loB1 = ampMinus - tPlusCos;
+	float hiB1 = ampMinus + tPlusCos;
+
+	float coeffB0Num;
+	float coeffB1Num;
+	float coeffB2Num;
+	float coeffA0Den;
+	float coeffA1Num;
+	float coeffA2Num;
+	float signB1;
+	float signA1;
+
+	if (shelfType == 1) {
+		coeffB0Num = hiA0;
+		coeffB1Num = loB1;
+		coeffB2Num = hiA2;
+		coeffA0Den = loA0;
+		coeffA1Num = hiB1;
+		coeffA2Num = loA2;
+		signB1 = -2.0f;
+		signA1 = 2.0f;
+	} else {
+		coeffB0Num = loA0;
+		coeffB1Num = hiB1;
+		coeffB2Num = loA2;
+		coeffA0Den = hiA0;
+		coeffA1Num = loB1;
+		coeffA2Num = hiA2;
+		signB1 = 2.0f;
+		signA1 = -2.0f;
+	}
+
+	float invA0 = 1.0f / coeffA0Den;
+	outCoeffs[0] = sndxClampFloatToS16((invA0 * (ampSqrt * coeffB0Num)) * 4096.0f);
+	outCoeffs[1] = sndxClampFloatToS16((invA0 * ((ampSqrt * signB1) * coeffB1Num)) * 4096.0f);
+	outCoeffs[2] = sndxClampFloatToS16((invA0 * (ampSqrt * coeffB2Num)) * 4096.0f);
+	outCoeffs[3] = sndxClampFloatToS16(-(invA0 * (coeffA1Num * signA1)) * 4096.0f);
+	outCoeffs[4] = sndxClampFloatToS16(-(invA0 * coeffA2Num) * 4096.0f);
+	return (int)outCoeffs[4];
+}
+
+/* 0x810ac774 */
+void sndxEqUpdateBand(const uint32_t *sampleRatePtr, const float *bandCfg, int16_t *outCoeffs)
+{
+	float normFreq = bandCfg[1] / (float)(*sampleRatePtr);
+	if (normFreq < 0.005f)
+		normFreq = 0.005f;
+	else if (normFreq > 0.4995f)
+		normFreq = 0.4995f;
+
+	float invRes = 1.0f - bandCfg[2];
+	if (invRes <= 0.0001f)
+		invRes = 0.0001f;
+	float qFactor = 0.5f / invRes;
+
+	float gainDb = bandCfg[3];
+	if (gainDb < -96.0f)
+		gainDb = -96.0f;
+	else if (gainDb > 18.0f)
+		gainDb = 18.0f;
+	float gainLin = sndxCalcDbToLinear(gainDb, -96.0f);
+	if (gainLin <= 0.0001f)
+		gainLin = 0.0001f;
+	float ampSqrt = sndxSasSqrtf(gainLin);
+
+	float omega = normFreq * 6.2831855f;
+	float sinW = sndxSasSinf(omega);
+	float cosW = sndxSasCosf(omega);
+	float alpha = sinW / (qFactor * 2.0f);
+
+	int filterType = *(const int *)bandCfg;
+	float shelfBeta = 0.0f;
+	if (filterType == 6 || filterType == 7 || filterType == 8)
+		shelfBeta = sndxSasSqrtf(ampSqrt) / qFactor;
+
+	float numB0 = 1.0f;
+	float numB1 = 0.0f;
+	float numB2 = 0.0f;
+	float denA0 = 1.0f;
+	float denA1 = 0.0f;
+	float denA2 = 0.0f;
+
+	switch (filterType) {
+	case 1:
+		denA1 = cosW * -2.0f;
+		numB1 = 1.0f - cosW;
+		denA0 = alpha + 1.0f;
+		denA2 = 1.0f - alpha;
+		numB0 = numB1 * 0.5f;
+		numB2 = numB1 * 0.5f;
+		break;
+	case 2: {
+		float tmp = cosW + 1.0f;
+		denA1 = cosW * -2.0f;
+		denA0 = alpha + 1.0f;
+		denA2 = 1.0f - alpha;
+		numB0 = tmp * 0.5f;
+		numB1 = -tmp;
+		numB2 = tmp * 0.5f;
+		break;
+	}
+	case 3:
+		numB0 = 1.0f;
+		numB2 = 1.0f;
+		numB1 = cosW * -2.0f;
+		denA1 = cosW * -2.0f;
+		denA0 = alpha + 1.0f;
+		denA2 = 1.0f - alpha;
+		break;
+	case 4:
+		denA1 = cosW * -2.0f;
+		numB1 = 0.0f;
+		numB0 = sinW * 0.5f;
+		numB2 = sinW * -0.5f;
+		denA0 = alpha + 1.0f;
+		denA2 = 1.0f - alpha;
+		break;
+	case 5:
+		numB0 = alpha;
+		numB1 = 0.0f;
+		numB2 = -alpha;
+		denA1 = cosW * -2.0f;
+		denA0 = alpha + 1.0f;
+		denA2 = 1.0f - alpha;
+		break;
+	case 6: {
+		float ampMinus = ampSqrt - 1.0f;
+		float ampPlus = ampSqrt + 1.0f;
+		float tMinusCos = ampMinus * cosW;
+		float tPlusCos = ampPlus * cosW;
+		float lhs = ampPlus - tMinusCos;
+		float rhs = ampPlus + tMinusCos;
+		float mid = shelfBeta * sinW;
+		denA0 = rhs + mid;
+		denA2 = rhs - mid;
+		numB1 = (ampSqrt * 2.0f) * (ampMinus - tPlusCos);
+		denA1 = (ampMinus + tPlusCos) * -2.0f;
+		numB0 = ampSqrt * (lhs + mid);
+		numB2 = ampSqrt * (lhs - mid);
+		break;
+	}
+	case 7: {
+		float ampMinus = ampSqrt - 1.0f;
+		float ampPlus = ampSqrt + 1.0f;
+		float tMinusCos = ampMinus * cosW;
+		float tPlusCos = ampPlus * cosW;
+		float lhs = ampPlus + tMinusCos;
+		float rhs = ampPlus - tMinusCos;
+		float mid = shelfBeta * sinW;
+		denA0 = rhs + mid;
+		denA2 = rhs - mid;
+		numB1 = (ampSqrt * -2.0f) * (ampMinus + tPlusCos);
+		denA1 = (ampMinus - tPlusCos) * 2.0f;
+		numB0 = ampSqrt * (lhs + mid);
+		numB2 = ampSqrt * (lhs - mid);
+		break;
+	}
+	case 8: {
+		float mulA = alpha * ampSqrt;
+		float divA = alpha / ampSqrt;
+		denA1 = cosW * -2.0f;
+		numB1 = cosW * -2.0f;
+		numB0 = mulA + 1.0f;
+		numB2 = 1.0f - mulA;
+		denA0 = divA + 1.0f;
+		denA2 = 1.0f - divA;
+		break;
+	}
+	default:
+		break;
+	}
+
+	float invA0 = 1.0f / denA0;
+	outCoeffs[0] = sndxClampFloatToS16((invA0 * numB0) * 1024.0f);
+	outCoeffs[1] = sndxClampFloatToS16((invA0 * numB1) * 1024.0f);
+	outCoeffs[2] = sndxClampFloatToS16((invA0 * numB2) * 1024.0f);
+	outCoeffs[3] = sndxClampFloatToS16(-(invA0 * denA1) * 1024.0f);
+	outCoeffs[4] = sndxClampFloatToS16(-(invA0 * denA2) * 1024.0f);
+}
+
+typedef struct SndxCompExecParam {
+	uint8_t m_inputBus;
+	uint8_t m_busAlign;
+	uint16_t m_sendMask;
+	const uint8_t *m_sendBus;
+	const uint16_t *m_sendGain;
+	uint32_t m_paramMeta;
+	int32_t m_attackCoeff;
+	int32_t m_releaseCoeff;
+	uint16_t m_threshold;
+	uint16_t m_ratioQ14;
+	uint16_t m_makeupQ14;
+	uint16_t m_rmsMode;
+} SndxCompExecParam;
+
+typedef struct SndxCompExecHist {
+	uint8_t m_initialized;
+	uint8_t m_initAlign[3];
+	uint16_t *m_prevGain;
+	uint32_t m_histMeta;
+	int32_t m_envGainQ24;
+} SndxCompExecHist;
+
+/* 0x810ae13c */
+int sndxCompProcess(void *dspObj, void *execArg)
+{
+	SndxFxDspCommon *dsp = (SndxFxDspCommon *)dspObj;
+	SndxFxExecArg *arg = (SndxFxExecArg *)execArg;
+	const SndxCompExecParam *param = (const SndxCompExecParam *)arg->m_param;
+	SndxCompExecHist *hist = (SndxCompExecHist *)arg->m_hist;
+
+	if (param->m_inputBus >= dsp->m_numBuses)
+		return 0;
+	int32_t **srcBus = &dsp->m_busPtrs[param->m_inputBus * dsp->m_numCh];
+	if (srcBus[0] == NULL)
+		return 0;
+
+	uint32_t numSamples = dsp->m_numSamples;
+	uint8_t numCh = dsp->m_numCh;
+	uint32_t makeup = param->m_makeupQ14;
+	uint32_t pos = 0;
+
+	while (pos < numSamples) {
+		uint32_t chunk = numSamples - pos;
+		if (chunk > 32u)
+			chunk = 32u;
+
+		int32_t level = 0;
+		if (param->m_rmsMode != 0u) {
+			float chunkF = (float)chunk;
+			for (uint32_t ch = 0; ch < numCh; ++ch) {
+				int32_t *buf = srcBus[ch] + pos;
+				int64_t sumSq = 0;
+				for (uint32_t i = 0; i < chunk; ++i) {
+					int64_t samp = buf[i];
+					sumSq += (samp * samp) >> 5;
+				}
+				float rms = sndxSasSqrtf(((float)sumSq * 32.0f) / chunkF);
+				if ((int32_t)rms > level)
+					level = (int32_t)rms;
+			}
+		} else {
+			int32_t minVal = 0;
+			int32_t maxVal = 0;
+			for (uint32_t ch = 0; ch < numCh; ++ch) {
+				int32_t *buf = srcBus[ch] + pos;
+				for (uint32_t i = 0; i < chunk; ++i) {
+					int32_t samp = buf[i];
+					if (samp < minVal) minVal = samp;
+					if (samp > maxVal) maxVal = samp;
+				}
+			}
+			level = (-minVal >= maxVal) ? -minVal : maxVal;
+		}
+
+		int32_t envGain = hist->m_envGainQ24;
+		int32_t targetGain = 0x1000000;
+		int32_t thresh = param->m_threshold;
+		if (thresh < level) {
+			int32_t over = thresh + (((int32_t)param->m_ratioQ14 * (level - thresh)) >> 14);
+			targetGain = (int32_t)(((int64_t)over << 24) / level);
+		}
+		int32_t coeff = (envGain <= targetGain) ? param->m_releaseCoeff : param->m_attackCoeff;
+
+		for (uint32_t ch = 0; ch < numCh; ++ch) {
+			int32_t *buf = srcBus[ch] + pos;
+			envGain = hist->m_envGainQ24;
+			for (uint32_t i = 0; i < chunk; ++i) {
+				envGain += (int32_t)(((int64_t)coeff * (int64_t)(targetGain - envGain)) >> 30);
+				int64_t scaled = ((int64_t)buf[i] * (int64_t)envGain) >> 24;
+				buf[i] = (int32_t)((scaled * (int64_t)makeup) >> 14);
+			}
+		}
+		hist->m_envGainQ24 = envGain;
+		pos += chunk;
+	}
+	sndxFxMixSends(dsp, (const SndxFxExecParam *)param, (SndxFxSendHistory *)hist, srcBus);
+	return 0;
+}
+
+typedef struct SndxAt9SoftClipState {
+	uint32_t m_header[12];
+	int16_t m_drive;
+	int16_t m_level;
+} SndxAt9SoftClipState;
+
+/* 0x810b3f78 */
+int32_t sndxAt9SoftClip(const SndxFxDspCommon *dsp, const SndxAt9SoftClipState *state,
+			void *unused, int16_t *samples)
+{
+	(void)unused;
+	uint32_t count = dsp->m_numSamples;
+	int32_t drive = state->m_drive;
+	int32_t level = state->m_level;
+	int32_t last = 0;
+
+	while (count != 0u) {
+		int32_t driven = (samples[0] * drive) >> 10;
+		int32_t absDriven = (driven < 0) ? -driven : driven;
+		int32_t shaped;
+		if (absDriven < 10922) {
+			shaped = driven * 2;
+		} else if (absDriven < 21845) {
+			int32_t term = 65536 - 3 * absDriven;
+			shaped = 98304 - ((5461 * ((term * term) >> 16)) >> 14);
+			if (driven < 0)
+				shaped = -shaped;
+		} else {
+			shaped = (driven < 0) ? -32768 : 32767;
+		}
+		last = sndxFxSaturate16((level * shaped) >> 12);
+		*samples++ = (int16_t)last;
+		--count;
+	}
+	return last;
 }
