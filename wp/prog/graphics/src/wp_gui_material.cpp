@@ -4983,7 +4983,7 @@ extern "C" float floorf(float x);
 extern "C" float fmaxf(float x, float y);
 extern void wpGuiEmitterSpawnOne(uint8_t *emitter);
 extern void wpGuiAnimPlayerDestroy(void *anim);
-extern void wpGuiAnimPlayerStep(void *anim, int frame, float blend, int flag);
+extern int wpGuiAnimPlayerStep(void *anim, int frame, void *owner);
 
 /* 0x811354a0 */
 __attribute__((noinline))
@@ -5294,7 +5294,7 @@ void wpGuiParticleUpdateTransform(uint8_t *particle)
 		float time = *reinterpret_cast<const float *>(particle + 0x318);
 		*reinterpret_cast<float *>(particle + 0x31C) = time;
 		int frame = *reinterpret_cast<const int *>(particle + 0x374);
-		wpGuiAnimPlayerStep(anim, frame, time, 1);
+		wpGuiAnimPlayerStep(anim, frame, particle);
 	}
 }
 
@@ -5455,7 +5455,7 @@ void wpGuiParticleUpdateMatrix(uint8_t *particle)
 		float time = *reinterpret_cast<const float *>(particle + 0x318);
 		*reinterpret_cast<float *>(particle + 0x31C) = time;
 		int frame = *reinterpret_cast<const int *>(particle + 0x374);
-		wpGuiAnimPlayerStep(anim, frame, time, 1);
+		wpGuiAnimPlayerStep(anim, frame, particle);
 	}
 }
 
@@ -5686,7 +5686,7 @@ void wpGuiEmitterSpawnOne(uint8_t *emitter)
 			wpGuiAnimTrackInit(reinterpret_cast<WpGuiAnimTrackSlot *>(raw), pt, NULL, animDesc);
 			anim = raw;
 		}
-		wpGuiAnimPlayerStep(anim, 0, 0.0f, 0);
+		wpGuiAnimPlayerStep(anim, 0, pt);
 	} else {
 		*reinterpret_cast<void **>(pt + 0x380) = NULL;
 	}
@@ -6690,4 +6690,279 @@ void *wpGuiDvsCreate(void *mem, void *data, void *texMgrCtx, const char *gxtDir)
 	bxVFontPanelLinkBucketB(panel);
 	wpGuiPanelBuildBindCounts(panel);
 	return panel;
+}
+
+/* 0x8113a1a2 */
+__attribute__((noinline))
+void wpGuiFrustumBuildOrtho(WpGuiFrustum *frustum)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector4 fov = frustum->m_fovScale;
+	frustum->m_localPt[0] = fov;
+	frustum->m_localPt[1] = mulPerElem(fov, Vector4(-1.0f, 1.0f, 1.0f, 1.0f));
+	frustum->m_localPt[2] = mulPerElem(fov, Vector4(1.0f, -1.0f, 1.0f, 1.0f));
+	frustum->m_localPt[3] = mulPerElem(fov, Vector4(-1.0f, -1.0f, 1.0f, 1.0f));
+
+	frustum->m_localDir[0] = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+	frustum->m_localDir[1] = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+	frustum->m_localDir[2] = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+	frustum->m_localDir[3] = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+
+	frustum->m_localNrm[0] = Vector4(-1.0f, 0.0f, 0.0f, 0.0f);
+	frustum->m_localNrm[1] = Vector4(1.0f, 0.0f, 0.0f, 0.0f);
+	frustum->m_localNrm[2] = Vector4(0.0f, -1.0f, 0.0f, 0.0f);
+	frustum->m_localNrm[3] = Vector4(0.0f, 1.0f, 0.0f, 0.0f);
+}
+
+/* 0x8113a2d8 */
+__attribute__((noinline))
+void wpGuiFrustumLoadMatrix(uint8_t *light, const void *worldMat, float aspect)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	WpGuiFrustum *frustum = *reinterpret_cast<WpGuiFrustum *const *>(light + 0x114);
+	if (frustum == NULL)
+		return;
+	memcpy(&frustum->m_world, worldMat, sizeof(Matrix4));
+	const uint8_t *node = *reinterpret_cast<const uint8_t *const *>(light + 0x100);
+	float rangeMin = *reinterpret_cast<const float *>(node + 0x330);
+	float fovTan = *reinterpret_cast<const float *>(light + 0x104);
+	float halfH = rangeMin * fovTan;
+	frustum->m_fovScale = Vector4(aspect * halfH, halfH, -rangeMin, 0.0f);
+
+	uint16_t camFlags = *reinterpret_cast<const uint16_t *>(node + 0x374);
+	if ((camFlags & 1u) != 0u)
+		wpGuiFrustumBuildOrtho(frustum);
+	else
+		wpGuiFrustumBuildLocal(frustum);
+	wpGuiFrustumUpdatePlanes(frustum);
+}
+
+/* 0x811296f4 */
+__attribute__((noinline))
+void wpGuiRenderLayerPrepareLight(void *lightPtr, void *nodePtr, void *targetPtr)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	uint8_t *light = static_cast<uint8_t *>(lightPtr);
+	uint8_t *node = static_cast<uint8_t *>(nodePtr);
+	uint8_t *target = static_cast<uint8_t *>(targetPtr);
+
+	float targetAspect = 1.0f;
+	if (target != NULL) {
+		uint32_t targetW = *reinterpret_cast<const uint32_t *>(target + 0x10);
+		uint32_t targetH = *reinterpret_cast<const uint32_t *>(target + 0x14);
+		targetAspect = static_cast<float>(targetW) / static_cast<float>(targetH);
+	}
+
+	float fov = *reinterpret_cast<const float *>(node + 0x33C);
+	float zoom = *reinterpret_cast<const float *>(node + 0x358);
+	*reinterpret_cast<uint8_t **>(light + 0x100) = node;
+	float tanHalf = tanf((fov * zoom) * 0.5f);
+	*reinterpret_cast<float *>(light + 0x104) = tanHalf;
+
+	float invAspect = 1.0f / targetAspect;
+	float nearZ = *reinterpret_cast<const float *>(node + 0x32C);
+	float farZ = *reinterpret_cast<const float *>(node + 0x330);
+	uint16_t camFlags = *reinterpret_cast<const uint16_t *>(node + 0x374);
+
+	if ((camFlags & 1u) != 0u) {
+		float orthoScale = *reinterpret_cast<const float *>(node + 0x340);
+		float halfH = orthoScale * tanHalf;
+		float halfW = invAspect * halfH;
+		float left = -halfW;
+		float right = halfW;
+		if ((camFlags & 0x10u) != 0u) {
+			left = halfW;
+			right = -halfW;
+		}
+		Matrix4 orthoProj = Matrix4::orthographic(left, right, -halfH, halfH, nearZ, farZ);
+		*reinterpret_cast<Matrix4 *>(light + 0x40) = orthoProj;
+	} else {
+		float fovY = atanf(tanHalf * invAspect) * 2.0f;
+		Matrix4 perspProj = Matrix4::perspective(fovY, targetAspect, nearZ, farZ);
+		*reinterpret_cast<Matrix4 *>(light + 0x40) = perspProj;
+	}
+
+	const Matrix4 *nodeWorld = reinterpret_cast<const Matrix4 *>(node + 0x08);
+	if (zoom >= 1.0f) {
+		Matrix4 viewMat = inverse(*nodeWorld);
+		*reinterpret_cast<Matrix4 *>(light + 0x00) = viewMat;
+		wpGuiFrustumLoadMatrix(light, nodeWorld, invAspect);
+	} else {
+		float yaw = atanf(tanf(fov * 0.5f) * *reinterpret_cast<const float *>(node + 0x348));
+		float pitch = atanf(tanf(fov * 0.5f) * invAspect * *reinterpret_cast<const float *>(node + 0x34C));
+		Matrix4 offsetRot = Matrix4::rotationY(yaw) * Matrix4::rotationX(pitch);
+		Matrix4 worldMat = (*nodeWorld) * offsetRot;
+		Matrix4 viewMat = inverse(worldMat);
+		*reinterpret_cast<Matrix4 *>(light + 0x00) = viewMat;
+		wpGuiFrustumLoadMatrix(light, &worldMat, invAspect);
+	}
+
+	Matrix4 prevVP = *reinterpret_cast<const Matrix4 *>(light + 0x80);
+	*reinterpret_cast<Matrix4 *>(light + 0xC0) = prevVP;
+	Matrix4 projMat = *reinterpret_cast<const Matrix4 *>(light + 0x40);
+	Matrix4 viewMat = *reinterpret_cast<const Matrix4 *>(light + 0x00);
+	*reinterpret_cast<Matrix4 *>(light + 0x80) = projMat * viewMat;
+}
+
+/* 0x81130e80 */
+__attribute__((noinline))
+void wpGuiMorphPackBuffers(uint8_t *morphDesc, const float32x4_t *positions,
+			   const float32x4_t *normals, float scale)
+{
+	*reinterpret_cast<float *>(morphDesc + 0x0C) = scale;
+	uint32_t count = *reinterpret_cast<const uint32_t *>(morphDesc + 0x3C);
+	float invScale = 1.0f / scale;
+	int16_t *dstPos = *reinterpret_cast<int16_t **>(morphDesc + 0x40);
+	for (uint32_t i = 0; i < count; ++i) {
+		float32x4_t pScaled = vmulq_n_f32(positions[i], invScale);
+		dstPos[0] = static_cast<int16_t>(static_cast<int>(vgetq_lane_f32(pScaled, 0)));
+		dstPos[1] = static_cast<int16_t>(static_cast<int>(vgetq_lane_f32(pScaled, 1)));
+		dstPos[2] = static_cast<int16_t>(static_cast<int>(vgetq_lane_f32(pScaled, 2)));
+		dstPos += 3;
+	}
+
+	int8_t *dstNrm = *reinterpret_cast<int8_t **>(morphDesc + 0x44);
+	if (dstNrm != NULL) {
+		for (uint32_t i = 0; i < count; ++i) {
+			float32x4_t nScaled = vmulq_n_f32(normals[i], 127.0f);
+			dstNrm[0] = static_cast<int8_t>(static_cast<int>(vgetq_lane_f32(nScaled, 0)));
+			dstNrm[1] = static_cast<int8_t>(static_cast<int>(vgetq_lane_f32(nScaled, 1)));
+			dstNrm[2] = static_cast<int8_t>(static_cast<int>(vgetq_lane_f32(nScaled, 2)));
+			dstNrm += 3;
+		}
+	}
+}
+
+static inline float32x4_t wpGuiNormalizeVec3(float32x4_t v)
+{
+	float vx = vgetq_lane_f32(v, 0);
+	float vy = vgetq_lane_f32(v, 1);
+	float vz = vgetq_lane_f32(v, 2);
+	float lenSq = vx * vx + vy * vy + vz * vz;
+	float32x4_t d = vdupq_n_f32(lenSq);
+	float32x4_t est = vrsqrteq_f32(d);
+	est = vmulq_f32(est, vrsqrtsq_f32(vmulq_f32(est, est), d));
+	est = vmulq_f32(est, vrsqrtsq_f32(vmulq_f32(est, est), d));
+	return vmulq_f32(v, est);
+}
+
+/* 0x811327d8 */
+__attribute__((noinline))
+void wpGuiAnimSubmitTrack(void *ownerPtr, void *trackPtr)
+{
+	uint8_t *owner = static_cast<uint8_t *>(ownerPtr);
+	uint8_t *track = static_cast<uint8_t *>(trackPtr);
+	if (track[0x84] == 0u)
+		return;
+	track[0x84] = 0u;
+
+	uint8_t *node = *reinterpret_cast<uint8_t *const *>(track + 0x04);
+	uint8_t *trackDesc = *reinterpret_cast<uint8_t *const *>(track + 0x08);
+	const float *weights = *reinterpret_cast<const float *const *>(track + 0x80);
+	uint8_t *morph = *reinterpret_cast<uint8_t *const *>(node + 0x414);
+	int count = *reinterpret_cast<const int *>(morph + 0x3C);
+	int hasNormals = *reinterpret_cast<const int *>(morph + 0x18);
+	const int16_t *vertMap = *reinterpret_cast<const int16_t *const *>(morph + 0x4C);
+	const int16_t *basePos = *reinterpret_cast<const int16_t *const *>(morph + 0x10);
+	float baseScale = *reinterpret_cast<const float *>(morph + 0x14);
+	int16_t chanCount = *reinterpret_cast<const int16_t *>(trackDesc + 0xC8);
+	const uint8_t *chanBase = *reinterpret_cast<const uint8_t *const *>(trackDesc + 0x04);
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(owner + 0x170);
+	uint16_t shapeSlot = *reinterpret_cast<const uint16_t *>(node + 0x410);
+	float maxCoord = 1.0f;
+
+	float32x4_t *posAccum = static_cast<float32x4_t *>(
+		__builtin_alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u));
+	float32x4_t *nrmAccum = hasNormals
+		? static_cast<float32x4_t *>(
+			__builtin_alloca((static_cast<size_t>(count) * sizeof(float32x4_t) + 7u) & ~7u))
+		: NULL;
+
+	for (int i = 0; i < count; ++i) {
+		const int16_t *bp = basePos + vertMap[i] * 3;
+		float32x4_t pv = {
+			static_cast<float>(bp[0]),
+			static_cast<float>(bp[1]),
+			static_cast<float>(bp[2]),
+			0.0f
+		};
+		posAccum[i] = vmulq_n_f32(pv, baseScale);
+		if (hasNormals)
+			nrmAccum[i] = vdupq_n_f32(0.0f);
+	}
+
+	float totalWeight = 0.0f;
+	for (int c = 0; c < chanCount; ++c) {
+		const uint8_t *ch = chanBase + c * 12;
+		if (ch[10] != 16u)
+			continue;
+		float w = weights[c * 2];
+		if (w == 0.0f)
+			continue;
+		totalWeight += w;
+		int16_t targetIdx = *reinterpret_cast<const int16_t *>(ch + 6);
+		const uint8_t *targetNode = nodes[targetIdx];
+		const uint8_t *shapeBase = *reinterpret_cast<const uint8_t *const *>(targetNode + 0x418);
+		const uint8_t *shape = shapeBase + shapeSlot * 112u;
+		const int16_t *deltaPos = *reinterpret_cast<const int16_t *const *>(shape + 0x08);
+		float deltaScale = *reinterpret_cast<const float *>(shape + 0x0C);
+		const int8_t *deltaNrm = *reinterpret_cast<const int8_t *const *>(shape + 0x18);
+
+		for (int i = 0; i < count; ++i) {
+			int16_t vi = vertMap[i];
+			const int16_t *dp = deltaPos + vi * 3;
+			float32x4_t dv = {
+				static_cast<float>(dp[0]),
+				static_cast<float>(dp[1]),
+				static_cast<float>(dp[2]),
+				0.0f
+			};
+			posAccum[i] = vmlaq_n_f32(
+				posAccum[i], vmulq_n_f32(dv, deltaScale), w);
+			if (hasNormals) {
+				const int8_t *dn = deltaNrm + vi * 3;
+				float32x4_t nv = {
+					static_cast<float>(dn[0]),
+					static_cast<float>(dn[1]),
+					static_cast<float>(dn[2]),
+					0.0f
+				};
+				nrmAccum[i] = vmlaq_n_f32(
+					nrmAccum[i],
+					vmulq_n_f32(nv, 1.0f / 127.0f), w);
+			}
+		}
+	}
+
+	if (hasNormals) {
+		float baseWeight = 1.0f - totalWeight;
+		const int8_t *baseNrm = *reinterpret_cast<const int8_t *const *>(morph + 0x1C);
+		for (int i = 0; i < count; ++i) {
+			float32x4_t n = nrmAccum[i];
+			if (baseWeight > 0.0f) {
+				const int8_t *bn = baseNrm + vertMap[i] * 3;
+				float32x4_t bv = {
+					static_cast<float>(bn[0]),
+					static_cast<float>(bn[1]),
+					static_cast<float>(bn[2]),
+					0.0f
+				};
+				n = vmlaq_n_f32(n, vmulq_n_f32(bv, 1.0f / 127.0f), baseWeight);
+			}
+			nrmAccum[i] = wpGuiNormalizeVec3(n);
+		}
+	}
+
+	wpGuiMorphPackBuffers(morph, posAccum, nrmAccum, maxCoord);
+	WpGuiVertexCopyStream *streamA = *reinterpret_cast<WpGuiVertexCopyStream *const *>(morph + 0x68);
+	const int16_t *indices = *reinterpret_cast<const int16_t *const *>(morph + 0x48);
+	const int16_t *packedPos = *reinterpret_cast<const int16_t *const *>(morph + 0x40);
+	wpGuiCopyIndexedInt16x3(streamA, packedPos, indices);
+	WpGuiVertexCopyStream *streamB = *reinterpret_cast<WpGuiVertexCopyStream *const *>(morph + 0x6C);
+	if (streamB != NULL)
+		wpGuiCopyIndexedInt16x3(streamB, packedPos, indices);
+	if (hasNormals) {
+		const int8_t *packedNrm = *reinterpret_cast<const int8_t *const *>(morph + 0x44);
+		wpGuiCopyIndexedSnorm8x3(streamA, packedNrm, indices);
+	}
 }
