@@ -1009,10 +1009,12 @@ struct WpGuiTextureRes {
 	void *m_handle;
 	uint8_t m_borrowed;
 	void *m_resource;
+	int m_refCount;
 
 	~WpGuiTextureRes();
 };
 
+__attribute__((noinline))
 WpGuiTextureRes::~WpGuiTextureRes()
 {
 	if (m_borrowed != 0) {
@@ -1312,7 +1314,7 @@ extern void wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher)
 extern void wpBpmInitArchives();
 extern void *wpGuiAllocGfxObj(size_t size);
 extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int count);
-extern WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
+WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
 void wpGuiInitEvents();
 void wpGuiInitResources();
 extern void wpGuiInitTextures();
@@ -4788,4 +4790,119 @@ void wpGuiOverlayCancelText(void *textObjPtr)
 	g_guiAudioEngine->play("S_close", g_sndClose, 1.0f);
 	queue->m_active = 0;
 	queue->m_timer = 240.0f;
+}
+
+/* 0x8106947e */
+void wpGuiResourceReleasePanel(WpGuiResource *resPtr)
+{
+	WpGuiTextureRes *res = reinterpret_cast<WpGuiTextureRes *>(resPtr);
+	if (res->m_borrowed != 0) {
+		res->~WpGuiTextureRes();
+		g_guiAllocator->deallocate(res);
+		return;
+	}
+	WpGuiPanelResMap::iterator it = g_guiPanelResMap->find(reinterpret_cast<const WpGuiResKey &>(res->m_owner));
+	if (--res->m_refCount == 0) {
+		g_guiPanelResMap->erase(it);
+		res->~WpGuiTextureRes();
+		g_guiAllocator->deallocate(res);
+	}
+}
+
+struct WpGuiNodeCbFields {
+	uint8_t m_head[0x224];
+	void *m_cbUser;
+	int m_cbSlot;
+};
+
+/* 0x811327cc */
+int wpSceneNodeSetCallback(WpGuiNode *nodePtr, int slot, void *cb)
+{
+	WpGuiNodeCbFields *node = reinterpret_cast<WpGuiNodeCbFields *>(nodePtr);
+	node->m_cbUser = cb;
+	node->m_cbSlot = slot;
+	return 0;
+}
+
+struct WpGuiNodeDetachFields {
+	uint8_t m_head[0x120];
+	int16_t m_childCount;
+	uint16_t m_align;
+	uint8_t m_mid[0x170 - 0x124];
+	WpGuiNode **m_children;
+};
+
+extern void wpGuiNodeSetParent(WpGuiNode *child, WpGuiNode *parent);
+
+/* 0x81131de2 */
+void wpSceneNodeDetach(WpGuiNode *nodePtr)
+{
+	WpGuiNodeDetachFields *node = reinterpret_cast<WpGuiNodeDetachFields *>(nodePtr);
+	for (int i = 0; i < node->m_childCount; ++i)
+		wpGuiNodeSetParent(node->m_children[i], NULL);
+}
+
+struct WpGuiLayerBase {
+	virtual ~WpGuiLayerBase() {}
+	static void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
+};
+
+struct WpGuiLayerListNode : public WpGuiLayerBase {
+	WpGuiLayerListNode *m_prev;
+	WpGuiLayerListNode *m_next;
+};
+
+struct WpGuiLayerSubList : public WpGuiLayerBase {
+	WpGuiLayerBase m_nodeBase;
+	WpGuiLayerListNode *m_head;
+	WpGuiLayerListNode *m_tail;
+	uint32_t m_count;
+
+	WpGuiLayerSubList() : m_head(NULL), m_tail(NULL), m_count(0) {}
+
+	virtual ~WpGuiLayerSubList()
+	{
+		WpGuiLayerListNode *cur = m_tail;
+		while (cur != NULL) {
+			WpGuiLayerListNode *next = cur->m_next;
+			delete cur;
+			cur = next;
+		}
+		m_head = NULL;
+		m_tail = NULL;
+	}
+};
+
+struct WpGuiRenderLayer : public WpGuiLayerBase {
+	uint8_t m_body[0x80 - 0x04];
+	uint32_t m_activeFlag;
+	uint32_t m_renderState;
+	WpGuiLayerSubList m_listA;
+	WpGuiLayerSubList m_listB;
+	void *m_table;
+	uint32_t m_countB4;
+	uint32_t m_countB8;
+
+	WpGuiRenderLayer()
+		: m_activeFlag(0)
+		, m_table(NULL)
+		, m_countB4(0)
+		, m_countB8(0)
+	{
+		m_table = bxVFontPoolAlloc(0x410u, g_guiLibAllocator);
+		memset(m_table, 0, 0x410u);
+	}
+
+	__attribute__((noinline))
+	virtual ~WpGuiRenderLayer()
+	{
+		if (m_table != NULL)
+			g_guiLibAllocator->deallocate(m_table);
+	}
+};
+
+/* 0x81136104 */
+WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem)
+{
+	return reinterpret_cast<WpGuiAllocatorBase *>(new (mem) WpGuiRenderLayer());
 }

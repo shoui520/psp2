@@ -1,4 +1,5 @@
 #include "wp_gui_panel.h"
+#include "wp_gui_material.h"
 
 extern void *g_guiSceneContext;
 
@@ -7,7 +8,6 @@ extern void wpGuiResourceReleasePanel(WpGuiResource *res);
 extern WpGuiResource *wpGuiResourceFindAnim(const char *name);
 extern void wpGuiResourceReleaseAnim(WpGuiResource *res);
 
-extern void *wpSceneAlloc(size_t size);
 extern void wpSceneFree(void *ctx, void *ptr);
 extern WpGuiNode *wpSceneNodeCreate(void *mem, void *parent, WpGuiNode *src, int flag);
 extern void wpSceneNodeSetCallback(WpGuiNode *node, int slot, void *cb);
@@ -46,7 +46,7 @@ int WpGuiPanel::load(const char *name, void *parent, int flag)
 	if (m_resource == NULL)
 		return -1;
 
-	void *mem = wpSceneAlloc(0x230);
+	void *mem = wpGuiAllocGfxObj(0x230);
 	WpGuiNode *node = NULL;
 	if (mem != NULL)
 		node = wpSceneNodeCreate(mem, parent, m_resource->m_data, 0);
@@ -67,7 +67,7 @@ int WpGuiPanel::loadFromData(WpGuiNode *data, void *parent)
 	if (res == NULL)
 		return -1;
 
-	void *mem = wpSceneAlloc(0x230);
+	void *mem = wpGuiAllocGfxObj(0x230);
 	WpGuiNode *node = NULL;
 	if (mem != NULL)
 		node = wpSceneNodeCreate(mem, parent, m_resource->m_data, 0);
@@ -109,7 +109,7 @@ int WpGuiAnim::load(const char *name, WpGuiPanel *panel)
 	if (m_resource == NULL)
 		return -1;
 
-	void *mem = wpSceneAlloc(0x40);
+	void *mem = wpGuiAllocGfxObj(0x40);
 	WpGuiAnimPlayer *player = NULL;
 	if (mem != NULL)
 		player = wpSceneAnimCreate(mem, panel->m_node, m_resource->m_data);
