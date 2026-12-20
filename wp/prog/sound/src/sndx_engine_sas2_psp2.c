@@ -157,10 +157,11 @@ extern void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, 
 extern void sndxSasUnregisterLog(void *logFn);
 extern int sndxEngineWarnLog(int err, const char *file, int line, const char *fmt, ...);
 extern void sndxSasRegisterLog(void *logFn);
+extern int sndxSasSendCommand(void *rack, unsigned int cmdId);
 extern void *sndxVoicePoolCreate(SndxArena *arena, int kind, unsigned int elemSize,
 				 unsigned int count, void *releaseFn);
-extern void sndxDecoderSlotRelease(void *slot);
-extern void sndxVoiceSlotRelease(void *slot);
+void sndxDecoderSlotRelease(void *slotPtr, int reason);
+void sndxVoiceSlotRelease(void *slotPtr, int reason);
 void sndxEngineInfoLog(const char *fmt, ...);
 void sndxEngineLogPrint(int level, int err, const char *msg);
 
@@ -676,5 +677,37 @@ void sndxEngineLogPrint(int level, int err, const char *msg)
 		sndxEngineWarnLog(-1, SNDX_ENGINE_SOURCE_FILE, 332, "as(%X):%s", err, msg);
 	} else if (level == 2) {
 		sndxEngineInfoLog("as: %s", msg);
+	}
+}
+
+void sndxDecoderSlotRelease(void *slotPtr, int reason)
+{
+	SndxEngineVoice *slot = (SndxEngineVoice *)slotPtr;
+
+	if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+		const SndxVoiceOwner *owner = (const SndxVoiceOwner *)slot->m_owner;
+		int ownerId = sndxInstanceGetOwnerId(owner->m_ownerKey);
+		sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+			      "$%x,$%p,%d:VOICE_FREE_DECODER %d\n",
+			      ownerId, owner->m_ownerTag, slot->m_id, reason);
+	}
+}
+
+void sndxVoiceSlotRelease(void *slotPtr, int reason)
+{
+	SndxEngineVoice *slot = (SndxEngineVoice *)slotPtr;
+	int err;
+
+	err = sndxSasSendCommand((void *)(uintptr_t)g_sndxEngineCtx->m_inputRack,
+				 0x10030000u | (unsigned int)slot->m_id);
+	if (err < 0)
+		sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 311,
+				   "Failed to set stop evnet (%X)\n", err);
+	if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+		const SndxVoiceOwner *owner = (const SndxVoiceOwner *)slot->m_owner;
+		int ownerId = sndxInstanceGetOwnerId(owner->m_ownerKey);
+		sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+			      "$%x,$%p,%d:VOICE_FREE_CHANNEL %d\n",
+			      ownerId, owner->m_ownerTag, slot->m_id, reason);
 	}
 }

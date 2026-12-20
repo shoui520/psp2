@@ -67,6 +67,23 @@ typedef void (*SndxSasLogCallback)(int channel, int err, const char *msg);
 
 static SndxSasLogCallback g_sndxSasLogCallbacks[4];
 
+int sndxSasRegisterLog(void *logFn)
+{
+	int i;
+
+	for (i = 0; i < 4; i++) {
+		unsigned int got;
+		do {
+			got = __ldrex((unsigned int *)&g_sndxSasLogCallbacks[i]);
+		} while (got == 0u &&
+			 __strex((unsigned int)(uintptr_t)logFn,
+				 (unsigned int *)&g_sndxSasLogCallbacks[i]) != 0);
+		if (got == 0u)
+			return 0;
+	}
+	return -2;
+}
+
 int sndxSasUnregisterLog(void *logFn)
 {
 	int i;
