@@ -1,5 +1,6 @@
 #include "wp_gui_font_pool.h"
 
+#include <arm_neon.h>
 #include <font/libpvf.h>
 #include <map>
 #include <set>
@@ -8,6 +9,7 @@
 #include <string.h>
 #include <ult.h>
 #include <vector>
+#include <vectormath.h>
 #include <wchar.h>
 
 extern void *wpFontEngineInit(void *mem, const void *params);
@@ -425,6 +427,7 @@ public:
 	virtual void refresh(const uint16_t *str, const uint16_t *end, int *outW, int *outH);
 
 	void rasterize();
+	void upload();
 	void finalize();
 
 	BxVFont *m_font;
@@ -446,7 +449,6 @@ extern BxVFontFace *bxVFontPvfFaceInit(void *mem, int index, ScePvf_t_fontId fon
 extern BxVFontFace *bxVFontBmpFaceInit(void *mem, int index, void *texture, const void *glyphs);
 extern BxVFontText *bxVFontTextInit(void *mem, void *font);
 extern void bxVFontTextRasterize(BxVFontText *text);
-extern void bxVFontTextUpload(BxVFontText *text);
 extern void bxVFontTextFinalize(BxVFontText *text);
 
 int bxVFontThreadEntry(SceSize args, void *argp);
@@ -662,7 +664,7 @@ void BxVFont::update()
 			++it;
 			break;
 		case 1:
-			bxVFontTextUpload(text);
+			text->upload();
 			++it;
 			break;
 		case 2:
@@ -1002,6 +1004,167 @@ void BxVFontText::finalize()
 		}
 		++p;
 	}
+}
+
+struct BxVFontCharNode {
+	uint8_t m_data[0x230];
+	sce::Vectormath::Simd::Aos::Vector4 m_pos;
+	uint8_t m_mid[0x58];
+	uint16_t m_order;
+	uint16_t m_pad;
+	uint16_t m_flags;
+};
+
+extern void *g_guiDefaultAlloc;
+extern int g_bxVFontTextCounter;
+extern void *bxVFontPoolAlloc(size_t size, void *pool);
+extern void *bxVFontRootNodeInit(void *mem);
+extern void bxVFontNodeSetName(void *node, const char *name);
+extern void bxVFontNodeSetScale(void *node, float scale);
+extern BxVFontCharNode *bxVFontCharNodeInit(
+	void *mem, void *mat, void *allMats, int offset,
+	sce::Vectormath::Simd::Aos::Vector4 topLeft,
+	sce::Vectormath::Simd::Aos::Vector4 bottomRight,
+	sce::Vectormath::Simd::Aos::Vector4 uvTopLeft,
+	sce::Vectormath::Simd::Aos::Vector4 uvBottomRight);
+extern void *bxVFontPanelInit(void *mem, const char *name, int faceCount,
+			      void *mats, int nodeCount, void **nodes,
+			      int flags, int extra);
+
+static inline int32x2_t bxVFontLoadS16Dup(const int16_t *p)
+{
+	return vshr_n_s32(vreinterpret_s32_s16(vld1_dup_s16(p)), 16);
+}
+
+static inline int32x2_t bxVFontLoadS8Dup(const int8_t *p)
+{
+	return vshr_n_s32(vreinterpret_s32_s8(vld1_dup_s8(p)), 24);
+}
+
+__attribute__((noinline)) void BxVFontText::upload()
+{
+	using sce::Vectormath::Simd::Aos::Vector4;
+
+	m_nodes = static_cast<void **>(
+		bxVFontPoolAlloc(static_cast<size_t>((m_len + 2) * 4), g_guiDefaultAlloc));
+	memset(m_nodes, 0, static_cast<size_t>((m_len + 2) * 4));
+
+	void *rootMem = bxVFontAllocTex(0x328u);
+	void *root = (rootMem != NULL) ? bxVFontRootNodeInit(rootMem) : NULL;
+	bxVFontNodeSetName(root, "FontRoot");
+	bxVFontNodeSetScale(root, 1.0f);
+	m_nodes[0] = root;
+
+	const uint16_t *p = m_str;
+	const BxVFontPvfGlyphEntry **glyphPtr = m_glyphs;
+	const int16_t *lineHeightPtr = m_lineHeights;
+	int32x2_t negFirstH = vsub_s32(vdup_n_s32(0), bxVFontLoadS16Dup(lineHeightPtr));
+	++lineHeightPtr;
+	float32x2_t zeroF = vdup_n_f32(0.0f);
+	float32x2_t firstY = vreinterpret_f32_s64(
+		vsri_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(negFirstH)),
+			   vreinterpret_s64_f32(zeroF), 32));
+	Vector4 lineOrigin(vcombine_f32(firstY, zeroF));
+	Vector4 cursor = lineOrigin;
+	int nodeIndex = 1;
+
+	while (*p != 0) {
+		uint16_t ch = *p++;
+		if (ch >= 0x20u) {
+			const BxVFontPvfGlyphEntry *glyph = *glyphPtr++;
+			if (glyph != NULL) {
+				unsigned int faceIdx = static_cast<unsigned int>(glyph->m_faceIndex);
+				BxVFontFace *face = NULL;
+				if (faceIdx < m_font->m_faces.size())
+					face = m_font->m_faces[faceIdx];
+
+				int32x2_t gw = vadd_s32(
+					bxVFontLoadS8Dup(reinterpret_cast<const int8_t *>(&glyph->m_width)),
+					vdup_n_s32(2));
+				int32x2_t gh = vadd_s32(
+					bxVFontLoadS8Dup(reinterpret_cast<const int8_t *>(&glyph->m_height)),
+					vdup_n_s32(2));
+				int32x2_t gbx = vsub_s32(bxVFontLoadS8Dup(&glyph->m_bearingX), vdup_n_s32(1));
+				int32x2_t gby = vadd_s32(bxVFontLoadS8Dup(&glyph->m_bearingY), vdup_n_s32(1));
+				int32x2_t gu = bxVFontLoadS16Dup(&glyph->m_u);
+				int32x2_t gv = bxVFontLoadS16Dup(&glyph->m_v);
+				float32x2_t invW = vld1_dup_f32(&face->m_invTexW);
+				float32x2_t invH = vld1_dup_f32(&face->m_invTexH);
+				float32x2_t oneF = vdup_n_f32(1.0f);
+
+				float32x2_t p0xy = vreinterpret_f32_s64(
+					vsli_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(gbx)),
+						   vreinterpret_s64_f32(vcvt_f32_s32(gby)), 32));
+				float32x2_t p0zw = vreinterpret_f32_s64(
+					vsri_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(gby)),
+						   vreinterpret_s64_f32(zeroF), 32));
+				Vector4 topLeft(vcombine_f32(p0xy, p0zw));
+
+				float32x2_t szxy = vreinterpret_f32_s64(
+					vsli_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(gw)),
+						   vreinterpret_s64_f32(vcvt_f32_s32(vsub_s32(vdup_n_s32(0), gh))), 32));
+				float32x2_t szzw = vreinterpret_f32_s64(
+					vsri_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(vsub_s32(vdup_n_s32(0), gh))),
+						   vreinterpret_s64_f32(zeroF), 32));
+				Vector4 bottomRight = topLeft + Vector4(vcombine_f32(szxy, szzw));
+
+				float32x2_t u0f = vmul_f32(vcvt_f32_s32(gu), invW);
+				float32x2_t v0f = vmul_f32(vcvt_f32_s32(gv), invH);
+				Vector4 uvTopLeft(vcombine_f32(
+					vreinterpret_f32_s64(vsli_n_s64(vreinterpret_s64_f32(u0f), vreinterpret_s64_f32(v0f), 32)),
+					oneF));
+
+				float32x2_t u1f = vmul_f32(vcvt_f32_s32(vadd_s32(gw, gu)), invW);
+				float32x2_t v1f = vmul_f32(vcvt_f32_s32(vadd_s32(gh, gv)), invH);
+				Vector4 uvBottomRight(vcombine_f32(
+					vreinterpret_f32_s64(vsli_n_s64(vreinterpret_s64_f32(u1f), vreinterpret_s64_f32(v1f), 32)),
+					oneF));
+
+				void *nodeMem = bxVFontAllocTex(0x498u);
+				BxVFontCharNode *node = NULL;
+				if (nodeMem != NULL)
+					node = bxVFontCharNodeInit(
+						nodeMem,
+						m_materials + faceIdx * 136,
+						m_materials,
+						static_cast<int>(faceIdx * 8),
+						topLeft, bottomRight, uvTopLeft, uvBottomRight);
+
+				char *name = m_strings.format("C%03x", nodeIndex);
+				bxVFontNodeSetName(node, name);
+				uint64x2_t maskW = vcombine_u64(vdup_n_u64(0xFFFFFFFFULL), vdup_n_u64(0ULL));
+				node->m_pos = Vector4(vbslq_f32(vreinterpretq_u32_u64(maskW), cursor.get128(), node->m_pos.get128()));
+				node->m_flags |= 1u;
+				node->m_order = 0;
+				m_nodes[nodeIndex++] = node;
+
+				float32x2_t advF = vcvt_f32_s32(bxVFontLoadS8Dup(&glyph->m_advanceX));
+				float32x2_t advX = vreinterpret_f32_s64(
+					vsri_n_s64(vreinterpret_s64_f32(zeroF), vreinterpret_s64_f32(advF), 32));
+				cursor = Vector4(vaddq_f32(cursor.get128(), vcombine_f32(advX, zeroF)));
+			}
+		} else if (ch == '\n') {
+			int32x2_t nextH = vsub_s32(
+				vdup_n_s32(0),
+				vadd_s32(bxVFontLoadS16Dup(lineHeightPtr), vdup_n_s32(4)));
+			++lineHeightPtr;
+			float32x2_t stepY = vreinterpret_f32_s64(
+				vsri_n_s64(vreinterpret_s64_f32(vcvt_f32_s32(nextH)),
+					   vreinterpret_s64_f32(zeroF), 32));
+			lineOrigin = Vector4(vaddq_f32(lineOrigin.get128(), vcombine_f32(stepY, zeroF)));
+			cursor = lineOrigin;
+		}
+	}
+
+	int serial = g_bxVFontTextCounter++;
+	char *panelName = m_strings.format("Tx%08x", serial);
+	void *panelMem = bxVFontAllocTex(0x230u);
+	void *panel = NULL;
+	if (panelMem != NULL)
+		panel = bxVFontPanelInit(panelMem, panelName, m_faceCount, m_materials,
+					 nodeIndex, m_nodes, 0, 0);
+	m_panel = panel;
+	m_state = 2;
 }
 
 BxVFontPvfFace::~BxVFontPvfFace()

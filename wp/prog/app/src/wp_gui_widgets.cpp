@@ -1727,16 +1727,34 @@ extern void wpCharaSavedataSaveGlobal(uint8_t flag);
 extern int wpGuiFaceExec(WpGuiApp *app);
 extern void wpGuiOverlaySetScale(void *overlay, int scale);
 
+struct WpGuiOverlayPanel {
+	uint8_t m_data[0x1C];
+	WpGuiNode *m_node;
+};
+
+struct WpGuiOverlayTextState {
+	uint8_t m_data[0x20];
+	int m_cursor;
+};
+
 struct WpGuiOverlayInner {
 	uint8_t m_data[0xB30];
 	int m_captureState;
+	uint32_t m_capturePad;
+	WpGuiOverlayPanel *m_panel;
+	WpGuiAnimPlayer *m_anim;
+	uint8_t m_mid[0x08];
+	WpGuiOverlayTextState *m_textState;
+	int m_targetCursor;
 };
 
 struct WpGuiOverlay {
 	int m_state;
 	uint32_t m_prevState;
 	int m_subState;
-	uint8_t m_body[0x24];
+	int m_scriptId;
+	int m_scriptStep;
+	uint8_t m_body[0x1C];
 	int m_pendingVoice;
 	int m_voiceHandle;
 	int m_talkTimer;
@@ -1746,10 +1764,75 @@ struct WpGuiOverlay {
 	WpGuiOverlayInner *m_inner;
 };
 
-extern void wpGuiOverlayInnerSetEnabled(WpGuiOverlayInner *inner, uint8_t enabled);
-extern void wpGuiOverlayInnerBeginCapture(WpGuiOverlayInner *inner);
-extern void wpGuiOverlayInnerEndCapture(WpGuiOverlayInner *inner, uint8_t ok);
 extern void wpGuiOverlayInnerReset(WpGuiOverlayInner *inner, int mode);
+extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, int step, const void *arg);
+extern void wpGuiOverlayInnerShowBox(WpGuiOverlayInner *inner, int visible);
+extern void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inner);
+
+__attribute__((noinline)) int wpGuiOverlayInnerIsDone(WpGuiOverlayInner *inner)
+{
+	int cur = 0;
+	if (inner->m_textState != NULL)
+		cur = inner->m_textState->m_cursor;
+	return cur == inner->m_targetCursor ? 1 : 0;
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerSetEnabled(WpGuiOverlayInner *inner, uint8_t enabled)
+{
+	WpGuiAnimPlayer *anim = inner->m_anim;
+	if (enabled != 0) {
+		if (anim != NULL) {
+			int frame = wpGuiAnimFindFrame(inner->m_panel->m_node, "recognitionOK_2");
+			wpGuiAnimSetFrame(anim, frame);
+			if (inner->m_anim != NULL)
+				wpGuiAnimPlay(inner->m_anim);
+		}
+	} else if (anim != NULL) {
+		int frame = wpGuiAnimFindFrame(inner->m_panel->m_node, "ShutterMode_1");
+		wpGuiAnimSetFrame(anim, frame);
+		if (inner->m_anim != NULL)
+			wpGuiAnimPlay(inner->m_anim);
+	}
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerBeginCapture(WpGuiOverlayInner *inner)
+{
+	WpGuiAnimPlayer *anim = inner->m_anim;
+	inner->m_captureState = 0;
+	if (anim != NULL) {
+		int frame = wpGuiAnimFindFrame(inner->m_panel->m_node, "recognition_1");
+		wpGuiAnimSetFrame(anim, frame);
+		if (inner->m_anim != NULL)
+			wpGuiAnimPlay(inner->m_anim);
+	}
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerEndCapture(WpGuiOverlayInner *inner, uint8_t ok)
+{
+	inner->m_captureState = (ok != 0) ? 1 : 2;
+}
+
+__attribute__((noinline)) int wpGuiOverlayIsDone(void *overlay)
+{
+	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
+	if (ov->m_state == 5)
+		return wpGuiOverlayInnerIsDone(ov->m_inner) != 0 ? 1 : 0;
+	return 0;
+}
+
+__attribute__((noinline)) int wpGuiOverlayStartScript(void *overlay, int scriptId, const void *arg)
+{
+	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
+	ov->m_scriptId = scriptId;
+	ov->m_scriptStep = 0;
+	int ret = wpGuiOverlayRunScript(ov, 0, arg);
+	if (ret == 0) {
+		ov->m_state = 2;
+		wpGuiOverlayInnerShowBox(ov->m_inner, 1);
+		wpGuiOverlayInnerPlayText(ov->m_inner);
+	}
+	return ret;
+}
 
 __attribute__((noinline)) void wpGuiOverlaySetEnabled(void *overlay, int enabled)
 {
