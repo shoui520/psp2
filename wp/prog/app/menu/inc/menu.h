@@ -6,6 +6,7 @@
 #include "display_buffers_psp2.h"
 #include "render_system.h"
 #include "touch_sys.h"
+#include "wp_camera.h"
 #include "wp_font.h"
 
 struct WpMenuActivityStrings {
@@ -20,6 +21,7 @@ struct WpMenuActivityStrings {
 };
 
 struct WpMenuWidgetAnim {
+	WpMenuWidgetAnim() { reset(); }
 	float m_start;
 	float m_end;
 	int m_delay;
@@ -278,12 +280,14 @@ struct WpMenuWidgetBase {
 	WpMenuWidgetAnim m_anims[7];
 };
 
-struct WpMenuActiveView {
-	uint8_t m_viewHead[0x14];
-	float m_cursorX;
-	float m_cursorY;
-	int m_cursorState;
-	uint8_t m_viewState[0xB24];
+struct WpMenuActiveView : public CharaObject {
+	virtual ~WpMenuActiveView() {}
+	virtual int initMenuObject(WpCamera *camera);
+	virtual void update(float dt);
+	virtual void render(int variant);
+	__attribute__((noinline)) virtual CharaObject *setPendingModeReset();
+	__attribute__((noinline)) virtual CharaObject *setPendingModeTwo();
+
 	uint8_t m_deactivating;
 	uint8_t m_deactivatingPad[3];
 	int m_state;
@@ -664,6 +668,7 @@ struct WpMenuAppEntry {
 
 class WpAppMenu {
 public:
+	WpAppMenu();
 	~WpAppMenu();
 	void init(TouchSys *touchSys);
 	void createShaders();
@@ -680,7 +685,7 @@ public:
 	int postMilestoneActivity(int gameId, int count);
 	const char *getLocalizedString(int index);
 
-	uint8_t m_menuState[0x1C8];
+	WpCamera m_camera;
 	uint8_t m_visible;
 	uint8_t m_visPad[3];
 	int m_groupId;

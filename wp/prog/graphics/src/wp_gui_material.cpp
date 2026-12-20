@@ -1969,7 +1969,7 @@ struct WpGuiPosKey {
 struct WpGuiPosNormKey {
 	int16_t m_pos[3];
 	int8_t m_norm[3];
-	bool operator<(const WpGuiPosNormKey &o) const
+	__attribute__((noinline)) bool operator<(const WpGuiPosNormKey &o) const
 	{
 		for (int i = 0; i < 3; ++i) {
 			if (m_pos[i] != o.m_pos[i]) return m_pos[i] < o.m_pos[i];
@@ -2042,8 +2042,8 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 	raw[19] = reinterpret_cast<uint32_t>(uniqueIdx);
 
 	std::map<WpGuiPosNormKey, uint16_t> seen;
-	int16_t *scratchPos = new int16_t[static_cast<size_t>(count * 3)];
-	int8_t *scratchNorm = new int8_t[static_cast<size_t>(count * 3)];
+	std::vector<int16_t> scratchPos;
+	std::vector<int8_t> scratchNorm;
 	const int16_t *posArr = reinterpret_cast<const int16_t *>(raw[2]);
 	const int8_t *normArr = reinterpret_cast<const int8_t *>(raw[6]);
 	int uniqueCount = 0;
@@ -2053,18 +2053,18 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 			key.m_pos[c] = posArr[i * 3 + c];
 			key.m_norm[c] = normArr[i * 3 + c];
 		}
-		std::map<WpGuiPosNormKey, uint16_t>::iterator it = seen.find(key);
-		if (it != seen.end()) {
-			remap[i] = it->second;
+		std::pair<std::map<WpGuiPosNormKey, uint16_t>::iterator, bool> ins =
+			seen.insert(std::make_pair(key, static_cast<uint16_t>(uniqueCount)));
+		if (!ins.second) {
+			remap[i] = ins.first->second;
 		} else {
 			uint16_t idx = static_cast<uint16_t>(uniqueCount++);
 			remap[i] = idx;
 			uniqueIdx[idx] = static_cast<uint16_t>(i);
 			for (int c = 0; c < 3; ++c) {
-				scratchPos[idx * 3 + c] = key.m_pos[c];
-				scratchNorm[idx * 3 + c] = key.m_norm[c];
+				scratchPos.push_back(key.m_pos[c]);
+				scratchNorm.push_back(key.m_norm[c]);
 			}
-			seen.insert(std::make_pair(key, idx));
 		}
 	}
 
@@ -2079,8 +2079,6 @@ __attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
 		packedPos[i] = scratchPos[i];
 		packedNorm[i] = scratchNorm[i];
 	}
-	delete[] scratchNorm;
-	delete[] scratchPos;
 }
 
 extern float32x4_t wpGuiUnpackRgbU8(const uint8_t *rgb);
@@ -3612,6 +3610,23 @@ struct WpGuiStreamReaderSimple {
 	uint8_t *m_cursor;
 };
 
+/* 0x8113a154 */
+__attribute__((noinline)) static void wpGuiNodeMeshAllocShadow(void *sub)
+{
+	void *buf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
+	reinterpret_cast<void **>(sub)[0x114 / 4] = buf;
+}
+
+/* 0x8113a178 */
+__attribute__((noinline)) static void wpGuiNodeMeshFreeShadow(void *sub)
+{
+	void *buf = reinterpret_cast<void **>(sub)[0x114 / 4];
+	if (buf != NULL) {
+		g_guiLibAllocator->deallocate(buf);
+		reinterpret_cast<void **>(sub)[0x114 / 4] = NULL;
+	}
+}
+
 /* Case 4: 0x81229674, size 0x378 */
 struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
 	uint32_t m_meshRes0;       /* 0x324 */
@@ -3646,20 +3661,21 @@ struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
 		void *sub = bxVFontPoolAllocRaw(0x118u, g_guiLibAllocator);
 		if (sub != NULL) {
 			reinterpret_cast<uint32_t *>(sub)[0x110 / 4] = 0u;
+			wpGuiNodeMeshAllocShadow(sub);
 			reinterpret_cast<WpGuiNodeMeshHolder **>(sub)[0x100 / 4] = this;
 		}
 		m_meshRes0 = reinterpret_cast<uintptr_t>(sub);
 	}
-	WpGuiNodeMeshHolder(const WpGuiNodeMeshHolder &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeMeshHolder(const WpGuiNodeMeshHolder &src)
+		: WpGuiNodeBase2(src)
 	{
 		memcpy(reinterpret_cast<uint8_t *>(this) + sizeof(void *),
 		       reinterpret_cast<const uint8_t *>(&src) + sizeof(void *),
 		       0x378u - sizeof(void *));
 		void *sub = bxVFontPoolAllocRaw(0x118u, g_guiLibAllocator);
 		if (sub != NULL) {
-			void *buf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
-			reinterpret_cast<void **>(sub)[0x114 / 4] = buf;
 			reinterpret_cast<uint32_t *>(sub)[0x110 / 4] = 0u;
+			wpGuiNodeMeshAllocShadow(sub);
 			reinterpret_cast<WpGuiNodeMeshHolder **>(sub)[0x100 / 4] = this;
 		}
 		m_meshRes0 = reinterpret_cast<uintptr_t>(sub);
@@ -3668,9 +3684,7 @@ struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
 	{
 		void *sub = reinterpret_cast<void *>(m_meshRes0);
 		if (sub != NULL) {
-			void *buf = reinterpret_cast<void **>(sub)[0x114 / 4];
-			if (buf != NULL)
-				g_guiLibAllocator->deallocate(buf);
+			wpGuiNodeMeshFreeShadow(sub);
 			g_guiLibAllocator->deallocate(sub);
 		}
 	}
@@ -5995,40 +6009,26 @@ struct WpGuiNodeBoneDrawable : public WpGuiDrawableNode {
 	}
 };
 
-extern uint32_t g_guiRenderCtxTag;
+extern uint32_t g_guiDefaultRenderParam;
 
-/* 0x81229790, size 0x54 */
-struct WpGuiRenderCtx : public WpGuiMaterialBase {
-	uint32_t m_reservedA;         /* 0x04 */
-	uint32_t m_reservedB;         /* 0x08 */
-	void *m_ringBufs[3];          /* 0x0C */
-	void *m_curRingBuf;           /* 0x18 */
-	uint32_t m_ringIdx;           /* 0x1C */
-	int m_fenceA;                 /* 0x20 */
-	int m_fenceB;                 /* 0x24 */
-	uint32_t m_reservedC[2];      /* 0x28 */
-	uint32_t m_counters[8];       /* 0x30 */
-	uint32_t m_tag;               /* 0x50 */
+WpGuiRenderCtx::WpGuiRenderCtx()
+{
+	for (int i = 0; i < 3; ++i)
+		m_ringBufs[i] = g_guiLibVramAllocator->allocateAligned(16u, 0x100000u);
+	m_curRingBuf = m_ringBufs[0];
+	m_ringIdx = 0u;
+	m_tag = g_guiDefaultRenderParam;
+	m_fenceB = -1;
+	m_fenceA = -1;
+	for (int i = 0; i < 8; ++i)
+		m_counters[i] = 0u;
+}
 
-	__attribute__((noinline)) WpGuiRenderCtx()
-	{
-		for (int i = 0; i < 3; ++i)
-			m_ringBufs[i] = g_guiLibVramAllocator->allocateAligned(16u, 0x100000u);
-		m_curRingBuf = m_ringBufs[0];
-		m_ringIdx = 0u;
-		m_tag = g_guiRenderCtxTag;
-		m_fenceB = -1;
-		m_fenceA = -1;
-		for (int i = 0; i < 8; ++i)
-			m_counters[i] = 0u;
-	}
-
-	__attribute__((noinline)) virtual ~WpGuiRenderCtx()
-	{
-		for (int i = 0; i < 3; ++i)
-			g_guiLibVramAllocator->deallocate(m_ringBufs[i]);
-	}
-};
+WpGuiRenderCtx::~WpGuiRenderCtx()
+{
+	for (int i = 0; i < 3; ++i)
+		g_guiLibVramAllocator->deallocate(m_ringBufs[i]);
+}
 
 /* 0x81137f70 */
 __attribute__((noinline))

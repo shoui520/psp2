@@ -424,18 +424,6 @@ int wpGuiTableLookup(const WpGuiTableEntry *const *table, int offset, int index)
 	return *reinterpret_cast<const int *>(base + offset + index * 4 + 4);
 }
 
-struct WpGuiAllocatorBase {
-	virtual ~WpGuiAllocatorBase() {}
-	virtual void *alloc(size_t size) = 0;
-	virtual void *allocAligned(size_t align, size_t size) = 0;
-	virtual void *realloc(void *ptr, size_t size) = 0;
-	virtual void free(void *ptr) = 0;
-	virtual void *allocArray(size_t size, int tag, int info) = 0;
-	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info) = 0;
-	virtual void *reallocArray(void *ptr, size_t size, int tag, int info) = 0;
-	virtual void freeArray(void *ptr, int tag, int info) = 0;
-};
-
 struct WpGuiHeap : public WpGuiAllocatorBase {
 	virtual ~WpGuiHeap();
 	virtual void *alloc(size_t size);
@@ -1378,7 +1366,6 @@ extern void *wpCharaGetShaderPatcherSingleton();
 int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher) __attribute__((noinline));
 extern void wpBpmInitArchives();
 extern void *wpGuiAllocGfxObj(size_t size);
-extern void wpGuiGfxInitStepC(void *ctxPtr);
 WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
 void wpGuiInitEvents();
 void wpGuiInitResources();
@@ -2701,7 +2688,7 @@ void WpGuiApp::onEnter()
 	void *ringMem = wpGuiAllocGfxObj(84);
 	WpGuiAllocatorBase *ring = NULL;
 	if (ringMem != NULL) {
-		wpGuiGfxInitStepC(ringMem);
+		new (ringMem) WpGuiRenderCtx();
 		ring = static_cast<WpGuiAllocatorBase *>(ringMem);
 	}
 	g_guiVertexRing = ring;
@@ -8583,7 +8570,6 @@ static const uint8_t g_1dotWhiteGxt[80] = {
 extern void *g_1dotWhiteTex;
 void wpGuiGfxInitStepA(void *const *allocs) __attribute__((noinline));
 void wpGuiGfxInitStepB(uint32_t displayWord, int count) __attribute__((noinline));
-extern void wpGuiGfxInitStepC(void *shaderPatcher);
 extern WpGuiTexture *wpGuiTexObjInit(WpGuiTexture *tex, const char *name,
 				     const void *gxtData, WpMemAllocator *alloc);
 void wpGuiTexGetDefaultHolder() __attribute__((noinline));
@@ -8595,7 +8581,7 @@ __attribute__((noinline)) int wpGuiInitGfx(void *heaps, uint32_t displayWord, vo
 	(void)heaps;
 	wpGuiGfxInitStepA(NULL);
 	wpGuiGfxInitStepB(displayWord, 3);
-	wpGuiGfxInitStepC(shaderPatcher);
+	new (shaderPatcher) WpGuiRenderCtx();
 	void *gxtBuf = g_guiLibVramAllocator->allocateAligned(128, 80);
 	memcpy(gxtBuf, g_1dotWhiteGxt, sizeof(g_1dotWhiteGxt));
 	void *texMem = wpGuiAllocGfxObj(0x24u);
@@ -9808,20 +9794,6 @@ struct WpGuiGfxRingCtx {
 	uint32_t m_slots[8];
 	uint32_t m_defaultParam;
 };
-
-/* 0x81133d60 */
-__attribute__((noinline)) void wpGuiGfxInitStepC(void *ctxPtr)
-{
-	WpGuiGfxRingCtx *ctx = static_cast<WpGuiGfxRingCtx *>(ctxPtr);
-	for (int i = 0; i < 3; ++i)
-		ctx->m_buffers[i] = g_guiLibVramAllocator->allocateAligned(16u, 0x100000u);
-	ctx->m_curPtr = ctx->m_buffers[0];
-	ctx->m_writeOffset = 0u;
-	ctx->m_defaultParam = g_guiDefaultRenderParam;
-	ctx->m_fenceB = -1;
-	ctx->m_fenceA = -1;
-	memset(ctx->m_slots, 0, sizeof(ctx->m_slots));
-}
 
 /* 0x8113a0c8 */
 __attribute__((noinline)) void wpGuiLightSetupB(void *layerPtr, void *param)

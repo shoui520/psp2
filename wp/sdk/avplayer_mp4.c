@@ -37,6 +37,8 @@ extern int SceMp4_A870587F(void *handle);
 extern int SceMp4_D2871F1C(void *handle);
 extern int SceMp4_CB91CEBC(void *handle);
 
+extern const void *const _ZTV17AvPlayerDemuxBase[];
+extern const void *const _ZTV19AvPlayerDecoderBase[];
 extern const void *const g_avPlayerDemuxVtbl[12];
 extern const void *const g_avPlayerBaseVtbl[2];
 extern const void *const g_avPlayerAudioDecVtbl[5];
@@ -225,7 +227,7 @@ struct AvPlayerDemuxObj *avPlayerDemuxCtor(struct AvPlayerDemuxObj *obj)
 /* 0x810ba414 */
 struct AvPlayerDemuxObj *avPlayerDemuxDtor(struct AvPlayerDemuxObj *obj)
 {
-	obj->m_vtable = g_avPlayerBaseVtbl;
+	obj->m_vtable = _ZTV17AvPlayerDemuxBase + 2;
 	return obj;
 }
 
@@ -233,7 +235,7 @@ struct AvPlayerDemuxObj *avPlayerDemuxDtor(struct AvPlayerDemuxObj *obj)
 struct AvPlayerDemuxObj *avPlayerDemuxDeletingDtor(struct AvPlayerDemuxObj *obj)
 {
 	if (obj != NULL) {
-		obj->m_vtable = g_avPlayerBaseVtbl;
+		obj->m_vtable = _ZTV17AvPlayerDemuxBase + 2;
 		avPlayerHeapFree(obj);
 	}
 	return obj;
@@ -532,7 +534,7 @@ struct AvPlayerAudioDecObj *avPlayerAudioDecCtor(struct AvPlayerAudioDecObj *obj
 /* 0x810baa04 */
 struct AvPlayerAudioDecObj *avPlayerAudioDecDtor(struct AvPlayerAudioDecObj *obj)
 {
-	obj->m_vtable = g_avPlayerDecBaseVtbl;
+	obj->m_vtable = _ZTV19AvPlayerDecoderBase + 2;
 	return obj;
 }
 
@@ -540,7 +542,7 @@ struct AvPlayerAudioDecObj *avPlayerAudioDecDtor(struct AvPlayerAudioDecObj *obj
 struct AvPlayerAudioDecObj *avPlayerAudioDecDeletingDtor(struct AvPlayerAudioDecObj *obj)
 {
 	if (obj != NULL) {
-		obj->m_vtable = g_avPlayerDecBaseVtbl;
+		obj->m_vtable = _ZTV19AvPlayerDecoderBase + 2;
 		avPlayerHeapFree(obj);
 	}
 	return obj;

@@ -8,6 +8,7 @@
 #include "chara.h"
 #include "clear_obj.h"
 #include "display_buffers_psp2.h"
+#include "render_queue.h"
 #include "sh_heap.h"
 #include "sh_log.h"
 #include "snd_sys.h"
@@ -97,7 +98,6 @@ __attribute__((noinline)) void WpAppMenu::createShaders()
 		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 869);
 }
 
-__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCamera *camera);
 
 void WpAppMenu::init(TouchSys *touchSys)
 {
@@ -151,7 +151,7 @@ void WpAppMenu::init(TouchSys *touchSys)
 	for (int i = 0; i < 6; ++i)
 		m_themeIds[i] = 0;
 	*reinterpret_cast<uint32_t *>(m_themePad) = 0;
-	wpMenuActiveViewInit(&m_activeView, NULL);
+	m_activeView.initMenuObject(NULL);
 }
 
 int g_menuThemeId;
@@ -173,9 +173,8 @@ extern CharaCtrlSample g_charaCtrlSample;
 
 extern int wpCharaInitMotCtrl(void *object, const char *name);
 
-__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCamera *camera)
+int WpMenuActiveView::initMenuObject(WpCamera *camera)
 {
-	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
 	wpCharaSetBasePathStorages("graphics/ui/common/", "");
 	WpCharaLoadOptions params;
 	params.m_attrSet = 0;
@@ -188,19 +187,20 @@ __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCa
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	obj->CharaObject::initMenuObject(camera);
-	obj->allocateHeapHandle("ui010_touch_circle.irm",
-				reinterpret_cast<unsigned int *>(&params), 1);
-	wpCharaInitMotCtrl(&obj->m_motion, "ui010_touch_circle.skelpsp2");
-	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_touch.animpsp2", "tc_touch");
-	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_in.animpsp2", "rot_in");
-	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_loop.animpsp2", "rot_loop");
-	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_rot_out.animpsp2", "rot_out");
-	wpCharaRegisterMotData(&obj->m_motion, "mm010_tc_out.animpsp2", "tc_out");
-	view->m_deactivating = 0;
-	view->m_state = 5;
-	obj->CharaObject::setPendingModeTwo();
-	view->m_timer = 0.0f;
+	CharaObject::initMenuObject(camera);
+	allocateHeapHandle("ui010_touch_circle.irm",
+			   reinterpret_cast<unsigned int *>(&params), 1);
+	wpCharaInitMotCtrl(&m_motion, "ui010_touch_circle.skelpsp2");
+	wpCharaRegisterMotData(&m_motion, "mm010_tc_touch.animpsp2", "tc_touch");
+	wpCharaRegisterMotData(&m_motion, "mm010_tc_rot_in.animpsp2", "rot_in");
+	wpCharaRegisterMotData(&m_motion, "mm010_tc_rot_loop.animpsp2", "rot_loop");
+	wpCharaRegisterMotData(&m_motion, "mm010_tc_rot_out.animpsp2", "rot_out");
+	wpCharaRegisterMotData(&m_motion, "mm010_tc_out.animpsp2", "tc_out");
+	m_deactivating = 0;
+	m_state = 5;
+	CharaObject::setPendingModeTwo();
+	m_timer = 0.0f;
+	return 0;
 }
 
 struct WpMenuTouchMeView {
@@ -279,111 +279,112 @@ int wpMenuTouchMeReset(WpMenuTouchMeView *view)
 	return 0;
 }
 
-__attribute__((noinline)) void wpMenuActiveViewUpdate(WpMenuActiveView *view, float dt)
+void WpMenuActiveView::update(float dt)
 {
 	(void)dt;
-	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
-	void *motCtrl = &obj->m_motion;
-	switch (view->m_state) {
+	void *motCtrl = &m_motion;
+	switch (m_state) {
 	case 0:
-		if (view->m_deactivating != 0) {
-			obj->CharaObject::setPendingModeReset();
+		if (m_deactivating != 0) {
+			CharaObject::setPendingModeReset();
 			wpCharaMotPlayByName(motCtrl, "tc_touch", 1, -1);
-			view->m_deactivating = 0;
-		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && view->m_state != 1) {
-			view->m_deactivating = 1;
-			view->m_state = 1;
+			m_deactivating = 0;
+		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && m_state != 1) {
+			m_deactivating = 1;
+			m_state = 1;
 		}
 		break;
 	case 1:
-		view->m_timer -= 1.0f;
-		if (view->m_deactivating != 0) {
+		m_timer -= 1.0f;
+		if (m_deactivating != 0) {
 			wpCharaMotPlayByName(motCtrl, "rot_in", 1, -1);
-			view->m_deactivating = 0;
-		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && view->m_state != 2) {
-			view->m_deactivating = 1;
-			view->m_state = 2;
+			m_deactivating = 0;
+		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && m_state != 2) {
+			m_deactivating = 1;
+			m_state = 2;
 		}
 		break;
 	case 2:
-		view->m_timer -= 1.0f;
-		if (view->m_deactivating != 0) {
+		m_timer -= 1.0f;
+		if (m_deactivating != 0) {
 			wpCharaMotPlayByName(motCtrl, "rot_loop", 1, -1);
-			view->m_deactivating = 0;
+			m_deactivating = 0;
 		}
 		break;
 	case 3:
-		view->m_timer -= 1.0f;
-		if (view->m_deactivating != 0) {
+		m_timer -= 1.0f;
+		if (m_deactivating != 0) {
 			wpCharaMotPlayByName(motCtrl, "rot_out", 1, -1);
-			view->m_deactivating = 0;
-		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && view->m_state != 4) {
-			view->m_deactivating = 1;
-			view->m_state = 4;
+			m_deactivating = 0;
+		} else if (wpCharaMotIsPlaying(motCtrl) == 0 && m_state != 4) {
+			m_deactivating = 1;
+			m_state = 4;
 		}
 		break;
 	case 4:
-		if (view->m_deactivating != 0) {
+		if (m_deactivating != 0) {
 			wpCharaMotPlayByName(motCtrl, "tc_out", 1, -1);
-			view->m_deactivating = 0;
+			m_deactivating = 0;
 		} else if (wpCharaMotIsPlaying(motCtrl) == 0) {
-			view->m_state = 5;
-			view->m_deactivating = 0;
-			obj->CharaObject::setPendingModeTwo();
+			m_state = 5;
+			m_deactivating = 0;
+			CharaObject::setPendingModeTwo();
 		}
 		break;
 	default:
 		break;
 	}
-	obj->m_useQuaternion = 0;
-	obj->m_eulerX = 0.0f;
-	obj->m_eulerY = 0.0f;
-	obj->m_eulerZ = view->m_timer;
-	obj->CharaObject::update(0.0f);
+	m_useQuaternion = 0;
+	m_eulerX = 0.0f;
+	m_eulerY = 0.0f;
+	m_eulerZ = m_timer;
+	CharaObject::update(0.0f);
 }
 
-__attribute__((noinline)) void wpMenuRenderActiveView(CharaObject *obj, int variant)
+void WpMenuActiveView::render(int variant)
 {
-	obj->CharaObject::render(variant);
+	CharaObject::render(variant);
 }
 
-__attribute__((noinline)) void wpMenuActivateHoverView(WpMenuActiveView *view)
+CharaObject *WpMenuActiveView::setPendingModeReset()
 {
-	reinterpret_cast<CharaObject *>(view)->CharaObject::setPendingModeReset();
-	if (view->m_state != 0) {
-		view->m_deactivating = 1;
-		view->m_state = 0;
+	CharaObject::setPendingModeReset();
+	if (m_state != 0) {
+		m_deactivating = 1;
+		m_state = 0;
 	}
+	return this;
 }
 
-__attribute__((noinline)) void wpMenuDeactivateView(WpMenuActiveView *view)
+CharaObject *WpMenuActiveView::setPendingModeTwo()
 {
-	if (view->m_state != 3) {
-		view->m_deactivating = 1;
-		view->m_state = 3;
+	if (m_state != 3) {
+		m_deactivating = 1;
+		m_state = 3;
 	}
+	return this;
 }
 
 __attribute__((noinline)) void WpAppMenu::deactivate()
 {
-	wpMenuDeactivateView(&m_activeView);
+	m_activeView.setPendingModeTwo();
 }
 
 __attribute__((noinline)) void WpAppMenu::activateHover()
 {
-	wpMenuActivateHoverView(&m_activeView);
+	m_activeView.setPendingModeReset();
 }
 
 __attribute__((noinline)) void WpAppMenu::setHoverCursor(float x, float y)
 {
-	m_activeView.m_cursorX = (x + 28.0f) - 480.0f;
-	m_activeView.m_cursorY = 272.0f - (y + 28.0f);
-	m_activeView.m_cursorState = 0;
+	m_activeView.m_position.x = (x + 28.0f) - 480.0f;
+	m_activeView.m_position.y = 272.0f - (y + 28.0f);
+	m_activeView.m_position.z = 0.0f;
 }
 
 int WpAppMenu::update(WpMenuUpdateResult *out)
 {
-	wpMenuActiveViewUpdate(&m_activeView, 0.0f);
+	m_activeView.update(0.0f);
 	out->m_groupId = m_groupId;
 	out->m_appState = -1;
 	out->m_action = -1;
@@ -451,7 +452,7 @@ void WpAppMenu::render(GxmCmdBuffer *cmd)
 		wpCharaManagerBeginScene(g_charaManagerStorage, cmd,
 					 reinterpret_cast<WpCamera *>(this));
 		m_apps[m_curAppIndex].render(cmd);
-		wpMenuRenderActiveView(reinterpret_cast<CharaObject *>(&m_activeView), 0);
+		m_activeView.render(0);
 		wpEmitCmd(cmd, 16u, 0x01C00000u);
 		wpCharaManagerFlushQueue(g_charaManagerStorage, cmd, 0);
 		wpEmitCmd(cmd, 16u, 0x00400000u);
@@ -4092,12 +4093,12 @@ void WpAppMenu::loadGroup(int groupId)
 
 int WpAppMenu::startApp(const char *name)
 {
-	wpMenuDeactivateView(&m_activeView);
+	m_activeView.setPendingModeTwo();
 	for (unsigned int i = 0; i < m_appCount; ++i) {
 		if (strcmp(m_apps[i].m_name, name) == 0) {
 			m_prevAppIndex = m_curAppIndex;
 			m_curAppIndex = static_cast<int>(i);
-			m_menuState[0x1C8] = 1;
+			m_visible = 1;
 			return 1;
 		}
 	}
@@ -4429,13 +4430,22 @@ void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time)
 	menu->setResultTime(appId, time);
 }
 
+/* 0x8103c1aa */
+WpAppMenu::WpAppMenu()
+{
+}
+
 /* 0x8103d55a */
 WpAppMenu::~WpAppMenu()
 {
-	CharaObject *activeObj = reinterpret_cast<CharaObject *>(&m_activeView);
-	activeObj->CharaObject::cleanup();
+	m_activeView.CharaObject::cleanup();
 	for (int i = 0; i < 13; i++)
 		m_apps[i].reset();
-	activeObj->CharaObject::~CharaObject();
-	reinterpret_cast<WpCamera *>(m_menuState)->WpCamera::~WpCamera();
 }
+
+static WpAppMenu &wpMenuSingletonRef()
+{
+	(void)&WpStaticSingleton<WpRenderManager>::instance();
+	return WpStaticSingleton<WpAppMenu>::instance();
+}
+static WpAppMenu *const g_wpMenuSingletonKeep = &wpMenuSingletonRef();

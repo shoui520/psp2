@@ -160,6 +160,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_dec.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_pool.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_util.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_base.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/png.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
@@ -233,6 +234,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_font_pool.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_gui_material.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_gui_pk_alloc.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_canvas.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_fade.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/app_scene.cpp

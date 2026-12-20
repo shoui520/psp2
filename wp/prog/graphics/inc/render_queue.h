@@ -164,3 +164,16 @@ public:
 	uint32_t m_state[3];
 	WpUniformParams m_params;
 };
+
+struct WpRenderManager {
+	WpRenderManager()
+	{
+		m_words[0] = 0;
+		m_words[1] = 0;
+		m_words[2] = 0;
+	}
+	uint8_t m_data[0x1820];
+	uint32_t m_words[3];
+	uint32_t m_pad;
+	WpDrawContext m_drawCtx;
+};

@@ -131,3 +131,32 @@ struct WpGuiNodeBase {
 
 void bxVFontNodeSetName(WpGuiNodeBase *node, const char *name);
 void bxVFontNodeSetScale(WpGuiNodeBase *node, float scale);
+
+/* 0x81229790, size 0x54 */
+struct WpGuiRenderCtx : public WpGuiMaterialBase {
+	uint32_t m_reservedA;         /* 0x04 */
+	uint32_t m_reservedB;         /* 0x08 */
+	void *m_ringBufs[3];          /* 0x0C */
+	void *m_curRingBuf;           /* 0x18 */
+	uint32_t m_ringIdx;           /* 0x1C */
+	int m_fenceA;                 /* 0x20 */
+	int m_fenceB;                 /* 0x24 */
+	uint32_t m_reservedC[2];      /* 0x28 */
+	uint32_t m_counters[8];       /* 0x30 */
+	uint32_t m_tag;               /* 0x50 */
+
+	__attribute__((noinline)) WpGuiRenderCtx();
+	__attribute__((noinline)) virtual ~WpGuiRenderCtx();
+};
+
+struct WpGuiAllocatorBase {
+	virtual ~WpGuiAllocatorBase() {}
+	virtual void *alloc(size_t size) = 0;
+	virtual void *allocAligned(size_t align, size_t size) = 0;
+	virtual void *realloc(void *ptr, size_t size) = 0;
+	virtual void free(void *ptr) = 0;
+	virtual void *allocArray(size_t size, int tag, int info) = 0;
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info) = 0;
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info) = 0;
+	virtual void freeArray(void *ptr, int tag, int info) = 0;
+};
