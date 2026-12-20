@@ -13290,6 +13290,324 @@ void wpCvDrawContourMask(void *maskMatPtr, const void *contourPtr)
 			 hierarchy, 0x7FFFFFFF, cv::Point_<int>(0, 0));
 }
 
+struct WpHelloFaceEyePair {
+	int m_idxA;
+	int m_idxB;
+	float m_score;
+};
+
+struct WpHelloFaceMouthScore {
+	int m_idx;
+	float m_score;
+};
+
+static inline int wpHelloFaceRoundToInt(float v)
+{
+	return static_cast<int>(v + ((v >= 0.0f) ? 0.5f : -0.5f));
+}
+
+static inline float wpHelloFaceCrossY(const float *prevPt, const float *curPt)
+{
+	int px = wpHelloFaceRoundToInt(prevPt[0]);
+	int py = wpHelloFaceRoundToInt(prevPt[1]);
+	int cx = wpHelloFaceRoundToInt(curPt[0]);
+	int cy = wpHelloFaceRoundToInt(curPt[1]);
+	float dx = static_cast<float>(px - cx);
+	float dy = (dx == 0.0f) ? 0.0f : (static_cast<float>(px) * static_cast<float>(cy - py)) / dx;
+	return static_cast<float>(py) + dy;
+}
+
+static inline void wpHelloFaceMaskHuInvLog(const WpGuiCvMatFull *mask, float outLog[7])
+{
+	cv::Moments mom = cv::moments(*reinterpret_cast<const cv::Mat *>(mask), false);
+	double hu[7];
+	cv::HuMoments(mom, hu);
+	for (int i = 0; i < 7; ++i) {
+		double val = hu[i];
+		float mag = fabsf(static_cast<float>(val));
+		float logMag = log10f(mag);
+		float signedLog = (val > 0.0) ? logMag : (logMag * -1.0f);
+		outLog[i] = 1.0f / signedLog;
+	}
+}
+
+/* 0x810756fc */
+__attribute__((noinline))
+float wpHelloFaceScoreMouth(const WpHelloFacePart *part, const float axis[2])
+{
+	int count = part->m_mat.m_rows;
+	int cols = part->m_mat.m_cols;
+	WpGuiCvMatFull rotated;
+	memset(&rotated, 0, sizeof(rotated));
+	if (count > 0 && cols > 0)
+		reinterpret_cast<cv::Mat *>(&rotated)->create(count, cols, 13);
+
+	const float cx = *reinterpret_cast<const float *>(part->m_data + 0x20);
+	const float cy = *reinterpret_cast<const float *>(part->m_data + 0x24);
+	float ax = axis[0];
+	float ay = axis[1];
+	for (int i = 0; i < count; ++i) {
+		const int *src = reinterpret_cast<const int *>(part->m_mat.m_data + part->m_mat.m_step * i);
+		float dx = static_cast<float>(src[0]) - cx;
+		float dy = static_cast<float>(src[1]) - cy;
+		float *dst = reinterpret_cast<float *>(rotated.m_data + rotated.m_step * i);
+		dst[0] = dx * ay - dy * ax;
+		dst[1] = dy * ay + dx * ax;
+	}
+
+	WpGuiCvMatFull leftPts;
+	WpGuiCvMatFull rightPts;
+	memset(&leftPts, 0, sizeof(leftPts));
+	memset(&rightPts, 0, sizeof(rightPts));
+	if (count * 2 > 0) {
+		reinterpret_cast<cv::Mat *>(&leftPts)->create(count * 2, 1, 13);
+		reinterpret_cast<cv::Mat *>(&rightPts)->create(count * 2, 1, 13);
+	}
+
+	int leftCount = 0;
+	int rightCount = 0;
+	int inLeft = 0;
+	int inRight = 0;
+	for (int i = 0; i < rotated.m_rows; ++i) {
+		const float *pt = reinterpret_cast<const float *>(rotated.m_data + rotated.m_step * i);
+		if (pt[0] >= 0.0f) {
+			if (inLeft != 0) {
+				const float *prev = reinterpret_cast<const float *>(
+					rotated.m_data + rotated.m_step * (i - 1));
+				float crossY = wpHelloFaceCrossY(prev, pt);
+				float *lp = reinterpret_cast<float *>(leftPts.m_data + leftPts.m_step * leftCount++);
+				lp[0] = 0.0f;
+				lp[1] = crossY;
+				float *rp = reinterpret_cast<float *>(rightPts.m_data + rightPts.m_step * rightCount++);
+				rp[0] = 0.0f;
+				rp[1] = crossY;
+				inLeft = 0;
+			}
+			float *rp = reinterpret_cast<float *>(rightPts.m_data + rightPts.m_step * rightCount++);
+			rp[0] = pt[0];
+			rp[1] = pt[1];
+			inRight = 1;
+		} else {
+			if (inRight != 0) {
+				const float *prev = reinterpret_cast<const float *>(
+					rotated.m_data + rotated.m_step * (i - 1));
+				float crossY = wpHelloFaceCrossY(prev, pt);
+				float *rp = reinterpret_cast<float *>(rightPts.m_data + rightPts.m_step * rightCount++);
+				rp[0] = 0.0f;
+				rp[1] = crossY;
+				float *lp = reinterpret_cast<float *>(leftPts.m_data + leftPts.m_step * leftCount++);
+				lp[0] = 0.0f;
+				lp[1] = crossY;
+				inRight = 0;
+			}
+			float *lp = reinterpret_cast<float *>(leftPts.m_data + leftPts.m_step * leftCount++);
+			lp[0] = pt[0];
+			lp[1] = pt[1];
+			inLeft = 1;
+		}
+	}
+
+	cv::Range allCols = { static_cast<int>(0x80000000u), 0x7FFFFFFF };
+	cv::Range leftRange = { 0, leftCount };
+	cv::Range rightRange = { 0, rightCount };
+	cv::Mat leftSlice(*reinterpret_cast<const cv::Mat *>(&leftPts), leftRange, allCols);
+	cv::Mat rightSlice(*reinterpret_cast<const cv::Mat *>(&rightPts), rightRange, allCols);
+
+	WpGuiCvMatFull leftMask;
+	WpGuiCvMatFull rightMask;
+	memset(&leftMask, 0, sizeof(leftMask));
+	memset(&rightMask, 0, sizeof(rightMask));
+	reinterpret_cast<cv::Mat *>(&leftMask)->create(64, 64, 0);
+	reinterpret_cast<cv::Mat *>(&rightMask)->create(64, 64, 0);
+
+	WpGuiCvMatFull leftContour;
+	WpGuiCvMatFull rightContour;
+	memset(&leftContour, 0, sizeof(leftContour));
+	memset(&rightContour, 0, sizeof(rightContour));
+	wpCvContourFromVec(&leftContour, &leftSlice, 1);
+	wpCvDrawContourMask(&leftMask, &leftContour);
+	wpGuiCvMatRelease(&leftContour);
+
+	wpCvContourFromVec(&rightContour, &rightSlice, 1);
+	wpCvDrawContourMask(&rightMask, &rightContour);
+	wpGuiCvMatRelease(&rightContour);
+
+	float leftHu[7];
+	float rightHu[7];
+	wpHelloFaceMaskHuInvLog(&leftMask, leftHu);
+	wpHelloFaceMaskHuInvLog(&rightMask, rightHu);
+
+	float diff = 0.0f;
+	for (int i = 0; i < 6; ++i)
+		diff += fabsf(leftHu[i] - rightHu[i]);
+
+	wpGuiCvMatRelease(&rightMask);
+	wpGuiCvMatRelease(&leftMask);
+	wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(&rightSlice));
+	wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(&leftSlice));
+	wpGuiCvMatRelease(&rightPts);
+	wpGuiCvMatRelease(&leftPts);
+	wpGuiCvMatRelease(&rotated);
+	return diff;
+}
+
+/* 0x81078974 */
+__attribute__((noinline))
+void wpHelloFaceMatchEyes(const int *detector, const std::vector<WpHelloFacePart> &parts,
+			  const int *modePtr, std::vector<WpHelloFaceEyePair> &outPairs)
+{
+	float halfW = static_cast<float>(detector[0]) * 0.5f;
+	float halfH = static_cast<float>(detector[1]) * 0.5f;
+	float areaScale = *reinterpret_cast<const float *>(detector + 2);
+	float fullW = static_cast<float>(detector[0]);
+	size_t count = parts.size();
+
+	float thresh;
+	if (*modePtr == 0)
+		thresh = 2.0f;
+	else if (*modePtr == 1)
+		thresh = 1.7f;
+	else
+		thresh = 1.5f;
+
+	std::vector<WpHelloFaceEyePair> localPairs;
+	for (size_t i = 0; i < count; ++i) {
+		const WpHelloFacePart &a = parts[i];
+		float ax = *reinterpret_cast<const float *>(a.m_data + 0x20);
+		float ay = *reinterpret_cast<const float *>(a.m_data + 0x24);
+		if (ax >= halfW || ay >= halfH)
+			continue;
+		localPairs.clear();
+		float aw = *reinterpret_cast<const float *>(a.m_data + 0x38);
+		float ah = *reinterpret_cast<const float *>(a.m_data + 0x3C);
+		float aBaseScore = (areaScale / (aw + ah)) + *reinterpret_cast<const float *>(a.m_data + 0x40);
+		if (aBaseScore >= thresh)
+			continue;
+
+		int aRectX = *reinterpret_cast<const int *>(a.m_data + 0x28);
+		int aRectW = *reinterpret_cast<const int *>(a.m_data + 0x30);
+		const double *aColor = reinterpret_cast<const double *>(a.m_data + 0x00);
+		const float *aFeat = reinterpret_cast<const float *>(a.m_data + 0x44);
+
+		for (size_t j = 0; j < count; ++j) {
+			if (j == i)
+				continue;
+			const WpHelloFacePart &b = parts[j];
+			int bRectX = *reinterpret_cast<const int *>(b.m_data + 0x28);
+			if (bRectX < aRectX + aRectW)
+				continue;
+
+			const double *bColor = reinterpret_cast<const double *>(b.m_data + 0x00);
+			double diffCh0 = bColor[0] - aColor[0];
+			double diffCh1 = bColor[1] - aColor[1];
+			double diffCh2 = bColor[2] - aColor[2];
+			float colorDist = sqrtf(static_cast<float>(diffCh0 * diffCh0 + diffCh1 * diffCh1 + diffCh2 * diffCh2));
+
+			float bw = *reinterpret_cast<const float *>(b.m_data + 0x38) + 2.0f;
+			float awPad = aw + 2.0f;
+			float sizeRatio = (bw > awPad) ? (bw / awPad) : (awPad / bw);
+			float bx = *reinterpret_cast<const float *>(b.m_data + 0x20);
+			float by = *reinterpret_cast<const float *>(b.m_data + 0x24);
+
+			float score = aBaseScore + *reinterpret_cast<const float *>(b.m_data + 0x40) +
+				      colorDist * 0.2f +
+				      (sizeRatio - 1.0f) * (100.0f / fullW);
+			const float *bFeat = reinterpret_cast<const float *>(b.m_data + 0x44);
+			for (int k = 0; k < 6; ++k)
+				score += fabsf(bFeat[k] - aFeat[k]);
+
+			score += fabsf(((bx + ax) * 0.5f) * (1.0f / fullW) - 0.5f);
+			score += fabsf(by - ay) / fabsf(bx - ax);
+			if (score < thresh) {
+				WpHelloFaceEyePair pair;
+				pair.m_idxA = static_cast<int>(i);
+				pair.m_idxB = static_cast<int>(j);
+				pair.m_score = score;
+				localPairs.push_back(pair);
+			}
+		}
+
+		for (size_t k = 0; k < localPairs.size(); ++k)
+			outPairs.push_back(localPairs[k]);
+	}
+}
+
+/* 0x81078cc4 */
+__attribute__((noinline))
+void wpHelloFaceFindMouths(const int *detector, const std::vector<WpHelloFacePart> &parts,
+			   int eyeAIdx, int eyeBIdx, float eyeScore,
+			   const int *modePtr, std::vector<WpHelloFaceMouthScore> &outMouths)
+{
+	(void)eyeScore;
+	const WpHelloFacePart &eyeA = parts[static_cast<size_t>(eyeAIdx)];
+	const WpHelloFacePart &eyeB = parts[static_cast<size_t>(eyeBIdx)];
+
+	float ax = *reinterpret_cast<const float *>(eyeA.m_data + 0x20);
+	float ay = *reinterpret_cast<const float *>(eyeA.m_data + 0x24);
+	float bx = *reinterpret_cast<const float *>(eyeB.m_data + 0x20);
+	float by = *reinterpret_cast<const float *>(eyeB.m_data + 0x24);
+	float dx = bx - ax;
+	float dy = by - ay;
+	float invEyeDist = 1.0f / sqrtf(dx * dx + dy * dy);
+	float axis[2] = { -dy * invEyeDist, dx * invEyeDist };
+
+	float midX = ax + bx;
+	float midY = ay + by;
+	float minEyeY = (ay > by) ? by : ay;
+
+	const double *aColor = reinterpret_cast<const double *>(eyeA.m_data + 0x00);
+	const double *bColor = reinterpret_cast<const double *>(eyeB.m_data + 0x00);
+	double sumC0 = aColor[0] + bColor[0];
+	double sumC1 = aColor[1] + bColor[1];
+	double sumC2 = aColor[2] + bColor[2];
+	float areaScale = *reinterpret_cast<const float *>(detector + 2);
+
+	float thresh;
+	if (*modePtr == 0)
+		thresh = 2.1f;
+	else if (*modePtr == 1)
+		thresh = 1.8f;
+	else
+		thresh = 1.6f;
+
+	for (size_t i = 0; i < parts.size(); ++i) {
+		const WpHelloFacePart &m = parts[i];
+		int mRectY = *reinterpret_cast<const int *>(m.m_data + 0x2C);
+		if (static_cast<float>(mRectY) < minEyeY)
+			continue;
+
+		float symScore = wpHelloFaceScoreMouth(&m, axis);
+		float mx = *reinterpret_cast<const float *>(m.m_data + 0x20);
+		float my = *reinterpret_cast<const float *>(m.m_data + 0x24);
+		float midDx = mx - midX * 0.5f;
+		float midDy = my - midY * 0.5f;
+		float distA = sqrtf((my - ay) * (my - ay) + (mx - ax) * (mx - ax));
+		float distB = sqrtf((my - by) * (my - by) + (mx - bx) * (mx - bx));
+
+		const double *mColor = reinterpret_cast<const double *>(m.m_data + 0x00);
+		double dc0 = mColor[0] - sumC0 * 0.5;
+		double dc1 = mColor[1] - sumC1 * 0.5;
+		double dc2 = mColor[2] - sumC2 * 0.5;
+		float cDist = sqrtf(static_cast<float>(dc0 * dc0 + dc1 * dc1 + dc2 * dc2));
+
+		float mw = *reinterpret_cast<const float *>(m.m_data + 0x38);
+		float mh = *reinterpret_cast<const float *>(m.m_data + 0x3C);
+		float normA = fabsf(distA * invEyeDist - 1.0f) * 0.2f;
+		float normB = fabsf(distB * invEyeDist - 1.0f) * 0.2f;
+		float score = (areaScale / (mw + mh)) +
+			      symScore * (midX * 0.1f) +
+			      cDist * 0.1f +
+			      ((normA * normA + normB * normB) +
+			       fabsf((distA - distB) / sqrtf(midDx * midDx + midDy * midDy)) * 2.0f) * 0.5f;
+		if (score < thresh) {
+			WpHelloFaceMouthScore ms;
+			ms.m_idx = static_cast<int>(i);
+			ms.m_score = score;
+			outMouths.push_back(ms);
+		}
+	}
+}
+
 /* 0x81079f82 */
 __attribute__((noinline))
 int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *ctx)
