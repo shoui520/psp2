@@ -111,7 +111,7 @@ private:
 	StringBase *m_partOutPath;
 	StringBase *m_tmplName;
 	StringBase *m_tmplAddress;
-	int m_tmplReserved;
+	StringBase *m_tmplReserved;
 	StringBase *m_formattedBody;
 	StringBase *m_bodySrcCharset;
 

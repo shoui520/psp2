@@ -26,17 +26,17 @@ static inline int AdvanceChar(const StringBase *input, int &pos, int &cur)
 
 int AddressParser::SkipFws()
 {
-	if (m_currentChar != ' ' && m_currentChar != '\t' && m_currentChar != '\r'
-	    && m_currentChar != '\n')
-		return 0;
-
-	int count = 1;
-	while (true) {
-		AdvanceChar(m_input, m_pos, m_currentChar);
-		if (m_currentChar != ' ' && m_currentChar != '\t' && m_currentChar != '\r'
-		    && m_currentChar != '\n')
-			break;
-		++count;
+	int count = 0;
+	if (m_currentChar == ' ' || m_currentChar == '\t' || m_currentChar == '\r'
+	    || m_currentChar == '\n') {
+		count = 1;
+		while (true) {
+			AdvanceChar(m_input, m_pos, m_currentChar);
+			if (m_currentChar != ' ' && m_currentChar != '\t' && m_currentChar != '\r'
+			    && m_currentChar != '\n')
+				break;
+			++count;
+		}
 	}
 	return count;
 }
@@ -144,7 +144,7 @@ StringBase *AddressParser::ParseComment()
 
 int AddressParser::SkipCfws()
 {
-	IbisPointerVector<StringBase> *comments = new IbisPointerVector<StringBase>();
+	IbisPointerVector<StringBase> *comments = new IbisPointerVector<StringBase>(false, true);
 	int wsCount = 0;
 	while (m_currentChar != -1 && m_currentChar != ',') {
 		int ws = SkipFws();
@@ -750,7 +750,7 @@ AddressParser::~AddressParser()
 
 IbisPointerVector<ParsedAddress> *AddressParser::Parse(const StringBase *input)
 {
-	IbisPointerVector<ParsedAddress> *results = new IbisPointerVector<ParsedAddress>();
+	IbisPointerVector<ParsedAddress> *results = new IbisPointerVector<ParsedAddress>(false, true);
 	if (input != NULL) {
 		m_results = results;
 		m_input = input;

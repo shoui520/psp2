@@ -93,7 +93,7 @@ RequestMessageEdit::RequestMessageEdit(int sequenceId)
 	m_partOutPath = NULL;
 	m_tmplName = NULL;
 	m_tmplAddress = NULL;
-	m_tmplReserved = 0;
+	m_tmplReserved = NULL;
 	m_bodySrcCharset = new StringBase("", -1);
 }
 
@@ -143,7 +143,7 @@ void RequestMessageEdit::ClearParameter()
 	if (m_partOutPath != NULL) { delete m_partOutPath; m_partOutPath = NULL; }
 	if (m_tmplName != NULL) { delete m_tmplName; m_tmplName = NULL; }
 	if (m_tmplAddress != NULL) { delete m_tmplAddress; m_tmplAddress = NULL; }
-	if (m_formattedBody != NULL) { delete m_formattedBody; m_formattedBody = NULL; }
+	if (m_tmplReserved != NULL) { delete m_tmplReserved; m_tmplReserved = NULL; }
 	if (m_bodySrcCharset != NULL) { delete m_bodySrcCharset; m_bodySrcCharset = NULL; }
 }
 
@@ -436,21 +436,45 @@ int RequestMessageEdit::GetMessagePart(SqliteDatabase *db)
 		m_partMessageId = colMessageId->value;
 		m_partIndex = colPartIndex->value;
 		m_partType = colPartType->value;
-		delete m_partOriginalHeader;
+		if (m_partOriginalHeader != NULL) {
+			delete m_partOriginalHeader;
+			m_partOriginalHeader = NULL;
+		}
 		m_partOriginalHeader = new StringBase(colOrigHeader->GetString(), -1);
-		delete m_partMimeType;
+		if (m_partMimeType != NULL) {
+			delete m_partMimeType;
+			m_partMimeType = NULL;
+		}
 		m_partMimeType = new StringBase(colMimeType->GetString(), -1);
-		delete m_partCharset;
+		if (m_partCharset != NULL) {
+			delete m_partCharset;
+			m_partCharset = NULL;
+		}
 		m_partCharset = new StringBase(colCharset->GetString(), -1);
-		delete m_partEncoding;
+		if (m_partEncoding != NULL) {
+			delete m_partEncoding;
+			m_partEncoding = NULL;
+		}
 		m_partEncoding = new StringBase(colEncoding->GetString(), -1);
-		delete m_partFileName;
+		if (m_partFileName != NULL) {
+			delete m_partFileName;
+			m_partFileName = NULL;
+		}
 		m_partFileName = new StringBase(colFileName->GetString(), -1);
-		delete m_partCid;
+		if (m_partCid != NULL) {
+			delete m_partCid;
+			m_partCid = NULL;
+		}
 		m_partCid = new StringBase(colCid->GetString(), -1);
-		delete m_partSection;
+		if (m_partSection != NULL) {
+			delete m_partSection;
+			m_partSection = NULL;
+		}
 		m_partSection = new StringBase(colSection->GetString(), -1);
-		delete m_partFilePath;
+		if (m_partFilePath != NULL) {
+			delete m_partFilePath;
+			m_partFilePath = NULL;
+		}
 		m_partFilePath = new StringBase(colFilePath->GetString(), -1);
 		m_partDownloadedFlag = colDlFlag->value;
 	} while (false);
@@ -528,7 +552,10 @@ int RequestMessageEdit::GenerateMessageIdHeader()
 		delete md5;
 		return err;
 	}
-	delete m_msgIdHeader;
+	if (m_msgIdHeader != NULL) {
+		delete m_msgIdHeader;
+		m_msgIdHeader = NULL;
+	}
 	m_msgIdHeader = new StringBase("", -1);
 	StringBase *encodedDigest = Base64Encoder::EncodeToString(digest, len);
 	m_msgIdHeader->Clear();
@@ -638,44 +665,44 @@ int RequestMessageEdit::GetMessageDetail(SqliteDatabase *db)
 			m_msgAccountId = colAccId->value;
 			m_msgFolderId = colFolderId->value;
 			m_msgId = colMsgId->value;
-			delete m_msgUid;
+			if (m_msgUid != NULL) { delete m_msgUid; m_msgUid = NULL; }
 			m_msgUid = new StringBase();
-			delete m_msgIdHeader;
+			if (m_msgIdHeader != NULL) { delete m_msgIdHeader; m_msgIdHeader = NULL; }
 			m_msgIdHeader = new StringBase();
-			delete m_from;
+			if (m_from != NULL) { delete m_from; m_from = NULL; }
 			m_from = new StringBase(colFrom->GetString(), -1);
-			delete m_origFrom;
+			if (m_origFrom != NULL) { delete m_origFrom; m_origFrom = NULL; }
 			m_origFrom = new StringBase(colOrigFrom->GetString(), -1);
-			delete m_to;
+			if (m_to != NULL) { delete m_to; m_to = NULL; }
 			m_to = new StringBase(colTo->GetString(), -1);
-			delete m_origTo;
+			if (m_origTo != NULL) { delete m_origTo; m_origTo = NULL; }
 			m_origTo = new StringBase(colOrigTo->GetString(), -1);
-			delete m_cc;
+			if (m_cc != NULL) { delete m_cc; m_cc = NULL; }
 			m_cc = new StringBase(colCc->GetString(), -1);
-			delete m_origCc;
+			if (m_origCc != NULL) { delete m_origCc; m_origCc = NULL; }
 			m_origCc = new StringBase(colOrigCc->GetString(), -1);
-			delete m_bcc;
+			if (m_bcc != NULL) { delete m_bcc; m_bcc = NULL; }
 			m_bcc = new StringBase(colBcc->GetString(), -1);
-			delete m_origBcc;
+			if (m_origBcc != NULL) { delete m_origBcc; m_origBcc = NULL; }
 			m_origBcc = new StringBase(colOrigBcc->GetString(), -1);
-			delete m_replyTo;
+			if (m_replyTo != NULL) { delete m_replyTo; m_replyTo = NULL; }
 			m_replyTo = new StringBase(colReplyTo->GetString(), -1);
-			delete m_origReplyTo;
+			if (m_origReplyTo != NULL) { delete m_origReplyTo; m_origReplyTo = NULL; }
 			m_origReplyTo = new StringBase(colOrigReplyTo->GetString(), -1);
-			delete m_inReplyTo;
+			if (m_inReplyTo != NULL) { delete m_inReplyTo; m_inReplyTo = NULL; }
 			m_inReplyTo = new StringBase(colInReplyTo->GetString(), -1);
-			delete m_references;
+			if (m_references != NULL) { delete m_references; m_references = NULL; }
 			m_references = new StringBase(colRefs->GetString(), -1);
-			delete m_subject;
+			if (m_subject != NULL) { delete m_subject; m_subject = NULL; }
 			m_subject = new StringBase(colSubj->GetString(), -1);
-			delete m_origSubject;
+			if (m_origSubject != NULL) { delete m_origSubject; m_origSubject = NULL; }
 			m_origSubject = new StringBase(colOrigSubj->GetString(), -1);
-			delete m_sentDate;
+			if (m_sentDate != NULL) { delete m_sentDate; m_sentDate = NULL; }
 			m_sentDate = new StringBase(colSentDate->GetString(), -1);
-			delete m_receiveDate;
+			if (m_receiveDate != NULL) { delete m_receiveDate; m_receiveDate = NULL; }
 			m_receiveDate = new StringBase(colRecvDate->GetString(), -1);
 			m_priority = colPriority->value;
-			delete m_previewBody;
+			if (m_previewBody != NULL) { delete m_previewBody; m_previewBody = NULL; }
 			m_previewBody = new StringBase(colPreview->GetString(), -1);
 			m_attachmentCount = colAttach->value;
 			m_flag = colFlag->value;
@@ -747,11 +774,17 @@ int RequestMessageEdit::GetSettingTemplate(SqliteDatabase *db)
 			delete sig;
 			return err;
 		}
-		delete m_signature;
+		if (m_signature != NULL) {
+			delete m_signature;
+			m_signature = NULL;
+		}
 		m_signature = new StringBase(sig->GetString(), -1);
 		m_bccMe = bccMe->value;
 		m_defaultAccountId = defAcc->value;
-		delete m_template;
+		if (m_template != NULL) {
+			delete m_template;
+			m_template = NULL;
+		}
 		m_template = new StringBase(tmpl->GetString(), -1);
 		delete tmpl;
 		delete defAcc;
@@ -800,11 +833,20 @@ int RequestMessageEdit::GetAccountNameAddress(SqliteDatabase *db)
 			delete name;
 			break;
 		}
-		delete m_accountName;
+		if (m_accountName != NULL) {
+			delete m_accountName;
+			m_accountName = NULL;
+		}
 		m_accountName = new StringBase(name->GetString(), -1);
-		delete m_accountAddress;
+		if (m_accountAddress != NULL) {
+			delete m_accountAddress;
+			m_accountAddress = NULL;
+		}
 		m_accountAddress = new StringBase(addr->GetString(), -1);
-		delete m_accountFormatted;
+		if (m_accountFormatted != NULL) {
+			delete m_accountFormatted;
+			m_accountFormatted = NULL;
+		}
 		m_accountFormatted = new StringBase();
 		m_accountFormatted->Append(m_accountName);
 		m_accountFormatted->Append("<", -1);
@@ -1024,7 +1066,7 @@ bool RequestMessageEdit::Execute(EventListener *listener)
 	}
 
 	IbisPointerVector<EmailAttachment> *attachments =
-		new IbisPointerVector<EmailAttachment>();
+		new IbisPointerVector<EmailAttachment>(false, true);
 	bool needSyntheticBody = false;
 	for (int idx = 1;; ++idx) {
 		m_partIndexParam = idx;
@@ -1296,7 +1338,7 @@ bool RequestMessageEdit::Execute(EventListener *listener)
 		return false;
 	}
 
-	IbisPointerVector<EmailAccount> *accounts = new IbisPointerVector<EmailAccount>();
+	IbisPointerVector<EmailAccount> *accounts = new IbisPointerVector<EmailAccount>(false, true);
 	err = GetAccountList(db.operator->(), accounts);
 	if (err != 0) {
 		db.Get()->RollbackTransaction();

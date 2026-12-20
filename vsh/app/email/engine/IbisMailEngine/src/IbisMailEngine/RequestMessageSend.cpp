@@ -116,7 +116,7 @@ int RequestMessageSend::QueueSentFolderMoveTask(SqliteDatabase *db, int accountI
 		new StringBase(sentFolder->folderPath ? sentFolder->folderPath->GetString() : NULL, -1));
 	IbisAutoPtr<TaskRecord> task(new TaskRecord());
 
-	int err = GetTaskByMessageId(db, task.Get(), message->messageId, true);
+	int err = GetTask(db, message->messageId, task.Get(), true);
 	if (err != 0)
 		return err;
 
@@ -195,17 +195,17 @@ int RequestMessageSend::InsertSentMessageStatus(EmailMessageStatus *status,
 
 	if (g_env.m_maxListMessageCount < g_env.m_worker->GetMessageCount()) {
 		int removedPos = g_env.m_worker->RemoveLastMessageStatus(accountId, folderId);
-		if (removedPos >= 0) {
-			updateSeq = ++g_env.m_worker->m_listVersion;
-			EmailMessagePartInfo *rmInfo = new EmailMessagePartInfo();
-			rmInfo->index = removedPos;
-			rmInfo->updateType = 3;
-			rmInfo->count = g_env.m_worker->GetMessageCount();
-			rmInfo->version = updateSeq;
-			rmInfo->SetData(NULL);
-			if (m_listener != NULL)
-				m_listener->OnSuccess(m_eventRequest, 1636, rmInfo);
-		}
+		if (removedPos < 0)
+			return 0;
+		updateSeq = ++g_env.m_worker->m_listVersion;
+		EmailMessagePartInfo *rmInfo = new EmailMessagePartInfo();
+		rmInfo->index = removedPos;
+		rmInfo->updateType = 3;
+		rmInfo->count = g_env.m_worker->GetMessageCount();
+		rmInfo->version = updateSeq;
+		rmInfo->SetData(NULL);
+		if (m_listener != NULL)
+			m_listener->OnSuccess(m_eventRequest, 1636, rmInfo);
 	}
 	return 0;
 }
@@ -288,6 +288,7 @@ int RequestMessageSend::UpdateFolderUnreadCounts(SqliteDatabase *db, int account
 	stmt->BindInt(":AccountID", accountId);
 	stmt->BindInt(":FolderID", srcFolderId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -454,6 +455,7 @@ int RequestMessageSend::GetFolderById(SqliteDatabase *db, int accountId, int fol
 	stmt->BindInt(":AccountID", accountId);
 	stmt->BindInt(":FolderID", folderId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -791,6 +793,7 @@ int RequestMessageSend::GetForwardSourceMessage(SqliteDatabase *db, int messageI
 	}
 	stmt->BindInt(":MessageID", messageId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -924,6 +927,7 @@ int RequestMessageSend::GetReplySourceMessage(SqliteDatabase *db, int messageId,
 	}
 	stmt->BindInt(":MessageID", messageId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -1012,39 +1016,47 @@ int RequestMessageSend::UpdateMessageSentDate(SqliteDatabase *db, int messageId,
 
 int RequestMessageSend::ConnectSmtp(EmailSmtpInfo *smtpInfo)
 {
-	m_smtpProtocol = new SmtpProtocol(smtpInfo->hostName->GetString(), smtpInfo->port,
-					  smtpInfo->userId->GetString(),
-					  smtpInfo->password->GetString());
-	if (m_smtpProtocol == NULL)
+	SmtpProtocol *smtp = new SmtpProtocol(smtpInfo->hostName->GetString(), smtpInfo->port,
+					      smtpInfo->userId->GetString(),
+					      smtpInfo->password->GetString());
+	m_smtpProtocol = smtp;
+	if (smtp == NULL)
 		return 0x80106A04;
-	if (smtpInfo->useSSL == 0)
-		m_smtpProtocol->m_securityType = 0;
-	else if (smtpInfo->useSSL == 1)
-		m_smtpProtocol->m_securityType = 2;
-	else if (smtpInfo->useSSL == 2)
-		m_smtpProtocol->m_securityType = 1;
-
-	switch (smtpInfo->authType) {
+	switch (smtpInfo->useSSL) {
 	case 0:
-		m_smtpProtocol->m_authType = 0;
+		smtp->m_securityType = 0;
 		break;
 	case 1:
-		m_smtpProtocol->m_authType = 1;
+		smtp->m_securityType = 2;
 		break;
 	case 2:
-		m_smtpProtocol->m_authType = 2;
-		break;
-	case 3:
-		m_smtpProtocol->m_authType = 3;
-		break;
-	case 5:
-		m_smtpProtocol->m_authType = 5;
+		smtp->m_securityType = 1;
 		break;
 	default:
 		break;
 	}
 
-	int err = m_smtpProtocol->Connect(this, 300000000, 30000000, 0, 0);
+	switch (smtpInfo->authType) {
+	case 0:
+		smtp->m_authType = 0;
+		break;
+	case 1:
+		smtp->m_authType = 1;
+		break;
+	case 2:
+		smtp->m_authType = 2;
+		break;
+	case 3:
+		smtp->m_authType = 3;
+		break;
+	case 5:
+		smtp->m_authType = 5;
+		break;
+	default:
+		break;
+	}
+
+	int err = smtp->Connect(this, 300000000, 30000000, 0, 0);
 	if (err < 0) {
 		m_smtpProtocol->GetServerMessage();
 		return err;
@@ -1115,6 +1127,7 @@ int RequestMessageSend::GetMessageParts(SqliteDatabase *db, int accountId, int f
 	stmt->BindInt(":FolderID", folderId);
 	stmt->BindInt(":MessageID", messageId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -1233,40 +1246,52 @@ int RequestMessageSend::ConnectPop3(EmailAccount *account)
 	if (m_receiveProtocol != NULL) {
 		m_receiveProtocol->Quit();
 		m_receiveProtocol->Disconnect();
-		delete m_receiveProtocol;
-		m_receiveProtocol = NULL;
+		if (m_receiveProtocol != NULL) {
+			delete m_receiveProtocol;
+			m_receiveProtocol = NULL;
+		}
 	}
-	m_receiveProtocol = new Pop3Protocol(account->hostName->GetString(), account->port,
-					     account->userId->GetString(),
-					     account->password->GetString());
-	if (m_receiveProtocol == NULL)
+	Pop3Protocol *pop3 = new Pop3Protocol(account->hostName->GetString(), account->port,
+					      account->userId->GetString(),
+					      account->password->GetString());
+	m_receiveProtocol = pop3;
+	if (pop3 == NULL)
 		return 0x80106A04;
-	if (account->useSSL == 0)
-		m_receiveProtocol->m_securityType = 0;
-	else if (account->useSSL == 1)
-		m_receiveProtocol->m_securityType = 2;
-	else if (account->useSSL == 2)
-		m_receiveProtocol->m_securityType = 1;
-
-	switch (account->authType) {
-	case 6:
-		m_receiveProtocol->m_authType = 6;
+	switch (account->useSSL) {
+	case 0:
+		pop3->m_securityType = 0;
 		break;
-	case 4:
-		m_receiveProtocol->m_authType = 4;
-		break;
-	case 3:
-		m_receiveProtocol->m_authType = 3;
+	case 1:
+		pop3->m_securityType = 2;
 		break;
 	case 2:
-		m_receiveProtocol->m_authType = 2;
+		pop3->m_securityType = 1;
 		break;
 	default:
 		break;
 	}
 
-	int err = m_receiveProtocol->Connect(this, 300000000, 30000000, 0, 0);
-	return err >= 0 ? 0 : err;
+	switch (account->authType) {
+	case 2:
+		pop3->m_authType = 2;
+		break;
+	case 3:
+		pop3->m_authType = 3;
+		break;
+	case 4:
+		pop3->m_authType = 4;
+		break;
+	case 6:
+		pop3->m_authType = 6;
+		break;
+	default:
+		break;
+	}
+
+	int err = pop3->Connect(this, 300000000, 30000000, 0, 0);
+	if (err < 0)
+		return err;
+	return 0;
 }
 
 bool RequestMessageSend::AuthenticatePop3(EventListener *listener, EmailAccount *account)
@@ -1353,8 +1378,10 @@ bool RequestMessageSend::AuthenticatePop3(EventListener *listener, EmailAccount 
 	if (m_receiveProtocol != NULL) {
 		m_receiveProtocol->Quit();
 		m_receiveProtocol->Disconnect();
-		delete m_receiveProtocol;
-		m_receiveProtocol = NULL;
+		if (m_receiveProtocol != NULL) {
+			delete m_receiveProtocol;
+			m_receiveProtocol = NULL;
+		}
 	}
 	return false;
 }
@@ -1364,41 +1391,53 @@ int RequestMessageSend::ConnectImap(EmailAccount *account)
 	if (m_receiveProtocol != NULL) {
 		m_receiveProtocol->Quit();
 		m_receiveProtocol->Disconnect();
-		delete m_receiveProtocol;
-		m_receiveProtocol = NULL;
+		if (m_receiveProtocol != NULL) {
+			delete m_receiveProtocol;
+			m_receiveProtocol = NULL;
+		}
 	}
-	m_receiveProtocol = new ImapProtocol(account->hostName->GetString(), account->port,
-					     account->userId->GetString(),
-					     account->password->GetString(),
-					     account->imapPathPrefix->GetString());
-	if (m_receiveProtocol == NULL)
+	ImapProtocol *imap = new ImapProtocol(account->hostName->GetString(), account->port,
+					      account->userId->GetString(),
+					      account->password->GetString(),
+					      account->address->GetString());
+	m_receiveProtocol = imap;
+	if (imap == NULL)
 		return 0x80106A04;
-	if (account->useSSL == 0)
-		m_receiveProtocol->m_securityType = 0;
-	else if (account->useSSL == 1)
-		m_receiveProtocol->m_securityType = 2;
-	else if (account->useSSL == 2)
-		m_receiveProtocol->m_securityType = 1;
-
-	switch (account->authType) {
-	case 5:
-		m_receiveProtocol->m_authType = 5;
-		break;
-	case 3:
-		m_receiveProtocol->m_authType = 3;
-		break;
-	case 2:
-		m_receiveProtocol->m_authType = 2;
+	switch (account->useSSL) {
+	case 0:
+		imap->m_securityType = 0;
 		break;
 	case 1:
-		m_receiveProtocol->m_authType = 1;
+		imap->m_securityType = 2;
+		break;
+	case 2:
+		imap->m_securityType = 1;
 		break;
 	default:
 		break;
 	}
 
-	int err = m_receiveProtocol->Connect(this, 300000000, 30000000, 0, 0);
-	return err >= 0 ? 0 : err;
+	switch (account->authType) {
+	case 1:
+		imap->m_authType = 1;
+		break;
+	case 2:
+		imap->m_authType = 2;
+		break;
+	case 3:
+		imap->m_authType = 3;
+		break;
+	case 5:
+		imap->m_authType = 5;
+		break;
+	default:
+		break;
+	}
+
+	int err = imap->Connect(this, 300000000, 30000000, 0, 0);
+	if (err < 0)
+		return err;
+	return 0;
 }
 
 bool RequestMessageSend::AuthenticateImap(EventListener *listener, EmailAccount *account)
@@ -1485,8 +1524,10 @@ bool RequestMessageSend::AuthenticateImap(EventListener *listener, EmailAccount 
 	if (m_receiveProtocol != NULL) {
 		m_receiveProtocol->Quit();
 		m_receiveProtocol->Disconnect();
-		delete m_receiveProtocol;
-		m_receiveProtocol = NULL;
+		if (m_receiveProtocol != NULL) {
+			delete m_receiveProtocol;
+			m_receiveProtocol = NULL;
+		}
 	}
 	return false;
 }
@@ -1505,6 +1546,7 @@ int RequestMessageSend::GetOutboxMessages(SqliteDatabase *db, int accountId,
 	stmt->BindInt(":FolderID", -3);
 	stmt->BindInt(":StatusFlag", -3);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -1904,6 +1946,7 @@ EmailSmtpInfo *RequestMessageSend::GetSmtpDetail(SqliteDatabase *db, int smtpId,
 	}
 	stmt->BindInt(":SmtpID", smtpId);
 	IbisAutoPtr<SqliteResultSet> rs;
+	err = 0;
 	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
@@ -2023,7 +2066,7 @@ bool RequestMessageSend::Execute(EventListener *listener)
 		return false;
 	}
 
-	int err = 0;
+	int err;
 	IbisAutoPtr<EmailAccount> account(GetAccountDetail(db.operator->(), m_accountId, &err));
 	if (err < 0) {
 		if (listener != NULL)
@@ -2031,10 +2074,16 @@ bool RequestMessageSend::Execute(EventListener *listener)
 					  NULL, SEND_FILE, 101);
 		return false;
 	}
-	if (account.Get() == NULL || account->accountId == 0 || account->type == -1) {
+	if (account.Get() == NULL || account->accountId == 0) {
 		if (listener != NULL)
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
 					  0x80106A91, 0, NULL, SEND_FILE, 105);
+		return false;
+	}
+	if (account->enable == -1) {
+		if (listener != NULL)
+			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),
+					  0x80106A91, 0, NULL, SEND_FILE, 109);
 		return false;
 	}
 

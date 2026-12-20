@@ -577,7 +577,7 @@ int RequestMoreMessageList::NotifyUnreadCount(SqliteDatabase *db)
 	return 0;
 }
 
-int RequestMoreMessageList::GetPop3CountAndCleanup(SqliteDatabase *db, int *outCount)
+__attribute__((noinline)) int RequestMoreMessageList::GetPop3CountAndCleanup(SqliteDatabase *db, int *outCount)
 {
 	int ret = g_env.m_receiveManager->GetPop3MessageCount(m_accountId, 0, outCount);
 	if (ret != 0)

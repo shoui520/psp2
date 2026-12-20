@@ -1580,7 +1580,7 @@ bool RequestMessageDraft::Execute(EventListener *listener)
 	}
 
 	IbisPointerVector<EmailMessagePartInfo> *notifications =
-		new IbisPointerVector<EmailMessagePartInfo>();
+		new IbisPointerVector<EmailMessagePartInfo>(false, true);
 	err = UpdateMessageStatusList(db.operator->(), hasOrigMessage, notifications);
 	if (err != 0) {
 		db.Get()->RollbackTransaction();

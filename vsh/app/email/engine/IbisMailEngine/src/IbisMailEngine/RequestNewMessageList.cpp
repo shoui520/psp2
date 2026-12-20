@@ -434,7 +434,7 @@ int RequestNewMessageList::MarkMessagePartsUndownloaded(SqliteDatabase *db, int 
 	return 0;
 }
 
-int RequestNewMessageList::MarkMessagesUndownloaded(SqliteDatabase *db, int accountId,
+__attribute__((noinline)) int RequestNewMessageList::MarkMessagesUndownloaded(SqliteDatabase *db, int accountId,
 						    int folderId, StringBase *excludeIds)
 {
 	int ret = MarkMessagePartsUndownloaded(db, accountId, folderId, excludeIds);

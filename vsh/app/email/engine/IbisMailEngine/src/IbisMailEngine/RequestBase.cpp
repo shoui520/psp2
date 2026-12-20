@@ -1548,7 +1548,7 @@ bool RequestBase::IsCustomSentFolder(EmailAccount *account, EmailSmtpInfo *smtpI
 		return true;
 	}
 
-	static const char *const kSentFolderNames[57] = {
+	const char *kSentFolderNames[57] = {
 		"Surat Terkirim",
 		"Mel Dihantar",
 		"Enviats",

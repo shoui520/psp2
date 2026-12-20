@@ -411,7 +411,8 @@ int EventRequest::DeleteOverflowPopAccounts(int accountId, int excludeMessageId,
 					    EventListener *listener, int eventId,
 					    EventResultBase *result, SqliteDatabase *db)
 {
-	IbisAutoPtr<IbisPointerVector<IbisInteger> > accountIds(new IbisPointerVector<IbisInteger>());
+	IbisAutoPtr<IbisPointerVector<IbisInteger> > accountIds(
+		new IbisPointerVector<IbisInteger>(false, true));
 	db->Lock();
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
 	int ret = db->PrepareStatement(stmt.GetAddress(), g_sqlSelectPopAccounts);
@@ -1584,7 +1585,7 @@ StringBase *EventRequest::StripAddressDelimiters(const char *text)
 
 IbisPointerVector<ParsedAddress> *EventRequest::ParseAddressList(StringBase *text)
 {
-	IbisPointerVector<ParsedAddress> *result = new IbisPointerVector<ParsedAddress>();
+	IbisPointerVector<ParsedAddress> *result = new IbisPointerVector<ParsedAddress>(false, true);
 	IbisVector *initTokens = new IbisVector();
 	IbisVector *tokens = text->Split(",");
 	delete initTokens;
@@ -1706,138 +1707,66 @@ int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int a
 				     int messageId)
 {
 	db->Lock();
-	SqlitePreparedStatement *stmt = NULL;
-	int err = db->PrepareStatement(&stmt, SqlQuery::SelectTasks(3));
+	IbisAutoPtr<SqlitePreparedStatement> stmt;
+	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectTasks(3));
 	if (err < 0) {
 		db->Unlock();
-		delete stmt;
 		return err;
 	}
 	stmt->BindInt(":AccountID", accountId);
-	StringBase *msgIdStr = StringBase::ValueOf(messageId);
+	IbisAutoPtr<StringBase> msgIdStr(StringBase::ValueOf(messageId));
 	stmt->BindText(":Prameter7", msgIdStr->GetString());
-	SqliteResultSet *rs = NULL;
-	err = stmt->ExecuteQuery(&rs);
+	IbisAutoPtr<SqliteResultSet> rs;
+	err = stmt->ExecuteQuery(rs.GetAddress());
 	if (err != 0) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete msgIdStr;
-		delete stmt;
 		return err;
 	}
-	if (rs == NULL) {
+	if (rs.Get() == NULL) {
 		stmt->Close();
 		db->Unlock();
-		delete rs;
-		delete msgIdStr;
-		delete stmt;
 		return 0x80106A04;
 	}
 	if (rs->Next(&err)) {
-		IbisInteger *col0 = rs->GetInt(0, &err);
+		IbisAutoPtr<IbisInteger> col0(rs->GetInt(0, &err));
+		IbisAutoPtr<IbisInteger> col1(rs->GetInt(1, &err));
+		IbisAutoPtr<IbisInteger> col2(rs->GetInt(2, &err));
+		IbisAutoPtr<IbisInteger> col3(rs->GetInt(3, &err));
+		IbisAutoPtr<IbisInteger> col4(rs->GetInt(4, &err));
+		IbisAutoPtr<StringBase> srcFolderId(rs->GetString(5, &err));
+		IbisAutoPtr<StringBase> srcFolderPath(rs->GetString(6, &err));
+		IbisAutoPtr<StringBase> srcFolderUid(rs->GetString(7, &err));
+		IbisAutoPtr<StringBase> dstFolderId(rs->GetString(8, &err));
+		IbisAutoPtr<StringBase> dstFolderPath(rs->GetString(9, &err));
+		IbisAutoPtr<StringBase> dstFolderUid(rs->GetString(10, &err));
+		IbisAutoPtr<StringBase> msgIdCol(rs->GetString(11, &err));
+		IbisAutoPtr<StringBase> msgUidCol(rs->GetString(12, &err));
+		IbisAutoPtr<StringBase> oldFlagsCol(rs->GetString(13, &err));
+		IbisAutoPtr<StringBase> newFlagsCol(rs->GetString(14, &err));
 		if (err != 0) {
 			stmt->Close();
 			db->Unlock();
-			delete col0;
-			delete rs;
-			delete msgIdStr;
-			delete stmt;
 			return err;
-		}
-		IbisInteger *col1 = rs->GetInt(1, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete col1;
-			delete col0;
-			delete rs;
-			delete msgIdStr;
-			delete stmt;
-			return err;
-		}
-		IbisInteger *col2 = rs->GetInt(2, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete col2;
-			delete col1;
-			delete col0;
-			delete rs;
-			delete msgIdStr;
-			delete stmt;
-			return err;
-		}
-		IbisInteger *col3 = rs->GetInt(3, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete col3;
-			delete col2;
-			delete col1;
-			delete col0;
-			delete rs;
-			delete msgIdStr;
-			delete stmt;
-			return err;
-		}
-		IbisInteger *col4 = rs->GetInt(4, &err);
-		if (err != 0) {
-			stmt->Close();
-			db->Unlock();
-			delete col4;
-			delete col3;
-			delete col2;
-			delete col1;
-			delete col0;
-			delete rs;
-			delete msgIdStr;
-			delete stmt;
-			return err;
-		}
-		StringBase *p[10];
-		for (int i = 0; i < 10; ++i) {
-			p[i] = rs->GetString(5 + i, &err);
-			if (err != 0) {
-				stmt->Close();
-				db->Unlock();
-				for (int j = i; j >= 0; --j)
-					delete p[j];
-				delete col4;
-				delete col3;
-				delete col2;
-				delete col1;
-				delete col0;
-				delete rs;
-				delete msgIdStr;
-				delete stmt;
-				return err;
-			}
 		}
 		task->taskId = col1->value;
 		task->accountId = col0->value;
 		task->sequenceId = col2->value;
 		task->type = col3->value;
 		task->process = col4->value;
-		for (int i = 0; i < 10; ++i) {
-			if (p[i] != NULL)
-				task->params[i] = new StringBase(p[i]);
-			else
-				task->params[i] = new StringBase("0", -1);
-		}
-		for (int i = 9; i >= 0; --i)
-			delete p[i];
-		delete col4;
-		delete col3;
-		delete col2;
-		delete col1;
-		delete col0;
+		task->params[0] = srcFolderId.Get() ? new StringBase(srcFolderId.Get()) : new StringBase("0", -1);
+		task->params[1] = srcFolderPath.Get() ? new StringBase(srcFolderPath.Get()) : new StringBase("0", -1);
+		task->params[2] = srcFolderUid.Get() ? new StringBase(srcFolderUid.Get()) : new StringBase("0", -1);
+		task->params[3] = dstFolderId.Get() ? new StringBase(dstFolderId.Get()) : new StringBase("0", -1);
+		task->params[4] = dstFolderPath.Get() ? new StringBase(dstFolderPath.Get()) : new StringBase("0", -1);
+		task->params[5] = dstFolderUid.Get() ? new StringBase(dstFolderUid.Get()) : new StringBase("0", -1);
+		task->params[6] = msgIdCol.Get() ? new StringBase(msgIdCol.Get()) : new StringBase("0", -1);
+		task->params[7] = msgUidCol.Get() ? new StringBase(msgUidCol.Get()) : new StringBase("0", -1);
+		task->params[8] = oldFlagsCol.Get() ? new StringBase(oldFlagsCol.Get()) : new StringBase("0", -1);
+		task->params[9] = newFlagsCol.Get() ? new StringBase(newFlagsCol.Get()) : new StringBase("0", -1);
 	}
 	stmt->Close();
 	db->Unlock();
-	delete rs;
-	delete msgIdStr;
-	delete stmt;
 	return err;
 }
 
