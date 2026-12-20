@@ -5291,7 +5291,142 @@ struct WpGuiNodeDetachFields {
 	WpGuiNode **m_children;
 };
 
-extern void wpGuiNodeSetParent(WpGuiNode *child, WpGuiNode *parent);
+struct WpGuiSceneChildNode;
+
+struct WpGuiNodeRefLink {
+	virtual ~WpGuiNodeRefLink() {}
+	static void operator delete(void *p) { wpGuiMaterialFree(p); }
+
+	WpGuiNodeRefLink *m_prev;
+	WpGuiNodeRefLink *m_next;
+	WpGuiNode *m_node;
+};
+
+struct WpGuiSceneTreeNode {
+	uint8_t m_head[0x120];
+	int16_t m_childCount;          /* 0x120 */
+	uint16_t m_align;              /* 0x122 */
+	uint8_t m_preScene[0x12C - 0x124];
+	void *m_scene;                 /* 0x12C */
+	uint8_t m_preChildren[0x170 - 0x130];
+	WpGuiSceneChildNode **m_children; /* 0x170 */
+	uint8_t m_preLinks[0x19C - 0x174];
+	uint32_t m_linkVtbl;           /* 0x19C */
+	uint32_t m_linkPrev;           /* 0x1A0 */
+	WpGuiNodeRefLink *m_links;     /* 0x1A4 */
+};
+
+struct WpGuiSceneChildNode {
+	uint8_t m_head[0x27C];
+	WpGuiSceneTreeNode *m_owner;   /* 0x27C */
+	uint8_t m_mid[0x288 - 0x280];
+	WpGuiSceneChildNode *m_parent; /* 0x288 */
+	uint8_t m_tail[0x298 - 0x28C];
+	int16_t m_parentIdx;           /* 0x298 */
+};
+
+/* 0x81132276 */
+__attribute__((noinline))
+void wpGuiNodeListRemove(WpGuiSceneTreeNode *owner, WpGuiNode *target)
+{
+	WpGuiNodeRefLink *link = owner->m_links;
+	while (link != NULL) {
+		if (link->m_node == target) {
+			WpGuiNodeRefLink *prev = link->m_prev;
+			WpGuiNodeRefLink *next = link->m_next;
+			if (prev != NULL)
+				prev->m_next = next;
+			if (next != NULL)
+				next->m_prev = prev;
+			delete link;
+			return;
+		}
+		link = link->m_next;
+	}
+}
+
+/* 0x81132224 */
+__attribute__((noinline))
+void wpGuiNodeListPrepend(WpGuiSceneTreeNode *owner, WpGuiNode *target)
+{
+	for (WpGuiNodeRefLink *it = owner->m_links; it != NULL; it = it->m_next) {
+		if (it->m_node == target)
+			return;
+	}
+	void *mem = wpGuiAllocGfxObj(sizeof(WpGuiNodeRefLink));
+	WpGuiNodeRefLink *link = (mem != NULL) ? new (mem) WpGuiNodeRefLink() : NULL;
+	link->m_node = target;
+	link->m_prev = reinterpret_cast<WpGuiNodeRefLink *>(&owner->m_linkVtbl);
+	WpGuiNodeRefLink *head = owner->m_links;
+	link->m_next = head;
+	if (head != NULL)
+		head->m_prev = link;
+	owner->m_links = link;
+}
+
+/* 0x811331d6 */
+__attribute__((noinline))
+void wpGuiSceneReorderChild(void *scenePtr, WpGuiSceneTreeNode *parentNode,
+			    WpGuiSceneTreeNode *childNode)
+{
+	WpGuiNodeRefLink *head = *reinterpret_cast<WpGuiNodeRefLink **>(
+		static_cast<uint8_t *>(scenePtr) + 0x94);
+	WpGuiNodeRefLink *parentLink = NULL;
+	WpGuiNodeRefLink *childLink = NULL;
+	for (WpGuiNodeRefLink *it = head; it != NULL; it = it->m_next) {
+		WpGuiNode *n = it->m_node;
+		if (n == reinterpret_cast<WpGuiNode *>(childNode)) {
+			childLink = it;
+			break;
+		}
+		if (n == reinterpret_cast<WpGuiNode *>(parentNode))
+			parentLink = it;
+	}
+	if (parentLink == NULL)
+		return;
+	WpGuiNodeRefLink *prev = childLink->m_prev;
+	WpGuiNodeRefLink *next = childLink->m_next;
+	if (prev != NULL)
+		prev->m_next = next;
+	if (next != NULL)
+		next->m_prev = prev;
+	parentLink->m_prev->m_next = childLink;
+	childLink->m_prev = parentLink->m_prev;
+	parentLink->m_prev = childLink;
+	childLink->m_next = parentLink;
+	for (int i = 0; i < childNode->m_childCount; ++i) {
+		WpGuiSceneChildNode *subParent = childNode->m_children[i]->m_parent;
+		if (subParent != NULL)
+			wpGuiSceneReorderChild(scenePtr, childNode, subParent->m_owner);
+	}
+}
+
+/* 0x81133260 */
+__attribute__((noinline))
+void wpGuiNodeSetParent(WpGuiNode *childPtr, WpGuiNode *parentPtr)
+{
+	WpGuiSceneChildNode *child = reinterpret_cast<WpGuiSceneChildNode *>(childPtr);
+	WpGuiSceneChildNode *parent = reinterpret_cast<WpGuiSceneChildNode *>(parentPtr);
+	WpGuiSceneChildNode *oldParent = child->m_parent;
+	WpGuiSceneTreeNode *owner = child->m_owner;
+	if (child->m_parentIdx >= 0 && parent == owner->m_children[child->m_parentIdx])
+		parent = NULL;
+	WpGuiSceneTreeNode *oldOwner = (oldParent != NULL) ? oldParent->m_owner : NULL;
+	child->m_parent = parent;
+	if (parent != NULL) {
+		WpGuiSceneTreeNode *newOwner = parent->m_owner;
+		if (newOwner != oldOwner) {
+			if (oldOwner != NULL)
+				wpGuiNodeListRemove(oldOwner, reinterpret_cast<WpGuiNode *>(owner));
+			if (newOwner != owner)
+				wpGuiNodeListPrepend(newOwner, reinterpret_cast<WpGuiNode *>(owner));
+		}
+		wpGuiNodeAnimReset(reinterpret_cast<WpGuiNode *>(owner));
+		wpGuiSceneReorderChild(owner->m_scene, owner, parent->m_owner);
+	} else if (oldOwner != NULL) {
+		wpGuiNodeListRemove(oldOwner, reinterpret_cast<WpGuiNode *>(owner));
+	}
+}
 
 /* 0x81131de2 */
 void wpSceneNodeDetach(WpGuiNode *nodePtr)
