@@ -1436,43 +1436,423 @@ extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int 
 extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h) __attribute__((noinline));
 void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
 struct WpGuiTouchNode {
-	uint32_t m_id;
-	uint8_t m_data[0x20];
-	WpGuiTouchNode *m_next;
+	uint32_t m_id;             /* 0x00 */
+	uint8_t m_fingerId;        /* 0x04 */
+	uint8_t m_fingerAlign;     /* 0x05 */
+	uint16_t m_startX;         /* 0x06 */
+	uint16_t m_startY;         /* 0x08 */
+	int16_t m_curX;            /* 0x0A */
+	int16_t m_curY;            /* 0x0C */
+	int16_t m_deltaX;          /* 0x0E */
+	int16_t m_deltaY;          /* 0x10 */
+	uint16_t m_deltaAlign;     /* 0x12 */
+	uint32_t m_dt;             /* 0x14 */
+	uint32_t m_elapsed;        /* 0x18 */
+	uint8_t m_flickFrames;     /* 0x1C */
+	uint8_t m_tapCount;        /* 0x1D */
+	uint8_t m_moved;           /* 0x1E */
+	uint8_t m_tapPending;      /* 0x1F */
+	uint8_t m_holdState;       /* 0x20 */
+	uint8_t m_doubleWait;      /* 0x21 */
+	uint8_t m_flickPending;    /* 0x22 */
+	uint8_t m_stateAlign;      /* 0x23 */
+	WpGuiTouchNode *m_next;    /* 0x24 */
 };
 
 struct WpGuiTouchTracker {
-	float m_pixelPerMM;
-	float m_diagonalLen;
-	uint32_t m_header[2];
-	WpGuiTouchNode *m_freeList;
-	uint32_t m_listMeta[4];
-	WpGuiTouchNode m_nodes[16];
-	uint32_t m_nodeTail[2];
-	uint32_t m_activeCount;
-	uint32_t m_holdCount;
-	uint8_t m_holdAlign[0x10];
-	uint8_t m_active;
-	uint8_t m_activeAlign[3];
-	uint32_t m_moveThresholdMM;
-	uint32_t m_tapTimeoutMs;
-	uint32_t m_doubleTapTimeoutMs;
-	uint32_t m_flickThresholdMM;
-	uint32_t m_pinchThresholdMM;
-	uint32_t m_panSpeedThreshold;
-	uint32_t m_rotAngleDeg;
-	uint32_t m_holdTimeMs;
-	uint32_t m_tapTimeoutUs;
-	uint32_t m_doubleTapTimeoutUs;
-	uint32_t m_moveThresholdSq;
-	uint32_t m_flickThresholdSq;
-	uint32_t m_pinchThreshold;
-	float m_panSpeedSq;
-	float m_rotAngleRad;
-	uint32_t m_holdTimeUs;
+	float m_pixelPerMM;            /* 0x00 */
+	float m_diagonalLen;           /* 0x04 */
+	uint32_t m_reportNum;          /* 0x08 */
+	uint32_t m_lastTime;           /* 0x0C */
+	WpGuiTouchNode *m_freeList;    /* 0x10 */
+	WpGuiTouchNode *m_downList;    /* 0x14 */
+	WpGuiTouchNode *m_holdList;    /* 0x18 */
+	WpGuiTouchNode *m_moveList;    /* 0x1C */
+	WpGuiTouchNode *m_upList;      /* 0x20 */
+	WpGuiTouchNode m_nodes[16];    /* 0x24 */
+	WpGuiTouchNode *m_allList;     /* 0x2A4 */
+	uint32_t m_pinchState;         /* 0x2A8 */
+	WpGuiTouchNode *m_pinchA;      /* 0x2AC */
+	WpGuiTouchNode *m_pinchB;      /* 0x2B0 */
+	float m_pinchTotal;            /* 0x2B4 */
+	float m_pinchDelta;            /* 0x2B8 */
+	float m_angleTotal;            /* 0x2BC */
+	float m_angleDelta;            /* 0x2C0 */
+	uint8_t m_active;              /* 0x2C4 */
+	uint8_t m_activeAlign[3];      /* 0x2C5 */
+	uint32_t m_moveThresholdMM;    /* 0x2C8 */
+	uint32_t m_tapTimeoutMs;       /* 0x2CC */
+	uint32_t m_doubleTapTimeoutMs; /* 0x2D0 */
+	uint32_t m_flickThresholdMM;   /* 0x2D4 */
+	uint32_t m_pinchThresholdMM;   /* 0x2D8 */
+	uint32_t m_panSpeedThreshold;  /* 0x2DC */
+	uint32_t m_rotAngleDeg;        /* 0x2E0 */
+	uint32_t m_holdTimeMs;         /* 0x2E4 */
+	uint32_t m_tapTimeoutUs;       /* 0x2E8 */
+	uint32_t m_doubleTapTimeoutUs; /* 0x2EC */
+	uint32_t m_moveThresholdSq;    /* 0x2F0 */
+	uint32_t m_flickThresholdSq;   /* 0x2F4 */
+	uint32_t m_pinchThreshold;     /* 0x2F8 */
+	float m_panSpeedSq;            /* 0x2FC */
+	float m_rotAngleRad;           /* 0x300 */
+	uint32_t m_holdTimeUs;         /* 0x304 */
 };
 
-extern void wpGuiTouchTrackerUpdate(void *tracker, const SceTouchData *data);
+static inline void wpGuiTouchAppend(WpGuiTouchNode **head, WpGuiTouchNode *node)
+{
+	node->m_next = NULL;
+	if (*head != NULL) {
+		WpGuiTouchNode *tail = *head;
+		while (tail->m_next != NULL)
+			tail = tail->m_next;
+		tail->m_next = node;
+	} else {
+		*head = node;
+	}
+}
+
+static inline WpGuiTouchNode *wpGuiTouchRemoveById(WpGuiTouchNode **head, uint8_t id)
+{
+	WpGuiTouchNode *cur = *head;
+	WpGuiTouchNode *prev = NULL;
+	while (cur != NULL) {
+		WpGuiTouchNode *next = cur->m_next;
+		if (cur->m_fingerId == id) {
+			if (prev != NULL)
+				prev->m_next = next;
+			else
+				*head = next;
+			cur->m_next = NULL;
+			return cur;
+		}
+		prev = cur;
+		cur = next;
+	}
+	return NULL;
+}
+
+/* 0x8106d15a */
+__attribute__((noinline))
+float wpGuiTouchCalcPinchTotal(const WpGuiTouchTracker *tracker)
+{
+	const WpGuiTouchNode *a = tracker->m_pinchA;
+	const WpGuiTouchNode *b = tracker->m_pinchB;
+	if (a == NULL || b == NULL)
+		return 0.0f;
+	int sdx = static_cast<int>(a->m_startX) - static_cast<int>(b->m_startX);
+	int sdy = static_cast<int>(a->m_startY) - static_cast<int>(b->m_startY);
+	int cdx = static_cast<int>(a->m_curX) - static_cast<int>(b->m_curX);
+	int cdy = static_cast<int>(a->m_curY) - static_cast<int>(b->m_curY);
+	float diff = static_cast<float>((cdx * cdx + cdy * cdy) - (sdx * sdx + sdy * sdy));
+	float sign = (diff >= 0.0f) ? 1.0f : -1.0f;
+	return sign * sqrtf(fabsf(diff));
+}
+
+/* 0x8106d096 */
+__attribute__((noinline))
+float wpGuiTouchCalcPinchDelta(const WpGuiTouchTracker *tracker)
+{
+	const WpGuiTouchNode *a = tracker->m_pinchA;
+	const WpGuiTouchNode *b = tracker->m_pinchB;
+	if (a == NULL || b == NULL)
+		return 0.0f;
+	int16_t px[2];
+	int16_t py[2];
+	px[0] = static_cast<int16_t>(a->m_curX - a->m_deltaX);
+	py[0] = static_cast<int16_t>(a->m_curY - a->m_deltaY);
+	px[1] = static_cast<int16_t>(b->m_curX - b->m_deltaX);
+	py[1] = static_cast<int16_t>(b->m_curY - b->m_deltaY);
+	int pdx = static_cast<int>(px[0]) - static_cast<int>(px[1]);
+	int pdy = static_cast<int>(py[0]) - static_cast<int>(py[1]);
+	int cdx = static_cast<int>(a->m_curX) - static_cast<int>(b->m_curX);
+	int cdy = static_cast<int>(a->m_curY) - static_cast<int>(b->m_curY);
+	float diff = static_cast<float>((cdx * cdx + cdy * cdy) - (pdx * pdx + pdy * pdy));
+	float sign = (diff >= 0.0f) ? 1.0f : -1.0f;
+	return sign * sqrtf(fabsf(diff));
+}
+
+/* 0x8106cfb4 */
+__attribute__((noinline))
+float wpGuiTouchCalcAngleTotal(const WpGuiTouchTracker *tracker)
+{
+	const WpGuiTouchNode *a = tracker->m_pinchA;
+	const WpGuiTouchNode *b = tracker->m_pinchB;
+	if (a == NULL || b == NULL)
+		return 0.0f;
+	int sdx = static_cast<int>(a->m_startX) - static_cast<int>(b->m_startX);
+	int sdy = static_cast<int>(a->m_startY) - static_cast<int>(b->m_startY);
+	int cdx = static_cast<int>(a->m_curX) - static_cast<int>(b->m_curX);
+	int cdy = static_cast<int>(a->m_curY) - static_cast<int>(b->m_curY);
+	float denom = sqrtf(static_cast<float>(static_cast<unsigned int>(cdx * cdx + cdy * cdy))) *
+		      sqrtf(static_cast<float>(static_cast<unsigned int>(sdx * sdx + sdy * sdy)));
+	if (denom == 0.0f)
+		return 0.0f;
+	float cosVal = static_cast<float>(sdx * cdx + sdy * cdy) / denom;
+	if (cosVal > 1.0f) cosVal = 1.0f;
+	if (cosVal < -1.0f) cosVal = -1.0f;
+	float cross = static_cast<float>(sdx * cdy - sdy * cdx);
+	return acosf(cosVal) * ((cross > 0.0f) ? 1.0f : -1.0f);
+}
+
+/* 0x8106ce9a */
+__attribute__((noinline))
+float wpGuiTouchCalcAngleDelta(const WpGuiTouchTracker *tracker)
+{
+	const WpGuiTouchNode *a = tracker->m_pinchA;
+	const WpGuiTouchNode *b = tracker->m_pinchB;
+	if (a == NULL || b == NULL)
+		return 0.0f;
+	int16_t px[2];
+	int16_t py[2];
+	px[0] = static_cast<int16_t>(a->m_curX - a->m_deltaX);
+	py[0] = static_cast<int16_t>(a->m_curY - a->m_deltaY);
+	px[1] = static_cast<int16_t>(b->m_curX - b->m_deltaX);
+	py[1] = static_cast<int16_t>(b->m_curY - b->m_deltaY);
+	int pdx = static_cast<int>(px[0]) - static_cast<int>(px[1]);
+	int pdy = static_cast<int>(py[0]) - static_cast<int>(py[1]);
+	int cdx = static_cast<int>(a->m_curX) - static_cast<int>(b->m_curX);
+	int cdy = static_cast<int>(a->m_curY) - static_cast<int>(b->m_curY);
+	float denom = sqrtf(static_cast<float>(static_cast<unsigned int>(cdx * cdx + cdy * cdy))) *
+		      sqrtf(static_cast<float>(static_cast<unsigned int>(pdx * pdx + pdy * pdy)));
+	if (denom == 0.0f)
+		return 0.0f;
+	float cosVal = static_cast<float>(pdx * cdx + pdy * cdy) / denom;
+	if (cosVal > 1.0f) cosVal = 1.0f;
+	if (cosVal < -1.0f) cosVal = -1.0f;
+	float cross = static_cast<float>(pdx * cdy - pdy * cdx);
+	return acosf(cosVal) * ((cross > 0.0f) ? 1.0f : -1.0f);
+}
+
+/* 0x8106d1de */
+__attribute__((noinline))
+int wpGuiTouchTrackerUpdate(void *trackerPtr, const SceTouchData *data)
+{
+	WpGuiTouchTracker *tracker = static_cast<WpGuiTouchTracker *>(trackerPtr);
+	if (tracker == NULL || data == NULL)
+		return -1;
+
+	WpGuiTouchNode *newDown = NULL;
+	WpGuiTouchNode *newHold = NULL;
+	WpGuiTouchNode *newMove = NULL;
+
+	if (tracker->m_pinchState == 1u && tracker->m_pinchA != NULL && tracker->m_pinchB != NULL)
+		tracker->m_pinchState = 3u;
+	else if (tracker->m_pinchState == 1u)
+		tracker->m_pinchState = 2u;
+	else if (tracker->m_pinchState == 4u)
+		tracker->m_pinchState = 0u;
+
+	WpGuiTouchNode *cur = tracker->m_allList;
+	tracker->m_downList = NULL;
+	tracker->m_holdList = NULL;
+	tracker->m_moveList = NULL;
+	tracker->m_upList = NULL;
+	while (cur != NULL) {
+		WpGuiTouchNode *next = cur->m_next;
+		uint32_t f = cur->m_id;
+		if ((f & 1u) != 0u)
+			wpGuiTouchAppend(&tracker->m_downList, cur);
+		else if ((f & 2u) != 0u)
+			wpGuiTouchAppend(&tracker->m_holdList, cur);
+		else if ((f & 4u) != 0u)
+			wpGuiTouchAppend(&tracker->m_moveList, cur);
+		else if ((f & 8u) != 0u)
+			wpGuiTouchAppend(&tracker->m_upList, cur);
+		else
+			wpGuiTouchAppend(&tracker->m_freeList, cur);
+		cur = next;
+	}
+	tracker->m_allList = NULL;
+
+	if (tracker->m_upList != NULL) {
+		for (WpGuiTouchNode *it = tracker->m_upList; it != NULL; it = it->m_next) {
+			it->m_id ^= 8u;
+			it->m_elapsed = 0u;
+		}
+		wpGuiTouchAppend(&tracker->m_freeList, tracker->m_upList);
+		tracker->m_upList = NULL;
+	}
+	if (tracker->m_downList != NULL) {
+		wpGuiTouchAppend(&tracker->m_holdList, tracker->m_downList);
+		tracker->m_downList = NULL;
+	}
+	if (tracker->m_moveList != NULL) {
+		wpGuiTouchAppend(&tracker->m_holdList, tracker->m_moveList);
+		tracker->m_moveList = NULL;
+	}
+
+	uint32_t dt = static_cast<uint32_t>(data->timeStamp) - tracker->m_lastTime;
+	for (WpGuiTouchNode *it = tracker->m_freeList; it != NULL; ) {
+		WpGuiTouchNode *next = it->m_next;
+		it->m_elapsed += dt;
+		if (tracker->m_active != 0u) {
+			if (it->m_tapPending != 0u) {
+				it->m_id ^= 0x10u;
+				it->m_tapPending = 0u;
+			} else if (it->m_elapsed > tracker->m_doubleTapTimeoutUs) {
+				if (it->m_doubleWait != 0u) {
+					++it->m_tapCount;
+					it->m_doubleWait = 0u;
+					it->m_tapPending = 1u;
+					it->m_id |= 0x10u;
+					WpGuiTouchNode *removed =
+						wpGuiTouchRemoveById(&tracker->m_freeList, it->m_fingerId);
+					wpGuiTouchAppend(&tracker->m_allList, removed);
+					it = next;
+					continue;
+				}
+				it->m_tapCount = 0u;
+			}
+		} else {
+			it->m_tapPending = 0u;
+			it->m_tapCount = 0u;
+		}
+		it = next;
+	}
+
+	for (uint32_t i = 0u; i < data->reportNum; ++i) {
+		const SceTouchReport &rep = data->report[i];
+		uint8_t id = rep.id;
+		WpGuiTouchNode *pt = wpGuiTouchRemoveById(&tracker->m_holdList, id);
+		if (pt != NULL) {
+			int16_t nx = rep.x;
+			int16_t ny = rep.y;
+			int16_t dx = static_cast<int16_t>(nx - pt->m_curX);
+			int16_t dy = static_cast<int16_t>(ny - pt->m_curY);
+			pt->m_deltaX = dx;
+			pt->m_deltaY = dy;
+			pt->m_curX = nx;
+			pt->m_curY = ny;
+			int sx = nx - static_cast<int>(pt->m_startX);
+			int sy = ny - static_cast<int>(pt->m_startY);
+			uint32_t distSq = static_cast<uint32_t>(sx * sx + sy * sy);
+			pt->m_dt = dt;
+			pt->m_elapsed += dt;
+			if (distSq > tracker->m_moveThresholdSq) {
+				pt->m_id = 4u;
+				pt->m_moved = 1u;
+				float maxDist = static_cast<float>(dt * dt) * tracker->m_panSpeedSq;
+				if (static_cast<float>(static_cast<unsigned int>(dx * dx + dy * dy)) <= maxDist)
+					pt->m_flickFrames = 0u;
+				else
+					pt->m_flickFrames = static_cast<uint8_t>(pt->m_flickFrames + dt);
+				pt->m_holdState = 0u;
+				wpGuiTouchAppend(&newMove, pt);
+			} else {
+				pt->m_id = 2u;
+				pt->m_flickFrames = 0u;
+				if (pt->m_moved == 0u && pt->m_elapsed > tracker->m_holdTimeUs) {
+					if (pt->m_holdState == 0u) {
+						pt->m_holdState = 1u;
+						pt->m_id = 34u;
+					} else if (pt->m_holdState == 1u) {
+						pt->m_holdState = 2u;
+					}
+				}
+				wpGuiTouchAppend(&newHold, pt);
+			}
+		} else {
+			uint8_t tapCount = 0u;
+			uint16_t startX = 0u;
+			uint16_t startY = 0u;
+			if (tracker->m_active != 0u) {
+				for (WpGuiTouchNode *f = tracker->m_freeList; f != NULL; f = f->m_next) {
+					if (f->m_doubleWait != 0u && f->m_elapsed < tracker->m_doubleTapTimeoutUs) {
+						int ddx = static_cast<int>(f->m_curX) - static_cast<int>(rep.x);
+						int ddy = static_cast<int>(f->m_curY) - static_cast<int>(rep.y);
+						if (static_cast<uint32_t>(ddx * ddx + ddy * ddy) < tracker->m_flickThresholdSq) {
+							tapCount = static_cast<uint8_t>(f->m_tapCount + 1u);
+							startX = f->m_startX;
+							startY = f->m_startY;
+							f->m_tapCount = 0u;
+							f->m_doubleWait = 0u;
+						}
+					}
+				}
+			}
+			pt = tracker->m_freeList;
+			if (pt == NULL)
+				return -1;
+			tracker->m_freeList = pt->m_next;
+			pt->m_next = NULL;
+			pt->m_fingerId = id;
+			pt->m_deltaX = 0;
+			pt->m_deltaY = 0;
+			pt->m_curX = rep.x;
+			pt->m_curY = rep.y;
+			pt->m_dt = 0u;
+			pt->m_elapsed = 0u;
+			if (tapCount > 0u) {
+				pt->m_startX = startX;
+				pt->m_startY = startY;
+			} else {
+				pt->m_startX = rep.x;
+				pt->m_startY = rep.y;
+			}
+			pt->m_moved = 0u;
+			pt->m_tapPending = 0u;
+			pt->m_tapCount = tapCount;
+			pt->m_doubleWait = 0u;
+			pt->m_flickPending = 0u;
+			pt->m_holdState = 0u;
+			if (tracker->m_pinchA == NULL)
+				tracker->m_pinchA = pt;
+			else if (tracker->m_pinchB == NULL)
+				tracker->m_pinchB = pt;
+			pt->m_id = 1u;
+			wpGuiTouchAppend(&newDown, pt);
+		}
+	}
+
+	tracker->m_upList = tracker->m_holdList;
+	for (WpGuiTouchNode *it = tracker->m_upList; it != NULL; it = it->m_next) {
+		it->m_id = 8u;
+		if (it->m_moved == 0u && it->m_elapsed < tracker->m_tapTimeoutUs) {
+			if (tracker->m_active != 0u) {
+				it->m_doubleWait = 1u;
+			} else {
+				it->m_tapPending = 1u;
+				it->m_tapCount = 1u;
+				it->m_id = 24u;
+			}
+		} else if (it->m_moved != 0u && it->m_flickFrames != 0u) {
+			it->m_flickPending = 1u;
+			it->m_id = 72u;
+		}
+		if (tracker->m_pinchA != NULL && tracker->m_pinchA->m_fingerId == it->m_fingerId)
+			tracker->m_pinchA = NULL;
+		else if (tracker->m_pinchB != NULL && tracker->m_pinchB->m_fingerId == it->m_fingerId)
+			tracker->m_pinchB = NULL;
+	}
+
+	tracker->m_pinchTotal = wpGuiTouchCalcPinchTotal(tracker);
+	tracker->m_pinchDelta = wpGuiTouchCalcPinchDelta(tracker);
+	tracker->m_angleTotal = wpGuiTouchCalcAngleTotal(tracker);
+	tracker->m_angleDelta = wpGuiTouchCalcAngleDelta(tracker);
+
+	uint32_t ps = tracker->m_pinchState;
+	if ((ps == 0u || ps == 4u) && tracker->m_pinchA != NULL && tracker->m_pinchB != NULL) {
+		tracker->m_pinchState = 1u;
+	} else if (ps == 2u &&
+		   (fabsf(tracker->m_pinchTotal) > static_cast<float>(tracker->m_pinchThreshold) ||
+		    fabsf(tracker->m_angleTotal) > tracker->m_rotAngleRad)) {
+		tracker->m_pinchState = 3u;
+	} else if ((ps == 3u || ps == 2u || ps == 1u) &&
+		   (tracker->m_pinchA == NULL || tracker->m_pinchB == NULL)) {
+		tracker->m_pinchState = 4u;
+	}
+
+	tracker->m_lastTime = static_cast<uint32_t>(data->timeStamp);
+	tracker->m_reportNum = data->reportNum;
+	tracker->m_downList = newDown;
+	tracker->m_holdList = newHold;
+	tracker->m_moveList = newMove;
+	if (newDown != NULL) wpGuiTouchAppend(&tracker->m_allList, newDown);
+	if (newHold != NULL) wpGuiTouchAppend(&tracker->m_allList, newHold);
+	if (newMove != NULL) wpGuiTouchAppend(&tracker->m_allList, newMove);
+	if (tracker->m_upList != NULL) wpGuiTouchAppend(&tracker->m_allList, tracker->m_upList);
+	return 0;
+}
 
 struct WpGuiTouchEvent {
 	uint32_t m_flags;
@@ -1997,8 +2377,8 @@ __attribute__((noinline)) int wpGuiTouchTrackerInit(void *trackerPtr, const SceT
 	}
 	tracker->m_active = 0;
 	tracker->m_pixelPerMM = 22.0f;
-	tracker->m_activeCount = 0;
-	tracker->m_holdCount = 0;
+	tracker->m_pinchA = NULL;
+	tracker->m_pinchB = NULL;
 	int dx = maxX - minX;
 	int dy = maxY - minY;
 	tracker->m_diagonalLen = sqrtf(static_cast<float>(static_cast<unsigned int>(dy * dy + dx * dx)));
@@ -5843,6 +6223,138 @@ WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animDa
 	WpGuiAnimPlayer *player = static_cast<WpGuiAnimPlayer *>(mem);
 	wpGuiAnimPlayerInit(player, node, animData);
 	return player;
+}
+
+/* 0x8112aff4 */
+__attribute__((noinline))
+void wpGuiAnimClearBoneOffset(uint8_t *node)
+{
+	sce::Vectormath::Simd::Aos::Vector4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+	*reinterpret_cast<sce::Vectormath::Simd::Aos::Vector4 *>(node + 0x348) = zero;
+}
+
+struct WpGuiTransformData {
+	uint32_t m_vtbl;          /* 0x00 */
+	uint32_t m_vecAlign;      /* 0x04 */
+	float m_pos[4];           /* 0x08 */
+	float m_quat[4];          /* 0x18 */
+	float m_euler[4];         /* 0x28 */
+	uint8_t m_tail[0x28];     /* 0x38 */
+	uint8_t m_useEuler;       /* 0x60 */
+};
+
+/* 0x811bf610 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Matrix4 wpGuiTransformToMatrix(const WpGuiTransformData *tr)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Vector3 pos(tr->m_pos[0], tr->m_pos[1], tr->m_pos[2]);
+	if (tr->m_useEuler != 0u) {
+		Vector3 euler(tr->m_euler[0], tr->m_euler[1], tr->m_euler[2]);
+		return Matrix4(Matrix3::rotationZYX(euler), pos);
+	}
+	Quat q(tr->m_quat[0], tr->m_quat[1], tr->m_quat[2], tr->m_quat[3]);
+	return Matrix4(q, pos);
+}
+
+/* 0x81135a3c */
+__attribute__((noinline))
+void wpGuiSceneAppendNode(WpGuiNode *scene, WpGuiNode *node)
+{
+	uint8_t *sceneBytes = reinterpret_cast<uint8_t *>(scene);
+	uint8_t *nodeBytes = reinterpret_cast<uint8_t *>(node);
+
+	WpGuiNodeRefLink *tail = reinterpret_cast<WpGuiNodeRefLink *>(sceneBytes + 0x8C);
+	WpGuiNodeRefLink *it = tail->m_next;
+	while (it != NULL) {
+		tail = it;
+		it = it->m_next;
+	}
+	void *mem = wpGuiAllocGfxObj(sizeof(WpGuiNodeRefLink));
+	WpGuiNodeRefLink *link = (mem != NULL) ? new (mem) WpGuiNodeRefLink() : NULL;
+	link->m_node = node;
+	link->m_prev = tail;
+	link->m_next = NULL;
+	tail->m_next = link;
+
+	uint16_t flags = *reinterpret_cast<const uint16_t *>(nodeBytes + 0x126);
+	if ((flags & 0x200u) != 0u) {
+		WpGuiNodeRefLink *tailB = reinterpret_cast<WpGuiNodeRefLink *>(sceneBytes + 0xA0);
+		WpGuiNodeRefLink *itB = tailB->m_next;
+		while (itB != NULL) {
+			tailB = itB;
+			itB = itB->m_next;
+		}
+		void *memB = wpGuiAllocGfxObj(sizeof(WpGuiNodeRefLink));
+		WpGuiNodeRefLink *linkB = (memB != NULL) ? new (memB) WpGuiNodeRefLink() : NULL;
+		linkB->m_node = node;
+		linkB->m_prev = tailB;
+		linkB->m_next = NULL;
+		tailB->m_next = linkB;
+	}
+}
+
+/* 0x811322b2 */
+__attribute__((noinline))
+void wpGuiSceneUpdateMatrices(WpGuiNode *scene)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(
+		reinterpret_cast<const uint8_t *>(scene) + 0x170);
+	for (uint8_t *const *cur = nodes; *cur != NULL; ++cur) {
+		uint8_t *node = *cur;
+		const WpGuiTransformData *tr = reinterpret_cast<const WpGuiTransformData *>(node + 0x198);
+		Matrix4 local = wpGuiTransformToMatrix(tr);
+		if ((*reinterpret_cast<const uint16_t *>(node + 0x29C) & 2u) != 0u) {
+			const float *scale = reinterpret_cast<const float *>(node + 0x1D8);
+			local.setCol0(local.getCol0() * scale[0]);
+			local.setCol1(local.getCol1() * scale[1]);
+			local.setCol2(local.getCol2() * scale[2]);
+		}
+		*reinterpret_cast<Matrix4 *>(node + 0x88) = local;
+		*reinterpret_cast<int *>(node + 0x290) = 1;
+		int type = *reinterpret_cast<const int *>(node + 0x26C);
+		if (type == 7) {
+			int16_t parentIdx = *reinterpret_cast<const int16_t *>(node + 0x298);
+			uint8_t *parent = nodes[parentIdx];
+			Matrix4 parentWorld = *reinterpret_cast<const Matrix4 *>(parent + 0xC8);
+			Matrix4 world = parentWorld * local;
+			*reinterpret_cast<Matrix4 *>(node + 0xC8) = world;
+			Matrix4 bind = *reinterpret_cast<const Matrix4 *>(node + 0x200);
+			*reinterpret_cast<Matrix4 *>(node + 0x08) = world * bind;
+			wpGuiAnimClearBoneOffset(node);
+		} else {
+			int savedFlag = *reinterpret_cast<const int *>(node + 0x288);
+			*reinterpret_cast<int *>(node + 0x288) = 0;
+			*reinterpret_cast<Matrix4 *>(node + 0x108) = Matrix4::identity();
+			typedef void (*UpdateFn)(uint8_t *, int, float);
+			UpdateFn fn = (*reinterpret_cast<UpdateFn *const *>(node))[3];
+			fn(node, 0, 0.0f);
+			*reinterpret_cast<int *>(node + 0x288) = savedFlag;
+		}
+	}
+}
+
+/* 0x811325a4 */
+__attribute__((noinline))
+void wpGuiSceneUpdateInvMatrices(WpGuiNode *scene)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(
+		reinterpret_cast<const uint8_t *>(scene) + 0x170);
+	for (uint8_t *const *cur = nodes; *cur != NULL; ++cur) {
+		uint8_t *node = *cur;
+		if ((*reinterpret_cast<const uint16_t *>(node + 0x29C) & 0x20u) != 0u) {
+			const Matrix4 &world = *reinterpret_cast<const Matrix4 *>(node + 0xC8);
+			Transform3 xf(
+				Matrix3(world.getCol0().getXYZ(),
+					world.getCol1().getXYZ(),
+					world.getCol2().getXYZ()),
+				world.getCol3().getXYZ());
+			*reinterpret_cast<Matrix4 *>(node + 0x108) = Matrix4(inverse(xf));
+			*reinterpret_cast<Matrix4 *>(node + 0x148) = Matrix4::identity();
+		}
+	}
 }
 extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *player, int duration, uint8_t flag,
 			       float speed, WpGuiAnimPlayer *prev);
