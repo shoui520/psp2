@@ -190,6 +190,11 @@ void WpGuiFingerHand::setState(int state)
 	}
 }
 
+struct WpGuiCubeHeadMatBind;
+struct WpGuiTexture;
+extern struct WpGuiMaterial *wpGuiOverlayBindCubeHeadMat(WpGuiCubeHeadMatBind *out, WpGuiPanel *panel,
+							 const char *nodeName, WpGuiTexture *tex);
+
 __attribute__((noinline)) WpGuiFinderFrame::WpGuiFinderFrame(void *owner)
 	: m_panel()
 	, m_anim()
@@ -198,7 +203,7 @@ __attribute__((noinline)) WpGuiFinderFrame::WpGuiFinderFrame(void *owner)
 	m_anim.load("GUI/Finder/FRAME_INOUT", &m_panel);
 	WpGuiFinderPlane *plane = static_cast<WpGuiFinderPlane *>(wpGuiAlloc(sizeof(WpGuiFinderPlane), g_guiAllocator));
 	if (plane != NULL)
-		plane = new (plane) WpGuiFinderPlane(&m_panel, "FinderPlane", owner);
+		wpGuiOverlayBindCubeHeadMat(reinterpret_cast<struct WpGuiCubeHeadMatBind *>(plane), &m_panel, "FinderPlane", reinterpret_cast<struct WpGuiTexture *>(owner));
 	m_plane = plane;
 }
 
@@ -1340,7 +1345,7 @@ extern void *wpCharaGetShaderPatcherSingleton();
 int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher) __attribute__((noinline));
 extern void wpBpmInitArchives();
 extern void *wpGuiAllocGfxObj(size_t size);
-extern WpGuiAllocatorBase *wpGuiVertexRingInit(void *mem, const char *name, int count);
+extern void wpGuiGfxInitStepC(void *ctxPtr);
 WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem);
 void wpGuiInitEvents();
 void wpGuiInitResources();
@@ -2674,8 +2679,10 @@ void WpGuiApp::onEnter()
 
 	void *ringMem = wpGuiAllocGfxObj(84);
 	WpGuiAllocatorBase *ring = NULL;
-	if (ringMem != NULL)
-		ring = wpGuiVertexRingInit(ringMem, "myot1", 100);
+	if (ringMem != NULL) {
+		wpGuiGfxInitStepC(ringMem);
+		ring = static_cast<WpGuiAllocatorBase *>(ringMem);
+	}
 	g_guiVertexRing = ring;
 
 	void *layerAMem = wpGuiAllocGfxObj(188);
@@ -2867,7 +2874,11 @@ extern float *wpCharaCopyFloatGroupB(float *result);
 extern float *wpCharaCopyFloatGroupC(float *result);
 extern int wpGuiFaceDetectorRun(const int *modePtr);
 extern void wpGuiCvStringInit(void *str, const char *path);
-extern void wpGuiCvImread(const void *str, void *outMat, const int *dims, int mode);
+namespace cv {
+	struct Mat;
+	template <typename T> struct Size_ { T width, height; Size_(T w, T h) : width(w), height(h) {} };
+	void resize(const Mat &src, Mat &dst, Size_<int> dsize, double fx, double fy, int interpolation);
+}
 extern void cvFreeDebug(void *ptr, const char *file, int line);
 extern void wpGuiOverlayConfigure(void *overlay, int mode, int flags, int target, int extra);
 
@@ -2958,7 +2969,9 @@ __attribute__((noinline)) void wpGuiLoadDemoFacePng(WpGuiApp *app, const char *p
 	WpGuiCvMat mat;
 	memset(&mat, 0, sizeof(mat));
 	int dims[2] = { 640, 480 };
-	wpGuiCvImread(&pathStr, &mat, dims, 3);
+	cv::resize(*reinterpret_cast<const cv::Mat *>(&pathStr),
+		   *reinterpret_cast<cv::Mat *>(&mat),
+		   cv::Size_<int>(dims[0], dims[1]), 0.0, 0.0, 3);
 	uint8_t *dst = static_cast<uint8_t *>(bxVFontTexData(app->m_shaderA));
 	for (int y = 0; y < 480; ++y) {
 		uint8_t *row = dst;
@@ -12676,7 +12689,9 @@ void wpHelloFaceLoadTemplate(void *classifierPtr, int partId, int subId, const v
 	WpGuiCvMatFull resized;
 	memset(&resized, 0, sizeof(resized));
 	int dims[2] = { 64, 64 };
-	wpGuiCvImread(&cropped, &resized, dims, 3);
+	cv::resize(*reinterpret_cast<const cv::Mat *>(&cropped),
+		   *reinterpret_cast<cv::Mat *>(&resized),
+		   cv::Size_<int>(dims[0], dims[1]), 0.0, 0.0, 3);
 
 	WpHelloFaceTemplate tmpl;
 	wpHelloFaceExtractTemplate(&tmpl, partId, subId, &resized);
@@ -13014,7 +13029,9 @@ int wpGuiFaceDetectorRun(const int *modePtr)
 	WpGuiCvMatFull smallMat;
 	memset(&smallMat, 0, sizeof(smallMat));
 	int dims[2] = { 192, 192 };
-	wpGuiCvImread(&grayMat, &smallMat, dims, 3);
+	cv::resize(*reinterpret_cast<const cv::Mat *>(&grayMat),
+		   *reinterpret_cast<cv::Mat *>(&smallMat),
+		   cv::Size_<int>(dims[0], dims[1]), 0.0, 0.0, 3);
 
 	WpHelloFaceResultVec *resVec = static_cast<WpHelloFaceResultVec *>(g_charaSysStateA);
 	if (resVec->m_begin != resVec->m_end) {
