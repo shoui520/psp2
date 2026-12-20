@@ -5,9 +5,11 @@
 
 #include "model_resources.h"
 
+class ColorDisplayBuffersPsp2;
 struct GxmCmdBuffer;
 class RenderLightSystem;
 class WpRenderQueue;
+class WpRenderTarget;
 
 struct WpRenderView {
 	void setOrtho(int width, int height, float size,
@@ -50,6 +52,8 @@ public:
 	void renderObjectsAlt(GxmCmdBuffer *buffer, WpRenderQueue *queue);
 	void renderGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue);
 	void renderBgGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue);
+	void renderViews(ColorDisplayBuffersPsp2 *display, WpRenderQueue *queue,
+			 WpRenderTarget *target);
 	static void collectDrawList(WpRenderQueue *queue,
 				    std::vector<WpModelPose *> &list,
 				    const sce::Vectormath::Simd::Aos::Matrix4 &proj,
@@ -70,6 +74,8 @@ private:
 	sce::Vectormath::Simd::Aos::Matrix4 m_ortho;
 	sce::Vectormath::Simd::Aos::Vector4 m_param;
 };
+
+void wpRenderFullscreenClearQuad(GxmCmdBuffer *buffer);
 
 class WpPoseList {
 public:

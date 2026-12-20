@@ -83,6 +83,7 @@ struct DisplayCallbackData {
 };
 
 int wpDisplayQueueCallback(const void *data);
+int wpDisplayFlushStream(unsigned int *display);
 unsigned int wpGetDisplayDataSize();
 int wpProcessCmdBuffer(DisplayAllocator *allocator);
 int wpCharaTextureSetLodBiasSafe(void *texture, int bias);
@@ -107,7 +108,9 @@ protected:
 	unsigned int m_height;
 };
 
+class RenderSystem;
 class ColorDisplayBuffersPsp2 : public DisplayBuffersPsp2 {
+	friend class RenderSystem;
 	friend int wpCharaGetDisplayEntry(unsigned int **outA, unsigned int *outB,
 					  unsigned int *outC, unsigned int **outD);
 	friend unsigned int wpCharaSetDisplayFlag(unsigned int value);

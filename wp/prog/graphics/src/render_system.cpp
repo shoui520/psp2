@@ -1,6 +1,8 @@
 #include "render_system.h"
 #include "render_light_system.h"
 #include "render_queue.h"
+#include "display_buffers_psp2.h"
+#include "wp_render_target.h"
 #include "clear_obj.h"
 #include "chara.h"
 
@@ -349,6 +351,137 @@ void RenderSystem::renderBgGauges(GxmCmdBuffer *buffer, WpRenderQueue *queue)
 	wpEmitCmd(ctx.m_cmdBuffer, 20, 0u);
 	wpEmitCmd(buffer, 16, 0x00400000u);
 	wpEmitCmd(buffer, 20, 0u);
+}
+
+extern void *g_blitVertexProgram;
+extern void *g_blitFragmentProgram;
+extern void *g_blitIndexBuffer;
+
+static inline bool wpAllocCmdData(GxmCmdBufferPart *part, unsigned int size,
+				  unsigned int alignMask, void **outPtr)
+{
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + alignMask) & ~alignMask;
+	part->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(part->m_base)) +
+		    size >
+	    part->m_size) {
+		if (part->m_grow(part, static_cast<int>(size)) != 0)
+			return false;
+		aligned = (reinterpret_cast<uintptr_t>(part->m_cur) + alignMask) & ~alignMask;
+		part->m_cur = reinterpret_cast<uint8_t *>(aligned);
+	}
+	*outPtr = reinterpret_cast<void *>(aligned);
+	part->m_cur = reinterpret_cast<uint8_t *>(aligned + size);
+	return true;
+}
+
+struct WpBlitVertex {
+	float m_x;
+	float m_y;
+	float m_z;
+	uint32_t m_color;
+};
+
+void wpRenderFullscreenClearQuad(GxmCmdBuffer *buffer)
+{
+	wpEmitCmd(buffer, 26, 0x00008000u);
+	wpEmitCmd(buffer, 64,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitVertexProgram)));
+	wpEmitCmd(buffer, 66,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitFragmentProgram)));
+	void *rawVerts = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 128, 3u, &rawVerts)) {
+		WpBlitVertex *verts = reinterpret_cast<WpBlitVertex *>(rawVerts);
+		const uint32_t col = 0xFF000000u;
+		verts[0].m_x = 1.0f;  verts[0].m_y = 1.0f;  verts[0].m_z = 0.0f; verts[0].m_color = col;
+		verts[1].m_x = 1.0f;  verts[1].m_y = -1.0f; verts[1].m_z = 0.0f; verts[1].m_color = col;
+		verts[2].m_x = 1.0f;  verts[2].m_y = -1.0f; verts[2].m_z = 0.0f; verts[2].m_color = col;
+		verts[3].m_x = -1.0f; verts[3].m_y = -1.0f; verts[3].m_z = 0.0f; verts[3].m_color = col;
+		verts[4].m_x = -1.0f; verts[4].m_y = -1.0f; verts[4].m_z = 0.0f; verts[4].m_color = col;
+		verts[5].m_x = -1.0f; verts[5].m_y = 1.0f;  verts[5].m_z = 0.0f; verts[5].m_color = col;
+		verts[6].m_x = -1.0f; verts[6].m_y = 1.0f;  verts[6].m_z = 0.0f; verts[6].m_color = col;
+		verts[7].m_x = 1.0f;  verts[7].m_y = 1.0f;  verts[7].m_z = 0.0f; verts[7].m_color = col;
+	}
+	void *rawVtxArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 8, 3u, &rawVtxArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawVtxArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawVerts));
+		args[1] = 0;
+		wpEmitCmd(buffer, 81, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 20, 0x00100000u);
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	void *rawDrawArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 16, 3u, &rawDrawArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawDrawArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitIndexBuffer));
+		args[1] = 0x04000000u;
+		args[2] = 0;
+		args[3] = 8;
+		wpEmitCmd(buffer, 82, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 16, 0x00400000u);
+	wpEmitCmd(buffer, 26, 0u);
+}
+
+void RenderSystem::renderViews(ColorDisplayBuffersPsp2 *display, WpRenderQueue *queue,
+			       WpRenderTarget *target)
+{
+	if (m_views.empty())
+		return;
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(&display->m_allocator);
+	wpCmdSetRenderTarget(cmdBuffer, target, 0u);
+	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
+	for (std::vector<WpRenderView *>::iterator it = m_views.begin();
+	     it != m_views.end(); ++it) {
+		WpRenderView *view = *it;
+		if (view == NULL)
+			continue;
+		wpCharaManagerFinalizeSubmit(reinterpret_cast<unsigned char *>(queue));
+		wpModelPoseCollectDrawItems(
+			view->m_proj, view->m_view, queue,
+			reinterpret_cast<WpModelPose *>(static_cast<uintptr_t>(view->m_width)),
+			static_cast<unsigned int>(view->m_isOrtho), 0xFFFFFFFFu);
+		wpEmitCmd(cmdBuffer, 26, 0u);
+		wpEmitCmd(cmdBuffer, 20, 0x00100000u);
+		wpEmitCmd(cmdBuffer, 16, 0x01C00000u);
+		wpEmitCmd(cmdBuffer, 39, 1u);
+		void *rawParam = NULL;
+		if (wpAllocCmdData(&cmdBuffer->m_third, 16, 15u, &rawParam)) {
+			memcpy(rawParam, &view->m_param, 16);
+			void *rawArgs = NULL;
+			if (wpAllocCmdData(&cmdBuffer->m_third, 12, 3u, &rawArgs)) {
+				uint32_t *args = reinterpret_cast<uint32_t *>(rawArgs);
+				args[0] = 5;
+				args[1] = static_cast<uint32_t>(
+					reinterpret_cast<uintptr_t>(rawParam));
+				args[2] = 16;
+				wpEmitCmd(cmdBuffer, 78,
+					  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+			}
+		}
+		WpDrawContext ctx;
+		ctx.m_cmdBuffer = cmdBuffer;
+		ctx.m_view = view->m_view;
+		ctx.m_proj = view->m_proj * view->m_view;
+		sce::Vectormath::Simd::Aos::Vector4 eyeColor(view->m_eye);
+		ctx.m_params.setColor(&eyeColor);
+		ctx.m_params.emit(cmdBuffer);
+		queue->sortTransparentBucket();
+		queue->executeBucket(&ctx, 0);
+		queue->executeBucket(&ctx, 1);
+		wpEmitCmd(ctx.m_cmdBuffer, 20, 0x00100000u);
+		queue->executeBucket(&ctx, 2);
+		wpEmitCmd(ctx.m_cmdBuffer, 20, 0u);
+	}
+	wpRenderFullscreenClearQuad(cmdBuffer);
+	void *rawEnd = NULL;
+	if (wpAllocCmdData(&cmdBuffer->m_second, 8, 3u, &rawEnd)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawEnd);
+		args[0] = 0;
+		args[1] = 0;
+		wpEmitCmd(cmdBuffer, 3, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
 }
 
 RenderLightSystem::RenderLightSystem()
