@@ -148,6 +148,7 @@ public:
 	int beginScene(ColorSurfacePsp2 *colorSurface, DepthStencilSurfacePsp2 *depthSurface,
 		       unsigned char useSync);
 	void endScene(unsigned char notify);
+	void setUseShadowSurfaces(unsigned char enable);
 
 private:
 	uint8_t m_displayState[12];

@@ -1,0 +1,205 @@
+#include "../inc/menu.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "chara.h"
+#include "sh_log.h"
+
+#define MENU_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/menu/src/menu.cpp"
+
+extern int g_menuThemeId;
+extern void wpMenuEntryReset(WpMenuAppEntry *entry);
+extern void wpMenuBuildBg(WpAppMenu *menu, const char *name, int index, int themeId, int isTop);
+extern void wpMenuBuildHeader(WpAppMenu *menu, int kind, int index, int themeId);
+extern void wpMenuBuildTopTile(WpAppMenu *menu, int kind, int index, int themeId);
+extern void wpMenuBuildSubTile(WpAppMenu *menu, int kind, int index, int themeId);
+extern void wpMenuBuildHelpTile(WpAppMenu *menu, int kind, int index, int themeId);
+extern void wpMenuBuildHintGroup(WpAppMenu *menu);
+extern int wpCharaPostActivityStatus(char *buffer, const char *text);
+
+__attribute__((noinline)) void wpMenuDeactivateView(WpMenuActiveView *view)
+{
+	if (view->m_state != 3) {
+		view->m_deactivating = 1;
+		view->m_state = 3;
+	}
+}
+
+void WpAppMenu::loadGroup(int groupId)
+{
+	for (int i = 0; i < 13; ++i)
+		wpMenuEntryReset(&m_apps[i]);
+
+	m_appCount = 0;
+	m_groupId = -1;
+	m_curAppIndex = -1;
+	m_prevAppIndex = -1;
+	wpCharaSetBasePathStorages("graphics/ui/ja/", "");
+	m_groupId = groupId;
+
+	switch (groupId) {
+	case 0: {
+		int theme = rand() % 5;
+		g_menuThemeId = theme;
+		m_themeIds[0] = theme;
+		m_themeIds[1] = theme;
+		m_themeIds[2] = theme;
+		m_themeIds[3] = theme;
+		m_themeIds[4] = theme;
+		m_themeIds[5] = theme;
+		wpMenuBuildBg(this, "top_app", 0, theme, 1);
+		wpMenuBuildHeader(this, 1, 1, m_themeIds[0]);
+		wpMenuBuildTopTile(this, 2, 2, m_themeIds[0]);
+		wpMenuBuildTopTile(this, 3, 3, m_themeIds[1]);
+		wpMenuBuildTopTile(this, 7, 4, m_themeIds[2]);
+		wpMenuBuildTopTile(this, 9, 5, m_themeIds[3]);
+		wpMenuBuildTopTile(this, 11, 6, m_themeIds[4]);
+		wpMenuBuildTopTile(this, 13, 7, m_themeIds[5]);
+		m_appCount = 8;
+		break;
+	}
+	case 1: {
+		int theme = m_themeIds[1];
+		wpMenuBuildBg(this, "1st_app", 0, theme, 0);
+		wpMenuBuildHeader(this, 4, 1, theme);
+		wpMenuBuildSubTile(this, 0, 2, theme);
+		wpMenuBuildHelpTile(this, 0, 3, theme);
+		wpMenuBuildBg(this, "flick_app", 4, theme, 0);
+		wpMenuBuildHeader(this, 5, 5, theme);
+		wpMenuBuildSubTile(this, 1, 6, theme);
+		wpMenuBuildHelpTile(this, 1, 7, theme);
+		wpMenuBuildBg(this, "back_app", 8, theme, 0);
+		wpMenuBuildHeader(this, 6, 9, theme);
+		wpMenuBuildSubTile(this, 2, 10, theme);
+		wpMenuBuildHelpTile(this, 2, 11, theme);
+		wpMenuBuildHelpTile(this, 3, 12, theme);
+		m_appCount = 13;
+		break;
+	}
+	case 2: {
+		int theme = m_themeIds[2];
+		wpMenuBuildBg(this, "sp_app", 0, theme, 0);
+		wpMenuBuildHeader(this, 8, 1, theme);
+		wpMenuBuildSubTile(this, 3, 2, theme);
+		wpMenuBuildHelpTile(this, 5, 3, theme);
+		wpMenuBuildBg(this, "sp_app2", 4, theme, 0);
+		wpMenuBuildHeader(this, 8, 5, theme);
+		wpMenuBuildSubTile(this, 6, 6, theme);
+		wpMenuBuildHelpTile(this, 5, 7, theme);
+		m_appCount = 8;
+		break;
+	}
+	case 3: {
+		int theme = m_themeIds[3];
+		wpMenuBuildBg(this, "bb_app", 0, theme, 0);
+		wpMenuBuildHeader(this, 10, 1, theme);
+		wpMenuBuildSubTile(this, 4, 2, theme);
+		wpMenuBuildHelpTile(this, 4, 3, theme);
+		m_appCount = 4;
+		break;
+	}
+	case 4: {
+		int theme = m_themeIds[4];
+		wpMenuBuildBg(this, "sw_app", 0, theme, 0);
+		wpMenuBuildHeader(this, 12, 1, theme);
+		wpMenuBuildSubTile(this, 5, 2, theme);
+		m_appCount = 3;
+		break;
+	}
+	case 5: {
+		int theme = m_themeIds[5];
+		wpMenuBuildBg(this, "hf_app", 0, theme, 0);
+		wpMenuBuildHeader(this, 14, 1, theme);
+		wpMenuBuildSubTile(this, 6, 2, theme);
+		m_appCount = 3;
+		break;
+	}
+	case 6:
+		wpMenuBuildHintGroup(this);
+		break;
+	default:
+		break;
+	}
+}
+
+int WpAppMenu::startApp(const char *name)
+{
+	wpMenuDeactivateView(&m_activeView);
+	for (unsigned int i = 0; i < m_appCount; ++i) {
+		if (strcmp(m_apps[i].m_name, name) == 0) {
+			m_prevAppIndex = m_curAppIndex;
+			m_curAppIndex = static_cast<int>(i);
+			m_menuState[0x1C8] = 1;
+			return 1;
+		}
+	}
+	return static_cast<int>(reinterpret_cast<uintptr_t>(
+		wpHeapAssert("0", MENU_SOURCE_FILE, 954)));
+}
+
+int WpAppMenu::postMasterActivity(int gameId)
+{
+	int index = gameId - 1;
+	uint8_t *flag = &g_charaInputStateStorage.m_stateBytes[0xB0 + index];
+	if (*flag != 0)
+		return 0;
+	*flag = 1;
+	wpCharaSavedataSave(&g_charaSavedataState, 0);
+
+	if (static_cast<unsigned int>(index) <= 4u) {
+		WpMenuActivityStrings *strings = g_menuActivityStrings[m_localeIndex];
+		switch (index) {
+		case 0: {
+			char buf[1028];
+			sprintf(buf, strings->m_quickTouchMaster);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+			break;
+		}
+		case 1: {
+			char buf[1028];
+			sprintf(buf, strings->m_digitSliderMaster);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+			break;
+		}
+		case 2: {
+			char buf[1028];
+			sprintf(buf, strings->m_photoPuzzleMaster);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+			break;
+		}
+		case 3: {
+			char buf[1028];
+			sprintf(buf, strings->m_loopVoiceMaster);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+			break;
+		}
+		case 4: {
+			char buf[1028];
+			sprintf(buf, strings->m_helloFaceMaster);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+			break;
+		}
+		default:
+			break;
+		}
+	}
+	return 1;
+}
+
+int WpAppMenu::postMilestoneActivity(int gameId, int count)
+{
+	WpMenuActivityStrings *strings = g_menuActivityStrings[m_localeIndex];
+	char buf[1028];
+	if (gameId > 4) {
+		if (gameId <= 5) {
+			sprintf(buf, strings->m_helloFaceMilestoneFmt, count);
+			return wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+	} else if (gameId > 3) {
+		sprintf(buf, strings->m_loopVoiceMilestoneFmt, count);
+		return wpCharaPostActivityStatus(g_activityBuffer, buf);
+	}
+	return count;
+}

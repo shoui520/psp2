@@ -1043,3 +1043,22 @@ int wpCharaInitManagerShaders(CharaManagerStorage *manager)
 	manager->m_textureManager = textureManager;
 	return (int)(uintptr_t)textureManager;
 }
+
+extern unsigned char g_hintAppState[];
+extern void wpHintAppInit(void *state, int mode);
+extern int wpHintAppStart(void *state, const char *name);
+
+void wpHintAppInitGlobal()
+{
+	wpHintAppInit(g_hintAppState, 5);
+}
+
+int wpHintAppStartGlobal(const char *name)
+{
+	return wpHintAppStart(g_hintAppState, name);
+}
+
+int wpCharaSavedataSaveGlobal(unsigned char flag)
+{
+	return wpCharaSavedataSave(&g_charaSavedataState, flag);
+}

@@ -216,6 +216,12 @@ int ColorDisplayBuffersPsp2::submit(int unusedFirst, int unusedSecond, int extra
 	return wpCmdBufferSubmit(&m_allocator);
 }
 
+void ColorDisplayBuffersPsp2::setUseShadowSurfaces(unsigned char enable)
+{
+	m_colorSurfaces = enable ? m_shadowSurfaces : m_colorSurfacesArray;
+	m_initFlag = enable;
+}
+
 extern "C" int sceGxmTextureSetMinFilter(void *texture, int filter);
 extern "C" int sceGxmTextureSetMagFilter(void *texture, int filter);
 extern "C" int sceGxmTextureSetLodBias(void *texture, unsigned int bias);
