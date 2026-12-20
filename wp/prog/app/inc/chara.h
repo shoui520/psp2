@@ -27,6 +27,9 @@ public:
 	void render(int variant);
 	void renderDirect(int arg);
 	void renderWithMatrices(const void *matrices, int variant);
+	void setUvOffset(float offsetU, float speedU, float offsetV, float speedV);
+	void ensureAlphaParam();
+	void queueWithLight(void *lightDesc, int arg);
 
 	unsigned int m_dispatch;
 	int m_currentMode;

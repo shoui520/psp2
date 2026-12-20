@@ -61,16 +61,25 @@ void wpModelPoseWriteSkinMatrices(WpModelPose *pose,
 				  sce::Vectormath::Simd::Aos::Matrix4 *outMatrices);
 
 struct WpCharaAlphaParam {
+	WpCharaAlphaParam();
+
 	float m_alpha;
-	uint8_t m_pad[9];
+	float m_target;
+	float m_speed;
+	uint8_t m_animating;
 	uint8_t m_enabled;
+	uint8_t m_pad[2];
 };
 
 struct WpCharaUvOffsetParam {
+	WpCharaUvOffsetParam();
+
 	float m_u;
 	float m_v;
-	uint8_t m_pad[8];
+	float m_speedU;
+	float m_speedV;
 	uint8_t m_filterUvScroll;
+	uint8_t m_pad[3];
 };
 
 void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,

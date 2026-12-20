@@ -200,6 +200,16 @@ void wpModelPoseApplyWorldMatrices(WpModelPose *pose,
 	}
 }
 
+WpCharaAlphaParam::WpCharaAlphaParam()
+	: m_alpha(1.0f), m_target(0.0f), m_speed(0.0f), m_animating(0), m_enabled(0)
+{
+}
+
+WpCharaUvOffsetParam::WpCharaUvOffsetParam()
+	: m_u(0.0f), m_v(0.0f), m_speedU(0.0f), m_speedV(0.0f), m_filterUvScroll(0)
+{
+}
+
 void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 			     GxmCmdBuffer *cmdBuffer,
 			     WpModelPose *pose,

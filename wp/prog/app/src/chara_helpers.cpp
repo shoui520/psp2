@@ -3,6 +3,7 @@
 #include "wp_camera.h"
 
 #include <arm_neon.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -624,6 +625,78 @@ void CharaObject::renderWithMatrices(const void *matrices, int variant)
 	const WpMat4 *proj = camera->getProjectionMatrix();
 	const WpMat4 *viewPtr = camera->getViewMatrixPtr();
 	wpCharaManagerQueuePose(g_charaManager, cmdBuffer, pose, proj, viewPtr, variant);
+}
+
+extern void wpCharaQueueDirect(unsigned char *queue, WpModelPose *pose, int arg);
+
+void CharaObject::setUvOffset(float offsetU, float speedU, float offsetV, float speedV)
+{
+	WpCharaUvOffsetParam *param = reinterpret_cast<WpCharaUvOffsetParam *>(m_ownedVector);
+	if (param == NULL) {
+		param = new WpCharaUvOffsetParam();
+		m_ownedVector = param;
+	}
+	param->m_u = offsetU;
+	param->m_v = offsetV;
+	param->m_speedU = speedU;
+	param->m_speedV = speedV;
+}
+
+void CharaObject::ensureAlphaParam()
+{
+	if (m_ownedMatrix == NULL) {
+		m_ownedMatrix = new WpCharaAlphaParam();
+	}
+}
+
+void CharaObject::queueWithLight(void *lightDesc, int arg)
+{
+	if (m_currentMode == 2)
+		return;
+	if (m_initialized == 0)
+		return;
+	WpModelPose *pose = reinterpret_cast<WpModelPose *>(m_heapPtr);
+	GxmCmdBuffer *cmdBuffer = reinterpret_cast<GxmCmdBuffer *>(g_renderContext + 0x2C);
+	if (m_ownedVector != NULL) {
+		wpCharaMaterialSetUvOffset(
+			reinterpret_cast<const WpCharaUvOffsetParam *>(m_ownedVector),
+			cmdBuffer, pose);
+	}
+	if (m_ownedMatrix != NULL) {
+		wpCharaMaterialSetAlpha(
+			reinterpret_cast<const WpCharaAlphaParam *>(m_ownedMatrix),
+			cmdBuffer, pose, -0.1f);
+	}
+	pose->m_renderData = reinterpret_cast<WpLightDesc *>(lightDesc);
+	memcpy(pose->m_transform, m_worldMatrix, sizeof(pose->m_transform));
+	wpCharaQueueDirect(g_charaManager + 0x1804, pose, arg);
+}
+
+int wpRaySphereIntersect(WpVec4 *outHit, const WpVec4 *sphereCenter,
+			 WpVec4 *rayDir, const WpVec4 *rayOrigin, float radius)
+{
+	WpVec4 offset;
+	wpVec4Sub(&offset, rayOrigin, sphereCenter);
+	wpVec4Normalize(rayDir);
+	float dirX = rayDir->x;
+	float dirY = rayDir->y;
+	float dirZ = rayDir->z;
+	float coeffA = dirY * dirY + dirX * dirX + dirZ * dirZ;
+	float halfB = dirY * offset.y + dirX * offset.x + dirZ * offset.z;
+	float coeffC = offset.y * offset.y + offset.x * offset.x +
+		       offset.z * offset.z - radius * radius;
+	float disc = (halfB * 2.0f) * (halfB * 2.0f) - (coeffA * 4.0f) * coeffC;
+	if (disc <= 0.0f)
+		return 0;
+	float root = sqrtf(disc);
+	float dist = ((-2.0f * halfB) - root) / (coeffA * 2.0f);
+	WpVec4 step;
+	wpVec4Mul(&step, rayDir, dist);
+	WpVec4 hit;
+	wpVec4Add(&hit, &step, &offset);
+	*outHit = hit;
+	wpVec4AddTo(outHit, sphereCenter);
+	return 1;
 }
 
 __attribute__((noinline)) unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData)
