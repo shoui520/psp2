@@ -85,7 +85,22 @@ struct CSurvivalReplayStream {
 	uint32_t m_cursor;
 };
 
+struct CSurvivalInputState {
+	int16_t m_swingFrames;
+	int16_t m_moveSpeed;
+	uint16_t m_flags;
+	int16_t m_rotX;
+	int16_t m_rotY;
+	int16_t m_rotZ;
+
+	void update();
+	void fromMatrix(const sce::Vectormath::Simd::Aos::Matrix3 &rot);
+	void toMatrix(float32x4_t outCols[3]) const;
+};
+
 struct CSurvivalPictoman {
+	CSurvivalPictoman(CSurvivalSeq *owner, WpModelPose *mainPose, void *skel,
+			  WpModelPose *shadowA, WpModelPose *shadowB);
 	void updateState(float dt);
 	void update(float dt);
 	void render(GxmCmdBuffer *cmd);
@@ -137,6 +152,7 @@ public:
 	void initStage();
 	void updateCameraFromPictoman();
 	void updateLightPos(const float32x4_t *mat);
+	void syncPictomanLight(float32x4_t *outMat);
 	void spawnStar(float dt);
 	void spawnBall(float minY, float maxY);
 	void updatePhase();

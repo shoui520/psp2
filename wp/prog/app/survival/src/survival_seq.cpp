@@ -278,10 +278,7 @@ void CSurvivalSeq::initStage()
 					WpModelPose *basePose = wpCreateModelPose(baseDef);
 					WpModelPose *shadowA = wpCreateModelPose(shadowDef);
 					WpModelPose *shadowB = wpCreateModelPose(shadowDef);
-					pictoman->m_owner = this;
-					pictoman->m_mainPose = basePose;
-					pictoman->m_shadowPoseA = shadowA;
-					pictoman->m_shadowPoseB = shadowB;
+					new (pictoman) CSurvivalPictoman(this, basePose, skel, shadowA, shadowB);
 				}
 			}
 		}
@@ -543,8 +540,8 @@ extern void wpCharaDrawShadowPlane(GxmCmdBuffer *cmd, WpModelPose *pose,
 				   WpShaderParams *shaderParams, const float32x4_t *pos,
 				   float farDist, float radius, float scale, float alpha,
 				   const float *lightPos, const float *plane, uint32_t color);
-extern void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
-				 const float32x4_t &pos);
+void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
+			  const float32x4_t &pos);
 extern void wpCharaDrawStarShadow(GxmCmdBuffer *cmd, WpShaderParams *shaderParams,
 				  const float *plane, const float32x4_t *pos,
 				  float nearDist, float farDist, float yaw,
@@ -1888,4 +1885,221 @@ WpAppSceneBase *wpCreateBbSeq(int arg)
 	if (mem != NULL)
 		return new (mem) CSurvivalSeq();
 	return NULL;
+}
+
+extern "C" {
+int sceSndxInstanceSetPan(int handle, float pan, float gain);
+int wpCharaMotInitData(void *motCtrl);
+}
+
+static uint32_t wpSurvivalCrc32(const char *str)
+{
+	uint32_t crc = 0xFFFFFFFFu;
+	while (str != NULL && *str != '\0') {
+		uint32_t val = static_cast<uint8_t>(*str) ^ static_cast<uint8_t>(crc);
+		for (int i = 0; i < 8; ++i) {
+			if ((val & 1u) != 0)
+				val = (val >> 1) ^ 0xEDB88320u;
+			else
+				val >>= 1;
+		}
+		crc = (crc >> 8) ^ val;
+		++str;
+	}
+	return crc;
+}
+
+/* 0x8101e780 */
+CSurvivalPictoman::CSurvivalPictoman(CSurvivalSeq *owner, WpModelPose *mainPose, void *skel,
+				     WpModelPose *shadowA, WpModelPose *shadowB)
+{
+	m_owner = owner;
+	memset(m_input, 0, sizeof(m_input));
+	m_recorder = NULL;
+	m_player = NULL;
+	m_target = reinterpret_cast<CSurvivalTargetRect *>(
+		reinterpret_cast<uint8_t *>(owner) + 0x494);
+	m_hipJointIdx = 0;
+	m_mainPose = mainPose;
+	m_shadowPoseA = shadowA;
+	m_shadowPoseB = shadowB;
+	sce::Vectormath::Simd::Aos::Vector4 up(0.0f, 1.0f, 0.0f, 0.0f);
+	m_view.setOrtho(reinterpret_cast<int>(mainPose),
+			*reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(owner) + 0x448),
+			56.0f, &up);
+	new (&m_shaderParamsA) WpShaderParams();
+	new (&m_shaderParamsB) WpShaderParams();
+	m_skel = skel;
+	memset(m_motionCtrl, 0, sizeof(m_motionCtrl));
+	m_jointMats = NULL;
+	memset(m_skinBuf, 0, sizeof(m_skinBuf));
+	m_posX = 0.0f;
+	m_velY = 0.0f;
+	m_posY = 0.0f;
+	m_onGround = 1;
+	m_damaged = 0;
+	m_animId = 0;
+	m_prevAnimId = 0;
+	m_stateTimer = 0.0f;
+	m_animTime = 0.0f;
+	m_prevAnimTime = 0.0f;
+
+	const uint16_t *skel16 = static_cast<const uint16_t *>(skel);
+	uint32_t jointCount = skel16[8];
+	uint32_t extraCount = skel16[9];
+	uint32_t allocSize = 4u * ((((48u * ((jointCount + 4u) & ~3u)) + 15u) & 0xFFFFF0u) +
+				   (((16u * ((extraCount + 4u) >> 2)) + 15u) & 0xFFFF0u) +
+				   (((((jointCount + 3u) & ~3u) + ((extraCount + 3u) & ~3u)) + 15u) & 0x7FFF0u) +
+				   16u);
+	m_jointMats = static_cast<float32x4_t *>(g_wpHeaps[0].mHeap.allocateAligned(16u, allocSize));
+	wpCharaMotInitData(m_motionCtrl);
+	uint32_t skinBytes = ((jointCount + 3u) >> 2) << 8;
+	void *skinBuf = g_wpHeaps[0].mHeap.allocateAligned(16u, skinBytes);
+	*reinterpret_cast<void **>(m_skinBuf) = skinBuf;
+
+	uint32_t targetHash = wpSurvivalCrc32("Hips");
+	const uint32_t *skel32 = static_cast<const uint32_t *>(skel);
+	uint32_t hashOff = skel32[8];
+	int foundIdx = -1;
+	if (hashOff != 0) {
+		const uint32_t *hashes = reinterpret_cast<const uint32_t *>(
+			static_cast<const uint8_t *>(skel) + hashOff + 32);
+		for (uint32_t i = 0; i < jointCount; ++i) {
+			if (hashes[i] == targetHash) {
+				foundIdx = static_cast<int>(i);
+				break;
+			}
+		}
+	}
+	m_hipJointIdx = foundIdx;
+
+	if (mainPose != NULL) {
+		owner->m_lightMain.add_instance(mainPose);
+		owner->m_renderSys.add_instance(mainPose);
+	}
+	if (shadowA != NULL) {
+		owner->m_renderSys.add_instance(shadowA);
+		*reinterpret_cast<WpShaderParams **>(
+			reinterpret_cast<uint8_t *>(shadowA) + 0x60) = &m_shaderParamsA;
+	}
+	if (shadowB != NULL) {
+		owner->m_renderSys.add_instance(shadowB);
+		*reinterpret_cast<WpShaderParams **>(
+			reinterpret_cast<uint8_t *>(shadowB) + 0x60) = &m_shaderParamsB;
+	}
+	const void *lightData = reinterpret_cast<const uint8_t *>(
+		*reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(owner) + 0x448)) + 0x44;
+	m_shaderParamsA.setFragmentVector(6u, lightData);
+	m_shaderParamsB.setFragmentVector(6u, lightData);
+	owner->m_renderSys.add_view(&m_view);
+}
+
+/* 0x8101f9bc */
+void CSurvivalInputState::toMatrix(float32x4_t outCols[3]) const
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	float rx = wpFixedAngleToRad(m_rotX);
+	float ry = wpFixedAngleToRad(m_rotY);
+	float rz = wpFixedAngleToRad(m_rotZ);
+	Quat q = Quat::rotationZ(rz) * Quat::rotationY(ry) * Quat::rotationX(rx);
+	Matrix3 m(q);
+	outCols[0] = m.getCol0().get128();
+	outCols[1] = m.getCol1().get128();
+	outCols[2] = m.getCol2().get128();
+}
+
+/* 0x8101f290 */
+__attribute__((noinline))
+void CSurvivalInputState::fromMatrix(const sce::Vectormath::Simd::Aos::Matrix3 &rot)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	Quat q(rot);
+	float qx = q.getX();
+	float qy = q.getY();
+	float qz = q.getZ();
+	float qw = q.getW();
+	float sinr = 2.0f * (qw * qx + qy * qz);
+	float cosr = 1.0f - 2.0f * (qx * qx + qy * qy);
+	float rx = atan2f(sinr, cosr);
+	float sinp = 2.0f * (qw * qy - qz * qx);
+	float ry = (fabsf(sinp) >= 1.0f) ? copysignf(1.5707964f, sinp) : asinf(sinp);
+	float siny = 2.0f * (qw * qz + qx * qy);
+	float cosy = 1.0f - 2.0f * (qy * qy + qz * qz);
+	float rz = atan2f(siny, cosy);
+	m_rotX = wpRadToFixedAngle(rx);
+	m_rotY = wpRadToFixedAngle(ry);
+	m_rotZ = wpRadToFixedAngle(rz);
+}
+
+/* 0x8101f4b0 */
+void CSurvivalInputState::update()
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	SceMotionState state;
+	sceMotionGetState(&state);
+	Matrix3 rot(
+		Vector3(state.rotationMatrix.fm.x.x, state.rotationMatrix.fm.x.y, state.rotationMatrix.fm.x.z),
+		Vector3(state.rotationMatrix.fm.y.x, state.rotationMatrix.fm.y.y, state.rotationMatrix.fm.y.z),
+		Vector3(state.rotationMatrix.fm.z.x, state.rotationMatrix.fm.z.y, state.rotationMatrix.fm.z.z));
+	fromMatrix(rot);
+	float ax = fabsf(state.acceleration.x);
+	float wx = fabsf(state.angularVelocity.x);
+	m_flags = static_cast<uint16_t>((m_flags & 0xFFFEu) | (wx > 3.5f ? 1u : 0u));
+	if (ax >= 0.15f) {
+		uint16_t bits = static_cast<uint16_t>(
+			(state.acceleration.x > 0.0f ? 4u : 0u) |
+			(state.acceleration.x < 0.0f ? 8u : 0u) |
+			(ax > 0.35f ? 2u : 0u));
+		m_flags = static_cast<uint16_t>((m_flags & 0xFFF1u) | bits);
+	} else {
+		m_flags = static_cast<uint16_t>(m_flags & 0xFFF1u);
+	}
+	if (ax >= 0.075f) {
+		int16_t dir = (state.acceleration.x < 0.0f) ? -1 : 1;
+		if (ax > 0.375f) {
+			m_swingFrames = 20;
+			m_moveSpeed = static_cast<int16_t>(250 * dir);
+		} else {
+			int16_t speed = (ax > 0.15f) ? 150 : 70;
+			m_moveSpeed = static_cast<int16_t>(dir * speed);
+			m_swingFrames = (ax > 0.15f) ? 15 : 10;
+		}
+	} else {
+		m_moveSpeed = 0;
+		m_swingFrames = 10;
+	}
+}
+
+/* 0x81020210 */
+void wpCharaAddScorePopup(CSurvivalSeq *seq, int points, const char *seName, int kind,
+			  const float32x4_t &pos)
+{
+	CSurvivalPictoman *pm = seq->m_pictoman;
+	if (pm == NULL || g_survivalPictomanAnims[pm->m_animId].m_blockScore != 0 ||
+	    pm->m_damaged != 0)
+		return;
+	int handle = g_charaSndSysStorage.playByName(seName, 1);
+	float pan = fminf(fmaxf(vgetq_lane_f32(pos, 0) / 600.0f, -1.0f), 1.0f);
+	sceSndxInstanceSetPan(handle, pan, 0.25f);
+	survivalAddScore(seq, points);
+	float px = vgetq_lane_f32(pos, 0);
+	float py = vgetq_lane_f32(pos, 1);
+	CSurvivalScorePopup *popup = new (operator new(sizeof(CSurvivalScorePopup)))
+		CSurvivalScorePopup(seq->m_digitBank, kind, points, px, py);
+	seq->m_listA.add(popup);
+}
+
+/* 0x81024302 */
+void CSurvivalSeq::syncPictomanLight(float32x4_t *outMat)
+{
+	if (m_pictoman == NULL)
+		return;
+	float32x4_t basis[3];
+	const CSurvivalInputState *input = reinterpret_cast<const CSurvivalInputState *>(
+		reinterpret_cast<const uint8_t *>(m_pictoman) + 4);
+	input->toMatrix(basis);
+	outMat[0] = vmulq_n_f32(basis[0], 10.0f);
+	outMat[1] = vmulq_n_f32(basis[1], 10.0f);
+	outMat[2] = vmulq_n_f32(basis[2], 10.0f);
+	outMat[3] = vsetq_lane_f32(1.0f, vsetq_lane_f32(100.0f, vdupq_n_f32(300.0f), 1), 3);
 }

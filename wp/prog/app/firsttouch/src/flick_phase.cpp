@@ -147,8 +147,8 @@ int CFlickSticker::handleTouch()
 	if (m_state == 6 || m_state == 9)
 		return 0;
 
-	TouchSlot *slots = NULL;
-	unsigned int count = 0;
+	TouchSlot *slots;
+	unsigned int count;
 	if (panel->getCurrentTouches(&slots, &count) != 0) {
 		if (m_touchId == -1) {
 			int idx = 0;
@@ -434,8 +434,8 @@ int CFlickCarousel::handleTouch()
 		return 0;
 	}
 
-	TouchSlot *slots = NULL;
-	unsigned int count = 0;
+	TouchSlot *slots;
+	unsigned int count;
 	if (panel->getCurrentTouches(&slots, &count) == 0)
 		return 0;
 	if (static_cast<int>(count) > 1) {
@@ -472,8 +472,8 @@ int CFirstTouchFlickState::pollStartTouch()
 {
 	TouchPanel *panel = g_charaTouchSys.getPanel(0);
 	int started = 0;
-	TouchSlot *slots = NULL;
-	unsigned int count = 0;
+	TouchSlot *slots;
+	unsigned int count;
 	if (panel->getCurrentTouches(&slots, &count) != 0) {
 		if (m_touchId == -1) {
 			int idx = 0;
