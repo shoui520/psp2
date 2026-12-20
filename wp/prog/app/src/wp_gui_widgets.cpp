@@ -4809,6 +4809,118 @@ void wpGuiResourceReleasePanel(WpGuiResource *resPtr)
 	}
 }
 
+extern void *wpGuiDvsCreate(void *mem, void *data, void *ctx, const char *gxtDir);
+extern void *wpGuiDakCreate(void *mem, void *data);
+extern uint32_t g_guiTexMgrCtx;
+
+struct WpGuiDvsNodeNameFields {
+	uint8_t m_head[0x10C];
+	const char *m_name;
+};
+
+/* 0x81068c7c */
+int wpGuiPanelResLoad(WpGuiTextureRes *res, const char *name, const char *alias)
+{
+	char pathBuf[128];
+	char gxtDir[128];
+	reinterpret_cast<WpGuiResKey &>(res->m_owner) = (alias != NULL) ? alias : name;
+	sprintf(pathBuf, "%s.dvs", name);
+	void *data = wpBpmFindResource(pathBuf, NULL);
+	res->m_resource = data;
+	if (data == NULL)
+		return -1;
+	strcpy(gxtDir, name);
+	char *slash = strrchr(gxtDir, '/');
+	strcpy((slash != NULL) ? (slash + 1) : gxtDir, "gxt/");
+	void *mem = wpGuiAllocGfxObj(0x230u);
+	void *handle = (mem != NULL) ? wpGuiDvsCreate(mem, data, &g_guiTexMgrCtx, gxtDir) : NULL;
+	res->m_handle = handle;
+	reinterpret_cast<WpGuiDvsNodeNameFields *>(handle)->m_name = res->m_name.c_str();
+	return 0;
+}
+
+/* 0x81068f7c */
+WpGuiResource *wpGuiResourceFindPanel(const char *name, const char *alias)
+{
+	WpGuiResKey key((alias != NULL) ? alias : name);
+	WpGuiPanelResMap::iterator it = g_guiPanelResMap->find(key);
+	WpGuiTextureRes *res;
+	if (it == g_guiPanelResMap->end()) {
+		void *mem = wpGuiAlloc(sizeof(WpGuiTextureRes), g_guiAllocator);
+		res = NULL;
+		if (mem != NULL) {
+			res = static_cast<WpGuiTextureRes *>(mem);
+			res->m_name.m_size = 0;
+			res->m_name.m_capacity = 15;
+			res->m_name.m_storage.m_buf[0] = '\0';
+			res->m_handle = NULL;
+			res->m_borrowed = 0;
+			res->m_resource = NULL;
+			res->m_refCount = 0;
+		}
+		if (wpGuiPanelResLoad(res, name, alias) < 0) {
+			if (res != NULL) {
+				res->~WpGuiTextureRes();
+				g_guiAllocator->deallocate(res);
+			}
+			return NULL;
+		}
+		(*g_guiPanelResMap)[key] = res;
+	} else {
+		res = it->second;
+	}
+	++res->m_refCount;
+	return reinterpret_cast<WpGuiResource *>(res);
+}
+
+/* 0x81069a82 */
+int wpGuiAnimResLoad(WpGuiAnimRes *res, const char *name)
+{
+	char pathBuf[128];
+	reinterpret_cast<WpGuiResKey &>(res->m_owner) = name;
+	sprintf(pathBuf, "%s.dak", name);
+	void *data = wpBpmFindResource(pathBuf, NULL);
+	res->m_resource = data;
+	if (data == NULL)
+		return -1;
+	void *mem = wpGuiAllocGfxObj(0x30u);
+	res->m_object = (mem != NULL) ? static_cast<WpGuiAllocatorBase *>(wpGuiDakCreate(mem, data)) : NULL;
+	return 0;
+}
+
+/* 0x81069d2c */
+WpGuiResource *wpGuiResourceFindAnim(const char *name)
+{
+	WpGuiResKey key(name);
+	WpGuiAnimResMap::iterator it = g_guiAnimResMap->find(key);
+	WpGuiAnimRes *res;
+	if (it == g_guiAnimResMap->end()) {
+		void *mem = wpGuiAlloc(sizeof(WpGuiAnimRes), g_guiAllocator);
+		res = NULL;
+		if (mem != NULL) {
+			res = static_cast<WpGuiAnimRes *>(mem);
+			res->m_name.m_size = 0;
+			res->m_name.m_capacity = 15;
+			res->m_name.m_storage.m_buf[0] = '\0';
+			res->m_object = NULL;
+			res->m_resource = NULL;
+			res->m_refCount = 0;
+		}
+		if (wpGuiAnimResLoad(res, name) < 0) {
+			if (res != NULL) {
+				res->~WpGuiAnimRes();
+				g_guiAllocator->deallocate(res);
+			}
+			return NULL;
+		}
+		(*g_guiAnimResMap)[key] = res;
+	} else {
+		res = it->second;
+	}
+	++res->m_refCount;
+	return reinterpret_cast<WpGuiResource *>(res);
+}
+
 struct WpGuiNodeCbFields {
 	uint8_t m_head[0x224];
 	void *m_cbUser;
