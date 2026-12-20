@@ -124,6 +124,7 @@ public:
 	SurfacePsp2 *release();
 	SceGxmSyncObject *createSyncObject();
 	SceGxmColorSurface *getGxmSurface() { return &m_surface; }
+	SceGxmRenderTarget *getRenderTarget() const { return m_renderTarget; }
 
 private:
 	SceGxmColorSurface m_surface;
