@@ -78,7 +78,8 @@ extern void wpCharaMenuLoadGroup(void *menu, int group);
 extern void *wpCharaCreateWaveTex(const char *name, const char *brightness);
 extern void *wpCharaCreateWaveEffect(void *tex, int mode);
 extern void *wpCharaCreateWaveDefault();
-extern void wpMenuTouchMeInitCustom(void *view, WpCamera *camera, const char *a, const char *b);
+struct WpMenuTouchMeView;
+extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
 extern void *wpCharaCreateLightParam(float val);
 extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
 extern void wpCharaStepRecordState(void *state);
@@ -664,7 +665,7 @@ void CBoundWaveSeq::onExit()
 		CharaObject *obj = new CharaObject();
 		m_touchMeObj = obj;
 		if (obj != NULL) {
-			wpMenuTouchMeInitCustom(obj, &m_camera, NULL, NULL);
+			wpMenuTouchMeInitCustom(reinterpret_cast<WpMenuTouchMeView *>(obj), &m_camera, NULL, NULL);
 			obj->m_initializedState[0] = 0;
 		}
 	}

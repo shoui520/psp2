@@ -76,8 +76,6 @@ extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
 extern CSlideBoardHolder *wpCharaInitAppObjectSubFields(void *mem, CSlideSeq *seq);
-extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
-				float x, float y, float scale, uint64_t time, int color);
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 				  const WpCamera *camera, short x, short y);
 extern void *wpTrophyDialogStateInit(void *state);
@@ -397,7 +395,7 @@ extern "C" int sceGxmTextureSetData(SceGxmTexture *texture, const void *data);
 extern SceGxmTexture *wpCharaCreateRenderTexture(WpModelTextureManager *mgr, const char *name,
 						 unsigned int format, unsigned int width,
 						 unsigned int height);
-extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank, unsigned int id);
+extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
 
 static const char *const s_slidePieceTexNames[2] = {
@@ -599,7 +597,7 @@ void CSlidePuzzleBoard::load(WpCamera *camera)
 
 	void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(WpMenuDigitBank), false);
 	m_digitBank = (mem != NULL) ? new (mem) WpMenuDigitBank() : NULL;
-	wpMenuDigitBankLoad(m_digitBank, 0x61D8u);
+	wpMenuDigitBankLoad(m_digitBank);
 	wpMenuDigitBankReset(m_digitBank);
 }
 
@@ -2246,7 +2244,7 @@ void CSlideStatePlay::updateTimer()
 void CSlideStatePlay::drawTimer(GxmCmdBuffer *cmd)
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	wpMenuDigitBankDraw(board->m_digitBank, cmd, 1, 2, 8.0f, 20.0f, 1.0f, m_elapsedTime, -1);
+	board->m_digitBank->draw(cmd, 1, 2, 8.0f, 20.0f, 1.0f, m_elapsedTime, -1);
 }
 
 /* 0x81015a08 */

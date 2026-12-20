@@ -558,8 +558,6 @@ extern void wpCharaDrawStarShadow(GxmCmdBuffer *cmd, WpShaderParams *shaderParam
 				  float nearDist, float farDist, float yaw,
 				  const float *lightPos, const void *viewProj,
 				  const float *colorOffset);
-extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
-				float x, float y, float scale, uint64_t value, int color);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaPlayNarration(int id, unsigned char flag);
 extern int wpCharaSndSysIsCurrentPlaying();
@@ -614,7 +612,7 @@ void CSurvivalScorePopup::drawPassB(int pass)
 		GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(pass);
 		float px = static_cast<float>(wpNdcXToPixel(m_posX));
 		float py = static_cast<float>(wpNdcYToPixel(m_posY));
-		wpMenuDigitBankDraw(m_digitBank, cmd, m_kind, 5, px, py, 1.0f,
+		m_digitBank->draw(cmd, m_kind, 5, px, py, 1.0f,
 				    static_cast<uint64_t>(static_cast<int64_t>(m_points)), -1);
 	}
 }

@@ -1,4 +1,5 @@
 #include "firsttouch_stage.h"
+#include "firsttouch_timer.h"
 
 #include <new>
 #include <string.h>
@@ -15,9 +16,6 @@ extern int wpCharaRegisterMotData(void *motCtrl, const char *animName, const cha
 extern void wpCharaSubObjectDestroy(CharaMotionController *motCtrl);
 extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
-extern void wpBackTouchOverlayInit(void *overlay);
-extern void wpBackTouchOverlayReset(void *overlay);
-extern void wpBackTouchOverlayRelease(void *overlay);
 
 struct CFirstTouchTapAssetSet {
 	const char *m_irm;
@@ -478,8 +476,8 @@ void wpFirstTouchStageLoad(void *stage, WpCamera *camera)
 		overlay->m_scale = 1.0f;
 	}
 	*reinterpret_cast<void **>(base + 469456u) = overlay;
-	wpBackTouchOverlayInit(overlay);
-	wpBackTouchOverlayReset(overlay);
+	reinterpret_cast<CFirstTouchTimer *>(overlay)->load();
+	reinterpret_cast<CFirstTouchTimer *>(overlay)->init();
 
 	WpMenuDigitBank *digitBank = NULL;
 	void *digitMem = g_wpHeaps[4].mHeap.allocate(sizeof(WpMenuDigitBank), false);
@@ -547,10 +545,10 @@ void wpFirstTouchStageRelease(void *stage)
 	}
 
 	CFirstTouchOverlayLayout **overlaySlot = reinterpret_cast<CFirstTouchOverlayLayout **>(base + 469456u);
-	wpBackTouchOverlayRelease(*overlaySlot);
+	reinterpret_cast<CFirstTouchTimer *>(*overlaySlot)->cleanup();
 	if (*overlaySlot != NULL) {
 		if ((*overlaySlot)->m_flagReleased == 0)
-			wpBackTouchOverlayRelease(*overlaySlot);
+			reinterpret_cast<CFirstTouchTimer *>(*overlaySlot)->cleanup();
 		delete *overlaySlot;
 	}
 	*overlaySlot = NULL;

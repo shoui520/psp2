@@ -5,6 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+extern int SceLibKernel_A7819967(void *work, unsigned int lockCount, unsigned int *timeout);
+extern int SceLibKernel_499EA781(void *work, unsigned int unlockCount);
+#define sceKernelLockLwMutex(w, c, t) SceLibKernel_A7819967((w), (c), (t))
+#define sceKernelUnlockLwMutex(w, c) SceLibKernel_499EA781((w), (c))
+
 typedef struct SndxsQueuedRequest {
 	void *m_owner;               /* 0x00 */
 	uint8_t m_active;            /* 0x04 */
