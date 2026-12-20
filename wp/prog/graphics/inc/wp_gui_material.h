@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gxm.h>
+#include <stddef.h>
 #include <stdint.h>
 
 struct WpGxtHeader {
@@ -36,6 +37,13 @@ struct WpGuiTexture {
 };
 
 extern void wpGuiMaterialFree(void *ptr);
+void *bxVFontPoolAlloc(size_t size, void *pool);
+void *wpGuiAllocGfxObj(size_t size);
+void *bxVFontMaterialArrayNew(size_t size);
+void bxVFontArrayFree(void *ptr);
+unsigned int wpGuiAdler32(unsigned int adler, const unsigned char *buf, int len);
+unsigned int wpGuiHashString(const char *str);
+void bxVFontMaterialSetName(void *mat, const char *name);
 
 struct WpGuiMaterialBase {
 	virtual ~WpGuiMaterialBase() {}

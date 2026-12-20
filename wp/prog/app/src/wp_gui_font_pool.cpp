@@ -1,4 +1,6 @@
 #include "wp_gui_font_pool.h"
+#include "wp_gui_material.h"
+#include "wp_bpm_loader.h"
 
 #include <arm_neon.h>
 #include <font/libpvf.h>
@@ -408,11 +410,11 @@ struct __attribute__((aligned(8))) BxVFontTextSize {
 struct WpGuiMaterial;
 struct WpGuiMaterialBase;
 extern void wpGuiMaterialSetTexture(WpGuiMaterial *mat, WpGuiMaterialBase *tex);
-extern void bxVFontMaterialDtor(void *mat);
-extern void bxVFontArrayFree(void *ptr);
-extern void *bxVFontMaterialArrayNew(size_t totalBytes, size_t countBytes);
-extern void bxVFontMaterialInit(void *mat);
 extern void bxVFontMaterialSetName(void *mat, const char *name);
+extern void *bxVFontMaterialArrayNew(size_t totalBytes);
+extern void bxVFontArrayFree(void *ptr);
+static inline void bxVFontMaterialInit(void *mat) { static_cast<WpGuiMaterial *>(mat)->init(); }
+static inline void bxVFontMaterialDtor(void *mat) { static_cast<WpGuiMaterial *>(mat)->~WpGuiMaterial(); }
 
 class BxVFont;
 
@@ -851,8 +853,7 @@ BxVFontText::BxVFontText(BxVFont *font)
 	int count = static_cast<int>(font->m_faces.size());
 	m_faceCount = count;
 	uint8_t *raw = static_cast<uint8_t *>(
-		bxVFontMaterialArrayNew(static_cast<size_t>(136 * count + 8),
-					static_cast<size_t>(8 * count)));
+		bxVFontMaterialArrayNew(static_cast<size_t>(136 * count + 8)));
 	if (raw != NULL) {
 		*reinterpret_cast<int *>(raw + 4) = count;
 		raw += 8;
@@ -1015,7 +1016,6 @@ struct BxVFontCharNode {
 	uint16_t m_flags;
 };
 
-extern void *g_guiDefaultAlloc;
 extern int g_bxVFontTextCounter;
 extern void *bxVFontPoolAlloc(size_t size, void *pool);
 extern void *bxVFontRootNodeInit(void *mem);
@@ -1046,7 +1046,7 @@ __attribute__((noinline)) void BxVFontText::upload()
 	using sce::Vectormath::Simd::Aos::Vector4;
 
 	m_nodes = static_cast<void **>(
-		bxVFontPoolAlloc(static_cast<size_t>((m_len + 2) * 4), g_guiDefaultAlloc));
+		bxVFontPoolAlloc(static_cast<size_t>((m_len + 2) * 4), g_guiAllocator));
 	memset(m_nodes, 0, static_cast<size_t>((m_len + 2) * 4));
 
 	void *rootMem = bxVFontAllocTex(0x328u);

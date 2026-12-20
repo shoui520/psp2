@@ -1,8 +1,96 @@
 #include "wp_gui_material.h"
+#include "wp_bpm_loader.h"
 
 #include <arm_neon.h>
+#include <stddef.h>
+#include <string.h>
 
 extern const uint32_t g_guiMaterialDefaultTag;
+
+/* 0x8112f6fe */
+void *bxVFontPoolAlloc(size_t size, void *pool)
+{
+	return static_cast<WpMemAllocator *>(pool)->allocate(size);
+}
+
+/* 0x8112f710 */
+void *wpGuiAllocGfxObj(size_t size)
+{
+	return g_guiAllocator->allocate(size);
+}
+
+/* 0x8112f72a */
+void *bxVFontMaterialArrayNew(size_t size)
+{
+	return g_guiAllocator->allocate(size);
+}
+
+/* 0x8112f75e */
+void bxVFontArrayFree(void *ptr)
+{
+	g_guiAllocator->deallocate(ptr);
+}
+
+__attribute__((noinline)) void wpGuiMaterialFree(void *ptr)
+{
+	g_guiAllocator->deallocate(ptr);
+}
+
+/* 0x81122d80 */
+unsigned int wpGuiAdler32(unsigned int adler, const unsigned char *buf, int len)
+{
+	unsigned int sumLow = adler & 0xFFFFu;
+	unsigned int sumHigh = (adler >> 16) & 0xFFFFu;
+	if (buf == NULL)
+		return 1u;
+	while (len > 0) {
+		int tlen = (len < 5552) ? len : 5552;
+		len -= tlen;
+		while (tlen >= 16) {
+			sumLow += buf[0];  sumHigh += sumLow;
+			sumLow += buf[1];  sumHigh += sumLow;
+			sumLow += buf[2];  sumHigh += sumLow;
+			sumLow += buf[3];  sumHigh += sumLow;
+			sumLow += buf[4];  sumHigh += sumLow;
+			sumLow += buf[5];  sumHigh += sumLow;
+			sumLow += buf[6];  sumHigh += sumLow;
+			sumLow += buf[7];  sumHigh += sumLow;
+			sumLow += buf[8];  sumHigh += sumLow;
+			sumLow += buf[9];  sumHigh += sumLow;
+			sumLow += buf[10]; sumHigh += sumLow;
+			sumLow += buf[11]; sumHigh += sumLow;
+			sumLow += buf[12]; sumHigh += sumLow;
+			sumLow += buf[13]; sumHigh += sumLow;
+			sumLow += buf[14]; sumHigh += sumLow;
+			sumLow += buf[15]; sumHigh += sumLow;
+			buf += 16;
+			tlen -= 16;
+		}
+		while (tlen > 0) {
+			sumLow += *buf++;
+			sumHigh += sumLow;
+			tlen -= 1;
+		}
+		sumLow %= 65521u;
+		sumHigh %= 65521u;
+	}
+	return (sumHigh << 16) | sumLow;
+}
+
+/* 0x81122e70 */
+__attribute__((noinline)) unsigned int wpGuiHashString(const char *str)
+{
+	return wpGuiAdler32(0u, reinterpret_cast<const unsigned char *>(str),
+			    static_cast<int>(strlen(str)));
+}
+
+/* 0x811374ba */
+void bxVFontMaterialSetName(void *mat, const char *name)
+{
+	WpGuiMaterial *m = static_cast<WpGuiMaterial *>(mat);
+	m->m_defaultTag = name;
+	m->m_flags = wpGuiHashString(name);
+}
 
 void WpGuiMaterial::init()
 {
