@@ -103,15 +103,6 @@ void wpPvfFree(void *userData, void *ptr)
 	free(ptr);
 }
 
-/* ------------------------------------------------------------------------- */
-/* Small graphics helpers (0x8104d4d0 .. 0x8104d6f8)                         */
-/* ------------------------------------------------------------------------- */
-
-WpVprogVattrInfo *WpDynamicMesh::getVprogVattrInfo()
-{
-	return &m_vprogVattrInfo;
-}
-
 unsigned int wpDecodeUtf8(unsigned char **cursor)
 {
 	unsigned char *p = *cursor;

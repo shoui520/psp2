@@ -543,9 +543,7 @@ struct WpMenuTileSlotGroup {
 
 struct WpMenuTileModelPair {
 	CharaObject m_first;
-	uint32_t m_firstState;
 	CharaObject m_second;
-	uint32_t m_secondState;
 };
 
 struct WpMenuTileWidget : public WpMenuWidgetBase {

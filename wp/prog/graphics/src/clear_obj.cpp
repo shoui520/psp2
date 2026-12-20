@@ -112,7 +112,7 @@ int ClearObj::createShaders(int arg)
 	return setupVertices(arg);
 }
 
-int ClearObj::emitVertexData(GxmCmdBuffer *buffer)
+int WpVertexBuffer::emitVertexData(GxmCmdBuffer *buffer)
 {
 	if (m_enabled == 0)
 		return 1;
@@ -164,7 +164,7 @@ unsigned int ClearObj::submitClear(GxmCmdBuffer *buffer)
 	return emitPair(&buffer->m_first, 16, 0x400000);
 }
 
-int ClearObj::reset()
+int WpVertexBuffer::reset()
 {
 	if (m_allocated != 0) {
 		if (m_vertexData != NULL) {
@@ -181,7 +181,7 @@ int ClearObj::reset()
 	return 0;
 }
 
-int ClearObj::allocVertexData(GxmCmdBuffer *buffer, unsigned int size)
+int WpVertexBuffer::allocVertexData(GxmCmdBuffer *buffer, unsigned int size)
 {
 	m_vertexFormat = 0x0C000000u;
 	GxmCmdBufferPart *part = &buffer->m_second;
@@ -199,7 +199,7 @@ int ClearObj::allocVertexData(GxmCmdBuffer *buffer, unsigned int size)
 	return static_cast<int>(aligned);
 }
 
-int ClearObj::allocIndexData(GxmCmdBuffer *buffer, unsigned int count)
+int WpVertexBuffer::allocIndexData(GxmCmdBuffer *buffer, unsigned int count)
 {
 	m_indexCount = count;
 	GxmCmdBufferPart *part = &buffer->m_second;
@@ -216,4 +216,9 @@ int ClearObj::allocIndexData(GxmCmdBuffer *buffer, unsigned int count)
 	m_indexData = reinterpret_cast<uint16_t *>(aligned);
 	part->m_cur = reinterpret_cast<uint8_t *>(aligned) + size;
 	return static_cast<int>(aligned);
+}
+
+WpVprogVattrInfo *WpVertexBuffer::getVprogVattrInfo()
+{
+	return &m_vprogVattrInfo;
 }

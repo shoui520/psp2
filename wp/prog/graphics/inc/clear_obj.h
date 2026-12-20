@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #ifndef _SCE_GXM_STRUCTS_H
@@ -49,6 +50,8 @@ extern "C" int sceGxmShaderPatcherCreateFragmentProgram(SceGxmShaderPatcher *sha
 extern unsigned int g_clearVertexProgramId;
 extern unsigned int g_clearFragmentProgramId;
 
+struct SceGxmProgramParameter;
+
 typedef int (*GxmCmdBufferGrowFunc)(void *buffer, unsigned int size);
 
 struct GxmCmdBufferPart {
@@ -58,42 +61,194 @@ struct GxmCmdBufferPart {
 	unsigned int m_size;
 	GxmCmdBufferGrowFunc m_grow;
 	uint32_t m_flags;
+
+	// Aligned block; NULL when the part cannot grow.
+	void *allocAligned(unsigned int size, unsigned int alignment)
+	{
+		void *block = NULL;
+		uintptr_t aligned =
+			(reinterpret_cast<uintptr_t>(m_cur) + alignment - 1) & ~(alignment - 1);
+		if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(m_base)) + size >
+		    m_size) {
+			m_cur = reinterpret_cast<uint8_t *>(aligned);
+			if (m_grow(this, size) != 0)
+				return block;
+			aligned = (reinterpret_cast<uintptr_t>(m_cur) + alignment - 1) &
+				  ~(alignment - 1);
+		}
+		block = reinterpret_cast<void *>(aligned);
+		m_cur = reinterpret_cast<uint8_t *>(aligned + size);
+		return block;
+	}
+
+	void alignCur4()
+	{
+		m_cur = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(m_cur) + 3u) & ~3u);
+	}
+
+	bool fits(unsigned int size) const
+	{
+		return static_cast<unsigned int>(m_cur - m_base) + size <= m_size;
+	}
+
+	// Word-aligned record; the caller fills it and then advances m_cur.
+	uint32_t *reserve(unsigned int size)
+	{
+		m_cur = reinterpret_cast<uint8_t *>((reinterpret_cast<uintptr_t>(m_cur) + 3u) & ~3u);
+		if (static_cast<unsigned int>(m_cur - m_base) + size > m_size) {
+			if (m_grow(this, size) != 0)
+				return NULL;
+			m_cur = reinterpret_cast<uint8_t *>(
+				(reinterpret_cast<uintptr_t>(m_cur) + 3u) & ~3u);
+		}
+		return reinterpret_cast<uint32_t *>(m_cur);
+	}
+
+	void push(uint32_t opcode, uint32_t arg)
+	{
+		if (static_cast<unsigned int>(m_cur - m_base) + 8u > m_size) {
+			if (m_grow(this, 8) != 0)
+				return;
+		}
+		uint32_t *cmd = reinterpret_cast<uint32_t *>(m_cur);
+		cmd[0] = opcode;
+		cmd[1] = arg;
+		m_cur += 8;
+	}
 };
 
 struct GxmCmdBuffer {
 	GxmCmdBufferPart m_first;
 	GxmCmdBufferPart m_second;
 	GxmCmdBufferPart m_third;
+
+	void emit(uint32_t opcode, uint32_t arg)
+	{
+		if (static_cast<unsigned int>(m_first.m_cur - m_first.m_base) + 8u > m_first.m_size) {
+			if (m_first.m_grow(&m_first, 8) != 0)
+				return;
+		}
+		uint32_t *cmd = reinterpret_cast<uint32_t *>(m_first.m_cur);
+		cmd[0] = opcode;
+		cmd[1] = arg;
+		m_first.m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
+	}
+
+	// sceGxmSetUniformDataF record {parameter, offset, count, data} (opcode 71).
+	void setUniformDataF(const SceGxmProgramParameter *parameter, unsigned int componentOffset,
+			     unsigned int componentCount, const float *sourceData)
+	{
+		m_second.alignCur4();
+		if (!m_second.fits(16)) {
+			if (m_second.m_grow(&m_second, 16) != 0)
+				return;
+			m_second.alignCur4();
+		}
+		uint32_t *record = reinterpret_cast<uint32_t *>(m_second.m_cur);
+		record[0] = reinterpret_cast<uint32_t>(parameter);
+		record[1] = componentOffset;
+		record[2] = componentCount;
+		record[3] = reinterpret_cast<uint32_t>(sourceData);
+		m_second.m_cur += 16;
+		m_first.push(71, reinterpret_cast<uint32_t>(record));
+	}
+
+	// Texture record {control words, unit + 1} (opcode 67).
+	void setTexture(unsigned int unit, const uint32_t *control)
+	{
+		m_third.alignCur4();
+		if (!m_third.fits(20)) {
+			if (m_third.m_grow(&m_third, 20) != 0)
+				return;
+			m_third.alignCur4();
+		}
+		uint32_t *record = reinterpret_cast<uint32_t *>(m_third.m_cur);
+		record[0] = control[0];
+		record[1] = control[1];
+		record[2] = control[2];
+		record[3] = control[3];
+		record[4] = unit;
+		m_third.m_cur += 20;
+		emit(67, reinterpret_cast<uint32_t>(record));
+	}
+
+	// Uniform buffer record {buffer index, data, size} (opcode 78).
+	void setUniformBuffer(unsigned int index, const void *data, unsigned int size)
+	{
+		m_third.alignCur4();
+		if (!m_third.fits(12)) {
+			if (m_third.m_grow(&m_third, 12) != 0)
+				return;
+			m_third.alignCur4();
+		}
+		uint32_t *record = reinterpret_cast<uint32_t *>(m_third.m_cur);
+		record[0] = index;
+		record[1] = reinterpret_cast<uint32_t>(data);
+		record[2] = size;
+		m_third.m_cur = reinterpret_cast<uint8_t *>(record + 3);
+		emit(78, reinterpret_cast<uint32_t>(record));
+	}
+
+	// Default uniform buffer record {buffer index, data} (opcode 75).
+	void setDefaultUniformBuffer(unsigned int index, const void *data)
+	{
+		m_second.alignCur4();
+		if (!m_second.fits(8)) {
+			if (m_second.m_grow(&m_second, 8) != 0)
+				return;
+			m_second.alignCur4();
+		}
+		uint32_t *record = reinterpret_cast<uint32_t *>(m_second.m_cur);
+		record[0] = index;
+		record[1] = reinterpret_cast<uint32_t>(data);
+		m_second.m_cur = reinterpret_cast<uint8_t *>(record + 2);
+		emit(75, reinterpret_cast<uint32_t>(record));
+	}
+};
+
+struct WpVertexAttributeDesc {
+	uint32_t m_semantic;
+	uint8_t m_semanticIndex;
+	uint8_t m_componentCount;
+	uint8_t m_format;
+	uint8_t m_offsetPadding;
+	uint16_t m_offset;
+	uint16_t m_tailPadding;
+};
+
+struct WpVprogVattrInfo {
+	uint32_t m_attr_num;
+	uint32_t m_stride;
+	WpVertexAttributeDesc m_attrs[16];
 };
 
 class WpVertexBuffer {
 public:
 	~WpVertexBuffer();
 
-protected:
+	int reset();
+	int allocVertexData(GxmCmdBuffer *buffer, unsigned int size);
+	int allocIndexData(GxmCmdBuffer *buffer, unsigned int count);
+	int emitVertexData(GxmCmdBuffer *buffer);
+	WpVprogVattrInfo *getVprogVattrInfo();
+
 	uint8_t m_enabled;
-	uint8_t m_enabledAlign[3];
 	unsigned int m_vertexFormat;
 	unsigned int m_vertexCount;
 	unsigned int m_indexCount;
 	float *m_vertexData;
 	uint16_t *m_indexData;
 	uint8_t m_allocated;
-	uint8_t m_internalState[203];
+	WpVprogVattrInfo m_vprogVattrInfo;
 };
 
 class ClearObj : public WpVertexBuffer {
 public:
-	int reset();
-
 	int createShaders(int arg);
-	int allocVertexData(GxmCmdBuffer *buffer, unsigned int size);
-	int allocIndexData(GxmCmdBuffer *buffer, unsigned int count);
 	unsigned int submitClear(GxmCmdBuffer *buffer);
 
 private:
 	int setupVertices(int color);
-	int emitVertexData(GxmCmdBuffer *buffer);
 
 	SceGxmVertexProgram *m_vertexProgram;
 	SceGxmFragmentProgram *m_fragmentProgram;

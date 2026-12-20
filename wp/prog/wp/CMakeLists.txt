@@ -80,6 +80,10 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/app_scene.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/avplayer/src/avplayer_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_icon_ball.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_obj.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe_model.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/cdialog/src/cdialog.cpp
 	${WP_OPENCV_SOURCES}
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
@@ -113,6 +117,7 @@ target_include_directories(pd0_app_NPXS10007_eboot BEFORE PRIVATE
 	"${WP_ROOT_DIR}/prog/sound/inc"
 	"${WP_ROOT_DIR}/prog/app/inc"
 	"${WP_ROOT_DIR}/prog/app/cdialog/inc"
+	"${WP_ROOT_DIR}/prog/app/topmenuseq/inc"
 	"${WP_ROOT_DIR}/opencv_compat"
 	"${WP_OPENCV_DIR}/include"
 	"${WP_OPENCV_DIR}/include/opencv"

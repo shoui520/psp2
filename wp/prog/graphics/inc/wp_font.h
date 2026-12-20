@@ -215,38 +215,6 @@ private:
 	ScePvfU32 *m_palette;
 };
 
-struct WpVertexAttributeDesc {
-	uint32_t m_semantic;
-	uint8_t m_semanticIndex;
-	uint8_t m_componentCount;
-	uint8_t m_format;
-	uint8_t m_offsetPadding;
-	uint16_t m_offset;
-	uint16_t m_tailPadding;
-};
-
-struct WpVprogVattrInfo {
-	uint32_t m_attr_num;
-	uint32_t m_stride;
-	WpVertexAttributeDesc m_attrs[4];
-};
-
-// Dynamic vertex buffer with its embedded vertex-program attribute description.
-class WpDynamicMesh {
-public:
-	WpVprogVattrInfo *getVprogVattrInfo();
-
-private:
-	uint8_t m_enabled;
-	uint32_t m_vertexFormat;
-	uint32_t m_vertexCount;
-	uint32_t m_indexCount;
-	void *m_vertexData;
-	void *m_indexData;
-	uint8_t m_allocated;
-	WpVprogVattrInfo m_vprogVattrInfo;
-};
-
 unsigned int wpDecodeUtf8(unsigned char **cursor);
 float wpPixelXToNdc(float x) __attribute__((noinline));
 float wpPixelYToNdc(float y) __attribute__((noinline));

@@ -149,6 +149,7 @@ public:
 		       unsigned char useSync);
 	void endScene(unsigned char notify);
 	void setUseShadowSurfaces(unsigned char enable);
+	GxmCmdBuffer *getCmdBuffer() { return reinterpret_cast<GxmCmdBuffer *>(m_allocator.m_parts); }
 
 private:
 	uint8_t m_displayState[12];

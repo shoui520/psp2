@@ -416,7 +416,7 @@ WpMat4 *wpMat4Multiply(WpMat4 *out, const WpMat4 *a, const WpMat4 *b)
 	return out;
 }
 
-WpVec4 *wpVec4InitB(WpVec4 *v)
+WpQuat *wpQuatInit(WpQuat *v)
 {
 	v->x = 0.0f;
 	v->y = 0.0f;
@@ -425,7 +425,7 @@ WpVec4 *wpVec4InitB(WpVec4 *v)
 	return v;
 }
 
-WpVec4 *wpVec4SetB(WpVec4 *v, float x, float y, float z, float w)
+WpQuat *wpQuatSet(WpQuat *v, float x, float y, float z, float w)
 {
 	v->x = x;
 	v->y = y;
@@ -434,7 +434,7 @@ WpVec4 *wpVec4SetB(WpVec4 *v, float x, float y, float z, float w)
 	return v;
 }
 
-WpVec4 *wpVec4InitC(WpVec4 *v)
+WpQuat *wpQuatIdentity(WpQuat *v)
 {
 	v->x = 0.0f;
 	v->y = 0.0f;

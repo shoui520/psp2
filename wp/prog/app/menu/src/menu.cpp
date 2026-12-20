@@ -97,7 +97,7 @@ __attribute__((noinline)) void WpAppMenu::createShaders()
 		wpHeapAssert("err == SCE_OK", MENU_SOURCE_FILE, 869);
 }
 
-__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam);
+__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCamera *camera);
 
 void WpAppMenu::init(TouchSys *touchSys)
 {
@@ -151,7 +151,7 @@ void WpAppMenu::init(TouchSys *touchSys)
 	for (int i = 0; i < 6; ++i)
 		m_themeIds[i] = 0;
 	*reinterpret_cast<uint32_t *>(m_themePad) = 0;
-	wpMenuActiveViewInit(&m_activeView, 0);
+	wpMenuActiveViewInit(&m_activeView, NULL);
 }
 
 extern int g_menuThemeId;
@@ -191,7 +191,7 @@ struct WpCharaLoadOptions {
 	int m_userArgB;
 };
 
-__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsigned int heapParam)
+__attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, WpCamera *camera)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
 	wpCharaSetBasePathStorages("graphics/ui/common/", "");
@@ -206,7 +206,7 @@ __attribute__((noinline)) void wpMenuActiveViewInit(WpMenuActiveView *view, unsi
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	obj->CharaObject::initMenuObject(heapParam);
+	obj->CharaObject::initMenuObject(camera);
 	obj->allocateHeapHandle("ui010_touch_circle.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(&obj->m_motion, "ui010_touch_circle.skelpsp2");
@@ -230,7 +230,7 @@ struct WpMenuTouchMeView {
 	int m_mode;
 };
 
-void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
+void wpMenuTouchMeInit(WpMenuTouchMeView *view, WpCamera *camera)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
 	wpCharaSetBasePathStorages("graphics/ui/common/", "");
@@ -245,7 +245,7 @@ void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	obj->CharaObject::initMenuObject(heapParam);
+	obj->CharaObject::initMenuObject(camera);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(&obj->m_motion, "md001_touch_me.skelpsp2");
@@ -258,7 +258,7 @@ void wpMenuTouchMeInit(WpMenuTouchMeView *view, unsigned int heapParam)
 	view->m_ready = 1;
 }
 
-void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
+void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera,
 			     const char *inAnim, const char *loopAnim)
 {
 	CharaObject *obj = reinterpret_cast<CharaObject *>(view);
@@ -274,7 +274,7 @@ void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, unsigned int heapParam,
 	params.m_priority = 2;
 	params.m_userArgA = 0;
 	params.m_userArgB = 0;
-	obj->CharaObject::initMenuObject(heapParam);
+	obj->CharaObject::initMenuObject(camera);
 	obj->allocateHeapHandle("md001_touch_me.irm",
 				reinterpret_cast<unsigned int *>(&params), 1);
 	wpCharaInitMotCtrl(&obj->m_motion, "md001_touch_me.skelpsp2");

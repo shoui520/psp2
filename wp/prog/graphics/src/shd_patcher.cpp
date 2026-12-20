@@ -1,4 +1,5 @@
 #include "clear_obj.h"
+#include "shd_patcher.h"
 
 #include "sh_heap.h"
 #include "sh_log.h"
@@ -7,10 +8,6 @@
 #include <stdint.h>
 #include <string.h>
 
-struct SceGxmProgramParameter;
-struct SceGxmRegisteredProgram;
-struct SceGxmBlendInfo;
-typedef struct SceGxmRegisteredProgram *SceGxmShaderPatcherId;
 typedef void *(*SceGxmShaderPatcherHostAllocCallback)(void *userData, uint32_t size);
 typedef void (*SceGxmShaderPatcherHostFreeCallback)(void *userData, void *mem);
 typedef void *(*SceGxmShaderPatcherBufferAllocCallback)(void *userData, uint32_t size);

@@ -8,6 +8,8 @@
 
 #include "clear_obj.h"
 #include "render_light_system.h"
+#include "sh_log.h"
+#include "wp_math.h"
 
 struct WpModelInstance;
 struct WpModelPose;
@@ -15,6 +17,9 @@ struct CharaManagerStorage;
 struct WpShaderContext;
 struct WpModelTexture;
 struct WpModelTextureManager;
+struct WpCharaAlphaParam;
+struct WpCharaUvOffsetParam;
+class WpCamera;
 
 struct CharaAnimPlayer {
 	void *m_channel;
@@ -84,15 +89,17 @@ struct CharaSubObject : public CharaMotionController {
 };
 
 /* Core character-object state. Layout follows the object initialization and
- * update paths in chara_object. */
-class CharaObject {
+ * update paths in chara_object. Embedded objects start on 8-byte boundaries
+ * (CTopObj::m_model at +0x20, CPict at +8), while derived members reuse the
+ * tail padding after m_pTransparency (CGlobeModel::m_type at +0xB44). */
+class __attribute__((aligned(8))) CharaObject {
 public:
 	int allocateHeapHandle(const char *name, unsigned int *params, int mode);
 	int setHeapHandle(int id);
 	int getHeapId();
 	int isModeCurrent();
 	virtual ~CharaObject() {}
-	virtual int initMenuObject(unsigned int globalArg);
+	virtual int initMenuObject(WpCamera *camera);
 	virtual void cleanup();
 	virtual void update(float dt);
 	virtual void render(int variant);
@@ -109,8 +116,7 @@ public:
 	uint8_t m_modeLocked;
 	uint8_t m_modeState[3];
 	float m_modeParam;
-	float m_position[3];
-	uint8_t m_positionState[4];
+	WpVec4 m_position;
 	float m_eulerX;
 	float m_eulerY;
 	float m_eulerZ;
@@ -125,7 +131,7 @@ public:
 	float m_scaleZ;
 	uint8_t m_scaleTail[4];
 	float m_modeTimer;
-	unsigned int m_parentParam;
+	WpCamera *m_camera;
 	WpVertexBuffer m_geometry;
 	int m_heapId;
 	void *m_heapPtr;
@@ -139,8 +145,16 @@ public:
 	float m_worldMatrix[16];
 	uint8_t m_initialized;
 	uint8_t m_initializedState[3];
-	void *m_ownedVector;
-	void *m_ownedMatrix;
+	WpCharaUvOffsetParam *m_pUvOffset;
+	WpCharaAlphaParam *m_pTransparency;
+
+	WpCharaAlphaParam *getTransparency()
+	{
+		if (m_pTransparency == NULL)
+			wpHeapLog("m_pTransparency",
+				  "D:/sce_prj/psp2/wp/prog/wp//../app/chara/inc/chara.h", 188, "aaa");
+		return m_pTransparency;
+	}
 };
 
 struct CharaHeapEntry {
@@ -203,6 +217,22 @@ struct WpResourceLookup {
 
 	WpResourceLookup(const std::string &name, const std::string &basePath, void *file);
 };
+
+/* Touch-drag trackball: m_rotation accumulates the drag from (m_startX,
+ * m_startY); m_axis/m_angle hold the last step for inertia. */
+struct WpCharaVecPair {
+	WpQuat m_base;
+	WpQuat m_rotation;
+	int m_startX;
+	int m_startY;
+	uint8_t m_flags[2];
+	int m_mode;
+	WpVec4 m_axis;
+	float m_angle;
+};
+
+WpCharaVecPair *wpCharaVecPairInit(WpCharaVecPair *pair);
+void wpCharaVecPairDrag(WpCharaVecPair *pair, int x, int y);
 
 struct CharaSubTrack {
 	unsigned int m_streamFields[12];
@@ -317,6 +347,7 @@ int wpCharaAnimPlayerClear(void *player);
 
 void wpCharaSubObjectReset(void *subObject);
 void *wpCharaSubSetPair(void *subObject, unsigned int first, unsigned int second);
+unsigned int wpCharaNextRandom();
 int wpCharaSubBegin(void *subObject, int count);
 int wpCharaSubEnd(void *subObject, int count);
 
