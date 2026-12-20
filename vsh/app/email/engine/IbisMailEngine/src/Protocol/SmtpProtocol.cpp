@@ -950,16 +950,17 @@ void SmtpProtocol::SendDotStuffed(IbisInputStream *stream)
 	if (!stream)
 		return;
 
-	int col = 0;
 	char buf[256];
+	int readLen;
+	int col = 0;
 
 	while (true) {
-		int readLen = stream->Read(buf, 0, sizeof(buf));
+		int start = 0;
+		int i = 0;
+		readLen = stream->Read(buf, 0, sizeof(buf));
 		if (readLen <= 0)
 			break;
 
-		int start = 0;
-		int i = 0;
 		do {
 			char ch = buf[i];
 			if (col == 0 && ch == '.') {
