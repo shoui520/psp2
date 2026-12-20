@@ -1770,8 +1770,26 @@ struct WpGuiOverlayPlaneView {
 };
 
 struct WpGuiOverlayTextureHolder {
-	uint8_t m_data[0x18];
+	uint8_t m_head[0x0C];
+	uint8_t *m_nodeA;
+	uint32_t m_holderMeta;
+	void *m_material;
 	void *m_texture;
+	uint8_t m_body[0x88];
+	uint8_t m_flagA;
+	uint8_t m_dirty;
+	uint8_t m_flagAlign[0x0A];
+	uint8_t *m_nodeB;
+	uint8_t m_midB[0x0C];
+	WpGuiAnimPlayer *m_animA;
+	uint8_t m_midC[0x2C];
+	uint8_t *m_nodeC;
+	uint8_t m_midD[0x0C];
+	uint8_t *m_nodeD;
+	uint8_t m_midE[0x0C];
+	WpGuiAnimPlayer *m_animB;
+	uint8_t m_midF[0x08];
+	WpGuiAnimPlayer *m_animC;
 };
 
 struct WpGuiOverlayInner {
@@ -1826,19 +1844,45 @@ struct WpGuiOverlay {
 };
 
 extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, int step, const void *arg);
-extern void wpGuiOverlayInnerTexSetMain(WpGuiOverlayTextureHolder *holder, uint32_t tex);
 extern void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
-extern void wpGuiOverlayInnerTexCommit(WpGuiOverlayTextureHolder *holder);
-extern void wpGuiOverlayInnerTexClear(WpGuiOverlayTextureHolder *holder);
 extern void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex);
 extern void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner, uint32_t offset);
 extern void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
 				      int duration, int loop, int flag);
 extern void wpGuiOverlayInnerAnimPlayEx(WpGuiOverlayTextState *anim, int duration,
 					int flag, float speed, WpGuiOverlayTextState *self);
+extern void wpGuiMaterialSetTexture(void *mat, void *tex);
+extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
 extern uint8_t g_guiFloatSoundHandle;
+
+__attribute__((noinline)) void wpGuiOverlayInnerTexSetMain(WpGuiOverlayTextureHolder *holder, uint32_t tex)
+{
+	wpGuiMaterialSetTexture(holder->m_material, reinterpret_cast<void *>(tex));
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerTexCommit(WpGuiOverlayTextureHolder *holder)
+{
+	holder->m_nodeA[0x114] = 1;
+	holder->m_nodeB[0x114] = 1;
+	holder->m_nodeC[0x114] = 1;
+	holder->m_nodeD[0x114] = 1;
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerTexClear(WpGuiOverlayTextureHolder *holder)
+{
+	holder->m_nodeA[0x114] = 0;
+	holder->m_nodeB[0x114] = 0;
+	holder->m_nodeC[0x114] = 0;
+	holder->m_nodeD[0x114] = 0;
+	if (holder->m_animA != NULL)
+		wpGuiAnimStop(holder->m_animA);
+	if (holder->m_animB != NULL)
+		wpGuiAnimStop(holder->m_animB);
+	if (holder->m_animC != NULL)
+		wpGuiAnimStop(holder->m_animC);
+}
 
 __attribute__((noinline)) int wpGuiShutterIsPressed(WpGuiShutterButton *button)
 {
@@ -1906,10 +1950,51 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inne
 }
 
 extern void wpGuiOverlayCancelText(void *textObj);
-extern void wpGuiOverlayInnerSetFlagA(WpGuiOverlayInner *inner, int val);
-extern void wpGuiOverlayInnerSetFlagB(WpGuiOverlayInner *inner, int val);
-extern void wpGuiOverlayInnerSetActive(WpGuiOverlayInner *inner, uint8_t active);
+extern void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTextureHolder *holder, int val);
 extern uint8_t g_guiTapSoundHandleB;
+
+__attribute__((noinline)) void wpGuiOverlayTexHolderSetFlagA(WpGuiOverlayTextureHolder *holder, uint8_t val)
+{
+	holder->m_flagA = val;
+	holder->m_dirty = 1;
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerSetFlagA(WpGuiOverlayInner *inner, int val)
+{
+	wpGuiOverlayTexHolderSetFlagA(inner->m_texHolder, static_cast<uint8_t>(val));
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerSetFlagB(WpGuiOverlayInner *inner, int val)
+{
+	wpGuiOverlayTexHolderSetFlagB(inner->m_texHolder, val);
+}
+
+__attribute__((noinline)) void wpGuiOverlayInnerSetActive(WpGuiOverlayInner *inner, uint8_t active)
+{
+	reinterpret_cast<uint8_t *>(inner->m_headOwner)[0x114] = 1;
+	inner->m_headResetFlag = 0;
+	wpGuiOverlayInnerHeadReset(inner, 0xB2Cu);
+	if (active != 0)
+		wpGuiOverlayInnerHeadAnim(inner->m_headMatrix, "Head/Head_Rotation",
+					  inner->m_headTarget, 0x500, 0, 1);
+	else
+		wpGuiOverlayInnerHeadAnim(inner->m_headMatrix, "Head/Head_RotReset",
+					  inner->m_headTarget, 0x500, 0, 1);
+
+	WpGuiOverlayTextState *textState = inner->m_textState;
+	int cur = (textState != NULL) ? textState->m_cursor : 0;
+	if (cur != inner->m_targetCursor) {
+		if (textState != NULL) {
+			int frame = wpGuiAnimFindFrame(inner->m_textPanel->m_node, "SlideCenter_1");
+			wpGuiAnimSetFrame(reinterpret_cast<WpGuiAnimPlayer *>(textState), frame);
+			if (inner->m_textState != NULL)
+				wpGuiOverlayInnerAnimPlayEx(inner->m_textState, 4800, 1, 0.0f,
+							    inner->m_textState);
+		}
+		g_guiAudioEngine->play("S_float", &g_guiFloatSoundHandle, 1.0f);
+		inner->m_floatFlag = 1;
+	}
+}
 
 __attribute__((noinline)) void wpGuiOverlaySetScale(void *overlay, int scale)
 {
