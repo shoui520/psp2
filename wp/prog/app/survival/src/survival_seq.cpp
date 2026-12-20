@@ -51,7 +51,8 @@ extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePa
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
-extern void *wpCharaCreateScoreDigits();
+extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
+extern void wpMenuDigitBankLoad(WpMenuDigitBank *bank);
 extern void *wpCharaCreateHintIcons();
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
 extern WpModelDefineRecord *wpFindModelDefine(WpModelDefineList *list, const char *name);
@@ -102,12 +103,8 @@ void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC)
 	g_survivalCamHalfWidth = (zDist * 2.0f) * tanf((halfFov * 16.0f) / 9.0f);
 }
 extern void *wpCharaCreateStageEffect();
-extern void wpCharaStepSurvivalTimer(CSurvivalSeq *seq, float dt);
-extern void wpCharaStepSurvivalEntities(CSurvivalSeq *seq, float dt);
-extern void wpCharaStepSurvivalCollisions(CSurvivalSeq *seq, float dt);
 extern void wpCharaUpdatePictomanPose(void *pictoman, GxmCmdBuffer *cmd);
 extern void wpCharaRenderStageShadow(void *stage);
-extern void wpCharaGetPictomanTransform(const void *pictoman);
 extern void wpCharaResetPictoman();
 extern unsigned int wpGetProgramParameterRegIndex(const SceGxmProgram *prog, const char *name);
 extern void wpCharaDrawSprite2D(WpSprite2D *sprite, GxmCmdBuffer *cmd);
@@ -402,7 +399,11 @@ void CSurvivalSeq::onExit()
 	g_charaSndSysStorage.loadResource("WP_BB_SE.sxd", 1);
 	wpCharaReloadSoundBank(reinterpret_cast<int *>(g_charaBgmState), "BGM_InGame2.sxd");
 	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(4);
-	m_digitBank = static_cast<WpMenuDigitBank *>(wpCharaCreateScoreDigits());
+	m_digitBank = new WpMenuDigitBank();
+	if (m_digitBank != NULL) {
+		wpMenuDigitBankReset(m_digitBank);
+		wpMenuDigitBankLoad(m_digitBank);
+	}
 	m_hintIcons = static_cast<CSurvivalHintIcons *>(wpCharaCreateHintIcons());
 }
 
@@ -466,8 +467,11 @@ void CSurvivalSeq::onPause()
 
 void CSurvivalSeq::updateCameraFromPictoman()
 {
-	if (m_pictoman != NULL)
-		wpCharaGetPictomanTransform(m_pictoman);
+	if (m_pictoman != NULL) {
+		float32x4_t pmMat[3];
+		reinterpret_cast<const CSurvivalInputState *>(m_pictoman->m_input)->toMatrix(pmMat);
+		updateLightPos(pmMat);
+	}
 }
 
 WpAppSceneBase *CSurvivalSeq::update()
@@ -478,19 +482,33 @@ WpAppSceneBase *CSurvivalSeq::update()
 	m_listC.flush();
 	m_listD.flush();
 
+	const float dt = 1.0f / 60.0f;
 	if (m_paused == 0) {
-		wpCharaStepSurvivalTimer(this, 1.0f / 60.0f);
+		bool isIntro = (m_mode == 2);
+		updatePhase();
 		if (m_mode == 5) {
-			m_phaseTimer -= 1.0f / 60.0f;
+			m_phaseTimer -= dt;
 			if (m_phaseTimer < 0.0f) {
-				updatePhase();
+				spawnBall(0.0f, 0.0f);
 				g_charaSndSysStorage.playByName("BB_LEVEL_CHANGE", 1);
 			}
 		}
-		wpCharaStepSurvivalEntities(this, 1.0f / 60.0f);
-		wpCharaStepSurvivalCollisions(this, 1.0f / 60.0f);
+		spawnStar(dt);
 		m_poseList.resetMatrices();
 		m_poseCollection.resetMatrices();
+		if (m_pictoman != NULL) {
+			if (isIntro)
+				reinterpret_cast<CSurvivalInputState *>(m_pictoman->m_input)->update();
+			else
+				m_pictoman->update(dt);
+			float32x4_t pmMat[3];
+			reinterpret_cast<const CSurvivalInputState *>(m_pictoman->m_input)->toMatrix(pmMat);
+			updateLightPos(pmMat);
+		}
+		m_listA.update(dt);
+		m_listB.update(dt);
+		m_listC.update(dt);
+		m_listD.update(dt);
 	}
 
 	if (m_mode == 8) {
@@ -1026,7 +1044,6 @@ void wpCharaInitSurvivalLight(RenderLightSystem *light)
 	src->setPosition(posVec, posColor, 0.0f, 0.0f);
 }
 
-extern void wpCharaReadPictomanInput(uint16_t *outInput);
 extern int wpCharaSubBegin(void *subObject, int count);
 extern int wpCharaSubEnd(void *subObject, int count);
 extern int wpCharaSubGetState(void *subObject, CharaSubTrackBounds *bounds, int back);
@@ -1054,7 +1071,7 @@ void CSurvivalPictoman::update(float dt)
 			m_player->m_cursor = cursor + 1;
 		}
 	} else {
-		wpCharaReadPictomanInput(m_input);
+		reinterpret_cast<CSurvivalInputState *>(m_input)->update();
 		if (m_recorder != NULL) {
 			CSurvivalReplayBuf *buf = m_recorder->m_buf;
 			uint32_t count = buf->m_count;
