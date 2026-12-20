@@ -1808,3 +1808,19 @@ void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode)
 		desc.emit(cmd);
 	}
 }
+
+/* 0x81002624 */
+__attribute__((noinline))
+std::string wpReplaceExtension(const std::string &path, const std::string &ext)
+{
+	size_t dotPos = path.rfind('.');
+	size_t sepPos = path.find_last_of("/\\:");
+	std::string stem;
+	if (dotPos == std::string::npos || (sepPos != std::string::npos && dotPos <= sepPos))
+		stem = path;
+	else
+		stem = path.substr(0, dotPos);
+	if (!ext.empty() && ext[0] == '.')
+		return stem + ext;
+	return stem + "." + ext;
+}

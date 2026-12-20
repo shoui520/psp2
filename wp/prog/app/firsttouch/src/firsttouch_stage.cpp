@@ -563,3 +563,64 @@ void wpFirstTouchStageRelease(void *stage)
 
 	base[469464u] = 0;
 }
+
+/* 0x8105bbac */
+__attribute__((noinline))
+void wpDbgMenuText(int x, int y, int color, const char *fmt, ...)
+{
+	(void)x;
+	(void)y;
+	(void)color;
+	(void)fmt;
+}
+
+/* 0x8105bbbe */
+__attribute__((noinline))
+int wpDbgMenuButton(int x, int y, int color, const char *fmt, ...)
+{
+	(void)x;
+	(void)y;
+	(void)color;
+	(void)fmt;
+	return 0;
+}
+
+static const int kDebugMenuColor = -1;
+
+/* 0x8103244e */
+int wpFirstTouchDebugSelectMenu()
+{
+	int selected = -1;
+	wpDbgMenuText(20, 20, kDebugMenuColor, "SELECT GAMEN");
+	if (wpDbgMenuButton(100, 100, kDebugMenuColor, "TAP PHASE") != 0)
+		selected = 2;
+	if (wpDbgMenuButton(100, 200, kDebugMenuColor, "FLICK PHASE") != 0)
+		selected = 3;
+	if (wpDbgMenuButton(100, 300, kDebugMenuColor, "BACK TOUCH PHASE") != 0)
+		selected = 4;
+	if (wpDbgMenuButton(100, 400, kDebugMenuColor, "TEST SEQUENCE") != 0)
+		return 6;
+	return selected;
+}
+
+extern unsigned char g_charaDisplayStorage[];
+extern unsigned char g_charaRenderContext[];
+extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
+
+struct CFirstTouchStageDebugView {
+	uint32_t m_owner;
+	uint32_t m_state;
+	WpCamera *m_camera;
+};
+
+/* 0x810324ec */
+void wpFirstTouchStageSubmitDebug(CFirstTouchStageDebugView *view)
+{
+	GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(g_charaDisplayStorage + 0x2C);
+	cmd->emit(20u, 0u);
+	cmd->emit(26u, 0u);
+	cmd->emit(16u, 0x00400000u);
+	view->m_camera->setFov(1.0f, 0.1f, 2048.0f);
+	view->m_camera->lookAt(0.0f, 400.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+	wpCharaManagerBeginScene(g_charaRenderContext, cmd, view->m_camera);
+}
