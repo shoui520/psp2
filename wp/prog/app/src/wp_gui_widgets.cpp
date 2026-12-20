@@ -392,10 +392,10 @@ struct WpGuiAllocatorBase {
 	virtual void *allocAligned(size_t align, size_t size) = 0;
 	virtual void *realloc(void *ptr, size_t size) = 0;
 	virtual void free(void *ptr) = 0;
-	virtual void *allocArray(size_t size) = 0;
-	virtual void *allocAlignedArray(size_t align, size_t size) = 0;
-	virtual void *reallocArray(void *ptr, size_t size) = 0;
-	virtual void freeArray(void *ptr) = 0;
+	virtual void *allocArray(size_t size, int tag, int info) = 0;
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info) = 0;
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info) = 0;
+	virtual void freeArray(void *ptr, int tag, int info) = 0;
 };
 
 struct WpGuiHeap : public WpGuiAllocatorBase {
@@ -404,10 +404,10 @@ struct WpGuiHeap : public WpGuiAllocatorBase {
 	virtual void *allocAligned(size_t align, size_t size);
 	virtual void *realloc(void *ptr, size_t size);
 	virtual void free(void *ptr);
-	virtual void *allocArray(size_t size);
-	virtual void *allocAlignedArray(size_t align, size_t size);
-	virtual void *reallocArray(void *ptr, size_t size);
-	virtual void freeArray(void *ptr);
+	virtual void *allocArray(size_t size, int tag, int info);
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info);
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info);
+	virtual void freeArray(void *ptr, int tag, int info);
 
 	int m_heapIndex;
 	SceUID m_memBlockId;
@@ -450,27 +450,35 @@ void WpGuiHeap::free(void *ptr)
 	}
 }
 
-void *WpGuiHeap::allocArray(size_t size)
+void *WpGuiHeap::allocArray(size_t size, int tag, int info)
 {
+	(void)tag;
+	(void)info;
 	return m_heap.allocate(static_cast<unsigned int>(size), false);
 }
 
-void *WpGuiHeap::allocAlignedArray(size_t align, size_t size)
+void *WpGuiHeap::allocAlignedArray(size_t align, size_t size, int tag, int info)
 {
+	(void)tag;
+	(void)info;
 	return m_heap.allocateAligned(static_cast<unsigned int>(align),
 				      static_cast<unsigned int>(size));
 }
 
-void *WpGuiHeap::reallocArray(void *ptr, size_t size)
+void *WpGuiHeap::reallocArray(void *ptr, size_t size, int tag, int info)
 {
+	(void)tag;
+	(void)info;
 	void *cur = ptr;
 	if (m_heapIndex < 0)
 		return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
 	return m_heap.resize(cur, static_cast<int>(size));
 }
 
-void WpGuiHeap::freeArray(void *ptr)
+void WpGuiHeap::freeArray(void *ptr, int tag, int info)
 {
+	(void)tag;
+	(void)info;
 	if (ptr != NULL) {
 		void *cur = ptr;
 		m_heap.free(cur);
@@ -495,6 +503,74 @@ void wpGuiFontFree(void *userData, void *ptr)
 {
 	(void)userData;
 	g_guiFontHeap->free(ptr);
+}
+
+struct WpGuiFontProxyBase {
+	virtual ~WpGuiFontProxyBase() {}
+	virtual void *alloc(size_t size) = 0;
+	virtual void *allocAligned(size_t align, size_t size) = 0;
+	virtual void *realloc(void *ptr, size_t size) = 0;
+	virtual void free(void *ptr) = 0;
+	virtual void *allocArray(size_t size, int tag, int info) = 0;
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info) = 0;
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info) = 0;
+	virtual void freeArray(void *ptr, int tag, int info) = 0;
+};
+
+struct WpGuiFontHeapProxy : public WpGuiFontProxyBase {
+	virtual ~WpGuiFontHeapProxy();
+	virtual void *alloc(size_t size);
+	virtual void *allocAligned(size_t align, size_t size);
+	virtual void *realloc(void *ptr, size_t size);
+	virtual void free(void *ptr);
+	virtual void *allocArray(size_t size, int tag, int info);
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info);
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info);
+	virtual void freeArray(void *ptr, int tag, int info);
+};
+
+WpGuiFontHeapProxy::~WpGuiFontHeapProxy()
+{
+}
+
+void *WpGuiFontHeapProxy::alloc(size_t size)
+{
+	return g_guiFontHeap->alloc(size);
+}
+
+void *WpGuiFontHeapProxy::allocAligned(size_t align, size_t size)
+{
+	return g_guiFontHeap->allocAligned(align, size);
+}
+
+void *WpGuiFontHeapProxy::realloc(void *ptr, size_t size)
+{
+	return g_guiFontHeap->realloc(ptr, size);
+}
+
+void WpGuiFontHeapProxy::free(void *ptr)
+{
+	g_guiFontHeap->free(ptr);
+}
+
+void *WpGuiFontHeapProxy::allocArray(size_t size, int tag, int info)
+{
+	return g_guiFontHeap->allocArray(size, tag, info);
+}
+
+void *WpGuiFontHeapProxy::allocAlignedArray(size_t align, size_t size, int tag, int info)
+{
+	return g_guiFontHeap->allocAlignedArray(align, size, tag, info);
+}
+
+void *WpGuiFontHeapProxy::reallocArray(void *ptr, size_t size, int tag, int info)
+{
+	return g_guiFontHeap->reallocArray(ptr, size, tag, info);
+}
+
+void WpGuiFontHeapProxy::freeArray(void *ptr, int tag, int info)
+{
+	g_guiFontHeap->freeArray(ptr, tag, info);
 }
 
 int wpGuiHeapInit(WpGuiHeap *heap, SceSize size, int heapIndex, const char *name)
