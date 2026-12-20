@@ -1108,7 +1108,220 @@ struct WpGuiPanelNodeBind {
 	uint16_t m_flags;
 };
 
-extern void wpGuiPanelBuildMesh(BxVFontPanelBucketState *panel);
+static int16_t *wpGuiAllocIndexList(const int16_t *src, int16_t count)
+{
+	int16_t *dst = static_cast<int16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count + 1) * 2u, g_guiLibAllocator));
+	if (count > 0)
+		memcpy(dst, src, static_cast<size_t>(count) * 2u);
+	dst[count] = -1;
+	return dst;
+}
+
+/* 0x811310ae */
+__attribute__((noinline)) int wpGuiPanelFindRootNode(BxVFontPanelBucketState *panel)
+{
+	uint8_t *base = reinterpret_cast<uint8_t *>(panel);
+	int16_t nodeCount = *reinterpret_cast<const int16_t *>(base + 0x120);
+	int *visits = static_cast<int *>(__builtin_alloca(static_cast<size_t>(nodeCount) * sizeof(int)));
+	memset(visits, 0, static_cast<size_t>(nodeCount) * sizeof(int));
+
+	const int16_t *roots = *reinterpret_cast<const int16_t *const *>(base + 0x1F0);
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(base + 0x170);
+	int rootTotal = 0;
+	int first = roots[0];
+	for (const int16_t *it = roots; *it >= 0; ++it) {
+		int16_t cur = *it;
+		do {
+			++visits[cur];
+			cur = *reinterpret_cast<const int16_t *>(nodes[cur] + 0x298);
+		} while (cur >= 0);
+		++rootTotal;
+	}
+
+	int chosen = first;
+	while (chosen >= 0 && visits[chosen] != rootTotal)
+		chosen = *reinterpret_cast<const int16_t *>(nodes[chosen] + 0x298);
+
+	if (chosen < 0 || *reinterpret_cast<const uint32_t *>(nodes[chosen] + 0x284) == 0u) {
+		float bestVal = 0.0f;
+		for (int i = 0; i < nodeCount; ++i) {
+			const float *sphere = *reinterpret_cast<const float *const *>(nodes[i] + 0x284);
+			if (sphere != NULL && sphere[3] > bestVal) {
+				chosen = static_cast<int16_t>(i);
+				bestVal = sphere[3];
+			}
+		}
+	}
+	return chosen;
+}
+
+/* 0x811311c8 */
+__attribute__((noinline)) void wpGuiPanelBuildMesh(BxVFontPanelBucketState *panel)
+{
+	uint8_t *base = reinterpret_cast<uint8_t *>(panel);
+	int16_t drawList[1024];
+	int16_t type5List[1024];
+	int16_t type6List[1024];
+	int16_t type6Roots[1024];
+	int16_t type8List[1024];
+	int16_t type9List[1024];
+	int16_t type10List[1024];
+	int16_t type12List[1024];
+	int16_t type14List[1024];
+	int16_t flag80List[1024];
+	int16_t mat200List[1024];
+	int16_t highLodList[1024];
+	int16_t opaqueList[1024];
+	int16_t alphaTestList[1024];
+	int16_t transList[1024];
+
+	int16_t drawCount = 0;
+	int16_t type5Count = 0;
+	int16_t type6Count = 0;
+	int16_t type8Count = 0;
+	int16_t type9Count = 0;
+	int16_t type10Count = 0;
+	int16_t type12Count = 0;
+	int16_t type14Count = 0;
+	int16_t flag80Count = 0;
+	int16_t mat200Count = 0;
+	int16_t highLodCount = 0;
+	uint16_t panelFlags = 0;
+
+	int16_t nodeCount = *reinterpret_cast<const int16_t *>(base + 0x120);
+	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(base + 0x170);
+
+	for (int16_t i = 0; i < nodeCount; ++i) {
+		uint8_t *node = nodes[i];
+		*reinterpret_cast<uint32_t *>(node + 0x27C) = reinterpret_cast<uint32_t>(panel);
+		switch (*reinterpret_cast<const int *>(node + 0x26C)) {
+		case 1:
+		case 15: {
+			panelFlags |= 1u;
+			uint16_t lodKind = *reinterpret_cast<const uint16_t *>(node + 0x346);
+			if (lodKind == 4u) {
+				highLodList[highLodCount++] = i;
+			} else if (lodKind == 5u) {
+				panelFlags |= 9u;
+			} else {
+				uint16_t meshFlags = *reinterpret_cast<const uint16_t *>(node + 0x348);
+				if ((meshFlags & 8u) != 0u) {
+					uint16_t nodeFlags = *reinterpret_cast<const uint16_t *>(node + 0x29C);
+					if ((nodeFlags & 0x40u) == 0u)
+						drawList[drawCount++] = i;
+					if ((meshFlags & 4u) != 0u)
+						panelFlags |= 5u;
+					if ((meshFlags & 0x80u) != 0u)
+						flag80List[flag80Count++] = i;
+					const uint8_t *mat = *reinterpret_cast<const uint8_t *const *>(node + 0x354);
+					if (mat != NULL && (*reinterpret_cast<const uint32_t *>(mat + 0x0C) & 0x200u) != 0u)
+						mat200List[mat200Count++] = i;
+				}
+			}
+			break;
+		}
+		case 5:  type5List[type5Count++] = i; break;
+		case 6:  type6List[type6Count++] = i; break;
+		case 7:  panelFlags |= 0x2000u; break;
+		case 8:  type8List[type8Count++] = i; break;
+		case 9:  type9List[type9Count++] = i; break;
+		case 10: type10List[type10Count++] = i; break;
+		case 12: type12List[type12Count++] = i; break;
+		case 14: type14List[type14Count++] = i; break;
+		default: break;
+		}
+	}
+
+	*reinterpret_cast<int16_t **>(base + 0x1D0) = wpGuiAllocIndexList(drawList, drawCount);
+
+	int16_t opaqueCount = 0;
+	int16_t alphaTestCount = 0;
+	int16_t transCount = 0;
+	int16_t passCount = *reinterpret_cast<const int16_t *>(base + 0x122);
+	for (int16_t i = 0; i < passCount; ++i) {
+		uint8_t *node = nodes[i];
+		int type = *reinterpret_cast<const int *>(node + 0x26C);
+		if (type != 1 && type != 15)
+			continue;
+		uint16_t meshFlags = *reinterpret_cast<const uint16_t *>(node + 0x348);
+		if ((meshFlags & 9u) == 0u)
+			continue;
+		if ((meshFlags & 1u) != 0u) {
+			const uint8_t *mat = *reinterpret_cast<const uint8_t *const *>(node + 0x354);
+			if ((meshFlags & 0x800u) != 0u ||
+			    (mat != NULL && (*reinterpret_cast<const uint32_t *>(mat + 0x0C) & 0x100u) != 0u)) {
+				alphaTestList[alphaTestCount++] = i;
+			} else {
+				opaqueList[opaqueCount++] = i;
+			}
+		}
+		if ((meshFlags & 2u) != 0u)
+			transList[transCount++] = i;
+	}
+	if (transCount > 0) {
+		panelFlags |= 0x20u;
+		*reinterpret_cast<int16_t **>(base + 0x1DC) = wpGuiAllocIndexList(transList, transCount);
+	}
+	if (alphaTestCount > 0) {
+		panelFlags |= 0x10u;
+		*reinterpret_cast<int16_t **>(base + 0x1D8) = wpGuiAllocIndexList(alphaTestList, alphaTestCount);
+	}
+	if (opaqueCount > 0) {
+		panelFlags |= 0x10u;
+		*reinterpret_cast<int16_t **>(base + 0x1D4) = wpGuiAllocIndexList(opaqueList, opaqueCount);
+	}
+	if (type5Count > 0) {
+		panelFlags |= 0x40u;
+		*reinterpret_cast<int16_t **>(base + 0x1B4) = wpGuiAllocIndexList(type5List, type5Count);
+	}
+	if (type9Count > 0) {
+		panelFlags |= 0x400u;
+		*reinterpret_cast<int16_t **>(base + 0x1B8) = wpGuiAllocIndexList(type9List, type9Count);
+	}
+	if (type6Count > 0) {
+		*reinterpret_cast<int16_t **>(base + 0x1C0) = wpGuiAllocIndexList(type6List, type6Count);
+		int16_t rootCount = 0;
+		int skip = 0;
+		for (int16_t i = 0; i < type6Count; ++i) {
+			if (skip != 0) {
+				--skip;
+			} else {
+				skip = *reinterpret_cast<const uint16_t *>(nodes[type6List[i]] + 0x2A2);
+				type6Roots[rootCount++] = i;
+			}
+		}
+		*reinterpret_cast<int16_t *>(base + 0x1C4) = rootCount;
+		*reinterpret_cast<int16_t **>(base + 0x1C8) = wpGuiAllocIndexList(type6Roots, rootCount);
+	}
+	if (type14Count > 0) {
+		*reinterpret_cast<int16_t **>(base + 0x1F0) = wpGuiAllocIndexList(type14List, type14Count);
+		*reinterpret_cast<int16_t *>(base + 0x220) = static_cast<int16_t>(wpGuiPanelFindRootNode(panel));
+	}
+	if (type12Count > 0)
+		*reinterpret_cast<int16_t **>(base + 0x1F4) = wpGuiAllocIndexList(type12List, type12Count);
+	if (type8Count > 0) {
+		panelFlags |= 0x200u;
+		*reinterpret_cast<int16_t **>(base + 0x1E0) = wpGuiAllocIndexList(type8List, type8Count);
+	}
+	if (type10Count > 0) {
+		panelFlags |= 0x100u;
+		*reinterpret_cast<int16_t **>(base + 0x1E4) = wpGuiAllocIndexList(type10List, type10Count);
+	}
+	if (flag80Count > 0) {
+		panelFlags |= 0x8000u;
+		*reinterpret_cast<int16_t **>(base + 0x1E8) = wpGuiAllocIndexList(flag80List, flag80Count);
+	}
+	if (mat200Count > 0) {
+		panelFlags |= 2u;
+		*reinterpret_cast<int16_t **>(base + 0x1EC) = wpGuiAllocIndexList(mat200List, mat200Count);
+	}
+	if (highLodCount > 0) {
+		panelFlags |= 0x1000u;
+		*reinterpret_cast<int16_t **>(base + 0x1F8) = wpGuiAllocIndexList(highLodList, highLodCount);
+	}
+	*reinterpret_cast<uint16_t *>(base + 0x126) = panelFlags;
+}
 
 /* 0x81131a1c */
 __attribute__((noinline)) void wpGuiPanelInitBindings(BxVFontPanelBucketState *panel)
