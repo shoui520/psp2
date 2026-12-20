@@ -4,6 +4,9 @@
 #include <motion.h>
 #include <power.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
 #include "firsttouch_seq.h"
 #include "menu.h"
@@ -17,6 +20,7 @@ extern unsigned char g_charaBgmState[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaBackTouchReady;
 extern unsigned char g_charaBackTouchFlag;
+extern unsigned char g_charaTrophyStorage[];
 
 extern int wpCharaMotionPlayByName(void *motCtrl, const char *name, int loop, int flag);
 extern void wpCharaSubObjectReset(void *motCtrl);
@@ -24,13 +28,46 @@ extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePa
 extern void *wpCharaLoadFileData(const char *filename, int heapIdx);
 extern void wpCharaFatalAssert(const char *expr, const char *file, int line, const char *msg);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
+extern int wpCharaPlayNarrationForce(int id);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
+extern void wpMenuDigitBankDraw(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int mode, int flags,
+				float x, float y, float scale, uint64_t time, int color);
+extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
+extern void *wpTrophyDialogStateInit(void *storage);
+extern void wpCharaTrophyUnlock(void *state, int trophyId);
 extern void wpBackTouchSetupMotion(float step);
 extern void wpBackTouchInitCamera();
 extern void wpBackTouchStopCamera();
 extern void wpBackTouchBindSingleAnim(uint32_t src, uint32_t *outHandle, int flag);
 extern void wpBackTouchBindIndexedAnim(uint32_t src, uint32_t *outHandle, int idx, int flag);
 extern void wpBackTouchClearState();
+extern int wpBackTouchUpdateIntro(CFirstTouchBackState *state);
+extern void wpBackTouchTargetInit(CBackTouchTarget *target, void *objA, void *objB,
+				  void *objC, void *subSlot, int index,
+				  float x, float y, float z);
+extern int wpBackTouchTargetStep(CBackTouchTarget *target, float dt);
+extern int wpBackTouchTargetIsDone(const CBackTouchTarget *target);
+extern int wpBackTouchTargetIsHit(const CBackTouchTarget *target, float x, float y);
+extern int wpBackTouchTargetIsCleared(const CBackTouchTarget *target);
+extern void wpBackTouchTargetStart(CBackTouchTarget *target);
+extern void wpBackTouchTargetMarkMiss(CBackTouchTarget *target);
+extern void wpBackTouchTargetMarkHit(CBackTouchTarget *target);
+extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
+
+extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
+
+static const int g_backTouchSpawnInterval = 3;
+
+struct CBackTouchQuadHdr {
+	uint8_t m_opaque[0x58];
+	uint8_t m_finished;
+};
+
+struct CBackTouchPatternEntry {
+	int m_mode;
+	int m_leftSlots[5];
+	int m_rightSlots[5];
+};
 
 float g_backTouchDropStep = 0.7f;
 int g_backTouchWaitFrames = 20;
@@ -313,6 +350,318 @@ int CFirstTouchBackState::pollBackTouch()
 		m_rightDownForce = 0;
 	}
 	return 0;
+}
+
+static __attribute__((noinline)) void
+btouchPushTarget(std::vector<CBackTouchTarget> &vec, const CBackTouchTarget &target)
+{
+	vec.push_back(target);
+}
+
+/* 0x81027f32 */
+void CFirstTouchBackState::initRound(int roundIdx)
+{
+	float sideX[2] = { -40.0f, 40.0f };
+	uint8_t used[2][5];
+	memset(used, 0, sizeof(used));
+
+	const CBackTouchPatternEntry *entries =
+		reinterpret_cast<const CBackTouchPatternEntry *>(m_patterns[roundIdx]);
+	m_targets.clear();
+	srand(static_cast<unsigned int>(time(NULL)));
+
+	int side = -1;
+	for (int idx = 0; idx < 5; idx++) {
+		const CBackTouchPatternEntry &entry = entries[idx];
+		if (entry.m_mode < 0)
+			return;
+
+		const int *choices = NULL;
+		switch (entry.m_mode) {
+		case 0:
+			side = rand() % 2;
+			choices = (side == 0) ? entry.m_leftSlots : entry.m_rightSlots;
+			break;
+		case 1:
+			if (side < 0)
+				side = rand() % 2;
+			else
+				side = (side == 0) ? 1 : 0;
+			choices = (side == 0) ? entry.m_leftSlots : entry.m_rightSlots;
+			break;
+		case 2:
+			if (side < 0)
+				side = rand() % 2;
+			choices = (side == 0) ? entry.m_leftSlots : entry.m_rightSlots;
+			break;
+		case 3:
+			side = 0;
+			choices = entry.m_leftSlots;
+			break;
+		case 4:
+			side = 1;
+			choices = entry.m_rightSlots;
+			break;
+		default:
+			break;
+		}
+
+		for (int attempt = 0; attempt <= 200; attempt++) {
+			int slotIdx = choices[rand() % 5];
+			if (slotIdx == -1 || used[side][slotIdx] != 0)
+				continue;
+			for (int fill = slotIdx; fill >= 0; fill--)
+				used[side][fill] = 1;
+
+			uint8_t *seqBase = reinterpret_cast<uint8_t *>(m_seq);
+			CBackTouchTarget target;
+			memset(&target, 0, sizeof(target));
+			target.m_active = 1;
+			wpBackTouchTargetInit(&target,
+					      seqBase + 407216 + side * 14440 + idx * 2888,
+					      seqBase + 436096 + idx * 2888,
+					      seqBase + 450536 + idx * 2888,
+					      seqBase + 464976 + idx * 896,
+					      idx, sideX[side],
+					      static_cast<float>(slotIdx) * 12.0f, 0.0f);
+			target.m_active = 0;
+			btouchPushTarget(m_targets, target);
+			break;
+		}
+	}
+}
+
+/* 0x81028712 */
+int CFirstTouchBackState::update(float dt)
+{
+	int nextState = -1;
+	if (m_menuInputEnabled != 0 && m_menuButton != -1 && m_menuKind == 1) {
+		if (m_menuAction == 3 && m_menuButton == 5)
+			return 7;
+		if (m_menuButton == 1 || m_menuButton == 7) {
+			m_paused = 1;
+			m_timer.stop();
+			wpCharaTopMenuBgmSetVolume(g_charaBgmState, 0.25f);
+		}
+		if ((m_menuAction == 1 && m_menuButton == 8) || m_menuButton == 9 ||
+		    (m_menuAction == 3 && m_menuButton == 6) ||
+		    (m_menuAction == 3 && m_menuButton == 2)) {
+			m_paused = 0;
+			m_timer.start();
+			wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
+		}
+	}
+
+	if (m_menuButton != -1 && m_menuAction == 3 && m_menuButton == 2)
+		m_phase = 11;
+
+	if (m_paused != 0)
+		return nextState;
+
+	uint8_t *ownerBase = reinterpret_cast<uint8_t *>(m_owner);
+	void **quadSlot = reinterpret_cast<void **>(ownerBase + 600);
+
+	switch (m_phase) {
+	case 0:
+		if (wpBackTouchUpdateIntro(this) != 0)
+			m_phase = 1;
+		break;
+	case 1:
+		if (*quadSlot != NULL) {
+			_ZN15WpQuadDrawStateD1Ev(*quadSlot);
+			operator delete(*quadSlot);
+		}
+		*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56, ownerBase + 4, 2);
+		g_charaSndSysStorage.playByName("COM_START", 0);
+		wpCharaPlayNarrationForce(23);
+		m_phase = 2;
+		m_menuInputEnabled = 0;
+		break;
+	case 2:
+		if (reinterpret_cast<CBackTouchQuadHdr *>(*quadSlot)->m_finished != 0) {
+			m_round = 0;
+			m_timer.reset();
+			m_timer.start();
+			m_menuInputEnabled = 1;
+			m_phase = 3;
+		}
+		break;
+	case 3:
+		initRound(m_round);
+		m_targetCursor = 0;
+		m_frameCounter = 0;
+		m_spawnIdx = 0;
+		m_phase = 4;
+		break;
+	case 4:
+		m_elapsedTime = m_timer.getTime();
+		if (m_spawnIdx >= static_cast<int>(m_targets.size())) {
+			if (wpBackTouchTargetIsDone(&m_targets[m_spawnIdx - 1]) == 0)
+				m_phase = 5;
+		} else {
+			if (m_frameCounter % g_backTouchSpawnInterval == 0) {
+				m_targets[m_spawnIdx].m_active = 1;
+				wpBackTouchTargetStart(&m_targets[m_spawnIdx]);
+				m_spawnIdx++;
+			}
+			m_frameCounter++;
+		}
+		break;
+	case 5: {
+		pollBackTouch();
+		m_elapsedTime = m_timer.getTime();
+		for (int i = 0; i < 2; i++) {
+			CBackTouchBall &ball = m_slots[i].m_ball;
+			if (ball.m_state == 1) {
+				float riseY = ball.m_baseY + ball.m_offsetY;
+				int hitIdx = -1;
+				for (size_t t = 0; t < m_targets.size(); t++) {
+					if (wpBackTouchTargetIsCleared(&m_targets[t]) == 0 &&
+					    wpBackTouchTargetIsHit(&m_targets[t],
+								   ball.m_startX, riseY) != 0) {
+						hitIdx = m_targets[t].m_index;
+						break;
+					}
+				}
+				if (hitIdx == m_targetCursor) {
+					wpBackTouchTargetMarkHit(&m_targets[m_targetCursor]);
+					m_targetCursor++;
+				} else if (hitIdx > m_targetCursor &&
+					   m_targets[hitIdx].m_active != 0) {
+					ball.m_velY = 0.0f;
+					ball.m_state = 5;
+					ball.m_offsetY =
+						m_targets[hitIdx].getPosY() - ball.m_baseY;
+					wpCharaSubObjectReset(&ball.m_obj->m_layers);
+					wpCharaMotionPlayByName(&ball.m_obj->m_layers,
+								"up", 1, 18);
+					wpCharaMotionPlayByName(&ball.m_obj->m_layers,
+								"bind", 9, -1);
+					g_charaSndSysStorage.playByName("1ST_SLIDE_NG", 1);
+					wpBackTouchTargetMarkMiss(&m_targets[hitIdx]);
+					m_missTargets[i] = hitIdx;
+				}
+			} else if (ball.m_state == 6) {
+				m_missTargets[i] = -1;
+			}
+		}
+		bool allCleared = true;
+		for (size_t t = 0; t < m_targets.size(); t++) {
+			if (wpBackTouchTargetIsCleared(&m_targets[t]) == 0)
+				allCleared = false;
+		}
+		if (allCleared) {
+			m_phase = 6;
+			m_frameCounter = 24;
+		}
+		break;
+	}
+	case 6:
+		m_elapsedTime = m_timer.getTime();
+		m_frameCounter--;
+		if (m_frameCounter <= 0) {
+			g_charaSndSysStorage.playByName("1ST_SLIDE_SUCCESS", 1);
+			m_phase = 7;
+		}
+		break;
+	case 7: {
+		m_elapsedTime = m_timer.getTime();
+		bool ballsIdle = (m_slots[0].m_ball.m_state == 0 &&
+				  m_slots[1].m_ball.m_state == 0);
+		bool targetsDone = true;
+		for (size_t t = 0; t < m_targets.size(); t++) {
+			if (m_targets[t].m_active != 0)
+				targetsDone = false;
+		}
+		if (targetsDone && ballsIdle) {
+			m_round++;
+			if (m_round < 10) {
+				m_phase = 3;
+			} else {
+				if (*quadSlot != NULL) {
+					_ZN15WpQuadDrawStateD1Ev(*quadSlot);
+					operator delete(*quadSlot);
+				}
+				*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56,
+								       ownerBase + 4, 3);
+				g_charaSndSysStorage.playByName("COM_CLEAR", 0);
+				wpCharaPlayNarrationForce(24);
+				m_menuInputEnabled = 0;
+				m_phase = 8;
+			}
+		}
+		break;
+	}
+	case 8:
+		if (reinterpret_cast<CBackTouchQuadHdr *>(*quadSlot)->m_finished != 0) {
+			m_menuInputEnabled = 1;
+			WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
+			menu->startApp("back_result");
+			wpMenuSetResultTime(menu, 2, m_elapsedTime);
+			wpCharaTopMenuBgmSetVolume(g_charaBgmState, 0.25f);
+			m_phase = 10;
+			uint64_t ms = m_elapsedTime / 1000ULL;
+			*reinterpret_cast<uint64_t *>(ownerBase + 493720) = ms;
+			if (ms <= 20000ULL)
+				wpCharaTrophyUnlock(wpTrophyDialogStateInit(g_charaTrophyStorage),
+						    5);
+		}
+		break;
+	case 9:
+		m_phase = 10;
+		break;
+	case 10:
+		if (m_menuInputEnabled != 0 && m_menuButton != -1 && m_menuKind == 1) {
+			if (m_menuButton == 2)
+				m_phase = 11;
+			else if (m_menuButton == 3)
+				nextState = 5;
+			else if (m_menuButton == 5)
+				nextState = 7;
+		}
+		break;
+	case 11:
+		m_targets.clear();
+		m_timer.reset();
+		wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
+		for (int i = 0; i < 2; i++) {
+			CBackTouchBall &ball = m_slots[i].m_ball;
+			ball.m_active = 1;
+			ball.m_posY = 0.0f;
+			ball.m_offsetY = 0.0f;
+			ball.m_velY = 0.0f;
+			ball.m_waitTimer = 0;
+			ball.m_strength = 0;
+			ball.m_state = 0;
+			ball.m_landedSePlayed = 1;
+			wpCharaSubObjectReset(&ball.m_obj->m_layers);
+			wpCharaMotionPlayByName(&ball.m_obj->m_layers, "default", 1, -1);
+		}
+		m_elapsedTime = 0;
+		reinterpret_cast<WpFadeState *>(ownerBase + 470536)->reset();
+		m_phase = 1;
+		break;
+	default:
+		break;
+	}
+
+	m_slots[0].m_ball.update(dt);
+	m_slots[1].m_ball.update(dt);
+	for (size_t t = 0; t < m_targets.size(); t++) {
+		if (wpBackTouchTargetStep(&m_targets[t], dt) != 0)
+			m_targets[t].m_active = 0;
+	}
+	return nextState;
+}
+
+/* 0x810290b6 */
+void CFirstTouchBackState::renderOverlay(GxmCmdBuffer *cmd)
+{
+	if (m_phase == 0)
+		return;
+	WpMenuDigitBank *bank = *reinterpret_cast<WpMenuDigitBank **>(
+		reinterpret_cast<uint8_t *>(m_seq) + 0x729D4);
+	wpMenuDigitBankDraw(bank, cmd, 1, 2, 8.0f, 8.0f, 1.0f, m_elapsedTime, 0xFFE0E0E0);
 }
 
 /* 0x81027d8e */

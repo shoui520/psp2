@@ -50,9 +50,13 @@ struct CBackTouchPatternFile {
 };
 
 struct CBackTouchTarget {
-	uint8_t m_data[40];
+	uint8_t m_data[28];
+	int m_index;
+	uint8_t m_extra[8];
 	uint8_t m_active;
 	uint8_t m_tail[3];
+
+	float getPosY() const { return *reinterpret_cast<const float *>(&m_data[24]); }
 };
 
 struct CFirstTouchBackState {
@@ -60,6 +64,9 @@ struct CFirstTouchBackState {
 	int onEnter();
 	void onPause();
 	int pollBackTouch();
+	void initRound(int roundIdx);
+	int update(float dt);
+	void renderOverlay(GxmCmdBuffer *cmd);
 
 	uint32_t m_vptr;
 	uint32_t m_owner;
@@ -87,6 +94,8 @@ struct CFirstTouchBackState {
 	int m_leftUpForce;
 	int m_rightDownForce;
 	int m_rightUpForce;
+	int m_introPhase;
+	uint8_t m_introVisible;
 };
 
 extern float g_backTouchDropStep;
