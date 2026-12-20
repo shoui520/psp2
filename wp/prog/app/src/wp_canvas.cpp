@@ -1,10 +1,10 @@
 #include "wp_canvas.h"
+#include "wp_gui_panel.h"
 
 #include <new>
 #include <string.h>
 
 extern void *g_canvasDefaultContext;
-extern WpCanvasNode *wpCanvasNodeInit(WpCanvasNode *node, void *resource, void *context);
 extern WpCanvasNodeData *wpSceneFindNode(WpCanvasNodeData *root, const char *name);
 extern void wpCanvasNodeAttach(WpCanvasNode *node, const char *nodeName, void *panel, const char *targetName);
 
@@ -103,7 +103,7 @@ void WpCanvas::update()
 			m_state = 3;
 			WpCanvasNode *node = static_cast<WpCanvasNode *>(wpGuiAlloc(sizeof(WpCanvasNode), g_guiAllocator));
 			if (node != NULL)
-				node = wpCanvasNodeInit(node, m_surface->getResource(), g_canvasDefaultContext);
+				new (node) WpGuiPanel(static_cast<WpGuiNode *>(m_surface->getResource()), g_canvasDefaultContext);
 			m_node = node;
 			attach(m_panel, m_nodeName.c_str());
 			setVisible(m_visible);
