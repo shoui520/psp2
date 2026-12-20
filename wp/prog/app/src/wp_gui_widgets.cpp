@@ -2578,13 +2578,14 @@ extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
 extern void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
-extern void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner, uint32_t offset);
+void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner) __attribute__((noinline));
 void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex) __attribute__((noinline));
-extern void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
-				      int duration, int loop, int flag);
+void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
+			       int duration, int loop, int flag) __attribute__((noinline));
 extern void wpGuiOverlayInnerAnimPlayEx(WpGuiOverlayTextState *anim, int duration,
 					int flag, float speed, WpGuiOverlayTextState *self);
-extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
+void wpGuiAnimStop(WpGuiAnimPlayer *anim) __attribute__((noinline));
+void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTextureHolder *holder, const char *name) __attribute__((noinline));
 extern uint8_t g_guiFloatSoundHandle;
 
 __attribute__((noinline)) void wpGuiOverlayInnerTexSetMain(WpGuiOverlayTextureHolder *holder, uint32_t tex)
@@ -2662,7 +2663,7 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inne
 {
 	reinterpret_cast<uint8_t *>(inner->m_headOwner)[0x114] = 1;
 	inner->m_headResetFlag = 0;
-	wpGuiOverlayInnerHeadReset(inner, 0xB2Cu);
+	wpGuiOverlayInnerHeadReset(inner);
 	wpGuiOverlayInnerHeadAnim(inner->m_headMatrix, "Head/Head_RotReset",
 				  inner->m_headTarget, 0x500, 0, 1);
 	WpGuiOverlayTextState *textState = inner->m_textState;
@@ -2695,16 +2696,16 @@ __attribute__((noinline)) void wpGuiOverlayInnerSetFlagA(WpGuiOverlayInner *inne
 	wpGuiOverlayTexHolderSetFlagA(inner->m_texHolder, static_cast<uint8_t>(val));
 }
 
-__attribute__((noinline)) void wpGuiOverlayInnerSetFlagB(WpGuiOverlayInner *inner, int val)
+__attribute__((noinline)) void wpGuiOverlayInnerSetFlagB(WpGuiOverlayInner *inner, const char *name)
 {
-	wpGuiOverlayTexHolderSetFlagB(inner->m_texHolder, val);
+	wpGuiOverlayTexHolderSetFlagB(inner->m_texHolder, name);
 }
 
 __attribute__((noinline)) void wpGuiOverlayInnerSetActive(WpGuiOverlayInner *inner, uint8_t active)
 {
 	reinterpret_cast<uint8_t *>(inner->m_headOwner)[0x114] = 1;
 	inner->m_headResetFlag = 0;
-	wpGuiOverlayInnerHeadReset(inner, 0xB2Cu);
+	wpGuiOverlayInnerHeadReset(inner);
 	if (active != 0)
 		wpGuiOverlayInnerHeadAnim(inner->m_headMatrix, "Head/Head_Rotation",
 					  inner->m_headTarget, 0x500, 0, 1);
@@ -2736,7 +2737,7 @@ __attribute__((noinline)) void wpGuiOverlaySetScale(void *overlay, int scale)
 	ov->m_scriptId = -1;
 	wpGuiOverlayCancelText(ov->m_textObj);
 	wpGuiOverlayInnerSetFlagA(ov->m_inner, 0);
-	wpGuiOverlayInnerSetFlagB(ov->m_inner, 0);
+	wpGuiOverlayInnerSetFlagB(ov->m_inner, NULL);
 	wpGuiOverlayInnerShowBox(ov->m_inner, 1);
 	wpGuiOverlayInnerSetActive(ov->m_inner, active);
 }
@@ -5017,4 +5018,228 @@ struct WpGuiRenderLayer : public WpGuiLayerBase {
 WpGuiAllocatorBase *wpGuiRenderLayerInit(void *mem)
 {
 	return reinterpret_cast<WpGuiAllocatorBase *>(new (mem) WpGuiRenderLayer());
+}
+
+struct WpGuiAnimStopTarget {
+	uint8_t m_head[0x88];
+	float m_worldCol[4][4];
+	uint8_t m_midA[0x198 - 0xC8];
+	uint8_t m_trsState[0x1D8 - 0x198];
+	float m_scale[4];
+	uint8_t m_midB[0x29C - 0x1E8];
+	uint16_t m_flags;
+	uint8_t m_midC[0x318 - 0x29E];
+	float m_baseAlpha;
+	float m_curAlpha;
+	uint8_t m_midD[0x440 - 0x320];
+	float m_uvMatrix[4][4];
+};
+
+struct WpGuiAnimStopDesc {
+	uint8_t m_head[0xCA];
+	uint16_t m_flags;
+};
+
+struct WpGuiAnimStopTrack {
+	uint32_t m_vtable;
+	WpGuiAnimStopTarget *m_target;
+	WpGuiAnimStopDesc *m_desc;
+	uint8_t m_tail[0x88 - 0x0C];
+};
+
+struct WpGuiAnimStopPlayer {
+	uint8_t m_head[0x1C];
+	int m_state;
+	uint8_t m_mid[0x30 - 0x20];
+	int16_t m_trackCount;
+	int16_t m_trackPad;
+	WpGuiAnimStopTrack *m_tracks;
+};
+
+extern void wpSceneBuildTrsMatrix(const void *trs, float (*out)[4]);
+
+/* 0x81126696 */
+__attribute__((noinline)) void wpGuiAnimStop(WpGuiAnimPlayer *animPtr)
+{
+	WpGuiAnimStopPlayer *player = reinterpret_cast<WpGuiAnimStopPlayer *>(animPtr);
+	player->m_state = 1;
+	for (int i = 0; i < player->m_trackCount; ++i) {
+		WpGuiAnimStopTrack *track = &player->m_tracks[i];
+		WpGuiAnimStopTarget *target = track->m_target;
+		const WpGuiAnimStopDesc *desc = track->m_desc;
+		if (target == NULL)
+			continue;
+		if ((desc->m_flags & 1u) != 0) {
+			float mat[4][4];
+			wpSceneBuildTrsMatrix(target->m_trsState, mat);
+			if ((target->m_flags & 2u) != 0) {
+				float sx = target->m_scale[0];
+				float sy = target->m_scale[1];
+				float sz = target->m_scale[2];
+				for (int r = 0; r < 4; ++r) {
+					mat[0][r] *= sx;
+					mat[1][r] *= sy;
+					mat[2][r] *= sz;
+				}
+			}
+			memcpy(target->m_worldCol, mat, sizeof(mat));
+		}
+		if ((desc->m_flags & 0x20u) != 0)
+			target->m_curAlpha = target->m_baseAlpha;
+		if ((desc->m_flags & 2u) != 0) {
+			static const float kIdentityRow[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+			memcpy(target->m_uvMatrix[0], kIdentityRow, sizeof(kIdentityRow));
+			memcpy(target->m_uvMatrix[1], kIdentityRow, sizeof(kIdentityRow));
+			memcpy(target->m_uvMatrix[2], kIdentityRow, sizeof(kIdentityRow));
+			memcpy(target->m_uvMatrix[3], kIdentityRow, sizeof(kIdentityRow));
+		}
+	}
+}
+
+extern int wpGuiAnimFindNodeIdx(WpGuiNode *node, unsigned int hash);
+
+/* 0x8106a366 */
+__attribute__((noinline)) bool wpGuiAnimHasName(WpGuiResource *res, const char *name)
+{
+	unsigned int hash = wpGuiHashString(name);
+	return wpGuiAnimFindNodeIdx(res->m_data, hash) >= 0;
+}
+
+struct WpGuiStdString {
+	uint32_t m_allocTag;
+	union {
+		char m_buf[16];
+		char *m_ptr;
+	} m_storage;
+	uint32_t m_size;
+	uint32_t m_capacity;
+};
+
+struct WpGuiOverlayHeadQueue {
+	uint8_t m_head[0xB10];
+	WpGuiStdString **m_slots;
+	uint32_t m_capacity;
+	uint32_t m_front;
+	uint32_t m_count;
+};
+
+/* 0x81071bd0 */
+__attribute__((noinline)) void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *innerPtr)
+{
+	WpGuiOverlayHeadQueue *queue = reinterpret_cast<WpGuiOverlayHeadQueue *>(innerPtr);
+	while (queue->m_count != 0) {
+		uint32_t idx = queue->m_front + queue->m_count - 1;
+		if (idx >= queue->m_capacity)
+			idx -= queue->m_capacity;
+		WpGuiStdString *entry = queue->m_slots[idx];
+		if (entry->m_capacity >= 16u)
+			g_guiAllocator->deallocate(entry->m_storage.m_ptr);
+		entry->m_size = 0;
+		entry->m_capacity = 15;
+		entry->m_storage.m_buf[0] = '\0';
+		--queue->m_count;
+		if (queue->m_count == 0)
+			queue->m_front = 0;
+	}
+	uint32_t cap = queue->m_capacity;
+	WpGuiStdString **slots = queue->m_slots;
+	for (uint32_t i = cap; i != 0; --i) {
+		WpGuiStdString *ptr = slots[i - 1];
+		if (ptr != NULL)
+			g_guiAllocator->deallocate(ptr);
+	}
+	g_guiAllocator->deallocate(slots);
+	queue->m_capacity = 0;
+	queue->m_slots = NULL;
+}
+
+extern WpGuiAnimPlayer *wpSceneAnimCreate(void *mem, WpGuiNode *node, WpGuiNode *animData);
+extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *player, int duration, uint8_t flag,
+			       float speed, WpGuiAnimPlayer *prev);
+
+/* 0x8106a478 */
+__attribute__((noinline)) void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
+							 int duration, int loop, int flag)
+{
+	WpGuiAnim *anim = static_cast<WpGuiAnim *>(dst);
+	WpGuiPanel *panel = static_cast<WpGuiPanel *>(target);
+	const char *label = reinterpret_cast<const char *>(loop);
+	uint8_t holdFlag = static_cast<uint8_t>(flag);
+	WpGuiResource *oldRes = anim->m_resource;
+	WpGuiAnimPlayer *oldPlayer = anim->m_player;
+	anim->m_resource = NULL;
+	anim->m_player = NULL;
+
+	WpGuiResource *newRes = wpGuiResourceFindAnim(name);
+	anim->m_resource = newRes;
+	if (newRes != NULL) {
+		void *mem = wpGuiAllocGfxObj(0x40u);
+		WpGuiAnimPlayer *player = NULL;
+		if (mem != NULL)
+			player = wpSceneAnimCreate(mem, panel->m_node, newRes->m_data);
+		anim->m_player = player;
+		if (label != NULL && label[0] != '\0') {
+			if (player != NULL) {
+				int frame = wpGuiAnimFindFrame(newRes->m_data, label);
+				wpGuiAnimSetFrame(player, frame);
+				player = anim->m_player;
+			}
+		} else if (player != NULL) {
+			wpGuiAnimSetFrame(player, 0);
+			player = anim->m_player;
+		}
+		if (duration != 0) {
+			if (player != NULL)
+				wpGuiAnimPlayBlend(player, duration, holdFlag, 0.0f, oldPlayer);
+		} else if (holdFlag != 0) {
+			if (player != NULL)
+				player->m_mode = 2;
+		} else if (player != NULL) {
+			wpGuiAnimPlay(player);
+		}
+	}
+	if (oldPlayer != NULL) {
+		wpGuiAnimStop(oldPlayer);
+		delete oldPlayer;
+	}
+	if (oldRes != NULL)
+		wpGuiResourceReleaseAnim(oldRes);
+}
+
+struct WpGuiTexHolderFlagBFields {
+	uint8_t m_head[0xA4];
+	uint8_t m_useAlt;
+	uint8_t m_needsReset;
+	uint8_t m_mid[0xBC - 0xA6];
+	WpGuiResource *m_animRes;
+	WpGuiAnimPlayer *m_animPlayer;
+	std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > m_animName;
+};
+
+/* 0x8107c10a */
+__attribute__((noinline)) void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTextureHolder *holderPtr,
+							     const char *name)
+{
+	WpGuiTexHolderFlagBFields *holder =
+		reinterpret_cast<WpGuiTexHolderFlagBFields *>(holderPtr);
+	if (name != NULL) {
+		if (holder->m_needsReset == 0 && strcmp(holder->m_animName.c_str(), name) == 0)
+			return;
+		holder->m_animName = name;
+	}
+	holder->m_needsReset = 0;
+	std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > label =
+		holder->m_animName;
+	if (holder->m_useAlt != 0) {
+		label.append("_m");
+		if (holder->m_animPlayer == NULL ||
+		    !wpGuiAnimHasName(holder->m_animRes, label.c_str()))
+			label = holder->m_animName;
+	}
+	if (holder->m_animPlayer != NULL &&
+	    wpGuiAnimHasName(holder->m_animRes, label.c_str())) {
+		int frame = wpGuiAnimFindFrame(holder->m_animRes->m_data, label.c_str());
+		wpGuiAnimSetFrame(holder->m_animPlayer, frame);
+		wpGuiAnimPlay(holder->m_animPlayer);
+	}
 }
