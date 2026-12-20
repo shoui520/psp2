@@ -66,7 +66,12 @@ typedef struct SndxStreamState {
 	uint8_t m_threadStop;           /* 0x7C */
 	uint8_t m_threadAlign[0x88 - 0x7D];
 	unsigned int m_stats[3];        /* 0x88 */
-	uint8_t m_handlerMeta[0xC4 - 0x94];
+	unsigned int m_instLock;        /* 0x94 */
+	unsigned int m_instMeta98;      /* 0x98 */
+	SndxStreamListNode m_instActive;/* 0x9C */
+	uint8_t m_instMetaA4[0xAC - 0xA4];
+	SndxStreamBufferPool *m_instPool; /* 0xAC */
+	uint8_t m_handlerMeta[0xC4 - 0xB0];
 	SndxStreamHandlers m_handlers;  /* 0xC4 */
 } SndxStreamState;
 
@@ -2166,4 +2171,128 @@ int sndxStreamMarkReady(void *streamPtr)
 		return -7;
 	stream->m_eof = 1;
 	return 0;
+}
+
+/* 0x8109bb6a */
+int sndxStreamAllocInstance(int resourceHandle, int dataArg, SndxStreamHandle **outStream)
+{
+	SndxStreamState *sys = g_sndxStreamCtx;
+	void *res = NULL;
+	SndxStreamHandle *node = NULL;
+	int ret;
+
+	{
+		int ref;
+		unsigned int cur;
+		do {
+			ref = sys->m_schedState;
+			if (ref < 0)
+				return -3;
+			do {
+				cur = __ldrex((unsigned int *)&sys->m_schedState);
+			} while (cur == (unsigned int)ref &&
+				 __strex((unsigned int)(ref + 1),
+					 (unsigned int *)&sys->m_schedState) != 0);
+		} while (cur != (unsigned int)ref);
+	}
+
+	sndxSpinLockU32(&sys->m_instLock);
+	{
+		SndxStreamBufferPool *pool = sys->m_instPool;
+		if (pool != NULL && pool->m_freeHead != NULL) {
+			node = (SndxStreamHandle *)pool->m_freeHead;
+			if (node->m_node.m_next != &node->m_node) {
+				SndxStreamListNode *prev = node->m_node.m_prev;
+				node->m_node.m_next->m_prev = prev;
+				prev->m_next = node->m_node.m_next;
+				node->m_node.m_prev = &node->m_node;
+				node->m_node.m_next = &node->m_node;
+			}
+		}
+	}
+	sndxSpinUnlockU32(&sys->m_instLock);
+
+	if (node == NULL) {
+		ret = -4;
+	} else if (resourceHandle >= 0 && (ret = sndxResourceAcquire(resourceHandle, &res)) < 0) {
+		/* fail */
+	} else {
+		node->m_lastErr = 0;
+		node->m_resHandle = (int)(uintptr_t)res;
+		node->m_resource = (void *)(uintptr_t)dataArg;
+		node->m_stateA = 0xFFu;
+		node->m_stateB = 0xFFu;
+		node->m_stateC = 0xFFu;
+		node->m_statePad = 0xFFu;
+
+		sndxSpinLockU32(&sys->m_instLock);
+		if (node->m_node.m_next != &node->m_node) {
+			SndxStreamListNode *prev = node->m_node.m_prev;
+			node->m_node.m_next->m_prev = prev;
+			prev->m_next = node->m_node.m_next;
+			node->m_node.m_prev = &node->m_node;
+			node->m_node.m_next = &node->m_node;
+		}
+		node->m_node.m_next = sys->m_instActive.m_next;
+		node->m_node.m_prev = &sys->m_instActive;
+		sys->m_instActive.m_next->m_prev = &node->m_node;
+		sys->m_instActive.m_next = &node->m_node;
+		sndxSpinUnlockU32(&sys->m_instLock);
+		*outStream = node;
+		return 0;
+	}
+
+	if (res != NULL)
+		sndxResourceRelease(res);
+	{
+		int ref;
+		unsigned int cur;
+		do {
+			ref = sys->m_schedState;
+			do {
+				cur = __ldrex((unsigned int *)&sys->m_schedState);
+			} while (cur == (unsigned int)ref &&
+				 __strex((unsigned int)(ref - 1),
+					 (unsigned int *)&sys->m_schedState) != 0);
+		} while (cur != (unsigned int)ref);
+	}
+	return ret;
+}
+
+/* 0x8109c11c */
+int sndxStreamOpenFile(int resourceHandle, int dataArg, SndxStreamHandle **outStream)
+{
+	SndxStreamHandle *stream = NULL;
+	int ret;
+
+	*outStream = (SndxStreamHandle *)(uintptr_t)-1;
+	ret = sndxStreamAllocInstance(resourceHandle, dataArg, &stream);
+	if (ret >= 0) {
+		ret = sndxStreamSchedulePush(stream, 0, 0u, 0u, 0u);
+		if (ret >= 0) {
+			*outStream = stream;
+			return 0;
+		}
+	}
+	if (stream != NULL)
+		sndxStreamNotifyComplete(stream);
+	return ret;
+}
+
+/* 0x8109c186 */
+int sndxStreamReadFile(int unused0, int unused1, SndxStreamHandle *stream, int unused3,
+		       uint64_t offset, uint32_t size, uint32_t arg)
+{
+	(void)unused0;
+	(void)unused1;
+	(void)unused3;
+	return sndxStreamSchedulePush(stream, 2, offset, size, arg);
+}
+
+/* 0x8109c1b2 */
+int sndxStreamGetFileSize(int unused0, int unused1, const SndxStreamHandle *stream)
+{
+	(void)unused0;
+	(void)unused1;
+	return stream->m_lastErr;
 }

@@ -104,8 +104,8 @@ typedef struct SndxSasParamBlockHeader {
 	uint32_t m_token;
 } SndxSasParamBlockHeader;
 
-extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 extern SndxSasVtable *g_sndxSasVtableList[];
+unsigned int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 extern int sceKernelWaitSema(SceUID semaid, int signal, SceUInt *timeout);
 extern int sceKernelSignalSema(SceUID semaid, int signalCount);
 extern int SceLibKernel_A7819967(void *work, unsigned int lockCount, unsigned int *timeout);
@@ -173,7 +173,7 @@ int sndxSasLogError(int err, const char *fmt, ...)
 	for (i = 0; i < 4; i++) {
 		SndxSasLogCallback cb = g_sndxSasLogCallbacks[i];
 		if (cb != NULL) {
-			sndxVsnprintf(buf, sizeof(buf), fmt, args);
+			sndxSasVsnprintf(buf, sizeof(buf), fmt, args);
 			cb(0, err, buf);
 		}
 	}
@@ -2339,4 +2339,323 @@ unsigned int sndxVsnAppendPaddedStr(char *dst, unsigned int pos, unsigned int ma
 		}
 		return sndxVsnAppendStr(dst, pos, maxLen, str);
 	}
+}
+
+typedef struct SndxSasParamSpec {
+	const char *m_name;            /* 0x00 */
+	uint16_t m_groupId;            /* 0x04 */
+	uint16_t m_type;               /* 0x06 */
+	uint16_t m_offset;             /* 0x08 */
+	uint16_t m_elemSize;           /* 0x0A */
+	uint16_t m_countOffset;        /* 0x0C */
+	uint16_t m_countSize;          /* 0x0E */
+	uint16_t m_arrayOffset;        /* 0x10 */
+	uint16_t m_stride;             /* 0x12 */
+	const char *m_range;           /* 0x14 */
+} SndxSasParamSpec;
+
+/* 0x810a42a0 */
+int sndxSasIsValidHandle(const SndxSasObject *obj, uint32_t kind)
+{
+	return obj != NULL && obj->m_magic == SNDX_SAS_MAGIC_HANDLE &&
+	       obj->m_kind == kind && obj->m_vtable != NULL;
+}
+
+/* 0x810a5242 */
+int sndxSasSetParamStr(SndxSasObject *obj, const char *key, const char *value)
+{
+	const SndxSasParamSpec *spec = (const SndxSasParamSpec *)obj->m_vtable->m_ops[1];
+	unsigned int index = 0;
+	uint16_t type;
+	int intVal = 0;
+	float floatVal = 0.0f;
+	void *paramBlock = NULL;
+	uint8_t *target;
+	unsigned int count = 1;
+	int ret;
+
+	if (spec == NULL || spec->m_name == NULL)
+		return -4;
+
+	for (;;) {
+		const char *sp = spec->m_name;
+		const char *kp = key;
+		while (*sp != '\0' && *kp != '\0' && *sp == *kp) {
+			sp++;
+			kp++;
+		}
+		if (*sp == '\0') {
+			if (*kp == '\0')
+				break;
+			if (spec->m_countSize != 0u) {
+				unsigned int parsedIdx = 0;
+				const char *dp = kp;
+				int ok = 1;
+				while (*dp != '\0') {
+					if (*dp < '0' || *dp > '9') {
+						ok = 0;
+						break;
+					}
+					parsedIdx = parsedIdx * 10u + (unsigned int)(*dp - '0');
+					dp++;
+				}
+				if (ok) {
+					index = parsedIdx;
+					break;
+				}
+			}
+		}
+		spec++;
+		if (spec->m_name == NULL)
+			return -4;
+	}
+
+	type = spec->m_type;
+	if (type == 0u) {
+		const char *cursor = spec->m_range;
+		char entryBuf[64];
+		char nameBuf[32];
+		char valBuf[32];
+		int matched = 0;
+
+		for (;;) {
+			cursor = sndxSasParseCsvToken(cursor, entryBuf, sizeof(entryBuf), " ", NULL);
+			if (*cursor == '\0' && entryBuf[0] == '\0')
+				break;
+			{
+				const char *vp = sndxSasParseCsvToken(entryBuf, nameBuf, sizeof(nameBuf), ":", NULL);
+				sndxSasParseCsvToken(vp, valBuf, sizeof(valBuf), NULL, NULL);
+			}
+			if (sndxSasStrCaseCmp(nameBuf, value) == 0 ||
+			    sndxSasStrCaseCmp(valBuf, value) == 0) {
+				type = 2u;
+				intVal = sndxSasAtoi(valBuf);
+				matched = 1;
+				break;
+			}
+		}
+		if (!matched)
+			return -4;
+	} else if (type <= 2u) {
+		intVal = sndxSasAtoi(value);
+		if (spec->m_range != NULL) {
+			char loBuf[32];
+			char hiBuf[32];
+			const char *rp = sndxSasParseCsvToken(spec->m_range, loBuf, sizeof(loBuf), "~", NULL);
+			sndxSasParseCsvToken(rp, hiBuf, sizeof(hiBuf), "", NULL);
+			{
+				int lo = sndxSasAtoi(loBuf);
+				int hi = sndxSasAtoi(hiBuf);
+				if (intVal < lo)
+					intVal = lo;
+				else if (intVal > hi)
+					intVal = hi;
+			}
+		}
+	} else if (type == 3u) {
+		floatVal = sndxSasAtof(value);
+		if (spec->m_range != NULL) {
+			char loBuf[32];
+			char hiBuf[32];
+			const char *rp = sndxSasParseCsvToken(spec->m_range, loBuf, sizeof(loBuf), "~", NULL);
+			sndxSasParseCsvToken(rp, hiBuf, sizeof(hiBuf), "", NULL);
+			{
+				float lo = sndxSasAtof(loBuf);
+				float hi = sndxSasAtof(hiBuf);
+				if (floatVal < lo)
+					floatVal = lo;
+				else if (floatVal > hi)
+					floatVal = hi;
+			}
+		}
+	} else {
+		return -1;
+	}
+
+	ret = obj->m_lockParam(obj, (unsigned int)spec->m_groupId << 16, &paramBlock);
+	if (ret != 0)
+		return ret;
+
+	if (spec->m_countSize == 0u) {
+		target = (uint8_t *)paramBlock + spec->m_offset;
+		count = 1u;
+	} else {
+		uint8_t *base = *(uint8_t **)((uint8_t *)paramBlock + spec->m_arrayOffset);
+		target = base + (unsigned int)spec->m_stride * index + spec->m_offset;
+		if (spec->m_countSize == 1u)
+			count = *((uint8_t *)paramBlock + spec->m_countOffset);
+		else if (spec->m_countSize == 2u)
+			count = *(uint16_t *)((uint8_t *)paramBlock + spec->m_countOffset);
+		else if (spec->m_countSize == 4u)
+			count = *(uint32_t *)((uint8_t *)paramBlock + spec->m_countOffset);
+		else
+			count = 0u;
+	}
+
+	if (index >= count) {
+		ret = -4;
+	} else {
+		if (type == 1u || type == 2u) {
+			if (spec->m_elemSize == 1u)
+				*(uint8_t *)target = (uint8_t)intVal;
+			else if (spec->m_elemSize == 2u)
+				*(uint16_t *)target = (uint16_t)intVal;
+			else if (spec->m_elemSize == 4u)
+				*(int *)target = intVal;
+		} else if (type == 3u) {
+			*(float *)target = floatVal;
+		}
+		ret = 0;
+	}
+	obj->m_unlockParam(obj, (uint32_t)spec->m_groupId << 16);
+	return ret;
+}
+
+/* 0x810a64ec */
+unsigned int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args)
+{
+	const char *p = fmt;
+	unsigned int pos = 0;
+
+	if (dst != NULL && size != 0u)
+		dst[size - 1u] = '\0';
+
+	while (*p != '\0') {
+		char ch = *p++;
+		if (ch != '%') {
+			if (pos < size)
+				dst[pos] = ch;
+			pos++;
+			continue;
+		}
+
+		char flags = 0;
+		unsigned int width = 0;
+		unsigned int precision = 6u;
+		int isLongLong = 0;
+		long long intVal = 0;
+		double dblVal = 0.0;
+		const char *strVal = NULL;
+		char numBuf[64];
+
+		ch = *p;
+		if (ch == '-') {
+			flags |= 1;
+			ch = *++p;
+		}
+		if (ch == '+') {
+			flags |= 4;
+			ch = *++p;
+		}
+		if (ch == '0') {
+			flags |= 2;
+			ch = *++p;
+		}
+		while (ch >= '0' && ch <= '9') {
+			width = width * 10u + (unsigned int)(ch - '0');
+			ch = *++p;
+		}
+		if (ch == '.') {
+			precision = 0u;
+			ch = *++p;
+			while (ch >= '0' && ch <= '9') {
+				precision = precision * 10u + (unsigned int)(ch - '0');
+				ch = *++p;
+			}
+		}
+		if (ch == 'l') {
+			ch = *++p;
+			if (ch == 'l') {
+				isLongLong = 1;
+				ch = *++p;
+			}
+		}
+		p++;
+
+		if (ch == '\0') {
+			if (pos < size)
+				dst[pos] = '%';
+			pos++;
+			break;
+		}
+		switch (ch) {
+		case 'c':
+			intVal = va_arg(args, int);
+			if (pos < size)
+				dst[pos] = (char)intVal;
+			pos++;
+			break;
+		case 'b':
+			intVal = isLongLong ? va_arg(args, long long) : (long long)va_arg(args, unsigned int);
+			sndxVsnFormatInt64(numBuf, 2, flags, 0, intVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 'd':
+			intVal = isLongLong ? va_arg(args, long long) : (long long)va_arg(args, int);
+			sndxVsnFormatInt64(numBuf, 10, (char)(flags | 8), 0, intVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 'u':
+			intVal = isLongLong ? va_arg(args, long long) : (long long)va_arg(args, unsigned int);
+			sndxVsnFormatInt64(numBuf, 10, flags, 0, intVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 'x':
+			intVal = isLongLong ? va_arg(args, long long) : (long long)va_arg(args, unsigned int);
+			sndxVsnFormatInt64(numBuf, 16, flags, 0, intVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 'X':
+			intVal = isLongLong ? va_arg(args, long long) : (long long)va_arg(args, unsigned int);
+			sndxVsnFormatInt64(numBuf, 16, (char)(flags | 0x10), 0, intVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 'p':
+		case 'P':
+			strVal = (const char *)va_arg(args, void *);
+			sndxVsnFormatInt64(numBuf, 16, flags, 0, (long long)(uintptr_t)strVal);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		case 's':
+			strVal = va_arg(args, const char *);
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, strVal);
+			break;
+		case 'f': {
+			char *out = numBuf;
+			long long whole;
+			double frac;
+			unsigned int i;
+
+			dblVal = va_arg(args, double);
+			if (dblVal < 0.0) {
+				dblVal = -dblVal;
+				*out++ = '-';
+			}
+			whole = (long long)dblVal;
+			out += sndxVsnFormatInt64(out, 10, (char)(flags | 8), 0, whole);
+			*out++ = '.';
+			frac = dblVal - (double)whole;
+			for (i = 0; i < precision; i++) {
+				int digit;
+				frac *= 10.0;
+				digit = (int)frac;
+				*out++ = (char)('0' + digit);
+				frac -= (double)digit;
+			}
+			*out = '\0';
+			pos = sndxVsnAppendPaddedStr(dst, pos, size, flags, width, numBuf);
+			break;
+		}
+		default:
+			if (pos < size)
+				dst[pos] = '%';
+			if (pos + 1u < size)
+				dst[pos + 1u] = ch;
+			pos += 2u;
+			break;
+		}
+	}
+	if (pos < size)
+		dst[pos] = '\0';
+	return pos + 1u;
 }

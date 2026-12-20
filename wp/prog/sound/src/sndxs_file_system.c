@@ -649,3 +649,20 @@ int sndxsIoDispatch(const void *rawCmd)
 		return 0;
 	}
 }
+
+extern void (*g_sndxsFree)(void *ptr);
+
+/* 0x8109f75a */
+void *sndxsCallMalloc(size_t size)
+{
+	if (g_sndxsMalloc != NULL)
+		return g_sndxsMalloc(size);
+	return NULL;
+}
+
+/* 0x8109f776 */
+void sndxsCallFree(void *ptr)
+{
+	if (g_sndxsFree != NULL)
+		g_sndxsFree(ptr);
+}

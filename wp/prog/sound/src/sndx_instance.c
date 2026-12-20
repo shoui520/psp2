@@ -2454,3 +2454,146 @@ int sceSndxCategorySetVolume(unsigned int categoryId, float volume)
 	sndxEngineFlushState();
 	return 0;
 }
+
+extern int sndxResourceFindToneMapSfx(int resourceHandle, uint16_t bank, uint16_t note, uint16_t vel);
+
+/* 0x8108ebb2 */
+int sceSndxInstancePlayByTone(int resourceHandle, int toneType, unsigned int bank,
+			      unsigned int note, unsigned int velocity, int flags)
+{
+	struct {
+		int resourceHandle;
+		int toneType;
+		unsigned int bank;
+		unsigned int note;
+		unsigned int velocity;
+		int flags;
+	} args;
+	int ret;
+
+	args.resourceHandle = resourceHandle;
+	args.toneType = toneType;
+	args.bank = bank;
+	args.note = note;
+	args.velocity = velocity;
+	args.flags = flags;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		if (bank >= 0x4000u || note >= 0x4000u) {
+			ret = sndxInstanceLogError(
+				-7, "c:/projects/sndx_systems/source/sndx/sndx_instance.c", 2281,
+				"Out of range tone parameter (%d,%d,%d)\n",
+				toneType, bank, note);
+		} else {
+			struct {
+				unsigned int m_size;
+				int m_resourceHandle;
+				int m_parentHandle;
+				uint8_t m_groupId;
+				uint8_t m_priority;
+				uint16_t m_flags;
+				unsigned int m_userData;
+				uint16_t m_payload[4];
+			} param;
+			int ok = 1;
+			if (velocity > 0x4000u)
+				velocity = 0x4000u;
+			memset(&param, 0, sizeof(param));
+			if (toneType == 0) {
+				param.m_size = 28;
+				param.m_resourceHandle = resourceHandle;
+				param.m_parentHandle = -1;
+				param.m_groupId = 0xFFu;
+				param.m_priority = 0x82u;
+				param.m_flags = (uint16_t)flags;
+				param.m_payload[0] = (uint16_t)toneType;
+				param.m_payload[1] = (uint16_t)bank;
+				param.m_payload[2] = (uint16_t)note;
+				param.m_payload[3] = (uint16_t)velocity;
+			} else if (toneType == 1) {
+				int sfxIdx = sndxResourceFindToneMapSfx(
+					resourceHandle, (uint16_t)bank, (uint16_t)note,
+					(uint16_t)velocity);
+				if (sfxIdx < 0) {
+					ret = sndxInstanceLogError(
+						sfxIdx,
+						"c:/projects/sndx_systems/source/sndx/sndx_instance.c",
+						2308, "Not found SFX in tone map (%d,%d)\n",
+						bank, note);
+					ok = 0;
+				} else {
+					param.m_size = 24;
+					param.m_resourceHandle = resourceHandle;
+					param.m_parentHandle = -1;
+					param.m_groupId = 0xFFu;
+					param.m_priority = 0x80u;
+					param.m_flags = (uint16_t)flags;
+					*(int *)param.m_payload = sfxIdx;
+				}
+			} else {
+				ret = sndxInstanceLogError(
+					-7, "c:/projects/sndx_systems/source/sndx/sndx_instance.c",
+					2322, "Invalid tone type (%d)\n", toneType);
+				ok = 0;
+			}
+			if (ok)
+				ret = sndxInstanceStart((const SndxInstancePlayParam *)&param, 130, 0, 0, flags);
+		}
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstancePlayByTone", "H U U U U X",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f596 */
+int sceSndxInstanceSetFilterInLevel(int handle, float level)
+{
+	struct {
+		int handle;
+		float level;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.level = level;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[1];
+		cmdArgs[0] = level;
+		ret = sndxInstanceCommand(args.handle, 19, cmdArgs, 1, "SetFilterInLevel");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetFilterInLevel", "H F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}
+
+/* 0x8108f672 */
+int sceSndxInstanceSetFilterOutLevel(int handle, float level)
+{
+	struct {
+		int handle;
+		float level;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.level = level;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		float cmdArgs[1];
+		cmdArgs[0] = level;
+		ret = sndxInstanceCommand(args.handle, 20, cmdArgs, 1, "SetFilterOutLevel");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetFilterOutLevel", "H F",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}

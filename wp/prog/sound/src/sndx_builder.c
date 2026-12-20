@@ -186,6 +186,8 @@ static void sndxBuilderWriteU32(SndxBuilderWriter *w, uint32_t val)
 }
 
 /* 0x810a208c */
+/* 0x810a208c */
+__attribute__((noinline))
 static void sndxBuilderWriteU8(SndxBuilderWriter *w, uint8_t val)
 {
 	unsigned int next = w->m_written + 1u;

@@ -1956,3 +1956,53 @@ int sndxResourceGetToneInfo(int handle, unsigned int index, void *outPtr)
 
 	return ret;
 }
+
+typedef struct SxdRegionSfxEntry {
+	uint32_t m_meta;
+	uint16_t m_sfxIndex;
+} SxdRegionSfxEntry;
+
+/* 0x81097cf8 */
+int sndxResourceFindToneMapSfx(int resourceHandle, uint16_t bank, uint16_t note, uint16_t vel)
+{
+	SndxResource *res = NULL;
+	int ret;
+
+	ret = sndxResourceAcquire(resourceHandle, &res);
+	if (ret >= 0) {
+		uint16_t query[4];
+		const void *region = NULL;
+		uint32_t lockWord;
+		unsigned int cur;
+
+		sndxResourceLock(res);
+		query[0] = 1u;
+		query[1] = bank;
+		query[2] = note;
+		query[3] = vel;
+		ret = -11;
+		if (sndxResourceCollectRegions((const SxdResourceSectionTable *)res,
+					       query, &region, 1u) != 0u)
+			ret = ((const SxdRegionSfxEntry *)region)->m_sfxIndex;
+		if (res != NULL) {
+			do {
+				lockWord = res->m_lockWord;
+				uint32_t next = lockWord - 1u;
+				if ((uint16_t)next == 0u)
+					next = 0u;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_lockWord);
+				} while (cur == lockWord &&
+					 __strex(next, (unsigned int *)&res->m_lockWord) != 0);
+			} while (cur != lockWord);
+			do {
+				lockWord = res->m_refCount;
+				do {
+					cur = __ldrex((unsigned int *)&res->m_refCount);
+				} while (cur == lockWord &&
+					 __strex(lockWord - 1u, (unsigned int *)&res->m_refCount) != 0);
+			} while (cur != lockWord);
+		}
+	}
+	return ret;
+}
