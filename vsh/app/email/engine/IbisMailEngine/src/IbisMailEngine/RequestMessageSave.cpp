@@ -1359,7 +1359,7 @@ bool RequestMessageSave::Execute(EventListener *listener)
 		return false;
 	}
 
-	SceInt64 totalSize = curMsgSize + newBodySize - oldBodySize;
+	SceInt64 totalSize = curMsgSize + (newBodySize - oldBodySize);
 	if ((SceInt64)g_env.m_maxAttachmentSize < totalSize) {
 		db.Get()->RollbackTransaction();
 		if (listener != NULL) {
@@ -1404,7 +1404,7 @@ bool RequestMessageSave::Execute(EventListener *listener)
 		return false;
 	}
 
-	err = UpdateMessageSize(db.operator->(), totalSize, 0);
+	err = UpdateMessageSize(db.operator->(), (int)totalSize, 0);
 	if (err != 0) {
 		db.Get()->RollbackTransaction();
 		if (listener != NULL) {
@@ -1435,7 +1435,7 @@ bool RequestMessageSave::Execute(EventListener *listener)
 	}
 
 	IbisPointerVector<EmailMessagePartInfo> *notifications =
-		new IbisPointerVector<EmailMessagePartInfo>();
+		new IbisPointerVector<EmailMessagePartInfo>(false, true);
 	err = UpdateMessageStatusList(db.operator->(), hasOrigMessage, notifications);
 	if (err != 0) {
 		db.Get()->RollbackTransaction();
@@ -1504,16 +1504,16 @@ bool RequestMessageSave::Execute(EventListener *listener)
 		return false;
 	}
 
-	if (notifications->GetCount() <= 0) {
-		if (listener != NULL)
-			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), NULL);
-	} else {
+	if (notifications->GetCount() > 0) {
 		IbisList *list = new IbisList(reinterpret_cast<IbisVector *>(notifications));
 		notifications = NULL;
 		if (listener != NULL)
 			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), list);
 		else
 			delete list;
+	} else {
+		if (listener != NULL)
+			listener->OnComplete(m_eventRequest, m_eventRequest->GetEventId(), NULL);
 	}
 
 	g_env.m_worker->GetTaskThread()->SetSequenceId(seqId);

@@ -281,10 +281,9 @@ RequestFolderListUpdate::RequestFolderListUpdate(int sequenceId)
 	, m_mode(0)
 	, m_imapPathPrefix(NULL)
 	, m_autoAssignSpecial(false)
-	, m_resetFolders(false)
-	, m_sentCandidates(NULL)
 	, m_draftCandidates(NULL)
 	, m_trashCandidates(NULL)
+	, m_sentCandidates(NULL)
 	, m_listener(NULL)
 {
 }
@@ -528,13 +527,19 @@ int RequestFolderListUpdate::EnsureDefaultSpecialFolders(IbisPointerVector<Email
 	bool hasDrafts = false;
 	bool hasTrash = false;
 	for (int i = 0; i < folders->GetCount(); ++i) {
-		int id = folders->GetAt(i)->folderId;
-		if (id == -2)
+		switch (folders->GetAt(i)->folderId) {
+		case -2:
 			hasSent = true;
-		else if (id == -4)
+			break;
+		case -4:
 			hasDrafts = true;
-		else if (id == -5)
+			break;
+		case -5:
 			hasTrash = true;
+			break;
+		default:
+			break;
+		}
 	}
 
 	if (!hasSent) {
@@ -1603,8 +1608,10 @@ int RequestFolderListUpdate::LoadLocalFolders(SqliteDatabase *db,
 	int ret = 0;
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
 	db->Lock();
-	const char *sql = (mode == 2) ? SqlQuery::SelectFolders(2) : SqlQuery::SelectFoldersByPath(0);
-	ret = db->PrepareStatement(stmt.GetAddress(), sql);
+	if (mode == 2)
+		ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFolders(mode));
+	else
+		ret = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectFoldersByPath(0));
 	if (ret < 0) {
 		db->Unlock();
 		return ret;

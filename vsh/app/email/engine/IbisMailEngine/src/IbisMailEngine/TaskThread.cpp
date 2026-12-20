@@ -1517,7 +1517,9 @@ bool TaskThread::IsAccountActive(SqliteDatabase *db, int accountId, int *outErro
 		*outError = static_cast<int>(0x80106A04u);
 		return true;
 	}
-	bool active = rs->Next(&ret);
+	bool active = false;
+	if (rs->Next(&ret))
+		active = true;
 	*outError = (ret != 0) ? ret : 0;
 	stmt->Close();
 	db->Unlock();
