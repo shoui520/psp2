@@ -996,7 +996,9 @@ void **wpFreeOwnedPtrB(void **ptr)
 }
 
 struct WpQuadSkeleton {
-	uint8_t m_header[0x3C];
+	uint8_t m_header[0x10];
+	uint16_t m_matrixCount;
+	uint8_t m_mid[0x3C - 0x12];
 	int m_boneCount;
 	unsigned short m_boneParents[1];
 };
@@ -1005,6 +1007,14 @@ struct WpQuadAnimChannel {
 	uint32_t m_header;
 	float m_duration;
 };
+
+struct CharaMotDataHeader;
+extern unsigned int wpCharaMotInitData(void *object, void *buffer, unsigned int bufferSize,
+				       const CharaMotDataHeader *header, unsigned int flags);
+extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
+extern unsigned int *wpCharaFindSkeleton(WpModelDefineList *list, const char *name);
+extern void *wpCharaFindAnimation(WpModelDefineList *list, const char *name);
+extern unsigned char g_hintAppState[];
 
 struct WpQuadItem {
 	WpModelPose *m_pose;
@@ -1016,6 +1026,7 @@ struct WpQuadItem {
 	WpQuadAnimChannel *m_animChannel;
 	sce::Vectormath::Simd::Aos::Vector4 m_translation;
 
+	WpQuadItem(WpModelPose *pose, WpQuadSkeleton *skeleton);
 	~WpQuadItem()
 	{
 		WpModelPose::release(m_pose);
@@ -1024,6 +1035,36 @@ struct WpQuadItem {
 		wpFreeOwnedPtrB(&m_bufB);
 	}
 };
+
+WpQuadItem::WpQuadItem(WpModelPose *pose, WpQuadSkeleton *skeleton)
+	: m_pose(pose)
+	, m_skeleton(skeleton)
+	, m_bufA(NULL)
+	, m_bufB(NULL)
+	, m_animChannel(NULL)
+	, m_translation(0.0f, 0.0f, 0.0f, 0.0f)
+{
+	memset(m_subState, 0, sizeof(m_subState));
+	memset(m_matrix, 0, sizeof(m_matrix));
+	ShHeap *heap = reinterpret_cast<ShHeap *>(
+		reinterpret_cast<unsigned char *>(&g_charaHeapManager) + 0x14C);
+	m_bufA = heap->allocateAligned(0x10u, 0x10000u);
+	wpCharaMotInitData(m_subState, m_bufA, 0x10000u,
+			   reinterpret_cast<const CharaMotDataHeader *>(m_skeleton), 0u);
+	unsigned int bufBSize = ((static_cast<unsigned int>(m_skeleton->m_matrixCount) + 3u) >> 2) << 8;
+	m_bufB = heap->allocateAligned(0x10u, bufBSize);
+	m_matrix[0] = 0.0f;
+	m_matrix[1] = 0.0f;
+	m_matrix[2] = 0.0f;
+	m_matrix[3] = 1.0f;
+	m_matrix[4] = 0.0f;
+	m_matrix[5] = 0.0f;
+	m_matrix[6] = 0.0f;
+	m_matrix[7] = 1.0f;
+	m_matrix[8] = 1.0f;
+	m_matrix[9] = 1.0f;
+	m_matrix[10] = 0.0f;
+}
 
 struct WpQuadDrawState {
 	RenderSystem *m_renderSystem;
@@ -1038,6 +1079,7 @@ struct WpQuadDrawState {
 
 	WpQuadDrawState(RenderSystem *renderSystem, void *target);
 	~WpQuadDrawState();
+	void addModel(const char *modelName, const char *animName);
 	void update(float dt);
 	void render(GxmCmdBuffer *buffer);
 };
@@ -1063,6 +1105,68 @@ WpQuadDrawState::~WpQuadDrawState()
 		delete *it;
 	}
 	m_items.clear();
+}
+
+/* 0x810598b8 */
+__attribute__((noinline))
+void WpQuadDrawState::addModel(const char *modelName, const char *animName)
+{
+	WpModelDefineList *defs = static_cast<WpModelDefineList *>(m_target);
+	WpQuadSkeleton *skeleton = reinterpret_cast<WpQuadSkeleton *>(
+		wpCharaFindSkeleton(defs, modelName));
+	if (skeleton == NULL)
+		return;
+	WpModelPose *pose = wpCreateNamedModelPose(defs, modelName);
+	if (pose == NULL)
+		return;
+	pose->m_renderData = reinterpret_cast<WpLightDesc *>(&m_shaderParams);
+	WpQuadItem *item = new WpQuadItem(pose, skeleton);
+	if (item == NULL)
+		return;
+	m_items.push_back(item);
+	m_renderSystem->add_gauge(item->m_pose);
+	WpQuadAnimChannel *anim = static_cast<WpQuadAnimChannel *>(
+		wpCharaFindAnimation(defs, animName));
+	item->m_animChannel = anim;
+	if (anim != NULL)
+		m_duration = (anim->m_duration > m_duration) ? anim->m_duration : m_duration;
+}
+
+/* 0x8105a550 */
+__attribute__((noinline))
+WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSystem, void *target, int kind)
+{
+	int themeVal = *reinterpret_cast<const int *>(g_hintAppState + 0xC0);
+	WpQuadDrawState *state = new WpQuadDrawState(renderSystem, target);
+	switch (kind) {
+	case 0:  state->addModel("md001_start_tap", "mm001_start_tap"); break;
+	case 1:  state->addModel("md011_clear_tap", "mm011_clear_tap"); break;
+	case 2:  state->addModel("md001_start_backtouch", "mm001_start_backtouch"); break;
+	case 3:  state->addModel("md011_clear_backtouch", "mm011_clear_backtouch"); break;
+	case 4:  state->addModel("md001_start_flick", "mm001_start_flick"); break;
+	case 5:  state->addModel("md011_clear_flick", "mm011_clear_flick"); break;
+	case 6:  state->addModel("md001_start_puzzle", "mm001_start_puzzle"); break;
+	case 7:  state->addModel("md011_clear_puzzle", "mm011_clear_puzzle"); break;
+	case 8:  state->addModel("md001_start_survivor", "mm001_start_survivor"); break;
+	case 9:  state->addModel("md011_clear_survivor", "mm011_clear_survivor"); break;
+	case 10: state->addModel("md020_survival_help", "mm020_survival_help_a"); break;
+	case 11: state->addModel("md020_survival_help", "mm020_survival_help_b"); break;
+	default: break;
+	}
+	WpCharaUvOffsetParam *uv = state->m_uvOffset;
+	if (uv == NULL) {
+		uv = new WpCharaUvOffsetParam();
+		state->m_uvOffset = uv;
+	}
+	uv->m_u = static_cast<float>(themeVal) * 0.2f;
+	uv->m_v = 0.0f;
+	uv->m_speedU = 0.0f;
+	uv->m_speedV = 0.0f;
+	uv->m_filterUvScroll = 1;
+	if (kind == 10 || kind == 11) {
+		state->m_viewSize = sce::Vectormath::Simd::Aos::Vector4(960.0f, 544.0f, 960.0f, 544.0f);
+	}
+	return state;
 }
 
 extern void wpCharaEvalSkinMatrices(void *blendBuf, unsigned int poseFirst, float *outMatrices,

@@ -74,9 +74,14 @@ extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 				  const WpCamera *camera, short x, short y);
 extern void *wpTrophyDialogStateInit(void *state);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
-extern void wpCharaSlideClearEffectDestroy(void *obj);
-extern void *wpCharaSlideCreateEffect(void *pool, void *ctx, int kind);
-extern void wpCharaQueueObj(void *obj, int a, int b);
+class RenderSystem;
+struct WpQuadDrawState;
+extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys, void *target, int kind);
+
+static inline void wpCharaQueueObj(void *obj, int a, int b)
+{
+	reinterpret_cast<CharaObject *>(obj)->queueWithLight(reinterpret_cast<void *>(a), b);
+}
 
 /* 0x8100d05c */
 void CSlidePiece::updateBounce(float x, float y, float size)
@@ -2176,8 +2181,9 @@ int CSlideStatePlay::update()
 			wpCharaPlayNarrationForce(23);
 			g_charaSndSysStorage.playByName("COM_START", 0);
 			if (m_seq->m_quadDraw != NULL)
-				wpCharaSlideClearEffectDestroy(m_seq->m_quadDraw);
-			m_seq->m_quadDraw = wpCharaSlideCreateEffect(NULL, m_seq, 6);
+				delete reinterpret_cast<CSlideFlipAnim *>(m_seq->m_quadDraw);
+			m_seq->m_quadDraw = wpCharaCreateQuadDrawState(
+				static_cast<RenderSystem *>(NULL), m_seq, 6);
 			g_slidePlayActive = 1;
 		}
 		++m_startFrames;
@@ -2221,8 +2227,9 @@ int CSlideStatePlay::update()
 			m_effectHint->m_model.m_initialized = 0;
 			m_effectBack->m_model.m_initialized = 0;
 			if (m_seq->m_quadDraw != NULL)
-				wpCharaSlideClearEffectDestroy(m_seq->m_quadDraw);
-			m_seq->m_quadDraw = wpCharaSlideCreateEffect(NULL, m_seq, 7);
+				delete reinterpret_cast<CSlideFlipAnim *>(m_seq->m_quadDraw);
+			m_seq->m_quadDraw = wpCharaCreateQuadDrawState(
+				static_cast<RenderSystem *>(NULL), m_seq, 7);
 			g_slidePlayActive = 1;
 
 			uint32_t limit = 0;

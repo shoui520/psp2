@@ -36,7 +36,9 @@ extern "C" void wpCharaTrophyRequest(void *state, int trophyId);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern int wpCharaManagerSubmitData(unsigned char *manager);
-extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
+class RenderSystem;
+struct WpQuadDrawState;
+extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys, void *target, int kind);
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
 extern void wpDigitCounterUpdate(void *counter);
 extern void wpDigitCounterDraw(void *counter);
@@ -1040,7 +1042,8 @@ int CFirstTouchTapState::update()
 			_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 			operator delete(*quadSlot);
 		}
-		*quadSlot = wpCharaCreateQuadDrawState(seqBytes + 0x38, seqBytes + 0x04, 0);
+		*quadSlot = wpCharaCreateQuadDrawState(
+			reinterpret_cast<RenderSystem *>(seqBytes + 0x38), seqBytes + 0x04, 0);
 		g_charaSndSysStorage.playByName("COM_START", 0);
 		wpCharaPlayNarrationForce(23);
 		m_menuInputEnabled = 0;
@@ -1125,7 +1128,8 @@ int CFirstTouchTapState::update()
 				_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 				operator delete(*quadSlot);
 			}
-			*quadSlot = wpCharaCreateQuadDrawState(seqBytes + 0x38, seqBytes + 0x04, 1);
+			*quadSlot = wpCharaCreateQuadDrawState(
+				reinterpret_cast<RenderSystem *>(seqBytes + 0x38), seqBytes + 0x04, 1);
 			g_charaSndSysStorage.playByName("COM_CLEAR", 0);
 			wpCharaPlayNarrationForce(24);
 			m_menuInputEnabled = 0;

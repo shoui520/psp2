@@ -48,7 +48,9 @@ extern void wpBackTouchInitCamera();
 extern void wpBackTouchStopCamera();
 extern void wpBackTouchBindSingleAnim(uint32_t src, uint32_t *outHandle, int flag);
 extern void wpBackTouchBindIndexedAnim(uint32_t src, uint32_t *outHandle, int idx, int flag);
-extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
+class RenderSystem;
+struct WpQuadDrawState;
+extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys, void *target, int kind);
 
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
 
@@ -825,7 +827,8 @@ int CFirstTouchBackState::update(float dt)
 			_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 			operator delete(*quadSlot);
 		}
-		*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56, ownerBase + 4, 2);
+		*quadSlot = wpCharaCreateQuadDrawState(
+			reinterpret_cast<RenderSystem *>(ownerBase + 56), ownerBase + 4, 2);
 		g_charaSndSysStorage.playByName("COM_START", 0);
 		wpCharaPlayNarrationForce(23);
 		m_phase = 2;
@@ -935,8 +938,9 @@ int CFirstTouchBackState::update(float dt)
 					_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 					operator delete(*quadSlot);
 				}
-				*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56,
-								       ownerBase + 4, 3);
+				*quadSlot = wpCharaCreateQuadDrawState(
+					reinterpret_cast<RenderSystem *>(ownerBase + 56),
+					ownerBase + 4, 3);
 				g_charaSndSysStorage.playByName("COM_CLEAR", 0);
 				wpCharaPlayNarrationForce(24);
 				m_menuInputEnabled = 0;

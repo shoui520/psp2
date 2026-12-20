@@ -37,7 +37,9 @@ extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, 
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern void wpFlickSetStickerObj(int slot, CharaObject *obj);
 extern void wpFlickRenderStage(GxmCmdBuffer *cmd, WpCamera *camera);
-extern void *wpCharaCreateQuadDrawState(void *renderSys, void *defs, int kind);
+class RenderSystem;
+struct WpQuadDrawState;
+extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys, void *target, int kind);
 extern "C" void _ZN15WpQuadDrawStateD1Ev(void *quad);
 
 int g_flickNextDelay = 12;
@@ -662,7 +664,8 @@ int CFirstTouchFlickState::update()
 			_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 			operator delete(*quadSlot);
 		}
-		*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56, ownerBase + 4, 4);
+		*quadSlot = wpCharaCreateQuadDrawState(
+			reinterpret_cast<RenderSystem *>(ownerBase + 56), ownerBase + 4, 4);
 		g_charaSndSysStorage.playByName("COM_START", 0);
 		wpCharaPlayNarrationForce(23);
 		m_menuInputEnabled = 0;
@@ -793,7 +796,8 @@ int CFirstTouchFlickState::update()
 				_ZN15WpQuadDrawStateD1Ev(*quadSlot);
 				operator delete(*quadSlot);
 			}
-			*quadSlot = wpCharaCreateQuadDrawState(ownerBase + 56, ownerBase + 4, 5);
+			*quadSlot = wpCharaCreateQuadDrawState(
+				reinterpret_cast<RenderSystem *>(ownerBase + 56), ownerBase + 4, 5);
 			g_charaSndSysStorage.playByName("COM_CLEAR", 0);
 			wpCharaPlayNarrationForce(24);
 			m_menuInputEnabled = 0;

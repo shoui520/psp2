@@ -886,7 +886,7 @@ extern const uint32_t g_survivalBallColors[7] = {
 extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern WpQuadDrawState *wpCharaCreateQuadDrawState(RenderSystem *renderSys,
-						   WpModelDefineList *defs, int kind);
+						   void *defs, int kind);
 extern void wpMenuSetResultScore(void *menu, int appId, uint32_t score, int extra);
 extern unsigned char g_charaBgmStartedFlag;
 extern float wpDegToRad(float deg);
