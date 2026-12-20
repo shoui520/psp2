@@ -5229,7 +5229,8 @@ struct WpGuiAnimPlayerFull {
 	WpGuiAnimTrack *m_tracks;
 };
 
-extern void wpGuiAnimEvalChannel(WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc, int frame);
+extern void wpGuiAnimSeekTrack(WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc, int frame);
+
 extern void wpGuiAnimApplyChannel(WpGuiAnimPlayer *anim, WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc);
 
 /* 0x81125446 */
@@ -5241,7 +5242,7 @@ void wpGuiAnimSetFrame(WpGuiAnimPlayer *animPtr, int frame)
 		WpGuiAnimTrack *track = &anim->m_tracks[i];
 		WpGuiAnimTrackDesc *desc = track->m_desc;
 		for (int j = 0; j < desc->m_channelCount; ++j) {
-			wpGuiAnimEvalChannel(&track->m_channels[j], &desc->m_descs[j], frame);
+			wpGuiAnimSeekTrack(&track->m_channels[j], &desc->m_descs[j], frame);
 			desc = track->m_desc;
 		}
 		for (int j = 0; j < desc->m_channelCount; ++j) {
@@ -6037,7 +6038,45 @@ __attribute__((noinline)) void wpGuiAnimStop(WpGuiAnimPlayer *animPtr)
 	}
 }
 
-extern int wpGuiAnimFindNodeIdx(WpGuiNode *node, unsigned int hash);
+/* 0x8112da26 */
+__attribute__((noinline))
+int wpGuiAnimFindNodeIdx(WpGuiNode *node, unsigned int hash)
+{
+	struct HashBucketNode {
+		uint32_t m_meta[2];
+		HashBucketNode *m_next;
+		int m_index;
+	};
+	struct HashBucketHead {
+		uint32_t m_meta[3];
+		HashBucketNode *m_first;
+	};
+	struct HashTable {
+		int *m_entries;
+		int16_t m_stride;
+	};
+	struct HashContainer {
+		uint32_t m_meta[3];
+		HashTable *m_table;
+		HashBucketHead **m_buckets;
+	};
+	HashContainer *cont = reinterpret_cast<HashContainer *>(node);
+	HashBucketHead *head = cont->m_buckets[hash & 0x1Fu];
+	if (head == NULL)
+		return -1;
+	HashBucketNode *cur = head->m_first;
+	if (cur == NULL)
+		return -1;
+	int stride = cont->m_table->m_stride;
+	int *entries = cont->m_table->m_entries;
+	while (cur != NULL) {
+		int idx = cur->m_index;
+		if (static_cast<unsigned int>(entries[stride * idx + 1]) == hash)
+			return entries[stride * idx];
+		cur = cur->m_next;
+	}
+	return -1;
+}
 
 /* 0x8106a366 */
 __attribute__((noinline)) bool wpGuiAnimHasName(WpGuiResource *res, const char *name)
@@ -7216,7 +7255,18 @@ struct WpGuiTexHolderFaceFields {
 };
 
 extern WpGuiEyeNode *wpSceneFindNode(void *rootPtr, const char *name);
-extern void wpGuiNodeApplyMatrix(WpGuiEyeNode *node, const float32x4_t *mat);
+extern void wpGuiMeshApplyUvMatrix(uint8_t *mesh, const float32x4_t *mat);
+
+/* 0x81138298 */
+__attribute__((noinline))
+void wpGuiNodeApplyMatrix(WpGuiEyeNode *node, const float32x4_t *mat)
+{
+	uint8_t *raw = reinterpret_cast<uint8_t *>(node);
+	uint16_t count = *reinterpret_cast<const uint16_t *>(raw + 0x40E);
+	uint8_t *meshes = *reinterpret_cast<uint8_t *const *>(raw + 0x418);
+	for (int i = 0; i < count; ++i)
+		wpGuiMeshApplyUvMatrix(meshes + i * 0x70, mat);
+}
 
 /* 0x8107b4d8 */
 __attribute__((noinline)) void wpGuiNodeSetEyeTransform(WpGuiEyeNode *node, const void *data)
@@ -11614,9 +11664,22 @@ extern void *g_charaSysStateA;
 extern void wpCvMatCreate(void *mat, int rows, int cols, int type);
 extern void wpCvCvtColor(const void *srcMat, void *dstMat, int code, int dstCn);
 extern void wpHelloFaceLoadTemplate(void *classifier, int id, int flag, const void *mat);
-extern int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *ctx);
-extern int wpHelloFaceClassifyPart(void *part, int flag, float *outBounds);
 extern void *wpCvVecMoveRange(void *dst, void *end, void *begin);
+
+extern void *g_helloFaceAlloc;
+extern void *g_helloFaceClassifier;
+extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
+extern void wpHelloFaceBoundingRect(int *outRect, const void *contour);
+extern int wpHelloFaceClassifyShape(void *classifier, const void *contour, int flag);
+extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
+extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
+extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
+extern void wpHelloFaceVecMoveElem(void *dst, void *src);
+extern int wpHelloFaceImageQuerySize(const void *buf, int size, int *w, int *h, int *fmt, void *extra);
+extern void wpHelloFaceImageDecode(void *dst, int dstSize, const void *src, int srcSize,
+				   int *w, int *h, int *fmt);
+extern void wpHelloFaceImageConvert(void *dstData, const void *srcData, int w, int h, int fmt);
+extern void wpHelloFaceMatCopyTo(const void *srcMat, void *dstMat);
 
 struct WpHelloFaceLut {
 	uint32_t m_words[8];
@@ -11716,6 +11779,212 @@ static inline void wpGuiCvMatRelease(WpGuiCvMatFull *mat)
 	mat->m_refcount = NULL;
 	mat->m_datastart = NULL;
 	mat->m_dataend = NULL;
+}
+
+/* 0x81074968 */
+__attribute__((noinline))
+void wpHelloFaceDecodeImage(WpGuiCvMatFull *outMat, const void *buf, int size)
+{
+	struct HelloFaceAllocVtbl {
+		void *m_slots[2];
+		void *(*m_alloc)(void *self, int bytes);
+		void *m_slots2[2];
+		void (*m_free)(void *self, void *ptr);
+	};
+	struct HelloFaceAllocObj {
+		const HelloFaceAllocVtbl *m_vtable;
+	};
+	HelloFaceAllocObj *alloc = static_cast<HelloFaceAllocObj *>(g_helloFaceAlloc);
+
+	int width = 0;
+	int height = 0;
+	int fmt = 0;
+	uint8_t extra[16];
+	int decodeSize = wpHelloFaceImageQuerySize(buf, size, &width, &height, &fmt, extra);
+	void *decoded = alloc->m_vtable->m_alloc(alloc, (decodeSize + 3) & 0xFFFFFC);
+	wpHelloFaceImageDecode(decoded, decodeSize, buf, size, &width, &height, &fmt);
+	memset(outMat, 0, sizeof(*outMat));
+
+	if (fmt == 1056) {
+		WpGuiCvMatFull tmp;
+		uint32_t stride = static_cast<uint32_t>(width) * 4u;
+		tmp.m_flags = 0x42FF4018u;
+		tmp.m_rows = height;
+		tmp.m_cols = width;
+		tmp.m_step = stride;
+		tmp.m_data = static_cast<uint8_t *>(decoded);
+		tmp.m_refcount = NULL;
+		tmp.m_datastart = static_cast<uint8_t *>(decoded);
+		tmp.m_dataend = static_cast<uint8_t *>(decoded) +
+				static_cast<int>(stride) * height;
+		wpHelloFaceMatCopyTo(&tmp, outMat);
+		wpGuiCvMatRelease(&tmp);
+	} else {
+		WpGuiCvMatFull tmp;
+		memset(&tmp, 0, sizeof(tmp));
+		if (height > 0 && width > 0)
+			wpCvMatCreate(&tmp, height, width, 24);
+		wpHelloFaceImageConvert(tmp.m_data, decoded, width, height, fmt);
+		wpHelloFaceMatCopyTo(&tmp, outMat);
+		wpGuiCvMatRelease(&tmp);
+	}
+	alloc->m_vtable->m_free(alloc, decoded);
+}
+
+/* 0x81074af4 */
+__attribute__((noinline))
+void wpGuiCvStringInit(void *outMatPtr, const char *path)
+{
+	WpGuiCvMatFull *outMat = static_cast<WpGuiCvMatFull *>(outMatPtr);
+	int resSize = 0;
+	void *res = wpBpmFindResource(path, &resSize);
+	if (res == NULL) {
+		memset(outMat, 0, sizeof(*outMat));
+		return;
+	}
+	WpGuiCvMatFull tmp;
+	wpHelloFaceDecodeImage(&tmp, res, resSize);
+	wpBpmReleaseResource(res);
+	*outMat = tmp;
+	if (tmp.m_refcount != NULL) {
+		int prev = (*tmp.m_refcount)++;
+		(*tmp.m_refcount)--;
+		if (prev + 1 == 1)
+			cvFreeDebug(tmp.m_datastart,
+				    "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp",
+				    413);
+	}
+}
+
+/* 0x8106d9fc */
+__attribute__((noinline))
+int wpHelloFaceClassifyPart(void *contour, int flag, float *outBounds)
+{
+	struct HelloFaceRotatedRect {
+		float m_cx;
+		float m_cy;
+		float m_w;
+		float m_h;
+		float m_angle;
+	};
+	HelloFaceRotatedRect rr;
+	wpHelloFaceMinAreaRect(&rr, contour);
+	float angle = rr.m_angle;
+	float w = rr.m_w;
+	float h = rr.m_h;
+	if (angle > 90.0f)
+		angle = static_cast<float>(static_cast<double>(angle) - 180.0);
+	else if (angle < -90.0f)
+		angle = static_cast<float>(static_cast<double>(angle) + 180.0);
+
+	if (angle < -45.0f) {
+		angle = static_cast<float>(static_cast<double>(angle) + 90.0);
+		float tmp = w;
+		w = h;
+		h = tmp;
+	} else if (angle > 45.0f) {
+		angle = static_cast<float>(static_cast<double>(angle) - 90.0);
+		float tmp = w;
+		w = h;
+		h = tmp;
+	}
+
+	outBounds[0] = rr.m_cx;
+	outBounds[1] = rr.m_cy;
+	outBounds[2] = w;
+	outBounds[3] = h;
+	outBounds[4] = angle;
+
+	float ratio = w / h;
+	if (ratio < 0.5f)
+		return (ratio < 0.1f) ? 15 : 0;
+	if (ratio > 2.0f)
+		return (ratio > 10.0f) ? 14 : 0;
+
+	int res = wpHelloFaceClassifyShape(g_helloFaceClassifier, contour, flag);
+	int brect[4];
+	wpHelloFaceBoundingRect(brect, contour);
+	float bx = static_cast<float>(brect[0]);
+	float by = static_cast<float>(brect[1]);
+	float bw = static_cast<float>(brect[2]);
+	float bh = static_cast<float>(brect[3]);
+	outBounds[0] = bx + bw * 0.5f;
+	outBounds[1] = by + bh * 0.5f;
+	outBounds[2] = bw * 1.2f;
+	outBounds[3] = bh * 1.2f;
+	outBounds[4] = 0.0f;
+	return res;
+}
+
+/* 0x81079f82 */
+__attribute__((noinline))
+int wpHelloFaceDetect(void *handle, const void *mat, const int *modePtr, void *ctx)
+{
+	struct HelloFaceAllocVtbl {
+		void *m_slots[5];
+		void (*m_free)(void *self, void *ptr);
+	};
+	struct HelloFaceAllocObj {
+		const HelloFaceAllocVtbl *m_vtable;
+	};
+	struct HelloFaceCandidateVec {
+		uint32_t m_reserved;
+		uint8_t *m_begin;
+		uint8_t *m_end;
+		uint8_t *m_cap;
+	};
+	HelloFaceCandidateVec tmp;
+	tmp.m_begin = NULL;
+	tmp.m_end = NULL;
+	tmp.m_cap = NULL;
+
+	int ret = wpHelloFaceDetectRaw(handle, mat, modePtr, &tmp);
+	if (tmp.m_begin == NULL)
+		return ret;
+
+	HelloFaceCandidateVec *outVec = static_cast<HelloFaceCandidateVec *>(ctx);
+	int tmpCount = static_cast<int>(tmp.m_end - tmp.m_begin) / 392;
+	if (tmpCount != 0) {
+		if (static_cast<unsigned int>(tmpCount) >= 2u)
+			wpHelloFaceSortCandidates(tmp.m_begin, tmp.m_end, tmpCount);
+		wpHelloFaceVecAssign(outVec, tmp.m_begin);
+		if (outVec->m_begin != NULL) {
+			int outCount = static_cast<int>(outVec->m_end - outVec->m_begin) / 392;
+			if (static_cast<unsigned int>(outCount) >= 2u)
+				wpHelloFaceSortCandidates(outVec->m_begin, outVec->m_end, outCount);
+		}
+		float thresh;
+		if (*modePtr == 0)
+			thresh = 2.0f;
+		else if (*modePtr == 1)
+			thresh = 1.7f;
+		else
+			thresh = 1.5f;
+
+		float score = *reinterpret_cast<const float *>(tmp.m_begin + 0x180);
+		if (score > thresh) {
+			if (outVec->m_begin != outVec->m_end) {
+				uint8_t *dst = outVec->m_begin;
+				for (uint8_t *src = outVec->m_end; src != outVec->m_end; src += 392, dst += 392)
+					wpHelloFaceVecMoveElem(dst, src);
+				for (uint8_t *it = dst; it != outVec->m_end; it += 392) {
+					wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x100));
+					wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x80));
+					wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it));
+				}
+				outVec->m_end = dst;
+			}
+			ret = 6;
+		}
+	}
+	for (uint8_t *it = tmp.m_begin; it != tmp.m_end; it += 392) {
+		wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x100));
+		wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it + 0x80));
+		wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(it));
+	}
+	HelloFaceAllocObj *alloc = static_cast<HelloFaceAllocObj *>(g_helloFaceAlloc);
+	alloc->m_vtable->m_free(alloc, tmp.m_begin);
+	return ret;
 }
 
 /* 0x8106dfb8 */
