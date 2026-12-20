@@ -80,7 +80,6 @@ extern void wpCharaSlideResultNotify(void *menu, int id, uint64_t time);
 extern void wpCharaSlideClearEffectDestroy(void *obj);
 extern void *wpCharaSlideCreateEffect(void *pool, void *ctx, int kind);
 extern void wpCharaQueueObj(void *obj, int a, int b);
-extern void wpCharaRegisterBoardPiece(void *board, CharaObject *piece);
 
 /* 0x8100d05c */
 void CSlidePiece::updateBounce(float x, float y, float size)
@@ -228,8 +227,7 @@ void CSlideSeq::switchState(int mode)
 	if (m_flipAnim != NULL) {
 		for (size_t i = 0; i < m_history.size(); i++) {
 			if (m_history[i] != NULL)
-				wpCharaRegisterBoardPiece(
-					m_flipAnim, reinterpret_cast<CharaObject *>(m_history[i]));
+				m_flipAnim->addGroupB(reinterpret_cast<CharaObject *>(m_history[i]));
 		}
 	}
 }

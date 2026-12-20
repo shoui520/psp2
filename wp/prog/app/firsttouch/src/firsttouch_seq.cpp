@@ -31,9 +31,9 @@ extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
-extern void wpCharaRenderFirstTouchUi(void *ui, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
-extern void wpCharaUpdateFirstTouchHint(void *menu, void *arg);
+extern void wpDrawTexturedQuad2D(const SceGxmTexture *const *tex, GxmCmdBuffer *cmd,
+				 unsigned int color, float x, float y, float w, float h);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
@@ -110,7 +110,8 @@ WpAppSceneBase *CFirstTouchSeq::update()
 {
 	g_touchSys.update();
 	if (m_subState != NULL && m_subState->m_showMenu != 0)
-		wpCharaUpdateFirstTouchHint(g_hintAppState, &m_subState->m_pad[64]);
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(
+			reinterpret_cast<WpMenuUpdateResult *>(&m_subState->m_pad[64]));
 	m_fade.update(1.0f / 60.0f);
 
 	int nextState = -1;
@@ -179,7 +180,9 @@ int CFirstTouchSeq::render()
 
 	if (m_state == 2 || m_state == 5) {
 		cmd->emit(20, 0x00100000u);
-		wpCharaRenderFirstTouchUi(&m_bgObj, cmd, -1);
+		wpDrawTexturedQuad2D(
+			reinterpret_cast<const SceGxmTexture *const *>(&m_bgObj),
+			cmd, ~0u, 0.0f, 0.0f, 960.0f, 544.0f);
 	}
 
 	if (m_state != 5) {

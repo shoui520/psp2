@@ -2575,9 +2575,9 @@ struct WpGuiOverlay {
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> > WpGuiWString;
 
 extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
-extern void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
-extern void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
-extern void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
+void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
+void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
+void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
 void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner) __attribute__((noinline));
 void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex) __attribute__((noinline));
 void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
@@ -2647,9 +2647,15 @@ __attribute__((noinline)) void wpGuiOverlayInnerReset(WpGuiOverlayInner *inner, 
 		WpGuiOverlayPlaneEntry *cur = &inner->m_planes[inner->m_activePlane];
 		WpGuiOverlayPlaneView *curView = reinterpret_cast<WpGuiOverlayPlaneView *>(cur + 1);
 		WpGuiOverlayTexSlot *slot = &cur->m_slots[curView->m_useAltSlot != 0 ? 1 : 0];
-		wpGuiOverlayInnerTexSetParamA(inner->m_texHolder, slot->m_paramA, slot->m_dataA);
-		wpGuiOverlayInnerTexSetParamB(inner->m_texHolder, slot->m_paramB, slot->m_dataB);
-		wpGuiOverlayInnerTexSetParamC(inner->m_texHolder, slot->m_paramC, slot->m_dataC);
+		wpGuiOverlayInnerTexSetParamA(inner->m_texHolder,
+					      reinterpret_cast<const char *>(slot->m_paramA),
+					      slot->m_dataA);
+		wpGuiOverlayInnerTexSetParamB(inner->m_texHolder,
+					      reinterpret_cast<const char *>(slot->m_paramB),
+					      slot->m_dataB);
+		wpGuiOverlayInnerTexSetParamC(inner->m_texHolder,
+					      reinterpret_cast<const char *>(slot->m_paramC),
+					      slot->m_dataC);
 		wpGuiOverlayInnerTexCommit(inner->m_texHolder);
 	} else {
 		wpGuiOverlayInnerTexClear(inner->m_texHolder);
@@ -5242,4 +5248,99 @@ __attribute__((noinline)) void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTexture
 		wpGuiAnimSetFrame(holder->m_animPlayer, frame);
 		wpGuiAnimPlay(holder->m_animPlayer);
 	}
+}
+
+struct WpGuiEyeNode {
+	const WpGuiWorldChildVtbl *m_vtbl;
+	uint8_t m_pad[0x200 - 4];
+	float32x4_t m_transform[4];
+	uint8_t m_mid[0x29C - 0x240];
+	uint16_t m_flags;
+	uint8_t m_tail[0x354 - 0x29E];
+	void *m_material;
+};
+
+struct WpGuiTexHolderFaceFields {
+	void *m_parent;
+	uint8_t m_head[0x10];
+	void *m_material;
+	uint8_t m_body[0xA8 - 0x18];
+	WpGuiPanel m_mouthPanel;
+	WpGuiAnim m_mouthAnim;
+	uint8_t m_mid[0xE8 - 0xC4];
+	WpGuiPanel m_eyeLPanel;
+	WpGuiPanel m_eyeRPanel;
+	WpGuiAnim m_eyeLAnim;
+	WpGuiAnim m_eyeRAnim;
+};
+
+extern WpGuiEyeNode *wpSceneFindNode(void *rootPtr, const char *name);
+extern void wpGuiNodeApplyMatrix(WpGuiEyeNode *node, const float32x4_t *mat);
+
+/* 0x8107b4d8 */
+__attribute__((noinline)) void wpGuiNodeSetEyeTransform(WpGuiEyeNode *node, const void *data)
+{
+	const float32x4_t *src = static_cast<const float32x4_t *>(data);
+	node->m_transform[0] = src[0];
+	node->m_transform[1] = src[1];
+	node->m_transform[2] = src[2];
+	node->m_transform[3] = src[3];
+	node->m_flags |= 1u;
+	node->m_vtbl->m_update(reinterpret_cast<WpGuiWorldChildNode *>(node), 0.0f);
+
+	const float32x4_t scale = vdupq_n_f32(0.01f);
+	float32x4_t scaled[4];
+	scaled[0] = vsetq_lane_f32(0.0f, src[0], 3);
+	scaled[1] = vsetq_lane_f32(0.0f, src[1], 3);
+	scaled[2] = vsetq_lane_f32(0.0f, src[2], 3);
+	scaled[3] = vsetq_lane_f32(1.0f, vmulq_f32(src[3], scale), 3);
+	wpGuiNodeApplyMatrix(node, scaled);
+}
+
+/* 0x8107b85e */
+__attribute__((noinline)) void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holderPtr,
+							     const char *name, const void *data)
+{
+	typedef std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > GuiStr;
+	WpGuiTexHolderFaceFields *holder = reinterpret_cast<WpGuiTexHolderFaceFields *>(holderPtr);
+	holder->m_eyeLAnim.release();
+	holder->m_eyeLPanel.release();
+	GuiStr path = "Face/Eye/Eye_" + GuiStr(name) + "L";
+	holder->m_eyeLPanel.load(path.c_str(), holder->m_parent, 0);
+	holder->m_eyeLAnim.load(path.c_str(), &holder->m_eyeLPanel);
+	WpGuiEyeNode *node = wpSceneFindNode(holder->m_eyeLPanel.m_node, "hf_mdl_EyeR");
+	node->m_material = holder->m_material;
+	wpGuiNodeSetEyeTransform(node, data);
+}
+
+/* 0x8107b5b8 */
+__attribute__((noinline)) void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holderPtr,
+							     const char *name, const void *data)
+{
+	typedef std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > GuiStr;
+	WpGuiTexHolderFaceFields *holder = reinterpret_cast<WpGuiTexHolderFaceFields *>(holderPtr);
+	holder->m_eyeRAnim.release();
+	holder->m_eyeRPanel.release();
+	GuiStr path = "Face/Eye/Eye_" + GuiStr(name) + "R";
+	holder->m_eyeRPanel.load(path.c_str(), holder->m_parent, 0);
+	holder->m_eyeRAnim.load(path.c_str(), &holder->m_eyeRPanel);
+	WpGuiEyeNode *node = wpSceneFindNode(holder->m_eyeRPanel.m_node, "hf_mdl_EyeR");
+	node->m_material = holder->m_material;
+	wpGuiNodeSetEyeTransform(node, data);
+}
+
+/* 0x8107bb02 */
+__attribute__((noinline)) void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holderPtr,
+							     const char *name, const void *data)
+{
+	typedef std::basic_string<char, std::char_traits<char>, WpGuiAllocator<char> > GuiStr;
+	WpGuiTexHolderFaceFields *holder = reinterpret_cast<WpGuiTexHolderFaceFields *>(holderPtr);
+	holder->m_mouthAnim.release();
+	holder->m_mouthPanel.release();
+	GuiStr path = "Face/Mouth/Mouth_" + GuiStr(name);
+	holder->m_mouthPanel.load(path.c_str(), holder->m_parent, 0);
+	holder->m_mouthAnim.load(path.c_str(), &holder->m_mouthPanel);
+	WpGuiEyeNode *node = wpSceneFindNode(holder->m_mouthPanel.m_node, "hf_mdl_Mouth");
+	node->m_material = holder->m_material;
+	wpGuiNodeSetEyeTransform(node, data);
 }

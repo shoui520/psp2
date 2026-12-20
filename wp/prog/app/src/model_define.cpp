@@ -1,3 +1,4 @@
+#include <map>
 #include <string>
 
 #include <stddef.h>
@@ -185,4 +186,25 @@ __attribute__((noinline)) int wpCharaCreateModelInstance(unsigned int *entry,
 	}
 	*out = instance;
 	return 0;
+}
+
+extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *baseDir,
+				const std::map<std::string, int> &texSizes);
+
+/* 0x8105a754 */
+__attribute__((noinline)) void wpCharaInitModelDefs(WpModelDefineList *list)
+{
+	std::map<std::string, int> texSizes;
+	texSizes["md001_start_tap"] = 512;
+	texSizes["md001_start_backtouch"] = 512;
+	texSizes["md001_start_flick"] = 512;
+	texSizes["md001_start_puzzle"] = 512;
+	texSizes["md001_start_survivor"] = 512;
+	texSizes["md011_clear_tap"] = 512;
+	texSizes["md011_clear_backtouch"] = 512;
+	texSizes["md011_clear_flick"] = 512;
+	texSizes["md011_clear_puzzle"] = 512;
+	texSizes["md011_clear_survivor"] = 512;
+	texSizes["md020_survival_help"] = 512;
+	wpCharaLoadModelMap(list, "graphics/gamestart/", texSizes);
 }
