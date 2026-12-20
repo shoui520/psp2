@@ -2044,11 +2044,10 @@ static int ExtLookupCacheFirst(const struct IwnnSearchKey *key,
 				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 					uint16_t cIdx = 0;
 					do {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-						if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint32_t *dstArr = (uint32_t *)(void *)&((uint16_t *)key->charset)[42];
+						const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+						if (IwnnCharStrNCmp(prevKey, ct->src[cIdx], 1) == 0) {
 							uint16_t altLen;
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+							IwnnStrCpy(altBuf, ct->dst[cIdx]);
 							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 							if (IwnnExtSearchRelationBinaryRange(
 								    (struct IwnnDicFileHandle *)stem->dicData, key, altBuf, altLen, 1u,
@@ -2116,11 +2115,10 @@ static int ExtLookupCacheFirst(const struct IwnnSearchKey *key,
 						if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 							uint16_t cIdx = 0;
 							do {
-								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-								if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-									uint32_t *dstArr = (uint32_t *)(void *)&((uint16_t *)key->charset)[42];
+								const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+								if (IwnnCharStrNCmp(prevKey, ct->src[cIdx], 1) == 0) {
 									uint16_t altLen;
-									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+									IwnnStrCpy(altBuf, ct->dst[cIdx]);
 									altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 									if (IwnnExtSearchRelationBinaryRange(
 										    (struct IwnnDicFileHandle *)stem->dicData, key, altBuf, altLen,
@@ -2614,11 +2612,10 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 					uint16_t cIdx;
 					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-						if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+						const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+						if (IwnnCharStrNCmp(prevKey, ct->src[cIdx], 1) == 0) {
 							uint16_t altLen;
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+							IwnnStrCpy(altBuf, ct->dst[cIdx]);
 							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 							if (IwnnExtLookupYomiBlock(handle, altBuf, (int16_t)altLen,
 										   &blkStart, &blkEnd) >= 0 &&
@@ -2679,11 +2676,10 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 						if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 							uint16_t cIdx;
 							for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-								if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-									uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+								const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+								if (IwnnCharStrNCmp(prevKey, ct->src[cIdx], 1) == 0) {
 									uint16_t altLen;
-									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+									IwnnStrCpy(altBuf, ct->dst[cIdx]);
 									altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 									if (IwnnExtBinarySearchRange(
 										    handle, addHdr, key->operation, ps->candStart, ps->candEnd,

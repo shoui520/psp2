@@ -1139,13 +1139,12 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 									uint16_t entryIdx = 0;
 									if (charsetTbl[0] != 0) {
 										do {
-											uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
-											if (IwnnCharStrNCmp(kwPtr, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+											const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+											if (IwnnCharStrNCmp(kwPtr, ct->src[entryIdx], 1) == 0) {
 												uint16_t altBuf[41];
-												uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
 												int16_t altLen;
 
-												IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
+												IwnnStrCpy(altBuf, ct->dst[entryIdx]);
 												altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 												if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
 															prevSlot->trieNext, prevSlot->prefixPos,
@@ -1214,13 +1213,12 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 						uint16_t entryIdx = 0;
 						if (charsetTbl[0] != 0) {
 							do {
-								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
-								if (IwnnCharStrNCmp(kwPtr, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+								const struct IwnnCharsetTable *ct = (const struct IwnnCharsetTable *)charsetTbl;
+								if (IwnnCharStrNCmp(kwPtr, ct->src[entryIdx], 1) == 0) {
 									uint16_t altBuf[41];
-									uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
 									int16_t altLen;
 
-									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
+									IwnnStrCpy(altBuf, ct->dst[entryIdx]);
 									altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 									if (IwnnRomPredictProbe(key->operation, NULL, trieStart, 0,
 												(const uint8_t *)altBuf, altLen,

@@ -108,6 +108,13 @@ struct IwnnSearchKey {
 	uint16_t tailPad;        /* +0x32 */
 };
 
+struct IwnnCharsetTable {
+	uint16_t count;            /* +0x00 */
+	uint16_t reserved;         /* +0x02 */
+	const uint16_t *src[20];   /* +0x04 */
+	const uint16_t *dst[20];   /* +0x54 */
+};
+
 struct IwnnSearchCacheSlot {
 	uint32_t candBest;
 	uint32_t candStart;

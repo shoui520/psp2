@@ -1644,13 +1644,6 @@ static int LearnSearchSorted(struct IwnnClassState *state, struct IwnnWordStem *
 	return 1;
 }
 
-struct IwnnCharsetTable {
-	uint16_t count;
-	uint16_t pad;
-	const uint16_t *src[20];
-	const uint16_t *dst[20];
-};
-
 static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(struct IwnnClassState *state,
 					      const struct IwnnSearchKey *key,
 					      struct IwnnWordStem *stem,
