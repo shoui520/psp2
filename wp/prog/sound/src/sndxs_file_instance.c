@@ -103,7 +103,8 @@ extern int sndxLogOutput(int channel, int level, int err, const char *file, int 
 extern unsigned int sndxsGetQueueCount(void);
 extern int sndxsQueuePush(unsigned int priority, unsigned int queueId,
 			  const SndxsFileIoRequest *req, SndxsFileInstance *inst, void *callback);
-extern void sndxsIoCompleteCallback(void);
+extern void sndxsIoCompleteCallback(SndxsFileInstance *inst,
+				    const SndxsFileIoRequest *req, int result);
 
 int sndxsRequestTerm(void)
 {
@@ -250,6 +251,44 @@ __attribute__((noinline)) int sndxsInstanceDispatch(SndxsFileInstance *inst, int
 	req.m_statusOut = &inst->m_opStatus;
 	return sndxsQueuePush(inst->m_priority, inst->m_queueId, &req, inst,
 			      (void *)sndxsIoCompleteCallback);
+}
+
+static void sndxsSpinLockU32(unsigned int *lockPtr);
+static void sndxsSpinUnlockU32(unsigned int *lockPtr);
+
+void sndxsIoCompleteCallback(SndxsFileInstance *inst, const SndxsFileIoRequest *req, int result)
+{
+	int handle = inst->m_handle;
+	unsigned int *pendPtr = (unsigned int *)&inst->m_pendingOps;
+	int cur;
+	unsigned int got;
+
+	sndxsInstanceAcquire(handle, NULL);
+	do {
+		cur = inst->m_pendingOps;
+		do {
+			got = __ldrex(pendPtr);
+		} while (got == (unsigned int)cur &&
+			 __strex(((unsigned int)cur & 0x80000000u) |
+				 (((unsigned int)cur & 0x7FFFFFFFu) - 1u),
+				 pendPtr) != 0);
+	} while (got != (unsigned int)cur);
+
+	if (result < 0)
+		inst->m_pendingAlign = result;
+
+	if (req->m_op == 3u) {
+		sndxsSpinLockU32(&inst->m_ringLock);
+		inst->m_streamQueued += req->m_extraA;
+		inst->m_streamSubmitted -= req->m_extraA;
+		inst->m_ringAvailable += req->m_extraA;
+		sndxsSpinUnlockU32(&inst->m_ringLock);
+	}
+
+	sceKernelSetEventFlag(inst->m_eventFlag, 1u);
+	sndxsInstanceDecRef(inst);
+	if ((req->m_flags & 0x100) != 0 && (req->m_op == 1u || req->m_op == 8u))
+		sndxsInstanceRelease(handle);
 }
 
 __attribute__((noinline)) int sndxsInstanceWaitEvent(int handle, unsigned char block)
