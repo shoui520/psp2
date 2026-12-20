@@ -66,8 +66,8 @@ extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying(void);
 struct CharaRenderSlot;
 extern void wpCharaRenderIfReady(CharaRenderSlot *slot);
-extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
-					   std::vector<CSlideFlipTarget *> *targets);
+__attribute__((noinline)) void wpCharaSlidePopulateClearBoard(
+	CSlideSeq *seq, std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
 extern unsigned int *wpCharaInitAppObjectSubFields(unsigned int *mem, unsigned int seq);
 extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
@@ -125,6 +125,44 @@ void CSlidePiece::updateBounce(float x, float y, float size)
 			m_objs[2].m_initialized = 1;
 		}
 	}
+}
+
+/* 0x81011e12 */
+__attribute__((noinline)) void wpCharaSlidePopulateClearBoard(
+	CSlideSeq *seq, std::vector<CSlideFlipTarget *> *targets)
+{
+	targets->reserve(16);
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage);
+	for (int row = 0; row < 4; ++row) {
+		for (int col = 0; col < 4; ++col) {
+			CharaObject *src = &board->m_bigPieces[row * 4 + col].m_objs[0];
+			CharaObject *obj = new CharaObject();
+			obj->initMenuObject(&seq->m_camera);
+			obj->setHeapHandle(src->getHeapId());
+			obj->m_position.x = static_cast<float>(col) * 60.0f - 90.0f;
+			obj->m_position.y = 0.0f;
+			obj->m_position.z = static_cast<float>(row) * 60.0f - 90.0f;
+			obj->m_scaleX = 0.5f;
+			obj->m_scaleY = 0.5f;
+			obj->m_scaleZ = 0.5f;
+			obj->m_initialized = 1;
+			targets->push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
+		}
+	}
+}
+
+/* 0x8101606c */
+__attribute__((noinline)) CSlideEffect::CSlideEffect()
+	: m_camera(NULL)
+	, m_camPad(0)
+	, m_loaded(0)
+	, m_enabled(0)
+	, m_rectX(0.0f)
+	, m_rectY(0.0f)
+	, m_rectW(0.0f)
+	, m_rectH(0.0f)
+	, m_activeFlag(0)
+{
 }
 
 /* 0x810161d2 */

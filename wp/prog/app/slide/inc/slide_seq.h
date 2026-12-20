@@ -28,6 +28,7 @@ struct __attribute__((aligned(8))) CSlidePiece {
 };
 
 struct __attribute__((aligned(8))) CSlideEffect {
+	CSlideEffect();
 	~CSlideEffect();
 	void load(const char *name, WpCamera *camera, unsigned int *flags, int mode, float scale);
 	void setPosition(float x, float y, float z);
