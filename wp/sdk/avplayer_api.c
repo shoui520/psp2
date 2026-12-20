@@ -22,7 +22,10 @@ extern int avPlayerLogDebug(int level, const char *fn, int line, const char *fmt
 extern void *avPlayerCreateDemux(void);
 extern void *avPlayerCreateVideoDecoder(void);
 extern void *avPlayerCreateAudioDecoder(void);
-extern int avPlayerCoreInit(void *core, void *initData, void *cbPair, int dbgLevel);
+extern int avPlayerCoreInit(void *core, const SceAvPlayerMemAllocator *memAlloc,
+			    const SceAvPlayerEventReplacement *evtRep, int dbgLevel,
+			    uint32_t vidBufSize, int32_t audBufSize, uint8_t autoStart,
+			    const void *defLang);
 extern int avPlayerCoreSetDemux(void *core, void *demux);
 extern int avPlayerCoreAddSource(void *core, const char *uri);
 extern int avPlayerCoreStreamCount(void *core);
@@ -475,7 +478,11 @@ SceAvPlayerHandle sceAvPlayerInit(SceAvPlayerInitData *pInit)
 			core->m_coreMutex = 0;
 	}
 	impl->m_core = core;
-	if (avPlayerCoreInit(core, &impl->m_init, &cbPair, impl->m_init.debugLevel) >= 0) {
+	if (avPlayerCoreInit(core, &impl->m_init.memoryReplacement,
+			     (const SceAvPlayerEventReplacement *)&cbPair,
+			     impl->m_init.debugLevel, 0u, 0,
+			     impl->m_init.autoStart ? 1u : 0u,
+			     impl->m_init.defaultLanguage) >= 0) {
 		if (isAuto != 0)
 			g_avAutoPlayHandle = impl;
 		g_avDbgLevel = impl->m_init.debugLevel;

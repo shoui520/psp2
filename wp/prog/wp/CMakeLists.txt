@@ -41,6 +41,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate.S
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_api.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_core.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/wp_timer.cpp
