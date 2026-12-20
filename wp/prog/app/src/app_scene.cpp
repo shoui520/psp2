@@ -21,8 +21,6 @@ extern int wpHintAppStart(void *state, const char *name);
 extern void wpHintAppUpdate(void *state, int *outInput);
 extern void wpHintAppRender(void *state, void *displayCtx);
 extern void wpTrophyDialogStateInit(void *state);
-extern void wpFadeStateRelease(WpFadeState *state);
-extern void wpFadeStateDraw(WpFadeState *state, GxmCmdBuffer *buffer);
 
 WpAppSceneBase::~WpAppSceneBase()
 {
@@ -113,7 +111,7 @@ void WpAppMainMenuScene::onEnter()
 void WpAppMainMenuScene::onPause()
 {
 	wpCharaDisplayAuxReleaseSlot(&m_bgTexture);
-	wpFadeStateRelease(&m_fade);
+	m_fade.reset();
 }
 
 int WpAppMainMenuScene::render()
@@ -135,7 +133,7 @@ int WpAppMainMenuScene::render()
 	wpDrawTexturedQuad2D(
 		reinterpret_cast<SceGxmTexture *const *>(&m_bgTexture),
 		cmd, 0xFFFFFFFFu, 0.0f, 0.0f, 960.0f, 544.0f);
-	wpFadeStateDraw(&m_fade, cmd);
+	m_fade.draw(cmd);
 	display->endScene(1);
 	return 0;
 }

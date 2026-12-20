@@ -3,13 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-struct WpFadeState {
-	int m_value;
-	int m_mode;
-	int m_reserved[4];
-};
-
-extern void wpFadeStateInit(WpFadeState *state);
+#include "wp_fade.h"
 
 class WpAppSceneBase {
 public:
@@ -25,10 +19,9 @@ public:
 class WpAppMainMenuScene : public WpAppSceneBase {
 public:
 	WpAppMainMenuScene()
+		: m_bgTexture(0)
+		, m_bgFlag(0)
 	{
-		m_bgTexture = 0;
-		m_bgFlag = 0;
-		wpFadeStateInit(&m_fade);
 		m_subA = NULL;
 		m_subB = NULL;
 		m_done = 0;
