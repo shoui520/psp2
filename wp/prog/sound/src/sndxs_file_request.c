@@ -375,3 +375,149 @@ int sndxsRequestInit(void *arena, const void *params)
 	}
 	return 0;
 }
+
+extern int sndxsIoDispatch(const void *rawCmd);
+extern void *sndxsFileDataAlloc(int size);
+extern void sndxsFileDataFree(void *ptr);
+
+typedef struct SndxsRequestPacket {
+	unsigned char m_op;          /* 0x00 */
+	unsigned char m_ioMode;      /* 0x01 */
+	unsigned char m_align[2];
+	const char *m_path;          /* 0x04 */
+	unsigned int m_openFlags;    /* 0x08 */
+	unsigned int m_rwFlags;      /* 0x0C */
+	int *m_fdOut;                /* 0x10 */
+	unsigned long long *m_sizeOut; /* 0x14 */
+	unsigned long long m_offset; /* 0x18 */
+	void *m_buf;                 /* 0x20 */
+	unsigned int m_size;         /* 0x24 */
+	unsigned int m_extraA;       /* 0x28 */
+	unsigned int m_extraB;       /* 0x2C */
+} SndxsRequestPacket;
+
+static int sndxsRequestLogTrace(int err, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	if ((g_sndxsApiFlags & 0x10000u) != 0 || g_sndxLogErrState != 0)
+		sndxLogOutput(1, 0x10000, err, NULL, 0, fmt, args);
+	va_end(args);
+	return err;
+}
+
+int sndxsRequestExecute(void *payload)
+{
+	SndxsRequestPacket *pkt = (SndxsRequestPacket *)payload;
+	int ret;
+
+	switch (pkt->m_op) {
+	case 0:
+		sndxsRequestLogTrace(0, "Open - %s(%X)\n", pkt->m_path, pkt->m_openFlags);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Open - Error (%X)\n", ret);
+		return ret;
+	case 1:
+		sndxsRequestLogTrace(0, "Close - %s(%X,%X), handle:%X\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags, *pkt->m_fdOut);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Close - Error (%X)\n", ret);
+		return ret;
+	case 2:
+	case 3: {
+		unsigned int readSize = ((pkt->m_rwFlags & 0x1000u) != 0)
+			? (unsigned int)(*pkt->m_sizeOut)
+			: pkt->m_size;
+		void *allocBuf = NULL;
+		void *targetBuf;
+		SndxsRequestPacket localPkt;
+
+		if ((pkt->m_rwFlags & 0x800u) != 0) {
+			allocBuf = sndxsFileDataAlloc((int)readSize);
+			if (allocBuf == NULL)
+				return sndxsRequestLogLocal(
+					-4, "c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+					303, "Couldn't allocate read buffer (%d)\n", readSize);
+			targetBuf = allocBuf;
+		} else {
+			targetBuf = pkt->m_buf;
+		}
+		sndxsRequestLogTrace(0, "Read - %s(%X,%X), handle:%X, offset:%lld, data:%p, size:%d\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags,
+				     *pkt->m_fdOut, pkt->m_offset, targetBuf, readSize);
+		localPkt = *pkt;
+		localPkt.m_buf = targetBuf;
+		localPkt.m_size = readSize;
+		ret = sndxsIoDispatch(&localPkt);
+		if (ret >= 0) {
+			if ((pkt->m_rwFlags & 0x800u) != 0)
+				*(void **)pkt->m_buf = targetBuf;
+		} else {
+			sndxsRequestLogTrace(ret, "Read - Error (%X)\n", ret);
+			sndxsFileDataFree(allocBuf);
+		}
+		return ret;
+	}
+	case 4:
+		sndxsRequestLogTrace(0, "Write - %s(%X,%X), handle:%X, offset:%lld, data:%p, size:%d\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags,
+				     *pkt->m_fdOut, pkt->m_offset, pkt->m_buf, pkt->m_size);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Write - Error (%X)\n", ret);
+		return ret;
+	case 5:
+		sndxsRequestLogTrace(0, "Get size - %s(%X,%X), handle:%X, data:%p, size:%d\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags,
+				     *pkt->m_fdOut, pkt->m_buf, pkt->m_size);
+		if ((pkt->m_openFlags & 8u) != 0) {
+			if (pkt->m_buf != NULL) {
+				if (pkt->m_size == 4u)
+					*(unsigned int *)pkt->m_buf = (unsigned int)*pkt->m_sizeOut;
+				else if (pkt->m_size == 8u)
+					*(unsigned long long *)pkt->m_buf = *pkt->m_sizeOut;
+			}
+			return 0;
+		}
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Get info - Error (%X)\n", ret);
+		return ret;
+	case 6:
+		sndxsRequestLogTrace(0, "Get info - %s(%X,%X), handle:%X, data:%p\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags,
+				     *pkt->m_fdOut, pkt->m_buf);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Get info - Error (%X)\n", ret);
+		return ret;
+	case 7:
+		sndxsRequestLogTrace(0, "Open dir - %s(%X)\n", pkt->m_path, pkt->m_openFlags);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Open dir - Error (%X)\n", ret);
+		return ret;
+	case 8:
+		sndxsRequestLogTrace(0, "Close dir - %s(%X,%X), handle:%X\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags, *pkt->m_fdOut);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Close dir - Error (%X)\n", ret);
+		return ret;
+	case 9:
+		sndxsRequestLogTrace(0, "Get dir info - %s(%X,%X), handle:%X, aInfo:%p, maxInfo:%d\n",
+				     pkt->m_path, pkt->m_openFlags, pkt->m_rwFlags,
+				     *pkt->m_fdOut, pkt->m_buf, pkt->m_size);
+		ret = sndxsIoDispatch(pkt);
+		if (ret < 0)
+			sndxsRequestLogTrace(ret, "Enum info - Error (%X)\n", ret);
+		return ret;
+	default:
+		return sndxsRequestLogLocal(
+			-1, "c:/projects/sndx_systems/source/sndxs_file/sndxs_file_request.c",
+			484, "Unknown request type %d\n", pkt->m_op);
+	}
+}
