@@ -27,11 +27,123 @@ extern void *sndxMemMove(void *dst, const void *src, unsigned int size);
 extern int sndxLogOutput(int channel, int level, int err, const char *file, int line,
 			 const char *fmt, va_list args);
 
-extern SndxsSubInitFn g_sndxsSubInitTable[];
-extern SndxsSubTermFn g_sndxsSubTermTable[];
-extern void *(*g_sndxsMalloc)(size_t size);
-extern void (*g_sndxsFree)(void *ptr);
-extern const SndxStreamHandlers g_sndxsStreamHandlers;
+extern int sndxsRequestOpen(const char *path, unsigned int flags);
+extern int sndxsRequestClose(int handle, unsigned int flags);
+extern int sndxsRequestRead(int handle, void *buf, unsigned int size, unsigned int offset,
+			    unsigned int flags, int extra, unsigned int extraFlags);
+extern int sndxsRequestWait(int handle, unsigned int flags);
+extern int sndxsRequestStatus(int handle);
+extern int sndxsRequestInit(SndxArena *arena, const SndxParamList *params,
+			    SndxHandleLayout *layout);
+extern void sndxsRequestTerm(void);
+extern int sndxsInstanceInit(SndxArena *arena, const SndxParamList *params,
+			     SndxHandleLayout *layout);
+extern void sndxsInstanceTerm(void);
+
+static void *sndxsDefaultMalloc(size_t size)
+{
+	void *(*allocFn)(size_t) = NULL;
+	sndxSystemGetAllocFuncs(&allocFn, NULL);
+	if (allocFn != NULL)
+		return allocFn(size);
+	return NULL;
+}
+
+static void sndxsDefaultFree(void *ptr)
+{
+	void (*freeFn)(void *) = NULL;
+	sndxSystemGetAllocFuncs(NULL, &freeFn);
+	if (freeFn != NULL)
+		freeFn(ptr);
+}
+
+static int sndxsNullInit(SndxArena *arena, const SndxParamList *params, SndxHandleLayout *layout)
+{
+	(void)arena;
+	(void)params;
+	(void)layout;
+	return 0;
+}
+
+static void sndxsNullTerm(void)
+{
+}
+
+static int sndxsStreamOpen(void *ctx, const char *path, int *outHandle)
+{
+	int ret;
+
+	(void)ctx;
+	if (outHandle != NULL)
+		*outHandle = 0;
+	ret = sndxsRequestOpen(path, 0x108u);
+	if (ret < 0)
+		return ret;
+	if (outHandle != NULL)
+		*outHandle = ret;
+	return 0;
+}
+
+static int sndxsStreamClose(void *ctx, unsigned int flags, int handle)
+{
+	int ret;
+
+	(void)ctx;
+	(void)flags;
+	ret = sndxsRequestClose(handle, 0x100u);
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+static int sndxsStreamRead(void *ctx, unsigned int unused, int handle, void *buf,
+			   unsigned int size, unsigned int offset, int extra)
+{
+	int ret;
+
+	(void)ctx;
+	(void)unused;
+	ret = sndxsRequestRead(handle, buf, size, offset, 0x100u, extra, 0);
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+static int sndxsStreamPoll(void *ctx, unsigned int unused, int handle)
+{
+	int ret;
+
+	(void)ctx;
+	(void)unused;
+	ret = sndxsRequestWait(handle, 0);
+	if (ret >= 0 && sndxsRequestStatus(handle) == -11)
+		return -66;
+	return ret;
+}
+
+void *(*g_sndxsMalloc)(size_t size) = sndxsDefaultMalloc;
+void (*g_sndxsFree)(void *ptr) = sndxsDefaultFree;
+
+SndxsSubInitFn g_sndxsSubInitTable[] = {
+	sndxsNullInit,
+	sndxsRequestInit,
+	sndxsInstanceInit,
+	NULL,
+};
+
+SndxsSubTermFn g_sndxsSubTermTable[] = {
+	sndxsNullTerm,
+	sndxsRequestTerm,
+	sndxsInstanceTerm,
+	NULL,
+};
+
+const SndxStreamHandlers g_sndxsStreamHandlers = {
+	(void *)sndxsStreamOpen,
+	(void *)sndxsStreamClose,
+	(void *)sndxsStreamRead,
+	(void *)sndxsStreamPoll,
+};
 
 int g_sndxsFileState = 0;
 void *g_sndxsFileMem = NULL;
