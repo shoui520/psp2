@@ -54,7 +54,7 @@ protected:
 public:
     CharsetRecog_sbcs();
 
-    __attribute__((noinline)) virtual ~CharsetRecog_sbcs();
+    virtual ~CharsetRecog_sbcs();
 
     virtual const char *getName() const = 0;
 

@@ -8,7 +8,13 @@ public:
 	EmailFolder();
 	virtual ~EmailFolder();
 
-	void SetFolderUid(const char *value, int length)
+#ifdef EMAIL_FOLDER_NOINLINE_SETTERS
+#define EMAIL_FOLDER_SETTER_ATTR __attribute__((noinline))
+#else
+#define EMAIL_FOLDER_SETTER_ATTR
+#endif
+
+	EMAIL_FOLDER_SETTER_ATTR void SetFolderUid(const char *value, int length)
 	{
 		if (folderUid) {
 			delete folderUid;
@@ -16,7 +22,7 @@ public:
 		}
 		folderUid = new StringBase(value, length);
 	}
-	void SetFolderName(const char *value, int length)
+	EMAIL_FOLDER_SETTER_ATTR void SetFolderName(const char *value, int length)
 	{
 		if (folderName) {
 			delete folderName;
@@ -24,7 +30,7 @@ public:
 		}
 		folderName = new StringBase(value, length);
 	}
-	void SetFolderPath(const char *value, int length)
+	EMAIL_FOLDER_SETTER_ATTR void SetFolderPath(const char *value, int length)
 	{
 		if (folderPath) {
 			delete folderPath;

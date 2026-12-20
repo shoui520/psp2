@@ -1,3 +1,4 @@
+#define EMAIL_FOLDER_NOINLINE_SETTERS
 #include "RequestFolderListUpdate.h"
 #include "../Data/Account.h"
 #include "../Data/Folder.h"
@@ -28,6 +29,14 @@ extern "C" void *memcpy(void *, const void *, SceSize);
 template <>
 __attribute__((noinline)) int
 IbisPointerVector<IbisHashtable<StringBase, StringBase> >::GetCount() const
+{
+	IbisScopedLock lock(m_mutex);
+	return m_count;
+}
+
+template <>
+__attribute__((noinline)) int
+IbisPointerVector<EmailFolder>::GetCount() const
 {
 	IbisScopedLock lock(m_mutex);
 	return m_count;
