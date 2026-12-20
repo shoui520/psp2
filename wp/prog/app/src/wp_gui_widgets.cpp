@@ -51,7 +51,7 @@ WpGuiBg *g_guiBg = NULL;
 WpGuiDemoOverlay *g_guiDemoOverlay = NULL;
 WpGuiFingerHand *g_guiFingerHand = NULL;
 
-WpGuiBg::WpGuiBg(void *parent)
+__attribute__((noinline)) WpGuiBg::WpGuiBg(void *parent)
 	: m_panel()
 	, m_anim()
 {
@@ -80,7 +80,7 @@ void WpGuiBg::playEffect()
 	}
 }
 
-WpGuiDemoOverlay::WpGuiDemoOverlay(void *parent)
+__attribute__((noinline)) WpGuiDemoOverlay::WpGuiDemoOverlay(void *parent)
 	: m_panel()
 	, m_anim()
 {
@@ -125,7 +125,7 @@ void WpGuiDemoOverlay::setState(int state)
 	}
 }
 
-WpGuiFingerHand::WpGuiFingerHand(void *parent)
+__attribute__((noinline)) WpGuiFingerHand::WpGuiFingerHand(void *parent)
 	: m_panel()
 	, m_anim()
 {
@@ -174,7 +174,7 @@ void WpGuiFingerHand::setState(int state)
 	}
 }
 
-WpGuiFinderFrame::WpGuiFinderFrame(void *owner)
+__attribute__((noinline)) WpGuiFinderFrame::WpGuiFinderFrame(void *owner)
 	: m_panel()
 	, m_anim()
 {
@@ -214,7 +214,7 @@ void WpGuiFinderFrame::setOpen(unsigned char open)
 	}
 }
 
-WpGuiShutterButton::WpGuiShutterButton()
+__attribute__((noinline)) WpGuiShutterButton::WpGuiShutterButton()
 	: m_panel()
 	, m_animInOut()
 	, m_animShutter()
@@ -1283,13 +1283,132 @@ extern void wpGuiInitResources();
 extern void wpGuiInitTextures();
 extern void *wpGuiInitTalkScriptMap(void *mem);
 extern void wpGuiLoadTalkScript(void *map, void *script);
-extern void wpGuiInitWidgets(WpGuiApp *app);
+extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
 extern void wpGuiOverlaySetEnabled(void *overlay, int enabled);
 extern void wpGuiOverlayUpdate(void *overlay);
 extern void *wpGuiCreateDisplay(int width, int height, int bufferCount);
 extern void wpHintAppInitGlobal();
 extern int wpHintAppStartGlobal(const char *name);
 extern void *wpBpmFindResource(const char *path, int *outSize);
+
+extern void *g_guiTextFilter;
+extern uint32_t g_guiTextPreset;
+extern void wpGuiSetTextFilter(void *filter);
+extern void wpGuiSetTextPreset(uint32_t *preset);
+extern void wpGuiSurfaceHolderInit(void *holder);
+extern void wpGuiSurfaceHolderTerm(void *holder);
+extern void wpGuiFreeGfxObj(void *ptr);
+extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
+				    int w, int h, int pitch,
+				    int a, int b, int c, int d, int e, int f);
+extern void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
+extern void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
+extern void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
+extern void *wpGuiOverlayInit(void *mem, void *talkScriptMap);
+extern void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
+extern void wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
+
+struct WpGuiSurfaceHolderBase {
+	virtual ~WpGuiSurfaceHolderBase() {}
+	static void operator delete(void *ptr) { wpGuiFreeGfxObj(ptr); }
+};
+
+struct WpGuiSurfaceHolder : public WpGuiSurfaceHolderBase {
+	uint8_t m_data[0x84];
+
+	WpGuiSurfaceHolder()
+	{
+		wpGuiSurfaceHolderInit(this);
+	}
+	virtual ~WpGuiSurfaceHolder()
+	{
+		wpGuiSurfaceHolderTerm(this);
+	}
+};
+
+__attribute__((noinline)) void wpGuiInitWidgets(WpGuiApp *app)
+{
+	wpGuiSetTextFilter(&g_guiTextFilter);
+	wpGuiSetTextPreset(&g_guiTextPreset);
+
+	void *bgPanelMem = wpGuiAlloc(sizeof(WpGuiPanel), g_guiAllocator);
+	WpGuiPanel *bgPanel = NULL;
+	if (bgPanelMem != NULL)
+		bgPanel = new (bgPanelMem) WpGuiPanel("GUI/Camera/GUI_camera", g_guiRenderLayerA, 0);
+	app->m_bgPanel = reinterpret_cast<WpGuiAllocatorBase *>(bgPanel);
+	reinterpret_cast<uint8_t *>(bgPanel->m_node)[0x114] = 1;
+	wpGuiRenderLayerSetTarget(g_guiRenderLayerA, bgPanel->m_node);
+	wpGuiRenderLayerBindNode(g_guiRenderLayerA, bgPanel->m_node);
+
+	void *canvasMem = wpGuiAlloc(28, g_guiAllocator);
+	app->m_canvasView = (canvasMem != NULL) ? wpGuiCanvasViewInit(canvasMem, g_guiRenderLayerA) : NULL;
+
+	app->m_vertexBufA = g_guiRwHeap->allocAligned(4, 921600u);
+	app->m_vertexBufB = g_guiRwHeap->allocAligned(16, 921600u);
+
+	void *meshBMem = wpGuiAllocGfxObj(sizeof(WpGuiSurfaceHolder));
+	WpGuiSurfaceHolder *meshB = NULL;
+	if (meshBMem != NULL)
+		meshB = new (meshBMem) WpGuiSurfaceHolder();
+	app->m_meshB = reinterpret_cast<WpGuiAllocatorBase *>(meshB);
+	wpGuiSurfaceHolderSetup(meshB, app->m_vertexBufA, app->m_vertexBufB,
+				480, 480, 480, 0, 0, 0, 0, 0, 0);
+
+	void *meshAMem = wpGuiAllocGfxObj(36);
+	WpGuiAllocatorBase *meshA = (meshAMem != NULL) ? wpGuiCameraTexInit(meshAMem) : NULL;
+	app->m_meshA = meshA;
+	wpGuiMeshAAttach(meshA, &meshB->m_data[0x64]);
+
+	void *finderMem = wpGuiAlloc(sizeof(WpGuiFinderFrame), g_guiAllocator);
+	WpGuiFinderFrame *finder = NULL;
+	if (finderMem != NULL)
+		finder = new (finderMem) WpGuiFinderFrame(app->m_shaderA);
+	app->m_finderFrame = finder;
+	finder->show();
+	app->m_finderFrame->setOpen(1u);
+
+	wpGuiRenderLayerSetTarget(g_guiRenderLayerC, app->m_finderFrame->m_panel.m_node);
+	wpGuiRenderLayerBindNode(g_guiRenderLayerC, app->m_finderFrame->m_panel.m_node);
+
+	void *finderOvMem = wpGuiAlloc(28, g_guiAllocator);
+	app->m_finderOverlay = (finderOvMem != NULL) ? wpGuiFinderOverlayInit(finderOvMem, g_guiRenderLayerC) : NULL;
+
+	void *demoMem = wpGuiAlloc(sizeof(WpGuiDemoOverlay), g_guiAllocator);
+	WpGuiDemoOverlay *demo = NULL;
+	if (demoMem != NULL)
+		demo = new (demoMem) WpGuiDemoOverlay(g_guiRenderLayerC);
+	app->m_demoOverlay = demo;
+
+	void *handMem = wpGuiAlloc(sizeof(WpGuiFingerHand), g_guiAllocator);
+	WpGuiFingerHand *hand = NULL;
+	if (handMem != NULL)
+		hand = new (handMem) WpGuiFingerHand(g_guiRenderLayerB);
+	app->m_fingerHand = hand;
+	app->m_textWindow = NULL;
+
+	void *bgMem = wpGuiAlloc(sizeof(WpGuiBg), g_guiAllocator);
+	WpGuiBg *bg = NULL;
+	if (bgMem != NULL)
+		bg = new (bgMem) WpGuiBg(g_guiRenderLayerB);
+	app->m_bg = bg;
+
+	void *overlayMem = wpGuiAlloc(172, g_guiAllocator);
+	app->m_overlay = (overlayMem != NULL) ? wpGuiOverlayInit(overlayMem, g_guiTalkScriptMap) : NULL;
+	for (int i = 0; i < 6; i++) {
+		void *handle = reinterpret_cast<void *>(g_guiOverlaySlots[i].m_handle);
+		if (handle != NULL) {
+			wpGuiOverlayAttachSlot(app->m_overlay, i, handle, g_guiOverlaySlots[i].m_name);
+			wpCharaFreeObject(handle, NULL);
+		}
+	}
+
+	void *shutterMem = wpGuiAlloc(sizeof(WpGuiShutterButton), g_guiAllocator);
+	WpGuiShutterButton *shutter = NULL;
+	if (shutterMem != NULL)
+		shutter = new (shutterMem) WpGuiShutterButton();
+	app->m_shutterButton = shutter;
+	shutter->setOpen(1u);
+}
 
 extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
 extern void wpGuiCameraTexSetup(WpGuiAllocatorBase *tex, int width, int height, uint32_t fmt, int mip, uint32_t usage);
