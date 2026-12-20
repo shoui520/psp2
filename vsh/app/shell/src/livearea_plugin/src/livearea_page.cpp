@@ -8,7 +8,16 @@
 #include <widget/w_scroll_view_base.h>
 #include <rtc/rtc.h>
 #include <timer/timer.h>
+#include <job/job.h>
+#include "../../livespace_db/livespace_db_internal.h"
+#include "../../livespace_db/lsdb_keys.h"
 #include "livearea_internal.h"
+
+struct ApplauncherLsdbJob;
+extern paf::common::SharedPtr<paf::job::JobItem> applauncherUpdateAppInfoDiffJobStart(
+	paf::job::JobQueue *queue, const LsdbAppInfoPtr &app,
+	const paf::vector<LsdbAppInfoPtr> &icons, const LsdbIconPtr &icon, int diff,
+	void (*callback)(ApplauncherLsdbJob *, void *), void *arg);
 
 extern "C" {
 int SceShell_7FE4E732(int id, void *callback, void *arg);
@@ -124,6 +133,26 @@ void LiveAreaPage::UpdateLastLaunchTime()
 		return;
 	if (paf::rtc::FormatSQLiteDateTime(dateBuf, sizeof(dateBuf), &tick, 0x20) != 0)
 		return;
+
+	LsdbIconPtr icon(new LsdbIcon());
+	LsdbAppInfoPtr appInfo(new LsdbAppInfo());
+	paf::vector<LsdbAppInfoPtr> icons;
+	LsdbValue &titleIdVal = (*appInfo)[LSDB_KEY_HASH("titleid")];
+	if (titleIdVal.type == LSDB_VALUE_TEXT && titleIdVal.text != NULL)
+		*titleIdVal.text = m_titleId.c_str();
+	else
+		titleIdVal.text = new paf::string(m_titleId.c_str());
+	titleIdVal.type = LSDB_VALUE_TEXT;
+
+	LsdbValue &lltimeVal = (*appInfo)[LSDB_KEY_HASH("#_lltime")];
+	if (lltimeVal.type == LSDB_VALUE_TEXT && lltimeVal.text != NULL)
+		*lltimeVal.text = dateBuf;
+	else
+		lltimeVal.text = new paf::string(dateBuf);
+	lltimeVal.type = LSDB_VALUE_TEXT;
+
+	applauncherUpdateAppInfoDiffJobStart(paf::job::JobQueue::default_queue,
+					     appInfo, icons, icon, 0, NULL, NULL);
 }
 
 /* 0x8119BD0E */

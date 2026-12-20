@@ -1122,10 +1122,28 @@ void TopmenuSpawnConfirmHandler::ResumePendingLaunch()
 void TopmenuSpawnConfirmHandler::operator()(SceInt32 dialogId, SceInt32 button)
 {
 	if (button == 4) {
-		ResumePendingLaunch();
+		const char *titleName = sceLsdbGetName(&m_appInfo);
+		if (titleName != NULL) {
+			TopmenuAppProcess *proc = topmenuFindProcessByTitleId(g_topWindow, titleName);
+			if (proc != NULL) {
+				proc->ResumeWithArg(m_launchAppId, m_existingFlags | m_extraFlags);
+				m_launchAppId = -1;
+				if (proc == g_topWindow->m_foregroundApp)
+					proc->SendProcessCommand(1);
+			}
+		}
 		SceCommonGuiDialog_BC311DC0(dialogId);
 	} else if (button == 5) {
-		CancelLaunchAndReturnHome();
+		const char *titleName = sceLsdbGetName(&m_appInfo);
+		if (m_launchAppId != -1) {
+			topmenuCancelPendingAppLaunch(m_launchAppId);
+			m_launchAppId = -1;
+		}
+		if (titleName != NULL) {
+			TopmenuAppProcess *proc = topmenuFindProcessByTitleId(g_topWindow, titleName);
+			if (proc != NULL)
+				topmenuReturnToHomeIfActive(proc);
+		}
 		SceCommonGuiDialog_BC311DC0(dialogId);
 	}
 }
@@ -1135,22 +1153,22 @@ void TopmenuSpawnConfirmHandler::operator()(SceInt32 dialogId, SceInt32 button)
 /* ------------------------------------------------------------------ */
 
 /* (0x8129BD9C) */
-void topmenuCreateSpawnJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuCreateSpawnJob(
 			   TopmenuProcessBase *proc, SceInt32 launchAppId, SceInt32 checkFlags)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new SpawnProcessJob(proc, launchAppId, checkFlags));
-	*outJob = job;
+	return job;
 }
 
 /* (0x8129BDFA) */
-int topmenuStartSpawnJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartSpawnJob(
 			 TopmenuProcessBase *proc, SceInt32 launchAppId, SceInt32 checkFlags)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new SpawnProcessJob(proc, launchAppId, checkFlags));
-	*outJob = job;
-	return g_topWindow->m_jobQueue->Enqueue(*outJob);
+	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }
 
 /* (0x8129BE88) */
@@ -1168,13 +1186,13 @@ SceInt32 topmenuSpawnJobGetLaunchAppId(const paf::job::JobItem *job)
 }
 
 /* (0x8129E818) */
-int topmenuStartSpawnBgJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartSpawnBgJob(
 			   const LsdbAppInfoPtr *appInfo, SceInt32 launchAppId)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new SpawnBgProcessJob(appInfo, launchAppId));
-	*outJob = job;
-	return g_topWindow->m_jobQueue->Enqueue(*outJob);
+	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }
 
 /* (0x8129EAF8) */

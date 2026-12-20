@@ -17,6 +17,8 @@
 #include "../../livespace_db/lsdb_keys.h"
 #include "../../livespace_db/lsdb_value.h"
 
+PAF_VECTOR_NOINLINE_COPY(int)
+
 struct LsdbJobClientHolder {
 	void *client;
 };
@@ -443,11 +445,12 @@ int GetAppInfoJob::Run()
 }
 
 /* 0x811C5BA6 */
-int lsdbEnqueueGetAppInfoJob(paf::common::SharedPtr<paf::job::JobItem> *out,
+paf::common::SharedPtr<paf::job::JobItem> lsdbEnqueueGetAppInfoJob(
 	paf::job::JobQueue *queue, const paf::string &titleId, LsdbJobCallback cb, void *userData)
 {
-	*out = paf::common::SharedPtr<paf::job::JobItem>(new GetAppInfoJob(titleId, cb, userData));
-	return queue->Enqueue(*out);
+	paf::common::SharedPtr<paf::job::JobItem> job(new GetAppInfoJob(titleId, cb, userData));
+	queue->Enqueue(job);
+	return job;
 }
 
 /* 10. GetIconInfoJob (0x811C5CD6 - 0x811C5ECC) */

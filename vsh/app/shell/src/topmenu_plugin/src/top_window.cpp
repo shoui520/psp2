@@ -48,13 +48,6 @@ static SceInt32 g_topmenuPsCloseDialogId = -1;
 static SceInt32 g_topmenuDebuggerErrorDialogId = -1;
 static bool g_topmenuBootFreeSpaceChecked;
 
-static SceUInt32 g_hashLiveAreaPath;
-static SceUInt32 g_hashCtime;
-static SceUInt32 g_hashLltime;
-static SceUInt32 g_hashPromoteAttr;
-static SceUInt32 g_hashUpStatus;
-static SceUInt32 g_hashLibLocation;
-static SceUInt32 g_hashAppConf;
 
 static const char *const g_topmenuBlockedTitles[4] = {
 	"PCSA00044",
@@ -3937,7 +3930,7 @@ static void onBlockedTitleDialogButton(SceInt32 dialogId, SceInt32 button,
 
 /* 0x81277988 */
 static SceInt32 createAppTab(SceInt32 afterPageKey, const paf::string &titleId,
-			     const LsdbAppInfoPtr &appInfo,
+			     LsdbAppInfoPtr appInfo,
 			     paf::intrusive_ptr<paf::cache::CacheImageInterface> *iconCache,
 			     bool startSequence, SceInt32 launchMode, bool autoStart,
 			     bool holdBusy, bool openPatchChk, SceInt32 launchAppId)
@@ -4551,8 +4544,7 @@ static void topmenuDispatchAppLaunch(const paf::string *titleId, const LsdbAppIn
 	topmenuGetApplauncherInterface();
 
 	if ((appAttr & 1u) != 0) {
-		paf::common::SharedPtr<paf::job::JobItem> bgJob;
-		topmenuStartSpawnBgJob(&bgJob, appInfo, launchAppId);
+		topmenuStartSpawnBgJob(appInfo, launchAppId);
 		return;
 	}
 
@@ -5243,9 +5235,8 @@ void topmenuOnUriSearchDone(SceInt32 result, const char *titleId, SceInt32 launc
 			return;
 		}
 
-		paf::common::SharedPtr<paf::job::JobItem> job;
 		paf::string titleStr(titleId);
-		lsdbEnqueueGetAppInfoJob(&job, g_topWindow->m_jobQueue, titleStr,
+		lsdbEnqueueGetAppInfoJob(g_topWindow->m_jobQueue, titleStr,
 					 onLsdbAppInfoForUri,
 					 reinterpret_cast<void *>(static_cast<intptr_t>(launchAppId)));
 		return;
@@ -6103,14 +6094,11 @@ static void handleShellEventAppLaunchRequest(TopWindow *window,
 				}
 			} else if (topmenuParsePsgmAltTitleIds(uriBuf, altTitleIds,
 							       sizeof(altTitleIds)) != 0) {
-				paf::common::SharedPtr<paf::job::JobItem> searchJob;
-				topmenuStartAppInfoSearch(&searchJob, parsedTitleId,
-							  altTitleIds, launchAppId);
+				topmenuStartAppInfoSearch(parsedTitleId, altTitleIds, launchAppId);
 			} else {
-				paf::common::SharedPtr<paf::job::JobItem> infoJob;
 				paf::string titleStr(parsedTitleId);
 				lsdbEnqueueGetAppInfoJob(
-					&infoJob, g_topWindow->m_jobQueue, titleStr,
+					g_topWindow->m_jobQueue, titleStr,
 					onLsdbAppInfoForPsgm,
 					reinterpret_cast<void *>(static_cast<intptr_t>(launchAppId)));
 			}
@@ -7914,8 +7902,7 @@ static void ifRefreshAppInfoSync(const char *titleId)
 
 	static paf::thread::Semaphore s_appInfoUpdateSem("SceShellAppInfoUpdate", 0, 1, NULL);
 	paf::string titleStr(titleId != NULL ? titleId : "");
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	lsdbEnqueueGetAppInfoJob(&job, g_topWindow->m_jobQueue, titleStr,
+	lsdbEnqueueGetAppInfoJob(g_topWindow->m_jobQueue, titleStr,
 				 onLsdbAppInfoForSyncUpdate, &s_appInfoUpdateSem);
 	s_appInfoUpdateSem.Acquire();
 }
@@ -8125,18 +8112,3 @@ static void onParentalBrowserRetry(TopmenuAppProcess *proc)
 	if (g_topmenuParentalBypassOnce)
 		topmenuSwitchToProcess(g_topWindow, proc, true);
 }
-
-/* 0x81281EA8 */
-struct TopmenuStaticKeyHashInit {
-	inline __attribute__((always_inline)) TopmenuStaticKeyHashInit()
-	{
-		g_hashLiveAreaPath = paf::IDParam("#_livearea_path").GetIDHash();
-		g_hashCtime = paf::IDParam("#_ctime").GetIDHash();
-		g_hashLltime = paf::IDParam("#_lltime").GetIDHash();
-		g_hashPromoteAttr = paf::IDParam("#_promote_attr").GetIDHash();
-		g_hashUpStatus = paf::IDParam("#_up_status").GetIDHash();
-		g_hashLibLocation = paf::IDParam("#LIBLOCATION").GetIDHash();
-		g_hashAppConf = paf::IDParam("#appconf").GetIDHash();
-	}
-};
-static TopmenuStaticKeyHashInit s_topmenuKeyHashInit;

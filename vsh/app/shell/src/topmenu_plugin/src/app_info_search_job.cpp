@@ -74,12 +74,12 @@ void AppInfoSearchJob::Finish(int32_t result)
 } /* namespace */
 
 /* (0x81286D74) */
-int topmenuStartAppInfoSearch(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppInfoSearch(
 			      const char *titleId, const char *altTitleIds,
 			      SceInt32 launchMode)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new AppInfoSearchJob(titleId, altTitleIds, launchMode));
-	*outJob = job;
-	return g_topWindow->m_jobQueue->Enqueue(job);
+	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }

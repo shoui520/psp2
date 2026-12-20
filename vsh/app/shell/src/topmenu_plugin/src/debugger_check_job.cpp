@@ -535,24 +535,24 @@ void TopmenuAppProcess::OnSuspendBackground()
 }
 
 #if !defined(FW_TYPE_CEX)
-static __attribute__((noinline)) void topmenuStartDebbugerCheckJob(
+static __attribute__((noinline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartDebbugerCheckJob(
 #else
-static inline __attribute__((always_inline)) void topmenuStartDebbugerCheckJob(
+static inline __attribute__((always_inline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartDebbugerCheckJob(
 #endif
-	paf::common::SharedPtr<paf::job::JobItem> *outJob, TopmenuAppProcess *process)
+	TopmenuAppProcess *process)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new DebbugerCheckJob(process));
-	*outJob = job;
 	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }
 
 #if !defined(FW_TYPE_CEX)
-static __attribute__((noinline)) void topmenuStartAppHomeDirCheckJob(
-	paf::common::SharedPtr<paf::job::JobItem> *outJob, TopmenuAppProcess *process)
+static __attribute__((noinline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppHomeDirCheckJob(
+	TopmenuAppProcess *process)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new AppHomeDirCheckJob(process));
-	*outJob = job;
 	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }
 #endif
 
@@ -603,9 +603,7 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 			m_bgLayerOpt.color = 0;
 		}
 
-		paf::common::SharedPtr<paf::job::JobItem> job;
-		topmenuStartDebbugerCheckJob(&job, this);
-		m_checkJob = job;
+		m_checkJob = topmenuStartDebbugerCheckJob(this);
 
 		m_launchState = 1;
 		if (m_launchMode == 2 || m_launchMode == 3)
@@ -651,17 +649,13 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 		clearFlags.flagBitNine = 0;
 		SetAttrFlags(&clearFlags);
 
-		paf::common::SharedPtr<paf::job::JobItem> job;
-		topmenuStartAppHomeDirCheckJob(&job, this);
-		m_checkJob = job;
+		m_checkJob = topmenuStartAppHomeDirCheckJob(this);
 		m_launchState = 1;
 		return;
 	}
 #endif
 
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	topmenuStartAppCheckJob(&job, this);
-	m_checkJob = job;
+	m_checkJob = topmenuStartAppCheckJob(this);
 	m_launchState = 1;
 }
 

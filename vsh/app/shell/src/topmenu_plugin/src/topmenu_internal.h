@@ -839,7 +839,7 @@ struct LsdbGetAppInfoJobResult : public paf::job::JobItem {
 	paf::string m_titleId;
 	LsdbAppInfoPtr m_appInfo;
 };
-int lsdbEnqueueGetAppInfoJob(paf::common::SharedPtr<paf::job::JobItem> *out,
+paf::common::SharedPtr<paf::job::JobItem> lsdbEnqueueGetAppInfoJob(
 			     paf::job::JobQueue *queue, const paf::string &titleId,
 			     LsdbJobCallback cb, void *userData);		/* 0x811C5BA6 */
 
@@ -893,15 +893,15 @@ int topmenuProcessPollSharedFb(TopmenuProcessBase *proc);			/* 0x8129AA9A */
 bool topmenuProcessIsSpawnedOrRunning(const TopmenuProcessBase *proc);		/* 0x8129AAC8 */
 SceInt32 topmenuProcessGetPendingLaunchId(const TopmenuProcessBase *proc);	/* 0x8129AB02 */
 SceUID topmenuProcessGetPid(const TopmenuProcessBase *proc);			/* 0x8129A20C */
-void topmenuCreateSpawnJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuCreateSpawnJob(
 			   TopmenuProcessBase *proc, SceInt32 launchAppId,
 			   SceInt32 checkFlags);				/* 0x8129BD9C */
-int topmenuStartSpawnJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartSpawnJob(
 			 TopmenuProcessBase *proc, SceInt32 launchAppId,
 			 SceInt32 checkFlags);					/* 0x8129BDFA */
 int topmenuEnqueueExistingSpawnJob(paf::common::SharedPtr<paf::job::JobItem> *job); /* 0x8129BE88 */
 SceInt32 topmenuSpawnJobGetLaunchAppId(const paf::job::JobItem *job);		/* 0x8129AB02 helper */
-int topmenuStartSpawnBgJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartSpawnBgJob(
 			   const LsdbAppInfoPtr *appInfo, SceInt32 launchAppId); /* 0x8129E818 */
 int topmenuSpawnWaitPromoteReady(const paf::string *titleId);			/* 0x8129EC6A */
 int topmenuSpawnHandlePromoteFailure(const paf::string *titleId, SceInt32 retryCount); /* 0x8129EAF8 */
@@ -937,10 +937,10 @@ static inline __attribute__((always_inline)) bool bgdlResolvePspInstallTitleId(
 }
 
 /* Batch 3 cross-TU APIs */
-int topmenuStartAppInfoSearch(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppInfoSearch(
 			      const char *titleId, const char *altTitleIds,
 			      SceInt32 launchMode);				/* 0x81286D74 */
-int topmenuStartAppCheckJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppCheckJob(
 			    TopmenuAppProcess *proc);				/* 0x812888A2 */
 void topmenuCloseDialogAndDeleteTab(SceInt32 dialogId, SceInt32 unusedFlag, SceInt32 pageKey); /* 0x81289B0A */
 void topmenuInstallErrorFill(SceInt32 errorCode, const BgdlTaskInfo *taskInfo,

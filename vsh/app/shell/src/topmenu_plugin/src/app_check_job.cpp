@@ -556,12 +556,12 @@ void AppCheckJob::Finish(int32_t result)
 } /* namespace */
 
 /* (0x812888A2) */
-int topmenuStartAppCheckJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
+paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppCheckJob(
 			    TopmenuAppProcess *proc)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new AppCheckJob(proc));
-	*outJob = job;
-	return g_topWindow->m_jobQueue->Enqueue(job);
+	g_topWindow->m_jobQueue->Enqueue(job);
+	return job;
 }
 
 /* (0x81289B0A) */

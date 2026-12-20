@@ -369,9 +369,7 @@ int topmenuProcessSpawn(TopmenuProcessBase *proc, SceInt32 startArg, SceInt32 ch
 		return 1;
 	}
 
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	topmenuStartSpawnJob(&job, proc, startArg, checkFlags);
-	proc->m_spawnJob = job;
+	proc->m_spawnJob = topmenuStartSpawnJob(proc, startArg, checkFlags);
 	topmenuProcessSetState(proc, 2);
 	return 1;
 }
@@ -384,9 +382,7 @@ int topmenuProcessLaunchAsync(TopmenuProcessBase *proc, SceInt32 startArg)
 	if (proc->m_spawnJob.get() != NULL)
 		return 0;
 
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	topmenuCreateSpawnJob(&job, proc, startArg, 0);
-	proc->m_spawnJob = job;
+	proc->m_spawnJob = topmenuCreateSpawnJob(proc, startArg, 0);
 	if (proc->m_procState == 0)
 		topmenuProcessSetState(proc, 1);
 	return 1;

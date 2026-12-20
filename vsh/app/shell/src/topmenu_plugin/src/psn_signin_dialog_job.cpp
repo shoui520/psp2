@@ -178,9 +178,7 @@ public:
 		}
 
 		if (result == 0) {
-			paf::common::SharedPtr<paf::job::JobItem> checkJob;
-			topmenuStartAppCheckJob(&checkJob, m_process);
-			m_process->m_checkJob = checkJob;
+			m_process->m_checkJob = topmenuStartAppCheckJob(m_process);
 		} else {
 			SceInt32 pageKey = m_process->m_tabAppData->m_ownerTab->m_pageKey;
 			topmenuCancelLiveAreaOpen(pageKey);
