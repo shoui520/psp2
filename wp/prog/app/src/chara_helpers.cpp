@@ -1,6 +1,7 @@
 #include "chara.h"
 #include "render_queue.h"
 #include "snd_sys.h"
+#include "touch_sys.h"
 #include "wp_camera.h"
 
 #include <arm_neon.h>
@@ -1104,10 +1105,6 @@ public:
 extern WpAppMenu g_appMenu;
 extern int wpRequestTrophy12();
 
-class TouchSys {
-public:
-	void update();
-};
 extern TouchSys g_touchSys;
 
 int wpCharaAppMenuUpdate(WpMenuUpdateResult *out)
@@ -1532,4 +1529,83 @@ int wpCharaReloadSoundBank(int *handle, const char *path)
 void wpCharaRenderDispatch(CharaObject *obj, int variant)
 {
 	obj->render(variant);
+}
+
+float *wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
+			     const WpCamera *camera, short x, short y)
+{
+	float nx = static_cast<float>(x - panel->minDispX) /
+		   static_cast<float>(panel->maxDispX - panel->minDispX);
+	float ny = static_cast<float>(y - panel->minDispY) /
+		   static_cast<float>(panel->maxDispY - panel->minDispY);
+	float scale = camera->getOrthoScale();
+	float worldW = camera->getScreenWidth() / scale;
+	float worldH = camera->getScreenHeight() / scale;
+	out[0] = (nx - 0.5f) * worldW;
+	out[1] = 0.0f;
+	out[2] = (ny - 0.5f) * worldH;
+	return out;
+}
+
+struct CharaOpeningTarget {
+	virtual void onDestroy();
+	virtual void onDelete();
+	virtual void onInit();
+	virtual void onCleanup();
+	virtual void onUpdate();
+	virtual void onDraw();
+	virtual void onReset();
+
+	uint8_t m_targetState[0x88];
+	float m_scaleX;
+	float m_scaleY;
+	float m_scaleZ;
+};
+
+struct CharaOpeningState {
+	uint8_t m_head[0x4AC];
+	CharaOpeningTarget *m_target;
+	uint8_t m_body[0x2A5ED];
+	uint8_t m_active;
+};
+
+struct CharaOpeningHolder {
+	uint8_t m_head[0x395];
+	uint8_t m_active;
+	uint8_t m_body[0xCA42];
+	CharaOpeningState *m_opening;
+};
+
+struct CharaRenderSlot {
+	uint8_t m_head[8];
+	CharaObject m_object;
+	uint8_t m_tail[0x04];
+	uint8_t m_visible;
+	uint8_t m_ready;
+};
+
+__attribute__((noinline)) int wpCharaOpeningReset(CharaOpeningState *state)
+{
+	if (state->m_active == 0)
+		return 0;
+	state->m_active = 0;
+	state->m_target->onReset();
+	CharaOpeningTarget *target = state->m_target;
+	target->m_scaleX = 1.0f;
+	target->m_scaleY = 1.0f;
+	target->m_scaleZ = 1.0f;
+	return 1;
+}
+
+int wpCharaOpeningTryReset(CharaOpeningHolder *holder)
+{
+	if (holder->m_active != 0)
+		wpCharaOpeningReset(holder->m_opening);
+	return 0;
+}
+
+void wpCharaRenderIfReady(CharaRenderSlot *slot)
+{
+	if (slot->m_ready != 0 && slot->m_visible != 0)
+		slot->m_object.render(0);
 }

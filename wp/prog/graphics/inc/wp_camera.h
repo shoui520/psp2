@@ -29,6 +29,9 @@ public:
 	WpMat4 *getModelMatrix();
 	WpMat4 *getViewProjectionMatrix();
 	const WpVec4 &getEye() const { return m_eye; }
+	float getScreenWidth() const { return m_screenWidth; }
+	float getScreenHeight() const { return m_screenHeight; }
+	float getOrthoScale() const { return m_orthoScale; }
 
 private:
 	void buildViewMatrix(WpMat4 *out, float eyeX, float eyeY, float eyeZ,

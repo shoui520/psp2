@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #include "chara.h"
 #include "display_buffers_psp2.h"
@@ -19,6 +20,7 @@ int sceAppMgrAcquireBgmPort();
 int sceAppMgrReleaseBgmPort();
 int sceAudioOutOpenPort(int portType, int len, int freq, int param);
 int sceAudioOutReleasePort(int port);
+int sceAudioOutOutput(int port, const void *buf);
 }
 
 struct SceCommonDialogConfigParam {
@@ -111,6 +113,32 @@ int wpCharaCloseBgmPort()
 {
 	sceAppMgrReleaseBgmPort();
 	return sceAudioOutReleasePort(g_charaAudioPort);
+}
+
+int g_charaAudioMode = 1;
+
+int wpCharaOutputBgm(const void *buf, uint32_t sampleRate, uint16_t channelCount)
+{
+	if (g_charaAudioPort < 0)
+		return 0;
+	if (sampleRate != g_charaAudioSampleRate || channelCount != 2) {
+		if (sceAudioOutReleasePort(g_charaAudioPort) < 0)
+			return -1;
+		int portType = (sampleRate != 48000u) ? 1 : 0;
+		if (channelCount == 1)
+			g_charaAudioMode = 0;
+		if (channelCount == 2)
+			g_charaAudioMode = 1;
+		unsigned int frames = 4096u / channelCount;
+		g_charaAudioPort = sceAudioOutOpenPort(
+			portType, static_cast<int>(frames >> 1), static_cast<int>(sampleRate),
+			g_charaAudioMode);
+		g_charaAudioSampleRate = sampleRate;
+		printf("SAMPLE RATE CHANGED TO %d\n", static_cast<int>(sampleRate));
+	}
+	if (sceAudioOutOutput(g_charaAudioPort, buf) >= 0)
+		return 0;
+	return -1;
 }
 
 struct SceScreenShotParamLocal {
