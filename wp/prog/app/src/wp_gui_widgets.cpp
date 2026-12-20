@@ -4,6 +4,7 @@
 #include "wp_gui_font_pool.h"
 #include "wp_gui_material.h"
 #include "wp_canvas.h"
+#include "text_window.h"
 #include "chara.h"
 #include "cxalloc_compat.h"
 #include "sh_heap.h"
@@ -985,6 +986,11 @@ struct WpGuiShortString {
 	size_t m_size;
 	size_t m_capacity;
 
+	const char *c_str() const
+	{
+		return (m_capacity >= 16u) ? m_storage.m_ptr : m_storage.m_buf;
+	}
+
 	void reset()
 	{
 		if (m_capacity >= 16u)
@@ -1030,10 +1036,12 @@ struct WpGuiAnimRes {
 	WpGuiShortString m_name;
 	WpGuiAllocatorBase *m_object;
 	void *m_resource;
+	int m_refCount;
 
 	~WpGuiAnimRes();
 };
 
+__attribute__((noinline))
 WpGuiAnimRes::~WpGuiAnimRes()
 {
 	if (m_object != NULL) {
@@ -2670,7 +2678,7 @@ __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inne
 	}
 }
 
-extern void wpGuiOverlayCancelText(void *textObj);
+void wpGuiOverlayCancelText(void *textObj);
 extern void wpGuiOverlayTexHolderSetFlagB(WpGuiOverlayTextureHolder *holder, int val);
 extern uint8_t g_guiTapSoundHandleB;
 
@@ -4723,4 +4731,61 @@ void wpGuiGxmTermSubC()
 		g_guiShaderMap->m_count = 0;
 		g_guiLibAllocator->deallocate(g_guiShaderMap);
 	}
+}
+
+/* 0x8106a240 */
+void wpGuiResourceReleaseAnim(WpGuiResource *resPtr)
+{
+	WpGuiAnimRes *res = reinterpret_cast<WpGuiAnimRes *>(resPtr);
+	WpGuiAnimResMap::iterator it = g_guiAnimResMap->find(reinterpret_cast<const WpGuiResKey &>(res->m_owner));
+	if (--res->m_refCount == 0) {
+		g_guiAnimResMap->erase(it);
+		res->~WpGuiAnimRes();
+		g_guiAllocator->deallocate(res);
+	}
+}
+
+struct WpGuiTextListNode {
+	WpGuiTextListNode *m_next;
+	WpGuiTextListNode *m_prev;
+	WpTextWindow *m_window;
+};
+
+struct WpGuiOverlayTextQueue {
+	uint32_t m_owner;
+	WpGuiTextListNode *m_head;
+	uint32_t m_size;
+	uint8_t m_pendingQueue[0x0C];
+	float m_timer;
+	uint8_t m_active;
+};
+
+extern void wpGuiTextQueuePush(void *queue, WpTextWindow **win);
+extern uint8_t g_sndClose[0x10];
+
+/* 0x81073fae */
+void wpGuiOverlayCancelText(void *textObjPtr)
+{
+	WpGuiOverlayTextQueue *queue = static_cast<WpGuiOverlayTextQueue *>(textObjPtr);
+	if (queue->m_size == 0)
+		return;
+	WpGuiTextListNode *head = queue->m_head;
+	WpGuiTextListNode *cur = head->m_next;
+	while (cur != head) {
+		WpTextWindow *win = cur->m_window;
+		win->setFlagB();
+		wpGuiTextQueuePush(queue->m_pendingQueue, &win);
+		WpGuiTextListNode *node = cur;
+		cur = cur->m_next;
+		if (node != head) {
+			node->m_prev->m_next = node->m_next;
+			node->m_next->m_prev = node->m_prev;
+			g_guiAllocator->deallocate(node);
+			--queue->m_size;
+		}
+		head = queue->m_head;
+	}
+	g_guiAudioEngine->play("S_close", g_sndClose, 1.0f);
+	queue->m_active = 0;
+	queue->m_timer = 240.0f;
 }
