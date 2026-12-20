@@ -1,5 +1,7 @@
 #include "wp_gui_widgets.h"
+#include "wp_gui_audio.h"
 
+#include <shutter_sound.h>
 #include <stddef.h>
 
 extern void wpSceneSetBgNodeA(void *parent, WpGuiNode *node);
@@ -12,6 +14,25 @@ extern void *g_guiFinderParent;
 extern void *g_guiButtonParent;
 extern void *g_guiButtonManager;
 extern void wpGuiButtonManagerAdd(void *manager, void *buttonBase);
+extern void wpGuiMaterialSetTexture(WpGuiMaterial *material, WpGuiMaterialBase *tex);
+
+WpGuiFinderPlane::~WpGuiFinderPlane()
+{
+	m_node->m_material = m_prevMaterial;
+	WpGuiMaterial *mat = m_material;
+	mat->m_textures[0] = NULL;
+	mat->m_textures[4] = NULL;
+	mat->m_textures[3] = NULL;
+	mat->m_textures[2] = NULL;
+	mat->m_textures[1] = NULL;
+	if (mat != NULL)
+		delete mat;
+}
+
+void WpGuiFinderPlane::setTexture(WpGuiMaterialBase *tex)
+{
+	wpGuiMaterialSetTexture(m_material, tex);
+}
 
 WpGuiBg *g_guiBg = NULL;
 WpGuiDemoOverlay *g_guiDemoOverlay = NULL;
@@ -297,4 +318,34 @@ void WpGuiShutterButton::setOpen(unsigned char open)
 	}
 	if (m_animFlying.m_player != NULL)
 		wpGuiAnimPlay(m_animFlying.m_player);
+}
+
+void WpGuiShutterButton::playShutter()
+{
+	WpGuiAnimPlayer *rainbow = m_animRainbow.m_player;
+	m_lockCount = 8;
+	if (rainbow != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animRainbow.m_resource->m_data, "IN_3");
+		wpGuiAnimSetFrame(rainbow, frame);
+		if (m_animRainbow.m_player != NULL)
+			wpGuiAnimPlay(m_animRainbow.m_player);
+	}
+	m_flagB = 1;
+	sceShutterSoundPlay(SCE_SHUTTER_SOUND_TYPE_SAVE_IMAGE);
+}
+
+void WpGuiShutterButton::press()
+{
+	WpGuiAnimPlayer *shutter = m_animShutter.m_player;
+	m_lockCount = 8;
+	const char *label = (m_mode == 2 || m_mode == 4) ? "Item1_5" : "Item1_2";
+	if (shutter != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animShutter.m_resource->m_data, label);
+		wpGuiAnimSetFrame(shutter, frame);
+		if (m_animShutter.m_player != NULL)
+			m_animShutter.m_player->m_mode = 2;
+	}
+	if (m_animFlying.m_player != NULL)
+		m_animFlying.m_player->m_mode = 2;
+	g_guiAudioEngine->play("S_tap_icon", g_sndTapIcon, 1.0f);
 }

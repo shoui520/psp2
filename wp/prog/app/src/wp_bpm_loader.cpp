@@ -90,11 +90,11 @@ void wpBpmTerminateArchives()
 	free(g_fiosParams.dhStorage.pPtr);
 }
 
-void *wpBpmFindResource(int id, int flag)
+void *wpBpmFindResource(const char *path, int *outSize)
 {
 	for (WpBpmArchiveEntry *entry = g_bpmArchives; entry->m_name != NULL; ++entry) {
 		void *outPtr;
-		if (entry->m_stream->findResource(id, &outPtr, flag) >= 0)
+		if (entry->m_stream->loadFile(path, &outPtr, outSize) >= 0)
 			return outPtr;
 	}
 	return NULL;

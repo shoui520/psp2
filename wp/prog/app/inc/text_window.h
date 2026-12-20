@@ -24,6 +24,7 @@ public:
 	int updateText();
 	void setTailSize(float ratio, unsigned char showTail);
 	int open(const wchar_t *text);
+	void update();
 	int isTextFinished() const;
 	void setFlagA();
 	void setFlagB();

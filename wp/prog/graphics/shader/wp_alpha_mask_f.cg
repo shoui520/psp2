@@ -1,0 +1,7 @@
+float4 main(
+	float2 vSt : TEXCOORD0,
+	float4 vColor : COLOR,
+	uniform sampler2D tex : TEXUNIT0) : COLOR
+{
+	return float4(vColor.rgb, tex2D(tex, vSt).a * vColor.a);
+}

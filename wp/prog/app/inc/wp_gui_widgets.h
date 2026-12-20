@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <vectormath/cpp/vectormath_aos.h>
 
+#include "wp_gui_material.h"
 #include "wp_gui_panel.h"
 
 struct WpGuiTransformNode {
@@ -14,10 +15,19 @@ struct WpGuiTransformNode {
 	sce::Vectormath::Simd::Aos::Vector4 m_position;
 };
 
+struct WpGuiMaterialNode {
+	uint8_t m_header[0x354];
+	WpGuiMaterial *m_material;
+};
+
 struct WpGuiFinderPlane {
 	WpGuiFinderPlane(WpGuiPanel *panel, const char *name, void *owner);
 	~WpGuiFinderPlane();
-	uint8_t m_planeState[0xC];
+	void setTexture(WpGuiMaterialBase *tex);
+
+	WpGuiMaterialNode *m_node;
+	WpGuiMaterial *m_prevMaterial;
+	WpGuiMaterial *m_material;
 };
 
 struct WpGuiObjectBase {
@@ -89,6 +99,8 @@ public:
 	~WpGuiShutterButton();
 	void setMode(int mode);
 	void setOpen(unsigned char open);
+	void playShutter();
+	void press();
 
 	WpGuiPanel m_panel;
 	WpGuiAnim m_animInOut;

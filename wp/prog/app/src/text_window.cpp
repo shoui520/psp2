@@ -1,4 +1,5 @@
 #include "text_window.h"
+#include "wp_gui_audio.h"
 
 #include <stddef.h>
 
@@ -103,6 +104,93 @@ int WpTextWindow::open(const wchar_t *text)
 	m_flagB = 0;
 	m_flagA = 0;
 	return 0;
+}
+
+void WpTextWindow::update()
+{
+	if (m_canvas != NULL)
+		m_canvas->update();
+
+	switch (m_state) {
+	case 0:
+		break;
+	case 1:
+		if (m_canvas->isReady() != 0 && m_flagA != 0) {
+			WpTextWindowNode *node = reinterpret_cast<WpTextWindowNode *>(m_panel.m_node);
+			node->m_visible = 1;
+			WpGuiAnimPlayer *inOut = m_animInOut.m_player;
+			if (inOut != NULL) {
+				int frame = wpGuiAnimFindFrame(m_animInOut.m_resource->m_data, "IN_1");
+				wpGuiAnimSetFrame(inOut, frame);
+				if (m_animInOut.m_player != NULL)
+					wpGuiAnimPlay(m_animInOut.m_player);
+			}
+			const int16_t *rect = reinterpret_cast<const int16_t *>(m_canvas->getRect());
+			int w = rect[0];
+			int h = rect[1];
+			WpGuiAnimPlayer *size2 = m_animSize2.m_player;
+			int xOffset = 0;
+			if (size2 != NULL) {
+				WpGuiResource *res = m_animSize2.m_resource;
+				int xMax = wpGuiAnimFindFrame(res->m_data, "Frame_XMax_1");
+				int xMin = wpGuiAnimFindFrame(res->m_data, "Frame_XMin_1");
+				size2 = m_animSize2.m_player;
+				xOffset = (w * (xMax - xMin) + 377) / 378;
+			}
+			if (size2 != NULL) {
+				int xMin = wpGuiAnimFindFrame(m_animSize2.m_resource->m_data, "Frame_XMin_1");
+				wpGuiAnimSetFrame(size2, xMin + xOffset);
+				if (m_animSize2.m_player != NULL)
+					m_animSize2.m_player->m_mode = 2;
+			}
+			WpGuiAnimPlayer *size1 = m_animSize1.m_player;
+			int yOffset = 0;
+			if (size1 != NULL) {
+				WpGuiResource *res = m_animSize1.m_resource;
+				int yMax = wpGuiAnimFindFrame(res->m_data, "Frame_YMax_1");
+				int yMin = wpGuiAnimFindFrame(res->m_data, "Frame_YMin_1");
+				size1 = m_animSize1.m_player;
+				yOffset = (h * (yMax - yMin) + 347) / 348;
+			}
+			if (size1 != NULL) {
+				int yMin = wpGuiAnimFindFrame(m_animSize1.m_resource->m_data, "Frame_YMin_1");
+				wpGuiAnimSetFrame(size1, yMin + yOffset);
+				if (m_animSize1.m_player != NULL)
+					m_animSize1.m_player->m_mode = 2;
+			}
+			g_guiAudioEngine->play("S_tickle", g_sndTickle, 1.0f);
+			m_canvas->setVisible(1);
+			m_state = 2;
+		}
+		break;
+	case 2:
+		if (m_animInOut.m_player != NULL && m_animInOut.m_player->m_mode == 3)
+			break;
+		m_state = 3;
+		/* fall through */
+	case 3:
+		if (m_flagB != 0) {
+			WpGuiAnimPlayer *inOut = m_animInOut.m_player;
+			if (inOut != NULL) {
+				int frame = wpGuiAnimFindFrame(m_animInOut.m_resource->m_data, "OUT_1");
+				wpGuiAnimSetFrame(inOut, frame);
+				if (m_animInOut.m_player != NULL)
+					wpGuiAnimPlay(m_animInOut.m_player);
+			}
+			m_state = 4;
+		}
+		break;
+	case 4:
+		if (m_animInOut.m_player != NULL && m_animInOut.m_player->m_mode == 3)
+			break;
+		reinterpret_cast<WpTextWindowNode *>(m_panel.m_node)->m_visible = 0;
+		wpCanvasDestroy(m_canvas);
+		m_canvas = NULL;
+		m_state = 0;
+		break;
+	default:
+		break;
+	}
 }
 
 int WpTextWindow::isTextFinished() const

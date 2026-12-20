@@ -12,6 +12,7 @@
 #include "model_resources.h"
 #include "display_buffers_psp2.h"
 #include "sh_heap.h"
+#include "sh_log.h"
 #include "wp_font.h"
 
 extern "C" {
@@ -216,6 +217,24 @@ int wpCharaIncrementInputCounter()
 	return (int)++g_charaInputStateStorage.m_counter;
 }
 
+int wpCharaMotSetByName(void *object, const char *name, int repeatCount)
+{
+	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
+	for (unsigned int i = 0; i < ctrl->m_nameCount; ++i) {
+		if (strcmp(ctrl->m_names[i], name) == 0) {
+			ctrl->m_time = 0.0f;
+			ctrl->m_channel = ctrl->m_dataPtrs[i];
+			ctrl->m_repeatCount = repeatCount;
+			ctrl->m_prevTime = 0.0f;
+			ctrl->m_active = 0;
+			return 1;
+		}
+	}
+	wpHeapLog("0", "d:/sce_prj/psp2/wp/prog/app/motctrl/src/motctrl.cpp", 433,
+		  "can't find motion. name:%s\n", name);
+	return 0;
+}
+
 int wpCharaMotStop(void *object)
 {
 	CharaMotionController *ctrl = static_cast<CharaMotionController *>(object);
@@ -350,7 +369,7 @@ __attribute__((noinline)) int wpCharaFlushRange(unsigned int address, unsigned i
 	return (int)(uintptr_t)dst;
 }
 
-int wpCharaSubBegin(void *subObject, int count)
+__attribute__((noinline)) int wpCharaSubBegin(void *subObject, int count)
 {
 	CharaSubTrack *track = static_cast<CharaSubTrack *>(subObject);
 	unsigned int stride = track->m_streamFields[5];
@@ -360,7 +379,7 @@ int wpCharaSubBegin(void *subObject, int count)
 	return wpCharaFlushRange(address, (stride * (unsigned int)count) >> 4);
 }
 
-int wpCharaSubEnd(void *subObject, int count)
+__attribute__((noinline)) int wpCharaSubEnd(void *subObject, int count)
 {
 	CharaSubTrack *track = static_cast<CharaSubTrack *>(subObject);
 	track->m_streamFields[4] -= (unsigned int)count;

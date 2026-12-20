@@ -69,10 +69,10 @@ int BpmMemory::invalidGetSize()
 	return 0;
 }
 
-int BpmMemory::findResourceEx(int unused, int id, void **outPtr, int flag)
+int BpmMemory::findResourceEx(int unused, const char *path, void **outBuf, int *outSize)
 {
 	(void)unused;
-	return findResource(id, outPtr, flag);
+	return loadFile(path, outBuf, outSize);
 }
 
 int BpmMemory::readResourceEx(int unused, int id, void **outPtr, int flag)

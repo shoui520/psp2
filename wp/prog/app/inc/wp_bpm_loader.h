@@ -51,23 +51,7 @@ inline bool operator==(const WpGuiAllocator<T> &, const WpGuiAllocator<U> &) { r
 template <typename T, typename U>
 inline bool operator!=(const WpGuiAllocator<T> &, const WpGuiAllocator<U> &) { return false; }
 
-struct WpBpmBase {
-	virtual ~WpBpmBase() {}
-	virtual int findResourceInfo();
-	virtual int findResource(int id, void **outPtr, int flag);
-};
-
-struct WpBpmStreamBase {
-	virtual void *getOffsetPtr(int offset);
-	virtual ~WpBpmStreamBase() {}
-};
-
-struct WpBpmStream : public WpBpmStreamBase, public virtual WpBpmBase {
-	WpBpmStream();
-	virtual ~WpBpmStream();
-	int load(const void *data);
-	uint8_t m_streamState[0x80];
-};
+#include "wp_bpm_stream.h"
 
 struct WpBpmArchiveEntry {
 	const char *m_name;
@@ -81,5 +65,5 @@ extern WpBpmArchiveEntry g_bpmArchives[];
 void *wpGuiAlloc(size_t size, WpMemAllocator *allocator);
 void wpBpmInitArchives();
 void wpBpmTerminateArchives();
-void *wpBpmFindResource(int id, int flag);
+void *wpBpmFindResource(const char *path, int *outSize);
 void wpBpmReleaseResource(void *ptr);

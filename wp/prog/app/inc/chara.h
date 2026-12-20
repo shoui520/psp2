@@ -308,6 +308,7 @@ int wpCharaGetInputStateFlag();
 unsigned char *wpCharaTouchInputState();
 int wpCharaIncrementInputCounter();
 
+int wpCharaMotSetByName(void *object, const char *name, int repeatCount);
 int wpCharaMotStop(void *object);
 int wpCharaMotIsPlaying(void *object);
 int wpCharaMotSetTime(void *object, float time);
