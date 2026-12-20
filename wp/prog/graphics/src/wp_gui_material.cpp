@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include <vectormath.h>
 
 extern const uint32_t g_guiMaterialDefaultTag;
@@ -4038,8 +4039,8 @@ void wpGuiForceFieldUpdate(uint8_t *node)
 	*reinterpret_cast<Vector4 *>(node + 0x328) = (*dir) * (strength * scale);
 }
 
-extern "C" float tanf(float x);
-extern void wpGuiTransformToMatrix(void *transform);
+struct WpGuiTransformData;
+extern sce::Vectormath::Simd::Aos::Matrix4 wpGuiTransformToMatrix(const WpGuiTransformData *tr);
 
 /* 0x81139124 */
 __attribute__((noinline))
@@ -4151,11 +4152,12 @@ void wpGuiParticleUpdateTransform(uint8_t *particle)
 		*reinterpret_cast<const Vector4 *>(particle + 0x388);
 	float scale = *reinterpret_cast<const float *>(particle + 0x3D8);
 	if (scale == 1.0f) {
-		wpGuiTransformToMatrix(particle + 0x198);
+		*reinterpret_cast<Matrix4 *>(particle + 0x88) =
+			wpGuiTransformToMatrix(reinterpret_cast<const WpGuiTransformData *>(particle + 0x198));
 	} else {
 		*reinterpret_cast<Vector4 *>(particle + 0x1D8) = Vector4(scale, scale, scale, scale);
-		wpGuiTransformToMatrix(particle + 0x198);
 		Matrix4 *local = reinterpret_cast<Matrix4 *>(particle + 0x88);
+		*local = wpGuiTransformToMatrix(reinterpret_cast<const WpGuiTransformData *>(particle + 0x198));
 		local->setCol0(local->getCol0() * scale);
 		local->setCol1(local->getCol1() * scale);
 		local->setCol2(local->getCol2() * scale);
@@ -4337,12 +4339,10 @@ void wpGuiParticleUpdateMatrix(uint8_t *particle)
 	}
 }
 
-extern "C" float fmodf(float x, float y);
-extern "C" float sinf(float x);
-extern "C" float cosf(float x);
 extern uint8_t *wpGuiNodeBase3Init(uint8_t *self);
 extern void wpGuiNodeBase3Destroy(uint8_t *self);
-extern void wpGuiAnimTrackInit(void *track, uint8_t *owner, void *ctx, const uint8_t *desc);
+struct WpGuiAnimTrackSlot;
+extern void wpGuiAnimTrackInit(WpGuiAnimTrackSlot *slot, uint8_t *owner, void *ctx, const uint8_t *desc);
 extern void *bxVFontPoolAllocRaw(unsigned int size, void *alloc);
 extern const void *const g_wpGuiParticleVtbl[];
 extern const void *const g_wpGuiBillboardParticleVtbl[];
@@ -4523,7 +4523,7 @@ void wpGuiEmitterSpawnOne(uint8_t *emitter)
 				raw[0x78] = 0u;
 			}
 			*reinterpret_cast<uint8_t **>(pt + 0x380) = raw;
-			wpGuiAnimTrackInit(raw, pt, NULL, animDesc);
+			wpGuiAnimTrackInit(reinterpret_cast<WpGuiAnimTrackSlot *>(raw), pt, NULL, animDesc);
 			anim = raw;
 		}
 		wpGuiAnimPlayerStep(anim, 0, 0.0f, 0);

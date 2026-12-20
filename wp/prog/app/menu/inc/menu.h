@@ -599,6 +599,7 @@ struct WpMenuUpdateResult {
 };
 
 struct WpMenuAppEntry {
+	__attribute__((always_inline)) ~WpMenuAppEntry() {}
 	void clear();
 	int reset();
 	void addString(float x, float y, float scale, int param, unsigned int color,
@@ -654,6 +655,7 @@ struct WpMenuAppEntry {
 
 class WpAppMenu {
 public:
+	~WpAppMenu();
 	void init(TouchSys *touchSys);
 	void createShaders();
 	void loadGroup(int groupId);

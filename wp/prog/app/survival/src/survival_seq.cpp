@@ -2058,7 +2058,7 @@ void CSurvivalInputState::fromMatrix(const sce::Vectormath::Simd::Aos::Matrix3 &
 	float cosr = 1.0f - 2.0f * (qx * qx + qy * qy);
 	float rx = atan2f(sinr, cosr);
 	float sinp = 2.0f * (qw * qy - qz * qx);
-	float ry = (fabsf(sinp) >= 1.0f) ? copysignf(1.5707964f, sinp) : asinf(sinp);
+	float ry = (fabsf(sinp) >= 1.0f) ? ((sinp < 0.0f) ? -1.5707964f : 1.5707964f) : asinf(sinp);
 	float siny = 2.0f * (qw * qz + qx * qy);
 	float cosy = 1.0f - 2.0f * (qy * qy + qz * qz);
 	float rz = atan2f(siny, cosy);

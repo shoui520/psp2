@@ -111,6 +111,7 @@ bool wpCharaTextureIsNull(const void *texture);
 
 class DisplayBuffersPsp2 {
 public:
+	DisplayBuffersPsp2();
 	virtual ~DisplayBuffersPsp2();
 	virtual int initializeGxm() = 0;
 	virtual void update() = 0;

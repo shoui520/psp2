@@ -126,6 +126,22 @@ public:
 	~ThreadBase() {}
 };
 
+class LwMutex : public ThreadBase {
+public:
+	LwMutex(const char *name);
+	~LwMutex();
+};
+
+LwMutex::LwMutex(const char *name)
+{
+	wpCharaCreateLwMutex(name, reinterpret_cast<SceKernelLwMutexWork *>(this));
+}
+
+LwMutex::~LwMutex()
+{
+	wpCharaDeleteLwMutex(reinterpret_cast<SceKernelLwMutexWork *>(this));
+}
+
 class ThreadImpl {
 public:
 	ThreadImpl()

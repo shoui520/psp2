@@ -60,6 +60,10 @@ unsigned int wpGetDisplayDataSize()
 	return g_displayDataSize;
 }
 
+DisplayBuffersPsp2::DisplayBuffersPsp2()
+{
+}
+
 DisplayBuffersPsp2::~DisplayBuffersPsp2()
 {
 }

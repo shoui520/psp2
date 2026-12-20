@@ -4436,3 +4436,14 @@ void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time)
 {
 	menu->setResultTime(appId, time);
 }
+
+/* 0x8103d55a */
+WpAppMenu::~WpAppMenu()
+{
+	CharaObject *activeObj = reinterpret_cast<CharaObject *>(&m_activeView);
+	activeObj->CharaObject::cleanup();
+	for (int i = 0; i < 13; i++)
+		m_apps[i].reset();
+	activeObj->CharaObject::~CharaObject();
+	reinterpret_cast<WpCamera *>(m_menuState)->WpCamera::~WpCamera();
+}

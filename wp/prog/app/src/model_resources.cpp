@@ -1604,3 +1604,18 @@ void wpDispatchPosePart(WpPosePart *part, WpPosePartDrawContext *ctx)
 	wpEmitPartProgram(part->m_program, ctx, part);
 	wpEmitPosePartGeometry(part, ctx);
 }
+
+/* 0x8107fe08 */
+void wpDispatchPosePartNoGeom(WpPosePart *part, WpPosePartDrawContext *ctx)
+{
+	WpLightDesc *light = part->m_pose->m_renderData;
+	if (light != NULL) {
+		light->emit(ctx->m_cmdBuffer);
+	} else if (part->m_program->usesDefaultLight()) {
+		WpLightSource defaultSrc;
+		WpLightDesc defaultDesc(defaultSrc, ctx->m_cmdBuffer);
+		defaultDesc.emit(ctx->m_cmdBuffer);
+		wpCharaWidePrintf(kMissingLightMsg);
+	}
+	wpEmitPartProgram(part->m_program, ctx, part);
+}

@@ -2,11 +2,27 @@
 #include "wp_gui_font_pool.h"
 #include "wp_gui_panel.h"
 
+#include <deque>
 #include <new>
 #include <string.h>
+#include <utility>
 
 extern void *g_canvasDefaultContext;
 extern WpGuiFontEngine *g_guiFontEngine;
+
+struct WpCanvasReleaseQueue {
+	uint32_t m_frame;
+	uint32_t m_delay;
+	void (*m_releaseFn)(void *);
+	std::deque<std::pair<uint32_t, void *>, WpGuiAllocator<std::pair<uint32_t, void *> > > m_items;
+
+	void push(void *target)
+	{
+		m_items.push_back(std::pair<uint32_t, void *>(m_frame + m_delay, target));
+	}
+};
+
+extern WpCanvasReleaseQueue *g_guiFontReleaseQueue;
 class WpGuiPanel;
 extern void *wpSceneFindNode(void *rootPtr, const char *name);
 extern void wpCanvasNodeAttach(WpGuiPanel *src, const char *srcName, WpGuiPanel *dst, const char *dstName);
@@ -132,6 +148,26 @@ WpCanvas::WpCanvas()
 {
 	m_rect.m_x = 0;
 	m_rect.m_y = 0;
+}
+
+/* 0x8107a2fc, 0x8107a7ca */
+WpCanvas::~WpCanvas()
+{
+	if (m_threadId != 0)
+		sceKernelWaitThreadEndCB(m_threadId, NULL, NULL);
+	if (m_node != NULL) {
+		WpGuiPanel *panel = reinterpret_cast<WpGuiPanel *>(m_node);
+		panel->~WpGuiPanel();
+		g_guiAllocator->deallocate(panel);
+	}
+	if (m_surface != NULL) {
+		g_guiFontEngine->markPending(m_surface);
+		g_guiFontReleaseQueue->push(m_surface);
+	}
+	if (m_textBuf != NULL)
+		g_guiAllocator->deallocate(m_textBuf);
+	if (m_font != NULL)
+		g_guiAllocator->deallocate(m_font);
 }
 
 void WpCanvas::setSize(int16_t width, int16_t height)
