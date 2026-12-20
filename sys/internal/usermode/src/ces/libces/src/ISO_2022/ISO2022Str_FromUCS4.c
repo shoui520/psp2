@@ -60,7 +60,8 @@ static int cesUcs4StrToIso2022Codes(SceCesMbcsUcsContext *ces, const uint32_t *u
 								 sizeof(uint32_t), &escN,
 								 dstBuf, dstMax, &mbcsN);
 		} else {
-			ret = prof->ucs4_to_mbcs(ucs4, prof, dstBuf, dstMax, &mbcsN);
+			ret = prof->ucs4_to_mbcs(ucs4, (const SceCesMbcsUcsProfile *)ces, dstBuf,
+						 dstMax, &mbcsN);
 		}
 		if (ret == SCE_CES_OK) {
 			if (dstBuf != NULL && outLen + mbcsN > dstOrigMax) {
@@ -161,15 +162,33 @@ static int cesUcs4StrToIso2022Codes(SceCesMbcsUcsContext *ces, const uint32_t *u
 int sceCesUcs4StrGetIso2022Len(SceCesMbcsUcsContext *ces, const uint32_t *ucs4str,
 			       uint32_t ucs4max, uint32_t *ucs4Len, uint32_t *dstLen)
 {
+	uint32_t srcN;
 	int ret;
 
-	if (ces != NULL) {
+	if (ces != NULL && ces->Profile != NULL) {
 		if (ucs4str != NULL) {
 			if (dstLen != NULL) {
+				if (ucs4Len == NULL)
+					ucs4Len = &srcN;
 				ret = cesUcs4StrToIso2022Codes(ces, ucs4str, ucs4max, ucs4Len,
 							       NULL, 0, dstLen);
-				if (ret == SCE_CES_ERROR_INVALID_DST_BUFFER)
-					ret = SCE_CES_OK;
+				if (ret == SCE_CES_ERROR_INVALID_DST_BUFFER) {
+					if (ucs4max == 0 || ucs4max != *ucs4Len || !ces->strFrame) {
+						uint32_t mbcsN;
+
+						ces->Profile->ucs4_to_mbcs(0,
+									   (const SceCesMbcsUcsProfile *)ces,
+									   NULL, 0, &mbcsN);
+						mbcsN--;
+						*dstLen += mbcsN;
+						if (ces->strReport != NULL) {
+							ces->strReport->strDstLen += mbcsN;
+							ces->strReport->strDstCount += mbcsN;
+							ces->strReport->cnvDstCount += mbcsN;
+						}
+						ret = SCE_CES_OK;
+					}
+				}
 				return ret;
 			}
 			ret = SCE_CES_ERROR_INVALID_PARAMETER;
@@ -192,20 +211,38 @@ int sceCesUcs4StrToIso2022Str(SceCesMbcsUcsContext *ces, const uint32_t *ucs4str
 {
 	int ret;
 
-	if (ces != NULL) {
+	if (ces != NULL && ces->Profile != NULL) {
 		if (ucs4str != NULL) {
 			uint32_t bufMax = 0;
+			uint32_t srcN;
 			uint32_t outN;
 
 			if (dstMax != 0)
 				bufMax = dstMax - 1;
+			if (ucs4Len == NULL)
+				ucs4Len = &srcN;
 			ret = cesUcs4StrToIso2022Codes(ces, ucs4str, ucs4max, ucs4Len,
 						       dstBuf, bufMax, &outN);
+			if ((ret == SCE_CES_OK || ret == SCE_CES_ERROR_INVALID_DST_BUFFER) &&
+			    (ucs4max == 0 || ucs4max != *ucs4Len || !ces->strFrame)) {
+				uint32_t mbcsN;
+				uint8_t *endPtr = (dstBuf != NULL) ? (dstBuf + outN) : NULL;
+
+				ces->Profile->ucs4_to_mbcs(0, (const SceCesMbcsUcsProfile *)ces,
+							   endPtr, dstMax - outN, &mbcsN);
+				mbcsN--;
+				outN += mbcsN;
+				if (ces->strReport != NULL) {
+					ces->strReport->strDstLen += mbcsN;
+					ces->strReport->strDstCount += mbcsN;
+					ces->strReport->cnvDstCount += mbcsN;
+				}
+			} else if (dstBuf != NULL && dstMax != 0) {
+				dstBuf[outN] = 0;
+			}
 			if (dstBuf != NULL) {
 				if (dstLen != NULL)
 					*dstLen = outN;
-				if (dstMax != 0)
-					dstBuf[outN] = 0;
 				return ret;
 			}
 			ret = SCE_CES_ERROR_INVALID_DST_BUFFER;

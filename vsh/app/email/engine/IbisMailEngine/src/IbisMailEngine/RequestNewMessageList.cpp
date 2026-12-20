@@ -671,16 +671,7 @@ int RequestNewMessageList::ReceiveImapNew(EventListener *listener)
 
 	const char *folderPath = folder->folderPath ? folder->folderPath->GetString() : NULL;
 	IbisAutoPtr<ImapSelectResult> selectRes;
-	{
-		IbisScopedLock recvLock(g_env.m_receiveProtocolMutex);
-		if (g_env.m_receiveManager != NULL) {
-			ret = 0;
-			selectRes.Reset(g_env.m_receiveManager->SelectImapFolder(
-				m_accountId, folderPath, &ret));
-		} else {
-			ret = static_cast<int>(0x80106A1Du);
-		}
-	}
+	selectRes.Reset(g_env.SelectImapFolder(m_accountId, folderPath, &ret));
 	if (ret != 0) {
 		if (listener != NULL)
 			listener->OnError(m_eventRequest, m_eventRequest->GetEventId(), ret, 0,

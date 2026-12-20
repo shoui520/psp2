@@ -4,6 +4,7 @@
 
 class IbisObject;
 class IbisMutex;
+class ImapSelectResult;
 class MailReceiveManager;
 class ReceiveProtocolMutex;
 class ResponseBufferStream;
@@ -25,6 +26,7 @@ public:
 
 	void Initialize();
 	void Finalize();
+	ImapSelectResult *SelectImapFolder(int accountId, const char *folderPath, int *outError);
 
 	bool m_initialized;
 	SceEmailEngineCore *m_core;

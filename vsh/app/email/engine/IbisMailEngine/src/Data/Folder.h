@@ -38,6 +38,8 @@ public:
 	{
 		return folderPath ? folderPath->IsEmpty() : true;
 	}
+	const char *GetFolderUid() const;
+	const char *GetFolderPath() const;
 
 	int accountId;
 	int folderId;

@@ -1046,7 +1046,7 @@ int EventRequest::GetMessageCount(SqliteDatabase *db, int accountId, int *outCou
 int EventRequest::DeleteMessagesBeyondOffset(SqliteDatabase *db, int accountId, int folderId,
 					     int offset)
 {
-	int ret;
+	int ret = 0;
 	IbisPointerVector<IbisInteger> messageIds(false, true);
 	db->Lock();
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
@@ -1608,13 +1608,13 @@ IbisPointerVector<ParsedAddress> *EventRequest::ParseAddressList(StringBase *tex
 			StringBase *grp = trimmed->Substring(0, colonPos);
 			delete groupName;
 			groupName = grp;
-			parsed->groupName = new StringBase(groupName->GetString(), -1);
+			parsed->groupName = new StringBase(groupName);
 			StringBase *rest = trimmed->Substring(colonPos + 1);
 			delete trimmed;
 			trimmed = rest;
 		}
 		if (trimmed->EndsWith(";")) {
-			parsed->groupName = new StringBase(groupName->GetString(), -1);
+			parsed->groupName = new StringBase(groupName);
 			StringBase *rest = trimmed->Substring(0, trimmed->GetLength() - 1);
 			delete trimmed;
 			trimmed = rest;
@@ -1706,9 +1706,10 @@ IbisPointerVector<ParsedAddress> *EventRequest::ParseAddressList(StringBase *tex
 int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int accountId,
 				     int messageId)
 {
+	int err = 0;
 	db->Lock();
 	IbisAutoPtr<SqlitePreparedStatement> stmt;
-	int err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectTasks(3));
+	err = db->PrepareStatement(stmt.GetAddress(), SqlQuery::SelectTasks(3));
 	if (err < 0) {
 		db->Unlock();
 		return err;
@@ -1755,13 +1756,13 @@ int EventRequest::GetTaskByMessageId(SqliteDatabase *db, TaskRecord *task, int a
 		task->type = col3->value;
 		task->process = col4->value;
 		task->params[0] = srcFolderId.Get() ? new StringBase(srcFolderId.Get()) : new StringBase("0", -1);
-		task->params[1] = srcFolderPath.Get() ? new StringBase(srcFolderPath.Get()) : new StringBase("0", -1);
-		task->params[2] = srcFolderUid.Get() ? new StringBase(srcFolderUid.Get()) : new StringBase("0", -1);
+		task->params[1] = srcFolderPath.Get() ? new StringBase(srcFolderPath.Get()) : new StringBase("", -1);
+		task->params[2] = srcFolderUid.Get() ? new StringBase(srcFolderUid.Get()) : new StringBase("", -1);
 		task->params[3] = dstFolderId.Get() ? new StringBase(dstFolderId.Get()) : new StringBase("0", -1);
-		task->params[4] = dstFolderPath.Get() ? new StringBase(dstFolderPath.Get()) : new StringBase("0", -1);
-		task->params[5] = dstFolderUid.Get() ? new StringBase(dstFolderUid.Get()) : new StringBase("0", -1);
+		task->params[4] = dstFolderPath.Get() ? new StringBase(dstFolderPath.Get()) : new StringBase("", -1);
+		task->params[5] = dstFolderUid.Get() ? new StringBase(dstFolderUid.Get()) : new StringBase("", -1);
 		task->params[6] = msgIdCol.Get() ? new StringBase(msgIdCol.Get()) : new StringBase("0", -1);
-		task->params[7] = msgUidCol.Get() ? new StringBase(msgUidCol.Get()) : new StringBase("0", -1);
+		task->params[7] = msgUidCol.Get() ? new StringBase(msgUidCol.Get()) : new StringBase("", -1);
 		task->params[8] = oldFlagsCol.Get() ? new StringBase(oldFlagsCol.Get()) : new StringBase("0", -1);
 		task->params[9] = newFlagsCol.Get() ? new StringBase(newFlagsCol.Get()) : new StringBase("0", -1);
 	}

@@ -6,6 +6,7 @@
 #include "ResponseBufferStream.h"
 #include "StringBase.h"
 #include "../IbisMailEngine/PRXMain.h"
+#include "../Protocol/MailReceiveManager.h"
 extern "C" {
 #include <libkernel/libkernel.h>
 }
@@ -137,4 +138,16 @@ void EngineEnvironment::Finalize()
 		delete m_swVersion;
 		m_swVersion = NULL;
 	}
+}
+
+ImapSelectResult *EngineEnvironment::SelectImapFolder(int accountId, const char *folderPath,
+						      int *outError)
+{
+	IbisScopedLock recvLock(m_receiveProtocolMutex);
+	if (m_receiveManager != NULL) {
+		*outError = 0;
+		return m_receiveManager->SelectImapFolder(accountId, folderPath, outError);
+	}
+	*outError = static_cast<int>(0x80106A1Du);
+	return NULL;
 }

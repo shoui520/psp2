@@ -223,7 +223,7 @@ int RequestMoreMessageList::ReceiveImapMore(SqliteDatabase *db, EmailFolder *fol
 	}
 
 	int ret = 0;
-	const char *folderPath = folder->folderPath ? folder->folderPath->GetString() : NULL;
+	const char *folderPath = folder->GetFolderPath();
 	IbisAutoPtr<ImapStatusResult> statusRes(
 		g_env.m_receiveManager->GetImapFolderStatus(m_accountId, folderPath, "UIDVALIDITY", &ret));
 	if (ret != 0) {
@@ -241,7 +241,7 @@ int RequestMoreMessageList::ReceiveImapMore(SqliteDatabase *db, EmailFolder *fol
 					    REQUEST_SOURCE, 526);
 		return ret;
 	}
-	const char *localUidValidity = folder->folderUid ? folder->folderUid->GetString() : NULL;
+	const char *localUidValidity = folder->GetFolderUid();
 	if (email_strcasecmp(statusRes->uidValidity->GetString(), localUidValidity) != 0) {
 		if (m_listener != NULL)
 			m_listener->OnError(m_eventRequest, m_eventRequest->GetEventId(),

@@ -14,11 +14,13 @@ static inline bool IsAtext(int ch)
 
 static inline int AdvanceChar(const StringBase *input, int &pos, int &cur)
 {
-	++pos;
-	if (input != NULL && pos < input->GetLength()) {
-		cur = (unsigned char)input->CharAt(pos);
+	int nextPos = pos + 1;
+	pos = nextPos;
+	if (input != NULL && nextPos < input->GetLength()) {
+		cur = (unsigned char)input->CharAt(nextPos);
 	} else {
-		pos = input->GetLength();
+		if (input != NULL)
+			pos = input->GetLength();
 		cur = -1;
 	}
 	return cur;

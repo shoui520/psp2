@@ -37,3 +37,13 @@ EmailFolder::~EmailFolder()
 		decodedPath = NULL;
 	}
 }
+
+const char *EmailFolder::GetFolderUid() const
+{
+	return folderUid ? folderUid->GetString() : NULL;
+}
+
+const char *EmailFolder::GetFolderPath() const
+{
+	return folderPath ? folderPath->GetString() : NULL;
+}

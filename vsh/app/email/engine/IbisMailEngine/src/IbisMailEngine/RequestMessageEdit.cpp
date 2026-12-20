@@ -499,8 +499,8 @@ int RequestMessageEdit::InsertMessageList(SqliteDatabase *db, int mode)
 		return err;
 	}
 	m_sentDate->Clear();
-	StringBase *nowDate = GetCurrentDateString();
-	m_sentDate->Append(nowDate);
+	IbisAutoPtr<StringBase> nowDate(GetCurrentDateString());
+	m_sentDate->Append(nowDate.Get());
 	m_receiveDate->Clear();
 	m_receiveDate->Append(m_sentDate);
 
@@ -537,8 +537,9 @@ int RequestMessageEdit::InsertMessageList(SqliteDatabase *db, int mode)
 	m_msgId = stmt->GetLastInsertRowId();
 	stmt->Close();
 	db->Unlock();
-	delete nowDate;
-	return upd < 0 ? upd : 0;
+	if (upd < 0)
+		return upd;
+	return 0;
 }
 
 int RequestMessageEdit::GenerateMessageIdHeader()
