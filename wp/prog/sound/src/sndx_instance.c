@@ -2412,3 +2412,29 @@ int sceSndxInstanceSetMidiCcCallbackRange(int handle, unsigned int start, unsign
 			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
 	return ret;
 }
+
+/* 0x8108f9f0 */
+int sceSndxInstanceSetCategoryFlags(int handle, unsigned int flags)
+{
+	struct {
+		int handle;
+		unsigned int flags;
+	} args;
+	int ret;
+
+	args.handle = handle;
+	args.flags = flags;
+	ret = sndxEnterApi();
+	if (ret == 0) {
+		unsigned int cmdArgs[1];
+		cmdArgs[0] = flags;
+		ret = sndxInstanceCommand(args.handle, 31, (const float *)cmdArgs, 1,
+					  "SetCategoryFlags");
+		if (sndxLeaveApi() != 0)
+			ret = -3;
+	}
+	if ((g_sndxApiFlags & 8u) != 0 || g_sndxLogState != 0)
+		wpSndxLog(0, "sceSndxInstanceSetCategoryFlags", "H X",
+			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
+	return ret;
+}

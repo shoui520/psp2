@@ -21,7 +21,8 @@ extern void sndxSystemRebindAlias(int handle);
 extern int sndxSystemGetUpdateThreadId(void);
 extern int sndxSystemUpdateInternal(float deltaTime);
 extern int sndxSystemReleaseRandomByOwner(uint32_t owner);
-extern int sndxResourceValidateHeader(const void *data);
+extern __attribute__((noinline))
+int sndxResourceValidateHeader(const void *data);
 extern int sndxResourceParseSections(SndxResource *res, const void *data);
 extern int sndxResourceRegisterActive(SndxResource *res);
 extern unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount);
@@ -953,6 +954,7 @@ static const SxdSectionHeader *sndxFindSxdChunk(const uint8_t *data, uint32_t ma
 	return NULL;
 }
 
+__attribute__((noinline))
 int sndxResourceValidateHeader(const void *data)
 {
 	int err;
@@ -1664,7 +1666,81 @@ int sndxResourceGetRefCount(int handle)
 	return ret;
 }
 
-extern void sndxResourceParseHeaderInfo(const void *base, void *outInfo);
+typedef struct SxdChunkHdr {
+	uint32_t m_tag;
+	uint32_t m_size;
+} SxdChunkHdr;
+
+typedef struct SxdReqdChunk {
+	uint32_t m_flags;
+	uint32_t m_count;
+} SxdReqdChunk;
+
+typedef struct SxdBsfxChunk {
+	uint32_t m_flags;
+	uint32_t m_dataSize;
+	uint32_t m_meta[3];
+	uint32_t m_bankCount;
+} SxdBsfxChunk;
+
+/* 0x81098c66 */
+int sndxResourceParseHeaderInfo(const void *base, void *outInfo)
+{
+	const uint8_t *bytes = (const uint8_t *)base;
+	const uint32_t *hdr = (const uint32_t *)base;
+	uint32_t *out = (uint32_t *)outInfo;
+	uint32_t fileSize;
+	uint32_t off;
+	int ret;
+
+	ret = sndxResourceValidateHeader(base);
+	if (ret < 0)
+		return ret;
+
+	if (out != NULL) {
+		out[0] = (uint32_t)(uintptr_t)(bytes + 0x20);
+		out[1] = hdr[2];
+		out[2] = hdr[3];
+	}
+
+	fileSize = hdr[2];
+	off = 0x60u;
+	while (off < fileSize) {
+		const SxdChunkHdr *chunk = (const SxdChunkHdr *)(bytes + off);
+		uint32_t dataOff = off + sizeof(SxdChunkHdr);
+		if (chunk->m_tag == 0x44514552u) {
+			const SxdReqdChunk *reqd = (const SxdReqdChunk *)(bytes + dataOff);
+			if (out != NULL)
+				out[3] = reqd->m_count;
+			break;
+		}
+		off = dataOff + chunk->m_size;
+	}
+	if (off >= fileSize && out != NULL)
+		out[3] = 0u;
+
+	fileSize = hdr[2];
+	off = 0x60u;
+	while (off < fileSize) {
+		const SxdChunkHdr *chunk = (const SxdChunkHdr *)(bytes + off);
+		uint32_t dataOff = off + sizeof(SxdChunkHdr);
+		if (chunk->m_tag == 0x58465342u) {
+			const SxdBsfxChunk *bsfx = (const SxdBsfxChunk *)(bytes + dataOff);
+			if (out != NULL) {
+				out[4] = bsfx->m_bankCount;
+				out[5] = bsfx->m_dataSize;
+			}
+			break;
+		}
+		off = dataOff + chunk->m_size;
+	}
+	if (off >= fileSize && out != NULL) {
+		out[4] = 0u;
+		out[5] = 0u;
+	}
+
+	return 0;
+}
 
 typedef struct SndxResourceHandleSlot {
 	uint32_t m_slotHeader[2];

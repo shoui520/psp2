@@ -37,9 +37,10 @@ int sceSndxInstancePlay(int resId, int loop, int delay);
 int sceSndxInstanceSetVolume(int handle, float volume);
 int sceSndxInstanceSetPitch(int handle, float pitch);
 int sceSndxInstanceSetSpeed(int handle, float speed);
-int sceSndxInstanceSetVolumeGroup(int handle, int group);
+int sceSndxInstanceSetCategoryFlags(int handle, unsigned int flags);
 int sceSndxBuilderGetSndxNeededMemorySize(const void *desc, unsigned int *outSize, void *outInfo);
-int sceSndxBuildPackSndxd(const void *desc, void *outBuf, unsigned int bufSize, int flag);
+int sceSndxBuildPackSndxd(const void *desc, void *outBuf, unsigned int bufSize,
+			  void *bodyBuf, unsigned int bodySize);
 void wpCharaMotionControlSetVolume(int channel, float vol);
 }
 
@@ -256,7 +257,7 @@ int CBoundWaveSeq::setVoiceSlot(unsigned int slot)
 		int handle = g_charaSndSysStorage.playByName(s_boundWaveBgmNames[slot], 4);
 		m_bgmHandle = handle;
 		if (handle >= 0)
-			sceSndxInstanceSetVolumeGroup(handle, 4);
+			sceSndxInstanceSetCategoryFlags(handle, 4u);
 	} else {
 		m_bgmHandle = -1;
 	}
@@ -1069,7 +1070,7 @@ __attribute__((noinline)) void wpCharaUpdateVoicePhysics(
 			int handle = sceSndxInstancePlay(res->m_resId, 0, 0);
 			voice->m_playHandle = handle;
 			if (handle >= 0) {
-				sceSndxInstanceSetVolumeGroup(handle, 2);
+				sceSndxInstanceSetCategoryFlags(handle, 2u);
 				sceSndxInstanceSetVolume(voice->m_playHandle, 1.0f);
 				sceSndxInstanceSetPitch(voice->m_playHandle, 1.0f);
 				sceSndxInstanceSetSpeed(voice->m_playHandle, 4.0f);
@@ -1218,7 +1219,7 @@ __attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
 		__builtin_trap();
 	}
 	sample->m_sndxBuf = malloc(sample->m_sndxSize);
-	err = sceSndxBuildPackSndxd(&bank, sample->m_sndxBuf, sample->m_sndxSize, 0);
+	err = sceSndxBuildPackSndxd(&bank, sample->m_sndxBuf, sample->m_sndxSize, NULL, 0u);
 	if (err < 0) {
 		printf("Error: sceSndxBuildPackSndxd() -> %x\n", err);
 		__builtin_trap();
