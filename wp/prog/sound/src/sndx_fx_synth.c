@@ -10,11 +10,88 @@ extern void *sndxSasArenaAllocAligned(void *ctx, unsigned int size,
 extern void *sndxSasQueryAlloc(void *ctx, unsigned int size, unsigned int zero);
 extern int sndxSasParseGetInt(void *query, const char *name, int defVal, int *out);
 extern int sndxSasQueryRegister(void *ctx, void *obj, unsigned int id);
-extern void sndxSynthRackInit(void *ctx, void *params, void *obj, int count);
-extern void sndxReverbInputInit(void *ctx, void *params, void *obj, int flags);
-extern void sndxReverbDelayInit(void *ctx, void *params, void *obj, int flags);
 extern void sndxSasSetStage(void *stage, void *params);
-extern void sndxSynthTermSub(void *sub, int mode, int flags);
+extern int sndxSynthTermSub(void *sub, int *outMem, int *outSize);
+extern float sndxCalcDbToLinear(float db, float minDb);
+extern float sndxCalcLogFast(float x);
+extern void sndxEqProcess(void);
+extern void sndxGainProcess(void);
+extern void sndxCompProcess(void);
+extern void sndxDelayProcess(void);
+extern void sndxChorusProcess(void);
+extern void sndxDistProcess(void);
+extern void sndxDecimProcess(void);
+
+typedef struct SndxFxSendParam {
+	uint8_t m_enabled;
+	uint8_t m_align[3];
+	float m_levelDb;
+} SndxFxSendParam;
+
+typedef struct SndxFxCommonCtrl {
+	void *m_owner;
+	unsigned int m_portId;
+	uint8_t m_bypass;
+	uint8_t m_align[2];
+	uint8_t m_numSends;
+	unsigned int m_sendMask;
+	SndxFxSendParam *m_sends;
+} SndxFxCommonCtrl;
+
+typedef struct SndxFxCommonParamObj {
+	uint8_t m_bypass;
+	uint8_t m_numSends;
+	uint16_t m_sendMask;
+	uint8_t *m_sendEnabled;
+	int16_t *m_sendGainQ12;
+	uint16_t m_enabledRelOff;
+	uint16_t m_gainRelOff;
+} SndxFxCommonParamObj;
+
+typedef struct SndxFxCommonDspObj {
+	uint8_t m_flags;
+	uint8_t m_align[3];
+	int16_t *m_sendLevels;
+	uint16_t m_levelsRelOff;
+	uint16_t m_tailAlign;
+} SndxFxCommonDspObj;
+
+typedef struct SndxAt9InitParam {
+	unsigned int m_size;
+	unsigned int m_totalCh;
+} SndxAt9InitParam;
+
+typedef struct SndxAt9DecoderCtrl {
+	unsigned int m_size;
+	uint32_t m_reservedA[7];
+	unsigned int m_bsiSize;
+	void *m_bsiPtr;
+	unsigned int m_infoSize;
+	uint32_t m_reservedB[7];
+	uint8_t m_stateFlag;
+	uint8_t m_created;
+	uint8_t m_align[2];
+	uint32_t m_reservedC[2];
+	void *m_workBuf;
+	uint32_t m_tail;
+} SndxAt9DecoderCtrl;
+
+typedef struct SndxAt9Context {
+	unsigned int m_baseAddr;
+	unsigned int m_totalSize;
+	SndxAt9DecoderCtrl *m_ctrls;
+	unsigned int m_numCh;
+} SndxAt9Context;
+
+extern int sceAudiodecInitLibrary(unsigned int codecType, const SndxAt9InitParam *param);
+extern int sceAudiodecDeleteDecoder(SndxAt9DecoderCtrl *ctrl);
+extern int sceAudiodecTermLibrary(unsigned int codecType);
+
+int sndxFxCommonInit(void *ctx, void *params, void *state, int offset);
+int sndxFxParamObjInit(void *ctx, void *params, void *obj, int offset);
+int sndxFxDspObjInit(void *ctx, void *params, void *obj, int offset);
+int sndxFxCommonReset(void *ctrlPtr, void *paramPtr, void *dspPtr);
+int sndxFxCommonPrepare(void *ctrlPtr, void *paramPtr);
 
 static inline void sndxBitLockU32(unsigned int *lockPtr, unsigned int mask)
 {
@@ -533,7 +610,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 		numSamples = 0xFFFF;
 	unsigned int bufBytes = (unsigned int)numSamples * 2u;
 	SndxReverbState *rev = (SndxReverbState *)sndxSasArenaAllocAligned(ctx, 420u, 16u, 1u);
-	sndxSynthRackInit(ctx, params, rev, 104);
+	sndxFxCommonInit(ctx, params, rev, 104);
 	if (rev != NULL) {
 		rev->m_inPort.m_owner = rev;
 		rev->m_inPort.m_portId = 0x10000u;
@@ -547,7 +624,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 		rev->m_initSlotCb = (void *)sndxReverbNoop;
 	}
 	void *inputObj = sndxSasQueryAlloc(ctx, 116u, 1u);
-	sndxReverbInputInit(ctx, params, inputObj, 0);
+	sndxFxParamObjInit(ctx, params, inputObj, 0);
 	if (rev != NULL) {
 		rev->m_inputObj = inputObj;
 		rev->m_inputSlotId = 0u;
@@ -556,7 +633,7 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 	}
 	SndxReverbDelayObj *delayObj = (SndxReverbDelayObj *)sndxSasQueryAlloc(ctx, 148u, 1u);
 	void *delayBuf = sndxSasArenaAllocAligned(ctx, bufBytes, 16u, 1u);
-	sndxReverbDelayInit(ctx, params, delayObj, 0);
+	sndxFxDspObjInit(ctx, params, delayObj, 0);
 	if (rev != NULL) {
 		delayObj->m_buffer = delayBuf;
 		delayObj->m_numSamples = (unsigned int)numSamples;
@@ -571,16 +648,13 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 	return 0;
 }
 
-extern void sndxFxCommonInit(void *state, void *params, void *ctrl, int offset);
-extern void sndxFxCommonReset(void *ctrl, void *paramObj, void *dspObj);
-extern void sndxFxCommonPrepare(void *ctrl, void *dspObj);
-extern void sndxFxParamObjInit(void *ctx, void *params, void *obj, int flags);
-extern void sndxFxDspObjInit(void *ctx, void *params, void *obj, int flags);
-extern float sndxCalcDbToLinear(float db, float minDb);
-extern float sndxCalcLogFast(float x);
 extern void sndxEqProcess(void);
 extern void sndxGainProcess(void);
 extern void sndxCompProcess(void);
+extern void sndxDelayProcess(void);
+extern void sndxChorusProcess(void);
+extern void sndxDistProcess(void);
+extern void sndxDecimProcess(void);
 
 static inline void sndxMaskLockAllU32(unsigned int *lockPtr)
 {
@@ -1165,5 +1239,1113 @@ int sndxCompCreate(void *ctx, void *params, SndxCompState **outState)
 	}
 	if (outState != NULL)
 		*outState = comp;
+	return 0;
+}
+
+/* Delay rack plugin (0x810ae5d8..0x810aee50) */
+static const float g_sndxDelayTimeScale[3] = { 0.001f, 0.0005f, 0.00025f };
+
+typedef struct SndxDelayTap {
+	float m_delayMs;
+	float m_gainPct;
+} SndxDelayTap;
+
+typedef struct SndxDelayTapParam {
+	unsigned int m_delaySamples;
+	int16_t m_gainQ12;
+	int16_t m_align;
+} SndxDelayTapParam;
+
+typedef struct SndxDelayParamObj {
+	uint32_t m_header[4];
+	int16_t m_dryGainQ12;
+	int16_t m_wetGainQ12;
+	int16_t m_feedbackQ12;
+	uint16_t m_align;
+	uint8_t m_mode;
+	uint8_t m_numTaps;
+	int16_t m_normGainQ12;
+	SndxDelayTapParam *m_taps;
+	uint16_t m_tapsRelOff;
+	uint16_t m_tailAlign;
+} SndxDelayParamObj;
+
+typedef struct SndxDelayDspObj {
+	uint32_t m_header[4];
+	unsigned int m_numBufferSamples;
+	void *m_buffer;
+	void *m_work;
+	uint16_t m_bufferRelOff;
+	uint16_t m_workRelOff;
+} SndxDelayDspObj;
+
+typedef struct SndxDelayState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	unsigned int m_numChannels;
+	unsigned int m_numBufferSamples;
+	unsigned int m_bufferBytes;
+	uint32_t m_ctrl[5];
+	void *m_inOwner;
+	unsigned int m_inPortId;
+	float m_dryDb;
+	float m_wetDb;
+	void *m_outOwner;
+	unsigned int m_outPortId;
+	uint8_t m_mode;
+	uint8_t m_modeAlign[2];
+	uint8_t m_numTaps;
+	SndxDelayTap *m_taps;
+	float m_feedbackPct;
+	SndxDelayParamObj *m_paramObj;
+	SndxDelayDspObj *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxDelayState;
+
+static inline int16_t sndxFxFloatToQ12(float value)
+{
+	float scaled = value * 4096.0f;
+	if (scaled < -2147483648.0f)
+		scaled = -2147483648.0f;
+	else if (scaled > 2147483648.0f)
+		scaled = 2147483648.0f;
+	return (int16_t)(int)scaled;
+}
+
+static inline int16_t sndxFxDbToQ12Clamped(float db, float minDb, float maxDb)
+{
+	if (db < minDb)
+		db = minDb;
+	else if (db > maxDb)
+		db = maxDb;
+	return sndxFxFloatToQ12(sndxCalcDbToLinear(db, minDb));
+}
+
+static inline int16_t sndxFxPctToQ12(float pct)
+{
+	if (pct < 0.0f)
+		pct = 0.0f;
+	else if (pct > 100.0f)
+		pct = 100.0f;
+	float norm = (pct == 100.0f) ? 1.0f : (pct * 0.01f);
+	return sndxFxFloatToQ12(norm);
+}
+
+/* 0x810ae7c8 */
+int sndxDelayNoop(void)
+{
+	return 0;
+}
+
+/* 0x810ae7cc */
+int sndxDelayReset(SndxDelayState *delay)
+{
+	sndxFxCommonReset(delay->m_ctrl, delay->m_paramObj, delay->m_dspObj);
+	delay->m_dryDb = 0.0f;
+	delay->m_mode = 0u;
+	delay->m_wetDb = 0.0f;
+	void *buffer = delay->m_dspObj->m_buffer;
+	for (unsigned int i = 0; i < delay->m_numTaps; ++i) {
+		if (i == 0u) {
+			delay->m_taps[i].m_delayMs = 500.0f;
+			delay->m_taps[i].m_gainPct = 50.0f;
+		} else {
+			delay->m_taps[i].m_delayMs = 0.0f;
+			delay->m_taps[i].m_gainPct = 0.0f;
+		}
+	}
+	delay->m_feedbackPct = 50.0f;
+	sndxSasZeroMem(buffer, delay->m_bufferBytes);
+	delay->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810ae854 */
+int sndxDelayParamLock(SndxDelayState *delay, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		*outPtr = &delay->m_ctrl[2];
+		mask = 1u;
+	} else if (kind != 0u) {
+		*outPtr = &delay->m_mode;
+		mask = 4u;
+	} else {
+		*outPtr = &delay->m_dryDb;
+		mask = 2u;
+	}
+	sndxBitLockU32(&delay->m_lock, mask);
+	return 0;
+}
+
+/* 0x810ae934 */
+int sndxDelayParamCommit(SndxDelayState *delay, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		mask = 1u;
+	} else if (kind != 0u) {
+		mask = 4u;
+	} else {
+		mask = 2u;
+	}
+	sndxBitOrU32(&delay->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&delay->m_lock, mask);
+}
+
+/* 0x810ae9ea */
+int sndxDelayPrepare(SndxDelayState *delay)
+{
+	SndxDelayParamObj *paramObj = delay->m_paramObj;
+	if (delay->m_dirty != 0u) {
+		sndxMaskLockAllU32(&delay->m_lock);
+		unsigned int dirty = delay->m_dirty;
+		sndxAtomicTakeZeroU32(&delay->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(delay->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			paramObj->m_dryGainQ12 = sndxFxDbToQ12Clamped(delay->m_dryDb, -96.0f, 0.0f);
+			paramObj->m_wetGainQ12 = sndxFxDbToQ12Clamped(delay->m_wetDb, -96.0f, 0.0f);
+		}
+		if ((dirty & 4u) != 0u) {
+			uint8_t mode = delay->m_mode;
+			if (mode >= 2u)
+				mode = 2u;
+			paramObj->m_mode = mode;
+			int absSum = 0;
+			if (delay->m_numTaps != 0u) {
+				float scale = g_sndxDelayTimeScale[mode];
+				for (unsigned int i = 0; i < delay->m_numTaps; ++i) {
+					unsigned int maxSamples = delay->m_numBufferSamples;
+					unsigned int tapSamples = (unsigned int)(
+						(delay->m_taps[i].m_delayMs * (float)maxSamples) * scale);
+					if (tapSamples < maxSamples)
+						maxSamples = tapSamples;
+					paramObj->m_taps[i].m_delaySamples = maxSamples;
+
+					float gainPct = delay->m_taps[i].m_gainPct;
+					if (gainPct < -100.0f)
+						gainPct = -100.0f;
+					else if (gainPct > 100.0f)
+						gainPct = 100.0f;
+					float norm = (gainPct == 100.0f) ? 1.0f : (gainPct * 0.01f);
+					int16_t gainQ12 = sndxFxFloatToQ12(norm);
+					paramObj->m_taps[i].m_gainQ12 = gainQ12;
+					int mag = gainQ12;
+					if (mag < 0)
+						mag = -mag;
+					absSum += mag;
+				}
+			}
+			int normGain = 4096;
+			if (absSum != 0)
+				normGain = (int)(0x1000000u / (unsigned int)absSum);
+			if (normGain < -32768)
+				normGain = -32768;
+			else if (normGain > 32767)
+				normGain = 32767;
+			paramObj->m_normGainQ12 = (int16_t)normGain;
+			paramObj->m_feedbackQ12 = sndxFxPctToQ12(delay->m_feedbackPct);
+		}
+		sndxMaskUnlockAllU32(&delay->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810aee3a */
+int sndxDelayBeginFrame(SndxDelayState *delay, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &delay->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810aee4a */
+int sndxDelayEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810ae5d8 */
+int sndxDelayCreate(void *ctx, void *params, SndxDelayState **outState)
+{
+	int numChannels = 0;
+	int numBufferSamples = 0;
+	int numTaps = 0;
+	sndxSasParseGetInt(params, "numChannels", 2, &numChannels);
+	if ((unsigned int)numChannels < 1u)
+		numChannels = 1;
+	else if ((unsigned int)numChannels > 8u)
+		numChannels = 8;
+
+	sndxSasParseGetInt(params, "numBufferSamples", 48000, &numBufferSamples);
+	if ((unsigned int)numBufferSamples < 4096u)
+		numBufferSamples = 4096;
+	else if ((unsigned int)numBufferSamples > 2880000u)
+		numBufferSamples = 2880000;
+	unsigned int bufferBytes = (unsigned int)numChannels * ((unsigned int)numBufferSamples * 2u);
+
+	sndxSasParseGetInt(params, "numTaps", 4, &numTaps);
+	if ((unsigned int)numTaps < 1u)
+		numTaps = 1;
+	else if ((unsigned int)numTaps > 8u)
+		numTaps = 8;
+
+	SndxDelayState *delay = (SndxDelayState *)sndxSasArenaAllocAligned(ctx, 280u, 16u, 1u);
+	if (delay != NULL) {
+		delay->m_numChannels = (unsigned int)numChannels;
+		delay->m_numBufferSamples = (unsigned int)numBufferSamples;
+		delay->m_bufferBytes = bufferBytes;
+		delay->m_stageSlotId = 0u;
+		delay->m_processCb = (void *)sndxDelayProcess;
+		delay->m_version = 2u;
+	}
+	SndxDelayTap *taps = (SndxDelayTap *)sndxSasQueryAlloc(ctx, (unsigned int)numTaps * 8u, 1u);
+	sndxFxCommonInit(ctx, params, delay, 108);
+	if (delay != NULL) {
+		delay->m_inOwner = delay;
+		delay->m_inPortId = 0u;
+		delay->m_outOwner = delay;
+		delay->m_outPortId = 0x10000u;
+		delay->m_numTaps = (uint8_t)numTaps;
+		delay->m_taps = taps;
+	}
+	SndxDelayParamObj *paramObj = (SndxDelayParamObj *)sndxSasQueryAlloc(ctx, 36u, 1u);
+	SndxDelayTapParam *tapParams = (SndxDelayTapParam *)sndxSasQueryAlloc(
+		ctx, (unsigned int)numTaps * 8u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (delay != NULL) {
+		paramObj->m_numTaps = (uint8_t)numTaps;
+		paramObj->m_taps = tapParams;
+		paramObj->m_tapsRelOff = (uint16_t)(
+			(uintptr_t)tapParams - (uintptr_t)&paramObj->m_tapsRelOff);
+		delay->m_paramObj = paramObj;
+		delay->m_paramSlotId = 0u;
+		delay->m_paramSlotObj = paramObj;
+		delay->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	SndxDelayDspObj *dspObj = (SndxDelayDspObj *)sndxSasQueryAlloc(ctx, 32u, 1u);
+	void *buffer = sndxSasArenaAllocAligned(ctx, bufferBytes, 16u, 1u);
+	void *work = sndxSasArenaAllocAligned(ctx, (unsigned int)numChannels * 6u, 16u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (delay != NULL) {
+		dspObj->m_numBufferSamples = (unsigned int)numBufferSamples;
+		dspObj->m_buffer = buffer;
+		dspObj->m_work = work;
+		dspObj->m_bufferRelOff = (uint16_t)(
+			(uintptr_t)buffer - (uintptr_t)&dspObj->m_bufferRelOff);
+		dspObj->m_workRelOff = (uint16_t)(
+			(uintptr_t)work - (uintptr_t)&dspObj->m_workRelOff);
+		delay->m_dspObj = dspObj;
+		delay->m_dspSlotId = 2u;
+		delay->m_dspSlotObj = dspObj;
+		delay->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = delay;
+	return 0;
+}
+
+/* Chorus / Modulation rack plugin (0x810af610..0x810afdbc) */
+typedef struct SndxChorusParamObj {
+	uint32_t m_header[4];
+	int16_t m_dryGainQ12;
+	int16_t m_wetGainQ12;
+	unsigned int m_lfoInc;
+	int16_t m_depthQ12;
+	int16_t m_feedbackQ12;
+	uint16_t m_delaySamples;
+	uint8_t m_voices;
+	uint8_t m_tailAlign;
+} SndxChorusParamObj;
+
+typedef struct SndxChorusDspObj {
+	uint32_t m_header[4];
+	uint32_t m_reserved;
+	void *m_buffer;
+	uint16_t m_bufferRelOff;
+	uint16_t m_tailAlign;
+} SndxChorusDspObj;
+
+typedef struct SndxChorusState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	unsigned int m_numChannels;
+	unsigned int m_bufferBytes;
+	uint32_t m_ctrl[5];
+	void *m_inOwner;
+	unsigned int m_inPortId;
+	float m_dryDb;
+	float m_wetDb;
+	void *m_outOwner;
+	unsigned int m_outPortId;
+	float m_delayMs;
+	float m_rateHz;
+	float m_depthPct;
+	float m_feedbackPct;
+	unsigned int m_voices;
+	SndxChorusParamObj *m_paramObj;
+	SndxChorusDspObj *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxChorusState;
+
+/* 0x810af73a */
+int sndxChorusNoop(void)
+{
+	return 0;
+}
+
+/* 0x810af73e */
+int sndxChorusReset(SndxChorusState *chorus)
+{
+	sndxFxCommonReset(chorus->m_ctrl, chorus->m_paramObj, chorus->m_dspObj);
+	chorus->m_dryDb = 0.0f;
+	chorus->m_wetDb = 0.0f;
+	chorus->m_delayMs = 1.0f;
+	chorus->m_rateHz = 1.0f;
+	chorus->m_depthPct = 10.0f;
+	chorus->m_feedbackPct = 0.0f;
+	chorus->m_voices = 1u;
+	sndxSasZeroMem(chorus->m_dspObj->m_buffer, chorus->m_bufferBytes);
+	chorus->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810af792 */
+int sndxChorusParamLock(SndxChorusState *chorus, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		*outPtr = &chorus->m_ctrl[2];
+		mask = 1u;
+	} else if (kind != 0u) {
+		*outPtr = &chorus->m_delayMs;
+		mask = 4u;
+	} else {
+		*outPtr = &chorus->m_dryDb;
+		mask = 2u;
+	}
+	sndxBitLockU32(&chorus->m_lock, mask);
+	return 0;
+}
+
+/* 0x810af872 */
+int sndxChorusParamCommit(SndxChorusState *chorus, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		mask = 1u;
+	} else if (kind != 0u) {
+		mask = 4u;
+	} else {
+		mask = 2u;
+	}
+	sndxBitOrU32(&chorus->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&chorus->m_lock, mask);
+}
+
+/* 0x810af928 */
+int sndxChorusPrepare(SndxChorusState *chorus, const unsigned int *sampleRatePtr)
+{
+	SndxChorusParamObj *paramObj = chorus->m_paramObj;
+	if (chorus->m_dirty != 0u) {
+		sndxMaskLockAllU32(&chorus->m_lock);
+		unsigned int dirty = chorus->m_dirty;
+		sndxAtomicTakeZeroU32(&chorus->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(chorus->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			paramObj->m_dryGainQ12 = sndxFxDbToQ12Clamped(chorus->m_dryDb, -96.0f, 0.0f);
+			paramObj->m_wetGainQ12 = sndxFxDbToQ12Clamped(chorus->m_wetDb, -96.0f, 0.0f);
+		}
+		if ((dirty & 4u) != 0u) {
+			unsigned int voices = chorus->m_voices;
+			if (voices < 1u)
+				voices = 1u;
+			else if (voices > 4u)
+				voices = 4u;
+
+			float rateHz = chorus->m_rateHz;
+			if (rateHz < 0.001f)
+				rateHz = 0.001f;
+			else if (rateHz > 20.0f)
+				rateHz = 20.0f;
+			float sampleRate = (float)(*sampleRatePtr);
+			paramObj->m_lfoInc = (unsigned int)((rateHz * 4294967296.0f) / sampleRate);
+			paramObj->m_depthQ12 = sndxFxPctToQ12(chorus->m_depthPct);
+			paramObj->m_feedbackQ12 = sndxFxPctToQ12(chorus->m_feedbackPct);
+
+			float delayMs = chorus->m_delayMs;
+			if (delayMs < 0.1f)
+				delayMs = 0.1f;
+			else if (delayMs > 40.0f)
+				delayMs = 40.0f;
+			paramObj->m_delaySamples = (uint16_t)(unsigned int)((delayMs * 0.001f) * sampleRate);
+			if (paramObj->m_voices != (uint8_t)voices) {
+				sndxSasZeroMem(chorus->m_dspObj->m_buffer, chorus->m_bufferBytes);
+				paramObj->m_voices = (uint8_t)voices;
+			}
+		}
+		sndxMaskUnlockAllU32(&chorus->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810afda6 */
+int sndxChorusBeginFrame(SndxChorusState *chorus, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &chorus->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810afdb6 */
+int sndxChorusEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810af610 */
+int sndxChorusCreate(void *ctx, void *params, SndxChorusState **outState)
+{
+	int numChannels = 0;
+	sndxSasParseGetInt(params, "numChannels", 2, &numChannels);
+	if ((unsigned int)numChannels < 1u)
+		numChannels = 1;
+	else if ((unsigned int)numChannels > 8u)
+		numChannels = 8;
+
+	SndxChorusState *chorus = (SndxChorusState *)sndxSasArenaAllocAligned(ctx, 284u, 16u, 1u);
+	unsigned int bufferBytes = (unsigned int)numChannels << 15;
+	if (chorus != NULL) {
+		chorus->m_numChannels = (unsigned int)numChannels;
+		chorus->m_bufferBytes = bufferBytes;
+		chorus->m_stageSlotId = 0u;
+		chorus->m_processCb = (void *)sndxChorusProcess;
+		chorus->m_version = 2u;
+	}
+	sndxFxCommonInit(ctx, params, chorus, 104);
+	if (chorus != NULL) {
+		chorus->m_inOwner = chorus;
+		chorus->m_inPortId = 0u;
+		chorus->m_outOwner = chorus;
+		chorus->m_outPortId = 0x10000u;
+	}
+	SndxChorusParamObj *paramObj = (SndxChorusParamObj *)sndxSasQueryAlloc(ctx, 32u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (chorus != NULL) {
+		chorus->m_paramObj = paramObj;
+		chorus->m_paramSlotId = 0u;
+		chorus->m_paramSlotObj = paramObj;
+		chorus->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	SndxChorusDspObj *dspObj = (SndxChorusDspObj *)sndxSasQueryAlloc(ctx, 28u, 1u);
+	void *buffer = sndxSasArenaAllocAligned(ctx, bufferBytes, 16u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (chorus != NULL) {
+		dspObj->m_buffer = buffer;
+		dspObj->m_bufferRelOff = (uint16_t)(
+			(uintptr_t)buffer - (uintptr_t)&dspObj->m_bufferRelOff);
+		chorus->m_dspObj = dspObj;
+		chorus->m_dspSlotId = 2u;
+		chorus->m_dspSlotObj = dspObj;
+		chorus->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = chorus;
+	return 0;
+}
+
+/* Distortion rack plugin (0x810b07f0..0x810b0cc0) */
+typedef struct SndxDistParamObj {
+	uint32_t m_header[4];
+	int16_t m_driveQ10;
+	int16_t m_outputQ10;
+} SndxDistParamObj;
+
+typedef struct SndxDistState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	uint32_t m_meta;
+	uint32_t m_ctrl[5];
+	void *m_inOwner;
+	unsigned int m_inPortId;
+	float m_driveDb;
+	float m_outputDb;
+	SndxDistParamObj *m_paramObj;
+	void *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxDistState;
+
+static inline int16_t sndxFxDbToQ10Clamped(float db, float minDb, float maxDb)
+{
+	if (db < minDb)
+		db = minDb;
+	else if (db > maxDb)
+		db = maxDb;
+	float scaled = sndxCalcDbToLinear(db, minDb) * 1024.0f;
+	if (scaled < -32768.0f)
+		scaled = -32768.0f;
+	else if (scaled > 32767.0f)
+		scaled = 32767.0f;
+	return (int16_t)(int)scaled;
+}
+
+/* 0x810b08b6 */
+int sndxDistNoop(void)
+{
+	return 0;
+}
+
+/* 0x810b08ba */
+int sndxDistReset(SndxDistState *dist)
+{
+	sndxFxCommonReset(dist->m_ctrl, dist->m_paramObj, dist->m_dspObj);
+	dist->m_driveDb = 0.0f;
+	dist->m_outputDb = 0.0f;
+	dist->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810b08e0 */
+int sndxDistParamLock(SndxDistState *dist, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u) {
+		*outPtr = &dist->m_driveDb;
+		mask = 2u;
+	} else if (kind == 0x8101u) {
+		*outPtr = &dist->m_ctrl[2];
+		mask = 1u;
+	} else {
+		return -4;
+	}
+	sndxBitLockU32(&dist->m_lock, mask);
+	return 0;
+}
+
+/* 0x810b099e */
+int sndxDistParamCommit(SndxDistState *dist, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u)
+		mask = 2u;
+	else if (kind == 0x8101u)
+		mask = 1u;
+	else
+		return -4;
+	sndxBitOrU32(&dist->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&dist->m_lock, mask);
+}
+
+/* 0x810b0a3e */
+int sndxDistPrepare(SndxDistState *dist)
+{
+	SndxDistParamObj *paramObj = dist->m_paramObj;
+	if (dist->m_dirty != 0u) {
+		sndxMaskLockAllU32(&dist->m_lock);
+		unsigned int dirty = dist->m_dirty;
+		sndxAtomicTakeZeroU32(&dist->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(dist->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			paramObj->m_driveQ10 = sndxFxDbToQ10Clamped(dist->m_driveDb, -96.0f, 30.0f);
+			paramObj->m_outputQ10 = sndxFxDbToQ10Clamped(dist->m_outputDb, -96.0f, 30.0f);
+		}
+		sndxMaskUnlockAllU32(&dist->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810b0caa */
+int sndxDistBeginFrame(SndxDistState *dist, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &dist->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810b0cba */
+int sndxDistEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810b07f0 */
+int sndxDistCreate(void *ctx, void *params, SndxDistState **outState)
+{
+	SndxDistState *dist = (SndxDistState *)sndxSasArenaAllocAligned(ctx, 252u, 16u, 1u);
+	if (dist != NULL) {
+		dist->m_stageSlotId = 0u;
+		dist->m_processCb = (void *)sndxDistProcess;
+		dist->m_version = 2u;
+	}
+	sndxFxCommonInit(ctx, params, dist, 100);
+	if (dist != NULL) {
+		dist->m_inOwner = dist;
+		dist->m_inPortId = 0u;
+	}
+	SndxDistParamObj *paramObj = (SndxDistParamObj *)sndxSasQueryAlloc(ctx, 20u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (dist != NULL) {
+		dist->m_paramObj = paramObj;
+		dist->m_paramSlotId = 0u;
+		dist->m_paramSlotObj = paramObj;
+		dist->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	void *dspObj = sndxSasQueryAlloc(ctx, 12u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (dist != NULL) {
+		dist->m_dspObj = dspObj;
+		dist->m_dspSlotId = 2u;
+		dist->m_dspSlotObj = dspObj;
+		dist->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = dist;
+	return 0;
+}
+
+/* Decimator / Lo-Fi rack plugin (0x810b0f54..0x810b1360) */
+typedef struct SndxDecimParamObj {
+	uint32_t m_header[4];
+	uint16_t m_bitDepth;
+	uint16_t m_sampleRate;
+} SndxDecimParamObj;
+
+typedef struct SndxDecimState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	uint32_t m_meta;
+	uint32_t m_ctrl[5];
+	void *m_inOwner;
+	unsigned int m_inPortId;
+	unsigned int m_bitDepth;
+	void *m_outOwner;
+	unsigned int m_outPortId;
+	unsigned int m_sampleRate;
+	SndxDecimParamObj *m_paramObj;
+	void *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxDecimState;
+
+/* 0x810b1028 */
+int sndxDecimNoop(void)
+{
+	return 0;
+}
+
+/* 0x810b102c */
+int sndxDecimReset(SndxDecimState *decim)
+{
+	sndxFxCommonReset(decim->m_ctrl, decim->m_paramObj, decim->m_dspObj);
+	decim->m_bitDepth = 4u;
+	decim->m_sampleRate = 12000u;
+	decim->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810b1058 */
+int sndxDecimParamLock(SndxDecimState *decim, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		*outPtr = &decim->m_ctrl[2];
+		mask = 1u;
+	} else if (kind != 0u) {
+		*outPtr = &decim->m_sampleRate;
+		mask = 4u;
+	} else {
+		*outPtr = &decim->m_bitDepth;
+		mask = 2u;
+	}
+	sndxBitLockU32(&decim->m_lock, mask);
+	return 0;
+}
+
+/* 0x810b1138 */
+int sndxDecimParamCommit(SndxDecimState *decim, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		mask = 1u;
+	} else if (kind != 0u) {
+		mask = 4u;
+	} else {
+		mask = 2u;
+	}
+	sndxBitOrU32(&decim->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&decim->m_lock, mask);
+}
+
+/* 0x810b11ee */
+int sndxDecimPrepare(SndxDecimState *decim, const unsigned int *sampleRatePtr)
+{
+	SndxDecimParamObj *paramObj = decim->m_paramObj;
+	if (decim->m_dirty != 0u) {
+		sndxMaskLockAllU32(&decim->m_lock);
+		unsigned int dirty = decim->m_dirty;
+		sndxAtomicTakeZeroU32(&decim->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(decim->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			unsigned int bits = decim->m_bitDepth;
+			if (bits < 2u)
+				bits = 2u;
+			else if (bits > 16u)
+				bits = 16u;
+			paramObj->m_bitDepth = (uint16_t)bits;
+		}
+		if ((dirty & 4u) != 0u) {
+			unsigned int rate = decim->m_sampleRate;
+			unsigned int maxRate = *sampleRatePtr;
+			if (rate < 1u)
+				rate = 1u;
+			else if (rate > maxRate)
+				rate = maxRate;
+			paramObj->m_sampleRate = (uint16_t)rate;
+		}
+		sndxMaskUnlockAllU32(&decim->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810b134a */
+int sndxDecimBeginFrame(SndxDecimState *decim, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &decim->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810b135a */
+int sndxDecimEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810b0f54 */
+int sndxDecimCreate(void *ctx, void *params, SndxDecimState **outState)
+{
+	SndxDecimState *decim = (SndxDecimState *)sndxSasArenaAllocAligned(ctx, 260u, 16u, 1u);
+	if (decim != NULL) {
+		decim->m_stageSlotId = 0u;
+		decim->m_processCb = (void *)sndxDecimProcess;
+		decim->m_version = 2u;
+	}
+	sndxFxCommonInit(ctx, params, decim, 100);
+	if (decim != NULL) {
+		decim->m_inOwner = decim;
+		decim->m_inPortId = 0u;
+		decim->m_outOwner = decim;
+		decim->m_outPortId = 0x10000u;
+	}
+	SndxDecimParamObj *paramObj = (SndxDecimParamObj *)sndxSasQueryAlloc(ctx, 20u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (decim != NULL) {
+		decim->m_paramObj = paramObj;
+		decim->m_paramSlotId = 0u;
+		decim->m_paramSlotObj = paramObj;
+		decim->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	void *dspObj = sndxSasQueryAlloc(ctx, 12u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (decim != NULL) {
+		decim->m_dspObj = dspObj;
+		decim->m_dspSlotId = 2u;
+		decim->m_dspSlotObj = dspObj;
+		decim->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = decim;
+	return 0;
+}
+
+/* 0x810b2ff0 */
+__attribute__((noinline)) int sndxFxCommonInit(void *ctx, void *params, void *state, int offset)
+{
+	int bussId = 0;
+	int numSends = 0;
+	sndxSasParseGetInt(params, "bussId", 0, &bussId);
+	if ((unsigned int)bussId > 0x7Fu)
+		bussId = 0x7F;
+	sndxSasParseGetInt(params, "numSends", 8, &numSends);
+	if ((unsigned int)numSends < 1u)
+		numSends = 1;
+	else if ((unsigned int)numSends > 16u)
+		numSends = 16;
+
+	SndxFxSendParam *sends = (SndxFxSendParam *)sndxSasQueryAlloc(
+		ctx, (unsigned int)numSends * 8u, 1u);
+	if (state != NULL) {
+		SndxFxCommonCtrl *ctrl = (SndxFxCommonCtrl *)((uint8_t *)state + offset);
+		ctrl->m_owner = state;
+		ctrl->m_portId = 0x81010000u;
+		ctrl->m_numSends = (uint8_t)numSends;
+		ctrl->m_sends = sends;
+	}
+	return 0;
+}
+
+/* 0x810b306a */
+__attribute__((noinline)) int sndxFxParamObjInit(void *ctx, void *params, void *obj, int offset)
+{
+	int numSends = 0;
+	sndxSasParseGetInt(params, "numSends", 8, &numSends);
+	if ((unsigned int)numSends < 1u)
+		numSends = 1;
+	else if ((unsigned int)numSends > 16u)
+		numSends = 16;
+
+	uint8_t *sendEnabled = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)numSends, 1u);
+	int16_t *sendGainQ12 = (int16_t *)sndxSasQueryAlloc(
+		ctx, (unsigned int)numSends * 2u, 1u);
+	if (obj != NULL) {
+		SndxFxCommonParamObj *paramObj = (SndxFxCommonParamObj *)((uint8_t *)obj + offset);
+		paramObj->m_numSends = (uint8_t)numSends;
+		paramObj->m_sendEnabled = sendEnabled;
+		paramObj->m_sendGainQ12 = sendGainQ12;
+		paramObj->m_enabledRelOff = (uint16_t)(
+			(uintptr_t)sendEnabled - (uintptr_t)&paramObj->m_enabledRelOff);
+		paramObj->m_gainRelOff = (uint16_t)(
+			(uintptr_t)sendGainQ12 - (uintptr_t)&paramObj->m_gainRelOff);
+	}
+	return 0;
+}
+
+/* 0x810b30da */
+__attribute__((noinline)) int sndxFxDspObjInit(void *ctx, void *params, void *obj, int offset)
+{
+	int numSends = 0;
+	sndxSasParseGetInt(params, "numSends", 8, &numSends);
+	if ((unsigned int)numSends < 1u)
+		numSends = 1;
+	else if ((unsigned int)numSends > 16u)
+		numSends = 16;
+
+	int16_t *levels = (int16_t *)sndxSasQueryAlloc(
+		ctx, (unsigned int)numSends * 2u, 1u);
+	if (obj != NULL) {
+		SndxFxCommonDspObj *dspObj = (SndxFxCommonDspObj *)((uint8_t *)obj + offset);
+		dspObj->m_sendLevels = levels;
+		dspObj->m_levelsRelOff = (uint16_t)(
+			(uintptr_t)levels - (uintptr_t)&dspObj->m_levelsRelOff);
+	}
+	return 0;
+}
+
+/* 0x810b312e */
+__attribute__((noinline)) int sndxFxCommonReset(void *ctrlPtr, void *paramPtr, void *dspPtr)
+{
+	SndxFxCommonCtrl *ctrl = (SndxFxCommonCtrl *)ctrlPtr;
+	SndxFxCommonParamObj *paramObj = (SndxFxCommonParamObj *)paramPtr;
+	SndxFxCommonDspObj *dspObj = (SndxFxCommonDspObj *)dspPtr;
+
+	ctrl->m_bypass = 0;
+	ctrl->m_sendMask = 0u;
+	paramObj->m_sendMask = 0u;
+	dspObj->m_flags = 0;
+	for (unsigned int i = 0; i < ctrl->m_numSends; ++i) {
+		ctrl->m_sends[i].m_enabled = 0;
+		ctrl->m_sends[i].m_levelDb = 0.0f;
+		paramObj->m_sendEnabled[i] = 0;
+		paramObj->m_sendGainQ12[i] = 0;
+		dspObj->m_sendLevels[i] = 0;
+	}
+	return 0;
+}
+
+/* 0x810b3174 */
+int sndxFxCommonPrepare(void *ctrlPtr, void *paramPtr)
+{
+	SndxFxCommonCtrl *ctrl = (SndxFxCommonCtrl *)ctrlPtr;
+	SndxFxCommonParamObj *paramObj = (SndxFxCommonParamObj *)paramPtr;
+
+	paramObj->m_bypass = ctrl->m_bypass;
+	unsigned int mask = ctrl->m_sendMask;
+	paramObj->m_sendMask = (uint16_t)mask;
+	unsigned int bits = mask & 0xFFFFu;
+	SndxFxSendParam *send = ctrl->m_sends;
+	unsigned int idx = 0;
+	while (bits != 0u) {
+		if ((bits & 1u) != 0u) {
+			paramObj->m_sendEnabled[idx] = send->m_enabled;
+			float scaled = sndxCalcDbToLinear(send->m_levelDb, -96.0f) * 4096.0f;
+			if (scaled < -32768.0f)
+				scaled = -32768.0f;
+			else if (scaled > 32767.0f)
+				scaled = 32767.0f;
+			paramObj->m_sendGainQ12[idx] = (int16_t)(int)scaled;
+		}
+		bits >>= 1;
+		++idx;
+		++send;
+	}
+	return 0;
+}
+
+/* 0x810b322c */
+int sndxAt9InitInternal(unsigned int numCh, unsigned int memBase, unsigned int memSize,
+			SndxAt9Context **outCtx, unsigned int *outSize)
+{
+	(void)memSize;
+	if (outCtx != NULL)
+		*outCtx = NULL;
+	if (outSize != NULL)
+		*outSize = 0u;
+	if (numCh == 0u || numCh > 16u)
+		return -4;
+
+	unsigned int cursor = memBase;
+	SndxAt9Context *ctx = NULL;
+	if (cursor != 0u) {
+		cursor = (cursor + 15u) & ~15u;
+		uint8_t *clearPtr = (uint8_t *)cursor;
+		for (unsigned int i = 0; i < 16u; ++i)
+			clearPtr[i] = 0;
+		ctx = (SndxAt9Context *)cursor;
+		cursor += 16u;
+		SndxAt9InitParam initParam;
+		initParam.m_size = 8u;
+		initParam.m_totalCh = numCh;
+		int err = sceAudiodecInitLibrary(0x1003u, &initParam);
+		if (err < 0)
+			return err;
+	}
+
+	unsigned int ctrlBytes = numCh * sizeof(SndxAt9DecoderCtrl);
+	SndxAt9DecoderCtrl *ctrls = NULL;
+	if (cursor != 0u) {
+		cursor = (cursor + 15u) & ~15u;
+		uint8_t *clearPtr = (uint8_t *)cursor;
+		for (unsigned int i = 0; i < ctrlBytes; ++i)
+			clearPtr[i] = 0;
+		ctrls = (SndxAt9DecoderCtrl *)cursor;
+		cursor += ctrlBytes;
+	}
+
+	unsigned int totalSize = ctrlBytes + 48u;
+	for (unsigned int i = 0; i < numCh; ++i) {
+		SndxAt9DecoderCtrl *ctrl = (ctrls != NULL) ? &ctrls[i] : NULL;
+		void *workBuf = NULL;
+		if (cursor != 0u) {
+			cursor = (cursor + 255u) & ~255u;
+			uint8_t *clearPtr = (uint8_t *)cursor;
+			for (unsigned int j = 0; j < 1040u; ++j)
+				clearPtr[j] = 0;
+			workBuf = (void *)cursor;
+			cursor += 1040u;
+		}
+		totalSize += 1296u;
+		if (ctrl != NULL) {
+			ctrl->m_size = 40u;
+			ctrl->m_bsiSize = 16u;
+			ctrl->m_bsiPtr = &ctrl->m_infoSize;
+			ctrl->m_infoSize = 28u;
+			ctrl->m_workBuf = workBuf;
+		}
+	}
+
+	if (ctx != NULL) {
+		ctx->m_baseAddr = memBase;
+		ctx->m_totalSize = totalSize;
+		ctx->m_ctrls = ctrls;
+		ctx->m_numCh = numCh;
+	}
+	if (outCtx != NULL)
+		*outCtx = ctx;
+	if (outSize != NULL)
+		*outSize = totalSize;
+	return 0;
+}
+
+/* 0x810b33b0 */
+int sndxAt9QuerySize(unsigned int numCh, unsigned int *outSize)
+{
+	return sndxAt9InitInternal(numCh, 0u, 0u, NULL, outSize);
+}
+
+/* 0x810b33c4 */
+int sndxAt9Init(unsigned int numCh, unsigned int memBase, unsigned int memSize,
+		SndxAt9Context **outCtx)
+{
+	return sndxAt9InitInternal(numCh, memBase, memSize, outCtx, NULL);
+}
+
+/* 0x810b33d8 */
+__attribute__((noinline)) int sndxSynthTermSub(void *sub, int *outMem, int *outSize)
+{
+	SndxAt9Context *ctx = (SndxAt9Context *)sub;
+	if (ctx == NULL)
+		return -4;
+	if (outMem != NULL)
+		*outMem = (int)ctx->m_baseAddr;
+	if (outSize != NULL)
+		*outSize = (int)ctx->m_totalSize;
+	for (unsigned int i = 0; i < ctx->m_numCh; ++i) {
+		if (ctx->m_ctrls[i].m_created != 0)
+			sceAudiodecDeleteDecoder(&ctx->m_ctrls[i]);
+	}
+	sceAudiodecTermLibrary(0x1003u);
 	return 0;
 }
