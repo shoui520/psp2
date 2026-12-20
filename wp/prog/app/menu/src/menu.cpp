@@ -156,10 +156,6 @@ void WpAppMenu::init(TouchSys *touchSys)
 
 extern int g_menuThemeId;
 extern void wpMenuEntryReset(WpMenuAppEntry *entry);
-extern void wpMenuBuildHeader(WpAppMenu *menu, int kind, int index, int themeId);
-extern void wpMenuBuildTopTile(WpAppMenu *menu, int kind, int index, int themeId);
-extern void wpMenuBuildSubTile(WpAppMenu *menu, int kind, int index, int themeId);
-extern void wpMenuBuildHelpTile(WpAppMenu *menu, int kind, int index, int themeId);
 extern int wpCharaPostActivityStatus(char *buffer, const char *text);
 extern SndSys g_charaSndSysStorage;
 extern unsigned char g_charaManagerStorage[];
@@ -2764,6 +2760,376 @@ void WpMenuTileWidget::init(float x, float y, int param, int themeId, void *touc
 
 	m_modelSwitchTimer = 10;
 	m_stateFlag = -1;
+}
+
+struct WpMenuStripDesc {
+	const int *m_texIds;
+	int m_count;
+	float m_x;
+	float m_y;
+	float m_w;
+	float m_h;
+};
+
+struct WpMenuTextDesc {
+	float m_x;
+	float m_y;
+	int m_color;
+};
+
+struct WpMenuTextPage {
+	const float *m_scales;
+	const WpMenuTextDesc *m_descs;
+	int m_count;
+};
+
+struct WpMenuSlideCoordGroup {
+	const float (*m_coords)[2];
+	int m_count;
+};
+
+struct WpMenuLocalePageTable {
+	const unsigned char *const *m_panelTexts;
+	WpMenuTextPage m_pages[14];
+};
+
+extern const WpMenuStripDesc g_menuStripTable[];
+extern const WpMenuLocalePageTable g_menuLocalePages[];
+extern const WpMenuSlideCoordGroup g_menuSlideIconCoords[][4];
+
+extern void wpMenuCounterInit(WpMenuCounterWidget *counter, float x, float y, int param,
+			      int gameId, WpFont *font, unsigned long long *scoresA,
+			      unsigned long long *scoresB, unsigned long long *scoresC,
+			      unsigned long long *prevScores);
+
+static inline void wpMenuSetStripAnim(WpMenuStripWidget *strip, int delay, int delta)
+{
+	strip->m_anims[0].m_start = static_cast<float>(delay);
+	strip->m_anims[0].m_end = 0.0f;
+	strip->m_anims[0].m_delay = delay;
+	strip->m_anims[0].m_duration = delay;
+	int step = 0;
+	int cur = 0;
+	if (delay != 0) {
+		step = delta / delay;
+		cur = delay;
+	}
+	strip->m_anims[0].m_step = static_cast<float>(step);
+	strip->m_anims[0].m_cur = static_cast<float>(cur);
+	strip->m_anims[0].m_dir = 1;
+	strip->m_autoAdvance = 1;
+}
+
+static inline void wpMenuAddPanelEntry(WpAppMenu *menu, WpMenuAppEntry *entry, int param,
+				       int themeId, int argX, int argY,
+				       float x, float y, int hasDualModels,
+				       const unsigned char *text, int slideDelay,
+				       uint8_t *busyFlag)
+{
+	WpMenuTileWidget *panel = &entry->m_tiles[entry->m_tileCount];
+	TouchPanel *tp = static_cast<TouchSys *>(entry->m_touchSys)->getPanel(0);
+	float labelOffX = (x > 480.0f) ? 232.0f : 232.0f;
+	float labelOffY = 61.5f;
+	float labelScale = 1.6f;
+	panel->init(x, y, param, themeId, tp, argX, argY, labelOffX, labelOffY, labelScale,
+		    text, entry->m_font, hasDualModels, busyFlag);
+
+	WpMenuWidgetAnim *anim = &panel->m_anims[0];
+	WpMenuWidgetAnimInt *ianim = reinterpret_cast<WpMenuWidgetAnimInt *>(anim);
+	ianim->m_start = slideDelay;
+	ianim->m_end = 0;
+	ianim->m_duration = slideDelay;
+	ianim->m_delay = slideDelay;
+	ianim->m_step = (slideDelay != 0) ? (-slideDelay / slideDelay) : 0;
+	ianim->m_cur = slideDelay;
+	ianim->m_dir = 1;
+	ianim->m_active = 1;
+
+	++entry->m_tileCount;
+	if (static_cast<int>(entry->m_tileCount) > 8)
+		wpHeapAssert("m_panel_num <= mMaxMenuPanelNum", MENU_SOURCE_FILE, 432);
+	++entry->m_tailFlag;
+}
+
+/* 0x81039822 */
+__attribute__((noinline)) void wpMenuBuildTopTile(WpAppMenu *menu, int kind,
+						  int index, int themeId)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[index];
+	strcpy(entry->m_name, kMenuHelpEntries[kind].m_name);
+	entry->addPicture(0.0f, 0.0f, 960.0f, 544.0f, 0, 0xB2000000u,
+			  "common/background.gxt", 1, 7, 0);
+	entry->addLine(11.0f, 410.0f, 938.0f, 1.0f, 1, 7, 24);
+
+	int param = 2;
+	const WpMenuStripDesc *stripDesc = &g_menuStripTable[kind * 3];
+	int delay = 14;
+	int delta = -14;
+	for (int i = 0; i < 3; ++i) {
+		WpMenuStripWidget *strip = &entry->m_strips[entry->m_stripCount];
+		strip->init(stripDesc[i].m_x, stripDesc[i].m_y, stripDesc[i].m_w, stripDesc[i].m_h,
+			    param++, stripDesc[i].m_texIds, stripDesc[i].m_count,
+			    kMenuStripOrder[i], 0, 200, 30);
+		wpMenuSetStripAnim(strip, delay, delta);
+		++entry->m_stripCount;
+		if (static_cast<int>(entry->m_stripCount) > 3)
+			wpHeapAssert("m_screenshot_num <= mMaxMenuScreenshotNum", MENU_SOURCE_FILE, 357);
+		++entry->m_tailFlag;
+		delay += 12;
+		delta -= 12;
+	}
+
+	const WpMenuLocalePageTable *locale = &g_menuLocalePages[menu->m_localeIndex];
+	const WpMenuTextPage *page = &locale->m_pages[kind - 1];
+	for (int i = 0; i < page->m_count; ++i) {
+		entry->addString(page->m_descs[i].m_x, page->m_descs[i].m_y,
+				 page->m_scales[i], param++, 0xFFFFFFFFu,
+				 reinterpret_cast<const unsigned char *>(page->m_descs[i].m_color),
+				 40, 0, 0);
+	}
+
+	WpMenuButtonWidget *closeBtn = &entry->m_buttons[entry->m_buttonCount];
+	TouchPanel *tp = static_cast<TouchSys *>(entry->m_touchSys)->getPanel(0);
+	closeBtn->init(11.0f, 477.0f, 56.0f, 56.0f, param++, 0xFFFFFFFFu,
+		       reinterpret_cast<int>("common/com_close.gxt"),
+		       reinterpret_cast<int>(kMenuThemeIcons[themeId]),
+		       tp, 8, -3, 0, 0, 0);
+	wpMenuSetAnimFloat(&closeBtn->m_anims[5], 0.0f, 1.0f, 24);
+	++entry->m_buttonCount;
+	if (static_cast<int>(entry->m_buttonCount) > 16)
+		wpHeapAssert("m_button_num <= mMaxMenuButtonNum", MENU_SOURCE_FILE, 377);
+	++entry->m_tailFlag;
+
+	int textIdx = (index == 2) ? 6 : 0;
+	wpMenuAddPanelEntry(menu, entry, param++, themeId, 0, -1,
+			    485.0f, 477.0f, 0, locale->m_panelTexts[textIdx], 34,
+			    &entry->m_resetDone + 8);
+
+	const char *const *logo = kMenuLogoPaths[menu->m_localeIndex];
+	entry->addLogo(290.0f, 442.0f, 380.0f, 64.0f, param,
+		       reinterpret_cast<int>(logo[0]),
+		       reinterpret_cast<int>(logo[1]), 24, 7);
+	entry->sortWidgets();
+	entry->m_resetDone = 1;
+	entry->m_entryState = 0;
+}
+
+/* 0x81039d9e */
+__attribute__((noinline)) void wpMenuBuildHeader(WpAppMenu *menu, int kind,
+						 int index, int themeId)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[index];
+	strcpy(entry->m_name, kMenuHelpEntries[kind].m_name);
+	entry->addPicture(0.0f, 0.0f, 960.0f, 544.0f, 0, 0xB2000000u,
+			  "common/background.gxt", 1, 7, 0);
+	entry->addLine(11.0f, 134.0f, 938.0f, 1.0f, 1, 7, 24);
+
+	int param = 2;
+	const WpMenuStripDesc *stripDesc = &g_menuStripTable[kind * 3];
+	int delay = 14;
+	int delta = -14;
+	for (int i = 0; i < 3; ++i) {
+		WpMenuStripWidget *strip = &entry->m_strips[entry->m_stripCount];
+		strip->init(stripDesc[i].m_x, stripDesc[i].m_y, stripDesc[i].m_w, stripDesc[i].m_h,
+			    param++, stripDesc[i].m_texIds, stripDesc[i].m_count,
+			    1, 0, 30, 0);
+		wpMenuSetStripAnim(strip, delay, delta);
+		++entry->m_stripCount;
+		if (static_cast<int>(entry->m_stripCount) > 3)
+			wpHeapAssert("m_screenshot_num <= mMaxMenuScreenshotNum", MENU_SOURCE_FILE, 357);
+		++entry->m_tailFlag;
+		delay += 12;
+		delta -= 12;
+	}
+
+	WpMenuButtonWidget *closeBtn = &entry->m_buttons[entry->m_buttonCount];
+	TouchPanel *tp = static_cast<TouchSys *>(entry->m_touchSys)->getPanel(0);
+	closeBtn->init(11.0f, 11.0f, 56.0f, 56.0f, param++, 0xFFFFFFFFu,
+		       reinterpret_cast<int>("common/com_close2.gxt"),
+		       reinterpret_cast<int>(kMenuThemeIcons[themeId]),
+		       tp, 9, -2, 2, 0, 0);
+	wpMenuSetAnimFloat(&closeBtn->m_anims[5], 0.0f, 1.0f, 24);
+	++entry->m_buttonCount;
+	if (static_cast<int>(entry->m_buttonCount) > 16)
+		wpHeapAssert("m_button_num <= mMaxMenuButtonNum", MENU_SOURCE_FILE, 377);
+	++entry->m_tailFlag;
+
+	const WpMenuLocalePageTable *locale = &g_menuLocalePages[menu->m_localeIndex];
+	const WpMenuTextPage *page = &locale->m_pages[kind - 1];
+	entry->addString(page->m_descs[0].m_x, page->m_descs[0].m_y,
+			 page->m_scales[0], param++, 0xFFFFFFFFu,
+			 reinterpret_cast<const unsigned char *>(page->m_descs[0].m_color),
+			 7, 1, 1);
+	if (kind != 1) {
+		entry->addString(page->m_descs[1].m_x, page->m_descs[1].m_y,
+				 page->m_scales[1], param++, 0xFFFFFFFFu,
+				 reinterpret_cast<const unsigned char *>(page->m_descs[1].m_color),
+				 7, 1, 1);
+	}
+	for (int i = 2; i < page->m_count; ++i) {
+		int align = (page->m_descs[i].m_color <= 0) ? 2 : 0;
+		entry->addString(page->m_descs[i].m_x, page->m_descs[i].m_y,
+				 page->m_scales[i], param++, 0xFFFFFFFFu,
+				 reinterpret_cast<const unsigned char *>(page->m_descs[i].m_color),
+				 7, align, 0);
+	}
+
+	const WpMenuSlideCoordGroup *coords = g_menuSlideIconCoords[menu->m_localeIndex];
+	if (kind == 1) {
+		entry->addButton(coords[0].m_coords[0][0], coords[0].m_coords[0][1],
+				 param, reinterpret_cast<int>("common/com_close.gxt"),
+				 reinterpret_cast<int>(kMenuThemeIcons[themeId]), 8, -2);
+	} else if (kind == 8) {
+		for (int i = 0; i < 9; ++i) {
+			entry->addPictureSlide(coords[1].m_coords[i][0], coords[1].m_coords[i][1],
+					       param++, reinterpret_cast<int>(kMenuSlideIcons[i]));
+		}
+	} else if (kind == 12) {
+		for (int i = 0; i < 2; ++i) {
+			entry->addPictureSlide(coords[2].m_coords[i][0], coords[2].m_coords[i][1],
+					       param++, reinterpret_cast<int>(kMenuSoundwaveIcons[i]));
+		}
+	} else if (kind == 14) {
+		for (int i = 0; i < 2; ++i) {
+			entry->addPictureSlide(coords[3].m_coords[i][0], coords[3].m_coords[i][1],
+					       param++, reinterpret_cast<int>(kMenuHellofaceIcons[i]));
+		}
+	}
+
+	entry->sortWidgets();
+	entry->m_resetDone = 1;
+	entry->m_entryState = 1;
+}
+
+/* 0x8103b3c0 */
+__attribute__((noinline)) void wpMenuBuildSubTile(WpAppMenu *menu, int kind,
+						  int index, int themeId)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[index];
+	strcpy(entry->m_name, kMenuExitEntries[kind].m_name);
+	entry->addPicture(0.0f, 0.0f, 960.0f, 544.0f, 0, 0xB2000000u,
+			  "common/background.gxt", 1, 7, 0);
+	entry->addLine(11.0f, 410.0f, 938.0f, 1.0f, 1, 7, 24);
+
+	WpMenuButtonWidget *closeBtn = &entry->m_buttons[entry->m_buttonCount];
+	TouchPanel *tp = static_cast<TouchSys *>(entry->m_touchSys)->getPanel(0);
+	closeBtn->init(11.0f, 477.0f, 56.0f, 56.0f, 2, 0xFFFFFFFFu,
+		       reinterpret_cast<int>("common/com_close.gxt"),
+		       reinterpret_cast<int>(kMenuThemeIcons[themeId]),
+		       tp, 6, -2, 0, 0, 0);
+	wpMenuSetAnimFloat(&closeBtn->m_anims[5], 0.0f, 1.0f, 24);
+	++entry->m_buttonCount;
+	if (static_cast<int>(entry->m_buttonCount) > 16)
+		wpHeapAssert("m_button_num <= mMaxMenuButtonNum", MENU_SOURCE_FILE, 377);
+	++entry->m_tailFlag;
+
+	int param = 3;
+	const WpMenuLocalePageTable *locale = &g_menuLocalePages[menu->m_localeIndex];
+	for (int i = 0; i < 2; ++i) {
+		const WpMenuPanelLayout *lay = &kMenuExitPanels[kind][i];
+		int slideDelay = (lay->m_x > 480.0f) ? 20 : 1;
+		if (lay->m_kind == 1) {
+			wpMenuAddPanelEntry(menu, entry, param++, themeId, 2, index - 2,
+					    lay->m_x, lay->m_y, 0,
+					    locale->m_panelTexts[lay->m_kind], slideDelay,
+					    &entry->m_resetDone + 8);
+		} else if (lay->m_kind == 2) {
+			wpMenuAddPanelEntry(menu, entry, param++, themeId, 5, -1,
+					    lay->m_x, lay->m_y, 0,
+					    locale->m_panelTexts[lay->m_kind], slideDelay,
+					    &entry->m_resetDone + 8);
+		} else if (lay->m_kind == 5) {
+			wpMenuAddPanelEntry(menu, entry, param++, themeId, 2, index - 2,
+					    lay->m_x, lay->m_y, 0,
+					    locale->m_panelTexts[5], slideDelay,
+					    &entry->m_resetDone + 8);
+		}
+	}
+
+	const char *const *logo = kMenuLogoPaths[menu->m_localeIndex];
+	entry->addLogo(290.0f, 442.0f, 380.0f, 64.0f, param,
+		       reinterpret_cast<int>(logo[0]),
+		       reinterpret_cast<int>(logo[1]), 24, 7);
+	entry->sortWidgets();
+	entry->m_resetDone = 1;
+	entry->m_entryState = 3;
+}
+
+/* 0x8103a84c */
+__attribute__((noinline)) void wpMenuBuildHelpTile(WpAppMenu *menu, int kind,
+						   int index, int themeId)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[index];
+	strcpy(entry->m_name, kMenuResultEntries[kind].m_name);
+	entry->addPicture(0.0f, 0.0f, 960.0f, 544.0f, 0, 0xB2000000u,
+			  "common/background.gxt", 1, 7, 0);
+	entry->addLine(11.0f, 410.0f, 938.0f, 1.0f, 1, 7, 24);
+
+	int param = 2;
+	const WpMenuLocalePageTable *locale = &g_menuLocalePages[menu->m_localeIndex];
+	int panelCount = kMenuResultEntries[kind].m_panelCount;
+	for (int i = 0; i < panelCount; ++i) {
+		const WpMenuPanelLayout *lay = &kMenuResultPanels[kind][i];
+		int slideDelay = (lay->m_x > 480.0f) ? 20 : 1;
+		int argX = 0;
+		int argY = -1;
+		switch (lay->m_kind) {
+		case 1: argX = 2; argY = index - 3; break;
+		case 2: argX = 5; argY = -1; break;
+		case 3: argX = 3; argY = -1; break;
+		case 4: argX = 3; argY = -1; break;
+		case 5: argX = 2; argY = 0; break;
+		default: continue;
+		}
+		wpMenuAddPanelEntry(menu, entry, param++, themeId, argX, argY,
+				    lay->m_x, lay->m_y, 0,
+				    locale->m_panelTexts[lay->m_kind], slideDelay,
+				    &entry->m_resetDone + 8);
+	}
+
+	float counterX = 11.0f;
+	unsigned long long *scoresA =
+		reinterpret_cast<unsigned long long *>(reinterpret_cast<uint8_t *>(menu) + 0x18B100);
+	unsigned long long *scoresB =
+		reinterpret_cast<unsigned long long *>(reinterpret_cast<uint8_t *>(menu) + 0x18B108);
+	unsigned long long *scoresC = NULL;
+	unsigned long long *prevScores =
+		reinterpret_cast<unsigned long long *>(reinterpret_cast<uint8_t *>(menu) + 0x18B110);
+	if (kind == 3) {
+		entry->addLine(11.0f, 277.0f, 458.0f, 1.0f, param++, 1, 24);
+		counterX = 485.0f;
+		scoresC = reinterpret_cast<unsigned long long *>(
+			reinterpret_cast<uint8_t *>(menu) + 0x18B0B8);
+	} else if (kind == 4 || kind == 5) {
+		counterX = 485.0f;
+	}
+
+	WpMenuCounterWidget *counter = &entry->m_counters[entry->m_counterCount];
+	wpMenuCounterInit(counter, counterX, 144.0f, param++,
+			  kMenuResultEntries[kind].m_mode, entry->m_font,
+			  scoresA, scoresB, scoresC, prevScores);
+	WpMenuWidgetAnimInt *ianim = reinterpret_cast<WpMenuWidgetAnimInt *>(&counter->m_anims[0]);
+	ianim->m_start = 7;
+	ianim->m_end = 0;
+	ianim->m_duration = 7;
+	ianim->m_delay = 7;
+	ianim->m_step = -1;
+	ianim->m_cur = 7;
+	ianim->m_dir = 1;
+	ianim->m_active = 1;
+	counter->setAnimAlpha(0, 255, 20);
+	++entry->m_counterCount;
+	if (static_cast<int>(entry->m_counterCount) > 4)
+		wpHeapAssert("m_result_num <= mMaxMenuResultNum", MENU_SOURCE_FILE, 417);
+	++entry->m_tailFlag;
+
+	const char *const *logo = kMenuLogoPaths[menu->m_localeIndex];
+	entry->addLogo(290.0f, 442.0f, 380.0f, 64.0f, param,
+		       reinterpret_cast<int>(logo[0]),
+		       reinterpret_cast<int>(logo[1]), 24, 7);
+	entry->sortWidgets();
+	entry->m_resetDone = 1;
+	entry->m_entryState = 2;
 }
 
 static inline void wpMenuInitBgButton(WpMenuAppEntry *entry, float x, float y, float w, float h,
