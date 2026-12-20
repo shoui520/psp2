@@ -1283,6 +1283,13 @@ struct WpGuiNodeBase2 : public WpGuiMaterialBase {
 
 	static inline void operator delete(void *ptr) { wpGuiMaterialFree(ptr); }
 
+	WpGuiNodeBase2(const WpGuiNodeBase2 &src)
+	{
+		memcpy(reinterpret_cast<uint8_t *>(this) + sizeof(void *),
+		       reinterpret_cast<const uint8_t *>(&src) + sizeof(void *),
+		       sizeof(WpGuiNodeBase2) - sizeof(void *));
+	}
+
 	__attribute__((noinline)) WpGuiNodeBase2()
 	{
 		m_animA.m_track.m_active = 0;
@@ -2630,6 +2637,561 @@ BxVFontCharNode *bxVFontCharNodeInit(
 	(void)allMats;
 	(void)offset;
 	return new (mem) BxVFontCharNode(mat, topLeft, bottomRight, uvTopLeft, uvBottomRight);
+}
+
+/* 0x8112e59c */
+__attribute__((noinline)) uint32_t wpGuiPackRgbe(float32x4_t color)
+{
+	float32x2_t maxXY = vpmax_f32(vget_low_f32(color),
+				      vdup_lane_f32(vget_high_f32(color), 0));
+	float maxComp = vget_lane_f32(vpmax_f32(maxXY, maxXY), 0);
+	float expNorm = (maxComp - 1.0f) * 0.125f;
+	expNorm = fmaxf(expNorm, 0.0f);
+	expNorm = fminf(expNorm, 1.0f);
+	float scale = 255.0f / (expNorm * 8.0f + 1.0f);
+	uint32_t expByte = static_cast<uint32_t>(expNorm * 255.0f) & 0xFFu;
+	float32x4_t scaled = vmulq_n_f32(color, scale);
+	uint32_t r = static_cast<uint32_t>(vgetq_lane_f32(scaled, 0)) & 0xFFu;
+	uint32_t g = static_cast<uint32_t>(vgetq_lane_f32(scaled, 1)) & 0xFFu;
+	uint32_t b = static_cast<uint32_t>(vgetq_lane_f32(scaled, 2)) & 0xFFu;
+	return r | (g << 8) | (b << 16) | (expByte << 24);
+}
+
+static inline float wpGuiReadHalfAsFloat(const uint16_t *p)
+{
+	__fp16 h;
+	memcpy(&h, p, sizeof(h));
+	return static_cast<float>(h);
+}
+
+struct WpGuiStreamReaderSimple {
+	void *m_vtbl;
+	uint8_t *m_cursor;
+};
+
+/* Case 4: 0x81229674, size 0x378 */
+struct WpGuiNodeMeshHolder : public WpGuiNodeBase2 {
+	uint32_t m_meshRes0;       /* 0x324 */
+	uint32_t m_meshParams[7];  /* 0x328 */
+	uint32_t m_meshTail[11];   /* 0x344 */
+	uint32_t m_meshTagA;       /* 0x370 */
+	uint16_t m_meshTagB;       /* 0x374 */
+	uint16_t m_meshAlign;      /* 0x376 */
+
+	WpGuiNodeMeshHolder() : WpGuiNodeBase2() {}
+	WpGuiNodeMeshHolder(const WpGuiNodeMeshHolder &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(reinterpret_cast<uint8_t *>(this) + sizeof(void *),
+		       reinterpret_cast<const uint8_t *>(&src) + sizeof(void *),
+		       0x378u - sizeof(void *));
+		void *sub = bxVFontPoolAllocRaw(0x118u, g_guiLibAllocator);
+		if (sub != NULL) {
+			void *buf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
+			reinterpret_cast<void **>(sub)[0x114 / 4] = buf;
+			reinterpret_cast<uint32_t *>(sub)[0x110 / 4] = 0u;
+			reinterpret_cast<WpGuiNodeMeshHolder **>(sub)[0x100 / 4] = this;
+		}
+		m_meshRes0 = reinterpret_cast<uintptr_t>(sub);
+	}
+	virtual ~WpGuiNodeMeshHolder()
+	{
+		void *sub = reinterpret_cast<void *>(m_meshRes0);
+		if (sub != NULL) {
+			void *buf = reinterpret_cast<void **>(sub)[0x114 / 4];
+			if (buf != NULL)
+				g_guiLibAllocator->deallocate(buf);
+			g_guiLibAllocator->deallocate(sub);
+		}
+	}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint16_t *words = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		const uint32_t *dwords = reinterpret_cast<const uint32_t *>(stream->m_cursor);
+		m_meshParams[0] = dwords[2];
+		m_meshParams[1] = dwords[3];
+		m_meshParams[2] = dwords[4];
+		m_meshParams[3] = dwords[5];
+		m_meshParams[4] = dwords[6];
+		m_meshParams[5] = dwords[7];
+		m_meshParams[6] = dwords[8];
+		m_meshTagA = words[0];
+		m_meshTagB = words[1];
+		stream->m_cursor += 36u;
+		m_nodeFlags |= 0x100u;
+	}
+};
+
+/* Case 5: 0x81229690, size 0x458 */
+struct WpGuiNodeEffect : public WpGuiNodeBase2 {
+	int m_effectType;          /* 0x324 */
+	uint16_t m_effectFlags;    /* 0x328 */
+	uint16_t m_effectAlign;    /* 0x32A */
+	uint32_t m_effectRes0;     /* 0x32C */
+	float m_effectColorA[4];   /* 0x330 */
+	float m_effectColorB[4];   /* 0x340 */
+	uint8_t m_effectData[0x100]; /* 0x350 */
+	void *m_effectBuf;         /* 0x450 */
+	uint32_t m_effectAlign2;   /* 0x454 */
+
+	WpGuiNodeEffect() : WpGuiNodeBase2(), m_effectBuf(NULL) {}
+	WpGuiNodeEffect(const WpGuiNodeEffect &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_effectType, &src.m_effectType, 0x458u - offsetof(WpGuiNodeEffect, m_effectType));
+		if (m_effectType == 2)
+			m_effectBuf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
+	}
+	virtual ~WpGuiNodeEffect()
+	{
+		if (m_effectBuf != NULL) {
+			g_guiLibAllocator->deallocate(m_effectBuf);
+			m_effectBuf = NULL;
+		}
+	}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint8_t *b = stream->m_cursor;
+		m_effectType = static_cast<int>(*reinterpret_cast<const int16_t *>(b));
+		m_effectFlags = *reinterpret_cast<const uint16_t *>(b + 2);
+		const float inv255 = 1.0f / 255.0f;
+		m_effectColorA[0] = static_cast<float>(b[4]) * inv255;
+		m_effectColorA[1] = static_cast<float>(b[5]) * inv255;
+		m_effectColorA[2] = static_cast<float>(b[6]) * inv255;
+		m_effectColorA[3] = static_cast<float>(b[7]) * inv255;
+		m_effectColorB[0] = static_cast<float>(b[8]) * inv255;
+		m_effectColorB[1] = static_cast<float>(b[9]) * inv255;
+		m_effectColorB[2] = static_cast<float>(b[10]) * inv255;
+		m_effectColorB[3] = static_cast<float>(b[11]) * inv255;
+		stream->m_cursor += 12u;
+	}
+};
+
+/* Case 6: 0x8122963C, size 0x340 */
+struct WpGuiNodeLightFalloff : public WpGuiNodeBase2 {
+	uint32_t m_lightRes;       /* 0x324 */
+	float m_lightIntensity;    /* 0x328 */
+	float m_lightScaled;       /* 0x32C */
+	uint32_t m_lightColor;     /* 0x330 */
+	uint32_t m_lightTail[3];   /* 0x334 */
+
+	WpGuiNodeLightFalloff() : WpGuiNodeBase2() {}
+	WpGuiNodeLightFalloff(const WpGuiNodeLightFalloff &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_lightRes, &src.m_lightRes, 0x340u - offsetof(WpGuiNodeLightFalloff, m_lightRes));
+	}
+	virtual ~WpGuiNodeLightFalloff() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const float *f = reinterpret_cast<const float *>(stream->m_cursor);
+		m_lightIntensity = *f;
+		stream->m_cursor += 4u;
+		m_lightScaled = powf(m_lightIntensity, 2.0f) * 0.8f;
+		const uint16_t *h = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		float32x4_t rgba = {
+			wpGuiReadHalfAsFloat(&h[0]),
+			wpGuiReadHalfAsFloat(&h[1]),
+			wpGuiReadHalfAsFloat(&h[2]),
+			wpGuiReadHalfAsFloat(&h[3])
+		};
+		stream->m_cursor += 8u;
+		m_lightColor = wpGuiPackRgbe(vmulq_n_f32(rgba, 0.8f));
+		m_nodeFlags |= 0x100u;
+	}
+};
+
+/* Case 8: 0x81229658, size 0x330 */
+struct WpGuiNodeSpriteIndex : public WpGuiNodeBase2 {
+	uint32_t m_spriteMode;     /* 0x324 */
+	float m_spriteBias;        /* 0x328 */
+	uint32_t m_spriteFlags;    /* 0x32C */
+
+	WpGuiNodeSpriteIndex() : WpGuiNodeBase2() {}
+	WpGuiNodeSpriteIndex(const WpGuiNodeSpriteIndex &src) : WpGuiNodeBase2(src)
+	{
+		m_spriteMode = src.m_spriteMode;
+		m_spriteBias = src.m_spriteBias;
+		m_spriteFlags = src.m_spriteFlags;
+	}
+	virtual ~WpGuiNodeSpriteIndex() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		m_spriteMode = w[0];
+		m_spriteBias = static_cast<float>(static_cast<int16_t>(w[1])) * 0.0078125f;
+		m_spriteFlags = *reinterpret_cast<const uint32_t *>(w + 2);
+		stream->m_cursor += 8u;
+	}
+};
+
+/* Case 12: 0x812296D8, size 0x380 */
+struct WpGuiNodeCameraTarget : public WpGuiNodeBase2 {
+	uint32_t m_camTargetMode;  /* 0x324 */
+	float m_camTargetVec[4];   /* 0x328 */
+	uint32_t m_camTargetTail[18]; /* 0x338 */
+
+	WpGuiNodeCameraTarget() : WpGuiNodeBase2() {}
+	WpGuiNodeCameraTarget(const WpGuiNodeCameraTarget &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_camTargetMode, &src.m_camTargetMode,
+		       0x380u - offsetof(WpGuiNodeCameraTarget, m_camTargetMode));
+	}
+	virtual ~WpGuiNodeCameraTarget() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint8_t *b = stream->m_cursor;
+		m_camTargetMode = *reinterpret_cast<const uint16_t *>(b + 2);
+		const float *f = reinterpret_cast<const float *>(b + 4);
+		m_camTargetVec[0] = f[0];
+		m_camTargetVec[1] = f[1];
+		m_camTargetVec[2] = f[2];
+		m_camTargetVec[3] = 0.0f;
+		stream->m_cursor += 16u;
+		m_nodeFlags |= 0x100u;
+	}
+	virtual void updateMatrix()
+	{
+		WpGuiNodeBase2::updateMatrix();
+	}
+};
+
+/* Case 14: 0x812296BC, size 0x350 */
+struct WpGuiNodeLocator : public WpGuiNodeBase2 {
+	uint32_t m_locRes[5];      /* 0x324 */
+	float m_locOffset[4];      /* 0x338 */
+	uint32_t m_locMode;        /* 0x348 */
+	uint32_t m_locAlign;       /* 0x34C */
+
+	WpGuiNodeLocator() : WpGuiNodeBase2() {}
+	WpGuiNodeLocator(const WpGuiNodeLocator &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_locRes[0], &src.m_locRes[0], 0x350u - offsetof(WpGuiNodeLocator, m_locRes));
+	}
+	virtual ~WpGuiNodeLocator() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		m_locMode = w[0];
+		const float *f = reinterpret_cast<const float *>(stream->m_cursor + 4);
+		m_locOffset[0] = f[0];
+		m_locOffset[1] = f[1];
+		m_locOffset[2] = f[2];
+		m_locOffset[3] = 0.0f;
+		stream->m_cursor += 24u;
+		if ((m_nodeFlags & 4u) == 0u) {
+			float *copy = static_cast<float *>(bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
+			if (copy != NULL) {
+				copy[0] = 0.0f;
+				copy[1] = 0.0f;
+				copy[2] = m_locOffset[0];
+				copy[3] = 0.0f;
+			}
+			m_stateA = reinterpret_cast<uintptr_t>(copy);
+		}
+		m_nodeFlags |= 0x100u;
+	}
+	virtual void updateMatrix()
+	{
+		WpGuiNodeBase2::updateMatrix();
+	}
+};
+
+/* Case 7: 0x8122971C, size 0x360 */
+struct WpGuiNodeJoint : public WpGuiNodeBase2 {
+	float m_jointPos[3];       /* 0x324 */
+	float m_jointParams[10];   /* 0x330 */
+	float m_jointScale;        /* 0x358 */
+	uint32_t m_jointAlign;     /* 0x35C */
+
+	WpGuiNodeJoint() : WpGuiNodeBase2() {}
+	WpGuiNodeJoint(const WpGuiNodeJoint &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_jointPos[0], &src.m_jointPos[0],
+		       0x360u - offsetof(WpGuiNodeJoint, m_jointPos));
+	}
+	virtual ~WpGuiNodeJoint() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint16_t *h = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		float jointScale = wpGuiReadHalfAsFloat(&h[1]);
+		m_jointScale = jointScale;
+		m_jointPos[0] = wpGuiReadHalfAsFloat(&h[0]);
+		m_jointPos[1] = wpGuiReadHalfAsFloat(&h[2]);
+		m_jointPos[2] = wpGuiReadHalfAsFloat(&h[3]);
+		stream->m_cursor += 16u;
+	}
+	virtual void updateMatrix()
+	{
+		WpGuiNodeBase2::updateMatrix();
+	}
+};
+
+/* Case 9: 0x81229738, size 0x398 */
+struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
+	uint8_t m_camData[0x54];   /* 0x324 */
+	uint32_t m_camMode;        /* 0x378 */
+	uint32_t m_camFlags;       /* 0x37C */
+	float m_camInvAspect;      /* 0x380 */
+	uint32_t m_camExtra;       /* 0x384 */
+	uint32_t m_camTail[4];     /* 0x388 */
+
+	WpGuiNodeCameraAspect() : WpGuiNodeBase2() {}
+	WpGuiNodeCameraAspect(const WpGuiNodeCameraAspect &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_camData[0], &src.m_camData[0],
+		       0x398u - offsetof(WpGuiNodeCameraAspect, m_camData));
+	}
+	virtual ~WpGuiNodeCameraAspect() {}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint16_t *w = reinterpret_cast<const uint16_t *>(stream->m_cursor);
+		m_camMode = w[0];
+		uint16_t hasExtra = w[1];
+		m_camFlags = *reinterpret_cast<const uint32_t *>(w + 2);
+		stream->m_cursor += 8u;
+		if (hasExtra != 0u) {
+			const float *f = reinterpret_cast<const float *>(stream->m_cursor);
+			m_camInvAspect = 1.0f / f[0];
+			m_camExtra = *reinterpret_cast<const uint32_t *>(f + 1);
+			stream->m_cursor += 8u;
+		}
+	}
+};
+
+/* Case 10: 0x81229754, size 0x3F0 */
+struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
+	uint8_t m_bsHead[0x24];    /* 0x324 */
+	uint32_t m_bsIdxA;         /* 0x348 */
+	uint32_t m_bsIdxB;         /* 0x34C */
+	uint32_t m_bsIdxC;         /* 0x350 */
+	uint32_t m_bsAlign;        /* 0x354 */
+	float m_bsCenter[4];       /* 0x358 */
+	uint8_t m_bsMid[0x08];     /* 0x368 */
+	uint32_t m_bsTag;          /* 0x370 */
+	float m_bsScaleX;          /* 0x374 */
+	float m_bsScaleY;          /* 0x378 */
+	float m_bsBias;            /* 0x37C */
+	float m_bsGain;            /* 0x380 */
+	uint8_t m_bsParams[0x48];  /* 0x384 */
+	BxVFontPanelLinkList m_blendList; /* 0x3CC */
+	uint32_t m_bsPostList;     /* 0x3DC */
+	uint16_t m_bsMode;         /* 0x3E0 */
+	uint16_t m_bsTail[7];      /* 0x3E2 */
+
+	WpGuiNodeBlendShape() : WpGuiNodeBase2() {}
+	WpGuiNodeBlendShape(const WpGuiNodeBlendShape &src) : WpGuiNodeBase2(src)
+	{
+		memcpy(&m_bsHead[0], &src.m_bsHead[0],
+		       0x3CCu - offsetof(WpGuiNodeBlendShape, m_bsHead));
+		m_bsPostList = src.m_bsPostList;
+		m_bsMode = src.m_bsMode;
+		memcpy(m_bsTail, src.m_bsTail, sizeof(m_bsTail));
+	}
+	virtual ~WpGuiNodeBlendShape()
+	{
+		WpGuiMaterialBase *it = m_blendList.m_head;
+		while (it != NULL) {
+			WpGuiMaterialBase *item = reinterpret_cast<WpGuiMaterialBase **>(it)[3];
+			if (item != NULL) {
+				item->~WpGuiMaterialBase();
+				g_guiLibAllocator->deallocate(item);
+			}
+			it = reinterpret_cast<WpGuiMaterialBase **>(it)[2];
+		}
+	}
+	virtual void updateNode(void *streamPtr)
+	{
+		WpGuiStreamReaderSimple *stream = static_cast<WpGuiStreamReaderSimple *>(streamPtr);
+		const uint8_t *b = stream->m_cursor;
+		m_bsIdxA = b[0];
+		m_bsIdxB = b[1];
+		m_bsIdxC = b[2];
+		m_bsMode = *reinterpret_cast<const uint16_t *>(b + 4);
+		const uint16_t *w = reinterpret_cast<const uint16_t *>(b + 8);
+		m_bsCenter[0] = static_cast<float>(w[0]) * 0.5f;
+		m_bsCenter[1] = static_cast<float>(w[1]) * 0.5f;
+		m_bsCenter[2] = static_cast<float>(w[2]) * 0.5f;
+		m_bsCenter[3] = 0.0f;
+		m_bsBias = static_cast<float>(static_cast<int16_t>(w[3])) * 0.0625f;
+		m_bsGain = static_cast<float>(w[4]) * 0.000015259022f;
+		m_bsScaleX = static_cast<float>(static_cast<int16_t>(w[5])) * 0.00024414062f;
+		m_bsScaleY = static_cast<float>(static_cast<int16_t>(w[6])) * 0.00024414062f;
+		m_bsTag = b[22];
+		stream->m_cursor += 23u;
+	}
+};
+
+struct WpGuiNode;
+extern void wpGuiSceneAppendNode(WpGuiNode *scene, WpGuiNode *node);
+extern void wpGuiSceneUpdateMatrices(WpGuiNode *scene);
+extern void wpGuiSceneUpdateInvMatrices(WpGuiNode *scene);
+
+/* 0x81135ac2 */
+__attribute__((noinline)) void **wpGuiNodeCloneSubNodes(const BxVFontPanel *src, BxVFontPanel *dst)
+{
+	int16_t count = static_cast<int16_t>(src->m_nodeCount);
+	void **out = static_cast<void **>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count + 1) * 4u, g_guiLibAllocator));
+	for (int i = 0; i < count; ++i) {
+		WpGuiNodeBase2 *orig = reinterpret_cast<WpGuiNodeBase2 *>(src->m_nodes[i]);
+		WpGuiNodeBase2 *copy = NULL;
+		switch (orig->m_nodeType) {
+		case 1: {
+			void *mem = wpGuiAllocGfxObj(0x498u);
+			if (mem != NULL) {
+				copy = new (mem) WpGuiDrawableNode(*static_cast<WpGuiDrawableNode *>(orig));
+			}
+			WpGuiDrawableNode *origD = static_cast<WpGuiDrawableNode *>(orig);
+			if (origD->m_materialData != NULL) {
+				float *matCopy = static_cast<float *>(
+					bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
+				static_cast<WpGuiDrawableNode *>(copy)->m_materialData = matCopy;
+				vst1q_f32(matCopy, vld1q_f32(static_cast<const float *>(origD->m_materialData)));
+			}
+			break;
+		}
+		case 3: {
+			void *mem = wpGuiAllocGfxObj(0x328u);
+			if (mem != NULL) {
+				copy = new (mem) BxVFontRootNode();
+				memcpy(reinterpret_cast<uint8_t *>(copy) + sizeof(void *),
+				       reinterpret_cast<const uint8_t *>(orig) + sizeof(void *),
+				       0x328u - sizeof(void *));
+			}
+			break;
+		}
+		case 4: {
+			void *mem = wpGuiAllocGfxObj(0x378u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeMeshHolder(*static_cast<WpGuiNodeMeshHolder *>(orig));
+			break;
+		}
+		case 5: {
+			void *mem = wpGuiAllocGfxObj(0x458u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeEffect(*static_cast<WpGuiNodeEffect *>(orig));
+			break;
+		}
+		case 6: {
+			void *mem = wpGuiAllocGfxObj(0x340u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeLightFalloff(*static_cast<WpGuiNodeLightFalloff *>(orig));
+			break;
+		}
+		case 7: {
+			void *mem = wpGuiAllocGfxObj(0x360u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeJoint(*static_cast<WpGuiNodeJoint *>(orig));
+			break;
+		}
+		case 8: {
+			void *mem = wpGuiAllocGfxObj(0x330u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeSpriteIndex(*static_cast<WpGuiNodeSpriteIndex *>(orig));
+			break;
+		}
+		case 9: {
+			void *mem = wpGuiAllocGfxObj(0x398u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeCameraAspect(*static_cast<WpGuiNodeCameraAspect *>(orig));
+			break;
+		}
+		case 10: {
+			void *mem = wpGuiAllocGfxObj(0x3F0u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeBlendShape(*static_cast<WpGuiNodeBlendShape *>(orig));
+			break;
+		}
+		case 12: {
+			void *mem = wpGuiAllocGfxObj(0x380u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeCameraTarget(*static_cast<WpGuiNodeCameraTarget *>(orig));
+			break;
+		}
+		case 14: {
+			void *mem = wpGuiAllocGfxObj(0x350u);
+			if (mem != NULL)
+				copy = new (mem) WpGuiNodeLocator(*static_cast<WpGuiNodeLocator *>(orig));
+			break;
+		}
+		case 15: {
+			void *mem = wpGuiAllocGfxObj(0x4A8u);
+			if (mem != NULL) {
+				copy = static_cast<WpGuiNodeBase2 *>(mem);
+				memcpy(copy, orig, 0x4A8u);
+			}
+			WpGuiDrawableNode *origD = static_cast<WpGuiDrawableNode *>(orig);
+			if (origD->m_materialData != NULL) {
+				float *matCopy = static_cast<float *>(
+					bxVFontPoolAllocRaw(0x10u, g_guiLibAllocator));
+				static_cast<WpGuiDrawableNode *>(copy)->m_materialData = matCopy;
+				vst1q_f32(matCopy, vld1q_f32(static_cast<const float *>(origD->m_materialData)));
+			}
+			break;
+		}
+		default:
+			break;
+		}
+		copy->m_ownerPanel = reinterpret_cast<WpGuiPanelRef *>(dst);
+		copy->m_extraPtrA = orig;
+		out[i] = copy;
+	}
+	out[count] = NULL;
+	return out;
+}
+
+/* 0x81135d30 */
+__attribute__((noinline)) BxVFontPanel *wpSceneNodeCreate(
+	void *mem, void *owner, WpGuiNode *srcPtr, int flags)
+{
+	BxVFontPanel *src = reinterpret_cast<BxVFontPanel *>(srcPtr);
+	BxVFontPanel *dst = new (mem) BxVFontPanel(
+		NULL, 0, NULL, 0, NULL);
+	uint8_t *dstBytes = reinterpret_cast<uint8_t *>(dst);
+	const uint8_t *srcBytes = reinterpret_cast<const uint8_t *>(src);
+
+	memcpy(dstBytes + 0x004, srcBytes + 0x004, 0x180u);
+	memcpy(dstBytes + 0x18C, srcBytes + 0x18C, 0x00Cu);
+	memcpy(dstBytes + 0x1A0, srcBytes + 0x1A0, 0x08Cu);
+	*reinterpret_cast<int *>(dstBytes + 0x128) = flags;
+	*reinterpret_cast<void **>(dstBytes + 0x12C) = owner;
+	*reinterpret_cast<uint32_t *>(dstBytes + 0x18C) = 0u;
+	*reinterpret_cast<uint32_t *>(dstBytes + 0x190) = 0u;
+
+	void **nodes = wpGuiNodeCloneSubNodes(src, dst);
+	dst->m_nodes = nodes;
+	int16_t count = *reinterpret_cast<const int16_t *>(srcBytes + 0x120);
+	void *idxCopy = bxVFontPoolAlloc(static_cast<unsigned int>(count) * 6u, g_guiLibAllocator);
+	memcpy(idxCopy, *reinterpret_cast<const void *const *>(srcBytes + 0x174),
+	       static_cast<size_t>(count) * 6u);
+	*reinterpret_cast<void **>(dstBytes + 0x174) = idxCopy;
+
+	void *visA = bxVFontPoolAlloc(static_cast<unsigned int>(count), g_guiLibAllocator);
+	memset(visA, 0, static_cast<size_t>(count));
+	*reinterpret_cast<void **>(dstBytes + 0x178) = visA;
+
+	void *visB = bxVFontPoolAlloc(static_cast<unsigned int>(count), g_guiLibAllocator);
+	memset(visB, 0, static_cast<size_t>(count));
+	*reinterpret_cast<void **>(dstBytes + 0x17C) = visB;
+
+	if (*reinterpret_cast<const uint32_t *>(dstBytes + 0x1C8) != 0u) {
+		uint16_t cap = *reinterpret_cast<const uint16_t *>(dstBytes + 0x1C4);
+		int16_t *table = static_cast<int16_t *>(
+			bxVFontPoolAlloc(static_cast<unsigned int>(cap + 1u) * 2u, g_guiLibAllocator));
+		table[0] = -1;
+		*reinterpret_cast<int16_t **>(dstBytes + 0x1CC) = table;
+	}
+
+	wpGuiSceneAppendNode(static_cast<WpGuiNode *>(owner), reinterpret_cast<WpGuiNode *>(dst));
+	wpGuiSceneUpdateMatrices(reinterpret_cast<WpGuiNode *>(dst));
+	wpGuiSceneUpdateInvMatrices(reinterpret_cast<WpGuiNode *>(dst));
+	return dst;
 }
 
 /* 0x81131cd2 */
