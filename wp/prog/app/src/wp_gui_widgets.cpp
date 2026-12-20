@@ -2,6 +2,7 @@
 #include "wp_gui_audio.h"
 #include "wp_gui_font_pool.h"
 #include "chara.h"
+#include "cxalloc_compat.h"
 #include "sh_heap.h"
 
 #include <arm_neon.h>
@@ -487,7 +488,7 @@ void WpGuiHeap::freeArray(void *ptr, int tag, int info)
 	}
 }
 
-extern WpGuiHeap *g_guiFontHeap;
+WpGuiHeap *g_guiFontHeap = NULL;
 
 void *wpGuiFontAlloc(void *userData, size_t size)
 {
@@ -631,7 +632,7 @@ WpGuiClearableState *WpGuiClearableState::reset()
 }
 
 extern uint32x4_t g_guiAbsMask;
-extern void *g_guiRoot;
+void *g_guiRoot = NULL;
 extern int wpGuiDestroyTree(void *root, WpMemAllocator *allocator, int flags);
 
 uint32x4_t *wpGuiInitAbsMask()
@@ -644,4 +645,154 @@ uint32x4_t *wpGuiInitAbsMask()
 int wpGuiReleaseRoot()
 {
 	return wpGuiDestroyTree(g_guiRoot, g_guiAllocator, 0);
+}
+
+struct WpGuiCvAllocator : public WpCvAllocator {
+	virtual ~WpGuiCvAllocator();
+	virtual void *allocate(size_t size, const char *file, int line);
+	virtual void *allocateAligned(size_t size, size_t alignment, const char *file, int line);
+	virtual void *reallocate(void *ptr, size_t size, const char *file, int line);
+	virtual void *reallocateAligned(void *ptr, size_t size, size_t alignment, const char *file, int line);
+	virtual void deallocate(void *ptr, const char *file, int line);
+};
+
+WpGuiCvAllocator::~WpGuiCvAllocator()
+{
+}
+
+void *WpGuiCvAllocator::allocate(size_t size, const char *file, int line)
+{
+	WpGuiHeap *heap = reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	return heap->allocArray(size, reinterpret_cast<int>(file), line);
+}
+
+void *WpGuiCvAllocator::allocateAligned(size_t size, size_t alignment, const char *file, int line)
+{
+	WpGuiHeap *heap = reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	return heap->allocAlignedArray(alignment, size, reinterpret_cast<int>(file), line);
+}
+
+void *WpGuiCvAllocator::reallocate(void *ptr, size_t size, const char *file, int line)
+{
+	WpGuiHeap *heap = reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	return heap->reallocArray(ptr, size, reinterpret_cast<int>(file), line);
+}
+
+void *WpGuiCvAllocator::reallocateAligned(void *ptr, size_t size, size_t alignment, const char *file, int line)
+{
+	(void)alignment;
+	WpGuiHeap *heap = reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	return heap->reallocArray(ptr, size, reinterpret_cast<int>(file), line);
+}
+
+void WpGuiCvAllocator::deallocate(void *ptr, const char *file, int line)
+{
+	WpGuiHeap *heap = reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	heap->freeArray(ptr, reinterpret_cast<int>(file), line);
+}
+
+WpMemAllocator *g_guiAllocator = NULL;
+WpGuiHeap *g_guiRoHeap = NULL;
+WpGuiHeap *g_guiRwHeap = NULL;
+extern WpGuiCvAllocator g_guiCvAllocator;
+
+static inline WpGuiHeap *wpGuiCreateIndexedHeap(SceSize size, int heapIndex, const char *name)
+{
+	WpGuiHeap *heap = new WpGuiHeap();
+	if (heap != NULL) {
+		heap->m_heapIndex = heapIndex;
+		void *base = wpCharaAllocAlignedByHeapIndex(0x10u, size, heapIndex);
+		heap->m_base = base;
+		heap->m_heap.initialize(
+			base, static_cast<uint8_t *>(base) + size, name, true);
+	}
+	return heap;
+}
+
+void wpGuiInitHeaps()
+{
+	g_guiAllocator = reinterpret_cast<WpMemAllocator *>(
+		wpGuiCreateIndexedHeap(0xA00000u, 2, "pk_main"));
+	g_guiRoHeap = wpGuiCreateIndexedHeap(0x600000u, 0, "pk_g_ro");
+	g_guiRwHeap = wpGuiCreateIndexedHeap(0x1300000u, 1, "pk_g_rw");
+	wpCvSetAllocator(&g_guiCvAllocator);
+}
+
+void wpGuiTermHeaps()
+{
+	wpCvSetAllocator(NULL);
+	if (g_guiRwHeap != NULL)
+		delete g_guiRwHeap;
+	if (g_guiRoHeap != NULL)
+		delete g_guiRoHeap;
+	if (g_guiAllocator != NULL)
+		delete reinterpret_cast<WpGuiHeap *>(g_guiAllocator);
+	g_guiRwHeap = NULL;
+	g_guiRoHeap = NULL;
+	g_guiAllocator = NULL;
+}
+
+struct WpGuiReleaseEntry {
+	uint32_t m_frame;
+	void *m_target;
+};
+
+struct WpGuiReleaseQueue {
+	uint32_t m_frame;
+	uint32_t m_delay;
+	void (*m_releaseFn)(void *);
+	uint32_t m_dequeAlloc;
+	WpGuiReleaseEntry **m_buckets;
+	uint32_t m_bucketCount;
+	uint32_t m_head;
+	uint32_t m_count;
+
+	void popFront()
+	{
+		if (m_count != 0) {
+			uint32_t cap = m_bucketCount << 1;
+			m_head++;
+			if (m_head >= cap)
+				m_head = 0;
+			if (--m_count == 0)
+				m_head = 0;
+		}
+	}
+};
+
+void wpGuiReleaseTarget(void *target)
+{
+	if (target != NULL)
+		delete static_cast<WpGuiAllocatorBase *>(target);
+}
+
+void wpGuiInitReleaseQueue()
+{
+	WpGuiReleaseQueue *queue = static_cast<WpGuiReleaseQueue *>(
+		wpGuiAlloc(sizeof(WpGuiReleaseQueue), g_guiAllocator));
+	if (queue != NULL) {
+		queue->m_buckets = NULL;
+		queue->m_bucketCount = 0;
+		queue->m_releaseFn = wpGuiReleaseTarget;
+		queue->m_delay = 2;
+		queue->m_head = 0;
+		queue->m_count = 0;
+	}
+	g_guiRoot = queue;
+}
+
+void wpGuiTickReleaseQueue()
+{
+	WpGuiReleaseQueue *queue = static_cast<WpGuiReleaseQueue *>(g_guiRoot);
+	queue->m_frame++;
+	while (queue->m_count != 0) {
+		uint32_t bucket = queue->m_head >> 1;
+		if (bucket >= queue->m_bucketCount)
+			bucket -= queue->m_bucketCount;
+		WpGuiReleaseEntry *entry = &queue->m_buckets[bucket][queue->m_head & 1];
+		if (entry->m_frame > queue->m_frame)
+			break;
+		queue->m_releaseFn(entry->m_target);
+		queue->popFront();
+	}
 }
