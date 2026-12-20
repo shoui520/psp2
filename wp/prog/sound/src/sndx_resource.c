@@ -1551,3 +1551,58 @@ unsigned int sndxResourceCollectRegions(const SxdResourceSectionTable *resource,
 	}
 	return 0;
 }
+
+/* 0x810979f0 */
+int sndxResourceFindSubData(const SxdResourceSectionTable *resource, int offset, int fallback)
+{
+	if (offset != 0)
+		return (int)(uintptr_t)(resource->m_base + offset);
+	return fallback;
+}
+
+typedef struct SndxResourceHandleNode {
+	void *m_self;
+	const int *m_handlePtr;
+} SndxResourceHandleNode;
+
+/* 0x810979fc */
+int sndxResourceGetHandle(const SndxResourceHandleNode *node)
+{
+	if (node != NULL)
+		return *node->m_handlePtr;
+	return -1;
+}
+
+/* 0x81097a0e */
+const void *sndxResourceGetWave(const SxdResourceSectionTable *resource, unsigned int index)
+{
+	const int32_t *entry;
+
+	if (resource == NULL || resource->m_waveCount <= index)
+		return NULL;
+	entry = (const int32_t *)resource->m_waves + index;
+	if (*entry == 0)
+		return NULL;
+	return (const uint8_t *)entry + *entry;
+}
+
+/* 0x81097a2e */
+const void *sndxResourceGetSeq(const SxdResourceSectionTable *resource, unsigned int index)
+{
+	const int32_t *entry;
+
+	if (resource == NULL || resource->m_seqCount <= index)
+		return NULL;
+	entry = (const int32_t *)resource->m_seqs + index;
+	if (*entry == 0)
+		return NULL;
+	return (const uint8_t *)entry + *entry;
+}
+
+/* 0x81097dca */
+const void *sndxResourceGetBussFxSection(const SxdResourceSectionTable *resource)
+{
+	if (resource != NULL)
+		return (const uint8_t *)&resource->m_bsfx + 8;
+	return NULL;
+}
