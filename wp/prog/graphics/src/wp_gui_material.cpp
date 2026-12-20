@@ -4849,3 +4849,74 @@ void wpGuiSceneReleaseEmitterAnims(uint8_t *scene, const uint8_t *ownerNode)
 		}
 	}
 }
+
+/* 0x812296f4, size 0x4A4 */
+struct WpGuiNodeBoneDrawable : public WpGuiDrawableNode {
+	uint8_t m_bonePad[0x49C - 0x481]; /* 0x481 */
+	void *m_boneWeights;              /* 0x49C */
+	void *m_boneIndices;              /* 0x4A0 */
+
+	__attribute__((noinline)) WpGuiNodeBoneDrawable()
+		: WpGuiDrawableNode()
+	{
+		m_nodeType = 15u;
+		m_boneIndices = NULL;
+		m_boneWeights = NULL;
+	}
+
+	__attribute__((noinline)) virtual ~WpGuiNodeBoneDrawable()
+	{
+		if (m_boneWeights != NULL)
+			g_guiLibAllocator->deallocate(m_boneWeights);
+		if (m_boneIndices != NULL)
+			g_guiLibAllocator->deallocate(m_boneIndices);
+	}
+};
+
+extern uint32_t g_guiRenderCtxTag;
+
+/* 0x81229790, size 0x54 */
+struct WpGuiRenderCtx : public WpGuiMaterialBase {
+	uint32_t m_reservedA;         /* 0x04 */
+	uint32_t m_reservedB;         /* 0x08 */
+	void *m_ringBufs[3];          /* 0x0C */
+	void *m_curRingBuf;           /* 0x18 */
+	uint32_t m_ringIdx;           /* 0x1C */
+	int m_fenceA;                 /* 0x20 */
+	int m_fenceB;                 /* 0x24 */
+	uint32_t m_reservedC[2];      /* 0x28 */
+	uint32_t m_counters[8];       /* 0x30 */
+	uint32_t m_tag;               /* 0x50 */
+
+	__attribute__((noinline)) WpGuiRenderCtx()
+	{
+		for (int i = 0; i < 3; ++i)
+			m_ringBufs[i] = g_guiLibVramAllocator->allocateAligned(16u, 0x100000u);
+		m_curRingBuf = m_ringBufs[0];
+		m_ringIdx = 0u;
+		m_tag = g_guiRenderCtxTag;
+		m_fenceB = -1;
+		m_fenceA = -1;
+		for (int i = 0; i < 8; ++i)
+			m_counters[i] = 0u;
+	}
+
+	__attribute__((noinline)) virtual ~WpGuiRenderCtx()
+	{
+		for (int i = 0; i < 3; ++i)
+			g_guiLibVramAllocator->deallocate(m_ringBufs[i]);
+	}
+};
+
+/* 0x81137f70 */
+__attribute__((noinline))
+float32x4_t wpGuiUnpackRgbU8(const uint8_t *rgb)
+{
+	float32x4_t vec = {
+		static_cast<float>(rgb[0]),
+		static_cast<float>(rgb[1]),
+		static_cast<float>(rgb[2]),
+		0.0f
+	};
+	return vmulq_n_f32(vec, 1.0f / 255.0f);
+}
