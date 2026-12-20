@@ -9,6 +9,7 @@
 
 extern unsigned int g_sndxApiFlags;
 extern int g_sndxLogErrState;
+extern int g_sndxLogState;
 
 extern void sndxMemZero(void *dst, unsigned int size);
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
@@ -225,8 +226,13 @@ int sndxSeqLogError(int err, const char *file, int line, const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	if ((g_sndxApiFlags & 1u) != 0 || g_sndxLogErrState != 0)
-		sndxLogOutput(0, 1, err, file, line, fmt, ap);
+	if ((g_sndxApiFlags & 1u) == 0) {
+		if (g_sndxLogErrState == 0) {
+			va_end(ap);
+			return err;
+		}
+	}
+	sndxLogOutput(0, 1, err, file, line, fmt, ap);
 	va_end(ap);
 	return err;
 }
@@ -236,14 +242,23 @@ void sndxSeqLogTrace(const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	if ((g_sndxApiFlags & 4u) != 0 || g_sndxLogErrState != 0)
-		sndxLogOutput(0, 4, 0, NULL, 0, fmt, ap);
+	if ((g_sndxApiFlags & 4u) == 0) {
+		if (g_sndxLogErrState == 0) {
+			va_end(ap);
+			return;
+		}
+	}
+	sndxLogOutput(0, 4, 0, NULL, 0, fmt, ap);
 	va_end(ap);
 }
 
 static inline int sndxSeqIsTraceEnabled(void)
 {
-	return (g_sndxApiFlags & 0x20000u) != 0 || g_sndxLogErrState != 0;
+	if ((g_sndxApiFlags & 0x20000u) != 0)
+		return 1;
+	if (g_sndxLogState != 0)
+		return 1;
+	return 0;
 }
 
 static inline unsigned int sndxSeqReadVlq(SndxSeqVoice *seq)
@@ -495,23 +510,25 @@ int sndxSeqDriverSetup(SndxSeqVoice *seq, const SndxSeqSetupParam *param)
 /* 0x81091f50 */
 int sndxSeqSetVariable(SndxSeqVoice *seq, int scope, unsigned int index, int value)
 {
-	if (scope == 0) {
+	switch (scope) {
+	case 0:
 		if (index >= 4u)
 			return -7;
 		seq->m_instance->m_sharedVars[index] = value;
-		return 0;
-	}
-	if (scope == 1) {
+		break;
+	case 1:
 		if (index >= 4u)
 			return -7;
 		seq->m_state.m_localVars[index] = value;
-		return 0;
-	}
-	if (scope == 2) {
+		break;
+	case 2: {
 		int err = sceSndxSetGlobalVariable(index, value);
-		if (err >= 0)
-			return 0;
-		return err;
+		if (err < 0)
+			return err;
+		break;
+	}
+	default:
+		break;
 	}
 	return 0;
 }

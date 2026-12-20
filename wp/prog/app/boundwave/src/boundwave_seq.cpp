@@ -892,10 +892,25 @@ extern WpBoundWaveTexMgr *g_boundWaveTexMgr;
 
 struct WpBoundWaveTexSet4 {
 	SceGxmTexture *m_tex[4];
+	WpBoundWaveTexSet4()
+	{
+		m_tex[0] = NULL;
+		m_tex[1] = NULL;
+		m_tex[2] = NULL;
+		m_tex[3] = NULL;
+	}
 };
 
 struct WpBoundWaveTexSet5 {
 	SceGxmTexture *m_tex[5];
+	WpBoundWaveTexSet5()
+	{
+		m_tex[0] = NULL;
+		m_tex[1] = NULL;
+		m_tex[2] = NULL;
+		m_tex[3] = NULL;
+		m_tex[4] = NULL;
+	}
 };
 
 /* 0x81017112 */
@@ -912,7 +927,7 @@ __attribute__((noinline)) void *wpCharaCreateWaveTex(const char *name, const cha
 		sceGxmTextureSetUAddrModeSafe(texJiraA, 0);
 		sceGxmTextureSetVAddrModeSafe(texJiraB, 0);
 		sceGxmTextureSetUAddrModeSafe(texJiraB, 0);
-		WpBoundWaveTexSet4 *set = new WpBoundWaveTexSet4();
+		WpBoundWaveTexSet4 *set = new WpBoundWaveTexSet4;
 		set->m_tex[0] = texA;
 		set->m_tex[1] = texJiraA;
 		set->m_tex[2] = texJiraB;
@@ -947,7 +962,7 @@ __attribute__((noinline)) void *wpCharaCreateWaveDefault()
 		sceGxmTextureSetVAddrModeSafe(texMic, 2);
 		sceGxmTextureSetUAddrModeSafe(texRec, 2);
 		sceGxmTextureSetUAddrModeSafe(texBroken, 2);
-		WpBoundWaveTexSet5 *set = new WpBoundWaveTexSet5();
+		WpBoundWaveTexSet5 *set = new WpBoundWaveTexSet5;
 		set->m_tex[0] = texGauge;
 		set->m_tex[1] = texBar;
 		set->m_tex[2] = texMic;

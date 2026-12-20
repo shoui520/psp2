@@ -587,7 +587,7 @@ int CFirstTouchTapState::pollHover()
 		return 0;
 
 	for (std::vector<CTapTarget>::iterator it = m_targets.begin(); it != m_targets.end(); ++it) {
-		if (it->m_state < 2) {
+		if (it->m_state == 0 || it->m_state == 1) {
 			TouchPanel *hoverPanel = g_charaTouchSys.getPanel(0);
 			if (hoverPanel->isTouchInRect(
 				    static_cast<unsigned short>(it->m_hitRect[0]),
