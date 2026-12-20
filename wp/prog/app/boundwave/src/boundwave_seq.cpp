@@ -174,6 +174,7 @@ static int wpBoundWaveMicThread(SceSize args, void *argp)
 	return 0;
 }
 
+__attribute__((noinline))
 static CBoundWaveMusicIcons *wpBoundWaveInitMusicIcons(CBoundWaveMusicIcons *icons,
 						       WpModelDefineList *models,
 						       RenderSystem *renderSys)
@@ -547,6 +548,7 @@ void CBoundWaveSeq::updateGuideAndHint()
 	}
 }
 
+__attribute__((noinline))
 static void wpBoundWaveUpdateVoiceMaterial(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
 {
 	float t = (voice->m_radius - 50.0f) / 250.0f;
@@ -567,6 +569,7 @@ static void wpBoundWaveUpdateVoiceMaterial(CBoundWaveVoice *voice, GxmCmdBuffer 
 	}
 }
 
+__attribute__((noinline))
 static void wpBoundWaveUpdateVoiceTransform(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
 {
 	float scale = voice->m_scale / 10.0f;
@@ -1279,6 +1282,7 @@ static int wpBoundWaveAnalyzeMic(unsigned char slot, float *outLevel)
 }
 
 /* 0x8101bc0e */
+__attribute__((noinline))
 static CBoundWaveMicSample *wpBoundWaveBuildMicSample(
 	uint64_t startFrame, uint64_t peakFrame, uint64_t endFrame,
 	char clockLow, char beatTick)

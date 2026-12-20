@@ -1,4 +1,6 @@
 #include "firsttouch_seq.h"
+#include "btouch_phase.h"
+#include "flick_phase.h"
 #include "tap_phase.h"
 
 #include <new>
@@ -107,9 +109,9 @@ void CFirstTouchSeq::onPause()
 WpAppSceneBase *CFirstTouchSeq::update()
 {
 	g_touchSys.update();
-	if (m_subState != NULL && m_subState->m_showMenu != 0)
+	if (m_subState != NULL && m_subState->m_menuInputEnabled != 0)
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(
-			reinterpret_cast<WpMenuUpdateResult *>(&m_subState->m_pad[64]));
+			reinterpret_cast<WpMenuUpdateResult *>(&m_subState->m_menuKind));
 	m_fade.update(1.0f / 60.0f);
 
 	int nextState = -1;
@@ -132,24 +134,73 @@ WpAppSceneBase *CFirstTouchSeq::update()
 			delete m_subState;
 			m_subState = NULL;
 		}
-		if (nextState == 7) {
+		switch (nextState) {
+		case 0: {
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchLoadState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchLoadState(this) : NULL;
+			m_state = 0;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 1: {
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchDebugState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchDebugState(this) : NULL;
+			m_state = 1;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 2: {
+			if (m_stageActive == 0)
+				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchTapState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchTapState(this) : NULL;
+			m_state = 2;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 3: {
+			if (m_stageActive == 0)
+				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchFlickState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchFlickState(this) : NULL;
+			m_state = 3;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 4: {
+			if (m_stageActive == 0)
+				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchBackState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchBackState(this) : NULL;
+			m_state = 4;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 5: {
+			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchResultState), false);
+			m_subState = (mem != NULL) ? new (mem) CFirstTouchResultState(this) : NULL;
+			m_state = 5;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
+		}
+		case 7: {
 			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CTopMenu2Seq), false);
 			if (mem != NULL)
 				return new (mem) CTopMenu2Seq();
 			return NULL;
 		}
-		if (nextState == 2) {
-			if (m_stageActive == 0)
-				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
-			void *mem = g_wpHeaps[4].mHeap.allocate(0xF0u, false);
-			if (mem != NULL) {
-				m_subState = reinterpret_cast<CFirstTouchStateBase *>(
-					new (mem) CFirstTouchTapState(this));
-			}
+		default:
+			m_state = nextState;
+			if (m_subState != NULL)
+				m_subState->onEnter();
+			break;
 		}
-		m_state = nextState;
-		if (m_subState != NULL)
-			m_subState->onEnter();
 	}
 	return NULL;
 }
@@ -193,7 +244,7 @@ int CFirstTouchSeq::render()
 		m_fade.draw(cmd);
 	}
 
-	if (m_subState->m_showMenu != 0)
+	if (m_subState->m_menuInputEnabled != 0)
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(cmd);
 
 	display->endScene(1);
@@ -203,7 +254,7 @@ int CFirstTouchSeq::render()
 /* 0x8102e0d0 */
 void CFirstTouchResultState::onEnter()
 {
-	m_showMenu = 1;
+	m_menuInputEnabled = 1;
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 	menu->startApp("final_result");
 	wpMenuSetResultTime(menu, 3, 0);
@@ -233,7 +284,7 @@ int CFirstTouchResultState::update()
 	int menuAction = *reinterpret_cast<int *>(stateBytes + 0x50);
 	int menuButton = *reinterpret_cast<int *>(stateBytes + 0x54);
 
-	if (m_showMenu != 0 && menuButton != -1 && menuKind == 1) {
+	if (m_menuInputEnabled != 0 && menuButton != -1 && menuKind == 1) {
 		if (menuAction == 3 && menuButton == 5)
 			return 7;
 		if (menuButton == 1 || menuButton == 7) {

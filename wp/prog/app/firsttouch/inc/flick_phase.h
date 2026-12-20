@@ -3,11 +3,9 @@
 #include <stdint.h>
 
 #include "chara.h"
+#include "firsttouch_seq.h"
 #include "wp_camera.h"
 #include "wp_timer.h"
-
-class CFirstTouchSeq;
-class GxmCmdBuffer;
 
 struct CFlickSticker {
 	int update();
@@ -40,7 +38,20 @@ struct CFlickCarousel {
 	float m_snapTarget;
 };
 
-struct CFirstTouchFlickState {
+struct CFirstTouchFlickState : public CFirstTouchStateBase {
+	CFirstTouchFlickState(CFirstTouchSeq *owner)
+		: CFirstTouchStateBase(owner)
+		, m_carousel(NULL)
+		, m_phase(0)
+		, m_activeSticker(NULL)
+		, m_targetId(0)
+		, m_delayCounter(0)
+		, m_touchId(-1)
+		, m_introPhase(1)
+	{
+		wpVec4Init(reinterpret_cast<WpVec4 *>(m_camEye));
+		wpVec4Init(reinterpret_cast<WpVec4 *>(m_camTarget));
+	}
 	void initStickers();
 	int pollStartTouch();
 	int updateIntro();
@@ -50,17 +61,6 @@ struct CFirstTouchFlickState {
 	virtual void render();
 	virtual void renderOverlay(GxmCmdBuffer *cmd);
 
-	uint32_t m_owner;
-	WpCamera *m_camera;
-	CFirstTouchSeq *m_seq;
-	WpTimer m_timer;
-	uint64_t m_elapsedTime;
-	uint8_t m_paused;
-	int m_menuKind;
-	int m_menuAction;
-	int m_menuButton;
-	uint32_t m_menuExtra[2];
-	uint8_t m_menuInputEnabled;
 	CFlickCarousel *m_carousel;
 	CFlickSticker m_stickers[10];
 	float m_camEye[3];

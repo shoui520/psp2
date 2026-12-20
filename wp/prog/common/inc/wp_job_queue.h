@@ -1,6 +1,7 @@
 #pragma once
 
 #include <kernel.h>
+#include <stddef.h>
 #include <stdint.h>
 
 namespace JfConcurrent {
@@ -60,7 +61,24 @@ struct WpJobWorker {
 };
 
 struct WpJobWorkerPool {
-	WpJobQueue *m_reserved;
+	WpJobWorkerPool()
+		: m_activeQueue(NULL)
+		, m_stopRequested(0)
+	{
+		m_workers[0] = NULL;
+		m_workers[1] = NULL;
+	}
+	virtual ~WpJobWorkerPool()
+	{
+		destroy();
+		for (int i = 0; i < 2; ++i) {
+			if (m_workers[i] != NULL) {
+				delete m_workers[i];
+				m_workers[i] = NULL;
+			}
+		}
+	}
+
 	WpJobWorker *m_workers[2];
 	SceUID m_doneSema;
 	SceUID m_workSema;

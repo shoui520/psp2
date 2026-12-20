@@ -9,8 +9,11 @@
 #include "render_system.h"
 #include "wp_camera.h"
 #include "wp_fade.h"
+#include "wp_timer.h"
 
 class CFirstTouchSeq;
+class GxmCmdBuffer;
+extern void wpFirstTouchStageLoad(void *stage, WpCamera *camera);
 
 /* Sub-object entry in CFirstTouchSeq (896 bytes: CharaSubObject + 16B tail). */
 struct CFirstTouchSubSlot {
@@ -28,6 +31,7 @@ struct CFirstTouchSubSlot {
 /* Base state interface for First Touch (Quick Touch) minigame states. */
 class CFirstTouchStateBase {
 public:
+	inline CFirstTouchStateBase(CFirstTouchSeq *owner);
 	virtual ~CFirstTouchStateBase() {}
 	virtual void onEnter() = 0;
 	virtual void onPause() = 0;
@@ -37,19 +41,57 @@ public:
 
 	CFirstTouchSeq *m_owner;
 	WpCamera *m_camera;
-	void *m_stage;
-	uint8_t m_pad[80];
-	uint8_t m_showMenu;
+	CFirstTouchSeq *m_seq;
+	WpTimer m_timer;
+	uint64_t m_elapsedTime;
+	uint8_t m_paused;
+	int m_menuKind;
+	int m_menuAction;
+	int m_menuButton;
+	uint32_t m_menuExtra[2];
+	uint8_t m_menuInputEnabled;
+};
+
+/* Stage load state for First Touch (0x68 bytes, vtable 0x812241b4). */
+class CFirstTouchLoadState : public CFirstTouchStateBase {
+public:
+	CFirstTouchLoadState(CFirstTouchSeq *owner)
+		: CFirstTouchStateBase(owner)
+	{
+	}
+	virtual void onEnter() { wpFirstTouchStageLoad(m_seq, m_camera); }
+	virtual void onPause() {}
+	virtual int update() { return 2; }
+	virtual void render() {}
+	virtual void renderOverlay(GxmCmdBuffer *cmd) { (void)cmd; }
+};
+
+/* Debug select state for First Touch (0x68 bytes, vtable 0x812242d8). */
+class CFirstTouchDebugState : public CFirstTouchStateBase {
+public:
+	CFirstTouchDebugState(CFirstTouchSeq *owner)
+		: CFirstTouchStateBase(owner)
+	{
+	}
+	virtual void onEnter();
+	virtual void onPause() {}
+	virtual int update();
+	virtual void render();
+	virtual void renderOverlay(GxmCmdBuffer *cmd) { (void)cmd; }
 };
 
 /* Result summary state for First Touch (0x68 bytes, vtable 0x812241d8). */
 class CFirstTouchResultState : public CFirstTouchStateBase {
 public:
+	CFirstTouchResultState(CFirstTouchSeq *owner)
+		: CFirstTouchStateBase(owner)
+	{
+	}
 	virtual void onEnter();
 	virtual void onPause() {}
 	virtual int update();
 	virtual void render();
-	virtual void renderOverlay(GxmCmdBuffer *cmd) {}
+	virtual void renderOverlay(GxmCmdBuffer *cmd) { (void)cmd; }
 };
 
 /* Welcome Park "Quick Touch" (firsttouch) minigame scene (0x788A0 bytes). */
@@ -114,3 +156,14 @@ public:
 	int m_state;
 	uint32_t m_counters[8];
 };
+
+inline CFirstTouchStateBase::CFirstTouchStateBase(CFirstTouchSeq *owner)
+	: m_owner(owner)
+	, m_camera(&owner->m_camera)
+	, m_seq(reinterpret_cast<CFirstTouchSeq *>(&owner->m_bgObj))
+	, m_timer(0x0000000165a0bbffULL)
+	, m_elapsedTime(0)
+	, m_paused(0)
+	, m_menuInputEnabled(0)
+{
+}

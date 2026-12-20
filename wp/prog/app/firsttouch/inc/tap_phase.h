@@ -62,7 +62,7 @@ struct CTapPatternStep {
 	int m_positions[10];
 };
 
-struct CFirstTouchTapState {
+struct CFirstTouchTapState : public CFirstTouchStateBase {
 	CFirstTouchTapState(CFirstTouchSeq *owner);
 	virtual ~CFirstTouchTapState()
 	{
@@ -89,17 +89,6 @@ struct CFirstTouchTapState {
 	virtual void render();
 	virtual void renderOverlay(GxmCmdBuffer *cmd) {}
 
-	uint32_t m_owner;
-	WpCamera *m_camera;
-	CFirstTouchSeq *m_seq;
-	WpTimer m_timer;
-	uint64_t m_elapsedTime;
-	uint8_t m_paused;
-	int m_menuKind;
-	int m_menuAction;
-	int m_menuButton;
-	uint32_t m_menuExtra[2];
-	uint8_t m_menuInputEnabled;
 	std::vector<CTapTarget> m_targets;
 	std::vector<CTapPatternStep *> m_patterns;
 	float m_slotPos[10][2];

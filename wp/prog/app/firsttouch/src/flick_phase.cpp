@@ -20,7 +20,7 @@ extern unsigned char g_charaDisplayStorage[];
 extern CharaManagerStorage g_charaHeapManager;
 extern unsigned char g_charaBgmState[];
 extern unsigned char g_hintAppState[];
-extern unsigned char g_firstTouchFlickIntroDone;
+unsigned char g_firstTouchFlickIntroDone;
 extern unsigned char g_trophyDialogState[];
 
 extern int wpCharaMotIsActive(void *motCtrl);

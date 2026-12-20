@@ -2108,6 +2108,7 @@ int sndxStreamSetCrypto(void *streamPtr, uint32_t unused, uint64_t key, uint32_t
 }
 
 /* 0x8109addc */
+__attribute__((noinline))
 static int sndxStreamPushSection(SndxStreamHandleExt *stream, const SndxStreamSection *req)
 {
 	uint8_t count = stream->m_sectionCount;

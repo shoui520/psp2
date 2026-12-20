@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "chara.h"
+#include "firsttouch_seq.h"
 #include "flick_stage.h"
 #include "menu.h"
 #include "sh_heap.h"
@@ -587,8 +588,13 @@ int wpDbgMenuButton(int x, int y, int color, const char *fmt, ...)
 
 static const int kDebugMenuColor = -1;
 
+/* 0x8103244c */
+void CFirstTouchDebugState::onEnter()
+{
+}
+
 /* 0x8103244e */
-int wpFirstTouchDebugSelectMenu()
+int CFirstTouchDebugState::update()
 {
 	int selected = -1;
 	wpDbgMenuText(20, 20, kDebugMenuColor, "SELECT GAMEN");
@@ -607,20 +613,14 @@ extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_charaRenderContext[];
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 
-struct CFirstTouchStageDebugView {
-	uint32_t m_owner;
-	uint32_t m_state;
-	WpCamera *m_camera;
-};
-
 /* 0x810324ec */
-void wpFirstTouchStageSubmitDebug(CFirstTouchStageDebugView *view)
+void CFirstTouchDebugState::render()
 {
 	GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(g_charaDisplayStorage + 0x2C);
 	cmd->emit(20u, 0u);
 	cmd->emit(26u, 0u);
 	cmd->emit(16u, 0x00400000u);
-	view->m_camera->setFov(1.0f, 0.1f, 2048.0f);
-	view->m_camera->lookAt(0.0f, 400.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-	wpCharaManagerBeginScene(g_charaRenderContext, cmd, view->m_camera);
+	m_camera->setFov(1.0f, 0.1f, 2048.0f);
+	m_camera->lookAt(0.0f, 400.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+	wpCharaManagerBeginScene(g_charaRenderContext, cmd, m_camera);
 }

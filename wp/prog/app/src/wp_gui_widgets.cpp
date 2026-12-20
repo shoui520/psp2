@@ -1238,7 +1238,6 @@ extern WpGuiOverlaySlot g_guiOverlaySlots[6];
 void wpGuiOverlaySetActive(void *overlay, int active);
 uint32_t wpGuiOverlayDetachSlot(void *overlay, int index, uint8_t *name);
 void wpGuiOverlayDestroy(void *overlay);
-void wpGuiTextWindowDestroy(void *win);
 void wpGuiFinderOverlayDestroy(void *overlay);
 int wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layer, void *target);
 void wpGuiCanvasViewDestroy(void *view);
@@ -1318,9 +1317,9 @@ __attribute__((noinline)) int wpGuiDestroyWidgets(WpGuiApp *app)
 		alloc->deallocate(bg);
 		alloc = g_guiAllocator;
 	}
-	void *textWin = app->m_textWindow;
+	WpTextWindow *textWin = static_cast<WpTextWindow *>(app->m_textWindow);
 	if (textWin != NULL) {
-		wpGuiTextWindowDestroy(textWin);
+		textWin->~WpTextWindow();
 		alloc->deallocate(textWin);
 		alloc = g_guiAllocator;
 	}
@@ -3299,7 +3298,6 @@ void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, const char
 void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
 void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, const char *name, const void *data) __attribute__((noinline));
 void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner) __attribute__((noinline));
-void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex) __attribute__((noinline));
 void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
 			       int duration, int loop, int flag) __attribute__((noinline));
 extern void wpGuiAnimPlayBlend(WpGuiAnimPlayer *playerPtr, int duration, uint8_t flag,
@@ -3382,7 +3380,8 @@ __attribute__((noinline)) void wpGuiOverlayInnerReset(WpGuiOverlayInner *inner, 
 	}
 	WpGuiOverlayPlaneView *finalView =
 		reinterpret_cast<WpGuiOverlayPlaneView *>(&inner->m_planes[inner->m_activePlane] + 1);
-	wpGuiOverlayInnerPlaneSetTexture(finalView->m_plane, texPtr);
+	reinterpret_cast<WpGuiFinderPlane *>(finalView->m_plane)->setTexture(
+		static_cast<WpGuiMaterialBase *>(texPtr));
 }
 
 __attribute__((noinline)) void wpGuiOverlayInnerPlayText(WpGuiOverlayInner *inner)
@@ -4419,17 +4418,6 @@ struct WpGuiTextWindowFields {
 	void *m_canvas;
 };
 
-/* 0x8106e5b4 */
-void wpGuiTextWindowDestroy(void *winPtr)
-{
-	WpGuiTextWindowFields *win = static_cast<WpGuiTextWindowFields *>(winPtr);
-	if (win->m_canvas != NULL)
-		wpCanvasDestroy(static_cast<WpCanvas *>(win->m_canvas));
-	for (int i = 4; i >= 0; --i)
-		win->m_anims[i].~WpGuiAnim();
-	win->m_panel.~WpGuiPanel();
-}
-
 /* 0x81073cdc */
 void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer)
 {
@@ -4766,13 +4754,6 @@ struct WpGuiFinderPlaneFields {
 	uint32_t m_reserved;
 	WpGuiMaterial *m_material;
 };
-
-/* 0x8106a6c8 */
-__attribute__((noinline)) void wpGuiOverlayInnerPlaneSetTexture(void *planePtr, void *tex)
-{
-	WpGuiFinderPlaneFields *plane = static_cast<WpGuiFinderPlaneFields *>(planePtr);
-	wpGuiMaterialSetTexture(plane->m_material, static_cast<WpGuiMaterialBase *>(tex));
-}
 
 struct WpGuiFontReleaseNode {
 	uint32_t m_key;

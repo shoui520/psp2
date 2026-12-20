@@ -6,13 +6,24 @@
 #include "btouch_ring.h"
 #include "chara.h"
 #include "firsttouch_hand.h"
+#include "firsttouch_seq.h"
+#include "sh_heap.h"
 #include "wp_camera.h"
 #include "wp_timer.h"
 
-class CFirstTouchSeq;
-class GxmCmdBuffer;
+struct CBackTouchAdjList;
+extern void wpBackTouchReleaseAdjList(CBackTouchAdjList *list);
+
+struct CBackTouchAdjPart;
+struct CBackTouchAdjList {
+	~CBackTouchAdjList() { wpBackTouchReleaseAdjList(this); }
+	uint32_t m_count;
+	CBackTouchAdjPart *m_parts;
+	uint32_t m_reserved;
+};
 
 struct CBackTouchBall {
+	CBackTouchBall() { wpVec4Init(reinterpret_cast<WpVec4 *>(&m_posX)); }
 	int stepDrop();
 	void update(float dt);
 	void triggerRise(int strength);
@@ -39,7 +50,7 @@ struct CBackTouchBall {
 
 struct CBackTouchSlot {
 	CBackTouchBall m_ball;
-	uint32_t m_animHandle[3];
+	CBackTouchAdjList m_animList;
 };
 
 struct CBackTouchPatternRecord {
@@ -51,28 +62,36 @@ struct CBackTouchPatternFile {
 	CBackTouchPatternRecord m_records[1];
 };
 
-struct CFirstTouchBackState {
+struct CFirstTouchBackState : public CFirstTouchStateBase {
+	CFirstTouchBackState(CFirstTouchSeq *owner)
+		: CFirstTouchStateBase(owner)
+		, m_patternFile(NULL)
+		, m_phase(3)
+		, m_round(0)
+		, m_targetCursor(0)
+		, m_frameCounter(0)
+		, m_spawnIdx(0)
+		, m_introPhase(1)
+		, m_introVisible(1)
+	{
+	}
+	virtual ~CFirstTouchBackState()
+	{
+		if (m_patternFile != NULL) {
+			void *mem = m_patternFile;
+			ShHeap::getMyHeap(mem)->free(mem);
+		}
+	}
 	int loadPatternData();
-	virtual int onEnter();
+	virtual void onEnter();
 	virtual void onPause();
-	virtual int update(float dt);
+	virtual int update();
 	virtual void render();
 	virtual void renderOverlay(GxmCmdBuffer *cmd);
 	int pollBackTouch();
 	void initRound(int roundIdx);
 	int updateIntro();
 
-	uint32_t m_owner;
-	WpCamera *m_camera;
-	CFirstTouchSeq *m_seq;
-	WpTimer m_timer;
-	uint64_t m_elapsedTime;
-	uint8_t m_paused;
-	int m_menuKind;
-	int m_menuAction;
-	int m_menuButton;
-	uint32_t m_menuExtra[2];
-	uint8_t m_menuInputEnabled;
 	CBackTouchPatternFile *m_patternFile;
 	CBackTouchSlot m_slots[2];
 	std::vector<CBackTouchTarget> m_targets;
