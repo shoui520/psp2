@@ -126,11 +126,7 @@ void NpManagerGetCacheInfoJob::Finish(int32_t result)
 	activityUiNotifyCacheInfoUpdated();
 }
 
-#ifdef FILELIST_CDLG_NPPROFILE2
 static inline __attribute__((always_inline)) void EnqueueNpCacheInfoJobOnly()
-#else
-static void EnqueueNpCacheInfoJobOnly()
-#endif
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new NpManagerGetCacheInfoJob());
 	paf::job::JobQueue *queue = activityUiGetNetworkJobQueue();
@@ -212,11 +208,7 @@ BaseActivityVisualizer::BaseActivityVisualizer(
 	paf::ui::Widget *parent,
 	paf::Plugin *plugin,
 	paf::cache::CacheManager *cacheManager,
-#ifdef FILELIST_CDLG_NPPROFILE2
 	paf::common::SharedPtr<Live2Iterator> iterator,
-#else
-	const paf::common::SharedPtr<Live2Iterator> &iterator,
-#endif
 	SceInt64 cellId)
 	: Live2Visualizer(parent, plugin,
 			  paf::IDParam("", kActivityTemplateHash),

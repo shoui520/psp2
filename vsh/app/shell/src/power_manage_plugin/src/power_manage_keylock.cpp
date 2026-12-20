@@ -186,12 +186,29 @@ public:
 
 	virtual int Run()
 	{
-		IndicatorNewEventDb *db = indicatorNewEventDb();
-		if (db == NULL)
+		if (IsCanceled())
 			return -1;
+		IndicatorNewEventDb *db = indicatorNewEventDb();
 		int totalCount = 0;
 		int newCount = 0;
-		return db->GetEvents(&m_events, 32, &totalCount, &newCount, false);
+		int result = db->GetEvents(&m_events, 64, &totalCount, &newCount, true);
+		if (result == 0) {
+			AppInfoQClient client;
+			SceLsdb_A6D8772C(&client);
+			SceLsdb_E90B81CD(&client);
+			for (size_t i = 0; i < m_events.size(); ++i) {
+				if (m_events[i]->iconPath.size() == 0) {
+					LsdbIconPtr icon(new LsdbIcon());
+					if (SceLsdb_7AF9008C(&client, &m_events[i]->execTitleId, &icon, true) == 0 &&
+					    !shellThemeGetIconPath(m_events[i]->execTitleId.c_str(),
+								   &m_events[i]->iconPath, icon->type))
+						m_events[i]->iconPath = icon->iconPath;
+				}
+			}
+			SceLsdb_DEF5C3F9(&client);
+			SceLsdb_E2101B03(&client);
+		}
+		return result;
 	}
 
 	virtual void Finish(int result)

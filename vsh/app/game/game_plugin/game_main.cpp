@@ -35,6 +35,7 @@
 #include "promoter.h"
 #include "license_updater.h"
 #include "white_list.h"
+#include "install_cleanup.h"
 
 using namespace paf;
 
@@ -1873,14 +1874,6 @@ static void gameOnShellEvent(int result, int event, int param, void *arg)
 	}
 }
 
-/* (0x8100D60C) */
-static int gamePluginCheckAddcontTitles(void)
-{
-	vector<string> titles;
-	int ret = gamePluginGetAddcontTitles(&titles);
-	return (ret >= 0) ? 0 : ret;
-}
-
 extern int gameGcPromoteDialogOpen(const string &title, intrusive_ptr<graph::Surface> icon,
 				   const wstring &text, bool frame, const float *progress,
 				   bool second);
@@ -1936,7 +1929,7 @@ GamePluginInterface gamePluginInterface = {
 		(void (*)(void))gameGcPromoteDialogSet,			/* [35] 0x81020B42 */
 		(void (*)(void))gameGcPromoteDialogClose,		/* [36] 0x810218A6 */
 		(void (*)(void))gameGcPromoteNoticeOpen,		/* [37] 0x8102265A */
-		(void (*)(void))gamePluginCheckAddcontTitles,		/* [38] 0x8100D60C */
+		(void (*)(void))gameCleanupAddcont,			/* [38] 0x8100D60C */
 		(void (*)(void))gameAppCheckStart,			/* [39] 0x81029E56 */
 		(void (*)(void))gameAppCheckUpdate,			/* [40] 0x8102A4AC */
 		(void (*)(void))plusSdListDelete,			/* [41] 0x8102ADBE */

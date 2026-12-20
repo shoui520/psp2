@@ -788,6 +788,8 @@ public:
 					      NpImpsSvcPresenceDiffFlags *outDiff,
 					      NpImpsSvcPresenceData **outPrev,
 					      int platform) = 0;			/* +16 */
+	virtual int ClearPresenceDefault() { return 0; }				/* +20 (0x81409e2c) */
+	virtual int ClearPresenceForPlatform(int platform) { (void)platform; return 0; } /* +24 (0x81409e2c) */
 	virtual void GetNpId(SceNpId *outNpId) = 0;					/* +28 */
 	virtual int GetRelation() = 0;							/* +32 */
 	virtual void GetDate(paf::rtc::Tick *outTick) = 0;				/* +36 */
@@ -877,7 +879,6 @@ public:
 					   int platform) = 0;				/* +156 */
 	virtual int GetGameDataSizeForPlatform(const SceNpId *npId, SceSize *outSize,
 					       int platform) = 0;			/* +160 */
-	virtual int GetNpIdAt(SceUInt32 index, SceNpId *outNpId) = 0;			/* +164 */
 };
 
 class NpImpsCacheBlockStore {

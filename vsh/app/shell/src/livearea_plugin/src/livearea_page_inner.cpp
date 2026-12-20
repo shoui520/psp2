@@ -2484,6 +2484,23 @@ void LiveAreaPageInner::SetGateSurface(paf::graph::Surface **surface)
 	if (m_gateBtn != NULL) {
 		paf::intrusive_ptr<paf::graph::Surface> surfRef(nextSurface);
 		m_gateBtn->SetTexture(surfRef, 0, 0);
+		paf::ui::CompositeDrawer *gateDrawer = (paf::ui::CompositeDrawer *)m_gateBtn;
+		paf::graph::DrawObj *bgPlane = gateDrawer->GetDrawObjByIndex(0);
+		if (*surface != NULL)
+			bgPlane->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+		else
+			bgPlane->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 1.0f));
+		paf::graph::DrawObj *fgPlane = gateDrawer->GetDrawObjByIndex(1);
+		if (m_gateHasBg && fgPlane->m_flags.m_visible)
+			fgPlane->m_flags.m_visible = false;
+		paf::graph::TextObj *labelText =
+			(paf::graph::TextObj *)gateDrawer->GetDrawObjByIndex(3);
+		if (labelText != NULL) {
+			const wchar_t *label =
+				g_liveareaPlugin->GetString(paf::IDParam((uint32_t)-445251843));
+			paf::wstring labelStr(label ? label : L"");
+			labelText->SetString(labelStr);
+		}
 	}
 }
 
@@ -2494,6 +2511,31 @@ void LiveAreaPageInner::ClearGateSurface()
 	if (m_gateSurface != NULL) {
 		m_gateSurface->Release();
 		m_gateSurface = NULL;
+	}
+	if (m_gateBtn != NULL) {
+		paf::ui::CompositeDrawer *gateDrawer = (paf::ui::CompositeDrawer *)m_gateBtn;
+		paf::graph::TextObj *labelText;
+		if (m_gateHasBg) {
+			paf::graph::DrawObj *fgPlane = gateDrawer->GetDrawObjByIndex(1);
+			if (!fgPlane->m_flags.m_visible)
+				fgPlane->m_flags.m_visible = true;
+			paf::graph::DrawObj *bgPlane = gateDrawer->GetDrawObjByIndex(0);
+			bgPlane->SetColor(s_gateDimColor);
+			labelText = (paf::graph::TextObj *)gateDrawer->GetDrawObjByIndex(3);
+		} else {
+			paf::graph::DrawObj *bgPlane = gateDrawer->GetDrawObjByIndex(0);
+			bgPlane->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> cacheRef(
+				m_gateCacheRef);
+			m_gateBtn->SetDrawObjMaskBit(&cacheRef, 0, 0);
+			labelText = (paf::graph::TextObj *)gateDrawer->GetDrawObjByIndex(3);
+		}
+		if (labelText != NULL) {
+			const wchar_t *label =
+				g_liveareaPlugin->GetString(paf::IDParam((uint32_t)-613798874));
+			paf::wstring labelStr(label ? label : L"");
+			labelText->SetString(labelStr);
+		}
 	}
 }
 
@@ -3281,6 +3323,16 @@ static void liveareaOnBgClearTimer(int eventId, paf::ui::Handler *handler,
 {
 	(void)eventId; (void)event;
 	LiveAreaPageInner *self = (LiveAreaPageInner *)userdata;
+	if (self != NULL) {
+		paf::ui::Widget *bgWidget =
+			g_liveareaMgr->m_topmenuIf->getPageTurnWidget(self->m_page->m_pageKey);
+		if (bgWidget != NULL) {
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> emptyCache;
+			paf::intrusive_ptr<paf::graph::Surface> emptySurf;
+			bgWidget->SetDrawObjMaskBit(&emptyCache, 0, 0);
+			bgWidget->SetTexture(emptySurf);
+		}
+	}
 	if (self->m_initPhase > 0) {
 		--self->m_initPhase;
 		if (self->m_initPhase == 0)

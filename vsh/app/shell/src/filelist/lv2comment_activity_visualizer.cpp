@@ -81,11 +81,7 @@ const char *Lv2CommentActivityVisualizer::TypeName()
 Lv2CommentActivityVisualizer::Lv2CommentActivityVisualizer(
 	paf::ui::Widget *parent, paf::Plugin *plugin,
 	paf::cache::CacheManager *cacheManager,
-#ifdef FILELIST_CDLG_NPPROFILE2
 	paf::common::SharedPtr<Live2Iterator> iterator,
-#else
-	const paf::common::SharedPtr<Live2Iterator> &iterator,
-#endif
 	SceInt64 cellId,
 	const paf::intrusive_ptr<Live2Record> &parentRecord)
 	: BaseActivityVisualizer(parent, plugin, cacheManager, iterator, cellId),
@@ -717,7 +713,7 @@ ActivityBusyFooter::~ActivityBusyFooter()
 }
 
 /* 0x8135D264 */
-void ActivityBusyFooter::SetState(int state, paf::ui::Widget *header)
+__attribute__((noinline)) void ActivityBusyFooter::SetState(int state, paf::ui::Widget *header)
 {
 	if (m_listView == NULL || state == m_state)
 		return;

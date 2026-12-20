@@ -661,17 +661,10 @@ class BaseActivityVisualizer : public Live2Visualizer {
 public:
 	static const char *TypeName();
 
-#ifdef FILELIST_CDLG_NPPROFILE2
 	BaseActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 			       paf::cache::CacheManager *cacheManager,
 			       paf::common::SharedPtr<Live2Iterator> iterator,
 			       SceInt64 cellId);
-#else
-	BaseActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
-			       paf::cache::CacheManager *cacheManager,
-			       const paf::common::SharedPtr<Live2Iterator> &iterator,
-			       SceInt64 cellId);
-#endif
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
@@ -788,14 +781,14 @@ public:
 	ActivityBusyFooter(int segmentIndex, paf::Plugin *plugin);
 	virtual ~ActivityBusyFooter();
 
-	virtual void SetState(int state, paf::ui::Widget *header);
+	void SetState(int state, paf::ui::Widget *header);
 	virtual void AttachSegment(bool showHeader);
 	virtual void DetachSegment();
 	virtual void ShowBusyHeader();
 	virtual void HideBusyHeader();
 	virtual paf::IDParam GetTemplateId();
 	virtual paf::IDParam GetHeaderId();
-	virtual void StartBusyIndicator();
+	void StartBusyIndicator();
 
 #ifdef FILELIST_CDLG_NPPROFILE2
 	void SetListView(paf::ui::FileList *listView);
@@ -1039,19 +1032,11 @@ class Lv2CommentActivityVisualizer : public BaseActivityVisualizer {
 public:
 	static const char *TypeName();
 
-#ifdef FILELIST_CDLG_NPPROFILE2
 	Lv2CommentActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				     paf::cache::CacheManager *cacheManager,
 				     paf::common::SharedPtr<Live2Iterator> iterator,
 				     SceInt64 cellId,
 				     const paf::intrusive_ptr<Live2Record> &parentRecord);
-#else
-	Lv2CommentActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
-				     paf::cache::CacheManager *cacheManager,
-				     const paf::common::SharedPtr<Live2Iterator> &iterator,
-				     SceInt64 cellId,
-				     const paf::intrusive_ptr<Live2Record> &parentRecord);
-#endif
 	virtual ~Lv2CommentActivityVisualizer();
 
 	virtual bool IsInherit(const char *type) const;

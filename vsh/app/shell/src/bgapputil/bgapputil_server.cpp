@@ -62,7 +62,7 @@ static paf::thread::Mutex s_bgAppUtilMutex("SceBgAppUtil", 0);	/* 0x815CC280 */
 static BgAppUtilRequestSlot s_bgAppUtilSlots[BGAPPUTIL_MAX_REQUESTS]; /* 0x815CC2A0 */
 
 /* 0x813C4568 */
-static inline __attribute__((always_inline)) int bgAppUtilSendAsyncReply(IPMI::Session *session, int requestId, int result)
+static __attribute__((noinline)) int bgAppUtilSendAsyncReply(IPMI::Session *session, int requestId, int result)
 {
 	return session->respondToAsyncMethodRequest(BGAPPUTIL_METHOD_LAUNCH_BG_APP_REPLY,
 						    requestId, result, NULL, 0);
@@ -86,7 +86,7 @@ public:
 
 private:
 	int ResolveDiscId(char *outTitleId);
-	void CompleteSlot(int result);
+	inline __attribute__((always_inline)) void CompleteSlot(int result);
 
 	BgAppUtilRequestSlot *m_slot;
 	IPMI::Session *m_session;
@@ -116,7 +116,7 @@ int BgAppUtilLaunchJob::ResolveDiscId(char *outTitleId)
 	return ret;
 }
 
-void BgAppUtilLaunchJob::CompleteSlot(int result)
+inline __attribute__((always_inline)) void BgAppUtilLaunchJob::CompleteSlot(int result)
 {
 	s_bgAppUtilMutex.Lock();
 	if (m_slot->session == m_session && m_slot->requestId == m_requestId) {
