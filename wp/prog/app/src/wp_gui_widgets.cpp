@@ -12073,7 +12073,8 @@ static inline void wpCvMatSubRect(void *outMat, const void *srcMat, const int *r
 	new (outMat) cv::Mat(*reinterpret_cast<const cv::Mat *>(srcMat), rr, cr);
 }
 
-extern void *wpCvVecMoveRange(void *dst, void *end, void *begin);
+void *wpHelloFaceVecMoveElem(void *dstPtr, void *srcPtr) __attribute__((noinline));
+void *wpCvVecMoveRange(void *firstPtr, void *lastPtr, void *dstPtr) __attribute__((noinline));
 
 extern void *g_helloFaceAlloc;
 extern void *g_helloFaceClassifier;
@@ -12081,7 +12082,6 @@ extern void wpHelloFaceMinAreaRect(void *outRect, const void *contour);
 extern int wpHelloFaceDetectRaw(void *handle, const void *mat, const int *modePtr, void *outVec);
 extern void wpHelloFaceSortCandidates(void *begin, void *end, int count);
 extern void wpHelloFaceVecAssign(void *dstVec, const void *srcFirst);
-extern void wpHelloFaceVecMoveElem(void *dst, void *src);
 extern "C" {
 int wpHelloFaceImageQuerySize(const void *srcBuf, unsigned int srcSize,
 			      int *outWidth, int *outHeight,
@@ -12198,6 +12198,45 @@ static inline void wpGuiCvMatRelease(WpGuiCvMatFull *mat)
 	mat->m_refcount = NULL;
 	mat->m_datastart = NULL;
 	mat->m_dataend = NULL;
+}
+
+static inline void wpHelloFaceMatAssign(WpGuiCvMatFull *dst, const WpGuiCvMatFull *src)
+{
+	if (dst != src) {
+		if (src->m_refcount != NULL)
+			++(*src->m_refcount);
+		wpGuiCvMatRelease(dst);
+		*dst = *src;
+	}
+}
+
+/* 0x811556dc */
+__attribute__((noinline))
+void *wpHelloFaceVecMoveElem(void *dstPtr, void *srcPtr)
+{
+	uint8_t *dst = static_cast<uint8_t *>(dstPtr);
+	const uint8_t *src = static_cast<const uint8_t *>(srcPtr);
+	for (int p = 0; p < 3; ++p) {
+		uint8_t *dp = dst + p * 128;
+		const uint8_t *sp = src + p * 128;
+		wpHelloFaceMatAssign(reinterpret_cast<WpGuiCvMatFull *>(dp),
+				     reinterpret_cast<const WpGuiCvMatFull *>(sp));
+		memcpy(dp + 32, sp + 32, 96u);
+	}
+	memcpy(dst + 384, src + 384, 8u);
+	return dst;
+}
+
+/* 0x8114c780 */
+__attribute__((noinline))
+void *wpCvVecMoveRange(void *firstPtr, void *lastPtr, void *dstPtr)
+{
+	uint8_t *first = static_cast<uint8_t *>(firstPtr);
+	uint8_t *last = static_cast<uint8_t *>(lastPtr);
+	uint8_t *dst = static_cast<uint8_t *>(dstPtr);
+	for (; first != last; first += 392, dst += 392)
+		wpHelloFaceVecMoveElem(dst, first);
+	return dst;
 }
 
 /* 0x8106c458 */
