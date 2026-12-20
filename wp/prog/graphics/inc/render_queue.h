@@ -76,3 +76,25 @@ void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj
 				 WpModelPose *pose,
 				 unsigned int variant,
 				 unsigned int mask);
+
+struct WpShaderParamDesc {
+	uint8_t m_kind;
+	uint8_t m_format;
+	uint16_t m_reserved;
+	uint32_t m_offset;
+};
+
+class WpDrawContext {
+public:
+	WpDrawContext();
+	virtual ~WpDrawContext();
+	virtual void writeTransformParam(void *base, const WpPosePart *part,
+					 const WpShaderParamDesc *desc);
+
+	uint32_t m_reserved;
+	sce::Vectormath::Simd::Aos::Matrix4 m_view;
+	sce::Vectormath::Simd::Aos::Matrix4 m_proj;
+	GxmCmdBuffer *m_cmdBuffer;
+	uint32_t m_state[3];
+	WpUniformParams m_params;
+};

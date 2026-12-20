@@ -362,3 +362,91 @@ void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj
 		entry->m_item = reinterpret_cast<WpDrawItem *>(part);
 	}
 }
+
+WpDrawContext::WpDrawContext()
+	: m_reserved(0),
+	  m_view(sce::Vectormath::Simd::Aos::Matrix4::identity()),
+	  m_proj(sce::Vectormath::Simd::Aos::Matrix4::identity()),
+	  m_cmdBuffer(NULL)
+{
+	m_state[0] = 0;
+	m_state[1] = 0;
+	m_state[2] = 0;
+}
+
+WpDrawContext::~WpDrawContext()
+{
+}
+
+void WpDrawContext::writeTransformParam(void *base, const WpPosePart *part,
+					const WpShaderParamDesc *desc)
+{
+	uint8_t *dst = reinterpret_cast<uint8_t *>(base) + desc->m_offset;
+	const WpPartProgram *program = part->m_program;
+	if (desc->m_kind == 6) {
+		unsigned int count = program->options();
+		const void *uvData = reinterpret_cast<const void *>(part->m_state[0]);
+		if (uvData != NULL) {
+			memcpy(dst, uvData, count * 32u);
+		} else {
+			float *mat = reinterpret_cast<float *>(dst);
+			mat[0] = 1.0f; mat[1] = 0.0f; mat[2] = 0.0f; mat[3] = 0.0f;
+			mat[4] = 0.0f; mat[5] = 1.0f; mat[6] = 0.0f; mat[7] = 0.0f;
+			if (static_cast<int>(program->options()) > 1) {
+				mat[8] = 1.0f; mat[9] = 0.0f; mat[10] = 0.0f; mat[11] = 0.0f;
+				mat[12] = 0.0f; mat[13] = 1.0f; mat[14] = 0.0f; mat[15] = 0.0f;
+			}
+		}
+		return;
+	}
+
+	sce::Vectormath::Simd::Aos::Matrix4 jointWorld =
+		sce::Vectormath::Simd::Aos::Matrix4::identity();
+	if (!program->usesPoseTransform())
+		jointWorld = wpLoadMat4(part->m_group->m_joint->m_world);
+
+	sce::Vectormath::Simd::Aos::Matrix4 mat;
+	switch (desc->m_kind) {
+	case 5:
+		mat = m_view;
+		break;
+	case 4:
+		mat = wpLoadMat4(part->m_pose->m_transform) * jointWorld;
+		break;
+	case 3:
+		mat = (m_view * wpLoadMat4(part->m_pose->m_transform)) * jointWorld;
+		break;
+	case 0:
+		mat = (m_proj * wpLoadMat4(part->m_pose->m_transform)) * jointWorld;
+		break;
+	default:
+		break;
+	}
+
+	sce::Vectormath::Simd::Aos::Matrix4 out;
+	switch (desc->m_format) {
+	case 0:
+		out = sce::Vectormath::Simd::Aos::transpose(mat);
+		break;
+	case 1:
+		out = sce::Vectormath::Simd::Aos::inverse(
+			sce::Vectormath::Simd::Aos::transpose(mat));
+		break;
+	case 2:
+		out = mat;
+		break;
+	case 3:
+		out = sce::Vectormath::Simd::Aos::transpose(
+			sce::Vectormath::Simd::Aos::inverse(mat));
+		break;
+	case 4:
+		out = sce::Vectormath::Simd::Aos::inverse(mat);
+		break;
+	default:
+		break;
+	}
+
+	sce::Vectormath::Simd::Aos::Matrix4 *outPtr =
+		reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(dst);
+	*outPtr = out;
+}
