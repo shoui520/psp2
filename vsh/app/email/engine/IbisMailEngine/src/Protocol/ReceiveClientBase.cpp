@@ -442,18 +442,24 @@ int ReceiveClientBase::SelectNextMessageId(SqliteDatabase *db)
 int ReceiveClientBase::MergeCharset(const StringBase *a, const StringBase *b,
 				    StringBase *out, bool *matched)
 {
-	if (!a || !out || !b) {
+	if (!a || !b) {
 		*matched = false;
 		return 0;
 	}
-	bool aAscii = a->EqualsIgnoreCase("US-ASCII", -1);
-	bool bAscii = b->EqualsIgnoreCase("US-ASCII", -1);
+	if (!out) {
+		*matched = false;
+		return 0;
+	}
+	int aAscii = a->EqualsIgnoreCase("US-ASCII", -1);
+	int bAscii = b->EqualsIgnoreCase("US-ASCII", -1);
 	*matched = true;
-	if (aAscii && bAscii) {
+	if (aAscii == 1 && bAscii == 1) {
 		out->Append("US-ASCII", -1);
-	} else if (aAscii && !bAscii) {
+	} else if (aAscii == 1 && bAscii == 0) {
 		out->Append(b);
-	} else if ((!aAscii && bAscii) || a->EqualsIgnoreCase(b->GetString(), -1)) {
+	} else if (aAscii == 0 && bAscii == 1) {
+		out->Append(a);
+	} else if (a->EqualsIgnoreCase(b->GetString(), -1)) {
 		out->Append(a);
 	} else {
 		*matched = false;
@@ -623,24 +629,31 @@ int ReceiveClientBase::UpdatePartDownloadedFlag(SqliteDatabase *db, int partInde
 		db->Unlock();
 		return ret;
 	}
-	int dbFlag = 0;
-	if (flag == 1)
-		dbFlag = 1;
-	else if (flag < 0 && flag > -3)
-		dbFlag = (flag <= -2) ? -2 : -1;
-	stmt->BindInt(":DownloadedFlag", dbFlag);
+	switch (flag) {
+	case 1:
+		stmt->BindInt(":DownloadedFlag", 1);
+		break;
+	case -1:
+		stmt->BindInt(":DownloadedFlag", -1);
+		break;
+	case -2:
+		stmt->BindInt(":DownloadedFlag", -2);
+		break;
+	default:
+		stmt->BindInt(":DownloadedFlag", 0);
+		break;
+	}
 	stmt->BindInt(":AccountID", m_accountId);
 	stmt->BindInt(":MessageID", m_statusCode);
 	stmt->BindInt(":PartIndex", partIndex);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
-	if (ret >= 0) {
-		stmt.Reset(NULL);
+	if (ret < 0) {
 		db->Unlock();
-		return 0;
+		return ret;
 	}
 	db->Unlock();
-	return ret;
+	return 0;
 }
 
 StringBase *ReceiveClientBase::ConvertToUtf8(const StringBase *src, const StringBase *charset, int *outError)
