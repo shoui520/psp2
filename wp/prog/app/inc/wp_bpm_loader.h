@@ -53,26 +53,33 @@ inline bool operator!=(const WpGuiAllocator<T> &, const WpGuiAllocator<U> &) { r
 
 struct WpBpmBase {
 	virtual ~WpBpmBase() {}
-	virtual int findResourceInfo() = 0;
-	virtual int findResource(int id, void **outPtr, int flag) = 0;
+	virtual int findResourceInfo();
+	virtual int findResource(int id, void **outPtr, int flag);
 };
 
 struct WpBpmStreamBase {
+	virtual void *getOffsetPtr(int offset);
 	virtual ~WpBpmStreamBase() {}
 };
 
 struct WpBpmStream : public WpBpmStreamBase, public virtual WpBpmBase {
+	WpBpmStream();
+	virtual ~WpBpmStream();
+	int load(const void *data);
+	uint8_t m_streamState[0x80];
 };
 
 struct WpBpmArchiveEntry {
 	const char *m_name;
-	int m_flags;
-	uint32_t m_archiveSize;
+	int m_heapIndex;
+	void *m_archiveData;
 	WpBpmStream *m_stream;
 };
 
 extern WpBpmArchiveEntry g_bpmArchives[];
 
 void *wpGuiAlloc(size_t size, WpMemAllocator *allocator);
+void wpBpmInitArchives();
+void wpBpmTerminateArchives();
 void *wpBpmFindResource(int id, int flag);
 void wpBpmReleaseResource(void *ptr);

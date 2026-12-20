@@ -219,6 +219,56 @@ WpGuiShutterButton::~WpGuiShutterButton()
 	}
 }
 
+void WpGuiShutterButton::setMode(int mode)
+{
+	if (mode == 0 && m_lockCount > 0) {
+		m_flagA = 1;
+		return;
+	}
+	const char *label = "Item1_3";
+	m_mode = mode;
+	int active = 1;
+	int rainbow = 0;
+	switch (mode) {
+	case 0:
+		active = 0;
+		break;
+	case 1:
+		label = "Item1_1";
+		break;
+	case 2:
+		label = "Item1_4";
+		rainbow = 1;
+		break;
+	case 3:
+		label = "Item1_1";
+		active = 0;
+		break;
+	case 4:
+		label = "Item1_4";
+		active = 0;
+		break;
+	default:
+		break;
+	}
+	static_cast<WpGuiHitObject *>(m_button)->setActive(active);
+	WpGuiAnimPlayer *shutter = m_animShutter.m_player;
+	if (shutter != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animShutter.m_resource->m_data, label);
+		wpGuiAnimSetFrame(shutter, frame);
+		if (m_animShutter.m_player != NULL)
+			m_animShutter.m_player->m_mode = 2;
+	}
+	WpGuiAnimPlayer *rainbowPlayer = m_animRainbow.m_player;
+	const char *rainbowLabel = (rainbow != 0) ? "IN_5" : "IN_4";
+	if (rainbowPlayer != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animRainbow.m_resource->m_data, rainbowLabel);
+		wpGuiAnimSetFrame(rainbowPlayer, frame);
+		if (m_animRainbow.m_player != NULL)
+			wpGuiAnimPlay(m_animRainbow.m_player);
+	}
+}
+
 void WpGuiShutterButton::setOpen(unsigned char open)
 {
 	m_panel.m_node->m_visible = 1;
