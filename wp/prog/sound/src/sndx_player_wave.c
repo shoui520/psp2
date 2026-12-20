@@ -25,6 +25,28 @@ extern int sndxStreamConsumeChunk(void *streamBuf, unsigned int bytes);
 extern int sndxStreamAdvancePos(void *streamBuf, unsigned int bytes);
 extern int sndxWaveSetupMemory(void *voice, unsigned int param,
 			       unsigned int gainA, unsigned int gainB);
+extern int sndxStreamGetError(void *streamBuf);
+extern int sndxStreamIsClosing(void *streamBuf);
+extern int sndxStreamHasPool(void *streamBuf);
+extern int sndxStreamBindPool(void *streamBuf, unsigned int poolId, int flag);
+extern int sndxStreamPeekRegion(void *streamBuf, int a, int b, int *outHasData);
+extern const void *sndxResourceFindSubData(void *res, unsigned int off, const void *def);
+extern unsigned short sndxVoiceGetPresetFlags(void *res);
+extern int sndxEngineVoiceStart(void *engineVoice, const void *startParam, unsigned int channels);
+extern int sndxWaveStartMemory(void *voice, const void *data);
+extern unsigned int sndxEngineVoiceGetStatus(void *engineVoice);
+extern void sndxEngineVoiceStop(void *engineVoice);
+extern int sndxStreamIsDone(void *streamBuf);
+extern void sndxStreamResetState(void *streamBuf);
+extern int sndxStreamHasPending(void *streamBuf);
+extern void sndxEngineVoiceTick(void *engineVoice, int flags);
+extern void sndxEngineVoiceNotify(void *engineVoice, unsigned int bit);
+extern void sndxPlayerPostUpdate(void *voice, void *outState);
+extern void sndxPlayerNodeRelease(void *voice);
+extern int sndxVoiceGetParam(const void *state, int id);
+extern float sndxCalcGainScale(int pitch);
+extern void sndxCalcChannelVolumes(const void *ctx, unsigned int ch, void *outVols);
+extern void sndxWaveTimerStart(void *timer);
 
 typedef struct SndxWaveInstanceRef {
 	unsigned int m_handle;
@@ -446,6 +468,398 @@ int sndxWaveDriverRelease(SndxWaveVoice *voice)
 			sndxStreamReleaseHandle(voice->m_streamBuf);
 	}
 	sndxEngineVoiceRelease(voice->m_engineVoice);
+	return 0;
+}
+
+typedef struct SndxWaveProcInstance {
+	uint8_t m_hdr[0x24];
+	int m_lastErr;                  /* 0x24 */
+	uint8_t m_mid[0x78 - 0x28];
+	uint32_t m_flags;               /* 0x78 */
+	uint8_t m_flagsMid[0x8A - 0x7C];
+	uint8_t m_busFlags;             /* 0x8A */
+	uint8_t m_busPad[2];            /* 0x8B..0x8C */
+	uint8_t m_poolId;               /* 0x8D */
+	uint8_t m_hasStarted;           /* 0x8E */
+	uint8_t m_statePad;             /* 0x8F */
+	uint8_t m_hasLoop;              /* 0x90 */
+	uint8_t m_flagMid[0x98 - 0x91];
+	int m_volume;                   /* 0x98 */
+	uint8_t m_volTail[0x170 - 0x9C];
+	uint32_t m_driverData;          /* 0x170 */
+	uint8_t m_sendTail[0x1C8 - 0x174];
+	uint8_t m_chGains[16];          /* 0x1C8 */
+	uint8_t m_sendIds[0x258 - 0x1D8]; /* 0x1D8 */
+	uint32_t m_busCount;            /* 0x258 */
+	uint8_t m_busTail[0x260 - 0x25C];
+	float m_elapsedSec;             /* 0x260 */
+	uint8_t m_groupGains[16];       /* 0x264 */
+} SndxWaveProcInstance;
+
+typedef struct SndxWaveProcVoice {
+	SndxWaveProcInstance *m_inst;   /* 0x00 */
+	uint8_t m_nodeHdr[0x24 - 0x04];
+	uint32_t *m_parentState;        /* 0x24 */
+	uint8_t m_parentTail[0x4C - 0x28];
+	void *m_resource;               /* 0x4C */
+	void *m_toneData;               /* 0x50 */
+	uint8_t m_groupIdx;             /* 0x54 */
+	uint8_t m_nodeTail[0x62 - 0x55];
+	uint16_t m_playState;           /* 0x62 */
+	uint8_t m_stateTail[0x78 - 0x64];
+	int m_handle;                   /* 0x78 */
+	uint8_t m_cmdPad[4];            /* 0x7C */
+	uint8_t m_prevCmd;              /* 0x80 */
+	uint8_t m_curCmd;               /* 0x81 */
+	uint8_t m_cmdTail[2];           /* 0x82 */
+	uint32_t m_cmdMask;             /* 0x84 */
+	uint8_t m_engPad[0x114 - 0x88];
+	uint32_t m_engineVoice[0x68 / 4]; /* 0x114 */
+	uint8_t m_timerPad[0x180 - 0x17C];
+	uint32_t m_timer[6];            /* 0x180 */
+	void *m_streamBuf;              /* 0x198 */
+	uint8_t m_waveFormat;           /* 0x19C */
+	uint8_t m_waveCodec;            /* 0x19D */
+	uint8_t m_channels;             /* 0x19E */
+	uint8_t m_pendingEvents;        /* 0x19F */
+	uint32_t m_dirtyFlags;          /* 0x1A0 */
+	uint32_t m_waveDataOff;         /* 0x1A4 */
+	uint8_t m_offTail[0x1B8 - 0x1A8];
+	int8_t m_volOffset;             /* 0x1B8 */
+	uint8_t m_codecA;               /* 0x1B9 */
+	uint8_t m_codecB;               /* 0x1BA */
+	uint8_t m_codecC;               /* 0x1BB */
+	int16_t m_gainScale;            /* 0x1BC */
+	int16_t m_pitchScale;           /* 0x1BE */
+	uint8_t m_busMode;              /* 0x1C0 */
+	uint8_t m_busCount;             /* 0x1C1 */
+	uint8_t m_busTail[2];
+	uint32_t m_busIds[4];           /* 0x1C4 */
+	uint32_t m_busTailWords[6];     /* 0x1D4..0x1EC */
+	uint32_t m_sendIds[4];          /* 0x1EC */
+	uint32_t m_infoTailWords[27];   /* 0x1FC..0x268 */
+	uint32_t m_sendCount;           /* 0x268 */
+} SndxWaveProcVoice;
+
+typedef struct SndxWaveEvalResult {
+	uint32_t m_params[45];
+	uint32_t m_dirty;
+	uint32_t m_dirtyExt;
+} SndxWaveEvalResult;
+
+typedef struct SndxWaveStartDesc {
+	uint32_t m_codec;
+	uint32_t m_busA;
+	uint32_t m_busB;
+	uint32_t m_channels;
+	int m_vol;
+	uint32_t m_extA;
+	uint32_t m_extB;
+	uint32_t m_extC;
+	uint32_t m_driverData;
+	void *m_instance;
+} SndxWaveStartDesc;
+
+typedef struct SndxWaveVolumeCtx {
+	uint32_t m_baseVol;
+	uint32_t m_channels;
+	float m_chL;
+	float m_chR;
+	float m_chC;
+	uint32_t m_extraA;
+	uint32_t m_extraB;
+	uint32_t m_extraC;
+	uint32_t m_extraD;
+	void *m_sendIds;
+	uint32_t m_sendCount;
+} SndxWaveVolumeCtx;
+
+typedef struct SndxWaveChCmd {
+	uint32_t m_channel;
+	uint8_t m_data[16];
+	float m_scale;
+	float m_valA;
+	float m_valB;
+} SndxWaveChCmd;
+
+/* 0x81096108 */
+int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
+{
+	SndxWaveProcVoice *v = (SndxWaveProcVoice *)voicePtr;
+	int started = 0;
+
+	if ((v->m_playState & 2u) == 0) {
+		int canStart = 1;
+		if (v->m_streamBuf != NULL) {
+			int err = sndxStreamGetError(v->m_streamBuf);
+			if (err < 0) {
+				v->m_inst->m_lastErr = err;
+				v->m_playState |= 0x102u;
+				canStart = 0;
+			} else if (sndxStreamIsClosing(v->m_streamBuf) != 0) {
+				v->m_playState |= 0x102u;
+				canStart = 0;
+			} else if (sndxStreamHasPool(v->m_streamBuf) == 0) {
+				int berr = sndxStreamBindPool(v->m_streamBuf, v->m_inst->m_poolId, 1);
+				if (berr < 0) {
+					if (berr == -11) {
+						sndxWaveLogError(-11, SNDX_PLAYER_WAVE_FILE, 1198,
+								 "Unregistered stream buffer pool ID (%d)\n",
+								 v->m_inst->m_poolId);
+						v->m_playState |= 0x102u;
+					}
+					canStart = 0;
+				}
+			}
+			if (canStart != 0) {
+				int hasData = 0;
+				if (sndxStreamPeekRegion(v->m_streamBuf, 0, 0, &hasData) < 0) {
+					v->m_playState |= 0x102u;
+					canStart = 0;
+				} else if (hasData == 0) {
+					canStart = 0;
+				}
+			}
+		}
+
+		if (canStart != 0) {
+			SndxWaveStartDesc desc;
+			SndxWaveProcInstance *inst = v->m_inst;
+			const void *waveData = NULL;
+			int vol = v->m_volOffset;
+			int ret;
+
+			if (v->m_waveDataOff != 0)
+				waveData = sndxResourceFindSubData(v->m_toneData, v->m_waveDataOff, NULL);
+
+			if (vol >= 0) {
+				int sum = inst->m_volume + vol;
+				if (sum < 0)
+					sum = 0;
+				else if (sum > 127)
+					sum = 127;
+				vol = sum;
+			}
+
+			desc.m_codec = v->m_waveCodec;
+			desc.m_busA = v->m_busIds[2];
+			desc.m_busB = v->m_busIds[3];
+			desc.m_channels = v->m_channels;
+			desc.m_vol = vol;
+			if (v->m_codecA != 0) {
+				if (v->m_codecA > 0x7Fu) {
+					desc.m_extA = (uint32_t)v->m_codecA | 0xFFFF0000u;
+				} else {
+					desc.m_extA = (uint32_t)v->m_codecA |
+						      ((uint32_t)sndxVoiceGetPresetFlags(v->m_resource) << 16);
+				}
+				desc.m_extB = v->m_codecB;
+				desc.m_extC = v->m_codecC;
+			} else {
+				desc.m_extA = 0;
+				desc.m_extB = 0;
+				desc.m_extC = 0;
+			}
+			desc.m_driverData = inst->m_driverData;
+			desc.m_instance = inst;
+
+			ret = sndxEngineVoiceStart(v->m_engineVoice, &desc, v->m_codecC);
+			if (ret >= 0) {
+				uint8_t busCfg[16];
+				unsigned int i;
+
+				if (v->m_streamBuf != NULL)
+					sndxWaveFeedStream(voicePtr, 1, 0);
+				else
+					sndxWaveStartMemory(voicePtr, waveData);
+
+				busCfg[0] = v->m_busMode;
+				busCfg[1] = v->m_busCount;
+				for (i = 0; i < v->m_busCount && i < 14u; i++)
+					busCfg[2 + i] = (uint8_t)v->m_busIds[i];
+				sndxEngineVoiceCommand(v->m_engineVoice, 3, busCfg);
+				sndxEngineVoiceCommand(v->m_engineVoice, 6, NULL);
+				sndxEngineVoiceCommand(v->m_engineVoice, 12, NULL);
+				v->m_handle = -1;
+				ret = 0;
+			}
+
+			if (ret < 0)
+				v->m_playState |= 0x102u;
+			else
+				v->m_playState |= 2u;
+			if ((v->m_inst->m_flags & 8u) != 0)
+				v->m_pendingEvents |= 0x80u;
+			started = 1;
+		}
+	}
+
+	if ((v->m_playState & 2u) != 0 ||
+	    (((uint8_t)v->m_cmdMask & (uint8_t)(v->m_curCmd ^ v->m_prevCmd) & 0x40u) != 0)) {
+		unsigned int status = sndxEngineVoiceGetStatus(v->m_engineVoice);
+		int stErr = 0;
+		unsigned int evBits;
+		unsigned int bit;
+
+		if (v->m_streamBuf != NULL)
+			stErr = sndxStreamGetError(v->m_streamBuf);
+		if ((status & 1u) != 0 && ((status & 0x100u) != 0 || stErr < 0)) {
+			sndxEngineVoiceStop(v->m_engineVoice);
+			if (v->m_streamBuf != NULL) {
+				if (stErr < 0)
+					v->m_inst->m_lastErr = stErr;
+				sndxWaveTimerStop(v->m_timer);
+				sndxStreamResetState(v->m_streamBuf);
+			}
+		}
+		if ((status & 0x10u) != 0)
+			v->m_inst->m_hasLoop = 1;
+		if (v->m_streamBuf != NULL) {
+			if (sndxStreamIsDone(v->m_streamBuf) != 0)
+				v->m_inst->m_hasStarted = 1;
+		} else {
+			v->m_inst->m_hasStarted = 1;
+		}
+		if ((v->m_inst->m_flags & 8u) != 0) {
+			float prev = v->m_inst->m_elapsedSec;
+			sndxEngineVoiceTick(v->m_engineVoice, (int)(v->m_inst->m_flags & 8u));
+			v->m_inst->m_elapsedSec = (dt > prev) ? dt : prev;
+		}
+		if ((status & 0x100u) != 0 && v->m_parentState[2] == 0 &&
+		    (v->m_streamBuf == NULL || sndxStreamHasPending(v->m_streamBuf) == 0)) {
+			sndxPlayerNodeRelease(v);
+			return 0;
+		}
+
+		if (started != 0 || v->m_dirtyFlags != 0) {
+			SndxWaveEvalResult eval;
+			unsigned int dirty;
+			unsigned int dirtyExt;
+
+			sndxPlayerPostUpdate(v, &eval);
+			dirty = eval.m_dirty | v->m_dirtyFlags;
+			dirtyExt = eval.m_dirtyExt;
+			v->m_dirtyFlags = 0;
+
+			if ((dirty & 1u) != 0) {
+				SndxWaveProcInstance *inst = v->m_inst;
+				SndxWaveVolumeCtx vctx;
+				SndxWaveChCmd chCmd;
+				float baseGain;
+				float lGain;
+				float rGain;
+				float cGain;
+				unsigned int ch;
+
+				sndxMemZero(&vctx, sizeof(vctx));
+				vctx.m_baseVol = (uint32_t)sndxVoiceGetParam(eval.m_params, 0);
+				vctx.m_channels = v->m_channels;
+				vctx.m_extraA = (uint32_t)sndxVoiceGetParam(eval.m_params, 7);
+				vctx.m_extraB = (uint32_t)sndxVoiceGetParam(eval.m_params, 8);
+				if ((inst->m_busFlags & 1u) != 0) {
+					vctx.m_sendIds = inst->m_sendIds;
+					vctx.m_sendCount = inst->m_busCount;
+				} else if (v->m_sendCount != 0) {
+					vctx.m_sendIds = v->m_sendIds;
+					vctx.m_sendCount = v->m_sendCount;
+				}
+
+				baseGain = ((float)v->m_gainScale * 0.000061035156f) *
+					   ((float)sndxVoiceGetParam(eval.m_params, 1) * 0.000061035156f) *
+					   ((float)sndxVoiceGetParam(eval.m_params, 3) * 0.000061035156f);
+				if ((inst->m_busFlags & 4u) != 0 && v->m_groupIdx < 16u)
+					baseGain *= (float)inst->m_groupGains[v->m_groupIdx] * 0.0078125f;
+
+				lGain = (float)sndxVoiceGetParam(eval.m_params, 4) * 0.000061035156f;
+				rGain = (float)sndxVoiceGetParam(eval.m_params, 5) * 0.000061035156f;
+				cGain = (float)sndxVoiceGetParam(eval.m_params, 6) * 0.000061035156f;
+				for (ch = 0; ch < v->m_channels; ch++) {
+					float g = baseGain;
+					if ((inst->m_busFlags & 2u) != 0)
+						g *= (float)inst->m_chGains[ch] * 0.0078125f;
+					vctx.m_chL = lGain * g;
+					vctx.m_chR = rGain * g;
+					vctx.m_chC = cGain * g;
+					chCmd.m_channel = ch;
+					chCmd.m_scale = g;
+					sndxCalcChannelVolumes(&vctx, ch, chCmd.m_data);
+					sndxEngineVoiceCommand(v->m_engineVoice, 1, &chCmd);
+				}
+			}
+
+			if ((dirty & 2u) != 0) {
+				float pitchVal;
+				if (v->m_waveCodec == 40u) {
+					pitchVal = 1.0f;
+				} else {
+					int p = sndxVoiceGetParam(eval.m_params, 2) +
+						sndxVoiceGetParam(eval.m_params, 10);
+					float s = ((float)v->m_pitchScale * 0.000061035156f) *
+						  ((float)sndxVoiceGetParam(eval.m_params, 9) * 0.00024414062f);
+					pitchVal = s * sndxCalcGainScale(p);
+				}
+				sndxEngineVoiceCommand(v->m_engineVoice, 2, &pitchVal);
+			}
+
+			if ((dirty & 0x10u) != 0) {
+				float filter[2];
+				filter[0] = (float)sndxVoiceGetParam(eval.m_params, 15) * 0.00024414062f;
+				filter[1] = (float)sndxVoiceGetParam(eval.m_params, 16) * 0.00024414062f;
+				sndxEngineVoiceCommand(v->m_engineVoice, 5, filter);
+			}
+
+			if ((dirty & 0xFF0000u) != 0 && (dirtyExt & 0xFF0000u) != 0) {
+				int i;
+				for (i = 0; i < 4; i++) {
+					if (((1u << (i + 16)) & dirty) != 0) {
+						float lfo[5];
+						lfo[0] = (float)sndxVoiceGetParam(eval.m_params, i + 17);
+						lfo[1] = (float)sndxVoiceGetParam(eval.m_params, i + 21);
+						lfo[2] = (float)sndxVoiceGetParam(eval.m_params, i + 25);
+						lfo[3] = (float)sndxVoiceGetParam(eval.m_params, i + 29) *
+							 0.000061035156f;
+						lfo[4] = (float)sndxVoiceGetParam(eval.m_params, i + 33) *
+							 0.00024414062f;
+						sndxEngineVoiceCommand(v->m_engineVoice, i + 7, lfo);
+					}
+				}
+			}
+
+			if ((dirty & 0xFF000000u) != 0 && (dirtyExt & 0xFF000000u) != 0) {
+				int j;
+				for (j = 0; j < 4; j++) {
+					if (((1u << (j + 24)) & dirty) != 0) {
+						float fx[2];
+						fx[0] = (float)sndxVoiceGetParam(eval.m_params, j + 37);
+						fx[1] = (float)sndxVoiceGetParam(eval.m_params, j + 41) *
+							0.000061035156f;
+						sndxEngineVoiceCommand(v->m_engineVoice, j + 13, fx);
+					}
+				}
+			}
+		}
+
+		evBits = (unsigned int)v->m_pendingEvents |
+			 ((unsigned int)v->m_cmdMask &
+			  (unsigned int)(v->m_curCmd ^ v->m_prevCmd));
+		v->m_pendingEvents = 0;
+		for (bit = 0; evBits != 0 && bit < 8u; bit++, evBits >>= 1) {
+			if ((evBits & 1u) != 0) {
+				sndxEngineVoiceNotify(v->m_engineVoice, bit);
+				if (bit == 0 && v->m_streamBuf != NULL)
+					sndxWaveTimerStart(v->m_timer);
+			}
+		}
+	} else {
+		v->m_pendingEvents |= (uint8_t)((uint8_t)v->m_cmdMask &
+						(uint8_t)(v->m_curCmd ^ v->m_prevCmd));
+		if (started != 0) {
+			SndxWaveEvalResult eval;
+			sndxPlayerPostUpdate(v, &eval);
+			v->m_dirtyFlags |= eval.m_dirty;
+		}
+	}
+
 	return 0;
 }
 
