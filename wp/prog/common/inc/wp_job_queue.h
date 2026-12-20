@@ -31,7 +31,14 @@ struct WpJob {
 	virtual void execute() = 0;
 };
 
-class WpJobQueue {
+class WpJobQueueBase {
+public:
+	virtual ~WpJobQueueBase() {}
+	virtual void push(WpJob *job) = 0;
+	virtual WpJob *pop() = 0;
+};
+
+class WpJobQueue : public WpJobQueueBase {
 public:
 	WpJobQueue(WpJob **buffer, unsigned int capacity);
 	virtual ~WpJobQueue() {}
