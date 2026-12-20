@@ -13,10 +13,13 @@
 #include <gxm.h>
 #include <kernel.h>
 #include <libsysmodule.h>
+#include <math.h>
+#include <new>
 #include <rtc.h>
 #include <screenshot.h>
 #include <shutter_sound.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string>
 #include <string.h>
 #include <touch.h>
@@ -1436,11 +1439,615 @@ extern void wpGuiCameraTexSetup(WpGuiAllocatorBase *tex, int width, int height, 
 extern void *wpGuiCameraTexData(WpGuiAllocatorBase *tex);
 extern WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
 extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b) __attribute__((noinline));
-extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h);
+extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h) __attribute__((noinline));
 extern void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
-extern void wpGuiTouchTrackerInit(void *tracker, const SceTouchPanelInfo *info);
-extern void wpGuiTouchTrackerBegin(void *tracker, uint8_t active);
+struct WpGuiTouchNode {
+	uint32_t m_id;
+	uint8_t m_data[0x20];
+	WpGuiTouchNode *m_next;
+};
+
+struct WpGuiTouchTracker {
+	float m_pixelPerMM;
+	float m_diagonalLen;
+	uint32_t m_header[2];
+	WpGuiTouchNode *m_freeList;
+	uint32_t m_listMeta[4];
+	WpGuiTouchNode m_nodes[16];
+	uint32_t m_nodeTail[2];
+	uint32_t m_activeCount;
+	uint32_t m_holdCount;
+	uint8_t m_holdAlign[0x10];
+	uint8_t m_active;
+	uint8_t m_activeAlign[3];
+	uint32_t m_moveThresholdMM;
+	uint32_t m_tapTimeoutMs;
+	uint32_t m_doubleTapTimeoutMs;
+	uint32_t m_flickThresholdMM;
+	uint32_t m_pinchThresholdMM;
+	uint32_t m_panSpeedThreshold;
+	uint32_t m_rotAngleDeg;
+	uint32_t m_holdTimeMs;
+	uint32_t m_tapTimeoutUs;
+	uint32_t m_doubleTapTimeoutUs;
+	uint32_t m_moveThresholdSq;
+	uint32_t m_flickThresholdSq;
+	uint32_t m_pinchThreshold;
+	float m_panSpeedSq;
+	float m_rotAngleRad;
+	uint32_t m_holdTimeUs;
+};
+
 extern void wpGuiTouchTrackerUpdate(void *tracker, const SceTouchData *data);
+
+struct WpGuiTouchEvent {
+	uint32_t m_flags;
+	uint8_t m_fingerId;
+	uint8_t m_contactMeta[5];
+	int16_t m_curX;
+	int16_t m_curY;
+	int16_t m_prevX;
+	int16_t m_prevY;
+	uint8_t m_contactTail[6];
+	uint32_t m_elapsedUs;
+	uint8_t m_eventKind;
+	uint8_t m_tapCount;
+};
+
+struct WpGuiFlickEvent {
+	int m_type;
+	uint32_t m_gestureMeta[3];
+	float m_velocity;
+};
+
+static inline float32x2_t wpGuiLoadS16PairF32(const int16_t *first, const int16_t *second)
+{
+	int32x2_t a = vshr_n_s32(vreinterpret_s32_s16(vld1_dup_s16(first)), 16);
+	int32x2_t b = vshr_n_s32(vreinterpret_s32_s16(vld1_dup_s16(second)), 16);
+	float32x2_t fa = vcvt_f32_s32(a);
+	float32x2_t fb = vcvt_f32_s32(b);
+	return vreinterpret_f32_s64(vsli_n_s64(vreinterpret_s64_f32(fa), vreinterpret_s64_f32(fb), 32));
+}
+
+static inline float32x2_t wpGuiVec2Zero()
+{
+	return vreinterpret_f32_s64(vdup_n_s64(0));
+}
+
+static inline float32x2_t wpGuiVec2Rcp(float32x2_t v)
+{
+	float32x2_t r = vrecpe_f32(v);
+	r = vmul_f32(r, vrecps_f32(r, v));
+	r = vmul_f32(r, vrecps_f32(r, v));
+	r = vmul_f32(r, vrecps_f32(r, v));
+	return r;
+}
+
+static inline float32x2_t wpGuiVec2Length(float32x2_t v)
+{
+	float32x2_t sq = vmul_f32(v, v);
+	float32x2_t sum = vpadd_f32(sq, sq);
+	uint32x2_t gtZero = vcgt_f32(sum, wpGuiVec2Zero());
+	float32x2_t safe = vbsl_f32(gtZero, sum, vdup_n_f32(1.0f));
+	float32x4_t safeQ = vcombine_f32(safe, safe);
+	float32x4_t rsq = vrsqrteq_f32(safeQ);
+	rsq = vmulq_f32(rsq, vrsqrtsq_f32(vmulq_f32(rsq, rsq), safeQ));
+	rsq = vmulq_f32(rsq, vrsqrtsq_f32(vmulq_f32(rsq, rsq), safeQ));
+	uint32x4_t leZero = vcgeq_f32(vdupq_n_f32(0.0f), safeQ);
+	float32x4_t lenQ = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(vmulq_f32(safeQ, rsq)), leZero));
+	float32x2_t lenLo = vget_low_f32(lenQ);
+	float32x2_t masked = vreinterpret_f32_u32(vand_u32(vreinterpret_u32_f32(lenLo), gtZero));
+	return vdup_lane_f32(masked, 0);
+}
+
+struct WpGuiRect16 {
+	int16_t m_x;
+	int16_t m_y;
+	int16_t m_w;
+	int16_t m_h;
+};
+
+struct WpGuiCircle16 {
+	int16_t m_cx;
+	int16_t m_cy;
+	int16_t m_r;
+};
+
+__attribute__((noinline)) int wpGuiRectContains(const WpGuiRect16 *rect, int x, int y)
+{
+	if (rect->m_x <= x && x < rect->m_x + rect->m_w) {
+		if (rect->m_y <= y)
+			return y < rect->m_y + rect->m_h;
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int wpGuiCircleContains(const WpGuiCircle16 *circle, int x, int y)
+{
+	int r = circle->m_r;
+	int dx = circle->m_cx - x;
+	int dy = circle->m_cy - y;
+	if (dx < -r || r < dx || dy < -r || r < dy)
+		return 0;
+	return (dy * dy + dx * dx) < (r * r);
+}
+
+class WpGuiGestureBase {
+public:
+	WpGuiGestureBase()
+		: m_curPos(wpGuiVec2Zero())
+		, m_prevPos(wpGuiVec2Zero())
+		, m_enabled(1)
+		, m_touchState(0)
+		, m_hit(0)
+	{
+	}
+	virtual ~WpGuiGestureBase();
+	virtual void setEnabled(uint8_t enabled);
+	virtual uint8_t isEnabled() const;
+	virtual float32x2_t *getCurPos();
+	virtual float32x2_t *getPrevPos();
+	virtual uint8_t getTouchState() const;
+	virtual uint8_t isHit() const;
+	virtual void clearFlags();
+	virtual int contains(int x, int y);
+	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
+	virtual void onGesture(int unused, const WpGuiFlickEvent *ev);
+	virtual void update();
+
+	float32x2_t m_curPos;
+	float32x2_t m_prevPos;
+	uint8_t m_enabled;
+	uint8_t m_touchState;
+	uint8_t m_hit;
+};
+
+WpGuiGestureBase::~WpGuiGestureBase() {}
+void WpGuiGestureBase::setEnabled(uint8_t enabled) { m_enabled = enabled; }
+uint8_t WpGuiGestureBase::isEnabled() const { return m_enabled; }
+float32x2_t *WpGuiGestureBase::getCurPos() { return &m_curPos; }
+float32x2_t *WpGuiGestureBase::getPrevPos() { return &m_prevPos; }
+uint8_t WpGuiGestureBase::getTouchState() const { return m_touchState; }
+uint8_t WpGuiGestureBase::isHit() const { return m_hit; }
+void WpGuiGestureBase::clearFlags()
+{
+	m_touchState = 0;
+	m_hit = 0;
+}
+int WpGuiGestureBase::contains(int x, int y)
+{
+	(void)x;
+	(void)y;
+	return 0;
+}
+void WpGuiGestureBase::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
+{
+	(void)unused;
+	if ((ev->m_flags & 7u) != 0) {
+		float32x2_t cur = wpGuiLoadS16PairF32(&ev->m_curX, &ev->m_curY);
+		float32x2_t prev = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+		m_curPos = cur;
+		m_prevPos = prev;
+	}
+}
+void WpGuiGestureBase::onGesture(int unused, const WpGuiFlickEvent *ev)
+{
+	(void)unused;
+	(void)ev;
+}
+void WpGuiGestureBase::update() {}
+
+class WpGuiHitRect : virtual public WpGuiGestureBase {
+public:
+	WpGuiHitRect(int16_t x, int16_t y, int16_t w, int16_t h)
+	{
+		m_rect.m_x = x;
+		m_rect.m_y = y;
+		m_rect.m_w = w;
+		m_rect.m_h = h;
+	}
+	virtual ~WpGuiHitRect();
+	virtual void setPos(int16_t x, int16_t y);
+	virtual void setBounds(int16_t x, int16_t y, int16_t w, int16_t h);
+	virtual int contains(int x, int y);
+
+	WpGuiRect16 m_rect;
+};
+
+WpGuiHitRect::~WpGuiHitRect() {}
+void WpGuiHitRect::setPos(int16_t x, int16_t y)
+{
+	m_rect.m_x = x;
+	m_rect.m_y = y;
+}
+void WpGuiHitRect::setBounds(int16_t x, int16_t y, int16_t w, int16_t h)
+{
+	m_rect.m_x = x;
+	m_rect.m_y = y;
+	m_rect.m_w = w;
+	m_rect.m_h = h;
+}
+int WpGuiHitRect::contains(int x, int y)
+{
+	return wpGuiRectContains(&m_rect, x, y);
+}
+
+class WpGuiHitCircle : virtual public WpGuiGestureBase {
+public:
+	WpGuiHitCircle(int16_t cx, int16_t cy, int16_t r)
+	{
+		m_circle.m_cx = cx;
+		m_circle.m_cy = cy;
+		m_circle.m_r = r;
+	}
+	virtual ~WpGuiHitCircle();
+	virtual void setCircle(int16_t cx, int16_t cy, int16_t r);
+	virtual int contains(int x, int y);
+
+	WpGuiCircle16 m_circle;
+};
+
+WpGuiHitCircle::~WpGuiHitCircle() {}
+void WpGuiHitCircle::setCircle(int16_t cx, int16_t cy, int16_t r)
+{
+	m_circle.m_cx = cx;
+	m_circle.m_cy = cy;
+	m_circle.m_r = r;
+}
+int WpGuiHitCircle::contains(int x, int y)
+{
+	return wpGuiCircleContains(&m_circle, x, y);
+}
+
+class WpGuiTouchListener : virtual public WpGuiGestureBase {
+public:
+	WpGuiTouchListener();
+	virtual ~WpGuiTouchListener();
+	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
+
+	uint8_t m_pressed;
+};
+
+__attribute__((noinline)) WpGuiTouchListener::WpGuiTouchListener() : m_pressed(0) {}
+WpGuiTouchListener::~WpGuiTouchListener() {}
+void WpGuiTouchListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
+{
+	(void)unused;
+	uint32_t flags = ev->m_flags;
+	if ((flags & 7u) != 0) {
+		float32x2_t cur = wpGuiLoadS16PairF32(&ev->m_curX, &ev->m_curY);
+		float32x2_t prev = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+		m_curPos = cur;
+		m_prevPos = prev;
+	}
+	if ((flags & 1u) != 0) {
+		int hit = contains(ev->m_curX, ev->m_curY);
+		m_pressed = static_cast<uint8_t>(hit);
+		m_touchState = (hit != 0) ? static_cast<uint8_t>(ev->m_tapCount + 1) : 0;
+	} else if ((flags & 8u) != 0) {
+		if (m_pressed != 0 && ev->m_elapsedUs <= 200000u)
+			m_hit = 1;
+		m_pressed = 0;
+	}
+}
+
+class WpGuiHoverListener : virtual public WpGuiGestureBase {
+public:
+	WpGuiHoverListener();
+	virtual ~WpGuiHoverListener();
+	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
+
+	uint8_t m_pressed;
+};
+
+__attribute__((noinline)) WpGuiHoverListener::WpGuiHoverListener() : m_pressed(0) {}
+WpGuiHoverListener::~WpGuiHoverListener() {}
+void WpGuiHoverListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
+{
+	(void)unused;
+	uint32_t flags = ev->m_flags;
+	if ((flags & 7u) != 0) {
+		float32x2_t cur = wpGuiLoadS16PairF32(&ev->m_curX, &ev->m_curY);
+		float32x2_t prev = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+		m_curPos = cur;
+		m_prevPos = prev;
+	}
+	if ((flags & 1u) != 0) {
+		int hit = contains(ev->m_curX, ev->m_curY);
+		m_pressed = static_cast<uint8_t>(hit);
+		m_touchState = (hit != 0) ? static_cast<uint8_t>(ev->m_tapCount + 1) : 0;
+	} else if ((flags & 4u) != 0) {
+		uint8_t next = 0;
+		if (m_pressed != 0)
+			next = static_cast<uint8_t>(contains(ev->m_curX, ev->m_curY));
+		m_pressed = next;
+	} else if ((flags & 8u) != 0) {
+		m_hit = m_pressed;
+		m_pressed = 0;
+	}
+}
+
+class WpGuiRectFlickWidget : public virtual WpGuiGestureBase, public virtual WpGuiHitRect {
+public:
+	__attribute__((noinline)) WpGuiRectFlickWidget(const char *name, int x, int y, int w, int h)
+		: WpGuiHitRect(static_cast<int16_t>(x), static_cast<int16_t>(y),
+			       static_cast<int16_t>(w), static_cast<int16_t>(h))
+		, m_fingerId(-1)
+		, m_dragging(0)
+		, m_frames(0)
+		, m_coasting(0)
+		, m_historyCount(0)
+		, m_decay(0.98f)
+		, m_hasOverride(0)
+		, m_velocity(wpGuiVec2Zero())
+	{
+		(void)name;
+		for (int i = 0; i < 8; ++i)
+			m_history[i] = wpGuiVec2Zero();
+	}
+	virtual ~WpGuiRectFlickWidget();
+	virtual void clearFlags();
+	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
+	virtual void onGesture(int unused, const WpGuiFlickEvent *ev);
+	virtual void update();
+
+	__attribute__((noinline)) void finishDrag();
+
+	int8_t m_fingerId;
+	uint8_t m_dragging;
+	uint32_t m_frames;
+	uint8_t m_coasting;
+	float32x2_t m_history[8];
+	int m_historyCount;
+	float m_decay;
+	int m_tapState;
+	uint8_t m_hasOverride;
+	float m_overrideVel;
+	float32x2_t m_velocity;
+	float32x2_t m_dragAnchor;
+};
+
+WpGuiRectFlickWidget::~WpGuiRectFlickWidget() {}
+
+void WpGuiRectFlickWidget::clearFlags()
+{
+	m_touchState = 0;
+	m_dragAnchor = wpGuiVec2Zero();
+	m_tapState = 0;
+}
+
+__attribute__((noinline)) void WpGuiRectFlickWidget::finishDrag()
+{
+	int count = m_historyCount;
+	if (count > 0) {
+		int start = count - 4;
+		if (start < 0)
+			start = 0;
+		float32x2_t sum = wpGuiVec2Zero();
+		for (int i = start; i < count; ++i)
+			sum = vadd_f32(sum, m_history[i % 8]);
+		float32x2_t denom = vcvt_f32_s32(vdup_n_s32(count - start));
+		float32x2_t avg = vmul_f32(sum, wpGuiVec2Rcp(denom));
+		float32x2_t len = wpGuiVec2Length(avg);
+		float32x2_t maxSpeed = vdup_n_f32(100.0f);
+		uint32x2_t overMax = vcgt_f32(len, maxSpeed);
+		float32x2_t clamped = vmul_f32(avg, vmul_f32(wpGuiVec2Rcp(len), maxSpeed));
+		m_velocity = vbsl_f32(overMax, clamped, avg);
+	} else {
+		m_velocity = wpGuiVec2Zero();
+	}
+	m_dragging = 0;
+	m_frames = 0;
+	m_coasting = 1;
+	m_fingerId = -1;
+}
+
+void WpGuiRectFlickWidget::updatePosFromEvent(int unused, const WpGuiTouchEvent *ev)
+{
+	(void)unused;
+	uint32_t flags = ev->m_flags;
+	if ((flags & 7u) != 0) {
+		float32x2_t cur = wpGuiLoadS16PairF32(&ev->m_curX, &ev->m_curY);
+		float32x2_t prev = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+		m_curPos = cur;
+		m_prevPos = prev;
+	}
+	int finger = m_fingerId;
+	if (finger == static_cast<int>(ev->m_fingerId)) {
+		if ((flags & 4u) != 0) {
+			float32x2_t delta = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+			int idx = m_historyCount;
+			m_dragging = 1;
+			m_coasting = 0;
+			m_historyCount = idx + 1;
+			m_velocity = delta;
+			m_history[idx % 8] = delta;
+			return;
+		}
+		if ((flags & 8u) != 0) {
+			if (m_dragging != 0 || (flags & 0x40u) != 0) {
+				float32x2_t delta = wpGuiLoadS16PairF32(&ev->m_prevX, &ev->m_prevY);
+				int idx = m_historyCount;
+				m_historyCount = idx + 1;
+				m_velocity = delta;
+				m_history[idx % 8] = delta;
+				finishDrag();
+			} else if (ev->m_tapCount != 0 || ev->m_elapsedUs > 200000u) {
+				if (ev->m_tapCount != 0 && ev->m_elapsedUs <= 200000u)
+					m_tapState = 2;
+				m_historyCount = 0;
+				finishDrag();
+			}
+			return;
+		}
+		if ((flags & 0x10u) != 0) {
+			m_tapState = ev->m_tapCount;
+			m_historyCount = 0;
+			finishDrag();
+			return;
+		}
+		if ((flags & 0x20u) != 0) {
+			m_dragAnchor = wpGuiLoadS16PairF32(&ev->m_curX, &ev->m_curY);
+			return;
+		}
+	}
+	if ((flags & 1u) != 0) {
+		if (contains(ev->m_curX, ev->m_curY) != 0) {
+			m_touchState = static_cast<uint8_t>(ev->m_tapCount + 1);
+			m_fingerId = static_cast<int8_t>(ev->m_fingerId);
+			m_hit = 1;
+			m_velocity = wpGuiVec2Zero();
+			m_dragging = 0;
+			m_coasting = 0;
+			m_historyCount = 0;
+		}
+	}
+}
+
+void WpGuiRectFlickWidget::onGesture(int unused, const WpGuiFlickEvent *ev)
+{
+	(void)unused;
+	if (ev->m_type > 0 && ev->m_type <= 3) {
+		m_hasOverride = 1;
+		m_overrideVel = ev->m_velocity;
+	} else {
+		m_hasOverride = 0;
+		m_overrideVel = 0.0f;
+	}
+	m_hit = 1;
+	m_historyCount = 0;
+	finishDrag();
+}
+
+void WpGuiRectFlickWidget::update()
+{
+	uint8_t wasHit = m_hit;
+	if (m_coasting != 0) {
+		++m_frames;
+		float32x2_t vel = m_velocity;
+		float32x2_t len = wpGuiVec2Length(vel);
+		if (vget_lane_u32(vcge_f32(len, vdup_n_f32(2.0f)), 0) != 0) {
+			m_velocity = vmul_f32(vel, vdup_n_f32(m_decay));
+			return;
+		}
+		m_coasting = 0;
+		m_hit = 0;
+		m_frames = 0;
+	}
+	if (m_hit == 0 && wasHit != 0) {
+		m_historyCount = 0;
+		m_velocity = wpGuiVec2Zero();
+	}
+}
+
+class WpGuiWidgetIface {
+public:
+	virtual ~WpGuiWidgetIface();
+};
+
+WpGuiWidgetIface::~WpGuiWidgetIface() {}
+
+class WpGuiRectTouchWidget : public WpGuiWidgetIface, public virtual WpGuiTouchListener, public virtual WpGuiHitRect {
+public:
+	__attribute__((noinline)) WpGuiRectTouchWidget(const char *name, int x, int y, int w, int h)
+		: WpGuiHitRect(static_cast<int16_t>(x), static_cast<int16_t>(y),
+			       static_cast<int16_t>(w), static_cast<int16_t>(h))
+	{
+		(void)name;
+	}
+	virtual ~WpGuiRectTouchWidget();
+};
+
+WpGuiRectTouchWidget::~WpGuiRectTouchWidget() {}
+
+class WpGuiCircleHoverWidget : public WpGuiWidgetIface, public virtual WpGuiHoverListener, public virtual WpGuiHitCircle {
+public:
+	__attribute__((noinline)) WpGuiCircleHoverWidget(const char *name, int cx, int cy, int r)
+		: WpGuiHitCircle(static_cast<int16_t>(cx), static_cast<int16_t>(cy), static_cast<int16_t>(r))
+	{
+		(void)name;
+	}
+	virtual ~WpGuiCircleHoverWidget();
+};
+
+WpGuiCircleHoverWidget::~WpGuiCircleHoverWidget() {}
+
+
+__attribute__((noinline)) void *wpGuiRectFlickInit(void *mem, const char *name, int x, int y, int w, int h)
+{
+	return new (mem) WpGuiRectFlickWidget(name, x, y, w, h);
+}
+
+__attribute__((noinline)) int wpGuiTouchTrackerInit(void *trackerPtr, const SceTouchPanelInfo *info)
+{
+	WpGuiTouchTracker *tracker = static_cast<WpGuiTouchTracker *>(trackerPtr);
+	if (tracker == NULL)
+		return -1;
+	memset(tracker, 0, sizeof(WpGuiTouchTracker));
+	int16_t maxX = info->maxAaX;
+	int16_t minX = info->minAaX;
+	int16_t maxY = info->maxAaY;
+	int16_t minY = info->minAaY;
+	for (int i = 0; i < 16; ++i) {
+		WpGuiTouchNode *node = &tracker->m_nodes[i];
+		node->m_id = 0;
+		node->m_next = NULL;
+		if (tracker->m_freeList != NULL) {
+			WpGuiTouchNode *tail = tracker->m_freeList;
+			while (tail->m_next != NULL)
+				tail = tail->m_next;
+			tail->m_next = node;
+		} else {
+			tracker->m_freeList = node;
+		}
+	}
+	tracker->m_active = 0;
+	tracker->m_pixelPerMM = 22.0f;
+	tracker->m_activeCount = 0;
+	tracker->m_holdCount = 0;
+	int dx = maxX - minX;
+	int dy = maxY - minY;
+	tracker->m_diagonalLen = sqrtf(static_cast<float>(static_cast<unsigned int>(dy * dy + dx * dx)));
+
+	int movePx = static_cast<int>(static_cast<float>(2u) * 22.0f);
+	tracker->m_moveThresholdMM = 2;
+	tracker->m_moveThresholdSq = static_cast<uint32_t>(movePx * movePx);
+	tracker->m_flickThresholdMM = 6;
+	tracker->m_tapTimeoutMs = 200;
+	tracker->m_doubleTapTimeoutMs = 200;
+	tracker->m_tapTimeoutUs = 200000;
+	tracker->m_doubleTapTimeoutUs = 200000;
+	int flickPx = static_cast<int>(static_cast<float>(6u) * 22.0f);
+	tracker->m_flickThresholdSq = static_cast<uint32_t>(flickPx * flickPx);
+	tracker->m_pinchThresholdMM = 2;
+	tracker->m_pinchThreshold = static_cast<uint32_t>(movePx);
+	float panSpeed = (static_cast<float>(20u) * 22.0f * 0.001f) * 0.001f;
+	tracker->m_panSpeedSq = panSpeed * panSpeed;
+	tracker->m_panSpeedThreshold = 20;
+	tracker->m_rotAngleDeg = 5;
+	tracker->m_holdTimeMs = 500;
+	tracker->m_rotAngleRad = static_cast<float>(static_cast<double>(5u) * 3.141592653589793 * 0.005555555555555556);
+	tracker->m_holdTimeUs = 500000;
+
+	printf("[Debug] pixelPerMM = %f\n", static_cast<double>(tracker->m_pixelPerMM));
+	printf("[Debug] diagonalLen = %f\n", static_cast<double>(tracker->m_diagonalLen));
+	printf("[Debug] move threshold squared = %d\n", static_cast<int>(tracker->m_moveThresholdSq));
+	return 0;
+}
+
+__attribute__((noinline)) int wpGuiTouchTrackerBegin(void *trackerPtr, uint8_t active)
+{
+	WpGuiTouchTracker *tracker = static_cast<WpGuiTouchTracker *>(trackerPtr);
+	if (tracker == NULL)
+		return -1;
+	tracker->m_active = active;
+	return 0;
+}
+
+__attribute__((noinline)) void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h)
+{
+	return new (mem) WpGuiRectTouchWidget(name, x, y, w, h);
+}
 
 struct WpGuiTouchListenerNode {
 	uint8_t m_data[0x24];
