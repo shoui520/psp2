@@ -19,7 +19,6 @@ extern void wpMenuBuildHeader(WpAppMenu *menu, int kind, int index, int themeId)
 extern void wpMenuBuildTopTile(WpAppMenu *menu, int kind, int index, int themeId);
 extern void wpMenuBuildSubTile(WpAppMenu *menu, int kind, int index, int themeId);
 extern void wpMenuBuildHelpTile(WpAppMenu *menu, int kind, int index, int themeId);
-extern void wpMenuBuildHintGroup(WpAppMenu *menu);
 extern int wpCharaPostActivityStatus(char *buffer, const char *text);
 extern SndSys g_charaSndSysStorage;
 extern unsigned char g_charaManagerStorage[];
@@ -1037,6 +1036,26 @@ WpMenuStripWidget::~WpMenuStripWidget()
 		wpCharaDisplayAuxReleaseSlot(&m_slots[i].m_slot);
 }
 
+void WpMenuStripWidget::init(float x, float y, float w, float h, int param, const int *texIds,
+			     int slotCount, int startIndex, int slideDir,
+			     int fadeDuration, int holdDuration)
+{
+	WpMenuWidgetBase::init(x, y, w, h, param, 0xFFFFFFFFu);
+	m_slotCount = slotCount;
+	m_startIndex = startIndex;
+	for (int i = 0; i < m_slotCount; ++i)
+		wpCharaDisplayAuxInitSlot(&m_slots[i].m_slot, texIds[i]);
+	m_autoAdvance = 1;
+	if (m_slotCount == 1) {
+		m_autoAdvance = 0;
+		m_startIndex = 0;
+	}
+	m_slideDir = slideDir;
+	m_holdDuration = fadeDuration;
+	m_fadeDuration = holdDuration;
+	resetAnims(0);
+}
+
 __attribute__((noinline)) void WpMenuStripWidget::release()
 {
 	for (int i = 0; i < m_slotCount; ++i)
@@ -2026,6 +2045,85 @@ void WpMenuAppEntry::addLogo(float x, float y, float w, float h, int param,
 	++m_tailFlag;
 }
 
+static void wpMenuInitFadeInAlpha(WpMenuWidgetBase *widget, int duration)
+{
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&widget->m_anims[3]);
+	alphaAnim->m_start = 0;
+	alphaAnim->m_end = 255;
+	alphaAnim->m_delay = duration;
+	alphaAnim->m_duration = duration;
+	alphaAnim->m_step = 255 / duration;
+	alphaAnim->m_cur = 0;
+	alphaAnim->m_dir = 1;
+	widget->m_color &= 0x00FFFFFFu;
+	alphaAnim->m_active = 1;
+}
+
+__attribute__((noinline)) void wpMenuBuildHintGroup(WpAppMenu *menu)
+{
+	WpMenuAppEntry *entry = &menu->m_apps[0];
+	strcpy(entry->m_name, "hint_app");
+	entry->addPicture(0.0f, 0.0f, 960.0f, 544.0f, 0, 0xFFFFFFFFu, "common/bootBG_0.gxt", 1, 1, 0);
+
+	WpMenuBadgeWidgetB *badge = &entry->m_badgesB[entry->m_badgeBCount];
+	TouchPanel *panel = static_cast<TouchSys *>(entry->m_touchSys)->getPanel(0);
+	badge->init(80.0f, 96.0f, 800.0f, 352.0f, 1, 0xFFFFFFFFu,
+		    reinterpret_cast<int>("common/hint2WP_2.gxt"),
+		    reinterpret_cast<int>("common/hint2WP_glow.gxt"),
+		    panel, 13, -1);
+	wpMenuInitFadeInAlpha(badge, 6);
+	++entry->m_badgeBCount;
+	if (static_cast<int>(entry->m_badgeBCount) > 1)
+		wpHeapAssert("m_window_num <= mMaxMenuWindowNum", MENU_SOURCE_FILE, 464);
+	++entry->m_tailFlag;
+
+	const char **strings = g_menuLocalizedStrings[menu->m_localeIndex];
+	WpMenuTextWidget *titleText = &entry->m_texts[entry->m_textCount];
+	titleText->init(480.0f, 156.0f, 1.8f, 2, 0x00756B6Du,
+			reinterpret_cast<const unsigned char *>(strings[1]),
+			entry->m_font, 1, 1);
+	wpMenuInitFadeInAlpha(titleText, 6);
+	++entry->m_textCount;
+	if (static_cast<int>(entry->m_textCount) > 16)
+		wpHeapAssert("m_string_num <= mMaxMenuStringNum", MENU_SOURCE_FILE, 255);
+	++entry->m_tailFlag;
+
+	WpMenuTextWidget *lineOneText = &entry->m_texts[entry->m_textCount];
+	lineOneText->init(176.0f, 200.0f, 1.36f, 3, 0x00756B6Du,
+			  reinterpret_cast<const unsigned char *>(strings[2]),
+			  entry->m_subFont, 0, 0);
+	wpMenuInitFadeInAlpha(lineOneText, 6);
+	++entry->m_textCount;
+	if (static_cast<int>(entry->m_textCount) > 16)
+		wpHeapAssert("m_string_num <= mMaxMenuStringNum", MENU_SOURCE_FILE, 255);
+	++entry->m_tailFlag;
+
+	WpMenuTextWidget *lineTwoText = &entry->m_texts[entry->m_textCount];
+	lineTwoText->init(176.0f, 230.0f, 1.36f, 4, 0x00756B6Du,
+			  reinterpret_cast<const unsigned char *>(strings[3]),
+			  entry->m_subFont, 0, 0);
+	wpMenuInitFadeInAlpha(lineTwoText, 6);
+	++entry->m_textCount;
+	if (static_cast<int>(entry->m_textCount) > 16)
+		wpHeapAssert("m_string_num <= mMaxMenuStringNum", MENU_SOURCE_FILE, 255);
+	++entry->m_tailFlag;
+
+	WpMenuTextWidget *lineThreeText = &entry->m_texts[entry->m_textCount];
+	lineThreeText->init(176.0f, 260.0f, 1.36f, 5, 0x00756B6Du,
+			    reinterpret_cast<const unsigned char *>(strings[4]),
+			    entry->m_subFont, 0, 0);
+	wpMenuInitFadeInAlpha(lineThreeText, 6);
+	++entry->m_textCount;
+	if (static_cast<int>(entry->m_textCount) > 16)
+		wpHeapAssert("m_string_num <= mMaxMenuStringNum", MENU_SOURCE_FILE, 255);
+	++entry->m_tailFlag;
+
+	entry->sortWidgets();
+	*reinterpret_cast<uint8_t *>(&menu->m_apps[1]) = 0;
+	menu->m_apps[1].m_type = 4;
+	menu->m_appCount = 1;
+}
+
 void WpMenuAppEntry::sortWidgets()
 {
 	uint8_t available[9][16];
@@ -2157,6 +2255,11 @@ void WpMenuTileWidget::release()
 			wpCharaDisplayAuxReleaseSlot(&group->m_slots[2].m_slot);
 		}
 	}
+}
+
+float WpMenuTileWidget::getBottom() const
+{
+	return m_corners[7] + 6.0f;
 }
 
 int WpMenuTileWidget::checkTouch()

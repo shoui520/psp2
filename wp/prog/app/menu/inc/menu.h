@@ -417,6 +417,8 @@ struct WpMenuStripWidget : public WpMenuWidgetBase {
 	virtual void resetAnims(unsigned char resetToEnd);
 	void drawSlideOut(GxmCmdBuffer *cmd, int index);
 	void drawSlideIn(GxmCmdBuffer *cmd, int index);
+	void init(float x, float y, float w, float h, int param, const int *texIds, int slotCount,
+		  int startIndex, int slideDir, int fadeDuration, int holdDuration);
 
 	WpMenuTexSlot m_slots[8];
 	int m_startIndex;
@@ -535,6 +537,7 @@ struct WpMenuTileWidget : public WpMenuWidgetBase {
 	virtual int isActive() { return m_isActive; }
 	virtual void resetAnims(unsigned char resetToEnd);
 	int checkTouch();
+	float getBottom() const;
 
 	uint8_t m_isActive;
 	uint8_t m_activePad[3];
@@ -602,7 +605,7 @@ struct WpMenuAppEntry {
 	unsigned int m_tailFlag;
 	WpMenuWidgetBase *m_drawList[73];
 	WpFont *m_font;
-	uint32_t m_touchPad;
+	WpFont *m_subFont;
 	void *m_touchSys;
 	uint8_t m_endState[0x10];
 };
