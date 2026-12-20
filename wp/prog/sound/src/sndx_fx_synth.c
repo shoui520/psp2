@@ -437,8 +437,7 @@ int sndxReverbParamCommit(SndxReverbState *rev, unsigned int paramId)
 	return sndxBitUnlockU32Checked(&rev->m_lock, mask);
 }
 
-/* 0x810aa66c */
-int sndxReverbReset(SndxReverbState *rev)
+static inline int sndxReverbResetInline(SndxReverbState *rev)
 {
 	rev->m_flags = 1u;
 	rev->m_mode = 0u;
@@ -489,6 +488,12 @@ int sndxReverbReset(SndxReverbState *rev)
 	sndxSasZeroMem(rev->m_delayObj->m_buffer, rev->m_bufBytes);
 	rev->m_dirty = 0xFFFFFFFFu;
 	return 0;
+}
+
+/* 0x810aa66c */
+int sndxReverbReset(SndxReverbState *rev)
+{
+	return sndxReverbResetInline(rev);
 }
 
 /* 0x810aa7f0 */
@@ -559,9 +564,606 @@ int sndxReverbCreate(void *ctx, void *params, SndxReverbState **outState)
 		rev->m_delaySlotId = 2u;
 		rev->m_delaySlotObj = delayObj;
 		rev->m_delaySlotHandle = sndxSasQueryRegister(ctx, delayObj, 2u);
-		sndxReverbReset(rev);
+		sndxReverbResetInline(rev);
 	}
 	if (outState != NULL)
 		*outState = rev;
+	return 0;
+}
+
+extern void sndxFxCommonInit(void *state, void *params, void *ctrl, int offset);
+extern void sndxFxCommonReset(void *ctrl, void *paramObj, void *dspObj);
+extern void sndxFxCommonPrepare(void *ctrl, void *dspObj);
+extern void sndxFxParamObjInit(void *ctx, void *params, void *obj, int flags);
+extern void sndxFxDspObjInit(void *ctx, void *params, void *obj, int flags);
+extern float sndxCalcDbToLinear(float db, float minDb);
+extern float sndxCalcLogFast(float x);
+extern void sndxEqProcess(void);
+extern void sndxGainProcess(void);
+extern void sndxCompProcess(void);
+
+static inline void sndxMaskLockAllU32(unsigned int *lockPtr)
+{
+	unsigned int tries = 0;
+	unsigned int cur;
+	unsigned int got;
+
+	do {
+		for (cur = *lockPtr; cur != 0; cur = *lockPtr) {
+			if (tries > 0x80u)
+				sceKernelDelayThread(1000);
+			else if (tries > 0x40u)
+				sceKernelDelayThread(500);
+			else if (tries > 0x20u)
+				sceKernelDelayThread(199);
+			else if (tries > 0x10u)
+				sceKernelDelayThread(100);
+			++tries;
+		}
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == cur && __strex(0xFFFFFFFFu, lockPtr) != 0);
+	} while (got != cur);
+}
+
+static inline unsigned int sndxAtomicTakeZeroU32(unsigned int *wordPtr)
+{
+	unsigned int cur;
+	unsigned int got;
+
+	do {
+		cur = *wordPtr;
+		do {
+			got = __ldrex(wordPtr);
+		} while (got == cur && __strex(0u, wordPtr) != 0);
+	} while (got != cur);
+	return cur;
+}
+
+static inline void sndxMaskUnlockAllU32(unsigned int *lockPtr)
+{
+	unsigned int cur;
+	unsigned int got;
+
+	do {
+		cur = *lockPtr;
+		if (cur == 0)
+			break;
+		do {
+			got = __ldrex(lockPtr);
+		} while (got == cur && __strex(0u, lockPtr) != 0);
+	} while (got != cur);
+}
+
+/* EQ / Multi-band Filter rack plugin (0x810ac400..0x810acf9c) */
+typedef struct SndxEqParamObj {
+	uint32_t m_header[4];
+	uint8_t m_numFilters;
+	uint8_t m_hdrAlign[7];
+	void *m_bands;
+	uint16_t m_bandsRelOff;
+	uint16_t m_tailAlign;
+} SndxEqParamObj;
+
+typedef struct SndxEqDspObj {
+	uint32_t m_header[4];
+	void *m_history;
+	uint16_t m_historyRelOff;
+	uint16_t m_tailAlign;
+} SndxEqDspObj;
+
+typedef struct SndxEqBandState {
+	uint32_t m_freq;
+	uint32_t m_q;
+	uint32_t m_gain;
+	uint32_t m_type;
+} SndxEqBandState;
+
+typedef struct SndxEqState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	unsigned int m_numChannels;
+	uint32_t m_ctrl[5];
+	void *m_inOwner;
+	unsigned int m_inPortId;
+	uint8_t m_ctrlMeta[3];
+	uint8_t m_numFilters;
+	SndxEqBandState *m_bands;
+	void *m_outOwner;
+	unsigned int m_outPortId;
+	uint32_t m_mode;
+	uint32_t m_preset;
+	uint8_t *m_filterFlags;
+	SndxEqParamObj *m_paramObj;
+	SndxEqDspObj *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxEqState;
+
+/* 0x810ac590 */
+int sndxEqNoop(void)
+{
+	return 0;
+}
+
+/* 0x810ac594 */
+int sndxEqReset(SndxEqState *eq)
+{
+	sndxFxCommonReset(eq->m_ctrl, eq->m_paramObj, eq->m_dspObj);
+	for (unsigned int i = 0; i < eq->m_numFilters; ++i) {
+		eq->m_bands[i].m_freq = 0u;
+		eq->m_bands[i].m_q = 0u;
+		eq->m_bands[i].m_gain = 0u;
+		eq->m_bands[i].m_type = 0u;
+	}
+	eq->m_mode = 0u;
+	eq->m_preset = 0u;
+	eq->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810ac5de */
+int sndxEqParamLock(SndxEqState *eq, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		*outPtr = &eq->m_ctrl[2];
+		mask = 1u;
+	} else if (kind != 0u) {
+		*outPtr = &eq->m_mode;
+		mask = 4u;
+	} else {
+		*outPtr = &eq->m_ctrlMeta[0];
+		mask = 2u;
+	}
+	sndxBitLockU32(&eq->m_lock, mask);
+	return 0;
+}
+
+/* 0x810ac6be */
+int sndxEqParamCommit(SndxEqState *eq, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind > 1u) {
+		if (kind != 0x8101u)
+			return -4;
+		mask = 1u;
+	} else if (kind != 0u) {
+		mask = 4u;
+	} else {
+		mask = 2u;
+	}
+	sndxBitOrU32(&eq->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&eq->m_lock, mask);
+}
+
+/* 0x810acf88 */
+int sndxEqBeginFrame(SndxEqState *eq, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &eq->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810acf98 */
+int sndxEqEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810ac400 */
+int sndxEqCreate(void *ctx, void *params, SndxEqState **outState)
+{
+	int numChannels = 0;
+	int numFilters = 0;
+	sndxSasParseGetInt(params, "numChannels", 2, &numChannels);
+	if ((unsigned int)numChannels < 1u)
+		numChannels = 1;
+	else if ((unsigned int)numChannels > 8u)
+		numChannels = 8;
+
+	sndxSasParseGetInt(params, "numFilters", 4, &numFilters);
+	if ((unsigned int)numFilters < 1u)
+		numFilters = 1;
+	else if ((unsigned int)numFilters > 16u)
+		numFilters = 16;
+
+	SndxEqState *eq = (SndxEqState *)sndxSasArenaAllocAligned(ctx, 272u, 16u, 1u);
+	if (eq != NULL) {
+		eq->m_numChannels = (unsigned int)numChannels;
+		eq->m_stageSlotId = 0u;
+		eq->m_processCb = (void *)sndxEqProcess;
+		eq->m_version = 2u;
+	}
+	SndxEqBandState *bands = (SndxEqBandState *)sndxSasQueryAlloc(
+		ctx, (unsigned int)numFilters * 16u, 1u);
+	uint8_t *flags = (uint8_t *)sndxSasQueryAlloc(ctx, (unsigned int)numFilters, 1u);
+	sndxFxCommonInit(ctx, params, eq, 100);
+	if (eq != NULL) {
+		eq->m_filterFlags = flags;
+		eq->m_inOwner = eq;
+		eq->m_inPortId = 0u;
+		eq->m_numFilters = (uint8_t)numFilters;
+		eq->m_bands = bands;
+		eq->m_outOwner = eq;
+		eq->m_outPortId = 0x10000u;
+	}
+	SndxEqParamObj *paramObj = (SndxEqParamObj *)sndxSasQueryAlloc(ctx, 32u, 1u);
+	void *paramData = sndxSasQueryAlloc(ctx, (unsigned int)numFilters * 10u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (eq != NULL) {
+		paramObj->m_bands = paramData;
+		paramObj->m_numFilters = (uint8_t)numFilters;
+		paramObj->m_bandsRelOff = (uint16_t)(
+			(uintptr_t)paramData - (uintptr_t)&paramObj->m_bandsRelOff);
+		eq->m_paramObj = paramObj;
+		eq->m_paramSlotId = 0u;
+		eq->m_paramSlotObj = paramObj;
+		eq->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	SndxEqDspObj *dspObj = (SndxEqDspObj *)sndxSasQueryAlloc(ctx, 24u, 1u);
+	void *history = sndxSasQueryAlloc(
+		ctx, (unsigned int)numChannels * (unsigned int)numFilters * 16u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (eq != NULL) {
+		dspObj->m_history = history;
+		dspObj->m_historyRelOff = (uint16_t)(
+			(uintptr_t)history - (uintptr_t)&dspObj->m_historyRelOff);
+		eq->m_dspObj = dspObj;
+		eq->m_dspSlotId = 2u;
+		eq->m_dspSlotObj = dspObj;
+		eq->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = eq;
+	return 0;
+}
+
+/* Gain rack plugin (0x810ad4d8..0x810ad900) */
+typedef struct SndxGainParamObj {
+	uint32_t m_header[4];
+	int16_t m_gainQ12;
+	uint16_t m_tailAlign;
+} SndxGainParamObj;
+
+typedef struct SndxGainState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	uint32_t m_meta;
+	uint32_t m_ctrl[5];
+	void *m_owner;
+	unsigned int m_portId;
+	float m_gainDb;
+	SndxGainParamObj *m_paramObj;
+	void *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxGainState;
+
+/* 0x810ad59e */
+int sndxGainNoop(void)
+{
+	return 0;
+}
+
+/* 0x810ad5a2 */
+int sndxGainReset(SndxGainState *gain)
+{
+	sndxFxCommonReset(gain->m_ctrl, gain->m_paramObj, gain->m_dspObj);
+	gain->m_gainDb = 0.0f;
+	gain->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810ad5c4 */
+int sndxGainParamLock(SndxGainState *gain, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u) {
+		*outPtr = &gain->m_gainDb;
+		mask = 2u;
+	} else if (kind == 0x8101u) {
+		*outPtr = &gain->m_ctrl[2];
+		mask = 1u;
+	} else {
+		return -4;
+	}
+	sndxBitLockU32(&gain->m_lock, mask);
+	return 0;
+}
+
+/* 0x810ad682 */
+int sndxGainParamCommit(SndxGainState *gain, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u)
+		mask = 2u;
+	else if (kind == 0x8101u)
+		mask = 1u;
+	else
+		return -4;
+	sndxBitOrU32(&gain->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&gain->m_lock, mask);
+}
+
+/* 0x810ad722 */
+int sndxGainPrepare(SndxGainState *gain)
+{
+	SndxGainParamObj *paramObj = gain->m_paramObj;
+	if (gain->m_dirty != 0u) {
+		sndxMaskLockAllU32(&gain->m_lock);
+		unsigned int dirty = gain->m_dirty;
+		sndxAtomicTakeZeroU32(&gain->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(gain->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			float db = gain->m_gainDb;
+			if (db < -96.0f)
+				db = -96.0f;
+			else if (db > 18.0f)
+				db = 18.0f;
+			float scaled = sndxCalcDbToLinear(db, -96.0f) * 4096.0f;
+			if (scaled < -32768.0f)
+				scaled = -32768.0f;
+			else if (scaled > 32767.0f)
+				scaled = 32767.0f;
+			paramObj->m_gainQ12 = (int16_t)(int)scaled;
+		}
+		sndxMaskUnlockAllU32(&gain->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810ad8ea */
+int sndxGainBeginFrame(SndxGainState *gain, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &gain->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810ad8fa */
+int sndxGainEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810ad4d8 */
+int sndxGainCreate(void *ctx, void *params, SndxGainState **outState)
+{
+	SndxGainState *gain = (SndxGainState *)sndxSasArenaAllocAligned(ctx, 248u, 16u, 1u);
+	if (gain != NULL) {
+		gain->m_stageSlotId = 0u;
+		gain->m_processCb = (void *)sndxGainProcess;
+		gain->m_version = 2u;
+	}
+	sndxFxCommonInit(ctx, params, gain, 100);
+	if (gain != NULL) {
+		gain->m_owner = gain;
+		gain->m_portId = 0u;
+	}
+	void *paramObj = sndxSasQueryAlloc(ctx, 20u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (gain != NULL) {
+		gain->m_paramObj = (SndxGainParamObj *)paramObj;
+		gain->m_paramSlotId = 0u;
+		gain->m_paramSlotObj = paramObj;
+		gain->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	void *dspObj = sndxSasQueryAlloc(ctx, 16u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (gain != NULL) {
+		gain->m_dspObj = dspObj;
+		gain->m_dspSlotId = 2u;
+		gain->m_dspSlotObj = dspObj;
+		gain->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = gain;
+	return 0;
+}
+
+/* Compressor / Limiter rack plugin (0x810adc18..0x810ae13c) */
+typedef struct SndxCompParamObj {
+	uint32_t m_header[4];
+	int m_attackStep;
+	int m_releaseStep;
+	int16_t m_threshQ15;
+	int16_t m_ratioQ14;
+	int16_t m_makeupQ14;
+	int16_t m_mode;
+} SndxCompParamObj;
+
+typedef struct SndxCompState {
+	uint32_t m_header[22];
+	unsigned int m_lock;
+	unsigned int m_dirty;
+	uint32_t m_meta;
+	uint32_t m_ctrl[5];
+	void *m_owner;
+	unsigned int m_portId;
+	uint32_t m_mode;
+	float m_attackMs;
+	float m_releaseMs;
+	float m_ratio;
+	float m_thresholdDb;
+	float m_makeupDb;
+	SndxCompParamObj *m_paramObj;
+	void *m_dspObj;
+	uint32_t m_stageSlotId;
+	void *m_processCb;
+	uint32_t m_paramSlotId;
+	void *m_paramSlotObj;
+	int m_paramSlotHandle;
+	uint32_t m_dspSlotId;
+	void *m_dspSlotObj;
+	int m_dspSlotHandle;
+	uint32_t m_tail[18];
+	uint32_t m_version;
+} SndxCompState;
+
+/* 0x810adce0 */
+int sndxCompNoop(void)
+{
+	return 0;
+}
+
+/* 0x810adce4 */
+int sndxCompReset(SndxCompState *comp)
+{
+	sndxFxCommonReset(comp->m_ctrl, comp->m_paramObj, comp->m_dspObj);
+	comp->m_mode = 0u;
+	comp->m_attackMs = 10.0f;
+	comp->m_releaseMs = 100.0f;
+	comp->m_ratio = 50.0f;
+	comp->m_thresholdDb = -6.0f;
+	comp->m_makeupDb = 6.0f;
+	comp->m_dirty = 0xFFFFFFFFu;
+	return 0;
+}
+
+/* 0x810add38 */
+int sndxCompParamLock(SndxCompState *comp, unsigned int paramId, void **outPtr)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u) {
+		*outPtr = &comp->m_mode;
+		mask = 2u;
+	} else if (kind == 0x8101u) {
+		*outPtr = &comp->m_ctrl[2];
+		mask = 1u;
+	} else {
+		return -4;
+	}
+	sndxBitLockU32(&comp->m_lock, mask);
+	return 0;
+}
+
+/* 0x810addf6 */
+int sndxCompParamCommit(SndxCompState *comp, unsigned int paramId)
+{
+	unsigned int kind = paramId >> 16;
+	unsigned int mask;
+	if (kind == 0u)
+		mask = 2u;
+	else if (kind == 0x8101u)
+		mask = 1u;
+	else
+		return -4;
+	sndxBitOrU32(&comp->m_dirty, mask);
+	return sndxBitUnlockU32Checked(&comp->m_lock, mask);
+}
+
+/* 0x810ade96 */
+int sndxCompPrepare(SndxCompState *comp, const unsigned int *sampleRatePtr)
+{
+	SndxCompParamObj *paramObj = comp->m_paramObj;
+	if (comp->m_dirty != 0u) {
+		sndxMaskLockAllU32(&comp->m_lock);
+		unsigned int dirty = comp->m_dirty;
+		sndxAtomicTakeZeroU32(&comp->m_dirty);
+		if ((dirty & 1u) != 0u)
+			sndxFxCommonPrepare(comp->m_ctrl, paramObj);
+		if ((dirty & 2u) != 0u) {
+			float sampleRate = (float)(*sampleRatePtr);
+			float attackSamples = (comp->m_attackMs * 0.001f) * sampleRate;
+			if (attackSamples <= 1.0f)
+				attackSamples = 1.0f;
+			float releaseSamples = (comp->m_releaseMs * 0.001f) * sampleRate;
+			if (releaseSamples <= 1.0f)
+				releaseSamples = 1.0f;
+			float attackLog = sndxCalcLogFast(9.313226e-10f);
+			float releaseLog = sndxCalcLogFast(9.313226e-10f);
+			paramObj->m_attackStep = (int)((attackLog / attackSamples) * 1073741824.0f);
+			paramObj->m_releaseStep = (int)((releaseLog / releaseSamples) * 1073741824.0f);
+			paramObj->m_threshQ15 = (int16_t)(int)(
+				sndxCalcDbToLinear(comp->m_thresholdDb, -96.0f) * 32768.0f);
+			float ratio = comp->m_ratio;
+			if (ratio <= 0.0f)
+				paramObj->m_ratioQ14 = 0x4000;
+			else if (ratio >= 50.0f)
+				paramObj->m_ratioQ14 = 0;
+			else
+				paramObj->m_ratioQ14 = (int16_t)(unsigned int)(16384.0f / ratio);
+			paramObj->m_makeupQ14 = (int16_t)(int)(
+				sndxCalcDbToLinear(comp->m_makeupDb, -96.0f) * 16384.0f);
+			paramObj->m_mode = (int16_t)comp->m_mode;
+		}
+		sndxMaskUnlockAllU32(&comp->m_lock);
+	}
+	return 0;
+}
+
+/* 0x810ae126 */
+int sndxCompBeginFrame(SndxCompState *comp, void *unused, void *stage)
+{
+	(void)unused;
+	sndxSasSetStage(stage, &comp->m_stageSlotId);
+	return 0;
+}
+
+/* 0x810ae136 */
+int sndxCompEndFrame(void)
+{
+	return 0;
+}
+
+/* 0x810adc18 */
+int sndxCompCreate(void *ctx, void *params, SndxCompState **outState)
+{
+	SndxCompState *comp = (SndxCompState *)sndxSasArenaAllocAligned(ctx, 268u, 16u, 1u);
+	if (comp != NULL) {
+		comp->m_stageSlotId = 0u;
+		comp->m_processCb = (void *)sndxCompProcess;
+		comp->m_version = 2u;
+	}
+	sndxFxCommonInit(ctx, params, comp, 100);
+	if (comp != NULL) {
+		comp->m_owner = comp;
+		comp->m_portId = 0u;
+	}
+	void *paramObj = sndxSasQueryAlloc(ctx, 32u, 1u);
+	sndxFxParamObjInit(ctx, params, paramObj, 0);
+	if (comp != NULL) {
+		comp->m_paramObj = (SndxCompParamObj *)paramObj;
+		comp->m_paramSlotId = 0u;
+		comp->m_paramSlotObj = paramObj;
+		comp->m_paramSlotHandle = sndxSasQueryRegister(ctx, paramObj, 0u);
+	}
+	void *dspObj = sndxSasQueryAlloc(ctx, 16u, 1u);
+	sndxFxDspObjInit(ctx, params, dspObj, 0);
+	if (comp != NULL) {
+		comp->m_dspObj = dspObj;
+		comp->m_dspSlotId = 2u;
+		comp->m_dspSlotObj = dspObj;
+		comp->m_dspSlotHandle = sndxSasQueryRegister(ctx, dspObj, 2u);
+	}
+	if (outState != NULL)
+		*outState = comp;
 	return 0;
 }
