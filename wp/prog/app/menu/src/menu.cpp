@@ -32,6 +32,67 @@ void WpAppMenu::deactivate()
 	wpMenuDeactivateView(&m_activeView);
 }
 
+__attribute__((noinline)) void WpMenuWidgetBase::init(float x, float y, float w, float h,
+						      int param, unsigned int color)
+{
+	m_x = x;
+	m_y = y;
+	m_param = param;
+	m_w = w;
+	m_h = h;
+	m_color = color;
+	for (int i = 0; i < 7; ++i) {
+		m_anims[i].m_start = 0.0f;
+		m_anims[i].m_end = 0.0f;
+		m_anims[i].m_delay = 0;
+		m_anims[i].m_duration = 0;
+		m_anims[i].m_step = 0.0f;
+		m_anims[i].m_cur = 0.0f;
+		m_anims[i].m_dir = 0;
+		m_anims[i].m_active = 0;
+	}
+}
+
+__attribute__((noinline)) void WpMenuTextWidget::init(float x, float y, float scale, int param, unsigned int color,
+						      const unsigned char *text, WpFont *font, int alignX, int alignY)
+{
+	m_base.init(x, y, scale, scale, param, color);
+	m_base.m_x = wpPixelXToNdc(x);
+	m_base.m_y = wpPixelYToNdc(y);
+	float fontSize = scale * 10.125f;
+	font->setSize(fontSize, fontSize);
+	WpGlyph *glyph = font->createGlyph(text, 0);
+	m_glyph = glyph;
+	glyph->m_alignX = alignX;
+	glyph->m_alignY = alignY;
+	m_scale = 1.0f;
+}
+
+__attribute__((noinline)) void WpMenuImageWidgetA::init(float x, float y, float w, float h,
+							int param, unsigned int color, int texId)
+{
+	m_base.init(x, y, w, h, param, color);
+	m_texFlag = 0;
+	wpCharaDisplayAuxInitSlot(&m_texSlot, texId);
+}
+
+__attribute__((noinline)) void WpMenuImageWidgetB::init(float x, float y, float w, float h,
+							int param, unsigned int color, int texId)
+{
+	m_base.init(x, y, w, h, param, color);
+	wpCharaDisplayAuxInitSlot(&m_texSlot, texId);
+}
+
+__attribute__((noinline)) void WpMenuBadgeWidgetA::init(float x, float y, float w, float h,
+							int param, unsigned int color, int texIdA, int texIdB)
+{
+	m_base.init(x, y, w, h, param, color);
+	m_texFlag = 0;
+	wpCharaDisplayAuxInitSlot(&m_texSlotA, texIdA);
+	wpCharaDisplayAuxInitSlot(&m_texSlotB, texIdB);
+	m_tailState = 0;
+}
+
 __attribute__((noinline)) void WpMenuTextWidget::release()
 {
 	if (m_glyph != NULL)
@@ -154,6 +215,80 @@ __attribute__((noinline)) int WpMenuAppEntry::reset()
 	m_badgeBCount = 0;
 	m_tailFlag = 0;
 	return 124004;
+}
+
+static inline void wpMenuSetAnimInt(WpMenuWidgetAnim *anim, int start, int end, int duration)
+{
+	WpMenuWidgetAnimInt *ai = reinterpret_cast<WpMenuWidgetAnimInt *>(anim);
+	ai->m_start = start;
+	ai->m_end = end;
+	ai->m_delay = duration;
+	ai->m_duration = duration;
+	int step = 0;
+	int cur = end;
+	if (duration != 0) {
+		step = (end - start) / duration;
+		cur = start;
+	}
+	ai->m_step = step;
+	ai->m_cur = cur;
+	ai->m_dir = 1;
+	ai->m_active = 1;
+}
+
+static inline void wpMenuSetAnimFloat(WpMenuWidgetAnim *anim, float start, float end, int duration)
+{
+	anim->m_start = start;
+	anim->m_end = end;
+	anim->m_delay = duration;
+	anim->m_duration = duration;
+	float step = 0.0f;
+	float cur = end;
+	if (duration != 0) {
+		step = (end - start) / static_cast<float>(duration);
+		cur = start;
+	}
+	anim->m_step = step;
+	anim->m_cur = cur;
+	anim->m_dir = 1;
+	anim->m_active = 1;
+}
+
+void WpMenuAppEntry::addLine(float x, float y, float w, float h,
+			     int param, int fadeOutWait, int fadeInDuration)
+{
+	m_imagesB[m_imageBCount].init(x, y, w, h, param, 0xFFFFFFFFu,
+				      reinterpret_cast<int>("common/footer.gxt"));
+	wpMenuSetAnimInt(&m_imagesB[m_imageBCount].m_base.m_anims[0],
+			 fadeOutWait, 0, fadeOutWait);
+	wpMenuSetAnimFloat(&m_imagesB[m_imageBCount].m_base.m_anims[5],
+			   0.0f, 1.0f, fadeInDuration);
+	++m_imageBCount;
+	if (static_cast<int>(m_imageBCount) > 4)
+		wpHeapAssert("m_line_num <= mMaxMenuLineNum", MENU_SOURCE_FILE, 323);
+	++m_tailFlag;
+}
+
+void WpMenuAppEntry::addPicture(float x, float y, float w, float h,
+				int param, unsigned int color, const char *path,
+				int fadeInDuration, int fadeOutWait, unsigned char flag)
+{
+	m_imagesA[m_imageACount].init(x, y, w, h, param, color,
+				      reinterpret_cast<int>(path));
+	WpMenuImageWidgetA *pic = &m_imagesA[m_imageACount];
+	if (flag != 0)
+		pic->m_texFlag = 1;
+	int alpha = static_cast<int>(color >> 24);
+	wpMenuSetAnimInt(&pic->m_base.m_anims[3], 0, alpha, fadeInDuration);
+	int curAlpha = reinterpret_cast<WpMenuWidgetAnimInt *>(&pic->m_base.m_anims[3])->m_cur;
+	pic->m_base.m_color = (pic->m_base.m_color & 0x00FFFFFFu) |
+			      (static_cast<unsigned int>(curAlpha & 0xFF) << 24);
+	wpMenuSetAnimInt(&m_imagesA[m_imageACount].m_base.m_anims[0],
+			 fadeOutWait, 0, fadeOutWait);
+	++m_imageACount;
+	if (static_cast<int>(m_imageACount) > 16)
+		wpHeapAssert("m_picture_num <= mMaxMenuPictureNum", MENU_SOURCE_FILE, 310);
+	++m_tailFlag;
 }
 
 void WpMenuTileWidget::release()
@@ -335,6 +470,11 @@ int WpAppMenu::postMasterActivity(int gameId)
 		}
 	}
 	return 1;
+}
+
+const char *WpAppMenu::getLocalizedString(int index)
+{
+	return g_menuLocalizedStrings[m_localeIndex][index];
 }
 
 int WpAppMenu::postMilestoneActivity(int gameId, int count)

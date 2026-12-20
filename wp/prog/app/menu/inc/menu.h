@@ -16,6 +16,43 @@ struct WpMenuActivityStrings {
 	const char *m_helloFaceMaster;
 };
 
+struct WpMenuWidgetAnim {
+	float m_start;
+	float m_end;
+	int m_delay;
+	int m_duration;
+	float m_step;
+	float m_cur;
+	int m_dir;
+	uint8_t m_active;
+	uint8_t m_pad[3];
+};
+
+struct WpMenuWidgetAnimInt {
+	int m_start;
+	int m_end;
+	int m_delay;
+	int m_duration;
+	int m_step;
+	int m_cur;
+	int m_dir;
+	uint8_t m_active;
+	uint8_t m_pad[3];
+};
+
+struct WpMenuWidgetBase {
+	void init(float x, float y, float w, float h, int param, unsigned int color);
+
+	uint32_t m_tag;
+	float m_x;
+	float m_y;
+	float m_w;
+	float m_h;
+	int m_param;
+	unsigned int m_color;
+	WpMenuWidgetAnim m_anims[7];
+};
+
 struct WpMenuActiveView {
 	uint8_t m_viewState[0xB44];
 	uint8_t m_deactivating;
@@ -24,21 +61,34 @@ struct WpMenuActiveView {
 };
 
 struct WpMenuTextWidget {
+	void init(float x, float y, float scale, int param, unsigned int color,
+		  const unsigned char *text, WpFont *font, int optA, int optB);
 	void release();
-	uint8_t m_widgetState[0x10C];
+
+	WpMenuWidgetBase m_base;
+	float m_scale;
+	uint8_t m_tailState[0x0C];
 	WpGlyph *m_glyph;
 };
 
 struct WpMenuImageWidgetA {
+	void init(float x, float y, float w, float h, int param, unsigned int color, int texId);
 	void release();
-	uint8_t m_widgetState[0x104];
+
+	WpMenuWidgetBase m_base;
+	uint8_t m_tailFlags[4];
+	uint8_t m_texFlag;
+	uint8_t m_texPad[3];
 	unsigned int m_texSlot;
 	uint32_t m_slotParam;
 };
 
 struct WpMenuImageWidgetB {
+	void init(float x, float y, float w, float h, int param, unsigned int color, int texId);
 	void release();
-	uint8_t m_widgetState[0x100];
+
+	WpMenuWidgetBase m_base;
+	uint8_t m_tailFlags[4];
 	unsigned int m_texSlot;
 	uint32_t m_slotParam;
 };
@@ -90,8 +140,14 @@ struct WpMenuCounterWidget {
 };
 
 struct WpMenuBadgeWidgetA {
+	void init(float x, float y, float w, float h, int param, unsigned int color,
+		  int texIdA, int texIdB);
 	void release();
-	uint8_t m_widgetState[0x104];
+
+	WpMenuWidgetBase m_base;
+	uint8_t m_tailFlags[4];
+	uint8_t m_texFlag;
+	uint8_t m_texPad[3];
 	unsigned int m_texSlotA;
 	uint32_t m_slotAParam;
 	unsigned int m_texSlotB;
@@ -135,6 +191,9 @@ struct WpMenuTileWidget {
 
 struct WpMenuAppEntry {
 	int reset();
+	void addLine(float x, float y, float w, float h, int param, int fadeOutWait, int fadeInDuration);
+	void addPicture(float x, float y, float w, float h, int param, unsigned int color,
+			const char *path, int fadeInDuration, int fadeOutWait, unsigned char flag);
 
 	int m_type;
 	char m_name[0x10];
@@ -168,6 +227,7 @@ public:
 	int startApp(const char *name);
 	int postMasterActivity(int gameId);
 	int postMilestoneActivity(int gameId, int count);
+	const char *getLocalizedString(int index);
 
 	uint8_t m_menuState[0x1CC];
 	int m_groupId;
@@ -186,5 +246,6 @@ public:
 };
 
 extern WpMenuActivityStrings *g_menuActivityStrings[];
+extern const char **g_menuLocalizedStrings[];
 extern char g_activityBuffer[];
 extern WpAppMenu g_appMenu;
