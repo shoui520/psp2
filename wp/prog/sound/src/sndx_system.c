@@ -659,3 +659,39 @@ int sndxSystemInitInternal(const char *params)
 	g_sndxApiCounter = 0;
 	return 0;
 }
+
+extern void sndxPerfDispatch(int kind);
+
+int sndxPerfEnterPhase(int phase)
+{
+	g_sndxSystemCtx->m_renderPhase = phase;
+	return phase;
+}
+
+void sndxPerfUpdateA(int phase)
+{
+	(void)phase;
+	sndxPerfDispatch(0);
+	if (&g_sndxSystemCtx->m_renderMutex != NULL)
+		sceKernelLockLwMutex(&g_sndxSystemCtx->m_renderMutex.m_work, 1, NULL);
+}
+
+void sndxPerfUpdateB(int phase)
+{
+	(void)phase;
+	if (&g_sndxSystemCtx->m_renderMutex != NULL)
+		sceKernelUnlockLwMutex(&g_sndxSystemCtx->m_renderMutex.m_work, 1);
+	sndxPerfDispatch(1);
+}
+
+void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float elapsedSec)
+{
+	SndxSystemState *ctx = g_sndxSystemCtx;
+
+	ctx->m_renderFrameCount++;
+	ctx->m_renderLoadTime = elapsedSec;
+	if (g_sndxProfileCallback != NULL) {
+		float ratio = elapsedSec / ((float)numGrains / (float)sampleRate);
+		g_sndxProfileCallback(&ratio, 1);
+	}
+}

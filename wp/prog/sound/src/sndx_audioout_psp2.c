@@ -235,3 +235,8 @@ int sndxAudioOutTerm(void)
 {
 	return sndxAudioOutReset();
 }
+
+int sndxAudioOutIsBgmAdopted(void)
+{
+	return (sceAudioOutGetAdopt(1) != 0) ? 1 : 0;
+}

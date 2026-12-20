@@ -29,6 +29,9 @@ typedef struct SndxSasVoiceState {
 	uint64_t m_totalSamples;      /* 0x18 */
 } SndxSasVoiceState;
 
+typedef void (*SndxOutputCallbackFn)(int fmt, int sampleRate, int channels, int numGrains,
+				     void *buffer, uintptr_t userData);
+
 typedef struct SndxEngineContext {
 	uint8_t m_header[0x04];
 	int m_numGrains;              /* 0x04 */
@@ -42,6 +45,10 @@ typedef struct SndxEngineContext {
 	unsigned int m_rackMemUsed;   /* 0x30 */
 	uint32_t m_rackAlign;         /* 0x34 */
 	uint64_t m_finishedCount;     /* 0x38 */
+	SndxOutputCallbackFn m_userCallback;   /* 0x40 */
+	uintptr_t m_userCallbackData;          /* 0x44 */
+	SndxOutputCallbackFn m_monitorCbA;     /* 0x48 */
+	SndxOutputCallbackFn m_monitorCbB;     /* 0x4C */
 } SndxEngineContext;
 
 typedef struct SndxVoiceOwner {
@@ -139,6 +146,11 @@ extern void sndxLogPrintf(int channel, int level, int err, const char *file, int
 
 extern unsigned int g_sndxApiFlags;
 extern int g_sndxLogVoiceState;
+extern int sndxSasProcess(void *sasCore, void *buffer, int numGrains);
+extern int sndxPerfEnterPhase(int phase);
+extern void sndxPerfUpdateA(int phase);
+extern void sndxPerfUpdateB(int phase);
+extern void sndxPerfRecordLoad(unsigned int sampleRate, unsigned int numGrains, float elapsedSec);
 
 #define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
 
@@ -446,5 +458,48 @@ int sndxSubUpdateD(void)
 			}
 		}
 	}
+	return 0;
+}
+
+int sndxEngineRenderAudio(void *buffer, int numGrains)
+{
+	SndxEngineContext *ctx;
+	uint64_t startTime;
+	uint64_t endTime;
+	int phase;
+
+	if (numGrains == 0)
+		return 0;
+
+	phase = sndxPerfEnterPhase(1);
+	sndxPerfUpdateA(phase);
+	sndxPerfEnterPhase(2);
+	startTime = sceKernelGetProcessTimeWide();
+	if (sndxSasProcess((void *)(uintptr_t)g_sndxEngineCtx->m_sasCore, buffer, numGrains) < 0)
+		return -1;
+	endTime = sceKernelGetProcessTimeWide();
+	sndxPerfRecordLoad(48000, (unsigned int)numGrains,
+			   (float)(double)(endTime - startTime) * 1e-6f);
+
+	ctx = g_sndxEngineCtx;
+	if (ctx->m_userCallback != NULL) {
+		sndxPerfEnterPhase(4);
+		ctx->m_userCallback(4, 48000, 2, numGrains, buffer,
+				    g_sndxEngineCtx->m_userCallbackData);
+		ctx = g_sndxEngineCtx;
+	}
+	if (ctx->m_monitorCbA != NULL) {
+		sndxPerfEnterPhase(4);
+		ctx->m_monitorCbA(4, 48000, 2, numGrains, buffer, (uintptr_t)(numGrains * 4));
+		ctx = g_sndxEngineCtx;
+	}
+	if (ctx->m_monitorCbB != NULL) {
+		sndxPerfEnterPhase(4);
+		ctx->m_monitorCbB(4, 48000, 2, numGrains, buffer, (uintptr_t)(numGrains * 4));
+	}
+
+	phase = sndxPerfEnterPhase(3);
+	sndxPerfUpdateB(phase);
+	sndxPerfEnterPhase(0);
 	return 0;
 }

@@ -50,7 +50,9 @@ typedef struct SndxSystemState {
 	float m_totalTime;             /* 0xD20 */
 	float m_prepareTime;           /* 0xD24 */
 	float m_processTime;           /* 0xD28 */
-	uint8_t m_timingTail[0xD3C - 0xD2C];
+	int m_renderPhase;             /* 0xD2C */
+	unsigned long long m_renderFrameCount; /* 0xD30 */
+	float m_renderLoadTime;        /* 0xD38 */
 	unsigned int m_randomListLock; /* 0xD3C */
 	uint8_t m_tailState[0xD60 - 0xD40];
 	SndxRandomGenNode *m_randomGens; /* 0xD60 */

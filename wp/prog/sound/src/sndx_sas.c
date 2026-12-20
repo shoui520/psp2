@@ -60,6 +60,7 @@ extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
 extern int sndxSasLogError(int err, const char *fmt, ...);
 extern void sndxSasUnlinkChild(SndxSasObject *obj);
 extern void sndxSasZeroMem(void *dst, unsigned int size);
+extern void sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains);
 
 void *sndxSasQueryInit(void *queryPtr, int flags)
 {
@@ -308,5 +309,16 @@ int sndxSasDestroyRack(void *rack, void **outMem, unsigned int *outSize)
 	if (obj->m_parent != NULL)
 		sndxSasReleaseRef(obj->m_parent);
 	sndxSasZeroMem(obj, 88);
+	return 0;
+}
+
+int sndxSasProcess(void *sasCore, void *buffer, int numGrains)
+{
+	SndxSasObject *core = (SndxSasObject *)sasCore;
+
+	if (core == NULL || core->m_magic != SNDX_SAS_MAGIC_HANDLE ||
+	    core->m_kind != SNDX_SAS_MAGIC_CORE || core->m_vtable == NULL)
+		return -4;
+	sndxSasProcessInternal(core, buffer, numGrains);
 	return 0;
 }
