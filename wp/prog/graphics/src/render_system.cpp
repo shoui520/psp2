@@ -208,20 +208,6 @@ void RenderSystem::collectDrawList(WpRenderQueue *queue,
 	}
 }
 
-static inline void wpEmitCmd(GxmCmdBuffer *buffer, uint32_t opcode, uint32_t arg)
-{
-	GxmCmdBufferPart *cmdPart = &buffer->m_first;
-	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u >
-	    cmdPart->m_size) {
-		if (cmdPart->m_grow(cmdPart, 8) != 0)
-			return;
-	}
-	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
-	cmd[0] = opcode;
-	cmd[1] = arg;
-	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
-}
-
 static inline __attribute__((always_inline)) void
 wpRenderObjectsVariant(std::vector<WpModelPose *> &objects,
 					  const sce::Vectormath::Simd::Aos::Matrix4 &proj,

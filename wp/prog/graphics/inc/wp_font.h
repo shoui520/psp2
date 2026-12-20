@@ -133,6 +133,7 @@ ScePvfError scePvfGetCharGlyphImage(ScePvfFontId fontID, ScePvfCharCode charCode
 				    ScePvfUserImageBufferRec *imageBuffer);
 }
 
+#ifndef _SCE_GXM_STRUCTS_H
 struct SceGxmTexture {
 	uint32_t controlWords[4];
 };
@@ -152,6 +153,7 @@ int sceGxmTextureSetPalette(SceGxmTexture *texture, const void *paletteData);
 int sceGxmTextureSetMinFilter(SceGxmTexture *texture, int minFilter);
 int sceGxmTextureSetMagFilter(SceGxmTexture *texture, int magFilter);
 }
+#endif
 
 void *operator new(unsigned int size);
 void *operator new[](unsigned int size);

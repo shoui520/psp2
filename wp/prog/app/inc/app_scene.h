@@ -25,9 +25,9 @@ public:
 class WpAppMainMenuScene : public WpAppSceneBase {
 public:
 	WpAppMainMenuScene()
-		: m_state(0)
-		, m_active(0)
 	{
+		m_bgTexture = 0;
+		m_bgFlag = 0;
 		wpFadeStateInit(&m_fade);
 		m_subA = NULL;
 		m_subB = NULL;
@@ -39,9 +39,9 @@ public:
 	virtual WpAppSceneBase *update();
 	virtual int render();
 
-	int m_state;
-	unsigned char m_active;
-	unsigned char m_reservedPad[3];
+	unsigned int m_bgTexture;
+	unsigned char m_bgFlag;
+	unsigned char m_bgPad[3];
 	WpFadeState m_fade;
 	void *m_subA;
 	void *m_subB;
