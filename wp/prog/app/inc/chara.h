@@ -26,7 +26,7 @@ int wpCharaResetMotCtrl(void *object);
 int wpCharaResetMotCtrlAlt(void *object);
 
 struct CharaAnimPlayer {
-	CharaAnimPlayer()
+	__attribute__((always_inline)) CharaAnimPlayer()
 		: m_channel(0)
 		, m_source(0)
 		, m_time(0.0f)

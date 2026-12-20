@@ -34,6 +34,7 @@ public:
 		float m_uv[2];
 	};
 
+	__attribute__((always_inline)) CIconBall() {}
 	void setSpinSpeed(float speed);
 	void rewindCollision(WpVec4 *myPos, WpVec4 *otherPos, CIconBall *other);
 	void init(WpCamera *camera, float size, float radius, const WpVec4 *basePos);
