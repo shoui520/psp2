@@ -5,7 +5,9 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <map>
 #include <math.h>
+#include <vector>
 #include <vectormath.h>
 
 extern const uint32_t g_guiMaterialDefaultTag;
@@ -1948,7 +1950,309 @@ extern void wpGuiBindShaderState(void *ctx, int flags);
 extern void *wpGuiBindShaderProgram(void *ctx, int flags);
 extern void wpGuiBindFragmentTexture(void *ctx, unsigned int index, void *tex);
 extern const void *wpGuiGetShaderParam(void *program, int index);
-extern void wpGuiDrawableReadMesh(WpGuiVtxBuildDesc *desc, void *stream, void *node, float32x4_t *outColor);
+struct WpGuiStreamReader {
+	uint8_t *m_base;
+	uint8_t *m_cur;
+};
+
+struct WpGuiPosKey {
+	int16_t m_pos[3];
+	bool operator<(const WpGuiPosKey &o) const
+	{
+		if (m_pos[0] != o.m_pos[0]) return m_pos[0] < o.m_pos[0];
+		if (m_pos[1] != o.m_pos[1]) return m_pos[1] < o.m_pos[1];
+		return m_pos[2] < o.m_pos[2];
+	}
+};
+
+struct WpGuiPosNormKey {
+	int16_t m_pos[3];
+	int8_t m_norm[3];
+	bool operator<(const WpGuiPosNormKey &o) const
+	{
+		for (int i = 0; i < 3; ++i) {
+			if (m_pos[i] != o.m_pos[i]) return m_pos[i] < o.m_pos[i];
+		}
+		for (int i = 0; i < 3; ++i) {
+			if (m_norm[i] != o.m_norm[i]) return m_norm[i] < o.m_norm[i];
+		}
+		return false;
+	}
+};
+
+__attribute__((noinline))
+static void wpGuiPosMapInsert(std::map<WpGuiPosKey, uint16_t> &seen,
+			      const WpGuiPosKey &key, uint16_t idx)
+{
+	seen[key] = idx;
+}
+
+/* 0x81130314 */
+__attribute__((noinline)) void wpGuiMeshDedupPos(WpGuiVtxBuildDesc *desc)
+{
+	uint32_t *raw = reinterpret_cast<uint32_t *>(desc);
+	int count = static_cast<int>(raw[0]);
+	int16_t *scratch = static_cast<int16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 6), g_guiLibAllocator));
+	uint16_t *remap = static_cast<uint16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 2), g_guiLibAllocator));
+	uint16_t *uniqueIdx = static_cast<uint16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 2), g_guiLibAllocator));
+	raw[18] = reinterpret_cast<uint32_t>(remap);
+	raw[19] = reinterpret_cast<uint32_t>(uniqueIdx);
+
+	std::map<WpGuiPosKey, uint16_t> seen;
+	const int16_t *posArr = reinterpret_cast<const int16_t *>(raw[2]);
+	int uniqueCount = 0;
+	for (int i = 0; i < count; ++i) {
+		WpGuiPosKey key;
+		key.m_pos[0] = posArr[i * 3 + 0];
+		key.m_pos[1] = posArr[i * 3 + 1];
+		key.m_pos[2] = posArr[i * 3 + 2];
+		std::map<WpGuiPosKey, uint16_t>::iterator it = seen.find(key);
+		if (it != seen.end()) {
+			remap[i] = it->second;
+		} else {
+			uint16_t idx = static_cast<uint16_t>(uniqueCount++);
+			remap[i] = idx;
+			uniqueIdx[idx] = static_cast<uint16_t>(i);
+			scratch[idx * 3 + 0] = key.m_pos[0];
+			scratch[idx * 3 + 1] = key.m_pos[1];
+			scratch[idx * 3 + 2] = key.m_pos[2];
+			wpGuiPosMapInsert(seen, key, idx);
+		}
+	}
+
+	raw[15] = static_cast<uint32_t>(uniqueCount);
+	int16_t *packed = static_cast<int16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(uniqueCount * 6), g_guiLibAllocator));
+	raw[16] = reinterpret_cast<uint32_t>(packed);
+	for (int i = 0; i < uniqueCount; ++i) {
+		packed[i * 3 + 0] = scratch[i * 3 + 0];
+		packed[i * 3 + 1] = scratch[i * 3 + 1];
+		packed[i * 3 + 2] = scratch[i * 3 + 2];
+	}
+	g_guiLibAllocator->deallocate(scratch);
+}
+
+/* 0x81130670 */
+__attribute__((noinline)) void wpGuiMeshDedupPosNorm(WpGuiVtxBuildDesc *desc)
+{
+	uint32_t *raw = reinterpret_cast<uint32_t *>(desc);
+	int count = static_cast<int>(raw[0]);
+	uint16_t *remap = static_cast<uint16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 2), g_guiLibAllocator));
+	uint16_t *uniqueIdx = static_cast<uint16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 2), g_guiLibAllocator));
+	raw[18] = reinterpret_cast<uint32_t>(remap);
+	raw[19] = reinterpret_cast<uint32_t>(uniqueIdx);
+
+	std::map<WpGuiPosNormKey, uint16_t> seen;
+	std::vector<int16_t> uniquePos;
+	std::vector<int8_t> uniqueNorm;
+	const int16_t *posArr = reinterpret_cast<const int16_t *>(raw[2]);
+	const int8_t *normArr = reinterpret_cast<const int8_t *>(raw[6]);
+	int uniqueCount = 0;
+	for (int i = 0; i < count; ++i) {
+		WpGuiPosNormKey key;
+		for (int c = 0; c < 3; ++c) {
+			key.m_pos[c] = posArr[i * 3 + c];
+			key.m_norm[c] = normArr[i * 3 + c];
+		}
+		std::map<WpGuiPosNormKey, uint16_t>::iterator it = seen.find(key);
+		if (it != seen.end()) {
+			remap[i] = it->second;
+		} else {
+			uint16_t idx = static_cast<uint16_t>(uniqueCount++);
+			remap[i] = idx;
+			uniqueIdx[idx] = static_cast<uint16_t>(i);
+			for (int c = 0; c < 3; ++c) {
+				uniquePos.push_back(key.m_pos[c]);
+				uniqueNorm.push_back(key.m_norm[c]);
+			}
+			seen[key] = idx;
+		}
+	}
+
+	raw[15] = static_cast<uint32_t>(uniqueCount);
+	int16_t *packedPos = static_cast<int16_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(uniqueCount * 6), g_guiLibAllocator));
+	int8_t *packedNorm = static_cast<int8_t *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(uniqueCount * 3), g_guiLibAllocator));
+	raw[16] = reinterpret_cast<uint32_t>(packedPos);
+	raw[17] = reinterpret_cast<uint32_t>(packedNorm);
+	for (int i = 0; i < uniqueCount * 3; ++i) {
+		packedPos[i] = uniquePos[static_cast<size_t>(i)];
+		packedNorm[i] = uniqueNorm[static_cast<size_t>(i)];
+	}
+}
+
+extern float32x4_t wpGuiUnpackRgbU8(const uint8_t *rgb);
+
+/* 0x8112b7a4 */
+__attribute__((noinline)) void wpGuiDrawableReadAttrs(WpGuiVtxBuildDesc *desc, void *streamPtr,
+						      void *nodePtr, float32x4_t *outColor)
+{
+	uint32_t *raw = reinterpret_cast<uint32_t *>(desc);
+	WpGuiStreamReader *stream = static_cast<WpGuiStreamReader *>(streamPtr);
+	const uint8_t *node = static_cast<const uint8_t *>(nodePtr);
+	int count = static_cast<int>(raw[0]);
+	int vec3Bytes = count * 3;
+
+	float *cur = reinterpret_cast<float *>(stream->m_cur);
+	raw[3] = reinterpret_cast<uint32_t>(cur);
+	float posScale = *cur * (1.0f / 32767.0f);
+	memcpy(&raw[3], &posScale, sizeof(float));
+	uint8_t *posStart = reinterpret_cast<uint8_t *>(cur + 4);
+	raw[2] = reinterpret_cast<uint32_t>(posStart);
+
+	uintptr_t normAddr = ((reinterpret_cast<uintptr_t>(posStart) + static_cast<uintptr_t>(vec3Bytes * 2) + 3u) & ~3u);
+	normAddr = (normAddr + 15u) & ~15u;
+	raw[6] = static_cast<uint32_t>(normAddr);
+	uintptr_t nextAddr = (normAddr + static_cast<uintptr_t>(vec3Bytes) + 3u) & ~3u;
+	stream->m_cur = reinterpret_cast<uint8_t *>(nextAddr);
+
+	const uint8_t *mat = *reinterpret_cast<const uint8_t *const *>(node + 0x354);
+	float matAlpha = *reinterpret_cast<const float *>(mat + 0x74);
+	uint32_t matFlags = *reinterpret_cast<const uint32_t *>(mat + 0x0C);
+	uint16_t meshFlags = *reinterpret_cast<const uint16_t *>(node + 0x348);
+	uint16_t descFlags = *reinterpret_cast<const uint16_t *>(raw + 1);
+	uint8_t *normPtr = reinterpret_cast<uint8_t *>(normAddr);
+	if (matAlpha >= 1.0f) {
+		normPtr = NULL;
+		raw[6] = 0u;
+	}
+
+	if ((matFlags & 4u) != 0u) {
+		nextAddr = (nextAddr + 15u) & ~15u;
+		raw[8] = static_cast<uint32_t>(nextAddr);
+		nextAddr = ((nextAddr + static_cast<uintptr_t>(vec3Bytes) + 15u) & ~15u);
+		raw[9] = static_cast<uint32_t>(nextAddr);
+		nextAddr = (nextAddr + static_cast<uintptr_t>(vec3Bytes) + 3u) & ~3u;
+		stream->m_cur = reinterpret_cast<uint8_t *>(nextAddr);
+	}
+
+	if ((meshFlags & 8u) != 0u) {
+		if ((descFlags & 2u) != 0u) {
+			raw[14] = static_cast<uint32_t>(nextAddr);
+			nextAddr += static_cast<uintptr_t>(count * 4);
+			stream->m_cur = reinterpret_cast<uint8_t *>(nextAddr);
+			if (outColor != NULL)
+				*outColor = vdupq_n_f32(1.0f);
+		} else {
+			raw[14] = static_cast<uint32_t>(nextAddr);
+			const uint8_t *colorPtr = reinterpret_cast<const uint8_t *>(nextAddr);
+			nextAddr += 4u;
+			stream->m_cur = reinterpret_cast<uint8_t *>(nextAddr);
+			if (outColor != NULL) {
+				float32x4_t rgb = wpGuiUnpackRgbU8(colorPtr);
+				*outColor = vsetq_lane_f32(matAlpha, rgb, 3);
+			}
+		}
+	}
+
+	if (*reinterpret_cast<const uint16_t *>(node + 0x346) == 0u) {
+		uint32_t stride = static_cast<uint32_t>(count * 4);
+		uint8_t ch0 = 0xFF, ch1 = 0xFF, ch2 = 0xFF, ch3 = 0xFF;
+		if ((matFlags & 1u) != 0u) {
+			ch0 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x50) + 0x20);
+			raw[10] = static_cast<uint32_t>(nextAddr);
+			nextAddr += stride;
+		}
+		if ((matFlags & 0x1000u) != 0u) {
+			ch1 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x54) + 0x20);
+			if (ch1 != ch0) {
+				raw[11] = static_cast<uint32_t>(nextAddr);
+				nextAddr += stride;
+			}
+		}
+		if ((matFlags & 8u) != 0u) {
+			ch2 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x58) + 0x20);
+			if (ch2 != ch0 && ch2 != ch1) {
+				raw[12] = static_cast<uint32_t>(nextAddr);
+				nextAddr += stride;
+			}
+		}
+		if ((matFlags & 4u) != 0u) {
+			ch3 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x60) + 0x20);
+			if (ch3 != ch0 && ch3 != ch1 && ch3 != ch2) {
+				raw[13] = static_cast<uint32_t>(nextAddr);
+				nextAddr += stride;
+			}
+		}
+		if ((matFlags & 0x400u) != 0u) {
+			uint8_t ch4 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x58) + 0x20);
+			if (ch4 != ch0 && ch4 != ch1 && ch4 != ch2 && ch4 != ch3) {
+				raw[12] = static_cast<uint32_t>(nextAddr);
+				nextAddr += stride;
+			}
+			uint8_t ch5 = *reinterpret_cast<const uint8_t *>(*reinterpret_cast<const uint8_t *const *>(mat + 0x54) + 0x20);
+			if (ch5 != ch0 && ch5 != ch1 && ch5 != ch2 && ch5 != ch3 && ch5 != ch4) {
+				raw[11] = static_cast<uint32_t>(nextAddr);
+				nextAddr += stride;
+			}
+		}
+		stream->m_cur = reinterpret_cast<uint8_t *>(nextAddr);
+	}
+
+	if ((meshFlags & 0x90u) != 0u) {
+		if (normPtr != NULL)
+			wpGuiMeshDedupPosNorm(desc);
+		else
+			wpGuiMeshDedupPos(desc);
+	}
+}
+
+/* 0x8112b9da */
+__attribute__((noinline)) void wpGuiDrawableReadMesh(WpGuiVtxBuildDesc *desc, void *streamPtr,
+						     void *nodePtr, float32x4_t *outColor)
+{
+	uint32_t *raw = reinterpret_cast<uint32_t *>(desc);
+	WpGuiStreamReader *stream = static_cast<WpGuiStreamReader *>(streamPtr);
+	const uint8_t *node = static_cast<const uint8_t *>(nodePtr);
+
+	const uint8_t *cur = stream->m_cur;
+	uint32_t wordCount = *reinterpret_cast<const uint32_t *>(cur);
+	int16_t vertCount = *reinterpret_cast<const int16_t *>(cur + 4);
+	uint16_t descFlags = *reinterpret_cast<const uint16_t *>(cur + 6);
+	raw[0] = static_cast<uint32_t>(vertCount);
+	*reinterpret_cast<uint16_t *>(raw + 1) = descFlags;
+	float16x4_t halfA = vreinterpret_f16_u16(vdup_n_u16(*reinterpret_cast<const uint16_t *>(cur + 8)));
+	float fHalfA = vgetq_lane_f32(vcvt_f32_f16(halfA), 0);
+	memcpy(&raw[23], &fHalfA, sizeof(float));
+
+	if (vertCount > 0) {
+		float16x4_t halfB = vreinterpret_f16_u16(vdup_n_u16(*reinterpret_cast<const uint16_t *>(cur + 10)));
+		float fHalfB = vgetq_lane_f32(vcvt_f32_f16(halfB), 0);
+		memcpy(&raw[24], &fHalfB, sizeof(float));
+		stream->m_cur = const_cast<uint8_t *>(cur + 16);
+		wpGuiDrawableReadAttrs(desc, stream, nodePtr, outColor);
+
+		uintptr_t aligned = (reinterpret_cast<uintptr_t>(stream->m_cur) + 3u) & ~3u;
+		if (*reinterpret_cast<const uint16_t *>(node + 0x346) != 5u) {
+			if ((*reinterpret_cast<const uint16_t *>(node + 0x348) & 4u) != 0u) {
+				int boneCount = *reinterpret_cast<const int *>(aligned);
+				aligned += 4u;
+				raw[20] = static_cast<uint32_t>(boneCount);
+				uint8_t *boneBuf = static_cast<uint8_t *>(
+					bxVFontPoolAlloc(static_cast<unsigned int>(boneCount * 72), g_guiLibAllocator));
+				raw[21] = reinterpret_cast<uint32_t>(boneBuf);
+				const float *src = reinterpret_cast<const float *>(aligned);
+				for (int i = 0; i < boneCount; ++i) {
+					*reinterpret_cast<uint16_t *>(boneBuf + i * 72) =
+						static_cast<uint16_t>(*reinterpret_cast<const uint32_t *>(src));
+					memcpy(boneBuf + i * 72 + 8, src + 1, 64u);
+					src += 17;
+				}
+				uintptr_t skinAddr = (reinterpret_cast<uintptr_t>(src) + 15u) & ~15u;
+				raw[22] = static_cast<uint32_t>(skinAddr);
+				aligned = skinAddr + static_cast<uintptr_t>(raw[0] * 8u) + 4u;
+			}
+			raw[25] = static_cast<uint32_t>((aligned + 15u) & ~15u);
+		}
+	}
+	stream->m_cur = stream->m_base + wordCount * 4u;
+}
 
 static inline float32x4_t wpGuiVec3Cross(float32x4_t a, float32x4_t b)
 {
