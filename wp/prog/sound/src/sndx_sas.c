@@ -108,6 +108,8 @@ extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt,
 extern SndxSasVtable *g_sndxSasVtableList[];
 extern int sceKernelWaitSema(SceUID semaid, int signal, SceUInt *timeout);
 extern int sceKernelSignalSema(SceUID semaid, int signalCount);
+extern int SceLibKernel_A7819967(void *work, unsigned int lockCount, unsigned int *timeout);
+extern int SceLibKernel_499EA781(void *work, unsigned int unlockCount);
 
 static int sndxSasDefaultReset(void *rack) { (void)rack; return 0; }
 static int sndxSasDefaultLockParam(void *rack, unsigned int id, void **outParam)
@@ -1338,4 +1340,1003 @@ int sndxSasRackSetParam(void *rackPtr, const char *key, const char *value)
 			break;
 	}
 	return ret;
+}
+
+typedef struct SndxSasLwLock {
+	uint8_t m_created;
+	uint8_t m_pad[7];
+	SceKernelLwMutexWork m_work;
+} SndxSasLwLock;
+
+typedef struct SndxSasBussObject {
+	uint8_t m_hdr[0x58];
+	unsigned int m_paramLock;      /* 0x58 */
+	unsigned int m_paramDirty;     /* 0x5C */
+	struct SndxSasBussObject *m_self; /* 0x60 */
+	uint32_t m_magic;              /* 0x64 */
+	uint8_t m_numBusses;           /* 0x68 */
+	uint8_t m_numChannels;         /* 0x69 */
+	uint16_t m_numGrains;          /* 0x6A */
+	void **m_buffers;              /* 0x6C */
+	uint16_t m_outGrains;          /* 0x70 */
+	uint8_t m_outChannels;         /* 0x72 */
+	uint8_t m_outBusses;           /* 0x73 */
+	void **m_outBuffers;           /* 0x74 */
+	SndxSasLwLock m_lock;          /* 0x78 */
+	uint8_t m_tail[0x4A0 - (0x78 + sizeof(SndxSasLwLock))];
+} SndxSasBussObject;
+
+typedef struct SndxSasCoreObject {
+	uint8_t m_hdr[0x58];
+	uint32_t m_sampleRate;         /* 0x58 */
+	uint16_t m_grainSize;          /* 0x5C */
+	uint8_t m_channels;            /* 0x5E */
+	uint8_t m_sampleBytes;         /* 0x5F */
+	void *m_engineCtx;             /* 0x60 */
+	struct SndxSasCoreObject *m_selfA; /* 0x64 */
+	uint32_t m_bussParamToken;     /* 0x68 */
+	void *m_bussRack;              /* 0x6C */
+	struct SndxSasCoreObject *m_selfB; /* 0x70 */
+	uint32_t m_one74;              /* 0x74 */
+	void **m_racks;                /* 0x78 */
+	uint16_t m_rackCount;          /* 0x7C */
+	uint16_t m_rackCapacity;       /* 0x7E */
+	SndxSasLwLock m_renderLock;    /* 0x80 */
+	SndxSasLwLock m_updateLock;    /* 0xA8 */
+	uint8_t m_tail[0x4D0 - (0xA8 + sizeof(SndxSasLwLock))];
+} SndxSasCoreObject;
+
+static inline void sndxSasLwLockInit(SndxSasLwLock *lock, const char *name)
+{
+	if (lock != NULL &&
+	    sceKernelCreateLwMutex(&lock->m_work, name, 2u, 0, NULL) >= 0) {
+		lock->m_created = 1;
+	}
+}
+
+static inline void sndxSasLwLockTerm(SndxSasLwLock *lock)
+{
+	if (lock != NULL && lock->m_created != 0) {
+		sceKernelDeleteLwMutex(&lock->m_work);
+		lock->m_created = 0;
+	}
+}
+
+static inline void sndxSasLwLockEnter(SndxSasLwLock *lock)
+{
+	if (lock != NULL && lock->m_created != 0)
+		SceLibKernel_A7819967(&lock->m_work, 1u, NULL);
+}
+
+static inline void sndxSasLwLockLeave(SndxSasLwLock *lock)
+{
+	if (lock != NULL && lock->m_created != 0)
+		SceLibKernel_499EA781(&lock->m_work, 1u);
+}
+
+static inline unsigned int sndxSasAlignPow2(unsigned int value)
+{
+	unsigned int tmp = value;
+	unsigned int shift = 0;
+	unsigned int bit;
+
+	if (tmp != 0u) {
+		while (tmp != 0u) {
+			bit = shift;
+			tmp >>= 1;
+			shift++;
+		}
+		bit = 1u << bit;
+	} else {
+		bit = 0u;
+	}
+	return (value + bit - 1u) & (unsigned int)(-(int)bit);
+}
+
+/* 0x810a70e4 */
+int sndxSasParseGetStr(const char *parsed, const char *key, const char *defaultVal,
+		       char *outBuf, int bufSize)
+{
+	const SndxSasParamList *list = (const SndxSasParamList *)parsed;
+	SndxSasParamEntry *e = NULL;
+
+	if (list != NULL) {
+		e = list->m_head;
+		while (e != NULL) {
+			const char *p = e->m_key;
+			const char *q = key;
+			int cp = *p;
+			int cq = *q;
+			while (cp != 0 && cq != 0 && cp == cq) {
+				cp = *++p;
+				cq = *++q;
+			}
+			if (cp == cq) {
+				e->m_refCount++;
+				break;
+			}
+			e = e->m_next;
+		}
+	}
+
+	if (e != NULL) {
+		if (outBuf != NULL && bufSize != 0 && e->m_val != NULL) {
+			const char *src = e->m_val;
+			int remain = bufSize - 1;
+			char *dst = outBuf;
+			while (remain != 0) {
+				*dst++ = *src++;
+				remain--;
+			}
+			*dst = '\0';
+		}
+	} else if (outBuf != NULL && bufSize != 0 && defaultVal != NULL) {
+		const char *src = defaultVal;
+		int remain = bufSize - 1;
+		char *dst = outBuf;
+		while (remain != 0) {
+			*dst++ = *src++;
+			remain--;
+		}
+		*dst = '\0';
+	}
+	return 0;
+}
+
+static inline float sndxSasFabsf(float x)
+{
+	union {
+		float f;
+		uint32_t u;
+	} v;
+	v.f = x;
+	v.u &= 0x7FFFFFFFu;
+	return v.f;
+}
+
+/* 0x810a71ba */
+float sndxSasSqrtf(float x)
+{
+	union {
+		float f;
+		int32_t i;
+	} guess;
+	float tol;
+	float cur;
+
+	if (x == 0.0f)
+		return 0.0f;
+
+	guess.f = x;
+	guess.i = ((guess.i - 0x3F800000) >> 1) + 0x3F800000;
+	cur = guess.f;
+	tol = cur * 0.00001f;
+	if (sndxSasFabsf(cur - 0.0f) > tol) {
+		float prev;
+		do {
+			prev = cur;
+			cur = cur - (cur - x / cur) * 0.5f;
+		} while (sndxSasFabsf(cur - prev) > tol);
+	}
+	return cur;
+}
+
+static inline float sndxSasWrapAngle(float x)
+{
+	const float twoPi = 6.2831854820251465f;
+	const float pi = 3.1415927410125732f;
+	float k = x / twoPi;
+	float rem;
+
+	if (k >= -2147483648.0f && k <= 2147483648.0f) {
+		float tr = (float)(int)k;
+		if (k < 0.0f) {
+			if (k - tr < 0.0f)
+				k = tr - 1.0f;
+			else
+				k = tr;
+		} else {
+			k = tr;
+		}
+	}
+	rem = x - (k * 2.0f) * pi;
+	if (rem > pi)
+		rem -= twoPi;
+	if (rem < -pi)
+		rem += twoPi;
+	return rem;
+}
+
+static inline float sndxSasSinPoly(float x)
+{
+	float xSq = x * x;
+	float acc = -2.505076e-8f;
+	acc = 2.7557319e-6f + xSq * acc;
+	acc = -1.984127e-4f + xSq * acc;
+	acc = 8.3333337e-3f + xSq * acc;
+	acc = -1.6666667e-1f + xSq * acc;
+	return x * (1.0f + xSq * acc);
+}
+
+/* 0x810a7248 */
+float sndxSasSinf(float x)
+{
+	const float pi = 3.1415927410125732f;
+	const float halfPi = 1.5707963705062866f;
+	float a = sndxSasWrapAngle(x);
+
+	if (a == 0.0f)
+		return 0.0f;
+	if (a == halfPi)
+		return 1.0f;
+	if (a == -halfPi)
+		return -1.0f;
+	if (sndxSasFabsf(a) >= halfPi) {
+		if (a >= 0.0f)
+			a = pi - a;
+		else
+			a = -pi - a;
+	}
+	return sndxSasSinPoly(a);
+}
+
+/* 0x810a7426 */
+float sndxSasCosf(float x)
+{
+	const float halfPi = 1.5707963705062866f;
+	float a = sndxSasWrapAngle(x);
+
+	if (a == 0.0f)
+		return 1.0f;
+	if (a == halfPi || a == -halfPi)
+		return 0.0f;
+	if (a >= 0.0f)
+		a = halfPi - a;
+	else
+		a = a + halfPi;
+	return sndxSasSinPoly(a);
+}
+
+/* 0x810a75d2 */
+float sndxSasExpf(float x)
+{
+	if (x < 0.0f) {
+		float ax = -x;
+		float sum = 1.0f + ax;
+		float p = ax;
+		float fact = 1.0f;
+		int i;
+		for (i = 2; i < 15; i++) {
+			p *= ax;
+			fact *= (float)i;
+			sum += (1.0f / fact) * p;
+		}
+		return 1.0f / sum;
+	}
+	if (x < 1.0f) {
+		float sum = 1.0f + x;
+		float p = x;
+		float fact = 1.0f;
+		int i;
+		for (i = 2; i < 15; i++) {
+			p *= x;
+			fact *= (float)i;
+			sum += (1.0f / fact) * p;
+		}
+		return sum;
+	}
+	{
+		int n = (int)x;
+		float intPart = 1.0f;
+		float frac = x - (float)n;
+		float sum = 1.0f + frac;
+		float p = frac;
+		float fact = 1.0f;
+		int i;
+		for (i = 1; i <= n; i++)
+			intPart *= 2.7182817f;
+		for (i = 2; i < 15; i++) {
+			p *= frac;
+			fact *= (float)i;
+			sum += (1.0f / fact) * p;
+		}
+		return intPart * sum;
+	}
+}
+
+static const float g_sndxDbIntTable[289] = {
+	6.309600308895824e-08f, 7.079499653173116e-08f, 7.943300062152048e-08f, 8.912500248925426e-08f,
+	1.0000000116860974e-07f, 1.1220200235584343e-07f, 1.2589299558385392e-07f, 1.412540058254308e-07f,
+	1.5848900147830136e-07f, 1.7782799943688588e-07f, 1.9952599927819392e-07f, 2.2387199294371385e-07f,
+	2.511889931611222e-07f, 2.8183799827274925e-07f, 3.162280108881532e-07f, 3.5481301097206597e-07f,
+	3.9810700513953634e-07f, 4.466839982342208e-07f, 5.011870030102727e-07f, 5.623409720101336e-07f,
+	6.309570039775281e-07f, 7.079460146997008e-07f, 7.943280024846899e-07f, 8.912509770198085e-07f,
+	9.999999974752427e-07f, 1.1220180340387742e-06f, 1.2589249536176794e-06f, 1.4125380403129384e-06f,
+	1.5848929706407944e-06f, 1.7782790564524475e-06f, 1.9952619823015993e-06f, 2.2387209810403874e-06f,
+	2.511885895728483e-06f, 2.81838310911553e-06f, 3.1622780625184532e-06f, 3.5481339182297233e-06f,
+	3.9810720409150235e-06f, 4.46683588961605e-06f, 5.011871962778969e-06f, 5.6234130170196295e-06f,
+	6.309573109319899e-06f, 7.0794581006339286e-06f, 7.943282071209978e-06f, 8.912508747016545e-06f,
+	9.999999747378752e-06f, 1.1220185115234926e-05f, 1.2589253856276628e-05f, 1.4125374946161173e-05f,
+	1.58489328896394e-05f, 1.778279329300858e-05f, 1.9952622096752748e-05f, 2.2387210265151225e-05f,
+	2.511886486900039e-05f, 2.8183829272165895e-05f, 3.162277789670043e-05f, 3.548133827280253e-05f,
+	3.981071859016083e-05f, 4.46683588961605e-05f, 5.0118724175263196e-05f, 5.62341338081751e-05f,
+	6.30957365501672e-05f, 7.079458009684458e-05f, 7.943282253108919e-05f, 8.912509656511247e-05f,
+	9.999999747378752e-05f, 0.00011220184387639165f, 0.0001258925476577133f, 0.00014125375309959054f,
+	0.00015848931798245758f, 0.00017782794020604342f, 0.0001995262282434851f, 0.00022387212084140629f,
+	0.0002511886414140463f, 0.00028183829272165895f, 0.0003162277571391314f, 0.0003548133827280253f,
+	0.0003981071640737355f, 0.00044668358168564737f, 0.0005011872272007167f, 0.000562341301701963f,
+	0.000630957365501672f, 0.0007079457864165306f, 0.0007943282253108919f, 0.0008912509656511247f,
+	0.0010000000474974513f, 0.0011220184387639165f, 0.001258925418369472f, 0.0014125375309959054f,
+	0.0015848932089284062f, 0.0017782794311642647f, 0.00199526222422719f, 0.0022387211211025715f,
+	0.002511886414140463f, 0.0028183830436319113f, 0.003162277629598975f, 0.003548133885487914f,
+	0.003981071524322033f, 0.004466835875064135f, 0.005011872388422489f, 0.005623413249850273f,
+	0.0063095735386013985f, 0.007079457864165306f, 0.007943281903862953f, 0.008912509307265282f,
+	0.009999999776482582f, 0.011220184154808521f, 0.012589254416525364f, 0.01412537507712841f,
+	0.015848932787775993f, 0.017782794311642647f, 0.019952623173594475f, 0.02238721214234829f,
+	0.025118865072727203f, 0.02818382903933525f, 0.03162277489900589f, 0.03548133745789528f,
+	0.03981071710586548f, 0.04466835781931877f, 0.05011872202157974f, 0.05623413249850273f,
+	0.06309573352336884f, 0.07079457491636276f, 0.07943282276391983f, 0.08912509679794312f,
+	0.10000000149011612f, 0.11220184713602066f, 0.1258925348520279f, 0.1412537544965744f,
+	0.15848931670188904f, 0.17782793939113617f, 0.19952623546123505f, 0.223872110247612f,
+	0.25118863582611084f, 0.2818382978439331f, 0.3162277638912201f, 0.3548133969306946f,
+	0.3981071710586548f, 0.4466835856437683f, 0.5011872053146362f, 0.5623413324356079f,
+	0.6309573650360107f, 0.7079457640647888f, 0.7943282127380371f, 0.8912509083747864f,
+	1.0f, 1.1220184564590454f, 1.258925437927246f, 1.4125375747680664f,
+	1.5848932266235352f, 1.778279423713684f, 1.9952622652053833f, 2.2387211322784424f,
+	2.5118863582611084f, 2.818382978439331f, 3.1622776985168457f, 3.5481338500976562f,
+	3.981071710586548f, 4.466835975646973f, 5.011872291564941f, 5.6234130859375f,
+	6.309573650360107f, 7.079457759857178f, 7.943282127380371f, 8.912508964538574f,
+	10.0f, 11.220184326171875f, 12.589254379272461f, 14.125375747680664f,
+	15.848932266235352f, 17.782794952392578f, 19.95262336730957f, 22.387210845947266f,
+	25.118864059448242f, 28.18383026123047f, 31.62277603149414f, 35.48133850097656f,
+	39.81071853637695f, 44.668357849121094f, 50.11872482299805f, 56.234130859375f,
+	63.095733642578125f, 70.7945785522461f, 79.43282318115234f, 89.12509155273438f,
+	100.0f, 112.20184326171875f, 125.89253997802734f, 141.25375366210938f,
+	158.48931884765625f, 177.82794189453125f, 199.52622985839844f, 223.8721160888672f,
+	251.1886444091797f, 281.8382873535156f, 316.2277526855469f, 354.8133850097656f,
+	398.107177734375f, 446.68359375f, 501.1872253417969f, 562.34130859375f,
+	630.9573364257812f, 707.94580078125f, 794.3282470703125f, 891.2509155273438f,
+	1000.0f, 1122.0184326171875f, 1258.9254150390625f, 1412.53759765625f,
+	1584.8931884765625f, 1778.2794189453125f, 1995.2623291015625f, 2238.72119140625f,
+	2511.886474609375f, 2818.3828125f, 3162.277587890625f, 3548.1337890625f,
+	3981.07177734375f, 4466.8359375f, 5011.87255859375f, 5623.4130859375f,
+	6309.5732421875f, 7079.4580078125f, 7943.2822265625f, 8912.509765625f,
+	10000.0f, 11220.1845703125f, 12589.25390625f, 14125.375f,
+	15848.931640625f, 17782.794921875f, 19952.623046875f, 22387.2109375f,
+	25118.865234375f, 28183.830078125f, 31622.77734375f, 35481.33984375f,
+	39810.71875f, 44668.359375f, 50118.72265625f, 56234.1328125f,
+	63095.734375f, 70794.578125f, 79432.8203125f, 89125.09375f,
+	100000.0f, 112201.84375f, 125892.5390625f, 141253.75f,
+	158489.3125f, 177827.9375f, 199526.234375f, 223872.109375f,
+	251188.640625f, 281838.28125f, 316227.78125f, 354813.375f,
+	398107.15625f, 446683.59375f, 501187.21875f, 562341.3125f,
+	630957.375f, 707945.8125f, 794328.25f, 891250.9375f,
+	1000000.0f, 1122018.5f, 1258925.375f, 1412537.5f,
+	1584893.25f, 1778279.375f, 1995262.375f, 2238721.25f,
+	2511886.5f, 2818383.0f, 3162277.75f, 3548134.0f,
+	3981071.75f, 4466836.0f, 5011872.5f, 5623413.5f,
+	6309573.5f, 7079458.0f, 7943282.5f, 8912509.0f,
+	10000000.0f, 11220185.0f, 12589254.0f, 14125375.0f,
+	15848932.0f,
+};
+
+static const float g_sndxDbFracTable[128] = {
+	1.0f, 1.0008999109268188f, 1.001800537109375f, 1.002701997756958f,
+	1.0036042928695679f, 1.0045074224472046f, 1.0054112672805786f, 1.0063159465789795f,
+	1.0072215795516968f, 1.0081279277801514f, 1.0090349912643433f, 1.0099430084228516f,
+	1.0108518600463867f, 1.0117614269256592f, 1.0126718282699585f, 1.0135831832885742f,
+	1.0144952535629272f, 1.0154081583023071f, 1.0163217782974243f, 1.017236351966858f,
+	1.0181517601013184f, 1.0190678834915161f, 1.0199849605560303f, 1.0209027528762817f,
+	1.02182137966156f, 1.0227409601211548f, 1.0236612558364868f, 1.0245823860168457f,
+	1.0255043506622314f, 1.026427149772644f, 1.0273507833480835f, 1.0282752513885498f,
+	1.029200553894043f, 1.030126690864563f, 1.0310536623001099f, 1.0319814682006836f,
+	1.0329099893569946f, 1.033839464187622f, 1.0347697734832764f, 1.0357009172439575f,
+	1.0366328954696655f, 1.0375657081604004f, 1.038499355316162f, 1.0394338369369507f,
+	1.0403692722320557f, 1.041305422782898f, 1.042242407798767f, 1.0431803464889526f,
+	1.0441190004348755f, 1.0450586080551147f, 1.0459989309310913f, 1.0469402074813843f,
+	1.047882318496704f, 1.0488252639770508f, 1.0497690439224243f, 1.0507136583328247f,
+	1.051659107208252f, 1.0526055097579956f, 1.0535526275634766f, 1.054500699043274f,
+	1.0554496049880981f, 1.0563993453979492f, 1.0573499202728271f, 1.0583014488220215f,
+	1.0592536926269531f, 1.0602068901062012f, 1.061160922050476f, 1.0621157884597778f,
+	1.063071608543396f, 1.0640281438827515f, 1.0649856328964233f, 1.065943956375122f,
+	1.0669031143188477f, 1.0678632259368896f, 1.0688241720199585f, 1.0697859525680542f,
+	1.0707485675811768f, 1.0717121362686157f, 1.072676420211792f, 1.0736416578292847f,
+	1.0746078491210938f, 1.0755748748779297f, 1.076542615890503f, 1.0775114297866821f,
+	1.0784809589385986f, 1.0794514417648315f, 1.0804228782653809f, 1.0813950300216675f,
+	1.0823681354522705f, 1.0833420753479004f, 1.0843169689178467f, 1.0852926969528198f,
+	1.0862692594528198f, 1.0872467756271362f, 1.0882251262664795f, 1.0892043113708496f,
+	1.0901844501495361f, 1.091165542602539f, 1.0921473503112793f, 1.093130111694336f,
+	1.094113826751709f, 1.0950983762741089f, 1.0960837602615356f, 1.0970700979232788f,
+	1.0980572700500488f, 1.0990453958511353f, 1.1000343561172485f, 1.1010242700576782f,
+	1.1020150184631348f, 1.1030066013336182f, 1.103999137878418f, 1.1049926280975342f,
+	1.1059869527816772f, 1.1069821119308472f, 1.107978343963623f, 1.1089752912521362f,
+	1.1099731922149658f, 1.1109720468521118f, 1.1119717359542847f, 1.112972378730774f,
+	1.11397385597229f, 1.1149762868881226f, 1.115979552268982f, 1.1169837713241577f,
+	1.11798894405365f, 1.118994951248169f, 1.1200019121170044f, 1.1210097074508667f,
+};
+
+
+/* 0x810a76c0 */
+float sndxCalcDbToLinear(float db, float minDb)
+{
+	float clamped;
+	float shifted;
+	int idx;
+	int fracIdx;
+
+	if (db == 0.0f)
+		return 1.0f;
+	if (db <= minDb)
+		return 0.0f;
+	clamped = (db > -144.0f) ? db : -144.0f;
+	if (clamped > 144.0f)
+		clamped = 144.0f;
+	shifted = clamped + 144.0f;
+	idx = (int)shifted;
+	fracIdx = (int)((shifted - (float)idx) * 128.0f);
+	return g_sndxDbIntTable[idx] * g_sndxDbFracTable[fracIdx];
+}
+
+/* 0x810a776c */
+int sndxSasEngineJobQueueInit(void *query, int numJobs, SndxSasEngineCtx **outCtx)
+{
+	SndxSasEngineCtx *ctx = (SndxSasEngineCtx *)sndxSasQueryAlloc(query, 12u, 1u);
+	SndxSasEngineTask **tasks =
+		(SndxSasEngineTask **)sndxSasQueryAlloc(query, (unsigned int)numJobs * 4u, 1u);
+
+	if (ctx != NULL) {
+		ctx->m_tasks = tasks;
+		ctx->m_capacity = (unsigned int)numJobs;
+		ctx->m_count = 0;
+	}
+	if (outCtx != NULL)
+		*outCtx = ctx;
+	return 0;
+}
+
+/* 0x810a77a2 */
+int sndxSasEngineJobQueueTerm(void *engineCtx)
+{
+	return (engineCtx != NULL) ? 0 : -4;
+}
+
+/* 0x810a5608 */
+int sndxSasBussCreate(void *query, const char *params, SndxSasBussObject **outBuss)
+{
+	int numGrains = 256;
+	int numChannels = 2;
+	int numBusses = 1;
+	int alignSize = 16;
+	int numBussBuffers = 1;
+	char bussIdMap[132];
+	void **buffers;
+	unsigned int total;
+	SndxSasBussObject *buss;
+
+	sndxSasParseGetInt(params, "numGrains", 256, &numGrains);
+	if ((unsigned int)numGrains < 32u)
+		numGrains = 32;
+	else if ((unsigned int)numGrains > 2048u)
+		numGrains = 2048;
+	numGrains = (int)sndxSasAlignPow2((unsigned int)numGrains);
+
+	sndxSasParseGetInt(params, "numChannels", 2, &numChannels);
+	if ((unsigned int)numChannels < 2u)
+		numChannels = 2;
+	else if ((unsigned int)numChannels > 8u)
+		numChannels = 8;
+
+	sndxSasParseGetInt(params, "numBusses", 1, &numBusses);
+	if ((unsigned int)numBusses < 1u)
+		numBusses = 1;
+	else if ((unsigned int)numBusses > 128u)
+		numBusses = 128;
+
+	sndxSasParseGetStr(params, "bussIdMap", "", bussIdMap, 129);
+
+	sndxSasParseGetInt(params, "bussBufferAlignSize", 16, &alignSize);
+	if ((unsigned int)alignSize <= 16u)
+		alignSize = 16;
+	alignSize = (int)sndxSasAlignPow2((unsigned int)alignSize);
+
+	total = (unsigned int)numBusses * (unsigned int)numChannels;
+	buffers = (void **)sndxSasQueryAlloc(query, total * 4u, 1u);
+
+	if (bussIdMap[0] != '\0') {
+		unsigned int i;
+		for (i = 0; i < total; i++) {
+			char c = bussIdMap[i / (unsigned int)numChannels];
+			if (c == '\0')
+				break;
+			if (c == '1') {
+				void *buf = sndxSasArenaAllocAligned(
+					query, (unsigned int)numGrains * 4u,
+					(unsigned int)alignSize, 1);
+				if (buffers != NULL)
+					buffers[i] = buf;
+			}
+		}
+	} else {
+		unsigned int i;
+		sndxSasParseGetInt(params, "numBussBuffers", numBusses, &numBussBuffers);
+		if ((unsigned int)numBussBuffers < 1u)
+			numBussBuffers = 1;
+		else if ((unsigned int)numBussBuffers > (unsigned int)numBusses)
+			numBussBuffers = numBusses;
+		for (i = 0; i < (unsigned int)numBussBuffers * (unsigned int)numChannels; i++) {
+			void *buf = sndxSasArenaAllocAligned(
+				query, (unsigned int)numGrains * 4u,
+				(unsigned int)alignSize, 1);
+			if (buffers != NULL)
+				buffers[i] = buf;
+		}
+	}
+
+	buss = (SndxSasBussObject *)sndxSasArenaAllocAligned(
+		query, sizeof(SndxSasBussObject), 16u, 1);
+	if (buss != NULL) {
+		buss->m_self = buss;
+		buss->m_magic = 0x81000000u;
+		buss->m_numBusses = (uint8_t)numBusses;
+		buss->m_numChannels = (uint8_t)numChannels;
+		buss->m_numGrains = (uint16_t)numGrains;
+		buss->m_buffers = buffers;
+		buss->m_outGrains = (uint16_t)numGrains;
+		buss->m_outChannels = (uint8_t)numChannels;
+		buss->m_outBusses = (uint8_t)numBusses;
+		buss->m_outBuffers = buffers;
+		sndxSasLwLockInit(&buss->m_lock, "SceSasAsBussBuffer");
+	}
+	if (outBuss != NULL)
+		*outBuss = buss;
+	return 0;
+}
+
+/* 0x810a5866 */
+int sndxSasBussDestroy(SndxSasBussObject *buss)
+{
+	sndxSasLwLockTerm(&buss->m_lock);
+	return 0;
+}
+
+/* 0x810a588a */
+int sndxSasBussLockParam(SndxSasBussObject *buss, unsigned int paramId, void **outParam)
+{
+	unsigned int spinCount = 0;
+	unsigned int cur;
+	unsigned int got;
+
+	if ((paramId >> 16) != 0x8100u)
+		return -4;
+
+	*outParam = &buss->m_numBusses;
+	sndxSasLwLockEnter(&buss->m_lock);
+
+	do {
+		for (cur = buss->m_paramLock; (cur & 1u) != 0u; cur = buss->m_paramLock) {
+			if (spinCount > 0x80u)
+				sceKernelDelayThread(1000);
+			else if (spinCount > 0x40u)
+				sceKernelDelayThread(500);
+			else if (spinCount > 0x20u)
+				sceKernelDelayThread(199);
+			else if (spinCount > 0x10u)
+				sceKernelDelayThread(100);
+			spinCount++;
+		}
+		got = __ldrex(&buss->m_paramLock);
+	} while (got != cur || __strex(cur | 1u, &buss->m_paramLock) != 0);
+
+	return 0;
+}
+
+/* 0x810a594e */
+int sndxSasBussUnlockParam(SndxSasBussObject *buss, unsigned int paramId)
+{
+	unsigned int cur;
+	unsigned int got;
+
+	if ((paramId >> 16) != 0x8100u)
+		return -4;
+
+	sndxSasLwLockLeave(&buss->m_lock);
+
+	do {
+		cur = buss->m_paramDirty;
+		do {
+			got = __ldrex(&buss->m_paramDirty);
+		} while (got == cur && __strex(cur | 1u, &buss->m_paramDirty) != 0);
+	} while (got != cur);
+
+	do {
+		cur = buss->m_paramLock;
+		if ((cur & 1u) == 0u)
+			return -7;
+		do {
+			got = __ldrex(&buss->m_paramLock);
+		} while (got == cur && __strex(cur & ~1u, &buss->m_paramLock) != 0);
+	} while (got != cur);
+
+	return 0;
+}
+
+/* 0x810a5bb8 */
+int sndxSasCoreCreate(void *query, const char *params, SndxSasCoreObject **outCore)
+{
+	int fs = 48000;
+	int numGrains = 256;
+	int numChannels = 2;
+	int outputSampleSize = 2;
+	int numRacks = 64;
+	int numJobs = 64;
+	SndxSasCoreObject *core;
+	void **racks;
+	SndxSasEngineCtx *engineCtx = NULL;
+	int ret;
+
+	sndxSasParseGetInt(params, "fs", 48000, &fs);
+	sndxSasParseGetInt(params, "numGrains", 256, &numGrains);
+	sndxSasParseGetInt(params, "numChannels", 2, &numChannels);
+	sndxSasParseGetInt(params, "outputSampleSize", 2, &outputSampleSize);
+	sndxSasParseGetInt(params, "numRacks", 64, &numRacks);
+	sndxSasParseGetInt(params, "numJobs", numRacks, &numJobs);
+
+	core = (SndxSasCoreObject *)sndxSasArenaAllocAligned(
+		query, sizeof(SndxSasCoreObject), 16u, 1);
+	if (core != NULL) {
+		core->m_sampleRate = (uint32_t)fs;
+		core->m_grainSize = (uint16_t)numGrains;
+		core->m_channels = (uint8_t)numChannels;
+		core->m_sampleBytes = (uint8_t)outputSampleSize;
+	}
+
+	racks = (void **)sndxSasQueryAlloc(query, (unsigned int)numRacks * 4u, 1u);
+	if (core != NULL) {
+		core->m_selfA = core;
+		core->m_bussParamToken = 0;
+		core->m_bussRack = NULL;
+		core->m_selfB = core;
+		core->m_one74 = 1;
+		core->m_racks = racks;
+		core->m_rackCapacity = (uint16_t)numRacks;
+		core->m_rackCount = 0;
+	}
+
+	ret = sndxSasEngineJobQueueInit(query, numJobs, &engineCtx);
+	if (ret < 0)
+		return ret;
+
+	if (core != NULL) {
+		core->m_engineCtx = engineCtx;
+		sndxSasLwLockInit(&core->m_renderLock, "SceSasAsCoreRender");
+		sndxSasLwLockInit(&core->m_updateLock, "SceSasAsCoreUpdate");
+	}
+	if (outCore != NULL)
+		*outCore = core;
+	return 0;
+}
+
+/* 0x810a5d00 */
+int sndxSasCoreDestroy(SndxSasCoreObject *core)
+{
+	sndxSasEngineJobQueueTerm(core->m_engineCtx);
+	sndxSasLwLockTerm(&core->m_updateLock);
+	sndxSasLwLockTerm(&core->m_renderLock);
+	return 0;
+}
+
+/* 0x810a5d46 */
+int sndxSasCoreUnlinkChild(SndxSasCoreObject *core, void *child)
+{
+	unsigned int i;
+	unsigned int count;
+
+	sndxSasLwLockEnter(&core->m_renderLock);
+	count = core->m_rackCount;
+	if (core->m_bussRack == child)
+		core->m_bussRack = NULL;
+	for (i = 0; i < count; i++) {
+		if (core->m_racks[i] == child)
+			core->m_racks[i] = NULL;
+	}
+	sndxSasLwLockLeave(&core->m_renderLock);
+	return 0;
+}
+
+/* 0x810a5db0 */
+int sndxSasCoreLockParam(SndxSasCoreObject *core, int paramId, void **outParam)
+{
+	if (paramId == 0)
+		*outParam = &core->m_bussRack;
+	else if (paramId == 1)
+		*outParam = &core->m_racks;
+	else
+		return -9;
+
+	sndxSasLwLockEnter(&core->m_renderLock);
+	return 0;
+}
+
+/* 0x810a5df2 */
+int sndxSasCoreUnlockParam(SndxSasCoreObject *core, int paramId)
+{
+	if (paramId != 0 && paramId != 1)
+		return -9;
+
+	sndxSasLwLockLeave(&core->m_renderLock);
+	return 0;
+}
+
+/* 0x810a5e2c */
+void *sndxSasCopyMem(void *dst, const void *src, unsigned int size)
+{
+	uintptr_t d = (uintptr_t)dst;
+	uintptr_t s = (uintptr_t)src;
+
+	if ((d & 1u) == 0u && (s & 1u) == 0u && (size & 7u) == 0u) {
+		const uint64_t *qsrc = (const uint64_t *)src;
+		uint64_t *qdst = (uint64_t *)dst;
+		unsigned int n = size >> 3;
+		size = n;
+		while (n != 0u) {
+			*qdst++ = *qsrc++;
+			n--;
+		}
+	}
+	if (((d | s | size) & 3u) == 0u) {
+		const uint32_t *wsrc = (const uint32_t *)src;
+		uint32_t *wdst = (uint32_t *)dst;
+		unsigned int n = size >> 2;
+		while (n != 0u) {
+			*wdst++ = *wsrc++;
+			n--;
+		}
+	} else if (((d | s | size) & 1u) == 0u) {
+		const uint16_t *hsrc = (const uint16_t *)src;
+		uint16_t *hdst = (uint16_t *)dst;
+		unsigned int n = size >> 1;
+		while (n != 0u) {
+			*hdst++ = *hsrc++;
+			n--;
+		}
+	} else {
+		const uint8_t *bsrc = (const uint8_t *)src;
+		uint8_t *bdst = (uint8_t *)dst;
+		while (size != 0u) {
+			*bdst++ = *bsrc++;
+			size--;
+		}
+	}
+	return dst;
+}
+
+/* 0x810a5f4a */
+int sndxSasAtoi(const char *str)
+{
+	const char *p = str;
+	int sign = 1;
+	int val = 0;
+
+	while (*p == ' ' || *p == '\t')
+		p++;
+	if (*p == '-') {
+		sign = -1;
+		p++;
+	} else if (*p == '+') {
+		p++;
+	}
+	while (*p >= '0' && *p <= '9') {
+		val = val * 10 + (*p - '0');
+		p++;
+	}
+	return sign * val;
+}
+
+/* 0x810a5fb0 */
+float sndxSasAtof(const char *str)
+{
+	const char *p = str;
+	float sign = 1.0f;
+	float val = 0.0f;
+
+	while (*p == ' ' || *p == '\t')
+		p++;
+	if (*p == '-') {
+		sign = -1.0f;
+		p++;
+	} else if (*p == '+') {
+		p++;
+	}
+	while ((*p >= '0' && *p <= '9') || *p == '.') {
+		if (*p == '.') {
+			float scale = 0.1f;
+			p++;
+			while (*p >= '0' && *p <= '9') {
+				val += (float)(*p - '0') * scale;
+				scale *= 0.1f;
+				p++;
+			}
+			break;
+		}
+		val = (float)(*p - '0') + val * 10.0f;
+		p++;
+	}
+	return sign * val;
+}
+
+static inline const char *sndxSasStrChr(const char *s, char c)
+{
+	while (*s != '\0') {
+		if (*s == c)
+			return s;
+		s++;
+	}
+	return NULL;
+}
+
+/* 0x810a6062 */
+const char *sndxSasParseCsvToken(const char *src, char *dst, unsigned int dstSize,
+				 const char *delims, const char *trimChars)
+{
+	const char *p = src;
+	char *out = dst;
+
+	if (delims == NULL)
+		delims = ",";
+	if (trimChars == NULL)
+		trimChars = " \t";
+
+	while (*p != '\0' && sndxSasStrChr(trimChars, *p) != NULL)
+		p++;
+
+	if (dst != NULL) {
+		while (*p != '\0' && sndxSasStrChr(delims, *p) == NULL && dstSize >= 2u) {
+			*out++ = *p++;
+			dstSize--;
+		}
+	}
+
+	while (*p != '\0' && sndxSasStrChr(delims, *p) == NULL)
+		p++;
+
+	if (out != NULL) {
+		while (out != dst && sndxSasStrChr(trimChars, out[-1]) != NULL)
+			out--;
+		*out = '\0';
+	}
+
+	if (*p != '\0' && sndxSasStrChr(delims, *p) != NULL)
+		p++;
+
+	while (*p != '\0' && sndxSasStrChr(trimChars, *p) != NULL)
+		p++;
+
+	return p;
+}
+
+/* 0x810a61fe */
+int sndxVsnFormatInt64(char *dst, int base, char flags, int unused, long long value)
+{
+	char *start = dst;
+	char *p = dst;
+	unsigned long long uval;
+	(void)unused;
+
+	if ((flags & 8) != 0) {
+		if (value < 0) {
+			*p++ = '-';
+			uval = (unsigned long long)(-value);
+		} else {
+			if ((flags & 4) != 0)
+				*p++ = '+';
+			uval = (unsigned long long)value;
+		}
+	} else {
+		uval = (unsigned long long)value;
+	}
+
+	switch (base) {
+	case 16: {
+		char alpha = ((flags & 0x10) != 0) ? 'A' : 'a';
+		int nibble = 15;
+		while (nibble >= 0 && ((uval >> (nibble * 4)) & 0xFu) == 0u)
+			nibble--;
+		while (nibble >= 0) {
+			unsigned int d = (unsigned int)((uval >> (nibble * 4)) & 0xFu);
+			*p++ = (char)((d >= 10u) ? (d + (unsigned int)alpha - 10u) : (d + '0'));
+			nibble--;
+		}
+		break;
+	}
+	case 10: {
+		char tmp[24];
+		int count = 0;
+		int i;
+		while (uval != 0u) {
+			tmp[count++] = (char)((uval % 10u) + '0');
+			uval /= 10u;
+		}
+		for (i = count - 1; i >= 0; i--)
+			*p++ = tmp[i];
+		break;
+	}
+	case 2: {
+		int bit = 63;
+		while (bit >= 0 && ((uval >> bit) & 1u) == 0u)
+			bit--;
+		while (bit >= 0) {
+			*p++ = (char)(((uval >> bit) & 1u) + '0');
+			bit--;
+		}
+		break;
+	}
+	default:
+		break;
+	}
+
+	if (p == start)
+		*p++ = '0';
+	*p = '\0';
+	return (int)(p - start);
+}
+
+/* 0x810a63ca */
+unsigned int sndxVsnAppendStr(char *dst, unsigned int pos, unsigned int maxLen, const char *str)
+{
+	if (str == NULL)
+		return sndxVsnAppendStr(dst, pos, maxLen, "(null)");
+
+	while (*str != '\0') {
+		if (pos < maxLen)
+			dst[pos] = *str;
+		pos++;
+		str++;
+	}
+	return pos;
+}
+
+/* 0x810a641a */
+unsigned int sndxVsnAppendPaddedStr(char *dst, unsigned int pos, unsigned int maxLen,
+				    char flags, unsigned int width, const char *str)
+{
+	unsigned int len = 0;
+	const char *p = str;
+
+	while (*p != '\0') {
+		len++;
+		p++;
+	}
+
+	if (len >= width)
+		return sndxVsnAppendStr(dst, pos, maxLen, str);
+
+	{
+		unsigned int pad = width - len;
+		if ((flags & 1) != 0) {
+			pos = sndxVsnAppendStr(dst, pos, maxLen, str);
+			while (pad != 0u) {
+				if (pos < maxLen)
+					dst[pos] = ' ';
+				pos++;
+				pad--;
+			}
+			return pos;
+		}
+		if ((flags & 2) != 0) {
+			while (pad != 0u) {
+				if (pos < maxLen)
+					dst[pos] = '0';
+				pos++;
+				pad--;
+			}
+		} else {
+			while (pad != 0u) {
+				if (pos < maxLen)
+					dst[pos] = ' ';
+				pos++;
+				pad--;
+			}
+		}
+		return sndxVsnAppendStr(dst, pos, maxLen, str);
+	}
 }
