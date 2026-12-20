@@ -16,6 +16,7 @@ typedef struct SndxSasVtable {
 	const char *m_name;            /* 0x04 */
 	uint32_t m_ops[4];             /* 0x08..0x18 */
 	int (*m_destroy)(void *obj);   /* 0x18 */
+	void (*m_unlinkChild)(void *parent, void *child); /* 0x1C */
 } SndxSasVtable;
 
 typedef struct SndxSasObject {
@@ -28,7 +29,8 @@ typedef struct SndxSasObject {
 	int m_refCount;                /* 0x18 */
 	unsigned int m_childLock;      /* 0x1C */
 	struct SndxSasObject *m_child; /* 0x20 */
-	uint32_t m_vtableMeta[3];      /* 0x24..0x30 */
+	struct SndxSasObject *m_nextSibling; /* 0x24 */
+	uint32_t m_vtableMeta[2];      /* 0x28..0x30 */
 	SndxSasResetFn m_reset;        /* 0x30 */
 	SndxSasLockParamFn m_lockParam;/* 0x34 */
 	SndxSasUnlockParamFn m_unlockParam; /* 0x38 */
@@ -58,7 +60,6 @@ typedef struct SndxSasParamBlockHeader {
 
 extern int sndxSasQueryConfigure(void *query, int mode, const char *name,
 				 const char *params, int extra);
-extern void sndxSasUnlinkChild(SndxSasObject *obj);
 extern void sndxSasProcessInternal(SndxSasObject *core, void *buffer, int numGrains);
 extern int sndxSasVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 
@@ -310,6 +311,71 @@ int sndxSasSetRacks(void *sasCore, void **racks, int count)
 			return 0;
 	}
 	return ret;
+}
+
+static inline void sndxSasLockChildren(SndxSasObject *obj)
+{
+	unsigned int spinCount = 0;
+	int cur;
+	unsigned int got;
+
+	do {
+		for (cur = (int)obj->m_childLock; (cur & 1) != 0; cur = (int)obj->m_childLock) {
+			if (spinCount > 0x80u)
+				sceKernelDelayThread(1000);
+			else if (spinCount > 0x40u)
+				sceKernelDelayThread(500);
+			else if (spinCount > 0x20u)
+				sceKernelDelayThread(199);
+			else if (spinCount > 0x10u)
+				sceKernelDelayThread(100);
+			spinCount++;
+		}
+		got = __ldrex(&obj->m_childLock);
+	} while (got != (unsigned int)cur ||
+		 __strex((unsigned int)(cur | 1), &obj->m_childLock) != 0);
+}
+
+static inline void sndxSasUnlockChildren(SndxSasObject *obj)
+{
+	int cur;
+	unsigned int got;
+
+	do {
+		cur = (int)obj->m_childLock;
+		if ((cur & 1) == 0)
+			break;
+		got = __ldrex(&obj->m_childLock);
+	} while (got == (unsigned int)cur &&
+		 __strex((unsigned int)(cur & ~1), &obj->m_childLock) != 0);
+}
+
+int sndxSasUnlinkChild(SndxSasObject *child)
+{
+	SndxSasObject *parent = child->m_parent;
+	SndxSasObject **link;
+	SndxSasObject *cur;
+
+	if (parent == NULL)
+		return 0;
+	if (sndxSasAcquireRef(parent) != 0)
+		return -4;
+
+	sndxSasLockChildren(parent);
+	link = &parent->m_child;
+	cur = *link;
+	while (cur != NULL) {
+		if (cur == child) {
+			*link = cur->m_nextSibling;
+			parent->m_vtable->m_unlinkChild(parent, child);
+			break;
+		}
+		link = &cur->m_nextSibling;
+		cur = *link;
+	}
+	sndxSasUnlockChildren(parent);
+	sndxSasReleaseRef(parent);
+	return 0;
 }
 
 int sndxSasDestroyRack(void *rack, void **outMem, unsigned int *outSize)
