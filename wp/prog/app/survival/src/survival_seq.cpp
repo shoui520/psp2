@@ -56,9 +56,6 @@ extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *
 extern WpModelDefineRecord *wpFindModelDefine(WpModelDefineList *list, const char *name);
 extern unsigned int *wpCharaFindSkeleton(WpModelDefineList *list, const char *name);
 extern WpModelPose *wpCreateModelPose(WpModelDefineRecord *record);
-extern void wpCharaRenderSysFlushA(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
-extern void wpCharaRenderSysFlushB(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
-extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
 extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *cmd,
 				       const void *viewMat);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
@@ -70,9 +67,6 @@ extern void wpCharaInitSurvivalLight(RenderLightSystem *light);
 extern void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
 extern void *wpCharaCreateEffectParam(float val);
 extern void *wpCharaCreateStageEffect();
-extern void wpCharaRenderDigitBank(WpMenuDigitBank *bank, GxmCmdBuffer *cmd, int a, int b,
-				   unsigned int score, int c, int d);
-extern void wpCharaReleaseDigitBank(WpMenuDigitBank *bank);
 extern void wpCharaStepSurvivalInput(CSurvivalSeq *seq);
 extern void wpCharaStepSurvivalTimer(CSurvivalSeq *seq, float dt);
 extern void wpCharaStepSurvivalLevel(CSurvivalSeq *seq);
@@ -385,7 +379,7 @@ void CSurvivalSeq::onExit()
 void CSurvivalSeq::onPause()
 {
 	if (m_digitBank != NULL) {
-		wpCharaReleaseDigitBank(m_digitBank);
+		m_digitBank->release();
 		unsigned int *raw = reinterpret_cast<unsigned int *>(m_digitBank);
 		for (int i = 1; i >= 0; i--)
 			wpCharaDisplayAuxReleaseSlot(raw + 2 + i * 2 + 45);
@@ -485,37 +479,42 @@ int CSurvivalSeq::render()
 
 	m_renderSys.uploadPosePalettes(cmd);
 	if (m_pictoman != NULL)
-		wpCharaUpdatePictomanPose(m_pictoman, cmd);
+		reinterpret_cast<CSurvivalPictoman *>(m_pictoman)->render(cmd);
 
-	wpCharaUpdateDualList(&m_listA, cmd);
-	wpCharaUpdateDualList(&m_listB, cmd);
+	m_listA.drawMain();
+	m_listA.drawPassA(reinterpret_cast<int>(cmd));
+	m_listB.drawMain();
+	m_listB.drawPassA(reinterpret_cast<int>(cmd));
 	if (m_stageObj != NULL)
-		wpCharaRenderStageShadow(m_stageObj);
-	wpCharaUpdateDualList(&m_listC, cmd);
-	wpCharaUpdateDualList(&m_listD, cmd);
+		reinterpret_cast<CSurvivalStarLight *>(m_stageObj)->update();
+	m_listC.drawMain();
+	m_listC.drawPassA(reinterpret_cast<int>(cmd));
+	m_listD.drawMain();
+	m_listD.drawPassA(reinterpret_cast<int>(cmd));
 
-	wpCharaUpdateLightUniforms(&m_lightMain, cmd, &m_renderSys);
-	wpCharaUpdateLightUniforms(&m_lightSub, cmd, &m_renderSys);
-	wpCharaManagerBeginScene(reinterpret_cast<unsigned char *>(&g_charaHeapManager), cmd,
-				 reinterpret_cast<WpCamera *>(m_renderTarget));
+	m_lightMain.update(cmd, reinterpret_cast<const WpMat4 *>(&m_renderSys));
+	m_lightSub.update(cmd, reinterpret_cast<const WpMat4 *>(&m_renderSys));
+	m_renderSys.renderViews(display, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext),
+				reinterpret_cast<WpRenderTarget *>(m_renderTarget));
 
 	display->beginScene(NULL, NULL, 1);
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
 
 	if (m_mode != 8) {
-		wpCharaRenderSysFlushA(&m_renderSys, cmd, g_charaRenderContext);
-		wpCharaSetRenderBlend(cmd, 0);
-		wpCharaRenderSysFlushB(&m_renderSys, cmd, g_charaRenderContext);
-		wpCharaRenderSysFlushC(&m_renderSys, cmd, g_charaRenderContext);
+		m_renderSys.renderObjects(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
+		wpRenderFadeQuad(cmd, 0.75f, 0);
+		m_renderSys.renderObjectsAlt(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
+		m_renderSys.renderGauges(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
 		cmd->emit(39, 0);
 
-		wpCharaRenderDualList(&m_listA, cmd);
-		wpCharaRenderDualList(&m_listB, cmd);
-		wpCharaRenderDualList(&m_listC, cmd);
-		wpCharaRenderDualList(&m_listD, cmd);
+		m_listA.drawPassB(reinterpret_cast<int>(cmd));
+		m_listB.drawPassB(reinterpret_cast<int>(cmd));
+		m_listC.drawPassB(reinterpret_cast<int>(cmd));
+		m_listD.drawPassB(reinterpret_cast<int>(cmd));
 
 		if (m_digitBank != NULL)
-			wpCharaRenderDigitBank(m_digitBank, cmd, 1, 4, m_scoreVal, 0, -1);
+			m_digitBank->draw(cmd, 1, 4, 20.0f, 20.0f, 1.0f,
+					  static_cast<uint64_t>(m_scoreVal), 0xFFFFFFFFu);
 
 		wpCharaManagerFinalizeSubmit(g_charaRenderContext);
 
@@ -527,9 +526,9 @@ int CSurvivalSeq::render()
 				m_hintIcons->m_blinkTimer < 1.0f ? m_hintIcons->m_texRightA
 								 : m_hintIcons->m_texRightB);
 			WpSprite2D leftSprite(left);
-			wpCharaDrawSprite2D(&leftSprite, cmd);
+			leftSprite.draw(cmd, -0.5f, 0.25f);
 			WpSprite2D rightSprite(right);
-			wpCharaDrawSprite2D(&rightSprite, cmd);
+			rightSprite.draw(cmd, 0.5f, 0.25f);
 		}
 	}
 

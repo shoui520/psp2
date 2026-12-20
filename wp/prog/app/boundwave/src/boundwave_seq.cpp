@@ -56,14 +56,10 @@ extern void wpCharaSetLightPos(RenderLightSystem *light, const void *pos, const 
 			       float inner, float outer);
 extern void wpCharaInitFont(WpFont *font, unsigned int fontId, int maxGlyphs);
 extern int wpCharaRenderPoseDirect(GxmCmdBuffer *cmd, WpModelPose *pose);
-extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
 extern void wpCharaDrawVoiceShadow(GxmCmdBuffer *cmd, WpModelPose *pose, const void *shaderParams,
 				   const void *pos, const void *scale, const void *color, int flag);
 extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *cmd,
 				       const void *viewMat);
-extern void wpCharaRenderSysFlushA(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
-extern void wpCharaRenderSysFlushB(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
-extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
 extern void wpCharaUpdateVoiceBillboard(void *anim, GxmCmdBuffer *cmd, const void *mat);
 extern void wpCharaInitMicRing(void *ring, int size, int initVal);
 extern int wpCharaSndSysClearQueue(SndSys *sys, int flag);
@@ -847,13 +843,13 @@ int CBoundWaveSeq::render()
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
 
 	if (m_recording != 3) {
-		wpCharaRenderSysFlushA(&m_renderSys, cmd, g_charaRenderContext);
-		wpCharaRenderSysFlushB(&m_renderSys, cmd, g_charaRenderContext);
-		wpCharaSetRenderBlend(cmd, 0);
+		m_renderSys.renderBgGauges(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
+		m_renderSys.renderObjects(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
+		wpRenderFadeQuad(cmd, 0.6f, 0);
 		cmd->emit(39, 0);
 		cmd->emit(20, 0x00100000u);
 
-		wpCharaRenderSysFlushC(&m_renderSys, cmd, g_charaRenderContext);
+		m_renderSys.renderGauges(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
 		wpCharaManagerFinalizeSubmit(g_charaRenderContext);
 		cmd->emit(20, 0);
 

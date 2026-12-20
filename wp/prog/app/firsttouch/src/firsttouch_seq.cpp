@@ -35,8 +35,7 @@ extern void wpCharaRenderFirstTouchUi(void *ui, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
 extern void wpCharaUpdateFirstTouchHint(void *menu, void *arg);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
-extern void wpCharaManagerDrawOverlay(unsigned char *manager, GxmCmdBuffer *cmd, int arg);
-extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
+extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern void wpCharaRenderQuadDraw(void *quad, GxmCmdBuffer *cmd);
 extern void wpCharaUpdateQuadDraw(void *quad, float dt);
 extern void *wpCharaDestroyQuadDraw(void *quad);
@@ -167,7 +166,7 @@ int CFirstTouchSeq::render()
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
 
 	if (m_subState == NULL) {
-		wpCharaManagerDrawOverlay(manager, cmd, 0);
+		wpCharaManagerFlushQueue(manager, cmd, 0);
 		wpCharaManagerSubmitData(manager);
 		display->endScene(1);
 		return 0;
@@ -185,9 +184,9 @@ int CFirstTouchSeq::render()
 
 	if (m_state != 5) {
 		m_subState->render();
-		wpCharaManagerDrawOverlay(manager, cmd, 0);
+		wpCharaManagerFlushQueue(manager, cmd, 0);
 		wpCharaManagerSubmitData(manager);
-		wpCharaRenderSysFlushC(&m_renderSys, cmd, g_charaRenderContext);
+		m_renderSys.renderGauges(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
 		wpCharaManagerSubmitData(manager);
 		m_subState->renderOverlay(cmd);
 		m_fade.draw(cmd);

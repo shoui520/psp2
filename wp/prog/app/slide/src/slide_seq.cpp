@@ -59,10 +59,9 @@ extern void wpCharaDestroySlideStage(void *stage);
 extern void *wpCharaDestroySlideDialog(void *dialog);
 extern void *wpCharaDestroyQuadDraw(void *quad);
 extern void wpCharaRenderQuadDraw(void *quad, GxmCmdBuffer *cmd);
-extern void wpCharaApplyCameraToCmd(WpCamera *camera, GxmCmdBuffer *cmd, int mode);
-extern void wpCharaManagerSetCamera(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
-extern void wpCharaManagerDrawOverlay(unsigned char *manager, GxmCmdBuffer *cmd, int arg);
-extern void wpCharaRenderSysFlushC(RenderSystem *sys, GxmCmdBuffer *cmd, unsigned char *ctx);
+extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode);
+extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
+extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern void wpCharaStopNarration(void);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying(void);
@@ -333,7 +332,7 @@ int CSlideSeq::render()
 	cmd->emit(20, 0);
 	cmd->emit(26, 0);
 	cmd->emit(16, 0x00400000u);
-	wpCharaApplyCameraToCmd(&m_camera, cmd, 0);
+	wpCharaApplyCameraLighting(&m_camera, cmd, 0);
 
 	Matrix4 viewMat = Matrix4::lookAt(Point3(0.0f, 400.0f, 0.0f), Point3(0.0f, 0.0f, 0.0f),
 					  Vector3(0.0f, 0.0f, -1.0f));
@@ -343,7 +342,7 @@ int CSlideSeq::render()
 	m_camera.setViewMatrix(&view);
 	m_camera.pushMatrix();
 	m_camera.setOrthographic(1.0f, 0.1f, 2048.0f);
-	wpCharaManagerSetCamera(reinterpret_cast<unsigned char *>(&g_charaHeapManager), cmd, &m_camera);
+	wpCharaManagerBeginScene(reinterpret_cast<unsigned char *>(&g_charaHeapManager), cmd, &m_camera);
 
 	if (m_subState != NULL) {
 		wpCharaQueueObj(m_stage + 217400, 0, 0);
@@ -357,15 +356,15 @@ int CSlideSeq::render()
 
 	m_camera.popMatrix();
 	unsigned char *manager = reinterpret_cast<unsigned char *>(&g_charaHeapManager);
-	wpCharaManagerDrawOverlay(manager, cmd, 0);
+	wpCharaManagerFlushQueue(manager, cmd, 0);
 	wpCharaManagerSubmitData(manager);
 
 	if (m_subState != NULL)
 		m_subState->render();
 
-	wpCharaManagerDrawOverlay(manager, cmd, 0);
+	wpCharaManagerFlushQueue(manager, cmd, 0);
 	wpCharaManagerSubmitData(manager);
-	wpCharaRenderSysFlushC(&m_renderSys, cmd, g_charaRenderContext);
+	m_renderSys.renderGauges(cmd, reinterpret_cast<WpRenderQueue *>(g_charaRenderContext));
 	display->endScene(0);
 
 	display->beginScene(NULL, NULL, 1);
