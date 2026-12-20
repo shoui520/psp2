@@ -8,6 +8,10 @@ extern int wpGuiAnimFindFrame(WpGuiNode *animData, const char *name);
 extern void wpGuiAnimSetFrame(WpGuiAnimPlayer *player, int frame);
 extern void wpGuiAnimPlay(WpGuiAnimPlayer *player);
 extern void wpGuiAnimStop(WpGuiAnimPlayer *player);
+extern void *g_guiFinderParent;
+extern void *g_guiButtonParent;
+extern void *g_guiButtonManager;
+extern void wpGuiButtonManagerAdd(void *manager, void *buttonBase);
 
 WpGuiBg *g_guiBg = NULL;
 WpGuiDemoOverlay *g_guiDemoOverlay = NULL;
@@ -134,4 +138,113 @@ void WpGuiFingerHand::setState(int state)
 	} else if (player != NULL) {
 		wpGuiAnimStop(player);
 	}
+}
+
+WpGuiFinderFrame::WpGuiFinderFrame(void *owner)
+	: m_panel()
+	, m_anim()
+{
+	m_panel.load("GUI/Finder/GUI_FinderScreen01", g_guiFinderParent, 0);
+	m_anim.load("GUI/Finder/FRAME_INOUT", &m_panel);
+	WpGuiFinderPlane *plane = static_cast<WpGuiFinderPlane *>(wpGuiAlloc(sizeof(WpGuiFinderPlane), g_guiAllocator));
+	if (plane != NULL)
+		plane = new (plane) WpGuiFinderPlane(&m_panel, "FinderPlane", owner);
+	m_plane = plane;
+}
+
+WpGuiFinderFrame::~WpGuiFinderFrame()
+{
+	WpGuiFinderPlane *plane = m_plane;
+	WpMemAllocator *alloc = g_guiAllocator;
+	if (plane != NULL) {
+		plane->~WpGuiFinderPlane();
+		alloc->deallocate(plane);
+	}
+}
+
+void WpGuiFinderFrame::show()
+{
+	m_panel.m_node->m_visible = 1;
+}
+
+void WpGuiFinderFrame::setOpen(unsigned char open)
+{
+	WpGuiAnimPlayer *player = m_anim.m_player;
+	WpGuiResource *res = m_anim.m_resource;
+	const char *label = (open != 0) ? "IN_1" : "OUT_1";
+	if (player != NULL) {
+		int frame = wpGuiAnimFindFrame(res->m_data, label);
+		wpGuiAnimSetFrame(player, frame);
+		if (m_anim.m_player != NULL)
+			wpGuiAnimPlay(m_anim.m_player);
+	}
+}
+
+WpGuiShutterButton::WpGuiShutterButton()
+	: m_panel()
+	, m_animInOut()
+	, m_animShutter()
+	, m_animRainbow()
+	, m_animFlying()
+{
+	m_panel.load("GUI/Button/SHUTTER", g_guiButtonParent, 0);
+	m_animInOut.load("GUI/Button/SHUTTER_INOUT", &m_panel);
+	m_animShutter.load("GUI/Button/SHUTTER_ANIM", &m_panel);
+	m_animRainbow.load("GUI/Button/RAINBOW_ANIM", &m_panel);
+	m_animFlying.load("GUI/Button/SHUTTER_FLYING", &m_panel);
+	WpGuiTransformNode *node = reinterpret_cast<WpGuiTransformNode *>(m_panel.m_node);
+	sce::Vectormath::Simd::Aos::Vector4 pos = node->m_position;
+	pos.setX(184.0f);
+	pos.setY(-14.0f);
+	node->m_position = pos;
+	node->m_dirty = 2;
+	WpGuiButton *btn = static_cast<WpGuiButton *>(wpGuiAlloc(sizeof(WpGuiButton), g_guiAllocator));
+	if (btn != NULL)
+		btn = new (btn) WpGuiButton("Button", 1670, 570, 150);
+	m_button = btn;
+	wpGuiButtonManagerAdd(g_guiButtonManager, static_cast<WpGuiHitObject *>(btn));
+	setMode(0);
+	m_lockCount = 0;
+	m_flagA = 0;
+	m_flagB = 0;
+}
+
+WpGuiShutterButton::~WpGuiShutterButton()
+{
+	WpGuiButton *btn = m_button;
+	WpMemAllocator *alloc = g_guiAllocator;
+	if (btn != NULL) {
+		btn->~WpGuiButton();
+		alloc->deallocate(btn);
+	}
+}
+
+void WpGuiShutterButton::setOpen(unsigned char open)
+{
+	m_panel.m_node->m_visible = 1;
+	WpGuiAnimPlayer *player = m_animInOut.m_player;
+	WpGuiResource *res = m_animInOut.m_resource;
+	const char *label = (open == 1) ? "IN_1" : "OUT_1";
+	if (player != NULL) {
+		int frame = wpGuiAnimFindFrame(res->m_data, label);
+		wpGuiAnimSetFrame(player, frame);
+		if (m_animInOut.m_player != NULL)
+			wpGuiAnimPlay(m_animInOut.m_player);
+	}
+	WpGuiAnimPlayer *shutter = m_animShutter.m_player;
+	if (shutter != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animShutter.m_resource->m_data, "Item1_1");
+		wpGuiAnimSetFrame(shutter, frame);
+		if (m_animShutter.m_player != NULL)
+			m_animShutter.m_player->m_mode = 2;
+	}
+	WpGuiAnimPlayer *rainbow = m_animRainbow.m_player;
+	if (rainbow != NULL) {
+		int frame = wpGuiAnimFindFrame(m_animRainbow.m_resource->m_data, "IN_4");
+		wpGuiAnimSetFrame(rainbow, frame);
+		if (m_animRainbow.m_player != NULL)
+			m_animRainbow.m_player->m_mode = 2;
+	}
+	if (m_animFlying.m_player != NULL)
+		wpGuiAnimPlay(m_animFlying.m_player);
 }
