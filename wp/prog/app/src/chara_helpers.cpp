@@ -1,4 +1,5 @@
 #include "chara.h"
+#include "render_queue.h"
 
 #include <arm_neon.h>
 #include <stddef.h>
@@ -416,6 +417,22 @@ int wpCharaTopMenuBgmFadeOut(void *state, float target, float fadeTime)
 int wpCharaManagerSubmitData(unsigned char *manager)
 {
 	return (int)(uintptr_t)wpCharaManagerFinalizeSubmit(manager + 6148);
+}
+
+void wpCharaManagerQueuePose(unsigned char *manager,
+			     GxmCmdBuffer *cmdBuffer,
+			     WpModelPose *pose,
+			     const WpMat4 *proj,
+			     const WpMat4 *view,
+			     unsigned int variant)
+{
+	WpRenderQueue *queue = reinterpret_cast<WpRenderQueue *>(manager + 0x1804);
+	wpUploadPosePalette(cmdBuffer, pose);
+	sce::Vectormath::Simd::Aos::Matrix4 projMat;
+	sce::Vectormath::Simd::Aos::Matrix4 viewMat;
+	memcpy(&projMat, proj, sizeof(projMat));
+	memcpy(&viewMat, view, sizeof(viewMat));
+	wpModelPoseCollectDrawItems(projMat, viewMat, queue, pose, variant);
 }
 
 __attribute__((noinline)) unsigned int *wpCharaManagerFinalizeSubmit(unsigned char *submitData)

@@ -313,6 +313,54 @@ void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj
 				 const sce::Vectormath::Simd::Aos::Matrix4 &view,
 				 WpRenderQueue *queue,
 				 WpModelPose *pose,
+				 unsigned int variant)
+{
+	sce::Vectormath::Simd::Aos::Matrix4 model = wpLoadMat4(pose->m_transform);
+	sce::Vectormath::Simd::Aos::Matrix4 viewModel = view * model;
+	sce::Vectormath::Simd::Aos::Matrix4 viewProj = proj * viewModel;
+
+	for (unsigned int i = 0; i < pose->m_partCount; ++i) {
+		WpPosePart *part = pose->part(i, variant);
+
+		float depth;
+		if (part->m_program->usesPoseTransform()) {
+			sce::Vectormath::Simd::Aos::Vector4 pos =
+				wpPosePartTransformCenter(part, &viewModel);
+			depth = pos.getZ();
+		} else {
+			const WpPoseGroup *group = part->m_group;
+			const uint32_t *partData = reinterpret_cast<const uint32_t *>(group->m_group);
+			int offset = partData[0] != 0 ? static_cast<int>(partData[0]) + 4 : 4;
+			const int *sphereOffPtr = reinterpret_cast<const int *>(
+				reinterpret_cast<uintptr_t>(partData) + offset);
+			const float *spherePtr =
+				*sphereOffPtr != 0
+					? reinterpret_cast<const float *>(
+						  reinterpret_cast<uintptr_t>(sphereOffPtr) +
+						  *sphereOffPtr)
+					: NULL;
+			sce::Vectormath::Simd::Aos::Vector4 sphere(vld1q_f32(spherePtr));
+			sce::Vectormath::Simd::Aos::Matrix4 jointWorld =
+				wpLoadMat4(group->m_joint->m_world);
+			WpFrustum frustum(viewProj * jointWorld);
+			if (!frustum.containsSphere(sphere).getAsBool())
+				continue;
+			sce::Vectormath::Simd::Aos::Vector4 pos =
+				(viewModel * jointWorld) * sphere;
+			depth = pos.getZ();
+		}
+
+		unsigned int slot = wpAtomicIncrementU32(&queue->m_counts[part->m_category]);
+		WpRenderQueueEntry *entry = &queue->m_entries[part->m_category][slot];
+		entry->m_sortKey = depth;
+		entry->m_item = reinterpret_cast<WpDrawItem *>(part);
+	}
+}
+
+void wpModelPoseCollectDrawItems(const sce::Vectormath::Simd::Aos::Matrix4 &proj,
+				 const sce::Vectormath::Simd::Aos::Matrix4 &view,
+				 WpRenderQueue *queue,
+				 WpModelPose *pose,
 				 unsigned int variant,
 				 unsigned int mask)
 {
