@@ -97,8 +97,10 @@ void wpDrawRect2D(void *unused, GxmCmdBuffer *buffer, uint32_t color,
 
 class WpPoseList {
 public:
+	WpPoseList(RenderLightSystem *lightSystem, RenderSystem *renderSystem);
 	~WpPoseList();
 	void clear();
+	void resetMatrices();
 
 protected:
 	RenderLightSystem *m_lightSystem;
@@ -106,12 +108,34 @@ protected:
 	std::vector<WpModelPose *> m_main;
 };
 
-class WpPoseCollection : public WpPoseList {
+class WpPoseCollection {
 public:
+	WpPoseCollection(RenderLightSystem *lightSystem, RenderSystem *renderSystem);
+	~WpPoseCollection();
+	void clear();
+	void resetMatrices();
 	void addMain(WpModelPose *pose);
 	void addFront(WpModelPose *pose);
 	void addBack(WpModelPose *pose);
 
 private:
+	RenderLightSystem *m_lightSystem;
+	RenderSystem *m_renderSystem;
+	std::vector<WpModelPose *> m_main;
 	std::vector<WpModelPose *> m_back;
+};
+
+struct WpSprite2D {
+	WpSprite2D(const SceGxmTexture *texture);
+	void draw(GxmCmdBuffer *buffer, float x, float y) const;
+
+	const SceGxmTexture *m_texture;
+	float m_scale;
+	uint32_t m_color;
+	int m_alignX;
+	int m_alignY;
+	void *m_vertexProgram;
+	void *m_fragmentProgram;
+	std::vector<uint32_t> m_vertexUniforms;
+	std::vector<uint32_t> m_fragmentUniforms;
 };

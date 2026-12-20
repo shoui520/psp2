@@ -289,6 +289,37 @@ void wpCharaQueueDirect(WpRenderQueue *queue, WpModelPose *pose, unsigned int va
 	}
 }
 
+void wpCharaMaterialSetAlphaValue(GxmCmdBuffer *cmdBuffer,
+				  WpModelPose *pose,
+				  float alpha)
+{
+	unsigned int partCount = pose->m_partCount;
+	for (unsigned int i = 0; i < partCount; ++i) {
+		WpPosePart *part = pose->part(i, 0);
+		GxmCmdBufferPart *cmdPart = &cmdBuffer->m_third;
+		uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+		void *dst = NULL;
+		if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmdPart->m_base)) +
+			    80u >
+		    cmdPart->m_size) {
+			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
+			if (cmdPart->m_grow(cmdPart, 80) == 0) {
+				aligned = (reinterpret_cast<uintptr_t>(cmdPart->m_cur) + 15u) & ~15u;
+				dst = reinterpret_cast<void *>(aligned);
+				cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+			}
+		} else {
+			dst = reinterpret_cast<void *>(aligned);
+			cmdPart->m_cur = reinterpret_cast<uint8_t *>(aligned + 80);
+		}
+		const void *src = part->m_program->materialSecondary();
+		memcpy(dst, src, 80);
+		float *color = reinterpret_cast<float *>(dst);
+		part->m_state[1] = static_cast<unsigned int>(reinterpret_cast<uintptr_t>(dst));
+		color[3] = alpha;
+	}
+}
+
 void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 			     GxmCmdBuffer *cmdBuffer,
 			     WpModelPose *pose,

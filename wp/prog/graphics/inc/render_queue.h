@@ -94,6 +94,9 @@ void wpCharaMaterialSetAlpha(const WpCharaAlphaParam *param,
 			     GxmCmdBuffer *cmdBuffer,
 			     WpModelPose *pose,
 			     float overrideAlpha);
+void wpCharaMaterialSetAlphaValue(GxmCmdBuffer *cmdBuffer,
+				  WpModelPose *pose,
+				  float alpha);
 void wpCharaMaterialSetUvOffset(const WpCharaUvOffsetParam *param,
 				GxmCmdBuffer *cmdBuffer,
 				WpModelPose *pose);
