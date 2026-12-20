@@ -78,6 +78,38 @@ public:
 	virtual void render() = 0;
 };
 
+struct CSlideFlipTarget {
+	virtual ~CSlideFlipTarget() {}
+	virtual void reserveSlot() = 0;
+	virtual void onFinish() = 0;
+	virtual void step(float dt, int mode) = 0;
+};
+
+struct CSlideFlipAnim {
+	CSlideFlipAnim(int axis, float duration, float delayStep);
+	~CSlideFlipAnim();
+	void applyFlipD(CharaObject *obj);
+	void applyFlipB(CharaObject *obj);
+	int update(float dt);
+	void addOwned(CSlideFlipTarget *target);
+	void addGroupA(CharaObject *obj);
+	void addGroupB(CharaObject *obj);
+	void addGroupC(CharaObject *obj);
+	void addGroupD(CharaObject *obj);
+
+	int m_axis;
+	float m_duration;
+	float m_delayStep;
+	float m_elapsed;
+	uint8_t m_done;
+	uint8_t m_pad[3];
+	std::vector<CharaObject *> m_ownedTargets;
+	std::vector<CharaObject *> m_groupA;
+	std::vector<CharaObject *> m_groupB;
+	std::vector<CharaObject *> m_groupC;
+	std::vector<CharaObject *> m_groupD;
+};
+
 /* Welcome Park "Snap Slide" (slide / sp_app2) minigame scene (0x46660 bytes). */
 class CSlideSeq : public WpAppSceneBase {
 public:

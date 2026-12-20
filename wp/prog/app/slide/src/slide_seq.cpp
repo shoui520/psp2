@@ -1,5 +1,6 @@
 #include "slide_seq.h"
 
+#include <math.h>
 #include <new>
 #include <stdio.h>
 #include <vectormath/cpp/vectormath_aos.h>
@@ -610,4 +611,171 @@ void CSlidePuzzleBoard::release()
 	m_digitBank->release();
 	delete m_digitBank;
 	m_digitBank = NULL;
+}
+
+static inline void slideFlipApplyEuler(CSlideFlipAnim *anim, CharaObject *obj, float angle)
+{
+	if (anim->m_axis == 0) {
+		obj->m_useQuaternion = 0;
+		obj->m_eulerX = angle;
+		obj->m_eulerY = 0.0f;
+		obj->m_eulerZ = 0.0f;
+	} else if (anim->m_axis == 1) {
+		obj->m_useQuaternion = 0;
+		obj->m_eulerX = 0.0f;
+		obj->m_eulerY = 0.0f;
+		obj->m_eulerZ = angle;
+	}
+}
+
+static inline float slideFlipComputeAngle(const CSlideFlipAnim *anim, const CharaObject *obj)
+{
+	float phase = ((obj->m_position.x - -210.0f) / 60.0f) +
+		      ((obj->m_position.z - -150.0f) / 60.0f);
+	return ((anim->m_elapsed - (anim->m_delayStep * phase)) / anim->m_duration) * 180.0f;
+}
+
+/* 0x8100f660 */
+CSlideFlipAnim::CSlideFlipAnim(int axis, float duration, float delayStep)
+	: m_axis(axis)
+	, m_duration(duration)
+	, m_delayStep(delayStep)
+	, m_elapsed(0.0f)
+	, m_done(0)
+{
+}
+
+/* 0x8100f690 */
+CSlideFlipAnim::~CSlideFlipAnim()
+{
+	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	     it != m_ownedTargets.end(); ++it) {
+		CSlideFlipTarget *target = reinterpret_cast<CSlideFlipTarget *>(*it);
+		target->onFinish();
+		delete target;
+	}
+	m_ownedTargets.clear();
+	m_groupA.clear();
+	m_groupB.clear();
+	m_groupC.clear();
+	m_groupD.clear();
+}
+
+/* 0x8100f78e */
+void CSlideFlipAnim::applyFlipD(CharaObject *obj)
+{
+	float angle = slideFlipComputeAngle(this, obj);
+	if (angle < 0.0f || angle >= 180.0f)
+		angle = 0.0f;
+	else if (angle >= 90.0f && angle < 180.0f)
+		angle = 180.0f - angle;
+	slideFlipApplyEuler(this, obj, angle);
+}
+
+/* 0x8100f864 */
+void CSlideFlipAnim::applyFlipB(CharaObject *obj)
+{
+	float angle = slideFlipComputeAngle(this, obj);
+	float outAngle;
+	if (angle > 90.0f) {
+		outAngle = 0.0f;
+		if (angle <= 180.0f)
+			outAngle = angle + 180.0f;
+	} else {
+		outAngle = 270.0f;
+	}
+	slideFlipApplyEuler(this, obj, outAngle);
+}
+
+/* 0x8100f93c */
+int CSlideFlipAnim::update(float dt)
+{
+	float endTime = m_duration + (m_delayStep * 12.0f);
+	if (m_elapsed >= endTime) {
+		m_elapsed = endTime;
+		m_done = 1;
+		return 1;
+	}
+
+	m_elapsed += dt;
+
+	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	     it != m_ownedTargets.end(); ++it) {
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, *it, angle);
+	}
+	for (std::vector<CharaObject *>::iterator it = m_ownedTargets.begin();
+	     it != m_ownedTargets.end(); ++it) {
+		reinterpret_cast<CSlideFlipTarget *>(*it)->step(0.0f, 0);
+	}
+
+	for (std::vector<CharaObject *>::iterator it = m_groupA.begin();
+	     it != m_groupA.end(); ++it) {
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, *it, angle);
+	}
+	for (std::vector<CharaObject *>::iterator it = m_groupA.begin();
+	     it != m_groupA.end(); ++it) {
+		reinterpret_cast<CSlideFlipTarget *>(*it)->step(0.0f, 0);
+	}
+
+	for (std::vector<CharaObject *>::iterator it = m_groupB.begin();
+	     it != m_groupB.end(); ++it) {
+		applyFlipB(*it);
+	}
+
+	for (std::vector<CharaObject *>::iterator it = m_groupC.begin();
+	     it != m_groupC.end(); ++it) {
+		float angle = fminf(fmaxf(slideFlipComputeAngle(this, *it), 0.0f), 90.0f);
+		slideFlipApplyEuler(this, *it, angle);
+	}
+
+	for (std::vector<CharaObject *>::iterator it = m_groupD.begin();
+	     it != m_groupD.end(); ++it) {
+		applyFlipD(*it);
+	}
+	return 0;
+}
+
+/* 0x8100fc04 */
+void CSlideFlipAnim::addOwned(CSlideFlipTarget *target)
+{
+	m_ownedTargets.push_back(reinterpret_cast<CharaObject *>(target));
+}
+
+/* 0x8100fc4e */
+void CSlideFlipAnim::addGroupA(CharaObject *obj)
+{
+	if (obj->m_initialized != 0)
+		m_groupA.push_back(obj);
+}
+
+/* 0x8100fca0 */
+void CSlideFlipAnim::addGroupB(CharaObject *obj)
+{
+	if (obj->m_initialized != 0) {
+		m_groupB.push_back(obj);
+		slideFlipApplyEuler(this, obj, 270.0f);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+	}
+}
+
+/* 0x8100fd46 */
+void CSlideFlipAnim::addGroupC(CharaObject *obj)
+{
+	if (obj->m_initialized != 0) {
+		m_groupC.push_back(obj);
+		slideFlipApplyEuler(this, obj, 0.0f);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+	}
+}
+
+/* 0x8100fde0 */
+void CSlideFlipAnim::addGroupD(CharaObject *obj)
+{
+	if (obj->m_initialized != 0) {
+		m_groupD.push_back(obj);
+		slideFlipApplyEuler(this, obj, 0.0f);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+	}
 }
