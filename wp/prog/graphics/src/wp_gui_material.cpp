@@ -313,6 +313,18 @@ unsigned int *bxVFontTexPalette(void *tex)
 		sceGxmTextureGetPalette(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture));
 }
 
+/* 0x81137ec2 */
+unsigned int bxVFontTexWidth(void *tex)
+{
+	return sceGxmTextureGetWidth(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture);
+}
+
+/* 0x81137ecc */
+unsigned int bxVFontTexHeight(void *tex)
+{
+	return sceGxmTextureGetHeight(&static_cast<WpGuiTexture *>(tex)->m_gxmTexture);
+}
+
 /* 0x81137758 */
 WpGuiTexture *bxVFontTexInit(WpGuiTexture *tex)
 {

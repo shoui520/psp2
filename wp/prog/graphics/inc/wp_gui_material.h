@@ -96,6 +96,8 @@ int wpGuiTexFormatBpp(SceGxmTextureFormat fmt);
 unsigned int wpGuiTexCalcStride(const SceGxmTexture *tex);
 void *bxVFontTexData(void *tex);
 unsigned int *bxVFontTexPalette(void *tex);
+unsigned int bxVFontTexWidth(void *tex);
+unsigned int bxVFontTexHeight(void *tex);
 WpGuiTexture *bxVFontTexInit(WpGuiTexture *tex);
 int bxVFontTexSetup(WpGuiTexture *tex, unsigned int width, unsigned int height,
 		    SceGxmTextureFormat format, int mipCount, int texType);

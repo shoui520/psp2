@@ -447,11 +447,9 @@ public:
 	volatile unsigned int m_state;
 };
 
-extern BxVFontFace *bxVFontPvfFaceInit(void *mem, int index, ScePvf_t_fontId fontId, float scale);
-extern BxVFontFace *bxVFontBmpFaceInit(void *mem, int index, void *texture, const void *glyphs);
-extern BxVFontText *bxVFontTextInit(void *mem, void *font);
-extern void bxVFontTextRasterize(BxVFontText *text);
-extern void bxVFontTextFinalize(BxVFontText *text);
+static BxVFontFace *bxVFontNewPvfFace(void *mem, int index, ScePvf_t_fontId fontId, float scale);
+static BxVFontFace *bxVFontNewBmpFace(void *mem, int index, void *texture, const void *glyphs);
+static BxVFontText *bxVFontNewText(void *mem, BxVFont *font);
 
 int bxVFontThreadEntry(SceSize args, void *argp);
 
@@ -536,7 +534,7 @@ int BxVFont::registerPvfFace(ScePvf_t_fontId fontId, float scale)
 	void *mem = wpUltAllocA(0x184u);
 	BxVFontFace *face = NULL;
 	if (mem != NULL)
-		face = bxVFontPvfFaceInit(mem, static_cast<int>(m_faces.size()), fontId, scale);
+		face = bxVFontNewPvfFace(mem, static_cast<int>(m_faces.size()), fontId, scale);
 	m_faces.push_back(face);
 	return static_cast<int>(m_faces.size()) - 1;
 }
@@ -575,7 +573,7 @@ int BxVFont::addBitmapFont(void *texture, const void *glyphs)
 	void *mem = wpUltAllocA(0x2Cu);
 	BxVFontFace *face = NULL;
 	if (mem != NULL)
-		face = bxVFontBmpFaceInit(mem, static_cast<int>(m_faces.size()), texture, glyphs);
+		face = bxVFontNewBmpFace(mem, static_cast<int>(m_faces.size()), texture, static_cast<const BxVFontBmpGlyphEntry *>(glyphs));
 	m_faces.push_back(face);
 	return static_cast<int>(m_faces.size()) - 1;
 }
@@ -638,7 +636,7 @@ BxVFontText *BxVFont::createText()
 {
 	void *mem = wpUltAllocA(0x40u);
 	if (mem != NULL)
-		return bxVFontTextInit(mem, this);
+		return bxVFontNewText(mem, this);
 	return NULL;
 }
 
@@ -670,7 +668,7 @@ void BxVFont::update()
 			++it;
 			break;
 		case 2:
-			bxVFontTextFinalize(text);
+			text->finalize();
 			++it;
 			break;
 		case 3:
@@ -709,7 +707,7 @@ int BxVFont::workerLoop()
 				stopping = __ldrex(&m_stopFlag);
 			} while (__strex(stopping, &m_stopFlag) != 0);
 			if (stopping == 0)
-				bxVFontTextRasterize(text);
+				text->rasterize();
 			m_rwLock.lockWrite();
 			m_texts.insert(text);
 			m_rwLock.unlockWrite();
@@ -1268,4 +1266,20 @@ void BxVFontPvfFace::touchGlyph(BxVFontPvfGlyphEntry *entry)
 	node->m_prev = NULL;
 	node->m_next = m_lruHead;
 	m_lruHead = node;
+}
+
+static BxVFontFace *bxVFontNewPvfFace(void *mem, int index, ScePvf_t_fontId fontId, float scale)
+{
+	return reinterpret_cast<BxVFontFace *>(new (mem) BxVFontPvfFace(index, fontId, scale));
+}
+
+static BxVFontFace *bxVFontNewBmpFace(void *mem, int index, void *texture, const void *glyphs)
+{
+	return reinterpret_cast<BxVFontFace *>(
+		new (mem) BxVFontBmpFace(index, texture, static_cast<const BxVFontBmpGlyphEntry *>(glyphs)));
+}
+
+static BxVFontText *bxVFontNewText(void *mem, BxVFont *font)
+{
+	return new (mem) BxVFontText(font);
 }
