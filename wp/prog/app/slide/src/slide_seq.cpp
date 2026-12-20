@@ -22,6 +22,27 @@ extern unsigned char g_slideFlagB;
 extern int g_slideStateCounter;
 
 extern "C" int sceScreenShotEnable(void);
+extern "C" int sceScreenShotDisable(void);
+extern "C" int sceShutterSoundPlay(unsigned int type);
+extern "C" int sceKernelCreateThread(const char *name, void *entry, int initPriority,
+				     unsigned int stackSize, unsigned int attr,
+				     int cpuAffinityMask, const void *option);
+extern "C" int sceKernelStartThread(int thid, unsigned int arglen, void *argp);
+extern "C" int sceKernelWaitThreadEnd(int thid, int *stat, unsigned int *timeout);
+extern "C" int sceKernelDeleteThread(int thid);
+
+struct CharaCtrlSample {
+	unsigned int isHeld(unsigned int mask) const;
+	unsigned int isTriggered(unsigned int mask) const;
+};
+
+extern int wpCharaSlideCameraThread(unsigned int arglen, void *argp);
+extern int g_slideCameraThreadId;
+extern int g_slideCameraThreadQuit;
+extern int g_slideCameraMode;
+extern int g_slideFrameTick;
+extern int g_slideSavedTick;
+extern unsigned char g_charaCtrlSampleStorage[];
 
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
@@ -745,20 +766,20 @@ int CSlideFlipAnim::update(float dt)
 }
 
 /* 0x8100fc04 */
-void CSlideFlipAnim::addOwned(CSlideFlipTarget *target)
+__attribute__((noinline)) void CSlideFlipAnim::addOwned(CSlideFlipTarget *target)
 {
 	m_ownedTargets.push_back(reinterpret_cast<CharaObject *>(target));
 }
 
 /* 0x8100fc4e */
-void CSlideFlipAnim::addGroupA(CharaObject *obj)
+__attribute__((noinline)) void CSlideFlipAnim::addGroupA(CharaObject *obj)
 {
 	if (obj->m_initialized != 0)
 		m_groupA.push_back(obj);
 }
 
 /* 0x8100fca0 */
-void CSlideFlipAnim::addGroupB(CharaObject *obj)
+__attribute__((noinline)) void CSlideFlipAnim::addGroupB(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
 		m_groupB.push_back(obj);
@@ -768,7 +789,7 @@ void CSlideFlipAnim::addGroupB(CharaObject *obj)
 }
 
 /* 0x8100fd46 */
-void CSlideFlipAnim::addGroupC(CharaObject *obj)
+__attribute__((noinline)) void CSlideFlipAnim::addGroupC(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
 		m_groupC.push_back(obj);
@@ -778,7 +799,7 @@ void CSlideFlipAnim::addGroupC(CharaObject *obj)
 }
 
 /* 0x8100fde0 */
-void CSlideFlipAnim::addGroupD(CharaObject *obj)
+__attribute__((noinline)) void CSlideFlipAnim::addGroupD(CharaObject *obj)
 {
 	if (obj->m_initialized != 0) {
 		m_groupD.push_back(obj);
@@ -929,6 +950,258 @@ void CSlideStateClear::updateTimer()
 		}
 	} else if (m_narrationState == 1) {
 		if (m_seq->m_flagC == 4) {
+			if (wpCharaSndSysIsCurrentPlaying() == 0)
+				m_narrationState = 2;
+		} else {
+			wpCharaStopNarration();
+			m_narrationState = 0;
+		}
+	}
+}
+
+/* 0x810107fe */
+CSlideStateTitle::CSlideStateTitle(CSlideSeq *seq, bool isAlt)
+	: m_seq(seq)
+	, m_stage(seq->m_stage)
+	, m_camModePtr(reinterpret_cast<int *>(&seq->m_state) - 1)
+	, m_savedDifficulty(static_cast<int>(seq->m_state))
+	, m_stateFlag(0)
+	, m_effectPhoto(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[0])
+	, m_effectOutCam(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[1])
+	, m_effectInCam(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[2])
+	, m_step(isAlt ? 0 : 3)
+	, m_stepTimer(0.0f)
+	, m_narrationState(0)
+	, m_isAlt(isAlt)
+{
+}
+
+/* 0x810120a8 */
+void CSlideStateTitle::onEnter()
+{
+	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
+	board->m_effects[0].m_model.m_initialized = 0;
+	board->m_effects[1].m_model.m_initialized = 0;
+	board->m_effects[2].m_model.m_initialized = 0;
+	board->m_effects[3].m_model.m_initialized = 1;
+
+	m_targets.clear();
+	wpCharaSlidePopulateClearBoard(m_seq, &m_targets);
+
+	for (std::vector<CSlideStateBase *>::iterator it = m_seq->m_history.begin();
+	     it != m_seq->m_history.end(); ++it) {
+		if (*it != NULL) {
+			if (m_seq->m_flipAnim != NULL) {
+				m_seq->m_flipAnim->addOwned(
+					reinterpret_cast<CSlideFlipTarget *>(*it));
+			} else {
+				(*it)->onPause();
+				delete *it;
+			}
+		}
+	}
+	m_seq->m_history.clear();
+
+	m_seq->switchState(0);
+	m_effectPhoto->m_model.m_initialized = (m_step == 3) ? 1 : 0;
+	m_effectInCam->m_model.m_initialized = (*m_camModePtr == 0) ? 1 : 0;
+	m_effectOutCam->m_model.m_initialized = (*m_camModePtr == 1) ? 1 : 0;
+	m_narrationState = 0;
+
+	if (m_seq->m_flipAnim != NULL) {
+		m_seq->m_flipAnim->addGroupB(&m_effectInCam->m_model);
+		m_seq->m_flipAnim->addGroupB(&m_effectOutCam->m_model);
+		m_seq->m_flipAnim->addGroupB(&m_effectPhoto->m_model);
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			m_seq->m_flipAnim->addGroupB(reinterpret_cast<CharaObject *>(*it));
+		}
+	}
+
+	int threadArgs[2];
+	threadArgs[0] = static_cast<int>(reinterpret_cast<uintptr_t>(board->m_pieceTexData[0]));
+	threadArgs[1] = static_cast<int>(reinterpret_cast<uintptr_t>(board->m_pieceTexData[1]));
+	sceScreenShotDisable();
+	g_slideCameraThreadQuit = 0;
+	int thid = sceKernelCreateThread("photopazzle_camera_thread",
+					 reinterpret_cast<void *>(wpCharaSlideCameraThread),
+					 0x10000100, 0x40000u, 0, 0, NULL);
+	g_slideCameraThreadId = thid;
+	if (thid < 0) {
+		printf("start_camera_thread(): sceKernelCreateThread() failed: %08x\n", thid);
+		return;
+	}
+	int err = sceKernelStartThread(thid, sizeof(threadArgs), threadArgs);
+	if (err < 0) {
+		printf("start_camera_thread(): sceKernelStartThread() failed: %08x\n", err);
+		sceKernelDeleteThread(g_slideCameraThreadId);
+		g_slideCameraThreadId = -1;
+	}
+}
+
+/* 0x810122ea */
+void CSlideStateTitle::onPause()
+{
+	if (g_slideCameraThreadId >= 0) {
+		int stat = 0;
+		unsigned int timeout = 1000000u;
+		g_slideCameraThreadQuit = 1;
+		sceKernelWaitThreadEnd(g_slideCameraThreadId, &stat, &timeout);
+		sceKernelDeleteThread(g_slideCameraThreadId);
+		g_slideCameraThreadId = -1;
+		sceScreenShotEnable();
+	}
+	wpCharaStopNarration();
+	if (m_seq->m_flipAnim != NULL) {
+		m_seq->m_flipAnim->addGroupA(&m_effectInCam->m_model);
+		m_seq->m_flipAnim->addGroupA(&m_effectOutCam->m_model);
+		m_seq->m_flipAnim->addGroupA(&m_effectPhoto->m_model);
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			m_seq->m_flipAnim->addOwned(*it);
+		}
+	} else {
+		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+		     it != m_targets.end(); ++it) {
+			(*it)->onFinish();
+			delete *it;
+		}
+	}
+	m_targets.clear();
+}
+
+/* 0x81012406 */
+void CSlideStateTitle::render()
+{
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+	     it != m_targets.end(); ++it) {
+		wpCharaQueueObj(*it, 0, 0);
+	}
+	wpCharaRenderIfReady(m_effectPhoto);
+	wpCharaRenderIfReady(m_effectInCam);
+	wpCharaRenderIfReady(m_effectOutCam);
+}
+
+/* 0x81012444 */
+void CSlideStateTitle::setCameraMode(int mode)
+{
+	if (*m_camModePtr == mode)
+		return;
+	*m_camModePtr = mode;
+	g_slideCameraMode = mode;
+	g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+
+	if (m_seq->m_flipAnim != NULL)
+		delete m_seq->m_flipAnim;
+	m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+	if (m_seq->m_flipAnim == NULL)
+		return;
+
+	m_effectInCam->m_model.m_initialized = 1;
+	m_effectOutCam->m_model.m_initialized = 1;
+	if (mode == 0) {
+		m_seq->m_flipAnim->addGroupB(&m_effectInCam->m_model);
+		m_seq->m_flipAnim->addGroupC(&m_effectOutCam->m_model);
+	} else if (mode == 1) {
+		m_seq->m_flipAnim->addGroupB(&m_effectOutCam->m_model);
+		m_seq->m_flipAnim->addGroupC(&m_effectInCam->m_model);
+	}
+	if (m_seq->m_history.size() > 25 && m_seq->m_history[25] != NULL) {
+		m_seq->m_flipAnim->addGroupD(
+			reinterpret_cast<CharaObject *>(m_seq->m_history[25]));
+	}
+}
+
+/* 0x81012572 */
+int CSlideStateTitle::update()
+{
+	wpCharaSlideUpdateEffect(m_effectPhoto);
+	wpCharaSlideUpdateEffect(m_effectInCam);
+	wpCharaSlideUpdateEffect(m_effectOutCam);
+	m_stepTimer += 1.0f / 60.0f;
+
+	switch (m_step) {
+	case 0:
+		if (m_seq->m_flipAnim == NULL && m_stepTimer > 2.0f) {
+			m_step = 1;
+			m_stepTimer = 0.0f;
+			setCameraMode((*m_camModePtr == 0) ? 1 : 0);
+		}
+		break;
+	case 1:
+		if (m_seq->m_flipAnim == NULL && m_stepTimer > 2.0f) {
+			m_step = 2;
+			m_stepTimer = 0.0f;
+			setCameraMode((*m_camModePtr == 0) ? 1 : 0);
+		}
+		break;
+	case 2:
+		if (m_seq->m_flipAnim == NULL && m_stepTimer > 2.0f) {
+			m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+			if (m_seq->m_flipAnim != NULL) {
+				m_effectPhoto->m_model.m_initialized = 1;
+				m_seq->m_flipAnim->addGroupB(&m_effectPhoto->m_model);
+				if (m_seq->m_history.size() > 30 && m_seq->m_history[30] != NULL) {
+					m_seq->m_flipAnim->addGroupD(
+						reinterpret_cast<CharaObject *>(
+							m_seq->m_history[30]));
+				}
+			}
+			g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
+			m_stepTimer = 0.0f;
+			m_step = 3;
+		}
+		break;
+	case 3: {
+		const CharaCtrlSample *ctrl =
+			reinterpret_cast<const CharaCtrlSample *>(g_charaCtrlSampleStorage);
+		if (!ctrl->isHeld(0x10000u) &&
+		    (m_effectPhoto->m_activeFlag != 0 || ctrl->isTriggered(0x200u)) &&
+		    m_seq->m_flipAnim == NULL) {
+			wpCharaStopNarration();
+			sceShutterSoundPlay(0);
+			m_stepTimer = 0.0f;
+			m_step = 4;
+			g_slideSavedTick = g_slideFrameTick;
+			m_effectPhoto->m_model.m_initialized = 0;
+			m_effectInCam->m_model.m_initialized = 0;
+			m_effectOutCam->m_model.m_initialized = 0;
+		} else if (*m_camModePtr != 0) {
+			if (m_effectOutCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL)
+				setCameraMode(0);
+		} else if (m_effectInCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL) {
+			setCameraMode(1);
+		}
+		break;
+	}
+	case 4:
+		if (m_stepTimer > 2.0f)
+			m_seq->m_flagA = 2;
+		break;
+	default:
+		break;
+	}
+
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+	     it != m_targets.end(); ++it) {
+		(*it)->step(0.0f, 0);
+	}
+	return 0;
+}
+
+/* 0x81012854 */
+void CSlideStateTitle::updateTimer()
+{
+	if (m_step != 4)
+		g_slideSavedTick = g_slideFrameTick;
+
+	if (m_narrationState == 0) {
+		if (static_cast<int>(m_seq->m_flagC) >= 0 && m_step == 3) {
+			wpCharaPlayNarrationForce(17);
+			m_narrationState = 1;
+		}
+	} else if (m_narrationState == 1) {
+		if (static_cast<int>(m_seq->m_flagC) >= 0) {
 			if (wpCharaSndSysIsCurrentPlaying() == 0)
 				m_narrationState = 2;
 		} else {

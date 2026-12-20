@@ -101,6 +101,37 @@ public:
 	int m_narrationState;
 };
 
+/* vtable 0x81223d14 (0xC4 bytes) */
+class CSlideStateTitle : public CSlideStateBase {
+public:
+	CSlideStateTitle(CSlideSeq *seq, bool isAlt);
+	virtual ~CSlideStateTitle() {}
+	virtual void onEnter();
+	virtual void onPause();
+	virtual void render();
+	virtual void drawTimer(GxmCmdBuffer *cmd) {}
+	virtual int update();
+	virtual void updateTimer();
+
+	void setCameraMode(int mode);
+
+	CSlideSeq *m_seq;
+	uint8_t *m_stage;
+	uint8_t m_camState[0x7C];
+	int *m_camModePtr;
+	uint32_t m_reserved;
+	int m_savedDifficulty;
+	int m_stateFlag;
+	CSlideEffect *m_effectPhoto;
+	CSlideEffect *m_effectOutCam;
+	CSlideEffect *m_effectInCam;
+	int m_step;
+	float m_stepTimer;
+	std::vector<CSlideFlipTarget *> m_targets;
+	int m_narrationState;
+	bool m_isAlt;
+};
+
 struct CSlideFlipTarget {
 	virtual ~CSlideFlipTarget() {}
 	virtual void reserveSlot() = 0;
