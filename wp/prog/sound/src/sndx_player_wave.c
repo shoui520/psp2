@@ -23,8 +23,22 @@ extern unsigned long long sndxEngineVoiceGetSamples(void *engineVoice);
 extern int sndxStreamPeekChunk(void *streamBuf, void *info);
 extern int sndxStreamConsumeChunk(void *streamBuf, unsigned int bytes);
 extern int sndxStreamAdvancePos(void *streamBuf, unsigned int bytes);
-extern int sndxWaveSetupMemory(void *voice, unsigned int param,
-			       unsigned int gainA, unsigned int gainB);
+struct SndxWaveVoice;
+int sndxWaveSetupMemory(struct SndxWaveVoice *voice, unsigned int waveIndex,
+			unsigned int gainA, unsigned int gainB);
+extern const void *sndxResourceGetWave(const void *resource, unsigned int index);
+extern int sndxResourceFindSubData(const void *resource, const void *ptr);
+extern const void *sndxResourceGetBussFxSection(const void *resource);
+extern int sndxStreamAcquireHandle(int resHandle, unsigned int segOffset,
+				   unsigned int segSize, void **outStream);
+extern int sndxStreamConfigure(void *streamPtr, unsigned int align, unsigned int unitSize);
+extern int sndxStreamSetCrypto(void *streamPtr, unsigned int unused, uint64_t key,
+			       unsigned int paramA, unsigned int paramB);
+extern int sndxStreamPushFileSection(void *streamPtr, const char *path, uint64_t fileOff,
+				     unsigned int fileSize, unsigned char flag,
+				     unsigned int sampleOff, unsigned int sampleCount);
+extern int sndxStreamMarkReady(void *streamPtr);
+extern void sndxVoiceSetParam(void *voiceParams, int paramId, int value);
 extern int sndxStreamGetError(void *streamBuf);
 extern int sndxStreamIsClosing(void *streamBuf);
 extern int sndxStreamHasPool(void *streamBuf);
@@ -35,12 +49,11 @@ extern int sndxResourceGetRefCount(int handle);
 extern int sndxEngineVoiceStart(void *engineVoice, const void *startParam, unsigned int channels);
 extern int sndxWaveStartMemory(void *voice, const void *data);
 extern unsigned int sndxEngineVoiceGetStatus(void *engineVoice);
-extern void sndxEngineVoiceStop(void *engineVoice);
 extern int sndxStreamIsDone(void *streamBuf);
 extern void sndxStreamResetState(void *streamBuf);
 extern int sndxStreamHasPending(void *streamBuf);
-extern void sndxEngineVoiceTick(void *engineVoice, int flags);
-extern void sndxEngineVoiceNotify(void *engineVoice, unsigned int bit);
+extern float sndxEngineVoiceGetLevel(void *engineVoice);
+extern int sndxEngineVoiceEvent(void *engineVoice, int eventType);
 extern void sndxPlayerPostUpdate(void *voice, void *outState);
 extern int sndxPlayerNodeFree(void *voice);
 extern int sndxVoiceGetParam(const void *state, int id);
@@ -50,7 +63,9 @@ extern void sndxWaveTimerStart(void *timer);
 
 typedef struct SndxWaveInstanceRef {
 	unsigned int m_handle;
-	unsigned char m_stateBytes[0x274];
+	unsigned char m_stateBytes[0x1B8 - 4];
+	float m_startRatio;
+	unsigned char m_tailBytes[0x278 - 0x1BC];
 	void *m_streamBuf;
 } SndxWaveInstanceRef;
 
@@ -851,7 +866,7 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 		if (v->m_streamBuf != NULL)
 			stErr = sndxStreamGetError(v->m_streamBuf);
 		if ((status & 1u) != 0 && ((status & 0x100u) != 0 || stErr < 0)) {
-			sndxEngineVoiceStop(v->m_engineVoice);
+			sndxEngineVoiceRelease(v->m_engineVoice);
 			if (v->m_streamBuf != NULL) {
 				if (stErr < 0)
 					v->m_inst->m_lastErr = stErr;
@@ -869,8 +884,8 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 		}
 		if ((v->m_inst->m_flags & 8u) != 0) {
 			float prev = v->m_inst->m_elapsedSec;
-			sndxEngineVoiceTick(v->m_engineVoice, (int)(v->m_inst->m_flags & 8u));
-			v->m_inst->m_elapsedSec = (dt > prev) ? dt : prev;
+			float lvl = sndxEngineVoiceGetLevel(v->m_engineVoice);
+			v->m_inst->m_elapsedSec = (lvl > prev) ? lvl : prev;
 		}
 		if ((status & 0x100u) != 0 && v->m_parentState[2] == 0 &&
 		    (v->m_streamBuf == NULL || sndxStreamHasPending(v->m_streamBuf) == 0)) {
@@ -992,7 +1007,7 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 		v->m_pendingEvents = 0;
 		for (bit = 0; evBits != 0 && bit < 8u; bit++, evBits >>= 1) {
 			if ((evBits & 1u) != 0) {
-				sndxEngineVoiceNotify(v->m_engineVoice, bit);
+				sndxEngineVoiceEvent(v->m_engineVoice, (int)bit);
 				if (bit == 0 && v->m_streamBuf != NULL)
 					sndxWaveTimerStart(v->m_timer);
 			}
@@ -1007,6 +1022,288 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 		}
 	}
 
+	return 0;
+}
+
+typedef struct SxdWaveEntry {
+	uint32_t m_flags;               /* 0x00 */
+	uint8_t m_format;               /* 0x04 */
+	uint8_t m_channels;             /* 0x05 */
+	uint16_t m_headerPad;           /* 0x06 */
+	uint32_t m_sampleRate;          /* 0x08 */
+	uint16_t m_basePitch;           /* 0x0C */
+	uint16_t m_baseVolume;          /* 0x0E */
+	uint32_t m_codecParam;          /* 0x10 */
+	int32_t m_sampleCount;          /* 0x14 */
+	int32_t m_loopStart;            /* 0x18 */
+	int32_t m_loopEnd;              /* 0x1C */
+	uint32_t m_extraOffset;         /* 0x20 */
+	uint32_t m_streamOffset;        /* 0x24 */
+} SxdWaveEntry;
+
+typedef struct SxdWaveChunkHdr {
+	uint8_t m_type;                 /* 0x00 */
+	uint8_t m_count;                /* 0x01 */
+	int16_t m_nextDelta;            /* 0x02 */
+} SxdWaveChunkHdr;
+
+typedef struct SxdWaveBussFxInfo {
+	uint32_t m_mode;                /* 0x00 */
+	uint8_t m_fileRef[0x100];       /* 0x04..0x103 */
+	uint32_t m_reserved;            /* 0x104 */
+	uint64_t m_baseOffset;          /* 0x108 */
+} SxdWaveBussFxInfo;
+
+typedef struct SndxWaveSubEntry {
+	uint8_t m_a;
+	uint8_t m_b;
+	uint16_t m_c;
+	uint16_t m_d;
+	uint16_t m_e;
+} SndxWaveSubEntry;
+
+typedef struct SxdWaveEnvEntry {
+	uint8_t m_mode;
+	uint8_t m_param;
+	uint16_t m_attack;
+	uint16_t m_decay;
+	uint16_t m_release;
+} SxdWaveEnvEntry;
+
+typedef struct SxdWaveLfoEntry {
+	uint8_t m_index;
+	uint8_t m_target;
+	uint16_t m_depth;
+} SxdWaveLfoEntry;
+
+typedef struct SxdWaveFilterEntry {
+	uint16_t m_cutoff;
+	uint16_t m_resonance;
+} SxdWaveFilterEntry;
+
+typedef struct SxdWaveSubSrc {
+	uint8_t m_a;
+	uint8_t m_b;
+	uint16_t m_c;
+	uint16_t m_d;
+	uint16_t m_e;
+	uint32_t m_extra;
+} SxdWaveSubSrc;
+
+/* 0x81095502 */
+int sndxWaveSetupMemory(SndxWaveVoice *voice, unsigned int waveIndex,
+			unsigned int gainA, unsigned int gainB)
+{
+	const SndxWaveProcVoice *pv = (const SndxWaveProcVoice *)voice;
+	const void *res = pv->m_toneData;
+	const SxdWaveEntry *wave;
+	void *stream = NULL;
+	const uint32_t *cryptoPtr = NULL;
+	int err;
+	int32_t totalSamples;
+	int32_t sampleCount;
+	int32_t loopStart;
+	int32_t loopEnd;
+	uint32_t sampleRate;
+	void *voiceParams;
+
+	wave = (const SxdWaveEntry *)sndxResourceGetWave(res, waveIndex);
+	if (wave == NULL)
+		return sndxWaveLogError(-7, SNDX_PLAYER_WAVE_FILE, 313,
+					"Unknown waveform data (%d)\n", waveIndex);
+
+	voice->m_streamHandle = (int)waveIndex;
+	voice->m_sampleData = (void *)(uintptr_t)sndxResourceFindSubData(res, wave);
+	voice->m_waveFormat = wave->m_format;
+	voice->m_channels = wave->m_channels;
+	sampleRate = wave->m_sampleRate;
+	sampleCount = wave->m_sampleCount;
+	loopStart = wave->m_loopStart;
+	loopEnd = wave->m_loopEnd;
+	voiceParams = &voice->m_voiceState[0x0C]; /* offset 0x68 (word 26) */
+	totalSamples = 0;
+	if (voice->m_instance->m_handle == 0)
+		totalSamples = (int32_t)(voice->m_instance->m_startRatio * (float)sampleRate);
+	voice->m_loopStartPtr = (void *)(uintptr_t)totalSamples;
+	voice->m_loopEndPtr = (void *)(uintptr_t)sampleCount;
+	voice->m_loopStartSample = loopStart;
+	voice->m_loopEndSample = loopEnd;
+	if (sampleCount < totalSamples) {
+		voice->m_loopStartPtr = (void *)(uintptr_t)sampleCount;
+		totalSamples = sampleCount;
+	}
+	if (loopStart >= 0 && loopStart < loopEnd && loopEnd < totalSamples)
+		voice->m_loopStartPtr = (void *)(uintptr_t)loopEnd;
+	if (wave->m_codecParam != 0) {
+		voice->m_notifyType = 1u;
+		voice->m_notifyCount = 1u;
+		voice->m_notifyParams[0] = wave->m_codecParam;
+	}
+	voice->m_pitchA = (unsigned short)((gainB * wave->m_basePitch) >> 14);
+	voice->m_pitchB = (unsigned short)((gainA * sampleRate) / 48000u);
+	sndxVoiceSetParam(voiceParams, 7, (int)(int16_t)wave->m_baseVolume);
+
+	if ((wave->m_flags & 1u) != 0) {
+		const uint8_t *cur = (const uint8_t *)(wave + 1);
+		while (cur != NULL) {
+			const SxdWaveChunkHdr *hdr = (const SxdWaveChunkHdr *)cur;
+			unsigned int i;
+			switch (hdr->m_type) {
+			case 0: {
+				unsigned int cnt = hdr->m_count < 16u ? hdr->m_count : 16u;
+				const SxdWaveSubSrc *src = (const SxdWaveSubSrc *)(hdr + 1);
+				SndxWaveSubEntry *dst = (SndxWaveSubEntry *)voice->m_streamContext;
+				for (i = 0; i < cnt; ++i) {
+					dst[i].m_a = src[i].m_a;
+					dst[i].m_b = src[i].m_b;
+					dst[i].m_c = src[i].m_c;
+					dst[i].m_d = src[i].m_d;
+					dst[i].m_e = src[i].m_e;
+				}
+				voice->m_tailPtrs[0] = (void *)(uintptr_t)cnt;
+				break;
+			}
+			case 1: {
+				unsigned int cnt = hdr->m_count < 4u ? hdr->m_count : 4u;
+				const uint32_t *src = (const uint32_t *)(hdr + 1);
+				voice->m_notifyType = 2u;
+				voice->m_notifyCount = (unsigned char)cnt;
+				for (i = 0; i < cnt; ++i)
+					voice->m_notifyParams[i] = src[i];
+				break;
+			}
+			case 2: {
+				unsigned int cnt = hdr->m_count < 4u ? hdr->m_count : 4u;
+				const SxdWaveEnvEntry *entries = (const SxdWaveEnvEntry *)(hdr + 1);
+				for (i = 0; i < cnt; ++i) {
+					sndxVoiceSetParam(voiceParams, (int)i + 17, entries[i].m_mode);
+					sndxVoiceSetParam(voiceParams, (int)i + 21, entries[i].m_param);
+					sndxVoiceSetParam(voiceParams, (int)i + 25, entries[i].m_attack);
+					sndxVoiceSetParam(voiceParams, (int)i + 29, entries[i].m_decay);
+					sndxVoiceSetParam(voiceParams, (int)i + 33, entries[i].m_release);
+				}
+				break;
+			}
+			case 3: {
+				const SxdWaveLfoEntry *entries = (const SxdWaveLfoEntry *)(hdr + 1);
+				for (i = 0; i < hdr->m_count; ++i) {
+					unsigned int idx = entries[i].m_index;
+					if (idx < 4u) {
+						sndxVoiceSetParam(voiceParams, (int)idx + 37, entries[i].m_target);
+						sndxVoiceSetParam(voiceParams, (int)idx + 41, entries[i].m_depth);
+					}
+				}
+				break;
+			}
+			case 5: {
+				const SxdWaveFilterEntry *filt = (const SxdWaveFilterEntry *)(hdr + 1);
+				sndxVoiceSetParam(voiceParams, 11, filt->m_cutoff);
+				sndxVoiceSetParam(voiceParams, 12, filt->m_resonance);
+				break;
+			}
+			case 6: {
+				const uint8_t *codec = (const uint8_t *)(hdr + 1);
+				voice->m_codecIndex = (signed char)codec[0];
+				voice->m_codecFlags[0] = codec[1];
+				voice->m_codecFlags[1] = codec[2];
+				voice->m_codecFlags[2] = codec[3];
+				break;
+			}
+			case 7:
+				sndxVoiceSetParam(voiceParams, 0, ((const uint8_t *)(hdr + 1))[0]);
+				break;
+			case 0xA: {
+				unsigned int cnt = hdr->m_count < 2u ? hdr->m_count : 2u;
+				const uint32_t *src = (const uint32_t *)(hdr + 1);
+				for (i = 0; i < cnt; ++i)
+					voice->m_configData[i] = src[i];
+				break;
+			}
+			case 0xB: {
+				const uint32_t *src = (const uint32_t *)(hdr + 1);
+				cryptoPtr = (src[1] != 0) ? src : NULL;
+				break;
+			}
+			default:
+				break;
+			}
+			if (hdr->m_nextDelta != 0)
+				cur = cur + hdr->m_nextDelta + 2;
+			else
+				cur = NULL;
+		}
+	}
+
+	err = sndxWaveSetupStream(voice);
+	if (err < 0)
+		return err;
+
+	if ((wave->m_flags & 2u) != 0) {
+		const SxdWaveBussFxInfo *bsfx =
+			(const SxdWaveBussFxInfo *)sndxResourceGetBussFxSection(res);
+		uint64_t baseOff;
+		const char *path;
+		unsigned int startSample;
+		unsigned int blockAlign;
+		unsigned int frameAlign;
+		if (bsfx == NULL || bsfx->m_mode != 2u)
+			return sndxWaveLogError(-14, SNDX_PLAYER_WAVE_FILE, 542,
+						"Unattached stream file (%d)\n", waveIndex);
+		if (sndxStreamAcquireHandle((int)(uintptr_t)pv->m_resource, 0, 0, &stream) < 0)
+			return sndxWaveLogError(-4, SNDX_PLAYER_WAVE_FILE, 554,
+						"Couldn't allocate stream (%d)\n", waveIndex);
+		blockAlign = voice->m_blockAlign;
+		frameAlign = voice->m_frameAlign;
+		sndxStreamConfigure(stream, 16u, blockAlign);
+		baseOff = bsfx->m_baseOffset + (uint64_t)wave->m_streamOffset;
+		path = (const char *)bsfx->m_fileRef;
+		if (cryptoPtr != NULL)
+			sndxStreamSetCrypto(stream, 0,
+					    (uint64_t)cryptoPtr[0] | ((uint64_t)cryptoPtr[1] << 32),
+					    cryptoPtr[2], cryptoPtr[3]);
+		startSample = (unsigned int)(uintptr_t)voice->m_loopStartPtr +
+			      voice->m_frameSamplesB;
+		if (voice->m_loopStartSample < 0 ||
+		    voice->m_loopStartSample >= voice->m_loopEndSample) {
+			unsigned int len = (unsigned int)(uintptr_t)voice->m_loopEndPtr -
+					   (unsigned int)(uintptr_t)voice->m_loopStartPtr;
+			unsigned int firstBlock = (startSample - voice->m_frameSamplesA) / frameAlign;
+			unsigned int endBlock = (startSample + len + frameAlign - 1u) / frameAlign;
+			sndxStreamPushFileSection(stream, path,
+						  baseOff + (uint64_t)(firstBlock * blockAlign),
+						  blockAlign * endBlock - firstBlock * blockAlign,
+						  1u,
+						  startSample - firstBlock * frameAlign,
+						  len);
+		} else {
+			unsigned int len1 = (unsigned int)voice->m_loopEndSample -
+					    (unsigned int)(uintptr_t)voice->m_loopStartPtr;
+			unsigned int firstBlock = (startSample - voice->m_frameSamplesA) / frameAlign;
+			unsigned int endBlock = (startSample + len1 + frameAlign - 1u) / frameAlign;
+			unsigned int loopStartAdj = (unsigned int)voice->m_loopStartSample +
+						    voice->m_frameSamplesB;
+			unsigned int len2 = (unsigned int)voice->m_loopEndSample -
+					    (unsigned int)voice->m_loopStartSample;
+			unsigned int loopFirstBlock =
+				(loopStartAdj - voice->m_frameSamplesA) / frameAlign;
+			unsigned int loopEndBlock =
+				(loopStartAdj + len2 + frameAlign - 1u) / frameAlign;
+			sndxStreamPushFileSection(stream, path,
+						  baseOff + (uint64_t)(firstBlock * blockAlign),
+						  blockAlign * endBlock - firstBlock * blockAlign,
+						  1u,
+						  startSample - firstBlock * frameAlign,
+						  len1);
+			sndxStreamPushFileSection(stream, path,
+						  baseOff + (uint64_t)(loopFirstBlock * blockAlign),
+						  blockAlign * loopEndBlock - loopFirstBlock * blockAlign,
+						  0u,
+						  loopStartAdj - loopFirstBlock * frameAlign,
+						  len2);
+		}
+		sndxStreamMarkReady(stream);
+		voice->m_streamBuf = stream;
+	}
 	return 0;
 }
 
