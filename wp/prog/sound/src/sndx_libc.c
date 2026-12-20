@@ -579,3 +579,48 @@ unsigned int sndxSnprintfCat(char *dst, unsigned int dstSize, const char *fmt, .
 	va_end(args);
 	return curLen + written;
 }
+
+static int sndxContainsChar(const char *set, char ch)
+{
+	while (*set != '\0') {
+		if (*set == ch)
+			return 1;
+		set++;
+	}
+	return 0;
+}
+
+const char *sndxParseToken(const char *src, char *dst, unsigned int size,
+			   const char *delims, const char *trim)
+{
+	char *out = dst;
+	const char *delimSet = (delims != NULL) ? delims : ",";
+	const char *trimSet = (trim != NULL) ? trim : " \t";
+
+	while (*src != '\0' && sndxContainsChar(trimSet, *src) != 0)
+		src++;
+
+	if (dst != NULL) {
+		while (*src != '\0' && sndxContainsChar(delimSet, *src) == 0 && size >= 2u) {
+			*out++ = *src++;
+			size--;
+		}
+	}
+
+	while (*src != '\0' && sndxContainsChar(delimSet, *src) == 0)
+		src++;
+
+	if (out != NULL) {
+		while (out != dst && sndxContainsChar(trimSet, out[-1]) != 0)
+			out--;
+		*out = '\0';
+	}
+
+	if (*src != '\0' && sndxContainsChar(delimSet, *src) != 0)
+		src++;
+
+	while (*src != '\0' && sndxContainsChar(trimSet, *src) != 0)
+		src++;
+
+	return src;
+}

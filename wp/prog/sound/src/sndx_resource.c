@@ -25,7 +25,8 @@ extern int sndxResourceValidateHeader(const void *data);
 extern int sndxResourceParseSections(SndxResource *res, const void *data);
 extern int sndxResourceRegisterActive(SndxResource *res);
 extern unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount);
-extern int sndxResourceLookupTone(SndxResource *res, const char *name, int *outIndex);
+extern void *sndxResourceGetRequest(const void *target, unsigned int index);
+extern void *sndxResourceLookupTone(const void *target, const char *name, int *outIndex);
 
 SndxResourceManager *g_sndxResourceMgr = NULL;
 
@@ -905,6 +906,304 @@ static void sndxResourceListSpinUnlock(void)
 	} while (got != 1u);
 }
 
+typedef struct SxdNameEntry {
+	int32_t m_nameOff;
+	uint32_t m_hash;
+	int32_t m_index;
+} SxdNameEntry;
+
+typedef struct SxdResourceSectionTable {
+	uint8_t m_aliasHeader[0x10];  /* 0xB0 */
+	const uint8_t *m_base;        /* 0xC0 */
+	uint32_t m_size;              /* 0xC4 */
+	const void *m_toneA;          /* 0xC8 */
+	const void *m_toneB;          /* 0xCC */
+	const SxdNameEntry *m_names;  /* 0xD0 */
+	uint32_t m_nameCount;         /* 0xD4 */
+	const int32_t *m_reqs;        /* 0xD8 */
+	uint32_t m_reqCount;          /* 0xDC */
+	const void *m_waves;          /* 0xE0 */
+	uint32_t m_waveCount;         /* 0xE4 */
+	const void *m_seqs;           /* 0xE8 */
+	uint32_t m_seqCount;          /* 0xEC */
+	const void *m_bsfx;           /* 0xF0 */
+} SxdResourceSectionTable;
+
+typedef struct SxdChunkHeader {
+	uint32_t m_magic;
+	uint32_t m_size;
+} SxdChunkHeader;
+
+typedef struct SxdSectionHeader {
+	uint32_t m_version;
+	uint32_t m_count;
+} SxdSectionHeader;
+
+static const SxdSectionHeader *sndxFindSxdChunk(const uint8_t *data, uint32_t magic)
+{
+	const SxdFileHeader *hdr = (const SxdFileHeader *)data;
+	uint32_t off = 0x60u;
+
+	while (off < hdr->m_fileSize) {
+		const SxdChunkHeader *chunk = (const SxdChunkHeader *)(data + off);
+		if (chunk->m_magic == magic)
+			return (const SxdSectionHeader *)(chunk + 1);
+		off += sizeof(SxdChunkHeader) + chunk->m_size;
+	}
+	return NULL;
+}
+
+int sndxResourceValidateHeader(const void *data)
+{
+	int err;
+
+	if (data == NULL) {
+		err = -7;
+	} else if (((uintptr_t)data & 0xFu) != 0) {
+		err = -10;
+	} else if (*(const uint32_t *)data == 0x46445853u) {
+		return 0;
+	} else {
+		err = -8;
+	}
+
+	if (err <= -10)
+		return sndxResourceLogLocal(-10,
+					    "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+					    237, "System need %d[byte] alinged (%p)\n", 16, data);
+	if (err == -8)
+		return sndxResourceLogLocal(-8,
+					    "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+					    235, "Unknown format (%p)\n", data);
+	return sndxResourceLogLocal(err, "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+				    239, "Invalid resource paramter (%p)\n", data);
+}
+
+int sndxResourceParseSections(SndxResource *res, const void *data)
+{
+	const uint8_t *base = (const uint8_t *)data;
+	const SxdFileHeader *hdr = (const SxdFileHeader *)base;
+	SxdResourceSectionTable *tbl = (SxdResourceSectionTable *)&res->m_aliasNode;
+	const SxdSectionHeader *sec;
+
+	tbl->m_base = base;
+	tbl->m_size = hdr->m_fileSize;
+
+	sec = sndxFindSxdChunk(base, 0x454E4F54u);
+	if (sec != NULL) {
+		const uint8_t *payload = (const uint8_t *)(sec + 1);
+		tbl->m_toneA = (sec->m_count >= 1u) ? payload : NULL;
+		tbl->m_toneB = (sec->m_count >= 2u) ? (payload + 16) : NULL;
+	} else {
+		tbl->m_toneA = NULL;
+		tbl->m_toneB = NULL;
+	}
+
+	sec = sndxFindSxdChunk(base, 0x454D414Eu);
+	if (sec != NULL) {
+		tbl->m_names = (const SxdNameEntry *)(sec + 1);
+		tbl->m_nameCount = sec->m_count;
+	} else {
+		tbl->m_names = NULL;
+		tbl->m_nameCount = 0;
+	}
+
+	sec = sndxFindSxdChunk(base, 0x44514552u);
+	if (sec != NULL) {
+		tbl->m_reqs = (const int32_t *)(sec + 1);
+		tbl->m_reqCount = sec->m_count;
+	} else {
+		tbl->m_reqs = NULL;
+		tbl->m_reqCount = 0;
+	}
+
+	sec = sndxFindSxdChunk(base, 0x44514553u);
+	if (sec != NULL) {
+		tbl->m_seqs = sec + 1;
+		tbl->m_seqCount = sec->m_count;
+	} else {
+		tbl->m_seqs = NULL;
+		tbl->m_seqCount = 0;
+	}
+
+	sec = sndxFindSxdChunk(base, 0x45564157u);
+	if (sec != NULL) {
+		tbl->m_waves = sec + 1;
+		tbl->m_waveCount = sec->m_count;
+	} else {
+		tbl->m_waves = NULL;
+		tbl->m_waveCount = 0;
+	}
+
+	tbl->m_bsfx = sndxFindSxdChunk(base, 0x58465342u);
+	return 0;
+}
+
+int sndxResourceRegisterActive(SndxResource *res)
+{
+	SndxResource *rebind = NULL;
+	SndxResourceManager *mgr;
+	SndxResourceNode *node = &res->m_listNode;
+
+	sndxResourceListSpinLock();
+	mgr = g_sndxResourceMgr;
+	if ((res->m_flags & 6u) != 0) {
+		unsigned int *cntPtr = (unsigned int *)&mgr->m_namedCount;
+		int cur;
+		unsigned int got;
+		do {
+			cur = mgr->m_namedCount;
+			do {
+				got = __ldrex(cntPtr);
+			} while (got == (unsigned int)cur && __strex(cur + 1, cntPtr) != 0);
+		} while (got != (unsigned int)cur);
+	}
+
+	if ((res->m_flags & 6u) != 0) {
+		SndxResource *it = mgr->m_usedList.m_owner;
+		while (it != NULL) {
+			if ((it->m_flags & 6u) == 0 && sndxStrCmp(it->m_name, res->m_name) == 0) {
+				if (it->m_aliasTarget != (SndxResource *)&it->m_aliasNode) {
+					SndxResourceAliasNode *oldNode =
+						(SndxResourceAliasNode *)it->m_aliasTarget;
+					oldNode->m_tail = (SndxResource *)oldNode->m_head;
+				}
+				it->m_aliasTarget = (SndxResource *)&res->m_aliasNode;
+				res->m_aliasNode.m_tail = it;
+				rebind = it;
+				break;
+			}
+			it = it->m_listNode.m_prev->m_owner;
+		}
+	} else if (mgr->m_namedCount > 0) {
+		SndxResource *it = mgr->m_usedList.m_owner;
+		SndxResource *best = NULL;
+		while (it != NULL) {
+			int match = 0;
+			if ((it->m_flags & 2u) != 0 && sndxStrCmp(it->m_name, res->m_name) == 0)
+				match = 1;
+			else if ((it->m_flags & 4u) != 0 &&
+				 sndxMemCmp(it->m_digest, res->m_digest, 16u) == 0)
+				match = 1;
+			if (match != 0 && (best == NULL || best->m_handle < it->m_handle))
+				best = it;
+			it = it->m_listNode.m_prev->m_owner;
+		}
+		if (best != NULL) {
+			res->m_aliasTarget = (SndxResource *)&best->m_aliasNode;
+			best->m_aliasNode.m_tail = res;
+		}
+	}
+
+	if (node->m_next != node) {
+		node->m_next->m_prev = node->m_prev;
+		node->m_prev->m_next = node->m_next;
+	}
+	node->m_next = mgr->m_usedList.m_next;
+	node->m_prev = &mgr->m_usedList;
+	mgr->m_usedList.m_next->m_prev = node;
+	mgr->m_usedList.m_next = node;
+	sndxResourceListSpinUnlock();
+
+	if (rebind != NULL)
+		sndxSystemRebindAlias(rebind->m_handle);
+	return 0;
+}
+
+unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount)
+{
+	int ret = sndxEnterApi();
+	if (ret != 0)
+		return (unsigned int)ret;
+
+	{
+		unsigned int cap = g_sndxResourceMgr->m_poolCount;
+		SndxResource *poolList[cap];
+		unsigned int count = sndxResourceEnumActive(poolList, cap, 1);
+		unsigned int i;
+		for (i = 0; i < count; i++) {
+			if (outHandles != NULL && i < maxCount)
+				outHandles[i] = poolList[i]->m_handle;
+		}
+		if (sndxLeaveApi() != 0)
+			return (unsigned int)-3;
+		return count;
+	}
+}
+
+void *sndxResourceGetRequest(const void *target, unsigned int index)
+{
+	const SxdResourceSectionTable *tbl = (const SxdResourceSectionTable *)target;
+	int32_t relOff;
+
+	if (tbl == NULL)
+		return NULL;
+	if (index >= tbl->m_reqCount)
+		return NULL;
+	relOff = tbl->m_reqs[index];
+	if (relOff == 0)
+		return NULL;
+	return (void *)((const uint8_t *)&tbl->m_reqs[index] + relOff);
+}
+
+void *sndxResourceLookupTone(const void *target, const char *name, int *outIndex)
+{
+	const SxdResourceSectionTable *tbl = (const SxdResourceSectionTable *)target;
+	const char *p;
+	unsigned int hash = 0;
+	int lo;
+	int hi;
+
+	if (outIndex != NULL)
+		*outIndex = -1;
+	if (tbl == NULL)
+		return NULL;
+	p = name;
+	while (*p != '\0') {
+		hash = (unsigned int)(int)*p + hash * 131u;
+		p++;
+	}
+
+	lo = 0;
+	hi = (int)tbl->m_nameCount - 1;
+	while (lo <= hi) {
+		int mid = (lo + hi) >> 1;
+		const SxdNameEntry *entry = &tbl->m_names[mid];
+		if (hash < entry->m_hash) {
+			hi = mid - 1;
+		} else if (hash > entry->m_hash) {
+			lo = mid + 1;
+		} else {
+			while (entry != tbl->m_names && (entry - 1)->m_hash == hash)
+				entry--;
+			while (entry->m_hash == hash) {
+				const char *entryName =
+					(entry->m_nameOff != 0)
+						? ((const char *)entry + entry->m_nameOff)
+						: NULL;
+				if (sndxStrCmp(entryName, name) == 0) {
+					int idx = entry->m_index;
+					int32_t relOff;
+					if (outIndex != NULL)
+						*outIndex = idx;
+					relOff = tbl->m_reqs[idx];
+					return (relOff != 0)
+						       ? (void *)((const uint8_t *)&tbl->m_reqs[idx] +
+								  relOff)
+						       : NULL;
+				}
+				entry++;
+			}
+			sndxResourceLogLocal(-12,
+					     "c:/projects/sndx_systems/source/sndx/sndx_resource.c",
+					     1189, "Resource name info. has broken (%s,%X)\n", name,
+					     hash);
+			return NULL;
+		}
+	}
+	return NULL;
+}
+
 int sndxResourceRegisterInternal(void *data, const char *name, unsigned long long size,
 				 unsigned int flags)
 {
@@ -1102,7 +1401,7 @@ int sndxResourceFindToneByName(int resourceHandle, const char *name, int *outHan
 		if (ret >= 0) {
 			int toneIndex = 0;
 			sndxResourceLock(res);
-			if (sndxResourceLookupTone(res, name, &toneIndex) != 0) {
+			if (sndxResourceLookupTone(res->m_aliasTarget, name, &toneIndex) != NULL) {
 				ret = toneIndex;
 				if (outHandle != NULL)
 					*outHandle = resourceHandle;
