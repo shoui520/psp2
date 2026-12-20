@@ -11992,6 +11992,26 @@ namespace cv {
 		double normalized[7];
 		Moments();
 	};
+	struct Point2i {
+		int x, y;
+		Point2i() : x(0), y(0) {}
+		Point2i(int px, int py) : x(px), y(py) {}
+	};
+	template <typename T> struct Point_ {
+		T x, y;
+		Point_() : x(0), y(0) {}
+		Point_(T px, T py) : x(px), y(py) {}
+	};
+	template <typename T, int cn> struct Vec {
+		T val[cn];
+	};
+	template <typename T> struct Scalar_ {
+		T val[4];
+		Scalar_(T ch0, T ch1 = 0, T ch2 = 0, T ch3 = 0)
+		{
+			val[0] = ch0; val[1] = ch1; val[2] = ch2; val[3] = ch3;
+		}
+	};
 	struct Mat {
 		uint32_t flags;
 		int rows, cols;
@@ -12002,7 +12022,15 @@ namespace cv {
 		Mat(const Mat &m, const Range &rowRange, const Range &colRange);
 		void create(int rows, int cols, int type);
 		void copyTo(Mat &m) const;
+		Mat reshape(int cn, int rows = 0) const;
+		void convertTo(Mat &m, int rtype, double alpha = 1.0, double beta = 0.0) const;
 	};
+	void drawContours(Mat &image,
+			  const std::vector<std::vector<Point_<int> > > &contours,
+			  int contourIdx, const Scalar_<double> &color,
+			  int thickness, int lineType,
+			  const std::vector<Vec<int, 4> > &hierarchy,
+			  int maxLevel, Point_<int> offset);
 	void cvtColor(const Mat &src, Mat &dst, int code, int dstCn);
 	double contourArea(const Mat &contour, bool oriented);
 	double arcLength(const Mat &curve, bool closed);
@@ -12092,8 +12120,8 @@ int wpHelloFaceImageDecode(uint8_t *dstBuf, int dstSize,
 int wpHelloFaceImageConvert(uint32_t *dst, const uint8_t *src,
 			    int width, int height, unsigned int format);
 }
-extern void wpCvDrawContourMask(void *maskMat, const void *contour);
-extern void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData);
+void wpCvDrawContourMask(void *maskMat, const void *contour) __attribute__((noinline));
+void wpCvContourFromVec(void *outMat, const void *contourVec, int copyData) __attribute__((noinline));
 int wpHelloFaceMatchTemplate(void *classifier, const void *maskMat, int flag);
 
 struct WpHelloFaceLut {
@@ -12983,6 +13011,55 @@ int wpHelloFaceClassifyPart(void *contour, int flag, float *outBounds)
 	outBounds[3] = bh * 1.2f;
 	outBounds[4] = 0.0f;
 	return res;
+}
+
+/* 0x81150868 */
+__attribute__((noinline))
+void wpCvContourFromVec(void *outMatPtr, const void *contourVecPtr, int copyData)
+{
+	(void)copyData;
+	WpGuiCvMatFull *dst = static_cast<WpGuiCvMatFull *>(outMatPtr);
+	const WpGuiCvMatFull *src = static_cast<const WpGuiCvMatFull *>(contourVecPtr);
+	if ((src->m_flags & 0x1FFu) == 0xCu) {
+		wpHelloFaceMatAssign(dst, src);
+	} else if ((src->m_flags & 7u) == 4u) {
+		cv::Mat reshaped = reinterpret_cast<const cv::Mat *>(src)->reshape(2, 0);
+		wpCvContourFromVec(dst, &reshaped, 1);
+		wpGuiCvMatRelease(reinterpret_cast<WpGuiCvMatFull *>(&reshaped));
+	} else {
+		reinterpret_cast<const cv::Mat *>(src)->convertTo(
+			*reinterpret_cast<cv::Mat *>(dst), 12, 1.0, 0.0);
+	}
+}
+
+/* 0x81075442 */
+__attribute__((noinline))
+void wpCvDrawContourMask(void *maskMatPtr, const void *contourPtr)
+{
+	WpGuiCvMatFull *mask = static_cast<WpGuiCvMatFull *>(maskMatPtr);
+	const WpGuiCvMatFull *contour = static_cast<const WpGuiCvMatFull *>(contourPtr);
+	cv::Rect_<int> rect = cv::boundingRect(*reinterpret_cast<const cv::Mat *>(contour));
+	float scaleX = static_cast<float>(mask->m_cols) / static_cast<float>(rect.width);
+	float scaleY = static_cast<float>(mask->m_rows) / static_cast<float>(rect.height);
+
+	std::vector<cv::Point_<int> > scaledPts(static_cast<size_t>(contour->m_rows));
+	for (int i = 0; i < contour->m_rows; ++i) {
+		const int *pt = reinterpret_cast<const int *>(contour->m_data + contour->m_step * i);
+		float px = static_cast<float>(pt[0] - rect.x) * scaleX;
+		float py = static_cast<float>(pt[1] - rect.y) * scaleY;
+		scaledPts[static_cast<size_t>(i)].x = static_cast<int>(px + ((px >= 0.0f) ? 0.5f : -0.5f));
+		scaledPts[static_cast<size_t>(i)].y = static_cast<int>(py + ((py >= 0.0f) ? 0.5f : -0.5f));
+	}
+
+	if (mask->m_data != NULL && mask->m_rows > 0)
+		memset(mask->m_data, 0, static_cast<size_t>(mask->m_step) * static_cast<size_t>(mask->m_rows));
+
+	std::vector<std::vector<cv::Point_<int> > > contours(1);
+	contours[0] = scaledPts;
+	std::vector<cv::Vec<int, 4> > hierarchy;
+	cv::drawContours(*reinterpret_cast<cv::Mat *>(mask),
+			 contours, 0, cv::Scalar_<double>(255.0), -1, 8,
+			 hierarchy, 0x7FFFFFFF, cv::Point_<int>(0, 0));
 }
 
 /* 0x81079f82 */
