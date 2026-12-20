@@ -1158,9 +1158,9 @@ struct WpGuiOverlaySlot {
 };
 
 extern WpGuiOverlaySlot g_guiOverlaySlots[6];
-extern void wpGuiOverlaySetActive(void *overlay, int active);
-extern uint32_t wpGuiOverlayDetachSlot(void *overlay, int index, uint8_t *name);
-extern void wpGuiOverlayDestroy(void *overlay);
+void wpGuiOverlaySetActive(void *overlay, int active);
+uint32_t wpGuiOverlayDetachSlot(void *overlay, int index, uint8_t *name);
+void wpGuiOverlayDestroy(void *overlay);
 void wpGuiTextWindowDestroy(void *win);
 void wpGuiFinderOverlayDestroy(void *overlay);
 int wpGuiRenderLayerSetTarget(WpGuiAllocatorBase *layer, void *target);
@@ -1327,10 +1327,10 @@ extern void wpGuiSurfaceHolderSetup(void *holder, void *bufA, void *bufB,
 				    int w, int h, int pitch,
 				    int a, int b, int c, int d, int e, int f);
 void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
-extern void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
-extern void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
+void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer);
+void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer);
 extern void *wpGuiOverlayInit(void *mem, void *talkScriptMap);
-extern void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
+void wpGuiOverlayAttachSlot(void *overlay, int index, void *handle, uint8_t *name);
 int wpGuiMeshAAttach(WpGuiAllocatorBase *mesh, void *surfacePtr);
 
 struct WpGuiSurfaceHolderBase {
@@ -1439,10 +1439,10 @@ __attribute__((noinline)) void wpGuiInitWidgets(WpGuiApp *app)
 	shutter->setOpen(1u);
 }
 
-extern WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
+WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
 extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b) __attribute__((noinline));
 extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h) __attribute__((noinline));
-extern void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
+void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
 struct WpGuiTouchNode {
 	uint32_t m_id;
 	uint8_t m_data[0x20];
@@ -2428,7 +2428,7 @@ extern void wpGuiAppUpdateIntro(WpGuiApp *app);
 extern void wpGuiOverlayResetIdle(void *overlay) __attribute__((noinline));
 extern void wpGuiAppStartRetry(WpGuiApp *app) __attribute__((noinline));
 extern void wpGuiOverlayTriggerAction(void *overlay, int action);
-extern void wpGuiOverlayTick(void *overlay);
+void wpGuiOverlayTick(void *overlay);
 extern void wpGuiShutterTick(WpGuiShutterButton *button);
 extern void wpGuiFaceDetectorBegin(void *detector);
 extern int wpGuiFaceDetectorIsBusy(void *detector);
@@ -3688,4 +3688,196 @@ void wpGuiTextWindowDestroy(void *winPtr)
 	for (int i = 4; i >= 0; --i)
 		win->m_anims[i].~WpGuiAnim();
 	win->m_panel.~WpGuiPanel();
+}
+
+/* 0x81073cdc */
+void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer)
+{
+	WpGuiFinderOverlayFields *overlay = static_cast<WpGuiFinderOverlayFields *>(mem);
+	new (&overlay->m_panel) WpGuiPanel();
+	new (&overlay->m_anim) WpGuiAnim();
+	overlay->m_panel.load("GUI/Shutter/GUI_Shutter01", layer, 0);
+	overlay->m_anim.load("GUI/Shutter/GUI_Shutter01", &overlay->m_panel);
+	g_guiFinderOverlayPtr = overlay;
+	return overlay;
+}
+
+struct WpGuiCanvasAnimPlayerFields {
+	uint8_t m_head[0x1C];
+	int m_playMode;
+};
+
+/* 0x81074388 */
+void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer)
+{
+	WpGuiCanvasViewFields *view = static_cast<WpGuiCanvasViewFields *>(mem);
+	new (&view->m_panel) WpGuiPanel();
+	new (&view->m_anim) WpGuiAnim();
+	view->m_panel.load("Wipe/WhiteFader", layer, 0);
+	view->m_anim.load("Wipe/WhiteFader", &view->m_panel);
+	WpGuiFinderNodeState *node =
+		reinterpret_cast<WpGuiFinderNodeState *>(view->m_panel.m_node);
+	node->m_visible = 1;
+	if (view->m_anim.m_player != NULL) {
+		int frame = wpGuiAnimFindFrame(
+			static_cast<WpGuiNode *>(
+				reinterpret_cast<WpGuiBgAnimNode *>(view->m_anim.m_resource)->m_animData),
+			"IN_1");
+		wpGuiAnimSetFrame(view->m_anim.m_player, frame);
+		if (view->m_anim.m_player != NULL)
+			reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(view->m_anim.m_player)
+				->m_playMode = 2;
+	}
+	return view;
+}
+
+struct WpGuiPanelHelper {
+	std::vector<WpGuiGestureBase *, WpGuiAllocator<WpGuiGestureBase *> > m_items;
+
+	WpGuiPanelHelper() : m_items() {}
+	virtual ~WpGuiPanelHelper() {}
+	virtual void dispatchTouch(int unused, const WpGuiTouchEvent *ev)
+	{
+		for (size_t i = 0; i < m_items.size(); ++i) {
+			WpGuiGestureBase *child = m_items[i];
+			if (child->isEnabled() != 0)
+				child->updatePosFromEvent(unused, ev);
+		}
+	}
+	virtual void dispatchGesture(int unused, const WpGuiFlickEvent *ev)
+	{
+		for (size_t i = 0; i < m_items.size(); ++i) {
+			WpGuiGestureBase *child = m_items[i];
+			if (child->isEnabled() != 0)
+				child->onGesture(unused, ev);
+		}
+	}
+	virtual void update()
+	{
+		for (size_t i = 0; i < m_items.size(); ++i)
+			m_items[i]->update();
+	}
+};
+
+/* 0x8106b874 */
+WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem)
+{
+	return reinterpret_cast<WpGuiAllocatorBase *>(new (mem) WpGuiPanelHelper());
+}
+
+/* 0x8106b920 */
+void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helperPtr, void *consoleBase)
+{
+	WpGuiPanelHelper *helper = reinterpret_cast<WpGuiPanelHelper *>(helperPtr);
+	helper->m_items.push_back(static_cast<WpGuiGestureBase *>(consoleBase));
+}
+
+struct WpGuiOverlaySlotEntry {
+	void *m_owner;
+	void *m_handle;
+	void *m_name;
+	uint32_t m_flags;
+};
+
+struct WpGuiOverlayInnerHead {
+	int m_defaultSlot;
+};
+
+struct WpGuiOverlayFields {
+	int m_state;
+	void *m_talkScript;
+	int m_busy;
+	int m_timer;
+	uint32_t m_pendingEvent;
+	WpGuiShortString m_text;
+	uint32_t m_textTail;
+	uint32_t m_curLine;
+	int m_curSlot;
+	uint32_t m_cursorState[2];
+	void *m_subA;
+	WpGuiOverlayInnerHead *m_inner;
+	WpGuiOverlaySlotEntry m_slots[6];
+	uint8_t m_pendingReset;
+};
+
+extern void wpGuiOverlayInnerSetActive(void *inner, int active);
+extern uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
+extern void wpGuiOverlayInnerAttachSlot(void *inner, int slot, void *handle, uint8_t *name, int flag);
+extern void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
+extern void wpGuiOverlaySubDestroy(void *subA);
+extern void wpGuiOverlayInnerDestroy(void *inner);
+extern void wpGuiOverlayInnerTick(void *inner);
+extern void wpGuiOverlayStepState(void *overlay);
+extern void wpGuiOverlayInnerFinish(void *inner);
+
+/* 0x8106f2fc */
+void wpGuiOverlaySetActive(void *overlayPtr, int active)
+{
+	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
+	wpGuiOverlayInnerSetActive(overlay->m_inner, active);
+}
+
+/* 0x8106f6b6 */
+uint32_t wpGuiOverlayDetachSlot(void *overlayPtr, int index, uint8_t *name)
+{
+	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
+	WpGuiOverlayInnerHead *inner = overlay->m_inner;
+	int slot = (index < 0) ? inner->m_defaultSlot : index;
+	return wpGuiOverlayInnerDetachSlot(inner, slot, name);
+}
+
+/* 0x8106f67e */
+void wpGuiOverlayAttachSlot(void *overlayPtr, int index, void *handle, uint8_t *name)
+{
+	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
+	WpGuiOverlayInnerHead *inner = overlay->m_inner;
+	int slot = (index < 0) ? inner->m_defaultSlot : index;
+	wpGuiOverlayInnerAttachSlot(inner, slot, handle, name, 0);
+	wpGuiOverlayApplySlotName(overlay, slot, name);
+	overlay->m_slots[slot].m_owner = NULL;
+}
+
+/* 0x8106f288 */
+void wpGuiOverlayDestroy(void *overlayPtr)
+{
+	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
+	if (overlay->m_subA != NULL) {
+		wpGuiOverlaySubDestroy(overlay->m_subA);
+		g_guiAllocator->deallocate(overlay->m_subA);
+	}
+	if (overlay->m_inner != NULL) {
+		wpGuiOverlayInnerDestroy(overlay->m_inner);
+		g_guiAllocator->deallocate(overlay->m_inner);
+	}
+	overlay->m_text.reset();
+}
+
+/* 0x81070254 */
+void wpGuiOverlayTick(void *overlayPtr)
+{
+	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
+	wpGuiOverlayInnerTick(overlay->m_inner);
+	wpGuiOverlayStepState(overlay);
+	switch (overlay->m_state) {
+	case 2:
+		if (overlay->m_busy == 0) {
+			overlay->m_state = 1;
+			if (overlay->m_pendingReset != 0) {
+				wpGuiOverlayInnerFinish(overlay->m_inner);
+				overlay->m_pendingReset = 0;
+			}
+		}
+		break;
+	case 3:
+	case 4:
+		if (overlay->m_busy == 0)
+			overlay->m_state = 1;
+		break;
+	case 6:
+		if (overlay->m_busy == 0)
+			overlay->m_state = 7;
+		break;
+	default:
+		break;
+	}
 }
