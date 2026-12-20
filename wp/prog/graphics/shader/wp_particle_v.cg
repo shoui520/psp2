@@ -1,0 +1,16 @@
+void main(
+	float3 vert : POSITION,
+	float2 st0 : TEXCOORD0,
+	float2 st1 : TEXCOORD1,
+	uniform float4x4 mvp,
+	uniform float4 param,
+	float4 out vPosition : POSITION,
+	float2 out vSt0 : TEXCOORD0,
+	float2 out vSt1 : TEXCOORD1,
+	float4 out vParam : COLOR)
+{
+	vPosition = mul(float4(vert, 1.0f), mvp);
+	vSt0 = st0;
+	vSt1 = st1;
+	vParam = param;
+}

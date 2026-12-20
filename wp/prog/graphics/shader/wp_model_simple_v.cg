@@ -1,0 +1,16 @@
+void main(
+	float3 vert : POSITION,
+	float3 nv : NORMAL,
+	float4 col : COLOR,
+	float2 st : TEXCOORD0,
+	uniform float4x4 mvp,
+	uniform float3 inverseLightVec,
+	float4 out vPosition : POSITION,
+	float2 out vSt : TEXCOORD0,
+	float4 out vColor : COLOR)
+{
+	vPosition = mul(float4(vert, 1.0f), mvp);
+	float ndl = saturate(dot(nv, inverseLightVec));
+	vColor = float4(col.rgb * ndl, col.a);
+	vSt = st;
+}

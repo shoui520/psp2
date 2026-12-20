@@ -1,0 +1,18 @@
+void main(
+	float3 vert : POSITION,
+	float3 nv : NORMAL,
+	float2 st : TEXCOORD0,
+	uniform float4x4 mvp,
+	uniform float3 inverseLightVec,
+	uniform float3 inverseEyeVec,
+	float4 out vPosition : POSITION,
+	float2 out vSt : TEXCOORD0,
+	float4 out vColor : COLOR)
+{
+	vPosition = mul(float4(vert, 1.0f), mvp);
+	float ndl = saturate(dot(nv, inverseLightVec));
+	float3 h = normalize(inverseLightVec + inverseEyeVec);
+	float spec = pow(saturate(dot(nv, h)), 16.0f);
+	vColor = float4(ndl + spec, ndl + spec, ndl + spec, 1.0f);
+	vSt = st;
+}

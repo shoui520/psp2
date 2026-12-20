@@ -521,6 +521,260 @@ int sndxStreamReleaseHandle(void *streamPtr)
 	return 0;
 }
 
+typedef struct SndxStreamInitState {
+	unsigned int m_bufLock;         /* 0x00 */
+	SndxStreamListNode m_bufUsed;   /* 0x04 */
+	uint32_t m_bufUsedCount;        /* 0x0C */
+	SndxStreamListNode m_bufFree;   /* 0x10 */
+	uint32_t m_bufFreeCount;        /* 0x18 */
+	void *m_bufArray;               /* 0x1C */
+	uint32_t m_bufCount;            /* 0x20 */
+	uint32_t m_bufHandleBase;       /* 0x24 */
+	uint32_t m_bufHandleEnd;        /* 0x28 */
+	uint32_t m_bufHandleMask;       /* 0x2C */
+	uint32_t m_bufHandleShift;      /* 0x30 */
+	unsigned int m_listLock;        /* 0x34 */
+	SndxStreamListNode m_active;    /* 0x38 */
+	uint32_t m_activeCount;         /* 0x40 */
+	SndxStreamListNode m_freeList;  /* 0x44 */
+	uint32_t m_freeCount;           /* 0x4C */
+	void *m_streamArray;            /* 0x50 */
+	uint32_t m_streamCount;         /* 0x54 */
+	int m_schedState;               /* 0x58 */
+	uint8_t m_eventCreated;         /* 0x5C */
+	uint8_t m_eventAlign[3];
+	SceUID m_eventFlag;             /* 0x60 */
+	int m_threadPriority;           /* 0x64 */
+	int m_threadStackSize;          /* 0x68 */
+	uint32_t m_threadAffinity;      /* 0x6C */
+	uint8_t m_threadBlock[0x10];    /* 0x70 */
+	void *m_jobArray;               /* 0x80 */
+	uint32_t m_jobCount;            /* 0x84 */
+	uint32_t m_jobWrite;            /* 0x88 */
+	uint32_t m_jobRead;             /* 0x8C */
+	uint32_t m_jobUsed;             /* 0x90 */
+	unsigned int m_taskLock;        /* 0x94 */
+	void *m_taskArray;              /* 0x98 */
+	SndxStreamListNode m_taskUsed;  /* 0x9C */
+	uint32_t m_taskUsedCount;       /* 0xA4 */
+	SndxStreamListNode m_taskFree;  /* 0xA8 */
+	uint32_t m_taskFreeCount;       /* 0xB0 */
+	uint32_t m_taskCount;           /* 0xB4 */
+	uint32_t m_numBlocks;           /* 0xB8 */
+	uint32_t m_numRegions;          /* 0xBC */
+	uint32_t m_numSections;         /* 0xC0 */
+	uint32_t m_handlerWords[4];     /* 0xC4 */
+} SndxStreamInitState;
+
+typedef struct SndxStreamInitHandlePool {
+	uint32_t m_indexBits;
+	uint32_t m_nextBase;
+} SndxStreamInitHandlePool;
+
+typedef struct SndxStreamBufferEntry {
+	int m_handle;                   /* 0x00 */
+	uint32_t m_generation;          /* 0x04 */
+	uint32_t m_index;               /* 0x08 */
+	uint32_t m_state;               /* 0x0C */
+	SndxStreamListNode m_node;      /* 0x10 */
+	struct SndxStreamBufferEntry *m_self; /* 0x18 */
+	uint8_t m_body[0x44 - 0x1C];
+} SndxStreamBufferEntry;
+
+typedef struct SndxStreamTaskEntry {
+	SndxStreamListNode m_node;      /* 0x00 */
+	struct SndxStreamTaskEntry *m_self; /* 0x08 */
+	uint8_t m_body[0x1C - 0x0C];
+} SndxStreamTaskEntry;
+
+typedef struct SndxStreamEntry {
+	SndxStreamListNode m_node;      /* 0x00 */
+	struct SndxStreamEntry *m_self; /* 0x08 */
+	uint32_t m_entryMeta[11];       /* 0x0C..0x38 */
+	void *m_blocks;                 /* 0x38 */
+	uint32_t m_blockMeta[7];        /* 0x3C..0x58 */
+	void *m_sections;               /* 0x58 */
+	uint32_t m_sectionMeta[2];      /* 0x5C..0x64 */
+	void *m_regions;                /* 0x64 */
+	uint8_t m_tail[0x88 - 0x68];
+} SndxStreamEntry;
+
+extern int sndxSnprintf(char *dst, unsigned int size, const char *fmt, ...);
+
+static void sndxStreamLinkInit(SndxStreamListNode *node)
+{
+	node->m_next = node;
+	node->m_prev = node;
+}
+
+static void sndxStreamLinkPush(SndxStreamListNode *head, SndxStreamListNode *node)
+{
+	SndxStreamListNode *oldNext = head->m_next;
+	node->m_next = oldNext;
+	node->m_prev = head;
+	oldNext->m_prev = node;
+	head->m_next = node;
+}
+
+static int sndxStreamClampCount(int val, int maxVal)
+{
+	if (val == 0)
+		return 1;
+	return (val > maxVal) ? maxVal : val;
+}
+
+/* 0x81099454 */
+int sndxStreamSubsystemInit(SndxArena *arena, const SndxParamList *params,
+			    SndxStreamInitHandlePool *handlePool)
+{
+	int numBuffers = 0;
+	int numStreams = 0;
+	int numBlocks = 0;
+	int numRegions = 0;
+	int numSections = 0;
+	int numJobs = 0;
+	int numTasks = 0;
+	SndxStreamInitState *ctx;
+	uint8_t *bufMem;
+	void *jobMem;
+	SndxStreamTaskEntry *taskMem;
+	SndxStreamEntry *streamMem;
+	uint8_t *blockMem;
+	uint8_t *regionMem;
+	uint8_t *sectionMem;
+
+	sndxParamGetInt(params, "numBuffers", 32, &numBuffers);
+	numBuffers = sndxStreamClampCount(numBuffers, 1024);
+	sndxParamGetInt(params, "numStreams", 96, &numStreams);
+	numStreams = sndxStreamClampCount(numStreams, 1024);
+	sndxParamGetInt(params, "numStreamBlocks", 16, &numBlocks);
+	numBlocks = sndxStreamClampCount(numBlocks, 127);
+	sndxParamGetInt(params, "numStreamRegions", 8, &numRegions);
+	numRegions = sndxStreamClampCount(numRegions, 127);
+	sndxParamGetInt(params, "numStreamSections", numRegions, &numSections);
+	numSections = sndxStreamClampCount(numSections, 127);
+	sndxParamGetInt(params, "numStreamJobs", numRegions, &numJobs);
+	numSections = sndxStreamClampCount(numSections, 127);
+	sndxParamGetInt(params, "numStreamTasks", numRegions, &numTasks);
+	numSections = sndxStreamClampCount(numSections, 127);
+
+	ctx = (SndxStreamInitState *)sndxArenaAlloc(arena, 212u, 1);
+	if (ctx != NULL)
+		g_sndxStreamCtx = (SndxStreamState *)ctx;
+
+	bufMem = (uint8_t *)sndxArenaAlloc(arena, (unsigned int)numBuffers * 68u, 1);
+	if (bufMem != NULL) {
+		SndxStreamInitState *st = (SndxStreamInitState *)g_sndxStreamCtx;
+		int i;
+
+		st->m_bufLock = 0;
+		sndxStreamLinkInit(&st->m_bufUsed);
+		st->m_bufUsedCount = 0;
+		sndxStreamLinkInit(&st->m_bufFree);
+		st->m_bufFreeCount = 0;
+		st->m_bufHandleBase = handlePool->m_nextBase;
+		st->m_bufHandleEnd = handlePool->m_nextBase + (unsigned int)numBuffers;
+		st->m_bufHandleMask = (1u << handlePool->m_indexBits) - 1u;
+		st->m_bufHandleShift = handlePool->m_indexBits + 1u;
+		for (i = 0; i < numBuffers; i++) {
+			SndxStreamBufferEntry *b = (SndxStreamBufferEntry *)(bufMem + i * 68);
+			b->m_handle = -1;
+			b->m_generation = 0;
+			b->m_index = (unsigned int)i;
+			b->m_state = 0x80000000u;
+			b->m_self = b;
+			sndxStreamLinkInit(&b->m_node);
+			sndxStreamLinkPush(&st->m_bufFree, &b->m_node);
+		}
+		st->m_bufArray = bufMem;
+		st->m_bufCount = (uint32_t)numBuffers;
+	}
+	handlePool->m_nextBase += (unsigned int)numBuffers;
+
+	jobMem = sndxArenaAlloc(arena, (unsigned int)numJobs * 24u, 1);
+	taskMem = (SndxStreamTaskEntry *)sndxArenaAlloc(arena, (unsigned int)numTasks * 28u, 1);
+	if (jobMem != NULL && taskMem != NULL) {
+		SndxStreamInitState *st = (SndxStreamInitState *)g_sndxStreamCtx;
+		char keyBuf[256];
+		char defFlags[4];
+		char flags[4];
+		int defPrio = 0;
+		int defStack = 0;
+		uint32_t affinity = 0;
+		int i;
+
+		st->m_schedState = -1;
+		sndxParamGetIntRequired(params, "priority", 128, &defPrio);
+		sndxSnprintf(keyBuf, sizeof(keyBuf), "%sPriority", "audioOut");
+		sndxParamGetIntRequired(params, keyBuf, defPrio, &st->m_threadPriority);
+		sndxParamGetIntRequired(params, "stackSize", 0x10000, &defStack);
+		sndxSnprintf(keyBuf, sizeof(keyBuf), "%sStackSize", "audioOut");
+		sndxParamGetIntRequired(params, keyBuf, defStack, &st->m_threadStackSize);
+		sndxParamGetString(params, "cpuEnableFlags", "111", defFlags, 4);
+		sndxSnprintf(keyBuf, sizeof(keyBuf), "%sCpuEnableFlags", "audioOut");
+		sndxParamGetString(params, keyBuf, defFlags, flags, 4);
+
+		for (i = 0; i < 3 && flags[i] != '\0'; i++) {
+			if (flags[i] != '0')
+				affinity |= (1u << i);
+		}
+		while (i < 3) {
+			affinity |= (1u << i);
+			i++;
+		}
+		st->m_threadAffinity = affinity;
+		st->m_jobArray = jobMem;
+		st->m_jobCount = (uint32_t)numJobs;
+		st->m_taskLock = 0;
+		sndxStreamLinkInit(&st->m_taskUsed);
+		st->m_taskUsedCount = 0;
+		sndxStreamLinkInit(&st->m_taskFree);
+		st->m_taskFreeCount = 0;
+		for (i = 0; i < numTasks; i++) {
+			SndxStreamTaskEntry *t = &taskMem[i];
+			t->m_self = t;
+			sndxStreamLinkInit(&t->m_node);
+			sndxStreamLinkPush(&st->m_taskFree, &t->m_node);
+		}
+		st->m_taskArray = taskMem;
+		st->m_taskCount = (uint32_t)numTasks;
+	}
+
+	streamMem =
+		(SndxStreamEntry *)sndxArenaAlloc(arena, (unsigned int)numStreams * 136u, 1);
+	blockMem = (uint8_t *)sndxArenaAlloc(arena,
+					     (unsigned int)(numStreams * numBlocks) * 16u, 1);
+	regionMem = (uint8_t *)sndxArenaAlloc(arena,
+					      (unsigned int)(numStreams * numRegions) * 40u, 1);
+	sectionMem = (uint8_t *)sndxArenaAlloc(arena,
+					       (unsigned int)(numStreams * numSections) * 16u, 1);
+	if (streamMem != NULL) {
+		SndxStreamInitState *st = (SndxStreamInitState *)g_sndxStreamCtx;
+		int i;
+
+		st->m_listLock = 0;
+		sndxStreamLinkInit(&st->m_active);
+		st->m_activeCount = 0;
+		sndxStreamLinkInit(&st->m_freeList);
+		st->m_freeCount = 0;
+		for (i = 0; i < numStreams; i++) {
+			SndxStreamEntry *e = &streamMem[i];
+			e->m_self = e;
+			sndxStreamLinkInit(&e->m_node);
+			sndxStreamLinkPush(&st->m_freeList, &e->m_node);
+			e->m_blocks = blockMem + (i * numBlocks) * 16;
+			e->m_regions = regionMem + (i * numRegions) * 40;
+			e->m_sections = sectionMem + (i * numSections) * 16;
+		}
+		st->m_streamArray = streamMem;
+		st->m_streamCount = (uint32_t)numStreams;
+		st->m_numBlocks = (uint32_t)numBlocks;
+		st->m_numRegions = (uint32_t)numRegions;
+		st->m_numSections = (uint32_t)numSections;
+	}
+	return 0;
+}
+
 int sndxStreamSubsystemTerm(void)
 {
 	if (g_sndxStreamCtx != NULL) {

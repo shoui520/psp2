@@ -1,0 +1,10 @@
+float4 main(
+	float2 vSt0 : TEXCOORD0,
+	float2 vSt1 : TEXCOORD1,
+	uniform sampler2D tex0 : TEXUNIT0,
+	uniform sampler2D tex3 : TEXUNIT3) : COLOR
+{
+	float4 c0 = tex2D(tex0, vSt0);
+	float4 c3 = tex2D(tex3, vSt1);
+	return lerp(c0, c3, 0.5f);
+}

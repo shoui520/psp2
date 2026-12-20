@@ -1,0 +1,27 @@
+{
+  "header_guard": "WP_EMBEDDED_SHADERS_H",
+  "table_prefix": "WpEmbedded",
+  "include_dirs": [],
+  "shaders": [
+    { "name": "wp_blit_v",         "symbol": "g_wpProgBlitV",        "source": "wp_blit_v.cg",         "profile": "sce_vp_psp2" },
+    { "name": "wp_blit_f",         "symbol": "g_wpProgBlitF",        "source": "wp_blit_f.cg",         "profile": "sce_fp_psp2" },
+    { "name": "wp_clear_v",        "symbol": "g_wpProgClearV",       "source": "wp_clear_v.cg",        "profile": "sce_vp_psp2" },
+    { "name": "wp_sprite_v",       "symbol": "g_wpProgSpriteV",      "source": "wp_sprite_v.cg",       "profile": "sce_vp_psp2" },
+    { "name": "wp_sprite_mvp_v",   "symbol": "g_wpProgSpriteMvpV",   "source": "wp_sprite_mvp_v.cg",   "profile": "sce_vp_psp2" },
+    { "name": "wp_col_mvp_v",      "symbol": "g_wpProgColMvpV",      "source": "wp_col_mvp_v.cg",      "profile": "sce_vp_psp2" },
+    { "name": "wp_color_mvp_v",    "symbol": "g_wpProgColorMvpV",    "source": "wp_color_mvp_v.cg",    "profile": "sce_vp_psp2" },
+    { "name": "wp_font_v",         "symbol": "g_wpProgFontV",        "source": "wp_font_v.cg",         "profile": "sce_vp_psp2" },
+    { "name": "wp_model_v",        "symbol": "g_wpProgModelV",       "source": "wp_model_v.cg",        "profile": "sce_vp_psp2" },
+    { "name": "wp_model_simple_v", "symbol": "g_wpProgModelSimpleV", "source": "wp_model_simple_v.cg", "profile": "sce_vp_psp2" },
+    { "name": "wp_particle_v",     "symbol": "g_wpProgParticleV",    "source": "wp_particle_v.cg",     "profile": "sce_vp_psp2" },
+    { "name": "wp_shadow_v",       "symbol": "g_wpProgShadowV",      "source": "wp_shadow_v.cg",       "profile": "sce_vp_psp2" },
+    { "name": "wp_sprite_f",       "symbol": "g_wpProgSpriteF",      "source": "wp_sprite_f.cg",       "profile": "sce_fp_psp2" },
+    { "name": "wp_tex_alpha_f",    "symbol": "g_wpProgTexAlphaF",    "source": "wp_tex_alpha_f.cg",    "profile": "sce_fp_psp2" },
+    { "name": "wp_quad_uv_v",      "symbol": "g_wpProgQuadUvV",      "source": "wp_quad_uv_v.cg",      "profile": "sce_vp_psp2" },
+    { "name": "wp_tex_f",          "symbol": "g_wpProgTexF",         "source": "wp_tex_f.cg",          "profile": "sce_fp_psp2" },
+    { "name": "wp_alpha_mask_f",   "symbol": "g_wpProgAlphaMaskF",   "source": "wp_alpha_mask_f.cg",   "profile": "sce_fp_psp2" },
+    { "name": "wp_solid_f",        "symbol": "g_wpProgSolidF",       "source": "wp_solid_f.cg",        "profile": "sce_fp_psp2" },
+    { "name": "wp_reflect_f",      "symbol": "g_wpProgReflectF",     "source": "wp_reflect_f.cg",      "profile": "sce_fp_psp2" },
+    { "name": "wp_blur_f",         "symbol": "g_wpProgBlurF",        "source": "wp_blur_f.cg",         "profile": "sce_fp_psp2" }
+  ]
+}

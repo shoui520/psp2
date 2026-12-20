@@ -1,0 +1,14 @@
+float4 main(
+	float2 vSt0 : TEXCOORD0,
+	float2 vSt1 : TEXCOORD1,
+	uniform sampler2D tex0 : TEXUNIT0,
+	uniform sampler2D tex1 : TEXUNIT1,
+	uniform sampler2D tex2 : TEXUNIT2,
+	uniform sampler2D tex3 : TEXUNIT3) : COLOR
+{
+	float4 c0 = tex2D(tex0, vSt0);
+	float4 c1 = tex2D(tex1, vSt0);
+	float4 c2 = tex2D(tex2, vSt1);
+	float4 c3 = tex2D(tex3, vSt1);
+	return c0 * c1 + c2 * c3;
+}
