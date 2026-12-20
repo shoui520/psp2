@@ -25,6 +25,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/wp_timer.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/wp_job_queue.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/control/touch/src/touch_sys.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/surface_psp2.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/depthstencil_surface_psp2.cpp
