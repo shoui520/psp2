@@ -80,7 +80,11 @@ void *wpCharaCreateWaveEffect(void *tex, int mode);
 void *wpCharaCreateWaveDefault() __attribute__((noinline));
 struct WpMenuTouchMeView;
 extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
-extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
+#include "touch_sys.h"
+
+extern TouchSys g_touchSys;
+extern unsigned char g_charaCtrlState[];
+extern void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack);
 void wpCharaStepRecordState(void *state) __attribute__((noinline));
 extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active) __attribute__((noinline));
 void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame) __attribute__((noinline));
@@ -1394,4 +1398,163 @@ __attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int a
 		++cursor;
 	}
 	seq->m_voiceState[4] = frame;
+}
+
+static const char *const kBoundWaveScratchSounds[16] = {
+	"SW_SCRATCH9", "SW_M_CLAP",    "SW_SCRATCH7",  "SW_TAMBOURINE",
+	"SW_SCRATCH9", "SW_SCRATCH10", "SW_SCRATCH15", "SW_H_CYMBAL",
+	"SW_SCRATCH9", "SW_J_VOX",     "SW_J_VIB",     "SW_J_CYMBAL",
+	"SW_SCRATCH9", "SW_R_HARM",    "SW_R_GTR",     "SW_R_CYMBAL",
+};
+
+struct WpBoundWaveRearTouch {
+	void *m_reserved;
+	std::vector<int> m_prevIds;
+	uint8_t m_hitRight;
+	uint8_t m_hitLeft;
+};
+
+/* 0x81016940 */
+__attribute__((noinline))
+void wpBoundWaveRearTouchUpdate(WpBoundWaveRearTouch *rt, TouchPanel *panel)
+{
+	const SceTouchPanelInfo &info = panel->getPanelInfo();
+	int center = (static_cast<int>(info.minAaX) + static_cast<int>(info.maxAaX)) / 2;
+	int band = (static_cast<int>(info.maxAaX) - static_cast<int>(info.minAaX)) / 5;
+	rt->m_hitRight = 0u;
+	rt->m_hitLeft = 0u;
+
+	TouchSlot *slots = NULL;
+	unsigned int count = 0;
+	std::vector<int> curIds;
+	if (panel->getCurrentTouches(&slots, &count) != 0 && static_cast<int>(count) > 0) {
+		int leftBound = center - band;
+		int rightBound = center + band;
+		for (int i = 0; i < static_cast<int>(count); ++i) {
+			int id = static_cast<int>(slots[i].m_id);
+			curIds.push_back(id);
+			bool seen = false;
+			for (size_t j = 0; j < rt->m_prevIds.size(); ++j) {
+				if (rt->m_prevIds[j] == id) {
+					seen = true;
+					break;
+				}
+			}
+			if (!seen) {
+				int x = static_cast<int>(slots[i].m_x);
+				if (x < center && x > leftBound)
+					rt->m_hitLeft = 1u;
+				else if (x >= center && x < rightBound)
+					rt->m_hitRight = 1u;
+			}
+		}
+	}
+	rt->m_prevIds.swap(curIds);
+}
+
+struct CharaCtrlSample {
+	int isTriggered(unsigned int mask);
+};
+
+/* 0x8101c092 */
+__attribute__((noinline))
+void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack)
+{
+	g_touchSys.update();
+	TouchPanel *front = g_touchSys.getPanel(0);
+	WpMenuUpdateResult menuRes;
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(&menuRes);
+
+	if (menuRes.m_appState == 3 && menuRes.m_action == 5)
+		seq->m_voiceState[1] = 3u;
+	if (menuRes.m_appState == 3 && menuRes.m_action == 2) {
+		seq->cleanupVoices();
+		seq->setVoiceSlot(seq->m_bgmSlot);
+	}
+
+	const SceTouchPanelInfo &info = front->getPanelInfo();
+	float width = static_cast<float>(info.maxAaX - info.minAaX);
+	float height = static_cast<float>(info.maxAaY - info.minAaY);
+	float minX = static_cast<float>(info.minAaX);
+	float minY = static_cast<float>(info.minAaY);
+
+	unsigned int nextSlot = seq->m_bgmSlot;
+	TouchSlot slot;
+	if (seq->m_bgmHandle == 0 && menuRes.m_appState == 4 &&
+	    front->getHistoryInRect(&slot,
+				    static_cast<unsigned short>(minX + width * 0.6354167f),
+				    static_cast<unsigned short>(minY + height * 0.7996324f),
+				    static_cast<unsigned short>(minX + width * 0.7395833f),
+				    static_cast<unsigned short>(minY + height * 0.9834559f),
+				    0u) != 0) {
+		nextSlot = (seq->m_bgmSlot + 1u) & 3u;
+	} else {
+		CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(g_charaCtrlState);
+		if (ctrl->isTriggered(0x40u) != 0)
+			nextSlot = 0u;
+		else if (ctrl->isTriggered(0x80u) != 0)
+			nextSlot = 1u;
+		else if (ctrl->isTriggered(0x10u) != 0)
+			nextSlot = 2u;
+		else if (ctrl->isTriggered(0x20u) != 0)
+			nextSlot = 3u;
+	}
+	if (nextSlot != seq->m_bgmSlot)
+		seq->setVoiceSlot(nextSlot);
+
+	if (seq->m_bgmHandle == 0 && menuRes.m_appState == 4 &&
+	    front->getHistoryInRect(&slot,
+				    static_cast<unsigned short>(minX + width * 0.25520834f),
+				    static_cast<unsigned short>(minY + height * 0.7996324f),
+				    static_cast<unsigned short>(minX + width * 0.359375f),
+				    static_cast<unsigned short>(minY + height * 0.9834559f),
+				    0u) != 0) {
+		if (!seq->m_activeVoices.empty()) {
+			CBoundWaveVoice *voice = seq->m_activeVoices.back();
+			seq->m_activeVoices.pop_back();
+			seq->m_fadingVoices.push_back(voice);
+			if (voice->m_state < 2)
+				voice->m_state = 2;
+		}
+	}
+
+	bool hitA = front->isTouchInRect(
+		static_cast<unsigned short>(minX + width * 0.6354167f),
+		static_cast<unsigned short>(minY + height * 0.7996324f),
+		static_cast<unsigned short>(minX + width * 0.7395833f),
+		static_cast<unsigned short>(minY + height * 0.9834559f)) != 0;
+	bool hitB = front->isTouchInRect(
+		static_cast<unsigned short>(minX + width * 0.25520834f),
+		static_cast<unsigned short>(minY + height * 0.7996324f),
+		static_cast<unsigned short>(minX + width * 0.359375f),
+		static_cast<unsigned short>(minY + height * 0.9834559f)) != 0;
+	bool hitC = front->isTouchInRect(
+		static_cast<unsigned short>(minX + width * 0.921875f),
+		static_cast<unsigned short>(minY + height * 0.8639706f),
+		static_cast<unsigned short>(minX + width * 1.0f),
+		static_cast<unsigned short>(minY + height * 1.0f)) != 0;
+	bool hitD = front->isTouchInRect(
+		static_cast<unsigned short>(minX + width * 0.0f),
+		static_cast<unsigned short>(minY + height * 0.8639706f),
+		static_cast<unsigned short>(minX + width * 0.072916664f),
+		static_cast<unsigned short>(minY + height * 1.0f)) != 0;
+	bool blocked = hitA || hitB || hitC || hitD;
+
+	bool back = (menuRes.m_appState != 4);
+	*outBack = static_cast<char>(back ? 1 : 0);
+	bool pressed = false;
+	if (!back && menuRes.m_action < 0)
+		pressed = !blocked;
+	*outPressed = pressed;
+
+	WpBoundWaveRearTouch *rt = reinterpret_cast<WpBoundWaveRearTouch *>(&seq->m_ringItems);
+	wpBoundWaveRearTouchUpdate(rt, g_touchSys.getPanel(1));
+	CharaCtrlSample *ctrl = reinterpret_cast<CharaCtrlSample *>(g_charaCtrlState);
+	if (seq->m_guideState == 5 &&
+	    (rt->m_hitRight != 0u || rt->m_hitLeft != 0u || ctrl->isTriggered(0x4000u) != 0)) {
+		int handle = g_charaSndSysStorage.playByName(
+			kBoundWaveScratchSounds[seq->m_bgmSlot * 4u + 3u], 1);
+		if (handle >= 0)
+			sceSndxInstanceSetCategoryFlags(handle, 2u);
+	}
 }
