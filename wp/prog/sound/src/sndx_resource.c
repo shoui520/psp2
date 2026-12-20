@@ -1416,3 +1416,8 @@ int sndxResourceFindToneByName(int resourceHandle, const char *name, int *outHan
 		return -3;
 	return ret;
 }
+
+int sndxResourceUpdate(void)
+{
+	return 0;
+}

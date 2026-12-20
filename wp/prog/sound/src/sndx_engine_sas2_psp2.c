@@ -5,16 +5,50 @@
 #include <stddef.h>
 #include <stdint.h>
 
+typedef struct SndxEngineVoice {
+	void *m_owner;                /* 0x00 */
+	uint16_t m_id;                /* 0x04 */
+	uint16_t m_reservedIdAlign;   /* 0x06 */
+	uint8_t m_headerMeta[8];      /* 0x08 */
+	uint32_t m_flags;             /* 0x10 */
+	uint8_t m_stateMeta[20];      /* 0x14 */
+	uint64_t m_samplePos;         /* 0x28 */
+	uint64_t m_totalSamples;      /* 0x30 */
+	uint8_t m_dspMeta[48];        /* 0x38 */
+	float m_pitch;                /* 0x68 */
+	float m_volume;               /* 0x6C */
+} SndxEngineVoice;
+
+typedef struct SndxSasVoiceState {
+	uint16_t m_flags;             /* 0x00 */
+	uint16_t m_flagAlign;         /* 0x02 */
+	float m_volume;               /* 0x04 */
+	float m_pitch;                /* 0x08 */
+	uint32_t m_reservedMeta;      /* 0x0C */
+	uint64_t m_samplePos;         /* 0x10 */
+	uint64_t m_totalSamples;      /* 0x18 */
+} SndxSasVoiceState;
+
 typedef struct SndxEngineContext {
 	uint8_t m_header[0x04];
 	int m_numGrains;              /* 0x04 */
-	uint8_t m_configMeta[0x20 - 0x08];
+	uint8_t m_configMeta[0x18 - 0x08];
+	SndxEngineVoice *m_voices;    /* 0x18 */
+	unsigned int m_voiceCount;    /* 0x1C */
 	int m_sasCore;                /* 0x20 */
 	int m_defaultBuss;            /* 0x24 */
 	int m_inputRack;              /* 0x28 */
 	void *m_mixerHandle;          /* 0x2C */
 	unsigned int m_rackMemUsed;   /* 0x30 */
+	uint32_t m_rackAlign;         /* 0x34 */
+	uint64_t m_finishedCount;     /* 0x38 */
 } SndxEngineContext;
+
+typedef struct SndxVoiceOwner {
+	uint8_t m_headerMeta[0x64];
+	void *m_ownerKey;             /* 0x64 */
+	const void *m_ownerTag;       /* 0x68 */
+} SndxVoiceOwner;
 
 typedef struct SndxBussFxEngineHandle {
 	void *m_bussRack;             /* 0x00 */
@@ -97,6 +131,14 @@ extern int sndxSasRackReset(void *rack);
 extern int sndxSasRackSetParam(void *rack, const char *key, const char *value);
 extern int sndxSasRackLockParams(void *rack, unsigned int id, void **outParam);
 extern int sndxSasRackUnlockParams(void *param);
+extern int sndxSasGetEngineStates(void *sasSystem, unsigned int paramId,
+				  SndxSasVoiceState *outStates);
+extern int sndxInstanceGetOwnerId(void *owner);
+extern void sndxLogPrintf(int channel, int level, int err, const char *file, int line,
+			  const char *fmt, ...);
+
+extern unsigned int g_sndxApiFlags;
+extern int g_sndxLogVoiceState;
 
 #define SNDX_ENGINE_SOURCE_FILE "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c"
 
@@ -348,4 +390,61 @@ int sndxEngineBussFxUnpatchStage(SndxBussFxEngineHandle *handle, unsigned int st
 	return sndxEngineSetRouting(handle->m_bussRack, handle->m_stageRacks[0],
 				    handle->m_stageCounts[0], handle->m_stageRacks[1],
 				    handle->m_stageCounts[1]);
+}
+
+int sndxSubUpdateB(void)
+{
+	return 0;
+}
+
+int sndxSubUpdateD(void)
+{
+	SndxSasVoiceState states[g_sndxEngineCtx->m_voiceCount];
+	int err;
+	unsigned int i;
+
+	err = sndxSasGetEngineStates((void *)(uintptr_t)g_sndxEngineCtx->m_inputRack,
+				     0x20030000u, states);
+	if (err < 0)
+		return sndxEngineLogLocal(
+			-1, "c:/projects/sndx_systems/source/sndx/sndx_engine_sas2_psp2.c",
+			518, "Failed to get engine states (%X)\n", err);
+
+	for (i = 0; i < g_sndxEngineCtx->m_voiceCount; i++) {
+		SndxEngineVoice *voice = &g_sndxEngineCtx->m_voices[i];
+		const SndxSasVoiceState *st = &states[i];
+		unsigned int flags = voice->m_flags;
+
+		if ((flags & 1u) == 0 || (flags & 0x100u) != 0)
+			continue;
+
+		if ((st->m_flags & 2u) != 0 && (st->m_flags & 0x20u) == 0) {
+			flags |= 0x10u;
+		} else {
+			if ((st->m_flags & 0x20u) != 0 && (flags & 0x10u) != 0)
+				g_sndxEngineCtx->m_finishedCount++;
+			flags &= ~0x10u;
+		}
+
+		if ((st->m_flags & 1u) != 0) {
+			voice->m_samplePos = st->m_samplePos;
+			voice->m_volume = st->m_volume;
+			voice->m_flags = flags;
+			voice->m_totalSamples = st->m_totalSamples;
+			voice->m_pitch = st->m_pitch;
+		} else {
+			voice->m_flags = flags | 0x100u;
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				const SndxVoiceOwner *owner = (const SndxVoiceOwner *)voice->m_owner;
+				int ownerId = (owner != NULL) ?
+					sndxInstanceGetOwnerId(owner->m_ownerKey) : 0;
+				const void *ownerPtr = (owner != NULL) ?
+					owner->m_ownerTag : NULL;
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_FINISHED\n", ownerId, ownerPtr,
+					      voice->m_id);
+			}
+		}
+	}
+	return 0;
 }

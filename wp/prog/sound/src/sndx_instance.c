@@ -34,7 +34,9 @@ typedef struct SndxInstanceObject {
 	int m_startTick;             /* 0x034 */
 	uint8_t m_playParam[0x78 - 0x38];
 	unsigned int m_playFlags;    /* 0x078 */
-	uint8_t m_paramMeta[0x88 - 0x7C];
+	uint8_t m_paramMeta[0x80 - 0x7C];
+	struct SndxVoiceListHolder *m_voiceHolder; /* 0x80 */
+	uint32_t m_paramTail;        /* 0x84 */
 	uint16_t m_statusFlags;      /* 0x088 */
 	uint8_t m_sendFlags;         /* 0x08A */
 	uint8_t m_requestKind;       /* 0x08B */
@@ -50,7 +52,12 @@ typedef struct SndxInstanceObject {
 	float m_userParam;           /* 0x098 */
 	unsigned int m_paramLock;    /* 0x09C */
 	uint8_t m_voiceParams[0x108 - 0xA0];
-	uint8_t m_secondaryVoice[0x170 - 0x108];
+	uint8_t m_secondaryVoice[0x118 - 0x108];
+	uint32_t m_voiceMutedFlag;   /* 0x118 */
+	uint32_t m_voiceMetaTail;    /* 0x11C */
+	uint8_t m_voiceCmdFlags;     /* 0x120 */
+	uint8_t m_voiceCmdSnap;      /* 0x121 */
+	uint8_t m_secondaryTail[0x170 - 0x122];
 	unsigned int m_categoryMask; /* 0x170 */
 	uint16_t m_baseVolumeQ14;    /* 0x174 */
 	uint16_t m_fadeVolumeQ14;    /* 0x176 */
@@ -71,7 +78,10 @@ typedef struct SndxInstanceObject {
 	uint8_t m_curveMeta[0x1D8 - 0x1BC];
 	SndxSpeakerSend m_sends[16]; /* 0x1D8 */
 	unsigned int m_sendCount;    /* 0x258 */
-	uint8_t m_sendTail[0x274 - 0x25C];
+	uint8_t m_sendTail[0x25C - 0x258];
+	uint32_t m_curSamplePos;     /* 0x25C */
+	uint32_t m_nextSamplePos;    /* 0x260 */
+	uint8_t m_sendEndMeta[0x274 - 0x264];
 	uint8_t m_groupA;            /* 0x274 */
 	uint8_t m_groupB;            /* 0x275 */
 	uint8_t m_busA;              /* 0x276 */
@@ -100,7 +110,9 @@ typedef struct SndxInstanceState {
 	int16_t m_masterVolumeQ14;       /* 0x34 */
 	int16_t m_categoryVolQ14[32];    /* 0x36 */
 	unsigned int m_poolAvailMask;    /* 0x78 */
-	uint8_t m_categoryState[0x10C - 0x7C];
+	uint8_t m_categoryState[0xFC - 0x7C];
+	unsigned int m_categoryMaskWord; /* 0xFC */
+	uint8_t m_categoryMetaTail[0x10C - 0x100];
 	SndxCategoryEntry m_categories[31]; /* 0x10C */
 	uint8_t m_duckAlign[0x308 - (0x10C + 31 * 16)];
 	int m_duckOverride;              /* 0x308 */
@@ -1081,6 +1093,336 @@ int sndxInstanceStopImmediate(int handle)
 		ctx->m_freeList->m_next->m_prev = node;
 		ctx->m_freeList->m_next = node;
 		sndxSpinUnlockU32(&ctx->m_listLock);
+	}
+	return 0;
+}
+
+typedef struct SndxVoiceListHolder {
+	uint32_t m_holderMeta[2];
+	void *m_head;
+} SndxVoiceListHolder;
+
+typedef struct SndxRequestParamChunk {
+	uint8_t m_type;
+	uint8_t m_count;
+	int16_t m_nextDelta;
+} SndxRequestParamChunk;
+
+typedef struct SndxRequestHeader {
+	uint32_t m_flags;          /* 0x00 */
+	uint8_t m_kind;            /* 0x04 */
+	uint8_t m_reservedKind;    /* 0x05 */
+	uint16_t m_baseVolumeQ14;  /* 0x06 */
+	uint32_t m_headerMeta;     /* 0x08 */
+	uint32_t m_subOffset;      /* 0x0C */
+} SndxRequestHeader;
+
+typedef struct SndxRequestFilterBand {
+	uint8_t m_bus;
+	uint8_t m_channel;
+	uint16_t m_freq;
+	uint16_t m_level;
+	uint16_t m_width;
+} SndxRequestFilterBand;
+
+typedef struct SndxRequestSendEntry {
+	uint8_t m_slot;
+	uint8_t m_mode;
+	uint16_t m_level;
+} SndxRequestSendEntry;
+
+typedef struct SndxRequestSubDataChunk {
+	SndxRequestParamChunk m_chunk;
+	uint32_t m_subOffset;
+} SndxRequestSubDataChunk;
+
+extern void *sndxVoiceListNext(void *voice);
+extern void sndxVoiceStopWithReason(void *voice, int reason);
+extern void sndxVoiceUpdate(void *voice, float dt);
+extern void sndxVoiceSetMuted(void *voice, int muted);
+extern void sndxVoiceRelease(void *voice);
+extern void sndxVoiceFlushPending(void *voiceList);
+extern int sndxVoiceStart(int flags, SndxInstanceObject *inst, void *playParam, int arg);
+extern int sndxResourceAcquireByHandle(int handle, void **outRes);
+extern void *sndxResourceFindRequest(void *res, int reqIndex);
+extern void *sndxResourceFindSubData(void *res, const void *relPtr);
+extern void sndxResourceLockPtr(void *res);
+extern void sndxResourceUnlockPtr(void *res);
+extern int sndxResourceReleasePtr(void *res);
+extern int sndxAudioGetDuckState(void);
+
+void sndxInstanceSetupFromRequest(SndxInstanceObject *inst, void *request)
+{
+	const SndxRequestHeader *req = (const SndxRequestHeader *)request;
+	const uint8_t *reqBytes = (const uint8_t *)request;
+	uint32_t flags = req->m_flags;
+	uint32_t subOff = req->m_subOffset;
+	const void *subPtr = (subOff != 0) ? (const void *)(reqBytes + subOff + 12) : NULL;
+
+	inst->m_activeRef = (int)(uintptr_t)sndxResourceFindSubData(inst->m_resourcePtr, subPtr);
+	if ((flags & 2u) != 0)
+		inst->m_loopMode = 1;
+	if ((flags & 4u) != 0)
+		inst->m_isDuckable = 1;
+	inst->m_requestKind = req->m_kind;
+	inst->m_baseVolumeQ14 = req->m_baseVolumeQ14;
+
+	if ((flags & 1u) != 0) {
+		const SndxRequestParamChunk *chunk =
+			(const SndxRequestParamChunk *)(req + 1);
+		sndxSpinLockU32(&inst->m_paramLock);
+		while (chunk != NULL) {
+			const uint8_t *cb = (const uint8_t *)chunk;
+			switch (chunk->m_type) {
+			case 2: {
+				const SndxRequestFilterBand *entries =
+					(const SndxRequestFilterBand *)(chunk + 1);
+				unsigned int i;
+				for (i = 0; i < chunk->m_count; i++) {
+					sndxVoiceSetParam(inst->m_voiceParams, (int)(i + 17),
+							  entries[i].m_bus);
+					sndxVoiceSetParam(inst->m_voiceParams, (int)(i + 21),
+							  entries[i].m_channel);
+					sndxVoiceSetParam(inst->m_voiceParams, (int)(i + 25),
+							  entries[i].m_freq);
+					sndxVoiceSetParam(inst->m_voiceParams, (int)(i + 29),
+							  entries[i].m_level);
+					sndxVoiceSetParam(inst->m_voiceParams, (int)(i + 33),
+							  entries[i].m_width);
+				}
+				break;
+			}
+			case 3: {
+				const SndxRequestSendEntry *entries =
+					(const SndxRequestSendEntry *)(chunk + 1);
+				unsigned int i;
+				for (i = 0; i < chunk->m_count; i++) {
+					sndxVoiceSetParam(inst->m_voiceParams,
+							  entries[i].m_slot + 37,
+							  entries[i].m_mode);
+					sndxVoiceSetParam(inst->m_voiceParams,
+							  entries[i].m_slot + 41,
+							  entries[i].m_level);
+				}
+				break;
+			}
+			case 7: {
+				const uint8_t *val = (const uint8_t *)(chunk + 1);
+				sndxVoiceSetParam(inst->m_voiceParams, 0, val[0]);
+				break;
+			}
+			case 9: {
+				const SndxRequestSubDataChunk *subChunk =
+					(const SndxRequestSubDataChunk *)chunk;
+				const void *subData = (subChunk->m_subOffset != 0) ?
+					(const void *)(cb + subChunk->m_subOffset + 4) : NULL;
+				inst->m_startTick = (int)(uintptr_t)sndxResourceFindSubData(
+					inst->m_resourcePtr, subData);
+				break;
+			}
+			default:
+				break;
+			}
+			chunk = (chunk->m_nextDelta != 0) ?
+				(const SndxRequestParamChunk *)(cb + chunk->m_nextDelta + 2) : NULL;
+		}
+		sndxSpinUnlockU32(&inst->m_paramLock);
+	}
+}
+
+static inline int sndxComputeVoiceUpdateVolume(SndxInstanceObject *inst)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	unsigned int mask = inst->m_categoryMask;
+	int vol;
+	int catIdx = 0;
+
+	if (inst->m_isDuckable != 0) {
+		int duck = sndxAudioGetDuckState();
+		if (duck == 1 || (duck == 0 && ctx->m_duckOverride == 0))
+			return 0;
+	}
+	vol = (((inst->m_fadeVolumeQ14 * inst->m_baseVolumeQ14) >> 14) * ctx->m_masterVolumeQ14) >> 14;
+	while (mask != 0) {
+		if ((mask & 1u) != 0)
+			vol = (((vol * ctx->m_categoryVolQ14[catIdx]) >> 14) *
+			       ctx->m_categories[catIdx].m_volumeQ14) >> 14;
+		mask >>= 1;
+		catIdx++;
+	}
+	return (inst->m_gainQ14 * vol) >> 14;
+}
+
+int sndxSubUpdateA(float dt)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	SndxInstanceObject *list[ctx->m_maxInstances];
+	unsigned int count = sndxInstanceCollectFiltered(list, ctx->m_maxInstances, NULL, 0, 1);
+	unsigned int i;
+
+	for (i = 0; i < count; i++) {
+		SndxInstanceObject *inst = list[i];
+		SndxVoiceListHolder *holder = inst->m_voiceHolder;
+
+		if (inst->m_state == 4) {
+			void *v = holder->m_head;
+			while (v != NULL) {
+				sndxVoiceStopWithReason(v, 6);
+				v = sndxVoiceListNext(v);
+			}
+			if (inst->m_resourcePtr != NULL) {
+				sndxResourceRelease(inst->m_resourcePtr);
+				inst->m_resourcePtr = NULL;
+				if (sndxResourceAcquireByHandle(inst->m_resourceHandle,
+								&inst->m_resourcePtr) >= 0 &&
+				    inst->m_requestIndex >= 0) {
+					void *req;
+					sndxResourceLockPtr(inst->m_resourcePtr);
+					req = sndxResourceFindRequest(inst->m_resourcePtr,
+								      inst->m_requestIndex);
+					if (req != NULL)
+						sndxInstanceSetupFromRequest(inst, req);
+					sndxResourceUnlockPtr(inst->m_resourcePtr);
+					sndxSpinLockU32(&inst->m_paramLock);
+					sndxVoiceSetParam(inst->m_voiceParams, 3,
+							  sndxComputeVoiceUpdateVolume(inst));
+					sndxSpinUnlockU32(&inst->m_paramLock);
+				}
+			}
+			inst->m_state = 1;
+		}
+
+		if (inst->m_state == 1) {
+			unsigned int prev;
+			do {
+				prev = __ldrex((unsigned int *)&inst->m_state);
+			} while (prev == 1u &&
+				 __strex(2u, (unsigned int *)&inst->m_state) != 0);
+			if (prev != 1u)
+				continue;
+			sndxSpinLockU32(&inst->m_paramLock);
+			inst->m_statusFlags |= 2u;
+			sndxSpinUnlockU32(&inst->m_paramLock);
+			{
+				int err = sndxVoiceStart(0, inst, inst->m_playParam, 0);
+				if (err < 0) {
+					inst->m_errorState = err;
+					continue;
+				}
+			}
+			sndxSpinLockU32(&inst->m_paramLock);
+			inst->m_statusFlags |= 4u;
+			sndxSpinUnlockU32(&inst->m_paramLock);
+		}
+
+		if (inst->m_state == 2) {
+			if ((ctx->m_categoryMaskWord & inst->m_categoryMask) != 0 ||
+			    (inst->m_statusFlags & 0x400u) != 0) {
+				if ((inst->m_statusFlags & 0x20u) == 0) {
+					sndxSpinLockU32(&inst->m_paramLock);
+					sndxVoiceCmd(inst->m_voiceParams, 1);
+					inst->m_statusFlags |= 0x20u;
+					sndxSpinUnlockU32(&inst->m_paramLock);
+				}
+			} else if ((inst->m_statusFlags & 0x20u) != 0) {
+				sndxSpinLockU32(&inst->m_paramLock);
+				sndxVoiceCmd(inst->m_voiceParams, 2);
+				inst->m_statusFlags &= ~0x20u;
+				sndxSpinUnlockU32(&inst->m_paramLock);
+			}
+
+			{
+				void *v = holder->m_head;
+				while (v != NULL) {
+					void *next = sndxVoiceListNext(v);
+					unsigned int pending =
+						inst->m_voiceCmdFlags &
+						(inst->m_voiceCmdSnap ^
+						 inst->m_voiceCmdFlags);
+					int bit = 0;
+					while (pending != 0 && bit < 8) {
+						if ((pending & 1u) != 0)
+							sndxVoiceStopWithReason(v, bit);
+						pending >>= 1;
+						bit++;
+					}
+					sndxVoiceUpdate(v, dt);
+					v = next;
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+int sndxSubUpdateC(void)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	SndxInstanceObject *list[ctx->m_maxInstances];
+	unsigned int count = sndxInstanceCollectFiltered(list, ctx->m_maxInstances, NULL, 0, 1);
+	unsigned int i;
+
+	for (i = 0; i < count; i++) {
+		SndxInstanceObject *inst = list[i];
+		SndxVoiceListHolder *holder = inst->m_voiceHolder;
+
+		if (inst->m_state == 2) {
+			void *v = holder->m_head;
+			uint8_t anyMuted = 0;
+			uint32_t maxPos = 0;
+			int muted = (inst->m_voiceMutedFlag != 0) ? 1 : 0;
+
+			inst->m_fadeMode = 0;
+			inst->m_nextSamplePos = 0;
+			while (v != NULL) {
+				void *next = sndxVoiceListNext(v);
+				sndxVoiceSetMuted(v, muted);
+				v = next;
+			}
+			inst->m_isMuted = anyMuted;
+			inst->m_curSamplePos = maxPos;
+		}
+	}
+	return 0;
+}
+
+int sndxSubUpdateE(void)
+{
+	SndxInstanceState *ctx = g_sndxInstanceCtx;
+	SndxInstanceObject *list[ctx->m_maxInstances];
+	unsigned int count = sndxInstanceCollectFiltered(list, ctx->m_maxInstances, NULL, 0, 1);
+	unsigned int i;
+
+	for (i = 0; i < count; i++) {
+		SndxInstanceObject *inst = list[i];
+		SndxVoiceListHolder *holder = inst->m_voiceHolder;
+
+		if (inst->m_state != 2)
+			continue;
+
+		if ((inst->m_statusFlags & 0x100u) == 0 && holder->m_head == NULL) {
+			sndxSpinLockU32(&inst->m_paramLock);
+			inst->m_statusFlags = (uint16_t)((inst->m_statusFlags & 0xFEFB) | 0x100u);
+			sndxSpinUnlockU32(&inst->m_paramLock);
+		}
+		if ((inst->m_statusFlags & 0x200u) == 0 && inst->m_errorState < 0) {
+			sndxSpinLockU32(&inst->m_paramLock);
+			inst->m_statusFlags |= 0x200u;
+			sndxSpinUnlockU32(&inst->m_paramLock);
+		}
+		if (((inst->m_voiceCmdFlags & 0x40u) == 0 &&
+		     (inst->m_playFlags & 1u) != 0) ||
+		    holder->m_head != NULL ||
+		    ((unsigned int)inst->m_lockWord & 0x7FFFFFFFu) != 0) {
+			void *v = holder->m_head;
+			while (v != NULL) {
+				sndxVoiceRelease(v);
+				v = sndxVoiceListNext(v);
+			}
+			sndxVoiceFlushPending(inst->m_secondaryVoice);
+		} else {
+			sndxInstanceStopImmediate(inst->m_handle);
+		}
 	}
 	return 0;
 }

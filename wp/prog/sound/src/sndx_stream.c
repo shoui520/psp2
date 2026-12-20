@@ -5,9 +5,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
+typedef void (*SndxStreamCloseFn)(void *userArg, void *fileHandle, int flagsA, int flagsB);
+
 typedef struct SndxStreamHandlers {
 	void *m_open;
-	void *m_close;
+	SndxStreamCloseFn m_close;
 	void *m_read;
 	void *m_userData;
 } SndxStreamHandlers;
@@ -47,7 +49,10 @@ typedef struct SndxStreamState {
 	unsigned int m_handleBase;      /* 0x24 */
 	uint8_t m_handleMeta[0x30 - 0x28];
 	unsigned int m_handleShift;     /* 0x30 */
-	uint8_t m_schedMeta[0x58 - 0x34];
+	unsigned int m_listLock;        /* 0x34 */
+	uint8_t m_freeListMeta[0x44 - 0x38];
+	SndxStreamListNode m_freeList;  /* 0x44 */
+	uint8_t m_schedMeta[0x58 - 0x4C];
 	int m_schedState;               /* 0x58 */
 	uint8_t m_eventCreated;         /* 0x5C */
 	uint8_t m_eventAlign[3];
@@ -441,4 +446,79 @@ int sceSndxStreamBufferRegister(unsigned int streamId, void *buffer, unsigned in
 		wpSndxLog(0, "sceSndxStreamBufferRegister", "U P S U X",
 			  (int)(uintptr_t)__builtin_return_address(0), ret, &args);
 	return ret;
+}
+
+int sndxStreamReleaseHandle(void *streamPtr)
+{
+	typedef struct SndxStreamHandleNode {
+		struct SndxStreamHandleNode *m_next;
+		struct SndxStreamHandleNode *m_prev;
+		uint8_t m_nodeMeta[8];
+		void *m_userArg;       /* 0x10 */
+		void *m_resource;      /* 0x14 */
+		uint8_t m_stateByte;   /* 0x18 */
+		uint8_t m_closing;     /* 0x19 */
+		uint8_t m_streamMeta[0x38 - 0x1A];
+		uint8_t *m_bufs;       /* 0x38 */
+		uint8_t m_bufCount;    /* 0x3C */
+		uint8_t m_bufMeta[0x50 - 0x3D];
+		uint32_t m_readPos;    /* 0x50 */
+		uint32_t m_writePos;   /* 0x54 */
+		uint8_t m_ioMeta[0x78 - 0x58];
+		int m_busy;            /* 0x78 */
+		void *m_fileHandle;    /* 0x7C */
+		uint32_t m_flags;      /* 0x80 */
+	} SndxStreamHandleNode;
+
+	extern int sndxStreamPoll(SndxStreamHandleNode *stream);
+	extern void sndxStreamFreeBuf(void *buf);
+	extern void sndxSpinLockU32(unsigned int *lock);
+	extern void sndxSpinUnlockU32(unsigned int *lock);
+
+	SndxStreamHandleNode *stream = (SndxStreamHandleNode *)streamPtr;
+	SndxStreamState *ctx = g_sndxStreamCtx;
+	const SndxStreamHandlers *handlers;
+
+	if (stream == NULL)
+		return -7;
+
+	handlers = (ctx->m_handlers.m_userData != NULL) ? &ctx->m_handlers : NULL;
+	stream->m_closing = 1;
+	while (1) {
+		sndxStreamPoll(stream);
+		if (stream->m_fileHandle == NULL || stream->m_busy == 0 ||
+		    sndxStreamPoll(stream) < 0)
+			break;
+		sceKernelDelayThread(1000);
+	}
+	if (stream->m_fileHandle != NULL && handlers != NULL && handlers->m_close != NULL)
+		handlers->m_close(stream->m_userArg, stream->m_fileHandle,
+				  (int)stream->m_flags, (int)stream->m_flags);
+	if (stream->m_resource != NULL) {
+		sndxResourceRelease(stream->m_resource);
+		stream->m_resource = NULL;
+	}
+	{
+		unsigned int i;
+		for (i = 0; i < stream->m_bufCount; i++)
+			sndxStreamFreeBuf(stream->m_bufs + i * 16);
+		stream->m_bufCount = 0;
+		stream->m_writePos = 0;
+		stream->m_readPos = 0;
+	}
+	{
+		SndxStreamListNode *node = (SndxStreamListNode *)stream;
+		SndxStreamListNode *freeHead = &ctx->m_freeList;
+		sndxSpinLockU32(&ctx->m_listLock);
+		if (node->m_next != node) {
+			node->m_next->m_prev = node->m_prev;
+			node->m_prev->m_next = node->m_next;
+		}
+		node->m_next = freeHead->m_next;
+		node->m_prev = freeHead;
+		freeHead->m_next->m_prev = node;
+		freeHead->m_next = node;
+		sndxSpinUnlockU32(&ctx->m_listLock);
+	}
+	return 0;
 }
