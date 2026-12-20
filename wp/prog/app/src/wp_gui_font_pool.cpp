@@ -6,6 +6,7 @@
 #include <string.h>
 #include <ult.h>
 #include <vector>
+#include <wchar.h>
 
 extern void *wpFontEngineInit(void *mem, const void *params);
 
@@ -232,18 +233,33 @@ struct BxVFontBmpGlyphEntry {
 	int16_t m_v;
 };
 
+struct BxVFontPvfGlyphEntry {
+	uint16_t m_code;
+	int8_t m_faceIndex;
+	uint8_t m_width;
+	uint8_t m_height;
+	int8_t m_bearingX;
+	int8_t m_bearingY;
+	int8_t m_advanceX;
+	int16_t m_u;
+	int16_t m_v;
+};
+
 struct BxVFontFace : public BxVFontObjectBase {
 	virtual ~BxVFontFace() {}
 	virtual void drawGlyph(int code, int outGlyph) = 0;
 	virtual bool hasGlyph(uint16_t code) = 0;
-	virtual int getGlyphMetrics(uint16_t code, BxVFontGlyphInfo *out) = 0;
-	virtual const BxVFontGlyphInfo *findGlyph(uint16_t code) = 0;
-	virtual void flush() = 0;
+	virtual int getGlyphMetrics(uint16_t code, BxVFontPvfGlyphEntry *out) = 0;
+	virtual const BxVFontPvfGlyphEntry *findGlyph(uint16_t code) = 0;
+	virtual void touchGlyph(const BxVFontPvfGlyphEntry *entry) = 0;
 
 	int m_index;
 	ScePvf_t_fontId m_fontId;
-	uint8_t m_faceState[0x0C];
+	float m_invTexW;
+	float m_invTexH;
+	int m_fontSize;
 	int m_lineHeight;
+	int m_charAdvance;
 };
 
 extern unsigned int bxVFontTexWidth(void *texture);
@@ -336,9 +352,45 @@ void BxVFontBmpFace::flush()
 {
 }
 
-struct BxVFontText : public BxVFontObjectBase {
-	uint8_t m_data[0x34];
-	int m_state;
+struct __attribute__((aligned(8))) BxVFontTextSize {
+	float m_width;
+	float m_height;
+};
+
+struct WpGuiMaterial;
+struct WpGuiMaterialBase;
+extern void wpGuiMaterialSetTexture(WpGuiMaterial *mat, WpGuiMaterialBase *tex);
+extern void bxVFontMaterialDtor(void *mat);
+extern void bxVFontArrayFree(void *ptr);
+extern void bxVFontStringFree(int *handle);
+
+class BxVFont;
+
+class BxVFontText : public BxVFontObjectBase {
+public:
+	virtual ~BxVFontText();
+	virtual int setString(const uint16_t *str, const uint16_t *end);
+	virtual int isReady();
+	virtual void *getPanel();
+	virtual BxVFontTextSize *getSize();
+	virtual void refresh(const uint16_t *str, const uint16_t *end, int *outW, int *outH);
+
+	void rasterize();
+	void finalize();
+
+	BxVFont *m_font;
+	uint16_t *m_str;
+	int16_t m_len;
+	int16_t m_lineCount;
+	const BxVFontPvfGlyphEntry **m_glyphs;
+	int16_t *m_lineHeights;
+	int m_handle;
+	int m_faceCount;
+	uint8_t *m_materials;
+	void **m_nodes;
+	void *m_panel;
+	BxVFontTextSize m_size;
+	volatile unsigned int m_state;
 };
 
 extern BxVFontFace *bxVFontPvfFaceInit(void *mem, int index, ScePvf_t_fontId fontId, float scale);
@@ -506,7 +558,7 @@ void BxVFont::measureString(const uint16_t *str, const uint16_t *end, int *outW,
 			if (found != NULL) {
 				if (lineH < found->m_lineHeight)
 					lineH = found->m_lineHeight;
-				BxVFontGlyphInfo metrics;
+				BxVFontPvfGlyphEntry metrics;
 				found->getGlyphMetrics(static_cast<uint16_t>(ch), &metrics);
 				curW += metrics.m_advanceX;
 			}
@@ -628,18 +680,6 @@ extern void *bxVFontTexInit(void *mem);
 extern void bxVFontTexSetup(void *tex, int width, int height, uint32_t format);
 extern void *bxVFontTexData(void *tex);
 
-struct BxVFontPvfGlyphEntry {
-	uint16_t m_code;
-	uint8_t m_faceIndex;
-	uint8_t m_width;
-	uint8_t m_height;
-	int8_t m_bearingX;
-	int8_t m_bearingY;
-	int8_t m_advanceX;
-	int16_t m_u;
-	int16_t m_v;
-};
-
 struct BxVFontPvfGlyphNode : public BxVFontObjectBase {
 	BxVFontPvfGlyphEntry m_entry;
 	BxVFontPvfGlyphNode *m_prev;
@@ -732,6 +772,140 @@ BxVFontPvfFace::BxVFontPvfFace(int index, ScePvf_t_fontId fontId, float size)
 	}
 	m_lruTail = m_cacheNodes;
 	m_lruHead = m_cacheNodes + 255;
+}
+
+BxVFontText::~BxVFontText()
+{
+	for (int i = 0; i < m_faceCount; ++i) {
+		wpGuiMaterialSetTexture(reinterpret_cast<WpGuiMaterial *>(m_materials + i * 0x88),
+					NULL);
+	}
+	if (m_panel != NULL) {
+		BxVFontObjectBase *panelObj = static_cast<BxVFontObjectBase *>(m_panel);
+		delete panelObj;
+	} else if (m_materials != NULL) {
+		uint8_t *mats = m_materials;
+		int count = *reinterpret_cast<int *>(mats - 4);
+		for (int i = count - 1; i >= 0; --i)
+			bxVFontMaterialDtor(mats + i * 0x88);
+		bxVFontArrayFree(mats - 8);
+	}
+	g_ultAlloc->free(m_lineHeights);
+	g_ultAlloc->free(m_glyphs);
+	g_ultAlloc->free(m_str);
+	bxVFontStringFree(&m_handle);
+}
+
+int BxVFontText::setString(const uint16_t *str, const uint16_t *end)
+{
+	int len = static_cast<int>(bxVFontUtf16End(str, end) - str);
+	m_len = static_cast<int16_t>(len);
+	m_str = static_cast<uint16_t *>(g_ultAlloc->alloc(static_cast<size_t>(2 * (m_len + 1))));
+	wcsncpy(reinterpret_cast<wchar_t *>(m_str),
+		reinterpret_cast<const wchar_t *>(str), static_cast<size_t>(m_len));
+	m_str[m_len] = 0;
+	m_glyphs = static_cast<const BxVFontPvfGlyphEntry **>(
+		g_ultAlloc->alloc(static_cast<size_t>(4 * m_len)));
+	int16_t lines = 1;
+	for (const uint16_t *p = m_str; *p != 0; ++p) {
+		if (*p == '\n')
+			++lines;
+	}
+	m_lineCount = lines;
+	m_lineHeights = static_cast<int16_t *>(g_ultAlloc->alloc(static_cast<size_t>(2 * lines)));
+	return m_font->m_eventQueue.push(1, this, 0);
+}
+
+int BxVFontText::isReady()
+{
+	unsigned int state;
+	do {
+		state = __ldrex(&m_state);
+	} while (__strex(state, &m_state) != 0);
+	return (state == 2) ? 1 : 0;
+}
+
+void *BxVFontText::getPanel()
+{
+	return m_panel;
+}
+
+BxVFontTextSize *BxVFontText::getSize()
+{
+	return &m_size;
+}
+
+void BxVFontText::refresh(const uint16_t *str, const uint16_t *end, int *outW, int *outH)
+{
+	m_font->measureString(str, end, outW, outH);
+}
+
+void BxVFontText::rasterize()
+{
+	const uint16_t *p = m_str;
+	const BxVFontPvfGlyphEntry **glyphOut = m_glyphs;
+	int16_t *lineHeightOut = m_lineHeights;
+	int curW = 0;
+	int maxW = 0;
+	int lineH = 0;
+	int totalH = 0;
+	int maxAdvance = 0;
+	while (*p != 0) {
+		uint16_t ch = *p++;
+		if (ch >= 0x20u) {
+			BxVFontFace *found = NULL;
+			for (size_t i = 0; i < m_font->m_faces.size(); ++i) {
+				BxVFontFace *face = m_font->m_faces[i];
+				if (face->hasGlyph(ch)) {
+					found = face;
+					break;
+				}
+			}
+			const BxVFontPvfGlyphEntry *glyph = NULL;
+			if (found != NULL) {
+				if (maxAdvance < found->m_charAdvance)
+					maxAdvance = found->m_charAdvance;
+				glyph = found->findGlyph(ch);
+				if (lineH < found->m_lineHeight)
+					lineH = found->m_lineHeight;
+				curW += glyph->m_advanceX;
+			}
+			*glyphOut++ = glyph;
+		} else if (ch == '\n') {
+			*lineHeightOut++ = static_cast<int16_t>(maxAdvance);
+			maxAdvance = 0;
+			if (maxW < curW)
+				maxW = curW;
+			curW = 0;
+			totalH += lineH;
+			lineH = 0;
+		}
+	}
+	*lineHeightOut = static_cast<int16_t>(maxAdvance);
+	if (maxW < curW)
+		maxW = curW;
+	m_size.m_width = static_cast<float>(maxW);
+	m_size.m_height = static_cast<float>(totalH + lineH);
+	m_state = 1;
+}
+
+void BxVFontText::finalize()
+{
+	const uint16_t *p = m_str;
+	const BxVFontPvfGlyphEntry **glyphPtr = m_glyphs;
+	while (*p != 0) {
+		if (*p >= 0x20u) {
+			const BxVFontPvfGlyphEntry *glyph = *glyphPtr++;
+			if (glyph != NULL) {
+				BxVFontFace *face = NULL;
+				if (static_cast<unsigned int>(glyph->m_faceIndex) <
+				    m_font->m_faces.size())
+					face = m_font->m_faces[glyph->m_faceIndex];
+				face->touchGlyph(glyph);
+			}
+		}
+		++p;
+	}
 }
 
 BxVFontPvfFace::~BxVFontPvfFace()
