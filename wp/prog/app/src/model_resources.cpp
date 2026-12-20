@@ -1090,3 +1090,33 @@ int wpCharaStreamElementTeardown(unsigned int *element)
 	}
 	return 0;
 }
+
+extern void wpCharaTextureBlockInitKind1(WpTextureBlock *block, unsigned int *owner);
+extern void wpCharaTextureBlockInitKind2(WpTextureBlock *block, unsigned int *owner);
+extern void wpCharaTextureBlockRenderKind1(void);
+extern void wpCharaTextureBlockRenderKind2(void);
+
+unsigned int wpCharaTextureBlockInit(WpTextureBlock *block, unsigned int *record,
+				     unsigned int *owner)
+{
+	block->m_record = record;
+	block->m_count = 0;
+	for (int i = 0; i < 16; ++i)
+		block->m_entries[i].m_texture = NULL;
+	unsigned int kind = record[0];
+	if (kind == 1) {
+		wpCharaTextureBlockInitKind1(block, owner);
+		block->updateSecondary();
+		block->m_callback = (unsigned int)(uintptr_t)wpCharaTextureBlockRenderKind1;
+		return block->m_callback;
+	}
+	if (kind == 2) {
+		wpCharaTextureBlockInitKind2(block, owner);
+		unsigned int secondaryOff = record[21];
+		block->m_secondary = secondaryOff ?
+			(unsigned int *)((uintptr_t)&record[21] + secondaryOff) : NULL;
+		block->m_callback = (unsigned int)(uintptr_t)wpCharaTextureBlockRenderKind2;
+		return block->m_callback;
+	}
+	return (unsigned int)(uintptr_t)owner;
+}
