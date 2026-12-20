@@ -15,7 +15,7 @@ extern int sndxSasQueryRegister(void *ctx, const void *obj);
 extern void sndxSasSetStage(void *stage, void *params);
 extern int sndxSynthTermSub(void *sub, int *outMem, int *outSize);
 extern float sndxCalcDbToLinear(float db, float minDb);
-extern float sndxCalcLogFast(float x);
+extern float sndxSasExpf(float x);
 extern float sndxSasSinf(float x);
 extern float sndxSasCosf(float x);
 extern float sndxSasSqrtf(float x);
@@ -135,6 +135,19 @@ static inline void sndxBitLockU32(unsigned int *lockPtr, unsigned int mask)
 			got = __ldrex(lockPtr);
 		} while (got == cur && __strex(cur | mask, lockPtr) != 0);
 	} while (got != cur);
+}
+
+static inline void sndxFxAcquireLock(volatile unsigned int *lockPtr)
+{
+	sndxBitLockU32((unsigned int *)lockPtr, 1u);
+}
+
+static inline void sndxFxReleaseLock(volatile unsigned int *lockPtr)
+{
+	unsigned int got;
+	do {
+		got = __ldrex((unsigned int *)lockPtr);
+	} while (__strex(got & ~1u, (unsigned int *)lockPtr) != 0);
 }
 
 static inline void sndxBitOrU32(unsigned int *wordPtr, unsigned int mask)
@@ -1194,8 +1207,8 @@ int sndxCompPrepare(SndxCompState *comp, const unsigned int *sampleRatePtr)
 			float releaseSamples = (comp->m_releaseMs * 0.001f) * sampleRate;
 			if (releaseSamples <= 1.0f)
 				releaseSamples = 1.0f;
-			float attackLog = sndxCalcLogFast(9.313226e-10f);
-			float releaseLog = sndxCalcLogFast(9.313226e-10f);
+			float attackLog = sndxSasExpf(9.313226e-10f);
+			float releaseLog = sndxSasExpf(9.313226e-10f);
 			paramObj->m_attackStep = (int)((attackLog / attackSamples) * 1073741824.0f);
 			paramObj->m_releaseStep = (int)((releaseLog / releaseSamples) * 1073741824.0f);
 			paramObj->m_threshQ15 = (int16_t)(int)(
@@ -2572,8 +2585,8 @@ int sndxLimiterPrepare(SndxLimiterState *lim, const unsigned int *sampleRatePtr)
 			if (releaseSamples <= 1.0f)
 				releaseSamples = 1.0f;
 
-			float attackLog = sndxCalcLogFast(9.313226e-10f) / attackSamples;
-			float releaseLog = sndxCalcLogFast(9.313226e-10f) / releaseSamples;
+			float attackLog = sndxSasExpf(9.313226e-10f) / attackSamples;
+			float releaseLog = sndxSasExpf(9.313226e-10f) / releaseSamples;
 			paramObj->m_enable = lim->m_enable;
 			paramObj->m_kneeGainQ14 = (int)(sndxCalcDbToLinear(lim->m_kneeGainDb, -96.0f) * 16384.0f);
 			paramObj->m_attackStep = (int)(attackLog * 1073741824.0f);
