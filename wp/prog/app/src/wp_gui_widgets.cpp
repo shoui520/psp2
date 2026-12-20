@@ -5611,13 +5611,18 @@ struct WpGuiOverlayTextQueue {
 	uint32_t m_owner;
 	WpGuiTextListNode *m_head;
 	uint32_t m_size;
-	uint8_t m_pendingQueue[0x0C];
+	std::list<WpTextWindow *, WpGuiAllocator<WpTextWindow *> > m_pendingQueue;
 	float m_timer;
 	uint8_t m_active;
 };
 
-extern void wpGuiTextQueuePush(void *queue, WpTextWindow **win);
 extern uint8_t g_sndClose[0x10];
+
+__attribute__((noinline))
+void wpGuiTextQueuePush(std::list<WpTextWindow *, WpGuiAllocator<WpTextWindow *> > *queue, WpTextWindow *const &win)
+{
+	queue->push_back(win);
+}
 
 /* 0x81073fae */
 void wpGuiOverlayCancelText(void *textObjPtr)
@@ -5630,7 +5635,7 @@ void wpGuiOverlayCancelText(void *textObjPtr)
 	while (cur != head) {
 		WpTextWindow *win = cur->m_window;
 		win->setFlagB();
-		wpGuiTextQueuePush(queue->m_pendingQueue, &win);
+		wpGuiTextQueuePush(&queue->m_pendingQueue, win);
 		WpGuiTextListNode *node = cur;
 		cur = cur->m_next;
 		if (node != head) {
