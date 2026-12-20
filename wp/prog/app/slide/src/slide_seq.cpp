@@ -47,6 +47,98 @@ extern void wpCharaQueueObj(void *obj, int a, int b);
 extern void wpCharaRegisterBoardPiece(void *board, CharaObject *piece);
 extern int wpCharaGetSlidePieceType(unsigned int row, unsigned int col, int mode);
 
+/* 0x8100d05c */
+void CSlidePiece::updateBounce(float x, float y, float size)
+{
+	float half = size * 0.5f;
+	m_padX = 0;
+	m_padEdgeX = 0;
+	m_wrapX = x;
+	m_edgeX = x;
+	float right = x + half;
+	float bottom = y + half;
+	m_objs[2].m_initialized = 0;
+
+	if (right < -120.0f) {
+		m_wrapX = x + 240.0f;
+	} else {
+		float left = x - half;
+		if (left < -120.0f) {
+			float t = (-120.0f - left) / size;
+			m_edgeX = (x + 240.0f) + size * (1.0f - (t * t) * t);
+			m_objs[2].m_initialized = 1;
+		} else if (left > 120.0f) {
+			m_wrapX = x - 240.0f;
+		} else if (right > 120.0f) {
+			float t = (right - 120.0f) / size;
+			m_edgeX = (x - 240.0f) - size * (1.0f - (t * t) * t);
+			m_objs[2].m_initialized = 1;
+		}
+	}
+
+	m_wrapY = y;
+	m_edgeY = y;
+	if (bottom < -120.0f) {
+		m_wrapY = y + 240.0f;
+	} else {
+		float top = y - half;
+		if (top < -120.0f) {
+			float t = (-120.0f - top) / size;
+			m_edgeY = (y + 240.0f) + size * (1.0f - (t * t) * t);
+			m_objs[2].m_initialized = 1;
+		} else if (top > 120.0f) {
+			m_wrapY = y - 240.0f;
+		} else if (bottom > 120.0f) {
+			float t = (bottom - 120.0f) / size;
+			m_edgeY = (y - 240.0f) - size * (1.0f - (t * t) * t);
+			m_objs[2].m_initialized = 1;
+		}
+	}
+}
+
+/* 0x810161d2 */
+CSlideEffect::~CSlideEffect()
+{
+	m_model.cleanup();
+}
+
+/* 0x8100e7d0 */
+CSlidePuzzleBoard::~CSlidePuzzleBoard()
+{
+}
+
+/* 0x8100ea74 */
+void CSlidePuzzleBoard::initBorderPieces(WpCamera *camera)
+{
+	unsigned int opts[10] = {
+		0, 0xFFFFFFDFu, 64, 0xFFFFFBFFu, 0, 0, 0, 2, 0, 0
+	};
+
+	m_borderL.initMenuObject(camera);
+	m_borderL.allocateHeapHandle("m3d080_15pzl_pieceWL.irm", opts, 1);
+	m_borderL.m_scaleX = 0.5f;
+	m_borderL.m_scaleY = 0.5f;
+	m_borderL.m_scaleZ = 0.5f;
+
+	m_borderR.initMenuObject(camera);
+	m_borderR.allocateHeapHandle("m3d081_15pzl_pieceWR.irm", opts, 1);
+	m_borderR.m_scaleX = 0.5f;
+	m_borderR.m_scaleY = 0.5f;
+	m_borderR.m_scaleZ = 0.5f;
+
+	m_borderTop.initMenuObject(camera);
+	m_borderTop.allocateHeapHandle("m3d082_15pzl_pieceWTop.irm", opts, 1);
+	m_borderTop.m_scaleX = 0.5f;
+	m_borderTop.m_scaleY = 0.5f;
+	m_borderTop.m_scaleZ = 0.5f;
+
+	m_borderBottom.initMenuObject(camera);
+	m_borderBottom.allocateHeapHandle("m3d083_15pzl_pieceWBotom.irm", opts, 1);
+	m_borderBottom.m_scaleX = 0.5f;
+	m_borderBottom.m_scaleY = 0.5f;
+	m_borderBottom.m_scaleZ = 0.5f;
+}
+
 CSlideSeq::CSlideSeq()
 	: m_subState(NULL)
 	, m_state(0)

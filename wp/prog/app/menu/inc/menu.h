@@ -555,6 +555,10 @@ struct WpMenuTileWidget : public WpMenuWidgetBase {
 	virtual void resetAnims(unsigned char resetToEnd);
 	int checkTouch();
 	float getBottom() const;
+	void init(float x, float y, int param, int themeId, void *touchPanel,
+		  int argX, int argY, float labelOffsetX, float labelOffsetY,
+		  float labelScale, const unsigned char *text, WpFont *font,
+		  int hasDualModels, uint8_t *busyFlag);
 
 	uint8_t m_isActive;
 	uint8_t m_activePad[3];

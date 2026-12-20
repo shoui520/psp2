@@ -1,12 +1,55 @@
 #pragma once
 
 #include <stdint.h>
+#include <map>
 #include <vector>
 
 #include "app_scene.h"
+#include "chara.h"
 #include "model_resources.h"
 #include "render_system.h"
 #include "wp_camera.h"
+
+struct __attribute__((aligned(8))) CSlidePiece {
+	void updateBounce(float x, float y, float size);
+
+	CharaObject m_objs[3];
+	float m_wrapX;
+	uint32_t m_padX;
+	float m_wrapY;
+	uint32_t m_padY;
+	float m_edgeX;
+	uint32_t m_padEdgeX;
+	float m_edgeY;
+	uint32_t m_padEdgeY;
+};
+
+struct __attribute__((aligned(8))) CSlideEffect {
+	~CSlideEffect();
+
+	uint32_t m_header[2];
+	CharaObject m_model;
+	uint8_t m_effectPad[0x14];
+	std::map<unsigned int, unsigned int> m_map;
+	uint32_t m_tail[2];
+};
+
+struct CSlidePuzzleBoard {
+	~CSlidePuzzleBoard();
+	void initBorderPieces(WpCamera *camera);
+
+	CSlidePiece m_smallPieces[9];
+	CSlidePiece m_bigPieces[16];
+	CharaObject m_centerFrames[4];
+	CharaObject m_extraFrames[6];
+	CharaObject m_borderL;
+	CharaObject m_borderR;
+	CharaObject m_borderTop;
+	CharaObject m_borderBottom;
+	uint8_t m_borderPad[0x400];
+	CSlideEffect m_effects[10];
+	uint8_t m_boardTail[0x24];
+};
 
 class CSlideStateBase {
 public:

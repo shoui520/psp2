@@ -2461,6 +2461,311 @@ static const char *const kMenuThemeIcons[5] = {
 	"common/com_icon5.gxt",
 };
 
+static const char *const kMenuStartBtnTex[5][18] = {
+	{
+		"start_l_top_01A.gxt", "start_center_01A.gxt", "start_r_top_01A.gxt",
+		"start_center_01A.gxt", "start_center_01A.gxt", "start_center_01A.gxt",
+		"start_l_bottom_01A.gxt", "start_center_01A.gxt", "start_r_bottom_01A.gxt",
+		"start_l_top_01B.gxt", "start_center_01B.gxt", "start_r_top_01B.gxt",
+		"start_center_01B.gxt", "start_center_01B.gxt", "start_center_01B.gxt",
+		"start_l_bottom_01B.gxt", "start_center_01B.gxt", "start_r_bottom_01B.gxt",
+	},
+	{
+		"start_l_top_02A.gxt", "start_center_02A.gxt", "start_r_top_02A.gxt",
+		"start_center_02A.gxt", "start_center_02A.gxt", "start_center_02A.gxt",
+		"start_l_bottom_02A.gxt", "start_center_02A.gxt", "start_r_bottom_02A.gxt",
+		"start_l_top_02B.gxt", "start_center_02B.gxt", "start_r_top_02B.gxt",
+		"start_center_02B.gxt", "start_center_02B.gxt", "start_center_02B.gxt",
+		"start_l_bottom_02B.gxt", "start_center_02B.gxt", "start_r_bottom_02B.gxt",
+	},
+	{
+		"start_l_top_03A.gxt", "start_center_03A.gxt", "start_r_top_03A.gxt",
+		"start_center_03A.gxt", "start_center_03A.gxt", "start_center_03A.gxt",
+		"start_l_bottom_03A.gxt", "start_center_03A.gxt", "start_r_bottom_03A.gxt",
+		"start_l_top_03B.gxt", "start_center_03B.gxt", "start_r_top_03B.gxt",
+		"start_center_03B.gxt", "start_center_03B.gxt", "start_center_03B.gxt",
+		"start_l_bottom_03B.gxt", "start_center_03B.gxt", "start_r_bottom_03B.gxt",
+	},
+	{
+		"start_l_top_04A.gxt", "start_center_04A.gxt", "start_r_top_04A.gxt",
+		"start_center_04A.gxt", "start_center_04A.gxt", "start_center_04A.gxt",
+		"start_l_bottom_04A.gxt", "start_center_04A.gxt", "start_r_bottom_04A.gxt",
+		"start_l_top_04B.gxt", "start_center_04B.gxt", "start_r_top_04B.gxt",
+		"start_center_04B.gxt", "start_center_04B.gxt", "start_center_04B.gxt",
+		"start_l_bottom_04B.gxt", "start_center_04B.gxt", "start_r_bottom_04B.gxt",
+	},
+	{
+		"start_l_top_05A.gxt", "start_center_05A.gxt", "start_r_top_05A.gxt",
+		"start_center_05A.gxt", "start_center_05A.gxt", "start_center_05A.gxt",
+		"start_l_bottom_05A.gxt", "start_center_05A.gxt", "start_r_bottom_05A.gxt",
+		"start_l_top_05B.gxt", "start_center_05B.gxt", "start_r_top_05B.gxt",
+		"start_center_05B.gxt", "start_center_05B.gxt", "start_center_05B.gxt",
+		"start_l_bottom_05B.gxt", "start_center_05B.gxt", "start_r_bottom_05B.gxt",
+	},
+};
+
+static const char *const kMenuStartBtnModels[5][4] = {
+	{ "ui002_mid_01b.irm", "ui001_top_01b.irm", "ui002_mid_01a.irm", "ui001_top_01a.irm" },
+	{ "ui002_mid_02b.irm", "ui001_top_02b.irm", "ui002_mid_02a.irm", "ui001_top_02a.irm" },
+	{ "ui002_mid_03b.irm", "ui001_top_03b.irm", "ui002_mid_03a.irm", "ui001_top_03a.irm" },
+	{ "ui002_mid_04b.irm", "ui001_top_04b.irm", "ui002_mid_04a.irm", "ui001_top_04a.irm" },
+	{ "ui002_mid_05b.irm", "ui001_top_05b.irm", "ui002_mid_05a.irm", "ui001_top_05a.irm" },
+};
+
+static const char *const kMenuStartBtnSkels[5][4] = {
+	{ "ui002_mid_01b.skelpsp2", "ui001_top_01b.skelpsp2", "ui002_mid_01a.skelpsp2", "ui001_top_01a.skelpsp2" },
+	{ "ui002_mid_02b.skelpsp2", "ui001_top_02b.skelpsp2", "ui002_mid_02a.skelpsp2", "ui001_top_02a.skelpsp2" },
+	{ "ui002_mid_03b.skelpsp2", "ui001_top_03b.skelpsp2", "ui002_mid_03a.skelpsp2", "ui001_top_03a.skelpsp2" },
+	{ "ui002_mid_04b.skelpsp2", "ui001_top_04b.skelpsp2", "ui002_mid_04a.skelpsp2", "ui001_top_04a.skelpsp2" },
+	{ "ui002_mid_05b.skelpsp2", "ui001_top_05b.skelpsp2", "ui002_mid_05a.skelpsp2", "ui001_top_05a.skelpsp2" },
+};
+
+static const char *const kMenuStartBtnAnims[4] = {
+	"mm002_mid_01b.animpsp2",
+	"mm001_top_01b.animpsp2",
+	"mm002_mid_01a.animpsp2",
+	"mm001_top_01a.animpsp2",
+};
+
+static const int kMenuStripOrder[3] = { 1, 3, 2 };
+
+struct WpMenuNamedEntry {
+	const char *m_name;
+	int m_value;
+};
+
+struct WpMenuResultEntry {
+	const char *m_name;
+	int m_panelCount;
+	int m_mode;
+};
+
+struct WpMenuPanelLayout {
+	int m_kind;
+	float m_x;
+	float m_y;
+};
+
+static const WpMenuNamedEntry kMenuHelpEntries[15] = {
+	{ "top_app", 0 },
+	{ "top_help", 4 },
+	{ "guide_help", 9 },
+	{ "top_1st_help", 4 },
+	{ "1st_help", 8 },
+	{ "flick_help", 8 },
+	{ "back_help", 9 },
+	{ "top_slide_help", 4 },
+	{ "sp_help", 9 },
+	{ "top_bb_help", 4 },
+	{ "bb_help", 10 },
+	{ "top_sw_help", 4 },
+	{ "sw_help", 10 },
+	{ "top_hf_help", 4 },
+	{ "hf_help", 9 },
+};
+
+static const WpMenuNamedEntry kMenuExitEntries[7] = {
+	{ "1st_exit", 2 },
+	{ "flick_exit", 2 },
+	{ "back_exit", 2 },
+	{ "sp_exit", 2 },
+	{ "bb_exit", 2 },
+	{ "sw_exit", 1 },
+	{ "default_exit", 1 },
+};
+
+static const WpMenuResultEntry kMenuResultEntries[6] = {
+	{ "1st_result", 3, 0 },
+	{ "flick_result", 3, 0 },
+	{ "back_result", 3, 0 },
+	{ "final_result", 2, 2 },
+	{ "bb_result", 2, 1 },
+	{ "sp_result", 2, 0 },
+};
+
+static const WpMenuPanelLayout kMenuExitPanels[7][2] = {
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { 5, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { 5, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { 5, 485.0f, 277.0f } },
+	{ { 2, 11.0f, 144.0f }, { -1, 0.0f, 0.0f } },
+};
+
+static const WpMenuPanelLayout kMenuResultPanels[6][3] = {
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f }, { 3, 485.0f, 11.0f } },
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f }, { 3, 485.0f, 11.0f } },
+	{ { 2, 11.0f, 144.0f }, { 1, 485.0f, 277.0f }, { 4, 485.0f, 11.0f } },
+	{ { 2, 485.0f, 11.0f }, { 5, 485.0f, 277.0f }, { 5, 485.0f, 277.0f } },
+	{ { 2, 485.0f, 11.0f }, { 5, 485.0f, 277.0f }, { 1, 11.0f, 144.0f } },
+	{ { 2, 485.0f, 11.0f }, { 5, 485.0f, 277.0f }, { 1, 11.0f, 144.0f } },
+};
+
+static const char *const kMenuLogoPaths[19][2] = {
+	{ "common/com_logo_a1_ja.gxt", "common/com_logo_a2_ja.gxt" },
+	{ "common/com_logo_a1_en.gxt", "common/com_logo_a2_en.gxt" },
+	{ "common/com_logo_a1_fr.gxt", "common/com_logo_a2_fr.gxt" },
+	{ "common/com_logo_a1_sp.gxt", "common/com_logo_a2_sp.gxt" },
+	{ "common/com_logo_a1_ge.gxt", "common/com_logo_a2_ge.gxt" },
+	{ "common/com_logo_a1_it.gxt", "common/com_logo_a2_it.gxt" },
+	{ "common/com_logo_a1_du.gxt", "common/com_logo_a2_du.gxt" },
+	{ "common/com_logo_a1_pr.gxt", "common/com_logo_a2_pr.gxt" },
+	{ "common/com_logo_a1_ru.gxt", "common/com_logo_a2_ru.gxt" },
+	{ "common/com_logo_a1_ko.gxt", "common/com_logo_a2_ko.gxt" },
+	{ "common/com_logo_a1_en.gxt", "common/com_logo_a2_en.gxt" },
+	{ "common/com_logo_a1_en.gxt", "common/com_logo_a2_en.gxt" },
+	{ "common/com_logo_a1_fi.gxt", "common/com_logo_a2_fi.gxt" },
+	{ "common/com_logo_a1_sw.gxt", "common/com_logo_a2_sw.gxt" },
+	{ "common/com_logo_a1_da.gxt", "common/com_logo_a2_da.gxt" },
+	{ "common/com_logo_a1_no.gxt", "common/com_logo_a2_no.gxt" },
+	{ "common/com_logo_a1_pl.gxt", "common/com_logo_a2_pl.gxt" },
+	{ "common/com_logo_a1_pb.gxt", "common/com_logo_a2_pb.gxt" },
+	{ "common/com_logo_a1_en.gxt", "common/com_logo_a2_en.gxt" },
+};
+
+static const char *const kMenuSlideIcons[9] = {
+	"slidepazzle/hlp_icn_15pzl_io.gxt",
+	"slidepazzle/hlp_icn_15pzl_cam.gxt",
+	"slidepazzle/hlp_icn_15pzl_back.gxt",
+	"slidepazzle/hlp_icn_15pzl_back2.gxt",
+	"slidepazzle/hlp_icn_15pzl_7pc.gxt",
+	"slidepazzle/hlp_icn_15pzl_8pc.gxt",
+	"slidepazzle/hlp_icn_15pzl_14pc.gxt",
+	"slidepazzle/hlp_icn_15pzl_15pc.gxt",
+	"slidepazzle/hlp_icn_15pzl_exp.gxt",
+};
+
+static const char *const kMenuSoundwaveIcons[2] = {
+	"soundwave/hlp_icn_swave_del.gxt",
+	"soundwave/hlp_icn_swave_music.gxt",
+};
+
+static const char *const kMenuHellofaceIcons[2] = {
+	"helloface/hlp_icn_helof_cam.gxt",
+	"helloface/hlp_icn_helof_cam2.gxt",
+};
+
+extern const char *wpCharaDisplayAuxGetBasePath(void);
+extern int wpCharaInitMotCtrl(void *object, const char *name);
+extern int wpCharaRegisterMotData(void *object, const char *path, const char *key);
+extern float wpPixelXToNdc(float x);
+extern float wpPixelYToNdc(float y);
+
+/* 0x81041f14 */
+void WpMenuTileWidget::init(float x, float y, int param, int themeId, void *touchPanel,
+			    int argX, int argY, float labelOffsetX, float labelOffsetY,
+			    float labelScale, const unsigned char *text, WpFont *font,
+			    int hasDualModels, uint8_t *busyFlag)
+{
+	m_x = x;
+	m_y = y;
+	float *labelOff = reinterpret_cast<float *>(m_subTextPad);
+	labelOff[0] = labelOffsetX;
+	labelOff[1] = labelOffsetY;
+	labelOff[2] = labelScale;
+	m_busyFlag = busyFlag;
+	m_isActive = 1;
+	if (y < 272.0f)
+		m_waitTimer = 1;
+
+	resetAnims(0);
+
+	m_param = param;
+	m_w = 464.0f;
+	m_h = 123.0f;
+	m_color = 0xFFFFFFFFu;
+	m_touchX1 = static_cast<uint16_t>(x);
+	m_touchY1 = static_cast<uint16_t>(y);
+	m_touchX2 = static_cast<uint16_t>(x) + static_cast<uint16_t>(m_w);
+	m_touchY2 = static_cast<uint16_t>(y) + static_cast<uint16_t>(m_h);
+	m_argX = argX;
+	m_argY = argY;
+	m_touchPanel = touchPanel;
+
+	char savedBasePath[256];
+	strcpy(savedBasePath, wpCharaDisplayAuxGetBasePath());
+	wpCharaSetBasePathStorages("graphics/ui/ja/common/startbutton/", "");
+
+	const char *const *texNames = kMenuStartBtnTex[themeId];
+	for (int group = 0; group < 2; ++group) {
+		for (int slot = 0; slot < 9; ++slot) {
+			WpMenuTexSlot *dst = &m_slotGroups[group * 3 + slot / 3].m_slots[slot % 3];
+			wpCharaDisplayAuxInitSlot(&dst->m_slot,
+						  reinterpret_cast<int>(texNames[group * 9 + slot]));
+		}
+	}
+
+	m_hasDualModels = hasDualModels;
+	if (hasDualModels != 0) {
+		unsigned int opts[10] = {
+			0, 0xFFFFFFDFu, 0, 0xFFFFFBFFu, 0, 0, 0, 2, 0, 0
+		};
+		float modelX = x - 247.0f;
+		float modelY = y - 78.0f;
+		if (y <= 11.0f)
+			modelY += 266.0f;
+		else if (y > 270.0f)
+			modelY -= 266.0f;
+
+		const char *const *modelNames = kMenuStartBtnModels[themeId];
+		const char *const *skelNames = kMenuStartBtnSkels[themeId];
+		const char *const *animNames = kMenuStartBtnAnims;
+		for (int pair = 0; pair < 2; ++pair) {
+			for (int idx = 0; idx < 2; ++idx) {
+				CharaObject *obj = (idx == 0) ? &m_modelPairs[pair].m_first
+							      : &m_modelPairs[pair].m_second;
+				obj->initMenuObject(reinterpret_cast<WpCamera *>(m_hasDualModels));
+				obj->allocateHeapHandle(modelNames[pair * 2 + idx], opts, 1);
+				wpCharaInitMotCtrl(&obj->m_motion, skelNames[pair * 2 + idx]);
+				wpCharaRegisterMotData(&obj->m_motion, animNames[pair * 2 + idx], "change");
+				obj->m_position.x = modelX;
+				obj->m_position.y = modelY;
+				obj->m_position.z = 0.0f;
+				obj->m_useQuaternion = 0;
+				obj->m_eulerY = 0.0f;
+				obj->m_eulerZ = 0.0f;
+				obj->m_scaleX = 1.0f;
+				obj->m_scaleY = 1.0f;
+				obj->m_scaleZ = 1.0f;
+				obj->m_eulerX = 180.0f;
+				obj->setPendingModeTwo();
+			}
+		}
+	}
+
+	wpCharaSetBasePathStorages(savedBasePath, "");
+
+	float subX = x + labelOff[0];
+	float subY = y + labelOff[1];
+	float subScale = labelOff[2];
+	m_subText.WpMenuWidgetBase::init(subX, subY, subScale, subScale, param, 0xFFFFFFFFu);
+	m_subText.m_x = wpPixelXToNdc(subX);
+	m_subText.m_y = wpPixelYToNdc(subY);
+	font->setSize(subScale * 10.125f, subScale * 10.125f);
+	WpGlyph *subGlyph = font->createGlyph(text, 0);
+	m_subText.m_glyph = subGlyph;
+	subGlyph->m_alignX = 1;
+	subGlyph->m_alignY = 1;
+	m_subText.m_scale = 1.0f;
+
+	float titleX = x + labelOff[0];
+	float titleY = y + labelOff[1];
+	float titleScale = labelOff[2] + 0.2f;
+	m_titleText.WpMenuWidgetBase::init(titleX, titleY, titleScale, titleScale, param, 0xFFFFFFFFu);
+	m_titleText.m_x = wpPixelXToNdc(titleX);
+	m_titleText.m_y = wpPixelYToNdc(titleY);
+	font->setSize(titleScale * 10.125f, titleScale * 10.125f);
+	WpGlyph *titleGlyph = font->createGlyph(text, 0);
+	m_titleText.m_glyph = titleGlyph;
+	titleGlyph->m_alignX = 1;
+	titleGlyph->m_alignY = 1;
+	m_titleText.m_scale = 1.0f;
+
+	m_modelSwitchTimer = 10;
+	m_stateFlag = -1;
+}
+
 static inline void wpMenuInitBgButton(WpMenuAppEntry *entry, float x, float y, float w, float h,
 				      const char *texC, const char *texAB,
 				      int argX, int argY, int mode,
