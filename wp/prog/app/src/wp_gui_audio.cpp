@@ -3,6 +3,8 @@
 
 #include <rtc.h>
 
+extern "C" int sceSndxSetRandomSeed(unsigned int seed);
+
 WpGuiSoundFileLoaderBase *g_guiSoundFileLoader;
 WpGuiSoundEngine *g_guiAudioEngine;
 int g_guiBgmHandle;
@@ -68,7 +70,7 @@ int wpGuiAudioInit()
 
 	SceRtcTick tick;
 	sceRtcGetCurrentTick(&tick);
-	wpGuiAudioSeedRandom(tick.tick);
+	sceSndxSetRandomSeed(static_cast<unsigned int>(tick.tick));
 
 	g_guiBgmHandle = g_guiAudioEngine->play("BGM_InGame2", g_sndBgmInGame2, 1.0f);
 	return g_guiBgmHandle;

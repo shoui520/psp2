@@ -729,8 +729,6 @@ __attribute__((noinline)) int bxVFontNextPow2(int value)
 }
 
 extern void *bxVFontAllocTex(size_t size);
-extern void *bxVFontTexInit(void *mem);
-extern void bxVFontTexSetup(void *tex, int width, int height, uint32_t format);
 extern void *bxVFontTexData(void *tex);
 
 struct BxVFontPvfGlyphNode : public BxVFontObjectBase {
@@ -788,8 +786,9 @@ BxVFontPvfFace::BxVFontPvfFace(int index, ScePvf_t_fontId fontId, float size)
 	int texW = bxVFontNextPow2(16 * cellW + 1);
 	int texH = bxVFontNextPow2(16 * cellH + 1);
 	void *texMem = bxVFontAllocTex(0x24u);
-	m_texture = (texMem != NULL) ? bxVFontTexInit(texMem) : NULL;
-	bxVFontTexSetup(m_texture, texW, texH, 0x94000000u);
+	m_texture = (texMem != NULL) ? bxVFontTexInit(static_cast<WpGuiTexture *>(texMem)) : NULL;
+	bxVFontTexSetup(static_cast<WpGuiTexture *>(m_texture), texW, texH,
+			static_cast<SceGxmTextureFormat>(0x94000000u), 0, 0);
 	memset(bxVFontTexData(m_texture), 0, static_cast<size_t>(texH * texW / 2));
 	unsigned int *pal = bxVFontTexPalette(m_texture);
 	int grad = 0;
@@ -1019,8 +1018,6 @@ struct BxVFontCharNode {
 extern int g_bxVFontTextCounter;
 extern void *bxVFontPoolAlloc(size_t size, void *pool);
 extern void *bxVFontRootNodeInit(void *mem);
-extern void bxVFontNodeSetName(void *node, const char *name);
-extern void bxVFontNodeSetScale(void *node, float scale);
 extern BxVFontCharNode *bxVFontCharNodeInit(
 	void *mem, void *mat, void *allMats, int offset,
 	sce::Vectormath::Simd::Aos::Vector4 topLeft,
@@ -1051,8 +1048,8 @@ __attribute__((noinline)) void BxVFontText::upload()
 
 	void *rootMem = bxVFontAllocTex(0x328u);
 	void *root = (rootMem != NULL) ? bxVFontRootNodeInit(rootMem) : NULL;
-	bxVFontNodeSetName(root, "FontRoot");
-	bxVFontNodeSetScale(root, 1.0f);
+	bxVFontNodeSetName(static_cast<WpGuiNodeBase *>(root), "FontRoot");
+	bxVFontNodeSetScale(static_cast<WpGuiNodeBase *>(root), 1.0f);
 	m_nodes[0] = root;
 
 	const uint16_t *p = m_str;
@@ -1131,7 +1128,7 @@ __attribute__((noinline)) void BxVFontText::upload()
 						topLeft, bottomRight, uvTopLeft, uvBottomRight);
 
 				char *name = m_strings.format("C%03x", nodeIndex);
-				bxVFontNodeSetName(node, name);
+				bxVFontNodeSetName(reinterpret_cast<WpGuiNodeBase *>(node), name);
 				uint64x2_t maskW = vcombine_u64(vdup_n_u64(0xFFFFFFFFULL), vdup_n_u64(0ULL));
 				node->m_pos = Vector4(vbslq_f32(vreinterpretq_u32_u64(maskW), cursor.get128(), node->m_pos.get128()));
 				node->m_flags |= 1u;

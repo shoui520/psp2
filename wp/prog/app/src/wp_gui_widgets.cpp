@@ -2135,7 +2135,6 @@ __attribute__((noinline)) void wpGuiPanelTickA(WpGuiAllocatorBase *panel)
 	}
 }
 
-extern void wpGuiMaterialSetTexture(void *mat, void *tex);
 
 struct WpGuiCameraPanel;
 
@@ -2562,13 +2561,13 @@ extern void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
 				      int duration, int loop, int flag);
 extern void wpGuiOverlayInnerAnimPlayEx(WpGuiOverlayTextState *anim, int duration,
 					int flag, float speed, WpGuiOverlayTextState *self);
-extern void wpGuiMaterialSetTexture(void *mat, void *tex);
 extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
 extern uint8_t g_guiFloatSoundHandle;
 
 __attribute__((noinline)) void wpGuiOverlayInnerTexSetMain(WpGuiOverlayTextureHolder *holder, uint32_t tex)
 {
-	wpGuiMaterialSetTexture(holder->m_material, reinterpret_cast<void *>(tex));
+	wpGuiMaterialSetTexture(reinterpret_cast<WpGuiMaterial *>(holder->m_material),
+				reinterpret_cast<WpGuiMaterialBase *>(tex));
 }
 
 __attribute__((noinline)) void wpGuiOverlayInnerTexCommit(WpGuiOverlayTextureHolder *holder)
