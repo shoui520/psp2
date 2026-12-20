@@ -2203,6 +2203,362 @@ __attribute__((noinline)) void wpGuiDrawableReadAttrs(WpGuiVtxBuildDesc *desc, v
 	}
 }
 
+extern const uint8_t *wpGuiAnimDescFindType(const uint8_t *desc, uint8_t targetType);
+
+struct WpGuiDakChannelDesc {
+	uint8_t *m_data;
+	int16_t m_stride;
+	int16_t m_param;
+	int16_t m_count;
+	uint8_t m_type;
+	uint8_t m_interp;
+};
+
+struct WpGuiDakTrackHeader {
+	void *m_vtable;
+	WpGuiDakChannelDesc *m_channels;
+	void *m_linkVtable;
+	uint32_t m_linkNext;
+	float32x4_t m_pos;
+	float32x4_t m_rot;
+	uint8_t m_localState[0x40 - 0x30];
+	void *m_subVtable;
+	uint8_t m_subState[0x68 - 0x44];
+	uint8_t m_hasBind;
+	uint8_t m_bindTail[0x70 - 0x69];
+	float32x4_t m_invRow0;
+	float32x4_t m_invRow1;
+	float32x4_t m_invRow2;
+	float32x4_t m_invRow3;
+	float32x4_t m_baseScale;
+	uint32_t m_hasTransform;
+	int16_t m_channelCount;
+	uint16_t m_flags;
+	uint32_t m_reservedTail;
+};
+
+/* 0x8112cb18 */
+__attribute__((noinline))
+int wpGuiDakReadChannel(WpGuiDakChannelDesc *ch, WpGuiDakTrackHeader *track, WpGuiStreamReader *stream)
+{
+	uint8_t *p = stream->m_cur;
+	uint8_t chType = p[0];
+	uint8_t interp = p[1];
+	ch->m_type = chType;
+	ch->m_interp = interp;
+	int16_t count = *reinterpret_cast<const int16_t *>(p + 2);
+	uint8_t *data = p + 4;
+	if (chType == 16) {
+		ch->m_param = count;
+		count = *reinterpret_cast<const int16_t *>(p + 6);
+		data = p + 8;
+	}
+	ch->m_count = count;
+
+	int16_t stride = ch->m_stride;
+	int flags = 0;
+
+	if (chType > 96) {
+		if (chType > 129) {
+			if (chType == 241) {
+				stride = 10;
+				flags = 2048;
+			} else if (chType == 242) {
+				stride = 1;
+				flags = 2048;
+			} else if (chType == 144) {
+				stride = 4;
+			}
+		} else if (chType <= 98) {
+			stride = 10;
+			flags = 64;
+		} else if (chType > 111) {
+			switch (chType) {
+			case 112: case 113: case 114: case 115: case 117: case 118:
+				stride = 4;
+				flags = 128;
+				break;
+			case 128:
+				stride = 4;
+				flags = 256;
+				break;
+			case 129:
+				stride = 4;
+				flags = 512;
+				break;
+			default:
+				break;
+			}
+		}
+	} else if (chType > 33) {
+		if (chType > 80) {
+			if (chType > 95) {
+				stride = 4;
+				flags = 64;
+			}
+		} else if (chType > 47) {
+			switch (chType) {
+			case '0': case '9':
+				stride = 2;
+				flags = 4;
+				break;
+			case '1':
+				stride = 4;
+				break;
+			case '8':
+				stride = 10;
+				break;
+			case '@': case 'B': case 'D':
+				stride = 2;
+				flags = 8;
+				break;
+			case 'A':
+				stride = 4;
+				flags = 8;
+				break;
+			case 'C':
+				stride = 3;
+				flags = 1024;
+				break;
+			case 'P':
+				stride = 4;
+				flags = 32;
+				break;
+			default:
+				break;
+			}
+		}
+	} else if (chType > 16) {
+		if (chType > 31) {
+			stride = 4;
+			flags = 2;
+		}
+	} else if (chType > 0) {
+		switch (chType) {
+		case 1: {
+			const float *vals = reinterpret_cast<const float *>(data);
+			track->m_baseScale = vsetq_lane_f32(vals[3],
+					     vsetq_lane_f32(vals[2],
+					     vsetq_lane_f32(vals[1],
+					     vsetq_lane_f32(vals[0], vdupq_n_f32(0.0f), 0), 1), 2), 3);
+			data += 16;
+			flags = 1;
+			if (interp == 1) stride = 3;
+			else if (interp == 2) stride = 4;
+			else if (interp == 15) stride = 10;
+			else if (interp == 18) stride = 6;
+			break;
+		}
+		case 2:
+			flags = 1;
+			if (interp == 15) stride = 7;
+			else if (interp == 1) stride = 3;
+			else if (interp == 2) stride = 4;
+			break;
+		case 3:
+			flags = 1;
+			if (interp == 15) stride = 6;
+			break;
+		case 8: case 9: case 10:
+			stride = 4;
+			flags = 16385;
+			break;
+		case 16:
+			stride = 4;
+			flags = 16;
+			break;
+		default:
+			break;
+		}
+	}
+
+	ch->m_stride = stride;
+	uint32_t byteSize;
+	if (interp == 11) {
+		if (ch->m_count <= 0)
+			ch->m_count = 0x7FFF;
+		byteSize = (stride == 4) ? 12u : 20u;
+	} else {
+		byteSize = static_cast<uint32_t>(4 * stride * ch->m_count);
+	}
+	ch->m_data = data;
+	stream->m_cur = data + byteSize;
+	return flags;
+}
+
+/* 0x8112cf54 */
+__attribute__((noinline))
+void wpGuiDakReadTrack(WpGuiDakTrackHeader *track, WpGuiDakChannelDesc *chPool, WpGuiStreamReader *stream)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	const uint8_t *p = stream->m_cur;
+	uint32_t hasXform = *reinterpret_cast<const uint32_t *>(p);
+	int16_t chCount = *reinterpret_cast<const int16_t *>(p + 4);
+	track->m_hasTransform = hasXform;
+	track->m_channelCount = chCount;
+	track->m_channels = NULL;
+	track->m_flags = 0;
+	stream->m_cur = const_cast<uint8_t *>(p + 8);
+
+	if (hasXform != 0) {
+		const float *vals = reinterpret_cast<const float *>(p + 8);
+		Vector3 pos(vals[0], vals[1], vals[2]);
+		Quat rot(vals[3], vals[4], vals[5], vals[6]);
+		Vector3 scl(vals[7], vals[8], vals[9]);
+		stream->m_cur = const_cast<uint8_t *>(p + 48);
+
+		memcpy(&track->m_pos, &pos, sizeof(float32x4_t));
+		memcpy(&track->m_rot, &rot, sizeof(float32x4_t));
+
+		Matrix3 basis(rot);
+		Matrix4 world(Transform3(basis, pos));
+		Matrix4 inv = inverse(world);
+		float32x4_t sclVec = vdupq_n_f32(1.0f);
+		sclVec = vsetq_lane_f32(scl.getX(), sclVec, 0);
+		sclVec = vsetq_lane_f32(scl.getY(), sclVec, 1);
+		sclVec = vsetq_lane_f32(scl.getZ(), sclVec, 2);
+		memcpy(&track->m_invRow0, &inv, 64u);
+		track->m_baseScale = sclVec;
+	}
+
+	if (chCount > 0) {
+		track->m_channels = chPool;
+		uint16_t flags = 0;
+		for (int i = 0; i < chCount; ++i) {
+			flags |= static_cast<uint16_t>(wpGuiDakReadChannel(&chPool[i], track, stream));
+			track->m_flags = flags;
+		}
+	}
+}
+
+/* 0x8112ce7e */
+__attribute__((noinline))
+void wpGuiDakInitHash(uint8_t *dak, const uint8_t *desc)
+{
+	if (*reinterpret_cast<uint32_t *>(dak + 0x10) != 0u)
+		return;
+	*reinterpret_cast<const uint8_t **>(dak + 0x0C) = desc;
+	void **buckets = static_cast<void **>(bxVFontPoolAlloc(0x80u, g_guiLibAllocator));
+	*reinterpret_cast<void ***>(dak + 0x10) = buckets;
+	memset(buckets, 0, 0x80u);
+
+	int16_t count = *reinterpret_cast<const int16_t *>(desc + 8);
+	int16_t stride = *reinterpret_cast<const int16_t *>(desc + 4);
+	const uint8_t *entries = *reinterpret_cast<const uint8_t *const *>(desc);
+	for (int i = 0; i < count; ++i) {
+		uint32_t hash = *reinterpret_cast<const uint32_t *>(entries + i * stride * 4 + 4);
+		uint32_t slot = hash & 0x1Fu;
+		uint32_t *list = static_cast<uint32_t *>(buckets[slot]);
+		if (list == NULL) {
+			list = static_cast<uint32_t *>(wpGuiAllocGfxObj(0x14u));
+			if (list != NULL) {
+				list[0] = 0u;
+				list[1] = 0u;
+				list[2] = 0u;
+				list[3] = 0u;
+			}
+			buckets[slot] = list;
+		}
+		uint32_t *node = static_cast<uint32_t *>(wpGuiAllocGfxObj(0x10u));
+		if (node != NULL) {
+			node[0] = 0u;
+			node[3] = static_cast<uint32_t>(i);
+			node[1] = reinterpret_cast<uint32_t>(list + 1);
+			node[2] = list[3];
+			if (list[3] != 0u)
+				*reinterpret_cast<uint32_t **>(list[3] + 4u) = node;
+			list[3] = reinterpret_cast<uint32_t>(node);
+		}
+	}
+}
+
+/* 0x8112d77c */
+__attribute__((noinline))
+void wpGuiDakParse(uint8_t *dak, WpGuiStreamReader *stream)
+{
+	uint8_t *p = stream->m_cur;
+	int16_t trackCount = static_cast<int16_t>(*reinterpret_cast<const uint32_t *>(p));
+	uint32_t rawFlags = *reinterpret_cast<const uint32_t *>(p + 4);
+	uint32_t duration = *reinterpret_cast<const uint32_t *>(p + 8);
+	stream->m_cur = p + 12;
+
+	*reinterpret_cast<int16_t *>(dak + 0x26) = trackCount;
+	uint16_t flags = 0;
+	if ((rawFlags & 1u) != 0u) flags |= 0x1000u;
+	if ((rawFlags & 0x10u) != 0u) flags |= 0x2000u;
+	*reinterpret_cast<uint16_t *>(dak + 0x24) = flags;
+	*reinterpret_cast<uint32_t *>(dak + 0x20) = duration;
+
+	uint8_t *trackArr = static_cast<uint8_t *>(
+		bxVFontMaterialArrayNew(static_cast<size_t>(trackCount) * sizeof(WpGuiDakTrackHeader) + 8u));
+	WpGuiDakTrackHeader *tracks = NULL;
+	if (trackArr != NULL) {
+		*reinterpret_cast<int *>(trackArr + 4) = trackCount;
+		tracks = reinterpret_cast<WpGuiDakTrackHeader *>(trackArr + 8);
+		for (int i = 0; i < trackCount; ++i) {
+			tracks[i].m_vtable = NULL;
+			tracks[i].m_linkVtable = NULL;
+			tracks[i].m_subVtable = NULL;
+			tracks[i].m_hasBind = 0;
+		}
+	}
+	*reinterpret_cast<WpGuiDakTrackHeader **>(dak + 0x1C) = tracks;
+
+	WpGuiDakChannelDesc *chBase = static_cast<WpGuiDakChannelDesc *>(
+		g_guiLibAllocator->allocate(static_cast<size_t>(trackCount) * 3072u));
+	*reinterpret_cast<WpGuiDakChannelDesc **>(dak + 0x04) = chBase;
+
+	WpGuiDakChannelDesc *chCur = chBase;
+	for (int i = 0; i < trackCount; ++i) {
+		uint32_t wordSpan = *reinterpret_cast<const uint32_t *>(stream->m_cur);
+		stream->m_cur += 4;
+		wpGuiDakReadTrack(&tracks[i], chCur, stream);
+		chCur += tracks[i].m_channelCount;
+		*reinterpret_cast<uint16_t *>(dak + 0x24) |= tracks[i].m_flags;
+		if ((tracks[i].m_flags & 0x400u) != 0u) {
+			const uint8_t *desc = wpGuiAnimDescFindType(
+				reinterpret_cast<const uint8_t *>(&tracks[i]), 67);
+			wpGuiDakInitHash(dak, desc);
+		}
+		stream->m_cur = stream->m_base + wordSpan * 4u;
+	}
+
+	uint32_t usedBytes = static_cast<uint32_t>(
+		reinterpret_cast<uintptr_t>(chCur) - reinterpret_cast<uintptr_t>(chBase));
+	*reinterpret_cast<void **>(dak + 0x04) = g_guiLibAllocator->reallocate(chBase, usedBytes);
+
+	if ((*reinterpret_cast<const uint16_t *>(dak + 0x24) & 4u) != 0u) {
+		uint8_t *ep = stream->m_cur;
+		uint32_t wordSpan = *reinterpret_cast<const uint32_t *>(ep);
+		int16_t eventCount = static_cast<int16_t>(*reinterpret_cast<const uint32_t *>(ep + 4));
+		*reinterpret_cast<int16_t *>(dak + 0x28) = eventCount;
+		*reinterpret_cast<uint8_t **>(dak + 0x2C) = ep + 8;
+		stream->m_cur = stream->m_base + wordSpan * 4u;
+	} else {
+		*reinterpret_cast<int16_t *>(dak + 0x28) = 0;
+	}
+	*reinterpret_cast<uint8_t **>(dak + 0x08) = stream->m_cur;
+	*reinterpret_cast<const char **>(dak + 0x18) = "dummy";
+}
+
+/* 0x8112d924 */
+__attribute__((noinline))
+void *wpGuiDakCreate(void *mem, void *data)
+{
+	uint32_t *dak = static_cast<uint32_t *>(mem);
+	uint32_t *src = static_cast<uint32_t *>(data);
+	dak[0] = 0u;
+	dak[3] = 0u;
+	dak[4] = 0u;
+	if (src[0] == 0x004B4144u) {
+		WpGuiStreamReader stream;
+		stream.m_base = reinterpret_cast<uint8_t *>(src);
+		stream.m_cur = reinterpret_cast<uint8_t *>(src + 2);
+		wpGuiDakParse(reinterpret_cast<uint8_t *>(dak), &stream);
+	}
+	return dak;
+}
+
 /* 0x8112b9da */
 __attribute__((noinline)) void wpGuiDrawableReadMesh(WpGuiVtxBuildDesc *desc, void *streamPtr,
 						     void *nodePtr, float32x4_t *outColor)
