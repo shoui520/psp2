@@ -127,13 +127,13 @@ int POPMailDownloadManager::InsertReceivedUid(SqliteDatabase *db)
 	stmt->BindInt(":MessageID", m_statusCode);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
-	if (ret >= 0) {
-		stmt.Reset(NULL);
+	if (ret < 0) {
+		if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
+			m_cancelled = true;
 		db->Unlock();
 		return ret;
 	}
-	if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
-		m_cancelled = true;
+	stmt.Reset(NULL);
 	db->Unlock();
 	return ret;
 }
@@ -156,18 +156,18 @@ int POPMailDownloadManager::UpdateMessagePreview(SqliteDatabase *db, const Strin
 	stmt->BindText(":To", to ? to->GetString() : "");
 	stmt->BindText(":Cc", cc ? cc->GetString() : "");
 	stmt->BindText(":Bcc", bcc ? bcc->GetString() : "");
-	stmt->BindText(":ReplyTo", (bcc && replyTo) ? replyTo->GetString() : "");
+	stmt->BindText(":ReplyTo", bcc ? replyTo->GetString() : "");
 	stmt->BindInt(":AccountID", m_accountId);
 	stmt->BindInt(":MessageID", m_statusCode);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
-	if (ret >= 0) {
-		stmt.Reset(NULL);
+	if (ret < 0) {
+		if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
+			m_cancelled = true;
 		db->Unlock();
 		return ret;
 	}
-	if (ret == static_cast<int>(0x8001001Cu) || ret == static_cast<int>(0x80106A6Cu))
-		m_cancelled = true;
+	stmt.Reset(NULL);
 	db->Unlock();
 	return ret;
 }
@@ -205,8 +205,12 @@ int POPMailDownloadManager::SelectFirstTextPart(SqliteDatabase *db, int *outPart
 			*outPartIndex = idx->value;
 	}
 	stmt->Close();
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
 	db->Unlock();
-	return ret < 0 ? ret : 0;
+	return 0;
 }
 
 int POPMailDownloadManager::FinalizeMessagePreview(SqliteDatabase *db)
@@ -336,8 +340,12 @@ int POPMailDownloadManager::DeleteMessagePart(SqliteDatabase *db, int partIndex)
 	stmt->BindInt(":PartIndex", partIndex);
 	ret = stmt->ExecuteUpdate();
 	stmt->Close();
+	if (ret < 0) {
+		db->Unlock();
+		return ret;
+	}
 	db->Unlock();
-	return ret < 0 ? ret : 0;
+	return 0;
 }
 
 int POPMailDownloadManager::SaveMimePartBody(char **buf, int *bufLen,
