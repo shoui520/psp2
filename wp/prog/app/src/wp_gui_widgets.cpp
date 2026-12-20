@@ -1,5 +1,6 @@
 #include "wp_gui_widgets.h"
 #include "wp_gui_audio.h"
+#include "wp_gui_font_pool.h"
 #include "chara.h"
 #include "sh_heap.h"
 
@@ -437,9 +438,9 @@ void *WpGuiHeap::allocAligned(size_t align, size_t size)
 void *WpGuiHeap::realloc(void *ptr, size_t size)
 {
 	void *cur = ptr;
-	if (m_heapIndex < 0)
-		return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
-	return m_heap.resize(cur, static_cast<int>(size));
+	if (m_heapIndex >= 0)
+		return m_heap.resize(cur, static_cast<int>(size));
+	return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
 }
 
 void WpGuiHeap::free(void *ptr)
@@ -470,9 +471,9 @@ void *WpGuiHeap::reallocArray(void *ptr, size_t size, int tag, int info)
 	(void)tag;
 	(void)info;
 	void *cur = ptr;
-	if (m_heapIndex < 0)
-		return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
-	return m_heap.resize(cur, static_cast<int>(size));
+	if (m_heapIndex >= 0)
+		return m_heap.resize(cur, static_cast<int>(size));
+	return m_heap.reallocate(cur, static_cast<unsigned int>(size), true);
 }
 
 void WpGuiHeap::freeArray(void *ptr, int tag, int info)
@@ -504,18 +505,6 @@ void wpGuiFontFree(void *userData, void *ptr)
 	(void)userData;
 	g_guiFontHeap->free(ptr);
 }
-
-struct WpGuiFontProxyBase {
-	virtual ~WpGuiFontProxyBase() {}
-	virtual void *alloc(size_t size) = 0;
-	virtual void *allocAligned(size_t align, size_t size) = 0;
-	virtual void *realloc(void *ptr, size_t size) = 0;
-	virtual void free(void *ptr) = 0;
-	virtual void *allocArray(size_t size, int tag, int info) = 0;
-	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info) = 0;
-	virtual void *reallocArray(void *ptr, size_t size, int tag, int info) = 0;
-	virtual void freeArray(void *ptr, int tag, int info) = 0;
-};
 
 struct WpGuiFontHeapProxy : public WpGuiFontProxyBase {
 	virtual ~WpGuiFontHeapProxy();
