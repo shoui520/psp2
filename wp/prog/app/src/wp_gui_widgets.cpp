@@ -17,7 +17,9 @@
 #include <screenshot.h>
 #include <shutter_sound.h>
 #include <stddef.h>
+#include <string>
 #include <string.h>
+#include <touch.h>
 
 extern void wpSceneSetBgNodeA(void *parent, WpGuiNode *node);
 extern void wpSceneSetBgNodeB(void *parent, WpGuiNode *node);
@@ -1118,15 +1120,22 @@ struct WpGuiCameraPanel {
 
 	uint8_t m_active;
 	uint8_t m_paused;
-	uint32_t m_flags;
-	uint8_t m_body[0x3CC];
+	uint8_t m_flagAlign[2];
+	uint32_t m_port;
+	uint32_t m_portMeta;
+	SceTouchData m_touchData;
+	SceTouchPanelInfo m_panelInfo;
+	uint8_t m_tracker[0x2A4];
+	void *m_listenerHead;
+	uint32_t m_listenerExtra;
+	uint8_t m_tailData[0x5C];
 	void *m_helper;
 	uint32_t m_tail;
 
 	WpGuiCameraPanel()
 		: m_active(1)
 		, m_paused(0)
-		, m_flags(0)
+		, m_port(0)
 		, m_helper(NULL)
 	{
 	}
@@ -1426,9 +1435,100 @@ extern WpGuiAllocatorBase *wpGuiCameraTexInit(void *mem);
 extern void wpGuiCameraTexSetup(WpGuiAllocatorBase *tex, int width, int height, uint32_t fmt, int mip, uint32_t usage);
 extern void *wpGuiCameraTexData(WpGuiAllocatorBase *tex);
 extern WpGuiAllocatorBase *wpGuiPanelHelperInit(void *mem);
-extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b);
+extern void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b) __attribute__((noinline));
 extern void *wpGuiConsoleInit(void *mem, const char *name, int x, int y, int w, int h);
 extern void wpGuiPanelHelperAttach(WpGuiAllocatorBase *helper, void *consoleBase);
+extern void wpGuiTouchTrackerInit(void *tracker, const SceTouchPanelInfo *info);
+extern void wpGuiTouchTrackerBegin(void *tracker, uint8_t active);
+extern void wpGuiTouchTrackerUpdate(void *tracker, const SceTouchData *data);
+
+struct WpGuiTouchListenerNode {
+	uint8_t m_data[0x24];
+	WpGuiTouchListenerNode *m_next;
+};
+
+struct WpGuiTouchCallback {
+	virtual ~WpGuiTouchCallback() {}
+	virtual void onNode(void *tracker, WpGuiTouchListenerNode *node) = 0;
+	virtual void onExtra(void *tracker, void *extra) = 0;
+	virtual void onFlush() = 0;
+};
+
+struct WpGuiButtonList {
+	void *m_head;
+	void *m_meta;
+	void **m_begin;
+	void **m_end;
+};
+
+struct WpGuiButtonItem {
+	virtual ~WpGuiButtonItem() {}
+	virtual void reset() = 0;
+	virtual void show() = 0;
+	virtual void hide() = 0;
+	virtual void enable() = 0;
+	virtual void disable() = 0;
+	virtual void update() = 0;
+};
+
+struct WpGuiFinderPlaneRef {
+	uint8_t m_data[0x08];
+	void *m_material;
+};
+
+__attribute__((noinline)) void wpGuiPanelConfigure(WpGuiCameraPanel *panel, unsigned int port, int a, int b)
+{
+	panel->m_active = static_cast<uint8_t>(a);
+	panel->m_paused = static_cast<uint8_t>(b);
+	panel->m_port = port;
+	if (sceTouchGetPanelInfo(port, &panel->m_panelInfo) < 0)
+		return;
+	if (sceTouchSetSamplingState(panel->m_port, SCE_TOUCH_SAMPLING_STATE_START) < 0)
+		return;
+	wpGuiTouchTrackerInit(panel->m_tracker, &panel->m_panelInfo);
+}
+
+__attribute__((noinline)) void wpGuiPanelTickB(WpGuiCameraPanel *panel)
+{
+	wpGuiTouchTrackerBegin(panel->m_tracker, panel->m_active);
+	if (panel->m_paused != 0)
+		sceTouchRead(panel->m_port, &panel->m_touchData, 1u);
+	else
+		sceTouchPeek(panel->m_port, &panel->m_touchData, 1u);
+	wpGuiTouchTrackerUpdate(panel->m_tracker, &panel->m_touchData);
+
+	WpGuiTouchListenerNode *node = static_cast<WpGuiTouchListenerNode *>(panel->m_listenerHead);
+	WpGuiTouchCallback *cb = static_cast<WpGuiTouchCallback *>(panel->m_helper);
+	while (node != NULL) {
+		if (cb != NULL) {
+			cb->onNode(panel->m_tracker, node);
+			cb = static_cast<WpGuiTouchCallback *>(panel->m_helper);
+		}
+		node = node->m_next;
+	}
+	if (panel->m_listenerExtra != 0) {
+		if (cb == NULL)
+			return;
+		cb->onExtra(panel->m_tracker, &panel->m_listenerExtra);
+		cb = static_cast<WpGuiTouchCallback *>(panel->m_helper);
+	}
+	if (cb != NULL)
+		cb->onFlush();
+}
+
+__attribute__((noinline)) void wpGuiPanelTickA(WpGuiAllocatorBase *panel)
+{
+	WpGuiButtonList *list = reinterpret_cast<WpGuiButtonList *>(panel);
+	void **it = list->m_begin;
+	while (it != list->m_end) {
+		typedef void (*UpdateFn)(void *);
+		void *item = *it++;
+		reinterpret_cast<UpdateFn>(
+			(*reinterpret_cast<void ***>(item))[0x20 / sizeof(void *)])(item);
+	}
+}
+
+extern void wpGuiMaterialSetTexture(void *mat, void *tex);
 
 struct WpGuiCameraPanel;
 
@@ -1700,15 +1800,15 @@ extern int g_guiDeltaMs;
 extern void *g_guiFaceDetector;
 extern uint8_t g_guiTapSoundHandle;
 
-extern void wpGuiPanelTickA(WpGuiAllocatorBase *panel);
-extern void wpGuiPanelTickB(WpGuiCameraPanel *panel);
+extern void wpGuiPanelTickA(WpGuiAllocatorBase *panel) __attribute__((noinline));
+extern void wpGuiPanelTickB(WpGuiCameraPanel *panel) __attribute__((noinline));
 extern void wpGuiBgPanelStart(WpGuiAllocatorBase *panel, int mode);
 extern int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panel);
 extern int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panel);
 extern int wpCharaGetInputStateFlag();
 extern void wpGuiAppUpdateIntro(WpGuiApp *app);
-extern void wpGuiAppStartRetry(WpGuiApp *app);
-extern void wpGuiOverlayResetIdle(void *overlay);
+extern void wpGuiOverlayResetIdle(void *overlay) __attribute__((noinline));
+extern void wpGuiAppStartRetry(WpGuiApp *app) __attribute__((noinline));
 extern void wpGuiOverlayTriggerAction(void *overlay, int action);
 extern void wpGuiOverlayTick(void *overlay);
 extern void wpGuiShutterTick(WpGuiShutterButton *button);
@@ -1829,7 +1929,7 @@ struct WpGuiOverlayInner {
 
 struct WpGuiOverlay {
 	int m_state;
-	uint32_t m_prevState;
+	void *m_scriptMap;
 	int m_subState;
 	int m_scriptId;
 	int m_scriptStep;
@@ -1843,12 +1943,14 @@ struct WpGuiOverlay {
 	WpGuiOverlayInner *m_inner;
 };
 
-extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, int step, const void *arg);
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, WpGuiAllocator<wchar_t> > WpGuiWString;
+
+extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
 extern void wpGuiOverlayInnerTexSetParamA(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamB(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
 extern void wpGuiOverlayInnerTexSetParamC(WpGuiOverlayTextureHolder *holder, uint32_t param, void *data);
-extern void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex);
 extern void wpGuiOverlayInnerHeadReset(WpGuiOverlayInner *inner, uint32_t offset);
+extern void wpGuiOverlayInnerPlaneSetTexture(void *plane, void *tex) __attribute__((noinline));
 extern void wpGuiOverlayInnerHeadAnim(void *dst, const char *name, void *target,
 				      int duration, int loop, int flag);
 extern void wpGuiOverlayInnerAnimPlayEx(WpGuiOverlayTextState *anim, int duration,
@@ -2113,18 +2215,66 @@ __attribute__((noinline)) int wpGuiOverlayIsDone(void *overlay)
 	return 0;
 }
 
-__attribute__((noinline)) int wpGuiOverlayStartScript(void *overlay, int scriptId, const void *arg)
+__attribute__((noinline)) int wpGuiOverlayStartScript(void *overlay, int scriptId, const WpGuiWString &arg)
 {
 	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
 	ov->m_scriptId = scriptId;
 	ov->m_scriptStep = 0;
-	int ret = wpGuiOverlayRunScript(ov, 0, arg);
+	int ret = wpGuiOverlayRunScript(ov, arg);
 	if (ret == 0) {
 		ov->m_state = 2;
 		wpGuiOverlayInnerShowBox(ov->m_inner, 1);
 		wpGuiOverlayInnerPlayText(ov->m_inner);
 	}
 	return ret;
+}
+
+extern int wpGuiTalkScriptFind(void *scriptMap, const WpGuiWString &key, int index);
+extern void wpGuiOverlayConfigure(void *overlay, int mode, int flags, int target, int extra);
+
+__attribute__((noinline)) void wpGuiOverlayResetIdle(void *overlay)
+{
+	WpGuiOverlay *ov = static_cast<WpGuiOverlay *>(overlay);
+	wpGuiOverlayCancelText(ov->m_textObj);
+	int id = wpGuiTalkScriptFind(ov->m_scriptMap, WpGuiWString(L"[AllTimeIdle]"), -1);
+	ov->m_scriptId = id;
+	if (id >= 0) {
+		ov->m_scriptStep = 0;
+		if (wpGuiOverlayRunScript(ov, WpGuiWString()) == 0) {
+			ov->m_state = 3;
+			wpGuiOverlayInnerShowBox(ov->m_inner, 0);
+			wpGuiOverlayInnerSetActive(ov->m_inner, 0);
+		}
+	}
+}
+
+static WpGuiStreamTarget *wpGuiGetStreamTarget(WpGuiApp *app)
+{
+	uint8_t *streamBase = static_cast<uint8_t *>(app->m_finderStream);
+	intptr_t vtableAddr = *reinterpret_cast<intptr_t *>(streamBase);
+	int vbaseOffset = *reinterpret_cast<const int *>(vtableAddr - 16);
+	return reinterpret_cast<WpGuiStreamTarget *>(streamBase + vbaseOffset);
+}
+
+__attribute__((noinline)) void wpGuiAppStartRetry(WpGuiApp *app)
+{
+	app->m_stateA = 10;
+	wpGuiOverlayConfigure(app->m_overlay, -1, 0, 0, 0);
+	wpGuiOverlayUpdate(app->m_overlay);
+	wpGuiOverlaySetEnabled(app->m_overlay, 1);
+
+	int next = static_cast<int>(app->m_stateD) + 1;
+	app->m_stateD = next;
+	int scriptId = wpGuiTalkScriptFind(g_guiTalkScriptMap, WpGuiWString(L"[Tutorial2]"), next);
+	wpGuiOverlayStartScript(app->m_overlay, scriptId, WpGuiWString());
+
+	app->m_timer = 120;
+	app->m_shutterButton->setMode(0);
+	wpGuiGetStreamTarget(app)->setMode(1);
+
+	if (wpGuiTalkScriptFind(g_guiTalkScriptMap, WpGuiWString(L"[Tutorial2]"),
+				static_cast<int>(app->m_stateD)) < 0)
+		app->m_stateD = static_cast<uint32_t>(-1);
 }
 
 __attribute__((noinline)) void wpGuiOverlaySetEnabled(void *overlay, int enabled)
@@ -2194,14 +2344,6 @@ __attribute__((noinline)) void wpGuiOverlayNotifyTap(void *overlay)
 		ov->m_voiceHandle = -1;
 	}
 	ov->m_pendingVoice = 0;
-}
-
-static WpGuiStreamTarget *wpGuiGetStreamTarget(WpGuiApp *app)
-{
-	uint8_t *streamBase = static_cast<uint8_t *>(app->m_finderStream);
-	intptr_t vtableAddr = *reinterpret_cast<intptr_t *>(streamBase);
-	int vbaseOffset = *reinterpret_cast<const int *>(vtableAddr - 16);
-	return reinterpret_cast<WpGuiStreamTarget *>(streamBase + vbaseOffset);
 }
 
 __attribute__((noinline)) void wpGuiAppStartCapture(WpGuiApp *app)
