@@ -75,3 +75,15 @@ int wpGuiAudioInit()
 	g_guiBgmHandle = g_guiAudioEngine->play("BGM_InGame2", g_sndBgmInGame2, 1.0f);
 	return g_guiBgmHandle;
 }
+
+/* 0x8113c424 */
+int wpGuiAudioDestroyEngine(int unused)
+{
+	(void)unused;
+	if (g_guiAudioEngineSingleton != NULL) {
+		g_guiAudioEngineSingleton->terminate();
+		delete g_guiAudioEngineSingleton;
+		g_guiAudioEngineSingleton = NULL;
+	}
+	return 1;
+}

@@ -414,3 +414,18 @@ void bxVFontNodeSetScale(WpGuiNodeBase *node, float scale)
 	node->m_scaleX = scale;
 	node->m_scaleY = scale;
 }
+
+void *g_guiTextFilterPtr = NULL;
+unsigned int *g_guiTextPresetPtr = NULL;
+
+/* 0x81137f58 */
+void wpGuiSetTextFilter(void *filter)
+{
+	g_guiTextFilterPtr = filter;
+}
+
+/* 0x81137f64 */
+void wpGuiSetTextPreset(unsigned int *preset)
+{
+	g_guiTextPresetPtr = preset;
+}

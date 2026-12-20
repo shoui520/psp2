@@ -3407,3 +3407,33 @@ void wpGuiTermResources()
 	g_guiAllocator->deallocate(g_guiAnimResMap);
 	g_guiAnimResMap = NULL;
 }
+
+extern SceGxmContext *g_guiGxmContext;
+
+/* 0x8112a0fc */
+void wpGuiReleaseDisplay(void *renderTarget)
+{
+	sceGxmDestroyRenderTarget(static_cast<SceGxmRenderTarget *>(renderTarget));
+}
+
+/* 0x8112a11e */
+void *wpGuiCreateDisplay(int width, int height, int msaaMode)
+{
+	SceGxmRenderTarget *renderTarget = NULL;
+	SceGxmRenderTargetParams params;
+	params.flags = 0;
+	params.width = static_cast<uint16_t>(width);
+	params.height = static_cast<uint16_t>(height);
+	params.scenesPerFrame = 1;
+	params.multisampleMode = static_cast<uint16_t>(msaaMode);
+	params.multisampleLocations = 0;
+	params.driverMemBlock = -1;
+	sceGxmCreateRenderTarget(&params, &renderTarget);
+	return renderTarget;
+}
+
+/* 0x8112a4c2 */
+void wpGuiStopDisplay()
+{
+	sceGxmFinish(g_guiGxmContext);
+}
