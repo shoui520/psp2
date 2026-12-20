@@ -711,3 +711,158 @@ void sndxVoiceSlotRelease(void *slotPtr, int reason)
 			      ownerId, owner->m_ownerTag, slot->m_id, reason);
 	}
 }
+
+typedef struct SndxEngineVoiceHandle {
+	SndxEngineVoice *m_decoders[8]; /* 0x00 */
+	SndxEngineVoice *m_channels[8]; /* 0x20 */
+	uint8_t m_groupMeta[0x60 - 0x40];
+	uint8_t m_decoderCount;         /* 0x60 */
+	uint8_t m_channelCount;         /* 0x61 */
+	uint8_t m_countAlign[2];        /* 0x62 */
+	void *m_ownerKey;               /* 0x64 */
+	const void *m_ownerTag;         /* 0x68 */
+} SndxEngineVoiceHandle;
+
+/* 0x8109eb10 */
+unsigned int sndxEngineVoiceGetStatus(void *voicePtr)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+	unsigned int count = voice->m_channelCount;
+	unsigned int status = 0;
+	unsigned int active = 0;
+	unsigned int i;
+
+	for (i = 0; i < count; ++i) {
+		SndxEngineVoice *ch = voice->m_channels[i];
+		if (ch != NULL) {
+			unsigned int flags = ch->m_flags;
+			status |= flags;
+			if ((flags & 0x100u) == 0)
+				active = 1;
+		}
+	}
+	return active ? (status & ~0x100u) : (status | 0x100u);
+}
+
+/* 0x8109eb56 */
+unsigned long long sndxEngineVoiceGetSamples(void *voicePtr)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+
+	if (voice->m_channelCount != 0)
+		return voice->m_channels[0]->m_totalSamples;
+	return 0;
+}
+
+/* 0x8109eb72 */
+float sndxEngineVoiceGetLevel(void *voicePtr)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+	unsigned int count = voice->m_channelCount;
+	float maxVal = 0.0f;
+	unsigned int i;
+
+	for (i = 0; i < count; ++i) {
+		SndxEngineVoice *ch = voice->m_channels[i];
+		if (ch != NULL && ch->m_pitch > maxVal)
+			maxVal = ch->m_pitch;
+	}
+	return maxVal;
+}
+
+extern int sndxSasSendCommands(void *rack, const unsigned int *cmds, int count);
+
+/* 0x81087e5a */
+int sndxEngineVoiceEvent(void *voicePtr, int eventType)
+{
+	SndxEngineVoiceHandle *voice = (SndxEngineVoiceHandle *)voicePtr;
+	unsigned int cmds[8];
+	int cmdCount = 0;
+	int err = 0;
+	unsigned int i;
+
+	for (i = 0; i < voice->m_channelCount; ++i) {
+		SndxEngineVoice *ch = voice->m_channels[i];
+		if (ch == NULL)
+			continue;
+		switch (eventType) {
+		case 0:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_PLAY %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10010000u;
+			ch->m_flags = (ch->m_flags & ~0xB0u) | 2u;
+			break;
+		case 1:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_PAUSE %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10040000u;
+			ch->m_flags |= 0x20u;
+			break;
+		case 2:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_RESUME %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10050000u;
+			ch->m_flags = (ch->m_flags & ~0x20u) | ((unsigned int)err & 0x20u);
+			break;
+		case 3:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_RELEASE %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10020000u;
+			ch->m_flags |= 0x80u;
+			break;
+		case 4:
+			break;
+		case 6:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_STOP %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10030000u;
+			break;
+		case 7:
+			if ((g_sndxApiFlags & 0x40000u) != 0 || g_sndxLogVoiceState != 0) {
+				int ownerId = sndxInstanceGetOwnerId(voice->m_ownerKey);
+				sndxLogPrintf(0, 0x40000, 0, NULL, 0,
+					      "$%x,$%p,%d:VOICE_PEAK %d/%d\n",
+					      ownerId, voice->m_ownerTag, ch->m_id,
+					      i, voice->m_channelCount);
+			}
+			cmds[cmdCount++] = (unsigned int)ch->m_id | 0x10080000u;
+			break;
+		default:
+			sndxEngineLogLocal(-7, SNDX_ENGINE_SOURCE_FILE, 772,
+					   "Unknown synthesizer event type (%d)\n",
+					   eventType);
+			break;
+		}
+	}
+	err = sndxSasSendCommands((void *)(uintptr_t)g_sndxEngineCtx->m_inputRack,
+				  cmds, cmdCount);
+	if (err < 0)
+		return sndxEngineLogLocal(-1, SNDX_ENGINE_SOURCE_FILE, 782,
+					  "Failed to set play evnet (%X)\n", err);
+	return 0;
+}

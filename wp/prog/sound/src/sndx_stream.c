@@ -1566,3 +1566,428 @@ int sndxStreamFreeBuf(void *bufRefPtr)
 	sndxSpinUnlockU32(&g_sndxStreamCtx->m_lock);
 	return 0;
 }
+
+typedef struct SndxStreamPoolNode {
+	unsigned int m_words[5];
+	SndxStreamListNode *m_link;   /* 0x14 */
+	unsigned int m_reservedPool;  /* 0x18 */
+	unsigned int m_poolId;        /* 0x1C */
+	unsigned int m_baseAddr;      /* 0x20 */
+	unsigned int m_totalBytes;    /* 0x24 */
+	unsigned int m_slotSize;      /* 0x28 */
+	unsigned int m_capacity;      /* 0x2C */
+	int m_usedCount;              /* 0x30 */
+	unsigned int m_usedBits[4];   /* 0x34 */
+} SndxStreamPoolNode;
+
+typedef struct SndxStreamChunkInfo {
+	uint8_t m_eofReadable;        /* 0x00 */
+	uint8_t m_eofTotal;           /* 0x01 */
+	uint8_t m_pad[2];             /* 0x02 */
+	uint32_t m_addr;              /* 0x04 */
+	uint32_t m_remaining;         /* 0x08 */
+	uint32_t m_avail;             /* 0x0C */
+	uint32_t m_regionOff;         /* 0x10 */
+	uint32_t m_regionSize;        /* 0x14 */
+	uint32_t m_regionParamA;      /* 0x18 */
+	uint32_t m_regionParamB;      /* 0x1C */
+} SndxStreamChunkInfo;
+
+typedef struct SndxStreamHandleExt {
+	uint32_t m_head[3];           /* 0x00..0x0B */
+	unsigned int m_lock;          /* 0x0C */
+	uint32_t m_meta[2];           /* 0x10..0x17 */
+	uint8_t m_ready;              /* 0x18 */
+	uint8_t m_done;               /* 0x19 */
+	uint8_t m_eof;                /* 0x1A */
+	uint8_t m_stateReserved;      /* 0x1B */
+	int m_lastErr;                /* 0x1C */
+	uint32_t m_align;             /* 0x20 */
+	uint32_t m_unitSize;          /* 0x24 */
+	uint32_t m_meta28[4];         /* 0x28..0x37 */
+	SndxStreamSegment *m_segs;    /* 0x38 */
+	uint8_t m_segCount;           /* 0x3C */
+	uint8_t m_segWriteIdx;        /* 0x3D */
+	uint8_t m_segReadIdx;         /* 0x3E */
+	uint8_t m_segPad;             /* 0x3F */
+	uint32_t m_segWriteOff;       /* 0x40 */
+	uint32_t m_segReadOff;        /* 0x44 */
+	uint32_t m_filledBytes;       /* 0x48 */
+	uint32_t m_totalWritten;      /* 0x4C */
+	uint32_t m_halfTotal;         /* 0x50 */
+	uint32_t m_totalSize;         /* 0x54 */
+	SndxStreamRegion *m_regions;  /* 0x58 */
+	uint8_t m_regionCount;        /* 0x5C */
+	uint8_t m_regionSubIdx;       /* 0x5D */
+	uint8_t m_regionWriteIdx;     /* 0x5E */
+	uint8_t m_regionReadIdx;      /* 0x5F */
+	uint32_t m_regionOff;         /* 0x60 */
+	void *m_sections;             /* 0x64 */
+	uint8_t m_sectionCount;       /* 0x68 */
+	uint8_t m_sectionPad[0x78 - 0x69];
+	int m_ioState;                /* 0x78 */
+	const char *m_curPath;        /* 0x7C */
+} SndxStreamHandleExt;
+
+/* 0x81099d66 */
+static int sndxStreamAllocBuf(unsigned int poolId, SndxStreamBufRef *outRef)
+{
+	SndxStreamState *ctx = g_sndxStreamCtx;
+	SndxStreamPoolNode *head;
+	SndxStreamPoolNode *node;
+	unsigned int found = 0;
+
+	outRef->m_pool = NULL;
+	outRef->m_slotIndex = 0;
+	sndxSpinLockU32(&ctx->m_lock);
+	head = (SndxStreamPoolNode *)g_sndxStreamCtx->m_active.m_prev;
+	node = head;
+	while (node != NULL) {
+		if (node->m_poolId == poolId) {
+			++found;
+			if (node->m_usedCount >= 0 && node->m_capacity != 0) {
+				unsigned int j;
+				for (j = 0; j < node->m_capacity; ++j) {
+					unsigned int bit = 1u << (j & 31u);
+					unsigned int word = node->m_usedBits[j >> 5];
+					if ((word & bit) == 0) {
+						unsigned int slotSize = node->m_slotSize;
+						unsigned int start = node->m_baseAddr + slotSize * j;
+						unsigned int end = start + slotSize;
+						SndxStreamPoolNode *other = head;
+						int overlap = 0;
+
+						while (other != NULL) {
+							unsigned int oBase = other->m_baseAddr;
+							unsigned int oEnd = oBase + other->m_totalBytes;
+							if ((start >= oBase && oEnd > start) ||
+							    (start <= oBase && end > oBase)) {
+								unsigned int oCap = other->m_capacity;
+								unsigned int k;
+								for (k = 0; k < oCap; ++k) {
+									if ((other->m_usedBits[k >> 5] & (1u << (k & 31u))) != 0) {
+										unsigned int kSize = other->m_slotSize;
+										unsigned int kStart = oBase + k * kSize;
+										unsigned int kEnd = kStart + kSize;
+										if ((start >= kStart && kEnd > start) ||
+										    (start <= kStart && end > kStart)) {
+											overlap = 1;
+											break;
+										}
+									}
+								}
+								if (overlap)
+									break;
+							}
+							other = (SndxStreamPoolNode *)other->m_link->m_next;
+						}
+						if (!overlap) {
+							node->m_usedBits[j >> 5] = word | bit;
+							++node->m_usedCount;
+							outRef->m_pool = (SndxStreamBufPoolMeta *)node;
+							outRef->m_slotIndex = j;
+							outRef->m_dataSize = node->m_slotSize;
+							outRef->m_dataPtr = node->m_baseAddr + j * node->m_slotSize;
+							sndxSpinUnlockU32(&g_sndxStreamCtx->m_lock);
+							return 0;
+						}
+					}
+				}
+			}
+		}
+		node = (SndxStreamPoolNode *)node->m_link->m_next;
+	}
+	sndxSpinUnlockU32(&g_sndxStreamCtx->m_lock);
+	if (found == 0)
+		return -11;
+	return -4;
+}
+
+/* 0x8109af7a */
+static int sndxStreamPeekRange(SndxStreamHandleExt *stream, unsigned int offset,
+			       SndxStreamChunkInfo *outInfo)
+{
+	uint32_t totalWritten;
+	uint32_t addr = 0;
+	uint32_t avail = 0;
+	uint32_t regionOff = 0;
+	uint32_t regionSize = 0;
+	uint32_t paramA = 0;
+	uint32_t paramB = 0;
+
+	if (outInfo != NULL)
+		sndxMemZero(outInfo, sizeof(*outInfo));
+	totalWritten = stream->m_totalWritten;
+	if (offset < totalWritten) {
+		unsigned int idx = stream->m_segReadIdx;
+		unsigned int skipped = 0;
+		SndxStreamSegment *segs = stream->m_segs;
+		unsigned int segOff = stream->m_segReadOff;
+		SndxStreamSegment *seg = &segs[idx];
+		unsigned int segSize = seg->m_curSize;
+
+		while (offset > skipped) {
+			unsigned int step = segSize - segOff;
+			if (step > offset - skipped)
+				step = offset - skipped;
+			segOff += step;
+			if (segSize <= segOff) {
+				idx = (idx + 1u) % stream->m_segCount;
+				seg = &segs[idx];
+				segSize = seg->m_curSize;
+				segOff = 0;
+			}
+			skipped += step;
+		}
+		avail = segSize - segOff;
+		addr = seg->m_offset + segOff;
+		if (totalWritten - offset < avail)
+			avail = totalWritten - offset;
+		if (stream->m_regionCount != 0) {
+			SndxStreamRegion *reg = &stream->m_regions[stream->m_regionReadIdx];
+			uint32_t regLeft = reg->m_size - stream->m_regionOff;
+			regionSize = reg->m_size;
+			paramA = reg->m_paramA;
+			paramB = reg->m_paramB;
+			if (regLeft < avail)
+				avail = regLeft;
+			regionOff = stream->m_regionOff;
+		}
+	}
+	if (outInfo != NULL) {
+		uint32_t filled = stream->m_filledBytes;
+		outInfo->m_eofReadable = (filled == 0 && stream->m_sectionCount == 0 && stream->m_eof != 0) ? 1 : 0;
+		outInfo->m_eofTotal = (totalWritten == 0 && stream->m_sectionCount == 0 && stream->m_eof != 0) ? 1 : 0;
+		outInfo->m_addr = addr;
+		outInfo->m_remaining = filled - offset;
+		outInfo->m_avail = avail;
+		outInfo->m_regionOff = regionOff;
+		outInfo->m_regionSize = regionSize;
+		outInfo->m_regionParamA = paramA;
+		outInfo->m_regionParamB = paramB;
+	}
+	if (stream->m_sectionCount != 0)
+		sndxStreamAdvance(stream);
+	return 0;
+}
+
+/* 0x8109b236 */
+static unsigned int sndxStreamConsumeRange(SndxStreamHandleExt *stream, unsigned int bytes)
+{
+	unsigned int totalWritten = stream->m_totalWritten;
+	unsigned int toConsume = (totalWritten > bytes) ? bytes : totalWritten;
+	unsigned int done = 0;
+	unsigned int segIdx = stream->m_segReadIdx;
+	unsigned int segOff = stream->m_segReadOff;
+	SndxStreamSegment *segs = stream->m_segs;
+	unsigned int segCount = stream->m_segCount;
+
+	while (toConsume > done) {
+		unsigned int segSize = segs[segIdx].m_curSize;
+		unsigned int step = segSize - segOff;
+		if (step > toConsume - done)
+			step = toConsume - done;
+		segOff += step;
+		stream->m_segReadOff = segOff;
+		if (segSize <= segOff) {
+			segOff = 0;
+			stream->m_segReadOff = 0;
+			segIdx = (unsigned int)(((int)segIdx + 1) % (int)segCount);
+			stream->m_segReadIdx = (uint8_t)segIdx;
+		}
+		done += step;
+	}
+	stream->m_totalWritten = totalWritten - toConsume;
+	if (stream->m_regionCount != 0 && toConsume != 0) {
+		SndxStreamAdvCtx *actx = (SndxStreamAdvCtx *)g_sndxStreamCtx;
+		unsigned int regDone = 0;
+		while (toConsume > regDone && stream->m_regionCount != 0) {
+			SndxStreamRegion *reg = &stream->m_regions[stream->m_regionReadIdx];
+			unsigned int regLeft = reg->m_size - stream->m_regionOff;
+			unsigned int step = (regLeft > toConsume - regDone) ? (toConsume - regDone) : regLeft;
+			stream->m_regionOff += step;
+			if (reg->m_size <= stream->m_regionOff) {
+				stream->m_regionOff = 0;
+				stream->m_regionSubIdx = (uint8_t)(stream->m_regionSubIdx + 1);
+				if (reg->m_flags <= stream->m_regionSubIdx) {
+					stream->m_regionSubIdx = 0;
+					stream->m_regionReadIdx =
+						(uint8_t)(((unsigned int)stream->m_regionReadIdx + 1u) %
+							  actx->m_maxRegions);
+					stream->m_regionCount = (uint8_t)(stream->m_regionCount - 1);
+				}
+			}
+			regDone += step;
+		}
+	}
+	return toConsume;
+}
+
+/* 0x8109aa76 */
+int sndxStreamHasPending(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	if (stream == NULL)
+		return 0;
+	sndxStreamPoll(stream);
+	return (stream->m_curPath != NULL && stream->m_ioState != 0) ? 1 : 0;
+}
+
+/* 0x8109aa9c */
+int sndxStreamIsDone(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	if (stream == NULL)
+		return -7;
+	stream->m_done = 1;
+	return 0;
+}
+
+/* 0x8109ac1e */
+int sndxStreamResetState(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	return (stream != NULL && stream->m_ready != 0) ? 1 : 0;
+}
+
+/* 0x8109ac30 */
+int sndxStreamGetError(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	return (stream != NULL) ? stream->m_lastErr : 0;
+}
+
+/* 0x8109ace2 */
+int sndxStreamBindPool(void *streamPtr, unsigned int poolId, unsigned int count)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	unsigned int i;
+	uint32_t totalSize = 0;
+
+	if (stream == NULL)
+		return -7;
+	if (stream->m_segCount != 0)
+		return -6;
+	for (i = 0; i < count; ++i) {
+		int err = sndxStreamAllocBuf(poolId, (SndxStreamBufRef *)&stream->m_segs[i]);
+		if (err < 0) {
+			while (i > 0) {
+				sndxStreamFreeBuf(&stream->m_segs[i]);
+				--i;
+			}
+			sndxStreamFreeBuf(&stream->m_segs[0]);
+			return err;
+		}
+	}
+	stream->m_segCount = (uint8_t)count;
+	for (i = 0; i < count; ++i) {
+		SndxStreamSegment *seg = &stream->m_segs[i];
+		uint32_t align = stream->m_align;
+		uint32_t unit = stream->m_unitSize;
+		uint32_t rawOff = seg->m_offset;
+		uint32_t alignedOff = ((rawOff + align - 1u) / align) * align;
+		uint32_t alignedSize = (((seg->m_curSize + rawOff) - alignedOff) / unit) * unit;
+		seg->m_offset = alignedOff;
+		seg->m_curSize = alignedSize;
+		totalSize += alignedSize;
+	}
+	stream->m_totalSize = totalSize;
+	stream->m_halfTotal = totalSize >> 1;
+	return 0;
+}
+
+/* 0x8109adc8 */
+int sndxStreamHasPool(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	return (stream != NULL && stream->m_segCount != 0) ? 1 : 0;
+}
+
+/* 0x8109b0d2 */
+int sndxStreamPeekRegion(void *streamPtr, uint32_t *outAddr, uint32_t *outSize, uint32_t *outAvail)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	SndxStreamChunkInfo info;
+	int err;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	err = sndxStreamPeekRange(stream, 0, &info);
+	sndxSpinUnlockU32(&stream->m_lock);
+	if (outAddr != NULL)
+		*outAddr = info.m_addr;
+	if (outSize != NULL)
+		*outSize = info.m_avail;
+	if (outAvail != NULL)
+		*outAvail = info.m_remaining;
+	return err;
+}
+
+/* 0x8109b194 */
+int sndxStreamPeekChunk(void *streamPtr, void *outInfo)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	int err;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	err = sndxStreamPeekRange(stream, 0, (SndxStreamChunkInfo *)outInfo);
+	sndxSpinUnlockU32(&stream->m_lock);
+	return err;
+}
+
+/* 0x8109b350 */
+int sndxStreamConsumeChunk(void *streamPtr, unsigned int bytes)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	int consumed;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	consumed = (int)sndxStreamConsumeRange(stream, bytes);
+	sndxSpinUnlockU32(&stream->m_lock);
+	return consumed;
+}
+
+/* 0x8109b3f0 */
+int sndxStreamAdvancePos(void *streamPtr, unsigned int bytes)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+	unsigned int consumed;
+	unsigned int remain;
+
+	if (stream == NULL)
+		return -7;
+	sndxSpinLockU32(&stream->m_lock);
+	consumed = stream->m_filledBytes;
+	if (consumed > bytes)
+		consumed = bytes;
+	remain = stream->m_filledBytes - consumed;
+	stream->m_filledBytes = remain;
+	if (remain < stream->m_totalWritten)
+		sndxStreamConsumeRange(stream, stream->m_totalWritten - remain);
+	if (stream->m_sectionCount != 0)
+		sndxStreamAdvance(stream);
+	sndxSpinUnlockU32(&stream->m_lock);
+	return (int)consumed;
+}
+
+/* 0x8109b68e */
+int sndxStreamIsClosing(void *streamPtr)
+{
+	SndxStreamHandleExt *stream = (SndxStreamHandleExt *)streamPtr;
+
+	if (stream == NULL)
+		return -7;
+	if (stream->m_filledBytes == 0 && stream->m_sectionCount == 0 && stream->m_eof != 0)
+		return 1;
+	return 0;
+}

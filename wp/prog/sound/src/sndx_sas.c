@@ -1261,3 +1261,47 @@ int sndxSasProcess(void *sasCore, void *buffer, int numGrains)
 	sndxSasProcessInternal(core, buffer, numGrains);
 	return 0;
 }
+
+int sndxSasDefaultFlush(void *rack)
+{
+	(void)rack;
+	return -4;
+}
+
+/* 0x810a4eda */
+int sndxSasRackSetParam(void *rackPtr, const char *key, const char *value)
+{
+	SndxSasObject *rack = (SndxSasObject *)rackPtr;
+	int ret;
+
+	(void)key;
+	(void)value;
+	if (rack == NULL || rack->m_magic != SNDX_SAS_MAGIC_HANDLE)
+		return -4;
+	for (;;) {
+		int oldCount = rack->m_refCount;
+		unsigned int got;
+		if (oldCount < 0)
+			return -4;
+		do {
+			got = __ldrex((unsigned int *)&rack->m_refCount);
+		} while (got == (unsigned int)oldCount &&
+			 __strex((unsigned int)(oldCount + 1),
+				 (unsigned int *)&rack->m_refCount) != 0);
+		if (got == (unsigned int)oldCount)
+			break;
+	}
+	ret = ((int (*)(void *))rack->m_opFlush)(rack);
+	for (;;) {
+		int oldCount = rack->m_refCount;
+		unsigned int got;
+		do {
+			got = __ldrex((unsigned int *)&rack->m_refCount);
+		} while (got == (unsigned int)oldCount &&
+			 __strex((unsigned int)(oldCount - 1),
+				 (unsigned int *)&rack->m_refCount) != 0);
+		if (got == (unsigned int)oldCount)
+			break;
+	}
+	return ret;
+}

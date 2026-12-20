@@ -2147,3 +2147,25 @@ int sndxVoiceClampParam(unsigned int paramType, int value)
 		return desc->m_maxVal;
 	return value;
 }
+
+typedef int (*SndxInstanceNotifyCb)(unsigned int handle, unsigned int event,
+				    int argA, int argB, void *data, void *userData);
+
+typedef struct SndxInstanceNotifyTarget {
+	unsigned int m_handle;
+	uint8_t m_body[0x1A0 - 0x04];
+	SndxInstanceNotifyCb m_callback; /* 0x1A0 */
+	void *m_userData;                /* 0x1A4 */
+} SndxInstanceNotifyTarget;
+
+/* 0x8108bb86 */
+int sndxInstanceNotify(void *instPtr, unsigned int event, int argA, int argB, void *data)
+{
+	SndxInstanceNotifyTarget *inst = (SndxInstanceNotifyTarget *)instPtr;
+
+	if (inst->m_callback != NULL) {
+		return inst->m_callback(inst->m_handle, event, argA, argB, data,
+					inst->m_userData);
+	}
+	return 0;
+}

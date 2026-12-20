@@ -1100,3 +1100,196 @@ int sndxRandInt(void)
 {
 	return sndxRandNext((unsigned int *)&g_sndxSystemCtx->m_randomSeed);
 }
+
+typedef struct SndxWaveTimer {
+	struct SndxWaveTimer *m_next;
+	struct SndxWaveTimer *m_prev;
+	struct SndxWaveTimer *m_self;
+	unsigned int m_bucket;
+	int (*m_callback)(void *);
+	void *m_arg;
+} SndxWaveTimer;
+
+typedef struct SndxTimerBucket {
+	uint8_t m_pad[0x58];
+	uint32_t m_hasSema;    /* 0x58 */
+	uint32_t m_unused;     /* 0x5C */
+	SceUID m_semaId;       /* 0x60 */
+} SndxTimerBucket;
+
+/* 0x8109cc30 */
+int sndxWaveTimerInit(SndxWaveTimer *timer, unsigned int bucket,
+		      int (*cb)(void *), void *arg)
+{
+	timer->m_next = timer;
+	timer->m_prev = timer;
+	timer->m_self = timer;
+	timer->m_bucket = bucket;
+	timer->m_callback = cb;
+	timer->m_arg = arg;
+	return 0;
+}
+
+/* 0x8109cc44 */
+int sndxWaveTimerStart(SndxWaveTimer *timer)
+{
+	unsigned int bucket = timer->m_bucket;
+	uint8_t *sys;
+	SndxTimerBucket *tb;
+	SndxWaveTimer *head;
+
+	if (bucket >= 2u)
+		return -7;
+	sys = (uint8_t *)g_sndxSystemCtx;
+	tb = (SndxTimerBucket *)(sys + bucket * 40u);
+	if (tb != (SndxTimerBucket *)(intptr_t)-88) {
+		sceKernelWaitSema(tb->m_semaId, 1, NULL);
+		bucket = timer->m_bucket;
+		sys = (uint8_t *)g_sndxSystemCtx;
+	}
+	head = (SndxWaveTimer *)(sys + bucket * 12u + 0xD0u);
+	if (timer->m_next != timer) {
+		timer->m_next->m_prev = timer->m_prev;
+		timer->m_prev->m_next = timer->m_next;
+	}
+	timer->m_next = head->m_next;
+	timer->m_prev = head;
+	timer->m_next->m_prev = timer;
+	timer->m_prev->m_next = timer;
+	tb = (SndxTimerBucket *)(sys + bucket * 40u);
+	if (tb != (SndxTimerBucket *)(intptr_t)-88)
+		sceKernelSignalSema(tb->m_semaId, 1);
+	return 0;
+}
+
+/* 0x8109ccd0 */
+int sndxWaveTimerStop(SndxWaveTimer *timer)
+{
+	unsigned int bucket = timer->m_bucket;
+	uint8_t *sys;
+	SndxTimerBucket *tb;
+
+	if (bucket >= 2u)
+		return -7;
+	sys = (uint8_t *)g_sndxSystemCtx;
+	tb = (SndxTimerBucket *)(sys + bucket * 40u);
+	if (tb != (SndxTimerBucket *)(intptr_t)-88) {
+		sceKernelWaitSema(tb->m_semaId, 1, NULL);
+		bucket = timer->m_bucket;
+		sys = (uint8_t *)g_sndxSystemCtx;
+	}
+	if (timer->m_next != timer) {
+		timer->m_next->m_prev = timer->m_prev;
+		timer->m_prev->m_next = timer->m_next;
+		timer->m_prev = timer;
+		timer->m_next = timer;
+	}
+	tb = (SndxTimerBucket *)(sys + bucket * 40u);
+	if (tb != (SndxTimerBucket *)(intptr_t)-88)
+		sceKernelSignalSema(tb->m_semaId, 1);
+	return 0;
+}
+
+typedef struct SndxSeqRandEntry {
+	uint16_t m_prev;
+	uint16_t m_next;
+	uint32_t m_keyA;
+	uint32_t m_keyB;
+	uint8_t m_mode;
+	uint8_t m_remaining;
+	uint16_t m_lastVal;
+	uint8_t m_usedBits[14];
+	uint8_t m_pad[2];
+} SndxSeqRandEntry;
+
+/* 0x8109d226 */
+unsigned int sndxSeqCalcRandom(uint32_t keyA, uint32_t keyB, int mode, unsigned int range)
+{
+	SndxSystemState *sys;
+	unsigned int *lock;
+	SndxSeqRandEntry *table;
+	SndxSeqRandEntry *entry = NULL;
+	uint16_t idx;
+	unsigned int result = 0;
+
+	if (range <= 1u)
+		return 0;
+	sys = g_sndxSystemCtx;
+	if (mode == 0)
+		return (unsigned int)sndxRandNext((unsigned int *)&sys->m_randomSeed) % range;
+
+	lock = &sys->m_randomListLock;
+	sndxSpinLockU32(lock);
+	if (mode == 1 && range > 0x70u)
+		mode = 2;
+	table = (SndxSeqRandEntry *)sys->m_randomGens;
+	idx = table[0].m_next;
+	while (idx != 0) {
+		entry = &table[idx];
+		if (entry->m_keyA == 0) {
+			idx = 0;
+			break;
+		}
+		if (entry->m_keyA == keyA && entry->m_keyB == keyB)
+			break;
+		idx = entry->m_next;
+	}
+	if (idx == 0) {
+		idx = table[0].m_prev;
+		entry = &table[idx];
+	}
+	if (entry->m_keyA != keyA || entry->m_mode != (uint8_t)mode) {
+		uint16_t initVal = 0;
+		entry->m_keyA = keyA;
+		entry->m_keyB = keyB;
+		entry->m_mode = (uint8_t)mode;
+		entry->m_remaining = 0;
+		if (mode != 3)
+			initVal = (uint16_t)((unsigned int)sndxRandNext((unsigned int *)&sys->m_randomSeed) % range);
+		entry->m_lastVal = initVal;
+	}
+	if (entry->m_mode == 1) {
+		if (entry->m_remaining != 0) {
+			int pick = sndxRandNext((unsigned int *)&sys->m_randomSeed) % (int)entry->m_remaining;
+			unsigned int byteIdx;
+			unsigned int bitIdx;
+			int picked = 0;
+			for (byteIdx = 0; byteIdx < 14u && !picked; ++byteIdx) {
+				for (bitIdx = 0; bitIdx < 8u; ++bitIdx) {
+					uint8_t mask = (uint8_t)(1u << bitIdx);
+					if ((entry->m_usedBits[byteIdx] & mask) == 0 && pick-- == 0) {
+						entry->m_usedBits[byteIdx] |= mask;
+						result = (byteIdx << 3) | bitIdx;
+						entry->m_lastVal = (uint16_t)result;
+						--entry->m_remaining;
+						picked = 1;
+						break;
+					}
+				}
+			}
+		} else {
+			unsigned int nextVal = (entry->m_lastVal +
+				((unsigned int)sndxRandNext((unsigned int *)&sys->m_randomSeed) % (range - 1u)) + 1u) % range;
+			entry->m_remaining = (uint8_t)(range - 1u);
+			entry->m_lastVal = (uint16_t)nextVal;
+			sndxMemZero(entry->m_usedBits, 14);
+			entry->m_usedBits[nextVal >> 3] |= (uint8_t)(1u << (nextVal & 7u));
+			result = nextVal;
+		}
+	} else if (entry->m_mode == 2) {
+		result = (entry->m_lastVal +
+			((unsigned int)sndxRandNext((unsigned int *)&sys->m_randomSeed) % (range - 1u)) + 1u) % range;
+		entry->m_lastVal = (uint16_t)result;
+	} else if (entry->m_mode == 3) {
+		result = (entry->m_lastVal + 1u) % range;
+		entry->m_lastVal = (uint16_t)result;
+	}
+	table[entry->m_prev].m_next = entry->m_next;
+	table[entry->m_next].m_prev = entry->m_prev;
+	entry->m_prev = 0;
+	entry->m_next = table[0].m_next;
+	table[0].m_next = idx;
+	table[entry->m_next].m_prev = idx;
+	sndxSpinUnlockU32(lock);
+	return result;
+}

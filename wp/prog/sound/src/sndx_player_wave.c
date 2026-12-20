@@ -42,7 +42,7 @@ extern int sndxStreamHasPending(void *streamBuf);
 extern void sndxEngineVoiceTick(void *engineVoice, int flags);
 extern void sndxEngineVoiceNotify(void *engineVoice, unsigned int bit);
 extern void sndxPlayerPostUpdate(void *voice, void *outState);
-extern void sndxPlayerNodeRelease(void *voice);
+extern int sndxPlayerNodeFree(void *voice);
 extern int sndxVoiceGetParam(const void *state, int id);
 extern float sndxCalcGainScale(int pitch);
 extern void sndxCalcChannelVolumes(const void *ctx, unsigned int ch, void *outVols);
@@ -874,7 +874,7 @@ int sndxWaveDriverProcess(SndxWaveVoice *voicePtr, float dt)
 		}
 		if ((status & 0x100u) != 0 && v->m_parentState[2] == 0 &&
 		    (v->m_streamBuf == NULL || sndxStreamHasPending(v->m_streamBuf) == 0)) {
-			sndxPlayerNodeRelease(v);
+			sndxPlayerNodeFree(v);
 			return 0;
 		}
 
