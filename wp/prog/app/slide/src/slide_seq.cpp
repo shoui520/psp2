@@ -56,7 +56,6 @@ extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitSlideStage(void *stage);
 extern void wpCharaDestroySlideStage(void *stage);
-extern void *wpCharaDestroySlideDialog(void *dialog);
 extern "C" void *_ZN15WpQuadDrawStateD1Ev(void *quad);
 extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
 extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode);
@@ -67,7 +66,6 @@ extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying(void);
 struct CharaRenderSlot;
 extern void wpCharaRenderIfReady(CharaRenderSlot *slot);
-extern void wpCharaSlideUpdateEffect(CSlideEffect *effect);
 extern void wpCharaSlidePopulateClearBoard(CSlideSeq *seq,
 					   std::vector<CSlideFlipTarget *> *targets);
 extern void wpCharaInitAppObjectCSubB(void *sub);
@@ -275,7 +273,7 @@ void CSlideSeq::onPause()
 		m_subState = NULL;
 	}
 	if (m_flipAnim != NULL) {
-		operator delete(wpCharaDestroySlideDialog(m_flipAnim));
+		delete m_flipAnim;
 		m_flipAnim = NULL;
 	}
 	if (m_quadDraw != NULL) {
@@ -434,6 +432,46 @@ void CSlideEffect::release()
 {
 	m_model.cleanup();
 	m_map.clear();
+}
+
+/* 0x810162f4 */
+void CSlideEffect::update()
+{
+	m_activeFlag = 0;
+	if (!m_enabled) {
+		m_map.clear();
+		return;
+	}
+	TouchPanel *panel = g_touchSys.getPanel(0);
+	TouchSlot *slots = NULL;
+	unsigned int count = 0;
+	int hasTouch = panel->getCurrentTouches(&slots, &count);
+	std::map<int, bool> nextMap;
+	if (hasTouch != 0 && static_cast<int>(count) > 0) {
+		for (int i = 0; i < static_cast<int>(count); ++i) {
+			int id = slots[i].m_id;
+			if (id == -1)
+				continue;
+			std::map<int, bool>::iterator prev = m_map.find(id);
+			bool hit = false;
+			if (prev == m_map.end() || prev->second) {
+				WpVec4 worldPos;
+				wpVec4Init(&worldPos);
+				wpTouchPanelToWorldXZ(&worldPos.x, &panel->getPanelInfo(),
+						      m_camera, slots[i].m_x, slots[i].m_y);
+				if (worldPos.x >= m_rectX && worldPos.x <= m_rectX + m_rectW &&
+				    worldPos.z >= m_rectY && worldPos.z <= m_rectY + m_rectH)
+					hit = true;
+			}
+			nextMap[id] = hit;
+		}
+	}
+	for (std::map<int, bool>::iterator it = m_map.begin(); it != m_map.end(); ++it) {
+		if (it->second && nextMap.find(it->first) == nextMap.end())
+			m_activeFlag = 1;
+	}
+	m_model.update(0.0f);
+	m_map.swap(nextMap);
 }
 
 /* 0x8100ebb2 */
@@ -902,11 +940,11 @@ void CSlideStateClear::render()
 int CSlideStateClear::update()
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	wpCharaSlideUpdateEffect(&board->m_effects[3]);
-	wpCharaSlideUpdateEffect(&board->m_effects[4]);
-	wpCharaSlideUpdateEffect(&board->m_effects[5]);
-	wpCharaSlideUpdateEffect(&board->m_effects[6]);
-	wpCharaSlideUpdateEffect(&board->m_effects[7]);
+	board->m_effects[3].update();
+	board->m_effects[4].update();
+	board->m_effects[5].update();
+	board->m_effects[6].update();
+	board->m_effects[7].update();
 
 	if (m_seq->m_flipAnim == NULL && wpCharaSndSysIsCurrentPlaying() == 0) {
 		if (board->m_effects[3].m_activeFlag != 0) {
@@ -1118,9 +1156,9 @@ void CSlideStateTitle::setCameraMode(int mode)
 /* 0x81012572 */
 int CSlideStateTitle::update()
 {
-	wpCharaSlideUpdateEffect(m_effectPhoto);
-	wpCharaSlideUpdateEffect(m_effectInCam);
-	wpCharaSlideUpdateEffect(m_effectOutCam);
+	m_effectPhoto->update();
+	m_effectInCam->update();
+	m_effectOutCam->update();
 	m_stepTimer += 1.0f / 60.0f;
 
 	switch (m_step) {
@@ -1948,7 +1986,7 @@ void CSlideStatePlay::dragUpdate(const WpVec4 &pos, bool released)
 /* 0x81014d6e */
 void CSlideStatePlay::stepPieceAnim(float dt)
 {
-	wpCharaSlideUpdateEffect(m_effectHint);
+	m_effectHint->update();
 	if (m_introPhase == 0) {
 		m_introTimer -= dt;
 		if (m_introTimer <= 0.0f) {
@@ -2080,8 +2118,8 @@ int CSlideStatePlay::update()
 {
 	switch (m_playState) {
 	case 0:
-		wpCharaSlideUpdateEffect(m_effectHint);
-		wpCharaSlideUpdateEffect(m_effectBack);
+		m_effectHint->update();
+		m_effectBack->update();
 		if (m_seq->m_flipAnim == NULL) {
 			if (introStep() != 0) {
 				m_playState = 1;
@@ -2091,8 +2129,8 @@ int CSlideStatePlay::update()
 		}
 		break;
 	case 1:
-		wpCharaSlideUpdateEffect(m_effectHint);
-		wpCharaSlideUpdateEffect(m_effectBack);
+		m_effectHint->update();
+		m_effectBack->update();
 		if (m_startFrames == 0) {
 			wpCharaPlayNarrationForce(23);
 			g_charaSndSysStorage.playByName("COM_START", 0);
@@ -2110,7 +2148,7 @@ int CSlideStatePlay::update()
 	case 2: {
 		updateIdleFlip();
 		stepPieceAnim(1.0f / 60.0f);
-		wpCharaSlideUpdateEffect(m_effectBack);
+		m_effectBack->update();
 		if (m_effectBack->m_activeFlag != 0 && m_seq->m_flipAnim == NULL) {
 			g_charaSndSysStorage.playByName("15P_ICON_TAP1", 1);
 			m_seq->m_flagA = 2;

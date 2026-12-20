@@ -32,6 +32,7 @@ struct __attribute__((aligned(8))) CSlideEffect {
 	void load(const char *name, WpCamera *camera, unsigned int *flags, int mode, float scale);
 	void setPosition(float x, float y, float z);
 	void release();
+	void update();
 
 	WpCamera *m_camera;
 	uint32_t m_camPad;
@@ -43,7 +44,7 @@ struct __attribute__((aligned(8))) CSlideEffect {
 	float m_rectY;
 	float m_rectW;
 	float m_rectH;
-	std::map<unsigned int, unsigned int> m_map;
+	std::map<int, bool> m_map;
 	uint8_t m_activeFlag;
 	uint8_t m_tailPad[7];
 };
