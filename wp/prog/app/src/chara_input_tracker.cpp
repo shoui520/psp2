@@ -23,7 +23,20 @@ struct CharaCtrlSample {
 	SceCtrlData current;
 	SceCtrlData previous;
 	unsigned int pendingButtons;
+
+	unsigned int isHeld(unsigned int mask) const;
+	unsigned int isTriggered(unsigned int mask) const;
 };
+
+unsigned int CharaCtrlSample::isHeld(unsigned int mask) const
+{
+	return current.buttons & mask;
+}
+
+unsigned int CharaCtrlSample::isTriggered(unsigned int mask) const
+{
+	return ((previous.buttons ^ current.buttons) & current.buttons) & mask;
+}
 
 int wpCharaInputReadSystemParam(CharaInputState *state)
 {
