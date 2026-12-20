@@ -31,6 +31,12 @@ extern unsigned char g_swMicActiveFlag;
 extern unsigned char g_charaLanguageFlag;
 
 extern "C" {
+int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, int mode);
+int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, int mode);
+int sceSndxInstancePlay(int resId, int loop, int delay);
+int sceSndxInstanceSetVolume(int handle, float volume);
+int sceSndxInstanceSetPitch(int handle, float pitch);
+int sceSndxInstanceSetSpeed(int handle, float speed);
 int sceSndxInstanceSetVolumeGroup(int handle, int group);
 void wpCharaMotionControlSetVolume(int channel, float vol);
 }
@@ -68,16 +74,16 @@ extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePa
 extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern void wpCharaLoadModelMap(WpModelDefineList *list, const char *dir,
 				const std::map<std::string, int> &modelMap);
-extern void *wpCharaCreateWaveTex(const char *name, const char *brightness);
-extern void *wpCharaCreateWaveEffect(void *tex, int mode);
-extern void *wpCharaCreateWaveDefault();
+void *wpCharaCreateWaveTex(const char *name, const char *brightness) __attribute__((noinline));
+void *wpCharaCreateWaveEffect(void *tex, int mode);
+void *wpCharaCreateWaveDefault() __attribute__((noinline));
 struct WpMenuTouchMeView;
 extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
 extern void *wpCharaCreateLightParam(float val);
 extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
-extern void wpCharaStepRecordState(void *state);
+void wpCharaStepRecordState(void *state) __attribute__((noinline));
 extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active);
-extern void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame);
+void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame) __attribute__((noinline));
 extern void wpMsgDialogShowSystemMsg(int msgId, int mode);
 extern unsigned char g_charaMotionReady;
 extern unsigned char g_charaBgmState[];
@@ -872,4 +878,187 @@ WpAppSceneBase *wpCreateSwSeq(int arg)
 	if (mem != NULL)
 		return new (mem) CBoundWaveSeq();
 	return NULL;
+}
+
+struct WpBoundWaveTexMgr {
+	virtual ~WpBoundWaveTexMgr() {}
+	virtual SceGxmTexture *load(const char *name) = 0;
+	virtual void release(SceGxmTexture *tex) = 0;
+};
+
+extern WpBoundWaveTexMgr *g_boundWaveTexMgr;
+
+struct WpBoundWaveTexSet4 {
+	SceGxmTexture *m_tex[4];
+};
+
+struct WpBoundWaveTexSet5 {
+	SceGxmTexture *m_tex[5];
+};
+
+/* 0x81017112 */
+__attribute__((noinline)) void *wpCharaCreateWaveTex(const char *name, const char *brightness)
+{
+	wpCharaSetBasePathStorages("graphics/boundwave/", "");
+	WpBoundWaveTexMgr *mgr = g_boundWaveTexMgr;
+	SceGxmTexture *texA = mgr->load(name);
+	SceGxmTexture *texJiraA = mgr->load("tex_jira_a");
+	SceGxmTexture *texJiraB = mgr->load("tex_jira_b");
+	SceGxmTexture *texB = mgr->load(brightness);
+	if (texJiraA != NULL && texJiraB != NULL && texA != NULL && texB != NULL) {
+		sceGxmTextureSetVAddrModeSafe(texJiraA, 0);
+		sceGxmTextureSetUAddrModeSafe(texJiraA, 0);
+		sceGxmTextureSetVAddrModeSafe(texJiraB, 0);
+		sceGxmTextureSetUAddrModeSafe(texJiraB, 0);
+		WpBoundWaveTexSet4 *set = new WpBoundWaveTexSet4();
+		set->m_tex[0] = texA;
+		set->m_tex[1] = texJiraA;
+		set->m_tex[2] = texJiraB;
+		set->m_tex[3] = texB;
+		return set;
+	}
+	if (texA != NULL)
+		mgr->release(texA);
+	if (texJiraA != NULL)
+		mgr->release(texJiraA);
+	if (texJiraB != NULL)
+		mgr->release(texJiraB);
+	if (texB != NULL)
+		mgr->release(texB);
+	return NULL;
+}
+
+/* 0x8101723e */
+__attribute__((noinline)) void *wpCharaCreateWaveDefault()
+{
+	wpCharaSetBasePathStorages("graphics/boundwave/", "");
+	WpBoundWaveTexMgr *mgr = g_boundWaveTexMgr;
+	SceGxmTexture *texGauge = mgr->load("tex_level_gauge");
+	SceGxmTexture *texBar = mgr->load("tex_level_bar");
+	SceGxmTexture *texMic = mgr->load("tex_mic_normal_big");
+	SceGxmTexture *texRec = mgr->load("tex_mic_rec");
+	SceGxmTexture *texBroken = mgr->load("tex_mic_broken");
+	if (texGauge != NULL && texBar != NULL && texMic != NULL &&
+	    texRec != NULL && texBroken != NULL) {
+		sceGxmTextureSetVAddrModeSafe(texGauge, 2);
+		sceGxmTextureSetUAddrModeSafe(texBar, 2);
+		sceGxmTextureSetVAddrModeSafe(texMic, 2);
+		sceGxmTextureSetUAddrModeSafe(texRec, 2);
+		sceGxmTextureSetUAddrModeSafe(texBroken, 2);
+		WpBoundWaveTexSet5 *set = new WpBoundWaveTexSet5();
+		set->m_tex[0] = texGauge;
+		set->m_tex[1] = texBar;
+		set->m_tex[2] = texMic;
+		set->m_tex[3] = texRec;
+		set->m_tex[4] = texBroken;
+		return set;
+	}
+	if (texGauge != NULL)
+		mgr->release(texGauge);
+	if (texBar != NULL)
+		mgr->release(texBar);
+	if (texMic != NULL)
+		mgr->release(texMic);
+	if (texRec != NULL)
+		mgr->release(texRec);
+	if (texBroken != NULL)
+		mgr->release(texBroken);
+	return NULL;
+}
+
+struct WpBoundWaveMotionState {
+	int m_axisState[3];
+	int m_axisTrigger[3];
+};
+
+/* 0x810183a4 */
+__attribute__((noinline)) void wpCharaStepRecordState(void *statePtr)
+{
+	WpBoundWaveMotionState *st = static_cast<WpBoundWaveMotionState *>(statePtr);
+	SceMotionState motion;
+	static const float s_thresholds[3] = { 7.5f, 5.0f, 3.6f };
+
+	sceMotionGetState(&motion);
+	const float vel[3] = {
+		motion.angularVelocity.x,
+		motion.angularVelocity.y,
+		motion.angularVelocity.z,
+	};
+	for (int axis = 0; axis < 3; ++axis) {
+		int cur = st->m_axisState[axis];
+		float v = vel[axis];
+		if ((cur == 1 && v <= 0.0f) || (cur == 2 && v >= 0.0f)) {
+			cur = 0;
+			st->m_axisState[axis] = 0;
+		}
+		int trig = 0;
+		if (cur == 0) {
+			if (v > s_thresholds[axis]) {
+				trig = 1;
+				st->m_axisState[axis] = 1;
+			} else if (v < -s_thresholds[axis]) {
+				trig = 2;
+				st->m_axisState[axis] = 2;
+			}
+		}
+		st->m_axisTrigger[axis] = trig;
+	}
+}
+
+/* 0x8101b414 */
+__attribute__((noinline)) void wpCharaUpdateVoicePhysics(
+	CBoundWaveVoice *voice, unsigned int frame)
+{
+	if (voice->m_state == 0) {
+		voice->m_scale += (2.0f / 3.0f);
+		if (voice->m_scale > 10.0f) {
+			voice->m_scale = 10.0f;
+			voice->m_state = 1;
+		}
+	} else if (voice->m_state == 2) {
+		voice->m_scale -= 0.5f;
+		if (voice->m_scale < 0.0f) {
+			voice->m_scale = 0.0f;
+			voice->m_state = 3;
+		}
+	}
+
+	float stepRad = wpDegToRad(25.0f);
+	float animTime = voice->m_animTime;
+	CBoundWaveAnimParams *anim = voice->m_anim;
+	float clamped = (animTime < 0.0f) ? 0.0f : animTime;
+	float cur = (1.0f - clamped) * anim->m_start + clamped * anim->m_end;
+	anim->m_out = cur;
+	anim->m_t = clamped;
+
+	if (animTime >= 0.0f) {
+		voice->m_animTime = animTime + (1.0f / 60.0f);
+		if (voice->m_animTime > 1.0f)
+			voice->m_animTime = -1.0f;
+	}
+
+	float phase = fmodf(voice->m_phase + stepRad * (1.0f / 60.0f), 6.2831855f);
+	voice->m_phase = phase;
+	float x = voice->m_radius * sinf(phase);
+	float z = voice->m_radius * cosf(phase);
+	float32x4_t pos = { x, 0.0f, z, voice->m_scale };
+	voice->m_position = pos;
+	anim->m_pos = pos;
+
+	CBoundWaveSoundRes *res = voice->m_soundRes;
+	if (res != NULL) {
+		const int *timing = reinterpret_cast<const int *>(res->m_data);
+		if (static_cast<int>((frame + 1u) % 128u) == timing[0]) {
+			int handle = sceSndxInstancePlay(res->m_resId, 0, 0);
+			voice->m_playHandle = handle;
+			if (handle >= 0) {
+				sceSndxInstanceSetVolumeGroup(handle, 2);
+				sceSndxInstanceSetVolume(voice->m_playHandle, 1.0f);
+				sceSndxInstanceSetPitch(voice->m_playHandle, 1.0f);
+				sceSndxInstanceSetSpeed(voice->m_playHandle, 4.0f);
+			}
+		}
+		if (static_cast<int>(frame) == timing[1])
+			voice->m_animTime = 0.0f;
+	}
 }
