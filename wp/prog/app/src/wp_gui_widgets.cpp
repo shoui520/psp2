@@ -3,6 +3,7 @@
 #include "wp_gui_audio.h"
 #include "wp_gui_font_pool.h"
 #include "wp_gui_material.h"
+#include "wp_canvas.h"
 #include "chara.h"
 #include "cxalloc_compat.h"
 #include "sh_heap.h"
@@ -3468,6 +3469,7 @@ void wpGuiSurfaceHolderInit(void *holderPtr)
 }
 
 /* 0x8112a104 */
+__attribute__((noinline))
 void wpGuiSurfaceHolderTerm(void *holderPtr)
 {
 	WpGuiSurfaceHolderFields *holder = static_cast<WpGuiSurfaceHolderFields *>(holderPtr);
@@ -3577,9 +3579,9 @@ struct WpGuiBgPanelFields {
 	WpGuiBgAnimState *m_anim;
 };
 
-extern int wpGuiAnimFindFrame(WpGuiNode *node, const char *name);
-extern void wpGuiAnimSetFrame(WpGuiAnimPlayer *anim, int frame);
-extern void wpGuiAnimPlay(WpGuiAnimPlayer *anim);
+int wpGuiAnimFindFrame(WpGuiNode *node, const char *name);
+void wpGuiAnimSetFrame(WpGuiAnimPlayer *anim, int frame);
+void wpGuiAnimPlay(WpGuiAnimPlayer *anim);
 extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
 
 /* 0x81074412 */
@@ -3677,14 +3679,12 @@ struct WpGuiTextWindowFields {
 	void *m_canvas;
 };
 
-extern void wpCanvasDestroy(void *canvas);
-
 /* 0x8106e5b4 */
 void wpGuiTextWindowDestroy(void *winPtr)
 {
 	WpGuiTextWindowFields *win = static_cast<WpGuiTextWindowFields *>(winPtr);
 	if (win->m_canvas != NULL)
-		wpCanvasDestroy(win->m_canvas);
+		wpCanvasDestroy(static_cast<WpCanvas *>(win->m_canvas));
 	for (int i = 4; i >= 0; --i)
 		win->m_anims[i].~WpGuiAnim();
 	win->m_panel.~WpGuiPanel();
@@ -3903,10 +3903,10 @@ struct WpGuiLayerNodeFlags {
 	uint16_t m_drawFlags;
 };
 
-extern void wpGuiNodeStepAnim(WpGuiNode *node, int delta);
-extern void wpGuiNodeUpdateWorld(WpGuiNode *node, float deltaSec);
-extern void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layer);
-extern void wpGuiNodeSubmit(WpGuiNode *node);
+void wpGuiNodeStepAnim(WpGuiNode *node, int delta);
+void wpGuiNodeUpdateWorld(WpGuiNode *node, float deltaSec);
+void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layer);
+void wpGuiNodeSubmit(WpGuiNode *node);
 
 /* 0x8112822a */
 void wpGuiRenderLayerTick(WpGuiAllocatorBase *layerPtr, int delta)
@@ -4136,10 +4136,10 @@ extern SceUID g_guiGxmEventFlag;
 extern SceGxmSyncObject *g_guiDisplaySyncs[3];
 extern WpGuiSurfaceHolderFields g_guiDisplaySurfaces[3];
 extern WpGuiAllocatorBase *g_guiTexPool;
-extern void wpGuiGxmTermSubA();
-extern void wpGuiGxmTermSubB(void *ctx);
-extern void wpGuiGxmTermSubC(void *ctx);
-extern void wpGuiGxmTermSubD();
+void wpGuiGxmTermSubA();
+void wpGuiGxmTermSubB(void *ctx);
+void wpGuiGxmTermSubC();
+void wpGuiGxmTermSubD();
 
 /* 0x8112a858 */
 void wpGuiTermGfx()
@@ -4149,7 +4149,7 @@ void wpGuiTermGfx()
 	if (g_guiTexPool != NULL)
 		delete g_guiTexPool;
 	wpGuiGxmTermSubB(g_guiTexPool);
-	wpGuiGxmTermSubC(g_guiTexPool);
+	wpGuiGxmTermSubC();
 	if (g_guiGxmInitialized != 0) {
 		sceKernelDeleteEventFlag(g_guiGxmEventFlag);
 		for (int i = 0; i < 3; ++i) {
@@ -4268,5 +4268,459 @@ void wpGuiShutterTick(WpGuiShutterButton *btn)
 			if (btn->m_animFlying.m_player != NULL)
 				wpGuiAnimPlay(btn->m_animFlying.m_player);
 		}
+	}
+}
+
+/* 0x811262a6 */
+void wpGuiAnimPlay(WpGuiAnimPlayer *anim)
+{
+	reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(anim)->m_playMode = 3;
+}
+
+struct WpGuiAnimHashNode {
+	uint32_t m_key;
+	uint32_t m_reserved;
+	WpGuiAnimHashNode *m_next;
+	int m_index;
+};
+
+struct WpGuiAnimHashBucket {
+	uint32_t m_key;
+	uint32_t m_val;
+	WpGuiAnimHashBucket *m_next;
+	WpGuiAnimHashNode *m_head;
+};
+
+struct WpGuiAnimHashTable {
+	const int *m_values;
+	int16_t m_stride;
+};
+
+struct WpGuiAnimFrameTable {
+	uint32_t m_head[3];
+	const WpGuiAnimHashTable *m_table;
+	WpGuiAnimHashBucket **m_buckets;
+};
+
+/* 0x8112da78 */
+int wpGuiAnimFindFrame(WpGuiNode *nodePtr, const char *name)
+{
+	const WpGuiAnimFrameTable *tbl = reinterpret_cast<const WpGuiAnimFrameTable *>(nodePtr);
+	unsigned int hash = wpGuiHashString(name);
+	WpGuiAnimHashBucket *bucket = tbl->m_buckets[hash & 0x1Fu];
+	if (bucket == NULL)
+		return -1;
+	WpGuiAnimHashNode *cur = bucket->m_head;
+	if (cur == NULL)
+		return -1;
+	const WpGuiAnimHashTable *ht = tbl->m_table;
+	int stride = ht->m_stride;
+	const int *vals = ht->m_values;
+	while (cur != NULL) {
+		int idx = cur->m_index;
+		if (static_cast<unsigned int>(vals[stride * idx + 1]) == hash)
+			return vals[stride * idx];
+		cur = cur->m_next;
+	}
+	return -1;
+}
+
+struct WpGuiGxmTermChildNode {
+	uint8_t m_head[0x290];
+	uint32_t m_dirty;
+	uint8_t m_mid[0x318 - 0x294];
+	float m_curAlpha;
+	float m_prevAlpha;
+};
+
+struct WpGuiGxmTermEntryFlag {
+	uint16_t m_id;
+	uint16_t m_index;
+	uint16_t m_flags;
+};
+
+struct WpGuiGxmTermListNode {
+	uint32_t m_key;
+	uint32_t m_val;
+	WpGuiGxmTermListNode *m_next;
+	WpGuiNode *m_node;
+};
+
+struct WpGuiNodeAnimFields {
+	uint8_t m_head[0x11C];
+	int m_mode;
+	int16_t m_childCount;
+	uint16_t m_align;
+	uint8_t m_mid[0x170 - 0x124];
+	WpGuiGxmTermChildNode **m_children;
+	WpGuiGxmTermEntryFlag *m_childFlags;
+	uint8_t m_tail[0x190 - 0x178];
+	WpGuiGxmTermListNode *m_animList;
+};
+
+extern void wpGuiNodeAnimReset(WpGuiNode *node);
+extern void wpGuiNodeAnimStepItem(WpGuiNode *node, int delta);
+
+/* 0x811280a0 */
+void wpGuiNodeStepAnim(WpGuiNode *nodePtr, int delta)
+{
+	WpGuiNodeAnimFields *node = reinterpret_cast<WpGuiNodeAnimFields *>(nodePtr);
+	if (node->m_mode == 2) {
+		wpGuiNodeAnimReset(nodePtr);
+		for (int i = 0; i < node->m_childCount; ++i) {
+			WpGuiGxmTermChildNode *child = node->m_children[i];
+			child->m_dirty = 1;
+			child->m_prevAlpha = child->m_curAlpha;
+		}
+	} else {
+		for (int i = 0; i < node->m_childCount; ++i) {
+			if ((node->m_childFlags[i].m_flags & 1u) != 0) {
+				WpGuiGxmTermChildNode *child = node->m_children[i];
+				child->m_dirty = 1;
+				child->m_prevAlpha = child->m_curAlpha;
+			}
+		}
+	}
+	for (WpGuiGxmTermListNode *it = node->m_animList; it != NULL; it = it->m_next)
+		wpGuiNodeAnimStepItem(it->m_node, delta);
+}
+
+extern void *g_guiGxmVramA;
+extern void *g_guiGxmVramB;
+extern void *g_guiGxmVramC;
+extern void *g_guiGxmVramD;
+
+/* 0x811380ea */
+__attribute__((noinline))
+void wpGuiGxmTermSubA()
+{
+	g_guiLibVramAllocator->deallocate(g_guiGxmVramA);
+	g_guiLibVramAllocator->deallocate(g_guiGxmVramB);
+	g_guiLibVramAllocator->deallocate(g_guiGxmVramC);
+	g_guiLibVramAllocator->deallocate(g_guiGxmVramD);
+}
+
+extern WpGuiSurfaceHolderFields g_guiAuxSurfaceA;
+extern WpGuiSurfaceHolderFields g_guiAuxSurfaceB;
+extern WpGuiAllocatorBase *g_guiAuxObjA;
+extern WpGuiAllocatorBase *g_guiAuxObjB;
+
+/* 0x81137396 */
+__attribute__((noinline))
+void wpGuiGxmTermSubB(void *unused)
+{
+	(void)unused;
+	wpGuiSurfaceHolderTerm(&g_guiAuxSurfaceA);
+	wpGuiSurfaceHolderTerm(&g_guiAuxSurfaceB);
+	if (g_guiAuxObjA != NULL)
+		delete g_guiAuxObjA;
+	if (g_guiAuxObjB != NULL)
+		delete g_guiAuxObjB;
+}
+
+extern SceGxmContext *g_guiGxmCtxOwned;
+extern void *g_guiCtxMemA;
+extern void *g_guiCtxMemB;
+extern void *g_guiCtxMemC;
+extern void *g_guiCtxMemD;
+extern void *g_guiCtxMemE;
+extern void wpGuiGxmFreeBlock(void *ptr);
+
+/* 0x81134010 */
+__attribute__((noinline))
+void wpGuiGxmTermSubD()
+{
+	sceGxmDestroyContext(g_guiGxmCtxOwned);
+	wpGuiGxmFreeBlock(g_guiCtxMemA);
+	g_guiLibVramAllocator->deallocate(g_guiCtxMemB);
+	g_guiLibVramAllocator->deallocate(g_guiCtxMemC);
+	g_guiLibVramAllocator->deallocate(g_guiCtxMemD);
+	g_guiLibAllocator->deallocate(g_guiCtxMemE);
+}
+
+struct WpGuiAnimChannelDesc {
+	uint8_t m_head[0x0A];
+	uint8_t m_type;
+	uint8_t m_typeAlign;
+};
+
+struct WpGuiAnimChannelState {
+	uint8_t m_head[0x64];
+	uint32_t m_key;
+	uint16_t m_flags;
+	uint16_t m_dirty;
+	uint8_t m_tail[0x70 - 0x6C];
+};
+
+struct WpGuiAnimTrackDesc {
+	uint32_t m_header;
+	WpGuiAnimChannelDesc *m_descs;
+	uint8_t m_mid[0xC8 - 0x08];
+	int16_t m_channelCount;
+	uint16_t m_flags;
+};
+
+struct WpGuiAnimTrack {
+	uint32_t m_header;
+	void *m_node;
+	WpGuiAnimTrackDesc *m_desc;
+	WpGuiAnimChannelState *m_channels;
+	uint8_t m_tail[0x88 - 0x10];
+};
+
+struct WpGuiAnimPlayerFull {
+	uint8_t m_head[0x08];
+	void *m_owner;
+	uint16_t m_flags;
+	uint8_t m_headerTail[0x1C - 0x0E];
+	int m_playMode;
+	int m_curFrame;
+	uint8_t m_mid[0x30 - 0x24];
+	int16_t m_trackCount;
+	uint16_t m_align;
+	WpGuiAnimTrack *m_tracks;
+};
+
+extern void wpGuiAnimEvalChannel(WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc, int frame);
+extern void wpGuiAnimApplyChannel(WpGuiAnimPlayer *anim, WpGuiAnimChannelState *state, const WpGuiAnimChannelDesc *desc);
+
+/* 0x81125446 */
+void wpGuiAnimSetFrame(WpGuiAnimPlayer *animPtr, int frame)
+{
+	WpGuiAnimPlayerFull *anim = reinterpret_cast<WpGuiAnimPlayerFull *>(animPtr);
+	anim->m_curFrame = frame;
+	for (int i = 0; i < anim->m_trackCount; ++i) {
+		WpGuiAnimTrack *track = &anim->m_tracks[i];
+		WpGuiAnimTrackDesc *desc = track->m_desc;
+		for (int j = 0; j < desc->m_channelCount; ++j) {
+			wpGuiAnimEvalChannel(&track->m_channels[j], &desc->m_descs[j], frame);
+			desc = track->m_desc;
+		}
+		for (int j = 0; j < desc->m_channelCount; ++j) {
+			WpGuiAnimChannelState *ch = &track->m_channels[j];
+			ch->m_dirty = 0;
+			if (ch->m_key != 0x80000000u && desc->m_descs[j].m_type == 'C') {
+				wpGuiAnimApplyChannel(animPtr, ch, &desc->m_descs[j]);
+				desc = track->m_desc;
+			}
+		}
+	}
+}
+
+struct WpGuiWorldChildVtbl {
+	void *m_dtor1;
+	void *m_dtor0;
+	void *m_release;
+	void (*m_update)(void *self, float deltaSec);
+};
+
+struct WpGuiWorldParentLink {
+	uint8_t m_head[0x268];
+	uint16_t m_slotIndex;
+	uint8_t m_mid[0x27C - 0x26A];
+	WpGuiNodeAnimFields *m_owner;
+};
+
+struct WpGuiWorldChildNode {
+	const WpGuiWorldChildVtbl *m_vtbl;
+	uint8_t m_head[0x258 - 0x04];
+	void (*m_callback)(void *self, int unused, uint32_t userLow, uint32_t userHigh);
+	uint32_t m_cbUnused;
+	uint32_t m_cbUserLow;
+	uint32_t m_cbUserHigh;
+	uint8_t m_kindHead[0x26C - 0x268];
+	int m_kind;
+	uint8_t m_parentHead[0x288 - 0x270];
+	WpGuiWorldParentLink *m_parent;
+	uint8_t m_activeHead[0x294 - 0x28C];
+	uint8_t m_active;
+};
+
+struct WpGuiNodeWorldFields {
+	uint8_t m_head[0x120];
+	int16_t m_childCount;
+	uint16_t m_align;
+	uint8_t m_frameHead[0x12C - 0x124];
+	uint32_t m_frameCtx;
+	uint8_t m_childrenHead[0x170 - 0x130];
+	WpGuiWorldChildNode **m_children;
+	WpGuiGxmTermEntryFlag *m_childFlags;
+};
+
+extern void wpGuiNodeUpdateParticleReset(WpGuiWorldChildNode *child, float zero);
+extern void wpGuiNodeUpdateParticleStep(WpGuiWorldChildNode *child, float deltaSec, uint32_t frameCtx);
+
+/* 0x8112813e */
+void wpGuiNodeUpdateWorld(WpGuiNode *nodePtr, float deltaSec)
+{
+	WpGuiNodeWorldFields *node = reinterpret_cast<WpGuiNodeWorldFields *>(nodePtr);
+	for (int i = 0; i < node->m_childCount; ++i) {
+		WpGuiGxmTermEntryFlag *flag = &node->m_childFlags[i];
+		WpGuiWorldChildNode *child = node->m_children[i];
+		bool active = (flag->m_flags & 1u) != 0;
+		while (!active && child->m_parent != NULL) {
+			WpGuiWorldParentLink *parent = child->m_parent;
+			if ((parent->m_owner->m_childFlags[parent->m_slotIndex].m_flags & 1u) == 0)
+				break;
+			wpGuiNodeAnimReset(nodePtr);
+			active = (flag->m_flags & 1u) != 0;
+		}
+		if (active) {
+			child->m_vtbl->m_update(child, deltaSec);
+			if (child->m_callback != NULL)
+				child->m_callback(child, 0, child->m_cbUserLow, child->m_cbUserHigh);
+			child->m_active = 1;
+		} else {
+			child->m_active = 0;
+		}
+		if (child->m_kind == 10) {
+			if (deltaSec > 0.0f)
+				wpGuiNodeUpdateParticleReset(child, 0.0f);
+			wpGuiNodeUpdateParticleStep(child, deltaSec, node->m_frameCtx);
+		}
+	}
+}
+
+struct WpGuiAnimListLink {
+	uint32_t m_key;
+	uint32_t m_val;
+	WpGuiAnimListLink *m_next;
+	WpGuiAnimPlayerFull *m_anim;
+};
+
+struct WpGuiNodeSubmitFields {
+	uint8_t m_head[0x190];
+	WpGuiAnimListLink *m_animList;
+};
+
+extern void wpGuiAnimSubmitTrack(void *owner, WpGuiAnimTrack *track);
+
+/* 0x81132e40 */
+void wpGuiNodeSubmit(WpGuiNode *nodePtr)
+{
+	WpGuiNodeSubmitFields *node = reinterpret_cast<WpGuiNodeSubmitFields *>(nodePtr);
+	for (WpGuiAnimListLink *it = node->m_animList; it != NULL; it = it->m_next) {
+		WpGuiAnimPlayerFull *anim = it->m_anim;
+		if (anim->m_playMode == 1 || (anim->m_flags & 0x10u) == 0)
+			continue;
+		for (int i = 0; i < anim->m_trackCount; ++i) {
+			WpGuiAnimTrack *track = &anim->m_tracks[i];
+			WpGuiAnimTrackDesc *desc = track->m_desc;
+			if ((desc->m_flags & 0x10u) != 0 && desc->m_channelCount > 0)
+				wpGuiAnimSubmitTrack(anim->m_owner, track);
+		}
+	}
+}
+
+struct WpGuiNodeDrawOrderFields {
+	uint8_t m_head[0x114];
+	uint8_t m_visible;
+	uint8_t m_flagsHead[0x126 - 0x115];
+	uint16_t m_drawFlags;
+	uint8_t m_childrenHead[0x170 - 0x128];
+	WpGuiNode **m_children;
+	uint8_t m_orderHead[0x1B8 - 0x174];
+	const int16_t *m_drawOrder;
+};
+
+struct WpGuiLayerFlushLink {
+	uint32_t m_key;
+	uint32_t m_val;
+	WpGuiLayerFlushLink *m_next;
+	WpGuiNodeDrawOrderFields *m_node;
+};
+
+struct WpGuiLayerFlushFields {
+	uint8_t m_head[0x94];
+	WpGuiLayerFlushLink *m_nodeList;
+};
+
+extern void wpGuiNodeDrawItem(WpGuiNode *item);
+
+/* 0x8112b74c */
+void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layerPtr)
+{
+	WpGuiLayerFlushFields *layer = reinterpret_cast<WpGuiLayerFlushFields *>(layerPtr);
+	for (WpGuiLayerFlushLink *it = layer->m_nodeList; it != NULL; it = it->m_next) {
+		WpGuiNodeDrawOrderFields *node = it->m_node;
+		if (node->m_visible == 0 || (node->m_drawFlags & 0x400u) == 0)
+			continue;
+		const int16_t *order = node->m_drawOrder;
+		if (order != NULL) {
+			for (; *order >= 0; ++order)
+				wpGuiNodeDrawItem(node->m_children[*order]);
+		}
+	}
+}
+
+struct WpGuiFragProgCacheEntry {
+	uint32_t m_key;
+	void *m_meta;
+	SceGxmFragmentProgram *m_program;
+};
+
+struct WpGuiVertProgCacheEntry {
+	uint32_t m_key;
+	void *m_meta;
+	SceGxmVertexProgram *m_program;
+};
+
+struct WpGuiShaderMap {
+	uint32_t m_vtable;
+	void *m_data;
+	uint32_t m_count;
+};
+
+extern WpGuiFragProgCacheEntry g_guiFragProgCacheA[4096];
+extern WpGuiFragProgCacheEntry g_guiFragProgCacheB[4096];
+extern WpGuiVertProgCacheEntry g_guiVertProgCache[1024];
+extern SceGxmShaderPatcher *g_guiShaderPatcher;
+extern SceGxmShaderPatcher *g_guiShaderPatcherOwned;
+extern void *g_guiPatcherMemA;
+extern void *g_guiPatcherMemB;
+extern void *g_guiPatcherMemC;
+extern WpGuiShaderMap *g_guiShaderMap;
+extern void wpGuiShaderMetaRelease(void *meta);
+extern void wpGuiPatcherFreeB(void *ptr);
+extern void wpGuiShaderMapClear(WpGuiShaderMap *map);
+
+/* 0x81136e3a */
+__attribute__((noinline))
+void wpGuiGxmTermSubC()
+{
+	for (int i = 0; i < 4096; ++i) {
+		if (g_guiFragProgCacheA[i].m_program != NULL) {
+			sceGxmShaderPatcherReleaseFragmentProgram(g_guiShaderPatcher, g_guiFragProgCacheA[i].m_program);
+			void *meta = g_guiFragProgCacheA[i].m_meta;
+			g_guiFragProgCacheA[i].m_program = NULL;
+			wpGuiShaderMetaRelease(meta);
+		}
+		if (g_guiFragProgCacheB[i].m_program != NULL) {
+			sceGxmShaderPatcherReleaseFragmentProgram(g_guiShaderPatcher, g_guiFragProgCacheB[i].m_program);
+			void *meta = g_guiFragProgCacheB[i].m_meta;
+			g_guiFragProgCacheB[i].m_program = NULL;
+			wpGuiShaderMetaRelease(meta);
+		}
+	}
+	for (int i = 0; i < 1024; ++i) {
+		if (g_guiVertProgCache[i].m_program != NULL) {
+			sceGxmShaderPatcherReleaseVertexProgram(g_guiShaderPatcher, g_guiVertProgCache[i].m_program);
+			wpGuiShaderMetaRelease(g_guiVertProgCache[i].m_meta);
+			g_guiVertProgCache[i].m_program = NULL;
+		}
+	}
+	if (g_guiShaderPatcherOwned != NULL) {
+		sceGxmShaderPatcherDestroy(g_guiShaderPatcherOwned);
+		g_guiShaderPatcherOwned = NULL;
+		wpGuiGxmFreeBlock(g_guiPatcherMemC);
+		wpGuiPatcherFreeB(g_guiPatcherMemB);
+		g_guiLibVramAllocator->deallocate(g_guiPatcherMemA);
+	}
+	if (g_guiShaderMap != NULL) {
+		wpGuiShaderMapClear(g_guiShaderMap);
+		g_guiLibAllocator->deallocate(g_guiShaderMap->m_data);
+		g_guiShaderMap->m_data = NULL;
+		g_guiShaderMap->m_count = 0;
+		g_guiLibAllocator->deallocate(g_guiShaderMap);
 	}
 }
