@@ -9,7 +9,7 @@ public:
 	explicit IbisMutex(const char *name);
 	virtual ~IbisMutex();
 	virtual int Lock();
-	virtual int Unlock();
+	virtual void Unlock();
 
 protected:
 	SceKernelLwMutexWork m_work;
@@ -20,7 +20,7 @@ public:
 	ReceiveProtocolMutex();
 	virtual ~ReceiveProtocolMutex();
 	virtual int Lock();
-	virtual int Unlock();
+	virtual void Unlock();
 
 private:
 	int m_lockDepth;

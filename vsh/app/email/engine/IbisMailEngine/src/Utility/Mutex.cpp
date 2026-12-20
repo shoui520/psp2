@@ -19,9 +19,9 @@ int IbisMutex::Lock()
 	return sceKernelLockLwMutex(&m_work, 1, NULL);
 }
 
-int IbisMutex::Unlock()
+void IbisMutex::Unlock()
 {
-	return sceKernelUnlockLwMutex(&m_work, 1);
+	sceKernelUnlockLwMutex(&m_work, 1);
 }
 
 ReceiveProtocolMutex::ReceiveProtocolMutex()
@@ -41,10 +41,9 @@ int ReceiveProtocolMutex::Lock()
 	return sceKernelLockLwMutex(&m_work, 1, NULL);
 }
 
-int ReceiveProtocolMutex::Unlock()
+void ReceiveProtocolMutex::Unlock()
 {
 	sceKernelUnlockLwMutex(&m_work, 1);
 	if (--m_lockDepth <= 0)
 		g_env.m_receiveLocked = false;
-	return 0;
 }
