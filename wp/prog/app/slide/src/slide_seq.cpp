@@ -57,8 +57,8 @@ extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpCharaInitSlideStage(void *stage);
 extern void wpCharaDestroySlideStage(void *stage);
 extern void *wpCharaDestroySlideDialog(void *dialog);
-extern void *wpCharaDestroyQuadDraw(void *quad);
-extern void wpCharaRenderQuadDraw(void *quad, GxmCmdBuffer *cmd);
+extern "C" void *_ZN15WpQuadDrawStateD1Ev(void *quad);
+extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
 extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
@@ -281,7 +281,7 @@ void CSlideSeq::onPause()
 		m_flipAnim = NULL;
 	}
 	if (m_quadDraw != NULL) {
-		operator delete(wpCharaDestroyQuadDraw(m_quadDraw));
+		operator delete(_ZN15WpQuadDrawStateD1Ev(m_quadDraw));
 		m_quadDraw = NULL;
 	}
 	for (size_t i = 0; i < m_history.size(); i++) {
@@ -326,7 +326,7 @@ int CSlideSeq::render()
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
 
 	if (m_quadDraw != NULL)
-		wpCharaRenderQuadDraw(m_quadDraw, cmd);
+		_ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(m_quadDraw, cmd);
 
 	m_renderSys.uploadPosePalettes(cmd);
 	cmd->emit(20, 0);

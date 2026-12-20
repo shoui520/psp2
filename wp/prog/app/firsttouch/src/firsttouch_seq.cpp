@@ -36,9 +36,9 @@ extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
 extern void wpCharaUpdateFirstTouchHint(void *menu, void *arg);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
-extern void wpCharaRenderQuadDraw(void *quad, GxmCmdBuffer *cmd);
-extern void wpCharaUpdateQuadDraw(void *quad, float dt);
-extern void *wpCharaDestroyQuadDraw(void *quad);
+extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
+extern "C" void _ZN15WpQuadDrawState6updateEf(void *quad, float dt);
+extern "C" void *_ZN15WpQuadDrawStateD1Ev(void *quad);
 extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" void wpCharaTrophyRequest(void *state, int trophyId);
@@ -96,7 +96,7 @@ void CFirstTouchSeq::onPause()
 		m_subState = NULL;
 	}
 	if (m_quadDraw != NULL) {
-		operator delete(wpCharaDestroyQuadDraw(m_quadDraw));
+		operator delete(_ZN15WpQuadDrawStateD1Ev(m_quadDraw));
 		m_quadDraw = NULL;
 	}
 	m_hand.cleanup();
@@ -120,10 +120,10 @@ WpAppSceneBase *CFirstTouchSeq::update()
 	if (m_quadDraw != NULL) {
 		unsigned char *raw = static_cast<unsigned char *>(m_quadDraw);
 		if (raw[88] != 0) {
-			operator delete(wpCharaDestroyQuadDraw(m_quadDraw));
+			operator delete(_ZN15WpQuadDrawStateD1Ev(m_quadDraw));
 			m_quadDraw = NULL;
 		} else {
-			wpCharaUpdateQuadDraw(m_quadDraw, g_firstTouchDeltaTime);
+			_ZN15WpQuadDrawState6updateEf(m_quadDraw, g_firstTouchDeltaTime);
 		}
 	}
 
@@ -173,7 +173,7 @@ int CFirstTouchSeq::render()
 	}
 
 	if (m_quadDraw != NULL)
-		wpCharaRenderQuadDraw(m_quadDraw, cmd);
+		_ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(m_quadDraw, cmd);
 
 	m_renderSys.uploadPosePalettes(cmd);
 

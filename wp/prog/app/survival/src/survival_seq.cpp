@@ -60,16 +60,13 @@ extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *c
 				       const void *viewMat);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaSetRenderBlend(GxmCmdBuffer *cmd, int mode);
-extern void wpCharaResetDualList(CSurvivalDualList *list);
 extern void wpCharaUpdateDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaRenderDualList(CSurvivalDualList *list, GxmCmdBuffer *cmd);
 extern void wpCharaInitSurvivalLight(RenderLightSystem *light);
 extern void wpCharaSetupSurvivalCamera(void *camA, void *camB, void *camC);
 extern void *wpCharaCreateEffectParam(float val);
 extern void *wpCharaCreateStageEffect();
-extern void wpCharaStepSurvivalInput(CSurvivalSeq *seq);
 extern void wpCharaStepSurvivalTimer(CSurvivalSeq *seq, float dt);
-extern void wpCharaStepSurvivalLevel(CSurvivalSeq *seq);
 extern void wpCharaStepSurvivalEntities(CSurvivalSeq *seq, float dt);
 extern void wpCharaStepSurvivalCollisions(CSurvivalSeq *seq, float dt);
 extern void wpCharaUpdatePictomanPose(void *pictoman, GxmCmdBuffer *cmd);
@@ -442,18 +439,18 @@ void CSurvivalSeq::updateCameraFromPictoman()
 
 WpAppSceneBase *CSurvivalSeq::update()
 {
-	wpCharaStepSurvivalInput(this);
-	wpCharaResetDualList(&m_listA);
-	wpCharaResetDualList(&m_listB);
-	wpCharaResetDualList(&m_listC);
-	wpCharaResetDualList(&m_listD);
+	updateInput();
+	m_listA.flush();
+	m_listB.flush();
+	m_listC.flush();
+	m_listD.flush();
 
 	if (m_paused == 0) {
 		wpCharaStepSurvivalTimer(this, 1.0f / 60.0f);
 		if (m_mode == 5) {
 			m_phaseTimer -= 1.0f / 60.0f;
 			if (m_phaseTimer < 0.0f) {
-				wpCharaStepSurvivalLevel(this);
+				updatePhase();
 				g_charaSndSysStorage.playByName("BB_LEVEL_CHANGE", 1);
 			}
 		}
