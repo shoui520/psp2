@@ -1052,7 +1052,7 @@ WpQuadDrawState::~WpQuadDrawState()
 	m_items.clear();
 }
 
-void WpQuadDrawState::render(GxmCmdBuffer *buffer)
+__attribute__((noinline)) void WpQuadDrawState::render(GxmCmdBuffer *buffer)
 {
 	if (m_uvOffset != NULL) {
 		for (std::vector<WpQuadItem *>::iterator it = m_items.begin();
@@ -1082,4 +1082,15 @@ void WpQuadDrawState::render(GxmCmdBuffer *buffer)
 		*reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(item->m_pose) = world;
 		wpModelPoseApplyWorldMatrices(item->m_pose, NULL);
 	}
+}
+
+struct WpQuadHolder {
+	uint8_t m_head[0x10];
+	WpQuadDrawState *m_quad;
+};
+
+void wpQuadRenderIfPresent(WpQuadHolder *holder, GxmCmdBuffer *buffer)
+{
+	if (holder->m_quad != NULL)
+		holder->m_quad->render(buffer);
 }
