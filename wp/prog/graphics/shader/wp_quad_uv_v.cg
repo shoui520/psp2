@@ -1,0 +1,9 @@
+void main(
+	float3 vert : POSITION,
+	float2 st0 : TEXCOORD0,
+	float4 out vPosition : POSITION,
+	float2 out vSt0 : TEXCOORD0)
+{
+	vPosition = float4(vert, 1.0f);
+	vSt0 = st0;
+}

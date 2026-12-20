@@ -1,0 +1,12 @@
+void main(
+	float3 vert : POSITION,
+	float4 col : COLOR,
+	float2 st : TEXCOORD0,
+	float4 out vPosition : POSITION,
+	float4 out vColor : COLOR,
+	float2 out vSt : TEXCOORD0)
+{
+	vPosition = float4(vert, 1.0f);
+	vColor = col;
+	vSt = st;
+}
