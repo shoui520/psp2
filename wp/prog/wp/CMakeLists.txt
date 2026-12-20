@@ -31,6 +31,8 @@ set(WP_OPENCV_SOURCES
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvtemplmatch.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cpp
 	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxtables.cpp
+	${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvfilter.cpp
 	# Sony-patched copies (debug allocator hooks & throw delta in cv::error)
 	${WP_ROOT_DIR}/opencv_compat/cxalloc.cpp
 	${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp
@@ -278,6 +280,8 @@ set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxdxt.cp
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxdxt.cpp\"")
 set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cxcore/cxstat.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxstat.cpp\"")
+set_source_files_properties(${PSP2_SRC}/contrib/opencv-2.1.0/src/cv/cvfilter.cpp PROPERTIES
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cv/cvfilter.cpp\"")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/wp_error.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xblxcall=1")
