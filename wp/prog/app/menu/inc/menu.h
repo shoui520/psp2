@@ -275,6 +275,7 @@ struct WpMenuActiveView {
 	uint8_t m_deactivating;
 	uint8_t m_deactivatingPad[3];
 	int m_state;
+	float m_timer;
 };
 
 struct WpMenuTextWidget : public WpMenuWidgetBase {
@@ -578,6 +579,7 @@ struct WpMenuUpdateResult {
 };
 
 struct WpMenuAppEntry {
+	void clear();
 	int reset();
 	void addString(float x, float y, float scale, int param, unsigned int color,
 		       const unsigned char *text, int fadeOutWait, int alignX, int alignY);
@@ -624,7 +626,8 @@ struct WpMenuAppEntry {
 	WpFont *m_subFont;
 	TouchSys *m_touchSys;
 	uint8_t m_touchEnabled;
-	uint8_t m_endPad[7];
+	uint8_t m_endPad[3];
+	int m_entryState;
 	uint8_t m_resetDone;
 	uint8_t m_endTail[7];
 };
@@ -635,6 +638,7 @@ public:
 	void deactivate();
 	void activateHover();
 	void setHoverCursor(float x, float y);
+	int update(WpMenuUpdateResult *out);
 	void render(GxmCmdBuffer *cmd);
 	int startApp(const char *name);
 	int postMasterActivity(int gameId);

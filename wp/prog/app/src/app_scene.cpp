@@ -18,9 +18,9 @@ extern SceNpTrophyContext g_trophyContext;
 
 extern void wpHintAppInit(void *state, int mode);
 extern int wpHintAppStart(void *state, const char *name);
-extern void wpHintAppUpdate(void *state, int *outInput);
 class WpAppMenu {
 public:
+	int update(struct WpMenuUpdateResult *out);
 	void render(struct GxmCmdBuffer *cmd);
 };
 extern void wpTrophyDialogStateInit(void *state);
@@ -70,7 +70,8 @@ WpAppSceneBase *WpAppBootScene::update()
 	}
 
 	g_touchSys.update();
-	wpHintAppUpdate(g_hintAppState, &m_inputButton);
+	reinterpret_cast<WpAppMenu *>(g_hintAppState)->update(
+		reinterpret_cast<WpMenuUpdateResult *>(&m_inputButton));
 	if (m_showingHint != 0 && m_inputEvent != -1 && m_inputButton == 6 && m_inputEvent == 13)
 		m_showingHint = 0;
 	else if (m_showingHint != 0)

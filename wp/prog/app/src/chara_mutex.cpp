@@ -106,3 +106,129 @@ int wpCharaSignalSemaphore(SceUID *sema, int signal)
 		return 4;
 	return 0;
 }
+
+namespace JfConcurrent {
+
+int clearThreadVfpExceptions()
+{
+	SceUInt32 clear = 0x0800009Fu;
+	return sceKernelChangeThreadVfpException(clear, 0);
+}
+
+int initWorkerThread()
+{
+	return clearThreadVfpExceptions();
+}
+
+class ThreadBase {
+public:
+	ThreadBase() {}
+	~ThreadBase() {}
+};
+
+class ThreadImpl {
+public:
+	ThreadImpl()
+		: m_thid(0), m_entry(0), m_arg(0), m_name(0), m_running(false), m_exitStatus(0)
+	{
+	}
+
+	~ThreadImpl()
+	{
+		if (m_thid >= 0) {
+			if (m_entry != 0) {
+				/* original keeps an empty branch before delete */
+			}
+			sceKernelDeleteThread(m_thid);
+			m_thid = -1;
+		}
+	}
+
+	void run()
+	{
+		m_entry(m_arg);
+	}
+
+	static int entry(SceSize args, void *argp)
+	{
+		(void)args;
+		ThreadImpl *self = *reinterpret_cast<ThreadImpl **>(argp);
+		self->m_exitStatus = initWorkerThread();
+		self->run();
+		self->m_exitStatus = sceKernelExitThread(0);
+		return 0;
+	}
+
+	int start(const char *name, void (*entryFn)(void *), void *arg,
+		  unsigned int affinity, int priority, SceSize stackSize)
+	{
+		int cpuAffinityMask = 0;
+		if ((affinity & 1u) != 0)
+			cpuAffinityMask |= 0x10000;
+		if ((affinity & 2u) != 0)
+			cpuAffinityMask |= 0x20000;
+		if ((affinity & 4u) != 0)
+			cpuAffinityMask |= 0x40000;
+		m_entry = entryFn;
+		m_arg = arg;
+		m_name = name;
+		m_running = true;
+		m_exitStatus = 0;
+		m_thid = sceKernelCreateThread(m_name, &ThreadImpl::entry, priority,
+					       stackSize, 0, cpuAffinityMask, 0);
+		ThreadImpl *self = this;
+		return sceKernelStartThread(m_thid, sizeof(self), &self);
+	}
+
+	void join()
+	{
+		if (m_running) {
+			sceKernelWaitThreadEnd(m_thid, 0, 0);
+			m_running = false;
+		}
+	}
+
+	SceUID m_thid;
+	void (*m_entry)(void *);
+	void *m_arg;
+	const char *m_name;
+	bool m_running;
+	int m_exitStatus;
+};
+
+class Thread : public ThreadBase {
+public:
+	Thread();
+	~Thread();
+	int start(const char *name, void (*entryFn)(void *), void *arg,
+		  unsigned int affinity, int priority, SceSize stackSize);
+	void join();
+
+	ThreadImpl *m_impl;
+};
+
+Thread::Thread() : m_impl(0)
+{
+	m_impl = new ThreadImpl();
+}
+
+Thread::~Thread()
+{
+	if (m_impl != 0) {
+		delete m_impl;
+		m_impl = 0;
+	}
+}
+
+int Thread::start(const char *name, void (*entryFn)(void *), void *arg,
+		  unsigned int affinity, int priority, SceSize stackSize)
+{
+	return m_impl->start(name, entryFn, arg, affinity, priority, stackSize);
+}
+
+void Thread::join()
+{
+	m_impl->join();
+}
+
+} // namespace JfConcurrent

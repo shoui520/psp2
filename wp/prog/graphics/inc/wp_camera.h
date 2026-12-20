@@ -28,6 +28,7 @@ public:
 	void setViewMatrix(const WpMat4 *matrix);
 	WpMat4 *getModelMatrix();
 	WpMat4 *getViewProjectionMatrix();
+	const WpVec4 &getEye() const { return m_eye; }
 
 private:
 	void buildViewMatrix(WpMat4 *out, float eyeX, float eyeY, float eyeZ,

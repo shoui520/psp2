@@ -441,6 +441,33 @@ int wpCharaManagerSubmitData(unsigned char *manager)
 	return (int)(uintptr_t)wpCharaManagerFinalizeSubmit(manager + 6148);
 }
 
+void wpCharaManagerBeginScene(unsigned char *manager,
+			      GxmCmdBuffer *cmdBuffer,
+			      WpCamera *camera)
+{
+	WpMat4 projMat;
+	WpMat4 viewMat;
+	WpMat4 tmpMat;
+	wpMat4Identity(&projMat);
+	wpMat4Identity(&viewMat);
+	wpMat4Identity(&tmpMat);
+	projMat = *camera->getViewProjectionMatrix();
+	viewMat = *camera->getViewMatrixPtr();
+	const sce::Vectormath::Simd::Aos::Matrix4 *proj =
+		reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&projMat);
+	const sce::Vectormath::Simd::Aos::Matrix4 *view =
+		reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&viewMat);
+	*reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(&tmpMat) = (*proj) * (*view);
+	WpDrawContext *ctx = reinterpret_cast<WpDrawContext *>(manager + 0x1830);
+	ctx->m_cmdBuffer = cmdBuffer;
+	ctx->m_view = *view;
+	ctx->m_proj = *reinterpret_cast<const sce::Vectormath::Simd::Aos::Matrix4 *>(&tmpMat);
+	sce::Vectormath::Simd::Aos::Vector4 color =
+		*reinterpret_cast<const sce::Vectormath::Simd::Aos::Vector4 *>(&camera->getEye());
+	ctx->m_params.setColor(&color);
+	ctx->m_params.emit(cmdBuffer);
+}
+
 void wpCharaManagerQueuePose(unsigned char *manager,
 			     GxmCmdBuffer *cmdBuffer,
 			     WpModelPose *pose,
