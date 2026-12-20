@@ -14,8 +14,15 @@ extern int sndxParamGetU32(const char *params, const char *key,
 extern int sndxLogOutput(int flags, int level, int err, const char *file,
 			 int line, const char *fmt, va_list ap);
 extern int sndxInstanceGetOwnerId(void *instance);
+extern int sndxResourceAcquire(int ownerId, void **outResource);
+extern int sndxResourceLock(void *resource);
+extern int sndxResourceUnlock(void *resource);
 extern int sndxResourceAddRef(void *resource);
 extern int sndxResourceRelease(void *resource);
+extern const void *sndxResourceGetRequest(void *resource, unsigned int index);
+extern const void *sndxResourceLookupTone(void *resource, unsigned int index, int flag);
+extern unsigned int sndxResourceCollectRegions(void *resource, const void *query,
+					       const void **outRegions, unsigned int maxCount);
 extern int sndxVoiceInit(void *voiceState);
 extern int sndxVoiceCmd(void *voiceState, unsigned int cmd);
 extern int sndxVoiceSetParam(void *voiceState, unsigned int paramId, int value);
@@ -294,12 +301,39 @@ typedef struct SndxPlayerNode {
 
 typedef struct SndxPlayerNodeReq {
 	unsigned int m_header;
-	unsigned int m_ownerId;
+	int m_ownerId;
 	unsigned int m_channelId;
 	unsigned char m_nodeType;
 	unsigned char m_driverId;
 	unsigned short m_flags;
+	unsigned int m_userData;
+	unsigned int m_reqIndex;
+	union {
+		struct {
+			unsigned short m_note;
+			unsigned short m_velocity;
+		} m_noteVel;
+		unsigned int m_targetId;
+	} m_param;
 } SndxPlayerNodeReq;
+
+typedef struct SndxPlayerRequestEntry {
+	unsigned int m_header;
+	unsigned char m_type;
+	unsigned char m_reserved[3];
+	unsigned int m_targetId;
+} SndxPlayerRequestEntry;
+
+typedef struct SndxPlayerRegionEntry {
+	unsigned char m_type;
+	unsigned char m_pitchOffset;
+	short m_baseNote;
+	unsigned short m_targetId;
+	unsigned short m_flags;
+	unsigned short m_reserved[4];
+	unsigned short m_panLeft;
+	unsigned short m_panRight;
+} SndxPlayerRegionEntry;
 
 typedef struct SndxPlayerInstanceHead {
 	unsigned char m_header[0x7C];
@@ -1114,4 +1148,191 @@ int sndxPlayerClearDirtySubtree(SndxPlayerNode *node)
 		child = sndxNodeFromLink(child->m_sibling.m_prev);
 	}
 	return 0;
+}
+
+/* 0x8109052e */
+int sndxPlayerCreateNode(SndxPlayerNode *parent, void *instance,
+			 const SndxPlayerNodeReq *req, SndxPlayerNode **outNode)
+{
+	void *resource = NULL;
+	void *lockedRes = NULL;
+	int err = 0;
+
+	if (req->m_ownerId >= 0) {
+		err = sndxResourceAcquire(req->m_ownerId, &resource);
+		if (err < 0) {
+			if (resource != NULL) {
+				sndxResourceUnlock(resource);
+				sndxResourceRelease(resource);
+			}
+			return err;
+		}
+		sndxResourceLock(resource);
+		lockedRes = resource;
+	}
+
+	if (req->m_driverId == 0x80u || req->m_driverId == 0x81u) {
+		const SndxPlayerRequestEntry *entry;
+		if (req->m_driverId == 0x80u) {
+			entry = (const SndxPlayerRequestEntry *)sndxResourceGetRequest(
+				lockedRes, req->m_reqIndex);
+			if (entry == NULL) {
+				err = sndxPlayerLogError(
+					-11,
+					"c:/projects/sndx_systems/source/sndx/sndx_player.c",
+					415, "Unknown request index (%d)\n",
+					req->m_reqIndex);
+				if (resource != NULL) {
+					sndxResourceUnlock(resource);
+					sndxResourceRelease(resource);
+				}
+				return err;
+			}
+		} else {
+			entry = (const SndxPlayerRequestEntry *)sndxResourceLookupTone(
+				lockedRes, req->m_reqIndex, 0);
+			if (entry == NULL) {
+				err = sndxPlayerLogError(
+					-11,
+					"c:/projects/sndx_systems/source/sndx/sndx_player.c",
+					427, "Unknown request index (%d)\n",
+					req->m_reqIndex);
+				if (resource != NULL) {
+					sndxResourceUnlock(resource);
+					sndxResourceRelease(resource);
+				}
+				return err;
+			}
+		}
+
+		if (entry->m_type == 0) {
+			SndxPlayerNodeReq childReq;
+			childReq.m_header = 40u;
+			childReq.m_ownerId = req->m_ownerId;
+			childReq.m_channelId = req->m_channelId;
+			childReq.m_nodeType = req->m_nodeType;
+			childReq.m_driverId = 0;
+			childReq.m_flags = req->m_flags;
+			childReq.m_userData = req->m_userData;
+			childReq.m_reqIndex = 0;
+			childReq.m_param.m_targetId = entry->m_targetId;
+			err = sndxPlayerNodeAlloc(resource, parent, instance, &childReq, outNode);
+		} else if (entry->m_type == 1) {
+			SndxPlayerNodeReq childReq;
+			childReq.m_header = 28u;
+			childReq.m_ownerId = req->m_ownerId;
+			childReq.m_channelId = req->m_channelId;
+			childReq.m_nodeType = req->m_nodeType;
+			childReq.m_driverId = 1;
+			childReq.m_flags = req->m_flags;
+			childReq.m_userData = req->m_userData;
+			childReq.m_reqIndex = 0;
+			childReq.m_param.m_targetId = entry->m_targetId;
+			err = sndxPlayerNodeAlloc(resource, parent, instance, &childReq, outNode);
+		} else {
+			err = sndxPlayerLogError(
+				-11,
+				"c:/projects/sndx_systems/source/sndx/sndx_player.c",
+				485, "Unknown request type (%d)\n", entry->m_type);
+		}
+	} else if (req->m_driverId == 0x82u) {
+		const void *regions[32];
+		unsigned int count = sndxResourceCollectRegions(
+			lockedRes, &req->m_reqIndex, regions, 32u);
+		unsigned int i;
+		unsigned int created = 0;
+
+		if (count > 32u)
+			count = 32u;
+
+		for (i = 0; i < count; ++i) {
+			const SndxPlayerRegionEntry *region =
+				(const SndxPlayerRegionEntry *)regions[i];
+			SndxPlayerNode *child = NULL;
+			int rc;
+
+			if (region->m_type == 0) {
+				SndxPlayerNodeReq childReq;
+				childReq.m_header = 40u;
+				childReq.m_ownerId = req->m_ownerId;
+				childReq.m_channelId = req->m_channelId;
+				childReq.m_nodeType = req->m_nodeType;
+				childReq.m_driverId = 0;
+				childReq.m_flags = req->m_flags;
+				childReq.m_userData = req->m_userData;
+				childReq.m_reqIndex = 0;
+				childReq.m_param.m_targetId = region->m_targetId;
+				rc = sndxPlayerNodeAlloc(resource, parent, instance,
+							 &childReq, &child);
+			} else if (region->m_type == 1) {
+				SndxPlayerNodeReq childReq;
+				childReq.m_header = 28u;
+				childReq.m_ownerId = req->m_ownerId;
+				childReq.m_channelId = req->m_channelId;
+				childReq.m_nodeType = req->m_nodeType;
+				childReq.m_driverId = 1;
+				childReq.m_flags = req->m_flags;
+				childReq.m_userData = req->m_userData;
+				childReq.m_reqIndex = 0;
+				childReq.m_param.m_targetId = region->m_targetId;
+				rc = sndxPlayerNodeAlloc(resource, parent, instance,
+							 &childReq, &child);
+			} else if (region->m_type == 0xFFu) {
+				SndxPlayerNodeReq childReq;
+				childReq.m_header = 24u;
+				childReq.m_ownerId = req->m_ownerId;
+				childReq.m_channelId = req->m_channelId;
+				childReq.m_nodeType = req->m_nodeType;
+				childReq.m_driverId = 0x80u;
+				childReq.m_flags = req->m_flags;
+				childReq.m_userData = req->m_userData;
+				childReq.m_reqIndex = region->m_targetId;
+				rc = sndxPlayerCreateNode(parent, instance, &childReq, &child);
+			} else {
+				err = sndxPlayerLogError(
+					-11,
+					"c:/projects/sndx_systems/source/sndx/sndx_player.c",
+					576, "Unsupported region type (%d)\n",
+					region->m_type);
+				if (resource != NULL) {
+					sndxResourceUnlock(resource);
+					sndxResourceRelease(resource);
+				}
+				return err;
+			}
+
+			if (rc >= 0) {
+				if (req->m_param.m_noteVel.m_velocity != 0x4000u)
+					sndxVoiceSetParam(child->m_voiceState, 1u,
+							  req->m_param.m_noteVel.m_velocity);
+				if (region->m_baseNote >= 0)
+					sndxVoiceSetParam(
+						child->m_voiceState, 2u,
+						region->m_pitchOffset +
+							(((int)req->m_param.m_noteVel.m_note -
+							  region->m_baseNote) << 7));
+				if ((region->m_flags & 1u) != 0) {
+					sndxVoiceSetParam(child->m_voiceState, 11u,
+							  region->m_panLeft);
+					sndxVoiceSetParam(child->m_voiceState, 12u,
+							  region->m_panRight);
+				}
+				if ((region->m_flags & 0x10u) != 0)
+					child->m_nodeFlags |= 1u;
+				if (outNode != NULL)
+					outNode[created] = child;
+				++created;
+			}
+		}
+
+		err = (created != 0) ? (int)created : -4;
+	} else {
+		err = sndxPlayerNodeAlloc(resource, parent, instance, req, outNode);
+	}
+
+	if (resource != NULL) {
+		sndxResourceUnlock(resource);
+		sndxResourceRelease(resource);
+	}
+	return err;
 }

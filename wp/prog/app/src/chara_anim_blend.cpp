@@ -723,3 +723,643 @@ void wpCharaEvalSkinMatrices(void *outBuffer, unsigned int localPoseAddr,
 		outSecond[7] = pack3ZW.val[1];
 	}
 }
+
+/* ============================================================================
+ * Keyframe animation segment decoders & dispatcher (0x810be680..0x810c21ea)
+ * ============================================================================ */
+
+struct WpAnimChannelHeader {
+	uint16_t m_headerWords[9];   /* +0x00..0x11 */
+	uint16_t m_version;          /* +0x12 */
+	uint16_t m_segmentCount;     /* +0x14 */
+	uint16_t m_constRotCount;    /* +0x16 */
+	uint16_t m_constTransCount;  /* +0x18 */
+	uint16_t m_constScaleCount;  /* +0x1A */
+	uint16_t m_constScalarCount; /* +0x1C */
+	uint16_t m_animRotCount;     /* +0x1E */
+	uint16_t m_animTransCount;   /* +0x20 */
+	uint16_t m_animScaleCount;   /* +0x22 */
+	uint16_t m_animScalarCount;  /* +0x24 */
+	uint16_t m_flags;            /* +0x26 */
+	uint16_t m_streamMeta[12];   /* +0x28..0x3F */
+	uint32_t m_constRotOff;      /* +0x40 */
+	uint32_t m_constTransOff;    /* +0x44 */
+	uint32_t m_constScaleOff;    /* +0x48 */
+	uint32_t m_constScalarOff;   /* +0x4C */
+	uint32_t m_fmtOff;           /* +0x50 */
+	uint32_t m_extraOffsets[3];  /* +0x54..0x5F */
+};
+
+static inline uint32_t wpAnimReadBits(const uint8_t *base, uint32_t bitOff, uint32_t count)
+{
+	uint32_t val = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t pos = bitOff + i;
+		uint32_t bit = (base[pos >> 3] >> (pos & 7u)) & 1u;
+		val |= (bit << i);
+	}
+	return val;
+}
+
+static inline uint32_t wpAnimFloatBits(float v)
+{
+	union { float f; uint32_t u; } conv;
+	conv.f = v;
+	return conv.u;
+}
+
+static inline float wpAnimBitsToFloat(uint32_t u)
+{
+	union { uint32_t u; float f; } conv;
+	conv.u = u;
+	return conv.f;
+}
+
+static inline float wpAnimUnpackScalar(const uint8_t *base, uint32_t *bitOff,
+				       uint32_t signBits, uint32_t expBits, uint32_t mantBits)
+{
+	uint32_t rawSign = (signBits != 0) ? wpAnimReadBits(base, *bitOff, signBits) : 0u;
+	*bitOff += signBits;
+	uint32_t rawExp = (expBits != 0) ? wpAnimReadBits(base, *bitOff, expBits) : 0u;
+	*bitOff += expBits;
+	uint32_t rawMant = (mantBits != 0) ? wpAnimReadBits(base, *bitOff, mantBits) : 0u;
+	*bitOff += mantBits;
+
+	if (expBits == 0) {
+		if (mantBits == 0)
+			return 0.0f;
+		uint32_t maxMag = (1u << mantBits) - 1u;
+		int32_t signedVal = (int32_t)rawMant;
+		if (rawSign != 0)
+			signedVal = (int32_t)(rawMant | (0xFFFFFFFFu << mantBits));
+		return (float)signedVal / (float)maxMag;
+	}
+
+	uint32_t bias = 128u - (1u << (expBits - 1u));
+	uint32_t expField = (rawExp + bias) & 0xFFu;
+	uint32_t mantField = rawMant << (23u - mantBits);
+	return wpAnimBitsToFloat((rawSign << 31) | (expField << 23) | mantField);
+}
+
+static inline void wpAnimUnpackQuat48(const uint8_t *src, float outQuat[4])
+{
+	uint64_t bits = 0;
+	for (int i = 0; i < 6; ++i)
+		bits |= ((uint64_t)src[i]) << (i * 8);
+
+	uint32_t largest = (uint32_t)(bits & 3u);
+	uint32_t rawCompFirst = (uint32_t)((bits >> 2) & 0x7FFFu);
+	uint32_t rawCompSecond = (uint32_t)((bits >> 17) & 0x7FFFu);
+	uint32_t rawCompThird = (uint32_t)((bits >> 32) & 0x7FFFu);
+	const float scale = wpAnimBitsToFloat(0x3835065Du); /* sqrt(2) / 32767 */
+	const float offset = wpAnimBitsToFloat(0xBF3504F3u); /* -sqrt(2) / 2 */
+	float compFirst = offset + (float)rawCompFirst * scale;
+	float compSecond = offset + (float)rawCompSecond * scale;
+	float compThird = offset + (float)rawCompThird * scale;
+	float wSq = 1.0f - compFirst * compFirst - compSecond * compSecond - compThird * compThird;
+	if (wSq < 0.0f)
+		wSq = 0.0f;
+	float32x2_t wv = wpNeonRsqrt(vdup_n_f32(wSq));
+	float missing = wSq * vget_lane_f32(wv, 0);
+
+	if (largest == 0) {
+		outQuat[0] = missing; outQuat[1] = compFirst; outQuat[2] = compSecond; outQuat[3] = compThird;
+	} else if (largest == 1) {
+		outQuat[0] = compFirst; outQuat[1] = missing; outQuat[2] = compSecond; outQuat[3] = compThird;
+	} else if (largest == 2) {
+		outQuat[0] = compFirst; outQuat[1] = compSecond; outQuat[2] = missing; outQuat[3] = compThird;
+	} else {
+		outQuat[0] = compFirst; outQuat[1] = compSecond; outQuat[2] = compThird; outQuat[3] = missing;
+	}
+}
+
+static inline void wpAnimBracketFrame(const uint8_t *maskBase, uint32_t maskBitOff,
+				      uint32_t segLen, uint32_t segFrame,
+				      uint32_t *outPrevCount, uint32_t *outTotalCount,
+				      float *outBlend)
+{
+	uint32_t prevCount = 0;
+	uint32_t totalCount = 0;
+	int32_t prevFrame = -1;
+	int32_t nextFrame = (int32_t)segLen - 1;
+
+	for (uint32_t i = 0; i < segLen; ++i) {
+		uint32_t pos = maskBitOff + i;
+		uint32_t bit = (maskBase[pos >> 3] >> (pos & 7u)) & 1u;
+		if (bit != 0) {
+			if (i <= segFrame) {
+				prevFrame = (int32_t)i;
+				++prevCount;
+			} else if (nextFrame == (int32_t)segLen - 1) {
+				nextFrame = (int32_t)i;
+			}
+			++totalCount;
+		}
+	}
+
+	*outPrevCount = prevCount;
+	*outTotalCount = totalCount;
+	if (nextFrame > prevFrame)
+		*outBlend = (float)((int32_t)segFrame - prevFrame) / (float)(nextFrame - prevFrame);
+	else
+		*outBlend = 0.0f;
+}
+
+static inline void wpAnimWriteQuat(uint8_t *poseBase, uint16_t idx, const float q[4])
+{
+	float *dst = reinterpret_cast<float *>(poseBase + idx * 48u);
+	dst[0] = q[0]; dst[1] = q[1]; dst[2] = q[2]; dst[3] = q[3];
+}
+
+static inline void wpAnimWriteVec3(uint8_t *poseBase, uint16_t idx, const float v[3])
+{
+	float *dst = reinterpret_cast<float *>(poseBase + idx * 48u);
+	dst[0] = v[0]; dst[1] = v[1]; dst[2] = v[2]; dst[3] = 1.0f;
+}
+
+static inline void wpAnimWriteScalar(uint8_t *flagsBase, uint16_t idx, uint32_t val)
+{
+	reinterpret_cast<uint32_t *>(flagsBase)[idx] = val;
+}
+
+static inline void wpAnimLerpQuat(const float a[4], const float b[4], float t, float out[4])
+{
+	float32x2_t blendVec = vdup_n_f32(t);
+	uint32x2_t both = vdup_n_u32(0xFFFFFFFFu);
+	uint32x2_t none = vdup_n_u32(0u);
+	float32x2_t ox, oy, oz, ow;
+	wpSlerpQuatPair(vdup_n_f32(a[0]), vdup_n_f32(a[1]), vdup_n_f32(a[2]), vdup_n_f32(a[3]),
+			vdup_n_f32(b[0]), vdup_n_f32(b[1]), vdup_n_f32(b[2]), vdup_n_f32(b[3]),
+			blendVec, both, none, &ox, &oy, &oz, &ow);
+	out[0] = vget_lane_f32(ox, 0);
+	out[1] = vget_lane_f32(oy, 0);
+	out[2] = vget_lane_f32(oz, 0);
+	out[3] = vget_lane_f32(ow, 0);
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeConstScalars(uint32_t count, const uint32_t *src,
+				     const uint16_t *indices, uint8_t *dst)
+{
+	for (uint32_t i = 0; i < count; ++i)
+		wpAnimWriteScalar(dst, indices[i], src[i]);
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedConstScalars(uint32_t count, const uint8_t *src,
+					   const uint16_t *indices, const uint32_t *fmt,
+					   uint8_t *dst)
+{
+	if (count == 0)
+		return;
+	uint32_t fmtWord = *fmt;
+	uint32_t signBits = (fmtWord >> 31) & 1u;
+	uint32_t expBits = (fmtWord >> 27) & 0xFu;
+	uint32_t mantBits = (fmtWord >> 22) & 0x1Fu;
+	uint32_t bitOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		float val = wpAnimUnpackScalar(src, &bitOff, signBits, expBits, mantBits);
+		wpAnimWriteScalar(dst, indices[i], wpAnimFloatBits(val));
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeConstVec3(uint32_t count, const float *src,
+				  const uint16_t *indices, uint8_t *dst)
+{
+	for (uint32_t i = 0; i < count; ++i)
+		wpAnimWriteVec3(dst, indices[i], src + i * 3u);
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedConstVec3(uint32_t count, const uint8_t *src,
+					const uint16_t *indices, const uint32_t *fmt,
+					uint8_t *dst)
+{
+	if (count == 0)
+		return;
+	uint32_t fmtWord = *fmt;
+	uint32_t sx = (fmtWord >> 31) & 1u, sy = (fmtWord >> 21) & 1u, sz = (fmtWord >> 11) & 1u;
+	uint32_t ex = (fmtWord >> 27) & 0xFu, ey = (fmtWord >> 17) & 0xFu, ez = (fmtWord >> 7) & 0xFu;
+	uint32_t mx = (fmtWord >> 22) & 0x1Fu, my = (fmtWord >> 12) & 0x1Fu, mz = (fmtWord >> 2) & 0x1Fu;
+	uint32_t bitOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		float vec[3];
+		vec[0] = wpAnimUnpackScalar(src, &bitOff, sx, ex, mx);
+		vec[1] = wpAnimUnpackScalar(src, &bitOff, sy, ey, my);
+		vec[2] = wpAnimUnpackScalar(src, &bitOff, sz, ez, mz);
+		wpAnimWriteVec3(dst, indices[i], vec);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeConstQuat(uint32_t count, const uint8_t *src,
+				  const uint16_t *indices, uint8_t *dst)
+{
+	for (uint32_t i = 0; i < count; ++i) {
+		float quat[4];
+		wpAnimUnpackQuat48(src + i * 6u, quat);
+		wpAnimWriteQuat(dst, indices[i], quat);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedConstQuat(uint32_t count, const uint8_t *src,
+					const uint16_t *indices, const uint32_t *fmt,
+					uint8_t *dst)
+{
+	if (count == 0)
+		return;
+	uint32_t fmtWord = *fmt;
+	uint32_t sx = (fmtWord >> 31) & 1u, sy = (fmtWord >> 21) & 1u, sz = (fmtWord >> 11) & 1u;
+	uint32_t ex = (fmtWord >> 27) & 0xFu, ey = (fmtWord >> 17) & 0xFu, ez = (fmtWord >> 7) & 0xFu;
+	uint32_t mx = (fmtWord >> 22) & 0x1Fu, my = (fmtWord >> 12) & 0x1Fu, mz = (fmtWord >> 2) & 0x1Fu;
+	uint32_t largest = fmtWord & 3u;
+	uint32_t bitOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		float compFirst = wpAnimUnpackScalar(src, &bitOff, sx, ex, mx);
+		float compSecond = wpAnimUnpackScalar(src, &bitOff, sy, ey, my);
+		float compThird = wpAnimUnpackScalar(src, &bitOff, sz, ez, mz);
+		float wSq = 1.0f - compFirst * compFirst - compSecond * compSecond - compThird * compThird;
+		if (wSq < 0.0f)
+			wSq = 0.0f;
+		float32x2_t wv = wpNeonRsqrt(vdup_n_f32(wSq));
+		float missing = wSq * vget_lane_f32(wv, 0);
+		float quat[4];
+		if (largest == 0) {
+			quat[0] = missing; quat[1] = compFirst; quat[2] = compSecond; quat[3] = compThird;
+		} else if (largest == 1) {
+			quat[0] = compFirst; quat[1] = missing; quat[2] = compSecond; quat[3] = compThird;
+		} else if (largest == 2) {
+			quat[0] = compFirst; quat[1] = compSecond; quat[2] = missing; quat[3] = compThird;
+		} else {
+			quat[0] = compFirst; quat[1] = compSecond; quat[2] = compThird; quat[3] = missing;
+		}
+		wpAnimWriteQuat(dst, indices[i], quat);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeAnimScalars(uint32_t count, const uint16_t *indices,
+				    const uint32_t *firstKeys, const uint32_t *midKeys,
+				    const uint32_t *lastKeys, const uint8_t *maskBase,
+				    uint32_t maskBitOff, uint32_t segLen, uint32_t segFrame,
+				    uint8_t *dst)
+{
+	uint32_t midOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, maskBitOff + i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		float valPrev = wpAnimBitsToFloat(prevCount == 0 ? firstKeys[i] : midKeys[midOff + prevCount - 1u]);
+		float valNext = wpAnimBitsToFloat(prevCount >= totalCount ? lastKeys[i] : midKeys[midOff + prevCount]);
+		midOff += totalCount;
+		wpAnimWriteScalar(dst, indices[i], wpAnimFloatBits(valPrev + (valNext - valPrev) * blend));
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedAnimScalars(uint32_t count, const uint16_t *indices,
+					  const uint32_t *fmts, const uint8_t *firstKeys,
+					  const uint8_t *midKeys, const uint8_t *lastKeys,
+					  const uint8_t *maskBase, uint32_t maskBitOff,
+					  uint32_t segLen, uint32_t segFrame, uint8_t *dst)
+{
+	uint32_t firstBit = 0, midBit = 0, lastBit = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t fmtWord = fmts[i];
+		uint32_t signBits = (fmtWord >> 31) & 1u;
+		uint32_t expBits = (fmtWord >> 27) & 0xFu;
+		uint32_t mantBits = (fmtWord >> 22) & 0x1Fu;
+		uint32_t stride = signBits + expBits + mantBits;
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, maskBitOff + i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		uint32_t bitPrev = (prevCount == 0) ? firstBit : (midBit + (prevCount - 1u) * stride);
+		uint32_t bitNext = (prevCount >= totalCount) ? lastBit : (midBit + prevCount * stride);
+		const uint8_t *srcPrev = (prevCount == 0) ? firstKeys : midKeys;
+		const uint8_t *srcNext = (prevCount >= totalCount) ? lastKeys : midKeys;
+		float valPrev = wpAnimUnpackScalar(srcPrev, &bitPrev, signBits, expBits, mantBits);
+		float valNext = wpAnimUnpackScalar(srcNext, &bitNext, signBits, expBits, mantBits);
+		firstBit += stride;
+		midBit += totalCount * stride;
+		lastBit += stride;
+		wpAnimWriteScalar(dst, indices[i], wpAnimFloatBits(valPrev + (valNext - valPrev) * blend));
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeAnimVec3(uint32_t count, const uint16_t *indices,
+				 const float *firstKeys, const float *midKeys,
+				 const float *lastKeys, const uint8_t *maskBase,
+				 uint32_t maskBitOff, uint32_t segLen, uint32_t segFrame,
+				 uint8_t *dst)
+{
+	uint32_t midOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, maskBitOff + i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		const float *vecPrev = (prevCount == 0) ? (firstKeys + i * 3u) : (midKeys + (midOff + prevCount - 1u) * 3u);
+		const float *vecNext = (prevCount >= totalCount) ? (lastKeys + i * 3u) : (midKeys + (midOff + prevCount) * 3u);
+		float outVec[3] = {
+			vecPrev[0] + (vecNext[0] - vecPrev[0]) * blend,
+			vecPrev[1] + (vecNext[1] - vecPrev[1]) * blend,
+			vecPrev[2] + (vecNext[2] - vecPrev[2]) * blend
+		};
+		midOff += totalCount;
+		wpAnimWriteVec3(dst, indices[i], outVec);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedAnimVec3(uint32_t count, const uint16_t *indices,
+				       const uint32_t *fmts, const uint8_t *firstKeys,
+				       const uint8_t *midKeys, const uint8_t *lastKeys,
+				       const uint8_t *maskBase, uint32_t maskBitOff,
+				       uint32_t segLen, uint32_t segFrame, uint8_t *dst)
+{
+	uint32_t firstBit = 0, midBit = 0, lastBit = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t fmtWord = fmts[i];
+		uint32_t sx = (fmtWord >> 31) & 1u, sy = (fmtWord >> 21) & 1u, sz = (fmtWord >> 11) & 1u;
+		uint32_t ex = (fmtWord >> 27) & 0xFu, ey = (fmtWord >> 17) & 0xFu, ez = (fmtWord >> 7) & 0xFu;
+		uint32_t mx = (fmtWord >> 22) & 0x1Fu, my = (fmtWord >> 12) & 0x1Fu, mz = (fmtWord >> 2) & 0x1Fu;
+		uint32_t stride = sx + ex + mx + sy + ey + my + sz + ez + mz;
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, maskBitOff + i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		uint32_t bitPrev = (prevCount == 0) ? firstBit : (midBit + (prevCount - 1u) * stride);
+		uint32_t bitNext = (prevCount >= totalCount) ? lastBit : (midBit + prevCount * stride);
+		const uint8_t *srcPrev = (prevCount == 0) ? firstKeys : midKeys;
+		const uint8_t *srcNext = (prevCount >= totalCount) ? lastKeys : midKeys;
+		float vecPrev[3] = {
+			wpAnimUnpackScalar(srcPrev, &bitPrev, sx, ex, mx),
+			wpAnimUnpackScalar(srcPrev, &bitPrev, sy, ey, my),
+			wpAnimUnpackScalar(srcPrev, &bitPrev, sz, ez, mz)
+		};
+		float vecNext[3] = {
+			wpAnimUnpackScalar(srcNext, &bitNext, sx, ex, mx),
+			wpAnimUnpackScalar(srcNext, &bitNext, sy, ey, my),
+			wpAnimUnpackScalar(srcNext, &bitNext, sz, ez, mz)
+		};
+		float outVec[3] = {
+			vecPrev[0] + (vecNext[0] - vecPrev[0]) * blend,
+			vecPrev[1] + (vecNext[1] - vecPrev[1]) * blend,
+			vecPrev[2] + (vecNext[2] - vecPrev[2]) * blend
+		};
+		firstBit += stride;
+		midBit += totalCount * stride;
+		lastBit += stride;
+		wpAnimWriteVec3(dst, indices[i], outVec);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodeAnimQuat(uint32_t count, const uint16_t *indices,
+				 const uint8_t *firstKeys, const uint8_t *midKeys,
+				 const uint8_t *lastKeys, const uint8_t *maskBase,
+				 uint32_t segLen, uint32_t segFrame, uint8_t *dst)
+{
+	uint32_t midOff = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		float quatPrev[4], quatNext[4], outQuat[4];
+		wpAnimUnpackQuat48(prevCount == 0 ? (firstKeys + i * 6u) : (midKeys + (midOff + prevCount - 1u) * 6u), quatPrev);
+		wpAnimUnpackQuat48(prevCount >= totalCount ? (lastKeys + i * 6u) : (midKeys + (midOff + prevCount) * 6u), quatNext);
+		wpAnimLerpQuat(quatPrev, quatNext, blend, outQuat);
+		midOff += totalCount;
+		wpAnimWriteQuat(dst, indices[i], outQuat);
+	}
+}
+
+__attribute__((noinline))
+static void wpAnimDecodePackedAnimQuat(uint32_t count, const uint16_t *indices,
+				       const uint32_t *fmts, const uint8_t *firstKeys,
+				       const uint8_t *midKeys, const uint8_t *lastKeys,
+				       const uint8_t *maskBase, uint32_t segLen,
+				       uint32_t segFrame, uint8_t *dst)
+{
+	uint32_t firstBit = 0, midBit = 0, lastBit = 0;
+	for (uint32_t i = 0; i < count; ++i) {
+		uint32_t fmtWord = fmts[i];
+		uint32_t sx = (fmtWord >> 31) & 1u, sy = (fmtWord >> 21) & 1u, sz = (fmtWord >> 11) & 1u;
+		uint32_t ex = (fmtWord >> 27) & 0xFu, ey = (fmtWord >> 17) & 0xFu, ez = (fmtWord >> 7) & 0xFu;
+		uint32_t mx = (fmtWord >> 22) & 0x1Fu, my = (fmtWord >> 12) & 0x1Fu, mz = (fmtWord >> 2) & 0x1Fu;
+		uint32_t largest = fmtWord & 3u;
+		uint32_t stride = sx + ex + mx + sy + ey + my + sz + ez + mz;
+		uint32_t prevCount = 0, totalCount = 0;
+		float blend = 0.0f;
+		wpAnimBracketFrame(maskBase, i * segLen, segLen, segFrame,
+				   &prevCount, &totalCount, &blend);
+		uint32_t bitPrev = (prevCount == 0) ? firstBit : (midBit + (prevCount - 1u) * stride);
+		uint32_t bitNext = (prevCount >= totalCount) ? lastBit : (midBit + prevCount * stride);
+		const uint8_t *srcPrev = (prevCount == 0) ? firstKeys : midKeys;
+		const uint8_t *srcNext = (prevCount >= totalCount) ? lastKeys : midKeys;
+		float prevFirst = wpAnimUnpackScalar(srcPrev, &bitPrev, sx, ex, mx);
+		float prevSecond = wpAnimUnpackScalar(srcPrev, &bitPrev, sy, ey, my);
+		float prevThird = wpAnimUnpackScalar(srcPrev, &bitPrev, sz, ez, mz);
+		float prevMissingSq = 1.0f - prevFirst * prevFirst - prevSecond * prevSecond - prevThird * prevThird;
+		if (prevMissingSq < 0.0f) prevMissingSq = 0.0f;
+		float prevMissing = prevMissingSq * vget_lane_f32(wpNeonRsqrt(vdup_n_f32(prevMissingSq)), 0);
+		float quatPrev[4];
+		if (largest == 0) {
+			quatPrev[0] = prevMissing; quatPrev[1] = prevFirst; quatPrev[2] = prevSecond; quatPrev[3] = prevThird;
+		} else if (largest == 1) {
+			quatPrev[0] = prevFirst; quatPrev[1] = prevMissing; quatPrev[2] = prevSecond; quatPrev[3] = prevThird;
+		} else if (largest == 2) {
+			quatPrev[0] = prevFirst; quatPrev[1] = prevSecond; quatPrev[2] = prevMissing; quatPrev[3] = prevThird;
+		} else {
+			quatPrev[0] = prevFirst; quatPrev[1] = prevSecond; quatPrev[2] = prevThird; quatPrev[3] = prevMissing;
+		}
+
+		float nextFirst = wpAnimUnpackScalar(srcNext, &bitNext, sx, ex, mx);
+		float nextSecond = wpAnimUnpackScalar(srcNext, &bitNext, sy, ey, my);
+		float nextThird = wpAnimUnpackScalar(srcNext, &bitNext, sz, ez, mz);
+		float nextMissingSq = 1.0f - nextFirst * nextFirst - nextSecond * nextSecond - nextThird * nextThird;
+		if (nextMissingSq < 0.0f) nextMissingSq = 0.0f;
+		float nextMissing = nextMissingSq * vget_lane_f32(wpNeonRsqrt(vdup_n_f32(nextMissingSq)), 0);
+		float quatNext[4];
+		if (largest == 0) {
+			quatNext[0] = nextMissing; quatNext[1] = nextFirst; quatNext[2] = nextSecond; quatNext[3] = nextThird;
+		} else if (largest == 1) {
+			quatNext[0] = nextFirst; quatNext[1] = nextMissing; quatNext[2] = nextSecond; quatNext[3] = nextThird;
+		} else if (largest == 2) {
+			quatNext[0] = nextFirst; quatNext[1] = nextSecond; quatNext[2] = nextMissing; quatNext[3] = nextThird;
+		} else {
+			quatNext[0] = nextFirst; quatNext[1] = nextSecond; quatNext[2] = nextThird; quatNext[3] = nextMissing;
+		}
+
+		float outQuat[4];
+		wpAnimLerpQuat(quatPrev, quatNext, blend, outQuat);
+		firstBit += stride;
+		midBit += totalCount * stride;
+		lastBit += stride;
+		wpAnimWriteQuat(dst, indices[i], outQuat);
+	}
+}
+
+/* 0x810be680 */
+void wpCharaEvalKeyframes(unsigned int posePtr, unsigned int flagsPtr,
+			  const void *channel, const void *segment,
+			  unsigned int segLen, unsigned int segFrame)
+{
+	const WpAnimChannelHeader *hdr = reinterpret_cast<const WpAnimChannelHeader *>(channel);
+	const uint8_t *chBase = reinterpret_cast<const uint8_t *>(channel);
+	const uint16_t *seg = reinterpret_cast<const uint16_t *>(segment);
+	uint8_t *poseBase = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(posePtr));
+	uint8_t *flagsBase = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(flagsPtr));
+
+	const uint8_t *constRotData = (hdr->m_constRotOff != 0) ? (chBase + 0x40 + hdr->m_constRotOff) : NULL;
+	const uint8_t *constTransData = (hdr->m_constTransOff != 0) ? (chBase + 0x44 + hdr->m_constTransOff) : NULL;
+	const uint8_t *constScaleData = (hdr->m_constScaleOff != 0) ? (chBase + 0x48 + hdr->m_constScaleOff) : NULL;
+	const uint8_t *constScalarData = (hdr->m_constScalarOff != 0) ? (chBase + 0x4C + hdr->m_constScalarOff) : NULL;
+	const uint32_t *fmtCursor = (hdr->m_fmtOff != 0)
+		? reinterpret_cast<const uint32_t *>(chBase + 0x50 + hdr->m_fmtOff) : NULL;
+
+	const uint8_t *firstRot = NULL, *firstTrans = NULL, *firstScale = NULL, *firstScalar = NULL;
+	const uint8_t *midRot = NULL, *midTrans = NULL, *midScale = NULL, *midScalar = NULL;
+	const uint8_t *lastRot = NULL, *lastTrans = NULL, *lastScale = NULL, *lastScalar = NULL;
+	const uint8_t *maskBase = NULL;
+
+	if (hdr->m_version >= 2u && seg != NULL) {
+		const uint8_t *segBytes = reinterpret_cast<const uint8_t *>(seg);
+		firstRot = segBytes + 16;
+		firstTrans = firstRot + seg[0];
+		firstScale = firstTrans + seg[1];
+		firstScalar = firstScale + seg[2];
+		maskBase = firstScalar + seg[3];
+		uint32_t maskBytes = ((segLen * (hdr->m_animRotCount + hdr->m_animTransCount +
+						 hdr->m_animScaleCount + hdr->m_animScalarCount)) + 7u) >> 3;
+		midRot = maskBase + maskBytes;
+		midTrans = midRot + seg[4];
+		midScale = midTrans + seg[5];
+		uintptr_t midScalarAddr = (reinterpret_cast<uintptr_t>(midScale + seg[6]) + 3u) & ~3u;
+		midScalar = reinterpret_cast<const uint8_t *>(midScalarAddr);
+		uintptr_t lastHdrAddr = (reinterpret_cast<uintptr_t>(midScalar + seg[7]) + 15u) & ~15u;
+		const uint16_t *lastHdr = reinterpret_cast<const uint16_t *>(lastHdrAddr);
+		lastRot = reinterpret_cast<const uint8_t *>(lastHdr + 8);
+		lastTrans = lastRot + lastHdr[0];
+		lastScale = lastTrans + lastHdr[1];
+		lastScalar = lastScale + lastHdr[2];
+	}
+
+	const uint8_t *idxBase = chBase + 0x60;
+	const uint16_t *constRotIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 16u * ((hdr->m_constRotCount + 7u) >> 3);
+	const uint16_t *constTransIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_constTransCount + 3u) >> 2);
+	const uint16_t *constScaleIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_constScaleCount + 3u) >> 2);
+	const uint16_t *constScalarIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_constScalarCount + 3u) >> 2);
+	const uint16_t *animRotIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_animRotCount + 3u) >> 2);
+	const uint16_t *animTransIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_animTransCount + 3u) >> 2);
+	const uint16_t *animScaleIdx = reinterpret_cast<const uint16_t *>(idxBase);
+	idxBase += 8u * ((hdr->m_animScaleCount + 3u) >> 2);
+	const uint16_t *animScalarIdx = reinterpret_cast<const uint16_t *>(idxBase);
+
+	uint32_t transMaskBit = hdr->m_animRotCount * segLen;
+	uint32_t scaleMaskBit = transMaskBit + hdr->m_animTransCount * segLen;
+	uint32_t scalarMaskBit = scaleMaskBit + hdr->m_animScaleCount * segLen;
+
+	if ((hdr->m_flags & 1u) != 0) {
+		if (poseBase != NULL) {
+			if (hdr->m_constRotCount != 0)
+				wpAnimDecodePackedConstQuat(hdr->m_constRotCount, constRotData,
+							    constRotIdx, fmtCursor, poseBase);
+			if (hdr->m_animRotCount != 0)
+				wpAnimDecodePackedAnimQuat(hdr->m_animRotCount, animRotIdx,
+							   fmtCursor + 1, firstRot, midRot, lastRot,
+							   maskBase, segLen, segFrame, poseBase);
+		}
+		fmtCursor += hdr->m_animRotCount + 1u;
+	} else if (poseBase != NULL) {
+		if (hdr->m_constRotCount != 0)
+			wpAnimDecodeConstQuat(hdr->m_constRotCount, constRotData, constRotIdx, poseBase);
+		if (hdr->m_animRotCount != 0)
+			wpAnimDecodeAnimQuat(hdr->m_animRotCount, animRotIdx, firstRot, midRot,
+					     lastRot, maskBase, segLen, segFrame, poseBase);
+	}
+
+	if ((hdr->m_flags & 2u) != 0) {
+		if (poseBase != NULL) {
+			if (hdr->m_constTransCount != 0)
+				wpAnimDecodePackedConstVec3(hdr->m_constTransCount, constTransData,
+							    constTransIdx, fmtCursor, poseBase + 16);
+			if (hdr->m_animTransCount != 0)
+				wpAnimDecodePackedAnimVec3(hdr->m_animTransCount, animTransIdx,
+							   fmtCursor + 1, firstTrans, midTrans, lastTrans,
+							   maskBase, transMaskBit, segLen, segFrame, poseBase + 16);
+		}
+		fmtCursor += hdr->m_animTransCount + 1u;
+	} else if (poseBase != NULL) {
+		if (hdr->m_constTransCount != 0)
+			wpAnimDecodeConstVec3(hdr->m_constTransCount,
+					      reinterpret_cast<const float *>(constTransData),
+					      constTransIdx, poseBase + 16);
+		if (hdr->m_animTransCount != 0)
+			wpAnimDecodeAnimVec3(hdr->m_animTransCount, animTransIdx,
+					     reinterpret_cast<const float *>(firstTrans),
+					     reinterpret_cast<const float *>(midTrans),
+					     reinterpret_cast<const float *>(lastTrans),
+					     maskBase, transMaskBit, segLen, segFrame, poseBase + 16);
+	}
+
+	if ((hdr->m_flags & 4u) != 0) {
+		if (poseBase != NULL) {
+			if (hdr->m_constScaleCount != 0)
+				wpAnimDecodePackedConstVec3(hdr->m_constScaleCount, constScaleData,
+							    constScaleIdx, fmtCursor, poseBase + 32);
+			if (hdr->m_animScaleCount != 0)
+				wpAnimDecodePackedAnimVec3(hdr->m_animScaleCount, animScaleIdx,
+							   fmtCursor + 1, firstScale, midScale, lastScale,
+							   maskBase, scaleMaskBit, segLen, segFrame, poseBase + 32);
+		}
+		fmtCursor += hdr->m_animScaleCount + 1u;
+	} else if (poseBase != NULL) {
+		if (hdr->m_constScaleCount != 0)
+			wpAnimDecodeConstVec3(hdr->m_constScaleCount,
+					      reinterpret_cast<const float *>(constScaleData),
+					      constScaleIdx, poseBase + 32);
+		if (hdr->m_animScaleCount != 0)
+			wpAnimDecodeAnimVec3(hdr->m_animScaleCount, animScaleIdx,
+					     reinterpret_cast<const float *>(firstScale),
+					     reinterpret_cast<const float *>(midScale),
+					     reinterpret_cast<const float *>(lastScale),
+					     maskBase, scaleMaskBit, segLen, segFrame, poseBase + 32);
+	}
+
+	if ((hdr->m_flags & 8u) != 0) {
+		if (flagsBase != NULL) {
+			if (hdr->m_constScalarCount != 0)
+				wpAnimDecodePackedConstScalars(hdr->m_constScalarCount, constScalarData,
+							       constScalarIdx, fmtCursor, flagsBase);
+			if (hdr->m_animScalarCount != 0)
+				wpAnimDecodePackedAnimScalars(hdr->m_animScalarCount, animScalarIdx,
+							      fmtCursor + 1, firstScalar, midScalar,
+							      lastScalar, maskBase, scalarMaskBit,
+							      segLen, segFrame, flagsBase);
+		}
+	} else if (flagsBase != NULL) {
+		if (hdr->m_constScalarCount != 0)
+			wpAnimDecodeConstScalars(hdr->m_constScalarCount,
+						 reinterpret_cast<const uint32_t *>(constScalarData),
+						 constScalarIdx, flagsBase);
+		if (hdr->m_animScalarCount != 0)
+			wpAnimDecodeAnimScalars(hdr->m_animScalarCount, animScalarIdx,
+						reinterpret_cast<const uint32_t *>(firstScalar),
+						reinterpret_cast<const uint32_t *>(midScalar),
+						reinterpret_cast<const uint32_t *>(lastScalar),
+						maskBase, scalarMaskBit, segLen, segFrame, flagsBase);
+	}
+}
