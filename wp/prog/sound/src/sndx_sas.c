@@ -83,6 +83,7 @@ typedef struct SndxSasMixContext {
 	uint8_t m_sampleBytes;         /* 0x0B */
 	void *m_bussState;             /* 0x0C */
 	void *m_buffer;                /* 0x10 */
+	uint32_t m_extra;              /* 0x14 */
 } SndxSasMixContext;
 
 typedef struct SndxSasQuery {
@@ -105,13 +106,9 @@ typedef struct SndxSasParamBlockHeader {
 
 extern unsigned int sndxVsnprintf(char *dst, unsigned int size, const char *fmt, va_list args);
 extern SndxSasVtable *g_sndxSasVtableList[];
-extern void *sndxSasArenaAllocAligned(void *query, unsigned int size, unsigned int align,
-				      unsigned char zero);
-extern int sndxSasParseScan(void *arena, const char *params, void *outList);
-extern int sndxSasEngineLock(void *engineCtx);
-extern int sndxSasEngineSetStage(void *engineCtx, int stage);
-extern int sndxSasEngineUnlock(void *engineCtx);
-extern int sndxSasEngineMix(void *engineCtx, SndxSasMixContext *mixCtx, int numGrains);
+extern int sndxSasParseCopyToken(const char *src, char *dst, unsigned int dstSize,
+				 unsigned int *outLen);
+extern char *sndxSasArenaStrdup(void *query, const char *str);
 extern int sceKernelWaitSema(SceUID semaid, int signal, SceUInt *timeout);
 extern int sceKernelSignalSema(SceUID semaid, int signalCount);
 
@@ -639,6 +636,49 @@ int sndxSasStrCaseCmp(const char *a, const char *b)
 	return ca - cb;
 }
 
+/* 0x810a6b10 */
+__attribute__((noinline)) void *sndxSasArenaAllocAligned(void *query, unsigned int size,
+							 unsigned int align, unsigned char zero)
+{
+	typedef struct SndxSasArena {
+		uint8_t *m_base;
+		uint8_t *m_cursor;
+		unsigned int m_used;
+		unsigned int m_maxAlign;
+	} SndxSasArena;
+
+	SndxSasArena *arena = (SndxSasArena *)query;
+	unsigned int mask;
+	unsigned int usedAligned;
+	uint8_t *ptr;
+
+	if (arena == NULL)
+		return NULL;
+	if (align == 0u) {
+		align = 8u;
+		mask = ~7u;
+	} else {
+		mask = (unsigned int)(-(int)align);
+		if (align != (align & mask))
+			return NULL;
+	}
+
+	usedAligned = (arena->m_used + align - 1u) & mask;
+	if (arena->m_cursor != NULL) {
+		uintptr_t addr = ((uintptr_t)arena->m_cursor + align - 1u) & (uintptr_t)mask;
+		ptr = (uint8_t *)addr;
+		arena->m_cursor = ptr + size;
+		if (zero != 0)
+			sndxSasZeroMem(ptr, size);
+	} else {
+		ptr = NULL;
+	}
+	arena->m_used = usedAligned + size;
+	if (arena->m_maxAlign < align)
+		arena->m_maxAlign = align;
+	return ptr;
+}
+
 /* 0x810a6b80 */
 void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int zero)
 {
@@ -657,6 +697,138 @@ typedef struct SndxSasParseArena {
 	unsigned int m_sizeA;
 	unsigned int m_sizeB;
 } SndxSasParseArena;
+
+/* 0x810a6e00 */
+int sndxSasParseScan(void *arena, const char *params, void **outList)
+{
+	const char *p = (params != NULL) ? params : "";
+	void **head = (void **)sndxSasArenaAllocAligned(arena, 4u, 16u, 0);
+
+	if (head != NULL)
+		*head = NULL;
+
+	while (*p == ' ' || *p == '\t' || *p == ';' || *p == ',' || *p == '\r' || *p == '\n')
+		p++;
+
+	while (*p != '\0') {
+		unsigned int tokLen = 0;
+		char *keyCopy;
+		char *valCopy;
+		const char *afterKey;
+		const char *afterVal;
+		void **entry;
+
+		sndxSasParseCopyToken(p, NULL, 0u, &tokLen);
+		{
+			char keyBuf[(tokLen + 7u) & ~7u];
+			afterKey = p + sndxSasParseCopyToken(p, keyBuf, tokLen, NULL);
+			keyCopy = sndxSasArenaStrdup(arena, keyBuf);
+		}
+		if (*afterKey != '=')
+			return -5;
+		p = afterKey + 1;
+
+		sndxSasParseCopyToken(p, NULL, 0u, &tokLen);
+		{
+			char valBuf[(tokLen + 7u) & ~7u];
+			afterVal = p + sndxSasParseCopyToken(p, valBuf, tokLen, NULL);
+			valCopy = sndxSasArenaStrdup(arena, valBuf);
+		}
+
+		entry = (void **)sndxSasArenaAllocAligned(arena, 16u, 16u, 0);
+		if (entry != NULL && head != NULL) {
+			entry[1] = keyCopy;
+			entry[2] = valCopy;
+			entry[3] = NULL;
+			entry[0] = *head;
+			*head = entry;
+		}
+		p = afterVal;
+	}
+
+	if (outList != NULL)
+		*outList = head;
+	return 0;
+}
+
+typedef struct SndxSasEngineTask {
+	int m_type;
+	void (*m_fn)(void *params, void *state, void *user);
+	uint8_t m_state[0x60];
+	void *m_user;
+} SndxSasEngineTask;
+
+typedef struct SndxSasEngineCtx {
+	SndxSasEngineTask **m_tasks;
+	unsigned int m_capacity;
+	unsigned int m_count;
+} SndxSasEngineCtx;
+
+typedef struct SndxSasEngineMixParam {
+	uint32_t m_sampleRate;         /* 0x00 */
+	uint32_t m_numGrains;          /* 0x04 */
+	uint32_t m_channelInfo;        /* 0x08 */
+	void *m_bussState;             /* 0x0C */
+	uint8_t *m_buffer;             /* 0x10 */
+	uint32_t m_extra;              /* 0x14 */
+} SndxSasEngineMixParam;
+
+/* 0x810a77b0 */
+int sndxSasEngineLock(void *engineCtx)
+{
+	SndxSasEngineCtx *eng = (SndxSasEngineCtx *)engineCtx;
+
+	eng->m_count = 0;
+	return 0;
+}
+
+/* 0x810a77b8 */
+int sndxSasEngineSetStage(void *engineCtx, int stage)
+{
+	(void)engineCtx;
+	(void)stage;
+	return 0;
+}
+
+/* 0x810a77bc */
+int sndxSasEngineUnlock(void *engineCtx)
+{
+	(void)engineCtx;
+	return 0;
+}
+
+/* 0x810a77ea */
+unsigned int sndxSasEngineMix(void *engineCtx, SndxSasMixContext *mixCtx, unsigned int numFrames)
+{
+	SndxSasEngineCtx *eng = (SndxSasEngineCtx *)engineCtx;
+	SndxSasEngineMixParam param;
+	unsigned int pos = 0;
+
+	param.m_sampleRate = mixCtx->m_sampleRate;
+	param.m_channelInfo = *(const uint32_t *)&mixCtx->m_channels;
+	param.m_bussState = mixCtx->m_bussState;
+	param.m_extra = mixCtx->m_extra;
+
+	while (pos < numFrames) {
+		unsigned int grain = mixCtx->m_numGrains;
+		unsigned int remain = numFrames - pos;
+		unsigned int i;
+
+		if (remain < grain)
+			grain = remain;
+		param.m_numGrains = grain;
+		param.m_buffer = (uint8_t *)mixCtx->m_buffer +
+				 (unsigned int)mixCtx->m_outChannels *
+					 (unsigned int)mixCtx->m_sampleBytes * pos;
+		for (i = 0; i < eng->m_count; i++) {
+			SndxSasEngineTask *task = eng->m_tasks[i];
+			if (task != NULL && task->m_type == 0)
+				task->m_fn(&param, task->m_state, task->m_user);
+		}
+		pos += grain;
+	}
+	return 0;
+}
 
 /* 0x810a6f30 */
 int sndxSasParseGetSize(const char *params, unsigned int *outSize)
