@@ -1096,3 +1096,42 @@ __attribute__((noinline)) void bxVFontPanelLinkBucketB(BxVFontPanelBucketState *
 		list->m_sentinel.m_next = entry;
 	}
 }
+
+struct WpGuiPanelNodeBind {
+	int16_t m_parentIndex;
+	uint16_t m_vertexCount;
+	uint16_t m_flags;
+};
+
+extern void wpGuiPanelBuildMesh(BxVFontPanelBucketState *panel);
+
+/* 0x81131a1c */
+__attribute__((noinline)) void wpGuiPanelInitBindings(BxVFontPanelBucketState *panel)
+{
+	int count = panel->m_nodeCount;
+	WpGuiPanelNodeBind *binds = static_cast<WpGuiPanelNodeBind *>(
+		bxVFontPoolAlloc(static_cast<unsigned int>(count * 6), g_guiLibAllocator));
+	panel->m_stateD[0] = reinterpret_cast<uint32_t>(binds);
+	int16_t *type4Slots = reinterpret_cast<int16_t *>(
+		reinterpret_cast<uint8_t *>(panel) + 0x1AC);
+	int type4Count = 0;
+	for (int i = 0; i < count; ++i) {
+		uint8_t *node = reinterpret_cast<uint8_t *>(panel->m_nodes[i]);
+		*reinterpret_cast<int16_t *>(node + 0x268) = static_cast<int16_t>(i);
+		binds[i].m_parentIndex = -1;
+		binds[i].m_flags = 0;
+		int type = *reinterpret_cast<const int *>(node + 0x26C);
+		if (type == 1 || type == 15) {
+			binds[i].m_vertexCount = *reinterpret_cast<const uint16_t *>(node + 0x348);
+		} else if (type == 4) {
+			type4Slots[type4Count++] = static_cast<int16_t>(i);
+		} else if (type == 7) {
+			binds[i].m_flags = 3;
+		}
+	}
+	for (int i = type4Count; i < 4; ++i)
+		type4Slots[i] = -1;
+	wpGuiPanelBuildMesh(panel);
+	bxVFontPanelLinkBucketA(panel);
+	bxVFontPanelLinkBucketB(panel);
+}

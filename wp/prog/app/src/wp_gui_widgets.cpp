@@ -3800,11 +3800,12 @@ struct WpGuiOverlayFields {
 extern uint32_t wpGuiOverlayInnerDetachSlot(void *inner, int slot, uint8_t *name);
 extern void wpGuiOverlayInnerAttachSlot(void *inner, int slot, void *handle, uint8_t *name, int flag);
 extern void wpGuiOverlayApplySlotName(void *overlay, int slot, uint8_t *name);
-extern void wpGuiOverlaySubDestroy(void *subA);
-extern void wpGuiOverlayInnerDestroy(void *inner);
+void wpGuiOverlaySubDestroy(void *subA);
+void wpGuiOverlayInnerDestroy(void *inner);
+void wpGuiOverlayInnerDraw(void *inner);
 extern void wpGuiOverlayInnerTick(void *inner);
 extern void wpGuiOverlayStepState(void *overlay);
-extern void wpGuiOverlayInnerFinish(void *inner);
+void wpGuiOverlayInnerFinish(void *inner);
 
 /* 0x8106f2fc */
 void wpGuiOverlaySetActive(void *overlayPtr, int active)
@@ -3852,7 +3853,7 @@ void wpGuiOverlayDestroy(void *overlayPtr)
 void wpGuiOverlayTick(void *overlayPtr)
 {
 	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
-	wpGuiOverlayInnerTick(overlay->m_inner);
+	wpGuiOverlayInnerDraw(overlay->m_inner);
 	wpGuiOverlayStepState(overlay);
 	switch (overlay->m_state) {
 	case 2:
@@ -3994,15 +3995,16 @@ int wpGuiFaceDetectorIsBusy(void *detectorPtr)
 		       : 0;
 }
 
-extern void wpGuiOverlayInnerDraw(void *inner);
-extern void wpGuiOverlayInnerConfigure(void *inner, int slot, int flags, int target,
-				       unsigned char extra);
+extern void wpGuiOverlayDrawIfVisible(void *inner);
+void wpGuiOverlayInnerDraw(void *inner);
+void wpGuiOverlayInnerConfigure(void *inner, int slot, int flags, int target,
+				unsigned char extra);
 
 /* 0x810702b4 */
 void wpGuiOverlayDraw(void *overlayPtr)
 {
 	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
-	wpGuiOverlayInnerDraw(overlay->m_inner);
+	wpGuiOverlayDrawIfVisible(overlay->m_inner);
 }
 
 /* 0x8106f638 */
@@ -5754,7 +5756,7 @@ void wpGuiOverlayRegisterTag(void *scriptMap, const wchar_t *tag, void *cb, void
 int wpGuiOverlayTagCallback(void *overlay) __attribute__((noinline));
 extern uint16_t g_guiHourOfDay;
 extern int wpCharaInputStateCall(int idx);
-extern void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *inner, int mode);
+void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *inner, int mode);
 extern int wpGuiOverlayRunScript(WpGuiOverlay *ov, const WpGuiWString &arg);
 extern int wpGuiOverlayRunScriptCurrent(WpGuiOverlay *ov);
 
@@ -5965,7 +5967,10 @@ struct WpGuiRenderLayerDrawFields {
 };
 
 struct WpGuiRenderTargetFields {
-	uint8_t m_head[0x1C];
+	uint32_t m_rtHeader[4];
+	uint32_t m_width;
+	uint32_t m_height;
+	uint32_t m_rtFlags;
 	int m_mode;
 	SceGxmRenderTarget *m_renderTarget;
 	SceGxmColorSurface m_colorSurface;
@@ -7007,7 +7012,7 @@ extern WpGuiVertProgCacheEntry g_guiVertProgTable[1024];
 extern int16_t g_guiFragProgMap[4096];
 extern WpGuiFragProgCacheEntry *g_guiFragProgTable;
 extern uint32_t g_guiDefaultRenderParam;
-extern void wpGuiBatchDraw(void *ctx, const void *a, int b, const void *c, int d);
+void wpGuiBatchDraw(void *ctx, const void *a, int b, const void *c, int d);
 extern const uint32_t g_guiBatchConstA[];
 extern const uint32_t g_guiBatchConstB[];
 extern int g_guiBatchFlagA;
@@ -7328,4 +7333,455 @@ __attribute__((noinline)) void wpGuiLightSetupB(void *layerPtr, void *param)
 			}
 		}
 	}
+}
+
+struct WpGuiListNodePtr {
+	WpGuiListNodePtr *m_next;
+	WpGuiListNodePtr *m_prev;
+	WpTextWindow *m_value;
+};
+
+struct WpGuiListPtr {
+	uint32_t m_alloc;
+	WpGuiListNodePtr *m_head;
+	uint32_t m_size;
+};
+
+struct WpGuiOverlaySubFields {
+	WpGuiListPtr m_listA;
+	WpGuiListPtr m_listB;
+};
+
+static void wpGuiDestroyTextWindowList(WpGuiListPtr *list)
+{
+	WpGuiListNodePtr *head = list->m_head;
+	for (WpGuiListNodePtr *node = head->m_next; node != head; node = node->m_next) {
+		WpTextWindow *win = node->m_value;
+		if (win != NULL) {
+			win->~WpTextWindow();
+			g_guiAllocator->deallocate(win);
+		}
+	}
+}
+
+static void wpGuiFreeTextWindowList(WpGuiListPtr *list)
+{
+	WpGuiListNodePtr *head = list->m_head;
+	WpGuiListNodePtr *node = head->m_next;
+	head->m_next = head;
+	head->m_prev = head;
+	list->m_size = 0;
+	while (node != head) {
+		WpGuiListNodePtr *next = node->m_next;
+		g_guiAllocator->deallocate(node);
+		node = next;
+	}
+	g_guiAllocator->deallocate(head);
+	list->m_head = NULL;
+}
+
+/* 0x81073e68 */
+__attribute__((noinline)) void wpGuiOverlaySubDestroy(void *subPtr)
+{
+	WpGuiOverlaySubFields *sub = static_cast<WpGuiOverlaySubFields *>(subPtr);
+	wpGuiDestroyTextWindowList(&sub->m_listA);
+	wpGuiDestroyTextWindowList(&sub->m_listB);
+	wpGuiFreeTextWindowList(&sub->m_listB);
+	wpGuiFreeTextWindowList(&sub->m_listA);
+}
+
+struct WpGuiOverlayVirtualObj {
+	void (**m_vtable)(WpGuiOverlayVirtualObj *);
+};
+
+struct WpGuiOverlaySlotDestroy {
+	uint32_t m_slotState[2];
+	WpGuiOverlayVirtualObj *m_objA;
+	WpGuiOverlayVirtualObj *m_objB;
+	uint8_t m_slotBody[0x1B0];
+};
+
+struct WpGuiHeadQueueEntry {
+	WpGuiStdString m_name;
+	int m_duration;
+};
+
+struct WpGuiOverlayInnerState {
+	WpGuiOverlaySlotDestroy m_slots[6];
+	WpGuiFinderPlane *m_tailPlane;
+	uint32_t m_tailMeta;
+	WpGuiOverlayTextureHolder *m_texHolder;
+	uint8_t m_boxVisible;
+	uint8_t m_resetFlag;
+	uint8_t m_texActive;
+	uint8_t m_prevActive;
+	uint32_t m_panelAlign;
+	WpGuiPanel m_panel;
+	uint32_t m_panelTail[27];
+	WpGuiHeadQueueEntry **m_headSlots;
+	uint32_t m_headCapacity;
+	uint32_t m_headFront;
+	uint32_t m_headCount;
+	WpGuiAnim m_headAnim;
+	uint8_t m_headIdle;
+	uint8_t m_headIdleAlign[3];
+	int m_recogState;
+	WpGuiAnim m_recogAnim;
+	WpGuiAnim m_statusAnim;
+	uint32_t m_extraState[4];
+	WpGuiOverlayVirtualObj *m_virtB;
+	WpGuiOverlayVirtualObj *m_virtA;
+	uint32_t m_talkAlign;
+	WpGuiAnim m_talkAnim;
+	WpGuiAnim m_extraAnim;
+};
+
+extern void wpGuiOverlayInnerTexHolderDestroy(WpGuiOverlayTextureHolder *holder);
+
+/* 0x81070dc4 */
+__attribute__((noinline)) void wpGuiOverlayInnerDestroy(void *innerPtr)
+{
+	WpGuiOverlayInnerState *inner =
+		static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	if (inner->m_virtA != NULL) {
+		inner->m_virtA->m_vtable[0](inner->m_virtA);
+		g_guiAllocator->deallocate(inner->m_virtA);
+	}
+	if (inner->m_virtB != NULL) {
+		inner->m_virtB->m_vtable[0](inner->m_virtB);
+		g_guiAllocator->deallocate(inner->m_virtB);
+	}
+	wpGuiOverlayInnerTexSetMain(inner->m_texHolder, 0);
+	if (inner->m_texHolder != NULL) {
+		wpGuiOverlayInnerTexHolderDestroy(inner->m_texHolder);
+		g_guiAllocator->deallocate(inner->m_texHolder);
+	}
+	for (int i = 0; i < 6; ++i) {
+		WpGuiOverlaySlotDestroy *slot = &inner->m_slots[i];
+		WpGuiFinderPlane **planePtr =
+			reinterpret_cast<WpGuiFinderPlane **>(slot + 1);
+		if (*planePtr != NULL) {
+			(*planePtr)->~WpGuiFinderPlane();
+			g_guiAllocator->deallocate(*planePtr);
+		}
+		if (slot->m_objA != NULL)
+			slot->m_objA->m_vtable[1](slot->m_objA);
+		if (slot->m_objB != NULL)
+			slot->m_objB->m_vtable[1](slot->m_objB);
+	}
+	inner->m_extraAnim.~WpGuiAnim();
+	inner->m_talkAnim.~WpGuiAnim();
+	inner->m_statusAnim.~WpGuiAnim();
+	inner->m_recogAnim.~WpGuiAnim();
+	inner->m_headAnim.~WpGuiAnim();
+	while (inner->m_headCount != 0) {
+		uint32_t idx = inner->m_headFront + inner->m_headCount - 1;
+		if (idx >= inner->m_headCapacity)
+			idx -= inner->m_headCapacity;
+		WpGuiStdString *entry = &inner->m_headSlots[idx]->m_name;
+		if (entry->m_capacity >= 16u)
+			g_guiAllocator->deallocate(entry->m_storage.m_ptr);
+		entry->m_size = 0;
+		entry->m_capacity = 15;
+		entry->m_storage.m_buf[0] = '\0';
+		--inner->m_headCount;
+		if (inner->m_headCount == 0)
+			inner->m_headFront = 0;
+	}
+	for (uint32_t i = inner->m_headCapacity; i != 0; --i) {
+		WpGuiHeadQueueEntry *ptr = inner->m_headSlots[i - 1];
+		if (ptr != NULL)
+			g_guiAllocator->deallocate(ptr);
+	}
+	g_guiAllocator->deallocate(inner->m_headSlots);
+	inner->m_headCapacity = 0;
+	inner->m_headSlots = NULL;
+	inner->m_panel.~WpGuiPanel();
+}
+
+extern void wpGuiOverlayInnerLoadTalk(void *inner, int talkId);
+extern void wpGuiOverlayInnerReset(WpGuiOverlayInner *inner, int flag);
+
+/* 0x81071b42 */
+__attribute__((noinline)) void wpGuiOverlayInnerFinish(void *innerPtr)
+{
+	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	int cur = static_cast<int>(inner->m_slots[0].m_slotState[0]);
+	int next = rand() % 5;
+	if (next == cur)
+		++next;
+	inner->m_resetFlag = 1;
+	uint8_t prevFlag = inner->m_texActive;
+	if (prevFlag != 0) {
+		inner->m_prevActive = prevFlag;
+		wpGuiOverlayInnerReset(reinterpret_cast<WpGuiOverlayInner *>(innerPtr), 0);
+	}
+	wpGuiOverlayInnerLoadTalk(innerPtr, next);
+}
+
+extern int g_guiFrameStep;
+extern void wpGuiOverlayInnerUpdateHead(void *inner, int flag);
+extern void wpGuiOverlayTexHolderTick(WpGuiOverlayTextureHolder *holder);
+
+static inline void wpGuiStdStringConcat(WpGuiStdString *out,
+					const char *prefix,
+					const WpGuiStdString *suffix)
+{
+	size_t preLen = strlen(prefix);
+	size_t total = preLen + suffix->m_size;
+	char *dst = out->m_storage.m_buf;
+	if (total >= 16u) {
+		size_t cap = total | 15u;
+		dst = static_cast<char *>(g_guiAllocator->allocate(cap + 1u));
+		out->m_storage.m_ptr = dst;
+		out->m_capacity = cap;
+	} else {
+		out->m_capacity = 15u;
+	}
+	memcpy(dst, prefix, preLen);
+	const char *sufPtr = (suffix->m_capacity >= 16u)
+		? suffix->m_storage.m_ptr
+		: suffix->m_storage.m_buf;
+	memcpy(dst + preLen, sufPtr, suffix->m_size);
+	dst[total] = '\0';
+	out->m_size = total;
+}
+
+/* 0x810734dc */
+__attribute__((noinline)) void wpGuiOverlayInnerDraw(void *innerPtr)
+{
+	if (g_guiFrameStep == 0)
+		return;
+	WpGuiOverlayInnerState *inner =
+		static_cast<WpGuiOverlayInnerState *>(innerPtr);
+	wpGuiOverlayInnerUpdateHead(inner, -1);
+	WpGuiAnimPlayer *talkPlayer = inner->m_talkAnim.m_player;
+	if (talkPlayer == NULL || *reinterpret_cast<const int *>(
+			reinterpret_cast<const uint8_t *>(talkPlayer) + 0x1C) != 3) {
+		if (talkPlayer != NULL)
+			wpGuiAnimStop(talkPlayer);
+		WpGuiAnimPlayer *headPlayer = inner->m_headAnim.m_player;
+		if (headPlayer == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(headPlayer) + 0x1C) != 3) {
+			if (inner->m_headCount != 0) {
+				uint32_t idx = inner->m_headFront;
+				if (idx >= inner->m_headCapacity)
+					idx -= inner->m_headCapacity;
+				WpGuiHeadQueueEntry *entry = inner->m_headSlots[idx];
+				WpGuiStdString animName;
+				animName.m_allocTag = 0;
+				animName.m_size = 0;
+				animName.m_capacity = 15u;
+				animName.m_storage.m_buf[0] = '\0';
+				wpGuiStdStringConcat(&animName, "Head/Head_", &entry->m_name);
+				const char *nameStr = (animName.m_capacity >= 16u)
+					? animName.m_storage.m_ptr
+					: animName.m_storage.m_buf;
+				wpGuiOverlayInnerHeadAnim(&inner->m_headAnim, nameStr,
+							  &inner->m_panel, entry->m_duration, 0, 0);
+				if (inner->m_headCount != 0) {
+					WpGuiStdString *front =
+						&inner->m_headSlots[inner->m_headFront]->m_name;
+					if (front->m_capacity >= 16u)
+						g_guiAllocator->deallocate(front->m_storage.m_ptr);
+					front->m_capacity = 15;
+					front->m_size = 0;
+					front->m_storage.m_buf[0] = '\0';
+					++inner->m_headFront;
+					if (inner->m_headFront >= inner->m_headCapacity)
+						inner->m_headFront = 0;
+					--inner->m_headCount;
+					if (inner->m_headCount == 0)
+						inner->m_headFront = 0;
+				}
+				inner->m_headIdle = 0;
+				if (animName.m_capacity >= 16u)
+					g_guiAllocator->deallocate(animName.m_storage.m_ptr);
+			} else {
+				if (headPlayer != NULL) {
+					wpGuiAnimSetFrame(headPlayer, 0);
+					if (inner->m_headAnim.m_player != NULL)
+						wpGuiAnimPlay(inner->m_headAnim.m_player);
+				}
+				inner->m_headIdle = 1;
+			}
+		}
+	}
+	if (inner->m_texActive != 0)
+		wpGuiOverlayTexHolderTick(inner->m_texHolder);
+	switch (inner->m_recogState) {
+	case 0: {
+		WpGuiAnimPlayer *p = inner->m_recogAnim.m_player;
+		if ((p == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(p) + 0x1C) != 3) && p != NULL) {
+			WpGuiNode *node = *reinterpret_cast<WpGuiNode *const *>(
+				reinterpret_cast<const uint8_t *>(inner->m_recogAnim.m_resource) + 0x1C);
+			wpGuiAnimSetFrame(p, wpGuiAnimFindFrame(node, "recognition_1"));
+			if (inner->m_recogAnim.m_player != NULL)
+				wpGuiAnimPlay(inner->m_recogAnim.m_player);
+		}
+		break;
+	}
+	case 1: {
+		WpGuiAnimPlayer *p = inner->m_recogAnim.m_player;
+		if (p == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(p) + 0x1C) != 3) {
+			inner->m_recogState = 3;
+			if (p != NULL) {
+				WpGuiNode *node = *reinterpret_cast<WpGuiNode *const *>(
+					reinterpret_cast<const uint8_t *>(inner->m_recogAnim.m_resource) + 0x1C);
+				wpGuiAnimSetFrame(p, wpGuiAnimFindFrame(node, "recognitionOK_1"));
+				if (inner->m_recogAnim.m_player != NULL)
+					wpGuiAnimPlay(inner->m_recogAnim.m_player);
+			}
+			g_guiBg->playEffect();
+		}
+		break;
+	}
+	case 2: {
+		WpGuiAnimPlayer *p = inner->m_recogAnim.m_player;
+		if (p == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(p) + 0x1C) != 3) {
+			inner->m_recogState = 3;
+			if (p != NULL) {
+				WpGuiNode *node = *reinterpret_cast<WpGuiNode *const *>(
+					reinterpret_cast<const uint8_t *>(inner->m_recogAnim.m_resource) + 0x1C);
+				wpGuiAnimSetFrame(p, wpGuiAnimFindFrame(node, "recognitionNG_1"));
+				if (inner->m_recogAnim.m_player != NULL)
+					wpGuiAnimPlay(inner->m_recogAnim.m_player);
+			}
+		}
+		break;
+	}
+	case 3: {
+		WpGuiAnimPlayer *p = inner->m_recogAnim.m_player;
+		if (p == NULL || *reinterpret_cast<const int *>(
+				reinterpret_cast<const uint8_t *>(p) + 0x1C) != 3) {
+			inner->m_recogState = 4;
+			if (p != NULL)
+				wpGuiAnimStop(p);
+		}
+		break;
+	}
+	default:
+		break;
+	}
+}
+
+extern void *wpGuiTexGetData(int tex, int idx);
+extern void wpGuiOverlayInnerConfigureTex(void *inner, int slot, void *data, int target,
+					  uint8_t flag);
+
+/* 0x8107138a */
+__attribute__((noinline)) void wpGuiOverlayInnerConfigure(void *inner, int slot, int flags,
+							  int target, unsigned char extra)
+{
+	void *data = NULL;
+	if (flags != 0)
+		data = wpGuiTexGetData(flags, 0);
+	wpGuiOverlayInnerConfigureTex(inner, slot, data, target, extra);
+}
+
+static const char *const g_talkMode1Tap[] = {
+	"Head/Head_1tapA_t",
+	"Head/Head_1tapB_t",
+	"Head/Head_1tapC_t",
+	"Head/Head_2tapA_t",
+};
+
+static const char *const g_talkMode3Tap[] = {
+	"Head/Head_3tap_t",
+};
+
+static const char *const g_talkMode1BackTap[] = {
+	"Head/Head_1backtapA_t",
+	"Head/Head_1backtapB_t",
+	"Head/Head_1backtapC_t",
+	"Head/Head_2backtapA_t",
+};
+
+static const char *const g_talkMode3BackTap[] = {
+	"Head/Head_3backtapA_t",
+};
+
+/* 0x81072400 */
+__attribute__((noinline)) void wpGuiOverlayInnerSetTalkMode(WpGuiOverlayInner *innerPtr, int mode)
+{
+	const char *const *table = NULL;
+	int count = 1;
+	switch (mode) {
+	case 0:
+		table = g_talkMode1Tap;
+		count = 1;
+		break;
+	case 1:
+		table = g_talkMode3Tap;
+		count = 1;
+		break;
+	case 2:
+		table = g_talkMode1BackTap;
+		count = 4;
+		break;
+	case 3:
+		table = g_talkMode3BackTap;
+		count = 1;
+		break;
+	default:
+		break;
+	}
+	WpGuiOverlayInnerState *inner = reinterpret_cast<WpGuiOverlayInnerState *>(innerPtr);
+	wpGuiOverlayInnerHeadAnim(&inner->m_talkAnim, table[rand() % count], &inner->m_panel, 640, 0, 0);
+}
+
+/* 0x81137fbe */
+__attribute__((noinline)) void wpGuiDrawQuad4(SceGxmContext *ctx)
+{
+	sceGxmSetVertexStream(ctx, 0, g_fsQuadVerts);
+	sceGxmDraw(ctx, SCE_GXM_PRIMITIVE_TRIANGLE_STRIP, SCE_GXM_INDEX_FORMAT_U16, g_fsQuadIndices, 4u);
+}
+
+/* 0x8113a44c */
+__attribute__((noinline)) void wpGuiBatchDraw(void *ctxPtr, const void *dstPtr, int texA,
+					      const void *midPtr, int texB)
+{
+	const WpGuiRenderTargetFields *dst = static_cast<const WpGuiRenderTargetFields *>(dstPtr);
+	const WpGuiRenderTargetFields *mid = static_cast<const WpGuiRenderTargetFields *>(midPtr);
+	SceGxmContext *gxmCtx = *reinterpret_cast<SceGxmContext *const *>(
+		static_cast<const uint8_t *>(ctxPtr) + 0x50);
+	float texStep[2];
+	void *uniformBuf = NULL;
+
+	texStep[0] = 1.0f / static_cast<float>(dst->m_width);
+	texStep[1] = 0.0f;
+	sceGxmBeginScene(g_guiGxmContext, 3u, mid->m_renderTarget, NULL, NULL, NULL,
+			 &mid->m_colorSurface, NULL);
+	wpGuiBindShaderState(ctxPtr, 64);
+	void *fp = wpGuiBindShaderProgram(ctxPtr, 1);
+	sceGxmReserveFragmentDefaultUniformBuffer(gxmCtx, &uniformBuf);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(fp, 9)),
+			      0, 2u, texStep);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(fp, 10)),
+			      0, 8u, g_guiGaussWeights);
+	wpGuiBindFragmentTexture(ctxPtr, 0, reinterpret_cast<void *>(texA));
+	wpGuiDrawQuad4(gxmCtx);
+	sceGxmEndScene(g_guiGxmContext, NULL, NULL);
+
+	texStep[0] = 0.0f;
+	texStep[1] = 1.0f / static_cast<float>(mid->m_width);
+	sceGxmBeginScene(g_guiGxmContext, 3u, dst->m_renderTarget, NULL, NULL, NULL,
+			 &dst->m_colorSurface, NULL);
+	wpGuiBindShaderState(ctxPtr, 64);
+	fp = wpGuiBindShaderProgram(ctxPtr, 1);
+	sceGxmReserveFragmentDefaultUniformBuffer(gxmCtx, &uniformBuf);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(fp, 9)),
+			      0, 2u, texStep);
+	sceGxmSetUniformDataF(uniformBuf,
+			      static_cast<const SceGxmProgramParameter *>(wpGuiGetShaderParam(fp, 10)),
+			      0, 8u, g_guiGaussWeights);
+	wpGuiBindFragmentTexture(ctxPtr, 0, reinterpret_cast<void *>(texB));
+	wpGuiDrawQuad4(gxmCtx);
+	sceGxmEndScene(g_guiGxmContext, NULL, NULL);
 }
