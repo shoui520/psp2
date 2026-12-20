@@ -599,6 +599,119 @@ WpLutTexture *wpCreateShadowLutTexture(float minVal)
 	return tex;
 }
 
+extern void *g_spriteVertexProgram;
+extern void *g_spriteFragmentProgram;
+
+void wpDrawTexturedQuad2D(SceGxmTexture *const *texPtr, GxmCmdBuffer *buffer, uint32_t color,
+			  float x, float y, float w, float h)
+{
+	if (*texPtr == NULL)
+		return;
+	float ndcX = wpPixelXToNdc(x);
+	float ndcY = wpPixelYToNdc(y);
+	float ndcW = wpSizeXToNdc(w);
+	float ndcH = wpSizeYToNdc(h);
+	wpEmitCmd(buffer, 64,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_spriteVertexProgram)));
+	wpEmitCmd(buffer, 66,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_spriteFragmentProgram)));
+	void *rawTex = NULL;
+	if (wpAllocCmdData(&buffer->m_third, 20, 3u, &rawTex)) {
+		uint32_t *texWords = reinterpret_cast<uint32_t *>(rawTex);
+		const uint32_t *src = reinterpret_cast<const uint32_t *>(*texPtr);
+		texWords[0] = src[0];
+		texWords[1] = src[1];
+		texWords[2] = src[2];
+		texWords[3] = src[3];
+		texWords[4] = 0;
+		wpEmitCmd(buffer, 67, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawTex)));
+	}
+	void *rawVerts = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 64, 3u, &rawVerts)) {
+		WpBlitVertex *verts = reinterpret_cast<WpBlitVertex *>(rawVerts);
+		verts[0].m_x = ndcX;        verts[0].m_y = ndcY;        verts[0].m_z = 0.0f; verts[0].m_color = color;
+		verts[1].m_x = ndcW + ndcX; verts[1].m_y = ndcY;        verts[1].m_z = 0.0f; verts[1].m_color = color;
+		verts[2].m_x = ndcX;        verts[2].m_y = ndcY - ndcH; verts[2].m_z = 0.0f; verts[2].m_color = color;
+		verts[3].m_x = ndcW + ndcX; verts[3].m_y = ndcY - ndcH; verts[3].m_z = 0.0f; verts[3].m_color = color;
+	}
+	void *rawVtxArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 8, 3u, &rawVtxArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawVtxArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawVerts));
+		args[1] = 0;
+		wpEmitCmd(buffer, 81, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	void *rawUv = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 16, 3u, &rawUv)) {
+		uint16_t *uv = reinterpret_cast<uint16_t *>(rawUv);
+		uv[0] = 0;      uv[1] = 0;
+		uv[2] = 0xFFFF; uv[3] = 0;
+		uv[4] = 0;      uv[5] = 0xFFFF;
+		uv[6] = 0xFFFF; uv[7] = 0xFFFF;
+	}
+	void *rawUvArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 8, 3u, &rawUvArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawUvArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawUv));
+		args[1] = 1;
+		wpEmitCmd(buffer, 81, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 20, 0u);
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	void *rawDrawArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 16, 3u, &rawDrawArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawDrawArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitIndexBuffer));
+		args[1] = 0x0C000000u;
+		args[2] = 0;
+		args[3] = 4;
+		wpEmitCmd(buffer, 82, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 16, 0x00400000u);
+	wpEmitCmd(buffer, 20, 0u);
+}
+
+void wpDrawRect2D(void *unused, GxmCmdBuffer *buffer, uint32_t color,
+		  float x, float y, float w, float h)
+{
+	(void)unused;
+	float ndcX = wpPixelXToNdc(x);
+	float ndcY = wpPixelYToNdc(y);
+	float ndcW = wpSizeXToNdc(w);
+	float ndcH = wpSizeYToNdc(h);
+	wpEmitCmd(buffer, 64,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitVertexProgram)));
+	wpEmitCmd(buffer, 66,
+		  static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitFragmentProgram)));
+	void *rawVerts = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 64, 3u, &rawVerts)) {
+		WpBlitVertex *verts = reinterpret_cast<WpBlitVertex *>(rawVerts);
+		verts[0].m_x = ndcX;        verts[0].m_y = ndcY;        verts[0].m_z = 0.99f; verts[0].m_color = color;
+		verts[1].m_x = ndcW + ndcX; verts[1].m_y = ndcY;        verts[1].m_z = 0.99f; verts[1].m_color = color;
+		verts[2].m_x = ndcX;        verts[2].m_y = ndcY - ndcH; verts[2].m_z = 0.99f; verts[2].m_color = color;
+		verts[3].m_x = ndcW + ndcX; verts[3].m_y = ndcY - ndcH; verts[3].m_z = 0.99f; verts[3].m_color = color;
+	}
+	void *rawVtxArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 8, 3u, &rawVtxArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawVtxArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawVerts));
+		args[1] = 0;
+		wpEmitCmd(buffer, 81, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 20, 0u);
+	wpEmitCmd(buffer, 16, 0x01C00000u);
+	void *rawDrawArgs = NULL;
+	if (wpAllocCmdData(&buffer->m_second, 16, 3u, &rawDrawArgs)) {
+		uint32_t *args = reinterpret_cast<uint32_t *>(rawDrawArgs);
+		args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_blitIndexBuffer));
+		args[1] = 0x0C000000u;
+		args[2] = 0;
+		args[3] = 4;
+		wpEmitCmd(buffer, 82, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args)));
+	}
+	wpEmitCmd(buffer, 16, 0x00400000u);
+}
+
 RenderLightSystem::RenderLightSystem()
 {
 }

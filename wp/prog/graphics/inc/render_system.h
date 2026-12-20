@@ -86,6 +86,10 @@ struct WpLutTexture {
 };
 
 WpLutTexture *wpCreateShadowLutTexture(float minVal);
+void wpDrawTexturedQuad2D(SceGxmTexture *const *texPtr, GxmCmdBuffer *buffer, uint32_t color,
+			  float x, float y, float w, float h);
+void wpDrawRect2D(void *unused, GxmCmdBuffer *buffer, uint32_t color,
+		  float x, float y, float w, float h);
 
 class WpPoseList {
 public:
