@@ -19,7 +19,10 @@ extern SceNpTrophyContext g_trophyContext;
 extern void wpHintAppInit(void *state, int mode);
 extern int wpHintAppStart(void *state, const char *name);
 extern void wpHintAppUpdate(void *state, int *outInput);
-extern void wpHintAppRender(void *state, void *displayCtx);
+class WpAppMenu {
+public:
+	void render(struct GxmCmdBuffer *cmd);
+};
 extern void wpTrophyDialogStateInit(void *state);
 
 WpAppSceneBase::~WpAppSceneBase()
@@ -89,7 +92,8 @@ int WpAppBootScene::render()
 	display->beginScene(0, 0, 1);
 	wpDisplayFlushStream(reinterpret_cast<unsigned int *>(display));
 	if (m_showingHint != 0)
-		wpHintAppRender(g_hintAppState, g_charaDisplayStorage + 0x2c);
+		reinterpret_cast<WpAppMenu *>(g_hintAppState)->render(
+			reinterpret_cast<GxmCmdBuffer *>(g_charaDisplayStorage + 0x2c));
 	display->endScene(1);
 	return 0;
 }

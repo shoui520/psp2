@@ -164,8 +164,8 @@ struct WpMenuWidgetBase {
 			int alpha = static_cast<int>(m_color >> 24);
 			ai->m_start = alpha;
 			ai->m_end = 0;
-			ai->m_delay = frames;
 			ai->m_duration = frames;
+			ai->m_delay = frames;
 			ai->m_step = -alpha / frames;
 			ai->m_cur = alpha;
 			ai->m_dir = 1;
@@ -548,7 +548,8 @@ struct WpMenuTileWidget : public WpMenuWidgetBase {
 	uint16_t m_touchY1;
 	uint16_t m_touchX2;
 	uint16_t m_touchY2;
-	uint8_t m_touchPad[8];
+	int m_argX;
+	int m_argY;
 	void *m_touchPanel;
 	WpMenuTextWidget m_subText;
 	uint32_t m_subTextPad[3];
@@ -568,6 +569,14 @@ struct WpMenuTileWidget : public WpMenuWidgetBase {
 	uint8_t *m_busyFlag;
 };
 
+struct WpMenuUpdateResult {
+	int m_groupId;
+	int m_appState;
+	int m_action;
+	int m_nextAppIndex;
+	const char *m_appName;
+};
+
 struct WpMenuAppEntry {
 	int reset();
 	void addString(float x, float y, float scale, int param, unsigned int color,
@@ -579,7 +588,10 @@ struct WpMenuAppEntry {
 	void addButton(float x, float y, int param, int texIdC, int texIdAB, int argX, int argY);
 	void addLogo(float x, float y, float w, float h, int param,
 		     int texIdA, int texIdB, int fadeInDuration, int fadeOutWait);
+	void resetAnims();
 	void sortWidgets();
+	int update(WpMenuUpdateResult *out);
+	void render(GxmCmdBuffer *cmd);
 
 	int m_type;
 	char m_name[0x10];
@@ -603,11 +615,18 @@ struct WpMenuAppEntry {
 	unsigned int m_badgeBCount;
 	WpMenuBadgeWidgetB m_badgesB[1];
 	unsigned int m_tailFlag;
-	WpMenuWidgetBase *m_drawList[73];
+	WpMenuWidgetBase *m_drawList[69];
+	uint32_t m_vprog;
+	uint32_t m_vprogPad;
+	uint32_t m_fprog;
+	uint32_t m_fprogPad;
 	WpFont *m_font;
 	WpFont *m_subFont;
-	void *m_touchSys;
-	uint8_t m_endState[0x10];
+	TouchSys *m_touchSys;
+	uint8_t m_touchEnabled;
+	uint8_t m_endPad[7];
+	uint8_t m_resetDone;
+	uint8_t m_endTail[7];
 };
 
 class WpAppMenu {
@@ -616,12 +635,15 @@ public:
 	void deactivate();
 	void activateHover();
 	void setHoverCursor(float x, float y);
+	void render(GxmCmdBuffer *cmd);
 	int startApp(const char *name);
 	int postMasterActivity(int gameId);
 	int postMilestoneActivity(int gameId, int count);
 	const char *getLocalizedString(int index);
 
-	uint8_t m_menuState[0x1CC];
+	uint8_t m_menuState[0x1C8];
+	uint8_t m_visible;
+	uint8_t m_visPad[3];
 	int m_groupId;
 	uint8_t m_groupState[0x10];
 	int m_prevAppIndex;
@@ -631,7 +653,8 @@ public:
 	WpMenuAppEntry m_apps[13];
 	uint8_t m_postAppsState[0x4F0];
 	int m_localeIndex;
-	uint8_t m_localeState[0xB0];
+	uint8_t m_hidden;
+	uint8_t m_localeState[0xAF];
 	int m_themeIds[6];
 	uint8_t m_themePad[4];
 	WpMenuActiveView m_activeView;

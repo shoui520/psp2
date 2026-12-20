@@ -25,12 +25,18 @@ extern unsigned char g_charaManagerStorage[];
 extern int wpCharaAnimPlayByName(void *motCtrl, const char *name, int loop, int frame);
 extern void wpCharaObjectPrepareDraw(CharaObject *obj, float param, int flag);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
+extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpAppMenu *menu);
 
 struct CharaCtrlSample {
 	uint32_t m_state[0x24 / 4];
 	unsigned int isTriggered(unsigned int mask) const;
 };
 extern CharaCtrlSample g_charaCtrlSample;
+
+__attribute__((noinline)) void wpMenuRenderActiveView(CharaObject *obj, int variant)
+{
+	obj->render(variant);
+}
 
 __attribute__((noinline)) void wpMenuActivateHoverView(WpMenuActiveView *view)
 {
@@ -64,6 +70,19 @@ __attribute__((noinline)) void WpAppMenu::setHoverCursor(float x, float y)
 	m_activeView.m_cursorX = (x + 28.0f) - 480.0f;
 	m_activeView.m_cursorY = 272.0f - (y + 28.0f);
 	m_activeView.m_cursorState = 0;
+}
+
+void WpAppMenu::render(GxmCmdBuffer *cmd)
+{
+	if (m_visible != 0 && m_hidden != 1) {
+		wpCharaManagerBeginScene(g_charaManagerStorage, cmd, this);
+		m_apps[m_curAppIndex].render(cmd);
+		wpMenuRenderActiveView(reinterpret_cast<CharaObject *>(&m_activeView), 0);
+		wpEmitCmd(cmd, 16u, 0x01C00000u);
+		wpCharaManagerFlushQueue(g_charaManagerStorage, cmd, 0);
+		wpEmitCmd(cmd, 16u, 0x00400000u);
+		wpCharaManagerSubmitData(g_charaManagerStorage);
+	}
 }
 
 WpMenuWidgetBase::~WpMenuWidgetBase()
@@ -690,12 +709,12 @@ __attribute__((noinline)) void WpMenuButtonWidget::release()
 	wpCharaDisplayAuxReleaseSlot(&m_texSlots[2].m_slot);
 }
 
-int WpMenuButtonWidget::getArgX() const
+__attribute__((noinline)) int WpMenuButtonWidget::getArgX() const
 {
 	return m_argX;
 }
 
-int WpMenuButtonWidget::getArgY() const
+__attribute__((noinline)) int WpMenuButtonWidget::getArgY() const
 {
 	return m_argY;
 }
@@ -979,7 +998,7 @@ void WpMenuButtonWidget::draw(GxmCmdBuffer *cmd)
 	}
 }
 
-void WpMenuButtonWidget::setFadeOutAlpha(int frames)
+__attribute__((noinline)) void WpMenuButtonWidget::setFadeOutAlpha(int frames)
 {
 	m_touchState = 1;
 	m_fadeOutAnim.m_start = 0.0f;
@@ -1723,12 +1742,12 @@ void WpMenuBadgeWidgetB::init(float x, float y, float w, float h, int param, uns
 	m_touchPanel = touchPanel;
 }
 
-int WpMenuBadgeWidgetB::getArgX() const
+__attribute__((noinline)) int WpMenuBadgeWidgetB::getArgX() const
 {
 	return m_argX;
 }
 
-int WpMenuBadgeWidgetB::getArgY() const
+__attribute__((noinline)) int WpMenuBadgeWidgetB::getArgY() const
 {
 	return m_argY;
 }
@@ -2124,6 +2143,73 @@ __attribute__((noinline)) void wpMenuBuildHintGroup(WpAppMenu *menu)
 	menu->m_appCount = 1;
 }
 
+static inline void wpResetWidgetAnimsZero(WpMenuWidgetBase *w)
+{
+	WpMenuWidgetAnimInt *fadeOutWaitAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&w->m_anims[0]);
+	WpMenuWidgetAnimInt *alphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&w->m_anims[3]);
+	WpMenuWidgetAnimInt *fadeOutAlphaAnim = reinterpret_cast<WpMenuWidgetAnimInt *>(&w->m_anims[6]);
+	if (fadeOutWaitAnim->m_active != 0) {
+		fadeOutWaitAnim->m_delay = fadeOutWaitAnim->m_duration;
+		fadeOutWaitAnim->m_cur = fadeOutWaitAnim->m_start;
+		fadeOutWaitAnim->m_dir = 1;
+	}
+	if (w->m_anims[1].m_active != 0) {
+		w->m_anims[1].m_delay = w->m_anims[1].m_duration;
+		w->m_anims[1].m_cur = w->m_anims[1].m_start;
+		w->m_anims[1].m_dir = 1;
+	}
+	if (w->m_anims[2].m_active != 0) {
+		w->m_anims[2].m_delay = w->m_anims[2].m_duration;
+		w->m_anims[2].m_cur = w->m_anims[2].m_start;
+		w->m_anims[2].m_dir = 1;
+	}
+	if (alphaAnim->m_active != 0) {
+		alphaAnim->m_delay = alphaAnim->m_duration;
+		alphaAnim->m_cur = alphaAnim->m_start;
+		alphaAnim->m_dir = 1;
+		w->m_color = (w->m_color & 0x00FFFFFFu) |
+			     (static_cast<unsigned int>((alphaAnim->m_start % 255) & 0xFF) << 24);
+	}
+	if (w->m_anims[4].m_active != 0) {
+		w->m_anims[4].m_delay = w->m_anims[4].m_duration;
+		w->m_anims[4].m_cur = w->m_anims[4].m_start;
+		w->m_anims[4].m_dir = 1;
+	}
+	if (w->m_anims[5].m_active != 0) {
+		w->m_anims[5].m_delay = w->m_anims[5].m_duration;
+		w->m_anims[5].m_cur = w->m_anims[5].m_start;
+		w->m_anims[5].m_dir = 1;
+	}
+	if (fadeOutAlphaAnim->m_active != 0) {
+		fadeOutAlphaAnim->m_delay = fadeOutAlphaAnim->m_duration;
+		fadeOutAlphaAnim->m_cur = fadeOutAlphaAnim->m_start;
+		fadeOutAlphaAnim->m_dir = 0;
+	}
+}
+
+void WpMenuAppEntry::resetAnims()
+{
+	for (int i = 0; i < static_cast<int>(m_textCount); ++i)
+		wpResetWidgetAnimsZero(&m_texts[i]);
+	for (int i = 0; i < static_cast<int>(m_imageACount); ++i)
+		wpResetWidgetAnimsZero(&m_imagesA[i]);
+	for (int i = 0; i < static_cast<int>(m_imageBCount); ++i)
+		m_imagesB[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_stripCount); ++i)
+		m_strips[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_buttonCount); ++i)
+		m_buttons[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_counterCount); ++i)
+		m_counters[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_tileCount); ++i)
+		m_tiles[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_badgeACount); ++i)
+		m_badgesA[i].resetAnims(0);
+	for (int i = 0; i < static_cast<int>(m_badgeBCount); ++i)
+		m_badgesB[i].resetAnims(0);
+	m_resetDone = 0;
+}
+
 void WpMenuAppEntry::sortWidgets()
 {
 	uint8_t available[9][16];
@@ -2225,6 +2311,80 @@ void WpMenuAppEntry::sortWidgets()
 	}
 }
 
+int WpMenuAppEntry::update(WpMenuUpdateResult *out)
+{
+	if (m_touchEnabled != 0)
+		m_touchSys->setDisabled(false);
+
+	for (unsigned int i = 0; i < m_tailFlag; ++i) {
+		int res = m_drawList[i]->update();
+		if (res == 1) {
+			WpMenuButtonWidget *btn = static_cast<WpMenuButtonWidget *>(m_drawList[i]);
+			int argX = btn->getArgX();
+			out->m_action = argX;
+			out->m_nextAppIndex = btn->getArgY();
+			return 1;
+		} else if (res == 2) {
+			WpMenuTileWidget *tile = static_cast<WpMenuTileWidget *>(m_drawList[i]);
+			out->m_action = tile->m_argX;
+			out->m_nextAppIndex = tile->m_argY;
+			return 1;
+		} else if (res == 3) {
+			for (int j = 0; j < static_cast<int>(m_imageACount); ++j)
+				m_imagesA[j].WpMenuWidgetBase::setFadeOutAlpha(60);
+			for (int j = 0; j < static_cast<int>(m_buttonCount); ++j)
+				m_buttons[j].setFadeOutAlpha(60);
+			for (int j = 0; j < static_cast<int>(m_textCount); ++j)
+				m_texts[j].WpMenuWidgetBase::setFadeOutAlpha(60);
+			for (int j = 0; j < static_cast<int>(m_stripCount); ++j)
+				m_strips[j].WpMenuWidgetBase::setFadeOutAlpha(60);
+			out->m_action = 14;
+		} else if (res == 4) {
+			WpMenuTileWidget *tile = static_cast<WpMenuTileWidget *>(m_drawList[i]);
+			for (int j = 0; j < static_cast<int>(m_badgeACount); ++j)
+				m_badgesA[j].m_clipY = tile->getBottom();
+		} else if (res == 5) {
+			WpMenuBadgeWidgetB *badge = static_cast<WpMenuBadgeWidgetB *>(m_drawList[i]);
+			int argX = badge->getArgX();
+			out->m_action = argX;
+			out->m_nextAppIndex = badge->getArgY();
+			return 1;
+		}
+	}
+
+	if (m_touchEnabled != 0)
+		m_touchSys->setDisabled(true);
+	return 0;
+}
+
+void WpMenuAppEntry::render(GxmCmdBuffer *cmd)
+{
+	wpEmitCmd(cmd, 20u, 0u);
+	wpEmitCmd(cmd, 16u, 0x01C00000u);
+	for (unsigned int i = 0; i < m_tailFlag; ++i) {
+		if (m_drawList[i]->isActive() == 0 && m_drawList[i]->isComplete() == 0) {
+			wpEmitCmd(cmd, 64u, m_vprog);
+			wpEmitCmd(cmd, 66u, m_fprog);
+			m_drawList[i]->draw(cmd);
+		}
+	}
+	for (unsigned int i = 0; i < m_tailFlag; ++i) {
+		if (m_drawList[i]->isActive() != 0) {
+			wpEmitCmd(cmd, 64u, m_vprog);
+			wpEmitCmd(cmd, 66u, m_fprog);
+			m_drawList[i]->draw(cmd);
+		}
+	}
+	for (unsigned int i = 0; i < m_tailFlag; ++i) {
+		if (m_drawList[i]->isComplete() != 0) {
+			wpEmitCmd(cmd, 64u, m_vprog);
+			wpEmitCmd(cmd, 66u, m_fprog);
+			m_drawList[i]->draw(cmd);
+		}
+	}
+	wpEmitCmd(cmd, 16u, 0x00400000u);
+}
+
 WpMenuTileWidget::~WpMenuTileWidget()
 {
 	for (int i = 1; i >= 0; --i) {
@@ -2257,7 +2417,7 @@ void WpMenuTileWidget::release()
 	}
 }
 
-float WpMenuTileWidget::getBottom() const
+__attribute__((noinline)) float WpMenuTileWidget::getBottom() const
 {
 	return m_corners[7] + 6.0f;
 }

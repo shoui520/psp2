@@ -1081,6 +1081,12 @@ void wpCharaPostMilestoneActivity5(int count)
 	g_appMenu.postMilestoneActivity(5, count);
 }
 
+int wpCharaGetCycleCount(void *state)
+{
+	(void)state;
+	return 4;
+}
+
 struct WpCharaVecPair {
 	uint8_t m_vecA[0x10];
 	uint8_t m_vecB[0x10];
