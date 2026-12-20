@@ -116,13 +116,9 @@ int ResponseBufferStream::GetAvailable() const
 int ResponseBufferStream::GetLineLength() const
 {
 	IbisScopedLock lock(m_mutex);
-	if (m_size <= 0)
-		return 0;
-	int pos = m_readPos;
 	for (int i = 0; i < m_size; ++i) {
-		if (m_buffer[pos & kResponseBufferMask] == '\n')
+		if (m_buffer[(m_readPos + i) & kResponseBufferMask] == '\n')
 			return i + 1;
-		++pos;
 	}
 	return 0;
 }

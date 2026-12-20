@@ -2199,18 +2199,25 @@ bool RequestFolderListUpdate::Execute(EventListener *listener)
 
 void RequestFolderListUpdate::OnSocketEvent(int event)
 {
-	if (event == 0) {
+	switch (event) {
+	case 0:
 		if (m_listener != NULL)
 			m_listener->OnSuccess(m_eventRequest, 441, NULL);
-	} else if (event == 1) {
+		break;
+	case 1:
 		if (m_listener != NULL)
 			m_listener->OnSuccess(m_eventRequest, 442, NULL);
-	} else if (event == 2) {
+		break;
+	case 2:
 		if (m_listener != NULL)
 			m_listener->OnSuccess(m_eventRequest, 443, NULL);
-	} else if (event == 3) {
+		break;
+	case 3:
 		if (m_listener != NULL)
 			m_listener->OnSuccess(m_eventRequest, 444, NULL);
+		break;
+	default:
+		break;
 	}
 }
 

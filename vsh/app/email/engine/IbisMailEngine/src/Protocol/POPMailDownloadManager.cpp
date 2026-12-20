@@ -31,30 +31,29 @@ static int s_pop3LfState = 0;
 
 POPMailDownloadManager::POPMailDownloadManager(MailReceiveManager *receiveManager)
 	: ReceiveClientBase()
-	, m_receiveManager(receiveManager)
-	, m_partCounter(0)
-	, m_plainPartIndex(0)
-	, m_htmlPartIndex(0)
-	, m_truncated(false)
-	, m_attachmentCount(0)
-	, m_sentDate(NULL)
-	, m_origSubject(NULL)
-	, m_origFrom(NULL)
-	, m_origTo(NULL)
-	, m_origCc(NULL)
-	, m_origBcc(NULL)
-	, m_origReplyTo(NULL)
-	, m_receivedUidCount(0)
-	, m_hasPlain(false)
-	, m_hasHtml(false)
-	, m_hasAttachment(false)
 	, m_plainFilePath()
 	, m_plainCharset()
-	, m_plainPartId(-1)
 {
+	m_receiveManager = receiveManager;
 	m_type = 102;
+	m_hasAttachment = false;
+	m_hasHtml = false;
+	m_hasPlain = false;
+	m_truncated = false;
+	m_partCounter = 0;
+	m_plainPartIndex = 0;
+	m_htmlPartIndex = 0;
+	m_attachmentCount = 0;
+	m_sentDate = NULL;
+	m_origSubject = NULL;
+	m_origFrom = NULL;
+	m_origTo = NULL;
+	m_origCc = NULL;
+	m_origBcc = NULL;
+	m_origReplyTo = NULL;
 	m_plainFilePath.Clear();
 	m_plainCharset.Clear();
+	m_plainPartId = -1;
 }
 
 POPMailDownloadManager::~POPMailDownloadManager()
