@@ -1,4 +1,5 @@
 #include "firsttouch_seq.h"
+#include "tap_phase.h"
 
 #include <new>
 #include <stdio.h>
@@ -31,7 +32,6 @@ extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern int wpCharaStopNarration();
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
-extern void wpCharaInitFirstTouchSubState(void *state, CFirstTouchSeq *owner);
 extern void wpDrawTexturedQuad2D(SceGxmTexture *const *tex, GxmCmdBuffer *cmd,
 				 unsigned int color, float x, float y, float w, float h);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
@@ -39,7 +39,6 @@ extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, 
 extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBuffer *cmd);
 extern "C" void _ZN15WpQuadDrawState6updateEf(void *quad, float dt);
 extern "C" void *_ZN15WpQuadDrawStateD1Ev(void *quad);
-extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" void wpCharaTrophyRequest(void *state, int trophyId);
 
@@ -78,8 +77,7 @@ void CFirstTouchSeq::onEnter()
 	CFirstTouchStateBase *state = NULL;
 	void *mem = g_wpHeaps[4].mHeap.allocate(0xF0u, false);
 	if (mem != NULL) {
-		wpCharaInitFirstTouchSubState(mem, this);
-		state = static_cast<CFirstTouchStateBase *>(mem);
+		state = reinterpret_cast<CFirstTouchStateBase *>(new (mem) CFirstTouchTapState(this));
 	}
 	m_subState = state;
 	m_state = 2;
@@ -145,8 +143,8 @@ WpAppSceneBase *CFirstTouchSeq::update()
 				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
 			void *mem = g_wpHeaps[4].mHeap.allocate(0xF0u, false);
 			if (mem != NULL) {
-				wpCharaInitFirstTouchSubState(mem, this);
-				m_subState = static_cast<CFirstTouchStateBase *>(mem);
+				m_subState = reinterpret_cast<CFirstTouchStateBase *>(
+					new (mem) CFirstTouchTapState(this));
 			}
 		}
 		m_state = nextState;

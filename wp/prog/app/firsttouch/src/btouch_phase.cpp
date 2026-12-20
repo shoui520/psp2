@@ -37,7 +37,7 @@ extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, 
 extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int arg);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
-extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
+extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
 extern void wpBackTouchInitCamera();

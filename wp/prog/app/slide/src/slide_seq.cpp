@@ -74,7 +74,6 @@ extern void wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 				  const WpCamera *camera, short x, short y);
 extern void *wpTrophyDialogStateInit(void *state);
 extern "C" int wpCharaTrophyRequest(CharaTrophyRequestState *state, int trophyId);
-extern void wpCharaSlideResultNotify(void *menu, int id, uint64_t time);
 extern void wpCharaSlideClearEffectDestroy(void *obj);
 extern void *wpCharaSlideCreateEffect(void *pool, void *ctx, int kind);
 extern void wpCharaQueueObj(void *obj, int a, int b);
@@ -2220,8 +2219,8 @@ int CSlideStatePlay::update()
 			WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
 			menu->startApp("sp_result");
 			if (m_seq->m_state < 4u)
-				wpCharaSlideResultNotify(menu, s_slideResultIds[m_seq->m_state],
-							 m_elapsedTime);
+				wpMenuSetResultTime(menu, s_slideResultIds[m_seq->m_state],
+						    m_elapsedTime);
 		}
 		break;
 	default:

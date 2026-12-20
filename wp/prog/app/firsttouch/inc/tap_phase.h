@@ -4,6 +4,8 @@
 #include <vector>
 
 #include "chara.h"
+#include "firsttouch_seq.h"
+#include "sh_heap.h"
 #include "wp_camera.h"
 #include "wp_timer.h"
 
@@ -61,6 +63,21 @@ struct CTapPatternStep {
 };
 
 struct CFirstTouchTapState {
+	CFirstTouchTapState(CFirstTouchSeq *owner);
+	virtual ~CFirstTouchTapState()
+	{
+		CFirstTouchHand *hand = reinterpret_cast<CFirstTouchHand *>(
+			reinterpret_cast<uint8_t *>(m_seq) + 0x729D0);
+		uint8_t **ptrSlot = reinterpret_cast<uint8_t **>(hand);
+		if (*ptrSlot != NULL)
+			(*ptrSlot)[0x39D1A] = 0;
+
+		if (m_patternFile != NULL) {
+			void *mem = m_patternFile;
+			ShHeap::getMyHeap(mem)->free(mem);
+			m_patternFile = NULL;
+		}
+	}
 	int loadPatternData();
 	int pollHover();
 	int checkTouch();

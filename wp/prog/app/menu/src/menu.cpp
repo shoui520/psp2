@@ -4182,3 +4182,257 @@ int WpAppMenu::postMilestoneActivity(int gameId, int count)
 	}
 	return count;
 }
+
+extern int wpCharaInputSetMinTimeA(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeB(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeC(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeD(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMaxTimeI(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeE(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeF(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeG(CharaInputState *state, unsigned long long value);
+extern int wpCharaInputSetMinTimeH(CharaInputState *state, unsigned long long value);
+extern void wpCharaInputIncrementSlotCounter(CharaInputState *state, int index);
+extern int wpCharaPlayNarration(int id, unsigned char loop);
+extern int wpCharaPlayNarrationForce(int id);
+
+static const uint64_t g_menuTargetTimes[9] = {
+	0x01c9c380ULL, 0x01312d00ULL, 0x01312d00ULL, 0x03938700ULL, 0x00000000ULL,
+	0x01c9c380ULL, 0x02faf080ULL, 0x01312d00ULL, 0x02625a00ULL
+};
+
+uint64_t *WpAppMenu::finishResultTime(int appId)
+{
+	uint64_t target = g_menuTargetTimes[appId];
+	uint64_t *displayTarget = reinterpret_cast<uint64_t *>(&m_flagA);
+	uint64_t *curTimes = reinterpret_cast<uint64_t *>(m_slotState);
+	uint64_t *displayBest = reinterpret_cast<uint64_t *>(m_themeTail + 8);
+	uint64_t *displayCur = reinterpret_cast<uint64_t *>(m_themeTail + 16);
+	*displayTarget = target;
+
+	uint64_t cur = curTimes[appId];
+	uint64_t *best = &m_themeColors[appId];
+	if (cur > target) {
+		if (g_charaInputStateStorage.m_slotCounters[appId] == 0) {
+			wpCharaPlayNarration(32, 0);
+			cur = curTimes[appId];
+			m_flagC = 1;
+		}
+	} else {
+		wpCharaInputIncrementSlotCounter(&g_charaInputStateStorage, appId);
+		cur = curTimes[appId];
+	}
+
+	if (cur >= *best) {
+		if (*best == 0) {
+			*best = cur;
+			m_flagC = 1;
+			if (g_charaInputStateStorage.m_slotCounters[appId] == 1) {
+				wpCharaPlayNarrationForce(34);
+				g_charaSndSysStorage.playByName("COM_HISCORE", 0);
+				cur = curTimes[appId];
+			}
+		}
+	} else {
+		*best = cur;
+		int count = g_charaInputStateStorage.m_slotCounters[appId];
+		if (count == 1) {
+			wpCharaPlayNarrationForce(34);
+			m_flagC = 1;
+			g_charaSndSysStorage.playByName("COM_HISCORE", 0);
+			cur = curTimes[appId];
+		} else if (count > 1) {
+			wpCharaPlayNarrationForce(22);
+			g_charaSndSysStorage.playByName("COM_HISCORE", 0);
+			cur = curTimes[appId];
+		}
+	}
+
+	*displayCur = cur;
+	*displayBest = *best;
+	return displayBest;
+}
+
+int WpAppMenu::setResultTime(int appId, uint64_t time)
+{
+	uint64_t *displayTarget = reinterpret_cast<uint64_t *>(&m_flagA);
+	uint64_t *curTimes = reinterpret_cast<uint64_t *>(m_slotState);
+	uint64_t *displayBest = reinterpret_cast<uint64_t *>(m_themeTail + 8);
+	uint64_t *displayCur = reinterpret_cast<uint64_t *>(m_themeTail + 16);
+	*displayTarget = 0;
+	m_flagC = 0;
+
+	if (appId == 3) {
+		curTimes[appId] = curTimes[0] + curTimes[1] + curTimes[2];
+		finishResultTime(appId);
+	} else if (appId == 4) {
+		curTimes[appId] = time;
+		*displayTarget = 500;
+		uint64_t cur = time;
+		if (cur < 500ULL) {
+			if (g_charaInputStateStorage.m_slotCounters[appId] == 0) {
+				wpCharaPlayNarration(33, 0);
+				cur = curTimes[appId];
+				m_flagC = 1;
+			}
+		} else {
+			wpCharaInputIncrementSlotCounter(&g_charaInputStateStorage, appId);
+			cur = curTimes[appId];
+		}
+		uint64_t *best = &m_themeColors[appId];
+		if (cur > *best) {
+			*best = cur;
+			int count = g_charaInputStateStorage.m_slotCounters[appId];
+			if (count == 1) {
+				wpCharaPlayNarrationForce(35);
+				m_flagC = 1;
+				g_charaSndSysStorage.playByName("COM_HISCORE", 0);
+				cur = curTimes[appId];
+			} else if (count > 1) {
+				wpCharaPlayNarrationForce(22);
+				g_charaSndSysStorage.playByName("COM_HISCORE", 0);
+				cur = curTimes[appId];
+			}
+		}
+		*displayCur = cur;
+		*displayBest = *best;
+	} else {
+		curTimes[appId] = time;
+		finishResultTime(appId);
+	}
+
+	int updated = 0;
+	uint64_t val = curTimes[appId];
+	WpMenuActivityStrings *strings = g_menuActivityStrings[m_localeIndex];
+	char buf[1028];
+	switch (appId) {
+	case 0:
+		updated = wpCharaInputSetMinTimeA(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[0],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 1:
+		updated = wpCharaInputSetMinTimeB(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[1],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 2:
+		updated = wpCharaInputSetMinTimeC(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[2],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 3:
+		updated = wpCharaInputSetMinTimeD(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[3],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 4:
+		updated = wpCharaInputSetMaxTimeI(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			sprintf(buf, strings->m_reserved[4], val);
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 5:
+		updated = wpCharaInputSetMinTimeE(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[5],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 6:
+		updated = wpCharaInputSetMinTimeF(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[6],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 7:
+		updated = wpCharaInputSetMinTimeG(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[7],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	case 8:
+		updated = wpCharaInputSetMinTimeH(&g_charaInputStateStorage, val);
+		if (updated != 0) {
+			uint64_t sec = val / 1000000ULL;
+			sprintf(buf, strings->m_reserved[8],
+				static_cast<unsigned int>(sec / 60ULL),
+				static_cast<unsigned int>(sec % 60ULL),
+				static_cast<unsigned int>((val % 1000000ULL) / 1000ULL));
+			wpCharaPostActivityStatus(g_activityBuffer, buf);
+		}
+		break;
+	default:
+		break;
+	}
+
+	int posted = 0;
+	switch (appId) {
+	case 3:
+		if (val < 50000000ULL)
+			posted = postMasterActivity(1);
+		break;
+	case 4:
+		if (val >= 10000ULL)
+			posted = postMasterActivity(2);
+		break;
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+		if (curTimes[5] != 0 && curTimes[6] != 0 && curTimes[7] != 0 && curTimes[8] != 0 &&
+		    (curTimes[5] + curTimes[6] + curTimes[7] + curTimes[8]) < 60000000ULL)
+			posted = postMasterActivity(3);
+		break;
+	default:
+		break;
+	}
+
+	if (updated == 1 && posted == 0)
+		wpCharaSavedataSave(&g_charaSavedataState, 0);
+	return updated;
+}
+
+void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time)
+{
+	menu->setResultTime(appId, time);
+}

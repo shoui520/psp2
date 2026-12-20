@@ -30,7 +30,7 @@ extern void *wpCharaLoadResource(const char *path, int kind);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern int wpCharaPlayNarration(int id, unsigned char flag);
 extern int wpCharaPlayNarrationForce(int id);
-extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
+extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" void wpCharaTrophyRequest(void *state, int trophyId);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
@@ -1231,4 +1231,23 @@ void CFirstTouchTapState::render()
 	CFirstTouchHand *hand = reinterpret_cast<CFirstTouchHand *>(
 		reinterpret_cast<uint8_t *>(m_seq) + 0x72E20);
 	hand->render();
+}
+
+/* 0x8114339c */
+CFirstTouchTapState::CFirstTouchTapState(CFirstTouchSeq *owner)
+	: m_owner(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(owner)))
+	, m_camera(&owner->m_camera)
+	, m_seq(reinterpret_cast<CFirstTouchSeq *>(&owner->m_bgObj))
+	, m_timer(0x0000000165a0bbffULL)
+	, m_elapsedTime(0)
+	, m_paused(0)
+	, m_menuInputEnabled(0)
+	, m_phase(0)
+	, m_roundCount(0)
+	, m_roundIndex(0)
+	, m_delayCounter(g_tapRoundDelay)
+	, m_hitCount(0)
+	, m_introPhase(1)
+	, m_patternFile(NULL)
+{
 }

@@ -30,7 +30,7 @@ extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
 extern int wpCharaPlayNarration(int id, unsigned char flag);
 extern int wpCharaPlayNarrationForce(int id);
 extern void wpMenuDigitBankReset(WpMenuDigitBank *bank);
-extern void wpMenuSetResultTime(void *menu, int appId, uint64_t time);
+extern void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
 extern void *wpTrophyDialogStateInit(void *storage);
 extern "C" void wpCharaTrophyRequest(void *state, int trophyId);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);

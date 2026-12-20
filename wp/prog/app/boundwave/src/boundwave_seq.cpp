@@ -38,6 +38,8 @@ int sceSndxInstanceSetVolume(int handle, float volume);
 int sceSndxInstanceSetPitch(int handle, float pitch);
 int sceSndxInstanceSetSpeed(int handle, float speed);
 int sceSndxInstanceSetVolumeGroup(int handle, int group);
+int sceSndxBuilderGetSndxNeededMemorySize(const void *desc, unsigned int *outSize, void *outInfo);
+int sceSndxBuildPackSndxd(const void *desc, void *outBuf, unsigned int bufSize, int flag);
 void wpCharaMotionControlSetVolume(int channel, float vol);
 }
 
@@ -82,7 +84,7 @@ extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, c
 extern void *wpCharaCreateLightParam(float val);
 extern void wpCharaUpdateTouchInput(void *state, bool *outPressed, char *outBack);
 void wpCharaStepRecordState(void *state) __attribute__((noinline));
-extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active);
+extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active) __attribute__((noinline));
 void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame) __attribute__((noinline));
 extern void wpMsgDialogShowSystemMsg(int msgId, int mode);
 extern unsigned char g_charaMotionReady;
@@ -1061,4 +1063,322 @@ __attribute__((noinline)) void wpCharaUpdateVoicePhysics(
 		if (static_cast<int>(frame) == timing[1])
 			voice->m_animTime = 0.0f;
 	}
+}
+
+struct WpSndxBuilderWaveDesc {
+	int m_words[25];
+};
+
+struct WpSndxBuilderToneDesc {
+	int m_flags;
+	const char *m_name;
+	int m_pad[5];
+	float m_gain;
+	int m_tail;
+};
+
+struct WpSndxBuilderKeyRegionDesc {
+	int m_flags;
+	int m_keyLow;
+	int m_velocity;
+	int m_velocityLow;
+	int m_pitchBend;
+	int m_rootKey;
+	int m_tail[3];
+};
+
+struct WpSndxBuilderInstDesc {
+	int m_midiProg;
+	int m_regionCount;
+	WpSndxBuilderKeyRegionDesc *m_regions;
+};
+
+struct WpSndxBuilderInstList {
+	int m_count;
+	WpSndxBuilderInstDesc *m_items;
+};
+
+struct WpSndxBuilderBankDesc {
+	const char *m_name;
+	int m_waveCount;
+	WpSndxBuilderWaveDesc *m_waves;
+	int m_seqCount;
+	void *m_seqs;
+	int m_toneCount;
+	WpSndxBuilderToneDesc *m_tones;
+	int m_instListCount;
+	WpSndxBuilderInstList *m_instLists;
+};
+
+struct CBoundWaveMicSample {
+	int m_startSlot;
+	int m_endSlot;
+	int m_sampleCount;
+	int16_t *m_pcmBuf;
+	unsigned int m_sndxSize;
+	void *m_sndxBuf;
+	int m_resId;
+};
+
+static std::vector<int> &wpBoundWaveMicAvgHistory()
+{
+	static std::vector<int> s_history;
+	return s_history;
+}
+
+static std::vector<int> &wpBoundWaveMicPeakHistory()
+{
+	static std::vector<int> s_history;
+	return s_history;
+}
+
+/* 0x81016f92 */
+__attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
+	CBoundWaveMicSample *sample, int startSlot, int endSlot, int sampleCount)
+{
+	int shifted = endSlot + 3;
+	sample->m_startSlot = startSlot;
+	sample->m_sampleCount = sampleCount;
+	sample->m_endSlot = shifted - ((shifted / 128) * 128);
+	sample->m_pcmBuf = NULL;
+	sample->m_sndxSize = 0;
+	sample->m_sndxBuf = NULL;
+	sample->m_resId = -1;
+
+	size_t pcmBytes = static_cast<size_t>(sampleCount) * sizeof(int16_t);
+	int16_t *pcm = static_cast<int16_t *>(malloc(pcmBytes));
+	sample->m_pcmBuf = pcm;
+
+	WpSndxBuilderWaveDesc wave;
+	memset(&wave, 0, sizeof(wave));
+	wave.m_words[0] = 1;
+	wave.m_words[1] = 4;
+	wave.m_words[2] = 1;
+	float sampleRate = 16000.0f;
+	memcpy(&wave.m_words[3], &sampleRate, sizeof(float));
+	float gain = 1.0f;
+	memcpy(&wave.m_words[5], &gain, sizeof(float));
+	wave.m_words[6] = 0;
+	wave.m_words[7] = sampleCount;
+	wave.m_words[8] = -1;
+	wave.m_words[9] = -1;
+	wave.m_words[10] = static_cast<int>(reinterpret_cast<uintptr_t>(pcm));
+	wave.m_words[11] = static_cast<int>(pcmBytes);
+
+	WpSndxBuilderToneDesc tone;
+	memset(&tone, 0, sizeof(tone));
+	tone.m_name = "MIC";
+	tone.m_gain = 1.0f;
+
+	WpSndxBuilderKeyRegionDesc region;
+	memset(&region, 0, sizeof(region));
+	region.m_velocity = 127;
+	region.m_pitchBend = 0x3FFF;
+	region.m_rootKey = 60;
+
+	WpSndxBuilderInstDesc inst;
+	inst.m_midiProg = 123;
+	inst.m_regionCount = 1;
+	inst.m_regions = &region;
+
+	WpSndxBuilderInstList instList;
+	instList.m_count = 1;
+	instList.m_items = &inst;
+
+	WpSndxBuilderBankDesc bank;
+	bank.m_name = "Test-data";
+	bank.m_waveCount = 1;
+	bank.m_waves = &wave;
+	bank.m_seqCount = 0;
+	bank.m_seqs = NULL;
+	bank.m_toneCount = 1;
+	bank.m_tones = &tone;
+	bank.m_instListCount = 1;
+	bank.m_instLists = &instList;
+
+	uint64_t buildInfo = 0;
+	int err = sceSndxBuilderGetSndxNeededMemorySize(&bank, &sample->m_sndxSize, &buildInfo);
+	if (err < 0) {
+		printf("Error: sceSndxBuilderGetSndxNeededMemorySize() %x\n", err);
+		__builtin_trap();
+	}
+	sample->m_sndxBuf = malloc(sample->m_sndxSize);
+	err = sceSndxBuildPackSndxd(&bank, sample->m_sndxBuf, sample->m_sndxSize, 0);
+	if (err < 0) {
+		printf("Error: sceSndxBuildPackSndxd() -> %x\n", err);
+		__builtin_trap();
+	}
+	int resId = wpSndxRegisterResource(sample->m_sndxBuf, NULL, 0, 0, 0);
+	sample->m_resId = resId;
+	if (resId < 0)
+		printf("[warning] sceSndxResourceRegister -> %x\n", resId);
+	return sample;
+}
+
+/* 0x8101bad8 */
+static int wpBoundWaveAnalyzeMic(unsigned char slot, float *outLevel)
+{
+	unsigned int sum = 0;
+	int peak = 0;
+	const int16_t *samples = &s_micRingBuffer[static_cast<unsigned int>(slot) * 256u];
+	for (unsigned int i = 0; i < 256u; ++i) {
+		int v = abs(static_cast<int>(samples[i]));
+		sum += static_cast<unsigned int>(v);
+		if (v > peak)
+			peak = v;
+	}
+	int avg = static_cast<int>(sum >> 8);
+	std::vector<int> &avgHistory = wpBoundWaveMicAvgHistory();
+	std::vector<int> &peakHistory = wpBoundWaveMicPeakHistory();
+	unsigned int idx = static_cast<unsigned int>(s_micWriteCursor) % avgHistory.size();
+	avgHistory[idx] = avg;
+	peakHistory[idx] = peak;
+	s_micWriteCursor = s_micWriteCursor + 1;
+
+	float level = fminf(sqrtf(static_cast<float>(avg)) / 60.0f, 1.0f);
+	*outLevel = level;
+	if (peak > 1600 && avg > 900 && (static_cast<float>(peak) / static_cast<float>(avg)) < 10.0f)
+		return 3;
+	*outLevel = fminf(level, 0.49f);
+	if (avg < 400)
+		return 0;
+	if (avg < 700)
+		return 1;
+	return 2;
+}
+
+/* 0x8101bc0e */
+static CBoundWaveMicSample *wpBoundWaveBuildMicSample(
+	uint64_t startFrame, uint64_t peakFrame, uint64_t endFrame,
+	char clockLow, char beatTick)
+{
+	uint64_t startTick = (15360ULL * startFrame) / 16000ULL;
+	uint64_t peakTick = (15360ULL * peakFrame) / 16000ULL;
+	uint64_t durationTick = (15360ULL * endFrame) / 16000ULL - (startTick - 1ULL);
+	uint64_t startSample = (16000ULL * startTick) / 60ULL;
+	uint64_t sampleCount = (16000ULL * durationTick) / 60ULL;
+
+	int relStart = (((beatTick + static_cast<int>(startTick) - clockLow + 122) & 0x7F) + 128) % 128;
+	int relPeak = (((beatTick + static_cast<int>(peakTick) - clockLow + 122) & 0x7F) + 128) % 128;
+
+	CBoundWaveMicSample *sample = new CBoundWaveMicSample();
+	if (sample != NULL)
+		wpBoundWaveMicSampleInit(sample, relStart, relPeak, static_cast<int>(sampleCount));
+
+	unsigned int ringOffset = static_cast<unsigned int>(startSample) & 0xFFFFu;
+	unsigned int toEnd = 0x10000u - ringOffset;
+	if (sampleCount > toEnd) {
+		memcpy(sample->m_pcmBuf, &s_micRingBuffer[ringOffset], toEnd * sizeof(int16_t));
+		memcpy(sample->m_pcmBuf + toEnd, s_micRingBuffer,
+		       static_cast<unsigned int>(sampleCount - toEnd) * sizeof(int16_t));
+	} else {
+		memcpy(sample->m_pcmBuf, &s_micRingBuffer[ringOffset],
+		       static_cast<unsigned int>(sampleCount) * sizeof(int16_t));
+	}
+	return sample;
+}
+
+/* 0x8101be00 */
+__attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active)
+{
+	unsigned int frame = s_micFrameIndex;
+	uint64_t *micClock = reinterpret_cast<uint64_t *>(&seq->m_voiceState[7]);
+	uint64_t curClock = *micClock;
+	uint64_t targetClock = (15360ULL * static_cast<uint64_t>(frame)) / 16000ULL;
+	if (targetClock <= curClock + 3ULL)
+		targetClock = curClock + 1ULL;
+	*micClock = targetClock;
+
+	unsigned int micState = seq->m_voiceState[0];
+	unsigned int debounce = seq->m_voiceState[5];
+	if (micState == 0) {
+		if (active != 0) {
+			seq->m_voiceState[0] = 1;
+			seq->m_voiceState[5] = 0;
+		}
+	} else if (micState == 1) {
+		if (active != 0) {
+			debounce = debounce + 1;
+			seq->m_voiceState[5] = debounce;
+			if (debounce > 5)
+				seq->m_voiceState[0] = 2;
+		} else {
+			seq->m_voiceState[0] = 0;
+		}
+	} else if (micState == 2 && active == 0) {
+		seq->m_voiceState[0] = 0;
+	}
+
+	unsigned int cursor = seq->m_voiceState[4];
+	float *micLevel = reinterpret_cast<float *>(&seq->m_lightParam);
+	while (cursor != frame) {
+		int kind = wpBoundWaveAnalyzeMic(static_cast<unsigned char>(cursor), micLevel);
+		if (seq->m_voiceState[0] != 2 || cursor < 10u) {
+			*micLevel = fminf(*micLevel, 0.49f);
+			kind = 0;
+		}
+		int capState = static_cast<int>(seq->m_voiceState[1]);
+		if (capState <= 0) {
+			if (kind == 3) {
+				seq->m_voiceState[2] = cursor;
+				seq->m_voiceState[1] = 2;
+				seq->m_voiceState[3] = cursor;
+				seq->m_voiceState[5] = 0;
+				seq->spawnVoice();
+			} else if (kind != 0) {
+				seq->m_voiceState[2] = cursor;
+				seq->m_voiceState[1] = 1;
+			}
+		} else if (capState == 1) {
+			if (kind == 3) {
+				seq->m_voiceState[3] = cursor;
+				seq->m_voiceState[1] = 2;
+				seq->m_voiceState[5] = 0;
+				seq->spawnVoice();
+			} else if (kind == 0 || cursor > seq->m_voiceState[2] + 100u) {
+				seq->m_voiceState[1] = 0;
+			}
+		} else if (capState == 2) {
+			unsigned int silence = (kind == 0) ? (seq->m_voiceState[5] + 1u) : 0u;
+			seq->m_voiceState[5] = silence;
+			if (silence > 8u || cursor > seq->m_voiceState[2] + 100u) {
+				if (!seq->m_activeVoices.empty() && seq->m_activeVoices.back()->m_soundRes == NULL) {
+					CBoundWaveMicSample *sample = wpBoundWaveBuildMicSample(
+						static_cast<uint64_t>(seq->m_voiceState[2]),
+						static_cast<uint64_t>(seq->m_voiceState[3]),
+						static_cast<uint64_t>(cursor - 4u),
+						static_cast<char>(*micClock),
+						static_cast<char>(seq->m_micReserved[0]));
+					if (sample != NULL) {
+						CBoundWaveVoice *voice = seq->m_activeVoices.back();
+						CBoundWaveMicSample *old = reinterpret_cast<CBoundWaveMicSample *>(voice->m_soundRes);
+						if (old != NULL) {
+							if (old->m_resId >= 0) {
+								int err = sceSndxResourceUnregister(old->m_resId, 0, 0);
+								if (err < 0)
+									printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n", old->m_resId, err);
+								else
+									old->m_resId = -1;
+							}
+							if (old->m_sndxBuf != NULL) {
+								free(old->m_sndxBuf);
+								old->m_sndxBuf = NULL;
+							}
+							if (old->m_pcmBuf != NULL) {
+								free(old->m_pcmBuf);
+								old->m_pcmBuf = NULL;
+							}
+							delete old;
+						}
+						voice->m_soundRes = reinterpret_cast<CBoundWaveSoundRes *>(sample);
+					}
+				}
+				seq->m_voiceState[1] = 0;
+				seq->m_voiceState[2] = static_cast<unsigned int>(-1);
+				seq->m_voiceState[3] = static_cast<unsigned int>(-1);
+			}
+		}
+		++cursor;
+	}
+	seq->m_voiceState[4] = frame;
 }

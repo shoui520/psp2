@@ -663,6 +663,8 @@ public:
 	int update(WpMenuUpdateResult *out);
 	void render(GxmCmdBuffer *cmd);
 	int startApp(const char *name);
+	uint64_t *finishResultTime(int appId);
+	int setResultTime(int appId, uint64_t time);
 	int postMasterActivity(int gameId);
 	int postMilestoneActivity(int gameId, int count);
 	const char *getLocalizedString(int index);
@@ -701,3 +703,4 @@ extern WpMenuActivityStrings *g_menuActivityStrings[];
 extern const char **g_menuLocalizedStrings[];
 extern char g_activityBuffer[];
 extern WpAppMenu g_appMenu;
+void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
