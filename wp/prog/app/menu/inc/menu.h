@@ -406,13 +406,28 @@ struct WpMenuTexSlot {
 	uint32_t m_param;
 };
 
-struct WpMenuStripWidget {
-	void release();
-	uint8_t m_widgetState[0xFC];
+struct WpMenuStripWidget : public WpMenuWidgetBase {
+	virtual ~WpMenuStripWidget();
+	virtual void release();
+	virtual int update();
+	virtual void draw(GxmCmdBuffer *cmd);
+	virtual void resetAnims(unsigned char resetToEnd);
+	void drawSlideOut(GxmCmdBuffer *cmd, int index);
+	void drawSlideIn(GxmCmdBuffer *cmd, int index);
+
 	WpMenuTexSlot m_slots[8];
-	uint32_t m_slotState;
+	int m_startIndex;
 	int m_slotCount;
-	uint8_t m_tailState[0x120];
+	int m_slideDir;
+	int m_fadeDuration;
+	int m_holdDuration;
+	int m_phase;
+	int m_curIndex;
+	int m_nextIndex;
+	int m_phaseTimer;
+	WpMenuWidgetAnim m_slideAnims[8];
+	uint8_t m_autoAdvance;
+	uint8_t m_stripReserved[3];
 };
 
 struct WpMenuDigitBank {
@@ -424,11 +439,11 @@ struct WpMenuDigitBank {
 	WpMenuTexSlot m_extraB[2];
 };
 
-struct WpMenuCounterWidget {
-	void release();
-	uint8_t m_widgetState[0x104];
-	unsigned int m_texSlot;
-	uint32_t m_slotParam;
+struct WpMenuCounterWidget : public WpMenuImageWidgetA {
+	virtual ~WpMenuCounterWidget() {}
+	virtual void release();
+	virtual int update();
+
 	uint32_t m_bankHeader;
 	WpMenuDigitBank *m_banksA[3];
 	WpMenuDigitBank *m_banksB[3];
