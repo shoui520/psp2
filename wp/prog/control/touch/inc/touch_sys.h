@@ -111,6 +111,7 @@ public:
 	void update();
 	TouchPanel *getPanel(int index);
 	void setDisabled(bool disabled);
+	void setPanelEnabled(int index, bool enabled) { m_panels[index].m_enabled = enabled; }
 
 private:
 	TouchPanel m_panels[2];
