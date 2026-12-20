@@ -24,6 +24,7 @@ public:
 	EngineEnvironment();
 	~EngineEnvironment();
 
+	void Reset();
 	void Initialize();
 	void Finalize();
 	ImapSelectResult *SelectImapFolder(int accountId, const char *folderPath, int *outError);

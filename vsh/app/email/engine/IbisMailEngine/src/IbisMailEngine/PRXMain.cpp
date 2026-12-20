@@ -478,8 +478,8 @@ extern "C" void SceEmailEngine_15922ECF()
 	}
 	SqliteDatabase::Finalize();
 	g_env.Finalize();
-	g_env.~EngineEnvironment();
-	g_env.~EngineEnvironment();
+	g_env.Reset();
+	g_env.Reset();
 }
 
 extern "C" SceEmailEngineCore *SceEmailEngine_2163858E()

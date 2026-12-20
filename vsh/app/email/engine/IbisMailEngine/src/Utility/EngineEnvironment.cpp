@@ -18,6 +18,11 @@ EngineEnvironment::EngineEnvironment()
 	m_initialized = false;
 }
 
+void EngineEnvironment::Reset()
+{
+	m_initialized = false;
+}
+
 EngineEnvironment::~EngineEnvironment()
 {
 	m_initialized = false;

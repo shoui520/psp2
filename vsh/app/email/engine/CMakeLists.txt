@@ -375,6 +375,8 @@ target_include_directories(vs0_app_NPXS10072_email_engine PRIVATE "${PSP2_SRC}/c
 set_source_files_properties(${email_icu_pristine} PROPERTIES
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/IbisMailEngine/src/Utility/icu_shim;${PSP2_SRC}/vsh/browsercore/psp2/ScePsp2Compat/config/icu;${email_icu_src};${email_icu_src}/common;${email_icu_src}/i18n"
 	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;U_OVERRIDE_CXX_ALLOCATION=0;U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1;U_I18N_IMPLEMENTATION=1;U_COMMON_IMPLEMENTATION=1")
+set_source_files_properties(IbisMailEngine/src/Utility/icu_shim/ucln_in_data.c PROPERTIES
+	COMPILE_DEFINITIONS "U_OVERRIDE_CXX_ALLOCATION=0;U_DISABLE_RENAMING=1;U_STATIC_IMPLEMENTATION=1;U_I18N_IMPLEMENTATION=1;U_COMMON_IMPLEMENTATION=1")
 set_property(SOURCE
 	IbisMailEngine/src/Utility/icu_shim/csrmbcs.cpp
 	IbisMailEngine/src/Utility/icu_shim/csrucode.cpp
