@@ -57,6 +57,14 @@ extern int avPlayerAuFifoInit(void *fifo, SceSize size, void *memblock, const ch
 extern int avPlayerAuFifoDestroy(void *fifo);
 extern int avPlayerOutPoolInit(void *pool, int totalSize, int slotSize,
 			       uint32_t userArg, uint8_t *baseMem, const char *name);
+extern int avPlayerOutPoolIsLow(void *pool);
+extern int avPlayerOutPoolCount(void *pool);
+extern void *avPlayerOutPoolPeek(void *pool);
+extern void *avPlayerOutPoolPop(void *pool, uint32_t wait);
+extern int avPlayerClockReset(void *clock, int unused, int64_t pts);
+extern int avPlayerClockMarkPause(void *clock, int unused, int64_t pts);
+extern int avPlayerClockCheckSync(void *clock);
+extern int avPlayerClockSyncResume(void *clock);
 extern void avPlayerCropUpdate(void *dec, void *inPool, int extra, void *outPool);
 extern int avPlayerDecInitCodec(void *dec, void *desc, void *memAlloc, int dbgLevel);
 extern int sceKernelLockMutex(SceUID mutexid, int lockCount, unsigned int *timeout);
@@ -181,6 +189,17 @@ struct AvStreamDesc {
 	int64_t m_aspectNum;                    /* 0x78 */
 };
 
+struct AvCoreFrameItem {
+	uint8_t *m_buffer;                      /* 0x00 */
+	uint32_t m_bufMeta;                     /* 0x04 */
+	int64_t m_pts;                          /* 0x08 */
+	uint8_t m_isEos;                        /* 0x10 */
+	uint8_t m_eosAlign[3];                  /* 0x11 */
+	uint32_t m_width;                       /* 0x14 */
+	uint32_t m_sizeOrHeight;                /* 0x18 */
+	uint32_t m_consumedBytes;               /* 0x1C */
+};
+
 struct AvTrackNode {
 	uint8_t m_enabled;                      /* 0x00 */
 	uint8_t m_enableAlign[3];               /* 0x01 */
@@ -189,7 +208,7 @@ struct AvTrackNode {
 	void *m_inputPool;                      /* 0x0C */
 	void *m_cropObj;                        /* 0x10 */
 	void *m_outputPool;                     /* 0x14 */
-	void *m_codecWork;                      /* 0x18 */
+	struct AvCoreFrameItem *m_curFrame;     /* 0x18 */
 	void *m_textureMem;                     /* 0x1C */
 };
 
@@ -284,9 +303,17 @@ struct AvCoreLayout {
 	uint32_t m_streamMeta[3];               /* 0x58 */
 	struct AvCoreListNode *m_streamSentinel;/* 0x64 */
 	SceKernelLwMutexWork m_streamMutex;     /* 0x68 */
-	uint32_t m_streamSemaMeta[25];          /* 0x88..0xEB */
+	uint32_t m_streamSemaMeta[2];           /* 0x88..0x8F */
+	uint32_t m_avClock[18];                 /* 0x90..0xD7 */
+	uint8_t m_videoStarted;                 /* 0xD8 */
+	uint8_t m_videoStartAlign[3];           /* 0xD9..0xDB */
+	int32_t m_resyncEnabled;                /* 0xDC */
+	volatile int32_t m_audioEosAck;         /* 0xE0 */
+	volatile int32_t m_videoEosAck;         /* 0xE4 */
+	uint32_t m_syncAlign;                   /* 0xE8 */
 	SceUID m_trackEnableMutex;              /* 0xEC */
-	uint32_t m_trackEnableMeta[3];          /* 0xF0..0xFB */
+	uint32_t m_muteAudio;                   /* 0xF0 */
+	uint32_t m_trackEnableMeta[2];          /* 0xF4..0xFB */
 	uint8_t m_stateMachine;                 /* 0xFC */
 	uint8_t m_smAlign[3];                   /* 0xFD */
 	SceAvPlayerMemAllocator m_memAlloc;     /* 0x100..0x113 */
@@ -997,6 +1024,255 @@ int avPlayerCoreStop(void *corePtr)
 	return 0;
 }
 
+/* 0x810b8d5a */
+int avPlayerCoreSyncOtherAudio(void *corePtr, int *activeIdx, int *unused, int *firstIdx)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	(void)unused;
+	sceKernelLockMutex(core->m_trackEnableMutex, 1, NULL);
+	for (uint32_t i = 0; i < core->m_trackCount; ++i) {
+		if ((int)i == *activeIdx)
+			continue;
+		if (avCoreGetTrack(core, i)->m_desc->m_type != SCE_AVPLAYER_AUDIO)
+			continue;
+		if (avPlayerOutPoolCount(avCoreGetTrack(core, i)->m_outputPool) <= 0)
+			continue;
+		if (avCoreGetTrack(core, i)->m_curFrame != NULL) {
+			if ((int)i == *firstIdx)
+				avPlayerClockReset(core->m_avClock, 0,
+						   avCoreGetTrack(core, i)->m_curFrame->m_pts);
+			void *old = avPlayerOutPoolPop(avCoreGetTrack(core, i)->m_outputPool, 0);
+			if (old != NULL)
+				avPlayerHeapFree(old);
+			avCoreGetTrack(core, i)->m_curFrame = NULL;
+		}
+		avCoreGetTrack(core, i)->m_curFrame = (struct AvCoreFrameItem *)
+			avPlayerOutPoolPeek(avCoreGetTrack(core, i)->m_outputPool);
+	}
+	return sceKernelUnlockMutex(core->m_trackEnableMutex, 1);
+}
+
+/* 0x810b8f24 */
+int avPlayerCoreGetAudioData(void *corePtr, SceAvPlayerFrameInfo *outFrame)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	int activeIdx = -1;
+	int firstIdx = -1;
+	int ret = 0;
+
+	int st = avPlayerStateMachineGet(&core->m_stateMachine);
+	if (st == 10 || st == 11 || st < 4)
+		return 0;
+
+	for (uint32_t i = 0; i < core->m_trackCount; ++i) {
+		if (avCoreGetTrack(core, i)->m_desc->m_type == SCE_AVPLAYER_AUDIO) {
+			if (firstIdx < 0)
+				firstIdx = (int)i;
+			if (activeIdx < 0 && avCoreGetTrack(core, i)->m_enabled != 0)
+				activeIdx = (int)i;
+		}
+	}
+	if ((firstIdx & activeIdx) < 0)
+		return 0;
+
+	int syncIdx = (activeIdx < 0) ? firstIdx : activeIdx;
+	avPlayerCoreSyncOtherAudio(core, &syncIdx, &activeIdx, &firstIdx);
+	if (activeIdx < 0)
+		activeIdx = firstIdx;
+
+	st = avPlayerStateMachineGet(&core->m_stateMachine);
+	if ((st == 4 || st == 8) &&
+	    avPlayerOutPoolIsLow(avCoreGetTrack(core, (uint32_t)activeIdx)->m_outputPool) == 0) {
+		struct AvTrackNode *track = avCoreGetTrack(core, (uint32_t)activeIdx);
+		if (core->m_resyncEnabled != 0 && track->m_enabled != 0 &&
+		    track->m_curFrame != NULL && track->m_curFrame->m_isEos == 1 &&
+		    core->m_videoEosAck == 0) {
+			avDemuxAtomicSet(&core->m_audioEosAck, 1);
+			return 0;
+		}
+		core->m_videoEosAck = 0;
+		if (track->m_curFrame != NULL) {
+			if (track->m_curFrame->m_consumedBytes >= track->m_curFrame->m_sizeOrHeight) {
+				void *old = avPlayerOutPoolPop(track->m_outputPool, 0);
+				if (old != NULL)
+					avPlayerHeapFree(old);
+				track->m_curFrame = (struct AvCoreFrameItem *)
+					avPlayerOutPoolPeek(track->m_outputPool);
+			}
+		} else {
+			track->m_curFrame = (struct AvCoreFrameItem *)
+				avPlayerOutPoolPeek(track->m_outputPool);
+		}
+		if (track->m_curFrame == NULL)
+			return 0;
+		if (firstIdx == activeIdx)
+			avPlayerClockReset(core->m_avClock, 0, track->m_curFrame->m_pts);
+
+		outFrame->pData = track->m_curFrame->m_buffer + track->m_curFrame->m_consumedBytes;
+		track->m_curFrame->m_consumedBytes += 4096u;
+		outFrame->timeStamp = (uint64_t)avPlayerScaleTime(track->m_curFrame->m_pts, 90, 0);
+		outFrame->details.audio.sampleRate = track->m_desc->m_sampleRate;
+		outFrame->details.audio.channelCount = track->m_desc->m_channels;
+		outFrame->details.audio.size = 4096u;
+		if (track->m_enabled != 0)
+			ret = 1;
+		outFrame->details.audio.sampleRate *= (track->m_curFrame->m_sizeOrHeight >> 12);
+		if (core->m_muteAudio != 0)
+			return 0;
+	} else {
+		avPlayerStateMachineGet(&core->m_stateMachine);
+		if (avPlayerStateMachineGet(&core->m_stateMachine) == 13 &&
+		    avPlayerOutPoolIsLow(
+			    avCoreGetTrack(core, (uint32_t)activeIdx)->m_outputPool) == 0) {
+			avPlayerCoreTransitionState(core, 4);
+		}
+	}
+	return ret;
+}
+
+/* 0x810b9468 */
+int avPlayerCoreGetVideoData(void *corePtr, SceAvPlayerFrameInfo *outFrame)
+{
+	struct AvCoreLayout *core = (struct AvCoreLayout *)corePtr;
+	int activeIdx = -1;
+	int firstIdx = -1;
+	int hasAudio = 0;
+	int ret = 0;
+
+	sceClibMemset(outFrame, 0, sizeof(*outFrame));
+	int st = avPlayerStateMachineGet(&core->m_stateMachine);
+	if (st != 4 && st != 8)
+		return 0;
+
+	for (uint32_t i = 0; i < core->m_trackCount; ++i) {
+		struct AvTrackNode *track = avCoreGetTrack(core, i);
+		if (track->m_desc->m_type == SCE_AVPLAYER_VIDEO) {
+			firstIdx = (int)i;
+			if (track->m_enabled != 0)
+				activeIdx = (int)i;
+		}
+		if (track->m_desc->m_type == SCE_AVPLAYER_AUDIO && track->m_enabled != 0)
+			hasAudio = 1;
+	}
+	if ((activeIdx & firstIdx) < 0)
+		return 0;
+
+	int syncState = avPlayerClockCheckSync(core->m_avClock);
+	if (syncState == 0)
+		core->m_videoStarted = 1;
+
+	if (hasAudio == 0 && avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL)
+		avPlayerClockReset(core->m_avClock, 0,
+				   avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts);
+
+	if (core->m_resyncEnabled != 0 && hasAudio == 1 &&
+	    avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL &&
+	    avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_isEos == 1) {
+		if (core->m_audioEosAck != 1) {
+			avPlayerLogInfo(core->m_dbgLevel, "GetVideoData", 921,
+					" Waiting for both Audio & Video to end rendering for resync ");
+			return 0;
+		}
+		avPlayerClockSyncResume(core->m_avClock);
+		avDemuxAtomicSet(&core->m_videoEosAck, 1);
+		avDemuxAtomicSet(&core->m_audioEosAck, 0);
+		avPlayerLogInfo(core->m_dbgLevel, "GetVideoData", 919,
+				" AvSync Reset performed ");
+	}
+
+	switch (syncState) {
+	case 2:
+		if (hasAudio == 1 && core->m_videoStarted == 0)
+			return 0;
+		if (avPlayerOutPoolCount(
+			    avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool) > 0) {
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame =
+				(struct AvCoreFrameItem *)avPlayerOutPoolPeek(
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool);
+			struct AvCoreFrameItem *popped =
+				(struct AvCoreFrameItem *)avPlayerOutPoolPop(
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool, 0);
+			if (popped != NULL) {
+				avPlayerClockMarkPause(core->m_avClock, 0, popped->m_pts);
+				avPlayerHeapFree(popped);
+			}
+		}
+		return ret;
+	case 3:
+		if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL) {
+			void *old = avPlayerOutPoolPop(
+				avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool, 0);
+			if (old != NULL)
+				avPlayerHeapFree(old);
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame = NULL;
+		}
+		if (avPlayerOutPoolCount(
+			    avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool) > 0) {
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame =
+				(struct AvCoreFrameItem *)avPlayerOutPoolPeek(
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool);
+			if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL) {
+				avPlayerClockMarkPause(
+					core->m_avClock, 0,
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts);
+				void *old = avPlayerOutPoolPop(
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool, 0);
+				if (old != NULL) {
+					avPlayerHeapFree(old);
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame = NULL;
+				}
+			}
+		}
+		/* fall through */
+	case 0:
+		if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL) {
+			void *old = avPlayerOutPoolPop(
+				avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool, 0);
+			if (old != NULL)
+				avPlayerHeapFree(old);
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame = NULL;
+		}
+		if (avPlayerOutPoolCount(
+			    avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool) <= 0)
+			return ret;
+		avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame =
+			(struct AvCoreFrameItem *)avPlayerOutPoolPeek(
+				avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool);
+		if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame == NULL)
+			return 0;
+		avPlayerClockMarkPause(
+			core->m_avClock, 0,
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts);
+		outFrame->pData = avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_buffer;
+		outFrame->timeStamp = (uint64_t)avPlayerScaleTime(
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts, 90, 0);
+		outFrame->details.video.width =
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_width;
+		outFrame->details.video.height =
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_sizeOrHeight;
+		return (avCoreGetTrack(core, (uint32_t)firstIdx)->m_enabled == 1) ? 1 : 0;
+	case 1:
+		return ret;
+	case 4:
+		if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame == NULL &&
+		    avPlayerOutPoolCount(
+			    avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool) > 1) {
+			avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame =
+				(struct AvCoreFrameItem *)avPlayerOutPoolPeek(
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_outputPool);
+			if (avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame != NULL)
+				avPlayerClockMarkPause(
+					core->m_avClock, 0,
+					avCoreGetTrack(core, (uint32_t)firstIdx)->m_curFrame->m_pts);
+		}
+		return ret;
+	default:
+		avPlayerLogError(core->m_dbgLevel, "GetVideoData", 1001,
+				 "SCE_AVBASECLOCK_default ");
+		return ret;
+	}
+}
+
 /* 0x810b9d36 */
 int avPlayerCoreIsActive(void *corePtr)
 {
@@ -1224,7 +1500,7 @@ int avPlayerCoreEnableStream(void *corePtr, uint32_t streamIdx)
 	avPlayerStateMachineSet(&core->m_stateMachine, 14);
 	struct AvTrackNode *track =
 		(struct AvTrackNode *)avPlayerHeapCalloc(1, sizeof(*track));
-	track->m_codecWork = NULL;
+	track->m_curFrame = NULL;
 	track->m_desc = avCoreGetStreamDesc(core, streamIdx);
 	int meta = avPlayerDemuxGetStreamMeta(core->m_demux, streamIdx);
 	int ret = avPlayerCoreInitTrack(core, track, meta);
