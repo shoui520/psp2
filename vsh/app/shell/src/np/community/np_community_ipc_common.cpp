@@ -137,7 +137,7 @@ int npCommunityFindEntry(void **outEntry, SceInt32 key, int listKind,
 }
 
 /* 0x81323D3C */
-int npCommunityReleaseClient(NpCommunityClientContext *client)
+__attribute__((noinline)) int npCommunityReleaseClient(NpCommunityClientContext *client)
 {
 	int shouldDestroy = 0;
 	int stat = sceKernelLockLwMutex(&s_ipcServerMutex, 1, NULL);
@@ -327,7 +327,7 @@ int npCommunityCreateClientSession(int serviceKind, SceUID processId,
 }
 
 /* 0x813240BC */
-int npCommunityEnqueueWork(SceInt32 opCode, NpCommunityClientContext *clientCtx,
+__attribute__((noinline)) int npCommunityEnqueueWork(SceInt32 opCode, NpCommunityClientContext *clientCtx,
 			   SceInt32 requestId, const NpCommunityWorkPayloads *payloads)
 {
 	NpCommunityWorkPayloads copied;

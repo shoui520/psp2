@@ -237,17 +237,40 @@ int NpImpsCacheCoreImpl::Term()
 	if (s_cacheCore == NULL)
 		return NP_IMPS_SVC_ERROR_NOT_INITIALIZED;
 
-	NpImpsCacheCoreImpl *core = s_cacheCore;
-	core->Cancel();
-	core->m_waitMutex.Lock();
-	core->m_waitCond.Notify();
-	core->m_waitMutex.Unlock();
-	core->Join();
+	if (!s_cacheCore->IsCanceled()) {
+		s_cacheCore->Cancel();
+		s_cacheCore->m_waitCond.Notify();
+	}
+	s_cacheCore->Join();
 
-	core->~NpImpsCacheCoreImpl();
-	npImpsCacheFree(core);
-	s_cacheCore = NULL;
+	int ret = npImpsCoreUnregisterCallbacks(s_cacheCore->m_impsCoreCallbackId);
+	if (ret >= 0)
+		ret = 0;
+	if (ret < 0)
+		return ret;
+
+	ret = SceShell_B4D888D5(s_cacheCore->m_accountCallbackId);
+	if (ret < 0)
+		return ret;
+
+	paf::memory::HeapAllocator *heap = NULL;
+	if (s_cacheCore->m_heap != NULL)
+		heap = s_cacheCore->m_heap;
+
+	s_cacheCore->m_eventQueue->~NpImpsCacheEventQueue();
+	if (heap != NULL)
+		heap->sce_paf_free(s_cacheCore->m_eventQueue);
+	else
+		sce_paf_free(s_cacheCore->m_eventQueue);
+	s_cacheCore->m_eventQueue = NULL;
+
+	s_cacheCore->~NpImpsCacheCoreImpl();
+	if (heap != NULL)
+		heap->sce_paf_free(s_cacheCore);
+	else
+		sce_paf_free(s_cacheCore);
 	npImpsCacheHeapClear();
+	s_cacheCore = NULL;
 	return 0;
 }
 

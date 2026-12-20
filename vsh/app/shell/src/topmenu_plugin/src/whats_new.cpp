@@ -55,8 +55,7 @@ static void onWhatsNewBannerClicked(int32_t eventType, paf::ui::Handler *self,
 static void onWhatsNewHideAnimFinished(paf::Timer *timer, paf::ui::AnimListener *listener,
 				       void *targetWidget, void *userData, void *extraData);
 static void onNsxDataUpdated(void *userData);
-static int enqueueGetNsxObjJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
-			       bool detached);
+static paf::common::SharedPtr<paf::job::JobItem> enqueueGetNsxObjJob(bool detached);
 
 /* Single promotional banner slot (28 bytes) */
 struct TopmenuWhatsNewBanner {
@@ -145,12 +144,11 @@ TopmenuWhatsNewMgr *g_topmenuWhatsNewMgr;
 namespace {
 
 /* 0x81282C3C */
-static int enqueueGetNsxObjJob(paf::common::SharedPtr<paf::job::JobItem> *outJob,
-			       bool detached)
+static paf::common::SharedPtr<paf::job::JobItem> enqueueGetNsxObjJob(bool detached)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new GetNsxObjJob(detached));
-	*outJob = job;
-	return paf::job::JobQueue::default_queue->Enqueue(job);
+	paf::job::JobQueue::default_queue->Enqueue(job);
+	return job;
 }
 
 /* 0x81282D18 */
@@ -232,17 +230,14 @@ static void onNsxDataUpdated(void *userData)
 {
 	(void)userData;
 	if (g_topmenuWhatsNewMgr != NULL && g_topmenuWhatsNewMgr->m_activeJob.get() == NULL) {
-		paf::common::SharedPtr<paf::job::JobItem> job;
-		enqueueGetNsxObjJob(&job, false);
-		g_topmenuWhatsNewMgr->m_activeJob = job;
+		g_topmenuWhatsNewMgr->m_activeJob = enqueueGetNsxObjJob(false);
 	}
 }
 
 /* 0x81283FCC */
 static void triggerDetachedNsxRefresh(void)
 {
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	enqueueGetNsxObjJob(&job, true);
+	enqueueGetNsxObjJob(true);
 }
 
 static bool isMaterialEligible(const NsxMaterialItem *material, paf::rtc::Tick nowTick,
@@ -431,9 +426,7 @@ TopmenuWhatsNewMgr::TopmenuWhatsNewMgr()
 
 	m_accessor.Init(onNsxDataUpdated, NULL);
 
-	paf::common::SharedPtr<paf::job::JobItem> job;
-	enqueueGetNsxObjJob(&job, false);
-	m_activeJob = job;
+	m_activeJob = enqueueGetNsxObjJob(false);
 
 	int showOperatorInfo = 0;
 	if (sceRegMgrGetKeyInt("/CONFIG/TEL", "show_operator_info", &showOperatorInfo) == 0 &&
@@ -576,9 +569,7 @@ void TopmenuWhatsNewMgr::CheckRefresh()
 
 	paf::rtc::Tick nowTick = 0;
 	if (SceLsdb_D8DF91EE(&nowTick) == 0 && m_nextRefreshTick < nowTick) {
-		paf::common::SharedPtr<paf::job::JobItem> job;
-		enqueueGetNsxObjJob(&job, false);
-		m_activeJob = job;
+		m_activeJob = enqueueGetNsxObjJob(false);
 	}
 }
 

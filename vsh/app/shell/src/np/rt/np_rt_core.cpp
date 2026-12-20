@@ -2083,7 +2083,7 @@ static void sessionAbort(NpRtSession *session)
 	npRtUnlockLwMutex(&session->mutex, lockState);
 }
 
-static void sessionDestroyFinal(NpRtSession *session)
+static inline __attribute__((always_inline)) void sessionDestroyFinal(NpRtSession *session)
 {
 	sessionAbort(session);
 	sessionWaitMainThread(session);
@@ -2095,7 +2095,7 @@ static void sessionDestroyFinal(NpRtSession *session)
 	npRtHeapFree(session, NULL);
 }
 
-static void unlinkSessionLocked(NpRtSession *session)
+static inline __attribute__((always_inline)) void unlinkSessionLocked(NpRtSession *session)
 {
 	if ((session->sessionFlags & NP_RT_SFLAG_LINKED) == 0)
 		return;

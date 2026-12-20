@@ -895,7 +895,7 @@ static int httpClientFetchStatus(NpPollingHttpClient *client, NpPollingStatusCon
  * UDP TLV Codec & Packet Framing (0x8130DD7E..0x8130E327, 0x8130EB94..0x8130EEAB)
  * -------------------------------------------------------------------------- */
 /* 0x8130EB94 */
-static int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
+static inline int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
 			  SceUInt16 typeId, SceUInt16 valueLen)
 {
 	if (dstCap < static_cast<SceUInt32>(valueLen) + 4u)

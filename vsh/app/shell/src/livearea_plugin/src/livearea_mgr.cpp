@@ -282,7 +282,7 @@ void liveareaMgrClearPendingLaunch(void)
 }
 
 /* 0x8119ACFC */
-bool liveareaMgrIsPendingLaunch(const char *titleId)
+__attribute__((noinline)) bool liveareaMgrIsPendingLaunch(const char *titleId)
 {
 	if (g_liveareaMgr->m_pendingLaunchTitle.empty())
 		return false;
@@ -436,7 +436,7 @@ static void liveareaIfOnActivePageChanged(int pageKey)
 			page->m_inner.ClearGateInitFlag();
 			if (liveareaMgrIsPendingLaunch(page->m_titleId.c_str()))
 				page->m_pendingScroll = true;
-			mgr->m_pendingLaunchTitle.clear();
+			g_liveareaMgr->m_pendingLaunchTitle.clear();
 		}
 		mgr->m_currentAppId = pageKey;
 	}
