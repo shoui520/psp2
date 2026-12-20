@@ -21,7 +21,22 @@ struct WpCharaAlphaParam;
 struct WpCharaUvOffsetParam;
 class WpCamera;
 
+unsigned int *wpCharaInitObjectStateBlock(unsigned int *block);
+int wpCharaResetMotCtrl(void *object);
+int wpCharaResetMotCtrlAlt(void *object);
+
 struct CharaAnimPlayer {
+	CharaAnimPlayer()
+		: m_channel(0)
+		, m_source(0)
+		, m_time(0.0f)
+		, m_prevTime(0.0f)
+		, m_step(1.0f / 60.0f)
+		, m_repeatCount(0)
+		, m_finished(0)
+	{
+	}
+
 	void *m_channel;
 	void *m_source;
 	float m_time;
@@ -62,6 +77,11 @@ struct CharaMotStateBlock {
 };
 
 struct CharaMotionController {
+	CharaMotionController()
+	{
+		wpCharaResetMotCtrl(this);
+	}
+
 	CharaMotStateBlock m_state;
 	void *m_buffer;
 	unsigned int m_bufferSize;
@@ -109,6 +129,11 @@ int wpSndxMtSeed(WpSndxMtState *state, unsigned int seed);
 unsigned int wpSndxMtGenerate(WpSndxMtState *state);
 
 struct CharaSubObject : public CharaMotionController {
+	CharaSubObject()
+	{
+		wpCharaResetMotCtrlAlt(this);
+	}
+
 	CharaAnimPlayer m_players[24];
 };
 
@@ -118,6 +143,24 @@ struct CharaSubObject : public CharaMotionController {
  * tail padding after m_pTransparency (CGlobeModel::m_type at +0xB44). */
 class __attribute__((aligned(8))) CharaObject {
 public:
+	CharaObject()
+		: m_heapId(0)
+		, m_pUvOffset(0)
+		, m_pTransparency(0)
+	{
+		wpVec4Init(&m_position);
+		wpVec4Init(reinterpret_cast<WpVec4 *>(m_quaternion));
+		wpMat4Identity(reinterpret_cast<WpMat4 *>(m_localMatrix));
+		wpVec4Init(reinterpret_cast<WpVec4 *>(&m_scaleX));
+		wpCharaInitObjectStateBlock(reinterpret_cast<unsigned int *>(&m_geometry));
+		WpVec4 *ctrlVecs = reinterpret_cast<WpVec4 *>(m_controllerState + 16);
+		for (int i = 0; i < 2; i++) {
+			wpVec4Init(&ctrlVecs[i * 3 + 0]);
+			wpVec4Init(&ctrlVecs[i * 3 + 1]);
+			wpVec4Init(&ctrlVecs[i * 3 + 2]);
+		}
+	}
+
 	int allocateHeapHandle(const char *name, unsigned int *params, int mode);
 	int setHeapHandle(int id);
 	int getHeapId();

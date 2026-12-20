@@ -141,6 +141,33 @@ void wpCharaSetupResourceDir(const char *name)
 				       &graphicsPath, resourceFile);
 }
 
+void wpCharaUnregisterResourceArchive(std::vector<WpResourceLookup *> *lookups,
+				      const std::string &name)
+{
+	std::vector<WpResourceLookup *>::iterator it = lookups->begin();
+	while (it != lookups->end()) {
+		if ((*it)->m_name == name) {
+			WpResourceLookup *entry = *it;
+			if (entry != NULL) {
+				delete entry->m_file;
+				entry->m_file = NULL;
+				delete entry;
+			}
+			it = lookups->erase(it);
+		} else {
+			++it;
+		}
+	}
+}
+
+void wpCharaReleaseResourceDir(const char *name)
+{
+	if (g_charaResourceLookups == NULL)
+		return;
+	std::string archiveName(name);
+	wpCharaUnregisterResourceArchive(g_charaResourceLookups, archiveName);
+}
+
 __attribute__((noinline)) void wpCharaSetupResourceRoots(const char *arg)
 {
 	SceIoStat stat;

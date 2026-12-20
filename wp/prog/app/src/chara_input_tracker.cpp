@@ -199,3 +199,20 @@ const int *wpCharaInitSavedataState(CharaInputState *state, unsigned char direct
 	}
 	return offsets;
 }
+
+int wpCharaInputCheckAllCleared(const CharaInputState *state)
+{
+	int result = 1;
+	if (state->m_timers.m_minTimeD == 0)
+		result = 0;
+	if (state->m_timers.m_minTimeG == 0 && state->m_timers.m_minTimeE == 0 &&
+	    state->m_timers.m_minTimeH == 0 && state->m_timers.m_minTimeF == 0)
+		result = 0;
+	if (state->m_timers.m_maxTimeI == 0)
+		result = 0;
+	if (state->m_cycleCounter == 0)
+		result = 0;
+	if (state->m_counter == 0)
+		return 0;
+	return result;
+}

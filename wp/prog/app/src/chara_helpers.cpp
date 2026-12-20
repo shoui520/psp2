@@ -1700,15 +1700,43 @@ __attribute__((noinline)) int wpCharaOpeningReset(CharaOpeningState *state)
 	return 1;
 }
 
-int wpCharaOpeningTryReset(CharaOpeningHolder *holder)
-{
-	if (holder->m_active != 0)
-		wpCharaOpeningReset(holder->m_opening);
-	return 0;
-}
-
 void wpCharaRenderIfReady(CharaRenderSlot *slot)
 {
 	if (slot->m_ready != 0 && slot->m_visible != 0)
 		slot->m_object.render(0);
+}
+
+void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode)
+{
+	float32x4_t one = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float32x4_t zero = { 0.0f, 0.0f, 0.0f, 1.0f };
+	float32x4_t up = { 0.0f, 1.0f, 0.0f, 0.0f };
+	if (mode == 0 || mode == 1) {
+		WpMat4 view;
+		wpMat4Identity(&view);
+		const WpMat4 *viewPtr =
+			reinterpret_cast<const WpMat4 *>(camera->getViewMatrixPtr());
+		view = *viewPtr;
+		static WpLightSource s_sharedLightSource;
+		float32x4_t dir = (mode == 0)
+			? (float32x4_t){ 0.0f, -0.7f, -0.5f, 0.0f }
+			: (float32x4_t){ 0.0f, 0.7f, 0.5f, 0.0f };
+		float32x4_t pos = (mode == 0)
+			? (float32x4_t){ 0.0f, 10000.0f, 0.0f, 0.0f }
+			: (float32x4_t){ -5777.0f, 5777.0f, 5777.0f, 0.0f };
+		s_sharedLightSource.setPrimary(dir, one);
+		s_sharedLightSource.setSecondary(up, zero, zero);
+		s_sharedLightSource.setPosition(pos, one, 500.0f, 700.0f);
+		for (int c = 0; c < 4; c++) {
+			float32x4_t col = {
+				view.m[c * 4 + 0],
+				view.m[c * 4 + 1],
+				view.m[c * 4 + 2],
+				view.m[c * 4 + 3]
+			};
+			s_sharedLightSource.m_matrix[c] = col;
+		}
+		WpLightDesc desc(s_sharedLightSource, cmd);
+		desc.emit(cmd);
+	}
 }

@@ -62,3 +62,41 @@ void wpCharaStopNarrationSound()
 	g_charaCurrentSoundId = -1;
 	g_charaSoundEvent = 0xffffffffu;
 }
+
+int wpCharaStopNarration()
+{
+	if (g_charaCurrentSoundId < 0 ||
+	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) == 0)
+		return 0;
+	g_charaSndSysStorage.stopSound(g_charaCurrentSoundId);
+	g_charaSoundEvent = 0xffffffffu;
+	g_charaCurrentSoundId = -1;
+	g_charaSoundRestoreFlag = 1;
+	return 1;
+}
+
+int wpCharaPlayNarrationForce(int id)
+{
+	if (g_charaCurrentSoundId >= 0 &&
+	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) != 0)
+		wpCharaStopNarration();
+	g_charaSoundEvent = static_cast<unsigned int>(id);
+	int handle = g_charaSndSysStorage.play(id, 2);
+	g_charaCurrentSoundId = handle;
+	g_charaSoundRestoreFlag = 0;
+	return handle;
+}
+
+int wpCharaPlayNarration(int id, unsigned char loop)
+{
+	if (g_charaInputStateStorage.m_stateBytes[id + 1] != 0)
+		return 0;
+	if (g_charaCurrentSoundId >= 0 &&
+	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) != 0)
+		wpCharaStopNarration();
+	g_charaSoundEvent = static_cast<unsigned int>(id);
+	int handle = g_charaSndSysStorage.play(id, 2);
+	g_charaCurrentSoundId = handle;
+	g_charaSoundRestoreFlag = (loop == 0) ? 1 : 0;
+	return handle;
+}

@@ -32,6 +32,7 @@ public:
 	float getScreenWidth() const { return m_screenWidth; }
 	float getScreenHeight() const { return m_screenHeight; }
 	float getOrthoScale() const { return m_orthoScale; }
+	float getFovScale() const { return m_fovScale; }
 
 private:
 	void buildViewMatrix(WpMat4 *out, float eyeX, float eyeY, float eyeZ,
