@@ -5405,7 +5405,7 @@ struct WpGuiNodeBase3 : public WpGuiNodeBase2 {
 	uint32_t m_base3Field; /* 0x324 */
 
 	__attribute__((noinline)) WpGuiNodeBase3();
-	virtual ~WpGuiNodeBase3() {}
+	virtual ~WpGuiNodeBase3();
 
 	virtual void queueDraw(const void *camCtx) = 0;
 	virtual void draw(void *renderCtx, const void *camCtx) = 0;
@@ -5669,6 +5669,11 @@ __attribute__((noinline))
 WpGuiNodeBase3::WpGuiNodeBase3()
 	: WpGuiNodeBase2()
 	, m_base3Field(0u)
+{
+}
+
+/* 0x811c1940 / 0x811c1978 / 0x811331ba */
+WpGuiNodeBase3::~WpGuiNodeBase3()
 {
 }
 

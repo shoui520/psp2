@@ -621,26 +621,8 @@ void wpGuiHeapDestroy(WpGuiHeap *heap)
 	}
 }
 
-struct WpGuiBpmLoader : public WpGuiSoundFileLoaderBase {
-	virtual ~WpGuiBpmLoader() {}
-	virtual void *loadFile(const char *path, int *outSize);
-	virtual void releaseFile(void *ptr);
-};
-
 extern void *wpBpmFindResource(const char *path, int *outSize);
 extern void wpBpmReleaseResource(void *ptr);
-
-void *WpGuiBpmLoader::loadFile(const char *path, int *outSize)
-{
-	return wpBpmFindResource(path, outSize);
-}
-
-void WpGuiBpmLoader::releaseFile(void *ptr)
-{
-	wpBpmReleaseResource(ptr);
-}
-
-static WpGuiBpmLoader g_guiBpmLoader;
 
 struct WpGuiClearableState {
 	SceCtrlData m_history[8];

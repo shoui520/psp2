@@ -67,7 +67,7 @@ string(REPLACE "template<typename _Tp> template<typename T2> inline void Scalar_
 	"#ifdef WP_NOINLINE_SCALAR_CONVERT\ntemplate<typename _Tp> template<typename T2> __attribute__((noinline)) void Scalar_<_Tp>::convertTo(T2* buf, int cn, int unroll_to) const\n#else\ntemplate<typename _Tp> template<typename T2> inline void Scalar_<_Tp>::convertTo(T2* buf, int cn, int unroll_to) const\n#endif"
 	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
 string(REPLACE "template<typename _Tp> inline Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)"
-	"#ifdef WP_NOINLINE_SEQ_CTOR\ntemplate<typename _Tp> inline __attribute__((noinline)) Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#else\ntemplate<typename _Tp> inline Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#endif"
+	"#ifdef WP_NOINLINE_SEQ_CTOR\ntemplate<typename _Tp> __attribute__((noinline)) Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#else\ntemplate<typename _Tp> inline Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#endif"
 	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxoperations.hpp" "${_WP_CXOPERATIONS_HPP}")
 
@@ -277,8 +277,11 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_bpm_stream.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_panel.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_widgets.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_bpm_loader.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_font_pool.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio_bank.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio_crc.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_gui_material.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/graphics/src/wp_gui_pk_alloc.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_canvas.cpp
@@ -396,7 +399,7 @@ set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp PROPERTI
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxflann.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxflann.cpp\"")
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann.cpp PROPERTIES
-	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/flann.cpp\"")
+	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/flann.cpp\";WP_FLANN_NO_THROW=1")
 set_source_files_properties(${WP_OPENCV_DIR}/3rdparty/flann/algorithms/dist.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/3rdparty/flann/algorithms/dist.cpp\"")
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/flann_index_testing.cpp PROPERTIES

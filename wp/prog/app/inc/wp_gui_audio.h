@@ -85,12 +85,67 @@ struct WpGuiSoundEngine {
 	virtual int getToneInfos(int bankId, WpGuiSoundToneInfo *out, int maxCount) = 0;
 };
 
+struct WpGuiSoundBankEntry {
+	WpGuiSoundEngine *m_engine;
+	char m_path[256];
+	uint32_t m_padPath;
+	int m_resourceHandle;
+	int m_bankId;
+	int m_refCount;
+	int m_toneCount;
+	uint32_t m_hashLow;
+	uint32_t m_hashHigh;
+	uint8_t m_ownsMemory;
+	uint8_t m_tailAlign[3];
+};
+
+struct WpGuiSoundSlot {
+	WpGuiSoundEngine *m_engine;
+	int m_instanceHandle;
+	int m_voiceId;
+	int m_kind;
+	uint32_t m_bankHashLow;
+	uint32_t m_bankHashHigh;
+	uint64_t m_nameKey;
+	uint32_t m_state;
+	uint8_t m_active;
+	uint8_t m_stateAlign[3];
+	float m_volume;
+	uint32_t m_posAlign;
+	float m_pos[4];
+	int m_streamArg;
+	int m_extraA;
+	int m_extraB;
+	int m_extraC;
+	WpGuiSoundSlot *m_prev;
+	WpGuiSoundSlot *m_next;
+};
+
+struct WpGuiSoundSlotList {
+	WpGuiSoundSlot *m_head;
+	WpGuiSoundSlot *m_tail;
+	int m_count;
+};
+
+extern WpGuiAudioAllocFn g_guiAudioAllocFn;
+extern WpGuiAudioFreeFn g_guiAudioFreeFn;
 extern WpGuiSoundFileLoaderBase *g_guiSoundFileLoader;
 extern WpGuiSoundEngine *g_guiAudioEngine;
 extern int g_guiBgmHandle;
 extern uint8_t g_sndBgmInGame2[];
 extern uint8_t g_sndTapIcon[];
 extern uint8_t g_sndTickle[];
+
+uint32_t wpGuiSoundAdler32(uint32_t adler, const unsigned char *buf, int len);
+void wpGuiSoundBankInit(WpGuiSoundBankEntry *entry, const char *path, int resHandle,
+                        int unusedA, uint32_t hashLow, uint32_t hashHigh, int toneCount, uint8_t ownsMem);
+void wpGuiSoundBankRelease(WpGuiSoundBankEntry *entry);
+int wpGuiSoundSlotInitVoice(WpGuiSoundSlot *slot, int instanceHandle,
+                            uint64_t hashPair, uint64_t nameKey, const float *pos, float volume);
+int wpGuiSoundSlotInitStream(WpGuiSoundSlot *slot, int instanceHandle, uint64_t hashPair,
+                             int streamArg, int extraA, int extraB, int extraC);
+void wpGuiSoundListPushBack(WpGuiSoundSlotList *list, WpGuiSoundSlot *slot);
+void wpGuiSoundListRemove(WpGuiSoundSlotList *list, WpGuiSoundSlot *slot);
 
 void *wpGuiAudioAlloc(size_t size);
 void wpGuiAudioFree(void *ptr);
