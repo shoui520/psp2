@@ -167,6 +167,10 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_file_stream.cpp
 	src/musiccore_plugin/src/musiccore_wav_parser.cpp
 	src/musiccore_plugin/src/musiccore_at9_parser.cpp
+	src/musiccore_plugin/src/musiccore_pipeline.cpp
+	src/musiccore_plugin/src/musiccore_aif.cpp
+	src/musiccore_plugin/src/musiccore_decoder_mgr.cpp
+	src/musiccore_plugin/src/musiccore_wav_factory.cpp
 	src/musiccore_plugin/src/musiccore_state_mgr.cpp
 	src/musiccore_plugin/src/musiccore_state_machine.cpp
 	src/musiccore_plugin/src/musiccore_states.cpp

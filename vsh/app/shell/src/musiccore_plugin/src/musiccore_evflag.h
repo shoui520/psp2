@@ -16,6 +16,7 @@ public:
 
 	int WaitWithLock(MusicCoreSema *lock, unsigned int pattern, SceUInt *timeout);
 	int Set(unsigned int pattern);
+	bool IsValid() const { return m_evid >= 0; }
 
 private:
 	SceUID m_evid;	/* +0x04 */

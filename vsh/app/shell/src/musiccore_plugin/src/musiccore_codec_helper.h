@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "musiccore_sema.h"
 #include "musiccore_evflag.h"
+#include "musiccore_pipeline.h"
 
 struct MusicCoreParserTrackInfo;
 class MusicCorePlaylistBase;
@@ -26,26 +27,45 @@ public:
 
 class MusicCoreCodecListenerBase;
 
-struct MusicCoreDecoderBase {
-	void *vtable;				/* +0x00 */
-	void *m_stream;				/* +0x04 */
-	void *m_parserCache;			/* +0x08 */
-	void *m_codecObj;			/* +0x0C */
-	void *m_ringBuf;			/* +0x10 */
-	void *m_extraObj;			/* +0x14 */
-	void *m_unused;				/* +0x18 */
-	MusicCoreCodecListenerBase *m_listener;	/* +0x1C */
-	uint8_t m_pad[8];			/* +0x20..+0x27 */
-	MusicCoreSema m_sema;			/* +0x28..+0x2F */
-	MusicCoreEventFlag m_evf;		/* +0x30..+0x37 */
-	int m_state;				/* +0x38 */
-	int m_cmd;				/* +0x3C */
-	MusicCoreParserBase *m_cmdParser;	/* +0x40 */
-	uint32_t m_cmdStartMs;			/* +0x44 */
-	uint32_t m_cmdEndMs;			/* +0x48 */
-	int m_cmdSpeed;				/* +0x4C */
-	int m_cmdSeekSpeed;			/* +0x50 */
-	int m_cmdPauseParam;			/* +0x54 */
+struct MusicCoreDecoderEvent {
+	int type;			/* +0x00 */
+	int err;			/* +0x04 */
+	uint16_t source;		/* +0x08 */
+	uint16_t flags;			/* +0x0A */
+};
+
+struct MusicCoreDecoderEventQueue {
+	MusicCoreDecoderEvent *m_buf;	/* +0x00 */
+	int m_capacity;			/* +0x04 */
+	int m_readIdx;			/* +0x08 */
+	int m_writeIdx;			/* +0x0C */
+
+	int Push(MusicCoreDecoderEvent ev);
+	int Pop(MusicCoreDecoderEvent *outEv);
+};
+
+/* vtable 0x81533A34 + -4 (0x81533A4C), size 0x140 */
+struct MusicCoreDecoderBase : public MusicCoreEventListener,
+			      public MusicCorePosListener {
+	MusicCoreDecoderBase(MusicCoreParserThreadBase *parserThread,
+			     MusicCorePipeBase *parserPipe,
+			     MusicCoreDecoderThreadBase *decoderThread,
+			     MusicCoreAIF *aif);
+	virtual ~MusicCoreDecoderBase();
+	virtual void OnThreadEvent(int event, void *sender, int err);
+	virtual void OnPositionUpdate(int posMs);
+
+	bool IsValid();
+	void HandleCmdDraining(int cmd);
+	void HandleCmdPlaying(int cmd);
+	void HandleCmdIdle(int cmd);
+	void HandleEvErrorStopping(MusicCoreDecoderEvent ev);
+	void HandleEvSeeking(MusicCoreDecoderEvent ev);
+	void HandleEvStarting(MusicCoreDecoderEvent ev);
+	void HandleEvStopping(MusicCoreDecoderEvent ev);
+	void HandleEvPlaying(MusicCoreDecoderEvent ev);
+	void ThreadMain();
+	static int ThreadEntry(uint32_t args, void *argp);
 
 	__attribute__((noinline)) void SetListener(MusicCoreCodecListenerBase *listener);
 	__attribute__((noinline)) int PostStart(MusicCoreParserBase *parser,
@@ -54,19 +74,33 @@ struct MusicCoreDecoderBase {
 	__attribute__((noinline)) int PostSeek(int speed);
 	__attribute__((noinline)) int PostPause(int param);
 	__attribute__((noinline)) int PostGetPos();
-};
 
-class MusicCoreParserThreadBase {
-public:
-	virtual ~MusicCoreParserThreadBase() {}
-	virtual int StartStream() = 0;
-	virtual int StopStream() = 0;
-	virtual int CheckCachedSource() = 0;
-	virtual int ProcessLoop() = 0;
-	virtual int OpenParser() = 0;
-	virtual int CloseParser() = 0;
-	virtual int ParseFrames() = 0;
-	virtual int LookupCachedParser(const char *path, MusicCoreParserBase **outParser) = 0; /* slot 9 (+0x24) */
+	void *m_parserCache;			/* +0x08 */
+	void *m_codecObj;			/* +0x0C */
+	void *m_ringBuf;			/* +0x10 */
+	void *m_extraObj;			/* +0x14 */
+	void *m_unused;				/* +0x18 */
+	MusicCoreCodecListenerBase *m_listener;	/* +0x1C */
+	int m_mgrState;				/* +0x20 */
+	SceUID m_threadId;			/* +0x24 */
+	MusicCoreSema m_sema;			/* +0x28..+0x2F */
+	MusicCoreEventFlag m_evf;		/* +0x30..+0x37 */
+	uint16_t m_stageFlags;			/* +0x38 */
+	int m_cmd;				/* +0x3C */
+	MusicCoreParserBase *m_cmdParser;	/* +0x40 */
+	uint32_t m_cmdStartMs;			/* +0x44 */
+	uint32_t m_cmdEndMs;			/* +0x48 */
+	int m_cmdSpeed;				/* +0x4C */
+	int m_cmdSeekSpeed;			/* +0x50 */
+	int m_cmdPauseParam;			/* +0x54 */
+	uint16_t m_unusedFlag;			/* +0x58 */
+	MusicCoreDecoderEvent m_eventBuf[16];	/* +0x5C..+0x11B */
+	MusicCoreDecoderEventQueue m_eventQueue;/* +0x11C..+0x12B */
+	int m_pendingErr;			/* +0x12C */
+	int m_fallbackPos;			/* +0x130 */
+	int m_durationMs;			/* +0x134 */
+	MusicCoreDecoderBase **m_threadArg;	/* +0x138 */
+	uint8_t m_useThreadMgr;			/* +0x13C */
 };
 
 class MusicCoreCodecListenerBase {
