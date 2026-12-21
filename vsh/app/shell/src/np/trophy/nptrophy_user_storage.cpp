@@ -230,8 +230,8 @@ int TrophyUserStorage::ReadTitleRecord(TrophyHandle *handle, TrophyTitleRecord *
 		return 0;
 	}
 
-	outRecord->transJournal.Clear();
-	sceClibMemset(&outRecord->transCounts, 0, sizeof(outRecord->transCounts));
+	outRecord->transJournal.Reset();
+	outRecord->transCounts.Clear();
 	return 0;
 }
 

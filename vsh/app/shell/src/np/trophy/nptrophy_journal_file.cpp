@@ -67,6 +67,7 @@ __attribute__((noinline)) void TrophyJournalState::Clear()
 	sceClibMemset(this, 0, sizeof(*this));
 }
 
+/* 0x812DB998 */
 __attribute__((noinline)) void TrophyJournalState::Reset()
 {
 	Clear();
@@ -832,9 +833,14 @@ int TrophyUserIndexFile::UpdateSyncSuccessTicks(TrophyHandle *handle,
  * Additional helpers for TrophyRecovery & storage Open/AddTitle/GetTitle
  * ========================================================================= */
 
+/* 0x812DF6A0 */
 void TrophyTitleDataSnapshot::Clear()
 {
-	sceClibMemset(this, 0, sizeof(*this));
+	journal.Clear();
+	confMeta.Clear();
+	sceClibMemset(&summary, 0, sizeof(summary));
+	sceClibMemset(&lastUnlockedTick, 0, sizeof(lastUnlockedTick));
+	sceClibMemset(&progressRevision, 0, sizeof(progressRevision));
 }
 
 __attribute__((noinline)) TrophyConfMeta::TrophyConfMeta()
@@ -851,10 +857,10 @@ void TrophyConfMeta::Clear()
 	sha1.Clear();
 }
 
-void TrophyTransCounts::Clear()
+/* 0x812DB9B2 */
+__attribute__((noinline)) void TrophyTransCounts::Clear()
 {
-	pendingCount = 0;
-	deferredCount = 0;
+	sceClibMemset(this, 0, sizeof(*this));
 }
 
 bool TrophyTitleRecord::HasPendingUpload() const
