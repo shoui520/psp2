@@ -2490,7 +2490,7 @@ int TrophyContextEntry::EnsureTrpConfHandle(TrophyHandle *handle, void *trpSourc
 }
 
 TrophyTrpPoolEntry::TrophyTrpPoolEntry()
-	: m_trpSource(NULL), m_commId(), m_mountPoint(NULL)
+	: m_trpSource(NULL), m_commId()
 {
 }
 

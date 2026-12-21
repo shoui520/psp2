@@ -430,10 +430,15 @@ __attribute__((noinline)) void Session::HandleCmdCancel(const SessionCmd *cmd)
 	}
 }
 
+static inline bool IsDisconnectedState(int state)
+{
+	return state == Session::STATE_ERROR || state == Session::STATE_DISCONNECTED;
+}
+
 void Session::Finalize(int errcode)
 {
 	NP_PUSH_ASSERT("Finalize", kSessionSrcFile, 137, errcode < 0);
-	NP_PUSH_ASSERT("Finalize", kSessionSrcFile, 138, m_state == STATE_ERROR || m_state == STATE_DISCONNECTED);
+	NP_PUSH_ASSERT("Finalize", kSessionSrcFile, 138, IsDisconnectedState(m_state));
 
 	CleanupConnection();
 	while (SceNpCommonPs4_DC7BB7F1(m_cmdQueue) == 0) {

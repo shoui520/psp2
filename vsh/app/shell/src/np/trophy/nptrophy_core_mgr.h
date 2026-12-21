@@ -331,8 +331,8 @@ public:
 	TrophyCommId m_commId;				/* +0x08 */
 	void *m_commSignature;				/* +0x14 */
 	void *m_titleId;				/* +0x18 */
-	TrophyConfHandle *m_confHandle;			/* +0x1C */
-	TrophyConfHandle *m_trpConfHandle;		/* +0x20 */
+	TrophyConfHandle *m_trpConfHandle;		/* +0x1C */
+	TrophyConfHandle *m_confHandle;			/* +0x20 */
 	int m_lang;					/* +0x24 */
 	int m_systemLang;				/* +0x28 */
 	NpTrophyFlagArray m_gradeMasks[4];		/* +0x2C (0x40) */

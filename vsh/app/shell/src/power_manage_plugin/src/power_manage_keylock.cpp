@@ -1152,7 +1152,7 @@ void KeyLockScreen::OnMainThreadTick(void *userData)
 
 void KeyLockScreen::OnEventListLoaded(int result, const paf::vector<LsdbNewEventPtr> *events)
 {
-	if (result >= 0 && g_keyLockScreen != NULL && events != NULL)
+	if (result >= 0 && g_keyLockScreen != NULL)
 		g_keyLockScreen->UpdateEventList(*events);
 }
 

@@ -274,8 +274,7 @@ void PowerMenu::OnCancelPressed(int32_t eventType, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	(void)userData;
-	if (g_powerMenu != NULL)
-		g_powerMenu->Close();
+	g_powerMenu->Close();
 }
 
 void PowerMenu::OnStandbyPressed(int32_t eventType, paf::ui::Handler *handler,
@@ -295,15 +294,13 @@ void PowerMenu::OnPowerOffLayout(int32_t eventType, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	(void)userData;
-	if (g_powerMenu != NULL)
-		g_powerMenu->UpdateLayout();
+	g_powerMenu->UpdateLayout();
 }
 
 void PowerMenu::OnKeyCancel(void *userData)
 {
 	(void)userData;
-	if (g_powerMenu != NULL)
-		g_powerMenu->Close();
+	g_powerMenu->Close();
 }
 
 } /* namespace power_manage */
