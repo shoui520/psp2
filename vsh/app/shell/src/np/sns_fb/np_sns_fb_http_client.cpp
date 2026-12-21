@@ -1455,10 +1455,21 @@ int npSnsFbJsonClientVerify(const SnsFbHttpClientConfig *cfg, const char *sessio
 	return ret;
 }
 
+struct SnsFbXmlBuf {
+	SceSize capacity;
+	SceSize length;
+	void *data;
+	__attribute__((noinline)) SnsFbXmlBuf() : capacity(0x100u), length(0), data(NULL) {}
+};
+
 int npSnsFbParsePermInfoResponse(int connId, int reqId, void *list,
 				 SnsFbRestErrorOut *errOut)
 {
 	(void)connId;
+	SnsFbXmlBuf bufA;
+	SnsFbXmlBuf bufB;
+	(void)bufA;
+	(void)bufB;
 	SnsFbPermInfoHandler handler(errOut);
 	int ret = runXmlResponseParser(reqId, &list, &handler);
 	if (ret >= 0 && handler.inError != 0) {
@@ -1471,6 +1482,8 @@ int npSnsFbParsePermResponse(int connId, int reqId, void *list,
 			     SnsFbRestErrorOut *errOut)
 {
 	(void)connId;
+	SnsFbXmlBuf buf;
+	(void)buf;
 	SnsFbPermHandler handler(errOut);
 	int ret = runXmlResponseParser(reqId, &list, &handler);
 	if (ret >= 0 && handler.inError != 0) {

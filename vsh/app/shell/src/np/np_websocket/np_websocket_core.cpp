@@ -334,7 +334,7 @@ int WsCore::Close()
 	ret = m_states[m_stateIndex]->OnError(this);
 	if (ret < 0)
 		return ret;
-	return m_states[m_stateIndex]->OnReadable();
+	return m_states[m_stateIndex]->OnReadable(m_conn);
 }
 
 /* 0x813FBF42 */
@@ -513,7 +513,7 @@ int WsState::Receive(WsCore *core, int opcode, void *buf, SceSize bufSize, SceSi
 int WsState::OnConnect() { return NP_WS_ERROR_INVALID_STATE; }
 int WsState::OnClose() { return NP_WS_ERROR_INVALID_STATE; }
 int WsState::OnError(WsCore *core) { (void)core; return NP_WS_ERROR_INVALID_STATE; }
-int WsState::OnReadable() { return NP_WS_ERROR_INVALID_STATE; }
+int WsState::OnReadable(NpWebSocketConnection *conn) { (void)conn; return NP_WS_ERROR_INVALID_STATE; }
 int WsState::OnWritable(WsCore *core) { (void)core; return NP_WS_ERROR_INVALID_STATE; }
 
 NpWsLockGuard::NpWsLockGuard(NpWsMutex *mutex) : m_mutex(mutex) { SceNpCommonPs4_A2A8493B(m_mutex); }

@@ -188,7 +188,7 @@ public:
 	virtual int Open(NpWebSocketConnection *conn, int flags, int timeout, int option); /* +0x1C */
 	virtual int OnClose();						/* +0x20 */
 	virtual int OnError(WsCore *core);				/* +0x24 */
-	virtual int OnReadable();					/* +0x28 */
+	virtual int OnReadable(NpWebSocketConnection *conn);		/* +0x28 */
 	virtual int Close();						/* +0x2C */
 	virtual int Send(WsCore *core, WsMessageBase *msg);		/* +0x30 */
 	virtual int SendClose(WsCore *core, WsMessageBase *msg);	/* +0x34 */
@@ -686,6 +686,8 @@ int wsHttpBuildRequest(WsHttpHandshakeData *http, const char *host, const char *
 int wsHttpFinalizeRequest(WsHttpHandshakeData *http, char *dst, SceSize dstSize);
 int wsHttpFindHeaderEnd(WsHttpHandshakeData *http);
 int wsHttpParseStatusCode(WsHttpHandshakeData *http);
+int wsHttpFindResponseHeader(WsHttpHandshakeData *http, const char *name,
+			     const char **outValue, SceSize *outLen);
 int wsHttpVerifyResponse(WsHttpHandshakeData *http);
 int npWsHttpReset(WsHttpHandshake *http);
 int npWsHttpAppendHeader(WsHttpHandshake *http, const char *name, const char *value,
@@ -705,7 +707,9 @@ public:
 	virtual int Term();
 	virtual int GetStateId() const;
 	virtual int OnConnect();
+	virtual int Open(NpWebSocketConnection *conn, int flags, int timeout, int option);
 	virtual int OnClose();
+	virtual int OnReadable(NpWebSocketConnection *conn);
 
 	int ClearFilters();
 

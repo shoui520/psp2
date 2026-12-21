@@ -1311,36 +1311,43 @@ int npWsBuildHandshakePipeline(WsFilterPipelineBase *pipeline, NpWebSocketConnec
 }
 
 /* 0x814025C4 */
-int npWsPipelineCheckUpgrade(void *self, NpWebSocketConnection *conn)
+int WsConcreteState::OnReadable(NpWebSocketConnection *conn)
 {
-	(void)self;
 	NpWebSocketConnection *acquired = NULL;
 	int ret = npWsAcquireConnection(conn, &acquired);
 	if (ret >= 0) {
 		if (acquired->http != NULL)
-			ret = npWsHttpCheckUpgrade(acquired->http);
+			ret = wsHttpParseStatusCode(
+				reinterpret_cast<WsHttpHandshakeData *>(acquired->http));
 		else
 			ret = NP_WS_ERROR_NOT_INITIALIZED;
 	}
-	if (acquired != NULL)
+	if (acquired != NULL) {
 		npWsReleaseConnection(acquired);
+		acquired = NULL;
+	}
 	return ret;
 }
+
 /* 0x81402644 */
-int npWsPipelineReadStatus(void *self, NpWebSocketConnection *conn,
-			   int *outCode, int *outA, int *outB)
+int WsConcreteState::Open(NpWebSocketConnection *conn, int flags, int timeout, int option)
 {
-	(void)self;
 	NpWebSocketConnection *acquired = NULL;
 	int ret = npWsAcquireConnection(conn, &acquired);
 	if (ret >= 0) {
 		if (acquired->http != NULL)
-			ret = npWsHttpReadStatus(acquired->http, outCode, outA, outB);
+			ret = wsHttpFindResponseHeader(
+				reinterpret_cast<WsHttpHandshakeData *>(acquired->http),
+				reinterpret_cast<const char *>(flags),
+				reinterpret_cast<const char **>(timeout),
+				reinterpret_cast<SceSize *>(option));
 		else
 			ret = NP_WS_ERROR_NOT_INITIALIZED;
 	}
-	if (acquired != NULL)
+	if (acquired != NULL) {
 		npWsReleaseConnection(acquired);
+		acquired = NULL;
+	}
 	return ret;
 }
 

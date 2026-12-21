@@ -142,16 +142,16 @@ int npWebSocketSendClose(NpWebSocketConnection *conn)
 {
 	int ret = 0;
 	NpWebSocketConnection *acquired = NULL;
-	WsCloseMessage *frame = NULL;
+	WsPingMessage *frame = NULL;
 
 	ret = npWsAcquireConnection(conn, &acquired);
 	if (ret >= 0) {
 		if (acquired->core != NULL) {
-			WsCloseMessage *created = NULL;
-			void *raw = SceNpCommonPs4_0C922423(sizeof(WsCloseMessage),
+			WsPingMessage *created = NULL;
+			void *raw = SceNpCommonPs4_0C922423(sizeof(WsPingMessage),
 							    &acquired->allocator);
 			if (raw != NULL)
-				created = new (raw) WsCloseMessage(conn);
+				created = new (raw) WsPingMessage(conn);
 			frame = created;
 			if (frame != NULL) {
 				ret = frame->SetData(NULL, 0);
