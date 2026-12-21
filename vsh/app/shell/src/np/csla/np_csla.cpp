@@ -157,38 +157,40 @@ struct CslaTokenJsonOut {
 	SceSize len;
 };
 
+static unsigned int s_nextReqId = 0;		/* 0x815CB340 */
+
 class CslaClient;
 
 class CslaRequest {
 public:
-	CslaRequest(void *alloc)
-		: m_alloc(alloc),
-		  m_httpReq(NULL),
-		  m_busy(0),
-		  m_aborted(0)
-	{
-	}
+	__attribute__((noinline)) CslaRequest(const int *optArg, CslaClient *client);
 	virtual ~CslaRequest() {}
 
-	int GetHandle(void) const { return reinterpret_cast<int>(this); }
-	unsigned char IsBusy(void) const { return m_busy; }
-	void SetBusy(unsigned char busy) { m_busy = busy; }
-	unsigned char IsAborted(void) const { return m_aborted; }
+	int GetHandle(void) const { return m_reqId; }
+	CslaRequest *GetNext(void) const { return m_next; }
+	void SetNext(CslaRequest *next) { m_next = next; }
+	__attribute__((noinline)) unsigned char IsBusy(void) const { return m_busy; }
+	__attribute__((noinline)) void SetBusy(void) { m_busy = 1; }
+	void ClearBusy(void) { m_busy = 0; }
+	__attribute__((noinline)) unsigned char IsAborted(void) const { return m_aborted; }
 	void SetHttpReq(CslaHttpReq *req) { m_httpReq = req; }
 	CslaHttpReq *GetHttpReq(void) const { return m_httpReq; }
 
-	int Abort(void);
+	__attribute__((noinline)) int Abort(void);
 
 private:
-	void *m_alloc;			/* +0x04 */
-	CslaHttpReq *m_httpReq;		/* +0x08 */
-	unsigned char m_busy;		/* +0x0C */
-	unsigned char m_aborted;	/* +0x0D */
+	CslaClient *m_client;		/* +0x04 */
+	int m_reqId;			/* +0x08 */
+	CslaRequest *m_next;		/* +0x0C */
+	unsigned char m_busy;		/* +0x10 */
+	unsigned char m_aborted;	/* +0x11 */
+	CslaHttpReq *m_httpReq;		/* +0x14 */
+	int m_optVal;			/* +0x18 */
 };
 
 class CslaTokenCache {
 public:
-	CslaTokenCache(CslaClient *client)
+	__attribute__((noinline)) CslaTokenCache(CslaClient *client)
 		: m_client(client)
 	{
 		sceClibMemset(m_tokenData, 0, sizeof(m_tokenData));
@@ -197,7 +199,7 @@ public:
 	}
 	virtual ~CslaTokenCache() {}
 
-	void Clear(void)
+	__attribute__((noinline)) void Clear(void)
 	{
 		sceClibMemset(m_tokenData, 0, sizeof(m_tokenData));
 		m_expireTick = 0;
@@ -227,10 +229,77 @@ public:
 	__attribute__((noinline)) void Unlock(void) { SceNpCommonPs4_4A1C1C3C(&m_mutex); }
 	static __attribute__((noinline)) CslaClient *GetInstance(void);
 
+	__attribute__((noinline)) void AddRequest(CslaRequest *req)
+	{
+		SceNpCommonPs4_F5840D6E(&m_mutex);
+		if (m_req != NULL)
+			req->SetNext(m_req);
+		m_req = req;
+		SceNpCommonPs4_4A1C1C3C(&m_mutex);
+	}
+	__attribute__((noinline)) void RemoveRequest(CslaRequest *req)
+	{
+		SceNpCommonPs4_F5840D6E(&m_mutex);
+		CslaRequest *cur = m_req;
+		CslaRequest *prev = NULL;
+		while (cur != NULL) {
+			if (cur == req)
+				break;
+			prev = cur;
+			cur = cur->GetNext();
+		}
+		if (cur != NULL) {
+			if (prev != NULL)
+				prev->SetNext(cur->GetNext());
+			else
+				m_req = cur->GetNext();
+		}
+		SceNpCommonPs4_4A1C1C3C(&m_mutex);
+	}
+	__attribute__((noinline)) CslaRequest *FindRequest(int handle)
+	{
+		SceNpCommonPs4_F5840D6E(&m_mutex);
+		CslaRequest *cur = m_req;
+		while (cur != NULL) {
+			if (cur->GetHandle() == handle)
+				break;
+			cur = cur->GetNext();
+		}
+		SceNpCommonPs4_4A1C1C3C(&m_mutex);
+		return cur;
+	}
+	__attribute__((noinline)) bool HasRequest(int handle)
+	{
+		SceNpCommonPs4_F5840D6E(&m_mutex);
+		CslaRequest *cur = FindRequest(handle);
+		SceNpCommonPs4_4A1C1C3C(&m_mutex);
+		return cur != NULL;
+	}
+
 	CslaTokenCache *m_cache;		/* +0x04 */
 	SceKernelLwMutexWork m_mutex;		/* +0x08 */
 	CslaRequest *m_req;			/* +0x28 */
 };
+
+__attribute__((noinline)) CslaRequest::CslaRequest(const int *optArg, CslaClient *client)
+	: m_client(client)
+{
+	client->Lock();
+	for (;;) {
+		s_nextReqId++;
+		if (s_nextReqId > 0xEFFFFFFFu)
+			s_nextReqId = 1u;
+		if (!client->HasRequest(static_cast<int>(s_nextReqId)))
+			break;
+	}
+	client->Unlock();
+	m_reqId = static_cast<int>(s_nextReqId);
+	m_aborted = 0;
+	m_busy = 0;
+	m_next = NULL;
+	m_httpReq = NULL;
+	m_optVal = (optArg != NULL) ? *optArg : 0;
+}
 
 static unsigned char s_cslaInitialized = 0;	/* 0x81549214 */
 static unsigned char s_httpLayerInit = 0;	/* 0x81549218 */
@@ -246,7 +315,7 @@ __attribute__((noinline)) CslaClient *CslaClient::GetInstance(void)
 static NpCslaAllocator s_allocator;		/* 0x815CBD0C */
 static unsigned char s_sfmtState[0x9C4];	/* 0x815CB348 */
 
-static void *cslaGetAlloc(void)
+static __attribute__((noinline)) void *cslaGetAlloc(void)
 {
 	return &s_allocator;
 }
@@ -328,19 +397,29 @@ static __attribute__((noinline)) int cslaHttpAbortReq(CslaHttpReq *req)
 	return ret;
 }
 
+static __attribute__((noinline)) int cslaHttpAbort(CslaHttpReq *req)
+{
+	if (s_httpLayerInit != 0)
+		return cslaHttpAbortReq(req);
+	return NP_CSLA_ERR_NOT_INIT;
+}
+
 int CslaRequest::Abort(void)
 {
 	int ret = 0;
 	s_client->Lock();
-	if (m_aborted == 0 && (m_httpReq == NULL || (ret = cslaHttpAbortReq(m_httpReq)) >= 0)) {
+	if (m_aborted == 0 && (m_httpReq == NULL || (ret = cslaHttpAbort(m_httpReq)) >= 0)) {
 		m_aborted = 1;
 	}
 	s_client->Unlock();
 	return ret;
 }
 
-static int cslaHttpCreateReq(void *alloc, CslaHttpReq **outReq)
+static __attribute__((noinline)) int cslaHttpCreateReq(void *alloc, CslaHttpReq **outReq)
 {
+	if (outReq == NULL) {
+		return NP_CSLA_ERR_INVALID_ARG;
+	}
 	CslaHttpReq *req = static_cast<CslaHttpReq *>(SceNpCommonPs4_AA980113(alloc, sizeof(CslaHttpReq)));
 	if (req == NULL) {
 		return NP_CSLA_ERR_HTTP_OUT_OF_MEMORY;
@@ -348,16 +427,18 @@ static int cslaHttpCreateReq(void *alloc, CslaHttpReq **outReq)
 	sceClibMemset(req, 0, sizeof(*req));
 	req->self = req;
 	req->alloc = alloc;
-	req->tmplId = s_httpTmplId;
+	req->aborted = 0;
 	*outReq = req;
 	return 0;
 }
 
-static void cslaHttpDestroyReq(CslaHttpReq *req)
+static __attribute__((noinline)) int cslaHttpDestroyReq(CslaHttpReq *req)
 {
-	if (req != NULL) {
-		SceNpCommonPs4_6B428829(req->alloc, req);
+	if (req == NULL || req->self != req) {
+		return NP_CSLA_ERR_HTTP_INVALID_HANDLE;
 	}
+	SceNpCommonPs4_6B428829(req->alloc, req);
+	return 0;
 }
 
 static __attribute__((noinline)) int cslaHttpOpenPost(CslaHttpReq *req, const char *url, SceUInt64 contentLen)
@@ -826,6 +907,13 @@ static __attribute__((noinline)) int cslaHttpRequestToken(CslaHttpReq *req, cons
 	return ret;
 }
 
+static __attribute__((noinline)) int cslaFreePair(void *alloc, void *idB64, void *ivB64)
+{
+	SceNpCommonPs4_6B428829(alloc, idB64);
+	SceNpCommonPs4_6B428829(alloc, ivB64);
+	return 0;
+}
+
 int CslaTokenCache::GetToken(CslaRequest *req, void *outBuf, unsigned char forceRefresh)
 {
 	SceRtcTick nowTick;
@@ -906,12 +994,7 @@ int CslaTokenCache::GetToken(CslaRequest *req, void *outBuf, unsigned char force
 	if (sigB64 != NULL) {
 		SceNpCommonPs4_6B428829(alloc, sigB64);
 	}
-	if (idB64 != NULL) {
-		SceNpCommonPs4_6B428829(alloc, idB64);
-	}
-	if (ivB64 != NULL) {
-		SceNpCommonPs4_6B428829(alloc, ivB64);
-	}
+	cslaFreePair(alloc, idB64, ivB64);
 	if (ticketB64 != NULL) {
 		SceNpCommonPs4_6B428829(alloc, ticketB64);
 	}
@@ -923,6 +1006,16 @@ int CslaTokenCache::GetToken(CslaRequest *req, void *outBuf, unsigned char force
 	}
 	if (tokenBuf != NULL) {
 		SceNpCommonPs4_6B428829(alloc, tokenBuf);
+	}
+	return ret;
+}
+
+static __attribute__((noinline)) int cslaInitRng(void)
+{
+	unsigned int seed = 0;
+	int ret = SceNpCommonPs4_A25DA29A(&seed);
+	if (ret >= 0) {
+		sceSfmt19937InitGenRand(s_sfmtState, seed);
 	}
 	return ret;
 }
@@ -963,9 +1056,7 @@ static __attribute__((noinline)) int cslaCoreInit(const NpCslaAllocator *alloc)
 	if (ret < 0) {
 		return ret;
 	}
-	unsigned int seed = 0;
-	SceNpCommonPs4_A25DA29A(&seed);
-	sceSfmt19937InitGenRand(s_sfmtState, seed);
+	cslaInitRng();
 	ret = cslaClientInit(alloc);
 	if (ret < 0) {
 		cslaHttpTerm();
@@ -976,66 +1067,59 @@ static __attribute__((noinline)) int cslaCoreInit(const NpCslaAllocator *alloc)
 static __attribute__((noinline)) int cslaCoreCreate(int *outHandle)
 {
 	CslaClient *client = CslaClient::GetInstance();
-	client->Lock();
-	void *alloc = (outHandle != NULL && *outHandle != 0)
-		? reinterpret_cast<void *>(*outHandle)
-		: cslaGetAlloc();
-	void *raw = SceNpCommonPs4_0C922423(28, alloc);
-	CslaRequest *req = (raw != NULL) ? new (raw) CslaRequest(alloc) : NULL;
+	void *alloc = cslaGetAlloc();
+	void *raw = SceNpCommonPs4_0C922423(sizeof(CslaRequest), alloc);
+	CslaRequest *req = (raw != NULL) ? new (raw) CslaRequest(outHandle, client) : NULL;
 	int res = NP_CSLA_ERR_OUT_OF_MEMORY;
 	if (req != NULL) {
-		client->m_req = req;
+		client->AddRequest(req);
 		res = req->GetHandle();
 	}
-	client->Unlock();
 	return res;
 }
 
 static __attribute__((noinline)) int cslaCoreDestroy(int handle)
 {
-	int res = 0;
 	CslaClient *client = CslaClient::GetInstance();
-	client->Lock();
-	CslaRequest *req = reinterpret_cast<CslaRequest *>(handle);
-	if (req == client->m_req && req != NULL) {
-		client->m_req = NULL;
-		req->Abort();
-		delete req;
-	} else {
-		res = NP_CSLA_ERR_INVALID_HANDLE;
+	CslaRequest *req = client->FindRequest(handle);
+	if (req == NULL) {
+		return NP_CSLA_ERR_INVALID_HANDLE;
 	}
-	client->Unlock();
-	return res;
+	client->RemoveRequest(req);
+	req->Abort();
+	delete req;
+	return 0;
 }
 
 static __attribute__((noinline)) int cslaCoreAbort(int handle)
 {
 	CslaClient *client = CslaClient::GetInstance();
-	CslaRequest *req = reinterpret_cast<CslaRequest *>(handle);
-	int res = NP_CSLA_ERR_INVALID_HANDLE;
-	if (req != NULL && req == client->m_req) {
-		res = req->Abort();
+	CslaRequest *req = client->FindRequest(handle);
+	if (req == NULL) {
+		return NP_CSLA_ERR_INVALID_HANDLE;
 	}
-	return res;
+	return req->Abort();
 }
 
 static __attribute__((noinline)) int cslaCoreGet(int handle, void *outBuf, unsigned char forceRefresh)
 {
 	CslaClient *client = CslaClient::GetInstance();
-	CslaRequest *req = reinterpret_cast<CslaRequest *>(handle);
-	if (req == NULL || req != client->m_req) {
+	CslaRequest *req = client->FindRequest(handle);
+	if (req == NULL) {
 		return NP_CSLA_ERR_INVALID_HANDLE;
 	}
 	client->Lock();
 	unsigned char busy = req->IsBusy();
 	if (busy == 0) {
-		req->SetBusy(1);
+		req->SetBusy();
 	}
 	client->Unlock();
 	if (busy != 0) {
 		return NP_CSLA_ERR_BUSY;
 	}
-	return client->m_cache->GetToken(req, outBuf, forceRefresh);
+	int ret = client->m_cache->GetToken(req, outBuf, forceRefresh);
+	req->ClearBusy();
+	return ret;
 }
 
 static __attribute__((noinline)) void cslaCoreTerm(void)

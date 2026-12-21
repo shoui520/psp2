@@ -164,14 +164,14 @@ public:
 	inline __attribute__((always_inline)) int RegisterHandler(void *handler);
 	int RunLoop(void) __attribute__((always_inline));
 
-	int PostCmd(const CtlCmd *cmd, const SceUInt32 *allowedMask);
+	__attribute__((noinline)) int PostCmd(const CtlCmd *cmd, const SceUInt32 *allowedMask);
 	void PostReconnect(void);
 	inline __attribute__((always_inline)) void SetImpsOnline(bool online);
 
 private:
 	int EnsureContext(void);
 	inline __attribute__((always_inline)) void DestroyContext(int result, int *outRetrySec);
-	void CompleteUserRequestCmd(const CtlCmd *cmd, int errCode);
+	__attribute__((noinline)) void CompleteUserRequestCmd(const CtlCmd *cmd, int errCode);
 	void Finalize(void);
 	int SetReconnectTimer(bool retryMode, int retrySec);
 	int ConnectSession(bool *outConnected, int *outErr);
@@ -179,8 +179,8 @@ private:
 	int ProcessUserRequestStartPresenceOnline(void **reqRef, bool *outConnect);
 	int StateIdle_ProcessUserRequestSetPresenceOnline(int reqId, CtlState *nextState);
 	int StateRunning_ProcessUserRequestSetPresenceOnline(int reqId, CtlState *nextState);
-	int StateConnecting_ProcessUserRequestSetPresenceOnline(int reqId);
-	int StateEstablished_ProcessUserRequestSetPresenceOnline(int reqId);
+	__attribute__((noinline)) int StateConnecting_ProcessUserRequestSetPresenceOnline(int reqId);
+	__attribute__((noinline)) int StateEstablished_ProcessUserRequestSetPresenceOnline(int reqId);
 
 	int StateInvalid(CtlState *nextState);
 	int StateIdle(CtlState *nextState);
@@ -188,7 +188,7 @@ private:
 	int StateConnecting(CtlState *nextState);
 	int StateEstablished(CtlState *nextState);
 	int StateClosing(CtlState *nextState);
-	int StateError(CtlState *nextState);
+	__attribute__((noinline)) int StateError(CtlState *nextState);
 
 	unsigned char m_mutex[0x0C];   /* +0x14 */
 	int m_state;                   /* +0x20 */
