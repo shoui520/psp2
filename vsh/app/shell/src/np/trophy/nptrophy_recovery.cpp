@@ -4234,9 +4234,9 @@ int TrophyTitleStorage::InstallFromNetwork(TrophyHandle *handle, TrophyConfSourc
 				defaultConf = NULL;
 				uint32_t syncFlags = 0;
 				int platId = -1;
-				ret = m_userStorage->ApplySyncSession(handle, &ticks, syncSession,
-								      &syncFlags, &syncedTrophies,
-								      &platId);
+				ret = m_userStorage->ApplyRegisterAndSync(
+					handle, &ticks, NULL, true, syncSession,
+					&syncFlags, &syncedTrophies, &platId);
 				if (ret >= 0) {
 					TrophyPowerLock powerLock;
 					powerLock.Lock();

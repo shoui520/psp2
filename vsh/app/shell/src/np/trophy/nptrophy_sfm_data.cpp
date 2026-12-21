@@ -58,6 +58,11 @@ TrophyConfData::~TrophyConfData()
 	}
 }
 
+__attribute__((noinline)) bool TrophyConfData::SupportsGroups() const
+{
+	return (m_flags.featureFlags & 1u) != 0;
+}
+
 int TrophyConfData::GetGroupBitset(uint32_t *outMask, uint32_t *outCount) const
 {
 	if ((m_flags.featureFlags & 1u) == 0)

@@ -104,7 +104,7 @@ struct TrophyJournalState {
 	uint32_t flags;
 	uint64_t sequence;
 
-	inline void Clear() { state = 0; flags = 0; sequence = 0; }
+	void Clear();
 	void Reset();
 	bool Equals(const TrophyJournalState &other) const;
 	bool Matches(const TrophyJournalState &other) const;
@@ -118,6 +118,7 @@ struct TrophyConfMeta {
 	uint32_t confVersion;
 	TrophySha1Digest sha1;
 
+	TrophyConfMeta();
 	void Clear();
 	bool Equals(const TrophyConfMeta &other) const;
 };

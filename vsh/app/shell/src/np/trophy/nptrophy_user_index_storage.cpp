@@ -193,9 +193,10 @@ int TrophyUserIndexStorage::CreateFresh(TrophyHandle *handle, const char *path,
 	bool hasTitles = false;
 	int ret = HasAnyInstalledTitleDir(handle, m_userId, &hasTitles);
 	if (ret >= 0) {
+		uint64_t initialSeq = 0;
+		ret = npTrophyGenerateInitialSequence(&initialSeq);
 		SceRtcTick now;
-		now.tick = 0;
-		ret = npTrophyGetCurrentTick(&now);
+		now.tick = initialSeq;
 		if (ret >= 0) {
 			TrophyUserIndexCreateParams params;
 			params.formatFlags = TROPHY_FORMAT_VERSION_V1;
@@ -368,15 +369,11 @@ int TrophyUserIndexStorage::HasTitle(TrophyHandle *handle, const TrophyCommId *c
 		*outExists = false;
 		return 0;
 	}
-	int ret = m_indexFile.GetTitle(handle, commId, outRecord);
-	if (ret == NP_TROPHY_ERR_TITLE_NOT_FOUND) {
-		outRecord->Clear();
-		*outExists = false;
-		return 0;
-	}
+	int ret = m_indexFile.HasTitle(handle, commId, outExists, outRecord);
 	if (ret < 0)
 		return ret;
-	*outExists = true;
+	if (!*outExists)
+		outRecord->Clear();
 	return 0;
 }
 

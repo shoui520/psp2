@@ -961,6 +961,34 @@ int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTi
 	return 0;
 }
 
+__attribute__((noinline)) int TrophyUserStorage::ApplyRegisterAndSync(
+	TrophyHandle *handle, const TrophyDualTick *ticks, const char *titleId,
+	bool keepDeferred, TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
+	NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId)
+{
+	int ret = m_titleFile.UpdateModifiedTicks(handle, ticks);
+	if (ret < 0)
+		return ret;
+	if (titleId != NULL) {
+		ret = m_titleFile.RecordTitleId(handle, titleId);
+		if (ret < 0)
+			return ret;
+	}
+	if (!keepDeferred) {
+		ret = m_titleFile.ClearAllDeferredFlags(handle);
+		if (ret < 0)
+			return ret;
+		ret = m_transFile.ClearAllDeferred(handle);
+		if (ret < 0)
+			return ret;
+	}
+	ret = ApplySyncSession(handle, ticks, syncSession, outSyncFlags, outSyncedTrophies,
+			       outUnlockedPlatinumId);
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
 int TrophyUserStorage::PrepareUploadSyncSession(TrophyHandle *handle,
 						TrophySyncSessionBase *syncSession)
 {

@@ -122,7 +122,7 @@ public:
 	TrophyConfData();
 	virtual ~TrophyConfData();
 
-	bool SupportsGroups() const { return (m_flags.featureFlags & 1u) != 0; }
+	bool SupportsGroups() const;
 	uint32_t GetConfVersion() const { return m_confVersion.value; }
 	uint32_t GetTrophySetVersion() const { return m_trophySetVersion.value; }
 	const TrophyCommId &GetCommId() const { return m_commIdField.value; }
