@@ -57,7 +57,8 @@ struct Mp3VbriHeader {
 struct Mp3Id3v2Header {
 	Mp3Id3v2Header();				/* 0x811FE0F8 */
 	~Mp3Id3v2Header() {}
-	int Parse(const uint8_t *buf);			/* 0x811FE0FE */
+	int Parse(const uint8_t *buf);			/* 0x811FE042 */
+	int ParseWithFooter(const uint8_t *buf);	/* 0x811FE0FE */
 	int GetTagSize() const;				/* 0x811FE018 */
 
 	uint8_t raw[10];				/* +0x00..+0x09 */

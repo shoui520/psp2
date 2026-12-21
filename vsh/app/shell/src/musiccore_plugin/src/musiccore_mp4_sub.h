@@ -86,6 +86,16 @@ class Mp4ContainerBoxParserBase : public Mp4FullBoxParserBase {
 public:
 	__attribute__((noinline)) Mp4ContainerBoxParserBase(MusicCoreFileStream *stream, uint8_t slot);
 	__attribute__((noinline)) virtual ~Mp4ContainerBoxParserBase();
+
+	int ParseContainerHeader(const Mp4BoxBase *parent, const char *fourcc,
+				 Mp4FullBoxBase *outBox, int *outErr);
+};
+
+/* Generic container box parser (0x81534280, size 0x0C) */
+class Mp4ContainerParser : public Mp4BoxParserBase {
+public:
+	__attribute__((noinline)) Mp4ContainerParser(MusicCoreFileStream *stream, uint8_t slot);
+	__attribute__((noinline)) virtual ~Mp4ContainerParser();
 };
 
 /* SampleEntry base (0x815342D8, size 0x2C) */

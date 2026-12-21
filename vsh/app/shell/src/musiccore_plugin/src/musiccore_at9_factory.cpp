@@ -18,6 +18,15 @@
 
 static const char kMusicCoreAt9Fourcc[] = "9TA ";
 
+/* vtable 0x81533C34 (0x811FAE40 / 0x811FAE4E, static init 0x811FB0D4) */
+class MusicCoreAt9CodecFactory {
+public:
+	__attribute__((noinline)) MusicCoreAt9CodecFactory() {}
+	__attribute__((noinline)) virtual ~MusicCoreAt9CodecFactory() {}
+};
+
+static MusicCoreAt9CodecFactory s_at9CodecFactory;
+
 /* vtable 0x81533C3C + -4 (0x81533CAC), size 0xA8 */
 class MusicCoreAt9ParserThread : public MusicCoreParserThreadBase {
 public:

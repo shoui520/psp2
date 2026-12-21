@@ -118,6 +118,33 @@ Mp3Id3v2Parser::~Mp3Id3v2Parser()
 {
 }
 
+/* 0x811FE0FE */
+__attribute__((noinline)) int Mp3Id3v2Header::ParseWithFooter(const uint8_t *buf)
+{
+	if (buf != NULL &&
+	    (sce_paf_memcmp(buf, "ID3", 3u) == 0 || sce_paf_memcmp(buf, "ea3", 3u) == 0)) {
+		uint32_t sz = 0;
+		for (uint8_t i = 0; i < 4; ++i)
+			sz = (buf[i + 6] & mp3BitMask(7u)) | (sz << 7);
+		if (sz != 0) {
+			sce_paf_memcpy(raw, buf, 10u);
+			valid = 1;
+			return 1;
+		}
+	}
+	if (buf != NULL && sce_paf_memcmp(buf, "3DI", 3u) == 0) {
+		uint32_t sz = 0;
+		for (uint8_t i = 0; i < 4; ++i)
+			sz = (buf[i + 6] & mp3BitMask(7u)) | (sz << 7);
+		if (sz != 0) {
+			sce_paf_memcpy(raw, buf, 10u);
+			valid = 1;
+			return 1;
+		}
+	}
+	return 0;
+}
+
 /* 0x811FDED0 */
 __attribute__((noinline)) int Mp3Id3v2Parser::HasTag() const
 {
@@ -168,7 +195,10 @@ int Mp3Id3v2Parser::ParseTag(uint8_t atStart, int *outErr)
 		}
 		return 0;
 	}
-	if (m_header.Parse(static_cast<const uint8_t *>(buf)) != 0) {
+	int parsed = (atStart != 0)
+		? m_header.Parse(static_cast<const uint8_t *>(buf))
+		: m_header.ParseWithFooter(static_cast<const uint8_t *>(buf));
+	if (parsed != 0) {
 		if (atStart != 0) {
 			m_headState = 1;
 			m_tagKind = 1;

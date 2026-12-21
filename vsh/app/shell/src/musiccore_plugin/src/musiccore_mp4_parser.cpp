@@ -209,6 +209,8 @@ int MusicCoreMp4Reader::ParseHeader(int *outErr)
 	m_openResult = openRet;
 
 	Mp4MoovBox moovBox;
+	Mp4ContainerParser containerParser(m_stream, 1);
+	(void)containerParser;
 	Mp4MoovParser moovParser(m_stream, 1);
 	if (moovParser.Parse(&moovBox, outErr) == 0) {
 		mp4NormalizeParseError(outErr);

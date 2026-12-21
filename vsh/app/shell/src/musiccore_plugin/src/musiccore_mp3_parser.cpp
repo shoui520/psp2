@@ -506,7 +506,7 @@ int mp3ValidateFrameHeader(uint32_t hdr, int *outReason)
 }
 
 /* 0x811EB7B6 */
-int mp3GetBitRate(uint32_t hdr)
+__attribute__((noinline)) int mp3GetBitRate(uint32_t hdr)
 {
 	if (((hdr >> 17) & 3u) != 1u)
 		return 0;
@@ -520,7 +520,7 @@ int mp3GetBitRate(uint32_t hdr)
 }
 
 /* 0x811EB816 */
-int mp3GetSampleRate(uint32_t hdr)
+__attribute__((noinline)) int mp3GetSampleRate(uint32_t hdr)
 {
 	if (((hdr >> 17) & 3u) != 1u)
 		return 0;

@@ -315,6 +315,27 @@ Mp4ContainerBoxParserBase::~Mp4ContainerBoxParserBase()
 {
 }
 
+/* 0x81200580 */
+__attribute__((noinline)) int Mp4ContainerBoxParserBase::ParseContainerHeader(
+	const Mp4BoxBase *parent, const char *fourcc, Mp4FullBoxBase *outBox, int *outErr)
+{
+	if (ParseFullHeader(parent, fourcc, outBox, outErr) == 0)
+		return 0;
+	outBox->m_fullPayloadOffset = outBox->m_payloadOffset;
+	*outErr = 0;
+	return 1;
+}
+
+/* 0x81200600 / 0x81200618 / 0x81200634 */
+Mp4ContainerParser::Mp4ContainerParser(MusicCoreFileStream *stream, uint8_t slot)
+	: Mp4BoxParserBase(stream, slot)
+{
+}
+
+Mp4ContainerParser::~Mp4ContainerParser()
+{
+}
+
 /* 0x81200580 / 0x81200654 */
 int Mp4BoxParserBase::ParseContainer(const Mp4BoxBase *parent, const char *fourcc,
 				     Mp4BoxBase *outBox, int *outErr)
@@ -507,6 +528,8 @@ int Mp4EsdsParser::Parse(uint32_t offset, uint32_t size, Mp4EsdsBox *outBox, int
 			*outErr = -1;
 		return 0;
 	}
+	if (offset == 0u && size == 0u)
+		return ParseContainerHeader(NULL, "esds", outBox, outErr);
 
 	uint32_t boxOffset = 0;
 	uint32_t boxSize = 0;

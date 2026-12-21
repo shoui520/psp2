@@ -10,8 +10,13 @@
 #include <std/stdio.h>
 #include <std/string>
 #include <dbutil/connection.h>
+#include <dbutil/record.h>
+#include <dbutil/rowid_result.h>
 #include <dbutil/statement.h>
 #include <dbutil/value.h>
+#include <kernel/iofilemgr.h>
+#include <kernel/threadmgr.h>
+#include <rtc.h>
 #include "musiccore_playlists.h"
 #include "musiccore_order_list.h"
 #include "musiccore_state_machine.h"
@@ -1052,13 +1057,135 @@ int MusicCoreDbPlaylist::ReseedShuffle(int seed, int64_t trackId)
 	return 0;
 }
 
+/* 0x811F034C: MusicCoreDbTagCache::LockAndQuery */
+struct MusicCoreDbTagCache {
+	int64_t cachedMrid;			/* +0x00 */
+	dbutil::RefPtr<dbutil::Record> record;	/* +0x08 */
+	paf::thread::Mutex mutex;		/* +0x10 */
+	SceRtcTick ctimeTick;			/* +0x30 */
+	SceRtcTick mtimeTick;			/* +0x38 */
+
+	MusicCoreDbTagCache()
+		: cachedMrid(-1),
+		  record(),
+		  mutex("SceShellMusicCoreDbTagCache", 0)
+	{
+		ctimeTick.tick = 0;
+		mtimeTick.tick = 0;
+	}
+
+	__attribute__((noinline)) int LockAndQuery(int64_t mrid, const char *filePath,
+						   MusicCoreDbConn *dbConn,
+						   dbutil::RowidResult *outResult)
+	{
+		mutex.Lock();
+		if (cachedMrid != -1 && mrid == -1)
+			return 0;
+
+		if (cachedMrid != -1 && mrid == cachedMrid) {
+			SceIoStat st;
+			if (filePath != NULL && sceIoGetstat(filePath, &st) == 0) {
+				SceRtcTick ct;
+				SceRtcTick mt;
+				sceRtcGetTick(&st.st_ctime, &ct);
+				sceRtcGetTick(&st.st_mtime, &mt);
+				if (ct.tick == ctimeTick.tick && mt.tick == mtimeTick.tick)
+					return 0;
+			}
+			if (cachedMrid != -1) {
+				if (record.m_ptr != NULL) {
+					record.m_ptr->Release();
+					record.m_ptr = NULL;
+				}
+				cachedMrid = -1;
+			}
+		} else {
+			if (mrid == -1) {
+				mutex.Unlock();
+				return MUSICCORE_ERR_NOT_FOUND;
+			}
+			if (cachedMrid != -1) {
+				if (record.m_ptr != NULL) {
+					record.m_ptr->Release();
+					record.m_ptr = NULL;
+				}
+				cachedMrid = -1;
+			}
+		}
+
+		if (dbConn == NULL || outResult == NULL) {
+			mutex.Unlock();
+			return MUSICCORE_ERR_PARAM;
+		}
+
+		dbutil::Connection *conn = NULL;
+		int err = dbConn->BeginTransaction(0, &conn);
+		if (err != 0) {
+			mutex.Unlock();
+			return err;
+		}
+		mutex.Unlock();
+
+		paf::string sql("SELECT rowid FROM ");
+		paf::string tbl("");
+		tbl += "tbl_Music";
+		sql.append(tbl);
+		char idBuf[21];
+		sce_paf_memset(idBuf, 0, sizeof(idBuf));
+		sce_paf_snprintf(idBuf, 20u, "%lld", static_cast<long long>(mrid));
+		sql += " WHERE mrid=";
+		sql += idBuf;
+
+		int execRet = (int)0x80103205u;
+		int waitedMs = 0;
+		while (execRet == (int)0x80103205u && waitedMs < 10000) {
+			execRet = conn->Execute(sql, 0, 0, outResult, 0, 0);
+			if (execRet == 0)
+				break;
+			if (execRet != (int)0x80103205u) {
+				err = MUSICCORE_ERR_NOT_FOUND;
+				break;
+			}
+			waitedMs += 50;
+			sceKernelDelayThread(50000);
+		}
+
+		paf::string cols("");
+		cols += "album_name";
+		cols += ", ";
+		cols += "title";
+		cols += ", ";
+		cols += "artist";
+		if (outResult->OpenRecord(0, cols, &record) != 0)
+			err = MUSICCORE_ERR_NOT_FOUND;
+
+		dbConn->EndTransaction(0);
+		mutex.Lock();
+		cachedMrid = mrid;
+		SceIoStat st2;
+		sceIoGetstat(filePath, &st2);
+		if (err == 0) {
+			sceRtcGetTick(&st2.st_ctime, &ctimeTick);
+			sceRtcGetTick(&st2.st_mtime, &mtimeTick);
+		}
+		return err;
+	}
+};
+
 /* 0x811F0A26 */
 int MusicCoreDbPlaylist::QueryTags(int64_t contentId, const char *path, void *outTags)
 {
-	(void)path;
 	MusicCoreTagQueryOut *out = static_cast<MusicCoreTagQueryOut *>(outTags);
 	if (out == NULL)
 		return 0;
+
+	if (contentId == -2) {
+		MusicCoreDbTagCache tmpCache;
+		dbutil::RowidResult tmpRes;
+		int qret = tmpCache.LockAndQuery(contentId, path, m_dbConn, &tmpRes);
+		tmpCache.mutex.Unlock();
+		return qret;
+	}
 
 	m_mutex.Lock();
 	if (m_valid != 1 || m_dbConn == NULL) {
