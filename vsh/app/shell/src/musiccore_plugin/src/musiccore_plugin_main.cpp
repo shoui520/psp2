@@ -188,13 +188,6 @@ static __attribute__((noinline)) int musicCoreConvertEngineStatus(
 	const unsigned char *rawStatus, int *outStatus, int volume,
 	const unsigned char *imposeFlags);
 
-struct MusicCoreVolCbPayload {
-	unsigned char slotId;
-	signed char channel;
-	unsigned char pad[2];
-	int volume;
-};
-
 struct MusicCoreImposeToastIface {
 	int (*show)(const void *param);
 	int (*hide)(const char *id);

@@ -142,13 +142,6 @@ struct MusicCoreDbEventPayload {
 	int dbStatus;			/* +0x8D8 */
 };
 
-struct MusicCorePauseNotifyPacket {
-	uint8_t slotId;
-	int8_t playerType;
-	uint8_t pad[2];
-	int arg;
-};
-
 static inline MusicCoreDbTag makeDbTagFromPair(uint32_t lo, uint32_t hi)
 {
 	MusicCoreDbTag t;
@@ -1440,7 +1433,7 @@ int MusicCorePlayerBase::HandleSessionNotify4(const MusicCorePlayerCmd *cmd, uin
 		if (ret != 0)
 			return ret;
 	} else {
-		typedef void (*PauseCb)(const MusicCorePauseNotifyPacket *, void *);
+		typedef int (*PauseCb)(const void *, void *);
 		PauseCb cb = reinterpret_cast<PauseCb>(m_ownerIds[3]);
 		if (cb != NULL) {
 			MusicCorePauseNotifyPacket pkt;
@@ -1574,7 +1567,7 @@ int MusicCorePlayerBase::OnSessionStateChange(int reason, uint8_t *ioFlags, uint
 		return 0;
 	}
 
-	typedef void (*PauseCb)(const MusicCorePauseNotifyPacket *, void *);
+	typedef int (*PauseCb)(const void *, void *);
 	PauseCb cb = reinterpret_cast<PauseCb>(m_ownerIds[3]);
 	if (cb != NULL) {
 		MusicCorePauseNotifyPacket pkt;

@@ -9,6 +9,7 @@
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
 #include <allocator/heap_allocator.h>
+#include "../../../shell.h"
 #include "musiccore_engine.h"
 #include "musiccore_player_base.h"
 #include "musiccore_player_types.h"
@@ -1196,14 +1197,13 @@ MusicCoreEngine::MusicCoreEngine(MusicCoreEnginePool *pool, int *outErr, uint32_
 	  m_ackCond(m_ackMutex, "SceShellMusicCoreCtrlAckWait", 0),
 	  m_ackNotifier(&m_ackCond, &m_ackMutex),
 	  m_cmdQueue(NULL),
-	  m_storedQueue(NULL),
-	  m_posIntervalUs(100000u),
 	  m_statusCb(NULL),
-	  m_volumeCb(NULL),
-	  m_metaCb(NULL),
+	  m_statusIntervalUs(100000u),
 	  m_posCb(NULL),
+	  m_posIntervalUs(0),
+	  m_metaCb(NULL),
+	  m_volumeCb(NULL),
 	  m_imposeCb(NULL),
-	  m_pauseCb(NULL),
 	  m_stateMgr(),
 	  m_dbMgr(36),
 	  m_curSlot(NULL),
@@ -1223,11 +1223,11 @@ MusicCoreEngine::MusicCoreEngine(MusicCoreEnginePool *pool, int *outErr, uint32_
 	  m_flagsD(4),
 	  m_exclusiveActive(0),
 	  m_muteFlag(0),
-	  m_muteVal(0),
+	  m_storedQueue(NULL),
 	  m_activeType(0xFFu),
 	  m_activeFlag(0),
 	  m_idleTracker(),
-	  m_extraB(0),
+	  m_shellSuspended(0),
 	  m_stopRequested(0)
 {
 	m_idleTracker.status = -1;
@@ -1952,7 +1952,7 @@ MusicCoreEngine::HandleCmdBgmPriority(const MusicCoreMsgItem *item, uint8_t *ioF
 		return 0;
 	}
 
-	if (m_extraB == 1 && req->priority == 128) {
+	if (m_shellSuspended == 1 && req->priority == 128) {
 		MusicCorePlayerBase *appSlot = GetPlayerSlot(m_appSlotId, 1);
 		if (appSlot != NULL) {
 			bool prevPlayable = appSlot->IsPlayable();
@@ -2009,7 +2009,7 @@ __attribute__((noinline)) int MusicCoreEngine::ApplyBgmPriority()
 	MusicCorePlayerBase *top = SelectTopPrioritySlot(-1);
 	if (top != NULL) {
 		int prio = top->GetPriority();
-		int effPrio = (static_cast<uint8_t>(m_extraB) == 1 && prio != 0x7FFFFFFF)
+		int effPrio = (m_shellSuspended == 1 && prio != 0x7FFFFFFF)
 				      ? 128 : prio;
 		if (m_audioState != -1 && m_audioState >= effPrio) {
 			top->SetSessionMode(1);
@@ -2026,7 +2026,7 @@ __attribute__((noinline)) int MusicCoreEngine::ApplyBgmPriority()
 		} else {
 			m_audioOutput.SetBgmPriority(effPrio, 0);
 		}
-	} else if (static_cast<uint8_t>(m_extraB) == 1) {
+	} else if (m_shellSuspended == 1) {
 		m_audioOutput.SetBgmPriority(128, 0);
 	} else {
 		m_audioOutput.SetBgmPriority(-1, 0);
@@ -2126,19 +2126,18 @@ MusicCoreEngine::HandleEngineCmd(const MusicCoreMsgItem *item,
 		case 0x8103u:
 			if (cbReq == NULL)
 				return MUSICCORE_ERR_PARAM;
-			m_storedQueue = reinterpret_cast<MusicCoreMsgQueue *>(
-				static_cast<uintptr_t>(cbReq->primaryVal));
+			m_statusCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->primaryVal));
 			return 0;
 		case 0x8104u:
 			if (cbReq == NULL)
 				return MUSICCORE_ERR_PARAM;
-			m_posCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->primaryVal));
+			m_volumeCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->primaryVal));
 			return 0;
 		case 0x8105u:
 			if (cbReq == NULL)
 				return MUSICCORE_ERR_PARAM;
-			m_statusCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->primaryVal));
-			m_volumeCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->secondaryVal));
+			m_posCb = reinterpret_cast<void *>(static_cast<uintptr_t>(cbReq->primaryVal));
+			m_posIntervalUs = cbReq->secondaryVal;
 			return 0;
 		case 0x8106u:
 			if (cbReq == NULL)
@@ -2203,8 +2202,7 @@ MusicCoreEngine::SendDeferredInternal(const MusicCoreMsgItem *item)
 {
 	if (m_threadId == -1)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreMsgQueue *queue = reinterpret_cast<MusicCoreMsgQueue *>(
-		static_cast<uintptr_t>(static_cast<uint32_t>(m_muteVal)));
+	MusicCoreMsgQueue *queue = m_storedQueue;
 	if (queue == NULL)
 		return MUSICCORE_ERR_INTERNAL;
 	if (item == NULL)
@@ -2407,23 +2405,24 @@ MusicCoreEngine::OnSlotStatusUpdate(MusicCoreSlotSnapshot snap,
 }
 
 /* 0x811D92D2 */
-void MusicCoreEngine::OnPlayerState(const void *pkt, void *userArg, int mode)
+int MusicCoreEngine::OnPlayerState(const void *pkt, void *userArg)
 {
-	(void)mode;
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
 	if (self == NULL)
-		return;
+		return MUSICCORE_ERR_PARAM;
 
-	int (*statusCb)(uint32_t, uint32_t, uint32_t, uint32_t) =
-		reinterpret_cast<int (*)(uint32_t, uint32_t, uint32_t, uint32_t)>(self->m_statusCb);
-	if (statusCb != NULL) {
-		const uint8_t *b = static_cast<const uint8_t *>(pkt);
-		uint32_t headerWord = static_cast<uint32_t>(b[0]) | (static_cast<uint32_t>(b[1]) << 8);
-		uint32_t argField = *reinterpret_cast<const uint32_t *>(b + 4);
-		uint32_t metaLo = *reinterpret_cast<const uint32_t *>(b + 8);
-		uint32_t metaHi = *reinterpret_cast<const uint32_t *>(b + 12);
-		statusCb(headerWord, argField, metaLo, metaHi);
-	}
+	typedef int (*PosCallback)(MusicCorePosCbPayload);
+	PosCallback callback = reinterpret_cast<PosCallback>(self->m_posCb);
+	if (callback == NULL)
+		return 0;
+
+	const MusicCoreVolumeEventPacket &event = *static_cast<const MusicCoreVolumeEventPacket *>(pkt);
+	MusicCorePosCbPayload payload = {};
+	payload.slotId = event.slotId;
+	payload.channel = event.playerType;
+	payload.position = event.volume;
+	payload.trackId = event.positionUs;
+	return callback(payload);
 }
 
 /* 0x811D9344 */
@@ -2464,47 +2463,61 @@ void MusicCoreEngine::OnPlayerError(int kind, const void *metaBuf,
 }
 
 /* 0x811DC366 */
-void MusicCoreEngine::OnPlayerVolume(const void *pkt, void *userArg)
+int MusicCoreEngine::OnPlayerVolume(const void *pkt, void *userArg)
 {
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
-	if (self == NULL || pkt == NULL)
-		return;
+	if (self == NULL)
+		return MUSICCORE_ERR_PARAM;
 
-	const MusicCoreVolumeEventPacket *vp =
-		static_cast<const MusicCoreVolumeEventPacket *>(pkt);
-	MusicCorePosCbPayload payload;
-	payload.slotId = vp->slotId;
-	payload.channel = vp->playerType;
-	payload.pad[0] = 0;
-	payload.pad[1] = 0;
-	payload.position = vp->volume;
-	payload.trackId = vp->positionUs;
+	typedef int (*VolumeCallback)(MusicCoreVolCbPayload);
+	VolumeCallback callback = reinterpret_cast<VolumeCallback>(self->m_volumeCb);
+	if (callback == NULL)
+		return 0;
 
-	int (*posCb)(MusicCorePosCbPayload) =
-		reinterpret_cast<int (*)(MusicCorePosCbPayload)>(self->m_posCb);
-	if (posCb != NULL)
-		posCb(payload);
+	const MusicCorePauseNotifyPacket &event = *static_cast<const MusicCorePauseNotifyPacket *>(pkt);
+	MusicCoreVolCbPayload payload = {};
+	payload.slotId = event.slotId;
+	payload.channel = event.playerType;
+	payload.volume = event.arg;
+	return callback(payload);
 }
 
 /* 0x811DC3C4 */
-void MusicCoreEngine::OnPlayerPause(uint8_t paused, void *userArg)
+void MusicCoreEngine::OnShellSuspendEvent(int eventId, const void *, SceSize, void *userArg)
 {
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
-	if (self == NULL)
+	if (eventId != 2 || self == NULL)
 		return;
-	int (*pauseCb)(uint8_t) = reinterpret_cast<int (*)(uint8_t)>(self->m_pauseCb);
-	if (pauseCb != NULL)
-		pauseCb(paused);
+
+	MusicCorePlayerBase *app = self->GetSlotByCategory(1, 0, 1);
+	if (app != NULL)
+		app->SetPowerTickFlag(1);
+	self->m_shellSuspended = 1;
+
+	MusicCorePlayerBase *active = self->GetPlayerSlot(0xEFu, 1);
+	if (active == NULL || active->m_type != 2)
+		self->m_audioOutput.SetBgmPriority(128, 0);
 }
 
 /* 0x811DC420 */
-void MusicCoreEngine::OnExclusiveChange(int isExclusive, void *userArg)
+void MusicCoreEngine::OnShellResumeEvent(int eventId, const void *, SceSize, void *userArg)
 {
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
-	if (self == NULL)
+	if (eventId != 3 || self == NULL)
 		return;
-	self->m_exclusiveActive = isExclusive;
-	self->EnqueueInternalEvent(0u, 0x0Fu, 0x810Eu, &isExclusive, sizeof(isExclusive));
+
+	MusicCorePlayerBase *app = self->GetSlotByCategory(1, 0, 1);
+	if (app != NULL)
+		app->SetPowerTickFlag(0);
+	self->m_shellSuspended = 0;
+
+	MusicCorePlayerBase *active = self->GetPlayerSlot(0xEFu, 1);
+	if (active == NULL || (active->m_type != 2 && active->m_type != 1)) {
+		MusicCorePlayerBase *appSlot = self->GetPlayerSlot(self->m_appSlotId, 1);
+		if (appSlot != NULL)
+			appSlot->SetSessionMode(0);
+		self->m_audioOutput.SetBgmPriority(-1, 0);
+	}
 }
 
 /* 0x811D6636 */
@@ -2758,9 +2771,9 @@ int MusicCoreEngine::RunLoop()
 	if (initRet == 0) {
 		MusicCorePlayerCallbacks plCbs;
 		plCbs.stateCb = reinterpret_cast<void *>(&MusicCoreEngine::OnSlotStatusUpdate);
-		plCbs.volumeCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerVolume);
+		plCbs.volumeCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerState);
 		plCbs.errorCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerError);
-		plCbs.pauseCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerPause);
+		plCbs.pauseCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerVolume);
 		plCbs.userArg = this;
 
 		for (int i = 0; i < 8 && initRet == 0; ++i) {
@@ -2783,7 +2796,14 @@ int MusicCoreEngine::RunLoop()
 		}
 	}
 
+	if (initRet == 0) {
+		SceShell_7FE4E732(2, &OnShellSuspendEvent, this);
+		initRet = SceShell_7FE4E732(3, &OnShellResumeEvent, this);
+	}
+
 	if (initRet != 0) {
+		SceShell_D4C7D2B7(2, &OnShellSuspendEvent, NULL);
+		SceShell_D4C7D2B7(3, &OnShellResumeEvent, NULL);
 		m_stateMgr.Stop();
 		m_audioOutput.Term();
 		m_dbMgr.Stop();
@@ -2808,14 +2828,17 @@ int MusicCoreEngine::RunLoop()
 
 	while (m_stopRequested == 0) {
 		MusicCoreMsgItem *item = NULL;
-		SceUInt timeout = m_posIntervalUs;
+		SceUInt timeout = m_posCb == NULL ? 0 : m_posIntervalUs;
+		if (m_statusCb != NULL && m_statusIntervalUs != 0 &&
+		    (timeout == 0 || m_statusIntervalUs < timeout))
+			timeout = m_statusIntervalUs;
 		SceUInt zeroTimeout = 0;
 		int fromStored = 0;
 		int deqRet = m_storedQueue->DequeueItem(&item, &zeroTimeout);
 		if (deqRet == 0 && item != NULL) {
 			fromStored = 1;
 		} else {
-			deqRet = m_cmdQueue->DequeueItem(&item, &timeout);
+			deqRet = m_cmdQueue->DequeueItem(&item, timeout == 0 ? NULL : &timeout);
 			if (deqRet != 0) {
 				if (deqRet == (int)0x8FFF000Eu) {
 					NotifyAllSlots();
@@ -2842,7 +2865,9 @@ int MusicCoreEngine::RunLoop()
 			NotifySystemState(0);
 			continue;
 		}
-		if ((tag.cmdCode & 0x8000u) != 0)
+		if (tag.cmdCode == 0x8100u)
+			m_stopRequested = 1;
+		else if ((tag.cmdCode & 0x8000u) != 0)
 			reply.result = HandleEngineCmd(item, fromStored ? NULL : &reply, &eventFlags);
 		else
 			reply.result = HandleSlotCmd(tag.handleId, tag.slotId, tag.cmdCode,
@@ -2868,6 +2893,8 @@ int MusicCoreEngine::RunLoop()
 		}
 	}
 
+	SceShell_D4C7D2B7(2, &OnShellSuspendEvent, NULL);
+	SceShell_D4C7D2B7(3, &OnShellResumeEvent, NULL);
 	m_stateMgr.Stop();
 	m_audioOutput.Term();
 	m_dbMgr.Stop();

@@ -304,6 +304,13 @@ struct MusicCorePosCbPayload {
 	int64_t trackId;
 };
 
+struct MusicCoreVolCbPayload {
+	uint8_t slotId;
+	int8_t channel;
+	uint8_t pad[2];
+	int volume;
+};
+
 struct MusicCoreSlotSnapshot {
 	union {
 		uint8_t raw[0x90];
@@ -438,13 +445,13 @@ public:
 	static int OnAudioOutFadeDone(void *userArg, int flagA, int flagB);
 	static void OnDbMgrResponse(const void *resp, void *userArg);
 	static void OnDbMgrEvent(const void *ev, void *userArg);
-	static void OnPlayerState(const void *pkt, void *userArg, int mode);
-	static void OnPlayerVolume(const void *pkt, void *userArg);
+	static int OnPlayerState(const void *pkt, void *userArg);
+	static int OnPlayerVolume(const void *pkt, void *userArg);
 	static void OnPlayerError(int kind, const void *metaBuf,
 				  const MusicCoreSlotQueryHeader *hdr,
 				  int errCode, void *userArg);
-	static void OnPlayerPause(uint8_t paused, void *userArg);
-	static void OnExclusiveChange(int isExclusive, void *userArg);
+	static void OnShellSuspendEvent(int eventId, const void *data, SceSize size, void *userArg);
+	static void OnShellResumeEvent(int eventId, const void *data, SceSize size, void *userArg);
 
 	MusicCoreEnginePool *m_pool;		/* +0x04 */
 	SceUID m_threadId;			/* +0x08 */
@@ -456,14 +463,14 @@ public:
 	paf::thread::Cond m_ackCond;		/* +0x58..+0x6B */
 	MusicCoreAckNotifier m_ackNotifier;	/* +0x6C..+0x7B */
 	MusicCoreMsgQueue *m_cmdQueue;		/* +0x7C */
-	MusicCoreMsgQueue *m_storedQueue;	/* +0x80 */
-	uint32_t m_posIntervalUs;		/* +0x84 */
-	void *m_statusCb;			/* +0x88 */
-	void *m_volumeCb;			/* +0x8C */
+	void *m_statusCb;			/* +0x80 */
+	uint32_t m_statusIntervalUs;		/* +0x84 */
+	void *m_posCb;				/* +0x88 */
+	uint32_t m_posIntervalUs;		/* +0x8C */
 	void *m_metaCb;				/* +0x90 */
-	void *m_posCb;				/* +0x94 */
+	void *m_volumeCb;			/* +0x94 */
 	void *m_imposeCb;			/* +0x98 */
-	void *m_pauseCb;			/* +0x9C */
+	uint32_t m_callbackPad;			/* +0x9C */
 	MusicCoreStateMgr m_stateMgr;		/* +0xA0..+0x132F */
 	MusicCoreDbMgr m_dbMgr;			/* +0x1330..+0x14C7 */
 	MusicCorePlayerBase *m_curSlot;		/* +0x14C8 */
@@ -490,12 +497,13 @@ public:
 	int m_exclusiveActive;			/* +0x1C4C */
 	uint8_t m_muteFlag;			/* +0x1C50 */
 	uint8_t m_muteAlign[3];			/* +0x1C51..+0x1C53 */
-	int m_muteVal;				/* +0x1C54 */
+	MusicCoreMsgQueue *m_storedQueue;	/* +0x1C54 */
 	uint8_t m_activeType;			/* +0x1C58 */
 	uint8_t m_activeFlag;			/* +0x1C59 */
 	uint8_t m_activePad[6];			/* +0x1C5A..+0x1C5F */
 	MusicCoreIdleTracker m_idleTracker;	/* +0x1C60..+0x1C6F */
-	int m_extraB;				/* +0x1C70 */
+	uint8_t m_shellSuspended;		/* +0x1C70 */
+	uint8_t m_suspendPad[3];		/* +0x1C71..+0x1C73 */
 	uint8_t m_stopRequested;		/* +0x1C74 */
 	uint8_t m_tailPad[3];			/* +0x1C75..+0x1C77 */
 };

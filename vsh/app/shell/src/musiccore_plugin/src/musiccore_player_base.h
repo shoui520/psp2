@@ -30,6 +30,13 @@ struct MusicCoreVolumeEventPacket {
 	int64_t positionUs;	/* +0x08 */
 };
 
+struct MusicCorePauseNotifyPacket {
+	uint8_t slotId;
+	int8_t playerType;
+	uint8_t pad[2];
+	int arg;
+};
+
 struct MusicCoreRejNodeData {
 	uint32_t nodeHeader;	/* +0x00 */
 	int kind;		/* +0x04 */
