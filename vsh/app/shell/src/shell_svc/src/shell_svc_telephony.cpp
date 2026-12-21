@@ -119,7 +119,7 @@ static inline __attribute__((always_inline)) const TelephonyPluginFullInterface 
 static inline __attribute__((always_inline)) TelGeneralLogicServiceInterface *telGetGeneralService()
 {
 	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
-	if (iface == NULL || iface->getGeneralService == NULL)
+	if (iface == NULL)
 		return NULL;
 	return reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 }
@@ -127,7 +127,7 @@ static inline __attribute__((always_inline)) TelGeneralLogicServiceInterface *te
 static inline __attribute__((always_inline)) TelSmsLogicApiInterface *telGetSmsApi()
 {
 	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
-	if (iface == NULL || iface->getSmsApi == NULL)
+	if (iface == NULL)
 		return NULL;
 	return iface->getSmsApi();
 }
