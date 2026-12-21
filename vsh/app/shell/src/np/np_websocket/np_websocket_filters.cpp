@@ -546,7 +546,7 @@ public:
 							       static_cast<unsigned char>(opcode),
 							       payload, payloadLen, &written);
 					if (ret >= 0)
-						msg->m_encodedLen = written;
+						msg->SetEncodedLen(written);
 				} else {
 					return NP_WS_ERROR_OUT_OF_MEMORY;
 				}
@@ -1017,8 +1017,8 @@ public:
 	{
 		(void)status;
 		int timeoutMs = -1;
-		void *buf = msg->m_encodedBuf;
-		SceSize len = msg->m_encodedLen;
+		void *buf = msg->GetEncodedBuf();
+		SceSize len = msg->GetEncodedLen();
 		if (buf == NULL || len == 0)
 			return NP_WS_ERROR_NOT_INITIALIZED;
 		if (conn->sendTimeoutMs != 0)
@@ -1067,7 +1067,7 @@ public:
 							       static_cast<unsigned char>(opcode),
 							       payload, payloadLen, &written);
 					if (ret >= 0)
-						msg->m_encodedLen = written;
+						msg->SetEncodedLen(written);
 				} else {
 					return NP_WS_ERROR_OUT_OF_MEMORY;
 				}
@@ -1214,7 +1214,7 @@ void WsFilterPipelineBase::Term()
 			prev = cur;
 			cur = cur->m_next;
 		}
-		prev->m_next = NULL;
+		prev->SetNext(NULL);
 		delete cur;
 	}
 	if (m_head != NULL) {
@@ -1259,7 +1259,7 @@ int npWsBuildDataPipeline(WsFilterPipelineBase *pipeline, NpWebSocketConnection 
 		pipeline->Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	openFilter->m_next = sendFilter;
+	openFilter->SetNext(sendFilter);
 
 	void *rawRecv = SceNpCommonPs4_0C922423(sizeof(WsHdrRecvFilter), pipeline->m_allocator);
 	WsHdrRecvFilter *recvFilter = rawRecv ? new (rawRecv) WsHdrRecvFilter() : NULL;
@@ -1267,7 +1267,7 @@ int npWsBuildDataPipeline(WsFilterPipelineBase *pipeline, NpWebSocketConnection 
 		pipeline->Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	sendFilter->m_next = recvFilter;
+	sendFilter->SetNext(recvFilter);
 
 	void *rawDec = SceNpCommonPs4_0C922423(sizeof(WsFrameDecodeFilter), pipeline->m_allocator);
 	WsFrameDecodeFilter *decFilter = rawDec ? new (rawDec) WsFrameDecodeFilter() : NULL;
@@ -1275,7 +1275,7 @@ int npWsBuildDataPipeline(WsFilterPipelineBase *pipeline, NpWebSocketConnection 
 		pipeline->Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	recvFilter->m_next = decFilter;
+	recvFilter->SetNext(decFilter);
 
 	int ret = openFilter->OnAttach();
 	if (ret < 0)
@@ -1301,7 +1301,7 @@ int npWsBuildHandshakePipeline(WsFilterPipelineBase *pipeline, NpWebSocketConnec
 		pipeline->Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	openFilter->m_next = httpFilter;
+	openFilter->SetNext(httpFilter);
 
 	int ret = openFilter->OnAttach();
 	if (ret < 0)
@@ -1378,7 +1378,7 @@ int WsConcreteState::ClearFilters()
 			prev = cur;
 			cur = cur->m_next;
 		}
-		prev->m_next = NULL;
+		prev->SetNext(NULL);
 		delete cur;
 	}
 	delete m_head;
@@ -1394,14 +1394,14 @@ int WsConcreteState::GetStateId() const
 int WsConcreteState::OnConnect()
 {
 	if (m_head != NULL)
-		m_head->OnInit();
+		m_head->InitChain();
 	return 0;
 }
 
 int WsConcreteState::OnClose()
 {
 	if (m_head != NULL)
-		m_head->OnDetach();
+		m_head->DetachChain();
 	return 0;
 }
 
@@ -1427,8 +1427,8 @@ int WsStateResolving::Init(WsCore *core)
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	sendFilter->m_next = openFilter;
-	int ret = sendFilter->OnAttach();
+	sendFilter->SetNext(openFilter);
+	int ret = sendFilter->AttachChain(core);
 	if (ret < 0)
 		Term();
 	return ret;
@@ -1461,7 +1461,7 @@ int WsStateHandshaking::Init(WsCore *core)
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	openFilter->m_next = httpFilter;
+	openFilter->SetNext(httpFilter);
 	int ret = openFilter->OnAttach();
 	if (ret < 0)
 		Term();
@@ -1486,22 +1486,22 @@ int WsStateConnected::Init(WsCore *core)
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	recvFilter->m_next = decFilter;
+	recvFilter->SetNext(decFilter);
 	void *rawEnc = SceNpCommonPs4_0C922423(sizeof(WsFrameEncodeFilter), m_allocator);
 	WsFrameEncodeFilter *encFilter = rawEnc ? new (rawEnc) WsFrameEncodeFilter() : NULL;
 	if (encFilter == NULL) {
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	decFilter->m_next = encFilter;
+	decFilter->SetNext(encFilter);
 	void *rawSend = SceNpCommonPs4_0C922423(sizeof(WsHdrSendFilter), m_allocator);
 	WsHdrSendFilter *sendFilter = rawSend ? new (rawSend) WsHdrSendFilter() : NULL;
 	if (sendFilter == NULL) {
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	encFilter->m_next = sendFilter;
-	int ret = recvFilter->OnAttach();
+	encFilter->SetNext(sendFilter);
+	int ret = recvFilter->AttachChain(core);
 	if (ret < 0)
 		Term();
 	return ret;
@@ -1547,21 +1547,21 @@ int WsStateClosing::Init(WsCore *core)
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	openFilter->m_next = sendFilter;
+	openFilter->SetNext(sendFilter);
 	void *rawRecv = SceNpCommonPs4_0C922423(sizeof(WsHdrRecvFilter), m_allocator);
 	WsHdrRecvFilter *recvFilter = rawRecv ? new (rawRecv) WsHdrRecvFilter() : NULL;
 	if (recvFilter == NULL) {
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	sendFilter->m_next = recvFilter;
+	sendFilter->SetNext(recvFilter);
 	void *rawDec = SceNpCommonPs4_0C922423(sizeof(WsFrameDecodeFilter), m_allocator);
 	WsFrameDecodeFilter *decFilter = rawDec ? new (rawDec) WsFrameDecodeFilter() : NULL;
 	if (decFilter == NULL) {
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
-	recvFilter->m_next = decFilter;
+	recvFilter->SetNext(decFilter);
 	int ret = openFilter->OnAttach();
 	if (ret < 0)
 		Term();

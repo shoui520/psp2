@@ -109,6 +109,8 @@ struct WsHttpHandshakeData {
 	char protocol[65];				/* +0x84C (2124) */
 };
 
+int wsHttpGenerateKey(WsHttpHandshakeData *self);
+
 /* 0x813FCA8A */
 int wsHttpBuildRequest(WsHttpHandshakeData *self, const char *host, const char *path,
 		       const char *origin, const char *protocol,
@@ -139,6 +141,9 @@ int wsHttpBuildRequest(WsHttpHandshakeData *self, const char *host, const char *
 		if (ret < 0)
 			return ret;
 	}
+	ret = wsHttpGenerateKey(self);
+	if (ret < 0)
+		return ret;
 	ret = wsAppendHeaderLine(outBuf, remaining, "Sec-WebSocket-Key", self->key, &remaining);
 	if (ret < 0)
 		return ret;

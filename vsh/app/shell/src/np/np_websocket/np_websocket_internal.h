@@ -196,8 +196,78 @@ public:
 	virtual int Receive(WsCore *core, int opcode, void *buf, SceSize bufSize, SceSize *outLen); /* +0x3C */
 };
 
+/* Network transport interface base (vtable 0x81541DF4, 38 slots) */
+class WsNetInterface {
+public:
+	WsNetInterface() {}
+	virtual ~WsNetInterface() {}
+	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	virtual int Init() { return 0; }
+	virtual int Term() { return 0; }
+	virtual int ResolverCreate(const char *name) { (void)name; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int ResolverStartNtoa(int rid, const char *hostname, void *addr,
+				      int timeout, int retry, int flags) {
+		(void)rid; (void)hostname; (void)addr; (void)timeout; (void)retry; (void)flags;
+		return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int ResolverDestroy(int rid) { (void)rid; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int ResolverAbort(int rid, int flags) { (void)rid; (void)flags; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual const char *InetNtop(int af, const void *src, char *dst, unsigned int size) {
+		(void)af; (void)src; (void)dst; (void)size; return NULL;
+	}
+	virtual int InetPton(int af, const char *src, void *dst) {
+		(void)af; (void)src; (void)dst; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int SocketCreate(const char *name) { (void)name; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SocketShutdown(int sock, int how) { (void)sock; (void)how; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SocketClose(int sock) { (void)sock; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SocketAbort(int sock, int flags) { (void)sock; (void)flags; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SetSockOpt(int sock, int level, int optname,
+			       const void *optval, unsigned int optlen) {
+		(void)sock; (void)level; (void)optname; (void)optval; (void)optlen;
+		return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int GetSockOpt(int sock, int level, int optname,
+			       void *optval, unsigned int *optlen) {
+		(void)sock; (void)level; (void)optname; (void)optval; (void)optlen;
+		return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int Connect(int sock, const void *name, unsigned int namelen) {
+		(void)sock; (void)name; (void)namelen; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int Recv(int sock, void *buf, unsigned int len, int flags) {
+		(void)sock; (void)buf; (void)len; (void)flags; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int Send(int sock, const void *msg, unsigned int len, int flags) {
+		(void)sock; (void)msg; (void)len; (void)flags; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int SslInit(int poolId, int reserved) { (void)poolId; (void)reserved; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslTerm(int ctxId) { (void)ctxId; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslConnect(int ctxId) { (void)ctxId; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslRead(int ctxId, void *buf, int len) { (void)ctxId; (void)buf; (void)len; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslHasPending(int ctxId, bool *outHasPending) { (void)ctxId; (void)outHasPending; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslWrite(int ctxId, const void *buf, int len) { (void)ctxId; (void)buf; (void)len; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslClose(int ctxId) { (void)ctxId; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int SslSetOption(int ctxId, int option) { (void)ctxId; (void)option; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int EpollCreate(const char *name) { (void)name; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int EpollDestroy(int eid) { (void)eid; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int EpollAbort(int eid, int flags) { (void)eid; (void)flags; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int EpollControl(int eid, int op, int id, NpWsNetEpollEvent *event) {
+		(void)eid; (void)op; (void)id; (void)event; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual int EpollWait(int eid, NpWsNetEpollEvent *events, int maxevents, int timeout) {
+		(void)eid; (void)events; (void)maxevents; (void)timeout; return NP_WS_ERROR_NOT_INITIALIZED;
+	}
+	virtual unsigned long long Htonll(unsigned long long value) { (void)value; return 0ULL; }
+	virtual unsigned int Htonl(unsigned int value) { (void)value; return 0u; }
+	virtual unsigned short Htons(unsigned short value) { (void)value; return 0; }
+	virtual unsigned long long Ntohll(unsigned long long value) { (void)value; return 0ULL; }
+	virtual unsigned int Ntohl(unsigned int value) { (void)value; return 0u; }
+	virtual unsigned short Ntohs(unsigned short value) { (void)value; return 0; }
+};
+
 /* Network transport base interface (vtable 0x81541E94, 38 slots) */
-class WsNetImplBase {
+class WsNetImplBase : public WsNetInterface {
 public:
 	explicit WsNetImplBase(NpWsAllocator *allocator);
 	virtual ~WsNetImplBase();
@@ -452,7 +522,20 @@ public:
 	NpWsAllocator *m_allocator;		/* +0x0C */
 };
 
-class WsFilterBase {
+class WsFilterInterface {
+public:
+	WsFilterInterface() {}
+	virtual ~WsFilterInterface() {}
+	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	virtual int VisitPing(WsPingMessage *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int VisitPong(WsPongMessage *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int VisitClose(WsCloseMessage *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int VisitText(WsTextMessage *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int VisitOpen(WsOpenMessage *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+	virtual int Forward(WsMessageBase *msg, int status) { (void)msg; (void)status; return NP_WS_ERROR_NOT_INITIALIZED; }
+};
+
+class WsFilterBase : public WsFilterInterface {
 public:
 	WsFilterBase();
 	virtual ~WsFilterBase();
@@ -466,6 +549,32 @@ public:
 	virtual int OnAttach();
 	virtual void OnInit();
 	virtual void OnDetach();
+
+	void SetNext(WsFilterBase *next) { m_next = next; }
+	void SetCore(WsCore *core) { m_conn = (core != NULL) ? core->m_conn : NULL; }
+	int AttachChain(WsCore *core) {
+		int ret = 0;
+		int r = OnAttach();
+		if (r < 0)
+			ret = r;
+		SetCore(core);
+		if (m_next != NULL) {
+			r = m_next->AttachChain(core);
+			if (r < 0)
+				ret = r;
+		}
+		return ret;
+	}
+	void InitChain() {
+		OnInit();
+		if (m_next != NULL)
+			m_next->InitChain();
+	}
+	void DetachChain() {
+		OnDetach();
+		if (m_next != NULL)
+			m_next->DetachChain();
+	}
 
 	WsFilterBase *m_next;			/* +0x04 */
 	NpWebSocketConnection *m_conn;		/* +0x08 */
@@ -487,6 +596,9 @@ public:
 	virtual int GetEncodedBuffer(void **outBuf, SceSize *outSize);
 	virtual int GetPayload(const void **outBuf, SceSize *outSize);
 	NpWebSocketConnection *GetConnection() const;
+	void *GetEncodedBuf() const { return m_encodedBuf; }
+	SceSize GetEncodedLen() const { return m_encodedLen; }
+	void SetEncodedLen(SceSize len) { m_encodedLen = len; }
 
 	NpWebSocketConnection *m_conn;		/* +0x04 */
 	NpWsAllocator *m_allocator;		/* +0x08 */
