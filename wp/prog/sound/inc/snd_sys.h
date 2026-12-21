@@ -20,7 +20,7 @@ int sceSndxBussFxSetup(int handle, void *buffer, unsigned int size);
 int sceSndxBussFxPatchByName(const char *name);
 int sceSndxInstancePlay(int resourceId, int voice, int priority);
 int sceSndxInstancePlayByName(int resourceId, const char *name, int priority);
-int wpSndxStopSound(int voice);
+int wpSndxStopSound(int voice, float fade);
 int wpSndxGetStatus(int voice);
 int sceSndxInstanceSetMasterVolume(float volume);
 }
@@ -42,7 +42,7 @@ public:
 	int play(int voice, int priority, int slot);
 	int playByName(const char *name, int slot);
 	int playByName(const char *name, int priority, int slot);
-	int stopSound(int voice);
+	int stopSound(int voice, float fade = 0.0f);
 	int isSoundPlaying(int voice);
 	int getVolume(float volume);
 

@@ -33,7 +33,7 @@ extern int wpCharaReloadSoundBank(int *state, const char *name);
 extern int wpCharaTopMenuBgmStart(void *state);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern int wpCharaTopMenuBgmSetVolume(void *state, float volume);
-extern int wpCharaStopNarration();
+extern int wpCharaStopNarration(float fade = 0.0f);
 extern void wpCharaInitModelDefs(WpModelDefineList *list);
 extern void wpDrawTexturedQuad2D(SceGxmTexture *const *tex, GxmCmdBuffer *cmd,
 				 unsigned int color, float x, float y, float w, float h);

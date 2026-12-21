@@ -47,7 +47,7 @@ struct __attribute__((aligned(8))) CSlideEffect {
 	float m_rectH;
 	std::map<int, bool> m_map;
 	uint8_t m_activeFlag;
-	uint8_t m_tailPad[7];
+	uint8_t m_tailPad[3];
 };
 
 struct CSlidePuzzleBoard {
@@ -65,7 +65,6 @@ struct CSlidePuzzleBoard {
 	CharaObject m_borderR;
 	CharaObject m_borderTop;
 	CharaObject m_borderBottom;
-	uint8_t m_borderPad[0x400];
 	CSlideEffect m_effects[10];
 	WpMenuDigitBank *m_digitBank;
 	SceGxmTexture *m_pieceTex[2];
@@ -84,7 +83,7 @@ public:
 	virtual void onPause() = 0;
 	virtual void render() = 0;
 	virtual void drawTimer(GxmCmdBuffer *cmd) = 0;
-	virtual int update() = 0;
+	virtual void update() = 0;
 	virtual void updateTimer() {}
 };
 
@@ -97,7 +96,7 @@ public:
 	virtual void onPause();
 	virtual void render();
 	virtual void drawTimer(GxmCmdBuffer *cmd) {}
-	virtual int update();
+	virtual void update();
 	virtual void updateTimer();
 
 	CSlideSeq *m_seq;
@@ -115,7 +114,7 @@ public:
 	virtual void onPause();
 	virtual void render();
 	virtual void drawTimer(GxmCmdBuffer *cmd) {}
-	virtual int update();
+	virtual void update();
 	virtual void updateTimer();
 
 	void setCameraMode(int mode);
@@ -149,11 +148,30 @@ struct CSlideHintEvent {
 struct CSlideFlipAnim;
 
 struct CSlideBoardHolder {
+	~CSlideBoardHolder();
 	CSlideSeq *m_seq;
 	std::vector<CSlideFlipTarget *> m_targets;
 	CSlideFlipAnim *m_flipAnim;
 
 	void build(bool flipA, bool flipB);
+};
+
+extern void wpCharaInitAppObjectCSubB(void *obj);
+
+struct CSlideSubB {
+	CSlideSubB() { wpCharaInitAppObjectCSubB(this); }
+	~CSlideSubB() {
+		if (m_first != NULL)
+			operator delete(m_first);
+		m_first = NULL;
+		m_last = NULL;
+		m_end = NULL;
+	}
+	uint32_t m_allocPad;
+	void **m_first;
+	void **m_last;
+	void **m_end;
+	uint32_t m_tail;
 };
 
 /* vtable 0x81223d64 (0x108 bytes) */
@@ -165,7 +183,7 @@ public:
 	virtual void onPause();
 	virtual void render();
 	virtual void drawTimer(GxmCmdBuffer *cmd);
-	virtual int update();
+	virtual void update();
 	virtual void updateTimer();
 
 	int stepGridIndex(int index, int dir, int count, bool wrapRow, bool wrapCol);
@@ -191,11 +209,11 @@ public:
 	int m_gridSize;
 	CSlideEffect *m_effectHint;
 	CSlideEffect *m_effectBack;
-	uint8_t m_subB[0x14];
+	CSlideSubB m_subB;
 	int m_playState;
 	int m_difficulty;
 	int m_subMode;
-	int m_totalCells;
+	unsigned int m_totalCells;
 	std::vector<int> m_boardIndices;
 	int m_pieceCount;
 	int m_dragTouchId;
@@ -213,7 +231,7 @@ public:
 	uint8_t m_flipA;
 	uint8_t m_flipB;
 	uint8_t m_flipPad[2];
-	int m_idleFrames;
+	unsigned int m_idleFrames;
 	CSlideBoardHolder *m_holder;
 	std::deque<CSlideHintEvent> m_hintQueue;
 	uint32_t m_tailFlag;
@@ -225,7 +243,7 @@ struct CSlideFlipTarget {
 	virtual ~CSlideFlipTarget() {}
 	virtual void reserveSlot() = 0;
 	virtual void onFinish() = 0;
-	virtual void step(float dt, int mode) = 0;
+	virtual void step(float dt) = 0;
 };
 
 struct CSlideFlipAnim {
@@ -257,7 +275,7 @@ struct CSlideFlipAnim {
 class CSlideSeq : public WpAppSceneBase {
 public:
 	CSlideSeq();
-	virtual ~CSlideSeq() {}
+	virtual ~CSlideSeq();
 	virtual void onEnter();
 	virtual void onExit();
 	virtual void onPause();
@@ -265,17 +283,23 @@ public:
 	virtual int render();
 
 	void switchState(int state);
+	void resetFlipAnim(int axis, float duration, float delayStep)
+	{
+		if (m_flipAnim != NULL)
+			delete m_flipAnim;
+		m_flipAnim = NULL;
+		m_flipAnim = new CSlideFlipAnim(axis, duration, delayStep);
+	}
 
 	WpModelDefineList m_modelDefs;
 	uint32_t m_modelPad;
-	uint8_t m_stage[0x461fc];
+	CSlidePuzzleBoard m_stage;
 	RenderSystem m_renderSys;
 	WpCamera m_camera;
 	CSlideStateBase *m_subState;
 	uint32_t m_state;
 	uint32_t m_initA;
 	uint32_t m_initB;
-	uint32_t m_reserved;
 	std::vector<CSlideStateBase *> m_history;
 	CSlideFlipAnim *m_flipAnim;
 	uint32_t m_flagA;

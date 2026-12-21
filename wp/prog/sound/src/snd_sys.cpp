@@ -182,9 +182,9 @@ int SndSys::playByName(const char *name, int priority, int slot)
 	return result;
 }
 
-int SndSys::stopSound(int voice)
+int SndSys::stopSound(int voice, float fade)
 {
-	return wpSndxStopSound(voice);
+	return wpSndxStopSound(voice, fade);
 }
 
 int SndSys::isSoundPlaying(int voice)

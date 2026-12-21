@@ -29,16 +29,20 @@ extern unsigned char g_charaDisplayStorage[];
 extern unsigned char g_hintAppState[];
 extern unsigned char g_charaRenderContext[];
 unsigned int g_wpDefaultFontId;
-unsigned char g_swMicActiveFlag;
+bool g_swMicActiveFlag;
 unsigned char g_charaLanguageFlag;
 
 extern "C" {
 int sceGxmTextureSetUAddrModeSafe(SceGxmTexture *texture, int mode);
 int sceGxmTextureSetVAddrModeSafe(SceGxmTexture *texture, int mode);
+int sceGxmShaderPatcherReleaseVertexProgram(SceGxmShaderPatcher *shaderPatcher,
+					    SceGxmVertexProgram *vertexProgram);
+int sceGxmShaderPatcherReleaseFragmentProgram(SceGxmShaderPatcher *shaderPatcher,
+					      SceGxmFragmentProgram *fragmentProgram);
 int sceSndxInstancePlay(int resId, int loop, int delay);
 int sceSndxInstanceSetVolume(int handle, float volume);
-int sceSndxInstanceSetPitch(int handle, float pitch);
-int sceSndxInstanceSetSpeed(int handle, float speed);
+int sceSndxInstanceSetFilterInLevel(int handle, float level);
+int sceSndxInstanceSetFilterOutLevel(int handle, float level);
 int sceSndxInstanceSetCategoryFlags(int handle, unsigned int flags);
 int sceSndxBuilderGetSndxNeededMemorySize(const void *desc, unsigned int *outSize, void *outInfo);
 int sceSndxBuildPackSndxd(const void *desc, void *outBuf, unsigned int bufSize,
@@ -49,7 +53,7 @@ extern "C" int sceSndxCategorySetVolume(unsigned int categoryId, float volume);
 extern WpModelPose *wpCreateNamedModelPose(WpModelDefineList *list, const char *name);
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
-extern int wpCharaStopNarration();
+extern int wpCharaStopNarration(float fade = 0.0f);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying();
 extern unsigned long long wpCharaInputIncrementCycleCounter(CharaInputState *state);
@@ -73,6 +77,7 @@ extern void wpCharaUpdateLightUniforms(RenderLightSystem *light, GxmCmdBuffer *c
 				       const void *viewMat);
 extern void wpCharaUpdateVoiceBillboard(void *anim, GxmCmdBuffer *cmd, const void *mat);
 extern void wpCharaInitMicRing(void *ring, int size, int initVal);
+extern void *wpFreeOwnedPtrA(void **ptr);
 extern int wpCharaTopMenuBgmStop(void *state, float fade);
 extern void wpCharaSetBasePathStorages(const char *soundPath, const char *basePath);
 extern int wpCharaReloadSoundBank(int *state, const char *name);
@@ -91,7 +96,7 @@ struct CharaCtrlSample;
 extern CharaCtrlSample g_charaCtrlSample;
 extern void wpCharaUpdateTouchInput(CBoundWaveSeq *seq, bool *outPressed, char *outBack);
 void wpCharaStepRecordState(void *state) __attribute__((noinline));
-extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active) __attribute__((noinline));
+extern void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, bool active) __attribute__((noinline));
 void wpCharaUpdateVoicePhysics(CBoundWaveVoice *voice, unsigned int frame) __attribute__((noinline));
 extern void wpMsgDialogShowSystemMsg(int msgId, int mode);
 unsigned char g_charaMotionReady;
@@ -141,9 +146,10 @@ static const char *s_boundWaveBgModelName = "m004_bg";
 
 static SceUID s_micThreadId = -1;
 volatile int g_bwMicThreadState = 0;
-volatile unsigned int g_bwMicFrameIndex = 0;
+unsigned int g_bwMicFrameIndex = 0;
 static int s_micWriteCursor = 0;
 static int s_voiceModelCursor = 0;
+static sce::Vectormath::Simd::Aos::Vector4 s_boundWaveShadowLightPos(0.0f, 0.0f, 0.0f, 0.0f);
 int16_t g_bwMicRingBuffer[256 * 256];
 static std::vector<int> s_micHistoryA;
 static std::vector<int> s_micHistoryB;
@@ -159,22 +165,17 @@ static CBoundWaveMusicIcons *wpBoundWaveInitMusicIcons(CBoundWaveMusicIcons *ico
 						       WpModelDefineList *models,
 						       RenderSystem *renderSys)
 {
+	new (&icons->m_poses) std::vector<WpModelPose *>(4, NULL);
 	icons->m_renderSys = renderSys;
-	WpModelPose **buf = static_cast<WpModelPose **>(operator new(4 * sizeof(WpModelPose *)));
-	for (int i = 0; i < 4; i++)
-		buf[i] = NULL;
-	icons->m_poses.reserve(4);
 	for (unsigned int i = 0; i < 4; i++) {
-		WpModelPose *pose = wpCreateNamedModelPose(models, s_boundWaveMusicIconNames[i]);
-		buf[i] = pose;
-		if (pose != NULL) {
-			pose->m_state = 0;
-			renderSys->add_gauge(pose);
+		icons->m_poses[i] = wpCreateNamedModelPose(models, s_boundWaveMusicIconNames[i]);
+		if (icons->m_poses[i] != NULL) {
+			icons->m_poses[i]->m_index = 0;
+			icons->m_renderSys->add_gauge(icons->m_poses[i]);
 		} else {
 			printf("%s unfound\n", s_boundWaveMusicIconNames[i]);
 		}
 	}
-	operator delete(buf);
 	return icons;
 }
 
@@ -241,7 +242,7 @@ int CBoundWaveSeq::setVoiceSlot(unsigned int slot)
 	}
 	m_bgmSlot = slot;
 	if (slot < 4 && s_boundWaveBgmNames[slot] != NULL) {
-		int handle = g_charaSndSysStorage.playByName(s_boundWaveBgmNames[slot], 4);
+		int handle = g_charaSndSysStorage.playByName(s_boundWaveBgmNames[slot], 4, 1);
 		m_bgmHandle = handle;
 		if (handle >= 0)
 			sceSndxInstanceSetCategoryFlags(handle, 4u);
@@ -249,14 +250,13 @@ int CBoundWaveSeq::setVoiceSlot(unsigned int slot)
 		m_bgmHandle = -1;
 	}
 
-	if (m_musicIcons != NULL) {
-		unsigned int count = static_cast<unsigned int>(m_musicIcons->m_poses.size());
-		for (unsigned int i = 0; i < count; i++) {
-			WpModelPose *pose = m_musicIcons->m_poses[i];
-			if (pose == NULL)
-				break;
-			pose->m_state = (i == m_bgmSlot) ? (unsigned)-1 : 0;
-		}
+	unsigned int curSlot = m_bgmSlot;
+	unsigned int count = static_cast<unsigned int>(m_musicIcons->m_poses.size());
+	for (unsigned int i = 0; i < count; i++) {
+		WpModelPose *pose = m_musicIcons->m_poses[i];
+		if (pose == NULL)
+			break;
+		pose->m_index = (i == curSlot) ? -1 : 0;
 	}
 	m_bgmDirty = 1;
 	return 1;
@@ -298,7 +298,7 @@ int CBoundWaveSeq::initAssets()
 			WpModelPose *pose = m_musicIcons->m_poses[i];
 			if (pose == NULL)
 				break;
-			pose->m_state = (i == m_bgmSlot) ? (unsigned)-1 : 0;
+			pose->m_index = (i == m_bgmSlot) ? -1 : 0;
 		}
 	}
 
@@ -337,47 +337,63 @@ int CBoundWaveSeq::initAssets()
 	return setVoiceSlot(4u);
 }
 
+static inline void wpBoundWaveDeleteSoundRes(CBoundWaveSoundRes *res)
+{
+	if (res->m_resId >= 0) {
+		int err = sceSndxResourceUnregister(res->m_resId, 0, 0);
+		if (err < 0)
+			printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n",
+			       res->m_resId, err);
+		else
+			res->m_resId = -1;
+	}
+	if (res->m_sndxBuf != NULL) {
+		free(res->m_sndxBuf);
+		res->m_sndxBuf = NULL;
+	}
+	if (res->m_pcmBuf != NULL) {
+		free(res->m_pcmBuf);
+		res->m_pcmBuf = NULL;
+	}
+	delete res;
+}
+
+static inline void wpBoundWaveDeleteVoice(CBoundWaveVoice *voice)
+{
+	if (voice->m_mainPose != NULL) {
+		voice->m_owner->m_renderSys.remove_instance(voice->m_mainPose);
+		voice->m_owner->m_lightMain.remove_instance(voice->m_mainPose);
+		WpModelPose::release(voice->m_mainPose);
+		voice->m_mainPose = NULL;
+	}
+	if (voice->m_shadowPose != NULL) {
+		voice->m_owner->m_renderSys.remove_instance(voice->m_shadowPose);
+		WpModelPose::release(voice->m_shadowPose);
+		voice->m_shadowPose = NULL;
+	}
+	if (voice->m_soundRes != NULL)
+		wpBoundWaveDeleteSoundRes(voice->m_soundRes);
+	voice->m_soundRes = NULL;
+	if (voice->m_anim != NULL)
+		delete voice->m_anim;
+	voice->m_anim = NULL;
+	delete voice;
+}
+
 void CBoundWaveSeq::cleanupVoices()
 {
-	std::vector<CBoundWaveVoice *> *lists[2] = { &m_activeVoices, &m_fadingVoices };
-	for (int l = 0; l < 2; l++) {
-		std::vector<CBoundWaveVoice *> &vec = *lists[l];
-		for (size_t i = 0; i < vec.size(); i++) {
-			CBoundWaveVoice *voice = vec[i];
-			if (voice == NULL)
-				continue;
-			if (voice->m_mainPose != NULL) {
-				m_renderSys.remove_instance(voice->m_mainPose);
-				m_lightMain.remove_instance(voice->m_mainPose);
-				WpModelPose::release(voice->m_mainPose);
-				voice->m_mainPose = NULL;
-			}
-			if (voice->m_shadowPose != NULL) {
-				m_renderSys.remove_instance(voice->m_shadowPose);
-				WpModelPose::release(voice->m_shadowPose);
-				voice->m_shadowPose = NULL;
-			}
-			CBoundWaveSoundRes *res = voice->m_soundRes;
-			if (res != NULL) {
-				if (res->m_resId >= 0) {
-					int err = sceSndxResourceUnregister(res->m_resId, 0, 0);
-					if (err < 0)
-						printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n",
-						       res->m_resId, err);
-					else
-						res->m_resId = -1;
-				}
-				delete res;
-				voice->m_soundRes = NULL;
-			}
-			if (voice->m_anim != NULL) {
-				delete voice->m_anim;
-				voice->m_anim = NULL;
-			}
-			delete voice;
-		}
-		vec.clear();
+	for (std::vector<CBoundWaveVoice *>::iterator it = m_activeVoices.begin();
+	     it != m_activeVoices.end(); ++it) {
+		if (*it != NULL)
+			wpBoundWaveDeleteVoice(*it);
 	}
+	m_activeVoices.clear();
+	for (std::vector<CBoundWaveVoice *>::iterator it = m_fadingVoices.begin();
+	     it != m_fadingVoices.end(); ++it) {
+		if (*it != NULL)
+			wpBoundWaveDeleteVoice(*it);
+	}
+	m_fadingVoices.clear();
 }
 
 static CBoundWaveVoice *wpBoundWaveCreateVoice(CBoundWaveSeq *owner,
@@ -394,26 +410,19 @@ static CBoundWaveVoice *wpBoundWaveCreateVoice(CBoundWaveSeq *owner,
 		return NULL;
 	}
 
-	CBoundWaveVoice *voice = new CBoundWaveVoice();
-	if (voice == NULL) {
-		WpModelPose::release(shadowPose);
-		WpModelPose::release(mainPose);
+	CBoundWaveVoice *voice = new CBoundWaveVoice(owner, mainPose, shadowPose);
+	if (voice == NULL)
 		return NULL;
-	}
-	voice->m_owner = owner;
-	voice->m_mainPose = mainPose;
-	voice->m_shadowPose = shadowPose;
 
-	float sx = sinf(phase) * radius;
-	float cz = cosf(phase) * radius;
-	float32x4_t pos = { sx, 2.0f, cz, 1.0f };
-	voice->m_position = pos;
+	float sx = radius * sinf(phase);
+	float cz = radius * cosf(phase);
+	sce::Vectormath::Simd::Aos::Vector4 pos(sx, 2.0f, cz, 0.0f);
+	voice->m_position = pos.get128();
 	voice->m_radius = radius;
 	voice->m_phase = phase;
 	voice->m_kind = kind;
 	voice->m_soundRes = NULL;
 	voice->m_playHandle = -1;
-	voice->m_flags = 0;
 	voice->m_startTime = 0;
 	voice->m_reservedA = 0;
 	voice->m_reservedB = 0;
@@ -421,17 +430,18 @@ static CBoundWaveVoice *wpBoundWaveCreateVoice(CBoundWaveSeq *owner,
 	voice->m_animTime = -1.0f;
 	voice->m_state = 0;
 	voice->m_scale = 2.0f;
-	anim->m_pos = pos;
+	anim->m_pos = pos.get128();
 
-	owner->m_lightMain.add_instance(mainPose);
-	owner->m_renderSys.add_instance(mainPose);
-	if (owner->m_lightParam != NULL) {
-		const unsigned char *base = static_cast<const unsigned char *>(owner->m_lightParam);
-		voice->m_shaderParams.setVertexVector(0, base + 8);
-		voice->m_shaderParams.setFragmentVector(5, base + 8);
+	voice->m_owner->m_lightMain.add_instance(mainPose);
+	voice->m_owner->m_renderSys.add_instance(mainPose);
+	voice->m_shaderParams.setVertexVector(
+		0, static_cast<const unsigned char *>(voice->m_owner->m_lightParam) + 8);
+	voice->m_shaderParams.setFragmentVector(
+		5, static_cast<const unsigned char *>(voice->m_owner->m_lightParam) + 8);
+	if (voice->m_shadowPose != NULL) {
+		voice->m_owner->m_renderSys.add_instance(shadowPose);
+		voice->m_shadowPose->m_renderData = reinterpret_cast<WpLightDesc *>(&voice->m_shaderParams);
 	}
-	if (voice->m_shadowPose != NULL)
-		owner->m_renderSys.add_instance(voice->m_shadowPose);
 	return voice;
 }
 
@@ -439,7 +449,7 @@ void CBoundWaveSeq::spawnVoice()
 {
 	if (m_activeVoices.size() >= 12) {
 		CBoundWaveVoice *oldest = m_activeVoices.front();
-		if (oldest->m_state < 2)
+		if (oldest->m_state == 0 || oldest->m_state == 1)
 			oldest->m_state = 2;
 		m_fadingVoices.push_back(oldest);
 		m_activeVoices.erase(m_activeVoices.begin());
@@ -455,14 +465,19 @@ void CBoundWaveSeq::spawnVoice()
 	if (count > 0 && count <= 500 && count % 50 == 0)
 		reinterpret_cast<WpAppMenu *>(g_hintAppState)->postMilestoneActivity(4, count);
 
-	if (m_guideState <= 2)
+	if (m_guideState == 0 || m_guideState == 1 || m_guideState == 2)
 		m_guideState = 3;
 
-	float angle = (static_cast<float>(rand()) / 32767.0f) * 6.2831855f;
-	if (m_micReserved[0] != 0) {
+	float radius = 0.0f;
+	if (m_recReserved[0] != 0)
+		radius = *reinterpret_cast<const float *>(m_recReserved[0] + 0x20);
+	float angle = (static_cast<float>(rand()) / 2147483648.0f) * 3.1415927f * 2.0f;
+	(void)sinf(angle);
+	(void)cosf(angle);
+	if (m_bgModel != NULL) {
 		CBoundWaveAnimParams *anim = new CBoundWaveAnimParams();
 		if (anim != NULL) {
-			anim->m_cur = 0.0f;
+			anim->m_cur = *reinterpret_cast<const float *>(&m_bgModel);
 			anim->m_start = 13.0f;
 			anim->m_end = 90.0f;
 			anim->m_limit = 30.0f;
@@ -470,12 +485,12 @@ void CBoundWaveSeq::spawnVoice()
 			anim->m_out = 13.0f;
 			anim->m_t = 0.0f;
 			CBoundWaveVoice *voice = wpBoundWaveCreateVoice(
-				this, &m_modelDefs, s_voiceModelCursor, anim, 100.0f, angle);
+				this, &m_modelDefs, s_voiceModelCursor, anim, radius, angle);
 			if (voice != NULL) {
 				m_activeVoices.push_back(voice);
 				s_voiceModelCursor++;
-				if (s_voiceModelCursor >= 6)
-					s_voiceModelCursor = 0;
+				if (static_cast<unsigned int>(s_voiceModelCursor) >= 6u)
+					s_voiceModelCursor -= 6;
 			} else {
 				delete anim;
 			}
@@ -511,6 +526,8 @@ void CBoundWaveSeq::updateGuideAndHint()
 			m_guideState = 2;
 		}
 		break;
+	case 2:
+		break;
 	case 3:
 		if (m_recording == 0) {
 			wpCharaPlayNarrationForce(21);
@@ -523,6 +540,7 @@ void CBoundWaveSeq::updateGuideAndHint()
 			m_guideState = 3;
 		} else if (wpCharaSndSysIsCurrentPlaying() == 0) {
 			m_guideState = 5;
+			g_charaLanguageFlag = 1;
 		}
 		break;
 	default:
@@ -533,6 +551,7 @@ void CBoundWaveSeq::updateGuideAndHint()
 __attribute__((noinline))
 static void wpBoundWaveUpdateVoiceMaterial(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
 {
+	using namespace sce::Vectormath::Simd::Aos;
 	float t = (voice->m_radius - 50.0f) / 250.0f;
 	t = fminf(fmaxf(t, 0.0f), 1.0f);
 	float emissive = (1.0f - t) * 2.0f + t * 20.0f;
@@ -542,40 +561,38 @@ static void wpBoundWaveUpdateVoiceMaterial(CBoundWaveVoice *voice, GxmCmdBuffer 
 		return;
 	unsigned int count = pose->m_partCount;
 	for (unsigned int i = 0; i < count; i++) {
-		WpPosePart *part = pose->part(i, 0);
+		WpPosePart *part = voice->m_mainPose->part(i, 0);
 		const void *src = part->m_program->materialSecondary();
 		unsigned int *dst = static_cast<unsigned int *>(cmd->m_third.allocAligned(80, 16));
 		memcpy(dst, src, 80);
-		reinterpret_cast<float *>(dst)[15] = emissive;
 		part->m_state[1] = reinterpret_cast<unsigned int>(dst);
+		Vector4 v = *reinterpret_cast<const Vector4 *>(dst + 12);
+		v.setW(emissive);
+		*reinterpret_cast<Vector4 *>(dst + 12) = v;
 	}
 }
 
 __attribute__((noinline))
 static void wpBoundWaveUpdateVoiceTransform(CBoundWaveVoice *voice, GxmCmdBuffer *cmd)
 {
+	using namespace sce::Vectormath::Simd::Aos;
 	float scale = voice->m_scale / 10.0f;
 	WpModelPose *pose = voice->m_mainPose;
+	Vector3 pos(voice->m_position);
 	if (pose != NULL) {
-		float32x4_t *mat = reinterpret_cast<float32x4_t *>(pose);
-		float32x4_t x = { scale, 0.0f, 0.0f, 0.0f };
-		float32x4_t y = { 0.0f, scale, 0.0f, 0.0f };
-		float32x4_t z = { 0.0f, 0.0f, scale, 0.0f };
-		float32x4_t w = voice->m_position;
-		mat[0] = x;
-		mat[1] = y;
-		mat[2] = z;
-		mat[3] = w;
+		Matrix4 mat = Matrix4::scale(Vector3(scale));
+		mat.setTranslation(pos);
+		*reinterpret_cast<Matrix4 *>(pose) = mat;
 	}
 	if (voice->m_shadowPose != NULL) {
-		sce::Vectormath::Simd::Aos::Vector4 color(0.0f, 0.0f, 0.0f, 1.0f);
-		sce::Vectormath::Simd::Aos::Vector4 target(voice->m_position);
-		sce::Vectormath::Simd::Aos::Vector4 lightColor(1.0f, 1.0f, 1.0f, 1.0f);
+		Vector4 lightColor(0.0f, 1.0f, 0.0f, 0.0f);
 		wpCharaSetupCausticShadow(cmd,
-					  reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(voice->m_shadowPose->m_transform),
+					  reinterpret_cast<Matrix4 *>(voice->m_shadowPose->m_transform),
 					  reinterpret_cast<WpShaderParams *>(&voice->m_shaderParams),
-					  &target, &color, &lightColor,
-					  100.0f, scale, scale, 0.5f, 0u);
+					  reinterpret_cast<const Vector4 *>(&voice->m_position),
+					  &s_boundWaveShadowLightPos,
+					  &lightColor,
+					  30.0f, voice->m_scale, scale, 1.5f, 0u);
 	}
 }
 
@@ -651,7 +668,7 @@ void CBoundWaveSeq::onExit()
 		WpBoundWaveEffect *fx = wpCharaCreateWaveEffect(
 			reinterpret_cast<WpBoundWaveEffect *>(operator new(0x18u)),
 			static_cast<WpBoundWaveTexSet4 *>(texWave), 0);
-		m_micReserved[3] = reinterpret_cast<uintptr_t>(fx);
+		m_centerSphere = reinterpret_cast<WpModelPose *>(fx);
 	}
 	void *texWaveS = wpCharaCreateWaveTex("tex_wave_s", "tex_brightness_s");
 	m_defState[1] = reinterpret_cast<uintptr_t>(texWaveS);
@@ -659,7 +676,7 @@ void CBoundWaveSeq::onExit()
 		WpBoundWaveEffect *fx = wpCharaCreateWaveEffect(
 			reinterpret_cast<WpBoundWaveEffect *>(operator new(0x18u)),
 			static_cast<WpBoundWaveTexSet4 *>(texWaveS), 1);
-		m_micReserved[4] = reinterpret_cast<uintptr_t>(fx);
+		m_bgModel = reinterpret_cast<WpModelPose *>(fx);
 	}
 	m_defState[2] = reinterpret_cast<uintptr_t>(wpCharaCreateWaveDefault());
 
@@ -696,7 +713,7 @@ WpAppSceneBase *CBoundWaveSeq::update()
 	pressed = pressed && (m_bgmSlot < 4u);
 	wpCharaStepRecordState(&m_micReserved[1]);
 
-	wpCharaUpdateMicCapture(this, pressed ? 1 : 0);
+	wpCharaUpdateMicCapture(this, pressed);
 	m_poseList.resetMatrices();
 	m_poseCollection.resetMatrices();
 
@@ -773,6 +790,38 @@ WpAppSceneBase *CBoundWaveSeq::update()
 	return NULL;
 }
 
+struct WpBoundWaveTexSet4 {
+	SceGxmTexture *m_tex[4];
+	WpBoundWaveTexSet4()
+	{
+		m_tex[0] = NULL;
+		m_tex[1] = NULL;
+		m_tex[2] = NULL;
+		m_tex[3] = NULL;
+	}
+};
+
+struct WpBoundWaveTexSet5 {
+	SceGxmTexture *m_tex[5];
+	WpBoundWaveTexSet5()
+	{
+		m_tex[0] = NULL;
+		m_tex[1] = NULL;
+		m_tex[2] = NULL;
+		m_tex[3] = NULL;
+		m_tex[4] = NULL;
+	}
+};
+
+struct WpBoundWaveEffect {
+	WpBoundWaveTexSet4 *m_texSet;
+	SceGxmVertexProgram *m_vertProg;
+	SceGxmFragmentProgram *m_fragProg;
+	const SceGxmProgramParameter *m_mvpParam;
+	const SceGxmProgramParameter *m_param;
+	uint8_t m_simpleMode;
+};
+
 void CBoundWaveSeq::onPause()
 {
 	g_swMicActiveFlag = 0;
@@ -784,10 +833,9 @@ void CBoundWaveSeq::onPause()
 	sceSndxCategorySetVolume(1u, 1.0f);
 	sceSndxCategorySetVolume(2u, 1.0f);
 
-	if (m_ringMeta[0] != 0) {
-		delete reinterpret_cast<void *>(m_ringMeta[0]);
-		m_ringMeta[0] = 0;
-	}
+	if (m_recReserved[0] != 0)
+		operator delete(reinterpret_cast<void *>(m_recReserved[0]));
+	m_recReserved[0] = 0;
 	cleanupVoices();
 	m_poseList.clear();
 	m_poseCollection.clear();
@@ -795,7 +843,7 @@ void CBoundWaveSeq::onPause()
 	sceMotionStopSampling();
 	if (s_micThreadState == 1)
 		s_micThreadState = 2;
-	int stat = 0;
+	int stat;
 	SceUInt timeout = 1000000;
 	int err = sceKernelWaitThreadEnd(s_micThreadId, &stat, &timeout);
 	if (err != 0)
@@ -809,22 +857,72 @@ void CBoundWaveSeq::onPause()
 		delete m_touchMeObj;
 		m_touchMeObj = NULL;
 	}
-	if (m_glyph != NULL) {
+	if (m_glyph != NULL)
 		delete m_glyph;
-		m_glyph = NULL;
+	m_glyph = NULL;
+
+	if (m_centerSphere != NULL) {
+		WpBoundWaveEffect *fx = reinterpret_cast<WpBoundWaveEffect *>(m_centerSphere);
+		SceGxmShaderPatcher *patcher =
+			wpGetShaderPatcher(reinterpret_cast<unsigned char *>(g_shaderPatcherObject));
+		sceGxmShaderPatcherReleaseVertexProgram(patcher, fx->m_vertProg);
+		sceGxmShaderPatcherReleaseFragmentProgram(patcher, fx->m_fragProg);
+		operator delete(fx);
 	}
-	if (m_musicIcons != NULL) {
-		for (size_t i = 0; i < m_musicIcons->m_poses.size(); i++) {
-			WpModelPose *pose = m_musicIcons->m_poses[i];
-			if (pose != NULL) {
-				m_musicIcons->m_renderSys->remove_gauge(pose);
-				WpModelPose::release(pose);
-			}
-		}
-		m_musicIcons->m_poses.clear();
+	m_centerSphere = NULL;
+
+	if (m_bgModel != NULL) {
+		WpBoundWaveEffect *fx = reinterpret_cast<WpBoundWaveEffect *>(m_bgModel);
+		SceGxmShaderPatcher *patcher =
+			wpGetShaderPatcher(reinterpret_cast<unsigned char *>(g_shaderPatcherObject));
+		sceGxmShaderPatcherReleaseVertexProgram(patcher, fx->m_vertProg);
+		sceGxmShaderPatcherReleaseFragmentProgram(patcher, fx->m_fragProg);
+		operator delete(fx);
+	}
+	m_bgModel = NULL;
+
+	if (m_lightParam != NULL)
+		operator delete(wpFreeOwnedPtrA(reinterpret_cast<void **>(const_cast<void *>(m_lightParam))));
+	m_lightParam = NULL;
+
+	if (m_musicIcons != NULL)
 		delete m_musicIcons;
-		m_musicIcons = NULL;
+	m_musicIcons = NULL;
+
+	if (m_defState[2] != 0) {
+		WpBoundWaveTexSet5 *set = reinterpret_cast<WpBoundWaveTexSet5 *>(m_defState[2]);
+		WpModelTextureManager *mgr = g_charaHeapManager.m_textureManager;
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[0]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[1]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[2]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[3]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[4]));
+		delete set;
 	}
+	m_defState[2] = 0;
+
+	if (m_defState[1] != 0) {
+		WpBoundWaveTexSet4 *set = reinterpret_cast<WpBoundWaveTexSet4 *>(m_defState[1]);
+		WpModelTextureManager *mgr = g_charaHeapManager.m_textureManager;
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[1]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[2]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[0]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[3]));
+		delete set;
+	}
+	m_defState[1] = 0;
+
+	if (m_defState[0] != 0) {
+		WpBoundWaveTexSet4 *set = reinterpret_cast<WpBoundWaveTexSet4 *>(m_defState[0]);
+		WpModelTextureManager *mgr = g_charaHeapManager.m_textureManager;
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[1]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[2]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[0]));
+		mgr->release(reinterpret_cast<WpModelTexture *>(set->m_tex[3]));
+		delete set;
+	}
+	m_defState[0] = 0;
+
 	wpCharaReleaseResourceDir("boundwave");
 }
 
@@ -883,46 +981,15 @@ WpAppSceneBase *wpCreateSwSeq(int arg)
 	return NULL;
 }
 
-struct WpBoundWaveTexMgr {
-	virtual ~WpBoundWaveTexMgr() {}
-	virtual SceGxmTexture *load(const char *name) = 0;
-	virtual void release(SceGxmTexture *tex) = 0;
-};
-
-WpBoundWaveTexMgr *g_boundWaveTexMgr;
-
-struct WpBoundWaveTexSet4 {
-	SceGxmTexture *m_tex[4];
-	WpBoundWaveTexSet4()
-	{
-		m_tex[0] = NULL;
-		m_tex[1] = NULL;
-		m_tex[2] = NULL;
-		m_tex[3] = NULL;
-	}
-};
-
-struct WpBoundWaveTexSet5 {
-	SceGxmTexture *m_tex[5];
-	WpBoundWaveTexSet5()
-	{
-		m_tex[0] = NULL;
-		m_tex[1] = NULL;
-		m_tex[2] = NULL;
-		m_tex[3] = NULL;
-		m_tex[4] = NULL;
-	}
-};
-
 /* 0x81017112 */
 __attribute__((noinline)) void *wpCharaCreateWaveTex(const char *name, const char *brightness)
 {
 	wpCharaSetBasePathStorages("graphics/boundwave/", "");
-	WpBoundWaveTexMgr *mgr = g_boundWaveTexMgr;
-	SceGxmTexture *texA = mgr->load(name);
-	SceGxmTexture *texJiraA = mgr->load("tex_jira_a");
-	SceGxmTexture *texJiraB = mgr->load("tex_jira_b");
-	SceGxmTexture *texB = mgr->load(brightness);
+	WpModelTextureManager *mgr = g_charaHeapManager.m_textureManager;
+	SceGxmTexture *texA = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load(name)));
+	SceGxmTexture *texJiraA = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_jira_a")));
+	SceGxmTexture *texJiraB = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_jira_b")));
+	SceGxmTexture *texB = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load(brightness)));
 	if (texJiraA != NULL && texJiraB != NULL && texA != NULL && texB != NULL) {
 		sceGxmTextureSetVAddrModeSafe(texJiraA, 0);
 		sceGxmTextureSetUAddrModeSafe(texJiraA, 0);
@@ -936,13 +1003,13 @@ __attribute__((noinline)) void *wpCharaCreateWaveTex(const char *name, const cha
 		return set;
 	}
 	if (texA != NULL)
-		mgr->release(texA);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texA));
 	if (texJiraA != NULL)
-		mgr->release(texJiraA);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texJiraA));
 	if (texJiraB != NULL)
-		mgr->release(texJiraB);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texJiraB));
 	if (texB != NULL)
-		mgr->release(texB);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texB));
 	return NULL;
 }
 
@@ -950,12 +1017,12 @@ __attribute__((noinline)) void *wpCharaCreateWaveTex(const char *name, const cha
 __attribute__((noinline)) void *wpCharaCreateWaveDefault()
 {
 	wpCharaSetBasePathStorages("graphics/boundwave/", "");
-	WpBoundWaveTexMgr *mgr = g_boundWaveTexMgr;
-	SceGxmTexture *texGauge = mgr->load("tex_level_gauge");
-	SceGxmTexture *texBar = mgr->load("tex_level_bar");
-	SceGxmTexture *texMic = mgr->load("tex_mic_normal_big");
-	SceGxmTexture *texRec = mgr->load("tex_mic_rec");
-	SceGxmTexture *texBroken = mgr->load("tex_mic_broken");
+	WpModelTextureManager *mgr = g_charaHeapManager.m_textureManager;
+	SceGxmTexture *texGauge = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_level_gauge")));
+	SceGxmTexture *texBar = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_level_bar")));
+	SceGxmTexture *texMic = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_mic_normal_big")));
+	SceGxmTexture *texRec = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_mic_rec")));
+	SceGxmTexture *texBroken = reinterpret_cast<SceGxmTexture *>(const_cast<WpModelTexture *>(mgr->load("tex_mic_broken")));
 	if (texGauge != NULL && texBar != NULL && texMic != NULL &&
 	    texRec != NULL && texBroken != NULL) {
 		sceGxmTextureSetVAddrModeSafe(texGauge, 2);
@@ -972,16 +1039,48 @@ __attribute__((noinline)) void *wpCharaCreateWaveDefault()
 		return set;
 	}
 	if (texGauge != NULL)
-		mgr->release(texGauge);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texGauge));
 	if (texBar != NULL)
-		mgr->release(texBar);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texBar));
 	if (texMic != NULL)
-		mgr->release(texMic);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texMic));
 	if (texRec != NULL)
-		mgr->release(texRec);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texRec));
 	if (texBroken != NULL)
-		mgr->release(texBroken);
+		mgr->release(reinterpret_cast<WpModelTexture *>(texBroken));
 	return NULL;
+}
+
+struct WpBoundWaveCamera {
+	float m_fovY;
+	float m_aspect;
+	float m_width;
+	float m_height;
+	float m_near;
+	float m_tiltRad;
+	float32x4_t m_eyePos;
+};
+
+/* 0x81017e34 */
+__attribute__((noinline)) void wpBoundWaveUpdateCamera(WpBoundWaveCamera *cam,
+						       WpMat4 *outView, WpMat4 *outProj)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+
+	cam->m_height = cam->m_aspect / (tanf(cam->m_fovY * 0.5f) * 2.0f);
+	cam->m_width = cam->m_aspect / (sinf(cam->m_fovY * 0.5f) * 2.0f);
+	cam->m_tiltRad = wpDegToRad(-30.0f);
+
+	float s = sinf(cam->m_tiltRad);
+	float eyeY = cam->m_width * s + cam->m_height;
+	float c = cosf(cam->m_tiltRad);
+	float eyeZ = cam->m_width * c + cam->m_aspect * 0.5f;
+	Point3 eye(0.0f, eyeY, eyeZ);
+	Point3 target(0.0f, -15.0f, 0.0f);
+	cam->m_eyePos = eye.get128();
+
+	*reinterpret_cast<Matrix4 *>(outView) = Matrix4::lookAt(eye, target, Vector3::yAxis());
+	*reinterpret_cast<Matrix4 *>(outProj) = Matrix4::perspective(cam->m_fovY, 16.0f / 9.0f, 0.1f, 32768.0f);
 }
 
 struct WpBoundWaveMotionState {
@@ -990,64 +1089,76 @@ struct WpBoundWaveMotionState {
 };
 
 /* 0x810183a4 */
+static inline int wpBoundWaveStepAxis(int &state, float v, float thresh)
+{
+	if (state == 1) {
+		if (v <= 0.0f)
+			state = 0;
+	} else if (state == 2) {
+		if (v >= 0.0f)
+			state = 0;
+	}
+	if (state == 0) {
+		if (v > thresh) {
+			state = 1;
+			return 1;
+		}
+		if (v < -thresh) {
+			state = 2;
+			return 2;
+		}
+	}
+	return 0;
+}
+
 __attribute__((noinline)) void wpCharaStepRecordState(void *statePtr)
 {
 	WpBoundWaveMotionState *st = static_cast<WpBoundWaveMotionState *>(statePtr);
 	SceMotionState motion;
-	static const float s_thresholds[3] = { 7.5f, 5.0f, 3.6f };
 
 	sceMotionGetState(&motion);
-	const float vel[3] = {
-		motion.angularVelocity.x,
-		motion.angularVelocity.y,
-		motion.angularVelocity.z,
-	};
-	for (int axis = 0; axis < 3; ++axis) {
-		int cur = st->m_axisState[axis];
-		float v = vel[axis];
-		if ((cur == 1 && v <= 0.0f) || (cur == 2 && v >= 0.0f)) {
-			cur = 0;
-			st->m_axisState[axis] = 0;
-		}
-		int trig = 0;
-		if (cur == 0) {
-			if (v > s_thresholds[axis]) {
-				trig = 1;
-				st->m_axisState[axis] = 1;
-			} else if (v < -s_thresholds[axis]) {
-				trig = 2;
-				st->m_axisState[axis] = 2;
-			}
-		}
-		st->m_axisTrigger[axis] = trig;
-	}
+	st->m_axisTrigger[0] = wpBoundWaveStepAxis(st->m_axisState[0], motion.angularVelocity.x, 7.5f);
+	st->m_axisTrigger[1] = wpBoundWaveStepAxis(st->m_axisState[1], motion.angularVelocity.y, 5.0f);
+	st->m_axisTrigger[2] = wpBoundWaveStepAxis(st->m_axisState[2], motion.angularVelocity.z, 3.6f);
 }
 
 /* 0x8101b414 */
 __attribute__((noinline)) void wpCharaUpdateVoicePhysics(
 	CBoundWaveVoice *voice, unsigned int frame)
 {
-	if (voice->m_state == 0) {
+	switch (voice->m_state) {
+	case 0:
 		voice->m_scale += (2.0f / 3.0f);
 		if (voice->m_scale > 10.0f) {
 			voice->m_scale = 10.0f;
 			voice->m_state = 1;
 		}
-	} else if (voice->m_state == 2) {
+		break;
+	case 2:
 		voice->m_scale -= 0.5f;
 		if (voice->m_scale < 0.0f) {
 			voice->m_scale = 0.0f;
 			voice->m_state = 3;
 		}
+		break;
+	default:
+		break;
 	}
 
 	float stepRad = wpDegToRad(25.0f);
 	float animTime = voice->m_animTime;
 	CBoundWaveAnimParams *anim = voice->m_anim;
 	float clamped = (animTime < 0.0f) ? 0.0f : animTime;
-	float cur = (1.0f - clamped) * anim->m_start + clamped * anim->m_end;
+	float cur = 0.0f;
+	float outT = 0.0f;
+	if (!(clamped < 0.0f)) {
+		float start = anim->m_start;
+		float end = anim->m_end;
+		cur = (1.0f - clamped) * start + clamped * end;
+		outT = clamped;
+	}
 	anim->m_out = cur;
-	anim->m_t = clamped;
+	anim->m_t = outT;
 
 	if (animTime >= 0.0f) {
 		voice->m_animTime = animTime + (1.0f / 60.0f);
@@ -1057,26 +1168,26 @@ __attribute__((noinline)) void wpCharaUpdateVoicePhysics(
 
 	float phase = fmodf(voice->m_phase + stepRad * (1.0f / 60.0f), 6.2831855f);
 	voice->m_phase = phase;
-	float x = voice->m_radius * sinf(phase);
-	float z = voice->m_radius * cosf(phase);
-	float32x4_t pos = { x, 0.0f, z, voice->m_scale };
-	voice->m_position = pos;
-	anim->m_pos = pos;
+	float radius = voice->m_radius;
+	float x = radius * sinf(phase);
+	float z = radius * cosf(phase);
+	sce::Vectormath::Simd::Aos::Vector4 pos(x, 0.0f, z, voice->m_scale);
+	voice->m_position = pos.get128();
+	voice->m_anim->m_pos = pos.get128();
 
-	CBoundWaveSoundRes *res = voice->m_soundRes;
-	if (res != NULL) {
-		const int *timing = reinterpret_cast<const int *>(res->m_data);
-		if (static_cast<int>((frame + 1u) % 128u) == timing[0]) {
-			int handle = sceSndxInstancePlay(res->m_resId, 0, 0);
+	if (voice->m_soundRes != NULL) {
+		int signedFrame = static_cast<int>(frame);
+		if ((signedFrame + 1) % 128 == voice->m_soundRes->m_startSlot) {
+			int handle = sceSndxInstancePlay(voice->m_soundRes->m_resId, 0, 0);
 			voice->m_playHandle = handle;
 			if (handle >= 0) {
 				sceSndxInstanceSetCategoryFlags(handle, 2u);
 				sceSndxInstanceSetVolume(voice->m_playHandle, 1.0f);
-				sceSndxInstanceSetPitch(voice->m_playHandle, 1.0f);
-				sceSndxInstanceSetSpeed(voice->m_playHandle, 4.0f);
+				sceSndxInstanceSetFilterInLevel(voice->m_playHandle, 1.0f);
+				sceSndxInstanceSetFilterOutLevel(voice->m_playHandle, 4.0f);
 			}
 		}
-		if (static_cast<int>(frame) == timing[1])
+		if (signedFrame == voice->m_soundRes->m_endSlot)
 			voice->m_animTime = 0.0f;
 	}
 }
@@ -1152,10 +1263,10 @@ static inline __attribute__((always_inline)) std::vector<int> &wpBoundWaveMicPea
 __attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
 	CBoundWaveMicSample *sample, int startSlot, int endSlot, int sampleCount)
 {
-	int shifted = endSlot + 3;
+	int endMod = (endSlot + 3) % 128;
 	sample->m_startSlot = startSlot;
 	sample->m_sampleCount = sampleCount;
-	sample->m_endSlot = shifted - ((shifted / 128) * 128);
+	sample->m_endSlot = endMod;
 	sample->m_pcmBuf = NULL;
 	sample->m_sndxSize = 0;
 	sample->m_sndxBuf = NULL;
@@ -1197,6 +1308,7 @@ __attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
 	inst.m_regionCount = 1;
 	inst.m_regions = &region;
 
+	unsigned int buildInfo;
 	WpSndxBuilderInstList instList;
 	instList.m_count = 1;
 	instList.m_items = &inst;
@@ -1212,7 +1324,6 @@ __attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
 	bank.m_instListCount = 1;
 	bank.m_instLists = &instList;
 
-	uint64_t buildInfo = 0;
 	int err = sceSndxBuilderGetSndxNeededMemorySize(&bank, &sample->m_sndxSize, &buildInfo);
 	if (err < 0) {
 		printf("Error: sceSndxBuilderGetSndxNeededMemorySize() %x\n", err);
@@ -1232,11 +1343,12 @@ __attribute__((noinline)) static CBoundWaveMicSample *wpBoundWaveMicSampleInit(
 }
 
 /* 0x8101bad8 */
-static int wpBoundWaveAnalyzeMic(unsigned char slot, float *outLevel)
+__attribute__((noinline))
+static int wpBoundWaveAnalyzeMic(unsigned int slot, float *outLevel)
 {
 	unsigned int sum = 0;
 	int peak = 0;
-	const int16_t *samples = &s_micRingBuffer[static_cast<unsigned int>(slot) * 256u];
+	const int16_t *samples = &s_micRingBuffer[(slot & 0xFFu) * 256u];
 	for (unsigned int i = 0; i < 256u; ++i) {
 		int v = abs(static_cast<int>(samples[i]));
 		sum += static_cast<unsigned int>(v);
@@ -1244,12 +1356,11 @@ static int wpBoundWaveAnalyzeMic(unsigned char slot, float *outLevel)
 			peak = v;
 	}
 	int avg = static_cast<int>(sum >> 8);
-	std::vector<int> &avgHistory = wpBoundWaveMicAvgHistory();
-	std::vector<int> &peakHistory = wpBoundWaveMicPeakHistory();
-	unsigned int idx = static_cast<unsigned int>(s_micWriteCursor) % avgHistory.size();
-	avgHistory[idx] = avg;
-	peakHistory[idx] = peak;
-	s_micWriteCursor = s_micWriteCursor + 1;
+	unsigned int cur = static_cast<unsigned int>(s_micWriteCursor);
+	unsigned int idx = cur % s_micHistoryB.size();
+	s_micHistoryB[idx] = avg;
+	s_micHistoryA[idx] = peak;
+	s_micWriteCursor = static_cast<int>(cur + 1u);
 
 	float level = fminf(sqrtf(static_cast<float>(avg)) / 60.0f, 1.0f);
 	*outLevel = level;
@@ -1296,12 +1407,12 @@ static CBoundWaveMicSample *wpBoundWaveBuildMicSample(
 }
 
 /* 0x8101be00 */
-__attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int active)
+__attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, bool active)
 {
 	unsigned int frame = s_micFrameIndex;
 	uint64_t *micClock = reinterpret_cast<uint64_t *>(&seq->m_voiceState[7]);
 	uint64_t curClock = *micClock;
-	uint64_t targetClock = (15360ULL * static_cast<uint64_t>(frame)) / 16000ULL;
+	uint64_t targetClock = (15360u * frame) / 16000u;
 	if (targetClock <= curClock + 3ULL)
 		targetClock = curClock + 1ULL;
 	*micClock = targetClock;
@@ -1309,12 +1420,12 @@ __attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int a
 	unsigned int micState = seq->m_voiceState[0];
 	unsigned int debounce = seq->m_voiceState[5];
 	if (micState == 0) {
-		if (active != 0) {
+		if (active) {
 			seq->m_voiceState[0] = 1;
 			seq->m_voiceState[5] = 0;
 		}
 	} else if (micState == 1) {
-		if (active != 0) {
+		if (active) {
 			debounce = debounce + 1;
 			seq->m_voiceState[5] = debounce;
 			if (debounce > 5)
@@ -1322,14 +1433,14 @@ __attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int a
 		} else {
 			seq->m_voiceState[0] = 0;
 		}
-	} else if (micState == 2 && active == 0) {
+	} else if (micState == 2 && !active) {
 		seq->m_voiceState[0] = 0;
 	}
 
 	unsigned int cursor = seq->m_voiceState[4];
-	float *micLevel = reinterpret_cast<float *>(&seq->m_lightParam);
+	float *micLevel = reinterpret_cast<float *>(&seq->m_ringMeta[1]);
 	while (cursor != frame) {
-		int kind = wpBoundWaveAnalyzeMic(static_cast<unsigned char>(cursor), micLevel);
+		int kind = wpBoundWaveAnalyzeMic(cursor, micLevel);
 		if (seq->m_voiceState[0] != 2 || cursor < 10u) {
 			*micLevel = fminf(*micLevel, 0.49f);
 			kind = 0;
@@ -1368,25 +1479,8 @@ __attribute__((noinline)) void wpCharaUpdateMicCapture(CBoundWaveSeq *seq, int a
 						static_cast<char>(seq->m_micReserved[0]));
 					if (sample != NULL) {
 						CBoundWaveVoice *voice = seq->m_activeVoices.back();
-						CBoundWaveMicSample *old = reinterpret_cast<CBoundWaveMicSample *>(voice->m_soundRes);
-						if (old != NULL) {
-							if (old->m_resId >= 0) {
-								int err = sceSndxResourceUnregister(old->m_resId, 0, 0);
-								if (err < 0)
-									printf("[warning] sceSndxResourceUnregister(%d, 0, 0) -> %x\n", old->m_resId, err);
-								else
-									old->m_resId = -1;
-							}
-							if (old->m_sndxBuf != NULL) {
-								free(old->m_sndxBuf);
-								old->m_sndxBuf = NULL;
-							}
-							if (old->m_pcmBuf != NULL) {
-								free(old->m_pcmBuf);
-								old->m_pcmBuf = NULL;
-							}
-							delete old;
-						}
+						if (voice->m_soundRes != NULL)
+							wpBoundWaveDeleteSoundRes(voice->m_soundRes);
 						voice->m_soundRes = reinterpret_cast<CBoundWaveSoundRes *>(sample);
 					}
 				}
@@ -1533,25 +1627,6 @@ SceGxmShaderPatcherId g_boundWaveFragProgId;
 SceGxmShaderPatcherId g_boundWaveSimpleVertProgId;
 SceGxmShaderPatcherId g_boundWaveSimpleFragProgId;
 SceGxmShaderPatcherId g_boundWaveSpriteFragProgId;
-
-struct WpBoundWaveEffect {
-	WpBoundWaveTexSet4 *m_texSet;
-	SceGxmVertexProgram *m_vertProg;
-	SceGxmFragmentProgram *m_fragProg;
-	const SceGxmProgramParameter *m_mvpParam;
-	const SceGxmProgramParameter *m_param;
-	uint8_t m_simpleMode;
-};
-
-struct WpBoundWaveCamera {
-	float m_fovY;
-	float m_aspect;
-	float m_width;
-	float m_height;
-	float m_near;
-	float m_tiltRad;
-	float32x4_t m_eyePos;
-};
 
 /* 0x810173ae */
 WpBoundWaveEffect *wpCharaCreateWaveEffect(WpBoundWaveEffect *fx, WpBoundWaveTexSet4 *tex, int mode)
@@ -1748,40 +1823,14 @@ __attribute__((noinline)) void wpBoundWaveDrawRing(WpBoundWaveEffect *fx, GxmCmd
 	cmd->emit(82u, reinterpret_cast<uintptr_t>(drawRec));
 }
 
-/* 0x81017e34 */
-__attribute__((noinline)) void wpBoundWaveUpdateCamera(WpBoundWaveCamera *cam,
-						       WpMat4 *outView, WpMat4 *outProj)
-{
-	using namespace sce::Vectormath::Simd::Aos;
-
-	float halfFov = cam->m_fovY * 0.5f;
-	cam->m_near = cam->m_aspect / (tanf(halfFov) * 2.0f);
-	float halfAspect = cam->m_aspect / (sinf(halfFov) * 2.0f);
-	cam->m_width = halfAspect;
-	float tilt = wpDegToRad(-30.0f);
-	cam->m_tiltRad = tilt;
-
-	float eyeY = cam->m_near + cam->m_width * sinf(tilt);
-	float eyeZ = cam->m_aspect * 0.5f + cam->m_width * cosf(tilt);
-	Point3 eye(0.0f, eyeY, eyeZ);
-	Point3 target(0.0f, -15.0f, 0.0f);
-	cam->m_eyePos = eye.get128();
-
-	Matrix4 viewMat = Matrix4::lookAt(eye, target, Vector3(0.0f, 1.0f, 0.0f));
-	Matrix4 projMat = Matrix4::perspective(cam->m_fovY, 16.0f / 9.0f, 0.1f, 32768.0f);
-	memcpy(outView, &viewMat, 0x40u);
-	memcpy(outProj, &projMat, 0x40u);
-}
-
 /* 0x8101d69c */
 __attribute__((noinline)) void wpBoundWaveRenderHud(CBoundWaveSeq *seq, GxmCmdBuffer *cmd,
 						    float level, float alpha)
 {
-	bool isRecording = (seq->m_recording == 2u);
+	bool isRecording = (seq->m_voiceState[1] == 2u);
 	uint32_t color = (static_cast<uint32_t>(alpha * 255.0f) << 24) + 0xFFFFFFu;
-	WpBoundWaveTexSet5 *texSet = reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2]);
 
-	WpSprite2D gauge(texSet->m_tex[1]);
+	WpSprite2D gauge(reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2])->m_tex[1]);
 	gauge.m_fragmentProgram = reinterpret_cast<void *>(g_boundWaveSpriteFragProgId);
 	float gaugeFill = level * 0.99607843f;
 	uint32_t gaugeBits = 0;
@@ -1792,19 +1841,20 @@ __attribute__((noinline)) void wpBoundWaveRenderHud(CBoundWaveSeq *seq, GxmCmdBu
 	gauge.draw(cmd, 0.0f, 0.0f);
 
 	if (isRecording) {
+		WpBoundWaveTexSet5 *texSet = reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2]);
 		const SceGxmTexture *iconTex = (level > 0.9f) ? texSet->m_tex[4] : texSet->m_tex[3];
 		WpSprite2D icon(iconTex);
 		icon.m_scale = 1.0f;
 		icon.m_color = color;
 		icon.draw(cmd, 0.0f, 0.0f);
 	} else {
-		WpSprite2D icon(texSet->m_tex[2]);
+		WpSprite2D icon(reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2])->m_tex[2]);
 		icon.m_scale = (level + 1.0f) * 0.5f;
 		icon.m_color = color;
 		icon.draw(cmd, 0.0f, 0.0f);
 	}
 
-	WpSprite2D frame(texSet->m_tex[0]);
+	WpSprite2D frame(reinterpret_cast<WpBoundWaveTexSet5 *>(seq->m_defState[2])->m_tex[0]);
 	frame.m_scale = 1.0f;
 	frame.m_color = color;
 	frame.draw(cmd, 0.0f, 0.0f);

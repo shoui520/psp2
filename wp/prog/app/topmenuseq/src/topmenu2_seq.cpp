@@ -54,7 +54,7 @@ extern void wpCharaOpeningGetTarget(const CharaOpeningState *state, WpVec4 *out)
 extern int wpCharaInputAdvanceTapCounter(CharaInputState *state);
 extern int wpCharaInputCheckAllCleared(const CharaInputState *state);
 extern int wpCharaPlayNarration(int id, unsigned char loop);
-extern int wpCharaStopNarration();
+extern int wpCharaStopNarration(float fade = 0.0f);
 extern void *wpTrophyDialogStateInit(void *state);
 extern "C" int wpCharaTrophyRequest(void *state, int trophyId);
 struct CharaCtrlSample {

@@ -64,8 +64,9 @@ void wpCharaStopNarrationSound()
 	g_charaSoundEvent = 0xffffffffu;
 }
 
-int wpCharaStopNarration()
+int wpCharaStopNarration(float fade)
 {
+	(void)fade;
 	if (g_charaCurrentSoundId < 0 ||
 	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) == 0)
 		return 0;
@@ -80,7 +81,7 @@ int wpCharaPlayNarrationForce(int id)
 {
 	if (g_charaCurrentSoundId >= 0 &&
 	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) != 0)
-		wpCharaStopNarration();
+		wpCharaStopNarration(0.0f);
 	g_charaSoundEvent = static_cast<unsigned int>(id);
 	int handle = g_charaSndSysStorage.play(id, 2);
 	g_charaCurrentSoundId = handle;
@@ -94,7 +95,7 @@ int wpCharaPlayNarration(int id, unsigned char loop)
 		return 0;
 	if (g_charaCurrentSoundId >= 0 &&
 	    g_charaSndSysStorage.isSoundPlaying(g_charaCurrentSoundId) != 0)
-		wpCharaStopNarration();
+		wpCharaStopNarration(0.0f);
 	g_charaSoundEvent = static_cast<unsigned int>(id);
 	int handle = g_charaSndSysStorage.play(id, 2);
 	g_charaCurrentSoundId = handle;

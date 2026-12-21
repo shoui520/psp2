@@ -15,7 +15,12 @@ class CBoundWaveSeq;
 class CharaObject;
 
 struct CBoundWaveSoundRes {
-	uint8_t m_data[24];
+	int m_startSlot;
+	int m_endSlot;
+	int m_sampleCount;
+	void *m_pcmBuf;
+	unsigned int m_sndxSize;
+	void *m_sndxBuf;
 	int m_resId;
 };
 
@@ -30,6 +35,12 @@ struct CBoundWaveAnimParams {
 };
 
 struct CBoundWaveVoice {
+	CBoundWaveVoice(CBoundWaveSeq *owner, WpModelPose *mainPose, WpModelPose *shadowPose)
+		: m_owner(owner)
+		, m_mainPose(mainPose)
+		, m_shadowPose(shadowPose)
+	{
+	}
 	CBoundWaveSeq *m_owner;
 	WpModelPose *m_mainPose;
 	WpModelPose *m_shadowPose;
@@ -51,8 +62,18 @@ struct CBoundWaveVoice {
 };
 
 struct CBoundWaveMusicIcons {
+	~CBoundWaveMusicIcons()
+	{
+		for (std::vector<WpModelPose *>::iterator it = m_poses.begin();
+		     it != m_poses.end(); ++it) {
+			if (*it != NULL) {
+				m_renderSys->remove_gauge(*it);
+				WpModelPose::release(*it);
+			}
+		}
+		m_poses.clear();
+	}
 	RenderSystem *m_renderSys;
-	uint32_t m_reserved;
 	std::vector<WpModelPose *> m_poses;
 };
 
@@ -94,10 +115,10 @@ public:
 	uint32_t m_recReserved[1];
 	std::vector<CBoundWaveVoice *> m_activeVoices;
 	std::vector<CBoundWaveVoice *> m_fadingVoices;
-	uint32_t m_voiceState[10];
+	uint32_t m_voiceState[9];
 	int m_bgmDirty;
 	unsigned int m_bgmSlot;
-	uint32_t m_micReserved[6];
+	uint32_t m_micReserved[7];
 	WpModelPose *m_centerSphere;
 	WpModelPose *m_bgModel;
 	std::vector<void *> m_ringItems;

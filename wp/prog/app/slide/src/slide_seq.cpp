@@ -25,8 +25,14 @@ unsigned char g_charaRenderContext[0x100];
 unsigned char g_hintAppState[0x2000];
 unsigned char g_charaBgmState[0x100];
 unsigned char g_trophyDialogState[0x400];
-unsigned char g_slideFlagA;
-unsigned char g_slideFlagB;
+struct CSlideGlobalFlags {
+	unsigned char m_flagA;
+	unsigned char m_pad[0x2A3];
+	unsigned char m_flagB;
+};
+CSlideGlobalFlags g_slideFlags;
+#define g_slideFlagA g_slideFlags.m_flagA
+#define g_slideFlagB g_slideFlags.m_flagB
 unsigned char g_slidePlayActive;
 int g_slideStateCounter;
 
@@ -60,7 +66,7 @@ extern "C" void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(void *quad, GxmCmdBu
 extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int mode);
 extern void wpCharaManagerBeginScene(unsigned char *manager, GxmCmdBuffer *cmd, WpCamera *camera);
 extern void wpCharaManagerFlushQueue(unsigned char *manager, GxmCmdBuffer *cmd, unsigned char flag);
-extern void wpCharaStopNarration(void);
+extern int wpCharaStopNarration(float fade = 0.0f);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaSndSysIsCurrentPlaying(void);
 struct CharaRenderSlot;
@@ -136,7 +142,7 @@ __attribute__((noinline)) void wpCharaSlidePopulateClearBoard(
 	CSlideSeq *seq, std::vector<CSlideFlipTarget *> *targets)
 {
 	targets->reserve(16);
-	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage);
+	CSlidePuzzleBoard *board = &seq->m_stage;
 	for (int row = 0; row < 4; ++row) {
 		for (int col = 0; col < 4; ++col) {
 			CharaObject *src = &board->m_bigPieces[row * 4 + col].m_objs[0];
@@ -173,6 +179,7 @@ __attribute__((noinline)) CSlideEffect::CSlideEffect()
 CSlideEffect::~CSlideEffect()
 {
 	m_model.cleanup();
+	m_map.clear();
 }
 
 /* 0x8100e7d0 */
@@ -217,7 +224,6 @@ CSlideSeq::CSlideSeq()
 	, m_state(0)
 	, m_initA(1)
 	, m_initB(1)
-	, m_reserved(0)
 	, m_flipAnim(NULL)
 	, m_flagA(0)
 	, m_flagB(0)
@@ -227,7 +233,21 @@ CSlideSeq::CSlideSeq()
 	, m_flagF(0)
 	, m_quadDraw(NULL)
 {
-	new (m_stage) CSlidePuzzleBoard();
+}
+
+CSlideSeq::~CSlideSeq()
+{
+	if (m_subState != NULL) {
+		m_subState->onPause();
+		delete m_subState;
+		m_subState = NULL;
+	}
+	if (m_flipAnim != NULL)
+		delete m_flipAnim;
+	m_flipAnim = NULL;
+	if (m_quadDraw != NULL)
+		operator delete(_ZN15WpQuadDrawStateD1Ev(m_quadDraw));
+	m_quadDraw = NULL;
 }
 
 __attribute__((noinline)) CSlidePuzzleBoard::CSlidePuzzleBoard()
@@ -251,9 +271,7 @@ void CSlideSeq::switchState(int mode)
 				piece = new CharaObject();
 				if (piece != NULL) {
 					piece->initMenuObject(&m_camera);
-					CharaObject *src =
-						reinterpret_cast<CharaObject *>(m_stage + 228952 +
-										kind * 2888);
+					CharaObject *src = &m_stage.m_extraFrames[kind];
 					piece->setHeapHandle(src->getHeapId());
 					piece->m_position.x = static_cast<float>(col) * 60.0f - 210.0f;
 					piece->m_position.y = 50.0f;
@@ -277,8 +295,8 @@ void CSlideSeq::switchState(int mode)
 
 void CSlideSeq::onEnter()
 {
-	unsigned int bufW = 960;
-	unsigned int bufH = 544;
+	unsigned int bufH;
+	unsigned int bufW;
 	ColorDisplayBuffersPsp2 *display =
 		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
 	display->getBuffers(&bufW, &bufH);
@@ -289,7 +307,7 @@ void CSlideSeq::onEnter()
 	g_slideFlagA = 1;
 	g_slideFlagB = 1;
 	m_subState = NULL;
-	m_flagB = 1;
+	m_flagA = 1;
 	onExit();
 
 	WpAppMenu *menu = reinterpret_cast<WpAppMenu *>(g_hintAppState);
@@ -302,7 +320,7 @@ void CSlideSeq::onEnter()
 void CSlideSeq::onExit()
 {
 	wpCharaSetupResourceDir("photopazzle");
-	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->load(&m_camera);
+	m_stage.load(&m_camera);
 	wpCharaInitModelDefs(&m_modelDefs);
 	reinterpret_cast<WpAppMenu *>(g_hintAppState)->loadGroup(2);
 	wpCharaSetBasePathStorages("sound/", "");
@@ -317,40 +335,36 @@ void CSlideSeq::onPause()
 		delete m_subState;
 		m_subState = NULL;
 	}
-	if (m_flipAnim != NULL) {
+	if (m_flipAnim != NULL)
 		delete m_flipAnim;
-		m_flipAnim = NULL;
-	}
-	if (m_quadDraw != NULL) {
+	m_flipAnim = NULL;
+	if (m_quadDraw != NULL)
 		operator delete(_ZN15WpQuadDrawStateD1Ev(m_quadDraw));
-		m_quadDraw = NULL;
-	}
-	for (size_t i = 0; i < m_history.size(); i++) {
-		if (m_history[i] != NULL) {
-			m_history[i]->onPause();
-			delete m_history[i];
+	m_quadDraw = NULL;
+	for (std::vector<CSlideStateBase *>::iterator it = m_history.begin();
+	     it != m_history.end(); ++it) {
+		if (*it != NULL) {
+			(*it)->onPause();
+			delete *it;
 		}
 	}
 	m_history.clear();
-	reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->release();
+	m_stage.release();
 	wpCharaTopMenuBgmSetVolume(g_charaBgmState, 1.0f);
 	g_charaSndSysStorage.releaseResource(1);
-	wpCharaTopMenuBgmStop(g_charaBgmState, 1.0f);
+	wpCharaTopMenuBgmStop(g_charaBgmState, 3.0f);
 	wpCharaReleaseResourceDir("photopazzle");
 	sceScreenShotEnable();
 }
 
 WpAppSceneBase *CSlideSeq::update()
 {
-	int next = -1;
 	if (m_subState != NULL)
-		next = m_subState->update();
-	if (next == 7) {
+		m_subState->update();
+	if (m_flagA == 7) {
 		void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CTopMenu2Seq), false);
 		if (mem != NULL)
 			return new (mem) CTopMenu2Seq();
-	} else if (next >= 0) {
-		switchState(next);
 	}
 	return NULL;
 }
@@ -386,9 +400,9 @@ int CSlideSeq::render()
 	wpCharaManagerBeginScene(reinterpret_cast<unsigned char *>(&g_charaHeapManager), cmd, &m_camera);
 
 	if (m_subState != NULL) {
-		wpCharaQueueObj(m_stage + 217400, 0, 0);
-		wpCharaQueueObj(m_stage + 223176, 0, 0);
-		wpCharaQueueObj(m_stage + 220288, 0, 0);
+		wpCharaQueueObj(&m_stage.m_centerFrames[0], 0, 0);
+		wpCharaQueueObj(&m_stage.m_centerFrames[2], 0, 0);
+		wpCharaQueueObj(&m_stage.m_centerFrames[1], 0, 0);
 		for (size_t i = 0; i < m_history.size(); i++) {
 			if (m_history[i] != NULL)
 				wpCharaQueueObj(m_history[i], 0, 0);
@@ -465,8 +479,8 @@ void CSlideEffect::setPosition(float x, float y, float z)
 {
 	m_rectW = 60.0f;
 	m_rectH = 60.0f;
-	m_rectX = x - (60.0f * 0.5f);
-	m_rectY = z - (60.0f * 0.5f);
+	m_rectX = x - (m_rectW * 0.5f);
+	m_rectY = z - (m_rectH * 0.5f);
 	m_model.m_position.x = x;
 	m_model.m_position.y = y;
 	m_model.m_position.z = z;
@@ -488,12 +502,12 @@ void CSlideEffect::update()
 		return;
 	}
 	TouchPanel *panel = g_touchSys.getPanel(0);
-	TouchSlot *slots = NULL;
-	unsigned int count = 0;
+	TouchSlot *slots;
+	unsigned int count;
 	int hasTouch = panel->getCurrentTouches(&slots, &count);
 	std::map<int, bool> nextMap;
-	if (hasTouch != 0 && static_cast<int>(count) > 0) {
-		for (int i = 0; i < static_cast<int>(count); ++i) {
+	if (hasTouch != 0) {
+		for (unsigned int i = 0; i < count; ++i) {
 			int id = slots[i].m_id;
 			if (id == -1)
 				continue;
@@ -728,16 +742,21 @@ void CSlidePuzzleBoard::release()
 
 static inline void slideFlipApplyEuler(CSlideFlipAnim *anim, CharaObject *obj, float angle)
 {
-	if (anim->m_axis == 0) {
-		obj->m_useQuaternion = 0;
+	switch (anim->m_axis) {
+	case 0:
 		obj->m_eulerX = angle;
+		obj->m_useQuaternion = 0;
 		obj->m_eulerY = 0.0f;
 		obj->m_eulerZ = 0.0f;
-	} else if (anim->m_axis == 1) {
+		break;
+	case 1:
+		obj->m_eulerZ = angle;
 		obj->m_useQuaternion = 0;
 		obj->m_eulerX = 0.0f;
 		obj->m_eulerY = 0.0f;
-		obj->m_eulerZ = angle;
+		break;
+	default:
+		break;
 	}
 }
 
@@ -764,9 +783,8 @@ CSlideFlipAnim::~CSlideFlipAnim()
 {
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_ownedTargets.begin();
 	     it != m_ownedTargets.end(); ++it) {
-		CSlideFlipTarget *target = reinterpret_cast<CSlideFlipTarget *>(*it);
-		target->onFinish();
-		delete target;
+		(*it)->onFinish();
+		delete *it;
 	}
 	m_ownedTargets.clear();
 	m_groupA.clear();
@@ -821,7 +839,7 @@ int CSlideFlipAnim::update(float dt)
 	}
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_ownedTargets.begin();
 	     it != m_ownedTargets.end(); ++it) {
-		(*it)->step(0.0f, 0);
+		(*it)->step(0.0f);
 	}
 
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupA.begin();
@@ -832,7 +850,7 @@ int CSlideFlipAnim::update(float dt)
 	}
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupA.begin();
 	     it != m_groupA.end(); ++it) {
-		(*it)->step(0.0f, 0);
+		(*it)->step(0.0f);
 	}
 
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_groupB.begin();
@@ -873,7 +891,7 @@ __attribute__((noinline)) void CSlideFlipAnim::addGroupB(CharaObject *obj)
 	if (obj->m_initialized != 0) {
 		m_groupB.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 270.0f);
-		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f);
 	}
 }
 
@@ -883,7 +901,7 @@ __attribute__((noinline)) void CSlideFlipAnim::addGroupC(CharaObject *obj)
 	if (obj->m_initialized != 0) {
 		m_groupC.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 0.0f);
-		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f);
 	}
 }
 
@@ -893,14 +911,14 @@ __attribute__((noinline)) void CSlideFlipAnim::addGroupD(CharaObject *obj)
 	if (obj->m_initialized != 0) {
 		m_groupD.push_back(reinterpret_cast<CSlideFlipTarget *>(obj));
 		slideFlipApplyEuler(this, obj, 0.0f);
-		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f, 0);
+		reinterpret_cast<CSlideFlipTarget *>(obj)->step(0.0f);
 	}
 }
 
 /* 0x810107de */
 CSlideStateClear::CSlideStateClear(CSlideSeq *seq)
 	: m_seq(seq)
-	, m_stage(seq->m_stage)
+	, m_stage(reinterpret_cast<uint8_t *>(&seq->m_stage))
 	, m_narrationState(0)
 {
 }
@@ -909,16 +927,17 @@ CSlideStateClear::CSlideStateClear(CSlideSeq *seq)
 void CSlideStateClear::onEnter()
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	board->m_effects[0].m_model.m_initialized = 0;
-	board->m_effects[1].m_model.m_initialized = 0;
-	board->m_effects[2].m_model.m_initialized = 0;
-	board->m_effects[3].m_model.m_initialized = 1;
+	board->m_centerFrames[0].m_initialized = 0;
+	board->m_centerFrames[1].m_initialized = 0;
+	board->m_centerFrames[2].m_initialized = 0;
+	board->m_centerFrames[3].m_initialized = 1;
 
-	for (std::vector<CSlideStateBase *>::iterator it = m_seq->m_history.begin();
-	     it != m_seq->m_history.end(); ++it) {
+	CSlideSeq *seq = m_seq;
+	for (std::vector<CSlideStateBase *>::iterator it = seq->m_history.begin();
+	     it != seq->m_history.end(); ++it) {
 		if (*it != NULL) {
-			if (m_seq->m_flipAnim != NULL) {
-				m_seq->m_flipAnim->addOwned(
+			if (seq->m_flipAnim != NULL) {
+				seq->m_flipAnim->addOwned(
 					reinterpret_cast<CSlideFlipTarget *>(*it));
 			} else {
 				(*it)->onPause();
@@ -926,18 +945,18 @@ void CSlideStateClear::onEnter()
 			}
 		}
 	}
-	m_seq->m_history.clear();
+	seq->m_history.clear();
 
 	m_seq->switchState(1);
 	m_targets.clear();
 	wpCharaSlidePopulateClearBoard(m_seq, &m_targets);
 
 	if (m_seq->m_flipAnim != NULL) {
-		m_seq->m_flipAnim->addGroupB(&board->m_effects[3].m_model);
-		m_seq->m_flipAnim->addGroupB(&board->m_effects[4].m_model);
-		m_seq->m_flipAnim->addGroupB(&board->m_effects[5].m_model);
-		m_seq->m_flipAnim->addGroupB(&board->m_effects[6].m_model);
-		m_seq->m_flipAnim->addGroupB(&board->m_effects[7].m_model);
+		m_seq->m_flipAnim->addGroupB(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[3].m_model);
+		m_seq->m_flipAnim->addGroupB(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[4].m_model);
+		m_seq->m_flipAnim->addGroupB(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[5].m_model);
+		m_seq->m_flipAnim->addGroupB(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[6].m_model);
+		m_seq->m_flipAnim->addGroupB(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[7].m_model);
 		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 		     it != m_targets.end(); ++it) {
 			m_seq->m_flipAnim->addGroupB(reinterpret_cast<CharaObject *>(*it));
@@ -948,14 +967,13 @@ void CSlideStateClear::onEnter()
 /* 0x81012a40 */
 void CSlideStateClear::onPause()
 {
-	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	wpCharaStopNarration();
+	wpCharaStopNarration(0.0f);
 	if (m_seq->m_flipAnim != NULL) {
-		m_seq->m_flipAnim->addGroupA(&board->m_effects[3].m_model);
-		m_seq->m_flipAnim->addGroupA(&board->m_effects[4].m_model);
-		m_seq->m_flipAnim->addGroupA(&board->m_effects[5].m_model);
-		m_seq->m_flipAnim->addGroupA(&board->m_effects[6].m_model);
-		m_seq->m_flipAnim->addGroupA(&board->m_effects[7].m_model);
+		m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[3].m_model);
+		m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[4].m_model);
+		m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[5].m_model);
+		m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[6].m_model);
+		m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[7].m_model);
 		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 		     it != m_targets.end(); ++it) {
 			m_seq->m_flipAnim->addOwned(*it);
@@ -973,12 +991,16 @@ void CSlideStateClear::onPause()
 /* 0x81012b28 */
 void CSlideStateClear::render()
 {
-	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[3]));
-	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[4]));
-	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[5]));
-	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[6]));
-	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(&board->m_effects[7]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(
+		&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[3]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(
+		&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[4]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(
+		&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[5]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(
+		&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[6]));
+	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(
+		&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[7]));
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 	     it != m_targets.end(); ++it) {
 		wpCharaQueueObj(*it, 0, 0);
@@ -986,7 +1008,7 @@ void CSlideStateClear::render()
 }
 
 /* 0x81012b90 */
-int CSlideStateClear::update()
+void CSlideStateClear::update()
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
 	board->m_effects[3].update();
@@ -1024,25 +1046,26 @@ int CSlideStateClear::update()
 
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 	     it != m_targets.end(); ++it) {
-		(*it)->step(0.0f, 0);
+		(*it)->step(0.0f);
 	}
-	return 0;
 }
 
 /* 0x81012d92 */
 void CSlideStateClear::updateTimer()
 {
+	int flag = static_cast<int>(m_seq->m_flagC);
+	int blocked = (flag != 4) ? 1 : 0;
 	if (m_narrationState == 0) {
-		if (m_seq->m_flagC == 4) {
+		if (blocked == 0) {
 			wpCharaPlayNarrationForce(18);
 			m_narrationState = 1;
 		}
 	} else if (m_narrationState == 1) {
-		if (m_seq->m_flagC == 4) {
+		if (blocked == 0) {
 			if (wpCharaSndSysIsCurrentPlaying() == 0)
 				m_narrationState = 2;
 		} else {
-			wpCharaStopNarration();
+			wpCharaStopNarration(0.5f);
 			m_narrationState = 0;
 		}
 	}
@@ -1051,13 +1074,13 @@ void CSlideStateClear::updateTimer()
 /* 0x810107fe */
 CSlideStateTitle::CSlideStateTitle(CSlideSeq *seq, bool isAlt)
 	: m_seq(seq)
-	, m_stage(seq->m_stage)
-	, m_camModePtr(reinterpret_cast<int *>(&seq->m_state) - 1)
-	, m_savedDifficulty(static_cast<int>(seq->m_state))
+	, m_stage(reinterpret_cast<uint8_t *>(&seq->m_stage))
+	, m_camModePtr(reinterpret_cast<int *>(&seq->m_state))
+	, m_savedDifficulty(static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&seq->m_stage) + 0x461DC)))
 	, m_stateFlag(0)
-	, m_effectPhoto(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[0])
-	, m_effectOutCam(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[1])
-	, m_effectInCam(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[2])
+	, m_effectPhoto(&seq->m_stage.m_effects[0])
+	, m_effectOutCam(&seq->m_stage.m_effects[1])
+	, m_effectInCam(&seq->m_stage.m_effects[2])
 	, m_step(isAlt ? 0 : 3)
 	, m_stepTimer(0.0f)
 	, m_narrationState(0)
@@ -1069,10 +1092,10 @@ CSlideStateTitle::CSlideStateTitle(CSlideSeq *seq, bool isAlt)
 void CSlideStateTitle::onEnter()
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	board->m_effects[0].m_model.m_initialized = 0;
-	board->m_effects[1].m_model.m_initialized = 0;
-	board->m_effects[2].m_model.m_initialized = 0;
-	board->m_effects[3].m_model.m_initialized = 1;
+	board->m_centerFrames[0].m_initialized = 0;
+	board->m_centerFrames[1].m_initialized = 0;
+	board->m_centerFrames[2].m_initialized = 0;
+	board->m_centerFrames[3].m_initialized = 1;
 
 	m_targets.clear();
 	wpCharaSlidePopulateClearBoard(m_seq, &m_targets);
@@ -1133,7 +1156,7 @@ void CSlideStateTitle::onEnter()
 void CSlideStateTitle::onPause()
 {
 	if (g_slideCameraThreadId >= 0) {
-		int stat = 0;
+		int stat;
 		unsigned int timeout = 1000000u;
 		g_slideCameraThreadQuit = 1;
 		sceKernelWaitThreadEnd(g_slideCameraThreadId, &stat, &timeout);
@@ -1150,14 +1173,15 @@ void CSlideStateTitle::onPause()
 		     it != m_targets.end(); ++it) {
 			m_seq->m_flipAnim->addOwned(*it);
 		}
+		m_targets.clear();
 	} else {
 		for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 		     it != m_targets.end(); ++it) {
 			(*it)->onFinish();
 			delete *it;
 		}
+		m_targets.clear();
 	}
-	m_targets.clear();
 }
 
 /* 0x81012406 */
@@ -1181,9 +1205,7 @@ void CSlideStateTitle::setCameraMode(int mode)
 	g_slideCameraMode = mode;
 	g_charaSndSysStorage.playByName("15P_ICON_TAP2", 1);
 
-	if (m_seq->m_flipAnim != NULL)
-		delete m_seq->m_flipAnim;
-	m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+	m_seq->resetFlipAnim(1, 0.5f, 0.0f);
 	if (m_seq->m_flipAnim == NULL)
 		return;
 
@@ -1203,7 +1225,7 @@ void CSlideStateTitle::setCameraMode(int mode)
 }
 
 /* 0x81012572 */
-int CSlideStateTitle::update()
+void CSlideStateTitle::update()
 {
 	m_effectPhoto->update();
 	m_effectInCam->update();
@@ -1227,7 +1249,7 @@ int CSlideStateTitle::update()
 		break;
 	case 2:
 		if (m_seq->m_flipAnim == NULL && m_stepTimer > 2.0f) {
-			m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+			m_seq->resetFlipAnim(1, 0.5f, 0.0f);
 			if (m_seq->m_flipAnim != NULL) {
 				m_effectPhoto->m_model.m_initialized = 1;
 				m_seq->m_flipAnim->addGroupB(&m_effectPhoto->m_model);
@@ -1242,28 +1264,25 @@ int CSlideStateTitle::update()
 			m_step = 3;
 		}
 		break;
-	case 3: {
-		const CharaCtrlSample *ctrl =
-			reinterpret_cast<const CharaCtrlSample *>(&g_charaCtrlSample);
-		if (!ctrl->isHeld(0x10000u) &&
-		    (m_effectPhoto->m_activeFlag != 0 || ctrl->isTriggered(0x200u)) &&
+	case 3:
+		if (!g_charaCtrlSample.isHeld(0x10000u) &&
+		    (m_effectPhoto->m_activeFlag != 0 || g_charaCtrlSample.isTriggered(0x200u)) &&
 		    m_seq->m_flipAnim == NULL) {
 			wpCharaStopNarration();
 			sceShutterSoundPlay(0);
 			m_stepTimer = 0.0f;
-			m_step = 4;
 			g_slideSavedTick = g_slideFrameTick;
 			m_effectPhoto->m_model.m_initialized = 0;
 			m_effectInCam->m_model.m_initialized = 0;
 			m_effectOutCam->m_model.m_initialized = 0;
-		} else if (*m_camModePtr != 0) {
-			if (m_effectOutCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL)
-				setCameraMode(0);
-		} else if (m_effectInCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL) {
-			setCameraMode(1);
+			m_step = 4;
+		} else if (*m_camModePtr == 0) {
+			if (m_effectInCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL)
+				setCameraMode(1);
+		} else if (m_effectOutCam->m_activeFlag != 0 && m_seq->m_flipAnim == NULL) {
+			setCameraMode(0);
 		}
 		break;
-	}
 	case 4:
 		if (m_stepTimer > 2.0f)
 			m_seq->m_flagA = 2;
@@ -1274,28 +1293,30 @@ int CSlideStateTitle::update()
 
 	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
 	     it != m_targets.end(); ++it) {
-		(*it)->step(0.0f, 0);
+		(*it)->step(0.0f);
 	}
-	return 0;
 }
 
 /* 0x81012854 */
 void CSlideStateTitle::updateTimer()
 {
-	if (m_step != 4)
+	int step = m_step;
+	int flag = static_cast<int>(m_seq->m_flagC);
+	if (step != 4)
 		g_slideSavedTick = g_slideFrameTick;
 
+	int blocked = (flag < 0 && flag != 4) ? 1 : 0;
 	if (m_narrationState == 0) {
-		if (static_cast<int>(m_seq->m_flagC) >= 0 && m_step == 3) {
+		if (blocked == 0 && step == 3) {
 			wpCharaPlayNarrationForce(17);
 			m_narrationState = 1;
 		}
 	} else if (m_narrationState == 1) {
-		if (static_cast<int>(m_seq->m_flagC) >= 0) {
+		if (blocked == 0) {
 			if (wpCharaSndSysIsCurrentPlaying() == 0)
 				m_narrationState = 2;
 		} else {
-			wpCharaStopNarration();
+			wpCharaStopNarration(0.0f);
 			m_narrationState = 0;
 		}
 	}
@@ -1310,35 +1331,41 @@ int wpSlideGetTileKind(unsigned int row, unsigned int col, int mode)
 {
 	if (row != 0u && row <= 4u && col >= 2u && col <= 5u)
 		return -1;
-	if (mode == 0)
+	switch (mode) {
+	case 0:
 		return static_cast<int>(row % 6u);
-	if (mode == 1)
+	case 1:
 		return static_cast<int>(col & 3u);
-	if (mode != 2)
+	case 2:
+		if (row == 0u && col >= 2u && col <= 5u)
+			return -1;
+		if (row == 5u && col >= 2u && col <= 5u)
+			return -1;
+		if (col == 1u && row != 0u && row <= 4u)
+			return -1;
+		if (col == 6u && row != 0u && row <= 4u)
+			return -1;
+		return static_cast<int>(row % 6u);
+	default:
 		return -1;
-	if (row == 0u && col >= 2u && col <= 5u)
-		return -1;
-	if (row == 5u && col >= 2u && col <= 5u)
-		return -1;
-	if (col == 1u && row != 0u && row <= 4u)
-		return -1;
-	if (col == 6u && row != 0u && row <= 4u)
-		return -1;
-	return static_cast<int>(row % 6u);
+	}
 }
+
+extern const uint64_t g_firstTouchTimerLimit;
+extern const float g_backTouchOverlayScale;
 
 /* 0x81010708 */
 CSlideStatePlay::CSlideStatePlay(CSlideSeq *seq, int difficulty, int subMode)
 	: m_seq(seq)
-	, m_stage(seq->m_stage)
-	, m_timer(0x165A0BBFFULL)
+	, m_stage(reinterpret_cast<uint8_t *>(&seq->m_stage))
+	, m_timer(g_firstTouchTimerLimit)
 	, m_elapsedTime(0ULL)
-	, m_effectHint(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[8])
-	, m_effectBack(&reinterpret_cast<CSlidePuzzleBoard *>(seq->m_stage)->m_effects[9])
+	, m_pieces(NULL)
+	, m_effectHint(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[8])
+	, m_effectBack(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[9])
 	, m_playState(0)
 	, m_difficulty(difficulty)
 	, m_subMode(subMode)
-	, m_totalCells(0)
 	, m_pieceCount(0)
 	, m_dragTouchId(-1)
 	, m_dragCell(-1)
@@ -1353,7 +1380,6 @@ CSlideStatePlay::CSlideStatePlay(CSlideSeq *seq, int difficulty, int subMode)
 	, m_holder(NULL)
 	, m_tailFlag(0)
 {
-	wpCharaInitAppObjectCSubB(m_subB);
 	wpVec4Init(&m_dragStart);
 	wpVec4Init(&m_dragCurr);
 }
@@ -1416,10 +1442,10 @@ void CSlideStatePlay::onEnter()
 	m_originX = origin;
 	m_originZ = origin;
 
-	board->m_effects[0].m_model.m_initialized = 1;
-	board->m_effects[1].m_model.m_initialized = (m_gridSize == 4) ? 1 : 0;
-	board->m_effects[2].m_model.m_initialized = (m_gridSize == 3) ? 1 : 0;
-	board->m_effects[3].m_model.m_initialized = 1;
+	board->m_centerFrames[0].m_initialized = 1;
+	board->m_centerFrames[1].m_initialized = (m_gridSize == 4) ? 1 : 0;
+	board->m_centerFrames[2].m_initialized = (m_gridSize == 3) ? 1 : 0;
+	board->m_centerFrames[3].m_initialized = 1;
 	m_effectHint->m_model.m_initialized = 1;
 	m_effectBack->m_model.m_initialized = 1;
 
@@ -1523,66 +1549,75 @@ void CSlideStatePlay::onEnter()
 	}
 }
 
+inline CSlideBoardHolder::~CSlideBoardHolder()
+{
+	if (m_flipAnim != NULL)
+		delete m_flipAnim;
+	m_flipAnim = NULL;
+	for (std::vector<CSlideFlipTarget *>::iterator it = m_targets.begin();
+	     it != m_targets.end(); ++it) {
+		(*it)->onFinish();
+		delete *it;
+	}
+}
+
 /* 0x81014290 */
 void CSlideStatePlay::onPause()
 {
 	m_timer.destroy();
 	if (m_seq->m_flipAnim == NULL)
 		return;
-	m_seq->m_flipAnim->addGroupA(&m_effectHint->m_model);
-	m_seq->m_flipAnim->addGroupA(&m_effectBack->m_model);
-	for (int i = 0; i < m_totalCells; ++i) {
-		m_seq->m_flipAnim->addGroupA(&m_pieces[i].m_objs[0]);
-		m_seq->m_flipAnim->addGroupA(&m_pieces[i].m_objs[1]);
-		m_seq->m_flipAnim->addGroupA(&m_pieces[i].m_objs[2]);
+	m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[8].m_model);
+	m_seq->m_flipAnim->addGroupA(&reinterpret_cast<CSlidePuzzleBoard *>(m_stage)->m_effects[9].m_model);
+	for (unsigned int i = 0; i < m_totalCells; ++i) {
+		CSlidePiece *p = &m_pieces[i];
+		m_seq->m_flipAnim->addGroupA(&p->m_objs[0]);
+		m_seq->m_flipAnim->addGroupA(&p->m_objs[1]);
+		m_seq->m_flipAnim->addGroupA(&p->m_objs[2]);
 	}
-	if (m_holder->m_flipAnim != NULL)
-		delete m_holder->m_flipAnim;
-	m_holder->m_flipAnim = NULL;
-	for (std::vector<CSlideFlipTarget *>::iterator it = m_holder->m_targets.begin();
-	     it != m_holder->m_targets.end(); ++it) {
-		m_seq->m_flipAnim->addOwned(*it);
+	CSlideBoardHolder *holder = m_holder;
+	CSlideFlipAnim *anim = m_seq->m_flipAnim;
+	if (holder->m_flipAnim != NULL)
+		delete holder->m_flipAnim;
+	holder->m_flipAnim = NULL;
+	for (std::vector<CSlideFlipTarget *>::iterator it = holder->m_targets.begin();
+	     it != holder->m_targets.end(); ++it) {
+		anim->addOwned(*it);
 	}
-	m_holder->m_targets.clear();
-	if (m_holder != NULL) {
-		if (m_holder->m_flipAnim != NULL)
-			delete m_holder->m_flipAnim;
-		m_holder->m_flipAnim = NULL;
-		for (std::vector<CSlideFlipTarget *>::iterator it = m_holder->m_targets.begin();
-		     it != m_holder->m_targets.end(); ++it) {
-			(*it)->onFinish();
-			delete *it;
-		}
+	holder->m_targets.clear();
+	if (m_holder != NULL)
 		delete m_holder;
-	}
 	m_holder = NULL;
 }
 
 /* 0x810143dc */
 void CSlideStatePlay::render()
 {
-	for (int i = 0; i < m_totalCells; ++i) {
-		wpCharaQueueObj(&m_pieces[i].m_objs[0], 0, 0);
-		wpCharaQueueObj(&m_pieces[i].m_objs[1], 0, 0);
-		wpCharaQueueObj(&m_pieces[i].m_objs[2], 0, 0);
+	for (unsigned int i = 0; i < m_totalCells; ++i) {
+		CSlidePiece *p = &m_pieces[i];
+		wpCharaQueueObj(&p->m_objs[0], 0, 0);
+		wpCharaQueueObj(&p->m_objs[1], 0, 0);
+		wpCharaQueueObj(&p->m_objs[2], 0, 0);
 	}
 	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectHint));
 	wpCharaRenderIfReady(reinterpret_cast<CharaRenderSlot *>(m_effectBack));
-	if (m_holder != NULL) {
-		if (m_holder->m_flipAnim != NULL) {
+	CSlideBoardHolder *holder = m_holder;
+	if (holder != NULL) {
+		CSlideFlipAnim *anim = holder->m_flipAnim;
+		if (anim != NULL) {
 			for (std::vector<CSlideFlipTarget *>::iterator it =
-				     m_holder->m_flipAnim->m_groupA.begin();
-			     it != m_holder->m_flipAnim->m_groupA.end(); ++it) {
+				     anim->m_ownedTargets.begin();
+			     it != anim->m_ownedTargets.end(); ++it) {
 				wpCharaQueueObj(*it, 0, 0);
 			}
 			for (std::vector<CSlideFlipTarget *>::iterator it =
-				     m_holder->m_flipAnim->m_groupB.begin();
-			     it != m_holder->m_flipAnim->m_groupB.end(); ++it) {
+				     anim->m_groupA.begin();
+			     it != anim->m_groupA.end(); ++it) {
 				wpCharaQueueObj(*it, 0, 0);
 			}
 		}
-		for (std::vector<CSlideFlipTarget *>::iterator it = m_holder->m_targets.begin();
-		     it != m_holder->m_targets.end(); ++it) {
+		for (std::vector<CSlideFlipTarget *>::iterator it = holder->m_targets.begin();
+		     it != holder->m_targets.end(); ++it) {
 			wpCharaQueueObj(*it, 0, 0);
 		}
 	}
@@ -1604,7 +1639,7 @@ int CSlideStatePlay::tryGrabPiece(const WpVec4 &worldPos)
 	if (cell < 0)
 		return 0;
 	int piece = m_boardIndices[cell];
-	if (piece < 0 || piece >= m_pieceCount)
+	if (piece < 0 || static_cast<unsigned int>(piece) >= static_cast<unsigned int>(m_pieceCount))
 		return 0;
 	m_dragStart = worldPos;
 	m_dragCurr = worldPos;
@@ -1662,21 +1697,24 @@ void CSlideStatePlay::updateIdleFlip()
 	if (m_subMode != 2)
 		return;
 	++m_idleFrames;
-	if (m_idleFrames < 300 || m_dragTouchId >= 0)
+	if (m_idleFrames < 300u || m_dragTouchId >= 0)
 		return;
-	m_flipA = (m_flipA == 0) ? 1 : 0;
-	m_flipB = (m_flipA == 0) ? 1 : 0;
+	bool flipA = (m_flipA == 0);
+	m_flipA = flipA ? 1 : 0;
+	bool flipB = !flipA;
+	m_flipB = flipB ? 1 : 0;
 	m_idleFrames = 0;
-	if (m_holder != NULL) {
-		if (m_holder->m_flipAnim != NULL)
-			delete m_holder->m_flipAnim;
-		m_holder->m_flipAnim = new CSlideFlipAnim(0, 0.5f, 0.0f);
-		for (std::vector<CSlideFlipTarget *>::iterator it = m_holder->m_targets.begin();
-		     it != m_holder->m_targets.end(); ++it) {
-			m_holder->m_flipAnim->addOwned(*it);
+	CSlideBoardHolder *holder = m_holder;
+	if (holder != NULL) {
+		if (holder->m_flipAnim != NULL)
+			delete holder->m_flipAnim;
+		holder->m_flipAnim = new CSlideFlipAnim(0, 0.5f, 0.0f);
+		for (std::vector<CSlideFlipTarget *>::iterator it = holder->m_targets.begin();
+		     it != holder->m_targets.end(); ++it) {
+			holder->m_flipAnim->addOwned(*it);
 		}
-		m_holder->m_targets.clear();
-		m_holder->build(m_flipA != 0, m_flipB != 0);
+		holder->m_targets.clear();
+		holder->build(flipA, flipB);
 	}
 	g_charaSndSysStorage.playByName("15P_SLIDE3", 1);
 }
@@ -1716,8 +1754,7 @@ wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, unsigned int row, unsigned 
 	if (active) {
 		heapId = src->getHeapId();
 	} else {
-		CSlidePuzzleBoard *board =
-			reinterpret_cast<CSlidePuzzleBoard *>(holder->m_seq->m_stage);
+		CSlidePuzzleBoard *board = &holder->m_seq->m_stage;
 		int tileKind = wpSlideGetTileKind(row, col, 0);
 		heapId = board->m_extraFrames[tileKind].getHeapId();
 	}
@@ -1736,7 +1773,7 @@ wpCharaSlideCreateWrapObj(CSlideBoardHolder *holder, unsigned int row, unsigned 
 __attribute__((noinline))
 void CSlideBoardHolder::build(bool flipA, bool flipB)
 {
-	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_seq->m_stage);
+	CSlidePuzzleBoard *board = &m_seq->m_stage;
 	for (int i = 0; i < 4; ++i) {
 		float speed = static_cast<float>(i) * 0.25f;
 		CharaObject *left = wpCharaSlideCreateWrapObj(
@@ -1795,13 +1832,13 @@ void CSlideStatePlay::swapLine(int startCell, int dir, int steps, int runLen)
 void CSlideStatePlay::initGrid()
 {
 	m_boardIndices.resize(m_totalCells, 0);
-	for (int i = 0; i < m_totalCells; ++i)
-		m_boardIndices[i] = (i < m_pieceCount) ? i : -1;
+	for (unsigned int i = 0; i < m_totalCells; ++i)
+		m_boardIndices[i] = (static_cast<int>(i) < m_pieceCount) ? static_cast<int>(i) : -1;
 
-	for (int i = 0; i < m_totalCells; ++i) {
+	for (unsigned int i = 0; i < m_totalCells; ++i) {
 		CSlidePiece &p = m_pieces[i];
-		float x = m_originX + m_cellSize * static_cast<float>(i % m_gridSize);
-		float z = m_originZ + m_cellSize * static_cast<float>(i / m_gridSize);
+		float x = m_originX + m_cellSize * static_cast<float>(i % static_cast<unsigned int>(m_gridSize));
+		float z = m_originZ + m_cellSize * static_cast<float>(i / static_cast<unsigned int>(m_gridSize));
 		p.m_wrapX = x;
 		p.m_padX = 0;
 		p.m_wrapY = z;
@@ -2044,8 +2081,8 @@ void CSlideStatePlay::stepPieceAnim(float dt)
 	if (m_introPhase == 0) {
 		m_introTimer -= dt;
 		if (m_introTimer <= 0.0f) {
-			for (int i = 0; i < m_totalCells; ++i)
-				m_pieces[i].m_objs[2].m_initialized = 0;
+			for (unsigned int i = 0; i < m_totalCells; ++i)
+				m_pieces[i].m_objs[1].m_initialized = 0;
 			m_introPhase = 1;
 			m_introTimer = 3.0f;
 		}
@@ -2054,7 +2091,7 @@ void CSlideStatePlay::stepPieceAnim(float dt)
 		if (m_introTimer <= 0.0f && m_seq->m_flipAnim == NULL) {
 			m_introTimer = 0.0f;
 			m_introPhase = 2;
-			m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+			m_seq->resetFlipAnim(1, 0.5f, 0.0f);
 			if (m_seq->m_flipAnim != NULL) {
 				m_effectHint->m_model.m_initialized = 1;
 				m_seq->m_flipAnim->addGroupB(&m_effectHint->m_model);
@@ -2070,12 +2107,10 @@ void CSlideStatePlay::stepPieceAnim(float dt)
 		if (m_effectHint->m_activeFlag != 0 && m_seq->m_flipAnim == NULL) {
 			m_introTimer = 3.0f;
 			m_introPhase = 0;
-			for (int i = 0; i < m_totalCells; ++i)
-				m_pieces[i].m_objs[2].m_initialized =
-					m_pieces[i].m_objs[0].m_initialized;
-			if (m_seq->m_flipAnim != NULL)
-				delete m_seq->m_flipAnim;
-			m_seq->m_flipAnim = new CSlideFlipAnim(1, 0.5f, 0.0f);
+			for (unsigned int i = 0; i < m_totalCells; ++i)
+				m_pieces[i].m_objs[1].m_initialized =
+					(m_pieces[i].m_objs[0].m_initialized != 0) ? 1 : 0;
+			m_seq->resetFlipAnim(1, 0.5f, 0.0f);
 			if (m_seq->m_flipAnim != NULL) {
 				m_seq->m_flipAnim->addGroupC(&m_effectHint->m_model);
 				if (m_seq->m_history.size() > 31 && m_seq->m_history[31] != NULL) {
@@ -2168,7 +2203,7 @@ int CSlideStatePlay::introStep()
 }
 
 /* 0x810154f2 */
-int CSlideStatePlay::update()
+void CSlideStatePlay::update()
 {
 	switch (m_playState) {
 	case 0:
@@ -2312,10 +2347,9 @@ int CSlideStatePlay::update()
 				m_holder->m_flipAnim->applyFlipB(obj);
 			if (obj->m_pUvOffset != NULL)
 				obj->m_pUvOffset->update(1.0f / 60.0f);
-			(*it)->step(0.0f, 0);
+			(*it)->step(0.0f);
 		}
 	}
-	return 0;
 }
 
 /* 0x81015970 */
@@ -2332,7 +2366,7 @@ void CSlideStatePlay::updateTimer()
 void CSlideStatePlay::drawTimer(GxmCmdBuffer *cmd)
 {
 	CSlidePuzzleBoard *board = reinterpret_cast<CSlidePuzzleBoard *>(m_stage);
-	board->m_digitBank->draw(cmd, 1, 2, 8.0f, 20.0f, 1.0f, m_elapsedTime, -1);
+	board->m_digitBank->draw(cmd, 1, 2, 8.0f, 20.0f, g_backTouchOverlayScale, m_elapsedTime, -1);
 }
 
 /* 0x81015a08 */
