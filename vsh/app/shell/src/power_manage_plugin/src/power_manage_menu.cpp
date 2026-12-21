@@ -22,6 +22,8 @@
 #include "src/livespace_db/lsdb_keys.h"
 #include "power_manage_internal.h"
 
+extern void *applauncherPluginGetInterface(const char *name, int id);
+
 namespace power_manage {
 
 PowerMenu *g_powerMenu = NULL;
@@ -203,15 +205,12 @@ void PowerMenu::Close()
 			      true, false);
 	m_root->m_name.SetID(paf::string(""));
 
-	paf::Plugin *topmenuPlugin = paf::Plugin::Find("topmenu_plugin");
-	if (topmenuPlugin != NULL) {
-		ShellPluginInterface *topmenuIface =
-			(ShellPluginInterface *)topmenuPlugin->GetInterface(1);
-		if (topmenuIface != NULL) {
-			void (*overlayEnd)(void *, int) =
-				(void (*)(void *, int))topmenuIface->func[kTopmenuSlotOverlayEnd];
-			overlayEnd(this, 230);
-		}
+	ShellPluginInterface *topmenuIface =
+		(ShellPluginInterface *)applauncherPluginGetInterface("topmenu_plugin", 1);
+	if (topmenuIface != NULL) {
+		void (*overlayEnd)(void *, int) =
+			(void (*)(void *, int))topmenuIface->func[kTopmenuSlotOverlayEnd];
+		overlayEnd(this, 230);
 	}
 	m_root = NULL;
 }

@@ -961,9 +961,15 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UTF8_UCS2.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF32_UTF8.c
-	src/fsutil/ces_ucs2_to_utf8.c
-	${PSP2_SRC}/toolchains/libsnc/i32ops.c
-	src/fsutil/shell_i64ops.c
+	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UCS2_UTF8.c
+	${PSP2_SRC}/toolchains/libgcc/udiv.S
+	${PSP2_SRC}/toolchains/libgcc/idiv.S
+	${PSP2_SRC}/toolchains/libgcc/umod.S
+	${PSP2_SRC}/toolchains/libgcc/mod.S
+	${PSP2_SRC}/toolchains/libgcc/ashldi3.S
+	${PSP2_SRC}/toolchains/libgcc/div64.c
+	${PSP2_SRC}/toolchains/libgcc/udiv64.c
+	shell_i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
@@ -1202,10 +1208,24 @@ set_source_files_properties(
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceJson/json_runtime.cpp
 	PROPERTIES COMPILE_DEFINITIONS SCE_JSON_STATIC)
-# Shell-local UCS-2 to UTF-8 CES conversion uses libSceCes internal headers
+# 32-bit and 64-bit integer helpers built with GCC 4.8 libgcc
 set_source_files_properties(
-	src/fsutil/ces_ucs2_to_utf8.c
-	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src")
+	${PSP2_SRC}/toolchains/libgcc/udiv.S
+	${PSP2_SRC}/toolchains/libgcc/idiv.S
+	${PSP2_SRC}/toolchains/libgcc/umod.S
+	${PSP2_SRC}/toolchains/libgcc/mod.S
+	${PSP2_SRC}/toolchains/libgcc/ashldi3.S
+	PROPERTIES
+	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48"
+	INCLUDE_DIRECTORIES "${PSP2_SRC}/contrib/gcc-4.8-2014.05/libgcc/config/arm")
+set_source_files_properties(
+	${PSP2_SRC}/toolchains/libgcc/div64.c
+	${PSP2_SRC}/toolchains/libgcc/udiv64.c
+	shell_i64ops.c
+	PROPERTIES
+	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;IN_LIBGCC2"
+	COMPILE_OPTIONS "-O2;-fno-stack-protector;-fbuilding-libgcc"
+	INCLUDE_DIRECTORIES "${PSP2_SRC}/toolchains/libgcc;${PSP2_SRC}/toolchains/libgcc/target;${PSP2_SRC}/contrib/gcc-4.8-2014.05/gcc;${PSP2_SRC}/contrib/gcc-4.8-2014.05/gcc/ginclude;${PSP2_SRC}/contrib/gcc-4.8-2014.05/libgcc;${PSP2_SRC}/contrib/gcc-4.8-2014.05/include")
 # Shared stubs/sources whose user-mode import names differ in SceShell
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c

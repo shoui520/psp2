@@ -40,10 +40,10 @@ static const SceUInt32 kPasscodeDotsTemplateHash = 0x4852BD17U;		/* 1213381911 *
 static const SceUInt32 kPasscodeDotsBoxHash = 0x6B835E44U;		/* 1803771460 */
 static const SceUInt32 kLockScreenPageHash = 0x892604C8U;		/* -1993997112 */
 static const SceUInt32 kLockScreenTextBoxHash = 0xE9AD18B1U;		/* -374531919 */
-static const SceUInt32 kMsgEnterPasscodeHash = 0x431E5B32U;		/* 1126062898 */
-static const SceUInt32 kMsgConfirmPasscodeHash = 0xC83C86A8U;		/* -935557464 */
-static const SceUInt32 kMsgEnterCurrentPasscodeHash = 0x2CD8FFB3U;	/* 752418739 */
-static const SceUInt32 kMsgEnterNewPasscodeHash = 0x03A07570U;		/* 60847472 */
+static const SceUInt32 kMsgConfirmPasscodeHash = 0x431E5B32U;		/* 1126062898 msg_reenter_passcode */
+static const SceUInt32 kMsgEnterCurrentPasscodeHash = 0xC83C86A8U;	/* -935557464 msg_enter_current_passcode */
+static const SceUInt32 kMsgEnterNewPasscodeHash = 0x2CD8FFB3U;		/* 752418739 msg_enter_new_passcode */
+static const SceUInt32 kMsgReenterNewPasscodeHash = 0x03A07570U;	/* 60847472 msg_reenter_new_passcode */
 static const SceUInt32 kMsgScreenLockVerifyHash = 0xBAAA38F8U;		/* -1163249416 */
 static const SceUInt32 kMsgScreenLockSetHash = 0x8BD6AFE9U;		/* -1948864535 */
 static const SceUInt32 kMsgParentalVerifyHash = 0x9259FDD8U;		/* -1839596072 */
@@ -173,7 +173,7 @@ const wchar_t *AuthPasscodeStoreBase::GetChangeNewPrompt() const
 
 const wchar_t *AuthPasscodeStoreBase::GetChangeConfirmPrompt() const
 {
-	return getPowerManageString(kMsgConfirmPasscodeHash);
+	return getPowerManageString(kMsgReenterNewPasscodeHash);
 }
 
 int AuthPasscodeStoreBase::ReadPasscode(const paf::string &keyPath, paf::string *outPasscode)
@@ -216,7 +216,7 @@ int AuthPasscodeStoreBase::WritePasscode(const paf::string &keyPath, const paf::
 class AuthScreenLockStore : public AuthPasscodeStoreBase {
 public:
 	AuthScreenLockStore();
-	virtual ~AuthScreenLockStore();
+	virtual ~AuthScreenLockStore() {}
 
 	static AuthScreenLockStore *GetInstance();
 
@@ -239,10 +239,6 @@ public:
 AuthScreenLockStore *AuthScreenLockStore::s_instance = NULL;
 
 inline __attribute__((always_inline)) AuthScreenLockStore::AuthScreenLockStore() : m_attemptsLeft(-1), m_lockUntilSec(0)
-{
-}
-
-AuthScreenLockStore::~AuthScreenLockStore()
 {
 }
 
@@ -359,7 +355,7 @@ paf::string AuthScreenLockStore::GetRegistryPath() const
 class AuthParentalStore : public AuthPasscodeStoreBase {
 public:
 	AuthParentalStore();
-	virtual ~AuthParentalStore();
+	virtual ~AuthParentalStore() {}
 
 	static AuthParentalStore *GetInstance();
 
@@ -375,10 +371,6 @@ public:
 AuthParentalStore *AuthParentalStore::s_instance = NULL;
 
 inline __attribute__((always_inline)) AuthParentalStore::AuthParentalStore()
-{
-}
-
-AuthParentalStore::~AuthParentalStore()
 {
 }
 
@@ -510,7 +502,7 @@ public:
 	};
 
 	AuthDialogView(AuthDialogOpenCallback openCb, void *userData);
-	virtual ~AuthDialogView();
+	virtual ~AuthDialogView() {}
 
 	paf::ui::TextBox *FindDialogTextBox();
 	void DetachDialogCallbacks();
@@ -563,10 +555,6 @@ AuthDialogView::AuthDialogView(AuthDialogOpenCallback openCb, void *userData)
 	  m_openCallback(openCb),
 	  m_openUserData(userData),
 	  m_priority(-1)
-{
-}
-
-AuthDialogView::~AuthDialogView()
 {
 }
 
@@ -1061,7 +1049,7 @@ class AuthVerifyAction : public AuthActionBase {
 public:
 	AuthVerifyAction(AuthViewBase *view, AuthPasscodeStoreBase *store,
 			 AuthSessionListener *session, int priority);
-	virtual ~AuthVerifyAction();
+	virtual ~AuthVerifyAction() {}
 
 	void EnableLockoutEnforcement();
 	virtual void OnErrorDialogClosed(int dialogId);
@@ -1075,10 +1063,6 @@ public:
 AuthVerifyAction::AuthVerifyAction(AuthViewBase *view, AuthPasscodeStoreBase *store,
 				   AuthSessionListener *session, int priority)
 	: AuthActionBase(view, store, session, priority), m_enforceLockout(false)
-{
-}
-
-AuthVerifyAction::~AuthVerifyAction()
 {
 }
 
@@ -1100,7 +1084,7 @@ void AuthVerifyAction::OnErrorDialogClosed(int dialogId)
 
 int AuthVerifyAction::CheckPrecondition()
 {
-	return m_store->IsEnabled() ? AUTH_OK : AUTH_ERROR_NOT_SET;
+	return ((int)m_store->IsEnabled() == 1) ? AUTH_OK : AUTH_ERROR_NOT_SET;
 }
 
 const wchar_t *AuthVerifyAction::GetPrompt() const
@@ -1139,6 +1123,7 @@ public:
 	virtual ~AuthChangeAction();
 
 	virtual void OnErrorDialogClosed(int dialogId);
+	virtual int CheckPrecondition();
 	virtual const wchar_t *GetPrompt() const;
 	virtual void OnPasscodeEntered(const paf::string &passcode);
 
@@ -1161,6 +1146,11 @@ void AuthChangeAction::OnErrorDialogClosed(int dialogId)
 	AuthActionBase::OnErrorDialogClosed(dialogId);
 	paf::wstring prompt(GetPrompt());
 	m_view->Reopen(prompt);
+}
+
+int AuthChangeAction::CheckPrecondition()
+{
+	return ((int)m_store->IsEnabled() == 1) ? AUTH_OK : AUTH_ERROR_NOT_SET;
 }
 
 const wchar_t *AuthChangeAction::GetPrompt() const
