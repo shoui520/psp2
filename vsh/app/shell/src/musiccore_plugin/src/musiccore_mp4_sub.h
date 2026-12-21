@@ -73,8 +73,8 @@ public:
 			    Mp4FullBoxBase *outBox, int *outErr);
 };
 
-/* ContainerBox base (0x81534248, size 0x1C) */
-class Mp4ContainerBoxBase : public Mp4BoxBase {
+/* ContainerBox base (0x81534248, size 0x24) */
+class Mp4ContainerBoxBase : public Mp4FullBoxBase {
 public:
 	__attribute__((noinline)) Mp4ContainerBoxBase();
 	__attribute__((noinline)) virtual ~Mp4ContainerBoxBase();
@@ -82,7 +82,7 @@ public:
 };
 
 /* ContainerBox parser base (0x8153425C, size 0x0C) */
-class Mp4ContainerBoxParserBase : public Mp4BoxParserBase {
+class Mp4ContainerBoxParserBase : public Mp4FullBoxParserBase {
 public:
 	__attribute__((noinline)) Mp4ContainerBoxParserBase(MusicCoreFileStream *stream, uint8_t slot);
 	__attribute__((noinline)) virtual ~Mp4ContainerBoxParserBase();
@@ -148,7 +148,7 @@ public:
 /* ---- Concrete Boxes & Parsers ---- */
 
 /* esds (0x81534194, size 0x38) */
-class Mp4EsdsBox : public Mp4FullBoxBase {
+class Mp4EsdsBox : public Mp4ContainerBoxBase {
 public:
 	Mp4EsdsBox();
 	virtual ~Mp4EsdsBox();
@@ -180,7 +180,7 @@ public:
 };
 
 /* esds parser (0x815341A8, size 0x0C) */
-class Mp4EsdsParser : public Mp4FullBoxParserBase {
+class Mp4EsdsParser : public Mp4ContainerBoxParserBase {
 public:
 	Mp4EsdsParser(MusicCoreFileStream *stream, uint8_t slot);
 	virtual ~Mp4EsdsParser();

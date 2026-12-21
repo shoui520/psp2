@@ -36,7 +36,7 @@ __attribute__((noinline)) int musicCoreLocalFileExists(const char *path)
 }
 
 /* 0x811F78EC */
-int musicCoreParserFactoryDestroy(void *factory, MusicCoreParserBase **ioParser)
+__attribute__((noinline)) int musicCoreParserFactoryDestroy(void *factory, MusicCoreParserBase **ioParser)
 {
 	(void)factory;
 	if (*ioParser == NULL)
@@ -457,7 +457,7 @@ int MusicCoreCodecHelper::Seek(uint32_t posMs, int speed)
  * ========================================================================= */
 
 /* 0x811FDB5C */
-MusicCoreParserBase::MusicCoreParserBase(const char *path, uint32_t fourcc)
+__attribute__((noinline)) MusicCoreParserBase::MusicCoreParserBase(const char *path, uint32_t fourcc)
 	: m_fourcc(fourcc),
 	  m_bound(0)
 {
@@ -525,7 +525,7 @@ MusicCoreCodecBase::~MusicCoreCodecBase()
 }
 
 /* 0x811E9F88 */
-int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
+__attribute__((noinline)) int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
 				     void *cbEnd, void *userArg)
 {
 	m_cbOpen = cbOpen;
@@ -537,7 +537,7 @@ int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
 }
 
 /* 0x811E9F9C */
-int MusicCoreCodecBase::SetAudioCallbacks(void *startCb, void *stopCb,
+__attribute__((noinline)) int MusicCoreCodecBase::SetAudioCallbacks(void *startCb, void *stopCb,
 					  void *pushCb, void *userArg)
 {
 	m_audioStartCb = startCb;

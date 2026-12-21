@@ -2202,14 +2202,12 @@ struct MusicCoreController {
 				sce_paf_memcpy(outUri, g_musicAppUri, sizeof(g_musicAppUri));
 				return 0;
 			}
-			MusicCorePublicSlotInfo info;
-			int volume = 0;
-			uint8_t hasVolume = 0;
-			ret = musicCoreEngineQuerySlotInfo(slotId, &info, &volume, &hasVolume);
-			(void)volume;
-			(void)hasVolume;
-			if (ret == 0 && info.statusA == 1)
-				sce_paf_memcpy(outUri, g_musicAppUri, sizeof(g_musicAppUri));
+			int errKind = 0;
+			uint8_t hasErr = 0;
+			char uriBuf[0x804];
+			ret = musicCoreEngineQuerySlotError(slotId, 0, &errKind, uriBuf, &hasErr);
+			if (ret == 0 && errKind == 1)
+				sce_paf_memcpy(outUri, uriBuf, sizeof(g_musicAppUri));
 			return ret;
 		}
 		if (handle->channel == 2) {

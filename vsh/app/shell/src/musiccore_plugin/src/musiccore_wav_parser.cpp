@@ -142,7 +142,7 @@ int MusicCoreWavParser::ParseHeader(MusicCoreParserTrackInfo *outInfo, int extra
  * ========================================================================= */
 
 /* 0x811EDE90 */
-MusicCoreWavReader::MusicCoreWavReader(const char *path, int blockSize, int blockCount,
+__attribute__((noinline)) MusicCoreWavReader::MusicCoreWavReader(const char *path, int blockSize, int blockCount,
 				       uint8_t cacheFlag, int fixedSize, int fixedCount)
 	: MusicCoreFileStream(path, blockSize, blockCount, cacheFlag, fixedSize, fixedCount),
 	  m_parsedMask(0),

@@ -619,7 +619,7 @@ int MusicCoreAt9ParserThread::OnStop()
 }
 
 /* 0x811FB8EA */
-void MusicCoreAt9ParserThread::InitFirstBlock(MusicCorePipeChunk *chunk,
+__attribute__((noinline)) void MusicCoreAt9ParserThread::InitFirstBlock(MusicCorePipeChunk *chunk,
 					      int block, int sampleOff, int startMs)
 {
 	m_curBlock = block;

@@ -60,7 +60,7 @@ int MusicCorePlayerBase::FillQueryInfo(MusicCoreSlotQueryHeader *outInfo,
 }
 
 /* 0x811DD1B8 */
-int MusicCorePlayerBase::PopError(uint32_t *ioSize, int rejMode,
+__attribute__((noinline)) int MusicCorePlayerBase::PopError(uint32_t *ioSize, int rejMode,
 				  void *outBuf, uint8_t *outHasError)
 {
 	if (rejMode == 1 && m_hasPendingRej == 0) {

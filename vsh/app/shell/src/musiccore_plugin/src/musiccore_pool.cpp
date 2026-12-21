@@ -40,7 +40,7 @@ uint32_t MusicCorePool::CalcSlotsSize(uint32_t payloadSize, uint32_t count)
 }
 
 /* 0x811F392C */
-uint32_t MusicCorePool::CalcTotalSize(uint32_t payloadSize, uint32_t count)
+__attribute__((noinline)) uint32_t MusicCorePool::CalcTotalSize(uint32_t payloadSize, uint32_t count)
 {
 	return (count << 3) + ((payloadSize - 1u) & ~7u) * count + (count << 4) + 0x10u;
 }

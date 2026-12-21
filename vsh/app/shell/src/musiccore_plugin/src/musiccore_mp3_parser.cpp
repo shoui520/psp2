@@ -47,7 +47,7 @@ MusicCoreParserBase *musicCoreCreateMp3Parser(void *factory, const char *path, i
 }
 
 /* 0x811EA894 */
-MusicCoreMp3Parser::MusicCoreMp3Parser(const char *path, int srcMode)
+__attribute__((noinline)) MusicCoreMp3Parser::MusicCoreMp3Parser(const char *path, int srcMode)
 	: MusicCoreParserBase(path, kMusicCoreMp3Fourcc),
 	  m_srcMode(srcMode),
 	  m_reader(NULL),

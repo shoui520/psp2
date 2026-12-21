@@ -177,7 +177,7 @@ int MusicCoreAt9Parser::ParseHeader(MusicCoreParserTrackInfo *outInfo, int extra
  * ========================================================================= */
 
 /* 0x811EE6DC */
-MusicCoreAt9Reader::MusicCoreAt9Reader(const char *path, int blockSize, int blockCount,
+__attribute__((noinline)) MusicCoreAt9Reader::MusicCoreAt9Reader(const char *path, int blockSize, int blockCount,
 				       uint8_t cacheFlag, int fixedSize, int fixedCount)
 	: MusicCoreFileStream(path, blockSize, blockCount, cacheFlag, fixedSize, fixedCount),
 	  m_parsedMask(0),

@@ -89,7 +89,7 @@ __attribute__((noinline)) void Mp4BoxBase::ClearPayloadSize()
 	m_payloadSize = 0;
 }
 
-void Mp4BoxBase::Reset()
+__attribute__((noinline)) void Mp4BoxBase::Reset()
 {
 	m_boxOffset = 0;
 	m_boxSize = 0;
@@ -235,7 +235,7 @@ Mp4FullBoxBase::~Mp4FullBoxBase()
 {
 }
 
-void Mp4FullBoxBase::ResetFullBox()
+__attribute__((noinline)) void Mp4FullBoxBase::ResetFullBox()
 {
 	Reset();
 	m_version = 0;
@@ -298,7 +298,7 @@ int Mp4FullBoxParserBase::ParseFullHeader(const Mp4BoxBase *parent, const char *
  * ========================================================================= */
 
 Mp4ContainerBoxBase::Mp4ContainerBoxBase()
-	: Mp4BoxBase()
+	: Mp4FullBoxBase()
 {
 }
 
@@ -307,7 +307,7 @@ Mp4ContainerBoxBase::~Mp4ContainerBoxBase()
 }
 
 Mp4ContainerBoxParserBase::Mp4ContainerBoxParserBase(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4BoxParserBase(stream, slot)
+	: Mp4FullBoxParserBase(stream, slot)
 {
 }
 
@@ -459,7 +459,7 @@ __attribute__((noinline)) Mp4FileTypeParserBase::~Mp4FileTypeParserBase()
  * ========================================================================= */
 
 Mp4EsdsBox::Mp4EsdsBox()
-	: Mp4FullBoxBase(),
+	: Mp4ContainerBoxBase(),
 	  m_sampleRate(0),
 	  m_sbrSampleRate(0),
 	  m_channels(0),
@@ -491,7 +491,7 @@ uint8_t Mp4EsdsBox::GetChannels() const
 }
 
 Mp4EsdsParser::Mp4EsdsParser(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4FullBoxParserBase(stream, slot)
+	: Mp4ContainerBoxParserBase(stream, slot)
 {
 }
 

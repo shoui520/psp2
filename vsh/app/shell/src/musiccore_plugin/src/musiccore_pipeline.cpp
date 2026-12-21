@@ -34,12 +34,12 @@ MusicCorePosListener::~MusicCorePosListener()
 }
 
 /* 0x81207E08 / 0x81207E16 */
-MusicCorePipeConsumer::~MusicCorePipeConsumer()
+__attribute__((noinline)) MusicCorePipeConsumer::~MusicCorePipeConsumer()
 {
 }
 
 /* 0x81207E2C / 0x81207E3A */
-MusicCorePipeProducer::~MusicCorePipeProducer()
+__attribute__((noinline)) MusicCorePipeProducer::~MusicCorePipeProducer()
 {
 }
 
@@ -58,7 +58,7 @@ MusicCorePipeBase::~MusicCorePipeBase()
  * ========================================================================= */
 
 /* 0x81206E14 / 0x81206EA4 */
-MusicCoreThreadBase::MusicCoreThreadBase(int threadKind, const char *name)
+__attribute__((noinline)) MusicCoreThreadBase::MusicCoreThreadBase(int threadKind, const char *name)
 	: m_listener(NULL),
 	  m_evf(name),
 	  m_sema(name),
@@ -82,7 +82,7 @@ MusicCoreThreadBase::MusicCoreThreadBase(int threadKind, const char *name)
 }
 
 /* 0x81206EAC / 0x81206F1C / 0x81206F2C */
-MusicCoreThreadBase::~MusicCoreThreadBase()
+__attribute__((noinline)) MusicCoreThreadBase::~MusicCoreThreadBase()
 {
 	m_sema.Lock();
 	m_threadState = 3;
@@ -180,7 +180,7 @@ int MusicCoreThreadBase::ThreadEntry(uint32_t args, void *argp)
 }
 
 /* 0x8120707A */
-bool MusicCoreThreadBase::IsRunning()
+__attribute__((noinline)) bool MusicCoreThreadBase::IsRunning()
 {
 	return m_threadState == 1;
 }
@@ -190,7 +190,7 @@ bool MusicCoreThreadBase::IsRunning()
  * ========================================================================= */
 
 /* 0x812070AC */
-MusicCoreFilterThreadBase::MusicCoreFilterThreadBase(int threadKind, const char *name)
+__attribute__((noinline)) MusicCoreFilterThreadBase::MusicCoreFilterThreadBase(int threadKind, const char *name)
 	: MusicCoreThreadBase(threadKind, name),
 	  m_inPipe(NULL),
 	  m_outPipe(NULL)
@@ -343,14 +343,14 @@ int MusicCoreFilterThreadBase::RunLoop()
  * ========================================================================= */
 
 /* 0x81207498 */
-MusicCoreSourceThreadBase::MusicCoreSourceThreadBase(int threadKind, const char *name)
+__attribute__((noinline)) MusicCoreSourceThreadBase::MusicCoreSourceThreadBase(int threadKind, const char *name)
 	: MusicCoreThreadBase(threadKind, name),
 	  m_outPipe(NULL)
 {
 }
 
 /* 0x812074C8 / 0x812074F0 */
-MusicCoreSourceThreadBase::~MusicCoreSourceThreadBase()
+__attribute__((noinline)) MusicCoreSourceThreadBase::~MusicCoreSourceThreadBase()
 {
 }
 
@@ -455,7 +455,7 @@ int MusicCoreSourceThreadBase::RunLoop()
  * ========================================================================= */
 
 /* 0x81207874 */
-MusicCoreParserThreadBase::MusicCoreParserThreadBase(int threadKind, const char *name)
+__attribute__((noinline)) MusicCoreParserThreadBase::MusicCoreParserThreadBase(int threadKind, const char *name)
 	: MusicCoreSourceThreadBase(threadKind, name)
 {
 }
@@ -516,7 +516,7 @@ MusicCorePipe::MusicCorePipe(int chunkSize, int chunkCount,
 }
 
 /* 0x81207A04 / 0x81207A3C */
-MusicCorePipe::~MusicCorePipe()
+__attribute__((noinline)) MusicCorePipe::~MusicCorePipe()
 {
 	if (m_backingBuf != NULL)
 		MusicCoreBufPoolMgr::GetInstance()->FreeKind2(m_backingBuf);

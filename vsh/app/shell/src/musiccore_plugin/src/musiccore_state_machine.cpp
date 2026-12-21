@@ -1030,7 +1030,7 @@ int MusicCoreSessionStateMachine::OnPlayStateChanged(uint8_t active, int state,
 /* ==================== MusicCoreStateStopped (id=7, vtable 0x815331F0) ==================== */
 
 /* 0x811E6938 */
-MusicCoreStateStopped::MusicCoreStateStopped(MusicCoreSessionStateMachine *owner, void *ctx)
+__attribute__((noinline)) MusicCoreStateStopped::MusicCoreStateStopped(MusicCoreSessionStateMachine *owner, void *ctx)
 	: MusicCoreStateBase(owner, 7, ctx)
 {
 }

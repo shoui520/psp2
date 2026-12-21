@@ -60,7 +60,7 @@ public:
 class MusicCoreMsgQueue {
 public:
 	static uint32_t CalcBufferSize(uint32_t reqCap, uint32_t resCap, uint32_t count);
-	uint32_t GetTotalSize() const;
+	virtual uint32_t GetTotalSize() const;
 
 	MusicCoreMsgQueue(const char *name, uint32_t reqCap, uint32_t resCap,
 			  uint32_t count, int *outResult, uint32_t bufSize);

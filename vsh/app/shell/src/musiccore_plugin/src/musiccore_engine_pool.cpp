@@ -24,7 +24,7 @@ extern "C" __attribute__((noinline)) uint32_t musicCoreEngineCalcMsgQueueSize(vo
 }
 
 /* 0x81426284 */
-extern "C" uint32_t musicCoreEngineCalcAllocSize(void)
+extern "C" __attribute__((noinline)) uint32_t musicCoreEngineCalcAllocSize(void)
 {
 	return musicCoreEngineCalcMsgQueueSize() + MUSICCORE_ENGINE_HEADER_SIZE;
 }
