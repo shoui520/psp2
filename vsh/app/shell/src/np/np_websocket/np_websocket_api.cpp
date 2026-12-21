@@ -174,7 +174,7 @@ int npWebSocketSendClose(NpWebSocketConnection *conn)
 }
 
 /* 0x813FABF8 */
-int npWebSocketReceive(NpWebSocketConnection *conn, int opcode, void *buf,
+int npWebSocketReceive(NpWebSocketConnection *conn, int *outOpcode, void *buf,
 		       SceSize bufSize, SceSize *outLen)
 {
 	int ret = 0;
@@ -183,14 +183,14 @@ int npWebSocketReceive(NpWebSocketConnection *conn, int opcode, void *buf,
 	ret = npWsAcquireConnection(conn, &acquired);
 	if (ret >= 0) {
 		if (acquired->core != NULL) {
-			if (buf != NULL && bufSize != 0 && outLen != NULL) {
+			if (outOpcode != NULL && buf != NULL && bufSize != 0 && outLen != NULL) {
 				*outLen = 0;
 				acquired->recvDone = 0;
 				acquired->recvBuf = buf;
 				acquired->recvBufSize = bufSize;
 				acquired->recvOutLen = outLen;
-				acquired->recvOpcodePtr = &opcode;
-				ret = acquired->core->Receive(opcode, buf, bufSize, outLen);
+				acquired->recvOpcodePtr = outOpcode;
+				ret = acquired->core->Receive(*outOpcode, buf, bufSize, outLen);
 			} else {
 				ret = NP_WS_ERROR_INVALID_ARGUMENT;
 			}

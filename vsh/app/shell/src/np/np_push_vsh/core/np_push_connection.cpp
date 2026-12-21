@@ -33,11 +33,17 @@ int npWebSocketGetResponseHeader(NpWebSocketConnection *conn, const char *name, 
 int npWebSocketOpen(NpWebSocketConnection *conn);
 int npWebSocketSend(NpWebSocketConnection *conn, const void *data, SceSize size);
 int npWebSocketSendClose(NpWebSocketConnection *conn);
-int npWebSocketReceive(NpWebSocketConnection *conn, int opcode, void *buf, SceSize bufSize, SceSize *outLen);
+int npWebSocketReceive(NpWebSocketConnection *conn, int *outOpcode, void *buf, SceSize bufSize, SceSize *outLen);
 
 namespace sce {
 namespace Np {
 namespace Push {
+
+class Packet {
+public:
+	Packet();
+	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+};
 
 /* Session::ReceiveMain declared in np_push_internal.h */
 
@@ -326,7 +332,7 @@ int Connection::ReceivePacket(void *ctx, void **outPkt) {
 		}
 		int reqId = npWebSocketReceive(
 			static_cast<NpWebSocketConnection *>(m_ws),
-			opcode,
+			&opcode,
 			m_recvBuf,
 			m_recvBufSize - 1,
 			&recvLen);
@@ -349,7 +355,7 @@ int Connection::ReceivePacket(void *ctx, void **outPkt) {
 		}
 
 		void *raw = SceNpCommonPs4_0C922423(0x14, GetAllocator());
-		void *newPkt = (raw != 0) ? PacketCreateInPlace(raw) : 0;
+		void *newPkt = (raw != 0) ? static_cast<void *>(new (raw) Packet()) : 0;
 		if (newPkt != pkt) {
 			if (pkt != 0) {
 				SceNpCommonPs4_93C97239(pkt);

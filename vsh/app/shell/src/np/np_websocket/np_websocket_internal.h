@@ -505,7 +505,7 @@ int npWebSocketGetResponseHeader(NpWebSocketConnection *conn, const char *name,
 int npWebSocketOpen(NpWebSocketConnection *conn);
 int npWebSocketSend(NpWebSocketConnection *conn, const void *data, SceSize size);
 int npWebSocketSendClose(NpWebSocketConnection *conn);
-int npWebSocketReceive(NpWebSocketConnection *conn, int opcode, void *buf,
+int npWebSocketReceive(NpWebSocketConnection *conn, int *outOpcode, void *buf,
 		       SceSize bufSize, SceSize *outLen);
 
 /* Filter pipeline builder & HTTP handshake filter (np_websocket_filters.cpp) */

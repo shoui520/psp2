@@ -128,7 +128,7 @@ public:
 	int m_method;   /* +0x0C */
 	int m_seqId;    /* +0x10 */
 
-	__attribute__((noinline)) int Parse(const void *buf, SceSize size);
+	inline __attribute__((always_inline)) int Parse(const void *buf, SceSize size);
 	int BuildBufSize(void);
 	int Build(void *buf, SceSize size, int *outLen);
 	int InitRequest(int method);
