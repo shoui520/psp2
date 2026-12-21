@@ -212,18 +212,22 @@ int npWsCloseConnection(NpWebSocketConnection *conn, int abortFlag)
 WsCore::WsCore(NpWsAllocator *allocator)
 	: m_allocator(allocator),
 	  m_stateIndex(6),
-	  m_conn(NULL)
+	  m_conn(NULL),
+	  m_dispatcher(NULL),
+	  m_queueHead(NULL),
+	  m_queuePrev(NULL)
 {
 	SceNpCommonPs4_4266D870(&m_stateMutex);
 	for (int i = 0; i < 5; ++i)
 		m_states[i] = NULL;
-	for (int i = 0; i < 9; ++i)
-		m_padding[i] = 0;
+	for (int i = 0; i < 6; ++i)
+		m_queueSentinel[i] = 0;
 }
 
 /* 0x813FBA90 */
 WsCore::~WsCore()
 {
+	ClearMessages();
 	Term();
 }
 
@@ -274,20 +278,25 @@ int WsCore::Init(NpWebSocketConnection *conn)
 		}
 	}
 
-	(void)conn;
-	m_padding[0] = 0;
-	if (m_padding[0] == 0) {
+	m_conn = conn;
+	{
+		void *raw = SceNpCommonPs4_0C922423(sizeof(WsOpenMessage), m_allocator);
+		m_dispatcher = raw ? new (raw) WsOpenMessage(conn) : NULL;
+	}
+	if (m_dispatcher == NULL) {
 		Term();
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	}
+	SetState(0u);
 	return 0;
 }
 
 /* 0x813FBD28 */
 void WsCore::Term()
 {
-	if (m_padding[0] != 0) {
-		m_padding[0] = 0;
+	if (m_dispatcher != NULL) {
+		delete m_dispatcher;
+		m_dispatcher = NULL;
 	}
 	for (int i = 0; i < 5; ++i) {
 		if (m_states[i] != NULL) {
@@ -364,6 +373,39 @@ int WsCore::Receive(int opcode, void *buf, SceSize bufSize, SceSize *outLen)
 	return ret;
 }
 
+/* 0x813FC0AC */
+int WsCore::SetState(unsigned int stateIdx)
+{
+	if (stateIdx > 4u)
+		return NP_WS_ERROR_INVALID_ARGUMENT;
+	NpWsLockGuard lock(&m_stateMutex);
+	if (m_stateIndex < 5 && m_states[m_stateIndex] != NULL)
+		m_states[m_stateIndex]->OnReset();
+	m_stateIndex = static_cast<int>(stateIdx);
+	if (m_stateIndex < 5 && m_states[m_stateIndex] != NULL)
+		m_states[m_stateIndex]->GetStateId();
+	return 0;
+}
+
+/* 0x813FC184 */
+int WsCore::DispatchReceive(WsFilterBase *filter)
+{
+	{
+		NpWsLockGuard lock(&m_stateMutex);
+		for (WsMessageBase *cur = m_queueHead; cur != NULL; cur = cur->m_next) {
+			if (cur->Accept(filter) != 1)
+				RemoveMessage(cur);
+		}
+	}
+	return m_dispatcher->Accept(filter);
+}
+
+/* 0x813FC224 */
+int WsCore::DispatchSend(WsFilterBase *filter, WsMessageBase *msg)
+{
+	return msg->Accept(filter);
+}
+
 /* 0x813FC24A */
 int WsCore::DispatchClose(const void *data, SceSize len)
 {
@@ -373,7 +415,7 @@ int WsCore::DispatchClose(const void *data, SceSize len)
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	int ret = msg->SetData(data, len);
 	if (ret >= 0) {
-		ret = m_states[m_stateIndex]->Send(this, msg);
+		ret = AddMessage(msg);
 		if (ret >= 0)
 			return ret;
 	}
@@ -390,12 +432,62 @@ int WsCore::DispatchPong(const void *data, SceSize len)
 		return NP_WS_ERROR_OUT_OF_MEMORY;
 	int ret = msg->SetData(data, len);
 	if (ret >= 0) {
-		ret = m_states[m_stateIndex]->Send(this, msg);
+		ret = AddMessage(msg);
 		if (ret >= 0)
 			return ret;
 	}
 	delete msg;
 	return ret;
+}
+
+/* 0x813FC378 */
+int WsCore::AddMessage(WsMessageBase *msg)
+{
+	NpWsLockGuard lock(&m_stateMutex);
+	WsMessageBase *tail = reinterpret_cast<WsMessageBase *>(&m_queueSentinel[0]);
+	if (m_queueHead != NULL) {
+		do {
+			tail = tail->m_next;
+		} while (tail->m_next != NULL);
+	}
+	tail->m_next = msg;
+	msg->m_prev = tail;
+	msg->m_next = NULL;
+	return 0;
+}
+
+/* 0x813FC3F6 */
+int WsCore::RemoveMessage(WsMessageBase *msg)
+{
+	int found = 0;
+	for (WsMessageBase *cur = m_queueHead; cur != NULL; cur = cur->m_next) {
+		if (cur == msg) {
+			found = 1;
+			if (cur->m_prev != NULL)
+				cur->m_prev->m_next = cur->m_next;
+			if (cur->m_next != NULL)
+				cur->m_next->m_prev = cur->m_prev;
+			break;
+		}
+	}
+	if (found == 0)
+		return NP_WS_ERROR_INVALID_ARGUMENT;
+	if (msg != NULL)
+		delete msg;
+	return 0;
+}
+
+/* 0x813FC486 */
+int WsCore::ClearMessages()
+{
+	WsMessageBase *cur = m_queueHead;
+	while (cur != NULL) {
+		WsMessageBase *next = cur->m_next;
+		delete cur;
+		cur = next;
+	}
+	m_queueHead = NULL;
+	return 0;
 }
 
 /* 0x813FD470 - WsHttpHandshake ctor/dtor stubs matching header size */

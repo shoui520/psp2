@@ -77,6 +77,7 @@ struct NpWebSocketConnection;
 
 /* Forward declarations of internal classes */
 class WsState;
+class WsEventBase;
 class WsCore;
 class WsNetImplBase;
 class WsNet;
@@ -154,15 +155,24 @@ public:
 	int Send(WsMessageBase *msg);
 	int SendClose(WsMessageBase *msg);
 	int Receive(int opcode, void *buf, SceSize bufSize, SceSize *outLen);
+	int SetState(unsigned int stateIdx);
+	int DispatchReceive(WsFilterBase *filter);
+	int DispatchSend(WsFilterBase *filter, WsMessageBase *msg);
 	int DispatchPong(const void *data, SceSize len);
 	int DispatchClose(const void *data, SceSize len);
+	int AddMessage(WsMessageBase *msg);
+	int RemoveMessage(WsMessageBase *msg);
+	int ClearMessages();
 
 	NpWsAllocator *m_allocator;		/* +0x04 */
 	NpWsMutex m_stateMutex;			/* +0x08 (12B) */
 	int m_stateIndex;			/* +0x14 */
 	WsState *m_states[5];			/* +0x18 */
 	NpWebSocketConnection *m_conn;		/* +0x2C */
-	int m_padding[9];			/* +0x30 */
+	WsEventBase *m_dispatcher;		/* +0x30 */
+	int m_queueSentinel[6];			/* +0x34..+0x4B */
+	WsMessageBase *m_queueHead;		/* +0x4C */
+	WsMessageBase *m_queuePrev;		/* +0x50 */
 };
 
 /* Base state interface (16 virtual slots, vtables 0x81541A7C / 0x81541AC4) */
@@ -462,12 +472,18 @@ public:
 	int m_reserved;				/* +0x0C */
 };
 
-class WsMessageBase {
+class WsEventBase {
+public:
+	WsEventBase() {}
+	virtual ~WsEventBase() {}
+	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	virtual int Accept(WsFilterBase *filter) { (void)filter; return 0; }
+};
+
+class WsMessageBase : public WsEventBase {
 public:
 	explicit WsMessageBase(NpWebSocketConnection *conn);
 	virtual ~WsMessageBase();
-	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
-	virtual int Accept(WsFilterBase *filter) = 0;
 	virtual int GetEncodedBuffer(void **outBuf, SceSize *outSize);
 	virtual int GetPayload(const void **outBuf, SceSize *outSize);
 	NpWebSocketConnection *GetConnection() const;
@@ -477,6 +493,8 @@ public:
 	void *m_encodedBuf;			/* +0x0C */
 	SceSize m_encodedBufSize;		/* +0x10 */
 	SceSize m_encodedLen;			/* +0x14 */
+	WsMessageBase *m_next;			/* +0x18 */
+	WsMessageBase *m_prev;			/* +0x1C */
 };
 
 class WsPingMessage : public WsMessageBase {
@@ -487,7 +505,6 @@ public:
 	virtual int GetPayload(const void **outBuf, SceSize *outSize);
 	int SetData(const void *data, SceSize size);
 
-	unsigned char m_ctrlReserved[8];	/* +0x18 */
 	unsigned char m_payload[128];		/* +0x20 */
 	SceSize m_payloadLen;			/* +0xA0 */
 };
@@ -500,7 +517,6 @@ public:
 	virtual int GetPayload(const void **outBuf, SceSize *outSize);
 	int SetData(const void *data, SceSize size);
 
-	unsigned char m_ctrlReserved[8];	/* +0x18 */
 	unsigned char m_payload[128];		/* +0x20 */
 	SceSize m_payloadLen;			/* +0xA0 */
 };
@@ -513,7 +529,6 @@ public:
 	virtual int GetPayload(const void **outBuf, SceSize *outSize);
 	int SetData(const void *data, SceSize size);
 
-	unsigned char m_ctrlReserved[8];	/* +0x18 */
 	unsigned char m_payload[128];		/* +0x20 */
 	SceSize m_payloadLen;			/* +0xA0 */
 };
@@ -527,16 +542,17 @@ public:
 
 	int SetText(const char *text, SceSize maxLen);
 
-	unsigned char m_textReserved[8];	/* +0x18 */
 	const char *m_text;			/* +0x20 */
 	SceSize m_textLen;			/* +0x24 */
 };
 
-class WsOpenMessage : public WsMessageBase {
+class WsOpenMessage : public WsEventBase {
 public:
 	explicit WsOpenMessage(NpWebSocketConnection *conn);
 	virtual ~WsOpenMessage();
 	virtual int Accept(WsFilterBase *filter);
+
+	NpWebSocketConnection *m_conn;		/* +0x04 */
 };
 
 class WsFrameEncoder {
@@ -579,6 +595,8 @@ public:
 	virtual int OnConnect();
 	virtual int OnClose();
 
+	int ClearFilters();
+
 protected:
 	NpWsAllocator *m_allocator;
 	WsCore *m_core;
@@ -596,6 +614,7 @@ class WsStateResolving : public WsConcreteState {
 public:
 	explicit WsStateResolving(NpWsAllocator *alloc);
 	virtual int Init(WsCore *core);
+	virtual int OnWritable(WsCore *core);
 };
 
 class WsStateHandshaking : public WsConcreteState {
@@ -608,12 +627,17 @@ class WsStateConnected : public WsConcreteState {
 public:
 	explicit WsStateConnected(NpWsAllocator *alloc);
 	virtual int Init(WsCore *core);
+	virtual int OnError(WsCore *core);
+	virtual int Send(WsCore *core, WsMessageBase *msg);
+	virtual int OnWritable(WsCore *core);
 };
 
 class WsStateClosing : public WsConcreteState {
 public:
 	explicit WsStateClosing(NpWsAllocator *alloc);
 	virtual int Init(WsCore *core);
+	virtual int Send(WsCore *core, WsMessageBase *msg);
+	virtual int OnWritable(WsCore *core);
 };
 
 #endif /* NP_WEBSOCKET_INTERNAL_H */

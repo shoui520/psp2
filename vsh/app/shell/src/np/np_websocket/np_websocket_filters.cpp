@@ -224,7 +224,7 @@ int WsTextMessage::GetPayload(const void **outBuf, SceSize *outSize)
 
 /* 0x813FE6D4 */
 WsOpenMessage::WsOpenMessage(NpWebSocketConnection *conn)
-	: WsMessageBase(conn)
+	: m_conn(conn)
 {
 }
 
@@ -236,7 +236,7 @@ WsOpenMessage::~WsOpenMessage()
 /* 0x813FE736 */
 int WsOpenMessage::Accept(WsFilterBase *filter)
 {
-	return filter->Forward(this, 0);
+	return filter->Forward(reinterpret_cast<WsMessageBase *>(this), 0);
 }
 
 /* 0x81456B14 */
@@ -933,18 +933,19 @@ public:
 	/* 0x813FF8D8 */
 	virtual int VisitOpen(WsOpenMessage *msg, int status)
 	{
+		WsMessageBase *baseMsg = reinterpret_cast<WsMessageBase *>(msg);
 		NpWebSocketConnection *conn = NULL;
-		int ret = npWsAcquireConnection(msg->GetConnection(), &conn);
+		int ret = npWsAcquireConnection(baseMsg->GetConnection(), &conn);
 		if (ret >= 0) {
-			ret = EncodeFrame(msg, status, conn, 1);
+			ret = EncodeFrame(baseMsg, status, conn, 1);
 			if (ret >= 0) {
-				ret = SendEncoded(msg, status, conn);
+				ret = SendEncoded(baseMsg, status, conn);
 				if (ret >= 0 && m_next != NULL)
 					ret = m_next->VisitOpen(msg, ret);
 			}
 		}
 		if (conn != NULL) {
-			wsFreeMessageBuffer(msg, &conn->allocator);
+			wsFreeMessageBuffer(baseMsg, &conn->allocator);
 			npWsReleaseConnection(conn);
 		}
 		return ret;
@@ -1362,6 +1363,12 @@ WsConcreteState::~WsConcreteState()
 
 int WsConcreteState::Term()
 {
+	return ClearFilters();
+}
+
+/* 0x81402188 */
+int WsConcreteState::ClearFilters()
+{
 	if (m_head == NULL)
 		return 0;
 	while (m_head->m_next != NULL) {
@@ -1424,6 +1431,15 @@ int WsStateResolving::Init(WsCore *core)
 	int ret = sendFilter->OnAttach();
 	if (ret < 0)
 		Term();
+	return ret;
+}
+
+/* 0x813FC824 */
+int WsStateResolving::OnWritable(WsCore *core)
+{
+	int ret = core->DispatchReceive(m_head);
+	if (ret >= 0)
+		core->SetState(2u);
 	return ret;
 }
 
@@ -1491,6 +1507,28 @@ int WsStateConnected::Init(WsCore *core)
 	return ret;
 }
 
+/* 0x813FC68E */
+int WsStateConnected::OnError(WsCore *core)
+{
+	return core->SetState(4u);
+}
+
+/* 0x813FC668 */
+int WsStateConnected::Send(WsCore *core, WsMessageBase *msg)
+{
+	return core->DispatchSend(m_head, msg);
+}
+
+/* 0x813FC6B8 */
+int WsStateConnected::OnWritable(WsCore *core)
+{
+	int ret;
+	do {
+		ret = core->DispatchReceive(m_head);
+	} while (ret == 1);
+	return ret;
+}
+
 /* State 4: Closing (0x814022A0, vtable 0x81541FC4) */
 WsStateClosing::WsStateClosing(NpWsAllocator *alloc) : WsConcreteState(alloc, 4) {}
 int WsStateClosing::Init(WsCore *core)
@@ -1527,6 +1565,24 @@ int WsStateClosing::Init(WsCore *core)
 	int ret = openFilter->OnAttach();
 	if (ret < 0)
 		Term();
+	return ret;
+}
+
+/* 0x8140243E */
+int WsStateClosing::Send(WsCore *core, WsMessageBase *msg)
+{
+	int ret = core->DispatchSend(m_head, msg);
+	if (ret >= 0)
+		core->SetState(3u);
+	return ret;
+}
+
+/* 0x81402592 */
+int WsStateClosing::OnWritable(WsCore *core)
+{
+	int ret = core->DispatchReceive(m_head);
+	if (ret >= 0)
+		core->SetState(3u);
 	return ret;
 }
 
