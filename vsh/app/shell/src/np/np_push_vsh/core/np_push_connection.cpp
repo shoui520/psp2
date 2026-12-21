@@ -104,7 +104,7 @@ int Connection::ParseHeaderList(const char *headerName, char *dst, int maxCount,
 	return 0;
 }
 
-int Connection::GetRetryInterval(int *outSeconds) {
+__attribute__((noinline)) int Connection::GetRetryInterval(int *outSeconds) {
 	const char *val;
 	SceSize len;
 	int ret = npWebSocketGetResponseHeader(

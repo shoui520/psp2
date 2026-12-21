@@ -23,9 +23,11 @@ namespace Push {
 struct PacketUser;
 class Packet {
 public:
+	int SetTranId(const char *tranId);
 	int GetTranId(char *outTranId);
 	int GetQueryType(int *outType);
 };
+static inline int PacketSetTranId(void *pkt, const char *tranId) { return static_cast<Packet *>(pkt)->SetTranId(tranId); }
 static inline int PacketGetTranId(void *pkt, char *outTranId) { return static_cast<Packet *>(pkt)->GetTranId(outTranId); }
 static inline int PacketGetQueryType(void *pkt, int *outType) { return static_cast<Packet *>(pkt)->GetQueryType(outType); }
 
@@ -148,7 +150,7 @@ int Request::Start(void *const *pktPtr, SessionRequestLists *session, int timeou
 	SceNpCommonPs4_A2A8493B(session->mutex);
 	m_session = session;
 	m_transType = static_cast<const int *>(*pktPtr)[3];
-	int ret = PacketGetTranId(*pktPtr, m_transId);
+	int ret = PacketSetTranId(*pktPtr, m_transId);
 	if (ret < 0) {
 		SceNpCommonPs4_6BA5A164(session->mutex);
 		return ret;
@@ -161,7 +163,7 @@ int Request::Start(void *const *pktPtr, SessionRequestLists *session, int timeou
 		return NP_PUSH_ERROR_OUT_OF_MEMORY;
 	}
 
-	ret = SceNpCommonPs4_ED3D9A81(m_callout, timeoutMs, this);
+	ret = SceNpCommonPs4_ED3D9A81(m_callout, timeoutMs, static_cast<CalloutHandler *>(this));
 	if (ret >= 0) {
 		void *pkt = *pktPtr;
 		if (pkt != 0) {
@@ -507,7 +509,7 @@ int Request::PrepareSendPacket(void *httpClient, void **outPkt) {
 
 void Request::OnCalloutTimeout() {
 	SetResultError((int)0x8055A212u);
-	reinterpret_cast<Session *>(m_session)->DrainCompletedRequests();
+	reinterpret_cast<Session *>(m_session)->DisconnectCmd();
 }
 
 void RequestCancel(void *req) {

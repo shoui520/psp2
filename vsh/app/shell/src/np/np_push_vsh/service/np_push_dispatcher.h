@@ -40,7 +40,7 @@ public:
 	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 	virtual ~Dispatcher();
 
-	int Init(void);
+	__attribute__((noinline)) int Init(void);
 
 	virtual void OnStateChanged(SceUInt32 sessionId, int state);
 	virtual void OnNotification(SceUInt32 sessionId, void **pktRef);
@@ -49,14 +49,14 @@ public:
 	virtual void OnQueryResponse(SceUInt32 sessionId, void (*cb)(int, void *, void *, void *, void *,
 		int, int, int, int, void *, int, int, int), int userdata, int resultCode, void **pktRef);
 
-	void FindIpcProcessContext(void **outRef, SceUInt32 sessionId);
+	__attribute__((noinline)) void FindIpcProcessContext(void **outRef, SceUInt32 sessionId);
 	int NewIpcProcessContext(SceUInt32 sessionId);
 	void DeleteIpcProcessContext(SceUInt32 sessionId);
 	int SendNotification(SceUInt32 sessionId, void **pktRef);
 	int SendEvent(SceUInt32 sessionId, void **pktRef);
 	int ParseNotificationPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
 		int outDataType, DataSlice *outData, DataSlice *outAttrs, int maxAttrs);
-	int ParseCommPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
+	__attribute__((noinline)) int ParseCommPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
 		int outDataType, DataSlice *outData);
 	int ParseQueryRequestPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
 		bool *outHasTitle, void *outExtra, void *outDataType, int *outEvent, int outStr,
@@ -81,8 +81,9 @@ public:
 	void DispatchTitleCallbacks(int npId, int dataType, int titleId, const char *service, int dataPtr, int dataSize);
 	void DispatchServiceCallbacks(int npId, int dataType, const char *service, int dataPtr, int dataSize);
 	void ReceiveNotificationPacket(SceUInt32 sessionId, void **pktRef);
-	void NotifyNotification(SceUInt32 sessionId, void **pktRef);
-	void DispatchQueryCallbacks(int npId, int dataType, int titleId, int eventType, int status, int result, int extra, int dataPtr, int dataSize);
+	__attribute__((noinline)) void NotifyNotification(SceUInt32 sessionId, void **pktRef);
+	__attribute__((noinline)) void DispatchCommCallbacks(void *service, void *npId, void *titleId, char *dataType, void *dataPtr, int dataSize);
+	__attribute__((noinline)) void DispatchQueryCallbacks(void *service, void *npId, void *dataType, void *titleId, void *extra, int eventType, char *str, void *dataPtr, int dataSize);
 	void ReceiveCommPacket(SceUInt32 sessionId, void **pktRef);
 	void ReceiveQueryRequestPacket(SceUInt32 sessionId, void **pktRef);
 	void ReceiveQueryResponsePacket(SceUInt32 sessionId, void (*cb)(int, void *, void *, void *, void *,

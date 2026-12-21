@@ -32,10 +32,14 @@ extern void HeapFree(void *ptr);
 
 /* Packet accessors from np_push_packet.cpp */
 struct PacketUser;
+struct PacketUserOpt;
 class Packet {
 public:
+	int GetTo(PacketUser *outUser);
 	int GetFrom(PacketUser *outUser);
+	int GetFromWithOpt(PacketUserOpt *outUser);
 	int GetQueryType(int *outType);
+	void *GetBodyData(void);
 	void *GetExtendedDataValue(int index, void *outElem);
 };
 extern int PacketGetDataString(void *pkt, void *out);
@@ -50,10 +54,10 @@ extern int PacketGetReturnCode(void *pkt, int *out);
 extern int PacketHasResultCode(void *pkt);
 extern int PacketHasStatus(void *pkt);
 static inline int PacketGetDataType(void *pkt, void *out) { return PacketGetDataString(pkt, out); }
-static inline int PacketGetDataLen(void *pkt) { (void)pkt; return 0; }
+static inline void *PacketGetDataLen(void *pkt) { return static_cast<Packet *>(pkt)->GetBodyData(); }
 extern int PacketGetAttrCount(void *pkt);
 static inline int PacketGetAttrAt(void *pkt, int idx, void *outKey) { static_cast<Packet *>(pkt)->GetExtendedDataValue(idx, outKey); return 0; }
-static inline int PacketGetExtra(void *pkt, void *out) { return static_cast<Packet *>(pkt)->GetFrom(static_cast<PacketUser *>(out)); }
+static inline int PacketGetExtra(void *pkt, void *out) { return static_cast<Packet *>(pkt)->GetFromWithOpt(static_cast<PacketUserOpt *>(out)); }
 
 struct OwnedDataBuf {
 	void *ptr;
@@ -75,10 +79,18 @@ struct ListNode {
 	void *obj;
 };
 
+struct CommCbNode {
+	CommCbNode *prev;
+	CommCbNode *next;
+	void *cb;
+	void *arg;
+};
+
 struct CallbackListNode {
 	CallbackListNode *prev;
 	CallbackListNode *next;
 	CallbackEntry entry;
+	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 };
 
 /* Helpers in np_push_ipc_context.cpp */
@@ -298,7 +310,7 @@ int Dispatcher::SendNotification(SceUInt32 sessionId, void **pktRef)
 		SceNpCommonPs4_6BA5A164(m_mutex);
 		return (int)0x8055A216u;
 	}
-	int ret = static_cast<IpcProcessContext *>(pctx)->ReceiveNotificationPacket(pktRef);
+	int ret = static_cast<IpcProcessContext *>(pctx)->CreateIpcUserContext(pktRef);
 	SceNpCommonPs4_93C97239(pctx);
 	SceNpCommonPs4_6BA5A164(m_mutex);
 	return (ret >= 0) ? 0 : ret;
@@ -328,8 +340,7 @@ int Dispatcher::SendError(SceUInt32 sessionId, void *pkt, int err)
 		SceNpCommonPs4_6BA5A164(m_mutex);
 		return (int)0x8055A216u;
 	}
-	int ret = static_cast<IpcProcessContext *>(pctx)->UnregisterService(pkt);
-	(void)err;
+	int ret = static_cast<IpcProcessContext *>(pctx)->RegisterService(pkt, err);
 	SceNpCommonPs4_93C97239(pctx);
 	SceNpCommonPs4_6BA5A164(m_mutex);
 	return (ret >= 0) ? 0 : ret;
@@ -353,65 +364,211 @@ int Dispatcher::SendCancel(SceUInt32 sessionId, void *pkt)
 int Dispatcher::PopNotification(SceUInt32 sessionId, void *outService, void *outNpId, void *outTitleId, int outDataType)
 {
 	SceNpCommonPs4_A2A8493B(m_mutex);
-	void *pctx = NULL;
-	FindIpcProcessContext(&pctx, sessionId);
-	if (pctx == NULL) {
+	void *pkt = NULL;
+	ListNode *head = static_cast<ListNode *>(m_ipcCtxList.head);
+	ListNode *cur = (head != NULL) ? head->next : NULL;
+	while (cur != head) {
+		if (*((SceUInt32 *)cur->obj + 2) == sessionId) {
+			void *peeked = NULL;
+			static_cast<IpcProcessContext *>(cur->obj)->PeekNotificationUserPacket(&peeked);
+			if (peeked != NULL) {
+				pkt = peeked;
+				SceNpCommonPs4_64BAC888(pkt);
+			}
+			if (peeked != NULL) {
+				SceNpCommonPs4_93C97239(peeked);
+			}
+			break;
+		}
+		cur = cur->next;
+	}
+	if (pkt == NULL) {
 		SceNpCommonPs4_6BA5A164(m_mutex);
 		return (int)0x8055A218u;
 	}
-	int ret = ParseNotificationPacket(&pctx, outService, outNpId, outTitleId, outDataType, NULL, NULL, 0);
-	SceNpCommonPs4_93C97239(pctx);
+	void *ref = pkt;
+	SceNpCommonPs4_64BAC888(pkt);
+	int ret = ParseNotificationPacket(&ref, outService, outNpId, outTitleId, outDataType, NULL, NULL, 0);
+	if (ref != NULL) {
+		SceNpCommonPs4_93C97239(ref);
+	}
+	if (ret >= 0) {
+		SceNpCommonPs4_93C97239(pkt);
+		SceNpCommonPs4_6BA5A164(m_mutex);
+		return 0;
+	}
+	void *popped = NULL;
+	static_cast<IpcProcessContext *>(cur->obj)->PopNotificationUserPacket(&popped);
+	if (popped != pkt) {
+		SceNpCommonPs4_93C97239(pkt);
+		pkt = popped;
+		if (pkt != NULL) {
+			SceNpCommonPs4_64BAC888(pkt);
+		}
+	}
+	if (popped != NULL) {
+		SceNpCommonPs4_93C97239(popped);
+	}
+	if (pkt != NULL) {
+		SceNpCommonPs4_93C97239(pkt);
+	}
 	SceNpCommonPs4_6BA5A164(m_mutex);
-	return (ret >= 0) ? 0 : ret;
+	return ret;
 }
 
 int Dispatcher::GetNotification(SceUInt32 sessionId, bool requirePending, void *outService, void *outNpId,
 	void *outTitleId, int outDataType, DataSlice *outData, DataSlice *outAttrs, int maxAttrs)
 {
-	(void)requirePending;
 	SceNpCommonPs4_A2A8493B(m_mutex);
-	void *pctx = NULL;
-	FindIpcProcessContext(&pctx, sessionId);
-	if (pctx == NULL) {
-		SceNpCommonPs4_6BA5A164(m_mutex);
-		return (int)0x8055A218u;
-	}
-	int ret = ParseNotificationPacket(&pctx, outService, outNpId, outTitleId, outDataType, outData, outAttrs, maxAttrs);
-	SceNpCommonPs4_93C97239(pctx);
+	void *pkt = NULL;
+	int ret;
+	do {
+		ListNode *head = static_cast<ListNode *>(m_ipcCtxList.head);
+		ListNode *cur = (head != NULL) ? head->next : NULL;
+		while (cur != head) {
+			if (*((SceUInt32 *)cur->obj + 2) == sessionId) {
+				void *popped = NULL;
+				static_cast<IpcProcessContext *>(cur->obj)->PopNotificationUserPacket(&popped);
+				if (popped != pkt) {
+					if (pkt != NULL) {
+						SceNpCommonPs4_93C97239(pkt);
+					}
+					pkt = popped;
+					if (pkt != NULL) {
+						SceNpCommonPs4_64BAC888(pkt);
+					}
+				}
+				if (popped != NULL) {
+					SceNpCommonPs4_93C97239(popped);
+				}
+				break;
+			}
+			cur = cur->next;
+		}
+		if (pkt == NULL) {
+			SceNpCommonPs4_6BA5A164(m_mutex);
+			return (int)0x8055A218u;
+		}
+		if (requirePending && *((int *)pkt + 4) != 0) {
+			SceNpCommonPs4_93C97239(pkt);
+			SceNpCommonPs4_6BA5A164(m_mutex);
+			return (int)0x8055A218u;
+		}
+		void *ref = pkt;
+		SceNpCommonPs4_64BAC888(pkt);
+		ret = ParseNotificationPacket(&ref, outService, outNpId, outTitleId, outDataType, outData, outAttrs, maxAttrs);
+		if (ref != NULL) {
+			SceNpCommonPs4_93C97239(ref);
+		}
+	} while (ret < 0);
+	SceNpCommonPs4_93C97239(pkt);
 	SceNpCommonPs4_6BA5A164(m_mutex);
-	return (ret >= 0) ? 0 : ret;
+	return 0;
 }
 
 int Dispatcher::PopComm(SceUInt32 sessionId, void *outService, void *outNpId, void *outTitleId, int outDataType)
 {
 	SceNpCommonPs4_A2A8493B(m_mutex);
-	void *pctx = NULL;
-	FindIpcProcessContext(&pctx, sessionId);
-	if (pctx == NULL) {
+	void *pkt = NULL;
+	ListNode *head = static_cast<ListNode *>(m_ipcCtxList.head);
+	ListNode *cur = (head != NULL) ? head->next : NULL;
+	while (cur != head) {
+		if (*((SceUInt32 *)cur->obj + 2) == sessionId) {
+			void *peeked = NULL;
+			static_cast<IpcProcessContext *>(cur->obj)->PeekNotificationDataTypePacket(&peeked);
+			if (peeked != NULL) {
+				pkt = peeked;
+				SceNpCommonPs4_64BAC888(pkt);
+			}
+			if (peeked != NULL) {
+				SceNpCommonPs4_93C97239(peeked);
+			}
+			break;
+		}
+		cur = cur->next;
+	}
+	if (pkt == NULL) {
 		SceNpCommonPs4_6BA5A164(m_mutex);
 		return (int)0x8055A218u;
 	}
-	int ret = ParseNotificationPacket(&pctx, outService, outNpId, outTitleId, outDataType, NULL, NULL, 0);
-	SceNpCommonPs4_93C97239(pctx);
+	void *ref = pkt;
+	SceNpCommonPs4_64BAC888(pkt);
+	int ret = ParseNotificationPacket(&ref, outService, outNpId, outTitleId, outDataType, NULL, NULL, 0);
+	if (ref != NULL) {
+		SceNpCommonPs4_93C97239(ref);
+	}
+	if (ret >= 0) {
+		SceNpCommonPs4_93C97239(pkt);
+		SceNpCommonPs4_6BA5A164(m_mutex);
+		return 0;
+	}
+	void *popped = NULL;
+	static_cast<IpcProcessContext *>(cur->obj)->PopNotificationDataTypePacket(&popped);
+	if (popped != pkt) {
+		SceNpCommonPs4_93C97239(pkt);
+		pkt = popped;
+		if (pkt != NULL) {
+			SceNpCommonPs4_64BAC888(pkt);
+		}
+	}
+	if (popped != NULL) {
+		SceNpCommonPs4_93C97239(popped);
+	}
+	if (pkt != NULL) {
+		SceNpCommonPs4_93C97239(pkt);
+	}
 	SceNpCommonPs4_6BA5A164(m_mutex);
-	return (ret >= 0) ? 0 : ret;
+	return ret;
 }
 
 int Dispatcher::GetComm(SceUInt32 sessionId, bool requirePending, void *outService, void *outNpId,
 	void *outTitleId, int outDataType, DataSlice *outData, DataSlice *outAttrs, int maxAttrs)
 {
-	(void)requirePending;
 	SceNpCommonPs4_A2A8493B(m_mutex);
-	void *pctx = NULL;
-	FindIpcProcessContext(&pctx, sessionId);
-	if (pctx == NULL) {
-		SceNpCommonPs4_6BA5A164(m_mutex);
-		return (int)0x8055A218u;
-	}
-	int ret = ParseNotificationPacket(&pctx, outService, outNpId, outTitleId, outDataType, outData, outAttrs, maxAttrs);
-	SceNpCommonPs4_93C97239(pctx);
+	void *pkt = NULL;
+	int ret;
+	do {
+		ListNode *head = static_cast<ListNode *>(m_ipcCtxList.head);
+		ListNode *cur = (head != NULL) ? head->next : NULL;
+		while (cur != head) {
+			if (*((SceUInt32 *)cur->obj + 2) == sessionId) {
+				void *popped = NULL;
+				static_cast<IpcProcessContext *>(cur->obj)->PopNotificationDataTypePacket(&popped);
+				if (popped != pkt) {
+					if (pkt != NULL) {
+						SceNpCommonPs4_93C97239(pkt);
+					}
+					pkt = popped;
+					if (pkt != NULL) {
+						SceNpCommonPs4_64BAC888(pkt);
+					}
+				}
+				if (popped != NULL) {
+					SceNpCommonPs4_93C97239(popped);
+				}
+				break;
+			}
+			cur = cur->next;
+		}
+		if (pkt == NULL) {
+			SceNpCommonPs4_6BA5A164(m_mutex);
+			return (int)0x8055A218u;
+		}
+		if (requirePending && *((int *)pkt + 4) != 0) {
+			SceNpCommonPs4_93C97239(pkt);
+			SceNpCommonPs4_6BA5A164(m_mutex);
+			return (int)0x8055A218u;
+		}
+		void *ref = pkt;
+		SceNpCommonPs4_64BAC888(pkt);
+		ret = ParseNotificationPacket(&ref, outService, outNpId, outTitleId, outDataType, outData, outAttrs, maxAttrs);
+		if (ref != NULL) {
+			SceNpCommonPs4_93C97239(ref);
+		}
+	} while (ret < 0);
+	SceNpCommonPs4_93C97239(pkt);
 	SceNpCommonPs4_6BA5A164(m_mutex);
-	return (ret >= 0) ? 0 : ret;
+	return 0;
 }
 
 int Dispatcher::ParseNotificationPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
@@ -497,35 +654,101 @@ int Dispatcher::ParseNotificationPacket(void **pktRef, void *outService, void *o
 int Dispatcher::ParseCommPacket(void **pktRef, void *outService, void *outNpId, void *outTitleId,
 	int outDataType, DataSlice *outData)
 {
-	return ParseNotificationPacket(pktRef, outService, outNpId, outTitleId, outDataType, outData, NULL, 0);
+	int ret = static_cast<Packet *>(*pktRef)->GetTo(static_cast<PacketUser *>(outService));
+	if (ret < 0) {
+		return ret;
+	}
+	if (PacketHasNpId(*pktRef) != 0) {
+		ret = static_cast<Packet *>(*pktRef)->GetFrom(static_cast<PacketUser *>(outNpId));
+		if (ret < 0) {
+			return ret;
+		}
+	} else {
+		sceClibMemset(outNpId, 0, 0x20u);
+	}
+	if (PacketHasTitleId(*pktRef) != 0) {
+		ret = PacketGetTitleId(*pktRef, outTitleId);
+		if (ret < 0) {
+			return ret;
+		}
+	} else {
+		sceClibMemset(outTitleId, 0, 0x0Cu);
+	}
+	ret = PacketGetDataString(*pktRef, (void *)(uintptr_t)outDataType);
+	if (ret < 0) {
+		return ret;
+	}
+	void *body = static_cast<Packet *>(*pktRef)->GetBodyData();
+	if (body != NULL) {
+		void *pkt = *pktRef;
+		if (pkt != outData->pkt) {
+			if (outData->pkt != NULL) {
+				SceNpCommonPs4_93C97239(outData->pkt);
+			}
+			outData->pkt = pkt;
+			if (pkt != NULL) {
+				SceNpCommonPs4_64BAC888(pkt);
+			}
+		}
+	} else {
+		if (outData->pkt != NULL) {
+			SceNpCommonPs4_93C97239(outData->pkt);
+			outData->pkt = NULL;
+		}
+		body = NULL;
+	}
+	outData->length = (SceSize)(uintptr_t)body;
+	outData->offset = 0;
+	return 0;
 }
 
-static CallbackListNode *AppendCallbackEntry(ListHead *rawList, const CallbackEntry &entry)
+__attribute__((noinline)) static void AppendCallbackEntry(CallbackListNode **outNode, ListHead *rawList, const CallbackEntry *entry)
 {
-	CallbackListNode *node = static_cast<CallbackListNode *>(
-		SceNpCommonPs4_0C922423(sizeof(CallbackListNode), rawList->alloc));
-	if (node == NULL) {
-		return NULL;
-	}
-	node->entry = entry;
-	CallbackListNode *sentinel = static_cast<CallbackListNode *>(rawList->head);
-	if (sentinel == NULL) {
-		sentinel = static_cast<CallbackListNode *>(
-			SceNpCommonPs4_0C922423(sizeof(CallbackListNode), rawList->alloc));
+	if (rawList->head == NULL) {
+		CallbackEntry zeroEntry;
+		sceClibMemset(&zeroEntry, 0, sizeof(zeroEntry));
+		CallbackListNode *sentinel = NULL;
+		if (rawList->alloc != NULL) {
+			void *raw = SceNpCommonPs4_AA980113(rawList->alloc, sizeof(CallbackListNode));
+			if (raw != NULL) {
+				CallbackListNode *n = new (raw) CallbackListNode;
+				if (n != NULL) {
+					n->entry = zeroEntry;
+					sentinel = n;
+				}
+			}
+		}
+		rawList->head = sentinel;
 		if (sentinel == NULL) {
-			SceNpCommonPs4_6B428829(rawList->alloc, node);
-			return NULL;
+			*outNode = NULL;
+			return;
 		}
 		sentinel->prev = sentinel;
 		sentinel->next = sentinel;
-		rawList->head = sentinel;
 	}
+	CallbackEntry copyEntry = *entry;
+	CallbackListNode *node = NULL;
+	if (rawList->alloc != NULL) {
+		void *raw = SceNpCommonPs4_AA980113(rawList->alloc, sizeof(CallbackListNode));
+		if (raw != NULL) {
+			CallbackListNode *n = new (raw) CallbackListNode;
+			if (n != NULL) {
+				n->entry = copyEntry;
+				node = n;
+			}
+		}
+	}
+	if (node == NULL) {
+		*outNode = NULL;
+		return;
+	}
+	CallbackListNode *sentinel = static_cast<CallbackListNode *>(rawList->head);
 	node->prev = sentinel->prev;
 	node->next = sentinel;
 	sentinel->prev->next = node;
 	sentinel->prev = node;
 	rawList->size++;
-	return node;
+	*outNode = node;
 }
 
 int Dispatcher::RegisterService(const char *prefix, int flags, void *cb, void *arg, int *outId)
@@ -551,7 +774,8 @@ int Dispatcher::RegisterService(const char *prefix, int flags, void *cb, void *a
 	sceClibMemset(entry.prefix, 0, 0x41);
 	sceClibStrncpy(entry.prefix, prefix, 0x40);
 	entry.prefix[64] = '\0';
-	CallbackListNode *node = AppendCallbackEntry(&m_serviceList, entry);
+	CallbackListNode *node = NULL;
+	AppendCallbackEntry(&node, &m_serviceList, &entry);
 	if (node != NULL) {
 		*outId = entry.id;
 		SceNpCommonPs4_6BA5A164(m_mutex);
@@ -584,7 +808,8 @@ int Dispatcher::RegisterTitle(const char *prefix, int flags, void *cb, void *arg
 	sceClibMemset(entry.prefix, 0, 0x41);
 	sceClibStrncpy(entry.prefix, prefix, 0x40);
 	entry.prefix[64] = '\0';
-	CallbackListNode *node = AppendCallbackEntry(&m_titleList, entry);
+	CallbackListNode *node = NULL;
+	AppendCallbackEntry(&node, &m_titleList, &entry);
 	if (node != NULL) {
 		*outId = entry.id;
 		SceNpCommonPs4_6BA5A164(m_mutex);
@@ -733,10 +958,33 @@ void Dispatcher::OnNotification(SceUInt32 sessionId, void **pktRef)
 	if (ref != NULL) {
 		SceNpCommonPs4_64BAC888(ref);
 	}
+	NotifyNotification(sessionId, &ref);
+	if (ref != NULL) {
+		SceNpCommonPs4_93C97239(ref);
+	}
+	ref = *pktRef;
+	if (ref != NULL) {
+		SceNpCommonPs4_64BAC888(ref);
+	}
 	ReceiveNotificationPacket(sessionId, &ref);
 	if (ref != NULL) {
 		SceNpCommonPs4_93C97239(ref);
 	}
+}
+
+void Dispatcher::DispatchCommCallbacks(void *service, void *npId, void *titleId, char *dataType, void *dataPtr, int dataSize)
+{
+	SceNpCommonPs4_A2A8493B(m_mutex);
+	int outSize = (dataSize != 0) ? (dataSize - 1) : 0;
+	void *outPtr = (dataSize != 0) ? dataPtr : NULL;
+	CommCbNode *head = static_cast<CommCbNode *>(m_commCbList.head);
+	CommCbNode *cur = (head != NULL) ? head->next : NULL;
+	while (cur != head) {
+		typedef void (*CbFn)(void *, void *, void *, char *, void *, int, void *);
+		reinterpret_cast<CbFn>(cur->cb)(service, npId, titleId, dataType, outPtr, outSize, cur->arg);
+		cur = cur->next;
+	}
+	SceNpCommonPs4_6BA5A164(m_mutex);
 }
 
 void Dispatcher::ReceiveCommPacket(SceUInt32 sessionId, void **pktRef)
@@ -762,17 +1010,7 @@ void Dispatcher::ReceiveCommPacket(SceUInt32 sessionId, void **pktRef)
 		SceUInt8 zeroTitle[12];
 		sceClibMemset(zeroTitle, 0, 0x0C);
 		void *titlePtr = (sceClibMemcmp(titleId, zeroTitle, 0x0C) != 0) ? titleId : NULL;
-		SceNpCommonPs4_A2A8493B(m_mutex);
-		int outSize = (dataBuf.dataSize != 0) ? (int)(dataBuf.dataSize - 1) : 0;
-		void *outPtr = (dataBuf.dataSize != 0) ? dataBuf.ptr : NULL;
-		ListNode *head = static_cast<ListNode *>(m_commCbList.head);
-		ListNode *cur = (head != NULL) ? head->next : NULL;
-		while (cur != head) {
-			typedef void (*CbFn)(void *, void *, void *, char *, void *, int, void *);
-			reinterpret_cast<CbFn>(cur->obj)(service, npId, titlePtr, dataType, outPtr, outSize, NULL);
-			cur = cur->next;
-		}
-		SceNpCommonPs4_6BA5A164(m_mutex);
+		DispatchCommCallbacks(service, npId, titlePtr, dataType, dataBuf.ptr, (int)dataBuf.dataSize);
 	}
 	if (dataBuf.ptr != NULL) {
 		HeapFree(dataBuf.ptr);
@@ -837,6 +1075,22 @@ int Dispatcher::ParseQueryRequestPacket(void **pktRef, void *outService, void *o
 	return 0;
 }
 
+void Dispatcher::DispatchQueryCallbacks(void *service, void *npId, void *dataType, void *titleId,
+	void *extra, int eventType, char *str, void *dataPtr, int dataSize)
+{
+	SceNpCommonPs4_A2A8493B(m_mutex);
+	int outSize = (dataSize != 0) ? (dataSize - 1) : 0;
+	void *outPtr = (dataSize != 0) ? dataPtr : NULL;
+	CommCbNode *head = static_cast<CommCbNode *>(m_queryCbList.head);
+	CommCbNode *cur = (head != NULL) ? head->next : NULL;
+	while (cur != head) {
+		typedef void (*CbFn)(void *, void *, void *, void *, void *, int, char *, void *, int, void *);
+		reinterpret_cast<CbFn>(cur->cb)(service, npId, dataType, titleId, extra, eventType, str, outPtr, outSize, cur->arg);
+		cur = cur->next;
+	}
+	SceNpCommonPs4_6BA5A164(m_mutex);
+}
+
 void Dispatcher::ReceiveQueryRequestPacket(SceUInt32 sessionId, void **pktRef)
 {
 	(void)sessionId;
@@ -859,17 +1113,7 @@ void Dispatcher::ReceiveQueryRequestPacket(SceUInt32 sessionId, void **pktRef)
 	if (ret >= 0 && CopyDataSlice(&data, &dataBuf) >= 0) {
 		NP_PUSH_ASSERT("ReceiveServiceQueryRequestPacket", kDispatcherSrcFile, 1001, dataBuf.dataSize > 0);
 		void *titlePtr = hasTitle ? titleId : NULL;
-		SceNpCommonPs4_A2A8493B(m_mutex);
-		int outSize = (dataBuf.dataSize != 0) ? (int)(dataBuf.dataSize - 1) : 0;
-		void *outPtr = (dataBuf.dataSize != 0) ? dataBuf.ptr : NULL;
-		ListNode *head = static_cast<ListNode *>(m_queryCbList.head);
-		ListNode *cur = (head != NULL) ? head->next : NULL;
-		while (cur != head) {
-			typedef void (*CbFn)(void *, void *, void *, void *, void *, int, char *, void *, int, void *);
-			reinterpret_cast<CbFn>(cur->obj)(service, npId, dataType, titlePtr, extra, eventType, str, outPtr, outSize, NULL);
-			cur = cur->next;
-		}
-		SceNpCommonPs4_6BA5A164(m_mutex);
+		DispatchQueryCallbacks(service, npId, dataType, titlePtr, extra, eventType, str, dataBuf.ptr, (int)dataBuf.dataSize);
 	}
 	if (dataBuf.ptr != NULL) HeapFree(dataBuf.ptr);
 	if (data.pkt != NULL) SceNpCommonPs4_93C97239(data.pkt);

@@ -61,7 +61,7 @@ inline void IpcRefPtrList::ClearRaw() {
 		}
 	}
 
-inline void IpcRefPtrList::PeekFront(void **out) const {
+__attribute__((noinline)) void IpcRefPtrList::PeekFront(void **out) const {
 		if (count == 0) {
 			*out = 0;
 			return;
@@ -80,7 +80,7 @@ inline void IpcRefPtrList::PeekFront(void **out) const {
 		}
 	}
 
-inline void IpcRefPtrList::PopFront(void **out) {
+__attribute__((noinline)) void IpcRefPtrList::PopFront(void **out) {
 		if (count == 0) {
 			*out = 0;
 			return;
@@ -127,11 +127,14 @@ struct IpcUserContext {
 		m_pktList.Init();
 	}
 
-	virtual ~IpcUserContext() {
-		m_pktList.ClearWithRelease();
-		SceNpCommonPs4_BA23AD76(this);
-	}
+	virtual ~IpcUserContext();
 };
+
+IpcUserContext::~IpcUserContext() {
+	m_pktList.ClearWithRelease();
+	SceNpCommonPs4_1543D7EE(m_onlineId);
+	SceNpCommonPs4_BA23AD76(this);
+}
 
 struct IpcRegEntry {
 	char data[0x44];
@@ -142,6 +145,7 @@ struct IpcRegNode {
 	IpcRegNode *prev;
 	IpcRegNode *next;
 	IpcRegEntry entry;
+	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 };
 
 IpcProcessContext::IpcProcessContext(IpcServerBase *server) {
@@ -424,35 +428,68 @@ void IpcProcessContext::PopNotificationUserPacket(void **out) {
 	}
 }
 
-int IpcProcessContext::RegisterService(const void *info, int matchMode) {
-	const char *src = static_cast<const char *>(info) + 4;
-	IpcRegNode *node = static_cast<IpcRegNode *>(
-		SceNpCommonPs4_0C922423(sizeof(IpcRegNode), m_regList.allocator));
-	if (node == 0) {
-		return NP_PUSH_ERROR_OUT_OF_MEMORY;
-	}
-	for (int i = 0; i < 65; i++) {
-		node->entry.data[i] = src[i];
-	}
-	node->entry.matchMode = matchMode;
-	IpcRegNode *sentinel = reinterpret_cast<IpcRegNode *>(m_regList.sentinel);
-	if (sentinel == 0) {
-		sentinel = static_cast<IpcRegNode *>(
-			SceNpCommonPs4_0C922423(sizeof(IpcRegNode), m_regList.allocator));
+__attribute__((noinline)) static void PushBackRegEntry(IpcRegNode **outNode, IpcRefPtrList *list, const IpcRegEntry *entry) {
+	if (list->sentinel == 0) {
+		IpcRegEntry zeroEntry;
+		sceClibMemset(&zeroEntry, 0, sizeof(zeroEntry));
+		IpcRegNode *sentinel = 0;
+		if (list->allocator != 0) {
+			void *raw = SceNpCommonPs4_AA980113(list->allocator, sizeof(IpcRegNode));
+			if (raw != 0) {
+				IpcRegNode *n = new (raw) IpcRegNode;
+				if (n != 0) {
+					n->entry = zeroEntry;
+					sentinel = n;
+				}
+			}
+		}
+		list->sentinel = reinterpret_cast<ListNode *>(sentinel);
 		if (sentinel == 0) {
-			SceNpCommonPs4_6B428829(m_regList.allocator, node);
-			return NP_PUSH_ERROR_OUT_OF_MEMORY;
+			*outNode = 0;
+			return;
 		}
 		sentinel->prev = sentinel;
 		sentinel->next = sentinel;
-		m_regList.sentinel = reinterpret_cast<ListNode *>(sentinel);
 	}
+	IpcRegEntry copyEntry = *entry;
+	IpcRegNode *node = 0;
+	if (list->allocator != 0) {
+		void *raw = SceNpCommonPs4_AA980113(list->allocator, sizeof(IpcRegNode));
+		if (raw != 0) {
+			IpcRegNode *n = new (raw) IpcRegNode;
+			if (n != 0) {
+				n->entry = copyEntry;
+				node = n;
+			}
+		}
+	}
+	if (node == 0) {
+		*outNode = 0;
+		return;
+	}
+	IpcRegNode *sentinel = reinterpret_cast<IpcRegNode *>(list->sentinel);
 	node->prev = sentinel->prev;
 	node->next = sentinel;
 	sentinel->prev->next = node;
 	sentinel->prev = node;
-	m_regList.count++;
-	return 0;
+	list->count++;
+	*outNode = node;
+}
+
+__attribute__((noinline)) static bool MatchServiceName(const char *lhs, const void *info) {
+	return sceClibStrncmp(lhs, static_cast<const char *>(info) + 4, 0x40) == 0;
+}
+
+__attribute__((noinline)) int IpcProcessContext::RegisterService(const void *info, int matchMode) {
+	const char *src = static_cast<const char *>(info) + 4;
+	IpcRegEntry entry;
+	for (int i = 0; i < 65; i++) {
+		entry.data[i] = src[i];
+	}
+	entry.matchMode = matchMode;
+	IpcRegNode *node = 0;
+	PushBackRegEntry(&node, &m_regList, &entry);
+	return (node != 0) ? 0 : NP_PUSH_ERROR_OUT_OF_MEMORY;
 }
 
 int IpcProcessContext::UnregisterService(const void *info) {
@@ -460,7 +497,7 @@ int IpcProcessContext::UnregisterService(const void *info) {
 		? reinterpret_cast<IpcRegNode *>(m_regList.sentinel)->next
 		: 0;
 	while (cur != reinterpret_cast<IpcRegNode *>(m_regList.sentinel)) {
-		if (sceClibStrncmp(cur->entry.data, static_cast<const char *>(info) + 4, 0x40) == 0) {
+		if (MatchServiceName(cur->entry.data, info)) {
 			PushRefList *regList = reinterpret_cast<PushRefList *>(&m_regList);
 			regList->Erase(reinterpret_cast<PushListNode *>(cur), false);
 			return 0;

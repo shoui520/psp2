@@ -575,12 +575,7 @@ struct SessionRequestLists {
 	Request *finishedTail;
 };
 
-struct RefBaseStub {
-	void *vptr;
-	void *refData;
-};
-
-struct Request : public RefBaseStub, public CalloutHandler {
+struct Request : public SessionRefBase, public CalloutHandler {
 	enum Type {
 		TYPE_REQUEST_TRANSACTION = 0,
 		TYPE_QUERY_REQUEST = 2,
