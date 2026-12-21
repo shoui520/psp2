@@ -632,6 +632,25 @@ int MusicCoreDbMgr::PostCmdLoadConfig(MusicCoreDbTag tag, uint8_t urgent)
  * MusicCoreDbMgr::Start + Worker Loop & Handlers (0x811E07EC, 0x811E105E..0x811E20A8)
  * ================================================================== */
 
+class MusicCoreDbPoolEntry {
+public:
+	MusicCoreDbPoolEntry(uint32_t payloadSize, uint32_t slotSize, uint32_t headerSize)
+		: m_inUse(0), m_active(0), m_payloadSize(payloadSize), m_payload(NULL)
+	{
+		uint32_t alignedHdr = ((headerSize - 1u) & ~7u) + 8u;
+		if (alignedHdr <= slotSize && ((payloadSize - 1u) & ~7u) + alignedHdr + 8u <= slotSize)
+			m_payload = reinterpret_cast<uint8_t *>(this) + alignedHdr;
+	}
+	virtual ~MusicCoreDbPoolEntry() {}
+	virtual uint32_t GetStride() const { return ((m_payloadSize - 1u) & ~7u) + 0x18u; }
+
+	uint8_t m_inUse;
+	uint8_t m_active;
+	uint8_t m_pad[2];
+	uint32_t m_payloadSize;
+	void *m_payload;
+};
+
 /* 0x811E07EC */
 int MusicCoreDbMgr::Start(const MusicCoreDbMgrCallbacks *cbs)
 {
@@ -649,7 +668,7 @@ int MusicCoreDbMgr::Start(const MusicCoreDbMgrCallbacks *cbs)
 		m_bufMem = slotMem;
 		uint8_t *cur = slotMem;
 		for (int i = 0; i < m_maxEntries; ++i) {
-			MusicCorePoolEntry *entry = new (cur) MusicCorePoolEntry(8992u, 9008u, 16u);
+			MusicCoreDbPoolEntry *entry = new (cur) MusicCoreDbPoolEntry(8992u, 9008u, 16u);
 			cur += entry->GetStride();
 		}
 	}

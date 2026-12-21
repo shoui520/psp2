@@ -10,7 +10,7 @@
 
 class MusicCoreRejNode {
 public:
-	virtual ~MusicCoreRejNode() {}
+	__attribute__((noinline)) virtual ~MusicCoreRejNode() {}
 	virtual uint32_t GetSize() const = 0;
 
 	uint32_t m_nodeId;		/* +0x04 */

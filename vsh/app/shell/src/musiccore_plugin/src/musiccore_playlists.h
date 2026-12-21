@@ -25,7 +25,6 @@ public:
 		if (p != 0)
 			static_cast<MusicCoreRejTrackNode *>(p)->~MusicCoreRejTrackNode();
 	}
-	virtual ~MusicCoreRejTrackNode() {}
 	virtual uint32_t GetSize() const { return 0x830u; }
 
 	char m_sql[0x804];		/* +0x10..+0x813 */
@@ -45,7 +44,6 @@ public:
 		if (p != 0)
 			static_cast<MusicCoreRejUriNode *>(p)->~MusicCoreRejUriNode();
 	}
-	virtual ~MusicCoreRejUriNode() {}
 	virtual uint32_t GetSize() const {
 		return (static_cast<uint32_t>(sce_paf_strlen(m_uriPtr)) & ~7u) + 0x58u;
 	}

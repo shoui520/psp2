@@ -13,7 +13,7 @@ static inline uint32_t alignUp8(uint32_t value)
 }
 
 /* 0x811F3744 */
-MusicCorePoolEntry::MusicCorePoolEntry(uint32_t payloadSize, uint32_t slotSize, uint32_t headerSize)
+__attribute__((noinline)) MusicCorePoolEntry::MusicCorePoolEntry(uint32_t payloadSize, uint32_t slotSize, uint32_t headerSize)
 	: m_inUse(0),
 	  m_active(0),
 	  m_payloadSize(payloadSize),
