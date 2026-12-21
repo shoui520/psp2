@@ -1,6 +1,7 @@
 #include <gxm.h>
 
 #include "pict.h"
+#include "render_queue.h"
 
 #include <string.h>
 

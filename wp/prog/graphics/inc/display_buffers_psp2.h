@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "sh_heap.h"
 #include "surface_psp2.h"
 #include "depthstencil_surface_psp2.h"
 #include "clear_obj.h"

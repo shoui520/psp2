@@ -84,6 +84,12 @@ struct ShHeapDesc {
 	char mName[8];
 };
 
+struct ShHeapPool {
+	ShHeapEntry m_entries[6];
+	__attribute__((always_inline)) ShHeapPool() {}
+	~ShHeapPool() {}
+};
+
 template <typename T>
 struct WpStaticSingleton {
 	static T &instance() { return s_instance; }
@@ -93,7 +99,10 @@ struct WpStaticSingleton {
 template <typename T>
 T WpStaticSingleton<T>::s_instance;
 
-extern ShHeapEntry g_wpHeaps[6];
+#ifndef WP_NO_STATIC_SINGLETONS
+static ShHeapPool *const s_wpShHeapPoolRef = &WpStaticSingleton<ShHeapPool>::s_instance;
+#endif
+#define g_wpHeaps (WpStaticSingleton<ShHeapPool>::s_instance.m_entries)
 
 ShHeap **wpSetMainHeap(ShHeap *heap) __attribute__((noinline));
 ShHeap **wpInitHeaps(ShHeapEntry *entries, const ShHeapDesc *descs);

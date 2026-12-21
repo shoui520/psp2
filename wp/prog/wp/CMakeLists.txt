@@ -267,6 +267,8 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/toolchains/libsnc/i64ops.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${PSP2_SRC}/toolchains/libsnc/pure_virt.c
 	${WP_ROOT_DIR}/opencv_compat/wp_error.cpp
 )

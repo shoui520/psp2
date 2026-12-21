@@ -1,3 +1,5 @@
+#define WP_TOUCH_SYS_IMPL
+#define WP_NO_STATIC_SINGLETONS
 #include "touch_sys.h"
 
 TouchSys g_touchSys;

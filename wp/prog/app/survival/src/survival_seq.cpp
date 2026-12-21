@@ -1,4 +1,5 @@
 #include "survival_seq.h"
+#include "render_queue.h"
 
 #include <kernel.h>
 #include <math.h>

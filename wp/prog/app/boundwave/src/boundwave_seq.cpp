@@ -1,4 +1,5 @@
 #include "boundwave_seq.h"
+#include "render_queue.h"
 
 #include <audioin.h>
 #include <kernel.h>

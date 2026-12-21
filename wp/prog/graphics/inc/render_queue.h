@@ -4,6 +4,7 @@
 #include <vectormath/cpp/vectormath_aos.h>
 
 #include "render_light_system.h"
+#include "sh_heap.h"
 
 struct GxmCmdBuffer;
 struct WpModelPose;
@@ -166,14 +167,19 @@ public:
 };
 
 struct WpRenderManager {
-	WpRenderManager()
+	__attribute__((always_inline)) WpRenderManager()
 	{
 		m_words[0] = 0;
 		m_words[1] = 0;
 		m_words[2] = 0;
 	}
+	~WpRenderManager() {}
 	uint8_t m_data[0x1820];
 	uint32_t m_words[3];
 	uint32_t m_pad;
 	WpDrawContext m_drawCtx;
 };
+
+#ifndef WP_NO_STATIC_SINGLETONS
+static WpRenderManager *const s_wpRenderMgrRef = &WpStaticSingleton<WpRenderManager>::s_instance;
+#endif

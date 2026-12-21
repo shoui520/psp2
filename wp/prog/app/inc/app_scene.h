@@ -2,8 +2,26 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <vector>
 
+#include "sh_heap.h"
 #include "wp_fade.h"
+
+struct WpSceneManager {
+	void *m_curScene;
+	uint32_t m_pad[2];
+	std::vector<void *> m_vec;
+
+	__attribute__((always_inline)) WpSceneManager()
+		: m_curScene(0)
+	{
+	}
+	~WpSceneManager() {}
+};
+
+#ifndef WP_NO_STATIC_SINGLETONS
+static WpSceneManager *const s_wpSceneMgrRef = &WpStaticSingleton<WpSceneManager>::s_instance;
+#endif
 
 class WpAppSceneBase {
 public:

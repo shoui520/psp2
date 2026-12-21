@@ -737,3 +737,7 @@ extern const char **g_menuLocalizedStrings[];
 extern char g_activityBuffer[];
 extern unsigned char g_hintAppState[];
 void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time);
+
+#ifndef WP_NO_STATIC_SINGLETONS
+static WpAppMenu *const s_wpAppMenuRef = &WpStaticSingleton<WpAppMenu>::s_instance;
+#endif

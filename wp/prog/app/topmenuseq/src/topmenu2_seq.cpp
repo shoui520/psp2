@@ -1,4 +1,5 @@
 #include "topmenu2_seq.h"
+#include "render_queue.h"
 
 #include <new>
 #include <math.h>

@@ -1,6 +1,7 @@
 #include <apputil.h>
 #include <new>
 #include <stdio.h>
+#include "render_queue.h"
 #include <stdlib.h>
 #include <string.h>
 #include <libsysmodule.h>

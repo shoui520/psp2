@@ -1,3 +1,4 @@
+#define WP_NO_STATIC_SINGLETONS
 #include "wp_gui_widgets.h"
 #include "app_scene.h"
 #include "wp_gui_audio.h"

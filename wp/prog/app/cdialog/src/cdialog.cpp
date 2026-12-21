@@ -1,3 +1,4 @@
+#define WP_NO_STATIC_SINGLETONS
 #include "cdialog.h"
 
 #include <common_dialog.h>

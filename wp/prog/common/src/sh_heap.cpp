@@ -13,8 +13,6 @@
 static unsigned char sWpHeapLogFlag;
 static ShHeap *sMainHeap;
 
-ShHeapEntry g_wpHeaps[6];
-
 ShHeap::ShHeap()
 {
 }

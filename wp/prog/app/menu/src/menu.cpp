@@ -4488,10 +4488,3 @@ WpAppMenu::~WpAppMenu()
 	for (int i = 0; i < 13; i++)
 		m_apps[i].reset();
 }
-
-static WpAppMenu &wpMenuSingletonRef()
-{
-	(void)&WpStaticSingleton<WpRenderManager>::instance();
-	return WpStaticSingleton<WpAppMenu>::instance();
-}
-static WpAppMenu *const g_wpMenuSingletonKeep = &wpMenuSingletonRef();

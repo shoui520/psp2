@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+#include "sh_heap.h"
+
 // SceTouchPanelInfo / SceTouchReport / SceTouchData layouts are verbatim
 // from SDK 0.996 target/include/touch.h (Release 00.996.070).
 
@@ -108,6 +110,8 @@ private:
 
 class TouchSys {
 public:
+	__attribute__((always_inline)) TouchSys() {}
+	~TouchSys() {}
 	void initialize();
 	void update();
 	TouchPanel *getPanel(int index);
@@ -117,3 +121,7 @@ public:
 private:
 	TouchPanel m_panels[2];
 };
+
+#if !defined(WP_NO_STATIC_SINGLETONS) && !defined(WP_TOUCH_SYS_IMPL)
+static TouchSys *const s_wpTouchSysRef = &WpStaticSingleton<TouchSys>::s_instance;
+#endif
