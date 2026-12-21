@@ -4305,93 +4305,14 @@ void wpGuiAnimSetFrame(WpGuiAnimPlayer *anim, int frame);
 void wpGuiAnimPlay(WpGuiAnimPlayer *anim);
 extern void wpGuiAnimStop(WpGuiAnimPlayer *anim);
 
-/* 0x81074412 */
-void wpGuiBgPanelStart(WpGuiAllocatorBase *panelPtr, int mode)
-{
-	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
-	const char *name = (static_cast<unsigned char>(mode) == 1) ? "IN_1" : "OUT_1";
-	if (panel->m_anim != NULL) {
-		int frame = wpGuiAnimFindFrame(
-			static_cast<WpGuiNode *>(panel->m_node->m_animData), name);
-		wpGuiAnimSetFrame(reinterpret_cast<WpGuiAnimPlayer *>(panel->m_anim), frame);
-		if (panel->m_anim != NULL)
-			wpGuiAnimPlay(reinterpret_cast<WpGuiAnimPlayer *>(panel->m_anim));
-	}
-}
-
-/* 0x81074454 */
-int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panelPtr)
-{
-	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
-	int cur = (panel->m_anim != NULL) ? panel->m_anim->m_curFrame : 0;
-	int target = (panel->m_anim != NULL)
-			     ? wpGuiAnimFindFrame(
-				       static_cast<WpGuiNode *>(panel->m_node->m_animData), "IN_2")
-			     : 0;
-	return (cur == target) ? 1 : 0;
-}
-
-/* 0x81074484 */
-int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panelPtr)
-{
-	WpGuiBgPanelFields *panel = reinterpret_cast<WpGuiBgPanelFields *>(panelPtr);
-	int cur = (panel->m_anim != NULL) ? panel->m_anim->m_curFrame : 0;
-	int target = (panel->m_anim != NULL)
-			     ? wpGuiAnimFindFrame(
-				       static_cast<WpGuiNode *>(panel->m_node->m_animData), "OUT_2")
-			     : 0;
-	return (cur == target) ? 1 : 0;
-}
-
-struct WpGuiFinderOverlayFields {
-	WpGuiPanel m_panel;
-	WpGuiAnim m_anim;
-};
-
-struct WpGuiFinderNodeState {
-	uint8_t m_head[0x114];
-	uint8_t m_visible;
-	uint8_t m_mid[0x12C - 0x115];
-	WpGuiAllocatorBase *m_layer;
-};
-
-extern void *g_guiFinderOverlayPtr;
-
-/* 0x81073d58 */
-void wpGuiFaceDetectorEnd(void *detectorPtr)
-{
-	WpGuiFinderOverlayFields *det = static_cast<WpGuiFinderOverlayFields *>(detectorPtr);
-	WpGuiFinderNodeState *node = reinterpret_cast<WpGuiFinderNodeState *>(det->m_panel.m_node);
-	node->m_visible = 0;
-	if (det->m_anim.m_player != NULL)
-		wpGuiAnimStop(det->m_anim.m_player);
-}
-
-/* 0x81073d20 */
-void wpGuiFinderOverlayDestroy(void *overlayPtr)
-{
-	WpGuiFinderOverlayFields *overlay = static_cast<WpGuiFinderOverlayFields *>(overlayPtr);
-	WpGuiFinderNodeState *node = reinterpret_cast<WpGuiFinderNodeState *>(overlay->m_panel.m_node);
-	WpGuiAllocatorBase *layer = node->m_layer;
-	wpGuiRenderLayerSetTarget(layer, NULL);
-	wpGuiRenderLayerBindNode(layer, NULL);
-	g_guiFinderOverlayPtr = NULL;
-	overlay->m_anim.~WpGuiAnim();
-	overlay->m_panel.~WpGuiPanel();
-}
-
-struct WpGuiCanvasViewFields {
-	WpGuiPanel m_panel;
-	WpGuiAnim m_anim;
-};
-
-/* 0x810743fa */
-void wpGuiCanvasViewDestroy(void *viewPtr)
-{
-	WpGuiCanvasViewFields *view = static_cast<WpGuiCanvasViewFields *>(viewPtr);
-	view->m_anim.~WpGuiAnim();
-	view->m_panel.~WpGuiPanel();
-}
+/* 0x81074412..0x81074484 moved to wp_gui_canvas_view.cpp */
+/* 0x81073cdc..0x81073dd4 moved to wp_gui_finder_overlay.cpp */
+extern void wpGuiBgPanelStart(WpGuiAllocatorBase *panelPtr, int mode);
+extern int wpGuiBgPanelIsStarted(WpGuiAllocatorBase *panelPtr);
+extern int wpGuiBgPanelIsStopped(WpGuiAllocatorBase *panelPtr);
+extern void wpGuiFaceDetectorEnd(void *detectorPtr);
+extern void wpGuiFinderOverlayDestroy(void *overlayPtr);
+extern void wpGuiCanvasViewDestroy(void *viewPtr);
 
 struct WpGuiTextWindowFields {
 	uint32_t m_header[2];
@@ -4400,46 +4321,10 @@ struct WpGuiTextWindowFields {
 	void *m_canvas;
 };
 
-/* 0x81073cdc */
-void *wpGuiFinderOverlayInit(void *mem, WpGuiAllocatorBase *layer)
-{
-	WpGuiFinderOverlayFields *overlay = static_cast<WpGuiFinderOverlayFields *>(mem);
-	new (&overlay->m_panel) WpGuiPanel();
-	new (&overlay->m_anim) WpGuiAnim();
-	overlay->m_panel.load("GUI/Shutter/GUI_Shutter01", layer, 0);
-	overlay->m_anim.load("GUI/Shutter/GUI_Shutter01", &overlay->m_panel);
-	g_guiFinderOverlayPtr = overlay;
-	return overlay;
-}
-
 struct WpGuiCanvasAnimPlayerFields {
 	uint8_t m_head[0x1C];
 	int m_playMode;
 };
-
-/* 0x81074388 */
-void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer)
-{
-	WpGuiCanvasViewFields *view = static_cast<WpGuiCanvasViewFields *>(mem);
-	new (&view->m_panel) WpGuiPanel();
-	new (&view->m_anim) WpGuiAnim();
-	view->m_panel.load("Wipe/WhiteFader", layer, 0);
-	view->m_anim.load("Wipe/WhiteFader", &view->m_panel);
-	WpGuiFinderNodeState *node =
-		reinterpret_cast<WpGuiFinderNodeState *>(view->m_panel.m_node);
-	node->m_visible = 1;
-	if (view->m_anim.m_player != NULL) {
-		int frame = wpGuiAnimFindFrame(
-			static_cast<WpGuiNode *>(
-				reinterpret_cast<WpGuiBgAnimNode *>(view->m_anim.m_resource)->m_animData),
-			"IN_1");
-		wpGuiAnimSetFrame(view->m_anim.m_player, frame);
-		if (view->m_anim.m_player != NULL)
-			reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(view->m_anim.m_player)
-				->m_playMode = 2;
-	}
-	return view;
-}
 
 struct WpGuiPanelHelperBase {
 	virtual ~WpGuiPanelHelperBase() {}
@@ -4568,36 +4453,7 @@ void wpGuiOverlayDestroy(void *overlayPtr)
 	overlay->m_text.reset();
 }
 
-/* 0x81070254 */
-void wpGuiOverlayTick(void *overlayPtr)
-{
-	WpGuiOverlayFields *overlay = static_cast<WpGuiOverlayFields *>(overlayPtr);
-	wpGuiOverlayInnerDraw(overlay->m_inner);
-	wpGuiOverlayInnerTick(overlay);
-	switch (overlay->m_state) {
-	case 2:
-		if (overlay->m_busy == 0) {
-			overlay->m_state = 1;
-			if (overlay->m_pendingReset != 0) {
-				wpGuiOverlayInnerFinish(overlay->m_inner);
-				overlay->m_pendingReset = 0;
-			}
-		}
-		break;
-	case 3:
-	case 4:
-		if (overlay->m_busy == 0)
-			overlay->m_state = 1;
-		break;
-	case 6:
-		if (overlay->m_busy == 0)
-			overlay->m_state = 7;
-		break;
-	default:
-		break;
-	}
-}
-
+/* 0x81070254 moved to wp_gui_overlay_tick.cpp */
 struct WpGuiLayerNodeLink {
 	uint32_t m_key;
 	uint32_t m_flags;
@@ -4682,37 +4538,9 @@ void wpGuiRenderCtxFlush(void *ctxPtr)
 }
 
 extern uint8_t g_sndShutter[0x10];
-
-/* 0x81073d70 */
-void wpGuiFaceDetectorBegin(void *detectorPtr)
-{
-	WpGuiFinderOverlayFields *det = static_cast<WpGuiFinderOverlayFields *>(detectorPtr);
-	WpGuiFinderNodeState *node =
-		reinterpret_cast<WpGuiFinderNodeState *>(det->m_panel.m_node);
-	node->m_visible = 1;
-	if (det->m_anim.m_player != NULL) {
-		int frame = wpGuiAnimFindFrame(
-			static_cast<WpGuiNode *>(
-				reinterpret_cast<WpGuiBgAnimNode *>(det->m_anim.m_resource)->m_animData),
-			"IN_1");
-		wpGuiAnimSetFrame(det->m_anim.m_player, frame);
-		if (det->m_anim.m_player != NULL)
-			wpGuiAnimPlay(det->m_anim.m_player);
-	}
-	g_guiAudioEngine->play("S_shutter", g_sndShutter, 1.0f);
-}
-
-/* 0x81073dd4 */
-int wpGuiFaceDetectorIsBusy(void *detectorPtr)
-{
-	WpGuiFinderOverlayFields *det = static_cast<WpGuiFinderOverlayFields *>(detectorPtr);
-	if (det->m_anim.m_player == NULL)
-		return 0;
-	return (reinterpret_cast<WpGuiCanvasAnimPlayerFields *>(det->m_anim.m_player)
-			->m_playMode == 3)
-		       ? 1
-		       : 0;
-}
+/* 0x81073d70, 0x81073dd4 moved to wp_gui_finder_overlay.cpp */
+extern void wpGuiFaceDetectorBegin(void *detectorPtr);
+extern int wpGuiFaceDetectorIsBusy(void *detectorPtr);
 
 extern void wpGuiOverlayDrawIfVisible(void *inner);
 void wpGuiOverlayInnerDraw(void *inner);
@@ -9375,13 +9203,7 @@ __attribute__((noinline)) int wpGuiOverlayInnerGetTagOffset(WpGuiOverlayInner *i
 	return static_cast<int8_t>(planeBase[useAlt * 0xD8 + 0xE1]);
 }
 
-/* 0x810702be */
-__attribute__((noinline)) int wpGuiOverlayTagCallback(void *overlayPtr)
-{
-	WpGuiOverlayFull *ov = static_cast<WpGuiOverlayFull *>(overlayPtr);
-	return wpGuiOverlayInnerGetTagOffset(ov->m_inner) - 1;
-}
-
+/* 0x810702be moved to wp_gui_overlay_tick.cpp */
 /* 0x81071b98 */
 __attribute__((noinline)) void wpGuiOverlayPostInit(WpGuiOverlayInner *innerPtr)
 {
@@ -9472,26 +9294,11 @@ __attribute__((noinline)) void wpGuiTexGetDefaultHolder()
 
 extern void *g_defaultTexA;
 extern void *g_defaultTexB;
-extern uint8_t g_defaultSurfaceA[];
-extern uint8_t g_defaultSurfaceB[];
+extern WpGuiSurfaceHolder g_defaultSurfaceA;
+extern WpGuiSurfaceHolder g_defaultSurfaceB;
 void wpGuiTexAttachSurface(void *surface, void *tex, int flag) __attribute__((noinline));
 
-/* 0x81137304 */
-__attribute__((noinline)) void wpGuiTexCommitDefault()
-{
-	void *memA = wpGuiAllocGfxObj(0x24u);
-	g_defaultTexA = (memA != NULL) ? bxVFontTexInit(static_cast<WpGuiTexture *>(memA)) : NULL;
-	bxVFontTexSetup(static_cast<WpGuiTexture *>(g_defaultTexA), 64, 64,
-			SCE_GXM_TEXTURE_FORMAT_U8_1RRR, 1, 0x80000000u);
-	wpGuiTexAttachSurface(g_defaultSurfaceA, g_defaultTexA, 0);
-
-	void *memB = wpGuiAllocGfxObj(0x24u);
-	g_defaultTexB = (memB != NULL) ? bxVFontTexInit(static_cast<WpGuiTexture *>(memB)) : NULL;
-	bxVFontTexSetup(static_cast<WpGuiTexture *>(g_defaultTexB), 64, 64,
-			SCE_GXM_TEXTURE_FORMAT_U8_1RRR, 1, 0x80000000u);
-	wpGuiTexAttachSurface(g_defaultSurfaceB, g_defaultTexB, 0);
-}
-
+/* 0x81137304 moved to wp_gui_tex_commit.cpp */
 void wpGuiTexAttachRaw(void *surface, const SceGxmTexture *tex, int flag) __attribute__((noinline));
 
 /* 0x8112a3fc */
@@ -9612,8 +9419,10 @@ __attribute__((noinline)) void wpGuiRenderLayerUploadPass(void *layerPtr, void *
 {
 	WpGuiLayerCollectFields *layer = static_cast<WpGuiLayerCollectFields *>(layerPtr);
 	SceGxmContext *ctx = *reinterpret_cast<SceGxmContext **>(static_cast<uint8_t *>(ctxPtr) + 0x50);
-	SceGxmRenderTarget *rt = *reinterpret_cast<SceGxmRenderTarget **>(g_defaultSurfaceA + 0x20);
-	SceGxmColorSurface *colorSurf = reinterpret_cast<SceGxmColorSurface *>(g_defaultSurfaceA + 0x24);
+	SceGxmRenderTarget *rt = *reinterpret_cast<SceGxmRenderTarget **>(
+		reinterpret_cast<uint8_t *>(&g_defaultSurfaceA) + 0x20);
+	SceGxmColorSurface *colorSurf = reinterpret_cast<SceGxmColorSurface *>(
+		reinterpret_cast<uint8_t *>(&g_defaultSurfaceA) + 0x24);
 
 	sceGxmBeginScene(g_guiGxmContext, 1u, rt, NULL, NULL, NULL, colorSurf, NULL);
 	sceGxmSetFrontPolygonMode(ctx, SCE_GXM_POLYGON_MODE_TRIANGLE_FILL);
@@ -15156,8 +14965,6 @@ int wpGuiFaceDetectorRun(const int *modePtr)
  * ========================================================================= */
 void *g_1dotWhiteTex;
 uint8_t g_defaultLightNode[0x100];
-uint8_t g_defaultSurfaceA[0x100];
-uint8_t g_defaultSurfaceB[0x100];
 void *g_defaultTexA;
 void *g_defaultTexB;
 void *g_drawQueueA[512];

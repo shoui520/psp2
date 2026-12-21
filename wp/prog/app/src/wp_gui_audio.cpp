@@ -944,14 +944,14 @@ WpGuiSoundFileLoader::~WpGuiSoundFileLoader()
 {
 }
 
-void *WpGuiSoundFileLoader::loadFile(const char *path, int *outSize)
+const void *WpGuiSoundFileLoader::load(const char *path, int flags)
 {
-	return wpBpmFindResource(path, outSize);
+	return wpBpmFindResource(path, reinterpret_cast<int *>(static_cast<uintptr_t>(flags)));
 }
 
-void WpGuiSoundFileLoader::releaseFile(void *ptr)
+void WpGuiSoundFileLoader::release(const void *ptr)
 {
-	wpBpmReleaseResource(ptr);
+	wpBpmReleaseResource(const_cast<void *>(ptr));
 }
 
 void *wpGuiAudioAlloc(size_t size)
@@ -983,9 +983,9 @@ int wpGuiAudioInit()
 	WpGuiSoundFileLoader *loader = NULL;
 	if (mem != NULL)
 		loader = new (mem) WpGuiSoundFileLoader();
-	g_guiSoundFileLoader = loader;
+	g_guiSoundFileLoader = reinterpret_cast<WpGuiSoundFileLoaderBase *>(loader);
 
-	wpGuiAudioCreateEngine(loader);
+	wpGuiAudioCreateEngine(g_guiSoundFileLoader);
 	g_guiAudioEngine = wpGuiAudioGetEngine();
 
 	g_guiAudioEngine->loadBank("Sound/HalloFace_VoiceData.sxd");

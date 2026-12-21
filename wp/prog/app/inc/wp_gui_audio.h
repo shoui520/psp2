@@ -1,5 +1,6 @@
 #pragma once
 
+#include "wp_gui_material.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -12,10 +13,10 @@ struct WpGuiSoundFileLoaderBase {
 	virtual void releaseFile(void *ptr) = 0;
 };
 
-struct WpGuiSoundFileLoader : public WpGuiSoundFileLoaderBase {
+struct WpGuiSoundFileLoader : public WpGuiTexLoader {
 	virtual ~WpGuiSoundFileLoader();
-	virtual void *loadFile(const char *path, int *outSize);
-	virtual void releaseFile(void *ptr);
+	virtual const void *load(const char *path, int flags);
+	virtual void release(const void *ptr);
 };
 
 struct WpGuiSoundBankInfo {
