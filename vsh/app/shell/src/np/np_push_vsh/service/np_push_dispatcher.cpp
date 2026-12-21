@@ -21,7 +21,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kDispatcherSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_dispatcher.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_dispatcher.cpp";
 
 static Dispatcher *s_dispatcherInstance = NULL;
 static SceUInt32 s_nextHandlerId = 0;

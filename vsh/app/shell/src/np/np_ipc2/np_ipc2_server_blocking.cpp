@@ -10,7 +10,7 @@ namespace Np {
 namespace Ipc2 {
 
 static const char *const kBlockingSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_ipc_ps4\\np_ipc2\\server\\np_ipc2_server_blocking.cpp";
+	"W:\\Build\\" NP_IPC2_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_ipc_ps4\\np_ipc2\\server\\np_ipc2_server_blocking.cpp";
 
 BlockingServer::BlockingServer()
 	: m_server(NULL)

@@ -22,8 +22,14 @@
 
 #define NP_WS_CTRL_BODY_MAX		125
 
+#if defined(FW_TYPE_CEX)
+#define NP_WS_BUILD_ID "J01509657"
+#else
+#define NP_WS_BUILD_ID "J01509658"
+#endif
+
 static const char kStreamSrcPath[] =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_websocket\\util\\np_websocket_util_stream.cpp";
+	"W:\\Build\\" NP_WS_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_websocket\\util\\np_websocket_util_stream.cpp";
 
 int WsRecvStream::IsControlOpcode(int opcode)
 {

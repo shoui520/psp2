@@ -19,7 +19,7 @@ static unsigned char s_allocatorWithErr[0x14];
 static void *s_npHttpClient = NULL;
 
 static const char *const kNpPushNetFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_net.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_net.cpp";
 
 int InitHeap(SceSize size)
 {

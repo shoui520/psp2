@@ -11,7 +11,7 @@ namespace Push {
 static void *s_calloutContext = NULL;
 
 static const char *const kNpPushCalloutFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_callout.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_callout.cpp";
 
 int InitCallout(void)
 {

@@ -10,7 +10,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kNpPushCtlFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_ctl.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_ctl.cpp";
 
 static Ctl *s_instance = NULL;
 

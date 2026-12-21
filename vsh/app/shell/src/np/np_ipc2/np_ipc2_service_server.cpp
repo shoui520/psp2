@@ -10,7 +10,7 @@ namespace Np {
 namespace Ipc2 {
 
 static const char *const kServiceServerSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_ipc_ps4\\np_ipc2\\server\\np_ipc2_service_server.cpp";
+	"W:\\Build\\" NP_IPC2_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_ipc_ps4\\np_ipc2\\server\\np_ipc2_service_server.cpp";
 
 /* ============================================================================
  * ServiceEntry (11-slot vtable @ 0x815406a0)

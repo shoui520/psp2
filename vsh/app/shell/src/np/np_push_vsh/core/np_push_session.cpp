@@ -36,7 +36,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kSessionSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_session.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_session.cpp";
 
 static SceUInt32 s_nextSessionId = 0;
 

@@ -69,7 +69,7 @@ Request::~Request() {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"~Request",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			100,
 			"ASSERT",
 			"m_state == STATE_IDLE"));
@@ -142,7 +142,7 @@ int Request::Start(void *const *pktPtr, SessionRequestLists *session, int timeou
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"Start",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			265,
 			"ASSERT",
 			"m_type == TYPE_REQUEST_TRANSACTION"));
@@ -230,7 +230,7 @@ void Request::SetResultErrorImpl(int err) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"SetResultErrorImpl",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			568,
 			"ASSERT",
 			"m_type == TYPE_REQUEST_TRANSACTION || m_type == TYPE_QUERY_REQUEST"));
@@ -257,7 +257,7 @@ void Request::SetResultReceivedReqTransResponse(void *const *pktPtr) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"SetResultReceivedReqTransResponse",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			483,
 			"ASSERT",
 			"m_type == TYPE_REQUEST_TRANSACTION"));
@@ -334,7 +334,7 @@ void Request::SetResultReceivedQueryResponse(void *const *pktPtr) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"SetResultReceivedQueryResponse",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			379,
 			"ASSERT",
 			"m_type == TYPE_QUERY_REQUEST"));
@@ -428,7 +428,7 @@ void Request::SetResultError(int err) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"SetResultError",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_request.cpp",
 			598,
 			"ASSERT",
 			"m_type == TYPE_REQUEST_TRANSACTION || m_type == TYPE_QUERY_REQUEST"));

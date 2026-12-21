@@ -41,7 +41,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kNpPushPacketFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_packet.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_packet.cpp";
 
 static int s_packetSeqId = 0;
 static int s_tranSeqId = 0;

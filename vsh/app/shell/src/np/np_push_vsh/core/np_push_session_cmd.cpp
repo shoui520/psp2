@@ -11,7 +11,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kSessionCmdSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_session_cmd.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_session_cmd.cpp";
 
 extern void *GetAllocator(void);
 

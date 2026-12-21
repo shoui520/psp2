@@ -20,7 +20,7 @@ static const ProtocolConfig *s_protocol_config = NULL;
 static SceUInt32 s_serviceInitFlags = 0;
 
 static const char *const kNpPushCoreFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_core.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_core.cpp";
 
 ProtocolVersion::ProtocolVersion()
 {

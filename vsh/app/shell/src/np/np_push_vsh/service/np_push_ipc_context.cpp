@@ -169,7 +169,7 @@ int IpcProcessContext::ReceiveNotificationDataTypePacket(void *const *pktPtr) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"ReceiveNotificationDataTypePacket",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_ipc_context.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_ipc_context.cpp",
 			406,
 			"ASSERT",
 			"pkt->HasDataType()"));
@@ -321,7 +321,7 @@ int IpcProcessContext::CreateIpcUserContext(const void *onlineId) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
 			"Assertion in %s(%s:%d): %s(%s)\n",
 			"CreateIpcUserContext",
-			"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_ipc_context.cpp",
+			"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\service\\np_push_ipc_context.cpp",
 			152,
 			"ASSERT",
 			"!FindIpcUserContext(onlineId)"));

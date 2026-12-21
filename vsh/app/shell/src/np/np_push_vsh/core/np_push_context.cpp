@@ -19,7 +19,7 @@ namespace Np {
 namespace Push {
 
 static const char *const kContextSrcFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_context.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_context.cpp";
 
 static SceUInt32 s_nextContextId = 0;
 

@@ -133,7 +133,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				75,
 				"ASSERT",
 				"sceClibStrncmp((name), (\"fqdn\"), (sizeof(\"fqdn\")))==0"));
@@ -142,7 +142,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				76,
 				"ASSERT",
 				"value != 0"));
@@ -161,7 +161,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				91,
 				"ASSERT",
 				"sceClibStrncmp((name), (\"code\"), (sizeof(\"code\")))==0"));
@@ -170,7 +170,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				92,
 				"ASSERT",
 				"value != 0"));
@@ -186,7 +186,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				102,
 				"ASSERT",
 				"sceClibStrncmp((name), (\"retryInterval\"), (sizeof(\"retryInterval\")))==0"));
@@ -195,7 +195,7 @@ int GetServerAddrParser::onObjectValue(int objId, int fieldId, const char *name,
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"onObjectValue",
-				"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
+				"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push_vsh\\core\\np_push_get_server_addr_trans.cpp",
 				103,
 				"ASSERT",
 				"value != 0"));

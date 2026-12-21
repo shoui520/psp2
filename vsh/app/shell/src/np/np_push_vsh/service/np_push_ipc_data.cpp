@@ -22,9 +22,9 @@ namespace Np {
 namespace Push {
 
 static const char *const kNpPushIpcDataFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push\\ipc\\np_push_ipc_data.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push\\ipc\\np_push_ipc_data.cpp";
 static const char *const kNpPushIpcTlvFile =
-	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\np_push\\ipc\\np_push_ipc_tlv.cpp";
+	"W:\\Build\\" NP_PUSH_BUILD_ID "\\vsh\\app\\common\\src\\np\\np_push\\ipc\\np_push_ipc_tlv.cpp";
 
 struct TlvHeader {
 	SceUInt16 tag;
