@@ -22,6 +22,7 @@
 #include <inputdevice/inputdevice.h>
 #include <system/system.h>
 #include <driver/bt.h>
+#include <ipmi/session.h>
 #include "musiccore_heap.h"
 #include "musiccore_msgqueue.h"
 #include "musiccore_engine.h"
@@ -68,11 +69,7 @@ struct MusicCoreImposeInfo {
 	int volumeStep;			/* +0x181C */
 };
 
-namespace IPMI {
-	class Session;
-	struct DataInfo;
-	struct BufferInfo;
-}
+/* IPMI::Session, DataInfo, BufferInfo included via <ipmi/session.h> */
 
 enum MusicCoreErr {
 	MUSICCORE_ERR_INVALID_ARG   = (int)0x80101300u,
@@ -4220,6 +4217,785 @@ int musicCoreSetSystemPause(unsigned char pause)
 	return 0;
 }
 
+/* 0x81209B58..0x8120B038: Service 0x0D (SceMusicPlayerService) IPC server */
+struct Svc0dHandleIn {
+	int handleId;
+	unsigned char category;
+	unsigned char reserved[3];
+	int subSlot;
+};
+
+struct Svc0dErrInfo {
+	int eventType;
+	int errCode;
+	int detail;
+};
+
+struct Svc0dErrOut {
+	int primaryErr;
+	int rawErr;
+};
+
+struct Svc0dStatusIn {
+	unsigned int channel;		/* +0x00 */
+	int playState;			/* +0x04 */
+	int playSpeed;			/* +0x08 */
+	int reservedSpeed[2];		/* +0x0C..0x13 */
+	int volume;			/* +0x14 */
+	int reservedVol[2];		/* +0x18..0x1F */
+	unsigned int codecType;		/* +0x20 */
+	int reservedCodec[3];		/* +0x24..0x2F */
+	uint64_t trackId;		/* +0x30 */
+	int trackIndex;			/* +0x38 */
+	int trackCount;			/* +0x3C */
+	int durationMs;			/* +0x40 */
+	int reservedTiming[5];		/* +0x44..0x57 */
+	int elapsedMs;			/* +0x58 */
+	int sampleRate;			/* +0x5C */
+	int bitRate;			/* +0x60 */
+	unsigned int shuffleMode;	/* +0x64 */
+	unsigned int repeatMode;	/* +0x68 */
+	unsigned int muteEnabled;	/* +0x6C */
+	unsigned int eqMode;		/* +0x70 */
+	int reservedTail[7];		/* +0x74..0x8F */
+};
+
+struct Svc0dStatusOut {
+	unsigned char channel;		/* +0x00 */
+	unsigned char reservedChan[3];	/* +0x01 */
+	int playState;			/* +0x04 */
+	int playSpeed;			/* +0x08 */
+	int volume;			/* +0x0C */
+	unsigned char codecType;	/* +0x10 */
+	unsigned char reservedCodec[7];	/* +0x11 */
+	uint64_t trackId;		/* +0x18 */
+	int trackIndex;			/* +0x20 */
+	int trackCount;			/* +0x24 */
+	int durationMs;			/* +0x28 */
+	int elapsedMs;			/* +0x2C */
+	int sampleRate;			/* +0x30 */
+	int bitRate;			/* +0x34 */
+	unsigned char repeatMode;	/* +0x38 */
+	unsigned char shuffleMode;	/* +0x39 */
+	unsigned char eqMode;		/* +0x3A */
+	unsigned char muteEnabled;	/* +0x3B */
+	int reservedTail;		/* +0x3C */
+};
+
+struct Svc0dControlIn {
+	unsigned char op;
+	unsigned char pad[3];
+	int arg;
+};
+
+struct Svc0dEqualizerIn {
+	int a;
+	int b;
+	int c;
+};
+
+static unsigned char s_svc0dLastCategory = 0xFF;
+
+static inline int svc0dInitHandle(MusicCoreHandle *h, const Svc0dHandleIn *in)
+{
+	sce_paf_memset(h, 0, sizeof(*h));
+	h->handleId = in->handleId;
+	if (in->category == 0) {
+		h->channel = 1;
+	} else if (in->category == 1) {
+		h->channel = 2;
+	} else {
+		return (int)0x80101900u;
+	}
+	h->flags = (unsigned char)in->subSlot;
+	return 0;
+}
+
+/* 0x81209B58 */
+static __attribute__((noinline)) int svc0dMapControlOp(int op, int *outCtrl, int *outHandleId)
+{
+	int result = 0;
+	switch (op) {
+	case 0:  *outCtrl = 0;  *outHandleId = 88;  break;
+	case 1:  *outCtrl = 2;  *outHandleId = 89;  break;
+	case 2:  *outCtrl = 1;  *outHandleId = 90;  break;
+	case 3:  *outCtrl = 3;  *outHandleId = 91;  break;
+	case 4:  *outCtrl = 4;  *outHandleId = 92;  break;
+	case 5:  *outCtrl = 5;  *outHandleId = 93;  break;
+	case 6:  *outCtrl = 6;  *outHandleId = 94;  break;
+	case 7:  *outCtrl = 7;  *outHandleId = 95;  break;
+	case 8:  *outCtrl = 8;  *outHandleId = 96;  break;
+	case 9:  *outCtrl = 9;  *outHandleId = 97;  break;
+	case 10: *outCtrl = 10; *outHandleId = 98;  break;
+	case 11: *outCtrl = 11; *outHandleId = 99;  break;
+	case 12: *outCtrl = 12; *outHandleId = 100; break;
+	case 13: *outCtrl = 13; *outHandleId = 101; break;
+	case 14: *outCtrl = 14; *outHandleId = 102; break;
+	case 15: *outCtrl = 15; *outHandleId = 103; break;
+	case 16: *outCtrl = 16; *outHandleId = 104; break;
+	case 17: *outCtrl = 17; *outHandleId = 105; break;
+	default: result = (int)0x80101900u; break;
+	}
+	return result;
+}
+
+/* 0x81209C48 */
+static __attribute__((noinline)) int svc0dMapPlayMode(unsigned int mode, unsigned char *outMode)
+{
+	if (mode == 0) {
+		*outMode = 0;
+		return 0;
+	}
+	if (mode == 1) {
+		*outMode = 1;
+		return 0;
+	}
+	if (mode == 2) {
+		*outMode = 2;
+		return 0;
+	}
+	if (mode == 3) {
+		*outMode = 3;
+		return 0;
+	}
+	return (int)0x80101900u;
+}
+
+/* 0x81209C84 */
+static __attribute__((noinline)) int svc0dMapPlayState(int state, int *outState)
+{
+	switch (state) {
+	case 0x53: *outState = 0;  break;
+	case 0x54: *outState = 1;  break;
+	case 0x55: *outState = 2;  break;
+	case 0x56: *outState = 3;  break;
+	case 0x58: *outState = 4;  break;
+	case 0x59: *outState = 5;  break;
+	case 0x5A: *outState = 6;  break;
+	case 0x5B: *outState = 7;  break;
+	case 0x5C: *outState = 8;  break;
+	case 0x5D: *outState = 9;  break;
+	case 0x5E: *outState = 10; break;
+	case 0x5F: *outState = 11; break;
+	case 0x60: *outState = 12; break;
+	case 0x61: *outState = 13; break;
+	case 0x62: *outState = 14; break;
+	case 0x63: *outState = 21; break;
+	case 0x64: *outState = 22; break;
+	case 0x65: *outState = 23; break;
+	case 0x66: *outState = 24; break;
+	case 0x67: *outState = 25; break;
+	case 0x68: *outState = 26; break;
+	case 0x69: *outState = 27; break;
+	case 0x6B: *outState = 15; break;
+	case 0x6C: *outState = 16; break;
+	case 0x6D: *outState = 17; break;
+	case 0x6E: *outState = 18; break;
+	case 0x6F: *outState = 19; break;
+	case 0x70: *outState = 20; break;
+	default:   break;
+	}
+	return 0;
+}
+
+/* 0x81209D74 */
+static __attribute__((noinline)) int svc0dMapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
+{
+	switch (info.errCode) {
+	case 0:
+		out->primaryErr = 0;
+		out->rawErr = 0;
+		break;
+	case (int)0x80100D02u:
+		out->primaryErr = (int)0x80101904u;
+		out->rawErr = (int)0x80101904u;
+		break;
+	case (int)0x80100D03u:
+		out->primaryErr = (int)0x80101905u;
+		out->rawErr = (int)0x80101905u;
+		break;
+	case (int)0x80100D04u:
+		out->primaryErr = (int)0x80101906u;
+		out->rawErr = (int)0x80101906u;
+		break;
+	case (int)0x80100D05u:
+		out->primaryErr = (int)0x80101907u;
+		out->rawErr = (int)0x80101907u;
+		break;
+	case (int)0x80100D06u:
+		out->primaryErr = (int)0x80101908u;
+		out->rawErr = (int)0x80101908u;
+		break;
+	case (int)0x80100D07u:
+		out->primaryErr = (int)0x80101909u;
+		out->rawErr = (int)0x80101909u;
+		break;
+	case (int)0x80100D08u:
+		out->primaryErr = (int)0x8010190Au;
+		out->rawErr = (int)0x8010190Au;
+		break;
+	case (int)0x80100D09u:
+		out->primaryErr = (int)0x8010190Bu;
+		out->rawErr = (int)0x8010190Bu;
+		break;
+	case (int)0x80100D0Au:
+		out->primaryErr = (int)0x8010190Cu;
+		out->rawErr = (int)0x8010190Cu;
+		break;
+	default:
+		out->primaryErr = (int)0x801019FFu;
+		out->rawErr = info.errCode;
+		break;
+	}
+	return 0;
+}
+
+/* 0x81209E54 */
+static __attribute__((noinline)) int svc0dMapEventError(Svc0dErrInfo info, Svc0dErrOut *out)
+{
+	switch (info.errCode) {
+	case 0:
+		out->rawErr = 0;
+		break;
+	case (int)0x80100D00u:
+	case (int)0x80100D01u:
+		out->rawErr = (int)0x801019FFu;
+		break;
+	case (int)0x80100D02u:
+		out->rawErr = (int)0x80101904u;
+		break;
+	case (int)0x80100D03u:
+		out->rawErr = (int)0x80101905u;
+		break;
+	case (int)0x80100D04u:
+		out->rawErr = (int)0x80101906u;
+		break;
+	case (int)0x80100D05u:
+		out->rawErr = (int)0x80101907u;
+		break;
+	case (int)0x80100D06u:
+		out->rawErr = (int)0x80101908u;
+		break;
+	case (int)0x80100D07u:
+		out->rawErr = (int)0x80101909u;
+		break;
+	case (int)0x80100D08u:
+		out->rawErr = (int)0x8010190Au;
+		break;
+	case (int)0x80100D09u:
+		out->rawErr = (int)0x8010190Bu;
+		break;
+	case (int)0x80100D0Au:
+		out->rawErr = (int)0x8010190Cu;
+		break;
+	default:
+		out->rawErr = info.errCode;
+		break;
+	}
+	return 0;
+}
+
+/* 0x81209F24 */
+static __attribute__((noinline)) int svc0dOpen(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	s_svc0dLastCategory = h.channel;
+	h.handleId = 84;
+	typedef int (*OpenFn)(const MusicCoreHandle *);
+	return ((OpenFn)iface[10])(&h);
+}
+
+/* 0x81209FE0 */
+static __attribute__((noinline)) int svc0dClose(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 85;
+	typedef int (*CloseFn)(const MusicCoreHandle *);
+	return ((CloseFn)iface[11])(&h);
+}
+
+/* 0x8120A08E */
+static __attribute__((noinline)) int svc0dOpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
+						  const char *uri, const void *authInfo)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 86;
+	char uriBuf[0x401];
+	unsigned char authBuf[0x10];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	sce_paf_strncpy(uriBuf, uri, sizeof(uriBuf));
+	sce_paf_memset(authBuf, 0, sizeof(authBuf));
+	sce_paf_memcpy(authBuf, authInfo, sizeof(authBuf));
+	typedef int (*OpenUriFn)(const MusicCoreHandle *, const char *, const void *);
+	return ((OpenUriFn)iface[12])(&h, uriBuf, authBuf);
+}
+
+/* 0x8120A18C */
+static __attribute__((noinline)) int svc0dGetUri(IPMI::Session *session, const Svc0dHandleIn *in,
+						 char *outUri)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 87;
+	char uriBuf[0x401];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	typedef int (*GetUriFn)(const MusicCoreHandle *, char *);
+	ret = ((GetUriFn)iface[13])(&h, uriBuf);
+	if (ret != 0)
+		return ret;
+	sce_paf_strncpy(outUri, uriBuf, sizeof(uriBuf));
+	return 0;
+}
+
+/* 0x8120A272 */
+static __attribute__((noinline)) int svc0dControl(IPMI::Session *session, const Svc0dHandleIn *in,
+						  unsigned char op, int arg)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int ctrlOp = 1;
+	ret = svc0dMapControlOp(op, &ctrlOp, &h.handleId);
+	if (ret != 0)
+		return ret;
+	typedef int (*ControlFn)(const MusicCoreHandle *, int, int);
+	return ((ControlFn)iface[4])(&h, ctrlOp, arg);
+}
+
+/* 0x8120A33E */
+static __attribute__((noinline)) int svc0dGetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
+						    Svc0dStatusOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 106;
+	Svc0dStatusIn st;
+	sce_paf_memset(&st, 0, sizeof(st));
+	typedef int (*GetStatusFn)(const MusicCoreHandle *, Svc0dStatusIn *);
+	ret = ((GetStatusFn)iface[5])(&h, &st);
+	if (ret != 0)
+		return ret;
+	if (st.channel == 1)
+		out->channel = 0;
+	else if (st.channel == 2)
+		out->channel = 1;
+	else
+		return (int)0x80101900u;
+	ret = svc0dMapPlayState(st.playState, &out->playState);
+	if (ret != 0)
+		return ret;
+	out->playSpeed = st.playSpeed;
+	out->volume = st.volume;
+	ret = svc0dMapPlayMode(st.codecType, &out->codecType);
+	if (ret != 0)
+		return ret;
+	out->trackId = st.trackId;
+	out->trackIndex = st.trackIndex;
+	out->trackCount = st.trackCount;
+	out->durationMs = st.durationMs;
+	out->elapsedMs = st.elapsedMs;
+	out->sampleRate = st.sampleRate;
+	out->bitRate = st.bitRate;
+	if (st.repeatMode <= 2)
+		out->repeatMode = (unsigned char)st.repeatMode;
+	else
+		return (int)0x80101900u;
+	if (st.shuffleMode <= 1)
+		out->shuffleMode = (unsigned char)st.shuffleMode;
+	else
+		return (int)0x80101900u;
+	if (st.muteEnabled <= 1)
+		out->muteEnabled = (unsigned char)st.muteEnabled;
+	else
+		return (int)0x80101900u;
+	if (st.eqMode <= 4)
+		out->eqMode = (unsigned char)st.eqMode;
+	else
+		return (int)0x80101900u;
+	return 0;
+}
+
+/* 0x8120A54A */
+static __attribute__((noinline)) int svc0dSetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int volume)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = volume;
+	h.handleId = 107;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 0, &val);
+}
+
+/* 0x8120A608 */
+static __attribute__((noinline)) int svc0dSetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
+						    unsigned char repeat)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = 0;
+	if (repeat > 2)
+		return (int)0x80101900u;
+	val = (int)repeat;
+	h.handleId = 108;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 1, &val);
+}
+
+/* 0x8120A6FE */
+static __attribute__((noinline)) int svc0dSetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
+						     unsigned char shuffle)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = 0;
+	if (shuffle > 1)
+		return (int)0x80101900u;
+	val = (int)shuffle;
+	h.handleId = 109;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 2, &val);
+}
+
+/* 0x8120A7E4 */
+static __attribute__((noinline)) int svc0dSetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
+						       unsigned char mute)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	if (mute > 1)
+		return (int)0x80101900u;
+	int val = (int)mute;
+	h.handleId = 111;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 6, &val);
+}
+
+/* 0x8120A8C6 */
+static __attribute__((noinline)) int svc0dSetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
+						    unsigned char eqMode)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	if (eqMode > 4)
+		return (int)0x80101900u;
+	int val = (int)eqMode;
+	h.handleId = 110;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 7, &val);
+}
+
+/* 0x8120A9C2 */
+static __attribute__((noinline)) int svc0dSetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
+						       int a, int b, int c)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 112;
+	int params[3];
+	sce_paf_memset(params, 0, sizeof(params));
+	params[0] = a;
+	params[1] = b;
+	params[2] = c;
+	typedef int (*SetParamFn)(const MusicCoreHandle *, int, const void *);
+	return ((SetParamFn)iface[6])(&h, 8, params);
+}
+
+/* 0x8120AAA0 */
+static __attribute__((noinline)) int svc0dGetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
+						       Svc0dErrOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 113;
+	Svc0dErrInfo info;
+	sce_paf_memset(&info, 0, sizeof(info));
+	typedef int (*GetErrFn)(const MusicCoreHandle *, Svc0dErrInfo *);
+	ret = ((GetErrFn)iface[14])(&h, &info);
+	if (ret != 0)
+		return ret;
+	return svc0dMapLastError(info, out);
+}
+
+/* 0x8120AB76 */
+static __attribute__((noinline)) int svc0dOpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
+						    const char *uri, const void *authInfo,
+						    unsigned short flags)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = (int)((2u << 16) | flags);
+	char uriBuf[0x401];
+	unsigned char authBuf[0x10];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	sce_paf_strncpy(uriBuf, uri, sizeof(uriBuf));
+	sce_paf_memset(authBuf, 0, sizeof(authBuf));
+	sce_paf_memcpy(authBuf, authInfo, sizeof(authBuf));
+	typedef int (*OpenUriFn)(const MusicCoreHandle *, const char *, const void *);
+	return ((OpenUriFn)iface[12])(&h, uriBuf, authBuf);
+}
+
+/* 0x8120AC7E */
+static __attribute__((noinline)) int svc0dGetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
+							Svc0dErrOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80101901u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80101901u;
+	MusicCoreHandle h;
+	int ret = svc0dInitHandle(&h, in);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 113;
+	Svc0dErrInfo info;
+	sce_paf_memset(&info, 0, sizeof(info));
+	typedef int (*GetEventErrFn)(const MusicCoreHandle *, Svc0dErrInfo *);
+	ret = ((GetEventErrFn)iface[25])(&h, &info);
+	if (ret != 0)
+		return ret;
+	out->primaryErr = info.eventType;
+	return svc0dMapEventError(info, out);
+}
+
+/* 0x8120AE32 */
+static __attribute__((noinline)) int svc0dDispatchSync(IPMI::Session *session, unsigned int cmd,
+						       const IPMI::DataInfo *inData, unsigned int inCount,
+						       IPMI::BufferInfo *outBuf, unsigned int outCount)
+{
+	(void)inCount;
+	switch (cmd) {
+	case 0x0D0000u: {
+		int ret = svc0dOpen(session, (const Svc0dHandleIn *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0001u: {
+		int ret = svc0dClose(session, (const Svc0dHandleIn *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0002u: {
+		int ret = svc0dOpenUri(session, (const Svc0dHandleIn *)inData[0].pData,
+				       (const char *)inData[1].pData, inData[2].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0003u: {
+		int ret = svc0dGetUri(session, (const Svc0dHandleIn *)inData[0].pData,
+				      (char *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x401u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0004u: {
+		const Svc0dControlIn *ctrl = (const Svc0dControlIn *)inData[0].pData;
+		int ret = svc0dControl(session, (const Svc0dHandleIn *)inData[1].pData,
+				       ctrl->op, ctrl->arg);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0005u: {
+		int ret = svc0dGetStatus(session, (const Svc0dHandleIn *)inData[0].pData,
+					 (Svc0dStatusOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x40u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0006u: {
+		int ret = svc0dSetVolume(session, (const Svc0dHandleIn *)inData[1].pData,
+					 *(const int *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0007u: {
+		int ret = svc0dSetRepeat(session, (const Svc0dHandleIn *)inData[1].pData,
+					 *(const unsigned char *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0008u: {
+		int ret = svc0dSetShuffle(session, (const Svc0dHandleIn *)inData[1].pData,
+					  *(const unsigned char *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D0009u: {
+		int ret = svc0dSetEqMode(session, (const Svc0dHandleIn *)inData[1].pData,
+					 *(const unsigned char *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D000Au: {
+		int ret = svc0dSetAudioMute(session, (const Svc0dHandleIn *)inData[1].pData,
+					    *(const unsigned char *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D000Bu: {
+		const Svc0dEqualizerIn *eq = (const Svc0dEqualizerIn *)inData[0].pData;
+		int ret = svc0dSetEqualizer(session, (const Svc0dHandleIn *)inData[1].pData,
+					    eq->a, eq->b, eq->c);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D000Cu: {
+		int ret = svc0dGetLastError(session, (const Svc0dHandleIn *)inData[0].pData,
+					    (Svc0dErrOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 8u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D000Du: {
+		int ret = svc0dOpenUriEx(session, (const Svc0dHandleIn *)inData[1].pData,
+					 (const char *)inData[2].pData, inData[3].pData,
+					 *(const unsigned short *)inData[0].pData);
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x0D000Eu: {
+		int ret = svc0dGetEventError(session, (const Svc0dHandleIn *)inData[0].pData,
+					     (Svc0dErrOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 8u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	default:
+		return (int)0x800205C1u;
+	}
+}
+
 /* 0x8120AD56..0x8120AD7A, 0x8120CA64..0x8120CA88: MusicCore IPC service dispatchers */
 extern int shellIncomingDialogServerAsyncDispatch(IPMI::Session *session, unsigned int cmd,
 						  unsigned int id, const IPMI::DataInfo *inData,
@@ -4229,13 +5005,7 @@ int shellSvcDisp_0D_Sync(IPMI::Session *session, unsigned int cmd,
 			 const IPMI::DataInfo *inData, unsigned int inCount,
 			 IPMI::BufferInfo *outBuf, unsigned int outCount)
 {
-	(void)session;
-	(void)cmd;
-	(void)inData;
-	(void)inCount;
-	(void)outBuf;
-	(void)outCount;
-	return 0;
+	return svc0dDispatchSync(session, cmd, inData, inCount, outBuf, outCount);
 }
 
 int shellSvcDisp_0D_Async(IPMI::Session *session, unsigned int cmd, unsigned int id,
@@ -4246,37 +5016,1357 @@ int shellSvcDisp_0D_Async(IPMI::Session *session, unsigned int cmd, unsigned int
 
 void shellSvcDisp_0D_Disconn(IPMI::Session *session)
 {
-	(void)session;
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
 		return;
 	void *const *iface = (void *const *)plugin->GetInterface(1);
 	if (iface == NULL)
 		return;
-	typedef int (*GetListFn)(const MusicCoreHandle *, unsigned char *);
+	struct Svc0dSlotInfo {
+		int reserved[3];
+		int appId;
+		unsigned char pad[0x20];
+	};
+	typedef int (*GetListFn)(const MusicCoreHandle *, Svc0dSlotInfo *);
 	typedef int (*CloseFn)(const MusicCoreHandle *);
 	MusicCoreHandle h;
 	sce_paf_memset(&h, 0, sizeof(h));
 	h.handleId = 0xFF;
-	unsigned char listBuf[0x180];
+	h.channel = s_svc0dLastCategory;
+	h.flags = 0;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	Svc0dSlotInfo listBuf[8];
 	sce_paf_memset(listBuf, 0, sizeof(listBuf));
 	GetListFn getList = (GetListFn)iface[23];
 	CloseFn closeFn = (CloseFn)iface[11];
-	if (getList != NULL && getList(&h, listBuf) == 0 && closeFn != NULL)
-		closeFn(&h);
+	if (getList(&h, listBuf) == 0) {
+		int idx = 0;
+		for (; idx < 8; ++idx) {
+			if (h.appId == listBuf[idx].appId)
+				break;
+		}
+		if (idx < 8)
+			closeFn(&h);
+	}
+}
+
+/* 0x8120B038..0x8120CEB4: Service 0x03 (SceMusicPlayerBgmService) IPC server */
+struct Svc03PlaylistSpec {
+	char query[0x801];		/* +0x000 */
+	unsigned char reservedQuery[3];	/* +0x801 */
+	int trackOffset;		/* +0x804 */
+	int trackLimit;			/* +0x808 */
+	int reservedRange;		/* +0x80C */
+	int startIndex;			/* +0x810 */
+	int sortOrder;			/* +0x814 */
+	unsigned int shuffleMode;	/* +0x818 */
+	unsigned int playlistType;	/* +0x81C */
+	unsigned int repeatMode;	/* +0x820 */
+	int reservedTail;		/* +0x824 */
+};
+
+struct Svc03StatusIn {
+	unsigned int channel;		/* +0x00 */
+	int playState;			/* +0x04 */
+	int playSpeed;			/* +0x08 */
+	int reservedSpeed[2];		/* +0x0C..0x13 */
+	int volume;			/* +0x14 */
+	int reservedVol[2];		/* +0x18..0x1F */
+	unsigned int codecType;		/* +0x20 */
+	int sampleRateIn;		/* +0x24 */
+	int bitRateIn;			/* +0x28 */
+	int reservedCodec;		/* +0x2C */
+	uint64_t trackId;		/* +0x30 */
+	int trackIndex;			/* +0x38 */
+	int trackCount;			/* +0x3C */
+	int durationMs;			/* +0x40 */
+	int reservedMeta[5];		/* +0x44..0x57 */
+	int elapsedMs;			/* +0x58 */
+	int sampleRate;			/* +0x5C */
+	int bitRate;			/* +0x60 */
+	unsigned int shuffleMode;	/* +0x64 */
+	unsigned int repeatMode;	/* +0x68 */
+	unsigned int muteEnabled;	/* +0x6C */
+	unsigned int eqMode;		/* +0x70 */
+	unsigned int playbackAttr;	/* +0x74 */
+	uint64_t playlistId;		/* +0x78 */
+	uint64_t contentId;		/* +0x80 */
+	unsigned int bgmFlag;		/* +0x88 */
+	int extraState;			/* +0x8C */
+};
+
+struct Svc03StatusOut {
+	int reservedHead[2];		/* +0x00 */
+	int volume;			/* +0x08 */
+	int reservedVol;		/* +0x0C */
+	int codecType;			/* +0x10 */
+	int sampleRateIn;		/* +0x14 */
+	int bitRateIn;			/* +0x18 */
+	int reservedRate;		/* +0x1C */
+	uint64_t trackId;		/* +0x20 */
+	int trackIndex;			/* +0x28 */
+	int trackCount;			/* +0x2C */
+	int durationMs;			/* +0x30 */
+	int elapsedMs;			/* +0x34 */
+	int sampleRate;			/* +0x38 */
+	int bitRate;			/* +0x3C */
+	int shuffleMode;		/* +0x40 */
+	int repeatMode;			/* +0x44 */
+	int eqMode;			/* +0x48 */
+	int muteEnabled;		/* +0x4C */
+	int playbackAttr;		/* +0x50 */
+	int reservedAttr;		/* +0x54 */
+	uint64_t playlistId;		/* +0x58 */
+	uint64_t contentId;		/* +0x60 */
+	int bgmFlag;			/* +0x68 */
+	int extraState;			/* +0x6C */
+};
+
+struct Svc03ControlIn {
+	int op;
+	int arg;
+};
+
+struct Svc03RejectList {
+	unsigned int count;		/* +0x00 */
+	unsigned int reservedHead;	/* +0x04 */
+	uint64_t trackIds[20];		/* +0x08..0xA7 */
+	unsigned int mode;		/* +0xA8 */
+	unsigned int reservedTail;	/* +0xAC */
+};
+
+struct Svc03EventErrOut {
+	int eventType;
+	int mappedErr;
+	int rawEventType;
+};
+
+struct Svc03TrackMetaBuf {
+	unsigned char artist[0x800];
+	unsigned char title[0x800];
+	unsigned char album[0x800];
+};
+
+struct Svc03TrackInfoOut {
+	int trackIndex;
+	int trackCount;
+	int reservedInfo;
+	unsigned char title[0x800];
+	unsigned char artist[0x800];
+	unsigned char album[0x800];
+};
+
+/* 0x8120B038 */
+static __attribute__((noinline)) int svc03InitHandle(const Svc0dHandleIn *in, MusicCoreHandle *out)
+{
+	out->handleId = in->handleId;
+	if (in->category != 1)
+		return (int)0x80100E00u;
+	out->channel = 0;
+	switch (in->subSlot) {
+	case 8:   out->flags = 4; break;
+	case 16:  out->flags = 5; break;
+	case 32:  out->flags = 6; break;
+	case 64:  out->flags = 7; break;
+	case 128: out->flags = 8; break;
+	default:  return (int)0x80100E00u;
+	}
+	return 0;
+}
+
+/* 0x8120B092 */
+static __attribute__((noinline)) int svc03MapControlOp(int op, int *outCtrl, int *outHandleId)
+{
+	int result = 0;
+	switch (op) {
+	case 1:  *outCtrl = 0;  *outHandleId = 121; break;
+	case 2:  *outCtrl = 2;  *outHandleId = 122; break;
+	case 3:  *outCtrl = 3;  *outHandleId = 124; break;
+	case 4:  *outCtrl = 4;  *outHandleId = 125; break;
+	case 5:  *outCtrl = 5;  *outHandleId = 126; break;
+	case 6:  *outCtrl = 6;  *outHandleId = 127; break;
+	case 7:  *outCtrl = 7;  *outHandleId = 128; break;
+	case 8:  *outCtrl = 8;  *outHandleId = 129; break;
+	case 9:  *outCtrl = 9;  *outHandleId = 130; break;
+	case 10: *outCtrl = 10; *outHandleId = 131; break;
+	case 11: *outCtrl = 11; *outHandleId = 132; break;
+	case 12: *outCtrl = 12; *outHandleId = 133; break;
+	case 13: *outCtrl = 13; *outHandleId = 134; break;
+	case 14: *outCtrl = 14; *outHandleId = 135; break;
+	case 15: *outCtrl = 15; *outHandleId = 136; break;
+	case 16: *outCtrl = 16; *outHandleId = 137; break;
+	case 17: *outCtrl = 17; *outHandleId = 138; break;
+	default: result = (int)0x80100E00u; break;
+	}
+	return result;
+}
+
+/* 0x8120B178 */
+static __attribute__((noinline)) int svc03MapCodecType(unsigned int codec, int *outCodec)
+{
+	if (codec == 0) {
+		*outCodec = 1;
+		return 0;
+	}
+	if (codec == 1) {
+		*outCodec = 2;
+		return 0;
+	}
+	if (codec == 2) {
+		*outCodec = 0;
+		return 0;
+	}
+	if (codec == 3) {
+		*outCodec = 10;
+		return 0;
+	}
+	return (int)0x80100E00u;
+}
+
+/* 0x8120B1B4 */
+static __attribute__((noinline)) int svc03MapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
+{
+	switch (info.errCode) {
+	case 0:
+		out->primaryErr = 0;
+		out->rawErr = 0;
+		break;
+	case (int)0x80100D02u:
+		out->primaryErr = (int)0x80100E02u;
+		out->rawErr = (int)0x80100E02u;
+		break;
+	case (int)0x80100D03u:
+		out->primaryErr = (int)0x80100E03u;
+		out->rawErr = (int)0x80100E03u;
+		break;
+	case (int)0x80100D04u:
+		out->primaryErr = (int)0x80100E04u;
+		out->rawErr = (int)0x80100E04u;
+		break;
+	case (int)0x80100D05u:
+		out->primaryErr = (int)0x80100E05u;
+		out->rawErr = (int)0x80100E05u;
+		break;
+	case (int)0x80100D06u:
+		out->primaryErr = (int)0x80100E06u;
+		out->rawErr = (int)0x80100E06u;
+		break;
+	case (int)0x80100D07u:
+		out->primaryErr = (int)0x80100E07u;
+		out->rawErr = (int)0x80100E07u;
+		break;
+	case (int)0x80100D08u:
+		out->primaryErr = (int)0x80100E08u;
+		out->rawErr = (int)0x80100E08u;
+		break;
+	case (int)0x80100D09u:
+		out->primaryErr = (int)0x80100E09u;
+		out->rawErr = (int)0x80100E09u;
+		break;
+	case (int)0x80100D0Au:
+		out->primaryErr = (int)0x80100E0Au;
+		out->rawErr = (int)0x80100E0Au;
+		break;
+	default:
+		out->primaryErr = (int)0x80100EFFu;
+		out->rawErr = info.errCode;
+		break;
+	}
+	return 0;
+}
+
+/* 0x8120B296 */
+static __attribute__((noinline)) int svc03MapAudioType(unsigned int audioType, int *outType)
+{
+	if (audioType == 1) {
+		*outType = 2;
+		return 0;
+	}
+	if (audioType == 2) {
+		*outType = 0;
+		return 0;
+	}
+	if (audioType == 3) {
+		*outType = 1;
+		return 0;
+	}
+	return (int)0x80100E00u;
+}
+
+/* 0x8120B2CA */
+static __attribute__((noinline)) int svc03MapEventError(Svc0dErrInfo info, Svc03EventErrOut *out)
+{
+	switch (info.errCode) {
+	case 0:
+		out->mappedErr = 0;
+		break;
+	case (int)0x80100D00u:
+	case (int)0x80100D01u:
+		out->mappedErr = (int)0x80100EFFu;
+		break;
+	case (int)0x80100D02u:
+		out->mappedErr = (int)0x80100E02u;
+		break;
+	case (int)0x80100D03u:
+		out->mappedErr = (int)0x80100E03u;
+		break;
+	case (int)0x80100D04u:
+		out->mappedErr = (int)0x80100E04u;
+		break;
+	case (int)0x80100D05u:
+		out->mappedErr = (int)0x80100E05u;
+		break;
+	case (int)0x80100D06u:
+		out->mappedErr = (int)0x80100E06u;
+		break;
+	case (int)0x80100D07u:
+		out->mappedErr = (int)0x80100E07u;
+		break;
+	case (int)0x80100D08u:
+		out->mappedErr = (int)0x80100E08u;
+		break;
+	case (int)0x80100D09u:
+		out->mappedErr = (int)0x80100E09u;
+		break;
+	case (int)0x80100D0Au:
+		out->mappedErr = (int)0x80100E0Au;
+		break;
+	default:
+		out->mappedErr = info.errCode;
+		break;
+	}
+	return 0;
+}
+
+/* 0x8120B39A */
+static __attribute__((noinline)) int svc03MapPlaylistTypeOut(unsigned int type, unsigned int *outType)
+{
+	if (type == 0) {
+		*outType = 1;
+		return 0;
+	}
+	if (type == 2) {
+		*outType = 2;
+		return 0;
+	}
+	if (type == 18) {
+		*outType = 0;
+		return 0;
+	}
+	return (int)0x80100E00u;
+}
+
+/* 0x8120B3CC */
+static __attribute__((noinline)) int svc03Open(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 115;
+	typedef int (*Fn)(const MusicCoreHandle *);
+	return ((Fn)iface[8])(&h);
+}
+
+/* 0x8120B454 */
+static __attribute__((noinline)) int svc03Close(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 116;
+	typedef int (*Fn)(const MusicCoreHandle *);
+	return ((Fn)iface[9])(&h);
+}
+
+/* 0x8120B4DC */
+static __attribute__((noinline)) int svc03OpenPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
+						       const Svc03PlaylistSpec *spec)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 117;
+	Svc03PlaylistSpec outSpec;
+	sce_paf_memset(&outSpec, 0, sizeof(outSpec));
+	sce_paf_strncpy(outSpec.query, spec->query, sizeof(outSpec.query));
+	outSpec.trackOffset = spec->trackOffset;
+	outSpec.trackLimit = spec->trackLimit;
+	outSpec.startIndex = spec->startIndex;
+	outSpec.sortOrder = spec->sortOrder;
+	if (spec->shuffleMode == 0)
+		outSpec.shuffleMode = 2;
+	else if (spec->shuffleMode == 1)
+		outSpec.shuffleMode = 0;
+	else if (spec->shuffleMode == 2)
+		outSpec.shuffleMode = 1;
+	else
+		return (int)0x80100E00u;
+	if (spec->playlistType == 0)
+		outSpec.playlistType = 18;
+	else if (spec->playlistType == 1)
+		outSpec.playlistType = 0;
+	else if (spec->playlistType == 2)
+		outSpec.playlistType = 2;
+	else
+		return (int)0x80100E00u;
+	if (spec->repeatMode == 0)
+		outSpec.repeatMode = 2;
+	else if (spec->repeatMode == 1)
+		outSpec.repeatMode = 0;
+	else if (spec->repeatMode == 2)
+		outSpec.repeatMode = 1;
+	else
+		return (int)0x80100E00u;
+	typedef int (*Fn)(const MusicCoreHandle *, const Svc03PlaylistSpec *);
+	return ((Fn)iface[2])(&h, &outSpec);
+}
+
+/* 0x8120B65A */
+static __attribute__((noinline)) int svc03GetPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
+						      Svc03PlaylistSpec *outSpec)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 118;
+	Svc03PlaylistSpec tmp;
+	sce_paf_memset(&tmp, 0, sizeof(tmp));
+	typedef int (*Fn)(const MusicCoreHandle *, Svc03PlaylistSpec *);
+	ret = ((Fn)iface[3])(&h, &tmp);
+	if (ret != 0)
+		return ret;
+	sce_paf_strncpy(outSpec->query, tmp.query, sizeof(outSpec->query));
+	outSpec->trackOffset = tmp.trackOffset;
+	outSpec->trackLimit = tmp.trackLimit;
+	outSpec->startIndex = tmp.startIndex;
+	outSpec->sortOrder = tmp.sortOrder;
+	if (tmp.shuffleMode == 0)
+		outSpec->shuffleMode = 1;
+	else if (tmp.shuffleMode == 1)
+		outSpec->shuffleMode = 2;
+	else if (tmp.shuffleMode == 2)
+		outSpec->shuffleMode = 0;
+	else
+		return (int)0x80100E00u;
+	return svc03MapPlaylistTypeOut(tmp.playlistType, &outSpec->playlistType);
+}
+
+/* 0x8120B778 */
+static __attribute__((noinline)) int svc03OpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
+						  const char *uri, const void *authInfo)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 119;
+	char uriBuf[0x401];
+	unsigned char authBuf[0x10];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	sce_paf_strncpy(uriBuf, uri, sizeof(uriBuf));
+	sce_paf_memset(authBuf, 0, sizeof(authBuf));
+	sce_paf_memcpy(authBuf, authInfo, sizeof(authBuf));
+	typedef int (*Fn)(const MusicCoreHandle *, const char *, const void *);
+	return ((Fn)iface[12])(&h, uriBuf, authBuf);
+}
+
+/* 0x8120B846 */
+static __attribute__((noinline)) int svc03GetUri(IPMI::Session *session, const Svc0dHandleIn *in,
+						 char *outUri)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 120;
+	char uriBuf[0x401];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	typedef int (*Fn)(const MusicCoreHandle *, char *);
+	ret = ((Fn)iface[13])(&h, uriBuf);
+	if (ret != 0)
+		return ret;
+	sce_paf_strncpy(outUri, uriBuf, sizeof(uriBuf));
+	return 0;
+}
+
+/* 0x8120B900 */
+static __attribute__((noinline)) int svc03Control(IPMI::Session *session, const Svc0dHandleIn *in,
+						  int op, int arg)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int ctrlOp = 1;
+	ret = svc03MapControlOp(op, &ctrlOp, &h.handleId);
+	if (ret != 0)
+		return ret;
+	typedef int (*Fn)(const MusicCoreHandle *, int, int);
+	return ((Fn)iface[4])(&h, ctrlOp, arg);
+}
+
+/* 0x8120B9A4 */
+static __attribute__((noinline)) int svc03GetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
+						    Svc03StatusOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 139;
+	Svc03StatusIn st;
+	sce_paf_memset(&st, 0, sizeof(st));
+	typedef int (*Fn)(const MusicCoreHandle *, Svc03StatusIn *);
+	ret = ((Fn)iface[5])(&h, &st);
+	if (ret != 0)
+		return ret;
+	out->volume = st.volume;
+	ret = svc03MapCodecType(st.codecType, &out->codecType);
+	if (ret != 0)
+		return ret;
+	out->sampleRateIn = st.sampleRateIn;
+	out->bitRateIn = st.bitRateIn;
+	out->trackId = st.trackId;
+	out->trackIndex = st.trackIndex;
+	out->trackCount = st.trackCount;
+	out->durationMs = st.durationMs;
+	out->elapsedMs = st.elapsedMs;
+	out->sampleRate = st.sampleRate;
+	out->bitRate = st.bitRate;
+	if (st.repeatMode == 0)
+		out->repeatMode = 0;
+	else if (st.repeatMode == 1)
+		out->repeatMode = 1;
+	else if (st.repeatMode == 2)
+		out->repeatMode = 3;
+	else
+		return (int)0x80100E00u;
+	if (st.shuffleMode == 0)
+		out->shuffleMode = 1;
+	else if (st.shuffleMode == 1)
+		out->shuffleMode = 2;
+	else if (st.shuffleMode == 2)
+		out->shuffleMode = 0;
+	else
+		return (int)0x80100E00u;
+	if (st.muteEnabled <= 1)
+		out->muteEnabled = (int)st.muteEnabled;
+	else
+		return (int)0x80100E00u;
+	if (st.eqMode <= 4)
+		out->eqMode = (int)st.eqMode;
+	else
+		return (int)0x80100E00u;
+	if (st.playbackAttr <= 2)
+		out->playbackAttr = (int)st.playbackAttr;
+	else
+		return (int)0x80100E00u;
+	out->playlistId = st.playlistId;
+	out->contentId = st.contentId;
+	out->extraState = st.extraState;
+	if (st.bgmFlag <= 1)
+		out->bgmFlag = (int)st.bgmFlag;
+	else
+		return (int)0x80100E00u;
+	return 0;
+}
+
+/* 0x8120BBB6 */
+static __attribute__((noinline)) int svc03SetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int volume)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = volume;
+	h.handleId = 140;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 0, &val);
+}
+
+/* 0x8120BC48 */
+static __attribute__((noinline)) int svc03SetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
+						    unsigned int repeat)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = 0;
+	if (repeat == 0)
+		val = 0;
+	else if (repeat == 1)
+		val = 1;
+	else if (repeat == 3)
+		val = 2;
+	else
+		return (int)0x80100E00u;
+	h.handleId = 141;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 1, &val);
+}
+
+/* 0x8120BD0E */
+static __attribute__((noinline)) int svc03SetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
+						     unsigned int shuffle)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = 0;
+	if (shuffle == 0)
+		val = 2;
+	else if (shuffle == 1)
+		val = 0;
+	else if (shuffle == 2)
+		val = 1;
+	else
+		return (int)0x80100E00u;
+	h.handleId = 142;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 2, &val);
+}
+
+/* 0x8120BDD4 */
+static __attribute__((noinline)) int svc03SetParam3(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int valIn)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = valIn;
+	h.handleId = 145;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 3, &val);
+}
+
+/* 0x8120BE66 */
+static __attribute__((noinline)) int svc03SetParam4(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int valIn)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = valIn;
+	h.handleId = 146;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 4, &val);
+}
+
+/* 0x8120BEF8 */
+static __attribute__((noinline)) int svc03SetParam5(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int valIn)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	int val = valIn;
+	h.handleId = 147;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 5, &val);
+}
+
+/* 0x8120BF8A */
+static __attribute__((noinline)) int svc03SetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
+						       int a, int b, int c)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 148;
+	int params[3];
+	sce_paf_memset(params, 0, sizeof(params));
+	params[0] = a;
+	params[1] = b;
+	params[2] = c;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 8, params);
+}
+
+/* 0x8120C03C */
+static __attribute__((noinline)) int svc03SetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
+						       unsigned int mute)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	if (mute > 1)
+		return (int)0x80100E00u;
+	int val = (int)mute;
+	h.handleId = 144;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 6, &val);
+}
+
+/* 0x8120C0F2 */
+static __attribute__((noinline)) int svc03SetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
+						    int eqMode)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	if (eqMode < 0 || eqMode > 4)
+		return (int)0x80100E00u;
+	int val = eqMode;
+	h.handleId = 143;
+	typedef int (*Fn)(const MusicCoreHandle *, int, const void *);
+	return ((Fn)iface[6])(&h, 7, &val);
+}
+
+/* 0x8120C1C0 */
+static __attribute__((noinline)) int svc03GetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
+						       Svc0dErrOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 149;
+	Svc0dErrInfo info;
+	sce_paf_memset(&info, 0, sizeof(info));
+	typedef int (*Fn)(const MusicCoreHandle *, Svc0dErrInfo *);
+	ret = ((Fn)iface[14])(&h, &info);
+	if (ret != 0)
+		return ret;
+	return svc03MapLastError(info, out);
+}
+
+/* 0x8120C26A */
+static __attribute__((noinline)) int svc03ResetBlacklist(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 150;
+	typedef int (*Fn)(const MusicCoreHandle *);
+	return ((Fn)iface[15])(&h);
+}
+
+/* 0x8120C2F2 */
+static __attribute__((noinline)) int svc03SetBgmMode(IPMI::Session *session, const Svc0dHandleIn *in,
+						     unsigned char mode)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 151;
+	typedef int (*Fn)(const MusicCoreHandle *, unsigned int);
+	return ((Fn)iface[16])(&h, mode);
+}
+
+/* 0x8120C380 */
+static __attribute__((noinline)) int svc03ResumeBgm(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 152;
+	typedef int (*Fn)(const MusicCoreHandle *);
+	return ((Fn)iface[17])(&h);
+}
+
+/* 0x8120C408 */
+static __attribute__((noinline)) int svc03SuspendBgm(IPMI::Session *session, const Svc0dHandleIn *in)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 153;
+	typedef int (*Fn)(const MusicCoreHandle *);
+	return ((Fn)iface[18])(&h);
+}
+
+/* 0x8120C490 */
+static __attribute__((noinline)) int svc03SetRejectList(IPMI::Session *session, const Svc0dHandleIn *in,
+							const Svc03RejectList *listIn)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	Svc03RejectList outList;
+	sce_paf_memset(&outList, 0, sizeof(outList));
+	outList.count = listIn->count;
+	for (unsigned int i = 0; i < listIn->count; ++i)
+		outList.trackIds[i] = listIn->trackIds[i];
+	if (listIn->mode > 2)
+		return (int)0x80100E00u;
+	outList.mode = listIn->mode;
+	h.handleId = 154;
+	typedef int (*Fn)(const MusicCoreHandle *, const Svc03RejectList *);
+	return ((Fn)iface[19])(&h, &outList);
+}
+
+/* 0x8120C582 */
+static __attribute__((noinline)) int svc03GetAudioType(IPMI::Session *session, const Svc0dHandleIn *in,
+						       int *outType)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 155;
+	unsigned int rawType = 0;
+	typedef int (*Fn)(const MusicCoreHandle *, unsigned int *);
+	ret = ((Fn)iface[20])(&h, &rawType);
+	if (ret != 0)
+		return ret;
+	return svc03MapAudioType(rawType, outType);
+}
+
+/* 0x8120C61C */
+static __attribute__((noinline)) int svc03OpenPlaylistEx(IPMI::Session *session, const Svc0dHandleIn *in,
+							 const Svc03PlaylistSpec *spec, unsigned short flags)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = (int)((1u << 16) | flags);
+	Svc03PlaylistSpec outSpec;
+	sce_paf_memset(&outSpec, 0, sizeof(outSpec));
+	sce_paf_strncpy(outSpec.query, spec->query, sizeof(outSpec.query));
+	outSpec.trackOffset = spec->trackOffset;
+	outSpec.trackLimit = spec->trackLimit;
+	outSpec.startIndex = spec->startIndex;
+	outSpec.sortOrder = spec->sortOrder;
+	if (spec->shuffleMode == 0)
+		outSpec.shuffleMode = 2;
+	else if (spec->shuffleMode == 1)
+		outSpec.shuffleMode = 0;
+	else if (spec->shuffleMode == 2)
+		outSpec.shuffleMode = 1;
+	else
+		return (int)0x80100E00u;
+	if (spec->playlistType == 0)
+		outSpec.playlistType = 18;
+	else if (spec->playlistType == 1)
+		outSpec.playlistType = 0;
+	else if (spec->playlistType == 2)
+		outSpec.playlistType = 2;
+	else
+		return (int)0x80100E00u;
+	if (spec->repeatMode == 0)
+		outSpec.repeatMode = 2;
+	else if (spec->repeatMode == 1)
+		outSpec.repeatMode = 0;
+	else if (spec->repeatMode == 2)
+		outSpec.repeatMode = 1;
+	else
+		return (int)0x80100E00u;
+	typedef int (*Fn)(const MusicCoreHandle *, const Svc03PlaylistSpec *);
+	return ((Fn)iface[2])(&h, &outSpec);
+}
+
+/* 0x8120C7A6 */
+static __attribute__((noinline)) int svc03OpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
+						    const char *uri, const void *authInfo,
+						    unsigned short flags)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = (int)((1u << 16) | flags);
+	char uriBuf[0x401];
+	unsigned char authBuf[0x10];
+	sce_paf_memset(uriBuf, 0, sizeof(uriBuf));
+	sce_paf_strncpy(uriBuf, uri, sizeof(uriBuf));
+	sce_paf_memset(authBuf, 0, sizeof(authBuf));
+	sce_paf_memcpy(authBuf, authInfo, sizeof(authBuf));
+	typedef int (*Fn)(const MusicCoreHandle *, const char *, const void *);
+	return ((Fn)iface[12])(&h, uriBuf, authBuf);
+}
+
+/* 0x8120C880 */
+static __attribute__((noinline)) int svc03GetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
+							Svc03EventErrOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 149;
+	Svc0dErrInfo info;
+	sce_paf_memset(&info, 0, sizeof(info));
+	typedef int (*Fn)(const MusicCoreHandle *, Svc0dErrInfo *);
+	ret = ((Fn)iface[25])(&h, &info);
+	if (ret != 0)
+		return ret;
+	if (info.detail == 117)
+		out->eventType = 3;
+	else if (info.detail == 119)
+		out->eventType = 24;
+	else
+		out->eventType = info.eventType;
+	ret = svc03MapEventError(info, out);
+	if (ret == 0)
+		out->rawEventType = info.eventType;
+	return ret;
+}
+
+/* 0x8120C954 */
+static __attribute__((noinline)) int svc03GetTrackInfo(IPMI::Session *session, const Svc0dHandleIn *in,
+						       Svc03TrackInfoOut *out)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
+	if (plugin == NULL)
+		return (int)0x80100E01u;
+	void *const *iface = (void *const *)plugin->GetInterface(1);
+	if (iface == NULL)
+		return (int)0x80100E01u;
+	MusicCoreHandle h;
+	sce_paf_memset(&h, 0, sizeof(h));
+	int ret = svc03InitHandle(in, &h);
+	if (ret != 0)
+		return ret;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	h.handleId = 139;
+	Svc03StatusIn st;
+	sce_paf_memset(&st, 0, sizeof(st));
+	typedef int (*GetStFn)(const MusicCoreHandle *, Svc03StatusIn *);
+	ret = ((GetStFn)iface[5])(&h, &st);
+	if (ret != 0)
+		return ret;
+	Svc03TrackMetaBuf meta;
+	sce_paf_memset(&meta, 0, sizeof(meta));
+	typedef int (*GetMetaFn)(const MusicCoreHandle *, Svc03TrackMetaBuf *);
+	ret = ((GetMetaFn)iface[21])(&h, &meta);
+	if (ret != 0)
+		return ret;
+	out->trackIndex = st.trackIndex;
+	out->trackCount = st.trackCount;
+	out->reservedInfo = st.reservedMeta[0];
+	sce_paf_memcpy(out->title, meta.title, sizeof(out->title));
+	sce_paf_memcpy(out->artist, meta.artist, sizeof(out->artist));
+	sce_paf_memcpy(out->album, meta.album, sizeof(out->album));
+	return 0;
+}
+
+/* 0x8120CB24 */
+static __attribute__((noinline)) int svc03DispatchSync(IPMI::Session *session, unsigned int cmd,
+						       const IPMI::DataInfo *inData, unsigned int inCount,
+						       IPMI::BufferInfo *outBuf, unsigned int outCount)
+{
+	(void)inCount;
+	switch (cmd) {
+	case 0x030000u:
+		return session->respondToSyncMethodRequest(
+			svc03Open(session, (const Svc0dHandleIn *)inData[0].pData), outBuf, outCount);
+	case 0x030001u:
+		return session->respondToSyncMethodRequest(
+			svc03Close(session, (const Svc0dHandleIn *)inData[0].pData), outBuf, outCount);
+	case 0x030002u:
+		return session->respondToSyncMethodRequest(
+			svc03OpenPlaylist(session, (const Svc0dHandleIn *)inData[0].pData,
+					  (const Svc03PlaylistSpec *)inData[1].pData),
+			outBuf, outCount);
+	case 0x030003u: {
+		int ret = svc03GetPlaylist(session, (const Svc0dHandleIn *)inData[0].pData,
+					   (Svc03PlaylistSpec *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x828u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x030004u:
+		return session->respondToSyncMethodRequest(
+			svc03OpenUri(session, (const Svc0dHandleIn *)inData[0].pData,
+				     (const char *)inData[1].pData, inData[2].pData),
+			outBuf, outCount);
+	case 0x030005u: {
+		int ret = svc03GetUri(session, (const Svc0dHandleIn *)inData[0].pData,
+				      (char *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x401u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x030006u: {
+		const Svc03ControlIn *ctrl = (const Svc03ControlIn *)inData[0].pData;
+		return session->respondToSyncMethodRequest(
+			svc03Control(session, (const Svc0dHandleIn *)inData[1].pData,
+				     ctrl->op, ctrl->arg),
+			outBuf, outCount);
+	}
+	case 0x030007u: {
+		int ret = svc03GetStatus(session, (const Svc0dHandleIn *)inData[0].pData,
+					 (Svc03StatusOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x70u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x030008u:
+		return session->respondToSyncMethodRequest(
+			svc03SetVolume(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030009u:
+		return session->respondToSyncMethodRequest(
+			svc03SetRepeat(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const unsigned int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03000Au:
+		return session->respondToSyncMethodRequest(
+			svc03SetShuffle(session, (const Svc0dHandleIn *)inData[1].pData,
+					*(const unsigned int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03000Bu:
+		return session->respondToSyncMethodRequest(
+			svc03SetParam3(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03000Cu:
+		return session->respondToSyncMethodRequest(
+			svc03SetParam4(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03000Du:
+		return session->respondToSyncMethodRequest(
+			svc03SetParam5(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03000Eu: {
+		const Svc0dEqualizerIn *eq = (const Svc0dEqualizerIn *)inData[0].pData;
+		return session->respondToSyncMethodRequest(
+			svc03SetEqualizer(session, (const Svc0dHandleIn *)inData[1].pData,
+					  eq->a, eq->b, eq->c),
+			outBuf, outCount);
+	}
+	case 0x03000Fu:
+		return session->respondToSyncMethodRequest(
+			svc03SetAudioMute(session, (const Svc0dHandleIn *)inData[1].pData,
+					  *(const unsigned int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030010u:
+		return session->respondToSyncMethodRequest(
+			svc03SetEqMode(session, (const Svc0dHandleIn *)inData[1].pData,
+				       *(const int *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030011u: {
+		int ret = svc03GetLastError(session, (const Svc0dHandleIn *)inData[0].pData,
+					    (Svc0dErrOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 8u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x030012u:
+		return session->respondToSyncMethodRequest(
+			svc03ResetBlacklist(session, (const Svc0dHandleIn *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030013u:
+		return session->respondToSyncMethodRequest(
+			svc03SetBgmMode(session, (const Svc0dHandleIn *)inData[1].pData,
+					*(const unsigned char *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030014u:
+		return session->respondToSyncMethodRequest(
+			svc03ResumeBgm(session, (const Svc0dHandleIn *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030015u:
+		return session->respondToSyncMethodRequest(
+			svc03SuspendBgm(session, (const Svc0dHandleIn *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030016u:
+		return session->respondToSyncMethodRequest(
+			svc03SetRejectList(session, (const Svc0dHandleIn *)inData[0].pData,
+					   (const Svc03RejectList *)inData[1].pData),
+			outBuf, outCount);
+	case 0x030017u: {
+		int ret = svc03GetAudioType(session, (const Svc0dHandleIn *)inData[0].pData,
+					    (int *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 4u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x030018u:
+		return session->respondToSyncMethodRequest(
+			svc03OpenPlaylistEx(session, (const Svc0dHandleIn *)inData[1].pData,
+					    (const Svc03PlaylistSpec *)inData[2].pData,
+					    *(const unsigned short *)inData[0].pData),
+			outBuf, outCount);
+	case 0x030019u:
+		return session->respondToSyncMethodRequest(
+			svc03OpenUriEx(session, (const Svc0dHandleIn *)inData[1].pData,
+				       (const char *)inData[2].pData, inData[3].pData,
+				       *(const unsigned short *)inData[0].pData),
+			outBuf, outCount);
+	case 0x03001Au: {
+		int ret = svc03GetEventError(session, (const Svc0dHandleIn *)inData[0].pData,
+					     (Svc03EventErrOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 12u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	case 0x03001Bu: {
+		int ret = svc03GetTrackInfo(session, (const Svc0dHandleIn *)inData[0].pData,
+					    (Svc03TrackInfoOut *)outBuf[0].pBuffer);
+		outBuf[0].outSize = 0x1810u;
+		return session->respondToSyncMethodRequest(ret, outBuf, outCount);
+	}
+	default:
+		return (int)0x800205C1u;
+	}
 }
 
 int shellSvcDisp_03_Sync(IPMI::Session *session, unsigned int cmd,
 			 const IPMI::DataInfo *inData, unsigned int inCount,
 			 IPMI::BufferInfo *outBuf, unsigned int outCount)
 {
-	(void)session;
-	(void)cmd;
-	(void)inData;
-	(void)inCount;
-	(void)outBuf;
-	(void)outCount;
-	return 0;
+	return svc03DispatchSync(session, cmd, inData, inCount, outBuf, outCount);
 }
 
 int shellSvcDisp_03_Async(IPMI::Session *session, unsigned int cmd, unsigned int id,
@@ -4287,22 +6377,30 @@ int shellSvcDisp_03_Async(IPMI::Session *session, unsigned int cmd, unsigned int
 
 void shellSvcDisp_03_Disconn(IPMI::Session *session)
 {
-	(void)session;
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
 		return;
 	void *const *iface = (void *const *)plugin->GetInterface(1);
 	if (iface == NULL)
 		return;
-	typedef int (*GetInfoFn)(const MusicCoreHandle *, unsigned char *);
+	struct Svc03SlotInfo {
+		int reserved[2];
+		int appId;
+		unsigned char pad[0x24];
+	};
+	typedef int (*GetInfoFn)(const MusicCoreHandle *, Svc03SlotInfo *);
 	typedef int (*CloseFn)(const MusicCoreHandle *);
 	MusicCoreHandle h;
 	sce_paf_memset(&h, 0, sizeof(h));
 	h.handleId = 0xFF;
-	unsigned char infoBuf[0x30];
-	sce_paf_memset(infoBuf, 0, sizeof(infoBuf));
+	h.channel = 0;
+	h.flags = 0;
+	h.pid = session->getProcessId();
+	h.appId = session->getAppId();
+	Svc03SlotInfo infoBuf;
+	sce_paf_memset(&infoBuf, 0, sizeof(infoBuf));
 	GetInfoFn getInfo = (GetInfoFn)iface[22];
 	CloseFn closeFn = (CloseFn)iface[24];
-	if (getInfo != NULL && getInfo(&h, infoBuf) == 0 && closeFn != NULL)
+	if (getInfo(&h, &infoBuf) == 0 && h.appId == infoBuf.appId)
 		closeFn(&h);
 }
