@@ -341,7 +341,8 @@ int npWsCreateConnection(const NpWebSocketCreateParam *param, NpWebSocketConnect
 	} while (0);
 
 	if (netImpl != NULL) {
-		netImpl->Term();
+		if (netImpl->IsInitialized())
+			netImpl->Term();
 		delete netImpl;
 	}
 	if (conn->tempBuf != NULL) {

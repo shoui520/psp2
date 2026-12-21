@@ -2607,7 +2607,8 @@ __attribute__((noinline)) int MusicCoreEngine::HasSystemStateChanged(const Music
 /* 0x811D66B0 */
 __attribute__((noinline)) void MusicCoreEngine::NotifySystemState(uint8_t force)
 {
-	MusicCoreSystemStateReport report = {};
+	MusicCoreSystemStateReport report;
+	sce_paf_memset(&report, 0, sizeof(report));
 	report.activeSlotId = m_curSlot == NULL ? 0xFFu : m_curSlot->m_slotId;
 	report.activePlayerType = m_curSlot == NULL ? 0x0F : m_curSlot->m_type;
 	report.bgmSlotId = 0xFFu;

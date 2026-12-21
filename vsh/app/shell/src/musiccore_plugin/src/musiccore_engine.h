@@ -43,6 +43,8 @@ struct MusicCoreSystemStateReport {
 	MusicCoreSlotPriorityInfo exclusive;
 	MusicCoreSlotPriorityInfo app;
 	MusicCoreSlotPriorityInfo bgm;
+
+	__attribute__((noinline)) MusicCoreSystemStateReport();
 };
 
 struct MusicCoreIdleTracker {

@@ -593,6 +593,34 @@ int MusicCoreAppPlayer::HandleSessionNotify4(const MusicCorePlayerCmd *cmd, uint
 	return MusicCorePlayerBase::HandleSessionNotify4(cmd, ioFlags);
 }
 
+static inline void initDefaultSlotPriority(MusicCoreSlotPriorityInfo *info)
+{
+	info->slotId = -1;
+	info->slotType = -1;
+	info->hasCustomLimit = 0;
+	info->hasMedia = 0;
+	info->audioPaused = 0;
+	info->active = 0;
+	info->hasActiveSession = 0;
+	info->sessionMode = 1;
+	info->enabledB = 1;
+	info->enabledA = 1;
+	info->valid = 1;
+	info->priority = -1;
+	info->maxCap = -1;
+}
+
+/* 0x81425DA8 */
+MusicCoreSystemStateReport::MusicCoreSystemStateReport()
+{
+	initDefaultSlotPriority(&bgm);
+	initDefaultSlotPriority(&app);
+	initDefaultSlotPriority(&exclusive);
+}
+
+/* 0x811D201E */
+static MusicCoreSystemStateReport s_defaultSystemState;
+
 /* 0x811F5B1E */
 int MusicCoreAppPlayer::HandleSessionNotify6(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags)
 {
