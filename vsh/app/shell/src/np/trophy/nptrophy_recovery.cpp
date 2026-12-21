@@ -419,7 +419,7 @@ int TrophyRecovery::PerformRecovery(TrophyHandle *handle)
 	if (ret < 0)
 		return ret;
 
-	ret = m_session->m_indexStorage->RemoveIndexFile();
+	ret = npTrophyRemoveUr0SceTropDir(m_session->m_userId);
 	if (ret < 0)
 		return ret;
 
@@ -989,28 +989,42 @@ int TrophyStorageArbiter::UnregisterMountSlot(void *slot)
 	return 0;
 }
 
-int TrophyStorageArbiter::ReleaseMountSlot(void *slotPtr)
+/* 0x8140BD3C (ICF) */
+TrophyMountRef::TrophyMountRef() : ptr(NULL), refCount(0)
 {
-	TrophyMountSlot *slot = static_cast<TrophyMountSlot *>(slotPtr);
-	if (slot->arbiter == NULL)
+}
+
+/* 0x814098DC (ICF) */
+TrophyMountRef::~TrophyMountRef()
+{
+}
+
+/* 0x812CDB8C */
+__attribute__((noinline)) bool TrophyMountRef::IsHeld() const
+{
+	return ptr != NULL;
+}
+
+/* 0x812CE20E */
+int TrophyMountSlot::Release()
+{
+	if (arbiter == NULL)
 		return -2141907291; /* 0x805516A5 */
 
-	if (slot->mountPtr != NULL)
-		slot->arbiter->ReleaseMount(slot, &slot->mountPtr, true);
-	if (slot->dataMountPtr != NULL)
-		slot->arbiter->ReleaseMount(slot, &slot->dataMountPtr, true);
-	if (slot->backupMountPtr != NULL)
-		slot->arbiter->ReleaseMount(slot, &slot->backupMountPtr, true);
+	if (userRoot.IsHeld())
+		arbiter->ReleaseMount(this, &userRoot.ptr, true);
+	if (titleData.IsHeld())
+		arbiter->ReleaseMount(this, &titleData.ptr, true);
+	if (titleBackup.IsHeld())
+		arbiter->ReleaseMount(this, &titleBackup.ptr, true);
 
-	int ret = slot->arbiter->UnregisterMountSlot(slot);
+	int ret = arbiter->UnregisterMountSlot(this);
 	if (ret < 0)
 		return ret;
 
-	if (slot->ownerHandle != NULL) {
-		slot->ownerHandle->ReleaseRef();
-		slot->ownerHandle = NULL;
-	}
-	slot->arbiter = NULL;
+	ownerHandle->ReleaseRef();
+	ownerHandle = NULL;
+	arbiter = NULL;
 	return 0;
 }
 
@@ -1032,8 +1046,8 @@ int TrophyUserSession::Close()
 		delete m_indexStorage;
 		m_indexStorage = NULL;
 	}
-	m_mountSlot->arbiter->ReleaseMountSlot(m_mountSlot);
-	delete reinterpret_cast<TrophyHeapObject *>(m_mountSlot);
+	m_mountSlot->Release();
+	delete m_mountSlot;
 	m_userId = 0;
 	m_mountSlot = NULL;
 	return 0;
@@ -1281,6 +1295,11 @@ int TrophyContext::SetConfHandle(TrophyConfHandle **ioHandle)
 	m_confHandle = *ioHandle;
 	*ioHandle = NULL;
 	return 0;
+}
+
+__attribute__((noinline)) bool TrophyContextEntry::IsSystemContext() const
+{
+	return m_titleIdMode == 1;
 }
 
 bool TrophyContextEntry::IsGameContext() const
@@ -1798,6 +1817,11 @@ public:
 
 	int OpenSfmStream(TrophyHandle *handle, int lang, bool fallbackDefault,
 			  TrophyTrpEntryStream *outStream, int *outUsedLang);
+	int OpenTitleIconStream(TrophyHandle *handle, int lang, bool fallbackDefault,
+				TrophyInputStream **outStream);
+	int OpenGroupIconStream(TrophyHandle *handle, int groupId, int lang, bool fallbackDefault,
+				TrophyInputStream **outStream);
+	int OpenTrophyIconStream(TrophyHandle *handle, int trophyId, TrophyInputStream **outStream);
 	int ReadConfHandle(TrophyHandle *handle, int lang, uint64_t options,
 			   TrophyConfHandle **outHandle);
 	inline __attribute__((always_inline)) int ExtractTitleText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
@@ -2883,6 +2907,63 @@ int TrophyStreamEntry::OpenTrophyIconStream(TrophyHandle *handle, TrophyTitleSto
 	return 0;
 }
 
+__attribute__((noinline)) int TrophyTrpConfSource::OpenTitleIconStream(
+	TrophyHandle *handle, int lang, bool fallbackDefault, TrophyInputStream **outStream)
+{
+	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
+	if (holder == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	int ret = openTrpTitleIconEntry(&m_trpFile, handle, lang, fallbackDefault,
+					&holder->m_stream, NULL);
+	if (ret < 0) {
+		delete holder;
+		*outStream = NULL;
+		if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
+			return NP_TROPHY_ERR_ICON_NOT_FOUND;
+		return ret;
+	}
+	*outStream = static_cast<TrophyInputStream *>(holder);
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyTrpConfSource::OpenGroupIconStream(
+	TrophyHandle *handle, int groupId, int lang, bool fallbackDefault,
+	TrophyInputStream **outStream)
+{
+	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
+	if (holder == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	int ret = openTrpGroupIconEntry(&m_trpFile, handle, groupId, lang, fallbackDefault,
+					&holder->m_stream, NULL);
+	if (ret < 0) {
+		delete holder;
+		*outStream = NULL;
+		if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
+			return NP_TROPHY_ERR_ICON_NOT_FOUND;
+		return ret;
+	}
+	*outStream = static_cast<TrophyInputStream *>(holder);
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyTrpConfSource::OpenTrophyIconStream(
+	TrophyHandle *handle, int trophyId, TrophyInputStream **outStream)
+{
+	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
+	if (holder == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	int ret = openTrpTrophyIconEntry(&m_trpFile, handle, trophyId, &holder->m_stream);
+	if (ret < 0) {
+		delete holder;
+		*outStream = NULL;
+		if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
+			return NP_TROPHY_ERR_ICON_NOT_FOUND;
+		return ret;
+	}
+	*outStream = static_cast<TrophyInputStream *>(holder);
+	return 0;
+}
+
 int TrophyStreamEntry::OpenTrpTitleIconStream(TrophyHandle *handle, void *trpSourcePtr, int lang,
 					      uint64_t *outSize)
 {
@@ -2890,22 +2971,17 @@ int TrophyStreamEntry::OpenTrpTitleIconStream(TrophyHandle *handle, void *trpSou
 		return -2141907279; /* 0x805516B1 */
 
 	TrophyTrpConfSource *trpSource = static_cast<TrophyTrpConfSource *>(trpSourcePtr);
-	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
-	if (holder == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-
-	int ret = openTrpTitleIconEntry(&trpSource->m_trpFile, handle, lang, true,
-					&holder->m_stream, NULL);
-	if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
-		ret = NP_TROPHY_ERR_ICON_NOT_FOUND;
-	else if (ret >= 0 && outSize != NULL)
-		ret = holder->GetSize(outSize);
+	TrophyInputStream *stream = NULL;
+	int ret = trpSource->OpenTitleIconStream(handle, lang, true, &stream);
+	if (ret >= 0 && outSize != NULL)
+		ret = static_cast<TrophyTrpSourceAssetStream *>(stream)->GetSize(outSize);
 	if (ret < 0) {
-		delete holder;
+		if (stream != NULL)
+			delete static_cast<TrophyTrpSourceAssetStream *>(stream);
 		return ret;
 	}
-	m_owner = static_cast<TrophyInputStream *>(holder);
-	m_reader = static_cast<TrophyInputStream *>(holder);
+	m_owner = stream;
+	m_reader = stream;
 	return 0;
 }
 
@@ -2916,22 +2992,17 @@ int TrophyStreamEntry::OpenTrpGroupIconStream(TrophyHandle *handle, void *trpSou
 		return -2141907279; /* 0x805516B1 */
 
 	TrophyTrpConfSource *trpSource = static_cast<TrophyTrpConfSource *>(trpSourcePtr);
-	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
-	if (holder == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-
-	int ret = openTrpGroupIconEntry(&trpSource->m_trpFile, handle, groupId, lang, true,
-					&holder->m_stream, NULL);
-	if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
-		ret = NP_TROPHY_ERR_ICON_NOT_FOUND;
-	else if (ret >= 0 && outSize != NULL)
-		ret = holder->GetSize(outSize);
+	TrophyInputStream *stream = NULL;
+	int ret = trpSource->OpenGroupIconStream(handle, groupId, lang, true, &stream);
+	if (ret >= 0 && outSize != NULL)
+		ret = static_cast<TrophyTrpSourceAssetStream *>(stream)->GetSize(outSize);
 	if (ret < 0) {
-		delete holder;
+		if (stream != NULL)
+			delete static_cast<TrophyTrpSourceAssetStream *>(stream);
 		return ret;
 	}
-	m_owner = static_cast<TrophyInputStream *>(holder);
-	m_reader = static_cast<TrophyInputStream *>(holder);
+	m_owner = stream;
+	m_reader = stream;
 	return 0;
 }
 
@@ -2942,22 +3013,17 @@ int TrophyStreamEntry::OpenTrpTrophyIconStream(TrophyHandle *handle, void *trpSo
 		return -2141907279; /* 0x805516B1 */
 
 	TrophyTrpConfSource *trpSource = static_cast<TrophyTrpConfSource *>(trpSourcePtr);
-	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
-	if (holder == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-
-	int ret = openTrpTrophyIconEntry(&trpSource->m_trpFile, handle, trophyId,
-					 &holder->m_stream);
-	if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
-		ret = NP_TROPHY_ERR_ICON_NOT_FOUND;
-	else if (ret >= 0 && outSize != NULL)
-		ret = holder->GetSize(outSize);
+	TrophyInputStream *stream = NULL;
+	int ret = trpSource->OpenTrophyIconStream(handle, trophyId, &stream);
+	if (ret >= 0 && outSize != NULL)
+		ret = static_cast<TrophyTrpSourceAssetStream *>(stream)->GetSize(outSize);
 	if (ret < 0) {
-		delete holder;
+		if (stream != NULL)
+			delete static_cast<TrophyTrpSourceAssetStream *>(stream);
 		return ret;
 	}
-	m_owner = static_cast<TrophyInputStream *>(holder);
-	m_reader = static_cast<TrophyInputStream *>(holder);
+	m_owner = stream;
+	m_reader = stream;
 	return 0;
 }
 
@@ -3273,9 +3339,28 @@ TrophyUserSession::~TrophyUserSession()
 		m_indexStorage = NULL;
 	}
 	if (m_mountSlot != NULL) {
-		npTrophyHeapFree(m_mountSlot);
+		delete m_mountSlot;
 		m_mountSlot = NULL;
 	}
+}
+
+/* 0x812CE1D8 */
+__attribute__((noinline)) TrophyMountSlot::TrophyMountSlot()
+	: arbiter(NULL), lockFlags(0), ownerHandle(NULL)
+{
+}
+
+/* 0x812CE28E */
+__attribute__((noinline)) TrophyMountSlot::~TrophyMountSlot()
+{
+	if (arbiter != NULL)
+		Release();
+}
+
+/* 0x81135260 (ICF) */
+__attribute__((noinline)) bool TrophyMountSlot::IsAcquired() const
+{
+	return arbiter != NULL;
 }
 
 __attribute__((noinline)) bool TrophyMountSlot::IsExclusive() const
@@ -3315,13 +3400,11 @@ int TrophyUserSession::Open(TrophyHandle *handle, void *owner, int userId, uint3
 
 	int ret = npTrophyGetOpenPsId(&m_openPsId);
 	if (ret >= 0) {
-		TrophyMountSlot *slot = static_cast<TrophyMountSlot *>(
-			npTrophyHeapAlloc(sizeof(TrophyMountSlot)));
+		TrophyMountSlot *slot = new TrophyMountSlot();
 		m_mountSlot = slot;
 		if (slot == NULL) {
 			ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
 		} else {
-			sceClibMemset(slot, 0, sizeof(*slot));
 			ret = slot->Acquire(handle, flags);
 			if (ret >= 0) {
 				m_userId = userId;
@@ -3354,7 +3437,9 @@ int TrophyUserSession::Open(TrophyHandle *handle, void *owner, int userId, uint3
 		m_indexStorage = NULL;
 	}
 	if (m_mountSlot != NULL) {
-		npTrophyHeapFree(m_mountSlot);
+		if (m_mountSlot->IsAcquired())
+			m_mountSlot->Release();
+		delete m_mountSlot;
 		m_mountSlot = NULL;
 	}
 	m_userId = 0;
@@ -4512,7 +4597,7 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 	if (!npTrophyIsSnsFeedEnabled())
 		return 0;
 
-	TrophyConfHandle *confHandle = NULL;
+	TrophyConfData *confData = NULL;
 	int ret = 0;
 	if (m_titleRecord->IsBroken()) {
 		ret = -2141907436; /* 0x80551614 */
@@ -4521,11 +4606,11 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 	} else {
 		ret = m_session->EnsureReady(handle, 2u);
 		if (ret >= 0)
-			ret = m_confStorage->ReadConfHandle(handle, &confHandle);
+			ret = m_confStorage->ReadConfData(handle, 0u, &confData);
 	}
 	if (ret < 0) {
-		if (confHandle != NULL)
-			delete confHandle;
+		if (confData != NULL)
+			delete confData;
 		return ret;
 	}
 
@@ -4544,7 +4629,7 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 		} else {
 			sceClibMemset(itemsBuf, 0, sizeof(TrophySnsFeedItem) * 10u);
 			TrophyConfTitleDetails titleDetails;
-			ret = confHandle->GetConfData()->ExtractTitleDetails(&titleDetails);
+			ret = confData->ExtractTitleDetails(&titleDetails);
 			if (ret >= 0) {
 				int sysLang = 0;
 				ret = npTrophyGetSystemLanguage(&sysLang);
@@ -4571,10 +4656,9 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 								&itemsBuf[batchCount];
 							sceClibMemset(d, 0, sizeof(*d));
 							sceClibMemset(it, 0, sizeof(*it));
-							ret = confHandle->GetConfData()
-								      ->ExtractTrophyDetails(
-									      static_cast<uint32_t>(i),
-									      d);
+							ret = confData->ExtractTrophyDetails(
+								static_cast<uint32_t>(i),
+								d);
 							if (ret < 0)
 								break;
 							if (d->hidden != 0) {
@@ -4616,8 +4700,8 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 		npTrophyHeapFree(detailsBuf);
 	if (itemsBuf != NULL)
 		npTrophyHeapFree(itemsBuf);
-	if (confHandle != NULL)
-		delete confHandle;
+	if (confData != NULL)
+		delete confData;
 	return ret;
 }
 
@@ -4654,7 +4738,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 							if (ret >= 0)
 								ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
 							if (ret >= 0) {
-								ret = session->ExecuteSyncRpc(
+								ret = session->ExecuteWithFilter(
 									handle,
 									reinterpret_cast<TrophyNetClient *>(
 										m_session->m_sessionState),
@@ -4728,7 +4812,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle,
 								if (ret >= 0)
 									ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
 								if (ret >= 0)
-									ret = session->ExecuteSyncRpc(handle, netClient, &userNpId);
+									ret = session->ExecuteWithFilter(handle, netClient, &userNpId);
 								if (ret < 0) {
 									delete session;
 									session = NULL;
@@ -4776,7 +4860,7 @@ int TrophyTitleStorage::BuildDownloadSyncSession(TrophyHandle *handle,
 				if (ret >= 0)
 					ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
 				if (ret >= 0) {
-					ret = session->ExecuteSyncRpc(
+					ret = session->ExecuteWithFilter(
 						handle,
 						reinterpret_cast<TrophyNetClient *>(
 							m_session->m_sessionState),
@@ -4926,7 +5010,7 @@ int TrophyTitleStorage::BuildUploadSyncSession(TrophyHandle *handle,
 				if (ret >= 0)
 					ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
 				if (ret >= 0) {
-					ret = session->ExecuteSyncRpc(
+					ret = session->ExecuteWithFilter(
 						handle,
 						reinterpret_cast<TrophyNetClient *>(
 							m_session->m_sessionState),
@@ -4935,7 +5019,7 @@ int TrophyTitleStorage::BuildUploadSyncSession(TrophyHandle *handle,
 				if (ret >= 0) {
 					ret = TrophyTicketClient::FetchNpId(handle, &npId);
 					if (ret >= 0) {
-						ret = session->ExecuteSyncRpc(
+						ret = session->ExecuteWithFilter(
 							handle,
 							reinterpret_cast<TrophyNetClient *>(
 								m_session->m_sessionState),

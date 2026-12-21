@@ -348,6 +348,7 @@ public:
 	int Init(int mode, int pid, const TrophyCommId *commId, const void *commSig,
 		 uint64_t options);
 	bool IsGameContext() const;
+	bool IsSystemContext() const;
 	bool IsReady() const;
 	int MarkRegistered();
 	int SetGradeMasks(const NpTrophyFlagArray *masks);
@@ -584,7 +585,6 @@ public:
 				    TrophyRefCountedMount **mountSlot);
 	int ReleaseMount(void *owner, TrophyRefCountedMount **mountSlot, bool forceUnmount);
 	int UnregisterMountSlot(void *slot);
-	int ReleaseMountSlot(void *slot);
 
 	TrophyLwMutex m_mutex;				/* +0x08 (0x20) */
 	unsigned char m_state[0x40];			/* +0x28 (0x40) */

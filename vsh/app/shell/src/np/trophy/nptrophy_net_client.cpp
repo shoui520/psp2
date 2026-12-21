@@ -284,7 +284,7 @@ static int parseServerTrophyGrade(const char *str, int *outGrade)
 	}
 }
 
-static inline __attribute__((always_inline)) int parseSinglePlatformName(const char *str, int *outPlatform)
+static __attribute__((noinline)) int parseSinglePlatformName(const char *str, int *outPlatform)
 {
 	if (str == NULL) {
 		*outPlatform = -1;
@@ -1809,7 +1809,7 @@ int TrophyXmlDateAccumulator::AppendText(const char *chars, SceSize length)
 }
 
 /* 0x812E4DDE */
-int TrophyXmlDateAccumulator::Append(const char *chars, SceSize length)
+__attribute__((noinline)) int TrophyXmlDateAccumulator::Append(const char *chars, SceSize length)
 {
 	int ret = AppendText(chars, length);
 	return (ret >= 0) ? 0 : ret;
@@ -2764,9 +2764,9 @@ TrophySyncResultPayload::TrophySyncResultPayload()
 TrophySyncResultPayload::~TrophySyncResultPayload()
 {
 	if (m_unlocks != NULL)
-		TrophyHeapObject::operator delete(m_unlocks);
+		npTrophyHeapFree(m_unlocks);
 	if (m_rarities != NULL)
-		TrophyHeapObject::operator delete(m_rarities);
+		npTrophyHeapFree(m_rarities);
 }
 
 /* 0x812E4636 */

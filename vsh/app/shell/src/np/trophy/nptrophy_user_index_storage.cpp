@@ -25,7 +25,7 @@ TrophyDataDirGuard::~TrophyDataDirGuard()
 
 int TrophyDataDirGuard::AcquireUserRoot(TrophyMountSlot *slot, int userId)
 {
-	TrophyRefCountedMount **mountSlot = &slot->mountPtr;
+	TrophyRefCountedMount **mountSlot = &slot->userRoot.ptr;
 	int ret = slot->arbiter->AcquireSystemMount(slot, userId, mountSlot);
 	if (ret < 0)
 		return ret;
@@ -37,7 +37,7 @@ int TrophyDataDirGuard::AcquireUserRoot(TrophyMountSlot *slot, int userId)
 int TrophyDataDirGuard::AcquireTitleData(TrophyMountSlot *slot, int userId,
 					 const TrophyCommId *commId)
 {
-	TrophyRefCountedMount **mountSlot = &slot->dataMountPtr;
+	TrophyRefCountedMount **mountSlot = &slot->titleData.ptr;
 	int ret = slot->arbiter->AcquireTitleDataMount(slot, userId, commId, mountSlot);
 	if (ret < 0)
 		return ret;
@@ -49,7 +49,7 @@ int TrophyDataDirGuard::AcquireTitleData(TrophyMountSlot *slot, int userId,
 int TrophyDataDirGuard::AcquireTitleBackup(TrophyMountSlot *slot, int userId,
 					   const TrophyCommId *commId)
 {
-	TrophyRefCountedMount **mountSlot = &slot->backupMountPtr;
+	TrophyRefCountedMount **mountSlot = &slot->titleBackup.ptr;
 	int ret = slot->arbiter->AcquireTitleBackupMount(slot, userId, commId, mountSlot);
 	if (ret < 0)
 		return ret;

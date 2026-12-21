@@ -658,7 +658,7 @@ int npTrophyCoreGetTitleFileStatus(SceUID pid, IPMI::Session *session, int handl
 						ret = cli->AcquireStorageSlot(&ts, commId);
 						if (ret >= 0) {
 							mtx->Unlock();
-							if (ce->m_titleIdMode != 1) {
+							if (!ce->IsSystemContext()) {
 								ret = NP_TROPHY_ERR_INVALID_CONTEXT;
 							} else {
 								TrophyHandleEntry *he =
@@ -727,7 +727,7 @@ int npTrophyCoreGetTitleSyncStatus(SceUID pid, IPMI::Session *session, int handl
 						ret = cli->AcquireStorageSlot(&ts, commId);
 						if (ret >= 0) {
 							mtx->Unlock();
-							if (ce->m_titleIdMode != 1) {
+							if (!ce->IsSystemContext()) {
 								ret = NP_TROPHY_ERR_INVALID_CONTEXT;
 							} else {
 								TrophyHandleEntry *he =
@@ -790,7 +790,7 @@ int npTrophyCoreRemoveTitle(SceUID pid, IPMI::Session *session, int handleId,
 						ret = cli->AcquireStorageSlot(&ts, commId);
 						if (ret >= 0) {
 							mtx->Unlock();
-							if (ce->m_titleIdMode != 1) {
+							if (!ce->IsSystemContext()) {
 								ret = NP_TROPHY_ERR_INVALID_CONTEXT;
 							} else {
 								TrophyHandleEntry *he =
@@ -912,7 +912,7 @@ int npTrophyCoreGetUnlockedFlagArray(SceUID pid, IPMI::Session *session, int han
 						ret = cli->AcquireStorageSlot(&ts, &ctx->m_commId);
 						if (ret >= 0) {
 							mtx->Unlock();
-							if (ce->m_titleIdMode == 1 || ctx->m_commSignature == NULL) {
+							if (ce->IsSystemContext() || ctx->m_commSignature == NULL) {
 								ret = NP_TROPHY_ERR_INVALID_CONTEXT;
 							} else if (ce->m_isRegistered == 0 || ce->m_isInitialized == 0) {
 								ret = -2141907438; /* 0x80551612 */
@@ -1569,7 +1569,7 @@ int npTrophyCoreOpenTitleIconStream(SceUID pid, IPMI::Session *session, int hand
 						else
 							ret = cli->AcquireTrpSlot(&ts, &ce->m_contextObj->m_commId);
 					} else {
-						if (ce->m_titleIdMode == 1 ||
+						if (ce->IsSystemContext() ||
 						    ce->m_contextObj->m_commSignature == NULL)
 							ret = -2141907447; /* 0x80551609 */
 						else
@@ -1669,7 +1669,7 @@ int npTrophyCoreOpenGroupIconStream(SceUID pid, IPMI::Session *session, int hand
 								ret = -2141907438; /* 0x80551612 */
 							else
 								ret = cli->AcquireTrpSlot(&ts, &ce->m_contextObj->m_commId);
-						} else if (ce->m_titleIdMode == 1 ||
+						} else if (ce->IsSystemContext() ||
 							   ce->m_contextObj->m_commSignature == NULL) {
 							ret = -2141907447; /* 0x80551609 */
 						}
@@ -1783,7 +1783,7 @@ int npTrophyCoreOpenTrophyIconStream(SceUID pid, IPMI::Session *session, int han
 								ret = -2141907438; /* 0x80551612 */
 							else
 								ret = cli->AcquireTrpSlot(&ts, &ce->m_contextObj->m_commId);
-						} else if (ce->m_titleIdMode == 1 ||
+						} else if (ce->IsSystemContext() ||
 							   ce->m_contextObj->m_commSignature == NULL) {
 							ret = -2141907447; /* 0x80551609 */
 						}

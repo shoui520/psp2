@@ -377,19 +377,30 @@ public:
 				  TrophyConfHandle **outLocalizedConf) = 0;
 };
 
-/* Slot registered with TrophyStorageArbiter (layout confirmed from 0x812CE3D0..0x812CE43D) */
-struct TrophyMountSlot {
-	uint32_t vtableOrFlags;			/* +0x00 */
+/* Mount pointer + nested-acquire count held by a TrophyMountSlot
+ * (ctor ICF 0x8140BD3C, dtor ICF 0x814098DC, IsHeld 0x812CDB8C) */
+struct TrophyMountRef {
+	TrophyRefCountedMount *ptr;		/* +0x00 */
+	uint32_t refCount;			/* +0x04 */
+
+	TrophyMountRef();
+	~TrophyMountRef();
+	bool IsHeld() const;
+};
+
+/* Slot registered with TrophyStorageArbiter (vtable 0x8153AD08, layout confirmed from 0x812CE1D8..0x812CE43D) */
+struct TrophyMountSlot : public TrophyHeapObject {
 	TrophyStorageArbiter *arbiter;		/* +0x04 */
 	uint32_t lockFlags;			/* +0x08 */
 	TrophyHandle *ownerHandle;		/* +0x0C */
-	TrophyRefCountedMount *mountPtr;		/* +0x10 */
-	uint32_t mountRefCount;			/* +0x14 */
-	TrophyRefCountedMount *dataMountPtr;	/* +0x18 */
-	uint32_t dataMountRefCount;		/* +0x1C */
-	TrophyRefCountedMount *backupMountPtr;	/* +0x20 */
-	uint32_t backupMountRefCount;		/* +0x24 */
+	TrophyMountRef userRoot;		/* +0x10 */
+	TrophyMountRef titleData;		/* +0x18 */
+	TrophyMountRef titleBackup;		/* +0x20 */
 
+	TrophyMountSlot();
+	virtual ~TrophyMountSlot();
+	int Release();
+	bool IsAcquired() const;
 	int CheckOwner(TrophyHandle *handle) const;
 	int Acquire(TrophyHandle *handle, uint32_t flags);
 	bool IsExclusive() const;

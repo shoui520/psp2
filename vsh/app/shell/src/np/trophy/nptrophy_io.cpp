@@ -375,6 +375,18 @@ int npTrophyFormatCommDirName(char *outName, const TrophyCommId *commId, const c
 	return 0;
 }
 
+__attribute__((noinline)) int npTrophyFormatCommDirNamePlain(char *outName,
+							     const TrophyCommId *commId)
+{
+	sceClibMemset(outName, 0, 32);
+	int err = commId->FormatToString(outName, 32);
+	if (err < 0)
+		return err;
+	if (npTrophyStrlcat(outName, "", 32) >= 32)
+		return NP_TROPHY_ERR_INSUFFICIENT_BUFFER;
+	return 0;
+}
+
 bool npTrophyIsSceTropDirName(const char *name)
 {
 	return sceClibStrncmp(name, "sce_trop", 9) == 0;

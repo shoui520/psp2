@@ -79,10 +79,7 @@ struct TrophyAssetDesc {
 };
 
 int npTrophyFormatCommDirName(char *outName, const TrophyCommId *commId, const char *suffix);
-static inline int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId)
-{
-	return npTrophyFormatCommDirName(outName, commId, "");
-}
+int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId);
 bool npTrophyIsSceTropDirName(const char *name);
 bool npTrophyParseCommDirName(const char *name, TrophyCommId *outCommId);
 bool npTrophyIsSfmFilename(const char *filename, int *outLang);
