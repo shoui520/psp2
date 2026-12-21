@@ -27,9 +27,11 @@ int pictureWorkHeapSet(HeapAllocator *heap)
 {
 	if (s_pictureWorkHeap != NULL)
 		return PIC_CREATOR_ERROR_INVALID_STATE;
-	if (heap == NULL)
-		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 	s_pictureWorkHeap = heap;
+	if (heap == NULL) {
+		s_pictureWorkHeap = NULL;
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	}
 	return 0;
 }
 

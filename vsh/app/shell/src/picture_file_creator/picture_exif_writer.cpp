@@ -114,7 +114,9 @@ bool PictureByteWriter::Attach(void *buffer, uint32_t capacity)
 	if (m_base != NULL)
 		return false;
 	if (buffer == NULL || capacity == 0) {
-		Reset();
+		m_base = NULL;
+		m_capacity = 0;
+		m_cursor = 0;
 		return false;
 	}
 	m_base = static_cast<uint8_t *>(buffer);
@@ -232,6 +234,10 @@ static const ExifTagTypeLayout kExifTypeTable[11] = {
 	ExifTagTypeLayout(4, 4), ExifTagTypeLayout(8, 4)
 };
 
+inline PictureExifBuilder::~PictureExifBuilder()
+{
+}
+
 PictureExifApp1Writer::PictureExifApp1Writer()
 	: m_ifdCapacity(0),
 	  m_ifdWritten(0),
@@ -239,13 +245,14 @@ PictureExifApp1Writer::PictureExifApp1Writer()
 	  m_inTiff(false),
 	  m_inIfd(false),
 	  m_buffer(NULL),
-	  m_bufferSize(4096),
+	  m_bufferSize(0),
 	  m_tiffBase(0),
 	  m_app1LenOffset(0),
 	  m_nextIfdOffset(0),
 	  m_externalPayloadSize(0),
 	  m_ifdEntryBase(0)
 {
+	m_bufferSize = 4096;
 	m_buffer = static_cast<uint8_t *>(
 		_ZnajPN3paf6memory13HeapAllocatorE(m_bufferSize, pictureWorkHeapGet()));
 }
@@ -253,7 +260,7 @@ PictureExifApp1Writer::PictureExifApp1Writer()
 PictureExifApp1Writer::~PictureExifApp1Writer()
 {
 	if (m_buffer != NULL) {
-		operator delete(m_buffer);
+		delete[] m_buffer;
 		m_buffer = NULL;
 	}
 }
@@ -434,7 +441,7 @@ PictureMakerNoteBuilder::PictureMakerNoteBuilder()
 {
 }
 
-PictureMakerNoteBuilder::~PictureMakerNoteBuilder()
+inline PictureMakerNoteBuilder::~PictureMakerNoteBuilder()
 {
 }
 
@@ -442,12 +449,13 @@ PictureMakerNoteBuilder::~PictureMakerNoteBuilder()
 
 PictureMakerNoteWriter::PictureMakerNoteWriter()
 	: m_buffer(NULL),
-	  m_capacity(2048),
+	  m_capacity(0),
 	  m_sizePatchOffset(0),
 	  m_countPatchOffset(0),
 	  m_entryCount(0),
-	  m_active(false)
+	  m_active(0)
 {
+	m_capacity = 2048;
 	m_buffer = static_cast<uint8_t *>(
 		_ZnajPN3paf6memory13HeapAllocatorE(m_capacity, pictureWorkHeapGet()));
 }
@@ -455,7 +463,7 @@ PictureMakerNoteWriter::PictureMakerNoteWriter()
 PictureMakerNoteWriter::~PictureMakerNoteWriter()
 {
 	if (m_buffer != NULL) {
-		operator delete(m_buffer);
+		delete[] m_buffer;
 		m_buffer = NULL;
 	}
 }
@@ -464,7 +472,7 @@ int PictureMakerNoteWriter::Begin()
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (m_active)
+	if (m_active == 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 
 	static const char headerMagic[12] = "SONY PS";
@@ -482,7 +490,7 @@ int PictureMakerNoteWriter::Begin()
 	ok = ok && m_stream.ReserveZero(4, &m_sizePatchOffset);
 	ok = ok && m_stream.ReserveZero(2, &m_countPatchOffset);
 	m_entryCount = 0;
-	m_active = true;
+	m_active = 1;
 	return ok ? 0 : PIC_EXIF_ERROR_OUT_OF_MEMORY;
 }
 
@@ -491,7 +499,7 @@ int PictureMakerNoteWriter::AddStringTag(const char *tagName, uint16_t tagFlags,
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_active)
+	if (m_active != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (tagName == NULL || str == NULL || len == 0)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -519,7 +527,7 @@ int PictureMakerNoteWriter::AddGeoPairTag(const char *tagName, uint16_t tagFlags
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_active)
+	if (m_active != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (tagName == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -549,7 +557,7 @@ int PictureMakerNoteWriter::End(void **outPtr, uint32_t *outLen)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
 	if (outPtr == NULL || outLen == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
-	if (!m_active)
+	if (m_active != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 
 	uint32_t endPos = m_stream.Tell();
@@ -563,7 +571,7 @@ int PictureMakerNoteWriter::End(void **outPtr, uint32_t *outLen)
 	ok = ok && m_stream.Seek(endPos);
 	m_stream.GetResult(outPtr, outLen);
 	m_stream.Reset();
-	m_active = false;
+	m_active = 0;
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 
@@ -641,11 +649,7 @@ __attribute__((noinline)) PictureExifBuilder::PictureExifBuilder()
 }
 
 /* 0x81367338 / 0x81367354 */
-__attribute__((noinline)) PictureExifBuilder::~PictureExifBuilder()
-{
-}
-
-/* 0x81367374 */
+__attribute__((noinline)) /* 0x81367374 */
 __attribute__((noinline)) uint16_t PictureExifBuilder::CountIfd0Tags(const PictureExifData *exif,
 								     bool hasExifIfd,
 								     bool hasGpsIfd)

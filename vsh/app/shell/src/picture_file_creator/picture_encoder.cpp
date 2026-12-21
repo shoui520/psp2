@@ -105,10 +105,20 @@ static PictureBilinearCacheEntry s_bilinearCache[PIC_BILINEAR_CACHE_SLOTS]; /* 0
 static uint32_t picturePackPixel(uint8_t redOrY, uint8_t greenOrCb, uint8_t blueOrCr,
 				 uint8_t alpha)
 {
-	return static_cast<uint32_t>(redOrY) |
-	       (static_cast<uint32_t>(greenOrCb) << 8) |
-	       (static_cast<uint32_t>(blueOrCr) << 16) |
-	       (static_cast<uint32_t>(alpha) << 24);
+	union {
+		struct {
+			uint8_t r;
+			uint8_t g;
+			uint8_t b;
+			uint8_t a;
+		} ch;
+		uint32_t raw;
+	} pixel;
+	pixel.ch.r = redOrY;
+	pixel.ch.g = greenOrCb;
+	pixel.ch.b = blueOrCr;
+	pixel.ch.a = alpha;
+	return pixel.raw;
 }
 
 static inline uint8_t clampByteInt(int value)
@@ -902,6 +912,7 @@ void PictureRgbSourceBase::Term(bool deleteChild)
 /* 0x8136A1A4 */
 PictureRgbToRgbSource::PictureRgbToRgbSource()
 {
+	sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
 }
 
 /* 0x8136A1CC / 0x8136A1E8 */
@@ -941,6 +952,7 @@ uint32_t PictureRgbToRgbSource::GetPixelAt(uint32_t posX, uint32_t posY)
 /* 0x8136A3BC */
 PictureRgbToYuvSource::PictureRgbToYuvSource()
 {
+	sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
 }
 
 /* 0x8136A3E4 / 0x8136A400 */
@@ -1144,6 +1156,7 @@ void PictureYuvSourceBase::Term(bool deleteChild)
 /* 0x8136B390 */
 PictureYuvToRgbSource::PictureYuvToRgbSource()
 {
+	sce_paf_memset(&m_subsampling, 0, 0x28u);
 }
 
 /* 0x8136B3C0 / 0x8136B3DC */
@@ -1205,6 +1218,7 @@ uint32_t PictureYuvToRgbSource::GetPixelAt(uint32_t posX, uint32_t posY)
 /* 0x8136B770 */
 PictureYuvToYuvSource::PictureYuvToYuvSource()
 {
+	sce_paf_memset(&m_subsampling, 0, 0x28u);
 }
 
 /* 0x8136B7A0 / 0x8136B7BC */
@@ -1525,7 +1539,7 @@ PictureMcuFeederBase::~PictureMcuFeederBase()
 /* 0x8136CD04 */
 int PictureMcuFeederBase::InitBase()
 {
-	if (IsInitialized())
+	if ((int)IsInitialized() == 1)
 		return PIC_CREATOR_ERROR_INVALID_STATE;
 	m_initialized = true;
 	return 0;
@@ -3141,7 +3155,7 @@ static int encodeJpegPicture(const PictureJpegEncodeParam *param)
 /* 0x81365BFC */
 int pictureFileCreatorInit(void)
 {
-	if (s_creatorInitialized != 0)
+	if (s_creatorInitialized == 1)
 		return PIC_CREATOR_ERROR_INVALID_STATE;
 	s_creatorInitialized = 1;
 	return 0;

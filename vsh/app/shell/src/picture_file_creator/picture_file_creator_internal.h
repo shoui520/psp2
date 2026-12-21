@@ -229,7 +229,7 @@ private:
 	uint32_t m_sizePatchOffset;
 	uint32_t m_countPatchOffset;
 	uint32_t m_entryCount;
-	bool m_active;
+	uint8_t m_active;
 	PictureByteWriter m_stream;
 };
 
@@ -450,7 +450,6 @@ public:
 	inline __attribute__((always_inline)) PictureRgbSourceBase()
 		: m_pixels(NULL)
 	{
-		sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
 	}
 	virtual ~PictureRgbSourceBase() = 0;
 
@@ -513,7 +512,6 @@ public:
 	inline __attribute__((always_inline)) PictureYuvSourceBase()
 		: m_yPlane(NULL), m_cbPlane(NULL), m_crPlane(NULL), m_colorRange(0)
 	{
-		sce_paf_memset(&m_subsampling, 0, 0x28u);
 	}
 	virtual ~PictureYuvSourceBase() = 0;
 
