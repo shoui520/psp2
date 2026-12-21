@@ -231,6 +231,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/np_ipc2/np_ipc2_server_core.cpp
 	src/np/np_ipc2/np_ipc2_service_api.cpp
 	src/np/roster/np_roster_client.cpp
+	src/np/roster/np_roster_xml_node.cpp
 	src/np/roster/np_roster_xml.cpp
 	src/np/sns_fb/np_sns_fb_heap.cpp
 	src/np/sns_fb/np_sns_fb_client_node.cpp

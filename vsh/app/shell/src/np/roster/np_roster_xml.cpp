@@ -800,128 +800,113 @@ public:
 };
 
 /* 0x8153CAB8 (size 0x30) */
-class RosterXmlNodeBase {
-public:
-	__attribute__((noinline)) RosterXmlNodeBase()
-		: m_done(1), m_state(0), m_error(0), m_tagName(""), m_outBuf(NULL) {}
-	__attribute__((noinline)) virtual ~RosterXmlNodeBase() {}
+#include "np_roster_xml_node.h"
 
-	__attribute__((noinline)) virtual void Reset()
-	{
-		m_done = 1;
-		m_state = 0;
-		m_error = 0;
-		if (m_outBuf != NULL)
-			m_outBuf->Clear();
-		for (paf::list<RosterAttrHandlerBase *>::iterator it = m_reqAttrs.begin();
-		     it != m_reqAttrs.end(); ++it) {
-			if ((*it)->m_outBuf != NULL)
-				(*it)->m_outBuf->Clear();
-		}
-		for (paf::list<RosterAttrHandlerBase *>::iterator it = m_optAttrs.begin();
-		     it != m_optAttrs.end(); ++it) {
-			if ((*it)->m_outBuf != NULL)
-				(*it)->m_outBuf->Clear();
-		}
+__attribute__((noinline)) void RosterXmlNodeBase::Reset()
+{
+	m_done = 1;
+	m_state = 0;
+	m_error = 0;
+	if (m_outBuf != NULL)
+		m_outBuf->Clear();
+	for (paf::list<RosterAttrHandlerBase *>::iterator it = m_reqAttrs.begin();
+	     it != m_reqAttrs.end(); ++it) {
+		if ((*it)->m_outBuf != NULL)
+			(*it)->m_outBuf->Clear();
 	}
-	virtual int Clear()
-	{
-		Reset();
-		m_tagName = "";
-		m_outBuf = NULL;
-		return 0;
+	for (paf::list<RosterAttrHandlerBase *>::iterator it = m_optAttrs.begin();
+	     it != m_optAttrs.end(); ++it) {
+		if ((*it)->m_outBuf != NULL)
+			(*it)->m_outBuf->Clear();
 	}
-	virtual void OnText(const char *ch, SceSize len) { (void)ch; (void)len; }
-	virtual void OnChildStart(const char *tag, const void *attrList) = 0;
-	virtual void OnChildText(const char *ch, SceSize len) { (void)ch; (void)len; }
-	virtual void OnChildEnd(const char *tag) = 0;
+}
 
-	__attribute__((noinline)) void ProcessAttrs(const void *attrList)
-	{
-		for (paf::list<RosterAttrHandlerBase *>::iterator it = m_reqAttrs.begin();
-		     it != m_reqAttrs.end(); ++it) {
-			(*it)->Handle(attrList);
-			if ((*it)->m_error != 0) {
-				m_error = (*it)->m_error;
-				return;
-			}
-		}
-		for (paf::list<RosterAttrHandlerBase *>::iterator it = m_optAttrs.begin();
-		     it != m_optAttrs.end(); ++it) {
-			(*it)->Handle(attrList);
-			int err = (*it)->m_error;
-			if (err == 2) {
-				(*it)->m_error = 0;
-			} else if (err == 1) {
-				m_error = 1;
-				return;
-			}
-		}
-	}
+int RosterXmlNodeBase::Clear()
+{
+	Reset();
+	m_tagName = "";
+	m_outBuf = NULL;
+	return 0;
+}
 
-	__attribute__((noinline)) void StartElement(const char *tag, const void *attrList)
-	{
-		if (m_error != 0)
+__attribute__((noinline)) void RosterXmlNodeBase::ProcessAttrs(const void *attrList)
+{
+	for (paf::list<RosterAttrHandlerBase *>::iterator it = m_reqAttrs.begin();
+	     it != m_reqAttrs.end(); ++it) {
+		(*it)->Handle(attrList);
+		if ((*it)->m_error != 0) {
+			m_error = (*it)->m_error;
 			return;
-		if (m_state == 0) {
-			if (sce_paf_strcmp(tag, m_tagName) != 0) {
-				m_error = 2;
-				return;
-			}
-			ProcessAttrs(attrList);
+		}
+	}
+	for (paf::list<RosterAttrHandlerBase *>::iterator it = m_optAttrs.begin();
+	     it != m_optAttrs.end(); ++it) {
+		(*it)->Handle(attrList);
+		int err = (*it)->m_error;
+		if (err == 2) {
+			(*it)->m_error = 0;
+		} else if (err == 1) {
+			m_error = 1;
+			return;
+		}
+	}
+}
+
+__attribute__((noinline)) void RosterXmlNodeBase::StartElement(const char *tag, const void *attrList)
+{
+	if (m_error != 0)
+		return;
+	if (m_state == 0) {
+		if (sce_paf_strcmp(tag, m_tagName) != 0) {
+			m_error = 2;
+			return;
+		}
+		ProcessAttrs(attrList);
+		m_state = 1;
+	} else if (m_state == 1) {
+		OnChildStart(tag, attrList);
+		m_state = 2;
+	} else if (m_state == 2) {
+		OnChildStart(tag, attrList);
+	} else if (m_state == 3) {
+		m_error = 2;
+	} else {
+		m_error = 1;
+	}
+}
+
+__attribute__((noinline)) void RosterXmlNodeBase::EndElement(const char *tag)
+{
+	if (m_error != 0)
+		return;
+	if (m_state == 1) {
+		if (sce_paf_strcmp(tag, m_tagName) != 0) {
+			m_error = 2;
+			return;
+		}
+		m_state = 3;
+	} else if (m_state == 2) {
+		OnChildEnd(tag);
+		if (m_done != 0)
 			m_state = 1;
-		} else if (m_state == 1) {
-			OnChildStart(tag, attrList);
-			m_state = 2;
-		} else if (m_state == 2) {
-			OnChildStart(tag, attrList);
-		} else if (m_state == 3) {
-			m_error = 2;
-		} else {
-			m_error = 1;
-		}
+	} else if (m_state == 0 || m_state == 3) {
+		m_error = 2;
+	} else {
+		m_error = 1;
 	}
+}
 
-	__attribute__((noinline)) void EndElement(const char *tag)
-	{
-		if (m_error != 0)
-			return;
-		if (m_state == 1) {
-			if (sce_paf_strcmp(tag, m_tagName) != 0) {
-				m_error = 2;
-				return;
-			}
-			m_state = 3;
-		} else if (m_state == 2) {
-			OnChildEnd(tag);
-			if (m_done != 0)
-				m_state = 1;
-		} else if (m_state == 0 || m_state == 3) {
-			m_error = 2;
-		} else {
-			m_error = 1;
-		}
-	}
+__attribute__((noinline)) void RosterXmlNodeBase::AddRequiredAttr(RosterAttrHandlerBase *h)
+{
+	if (h != NULL)
+		m_reqAttrs.push_back(h);
+}
 
-	__attribute__((noinline)) void AddRequiredAttr(RosterAttrHandlerBase *h)
-	{
-		if (h != NULL)
-			m_reqAttrs.push_back(h);
-	}
-	__attribute__((noinline)) void AddOptionalAttr(RosterAttrHandlerBase *h)
-	{
-		if (h != NULL)
-			m_optAttrs.push_back(h);
-	}
-
-	SceUInt8 m_done;				/* +0x04 */
-	int m_state;					/* +0x08 */
-	int m_error;					/* +0x0C */
-	const char *m_tagName;				/* +0x10 */
-	RosterSaxBuf *m_outBuf;				/* +0x14 */
-	paf::list<RosterAttrHandlerBase *> m_reqAttrs;	/* +0x18 */
-	paf::list<RosterAttrHandlerBase *> m_optAttrs;	/* +0x24 */
-};
+__attribute__((noinline)) void RosterXmlNodeBase::AddOptionalAttr(RosterAttrHandlerBase *h)
+{
+	if (h != NULL)
+		m_optAttrs.push_back(h);
+}
 
 /* 0x8153CBA8 (size 0x30) */
 class RosterItemNode : public RosterXmlNodeBase {

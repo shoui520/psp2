@@ -872,17 +872,6 @@ int npTrophyCoreReadStream(SceUID pid, IPMI::Session *session, int handleId, int
 	return ret;
 }
 
-static void computeVisibleMask(const NpTrophyFlagArray *gradeMasks, NpTrophyFlagArray *outVisible)
-{
-	outVisible->flagBits[3] = 0;
-	outVisible->flagBits[2] = 0;
-	outVisible->flagBits[1] = 0;
-	outVisible->flagBits[0] = 0;
-	npTrophyBitsetOr(outVisible, &gradeMasks[1], outVisible);
-	npTrophyBitsetOr(outVisible, &gradeMasks[2], outVisible);
-	npTrophyBitsetOr(outVisible, &gradeMasks[3], outVisible);
-}
-
 int npTrophyCoreGetUnlockedFlagArray(SceUID pid, IPMI::Session *session, int handleId,
 				     int titleSessionId, int contextId,
 				     NpTrophyFlagArray *outFlags, uint32_t *outCount)

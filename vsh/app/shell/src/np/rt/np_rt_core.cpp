@@ -2083,7 +2083,7 @@ static void sessionAbort(NpRtSession *session)
 	npRtUnlockLwMutex(&session->mutex, lockState);
 }
 
-static inline __attribute__((always_inline)) void sessionDestroyFinal(NpRtSession *session)
+static __attribute__((noinline)) void sessionDestroyFinal(NpRtSession *session)
 {
 	sessionAbort(session);
 	sessionWaitMainThread(session);
