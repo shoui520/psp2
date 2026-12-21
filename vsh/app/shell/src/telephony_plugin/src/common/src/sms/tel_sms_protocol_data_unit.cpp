@@ -23,7 +23,7 @@ TelephonyResult TelSmsProtocolDataUnit::SetBytes(const void *bytes, SceSize leng
 		return TelephonyResult(TEL_ERR_BUFFER_TOO_SMALL);
 	m_length = length;
 	sce_paf_memcpy(m_bytes, bytes, length);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813E5D06 */
@@ -32,7 +32,7 @@ TelephonyResult TelSmsProtocolDataUnit::GetBytes(void *outBuf, SceSize maxLength
 	if (m_length > maxLength)
 		return TelephonyResult(TEL_ERR_BUFFER_TOO_SMALL);
 	sce_paf_memcpy(outBuf, m_bytes, m_length);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 } /* namespace telephony */

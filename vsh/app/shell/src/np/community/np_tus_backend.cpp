@@ -1026,8 +1026,10 @@ int npTusBackendSetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1131,8 +1133,10 @@ int npTusBackendAddAndGetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1282,8 +1286,10 @@ int npTusBackendGetMultiUserVariable(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1429,8 +1435,10 @@ int npTusBackendGetFriendsVariable(SceInt32 txId, const NpTusRequestEnv *env, Sc
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1576,8 +1584,10 @@ int npTusBackendGetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1739,8 +1749,10 @@ int npTusBackendGetMultiUserDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1892,8 +1904,10 @@ int npTusBackendGetFriendsDataStatus(SceInt32 txId, const NpTusRequestEnv *env, 
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2047,8 +2061,10 @@ int npTusBackendGetMultiSlotDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2156,8 +2172,10 @@ int npTusBackendTryAndSetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2304,8 +2322,10 @@ int npTusBackendSetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2496,8 +2516,10 @@ int npTusBackendGetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2548,8 +2570,10 @@ int npTusBackendDeleteMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *en
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2596,8 +2620,10 @@ int npTusBackendDeleteMultiSlotData(SceInt32 txId, const NpTusRequestEnv *env,
 		if (respDoc != NULL)
 			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;

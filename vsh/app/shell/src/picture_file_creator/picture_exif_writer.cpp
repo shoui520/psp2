@@ -241,9 +241,9 @@ inline PictureExifBuilder::~PictureExifBuilder()
 PictureExifApp1Writer::PictureExifApp1Writer()
 	: m_ifdCapacity(0),
 	  m_ifdWritten(0),
-	  m_inApp1(false),
-	  m_inTiff(false),
-	  m_inIfd(false),
+	  m_inApp1(0),
+	  m_inTiff(0),
+	  m_inIfd(0),
 	  m_buffer(NULL),
 	  m_bufferSize(0),
 	  m_tiffBase(0),
@@ -269,7 +269,7 @@ int PictureExifApp1Writer::BeginApp1()
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (m_inApp1)
+	if (m_inApp1 == 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 
 	m_externalPayloadSize = 0;
@@ -280,7 +280,7 @@ int PictureExifApp1Writer::BeginApp1()
 	ok = ok && m_stream.WriteRaw(app1Marker, 2);
 	ok = ok && m_stream.ReserveZero(2, &m_app1LenOffset);
 	ok = ok && m_stream.WriteRaw(exifHeader, 6);
-	m_inApp1 = true;
+	m_inApp1 = 1;
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 
@@ -288,7 +288,7 @@ int PictureExifApp1Writer::BeginTiff(uint32_t *outMainIfdPatch)
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inApp1 || m_inTiff)
+	if (m_inApp1 != 1 || m_inTiff == 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (outMainIfdPatch == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -299,7 +299,7 @@ int PictureExifApp1Writer::BeginTiff(uint32_t *outMainIfdPatch)
 	bool ok = m_stream.WriteRaw(byteOrder, 2);
 	ok = ok && m_stream.WriteValue(&tiffMagic, 2);
 	ok = ok && m_stream.ReserveZero(4, outMainIfdPatch);
-	m_inTiff = true;
+	m_inTiff = 1;
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 
@@ -307,7 +307,7 @@ int PictureExifApp1Writer::BeginIfd(uint16_t entryCount, uint32_t patchOffset)
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inTiff || m_inIfd || !m_inApp1)
+	if (m_inTiff != 1 || m_inIfd == 1 || m_inApp1 != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (entryCount == 0 || patchOffset == 0)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -323,7 +323,7 @@ int PictureExifApp1Writer::BeginIfd(uint16_t entryCount, uint32_t patchOffset)
 	ok = ok && m_stream.ReserveZero(4, &m_nextIfdOffset);
 	m_ifdCapacity = entryCount;
 	m_ifdWritten = 0;
-	m_inIfd = true;
+	m_inIfd = 1;
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 
@@ -332,7 +332,7 @@ int PictureExifApp1Writer::WriteTag(uint16_t tag, uint16_t tagType, uint32_t cou
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inIfd || m_ifdWritten >= m_ifdCapacity)
+	if (m_inIfd != 1 || m_ifdWritten >= m_ifdCapacity)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (count == 0 || value == NULL || tagType >= 11 ||
 	    kExifTypeTable[tagType].unitSize == 0)
@@ -367,7 +367,7 @@ int PictureExifApp1Writer::WriteDeferredOffsetTag(uint16_t tag, uint16_t tagType
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inIfd || m_ifdWritten >= m_ifdCapacity)
+	if (m_inIfd != 1 || m_ifdWritten >= m_ifdCapacity)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (count == 0 || outPatchPos == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -385,7 +385,7 @@ int PictureExifApp1Writer::PatchExternalPayload(uint32_t payloadSize, uint32_t p
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inTiff || !m_inIfd || !m_inApp1)
+	if (m_inTiff != 1 || m_inIfd != 1 || m_inApp1 != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (payloadSize == 0 || patchPos == 0)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
@@ -404,12 +404,14 @@ int PictureExifApp1Writer::EndIfd(uint32_t *outNextIfdPatchPos)
 {
 	if (m_buffer == NULL)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
-	if (!m_inIfd || m_ifdWritten != m_ifdCapacity)
+	if (m_inIfd != 1)
+		return PIC_EXIF_ERROR_INVALID_STATE;
+	if (m_ifdWritten != m_ifdCapacity)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 	if (outNextIfdPatchPos != NULL)
 		*outNextIfdPatchPos = m_nextIfdOffset;
 	m_ifdWriter.Reset();
-	m_inIfd = false;
+	m_inIfd = 0;
 	return 0;
 }
 
@@ -419,7 +421,7 @@ int PictureExifApp1Writer::EndApp1(void **outPtr, uint32_t *outLen)
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
 	if (outPtr == NULL || outLen == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
-	if (!m_inTiff || m_inIfd || !m_inApp1)
+	if (m_inTiff != 1 || m_inIfd == 1 || m_inApp1 != 1)
 		return PIC_EXIF_ERROR_INVALID_STATE;
 
 	uint32_t totalBytes = m_stream.Tell();
@@ -429,9 +431,9 @@ int PictureExifApp1Writer::EndApp1(void **outPtr, uint32_t *outLen)
 	ok = ok && m_stream.Seek(totalBytes);
 	m_stream.GetResult(outPtr, outLen);
 	m_stream.Reset();
-	m_inApp1 = false;
-	m_inTiff = false;
-	m_inIfd = false;
+	m_inApp1 = 0;
+	m_inTiff = 0;
+	m_inIfd = 0;
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 

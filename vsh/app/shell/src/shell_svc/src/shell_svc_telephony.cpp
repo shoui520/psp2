@@ -353,27 +353,48 @@ static __attribute__((noinline)) int telIpcUnregisterSession(IPMI::Session *sess
 }
 
 /* 0x8126A3DA */
-static __attribute__((noinline)) int telIpcGetGeneralLogicState(int *outState)
+static __attribute__((noinline)) int telIpcGetGeneralLogicState(void *server, IPMI::Session *session, int *outState)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outState == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return svc->GetGeneralLogicState(outState).GetCode();
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
+		return TEL_ERR_NOT_FOUND;
+	int state;
+	int ret = svc->GetGeneralLogicState(&state).GetCode();
+	if (ret == 0)
+		*outState = state;
+	return ret;
 }
 
 /* 0x8126A45A */
-static __attribute__((noinline)) int telIpcSmsGetServiceState(int *outState)
+static __attribute__((noinline)) int telIpcSmsGetServiceState(void *server, IPMI::Session *session, int *outState)
 {
-	TelSmsLogicApiInterface *sms = telGetSmsApi();
-	if (sms == NULL || outState == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return sms->GetServiceState(outState).GetCode();
+	if (iface->getSmsApi() == NULL)
+		return TEL_ERR_NOT_FOUND;
+	*outState = 0;
+	return 0;
 }
 
 /* 0x8126A49A */
-static __attribute__((noinline)) int telIpcSetFlightMode(int flightMode)
+static __attribute__((noinline)) int telIpcSetFlightMode(void *server, IPMI::Session *session, int flightMode)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetFlightMode(flightMode).GetCode();
@@ -392,9 +413,15 @@ static __attribute__((noinline)) int telIpcGetFlightMode(int *outEnabled)
 }
 
 /* 0x8126A59C */
-static __attribute__((noinline)) int telIpcSetEnableWwan(int enableWwan)
+static __attribute__((noinline)) int telIpcSetEnableWwan(void *server, IPMI::Session *session, int enableWwan)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetEnableWwan(enableWwan != 0).GetCode();
@@ -495,12 +522,21 @@ static __attribute__((noinline)) int telIpcGetPinProtection(int *outEnabled)
 }
 
 /* 0x8126ABE4 */
-static __attribute__((noinline)) int telIpcGetPinStatus(int *outStatus)
+static __attribute__((noinline)) int telIpcGetPinStatus(void *server, IPMI::Session *session, int *outStatus)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outStatus == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return svc->GetPinStatus(outStatus).GetCode();
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
+		return TEL_ERR_NOT_FOUND;
+	int status;
+	int ret = svc->GetPinStatus(&status).GetCode();
+	*outStatus = status;
+	return ret;
 }
 
 /* 0x8126AC60 */
@@ -580,9 +616,14 @@ static __attribute__((noinline)) int telIpcSmsDeleteSmsList(const SceUInt64 *raw
 }
 
 /* 0x8126B144 */
-static __attribute__((noinline)) int telIpcSmsDeleteAllSms(void)
+static __attribute__((noinline)) int telIpcSmsDeleteAllSms(void *server, IPMI::Session *session)
 {
-	TelSmsLogicApiInterface *sms = telGetSmsApi();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelSmsLogicApiInterface *sms = iface->getSmsApi();
 	if (sms == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return sms->DeleteAllSms();
@@ -622,18 +663,30 @@ static __attribute__((noinline)) int telIpcSetApnInfoWithBillingPlan(const TelOp
 }
 
 /* 0x8126B34C */
-static __attribute__((noinline)) int telIpcGetUnsupportedProfile(void)
+static __attribute__((noinline)) int telIpcGetUnsupportedProfile(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->GetUnsupportedProfile().GetCode();
 }
 
 /* 0x8126B3C0 */
-static __attribute__((noinline)) int telIpcRestoreApnInfo(void)
+static __attribute__((noinline)) int telIpcRestoreApnInfo(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->RestoreApnInfo().GetCode();
@@ -653,12 +706,22 @@ static __attribute__((noinline)) int telIpcGetMccMncOfImsi(int *outPair)
 }
 
 /* 0x8126B4F4 */
-static __attribute__((noinline)) int telIpcGetProductTargetOperator(int *outOperator)
+static __attribute__((noinline)) int telIpcGetProductTargetOperator(void *server, IPMI::Session *session, int *outOperator)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outOperator == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return svc->GetProductTargetOperator(outOperator).GetCode();
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
+		return TEL_ERR_NOT_FOUND;
+	int op;
+	int ret = svc->GetProductTargetOperator(&op).GetCode();
+	if (ret == 0)
+		*outOperator = op;
+	return ret;
 }
 
 /* 0x8126B574 */
@@ -683,12 +746,22 @@ static __attribute__((noinline)) int telIpcGetOperatorProfile(int index, TelOper
 }
 
 /* 0x8126B6A6 */
-static __attribute__((noinline)) int telIpcGetApnInfoListCount(int *outCount)
+static __attribute__((noinline)) int telIpcGetApnInfoListCount(void *server, IPMI::Session *session, int *outCount)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outCount == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return svc->GetApnInfoListCount(outCount).GetCode();
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
+		return TEL_ERR_NOT_FOUND;
+	int count = 0;
+	int ret = svc->GetApnInfoListCount(&count).GetCode();
+	if (ret == 0)
+		*outCount = count;
+	return ret;
 }
 
 /* 0x8126B72A */
@@ -717,39 +790,67 @@ static __attribute__((noinline)) int telIpcGetCurrentApnInfo(TelOperatorApnRawRe
 }
 
 /* 0x8126B868 */
-static __attribute__((noinline)) int telIpcRemoveCurrentApnInfo(void)
+static __attribute__((noinline)) int telIpcRemoveCurrentApnInfo(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->RemoveCurrentApnInfo().GetCode();
 }
 
 /* 0x8126B8DE */
-static __attribute__((noinline)) int telIpcStartNetworkScan(void)
+static __attribute__((noinline)) int telIpcStartNetworkScan(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->StartNetworkScan().GetCode();
 }
 
 /* 0x8126B954 */
-static __attribute__((noinline)) int telIpcAbortNetworkScan(void)
+static __attribute__((noinline)) int telIpcAbortNetworkScan(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->AbortNetworkScan().GetCode();
 }
 
 /* 0x8126B9CA */
-static __attribute__((noinline)) int telIpcGetNetworkScanInfoCount(int *outCount)
+static __attribute__((noinline)) int telIpcGetNetworkScanInfoCount(void *server, IPMI::Session *session, int *outCount)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outCount == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
 		return TEL_ERR_NOT_FOUND;
-	return svc->GetNetworkScanInfoCount(outCount).GetCode();
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
+		return TEL_ERR_NOT_FOUND;
+	int count = 0;
+	int ret = svc->GetNetworkScanInfoCount(&count).GetCode();
+	if (ret == 0)
+		*outCount = count;
+	return ret;
 }
 
 /* 0x8126BA50 */
@@ -765,9 +866,15 @@ static __attribute__((noinline)) int telIpcGetNetworkScanInfo(int index, TelNetS
 }
 
 /* 0x8126BAF2 */
-static __attribute__((noinline)) int telIpcSetNetRegisterAuto(void)
+static __attribute__((noinline)) int telIpcSetNetRegisterAuto(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetNetRegisterAuto().GetCode();
@@ -809,18 +916,30 @@ static __attribute__((noinline)) int telIpcGetSavedNetworkSelection(void *outBuf
 }
 
 /* 0x8126BDC0 */
-static __attribute__((noinline)) int telIpcSetRegistrationAppNetMode(int netMode)
+static __attribute__((noinline)) int telIpcSetRegistrationAppNetMode(void *server, IPMI::Session *session, int netMode)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetRegistrationAppNetMode(netMode).GetCode();
 }
 
 /* 0x8126BE3A */
-static __attribute__((noinline)) int telIpcSetDataRoamingPermission(int allowRoaming)
+static __attribute__((noinline)) int telIpcSetDataRoamingPermission(void *server, IPMI::Session *session, int allowRoaming)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetDataRoamingPermission(allowRoaming != 0).GetCode();
@@ -839,9 +958,15 @@ static __attribute__((noinline)) int telIpcGetDataRoamingPermission(int *outAllo
 }
 
 /* 0x8126BF40 */
-static __attribute__((noinline)) int telIpcSetDataRoamingDefinition(int definition)
+static __attribute__((noinline)) int telIpcSetDataRoamingDefinition(void *server, IPMI::Session *session, int definition)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetDataRoamingDefinition(definition).GetCode();
@@ -858,19 +983,31 @@ static __attribute__((noinline)) int telIpcCheckSimCondition(int *outCondition)
 }
 
 /* 0x8126C036 */
-static __attribute__((noinline)) int telIpcGetControlKeyState(int *outState)
+static __attribute__((noinline)) int telIpcGetControlKeyState(void *server, IPMI::Session *session, int *outState)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outState == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->GetControlKeyState(outState).GetCode();
 }
 
 /* 0x8126C0B0 */
-static __attribute__((noinline)) int telIpcGetControlKeyBlockType(int *outBlockType)
+static __attribute__((noinline)) int telIpcGetControlKeyBlockType(void *server, IPMI::Session *session, int *outBlockType)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
-	if (svc == NULL || outBlockType == NULL)
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
+	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->GetControlKeyBlockType(outBlockType).GetCode();
 }
@@ -996,9 +1133,15 @@ static __attribute__((noinline)) int telIpcGetCurrentSignalLevel(int *outLevel)
 }
 
 /* 0x8126C7B6 */
-static __attribute__((noinline)) int telIpcSetBillingPlan(int billingPlan)
+static __attribute__((noinline)) int telIpcSetBillingPlan(void *server, IPMI::Session *session, int billingPlan)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetBillingPlan(&billingPlan).GetCode();
@@ -1014,9 +1157,15 @@ static __attribute__((noinline)) int telIpcGetBillingPlan(int *outPlan)
 }
 
 /* 0x8126C8B0 */
-static __attribute__((noinline)) int telIpcSetDebugLogEnabled(int enabled)
+static __attribute__((noinline)) int telIpcSetDebugLogEnabled(void *server, IPMI::Session *session, int enabled)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetDebugLogEnabled(enabled != 0).GetCode();
@@ -1035,9 +1184,15 @@ static __attribute__((noinline)) int telIpcReadDebugLogLine(void *outBuf)
 }
 
 /* 0x8126C9EA */
-static __attribute__((noinline)) int telIpcSetDebugDiagFlag(int diagFlag)
+static __attribute__((noinline)) int telIpcSetDebugDiagFlag(void *server, IPMI::Session *session, int diagFlag)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetDebugDiagFlag(&diagFlag).GetCode();
@@ -1053,9 +1208,15 @@ static __attribute__((noinline)) int telIpcGetDebugDiagFlag(int *outDiagFlag)
 }
 
 /* 0x8126CADE */
-static __attribute__((noinline)) int telIpcSetDebugForceFlag(int forceFlag)
+static __attribute__((noinline)) int telIpcSetDebugForceFlag(void *server, IPMI::Session *session, int forceFlag)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->SetDebugForceFlag(&forceFlag).GetCode();
@@ -1110,9 +1271,15 @@ static __attribute__((noinline)) int telIpcCheckComVersion(int *outMatches)
 }
 
 /* 0x8126CE34 */
-static __attribute__((noinline)) int telIpcReleasePdpContext(void)
+static __attribute__((noinline)) int telIpcReleasePdpContext(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->ReleasePdpContext().GetCode();
@@ -1130,18 +1297,30 @@ static __attribute__((noinline)) int telIpcCheckImsiForOperatorCode(const TelIpc
 }
 
 /* 0x8126CF28 */
-static __attribute__((noinline)) int telIpcStartApnListDownload(void)
+static __attribute__((noinline)) int telIpcStartApnListDownload(void *server, IPMI::Session *session)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->StartApnListDownload().GetCode();
 }
 
 /* 0x8126CFA4 */
-static __attribute__((noinline)) int telIpcCheckContentDownloadAllowed(int serviceType)
+static __attribute__((noinline)) int telIpcCheckContentDownloadAllowed(void *server, IPMI::Session *session, int serviceType)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->CheckContentDownloadAllowed(serviceType).GetCode();
@@ -1157,9 +1336,15 @@ static __attribute__((noinline)) int telIpcGetDownloadSizeLimit(unsigned int ser
 }
 
 /* 0x8126D0B4 */
-static __attribute__((noinline)) int telIpcCheckRoamingDownloadAllowed(unsigned int serviceType)
+static __attribute__((noinline)) int telIpcCheckRoamingDownloadAllowed(void *server, IPMI::Session *session, unsigned int serviceType)
 {
-	TelGeneralLogicServiceInterface *svc = telGetGeneralService();
+	(void)server;
+	(void)session;
+	const TelephonyPluginFullInterface *iface = telGetPluginInterface();
+	if (iface == NULL)
+		return TEL_ERR_NOT_FOUND;
+	TelGeneralLogicServiceInterface *svc =
+		reinterpret_cast<TelGeneralLogicServiceInterface *>(iface->getGeneralService());
 	if (svc == NULL)
 		return TEL_ERR_NOT_FOUND;
 	return svc->CheckRoamingDownloadAllowed(serviceType).GetCode();
@@ -1219,18 +1404,18 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = sizeof(TelSmsLegacyEventRecord);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050004:
-		result = telIpcGetGeneralLogicState(
+		result = telIpcGetGeneralLogicState(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050005:
-		result = telIpcSmsGetServiceState(
+		result = telIpcSmsGetServiceState(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050006:
 		if (inCount > 1)
-			result = telIpcSetFlightMode(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetFlightMode(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050007:
 		result = telIpcGetFlightMode(
@@ -1239,7 +1424,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050008:
 		if (inCount > 1)
-			result = telIpcSetEnableWwan(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetEnableWwan(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050009:
 		result = telIpcGetEnableWwan(
@@ -1278,7 +1463,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050011:
-		result = telIpcGetPinStatus(
+		result = telIpcGetPinStatus(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
@@ -1316,7 +1501,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 				inList[0].dataSize / sizeof(SceUInt64));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050019:
-		result = telIpcSmsDeleteAllSms();
+		result = telIpcSmsDeleteAllSms(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001A:
 		if (inCount > 1)
@@ -1332,10 +1517,10 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 				static_cast<const TelOperatorApnRawRecord *>(inList[1].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001D:
-		result = telIpcGetUnsupportedProfile();
+		result = telIpcGetUnsupportedProfile(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001E:
-		result = telIpcRestoreApnInfo();
+		result = telIpcRestoreApnInfo(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001F:
 		if (outCount > 0) {
@@ -1344,7 +1529,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		}
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050020:
-		result = telIpcGetProductTargetOperator(
+		result = telIpcGetProductTargetOperator(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
@@ -1361,7 +1546,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = sizeof(TelOperatorProfileRawRecord);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050023:
-		result = telIpcGetApnInfoListCount(
+		result = telIpcGetApnInfoListCount(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
@@ -1378,16 +1563,16 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = sizeof(TelOperatorApnRawRecord);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050026:
-		result = telIpcRemoveCurrentApnInfo();
+		result = telIpcRemoveCurrentApnInfo(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050027:
-		result = telIpcStartNetworkScan();
+		result = telIpcStartNetworkScan(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050028:
-		result = telIpcAbortNetworkScan();
+		result = telIpcAbortNetworkScan(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050029:
-		result = telIpcGetNetworkScanInfoCount(
+		result = telIpcGetNetworkScanInfoCount(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
@@ -1399,7 +1584,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = sizeof(TelNetScanRawRecord);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002B:
-		result = telIpcSetNetRegisterAuto();
+		result = telIpcSetNetRegisterAuto(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002C:
 		if (inCount > 1)
@@ -1412,12 +1597,12 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002E:
 		if (inCount > 0)
-			result = telIpcSetRegistrationAppNetMode(
+			result = telIpcSetRegistrationAppNetMode(NULL, session,
 				*static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002F:
 		if (inCount > 0)
-			result = telIpcSetDataRoamingPermission(
+			result = telIpcSetDataRoamingPermission(NULL, session,
 				*static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050030:
@@ -1427,7 +1612,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050031:
 		if (inCount > 0)
-			result = telIpcSetDataRoamingDefinition(
+			result = telIpcSetDataRoamingDefinition(NULL, session,
 				*static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050032:
@@ -1436,12 +1621,12 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050033:
-		result = telIpcGetControlKeyState(
+		result = telIpcGetControlKeyState(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050034:
-		result = telIpcGetControlKeyBlockType(
+		result = telIpcGetControlKeyBlockType(NULL, session,
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
@@ -1501,7 +1686,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050041:
 		if (inCount > 0)
-			result = telIpcSetBillingPlan(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetBillingPlan(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050042:
 		result = telIpcGetBillingPlan(
@@ -1514,7 +1699,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050044:
 		if (inCount > 0)
-			result = telIpcSetDebugLogEnabled(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetDebugLogEnabled(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050045:
 		result = telIpcReadDebugLogLine((outCount > 0) ? outList[0].pBuffer : NULL);
@@ -1522,7 +1707,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050046:
 		if (inCount > 0)
-			result = telIpcSetDebugDiagFlag(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetDebugDiagFlag(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050047:
 		result = telIpcGetDebugDiagFlag(
@@ -1531,7 +1716,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050048:
 		if (inCount > 0)
-			result = telIpcSetDebugForceFlag(*static_cast<const int *>(inList[0].pData));
+			result = telIpcSetDebugForceFlag(NULL, session, *static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050049:
 		result = telIpcGetDebugForceFlag(
@@ -1559,7 +1744,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		outList[0].outSize = 4;
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004E:
-		result = telIpcReleasePdpContext();
+		result = telIpcReleasePdpContext(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004F:
 		if (inCount > 1)
@@ -1567,11 +1752,11 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 				static_cast<const TelIpcCheckImsiReq *>(inList[1].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050050:
-		result = telIpcStartApnListDownload();
+		result = telIpcStartApnListDownload(NULL, session);
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050051:
 		if (inCount > 0)
-			result = telIpcCheckContentDownloadAllowed(
+			result = telIpcCheckContentDownloadAllowed(NULL, session,
 				*static_cast<const int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050052:
@@ -1583,7 +1768,7 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050053:
 		if (inCount > 0)
-			result = telIpcCheckRoamingDownloadAllowed(
+			result = telIpcCheckRoamingDownloadAllowed(NULL, session,
 				*static_cast<const unsigned int *>(inList[0].pData));
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050054:

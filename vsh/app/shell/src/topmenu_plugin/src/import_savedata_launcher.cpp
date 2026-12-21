@@ -56,10 +56,8 @@ static void onImportSavedataPluginLoaded(paf::Plugin *plugin)
 
 	ImportSavedataInterface *iface =
 		(ImportSavedataInterface *)plugin->GetInterface(1);
-	if (iface == NULL) {
+	if (iface == NULL)
 		paf::Plugin::UnloadAsync("import_savedata_plugin", NULL, NULL);
-		return;
-	}
 
 	if (iface->setStateCallback(onImportSavedataStateChanged, NULL) != 0 ||
 	    iface->startImport(s_importSavedataTitle, onImportSavedataFinished, NULL) != 0) {

@@ -79,13 +79,6 @@ ProtocolVersion GetPushProtocolVersion(bool *isBeta)
 	return ProtocolVersion(ver);
 }
 
-int GetPushProtocolType(void)
-{
-	bool isBeta = false;
-	ProtocolVersion ver = GetPushProtocolVersion(&isBeta);
-	return static_cast<int>(ver.version);
-}
-
 int InitService(void)
 {
 	int ret;

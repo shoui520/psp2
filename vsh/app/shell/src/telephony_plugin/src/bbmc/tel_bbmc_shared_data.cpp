@@ -146,25 +146,33 @@ TelBbmcSharedData::~TelBbmcSharedData()
 
 TelephonyResult TelBbmcSharedData::Initialize()
 {
-	if (g_telBbmcSharedData != NULL)
-		return TelephonyResult(kTelErrAlreadyInit);
+	TelephonyResult res;
+	if (g_telBbmcSharedData != NULL) {
+		res.SetCode(kTelErrAlreadyInit);
+		return res;
+	}
 
 	g_telBbmcSharedData = new (telGetAllocator()) TelBbmcSharedData();
-	if (g_telBbmcSharedData == NULL)
-		return TelephonyResult(kTelErrNoMemory);
+	if (g_telBbmcSharedData == NULL) {
+		res.SetCode(kTelErrNoMemory);
+		return res;
+	}
 
-	TelephonyResult res = TelBbmcLogManager::Initialize();
+	res = TelBbmcLogManager::Initialize();
+	(void)res.GetCode();
 	return res;
 }
 
 TelephonyResult TelBbmcSharedData::Terminate()
 {
-	TelBbmcLogManager::Terminate();
+	TelephonyResult res;
+	TelephonyResult logRes = TelBbmcLogManager::Terminate();
+	(void)logRes.GetCode();
 	if (g_telBbmcSharedData != NULL) {
 		delete g_telBbmcSharedData;
 		g_telBbmcSharedData = NULL;
 	}
-	return TelephonyResult();
+	return res;
 }
 
 TelBbmcSharedData *TelBbmcSharedData::GetInstance()
@@ -346,19 +354,23 @@ void TelBbmcSharedData::GetHomePlmn(SceUInt16 *outMcc, SceUInt16 *outMnc)
 
 TelephonyResult TelBbmcSharedData::CheckSimCondition()
 {
+	TelephonyResult res;
 	if (GetInt(524310) != 0) {
 		if (GetInt(524300) == 1)
-			return TelephonyResult(kTelErrHighTemp);
-		if (GetBool(524292) && GetInt(524310) == 1)
-			return TelephonyResult(kTelErrSimLocked);
-		return TelephonyResult(kTelErrNoSim);
+			res.SetCode(kTelErrHighTemp);
+		else if (GetBool(524292) && GetInt(524310) == 1)
+			res.SetCode(kTelErrSimLocked);
+		else
+			res.SetCode(kTelErrNoSim);
+		return res;
 	}
 	if (GetInt(524309) != 0) {
 		if (GetBool(524294))
-			return TelephonyResult(kTelErrRoamRestricted);
-		return TelephonyResult();
+			res.SetCode(kTelErrRoamRestricted);
+		return res;
 	}
-	return TelephonyResult(kTelErrNotAvailable);
+	res.SetCode(kTelErrNotAvailable);
+	return res;
 }
 
 bool TelBbmcSharedData::IsRadioReady()
@@ -419,7 +431,7 @@ bool TelBbmcSharedData::HasControlKeyStatus()
 	} else if (state <= 3) {
 		return true;
 	}
-	return GetBool(524291);
+	return GetBool(524291) ? true : false;
 }
 
 void TelBbmcSharedData::SetSimStateAttributes(SceUInt32 simState, bool simInvalid)

@@ -28,7 +28,7 @@ static SceInt32 s_activeTxCount = 0;
 static SceInt32 s_nextTxId = NP_COMMUNITY_TX_ID_SENTINEL;
 static SceUInt8 s_memoryInitialized = 0;
 
-static SceUID s_clientListMutex = -1;
+static SceUID s_clientListMutex;
 static NpCommunityBackendClient s_clientListHead;
 static SceUID s_txListMutex;
 static NpCommunityBackendTx s_txListHead;
@@ -83,8 +83,7 @@ static inline __attribute__((always_inline)) void npCommunityDestroyClientResour
 		sceHttpDeleteTemplate(client->httpTemplateId);
 		client->httpTemplateId = 0;
 	}
-	if (client->clientMutexId > 0)
-		sceKernelDeleteMutex(client->clientMutexId);
+	sceKernelDeleteMutex(client->clientMutexId);
 	npCommunityFree(client);
 }
 
@@ -372,9 +371,9 @@ static int npCommunityClientListTerm(void)
 	while (node != NULL) {
 		NpCommunityBackendClient *nextNode = node->next;
 		if (node->prev != NULL)
-			node->prev->next = nextNode;
-		if (nextNode != NULL)
-			nextNode->prev = node->prev;
+			node->prev->next = node->next;
+		if (node->next != NULL)
+			node->next->prev = node->prev;
 		npCommunityDestroyClientResources(node);
 		node = nextNode;
 	}
@@ -1281,7 +1280,7 @@ int npCommunityHttpOpenOnConn(NpCommunityBackendTx *tx, SceInt32 connId, int end
 			      const void *endpointParam, SceSize contentLength)
 {
 	char *url = NULL;
-	SceInt32 method = SCE_HTTP_METHOD_GET;
+	SceInt32 method;
 	npCommunityBuildUrl(&url, &method, tx, endpointId, endpointParam);
 	int ret = npCommunityHttpOpenUrl(url, method, connId, tx, contentLength);
 	if (url != NULL)
@@ -1294,7 +1293,7 @@ int npCommunityHttpOpen(NpCommunityBackendTx *tx, int endpointId, const void *en
 			SceSize contentLength)
 {
 	char *url = NULL;
-	SceInt32 method = SCE_HTTP_METHOD_GET;
+	SceInt32 method;
 	npCommunityBuildUrl(&url, &method, tx, endpointId, endpointParam);
 	int ret = npCommunityHttpOpenUrl(url, method, 0, tx, contentLength);
 	if (url != NULL)

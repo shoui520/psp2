@@ -40,7 +40,7 @@ static void showWidgetImmediate(paf::ui::Widget *widget)
 	if (!widget->m_transition_complete) {
 		widget->m_transition = 0xFF;
 		widget->m_transition_complete = true;
-		widget->DoTransition_core(1.0f, true);
+		widget->DoTransition_core(0.0f, true);
 	}
 	ScePafWidget_FF5BC957(widget, NULL, 2, 0.0f, NULL);
 }
@@ -49,7 +49,7 @@ static void hideWidgetWithTimer(paf::ui::Widget *widget, paf::Timer *timer)
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;
-	widget->DoTransitionReverse_core(1.0f, true);
+	widget->DoTransitionReverse_core(0.0f, true);
 	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
 }
 
@@ -185,9 +185,9 @@ static void onBackgroundImageLoaded(int32_t eventType, paf::ui::Handler *self,
 
 	if (!g_topWindow->m_openingLiveArea && appData->m_bgLoadPendingCount > 0) {
 		appData->m_bgLoadPendingCount = 0;
-		appData->ShowAnimated(0.0f);
+		appData->ShowAnimated(600.0f);
 	} else if (appData->m_bgLoadPendingCount == 0) {
-		appData->ShowAnimated(0.0f);
+		appData->ShowAnimated(600.0f);
 	}
 
 	self->DeleteEventCallback(0x100005, onBackgroundImageLoaded, userData);
@@ -207,8 +207,7 @@ static void onContentAlphaRestored(paf::Timer *timer, paf::ui::AnimListener *lis
 	if (snapPlane != NULL && appData->m_hasSnapshot) {
 		paf::graph::PlaneObj *planeObj =
 			(paf::graph::PlaneObj *)snapPlane->GetDrawObj(0);
-		if (planeObj != NULL)
-			planeObj->m_draw_style.blend = 0xFu;
+		planeObj->m_draw_style.blend |= 0xFu;
 	}
 }
 
@@ -312,11 +311,11 @@ void TopTabAppData::HideAnimated(float durationSec)
 	paf::math::v4 zeroScale(0.0f, 0.0f, 0.0f, 0.0f);
 	if (durationSec > 0.0f) {
 		m_rootWidget->SetMetaAlpha(
-			0.0f, createTabAppTimer(durationSec * 1000.0f, paf::Timer::FUNC_QUAD_OUT),
+			0.0f, createTabAppTimer(durationSec, (paf::Timer::Func)0x15),
 			0x10003, 0.0f, 2, NULL, NULL);
 		m_rootWidget->SetScale(
 			zeroScale,
-			createTabAppTimer(durationSec * 1000.0f, paf::Timer::FUNC_BACK_IN),
+			createTabAppTimer(durationSec, (paf::Timer::Func)0x24),
 			0x10005, 0.0f, 2, NULL, NULL);
 	} else {
 		m_rootWidget->SetMetaAlpha(0.0f, NULL, 0x10003, 0.0f, 0, NULL, NULL);
@@ -434,7 +433,7 @@ TopTabAppData::~TopTabAppData()
 /* 0x8129700E */
 void TopTabAppData::ShowAnimated(float durationSec)
 {
-	ApplauncherInterface *launcherIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *launcherIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (launcherIf != NULL) {
 		paf::string titleCopy(m_titleId);
 		typedef void (*EndIconEffectFn)(const paf::string &titleId);
@@ -602,9 +601,11 @@ void TopTabAppData::OnDeactivateTab()
 	if (m_pageTurn->m_turn_state != paf::ui::PageTurnBase::ST_PAGETURN_DISABLE)
 		showWidgetImmediate(m_cornerSupplier);
 
-	m_pageTurn->m_hit_detect_mode = 0;
-	m_pageTurn->m_hit_detect_b_mode = 0;
-	ScePafWidget_21125870(m_pageTurn, 0x20u);
+	if (m_pageTurn != NULL) {
+		m_pageTurn->m_hit_detect_mode = 0;
+		m_pageTurn->m_hit_detect_b_mode = 0;
+		ScePafWidget_21125870(m_pageTurn, 0x20u);
+	}
 }
 
 /* 0x8129770C */
@@ -613,7 +614,7 @@ void TopTabAppData::OnBgLoadStepDone()
 	if (m_bgLoadPendingCount > 0) {
 		--m_bgLoadPendingCount;
 		if (m_bgLoadPendingCount == 0)
-			ShowAnimated(0.0f);
+			ShowAnimated(600.0f);
 	}
 }
 
@@ -802,8 +803,8 @@ void TopTabAppData::LoadBackgroundImage()
 	m_ownerTab->m_poolSlot->cacheManager->CreateImageCache(
 		paf::string(bgPath), bgCache, NULL, NULL);
 
-	m_pageTurn->AddEventCallback(0x100005, onBackgroundImageLoaded, this);
-	m_pageTurn->AddEventCallback(0x100007, onBackgroundImageLoaded, this);
+	m_pageTurn->AddEventCallback(0x100005, onBackgroundImageLoaded, this, true);
+	m_pageTurn->AddEventCallback(0x100007, onBackgroundImageLoaded, this, true);
 
 	m_bgLoadPendingCount =
 		(!g_topWindow->m_openingLiveArea || g_topWindow->m_liveAreaReady) ? 1 : 2;
@@ -830,7 +831,7 @@ void TopTabAppData::SetupContent()
 			m_ownerTab->SetTitleText(utf16Title);
 		}
 		if (m_ownerTab->m_iconCache.get() == NULL) {
-			ApplauncherInterface *launcherIf = topmenuGetApplauncherInterface();
+			ApplauncherInterface *launcherIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 			paf::intrusive_ptr<paf::cache::CacheImageInterface> iconCache;
 			const char *origPath = sceLsdbGetOriginalPath(appInfo);
 			if (origPath != NULL) {

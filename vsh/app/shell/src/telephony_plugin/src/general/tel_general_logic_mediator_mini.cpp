@@ -713,9 +713,9 @@ void TelGeneralLogicMediatorMini::OnNotify(const TelEventInfo &event)
 {
 	if (event.GetEventId() == TEL_EVENT_ATTRIBUTE_CHANGED) {
 		(void)event.GetEventArg();
-		TelephonyResult(TEL_OK);
+		TelephonyResult();
 	} else {
-		TelephonyResult(TEL_OK);
+		TelephonyResult();
 	}
 }
 

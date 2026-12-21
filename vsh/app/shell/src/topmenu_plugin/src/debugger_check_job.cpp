@@ -327,14 +327,14 @@ void AppHomeDirCheckJob::Finish(int32_t result)
 } /* namespace */
 
 /* (0x81286FC0) */
-bool TopmenuAppProcess::StartOrResume(SceInt32 startArg)
+int TopmenuAppProcess::StartOrResume(SceInt32 startArg)
 {
 	if (m_launchState < 2)
-		return topmenuProcessLaunchAsync(this, startArg) != 0;
+		return topmenuProcessLaunchAsync(this, startArg);
 
 	m_pendingStart = false;
 	topmenuProcessSpawn(this, startArg, 0);
-	return true;
+	return 1;
 }
 
 /* (0x81286FDE) */
@@ -373,10 +373,8 @@ TopmenuAppProcess::TopmenuAppProcess(const paf::string &titleId, const LsdbAppIn
 /* (0x812870BC) */
 TopmenuAppProcess::~TopmenuAppProcess()
 {
-	if (m_checkJob.get() != NULL) {
+	if (m_checkJob.get() != NULL)
 		m_checkJob->Cancel();
-		m_checkJob.reset();
-	}
 }
 
 /* (0x81287190) */
@@ -484,7 +482,7 @@ void TopmenuAppProcess::OnResumeForeground()
 	if (m_tabAppData == NULL) {
 		topmenuSetShellViewMode(g_topWindow, 2);
 	} else {
-		m_tabAppData->OnEnterViewport();
+		m_tabAppData->ReportLiveAreaOpen();
 		SceInt32 viewKind = m_tabAppData->m_viewKind;
 		if (viewKind == 1) {
 			topmenuSetShellViewMode(g_topWindow, 2);
@@ -508,7 +506,7 @@ void TopmenuAppProcess::OnResumeForeground()
 void TopmenuAppProcess::OnSuspendBackground()
 {
 	if (m_tabAppData != NULL) {
-		m_tabAppData->OnLeaveViewport();
+		m_tabAppData->ReportLiveAreaClose();
 		SceInt32 viewKind = m_tabAppData->m_viewKind;
 		if (viewKind == 1) {
 			if (m_tabAppData->m_screenCopy != NULL)
@@ -518,15 +516,14 @@ void TopmenuAppProcess::OnSuspendBackground()
 			if (m_tabAppData->m_appViewState == 1) {
 				if (screenCopy != NULL)
 					screenCopy->CaptureAndPublish();
-			} else if (screenCopy != NULL && screenCopy->IsReady()) {
-				m_tabAppData->SetSnapshotSurface(screenCopy->m_surface);
+			} else if (screenCopy->IsReady()) {
+				m_tabAppData->SetSnapshotSurface(m_tabAppData->m_screenCopy->m_surface);
 			} else {
 				paf::intrusive_ptr<paf::graph::Surface> emptySurface;
 				m_tabAppData->SetSnapshotSurface(emptySurface);
 			}
 			m_tabAppData->m_captureCountdown = 1;
-			if (m_tabAppData->m_screenCopy != NULL)
-				m_tabAppData->m_screenCopy->ClearState();
+			m_tabAppData->m_screenCopy->ClearState();
 		}
 	}
 

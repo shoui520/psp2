@@ -123,7 +123,7 @@ LsdbAppInfoPtr *topmenuProcessGetAppInfo(TopmenuProcessBase *proc)
 }
 
 /* (0x8129A172) */
-void topmenuProcessSetState(TopmenuProcessBase *proc, SceInt32 state)
+__attribute__((noinline)) void topmenuProcessSetState(TopmenuProcessBase *proc, SceInt32 state)
 {
 	proc->m_procState = state;
 	if (proc->m_owner == NULL)

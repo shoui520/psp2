@@ -378,13 +378,11 @@ int GetServerAddrTrans::ReceiveResponse(void *httpClient, ServerAddr *outAddr, i
 	return ret;
 }
 
-extern int GetPushProtocolType(void);
-
 int ResolveServerAddr(void *httpClient, int httpTmplId, void *info, void *serverAddr, void *outRetrySec) {
 	GetServerAddrTrans trans(GetAllocatorWithError(), info);
 	int ret = trans.SendRequest(
 		httpClient,
-		reinterpret_cast<const void *>(static_cast<uintptr_t>(GetPushProtocolType())),
+		GetNpHttpClient(),
 		reinterpret_cast<void *>(static_cast<uintptr_t>(httpTmplId)));
 	if (ret < 0) {
 		return ret;

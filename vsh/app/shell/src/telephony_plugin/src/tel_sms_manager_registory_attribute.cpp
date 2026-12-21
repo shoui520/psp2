@@ -105,7 +105,7 @@ TelephonyResult TelSmsManagerRegistoryAttribute::ReadWithOverride(TelAttributeVa
 			paf::pair<paf::map<int, TelAttributeValue>::iterator, bool> ins =
 				m_cache.insert(paf::pair<int, TelAttributeValue>(outAttr->attributeId, *outAttr));
 			if (!ins.second)
-				res = TelephonyResult(TEL_ERR_ATTR_INSERT_FAILED);
+				res.SetCode(TEL_ERR_ATTR_INSERT_FAILED);
 		}
 	} else if (attrId == TEL_ATTR_ANTENNA_DISP_TYPE ||
 		   attrId == TEL_ATTR_PRODUCT_TARGET_OPERATOR) {
@@ -114,7 +114,7 @@ TelephonyResult TelSmsManagerRegistoryAttribute::ReadWithOverride(TelAttributeVa
 		if (useDebug != 0)
 			res = TelRegistoryAttributeBase::GetAttribute(outAttr);
 		else
-			res = TelephonyResult(TEL_ERR_ATTR_NOT_SUPPORTED);
+			res.SetCode(TEL_ERR_ATTR_NOT_SUPPORTED);
 	} else {
 		res = TelRegistoryAttributeBase::GetAttribute(outAttr);
 	}

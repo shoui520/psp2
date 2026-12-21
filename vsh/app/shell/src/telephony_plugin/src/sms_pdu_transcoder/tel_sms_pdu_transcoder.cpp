@@ -208,7 +208,7 @@ TelephonyResult telConvertSubmitPduToLoopbackDeliver(const TelPhoneNumber &sende
 
 	WmsRawTsData deliverRaw;
 	if (wmsTsEncode(&deliverTs, &deliverRaw) != WMS_OK) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	} else {
 		SceUInt8 outBuf[255];
 		memset(outBuf, 0, sizeof(outBuf));
@@ -281,7 +281,7 @@ TelephonyResult TelSmsPduGenerator::BuildCdmaSubmit(const TelSmsMessage &message
 	cdma.userData.dataLength = byteLen;
 
 	if (byteLen > WMS_MAX_CDMA_USER_DATA) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	} else {
 		sce_paf_memset(cdma.userData.bytes, 0, sizeof(cdma.userData.bytes));
 		sce_paf_memcpy(cdma.userData.bytes, ScePafMisc_53948F03(encodedBody),
@@ -312,7 +312,7 @@ TelephonyResult TelSmsPduGenerator::BuildGsmAddress(const TelSmsMessage &message
 	int len = (int)ScePafMisc_40753A45(encodedAddr);
 
 	if (wmsTsIsValidAsciiDigits(digits, len) == 0) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	} else {
 		WmsAddress &addr = outTsData->u.gwPp.u.submit.address;
 		addr.digitMode = WMS_DIGIT_MODE_4_BIT;
@@ -320,7 +320,7 @@ TelephonyResult TelSmsPduGenerator::BuildGsmAddress(const TelSmsMessage &message
 		addr.numberPlan = 1;
 		addr.digitCount = (SceUInt8)len;
 		if (addr.digitCount > WMS_MAX_ADDRESS_DIGITS) {
-			res = TelephonyResult(kTelErrPduFailed);
+			res.SetCode(kTelErrPduFailed);
 		} else {
 			sce_paf_memset(addr.digits, 0, sizeof(addr.digits));
 			sce_paf_memcpy(addr.digits, ScePafMisc_A7C6AF5C(encodedAddr),
@@ -355,7 +355,7 @@ TelephonyResult TelSmsPduGenerator::BuildGsmUserData(const TelSmsMessage &messag
 	if (message.NeedsUcs2Encoding()) {
 		size_t charLen = ScePafMisc_183DD5C3(encodedBody);
 		if ((unsigned int)(2 * charLen) > WMS_MAX_GW_USER_DATA) {
-			res = TelephonyResult(kTelErrPduFailed);
+			res.SetCode(kTelErrPduFailed);
 		} else {
 			sub.userData.dataLength = (SceUInt16)(2 * charLen);
 			for (size_t i = 0; i < charLen; ++i) {
@@ -373,7 +373,7 @@ TelephonyResult TelSmsPduGenerator::BuildGsmUserData(const TelSmsMessage &messag
 			wideBody, TEL_GSM7_LANG_DEFAULT);
 		sub.userData.dataLength = encLen;
 		if (encLen > WMS_MAX_GW_USER_DATA) {
-			res = TelephonyResult(kTelErrPduFailed);
+			res.SetCode(kTelErrPduFailed);
 		} else {
 			TelSmsMessageHelper::EncodeUtf16ToGsm7(
 				wideBody, TEL_GSM7_LANG_DEFAULT, sub.userData.bytes);
@@ -458,21 +458,21 @@ TelephonyResult TelSmsPduParser::ParseCdmaDeliver(const WmsClientTsData &tsData,
 	const WmsCdmaBearerData &cdma = tsData.u.cdma;
 
 	if (tsData.format != WMS_FORMAT_CDMA) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
 	if (res.GetCode() != TEL_OK) {
 		return res;
 	}
 
 	if (cdma.messageId.type != 1) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
 	if (res.GetCode() != TEL_OK) {
 		return res;
 	}
 
 	if (cdma.messageId.udhPresent) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
 	if (res.GetCode() != TEL_OK) {
 		return res;
@@ -481,7 +481,7 @@ TelephonyResult TelSmsPduParser::ParseCdmaDeliver(const WmsClientTsData &tsData,
 	SceUInt8 decodedBody[16];
 	ScePafMisc_E13019F7(decodedBody, cdma.userData.bytes, 2);
 	if (cdma.userData.encoding != WMS_CDMA_ENC_UNICODE || cdma.userData.dataLength > 0x8C) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	} else {
 		paf::wstring wideBody;
 		ScePafMisc_1BE491D4(&wideBody, decodedBody);
@@ -550,7 +550,7 @@ TelephonyResult TelSmsPduParser::ParseGsmDeliver(const WmsClientTsData &tsData,
 		outMessage->SetBody(wideBody);
 		ScePafMisc_B45A7521(decoded);
 	} else {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
 
 	TelSmsMessageBuilder builder(outMessage);
@@ -614,7 +614,7 @@ TelephonyResult TelSmsPduParser::ParseGsmAddress(const WmsClientTsData &tsData,
 	const WmsAddress &addr = tsData.u.gwPp.u.deliver.address;
 
 	if (addr.digitMode < 0 || addr.digitMode > 1) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
 	if (res.GetCode() != TEL_OK) {
 		return res;
@@ -676,10 +676,13 @@ __attribute__((noinline)) TelephonyResult TelSmsPduParser::ValidateGsmDeliver(co
 	TelephonyResult res;
 
 	if (tsData.format != WMS_FORMAT_GW_PP) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	}
-	if (res.GetCode() == TEL_OK && tsData.u.gwPp.tpduType != WMS_TPDU_DELIVER) {
-		res = TelephonyResult(kTelErrPduFailed);
+	if (res.GetCode() == TEL_OK) {
+		if (tsData.u.gwPp.tpduType != WMS_TPDU_DELIVER) {
+			res.SetCode(kTelErrPduFailed);
+		}
+		(void)res.GetCode();
 	}
 	return res;
 }
@@ -703,7 +706,7 @@ TelephonyResult TelSmsPduParser::ExtractGsmTpdu(const TelSmsProtocolDataUnit &pd
 	outRawData->format = m_wmsFormat;
 	outRawData->length = tpduLen;
 	if ((outRawData->bytes[0] & 0x03) != 0) {
-		res = TelephonyResult(kTelErrPduFailed);
+		res.SetCode(kTelErrPduFailed);
 	} else {
 		outRawData->tpduType = WMS_TPDU_DELIVER;
 	}

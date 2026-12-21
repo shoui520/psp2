@@ -56,7 +56,7 @@ TelephonyResult TelMccMncUtil::ResolveFromImsi(TelephonyPlmn *outPlmn, const paf
 	mccStr.assign(imsi, 0, 3);
 	mncStr.assign(imsi, 3, matchedLen - 3);
 	outPlmn->SetMccMncStrings(mccStr, mncStr);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DF75E */
@@ -73,7 +73,7 @@ TelephonyResult TelMccMncUtil::ResolveFromNumeric(TelephonyPlmn *outPlmn, SceUIn
 	twoDigitCandidate.SetMnc(mnc, 2);
 	if (HasApnEntry(twoDigitCandidate.GetPlmnString(), 5)) {
 		*outPlmn = twoDigitCandidate;
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	TelephonyPlmn threeDigitCandidate;
@@ -81,7 +81,7 @@ TelephonyResult TelMccMncUtil::ResolveFromNumeric(TelephonyPlmn *outPlmn, SceUIn
 	threeDigitCandidate.SetMnc(mnc, 3);
 	if (HasApnEntry(threeDigitCandidate.GetPlmnString(), 6)) {
 		*outPlmn = threeDigitCandidate;
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	return TelephonyResult(TEL_ERR_FAILED);

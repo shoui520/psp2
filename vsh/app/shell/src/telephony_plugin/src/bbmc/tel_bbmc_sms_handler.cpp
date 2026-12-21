@@ -241,7 +241,7 @@ bool TelBbmcSmsHandler::CanProcessTimerRetry()
 
 SceUInt32 TelBbmcSmsHandler::GetFeatureId()
 {
-	return 4u;
+	return 2u;
 }
 
 SceUInt32 TelBbmcSmsHandler::GetEventMask()

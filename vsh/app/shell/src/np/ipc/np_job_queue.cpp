@@ -91,6 +91,17 @@ static __attribute__((noinline)) void npLwCondDestroy(NpIpcLwCond *cond)
 	}
 }
 
+static __attribute__((noinline)) NpIpcLwCond *npLwCondDtor(NpIpcLwCond *cond)
+{
+	SceKernelLwCondWork zeroWork;
+	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
+	if (sceClibMemcmp(&cond->work, &zeroWork, sizeof(cond->work)) != 0) {
+		sceKernelDeleteLwCond(&cond->work);
+		sceClibMemset(&cond->work, 0, sizeof(cond->work));
+	}
+	return cond;
+}
+
 /* 0x813264F2 */
 static __attribute__((noinline)) int npLwCondCreate(NpIpcLwCond *cond, const char *name, NpIpcLwMutex *mutex)
 {
@@ -315,7 +326,7 @@ NpJobQueue::NpJobQueue()
 NpJobQueue::~NpJobQueue()
 {
 	Shutdown();
-	npLwCondDestroy(&m_cond);
+	npLwCondDtor(&m_cond);
 	npLwMutexDtor(&m_mutex);
 }
 

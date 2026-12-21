@@ -61,7 +61,7 @@ static TelephonyResult createParentDirectories(const paf::string &filePath)
 		buf[prefixLen] = '\0';
 		int err = paf::Dir::Create(buf, 0x106u);
 		if (err != 0 && err != -2147418095) { /* SCE_ERROR_ERRNO_EEXIST */
-			res = TelephonyResult(err);
+			res.SetCode(err);
 			break;
 		}
 		cursor = slash + 1;
@@ -396,12 +396,12 @@ TelephonyResult TelSmsDbMigrator::CopyFile(const paf::string &srcPath,
 		if (bytesRead == 0)
 			break;
 		if (bytesRead < 0) {
-			res = TelephonyResult(bytesRead);
+			res.SetCode(bytesRead);
 			break;
 		}
 		int bytesWritten = dstFile.Write(buffer->GetAddr(), static_cast<size_t>(bytesRead));
 		if (bytesWritten < 0) {
-			res = TelephonyResult(bytesWritten);
+			res.SetCode(bytesWritten);
 			break;
 		}
 		remaining -= bytesRead;

@@ -163,7 +163,7 @@ static int onCoredumpRegChanged(int notifyId, int notifyCount, int notifyArg, vo
 	(void)notifyCount;
 	(void)notifyArg;
 	(void)userData;
-	int flagVal = 0;
+	int flagVal;
 	if (sceRegMgrGetKeyInt("/CONFIG/COREDUMP/UPLOADER", "enable_flag", &flagVal) == 0)
 		g_uploaderEnabled = (flagVal != 0);
 	if (sceRegMgrGetKeyInt("/CONFIG/COREDUMP/UPLOADER", "auto_flag", &flagVal) == 0)
@@ -178,7 +178,7 @@ static void onCrashReportEnded(int code, const void *data, SceSize size, void *a
 	(void)size;
 	(void)arg;
 	const ShellAppEvent *ev = static_cast<const ShellAppEvent *>(data);
-	if (ev != NULL && ev->titleId != NULL && sce_paf_strcmp(ev->titleId, "NPXS10077") == 0)
+	if (sce_paf_strcmp(ev->titleId, "NPXS10077") == 0)
 		enqueueCleanUpJob(true, true);
 }
 
@@ -870,7 +870,7 @@ int topmenuCheckCrashReportFile(void)
 	g_hasBootCrashCaf = paf::LocalFile::IsFile("ux0:data/crash_report.caf");
 	if (g_hasBootCrashCaf)
 		setGamePluginDialogHold(true);
-	return g_hasBootCrashCaf ? 1 : 0;
+	return g_hasBootCrashCaf;
 }
 
 /* (0x81291FE0) */
@@ -917,7 +917,7 @@ void topmenuCoredumpInit(void)
 		return;
 	}
 
-	int flagVal = 0;
+	int flagVal;
 	if (sceRegMgrGetKeyInt("/CONFIG/COREDUMP/UPLOADER", "enable_flag", &flagVal) == 0)
 		g_uploaderEnabled = (flagVal != 0);
 	if (sceRegMgrGetKeyInt("/CONFIG/COREDUMP/UPLOADER", "auto_flag", &flagVal) == 0)

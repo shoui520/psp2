@@ -527,7 +527,7 @@ TelephonyResult TelBbmcSimHandler::QueryPlmnModeBitUnlocked(int *outModeBit)
 	} else if (modeBit == 1) {
 		*outModeBit = 1;
 	} else {
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	}
 	LogU16(9, (SceUInt16)modeBit);
 	return res;
@@ -557,7 +557,7 @@ bool TelBbmcSimHandler::CanProcessTimerRetry()
 
 SceUInt32 TelBbmcSimHandler::GetFeatureId()
 {
-	return 2u;
+	return 4u;
 }
 
 SceUInt32 TelBbmcSimHandler::GetEventMask()
@@ -753,8 +753,8 @@ int TelBbmcSimHandler::HandleCallbackEvent(int notifyCount, SceUInt32 eventBits,
 
 	SceUInt32 handled = 0;
 	bool simRemoved = false;
-	bool hasErr = (eventBits & 0x800u) != 0;
-	bool simReady = (eventBits & 2u) != 0;
+	SceUInt32 hasErr = eventBits & 0x800u;
+	SceUInt32 simReady = eventBits & 2u;
 
 	if ((eventBits & 0x08000003u) != 0) {
 		int curState = m_sharedData->GetInt(524300);

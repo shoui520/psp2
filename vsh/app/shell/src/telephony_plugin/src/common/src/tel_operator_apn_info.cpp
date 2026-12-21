@@ -29,7 +29,7 @@ TelOperatorApnInfo::~TelOperatorApnInfo()
 /* 0x814536DC */
 void *TelOperatorApnInfo::CloneObject() const
 {
-	return new TelOperatorApnInfo(*this);
+	return new (telGetAllocator()) TelOperatorApnInfo(*this);
 }
 
 /* 0x813DC394 */
@@ -80,7 +80,7 @@ bool TelOperatorApnInfo::IsAutoSelectable() const
 TelephonyResult TelOperatorApnInfo::SetContractStringId(const paf::string &contractStringId)
 {
 	m_contractStringId = contractStringId;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DC4DC */

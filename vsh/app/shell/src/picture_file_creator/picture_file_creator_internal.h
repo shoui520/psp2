@@ -196,9 +196,9 @@ public:
 private:
 	uint32_t m_ifdCapacity;
 	uint32_t m_ifdWritten;
-	bool m_inApp1;
-	bool m_inTiff;
-	bool m_inIfd;
+	uint8_t m_inApp1;
+	uint8_t m_inTiff;
+	uint8_t m_inIfd;
 	uint8_t *m_buffer;
 	uint32_t m_bufferSize;
 	uint32_t m_tiffBase;

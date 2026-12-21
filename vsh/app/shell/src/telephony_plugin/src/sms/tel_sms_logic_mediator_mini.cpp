@@ -23,7 +23,7 @@ TelSmsLogicMediatorMini::~TelSmsLogicMediatorMini()
 void TelSmsLogicMediatorMini::OnNotify(const TelEventInfo &event)
 {
 	(void)event.GetEventId();
-	TelephonyResult(TEL_OK);
+	TelephonyResult();
 }
 
 } /* namespace telephony */

@@ -18,7 +18,7 @@ TelTemporaryAttributeBase::TelTemporaryAttributeBase()
 TelephonyResult TelTemporaryAttributeBase::Terminate()
 {
 	m_values.clear();
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813E3778 */
@@ -31,7 +31,7 @@ TelephonyResult TelTemporaryAttributeBase::SetAttribute(const TelAttributeValue 
 	else
 		m_values.insert(paf::pair<int, TelAttributeValue>(attr.attributeId, attr));
 	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813E3894 */
@@ -41,7 +41,7 @@ TelephonyResult TelTemporaryAttributeBase::GetAttribute(TelAttributeValue *outAt
 	m_mutex.Lock();
 	paf::map<int, TelAttributeValue>::iterator it = m_values.find(outAttr->attributeId);
 	if (it == m_values.end())
-		res = TelephonyResult(TEL_ERR_NOT_FOUND);
+		res.SetCode(TEL_ERR_NOT_FOUND);
 	else
 		*outAttr = it->second;
 	m_mutex.Unlock();
@@ -55,7 +55,7 @@ TelephonyResult TelTemporaryAttributeBase::AddAttribute(const TelAttributeValue 
 	m_mutex.Lock();
 	paf::map<int, TelAttributeValue>::iterator it = m_values.find(delta.attributeId);
 	if (it == m_values.end()) {
-		res = TelephonyResult(TEL_ERR_NOT_FOUND);
+		res.SetCode(TEL_ERR_NOT_FOUND);
 	} else {
 		TelAttributeValue updated;
 		if (delta.valueType == TEL_ATTR_VAL_INT) {

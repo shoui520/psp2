@@ -557,6 +557,8 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 		ret = InitStorageObjects();
 		if (ret >= 0) {
 			ret = m_session->m_indexStorage->GetTitle(handle, &m_commId, m_titleRecord);
+			if (ret == static_cast<int>(0x80551693u))
+				ret = static_cast<int>(0x805516C6u);
 			if (ret >= 0) {
 				if ((openFlags & 4u) != 0) {
 					ret = m_confStorage->Open(handle);

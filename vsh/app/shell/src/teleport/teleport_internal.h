@@ -78,8 +78,6 @@ struct TeleportPendingLaunch {
 	SceNetId clientSocket;
 	SceInt32 launchMode;
 	paf::string appXml;
-
-	TeleportPendingLaunch() : clientSocket(0), launchMode(0) {}
 };
 
 /* UDP receive buffer descriptor */
@@ -369,8 +367,11 @@ public:
 /* Frame-ticked timer listener that registers/polls registry & power callbacks */
 class TeleportCallbackTimerListener : public paf::TimerListener {
 public:
-	TeleportCallbackTimerListener(paf::Timer *timer, TeleportNetMonitor *monitor)
-		: paf::TimerListener(timer, monitor), m_callbacksRegistered(false) {}
+	explicit TeleportCallbackTimerListener(TeleportNetMonitor *monitor)
+		: paf::TimerListener(new paf::Timer(1000.0f, paf::Timer::FUNC_LINEAR,
+						    paf::Timer::REPEAT_NONE, -1, NULL),
+				     monitor),
+		  m_callbacksRegistered(false) {}
 	virtual ~TeleportCallbackTimerListener() {}
 	virtual void OnFinish(void *timerData, void *userData);
 
@@ -389,7 +390,6 @@ public:
 		sce_paf_memset(m_localIpv4, 0, sizeof(m_localIpv4));
 		sce_paf_memset(m_macAddress, 0, sizeof(m_macAddress));
 	}
-	~TeleportNetMonitor() {}
 
 	static inline __attribute__((always_inline)) TeleportNetMonitor *GetInstance(void)
 	{

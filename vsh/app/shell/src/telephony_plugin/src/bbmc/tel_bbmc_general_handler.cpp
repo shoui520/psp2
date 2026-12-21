@@ -91,8 +91,8 @@ static __attribute__((noinline)) void validateNetworkInfo(SceBbmcNetworkInfo *in
 			break;
 		}
 	}
-	SceBbmcSignalStrengthInfo signalCopy;
-	sce_paf_memcpy(&signalCopy, &info->signal, sizeof(signalCopy));
+	char descCopy[68];
+	sce_paf_memcpy(descCopy, info->serving.description, sizeof(descCopy));
 }
 
 } /* anonymous namespace */
@@ -442,7 +442,8 @@ TelephonyResult TelBbmcGeneralHandler::GetRoamingInfo(TelRoamingInfo *outRoaming
 
 TelephonyResult TelBbmcGeneralHandler::GetServingPlmn(TelephonyPlmn *outPlmn)
 {
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	TelephonyResult res;
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
@@ -457,7 +458,7 @@ TelephonyResult TelBbmcGeneralHandler::GetServingPlmn(TelephonyPlmn *outPlmn)
 			outPlmn->SetName(name);
 		}
 	} else {
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	}
 	m_stateMutex.Unlock();
 	return res;
@@ -465,8 +466,9 @@ TelephonyResult TelBbmcGeneralHandler::GetServingPlmn(TelephonyPlmn *outPlmn)
 
 TelephonyResult TelBbmcGeneralHandler::GetPhoneNumber(TelPhoneNumber *outNumber)
 {
+	TelephonyResult res;
 	outNumber->SetDigits("");
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
@@ -474,7 +476,7 @@ TelephonyResult TelBbmcGeneralHandler::GetPhoneNumber(TelPhoneNumber *outNumber)
 	if (digits.size() != 0)
 		outNumber->SetDigits(digits.c_str());
 	else
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	return res;
 }
 
@@ -492,8 +494,8 @@ TelephonyResult TelBbmcGeneralHandler::ReserveOperationMode(SceUInt32 opMode)
 		if (PostTask(0x40u) < 0) {
 			res.SetCode(kTelErrBbmcDriver);
 		} else {
-			SceUInt32 lastEvent = 0;
-			int status = 0;
+			SceUInt32 lastEvent;
+			int status;
 			SceUInt32 matched = WaitSync(&lastEvent, &status, 30000000);
 			if (status < 0)
 				res.SetCode(kTelErrBbmcDriver);
@@ -700,8 +702,8 @@ TelephonyResult TelBbmcGeneralHandler::SetupSetValue(SceUInt32 kind,
 			m_stateMutex.Unlock();
 			res.SetCode(kTelErrBbmcDriver);
 		} else {
-			SceUInt32 lastEvent = 0;
-			int status = 0;
+			SceUInt32 lastEvent;
+			int status;
 			SceUInt32 matched = WaitSync(&lastEvent, &status, 30000000);
 			m_stateMutex.Lock();
 			--m_activeSetupCount;
@@ -752,8 +754,9 @@ TelephonyResult TelBbmcGeneralHandler::GetProfileSettings(
 
 TelephonyResult TelBbmcGeneralHandler::GetImsi(TelImeiInfo *outImsi)
 {
+	TelephonyResult res;
 	outImsi->SetImei(paf::string(""));
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
@@ -761,41 +764,44 @@ TelephonyResult TelBbmcGeneralHandler::GetImsi(TelImeiInfo *outImsi)
 	if (imsi.size() != 0)
 		outImsi->SetImei(imsi);
 	else
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	return res;
 }
 
 TelephonyResult TelBbmcGeneralHandler::GetImei(paf::string *outImei)
 {
+	TelephonyResult res;
 	*outImei = "";
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
 	if (m_sharedData->GetBool(524295))
 		*outImei = m_sharedData->GetString(524319);
 	else
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	return res;
 }
 
 TelephonyResult TelBbmcGeneralHandler::GetIccid(paf::string *outIccid)
 {
+	TelephonyResult res;
 	*outIccid = "";
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
 	if (m_sharedData->GetBool(524295))
 		*outIccid = m_sharedData->GetString(524320);
 	else
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	return res;
 }
 
 TelephonyResult TelBbmcGeneralHandler::GetHomePlmn(TelephonyPlmn *outPlmn)
 {
-	TelephonyResult res = TelBbmcSharedStatus::GetInstance()->CheckReady();
+	TelephonyResult res;
+	res = TelBbmcSharedStatus::GetInstance()->CheckReady();
 	if (res.GetCode() != 0)
 		return res;
 
@@ -806,7 +812,7 @@ TelephonyResult TelBbmcGeneralHandler::GetHomePlmn(TelephonyPlmn *outPlmn)
 		outPlmn->SetMccMnc(mcc, mnc);
 		outPlmn->SetName(m_sharedData->GetHomeDescription());
 	} else {
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	}
 	return res;
 }
@@ -829,7 +835,7 @@ TelephonyResult TelBbmcGeneralHandler::StartNetworkScan()
 			m_stateMutex.Unlock();
 
 			if (PostTask(0x200u) < 0)
-				res = TelephonyResult(kTelErrBbmcDriver);
+				res.SetCode(kTelErrBbmcDriver);
 		}
 	}
 
@@ -847,7 +853,7 @@ TelephonyResult TelBbmcGeneralHandler::GetNetworkScanInfo(
 		if (outScan != NULL)
 			sce_paf_memcpy(outScan, &m_scanInfo, sizeof(*outScan));
 	} else {
-		res = TelephonyResult(kTelErrNotAvailable);
+		res.SetCode(kTelErrNotAvailable);
 	}
 	m_stateMutex.Unlock();
 	return res;
@@ -924,7 +930,7 @@ TelephonyResult TelBbmcGeneralHandler::CheckComVersion(bool *outMatches)
 		return res;
 	}
 
-	SceUInt32 match = 0;
+	SceUInt32 match;
 	int ret = sceBbmcDLUpdaterCheckComVersion(m_subscriberId, &match);
 	if (ret == 0)
 		*outMatches = (match != 0);
@@ -975,7 +981,7 @@ bool TelBbmcGeneralHandler::CanProcessTimerRetry()
 
 SceUInt32 TelBbmcGeneralHandler::GetFeatureId()
 {
-	return 1u;
+	return 0u;
 }
 
 SceUInt32 TelBbmcGeneralHandler::GetEventMask()

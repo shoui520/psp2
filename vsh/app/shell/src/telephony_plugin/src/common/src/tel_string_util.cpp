@@ -115,6 +115,12 @@ int telFindFirstSetBit(SceUInt32 mask)
 	return kLowestBitLookup[(SceUInt8)(58U * lowestBit) >> 5] + bitOffset;
 }
 
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+TelObject::~TelObject()
+{
+}
+#endif
+
 /* TelObject::Clone (0x8142B2C8) */
 paf::common::SharedPtr<TelObject> TelObject::Clone() const
 {
@@ -132,6 +138,13 @@ __attribute__((noinline)) void TelEventInfo::SetEventResult(int result)
 {
 	m_eventResult = result;
 }
+
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+__attribute__((noinline)) void TelEventInfo::SetTimerHandle(SceUID timerId)
+{
+	m_timerHandle = timerId;
+}
+#endif
 
 /* 0x813CF604 (TOOL) */
 __attribute__((noinline)) TelAttributeStore::TelAttributeStore()
@@ -252,14 +265,16 @@ TelImeiInfo::~TelImeiInfo()
 
 TelephonyResult TelImeiInfo::SetImei(const paf::string &imei)
 {
+	TelephonyResult ret;
 	m_imei = imei;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelImeiInfo::GetImei(paf::string *outImei) const
 {
+	TelephonyResult ret;
 	*outImei = m_imei;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813DD740 */

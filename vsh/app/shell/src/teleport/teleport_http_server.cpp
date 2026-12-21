@@ -497,17 +497,18 @@ SceInt32 TeleportHttpServer::Start(const TeleportHttpCallbacks &callbacks)
 /* 0x813A10A0 */
 SceInt32 TeleportHttpServer::Stop(void)
 {
-	m_thread->m_stopState = 2;
-	if (m_thread->m_epollId != 0) {
-		sceNetEpollAbort(m_thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
-		sceNetEpollDestroy(m_thread->m_epollId);
-		m_thread->m_epollId = 0;
+	TeleportHttpServerThread *thread = m_thread;
+	thread->m_stopState = 2;
+	if (thread->m_epollId != 0) {
+		sceNetEpollAbort(thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
+		sceNetEpollDestroy(thread->m_epollId);
+		thread->m_epollId = 0;
 	}
-	if (m_thread->m_listenSocket != 0) {
-		sceNetSocketAbort(m_thread->m_listenSocket,
+	if (thread->m_listenSocket != 0) {
+		sceNetSocketAbort(thread->m_listenSocket,
 				  SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
-		sceNetSocketClose(m_thread->m_listenSocket);
-		m_thread->m_listenSocket = 0;
+		sceNetSocketClose(thread->m_listenSocket);
+		thread->m_listenSocket = 0;
 	}
 	return 0;
 }
@@ -515,27 +516,28 @@ SceInt32 TeleportHttpServer::Stop(void)
 /* 0x813A10D4 */
 SceInt32 TeleportHttpServer::Reconfigure(const SceUInt8 localIpv4[4], SceUInt16 port)
 {
-	m_thread->m_stopState = 0;
-	if (m_thread->m_epollId != 0) {
-		sceNetEpollAbort(m_thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
-		sceNetEpollDestroy(m_thread->m_epollId);
-		m_thread->m_epollId = 0;
+	TeleportHttpServerThread *thread = m_thread;
+	thread->m_stopState = 0;
+	if (thread->m_epollId != 0) {
+		sceNetEpollAbort(thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
+		sceNetEpollDestroy(thread->m_epollId);
+		thread->m_epollId = 0;
 	}
-	if (m_thread->m_listenSocket != 0) {
-		sceNetSocketAbort(m_thread->m_listenSocket,
+	if (thread->m_listenSocket != 0) {
+		sceNetSocketAbort(thread->m_listenSocket,
 				  SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
-		sceNetSocketClose(m_thread->m_listenSocket);
-		m_thread->m_listenSocket = 0;
+		sceNetSocketClose(thread->m_listenSocket);
+		thread->m_listenSocket = 0;
 	}
 
-	sce_paf_memcpy(m_thread->m_localIpv4, localIpv4, 4);
+	sce_paf_memcpy(thread->m_localIpv4, localIpv4, 4);
 	if (port != 0) {
-		m_thread->m_listenPort = port;
-		m_thread->m_useEphemeralPort = false;
+		thread->m_listenPort = port;
+		thread->m_useEphemeralPort = false;
 	} else {
-		m_thread->m_useEphemeralPort = true;
+		thread->m_useEphemeralPort = true;
 	}
-	return sceKernelSetEventFlag(m_thread->m_eventFlag, TELEPORT_EVENT_READY_BIT);
+	return sceKernelSetEventFlag(thread->m_eventFlag, TELEPORT_EVENT_READY_BIT);
 }
 
 /* 0x813A1132 */

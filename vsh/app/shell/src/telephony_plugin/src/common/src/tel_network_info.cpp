@@ -92,10 +92,12 @@ TelRoamingInfo::~TelRoamingInfo()
 /* 0x813E36E8 */
 TelephonyResult TelRoamingInfo::SetState(int state)
 {
-	if (state >= 5)
-		return TelephonyResult(TEL_ERR_INVALID_ARG);
-	m_state = state;
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	if (state < 5)
+		m_state = state;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
 }
 
 /* TelPacketBearerInfo (0x813E22E0..0x813E235F) */
@@ -111,17 +113,20 @@ TelPacketBearerInfo::~TelPacketBearerInfo()
 /* 0x813E2318 */
 TelephonyResult TelPacketBearerInfo::SetBearerType(int bearerType)
 {
-	if (bearerType >= 10)
-		return TelephonyResult(TEL_ERR_INVALID_ARG);
-	m_bearerType = bearerType;
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	if (bearerType < 10)
+		m_bearerType = bearerType;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
 }
 
 /* 0x813E2342 */
 TelephonyResult TelPacketBearerInfo::GetMappedBearerType(int *outMappedType) const
 {
+	TelephonyResult ret;
 	*outMappedType = kPacketBearerMap[m_bearerType];
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* TelCallEndReasonInfo (0x813E2360..0x813E24B3) */
@@ -144,19 +149,21 @@ TelCallEndReasonInfo::~TelCallEndReasonInfo()
 /* 0x813E23EE */
 TelephonyResult TelCallEndReasonInfo::SetSingleReason(int callEndType, int reasonCode)
 {
+	TelephonyResult ret;
 	m_callEndType = callEndType;
 	m_reasonCodes.clear();
 	m_reasonCodes.push_back(reasonCode);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E2454 */
 TelephonyResult TelCallEndReasonInfo::GetFirstReason(int *outCallEndType,
 						     int *outReasonCode) const
 {
+	TelephonyResult ret;
 	*outCallEndType = m_callEndType;
 	*outReasonCode = (m_reasonCodes.size() != 0) ? m_reasonCodes[0] : 0;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E2474 */
@@ -211,66 +218,76 @@ TelNetScanInfo::~TelNetScanInfo()
 
 TelephonyResult TelNetScanInfo::SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc)
 {
+	TelephonyResult ret;
 	m_plmn.SetMccMnc(mcc, mnc);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::GetPlmn(TelephonyPlmn *outPlmn) const
 {
+	TelephonyResult ret;
 	outPlmn->SetMccMnc((SceUInt16)m_plmn.GetMcc(), (SceUInt16)m_plmn.GetMnc());
 	paf::string utf8Name;
 	paf::common::Utf16ToUtf8(m_operatorName, &utf8Name);
 	outPlmn->SetName(utf8Name);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetOperatorNameUtf8(const paf::string &nameUtf8)
 {
+	TelephonyResult ret;
 	paf::common::Utf8ToUtf16(nameUtf8, &m_operatorName, 0);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetOperatorName(const paf::wstring &name)
 {
+	TelephonyResult ret;
 	m_operatorName = name;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813D2086 (TOOL) */
 __attribute__((noinline)) TelephonyResult TelNetScanInfo::GetOperatorName(paf::wstring *outName) const
 {
+	TelephonyResult ret;
 	*outName = m_operatorName;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetStatus(int status)
 {
+	TelephonyResult ret;
 	m_status = status;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetAccessTech(int accessTech)
 {
+	TelephonyResult ret;
 	m_accessTech = accessTech;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetRoamingState(int roamingState)
 {
+	TelephonyResult ret;
 	m_roamingInfo.SetState(roamingState);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetSignalQuality(int quality)
 {
+	TelephonyResult ret;
 	m_signalQuality = quality;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 TelephonyResult TelNetScanInfo::SetRadioCapability(int capability)
 {
+	TelephonyResult ret;
 	m_radioCapability = capability;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813DFFDC */
@@ -329,7 +346,7 @@ TelephonyResult TelNetworkCodeUtil::LookupOperatorNames(const TelephonyPlmn &plm
 
 	if (plmn.GetMcc() == 0 && plmn.GetMnc() == 0) {
 		g_operatorNameLookupMutex.Unlock();
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	TelIniFileAccessor accessor;
@@ -343,7 +360,7 @@ TelephonyResult TelNetworkCodeUtil::LookupOperatorNames(const TelephonyPlmn &plm
 		accessor.Close();
 		accessor.Terminate();
 		g_operatorNameLookupMutex.Unlock();
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	paf::string fullKey = telFormatString("%03d%03dPpciN", plmn.GetMcc(), plmn.GetMnc());
@@ -356,7 +373,7 @@ TelephonyResult TelNetworkCodeUtil::LookupOperatorNames(const TelephonyPlmn &plm
 		accessor.Close();
 		accessor.Terminate();
 		g_operatorNameLookupMutex.Unlock();
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	paf::common::Utf8ToUtf16(foundName, outFullName, 0);
@@ -366,7 +383,7 @@ TelephonyResult TelNetworkCodeUtil::LookupOperatorNames(const TelephonyPlmn &plm
 	if (res.GetCode() != TEL_OK) {
 		paf::string fallback = FormatPlmnFallbackName(plmn);
 		paf::common::Utf8ToUtf16(fallback, outShortName, 0);
-		res = TelephonyResult(TEL_OK);
+		res = TelephonyResult();
 	} else {
 		paf::common::Utf8ToUtf16(foundName, outShortName, 0);
 	}
@@ -391,6 +408,7 @@ TelNetworkInfo::~TelNetworkInfo()
 /* 0x813E09DC */
 TelephonyResult TelNetworkInfo::Reset()
 {
+	TelephonyResult ret;
 	m_networkType = 0;
 	m_registrationState = 0;
 	m_mcc = 0;
@@ -399,93 +417,107 @@ TelephonyResult TelNetworkInfo::Reset()
 	m_signalLevel = -1;
 	m_roamingState = 0;
 	m_operatorName = "";
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0AFA */
 TelephonyResult TelNetworkInfo::SetNetworkType(int networkType)
 {
-	if (networkType >= 7)
-		return TelephonyResult(TEL_ERR_INVALID_ARG);
-	m_networkType = networkType;
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	if (networkType < 7)
+		m_networkType = networkType;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
 }
 
 /* 0x813E0B24 */
 TelephonyResult TelNetworkInfo::GetMappedNetworkType(int *outType) const
 {
+	TelephonyResult ret;
 	*outType = kNetworkTypeMap[m_networkType];
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0B40 */
 TelephonyResult TelNetworkInfo::SetRegistrationState(int regState)
 {
-	if (regState >= 5)
-		return TelephonyResult(TEL_ERR_INVALID_ARG);
-	m_registrationState = regState;
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	if (regState < 5)
+		m_registrationState = regState;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
 }
 
 /* 0x813E0B6A */
 TelephonyResult TelNetworkInfo::SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc)
 {
+	TelephonyResult ret;
 	m_mcc = mcc;
 	m_mnc = mnc;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0B80 */
 __attribute__((noinline))
 TelephonyResult TelNetworkInfo::GetPlmn(TelephonyPlmn *outPlmn) const
 {
+	TelephonyResult ret;
 	outPlmn->SetMccMnc(m_mcc, m_mnc);
 	outPlmn->SetName(m_operatorName);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0BE6 */
 TelephonyResult TelNetworkInfo::SetSignalRssi(int rssi)
 {
+	TelephonyResult ret;
 	m_signalRssi = rssi;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0BF6 */
 TelephonyResult TelNetworkInfo::GetSignalRssi(int *outRssi) const
 {
+	TelephonyResult ret;
 	*outRssi = m_signalRssi;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0C06 */
 TelephonyResult TelNetworkInfo::SetSignalLevel(int level)
 {
+	TelephonyResult ret;
 	m_signalLevel = level;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0C16 */
 TelephonyResult TelNetworkInfo::GetSignalLevel(int *outLevel) const
 {
+	TelephonyResult ret;
 	*outLevel = m_signalLevel;
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0C26 */
 TelephonyResult TelNetworkInfo::SetRoamingState(int roamingState)
 {
-	if (roamingState >= 5)
-		return TelephonyResult(TEL_ERR_INVALID_ARG);
-	m_roamingState = roamingState;
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	if (roamingState < 5)
+		m_roamingState = roamingState;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
 }
 
 /* 0x813E0C50 */
 TelephonyResult TelNetworkInfo::GetMappedRoamingState(int *outState) const
 {
+	TelephonyResult ret;
 	*outState = kRoamingStateMap[m_roamingState];
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E0C6C */

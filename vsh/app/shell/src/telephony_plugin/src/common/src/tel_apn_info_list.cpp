@@ -318,7 +318,7 @@ TelephonyResult TelApnInfoListUtil::LoadForPlmn(const TelephonyPlmn &plmn, TelAp
 	}
 
 	if (loadedCount != 0)
-		res = TelephonyResult(TEL_OK);
+		res = TelephonyResult();
 	return res;
 }
 
@@ -326,7 +326,7 @@ TelephonyResult TelApnInfoListUtil::LoadForPlmn(const TelephonyPlmn &plmn, TelAp
 TelephonyResult telStartApnInfoListDownloader(void)
 {
 	startApnDownloaderThread();
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 } /* namespace telephony */

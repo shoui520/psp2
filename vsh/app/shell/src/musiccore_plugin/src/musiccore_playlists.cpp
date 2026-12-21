@@ -618,7 +618,7 @@ MusicCoreDbPlaylist::MusicCoreDbPlaylist(MusicCoreRejList *rejList, MusicCoreDbC
 	  m_cachedRowid(-1),
 	  m_cachedRecord(NULL),
 	  m_recAlign(0),
-	  m_recMutex("SceShellMusicCoreDbRecLock", 0)
+	  m_recMutex("SceShellMusicCoreRcdExclsv", 0)
 {
 	(void)unusedA;
 	(void)unusedB;
@@ -670,6 +670,12 @@ MusicCoreDbPlaylist::~MusicCoreDbPlaylist()
 paf::string MusicCoreDbPlaylist::BuildColumnList(uint32_t mask, int mode)
 {
 	paf::string out;
+	if (mode == 2) {
+		out += "tbl_AVContentItem";
+		out += ".";
+		out += kListItemCols[mask].name;
+		return out;
+	}
 	const MusicCoreDbColSpec *table = (mode == 1) ? kListItemCols : kMusicTableCols;
 	uint32_t count = (mode == 1) ? 2u : 15u;
 	bool first = true;

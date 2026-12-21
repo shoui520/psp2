@@ -50,7 +50,7 @@ static void appendFormattedErrorCode(paf::wstring *text, SceInt32 errorCode)
 static void onOnlineStorageDialogDeleted(paf::ui::Widget *widget, void *userData)
 {
 	(void)widget;
-	if (g_topWindow->m_indicatorIf != NULL && g_topWindow->m_indicatorIf->UnlockButton != NULL)
+	if (g_topWindow->m_indicatorIf != NULL)
 		g_topWindow->m_indicatorIf->UnlockButton();
 	SceShell_D4C7D2B7(9, topmenuSpawnOnInstallNoticeEvent, userData);
 }
@@ -62,7 +62,7 @@ static void registerOnlineStorageDialogHold(SceInt32 dialogId)
 	if (dialogWidget == NULL)
 		return;
 
-	if (g_topWindow->m_indicatorIf != NULL && g_topWindow->m_indicatorIf->LockButton != NULL)
+	if (g_topWindow->m_indicatorIf != NULL)
 		g_topWindow->m_indicatorIf->LockButton();
 	SceShell_7FE4E732(9, topmenuSpawnOnInstallNoticeEvent,
 			  reinterpret_cast<void *>(static_cast<intptr_t>(dialogId)));

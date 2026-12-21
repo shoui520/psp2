@@ -12,6 +12,7 @@ namespace telephony {
 TelephonyResult TelSmsManagerAttributeFactory::CreateStores(
 	paf::vector<TelAttributeStore *> *stores)
 {
+	TelephonyResult res;
 	paf::memory::HeapAllocator *alloc = telGetAllocator();
 	TelSmsManagerIniFileAttribute *iniStore = new (alloc) TelSmsManagerIniFileAttribute();
 	stores->push_back(iniStore);
@@ -25,7 +26,7 @@ TelephonyResult TelSmsManagerAttributeFactory::CreateStores(
 	TelSmsManagerMemoryAttribute *memStore = new (telGetAllocator()) TelSmsManagerMemoryAttribute();
 	stores->push_back(memStore);
 
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 /* 0x8124EDCE */

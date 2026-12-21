@@ -52,7 +52,7 @@ TelephonyResult TelIniFileAttributeBase::SetAttribute(const TelAttributeValue &a
 	else if (entry->storageType == TEL_ATTR_STORE_STRING)
 		res = m_accessor.SetString(keyName, attr.stringValue);
 	else
-		res = TelephonyResult(TEL_ERR_IO_FAILED);
+		res.SetCode(TEL_ERR_IO_FAILED);
 
 	if (res.GetCode() != TEL_OK) {
 		m_accessor.Close();
@@ -80,7 +80,7 @@ TelephonyResult TelIniFileAttributeBase::GetAttribute(TelAttributeValue *outAttr
 	if (cached != m_cache.end()) {
 		*outAttr = cached->second;
 		m_mutex.Unlock();
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 
 	const TelAttributeEntry *entry = FindEntry(outAttr->attributeId);
@@ -110,7 +110,7 @@ TelephonyResult TelIniFileAttributeBase::GetAttribute(TelAttributeValue *outAttr
 		res = m_accessor.GetString(keyName, &value);
 		outAttr->SetString(value);
 	} else {
-		res = TelephonyResult(TEL_ERR_IO_FAILED);
+		res.SetCode(TEL_ERR_IO_FAILED);
 	}
 
 	if (res.GetCode() != TEL_OK)

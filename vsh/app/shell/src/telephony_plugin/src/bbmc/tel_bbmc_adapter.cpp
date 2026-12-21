@@ -57,7 +57,8 @@ TelBbmcAdapter::~TelBbmcAdapter()
 /* 0x813CBAD4 */
 TelephonyResult TelBbmcAdapter::Initialize()
 {
-	TelephonyResult res = TelBbmcSharedData::Initialize();
+	TelephonyResult res;
+	res = TelBbmcSharedData::Initialize();
 	if (res.GetCode() != 0)
 		return res;
 
@@ -69,7 +70,7 @@ TelephonyResult TelBbmcAdapter::Initialize()
 
 	if (m_generalHandler == NULL || m_simHandler == NULL ||
 	    m_smsHandler == NULL || m_packetHandler == NULL) {
-		res = TelephonyResult((int)0x80102801u);
+		res.SetCode((int)0x80102801u);
 		Terminate();
 		return res;
 	}
@@ -95,6 +96,7 @@ TelephonyResult TelBbmcAdapter::Initialize()
 /* 0x813CBC98 */
 TelephonyResult TelBbmcAdapter::Terminate()
 {
+	TelephonyResult res;
 	for (paf::vector<TelBbmcSubscriberThread *>::iterator it = m_subscribers.begin();
 	     it != m_subscribers.end(); ++it) {
 		if (*it != NULL) {
@@ -121,7 +123,7 @@ TelephonyResult TelBbmcAdapter::Terminate()
 		m_generalHandler = NULL;
 	}
 
-	TelephonyResult res = TelBbmcSharedData::Terminate();
+	res = TelBbmcSharedData::Terminate();
 	m_sharedData = NULL;
 	return res;
 }
@@ -135,7 +137,8 @@ TelephonyResult TelBbmcAdapter::TurnOnDefault()
 /* 0x813CBD60 */
 TelephonyResult TelBbmcAdapter::TurnOn(bool lpmEnabled)
 {
-	TelephonyResult res = m_generalHandler->ReserveOperationMode(1);
+	TelephonyResult res;
+	res = m_generalHandler->ReserveOperationMode(1);
 	if (res.GetCode() != 0)
 		return res;
 
@@ -305,7 +308,7 @@ TelephonyResult TelBbmcAdapter::SetApnCredentials(const TelephonyOperator &crede
 	    sce_paf_strncmp(profile.username, user.c_str(), user.size()) != 0 ||
 	    profile.passwordLength != pass.size() ||
 	    sce_paf_strncmp(profile.password, pass.c_str(), pass.size()) != 0) {
-		res = TelephonyResult((int)0x80102835u);
+		res.SetCode((int)0x80102835u);
 	}
 
 	return res;
@@ -447,7 +450,7 @@ TelephonyResult TelBbmcAdapter::SetRssiThresholds(const paf::vector<int> &thresh
 
 	int count = static_cast<int>(thresholds.size());
 	if (count > 10)
-		res = TelephonyResult((int)0x80102806u);
+		res.SetCode((int)0x80102806u);
 
 	list.count = static_cast<SceUInt8>(count);
 	for (int i = 0; i < count; ++i) {
@@ -947,17 +950,19 @@ TelephonyResult TelBbmcAdapter::GetDeviceInfoReport(paf::string *outReport)
 /* 0x813CF9DC */
 TelephonyResult TelBbmcAdapter::StartUsbExtIf()
 {
+	TelephonyResult res;
 	if (sceBbmcUsbExtIfStart(1) < 0)
-		return TelephonyResult((int)0x80102823u);
-	return TelephonyResult();
+		res.SetCode((int)0x80102823u);
+	return res;
 }
 
 /* 0x813CF9FE */
 TelephonyResult TelBbmcAdapter::StopUsbExtIf()
 {
+	TelephonyResult res;
 	if (sceBbmcUsbExtIfStop() < 0)
-		return TelephonyResult((int)0x80102823u);
-	return TelephonyResult();
+		res.SetCode((int)0x80102823u);
+	return res;
 }
 
 /* 0x813CFA1E */
@@ -1082,7 +1087,7 @@ int TelBbmcAdapter::WriteDebugString(const char *text)
 	if (s_debugOutEnabled) {
 		int err = sceBbmcDebugOutString(2, text, sce_paf_strlen(text) + 1);
 		if (err < 0 && err != SCE_BBMC_ERROR_BUSY)
-			res = TelephonyResult((int)0x80102823u);
+			res.SetCode((int)0x80102823u);
 	}
 	return res.GetCode();
 }
@@ -1091,6 +1096,7 @@ int TelBbmcAdapter::WriteDebugString(const char *text)
 inline __attribute__((always_inline)) TelBbmcNetworkEvent::TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src)
 	: TelEventInfo(src), m_networkInfo(src.m_networkInfo)
 {
+	SetCategory(11);
 }
 
 TelBbmcNetworkEvent::~TelBbmcNetworkEvent()
@@ -1114,6 +1120,7 @@ TelBbmcCallEndEvent::TelBbmcCallEndEvent()
 inline __attribute__((always_inline)) TelBbmcCallEndEvent::TelBbmcCallEndEvent(const TelBbmcCallEndEvent &src)
 	: TelEventInfo(src), m_reason(src.m_reason)
 {
+	SetCategory(11);
 }
 
 TelBbmcCallEndEvent::~TelBbmcCallEndEvent()
@@ -1137,6 +1144,7 @@ TelBbmcBearerEvent::TelBbmcBearerEvent()
 TelBbmcBearerEvent::TelBbmcBearerEvent(const TelBbmcBearerEvent &src)
 	: TelEventInfo(src), m_bearer(src.m_bearer)
 {
+	SetCategory(11);
 }
 
 TelBbmcBearerEvent::~TelBbmcBearerEvent()

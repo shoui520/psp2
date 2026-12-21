@@ -193,7 +193,7 @@ static void showWidgetNow(paf::ui::Widget *widget)
 	if (!widget->m_transition_complete) {
 		widget->m_transition = 0xFF;
 		widget->m_transition_complete = true;
-		widget->DoTransition_core(1.0f, true);
+		widget->DoTransition_core(0.0f, true);
 	}
 	ScePafWidget_FF5BC957(widget, NULL, 2, 0.0f, NULL);
 }
@@ -203,7 +203,7 @@ static inline __attribute__((always_inline)) void showWidgetWithTimer(paf::ui::W
 	if (!widget->m_transition_complete) {
 		widget->m_transition = 0xFF;
 		widget->m_transition_complete = true;
-		widget->DoTransition_core(1.0f, true);
+		widget->DoTransition_core(0.0f, true);
 	}
 	ScePafWidget_FF5BC957(widget, timer, 2, 0.0f, NULL);
 }
@@ -212,7 +212,7 @@ static void hideWidgetNow(paf::ui::Widget *widget)
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;
-	widget->DoTransitionReverse_core(1.0f, true);
+	widget->DoTransitionReverse_core(0.0f, true);
 	ScePafWidget_4588699E(widget, NULL, 2, 0.0f, NULL);
 }
 
@@ -220,7 +220,7 @@ static inline __attribute__((always_inline)) void hideWidgetWithTimer(paf::ui::W
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;
-	widget->DoTransitionReverse_core(1.0f, true);
+	widget->DoTransitionReverse_core(0.0f, true);
 	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
 }
 
@@ -825,7 +825,7 @@ static void setFocusedTab(TopWindow *window, TopTab *tab, bool skipIfSystemApp)
 	if (tab == NULL || tab->m_appData == NULL) {
 		topmenuSwitchToProcess(window, NULL, true);
 #if !defined(FW_TYPE_CEX)
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL && appIf->func[18] != NULL) {
 			SceInt32 page = ((SceInt32 (*)(void))appIf->func[18])();
 			ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d", page);
@@ -1873,7 +1873,7 @@ static void topmenuCancelLaunchSequence(TopmenuLaunchSeq *seq)
 	seq->notifyApplauncher = false;
 
 	if (notifyLauncher) {
-		ApplauncherInterface *launcherIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *launcherIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (launcherIf != NULL)
 			launcherIf->func[8]();
 	}
@@ -3273,12 +3273,12 @@ static void openCarouselView(void)
 	shellEventServerSend(4, NULL, 0);
 
 	if (g_topWindow->m_openingLiveArea) {
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[8]();
 	}
 
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf != NULL) {
 		appIf->func[6]();
 		appIf->func[19]();
@@ -3370,7 +3370,7 @@ void topmenuCancelLiveAreaOpen(SceInt32 pageKey)
 {
 	TopTab *tab = reinterpret_cast<TopTab *>(g_topWindow->FindTabByPageKey(pageKey));
 	if (g_topWindow->m_openingLiveArea && tab != NULL && tab->m_appData != NULL) {
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[8]();
 	}
@@ -3954,7 +3954,7 @@ static SceInt32 createAppTab(SceInt32 afterPageKey, const paf::string &titleId,
 				  void (*)(paf::intrusive_ptr<paf::cache::CacheImageInterface> *,
 					   SceInt32),
 				  SceInt32);
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	reinterpret_cast<GetIconFn>(appIf->func[3])(iconCache, titleId, onTabIconReady, newPageKey);
 
 	if (iconCache->get() != NULL)
@@ -4015,7 +4015,7 @@ static void createAppTabWithIcon(TopWindow *window, const TopmenuOpenAppTabParam
 				 paf::intrusive_ptr<paf::cache::CacheImageInterface> *iconCache)
 {
 	(void)window;
-	topmenuGetApplauncherInterface();
+	static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	createAppTab(param->afterPageKey, param->titleId, param->appInfo, iconCache,
 		     param->startSequence, 0, param->autoStart, true, param->openPatchChk,
 		     param->launchAppId);
@@ -4035,11 +4035,10 @@ static void showBusyWaitDialog(TopWindow *window)
 	dlgParam.soundId = TOP_SOUND_DIALOG_OPEN;
 	dlgParam.notifyClose = true;
 
-	SceInt32 dlgId = SceCommonGuiDialog_CCFCD9A6(&dlgParam);
-	g_topmenuBusyDialogId = dlgId;
-	if (dlgId >= 0) {
-		topmenuDialogRegister(dlgId);
-		topmenuDialogOnPowerHold(dlgId);
+	g_topmenuBusyDialogId = SceCommonGuiDialog_CCFCD9A6(&dlgParam);
+	if (g_topmenuBusyDialogId >= 0) {
+		topmenuDialogRegister(g_topmenuBusyDialogId);
+		topmenuDialogOnPowerHold(g_topmenuBusyDialogId);
 	}
 }
 
@@ -4233,7 +4232,7 @@ static TopTab *findRunningTabByAppId(TopWindow *window, SceInt32 appId)
 static void topmenuHandleAppLaunchByStatus(const char *titleId, const LsdbAppInfoPtr *appInfo,
 					   const SceAppMgrAppStatus *status, SceInt32 launchAppId)
 {
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	bool autoStart = (status->launchMode & 0x20000u) != 0;
 	TopTab *callerTab = findRunningTabByAppId(g_topWindow, status->launchSourceAppId);
 
@@ -4541,7 +4540,7 @@ static void topmenuDispatchAppLaunch(const paf::string *titleId, const LsdbAppIn
 
 	unregisterSystemAppId(g_topWindow, launchAppId);
 	SceUInt32 appAttr = SceLsdb_45B38A03(appInfo);
-	topmenuGetApplauncherInterface();
+	static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 
 	if ((appAttr & 1u) != 0) {
 		topmenuStartSpawnBgJob(appInfo, launchAppId);
@@ -5014,7 +5013,7 @@ bool topmenuCanPromoteApp(TopWindow *window, int checkMode, bool ignoreActive, b
 		}
 	}
 
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf != NULL)
 		appIf->func[15]();
 	if (window->m_openingLiveArea && appIf != NULL)
@@ -5088,9 +5087,8 @@ void topmenuRecordLaunchedAppFlags(TopWindow *window, SceInt32 appId,
 			if (!it->registered) {
 				it->flags = static_cast<SceUInt64>(attribute);
 				it->registered = true;
-				if ((attribute & 0x80000LL) != 0 &&
-				    g_topWindow->m_powerManageIf != NULL) {
-					g_topWindow->m_powerManageIf->releasePowerSwitch();
+				if ((attribute & 0x80000LL) != 0) {
+					g_topWindow->m_powerManageIf->reservedHookA();
 				}
 			}
 			return;
@@ -5102,8 +5100,8 @@ void topmenuRecordLaunchedAppFlags(TopWindow *window, SceInt32 appId,
 	entry.appId = appId;
 	sce_paf_strncpy(entry.appName, appName, 0x20u);
 	entry.registered = true;
-	if ((attribute & 0x80000LL) != 0 && g_topWindow->m_powerManageIf != NULL)
-		g_topWindow->m_powerManageIf->releasePowerSwitch();
+	if ((attribute & 0x80000LL) != 0)
+		g_topWindow->m_powerManageIf->reservedHookA();
 	window->m_appFlagList.push_back(entry);
 }
 
@@ -5113,9 +5111,8 @@ static void removeLaunchedAppFlags(TopWindow *window, SceInt32 appId)
 	for (paf::list<TopmenuAppFlagEntry>::iterator it = window->m_appFlagList.begin();
 	     it != window->m_appFlagList.end(); ++it) {
 		if (it->appId == appId) {
-			if ((it->flags & 0x80000ULL) != 0 &&
-			    g_topWindow->m_powerManageIf != NULL) {
-				g_topWindow->m_powerManageIf->holdPowerSwitch();
+			if ((it->flags & 0x80000ULL) != 0) {
+				g_topWindow->m_powerManageIf->reservedHookB();
 			}
 			window->m_appFlagList.erase(it);
 			return;
@@ -5361,7 +5358,7 @@ static void returnToHomeOrIdu(TopWindow *window)
 		seqParam.notifyApplauncher = false;
 		topmenuStartLaunchSequence(&window->m_launchSeq, &seqParam);
 
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[10]();
 	} else {
@@ -5461,9 +5458,10 @@ void topmenuFocusHoveredTab(TopTab *tab)
 /* 0x8127B8B6 */
 void topmenuReturnToHomeIfActive(TopmenuAppProcess *proc)
 {
-	if (g_topWindow->m_foregroundApp != NULL && g_topWindow->m_foregroundApp == proc) {
-		TopTab *focusedTab = reinterpret_cast<TopTab *>(g_topWindow->FindFocusedTab());
-		setFocusedTab(g_topWindow, focusedTab, true);
+	TopWindow *w = g_topWindow;
+	if (w->m_foregroundApp != NULL && w->m_foregroundApp == proc) {
+		TopTab *focusedTab = reinterpret_cast<TopTab *>(w->FindFocusedTab());
+		setFocusedTab(w, focusedTab, true);
 	}
 }
 
@@ -5701,7 +5699,7 @@ static void onTopWindowSnapChange(SceInt32 eventType, paf::ui::Handler *self,
 	}
 
 	if (tab->m_index != 0) {
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[19]();
 	}
@@ -5732,7 +5730,7 @@ static void onTopWindowScrollCancelDrag(SceInt32 eventType, paf::ui::Handler *se
 			return;
 	}
 
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf != NULL)
 		appIf->func[8]();
 }
@@ -5741,7 +5739,7 @@ static void onTopWindowScrollCancelDrag(SceInt32 eventType, paf::ui::Handler *se
 static void handleShellEventLiveAreaOp(TopWindow *window, const TopmenuAppMgrShellEvent *ev)
 {
 	(void)window;
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf == NULL) {
 		sceAppMgrReturnLiveAreaOperationResultForShell(0, -2146420460);
 		return;
@@ -5913,7 +5911,7 @@ static void handleShellEventDebuggerLaunch(TopWindow *window, const TopmenuAppMg
 	if (oldDebugTab != NULL)
 		topmenuCloseTab(oldDebugTab, true);
 
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	typedef void (*LoadIconFn)(const char *,
 				   paf::intrusive_ptr<paf::cache::CacheImageInterface> *);
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> iconCache;
@@ -6021,7 +6019,7 @@ static void showInvitationLaunchDialog(const char *titleId, const LsdbAppInfoPtr
 					  void (*)(paf::intrusive_ptr<paf::cache::CacheImageInterface> *,
 						   SceInt32),
 					  SceInt32);
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		reinterpret_cast<GetIconFn>(appIf->func[3])(&iconCache, titleStr,
 							    onInviteDialogIconReady, dlgId);
 		if (iconCache.get() != NULL) {
@@ -6732,7 +6730,7 @@ static void onLsdbAppInfoForUri(void *jobPtr, void *userData)
 	}
 
 	SceLsdb_C070E42E(&job->m_appInfo);
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	typedef int (*HasAppFn)(const paf::string *);
 	if (reinterpret_cast<HasAppFn>(appIf->func[21])(&job->m_titleId) != 0) {
 		topmenuDispatchAppLaunch(&job->m_titleId, &job->m_appInfo, launchAppId,
@@ -6782,7 +6780,7 @@ static void onLsdbAppInfoForSyncUpdate(void *jobPtr, void *userData)
 
 	if (job->m_result == 0) {
 		TopTab *tab = topmenuFindTabByTitleId(g_topWindow, job->m_titleId.c_str());
-		if (tab != NULL && tab->m_appData != NULL) {
+		if (tab->m_appData != NULL) {
 			LsdbAppInfoPtr infoCopy(job->m_appInfo);
 			tab->m_appData->m_process.UpdateAppInfo(infoCopy);
 		}
@@ -6888,14 +6886,13 @@ static int ifCreateCustomPage(int afterPageKey,
 	if (tab == NULL)
 		return -1;
 
-	if (bgSurface != NULL)
-		tab->SetIconSurface(*bgSurface);
+	tab->SetIconSurface(*bgSurface);
 
-	g_topWindow->AddTab(tab, true, afterTab);
+	g_topWindow->AddTab(tab, false, afterTab);
 	tab->m_tabMode = 1;
 
 	const wchar_t *homeTitle = g_topmenuPlugin->GetString(paf::IDParam(TOP_MSG_HOME_TITLE));
-	paf::wstring titleStr(homeTitle != NULL ? homeTitle : L"");
+	paf::wstring titleStr(homeTitle);
 	tab->m_titleText->SetString(titleStr);
 	tab->m_lockedByApp = true;
 	setFocusedTab(g_topWindow, tab, true);
@@ -7022,7 +7019,7 @@ static void ifHidePageContent(int pageKey, float duration)
 static paf::cache::CacheManager *ifGetPageCacheManager(int pageKey)
 {
 	TopTab *tab = reinterpret_cast<TopTab *>(g_topWindow->FindTabByPageKey(pageKey));
-	if (tab != NULL && tab->m_poolSlot != NULL && tab->m_poolSlot->cacheManager != NULL)
+	if (tab != NULL)
 		return tab->m_poolSlot->cacheManager->GetCacheManager();
 	return NULL;
 }
@@ -7031,7 +7028,7 @@ static paf::cache::CacheManager *ifGetPageCacheManager(int pageKey)
 static paf::graph::SurfacePool *ifGetPageSurfacePool(int pageKey)
 {
 	TopTab *tab = reinterpret_cast<TopTab *>(g_topWindow->FindTabByPageKey(pageKey));
-	if (tab != NULL && tab->m_poolSlot != NULL)
+	if (tab != NULL)
 		return tab->m_poolSlot->surfacePool;
 	return NULL;
 }
@@ -7236,7 +7233,7 @@ static void ifEnterAppForeground(void)
 					    getTopWindowPlugin(g_topWindow)->m_draw_priority, NULL);
 		}
 
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[16]();
 
@@ -7268,7 +7265,7 @@ static void ifLeaveAppForeground(bool animate, const char *titleId)
 			ifPopBackgroundLayer(g_topWindow, 230);
 		}
 
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL) {
 			typedef void (*LeaveFgFn)(int);
 			reinterpret_cast<LeaveFgFn>(appIf->func[17])(0);
@@ -7366,7 +7363,7 @@ static int ifGetRunningApplications(paf::vector<TopmenuRunningAppInfo> *outApps)
 static int ifBeginAppInstallLock(const char *titleId)
 {
 	paf::thread::RMutex::main_thread_mutex.Lock();
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf == NULL || g_topWindow->m_closingAllTabs) {
 		paf::thread::RMutex::main_thread_mutex.Unlock();
 		return 0;
@@ -7389,7 +7386,7 @@ static int ifBeginAppInstallLock(const char *titleId)
 static int ifEndAppInstallLock(const char *titleId, int relaunchMode)
 {
 	paf::thread::RMutex::main_thread_mutex.Lock();
-	ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+	ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (appIf == NULL || !g_topWindow->m_closingAllTabs) {
 		paf::thread::RMutex::main_thread_mutex.Unlock();
 		return 0;
@@ -7478,7 +7475,7 @@ static int ifOpenAppPage(const paf::string *titleId, int *inOutPageKey,
 		topmenuStartLaunchSequence(&g_topWindow->m_launchSeq, &seqParam);
 	}
 
-	topmenuGetApplauncherInterface();
+	static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 	if (!g_topWindow->m_openingLiveArea) {
 		g_topWindow->m_openingPageKey = *inOutPageKey;
 		g_topWindow->m_openingLiveArea = true;
@@ -7505,11 +7502,9 @@ static void ifSetPageSurfaceByTitleId(const char *const *titleId,
 		paf::intrusive_ptr<paf::graph::Surface> emptySurface;
 		tab->SetIconSurface(emptySurface);
 	}
-	if (g_topWindow->m_indicatorIf != NULL) {
-		g_topWindow->m_indicatorIf->SetPageDotImage(
-			tab->m_pageKey,
-			reinterpret_cast<const paf::intrusive_ptr<paf::ui::TextureSource> *>(surface));
-	}
+	g_topWindow->m_indicatorIf->SetPageDotImage(
+		tab->m_pageKey,
+		reinterpret_cast<const paf::intrusive_ptr<paf::ui::TextureSource> *>(surface));
 }
 
 /* 0x81280416 */
@@ -7970,9 +7965,6 @@ static void onTopWindowTabAdded(SceInt32 eventType, void *sender, SceInt32 pageK
 	(void)eventType;
 	(void)sender;
 	(void)userData;
-	if (g_topWindow->m_indicatorIf == NULL)
-		return;
-
 	if (g_topWindow->m_indicatorIf->AddPageDot(pageKey) == NULL)
 		return;
 
@@ -7997,8 +7989,7 @@ static void onTopWindowTabRemoved(SceInt32 eventType, void *sender, SceInt32 pag
 	(void)eventType;
 	(void)sender;
 	(void)userData;
-	if (g_topWindow->m_indicatorIf != NULL)
-		g_topWindow->m_indicatorIf->RemovePageDot(pageKey);
+	g_topWindow->m_indicatorIf->RemovePageDot(pageKey);
 }
 
 /* 0x81281892 */
@@ -8009,8 +8000,7 @@ static void onTopWindowTabsCleared(SceInt32 eventType, void *sender, SceInt32 un
 	(void)sender;
 	(void)unused;
 	(void)userData;
-	if (g_topWindow->m_indicatorIf != NULL)
-		g_topWindow->m_indicatorIf->RefreshPageDots();
+	g_topWindow->m_indicatorIf->RefreshPageDots();
 }
 
 /* 0x812818A6 */
@@ -8031,7 +8021,7 @@ static void onTopWindowArrowLeft(SceInt32 eventType, paf::ui::Handler *self,
 
 	g_topWindow->ScrollToTabAnimated(prev);
 	if (g_topWindow->m_openingLiveArea) {
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[8]();
 	}
@@ -8055,7 +8045,7 @@ static void onTopWindowArrowRight(SceInt32 eventType, paf::ui::Handler *self,
 
 	g_topWindow->ScrollToTabAnimated(next);
 	if (g_topWindow->m_openingLiveArea) {
-		ApplauncherInterface *appIf = topmenuGetApplauncherInterface();
+		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL)
 			appIf->func[8]();
 	}
@@ -8084,12 +8074,10 @@ static void onTabIconReady(paf::intrusive_ptr<paf::cache::CacheImageInterface> *
 		return;
 
 	tab->SetIconCache(*iconCache);
-	if (g_topWindow->m_indicatorIf != NULL) {
-		g_topWindow->m_indicatorIf->SetPageDotImage(
-			pageKey,
-			reinterpret_cast<const paf::intrusive_ptr<paf::ui::TextureSource> *>(
-				iconCache));
-	}
+	g_topWindow->m_indicatorIf->SetPageDotImage(
+		pageKey,
+		reinterpret_cast<const paf::intrusive_ptr<paf::ui::TextureSource> *>(
+			iconCache));
 }
 
 /* 0x81281DFE */

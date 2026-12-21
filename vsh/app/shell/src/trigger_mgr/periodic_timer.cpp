@@ -103,7 +103,7 @@ public:
 				 SceUInt32 timerSlot, bool useCallback);
 	virtual int Run();
 
-	char m_targetTitleId[12];
+	char m_targetTitleId[11];
 	TriggerPeriodicTimerParam m_timerParam;
 	SceUInt32 m_timerSlot;
 };
@@ -117,7 +117,6 @@ RegisterPeriodicTimerJob::RegisterPeriodicTimerJob(IPMI::Session *session, SceUI
 	  m_timerSlot(timerSlot)
 {
 	sce_paf_strncpy(m_targetTitleId, targetTitleId, TRIGGER_MGR_TITLE_ID_LEN);
-	m_targetTitleId[TRIGGER_MGR_TITLE_ID_LEN] = '\0';
 }
 
 int RegisterPeriodicTimerJob::Run()
@@ -290,23 +289,29 @@ int UnregisterPeriodicTimerJob::Run()
 }
 
 /* Job to query remaining minutes until next periodic timer fire (0x812A6738, 0x812A6806) */
-class GetPeriodicTimerRemainingTimeJob : public TriggerIpcJobBase {
+class GetPeriodicTimerRemainingTimeJob : public paf::job::JobItem {
 public:
 	GetPeriodicTimerRemainingTimeJob(IPMI::Session *session, SceUInt32 requestId,
 					 SceUInt32 timerSlot, bool useCallback);
 	void Complete(int result, SceUInt32 remainingMinutes);
 	virtual int Run();
+	virtual void Finish(int result) { (void)result; }
 
+	IPMI::Session *m_session;
+	SceUInt32 m_requestId;
 	SceUInt32 m_timerSlot;
+	bool m_useCallback;
 };
 
 GetPeriodicTimerRemainingTimeJob::GetPeriodicTimerRemainingTimeJob(IPMI::Session *session,
 								   SceUInt32 requestId,
 								   SceUInt32 timerSlot,
 								   bool useCallback)
-	: TriggerIpcJobBase("SceTriggerMgrGetPeriodicTimerRemainingTimeJob",
-			    session, requestId, useCallback),
-	  m_timerSlot(timerSlot)
+	: paf::job::JobItem("SceTriggerMgrGetPeriodicTimerRemainingTimeJob", NULL),
+	  m_session(session),
+	  m_requestId(requestId),
+	  m_timerSlot(timerSlot),
+	  m_useCallback(useCallback)
 {
 }
 
@@ -429,13 +434,12 @@ static int triggerPeriodicCronCallback(SceUID cronHandle, void *userArg)
 			    s_periodicCronHandles[appIndex][slot] != cronHandle)
 				continue;
 
-			void *mem = triggerMgrHeapAlloc(sizeof(PeriodicTimerFireJob));
-			PeriodicTimerFireJob *fireJob = NULL;
-			if (mem != NULL)
-				fireJob = new (mem) PeriodicTimerFireJob(appRecord->titleId, slot);
+			PeriodicTimerFireJob *fireJob =
+				new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+					PeriodicTimerFireJob(appRecord->titleId, slot);
 
 			common::SharedPtr<job::JobItem> jobRef(fireJob);
-			if (fireJob != NULL && jobRef.get() != NULL) {
+			if (fireJob != NULL) {
 				g_triggerMgrJobQueue->Enqueue(jobRef);
 			} else {
 				g_triggerDb.periodicTimers[appIndex][slot].lastError =
@@ -538,94 +542,96 @@ int triggerPeriodicTimerEnqueueRegister(IPMI::Session *session, SceUInt32 reques
 					const TriggerPeriodicTimerParam *timerParam,
 					SceUInt32 timerSlot, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(RegisterPeriodicTimerJob));
-	RegisterPeriodicTimerJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) RegisterPeriodicTimerJob(
-			session, requestId, targetTitleId, timerParam, timerSlot, useCallback);
+	int err = 0;
+	RegisterPeriodicTimerJob *job =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			RegisterPeriodicTimerJob(session, requestId, targetTitleId, timerParam,
+						 timerSlot, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 /* 0x812A7026 */
 int triggerPeriodicTimerEnqueueUnregister(IPMI::Session *session, SceUInt32 requestId,
 					  SceUInt32 timerSlot, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(UnregisterPeriodicTimerJob));
-	UnregisterPeriodicTimerJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) UnregisterPeriodicTimerJob(
-			session, requestId, timerSlot, useCallback);
+	int err = 0;
+	UnregisterPeriodicTimerJob *job =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			UnregisterPeriodicTimerJob(session, requestId, timerSlot, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 /* 0x812A71E4 */
 int triggerPeriodicTimerEnqueueGetRemainingTime(IPMI::Session *session, SceUInt32 requestId,
 						SceUInt32 timerSlot, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(GetPeriodicTimerRemainingTimeJob));
-	GetPeriodicTimerRemainingTimeJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) GetPeriodicTimerRemainingTimeJob(
-			session, requestId, timerSlot, useCallback);
+	int err = 0;
+	GetPeriodicTimerRemainingTimeJob *job =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			GetPeriodicTimerRemainingTimeJob(session, requestId, timerSlot,
+							 useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 /* 0x812A73A2 */
 int triggerPeriodicTimerEnqueueGetLastError(IPMI::Session *session, SceUInt32 requestId,
 					    SceUInt32 timerSlot, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(GetPeriodicTimerLastErrorJob));
-	GetPeriodicTimerLastErrorJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) GetPeriodicTimerLastErrorJob(
-			session, requestId, timerSlot, useCallback);
+	int err = 0;
+	GetPeriodicTimerLastErrorJob *job =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			GetPeriodicTimerLastErrorJob(session, requestId, timerSlot, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }

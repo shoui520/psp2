@@ -35,10 +35,7 @@ TelLogicFactory::TelLogicFactory()
 	  m_smsSender(NULL),
 	  m_smsReceiver(NULL),
 	  m_generalMediator(NULL),
-	  m_netCtl(NULL),
 	  m_generalGui(NULL),
-	  m_generalMediatorMini(NULL),
-	  m_smsMediatorMini(NULL),
 	  m_smsGui(NULL)
 {
 }

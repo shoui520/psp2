@@ -410,7 +410,7 @@ private:
 	int BuildPartyPresenceNodes(NpImpsCorePresenceUpdate *update, SceUInt8 prioritize);
 	int BuildCoreUpdate(NpImpsCorePresenceUpdate *update, int priorityMode);
 	static void FreeCoreUpdate(NpImpsCorePresenceUpdate *update);
-	void EnsureTitleLoaded();
+	void EnsureTitleLoaded(const char *callerName);
 	static int CheckAppStatusIsBigAppGame(const void *appStatus);
 	void NotifyObserver(NpImpsSvcPresenceData *curPresence, NpImpsSvcPresenceData *prevPresence);
 

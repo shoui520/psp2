@@ -21,7 +21,7 @@ static void showWidgetImmediate(paf::ui::Widget *widget)
 	if (!widget->m_transition_complete) {
 		widget->m_transition = 0xFF;
 		widget->m_transition_complete = true;
-		widget->DoTransition_core(1.0f, true);
+		widget->DoTransition_core(0.0f, true);
 	}
 	ScePafWidget_FF5BC957(widget, NULL, 2, 0.0f, NULL);
 }
@@ -30,7 +30,7 @@ static void hideWidgetImmediate(paf::ui::Widget *widget)
 {
 	widget->m_transition_complete = false;
 	widget->m_transition = 0xFF;
-	widget->DoTransitionReverse_core(1.0f, true);
+	widget->DoTransitionReverse_core(0.0f, true);
 	ScePafWidget_4588699E(widget, NULL, 2, 0.0f, NULL);
 }
 
@@ -93,7 +93,7 @@ static void onTabHeaderFocusOut(int32_t eventType, paf::ui::Handler *self,
 			return;
 		}
 	}
-	if (g_topWindow != NULL && tab == g_topWindow->m_hoveredTab)
+	if (tab == g_topWindow->m_hoveredTab)
 		topmenuSetHoveredTab(NULL);
 }
 

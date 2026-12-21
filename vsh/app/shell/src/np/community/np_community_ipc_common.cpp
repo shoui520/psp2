@@ -100,15 +100,24 @@ int npCommunityFindEntry(void **outEntry, SceInt32 key, int listKind,
 	if (ret < 0)
 		return ret;
 
-	if (listKind == NP_COMMUNITY_SERVICE_TUS) {
+	switch (listKind) {
+	case NP_COMMUNITY_SERVICE_TUS:
 		headPtr = reinterpret_cast<NpCommunityListNodeHeader **>(&s_tusClientList);
 		cur = *headPtr;
-	} else if (listKind == NP_COMMUNITY_SERVICE_SCORE) {
+		break;
+	case NP_COMMUNITY_SERVICE_SCORE:
 		headPtr = reinterpret_cast<NpCommunityListNodeHeader **>(&s_scoreClientList);
 		cur = *headPtr;
-	} else if (listKind == NP_COMMUNITY_LIST_REQUEST && clientCtx != NULL) {
-		headPtr = reinterpret_cast<NpCommunityListNodeHeader **>(&clientCtx->requestListHead);
-		cur = *headPtr;
+		break;
+	case NP_COMMUNITY_LIST_REQUEST:
+		if (clientCtx != NULL) {
+			headPtr = reinterpret_cast<NpCommunityListNodeHeader **>(
+				&clientCtx->requestListHead);
+			cur = *headPtr;
+		}
+		break;
+	default:
+		break;
 	}
 
 	while (cur != NULL) {
@@ -180,7 +189,8 @@ int npCommunityLinkEntry(void *entry, int listKind, NpCommunityClientContext *cl
 		return ret;
 
 	NpCommunityListNodeHeader *node = static_cast<NpCommunityListNodeHeader *>(entry);
-	if (listKind == NP_COMMUNITY_SERVICE_TUS) {
+	switch (listKind) {
+	case NP_COMMUNITY_SERVICE_TUS: {
 		NpCommunityListNodeHeader *oldHead =
 			reinterpret_cast<NpCommunityListNodeHeader *>(s_tusClientList);
 		node->next = oldHead;
@@ -188,7 +198,9 @@ int npCommunityLinkEntry(void *entry, int listKind, NpCommunityClientContext *cl
 			oldHead->prev = node;
 		s_tusClientList = static_cast<NpCommunityClientContext *>(entry);
 		ret = 0;
-	} else if (listKind == NP_COMMUNITY_SERVICE_SCORE) {
+		break;
+	}
+	case NP_COMMUNITY_SERVICE_SCORE: {
 		NpCommunityListNodeHeader *oldHead =
 			reinterpret_cast<NpCommunityListNodeHeader *>(s_scoreClientList);
 		node->next = oldHead;
@@ -196,14 +208,20 @@ int npCommunityLinkEntry(void *entry, int listKind, NpCommunityClientContext *cl
 			oldHead->prev = node;
 		s_scoreClientList = static_cast<NpCommunityClientContext *>(entry);
 		ret = 0;
-	} else if (listKind == NP_COMMUNITY_LIST_REQUEST) {
-		NpCommunityListNodeHeader *oldHead =
-			reinterpret_cast<NpCommunityListNodeHeader *>(clientCtx->requestListHead);
-		node->next = oldHead;
-		if (oldHead != NULL)
-			oldHead->prev = node;
+		break;
+	}
+	case NP_COMMUNITY_LIST_REQUEST:
+		node->next = reinterpret_cast<NpCommunityListNodeHeader *>(
+			clientCtx->requestListHead);
+		if (clientCtx->requestListHead != NULL) {
+			reinterpret_cast<NpCommunityListNodeHeader *>(
+				clientCtx->requestListHead)->prev = node;
+		}
 		clientCtx->requestListHead = static_cast<NpCommunityRequestNode *>(entry);
 		ret = 0;
+		break;
+	default:
+		break;
 	}
 
 	sceKernelUnlockLwMutex(&s_ipcServerMutex, 1);

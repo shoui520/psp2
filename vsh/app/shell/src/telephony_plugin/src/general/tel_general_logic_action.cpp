@@ -100,8 +100,7 @@ __attribute__((noinline)) void TelGeneralLogicActionEventParam::SetEvent(const T
 __attribute__((noinline)) void TelGeneralLogicActionEventParam::GetEvent(
 	TelEventInfo *outEvent) const
 {
-	if (outEvent != NULL)
-		*outEvent = m_event;
+	*outEvent = m_event;
 }
 
 /* ==================================================================
@@ -505,7 +504,7 @@ TelephonyResult TelGeneralLogicAction::GetHighestPriorityError()
 	TelephonyResult res;
 	for (unsigned int i = 0; i < 10; ++i) {
 		if ((m_errorFlags & kTelErrorPriorityTable[i].mask) != 0) {
-			res = TelephonyResult(kTelErrorPriorityTable[i].errCode);
+			res.SetCode(kTelErrorPriorityTable[i].errCode);
 			break;
 		}
 	}
@@ -1248,9 +1247,10 @@ void TelGeneralLogicAction::ActionGetFlightMode()
 /* 0x81266D50 */
 void TelGeneralLogicAction::ActionGetPhoneNumber()
 {
+	TelephonyResult res;
 	TelPhoneNumber local;
 	local = phoneNumber;
-	TelephonyResult res = m_bbmcAdapter->GetPhoneNumber(&local);
+	res = m_bbmcAdapter->GetPhoneNumber(&local);
 	phoneNumber = local;
 	SetApiResult(TEL_API_GET_PHONE_NUMBER, res);
 }
@@ -1258,29 +1258,33 @@ void TelGeneralLogicAction::ActionGetPhoneNumber()
 /* 0x81266E20 */
 void TelGeneralLogicAction::ActionGetIccid()
 {
-	TelephonyResult res = m_bbmcAdapter->GetIccid(&iccid);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetIccid(&iccid);
 	SetApiResult(TEL_API_GET_ICCID, res);
 }
 
 /* 0x81267044 */
 void TelGeneralLogicAction::ActionGetPinProtection()
 {
-	TelephonyResult res = m_bbmcAdapter->GetPinEnabled(&pinProtectionOutput);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetPinEnabled(&pinProtectionOutput);
 	SetApiResult(TEL_API_GET_PIN_PROTECTION, res);
 }
 
 /* 0x812670AA */
 void TelGeneralLogicAction::ActionGetPinStatus()
 {
-	TelephonyResult res = m_bbmcAdapter->GetPinStatus(&pinStatusOutput);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetPinStatus(&pinStatusOutput);
 	SetApiResult(TEL_API_GET_PIN_STATUS, res);
 }
 
 /* 0x8126710C */
 void TelGeneralLogicAction::ActionGetPinRemain()
 {
+	TelephonyResult res;
 	SceUInt16 retries = 0;
-	TelephonyResult res = m_bbmcAdapter->GetPinRetryCount(&retries);
+	res = m_bbmcAdapter->GetPinRetryCount(&retries);
 	pinRemainOutput = static_cast<int>(retries);
 	SetApiResult(TEL_API_GET_PIN_REMAIN, res);
 }
@@ -1299,9 +1303,10 @@ void TelGeneralLogicAction::ActionGetSignalLevel()
 /* 0x8126727E */
 void TelGeneralLogicAction::ActionGetNetworkInfo()
 {
+	TelephonyResult res;
 	TelNetworkInfo local;
 	local = networkInfo;
-	TelephonyResult res = m_bbmcAdapter->GetNetworkInfo(&local);
+	res = m_bbmcAdapter->GetNetworkInfo(&local);
 	networkInfo = local;
 	SetApiResult(TEL_API_GET_NETWORK_INFO, res);
 }
@@ -1309,26 +1314,29 @@ void TelGeneralLogicAction::ActionGetNetworkInfo()
 /* 0x8126735E */
 void TelGeneralLogicAction::ActionGetRoamingInfo()
 {
-	TelephonyResult res = m_bbmcAdapter->GetRoamingInfo(&roamingInfo);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetRoamingInfo(&roamingInfo);
 	SetApiResult(TEL_API_GET_ROAMING_INFO, res);
 }
 
 /* 0x8126753C */
 void TelGeneralLogicAction::ActionGetMccMncOfImsi()
 {
+	TelephonyResult res;
 	TelephonyPlmn local;
 	local = imsiPlmn;
 	local = m_imsiPlmn;
 	imsiPlmn = local;
-	SetApiResult(TEL_API_GET_MCC_MNC_OF_IMSI, TelephonyResult());
+	SetApiResult(TEL_API_GET_MCC_MNC_OF_IMSI, res);
 }
 
 /* 0x812673D6 */
 void TelGeneralLogicAction::ActionGetMccMncOfNetwork()
 {
+	TelephonyResult res;
 	TelephonyPlmn local;
 	local = networkPlmn;
-	TelephonyResult res = m_bbmcAdapter->GetServingPlmn(&local);
+	res = m_bbmcAdapter->GetServingPlmn(&local);
 	networkPlmn = local;
 	SetApiResult(TEL_API_GET_MCC_MNC_OF_NETWORK, res);
 }
@@ -1336,27 +1344,31 @@ void TelGeneralLogicAction::ActionGetMccMncOfNetwork()
 /* 0x81268948 */
 void TelGeneralLogicAction::ActionCheckSimCondition()
 {
-	SetApiResult(TEL_API_SET_DATA_ROAMING_PERMISSION, TelephonyResult());
+	TelephonyResult res;
+	SetApiResult(TEL_API_SET_DATA_ROAMING_PERMISSION, res);
 }
 
 /* 0x81268AA8 */
 void TelGeneralLogicAction::ActionGetConditionError()
 {
+	TelephonyResult res;
 	conditionError = GetHighestPriorityError();
-	SetApiResult(TEL_API_GET_CONDITION_ERROR, TelephonyResult());
+	SetApiResult(TEL_API_GET_CONDITION_ERROR, res);
 }
 
 /* 0x81268BE8 */
 void TelGeneralLogicAction::ActionGetSimLockDeactivateRemain()
 {
-	TelephonyResult res = m_bbmcAdapter->GetControlKeyVerifyRetries(&simLockDeactivateRemain);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetControlKeyVerifyRetries(&simLockDeactivateRemain);
 	SetApiResult(TEL_API_GET_SIM_LOCK_DEACTIVATE_REMAIN, res);
 }
 
 /* 0x81268C4C */
 void TelGeneralLogicAction::ActionGetSimLockUnblockRemain()
 {
-	TelephonyResult res = m_bbmcAdapter->GetControlKeyUnblockRetries(&simLockUnblockRemain);
+	TelephonyResult res;
+	res = m_bbmcAdapter->GetControlKeyUnblockRetries(&simLockUnblockRemain);
 	SetApiResult(TEL_API_GET_SIM_LOCK_UNBLOCK_REMAIN, res);
 }
 
@@ -1691,9 +1703,10 @@ void TelGeneralLogicAction::ActionRestoreApnInfo()
 /* 0x812677DE */
 void TelGeneralLogicAction::ActionGetOperatorProfileCount()
 {
+	TelephonyResult res;
 	m_operatorProfiles.GetItems().clear();
 	int operatorId = 0;
-	TelephonyResult res = m_netCtl->GetSimActivationState(&operatorId);
+	res = m_netCtl->GetSimActivationState(&operatorId);
 	TelOperatorProfileFactory factory(operatorId, m_imsiPlmn,
 					  static_cast<SceUInt8>(operatorProfileCount));
 	res = factory.LoadProfiles(&m_operatorProfiles.GetItems());
@@ -1713,7 +1726,7 @@ void TelGeneralLogicAction::ActionGetOperatorProfile()
 		local = profiles[static_cast<size_t>(operatorProfileIndex)];
 		operatorProfile = local;
 	} else {
-		res = TelephonyResult(static_cast<int>(0x80102806u));
+		res.SetCode(static_cast<int>(0x80102806u));
 	}
 	SetApiResult(TEL_API_GET_OPERATOR_PROFILE, res);
 }
@@ -1721,8 +1734,8 @@ void TelGeneralLogicAction::ActionGetOperatorProfile()
 /* 0x81267D08 */
 void TelGeneralLogicAction::ActionGetApnInfoListCount()
 {
-	m_apnInfoList.GetEntries().clear();
 	TelephonyResult res;
+	m_apnInfoList.GetEntries().clear();
 	if (m_imsiPlmn.GetMcc() != 0) {
 		TelApnInfoListFactory factory;
 		res = factory.Create(m_imsiPlmn, &m_apnInfoList);
@@ -1739,7 +1752,7 @@ void TelGeneralLogicAction::ActionGetApnInfoListItem()
 	if (apnListIndex >= 0 && static_cast<size_t>(apnListIndex) < items.size()) {
 		apnListItem = items[static_cast<size_t>(apnListIndex)];
 	} else {
-		res = TelephonyResult(static_cast<int>(0x80102806u));
+		res.SetCode(static_cast<int>(0x80102806u));
 	}
 	SetApiResult(TEL_API_GET_APN_INFO_LIST_ITEM, res);
 }
@@ -1761,7 +1774,8 @@ void TelGeneralLogicAction::ActionStartNetworkScan()
 /* 0x81267FB0 */
 void TelGeneralLogicAction::ActionAbortNetworkScan()
 {
-	TelephonyResult res = m_bbmcAdapter->AbortNetworkScan();
+	TelephonyResult res;
+	res = m_bbmcAdapter->AbortNetworkScan();
 	TelEventInfo ev(1064, -1, -1);
 	ev.SetEventArg(res.GetCode());
 	NotifyMediatorEvent(ev);
@@ -1771,8 +1785,9 @@ void TelGeneralLogicAction::ActionAbortNetworkScan()
 /* 0x81268040 */
 void TelGeneralLogicAction::ActionGetNetworkScanInfoCount()
 {
+	TelephonyResult res;
 	m_scanInfoList.GetEntries().clear();
-	TelephonyResult res = m_bbmcAdapter->GetNetworkScanResult(&m_scanInfoList);
+	res = m_bbmcAdapter->GetNetworkScanResult(&m_scanInfoList);
 	networkScanCount = (res.GetCode() == 0)
 				   ? static_cast<int>(m_scanInfoList.GetEntries().size())
 				   : 0;
@@ -1788,9 +1803,9 @@ void TelGeneralLogicAction::ActionGetNetworkScanInfo()
 		networkScanItem = items[static_cast<size_t>(networkScanIndex)];
 		TelephonyPlmn plmn;
 		networkScanItem.GetPlmn(&plmn);
-		res = TelephonyResult(0);
+		res = TelephonyResult();
 	} else {
-		res = TelephonyResult(static_cast<int>(0x80102806u));
+		res.SetCode(static_cast<int>(0x80102806u));
 	}
 	SetApiResult(TEL_API_GET_NETWORK_SCAN_INFO, res);
 }

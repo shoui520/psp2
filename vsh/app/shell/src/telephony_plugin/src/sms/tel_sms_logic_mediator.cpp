@@ -28,7 +28,7 @@ public:
 	virtual ~TelSmsMessageIdListPayloadEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSmsMessageIdListPayloadEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsMessageIdListPayloadEvent(*this));
 	}
 	virtual void SetEventData(const paf::vector<TelSmsMessageId> &ids)
 	{
@@ -168,7 +168,7 @@ TelephonyResult TelSmsLogicMediator::Terminate()
 		delete m_action;
 		m_action = NULL;
 	}
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x81251B26 */
@@ -187,7 +187,7 @@ TelephonyResult TelSmsLogicMediator::PostUrgentEvent(const TelEventInfo &event)
 TelephonyResult TelSmsLogicMediator::GetServiceState(int *outState)
 {
 	*outState = 0;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x81251BD0 */

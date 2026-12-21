@@ -617,7 +617,7 @@ public:
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
 		if (button == 2) {
-			ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+			ActivityStatusDialog *dialog = s_dialogManager->FindById(m_dialogId);
 			if (dialog != NULL) {
 				if (value >= 0) {
 					SceCommonGuiDialog_BC311DC0(value);
@@ -628,7 +628,7 @@ public:
 				SceCommonGuiDialog_BC311DC0(value);
 			}
 		} else if (button == 0) {
-			ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+			ActivityStatusDialog *dialog = s_dialogManager->FindById(m_dialogId);
 			if (dialog != NULL && value >= 0) {
 				SceCommonGuiDialog_BC311DC0(value);
 				if (dialog->m_commonDialogId == value)
@@ -784,8 +784,8 @@ public:
 			dialog->OnVoteFinished(err, true);
 	}
 
-	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 	SceInt64 m_statusRowid;
+	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 };
 
 /* 0x81444358 / 0x81444378 */
@@ -794,8 +794,8 @@ public:
 	CancelGoodJob(const paf::common::SharedPtr<ActivitySyncHandle> &syncHandle,
 		      SceInt64 statusRowid)
 		: paf::job::JobItem("CancelGoodJob", NULL),
-		  m_syncHandle(syncHandle),
-		  m_statusRowid(statusRowid)
+		  m_statusRowid(statusRowid),
+		  m_syncHandle(syncHandle)
 	{
 	}
 
@@ -830,8 +830,8 @@ public:
 			dialog->OnVoteFinished(err, false);
 	}
 
-	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 	SceInt64 m_statusRowid;
+	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 };
 
 /* 0x814444CC / 0x81444580 */
@@ -840,9 +840,9 @@ public:
 	PostCommentJob(const paf::common::SharedPtr<ActivitySyncHandle> &syncHandle,
 		       SceInt64 statusRowid, const paf::string &message)
 		: paf::job::JobItem("PostCommentJob", NULL),
-		  m_syncHandle(syncHandle),
 		  m_statusRowid(statusRowid),
-		  m_message(message)
+		  m_message(message),
+		  m_syncHandle(syncHandle)
 	{
 	}
 
@@ -879,9 +879,9 @@ public:
 			dialog->OnPostCommentFinished(err);
 	}
 
-	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 	SceInt64 m_statusRowid;
 	paf::string m_message;
+	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 };
 
 /* 0x814446D4 / 0x814446F4 */
@@ -937,8 +937,8 @@ public:
 	DeleteCommentJob(const paf::common::SharedPtr<ActivitySyncHandle> &syncHandle,
 			 SceInt64 statusRowid, SceInt64 commentRowid)
 		: paf::job::JobItem("DeleteCommentJob", NULL),
-		  m_syncHandle(syncHandle),
 		  m_statusRowid(statusRowid),
+		  m_syncHandle(syncHandle),
 		  m_commentRowid(commentRowid)
 	{
 	}
@@ -979,8 +979,8 @@ public:
 			dialog->OnDeleteCommentFinished(err, m_commentRowid);
 	}
 
-	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 	SceInt64 m_statusRowid;
+	paf::common::SharedPtr<ActivitySyncHandle> m_syncHandle;
 	SceInt64 m_commentRowid;
 };
 
@@ -1177,7 +1177,7 @@ void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 {
 	(void)unusedArg;
 	paf::thread::RMutex::main_thread_mutex.Lock();
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL) {
 		dialog->m_syncingDetail = false;
 		activityUiInvokeNetRelease();
@@ -1194,7 +1194,7 @@ void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 /* 0x81358E0C */
 void OnCommentCountCallback(int count, int dialogId)
 {
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL) {
 		if (!dialog->m_postingComment)
 			dialog->m_busyFooter.HideBusyHeader();
@@ -1211,7 +1211,7 @@ void OnBackButtonEventCallback(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->OnBackButtonDecide();
 }
@@ -1223,7 +1223,7 @@ void OnOptionButtonEventCallback(int eventId, paf::ui::Handler *handler,
 	(void)eventId;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->OpenStatusOptionMenu(static_cast<paf::ui::Widget *>(handler));
 }
@@ -1236,7 +1236,7 @@ void OnSendCommentButtonCallback(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->OnSendComment();
 }
@@ -1249,7 +1249,7 @@ void OnCommentBoxBeginEditCallback(int eventId, paf::ui::Handler *handler,
 	(void)event;
 	paf::ui::Text *textBox = static_cast<paf::ui::Text *>(handler);
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	paf::ui::Widget *commentBar = textBox->m_parent;
 
 	float editBaseY = (dialog != NULL) ? dialog->GetEditCommentBarY() : -135.0f;
@@ -1321,7 +1321,7 @@ void OnCommentBoxEndEditCallback(int eventId, paf::ui::Handler *handler,
 	(void)event;
 	paf::ui::Text *textBox = static_cast<paf::ui::Text *>(handler);
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	paf::ui::Widget *commentBar = textBox->m_parent;
 
 	PafVec4 zeroOffset(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1441,7 +1441,7 @@ void OnHeaderTextSizeReadyCallback(int eventId, paf::ui::Handler *handler,
 	float goodJobY = (origY - minHeight) - 24.0f;
 
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->SetupGoodJobContainer(textWidget->m_parent, goodJobY);
 }
@@ -1505,7 +1505,7 @@ void OnStatusOptionMenuDeleteCallback(int index, const ShellPopupListItem *item,
 	(void)index;
 	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL && dialog->m_record.get() != NULL &&
 	    dialog->m_record->GetRecordKind() == LIVE2_RECORD_STATUS)
 		dialog->ShowDeleteStatusConfirmDialog();
@@ -1605,7 +1605,7 @@ void OnDialogOpenTransitionDone(paf::Timer *timer, paf::ui::AnimListener *listen
 		}
 	}
 
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->OnDialogOpened();
 }
@@ -1619,7 +1619,7 @@ void OnDialogCloseTransitionDone(paf::Timer *timer, paf::ui::AnimListener *liste
 	(void)widgetArg;
 	(void)extraArg;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdataArg));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		delete dialog;
 }
@@ -1632,7 +1632,7 @@ void OnPostCommentAnimTimer(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
 		dialog->UpdatePostCommentAnimation();
 }
@@ -1642,9 +1642,9 @@ void OnDialogRootDeleteCallback(paf::ui::Widget *widget, void *userdata)
 {
 	(void)widget;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog != NULL)
-		dialog->OnBackButtonDecide();
+		delete dialog;
 }
 
 } /* namespace */
@@ -1687,20 +1687,18 @@ Lv1StatusActivityVisualizer::Lv1StatusActivityVisualizer(
 /* 0x8134DA98 */
 Lv1StatusActivityVisualizer::~Lv1StatusActivityVisualizer()
 {
-	CloseErrorDialog();
+	if (m_errorDialogId >= 0)
+		SceCommonGuiDialog_BC311DC0(m_errorDialogId);
 }
 
 /* 0x8134DB5A */
 void Lv1StatusActivityVisualizer::StopBusyIndicator(paf::ui::Widget *panel)
 {
-	if (panel == NULL)
-		return;
-
 	paf::ui::BusyIndicator *indicator = static_cast<paf::ui::BusyIndicator *>(
 		panel->FindChild(paf::IDParam(WIDGET_STATUS_BUSY_INDICATOR), 0));
 	if (indicator != NULL) {
 		indicator->Stop();
-		ScePafWidget_5A9793B0(indicator, 0.0f);
+		ScePafWidget_5A9793B0(indicator, 500.0f);
 		indicator->m_name = paf::IDParam("");
 	}
 }
@@ -2383,8 +2381,7 @@ void Lv1StatusActivityVisualizer::OnPanelImageLoaded(int eventId, paf::ui::Handl
 	paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(handler);
 	ActivityDrawObj *panelObj =
 		static_cast<ActivityDrawObj *>(widget->GetDrawObj(STATUS_DRAWOBJ_PANEL));
-	if (panelObj != NULL)
-		panelObj->SetMode(static_cast<int>(reinterpret_cast<intptr_t>(userdata)));
+	panelObj->SetMode(static_cast<int>(reinterpret_cast<intptr_t>(userdata)));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2743,9 +2740,6 @@ void ActivityStatusDialog::CreatePostCommentOverlay()
 /* 0x813515E4 */
 void ActivityStatusDialog::DisableCommentBox()
 {
-	if (m_dialogRoot == NULL)
-		return;
-
 	paf::ui::Widget *commentBox =
 		m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_COMMENT_BOX), 0);
 	if (commentBox == NULL || m_inputDisabled)
@@ -2755,9 +2749,11 @@ void ActivityStatusDialog::DisableCommentBox()
 		m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_SEND_BTN), 0));
 	ScePafWidget_A96A0B4A(commentBox, 1);
 	if (sendBtn != NULL) {
-		PafVec4 dimColor(1.0f, 1.0f, 1.0f, 0.3f);
+		PafVec4 dimColor;
 		if (sendBtn->m_disable_color != NULL)
 			dimColor = *sendBtn->m_disable_color;
+		else
+			dimColor = PafVec4(1.0f, 1.0f, 1.0f, 0.3f);
 		commentBox->SetColor(dimColor, NULL, ANIM_CHANNEL_COLOR, 0, 0.0f, NULL, NULL);
 	}
 	m_inputDisabled = true;
@@ -2766,9 +2762,6 @@ void ActivityStatusDialog::DisableCommentBox()
 /* 0x81351744 */
 void ActivityStatusDialog::DisableSendButton()
 {
-	if (m_dialogRoot == NULL)
-		return;
-
 	paf::ui::ButtonBase *sendBtn = static_cast<paf::ui::ButtonBase *>(
 		m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_SEND_BTN), 0));
 	(void)m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_COMMENT_BOX), 0);
@@ -3064,7 +3057,7 @@ void ActivityStatusDialog::Close()
 	}
 
 	if (!ShouldAnimateClose()) {
-		ActivityStatusDialog *self = activityUiFindDialogById(m_dialogId);
+		ActivityStatusDialog *self = s_dialogManager->FindById(m_dialogId);
 		if (self != NULL)
 			delete self;
 		return;
@@ -3638,8 +3631,6 @@ void ActivityStatusDialog::OnVoteFinished(int errorCode, bool isZeroVotesButton)
 /* 0x813562A8 */
 void ActivityStatusDialog::EnableCommentBox()
 {
-	if (m_dialogRoot == NULL)
-		return;
 	paf::ui::Widget *commentBox =
 		m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_COMMENT_BOX), 0);
 	if (commentBox != NULL && m_inputDisabled) {
@@ -3653,8 +3644,6 @@ void ActivityStatusDialog::EnableCommentBox()
 /* 0x81356370 */
 void ActivityStatusDialog::EnableSendButtonIfReady()
 {
-	if (m_dialogRoot == NULL)
-		return;
 	paf::ui::ButtonBase *sendBtn = static_cast<paf::ui::ButtonBase *>(
 		m_dialogRoot->FindChild(paf::IDParam(WIDGET_STATUS_DIALOG_SEND_BTN), 0));
 	if (m_commentCount < ACTIVITY_MAX_COMMENTS && !m_postingComment && sendBtn != NULL) {
@@ -4132,7 +4121,7 @@ inline __attribute__((always_inline)) void ActivityStatusDialog::StartDeleteComm
 void DeleteStatusConfirmHandler::operator()(SceInt32 value, SceInt32 button)
 {
 	(void)value;
-	ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(m_dialogId);
 	if (dialog == NULL)
 		return;
 	dialog->m_commonDialogId = -1;
@@ -4143,7 +4132,7 @@ void DeleteStatusConfirmHandler::operator()(SceInt32 value, SceInt32 button)
 void DeleteCommentConfirmHandler::operator()(SceInt32 value, SceInt32 button)
 {
 	(void)value;
-	ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(m_dialogId);
 	if (dialog == NULL)
 		return;
 	dialog->m_commonDialogId = -1;
@@ -4235,7 +4224,7 @@ void ActivityStatusDialog::OnVoteGoodJob(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
 	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
@@ -4263,7 +4252,7 @@ void ActivityStatusDialog::OnCancelGoodJob(int eventId, paf::ui::Handler *handle
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
-	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
 	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
 	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
@@ -4645,16 +4634,13 @@ void activityUiServiceTerm(void)
 /* 0x8135B0AC */
 paf::job::JobQueue *activityUiGetNetworkJobQueue(void)
 {
-	if (filelist::s_serviceManager == NULL)
-		return NULL;
 	return filelist::s_serviceManager->postJobQueue;
 }
 
 /* 0x8135B248 */
 void activityUiNotifyCacheInfoUpdated(void)
 {
-	if (filelist::s_dialogManager != NULL)
-		filelist::s_dialogManager->NotifyCacheInfoUpdated();
+	filelist::s_dialogManager->NotifyCacheInfoUpdated();
 }
 
 void activityUiCloseDialogFast(void)

@@ -227,10 +227,14 @@ namespace telephony {
 class TelObject {
 public:
 	TelObject() {}
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+	virtual ~TelObject();
+#else
 	virtual ~TelObject() {}
+#endif
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
-#ifdef TEL_RESULT_OUT_OF_LINE
-	/* SceTelReg's base object is not valid by itself (0x810464C0) */
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
+	/* base object is not valid by itself (SceTelReg 0x810464C0, SceShell 0x81409E2C) */
 	virtual bool IsValid() const { return false; }
 #else
 	virtual bool IsValid() const { return true; }

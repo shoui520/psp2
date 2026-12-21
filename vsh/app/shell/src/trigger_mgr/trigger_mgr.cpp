@@ -822,26 +822,32 @@ int GetPolicyJob::Run()
 }
 
 /* Job to fetch localized title and icon path for an app (0x812A39A0, 0x812A3BAA, 0x812A3EA8) */
-class GetAppInfoJob : public TriggerIpcJobBase {
+class GetAppInfoJob : public job::JobItem {
 public:
 	GetAppInfoJob(IPMI::Session *session, SceUInt32 requestId,
 		      const char *titleId, SceUInt32 language, bool useCallback);
 	virtual ~GetAppInfoJob();
+	virtual void Finish(int result) { (void)result; }
 	void Complete(int result, const TriggerAppInfoResponse *appInfo);
 	int FetchFromLsdb(TriggerAppInfoResponse *outInfo);
 	virtual int Run();
 
+	IPMI::Session *m_session;
+	SceUInt32 m_requestId;
 	char m_titleId[12];
 	SceUInt32 m_language;
+	bool m_useCallback;
 };
 
 inline __attribute__((always_inline)) GetAppInfoJob::GetAppInfoJob(IPMI::Session *session, SceUInt32 requestId,
 			     const char *titleId, SceUInt32 language, bool useCallback)
-	: TriggerIpcJobBase("SceTriggerMgrGetAppInfoJob", session, requestId, useCallback),
-	  m_language(language)
+	: job::JobItem("SceTriggerMgrGetAppInfoJob", NULL),
+	  m_session(session),
+	  m_requestId(requestId)
 {
 	sce_paf_strncpy(m_titleId, titleId, TRIGGER_MGR_TITLE_ID_LEN);
-	m_titleId[TRIGGER_MGR_TITLE_ID_LEN] = '\0';
+	m_language = language;
+	m_useCallback = useCallback;
 }
 
 GetAppInfoJob::~GetAppInfoJob()
@@ -944,26 +950,32 @@ int GetAppInfoJob::Run()
 }
 
 /* Job to fetch localized name and icon path for a built-in service (0x812A3FEA-0x812A429C) */
-class GetServiceInfoJob : public TriggerIpcJobBase {
+class GetServiceInfoJob : public job::JobItem {
 public:
 	GetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
 			  const char *serviceId, SceUInt32 language, bool useCallback);
 	virtual ~GetServiceInfoJob();
+	virtual void Finish(int result) { (void)result; }
 	void Complete(int result, const TriggerServiceInfoResponse *serviceInfo);
 	int LoadFromRco(TriggerServiceInfoResponse *outInfo);
 	virtual int Run();
 
+	IPMI::Session *m_session;
+	SceUInt32 m_requestId;
 	char m_serviceId[12];
 	SceUInt32 m_language;
+	bool m_useCallback;
 };
 
 inline __attribute__((always_inline)) GetServiceInfoJob::GetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
 				     const char *serviceId, SceUInt32 language, bool useCallback)
-	: TriggerIpcJobBase("SceTriggerMgrGetServiceInfoJob", session, requestId, useCallback),
-	  m_language(language)
+	: job::JobItem("SceTriggerMgrGetServiceInfoJob", NULL),
+	  m_session(session),
+	  m_requestId(requestId)
 {
 	sce_paf_strncpy(m_serviceId, serviceId, TRIGGER_MGR_TITLE_ID_LEN);
-	m_serviceId[TRIGGER_MGR_TITLE_ID_LEN] = '\0';
+	m_language = language;
+	m_useCallback = useCallback;
 }
 
 GetServiceInfoJob::~GetServiceInfoJob()
@@ -1072,14 +1084,13 @@ public:
 	virtual void Finish(int result);
 	virtual int Run();
 
-	char m_titleId[12];
+	char m_titleId[11];
 };
 
 inline __attribute__((always_inline)) AppUninstallJob::AppUninstallJob(const char *titleId)
 	: job::JobItem("SceTriggerMgrAppUninstallJob", NULL)
 {
 	sce_paf_strncpy(m_titleId, titleId, TRIGGER_MGR_TITLE_ID_LEN);
-	m_titleId[TRIGGER_MGR_TITLE_ID_LEN] = '\0';
 }
 
 AppUninstallJob::~AppUninstallJob()
@@ -1204,12 +1215,11 @@ int SaveDatabaseJob::Run()
 /* Enqueues an AppUninstallJob for the given title ID (0x812A471C) */
 static void enqueueAppUninstallJob(const char *titleId)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(AppUninstallJob));
-	AppUninstallJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) AppUninstallJob(titleId);
+	AppUninstallJob *job =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			AppUninstallJob(titleId);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job != NULL && jobRef.get() != NULL)
+	if (job != NULL)
 		g_triggerMgrJobQueue->Enqueue(jobRef);
 }
 
@@ -1272,12 +1282,11 @@ static int setTitleTriggerEnabled(const char *titleId, bool enabled)
 		g_triggerMgrTableLock.WriterUnlock();
 	}
 
-	void *mem = triggerMgrHeapAlloc(sizeof(SaveDatabaseJob));
-	SaveDatabaseJob *saveJob = NULL;
-	if (mem != NULL)
-		saveJob = new (mem) SaveDatabaseJob();
+	SaveDatabaseJob *saveJob =
+		new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+			SaveDatabaseJob();
 	common::SharedPtr<job::JobItem> jobRef(saveJob);
-	if (saveJob != NULL && jobRef.get() != NULL)
+	if (saveJob != NULL)
 		g_triggerMgrJobQueue->Enqueue(jobRef);
 
 	return 0;
@@ -1348,84 +1357,83 @@ static int getSystemTitleIdList(char *outServiceIdList, SceUInt32 *outCount)
 /* 0x812A51F4 */
 static int enqueueGetPolicyJob(IPMI::Session *session, SceUInt32 requestId, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(GetPolicyJob));
-	GetPolicyJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) GetPolicyJob(session, requestId, useCallback);
+	int err = 0;
+	GetPolicyJob *job = new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+		GetPolicyJob(session, requestId, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 /* 0x812A53A6 */
 static int enqueueGetAppInfoJob(IPMI::Session *session, SceUInt32 requestId,
 				const char *titleId, SceUInt32 language, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(GetAppInfoJob));
-	GetAppInfoJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) GetAppInfoJob(session, requestId, titleId, language, useCallback);
+	int err = 0;
+	GetAppInfoJob *job = new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+		GetAppInfoJob(session, requestId, titleId, language, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 /* 0x812A5636 */
 static int enqueueGetServiceInfoJob(IPMI::Session *session, SceUInt32 requestId,
 				    const char *serviceId, SceUInt32 language, bool useCallback)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(GetServiceInfoJob));
-	GetServiceInfoJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) GetServiceInfoJob(
-			session, requestId, serviceId, language, useCallback);
+	int err = 0;
+	GetServiceInfoJob *job = new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+		GetServiceInfoJob(session, requestId, serviceId, language, useCallback);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
+	if (job != NULL) {
+		g_triggerMgrIpcLock.Lock();
+		TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
+		g_triggerMgrIpcLock.Unlock();
 
-	g_triggerMgrIpcLock.Lock();
-	TriggerIpcJobSlot *slot = triggerMgrAllocIpcSlot(session, requestId, jobRef);
-	g_triggerMgrIpcLock.Unlock();
-
-	if (slot == NULL)
-		return TRIGGER_MGR_ERROR_BUSY;
-
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+		if (slot != NULL)
+			g_triggerMgrJobQueue->Enqueue(jobRef);
+		else
+			err = TRIGGER_MGR_ERROR_BUSY;
+	} else {
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	}
+	return err;
 }
 
 static inline __attribute__((always_inline)) int enqueueSvcCtrlJob(int command, SvcCtrlJob::SvcCtrlResultCallback callback,
 			     void *userData)
 {
-	void *mem = triggerMgrHeapAlloc(sizeof(SvcCtrlJob));
-	SvcCtrlJob *job = NULL;
-	if (mem != NULL)
-		job = new (mem) SvcCtrlJob(command, callback, userData);
+	int err = 0;
+	SvcCtrlJob *job = new (static_cast<paf::memory::HeapAllocator *>(g_triggerMgrHeap))
+		SvcCtrlJob(command, callback, userData);
 	common::SharedPtr<job::JobItem> jobRef(job);
-	if (job == NULL || jobRef.get() == NULL)
-		return TRIGGER_MGR_ERROR_NO_MEMORY;
-	g_triggerMgrJobQueue->Enqueue(jobRef);
-	return 0;
+	if (job != NULL)
+		g_triggerMgrJobQueue->Enqueue(jobRef);
+	else
+		err = TRIGGER_MGR_ERROR_NO_MEMORY;
+	return err;
 }
 
 } /* anonymous namespace */

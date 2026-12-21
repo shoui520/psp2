@@ -63,7 +63,7 @@ public:
 	virtual ~TelSmsMessageIdEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSmsMessageIdEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsMessageIdEvent(*this));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_messageId.IsValid(); }
 	virtual void SetEventData(const TelSmsMessageId &messageId) { m_messageId = messageId; }
@@ -88,7 +88,7 @@ public:
 	virtual ~TelSmsDbMessageEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSmsDbMessageEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsDbMessageEvent(*this));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_message.IsValid(); }
 	virtual void SetEventData(const TelSmsMessage &message) { m_message = message; }
@@ -182,8 +182,8 @@ public:
 	virtual TelephonyResult DeleteMessages(const paf::vector<TelSmsMessageId> &messageIds);
 	virtual TelephonyResult DeleteAllMessages();
 	virtual TelephonyResult DeleteMessagesByFilter(const TelSmsFilter &filter);
-	/* slot 16 (+0x40): 0x8142b968 -> TEL_ERR_NOT_SUPPORTED */
-	virtual TelephonyResult ReservedUnsupported16() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	/* slot 16 (+0x40): 0x8142b968 -> 0x80102804 */
+	virtual TelephonyResult ReservedUnsupported16() { TelephonyResult r; r.SetCode(static_cast<int>(0x80102804u)); return r; }
 	virtual TelephonyResult GetMessageById(const TelSmsMessageId &messageId,
 					       TelSmsMessage *outMessage);
 	virtual TelephonyResult FindConcatenatedMessage(TelSmsTimeUnit timeUnit, int timeOffset,

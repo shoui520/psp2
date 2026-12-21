@@ -531,7 +531,7 @@ TelephonyResult TelGeneralLogicMediator::StartLogic()
 {
 	TelEventInfo ev(TEL_EV_INTERNAL_TURN_ON, -1, -1);
 	PostMessage(ev);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x81255DDE */
@@ -728,7 +728,7 @@ TelephonyResult TelGeneralLogicMediator::SetEnableWwan(bool enabled)
 {
 	TelEventInfo ev(TEL_EV_INTERNAL_ENABLE_WWAN, -1, enabled ? 1 : 0);
 	PostMessage(ev);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x8125687C */
@@ -939,7 +939,7 @@ TelephonyResult TelGeneralLogicMediator::SetApnInfoWithBillingPlan(const TelOper
 {
 	TelSetApnBillingEvent ev(apnInfo, saveToRegistry);
 	PostMessage(ev);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::GetUnsupportedProfile()
@@ -987,7 +987,7 @@ TelephonyResult TelGeneralLogicMediator::GetProductTargetOperator(int *outOperat
 {
 	if (outOperator != NULL)
 		*outOperator = 0;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::GetOperatorProfileCount(int *outCount)
@@ -1170,7 +1170,7 @@ TelephonyResult TelGeneralLogicMediator::SetRegistrationAppNetMode(int enableRes
 		int mode = (enableRestricted != 0) ? 2 : 0;
 		int err = SceNetInternal_0DFC23D6(status.processId, mode, 0);
 		if (err != 0)
-			res = TelephonyResult(err);
+			res.SetCode(err);
 	}
 	return res;
 }
@@ -1206,7 +1206,7 @@ TelephonyResult TelGeneralLogicMediator::GetDataRoamingPermission(bool *outAllow
 	int val = attr.intValue;
 	if (res.GetCode() != 0) {
 		val = 1;
-		res = TelephonyResult(TEL_OK);
+		res = TelephonyResult();
 	}
 	*outAllowed = (val != 0);
 	return res;
@@ -1440,7 +1440,7 @@ TelephonyResult TelGeneralLogicMediator::SetDebugLogEnabled(bool enabled)
 		if (logMgr != NULL)
 			logMgr->ClearLog();
 	}
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 extern "C" void *_ZnajPN3paf6memory13HeapAllocatorE(SceSize size, paf::memory::HeapAllocator *alloc);
@@ -1490,28 +1490,28 @@ TelephonyResult TelGeneralLogicMediator::SetDebugDiagFlag(const int *flagValue)
 {
 	if (flagValue != NULL)
 		m_debugDiagFlag = *flagValue;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::GetDebugDiagFlag(int *outFlagValue)
 {
 	if (outFlagValue != NULL)
 		*outFlagValue = m_debugDiagFlag;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::SetDebugForceFlag(const int *flagValue)
 {
 	if (flagValue != NULL)
 		m_debugForceFlag = *flagValue;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::GetDebugForceFlag(int *outFlagValue)
 {
 	if (outFlagValue != NULL)
 		*outFlagValue = m_debugForceFlag;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 TelephonyResult TelGeneralLogicMediator::IsSimActivated(int *outActivated)
@@ -1531,7 +1531,14 @@ TelephonyResult TelGeneralLogicMediator::GetArchiveVersion(SceUInt32 *outVersion
 
 TelephonyResult TelGeneralLogicMediator::CheckComVersion(bool *outMatches)
 {
-	return (m_bbmcAdapter != NULL) ? m_bbmcAdapter->CheckComVersion(outMatches) : TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+	TelephonyResult ret;
+	*outMatches = false;
+	ret = m_bbmcAdapter->CheckComVersion(outMatches);
+	if (ret.GetCode() == static_cast<int>(0x8033070Fu))
+		ret.SetCode(static_cast<int>(0x8010283Eu));
+	else
+		(void)ret.GetCode();
+	return ret;
 }
 
 TelephonyResult TelGeneralLogicMediator::ReleasePdpContext()
@@ -1583,7 +1590,7 @@ TelephonyResult TelGeneralLogicMediator::NotifyPluginState(const char *pluginNam
 {
 	(void)pluginName;
 	(void)stateValue;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 extern "C" int sceKernelPowerTick(int type);
@@ -2185,6 +2192,7 @@ TelGeneralLogicMediator::HandleInternalTurnOn()
 	m_stateMachine.TurnOn();
 	result = m_action.GetApiResult(TEL_API_TURN_ON);
 	TelBbmcSharedData::SetStaticInt(0x80028u, 65);
+	(void)result.GetCode();
 	m_smcMutex.Unlock();
 	return result;
 }

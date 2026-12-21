@@ -9,26 +9,26 @@
 namespace {
 
 enum TopmenuHelpResourceId {
-	TOPMENU_HELP_TITLE_ID               = 0x667DC4B6u,
-	TOPMENU_HELP_LIVEAREA_TV_LINE_A     = 0x358881F0u,
-	TOPMENU_HELP_LIVEAREA_TV_LINE_B     = 0x1B9B3F1Fu,
-	TOPMENU_HELP_LIVEAREA_TV_LINE_C     = 0xE4348B47u,
-	TOPMENU_HELP_LIVEAREA_VITA_LINE     = 0x9554CE90u,
-	TOPMENU_HELP_LIVEAREA_TV_TEMPLATE   = 0x2E7F4EECu,
-	TOPMENU_HELP_PEEL_TV_LINE           = 0x91F6296Fu,
-	TOPMENU_HELP_PEEL_VITA_LINE         = 0x5A14B68Fu,
-	TOPMENU_HELP_PEEL_TEMPLATE          = 0xE5BD4B99u,
-	TOPMENU_HELP_HOME_TV_LINE           = 0x9F792A36u,
-	TOPMENU_HELP_HOME_VITA_FIRST_LINE   = 0xCEEC6933u,
-	TOPMENU_HELP_HOME_VITA_SECOND_LINE  = 0xFAA6232Cu,
-	TOPMENU_HELP_HOME_VITA_FIRST_TMPL   = 0xA1822973u,
-	TOPMENU_HELP_HOME_COMMON_TMPL       = 0xA29F6398u,
-	TOPMENU_HELP_EDIT_LINE_A            = 0x4FA9D3F5u,
-	TOPMENU_HELP_EDIT_LINE_B            = 0xE9849052u,
-	TOPMENU_HELP_EDIT_LINE_C            = 0x85A17FA2u,
-	TOPMENU_HELP_EDIT_LINE_D            = 0xC0BB2CC2u,
-	TOPMENU_HELP_EDIT_LINE_E            = 0x4CFAA54Eu,
-	TOPMENU_HELP_EDIT_LINE_F            = 0x8A8363EAu
+	TOPMENU_HELP_TITLE_ID               = 0x667DD236u,
+	TOPMENU_HELP_LIVEAREA_TV_LINE_A     = 0x3588A3F0u,
+	TOPMENU_HELP_LIVEAREA_TV_LINE_B     = 0x1B9B561Fu,
+	TOPMENU_HELP_LIVEAREA_TV_LINE_C     = 0xE43462E7u,
+	TOPMENU_HELP_LIVEAREA_VITA_LINE     = 0x9555B330u,
+	TOPMENU_HELP_LIVEAREA_TV_TEMPLATE   = 0x2E7F146Cu,
+	TOPMENU_HELP_PEEL_TV_LINE           = 0x91F58A2Fu,
+	TOPMENU_HELP_PEEL_VITA_LINE         = 0x5A15F18Fu,
+	TOPMENU_HELP_PEEL_TEMPLATE          = 0xE5BD6E89u,
+	TOPMENU_HELP_HOME_TV_LINE           = 0x9F7A6BF6u,
+	TOPMENU_HELP_HOME_VITA_FIRST_LINE   = 0xCEEC77B3u,
+	TOPMENU_HELP_HOME_VITA_SECOND_LINE  = 0xFAA62AACu,
+	TOPMENU_HELP_HOME_VITA_FIRST_TMPL   = 0xA1827D53u,
+	TOPMENU_HELP_HOME_COMMON_TMPL       = 0xA29FB548u,
+	TOPMENU_HELP_EDIT_LINE_A            = 0x4FAA26B5u,
+	TOPMENU_HELP_EDIT_LINE_B            = 0xE9848392u,
+	TOPMENU_HELP_EDIT_LINE_C            = 0x85A17602u,
+	TOPMENU_HELP_EDIT_LINE_D            = 0xC0BAF022u,
+	TOPMENU_HELP_EDIT_LINE_E            = 0x4CFA990Eu,
+	TOPMENU_HELP_EDIT_LINE_F            = 0x8A82F72Au
 };
 
 /* 0x81294B24..0x81294C02 */
@@ -162,7 +162,7 @@ void TopmenuHelpMgr::ShowLiveAreaIntroHelp()
 	m_liveAreaIntroPending = false;
 	m_liveAreaHelpLevel = 1;
 
-	CommonGuiListDialogParam param(true);
+	CommonGuiListDialogParam param;
 	param.handler = new TopmenuHelpDialogHandler("/CONFIG/SHELL", "livearea_help",
 						     m_liveAreaHelpLevel);
 	param.priority = 33;
@@ -217,7 +217,7 @@ void TopmenuHelpMgr::ShowLiveAreaPeelHelp()
 	m_liveAreaPeelPending = false;
 	m_liveAreaHelpLevel = 2;
 
-	CommonGuiListDialogParam param(true);
+	CommonGuiListDialogParam param;
 	param.handler = new TopmenuHelpDialogHandler("/CONFIG/SHELL", "livearea_help",
 						     m_liveAreaHelpLevel);
 	param.priority = 33;
@@ -262,7 +262,7 @@ void TopmenuHelpMgr::ShowHomeHelp()
 	if (paf::system::Model::GetType() == paf::system::Model::Type_Dolce)
 		m_homeHelpLevel = 2;
 
-	CommonGuiListDialogParam param(true);
+	CommonGuiListDialogParam param;
 	param.priority = 33;
 	param.resourcePlugin = g_topmenuPlugin;
 	param.handler = new TopmenuHelpDialogHandler("/CONFIG/SHELL", "home_help",
@@ -332,7 +332,7 @@ void TopmenuHelpMgr::ShowEditHelp()
 		}
 	}
 
-	CommonGuiListDialogParam param(true);
+	CommonGuiListDialogParam param;
 	param.priority = 33;
 	param.resourcePlugin = g_topmenuPlugin;
 	param.handler = new TopmenuHelpDialogHandler("/CONFIG/SHELL", "edit_help",
@@ -380,7 +380,8 @@ void topmenuHelpInit(void)
 /* 0x81296128 */
 void topmenuHelpTerm(void)
 {
-	delete g_topmenuHelpMgr;
+	if (g_topmenuHelpMgr != NULL)
+		delete g_topmenuHelpMgr;
 	g_topmenuHelpMgr = NULL;
 }
 

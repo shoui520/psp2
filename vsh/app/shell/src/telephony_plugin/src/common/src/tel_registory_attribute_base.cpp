@@ -50,7 +50,7 @@ TelephonyResult TelRegistoryAttributeBase::SetAttribute(const TelAttributeValue 
 	else if (entry->storageType == TEL_ATTR_STORE_STRING)
 		res = m_accessor.SetString(keyName, attr.stringValue, entry->maxStringSize);
 	else
-		res = TelephonyResult(TEL_ERR_IO_FAILED);
+		res.SetCode(TEL_ERR_IO_FAILED);
 
 	if (res.GetCode() != TEL_OK)
 		m_accessor.Close();
@@ -89,7 +89,7 @@ TelephonyResult TelRegistoryAttributeBase::GetAttribute(TelAttributeValue *outAt
 		res = m_accessor.GetString(keyName, &value);
 		outAttr->SetString(value);
 	} else {
-		res = TelephonyResult(TEL_ERR_IO_FAILED);
+		res.SetCode(TEL_ERR_IO_FAILED);
 	}
 
 	if (res.GetCode() != TEL_OK)

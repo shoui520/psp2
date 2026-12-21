@@ -55,7 +55,7 @@ static const SceUInt32 kDefaultPanelBgColor = 0x808080FFu;
 static const SceUInt32 kLaunchAppFlags = 0x20000u;
 
 /* Typed layout of SceNpManager_E45E4003 output buffer (328 bytes, matches NpManagerAccountInfo) */
-struct CachedNpAccountRecord {
+struct __attribute__((aligned(8))) CachedNpAccountRecord {
 	SceNpId npId;
 	char jid[20];
 	SceNpAvatarUrl avatarUrl;
@@ -104,7 +104,7 @@ static paf::string s_emptyString;
 static void (*s_netAcquireCb)(void) = NULL;
 static void (*s_netReleaseCb)(void) = NULL;
 static void (*s_netConnectCb)(void) = NULL;
-static int s_dialogPriority = 0;
+static int s_dialogPriority = -1;
 
 void NpManagerGetCacheInfoJob::Finish(int32_t result)
 {
@@ -112,13 +112,13 @@ void NpManagerGetCacheInfoJob::Finish(int32_t result)
 		return;
 
 	if (m_accountRecord.panelType != NP_MANAGER_PANEL_NONE) {
+		s_cachedNpProfile->panelBgColor = m_accountRecord.panelBgColor;
 		paf::string avatarStr(m_accountRecord.avatarUrl.data,
 				      sce_paf_strlen(m_accountRecord.avatarUrl.data));
 		paf::string panelStr(m_accountRecord.panelUrl,
 				     sce_paf_strlen(m_accountRecord.panelUrl));
 		paf::string jidStr(m_accountRecord.jid,
 				   sce_paf_strlen(m_accountRecord.jid));
-		s_cachedNpProfile->panelBgColor = m_accountRecord.panelBgColor;
 		s_cachedNpProfile->avatarUrl = avatarStr;
 		s_cachedNpProfile->panelUrl = panelStr;
 		s_cachedNpProfile->jid = jidStr;

@@ -21,8 +21,7 @@ TelSmsReceiver::TelSmsReceiver(TelBbmcAdapterInterface *bbmcAdapter,
 	: TelObservable("SceTelSmsReceiverIf"),
 	  m_bbmcAdapter(bbmcAdapter),
 	  m_dbManager(dbManager),
-	  m_pduParser(pduParser),
-	  m_maxStoredMessages(0)
+	  m_pduParser(pduParser)
 {
 }
 
@@ -30,7 +29,7 @@ TelSmsReceiver::TelSmsReceiver(TelBbmcAdapterInterface *bbmcAdapter,
 TelephonyResult TelSmsReceiver::Initialize()
 {
 	m_maxStoredMessages = 100;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x8125342A */
@@ -115,7 +114,7 @@ TelephonyResult TelSmsReceiver::CheckPendingConcatenatedMessages(
 		res = m_dbManager->GetConcatenatedPduStatus(*it, &sender, &refNum,
 							    &totalNum, &receivedCount);
 		if (res.GetCode() != TEL_OK) {
-			res = TelephonyResult(TEL_OK);
+			res = TelephonyResult();
 			continue;
 		}
 
@@ -157,7 +156,7 @@ TelephonyResult TelSmsReceiver::ReceiveNextSms(bool *outQueueEmpty,
 		*outQueueEmpty = true;
 		*outMessageCompleted = false;
 		*outRetryNeeded = false;
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 	}
 	if (res.GetCode() != TEL_OK) {
 		*outQueueEmpty = true;

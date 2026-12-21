@@ -306,7 +306,7 @@ paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
 #else
 paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelSmsMessageId(m_id));
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsMessageId(m_id));
 }
 #endif
 
@@ -323,7 +323,7 @@ TelSmsAddress::TelSmsAddress(const TelPhoneNumber &number, const char *alphaLabe
 
 paf::common::SharedPtr<TelObject> TelSmsAddress::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelSmsAddress(m_number, NULL));
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsAddress(m_number, NULL));
 }
 
 void TelSmsAddress::CopyFrom(const TelPhoneNumber &number, const char *alphaLabel)
@@ -394,7 +394,7 @@ TelSmsMessage::TelSmsMessage(const TelSmsMessage &src)
 
 paf::common::SharedPtr<TelObject> TelSmsMessage::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelSmsMessage(*this));
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsMessage(*this));
 }
 
 /* 0x813E4EEA */

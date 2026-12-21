@@ -47,7 +47,7 @@ TelephonyResult TelGeneralLogicGui::Attach()
 {
 	m_generalMediator->AddObserver(this);
 	m_dialogManager.AddObserver(this);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x8124EEC0 */
@@ -55,7 +55,7 @@ TelephonyResult TelGeneralLogicGui::Detach()
 {
 	m_generalMediator->RemoveObserver(this);
 	m_dialogManager.RemoveObserver(this);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x8124EEE0 */
@@ -126,7 +126,7 @@ void TelGeneralLogicGui::HandleDialogAccepted(const TelEventInfo &event)
 					int err = modem->vtable->checkContentDownloadCode(
 						modem, reinterpret_cast<int>(&appName));
 					if (err != 0) {
-						res = TelephonyResult(err);
+						res.SetCode(err);
 						return;
 					}
 				}
@@ -134,12 +134,12 @@ void TelGeneralLogicGui::HandleDialogAccepted(const TelEventInfo &event)
 		}
 
 		if (appName == NULL) {
-			res = TelephonyResult(-2136014706); /* 0x80AF008E */
+			res.SetCode(-2136014706); /* 0x80AF008E */
 			return;
 		}
 		int err = sceAppMgrLaunchAppByName(0x20000, appName, NULL);
 		if (err != 0)
-			res = TelephonyResult(err);
+			res.SetCode(err);
 	} else if (func != 0) {
 		SceShellUtil_636544FB(0);
 	}

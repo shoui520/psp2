@@ -389,7 +389,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::VerifyPin(const TelPinCode &pin, boo
 		item.eventId = TEL_BBMC_EVENT_PIN_VERIFY_FAIL;
 		item.eventArg = (int)0x80102825u;
 		m_notifyQueue.Push(item);
-		res = TelephonyResult((int)0x80102825u);
+		res.SetCode((int)0x80102825u);
 	}
 	m_mutex.Unlock();
 	return res;
@@ -435,7 +435,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::UnblockPin(const TelPukCode &puk,
 		item.eventId = TEL_BBMC_EVENT_PUK_UNBLOCK_FAIL;
 		item.eventArg = (int)0x80102826u;
 		m_notifyQueue.Push(item);
-		res = TelephonyResult((int)0x80102826u);
+		res.SetCode((int)0x80102826u);
 	}
 	m_mutex.Unlock();
 	return res;
@@ -496,7 +496,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::GetPinEnabled(bool *outEnabled)
 		*outEnabled = false;
 	} else {
 		*outEnabled = true;
-		res = TelephonyResult((int)0x8010282Du);
+		res.SetCode((int)0x8010282Du);
 	}
 	m_mutex.Unlock();
 	return res;
@@ -540,9 +540,9 @@ TelephonyResult TelBbmcAdapterLoopbackCore::CheckSimCondition()
 	TelephonyResult res;
 	m_mutex.Lock();
 	if (m_currentState <= 0)
-		res = TelephonyResult((int)0x80102822u);
+		res.SetCode((int)0x80102822u);
 	else if (!m_config.simInserted)
-		res = TelephonyResult((int)0x80102827u);
+		res.SetCode((int)0x80102827u);
 	m_mutex.Unlock();
 	return res;
 }
@@ -564,7 +564,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::GetControlKeyBlockType(int *outBlock
 	if (m_config.pinStatus == 4 || m_config.pinStatus == 0)
 		*outBlockType = m_config.simBlockType;
 	else
-		res = TelephonyResult((int)0x80102822u);
+		res.SetCode((int)0x80102822u);
 	m_mutex.Unlock();
 	return res;
 }
@@ -617,7 +617,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::DepersonalizeControlKey(const TelCon
 			}
 			m_targetState = m_config.simInserted ? 3 : 4;
 		}
-		res = TelephonyResult((int)0x80102834u);
+		res.SetCode((int)0x80102834u);
 	}
 
 	TelBbmcNotifyItem item;
@@ -663,7 +663,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::UnblockControlKey(const TelControlKe
 			item.eventArg = 0;
 			m_notifyQueue.Push(item);
 		}
-		res = TelephonyResult((int)0x80102834u);
+		res.SetCode((int)0x80102834u);
 	}
 
 	TelBbmcNotifyItem item;
@@ -689,7 +689,6 @@ void TelBbmcAdapterLoopbackCore::MarkDeviceInfoReady()
 /* 0x813D965C */
 TelBbmcAdapterPeriodicThread::TelBbmcAdapterPeriodicThread(const char *name, SceSize stackSize)
 	: TelThread(name, 0x1000010E, stackSize),
-	  m_core(NULL),
 	  m_autoRecvSms(false)
 {
 }
@@ -987,7 +986,7 @@ TelephonyResult TelBbmcAdapterLoopback::ReadSms(TelSmsProtocolDataUnit *outPdu, 
 {
 	TelephonyResult res;
 	if (m_smsInbox.size() == 0) {
-		res = TelephonyResult((int)0x80102803u);
+		res.SetCode((int)0x80102803u);
 		return res;
 	}
 
@@ -1243,8 +1242,9 @@ TelephonyResult TelBbmcAdapterLoopback::SyncGeneralHandler()
 
 TelephonyResult TelBbmcAdapterLoopback::GetPlmnModeBit(int *outModeBit)
 {
-	(void)outModeBit;
-	return TelephonyResult();
+	*outModeBit = 0;
+	TelephonyResult res;
+	return res;
 }
 
 /* 0x813D7D2A */

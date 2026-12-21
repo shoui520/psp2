@@ -37,10 +37,12 @@ int musicCoreMapMp4Error(uint32_t err)
 		return -1;
 	}
 	if (err <= 0x80280020u) {
-		if (err == 0x8010AFF1u)
+		if (err > 0x8010AFF1u) {
+			if (err == 0x8010AFFFu)
+				return 4;
+		} else if (err > 0x8010AFF0u) {
 			return 241;
-		if (err == 0x8010AFFFu)
-			return 4;
+		}
 		return -1;
 	}
 	if (err > 0x8028002Au)

@@ -26,7 +26,7 @@ TelAntennaLevelThreshold::~TelAntennaLevelThreshold()
 TelephonyResult TelAntennaLevelThreshold::SetThreshold(int threshold)
 {
 	m_threshold = threshold;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DBD90 */
@@ -43,14 +43,14 @@ TelAntennaThresholdInfo::~TelAntennaThresholdInfo()
 TelephonyResult TelAntennaThresholdInfo::SetThresholds(const paf::vector<int> &thresholds)
 {
 	m_thresholds = thresholds;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DBE4C */
 TelephonyResult TelAntennaThresholdInfo::GetThresholds(paf::vector<int> *outThresholds) const
 {
 	*outThresholds = m_thresholds;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DBEA0 */

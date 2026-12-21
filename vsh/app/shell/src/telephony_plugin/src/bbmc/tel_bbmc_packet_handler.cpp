@@ -182,7 +182,7 @@ bool TelBbmcPacketHandler::CanProcessTimerRetry()
 
 SceUInt32 TelBbmcPacketHandler::GetFeatureId()
 {
-	return 3u;
+	return 5u;
 }
 
 SceUInt32 TelBbmcPacketHandler::GetEventMask()

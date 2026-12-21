@@ -168,7 +168,7 @@ public:
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelObjectList<T>(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelObjectList<T>(*this)));
 	}
 	virtual bool IsValid() const
 	{
@@ -227,11 +227,15 @@ public:
 	void SetEventArg(int arg);
 	int GetEventResult() const { return m_eventResult; }
 	void SetEventResult(int result);
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+	void SetTimerHandle(SceUID timerId);
+#else
 	void SetTimerHandle(SceUID timerId) { m_timerHandle = timerId; }
 #endif
+#endif
 	SceUID GetTimerHandle() const { return m_timerHandle; }
-#ifdef TEL_RESULT_OUT_OF_LINE
-	/* SceTelReg sets the category through the same out-of-line setter (0x81028084) */
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
+	/* SceTelReg & SceShell set the category through the same out-of-line setter */
 	void SetCategory(int category) { SetTimerHandle((SceUID)category); }
 #else
 	void SetCategory(int category) { m_timerHandle = (SceUID)category; }
@@ -396,7 +400,7 @@ public:
 #ifdef SHELL_TEL_RESULT_OUT_OF_LINE
 		return TelephonyResult();
 #else
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 #endif
 	}
 	virtual TelephonyResult Terminate()
@@ -404,7 +408,7 @@ public:
 #ifdef SHELL_TEL_RESULT_OUT_OF_LINE
 		return TelephonyResult();
 #else
-		return TelephonyResult(TEL_OK);
+		return TelephonyResult();
 #endif
 	}
 	virtual int GetMask() const = 0;
@@ -665,11 +669,11 @@ public:
 	virtual ~TelRegistoryAccessor();
 
 #ifdef TEL_RESULT_OUT_OF_LINE
-	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
-	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+	virtual TelephonyResult Initialize() { return TelephonyResult(); }
+	virtual TelephonyResult Terminate() { return TelephonyResult(); }
 #else
-	__attribute__((noinline)) virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
-	__attribute__((noinline)) virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+	__attribute__((noinline)) virtual TelephonyResult Initialize() { return TelephonyResult(); }
+	__attribute__((noinline)) virtual TelephonyResult Terminate() { return TelephonyResult(); }
 #endif
 	virtual TelephonyResult Open(const paf::string &category);
 	virtual TelephonyResult Close();
@@ -730,7 +734,7 @@ public:
 	TelTemporaryAttributeBase();
 	virtual ~TelTemporaryAttributeBase() = 0;
 
-	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
+	virtual TelephonyResult Initialize() { return TelephonyResult(); }
 	virtual TelephonyResult Terminate();
 	virtual int GetMask() const = 0;
 	virtual TelephonyResult SetAttribute(const TelAttributeValue &attr);
@@ -1075,7 +1079,7 @@ public:
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelApnInfoList(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelApnInfoList(*this)));
 	}
 	virtual bool IsValid() const
 	{
@@ -1700,7 +1704,7 @@ public:
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelNetScanInfoList(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelNetScanInfoList(*this)));
 	}
 	virtual bool IsValid() const
 	{

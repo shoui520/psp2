@@ -604,6 +604,8 @@ static int npTusHandleGetMultiUserVariable(NpCommunityClientContext *client, Sce
 	void *ticketBuf = NULL;
 	SceSize ticketSize = 0;
 	bool completed = false;
+	NpTusRequestEnv env;
+	sceClibMemset(&env, 0, sizeof(env));
 
 	int ret = npCommunityLookupRequest(&req, client, requestId);
 	if (ret >= 0)
@@ -631,14 +633,12 @@ static int npTusHandleGetMultiUserVariable(NpCommunityClientContext *client, Sce
 				if (hitsBuf == NULL) {
 					ret = SCE_NP_COMMUNITY_ERROR_OUT_OF_MEMORY;
 				} else {
-					*hitsBuf = 0;
+					sceClibMemset(hitsBuf, 0, sizeof(SceUInt32));
 					pkt->bodyBuf = hitsBuf;
 					pkt->bodySize = sizeof(SceUInt32);
 
 					ret = npCommunityFetchTicket(&ticketBuf, &ticketSize);
 					if (ret >= 0) {
-						NpTusRequestEnv env;
-						sceClibMemset(&env, 0, sizeof(env));
 						env.commId = &in->commId;
 						env.hostName = hostName;
 						env.selfNpId = &in->selfNpId;
@@ -734,6 +734,8 @@ static int npTusHandleGetMultiUserDataStatus(NpCommunityClientContext *client, S
 	SceUInt32 *hitsBuf = NULL;
 	void *ticketBuf = NULL;
 	SceSize ticketSize = 0;
+	NpTusRequestEnv env;
+	sceClibMemset(&env, 0, sizeof(env));
 
 	int ret = npCommunityLookupRequest(&req, client, requestId);
 	if (ret >= 0)
@@ -761,14 +763,12 @@ static int npTusHandleGetMultiUserDataStatus(NpCommunityClientContext *client, S
 				if (hitsBuf == NULL) {
 					ret = SCE_NP_COMMUNITY_ERROR_OUT_OF_MEMORY;
 				} else {
-					*hitsBuf = 0;
+					sceClibMemset(hitsBuf, 0, sizeof(SceUInt32));
 					pkt->bodyBuf = hitsBuf;
 					pkt->bodySize = sizeof(SceUInt32);
 
 					ret = npCommunityFetchTicket(&ticketBuf, &ticketSize);
 					if (ret >= 0) {
-						NpTusRequestEnv env;
-						sceClibMemset(&env, 0, sizeof(env));
 						env.commId = &in->commId;
 						env.hostName = hostName;
 						env.selfNpId = &in->selfNpId;
@@ -859,6 +859,8 @@ static int npTusHandleTryAndSetVariable(NpCommunityClientContext *client, SceInt
 	NpTusVariable *outVar = NULL;
 	void *ticketBuf = NULL;
 	SceSize ticketSize = 0;
+	NpTusRequestEnv env;
+	sceClibMemset(&env, 0, sizeof(env));
 
 	int ret = npCommunityLookupRequest(&req, client, requestId);
 	if (ret >= 0)
@@ -882,8 +884,6 @@ static int npTusHandleTryAndSetVariable(NpCommunityClientContext *client, SceInt
 
 				ret = npCommunityFetchTicket(&ticketBuf, &ticketSize);
 				if (ret >= 0) {
-					NpTusRequestEnv env;
-					sceClibMemset(&env, 0, sizeof(env));
 					env.commId = &in->commId;
 					env.hostName = hostName;
 					env.selfNpId = &in->selfNpId;
@@ -1300,6 +1300,8 @@ static inline __attribute__((always_inline)) int npTusHandleAddAndGetVariable(Np
 	NpTusVariable *outVar = NULL;
 	void *ticketBuf = NULL;
 	SceSize ticketSize = 0;
+	NpTusRequestEnv env;
+	sceClibMemset(&env, 0, sizeof(env));
 
 	int ret = npCommunityLookupRequest(&req, client, requestId);
 	if (ret >= 0)
@@ -1323,8 +1325,6 @@ static inline __attribute__((always_inline)) int npTusHandleAddAndGetVariable(Np
 
 				ret = npCommunityFetchTicket(&ticketBuf, &ticketSize);
 				if (ret >= 0) {
-					NpTusRequestEnv env;
-					sceClibMemset(&env, 0, sizeof(env));
 					env.commId = &in->commId;
 					env.hostName = hostName;
 					env.selfNpId = &in->selfNpId;

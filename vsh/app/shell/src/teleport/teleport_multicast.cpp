@@ -198,7 +198,7 @@ __attribute__((noinline)) SceInt32 TeleportMulticastServer::Stop(void)
 }
 
 /* 0x813A627C */
-SceInt32 TeleportMulticastServer::Reconfigure(const SceUInt8 localIpv4[4],
+__attribute__((noinline)) SceInt32 TeleportMulticastServer::Reconfigure(const SceUInt8 localIpv4[4],
 					      const SceUInt8 groupIpv4[4], SceUInt16 port)
 {
 	TeleportMulticastThread *thread = m_thread;
@@ -335,28 +335,24 @@ void TeleportNetMonitor::RefreshNetworkInfo(void)
 /* 0x813A6AB8 */
 SceInt32 TeleportNetMonitor::Initialize(void)
 {
-	int netCtlCbId = 0;
+	int netCtlCbId;
 	SceShell_2E0B6FA6(OnNetCtlEvent, this, &netCtlCbId);
 
-	SceInt32 netState = 0;
+	SceInt32 netState;
 	sceNetCtlInetGetState(&netState);
 	m_netDisconnected = 1;
-	if (netState == SCE_NET_CTL_STATE_IPOBTAINED ||
-	    netState == SCE_NET_CTL_STATE_IPOBTAINING) {
+	if (netState == 4 || netState == 3) {
 		RefreshNetworkInfo();
 		m_netDisconnected = 0;
 	}
 
 	m_mediaTransferDisabled = 1;
-	SceInt32 enabled = 0;
+	SceInt32 enabled;
 	if (sceRegMgrGetKeyInt("/CONFIG/NP2/TELEPORT", "enable_media_transfer", &enabled) == 0 &&
 	    enabled == 1)
 		m_mediaTransferDisabled = 0;
 
-	paf::Timer *timer = new paf::Timer();
-	if (timer != NULL)
-		timer->InitTimer(0.0f, paf::Timer::FUNC_LINEAR, paf::Timer::REPEAT_NONE, -1, NULL);
-	m_timerListener = new TeleportCallbackTimerListener(timer, this);
+	m_timerListener = new TeleportCallbackTimerListener(this);
 
 	paf::TimerListenerList::ListenerParam listenerParam(m_timerListener, true, NULL, NULL);
 	paf::TimerListenerList::s_default_list->Register(listenerParam);
@@ -503,15 +499,17 @@ void teleportSplitString(paf::vector<paf::string> *outParts, const paf::string &
 /* 0x813A7146 */
 SceInt32 teleportHasNoControlChars(const paf::string &text)
 {
-	const SceUInt8 *bytes = reinterpret_cast<const SceUInt8 *>(text.c_str());
-	SceSize len = text.size();
-	for (SceSize pos = 0; pos < len; ++pos) {
-		SceUInt8 ch = bytes[pos];
-		if (ch <= 0x1Fu || ch == 0x7Fu)
+	const char *bytes = text.c_str();
+	SceInt32 len = static_cast<SceInt32>(text.size());
+	for (SceInt32 pos = 0; pos < len; ++pos) {
+		SceInt32 ch = static_cast<SceInt32>(bytes[pos]) & 0xFF;
+		if (ch <= 0x1F || ch == 0x7F)
 			return 0;
-		if (ch == 0xC2u && (pos + 1) < len &&
-		    bytes[pos + 1] >= 0x80u && bytes[pos + 1] <= 0x9Fu)
-			return 0;
+		if (ch == 0xC2 && (pos + 1) < len) {
+			SceInt32 nextCh = static_cast<SceInt32>(bytes[pos + 1]) & 0xFF;
+			if (nextCh >= 0x80 && nextCh <= 0x9F)
+				return 0;
+		}
 	}
 	return 1;
 }

@@ -171,14 +171,14 @@ TelSmsLogicGui::~TelSmsLogicGui()
 TelephonyResult TelSmsLogicGui::Attach()
 {
 	m_smsMediator->AddObserver(this);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x812511E4 */
 TelephonyResult TelSmsLogicGui::Detach()
 {
 	m_smsMediator->RemoveObserver(this);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x812511F8 */
@@ -218,7 +218,7 @@ TelephonyResult TelSmsLogicGui::PostSmsNotification(const paf::wstring &messageT
 			powerIf->powerTickAndSleep();
 		}
 	}
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x812514B6 */

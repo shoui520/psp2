@@ -69,7 +69,7 @@ TelephonyResult TelSmsManagerIdStorageAttribute::ReadAndCacheAttribute(
 		char leafBuf[TEL_IDSTORAGE_LEAF_SIZE];
 		int ret = vshIdStorageReadLeaf(TEL_IDSTORAGE_LEAF_HW_INFO, leafBuf);
 		if (ret != 0) {
-			res = TelephonyResult(ret);
+			res.SetCode(ret);
 		} else {
 			char modemId[TEL_LEAF113_MODEM_ID_LEN + 1];
 			sce_paf_memset(modemId, 0, sizeof(modemId));
@@ -138,14 +138,14 @@ TelephonyResult TelSmsManagerIdStorageAttribute::ReadAndCacheAttribute(
 			outAttr->SetInt(op);
 		}
 	} else {
-		res = TelephonyResult(TEL_ERR_ATTR_NOT_SUPPORTED);
+		res.SetCode(TEL_ERR_ATTR_NOT_SUPPORTED);
 	}
 
 	if (res.GetCode() == TEL_OK) {
 		paf::pair<paf::map<int, TelAttributeValue>::iterator, bool> ins =
 			m_cache.insert(paf::pair<int, TelAttributeValue>(outAttr->attributeId, *outAttr));
 		if (!ins.second)
-			res = TelephonyResult(TEL_ERR_ATTR_INSERT_FAILED);
+			res.SetCode(TEL_ERR_ATTR_INSERT_FAILED);
 	}
 
 	m_mutex.Unlock();

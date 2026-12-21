@@ -238,7 +238,9 @@ SceInt32 TeleportHttpProtocol::LaunchVideoStreaming(const char *launchParam)
 {
 	SceInt32 ret = 0;
 	AppmgrLaunchAppByNameOption launchOpt;
+	char unusedBuf[16];
 	sce_paf_memset(&launchOpt, 0, sizeof(launchOpt));
+	sce_paf_memset(unusedBuf, 0, sizeof(unusedBuf));
 
 	if (launchParam != NULL) {
 		launchOpt.launchMode = TELEPORT_LAUNCH_FLAGS;
@@ -246,9 +248,9 @@ SceInt32 TeleportHttpProtocol::LaunchVideoStreaming(const char *launchParam)
 		launchOpt.creatorAppId = -1;
 		teleportEnsureVideoTempDir();
 
-		SceSize pathLen = sce_paf_strlen(TELEPORT_VIDEO_ARG_FILE);
-		char *filePath = new char[pathLen + 1];
-		sce_paf_snprintf(filePath, pathLen + 1, "%s", TELEPORT_VIDEO_ARG_FILE);
+		char *filePath = new char[sce_paf_strlen(TELEPORT_VIDEO_ARG_FILE) + 1];
+		sce_paf_snprintf(filePath, sce_paf_strlen(TELEPORT_VIDEO_ARG_FILE) + 1, "%s",
+				 TELEPORT_VIDEO_ARG_FILE);
 
 		SceUID fd = sceIoOpen(filePath,
 				      SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 06);
@@ -259,7 +261,8 @@ SceInt32 TeleportHttpProtocol::LaunchVideoStreaming(const char *launchParam)
 
 		ret = sceAppMgrLaunchAppByUri2(TELEPORT_VIDEO_LAUNCH_URI, &launchOpt);
 		consoleInfoFileAddInt(TELEPORT_CONSOLE_INFO_VIDEO_METRIC, 1, 0);
-		delete[] filePath;
+		if (filePath != NULL)
+			delete[] filePath;
 	}
 	return ret;
 }

@@ -171,7 +171,7 @@ TelOperatorProfile::~TelOperatorProfile()
 /* 0x81454564 */
 paf::common::SharedPtr<TelObject> TelOperatorProfile::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelOperatorProfile(*this));
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelOperatorProfile(*this));
 }
 
 /* 0x813E0EC2 */
@@ -208,7 +208,7 @@ void TelOperatorProfile::SetNeedSimEnable(bool needEnable)
 TelephonyResult TelOperatorProfile::SetNetworkSetting(const TelOperatorNetworkSetting &setting)
 {
 	m_networkSetting = setting;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813E0F7E */
@@ -416,7 +416,7 @@ TelephonyResult TelOperatorProfileFactory::LoadProfiles(
 				} else if (netTypeStr == "AUTO") {
 					netSetting.SetNetworkType(3);
 				} else {
-					res = TelephonyResult(TEL_ERR_PROFILE_NOT_FOUND);
+					res.SetCode(TEL_ERR_PROFILE_NOT_FOUND);
 					break;
 				}
 
@@ -452,7 +452,7 @@ TelephonyResult TelOperatorProfileFactory::LoadSupportedPlmns(
 	paf::string csvText;
 	res = accessor.GetString(key, &csvText);
 	if (res.GetCode() != TEL_OK) {
-		res = TelephonyResult(TEL_ERR_PROFILE_NOT_FOUND);
+		res.SetCode(TEL_ERR_PROFILE_NOT_FOUND);
 	} else {
 		paf::list<paf::string> tokens;
 		paf::common::string_util::tokenize(tokens, csvText, 0, ',');

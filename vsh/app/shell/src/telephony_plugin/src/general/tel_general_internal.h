@@ -187,11 +187,16 @@ public:
 	{
 		SetCategory(6);
 	}
+	TelPinCodeEvent(const TelPinCodeEvent &src)
+		: TelEventInfo(src), m_pin(src.m_pin)
+	{
+		SetCategory(6);
+	}
 	virtual ~TelPinCodeEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelPinCodeEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelPinCodeEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_pin.IsValid(); }
 	virtual void SetData(const TelPinCode &pin) { m_pin = pin; }
@@ -210,11 +215,16 @@ public:
 	{
 		SetCategory(26);
 	}
+	TelUnblockPinEvent(const TelUnblockPinEvent &src)
+		: TelEventInfo(src), m_info(src.m_info)
+	{
+		SetCategory(26);
+	}
 	virtual ~TelUnblockPinEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelUnblockPinEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelUnblockPinEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_info.IsValid(); }
 	virtual void SetData(const TelUnblockPinInfo &info) { m_info = info; }
@@ -233,11 +243,16 @@ public:
 	{
 		SetCategory(17);
 	}
+	TelSetApnEvent(const TelSetApnEvent &src)
+		: TelEventInfo(src), m_apnInfo(src.m_apnInfo)
+	{
+		SetCategory(17);
+	}
 	virtual ~TelSetApnEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelSetApnEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelSetApnEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_apnInfo.IsValid(); }
 	virtual void SetData(const TelephonyOperator &apnInfo) { m_apnInfo = apnInfo; }
@@ -256,11 +271,16 @@ public:
 	{
 		SetCategory(6);
 	}
+	TelChangePinEvent(const TelChangePinEvent &src)
+		: TelEventInfo(src), m_pins(src.m_pins)
+	{
+		SetCategory(6);
+	}
 	virtual ~TelChangePinEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelChangePinEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelChangePinEvent(*this)));
 	}
 	virtual void SetData(const TelObjectList<TelPinCode> &pins) { m_pins = pins; }
 	virtual void GetData(TelObjectList<TelPinCode> *outPins) const { *outPins = m_pins; }
@@ -283,10 +303,15 @@ public:
 	{
 		SetCategory(20);
 	}
+	TelSetApnBillingEvent(const TelSetApnBillingEvent &src)
+		: TelEventInfo(src), m_apnInfo(src.m_apnInfo)
+	{
+		SetCategory(20);
+	}
 	virtual ~TelSetApnBillingEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSetApnBillingEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSetApnBillingEvent(*this));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_apnInfo.IsValid(); }
 	virtual void SetData(const TelOperatorApnInfo &apnInfo) { m_apnInfo = apnInfo; }
@@ -305,11 +330,16 @@ public:
 	{
 		SetCategory(25);
 	}
+	TelCarrierLockKeyEvent(const TelCarrierLockKeyEvent &src)
+		: TelEventInfo(src), m_key(src.m_key)
+	{
+		SetCategory(25);
+	}
 	virtual ~TelCarrierLockKeyEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelCarrierLockKeyEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelCarrierLockKeyEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
 
@@ -328,11 +358,16 @@ public:
 	{
 		SetCategory(24);
 	}
+	TelControlKeyEvent(const TelControlKeyEvent &src)
+		: TelEventInfo(src), m_key(src.m_key)
+	{
+		SetCategory(24);
+	}
 	virtual ~TelControlKeyEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new TelControlKeyEvent(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelControlKeyEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
 
@@ -779,7 +814,7 @@ public:
 	inline __attribute__((always_inline)) void EnterFatalState()
 	{
 		EnterStateCode(TEL_SM_STATE_FATAL);
-		TurnOffBbmcFatal(true);
+		TurnOffBbmcFatal(false);
 		NotifyConditionError();
 	}
 	inline __attribute__((always_inline)) void EnterErrorState()
@@ -1661,6 +1696,7 @@ private:
 	void *m_eventUserData;				/* +0x20 */
 	paf::thread::Mutex m_callbackMutex;		/* +0x28 */
 	int m_unusedCallbackState;			/* +0x48 */
+	int m_reserved[3];				/* +0x4C */
 	paf::wstring m_emptyOperatorName;		/* +0x58 */
 };
 

@@ -32,7 +32,7 @@ TelPhoneNumber::~TelPhoneNumber()
 #else
 paf::common::SharedPtr<TelObject> TelPhoneNumber::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelPhoneNumber(m_digits));
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelPhoneNumber(m_digits));
 }
 #endif
 

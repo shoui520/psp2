@@ -53,7 +53,7 @@ TelephonyResult TelIniFileAccessor::Initialize()
 	config.ops = ops;
 	if (m_processor.initialize(&config) != 0)
 		return TelephonyResult(TEL_ERR_FAILED);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DD864 */
@@ -64,7 +64,7 @@ TelephonyResult TelIniFileAccessor::Terminate()
 		telFree(m_allocatorOps);
 		m_allocatorOps = NULL;
 	}
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DD880 */
@@ -74,7 +74,7 @@ TelephonyResult TelIniFileAccessor::Open(const paf::string &path, bool writable)
 	if (m_processor.open(path.c_str(), mode.c_str(), 0) != 0)
 		return TelephonyResult(TEL_ERR_NOT_FOUND);
 	m_isOpen = true;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DD944 */
@@ -84,7 +84,7 @@ TelephonyResult TelIniFileAccessor::Close()
 		return TelephonyResult(TEL_ERR_NOT_INITIALIZED);
 	m_processor.close();
 	m_isOpen = false;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DD970 */
@@ -94,7 +94,7 @@ TelephonyResult TelIniFileAccessor::Flush()
 		return TelephonyResult(TEL_ERR_NOT_INITIALIZED);
 	if (m_processor.flush() != 0)
 		return TelephonyResult(TEL_ERR_IO_FAILED);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DD9AA */
@@ -109,7 +109,7 @@ TelephonyResult TelIniFileAccessor::GetString(const paf::string &key, paf::strin
 		return TelephonyResult(TEL_ERR_IO_FAILED);
 
 	*outValue = telFormatString("%s", valueBuf);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DDA58 */
@@ -148,7 +148,7 @@ TelephonyResult TelIniFileAccessor::SetString(const paf::string &key, const paf:
 
 	if (ret != 0)
 		return TelephonyResult(TEL_ERR_IO_FAILED);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DDC36 */
@@ -177,7 +177,7 @@ TelephonyResult TelIniFileAccessor::GetNextString(const paf::string &key, paf::s
 		return TelephonyResult(TEL_ERR_IO_FAILED);
 
 	*outValue = telFormatString("%s", valueBuf);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DDDB0 */
@@ -207,7 +207,7 @@ TelephonyResult TelIniFileAccessor::RemoveKey(const paf::string &key)
 		return TelephonyResult(TEL_ERR_NOT_INITIALIZED);
 	if (m_processor.remove(key.c_str(), 0) != 0)
 		return TelephonyResult(TEL_ERR_IO_FAILED);
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813DDF36 */

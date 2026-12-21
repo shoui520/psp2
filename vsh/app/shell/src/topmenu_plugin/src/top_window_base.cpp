@@ -590,7 +590,7 @@ void TopWindowBase::AttachScrollView(paf::ui::ScrollView *scrollView)
 {
 	m_scrollView = scrollView;
 	scrollView->AddEventCallback(0x10000002, onTopWindowScrollBegin, this);
-	scrollView->AddEventCallback(0x10000001, onTopWindowScrollEnd, this);
+	m_scrollView->AddEventCallback(0x10000001, onTopWindowScrollEnd, this);
 }
 
 /* 0x81285A3C */

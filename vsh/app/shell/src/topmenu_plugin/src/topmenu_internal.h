@@ -333,7 +333,7 @@ public:
 			  bool autoStart, SceInt32 startArg);
 	~TopmenuAppProcess();
 
-	bool StartOrResume(SceInt32 startArg);
+	int StartOrResume(SceInt32 startArg);
 	const char *GetBgTitleId() const;
 	bool ResumeWithArg(SceInt32 startArg, SceInt32 resumeFlag);
 	bool ResumeDefault();

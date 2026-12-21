@@ -68,7 +68,7 @@ static void onPsmConfirmCallback(const paf::string *titleId, SceInt32 launchAppI
 static void onSpawnDialogDeleted(paf::ui::Widget *widget, void *userData)
 {
 	(void)widget;
-	if (g_topWindow->m_indicatorIf != NULL && g_topWindow->m_indicatorIf->UnlockButton != NULL)
+	if (g_topWindow->m_indicatorIf != NULL)
 		g_topWindow->m_indicatorIf->UnlockButton();
 	SceShell_D4C7D2B7(9, topmenuSpawnOnInstallNoticeEvent, userData);
 }
@@ -82,10 +82,8 @@ static void onSpawnDetailDialogDeleted(paf::ui::Widget *widget, void *userData)
 	if (detailWidget != NULL) {
 		detailWidget->AddDeleteCB(onSpawnDialogDeleted, userData);
 	} else {
-		if (g_topWindow->m_indicatorIf != NULL &&
-		    g_topWindow->m_indicatorIf->UnlockButton != NULL) {
+		if (g_topWindow->m_indicatorIf != NULL)
 			g_topWindow->m_indicatorIf->UnlockButton();
-		}
 		SceShell_D4C7D2B7(9, topmenuSpawnOnInstallNoticeEvent, userData);
 	}
 }
@@ -97,7 +95,7 @@ static void registerSpawnDialogHold(SceInt32 dialogId)
 	if (dialogWidget == NULL)
 		return;
 
-	if (g_topWindow->m_indicatorIf != NULL && g_topWindow->m_indicatorIf->LockButton != NULL)
+	if (g_topWindow->m_indicatorIf != NULL)
 		g_topWindow->m_indicatorIf->LockButton();
 	SceShell_7FE4E732(9, topmenuSpawnOnInstallNoticeEvent,
 			  reinterpret_cast<void *>(static_cast<intptr_t>(dialogId)));

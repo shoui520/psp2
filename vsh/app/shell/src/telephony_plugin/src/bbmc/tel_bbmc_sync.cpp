@@ -60,7 +60,7 @@ TelephonyResult TelBbmcNotifyQueue::Push(const TelBbmcNotifyItem &item)
 	while (m_items.size() == m_maxCount && m_active)
 		m_notFullCond.Wait(0);
 	if (!m_active) {
-		res = TelephonyResult(kTelErrNotSupported);
+		res.SetCode(kTelErrNotSupported);
 		m_mutex.Unlock();
 		return res;
 	}
@@ -119,7 +119,7 @@ TelephonyResult TelBbmcLoopbackQueue::Push(const TelBbmcNotifyItem &item)
 	while (m_items.size() == m_maxCount && m_active)
 		m_notFullCond.Wait(0);
 	if (!m_active) {
-		res = TelephonyResult(kTelErrNotSupported);
+		res.SetCode(kTelErrNotSupported);
 		m_mutex.Unlock();
 		return res;
 	}
@@ -228,9 +228,9 @@ TelephonyResult TelBbmcSubscriberThread::StartSubscriber(TelBbmcAdapter *adapter
 	if (res.GetCode() == 0) {
 		m_startSema->Acquire();
 		if (IsThreadCanceled())
-			res = TelephonyResult(kTelErrBbmcDriver);
+			res.SetCode(kTelErrBbmcDriver);
 		if (m_eventFlag < 0)
-			res = TelephonyResult(kTelErrBbmcDriver);
+			res.SetCode(kTelErrBbmcDriver);
 	}
 
 	delete m_startSema;

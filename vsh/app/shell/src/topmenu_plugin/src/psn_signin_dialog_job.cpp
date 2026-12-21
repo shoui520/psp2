@@ -180,9 +180,8 @@ public:
 		if (result == 0) {
 			m_process->m_checkJob = topmenuStartAppCheckJob(m_process);
 		} else {
-			SceInt32 pageKey = m_process->m_tabAppData->m_ownerTab->m_pageKey;
-			topmenuCancelLiveAreaOpen(pageKey);
-			topmenuDeleteTabByPageKey(pageKey);
+			topmenuCancelLiveAreaOpen(m_process->m_tabAppData->m_ownerTab->m_pageKey);
+			topmenuDeleteTabByPageKey(m_process->m_tabAppData->m_ownerTab->m_pageKey);
 		}
 	}
 

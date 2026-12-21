@@ -45,7 +45,6 @@ extern void *GetAllocator(void);
 extern void *GetAllocatorWithError(void);
 extern void *HeapAlloc(SceSize size);
 extern void HeapFree(void *ptr);
-extern int GetPushProtocolType(void);
 
 extern void *SessionCmdInit(void *cmd);
 extern void *SessionCmdInitType(void *cmd, int type);
@@ -915,7 +914,7 @@ int Session::OpenConnection(void)
 
 			ret = npAsmGetServiceBaseUrl(
 				reinterpret_cast<NpPushHandle *>(m_netCtx),
-				reinterpret_cast<NpPushHttpContext *>(static_cast<uintptr_t>(GetPushProtocolType())),
+				reinterpret_cast<NpPushHttpContext *>(GetNpHttpClient()),
 				reinterpret_cast<const char *>(urlStr),
 				"pushNotification",
 				reinterpret_cast<NpPushStringHolder *>(httpCtx));

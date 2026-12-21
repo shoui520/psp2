@@ -1296,8 +1296,9 @@ int NpImpsSvcMyPresence::GetAppTitleInfo(int appId, NpImpsAppTitleInfo *outInfo)
 }
 
 /* 0x812FCCB0 */
-void NpImpsSvcMyPresence::EnsureTitleLoaded()
+void NpImpsSvcMyPresence::EnsureTitleLoaded(const char *callerName)
 {
+	(void)callerName;
 	NpImpsAppTitleInfo titleInfo;
 	char contentId[48];
 
@@ -1333,7 +1334,7 @@ int NpImpsSvcMyPresence::SetCommId(SceUID processId, const SceNpCommunicationId 
 	} else {
 		ret = NpImpsSvcPresenceData::Clone(&prevPresence, &m_presence);
 		if (ret >= 0) {
-			EnsureTitleLoaded();
+			EnsureTitleLoaded("SetCommunicationIdOnClient");
 			ret = m_presence.SetCommId(commId);
 			if (ret >= 0) {
 				ret = NpImpsSvcPresenceData::Clone(&curPresence, &m_presence);
@@ -1453,7 +1454,7 @@ int NpImpsSvcMyPresence::SetGameTitle(int appId)
 			if (m_processId != status.processId) {
 				ret = NP_IMPS_SVC_ERROR_WRONG_PROCESS;
 			} else if (m_processId == 0 || m_titleLoaded == 0) {
-				EnsureTitleLoaded();
+				EnsureTitleLoaded("SetGamePresence");
 				ret = BuildCoreUpdate(&update, 0);
 				if (ret >= 0) {
 					ret = NpImpsSvcPresenceData::Clone(&curPresence, &m_presence);

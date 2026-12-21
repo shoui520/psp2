@@ -148,7 +148,7 @@ public:
 	virtual ~TelSmsMessageIdListEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSmsMessageIdListEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelSmsMessageIdListEvent(*this));
 	}
 	virtual bool IsValid() const
 	{
@@ -280,8 +280,16 @@ public:
 		     TelSmsDbManager *dbManager,
 		     TelSmsPduGenerator *pduGenerator);
 
-	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
-	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+	virtual TelephonyResult Initialize()
+	{
+		TelephonyResult res;
+		return res;
+	}
+	virtual TelephonyResult Terminate()
+	{
+		TelephonyResult res;
+		return res;
+	}
 	virtual TelephonyResult SendMessage(const TelSmsMessageId &messageId);
 
 private:
@@ -539,8 +547,16 @@ public:
 	TelSmsLogicMediatorMini();
 	virtual ~TelSmsLogicMediatorMini();
 
-	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
-	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+	virtual TelephonyResult Initialize()
+	{
+		TelephonyResult res;
+		return res;
+	}
+	virtual TelephonyResult Terminate()
+	{
+		TelephonyResult res;
+		return res;
+	}
 	virtual TelephonyResult GetServiceState(int *outState)
 	{
 		(void)outState;
