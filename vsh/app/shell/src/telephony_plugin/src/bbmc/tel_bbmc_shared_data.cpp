@@ -878,7 +878,7 @@ TelephonyResult TelBbmcLogManager::LogEventMask(int channelId, SceUInt32 eventMa
 		return TelephonyResult();
 	}
 	if (bits == 1) {
-		SceUInt8 bitIndex = (SceUInt8)findFirstSetBit(eventMask);
+		SceUInt8 bitIndex = (SceUInt8)telFindFirstSetBit(eventMask);
 		TelephonyResult res = WriteRawRecord(
 			(SceUInt8)(encodeChannelNibble(channelId) | 5), &bitIndex, 1, false);
 		m_mutex.Unlock();

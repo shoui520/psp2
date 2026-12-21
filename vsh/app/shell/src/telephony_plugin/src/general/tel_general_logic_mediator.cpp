@@ -21,9 +21,13 @@ extern "C" int sceKernelGetSystemSwVersion(void *param);
 extern "C" void *_ZnwjPN3paf6memory13HeapAllocatorE(SceSize size, paf::memory::HeapAllocator *alloc);
 extern "C" int SceShell_83D16CA8(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
 extern "C" int SceShell_E3D3A162(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
+extern "C" int SceShell_7FE4E732(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
+extern "C" int SceShell_D4C7D2B7(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
 extern "C" int SceLsdb_EF880EFE(const paf::string *str, int flag);
 extern "C" int sceAppMgrGetStatusByName(const char *name, void *status);
 extern "C" int SceNetInternal_0DFC23D6(int param, int mode, int flags);
+
+static SceUID s_telPowerCallbackId = -1;
 
 namespace telephony {
 
@@ -449,30 +453,51 @@ TelGeneralLogicMediator::~TelGeneralLogicMediator()
 /* 0x81255AD6 */
 TelephonyResult TelGeneralLogicMediator::Initialize()
 {
-	TelephonyResult res = m_action.Initialize(this, m_bbmcAdapter, m_netCtl);
-	if (res.GetCode() != 0)
-		return res;
+	TelephonyResult res;
+	m_action.Initialize(this, m_bbmcAdapter, m_netCtl);
+	m_action.AddObserver(this);
+	res = TelTimerManager::Initialize();
 
 	SceShell_83D16CA8(5, AppActivatedCallback, this);
 	SceShell_83D16CA8(6, AppDeactivatedCallback, this);
 	SceShell_83D16CA8(0, AppEndedCallback, this);
 
+	s_telPowerCallbackId = -1;
 	int cbid = sceKernelCreateCallback("SceTelehony", 0, PowerCallback, this);
-	if (cbid >= 0)
-		scePowerRegisterCallback(cbid);
+	if (cbid >= 0) {
+		if (scePowerRegisterCallback(cbid) >= 0)
+			s_telPowerCallbackId = cbid;
+		else
+			sceKernelDeleteCallback(cbid);
+	}
 
-	m_stateMachine.enterStartState();
-	return StartThread(NULL);
+	SceShell_7FE4E732(0, LivespaceCallback, this);
+	StartThread(NULL);
+	return res;
 }
 
 /* 0x81255BE6 */
 TelephonyResult TelGeneralLogicMediator::Terminate()
 {
-	StopThread();
+	TelephonyResult res;
+	m_action.Terminate();
+	m_action.RemoveObserver(this);
+	TelTimerManager::Terminate();
+
+	SceShell_D4C7D2B7(0, LivespaceCallback, this);
+	if (s_telPowerCallbackId != -1) {
+		scePowerUnregisterCallback(s_telPowerCallbackId);
+		sceKernelDeleteCallback(s_telPowerCallbackId);
+		s_telPowerCallbackId = -1;
+	}
 	SceShell_E3D3A162(0, AppEndedCallback, this);
-	SceShell_E3D3A162(6, AppDeactivatedCallback, this);
 	SceShell_E3D3A162(5, AppActivatedCallback, this);
-	return m_action.Terminate();
+	SceShell_E3D3A162(6, AppDeactivatedCallback, this);
+
+	m_bbmcAdapter->RemoveObserver(this);
+	TelAttributeManager::GetInstance()->RemoveObserver(this);
+	StopThread();
+	return res;
 }
 
 /* 0x81255CCC */
@@ -1252,13 +1277,8 @@ TelephonyResult TelGeneralLogicMediator::GetNetworkSelectionMode(int *outMode)
 
 TelephonyResult TelGeneralLogicMediator::GetConditionError(TelephonyResult *outConditionError)
 {
-	m_smcMutex.Lock();
-	m_action.SetCurrentApiId(TEL_API_GET_CONDITION_ERROR);
-	m_stateMachine.GetConditionError();
-	TelephonyResult res = m_action.GetApiResult(TEL_API_GET_CONDITION_ERROR);
-	if (outConditionError != NULL)
-		*outConditionError = m_action.conditionError;
-	m_smcMutex.Unlock();
+	TelephonyResult res;
+	*outConditionError = m_action.GetHighestPriorityError();
 	return res;
 }
 
@@ -1490,7 +1510,7 @@ TelephonyResult TelGeneralLogicMediator::ReleasePdpContext()
 
 TelephonyResult TelGeneralLogicMediator::StartApnListDownload()
 {
-	return TelephonyResult(TEL_OK);
+	return telStartApnInfoListDownloader();
 }
 
 TelephonyResult TelGeneralLogicMediator::CheckContentDownloadAllowed(int serviceType)

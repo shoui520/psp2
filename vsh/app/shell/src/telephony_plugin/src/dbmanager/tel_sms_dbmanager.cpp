@@ -301,7 +301,7 @@ TelephonyResult TelSmsDbManager::InsertMessage(TelSmsMessage *message)
 		return TelephonyResult(err);
 
 	int status = message->GetFirstPeer().GetStatus();
-	paf::string deliverTime("1970-01-01 00:00:00");
+	paf::string deliverTime = message->GetDeliverTime().FormatIsoString();
 	paf::string insertSql = telFormatString(
 		"INSERT INTO SmsMessageTbl(MessageKind, MessageType, HistoryTime, CreatedTime, LastUpdateTime, DeliverTime )VALUES(%d, %d, julianday('now'), datetime('now'), datetime('now'), '%s');",
 		0, 1, deliverTime.c_str());
@@ -789,13 +789,31 @@ void TelSmsDbManager::ReadMessageList(dbutil::RefPtr<dbutil::Statement> *stateme
 				      paf::vector<TelSmsMessage> *outMessages,
 				      bool appendOrder)
 {
-	(void)appendOrder;
+	outMessages->clear();
+
+	TelSmsMessageId msgId;
+	TelSmsAddress addr;
+	paf::wstring body;
+	TelSmsMessage msg;
+
 	while ((*statement)->Step(1) == 0) {
 		dbutil::Value valId;
+		dbutil::Value valStatus;
 		(*statement)->GetValue(0, &valId);
-		TelSmsMessage msg;
-		msg.SetMessageId(TelSmsMessageId(static_cast<SceUInt64>(valId.data.integer)));
-		outMessages->push_back(msg);
+		(*statement)->GetValue(1, &valStatus);
+
+		msgId.SetValue(static_cast<SceUInt64>(valId.data.integer));
+		int status = static_cast<int>(valStatus.data.integer);
+		paf::common::String bodyStr;
+		body = bodyStr.GetWString();
+		TelDateTime dt;
+		TelSmsPeerInfo peer(addr, status, false, 0, 4);
+		msg.SetReceivedData(msgId, peer, body, dt);
+
+		if (appendOrder)
+			outMessages->push_back(msg);
+		else
+			outMessages->insert(outMessages->begin(), msg);
 	}
 	(*statement)->Finalize();
 }

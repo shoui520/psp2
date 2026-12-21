@@ -304,8 +304,13 @@ void TelSmsLogicMediator::HandleDbStatusUpdated(const TelEventInfo &event)
 	TelephonyResult res = m_dbManager->GetMessageById(messageId, &message);
 	if (res.GetCode() == 0) {
 		if (message.GetFirstPeer().GetStatus() == 7) {
-			TelSmsMessageIdEvent unreadEv(1291, messageId);
-			DispatchToListeners(unreadEv);
+			TelSmsMessageHelper helper;
+			bool isActivation = false;
+			(void)helper.FormatCarrierMessage(message.GetBody(), &isActivation);
+			if (isActivation) {
+				TelSmsMessageIdEvent unreadEv(1291, messageId);
+				DispatchToListeners(unreadEv);
+			}
 		}
 	}
 }

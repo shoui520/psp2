@@ -112,7 +112,7 @@ TelGeneralLogicActionApiParam::~TelGeneralLogicActionApiParam()
 }
 
 /* 0x8126931E */
-int TelGeneralLogicActionApiParam::GetCurrentApiId() const
+__attribute__((noinline)) int TelGeneralLogicActionApiParam::GetCurrentApiId() const
 {
 	return m_currentApiId;
 }
@@ -146,7 +146,7 @@ __attribute__((noinline)) TelephonyResult TelGeneralLogicActionApiParam::GetApiR
  * ================================================================== */
 
 /* 0x8126933C */
-TelGeneralLogicActionEventParam::TelGeneralLogicActionEventParam()
+__attribute__((noinline)) TelGeneralLogicActionEventParam::TelGeneralLogicActionEventParam()
 	: m_event(0, -1, -1)
 {
 }
@@ -175,7 +175,7 @@ __attribute__((noinline)) void TelGeneralLogicActionEventParam::GetEvent(
  * ================================================================== */
 
 /* 0x812693C4 */
-TelGeneralComFailureCounter::TelGeneralComFailureCounter()
+__attribute__((noinline)) TelGeneralComFailureCounter::TelGeneralComFailureCounter()
 	: m_windowUsec(0),
 	  m_maxFailures(0),
 	  m_windowStartUsec(0),
@@ -184,12 +184,12 @@ TelGeneralComFailureCounter::TelGeneralComFailureCounter()
 }
 
 /* 0x812693DC */
-TelGeneralComFailureCounter::~TelGeneralComFailureCounter()
+__attribute__((noinline)) TelGeneralComFailureCounter::~TelGeneralComFailureCounter()
 {
 }
 
 /* 0x812693F8 */
-void TelGeneralComFailureCounter::SetThreshold(int maxFailures, int windowSeconds)
+__attribute__((noinline)) void TelGeneralComFailureCounter::SetThreshold(int maxFailures, int windowSeconds)
 {
 	m_maxFailures = static_cast<unsigned int>(maxFailures);
 	m_windowUsec = static_cast<SceUInt64>(windowSeconds) * 1000000ULL;
@@ -222,7 +222,7 @@ void TelGeneralComFailureCounter::Reset()
 }
 
 /* 0x81269568 */
-int TelGeneralComFailureCounter::GetFailureCodeAt(unsigned int index) const
+__attribute__((noinline)) int TelGeneralComFailureCounter::GetFailureCodeAt(unsigned int index) const
 {
 	if (index >= m_failureCodes.size())
 		return 0;
@@ -602,19 +602,22 @@ TelephonyResult TelGeneralLogicAction::SetBbmcTurnOff(bool forceStop)
 /* 0x812619E0 */
 TelephonyResult TelGeneralLogicAction::LoadImsiAndProfiles()
 {
+	TelephonyResult res;
 	int targetOp = 0;
-	TelephonyResult res = telGetProductTargetOperator(&targetOp);
-	(void)res;
+	res = telGetProductTargetOperator(&targetOp);
+	(void)res.GetCode();
 
 	TelephonyPlmn emptyPlmn;
 	TelOperatorProfileFactory factory(targetOp, emptyPlmn, 1);
 	TelObjectList<TelOperatorProfile> profiles;
 	res = factory.LoadProfiles(&profiles.GetItems());
 	if (res.GetCode() == 0 && profiles.GetItems().size() != 0) {
-		m_operatorProfiles.GetItems() = profiles.GetItems();
+		if (!profiles.GetItems()[0].GetCallEndReasons().empty()) {
+			m_callEndReasonList.GetItems() = profiles.GetItems()[0].GetCallEndReasons();
+		}
 	}
 
-	m_supportedPlmns.GetItems().clear();
+	m_pendingEvents.clear();
 	int thresholdMode = 0;
 	res = readIntAttr(0x60001, &thresholdMode);
 	if (res.GetCode() != 0)
@@ -623,11 +626,16 @@ TelephonyResult TelGeneralLogicAction::LoadImsiAndProfiles()
 	TelAntennaThresholdInfoFactory thresholdFactory;
 	TelAntennaThresholdInfo thresholdInfo;
 	res = thresholdFactory.Create(thresholdMode, &thresholdInfo);
-	return TelephonyResult();
+	if (res.GetCode() == 0) {
+		thresholdInfo.GetThresholds(&m_pendingEvents);
+	} else {
+		res.SetCode(0);
+	}
+	return res;
 }
 
 /* 0x81261CC6 */
-TelephonyResult TelGeneralLogicAction::ApplyNetworkSelection()
+__attribute__((noinline)) TelephonyResult TelGeneralLogicAction::ApplyNetworkSelection()
 {
 	TelephonyResult res;
 	int tries = 3;

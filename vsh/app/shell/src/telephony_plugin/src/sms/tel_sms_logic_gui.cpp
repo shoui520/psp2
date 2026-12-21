@@ -9,6 +9,7 @@
 #include <plugin.h>
 #include <thread/thread.h>
 #include <widget/core/widget.h>
+#include <widget/w_text.h>
 #include "../../../../shell_util_server.h"
 #include "../../../livespace_db/lsdb_new_event.h"
 #include "../../../power_manage_plugin/src/power_manage_internal.h"
@@ -71,7 +72,75 @@ public:
 	virtual ~FlashSmsDialogOpenHandler() {}
 	virtual void operator()(SceInt32 dialogId)
 	{
-		(void)dialogId;
+		paf::ui::Widget *msgWidget = SceCommonGuiDialog_8947FC23(dialogId, 1);
+		if (msgWidget == NULL)
+			return;
+
+		paf::ui::Widget *parent = msgWidget->m_parent;
+		msgWidget->DestroyWidget();
+
+		paf::Plugin::TemplateOpenParam openParam;
+		if (m_plugin->TemplateOpen(parent, paf::IDParam(0x4ABD92DFu), openParam) != 0)
+			return;
+
+		paf::ui::Text *titleText = NULL;
+		if (parent->FindChild(paf::IDParam(0x81597442u), 0) != NULL) {
+			paf::ui::Widget *w = parent->FindChild(paf::IDParam(0x81597442u), 0);
+			if (w->IsInherit(paf::ui::Text::TypeName()))
+				titleText = static_cast<paf::ui::Text *>(
+					parent->FindChild(paf::IDParam(0x81597442u), 0));
+		}
+		if (titleText != NULL) {
+			const wchar_t *titleStr = m_plugin->GetString(paf::IDParam(0xF2584271u));
+			paf::wstring titleWstr;
+			if (titleStr != NULL)
+				titleWstr.assign(titleStr);
+			titleText->SetString(titleWstr);
+		}
+
+		paf::ui::Text *senderText = NULL;
+		if (parent->FindChild(paf::IDParam(0x24343A21u), 0) != NULL) {
+			paf::ui::Widget *w = parent->FindChild(paf::IDParam(0x24343A21u), 0);
+			if (w->IsInherit(paf::ui::Text::TypeName()))
+				senderText = static_cast<paf::ui::Text *>(
+					parent->FindChild(paf::IDParam(0x24343A21u), 0));
+		}
+		if (senderText != NULL) {
+			unsigned char encoded[16];
+			const wchar_t *sender = ScePafMisc_53948F03(
+				ScePafMisc_C11CB5E4(encoded,
+						    &m_message.GetFirstPeer().GetAddress().GetNumber(), 1));
+			paf::wstring senderWstr;
+			if (sender != NULL)
+				senderWstr.assign(sender);
+			senderText->SetString(senderWstr);
+			ScePafMisc_B45A7521(encoded);
+		}
+
+		paf::ui::Text *timeText = NULL;
+		if (parent->FindChild(paf::IDParam(0xC1E24466u), 0) != NULL) {
+			paf::ui::Widget *w = parent->FindChild(paf::IDParam(0xC1E24466u), 0);
+			if (w->IsInherit(paf::ui::Text::TypeName()))
+				timeText = static_cast<paf::ui::Text *>(
+					parent->FindChild(paf::IDParam(0xC1E24466u), 0));
+		}
+		if (timeText != NULL) {
+			TelDateTime dt = m_message.GetDeliverTime();
+			dt.ConvertUtcToLocal();
+			paf::wstring timeWstr = dt.FormatLocaleString();
+			timeText->SetString(timeWstr);
+		}
+
+		paf::ui::Text *bodyText = NULL;
+		if (parent->FindChild(paf::IDParam(0x5E2C407Du), 0) != NULL) {
+			paf::ui::Widget *w = parent->FindChild(paf::IDParam(0x5E2C407Du), 0);
+			if (w->IsInherit(paf::ui::Text::TypeName()))
+				bodyText = static_cast<paf::ui::Text *>(
+					parent->FindChild(paf::IDParam(0x5E2C407Du), 0));
+		}
+		if (bodyText != NULL) {
+			bodyText->SetString(m_message.GetBody());
+		}
 	}
 
 private:
@@ -202,8 +271,10 @@ void TelSmsLogicGui::HandleMessageStatusUpdated(const TelEventInfo &event)
 	TelephonyResult res = m_dbManager->GetMessageById(messageId, &message);
 	if (res.GetCode() == 0) {
 		if (message.GetFirstPeer().GetStatus() == 7) {
-			paf::wstring text;
+			paf::wstring text = message.FormatDisplayBody();
 			PostSmsNotification(text);
+		} else {
+			(void)message.GetFirstPeer().GetStatus();
 		}
 	}
 }
