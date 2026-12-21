@@ -253,7 +253,7 @@ bool NsxXmlParserBase::CheckMinSystemVersion(const NsxXmlNode *rootNode)
 
 class NsxWhatsNewXmlParser : public NsxXmlParserBase {
 public:
-	NsxWhatsNewXmlParser(const paf::rtc::Tick *referenceTick, int operatorId)
+	__attribute__((noinline)) NsxWhatsNewXmlParser(const paf::rtc::Tick *referenceTick, int operatorId)
 		: NsxXmlParserBase(referenceTick),
 		  m_nextRefreshTick(0),
 		  m_operatorId(operatorId)
@@ -267,12 +267,17 @@ public:
 		return rootNode->name == kNsxTagRoot;
 	}
 
+	static __attribute__((noinline)) int GetMaterialOperator(const NsxMaterialItem *material)
+	{
+		return nsxGetAnnotationInt(material->annotations, kNsxAnnoOperator, 0);
+	}
+
 	virtual bool ValidateMaterial(const NsxMaterialItem *material)
 	{
 		if (!NsxXmlParserBase::ValidateMaterial(material)) {
 			return false;
 		}
-		int matOp = nsxGetAnnotationInt(material->annotations, kNsxAnnoOperator, 0);
+		int matOp = GetMaterialOperator(material);
 		return (matOp == 0 || matOp == m_operatorId);
 	}
 

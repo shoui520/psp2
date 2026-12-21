@@ -174,7 +174,7 @@ struct NsxImagePair {
 	paf::string url;
 };
 
-static bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
+static __attribute__((noinline)) bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
 			      const NsxXmlNode *rootNode)
 {
 	if (rootNode->name != kNsxTagRoot) {
@@ -185,7 +185,7 @@ static bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
 	return true;
 }
 
-static bool nsxWriteXmlFooter(const paf::common::SharedPtr<paf::File> &outFile)
+static __attribute__((noinline)) bool nsxWriteXmlFooter(const paf::common::SharedPtr<paf::File> &outFile)
 {
 	paf::string ftr("</spc></nsx>");
 	outFile->Write(ftr.c_str(), ftr.size());
@@ -237,7 +237,7 @@ static bool nsxWriteXmlMaterials(const paf::common::SharedPtr<paf::File> &outFil
 	return false;
 }
 
-static bool nsxWriteXmlSpaces(const paf::common::SharedPtr<paf::File> &outFile,
+static __attribute__((noinline)) bool nsxWriteXmlSpaces(const paf::common::SharedPtr<paf::File> &outFile,
 			      NsxXmlNode *rootNode,
 			      paf::list<NsxImagePair> *outImages,
 			      bool isFinal)

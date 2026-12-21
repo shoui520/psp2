@@ -4,6 +4,7 @@
  * (3.650.011-CEX: 0x8122B04C..0x8122CC57).
  */
 #include "nsx_internal.h"
+#include <common/string_util.h>
 #include "../shell_svc/src/shell_svc_newevent.h"
 #include <std/stdio.h>
 #include <std/string.h>
@@ -36,7 +37,7 @@ extern int nsxGetAnnotationInt(const paf::map<paf::string, paf::string> &annotat
 /* Helper: compare min-sys-ver attribute against current firmware version (0x81232022) */
 class NsxPushInfoXmlParser : public NsxXmlParserBase {
 public:
-	NsxPushInfoXmlParser(const paf::rtc::Tick *referenceTick)
+	__attribute__((noinline)) NsxPushInfoXmlParser(const paf::rtc::Tick *referenceTick)
 		: NsxXmlParserBase(referenceTick),
 		  m_accountAge(SceLsdb_1673AD48())
 	{
@@ -215,6 +216,37 @@ public:
 		return 0;
 	}
 
+	static __attribute__((noinline)) paf::string BuildNotificationActionUrl(const NsxMaterialItem *item)
+	{
+		if (sce_paf_memcmp(item->targetUri.c_str(), "psns:", 5U) != 0) {
+			return item->targetUri;
+		}
+		paf::string::size_type qpos = item->targetUri.find('?');
+		if (qpos == paf::string::npos) {
+			return item->targetUri;
+		}
+		paf::map<paf::string, paf::string> params;
+		paf::string uriCopy(item->targetUri.c_str());
+		paf::common::string_util::mapping(params, uriCopy, qpos + 1U, '&', '=');
+		const char *prdId = NULL;
+		for (paf::map<paf::string, paf::string>::iterator it = params.begin();
+		     it != params.end(); ++it) {
+			if (it->first == "product" || it->first == "content") {
+				prdId = it->second.c_str();
+				break;
+			}
+		}
+		paf::string out = item->targetUri + "&_vita_internal_=notification&matid=";
+		char idBuf[64];
+		sce_paf_snprintf(idBuf, sizeof(idBuf), "%lld",
+				 static_cast<long long>(item->materialId));
+		out = out + paf::string(idBuf);
+		if (prdId != NULL) {
+			out = out + "&prdid=" + prdId;
+		}
+		return out;
+	}
+
 	int PostNotification(const NsxMaterialItem *item)
 	{
 		NewEventDbEntry entry;
@@ -227,7 +259,7 @@ public:
 		entry.m_newFlag = 0;
 		entry.m_actType = 11;
 		entry.m_execMode = 0x00120000;
-		entry.m_execArg = item->targetUri;
+		entry.m_execArg = BuildNotificationActionUrl(item);
 		entry.m_popupNo = 1;
 		entry.m_title = item->description;
 

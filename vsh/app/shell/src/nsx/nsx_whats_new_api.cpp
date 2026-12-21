@@ -259,6 +259,12 @@ __attribute__((noinline)) paf::string nsxGetAnnotationString(const paf::map<paf:
 	return defaultValue;
 }
 
+__attribute__((noinline)) int nsxPushInfoInit(void)
+{
+	liveareaCronRegister(nsxPushInfoCronCallback, NULL);
+	return 0;
+}
+
 int shellWhatsNewInit(bool clearCache)
 {
 	if (clearCache) {
@@ -272,7 +278,7 @@ int shellWhatsNewInit(bool clearCache)
 		paf::Dir::CreateRecursive("ur0:shell/push_info");
 	}
 	nsxWhatsNewLoadCache();
-	liveareaCronRegister(nsxPushInfoCronCallback, NULL);
+	nsxPushInfoInit();
 	return 0;
 }
 
