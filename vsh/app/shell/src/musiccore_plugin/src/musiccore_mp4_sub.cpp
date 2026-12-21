@@ -802,8 +802,9 @@ int Mp4Mp4aParser::Parse(const Mp4BoxBase *stsdBox, uint32_t startOffset,
  * ========================================================================= */
 
 Mp4AudioSampleBox::Mp4AudioSampleBox()
-	: Mp4ContainerBoxBase()
+	: Mp4BoxBase()
 {
+	SetBoxType("dinf");
 }
 
 Mp4AudioSampleBox::~Mp4AudioSampleBox()
@@ -883,6 +884,11 @@ int Mp4HdlrParser::Parse(const Mp4BoxBase *mdiaBox, Mp4HdlrBox *outBox, int *out
 
 Mp4StsdBox::Mp4StsdBox()
 	: Mp4FullBoxBase(),
+	  m_esId(0),
+	  m_depFlag(0),
+	  m_urlFlag(0),
+	  m_ocrFlag(0),
+	  m_priority(0),
 	  m_entryCount(0)
 {
 }
@@ -909,18 +915,46 @@ Mp4StsdParser::~Mp4StsdParser()
 int Mp4StsdParser::Parse(const Mp4BoxBase *stblBox, uint32_t startOffset,
 			 Mp4StsdBox *outBox, int *outErr)
 {
-	(void)startOffset;
 	if (ParseFullHeader(stblBox, "stsd", outBox, outErr) == 0)
 		return 0;
-	if (outBox->m_payloadSize < 8u) {
-		*outErr = (int)0x80280021u;
+	uint32_t hdrOff = outBox->m_fullPayloadOffset;
+	if (outBox->m_payloadSize < hdrOff + 3u) {
+		*outErr = (int)0x80280022u;
 		return 0;
 	}
-	uint8_t *buf = (uint8_t *)m_stream->ReadSync(m_slot, (int)outBox->m_fullPayloadOffset, 4, outErr);
-	if (buf == NULL)
+	int readErr = -1;
+	uint8_t *buf = (uint8_t *)m_stream->ReadSync(m_slot, (int)(startOffset + hdrOff), 3, &readErr);
+	if (buf == NULL) {
+		*outErr = readErr;
 		return 0;
-	outBox->m_entryCount = mp4ReadBe32(buf);
-	outBox->m_fullPayloadOffset += 4u;
+	}
+	outBox->m_esId = (uint8_t)mp4ReadBe16(buf);
+	uint8_t depFlag = buf[2] & 0x80u;
+	uint8_t urlFlag = buf[2] & 0x40u;
+	uint8_t ocrFlag = buf[2] & 0x20u;
+	outBox->m_depFlag = depFlag;
+	outBox->m_urlFlag = urlFlag;
+	outBox->m_ocrFlag = ocrFlag;
+	outBox->m_priority = buf[2] & 0x1Fu;
+	uint32_t pos = outBox->m_fullPayloadOffset + (depFlag != 0 ? 5u : 3u);
+	if (urlFlag != 0) {
+		uint8_t *urlLenBuf = (uint8_t *)m_stream->ReadSync(
+			m_slot, (int)(outBox->m_boxOffset + pos), 1, &readErr);
+		if (urlLenBuf == NULL) {
+			*outErr = readErr;
+			return 0;
+		}
+		ocrFlag = outBox->m_ocrFlag;
+		pos += (uint32_t)(*urlLenBuf) + 1u;
+	}
+	if (ocrFlag != 0)
+		pos += 2u;
+	if (pos > outBox->m_boxSize) {
+		*outErr = (int)0x80280022u;
+		return 0;
+	}
+	outBox->m_entryCount = pos;
+	outBox->m_valid = 1;
 	*outErr = 0;
 	return 1;
 }
@@ -1352,11 +1386,19 @@ int Mp4SounParser::Parse(const Mp4BoxBase *stblBox, Mp4SounBox *outBox, int *out
 
 /* 0x81202550 */
 int Mp4SounParser::ParseEntry(const Mp4SounBox *sounBox, const char *fourcc,
-			      uint32_t startOffset, uint32_t *outOffset,
+			      uint32_t entryIdx, uint32_t *outOffset,
 			      uint32_t *outSize, int *outErr)
 {
+	if (entryIdx == 0u || entryIdx > sounBox->m_entryCount ||
+	    sce_paf_memcmp(fourcc, "soun", 4) != 0) {
+		*outErr = (int)0x8010AFF1u;
+		return 0;
+	}
 	uint32_t hdrSize = 0;
-	return FindChildBox(sounBox, fourcc, startOffset, outOffset, outSize, &hdrSize, outErr);
+	if (FindChildBox(sounBox, fourcc, entryIdx, outOffset, outSize, &hdrSize, outErr) == 0)
+		return 0;
+	*outErr = 0;
+	return 1;
 }
 
 /* =========================================================================

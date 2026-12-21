@@ -241,7 +241,14 @@ public:
 	virtual ~Mp4StsdBox();
 	virtual uint32_t GetChildOffset() const;
 
-	uint32_t m_entryCount;		/* +0x24 */
+	uint8_t m_esId;			/* +0x18 */
+	uint8_t m_depFlag;		/* +0x19 */
+	uint8_t m_urlFlag;		/* +0x1A */
+	uint8_t m_flagsAlign;		/* +0x1B */
+	uint8_t m_ocrFlag;		/* +0x1C */
+	uint8_t m_priority;		/* +0x1D */
+	uint8_t m_tailAlign[2];		/* +0x1E */
+	uint32_t m_entryCount;		/* +0x20 */
 };
 
 /* stsd parser (0x815342C8, size 0x0C) */
@@ -404,7 +411,7 @@ public:
 };
 
 /* stsd/dref helper (0x8153426C, size 0x1C) */
-class Mp4AudioSampleBox : public Mp4ContainerBoxBase {
+class Mp4AudioSampleBox : public Mp4BoxBase {
 public:
 	Mp4AudioSampleBox();
 	virtual ~Mp4AudioSampleBox();

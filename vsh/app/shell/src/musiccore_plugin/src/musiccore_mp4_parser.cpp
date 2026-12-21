@@ -281,11 +281,15 @@ int MusicCoreMp4Reader::ParseHeader(int *outErr)
 		return -1;
 	}
 
-	Mp4HdlrBox hdlrBox;
-	Mp4HdlrParser hdlrParser(m_stream, 1);
-	if (hdlrParser.Parse(&mdiaBox, &hdlrBox, outErr) == 0 ||
-	    sce_paf_memcmp(hdlrBox.m_handlerType, "soun", 4) != 0) {
+	Mp4AudioSampleBox audioSampleBox;
+	Mp4AudioSampleParser audioSampleParser(m_stream, 1);
+	if (audioSampleParser.ParseChild(&minfBox, &audioSampleBox, outErr) == 0) {
 		mp4NormalizeParseError(outErr);
+		Close();
+		return -1;
+	}
+	if (audioSampleBox.m_boxSize != 36u) {
+		*outErr = (int)0x80280022u;
 		Close();
 		return -1;
 	}
@@ -300,6 +304,42 @@ int MusicCoreMp4Reader::ParseHeader(int *outErr)
 	Mp4SounParser sounParser(m_stream, 1);
 	if (sounParser.Parse(&m_stblBox, &sounBox, outErr) == 0) {
 		mp4NormalizeParseError(outErr);
+		Close();
+		return -1;
+	}
+	if (sounBox.m_entryCount != 1u) {
+		*outErr = (int)0x80280021u;
+		Close();
+		return -1;
+	}
+
+	Mp4FtypBox ftypBox;
+	Mp4FtypParser ftypParser(m_stream, 1);
+	uint32_t entryOff = 0;
+	uint32_t entrySz = 0;
+	if (sounParser.ParseEntry(&sounBox, "soun@", 1u, &entryOff, &entrySz, outErr) == 0) {
+		Close();
+		return -1;
+	}
+	(void)ftypParser.Parse(&ftypBox, outErr);
+
+	Mp4HdlrBox hdlrBox;
+	Mp4HdlrParser hdlrParser(m_stream, 1);
+	if (hdlrParser.Parse(&mdiaBox, &hdlrBox, outErr) == 0) {
+		Close();
+		return -1;
+	}
+	uint32_t hdlrEnd = hdlrBox.m_boxOffset + hdlrBox.m_boxSize;
+	uint32_t hdlrChildStart = hdlrBox.m_boxOffset + hdlrBox.m_fullPayloadOffset;
+	if (hdlrChildStart > hdlrEnd) {
+		*outErr = (int)0x80280022u;
+		Close();
+		return -1;
+	}
+
+	Mp4StsdBox stsdBox;
+	Mp4StsdParser stsdParser(m_stream, 1);
+	if (stsdParser.Parse(&m_stblBox, hdlrChildStart, &stsdBox, outErr) == 0) {
 		Close();
 		return -1;
 	}
@@ -373,7 +413,10 @@ int MusicCoreMp4Reader::GetDuration(uint32_t *outDurationMs, int *outErr)
 		*outErr = (int)0x80280021u;
 		return 0;
 	}
-	uint64_t dur = ((uint64_t)m_mdhdBox.m_durationHi << 32) | (uint64_t)m_mdhdBox.m_durationLo;
+	uint64_t dur = 0;
+	if (m_sampleTable.GetTotalDuration(&dur, outErr) == 0) {
+		dur = ((uint64_t)m_mdhdBox.m_durationHi << 32) | (uint64_t)m_mdhdBox.m_durationLo;
+	}
 	*outDurationMs = (uint32_t)((dur * 1000ull) / (uint64_t)m_mdhdBox.m_timescale);
 	*outErr = 0;
 	return 1;
