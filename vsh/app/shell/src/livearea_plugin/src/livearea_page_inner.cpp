@@ -1872,7 +1872,7 @@ void LiveAreaPageInner::AnimatePopOut(paf::ui::Widget *widget, paf::ui::AnimCB c
 	widget->DeleteEventCallback(268435464, NULL, NULL);
 
 	paf::math::v4 zeroScale(0.0f, 0.0f, 0.0f, 0.0f);
-	paf::Timer *scaleTimer = new paf::Timer(300.0f, paf::Timer::FUNC_QUAD_INOUT);
+	paf::Timer *scaleTimer = new paf::Timer(300.0f, paf::Timer::FUNC_CUBIC_INOUT);
 	widget->SetScale(zeroScale, scaleTimer, paf::ui::Widget::ANIM_SCALE, 2, 0.0f,
 			 callback, userdata);
 }
