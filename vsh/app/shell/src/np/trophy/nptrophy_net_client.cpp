@@ -3556,6 +3556,13 @@ int TrophyConfHandle::Assign(TrophyConfData **ioConfData, SceSize strippedHeader
 /* 0x812E1114 */
 TrophyConfSourceBase::TrophyConfSourceBase(int sourceKind) : m_sourceKind(sourceKind) {}
 
+/* 0x812E1188 */
+__attribute__((noinline)) void TrophyConfSourceBase::SetCommId(const TrophyCommId *commId)
+{
+	for (SceSize i = 0; i < sizeof(m_commId.data); ++i)
+		m_commId.data[i] = commId->data[i];
+}
+
 /* 0x812E1610 */
 int TrophyConfSourceBase::ExtractOneAsset(TrophyConfHandle **ioHandle, TrophyHandle *handle,
 					  TrophyConfSourceBase *source, const char *assetName,

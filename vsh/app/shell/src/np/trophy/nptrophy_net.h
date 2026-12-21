@@ -823,7 +823,7 @@ public:
 				  TrophyConfData **outDefaultConf,
 				  TrophyConfHandle **outLocalizedConf);
 
-	void SetCommId(const TrophyCommId *commId) { m_commId = *commId; }
+	void SetCommId(const TrophyCommId *commId);
 	const TrophyCommId &GetCommId() const { return m_commId; }
 	int GetSourceKind() const { return m_sourceKind; }
 

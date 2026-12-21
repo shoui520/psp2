@@ -4668,6 +4668,13 @@ int TrophySnsFeedPublisher::PublishBatch(TrophyHandle *handle, const char *title
 	return publisher.Publish(handle, titleName, iconUrl, items, itemCount);
 }
 
+/* SNS title-icon fetch stream (vtable 0x8153AD94) */
+class TrophySnsTitleIconStream : public TrophyNetIconStream {
+public:
+	TrophySnsTitleIconStream() {}
+	virtual ~TrophySnsTitleIconStream() {}	/* 0x81432DBC */
+};
+
 int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 					     const NpTrophyFlagArray *unlockedMask)
 {
@@ -4713,7 +4720,7 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 				int sysLang = 0;
 				ret = npTrophyGetSystemLanguage(&sysLang);
 				if (ret >= 0) {
-					TrophyNetIconStream iconStream;
+					TrophySnsTitleIconStream iconStream;
 					TrophyNetClient *netClient =
 						reinterpret_cast<TrophyNetClient *>(
 							m_session->m_sessionState);
