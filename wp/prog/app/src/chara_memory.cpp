@@ -11,9 +11,16 @@ void *mspace_memalign(void *msp, size_t alignment, size_t bytes);
 void mspace_free(void *msp, void *mem);
 }
 
-struct WpConcurrentLwMutex {
+namespace JfConcurrent {
+class LwMutex {
+public:
+	LwMutex(const char *name);
+	~LwMutex();
 	uint32_t m_words[8];
 };
+extern LwMutex g_charaTextureAllocLock;
+}
+using JfConcurrent::g_charaTextureAllocLock;
 
 struct WpTextureAllocatorSlot {
 	void *(*m_alloc)(unsigned int size, unsigned int alignment, unsigned int offset);
@@ -25,8 +32,6 @@ extern "C++" {
 int wpCharaTextureAllocLock(unsigned int *lock);
 int wpCharaTextureAllocUnlock(unsigned int *lock);
 }
-
-WpConcurrentLwMutex g_charaTextureAllocLock;
 unsigned char g_charaTextureAllocatorInitialized;
 
 WpTextureAllocatorSlot *g_charaTextureAllocTable;

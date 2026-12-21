@@ -1,4 +1,5 @@
 #include "render_light_system.h"
+#include "sh_heap.h"
 
 #include <arm_neon.h>
 #include <math.h>

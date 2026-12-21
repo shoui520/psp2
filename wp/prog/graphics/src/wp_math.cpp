@@ -1,4 +1,5 @@
 #include "wp_math.h"
+#include "sh_heap.h"
 
 extern "C" float _FSin(int mode, float angle);
 

@@ -1,4 +1,6 @@
 #include "chara.h"
+#include "sh_heap.h"
+#include "menu.h"
 
 WpSndxMtState g_charaRandomState;
 

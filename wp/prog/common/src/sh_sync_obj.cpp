@@ -1,5 +1,6 @@
 #include "sh_sync_obj.h"
 #include "sh_log.h"
+#include "sh_heap.h"
 
 #include <stddef.h>
 

@@ -3,6 +3,8 @@
 #include <string.h>
 #include <vector>
 
+#include "sh_heap.h"
+
 #include "chara.h"
 #include "sh_log.h"
 

@@ -1,4 +1,5 @@
 #include "model_resources.h"
+#include "sh_heap.h"
 
 WpModelPose *wpCreateModelPose(WpModelDefineRecord *record)
 {

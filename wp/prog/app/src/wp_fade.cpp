@@ -1,4 +1,5 @@
 #include "wp_fade.h"
+#include "sh_heap.h"
 
 #include "render_system.h"
 

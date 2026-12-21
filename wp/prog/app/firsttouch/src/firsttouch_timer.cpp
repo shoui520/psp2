@@ -1,4 +1,5 @@
 #include "firsttouch_timer.h"
+#include "sh_heap.h"
 
 #include <string.h>
 

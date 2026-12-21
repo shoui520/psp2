@@ -1,5 +1,6 @@
 #include "snd_sys.h"
 #include "chara.h"
+#include "sh_heap.h"
 
 #include <stdio.h>
 #include <string.h>

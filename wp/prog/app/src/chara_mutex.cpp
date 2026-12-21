@@ -142,6 +142,8 @@ LwMutex::~LwMutex()
 	wpCharaDeleteLwMutex(reinterpret_cast<SceKernelLwMutexWork *>(this));
 }
 
+LwMutex g_charaTextureAllocLock("Jf::iroha::allocatorMutex");
+
 class ThreadImpl {
 public:
 	ThreadImpl()

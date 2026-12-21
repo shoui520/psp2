@@ -1,4 +1,7 @@
 #include "wp_timer.h"
+#include "sh_heap.h"
+#include "render_queue.h"
+#include "menu.h"
 
 #include <kernel/threadmgr.h>
 

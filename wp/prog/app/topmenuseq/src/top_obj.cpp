@@ -1,4 +1,5 @@
 #include "top_obj.h"
+#include "sh_heap.h"
 
 void CSphereObj::init(WpCamera *camera, float size, float radius)
 {

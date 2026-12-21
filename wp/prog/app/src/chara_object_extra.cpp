@@ -1,4 +1,5 @@
 #include "model_resources.h"
+#include "sh_heap.h"
 
 #include "render_light_system.h"
 #include "render_system.h"

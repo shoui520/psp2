@@ -1,4 +1,5 @@
 #include "chara.h"
+#include "sh_heap.h"
 
 #include <stdint.h>
 #include <string.h>

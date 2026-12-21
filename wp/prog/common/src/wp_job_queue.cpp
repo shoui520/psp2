@@ -3,6 +3,15 @@
 
 #include <new>
 
+struct WpJobQueueDefaultHandler {
+	WpJobQueueDefaultHandler() : m_state(0) {}
+	virtual ~WpJobQueueDefaultHandler() {}
+	virtual void onNotify() {}
+	uint32_t m_state;
+};
+
+static WpJobQueueDefaultHandler g_wpJobQueueDefaultHandler;
+
 extern int wpCharaCreateSemaphore(SceUID *sema, const char *name, int initVal, int maxVal);
 extern int wpCharaDeleteSemaphore(SceUID *sema);
 extern int wpCharaWaitSemaphore(SceUID *sema);

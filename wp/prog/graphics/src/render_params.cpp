@@ -1,5 +1,6 @@
 #include "render_light_system.h"
 #include "clear_obj.h"
+#include "sh_heap.h"
 
 WpShaderParams::WpShaderParams()
 {
