@@ -217,6 +217,7 @@ static const TelDialogSpec s_dialogSpecs[7] = {
 
 /* 0x81254AC0 */
 TelGeneralLogicDialogManager::TelGeneralLogicDialogManager()
+	: TelObservable("SceTelGenLogicDialogMgr")
 {
 	s_dialogManagerInstance = this;
 }

@@ -2,6 +2,16 @@
  * tel_bbmc_adapter.cpp: Hardware BBMC modem adapter and adapter factory
  * for telephony_plugin (3.650.011-CEX: 0x813CB470..0x813CFC19).
  */
+#include <scetypes.h>
+
+namespace telephony {
+void *telMalloc(SceSize size);
+void telFree(void *ptr);
+}
+#define PAF_NODE_ALLOC(size)		telephony::telMalloc(size)
+#define PAF_NODE_FREE(ptr)		telephony::telFree(ptr)
+#define PAF_NODE_REPORT_FAILURE()
+
 #include "tel_bbmc_adapter.h"
 
 #include <stdlib.h>

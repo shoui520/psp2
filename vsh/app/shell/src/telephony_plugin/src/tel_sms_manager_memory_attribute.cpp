@@ -4,6 +4,15 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
+
+namespace telephony {
+void *telMalloc(SceSize size);
+void telFree(void *ptr);
+}
+#define PAF_NODE_ALLOC(size)		telephony::telMalloc(size)
+#define PAF_NODE_FREE(ptr)		telephony::telFree(ptr)
+#define PAF_NODE_REPORT_FAILURE()
+
 #include "tel_internal.h"
 
 namespace telephony {
