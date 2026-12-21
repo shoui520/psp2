@@ -153,17 +153,17 @@ int TrophyStreamEntry::Close()
 	return 0;
 }
 
-int TrophyClientSession::FindStream(int streamId, TrophySmallPoolEntry **outEntry,
+int TrophyClientSession::FindStream(int streamId, TrophyStreamPoolEntry **outEntry,
 				    bool ignoreError)
 {
 	TrophyLwMutex *mtx = m_pool5.m_mutex;
 	if (mtx == NULL)
-		return -2141907298; /* 0x8055169E */
+		return NP_TROPHY_ERR_INVALID_STREAM;
 
 	mtx->Lock();
-	TrophySmallPoolEntry *found = NULL;
+	TrophyStreamPoolEntry *found = NULL;
 	for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_SMALL; i++) {
-		TrophySmallPoolEntry *entry = m_pool5.m_slots[i];
+		TrophyStreamPoolEntry *entry = m_pool5.m_slots[i];
 		if (entry != NULL && entry->m_id == streamId && entry->m_active != 0) {
 			found = entry;
 			break;
@@ -171,7 +171,7 @@ int TrophyClientSession::FindStream(int streamId, TrophySmallPoolEntry **outEntr
 	}
 	if (found == NULL) {
 		mtx->Unlock();
-		return -2141907298; /* 0x8055169E */
+		return NP_TROPHY_ERR_INVALID_STREAM;
 	}
 
 	bool idle = (found->m_inUse != 0);
@@ -793,6 +793,18 @@ int TrophyStoragePoolEntry::CloseStorage()
 	return 0;
 }
 
+/* 0x812CA84C */
+__attribute__((noinline)) bool TrophyStoragePoolEntry::IsStorageOpen() const
+{
+	return m_titleStorage != NULL && m_titleStorage->IsOpen();
+}
+
+/* 0x812CA862 */
+bool TrophyStoragePoolEntry::Equals(const TrophyPoolEntry *other) const
+{
+	return m_commId.Equals(static_cast<const TrophyStoragePoolEntry *>(other)->m_commId);
+}
+
 bool TrophyStoragePoolEntry::HasOpenStorageFor(int ownerSessionId) const
 {
 	if (m_ownerSessionId == ownerSessionId && m_titleStorage != NULL)
@@ -918,7 +930,7 @@ int TrophyClientSession::CreateStorageSlot(const TrophyCommId *commId,
 					slot->m_pool = &m_pool3;
 					slot->m_slot = freeSlot;
 					m_pool3.m_count++;
-					slot->onAcquire();
+					slot->onInit();
 					if (outSlot != NULL) {
 						if (*outSlot != NULL)
 							(*outSlot)->Release();
@@ -1056,28 +1068,27 @@ int TrophyUserSession::Close()
 int TrophyTitleSessionEntry::Close()
 {
 	if (m_mountSlot != NULL) {
-		if (m_mountSlot->m_trpSource != NULL) {
-			if (m_mountSlot->m_trpSource->IsOpen() != 0) {
-				int ret = m_mountSlot->m_trpSource->Close();
-				if (ret < 0)
-					return ret;
-			}
-			delete m_mountSlot->m_trpSource;
-			m_mountSlot->m_trpSource = NULL;
+		if (m_mountSlot->IsOpen()) {
+			int ret = m_mountSlot->Close();
+			if (ret < 0)
+				return ret;
 		}
-		m_mountSlot->Release();
-		m_mountSlot = NULL;
+		if (m_mountSlot != NULL) {
+			m_mountSlot->Release();
+			m_mountSlot = NULL;
+		}
 	}
 
 	if (m_storageSlot != NULL) {
-		if (m_storageSlot->m_titleStorage != NULL &&
-		    m_storageSlot->m_titleStorage->IsOpen()) {
+		if (m_storageSlot->IsStorageOpen()) {
 			int ret = m_storageSlot->CloseStorage();
 			if (ret < 0)
 				return ret;
 		}
-		m_storageSlot->Release();
-		m_storageSlot = NULL;
+		if (m_storageSlot != NULL) {
+			m_storageSlot->Release();
+			m_storageSlot = NULL;
+		}
 	}
 
 	if (m_userSession != NULL) {
@@ -1088,6 +1099,32 @@ int TrophyTitleSessionEntry::Close()
 		m_userSession = NULL;
 	}
 	return 0;
+}
+
+/* 0x812CA356 */
+void TrophyTitleSessionEntry::onIdle()
+{
+	if (m_mountSlot != NULL) {
+		m_mountSlot->Close();
+		if (m_mountSlot != NULL) {
+			m_mountSlot->Release();
+			m_mountSlot = NULL;
+		}
+	}
+
+	if (m_storageSlot != NULL) {
+		m_storageSlot->CloseStorage();
+		if (m_storageSlot != NULL) {
+			m_storageSlot->Release();
+			m_storageSlot = NULL;
+		}
+	}
+
+	if (m_userSession != NULL) {
+		m_userSession->Close();
+		delete m_userSession;
+		m_userSession = NULL;
+	}
 }
 
 int TrophyTitleStorage::GetTitleProgressView(TrophyHandle *handle,
@@ -2511,6 +2548,29 @@ int TrophyTrpPoolEntry::Close()
 	return 0;
 }
 
+/* 0x812C8636 */
+bool TrophyTrpPoolEntry::Equals(const TrophyPoolEntry *other) const
+{
+	return m_commId.Equals(static_cast<const TrophyTrpPoolEntry *>(other)->m_commId);
+}
+
+/* 0x812C8668 */
+__attribute__((noinline)) int TrophyTrpPoolEntry::CloseIfOpen()
+{
+	if (m_trpSource != NULL && m_trpSource->IsOpen() != 0) {
+		if (m_trpSource != NULL) {
+			if (m_trpSource->IsOpen() != 0) {
+				int ret = m_trpSource->Close();
+				if (ret < 0)
+					return ret;
+			}
+			delete m_trpSource;
+			m_trpSource = NULL;
+		}
+	}
+	return 0;
+}
+
 static void closeAllPool4TrpSources(
 	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> *pool)
 {
@@ -2518,8 +2578,8 @@ static void closeAllPool4TrpSources(
 	mtx->Lock();
 	for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
 		TrophyTrpPoolEntry *entry = static_cast<TrophyTrpPoolEntry *>(pool->m_slots[i]);
-		if (entry != NULL && entry->IsOpen())
-			entry->Close();
+		if (entry != NULL)
+			entry->CloseIfOpen();
 	}
 	mtx->Unlock();
 }
@@ -2841,13 +2901,32 @@ int TrophyStreamEntry::OpenConfStream(TrophyHandle *handle, TrophyTitleStorage *
 	return 0;
 }
 
+/* Per-kind icon file streams (vtables 0x8153AB00 / 0x8153AB58 / 0x8153ABB0) */
+class TrophyTitleIconFile : public TrophyConfIconFile {
+public:
+	TrophyTitleIconFile() {}
+	virtual ~TrophyTitleIconFile() {}	/* 0x81432B00 */
+};
+
+class TrophyGroupIconFile : public TrophyConfIconFile {
+public:
+	TrophyGroupIconFile() {}
+	virtual ~TrophyGroupIconFile() {}	/* 0x81432B28 */
+};
+
+class TrophyTrophyIconFile : public TrophyConfIconFile {
+public:
+	TrophyTrophyIconFile() {}
+	virtual ~TrophyTrophyIconFile() {}	/* 0x81432B50 */
+};
+
 int TrophyStreamEntry::OpenTitleIconStream(TrophyHandle *handle, TrophyTitleStorage *titleStorage,
 					   uint64_t *outSize)
 {
 	if (m_reader != NULL)
 		return -2141907279; /* 0x805516B1 */
 
-	TrophyConfIconFile *icon = new TrophyConfIconFile();
+	TrophyConfIconFile *icon = new TrophyTitleIconFile();
 	if (icon == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -2869,7 +2948,7 @@ int TrophyStreamEntry::OpenGroupIconStream(TrophyHandle *handle, TrophyTitleStor
 	if (m_reader != NULL)
 		return -2141907279; /* 0x805516B1 */
 
-	TrophyConfIconFile *icon = new TrophyConfIconFile();
+	TrophyConfIconFile *icon = new TrophyGroupIconFile();
 	if (icon == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -2891,7 +2970,7 @@ int TrophyStreamEntry::OpenTrophyIconStream(TrophyHandle *handle, TrophyTitleSto
 	if (m_reader != NULL)
 		return -2141907279; /* 0x805516B1 */
 
-	TrophyConfIconFile *icon = new TrophyConfIconFile();
+	TrophyConfIconFile *icon = new TrophyTrophyIconFile();
 	if (icon == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3038,7 +3117,7 @@ static __attribute__((noinline)) int npTrophyNextPool5Id()
 	return id;
 }
 
-int TrophyClientSession::CreateStreamSlot(TrophySmallPoolEntry **outSlot)
+int TrophyClientSession::CreateStreamSlot(TrophyStreamPoolEntry **outSlot)
 {
 	TrophyStreamEntry *entry = new TrophyStreamEntry();
 	if (entry == NULL)

@@ -503,7 +503,7 @@ int npTrophyCoreRemoveAllTitles(SceUID pid, IPMI::Session *session, int handleId
 
 int npTrophyCoreCloseStream(SceUID pid, IPMI::Session *session, int streamId)
 {
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {
@@ -825,7 +825,7 @@ int npTrophyCoreReadStream(SceUID pid, IPMI::Session *session, int handleId, int
 			   void *outBuf, SceSize size, SceSize *outRead)
 {
 	TrophyPoolEntryRef<TrophyPoolEntry> handleRef;
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {
@@ -1463,7 +1463,7 @@ int npTrophyCoreOpenConfStream(SceUID pid, IPMI::Session *session, int handleId,
 	TrophyPoolEntryRef<TrophyPoolEntry> handleRef;
 	TrophyPoolEntryRef<TrophySmallPoolEntry> ctxRef;
 	TrophyPoolEntryRef<TrophyPoolEntry> tsRef;
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {
@@ -1531,7 +1531,7 @@ int npTrophyCoreOpenTitleIconStream(SceUID pid, IPMI::Session *session, int hand
 	TrophyPoolEntryRef<TrophyPoolEntry> handleRef;
 	TrophyPoolEntryRef<TrophySmallPoolEntry> ctxRef;
 	TrophyPoolEntryRef<TrophyPoolEntry> tsRef;
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {
@@ -1630,7 +1630,7 @@ int npTrophyCoreOpenGroupIconStream(SceUID pid, IPMI::Session *session, int hand
 	TrophyPoolEntryRef<TrophyPoolEntry> handleRef;
 	TrophyPoolEntryRef<TrophySmallPoolEntry> ctxRef;
 	TrophyPoolEntryRef<TrophyPoolEntry> tsRef;
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {
@@ -1744,7 +1744,7 @@ int npTrophyCoreOpenTrophyIconStream(SceUID pid, IPMI::Session *session, int han
 	TrophyPoolEntryRef<TrophyPoolEntry> handleRef;
 	TrophyPoolEntryRef<TrophySmallPoolEntry> ctxRef;
 	TrophyPoolEntryRef<TrophyPoolEntry> tsRef;
-	TrophyPoolEntryRef<TrophySmallPoolEntry> streamRef;
+	TrophyPoolEntryRef<TrophyStreamPoolEntry> streamRef;
 
 	int ret = npTrophyCoreCheckInit();
 	if (ret >= 0) {

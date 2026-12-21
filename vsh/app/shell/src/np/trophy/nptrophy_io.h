@@ -399,21 +399,23 @@ public:
 	virtual int Close();
 	virtual bool IsOpen() const;
 	virtual int GetSize(SceOff *outSize) { return m_file.GetSize(outSize); }
+	/* 0x81432B84 */
 	virtual int Seek(TrophyHandle *handle, SceOff offset, int whence, SceOff *outPos)
 	{
-		(void)handle;
-		(void)offset;
-		(void)whence;
-		(void)outPos;
-		return -2141907272; /* 0x805516B8 */
+		return m_file.Seek(handle, offset, whence, outPos);
 	}
+	/* 0x81432B9C (ICF with Sync/Write) */
 	virtual int Truncate(TrophyHandle *handle, SceOff length)
 	{
 		(void)handle;
 		(void)length;
 		return -2141907272; /* 0x805516B8 */
 	}
-	virtual int Sync(TrophyHandle *handle) { return m_file.Sync(handle); }
+	virtual int Sync(TrophyHandle *handle)
+	{
+		(void)handle;
+		return -2141907272; /* 0x805516B8 */
+	}
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 	virtual int Write(TrophyHandle *handle, const void *srcBuf, SceSize size,
 			  SceSize *outWritten)
