@@ -866,55 +866,56 @@ __attribute__((noinline)) int HdmiDeviceHwSetTMDSPower(HdmiDevice *device, int o
 __attribute__((noinline)) int HdmiDeviceHwSetVideoConfig(HdmiDevice *device, const HdmiDeviceVideoConfig *config)
 {
 	HdmiVideoTiming timing;
-	int vic = config->vic;
+	int syncPolarity;
+	int pixelRepetition;
 
-	switch (vic) {
+	switch (config->vic) {
 	case 1: case 2: case 3: case 6: case 7: case 8: case 9: case 10: case 11:
 	case 12: case 13: case 14: case 15: case 17: case 18: case 21: case 22:
 	case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30:
 	case 0x52:
-		timing.syncPolarity = 3;
+		syncPolarity = 3;
 		break;
 	case 4: case 5: case 16: case 19: case 20: case 31: case 32: case 33: case 34:
 	case 0x50:
-		timing.syncPolarity = 0;
+		syncPolarity = 0;
 		break;
 	case 0x51:
 		HDMI_ERR_PRINTF("[hdmiERR ] VIC:%d :WSVGA Polarity is not support yet!!!!!!!!\n",
 				0x51);
-		vic = config->vic;
-		timing.syncPolarity = 0xff;
+		syncPolarity = 0xff;
 		break;
 	case 0x53:
-		timing.syncPolarity = 2;
+		syncPolarity = 2;
 		break;
 	default:
-		HDMI_ERR_PRINTF("[hdmiERR ] Unknown Resolution(VIC):%d\n", vic);
-		vic = config->vic;
-		timing.syncPolarity = 0xff;
+		HDMI_ERR_PRINTF("[hdmiERR ] Unknown Resolution(VIC):%d\n", config->vic);
+		syncPolarity = 0xff;
 		break;
 	}
-	switch (vic) {
+	timing.syncPolarity = syncPolarity;
+	switch (config->vic) {
 	case 1: case 2: case 3: case 4: case 5: case 16: case 17: case 18: case 19:
 	case 20: case 31: case 32: case 33: case 34:
-		timing.pixelRepetition = 0;
+		pixelRepetition = 0;
 		break;
 	case 6: case 7: case 8: case 9: case 14: case 15: case 21: case 22: case 23:
 	case 24: case 29: case 30:
-		timing.pixelRepetition = 1;
+		pixelRepetition = 1;
 		break;
 	case 10: case 11: case 12: case 13: case 25: case 26: case 27: case 28:
-		timing.pixelRepetition = 2;
+		pixelRepetition = 2;
 		break;
 	case 0x50: case 0x51: case 0x52: case 0x53:
 		HDMI_ERR_PRINTF("[hdmiERR ] Vesa is not Support Now!!! PixelRep = %x\n", 0);
-		timing.pixelRepetition = 0;
+		pixelRepetition = 0;
 		break;
 	default:
-		HDMI_ERR_PRINTF("[hdmiERR ] Unknown Resolution(PixelRep):%d\n", vic);
-		timing.pixelRepetition = 0xff;
+		HDMI_ERR_PRINTF("[hdmiERR ] Unknown Resolution(PixelRep):%d\n", config->vic);
+		pixelRepetition = 0xff;
 		break;
 	}
+	timing.pixelRepetition = pixelRepetition;
 	return HdmiDeviceAD80244SetVideoConfig(device, config, &timing);
 }
 
