@@ -139,10 +139,16 @@ void GetContentInfoSourceJob::Finish(int result)
 
 void GetContentInfoSourceJob::FillDefaultLicenseStrings(HostExportDetailSubItem *outItem)
 {
-	outItem->primaryText = "-";
-	outItem->secondaryText = "-";
-	outItem->tertiaryText = "-";
-	outItem->quaternaryText = "-";
+	if (outItem != NULL) {
+		outItem->title = paf::string("");
+		outItem->size = 0;
+		outItem->primaryText = paf::string("-");
+		outItem->secondaryText = paf::string("-");
+		outItem->tertiaryText = paf::string("-");
+		outItem->quaternaryText = paf::string("-");
+		outItem->isProtected = false;
+		outItem->isInstalled = false;
+	}
 }
 
 int32_t GetContentInfoSourceJob::QueryLicenseInfo(const char *contentId,
@@ -444,12 +450,23 @@ int32_t GetContentInfoSourceJob::FormatVersionString(
 	paf::common::SharedPtr<paf::map<uint32_t, LsdbValue> > *appInfo,
 	paf::wstring *outVersion)
 {
-	const char *ver = getLsdbText(appInfo->get(), kLsdbKeyVersion);
-	if (ver == NULL || ver[0] == '\0') {
-		*outVersion = L"";
-		return 0;
+	paf::map<uint32_t, LsdbValue>::iterator it = (*appInfo)->find(kLsdbKeyVersion);
+	outVersion->assign(NULL, 0);
+	if (it != (*appInfo)->end()) {
+		const char *ver = (it->second.type == LSDB_VALUE_TEXT && it->second.text != NULL)
+			? it->second.text->c_str()
+			: "";
+		if (ver[1] == '.') {
+			if (sce_paf_strncmp(ver, "0.00", 5) != 0) {
+				paf::string s(ver);
+				paf::common::Utf8ToUtf16(s, outVersion, 0);
+			}
+		} else if (ver[2] == '.' && sce_paf_strncmp(ver, "00.00", 6) != 0) {
+			const char *trimmed = (ver[0] == '0') ? (ver + 1) : ver;
+			paf::string s(trimmed);
+			paf::common::Utf8ToUtf16(s, outVersion, 0);
+		}
 	}
-	paf::common::Utf8ToUtf16(ver, outVersion, 0);
 	return 0;
 }
 

@@ -927,6 +927,9 @@ static void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userDa
 #endif
 static void onConfirmDialogButtonEx(int32_t dialogId, int32_t button, void *userData);
 static void onConfirmDialogWithWaitButton(int32_t dialogId, int32_t button, void *userData);
+static void onPlusAutoCancelButton(int32_t, int32_t, void *userData);
+static void onPlusCheckAuthComplete(int32_t result, void *userData);
+
 static void onPlusAutoConfirmButton(int32_t dialogId, int32_t button, void *userData);
 static void onPlusDeleteCancelButton(int32_t dialogId, int32_t button, void *userData);
 static void onPlusDeleteCancelConfirmButton(int32_t dialogId, int32_t button, void *userData);
@@ -1591,17 +1594,23 @@ static void onConfirmDialogButtonEx(int32_t dialogId, int32_t button, void *user
 	}
 }
 
+static void onPlusAutoCancelButton(int32_t, int32_t, void *userData);
+static void onPlusCheckAuthComplete(int32_t result, void *userData);
+
 static void onPlusAutoConfirmButton(int32_t dialogId, int32_t button, void *userData)
 {
+	(void)button;
 	HostExportActionBar *bar = static_cast<HostExportActionBar *>(userData);
 	SceCommonGuiDialog_BC311DC0(dialogId);
-	bar->m_dialogId = -1;
-	if (button == 2 || button == 4) {
-		bar->StartPlusUploadJob();
-	} else if (button == 3 || button == 5) {
-		bar->m_isPlusOperating = false;
-		unlockShell(bar);
-		bar->NotifyEvent(12);
+	if (bar != NULL) {
+		paf::wstring heading;
+		paf::wstring msg(g_plugin->GetString(paf::IDParam((uint32_t)0x632B6733)));
+		bar->m_dialogId = SceCommonGuiDialog_6CE14F66(
+			g_plugin, heading, msg, &SceCommonGuiDialog_F8B2D7E1,
+			onPlusAutoCancelButton, bar);
+		paf::common::SharedPtr<paf::job::JobItem> job(
+			new PlusCheckAuthJob(onPlusCheckAuthComplete, bar));
+		bar->m_jobQueue->Enqueue(job);
 	}
 }
 

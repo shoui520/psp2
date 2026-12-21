@@ -317,7 +317,6 @@ set_source_files_properties(
 	host_import_view.cpp
 	host_export_action_bar.cpp
 	host_import_group_view.cpp
-	job_overwrite_confirmation.cpp
 	job_show_copy_errors.cpp
 	host_error_log_view.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_VECTOR_INLINE_DTOR"

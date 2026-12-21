@@ -278,18 +278,32 @@ void PlusDownloadOverwriteCheckJob::Cancel()
 
 bool gamedataIsAppRunning(const char *titleId);
 
+extern bool gamedataIsParentAppRunning(const char *titleId);
+
 int32_t PlusDownloadOverwriteCheckJob::CheckAppRunning(const char *titleId, bool *outHasMatch)
 {
 	*outHasMatch = false;
+	SceNpUbsSaveDataEntry entry;
+	sce_paf_memset(&entry, 0, sizeof(entry));
+	int32_t ret = plusFindServerListEntry(titleId, &entry, NULL);
+	if (ret < 0)
+		return ret;
+
 	paf::map<paf::string, AppDataMapEntry>::iterator it = m_itemMap->begin();
 	for (; it != m_itemMap->end(); ++it) {
-		if (sce_paf_strncmp(it->second.saveDir.c_str(), titleId, 15) == 0 &&
-		    gamedataIsAppRunning(it->first.c_str())) {
+		paf::string prefix;
+		paf::string dirName(entry.info.name);
+		paf::string::size_type sep = dirName.find("_");
+		if (sep != paf::string::npos)
+			prefix = dirName.substr(0, sep);
+		if (sce_paf_strncmp(it->second.saveDir.c_str(), prefix.c_str(), 15) == 0 &&
+		    (gamedataIsAppRunning(it->first.c_str()) ||
+		     gamedataIsParentAppRunning(it->first.c_str()))) {
 			*outHasMatch = true;
-			return 0;
+			return ret;
 		}
 	}
-	return 0;
+	return ret;
 }
 
 int32_t PlusDownloadOverwriteCheckJob::LoadIconSurface(
