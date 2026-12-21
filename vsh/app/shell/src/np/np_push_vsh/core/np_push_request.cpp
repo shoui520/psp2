@@ -120,7 +120,7 @@ void Request::UnlinkFromList() {
 	}
 }
 
-void Request::RemoveFromPending(void **outRef, Request *self) {
+__attribute__((noinline)) void Request::RemoveFromPending(void **outRef, Request *self) {
 	*outRef = 0;
 	RequestListNode *sentinel = self->m_session->pendingSentinel;
 	RequestListNode *cur = (sentinel != 0) ? sentinel->next : 0;

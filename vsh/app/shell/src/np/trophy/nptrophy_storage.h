@@ -1097,11 +1097,12 @@ public:
 	int CommitTransactions(TrophyHandle *handle, const TrophyDualTick *ticks,
 			       TrophyTitleRecord *outRecord);
 
+	int ApplySyncSessionInternal(TrophyHandle *handle, const TrophyDualTick *ticks,
+				     TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
+				     NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId);
 	int ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
 			     TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
 			     NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId);
-	int ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
-			     TrophySyncSessionBase *syncSession);
 	int ApplyRegisterAndSync(TrophyHandle *handle, const TrophyDualTick *ticks,
 				 const char *titleId, bool keepDeferred,
 				 TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,

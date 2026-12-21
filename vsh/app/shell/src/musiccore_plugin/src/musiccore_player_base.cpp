@@ -1918,26 +1918,10 @@ int MusicCorePlayerBase::HandleDbEvent(const MusicCorePlayerCmd *cmd, uint8_t *i
 	if (pl->notifyFlag == 1)
 		*ioFlags = static_cast<uint8_t>((*ioFlags & ~0x80u) | 0x20u);
 
-	int dirty = 0;
-	if ((*ioFlags & 0x10u) != 0) {
-		*ioFlags &= ~0x10u;
-		dirty = 1;
-	}
 	musicCoreNotifyVolumePos(this);
-
-	MusicCoreSlotEventPacket pkt;
-	pkt.slotId = m_slotId;
-	pkt.playerType = m_type;
-	pkt.slotCookie = m_slotCookie;
-	pkt.cmdCode = pl->tagHiCmd;
-	pkt.tagLo = pl->tagLo;
-	pkt.tagHi = static_cast<uint32_t>(pl->resultCode);
-	musicCoreCopyQueryState(this, reinterpret_cast<MusicCoreSlotQueryHeader *>(&pkt),
-				(m_session != NULL) ? &m_nextState : &m_curState);
-	typedef void (*StateCb)(const void *, void *, int);
-	StateCb cb = reinterpret_cast<StateCb>(m_ownerIds[0]);
-	if (cb != NULL)
-		cb(&pkt, reinterpret_cast<void *>(m_ownerIds[4]), dirty);
+	musicCoreNotifyStateEvent(this, pl->tagHiCmd, pl->tagLo,
+				  static_cast<uint32_t>(pl->resultCode), ioFlags);
+	*ioFlags &= ~0x10u;
 	return ret;
 }
 
@@ -2024,9 +2008,9 @@ void musicCoreCopyQueryState(MusicCorePlayerBase *player,
 }
 
 /* 0x811DCDBC */
-void musicCoreNotifyStateEvent(MusicCorePlayerBase *player,
-			       uint16_t cmdCode, uint32_t tagLo, uint32_t tagHi,
-			       uint8_t *ioFlags)
+__attribute__((noinline)) void musicCoreNotifyStateEvent(MusicCorePlayerBase *player,
+							 uint16_t cmdCode, uint32_t tagLo, uint32_t tagHi,
+							 uint8_t *ioFlags)
 {
 	MusicCoreSlotQueryHeader hdr;
 	uint32_t *words = reinterpret_cast<uint32_t *>(&hdr);

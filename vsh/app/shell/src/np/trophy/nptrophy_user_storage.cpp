@@ -889,9 +889,10 @@ int TrophyUserStorage::CommitTransactions(TrophyHandle *handle, const TrophyDual
 	return 0;
 }
 
-int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
-					TrophySyncSessionBase *syncSession,
-					uint32_t *outSyncFlags,
+__attribute__((noinline)) int TrophyUserStorage::ApplySyncSessionInternal(
+	TrophyHandle *handle, const TrophyDualTick *ticks,
+	TrophySyncSessionBase *syncSession,
+	uint32_t *outSyncFlags,
 					NpTrophyFlagArray *outSyncedTrophies,
 					int *outUnlockedPlatinumId)
 {
@@ -954,17 +955,14 @@ int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTi
 	return 0;
 }
 
-int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
-					TrophySyncSessionBase *syncSession)
+__attribute__((noinline)) int TrophyUserStorage::ApplySyncSession(
+	TrophyHandle *handle, const TrophyDualTick *ticks,
+	TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
+	NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId)
 {
-	uint32_t syncFlags = 0;
-	NpTrophyFlagArray syncedTrophies;
-	int platinumId = -1;
-	int ret = ApplySyncSession(handle, ticks, syncSession, &syncFlags, &syncedTrophies,
-				   &platinumId);
-	if (ret < 0)
-		return ret;
-	return 0;
+	int ret = ApplySyncSessionInternal(handle, ticks, syncSession, outSyncFlags,
+					   outSyncedTrophies, outUnlockedPlatinumId);
+	return (ret >= 0) ? 0 : ret;
 }
 
 __attribute__((noinline)) int TrophyUserStorage::ApplyRegisterAndSync(

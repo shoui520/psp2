@@ -51,16 +51,8 @@ static uint32_t mp4ReadDescrLength(const uint8_t *buf, uint32_t maxLen,
  * ========================================================================= */
 
 Mp4BoxBase::Mp4BoxBase()
-	: m_boxOffset(0),
-	  m_boxSize(0),
-	  m_payloadOffset(0),
-	  m_payloadSize(0),
-	  m_valid(0)
 {
-	m_boxType[0] = 0;
-	m_boxType[1] = 0;
-	m_boxType[2] = 0;
-	m_boxType[3] = 0;
+	Reset();
 }
 
 Mp4BoxBase::~Mp4BoxBase()
@@ -222,13 +214,9 @@ int Mp4BoxParserBase::FindChildBox(const Mp4BoxBase *parent, const char *fourcc,
  * ========================================================================= */
 
 Mp4FullBoxBase::Mp4FullBoxBase()
-	: Mp4BoxBase(),
-	  m_version(0),
-	  m_fullPayloadOffset(0)
+	: Mp4BoxBase()
 {
-	m_flags[0] = 0;
-	m_flags[1] = 0;
-	m_flags[2] = 0;
+	ResetFullBox();
 }
 
 Mp4FullBoxBase::~Mp4FullBoxBase()
