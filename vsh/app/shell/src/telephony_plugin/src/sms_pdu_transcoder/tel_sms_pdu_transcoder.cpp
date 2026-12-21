@@ -43,7 +43,7 @@ static int fromBcd(SceUInt8 bcd)
 }
 
 /* Fill current UTC timestamp into WmsTimestamp in semi-octet BCD (0x813EDD60). */
-static void fillUtcBcdTimestamp(WmsTimestamp *outTimestamp)
+static __attribute__((noinline)) void fillUtcBcdTimestamp(WmsTimestamp *outTimestamp)
 {
 	paf::datetime::DateTime now;
 	now.UTC();
@@ -671,7 +671,7 @@ TelephonyResult TelSmsPduParser::ParseGsmAddress(const WmsClientTsData &tsData,
 	return res;
 }
 
-TelephonyResult TelSmsPduParser::ValidateGsmDeliver(const WmsClientTsData &tsData) const
+__attribute__((noinline)) TelephonyResult TelSmsPduParser::ValidateGsmDeliver(const WmsClientTsData &tsData) const
 {
 	TelephonyResult res;
 

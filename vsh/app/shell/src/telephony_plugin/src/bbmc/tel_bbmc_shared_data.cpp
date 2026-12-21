@@ -510,7 +510,7 @@ TelBbmcLogManager::~TelBbmcLogManager()
 {
 }
 
-TelephonyResult TelBbmcLogManager::Initialize()
+__attribute__((noinline)) TelephonyResult TelBbmcLogManager::Initialize()
 {
 	if (g_telBbmcLogManager != NULL)
 		return TelephonyResult(kTelErrAlreadyInit);

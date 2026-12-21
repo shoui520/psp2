@@ -1409,6 +1409,11 @@ TelephonyResult TelGeneralLogicMediator::GetBillingPlan(int *outBillingPlan)
 TelephonyResult TelGeneralLogicMediator::SetDebugLogEnabled(bool enabled)
 {
 	m_debugLogEnabled = enabled;
+	if (!enabled) {
+		TelBbmcLogManager *logMgr = TelBbmcLogManager::GetInstance();
+		if (logMgr != NULL)
+			logMgr->ClearLog();
+	}
 	return TelephonyResult(TEL_OK);
 }
 

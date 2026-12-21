@@ -52,7 +52,7 @@ static int mapRoamingState(SceUInt32 rawRoaming)
 	return 0;
 }
 
-static void validateNetworkInfo(SceBbmcNetworkInfo *info)
+static __attribute__((noinline)) void validateNetworkInfo(SceBbmcNetworkInfo *info)
 {
 	for (int i = 0; i < 8; ++i) {
 		switch (info->serving.radioInterfaces[i]) {

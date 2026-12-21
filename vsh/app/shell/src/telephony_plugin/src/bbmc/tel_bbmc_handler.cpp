@@ -51,7 +51,7 @@ static int countTrailingZeros(SceUInt32 value)
  * TelBbmcSharedStatus (0x813D3408..0x813D355B)
  * ------------------------------------------------------------------------- */
 
-TelBbmcSharedStatus::TelBbmcSharedStatus()
+__attribute__((noinline)) TelBbmcSharedStatus::TelBbmcSharedStatus()
 	: m_mutex("SceTelBbmcSharedData", 0),
 	  m_powerStatus(TEL_BBMC_POWER_OFF)
 {
