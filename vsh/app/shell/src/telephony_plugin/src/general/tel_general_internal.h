@@ -696,7 +696,7 @@ private:
 	unsigned int m_maxFailures;
 	SceUInt64 m_windowStartUsec;
 	bool m_thresholdExceeded;
-	paf::vector<int> m_failureCodes;
+	paf::vector<int, TelAllocator<int> > m_failureCodes;
 };
 
 /* ------------------------------------------------------------------

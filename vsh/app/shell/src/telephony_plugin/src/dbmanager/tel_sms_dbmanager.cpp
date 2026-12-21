@@ -54,7 +54,7 @@ static paf::string buildIdInClause(const paf::vector<TelSmsMessageId> &ids)
 	return list;
 }
 
-static paf::string buildPeerIdInClause(const paf::vector<SceInt64> &peerIds)
+static paf::string buildPeerIdInClause(const paf::vector<SceInt64, TelAllocator<SceInt64> > &peerIds)
 {
 	paf::string list;
 	for (size_t i = 0; i < peerIds.size(); ++i) {
@@ -173,7 +173,7 @@ TelephonyResult TelSmsDbManager::Interrupt()
 
 /* 0x813E8BBC */
 TelephonyResult TelSmsDbManager::UpdateFilterForPeers(
-	const paf::vector<SceInt64> &peerIds,
+	const paf::vector<SceInt64, TelAllocator<SceInt64> > &peerIds,
 	const TelSmsMessageId &messageId,
 	const int *status,
 	bool isNewMessage)
@@ -337,7 +337,7 @@ TelephonyResult TelSmsDbManager::InsertMessage(TelSmsMessage *message)
 	stmt->Step(1);
 	stmt->Finalize();
 
-	paf::vector<SceInt64> peerIds;
+	paf::vector<SceInt64, TelAllocator<SceInt64> > peerIds;
 	SceInt64 peerId = 0;
 	TelephonyResult res = ResolveOrInsertPeer(
 		message->GetFirstPeer().GetAddress().GetNumber(), &peerId);
@@ -458,7 +458,7 @@ TelephonyResult TelSmsDbManager::UpdateMessageStatusForPeer(
 		return TelephonyResult(err);
 	}
 
-	paf::vector<SceInt64> peerIds;
+	paf::vector<SceInt64, TelAllocator<SceInt64> > peerIds;
 	peerIds.push_back(peerId);
 	UpdateFilterForPeers(peerIds, messageId, status, false);
 

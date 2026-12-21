@@ -115,11 +115,14 @@ public:
 	void SetOutgoingOnly(bool outgoingOnly) { m_outgoingOnly = outgoingOnly; }
 	bool IsIncomingOnly() const { return m_incomingOnly; }
 	void SetIncomingOnly(bool incomingOnly) { m_incomingOnly = incomingOnly; }
-	bool IsAllMessages() const { return m_allMessages; }
+	__attribute__((noinline)) bool IsAllMessages() const
+	{
+		return !m_outgoingOnly && !m_incomingOnly && !m_filterId.IsValid();
+	}
 	void SetAllMessages(bool allMessages) { m_allMessages = allMessages; }
 	bool IsEmpty() const;
 	const paf::vector<TelSmsAddress> &GetAddresses() const { return m_addresses.GetItems(); }
-	void SetAddresses(const paf::vector<TelSmsAddress> &addresses)
+	__attribute__((noinline)) void SetAddresses(const paf::vector<TelSmsAddress> &addresses)
 	{
 		m_addresses.GetItems() = addresses;
 	}
@@ -247,7 +250,7 @@ public:
 	virtual TelephonyResult NotifyMessageArrived(const TelSmsMessage &message);
 
 private:
-	TelephonyResult UpdateFilterForPeers(const paf::vector<SceInt64> &peerIds,
+	TelephonyResult UpdateFilterForPeers(const paf::vector<SceInt64, TelAllocator<SceInt64> > &peerIds,
 					     const TelSmsMessageId &messageId,
 					     const int *status, bool isNewMessage);
 	TelephonyResult ResolveOrInsertPeer(const TelPhoneNumber &phoneNumber,

@@ -745,7 +745,7 @@ public:
 	static TelGeneralLogicDialogManager *GetInstance();
 
 private:
-	paf::map<unsigned int, int> m_activeDialogs;
+	paf::map<int, int> m_activeDialogs;
 };
 
 /* General logic GUI observer (0x8124EE24..0x8124F5D7) */

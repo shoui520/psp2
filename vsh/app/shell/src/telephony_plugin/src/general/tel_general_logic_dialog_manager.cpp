@@ -243,7 +243,7 @@ TelephonyResult TelGeneralLogicDialogManager::ShowDialog(int dialogType)
 	for (int i = 0; i < 7; ++i) {
 		if (s_dialogSpecs[i].groupId == spec->groupId) {
 			paf::thread::RMutex::main_thread_mutex.Lock();
-			paf::map<unsigned int, int>::iterator it = m_activeDialogs.find((unsigned int)s_dialogSpecs[i].dialogType);
+			paf::map<int, int>::iterator it = m_activeDialogs.find(s_dialogSpecs[i].dialogType);
 			if (it != m_activeDialogs.end()) {
 				shellStateWatcherCloseDialog(it->second);
 				m_activeDialogs.erase(it);
@@ -269,8 +269,8 @@ TelephonyResult TelGeneralLogicDialogManager::ShowDialog(int dialogType)
 		return TelephonyResult(dialogId);
 	}
 
-	paf::pair<paf::map<unsigned int, int>::iterator, bool> inserted =
-		m_activeDialogs.insert(paf::pair<unsigned int, int>((unsigned int)dialogType, dialogId));
+	paf::pair<paf::map<int, int>::iterator, bool> inserted =
+		m_activeDialogs.insert(paf::pair<int, int>(dialogType, dialogId));
 	if (!inserted.second) {
 		shellStateWatcherCloseDialog(dialogId);
 		paf::thread::RMutex::main_thread_mutex.Unlock();
@@ -288,7 +288,7 @@ TelephonyResult TelGeneralLogicDialogManager::ShowDialog(int dialogType)
 void TelGeneralLogicDialogManager::OnDialogButtonPressed(int dialogId, int buttonId)
 {
 	int dialogType = -1;
-	for (paf::map<unsigned int, int>::iterator it = m_activeDialogs.begin();
+	for (paf::map<int, int>::iterator it = m_activeDialogs.begin();
 	     it != m_activeDialogs.end(); ++it) {
 		if (it->second == dialogId) {
 			dialogType = it->first;

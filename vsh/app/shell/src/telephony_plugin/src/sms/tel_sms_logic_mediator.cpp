@@ -256,10 +256,19 @@ int TelSmsLogicMediator::DeleteAllSms()
 	return 0;
 }
 
+/* 0x813E61DE */
+static __attribute__((noinline)) void telCheckSmsBodyEncoding()
+{
+	paf::string empty("");
+	paf::string copy(empty);
+	(void)copy;
+}
+
 /* 0x81251FCA */
 int TelSmsLogicMediator::IsValidMessageBody(const paf::wstring &body)
 {
 	(void)body;
+	telCheckSmsBodyEncoding();
 	return 0;
 }
 

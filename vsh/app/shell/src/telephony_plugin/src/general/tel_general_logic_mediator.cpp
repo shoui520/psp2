@@ -10,6 +10,8 @@
 #include <kernel/appmgr.h>
 #include "tel_general_internal.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelPinCode, paf::allocator<telephony::TelPinCode>)
+
 extern "C" int sceKernelDeleteCallback(int cbid);
 extern "C" int sceAppMgrGetStatusByAppId(int appId, void *status);
 extern "C" int scePowerRegisterCallback(int cbid);
