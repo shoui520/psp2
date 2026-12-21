@@ -459,7 +459,7 @@ int Context::Update(int tickInterval, int retryInterval)
 	if (minTimeout == 0xFFFFFFFFu) {
 		SceNpCommonPs4_7A30E24E(m_timer);
 	} else {
-		ret = SceNpCommonPs4_ED3D9A81(m_timer, minTimeout, static_cast<CalloutHandlerBase *>(this));
+		ret = SceNpCommonPs4_ED3D9A81(m_timer, minTimeout, static_cast<CalloutHandler *>(this));
 		if (ret < 0) {
 			SceNpCommonPs4_6BA5A164(m_mutex);
 			return ret;

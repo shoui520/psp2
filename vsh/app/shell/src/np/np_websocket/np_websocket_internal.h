@@ -712,6 +712,7 @@ public:
 	virtual int OnReadable(NpWebSocketConnection *conn);
 
 	int ClearFilters();
+	void SetAllocator(NpWsAllocator *alloc) { m_allocator = alloc; }
 
 protected:
 	NpWsAllocator *m_allocator;

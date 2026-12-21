@@ -146,8 +146,9 @@ public:
 	virtual ~CalloutHandlerBase() {}
 };
 
-class CalloutHandler : public CalloutHandlerBase {
+class CalloutHandler {
 public:
+	virtual ~CalloutHandler() {}
 	virtual void OnCallout(void) = 0;
 };
 

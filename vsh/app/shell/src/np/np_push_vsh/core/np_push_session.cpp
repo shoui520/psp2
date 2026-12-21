@@ -888,7 +888,7 @@ int Session::OpenConnection(void)
 	SceNpCommonPs4_B0BAB9BE(urlStr);
 
 	void *workBuf = NULL;
-	int ret = SceNpCommonPs4_ED3D9A81(m_timer, 60000000, static_cast<CalloutHandlerBase *>(this));
+	int ret = SceNpCommonPs4_ED3D9A81(m_timer, 60000000, static_cast<CalloutHandler *>(this));
 	if (ret >= 0) {
 		workBuf = HeapAlloc(0x700);
 		if (workBuf == NULL) {

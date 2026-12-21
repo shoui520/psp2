@@ -271,6 +271,7 @@ int WsCore::Init(NpWebSocketConnection *conn)
 			Term();
 			return NP_WS_ERROR_OUT_OF_MEMORY;
 		}
+		static_cast<WsConcreteState *>(m_states[i])->SetAllocator(m_allocator);
 		ret = m_states[i]->Init(this);
 		if (ret < 0) {
 			Term();
