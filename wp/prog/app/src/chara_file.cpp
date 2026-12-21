@@ -361,14 +361,22 @@ __attribute__((noinline)) void wpCharaFsListDir(
 		path.erase(slash, 1);
 
 	int dfd = sceIoDopen(path.c_str());
-	if (dfd < 0)
+	if (dfd < 0) {
+		printf("readDir(%s) sceIoDopen error %x\n", path.c_str(), dfd);
 		return;
+	}
 
 	for (;;) {
 		SceIoDirent dir;
 		dir.d_private = NULL;
-		if (sceIoDread(dfd, &dir) <= 0)
+		int res = sceIoDread(dfd, &dir);
+		if (res <= 0) {
+			if (res < 0) {
+				printf("readDir(%s) sceIoDread error %x\n", path.c_str(), res);
+				continue;
+			}
 			break;
+		}
 		unsigned int mode = static_cast<unsigned int>(dir.d_stat.st_mode) & 0xF000u;
 		if (mode == 0x2000u)
 			outFiles->push_back(std::string(dir.d_name));

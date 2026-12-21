@@ -277,8 +277,12 @@ static void avPlayerAutoPlayEventCallback(void *p, int32_t argEventId,
 		int count = (impl != NULL) ? avPlayerCoreStreamCount(impl->m_core) : -1;
 		avPlayerLogInfo(g_avDbgLevel, "SceAvPlayerAutoPlayEventCallback", 47,
 				" Received Event SCE_AVPLAYER_STATE_READY ");
-		if (count == 0)
+		if (count == 0) {
+			sceAvPlayerStop(impl);
+			avPlayerLogError(g_avDbgLevel, "SceAvPlayerAutoPlayEventCallback", 50,
+					 "Number of streams available are ZERO ");
 			return;
+		}
 		if (count > 0) {
 			for (int i = 0; i < count; ++i) {
 				SceAvPlayerStreamInfo info;
@@ -356,7 +360,7 @@ static void avPlayerAutoPlayEventCallback(void *p, int32_t argEventId,
 						avPlayerLogError(
 							g_avDbgLevel,
 							"SceAvPlayerAutoPlayEventCallback", 104,
-							"Cannot enable Audio stream(id: %d), 0x%x ",
+							"Cannot enable Audio stream (id: %d), 0x%x ",
 							audioId, err);
 						return;
 					}

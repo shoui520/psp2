@@ -67,7 +67,7 @@ static inline std::runtime_error &_wp_flann_dummy_err()
 #include "flann_kmeans_index_inline.h"
 #include "composite_index.h"
 #include "linear_index.h"
-#include "autotuned_index.h"
+#include "flann_autotuned_index.h"
 
 #include <typeinfo>
 using namespace std;

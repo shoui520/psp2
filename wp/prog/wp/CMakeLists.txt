@@ -7,6 +7,16 @@ set(WP_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 file(READ "${WP_OPENCV_DIR}/3rdparty/flann/algorithms/kmeans_index.h" _WP_KMEANS_H)
 string(REPLACE "void centers_init()" "inline void centers_init()" _WP_KMEANS_H "${_WP_KMEANS_H}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flann_kmeans_index_inline.h" "${_WP_KMEANS_H}")
+file(READ "${WP_OPENCV_DIR}/3rdparty/flann/algorithms/autotuned_index.h" _WP_AUTOTUNED_H)
+string(REPLACE
+	"bestParams = new KMeansIndexParams(kmeansCost.second);\n            bestCost = kmeansCost.first.totalCost;"
+	"bestParams = new KMeansIndexParams(kmeansCost.second);\n            printf(\"---------------- BINGO 1 ! -----------------\\n\");\n            bestCost = kmeansCost.first.totalCost;"
+	_WP_AUTOTUNED_H "${_WP_AUTOTUNED_H}")
+string(REPLACE
+	"bestParams = new KDTreeIndexParams(kdtreeCost.second);\n            bestCost = kdtreeCost.first.totalCost;"
+	"bestParams = new KDTreeIndexParams(kdtreeCost.second);\n            printf(\"---------------- BINGO 2 ! -----------------\\n\");\n            bestCost = kdtreeCost.first.totalCost;"
+	_WP_AUTOTUNED_H "${_WP_AUTOTUNED_H}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flann_autotuned_index.h" "${_WP_AUTOTUNED_H}")
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/flann")
 file(READ "${WP_OPENCV_DIR}/3rdparty/flann/flann.h" _WP_FLANN_H)
@@ -143,6 +153,12 @@ foreach(_rel ${_WP_CV_TRIMMED_TUS})
 	set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/${_base}" PROPERTIES
 		COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/${_rel}\"")
 endforeach()
+file(READ "${CMAKE_CURRENT_BINARY_DIR}/cvimgwarp.cpp" _WP_CVIMGWARP_CPP)
+string(REPLACE
+	"Size ssize = src.size();"
+	"Size ssize = src.size();\n    CV_Assert( ssize.area() > 0 );"
+	_WP_CVIMGWARP_CPP "${_WP_CVIMGWARP_CPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cvimgwarp.cpp" "${_WP_CVIMGWARP_CPP}")
 execute_process(COMMAND "${WP_PYTHON3}" "${WP_ROOT_DIR}/opencv_compat/trim_cv_tu.py"
 	--spec "${_WP_CV_TRIM_SPEC}"
 	"${WP_OPENCV_DIR}/src/cv/cvcontours.cpp" "${CMAKE_CURRENT_BINARY_DIR}/cvcontours_trimmed.cpp"

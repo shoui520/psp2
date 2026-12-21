@@ -2723,7 +2723,7 @@ void WpMenuTileWidget::init(float x, float y, int param, int themeId, void *touc
 }
 
 struct WpMenuStripDesc {
-	const int *m_texIds;
+	const char *const *m_texIds;
 	int m_count;
 	float m_x;
 	float m_y;
@@ -2753,12 +2753,90 @@ struct WpMenuLocalePageTable {
 	WpMenuTextPage m_pages[14];
 };
 
-const WpMenuStripDesc g_menuStripTable[1] = { { 0 } };
+static const char *const kMenuStripPaths_00[1] = { "mainmenu/men_help01.gxt" };
+static const char *const kMenuStripPaths_01[1] = { "mainmenu/men_help02.gxt" };
+static const char *const kMenuStripPaths_02[1] = { "mainmenu/men_help03.gxt" };
+static const char *const kMenuStripPaths_03[3] = { "mainmenu/men_guide01.gxt", "mainmenu/men_guide02.gxt", "mainmenu/men_guide03.gxt" };
+static const char *const kMenuStripPaths_04[3] = { "mainmenu/men_guide01s.gxt", "mainmenu/men_guide02s.gxt", "mainmenu/men_guide03s.gxt" };
+static const char *const kMenuStripPaths_06[3] = { "mainmenu/men_first01.gxt", "mainmenu/men_first02.gxt", "mainmenu/men_first03.gxt" };
+static const char *const kMenuStripPaths_07[3] = { "mainmenu/men_first01s.gxt", "mainmenu/men_first02s.gxt", "mainmenu/men_first03s.gxt" };
+static const char *const kMenuStripPaths_09[1] = { "firsttouch/fir_helpa01.gxt" };
+static const char *const kMenuStripPaths_10[1] = { "firsttouch/fir_helpa02.gxt" };
+static const char *const kMenuStripPaths_11[1] = { "firsttouch/fir_helpa03.gxt" };
+static const char *const kMenuStripPaths_12[1] = { "firsttouch/fir_helpb01.gxt" };
+static const char *const kMenuStripPaths_13[1] = { "firsttouch/fir_helpb02.gxt" };
+static const char *const kMenuStripPaths_14[1] = { "firsttouch/fir_helpb03.gxt" };
+static const char *const kMenuStripPaths_15[1] = { "firsttouch/fir_helpc01.gxt" };
+static const char *const kMenuStripPaths_16[1] = { "firsttouch/fir_helpc02.gxt" };
+static const char *const kMenuStripPaths_17[1] = { "firsttouch/fir_helpc03.gxt" };
+static const char *const kMenuStripPaths_18[3] = { "mainmenu/men_slide01.gxt", "mainmenu/men_slide02.gxt", "mainmenu/men_slide03.gxt" };
+static const char *const kMenuStripPaths_19[3] = { "mainmenu/men_slide01s.gxt", "mainmenu/men_slide02s.gxt", "mainmenu/men_slide03s.gxt" };
+static const char *const kMenuStripPaths_21[1] = { "slidepazzle/sli_help01.gxt" };
+static const char *const kMenuStripPaths_22[1] = { "slidepazzle/sli_help02.gxt" };
+static const char *const kMenuStripPaths_23[1] = { "slidepazzle/sli_help03.gxt" };
+static const char *const kMenuStripPaths_24[3] = { "mainmenu/men_bound01.gxt", "mainmenu/men_bound02.gxt", "mainmenu/men_bound03.gxt" };
+static const char *const kMenuStripPaths_25[3] = { "mainmenu/men_bound01s.gxt", "mainmenu/men_bound02s.gxt", "mainmenu/men_bound03s.gxt" };
+static const char *const kMenuStripPaths_27[1] = { "boundball/bou_help01.gxt" };
+static const char *const kMenuStripPaths_28[2] = { "boundball/bou_help02.gxt", "boundball/bou_help02_2.gxt" };
+static const char *const kMenuStripPaths_29[2] = { "boundball/bou_help03.gxt", "boundball/bou_help03_2.gxt" };
+static const char *const kMenuStripPaths_30[3] = { "mainmenu/men_sound01.gxt", "mainmenu/men_sound02.gxt", "mainmenu/men_sound03.gxt" };
+static const char *const kMenuStripPaths_31[3] = { "mainmenu/men_sound01s.gxt", "mainmenu/men_sound02s.gxt", "mainmenu/men_sound03s.gxt" };
+static const char *const kMenuStripPaths_33[3] = { "soundwave/sou_help02.gxt", "soundwave/sou_help02_2.gxt", "soundwave/sou_help02_3.gxt" };
+static const char *const kMenuStripPaths_34[1] = { "soundwave/sou_help01.gxt" };
+static const char *const kMenuStripPaths_35[6] = { "soundwave/sou_help03.gxt", "soundwave/sou_help03_2.gxt", "soundwave/sou_help03_3.gxt", "soundwave/sou_help03_4.gxt", "soundwave/sou_help03_5.gxt", "soundwave/sou_help03_6.gxt" };
+static const char *const kMenuStripPaths_36[3] = { "mainmenu/men_hello01.gxt", "mainmenu/men_hello02.gxt", "mainmenu/men_hello03.gxt" };
+static const char *const kMenuStripPaths_37[3] = { "mainmenu/men_hello01s.gxt", "mainmenu/men_hello02s.gxt", "mainmenu/men_hello03s.gxt" };
+static const char *const kMenuStripPaths_39[1] = { "helloface/hel_help01.gxt" };
+static const char *const kMenuStripPaths_40[1] = { "helloface/hel_help02.gxt" };
+static const char *const kMenuStripPaths_41[1] = { "helloface/hel_help03.gxt" };
+
+const WpMenuStripDesc g_menuStripTable[42] = {
+	{ kMenuStripPaths_00, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_01, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_02, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_03, 3, 485.0f, 144.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_04, 3,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_04, 3, 248.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_06, 3,  11.0f,  11.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_07, 3, 485.0f,  11.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_07, 3, 722.0f,  11.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_09, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_10, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_11, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_12, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_13, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_14, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_15, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_16, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_17, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_18, 3,  11.0f,  11.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_19, 3,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_19, 3, 248.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_21, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_22, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_23, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_24, 3,  11.0f, 144.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_25, 3, 485.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_25, 3, 722.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_27, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_28, 2,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_29, 2, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_30, 3, 485.0f,  11.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_31, 3, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_31, 3, 722.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_33, 3, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_34, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_35, 6, 248.0f, 410.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_36, 3,  11.0f,  11.0f, 464.0f, 256.0f },
+	{ kMenuStripPaths_37, 3,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_37, 3, 248.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_39, 1, 248.0f, 144.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_40, 1,  11.0f, 277.0f, 227.0f, 123.0f },
+	{ kMenuStripPaths_41, 1, 248.0f, 410.0f, 227.0f, 123.0f },
+};
 const WpMenuLocalePageTable g_menuLocalePages[1] = { { 0 } };
 const WpMenuSlideCoordGroup g_menuSlideIconCoords[1][4] = { { { 0 } } };
 char g_activityBuffer[0x400];
-WpMenuActivityStrings *g_menuActivityStrings[16];
-const char **g_menuLocalizedStrings[24];
 
 static const char *const g_wpNumberDigitTexNames[2][10] = {
 	{
@@ -2932,7 +3010,7 @@ __attribute__((noinline)) void wpMenuBuildTopTile(WpAppMenu *menu, int kind,
 	for (int i = 0; i < 3; ++i) {
 		WpMenuStripWidget *strip = &entry->m_strips[entry->m_stripCount];
 		strip->init(stripDesc[i].m_x, stripDesc[i].m_y, stripDesc[i].m_w, stripDesc[i].m_h,
-			    param++, stripDesc[i].m_texIds, stripDesc[i].m_count,
+			    param++, reinterpret_cast<const int *>(stripDesc[i].m_texIds), stripDesc[i].m_count,
 			    kMenuStripOrder[i], 0, 200, 30);
 		wpMenuSetStripAnim(strip, delay, delta);
 		++entry->m_stripCount;
@@ -2995,7 +3073,7 @@ __attribute__((noinline)) void wpMenuBuildHeader(WpAppMenu *menu, int kind,
 	for (int i = 0; i < 3; ++i) {
 		WpMenuStripWidget *strip = &entry->m_strips[entry->m_stripCount];
 		strip->init(stripDesc[i].m_x, stripDesc[i].m_y, stripDesc[i].m_w, stripDesc[i].m_h,
-			    param++, stripDesc[i].m_texIds, stripDesc[i].m_count,
+			    param++, reinterpret_cast<const int *>(stripDesc[i].m_texIds), stripDesc[i].m_count,
 			    1, 0, 30, 0);
 		wpMenuSetStripAnim(strip, delay, delta);
 		++entry->m_stripCount;

@@ -16,7 +16,7 @@ SyncObj::SyncObj()
 	SceUID semafoID = sceKernelCreateSema_16XX("syncObj", 0, 1, 1, NULL);
 	mSemafoID = semafoID;
 	if (semafoID < 0)
-		wpHeapLog("0", "d:/sce_prj/psp2/wp/prog/common/src/sh_sync_obj.cpp", 20,
+		wpHeapLog("mSemafoID >= 0", "d:/sce_prj/psp2/wp/prog/common/src/sh_sync_obj.cpp", 20,
 			  "SyncObj() res:%x\n", semafoID);
 }
 
