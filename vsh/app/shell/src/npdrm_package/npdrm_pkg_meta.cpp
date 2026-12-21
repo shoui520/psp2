@@ -1,3 +1,4 @@
+#include <string.h>
 #include "npdrm_package_internal.h"
 
 namespace {
@@ -80,16 +81,16 @@ void npDrmStatComputeCmac(SceUInt8 *outMac, const SceUInt8 *input, SceSize lengt
 	SceSize remainder;
 	SceSize fullBlocks;
 
-	sceClibMemset(derivedKey, 0, sizeof(derivedKey));
+	memset(derivedKey, 0, sizeof(derivedKey));
 	sceNpDrmPackageDecrypt(derivedKey, sizeof(derivedKey), -1, keySlotId);
 	sceAesScheduleKey(&aesCtx, 128U, 128U, derivedKey);
 
-	sceClibMemset(subkey, 0, sizeof(subkey));
+	memset(subkey, 0, sizeof(subkey));
 	sceAesEncrypt(&aesCtx, subkey, subkey);
 	cmacDoubleSubkey(subkey);
 
 	remainder = length & 15U;
-	sceClibMemset(lastBlock, 0, sizeof(lastBlock));
+	memset(lastBlock, 0, sizeof(lastBlock));
 	fullBlocks = (length - remainder) >> 4;
 
 	if (length != 0 && remainder == 0) {
@@ -109,7 +110,7 @@ void npDrmStatComputeCmac(SceUInt8 *outMac, const SceUInt8 *input, SceSize lengt
 		cmacDoubleSubkey(subkey);
 	}
 
-	sceClibMemset(outMac, 0, 16U);
+	memset(outMac, 0, 16U);
 	for (SceSize blockIdx = 0; blockIdx < fullBlocks; ++blockIdx) {
 		xorBlock16(outMac, &input[blockIdx * 16U]);
 		sceAesEncrypt(&aesCtx, outMac, outMac);
@@ -127,9 +128,9 @@ void npDrmStatEncryptCbc(SceUInt8 *buffer, SceSize length, SceUInt32 keySlotId)
 	const SceUInt8 *chainBlock;
 	SceSize blockCount;
 
-	sceClibMemset(derivedKey, 0, sizeof(derivedKey));
+	memset(derivedKey, 0, sizeof(derivedKey));
 	sceNpDrmPackageDecrypt(derivedKey, sizeof(derivedKey), -1, keySlotId);
-	sceClibMemset(initVector, 0, sizeof(initVector));
+	memset(initVector, 0, sizeof(initVector));
 	sceAesScheduleKey(&aesCtx, 128U, 128U, derivedKey);
 
 	chainBlock = initVector;
@@ -151,15 +152,12 @@ void npDrmStatDecryptCbc(SceUInt8 *buffer, SceSize length, SceUInt32 keySlotId)
 	SceSize blockCount;
 	SceUInt8 *curBlock;
 
-	sceClibMemset(derivedKey, 0, sizeof(derivedKey));
+	memset(derivedKey, 0, sizeof(derivedKey));
 	sceNpDrmPackageDecrypt(derivedKey, sizeof(derivedKey), -1, keySlotId);
-	sceClibMemset(initVector, 0, sizeof(initVector));
+	memset(initVector, 0, sizeof(initVector));
 	sceAesScheduleKey(&aesCtx, 128U, 128U, derivedKey);
 
 	blockCount = length >> 4;
-	if (blockCount == 0) {
-		return;
-	}
 	curBlock = &buffer[(blockCount - 1U) * 16U];
 	sceAesDecrypt(&aesCtx, curBlock, curBlock);
 	for (SceSize step = blockCount - 1U; step > 0; --step) {
@@ -627,7 +625,7 @@ int npDrmVerifyTailSignature(const void *tailSig, SceSize sigSize,
 {
 	SceUInt8 paddedDigest[32];
 
-	sceClibMemset(paddedDigest, 0, sizeof(paddedDigest));
+	memset(paddedDigest, 0, sizeof(paddedDigest));
 	for (SceSize idx = 0; idx < 20U; ++idx) {
 		paddedDigest[idx] = sha1Digest[idx];
 	}

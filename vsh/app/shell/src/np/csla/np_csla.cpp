@@ -495,19 +495,22 @@ static int cslaTokenJsonCb(void *parser, int type, int depth, int arrayIdx,
 	(void)arrayIdx;
 	(void)reserved;
 	(void)userCtx;
+	int ret = 0;
 	SceSize remain = out->cap - out->len;
 	if (val != NULL && val[0] == 4 && sceClibStrncmp(key, "consoleToken", 12) == 0) {
 		const char *tok = reinterpret_cast<const char *>(val[1]);
 		if (tok != NULL) {
-			SceSize tokLen = sceClibStrnlen(tok, 0xFFFFFFFFU);
-			if (tokLen > remain) {
+			if (sceClibStrnlen(tok, 0xFFFFFFFFU) > remain) {
 				return NP_CSLA_ERR_HTTP_BUFFER_TOO_SMALL;
 			}
-			sceClibMemcpy_safe(out->buf + out->len, tok, tokLen);
-			out->len += tokLen;
+			const char *tok2 = reinterpret_cast<const char *>(val[1]);
+			sceClibMemcpy_safe(out->buf + out->len, tok2,
+					   sceClibStrnlen(tok2, 0xFFFFFFFFU));
+			out->len += sceClibStrnlen(
+				reinterpret_cast<const char *>(val[1]), 0xFFFFFFFFU);
 		}
 	}
-	return 0;
+	return ret;
 }
 
 static int cslaErrorJsonCb(void *parser, int type, int depth, int arrayIdx,
@@ -606,31 +609,28 @@ static __attribute__((noinline)) int cslaParseJwtPayload(SceRtcTick *outExp, con
 static __attribute__((noinline)) int cslaExtractJwtExpiry(void *alloc, SceRtcTick *outExp, const char *jwt)
 {
 	const char *dot1 = sceClibStrchr(jwt, '.');
-	if (dot1 == NULL) {
-		return NP_CSLA_ERR_INVALID_ARG;
-	}
 	const char *payloadStart = dot1 + 1;
 	const char *dot2 = sceClibStrchr(payloadStart, '.');
-	if (dot2 == NULL) {
-		return NP_CSLA_ERR_INVALID_ARG;
-	}
-	SceSize encLen = static_cast<SceSize>(dot2 - payloadStart);
+	SceSize encLen = static_cast<SceSize>(dot2 - dot1 - 1);
 	int decSize = SceNpCommonPs4_2E65CBA6(payloadStart, encLen);
-	if (decSize < 0) {
-		return decSize;
+	int ret = decSize;
+	if (decSize >= 0) {
+		SceSize bufSize = static_cast<SceSize>(decSize) + 1;
+		char *decoded = static_cast<char *>(SceNpCommonPs4_AA980113(alloc, bufSize));
+		if (decoded != NULL) {
+			sceClibMemset(decoded, 0, bufSize);
+			ret = SceNpCommonPs4_4A7DB2EF(payloadStart, encLen, decoded, bufSize);
+			if (ret >= 0) {
+				SceSize trimmedLen = (encLen & ~3U) - (encLen >> 2) + 1;
+				ret = cslaParseJwtPayload(outExp, decoded, trimmedLen);
+			}
+		} else {
+			ret = NP_CSLA_ERR_OUT_OF_MEMORY;
+		}
+		if (decoded != NULL) {
+			SceNpCommonPs4_6B428829(alloc, decoded);
+		}
 	}
-	SceSize bufSize = static_cast<SceSize>(decSize) + 1;
-	char *decoded = static_cast<char *>(SceNpCommonPs4_AA980113(alloc, bufSize));
-	if (decoded == NULL) {
-		return NP_CSLA_ERR_OUT_OF_MEMORY;
-	}
-	sceClibMemset(decoded, 0, bufSize);
-	int ret = SceNpCommonPs4_4A7DB2EF(payloadStart, encLen, decoded, bufSize);
-	if (ret >= 0) {
-		SceSize trimmedLen = (encLen & ~3U) - (encLen >> 2) + 1;
-		ret = cslaParseJwtPayload(outExp, decoded, trimmedLen);
-	}
-	SceNpCommonPs4_6B428829(alloc, decoded);
 	return ret;
 }
 

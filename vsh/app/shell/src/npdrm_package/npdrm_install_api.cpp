@@ -267,13 +267,14 @@ static int destroyThreadPool(NpDrmThreadPool *pool)
 		SceUID threadId = pool->workers[idx].threadId;
 
 		err = sceKernelWaitThreadEnd(threadId, NULL, NULL);
+		if (err < 0 && firstErr == 0) {
+			firstErr = err;
+		}
 		if (err >= 0) {
 			int delErr = sceKernelDeleteThread(threadId);
 			if (delErr < 0 && firstErr == 0) {
 				firstErr = delErr;
 			}
-		} else if (firstErr == 0) {
-			firstErr = err;
 		}
 	}
 
@@ -427,13 +428,13 @@ static int threadedJoinCb(NpDrmPipelineState *pipeline, SceUInt32 slotMask, void
 			SceUInt64 endClocks = getThreadRunClocks(worker->threadId);
 			SceUInt64 delta = endClocks - worker->startClocks;
 			SceInt32 phase = worker->stagePhase;
+			SceInt32 nextPhase = phase + 1;
 
+			worker->stagePhase = nextPhase;
 			pool->stageClocks[phase] += delta;
-			++phase;
-			if (phase >= 4) {
-				phase = 0;
+			if (nextPhase >= 4) {
+				worker->stagePhase = 0;
 			}
-			worker->stagePhase = phase;
 		}
 	}
 	return 0;
@@ -692,13 +693,17 @@ static __attribute__((noinline)) SceOff lseekInstallContextInternal(NpDrmInstall
 	SceOff maxOffset = (SceOff)ctx->maxWrittenOffset;
 	SceOff targetOffset;
 
-	if (whence == SCE_SEEK_SET) {
+	switch (whence) {
+	case SCE_SEEK_SET:
 		targetOffset = offset;
-	} else if (whence == SCE_SEEK_CUR) {
+		break;
+	case SCE_SEEK_CUR:
 		targetOffset = (SceOff)ctx->currentCursor + offset;
-	} else if (whence == SCE_SEEK_END) {
+		break;
+	case SCE_SEEK_END:
 		targetOffset = maxOffset + offset;
-	} else {
+		break;
+	default:
 		return (SceOff)SCE_NPDRM_PKG_ERROR_INVALID_ARG;
 	}
 
