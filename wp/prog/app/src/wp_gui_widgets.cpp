@@ -33,6 +33,7 @@
 #include <string>
 #include <string.h>
 #include <touch.h>
+#include <vectormath/cpp/floatInVec_math.h>
 
 struct WpGuiAllocatorBase;
 extern void wpGuiRenderLayerBindNode(WpGuiAllocatorBase *layer, WpGuiNode *node);
@@ -619,23 +620,26 @@ void wpGuiHeapDestroy(WpGuiHeap *heap)
 	}
 }
 
-struct WpGuiBpmLoader {
-	void *findResource(const char *path, int *outSize);
-	void releaseResource(void *ptr);
+struct WpGuiBpmLoader : public WpGuiSoundFileLoaderBase {
+	virtual ~WpGuiBpmLoader() {}
+	virtual void *loadFile(const char *path, int *outSize);
+	virtual void releaseFile(void *ptr);
 };
 
 extern void *wpBpmFindResource(const char *path, int *outSize);
 extern void wpBpmReleaseResource(void *ptr);
 
-void *WpGuiBpmLoader::findResource(const char *path, int *outSize)
+void *WpGuiBpmLoader::loadFile(const char *path, int *outSize)
 {
 	return wpBpmFindResource(path, outSize);
 }
 
-void WpGuiBpmLoader::releaseResource(void *ptr)
+void WpGuiBpmLoader::releaseFile(void *ptr)
 {
 	wpBpmReleaseResource(ptr);
 }
+
+static WpGuiBpmLoader g_guiBpmLoader;
 
 struct WpGuiClearableState {
 	SceCtrlData m_history[8];
@@ -4454,7 +4458,14 @@ void *wpGuiCanvasViewInit(void *mem, WpGuiAllocatorBase *layer)
 	return view;
 }
 
-struct WpGuiPanelHelper {
+struct WpGuiPanelHelperBase {
+	virtual ~WpGuiPanelHelperBase() {}
+	virtual void dispatchTouch(int unused, const WpGuiTouchEvent *ev) {}
+	virtual void dispatchGesture(int unused, const WpGuiFlickEvent *ev) {}
+	virtual void update() {}
+};
+
+struct WpGuiPanelHelper : public WpGuiPanelHelperBase {
 	std::vector<WpGuiGestureBase *, WpGuiAllocator<WpGuiGestureBase *> > m_items;
 
 	WpGuiPanelHelper() : m_items() {}
@@ -6595,6 +6606,7 @@ sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimHermiteClampVec3(
 	const sce::Vectormath::Simd::Aos::Vector4 &endTangent,
 	float param)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	float paramSq = param * param;
 	float paramCube = param * paramSq;
@@ -6623,6 +6635,7 @@ sce::Vectormath::Simd::Aos::Quat wpGuiAnimSlerpQuat(
 	const sce::Vectormath::Simd::Aos::Quat &secondQuat,
 	float blend)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	float cosAngle = dot(firstQuat, secondQuat);
 	float weightFirst = 1.0f - blend;
@@ -6702,6 +6715,7 @@ struct WpGuiTransformData {
 __attribute__((noinline))
 sce::Vectormath::Simd::Aos::Matrix4 wpGuiTransformToMatrix(const WpGuiTransformData *tr)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	Vector3 pos(tr->m_pos[0], tr->m_pos[1], tr->m_pos[2]);
 	if (tr->m_useEuler != 0u) {
@@ -6753,6 +6767,7 @@ void wpGuiSceneAppendNode(WpGuiNode *scene, WpGuiNode *node)
 __attribute__((noinline))
 void wpGuiSceneUpdateMatrices(WpGuiNode *scene)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(
 		reinterpret_cast<const uint8_t *>(scene) + 0x170);
@@ -6794,6 +6809,7 @@ void wpGuiSceneUpdateMatrices(WpGuiNode *scene)
 __attribute__((noinline))
 void wpGuiSceneUpdateInvMatrices(WpGuiNode *scene)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(
 		reinterpret_cast<const uint8_t *>(scene) + 0x170);
@@ -7009,6 +7025,7 @@ static inline sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimNanVec4()
 static inline sce::Vectormath::Simd::Aos::Quat wpGuiAnimQuatLog(
 	const sce::Vectormath::Simd::Aos::Quat &q)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	Vector3 v = q.getXYZ();
 	float lenSq = lengthSqr(v);
@@ -7022,6 +7039,7 @@ static inline sce::Vectormath::Simd::Aos::Quat wpGuiAnimQuatLog(
 static inline sce::Vectormath::Simd::Aos::Quat wpGuiAnimQuatExp(
 	const sce::Vectormath::Simd::Aos::Quat &q)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	float theta = length(q);
 	if (theta <= 1.1920928955078125e-7f)
@@ -7061,6 +7079,7 @@ void wpGuiAnimReadNoiseFloat(float *out, const WpGuiAnimChannelDesc *ch, int idx
 __attribute__((noinline))
 void wpGuiAnimReadHalfVec3(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	if (ch->m_interp != 15u)
 		return;
@@ -7090,6 +7109,7 @@ __attribute__((noinline))
 void wpGuiAnimEvalQuatNoiseSample(sce::Vectormath::Simd::Aos::Quat *out,
 				  const float *params, int n)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	float rx = wpGuiAnimNoiseHash(n) * params[2];
 	float ry = wpGuiAnimNoiseHash(n + 0xACF) * params[3];
@@ -7104,6 +7124,7 @@ void wpGuiAnimEvalQuatNoiseSample(sce::Vectormath::Simd::Aos::Quat *out,
 __attribute__((noinline))
 void wpGuiAnimReadQuatNoise(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	const float *params = reinterpret_cast<const float *>(ch->m_keys);
 	uint16_t seed = *reinterpret_cast<const uint16_t *>(ch->m_keys + 2);
@@ -7126,6 +7147,7 @@ void wpGuiAnimReadQuatNoise(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *c
 __attribute__((noinline))
 void wpGuiAnimReadPackedQuat(WpGuiAnimTcbQuatKey *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	const uint8_t *entry = ch->m_keys + idx * 16;
 	const int16_t *packedQuat = reinterpret_cast<const int16_t *>(entry + 4);
@@ -7144,6 +7166,7 @@ void wpGuiAnimReadPackedQuat(WpGuiAnimTcbQuatKey *out, const WpGuiAnimChannelDes
 __attribute__((noinline))
 void wpGuiAnimReadQuatTcb(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiAnimTcbQuatKey cur;
 	wpGuiAnimReadPackedQuat(&cur, ch, idx);
@@ -7182,6 +7205,7 @@ void wpGuiAnimReadQuatTcb(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch,
 __attribute__((noinline))
 void wpGuiAnimReadKeyQuat(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	const float inv32767 = 1.0f / 32767.0f;
 	switch (ch->m_interp) {
@@ -7227,6 +7251,7 @@ __attribute__((noinline))
 void wpGuiAnimEvalNoiseVec3(sce::Vectormath::Simd::Aos::Vector4 *out,
 			    const float *params, int n)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	float vx = wpGuiAnimNoiseHash(n) * params[2];
 	float vy = wpGuiAnimNoiseHash(n + 0xACF) * params[3];
@@ -7238,6 +7263,7 @@ void wpGuiAnimEvalNoiseVec3(sce::Vectormath::Simd::Aos::Vector4 *out,
 __attribute__((noinline))
 void wpGuiAnimReadPackedVec3(WpGuiAnimTcbVecKey *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	const uint8_t *entry = ch->m_keys + idx * 16;
 	const uint16_t *packedVec = reinterpret_cast<const uint16_t *>(entry + 4);
@@ -7256,6 +7282,7 @@ void wpGuiAnimReadPackedVec3(WpGuiAnimTcbVecKey *out, const WpGuiAnimChannelDesc
 __attribute__((noinline))
 void wpGuiAnimReadVec4Tcb(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiAnimTcbVecKey cur;
 	wpGuiAnimReadPackedVec3(&cur, ch, idx);
@@ -7344,6 +7371,7 @@ void wpGuiAnimReadVec4Tcb(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch,
 __attribute__((noinline))
 void wpGuiAnimReadKeyVec4(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int idx)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	const float inv65535 = 1.0f / 65535.0f;
 	const float inv4096 = 1.0f / 4096.0f;
@@ -7454,6 +7482,7 @@ void wpGuiAnimReadKey(WpGuiAnimKeySlot *out, const WpGuiAnimChannelDesc *ch, int
 __attribute__((noinline))
 void wpGuiAnimCalcQuatTangents(WpGuiAnimKeySlot *cur, WpGuiAnimKeySlot *next, float tension)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	Quat qCur = *reinterpret_cast<const Quat *>(cur->m_val);
 	Quat qNext = *reinterpret_cast<const Quat *>(next->m_val);
@@ -7569,6 +7598,7 @@ __attribute__((noinline))
 sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimEvalVec3(
 	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
 		if (time < st->m_nextTime)
@@ -7608,6 +7638,7 @@ __attribute__((noinline))
 sce::Vectormath::Simd::Aos::Quat wpGuiAnimEvalQuat(
 	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
 		if (time < st->m_nextTime)
@@ -7647,6 +7678,7 @@ __attribute__((noinline))
 sce::Vectormath::Simd::Aos::Vector4 wpGuiAnimEvalVec4(
 	WpGuiAnimChannelState *st, const WpGuiAnimChannelDesc *ch, int time)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	while (st->m_nextTime != static_cast<int>(0x80000000u)) {
 		if (time < st->m_nextTime)
@@ -7701,6 +7733,7 @@ __attribute__((noinline))
 void wpGuiAnimBlendPos(int time, WpGuiAnimTrackSlot *slot, const WpGuiAnimChannelDesc *ch,
 		       WpGuiAnimChannelState *st, float invDuration)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	Vector4 target = wpGuiAnimEvalVec4(st, ch, time);
 	const uint8_t *desc = slot->m_desc;
@@ -7720,6 +7753,7 @@ __attribute__((noinline))
 void wpGuiAnimBlendRot(int time, WpGuiAnimTrackSlot *slot, const WpGuiAnimChannelDesc *ch,
 		       WpGuiAnimChannelState *st, float invDuration)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	Quat target = wpGuiAnimEvalQuat(st, ch, time);
 	Quat cur = *reinterpret_cast<const Quat *>(slot->m_transformB);
@@ -7742,6 +7776,7 @@ __attribute__((noinline))
 void wpGuiAnimPlayBlend(WpGuiAnimPlayer *playerPtr, int duration, uint8_t flag,
 			float speed, WpGuiAnimPlayer *prevPtr)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiAnimPlayerState *player = reinterpret_cast<WpGuiAnimPlayerState *>(playerPtr);
 	WpGuiAnimPlayerState *prev = reinterpret_cast<WpGuiAnimPlayerState *>(prevPtr);
@@ -7878,6 +7913,7 @@ void wpGuiAnimPlayBlend(WpGuiAnimPlayer *playerPtr, int duration, uint8_t flag,
 __attribute__((noinline))
 int wpGuiAnimPlayerStep(void *slotPtr, int time, void *ownerPtr)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiAnimTrackSlot *slot = static_cast<WpGuiAnimTrackSlot *>(slotPtr);
 	uint8_t *owner = static_cast<uint8_t *>(ownerPtr);
@@ -8073,6 +8109,7 @@ int wpGuiAnimPlayerStep(void *slotPtr, int time, void *ownerPtr)
 __attribute__((noinline))
 void wpGuiNodeAnimStepItem(WpGuiNode *playerNode, int dt)
 {
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiAnimPlayerState *player = reinterpret_cast<WpGuiAnimPlayerState *>(playerNode);
 	if (player->m_mode == 1)
@@ -12516,7 +12553,7 @@ void wpGuiOverlayHeadEventCb(void *innerPtr, int nodeId, int eventId, const char
 	}
 }
 
-static float g_headRotPresets[6][3];
+static sce::Vectormath::Simd::Aos::Quat g_headRotPresets[6];
 
 /* 0x810705f0 */
 __attribute__((noinline))
@@ -12561,12 +12598,24 @@ WpGuiOverlayInner *wpGuiOverlayInnerInit(void *mem)
 	raw[0xB08] = 0;
 	raw[0xB64] = 0;
 
-	g_headRotPresets[0][0] = 1.5707964f; g_headRotPresets[0][1] = 0.0f;        g_headRotPresets[0][2] = 0.0f;
-	g_headRotPresets[1][0] = 0.0f;       g_headRotPresets[1][1] = 0.0f;        g_headRotPresets[1][2] = 0.0f;
-	g_headRotPresets[2][0] = 0.0f;       g_headRotPresets[2][1] = 0.0f;        g_headRotPresets[2][2] = -1.5707964f;
-	g_headRotPresets[3][0] = 0.0f;       g_headRotPresets[3][1] = 0.0f;        g_headRotPresets[3][2] = 3.1415927f;
-	g_headRotPresets[4][0] = 0.0f;       g_headRotPresets[4][1] = 0.0f;        g_headRotPresets[4][2] = 1.5707964f;
-	g_headRotPresets[5][0] = -1.5707964f; g_headRotPresets[5][1] = 0.0f;       g_headRotPresets[5][2] = 0.0f;
+	g_headRotPresets[0] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(1.5707964f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::kXYZ);
+	g_headRotPresets[1] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(0.0f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::kXYZ);
+	g_headRotPresets[2] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(0.0f, 0.0f, -1.5707964f),
+		sce::Vectormath::Simd::kXYZ);
+	g_headRotPresets[3] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(0.0f, 0.0f, 3.1415927f),
+		sce::Vectormath::Simd::kXYZ);
+	g_headRotPresets[4] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(0.0f, 0.0f, 1.5707964f),
+		sce::Vectormath::Simd::kXYZ);
+	g_headRotPresets[5] = sce::Vectormath::Simd::Aos::Quat::rotation(
+		sce::Vectormath::Simd::Aos::Vector3(-1.5707964f, 0.0f, 0.0f),
+		sce::Vectormath::Simd::kXYZ);
 
 	inner->m_recogState = 4;
 	inner->m_recogAnim.load("Head/Head_ModeChange", &inner->m_panel);
@@ -12690,6 +12739,7 @@ __attribute__((noinline))
 void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 {
 	(void)flag;
+	using namespace sce::Vectormath::Simd;
 	using namespace sce::Vectormath::Simd::Aos;
 	WpGuiOverlayInnerState *inner = static_cast<WpGuiOverlayInnerState *>(innerPtr);
 	uint8_t *raw = static_cast<uint8_t *>(innerPtr);
@@ -12793,20 +12843,28 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 		float prevSpin = *spinAngle;
 		float dx = *reinterpret_cast<float *>(hwRaw + 0x68);
 		float dy = *reinterpret_cast<float *>(hwRaw + 0x6C);
-		Vector3 axis(-dy, 0.0f, dx);
-		float axisLen = length(axis);
-		if (isinf(axisLen) || axisLen == 0.0f) {
+		Vector2 delta(dx, -dy);
+		floatInVec angleVec = ::sce::Vectormath::Simd::atan2f(delta.getX(), delta.getY());
+		float angle = angleVec.getAsFloat();
+		if (isnan(angle)) {
 			*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
 		} else {
-			Vector3 unitAxis = axis / axisLen;
-			float angle = axisLen * 0.003f;
-			*spinAngle += angle;
-			Matrix4 delta = Matrix4::rotation(angle, unitAxis);
-			*headRot = delta * (*headRot);
-			*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
+			floatInVec distVec = length(delta);
+			Matrix4 rotY = Matrix4::rotationY(angleVec);
+			Matrix4 rotX = Matrix4::rotationX(distVec * floatInVec(0.003f));
+			Matrix4 rotNegY = Matrix4::rotationY(-angleVec);
+			Matrix4 deltaRot = (rotY * rotX) * rotNegY;
+			*headRot = deltaRot * (*headRot);
+			*spinAngle += distVec.getAsFloat() * 0.003f;
+			floatInVec stretch = floatInVec(1.0f) + distVec * floatInVec(1.0f / 1500.0f);
+			floatInVec invSq = floatInVec(1.0f) / (stretch * stretch);
+			Matrix4 squash = Matrix4::scale(Vector3(stretch, stretch, invSq));
+			Matrix4 squashWorld = (Matrix4::rotationY(angleVec) * squash) * Matrix4::rotationY(-angleVec);
+			*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) =
+				squashWorld * (*headRot);
 			if (*reinterpret_cast<int *>(hwRaw + 0x08) == 1) {
 				*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl3) + 0x88) =
-					Matrix4::rotationZ(angle);
+					Matrix4::rotationY(angleVec);
 				WpGuiAnimPlayer *fxPlayer = inner->m_extraAnim.m_player;
 				if (fxPlayer != NULL) {
 					int frame = wpGuiAnimFindFrame(inner->m_extraAnim.m_resource->m_data, "Particle_ON");
@@ -12834,9 +12892,8 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 				lastTouch[0] = touchPt[0];
 				lastTouch[1] = touchPt[1];
 			} else {
-				float distX = lastTouch[0] - touchPt[0];
-				float distY = lastTouch[1] - touchPt[1];
-				if (sqrtf(distX * distX + distY * distY) > 200.0f) {
+				Vector2 diffVec(lastTouch[0] - touchPt[0], lastTouch[1] - touchPt[1]);
+				if (length(diffVec) > floatInVec(200.0f)) {
 					g_guiAudioEngine->play("S_drag", &g_guiHeadSoundHandle, 1.0f);
 					lastTouch[0] = touchPt[0];
 					lastTouch[1] = touchPt[1];
@@ -12868,15 +12925,12 @@ void wpGuiOverlayInnerUpdateHead(void *innerPtr, int flag)
 			plane->setTexture(reinterpret_cast<WpGuiMaterialBase *>(th->m_nodeB));
 			inner->m_prevActive = 0;
 		}
+		Quat targetQ = g_headRotPresets[*activeFace];
 		Quat curQ(headRot->getUpper3x3());
-		float rx = g_headRotPresets[*activeFace][0];
-		float ry = g_headRotPresets[*activeFace][1];
-		float rz = g_headRotPresets[*activeFace][2];
-		Quat targetQ = Quat::rotationZ(rz) * Quat::rotationY(ry) * Quat::rotationX(rx);
-		Quat blended = slerp(0.2f, curQ, targetQ);
-		if (fabsf(dot(targetQ, blended)) >= 0.9997f)
+		Quat blended = slerp(floatInVec(0.8f), targetQ, curQ);
+		if (length(targetQ - blended) <= floatInVec(0.0003f))
 			inner->m_resetFlag = 0;
-		*headRot = Matrix4(Matrix3(blended), Vector3(0.0f));
+		*headRot = Matrix4(blended, Vector3(0.0f));
 		*reinterpret_cast<Matrix4 *>(reinterpret_cast<uint8_t *>(headCtrl2) + 0x88) = *headRot;
 		*lastSpinAngle = *spinAngle;
 		*spinAngle = 0.0f;
@@ -12973,11 +13027,52 @@ namespace cv {
 		uint8_t *data;
 		int *refcount;
 		uint8_t *datastart, *dataend;
+		Mat() : flags(0x42FF0000u), rows(0), cols(0), step(0),
+			data(NULL), refcount(NULL), datastart(NULL), dataend(NULL) {}
 		Mat(const Mat &m, const Range &rowRange, const Range &colRange);
 		void create(int rows, int cols, int type);
 		void copyTo(Mat &m) const;
 		Mat reshape(int cn, int rows = 0) const;
 		void convertTo(Mat &m, int rtype, double alpha = 1.0, double beta = 0.0) const;
+		void release()
+		{
+			if (refcount != NULL && (--(*refcount)) == 0)
+				cvFreeDebug(datastart, "d:/sce_prj/psp2/wp/prog/HelloFace_110511//include/opencv/cxmat.hpp", 413);
+			data = datastart = dataend = NULL;
+			refcount = NULL;
+			rows = cols = 0;
+			step = 0;
+		}
+	};
+	template <typename T> struct Mat_ : public Mat {
+		Mat_() : Mat() {}
+		Mat_ &operator=(const Mat &m)
+		{
+			if ((m.flags & 0x1FFu) == 13u) {
+				if (this != &m) {
+					if (m.refcount != NULL)
+						++(*m.refcount);
+					release();
+					flags = m.flags;
+					rows = m.rows;
+					cols = m.cols;
+					step = m.step;
+					data = m.data;
+					datastart = m.datastart;
+					dataend = m.dataend;
+					refcount = m.refcount;
+				}
+				return *this;
+			}
+			if ((m.flags & 7u) == 5u) {
+				Mat tmp = m.reshape(2, 0);
+				Mat_ &res = (*this = tmp);
+				tmp.release();
+				return res;
+			}
+			m.convertTo(*this, 13, 1.0, 0.0);
+			return *this;
+		}
 	};
 	void drawContours(Mat &image,
 			  const std::vector<std::vector<Point_<int> > > &contours,
@@ -14200,13 +14295,12 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 	cv::flann::KMeansIndexParams searchKmParams(8, 11, 2, 0.2f);
 	cv::flann::Index flannIndex(*reinterpret_cast<const cv::Mat *>(&centers), searchKmParams);
 
-	std::vector<uint8_t> centerRgb;
-	centerRgb.resize(static_cast<size_t>(numClusters) * 3u);
+	std::vector<cv::Vec<uint8_t, 3> > centerRgb(static_cast<size_t>(numClusters));
 	for (int i = 0; i < numClusters; ++i) {
 		const float *centerRow = reinterpret_cast<const float *>(centers.m_data + centers.m_step * i);
-		centerRgb[static_cast<size_t>(i) * 3u + 0u] = wpHelloFaceClampU8(centerRow[0] * 255.0f);
-		centerRgb[static_cast<size_t>(i) * 3u + 1u] = wpHelloFaceClampU8(centerRow[1] * 255.0f);
-		centerRgb[static_cast<size_t>(i) * 3u + 2u] = wpHelloFaceClampU8(centerRow[2] * 255.0f);
+		centerRgb[static_cast<size_t>(i)].val[0] = wpHelloFaceClampU8(centerRow[0] * 255.0f);
+		centerRgb[static_cast<size_t>(i)].val[1] = wpHelloFaceClampU8(centerRow[1] * 255.0f);
+		centerRgb[static_cast<size_t>(i)].val[2] = wpHelloFaceClampU8(centerRow[2] * 255.0f);
 	}
 
 	WpGuiCvMatFull *lutMat = reinterpret_cast<WpGuiCvMatFull *>(g_helloFaceLut);
@@ -14230,14 +14324,11 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 			     1, searchParams);
 
 	std::vector<int> lutLabel(4096);
-	std::vector<uint8_t> lutColor;
-	lutColor.resize(4096u * 3u);
+	std::vector<cv::Vec<uint8_t, 3> > lutColor(4096u);
 	for (int idx = 0; idx < 4096; ++idx) {
 		int lbl = *reinterpret_cast<const int *>(nnIndices.m_data + nnIndices.m_step * idx);
 		lutLabel[static_cast<size_t>(idx)] = lbl;
-		lutColor[static_cast<size_t>(idx) * 3u + 0u] = centerRgb[static_cast<size_t>(lbl) * 3u + 0u];
-		lutColor[static_cast<size_t>(idx) * 3u + 1u] = centerRgb[static_cast<size_t>(lbl) * 3u + 1u];
-		lutColor[static_cast<size_t>(idx) * 3u + 2u] = centerRgb[static_cast<size_t>(lbl) * 3u + 2u];
+		lutColor[static_cast<size_t>(idx)] = centerRgb[static_cast<size_t>(lbl)];
 	}
 
 	WpGuiCvMatFull quantizedRgb;
@@ -14260,9 +14351,9 @@ void wpHelloFaceExtractBlobs(WpHelloFaceDetector *detector, int initClusters,
 				static_cast<unsigned int>(srcRow[2] >> 4) |
 				(static_cast<unsigned int>(srcRow[0] >> 4) << 8) |
 				static_cast<unsigned int>(srcRow[1] & 0xF0u);
-			dstRgbRow[0] = lutColor[bucket * 3u + 0u];
-			dstRgbRow[1] = lutColor[bucket * 3u + 1u];
-			dstRgbRow[2] = lutColor[bucket * 3u + 2u];
+			dstRgbRow[0] = lutColor[bucket].val[0];
+			dstRgbRow[1] = lutColor[bucket].val[1];
+			dstRgbRow[2] = lutColor[bucket].val[2];
 			dstLblRow[x] = lutLabel[bucket];
 			srcRow += 3;
 			dstRgbRow += 3;
@@ -14643,8 +14734,16 @@ float wpHelloFaceScoreMouth(const WpHelloFacePart *part, const float axis[2])
 	cv::Range allCols = { static_cast<int>(0x80000000u), 0x7FFFFFFF };
 	cv::Range leftRange = { 0, leftCount };
 	cv::Range rightRange = { 0, rightCount };
-	cv::Mat leftSlice(*reinterpret_cast<const cv::Mat *>(&leftPts), leftRange, allCols);
-	cv::Mat rightSlice(*reinterpret_cast<const cv::Mat *>(&rightPts), rightRange, allCols);
+	cv::Mat_<cv::Point_<float> > leftSlice;
+	cv::Mat_<cv::Point_<float> > rightSlice;
+	{
+		cv::Mat tmpLeft(*reinterpret_cast<const cv::Mat *>(&leftPts), leftRange, allCols);
+		leftSlice = tmpLeft;
+		tmpLeft.release();
+		cv::Mat tmpRight(*reinterpret_cast<const cv::Mat *>(&rightPts), rightRange, allCols);
+		rightSlice = tmpRight;
+		tmpRight.release();
+	}
 
 	WpGuiCvMatFull leftMask;
 	WpGuiCvMatFull rightMask;

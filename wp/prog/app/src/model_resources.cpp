@@ -217,7 +217,11 @@ WpModelResources::~WpModelResources()
 	}
 }
 
-extern void wpDispatchPosePart(WpPosePart *part, WpPosePartDrawContext *ctx);
+static void wpDispatchPosePartThunk(WpPosePart *part, WpPosePartDrawContext *ctx)
+{
+	static void (WpPosePart::* const kDispatch)(WpPosePartDrawContext *) = &WpPosePart::dispatchPose;
+	(part->*kDispatch)(ctx);
+}
 
 __attribute__((noinline)) WpPartProgram *WpModelGroupBinding::program(unsigned part, unsigned variant)
 {
@@ -248,7 +252,7 @@ __attribute__((noinline)) int WpPosePart::initialize(WpModelPart *part, WpPartPr
 	m_state[1] = m_state[0] = 0;
 	m_flags = 0;
 	m_index = -1;
-	m_dispatch = wpDispatchPosePart;
+	m_dispatch = wpDispatchPosePartThunk;
 	return m_category = wpPartCategory(program);
 }
 
@@ -1590,8 +1594,9 @@ static const wchar_t kMissingLightMsg[] =
 	L"\u30e9\u30a4\u30c6\u30a3\u30f3\u30b0\u304c\u5fc5\u8981\u306a\u30de\u30c6\u30ea\u30a2\u30eb"
 	L"\u306b\u5bfe\u3057\u3066\u30e9\u30a4\u30c8\u304c\u8a2d\u5b9a\u3055\u308c\u3066\u3044\u306a\u3044.\n";
 
-void wpDispatchPosePart(WpPosePart *part, WpPosePartDrawContext *ctx)
+void WpPosePart::dispatchPose(WpPosePartDrawContext *ctx)
 {
+	WpPosePart *part = this;
 	WpLightDesc *light = part->m_pose->m_renderData;
 	if (light != NULL) {
 		light->emit(ctx->m_cmdBuffer);

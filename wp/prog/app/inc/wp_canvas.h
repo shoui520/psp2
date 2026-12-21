@@ -36,7 +36,20 @@ struct WpCanvasRect {
 	int16_t m_y;
 };
 
-class WpCanvas {
+class WpCanvasBase {
+public:
+	virtual ~WpCanvasBase() {}
+	virtual void setSize(int16_t width, int16_t height) = 0;
+	virtual WpCanvasRect *getRect() = 0;
+	virtual void setText(const wchar_t *text) = 0;
+	virtual int isReady() = 0;
+	virtual void setVisible(unsigned char visible) = 0;
+	virtual void attach(void *panel, const char *name) = 0;
+	virtual void update() = 0;
+	virtual void onReset() = 0;
+};
+
+class WpCanvas : public WpCanvasBase {
 public:
 	WpCanvas();
 	virtual ~WpCanvas();

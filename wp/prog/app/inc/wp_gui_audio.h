@@ -43,7 +43,7 @@ struct WpGuiSoundEngine {
 	virtual int unloadBankByName(const char *path) = 0;
 	virtual int unloadBankById(int id) = 0;
 	virtual int unloadAllBanks() = 0;
-	virtual int loadBankFromStream(const char *name, void *stream) = 0;
+	virtual int loadBankFromStream(const char *name, void *stream) { return 0; }
 	virtual int setMasterVolume(float volume) = 0;
 	virtual int play(const char *name, void *handle, float volume) = 0;
 	virtual int playInBank(const char *bankName, const char *toneName, void *pos, float volume) = 0;

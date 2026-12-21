@@ -85,7 +85,7 @@ public:
 	virtual void render() = 0;
 	virtual void drawTimer(GxmCmdBuffer *cmd) = 0;
 	virtual int update() = 0;
-	virtual void updateTimer() = 0;
+	virtual void updateTimer() {}
 };
 
 /* vtable 0x81223d3c (0x20 bytes) */

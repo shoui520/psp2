@@ -301,6 +301,7 @@ struct WpPosePart {
 	unsigned m_flags;
 
 	int initialize(WpModelPart *, WpPartProgram *, WpPoseGroup *, WpModelPose *);
+	void dispatchPose(WpPosePartDrawContext *ctx);
 };
 
 struct WpModelPose {

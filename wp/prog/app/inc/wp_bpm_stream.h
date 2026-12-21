@@ -10,7 +10,7 @@ public:
 	WpBpmStream();
 	virtual void *getOffsetPtr(int offset, int size);
 	virtual ~WpBpmStream();
-	virtual int close() { return 0; }
+	virtual int isCustom() { return 0; }
 
 	int load(const void *data);
 
