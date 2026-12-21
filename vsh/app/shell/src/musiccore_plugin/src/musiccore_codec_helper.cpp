@@ -13,9 +13,6 @@
 #include <file/localfile.h>
 #include <thread/thread.h>
 
-extern void *musicCoreAllocWithHeap(size_t size, paf::memory::HeapAllocator *heap)
-	__asm__("_ZnwjPN3paf6memory13HeapAllocatorE");
-
 extern MusicCoreParserBase *musicCoreCreateWavParser(void *factory, const char *path);
 extern MusicCoreParserBase *musicCoreCreateMp4Parser(void *factory, const char *path, int mode);
 extern MusicCoreParserBase *musicCoreCreateMp3Parser(void *factory, const char *path, int mode);
@@ -105,33 +102,29 @@ int MusicCoreCodecHelper::OpenCodec(int codecId, void *paramA, void *paramB)
 	MusicCoreCodecBase *codec = NULL;
 	switch (codecId) {
 	case 0: {
-		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
-		if (mem != NULL)
-			codec = new (mem) MusicCoreCodecWav("SceShellMusicCoreCodecWav", "SceShellMusicCoreCodecWav");
+		codec = new (musicCoreGetAllocator())
+			MusicCoreCodecWav("SceShellMusicCoreCodecWav", "SceShellMusicCoreCodecWav");
 		m_codec = codec;
 		m_codecId = 0;
 		break;
 	}
 	case 1: {
-		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
-		if (mem != NULL)
-			codec = new (mem) MusicCoreCodecMp3("SceShellMusicCoreCodecMp3", "SceShellMusicCoreCodecMp3");
+		codec = new (musicCoreGetAllocator())
+			MusicCoreCodecMp3("SceShellMusicCoreCodecMp3", "SceShellMusicCoreCodecMp3");
 		m_codec = codec;
 		m_codecId = 1;
 		break;
 	}
 	case 4: {
-		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
-		if (mem != NULL)
-			codec = new (mem) MusicCoreCodecMp4("SceShellMusicCoreCodecMp4", "SceShellMusicCoreCodecMp4");
+		codec = new (musicCoreGetAllocator())
+			MusicCoreCodecMp4("SceShellMusicCoreCodecMp4", "SceShellMusicCoreCodecMp4");
 		m_codec = codec;
 		m_codecId = 4;
 		break;
 	}
 	case 6: {
-		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
-		if (mem != NULL)
-			codec = new (mem) MusicCoreCodecAt9("SceShellMusicCoreCodecAt9", "SceShellMusicCoreCodecAt9");
+		codec = new (musicCoreGetAllocator())
+			MusicCoreCodecAt9("SceShellMusicCoreCodecAt9", "SceShellMusicCoreCodecAt9");
 		m_codec = codec;
 		m_codecId = 6;
 		break;
