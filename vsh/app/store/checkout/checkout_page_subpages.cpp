@@ -17,6 +17,8 @@
 #include "checkout_manager.h"
 #include "checkout_util.h"
 
+PAF_VECTOR_INLINE_DTOR(SceUInt32)
+
 /* -------------------------------------------------------------------------- */
 /* Error message lookup table (0x810A38F8, 64 entries)                        */
 /* -------------------------------------------------------------------------- */

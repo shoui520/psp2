@@ -20,6 +20,7 @@
 #include <graphics/surface/surface_pool.h>
 #include <image/image.h>
 #include <job/job.h>
+#include <np/np_error.h>
 #include <math/using_vectormath/matrix.h>
 #include <math/using_vectormath/v2.h>
 #include <math/using_vectormath/v4.h>
@@ -46,33 +47,38 @@
 #define SIGNIN_EXT_ERROR_BUSY			(-2136014815)	/* 0x80AF0021 */
 #define SIGNIN_EXT_ERROR_NOMEM			(-2136014814)	/* 0x80AF0022 */
 #define SIGNIN_EXT_ERROR_INVALID_ARG		(-2136014705)	/* 0x80AF008F */
-#define SIGNIN_EXT_ERROR_HTTP_STATUS		(-2135994284)	/* 0x80AF5054 */
+#define SIGNIN_EXT_ERROR_HTTP_STATUS		(-2130706425)	/* 0x81000007 */
 
 #define SIGNIN_EXT_ERROR_COMMERCE_BAD_REQUEST	(-2141909226)	/* 0x80550F16 */
 #define SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND	(-2141909101)	/* 0x80550F93 */
-#define SIGNIN_EXT_ERROR_COMMERCE_PW_WEAK	(-2141908987)	/* 0x80551005 */
+#define SIGNIN_EXT_ERROR_COMMERCE_INVALID_SIGNIN	(-2141908972)	/* 0x80551014 */
+#define SIGNIN_EXT_ERROR_COMMERCE_REJECTED_INFORMATION (-2141908926) /* 0x80551042 */
+
 #define SIGNIN_EXT_ERROR_COMMERCE_PW_EXPIRED	(-2141908913)	/* 0x8055104F */
 #define SIGNIN_EXT_ERROR_COMMERCE_SESSION_EXPIRED (-2141908909)	/* 0x80551053 */
 #define SIGNIN_EXT_ERROR_COMMERCE_RESET_SENT	(-2141908906)	/* 0x80551056 */
 #define SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH	(-2141908892)	/* 0x80551064 */
+#define SIGNIN_EXT_ERROR_NP_NOT_REGISTERED	(-2141911674)	/* 0x80550586 */
 
 #define SIGNIN_EXT_ERROR_PW_INVALID_CHAR	(-2130706431)	/* 0x81000001 */
 #define SIGNIN_EXT_ERROR_PW_POLICY		(-2130706430)	/* 0x81000002 */
 #define SIGNIN_EXT_ERROR_PW_MISMATCH		(-2130706429)	/* 0x81000003 */
-#define SIGNIN_EXT_ERROR_PW_SAME_AS_OLD		(-2130706428)	/* 0x81000004 */
-#define SIGNIN_EXT_ERROR_ACCOUNT_NOT_FOUND	(-2130706426)	/* 0x81000006 */
+#define SIGNIN_EXT_ERROR_PW_CONTAINS_SIGNIN_ID	(-2130706428)	/* 0x81000004 */
+#define SIGNIN_EXT_ERROR_PW_SAME_AS_OLD		(-2130706427)	/* 0x81000005 */
+#define SIGNIN_EXT_ERROR_INVALID_CHARACTER	(-2130706426)	/* 0x81000006 */
+#define SIGNIN_EXT_ERROR_ACCOUNT_NOT_FOUND	(-2130706424)	/* 0x81000008 */
 
 /* Two-character lowercase ASCII country code packed in little-endian uint32_t */
-#define COUNTRY_CODE(c0, c1)			((uint32_t)(uint8_t)(c0) | ((uint32_t)(uint8_t)(c1) << 8))
+#define COUNTRY_CODE(firstChar, secondChar)			((uint32_t)(uint8_t)(firstChar) | ((uint32_t)(uint8_t)(secondChar) << 8))
 
 /* ---- Resource ID hashes (signin_ext_plugin.rco) ---- */
 
 #define RCO_PAGE_RESET_PW_DONE			0x91AFCC75U
-#define RCO_PAGE_EULA				0xC92199E8U
-#define RCO_PAGE_COMPLETE_NOTICE		0x0B081F1AU
-#define RCO_PAGE_SESSION_EXPIRED		0x91AE1CE5U
-#define RCO_PAGE_CHANGE_PW			0xC9DBCC76U
-#define RCO_PAGE_VERIFY_DOB			0x8B6478E9U
+#define RCO_PAGE_TOSUA				0x331D6F20U
+#define RCO_PAGE_COMPLETE			0x6CD7E7B8U
+#define RCO_PAGE_RESET_EMAIL			0x91ADCEF5U
+#define RCO_PAGE_CHANGE_PW			0xC9DB3116U
+#define RCO_PAGE_VERIFY_DOB			0x8B63FD09U
 #define RCO_PAGE_BUSY_CANCELABLE		0x2E6BF45EU
 #define RCO_PAGE_BUSY				0xE6DE2C60U
 #define RCO_PAGE_POPUP_INFO			0xB25B02A7U
@@ -201,7 +207,6 @@ int32_t SceNpCommerce2_2DC2A0F9(uint32_t reqId);
 int32_t SceNpCommerce2_7E3C9196(uint32_t reqId, void *buf, SceSize bufSize, SceSize *recvSize);
 
 int32_t SceNpManager_455E05C1(uint64_t accountId, const char *id, const char *pw);
-int32_t ScePafWidget_42C5A4D4(paf::ui::Widget *widget, int32_t a1, int32_t a2);
 }
 
 /* ---- Generic callback & event listener templates ---- */
@@ -216,28 +221,28 @@ template <typename A1>
 class Callback1 {
 public:
 	virtual ~Callback1() {}
-	virtual void Invoke(A1 a1) = 0;
+	virtual void Invoke(A1 firstValue) = 0;
 };
 
 template <typename A1, typename A2>
 class Callback2 {
 public:
 	virtual ~Callback2() {}
-	virtual void Invoke(A1 a1, A2 a2) = 0;
+	virtual void Invoke(A1 firstValue, A2 secondValue) = 0;
 };
 
 template <typename A1, typename A2, typename A3>
 class Callback3 {
 public:
 	virtual ~Callback3() {}
-	virtual void Invoke(A1 a1, A2 a2, A3 a3) = 0;
+	virtual void Invoke(A1 firstValue, A2 secondValue, A3 thirdValue) = 0;
 };
 
 template <typename R, typename A1, typename A2, typename A3>
 class FuncCallback3 {
 public:
 	virtual ~FuncCallback3() {}
-	virtual R Invoke(A1 a1, A2 a2, A3 a3) = 0;
+	virtual R Invoke(A1 firstValue, A2 secondValue, A3 thirdValue) = 0;
 };
 
 template <typename Obj, typename Arg = void *>
@@ -263,28 +268,6 @@ public:
 	Arg m_arg;
 };
 
-template <typename Obj, typename A1>
-class VirtualMemberCallback1 : public Callback1<A1> {
-public:
-	typedef void (Obj::*Method)(A1);
-
-	VirtualMemberCallback1(Obj *obj, Method method)
-		: m_obj(obj), m_method(method)
-	{
-	}
-
-	virtual ~VirtualMemberCallback1() {}
-
-	virtual void Invoke(A1 a1)
-	{
-		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1);
-	}
-
-	Obj *m_obj;
-	Method m_method;
-};
-
 template <typename Obj, typename A1, typename Arg = void *>
 class MemberCallback1 : public Callback1<A1> {
 public:
@@ -297,15 +280,70 @@ public:
 
 	virtual ~MemberCallback1() {}
 
-	virtual void Invoke(A1 a1)
+	virtual void Invoke(A1 firstValue)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1, m_arg);
+			(m_obj->*m_method)(firstValue, m_arg);
 	}
 
 	Obj *m_obj;
 	Method m_method;
 	Arg m_arg;
+};
+
+/* A scene gives each helper it hands a result callback to its own callback class: Sony's
+   vtables for a scene's popup, footer, list-row and rich-text callbacks differ, sharing the
+   one MemberCallback1 Invoke (class names ours) */
+template <typename Obj>
+class PopupResultCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	PopupResultCallback(Obj *obj, Method method, void *arg = NULL)
+		: MemberCallback1<Obj, int32_t>(obj, method, arg)
+	{
+	}
+
+	virtual ~PopupResultCallback() {}
+};
+
+template <typename Obj>
+class FooterButtonCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	FooterButtonCallback(Obj *obj, Method method, void *arg = NULL)
+		: MemberCallback1<Obj, int32_t>(obj, method, arg)
+	{
+	}
+
+	virtual ~FooterButtonCallback() {}
+};
+
+template <typename Obj>
+class RowSelectCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	RowSelectCallback(Obj *obj, Method method, void *arg = NULL)
+		: MemberCallback1<Obj, int32_t>(obj, method, arg)
+	{
+	}
+
+	virtual ~RowSelectCallback() {}
+};
+
+template <typename Obj>
+class RichTextStatusCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	RichTextStatusCallback(Obj *obj, Method method, void *arg = NULL)
+		: MemberCallback1<Obj, int32_t>(obj, method, arg)
+	{
+	}
+
+	virtual ~RichTextStatusCallback() {}
 };
 
 template <typename Obj, typename A1, typename A2, typename Arg = void *>
@@ -320,10 +358,10 @@ public:
 
 	virtual ~MemberCallback2() {}
 
-	virtual void Invoke(A1 a1, A2 a2)
+	virtual void Invoke(A1 firstValue, A2 secondValue)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1, a2, m_arg);
+			(m_obj->*m_method)(firstValue, secondValue, m_arg);
 	}
 
 	Obj *m_obj;
@@ -343,10 +381,10 @@ public:
 
 	virtual ~MemberCallback3() {}
 
-	virtual void Invoke(A1 a1, A2 a2, A3 a3)
+	virtual void Invoke(A1 firstValue, A2 secondValue, A3 thirdValue)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(a1, a2, a3, m_arg);
+			(m_obj->*m_method)(firstValue, secondValue, thirdValue, m_arg);
 	}
 
 	Obj *m_obj;
@@ -366,10 +404,10 @@ public:
 
 	virtual ~MemberFuncCallback3() {}
 
-	virtual R Invoke(A1 a1, A2 a2, A3 a3)
+	virtual R Invoke(A1 firstValue, A2 secondValue, A3 thirdValue)
 	{
 		if (m_obj != NULL && m_method != NULL)
-			return (m_obj->*m_method)(a1, a2, a3, m_arg);
+			return (m_obj->*m_method)(firstValue, secondValue, thirdValue, m_arg);
 		return R();
 	}
 
@@ -464,7 +502,6 @@ public:
 	void Start(Callback1<int32_t> *callback);
 	void Abort(void);
 	void CleanupModels(void);
-	void Finish(void);
 	void OnStateFinished(int32_t result, void *userData);
 
 	int32_t m_mode;
@@ -484,7 +521,7 @@ struct ListEdgeProgramPair;
 
 class ListEdgeShader : public paf::graph::Shader {
 public:
-	ListEdgeShader();
+	ListEdgeShader() : m_program(NULL), m_coefficient(1.0f, 0.0f) {}
 	virtual ~ListEdgeShader();
 	virtual int32_t Draw(paf::graph::PlaneObjDrawParams &params);
 
@@ -560,7 +597,7 @@ public:
 	static const char m_param_name[];
 
 	StyleListEdge();
-	virtual ~StyleListEdge();
+	virtual ~StyleListEdge() {}
 
 	virtual const char *GetParamName() const;
 	virtual int32_t Create(int32_t mode);
@@ -598,7 +635,7 @@ public:
 	static const char m_param_name[];
 
 	StylePlaneShadow();
-	virtual ~StylePlaneShadow();
+	virtual ~StylePlaneShadow() {}
 
 	virtual const char *GetParamName() const;
 	virtual int32_t SetEach(paf::ui::Widget *widget);
@@ -625,7 +662,7 @@ paf::job::JobQueue *SigninExtGetJobQueue(void);
 class PowerTickGuard {
 public:
 	PowerTickGuard();
-	~PowerTickGuard();
+	virtual ~PowerTickGuard();
 
 	void Enable(void);
 	static void OnTick(void *userData);
@@ -635,11 +672,12 @@ public:
 
 class TaskBase {
 public:
-	explicit TaskBase(Callback1<int32_t> *callback);
+	explicit TaskBase(Callback1<int32_t> *callback) : m_callback(callback) {}
 	virtual ~TaskBase();
 
 	virtual void Start(void) = 0;
-	virtual void Cancel(void) = 0;
+	/* Stops the task (JobTask: cancels its job). Our name. */
+	virtual void Abort(void) = 0;
 	virtual void Complete(int32_t result);
 	virtual void OnComplete(int32_t result);
 
@@ -652,22 +690,28 @@ public:
 	virtual ~JobTask();
 
 	virtual void Start(void);
-	virtual void Cancel(void);
+	virtual void Abort(void);
 	virtual void Complete(int32_t result);
-	virtual int32_t Run(void) = 0;
 	virtual void Finish(int32_t result);
 
 	paf::job::JobQueue *m_queue;
 };
 
-class RegDateFormatTask : public JobTask {
+/* A job on the "SceSigninExtReg" queue item (our name). */
+class RegTask : public JobTask {
 public:
-	explicit RegDateFormatTask(Callback1<int32_t> *callback);
-	virtual ~RegDateFormatTask();
+	explicit RegTask(Callback1<int32_t> *callback);
+	virtual ~RegTask();
+};
+
+class RegDateFormatTask : public RegTask {
+public:
+	explicit RegDateFormatTask(Callback1<int32_t> *callback) : RegTask(callback) {}
+	virtual ~RegDateFormatTask() {}
 	virtual int32_t Run(void);
 };
 
-void SigninExtPlayCommonSE(uint32_t index);
+void SigninExtPlayCommonSE(int32_t index, float volume = 1.0f);
 bool SigninExtTaskIsRunning(void);
 void SigninExtTaskCancel(void);
 void SigninExtTaskStart(TaskBase *task);
@@ -680,7 +724,7 @@ void SigninExtHttpTerm(void);
 class HttpConnection {
 public:
 	HttpConnection(int32_t templateId, const paf::Url &url);
-	~HttpConnection();
+	virtual ~HttpConnection();
 
 	paf::string m_baseUrl;
 	int32_t m_connId;
@@ -690,7 +734,7 @@ public:
 class HttpRequestJob : public paf::job::JobItem {
 public:
 	HttpRequestJob(HttpClient *client, const char *url, int32_t responseMode,
-		       Callback2<HttpRequestJob *, int32_t> *callback);
+		       Callback2<HttpRequestJob *, int32_t> *callback, const char *jobName = NULL);
 	virtual ~HttpRequestJob();
 
 	virtual int32_t Run(void);
@@ -795,7 +839,7 @@ public:
 class SigninExtImageManager {
 public:
 	explicit SigninExtImageManager(paf::graph::SurfacePool *pool);
-	~SigninExtImageManager();
+	virtual ~SigninExtImageManager();
 
 	void NotifyEntry(ImageCacheEntry *entry, int32_t result);
 	void RequestImage(const char *url, ImageLoadCallback *callback,
@@ -851,10 +895,10 @@ public:
 
 	virtual int32_t Run(void);
 	virtual void Finish(int32_t result);
-	virtual void Cancel(void);
 	virtual int32_t CreateReq(void) = 0;
 	virtual int32_t SendReq(void) = 0;
 	virtual int32_t RecvResp(void) = 0;
+	virtual void Cancel(void);
 
 	uint32_t m_reqId;
 	SceSize m_recvSize;
@@ -862,7 +906,7 @@ public:
 
 class Commerce2GetCountryListTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2GetCountryListTask(Callback1<int32_t> *callback);
+	explicit Commerce2GetCountryListTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2GetCountryListTask() {}
 	virtual int32_t CreateReq(void);
 	virtual int32_t SendReq(void);
@@ -872,7 +916,7 @@ public:
 
 class Commerce2EulaLoginTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2EulaLoginTask(Callback1<int32_t> *callback);
+	explicit Commerce2EulaLoginTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2EulaLoginTask() {}
 	virtual int32_t Run(void);
 	virtual int32_t CreateReq(void);
@@ -883,7 +927,7 @@ public:
 
 class Commerce2AcceptEulaTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2AcceptEulaTask(Callback1<int32_t> *callback);
+	explicit Commerce2AcceptEulaTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2AcceptEulaTask() {}
 	virtual int32_t CreateReq(void);
 	virtual int32_t SendReq(void);
@@ -892,7 +936,7 @@ public:
 
 class Commerce2VerifyDobTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2VerifyDobTask(Callback1<int32_t> *callback);
+	explicit Commerce2VerifyDobTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2VerifyDobTask() {}
 	virtual int32_t Run(void);
 	virtual int32_t CreateReq(void);
@@ -903,7 +947,7 @@ public:
 
 class Commerce2SendResetMailTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2SendResetMailTask(Callback1<int32_t> *callback);
+	explicit Commerce2SendResetMailTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2SendResetMailTask() {}
 	virtual int32_t CreateReq(void);
 	virtual int32_t SendReq(void);
@@ -913,7 +957,7 @@ public:
 
 class Commerce2PasswordLoginTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2PasswordLoginTask(Callback1<int32_t> *callback);
+	explicit Commerce2PasswordLoginTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2PasswordLoginTask() {}
 	virtual int32_t Run(void);
 	virtual int32_t CreateReq(void);
@@ -924,7 +968,7 @@ public:
 
 class Commerce2ChangePasswordTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2ChangePasswordTask(Callback1<int32_t> *callback);
+	explicit Commerce2ChangePasswordTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2ChangePasswordTask() {}
 	virtual int32_t CreateReq(void);
 	virtual int32_t SendReq(void);
@@ -934,7 +978,7 @@ public:
 
 class Commerce2ResetPasswordTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2ResetPasswordTask(Callback1<int32_t> *callback);
+	explicit Commerce2ResetPasswordTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2ResetPasswordTask() {}
 	virtual int32_t CreateReq(void);
 	virtual int32_t SendReq(void);
@@ -944,7 +988,7 @@ public:
 
 class Commerce2LogoutTask : public Commerce2RequestTask {
 public:
-	explicit Commerce2LogoutTask(Callback1<int32_t> *callback);
+	explicit Commerce2LogoutTask(Callback1<int32_t> *callback) : Commerce2RequestTask(callback) {}
 	virtual ~Commerce2LogoutTask() {}
 	virtual int32_t Run(void);
 	virtual int32_t CreateReq(void);
@@ -955,6 +999,9 @@ public:
 
 /* ---- Models (signin_ext_model.cpp & signin_ext_eula.cpp) ---- */
 
+class SignInCredentials;
+
+/* Type of the never-assigned model slots SigninExtClearAllModels() deletes (our name). */
 class ModelBase {
 public:
 	virtual ~ModelBase() {}
@@ -965,10 +1012,10 @@ public:
 	TextInputField(int32_t maxLen, int32_t fieldType);
 	virtual ~TextInputField();
 
+	virtual void SetWide(const wchar_t *src);
+
 	void ToUtf8(paf::string *out) const;
-	void SetWide(const wchar_t *src);
 	void SetUtf8(const char *src);
-	void Clear(void);
 	bool Equals(const TextInputField &other) const;
 
 	wchar_t *m_buf;
@@ -997,13 +1044,11 @@ public:
 
 	virtual int32_t GetCount(void) = 0;
 	virtual const wchar_t *GetLabel(int32_t index) = 0;
-
-	void SetSelectedIndex(int32_t index)
+	virtual void SetSelectedIndex(int32_t index)
 	{
-		if (index >= 0 && index < GetCount())
-			m_selectedIndex = index;
-		else
-			m_selectedIndex = -1;
+		if (index < 0 || index >= GetCount())
+			index = -1;
+		m_selectedIndex = index;
 	}
 
 	int32_t m_selectedIndex;
@@ -1023,7 +1068,7 @@ public:
 
 class LanguageModel : public SelectListModel {
 public:
-	LanguageModel();
+	LanguageModel() : m_countryEntry(SigninExtCountryTableGet(-1)) { m_selectedIndex = -1; }
 	virtual ~LanguageModel() {}
 
 	virtual int32_t GetCount(void);
@@ -1037,10 +1082,10 @@ public:
 	const CountryEntry *m_countryEntry;
 };
 
-class AccountInfoModel : public ModelBase {
+class AccountInfoModel {
 public:
-	AccountInfoModel();
-	virtual ~AccountInfoModel();
+	AccountInfoModel() : m_eulaDocCount(0), m_eulaDocIndex(0) {}
+	virtual ~AccountInfoModel() {}
 
 	int32_t LoadFromCommerceAccount(const SceNpCommerce2AccountInfo *info);
 	void SetEulaDocCount(int32_t count);
@@ -1055,9 +1100,25 @@ public:
 class SpinFieldModel {
 public:
 	virtual ~SpinFieldModel() {}
+	virtual void SetRange(int32_t min, int32_t max)
+	{
+		m_min = min;
+		m_max = max;
+		if (m_value >= 0) {
+			if (m_value < min)
+				m_value = min;
+			else if (m_value > max)
+				m_value = max;
+		}
+	}
 	virtual int32_t GetMin(void) { return m_min; }
 	virtual int32_t GetMax(void) { return m_max; }
-	virtual void SetValue(int32_t value);
+	virtual void SetValue(int32_t value)
+	{
+		if (value < m_min || value > m_max)
+			value = -1;
+		m_value = value;
+	}
 	virtual int32_t GetValue(void) { return m_value; }
 	virtual const wchar_t *FormatValue(int32_t value) = 0;
 
@@ -1075,21 +1136,24 @@ public:
 
 class MonthField : public SpinFieldModel {
 public:
-	MonthField();
+	explicit MonthField(int32_t value);
 	virtual ~MonthField() {}
 	virtual const wchar_t *FormatValue(int32_t value);
 };
 
 class DayField : public SpinFieldModel {
 public:
-	DayField();
+	explicit DayField(int32_t value);
 	virtual ~DayField() {}
 	virtual const wchar_t *FormatValue(int32_t value);
 };
 
 class BirthDateModel {
 public:
-	BirthDateModel();
+	BirthDateModel()
+		: m_dateFormat(0), m_year(0, 0, 0), m_month(0), m_day(0), m_status(2), m_errorCode(0)
+	{
+	}
 	virtual ~BirthDateModel() {}
 
 	int32_t Validate(void);
@@ -1113,8 +1177,9 @@ public:
 	PasswordField();
 	virtual ~PasswordField() {}
 
+	virtual void SetWide(const wchar_t *src);
+
 	void Validate(void);
-	void Clear(void);
 	void MarkConflict(uint32_t conflictBit);
 	void SetServerResult(int32_t err);
 
@@ -1128,23 +1193,22 @@ public:
 	ConfirmPasswordField();
 	virtual ~ConfirmPasswordField() {}
 
-	void Clear(void);
+	virtual void SetWide(const wchar_t *src);
+
 	int32_t CheckMatch(const PasswordField &pw);
 
 	int32_t m_status;
 	int32_t m_errorCode;
 };
 
-class PasswordChangeModel : public ModelBase {
+class PasswordChangeModel {
 public:
 	PasswordChangeModel();
-	virtual ~PasswordChangeModel();
+	virtual ~PasswordChangeModel() {}
 
-	void Reset(bool clearCredentials);
+	void Reset(const SignInCredentials *credentials);
 	int32_t LoadFromCommerceAccount(const SceNpCommerce2AccountInfo *info);
-	void ClearNewPassword(void);
-	void ClearConfirmPassword(void);
-	int32_t SetNewPassword(const wchar_t *pw);
+	void SetNewPassword(const wchar_t *pw);
 	int32_t SetConfirmPassword(const wchar_t *pw);
 
 	TextInputField m_signInId;
@@ -1156,12 +1220,12 @@ public:
 	ConfirmPasswordField m_confirmPassword;
 };
 
-class DobVerifyModel : public ModelBase {
+class DobVerifyModel {
 public:
 	DobVerifyModel();
-	virtual ~DobVerifyModel();
+	virtual ~DobVerifyModel() {}
 
-	void Reset(bool clearSignInId);
+	void Reset(const SignInCredentials *credentials);
 
 	TextInputField m_signInId;
 	BirthDateModel m_birthDate;
@@ -1170,37 +1234,64 @@ public:
 class ExternalStringField {
 public:
 	explicit ExternalStringField(int32_t maxLen);
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
-	~ExternalStringField() {}
-#else
-	~ExternalStringField();
-#endif
+	virtual ~ExternalStringField() {}
+
+	virtual void SetString(const wchar_t *src);
 
 	void AttachBuffer(wchar_t *buf);
 	void ToUtf8(paf::string *out) const;
-	void SetString(const wchar_t *src);
 
 	wchar_t *m_buf;
 	int32_t m_maxLen;
 	int32_t m_length;
 };
 
-class SignInCredentialsModel : public ModelBase {
+/* The caller-owned sign-in ID / password buffers (our name). */
+class SignInCredentials {
 public:
-	SignInCredentialsModel();
-	virtual ~SignInCredentialsModel();
+	SignInCredentials() : m_id(63), m_password(30) {}
+	virtual ~SignInCredentials() {}
 
 	ExternalStringField m_id;
 	ExternalStringField m_password;
 };
 
+class SignInCredentialsModel {
+public:
+	SignInCredentialsModel() {}
+	virtual ~SignInCredentialsModel() {}
+
+	SignInCredentials m_credentials;
+};
+
 extern SignInCredentialsModel *g_credentialsModel;
+extern ModelBase *g_credentialsCompanionModel;
 extern AccountInfoModel *g_accountInfoModel;
+extern ModelBase *g_accountInfoCompanionModel;
 extern PasswordChangeModel *g_passwordChangeModel;
+extern ModelBase *g_passwordChangeCompanionModel;
 extern DobVerifyModel *g_dobVerifyModel;
+extern ModelBase *g_dobVerifyCompanionModel;
 
 int32_t SigninExtFindLanguageIndex(const char *langCode);
-int32_t SigninExtAdjustLanguageForCountry(int32_t langIndex, uint32_t countryCode);
+inline int32_t SigninExtAdjustLanguageForCountry(int32_t langIndex, uint32_t countryCode)
+{
+	if (langIndex == 7 && countryCode == COUNTRY_CODE('b', 'r'))
+		return 17;
+	if (langIndex == 1 &&
+	    countryCode != COUNTRY_CODE('u', 's') &&
+	    countryCode != COUNTRY_CODE('c', 'a') &&
+	    countryCode != COUNTRY_CODE('m', 'x') &&
+	    countryCode != COUNTRY_CODE('b', 'r') &&
+	    countryCode != COUNTRY_CODE('c', 'l') &&
+	    countryCode != COUNTRY_CODE('p', 'e') &&
+	    countryCode != COUNTRY_CODE('a', 'r') &&
+	    countryCode != COUNTRY_CODE('c', 'o')) {
+		return 18;
+	}
+	return langIndex;
+}
+
 void SigninExtModelsInit(void);
 void SigninExtClearAllModels(void);
 
@@ -1209,7 +1300,7 @@ void SigninExtClearAllModels(void);
 class EulaUrlBuilder {
 public:
 	EulaUrlBuilder();
-	~EulaUrlBuilder();
+	virtual ~EulaUrlBuilder() {}
 
 	void SetVersioned(int32_t versioned);
 	void SetDocType(int32_t docType);
@@ -1247,8 +1338,8 @@ public:
 
 class ScrollListEdgeHelper {
 public:
-	ScrollListEdgeHelper();
-	virtual ~ScrollListEdgeHelper();
+	ScrollListEdgeHelper() : m_listEdge(NULL) {}
+	virtual ~ScrollListEdgeHelper() {}
 
 	void Attach(paf::ui::Widget *parent, paf::ui::Widget *target, const paf::IDParam &styleId);
 
@@ -1262,14 +1353,12 @@ public:
 	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout);
 };
 
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
 class NoopScrollBarController : public paf::ui::ScrollViewScrollBarController {
 public:
 	NoopScrollBarController() {}
 	virtual ~NoopScrollBarController() {}
 	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout) { (void)layout; }
 };
-#endif
 
 class NumSpinController {
 public:
@@ -1334,17 +1423,17 @@ int32_t SigninExtShowInfoScrollDialog(const paf::IDParam &titleId,
 				      Callback0 *onClosed);
 
 paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
-				    const wchar_t *arg1,
-				    const wchar_t *arg2 = NULL,
-				    const wchar_t *arg3 = NULL,
-				    const wchar_t *arg4 = NULL,
-				    const wchar_t *arg5 = NULL,
-				    const wchar_t *arg6 = NULL,
-				    const wchar_t *arg7 = NULL,
-				    const wchar_t *arg8 = NULL,
-				    const wchar_t *arg9 = NULL,
-				    const wchar_t *arg10 = NULL,
-				    const wchar_t *arg11 = NULL);
+				    const wchar_t *replacement1,
+				    const wchar_t *replacement2 = NULL,
+				    const wchar_t *replacement3 = NULL,
+				    const wchar_t *replacement4 = NULL,
+				    const wchar_t *replacement5 = NULL,
+				    const wchar_t *replacement6 = NULL,
+				    const wchar_t *replacement7 = NULL,
+				    const wchar_t *replacement8 = NULL,
+				    const wchar_t *replacement9 = NULL,
+				    const wchar_t *replacement10 = NULL,
+				    const wchar_t *replacement11 = NULL);
 
 /* ---- Environment, IME, Popup, Error dialogs, Form widgets (signin_ext_ui.cpp) ---- */
 
@@ -1366,6 +1455,7 @@ void SigninExtCloseAllDialogs(void);
 
 void SigninExtImeInit(void);
 void SigninExtImeEndEdit(void);
+void SigninExtImeTerm(void);
 void SigninExtImeSuspendEdit(void);
 void SigninExtImeResumeEdit(void);
 
@@ -1388,7 +1478,7 @@ void SigninExtPopupInit(void);
 void SigninExtPopupCloseImmediate(void);
 void SigninExtPopupTerm(void);
 void SigninExtPopupClose(int32_t result);
-int32_t SigninExtPopupShow(int32_t type, const paf::wstring *text,
+int32_t SigninExtPopupShow(int32_t type, const paf::wstring &text,
 			   paf::ui::Widget *parentScene, Callback1<int32_t> *callback);
 
 void SigninExtErrorInit(void);
@@ -1405,9 +1495,10 @@ public:
 	virtual ~SceneBase();
 
 	virtual void Start(Callback1<int32_t> *callback);
-	virtual void Abort(void);
 	virtual void Finish(void);
+	virtual void Abort(void);
 	virtual void OnSessionExpired(void);
+	virtual void OnSessionExpiredClosed(void *userData);
 
 	Callback1<int32_t> *m_finishCallback;
 	int32_t m_result;
@@ -1448,6 +1539,27 @@ public:
 	void *m_userData;
 };
 
+/* SceneTaskCallback that also hands a cancel (-1) on to the scene (our name) */
+template <typename Scene>
+class SceneCancelTaskCallback : public SceneTaskCallback<Scene> {
+public:
+	typedef typename SceneTaskCallback<Scene>::Method Method;
+
+	SceneCancelTaskCallback(Scene *scene, Method method, void *userData = NULL)
+		: SceneTaskCallback<Scene>(scene, method, userData)
+	{
+	}
+
+	virtual ~SceneCancelTaskCallback() {}
+
+	virtual void Invoke(int32_t result)
+	{
+		SceneTaskCallback<Scene>::Invoke(result);
+		if (result == -1 && this->m_scene != NULL && this->m_method != NULL)
+			(this->m_scene->*this->m_method)(result, this->m_userData);
+	}
+};
+
 template <typename Scene>
 class SceneHttpCallback : public Callback2<HttpRequestJob *, int32_t> {
 public:
@@ -1485,18 +1597,20 @@ public:
 	virtual ~PageBase();
 
 	virtual void Start(Callback1<int32_t> *callback);
-	virtual void Abort(void);
 	virtual void Finish(void);
+	virtual void Abort(void);
+	virtual void OnSessionExpired(void);
+	virtual void OnSessionExpiredClosed(void *userData);
+	virtual void Open(void);
+	virtual void CloseWithResult(int32_t result);
 	virtual void OnCreate(void) = 0;
-	virtual void OnOpenAnimDone(void);
-	virtual void OnCloseAnimStart(void);
-	virtual void OnCloseAnimDone(void);
-	virtual void OnButtonPressed(int32_t buttonId);
+	virtual void SetupCloseTransition(void);
+	virtual void OnButtonPressed(int32_t buttonId, void *userData);
 
-	void CloseWithResult(int32_t result);
 	void PlayOpenAnim(void);
 	void PlayCloseAnim(void);
 	void OnCloseTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnLogoutDone(int32_t result, void *userData);
 
 	paf::IDParam m_pageId;
 	paf::ui::Scene *m_scene;
@@ -1518,7 +1632,8 @@ class FormRowBase {
 public:
 	FormRowBase() : m_container(NULL) {}
 	virtual ~FormRowBase() {}
-	virtual float GetBoxSpacing(void) { return 0.0f; }
+	virtual float GetBoxSpacing(void);
+	virtual paf::ui::Widget *GetContainer(void) { return m_container; }
 
 	void SetupContainer(paf::ui::Widget *parent, bool verticalBox, bool openWrapperTemplate);
 
@@ -1533,7 +1648,7 @@ public:
 	void ConfigureIme(const TextInputField *field);
 	void Bind(paf::ui::TextBox *textBox, TextInputField *field,
 		  Callback1<const wchar_t *> *onCommit);
-	void SetPlaceholder(const paf::IDParam &textId);
+	void SetHintText(const paf::IDParam &textId);
 	void BeginEdit(void);
 	void SyncFromModel(void);
 	void OnEditBegin(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
@@ -1558,6 +1673,7 @@ public:
 	void BindTemplate(paf::ui::Widget *parent, const paf::IDParam &labelId,
 			  TextInputField *field, Callback1<const wchar_t *> *onCommit,
 			  bool openWrapper);
+	void BeginEdit(void);
 	void SyncFromModel(int32_t errCode);
 
 	FieldLabel m_label;
@@ -1626,7 +1742,7 @@ public:
 	PasswordInputGroup();
 	virtual ~PasswordInputGroup();
 
-	virtual float GetBoxSpacing(void) { return 0.0f; }
+	virtual float GetBoxSpacing(void);
 
 	void Bind(paf::ui::Widget *parent, PasswordField *pwField,
 		  ConfirmPasswordField *confirmField,
@@ -1677,8 +1793,8 @@ public:
 
 class ResetPasswordDoneScene : public SceneBase {
 public:
-	ResetPasswordDoneScene();
-	virtual ~ResetPasswordDoneScene();
+	ResetPasswordDoneScene() : m_email(NULL) {}
+	virtual ~ResetPasswordDoneScene() {}
 
 	virtual void Start(Callback1<int32_t> *callback);
 
@@ -1696,47 +1812,45 @@ public:
 class EulaScene : public PageBase {
 public:
 	EulaScene();
-	virtual ~EulaScene();
+	virtual ~EulaScene() {}
 
+	virtual void Finish(void);
 	virtual void OnCreate(void);
-	virtual void OnOpenAnimDone(void);
-	virtual void OnCloseAnimStart(void);
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	virtual void SetupCloseTransition(void);
+
+	void StartLoadDocument(void);
+	void OnLanguageSelected(int32_t index, void *userData);
+	void OnRichTextStatus(int32_t status, void *userData);
 	void OnDisagreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			       void *userData);
 	void OnAgreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			    void *userData);
-#else
-	virtual void OnButtonPressed(int32_t buttonId);
-#endif
-
-	void StartLoadDocument(void);
-	void OnLanguageChanged(int32_t index, void *userData);
-	void OnRichTextStatus(int32_t status, void *userData);
-	void OnCancelConfirm(int32_t result, void *userData);
+	void OnLoadErrorClosed(void *userData);
+	void OnNoticeClosed(int32_t result, void *userData);
+	void OnDisagreeConfirmed(int32_t result, void *userData);
+	void OnBusyPopupResult(int32_t result, void *userData);
 	void OnAcceptDone(int32_t result, void *userData);
-	void OnAcceptPopupResult(int32_t result, void *userData);
-	void OnErrorDismissed(void *userData);
-	void OnLoadErrorDismissed(void *userData);
+	void OnLogoutDone(int32_t result, void *userData);
 
+	HeaderBar m_header;
 	SelectListFieldRow m_langRow;
 	RichTextController m_richTextCtrl;
-	ScrollListEdgeHelper m_edgeBinder;
-	HeaderBar m_header;
-	FooterBar m_footer;
-	paf::ui::Widget *m_busyIndicator;
+	paf::ui::Widget *m_buttonBase;
+	LanguageModel m_langModel;
 	EulaUrlBuilder m_urlBuilder;
-	bool m_eulaAccepted;
+	AccountInfoModel *m_account;
+	/* the notice was closed: the document loads behind the busy popup */
+	bool m_showBusy;
 	bool m_loading;
 };
 
 class CompleteNoticeScene : public PageBase {
 public:
 	explicit CompleteNoticeScene(int32_t noticeType);
-	virtual ~CompleteNoticeScene();
+	virtual ~CompleteNoticeScene() {}
 
 	virtual void OnCreate(void);
-	virtual void OnButtonPressed(int32_t buttonId);
+	virtual void SetupCloseTransition(void);
 
 	int32_t m_noticeType;
 	HeaderBar m_header;
@@ -1745,35 +1859,33 @@ public:
 
 class InitSessionScene : public SceneBase {
 public:
-	explicit InitSessionScene(int32_t mode);
-	virtual ~InitSessionScene();
+	explicit InitSessionScene(int32_t mode) : m_mode(mode), m_httpClient(NULL) {}
+	virtual ~InitSessionScene() {}
 
 	virtual void Start(Callback1<int32_t> *callback);
-	virtual void Abort(void);
+	virtual void Finish(void);
 
-	void OnPopupResult(int32_t result, void *userData);
 	void OnCommerceInitDone(int32_t result, void *userData);
 	void OnCountryListDone(int32_t result, void *userData);
 	void OnEulaLoginDone(int32_t result, void *userData);
-	void OnEulaDatFetched(HttpRequestJob *job, int32_t result, void *userData);
-	void OnRegDateFormatDone(int32_t result, void *userData);
 	void OnPasswordLoginDone(int32_t result, void *userData);
-	void OnResetPasswordDone(int32_t result, void *userData);
+	void OnRegDateFormatDone(int32_t result, void *userData);
+	void OnEulaDatFetched(HttpRequestJob *job, int32_t result, void *userData);
+	void OnPopupResult(int32_t result, int32_t userData);
+	void OnPasswordNoticeClosed(int32_t result, int32_t loginResult);
 	void OnErrorDismissed(void *userData);
-	void HandleError(int32_t errCode);
 
 	int32_t m_mode;
 	HttpClient m_httpClient;
-	bool m_aborted;
 };
 
 class SessionExpiredScene : public PageBase {
 public:
 	explicit SessionExpiredScene(int32_t reason);
-	virtual ~SessionExpiredScene();
+	virtual ~SessionExpiredScene() {}
 
 	virtual void OnCreate(void);
-	virtual void OnButtonPressed(int32_t buttonId);
+	virtual void OnButtonPressed(int32_t buttonId, void *userData);
 
 	void OnSendMailDone(int32_t result, void *userData);
 	void OnSendMailPopupResult(int32_t result, void *userData);
@@ -1785,8 +1897,8 @@ public:
 
 class TermSessionScene : public SceneBase {
 public:
-	TermSessionScene();
-	virtual ~TermSessionScene();
+	TermSessionScene() {}
+	virtual ~TermSessionScene() {}
 
 	virtual void Start(Callback1<int32_t> *callback);
 	virtual void Abort(void);
@@ -1799,10 +1911,10 @@ public:
 class ChangePasswordScene : public PageBase {
 public:
 	ChangePasswordScene();
-	virtual ~ChangePasswordScene();
+	virtual ~ChangePasswordScene() {}
 
 	virtual void OnCreate(void);
-	virtual void OnButtonPressed(int32_t buttonId);
+	virtual void OnButtonPressed(int32_t buttonId, void *userData);
 
 	void OnPasswordFieldChanged(int32_t fieldIndex, const wchar_t *text, void *userData);
 	void OnChangePasswordDone(int32_t result, void *userData);
@@ -1818,10 +1930,10 @@ public:
 class VerifyDobScene : public PageBase {
 public:
 	VerifyDobScene();
-	virtual ~VerifyDobScene();
+	virtual ~VerifyDobScene() {}
 
 	virtual void OnCreate(void);
-	virtual void OnButtonPressed(int32_t buttonId);
+	virtual void OnButtonPressed(int32_t buttonId, void *userData);
 
 	void OnSignInIdCommit(const wchar_t *text, void *userData);
 	void OnDobSelected(BirthDateModel *date, void *userData);

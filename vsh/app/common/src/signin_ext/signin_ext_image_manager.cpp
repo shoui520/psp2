@@ -26,7 +26,7 @@ using namespace paf::thread;
 
 static SigninExtImageManager *s_imageManager = NULL;
 
-ImageCacheEntry::ImageCacheEntry()
+__attribute__((noinline)) ImageCacheEntry::ImageCacheEntry()
 	: m_url(), m_surface(), m_callbacks()
 {
 }

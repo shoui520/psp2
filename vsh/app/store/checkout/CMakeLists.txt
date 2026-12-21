@@ -154,7 +154,6 @@ target_include_directories(vs0_sys_external_store_checkout_plugin PRIVATE
 
 target_compile_definitions(vs0_sys_external_store_checkout_plugin PRIVATE
 	PSP2_STRIP_UNUSED
-	NETCHECK_EXACT_SCROLLBAR_CTRL
 	SIGNIN_EXT_NO_FORMAT_MESSAGE
 	PAF_EVENTCB_INLINE_CTOR
 	NP_XML_VALUE_SIZE=1025
@@ -169,12 +168,9 @@ target_link_options(vs0_sys_external_store_checkout_plugin PRIVATE
 	-Wl,--defsym=SceIpmi_7C002FEC=_ZN11BlockingIpc6Client16beginBlockingIpcEiPNS0_6HandleE
 	-Wl,--defsym=SceIpmi_7E079E19=_ZN11BlockingIpc6Client15waitBlockingIpcEPKNS0_6HandleEPj
 	-Wl,--defsym=sceClibMemcpy=sceClibMemcpy_safe
-	-Wl,--undefined=_ZN3paf4listIP15ImageCacheEntryNS_9allocatorIS2_EEED1Ev
-	-Wl,--undefined=_ZN3paf4listIP9Callback3IPKciNS_13intrusive_ptrINS_5graph7SurfaceEEEENS_9allocatorIS9_EEED1Ev
-	-Wl,--undefined=_ZN8TaskBaseC2EP9Callback1IiE
-	-Wl,--undefined=_ZN8TaskBaseD2Ev
 	-Wl,--undefined=_ZN22CheckoutJobManagerBaseC1EP15CheckoutManager
 	-Wl,--undefined=sceSblUsVerifyPup
+	-Wl,--defsym=_ZN3paf6vectorIjNS_9allocatorIjEEED1Ev=_ZN3paf6vectorIP16CheckoutCartItemNS_9allocatorIS2_EEED1Ev
 )
 
 set_source_files_properties(
@@ -194,7 +190,6 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
-	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
@@ -206,12 +201,21 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS "PAF_IDPARAM_INLINE_CSTR_HASH"
 )
 set_source_files_properties(
+	checkout_page_misc.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_plugin.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_VECTOR_INLINE_DTOR"
+)
+set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=40"
 )
 set_source_files_properties(
-	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=25"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp

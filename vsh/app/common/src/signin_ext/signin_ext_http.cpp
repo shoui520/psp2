@@ -3,6 +3,7 @@
  * HttpConnection, HttpRequestJob, and HttpClient — pooled HTTP/HTTPS GET
  * client with keep-alive connection reuse and auth callback.
  */
+#define PAF_LIST_NOINLINE_CLEAR
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
@@ -25,6 +26,9 @@ int sceHttpsDisableOptionPrivate(int tmplId, int option);
 using namespace paf;
 using namespace paf::common;
 using namespace paf::job;
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::Buffer>,
+			      paf::allocator<paf::common::SharedPtr<paf::Buffer> >)
 
 #define SCE_HTTP_ERROR_NO_CONTENT_LEN	(-2143088527)
 #define SCE_HTTP_ERROR_CHUNK_ENC	(-2143088526)
@@ -100,8 +104,8 @@ HttpConnection::~HttpConnection()
 /* ---- HttpRequestJob ---- */
 
 HttpRequestJob::HttpRequestJob(HttpClient *client, const char *url, int32_t responseMode,
-			       Callback2<HttpRequestJob *, int32_t> *callback)
-	: JobItem("SceSigninExtHttp", NULL),
+			       Callback2<HttpRequestJob *, int32_t> *callback, const char *jobName)
+	: JobItem(jobName != NULL ? jobName : "SceSigninExtHttp", NULL),
 	  m_client(client),
 	  m_url(string(url)),
 	  m_responseMode(responseMode),

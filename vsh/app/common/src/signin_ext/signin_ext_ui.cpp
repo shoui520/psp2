@@ -7,6 +7,7 @@
  * RichTextController, IME/TextBox helpers, HeaderBar/FooterBar,
  * environment helpers, and CountryTable/CountryModel.
  */
+#define PAF_VECTOR_INLINE_WSTRING_DTOR
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
@@ -51,11 +52,13 @@ using namespace paf::common;
 using namespace paf::graph;
 using namespace paf::ui;
 
+PAF_VECTOR_INLINE_DTOR(SceUInt32)
+
 /* ---- Static state ---- */
 
 static vector<CountryEntry> s_countryList;
 static int32_t s_savedSystemLocale = 0;
-int32_t g_pageTransitionMode = 0;
+int32_t g_pageTransitionMode = 1;
 static TextBox *s_suspendedEditTextBox = NULL;
 
 void SigninExtSetPageTransitionMode(int32_t mode)
@@ -93,24 +96,7 @@ public:
 			       const math::v4 &pivot, const math::v4 &axis, float angle);
 	virtual ~PageRotateAnimListener() {}
 
-	virtual void OnUpdate(void)
-	{
-		if (m_widget != NULL) {
-			float angle = m_angle * m_timer->m_mapped_x;
-			ApplyPivotRotation(m_widget, m_origPos, m_origQuat,
-					   m_pivot, m_axis, angle);
-		}
-	}
-
-	virtual void OnFinish(void *data1, void *data2)
-	{
-		(void)data1;
-		(void)data2;
-		if (m_widget != NULL) {
-			ApplyPivotRotation(m_widget, m_origPos, m_origQuat,
-					   m_pivot, m_axis, m_angle);
-		}
-	}
+	virtual void OnTick(void *tickContext, void *userContext);
 
 	math::v4 m_axis;
 	float m_angle;
@@ -119,35 +105,32 @@ public:
 	math::quaternion m_origQuat;
 };
 
-PageRotateAnimListener::PageRotateAnimListener(Timer *timer, Widget *target,
-					       const math::v4 &pivot,
-					       const math::v4 &axis, float angle)
-	: AnimListener(timer, target, NULL, NULL, NULL),
-	  m_axis(axis), m_angle(angle), m_pivot(pivot),
-	  m_origPos(0.0f, 0.0f, 0.0f, 0.0f),
-	  m_origQuat(0.0f, 0.0f, 0.0f, 1.0f)
-{
-	if (m_widget != NULL) {
-		m_origPos = m_widget->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		m_origQuat = m_widget->GetQuat(0, NULL, math::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
-	}
-}
-
 SceneBase::SceneBase() : m_finishCallback(NULL), m_result(0x7FFFFFFF)
 {
 }
 
 SceneBase::~SceneBase()
 {
-	if (m_finishCallback != NULL) {
-		delete m_finishCallback;
-		m_finishCallback = NULL;
-	}
 }
 
 void SceneBase::Start(Callback1<int32_t> *callback)
 {
 	m_finishCallback = callback;
+}
+
+void SceneBase::Finish(void)
+{
+	if (SigninExtTaskIsRunning()) {
+		SigninExtTaskCancel();
+		return;
+	}
+	SigninExtCloseAllDialogs();
+	if (m_finishCallback != NULL) {
+		Callback1<int32_t> *callback = m_finishCallback;
+		m_finishCallback = NULL;
+		callback->Invoke(m_result);
+		delete callback;
+	}
 }
 
 void SceneBase::Abort(void)
@@ -156,18 +139,17 @@ void SceneBase::Abort(void)
 	Finish();
 }
 
-void SceneBase::Finish(void)
-{
-	if (m_finishCallback != NULL) {
-		Callback1<int32_t> *cb = m_finishCallback;
-		m_finishCallback = NULL;
-		cb->Invoke(m_result);
-		delete cb;
-	}
-}
-
 void SceneBase::OnSessionExpired(void)
 {
+	Callback0 *callback = new MemberCallback0<SceneBase>(
+		this, &SceneBase::OnSessionExpiredClosed);
+	ErrorDialogParam err(IDParam(0U), SCE_NP_COMMERCE2_SERVER_ERROR_SESSION_EXPIRED);
+	SigninExtErrorShow(&err, NULL, callback);
+}
+
+void SceneBase::OnSessionExpiredClosed(void *userData)
+{
+	(void)userData;
 	m_result = -3;
 	Finish();
 }
@@ -179,30 +161,63 @@ PageBase::PageBase(const IDParam &pageId)
 
 PageBase::~PageBase()
 {
-	if (m_scene != NULL) {
-		SigninExtPageClose(m_pageId);
-		m_scene = NULL;
-	}
 }
 
 void PageBase::Start(Callback1<int32_t> *callback)
 {
 	SceneBase::Start(callback);
-	m_scene = SigninExtPageOpen(m_pageId);
-	if (m_scene == NULL) {
-		m_result = -3;
-		Finish();
+	Open();
+}
+
+void PageBase::Finish(void)
+{
+	SceneBase::Finish();
+}
+
+void PageBase::Abort(void)
+{
+	if (m_result == 0x7FFFFFFF) {
+		CloseWithResult(-2);
 		return;
 	}
+	m_result = -2;
+	SigninExtPageClose(m_pageId);
+	m_scene = NULL;
+	inputdevice::Unlock(0x7FU);
+	Finish();
+}
 
-	OnCreate();
-	PlayOpenAnim();
-	OnOpenAnimDone();
+void PageBase::OnSessionExpired(void)
+{
+	Scene *scene = m_scene;
+	Callback0 *callback = new MemberCallback0<PageBase>(
+		this, &PageBase::OnSessionExpiredClosed);
+	ErrorDialogParam err(IDParam(0U), SCE_NP_COMMERCE2_SERVER_ERROR_SESSION_EXPIRED);
+	SigninExtErrorShow(&err, scene, callback);
+}
+
+void PageBase::OnSessionExpiredClosed(void *userData)
+{
+	(void)userData;
+	CloseWithResult(-3);
+}
+
+PageRotateAnimListener::PageRotateAnimListener(Timer *timer, Widget *target,
+					       const math::v4 &pivot,
+					       const math::v4 &axis, float angle)
+	: AnimListener(timer, target, NULL, NULL, NULL),
+	  m_axis(axis), m_angle(angle), m_pivot(pivot),
+	  m_origQuat(0.0f, 0.0f, 0.0f, 1.0f)
+{
+	if (m_widget != NULL) {
+		m_origPos = m_widget->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		m_origQuat = m_widget->GetQuat(0, NULL, math::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+	}
 }
 
 void PageBase::PlayOpenAnim(void)
 {
-	if (g_pageTransitionMode == 0 || m_scene == NULL)
+	if (g_pageTransitionMode == 0)
 		return;
 
 	switch (g_pageTransitionMode) {
@@ -239,6 +254,14 @@ void PageBase::PlayOpenAnim(void)
 	default:
 		break;
 	}
+}
+
+void PageBase::Open(void)
+{
+	m_scene = SigninExtPageOpen(m_pageId);
+	ScePafWidget_42C5A4D4(m_scene, 0, 0);
+	OnCreate();
+	PlayOpenAnim();
 }
 
 void PageBase::PlayCloseAnim(void)
@@ -281,6 +304,26 @@ void PageBase::PlayCloseAnim(void)
 		new MemberEventListener<PageBase>(this, &PageBase::OnCloseTimer, NULL));
 }
 
+void PageBase::CloseWithResult(int32_t result)
+{
+	m_result = result;
+	inputdevice::Lock(0x7FU);
+	SetupCloseTransition();
+	PlayCloseAnim();
+}
+
+void PageBase::SetupCloseTransition(void)
+{
+	int32_t mode;
+	if (m_result < 0 || m_result == 1)
+		mode = 0;
+	else if (m_result == 2)
+		mode = 3;
+	else
+		mode = 2;
+	g_pageTransitionMode = mode;
+}
+
 void PageBase::OnCloseTimer(int32_t type, Handler *self, Event *e, void *userData)
 {
 	(void)type;
@@ -290,73 +333,47 @@ void PageBase::OnCloseTimer(int32_t type, Handler *self, Event *e, void *userDat
 	SigninExtPageClose(m_pageId);
 	m_scene = NULL;
 	inputdevice::Unlock(0x7FU);
-	OnCloseAnimDone();
-}
-
-void PageBase::Abort(void)
-{
-	SigninExtCloseAllDialogs();
-	m_result = -2;
 	Finish();
 }
 
-void PageBase::Finish(void)
+void PageBase::OnButtonPressed(int32_t buttonId, void *userData)
 {
-	SigninExtCloseAllDialogs();
-	SceneBase::Finish();
-}
-
-void PageBase::OnOpenAnimDone(void)
-{
-}
-
-void PageBase::OnCloseAnimStart(void)
-{
-}
-
-void PageBase::OnCloseAnimDone(void)
-{
-	Finish();
-}
-
-void PageBase::OnButtonPressed(int32_t buttonId)
-{
-	if (buttonId == 0) {
-		SigninExtPlayCommonSE(1);
-		CloseWithResult(-1);
-	} else if (buttonId == 1) {
-		SigninExtPlayCommonSE(0);
+	(void)userData;
+	switch (buttonId) {
+	case 0:
+		SigninExtPopupShow(1, NULL, m_scene, NULL);
+		SigninExtTaskStart(new Commerce2LogoutTask(
+			new SceneTaskCallback<PageBase>(this, &PageBase::OnLogoutDone)));
+		break;
+	case 1:
 		CloseWithResult(0);
+		break;
 	}
 }
 
-void PageBase::CloseWithResult(int32_t result)
+void PageBase::OnLogoutDone(int32_t result, void *userData)
 {
-	m_result = result;
-	OnCloseAnimStart();
-	if (m_scene != NULL) {
-		inputdevice::Lock(0x7FU);
-		PlayCloseAnim();
-	} else {
-		OnCloseAnimDone();
-	}
+	(void)result;
+	(void)userData;
+	SigninExtPopupClose(-2);
+	SigninExtPlayCommonSE(1);
+	CloseWithResult(-1);
+}
+
+void PageRotateAnimListener::OnTick(void *tickContext, void *userContext)
+{
+	(void)tickContext;
+	(void)userContext;
+	ApplyPivotRotation(m_widget, m_origPos, m_origQuat, m_pivot, m_axis,
+			   m_angle * m_timer->m_mapped_x);
 }
 
 /* ---- ResetPasswordDoneScene ---- */
 
-ResetPasswordDoneScene::ResetPasswordDoneScene()
-	: SceneBase(), m_email(NULL)
-{
-}
-
-ResetPasswordDoneScene::~ResetPasswordDoneScene()
-{
-}
-
 void ResetPasswordDoneScene::ShowConfirmPopup(void)
 {
-	wstring email(m_email != NULL ? m_email : L"");
-	SigninExtPopupShow(4, &email, NULL,
+	wstring email(m_email);
+	SigninExtPopupShow(4, email, NULL,
 			   new MemberCallback1<ResetPasswordDoneScene, int32_t>(
 				   this, &ResetPasswordDoneScene::OnConfirmResult));
 }
@@ -364,7 +381,7 @@ void ResetPasswordDoneScene::ShowConfirmPopup(void)
 void ResetPasswordDoneScene::Start(Callback1<int32_t> *callback)
 {
 	SceneBase::Start(callback);
-	m_email = g_credentialsModel->m_id.m_buf;
+	m_email = g_credentialsModel->m_credentials.m_id.m_buf;
 	ShowConfirmPopup();
 }
 
@@ -376,17 +393,16 @@ void ResetPasswordDoneScene::OnConfirmResult(int32_t result, void *userData)
 			m_result = 0;
 			Finish();
 		} else if (result == 0) {
-			wstring empty;
-			SigninExtPopupShow(2, &empty, NULL,
+			SigninExtPopupShow(2, NULL, NULL,
 					   new MemberCallback1<ResetPasswordDoneScene, int32_t>(
 						   this, &ResetPasswordDoneScene::OnBusyCancel));
 			SigninExtTaskStart(new Commerce2ResetPasswordTask(
-				new SceneTaskCallback<ResetPasswordDoneScene>(
+				new SceneCancelTaskCallback<ResetPasswordDoneScene>(
 					this, &ResetPasswordDoneScene::OnResetMailDone)));
 		}
 	} else if (result == -3) {
-		wstring email(m_email != NULL ? m_email : L"");
-		SigninExtPopupShow(5, &email, NULL,
+		wstring email(m_email);
+		SigninExtPopupShow(5, email, NULL,
 				   new MemberCallback1<ResetPasswordDoneScene, int32_t>(
 					   this, &ResetPasswordDoneScene::OnHelpClosed));
 	}
@@ -419,18 +435,18 @@ void ResetPasswordDoneScene::OnResetMailDone(int32_t result, void *userData)
 	(void)userData;
 	SigninExtPopupClose(-2);
 	if (result >= 0) {
-		const wchar_t *fmt = SigninExtGetString(IDParam(0x353BE71DU));
-		wstring msg = SigninExtFormatMessage(fmt, m_email);
-		SigninExtPopupShow(6, &msg, NULL,
+		wstring msg = SigninExtFormatMessage(SigninExtGetString(IDParam(0x353BC01DU)),
+						     m_email);
+		SigninExtPopupShow(6, msg, NULL,
 				   new MemberCallback1<ResetPasswordDoneScene, int32_t>(
 					   this, &ResetPasswordDoneScene::OnSentOk));
 	} else if (result == -1) {
 		ShowConfirmPopup();
 	} else {
+		Callback0 *callback = new MemberCallback0<ResetPasswordDoneScene, int32_t>(
+			this, &ResetPasswordDoneScene::OnErrorDismissed, result);
 		ErrorDialogParam err(IDParam(0U), result);
-		SigninExtErrorShow(&err, NULL,
-				   new MemberCallback0<ResetPasswordDoneScene, int32_t>(
-					   this, &ResetPasswordDoneScene::OnErrorDismissed, result));
+		SigninExtErrorShow(&err, NULL, callback);
 	}
 }
 
@@ -447,150 +463,169 @@ void ResetPasswordDoneScene::OnErrorDismissed(int32_t errCode)
 /* ---- EulaScene ---- */
 
 EulaScene::EulaScene()
-	: PageBase(IDParam(RCO_PAGE_EULA)),
+	: PageBase(IDParam(RCO_PAGE_TOSUA)),
+	  m_header(),
 	  m_langRow(),
 	  m_richTextCtrl(),
-	  m_edgeBinder(),
-	  m_header(),
-	  m_footer(),
-	  m_busyIndicator(NULL),
+	  m_buttonBase(NULL),
+	  m_langModel(),
 	  m_urlBuilder(),
-	  m_eulaAccepted(false),
+	  m_account(NULL),
+	  m_showBusy(false),
 	  m_loading(false)
 {
 }
 
-EulaScene::~EulaScene()
+void EulaScene::Finish(void)
 {
-	m_richTextCtrl.Clear();
-}
-
-void EulaScene::OnCreate(void)
-{
-	m_header.Init(m_scene, IDParam(0x521B117AU));
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
-	Widget *disagreeBtn = m_scene->FindChild(IDParam(0x43014FF2U), 0);
-	Widget *agreeBtn = m_scene->FindChild(IDParam(0x2A371B86U), 0);
-	if (disagreeBtn != NULL) {
-		disagreeBtn->AddEventListener(
-			ButtonBase::CB_BTN_DECIDE,
-			new MemberEventListener<EulaScene>(
-				this, &EulaScene::OnDisagreeClicked, NULL),
-			false);
-	}
-	if (agreeBtn != NULL) {
-		agreeBtn->AddEventListener(
-			ButtonBase::CB_BTN_DECIDE,
-			new MemberEventListener<EulaScene>(
-				this, &EulaScene::OnAgreeClicked, NULL),
-			false);
-	}
-#else
-	m_footer.Init(m_scene, new VirtualMemberCallback1<EulaScene, int32_t>(
-			      this, &EulaScene::OnButtonPressed));
-	m_footer.SetButtonVisible(0, true);
-	m_footer.SetButtonVisible(1, true);
-	m_footer.SetNextLabel(IDParam(0xA444324CU));
-	m_footer.SetNextEnabled(false, false);
-#endif
-
-	Widget *langLabel = m_scene->FindChild(IDParam(0x4560E44FU), 0);
-	Widget *langBtn = m_scene->FindChild(IDParam(0xDC085239U), 0);
-	m_langRow.Bind(langLabel, langBtn, IDParam(0xC23D543FU), IDParam(0xC23D543FU),
-		       &g_accountInfoModel->m_language,
-		       new MemberCallback1<EulaScene, int32_t>(
-			       this, &EulaScene::OnLanguageChanged));
-	m_langRow.SyncFromModel(0);
-
-	RichText *richText = static_cast<RichText *>(m_scene->FindChild(IDParam(0xC8E58A1FU), 0));
-	Widget *panel = m_scene->FindChild(IDParam(RCO_DIALOG_PANEL), 0);
-	Widget *scrollBar = m_scene->FindChild(IDParam(RCO_DIALOG_SCROLLBAR), 0);
-	if (scrollBar != NULL && panel != NULL) {
-		scrollBar->SetParent(panel, NULL, 0);
-		scrollBar->SetAnchor(2, scrollBar->m_anchor_y, scrollBar->m_anchor_z, NULL);
-		scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
-		scrollBar->SetPos(math::v4(-12.0f, -12.0f, 0.0f, 0.0f), NULL,
-				  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-	}
-	if (richText != NULL) {
-		richText->SetScrollBarController(new SigninExtScrollBarController());
-		m_edgeBinder.Attach(richText, panel, IDParam(RCO_STYLE_LIST_EDGE_STD));
-		m_richTextCtrl.Bind(richText, new MemberCallback1<EulaScene, int32_t>(
-						      this, &EulaScene::OnRichTextStatus));
-	}
-
-	m_busyIndicator = m_scene->FindChild(IDParam(RCO_DIALOG_BUSY_INDICATOR), 0);
-}
-
-void EulaScene::OnOpenAnimDone(void)
-{
-	StartLoadDocument();
-}
-
-void EulaScene::OnCloseAnimStart(void)
-{
-	m_richTextCtrl.Clear();
+	if (m_richTextCtrl.m_active)
+		m_richTextCtrl.CancelAndNotify();
+	else
+		PageBase::Finish();
 }
 
 void EulaScene::StartLoadDocument(void)
 {
+	if (m_showBusy)
+		SigninExtPopupShow(2, NULL, m_scene,
+				   new PopupResultCallback<EulaScene>(
+					   this, &EulaScene::OnBusyPopupResult));
+	m_urlBuilder.SetLanguage(m_langModel.GetLanguageCode(m_langModel.m_selectedIndex));
+	m_richTextCtrl.m_richText->Hide(0xff, NULL, NULL, 0.0f);
 	m_loading = true;
-	m_footer.SetNextEnabled(false, true);
-	if (m_busyIndicator != NULL)
-		static_cast<BusyIndicator *>(m_busyIndicator)->Start();
-
-	const char *country = g_accountInfoModel->m_country.GetCountryCode(
-		g_accountInfoModel->m_country.m_selectedIndex);
-	const char *lang = g_accountInfoModel->m_language.GetLanguageCode(
-		g_accountInfoModel->m_language.m_selectedIndex);
-
-	m_urlBuilder.SetVersioned(g_accountInfoModel->m_eulaDocCount > 0 ? 1 : 0);
-	m_urlBuilder.SetDocType(0);
-	m_urlBuilder.SetCountry(country);
-	m_urlBuilder.SetLanguage(lang);
-	m_urlBuilder.SetPageIndex(g_accountInfoModel->m_eulaDocIndex);
 	m_richTextCtrl.LoadUrl(m_urlBuilder.GetUrl());
 }
 
-void EulaScene::OnLanguageChanged(int32_t index, void *userData)
+void EulaScene::OnCreate(void)
+{
+	m_account = g_accountInfoModel;
+	m_langModel = m_account->m_language;
+	m_header.Init(m_scene, IDParam(0x7BD1C964U));
+
+	RichText *richText =
+		static_cast<RichText *>(m_scene->FindChild(IDParam(0xE9B9C88BU), 0));
+	Widget *langBase = m_scene->FindChild(IDParam(0x00900E9AU), 0);
+	Widget *scrollBar = m_scene->FindChild(IDParam(0xD2C8F0C2U), 0);
+	m_buttonBase = m_scene->FindChild(IDParam(0x67B23A7CU), 0);
+	Widget *notAcceptButton = m_buttonBase->FindChild(IDParam(0x43014FF2U), 0);
+	Widget *acceptButton = m_buttonBase->FindChild(IDParam(0x2A371B86U), 0);
+
+	float topMargin = langBase->GetSize(0)->extract_y();
+	if (m_langModel.GetCount() <= 1) {
+		langBase->Hide(0xff, NULL, NULL, 0.0f);
+		topMargin = 12.0f;
+	} else {
+		{
+			IDParam nameId(0x04D5D3A9U);
+			IDParam buttonId(0x4A406452U);
+			IDParam labelId(0x3B761AF1U);
+			m_langRow.Bind(langBase->FindChild(nameId, 0),
+				       langBase->FindChild(buttonId, 0), labelId, labelId,
+				       &m_langModel,
+				       new RowSelectCallback<EulaScene>(
+					       this, &EulaScene::OnLanguageSelected));
+		}
+		m_langRow.SyncFromModel(0);
+	}
+	richText->m_margin_x = topMargin;
+	richText->m_margin_y = m_buttonBase->GetSize(0)->extract_y();
+
+	scrollBar->SetParent(m_scene, NULL, 0);
+	scrollBar->SetAnchor(2, scrollBar->m_anchor_y, scrollBar->m_anchor_z, NULL);
+	scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
+	scrollBar->SetPos(math::v4(-24.0f, -40.0f, 0.0f, 0.0f), NULL, Widget::ANIM_MOVE, 0,
+			  0.0f, NULL, NULL);
+	richText->SetScrollBarController(new SigninExtScrollBarController());
+	richText->SetHorizontalScrollBar(NULL);
+	m_richTextCtrl.Bind(richText, new RichTextStatusCallback<EulaScene>(
+					      this, &EulaScene::OnRichTextStatus));
+
+	m_urlBuilder.SetDocType(7);
+	m_urlBuilder.SetCountry(
+		m_account->m_country.GetCountryCode(m_account->m_country.m_selectedIndex));
+	int32_t docCount = m_account->m_eulaDocCount;
+	int32_t docIndex = m_account->m_eulaDocIndex;
+	if (docCount > 0) {
+		m_urlBuilder.SetVersioned(1);
+		m_urlBuilder.SetPageIndex(docIndex);
+		wstring label(SigninExtGetString(IDParam(0xAC29B742U)));
+		wchar_t pageText[16];
+		sce_paf_swprintf(pageText, 16, L" (%d/%d)", docIndex, docCount);
+		label.append(pageText, sce_paf_wcslen(pageText));
+		acceptButton->SetString(label);
+	}
+
+	notAcceptButton->AddEventListener(
+		ButtonBase::CB_BTN_DECIDE,
+		new MemberEventListener<EulaScene>(this, &EulaScene::OnDisagreeClicked, NULL),
+		false);
+	acceptButton->AddEventListener(
+		ButtonBase::CB_BTN_DECIDE,
+		new MemberEventListener<EulaScene>(this, &EulaScene::OnAgreeClicked, NULL),
+		false);
+
+	g_pageTransitionMode = 0;
+	if (docCount <= 0 || docIndex <= 1)
+		SigninExtPopupShow(0, wstring(SigninExtGetString(IDParam(0x34055AB3U))), m_scene,
+				   new PopupResultCallback<EulaScene>(
+					   this, &EulaScene::OnNoticeClosed));
+	else
+		m_showBusy = true;
+	StartLoadDocument();
+}
+
+void EulaScene::SetupCloseTransition(void)
+{
+	if (m_result != 0)
+		PageBase::SetupCloseTransition();
+	else
+		g_pageTransitionMode = 1;
+}
+
+void EulaScene::OnLanguageSelected(int32_t index, void *userData)
 {
 	(void)userData;
-	g_accountInfoModel->m_language.SetSelectedIndex(index);
-	int32_t langId = g_accountInfoModel->m_language.GetLanguageId(index);
-	SigninExtSetLanguageId(langId);
-	CloseWithResult(4);
+	SelectListModel *model = &m_langModel;
+	model->SetSelectedIndex(index);
+	m_langRow.SyncFromModel(0);
+	StartLoadDocument();
 }
 
 void EulaScene::OnRichTextStatus(int32_t status, void *userData)
 {
 	(void)userData;
-	m_loading = false;
-	if (m_busyIndicator != NULL)
-		static_cast<BusyIndicator *>(m_busyIndicator)->Stop();
-
-	if (status == 0) {
-		m_footer.SetNextEnabled(true, true);
-	} else if (status == 1) {
-		CloseWithResult(-1);
-	} else {
-		ErrorDialogParam err(IDParam(0U), status);
-		SigninExtErrorShow(&err, m_scene,
-				   new MemberCallback0<EulaScene>(
-					   this, &EulaScene::OnLoadErrorDismissed));
+	if (status == 1) {
+		Finish();
+		return;
 	}
+	m_loading = false;
+	if (status < 0) {
+		IDParam titleId(0U);
+		Callback0 *callback =
+			new MemberCallback0<EulaScene>(this, &EulaScene::OnLoadErrorClosed);
+		ErrorDialogParam err(titleId, status, m_richTextCtrl.m_lastHttpStatus);
+		SigninExtErrorShow(&err, m_scene, callback);
+		return;
+	}
+	if (m_showBusy) {
+		SigninExtPopupClose(-2);
+		SigninExtPlayCommonSE(0);
+	}
+	RichText *richText = m_richTextCtrl.m_richText;
+	m_buttonBase->SetPos(math::v4(0.0f, -richText->m_view_box_size.extract_y(), 0.0f, 0.0f),
+			     NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+	richText->Show(0xff, new Timer(200.0f), NULL, 0.0f);
 }
 
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
 void EulaScene::OnDisagreeClicked(int32_t type, Handler *self, Event *e, void *userData)
 {
 	(void)type;
 	(void)self;
 	(void)e;
 	(void)userData;
-	wstring empty;
-	SigninExtPopupShow(3, &empty, m_scene,
-			   new MemberCallback1<EulaScene, int32_t>(
-				   this, &EulaScene::OnCancelConfirm));
+	SigninExtPopupShow(3, NULL, m_scene,
+			   new PopupResultCallback<EulaScene>(
+				   this, &EulaScene::OnDisagreeConfirmed));
 }
 
 void EulaScene::OnAgreeClicked(int32_t type, Handler *self, Event *e, void *userData)
@@ -599,200 +634,168 @@ void EulaScene::OnAgreeClicked(int32_t type, Handler *self, Event *e, void *user
 	(void)self;
 	(void)e;
 	(void)userData;
-	if (g_accountInfoModel->m_eulaDocCount > 0 &&
-	    g_accountInfoModel->m_eulaDocIndex < g_accountInfoModel->m_eulaDocCount) {
-		g_accountInfoModel->AdvanceEulaDoc();
+	AccountInfoModel *account = m_account;
+	if (account->m_eulaDocCount > 0 && account->m_eulaDocIndex < account->m_eulaDocCount) {
+		account->AdvanceEulaDoc();
 		CloseWithResult(4);
-	} else {
-		wstring empty;
-		SigninExtPopupShow(2, &empty, m_scene,
-				   new MemberCallback1<EulaScene, int32_t>(
-					   this, &EulaScene::OnAcceptPopupResult));
-		SigninExtTaskStart(new Commerce2AcceptEulaTask(
-			new SceneTaskCallback<EulaScene>(
-				this, &EulaScene::OnAcceptDone)));
+		return;
 	}
+	SigninExtPopupShow(2, NULL, m_scene,
+			   new PopupResultCallback<EulaScene>(
+				   this, &EulaScene::OnBusyPopupResult));
+	SigninExtTaskStart(new Commerce2AcceptEulaTask(
+		new SceneTaskCallback<EulaScene>(this, &EulaScene::OnAcceptDone)));
 }
-#else
-void EulaScene::OnButtonPressed(int32_t buttonId)
-{
-	if (buttonId == 0) {
-		SigninExtPlayCommonSE(1);
-		wstring empty;
-		SigninExtPopupShow(3, &empty, m_scene,
-				   new MemberCallback1<EulaScene, int32_t>(
-					   this, &EulaScene::OnCancelConfirm));
-	} else if (buttonId == 1) {
-		SigninExtPlayCommonSE(0);
-		if (g_accountInfoModel->m_eulaDocIndex < g_accountInfoModel->m_eulaDocCount) {
-			g_accountInfoModel->AdvanceEulaDoc();
-			StartLoadDocument();
-		} else {
-			wstring empty;
-			SigninExtPopupShow(2, &empty, m_scene,
-					   new MemberCallback1<EulaScene, int32_t>(
-						   this, &EulaScene::OnAcceptPopupResult));
-			SigninExtTaskStart(new Commerce2AcceptEulaTask(
-				new SceneTaskCallback<EulaScene>(
-					this, &EulaScene::OnAcceptDone)));
-		}
-	}
-}
-#endif
 
-void EulaScene::OnCancelConfirm(int32_t result, void *userData)
+void EulaScene::OnLoadErrorClosed(void *userData)
 {
 	(void)userData;
-	if (result == 0)
-		m_richTextCtrl.CancelAndNotify();
+	CloseWithResult(-3);
+}
+
+void EulaScene::OnNoticeClosed(int32_t result, void *userData)
+{
+	(void)result;
+	(void)userData;
+	m_showBusy = true;
+	if (m_loading)
+		SigninExtPopupShow(2, NULL, m_scene,
+				   new PopupResultCallback<EulaScene>(
+					   this, &EulaScene::OnBusyPopupResult));
+	else
+		SigninExtPlayCommonSE(0);
+}
+
+void EulaScene::OnDisagreeConfirmed(int32_t result, void *userData)
+{
+	(void)userData;
+	if (result != 0)
+		return;
+	SigninExtPopupShow(1, NULL, m_scene, NULL);
+	SigninExtTaskStart(new Commerce2LogoutTask(new SceneTaskCallback<EulaScene>(
+		this, &EulaScene::OnLogoutDone, reinterpret_cast<void *>(-1))));
+}
+
+void EulaScene::OnBusyPopupResult(int32_t result, void *userData)
+{
+	(void)userData;
+	if (result != -1)
+		return;
+	if (SigninExtTaskIsRunning()) {
+		SigninExtTaskCancel();
+		return;
+	}
+	m_richTextCtrl.Clear();
+	SigninExtTaskStart(new Commerce2LogoutTask(new SceneTaskCallback<EulaScene>(
+		this, &EulaScene::OnLogoutDone, reinterpret_cast<void *>(-1))));
 }
 
 void EulaScene::OnAcceptDone(int32_t result, void *userData)
 {
 	(void)userData;
 	if (result >= 0) {
-		m_eulaAccepted = true;
 		SigninExtPopupClose(-2);
-		CloseWithResult(0);
+		SigninExtPopupShow(1, NULL, m_scene, NULL);
+		SigninExtTaskStart(new Commerce2LogoutTask(
+			new SceneTaskCallback<EulaScene>(this, &EulaScene::OnLogoutDone)));
 	} else {
 		ErrorDialogParam err(IDParam(0U), result);
-		Callback0 *cb = NULL;
-		if (result == SIGNIN_EXT_ERROR_COMMERCE_SESSION_EXPIRED)
-			cb = new MemberCallback0<EulaScene>(this, &EulaScene::OnErrorDismissed);
-		SigninExtErrorShow(&err, m_scene, cb);
+		SigninExtErrorShow(&err, m_scene, NULL);
 	}
 }
 
-void EulaScene::OnAcceptPopupResult(int32_t result, void *userData)
+void EulaScene::OnLogoutDone(int32_t result, void *userData)
 {
-	(void)userData;
-	if (result == -1)
-		SigninExtTaskCancel();
+	(void)result;
+	SigninExtPopupClose(-2);
+	CloseWithResult(reinterpret_cast<intptr_t>(userData));
 }
 
-void EulaScene::OnErrorDismissed(void *userData)
+void SigninExtScrollBarController::UpdateLayout(const ScrollViewBarLayout &layout)
 {
-	(void)userData;
-	CloseWithResult(-3);
-}
-
-void EulaScene::OnLoadErrorDismissed(void *userData)
-{
-	(void)userData;
-	CloseWithResult(-3);
+	if (layout.m_vertical_bar != NULL) {
+		math::v4 sz = *layout.m_vertical_bar->GetSize(0);
+		sz.set_y(layout.m_view_size.extract_y() - 36.0f);
+		layout.m_vertical_bar->SetSize(sz, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	}
 }
 
 /* ---- CompleteNoticeScene ---- */
 
 CompleteNoticeScene::CompleteNoticeScene(int32_t noticeType)
-	: PageBase(IDParam(RCO_PAGE_COMPLETE_NOTICE)),
-	  m_noticeType(noticeType),
-	  m_header(),
-	  m_footer()
-{
-}
-
-CompleteNoticeScene::~CompleteNoticeScene()
+	: PageBase(IDParam(RCO_PAGE_COMPLETE)), m_noticeType(noticeType), m_header(), m_footer()
 {
 }
 
 void CompleteNoticeScene::OnCreate(void)
 {
-	uint32_t titleHash;
-	uint32_t msgHash;
-	if (m_noticeType == 0) {
-		titleHash = 0xB994933CU;
-		msgHash = 0x16B43106U;
-	} else if (m_noticeType == 1) {
-		titleHash = 0x46F7D8ABU;
-		msgHash = 0x047ACDF7U;
-	} else {
-		titleHash = 0x46F7D8ABU;
-		msgHash = 0x16B43106U;
-	}
-
-	m_header.Init(m_scene, IDParam(titleHash));
-	m_footer.Init(m_scene, new VirtualMemberCallback1<CompleteNoticeScene, int32_t>(
-			      this, &CompleteNoticeScene::OnButtonPressed));
-	m_footer.SetButtonVisible(0, false);
+	IDParam titleId;
+	titleId.SetIDHash(m_noticeType == 0 ? 0xB992EEBCU : 0x46F815EBU);
+	m_header.Init(m_scene, titleId);
+	m_footer.Init(m_scene, new FooterButtonCallback<CompleteNoticeScene>(
+				       this, &CompleteNoticeScene::OnButtonPressed));
 	m_footer.SetButtonVisible(1, true);
-	m_footer.SetNextLabel(IDParam(0x14E3A258U));
+	m_footer.SetNextLabel(IDParam(0x805BECA6U));
 
-	Widget *msgText = m_scene->FindChild(IDParam(0x4EE68905U), 0);
-	if (msgText != NULL) {
-		const wchar_t *fmt = SigninExtGetString(IDParam(msgHash));
-		wstring msg;
-		if (m_noticeType == 1)
-			msg = wstring(fmt);
-		else
-			msg = SigninExtFormatMessage(fmt, g_credentialsModel->m_id.m_buf);
-		msgText->SetString(msg);
+	wstring text;
+	if (m_noticeType == 1) {
+		text = SigninExtGetString(IDParam(0x3D421641U));
+	} else {
+		const wchar_t *signInId = m_noticeType != 0 ? g_passwordChangeModel->m_signInId.m_buf
+							    : g_dobVerifyModel->m_signInId.m_buf;
+		text = SigninExtFormatMessage(SigninExtGetString(IDParam(0xCFEF0105U)), signInId);
 	}
+	m_scene->FindChild(IDParam(0x19F34EE1U), 0)->SetString(text);
 }
 
-void CompleteNoticeScene::OnButtonPressed(int32_t buttonId)
+void CompleteNoticeScene::SetupCloseTransition(void)
 {
-	if (buttonId == 1) {
-		SigninExtPlayCommonSE(0);
-		CloseWithResult(0);
-	} else {
-		PageBase::OnButtonPressed(buttonId);
+	if (m_result != 0) {
+		PageBase::SetupCloseTransition();
+		return;
 	}
+	g_pageTransitionMode = 1;
+	SigninExtPlayCommonSE(0);
 }
 
 /* ---- InitSessionScene ---- */
 
-InitSessionScene::InitSessionScene(int32_t mode)
-	: SceneBase(), m_mode(mode), m_httpClient(SigninExtGetJobQueue()), m_aborted(false)
-{
-}
-
-InitSessionScene::~InitSessionScene()
-{
-	m_httpClient.CancelAll();
-}
-
 void InitSessionScene::Start(Callback1<int32_t> *callback)
 {
 	SceneBase::Start(callback);
-	wstring empty;
-	SigninExtPopupShow(2, &empty, NULL,
-			   new MemberCallback1<InitSessionScene, int32_t>(
-				   this, &InitSessionScene::OnPopupResult));
+	if (m_mode == 0 || m_mode == 2) {
+		SigninExtPopupShow(2, NULL, NULL,
+				   new MemberCallback1<InitSessionScene, int32_t, int32_t>(
+					   this, &InitSessionScene::OnPopupResult));
+	}
 	SigninExtTaskStart(new Commerce2InitTask(
 		new SceneTaskCallback<InitSessionScene>(
 			this, &InitSessionScene::OnCommerceInitDone)));
 }
 
-void InitSessionScene::Abort(void)
+void InitSessionScene::Finish(void)
 {
-	m_aborted = true;
-	SigninExtTaskCancel();
-	m_httpClient.CancelAll();
-	SigninExtCloseAllDialogs();
-	m_result = -2;
-	Finish();
-}
-
-void InitSessionScene::OnPopupResult(int32_t result, void *userData)
-{
-	(void)userData;
-	if (result == -1) {
-		SigninExtTaskCancel();
+	if (m_httpClient.HasActiveJobs()) {
 		m_httpClient.CancelAll();
+		return;
 	}
+	SceneBase::Finish();
 }
 
 void InitSessionScene::OnCommerceInitDone(int32_t result, void *userData)
 {
 	(void)userData;
 	if (result < 0) {
-		HandleError(result);
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
 		return;
 	}
 
 	switch (m_mode) {
 	case 0:
+		SigninExtCommerceSetServerEnv(0);
 		SigninExtTaskStart(new Commerce2GetCountryListTask(
 			new SceneTaskCallback<InitSessionScene>(
 				this, &InitSessionScene::OnCountryListDone)));
@@ -803,17 +806,15 @@ void InitSessionScene::OnCommerceInitDone(int32_t result, void *userData)
 				this, &InitSessionScene::OnRegDateFormatDone)));
 		break;
 	case 2:
+		SigninExtCommerceSetServerEnv(4);
 		SigninExtTaskStart(new Commerce2PasswordLoginTask(
 			new SceneTaskCallback<InitSessionScene>(
 				this, &InitSessionScene::OnPasswordLoginDone)));
 		break;
-	case 3:
-		SigninExtTaskStart(new Commerce2ResetPasswordTask(
-			new SceneTaskCallback<InitSessionScene>(
-				this, &InitSessionScene::OnResetPasswordDone)));
-		break;
 	default:
-		HandleError(-3);
+		SigninExtCommerceSetServerEnv(0);
+		m_result = 0;
+		Finish();
 		break;
 	}
 }
@@ -821,8 +822,12 @@ void InitSessionScene::OnCommerceInitDone(int32_t result, void *userData)
 void InitSessionScene::OnCountryListDone(int32_t result, void *userData)
 {
 	(void)userData;
+	SigninExtCommerceSetServerEnv(1);
 	if (result < 0) {
-		HandleError(result);
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
 		return;
 	}
 	SigninExtTaskStart(new Commerce2EulaLoginTask(
@@ -834,53 +839,73 @@ void InitSessionScene::OnEulaLoginDone(int32_t result, void *userData)
 {
 	(void)userData;
 	if (result < 0) {
-		HandleError(result);
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
 		return;
 	}
 
+	AccountInfoModel *account = g_accountInfoModel;
 	EulaUrlBuilder builder;
-	const char *country = g_accountInfoModel->m_country.GetCountryCode(
-		g_accountInfoModel->m_country.m_selectedIndex);
-	const char *lang = g_accountInfoModel->m_language.GetLanguageCode(
-		g_accountInfoModel->m_language.m_selectedIndex);
 	builder.SetVersioned(1);
-	builder.SetDocType(0);
-	builder.SetCountry(country);
-	builder.SetLanguage(lang);
-	builder.SetPageIndex(0);
-
-	m_httpClient.Enqueue(
-		builder.GetUrl(), 0,
-		new SceneHttpCallback<InitSessionScene>(
-			this, &InitSessionScene::OnEulaDatFetched));
+	builder.SetDocType(7);
+	builder.SetCountry(account->m_country.GetCountryCode(account->m_country.m_selectedIndex));
+	builder.SetLanguage(account->m_language.GetLanguageCode(account->m_language.m_selectedIndex));
+	m_httpClient.Enqueue(builder.GetUrl(), 0,
+			     new MemberCallback2<InitSessionScene, HttpRequestJob *, int32_t>(
+				     this, &InitSessionScene::OnEulaDatFetched));
 }
 
-void InitSessionScene::OnEulaDatFetched(HttpRequestJob *job, int32_t result, void *userData)
+void InitSessionScene::OnPasswordLoginDone(int32_t result, void *userData)
 {
 	(void)userData;
-	if (result == -1) {
-		m_result = -1;
-		Finish();
+	if (result < 0 && result != SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH) {
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
 		return;
 	}
-
-	int32_t docCount = 0;
-	if (result >= 0 && job->m_buffer.get() != NULL) {
-		const char *text = static_cast<const char *>(job->m_buffer->GetAddr());
-		if (text != NULL)
-			docCount = (int32_t)sce_paf_strtol(text, NULL, 0);
-	}
-	g_accountInfoModel->SetEulaDocCount(docCount);
-	SigninExtPopupClose(-2);
-	m_result = 0;
-	Finish();
+	wstring text(SigninExtGetString(IDParam(0xEF8B3350U)));
+	SigninExtPopupShow(0, text, NULL,
+			   new MemberCallback1<InitSessionScene, int32_t, int32_t>(
+				   this, &InitSessionScene::OnPasswordNoticeClosed, result));
 }
 
 void InitSessionScene::OnRegDateFormatDone(int32_t result, void *userData)
 {
 	(void)userData;
 	if (result < 0) {
-		HandleError(result);
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
+		return;
+	}
+	m_result = 0;
+	Finish();
+}
+
+void InitSessionScene::OnEulaDatFetched(HttpRequestJob *job, int32_t result, void *userData)
+{
+	(void)userData;
+	if (m_result != 0x7FFFFFFF) {
+		if (!m_httpClient.HasActiveJobs())
+			Finish();
+		return;
+	}
+	if (result == -1)
+		return;
+	if (result >= 0) {
+		SharedPtr<Buffer> buffer = job->m_buffer;
+		g_accountInfoModel->SetEulaDocCount(
+			sce_paf_strtol(static_cast<const char *>(buffer->GetAddr()), NULL, 0));
+	} else if (result != SIGNIN_EXT_ERROR_HTTP_STATUS || job->m_statusCode != 404) {
+		Callback0 *callback = new MemberCallback0<InitSessionScene>(
+			this, &InitSessionScene::OnErrorDismissed);
+		ErrorDialogParam err(IDParam(0U), result);
+		SigninExtErrorShow(&err, NULL, callback);
 		return;
 	}
 	SigninExtPopupClose(-2);
@@ -888,53 +913,20 @@ void InitSessionScene::OnRegDateFormatDone(int32_t result, void *userData)
 	Finish();
 }
 
-void InitSessionScene::OnPasswordLoginDone(int32_t result, void *userData)
+void InitSessionScene::OnPopupResult(int32_t result, int32_t userData)
 {
 	(void)userData;
-	if (result == SIGNIN_EXT_ERROR_COMMERCE_PW_EXPIRED) {
-		SigninExtPopupClose(-2);
-		m_result = 4;
-		Finish();
-		return;
-	}
-	if (result < 0) {
-		HandleError(result);
-		return;
-	}
-	SigninExtPopupClose(-2);
-	m_result = 0;
-	Finish();
-}
-
-void InitSessionScene::OnResetPasswordDone(int32_t result, void *userData)
-{
-	(void)userData;
-	if (result == SIGNIN_EXT_ERROR_COMMERCE_RESET_SENT || result >= 0) {
-		SigninExtPopupClose(-2);
-		m_result = 0;
-		Finish();
-		return;
-	}
-	HandleError(result);
-}
-
-void InitSessionScene::HandleError(int32_t errCode)
-{
-	if (errCode == -1) {
+	if (result == -1) {
 		m_result = -1;
 		Finish();
-		return;
 	}
-	if (errCode == SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH) {
-		m_result = 4;
-		Finish();
-		return;
-	}
+}
 
-	ErrorDialogParam err(IDParam(0U), errCode);
-	SigninExtErrorShow(&err, NULL,
-			   new MemberCallback0<InitSessionScene>(
-				   this, &InitSessionScene::OnErrorDismissed));
+void InitSessionScene::OnPasswordNoticeClosed(int32_t result, int32_t loginResult)
+{
+	(void)result;
+	m_result = loginResult == SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH ? 4 : 0;
+	Finish();
 }
 
 void InitSessionScene::OnErrorDismissed(void *userData)
@@ -947,75 +939,54 @@ void InitSessionScene::OnErrorDismissed(void *userData)
 /* ---- SessionExpiredScene ---- */
 
 SessionExpiredScene::SessionExpiredScene(int32_t reason)
-	: PageBase(IDParam(RCO_PAGE_SESSION_EXPIRED)),
-	  m_reason(reason),
-	  m_header(),
-	  m_footer()
-{
-}
-
-SessionExpiredScene::~SessionExpiredScene()
+	: PageBase(IDParam(RCO_PAGE_RESET_EMAIL)), m_reason(reason), m_header(), m_footer()
 {
 }
 
 void SessionExpiredScene::OnCreate(void)
 {
-	IDParam titleId(0U);
+	IDParam titleId;
 	const wchar_t *signInId;
 	if (m_reason != 0) {
-		titleId = IDParam(0x46F7D8ABU);
+		titleId.SetIDHash(0x46F815EBU);
 		signInId = g_passwordChangeModel->m_signInId.m_buf;
 	} else {
-		titleId = IDParam(0xB994933CU);
+		titleId.SetIDHash(0xB992EEBCU);
 		signInId = g_dobVerifyModel->m_signInId.m_buf;
 	}
-
 	m_header.Init(m_scene, titleId);
-	m_footer.Init(m_scene, new VirtualMemberCallback1<SessionExpiredScene, int32_t>(
-			      this, &SessionExpiredScene::OnButtonPressed));
+	m_footer.Init(m_scene, new FooterButtonCallback<SessionExpiredScene>(
+				       this, &SessionExpiredScene::OnButtonPressed));
 	m_footer.SetButtonVisible(0, true);
 	m_footer.SetButtonVisible(1, true);
 	m_footer.SetNextLabel(IDParam(0x805BECA6U));
 
-	Widget *scrollView = m_scene->FindChild(IDParam(RCO_DIALOG_SCROLL), 0);
-	Widget *inner = scrollView->GetInternalWidget();
-
+	Widget *box = m_scene->FindChild(IDParam(0xC8E58A1FU), 0)->GetInternalWidget();
 	if (m_reason != 0) {
-		Plugin::TemplateOpenParam tmplParam;
-		SigninExtTemplateOpen(inner, IDParam(0xCFB12704U), tmplParam);
-
-		const wchar_t *fmt = SigninExtGetString(IDParam(0x8F345388U));
-		wstring msg = SigninExtFormatMessage(fmt, signInId);
-		Widget *msgWidget = m_scene->FindChild(IDParam(0xDEB7FBF1U), 0);
-		msgWidget->SetString(msg);
-
-		if (g_passwordChangeModel->m_countryCode == COUNTRY_CODE('j', 'p')) {
-			Widget *jpNotice = m_scene->FindChild(IDParam(0x0085FEE8U), 0);
-			const wchar_t *jpStr = SigninExtGetString(IDParam(0x128E4203U));
-			jpNotice->SetString(wstring(jpStr));
-		}
+		SigninExtTemplateOpen(box, IDParam(0xCFB0CA84U), Plugin::TemplateOpenParam());
+		wstring text = SigninExtFormatMessage(SigninExtGetString(IDParam(0x8F322688U)),
+						      signInId);
+		m_scene->FindChild(IDParam(0xDEB80331U), 0)->SetString(text);
+		if (g_passwordChangeModel->m_countryCode == COUNTRY_CODE('j', 'p'))
+			m_scene->FindChild(IDParam(0x0085FF48U), 0)
+				->SetString(wstring(SigninExtGetString(IDParam(0x128E2B03U))));
 	} else {
-		Plugin::TemplateOpenParam tmplParam;
-		SigninExtTemplateOpen(inner, IDParam(0x4B582599U), tmplParam);
-
-		Widget *idWidget = m_scene->FindChild(IDParam(0xA88AD8CDU), 0);
-		idWidget->SetString(wstring(signInId));
+		SigninExtTemplateOpen(box, IDParam(0x4B58EEF9U), Plugin::TemplateOpenParam());
+		m_scene->FindChild(IDParam(0xA88B7DCDU), 0)->SetString(wstring(signInId));
 	}
 }
 
-void SessionExpiredScene::OnButtonPressed(int32_t buttonId)
+void SessionExpiredScene::OnButtonPressed(int32_t buttonId, void *userData)
 {
-	if (buttonId == 1) {
-		wstring empty;
-		SigninExtPopupShow(2, &empty, m_scene,
-				   new MemberCallback1<SessionExpiredScene, int32_t>(
-					   this, &SessionExpiredScene::OnSendMailPopupResult));
-		SigninExtTaskStart(new Commerce2SendResetMailTask(
-			new SceneTaskCallback<SessionExpiredScene>(
-				this, &SessionExpiredScene::OnSendMailDone)));
-	} else {
-		PageBase::OnButtonPressed(buttonId);
+	if (buttonId != 1) {
+		PageBase::OnButtonPressed(buttonId, userData);
+		return;
 	}
+	SigninExtPopupShow(2, NULL, m_scene,
+			   new PopupResultCallback<SessionExpiredScene>(
+				   this, &SessionExpiredScene::OnSendMailPopupResult));
+	SigninExtTaskStart(new Commerce2SendResetMailTask(new SceneTaskCallback<SessionExpiredScene>(
+		this, &SessionExpiredScene::OnSendMailDone)));
 }
 
 void SessionExpiredScene::OnSendMailDone(int32_t result, void *userData)
@@ -1038,14 +1009,6 @@ void SessionExpiredScene::OnSendMailPopupResult(int32_t result, void *userData)
 }
 
 /* ---- TermSessionScene ---- */
-
-TermSessionScene::TermSessionScene() : SceneBase()
-{
-}
-
-TermSessionScene::~TermSessionScene()
-{
-}
 
 void TermSessionScene::Start(Callback1<int32_t> *callback)
 {
@@ -1095,21 +1058,17 @@ ChangePasswordScene::ChangePasswordScene()
 {
 }
 
-ChangePasswordScene::~ChangePasswordScene()
-{
-}
-
 void ChangePasswordScene::OnCreate(void)
 {
-	m_header.Init(m_scene, IDParam(0x46F7D8ABU));
-	m_footer.Init(m_scene, new VirtualMemberCallback1<ChangePasswordScene, int32_t>(
+	m_header.Init(m_scene, IDParam(0x46F815EBU));
+	m_footer.Init(m_scene, new FooterButtonCallback<ChangePasswordScene>(
 			      this, &ChangePasswordScene::OnButtonPressed));
 	m_footer.SetButtonVisible(0, true);
 	m_footer.SetButtonVisible(1, true);
 	m_footer.SetNextLabel(IDParam(0x805BECA6U));
 
 	m_model = g_passwordChangeModel;
-	Widget *pwContainer = m_scene->FindChild(IDParam(0xF9717B64U), 0);
+	Widget *pwContainer = m_scene->FindChild(IDParam(0xF97164E4U), 0);
 	m_passwordGroup.Bind(
 		pwContainer, &m_model->m_newPassword, &m_model->m_confirmPassword,
 		new MemberCallback2<ChangePasswordScene, int32_t, const wchar_t *>(
@@ -1121,39 +1080,36 @@ void ChangePasswordScene::OnCreate(void)
 	m_footer.SetNextEnabled(ready, false);
 }
 
-void ChangePasswordScene::OnButtonPressed(int32_t buttonId)
+void ChangePasswordScene::OnButtonPressed(int32_t buttonId, void *userData)
 {
-	if (buttonId == 1) {
-		wstring empty;
-		SigninExtPopupShow(2, &empty, m_scene,
-				   new MemberCallback1<ChangePasswordScene, int32_t>(
-					   this, &ChangePasswordScene::OnChangePopupResult));
-		SigninExtTaskStart(new Commerce2ChangePasswordTask(
-			new SceneTaskCallback<ChangePasswordScene>(
-				this, &ChangePasswordScene::OnChangePasswordDone)));
-	} else {
-		PageBase::OnButtonPressed(buttonId);
+	if (buttonId != 1) {
+		PageBase::OnButtonPressed(buttonId, userData);
+		return;
 	}
+	SigninExtPopupShow(2, NULL, m_scene,
+			   new PopupResultCallback<ChangePasswordScene>(
+				   this, &ChangePasswordScene::OnChangePopupResult));
+	SigninExtTaskStart(new Commerce2ChangePasswordTask(new SceneTaskCallback<ChangePasswordScene>(
+		this, &ChangePasswordScene::OnChangePasswordDone)));
 }
 
 void ChangePasswordScene::OnPasswordFieldChanged(int32_t fieldIndex, const wchar_t *text,
 						 void *userData)
 {
 	(void)userData;
-	IDParam errTitle(0U);
+	IDParam errTitle;
 	int32_t errCode = 0;
 	uint32_t ruleFlags = 0;
 
 	if (fieldIndex == 0) {
 		m_model->SetNewPassword(text);
-		errTitle = IDParam(0x46F7D8ABU);
+		errTitle.SetIDHash(0x46F815EBU);
 		errCode = m_model->m_newPassword.m_errorCode;
 		ruleFlags = m_model->m_newPassword.m_ruleFlags;
 	} else if (fieldIndex == 1) {
 		m_model->SetConfirmPassword(text);
-		errTitle = IDParam(0xBA3619A2U);
+		errTitle.SetIDHash(0xBA366822U);
 		errCode = m_model->m_confirmPassword.m_errorCode;
-		ruleFlags = 0;
 	}
 
 	m_passwordGroup.SyncFromModels();
@@ -1175,8 +1131,7 @@ void ChangePasswordScene::OnChangePasswordDone(int32_t result, void *userData)
 	(void)userData;
 	if (result >= 0) {
 		SigninExtPopupClose(-2);
-		wstring empty;
-		SigninExtPopupShow(1, &empty, m_scene, NULL);
+		SigninExtPopupShow(1, NULL, m_scene, NULL);
 		SigninExtTaskStart(new Commerce2LogoutTask(
 			new SceneTaskCallback<ChangePasswordScene>(
 				this, &ChangePasswordScene::OnLogoutAfterChangeDone)));
@@ -1213,31 +1168,27 @@ VerifyDobScene::VerifyDobScene()
 {
 }
 
-VerifyDobScene::~VerifyDobScene()
-{
-}
-
 void VerifyDobScene::OnCreate(void)
 {
-	m_header.Init(m_scene, IDParam(0xB994933CU));
-	m_footer.Init(m_scene, new VirtualMemberCallback1<VerifyDobScene, int32_t>(
+	m_header.Init(m_scene, IDParam(0xB992EEBCU));
+	m_footer.Init(m_scene, new FooterButtonCallback<VerifyDobScene>(
 			      this, &VerifyDobScene::OnButtonPressed));
 	m_footer.SetButtonVisible(0, true);
 	m_footer.SetButtonVisible(1, true);
 
 	m_model = g_dobVerifyModel;
 
-	Widget *idLabel = m_scene->FindChild(IDParam(0x2B167349U), 0);
-	Widget *idBox = m_scene->FindChild(IDParam(0xF70B77F3U), 0);
+	Widget *idLabel = m_scene->FindChild(IDParam(0x2B165F49U), 0);
+	Widget *idBox = m_scene->FindChild(IDParam(0xF70B5DF3U), 0);
 	m_signInIdRow.BindDirect(
-		idLabel, idBox, IDParam(0xC1C05E8BU), &m_model->m_signInId,
+		idLabel, idBox, IDParam(0xC1C0718BU), &m_model->m_signInId,
 		new MemberCallback1<VerifyDobScene, const wchar_t *>(
 			this, &VerifyDobScene::OnSignInIdCommit));
-	m_signInIdRow.m_textBox.SetPlaceholder(IDParam(0xB459DE1FU));
+	m_signInIdRow.m_textBox.SetHintText(IDParam(0xB459CB1FU));
 	m_signInIdRow.SyncFromModel(0);
 
-	Widget *dobContainer = m_scene->FindChild(IDParam(0x801E7639U), 0);
-	m_dobRow.Bind(dobContainer, IDParam(0x02987C29U), IDParam(0x02987C29U),
+	Widget *dobContainer = m_scene->FindChild(IDParam(0x801E7179U), 0);
+	m_dobRow.Bind(dobContainer, IDParam(0x02987E29U), IDParam(0x02987E29U),
 		      &m_model->m_birthDate,
 		      new MemberCallback1<VerifyDobScene, BirthDateModel *>(
 			      this, &VerifyDobScene::OnDobSelected),
@@ -1249,19 +1200,22 @@ void VerifyDobScene::OnCreate(void)
 	m_footer.SetNextEnabled(ready, false);
 }
 
-void VerifyDobScene::OnButtonPressed(int32_t buttonId)
+void VerifyDobScene::OnButtonPressed(int32_t buttonId, void *userData)
 {
-	if (buttonId == 0) {
+	(void)userData;
+	switch (buttonId) {
+	case 0:
 		SigninExtPlayCommonSE(1);
 		CloseWithResult(-1);
-	} else if (buttonId == 1) {
-		wstring empty;
-		SigninExtPopupShow(2, &empty, m_scene,
-				   new MemberCallback1<VerifyDobScene, int32_t>(
+		break;
+	case 1:
+		SigninExtPopupShow(2, NULL, m_scene,
+				   new PopupResultCallback<VerifyDobScene>(
 					   this, &VerifyDobScene::OnVerifyPopupResult));
 		SigninExtTaskStart(new Commerce2VerifyDobTask(
 			new SceneTaskCallback<VerifyDobScene>(
 				this, &VerifyDobScene::OnVerifyDone)));
+		break;
 	}
 }
 
@@ -1332,14 +1286,14 @@ void DobFieldRow::Bind(Widget *parent, const IDParam &labelId, const IDParam &di
 {
 	SetupContainer(parent, false, openWrapper);
 	Plugin::TemplateOpenParam tmplParam;
-	if (SigninExtTemplateOpen(m_container, IDParam(0xA23E30C9U), tmplParam) < 0) {
+	if (SigninExtTemplateOpen(m_container, IDParam(0xA23E30E9U), tmplParam) < 0) {
 		if (onSelected != NULL)
 			delete onSelected;
 		return;
 	}
 
-	Widget *labelWidget = m_container->FindChild(IDParam(0x1F7159E8U), 0);
-	Widget *btnWidget = m_container->FindChild(IDParam(0x77CC8ED6U), 0);
+	Widget *labelWidget = m_container->FindChild(IDParam(0x1F717488U), 0);
+	Widget *btnWidget = m_container->FindChild(IDParam(0x77CBEFD6U), 0);
 	labelWidget->m_name.m_id = 0;
 	btnWidget->m_name.m_id = 0;
 
@@ -1639,6 +1593,22 @@ void PopupDialog::OnPanelReady(int32_t type, Handler *self, Event *e, void *user
 	PlayOpenAnim();
 }
 
+static __attribute__((always_inline)) inline void SigninExtPopupCloseInline(int32_t result)
+{
+	if (s_popupDialog != NULL) {
+		s_popupDialog->Close(true);
+		delete s_popupDialog;
+		s_popupDialog = NULL;
+		if (s_popupCallback != NULL) {
+			Callback1<int32_t> *cb = s_popupCallback;
+			s_popupCallback = NULL;
+			if (result != -2)
+				cb->Invoke(result);
+			delete cb;
+		}
+	}
+}
+
 void PopupDialog::OnInfoOkClicked(int32_t type, Handler *self, Event *e, void *userData)
 {
 	(void)type;
@@ -1646,7 +1616,7 @@ void PopupDialog::OnInfoOkClicked(int32_t type, Handler *self, Event *e, void *u
 	(void)e;
 	if (s_popupCallback == NULL)
 		SigninExtPlayCommonSE(0);
-	SigninExtPopupClose((int32_t)(intptr_t)userData);
+	SigninExtPopupCloseInline((int32_t)(intptr_t)userData);
 }
 
 void PopupDialog::OnBusyCancelClicked(int32_t type, Handler *self, Event *e, void *userData)
@@ -1672,7 +1642,7 @@ void PopupDialog::OnCommonGuiButton(SceInt32 value, SceInt32 button, void *userD
 
 	SceCommonGuiDialog_BC311DC0(m_commonDialogId);
 	m_commonDialogId = -1;
-	SigninExtPopupClose(mapped);
+	SigninExtPopupCloseInline(mapped);
 }
 
 void SigninExtPopupInit(void)
@@ -1709,21 +1679,10 @@ void SigninExtPopupTerm(void)
 
 void SigninExtPopupClose(int32_t result)
 {
-	if (s_popupDialog != NULL) {
-		s_popupDialog->Close(true);
-		delete s_popupDialog;
-		s_popupDialog = NULL;
-		if (s_popupCallback != NULL) {
-			Callback1<int32_t> *cb = s_popupCallback;
-			s_popupCallback = NULL;
-			if (result != -2)
-				cb->Invoke(result);
-			delete cb;
-		}
-	}
+	SigninExtPopupCloseInline(result);
 }
 
-int32_t SigninExtPopupShow(int32_t type, const wstring *text,
+int32_t SigninExtPopupShow(int32_t type, const wstring &text,
 			   Widget *parentScene, Callback1<int32_t> *callback)
 {
 	if (s_popupDialog != NULL) {
@@ -1745,7 +1704,7 @@ int32_t SigninExtPopupShow(int32_t type, const wstring *text,
 		return SIGNIN_EXT_ERROR_NOMEM;
 	}
 
-	s_popupDialog->Open(type, text, parentScene);
+	s_popupDialog->Open(type, &text, parentScene);
 	s_popupCallback = callback;
 	return 0;
 }
@@ -1761,55 +1720,55 @@ static void LookupErrorMessage(int32_t errorCode, wstring &outMsg)
 	uint32_t resId = 0;
 	switch (errorCode) {
 	case SIGNIN_EXT_ERROR_COMMERCE_BAD_REQUEST:
-		resId = 0xD67905F5U;
+		resId = 0xD679B275U;
 		break;
 	case SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND:
-		resId = 0xD2551728U;
+		resId = 0xD25537E8U;
 		break;
-	case SIGNIN_EXT_ERROR_COMMERCE_PW_WEAK:
-		resId = 0xADB0003AU;
+	case SCE_NP_COMMERCE2_SERVER_ERROR_SESSION_EXPIRED:
+		resId = 0xADAF0EBAU;
 		break;
-	case -2141908972:
-		resId = 0xD7D25EEBU;
+	case SIGNIN_EXT_ERROR_COMMERCE_INVALID_SIGNIN:
+		resId = 0xD7D2840BU;
 		break;
 	case -2141908965:
 	case -2141908964:
-		resId = 0x6FF43E24U;
+		resId = 0x6FF4BFE4U;
 		break;
 	case -2141908963:
-		resId = 0x391BA7BAU;
+		resId = 0x391BA5FAU;
 		break;
-	case -2141908926:
+	case SIGNIN_EXT_ERROR_COMMERCE_REJECTED_INFORMATION:
 	case SIGNIN_EXT_ERROR_COMMERCE_PW_EXPIRED:
 	case -2141908912:
-		resId = 0x305E669FU;
+		resId = 0x305E6DDFU;
 		break;
 	case SIGNIN_EXT_ERROR_COMMERCE_SESSION_EXPIRED:
-		resId = 0x1AB21033U;
+		resId = 0x1AB1F233U;
 		break;
 	case SIGNIN_EXT_ERROR_PW_INVALID_CHAR:
-		resId = 0x305E669FU;
+		resId = 0x305E6DDFU;
 		break;
 	case SIGNIN_EXT_ERROR_PW_POLICY:
-		resId = 0x970B858BU;
+		resId = 0x970B278BU;
 		break;
 	case SIGNIN_EXT_ERROR_PW_MISMATCH:
-		resId = 0x337500E1U;
+		resId = 0x33750881U;
+		break;
+	case SIGNIN_EXT_ERROR_PW_CONTAINS_SIGNIN_ID:
+		resId = 0xA7DA53EDU;
 		break;
 	case SIGNIN_EXT_ERROR_PW_SAME_AS_OLD:
-		resId = 0xA7D9B4ADU;
+		resId = 0x9BF6DAD5U;
 		break;
-	case -2130706427:
-		resId = 0x9BF68905U;
+	case SIGNIN_EXT_ERROR_INVALID_CHARACTER:
+		resId = 0xD25537E8U;
 		break;
-	case SIGNIN_EXT_ERROR_ACCOUNT_NOT_FOUND:
-		resId = 0xD2551728U;
-		break;
-	case -2130706425:
+	case SIGNIN_EXT_ERROR_HTTP_STATUS:
 		resId = 0x5EB9A66FU;
 		break;
-	case -2130706424:
-		resId = 0x46301CE3U;
+	case SIGNIN_EXT_ERROR_ACCOUNT_NOT_FOUND:
+		resId = 0x462FD403U;
 		break;
 	default:
 		break;
@@ -1889,8 +1848,7 @@ public:
 	void OpenCustom(ErrorDialogParam *param);
 	void OpenSystemError(ErrorDialogParam *param);
 	void OnCustomOkClicked(int32_t type, Handler *self, Event *e, void *userData);
-	void OnSystemErrorClosed(SceInt32 value, SceInt32 button, void *userData);
-	static void CloseAndNotify(void);
+	void CloseAndNotify(SceInt32 value, SceInt32 button, void *userData);
 
 	ScrollListEdgeHelper m_edgeBinder;
 };
@@ -1926,11 +1884,7 @@ void ErrorDialog::OpenCustom(ErrorDialogParam *param)
 	scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
 	scrollBar->SetPos(scrollBarPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
 	scrollView->SetScrollBarController(new NoopScrollBarController());
-#else
-	scrollView->SetScrollBarController(new SigninExtScrollBarController());
-#endif
 	m_edgeBinder.Attach(scrollView, m_panel, edgeStyle);
 
 	if (param->titleId.GetIDHash() != 0) {
@@ -1958,7 +1912,7 @@ void ErrorDialog::OpenSystemError(ErrorDialogParam *param)
 	dlgParam.resourcePlugin = SigninExtGetPlugin();
 	dlgParam.option.flags = 4;
 	dlgParam.handler = new MemberCommonGuiHandler<ErrorDialog>(
-		this, &ErrorDialog::OnSystemErrorClosed);
+		this, &ErrorDialog::CloseAndNotify);
 	dlgParam.bgColor[0] = 0.0f;
 	dlgParam.bgColor[1] = 0.0f;
 	dlgParam.bgColor[2] = 0.0f;
@@ -1976,20 +1930,15 @@ void ErrorDialog::OnCustomOkClicked(int32_t type, Handler *self, Event *e, void 
 	(void)e;
 	(void)userData;
 	SigninExtPlayCommonSE(0);
-	CloseAndNotify();
+	CloseAndNotify(0, 0, NULL);
 }
 
-void ErrorDialog::OnSystemErrorClosed(SceInt32 value, SceInt32 button, void *userData)
+void ErrorDialog::CloseAndNotify(SceInt32 value, SceInt32 button, void *userData)
 {
 	(void)value;
 	(void)button;
 	(void)userData;
 	m_commonDialogId = -1;
-	CloseAndNotify();
-}
-
-void ErrorDialog::CloseAndNotify(void)
-{
 	if (s_errorDialog != NULL) {
 		s_errorDialog->Close(true);
 		delete s_errorDialog;
@@ -2130,24 +2079,12 @@ void FormRowBase::SetupContainer(Widget *parent, bool verticalBox, bool openWrap
 	}
 }
 
-/* ---- ScrollListEdgeHelper & SigninExtScrollBarController ---- */
-
-void SigninExtScrollBarController::UpdateLayout(const ScrollViewBarLayout &layout)
+float FormRowBase::GetBoxSpacing(void)
 {
-	if (layout.m_vertical_bar != NULL) {
-		math::v4 sz = *layout.m_vertical_bar->GetSize(0);
-		sz.set_y(layout.m_view_size.extract_y() - 36.0f);
-		layout.m_vertical_bar->SetSize(sz, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-	}
+	return 20.0f;
 }
 
-ScrollListEdgeHelper::ScrollListEdgeHelper() : m_listEdge(NULL)
-{
-}
-
-ScrollListEdgeHelper::~ScrollListEdgeHelper()
-{
-}
+/* ---- ScrollListEdgeHelper ---- */
 
 void ScrollListEdgeHelper::Attach(Widget *parent, Widget *target, const IDParam &styleId)
 {
@@ -2194,6 +2131,11 @@ void TextFieldRow::BindTemplate(Widget *parent, const IDParam &labelId,
 
 	m_label.Bind(labelW, labelId);
 	m_textBox.Bind(static_cast<TextBox *>(boxW), field, onCommit);
+}
+
+void TextFieldRow::BeginEdit(void)
+{
+	m_textBox.BeginEdit();
 }
 
 void TextFieldRow::SyncFromModel(int32_t errCode)
@@ -2363,6 +2305,11 @@ void PasswordInputGroup::Bind(Widget *parent, PasswordField *pwField,
 	SyncFromModels();
 }
 
+float PasswordInputGroup::GetBoxSpacing(void)
+{
+	return 12.0f;
+}
+
 void PasswordInputGroup::SyncFromModels(void)
 {
 	if (m_pwField != NULL && m_confirmField != NULL) {
@@ -2373,10 +2320,14 @@ void PasswordInputGroup::SyncFromModels(void)
 
 void PasswordInputGroup::BeginEditField(int32_t fieldIndex)
 {
-	if (fieldIndex == 0)
-		m_pwRow.m_textBox.BeginEdit();
-	else if (fieldIndex == 1)
-		m_confirmRow.m_textBox.BeginEdit();
+	switch (fieldIndex) {
+	case 0:
+		m_pwRow.BeginEdit();
+		break;
+	case 1:
+		m_confirmRow.BeginEdit();
+		break;
+	}
 }
 
 int32_t PasswordInputGroup::GetFieldEditState(int32_t fieldIndex) const
@@ -2649,6 +2600,17 @@ void SigninExtImeEndEdit(void)
 	}
 }
 
+void SigninExtImeTerm(void)
+{
+	s_suspendedEditTextBox = NULL;
+	TextBoxEditListener *listener = wutil::GetEditListener();
+	if (listener != NULL) {
+		TextBox *tb = listener->GetTextBox();
+		if (tb != NULL)
+			tb->EndEdit();
+	}
+}
+
 void SigninExtImeSuspendEdit(void)
 {
 	TextBoxEditListener *listener = wutil::GetEditListener();
@@ -2745,7 +2707,7 @@ void TextBoxController::Bind(TextBox *textBox, TextInputField *field,
 		false);
 }
 
-void TextBoxController::SetPlaceholder(const IDParam &textId)
+void TextBoxController::SetHintText(const IDParam &textId)
 {
 	if (m_textBox == NULL)
 		return;
@@ -2944,7 +2906,7 @@ void SigninExtEnvTerm(void)
 	SigninExtPopupTerm();
 	SigninExtDobDialogTerm();
 	SigninExtListDialogTerm();
-	SigninExtImeEndEdit();
+	SigninExtImeTerm();
 
 	Framework *fw = Framework::Instance();
 	fw->SetLocale((Locale)s_savedSystemLocale);

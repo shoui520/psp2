@@ -11,6 +11,7 @@
 #include <std/string>
 #include <framework.h>
 #include <kernel/sysmodule.h>
+#include "../../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.h"
 #include "signin_ext_internal.h"
 
 extern "C" {
@@ -60,9 +61,8 @@ int32_t SigninExtCommerceTerm(void)
 	if (s_sysmoduleLoaded) {
 		Framework *fw = Framework::Instance();
 		if (fw->GetMode() == 5) {
-			SysmoduleUserOpt opt = { 0, NULL, { 0, 0 } };
-			sceSysmoduleUnloadModuleInternalWithArg(
-				SCE_SYSMODULE_INTERNAL_NP_COMMERCE2_ID, 0, NULL, &opt);
+			sceSysmoduleUnloadModuleInternalWithArgUser(
+				SCE_SYSMODULE_INTERNAL_NP_COMMERCE2_ID, 0, NULL, 0, NULL);
 		} else {
 			sceSysmoduleUnloadModule(SCE_SYSMODULE_NP_COMMERCE2_ID);
 		}
@@ -98,9 +98,8 @@ int32_t SigninExtCommerceInit(void)
 	if (sceSysmoduleIsLoaded(SCE_SYSMODULE_NP_COMMERCE2_ID) < 0) {
 		Framework *fw = Framework::Instance();
 		if (fw->GetMode() == 5) {
-			SysmoduleUserOpt opt = { 16, NULL, { 0, 0 } };
-			ret = sceSysmoduleLoadModuleInternalWithArg(
-				SCE_SYSMODULE_INTERNAL_NP_COMMERCE2_ID, 0, NULL, &opt);
+			ret = sceSysmoduleLoadModuleInternalWithArgUser(
+				SCE_SYSMODULE_INTERNAL_NP_COMMERCE2_ID, 0, NULL, 16, NULL);
 		} else {
 			ret = sceSysmoduleLoadModule(SCE_SYSMODULE_NP_COMMERCE2_ID);
 		}
@@ -192,7 +191,7 @@ int32_t Commerce2RequestTask::Run(void)
 
 void Commerce2RequestTask::Finish(int32_t result)
 {
-	if (result == SIGNIN_EXT_ERROR_COMMERCE_SESSION_EXPIRED)
+	if (result == SCE_NP_COMMERCE2_SERVER_ERROR_SESSION_EXPIRED)
 		s_sessionActive = false;
 	JobTask::Finish(result);
 }
@@ -217,11 +216,6 @@ static void ExecuteSyncLogout(void)
 }
 
 /* ---- 1. Country list task ---- */
-
-Commerce2GetCountryListTask::Commerce2GetCountryListTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
 
 int32_t Commerce2GetCountryListTask::CreateReq(void)
 {
@@ -248,11 +242,6 @@ void Commerce2GetCountryListTask::OnComplete(int32_t result)
 
 /* ---- 2. Login for EULA acceptance ---- */
 
-Commerce2EulaLoginTask::Commerce2EulaLoginTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2EulaLoginTask::Run(void)
 {
 	if (s_sessionActive)
@@ -269,8 +258,8 @@ int32_t Commerce2EulaLoginTask::SendReq(void)
 {
 	string idUtf8;
 	string pwUtf8;
-	g_credentialsModel->m_id.ToUtf8(&idUtf8);
-	g_credentialsModel->m_password.ToUtf8(&pwUtf8);
+	g_credentialsModel->m_credentials.m_id.ToUtf8(&idUtf8);
+	g_credentialsModel->m_credentials.m_password.ToUtf8(&pwUtf8);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, idUtf8.c_str(), pwUtf8.c_str(), 0);
 }
 
@@ -298,11 +287,6 @@ void Commerce2EulaLoginTask::OnComplete(int32_t result)
 
 /* ---- 3. Accept EULA ---- */
 
-Commerce2AcceptEulaTask::Commerce2AcceptEulaTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2AcceptEulaTask::CreateReq(void)
 {
 	return SceNpCommerce2_76DA0D80(s_commerceCtxId, &m_reqId);
@@ -320,11 +304,6 @@ int32_t Commerce2AcceptEulaTask::RecvResp(void)
 }
 
 /* ---- 4. Verify date of birth ---- */
-
-Commerce2VerifyDobTask::Commerce2VerifyDobTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
 
 int32_t Commerce2VerifyDobTask::Run(void)
 {
@@ -363,11 +342,6 @@ void Commerce2VerifyDobTask::OnComplete(int32_t result)
 
 /* ---- 5. Send password reset email ---- */
 
-Commerce2SendResetMailTask::Commerce2SendResetMailTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2SendResetMailTask::CreateReq(void)
 {
 	return SceNpCommerce2_4615377F(s_commerceCtxId, &m_reqId);
@@ -393,11 +367,6 @@ void Commerce2SendResetMailTask::OnComplete(int32_t result)
 
 /* ---- 6. Login for password change ---- */
 
-Commerce2PasswordLoginTask::Commerce2PasswordLoginTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2PasswordLoginTask::Run(void)
 {
 	if (s_sessionActive)
@@ -414,8 +383,8 @@ int32_t Commerce2PasswordLoginTask::SendReq(void)
 {
 	string idUtf8;
 	string pwUtf8;
-	g_credentialsModel->m_id.ToUtf8(&idUtf8);
-	g_credentialsModel->m_password.ToUtf8(&pwUtf8);
+	g_credentialsModel->m_credentials.m_id.ToUtf8(&idUtf8);
+	g_credentialsModel->m_credentials.m_password.ToUtf8(&pwUtf8);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, idUtf8.c_str(), pwUtf8.c_str(), 0);
 }
 
@@ -455,11 +424,6 @@ void Commerce2PasswordLoginTask::OnComplete(int32_t result)
 
 /* ---- 7. Change password ---- */
 
-Commerce2ChangePasswordTask::Commerce2ChangePasswordTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2ChangePasswordTask::CreateReq(void)
 {
 	return SceNpCommerce2_F4DD3FD8(s_commerceCtxId, &m_reqId);
@@ -490,9 +454,9 @@ int32_t Commerce2ChangePasswordTask::RecvResp(void)
 		sce_paf_strncpy(pwBuf, pwUtf8.c_str(), 0x1E);
 
 		ret = SceNpManager_455E05C1(g_passwordChangeModel->m_accountId, idBuf, pwBuf);
-		if (ret == SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH)
+		if (ret == SIGNIN_EXT_ERROR_NP_NOT_REGISTERED)
 			ret = 0;
-	} else if (ret == SIGNIN_EXT_ERROR_COMMERCE_BAD_REQUEST) {
+	} else if (ret == SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND) {
 		SceNpCommerce2ErrorList errList;
 		if (SceNpCommerce2_8F24F115(&errList, s_commerceRecvBuf, m_recvSize) >= 0) {
 			for (uint32_t i = 0; i < errList.count; ++i) {
@@ -517,11 +481,6 @@ void Commerce2ChangePasswordTask::OnComplete(int32_t result)
 
 /* ---- 8. Reset password by sign-in ID ---- */
 
-Commerce2ResetPasswordTask::Commerce2ResetPasswordTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
-
 int32_t Commerce2ResetPasswordTask::CreateReq(void)
 {
 	return SceNpCommerce2_9FD5705B(s_commerceCtxId, &m_reqId);
@@ -530,7 +489,7 @@ int32_t Commerce2ResetPasswordTask::CreateReq(void)
 int32_t Commerce2ResetPasswordTask::SendReq(void)
 {
 	string idUtf8;
-	g_credentialsModel->m_id.ToUtf8(&idUtf8);
+	g_credentialsModel->m_credentials.m_id.ToUtf8(&idUtf8);
 	return SceNpCommerce2_B7552026(m_reqId, idUtf8.c_str());
 }
 
@@ -544,17 +503,12 @@ void Commerce2ResetPasswordTask::OnComplete(int32_t result)
 {
 	if (result == SIGNIN_EXT_ERROR_COMMERCE_RESET_SENT)
 		result = 0;
-	else if (result == SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND)
+	else if (result == SIGNIN_EXT_ERROR_COMMERCE_INVALID_SIGNIN)
 		result = SIGNIN_EXT_ERROR_ACCOUNT_NOT_FOUND;
 	TaskBase::OnComplete(result);
 }
 
 /* ---- 9. Logout ---- */
-
-Commerce2LogoutTask::Commerce2LogoutTask(Callback1<int32_t> *callback)
-	: Commerce2RequestTask(callback)
-{
-}
 
 int32_t Commerce2LogoutTask::Run(void)
 {

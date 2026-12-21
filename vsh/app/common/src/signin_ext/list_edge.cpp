@@ -198,10 +198,6 @@ StyleListEdge::StyleListEdge()
 	m_drawobj_param_list.push_back(&m_lowerObj);
 }
 
-StyleListEdge::~StyleListEdge()
-{
-}
-
 const char *StyleListEdge::GetParamName() const
 {
 	return m_param_name;

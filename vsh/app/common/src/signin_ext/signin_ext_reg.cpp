@@ -54,14 +54,14 @@ void PowerTickGuard::OnTick(void *userData)
 	sceKernelPowerTick(1);
 }
 
-/* ---- RegDateFormatTask ---- */
+/* ---- RegTask, RegDateFormatTask ---- */
 
-RegDateFormatTask::RegDateFormatTask(Callback1<int32_t> *callback)
+RegTask::RegTask(Callback1<int32_t> *callback)
 	: JobTask(SigninExtGetJobQueue(), callback, "SceSigninExtReg")
 {
 }
 
-RegDateFormatTask::~RegDateFormatTask()
+RegTask::~RegTask()
 {
 }
 
@@ -86,12 +86,10 @@ int32_t RegDateFormatTask::Run(void)
 
 /* ---- Common sound effect helper ---- */
 
-void SigninExtPlayCommonSE(uint32_t index)
+void SigninExtPlayCommonSE(int32_t index, float volume)
 {
-	if (index <= 5) {
-		Framework *fw = Framework::Instance();
-		fw->PlayCommonSE(s_commonSeIds[index], 1.0f, false);
-	}
+	if (index >= 0 && index < 6)
+		Framework::Instance()->PlayCommonSE(s_commonSeIds[index], volume, false);
 }
 
 /* ---- TaskManager ---- */
@@ -104,7 +102,7 @@ bool SigninExtTaskIsRunning(void)
 void SigninExtTaskCancel(void)
 {
 	if (s_activeTask != NULL)
-		s_activeTask->Cancel();
+		s_activeTask->Abort();
 }
 
 void SigninExtTaskStart(TaskBase *task)
@@ -123,11 +121,6 @@ void SigninExtTaskStart(TaskBase *task)
 }
 
 /* ---- TaskBase ---- */
-
-TaskBase::TaskBase(Callback1<int32_t> *callback)
-	: m_callback(callback)
-{
-}
 
 TaskBase::~TaskBase()
 {
@@ -173,9 +166,9 @@ void JobTask::Start(void)
 	m_queue->Enqueue(item);
 }
 
-void JobTask::Cancel(void)
+void JobTask::Abort(void)
 {
-	JobItem::Cancel();
+	Cancel();
 }
 
 void JobTask::Complete(int32_t result)

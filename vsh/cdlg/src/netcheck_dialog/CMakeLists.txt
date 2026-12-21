@@ -61,6 +61,7 @@ psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
@@ -82,14 +83,10 @@ target_include_directories(vs0_sys_external_libcdlg_netcheck PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
 )
 
-target_compile_definitions(vs0_sys_external_libcdlg_netcheck PRIVATE PSP2_STRIP_UNUSED NETCHECK_EXACT_SCROLLBAR_CTRL)
+target_compile_definitions(vs0_sys_external_libcdlg_netcheck PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_netcheck PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=_Z15shellFormatTextPKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_=_Z22SigninExtFormatMessagePKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_
-	-Wl,--undefined=_ZN3paf4listIP15ImageCacheEntryNS_9allocatorIS2_EEED1Ev
-	-Wl,--undefined=_ZN3paf4listIP9Callback3IPKciNS_13intrusive_ptrINS_5graph7SurfaceEEEENS_9allocatorIS9_EEED1Ev
-	-Wl,--undefined=_ZN8TaskBaseC2EP9Callback1IiE
-	-Wl,--undefined=_ZN8TaskBaseD2Ev
 )
 
 set_source_files_properties(
@@ -117,7 +114,6 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
-	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
@@ -132,8 +128,12 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=40"
 )
 set_source_files_properties(
-	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=25"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp
@@ -157,8 +157,15 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS "PATCH_CHK_CHANGEINFO_INLINE_VEC_DTOR;PATCH_CHK_NETCHECK_OUTLINE"
 )
 set_source_files_properties(
+	nc_signin_plugin.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_util.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_VECTOR_INLINE_DTOR"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )

@@ -71,10 +71,6 @@ EulaUrlBuilder::EulaUrlBuilder()
 {
 }
 
-EulaUrlBuilder::~EulaUrlBuilder()
-{
-}
-
 void EulaUrlBuilder::SetVersioned(int32_t versioned)
 {
 	if (m_versioned != versioned) {
@@ -183,11 +179,6 @@ void TextInputField::SetUtf8(const char *src)
 	SetWide(wide.c_str());
 }
 
-void TextInputField::Clear(void)
-{
-	SetWide(NULL);
-}
-
 bool TextInputField::Equals(const TextInputField &other) const
 {
 	return m_length != 0 && other.m_length != 0 &&
@@ -205,7 +196,7 @@ public:
 			m_shadow->DestroyWidget();
 	}
 
-	virtual void OnUpdate(void)
+	virtual void OnTick(void *, void *)
 	{
 		if (m_shadow == NULL)
 			return;
@@ -215,12 +206,12 @@ public:
 			m_shadow->SetScale_core(math::v4(s, s, s, s), 0xFF04);
 			m_shadow->SetMetaAlpha_core(t / 0.8f);
 		} else {
-			float s = 1.1f - ((t - 0.8f) / 0.2f) * 0.1f;
+			float s = 1.1f - ((t - 0.8f) / (1.0f - 0.8f)) * (1.1f - 1.0f);
 			m_shadow->SetScale_core(math::v4(s, s, s, s), 0xFF04);
 		}
 	}
 
-	virtual void OnFinish(void)
+	virtual void OnFinish(void *, void *)
 	{
 		if (m_shadow != NULL) {
 			m_shadow->DestroyWidget();
@@ -260,17 +251,17 @@ public:
 			m_shadow->DestroyWidget();
 	}
 
-	virtual void OnUpdate(void)
+	virtual void OnTick(void *, void *)
 	{
 		if (m_shadow == NULL)
 			return;
 		float t = m_timer->m_mapped_x;
-		float s = 1.0f - t * 0.2f;
+		float s = 1.0f - t * (1.0f - 0.8f);
 		m_shadow->SetScale_core(math::v4(s, s, s, s), 0xFF04);
 		m_shadow->SetMetaAlpha_core(1.0f - t);
 	}
 
-	virtual void OnFinish(void)
+	virtual void OnFinish(void *, void *)
 	{
 		if (m_shadow != NULL) {
 			m_shadow->DestroyWidget();
@@ -772,11 +763,7 @@ void InfoScrollDialog::Open(const IDParam &titleId, const IDParam &templateId, W
 	scrollBar->SetPos(math::v4(-12.0f, -252.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
 	scrollView->SetScrollBarController(new NoopScrollBarController());
-#else
-	scrollView->SetScrollBarController(new SigninExtScrollBarController());
-#endif
 	m_edgeBinder.Attach(scrollView, m_panel, IDParam(RCO_STYLE_LIST_EDGE_STD));
 
 	Widget *titleWidget = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
@@ -1043,11 +1030,7 @@ void ListSelectDialog::Open(const ListSelectDialogParam *param)
 	scrollBar->SetPos(math::v4(-12.0f, -268.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
-#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
 	listView->SetScrollBarController(new NoopScrollBarController());
-#else
-	listView->SetScrollBarController(new SigninExtScrollBarController());
-#endif
 
 	float topMargin = 0.0f;
 	float bottomMargin = 0.0f;
@@ -1298,7 +1281,7 @@ static intrusive_ptr<Surface> ImageJobCreateSurface(
 HttpImageFetchJob::HttpImageFetchJob(HttpClient *client, const char *url,
 				     Callback2<HttpImageFetchJob *, int32_t> *callback,
 				     const HttpImageRequestOption *opt)
-	: HttpRequestJob(client, url, 1, NULL),
+	: HttpRequestJob(client, url, 1, NULL, "SceSigninExtImage"),
 	  m_imageCallback(callback),
 	  m_width(opt->width),
 	  m_height(opt->height),
@@ -1393,12 +1376,12 @@ void HttpImageClient::EnqueueImage(const char *url,
 static const wchar_t *(*s_customFormatHandler)(wchar_t ch) = NULL;
 
 wstring SigninExtFormatMessage(const wchar_t *fmt,
-			       const wchar_t *a1, const wchar_t *a2, const wchar_t *a3,
-			       const wchar_t *a4, const wchar_t *a5, const wchar_t *a6,
-			       const wchar_t *a7, const wchar_t *a8, const wchar_t *a9,
-			       const wchar_t *a10, const wchar_t *a11)
+			       const wchar_t *replacement1, const wchar_t *replacement2, const wchar_t *replacement3,
+			       const wchar_t *replacement4, const wchar_t *replacement5, const wchar_t *replacement6,
+			       const wchar_t *replacement7, const wchar_t *replacement8, const wchar_t *replacement9,
+			       const wchar_t *replacement10, const wchar_t *replacement11)
 {
-	const wchar_t *args[11] = { a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11 };
+	const wchar_t *args[11] = { replacement1, replacement2, replacement3, replacement4, replacement5, replacement6, replacement7, replacement8, replacement9, replacement10, replacement11 };
 	wstring out;
 	const wchar_t *p = fmt;
 	int32_t replaced = 0;

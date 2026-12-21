@@ -20,13 +20,13 @@ using namespace paf::datetime;
 
 /* Global model instances shared across scenes and Commerce2 jobs */
 SignInCredentialsModel *g_credentialsModel = NULL;
-void *g_unusedModelSlot1 = NULL;
+ModelBase *g_credentialsCompanionModel = NULL;
 AccountInfoModel *g_accountInfoModel = NULL;
-void *g_unusedModelSlot2 = NULL;
+ModelBase *g_accountInfoCompanionModel = NULL;
 PasswordChangeModel *g_passwordChangeModel = NULL;
-void *g_unusedModelSlot3 = NULL;
+ModelBase *g_passwordChangeCompanionModel = NULL;
 DobVerifyModel *g_dobVerifyModel = NULL;
-void *g_unusedModelSlot4 = NULL;
+ModelBase *g_dobVerifyCompanionModel = NULL;
 
 static int32_t s_cachedCurrentYear = 0;
 static wchar_t s_yearBuf[8];
@@ -64,57 +64,39 @@ int32_t SigninExtFindLanguageIndex(const char *langCode)
 	return 1;
 }
 
-int32_t SigninExtAdjustLanguageForCountry(int32_t langIndex, uint32_t countryCode)
-{
-	if (langIndex == 7 && countryCode == COUNTRY_CODE('b', 'r'))
-		return 17;
-	if (langIndex == 1 &&
-	    countryCode != COUNTRY_CODE('u', 's') &&
-	    countryCode != COUNTRY_CODE('c', 'a') &&
-	    countryCode != COUNTRY_CODE('m', 'x') &&
-	    countryCode != COUNTRY_CODE('b', 'r') &&
-	    countryCode != COUNTRY_CODE('c', 'l') &&
-	    countryCode != COUNTRY_CODE('p', 'e') &&
-	    countryCode != COUNTRY_CODE('a', 'r') &&
-	    countryCode != COUNTRY_CODE('c', 'o')) {
-		return 18;
-	}
-	return langIndex;
-}
-
 void SigninExtModelsInit(void)
 {
 }
 
 void SigninExtClearAllModels(void)
 {
-	if (g_unusedModelSlot3 != NULL) {
-		delete static_cast<ModelBase *>(g_unusedModelSlot3);
-		g_unusedModelSlot3 = NULL;
+	if (g_passwordChangeCompanionModel != NULL) {
+		delete g_passwordChangeCompanionModel;
+		g_passwordChangeCompanionModel = NULL;
 	}
 	if (g_passwordChangeModel != NULL) {
 		delete g_passwordChangeModel;
 		g_passwordChangeModel = NULL;
 	}
-	if (g_unusedModelSlot4 != NULL) {
-		delete static_cast<ModelBase *>(g_unusedModelSlot4);
-		g_unusedModelSlot4 = NULL;
+	if (g_dobVerifyCompanionModel != NULL) {
+		delete g_dobVerifyCompanionModel;
+		g_dobVerifyCompanionModel = NULL;
 	}
 	if (g_dobVerifyModel != NULL) {
 		delete g_dobVerifyModel;
 		g_dobVerifyModel = NULL;
 	}
-	if (g_unusedModelSlot1 != NULL) {
-		delete static_cast<ModelBase *>(g_unusedModelSlot1);
-		g_unusedModelSlot1 = NULL;
+	if (g_credentialsCompanionModel != NULL) {
+		delete g_credentialsCompanionModel;
+		g_credentialsCompanionModel = NULL;
 	}
 	if (g_credentialsModel != NULL) {
 		delete g_credentialsModel;
 		g_credentialsModel = NULL;
 	}
-	if (g_unusedModelSlot2 != NULL) {
-		delete static_cast<ModelBase *>(g_unusedModelSlot2);
-		g_unusedModelSlot2 = NULL;
+	if (g_accountInfoCompanionModel != NULL) {
+		delete g_accountInfoCompanionModel;
+		g_accountInfoCompanionModel = NULL;
 	}
 	if (g_accountInfoModel != NULL) {
 		delete g_accountInfoModel;
@@ -124,15 +106,6 @@ void SigninExtClearAllModels(void)
 }
 
 /* ---- AccountInfoModel ---- */
-
-AccountInfoModel::AccountInfoModel()
-	: m_country(), m_language(), m_eulaDocCount(0), m_eulaDocIndex(0)
-{
-}
-
-AccountInfoModel::~AccountInfoModel()
-{
-}
 
 int32_t AccountInfoModel::LoadFromCommerceAccount(const SceNpCommerce2AccountInfo *info)
 {
@@ -173,13 +146,6 @@ void AccountInfoModel::AdvanceEulaDoc(void)
 
 /* ---- SpinFieldModel / YearField / MonthField / DayField ---- */
 
-void SpinFieldModel::SetValue(int32_t value)
-{
-	if (value < m_min || value > m_max)
-		value = -1;
-	m_value = value;
-}
-
 YearField::YearField(int32_t minYear, int32_t maxYear, int32_t value)
 {
 	m_min = 0;
@@ -209,12 +175,12 @@ const wchar_t *YearField::FormatValue(int32_t value)
 	return SigninExtGetString(IDParam(RCO_STR_YEAR_PLACEHOLDER));
 }
 
-MonthField::MonthField()
+MonthField::MonthField(int32_t value)
 {
 	m_min = 1;
 	m_max = 12;
 	m_value = -1;
-	SetValue(0);
+	SetValue(value);
 }
 
 const wchar_t *MonthField::FormatValue(int32_t value)
@@ -226,12 +192,12 @@ const wchar_t *MonthField::FormatValue(int32_t value)
 	return SigninExtGetString(IDParam(RCO_STR_MONTH_PLACEHOLDER));
 }
 
-DayField::DayField()
+DayField::DayField(int32_t value)
 {
 	m_min = 1;
 	m_max = 31;
 	m_value = -1;
-	SetValue(0);
+	SetValue(value);
 }
 
 const wchar_t *DayField::FormatValue(int32_t value)
@@ -244,16 +210,6 @@ const wchar_t *DayField::FormatValue(int32_t value)
 }
 
 /* ---- BirthDateModel ---- */
-
-BirthDateModel::BirthDateModel()
-	: m_dateFormat(0),
-	  m_year(0, 0, 0),
-	  m_month(),
-	  m_day(),
-	  m_status(2),
-	  m_errorCode(0)
-{
-}
 
 int32_t BirthDateModel::Validate(void)
 {
@@ -331,36 +287,30 @@ int32_t BirthDateModel::SetDay(int32_t day)
 
 wstring BirthDateModel::FormatDisplayString(void)
 {
-	const wchar_t *p1;
-	const wchar_t *p2;
-	const wchar_t *p3;
+	const wchar_t *firstDatePart;
+	const wchar_t *secondDatePart;
+	const wchar_t *thirdDatePart;
 
 	if (m_dateFormat == 0) {
-		p1 = m_year.FormatValue(m_year.m_value);
-		p2 = m_month.FormatValue(m_month.m_value);
-		p3 = m_day.FormatValue(m_day.m_value);
+		firstDatePart = m_year.FormatValue(m_year.m_value);
+		secondDatePart = m_month.FormatValue(m_month.m_value);
+		thirdDatePart = m_day.FormatValue(m_day.m_value);
 	} else if (m_dateFormat == 1) {
-		p1 = m_month.FormatValue(m_month.m_value);
-		p2 = m_day.FormatValue(m_day.m_value);
-		p3 = m_year.FormatValue(m_year.m_value);
+		firstDatePart = m_month.FormatValue(m_month.m_value);
+		secondDatePart = m_day.FormatValue(m_day.m_value);
+		thirdDatePart = m_year.FormatValue(m_year.m_value);
 	} else {
-		p1 = m_day.FormatValue(m_day.m_value);
-		p2 = m_month.FormatValue(m_month.m_value);
-		p3 = m_year.FormatValue(m_year.m_value);
+		firstDatePart = m_day.FormatValue(m_day.m_value);
+		secondDatePart = m_month.FormatValue(m_month.m_value);
+		thirdDatePart = m_year.FormatValue(m_year.m_value);
 	}
 
 	wchar_t buf[16];
-	sce_paf_swprintf(buf, 16, L"%s / %s / %s", p1, p2, p3);
+	sce_paf_swprintf(buf, 16, L"%s / %s / %s", firstDatePart, secondDatePart, thirdDatePart);
 	return wstring(buf);
 }
 
 /* ---- LanguageModel ---- */
-
-LanguageModel::LanguageModel()
-	: m_countryEntry(NULL)
-{
-	m_selectedIndex = -1;
-}
 
 void LanguageModel::BindCountry(const CountryModel *country)
 {
@@ -454,9 +404,9 @@ void PasswordField::Validate(void)
 	}
 }
 
-void PasswordField::Clear(void)
+void PasswordField::SetWide(const wchar_t *src)
 {
-	TextInputField::Clear();
+	TextInputField::SetWide(src);
 	Validate();
 }
 
@@ -472,8 +422,8 @@ void PasswordField::MarkConflict(uint32_t conflictBit)
 void PasswordField::SetServerResult(int32_t err)
 {
 	m_status = (err < 0) ? 1 : 0;
-	if (err == SIGNIN_EXT_ERROR_COMMERCE_PW_WEAK ||
-	    err == SIGNIN_EXT_ERROR_COMMERCE_BAD_REQUEST ||
+	if (err == SIGNIN_EXT_ERROR_COMMERCE_REJECTED_INFORMATION ||
+	    err == SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND ||
 	    err == SIGNIN_EXT_ERROR_PW_SAME_AS_OLD) {
 		m_errorCode = err;
 	} else {
@@ -486,9 +436,9 @@ ConfirmPasswordField::ConfirmPasswordField()
 {
 }
 
-void ConfirmPasswordField::Clear(void)
+void ConfirmPasswordField::SetWide(const wchar_t *src)
 {
-	TextInputField::Clear();
+	TextInputField::SetWide(src);
 	m_status = 1;
 	m_errorCode = 0;
 }
@@ -521,15 +471,11 @@ PasswordChangeModel::PasswordChangeModel()
 {
 }
 
-PasswordChangeModel::~PasswordChangeModel()
+void PasswordChangeModel::Reset(const SignInCredentials *credentials)
 {
-}
-
-void PasswordChangeModel::Reset(bool clearCredentials)
-{
-	if (clearCredentials) {
-		m_signInId.Clear();
-		m_currentPassword.Clear();
+	if (credentials != NULL) {
+		m_signInId.SetWide(credentials->m_id.m_buf);
+		m_currentPassword.SetWide(credentials->m_password.m_buf);
 	}
 }
 
@@ -550,10 +496,9 @@ int32_t PasswordChangeModel::LoadFromCommerceAccount(const SceNpCommerce2Account
 	return 0;
 }
 
-int32_t PasswordChangeModel::SetNewPassword(const wchar_t *pw)
+void PasswordChangeModel::SetNewPassword(const wchar_t *pw)
 {
 	m_newPassword.SetWide(pw);
-	m_newPassword.Validate();
 	m_confirmPassword.CheckMatch(m_newPassword);
 	if (m_newPassword.Equals(m_signInId))
 		m_newPassword.MarkConflict(0x20);
@@ -561,31 +506,12 @@ int32_t PasswordChangeModel::SetNewPassword(const wchar_t *pw)
 		m_newPassword.MarkConflict(0x40);
 	if (m_newPassword.Equals(m_currentPassword))
 		m_newPassword.MarkConflict(0x80);
-	return m_newPassword.m_errorCode;
 }
 
 int32_t PasswordChangeModel::SetConfirmPassword(const wchar_t *pw)
 {
 	m_confirmPassword.SetWide(pw);
 	return m_confirmPassword.CheckMatch(m_newPassword);
-}
-
-void PasswordChangeModel::ClearNewPassword(void)
-{
-	m_newPassword.Clear();
-	m_confirmPassword.CheckMatch(m_newPassword);
-	if (m_newPassword.Equals(m_signInId))
-		m_newPassword.MarkConflict(0x20);
-	if (m_newPassword.Equals(m_onlineId))
-		m_newPassword.MarkConflict(0x40);
-	if (m_newPassword.Equals(m_currentPassword))
-		m_newPassword.MarkConflict(0x80);
-}
-
-void PasswordChangeModel::ClearConfirmPassword(void)
-{
-	m_confirmPassword.Clear();
-	m_confirmPassword.CheckMatch(m_newPassword);
 }
 
 /* ---- DobVerifyModel ---- */
@@ -595,14 +521,10 @@ DobVerifyModel::DobVerifyModel()
 {
 }
 
-DobVerifyModel::~DobVerifyModel()
+void DobVerifyModel::Reset(const SignInCredentials *credentials)
 {
-}
-
-void DobVerifyModel::Reset(bool clearSignInId)
-{
-	if (clearSignInId)
-		m_signInId.Clear();
+	if (credentials != NULL)
+		m_signInId.SetWide(credentials->m_id.m_buf);
 }
 
 /* ---- ExternalStringField / SignInCredentialsModel ---- */
@@ -611,12 +533,6 @@ ExternalStringField::ExternalStringField(int32_t maxLen)
 	: m_buf(NULL), m_maxLen(maxLen), m_length(0)
 {
 }
-
-#ifndef NETCHECK_EXACT_SCROLLBAR_CTRL
-ExternalStringField::~ExternalStringField()
-{
-}
-#endif
 
 void ExternalStringField::AttachBuffer(wchar_t *buf)
 {
@@ -638,13 +554,4 @@ void ExternalStringField::SetString(const wchar_t *src)
 		m_buf[0] = L'\0';
 		m_length = 0;
 	}
-}
-
-SignInCredentialsModel::SignInCredentialsModel()
-	: m_id(63), m_password(30)
-{
-}
-
-SignInCredentialsModel::~SignInCredentialsModel()
-{
 }

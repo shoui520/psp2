@@ -85,49 +85,33 @@ public:
 	virtual SigninExtState *NextState(int32_t result);
 };
 
-class StateInitSession : public SigninExtState {
+class StateInitEula : public SigninExtState {
 public:
-	explicit StateInitSession(int32_t mode) : m_mode(mode) {}
-	virtual ~StateInitSession() {}
-	virtual void CreateScene(void) { m_scene = new InitSessionScene(m_mode); }
-	virtual SigninExtState *NextState(int32_t result);
-
-	int32_t m_mode;
-};
-
-class StateInitEula : public StateInitSession {
-public:
-	StateInitEula() : StateInitSession(0) {}
 	virtual ~StateInitEula() {}
+	virtual void CreateScene(void) { m_scene = new InitSessionScene(0); }
 	virtual SigninExtState *NextState(int32_t result);
 };
 
-class StateInitDob : public StateInitSession {
+class StateInitDob : public SigninExtState {
 public:
-	StateInitDob() : StateInitSession(1) {}
 	virtual ~StateInitDob() {}
+	virtual void CreateScene(void) { m_scene = new InitSessionScene(1); }
 	virtual SigninExtState *NextState(int32_t result);
 };
 
-class StateInitChangePassword : public StateInitSession {
+class StateInitChangePassword : public SigninExtState {
 public:
-	StateInitChangePassword() : StateInitSession(2) {}
 	virtual ~StateInitChangePassword() {}
+	virtual void CreateScene(void) { m_scene = new InitSessionScene(2); }
 	virtual SigninExtState *NextState(int32_t result);
 };
 
-class StateInitResetPassword : public StateInitSession {
+class StateInitResetPassword : public SigninExtState {
 public:
-	StateInitResetPassword() : StateInitSession(3) {}
 	virtual ~StateInitResetPassword() {}
+	virtual void CreateScene(void) { m_scene = new InitSessionScene(3); }
 	virtual SigninExtState *NextState(int32_t result);
 };
-
-SigninExtState *StateInitSession::NextState(int32_t result)
-{
-	(void)result;
-	return NULL;
-}
 
 SigninExtState *StateInitEula::NextState(int32_t result)
 {
@@ -190,8 +174,8 @@ SigninExtState *StateSessionExpired::NextState(int32_t result)
 		signInId = g_dobVerifyModel->m_signInId.m_buf;
 	}
 
-	g_credentialsModel->m_id.SetString(signInId);
-	g_credentialsModel->m_password.SetString(L"");
+	g_credentialsModel->m_credentials.m_id.SetString(signInId);
+	g_credentialsModel->m_credentials.m_password.SetString(L"");
 	return new StateCompleteNotice(noticeType);
 }
 
@@ -200,8 +184,8 @@ SigninExtState *StateChangePassword::NextState(int32_t result)
 	if (result != 0)
 		return NULL;
 
-	g_credentialsModel->m_id.SetString(g_passwordChangeModel->m_signInId.m_buf);
-	g_credentialsModel->m_password.SetString(g_passwordChangeModel->m_newPassword.m_buf);
+	g_credentialsModel->m_credentials.m_id.SetString(g_passwordChangeModel->m_signInId.m_buf);
+	g_credentialsModel->m_credentials.m_password.SetString(g_passwordChangeModel->m_newPassword.m_buf);
 	return new StateCompleteNotice(1);
 }
 
@@ -259,12 +243,40 @@ SigninExtApp::~SigninExtApp()
 
 void SigninExtApp::CleanupModels(void)
 {
+	if (g_accountInfoCompanionModel != NULL) {
+		delete g_accountInfoCompanionModel;
+		g_accountInfoCompanionModel = NULL;
+	}
+	if (g_accountInfoModel != NULL) {
+		delete g_accountInfoModel;
+		g_accountInfoModel = NULL;
+	}
+	if (g_dobVerifyCompanionModel != NULL) {
+		delete g_dobVerifyCompanionModel;
+		g_dobVerifyCompanionModel = NULL;
+	}
+	if (g_dobVerifyModel != NULL) {
+		delete g_dobVerifyModel;
+		g_dobVerifyModel = NULL;
+	}
+	if (g_passwordChangeCompanionModel != NULL) {
+		delete g_passwordChangeCompanionModel;
+		g_passwordChangeCompanionModel = NULL;
+	}
+	if (g_passwordChangeModel != NULL) {
+		delete g_passwordChangeModel;
+		g_passwordChangeModel = NULL;
+	}
+	if (g_credentialsCompanionModel != NULL) {
+		delete g_credentialsCompanionModel;
+		g_credentialsCompanionModel = NULL;
+	}
+	if (g_credentialsModel != NULL) {
+		delete g_credentialsModel;
+		g_credentialsModel = NULL;
+	}
 	SigninExtClearAllModels();
-}
 
-void SigninExtApp::Finish(void)
-{
-	CleanupModels();
 	if (m_finishCallback != NULL) {
 		Callback1<int32_t> *cb = m_finishCallback;
 		m_finishCallback = NULL;
@@ -301,14 +313,14 @@ void SigninExtApp::Start(Callback1<int32_t> *callback)
 
 	if (m_state == NULL) {
 		m_result = -3;
-		Finish();
+		CleanupModels();
 		return;
 	}
 
 	if (g_credentialsModel == NULL)
 		g_credentialsModel = new SignInCredentialsModel();
-	g_credentialsModel->m_id.AttachBuffer(m_idArg);
-	g_credentialsModel->m_password.AttachBuffer(m_pwArg);
+	g_credentialsModel->m_credentials.m_id.AttachBuffer(m_idArg);
+	g_credentialsModel->m_credentials.m_password.AttachBuffer(m_pwArg);
 
 	switch (m_mode) {
 	case 0:
@@ -318,12 +330,12 @@ void SigninExtApp::Start(Callback1<int32_t> *callback)
 	case 1:
 		if (g_dobVerifyModel == NULL)
 			g_dobVerifyModel = new DobVerifyModel();
-		g_dobVerifyModel->Reset(false);
+		g_dobVerifyModel->Reset(&g_credentialsModel->m_credentials);
 		break;
 	case 2:
 		if (g_passwordChangeModel == NULL)
 			g_passwordChangeModel = new PasswordChangeModel();
-		g_passwordChangeModel->Reset(false);
+		g_passwordChangeModel->Reset(&g_credentialsModel->m_credentials);
 		break;
 	default:
 		break;
@@ -354,7 +366,7 @@ void SigninExtApp::OnStateFinished(int32_t result, void *userData)
 	m_state = next;
 
 	if (result == 1) {
-		Finish();
+		CleanupModels();
 		return;
 	}
 

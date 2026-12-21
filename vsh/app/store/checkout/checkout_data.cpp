@@ -16,6 +16,8 @@
 
 #include "checkout_page_base.h"
 
+PAF_VECTOR_INLINE_DTOR(SceUInt32)
+
 extern "C" {
 uint64_t sce_paf_strtoull(const char *str, char **endptr, int base);
 int SceNpCommerce2_FFED270E(const void *cartInfo, uint32_t index, void *outItem);

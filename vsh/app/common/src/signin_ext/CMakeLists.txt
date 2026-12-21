@@ -19,6 +19,7 @@ psp2_module(vs0_sys_external_signin_ext KIND user COMPILER snc SOURCES
 	signin_ext_image_manager.cpp
 	list_edge_obj.cpp
 	signin_ext_eula.cpp
+	../../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	../../../../../toolchains/libsnc/unwind_pr0.c
 	../../../../../toolchains/libsnc/unwind_pr1.c
 )
@@ -30,4 +31,10 @@ target_include_directories(vs0_sys_external_signin_ext PRIVATE
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_signin_ext PRIVATE PSP2_STRIP_UNUSED)
 target_compile_options(vs0_sys_external_signin_ext PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Xautoinlinesize=0>)
+set_source_files_properties(signin_ext_commerce.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15")
+set_source_files_properties(signin_ext_image_manager.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=25")
+set_source_files_properties(../../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
 target_link_options(vs0_sys_external_signin_ext PRIVATE -Wl,--gc-sections)

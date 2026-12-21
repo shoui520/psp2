@@ -21,7 +21,7 @@ using namespace paf::ui;
 const char PlaneShadow::m_widget_type[] = "plane_shadow";
 const char StylePlaneShadow::m_param_name[] = "style_plane_shadow";
 
-PlaneShadow::PlaneShadow(Widget *parent, CreateParam *param)
+inline PlaneShadow::PlaneShadow(Widget *parent, CreateParam *param)
 	: Plane(parent, param)
 {
 }
@@ -93,10 +93,6 @@ StylePlaneShadow::StylePlaneShadow()
 	m_highlightObj.m_name = "highlight_obj";
 	m_highlightObj.m_index = 2;
 	m_drawobj_param_list.push_back(&m_highlightObj);
-}
-
-StylePlaneShadow::~StylePlaneShadow()
-{
 }
 
 const char *StylePlaneShadow::GetParamName() const

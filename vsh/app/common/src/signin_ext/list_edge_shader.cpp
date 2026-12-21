@@ -139,12 +139,7 @@ struct ListEdgeProgramPair {
 	ShaderInstance<ListEdgeFragInterface, FragShaderObject> frag;
 };
 
-ListEdgeShader::ListEdgeShader()
-	: m_program(NULL), m_coefficient(1.0f, 0.0f)
-{
-}
-
-ListEdgeShader::~ListEdgeShader()
+inline ListEdgeShader::~ListEdgeShader()
 {
 	delete m_program;
 }

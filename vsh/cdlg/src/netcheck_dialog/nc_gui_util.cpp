@@ -25,6 +25,7 @@
 #include "src/livespace_db/lsdb_keys.h"
 
 PAF_VECTOR_NOINLINE_DTOR_TYPE(CommonGuiMessageDialogItem)
+PAF_VECTOR_INLINE_DTOR(SceUInt32)
 #include "nc_common.h"
 
 using namespace paf;
