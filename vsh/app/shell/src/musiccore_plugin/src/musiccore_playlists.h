@@ -100,10 +100,13 @@ public:
 	virtual int GetTrackIndex(int index);
 	virtual int FetchTrack(int index, MusicCoreTrackMeta *outSlot, int64_t reserved);
 	virtual int CommitTrack(MusicCoreTrackMeta *slot, MusicCoreTrackMeta *meta);
+	void SetTrackId(uint32_t index, int64_t trackId);
 
 	int ExecuteQuery(const char *sql);
 	paf::string BuildColumnList(uint32_t mask, int mode);
 	int ReadTrackMeta(int index, int64_t reserved, MusicCoreTrackMeta *outMeta, uint32_t mask);
+	int ReadTrackMetaFull(int64_t rowid, MusicCoreTrackMeta *outMeta);
+	int64_t LookupRowid(uint32_t index, int64_t expectedRowid);
 	bool FindRowidIndex(int64_t rowid, uint32_t lo, uint32_t hi, uint32_t *outIdx);
 	int UpdateColumns(int64_t rowid, MusicCoreDbColSpec *specs, uint32_t count);
 
@@ -136,6 +139,7 @@ public:
 	virtual int GetTrackIndex(int index);
 	virtual int FetchTrack(int index, MusicCoreTrackMeta *outSlot, int64_t reserved);
 	virtual int CommitTrack(MusicCoreTrackMeta *slot, MusicCoreTrackMeta *meta);
+	void SetTrackId(uint32_t index, int64_t trackId);
 };
 
 int musicCoreBlacklistAdd(const int64_t *ids, uint32_t count, int extra);
@@ -144,6 +148,8 @@ bool musicCoreIsBlacklisted(int64_t id);
 
 int musicCoreConvertMusicPath(const char *src, char *dst, uint32_t dstSize,
 			      uint8_t toMusic0);
+int musicCoreConvertMusicPathToLocal(const char *src, char *dst, uint32_t dstSize);
+int64_t musicCoreQueryMridByPath(const char *path, dbutil::Connection *conn);
 bool musicCoreIsMusic0Path(const char *path);
 
 #endif /* MUSICCORE_PLAYLISTS_H */

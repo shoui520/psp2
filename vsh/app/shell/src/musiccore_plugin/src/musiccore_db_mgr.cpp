@@ -808,6 +808,18 @@ int MusicCoreDbMgr::DestroyPlaylistSlot(void *playlist)
 		MusicCorePoolEntry *entry = reinterpret_cast<MusicCorePoolEntry *>(cur);
 		if (entry->m_inUse != 0 && entry->m_payload == playlist) {
 			MusicCorePlaylistBase *pl = static_cast<MusicCorePlaylistBase *>(playlist);
+			if (pl->GetIdType() == 1u && pl->m_rejList != NULL) {
+				MusicCoreRejUriNode *u =
+					static_cast<MusicCoreRejUriNode *>(pl->m_rejList->GetAt(0));
+				if (u != NULL && u->m_uriPtr != NULL) {
+					dbutil::Connection *conn = NULL;
+					if (m_dbConn.BeginTransaction(0, &conn) == 0 && conn != NULL) {
+						int64_t mrid = musicCoreQueryMridByPath(u->m_uriPtr, conn);
+						static_cast<MusicCoreUriPlaylist *>(pl)->SetTrackId(0, mrid);
+						m_dbConn.EndTransaction(0);
+					}
+				}
+			}
 			pl->~MusicCorePlaylistBase();
 			entry->m_inUse = 0;
 			if (m_pendingCount > 0)

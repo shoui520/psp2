@@ -202,8 +202,15 @@ bool musicCoreIsMusic0Path(const char *path)
  * MusicCoreShuffleRowidResult (vtable 0x815339D4, 0x811F5DA8..0x811F5F43)
  * ================================================================== */
 
+/* 0x811F60D8 */
+__attribute__((noinline)) int musicCoreConvertMusicPathToLocal(const char *src, char *dst,
+							       uint32_t dstSize)
+{
+	return musicCoreConvertMusicPath(src, dst, dstSize, 2);
+}
+
 /* 0x811F5DA8 */
-MusicCoreShuffleRowidResult::MusicCoreShuffleRowidResult()
+__attribute__((noinline)) MusicCoreShuffleRowidResult::MusicCoreShuffleRowidResult()
 	: dbutil::RowidResult(),
 	  m_rngState(1u)
 {
@@ -701,6 +708,33 @@ paf::string MusicCoreDbPlaylist::BuildColumnList(uint32_t mask, int mode)
 }
 
 /* 0x811EF260 */
+/* 0x811EF1E8 */
+static __attribute__((noinline)) int readRecordString(dbutil::RefPtr<dbutil::Record> *rec,
+						      int colIdx, char *dst, SceSize dstSize)
+{
+	if (dst == NULL || dstSize == 0u)
+		return -1;
+	dbutil::Value val;
+	int ret = rec->m_ptr->GetValue(colIdx, &val);
+	if (ret == 0) {
+		if (val.type == 3) {
+			SceSize len = static_cast<SceSize>(val.size);
+			if (dstSize <= 1u) {
+				len = 0u;
+			} else {
+				if (dstSize <= len)
+					len = dstSize - 1u;
+				sce_paf_strncpy(dst, val.data.text, len);
+			}
+			dst[len] = '\0';
+			dst[dstSize - 1u] = '\0';
+		} else {
+			return -1;
+		}
+	}
+	return ret;
+}
+
 /* 0x811EF260 */
 int MusicCoreDbPlaylist::ReadTrackMeta(int index, int64_t reserved,
 				       MusicCoreTrackMeta *outMeta, uint32_t mask)
@@ -772,9 +806,9 @@ int MusicCoreDbPlaylist::ReadTrackMeta(int index, int64_t reserved,
 				outMeta->m_contentId = val.data.integer;
 				break;
 			case 2: {
-				const char *s = val.data.text;
-				if (s != NULL) {
-					musicCoreConvertMusicPath(s, outMeta->m_path,
+				char rawPath[2049];
+				if (readRecordString(&rec, colIdx, rawPath, sizeof(rawPath)) == 0) {
+					musicCoreConvertMusicPath(rawPath, outMeta->m_path,
 								  sizeof(outMeta->m_path), 1);
 				}
 				break;
@@ -826,18 +860,122 @@ int MusicCoreDbPlaylist::ReadTrackMeta(int index, int64_t reserved,
 }
 
 /* 0x811EFC0C */
-bool MusicCoreDbPlaylist::FindRowidIndex(int64_t rowid, uint32_t lo, uint32_t hi, uint32_t *outIdx)
+__attribute__((noinline)) bool MusicCoreDbPlaylist::FindRowidIndex(int64_t rowid, uint32_t lo,
+								   uint32_t hi, uint32_t *outIdx)
 {
 	if (m_mainResult.m_rowCount <= 0)
 		return false;
+	uint32_t maxIdx = static_cast<uint32_t>(m_mainResult.m_rowCount - 1);
+	if (hi > maxIdx)
+		hi = maxIdx;
+	bool found = false;
 	for (uint32_t i = lo; i <= hi; ++i) {
-		if (m_mainResult.GetRowid(static_cast<int>(i)) == rowid) {
+		int64_t cur = m_mainResult.GetRowid(static_cast<int>(i));
+		if (cur < 0)
+			return false;
+		if (cur == rowid) {
 			if (outIdx != NULL)
 				*outIdx = i;
 			return true;
 		}
 	}
-	return false;
+	return found;
+}
+
+/* 0x811EFCD6 */
+__attribute__((noinline)) int64_t MusicCoreDbPlaylist::LookupRowid(uint32_t index,
+								   int64_t expectedRowid)
+{
+	if (index >= 0xFFFFFFFAu)
+		return -1;
+	if (m_info.m_trackCount == 0 || index >= static_cast<uint32_t>(m_mainResult.m_rowCount))
+		return -1;
+
+	int64_t rowid = m_mainResult.GetRowid(static_cast<int>(index));
+	if (rowid < 0)
+		rowid = -1;
+	if (expectedRowid != -1) {
+		bool matched = (rowid != -1 && rowid == expectedRowid);
+		if (rowid != -1 && !matched) {
+			uint32_t lo = (index >= 15u) ? (index - 15u) : 0u;
+			uint32_t hi = (index + 16u > static_cast<uint32_t>(m_info.m_trackCount))
+				? static_cast<uint32_t>(m_info.m_trackCount - 1)
+				: (index + 15u);
+			uint32_t foundIdx = 0;
+			matched = FindRowidIndex(expectedRowid, lo, hi, &foundIdx);
+			if (matched)
+				m_info.m_curIndex = static_cast<int>(foundIdx);
+		}
+		if (!matched) {
+			uint32_t foundIdx = 0;
+			matched = FindRowidIndex(expectedRowid, 0u,
+						 static_cast<uint32_t>(m_info.m_trackCount - 1),
+						 &foundIdx);
+			if (matched)
+				m_info.m_curIndex = static_cast<int>(foundIdx);
+		}
+		if (!matched)
+			rowid = -1;
+	}
+	return rowid;
+}
+
+/* 0x811EFA26 */
+__attribute__((noinline)) int MusicCoreDbPlaylist::ReadTrackMetaFull(int64_t rowid,
+								     MusicCoreTrackMeta *outMeta)
+{
+	if (m_dbConn == NULL)
+		return MUSICCORE_ERR_PARAM;
+
+	int ret = ReadTrackMeta(m_info.m_curIndex, rowid, outMeta, 0x7FFFu);
+	if (ret == 0) {
+		if (musicCoreConvertMusicPathToLocal(outMeta->m_path, outMeta->m_path, 2049u) != 0)
+			return MUSICCORE_ERR_INTERNAL;
+		int64_t contentId = -1;
+		MusicCoreRejTrackNode *node =
+			static_cast<MusicCoreRejTrackNode *>(m_rejList->GetAt(0));
+		if (node == NULL)
+			return MUSICCORE_ERR_INTERNAL;
+		if (node->m_idType == 2) {
+			paf::string cols = BuildColumnList(2u, 0);
+			dbutil::RefPtr<dbutil::Record> rec;
+			if (m_mainResult.OpenRecord(rowid, cols, &rec) != 0) {
+				ret = MUSICCORE_ERR_NOT_FOUND;
+			} else {
+				dbutil::Value val;
+				if (rec.m_ptr != NULL && rec->GetValue(0, &val) == 0 && val.type == 1)
+					contentId = val.data.integer;
+			}
+		}
+		outMeta->m_trackId = rowid;
+		outMeta->m_contentId = contentId;
+	}
+	return ret;
+}
+
+/* 0x811EFF36 */
+__attribute__((noinline)) int64_t musicCoreQueryMridByPath(const char *path,
+							   dbutil::Connection *conn)
+{
+	int64_t mrid = -1;
+	if (path == NULL || conn == NULL || sce_paf_strlen(path) == 0u)
+		return mrid;
+
+	paf::string sql("SELECT mrid FROM tbl_Music WHERE content_path='");
+	sql += path;
+	sql += "';";
+
+	dbutil::RowidResult res;
+	if (conn->Execute(sql, NULL, 0, &res, NULL, NULL) == 0 && res.m_rowCount != 0) {
+		paf::string col("mrid");
+		dbutil::RefPtr<dbutil::Record> rec;
+		if (res.OpenRecord(0, col, &rec) == 0 && rec.m_ptr != NULL) {
+			dbutil::Value val;
+			if (rec->GetValue(0, &val) == 0 && val.type == 1)
+				mrid = val.data.integer;
+		}
+	}
+	return mrid;
 }
 
 /* 0x811EFE48 */
@@ -1098,7 +1236,10 @@ int MusicCoreDbPlaylist::FetchTrack(int index, MusicCoreTrackMeta *outSlot, int6
 		return MUSICCORE_ERR_INTERNAL;
 	}
 
-	int ret = ReadTrackMeta(mappedIdx, reserved, &m_slots[slotIdx], 0x3FFFu);
+	int64_t rowid = LookupRowid(static_cast<uint32_t>(mappedIdx), reserved);
+	int ret = (rowid >= 0)
+		? ReadTrackMetaFull(rowid, &m_slots[slotIdx])
+		: MUSICCORE_ERR_NOT_FOUND;
 	if (ret != 0) {
 		m_slots[slotIdx].Reset();
 		m_mutex.Unlock();
@@ -1293,6 +1434,17 @@ void MusicCoreUriPlaylist::NotifyCurTrack(int curIdx, const int64_t *contentId)
 	if (m_valid == 1 && curIdx >= 0 && curIdx < m_info.m_trackCount)
 		m_info.m_curIndex = curIdx;
 	m_mutex.Unlock();
+}
+
+/* 0x811F1E48 */
+__attribute__((noinline)) void MusicCoreUriPlaylist::SetTrackId(uint32_t index, int64_t trackId)
+{
+	if (m_rejList != NULL) {
+		MusicCoreRejUriNode *u =
+			static_cast<MusicCoreRejUriNode *>(m_rejList->GetAt(index));
+		if (u != NULL)
+			u->m_trackId = trackId;
+	}
 }
 
 /* 0x811F1DAC */
