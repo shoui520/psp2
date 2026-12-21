@@ -1665,22 +1665,270 @@ void TelGeneralLogicMediator::OnNotify(const TelEventInfo &event)
 #undef TEL_ON_NOTIFY_POST
 }
 
+/* 0x8125BE8A..0x8125D7E3: Out-of-line event dispatch helpers called by OnHandleEvent */
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcComBootOk(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcComBootOk();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcComBootNg(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcComBootNg();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleMediatorComFailure(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventMediatorComFailure();
+	m_smcMutex.Unlock();
+	TelEventInfo notifyEv(770, event.GetEventArg(), event.GetEventResult());
+	NotifyObservers(notifyEv);
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcNeedUpdatingDeviceInfo(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcNeedUpdatingDeviceInfo();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcSetupReady(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcSetupReady();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcNetworkReady(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcNetworkReady();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPinRequired(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelEventInfo ev(event);
+	ev.SetEventResult(m_cachedSimCondition);
+	m_smcMutex.Lock();
+	m_action.SetEvent(ev);
+	m_stateMachine.OnEventBbmcPinRequired();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPukRequired(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelEventInfo ev(event);
+	ev.SetEventResult(m_cachedSimCondition);
+	m_smcMutex.Lock();
+	m_action.SetEvent(ev);
+	m_stateMachine.OnEventBbmcPukRequired();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPinNotRequired(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelEventInfo ev(event);
+	ev.SetEventResult(m_cachedSimCondition);
+	m_smcMutex.Lock();
+	m_action.SetEvent(ev);
+	m_stateMachine.OnEventBbmcPinNotRequired();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPinPermanentlyBlocked(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelEventInfo ev(event);
+	ev.SetEventResult(m_cachedSimCondition);
+	m_smcMutex.Lock();
+	m_action.SetEvent(ev);
+	m_stateMachine.OnEventBbmcPinPermanentlyBlocked();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcNetScanFin(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcNetScanFin();
+	m_smcMutex.Unlock();
+	m_scanActive = false;
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcNetScanFailed(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcNetScanFailed();
+	m_smcMutex.Unlock();
+	m_scanActive = false;
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPinStatusReady(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelEventInfo ev(event);
+	ev.SetEventResult(m_cachedSimCondition);
+	m_smcMutex.Lock();
+	m_action.SetEvent(ev);
+	m_stateMachine.OnEventBbmcPinStatusReady();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcExceedHiTemp(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventBbmcExceedHiTemp();
+	m_smcMutex.Unlock();
+	m_cachedFlightMode = 1;
+	BroadcastGeneralInfo();
+	NotifyObservers(event);
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalResume(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetEvent(event);
+	m_stateMachine.OnEventMediatorInternalResume();
+	m_smcMutex.Unlock();
+	TelEventInfo notifyEv(778, event.GetEventArg(), event.GetEventResult());
+	NotifyObservers(notifyEv);
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleAttributeError(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	if (event.GetEventResult() == static_cast<int>(0x80102810u)) {
+		m_smcMutex.Lock();
+		m_action.SetEvent(event);
+		m_stateMachine.OnEventAttributeError();
+		m_smcMutex.Unlock();
+	}
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalTurnOn()
+{
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetCurrentApiId(TEL_API_TURN_ON);
+	TelBbmcSharedData::SetStaticInt(0x80028u, 1);
+	m_stateMachine.TurnOn();
+	result = m_action.GetApiResult(TEL_API_TURN_ON);
+	TelBbmcSharedData::SetStaticInt(0x80028u, 65);
+	m_smcMutex.Unlock();
+	return result;
+}
+
 /* 0x8125D7E4 */
 void TelGeneralLogicMediator::OnHandleEvent(const TelEventInfo &event)
 {
 	int id = event.GetEventId();
 	switch (id) {
-	case TEL_EV_BBMC_COM_BOOT_OK:
-		m_smcMutex.Lock();
-		m_action.SetEvent(event);
-		m_stateMachine.OnEventBbmcComBootOk();
-		m_smcMutex.Unlock();
+	case 1030:
+		HandleBbmcComBootOk(event);
 		break;
-	case TEL_EV_BBMC_SETUP_READY:
-		m_smcMutex.Lock();
-		m_action.SetEvent(event);
-		m_stateMachine.OnEventBbmcSetupReady();
-		m_smcMutex.Unlock();
+	case 1031:
+		HandleBbmcComBootNg(event);
+		break;
+	case 785:
+		HandleMediatorComFailure(event);
+		break;
+	case 517:
+		HandleBbmcSetupReady(event);
+		break;
+	case 519:
+		HandleBbmcNeedUpdatingDeviceInfo(event);
+		break;
+	case 769:
+		HandleBbmcNetworkReady(event);
+		break;
+	case 1033:
+		HandleBbmcPinRequired(event);
+		break;
+	case 1034:
+		HandleBbmcPukRequired(event);
+		break;
+	case 1037:
+		HandleBbmcPinNotRequired(event);
+		break;
+	case 1038:
+		HandleBbmcPinPermanentlyBlocked(event);
+		break;
+	case 1063:
+		HandleBbmcNetScanFin(event);
+		break;
+	case 1064:
+		HandleBbmcNetScanFailed(event);
+		break;
+	case 776:
+		HandleBbmcPinStatusReady(event);
+		break;
+	case 774:
+		HandleBbmcExceedHiTemp(event);
+		break;
+	case 813:
+		HandleInternalResume(event);
+		break;
+	case 1795:
+		HandleAttributeError(event);
 		break;
 	case TEL_EV_BBMC_COM_DOWN_AT_SUSPEND:
 		m_smcMutex.Lock();
@@ -1733,7 +1981,7 @@ void TelGeneralLogicMediator::OnHandleEvent(const TelEventInfo &event)
 		m_smcMutex.Unlock();
 		break;
 	case TEL_EV_INTERNAL_TURN_ON:
-		ExecuteTurnOnInternal(0);
+		HandleInternalTurnOn();
 		break;
 	case TEL_EV_INTERNAL_DEACTIVATE_TEL_REG:
 		m_smcMutex.Lock();

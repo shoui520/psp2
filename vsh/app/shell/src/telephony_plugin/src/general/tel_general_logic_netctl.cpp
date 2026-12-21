@@ -215,6 +215,12 @@ public:
 		*outTitleId = "NPXS10040";
 		return TelephonyResult();
 	}
+
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl)
+	{
+		outUrl->assign(kDefaultUpdateListUrl, sce_paf_strlen(kDefaultUpdateListUrl));
+		return TelephonyResult();
+	}
 };
 
 /* Case 5: Canada (0x8126076C, vtable 0x81539744) */
@@ -293,6 +299,12 @@ public:
 			return TelephonyResult();
 		}
 		return TelephonyResult(kTelErrNetCtlInvalidArg);
+	}
+
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl)
+	{
+		outUrl->assign(kDefaultUpdateListUrl, sce_paf_strlen(kDefaultUpdateListUrl));
+		return TelephonyResult();
 	}
 };
 
@@ -375,6 +387,12 @@ public:
 		}
 		return TelephonyResult(kTelErrNetCtlInvalidArg);
 	}
+
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl)
+	{
+		outUrl->assign(kDefaultUpdateListUrl, sce_paf_strlen(kDefaultUpdateListUrl));
+		return TelephonyResult();
+	}
 };
 
 /* Case 6: RegionAlt (0x81260C38, vtable 0x81539858) */
@@ -388,6 +406,12 @@ public:
 	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId)
 	{
 		*outTitleId = "NPXS10045";
+		return TelephonyResult();
+	}
+
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl)
+	{
+		outUrl->assign(kDefaultUpdateListUrl, sce_paf_strlen(kDefaultUpdateListUrl));
 		return TelephonyResult();
 	}
 };
