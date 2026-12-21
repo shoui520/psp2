@@ -328,53 +328,6 @@ extern "C" int sceAudioOutSetVolume(int port, int flags, int *vol);
 
 static paf::thread::Mutex g_musicEngineApiMutex("SceShellMusicCoreEngineApi", 0);
 
-/* 0x811E7DA6 */
-int MusicCoreAudioOutput::SetMute(uint8_t muted, uint32_t *outDelayMs)
-{
-	int ret = 0;
-	int lockRet = sceKernelLockMutex(m_mutexId, 1, NULL);
-	if (lockRet < 0) {
-		if (lockRet == (int)0x80028007)
-			return (int)0x8FFF0012;
-		if (lockRet == (int)0x8002710B)
-			return MUSICCORE_ERR_NO_MEM;
-		return (int)0x8FFF0002;
-	}
-
-	if (m_port < 0) {
-		m_muted = muted;
-	} else {
-		int vol[2];
-		int level = (muted == 1) ? 0 : m_volume;
-		vol[0] = level;
-		vol[1] = level;
-		int audioRet = sceAudioOutSetVolume(m_port, 3, vol);
-		if (audioRet != 0) {
-			ret = (audioRet == (int)0x8026000D) ? MUSICCORE_ERR_NO_MEM : (int)0x8FFF0002;
-		} else {
-			m_muted = muted;
-		}
-	}
-
-	uint64_t delayUs = 0;
-	if (ret == 0) {
-		int samples = m_samples;
-		if (samples > 1024)
-			samples = 1024;
-		delayUs = (1000000ULL * static_cast<uint64_t>(static_cast<int64_t>(samples))) /
-			  static_cast<uint64_t>(static_cast<int64_t>(m_sampleRate));
-	}
-	sceKernelUnlockMutex(m_mutexId, 1);
-
-	if (ret == 0) {
-		if (outDelayMs == NULL)
-			sceKernelDelayThread(static_cast<unsigned int>(delayUs));
-		else
-			*outDelayMs = static_cast<uint32_t>(delayUs / 1000ULL);
-	}
-	return ret;
-}
-
 /* 0x811D6226 */
 int MusicCoreEngine::SetAudioMute(uint8_t muted, uint32_t *outDelayMs)
 {

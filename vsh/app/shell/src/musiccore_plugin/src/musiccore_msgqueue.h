@@ -69,20 +69,25 @@ public:
 	int AllocItem(MusicCoreMsgItem **outItem, SceUInt *timeout);
 	int FreeItem(MusicCoreMsgItem *item, SceUInt *timeout);
 	int EnqueueAndWait(MusicCoreMsgItem *item, void *ackNotifier, SceUInt *timeout);
+	int EnqueueDeferred(MusicCoreMsgItem *item, SceUInt *timeout);
 	int DequeueItem(MusicCoreMsgItem **outItem, SceUInt *timeout);
 	int CompleteItem(MusicCoreMsgItem *item);
 	int GetItemAt(MusicCoreMsgItem **outItem, uint32_t index);
 	int MoveItemTo(MusicCoreMsgItem *item, uint32_t index);
 	int RequeueItem(MusicCoreMsgItem *item, uint8_t deferSignal);
 	int FlushDeferredSignals(uint32_t maxCount);
+	uint32_t GetPendingSignalCount() const;
 
 private:
 	bool IsReady() const;
 	int Lock(SceUInt *timeout);
 	void Unlock();
 	void UnlinkItem(MusicCoreMsgItem *item);
-	int InsertBefore(MusicCoreMsgItem *item, uint32_t index);
-	int FindMatchingId(const MusicCoreMsgItem *item, uint32_t *ioIndex) const;
+	bool MergeTrackStep(uint32_t oldStep, uint32_t *newStep);
+	bool CanCoalesce(MusicCoreMsgItem *existingItem, MusicCoreMsgItem *newItem);
+	int AppendOrCoalesce(MusicCoreMsgItem *item, uint8_t *outCoalesced);
+	__attribute__((noinline)) int InsertBefore(MusicCoreMsgItem *item, uint32_t index);
+	__attribute__((noinline)) int FindMatchingId(const MusicCoreMsgItem *item, uint32_t *ioIndex) const;
 
 	MusicCoreMsgItem *m_poolBase;	/* +0x04 */
 	MusicCoreMsgItem *m_queueHead;	/* +0x08 */

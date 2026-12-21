@@ -9,6 +9,7 @@
 #include <thread/thread.h>
 #include "musiccore_engine_pool.h"
 #include "musiccore_msgqueue.h"
+#include "musiccore_audio_output.h"
 
 struct MusicCoreSlotPriorityInfo {
 	int8_t slotType;		/* +0x00 */
@@ -263,23 +264,6 @@ public:
 	int m_slotCookie;			/* +0x1D4 */
 };
 
-struct MusicCoreAudioOutput {
-	int SetMute(uint8_t muted, uint32_t *outDelayMs);
-
-	uint8_t m_header[0x1C];		/* +0x00..+0x1B */
-	SceUID m_mutexId;		/* +0x1C */
-	uint8_t m_configState[0x14];	/* +0x20..+0x33 */
-	int m_samples;			/* +0x34 */
-	int m_sampleRate;		/* +0x38 */
-	int m_rateAlign;		/* +0x3C */
-	int m_volume;			/* +0x40 */
-	uint8_t m_volState[0x18];	/* +0x44..+0x5B */
-	int m_port;			/* +0x5C */
-	uint8_t m_portState[0x64];	/* +0x60..+0xC3 */
-	uint8_t m_muted;		/* +0xC4 */
-	uint8_t m_mutedAlign[3];	/* +0xC5..+0xC7 */
-};
-
 struct MusicCoreCmdReply {
 	int result;
 	uint8_t flags;
@@ -324,8 +308,8 @@ public:
 	MusicCoreSlotPool *m_type2Pool;		/* +0x14E0 */
 	uint8_t m_exSlotId;			/* +0x14E4 */
 	uint8_t m_exSlotAlign[0x03];		/* +0x14E5..+0x14E7 */
-	MusicCoreAudioOutput m_audioOutput;	/* +0x14E8..+0x15AF */
-	uint8_t m_runtimeState[0x69C];		/* +0x15B0..+0x1C4B */
+	MusicCoreAudioOutput m_audioOutput;	/* +0x14E8..+0x15C7 */
+	uint8_t m_runtimeState[0x684];		/* +0x15C8..+0x1C4B */
 	int m_exclusiveActive;			/* +0x1C4C */
 };
 

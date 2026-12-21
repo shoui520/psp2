@@ -160,6 +160,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_player_base.cpp
 	src/musiccore_plugin/src/musiccore_player_types.cpp
 	src/musiccore_plugin/src/musiccore_slot_pool.cpp
+	src/musiccore_plugin/src/musiccore_audio_output.cpp
 	src/musiccore_plugin/src/musiccore_engine.cpp
 	src/musiccore_plugin/src/musiccore_sema.cpp
 	src/musiccore_plugin/src/musiccore_thread.cpp
