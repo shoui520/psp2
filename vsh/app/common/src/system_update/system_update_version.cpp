@@ -29,7 +29,7 @@ using namespace paf;
 #define SYSTEM_UPDATE_ERROR_ARGUMENT	((int)0x80182005)	/* PLACEHOLDER name */
 #define PSCODE_PRODUCT_JAPAN		0x103			/* the CEX product codes */
 
-static SceInt64 s_updateSize;		/* PLACEHOLDER: nothing reads it */
+static SceInt64 s_updateSize;		/* set by Bgdl_811363D6, read by systemUpdateGetUpdateSize */
 
 static inline bool isHexDigit(char ch)
 {

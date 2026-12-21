@@ -62,29 +62,9 @@ set_source_files_properties("${sm_global_heap_source}" PROPERTIES
 
 # SafeMode build-dir overrides (keeps all SafeMode-specific deltas strictly inside vsh/app/safemode/)
 set(sm_inc_override "${CMAKE_CURRENT_BINARY_DIR}/include_override")
-file(MAKE_DIRECTORY "${sm_inc_override}/system_update")
-
-# UpdateListProcessor: SafeMode overrides startDocument/endDocument/skippedText/fatalError out-of-line
-set(sm_uplist_dir "${CMAKE_CURRENT_BINARY_DIR}/uplist_sm")
-file(MAKE_DIRECTORY "${sm_uplist_dir}")
-configure_file("${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.h"
-	"${sm_uplist_dir}/system_update_updatelistprocessor.h" COPYONLY)
-configure_file("${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.cpp"
-	"${sm_uplist_dir}/system_update_updatelistprocessor.cpp" COPYONLY)
-execute_process(COMMAND patch -s -p1 -d "${sm_uplist_dir}" -i "${CMAKE_CURRENT_SOURCE_DIR}/updatelistprocessor_safemode.patch"
-	RESULT_VARIABLE sm_uplist_res ERROR_VARIABLE sm_uplist_err)
-if(NOT sm_uplist_res EQUAL 0)
-	message(FATAL_ERROR "safemode updatelistprocessor patch failed: ${sm_uplist_err}")
-endif()
-configure_file("${sm_uplist_dir}/system_update_updatelistprocessor.h"
-	"${sm_inc_override}/system_update/system_update_updatelistprocessor.h" COPYONLY)
-set(sm_uplist_source "${sm_uplist_dir}/system_update_updatelistprocessor.cpp")
-set_source_files_properties("${sm_uplist_source}" PROPERTIES
-	INCLUDE_DIRECTORIES "${sm_uplist_dir};${PSP2_SRC}/vsh/app/common/src/system_update")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-	"${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.h"
-	"${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.cpp"
-	"${CMAKE_CURRENT_SOURCE_DIR}/updatelistprocessor_safemode.patch")
+file(MAKE_DIRECTORY "${sm_inc_override}")
+# Clean up any stale pre-SYSTEM_UPDATE_OVERRIDE_SAX_STUBS header override from older build dirs.
+file(REMOVE "${sm_inc_override}/system_update/system_update_updatelistprocessor.h")
 
 # PAF inline overrides: match 5 helpers Sony inlined (and vector<int16_t> in w_text)
 set(sm_paf_inline_dir "${CMAKE_CURRENT_BINARY_DIR}/paf_inline_sm")
@@ -491,7 +471,7 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_registry.cpp
 	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_version.cpp
 	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistparser.cpp
-	${sm_uplist_source}
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.cpp
 	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_mtphttpfile.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info.cpp
 	${PSP2_SRC}/vsh/app/common/src/console_info/console_info_file.cpp
@@ -857,7 +837,8 @@ target_compile_definitions(os0_ue_safemode PRIVATE
 	PSP2_STRIP_UNUSED
 	UPDATE_MGR_STUB_ALL_CALLS
 	VSH_IO_MOUNT_NO_PATH_SIZE
-	CONSOLE_INFO_ENABLE_READ)
+	CONSOLE_INFO_ENABLE_READ
+	SYSTEM_UPDATE_OVERRIDE_SAX_STUBS)
 
 target_include_directories(os0_ue_safemode BEFORE PRIVATE
 	"${sm_inc_override}"
