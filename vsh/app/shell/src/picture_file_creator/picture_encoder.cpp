@@ -296,7 +296,6 @@ PictureCanvasSource::PictureCanvasSource()
 /* 0x813693F8 / 0x81369414 */
 PictureCanvasSource::~PictureCanvasSource()
 {
-	Term(false);
 }
 
 /* 0x81369434 */
@@ -376,7 +375,6 @@ PictureScalerSource::PictureScalerSource()
 /* 0x81369728 / 0x81369744 */
 PictureScalerSource::~PictureScalerSource()
 {
-	Term(false);
 }
 
 /* 0x81369764 */
@@ -450,7 +448,6 @@ PictureBilinearScaler::PictureBilinearScaler()
 #ifndef CAMERAIMPORT_PICTURE_CREATOR
 PictureBilinearScaler::~PictureBilinearScaler()
 {
-	Term(false);
 }
 #endif
 
@@ -595,7 +592,6 @@ PictureNearestScaler::PictureNearestScaler()
 /* 0x81369E20 / 0x81369E3C */
 PictureNearestScaler::~PictureNearestScaler()
 {
-	Term(false);
 }
 
 /* 0x81369E5C */
@@ -650,7 +646,6 @@ PictureOverlayCompositor::PictureOverlayCompositor()
 /* 0x81369F30 / 0x81369F4C */
 PictureOverlayCompositor::~PictureOverlayCompositor()
 {
-	Term(false);
 }
 
 /* 0x81369F6C */
@@ -762,7 +757,6 @@ PictureBufferSource::PictureBufferSource()
 /* 0x8136CF10 / 0x8136CF2C */
 PictureBufferSource::~PictureBufferSource()
 {
-	Term(false);
 }
 
 /* 0x8136CF4C */
@@ -1415,7 +1409,6 @@ PictureYuvMcuSink::PictureYuvMcuSink()
 /* 0x8136B8E4 / 0x8136B900 */
 PictureYuvMcuSink::~PictureYuvMcuSink()
 {
-	Term();
 }
 
 /* 0x8136B920 */
@@ -1577,7 +1570,6 @@ PictureFastRgbaMcuFeeder::PictureFastRgbaMcuFeeder()
 /* 0x8136A504 / 0x8136A520 */
 PictureFastRgbaMcuFeeder::~PictureFastRgbaMcuFeeder()
 {
-	Term();
 }
 
 /* 0x8136A540 */
@@ -1724,7 +1716,6 @@ PictureFastYuvMcuFeeder::PictureFastYuvMcuFeeder()
 /* 0x8136A918 / 0x8136A934 */
 PictureFastYuvMcuFeeder::~PictureFastYuvMcuFeeder()
 {
-	Term();
 }
 
 /* 0x8136A954 */
@@ -1921,7 +1912,6 @@ PictureGenericMcuFeeder::PictureGenericMcuFeeder()
 /* 0x8136AEB0 / 0x8136AECC */
 PictureGenericMcuFeeder::~PictureGenericMcuFeeder()
 {
-	Term();
 }
 
 /* 0x8136AEEC */
