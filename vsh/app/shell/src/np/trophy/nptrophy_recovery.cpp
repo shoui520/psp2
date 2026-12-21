@@ -538,7 +538,7 @@ static inline __attribute__((always_inline)) bool isConfOpenBrokenError(int err)
 	       err == NP_TROPHY_ERR_BROKEN_CONF;
 }
 
-static bool isUserOpenBrokenError(int err)
+static inline __attribute__((always_inline)) bool isUserOpenBrokenError(int err)
 {
 	return (((static_cast<uint32_t>(err) >> 16) & 0xFFFu) == 0x14u) ||
 	       err == NP_TROPHY_ERR_USER_DAT_MISSING ||
@@ -2885,6 +2885,34 @@ TrophyUserSession::~TrophyUserSession()
 	}
 }
 
+__attribute__((noinline)) bool TrophyMountSlot::IsExclusive() const
+{
+	return (lockFlags & 0xF0000u) != 0x10000u;
+}
+
+__attribute__((noinline)) int TrophyMountSlot::Acquire(TrophyHandle *handle, uint32_t flags)
+{
+	if (lockFlags != 0)
+		return NP_TROPHY_ERR_INVALID_ARGUMENT;
+	TrophyStorageArbiter *arb = NULL;
+	int ret = TrophyStorageArbiter::GetInstance(&arb);
+	if (ret < 0)
+		return ret;
+	ownerHandle = handle;
+	handle->AddRef();
+	lockFlags = flags;
+	ret = arb->RegisterMountSlot(this);
+	if (ret >= 0) {
+		arbiter = arb;
+		return 0;
+	}
+	if (ownerHandle != NULL) {
+		ownerHandle->ReleaseRef();
+		ownerHandle = NULL;
+	}
+	return ret;
+}
+
 int TrophyUserSession::Open(TrophyHandle *handle, void *owner, int userId, uint32_t flags)
 {
 	if (owner == NULL)
@@ -2901,24 +2929,24 @@ int TrophyUserSession::Open(TrophyHandle *handle, void *owner, int userId, uint3
 			ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
 		} else {
 			sceClibMemset(slot, 0, sizeof(*slot));
-			slot->arbiter = g_trophyStorageArbiter;
-			slot->ownerHandle = handle;
-			slot->lockFlags = flags;
-			m_userId = userId;
-			m_indexStorage = new TrophyUserIndexStorage(
-				g_trophyStorageArbiter, &m_openPsId, userId);
-			if (m_indexStorage == NULL) {
-				ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
-			} else {
-				TrophyNetClient *netClient = new TrophyNetClient();
-				m_sessionState = reinterpret_cast<uint32_t>(netClient);
-				if (netClient == NULL) {
+			ret = slot->Acquire(handle, flags);
+			if (ret >= 0) {
+				m_userId = userId;
+				m_indexStorage = new TrophyUserIndexStorage(
+					g_trophyStorageArbiter, &m_openPsId, userId);
+				if (m_indexStorage == NULL) {
 					ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
 				} else {
-					ret = netClient->Init();
-					if (ret >= 0) {
-						m_flags = flags;
-						return 0;
+					TrophyNetClient *netClient = new TrophyNetClient();
+					m_sessionState = reinterpret_cast<uint32_t>(netClient);
+					if (netClient == NULL) {
+						ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
+					} else {
+						ret = netClient->Init();
+						if (ret >= 0) {
+							m_flags = flags;
+							return 0;
+						}
 					}
 				}
 			}
@@ -3239,6 +3267,193 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 	return ret;
 }
 
+__attribute__((noinline)) int TrophyRecovery::RecoverSingleTitleIfExists(
+	TrophyHandle *handle, const TrophyCommId *commId)
+{
+	char path[256];
+	bool exists = false;
+	int ret = npTrophyUr0DataDirPath(path, m_session->m_userId, commId, "");
+	if (ret >= 0) {
+		int exRet = npTrophyPathExists(path, &exists);
+		ret = (exRet < 0) ? exRet : 0;
+	}
+	if (ret < 0)
+		return ret;
+	if (!exists)
+		return 0;
+	ret = RecoverTitle(handle, commId);
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyUserSession::FindOrRecoverTitle(
+	TrophyHandle *handle, const TrophyCommId *commId,
+	bool *outExists, TrophyTitleRecord *outRecord)
+{
+	bool recovered = false;
+	for (;;) {
+		int ret = m_indexStorage->HasTitle(handle, commId, outExists, outRecord);
+		if (ret < 0)
+			return ret;
+		if (*outExists)
+			return 0;
+		bool needsRec = false;
+		ret = m_indexStorage->GetNeedsRecovery(handle, &needsRec);
+		if (ret < 0)
+			return ret;
+		if (!needsRec || recovered) {
+			*outExists = false;
+			return 0;
+		}
+		if (m_mountSlot == NULL || (m_flags & 0x30000u) != 0x30000u)
+			return -2141907246; /* 0x805516D2 */
+		TrophyRecovery rec(this);
+		ret = rec.RecoverSingleTitleIfExists(handle, commId);
+		if (ret < 0)
+			return ret;
+		recovered = true;
+	}
+}
+
+__attribute__((noinline)) int TrophyTitleStorage::BackupForUpgrade(
+	TrophyHandle *handle, TrophyTitleBackupState *outBackup)
+{
+	TrophyNoCancelGuard noCancel(handle);
+	TrophyPowerLock powerLock;
+	powerLock.Lock();
+	int ret = m_session->m_indexStorage->GetTitle(handle, &m_commId, &outBackup->savedRecord);
+	if (ret >= 0) {
+		outBackup->hasIndexRecord = 1;
+		ret = TrophyUserStorage::BackupDirectory(m_session->m_userId, &m_commId,
+							 &outBackup->dataBackedUp);
+		if (ret >= 0) {
+			ret = TrophyConfStorage::BackupDirectories(m_session->m_userId, &m_commId,
+								   outBackup->confBackupFlags);
+		}
+	}
+	if (ret < 0)
+		return ret;
+	powerLock.Unlock();
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyTitleStorage::RestoreFromBackup(
+	TrophyHandle *handle, TrophyTitleBackupState *backup)
+{
+	TrophyNoCancelGuard noCancel(handle);
+	int ret = TrophyConfStorage::RestoreDirectories(m_session->m_userId, &m_commId,
+							backup->confBackupFlags);
+	if (ret < 0)
+		return ret;
+	ret = TrophyUserStorage::RestoreDirectory(m_session->m_userId, &m_commId,
+						  &backup->dataBackedUp);
+	if (ret < 0)
+		return ret;
+	if (backup->hasIndexRecord != 0) {
+		ret = m_session->m_indexStorage->UpdateTitle(handle, &backup->savedRecord, false);
+		if (ret < 0)
+			return ret;
+		backup->hasIndexRecord = 0;
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
+{
+	int ret = m_session->EnsureReady(handle, 2u);
+	if (ret < 0)
+		return ret;
+	TrophyNoCancelGuard noCancel(handle);
+	TrophyPowerLock powerLock;
+	powerLock.Lock();
+
+	if (brokenKind == 0) {
+		ret = Open(handle, 7u);
+		if (ret >= 0) {
+			m_titleRecord->SetBrokenForCommId(NULL);
+			m_session->m_indexStorage->UpdateTitle(handle, m_titleRecord, false);
+			ret = Close();
+		}
+	} else if (brokenKind == 1) {
+		ret = Open(handle, 7u);
+		if (ret >= 0) {
+			TrophyBrokenMarker marker;
+			marker.reason = 0;
+			marker.errorCode = -2141907456; /* 0x80551600 */
+			ret = m_userStorage->WriteBrokenMarker(handle, &marker);
+			if (ret >= 0)
+				ret = Close();
+		}
+	} else if (brokenKind == 2) {
+		ret = Open(handle, 7u);
+		if (ret >= 0) {
+			TrophyBrokenMarker marker;
+			marker.reason = 0;
+			marker.errorCode = -2141907456; /* 0x80551600 */
+			ret = m_confStorage->WriteBrokenMarker(handle, &marker);
+			if (ret >= 0)
+				ret = Close();
+		}
+	} else {
+		ret = 0;
+	}
+
+	if (ret < 0 && m_titleRecord != NULL) {
+		if (m_confStorage != NULL) {
+			delete m_confStorage;
+			m_confStorage = NULL;
+		}
+		if (m_userStorage != NULL) {
+			delete m_userStorage;
+			m_userStorage = NULL;
+		}
+		if (m_titleRecord != NULL) {
+			npTrophyHeapFree(m_titleRecord);
+			m_titleRecord = NULL;
+		}
+	}
+	return ret;
+}
+
+__attribute__((noinline)) int npTrophyMarkTitleBroken(const void *reqBuf)
+{
+	const uint8_t *raw = static_cast<const uint8_t *>(reqBuf);
+	TrophyCommId commId(*reinterpret_cast<const TrophyCommId *>(raw));
+	int brokenKind = *reinterpret_cast<const int *>(raw + 12);
+
+	int ret = 0;
+	uint8_t ownerBuf[16];
+	sceClibMemset(ownerBuf, 0, sizeof(ownerBuf));
+
+	TrophyHandle *handle = new TrophyHandle();
+	if (handle == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	ret = handle->Init();
+	if (ret >= 0) {
+		TrophyUserSession *session = new TrophyUserSession();
+		if (session == NULL) {
+			ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
+		} else {
+			ret = session->Open(handle, ownerBuf, 1, 0x00230002u);
+			if (ret >= 0) {
+				TrophyTitleStorage *ts = new TrophyTitleStorage(session, &commId);
+				if (ts == NULL) {
+					ret = NP_TROPHY_ERR_OUT_OF_MEMORY;
+				} else {
+					ret = ts->MarkBroken(handle, brokenKind);
+					if (ret >= 0)
+						ret = session->Close();
+					delete ts;
+				}
+			}
+			delete session;
+		}
+	}
+	delete handle;
+	return ret;
+}
+
 int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *context,
 					   TrophyConfSource *source, int lang, int *outPlatinumId)
 {
@@ -3281,12 +3496,14 @@ int TrophyTitleStorage::UpgradeFromContext(TrophyHandle *handle, TrophyContext *
 		TrophyPowerLock powerLock;
 		powerLock.Lock();
 		ret = InitStorageObjects();
+		TrophyTitleBackupState backup;
+		sceClibMemset(&backup, 0, sizeof(backup));
+		if (ret >= 0)
+			ret = BackupForUpgrade(handle, &backup);
 		if (ret >= 0)
 			ret = oldUser.Open(handle, 0x10000003u, 1);
-		if (ret >= 0)
-			ret = TrophyUserStorage::RemoveDirectory(m_session->m_userId, &m_commId);
-		if (ret >= 0)
-			ret = TrophyConfStorage::RemoveDirectories(m_session->m_userId, &m_commId);
+		if (ret < 0)
+			RestoreFromBackup(handle, &backup);
 		if (ret >= 0) {
 			ret = m_confStorage->InstallFromSource(handle, source, lang, assetMask,
 							       &confMeta, &defaultConf, NULL);
@@ -4444,7 +4661,7 @@ int TrophyUserSession::QueryTitleInstallStatus(TrophyHandle *handle, const Troph
 {
 	TrophyTitleRecord record;
 	bool exists = false;
-	int ret = m_indexStorage->HasTitle(handle, commId, &exists, &record);
+	int ret = FindOrRecoverTitle(handle, commId, &exists, &record);
 	if (ret >= 0) {
 		if (!exists)
 			*outStatus = 2;

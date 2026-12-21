@@ -1001,3 +1001,55 @@ int TrophyUserStorage::PrepareUploadSyncSession(TrophyHandle *handle,
 		return ret;
 	return 0;
 }
+
+__attribute__((noinline)) int TrophyUserStorage::WriteBrokenMarker(
+	TrophyHandle *handle, const TrophyBrokenMarker *marker)
+{
+	TrophySimpleRecordFile markerFile(0xCB05E18Fu);
+	if (m_dirGuard.IsAcquired()) {
+		char path[256];
+		bool exists = false;
+		if (npTrophyJoinBaseFileOne(path, m_dirGuard.GetPath(), "TRPSTAT.DAT") >= 0 &&
+		    npTrophyPathExists(path, &exists) >= 0 && !exists) {
+			TrophySimpleHeader hdr;
+			hdr.formatVersion = marker->reason;
+			hdr.flags = static_cast<uint32_t>(marker->errorCode);
+			if (markerFile.Create(handle, path, 0x10603u, 6u, &hdr) >= 0)
+				markerFile.Close();
+		}
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyUserStorage::BackupDirectory(int userId,
+								 const TrophyCommId *commId,
+								 uint8_t *outBackedUp)
+{
+	int ret = npTrophyRemoveUr0DataDir(userId, commId, "_BK");
+	if (ret < 0)
+		return ret;
+	ret = npTrophyRenameUr0DataDir(userId, commId, "", "_BK");
+	if (ret < 0) {
+		if (ret == -2141907324)
+			return -2141907275; /* 0x805516B5 */
+		return ret;
+	}
+	*outBackedUp = 1;
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyUserStorage::RestoreDirectory(int userId,
+								  const TrophyCommId *commId,
+								  uint8_t *ioBackedUp)
+{
+	if (*ioBackedUp == 0)
+		return 0;
+	int ret = npTrophyRemoveUr0DataDir(userId, commId, "");
+	if (ret < 0)
+		return ret;
+	ret = npTrophyRenameUr0DataDir(userId, commId, "_BK", "");
+	if (ret < 0)
+		return ret;
+	*ioBackedUp = 0;
+	return 0;
+}

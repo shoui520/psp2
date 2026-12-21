@@ -97,6 +97,7 @@ int npTrophyGetDualTick(TrophyDualTick *outTicks);
 
 /* Helper functions for filesystem free space & NP status (in other shell units) */
 int npTrophyGetDeviceFreeSpace(const char *device, uint64_t *outMaxSize, uint64_t *outFreeSize);
+int npTrophyMarkTitleBroken(const void *reqBuf);
 
 /* Journal header state tracked inside section 2 of journaled record files */
 struct TrophyJournalState {
@@ -390,6 +391,8 @@ struct TrophyMountSlot {
 	uint32_t backupMountRefCount;		/* +0x24 */
 
 	int CheckOwner(TrophyHandle *handle) const;
+	int Acquire(TrophyHandle *handle, uint32_t flags);
+	bool IsExclusive() const;
 };
 
 /* Helper: acquire/release a locked directory handle under TrophyStorageArbiter (8B) */
@@ -1223,6 +1226,8 @@ public:
 			       void *outGameDetails);
 	int QueryTitleInstallStatus(TrophyHandle *handle, const TrophyCommId *commId,
 				    int *outStatus);
+	int FindOrRecoverTitle(TrophyHandle *handle, const TrophyCommId *commId,
+			       bool *outExists, TrophyTitleRecord *outRecord);
 
 	SceKernelOpenPsId m_openPsId;		/* +0x04 */
 	int m_userId;				/* +0x14 */
@@ -1241,6 +1246,7 @@ public:
 			       TrophyTitleRecord *outRecord);
 	int VerifyConfStorage(TrophyHandle *handle);
 	int RecoverTitle(TrophyHandle *handle, const TrophyCommId *commId);
+	int RecoverSingleTitleIfExists(TrophyHandle *handle, const TrophyCommId *commId);
 	int PerformRecovery(TrophyHandle *handle);
 
 private:

@@ -3,6 +3,7 @@
  * storage arbiter, ID generators, and debug configuration table for SceNpTrophy.
  */
 #include "nptrophy_core_mgr.h"
+#include "nptrophy_storage.h"
 
 extern "C" {
 extern int sceAppMgrUmount(const char *mountPoint);
@@ -101,8 +102,7 @@ int npTrophyDebugUpdateParam(int cmd, const void *buf, SceSize bufSize)
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 	if (bufSize != 16)
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	(void)buf;
-	return 0;
+	return npTrophyMarkTitleBroken(buf);
 }
 
 /* TrophyHandleEntry (vtable 0x8153AF10, sizeof == 0x28) */
@@ -650,6 +650,123 @@ void TrophyStorageArbiter::DestroyInstance()
 		delete g_trophyStorageArbiter;
 		g_trophyStorageArbiter = 0;
 	}
+}
+
+__attribute__((noinline)) int TrophyStorageArbiter::GetInstance(TrophyStorageArbiter **outArbiter)
+{
+	if (g_trophyStorageArbiter == 0)
+		return -2141907455; /* 0x80551601 */
+	*outArbiter = g_trophyStorageArbiter;
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyStorageArbiter::CancelLowerPrioritySlots(void *slotPtr)
+{
+	TrophyMountSlot **slots = reinterpret_cast<TrophyMountSlot **>(m_state);
+	TrophyMountSlot *target = static_cast<TrophyMountSlot *>(slotPtr);
+	int found = -1;
+	for (int i = 0; i < 16; i++) {
+		if (slots[i] == target) {
+			found = i;
+			break;
+		}
+	}
+	if (found < 0)
+		return -2141907291; /* 0x805516A5 */
+
+	uint32_t targetPrio = target->lockFlags & 0xFu;
+	for (int i = 0; i < found; i++) {
+		TrophyMountSlot *other = slots[i];
+		if ((other->lockFlags & 0xFu) > targetPrio) {
+			if (targetPrio == 1u) {
+				other->ownerHandle->GetCancelToken()->Cancel(-2141907294);
+			} else if (targetPrio == 2u) {
+				other->ownerHandle->GetCancelToken()->Cancel(-2141907293);
+			} else if (targetPrio == 3u) {
+				other->ownerHandle->GetCancelToken()->Cancel(-2141907292);
+			} else {
+				return -2141907456; /* 0x80551600 */
+			}
+		}
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyStorageArbiter::RegisterMountSlot(void *slotPtr)
+{
+	TrophyMountSlot **slots = reinterpret_cast<TrophyMountSlot **>(m_state);
+	TrophyMountSlot *slot = static_cast<TrophyMountSlot *>(slotPtr);
+	m_mutex.Lock();
+
+	for (unsigned int i = 0; i < 16u; i++) {
+		if (slots[i] == slot) {
+			m_mutex.Unlock();
+			return -2141907290; /* 0x805516A6 */
+		}
+	}
+
+	int freeIdx = -1;
+	for (unsigned int i = 0; i < 16u; i++) {
+		if (slots[i] == 0) {
+			freeIdx = static_cast<int>(i);
+			break;
+		}
+	}
+	if (freeIdx < 0) {
+		m_mutex.Unlock();
+		return -2141907450; /* 0x80551606 */
+	}
+
+	slots[freeIdx] = slot;
+	m_activeCount++;
+
+	int pos = -1;
+	for (unsigned int i = 0; i < 16u; i++) {
+		if (slots[i] == slot) {
+			pos = static_cast<int>(i);
+			break;
+		}
+	}
+
+	bool canProceed = false;
+	if (pos >= 0) {
+		if (slot->IsExclusive()) {
+			if (pos == 0)
+				canProceed = true;
+		} else {
+			canProceed = true;
+			for (int i = 0; i < pos; i++) {
+				if (slots[i]->IsExclusive()) {
+					canProceed = false;
+					break;
+				}
+			}
+		}
+	}
+
+	if (canProceed) {
+		m_mutex.Unlock();
+		return 0;
+	}
+
+	int err = -2141907302; /* 0x8055169A */
+	if ((slot->lockFlags & 0xF00000u) == 0x200000u) {
+		int cancelRet = CancelLowerPrioritySlots(slot);
+		if (cancelRet < 0)
+			err = cancelRet;
+	}
+
+	for (unsigned int i = 0; i < 16u; i++) {
+		if (slots[i] == slot) {
+			for (int j = static_cast<int>(i); j < 14; j++)
+				slots[j] = slots[j + 1];
+			slots[15] = 0;
+			m_activeCount--;
+			break;
+		}
+	}
+	m_mutex.Unlock();
+	return err;
 }
 
 int TrophyStorageArbiter::AcquireSystemMount(void *owner, int userId,

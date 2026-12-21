@@ -237,6 +237,93 @@ int TrophyConfStorage::RemoveDirectories(int userId, const TrophyCommId *commId)
 	return ret;
 }
 
+__attribute__((noinline)) int TrophyConfStorage::BackupDirectories(int userId,
+								   const TrophyCommId *commId,
+								   uint8_t *outBackupFlags)
+{
+	int ret = npTrophyRemoveUr0ConfDir(userId, commId, "_BK");
+	if (ret < 0)
+		return ret;
+	bool exists = false;
+	ret = npTrophyUx0RootExists(userId, &exists);
+	if (ret < 0)
+		return ret;
+	if (exists) {
+		ret = npTrophyRemoveUx0ConfDir(userId, commId, "_BK");
+		if (ret < 0)
+			return ret;
+	}
+	ret = npTrophyRenameUr0ConfDir(userId, commId, "", "_BK");
+	if (ret < 0)
+		return ret;
+	outBackupFlags[0] = 1;
+	ret = npTrophyUx0ConfDirExists(userId, commId, &exists, "");
+	if (ret < 0)
+		return ret;
+	if (exists) {
+		ret = npTrophyRenameUx0ConfDir(userId, commId, "", "_BK");
+		if (ret < 0)
+			return ret;
+		outBackupFlags[1] = 1;
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyConfStorage::RestoreDirectories(int userId,
+								    const TrophyCommId *commId,
+								    uint8_t *ioBackupFlags)
+{
+	if (ioBackupFlags[1] != 0) {
+		int ret = npTrophyRemoveUx0ConfDir(userId, commId, "");
+		if (ret < 0)
+			return ret;
+		ret = npTrophyRenameUx0ConfDir(userId, commId, "_BK", "");
+		if (ret < 0)
+			return ret;
+		ioBackupFlags[1] = 1;
+	}
+	if (ioBackupFlags[0] != 0) {
+		int ret = npTrophyRemoveUr0ConfDir(userId, commId, "");
+		if (ret < 0)
+			return ret;
+		ret = npTrophyRenameUr0ConfDir(userId, commId, "_BK", "");
+		if (ret < 0)
+			return ret;
+		ioBackupFlags[0] = 0;
+	}
+	return 0;
+}
+
+__attribute__((noinline)) int TrophyConfStorage::ReadConfData(TrophyHandle *handle,
+							      uint32_t parseOptions,
+							      TrophyConfData **outConf)
+{
+	TrophyConfStream stream;
+	TrophySignedSfmReader reader;
+	int ret = stream.OpenSfm(handle, m_userId, m_commId, -1, true);
+	if (ret >= 0) {
+		ret = reader.Init(parseOptions);
+		if (ret >= 0) {
+			ret = reader.Parse(handle, &stream);
+			if (ret >= 0) {
+				ret = reader.TakeConfData(m_commId, outConf);
+				if (ret >= 0)
+					ret = 0;
+			}
+		}
+	}
+	if (stream.IsOpen())
+		stream.Close();
+	if (ret == -2141907250 || ret == -2141907306 ||
+	    ret == -2141907252 || ret == -2141907428) {
+		TrophyBrokenMarker marker;
+		marker.reason = 0;
+		marker.errorCode = ret;
+		WriteBrokenMarker(handle, &marker);
+	}
+	return ret;
+}
+
 int TrophyConfStorage::Open(TrophyHandle *handle)
 {
 	bool ux0Exists = false;

@@ -574,6 +574,9 @@ public:
 
 	static int CreateInstance();
 	static void DestroyInstance();
+	static int GetInstance(TrophyStorageArbiter **outArbiter);
+	int CancelLowerPrioritySlots(void *slot);
+	int RegisterMountSlot(void *slot);
 	int AcquireSystemMount(void *owner, int userId, TrophyRefCountedMount **mountSlot);
 	int AcquireTitleDataMount(void *owner, int userId, const TrophyCommId *commId,
 				  TrophyRefCountedMount **mountSlot);
