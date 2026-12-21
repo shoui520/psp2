@@ -3649,9 +3649,50 @@ extern "C" void ScePafWidget_DC1B19DB(Environment *env)
 /* a frame drawn on the root surface: begun, the scenes drawn, ended (0x8113c31c) */
 void Environment::OnDraw()
 {
+#ifdef PAF_BUILD_2014
 	ScePafWidget_9D4A5A0E(this);
 	ScePafWidget_DC1B19DB(this);
 	ScePafWidget_851911CB(this);
+#else
+	graph::DisplaySurface *surface = Screen::s_root_surface;
+	int32_t state = 0;
+
+	if (surface != NULL) {
+		surface->StartFrame();
+		state = surface->m_frame_state;
+	}
+
+	bool suspended = m_suspended;
+
+	m_frame_state = state;
+	m_draw_frame = state == 1;
+	if (suspended && !m_draw_when_suspended)
+		m_draw_frame = false;
+
+	ScePafWidget_DC1B19DB(this);
+
+	graph::arl::ArlInstance *gl = graph::arl::Gl();
+
+	ScePafGraphics_E7B32741(gl);
+	if (m_draw_frame) {
+		ScePafGraphics_47F42806();
+		ScePafGraphics_3AFA1144();
+		ScePafGraphics_9409C495();
+	}
+
+	surface = Screen::s_root_surface;
+	state = 0;
+	if (surface != NULL) {
+		surface->EndFrame();
+		surface->Swap();
+		state = surface->m_frame_state;
+	}
+	m_frame_state = state;
+	ApplyResize();
+	if (m_finish_after_draw)
+		ScePafGraphics_E4B3B1D2(graph::arl::Gl());
+	ScePafWidget_BA5195CA(this);
+#endif
 }
 
 #ifndef PAF_BUILD_2014

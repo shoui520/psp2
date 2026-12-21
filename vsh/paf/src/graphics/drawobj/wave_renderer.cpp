@@ -118,7 +118,7 @@ void WaveInstance::Set(const FFTWaveParam &param, const WaveInstanceParamSet::Va
 	FFTWaveParam old = m_surface.m_param;
 
 	m_surface.m_param = param;
-	m_values = values;
+	m_values.CopyFrom(values);
 	if (old.m_a != m_surface.m_param.m_a || old.m_log_a != m_surface.m_param.m_log_a ||
 	    old.m_gravity != m_surface.m_param.m_gravity ||
 	    old.m_patch_size != m_surface.m_param.m_patch_size ||

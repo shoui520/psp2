@@ -1616,7 +1616,7 @@ public:
 		}
 
 		/* every value set as the parameter's own set would */
-		Values &operator=(const Values &other)
+		inline __attribute__((always_inline)) void CopyFrom(const Values &other)
 		{
 			m_top_scale = other.m_top_scale;
 			m_top_curl = other.m_top_curl;
@@ -1634,6 +1634,11 @@ public:
 			m_occluder_shadow_sharpness = other.m_occluder_shadow_sharpness;
 			m_occluder_shadow_level = other.m_occluder_shadow_level;
 			m_occluder_shadow_color = other.m_occluder_shadow_color;
+		}
+
+		Values &operator=(const Values &other)
+		{
+			CopyFrom(other);
 			return *this;
 		}
 
@@ -1655,7 +1660,38 @@ public:
 		Param<math::v4> m_occluder_shadow_color;
 	};
 
-	WAVE_PARAM_SET_KEYED(TurnPageParamSet, "TurnPage", __attribute__((noinline)));
+	static const char *TypeName()
+	{
+		return "TurnPage";
+	}
+
+	__attribute__((noinline))
+	TurnPageParamSet(bool add) : ParamSet(TypeName()), m_values(add ? this : NULL)
+	{
+	}
+
+	virtual ~TurnPageParamSet()
+	{
+	}
+
+	virtual void CopyValues(ParamSet *dst)
+	{
+		static_cast<TurnPageParamSet *>(dst)->m_values.CopyFrom(m_values);
+	}
+
+	__attribute__((noinline)) void SetKey(int32_t key, const Values &values)
+	{
+		if (key != PARAM_KEY_CURRENT) {
+			CopyKey(PARAM_KEY_SAVED, PARAM_KEY_CURRENT);
+			m_values.CopyFrom(values);
+			CopyKey(key, PARAM_KEY_CURRENT);
+			CopyKey(PARAM_KEY_CURRENT, PARAM_KEY_SAVED);
+		} else {
+			m_values.CopyFrom(values);
+		}
+	}
+
+	Values m_values;
 };
 
 /* a texture of exp(-x * range) across its width, eight rows high (names ours); 0xc bytes */

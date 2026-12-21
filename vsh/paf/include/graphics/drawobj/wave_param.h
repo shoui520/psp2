@@ -366,8 +366,40 @@ class WaveInstanceParamSet : public ParamSet, public ParamLink {
 public:
 	class Values {
 	public:
-		/* Sony's wave instance constructs its parameters out of line */
+		/* Sony's wave instance constructs its parameters out of line, while
+		   WaveInstanceParamSet(bool) inlines the construction */
 		__attribute__((noinline)) Values(ParamSet *set)
+			: m_distortion_scale(set, "distortion_scale", 0.11f, 0.0f, 1.0f,
+					     PARAM_FLAG_FINE),
+			  m_translation(set, "translation", math::v3(0.0f), PARAM_FLAG_RAW),
+			  m_rotation(set, "rotation", math::quaternion(), PARAM_FLAG_RAW),
+			  m_scale(set, "scale", math::v3(0.5f), math::v3(0.0f),
+				  math::v3(1.0f), PARAM_FLAG_FINE),
+			  m_global_scale(set, "global_scale", 2.0f, 1.0f, 10.0f, PARAM_FLAG_FINE),
+			  m_uv_scale(set, "uv_scale", 1.0f, 0.0f, 10.0f, PARAM_FLAG_FINE),
+			  m_uv_rotate(set, "uv_rotate", 0.0f, 0.0f, 360.0f,
+				      PARAM_FLAG_ANGLE_DEGREES | PARAM_FLAG_ANGLE |
+					      PARAM_FLAG_UNCLAMPED),
+			  m_center_color(set, "center_color", math::v3(0.8f),
+					 math::v3(0.0f), math::v3(1.0f),
+					 PARAM_FLAG_COLOR),
+			  m_center_power(set, "center_power", 1.0f, 0.0f, 30.0f, PARAM_FLAG_FINE),
+			  m_edge_color(set, "edge_color", math::v3(0.8f),
+				       math::v3(0.0f), math::v3(1.0f),
+				       PARAM_FLAG_COLOR),
+			  m_edge_power(set, "edge_power", 1.0f, 0.0f, 30.0f, PARAM_FLAG_FINE),
+			  m_cross_section(set, "cross_section",
+					  math::v4(0.308067f, 0.057868f, -1.217043f, 0.469729f),
+					  PARAM_FLAG_PROFILE),
+			  m_cross_section_flat(set, "cross_section_flat",
+					       math::v4(0.0f, 1.0f, 0.0f, 0.0f), PARAM_FLAG_PROFILE),
+			  m_decay(set, "decay", 0.5f, 0.0f, 1.0f, 0),
+			  m_shadow_nor_blend(set, "shadow_nor_blend", 0.4f, 0.0f, 1.0f, 0)
+		{
+		}
+
+		struct InlineTag {};
+		inline __attribute__((always_inline)) Values(ParamSet *set, InlineTag)
 			: m_distortion_scale(set, "distortion_scale", 0.11f, 0.0f, 1.0f,
 					     PARAM_FLAG_FINE),
 			  m_translation(set, "translation", math::v3(0.0f), PARAM_FLAG_RAW),
@@ -404,7 +436,7 @@ public:
 #endif
 
 		/* every value set as the parameter's own set would */
-		Values &operator=(const Values &other)
+		inline __attribute__((always_inline)) void CopyFrom(const Values &other)
 		{
 			m_distortion_scale = other.m_distortion_scale;
 			m_translation = other.m_translation;
@@ -421,6 +453,11 @@ public:
 			m_cross_section_flat = other.m_cross_section_flat;
 			m_decay = other.m_decay;
 			m_shadow_nor_blend = other.m_shadow_nor_blend;
+		}
+
+		Values &operator=(const Values &other)
+		{
+			CopyFrom(other);
 			return *this;
 		}
 
@@ -441,7 +478,38 @@ public:
 		Param<float> m_shadow_nor_blend;
 	};
 
-	WAVE_PARAM_SET(WaveInstanceParamSet, "WaveInstance");
+	static const char *TypeName()
+	{
+		return "WaveInstance";
+	}
+
+	__attribute__((noinline))
+	WaveInstanceParamSet(bool add) : ParamSet(TypeName()), m_values(add ? this : NULL, Values::InlineTag())
+	{
+	}
+
+	virtual ~WaveInstanceParamSet()
+	{
+	}
+
+	virtual void CopyValues(ParamSet *dst)
+	{
+		static_cast<WaveInstanceParamSet *>(dst)->m_values.CopyFrom(m_values);
+	}
+
+	__attribute__((noinline)) void SetKey(int32_t key, const Values &values)
+	{
+		if (key != PARAM_KEY_CURRENT) {
+			CopyKey(PARAM_KEY_SAVED, PARAM_KEY_CURRENT);
+			m_values.CopyFrom(values);
+			CopyKey(key, PARAM_KEY_CURRENT);
+			CopyKey(PARAM_KEY_CURRENT, PARAM_KEY_SAVED);
+		} else {
+			m_values.CopyFrom(values);
+		}
+	}
+
+	Values m_values;
 };
 
 /* the camera over the waves */
