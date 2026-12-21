@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
+#include "src/livespace_db/lsdb_keys.h"
 #include "tel_general_internal.h"
 
 extern "C" SceInt64 sceKernelGetSystemTimeWide(void);

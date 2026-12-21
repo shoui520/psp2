@@ -5,6 +5,7 @@
  */
 #include "nsx_internal.h"
 #include <common/string_util.h>
+#include "src/livespace_db/lsdb_keys.h"
 #include "../shell_svc/src/shell_svc_newevent.h"
 #include <std/stdio.h>
 #include <std/string.h>

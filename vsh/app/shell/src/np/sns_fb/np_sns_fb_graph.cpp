@@ -4,6 +4,7 @@
  * (3.650.011-CEX: 0x81338DA6..0x81339BF9, 0x8133C812..0x8133C963, 0x8133C994..0x8133CC13).
  */
 #include "np_sns_fb_internal.h"
+#include "src/livespace_db/lsdb_keys.h"
 #include "../../../plugins.h"
 #include <common/char_encoding.h>
 #include <std/string.h>

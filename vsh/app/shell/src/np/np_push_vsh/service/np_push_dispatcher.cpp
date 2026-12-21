@@ -293,7 +293,8 @@ void Dispatcher::DeleteIpcProcessContext(SceUInt32 sessionId)
 	while (cur != head) {
 		if (*((SceUInt32 *)cur->obj + 2) == sessionId) {
 			PushRefList *list = reinterpret_cast<PushRefList *>(&m_ipcCtxList);
-			list->Erase(reinterpret_cast<PushListNode *>(cur), true);
+			PushListNode *node = reinterpret_cast<PushListNode *>(cur);
+			list->EraseTyped<3, true>(&node);
 			break;
 		}
 		cur = cur->next;
@@ -827,7 +828,8 @@ int Dispatcher::Unregister(int id)
 	while (cur != head) {
 		if (cur->entry.id == id) {
 			PushRefList *list = reinterpret_cast<PushRefList *>(&m_serviceList);
-			list->Erase(reinterpret_cast<PushListNode *>(cur), false);
+			PushListNode *node = reinterpret_cast<PushListNode *>(cur);
+			list->EraseTyped<1, false>(&node);
 			SceNpCommonPs4_6BA5A164(m_mutex);
 			return 0;
 		}
@@ -838,7 +840,8 @@ int Dispatcher::Unregister(int id)
 	while (cur != head) {
 		if (cur->entry.id == id) {
 			PushRefList *list = reinterpret_cast<PushRefList *>(&m_titleList);
-			list->Erase(reinterpret_cast<PushListNode *>(cur), false);
+			PushListNode *node = reinterpret_cast<PushListNode *>(cur);
+			list->EraseTyped<2, false>(&node);
 			SceNpCommonPs4_6BA5A164(m_mutex);
 			return 0;
 		}

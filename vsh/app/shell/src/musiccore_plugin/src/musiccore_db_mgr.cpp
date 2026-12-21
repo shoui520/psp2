@@ -9,6 +9,7 @@
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/regmgr.h>
+#include "src/livespace_db/lsdb_keys.h"
 #include "musiccore_db_mgr.h"
 #include "musiccore_playlists.h"
 #include "musiccore_pool.h"

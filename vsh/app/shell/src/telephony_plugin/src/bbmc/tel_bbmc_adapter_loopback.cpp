@@ -18,6 +18,8 @@ struct TelBbmcLoopbackSeqEntry {
 };
 
 static const char *s_loopbackPhoneNumber = "09012345678";
+static TelPukCode s_loopbackDefaultPuk(paf::string("11111111"));
+static paf::string s_loopbackDefaultImsi("001011234567890");
 static TelBbmcLoopbackSeqEntry s_loopbackSeq[64];
 
 static void appendLoopbackString(paf::string *dst, const paf::string &src)

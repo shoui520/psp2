@@ -353,7 +353,8 @@ int IpcProcessContext::DestroyIpcUserContext(const void *onlineId) {
 		IpcUserContext *uctx = static_cast<IpcUserContext *>(cur->value);
 		if (SceNpCommonPs4_21B2C0B7(uctx->m_onlineId, onlineId) != 0) {
 			PushRefList *userList = reinterpret_cast<PushRefList *>(&m_userList);
-			userList->Erase(reinterpret_cast<PushListNode *>(cur), true);
+			PushListNode *node = reinterpret_cast<PushListNode *>(cur);
+			userList->EraseTyped<4, true>(&node);
 			return 0;
 		}
 		cur = cur->next;
@@ -499,7 +500,8 @@ int IpcProcessContext::UnregisterService(const void *info) {
 	while (cur != reinterpret_cast<IpcRegNode *>(m_regList.sentinel)) {
 		if (MatchServiceName(cur->entry.data, info)) {
 			PushRefList *regList = reinterpret_cast<PushRefList *>(&m_regList);
-			regList->Erase(reinterpret_cast<PushListNode *>(cur), false);
+			PushListNode *node = reinterpret_cast<PushListNode *>(cur);
+			regList->EraseTyped<5, false>(&node);
 			return 0;
 		}
 		cur = cur->next;

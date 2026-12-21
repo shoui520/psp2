@@ -201,6 +201,31 @@ struct PushRefList {
 		return true;
 	}
 
+	template <int Tag, bool ReleaseObj>
+	__attribute__((noinline)) PushListNode *EraseTyped(PushListNode *const *at) {
+		PushListNode *node = *at;
+		PushListNode *next = node->next;
+		if (node == sentinel) {
+			SceNpCommonPs4_F50BD96A(sceClibPrintf(
+				"Assertion in %s(%s:%d): %s(%s)\n",
+				"erase",
+				"../../../../../app/common/src/np/include/np_common_ps4/npext/list.h",
+				364,
+				"HALT_ASSERT",
+				"at != end()"));
+		}
+		node->next->prev = node->prev;
+		node->prev->next = node->next;
+		if (allocator != 0) {
+			if (ReleaseObj && node->value != 0) {
+				SceNpCommonPs4_93C97239(node->value);
+			}
+			SceNpCommonPs4_6B428829(allocator, node);
+		}
+		count--;
+		return next;
+	}
+
 	static __attribute__((noinline)) void PushBackRef(PushListNode **outNode, PushRefList *list, void *const *valPtr) {
 		if (list->sentinel == 0) {
 			PushListNode *head = 0;

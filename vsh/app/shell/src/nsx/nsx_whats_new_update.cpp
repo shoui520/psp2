@@ -4,6 +4,7 @@
  * (3.650.011-CEX: 0x8122FED2..0x81230041, 0x812302C8..0x81230643).
  */
 #include "nsx_internal.h"
+#include "src/livespace_db/lsdb_keys.h"
 #include "plugins.h"
 #include <std/string.h>
 #include <file/localfile.h>

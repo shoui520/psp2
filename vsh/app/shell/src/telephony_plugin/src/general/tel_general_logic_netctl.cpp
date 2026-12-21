@@ -7,7 +7,7 @@
 #include <scetypes.h>
 #include <std/string>
 #include <std/vector>
-
+#include "src/livespace_db/lsdb_keys.h"
 #include "tel_general_internal.h"
 
 extern "C" void *_ZnwjPN3paf6memory13HeapAllocatorE(size_t size, void *allocator);
