@@ -720,17 +720,17 @@ public:
 	virtual ~TelBbmcLogManager();
 
 	static TelephonyResult Initialize();
-	static TelephonyResult Terminate();
+	static __attribute__((noinline)) TelephonyResult Terminate();
 	static TelBbmcLogManager *GetInstance();
 
 	TelephonyResult InitBuffer();
 	void RegisterClient(int channelId, TelBbmcLogClient *client);
 	void UnregisterClient(int channelId);
 	void RewindRead();
-	void ClearLog();
+	__attribute__((noinline)) void ClearLog();
 	int ReadFormatted(char *outBuffer, SceSize maxLen);
 
-	TelephonyResult LogResult(int channelId, SceUInt8 tagId, int resultCode);
+	__attribute__((noinline)) TelephonyResult LogResult(int channelId, SceUInt8 tagId, int resultCode);
 	TelephonyResult LogU16(int channelId, SceUInt8 tagId, SceUInt16 value);
 	TelephonyResult LogU32(int channelId, SceUInt8 tagId, SceUInt32 value);
 	TelephonyResult LogEventMask(int channelId, SceUInt32 eventMask);
@@ -770,7 +770,7 @@ public:
 	TelBbmcSharedData();
 	virtual ~TelBbmcSharedData();
 
-	static TelephonyResult Initialize();
+	static __attribute__((noinline)) TelephonyResult Initialize();
 	static TelephonyResult Terminate();
 	static TelBbmcSharedData *GetInstance();
 	static void SetStaticInt(int attrId, SceUInt32 value);
@@ -1296,30 +1296,30 @@ public:
 	TelBbmcAdapterLoopbackCore();
 	virtual ~TelBbmcAdapterLoopbackCore();
 
-	void ApplyConfig(const TelBbmcLoopbackConfig &config);
-	TelephonyResult PushEvent(int eventId, int eventArg);
+	__attribute__((noinline)) void ApplyConfig(const TelBbmcLoopbackConfig &config);
+	__attribute__((noinline)) TelephonyResult PushEvent(int eventId, int eventArg);
 	void Step();
 	void InjectSequenceEvent(int actionCode, int actionValue);
-	TelephonyResult PopEvent(TelBbmcNotifyItem *outItem);
+	__attribute__((noinline)) TelephonyResult PopEvent(TelBbmcNotifyItem *outItem);
 
 	TelephonyResult TurnOn();
-	TelephonyResult TurnOff();
+	__attribute__((noinline)) TelephonyResult TurnOff();
 	TelephonyResult SetLowPowerMode(bool enableLpm);
-	int GetCurrentState();
+	__attribute__((noinline)) int GetCurrentState();
 	TelephonyResult VerifyPin(const TelPinCode &pin, bool silent);
 	TelephonyResult UnblockPin(const TelPukCode &puk, const TelPinCode &newPin);
-	TelephonyResult GetPinStatus(int *outStatus);
-	TelephonyResult ChangePin(const TelPinCode &oldPin, const TelPinCode &newPin);
+	__attribute__((noinline)) TelephonyResult GetPinStatus(int *outStatus);
+	__attribute__((noinline)) TelephonyResult ChangePin(const TelPinCode &oldPin, const TelPinCode &newPin);
 	TelephonyResult GetPinEnabled(bool *outEnabled);
-	TelephonyResult SetPinEnabled(const bool *enable, const TelPinCode &pin);
-	TelephonyResult GetPinRetryCount(SceUInt16 *outRetries);
-	TelephonyResult CheckSimCondition();
-	TelephonyResult GetControlKeyState(int *outState);
-	TelephonyResult GetControlKeyBlockType(int *outBlockType);
-	TelephonyResult GetControlKeyRetries(int *outRetries);
+	__attribute__((noinline)) TelephonyResult SetPinEnabled(const bool *enable, const TelPinCode &pin);
+	__attribute__((noinline)) TelephonyResult GetPinRetryCount(SceUInt16 *outRetries);
+	__attribute__((noinline)) TelephonyResult CheckSimCondition();
+	__attribute__((noinline)) TelephonyResult GetControlKeyState(int *outState);
+	__attribute__((noinline)) TelephonyResult GetControlKeyBlockType(int *outBlockType);
+	__attribute__((noinline)) TelephonyResult GetControlKeyRetries(int *outRetries);
 	TelephonyResult DepersonalizeControlKey(const TelControlKey &key);
 	TelephonyResult UnblockControlKey(const TelControlKey &key);
-	void MarkDeviceInfoReady();
+	__attribute__((noinline)) void MarkDeviceInfoReady();
 
 private:
 	TelBbmcLoopbackQueue m_notifyQueue;
@@ -1340,7 +1340,7 @@ private:
 /* Loopback 100ms periodic thread (0x813D965C..0x813D982B) */
 class TelBbmcAdapterPeriodicThread : public TelThread {
 public:
-	TelBbmcAdapterPeriodicThread(const char *name, SceSize stackSize);
+	__attribute__((noinline)) TelBbmcAdapterPeriodicThread(const char *name, SceSize stackSize);
 	virtual ~TelBbmcAdapterPeriodicThread();
 
 	virtual int Run(void *userArg);

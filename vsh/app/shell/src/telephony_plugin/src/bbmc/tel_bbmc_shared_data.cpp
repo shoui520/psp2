@@ -36,7 +36,7 @@ TelBbmcLogManager *g_telBbmcLogManager = NULL;
 static const char *const kUnknownStr = "UNKNOWN";
 static const char kLogChannelChars[] = "-GSPM...";
 
-static int countBits32(SceUInt32 value)
+static __attribute__((noinline)) int countBits32(SceUInt32 value)
 {
 	value = value - ((value >> 1) & 0x55555555u);
 	value = (value & 0x33333333u) + ((value >> 2) & 0x33333333u);

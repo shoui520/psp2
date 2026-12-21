@@ -205,7 +205,7 @@ TelephonyResult TelGeneralLogicNetCtlBase::GetDownloadSizeLimit(unsigned int ser
 /* Case 4: Vodafone (0x81260678, vtable 0x815396E8) */
 class TelGeneralLogicNetCtlVodafone : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlVodafone(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlVodafone(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter)
 	{
 	}
@@ -220,7 +220,7 @@ public:
 /* Case 5: Canada (0x8126076C, vtable 0x81539744) */
 class TelGeneralLogicNetCtlCanada : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlCanada(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlCanada(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter)
 	{
 	}
@@ -255,7 +255,7 @@ public:
 /* Default (0x812607F8, vtable 0x815397A0) */
 class TelGeneralLogicNetCtlDefault : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter)
 	{
 	}
@@ -299,7 +299,7 @@ public:
 /* Case 2: Docomo (0x81260884, vtable 0x815397FC) */
 class TelGeneralLogicNetCtlDocomo : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlDocomo(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlDocomo(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter)
 	{
 	}
@@ -380,7 +380,7 @@ public:
 /* Case 6: RegionAlt (0x81260C38, vtable 0x81539858) */
 class TelGeneralLogicNetCtlRegionAlt : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlRegionAlt(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlRegionAlt(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter)
 	{
 	}
@@ -395,7 +395,7 @@ public:
 /* Case 1: AT&T (0x81260CC4, vtable 0x815398B4) */
 class TelGeneralLogicNetCtlAtt : public TelGeneralLogicNetCtlBase {
 public:
-	explicit TelGeneralLogicNetCtlAtt(TelBbmcAdapterInterface *bbmcAdapter)
+	explicit __attribute__((noinline)) TelGeneralLogicNetCtlAtt(TelBbmcAdapterInterface *bbmcAdapter)
 		: TelGeneralLogicNetCtlBase(bbmcAdapter),
 		  m_domesticRoaming(false)
 	{
