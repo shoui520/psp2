@@ -289,7 +289,8 @@ int Packet::InitRequest(int method)
 	if (m_obj == NULL)
 		return NP_PUSH_ERROR_OUT_OF_MEMORY;
 
-	ProtocolVersion ver = GetPushProtocolVersion(NULL);
+	ProtocolVersion ver;
+	ver = GetPushProtocolVersion(NULL);
 	int ret = SceNpCommonPs4_977CBCE6(m_obj, "version", ver.str, 0);
 	if (ret < 0)
 		return ret;

@@ -16,86 +16,23 @@ namespace Ipc2 {
 
 class ServerRegistry {
 public:
-	__attribute__((noinline)) ServerRegistry() : m_head(NULL), m_tail(NULL) {}
-	__attribute__((noinline)) ~ServerRegistry() {}
-
-	__attribute__((noinline)) void Register(IpmiServer *server)
-	{
-		server->m_nextServer = NULL;
-		IpmiServer *prev = m_tail;
-		server->m_prevServer = prev;
-		if (prev != NULL) {
-			m_tail->m_nextServer = server;
-		}
-		if (m_head == NULL) {
-			m_head = server;
-		}
-		m_tail = server;
-	}
-
-	__attribute__((noinline)) int StartAll(void)
-	{
-		for (IpmiServer *cur = m_head; cur != NULL; cur = cur->m_nextServer) {
-			int ret = cur->StartDispatch();
-			if (ret < 0) {
-				for (IpmiServer *rev = m_tail; rev != NULL; rev = rev->m_prevServer) {
-					if (rev->IsDispatching()) {
-						rev->StopDispatch();
-					}
-				}
-				return ret;
-			}
-		}
-		return 0;
-	}
-
-	__attribute__((noinline)) int Init(void) { return 0; }
-
-	__attribute__((noinline)) void StopAll(void) {}
-
+	ServerRegistry();
+	~ServerRegistry();
+	void Register(IpmiServer *server);
+	int StartAll(void);
+	int Init(void);
+	void StopAll(void);
 private:
 	IpmiServer *m_head;
 	IpmiServer *m_tail;
 };
 
-static bool s_initialized = false;
-static ServerRegistry s_registry;
+extern ServerRegistry g_serverRegistry;
+int InitServerCore(void);
+int TermServerCore(void);
+int StartServerCore(void);
+
 static ServiceServer s_serviceServer;
-
-static __attribute__((noinline)) int InitServerCore(void)
-{
-	if (s_initialized) {
-		return SCE_NP_IPC2_ERROR_ALREADY_INITIALIZED;
-	}
-	int ret = InitHeap(0x40000);
-	if (ret < 0) {
-		return ret;
-	}
-	ret = s_registry.Init();
-	if (ret < 0) {
-		TermHeap();
-		return ret;
-	}
-	s_initialized = true;
-	return 0;
-}
-
-static __attribute__((noinline)) int TermServerCore(void)
-{
-	if (!s_initialized) {
-		return SCE_NP_IPC2_ERROR_NOT_INITIALIZED;
-	}
-	s_registry.StopAll();
-	TermHeap();
-	s_initialized = false;
-	return 0;
-}
-
-static __attribute__((noinline)) int StartServerCore(void)
-{
-	int ret = s_registry.StartAll();
-	return (ret >= 0) ? 0 : ret;
-}
 
 static const ServiceDescriptor s_services[] = {
 	{
@@ -155,7 +92,7 @@ int npServiceInit(void)
 	if (ret >= 0) {
 		ret = s_serviceServer.RegisterServices(s_services);
 		if (ret >= 0) {
-			s_registry.Register(&s_serviceServer);
+			g_serverRegistry.Register(&s_serviceServer);
 			return 0;
 		}
 		s_serviceServer.Destroy();

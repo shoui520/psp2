@@ -259,14 +259,14 @@ void TrophyClientSession::CloseAllTitleStorages()
 	mtx->Lock();
 	for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
 		TrophyTitleSessionEntry *entry =
-			static_cast<TrophyTitleSessionEntry *>(m_pool3.m_slots[i]);
+			reinterpret_cast<TrophyTitleSessionEntry *>(m_pool3.m_slots[i]);
 		if (entry != NULL)
 			entry->CloseTitleStorage();
 	}
 	mtx->Unlock();
 }
 
-int TrophyClientSession::FindTitleSession(int titleSessionId, TrophyPoolEntry **outEntry,
+int TrophyClientSession::FindTitleSession(int titleSessionId, TrophyTitleSessionEntryBase **outEntry,
 					  bool ignoreError)
 {
 	TrophyLwMutex *mtx = m_pool2.m_mutex;
@@ -274,9 +274,9 @@ int TrophyClientSession::FindTitleSession(int titleSessionId, TrophyPoolEntry **
 		return -2141907301; /* 0x8055169B */
 
 	mtx->Lock();
-	TrophyPoolEntry *found = NULL;
+	TrophyTitleSessionEntryBase *found = NULL;
 	for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
-		TrophyPoolEntry *entry = m_pool2.m_slots[i];
+		TrophyTitleSessionEntryBase *entry = m_pool2.m_slots[i];
 		if (entry != NULL && entry->m_id == titleSessionId && entry->m_active != 0) {
 			found = entry;
 			break;
@@ -800,7 +800,7 @@ __attribute__((noinline)) bool TrophyStoragePoolEntry::IsStorageOpen() const
 }
 
 /* 0x812CA862 */
-bool TrophyStoragePoolEntry::Equals(const TrophyPoolEntry *other) const
+bool TrophyStoragePoolEntry::Equals(const TrophyStoragePoolEntryBase *other) const
 {
 	return m_commId.Equals(static_cast<const TrophyStoragePoolEntry *>(other)->m_commId);
 }
@@ -869,15 +869,15 @@ int TrophyStoragePoolEntry::UninstallTitle(TrophyHandle *handle, TrophyUserSessi
 }
 
 static void closeAllPool3TitleStorages(
-	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE,
+	TrophyObjectPool<TrophyStoragePoolEntryBase, NP_TROPHY_POOL_CAP_LARGE,
 			 NP_TROPHY_ERR_INVALID_HANDLE> *pool)
 {
 	TrophyLwMutex *mtx = pool->m_mutex;
 	mtx->Lock();
 	for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
-		TrophyPoolEntry *entry = pool->m_slots[i];
+		TrophyStoragePoolEntryBase *entry = pool->m_slots[i];
 		if (entry != NULL) {
-			static_cast<TrophyTitleSessionEntry *>(entry)->CloseTitleStorage();
+			reinterpret_cast<TrophyTitleSessionEntry *>(entry)->CloseTitleStorage();
 		}
 	}
 	mtx->Unlock();
@@ -896,7 +896,7 @@ int TrophyClientSession::CreateStorageSlot(const TrophyCommId *commId,
 				ret = -2141907450; /* 0x80551606 */
 			} else {
 				mtx->Lock();
-				TrophyPoolEntry **freeSlot = NULL;
+				TrophyStoragePoolEntryBase **freeSlot = NULL;
 				for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
 					if (m_pool3.m_slots[i] == NULL) {
 						freeSlot = &m_pool3.m_slots[i];
@@ -912,7 +912,7 @@ int TrophyClientSession::CreateStorageSlot(const TrophyCommId *commId,
 						id = npTrophyNextPoolId();
 						bool dup = false;
 						for (unsigned int i = 0; i < NP_TROPHY_POOL_CAP_LARGE; i++) {
-							TrophyPoolEntry *e = m_pool3.m_slots[i];
+							TrophyStoragePoolEntryBase *e = m_pool3.m_slots[i];
 							if (e != NULL && e->m_id == id && e->m_active != 0) {
 								dup = true;
 								break;
@@ -2549,7 +2549,7 @@ int TrophyTrpPoolEntry::Close()
 }
 
 /* 0x812C8636 */
-bool TrophyTrpPoolEntry::Equals(const TrophyPoolEntry *other) const
+bool TrophyTrpPoolEntry::Equals(const TrophyTrpPoolEntryBase *other) const
 {
 	return m_commId.Equals(static_cast<const TrophyTrpPoolEntry *>(other)->m_commId);
 }
@@ -2572,7 +2572,7 @@ __attribute__((noinline)) int TrophyTrpPoolEntry::CloseIfOpen()
 }
 
 static void closeAllPool4TrpSources(
-	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> *pool)
+	TrophyObjectPool<TrophyTrpPoolEntryBase, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> *pool)
 {
 	TrophyLwMutex *mtx = pool->m_mutex;
 	mtx->Lock();
@@ -2605,7 +2605,7 @@ int TrophyClientSession::CreateTrpSlot(const TrophyCommId *commId, TrophyTrpPool
 		delete entry;
 		return ret;
 	}
-	TrophyPoolEntry *baseOut = *outSlot;
+	TrophyTrpPoolEntryBase *baseOut = *outSlot;
 	ret = m_pool4.RegisterEntry(entry, npTrophyNextPool4Id, &baseOut);
 	if (ret < 0) {
 		delete entry;
@@ -3378,7 +3378,7 @@ int TrophyTitleSessionEntry::Open(TrophyHandle *handle, int userId, uint32_t fla
 	return (ret >= 0) ? 0 : ret;
 }
 
-int TrophyClientSession::CreateTitleSessionSlot(TrophyPoolEntry **outSlot)
+int TrophyClientSession::CreateTitleSessionSlot(TrophyTitleSessionEntryBase **outSlot)
 {
 	TrophyTitleSessionEntry *entry = new TrophyTitleSessionEntry();
 	if (entry == NULL)

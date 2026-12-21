@@ -33,7 +33,7 @@ static const int kTelErrRoamRestricted = (int)0x8010283Au;
 TelBbmcSharedData *g_telBbmcSharedData = NULL;
 TelBbmcLogManager *g_telBbmcLogManager = NULL;
 
-static const char *const kUnknownStr = "UNKNOWN";
+static const char *kUnknownStr = "UNKNOWN";
 static const char kLogChannelChars[] = "-GSPM...";
 
 static __attribute__((noinline)) int countBits32(SceUInt32 value)

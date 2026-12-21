@@ -31,7 +31,7 @@ static uint32_t bswap32(uint32_t v)
 }
 
 /* 0x811FEDC4 */
-MusicCoreMp3ReaderBase::MusicCoreMp3ReaderBase()
+__attribute__((noinline)) MusicCoreMp3ReaderBase::MusicCoreMp3ReaderBase()
 {
 }
 

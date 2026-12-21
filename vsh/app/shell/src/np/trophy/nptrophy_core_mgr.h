@@ -187,7 +187,7 @@ struct TrophyObjectPool {
 };
 
 /* Base entry stored inside TrophyObjectPool (vtable 0x8153A9B0, 6 slots) */
-template <unsigned int N, int ErrNotFound = NP_TROPHY_ERR_INVALID_HANDLE>
+template <unsigned int N, int ErrNotFound = NP_TROPHY_ERR_INVALID_HANDLE, int Tag = 0>
 class TrophyPoolEntryBase : public TrophyHeapObject {
 public:
 	TrophyPoolEntryBase()
@@ -264,13 +264,16 @@ public:
 	int m_lastError;				/* +0x0C */
 	unsigned char m_active;				/* +0x10 */
 	int m_refCount;					/* +0x14 */
-	TrophyObjectPool<TrophyPoolEntryBase<N, ErrNotFound>, N, ErrNotFound> *m_pool;	/* +0x18 */
-	TrophyPoolEntryBase<N, ErrNotFound> **m_slot;		/* +0x1C */
+	TrophyObjectPool<TrophyPoolEntryBase<N, ErrNotFound, Tag>, N, ErrNotFound> *m_pool;	/* +0x18 */
+	TrophyPoolEntryBase<N, ErrNotFound, Tag> **m_slot;		/* +0x1C */
 };
 
-typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> TrophyPoolEntry;
-typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_CONTEXT> TrophySmallPoolEntry;
-typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_STREAM> TrophyStreamPoolEntry;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE, 0> TrophyPoolEntry;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_CONTEXT, 0> TrophySmallPoolEntry;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_STREAM, 0> TrophyStreamPoolEntry;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE, 1> TrophyTrpPoolEntryBase;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE, 2> TrophyStoragePoolEntryBase;
+typedef TrophyPoolEntryBase<NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE, 3> TrophyTitleSessionEntryBase;
 
 template <typename T>
 class TrophyPoolEntryRef {
@@ -382,12 +385,12 @@ private:
 /* Title session entry inside m_pool2 (sizeof >= 0x3C) */
 class TrophyUserSession;
 class TrophyConfSourceBase;
-class TrophyTrpPoolEntry : public TrophyPoolEntry {
+class TrophyTrpPoolEntry : public TrophyTrpPoolEntryBase {
 public:
 	TrophyTrpPoolEntry();
 	virtual ~TrophyTrpPoolEntry();
 
-	virtual bool Equals(const TrophyPoolEntry *other) const;
+	virtual bool Equals(const TrophyTrpPoolEntryBase *other) const;
 	int Init(TrophyMountPoint *mountPoint, const TrophyCommId *commId);
 	bool IsOpen() const;
 	int EnsureOpen(TrophyHandle *handle);
@@ -401,12 +404,12 @@ public:
 
 class TrophyConfSource;
 
-class TrophyStoragePoolEntry : public TrophyPoolEntry {
+class TrophyStoragePoolEntry : public TrophyStoragePoolEntryBase {
 public:
 	TrophyStoragePoolEntry();
 	virtual ~TrophyStoragePoolEntry();
 
-	virtual bool Equals(const TrophyPoolEntry *other) const;
+	virtual bool Equals(const TrophyStoragePoolEntryBase *other) const;
 	int Init(const TrophyCommId *commId);
 	int CloseStorage();
 	bool IsStorageOpen() const;
@@ -428,7 +431,7 @@ public:
 	TrophyCommId m_commId;				/* +0x28 */
 };
 
-class TrophyTitleSessionEntry : public TrophyPoolEntry {
+class TrophyTitleSessionEntry : public TrophyTitleSessionEntryBase {
 public:
 	TrophyTitleSessionEntry();
 	virtual ~TrophyTitleSessionEntry();
@@ -490,8 +493,8 @@ public:
 	int FindContextSlot(int ctxId, TrophySmallPoolEntry **outEntry);
 	int CreateContextSlot(int mode, int pid, const TrophyCommId *commId, const void *commSig,
 			      uint64_t options, TrophySmallPoolEntry **outSlot);
-	int CreateTitleSessionSlot(TrophyPoolEntry **outSlot);
-	int FindTitleSession(int titleSessionId, TrophyPoolEntry **outEntry, bool ignoreError);
+	int CreateTitleSessionSlot(TrophyTitleSessionEntryBase **outSlot);
+	int FindTitleSession(int titleSessionId, TrophyTitleSessionEntryBase **outEntry, bool ignoreError);
 	int CreateStreamSlot(TrophyStreamPoolEntry **outSlot);
 	int FindStream(int streamId, TrophyStreamPoolEntry **outEntry, bool ignoreError);
 	int CreateStorageSlot(const TrophyCommId *commId, TrophyStoragePoolEntry **outSlot);
@@ -505,9 +508,9 @@ public:
 	IPMI::Session *m_session;						/* +0x0C */
 	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_handlePool;		/* +0x10 (0x50) */
 	TrophyObjectPool<TrophySmallPoolEntry, NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_CONTEXT> m_contextPool;	/* +0x60 (0x20) */
-	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool2;		/* +0x80 (0x50) */
-	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool3;		/* +0xD0 (0x50) */
-	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool4;		/* +0x120 (0x50) */
+	TrophyObjectPool<TrophyTitleSessionEntryBase, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool2;	/* +0x80 (0x50) */
+	TrophyObjectPool<TrophyStoragePoolEntryBase, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool3;	/* +0xD0 (0x50) */
+	TrophyObjectPool<TrophyTrpPoolEntryBase, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> m_pool4;	/* +0x120 (0x50) */
 	TrophyObjectPool<TrophyStreamPoolEntry, NP_TROPHY_POOL_CAP_SMALL, NP_TROPHY_ERR_INVALID_STREAM> m_pool5;	/* +0x170 (0x20) */
 	TrophyMountPoint m_mountPoint;							/* +0x190 (0x18) */
 };

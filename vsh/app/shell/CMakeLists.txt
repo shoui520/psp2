@@ -226,6 +226,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/np_ipc2/np_ipc2_server_eventflag.cpp
 	src/np/np_ipc2/np_ipc2_server_eventqueue.cpp
 	src/np/np_ipc2/np_ipc2_service_server.cpp
+	src/np/np_ipc2/np_ipc2_server_core.cpp
 	src/np/np_ipc2/np_ipc2_service_api.cpp
 	src/np/roster/np_roster_client.cpp
 	src/np/roster/np_roster_xml.cpp
