@@ -17,7 +17,7 @@ extern "C" int sceKernelPowerTick(SceUInt32 type);
 void liveareaDisableAutoSuspendCb(void *arg)
 {
 	(void)arg;
-	sceKernelPowerTick(4);
+	sceKernelPowerTick(1);
 }
 
 class LiveAreaDisableAutoSuspendJob : public paf::job::JobItem {

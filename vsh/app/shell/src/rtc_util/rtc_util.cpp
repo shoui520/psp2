@@ -256,9 +256,9 @@ static __attribute__((noinline)) const RtcTimeZoneEntry *rtcUtilGetTimeZoneEntry
 }
 
 /* 0x81365B98 */
-static __attribute__((noinline)) const RtcDstExceptionEntry *rtcUtilGetDstException(unsigned int index, int regTimeZone)
+static __attribute__((noinline)) const RtcDstExceptionEntry *rtcUtilGetDstException(int index, int regTimeZone)
 {
-	if (index >= RTC_UTIL_DST_EXCEPTION_COUNT)
+	if (index < 0 || index >= (int)RTC_UTIL_DST_EXCEPTION_COUNT)
 		index = 0;
 	if (s_dstExceptions[index].timeZoneId == s_timeZoneIndexMap[regTimeZone])
 		return &s_dstExceptions[index];
@@ -266,9 +266,9 @@ static __attribute__((noinline)) const RtcDstExceptionEntry *rtcUtilGetDstExcept
 }
 
 /* 0x81365BCC */
-static __attribute__((noinline)) const RtcDstSkipRule *rtcUtilGetDstSkipRule(unsigned int index, int regTimeZone)
+static __attribute__((noinline)) const RtcDstSkipRule *rtcUtilGetDstSkipRule(int index, int regTimeZone)
 {
-	if (index >= RTC_UTIL_DST_SKIP_RULE_COUNT)
+	if (index < 0 || index >= (int)RTC_UTIL_DST_SKIP_RULE_COUNT)
 		index = 0;
 	if ((int)s_dstSkipRules[index].timeZoneId == s_timeZoneIndexMap[regTimeZone])
 		return &s_dstSkipRules[index];

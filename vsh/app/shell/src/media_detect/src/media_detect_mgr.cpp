@@ -74,7 +74,7 @@ public:
 	paf::map<int, MediaDetectListenerList *> m_map;		/* +4 */
 };
 
-class MediaDetectMgr {
+class MediaDetectMgr : public MediaDetectListenerMap {
 public:
 	MediaDetectMgr(SceUInt8 checkMediaSwitch);		/* 0x811C8D7C */
 	virtual ~MediaDetectMgr();				/* 0x811C90C8 / 0x811C9216 */
@@ -94,7 +94,6 @@ public:
 	static int EventCallback(int notifyId, int notifyCount, int notifyArg, void *userData); /* 0x811C99D6 */
 
 private:
-	MediaDetectListenerMap m_listeners;			/* +4 */
 	paf::thread::Mutex m_mutex;				/* +16 */
 	SceUID m_cbUxMount;					/* +48 */
 	SceUID m_cbGroMount;					/* +52 */
@@ -300,8 +299,8 @@ int MediaDetectMgr::DispatchEvent(int eventType, void *arg, MediaDetectCallbackF
 		directCb(eventType, arg, NULL);
 		return 0;
 	}
-	paf::map<int, MediaDetectListenerList *>::iterator mit = m_listeners.m_map.find(eventType);
-	if (mit != m_listeners.m_map.end()) {
+	paf::map<int, MediaDetectListenerList *>::iterator mit = m_map.find(eventType);
+	if (mit != m_map.end()) {
 		MediaDetectListenerList *group = mit->second;
 		group->m_dispatching = 1;
 		for (paf::list<MediaDetectListener *>::iterator it = group->m_list.begin();
@@ -329,11 +328,11 @@ int MediaDetectMgr::RegisterCallback(int eventType, MediaDetectCallbackFn cb, vo
 {
 	m_mutex.Lock();
 	MediaDetectListener *listener = new MediaDetectListener(cb, userData);
-	paf::map<int, MediaDetectListenerList *>::iterator mit = m_listeners.m_map.find(eventType);
-	if (mit == m_listeners.m_map.end()) {
+	paf::map<int, MediaDetectListenerList *>::iterator mit = m_map.find(eventType);
+	if (mit == m_map.end()) {
 		MediaDetectListenerList *group = new MediaDetectListenerList();
 		group->m_list.push_back(listener);
-		m_listeners.m_map.insert(paf::pair<int, MediaDetectListenerList *>(eventType, group));
+		m_map.insert(paf::pair<int, MediaDetectListenerList *>(eventType, group));
 	} else {
 		MediaDetectListenerList *group = mit->second;
 		if (group != NULL) {
@@ -367,8 +366,8 @@ int MediaDetectMgr::UnregisterCallback(int eventType, MediaDetectCallbackFn cb, 
 {
 	m_mutex.Lock();
 	int ret = 0;
-	paf::map<int, MediaDetectListenerList *>::iterator mit = m_listeners.m_map.find(eventType);
-	if (mit == m_listeners.m_map.end() || mit->second == NULL) {
+	paf::map<int, MediaDetectListenerList *>::iterator mit = m_map.find(eventType);
+	if (mit == m_map.end() || mit->second == NULL) {
 		ret = -1;
 	} else {
 		MediaDetectListenerList *group = mit->second;

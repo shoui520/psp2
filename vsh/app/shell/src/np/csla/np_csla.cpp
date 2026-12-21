@@ -52,6 +52,8 @@ extern "C" {
 extern void *SceNpCommonPs4_0C922423(SceSize size, void *alloc);
 extern void *SceNpCommonPs4_AA980113(void *alloc, SceSize size);
 extern void SceNpCommonPs4_6B428829(void *alloc, void *ptr);
+extern void SceNpCommonPs4_BB5282C8(void *ptr);
+extern void *sce_paf_memset(void *dst, int ch, SceSize len);
 extern int SceNpCommonPs4_4858EFB6(SceKernelLwMutexWork *work, const char *name, int attr);
 extern int SceNpCommonPs4_29895EBB(SceKernelLwMutexWork *work);
 extern int SceNpCommonPs4_F5840D6E(SceKernelLwMutexWork *work);
@@ -163,6 +165,7 @@ class CslaClient;
 
 class CslaRequest {
 public:
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	__attribute__((noinline)) CslaRequest(const int *optArg, CslaClient *client);
 	virtual ~CslaRequest() {}
 
@@ -190,10 +193,11 @@ private:
 
 class CslaTokenCache {
 public:
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	__attribute__((noinline)) CslaTokenCache(CslaClient *client)
 		: m_client(client)
 	{
-		sceClibMemset(m_tokenData, 0, sizeof(m_tokenData));
+		sce_paf_memset(m_tokenData, 0, sizeof(m_tokenData));
 		m_expireTick = 0;
 		m_issuedTick = 0;
 	}
@@ -201,7 +205,7 @@ public:
 
 	__attribute__((noinline)) void Clear(void)
 	{
-		sceClibMemset(m_tokenData, 0, sizeof(m_tokenData));
+		sce_paf_memset(m_tokenData, 0, sizeof(m_tokenData));
 		m_expireTick = 0;
 		m_issuedTick = 0;
 	}
@@ -217,6 +221,7 @@ private:
 
 class CslaClient {
 public:
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	CslaClient()
 		: m_cache(NULL),
 		  m_req(NULL)

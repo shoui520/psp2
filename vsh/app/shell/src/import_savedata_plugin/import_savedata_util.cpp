@@ -182,7 +182,7 @@ SceInt32 importSavedataOpenTemplate(paf::ui::Widget *parent, const paf::IDParam 
 paf::wstring importSavedataFormatDateTime(const SceDateTime *dt)
 {
 	wchar_t buf[18];
-	sce_paf_memset(buf, 0, sizeof(buf));
+	sceClibMemset(buf, 0, sizeof(buf));
 	sce_paf_swprintf(buf, 34, L"%04d/%d/%d %d:%02d",
 			 dt->year, dt->month, dt->day, dt->hour, dt->minute);
 	return paf::wstring(buf);
@@ -224,7 +224,7 @@ SceInt32 importSavedataGetAppTitleId(SceInt32 appId, char *outTitleId, SceSize m
 	SceAppMgrAppStatus status;
 	SceInt32 ret = sceAppMgrGetStatusByAppId(appId, &status);
 	if (ret >= 0)
-		sce_paf_memcpy(outTitleId, status.appName, maxLen);
+		sceClibMemcpy_safe(outTitleId, status.appName, maxLen);
 	return ret;
 }
 

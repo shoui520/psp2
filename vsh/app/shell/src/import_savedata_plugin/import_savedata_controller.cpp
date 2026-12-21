@@ -32,7 +32,7 @@ ImportSaveDataController::ImportSaveDataController()
 	  m_loadInfoJob(NULL),
 	  m_searchTargetJob(NULL)
 {
-	sce_paf_memset(m_titleId, 0, sizeof(m_titleId));
+	sceClibMemset(m_titleId, 0, sizeof(m_titleId));
 }
 
 /* 0x813954F2 */

@@ -111,7 +111,6 @@ LiveAreaContentParserJob::~LiveAreaContentParserJob()
 {
 	if (m_lsdbParser != NULL) {
 		delete m_lsdbParser;
-		m_lsdbParser = NULL;
 	}
 }
 
