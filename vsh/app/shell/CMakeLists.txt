@@ -163,6 +163,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_slot_pool.cpp
 	src/musiccore_plugin/src/musiccore_audio_output.cpp
 	src/musiccore_plugin/src/musiccore_track_meta.cpp
+	src/musiccore_plugin/src/musiccore_playlist_base.cpp
 	src/musiccore_plugin/src/musiccore_playlists.cpp
 	src/musiccore_plugin/src/musiccore_engine_pool.cpp
 	src/musiccore_plugin/src/musiccore_codec_helper.cpp
@@ -788,6 +789,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/telephony_plugin/src/tel_logic_factory.cpp
 	src/telephony_plugin/src/telephony_plugin.cpp
 	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
+	src/telephony_plugin/src/general/tel_general_logic_action_api_param.cpp
 	src/telephony_plugin/src/general/tel_general_logic_action.cpp
 	src/telephony_plugin/src/general/tel_general_logic_mediator.cpp
 	src/trigger_mgr/trigger_mgr.cpp

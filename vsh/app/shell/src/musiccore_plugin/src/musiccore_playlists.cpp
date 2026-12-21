@@ -39,10 +39,10 @@ extern "C" int sce_paf_snprintf(char *buf, SceSize size, const char *fmt, ...);
  * 10 entries x 6 int64_t = 480 bytes (0x1E0), protected by Mutex
  * ================================================================== */
 
-static int64_t g_musicCoreBlacklist[60];		/* 0x8156F1E0 */
-static uint8_t g_musicCoreBlacklistInited = 0;		/* 0x8156F3C0 */
+int64_t g_musicCoreBlacklist[60];			/* 0x8156F1E0 */
+uint8_t g_musicCoreBlacklistInited = 0;			/* 0x8156F3C0 */
 static paf::thread::Mutex g_musicCoreBlacklistMutex("SceShellMusicCoreRejListLock", 0); /* 0x8156F3C8 */
-static int g_musicCorePlaylistNextId = 0;		/* 0x8156F3E8 */
+int g_musicCorePlaylistNextId = 0;			/* 0x8156F3E8 */
 
 /* 0x81513100: 15 tbl_Music column descriptors */
 static const MusicCoreDbColSpec kMusicTableCols[15] = {
@@ -330,35 +330,7 @@ MusicCoreRejUriNode::MusicCoreRejUriNode(const char *uri, int uriFlag,
  * MusicCorePlaylistBase (vtable 0x815336EC, 0x811F21EC..0x811F294C)
  * ================================================================== */
 
-/* 0x811F27A2 / 0x811F293C */
-MusicCorePlaylistBase::MusicCorePlaylistBase(MusicCoreRejList *rejList,
-					     MusicCoreOrderListFactory *orderList)
-	: m_rejList(rejList),
-	  m_info(),
-	  m_valid(0),
-	  m_mutex("SceShellMusicCoreDbListLock", 0),
-	  m_orderHandle(NULL),
-	  m_orderExtra(0),
-	  m_orderList(orderList),
-	  m_playlistId(0)
-{
-	int id = g_musicCorePlaylistNextId;
-	m_playlistId = id;
-	int next = (id == 0x7FFFFFFF) ? 0 : id;
-	g_musicCorePlaylistNextId = next + 1;
-	if (g_musicCoreBlacklistInited == 0) {
-		g_musicCoreBlacklistInited = 1;
-		for (int i = 0; i < 10; ++i) {
-			int64_t *row = &g_musicCoreBlacklist[i * 6];
-			row[0] = -1;
-			row[1] = -1;
-			row[2] = -1;
-			row[3] = -1;
-			row[4] = -1;
-			row[5] = -1;
-		}
-	}
-}
+/* MusicCorePlaylistBase::MusicCorePlaylistBase defined in musiccore_playlist_base.cpp */
 
 /* 0x81426428 */
 int MusicCorePlaylistBase::AcquireOrderList(uint32_t *outId, uint8_t *outAcquired)
