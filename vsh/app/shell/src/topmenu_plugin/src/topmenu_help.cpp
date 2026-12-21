@@ -2,8 +2,8 @@
  * topmenu_help.cpp: first-run tutorial/help dialogs for LiveArea, Home screen,
  * and Edit mode, backed by /CONFIG/SHELL registry keys (0x81294B24-0x81296253).
  */
-#ifdef FW_TYPE_CEX
 #include "topmenu_internal.h"
+#ifdef FW_TYPE_CEX
 #include <inputdevice/pad.h>
 
 namespace {

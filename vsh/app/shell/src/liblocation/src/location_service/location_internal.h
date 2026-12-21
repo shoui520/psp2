@@ -839,6 +839,7 @@ class DriverController {
 public:
 	DriverController(PositionManager *posMgr);
 	virtual ~DriverController();
+	void OnUnused();
 
 	int SetEmulationFile(const char *path);
 	const char *GetEmulationFile() const { return m_emuFile; }
@@ -1106,6 +1107,7 @@ public:
 	LocationIntervalCtrl(PositionManager *posMgr, HeadingManager *headingMgr,
 			     ClientManager *handleMgr);
 	virtual ~LocationIntervalCtrl();
+	void OnUnused();
 	int SetProvider(LocationProvider *provider);
 	int UpdateInterval(int flag);
 

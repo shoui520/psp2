@@ -21,6 +21,11 @@ LocationIntervalCtrl::~LocationIntervalCtrl()
 {
 }
 
+/* 0x8118E78A */
+void LocationIntervalCtrl::OnUnused()
+{
+}
+
 /* 0x8118E78C */
 int LocationIntervalCtrl::SetProvider(LocationProvider *provider)
 {

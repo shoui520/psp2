@@ -85,6 +85,7 @@ public:
 	int ParseTag(uint8_t atStart, int *outErr);	/* 0x811FDD34 */
 	int HasTag() const;				/* 0x811FDED0 */
 	int ProbeTag(uint8_t atStart, int *outErr);	/* 0x811FDEE0 */
+	Mp3Id3v2Header *GetHeader();			/* 0x811FE00C */
 
 	Mp3Id3v2Header m_header;			/* +0x04..+0x0F */
 	int m_tagKind;					/* +0x10 (255=uninit, 1=head, 2=foot) */

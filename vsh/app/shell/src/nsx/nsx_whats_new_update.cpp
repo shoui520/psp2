@@ -3,6 +3,7 @@
  * WhatsNew timestamp helpers, usage counter reporting, and account query suffix
  * (3.650.011-CEX: 0x8122FED2..0x81230041, 0x812302C8..0x81230643).
  */
+#define PAF_LIST_NOINLINE_ERASE
 #include "nsx_internal.h"
 #include "src/livespace_db/lsdb_keys.h"
 #include "plugins.h"

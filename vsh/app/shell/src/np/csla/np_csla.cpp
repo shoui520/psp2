@@ -191,7 +191,14 @@ private:
 	int m_optVal;			/* +0x18 */
 };
 
-class CslaTokenCache {
+class WsObjectBase {
+public:
+	__attribute__((noinline)) WsObjectBase() {}
+	virtual ~WsObjectBase() {}
+	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+};
+
+class CslaTokenCache : public WsObjectBase {
 public:
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	__attribute__((noinline)) CslaTokenCache(CslaClient *client)

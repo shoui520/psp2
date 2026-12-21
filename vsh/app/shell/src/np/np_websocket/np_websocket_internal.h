@@ -141,8 +141,16 @@ int npWsResetHeaders(NpWebSocketConnection *conn);
 void npWsFreeConnection(NpWebSocketConnection *conn);
 int npWsCloseConnection(NpWebSocketConnection *conn, int reason);
 
+/* Common virtual base for WebSocket objects (vtable 0x81540334, D2 0x81456850) */
+class WsObjectBase {
+public:
+	WsObjectBase() {}
+	virtual ~WsObjectBase() {}
+	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+};
+
 /* Core state machine (np_websocket_core.cpp, 84B) */
-class WsCore {
+class WsCore : public WsObjectBase {
 public:
 	explicit WsCore(NpWsAllocator *allocator);
 	virtual ~WsCore();

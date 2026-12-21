@@ -7,6 +7,7 @@ enable_language(CXX)
 find_program(PSP2_LLD ld.lld)
 set(SHELL_KEEP_SYMS
 	KdcGetActInfo KdcGetRifInfo KdcGetRifKey KdcGetRifName KdcRemoveActData
+	_ZN16DriverController8OnUnusedEv _ZN20LocationIntervalCtrl8OnUnusedEv
 	_Z13mtpDialogNoopv _Z15mediaDetectNoopv _Z17shellDesIsWeakKeyy
 	_Z18mailResidentOnExitv _Z18mailResidentOnInitv _Z19mailResidentAppNoopv
 	_Z20sceNetEthSetLinkModeii _Z21sceNetNotifyLinkStatei _Z21sceNetWlanGetCardInfoiPv
@@ -205,6 +206,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_bufpool.cpp
 	src/musiccore_plugin/src/musiccore_plugin_main.cpp
 	src/musiccore_plugin/src/musiccore_msgqueue.cpp
+	src/np/csla/np_csla.cpp
 	src/np/np_websocket/np_websocket_api.cpp
 	src/np/np_websocket/np_websocket_core.cpp
 	src/np/np_websocket/np_websocket_http.cpp
@@ -257,7 +259,6 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/sns_fb/np_sns_fb_dispatch.cpp
 	src/np/oauth/np_oauth_req.cpp
 	src/np/oauth/np_oauth.cpp
-	src/np/csla/np_csla.cpp
 	src/nsx/nsx_whats_new_api.cpp
 	src/nsx/nsx_whats_new_update.cpp
 	src/nsx/nsx_push_info.cpp

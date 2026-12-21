@@ -23,6 +23,11 @@ DriverController::DriverController(PositionManager *posMgr)
 	SetEmulationFile("ux0:/data/gpsdata/gpsdata.nma");
 }
 
+/* 0x811930E6 */
+void DriverController::OnUnused()
+{
+}
+
 /* 0x811930FC / 0x811930E8 */
 DriverController::~DriverController()
 {

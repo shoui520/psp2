@@ -118,6 +118,12 @@ Mp3Id3v2Parser::~Mp3Id3v2Parser()
 {
 }
 
+/* 0x811FE00C */
+__attribute__((noinline)) Mp3Id3v2Header *Mp3Id3v2Parser::GetHeader()
+{
+	return &m_header;
+}
+
 /* 0x811FE0FE */
 __attribute__((noinline)) int Mp3Id3v2Header::ParseWithFooter(const uint8_t *buf)
 {

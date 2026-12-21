@@ -210,7 +210,7 @@ int MusicCoreMp3Reader::InitAudioDataSize(int *outErr)
 	if (m_id3v2.m_footState == 255 && m_id3v2.ProbeTag(0, outErr) == 0)
 		return 0;
 	if (m_id3v2.m_footState == 1)
-		trim = m_id3v2.m_header.GetTagSize() + 10;
+		trim = m_id3v2.GetHeader()->GetTagSize() + 10;
 	if (m_id3v1.m_hasTag == 255 && m_id3v1.Parse(outErr) == 0)
 		return 0;
 	if (m_id3v1.m_hasTag == 1)

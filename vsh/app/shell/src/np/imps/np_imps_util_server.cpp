@@ -2067,16 +2067,16 @@ int npImpsUtilInit(void)
 
 	npImpsUtilHeapInit();
 
-	NpImpsUtilServerContext *ctx =
-		static_cast<NpImpsUtilServerContext *>(npImpsUtilMalloc(sizeof(*ctx)));
-	if (ctx == NULL) {
+	void *rawCtx = npImpsUtilMalloc(sizeof(NpImpsUtilServerContext));
+	if (rawCtx == NULL) {
 		npImpsUtilHeapTerm();
 		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 	}
-	sce_paf_memset(ctx, 0, sizeof(*ctx));
+	NpImpsUtilServerContext *ctx = new (rawCtx) NpImpsUtilServerContext();
 
 	int ret = startIpmiServer(ctx);
 	if (ret < 0) {
+		ctx->~NpImpsUtilServerContext();
 		npImpsUtilFree(ctx);
 		npImpsUtilHeapTerm();
 		return ret;
@@ -2136,6 +2136,7 @@ int npImpsUtilInit(void)
 	ctx->ipmiServer->destroy();
 	npImpsUtilFree(ctx->ipmiServer);
 	ctx->ipmiServer = NULL;
+	ctx->~NpImpsUtilServerContext();
 	npImpsUtilFree(ctx);
 	npImpsUtilHeapTerm();
 	return ret;
@@ -2169,6 +2170,7 @@ int npImpsUtilTerm(void)
 	npImpsUtilFree(g_npImpsUtilServerCtx->ipmiServer);
 	g_npImpsUtilServerCtx->ipmiServer = NULL;
 
+	g_npImpsUtilServerCtx->~NpImpsUtilServerContext();
 	npImpsUtilFree(g_npImpsUtilServerCtx);
 	g_npImpsUtilServerCtx = NULL;
 	g_npImpsUtilGameSessionHolder = NULL;

@@ -334,6 +334,16 @@ class NpImpsUtilMpState;
 
 /* Main SceNpImpsUtil server context (0x812F0510..0x812F1121) */
 struct NpImpsUtilServerContext {
+	NpImpsUtilServerContext()
+		: gameSessions(NULL),
+		  systemSessions(NULL),
+		  svcListenerId(0),
+		  ipmiServer(NULL),
+		  mpState(NULL)
+	{
+	}
+	virtual ~NpImpsUtilServerContext() {}
+
 	NpImpsUtilSessionHolder *gameSessions;
 	NpImpsUtilSessionHolder *systemSessions;
 	SceUInt32 svcListenerId;
