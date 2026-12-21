@@ -1,7 +1,12 @@
 """Read configured CMake compile recipes without changing compiler defaults."""
 from pathlib import Path
-import shlex
+import hashlib
+import os
 import re
+import shlex
+
+_SPECIAL_SHELL_RE = re.compile(r'[\'"\\$`|;<>()&*?~]')
+_RECIPE_CACHE = {}  # (text_sha, flags_key, cwd_str) -> {Path: argv}
 
 DEFAULT_F = ('-fstack-protector-strong', '-ffreestanding', '-fno-builtin', '-fno-short-enums',
              '-fno-optimize-sibling-calls', '-fno-delete-null-pointer-checks',
@@ -25,22 +30,53 @@ def read_flags(path):
                 if ' = ' in line and not line.startswith('#'))
 
 
+def _fast_split(command):
+    """Exact shlex.split equivalent, avoiding character-by-character Shlex lexer when no shell metachars appear."""
+    if not _SPECIAL_SHELL_RE.search(command):
+        return command.split()
+    return shlex.split(command)
+
+
 def compile_recipes(text, flags, cwd):
     """Return object -> argv, expanding flags while retaining option order."""
+    cwd_p = Path(cwd)
+    cwd_str = str(cwd_p.resolve())
+    cache_key = (
+        hashlib.sha1(text.encode('utf-8', 'surrogateescape')).hexdigest(),
+        tuple(sorted(flags.items())),
+        cwd_str,
+    )
+    cached = _RECIPE_CACHE.get(cache_key)
+    if cached is not None:
+        return dict(cached)
     out = {}
+    flag_items = [(' $(' + k + ')', ' ' + v) for k, v in flags.items()]
+    raw_items = [('$(' + k + ')', v) for k, v in flags.items()]
     for line in text.splitlines():
         if not line.startswith('\t') or ' -c ' not in line:
             continue
         command = line.strip()
-        for key, value in flags.items():
-            command = command.replace('$(' + key + ')', value)
-        argv = shlex.split(command)
-        if '&&' in argv:
-            argv = argv[argv.index('&&') + 1:]
+        if '$(' in command:
+            for pat, val in raw_items:
+                if pat in command:
+                    command = command.replace(pat, val)
+        if '&&' in command:
+            parts = command.split('&&')
+            argv = _fast_split(parts[-1]) if all(not _SPECIAL_SHELL_RE.search(p) for p in parts) else None
+            if argv is None:
+                argv = shlex.split(command)
+                if '&&' in argv:
+                    argv = argv[argv.index('&&') + 1:]
+        else:
+            argv = _fast_split(command)
         if '-c' not in argv or '-o' not in argv:
             continue
-        out[(cwd / argv[argv.index('-o') + 1]).resolve()] = argv
-    return out
+        o_tok = argv[argv.index('-o') + 1]
+        out[Path(os.path.normpath(os.path.join(cwd_str, o_tok)))] = argv
+    if len(_RECIPE_CACHE) > 64:
+        _RECIPE_CACHE.clear()
+    _RECIPE_CACHE[cache_key] = out
+    return dict(out)
 
 
 def instruction_mode(argv):

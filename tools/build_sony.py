@@ -9,9 +9,12 @@ compiled by sonycc.py with Sony's compiler; assembler objects and import stub
 archives come from the configured build. The SDK linker and the configured packaging
 steps produce a separate raw ELF/VELF. Does not change the input build.
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
+import hashlib
 import json
+import os
 import re
 import shlex
 import shutil
@@ -24,6 +27,7 @@ import sonycc
 from buildrecipe import compile_recipes, compile_options, read_flags
 
 ROOT = sonycc.ROOT
+_ELFSECTIONS_SHA = hashlib.sha256(Path(elfsections.__file__).read_bytes()).hexdigest()[:16]
 
 
 def rel_path(devpath):
@@ -101,16 +105,38 @@ def build_module(devpath, build_dir, output_dir, compiler, source_compilers=None
                     sys.stderr.write(err)
                 raise SystemExit(1)
 
-    compiled_by_source = {}
-    for index, source, candidate, source_kind, defines, opt, reused in entries:
-        compiled_by_source[source] = candidate
+    def _prepare_link_obj(entry):
+        index, source, candidate, source_kind, defines, opt, reused = entry
         raw_bytes = candidate.read_bytes()
         link_obj = candidate
         if any(h['type'] in (4, 17) for h in elfsections.Sections(raw_bytes).headers):
+            split_flag = sonycc.STRIP_UNUSED in defines
             converted = candidate.with_suffix('.rel.o')
-            converted.write_bytes(elfsections.object_for_ld(
-                raw_bytes, split=sonycc.STRIP_UNUSED in defines))
+            stamp_path = candidate.with_suffix('.rel.o.stamp')
+            want_stamp = f'{_ELFSECTIONS_SHA}:{int(split_flag)}:{hashlib.sha256(raw_bytes).hexdigest()}'
+            up_to_date = False
+            if converted.is_file() and stamp_path.is_file():
+                try:
+                    up_to_date = (stamp_path.read_text() == want_stamp)
+                except OSError:
+                    up_to_date = False
+            if not up_to_date:
+                rel_bytes = elfsections.object_for_ld(raw_bytes, split=split_flag)
+                tmp_conv = converted.with_name(f'.{converted.name}.{os.getpid()}.tmp')
+                tmp_conv.write_bytes(rel_bytes)
+                os.replace(tmp_conv, converted)
+                stamp_path.write_text(want_stamp)
             link_obj = converted
+        return index, source, candidate, link_obj
+
+    compiled_by_source = {}
+    if len(entries) >= 8 and jobs > 1:
+        with ThreadPoolExecutor(max_workers=min(jobs, 8)) as ex:
+            prepared = list(ex.map(_prepare_link_obj, entries))
+    else:
+        prepared = [_prepare_link_obj(e) for e in entries]
+    for index, source, candidate, link_obj in prepared:
+        compiled_by_source[source] = candidate
         link[index] = str(link_obj)
 
     raw = out / target

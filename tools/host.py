@@ -269,11 +269,23 @@ def _wine():
 		return wine
 
 
+_WIN_PATH_CACHE = {}
+
+
 def windows_path(p):
 	"""A path as a Windows program sees it: native on Windows, Wine's Z: drive (= /) elsewhere."""
+	s = os.fspath(p)
 	if SYSTEM == 'windows':
-		return str(PureWindowsPath(p))
-	return 'Z:' + str(Path(p).resolve()).replace('/', '\\')
+		return str(PureWindowsPath(s))
+	key = s if os.path.isabs(s) else (os.getcwd(), s)
+	cached = _WIN_PATH_CACHE.get(key)
+	if cached is not None:
+		return cached
+	res = 'Z:' + str(Path(s).resolve()).replace('/', '\\')
+	if len(_WIN_PATH_CACHE) > 8192:
+		_WIN_PATH_CACHE.clear()
+	_WIN_PATH_CACHE[key] = res
+	return res
 
 
 def windows_command(argv):
