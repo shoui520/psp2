@@ -10,6 +10,7 @@
 #include "musiccore_engine_pool.h"
 #include "musiccore_msgqueue.h"
 #include "musiccore_audio_output.h"
+#include "musiccore_state_mgr.h"
 
 struct MusicCoreSlotPriorityInfo {
 	int8_t slotType;		/* +0x00 */
@@ -127,24 +128,7 @@ struct MusicCoreOpenSlotReq {
 	int ownerIds[6];		/* +0x0C..+0x23 */
 };
 
-class MusicCoreSessionStateMachine {
-public:
-	uint8_t header[0x74];		/* +0x00..+0x73 */
-	void *m_curState;		/* +0x74 */
-	uint8_t body[0x8C0];		/* +0x78..+0x937 */
-	int64_t m_positionUs;		/* +0x938..+0x93F */
-	uint8_t tail[0x8B0];		/* +0x940..+0x11EF */
-	int m_cachedVolume;		/* +0x11F0 */
-
-	int GetVolume();
-	int64_t GetPositionUs() const;
-};
-
-class MusicCoreActiveSession {
-public:
-	uint8_t header[0x20];			/* +0x00..+0x1F */
-	MusicCoreSessionStateMachine m_sm;	/* +0x20.. */
-};
+typedef MusicCoreStateMgr MusicCoreActiveSession;
 
 class MusicCorePlayerBase : public MusicCoreSlotBase {
 public:

@@ -11,7 +11,7 @@ paf::memory::HeapAllocator *g_musicCoreHeap = NULL;
 
 static int g_musicCoreCodecAtracFactory = 0;
 static int g_musicCoreCodecMp3Factory = 0;
-static int g_musicCoreCodecWavFactory = 0;
+int g_musicCoreCodecWavFactory = 0;
 static int g_musicCoreCodecMp4Factory = 0;
 
 /* 0x811F7604 */

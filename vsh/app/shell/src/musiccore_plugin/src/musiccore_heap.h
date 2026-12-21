@@ -20,4 +20,9 @@ void musicCoreFree(void *ptr);
 void musicCoreHeapInit();
 void musicCoreHeapTerm();
 
+extern int g_musicCoreCodecWavFactory;
+void *musicCoreCodecMp4GetFactory();
+void *musicCoreCodecMp3GetFactory();
+void *musicCoreCodecAtracGetFactory();
+
 #endif /* MUSICCORE_HEAP_H */

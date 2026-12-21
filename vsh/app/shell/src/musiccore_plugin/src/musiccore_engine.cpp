@@ -24,28 +24,6 @@ int shellSoundOutExclusiveGetStatus(ShellSoundOutExclusiveStatus *outStatus);
 
 MusicCoreEngine *g_musicEngine = NULL;
 
-/* 0x811E4D66 */
-__attribute__((noinline)) int MusicCoreSessionStateMachine::GetVolume()
-{
-	typedef int (*GetStateVolumeFn)(void *);
-	if (m_curState != NULL) {
-		void *const *vtbl = *reinterpret_cast<void *const *const *>(m_curState);
-		GetStateVolumeFn fn = reinterpret_cast<GetStateVolumeFn>(vtbl[27]); /* +0x6C */
-		int volume = fn(m_curState);
-		m_cachedVolume = volume;
-		return volume;
-	}
-	if (m_cachedVolume != -1)
-		return m_cachedVolume;
-	return 0;
-}
-
-/* 0x811E4D8C */
-__attribute__((noinline)) int64_t MusicCoreSessionStateMachine::GetPositionUs() const
-{
-	return m_positionUs;
-}
-
 /* 0x811DD094 */
 int MusicCorePlayerBase::FillQueryInfo(MusicCoreSlotQueryHeader *outInfo,
 				       int *outVolume, uint8_t *outHasVolume)
