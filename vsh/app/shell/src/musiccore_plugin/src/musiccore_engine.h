@@ -278,7 +278,69 @@ struct MusicCorePosCbPayload {
 };
 
 struct MusicCoreSlotSnapshot {
-	uint8_t raw[0x90];
+	union {
+		uint8_t raw[0x90];
+		struct {
+			uint8_t slotId;				/* +0x00 */
+			uint8_t slotCategory;			/* +0x01 */
+			int8_t preemptedState;			/* +0x02 */
+			int8_t preemptedBy;			/* +0x03 */
+			int bgmPriority;			/* +0x04 */
+			uint8_t extraFlag;			/* +0x08 */
+			uint8_t flagAlign[3];			/* +0x09..+0x0B */
+			int playStatus;				/* +0x0C */
+			int slotCookie;				/* +0x10 */
+			int pendingEvent;			/* +0x14 */
+			int errorCode;				/* +0x18 */
+			int mediaFlags;				/* +0x1C */
+			int playbackMode;			/* +0x20 */
+			int durationAlign;			/* +0x24 */
+			int64_t trackId;			/* +0x28 */
+			int64_t durationUs;			/* +0x30 */
+			int64_t positionUs;			/* +0x38 */
+			int fields[18];				/* +0x40..+0x87 */
+			int secondaryError;			/* +0x88 */
+			int tailWord;				/* +0x8C */
+		};
+	};
+};
+
+struct MusicCoreSuspendCmdReq {
+	void *vtable;				/* +0x00 */
+	uint8_t suspendFlag;			/* +0x04 */
+};
+
+struct MusicCorePlaylistCmdReq {
+	void *vtable;				/* +0x00 */
+	const uint64_t *trackIds;		/* +0x04 */
+	int trackCount;				/* +0x08 */
+	int startIndex;				/* +0x0C */
+};
+
+struct MusicCoreDbStateCmdReq {
+	void *vtable;				/* +0x00 */
+	uint16_t headerFlags;			/* +0x04 */
+	uint16_t subCode;			/* +0x06 */
+	uint8_t bodyBytes[0x18];		/* +0x08..+0x1F */
+	uint8_t stateFlag;			/* +0x20 */
+};
+
+struct MusicCoreBgmPrioCmdReq {
+	void *vtable;				/* +0x00 */
+	int priority;				/* +0x04 */
+	uint8_t enableFlag;			/* +0x08 */
+};
+
+struct MusicCoreNotify6CmdReq {
+	void *vtable;				/* +0x00 */
+	int flagA;				/* +0x04 */
+	int flagB;				/* +0x08 */
+};
+
+struct MusicCoreCbArgCmdReq {
+	void *vtable;				/* +0x00 */
+	uint32_t primaryVal;			/* +0x04 */
+	uint32_t secondaryVal;			/* +0x08 */
 };
 
 class MusicCoreEngine {
@@ -317,6 +379,28 @@ public:
 	int EnqueueInternalEvent(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
 				 const void *payload, uint32_t size);
 	void UpdateSnapshotSlot(int slotType, const MusicCoreSlotQueryHeader *hdr);
+
+	MusicCorePlayerBase *FindInactiveSlot(int8_t slotType);
+	MusicCorePlayerBase *FindBusySlot(int8_t slotType);
+	MusicCorePlayerBase *GetSlotByCategory(int8_t slotType, uint8_t index, uint8_t requireActive);
+	int HandleCmdOpenSlot(const MusicCoreMsgItem *item, MusicCoreCmdReply *outReply, uint8_t *ioFlags);
+	int HandleCmdCloseSlot(const MusicCoreMsgItem *item, uint8_t *ioFlags);
+	int HandleCmdSuspendAll(const MusicCoreMsgItem *item, uint8_t *ioFlags);
+	int HandleCmdSetPlaylist(const MusicCoreMsgItem *item);
+	int HandleCmdSelectSlot(const MusicCoreMsgItem *item, uint8_t *ioFlags);
+	int HandleCmdDbState(const MusicCoreMsgItem *item, uint8_t *ioFlags);
+	MusicCorePlayerBase *SelectTopPrioritySlot(int minPriority);
+	int HandleCmdBgmPriority(const MusicCoreMsgItem *item, uint8_t *ioFlags);
+	int HasActiveMetaReady();
+	int ApplyBgmPriority();
+	int SwitchActiveSlot(uint8_t *ioFlags, int argA, int argB, uint8_t argC);
+	int HandleEngineCmd(const MusicCoreMsgItem *item, MusicCoreCmdReply *outReply, uint8_t *ioFlags);
+	int SendDeferredInternal(const MusicCoreMsgItem *item);
+	bool IsCmdBlockedByPending(const MusicCoreMsgItem *item);
+	int SaveSlotSnapshot(const MusicCoreSlotSnapshot *snap);
+	int DidSlotTrackChange(const MusicCoreSlotSnapshot *snap);
+	int DidSlotSnapshotChange(const MusicCoreSlotSnapshot *snap);
+	static int OnSlotStatusUpdate(MusicCoreSlotSnapshot snap, MusicCoreEngine *engine, uint8_t forceNotify);
 
 	static void OnStateMgrResponse(const void *resp, void *userArg);
 	static int OnStateMgrEvent(const void *ev, void *userArg, int mode);
