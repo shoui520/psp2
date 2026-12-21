@@ -1641,7 +1641,6 @@ typedef char DBCountIteratorSize[sizeof(DBCountIterator) == 16 ? 1 : -1];
 } /* anonymous namespace */
 
 /* 0x81042870..0x810429a4, D1=0x8104d840, D0=0x8104d908 */
-DBCountIteratorFactory::~DBCountIteratorFactory() {}
 
 bool DBCountIteratorFactory::IsInherit(const char *type) const
 {

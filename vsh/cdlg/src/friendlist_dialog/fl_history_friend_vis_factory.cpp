@@ -184,25 +184,48 @@ void HistoryPlayerListItemFactory::OnDateItemLayout(int32_t type, paf::ui::Handl
 {
 	(void)type;
 	(void)e;
+	(void)userdata;
 	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(self);
 	if (item == NULL)
 		return;
-	item->DeleteEventCallback(kEvLayoutUpdated, OnDateItemLayout, userdata);
+
+	paf::ui::Widget *bg = FindWidgetByHash(item, 0xD03771EBu);
+	if (bg != NULL)
+		bg->Show(0xff, NULL, NULL, 0.0f);
+
+	struct HistoryPlayerInfo {
+		paf::string iconPath;
+		paf::wstring longTitle;
+		paf::wstring shortTitle;
+		paf::wstring dateStr;
+		paf::wstring description;
+	} info;
 
 	ContactsPageStack *stack = ContactsPageStack::GetInstance();
-	HistoryPlayerListPage *page =
-		(stack != NULL) ? static_cast<HistoryPlayerListPage *>(stack->GetPageAt(8))
-				: NULL;
-	if (page == NULL)
-		return;
+	if (stack != NULL) {
+		HistoryPlayerListPage *page =
+			static_cast<HistoryPlayerListPage *>(stack->GetPageAt(8));
+		if (page != NULL) {
+			info.iconPath = page->m_iconPath;
+			info.longTitle = page->m_longTitle;
+			info.shortTitle = page->m_shortTitle;
+			info.dateStr = page->m_dateStr;
+			info.description = page->m_description;
+		}
+	}
 
 	paf::ui::Text *dateText = FindTextByHash(item, 0xB9269714u);
 	if (dateText != NULL)
-		dateText->SetString(page->m_dateStr);
+		dateText->SetString(info.dateStr);
 
 	paf::ui::ListView *lv = item->GetListView();
-	if (lv != NULL)
-		lv->SetCellSize(0, 3, paf::math::v4(960.0f, 34.0f, 0.0f, 0.0f));
+	if (lv != NULL) {
+		lv->SetCellSize(0, 3, paf::math::v4(0.0f, 34.0f, 0.0f, 0.0f));
+		paf::math::v4 cellSize = lv->GetCellSize(0, 3);
+		item->SetSize(cellSize, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+		(void)lv->GetCellSize(0, 3);
+	}
 }
 
 /* 0x8101e66a */

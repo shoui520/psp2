@@ -464,7 +464,7 @@ public:
 
 	HistoryFriendDBVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				  paf::intrusive_ptr<filelist::DBRecordAccessor> accessor);
-	virtual ~HistoryFriendDBVisualizer();
+	virtual ~HistoryFriendDBVisualizer() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;

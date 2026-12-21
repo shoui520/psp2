@@ -2007,11 +2007,19 @@ void ContactsListController::Destroy()
 
 void ContactsListController::OnResumeEvent()
 {
-	if (ContactsPageStack::GetInstance() != NULL) {
-		ContactsListPageBase *top = ContactsPageStack::GetInstance()->GetTopPage();
-		if (top != NULL && top->m_listKind == 2)
-			static_cast<FriendListPage *>(top)->RefreshMeCell();
+	ContactsPageStack *stack = ContactsPageStack::GetInstance();
+	if (stack != NULL) {
+		ContactsListPageBase *blockedPage = stack->GetPageAt(4);
+		if (blockedPage != NULL &&
+		    sce_paf_strncmp(blockedPage->m_parentWidget->m_name.m_id.c_str(), "blockedlist_name", 4) != 0)
+			return;
+		stack->PopPage(1);
+		if (stack->GetPageAt(2) != NULL)
+			CloseBlockedPageCleanup();
 	}
+	ContactsPageManager *mgr = ContactsPageManager::GetInstance();
+	if (mgr != NULL)
+		mgr->ClosePage(paf::IDParam(0x6F340A98u));
 }
 
 /* 0x81004844 */
@@ -2918,38 +2926,46 @@ void ContactsPageStack::PopPage(bool recordTick)
 /* 0x8100b602 */
 void ContactsPageStack::PushPage(paf::ui::Widget *root, SceInt32 listKind)
 {
-	ContactsListPageBase *page = NULL;
+	if (root == NULL || m_plugin == NULL)
+		return;
+
 	switch (listKind) {
 	case 1:
+		m_pages.push_back(new FriendListPage(m_plugin, root, 1));
+		break;
 	case 2:
-	case 5:
-	case 9:
-		page = new FriendListPage(m_plugin, root, listKind);
+		m_pages.push_back(new FriendListPage(m_plugin, root, 2));
 		break;
 	case 3:
-		page = new SubscribedListPage(m_plugin, root, listKind);
+		m_pages.push_back(new SubscribedListPage(m_plugin, root, 3));
 		break;
 	case 4:
-		page = new BlockedListPage(m_plugin, root, listKind);
+		m_pages.push_back(new BlockedListPage(m_plugin, root, 4));
+		break;
+	case 5:
+		m_pages.push_back(new FriendListPage(m_plugin, root, 5));
 		break;
 	case 6:
+		m_pages.push_back(new HistoryMeListPage(m_plugin, root, 6));
+		break;
 	case 7:
-		page = new HistoryMeListPage(m_plugin, root, listKind);
+		m_pages.push_back(new HistoryMeListPage(m_plugin, root, 7));
 		break;
 	case 8:
-		page = new HistoryPlayerListPage(m_plugin, root, listKind);
+		m_pages.push_back(new HistoryPlayerListPage(m_plugin, root, 8));
+		break;
+	case 9:
+		m_pages.push_back(new FriendListPage(m_plugin, root, 9));
 		break;
 	default:
 		break;
 	}
-	if (page == NULL)
-		return;
 
-	ContactsListParam curParam;
-	if (ContactsListController::GetInstance() != NULL)
+	if (!m_pages.empty() && m_pages.back() != NULL) {
+		ContactsListParam curParam;
 		ContactsListController::GetInstance()->GetCurrentParam(&curParam);
-	page->Create(&curParam);
-	m_pages.push_back(page);
+		m_pages.back()->Create(&curParam);
+	}
 }
 
 ContactsListPageBase *ContactsPageStack::GetTopPage()

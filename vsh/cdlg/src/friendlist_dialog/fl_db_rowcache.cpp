@@ -474,7 +474,7 @@ void DBRowCacheIterator::Refresh(filelist::DBSyncController *controller)
 }
 
 /* 0x81043130 */
-void DBRowCacheIterator::SnapshotRow(SceInt64 id)
+void DBRowCacheIterator::Lock(SceInt64 id)
 {
 	m_lock.Lock();
 	paf::map<SceInt64, RowCacheEntry>::iterator it = m_rowMap.find(id);
@@ -497,7 +497,7 @@ void DBRowCacheIterator::SnapshotRow(SceInt64 id)
 }
 
 /* 0x8104336e */
-void DBRowCacheIterator::ReleaseRow(SceInt64 id)
+void DBRowCacheIterator::Unlock(SceInt64 id)
 {
 	m_lock.Lock();
 	m_rowMap.erase(id);
@@ -506,7 +506,6 @@ void DBRowCacheIterator::ReleaseRow(SceInt64 id)
 
 /* --- DBRowCacheIteratorFactory (92B, vtable 0x81067898) --- */
 
-DBRowCacheIteratorFactory::~DBRowCacheIteratorFactory() {}
 
 bool DBRowCacheIteratorFactory::IsInherit(const char *type) const
 {

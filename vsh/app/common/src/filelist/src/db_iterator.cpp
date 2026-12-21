@@ -792,7 +792,7 @@ dbutil::RefPtr<dbutil::ColumnValue> DBRecordAccessor::FindColumnValue(
 bool DBRecordAccessor::Lock()
 {
 	if (!m_locked) {
-		m_iterator->Lock();
+		m_iterator->Lock(m_id);
 		m_locked = true;
 		return true;
 	}
@@ -802,7 +802,7 @@ bool DBRecordAccessor::Lock()
 bool DBRecordAccessor::Unlock()
 {
 	if (m_locked) {
-		m_iterator->Unlock();
+		m_iterator->Unlock(m_id);
 		m_locked = false;
 		return false;
 	}

@@ -866,7 +866,7 @@ public:
 		  m_bindValues(bindValues)
 	{
 	}
-	virtual ~DBCountIteratorFactory();
+	virtual ~DBCountIteratorFactory() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
@@ -926,8 +926,8 @@ public:
 		SceInt32 index, const paf::string &columns, void *heap);
 	virtual bool IsChanged();
 	virtual void Refresh(filelist::DBSyncController *controller);
-	virtual void SnapshotRow(SceInt64 id);
-	virtual void ReleaseRow(SceInt64 id);
+	virtual void Lock(SceInt64 id);
+	virtual void Unlock(SceInt64 id);
 
 	static void CopyColumns(dbutil::ColumnValueList *dst,
 				const paf::common::SharedPtr<dbutil::ColumnValueList> &src,
@@ -959,7 +959,7 @@ public:
 		  m_openFlags(0)
 	{
 	}
-	virtual ~DBRowCacheIteratorFactory();
+	virtual ~DBRowCacheIteratorFactory() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;

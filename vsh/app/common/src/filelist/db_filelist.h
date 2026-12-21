@@ -133,8 +133,8 @@ public:
 	virtual void MoveItem(SceInt32 from, SceInt32 to) = 0;
 #endif
 	virtual void Refresh(DBSyncController *controller) = 0;
-	virtual void Lock() {}
-	virtual void Unlock() {}
+	virtual void Lock(SceInt64 id) { (void)id; }
+	virtual void Unlock(SceInt64 id) { (void)id; }
 };
 
 /* Standard 64-bit rowid DBResultIterator backed by DBListControlIterator. */

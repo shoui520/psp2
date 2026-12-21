@@ -78,7 +78,6 @@ HistoryFriendDBVisualizer::HistoryFriendDBVisualizer(
 	RequestUpdate(cols);
 }
 
-HistoryFriendDBVisualizer::~HistoryFriendDBVisualizer() {}
 
 bool HistoryFriendDBVisualizer::IsInherit(const char *type) const
 {

@@ -952,7 +952,6 @@ public:
 	explicit SubDbHelper(dbutil::Connection *conn)
 		: m_conn(conn) {}
 	virtual ~SubDbHelper();
-	virtual void OnInit() {}
 
 	static SubDbHelper *s_instance;
 
