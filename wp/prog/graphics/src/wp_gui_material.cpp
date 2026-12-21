@@ -3949,9 +3949,32 @@ struct WpGuiNodeCameraTarget : public WpGuiNodeBase2 {
 		stream->m_cursor += 16u;
 		m_nodeFlags |= 0x100u;
 	}
+	__attribute__((noinline))
+	sce::Vectormath::Simd::Aos::Matrix4 calcCameraTargetMatrix() const
+	{
+		using namespace sce::Vectormath::Simd::Aos;
+		if (m_camTargetMode != 0u)
+			return Matrix4::identity();
+		float sx = m_camTargetVec[0] * 0.5f;
+		float sy = m_camTargetVec[1] * 0.5f;
+		float sz = m_camTargetVec[2] * 0.5f;
+		float invSx = 1.0f / sx;
+		float invSy = 1.0f / sy;
+		float invSz = 1.0f / sz;
+		Matrix4 ortho(
+			Vector4(invSx, 0.0f, 0.0f, 0.0f),
+			Vector4(0.0f, invSy, 0.0f, 0.0f),
+			Vector4(0.0f, 0.0f, invSz, 0.0f),
+			Vector4(0.0f, 0.0f, -0.5f * m_camTargetVec[2] * invSz, 1.0f));
+		const Matrix4 &world = *reinterpret_cast<const Matrix4 *>(
+			reinterpret_cast<const uint8_t *>(this) + 0x48);
+		return ortho * world;
+	}
 	virtual void updateMatrix()
 	{
 		WpGuiNodeBase2::updateMatrix();
+		sce::Vectormath::Simd::Aos::Matrix4 m = calcCameraTargetMatrix();
+		*reinterpret_cast<sce::Vectormath::Simd::Aos::Matrix4 *>(m_camTargetTail) = m;
 	}
 };
 
@@ -4064,6 +4087,15 @@ struct WpGuiNodeJoint : public WpGuiNodeBase2 {
 	}
 };
 
+/* 0x812296AC */
+struct WpGuiCamAspectAux : public WpGuiMaterialBase {
+	uint32_t m_auxFlag;
+	float m_auxNear;
+	uint32_t m_auxPad;
+	WpGuiCamAspectAux() : m_auxFlag(0u), m_auxNear(0.1f), m_auxPad(0u) {}
+	virtual ~WpGuiCamAspectAux() {}
+};
+
 /* Case 9: 0x81229738, size 0x398 */
 struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 	uint8_t m_camData[0x54];   /* 0x324 */
@@ -4071,14 +4103,12 @@ struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 	uint32_t m_camFlags;       /* 0x37C */
 	float m_camInvAspect;      /* 0x380 */
 	uint32_t m_camExtra;       /* 0x384 */
-	uint32_t m_camTail[4];     /* 0x388 */
+	WpGuiCamAspectAux m_camAux; /* 0x388 */
 
 	__attribute__((noinline)) WpGuiNodeCameraAspect()
-		: WpGuiNodeBase2()
+		: WpGuiNodeBase2(), m_camAux()
 	{
 		m_camMode = 0u;
-		m_camTail[1] = 0u;
-		m_camTail[2] = 0x3DCCCCCDu; /* 0.1f */
 		m_nodeType = 9u;
 		m_camFlags = 0x3F800000u;  /* 1.0f */
 		m_camInvAspect = 0.0f;
@@ -6694,12 +6724,18 @@ void wpGuiPanelBuildBindCounts(BxVFontPanelBucketState *panel)
 	}
 }
 
+/* 0x812293A8 */
+struct WpGuiSceneAuxObj : public WpGuiMaterialBase {
+	virtual ~WpGuiSceneAuxObj() {}
+};
+
 /* 0x8112f560 */
 __attribute__((noinline))
 void *wpGuiDvsCreate(void *mem, void *data, void *texMgrCtx, const char *gxtDir)
 {
 	uint8_t *panelBytes = static_cast<uint8_t *>(mem);
 	BxVFontPanelBucketState *panel = static_cast<BxVFontPanelBucketState *>(mem);
+	new (panelBytes + 0x188) WpGuiSceneAuxObj();
 	*reinterpret_cast<uint32_t *>(panelBytes + 0x18C) = 0u;
 	*reinterpret_cast<uint32_t *>(panelBytes + 0x190) = 0u;
 	*reinterpret_cast<uint32_t *>(panelBytes + 0x1A0) = 0u;

@@ -2102,27 +2102,69 @@ void CSurvivalInputState::toMatrix(float32x4_t outCols[3]) const
 	outCols[2] = m.getCol2().get128();
 }
 
+/* 0x81141fd8 */
+__attribute__((noinline))
+sce::Vectormath::Simd::Aos::Vector3 wpQuatToEuler(
+	sce::Vectormath::Simd::Aos::Quat q, int order)
+{
+	using namespace sce::Vectormath::Simd::Aos;
+	static const float kSignTable[6][4] = {
+		{  1.0f,  1.0f, -1.0f,  1.0f },
+		{ -1.0f, -1.0f,  1.0f,  1.0f },
+		{  1.0f, -1.0f, -1.0f,  1.0f },
+		{  1.0f,  1.0f, -1.0f,  1.0f },
+		{ -1.0f, -1.0f,  1.0f,  1.0f },
+		{  1.0f, -1.0f, -1.0f,  1.0f },
+	};
+	static const uint8_t kSelTable[6][4] = {
+		{ 1, 0, 0, 0 },
+		{ 0, 0, 1, 0 },
+		{ 0, 1, 0, 1 },
+		{ 0, 0, 1, 0 },
+		{ 0, 1, 0, 1 },
+		{ 1, 0, 0, 0 },
+	};
+	static const uint32_t kPermTable[6][3] = {
+		{ 1, 0, 2 },
+		{ 1, 2, 0 },
+		{ 0, 1, 2 },
+		{ 1, 2, 0 },
+		{ 0, 1, 2 },
+		{ 1, 0, 2 },
+	};
+	float x = q.getX();
+	float y = q.getY();
+	float z = q.getZ();
+	float w = q.getW();
+	float xx = x * x, yy = y * y, zz = z * z, ww = w * w;
+	float diag0 = -xx + yy - zz + ww;
+	float diag1 = -xx - yy + zz + ww;
+	float diag2 =  xx - yy - zz + ww;
+	float termY = 2.0f * (w * y + kSignTable[order][1] * x * z);
+	float termX = 2.0f * (w * x + kSignTable[order][0] * y * z);
+	float termZ = 2.0f * (w * z + kSignTable[order][2] * x * y);
+	const uint8_t *sel = kSelTable[order];
+	float sinMid = sel[1] ? termX : (sel[0] ? termY : termZ);
+	if (sinMid > 1.0f) sinMid = 1.0f;
+	if (sinMid < -1.0f) sinMid = -1.0f;
+	float angleMid = asinf(sinMid);
+	float angleFirst = atan2f(sel[3] ? termY : termX, sel[2] ? diag0 : diag1);
+	float angleSecond = atan2f(sel[2] ? termY : termZ, sel[3] ? diag0 : diag2);
+	float angles[3] = { angleMid, angleFirst, angleSecond };
+	const uint32_t *perm = kPermTable[order];
+	return Vector3(angles[perm[0]], angles[perm[1]], angles[perm[2]]);
+}
+
 /* 0x8101f290 */
 __attribute__((noinline))
 void CSurvivalInputState::fromMatrix(const sce::Vectormath::Simd::Aos::Matrix3 &rot)
 {
 	using namespace sce::Vectormath::Simd::Aos;
 	Quat q(rot);
-	float qx = q.getX();
-	float qy = q.getY();
-	float qz = q.getZ();
-	float qw = q.getW();
-	float sinr = 2.0f * (qw * qx + qy * qz);
-	float cosr = 1.0f - 2.0f * (qx * qx + qy * qy);
-	float rx = atan2f(sinr, cosr);
-	float sinp = 2.0f * (qw * qy - qz * qx);
-	float ry = (fabsf(sinp) >= 1.0f) ? ((sinp < 0.0f) ? -1.5707964f : 1.5707964f) : asinf(sinp);
-	float siny = 2.0f * (qw * qz + qx * qy);
-	float cosy = 1.0f - 2.0f * (qy * qy + qz * qz);
-	float rz = atan2f(siny, cosy);
-	m_rotX = wpRadToFixedAngle(rx);
-	m_rotY = wpRadToFixedAngle(ry);
-	m_rotZ = wpRadToFixedAngle(rz);
+	Vector3 euler = wpQuatToEuler(q, 0);
+	m_rotX = wpRadToFixedAngle(euler.getX());
+	m_rotY = wpRadToFixedAngle(euler.getY());
+	m_rotZ = wpRadToFixedAngle(euler.getZ());
 }
 
 /* 0x8101f4b0 */

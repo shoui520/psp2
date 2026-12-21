@@ -248,24 +248,85 @@ static void *wpGuiSoundMapFind(const WpGuiSoundHashMap *map, uint64_t key)
 	return NULL;
 }
 
-static __attribute__((always_inline)) void wpGuiSoundMapInsert(WpGuiSoundHashMap *map, uint64_t key, void *value)
+__attribute__((noinline))
+void *&wpGuiSoundMapInsertSlot(WpGuiSoundHashMap *map, const uint64_t &keyRef)
 {
-	uint32_t idx = wpGuiSoundHashBucket(map, key);
+	uint64_t key = keyRef;
+	uint32_t hi = static_cast<uint32_t>(key >> 32);
+	uint32_t mix = (static_cast<uint32_t>(key) + (hi << 6) + (hi >> 2)) ^ hi;
+	uint32_t idx = mix % map->m_bucketCount;
 	for (WpGuiSoundHashNode *n = map->m_buckets[idx]; n != NULL; n = n->m_next) {
-		if (n->m_key == key) {
-			n->m_value = value;
-			return;
-		}
+		if (n->m_key == key)
+			return n->m_value;
 	}
 	WpGuiSoundHashNode *node = static_cast<WpGuiSoundHashNode *>(wpGuiSoundAllocMem(sizeof(WpGuiSoundHashNode)));
-	node->m_key = key;
-	node->m_value = value;
-	node->m_hashTag = 0;
+	if (node != NULL) {
+		node->m_key = key;
+		node->m_value = NULL;
+		node->m_hashTag = 0;
+		node->m_next = NULL;
+	}
+	uint32_t newSize = map->m_size + 1u;
+	if (newSize >= map->m_maxLoad) {
+		uint32_t grown = map->m_size + (map->m_size >> 1);
+		if (newSize < grown)
+			newSize = grown;
+		double minBucketsD = floor(static_cast<double>(newSize) / static_cast<double>(map->m_loadFactor));
+		uint32_t minBuckets = (minBucketsD < 4294967295.0) ? static_cast<uint32_t>(minBucketsD) : 0xFFFFFFFFu;
+		uint32_t targetBuckets = g_guiSoundPrimeTable[27];
+		for (int i = 0; i < 28; ++i) {
+			if (g_guiSoundPrimeTable[i] >= minBuckets + 1u) {
+				targetBuckets = g_guiSoundPrimeTable[i];
+				break;
+			}
+		}
+		if (targetBuckets != map->m_bucketCount) {
+			size_t bytes = (targetBuckets + 1u) * sizeof(WpGuiSoundHashNode *);
+			WpGuiSoundHashNode **newArr = static_cast<WpGuiSoundHashNode **>(wpGuiSoundAllocMem(bytes));
+			for (uint32_t i = 0; i <= targetBuckets; ++i)
+				newArr[i] = NULL;
+			WpGuiSoundHashNode **newFirst = &newArr[targetBuckets];
+			newArr[targetBuckets] = reinterpret_cast<WpGuiSoundHashNode *>(newFirst);
+			WpGuiSoundHashNode **oldEnd = &map->m_buckets[map->m_bucketCount];
+			uint32_t moved = 0;
+			for (WpGuiSoundHashNode **b = map->m_firstBucket; b != oldEnd; ++b) {
+				while (*b != NULL) {
+					WpGuiSoundHashNode *cur = *b;
+					*b = cur->m_next;
+					--map->m_size;
+					++moved;
+					uint32_t cHi = static_cast<uint32_t>(cur->m_key >> 32);
+					uint32_t cMix = (static_cast<uint32_t>(cur->m_key) + (cHi << 6) + (cHi >> 2)) ^ cHi;
+					uint32_t cIdx = cMix % targetBuckets;
+					cur->m_next = newArr[cIdx];
+					newArr[cIdx] = cur;
+					if (&newArr[cIdx] < newFirst)
+						newFirst = &newArr[cIdx];
+				}
+			}
+			WpGuiSoundHashNode **oldBuckets = map->m_buckets;
+			map->m_buckets = newArr;
+			map->m_bucketCount = targetBuckets;
+			map->m_firstBucket = newFirst;
+			map->m_size = moved;
+			double limit = ceil(static_cast<double>(map->m_loadFactor) * static_cast<double>(targetBuckets));
+			map->m_maxLoad = (limit < 4294967295.0) ? static_cast<uint32_t>(limit) : 0xFFFFFFFFu;
+			if (oldBuckets != NULL)
+				wpGuiSoundFreeMem(oldBuckets);
+		}
+		idx = mix % map->m_bucketCount;
+	}
 	node->m_next = map->m_buckets[idx];
 	map->m_buckets[idx] = node;
+	++map->m_size;
 	if (&map->m_buckets[idx] < map->m_firstBucket)
 		map->m_firstBucket = &map->m_buckets[idx];
-	++map->m_size;
+	return node->m_value;
+}
+
+static __attribute__((always_inline)) void wpGuiSoundMapInsert(WpGuiSoundHashMap *map, uint64_t key, void *value)
+{
+	wpGuiSoundMapInsertSlot(map, key) = value;
 }
 
 static void wpGuiSoundMapErase(WpGuiSoundHashMap *map, uint64_t key)
