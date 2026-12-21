@@ -30,6 +30,32 @@ struct MusicCoreSlotPriorityInfo {
 	uint8_t reserved;		/* +0x13 */
 };
 
+struct MusicCoreSystemStateReport {
+	uint8_t activeSlotId;
+	int8_t activePlayerType;
+	int8_t playbackState;
+	uint8_t headerPad;
+	int bgmPriority;
+	uint8_t engineState;
+	uint8_t exclusiveActive;
+	uint8_t bgmSlotId;
+	uint8_t slotPad;
+	MusicCoreSlotPriorityInfo exclusive;
+	MusicCoreSlotPriorityInfo app;
+	MusicCoreSlotPriorityInfo bgm;
+};
+
+struct MusicCoreIdleTracker {
+	typedef int (*Callback)(int channel, const char *trackTag, uint8_t paused);
+
+	void UpdateStatus(int8_t status, uint64_t now);
+	void CheckTimeout(uint64_t now);
+
+	Callback callback;
+	int8_t status;
+	uint64_t idleSince;
+};
+
 struct MusicCoreSlotQueryHeader {
 	uint8_t slotId;			/* +0x00 */
 	int8_t playerType;		/* +0x01 */
@@ -374,11 +400,10 @@ public:
 	int DispatchCmd(uint32_t handleId, uint8_t slotId, uint8_t flags, uint16_t cmdCode,
 			const void *reqBuf, uint32_t reqSize,
 			MusicCoreCmdReply *outReply, uint8_t *ioEventFlags);
-	int HandleSystemCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
-			    const void *reqBuf, MusicCoreCmdReply *outReply, uint8_t *ioFlags);
+	void NotifySystemState(uint8_t force);
 	int HandleSlotCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
 			  const void *reqBuf, uint8_t *ioFlags);
-	int UpdateActiveSlot(uint8_t *ioFlags);
+	int HasSystemStateChanged(const MusicCoreSystemStateReport *report);
 	int NotifyAllSlots();
 	int MapError(int errCode);
 	int EnqueueInternalEvent(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
@@ -457,8 +482,7 @@ public:
 	int m_audioState;			/* +0x15C8 */
 	uint8_t m_snapAlign[4];			/* +0x15CC..+0x15CF */
 	MusicCoreSlotSnapshot m_snapshots[11];	/* +0x15D0..+0x1BFF */
-	uint8_t m_snapTail[0x0C];		/* +0x1C00..+0x1C0B */
-	MusicCoreSlotPriorityInfo m_prioCache[3]; /* +0x1C0C..+0x1C47 */
+	MusicCoreSystemStateReport m_systemState; /* +0x1C00..+0x1C47 */
 	uint8_t m_flagsA;			/* +0x1C48 */
 	uint8_t m_flagsB;			/* +0x1C49 */
 	uint8_t m_flagsC;			/* +0x1C4A */
@@ -469,11 +493,8 @@ public:
 	int m_muteVal;				/* +0x1C54 */
 	uint8_t m_activeType;			/* +0x1C58 */
 	uint8_t m_activeFlag;			/* +0x1C59 */
-	uint8_t m_activePad[10];		/* +0x1C5A..+0x1C63 */
-	int m_pendingOp;			/* +0x1C64 */
-	uint8_t m_pendingSlot;			/* +0x1C68 */
-	uint8_t m_pendingPad[3];		/* +0x1C69..+0x1C6B */
-	int m_extraA;				/* +0x1C6C */
+	uint8_t m_activePad[6];			/* +0x1C5A..+0x1C5F */
+	MusicCoreIdleTracker m_idleTracker;	/* +0x1C60..+0x1C6F */
 	int m_extraB;				/* +0x1C70 */
 	uint8_t m_stopRequested;		/* +0x1C74 */
 	uint8_t m_tailPad[3];			/* +0x1C75..+0x1C77 */

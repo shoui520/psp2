@@ -6,6 +6,7 @@
 #include <std/new>
 #include <std/string.h>
 #include <kernel/appmgr.h>
+#include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
 #include <allocator/heap_allocator.h>
 #include "musiccore_engine.h"
@@ -1215,6 +1216,7 @@ MusicCoreEngine::MusicCoreEngine(MusicCoreEnginePool *pool, int *outErr, uint32_
 	  m_exSlotId(0xFFu),
 	  m_audioOutput(),
 	  m_audioState(-1),
+	  m_systemState(),
 	  m_flagsA(0),
 	  m_flagsB(0),
 	  m_flagsC(0),
@@ -1224,28 +1226,22 @@ MusicCoreEngine::MusicCoreEngine(MusicCoreEnginePool *pool, int *outErr, uint32_
 	  m_muteVal(0),
 	  m_activeType(0xFFu),
 	  m_activeFlag(0),
-	  m_pendingOp(0),
-	  m_pendingSlot(0xFFu),
-	  m_extraA(0),
+	  m_idleTracker(),
 	  m_extraB(0),
 	  m_stopRequested(0)
 {
-	for (int i = 0; i < 3; ++i) {
-		m_prioCache[i].slotType = -1;
-		m_prioCache[i].slotId = -1;
-		m_prioCache[i].hasActiveSession = 0;
-		m_prioCache[i].valid = 1;
-		m_prioCache[i].active = 0;
-		m_prioCache[i].enabledA = 1;
-		m_prioCache[i].enabledB = 1;
-		m_prioCache[i].sessionMode = 0;
-		m_prioCache[i].priority = -1;
-		m_prioCache[i].maxCap = -1;
-		m_prioCache[i].audioPaused = 0;
-		m_prioCache[i].hasMedia = 0;
-		m_prioCache[i].hasCustomLimit = 0;
-		m_prioCache[i].reserved = 0;
-	}
+	m_idleTracker.status = -1;
+	MusicCoreSlotPriorityInfo initialSlot = {};
+	initialSlot.slotType = -1;
+	initialSlot.slotId = -1;
+	initialSlot.valid = 1;
+	initialSlot.enabledA = 1;
+	initialSlot.enabledB = 1;
+	initialSlot.priority = -1;
+	initialSlot.maxCap = -1;
+	m_systemState.exclusive = initialSlot;
+	m_systemState.app = initialSlot;
+	m_systemState.bgm = initialSlot;
 
 	*outErr = MUSICCORE_ERR_INTERNAL;
 	if (m_pool == NULL) {
@@ -2125,8 +2121,7 @@ MusicCoreEngine::HandleEngineCmd(const MusicCoreMsgItem *item,
 		case 0x8102u:
 			if (cbReq == NULL)
 				return MUSICCORE_ERR_PARAM;
-			HandleSystemCmd(item->cmdHandleId, item->cmdChannel, cmd, item->reqBuf,
-					outReply, ioFlags);
+			NotifySystemState(1);
 			return 0;
 		case 0x8103u:
 			if (cbReq == NULL)
@@ -2178,10 +2173,10 @@ MusicCoreEngine::HandleEngineCmd(const MusicCoreMsgItem *item,
 		case 0x810Du:
 			if (cbReq == NULL)
 				return MUSICCORE_ERR_PARAM;
-			m_pendingOp = static_cast<int>(cbReq->primaryVal);
-			m_pendingSlot = 0xFFu;
-			m_extraA = 0;
-			m_extraB = 0;
+			m_idleTracker.callback = reinterpret_cast<MusicCoreIdleTracker::Callback>(
+				static_cast<uintptr_t>(cbReq->primaryVal));
+			m_idleTracker.status = -1;
+			m_idleTracker.idleSince = 0;
 			return 0;
 		default:
 			return MUSICCORE_ERR_PARAM;
@@ -2512,178 +2507,142 @@ void MusicCoreEngine::OnExclusiveChange(int isExclusive, void *userArg)
 	self->EnqueueInternalEvent(0u, 0x0Fu, 0x810Eu, &isExclusive, sizeof(isExclusive));
 }
 
+/* 0x811D6636 */
+__attribute__((noinline)) void MusicCoreIdleTracker::UpdateStatus(int8_t nextStatus, uint64_t now)
+{
+	if (nextStatus != -1 && status == nextStatus)
+		return;
+	if (status >= 0 && status <= 2 && nextStatus == 3) {
+		if (callback != NULL)
+			callback(0, musicCoreGetGlobalTrackTag(), 0);
+		idleSince = 0;
+	} else if (status == 3 && nextStatus == 0) {
+		idleSince = now == 0 ? 1 : now;
+	}
+	status = nextStatus;
+}
+
+/* 0x811D7BF6 */
+__attribute__((noinline)) void MusicCoreIdleTracker::CheckTimeout(uint64_t now)
+{
+	if (idleSince == 0 || status < 0 || status > 2 || now <= idleSince)
+		return;
+	if (now - idleSince >= 1000000u) {
+		if (callback != NULL)
+			callback(0, musicCoreGetGlobalTrackTag(), 1);
+		idleSince = 0;
+	}
+}
+
 /* 0x811D7C68 */
 int MusicCoreEngine::NotifyAllSlots()
 {
-	if (m_type0Pool != NULL) {
-		for (uint8_t i = 0; i < m_type0Pool->m_count; ++i) {
-			MusicCorePlayerBase *s = static_cast<MusicCorePlayerBase *>(
-				m_type0Pool->GetActiveSlot(i));
-			if (s != NULL && s->IsActive())
-				musicCoreNotifyStatusNow(s);
-		}
+	MusicCorePlayerBase *active = GetPlayerSlot(0xEFu, 1);
+	MusicCorePlayerBase *exclusive = GetPlayerSlot(m_exSlotId, 1);
+	MusicCorePlayerBase *bgm = GetPlayerSlot(m_bgmSlotId, 1);
+	MusicCorePlayerBase *app = GetPlayerSlot(m_appSlotId, 1);
+	if (exclusive != NULL)
+		musicCoreNotifyStatusNow(exclusive);
+	if (bgm != NULL)
+		musicCoreNotifyStatusNow(bgm);
+	if (app != NULL) {
+		musicCoreNotifyStatusNow(app);
+		m_idleTracker.CheckTimeout(sceKernelGetProcessTimeWide());
 	}
-	if (m_type1Pool != NULL) {
-		for (uint8_t i = 0; i < m_type1Pool->m_count; ++i) {
-			MusicCorePlayerBase *s = static_cast<MusicCorePlayerBase *>(
-				m_type1Pool->GetActiveSlot(i));
-			if (s != NULL && s->IsActive())
-				musicCoreNotifyStatusNow(s);
-		}
+	if (active != NULL) {
+		int ret = musicCoreNotifyVolumePos(active);
+		if (ret != 0)
+			return ret;
+		active->OnTickActive();
 	}
-	if (m_type2Pool != NULL) {
-		for (uint8_t i = 0; i < m_type2Pool->m_count; ++i) {
-			MusicCorePlayerBase *s = static_cast<MusicCorePlayerBase *>(
-				m_type2Pool->GetActiveSlot(i));
-			if (s != NULL && s->IsActive())
-				musicCoreNotifyStatusNow(s);
-		}
+	if (app != NULL)
+		app->OnTickIdle();
+	NotifySystemState(0);
+	return 0;
+}
+
+/* 0x811D6448 */
+__attribute__((noinline)) int MusicCoreEngine::HasSystemStateChanged(const MusicCoreSystemStateReport *report)
+{
+	if (m_systemState.activePlayerType != report->activePlayerType ||
+	    m_systemState.playbackState != report->playbackState ||
+	    m_systemState.bgmPriority != report->bgmPriority ||
+	    m_systemState.engineState != report->engineState)
+		return 1;
+	const MusicCoreSlotPriorityInfo *const savedSlots[] = {
+		&m_systemState.exclusive, &m_systemState.app, &m_systemState.bgm
+	};
+	const MusicCoreSlotPriorityInfo *const reportSlots[] = {
+		&report->exclusive, &report->app, &report->bgm
+	};
+	for (unsigned int index = 0; index < 3; ++index) {
+		const MusicCoreSlotPriorityInfo &saved = *savedSlots[index];
+		const MusicCoreSlotPriorityInfo &next = *reportSlots[index];
+		if (saved.slotType != next.slotType || saved.slotId != next.slotId ||
+		    saved.hasActiveSession != next.hasActiveSession || saved.valid != next.valid ||
+		    saved.active != next.active || saved.enabledA != next.enabledA ||
+		    saved.enabledB != next.enabledB || saved.sessionMode != next.sessionMode ||
+		    saved.priority != next.priority || saved.maxCap != next.maxCap ||
+		    saved.audioPaused != next.audioPaused || saved.hasMedia != next.hasMedia ||
+		    saved.hasCustomLimit != next.hasCustomLimit)
+			return 1;
 	}
 	return 0;
 }
 
-/* 0x811D7600 */
-int MusicCoreEngine::UpdateActiveSlot(uint8_t *ioFlags)
+/* 0x811D66B0 */
+__attribute__((noinline)) void MusicCoreEngine::NotifySystemState(uint8_t force)
 {
-	MusicCorePlayerBase *best = NULL;
-	int bestPrio = -1;
+	MusicCoreSystemStateReport report = {};
+	report.activeSlotId = m_curSlot == NULL ? 0xFFu : m_curSlot->m_slotId;
+	report.activePlayerType = m_curSlot == NULL ? 0x0F : m_curSlot->m_type;
+	report.bgmSlotId = 0xFFu;
 
-	MusicCoreSlotPool *pools[3] = { m_type0Pool, m_type1Pool, m_type2Pool };
-	for (int p = 0; p < 3; ++p) {
-		if (pools[p] == NULL)
+	const uint8_t ids[] = {m_exSlotId, m_appSlotId, m_bgmSlotId};
+	MusicCoreSlotPriorityInfo *const slots[] = {&report.exclusive, &report.app, &report.bgm};
+	for (unsigned int index = 0; index < sizeof(ids); ++index) {
+		MusicCoreSlotPriorityInfo &info = *slots[index];
+		MusicCorePlayerBase *player = GetPlayerSlot(ids[index], 1);
+		if (player == NULL) {
+			info.slotId = -1;
+			info.priority = -1;
+			info.maxCap = -1;
 			continue;
-		for (uint8_t i = 0; i < pools[p]->m_count; ++i) {
-			MusicCorePlayerBase *slot = static_cast<MusicCorePlayerBase *>(
-				pools[p]->GetActiveSlot(i));
-			if (slot == NULL || !slot->IsPlayable())
-				continue;
-			int prio = slot->GetPriority();
-			if (best == NULL || prio < bestPrio) {
-				best = slot;
-				bestPrio = prio;
-			}
+		}
+		info = player->GetPriorityInfo();
+		info.reserved = 0;
+		uint8_t preemptedBy = 0xFFu;
+		info.slotType = GetSlotPriorityInfo(ids[index], &preemptedBy, &report.bgmPriority);
+		info.slotId = static_cast<int8_t>(preemptedBy);
+		info.valid = player->GetExtraFlag();
+		if (index == 1) {
+			ShellSoundOutExclusiveStatus soundStatus;
+			if (shellSoundOutExclusiveGetStatus(&soundStatus) != 0 || soundStatus.activeOwner != 1)
+				m_idleTracker.UpdateStatus(info.slotType, sceKernelGetProcessTimeWide());
+		} else if (index == 2) {
+			report.bgmSlotId = m_bgmSlotId;
 		}
 	}
 
-	if (best != m_curSlot) {
-		if (m_curSlot != NULL)
-			musicCorePlayerStopSession(m_curSlot, ioFlags);
-		m_curSlot = best;
-		if (m_curSlot != NULL)
-			musicCorePlayerStartSession(m_curSlot, &m_audioOutput, ioFlags);
-	}
-	return 0;
-}
+	const int8_t exState = report.exclusive.slotType;
+	const int8_t appState = report.app.slotType;
+	const int8_t bgmState = report.bgm.slotType;
+	const bool hasBgm = m_bgmSlotId != 0xFFu;
+	report.playbackState = 1;
+	if (exState == 3 || appState == 3 || (hasBgm && bgmState == 3))
+		report.playbackState = 3;
+	else if (exState == 0 && appState == 0 && (!hasBgm || bgmState == 0))
+		report.playbackState = 0;
+	else if (exState == -1 && appState == -1 && (!hasBgm || bgmState == -1))
+		report.playbackState = -1;
+	report.engineState = m_flagsA;
+	report.exclusiveActive = m_exclusiveActive != 0;
 
-/* 0x811D6400 */
-int MusicCoreEngine::HandleSystemCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
-				     const void *reqBuf, MusicCoreCmdReply *outReply,
-				     uint8_t *ioFlags)
-{
-	(void)handleId;
-	const uint32_t *words = static_cast<const uint32_t *>(reqBuf);
-	switch (cmdCode) {
-	case 0x8100u:
-		m_stopRequested = 1;
-		return 0;
-	case 0x8101u:
-		m_imposeCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		return 0;
-	case 0x8102u:
-		m_statusCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		return 0;
-	case 0x8103u:
-		m_volumeCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		return 0;
-	case 0x8104u:
-		m_posCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		m_posIntervalUs = words[2];
-		return 0;
-	case 0x8105u:
-		m_metaCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		return 0;
-	case 0x8106u:
-		m_muteFlag = static_cast<uint8_t>(words[1]);
-		return 0;
-	case 0x8107u:
-		m_muteFlag = 0;
-		return 0;
-	case 0x810Au: {
-		MusicCorePlayerBase *slot = GetPlayerSlot(slotId, 1);
-		if (slot == NULL)
-			return MUSICCORE_ERR_PARAM;
-		MusicCorePlayerCmd cmd;
-		sce_paf_memset(&cmd, 0, sizeof(cmd));
-		cmd.cmdCode = cmdCode;
-		return slot->HandleCmdStop(&cmd, ioFlags);
-	}
-	case 0x810Bu: {
-		MusicCoreSlotPool *pool = NULL;
-		if (slotId == 0)
-			pool = m_type0Pool;
-		else if (slotId == 1)
-			pool = m_type1Pool;
-		else if (slotId == 2)
-			pool = m_type2Pool;
-		if (pool == NULL)
-			return MUSICCORE_ERR_PARAM;
-
-		MusicCorePlayerBase *slot = static_cast<MusicCorePlayerBase *>(pool->Alloc());
-		if (slot == NULL)
-			return MUSICCORE_ERR_NO_MEM;
-
-		uint8_t newSlotId = static_cast<uint8_t>((slotId << 4) | 0u);
-		for (uint8_t i = 0; i < pool->m_count; ++i) {
-			if (pool->GetPayloadAt(i) == slot) {
-				newSlotId = static_cast<uint8_t>((slotId << 4) | i);
-				break;
-			}
-		}
-
-		MusicCorePlayerCallbacks cbs;
-		cbs.stateCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerState);
-		cbs.volumeCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerVolume);
-		cbs.errorCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerError);
-		cbs.pauseCb = reinterpret_cast<void *>(&MusicCoreEngine::OnPlayerPause);
-		cbs.userArg = this;
-		slot->BindCallbacks(newSlotId, &cbs, &m_dbMgr, this);
-		int ret = slot->OpenSlot(reinterpret_cast<const MusicCoreOpenSlotReq *>(reqBuf), ioFlags);
-		if (ret == 0) {
-			pool->SetActive(slot, 1);
-			if (outReply != NULL)
-				outReply->flags = newSlotId;
-		} else {
-			slot->UnbindCallbacks();
-			pool->Free(slot);
-		}
-		return ret;
-	}
-	case 0x810Cu: {
-		MusicCorePlayerBase *slot = GetPlayerSlot(slotId, 1);
-		if (slot == NULL)
-			return MUSICCORE_ERR_PARAM;
-		int ret = slot->CloseSlot(ioFlags);
-		if (slot == m_curSlot) {
-			musicCorePlayerStopSession(slot, ioFlags);
-			m_curSlot = NULL;
-		}
-		slot->UnbindCallbacks();
-		int cat = musicCoreSlotCategory(slotId);
-		MusicCoreSlotPool *pool = (cat == 0) ? m_type0Pool : (cat == 1 ? m_type1Pool : m_type2Pool);
-		if (pool != NULL) {
-			pool->SetActive(slot, 0);
-			pool->Free(slot);
-		}
-		return ret;
-	}
-	case 0x810Du:
-		m_pauseCb = reinterpret_cast<void *>(static_cast<uintptr_t>(words[1]));
-		return 0;
-	case 0x810Eu:
-		*ioFlags |= 4u;
-		return 0;
-	default:
-		return 0;
+	typedef int (*ImposeCallback)(MusicCoreSystemStateReport);
+	ImposeCallback callback = reinterpret_cast<ImposeCallback>(m_imposeCb);
+	if ((force == 1 || HasSystemStateChanged(&report) == 1) && callback != NULL) {
+		m_systemState = report;
+		callback(report);
 	}
 }
 
@@ -2859,8 +2818,7 @@ int MusicCoreEngine::RunLoop()
 			deqRet = m_cmdQueue->DequeueItem(&item, &timeout);
 			if (deqRet != 0) {
 				if (deqRet == (int)0x8FFF000Eu) {
-					if (m_curSlot != NULL)
-						m_curSlot->OnTickActive();
+					NotifyAllSlots();
 					continue;
 				}
 				if (deqRet == (int)0x8FFF0003u)
@@ -2881,6 +2839,7 @@ int MusicCoreEngine::RunLoop()
 
 		if (IsCmdBlockedByPending(item)) {
 			SendDeferredInternal(item);
+			NotifySystemState(0);
 			continue;
 		}
 		if ((tag.cmdCode & 0x8000u) != 0)
@@ -2893,8 +2852,7 @@ int MusicCoreEngine::RunLoop()
 			SwitchActiveSlot(&eventFlags, 0, 0, 0);
 			ApplyBgmPriority();
 		}
-		if ((eventFlags & 0x20u) != 0)
-			UpdateActiveSlot(&eventFlags);
+		NotifySystemState(0);
 		if ((eventFlags & 0x10u) != 0) {
 			if (HasActiveMetaReady())
 				NotifyAllSlots();

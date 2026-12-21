@@ -55,7 +55,7 @@ int musicCoreFormatRejNode(MusicCorePlayerBase *player,
 			   char *dst, int *outKind,
 			   const MusicCoreRejNodeData *node,
 			   const MusicCorePlayerStateData *state);
-int musicCoreGetActiveLogPath(char *outBuf, uint32_t outSize, uint8_t *outValid);
+const char *musicCoreGetGlobalTrackTag();
 void musicCoreNotifyStatusNow(MusicCorePlayerBase *player);
 int musicCorePlayerSetAudioPaused(MusicCorePlayerBase *player, uint8_t paused, uint8_t *ioFlags);
 int musicCorePlayerCheckSuspended(MusicCorePlayerBase *player);

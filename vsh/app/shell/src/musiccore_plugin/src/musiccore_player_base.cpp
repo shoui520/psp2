@@ -424,18 +424,9 @@ int musicCorePlayerStopSession(MusicCorePlayerBase *player, uint8_t *ioFlags)
 }
 
 /* 0x811DD210 */
-int musicCoreGetActiveLogPath(char *outBuf, uint32_t outSize, uint8_t *outValid)
+const char *musicCoreGetGlobalTrackTag()
 {
-	if (outBuf == NULL || outValid == NULL)
-		return MUSICCORE_ERR_PARAM;
-	if (g_musicCoreLogPathSent == 0) {
-		*outValid = 0;
-		return 0;
-	}
-	SceSize copyLen = (outSize < sizeof(g_musicCoreLogPath)) ? outSize : sizeof(g_musicCoreLogPath);
-	sce_paf_memcpy(outBuf, g_musicCoreLogPath, copyLen);
-	*outValid = 1;
-	return 0;
+	return g_musicCoreLogPathSent == 2 ? g_musicCoreLogPath : NULL;
 }
 
 /* 0x811DD23E */

@@ -188,10 +188,6 @@ static __attribute__((noinline)) int musicCoreConvertEngineStatus(
 	const unsigned char *rawStatus, int *outStatus, int volume,
 	const unsigned char *imposeFlags);
 
-struct MusicCoreImposeFlagsPayload {
-	unsigned char raw[0x48];
-};
-
 struct MusicCoreVolCbPayload {
 	unsigned char slotId;
 	signed char channel;
@@ -221,7 +217,7 @@ struct MusicCoreImposeToastParam {
 };
 
 /* 0x811D16FE */
-static __attribute__((noinline)) int musicCoreOnImposeFlagsCb(MusicCoreImposeFlagsPayload payload)
+static __attribute__((noinline)) int musicCoreOnImposeFlagsCb(MusicCoreSystemStateReport payload)
 {
 	sce_paf_memcpy(g_musicImposeFlags, &payload, sizeof(payload));
 	return 0;
