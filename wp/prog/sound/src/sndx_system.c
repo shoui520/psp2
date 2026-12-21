@@ -266,13 +266,13 @@ extern int SceLibKernel_499EA781(void *work, unsigned int unlockCount);
 
 void sndxLockSystem(void)
 {
-	if (g_sndxSystemCtx != NULL)
+	if (&g_sndxSystemCtx->m_renderMutex != NULL)
 		sceKernelLockLwMutex(&g_sndxSystemCtx->m_renderMutex.m_work, 1, NULL);
 }
 
 void sndxUnlockSystem(void)
 {
-	if (g_sndxSystemCtx != NULL)
+	if (&g_sndxSystemCtx->m_renderMutex != NULL)
 		sceKernelUnlockLwMutex(&g_sndxSystemCtx->m_renderMutex.m_work, 1);
 }
 

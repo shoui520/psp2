@@ -126,7 +126,9 @@ char *sndxStrCopyN(char *dst, int dstSize, const char *src)
 	if (dst != NULL && dstSize != 0)
 		dst[dstSize - 1] = '\0';
 	remain = dstSize - 1;
-	while (*src != '\0') {
+	for (;;) {
+		if (*src == '\0')
+			break;
 		if (remain == 0)
 			return dst;
 		*p++ = *src++;

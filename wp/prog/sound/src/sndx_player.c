@@ -569,11 +569,14 @@ int sndxPlayerFaderFree(SndxPlayerFaderNode *fader)
 	}
 
 	state = s_sndxPlayerState;
-	headNext = (SndxPlayerFaderNode *)state->m_faderFreeList.m_next;
-	fader->m_next = headNext;
-	fader->m_prev = (SndxPlayerFaderNode *)&state->m_faderFreeList;
-	headNext->m_prev = fader;
-	state->m_faderFreeList.m_next = (SndxListNode *)fader;
+	{
+		SndxListNode *node = (SndxListNode *)fader;
+		SndxListNode *head = &state->m_faderFreeList;
+		node->m_next = head->m_next;
+		node->m_prev = head;
+		node->m_next->m_prev = node;
+		node->m_prev->m_next = node;
+	}
 	--state->m_faderFreeCount;
 	return 0;
 }
@@ -1189,10 +1192,10 @@ int sndxPlayerClearDirtySubtree(SndxPlayerNode *node)
 	SndxPlayerNode *child;
 
 	sndxVoiceClearDirty(node->m_voiceState);
-	child = sndxNodeFromLink(node->m_children.m_prev);
+	child = sndxNodeFromLink(node->m_children.m_next);
 	while (child != NULL) {
 		sndxPlayerClearDirtySubtree(child);
-		child = sndxNodeFromLink(child->m_sibling.m_prev);
+		child = sndxNodeFromLink(child->m_sibling.m_next);
 	}
 	return 0;
 }

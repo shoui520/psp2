@@ -134,7 +134,7 @@ int sndxSasRegisterLog(void *logFn)
 	int i;
 
 	for (i = 0; i < 4; i++) {
-		unsigned int got;
+		volatile unsigned int got;
 		do {
 			got = __ldrex((unsigned int *)&g_sndxSasLogCallbacks[i]);
 		} while (got == 0u &&
@@ -217,7 +217,7 @@ void *sndxSasZeroMem(void *dst, unsigned int size)
 	return dst;
 }
 
-void *sndxSasQueryInit(void *queryPtr, int flags)
+__attribute__((noinline)) void *sndxSasQueryInit(void *queryPtr, int flags)
 {
 	SndxSasQuery *query = (SndxSasQuery *)queryPtr;
 
@@ -230,7 +230,7 @@ void *sndxSasQueryInit(void *queryPtr, int flags)
 	return query;
 }
 
-unsigned int sndxSasQueryGetNeededSize(void *queryPtr)
+__attribute__((noinline)) unsigned int sndxSasQueryGetNeededSize(void *queryPtr)
 {
 	const SndxSasQuery *query = (const SndxSasQuery *)queryPtr;
 
@@ -358,7 +358,7 @@ int sndxSasGetEngineStates(void *sasSystem, unsigned int paramId, void *outState
 
 int sndxSasGetRackNeededMem(const char *name, const char *params, unsigned int *outSize)
 {
-	uint8_t query[32];
+	uint8_t query[20];
 	int ret;
 
 	sndxSasQueryInit(query, 0);
@@ -599,9 +599,9 @@ typedef struct SndxSasBussHeader {
 	uint8_t m_hdr[0x73];
 	uint8_t m_channels;            /* 0x73 */
 	void *m_state;                 /* 0x74 */
-	uint8_t m_hasSema;             /* 0x78 */
-	uint8_t m_semaPad[7];          /* 0x79..0x7F */
-	SceUID m_sema;                 /* 0x80 */
+	uint8_t m_hasLock;             /* 0x78 */
+	uint8_t m_lockPad[7];          /* 0x79..0x7F */
+	SceKernelLwMutexWork m_lockWork;/* 0x80 */
 } SndxSasBussHeader;
 
 /* 0x810a55c0 */
@@ -619,8 +619,8 @@ int sndxSasBussBeginMix(void *bussRack)
 {
 	SndxSasBussHeader *buss = (SndxSasBussHeader *)bussRack;
 
-	if (buss != NULL && buss->m_hasSema != 0)
-		sceKernelWaitSema(buss->m_sema, 1, NULL);
+	if (&buss->m_hasLock != NULL && buss->m_hasLock != 0)
+		SceLibKernel_A7819967(&buss->m_lockWork, 1u, NULL);
 	return 0;
 }
 
@@ -629,8 +629,8 @@ int sndxSasBussEndMix(void *bussRack)
 {
 	SndxSasBussHeader *buss = (SndxSasBussHeader *)bussRack;
 
-	if (buss != NULL && buss->m_hasSema != 0)
-		sceKernelSignalSema(buss->m_sema, 1);
+	if (&buss->m_hasLock != NULL && buss->m_hasLock != 0)
+		SceLibKernel_499EA781(&buss->m_lockWork, 1u);
 	return 0;
 }
 
@@ -691,7 +691,7 @@ __attribute__((noinline)) void *sndxSasArenaAllocAligned(void *query, unsigned i
 }
 
 /* 0x810a6b80 */
-void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int zero)
+__attribute__((noinline)) void *sndxSasQueryAlloc(void *query, unsigned int size, unsigned int zero)
 {
 	return sndxSasArenaAllocAligned(query, size, 16u, (unsigned char)zero);
 }
@@ -727,18 +727,23 @@ static int sndxSasIsDelim(char c)
 char *sndxSasArenaStrdup(void *query, const char *str)
 {
 	unsigned int len = 0;
+	const char *s = str;
 	char *dst;
 
 	if (query == NULL)
 		return NULL;
-	while (str[len] != '\0')
+	while (*s != '\0') {
 		len++;
+		s++;
+	}
 	dst = (char *)sndxSasArenaAllocAligned(query, len + 1u, 1u, 0);
 	if (dst != NULL && len + 1u != 0u && str != NULL) {
-		unsigned int i;
-		for (i = 0; i < len; i++)
-			dst[i] = str[i];
-		dst[len] = '\0';
+		char *p = dst;
+		while (len != 0u) {
+			*p++ = *str++;
+			len--;
+		}
+		*p = '\0';
 	}
 	return dst;
 }
@@ -1543,7 +1548,7 @@ static inline float sndxSasWrapAngle(float x)
 static inline float sndxSasSinPoly(float x)
 {
 	float xSq = x * x;
-	float acc = -2.505076e-8f;
+	float acc = -2.5052108e-8f;
 	acc = 2.7557319e-6f + xSq * acc;
 	acc = -1.984127e-4f + xSq * acc;
 	acc = 8.3333337e-3f + xSq * acc;
@@ -2039,12 +2044,16 @@ int sndxSasCoreUnlinkChild(SndxSasCoreObject *core, void *child)
 /* 0x810a5db0 */
 int sndxSasCoreLockParam(SndxSasCoreObject *core, int paramId, void **outParam)
 {
-	if (paramId == 0)
+	switch (paramId) {
+	case 0:
 		*outParam = &core->m_bussRack;
-	else if (paramId == 1)
+		break;
+	case 1:
 		*outParam = &core->m_racks;
-	else
+		break;
+	default:
 		return -9;
+	}
 
 	sndxSasLwLockEnter(&core->m_renderLock);
 	return 0;
@@ -2053,8 +2062,13 @@ int sndxSasCoreLockParam(SndxSasCoreObject *core, int paramId, void **outParam)
 /* 0x810a5df2 */
 int sndxSasCoreUnlockParam(SndxSasCoreObject *core, int paramId)
 {
-	if (paramId != 0 && paramId != 1)
+	switch (paramId) {
+	case 0:
+	case 1:
+		break;
+	default:
 		return -9;
+	}
 
 	sndxSasLwLockLeave(&core->m_renderLock);
 	return 0;

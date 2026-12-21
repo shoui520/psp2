@@ -1136,16 +1136,18 @@ unsigned int sndxResourceCollectHandles(int *outHandles, unsigned int maxCount)
 void *sndxResourceGetRequest(const void *target, unsigned int index)
 {
 	const SxdResourceSectionTable *tbl = (const SxdResourceSectionTable *)target;
-	int32_t relOff;
+	const int32_t *entry;
+	const void *res;
 
-	if (tbl == NULL)
+	if (tbl == NULL || tbl->m_reqCount <= index)
 		return NULL;
-	if (index >= tbl->m_reqCount)
+	entry = (const int32_t *)tbl->m_reqs + index;
+	if (*entry == 0)
 		return NULL;
-	relOff = tbl->m_reqs[index];
-	if (relOff == 0)
+	res = (const uint8_t *)entry + *entry;
+	if (res == NULL)
 		return NULL;
-	return (void *)((const uint8_t *)&tbl->m_reqs[index] + relOff);
+	return (void *)res;
 }
 
 void *sndxResourceLookupTone(const void *target, const char *name, int *outIndex)
@@ -1588,26 +1590,34 @@ const char *sndxResourceFindSubDataWithDefault(const SxdResourceSectionTable *re
 const void *sndxResourceGetWave(const SxdResourceSectionTable *resource, unsigned int index)
 {
 	const int32_t *entry;
+	const void *res;
 
 	if (resource == NULL || resource->m_waveCount <= index)
 		return NULL;
 	entry = (const int32_t *)resource->m_waves + index;
 	if (*entry == 0)
 		return NULL;
-	return (const uint8_t *)entry + *entry;
+	res = (const uint8_t *)entry + *entry;
+	if (res == NULL)
+		return NULL;
+	return res;
 }
 
 /* 0x81097a2e */
 const void *sndxResourceGetSeq(const SxdResourceSectionTable *resource, unsigned int index)
 {
 	const int32_t *entry;
+	const void *res;
 
 	if (resource == NULL || resource->m_seqCount <= index)
 		return NULL;
 	entry = (const int32_t *)resource->m_seqs + index;
 	if (*entry == 0)
 		return NULL;
-	return (const uint8_t *)entry + *entry;
+	res = (const uint8_t *)entry + *entry;
+	if (res == NULL)
+		return NULL;
+	return res;
 }
 
 /* 0x81097dca */

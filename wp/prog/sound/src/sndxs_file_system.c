@@ -121,8 +121,13 @@ static int sndxsStreamPoll(void *ctx, unsigned int unused, int handle)
 	return ret;
 }
 
+static void *sndxsCallMalloc(size_t size);
+void sndxsCallFree(void *ptr);
+
 void *(*g_sndxsMalloc)(size_t size) = sndxsDefaultMalloc;
 void (*g_sndxsFree)(void *ptr) = sndxsDefaultFree;
+void *(*g_sndxsDataMalloc)(size_t size) = sndxsCallMalloc;
+void (*g_sndxsDataFree)(void *ptr) = sndxsCallFree;
 
 SndxsSubInitFn g_sndxsSubInitTable[] = {
 	sndxsNullInit,
@@ -324,7 +329,7 @@ typedef struct SndxsFileIoCmd {
 
 void *sndxsFileDataAlloc(int size)
 {
-	void *ptr = g_sndxsMalloc((size_t)size);
+	void *ptr = g_sndxsDataMalloc((size_t)size);
 
 	if (ptr == NULL) {
 		sndxsFileLogLocal(
@@ -338,7 +343,7 @@ void *sndxsFileDataAlloc(int size)
 void sndxsFileDataFree(void *ptr)
 {
 	if (ptr != NULL)
-		g_sndxsFree(ptr);
+		g_sndxsDataFree(ptr);
 }
 
 int sndxsSplitPath(const char *path, char *dirOut, unsigned int dirSize,

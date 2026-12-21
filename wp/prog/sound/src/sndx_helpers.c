@@ -258,7 +258,7 @@ int sndxParseParams(SndxArena *arena, const char *text, SndxParamList **outList)
 		p++;
 
 	while (*p != '\0') {
-		unsigned int tokenSize = 0;
+		unsigned int tokenSize;
 		char *nameBuf;
 		char *nameStr;
 		char *valBuf;
@@ -266,7 +266,7 @@ int sndxParseParams(SndxArena *arena, const char *text, SndxParamList **outList)
 		SndxParamNode *node;
 
 		sndxScanToken(p, NULL, 0, &tokenSize);
-		nameBuf = (char *)alloca((tokenSize + 7u) & ~7u);
+		nameBuf = (char *)alloca(tokenSize);
 		p = sndxScanToken(p, nameBuf, tokenSize, NULL);
 		nameStr = sndxArenaStrdup(arena, nameBuf);
 
@@ -275,7 +275,7 @@ int sndxParseParams(SndxArena *arena, const char *text, SndxParamList **outList)
 		p++;
 
 		sndxScanToken(p, NULL, 0, &tokenSize);
-		valBuf = (char *)alloca((tokenSize + 7u) & ~7u);
+		valBuf = (char *)alloca(tokenSize);
 		p = sndxScanToken(p, valBuf, tokenSize, NULL);
 		valStr = sndxArenaStrdup(arena, valBuf);
 

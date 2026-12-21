@@ -64,9 +64,8 @@ typedef struct SndxBussFxEngineHandle {
 	void *m_bussRack;             /* 0x00 */
 	void **m_fxRacks;             /* 0x04 */
 	unsigned int m_fxCount;       /* 0x08 */
-	int m_fxFlags;                /* 0x0C */
-	void **m_stageRacks[2];       /* 0x10 */
-	unsigned int m_stageCounts[2];/* 0x18 */
+	void **m_stageRacks[2];       /* 0x0C */
+	unsigned int m_stageCounts[2];/* 0x14 */
 } SndxBussFxEngineHandle;
 
 typedef struct SndxBussFxFxDesc {
@@ -219,7 +218,7 @@ int sndxEngineSetRouting(void *bussRack, void **stage0Racks, unsigned int stage0
 {
 	SndxEngineContext *ctx = g_sndxEngineCtx;
 	void *target = (bussRack != NULL) ? bussRack : (void *)(uintptr_t)ctx->m_defaultBuss;
-	void *rackList[129];
+	void *rackList[128];
 	unsigned int count = 1;
 	unsigned int i;
 	int ret;
@@ -336,7 +335,6 @@ int sndxEngineBussFxCreate(SndxArena *arena, const SndxBussFxSetupDesc *setup,
 		handle->m_bussRack = bussRack;
 		handle->m_fxRacks = fxRacks;
 		handle->m_fxCount = setup->m_fxCount;
-		handle->m_fxFlags = (int)(uintptr_t)rackMeta[1];
 		handle->m_stageRacks[0] = stageRacks[0];
 		handle->m_stageRacks[1] = stageRacks[1];
 		handle->m_stageCounts[0] = stageCounts[0];
@@ -986,37 +984,43 @@ int sndxEngineVoiceAllocEnd(SndxEngineVoiceAllocCtx *ctx)
 		if (*ownerPtr != NULL)
 			sndxEngineVoiceReset(*ownerPtr, 2);
 	}
-	for (i = 0; i < voice->m_decoderCount; ++i) {
-		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_decoders[i];
-		if (slot->m_owner != NULL)
-			sndxEngineVoiceReset(slot->m_owner, 1);
-		slot->m_owner = voice;
-		slot->m_flags = 1u;
-		slot->m_state = 0;
-		slot->m_priority = slot->m_channelIdx;
-		slot->m_activePort = slot->m_cfgPort;
-		slot->m_activeCtx = slot->m_cfgCtx;
-		slot->m_posLo = 0;
-		slot->m_samplePos = 0;
-		slot->m_totalSamples = 0;
-		slot->m_pitch = 0.0f;
-		slot->m_volume = 0.0f;
+	{
+		unsigned int decCount = voice->m_decoderCount;
+		for (i = 0; i < decCount; ++i) {
+			SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_decoders[i];
+			if (slot->m_owner != NULL)
+				sndxEngineVoiceReset(slot->m_owner, 1);
+			slot->m_owner = voice;
+			slot->m_flags = 1u;
+			slot->m_state = 0;
+			slot->m_priority = slot->m_channelIdx;
+			slot->m_activePort = slot->m_cfgPort;
+			slot->m_activeCtx = slot->m_cfgCtx;
+			slot->m_posLo = 0;
+			slot->m_samplePos = 0;
+			slot->m_totalSamples = 0;
+			slot->m_pitch = 0.0f;
+			slot->m_volume = 0.0f;
+		}
 	}
-	for (i = 0; i < voice->m_channelCount; ++i) {
-		SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_channels[i];
-		if (slot->m_owner != NULL)
-			sndxEngineVoiceReset(slot->m_owner, 1);
-		slot->m_owner = voice;
-		slot->m_flags = 1u;
-		slot->m_state = 0;
-		slot->m_priority = slot->m_channelIdx;
-		slot->m_activePort = slot->m_cfgPort;
-		slot->m_activeCtx = slot->m_cfgCtx;
-		slot->m_posLo = 0;
-		slot->m_samplePos = 0;
-		slot->m_totalSamples = 0;
-		slot->m_pitch = 0.0f;
-		slot->m_volume = 0.0f;
+	{
+		unsigned int chCount = voice->m_channelCount;
+		for (i = 0; i < chCount; ++i) {
+			SndxEngineVoiceSlotFull *slot = (SndxEngineVoiceSlotFull *)voice->m_channels[i];
+			if (slot->m_owner != NULL)
+				sndxEngineVoiceReset(slot->m_owner, 1);
+			slot->m_owner = voice;
+			slot->m_flags = 1u;
+			slot->m_state = 0;
+			slot->m_priority = slot->m_channelIdx;
+			slot->m_activePort = slot->m_cfgPort;
+			slot->m_activeCtx = slot->m_cfgCtx;
+			slot->m_posLo = 0;
+			slot->m_samplePos = 0;
+			slot->m_totalSamples = 0;
+			slot->m_pitch = 0.0f;
+			slot->m_volume = 0.0f;
+		}
 	}
 	return 0;
 }

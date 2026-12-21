@@ -257,8 +257,8 @@ static int sndxBussFxConfigure(SndxArena *arena, const SndxBussFxSetupParam *par
 
 int wpSndxBussFxProcess(int handle, void *buffer, unsigned int size, unsigned int *outSize)
 {
-	void *res = NULL;
-	unsigned int paramSize = 0;
+	void *res;
+	unsigned int paramSize;
 	SndxBussFxSetupParam *param;
 	SndxArena arena;
 	unsigned int needed;
@@ -273,7 +273,7 @@ int wpSndxBussFxProcess(int handle, void *buffer, unsigned int size, unsigned in
 	sndxResourceLock(res);
 	ret = sndxResourceGetBussFxSetup(res, NULL, &paramSize);
 	if (ret >= 0) {
-		param = (SndxBussFxSetupParam *)alloca((paramSize + 7u) & ~7u);
+		param = (SndxBussFxSetupParam *)alloca(paramSize);
 		sndxResourceGetBussFxSetup(res, param, NULL);
 		sndxArenaInit(&arena, NULL);
 		ret = sndxBussFxConfigure(&arena, param, handle);
@@ -315,7 +315,7 @@ static int sndxBussFxApplyPatch(const SndxBussFxPatchParam *patch)
 					  375, "Invalid patch format (%p)\n", patch);
 	}
 
-	seen = (uint8_t *)alloca((g_sndxBussFxCtx->m_maxBussId + 8u) & ~7u);
+	seen = (uint8_t *)alloca(g_sndxBussFxCtx->m_maxBussId + 1u);
 	sndxMemZero(seen, g_sndxBussFxCtx->m_maxBussId + 1);
 	for (i = 0; i < patch->m_bussPatchCount; i++) {
 		unsigned int id = patch->m_bussPatches[i].m_bussId;
@@ -356,8 +356,8 @@ static int sndxBussFxApplyPatch(const SndxBussFxPatchParam *patch)
 
 int wpSndxBussFxPatch(int index, const char *name)
 {
-	void *res = NULL;
-	unsigned int patchSize = 0;
+	void *res;
+	unsigned int patchSize;
 	SndxBussFxPatchParam *patch;
 	int ret;
 
@@ -382,7 +382,7 @@ int wpSndxBussFxPatch(int index, const char *name)
 
 	ret = sndxResourceGetBussFxPatch(res, index, NULL, &patchSize);
 	if (ret >= 0) {
-		patch = (SndxBussFxPatchParam *)alloca((patchSize + 7u) & ~7u);
+		patch = (SndxBussFxPatchParam *)alloca(patchSize);
 		sndxResourceGetBussFxPatch(res, index, patch, NULL);
 		ret = sndxBussFxApplyPatch(patch);
 	}

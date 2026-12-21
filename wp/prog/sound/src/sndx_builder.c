@@ -214,7 +214,7 @@ static void sndxBuilderWriteBytes(SndxBuilderWriter *w, const void *src, unsigne
 	unsigned int next = w->m_written + count;
 	w->m_written = next;
 	if (w->m_cursor != NULL && w->m_capacity >= next) {
-		for (unsigned int i = 0; i < count; ++i)
+		while (count-- != 0u)
 			*w->m_cursor++ = *bytes++;
 	}
 }

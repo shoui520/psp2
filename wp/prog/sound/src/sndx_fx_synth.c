@@ -808,12 +808,15 @@ int sndxEqNoop(void)
 /* 0x810ac594 */
 int sndxEqReset(SndxEqState *eq)
 {
+	unsigned int i;
+
 	sndxFxCommonReset(eq->m_ctrl, eq->m_paramObj, eq->m_dspObj);
-	for (unsigned int i = 0; i < eq->m_numFilters; ++i) {
-		eq->m_bands[i].m_freq = 0u;
-		eq->m_bands[i].m_q = 0u;
-		eq->m_bands[i].m_gain = 0u;
-		eq->m_bands[i].m_type = 0u;
+	for (i = 0; i < eq->m_numFilters; ++i) {
+		SndxEqBandState *b = &eq->m_bands[i];
+		b->m_freq = 0u;
+		b->m_q = 0u;
+		b->m_gain = 0u;
+		b->m_type = 0u;
 	}
 	eq->m_mode = 0u;
 	eq->m_preset = 0u;
