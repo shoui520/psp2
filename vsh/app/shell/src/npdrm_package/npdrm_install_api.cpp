@@ -106,15 +106,20 @@ static inline __attribute__((always_inline)) SceUInt32 swapBe32(SceUInt32 value)
 		| ((value & 0xFF000000U) >> 24);
 }
 
+static __attribute__((noinline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx)
+{
+	return ctx->slotIndex;
+}
+
+static __attribute__((noinline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrmInstallContext *ctx)
+{
+	return ctx->threadPool;
+}
+
 #ifdef NPDRM_INSTALL_GAMEDATA_EXTRA
 static __attribute__((noinline)) SceUInt32 npDrmGetInstallVersion(void)
 {
 	return 1U;
-}
-
-static __attribute__((noinline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx)
-{
-	return ctx->slotIndex;
 }
 
 static __attribute__((noinline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot)
@@ -128,21 +133,14 @@ static __attribute__((noinline)) int npDrmCancelInstallContext(NpDrmInstallConte
 	return 0;
 }
 
-static __attribute__((noinline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrmInstallContext *ctx)
-{
-	return ctx->threadPool;
-}
-
 static __attribute__((noinline)) void npDrmSetThreadPool(NpDrmInstallContext *ctx, NpDrmThreadPool *pool)
 {
 	ctx->threadPool = pool;
 }
 #else
 static inline __attribute__((always_inline)) SceUInt32 npDrmGetInstallVersion(void) { return 1U; }
-static inline __attribute__((always_inline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx) { return ctx->slotIndex; }
 static inline __attribute__((always_inline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot) { ctx->slotIndex = slot; }
 static inline __attribute__((always_inline)) int npDrmCancelInstallContext(NpDrmInstallContext *ctx) { ctx->pkgMeta.metaFlags |= 0x10U; return 0; }
-static inline __attribute__((always_inline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrmInstallContext *ctx) { return ctx->threadPool; }
 static inline __attribute__((always_inline)) void npDrmSetThreadPool(NpDrmInstallContext *ctx, NpDrmThreadPool *pool) { ctx->threadPool = pool; }
 #endif
 
@@ -227,10 +225,9 @@ static int installWorkerThreadEntry(SceSize argsLen, void *argsPtr)
 	}
 	NpDrmWorkerThreadArg *arg = (NpDrmWorkerThreadArg *)argsPtr;
 	NpDrmJobWorker *worker = arg->worker;
-	SceUInt32 waitPattern = 1U << arg->workerIndex;
 
 	for (;;) {
-		int err = sceKernelWaitEventFlag(arg->forkEventFlag, waitPattern,
+		int err = sceKernelWaitEventFlag(arg->forkEventFlag, 1U << arg->workerIndex,
 			SCE_KERNEL_EVF_WAITMODE_CLEAR_PAT, NULL, NULL);
 		if (err != 0) {
 			return err;
