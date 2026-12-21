@@ -2836,8 +2836,7 @@ int TrophySyncResultPayload::GetLastUpdated(uint64_t *outTick) const
 }
 
 /* 0x812E1D60 */
-TrophySyncTitleRequestBase::TrophySyncTitleRequestBase()
-	: m_next(NULL), m_prev(NULL), m_payload(NULL)
+TrophySyncTitleRequestBase::TrophySyncTitleRequestBase() : m_payload(NULL)
 {
 }
 
@@ -2899,6 +2898,15 @@ int TrophySyncTitleRequestBase::SetCommSign(const void *signBuf)
 	return m_payload->SetCommSign(signBuf);
 }
 
+/* 0x812E1F70 (shared body with TrophySyncTitleResultBase::DestroyPayload) */
+__attribute__((noinline)) void TrophySyncTitleRequestBase::DestroyPayload()
+{
+	if (m_payload != NULL) {
+		delete m_payload;
+		m_payload = NULL;
+	}
+}
+
 /* 0x812D8520 */
 TrophySyncTitleRequest::TrophySyncTitleRequest()
 	: m_transEntries(NULL), m_transCapacity(0), m_transCount(0)
@@ -2931,14 +2939,11 @@ int TrophySyncTitleRequest::Init(const TrophyCommId *commId, uint32_t maxTransEn
 	}
 
 	if (m_transEntries != NULL) {
-		TrophyHeapObject::operator delete(m_transEntries);
+		npTrophyHeapFree(m_transEntries);
 		m_transEntries = NULL;
 	}
 	m_transCapacity = 0;
-	if (m_payload != NULL) {
-		delete m_payload;
-		m_payload = NULL;
-	}
+	DestroyPayload();
 	return ret;
 }
 
@@ -2988,8 +2993,7 @@ void TrophySyncTitleRequest::Reset()
 }
 
 /* 0x812E1EA8 */
-TrophySyncTitleResultBase::TrophySyncTitleResultBase()
-	: m_next(NULL), m_prev(NULL), m_pairedRequest(NULL), m_payload(NULL)
+TrophySyncTitleResultBase::TrophySyncTitleResultBase() : m_payload(NULL)
 {
 }
 
@@ -3274,10 +3278,10 @@ int TrophySyncSessionBase::FetchServerConf(TrophyHandle *handle, TrophyHttpTempl
 	if (ret >= 0)
 		ret = reader.TakeConfData(commId, outConfData);
 	if (ret >= 0)
-		ret = confStream.CloseConf();
+		ret = confStream.Close();
 
 	if (ret < 0 && confStream.IsOpen())
-		confStream.CloseConf();
+		confStream.Close();
 	return ret;
 }
 

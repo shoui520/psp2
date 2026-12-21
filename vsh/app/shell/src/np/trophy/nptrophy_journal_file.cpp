@@ -2029,6 +2029,13 @@ int TrophyUserIndexFile::UpdateTitle(TrophyHandle *handle, const TrophyTitleReco
 	return 0;
 }
 
+/* 0x812E0FE6 */
+__attribute__((noinline)) int TrophyUserIndexFile::GetJournalState(TrophyJournalState *outState) const
+{
+	int ret = TrophyJournaledRecordFile::GetJournalState(outState);
+	return (ret >= 0) ? 0 : ret;
+}
+
 /* On-disk 80-byte (0x50) TRPTITLE.DAT section 0x400 group static meta */
 struct TrophyGroupMetaDisk {
 	int32_t groupId;			/* +0x00 */

@@ -1245,7 +1245,7 @@ int TrophyNetConfStream::OpenConf(TrophyHandle *handle, TrophyHttpTemplate *http
 
 	m_stripper.Term();
 	if (IsOpen())
-		Close();
+		TrophyNetAssetStream::Close();
 	return (ret == NP_TROPHY_ERR_HTTP_STATUS_ERROR) ? NP_TROPHY_ERR_HTTP_NOT_FOUND : ret;
 }
 
@@ -1258,13 +1258,16 @@ int TrophyNetConfStream::OpenConfDirect(TrophyHandle *handle, TrophyHttpTemplate
 	return OpenConf(handle, httpTemplate, NULL, commId, lang, allowDefaultFallback, timeouts);
 }
 
-/* 0x812E324A */
-int TrophyNetConfStream::CloseConf()
+/* 0x812E324A (vtable 0x8153B104 slot 2) */
+int TrophyNetConfStream::Close()
 {
 	if (!IsOpen())
 		return NP_TROPHY_ERR_HTTP_NOT_OPEN;
 	int ret = m_stripper.Term();
-	if (ret < 0)
-		return ret;
-	return Close();
+	if (ret >= 0) {
+		ret = TrophyNetAssetStream::Close();
+		if (ret >= 0)
+			return 0;
+	}
+	return ret;
 }

@@ -795,6 +795,7 @@ public:
 	int SetNeedsRecoveryFlag(TrophyHandle *handle);
 	int ClearNeedsRecoveryFlag(TrophyHandle *handle);
 	int GetNeedsRecoveryFlag(TrophyHandle *handle, bool *outNeedsRecovery);
+	int GetJournalState(TrophyJournalState *outState) const;
 
 	int ReadSummary(TrophyHandle *handle, TrophyUserIndexSummary *outSummary);
 	int WriteSummary(TrophyHandle *handle, const TrophyUserIndexSummary *summary);

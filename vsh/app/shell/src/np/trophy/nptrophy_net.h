@@ -277,7 +277,7 @@ public:
 	int OpenConfDirect(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
 			   const TrophyCommId *commId, int lang, bool allowDefaultFallback,
 			   const TrophyHttpTimeouts *timeouts);
-	int CloseConf();
+	virtual int Close();
 	TrophySfmSignatureStripper *GetStripper();
 
 private:
@@ -624,13 +624,15 @@ public:
 	int FilterByConfData(const TrophyConfData *confData);
 	const TrophyCommId *GetCommId() const;
 	int SetCommSign(const void *signBuf);
+	void DestroyPayload();
 	TrophySyncRequestPayload *GetPayload() const { return m_payload; }
 
-	TrophySyncTitleRequestBase *m_next;
-	TrophySyncTitleRequestBase *m_prev;
-
 protected:
-	TrophySyncRequestPayload *m_payload;
+	TrophySyncRequestPayload *m_payload;		/* +0x04 */
+
+public:
+	TrophySyncTitleRequestBase *m_next;		/* +0x08 */
+	TrophySyncTitleRequestBase *m_prev;		/* +0x0C */
 };
 
 class TrophySyncTitleRequest : public TrophySyncTitleRequestBase {
@@ -666,12 +668,13 @@ public:
 				 bool *outAccepted) const;
 	TrophySyncResultPayload *GetPayload() const { return m_payload; }
 
-	TrophySyncTitleResultBase *m_next;
-	TrophySyncTitleResultBase *m_prev;
-	TrophySyncTitleRequestBase *m_pairedRequest;
-
 protected:
-	TrophySyncResultPayload *m_payload;
+	TrophySyncResultPayload *m_payload;		/* +0x04 */
+
+public:
+	TrophySyncTitleResultBase *m_next;		/* +0x08 */
+	TrophySyncTitleResultBase *m_prev;		/* +0x0C */
+	TrophySyncTitleRequestBase *m_pairedRequest;	/* +0x10 */
 };
 
 class TrophySyncSessionBase : public TrophyHeapObject {
