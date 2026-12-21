@@ -2,6 +2,7 @@
 #include "app_scene.h"
 #include "wp_gui_audio.h"
 #include "wp_gui_font_pool.h"
+#include "../../../sdk/fastmath.h"
 #include "wp_gui_material.h"
 #include "wp_canvas.h"
 #include "text_window.h"
@@ -2143,7 +2144,7 @@ int WpGuiHitCircle::contains(int x, int y)
 
 class WpGuiTouchListener : virtual public WpGuiGestureBase {
 public:
-	WpGuiTouchListener() : m_pressed(0) {}
+	__attribute__((noinline)) WpGuiTouchListener() : m_pressed(0) {}
 	virtual ~WpGuiTouchListener();
 	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
 
@@ -2174,7 +2175,7 @@ void WpGuiTouchListener::updatePosFromEvent(int unused, const WpGuiTouchEvent *e
 
 class WpGuiHoverListener : virtual public WpGuiGestureBase {
 public:
-	WpGuiHoverListener() : m_pressed(0) {}
+	__attribute__((noinline)) WpGuiHoverListener() : m_pressed(0) {}
 	virtual ~WpGuiHoverListener();
 	virtual void updatePosFromEvent(int unused, const WpGuiTouchEvent *ev);
 
@@ -4090,6 +4091,15 @@ void wpGuiInitEvents()
 	g_guiPanelResMap = (mem != NULL) ? new (mem) WpGuiPanelResMap() : NULL;
 }
 
+template <typename T>
+__attribute__((noinline)) static void wpGuiDeleteWithAlloc(T *obj, WpMemAllocator *alloc)
+{
+	if (obj != NULL) {
+		obj->~T();
+		alloc->deallocate(obj);
+	}
+}
+
 /* 0x81068ecc */
 void wpGuiTermEvents()
 {
@@ -4104,8 +4114,7 @@ void wpGuiTermEvents()
 		}
 	}
 	g_guiPanelResMap->clear();
-	g_guiPanelResMap->~WpGuiPanelResMap();
-	g_guiAllocator->deallocate(g_guiPanelResMap);
+	wpGuiDeleteWithAlloc(g_guiPanelResMap, g_guiAllocator);
 	g_guiPanelResMap = NULL;
 }
 
@@ -4130,8 +4139,7 @@ void wpGuiTermResources()
 		}
 	}
 	g_guiAnimResMap->clear();
-	g_guiAnimResMap->~WpGuiAnimResMap();
-	g_guiAllocator->deallocate(g_guiAnimResMap);
+	wpGuiDeleteWithAlloc(g_guiAnimResMap, g_guiAllocator);
 	g_guiAnimResMap = NULL;
 }
 
@@ -6509,6 +6517,26 @@ WpGuiAnimTrackSlot *wpGuiAnimTrackDestroy(WpGuiAnimTrackSlot *slot)
 	return slot;
 }
 
+/* 0x811bebbc */
+__attribute__((noinline))
+static void wpGuiDeleteAnimTracks(WpGuiAnimTrackSlot *tracks, WpMemAllocator *alloc)
+{
+	if (tracks == NULL)
+		return;
+	uint32_t *hdr = reinterpret_cast<uint32_t *>(tracks) - 2;
+	uint32_t elemCount = hdr[1];
+	for (int i = static_cast<int>(elemCount) - 1; i >= 0; --i) {
+		WpGuiAnimTrackSlot *slot = &tracks[i];
+		if (slot->m_curveBufs != NULL)
+			g_guiLibAllocator->deallocate(slot->m_curveBufs);
+		if (slot->m_channelStates != NULL)
+			g_guiLibAllocator->deallocate(slot->m_channelStates);
+		*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(slot) + 0x50) = NULL;
+		*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(slot) + 0x18) = NULL;
+	}
+	alloc->deallocate(reinterpret_cast<void *>(reinterpret_cast<uintptr_t>(hdr) & ~7u));
+}
+
 /* 0x81125a0c */
 __attribute__((noinline))
 void wpGuiAnimPlayerDestroy(void *playerPtr)
@@ -6525,13 +6553,7 @@ void wpGuiAnimPlayerDestroy(void *playerPtr)
 				reinterpret_cast<uint8_t *>(player->m_node), targetNode);
 		}
 	}
-	if (tracks != NULL) {
-		uint32_t *hdr = reinterpret_cast<uint32_t *>(tracks) - 2;
-		uint32_t elemCount = hdr[1];
-		for (uint32_t i = elemCount; i > 0; --i)
-			wpGuiAnimTrackDestroy(&tracks[i - 1u]);
-		g_guiLibAllocator->deallocate(hdr);
-	}
+	wpGuiDeleteAnimTracks(tracks, g_guiLibAllocator);
 	if (player->m_hashIndices != NULL)
 		g_guiLibAllocator->deallocate(player->m_hashIndices);
 	if (player->m_eventQueue != NULL)
@@ -6606,10 +6628,10 @@ sce::Vectormath::Simd::Aos::Quat wpGuiAnimSlerpQuat(
 	float weightFirst = 1.0f - blend;
 	float weightSecond = blend;
 	if (cosAngle > -0.9990234375f && cosAngle < 0.9990234375f) {
-		float theta = acosf(cosAngle);
-		float invSin = 1.0f / sinf(theta);
-		weightFirst = sinf(weightFirst * theta) * invSin;
-		weightSecond = sinf(weightSecond * theta) * invSin;
+		float theta = wpFastAcosf(cosAngle);
+		float invSin = 1.0f / wpFastSinf(theta);
+		weightFirst = wpFastSinf(weightFirst * theta) * invSin;
+		weightSecond = wpFastSinf(weightSecond * theta) * invSin;
 	}
 	return secondQuat * weightFirst + firstQuat * weightSecond;
 }

@@ -56,7 +56,7 @@ public:
 
 class BpmArchiveBase : public virtual BpmMemory, public virtual BpmLocale {
 public:
-	BpmArchiveBase()
+	__attribute__((noinline)) BpmArchiveBase()
 		: m_buffer(0)
 		, m_header(0)
 		, m_entries(0)

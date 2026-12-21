@@ -7,7 +7,7 @@ typedef void *(*WpGuiAudioAllocFn)(size_t size);
 typedef void (*WpGuiAudioFreeFn)(void *ptr);
 
 struct WpGuiSoundFileLoaderBase {
-	virtual ~WpGuiSoundFileLoaderBase() {}
+	virtual ~WpGuiSoundFileLoaderBase();
 	virtual void *loadFile(const char *path, int *outSize) = 0;
 	virtual void releaseFile(void *ptr) = 0;
 };

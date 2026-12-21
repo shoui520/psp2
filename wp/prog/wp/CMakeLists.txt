@@ -162,6 +162,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_util.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/avplayer_base.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/png.c
+	${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/fastmath.c
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_heap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/sh_sync_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/common/src/wp_timer.cpp
@@ -282,6 +283,10 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/gziphdr.c PROP
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/png.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-O2;-fno-stack-protector")
+
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/fastmath.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-O2;-fno-stack-protector;-fno-function-sections;-fno-math-errno")
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../sdk/deflate_common.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48

@@ -1,4 +1,6 @@
 #include "wp_gui_audio.h"
+
+WpGuiSoundFileLoaderBase::~WpGuiSoundFileLoaderBase() {}
 #include "wp_bpm_loader.h"
 
 #include <ctype.h>

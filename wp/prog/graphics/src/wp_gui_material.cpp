@@ -2212,15 +2212,15 @@ struct WpGuiDakChannelDesc {
 	uint8_t m_interp;
 };
 
-struct WpGuiDakTrackHeader {
-	void *m_vtable;
+/* 0x812293f0 */
+struct WpGuiDakTrackHeader : public WpGuiMaterialBase {
 	WpGuiDakChannelDesc *m_channels;
-	void *m_linkVtable;
+	WpGuiMaterialBase m_linkBase;
 	uint32_t m_linkNext;
 	float32x4_t m_pos;
 	float32x4_t m_rot;
 	uint8_t m_localState[0x40 - 0x30];
-	void *m_subVtable;
+	WpGuiMaterialBase m_subBase;
 	uint8_t m_subState[0x68 - 0x44];
 	uint8_t m_hasBind;
 	uint8_t m_bindTail[0x70 - 0x69];
@@ -2431,13 +2431,80 @@ void wpGuiDakReadTrack(WpGuiDakTrackHeader *track, WpGuiDakChannelDesc *chPool, 
 
 /* 0x8112ce7e */
 __attribute__((noinline))
+/* 0x81229410 */
+struct WpGuiPropEntry : public WpGuiMaterialBase {
+	WpGuiPropEntry *m_prev;
+	WpGuiPropEntry *m_next;
+	int m_index;
+	WpGuiPropEntry() : m_prev(NULL), m_next(NULL), m_index(0) {}
+	virtual ~WpGuiPropEntry() {}
+};
+
+/* 0x81229400 */
+struct WpGuiPropList : public WpGuiMaterialBase {
+	WpGuiMaterialBase m_headBase;
+	WpGuiPropEntry *m_prev;
+	WpGuiPropEntry *m_head;
+	WpGuiPropList() : m_prev(NULL), m_head(NULL) {}
+	virtual ~WpGuiPropList()
+	{
+		WpGuiPropEntry *cur = m_head;
+		while (cur != NULL) {
+			WpGuiPropEntry *next = cur->m_next;
+			delete cur;
+			cur = next;
+		}
+		m_prev = NULL;
+		m_head = NULL;
+	}
+};
+
+/* 0x812293e0 */
+struct WpGuiDakAnim : public WpGuiMaterialBase {
+	void *m_channels;          /* 0x04 */
+	uint8_t *m_endPtr;         /* 0x08 */
+	const uint8_t *m_hashDesc; /* 0x0C */
+	WpGuiPropList **m_buckets; /* 0x10 */
+	uint32_t m_bucketPad;      /* 0x14 */
+	const char *m_name;        /* 0x18 */
+	WpGuiDakTrackHeader *m_tracks; /* 0x1C */
+	uint32_t m_duration;       /* 0x20 */
+	uint16_t m_flags;          /* 0x24 */
+	int16_t m_trackCount;      /* 0x26 */
+	int16_t m_eventCount;      /* 0x28 */
+	uint16_t m_eventPad;       /* 0x2A */
+	uint8_t *m_eventData;      /* 0x2C */
+
+	WpGuiDakAnim() : m_hashDesc(NULL), m_buckets(NULL) {}
+	__attribute__((noinline)) virtual ~WpGuiDakAnim()
+	{
+		if (m_buckets != NULL) {
+			for (int i = 0; i < 32; ++i) {
+				if (m_buckets[i] != NULL)
+					delete m_buckets[i];
+			}
+			if (m_buckets != NULL)
+				g_guiLibAllocator->deallocate(m_buckets);
+		}
+		g_guiLibAllocator->deallocate(m_channels);
+		if (m_tracks != NULL) {
+			uint8_t *raw = reinterpret_cast<uint8_t *>(m_tracks);
+			int count = *reinterpret_cast<int *>(raw - 4);
+			for (int i = count - 1; i >= 0; --i)
+				m_tracks[i].~WpGuiDakTrackHeader();
+			bxVFontArrayFree(raw - 8);
+		}
+	}
+};
+
 void wpGuiDakInitHash(uint8_t *dak, const uint8_t *desc)
 {
 	if (*reinterpret_cast<uint32_t *>(dak + 0x10) != 0u)
 		return;
 	*reinterpret_cast<const uint8_t **>(dak + 0x0C) = desc;
-	void **buckets = static_cast<void **>(bxVFontPoolAlloc(0x80u, g_guiLibAllocator));
-	*reinterpret_cast<void ***>(dak + 0x10) = buckets;
+	WpGuiPropList **buckets = static_cast<WpGuiPropList **>(
+		bxVFontPoolAlloc(0x80u, g_guiLibAllocator));
+	*reinterpret_cast<WpGuiPropList ***>(dak + 0x10) = buckets;
 	memset(buckets, 0, 0x80u);
 
 	int16_t count = *reinterpret_cast<const int16_t *>(desc + 8);
@@ -2446,26 +2513,21 @@ void wpGuiDakInitHash(uint8_t *dak, const uint8_t *desc)
 	for (int i = 0; i < count; ++i) {
 		uint32_t hash = *reinterpret_cast<const uint32_t *>(entries + i * stride * 4 + 4);
 		uint32_t slot = hash & 0x1Fu;
-		uint32_t *list = static_cast<uint32_t *>(buckets[slot]);
+		WpGuiPropList *list = buckets[slot];
 		if (list == NULL) {
-			list = static_cast<uint32_t *>(wpGuiAllocGfxObj(0x14u));
-			if (list != NULL) {
-				list[0] = 0u;
-				list[1] = 0u;
-				list[2] = 0u;
-				list[3] = 0u;
-			}
+			void *lmem = wpGuiAllocGfxObj(0x14u);
+			list = (lmem != NULL) ? new (lmem) WpGuiPropList() : NULL;
 			buckets[slot] = list;
 		}
-		uint32_t *node = static_cast<uint32_t *>(wpGuiAllocGfxObj(0x10u));
+		void *nmem = wpGuiAllocGfxObj(0x10u);
+		WpGuiPropEntry *node = (nmem != NULL) ? new (nmem) WpGuiPropEntry() : NULL;
 		if (node != NULL) {
-			node[0] = 0u;
-			node[3] = static_cast<uint32_t>(i);
-			node[1] = reinterpret_cast<uint32_t>(list + 1);
-			node[2] = list[3];
-			if (list[3] != 0u)
-				*reinterpret_cast<uint32_t **>(list[3] + 4u) = node;
-			list[3] = reinterpret_cast<uint32_t>(node);
+			node->m_index = i;
+			node->m_prev = reinterpret_cast<WpGuiPropEntry *>(&list->m_headBase);
+			node->m_next = list->m_head;
+			if (list->m_head != NULL)
+				list->m_head->m_prev = node;
+			list->m_head = node;
 		}
 	}
 }
@@ -2494,9 +2556,7 @@ void wpGuiDakParse(uint8_t *dak, WpGuiStreamReader *stream)
 		*reinterpret_cast<int *>(trackArr + 4) = trackCount;
 		tracks = reinterpret_cast<WpGuiDakTrackHeader *>(trackArr + 8);
 		for (int i = 0; i < trackCount; ++i) {
-			tracks[i].m_vtable = NULL;
-			tracks[i].m_linkVtable = NULL;
-			tracks[i].m_subVtable = NULL;
+			new (&tracks[i]) WpGuiDakTrackHeader();
 			tracks[i].m_hasBind = 0;
 		}
 	}
@@ -2543,11 +2603,8 @@ void wpGuiDakParse(uint8_t *dak, WpGuiStreamReader *stream)
 __attribute__((noinline))
 void *wpGuiDakCreate(void *mem, void *data)
 {
-	uint32_t *dak = static_cast<uint32_t *>(mem);
+	WpGuiDakAnim *dak = new (mem) WpGuiDakAnim();
 	uint32_t *src = static_cast<uint32_t *>(data);
-	dak[0] = 0u;
-	dak[3] = 0u;
-	dak[4] = 0u;
 	if (src[0] == 0x004B4144u) {
 		WpGuiStreamReader stream;
 		stream.m_base = reinterpret_cast<uint8_t *>(src);
@@ -4050,6 +4107,31 @@ struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 	}
 };
 
+/* 0x81229770 */
+struct WpGuiBlendLinkNode : public WpGuiMaterialBase {
+	virtual ~WpGuiBlendLinkNode() {}
+};
+
+/* 0x81229780 */
+struct WpGuiBlendLinkList : public WpGuiMaterialBase {
+	WpGuiBlendLinkNode m_selfLink;
+	uint32_t m_count;
+	WpGuiMaterialBase *m_head;
+
+	WpGuiBlendLinkList() : m_count(0), m_head(NULL) {}
+	virtual ~WpGuiBlendLinkList()
+	{
+		WpGuiMaterialBase *cur = m_head;
+		while (cur != NULL) {
+			WpGuiMaterialBase *next = reinterpret_cast<WpGuiMaterialBase **>(cur)[2];
+			delete cur;
+			cur = next;
+		}
+		m_count = 0;
+		m_head = NULL;
+	}
+};
+
 /* Case 10: 0x81229754, size 0x3F0 */
 struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
 	uint8_t m_bsHead[0x24];    /* 0x324 */
@@ -4065,7 +4147,7 @@ struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
 	float m_bsBias;            /* 0x37C */
 	float m_bsGain;            /* 0x380 */
 	uint8_t m_bsParams[0x48];  /* 0x384 */
-	BxVFontPanelLinkList m_blendList; /* 0x3CC */
+	WpGuiBlendLinkList m_blendList; /* 0x3CC */
 	uint32_t m_bsPostList;     /* 0x3DC */
 	uint16_t m_bsMode;         /* 0x3E0 */
 	uint16_t m_bsTail[7];      /* 0x3E2 */
@@ -6409,39 +6491,29 @@ void wpGuiNodeReadProps(WpGuiNodeBase2 *node, WpGuiStreamReader *stream)
 		bxVFontPoolAlloc(static_cast<unsigned int>(propCount * 4), g_guiLibAllocator));
 	*reinterpret_cast<uint8_t ***>(nodeBytes + 0x250) = props;
 
-	WpGuiNodePropBucket **buckets = static_cast<WpGuiNodePropBucket **>(
+	WpGuiPropList **buckets = static_cast<WpGuiPropList **>(
 		bxVFontPoolAlloc(0x80u, g_guiLibAllocator));
-	*reinterpret_cast<WpGuiNodePropBucket ***>(nodeBytes + 0x254) = buckets;
+	*reinterpret_cast<WpGuiPropList ***>(nodeBytes + 0x254) = buckets;
 	memset(buckets, 0, 0x80u);
 
 	for (int i = 0; i < propCount; ++i) {
 		uint8_t *propData = stream->m_cur;
 		props[i] = propData;
 		uint32_t bucketIdx = *reinterpret_cast<const uint32_t *>(propData) & 0x1Fu;
-		WpGuiNodePropBucket *bucket = buckets[bucketIdx];
+		WpGuiPropList *bucket = buckets[bucketIdx];
 		if (bucket == NULL) {
 			void *bmem = wpGuiAllocGfxObj(0x14u);
-			if (bmem != NULL) {
-				bucket = static_cast<WpGuiNodePropBucket *>(bmem);
-				*reinterpret_cast<void **>(bucket) = NULL;
-				bucket->m_listVtable = NULL;
-				bucket->m_head = NULL;
-				bucket->m_tail = NULL;
-			}
+			bucket = (bmem != NULL) ? new (bmem) WpGuiPropList() : NULL;
 			buckets[bucketIdx] = bucket;
 		}
 		void *emem = wpGuiAllocGfxObj(0x10u);
-		WpGuiNodePropEntry *entry = NULL;
-		if (emem != NULL) {
-			entry = static_cast<WpGuiNodePropEntry *>(emem);
-			*reinterpret_cast<void **>(entry) = NULL;
-		}
+		WpGuiPropEntry *entry = (emem != NULL) ? new (emem) WpGuiPropEntry() : NULL;
 		entry->m_index = i;
-		entry->m_prev = reinterpret_cast<WpGuiNodePropEntry *>(&bucket->m_listVtable);
-		entry->m_next = static_cast<WpGuiNodePropEntry *>(bucket->m_tail);
-		if (bucket->m_tail != NULL)
-			static_cast<WpGuiNodePropEntry *>(bucket->m_tail)->m_prev = entry;
-		bucket->m_tail = entry;
+		entry->m_prev = reinterpret_cast<WpGuiPropEntry *>(&bucket->m_headBase);
+		entry->m_next = bucket->m_head;
+		if (bucket->m_head != NULL)
+			bucket->m_head->m_prev = entry;
+		bucket->m_head = entry;
 
 		int16_t payloadLen = *reinterpret_cast<const int16_t *>(propData + 6);
 		stream->m_cur += payloadLen + 8;
