@@ -415,7 +415,7 @@ void TelSmsLogicMediator::HandleDeleteList(const TelEventInfo &event)
 }
 
 /* 0x8125272E */
-void TelSmsLogicMediator::HandleResendResult(const TelEventInfo &event)
+__attribute__((noinline)) void TelSmsLogicMediator::HandleResendResult(const TelEventInfo &event)
 {
 	TelSmsMessageId emptyId;
 	if (event.GetEventArg() != 0)
@@ -444,7 +444,7 @@ void TelSmsLogicMediator::HandleUpdateStatus(const TelEventInfo &event)
 }
 
 /* 0x81252874 */
-void TelSmsLogicMediator::HandleSendResult(const TelEventInfo &event)
+__attribute__((noinline)) void TelSmsLogicMediator::HandleSendResult(const TelEventInfo &event)
 {
 	TelSmsMessageId emptyId;
 	if (event.GetEventArg() != 0)

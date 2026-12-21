@@ -16,6 +16,9 @@ extern "C" int scePowerRegisterCallback(int cbid);
 extern "C" int scePowerUnregisterCallback(int cbid);
 extern "C" int sceKernelPowerLock(int type);
 extern "C" int sceKernelPowerUnlock(int type);
+extern "C" int vshIdStorageReadLeaf(SceUInt16 leaf, void *buf);
+extern "C" int sceKernelGetSystemSwVersion(void *param);
+extern "C" void *_ZnwjPN3paf6memory13HeapAllocatorE(SceSize size, paf::memory::HeapAllocator *alloc);
 extern "C" int SceShell_83D16CA8(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
 extern "C" int SceShell_E3D3A162(int id, void (*cb)(int, const void *, SceSize, void *), void *userData);
 extern "C" int SceLsdb_EF880EFE(const paf::string *str, int flag);
@@ -429,6 +432,7 @@ TelGeneralLogicMediator::TelGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAd
 	  m_powerTickActive(false),
 	  m_debugLogStage(0),
 	  m_debugLogEnabled(false),
+	  m_networkReportCache(NULL),
 	  m_networkReportOffset(0)
 {
 }
@@ -436,6 +440,10 @@ TelGeneralLogicMediator::TelGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAd
 /* 0x81255950 */
 TelGeneralLogicMediator::~TelGeneralLogicMediator()
 {
+	if (m_networkReportCache != NULL) {
+		delete m_networkReportCache;
+		m_networkReportCache = NULL;
+	}
 }
 
 /* 0x81255AD6 */
@@ -2535,12 +2543,116 @@ void TelGeneralLogicMediator::RefreshNetworkAndBearerCache()
 	}
 }
 
+/* 0x8125A192 */
+TelephonyResult TelGeneralLogicMediator::LookupOperatorProfileVersion(int operatorId,
+								      paf::string *outVersion)
+{
+	TelephonyResult res;
+	TelephonyPlmn emptyPlmn;
+	TelOperatorProfileFactory factory(operatorId, emptyPlmn, 1);
+	paf::vector<TelOperatorProfile> profiles;
+	res = factory.LoadProfiles(&profiles);
+	if (res.GetCode() == 0 && !profiles.empty()) {
+		paf::string ver;
+		profiles[0].GetVersion(&ver);
+		if (!ver.empty())
+			*outVersion = ver;
+	}
+	return res;
+}
+
+/* 0x8125A2A8 */
+TelephonyResult TelGeneralLogicMediator::BuildDiagnosticReport(paf::string *outText)
+{
+	TelephonyResult res;
+	paf::string verStr = telFormatString("%s %s", "Mar 17 2017", "07:17:34");
+	LookupOperatorProfileVersion(1, &verStr);
+
+	unsigned char leaf115[0x200];
+	if (vshIdStorageReadLeaf(0x115u, leaf115) == 0 &&
+	    leaf115[15] >= '0' && leaf115[15] <= '9') {
+		LookupOperatorProfileVersion(static_cast<int>(leaf115[15] - '0'), &verStr);
+	}
+
+	struct {
+		SceSize size;
+		char versionString[28];
+		SceUInt32 versionNumber;
+		SceUInt32 reserved;
+	} swParam;
+	swParam.size = sizeof(swParam);
+	const char *swVer = "";
+	if (sceKernelGetSystemSwVersion(&swParam) == 0)
+		swVer = swParam.versionString;
+
+	paf::string swStr(swVer);
+	outText->append(telFormatString("SystemSoftwareVersion: vsh%s_[%s]\n",
+					swStr.c_str(), verStr.c_str()));
+
+	paf::string netReport;
+	res = m_bbmcAdapter->GetNetworkStatusReport(&netReport);
+	outText->append(netReport);
+
+	paf::string devReport;
+	res = m_bbmcAdapter->GetDeviceInfoReport(&devReport);
+	outText->append(devReport);
+
+	unsigned char leaf113[0x200];
+	if (vshIdStorageReadLeaf(0x113u, leaf113) == 0) {
+		int targetOp = 0;
+		int antennaType = 0;
+		sce_paf_memcpy(&targetOp, &leaf113[0x88], sizeof(targetOp));
+		sce_paf_memcpy(&antennaType, &leaf113[0x34], sizeof(antennaType));
+		outText->append(telFormatString("Target Operator:%d\n", targetOp));
+		outText->append(telFormatString("Antenna Disp Type:%d\n", antennaType));
+	}
+
+	unsigned char prodLeaf[0x200];
+	if (vshIdStorageReadLeaf(0x115u, prodLeaf) != 0) {
+		outText->append(telFormatString("Product:unknown\n"));
+		outText->append(telFormatString("Product target operator:unknown\n"));
+	} else {
+		bool valid = false;
+		for (int i = 0; i < 0x200; ++i) {
+			if (prodLeaf[i] != 0xFFu) {
+				valid = true;
+				break;
+			}
+		}
+		if (valid) {
+			char prodName[13];
+			sce_paf_memset(prodName, 0, sizeof(prodName));
+			sce_paf_strncpy(prodName, reinterpret_cast<const char *>(prodLeaf), 12);
+			outText->append(telFormatString("Product:%s\n", prodName));
+		} else {
+			outText->append(telFormatString("Product:(invalid)\n"));
+		}
+		outText->append(telFormatString("Product target operator:%x\n", prodLeaf[15]));
+	}
+	return res;
+}
+
+/* 0x8125A9B4 */
 TelephonyResult TelGeneralLogicMediator::ReadNetworkReportLine(paf::string *outLine)
 {
-	if (outLine == NULL)
-		return TelephonyResult(static_cast<int>(0x80102802u));
-	*outLine = "";
-	return TelephonyResult(TEL_OK);
+	TelephonyResult res;
+	if (m_networkReportCache == NULL) {
+		void *mem = _ZnwjPN3paf6memory13HeapAllocatorE(sizeof(paf::string), telGetAllocator());
+		m_networkReportCache = (mem != NULL) ? new (mem) paf::string() : NULL;
+		if (m_networkReportCache == NULL)
+			return TelephonyResult(static_cast<int>(0x80102801u));
+		BuildDiagnosticReport(m_networkReportCache);
+		m_networkReportOffset = 0;
+	}
+	*outLine = m_networkReportCache->substr(m_networkReportOffset, 256);
+	m_networkReportOffset += outLine->size();
+	if (outLine->empty()) {
+		if (m_networkReportCache != NULL) {
+			delete m_networkReportCache;
+			m_networkReportCache = NULL;
+		}
+	}
+	return res;
 }
 
 /* 0x81255D24 */
@@ -2555,14 +2667,14 @@ int TelGeneralLogicMediator::ExecuteTurnOnInternal(int mode)
 	return res.GetCode();
 }
 
+/* 0x8125D680 */
 int TelGeneralLogicMediator::PowerCallback(int notifyId, int notifyCount, int powerInfo, void *common)
 {
 	(void)notifyId;
 	(void)notifyCount;
-	(void)powerInfo;
-	TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(common);
-	if (self != NULL && (powerInfo & 0x10000) != 0) {
-		TelEventInfo ev(TEL_EV_INTERNAL_RESUME, -1, 2);
+	if ((powerInfo & 0x40000) != 0 && common != NULL) {
+		TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(common);
+		TelEventInfo ev(813, -1, -1);
 		self->PostMessage(ev);
 	}
 	return 0;

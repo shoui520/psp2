@@ -779,6 +779,7 @@ public:
 	inline __attribute__((always_inline)) void EnterFatalState()
 	{
 		EnterStateCode(TEL_SM_STATE_FATAL);
+		TurnOffBbmcFatal(true);
 		NotifyConditionError();
 	}
 	inline __attribute__((always_inline)) void EnterErrorState()
@@ -952,13 +953,14 @@ public:
 	void ActionUnblockSimLock();
 	void ActionGetSimLockDeactivateRemain();
 	void ActionGetSimLockUnblockRemain();
-	inline void ActionCheckImsiForOperatorCode() { ActionDeactivateSimLock(); }
+	void ActionCheckImsiForOperatorCode();
 
 	/* Fallback handler for API calls rejected in the current SMC state */
 	void HandleUnexpectedTransition();
 
 	/* Direct helper used by TelGeneralLogicMediator */
 	TelephonyResult SetBbmcTurnOff(bool forceStop);
+	TelephonyResult TurnOffBbmcFatal(bool forceStop);
 	void NotifyCachedErrorIfPresent();
 
 	const TelephonyPlmn &GetCachedImsiPlmn() const { return m_imsiPlmn; }
@@ -980,6 +982,7 @@ private:
 	}
 	TelephonyResult ApplyNetworkSelection();
 	TelephonyResult RegisterNetworkAutoAndSave();
+	TelephonyResult ApplyOperatorDefaultApn(TelephonyOperator *apnCredentials);
 	TelephonyResult SaveApnToRegistry(const TelephonyOperator &apnCredentials,
 					  int billingPlan, bool writeBillingPlan);
 	TelephonyResult HandlePlmnModeBitChange(const int *modeBit);
@@ -1487,7 +1490,7 @@ private:
 	bool m_powerTickActive;
 	int m_debugLogStage;
 	bool m_debugLogEnabled;
-	paf::string m_networkReportCache;
+	paf::string *m_networkReportCache;
 	SceSize m_networkReportOffset;
 };
 

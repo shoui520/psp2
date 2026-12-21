@@ -352,7 +352,7 @@ void wmsTsDecodeRelativeValidity(SceUInt8 rel, WmsTimestamp *outTs)
 }
 
 namespace {
-static int encodeValidity(const WmsValidity *validity, SceUInt8 *outBytes)
+static __attribute__((noinline)) int encodeValidity(const WmsValidity *validity, SceUInt8 *outBytes)
 {
 	switch (validity->format) {
 	case WMS_VALIDITY_RELATIVE:
@@ -365,7 +365,7 @@ static int encodeValidity(const WmsValidity *validity, SceUInt8 *outBytes)
 	}
 }
 
-static int decodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
+static __attribute__((noinline)) int decodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
 {
 	if (bytes == NULL || outValidity == NULL) {
 		return 0;
@@ -385,7 +385,7 @@ static int decodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
 }
 
 /* Encode single UDH text formatting IE (0x813EE47E) */
-static int encodeUdhTextFormat(SceUInt8 *outBytes)
+static __attribute__((noinline)) int encodeUdhTextFormat(SceUInt8 *outBytes)
 {
 	const WmsUdhTextFormatting &tf = s_currentUdh->u.textFormat;
 	outBytes[0] = WMS_UDH_TEXT_FORMATTING;
@@ -417,7 +417,7 @@ static int encodeUdhTextFormat(SceUInt8 *outBytes)
 }
 
 /* Encode single UDH variable picture IE (0x813EE4EA) */
-static int encodeUdhVarPic(SceUInt8 *outBytes)
+static __attribute__((noinline)) int encodeUdhVarPic(SceUInt8 *outBytes)
 {
 	const WmsUdhVarPicture &vp = s_currentUdh->u.varPic;
 	int byteCount = (vp.height * vp.width) >> 3;
@@ -433,7 +433,7 @@ static int encodeUdhVarPic(SceUInt8 *outBytes)
 }
 
 /* Encode single UDH extended object IE (0x813EE57E) */
-static int encodeUdhExtObject(SceUInt8 *outBytes)
+static __attribute__((noinline)) int encodeUdhExtObject(SceUInt8 *outBytes)
 {
 	const WmsUdhExtObject &eo = s_currentUdh->u.extObject;
 	SceUInt8 totalLen = eo.dataLength;
@@ -500,7 +500,7 @@ int wmsTsCalcUdhHeaderSize(const WmsUdhHeader *hdr)
 }
 
 namespace {
-static int calcGwUserDataSize(const WmsDcs *dcs, const WmsGwUserData *ud)
+static __attribute__((noinline)) int calcGwUserDataSize(const WmsDcs *dcs, const WmsGwUserData *ud)
 {
 	if (dcs == NULL || ud == NULL) {
 		return 0;

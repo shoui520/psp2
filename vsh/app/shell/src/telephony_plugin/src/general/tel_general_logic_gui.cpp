@@ -91,7 +91,7 @@ void TelGeneralLogicGui::PostComUpdateNotification()
 }
 
 /* 0x8124F1A0 */
-void TelGeneralLogicGui::HandleMmRejectCause(const TelEventInfo &event)
+__attribute__((noinline)) void TelGeneralLogicGui::HandleMmRejectCause(const TelEventInfo &event)
 {
 	int cause = getEventParam(event);
 	if (cause > 3) {

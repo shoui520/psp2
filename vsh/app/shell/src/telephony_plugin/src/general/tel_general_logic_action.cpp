@@ -724,8 +724,13 @@ void TelGeneralLogicAction::NotifyConditionError()
 /* 0x81263540 */
 void TelGeneralLogicAction::CheckAndNotifyComFirmwareUpdate()
 {
+	TelephonyResult res;
+	res = telLoadSupportedOperatorPlmns(&m_supportedPlmns.GetItems());
+	(void)res.GetCode();
 	if (!m_comFwChecked) {
+		paf::thread::RMutex::main_thread_mutex.Lock();
 		paf::Plugin *plugin = paf::Plugin::Find("livearea_plugin");
+		paf::thread::RMutex::main_thread_mutex.Unlock();
 		if (plugin != NULL) {
 			TelEventInfo ev(TEL_EV_INTERNAL_LIVESPACE_READY, -1, -1);
 			NotifyMediatorEvent(ev);
@@ -791,6 +796,23 @@ void TelGeneralLogicAction::HandleBbmcForwardEvent()
 
 	TelEventInfo doneEv(829, -1, -1);
 	NotifyMediatorEvent(doneEv);
+}
+
+/* 0x812623DC */
+TelephonyResult TelGeneralLogicAction::ApplyOperatorDefaultApn(TelephonyOperator *apnCredentials)
+{
+	TelephonyResult res;
+	TelApnInfoList apnList;
+	TelApnInfoListUtil listUtil;
+	res = listUtil.LoadForPlmn(m_imsiPlmn, &apnList);
+	if (res.GetCode() == 0 && !apnList.GetEntries().empty() &&
+	    apnList.GetEntries()[0].IsAutoSelectable()) {
+		const TelOperatorApnInfo &entry = apnList.GetEntries()[0];
+		entry.GetApnCredentials(apnCredentials);
+		TelOperatorApnInfo opApn(*apnCredentials);
+		res = SaveApnToRegistry(opApn, 0, true);
+	}
+	return res;
 }
 
 /* 0x8126268E */
@@ -867,6 +889,7 @@ void TelGeneralLogicAction::HandleBbmcSetupReady()
 		TelephonyOperator emptyCreds;
 		emptyApn.GetApnCredentials(&emptyCreds);
 		SaveApnToRegistry(emptyCreds, 0, false);
+		ApplyOperatorDefaultApn(&apnCredentials);
 		m_bbmcAdapter->SetApnCredentials(apnCredentials);
 		writeIntAttr(0x2000A, 0);
 		ApplyDataRoamingControl(false);
@@ -882,6 +905,7 @@ void TelGeneralLogicAction::HandleBbmcSetupReady()
 		if (res.GetCode() == 0 && savedFlag == 1) {
 			m_bbmcAdapter->SetApnCredentials(apnCredentials);
 		} else {
+			ApplyOperatorDefaultApn(&apnCredentials);
 			m_bbmcAdapter->SetApnCredentials(apnCredentials);
 		}
 		int roamDef = 0;
@@ -1829,12 +1853,22 @@ void TelGeneralLogicAction::ActionGetNetworkScanInfo()
 	SetApiResult(TEL_API_GET_NETWORK_SCAN_INFO, res);
 }
 
+/* 0x8126824E */
+TelephonyResult TelGeneralLogicAction::RegisterNetworkAutoAndSave()
+{
+	TelephonyResult res = m_bbmcAdapter->RegisterNetworkAuto();
+	if (res.GetCode() == 0) {
+		TelAttributeValue attr(0x2000A);
+		attr.SetInt(1);
+		res = TelAttributeManager::GetInstance()->SetAttribute(attr);
+	}
+	return res;
+}
+
 /* 0x81268350 */
 void TelGeneralLogicAction::ActionSetNetRegisterAuto()
 {
-	TelephonyResult res = m_bbmcAdapter->RegisterNetworkAuto();
-	if (res.GetCode() == 0)
-		res = writeIntAttr(0x2000A, 1);
+	TelephonyResult res = RegisterNetworkAutoAndSave();
 	if (res.GetCode() != 0) {
 		TelEventInfo ev(1068, -1, -1);
 		ev.SetEventArg(res.GetCode());
@@ -1900,10 +1934,14 @@ void TelGeneralLogicAction::ActionGetNetRegistrationInfo()
 	SetApiResult(TEL_API_GET_NET_REGISTRATION_INFO, res);
 }
 
-/* 0x81268948 */
+/* 0x81268A44 */
 void TelGeneralLogicAction::ActionSetDataRoamingPermission()
 {
-	SetApiResult(TEL_API_SET_DATA_ROAMING_PERMISSION, TelephonyResult());
+	TelephonyResult res;
+	bool isAllowed = false;
+	m_netCtl->IsApnEditAllowed(&isAllowed);
+	openSimModel = isAllowed ? 1 : 0;
+	SetApiResult(TEL_API_SET_DATA_ROAMING_PERMISSION, res);
 }
 
 /* 0x81268984 */
@@ -1922,15 +1960,32 @@ void TelGeneralLogicAction::ActionIsOpenSimModel()
 	SetApiResult(TEL_API_IS_OPEN_SIM_MODEL, res);
 }
 
-/* 0x81268CB0 */
+/* 0x81268B40 */
 void TelGeneralLogicAction::ActionDeactivateSimLock()
+{
+	TelephonyResult res;
+	TelCarrierLockKey key;
+	key = deactivateSimLockKey;
+	SetApiResult(TEL_API_DEACTIVATE_SIM_LOCK, res);
+}
+
+/* 0x81268CB0 */
+void TelGeneralLogicAction::ActionCheckImsiForOperatorCode()
 {
 	paf::vector<TelOperatorProfile> profiles;
 	TelOperatorProfileFactory factory(checkOperatorCode, m_imsiPlmn, 0);
 	TelephonyResult res = factory.LoadProfiles(&profiles);
 	if (res.GetCode() == 0 && !profiles.empty())
 		checkOperatorMatched = true;
-	SetApiResult(TEL_API_DEACTIVATE_SIM_LOCK, res);
+	SetApiResult(TEL_API_CHECK_IMSI_FOR_OPERATOR_CODE, res);
+}
+
+/* 0x81268D9E */
+TelephonyResult TelGeneralLogicAction::TurnOffBbmcFatal(bool forceStop)
+{
+	TelephonyResult res;
+	m_bbmcAdapter->TurnOff(forceStop);
+	return res;
 }
 
 /* Helper definitions used by SMC inline handlers and RestoreApnInfo */
