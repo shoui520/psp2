@@ -591,6 +591,7 @@ int npSnsFbServerEnqueueJob(IPMI::Session *session, SceUInt32 ctxId,
 		return NP_SNS_FB_ERROR_OUT_OF_MEMORY;
 	}
 	s_clientList->AddContext(reinterpret_cast<int>(session), session->getProcessId());
+	s_clientList->CancelOtherApps(session->getProcessId());
 	return ret;
 }
 

@@ -847,7 +847,7 @@ void Session::HandleResponsePacket(void **pktRef)
 	}
 }
 
-void Session::HandleAckPacket(void **pktRef)
+__attribute__((noinline)) void Session::HandleAckPacket(void **pktRef)
 {
 	SceUInt8 tranId[32];
 	if (PacketGetTranId(*pktRef, tranId) < 0) {

@@ -295,7 +295,7 @@ int IpcProcessContext::ReceiveNotificationPacket(void *const *pktPtr) {
 	return (ret < 0) ? ret : 0;
 }
 
-void IpcProcessContext::FindIpcUserContext(void **out, const void *onlineId) {
+__attribute__((noinline)) void IpcProcessContext::FindIpcUserContext(void **out, const void *onlineId) {
 	ListNode *cur = (m_userList.sentinel != 0) ? m_userList.sentinel->next : 0;
 	while (cur != m_userList.sentinel) {
 		IpcUserContext *uctx = static_cast<IpcUserContext *>(cur->value);

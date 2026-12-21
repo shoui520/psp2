@@ -20,7 +20,7 @@ struct PushNotificationEntry {
 	const char *key;
 	const void *data;
 	PushNotificationEntry() : hasData(0), key(NULL), data(NULL) {}
-	~PushNotificationEntry() {
+	__attribute__((noinline)) ~PushNotificationEntry() {
 		if (hasData != 0)
 			SceNpCommonPs4_93C97239((void *)hasData);
 	}

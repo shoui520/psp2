@@ -27,7 +27,7 @@ MusicCoreParserBase *musicCoreCreateAtracParser(void *factory, const char *path,
  * ========================================================================= */
 
 /* 0x811EE30C */
-MusicCoreAt9Parser::MusicCoreAt9Parser(const char *path, int mode)
+__attribute__((noinline)) MusicCoreAt9Parser::MusicCoreAt9Parser(const char *path, int mode)
 	: MusicCoreParserBase(path, 0x20415439u),
 	  m_mode(mode),
 	  m_reader(NULL)

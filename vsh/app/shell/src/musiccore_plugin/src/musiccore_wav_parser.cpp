@@ -21,7 +21,7 @@ MusicCoreParserBase *musicCoreCreateWavParser(void *factory, const char *path)
  * ========================================================================= */
 
 /* 0x811EDBD4 */
-MusicCoreWavParser::MusicCoreWavParser(const char *path)
+__attribute__((noinline)) MusicCoreWavParser::MusicCoreWavParser(const char *path)
 	: MusicCoreParserBase(path, 0x20574156u),
 	  m_reader(NULL)
 {

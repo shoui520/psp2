@@ -299,26 +299,53 @@ int ServiceSession::Init(ServiceServer *server, const IPMI::Session::Config *ses
 	void *blMem = SceNpCommonPs4_0C922423(sizeof(BlockingServer), GetAllocator());
 	m_blockingServer = (blMem != NULL) ? new (blMem) BlockingServer() : NULL;
 	if (m_blockingServer == NULL) {
-		return SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
+		ret = SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
+	} else {
+		ret = m_blockingServer->Init(server, this, blockingConfig);
 	}
-	ret = m_blockingServer->Init(server, this, blockingConfig);
+	if (ret >= 0) {
+		void *eqMem = SceNpCommonPs4_0C922423(sizeof(EventQueueServer), GetAllocator());
+		m_eventQueueServer = (eqMem != NULL) ? new (eqMem) EventQueueServer() : NULL;
+		if (m_eventQueueServer == NULL) {
+			ret = SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
+		} else {
+			ret = m_eventQueueServer->Init(server);
+		}
+	}
+	if (ret >= 0) {
+		void *efMem = SceNpCommonPs4_0C922423(sizeof(EventFlagServer), GetAllocator());
+		m_eventFlagServer = (efMem != NULL) ? new (efMem) EventFlagServer() : NULL;
+		if (m_eventFlagServer == NULL) {
+			ret = SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
+		} else {
+			ret = m_eventFlagServer->Init(server);
+		}
+	}
 	if (ret < 0) {
+		for (SceUInt32 i = 0; i < NP_IPC2_MAX_SERVICES; i++) {
+			if (m_bindings[i] != NULL) {
+				delete m_bindings[i];
+				m_bindings[i] = NULL;
+			}
+		}
+		if (m_blockingServer != NULL) {
+			delete m_blockingServer;
+			m_blockingServer = NULL;
+		}
+		if (m_eventQueueServer != NULL) {
+			delete m_eventQueueServer;
+			m_eventQueueServer = NULL;
+		}
+		if (m_eventFlagServer != NULL) {
+			delete m_eventFlagServer;
+			m_eventFlagServer = NULL;
+		}
+		if (IpmiSession::IsInit()) {
+			IpmiSession::Finalize();
+		}
+		m_serviceServer = NULL;
 		return ret;
 	}
-
-	void *eqMem = SceNpCommonPs4_0C922423(sizeof(EventQueueServer), GetAllocator());
-	m_eventQueueServer = (eqMem != NULL) ? new (eqMem) EventQueueServer() : NULL;
-	if (m_eventQueueServer == NULL) {
-		return SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
-	}
-	m_eventQueueServer->Init(server);
-
-	void *efMem = SceNpCommonPs4_0C922423(sizeof(EventFlagServer), GetAllocator());
-	m_eventFlagServer = (efMem != NULL) ? new (efMem) EventFlagServer() : NULL;
-	if (m_eventFlagServer == NULL) {
-		return SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
-	}
-	m_eventFlagServer->Init(server);
 
 	m_serviceServer = server;
 	return 0;

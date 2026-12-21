@@ -1693,7 +1693,7 @@ void TelGeneralLogicAction::HandleMediatorInternalSetDataRoamingPermission()
 	SetApiResult(53, res);
 }
 
-void TelGeneralLogicAction::ActionInitialTurnOn() { EnterStateCode(TEL_SM_STATE_BOOTING); }
+void TelGeneralLogicAction::ActionInitialTurnOn() { ApplyNetworkSelection(); }
 void TelGeneralLogicAction::ActionTurnOn() { EnterStateCode(TEL_SM_STATE_BOOTING); }
 
 /* 0x81266EB6 */

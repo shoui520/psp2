@@ -391,11 +391,13 @@ public:
 private:
 	NpImpsCacheFriendStoreImpl *m_friendStore;
 	NpImpsCacheRefVector<NpImpsCacheRosterData> m_items;
+	NpImpsCacheNpIdSet m_removeIds;
+	bool m_cancelled;
 };
 
 /* 0x813047DC */
 FriendAddOrUpdateEvent::FriendAddOrUpdateEvent(NpImpsCacheFriendStoreImpl *friendStore)
-	: m_friendStore(friendStore)
+	: m_friendStore(friendStore), m_cancelled(false)
 {
 }
 
@@ -407,7 +409,12 @@ inline __attribute__((always_inline)) int FriendAddOrUpdateEvent::AddItem(NpImps
 /* 0x81304B10 */
 int FriendAddOrUpdateEvent::Execute()
 {
-	return m_friendStore->AddOrUpdateList(&m_items);
+	if (m_cancelled)
+		return 0;
+	int ret = m_friendStore->RemoveList(&m_removeIds);
+	if (ret >= 0)
+		return m_friendStore->AddOrUpdateList(&m_items);
+	return ret;
 }
 
 /* --------------------------------------------------------------------------
