@@ -441,7 +441,7 @@ static int snsFbLookupLiveAreaString(uint32_t msgId, paf::wstring *outStr)
 	return 0;
 }
 
-static void snsFbNotifyLoginFailed()
+static __attribute__((noinline)) void snsFbNotifyLoginFailed()
 {
 	paf::Plugin *impose = paf::Plugin::Find("impose_plugin");
 	if (impose == NULL)
@@ -484,7 +484,7 @@ static int snsFbCalcTrophyBatchCaptionLen(const SnsFbTrophyBatchItem *items, int
 	return (totalLen > 1000) ? 1000 : totalLen;
 }
 
-static int snsFbCalcTrophyBatchBufSize(const char *titleName, const char *iconUrl,
+static __attribute__((noinline)) int snsFbCalcTrophyBatchBufSize(const char *titleName, const char *iconUrl,
 				       const SnsFbTrophyBatchItem *items, int itemCount)
 {
 	if (titleName == NULL || iconUrl == NULL || items == NULL)
@@ -492,6 +492,21 @@ static int snsFbCalcTrophyBatchBufSize(const char *titleName, const char *iconUr
 	int titleLen = static_cast<int>(sceClibStrnlen(titleName, 0x80u));
 	int iconLen = static_cast<int>(sceClibStrnlen(iconUrl, 0x400u));
 	return titleLen + 2 * iconLen + snsFbCalcTrophyBatchCaptionLen(items, itemCount) + 448;
+}
+
+static __attribute__((noinline)) paf::wstring snsFbFormatCountWstring(unsigned int count)
+{
+	char buf[8];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	paf::wstring out(L"");
+	if (count <= 10u) {
+		sceClibSnprintf(buf, sizeof(buf), "%d", count);
+		paf::string utf8(buf);
+		paf::wstring wide;
+		paf::common::Utf8ToUtf16(utf8, &wide, 0);
+		out = wide;
+	}
+	return out;
 }
 
 static int snsFbFormatTrophyBatchDetails(const SnsFbTrophyBatchItem *items, int itemCount,
@@ -516,11 +531,7 @@ static int snsFbFormatTrophyBatchDetails(const SnsFbTrophyBatchItem *items, int 
 		int ret = snsFbLookupLiveAreaString(0xD89D9FDFu, &hiddenFmt);
 		if (ret < 0)
 			return ret;
-		char countBuf[16];
-		sceClibSnprintf(countBuf, sizeof(countBuf), "%d", hiddenCount);
-		paf::string countStr(countBuf);
-		paf::wstring countW;
-		paf::common::Utf8ToUtf16(countStr, &countW, 0);
+		paf::wstring countW = snsFbFormatCountWstring(static_cast<unsigned int>(hiddenCount));
 		paf::wstring formatted;
 		*outHasHidden = 1;
 		formatted = shellFormatText(hiddenFmt.c_str(), countW.c_str(),

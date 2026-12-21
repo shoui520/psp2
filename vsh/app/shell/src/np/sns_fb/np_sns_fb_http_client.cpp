@@ -54,7 +54,8 @@ struct SnsFbHttpClientConfig {
 struct SnsFbSessionData {
 	char sessionKey[151];		/* +0x000 */
 	char sessionSecret[33];		/* +0x097 */
-	char uid[277];			/* +0x0B8 */
+	char uid[21];			/* +0x0B8 */
+	char accessToken[256];		/* +0x0CD */
 };					/* sizeof == 0x1CD */
 
 struct SnsFbRestErrorOut {
@@ -784,13 +785,150 @@ public:
 	}
 };
 
-/* Base JSON handler matching vtable 0x815417D4 */
+static const char *const kSnsFbXmlLoginTags[15] = {
+	NULL,
+	"auth_login_response",
+	"auth_expireSession_response",
+	"users_getLoggedInUser_response",
+	"secret",
+	"session_key",
+	"uid",
+	"error_response",
+	"error_code",
+	"error_msg",
+	"request_args",
+	"arg",
+	"key",
+	"value",
+	"access_token"
+};
+
+/* XML login/verify response handler (vtable 0x815417D4, 12 slots) */
 class SnsFbJsonHandlerBase {
 public:
-	int lastError;			/* +0x04 */
-	int parseState;			/* +0x08 */
-	SnsFbJsonHandlerBase() : lastError(0), parseState(0) {}
+	int tagId;			/* +0x04 */
+	int bufLen;			/* +0x08 */
+	char buf[256];			/* +0x0C */
+
+	__attribute__((noinline)) SnsFbJsonHandlerBase() : tagId(0), bufLen(0) {}
 	virtual ~SnsFbJsonHandlerBase() {}
+
+	virtual int onStartDocument(void *userData)
+	{
+		return (userData != NULL) ? 0 : -1;
+	}
+
+	virtual int onStartElement(void *, const char *name, SceSize len)
+	{
+		bufLen = 0;
+		int id = 1;
+		while (id < 15) {
+			if (sceClibStrncmp(name, kSnsFbXmlLoginTags[id], len) == 0) {
+				break;
+			}
+			id++;
+		}
+		if (id >= 15) {
+			id = 0;
+		}
+		tagId = id;
+		return 0;
+	}
+
+	virtual int onCharacters(void *, const void *src, SceSize len)
+	{
+		int ret = 0;
+		switch (tagId) {
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+			if (bufLen + static_cast<int>(len) >= 256) {
+				ret = -1;
+			} else {
+				sceClibMemcpy_safe(buf + bufLen, src, len);
+				bufLen += static_cast<int>(len);
+				buf[bufLen] = '\0';
+			}
+			break;
+		default:
+			break;
+		}
+		return ret;
+	}
+
+	virtual int onEndElement(void *userData, const char *name, SceSize len)
+	{
+		if (userData == NULL) {
+			return -1;
+		}
+		SnsFbJsonVerifyOut *out = static_cast<SnsFbJsonVerifyOut *>(userData);
+		if (out->session == NULL) {
+			return -1;
+		}
+		int id = 1;
+		while (id < 15) {
+			if (sceClibStrncmp(name, kSnsFbXmlLoginTags[id], len) == 0) {
+				break;
+			}
+			id++;
+		}
+		if (id >= 15) {
+			id = 0;
+		}
+		tagId = id;
+		switch (id) {
+		case 2:
+			if (SceNpCommon_CC8E6AC6(buf) == 0) {
+				out->errorCode = 1;
+			}
+			break;
+		case 3:
+			if (bufLen <= 20) {
+				sceClibMemcpy_safe(out->uid, buf, static_cast<SceSize>(bufLen));
+				out->uid[bufLen] = '\0';
+			}
+			break;
+		case 4:
+			if (bufLen <= 32) {
+				sceClibMemcpy_safe(out->session->sessionSecret, buf, static_cast<SceSize>(bufLen));
+				out->session->sessionSecret[bufLen] = '\0';
+			}
+			break;
+		case 5:
+			if (bufLen <= 150) {
+				sceClibMemcpy_safe(out->session->sessionKey, buf, static_cast<SceSize>(bufLen));
+				out->session->sessionKey[bufLen] = '\0';
+			}
+			break;
+		case 6:
+			if (bufLen <= 20) {
+				sceClibMemcpy_safe(out->session->uid, buf, static_cast<SceSize>(bufLen));
+				out->session->uid[bufLen] = '\0';
+			}
+			break;
+		case 8:
+			out->errorCode = SceNpCommon_CC8E6AC6(buf);
+			break;
+		case 14:
+			out->session->accessToken[0] = '\0';
+			break;
+		default:
+			break;
+		}
+		bufLen = 0;
+		return 0;
+	}
+
+	virtual int onEndDocument() { return 0; }
+	virtual int onComment() { return 0; }
+	virtual int onEntity() { return 0; }
+	virtual int onProcessingInstruction() { return 0; }
+	virtual void onSkippedEntity() {}
+	virtual int onCdata() { return 0; }
 };
 
 static inline __attribute__((always_inline)) int runXmlResponseParser(int reqId, void *userData, SnsFbSaxHandlerBase *handler)

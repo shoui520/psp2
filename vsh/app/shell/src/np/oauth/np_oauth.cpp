@@ -611,29 +611,50 @@ extern int npAccountGetTicket(int handle, void *outTicket, unsigned int *outSize
 extern int npManagerGetCachedCredentials(void *outUser, void *outPass, SceUInt64 *outFlags);
 extern int npAccountIsSignedIn(void);
 
-static int npOAuthMapHttpError(int statusCode, int hasErrorCode, int errorCode)
+extern void npAccountClearSessionWithResult(int result);
+
+static const int kOAuthClearSessionErrors[10] = {
+	static_cast<int>(0x8055a814u),
+	static_cast<int>(0x82e00014u),
+	static_cast<int>(0x82e0001cu),
+	static_cast<int>(0x82e0001du),
+	static_cast<int>(0x82e0001bu),
+	static_cast<int>(0x82e01050u),
+	static_cast<int>(0x82e00064u),
+	static_cast<int>(0x82e00067u),
+	static_cast<int>(0x82e01042u),
+	static_cast<int>(0x82e1019au)
+};
+
+static __attribute__((noinline)) void npOAuthCheckClearSession(int err)
 {
-	if (statusCode == 410 || statusCode == 503) {
-		return static_cast<int>(0x82E10000U | static_cast<unsigned int>(statusCode));
+	for (unsigned int i = 0; i < 10u; ++i) {
+		if (err == kOAuthClearSessionErrors[i]) {
+			npAccountClearSessionWithResult(err);
+		}
 	}
-	if (hasErrorCode != 0) {
+}
+
+static __attribute__((noinline)) int npOAuthMapHttpError(int statusCode, int hasErrorCode, int errorCode)
+{
+	int err = static_cast<int>(0x82FFFFFFU);
+	if (statusCode == 410 || statusCode == 503) {
+		if (statusCode >= 100 && statusCode <= 599) {
+			err = static_cast<int>(0x82E10000U | static_cast<unsigned int>(statusCode));
+		}
+	} else if (hasErrorCode != 0) {
 		if (errorCode == -1) {
 			if (statusCode >= 100 && statusCode <= 599) {
-				return static_cast<int>(0x82E10000U |
-							static_cast<unsigned int>(statusCode));
+				err = static_cast<int>(0x82E10000U | static_cast<unsigned int>(statusCode));
 			}
-			return static_cast<int>(0x82FFFFFFU);
+		} else if (errorCode >= 0 && errorCode < 0x10000) {
+			err = static_cast<int>(0x82E00000U | static_cast<unsigned int>(errorCode));
 		}
-		if (errorCode >= 0 && errorCode < 0x10000) {
-			return static_cast<int>(0x82E00000U |
-						static_cast<unsigned int>(errorCode));
-		}
-		return static_cast<int>(0x82FFFFFFU);
+	} else if (statusCode >= 100 && statusCode <= 599) {
+		err = static_cast<int>(0x82E10000U | static_cast<unsigned int>(statusCode));
 	}
-	if (statusCode >= 100 && statusCode <= 599) {
-		return static_cast<int>(0x82E10000U | static_cast<unsigned int>(statusCode));
-	}
-	return static_cast<int>(0x82FFFFFFU);
+	npOAuthCheckClearSession(err);
+	return err;
 }
 
 static __attribute__((noinline)) int npOAuthErrorJsonCallback(void *parser, int type, int depth, int arrayIdx,
