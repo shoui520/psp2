@@ -167,9 +167,8 @@ void npTrophyHeapFreeObj(void *ptr)
 }
 #endif
 
-void *TrophyHeapObject::operator new(size_t size)
+void *TrophyHeapObject::operator new(size_t size, TrophyHeapAllocator *allocator)
 {
-	TrophyHeapAllocator *allocator = static_cast<TrophyHeapAllocator *>(npTrophyHeapGetContext());
 	TrophyAllocHeader *header = static_cast<TrophyAllocHeader *>(
 		allocator->alloc(size + sizeof(TrophyAllocHeader), allocator->userCtx));
 	if (header == NULL)

@@ -768,7 +768,7 @@ public:
 	int Close();
 
 private:
-	uint8_t m_isOpen;
+	bool m_isOpen;
 	IniFileProcessor m_processor;
 };
 

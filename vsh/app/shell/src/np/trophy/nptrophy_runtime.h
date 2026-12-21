@@ -85,7 +85,11 @@ struct TrophyHeapAllocator {
 class TrophyHeapObject {
 public:
 	virtual ~TrophyHeapObject() {}
-	static void *operator new(size_t size);
+	static void *operator new(size_t size, TrophyHeapAllocator *allocator);
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return operator new(size, static_cast<TrophyHeapAllocator *>(npTrophyHeapGetContext()));
+	}
 	static void *operator new(size_t size, void *mem) { (void)size; return mem; }
 	static void operator delete(void *ptr);
 };

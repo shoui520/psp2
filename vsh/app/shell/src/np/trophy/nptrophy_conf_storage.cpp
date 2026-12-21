@@ -7,7 +7,7 @@
 #include "nptrophy_net.h"
 
 TrophyParamIniFile::TrophyParamIniFile()
-	: m_isOpen(0)
+	: m_isOpen(false)
 {
 }
 
@@ -17,7 +17,7 @@ TrophyParamIniFile::~TrophyParamIniFile()
 
 bool TrophyParamIniFile::IsOpen() const
 {
-	return m_isOpen != 0;
+	return m_isOpen;
 }
 
 int TrophyParamIniFile::Close()
@@ -759,17 +759,17 @@ void TrophyExtractedAssetReport::RecordAsset(const TrophyAssetDesc *desc)
 	switch (desc->kind) {
 	case TROPHY_ASSET_SFM:
 		if (desc->langOrTrophyId == -1 ||
-		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId < 20))
+		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId <= 19))
 			sfmLang = desc->langOrTrophyId;
 		break;
 	case TROPHY_ASSET_TITLE_ICON:
 		if (desc->langOrTrophyId == -1 ||
-		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId < 20))
+		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId <= 19))
 			titleIconLang = desc->langOrTrophyId;
 		break;
 	case TROPHY_ASSET_GROUP_ICON:
 		if (desc->langOrTrophyId == -1 ||
-		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId < 20))
+		    (desc->langOrTrophyId >= 0 && desc->langOrTrophyId <= 19))
 			groupIconLangs[desc->groupId] = desc->langOrTrophyId;
 		break;
 	default:
@@ -1110,12 +1110,12 @@ int TrophyConfStorage::InstallFromSource(TrophyHandle *handle, TrophyConfSource 
 int TrophyConfStorage::FlushParams()
 {
 	if (m_ur0ParamIni.IsOpen()) {
-		int ret = m_ur0ParamIni.Flush();
+		int ret = m_ur0ParamIni.Close();
 		if (ret < 0)
 			return ret;
 	}
 	if (m_ux0ParamIni.IsOpen()) {
-		int ret = m_ux0ParamIni.Flush();
+		int ret = m_ux0ParamIni.Close();
 		if (ret < 0)
 			return ret;
 	}
