@@ -31,7 +31,7 @@ int shellSoundOutExclusiveGetStatus(ShellSoundOutExclusiveStatus *outStatus);
 
 MusicCoreEnginePool *g_musicEnginePool = NULL;		/* 0x81544EC4 */
 MusicCoreEngine *g_musicEngine = NULL;			/* 0x81544EC8 */
-static paf::thread::Mutex g_musicEngineMutex("SceShellMusicCoreEngineLock", 0); /* 0x8156EC98 */
+static paf::thread::Mutex g_musicEngineMutex("SceShellMusicCoreCtrlObj", 0); /* 0x8156EC98 */
 
 /* 0x811DD094 */
 int MusicCorePlayerBase::FillQueryInfo(MusicCoreSlotQueryHeader *outInfo,
@@ -118,15 +118,12 @@ MusicCorePlayerBase *MusicCoreEngine::GetPlayerSlot(uint8_t slotId, uint8_t requ
 }
 
 /* 0x811D5E02 */
-int MusicCoreEngine::GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc)
+__attribute__((noinline)) int MusicCoreEngine::GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc)
 {
 	MusicCorePlayerBase *slot = GetPlayerSlot(slotId, 1);
 	if (slot == NULL)
 		return MUSICCORE_ERR_PARAM;
-	typedef int (*GetMetaFn)(MusicCorePlayerBase *, MusicCoreMetaBufDesc *);
-	void *const *vtbl = *reinterpret_cast<void *const *const *>(slot);
-	GetMetaFn fn = reinterpret_cast<GetMetaFn>(vtbl[21]);
-	return fn(slot, desc);
+	return slot->GetMeta(desc);
 }
 
 /* 0x811D5E24 */
@@ -313,10 +310,8 @@ extern "C" int sceKernelUnlockMutex(SceUID mutexId, int unlockCount);
 extern "C" int sceKernelDelayThread(unsigned int usec);
 extern "C" int sceAudioOutSetVolume(int port, int flags, int *vol);
 
-static paf::thread::Mutex g_musicEngineApiMutex("SceShellMusicCoreEngineApi", 0);
-
 /* 0x811D6226 */
-int MusicCoreEngine::SetAudioMute(uint8_t muted, uint32_t *outDelayMs)
+__attribute__((noinline)) int MusicCoreEngine::SetAudioMute(uint8_t muted, uint32_t *outDelayMs)
 {
 	return m_audioOutput.SetMute(muted, outDelayMs);
 }
@@ -472,11 +467,11 @@ int musicCoreEngineQuerySlotError(uint8_t slotId, int unusedArg, int *outErrorKi
 /* 0x811D321A */
 int musicCoreEngineSetAudioMute(uint8_t muted, uint32_t *outDelayMs)
 {
-	g_musicEngineApiMutex.Lock();
+	g_musicEngineMutex.Lock();
 	int ret = (int)0x8FFF0002;
 	if (g_musicEngine != NULL)
 		ret = g_musicEngine->SetAudioMute(muted, outDelayMs);
-	g_musicEngineApiMutex.Unlock();
+	g_musicEngineMutex.Unlock();
 	return ret;
 }
 
@@ -1342,10 +1337,10 @@ int MusicCoreEngine::Start()
 		return 0;
 
 	SceUID thid = sceKernelCreateThread(
-		"SceShellMusicCoreCtrl",
+		"SceShellMusicCoreController",
 		&MusicCoreEngine::ThreadEntry,
-		0x100000F1,
-		0x5000u,
+		0x100000E3,
+		0x4000u,
 		0u,
 		0,
 		NULL);
