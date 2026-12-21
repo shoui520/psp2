@@ -4395,10 +4395,7 @@ int WpAppMenu::setResultTime(int appId, uint64_t time)
 	return updated;
 }
 
-void wpMenuSetResultTime(WpAppMenu *menu, int appId, uint64_t time)
-{
-	menu->setResultTime(appId, time);
-}
+/* 0x8103ed36 moved to menu_tables.cpp */
 
 /* 0x8103c1aa */
 WpAppMenu::WpAppMenu()

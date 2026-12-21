@@ -10013,17 +10013,9 @@ __attribute__((noinline)) void wpGuiPatcherHostFree(void *userData, void *mem)
 	free(mem);
 }
 
-/* 0x811366c2 */
-__attribute__((noinline)) void *wpGuiFindVertexProgram(int id)
-{
-	return &g_guiVertProgCache[g_guiVertProgMap[id]];
-}
-
-/* 0x811366e0 */
-__attribute__((noinline)) void *wpGuiFindFragmentProgram(int id)
-{
-	return &g_guiFragProgTable[g_guiFragProgMap[id]];
-}
+/* 0x811366c2, 0x811366e0 moved to wp_gui_shader_meta.cpp */
+extern void *wpGuiFindVertexProgram(int id);
+extern void *wpGuiFindFragmentProgram(int id);
 
 struct WpGuiVertAttrDesc {
 	const char *m_name;
@@ -14925,8 +14917,6 @@ uint8_t g_guiFloatSoundHandle;
 WpGuiFontEngine *g_guiFontEngine;
 WpGuiFontProxyBase *g_guiFontProxy;
 WpGuiReleaseQueue *g_guiFontReleaseQueue;
-WpGuiFragProgCacheEntry g_guiFragProgCacheA[4096];
-WpGuiFragProgCacheEntry g_guiFragProgCacheB[4096];
 int16_t g_guiFragProgMap[4096];
 WpGuiFragProgCacheEntry *g_guiFragProgTable;
 uint32_t g_guiFrameCount;
@@ -14985,7 +14975,6 @@ void *g_guiTextFilter;
 void *g_guiTextParent;
 uint32_t g_guiTextPreset;
 unsigned int g_guiVblankCount;
-WpGuiVertProgCacheEntry g_guiVertProgCache[1024];
 int g_guiVertProgMap[1024];
 WpGuiAllocatorBase *g_guiVertexRing;
 void *g_helloFaceAlloc;
