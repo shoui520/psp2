@@ -78,15 +78,15 @@ paf::Plugin *g_powerManagePlugin = NULL;
 static PowerManageInterface s_powerManageInterface;
 static AuthInterface s_authInterface;
 
-static const SceUInt32 kPowerManagePageHash = 0xB408FB0BU;	/* -1274463157 */
-static const SceUInt32 kNoticeIconHash = 0x2617665DU;		/* 639083309 */
+static const SceUInt32 kPowerManagePageHash = 0xB4093C4BU;	/* -1274463157 */
+static const SceUInt32 kNoticeIconHash = 0x2617A32DU;		/* 639083309 */
 static const SceUInt32 kLowBatteryTextureHash = 0x14FAB6DEU;	/* 351975134 */
 static const SceUInt32 kHighTempMessageHash = 0x816BA07FU;	/* -2123652993 */
 static const SceUInt32 kPowerNoticeHash = 0x13BD7346U;		/* 331182918 */
 static const SceUInt32 kUsbNoticeHash = 0xD826FADBU;		/* -668534053 */
 static const SceUInt32 kCtrlNoticeHash = 0xD38DFCDAU;		/* -745669414 */
-static const SceUInt32 kWirelessLowBattHash = 0x63D772FDU;	/* 1675029245 */
-static const SceUInt32 kNoControllerNoticeHash = 0x9110E988U;	/* -1861189080 */
+static const SceUInt32 kWirelessLowBattHash = 0x63D6EAFDU;	/* 1675029245 */
+static const SceUInt32 kNoControllerNoticeHash = 0x91108228U;	/* -1861189080 */
 
 static const SceInt32 kTimerIdControllerCheck = 0x01000000;
 static const SceInt32 kTimerIdIduShutdown = 0x01000001;

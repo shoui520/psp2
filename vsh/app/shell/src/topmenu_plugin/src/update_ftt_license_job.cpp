@@ -6,7 +6,7 @@
 
 namespace {
 
-const SceUInt32 MSG_UPDATING_LICENSE_WAIT = 0x632BDF33u; /* 1663788851 */
+const SceUInt32 MSG_UPDATING_LICENSE_WAIT = 0x632B6733u; /* 1663788851 */
 
 typedef int (*GamePluginLicenseUpdateInstallFunc)(const paf::string &titleId);
 

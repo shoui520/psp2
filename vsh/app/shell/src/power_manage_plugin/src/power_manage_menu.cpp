@@ -26,18 +26,18 @@ namespace power_manage {
 
 PowerMenu *g_powerMenu = NULL;
 
-static const SceUInt32 kPowerMenuTemplateHash = 0x26ED32B8U;	/* 653076344 */
-static const SceUInt32 kPowerMenuRootHash = 0x05C1A0C5U;	/* 96577541 */
-static const SceUInt32 kPowerMenuDolceTemplateHash = 0x0EFF9AF1U;	/* 251623281 */
-static const SceUInt32 kPowerMenuVitaTemplateHash = 0xA508B7D8U;	/* -1526131992 */
-static const SceUInt32 kPowerMenuPanelHash = 0x22BCD1E7U;	/* 582810791 */
-static const SceUInt32 kPowerOffButtonHash = 0xDC1CD5C2U;	/* -602082046 */
-static const SceUInt32 kCancelButtonHash = 0xDAA39E80U;		/* -626804928 */
-static const SceUInt32 kStandbyButtonHash = 0x8BBE3A78U;	/* -1950484776 */
-static const SceUInt32 kBackdropButtonHash = 0xD53C9FB3U;	/* -717451629 */
-static const SceUInt32 kHintTextHash = 0x1B2D39F7U;		/* 455964535 */
-static const SceUInt32 kStandbyHintMessageHash = 0xB18944C5U;	/* -1316404587 */
-static const SceUInt32 kPowerOffHintMessageHash = 0x544CE1EAU;	/* 1414338986 */
+static const SceUInt32 kPowerMenuTemplateHash = 0x26ED2778U;	/* 653076344 */
+static const SceUInt32 kPowerMenuRootHash = 0x05C1A805U;	/* 96577541 */
+static const SceUInt32 kPowerMenuDolceTemplateHash = 0x0EFF7771U;	/* 251623281 */
+static const SceUInt32 kPowerMenuVitaTemplateHash = 0xA50912E8U;	/* -1526131992 */
+static const SceUInt32 kPowerMenuPanelHash = 0x22BCFCA7U;	/* 582810791 */
+static const SceUInt32 kPowerOffButtonHash = 0xDC1CF502U;	/* -602082046 */
+static const SceUInt32 kCancelButtonHash = 0xDAA3B740U;		/* -626804928 */
+static const SceUInt32 kStandbyButtonHash = 0x8BBDF6D8U;	/* -1950484776 */
+static const SceUInt32 kBackdropButtonHash = 0xD53C8E93U;	/* -717451629 */
+static const SceUInt32 kHintTextHash = 0x1B2D7777U;		/* 455964535 */
+static const SceUInt32 kStandbyHintMessageHash = 0xB1894295U;	/* -1316404587 */
+static const SceUInt32 kPowerOffHintMessageHash = 0x544D19AAU;	/* 1414338986 */
 
 static const int kImposeSlotClosePsMenu = 4;			/* +0x10 (16) */
 static const int kTopmenuSlotOverlayBegin = 52;			/* +0xD0 (208) */

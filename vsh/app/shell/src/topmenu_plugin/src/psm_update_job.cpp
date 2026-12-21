@@ -9,7 +9,7 @@
 namespace {
 
 const SceInt32 TOPMENU_ERROR_PSM_SYSUP_REQUIRED	= -2146420143; /* 0x80103A51 */
-const SceUInt32 MSG_PSM_UPDATING_WAIT		= 0xF0C106FEu; /* -255783970 */
+const SceUInt32 MSG_PSM_UPDATING_WAIT		= 0xF0C10BDEu; /* -255783970 */
 
 typedef int (*GamePluginCheckUpdateFunc)(const LsdbAppInfoPtr *info,
 					 void (*callback)(SceInt32 result, void *userData),

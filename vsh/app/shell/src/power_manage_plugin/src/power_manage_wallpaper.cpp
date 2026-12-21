@@ -25,7 +25,7 @@ namespace power_manage {
 KeyLockBlankPage *g_keyLockBlankPage = NULL;
 KeyLockWallpaperMgr *g_keyLockWallpaperMgr = NULL;
 
-static const SceUInt32 kKeyLockBlankPageHash = 0x2D42AF9CU;	/* 759350044 */
+static const SceUInt32 kKeyLockBlankPageHash = 0x2D42C31CU;	/* 759350044 */
 static const int kKeyLockBlankPagePriority = 27;
 static const int kSurfaceBusyRetryError = -2136006144;		/* 0x80AF2200 */
 static const unsigned int kSurfaceLoadMaxRetries = 40;

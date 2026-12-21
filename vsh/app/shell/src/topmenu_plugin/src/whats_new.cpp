@@ -9,9 +9,9 @@
 
 namespace {
 
-static const SceUInt32 WHATSNEW_TEMPLATE_ID = 0x75B23771u;	/* 1974612145 */
-static const SceUInt32 WHATSNEW_PANEL_ID = 0x7D7466E2u;		/* 2104774082 */
-static const SceUInt32 WHATSNEW_DEFAULT_TEX_ID = 0xAFDF05D0u;	/* -1344341552 */
+static const SceUInt32 WHATSNEW_TEMPLATE_ID = 0x75B230B1u;	/* 1974612145 */
+static const SceUInt32 WHATSNEW_PANEL_ID = 0x7D744DC2u;		/* 2104774082 */
+static const SceUInt32 WHATSNEW_DEFAULT_TEX_ID = 0xAFDEF9D0u;	/* -1344341552 */
 static const SceUInt32 WHATSNEW_SURFACE_MEM_SIZE = 393216u;
 
 static const SceUInt32 kWhatsNewBannerWidgetIds[3] = {

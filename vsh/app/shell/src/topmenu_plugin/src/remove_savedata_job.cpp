@@ -9,7 +9,7 @@ namespace {
 const SceInt32 TOPMENU_ERROR_MISSING_SAVEDATA_KEY	= -2146420480; /* 0x80103900 */
 const SceInt32 TOPMENU_ERROR_NO_GAME_PLUGIN		= -2146420476; /* 0x80103904 */
 const SceUInt32 LSDB_KEY_INSTALL_DIR_SAVEDATA		= 0x10954174u;
-const SceUInt32 MSG_REMOVING_SAVEDATA_WAIT		= 0x632BDF33u; /* 1663788851 */
+const SceUInt32 MSG_REMOVING_SAVEDATA_WAIT		= 0x632B6733u; /* 1663788851 */
 
 typedef int (*GamePluginAppDeletePartFunc)(const char *saveDir, int kind,
 					   int unusedA, int unusedB, int unusedC);

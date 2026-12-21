@@ -8,13 +8,13 @@
 
 namespace {
 
-static const SceUInt32 TOP_TAB_TEMPLATE_ID = 0xDC3E1144u;	/* -599895164 */
-static const SceUInt32 TOP_TAB_ROOT_WIDGET_ID = 0x2CE52BFFu;	/* 753273983 */
-static const SceUInt32 TOP_TAB_CONTENT_ROOT_ID = 0x18411D34u;	/* 406920180 */
-static const SceUInt32 TOP_TAB_HEADER_TEMPLATE_ID = 0x3E2B9185u;/* 1043097797 */
-static const SceUInt32 TOP_TAB_HEADER_WIDGET_ID = 0xD991A73Bu;	/* -644788229 */
-static const SceUInt32 TOP_TAB_TITLE_TEXT_ID = 0x6D543D6Eu;	/* 1834253806 */
-static const SceUInt32 TOP_TAB_ICON_WIDGET_ID = 0x1A256DF4u;	/* 438663636 */
+static const SceUInt32 TOP_TAB_TEMPLATE_ID = 0xDC3E5384u;	/* -599895164 */
+static const SceUInt32 TOP_TAB_ROOT_WIDGET_ID = 0x2CE60C7Fu;	/* 753273983 */
+static const SceUInt32 TOP_TAB_CONTENT_ROOT_ID = 0x18411BF4u;	/* 406920180 */
+static const SceUInt32 TOP_TAB_HEADER_TEMPLATE_ID = 0x3E2C68C5u;/* 1043097797 */
+static const SceUInt32 TOP_TAB_HEADER_WIDGET_ID = 0xD9914FFBu;	/* -644788229 */
+static const SceUInt32 TOP_TAB_TITLE_TEXT_ID = 0x6D547DEEu;	/* 1834253806 */
+static const SceUInt32 TOP_TAB_ICON_WIDGET_ID = 0x1A2579D4u;	/* 438663636 */
 
 static void showWidgetImmediate(paf::ui::Widget *widget)
 {
