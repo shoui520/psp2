@@ -17,7 +17,7 @@ class AppInfoDbJobBase : public paf::job::JobItem {
 public:
 	AppInfoDbJobBase(IPMI::Session *session, SceUInt32 reqId);
 	virtual ~AppInfoDbJobBase();				/* 0x811C0998 / 0x811C09F4 */
-	virtual int Run() { return 0; }
+	virtual int Run() = 0;
 	virtual void Finish(int) {}
 
 	IPMI::Session *m_session;				/* +28 */

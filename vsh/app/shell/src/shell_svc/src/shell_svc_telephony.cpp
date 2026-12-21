@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <std/string.h>
+#include "../../telephony_plugin/src/general/tel_general_internal.h"
 #include <std/string>
 #include <std/vector>
 #include <std/map>
@@ -15,7 +16,6 @@
 #include <thread/thread.h>
 #include <ipmi/session.h>
 #include <ipmi/client.h>
-#include "../../telephony_plugin/src/general/tel_general_internal.h"
 
 extern int shellSvcNotifyEvent(IPMI::Session *session, int eventIndex);
 extern int shellIncomingDialogServerAsyncDispatch(IPMI::Session *session, SceUInt32 reqId,

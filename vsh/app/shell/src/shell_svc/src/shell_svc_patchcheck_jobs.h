@@ -20,7 +20,7 @@ class PatchCheckCacheJobBase : public paf::job::JobItem {
 public:
 	PatchCheckCacheJobBase(IPMI::Session *session, SceUInt32 reqId); /* 0x811C4898 */
 	virtual ~PatchCheckCacheJobBase();			/* 0x811C4904 / 0x811C4960 */
-	virtual int Run() { return 0; }
+	virtual int Run() = 0;
 	virtual void Finish(int) {}
 
 	IPMI::Session *m_session;				/* +28 */

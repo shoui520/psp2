@@ -79,7 +79,7 @@ class NewEventDbJobBase : public paf::job::JobItem {
 public:
 	NewEventDbJobBase(IPMI::Session *session, SceUInt32 reqId); /* 0x811C16A6 */
 	virtual ~NewEventDbJobBase();
-	virtual int Run() { return 0; }
+	virtual int Run() = 0;
 	virtual void Finish(int) {}
 
 	IPMI::Session *m_session;				/* +28 */
