@@ -8,6 +8,14 @@ file(READ "${WP_OPENCV_DIR}/3rdparty/flann/algorithms/kmeans_index.h" _WP_KMEANS
 string(REPLACE "void centers_init()" "inline void centers_init()" _WP_KMEANS_H "${_WP_KMEANS_H}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flann_kmeans_index_inline.h" "${_WP_KMEANS_H}")
 
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/flann")
+file(READ "${WP_OPENCV_DIR}/3rdparty/flann/flann.h" _WP_FLANN_H)
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/flann.h" "${_WP_FLANN_H}")
+file(READ "${WP_OPENCV_DIR}/3rdparty/flann/flann.hpp" _WP_FLANN_HPP)
+string(REPLACE "throw FLANNException(\"I don't know which index to load\");" "" _WP_FLANN_HPP "${_WP_FLANN_HPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/flann/flann.hpp" "${_WP_FLANN_HPP}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/flann.hpp" "${_WP_FLANN_HPP}")
+
 # Sony's Welcome Park redirects OpenCV cvAlloc/cvFree_/fastMalloc/fastFree to cvAllocDebug/cvFreeDebug
 # in the headers so every call site passes (__FILE__, __LINE__) directly. Generate build-dir headers
 # so contrib/opencv-2.1.0/ remains 100% pristine.
@@ -43,6 +51,9 @@ string(REPLACE "inline Mat::Mat(int _rows, int _cols, int _type)"
 string(REPLACE "static inline Mat cvarrToMat(const CvArr* arr, bool copyData=false,"
 	"static __attribute__((noinline)) Mat cvarrToMat(const CvArr* arr, bool copyData=false,"
 	_WP_CXMAT_HPP "${_WP_CXMAT_HPP}")
+string(REPLACE "inline void Mat::create(int _rows, int _cols, int _type)"
+	"#ifdef WP_NOINLINE_MAT_CREATE\ninline __attribute__((noinline)) void Mat::create(int _rows, int _cols, int _type)\n#else\ninline void Mat::create(int _rows, int _cols, int _type)\n#endif"
+	_WP_CXMAT_HPP "${_WP_CXMAT_HPP}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxmat.hpp" "${_WP_CXMAT_HPP}")
 
 file(READ "${WP_OPENCV_DIR}/include/opencv/cxoperations.hpp" _WP_CXOPERATIONS_HPP)
@@ -52,7 +63,40 @@ string(REPLACE "template<typename _Tp> inline void Seq<_Tp>::copyTo(vector<_Tp>&
 string(REPLACE "static inline void scalarToRawData(const Scalar& s, void* buf, int type, int unroll_to=0)"
 	"static __attribute__((noinline)) void scalarToRawData(const Scalar& s, void* buf, int type, int unroll_to=0)"
 	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
+string(REPLACE "template<typename _Tp> template<typename T2> inline void Scalar_<_Tp>::convertTo(T2* buf, int cn, int unroll_to) const"
+	"#ifdef WP_NOINLINE_SCALAR_CONVERT\ntemplate<typename _Tp> template<typename T2> __attribute__((noinline)) void Scalar_<_Tp>::convertTo(T2* buf, int cn, int unroll_to) const\n#else\ntemplate<typename _Tp> template<typename T2> inline void Scalar_<_Tp>::convertTo(T2* buf, int cn, int unroll_to) const\n#endif"
+	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
+string(REPLACE "template<typename _Tp> inline Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)"
+	"#ifdef WP_NOINLINE_SEQ_CTOR\ntemplate<typename _Tp> inline __attribute__((noinline)) Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#else\ntemplate<typename _Tp> inline Seq<_Tp>::Seq( const CvSeq* _seq ) : seq((CvSeq*)_seq)\n#endif"
+	_WP_CXOPERATIONS_HPP "${_WP_CXOPERATIONS_HPP}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/opencv/cxoperations.hpp" "${_WP_CXOPERATIONS_HPP}")
+
+if(DEFINED ENV{PSP2_SDK_0996} AND EXISTS "$ENV{PSP2_SDK_0996}/target/include/vector")
+	file(READ "$ENV{PSP2_SDK_0996}/target/include/vector" _WP_STL_VECTOR)
+	string(REPLACE "\tvoid reserve(size_type _Count)"
+		"#ifdef WP_NOINLINE_VECTOR_RESERVE\n\t__attribute__((noinline)) void reserve(size_type _Count)\n#else\n\tvoid reserve(size_type _Count)\n#endif"
+		_WP_STL_VECTOR "${_WP_STL_VECTOR}")
+	string(REGEX REPLACE "\tvoid resize\\(size_type _Newsize\\)\r?\n"
+		"#ifdef WP_NOINLINE_VECTOR_RESIZE1\n\t__attribute__((noinline)) void resize(size_type _Newsize)\n#else\n\tvoid resize(size_type _Newsize)\n#endif\n"
+		_WP_STL_VECTOR "${_WP_STL_VECTOR}")
+	string(REPLACE "\tvoid resize(size_type _Newsize, _Ty _Val)"
+		"#ifdef WP_NOINLINE_VECTOR_RESIZE2\n\t__attribute__((noinline)) void resize(size_type _Newsize, _Ty _Val)\n#else\n\tvoid resize(size_type _Newsize, _Ty _Val)\n#endif"
+		_WP_STL_VECTOR "${_WP_STL_VECTOR}")
+	string(REPLACE "\tvoid _Insert_n(iterator _Where,"
+		"#ifdef WP_NOINLINE_VECTOR_RESIZE2\n\t__attribute__((always_inline)) void _Insert_n(iterator _Where,\n#else\n\tvoid _Insert_n(iterator _Where,\n#endif"
+		_WP_STL_VECTOR "${_WP_STL_VECTOR}")
+	string(REGEX REPLACE "\tvector\\(\\)\r?\n\t\t: _Mybase\\(\\)"
+		"#ifdef WP_NOINLINE_VECTOR_CTOR\n\t__attribute__((noinline)) vector()\n#else\n\tvector()\n#endif\n\t\t: _Mybase()"
+		_WP_STL_VECTOR "${_WP_STL_VECTOR}")
+	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/vector" "${_WP_STL_VECTOR}")
+endif()
+if(DEFINED ENV{PSP2_SDK_0996} AND EXISTS "$ENV{PSP2_SDK_0996}/target/include/utility")
+	file(READ "$ENV{PSP2_SDK_0996}/target/include/utility" _WP_STL_UTILITY)
+	string(REPLACE "\ttypedef _Ty2 second_type;"
+		"\ttypedef _Ty2 second_type;\n#ifdef WP_NOINLINE_PAIR_DTOR\n\t__attribute__((noinline)) ~pair() {}\n#endif"
+		_WP_STL_UTILITY "${_WP_STL_UTILITY}")
+	file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/opencv_inc/utility" "${_WP_STL_UTILITY}")
+endif()
 
 # Trim Sony-stripped (unused) OpenCV 2.1.0 functions at build time using wp/opencv_compat/cv_trim_spec.txt
 # so contrib/opencv-2.1.0/ stays 100% pristine while SNC 0.996's single-.text TUs only emit Sony-used code.
@@ -336,6 +380,14 @@ target_compile_definitions(pd0_app_NPXS10007_eboot PRIVATE
 
 set_source_files_properties(${WP_OPENCV_SOURCES} PROPERTIES
 	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2")
+set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/cvfilter.cpp" PROPERTIES
+	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2;-DWP_NOINLINE_MAT_CREATE;-DWP_NOINLINE_VECTOR_CTOR")
+set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/cxarithm.cpp" PROPERTIES
+	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2;-DWP_NOINLINE_SCALAR_CONVERT")
+set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/cxdrawing.cpp" PROPERTIES
+	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2;-DWP_NOINLINE_VECTOR_RESERVE")
+set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cvcontours.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xfastmath=1;-DWP_CV_ALLOC_HOOK=2;-DWP_NOINLINE_VECTOR_RESIZE1;-DWP_NOINLINE_SEQ_CTOR")
 
 set_source_files_properties(${WP_ROOT_DIR}/opencv_compat/cxsystem.cpp PROPERTIES
 	COMPILE_DEFINITIONS "__FILE__=\"z:/bx34ar/program/opencv/src/cxcore/cxsystem.cpp\"")
@@ -382,8 +434,11 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/tap_phase.cpp
 	PROPERTIES COMPILE_OPTIONS "-O3")
 
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp PROPERTIES
+	COMPILE_OPTIONS "-O3;-DWP_NOINLINE_VECTOR_RESIZE2")
+
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_bpm_locale.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xinlinesize=300;-Xinlinemaxsize=1200")
+	COMPILE_OPTIONS "-Xinlinesize=300;-Xinlinemaxsize=1200;-DWP_NOINLINE_PAIR_DTOR")
 
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_mutex.cpp PROPERTIES
 	COMPILE_OPTIONS "-O0")

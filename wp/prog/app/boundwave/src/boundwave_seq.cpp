@@ -145,6 +145,8 @@ static volatile unsigned int s_micFrameIndex = 0;
 static int s_micWriteCursor = 0;
 static int s_voiceModelCursor = 0;
 static int16_t s_micRingBuffer[256 * 256];
+static std::vector<int> s_micHistoryA;
+static std::vector<int> s_micHistoryB;
 
 static int wpBoundWaveMicThread(SceSize args, void *argp)
 {
@@ -344,6 +346,8 @@ int CBoundWaveSeq::initAssets()
 					      0x10000100, 0x1000u, 0, 0x70000, NULL);
 	if (s_micThreadId >= 0) {
 		sceKernelStartThread(s_micThreadId, 0, NULL);
+		s_micHistoryA.resize(900, 0);
+		s_micHistoryB.resize(900, 0);
 		s_micWriteCursor = 0;
 	} else {
 		printf("Error: sceKernelCreateThread micThread 0x%08x\n", s_micThreadId);

@@ -3022,34 +3022,7 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 		       0x498u - offsetof(WpGuiDrawableNode, m_drawableFlags));
 	}
 
-	__attribute__((noinline)) WpGuiDrawableNode()
-	{
-		static const float32x4_t initColor = { 0.0f, 0.0f, 1.0f, 1.0f };
-		m_meshTag = 0;
-		m_drawState = 0;
-		vst1q_f32(m_colorVec3, initColor);
-		m_drawableFlags = 0;
-		m_material = NULL;
-		m_nodeType = 1;
-		m_geomType = 11;
-		vst1q_f32(m_colorVec2, vld1q_f32(m_colorVec3));
-		m_materialData = NULL;
-		m_drawId = 0xFFFFu;
-		m_boundsBox = NULL;
-		m_drawableAttrA = 0;
-		m_drawableAttrB = 0;
-		m_boundsSphere = NULL;
-		m_pivotVec = NULL;
-		vst1q_f32(m_colorVec1, vld1q_f32(m_colorVec2));
-		m_quadCount = 0;
-		m_drawableAttrC = 0;
-		m_vtxArr = NULL;
-		m_vtxCur = NULL;
-		m_drawExtraA = 0;
-		m_drawExtraB = 0;
-		vst1q_f32(m_colorVec0, vld1q_f32(m_colorVec1));
-		m_drawableTail = 0;
-	}
+	WpGuiDrawableNode();
 
 	__attribute__((noinline)) void selectLod(float depth, const void *viewCtx)
 	{
@@ -3477,30 +3450,61 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 				      gxmCtx);
 	}
 
-	__attribute__((noinline)) virtual ~WpGuiDrawableNode()
-	{
-		if (m_isAlias != 0) {
-			if (m_materialData != NULL)
-				g_guiLibAllocator->deallocate(m_materialData);
-		} else if ((m_geomType & 0x40u) == 0u) {
-			if (m_pivotVec != NULL)
-				g_guiLibAllocator->deallocate(m_pivotVec);
-			if (m_boundsSphere != NULL)
-				g_guiLibAllocator->deallocate(m_boundsSphere);
-			if (m_boundsBox != NULL)
-				g_guiLibAllocator->deallocate(m_boundsBox);
-			if (m_materialData != NULL)
-				g_guiLibAllocator->deallocate(m_materialData);
-			if (m_vtxArr != NULL) {
-				uint32_t *hdr = reinterpret_cast<uint32_t *>(m_vtxArr);
-				int count = static_cast<int>(hdr[-1]);
-				for (int i = count - 1; i >= 0; --i)
-					wpGuiVertexDescRelease(&m_vtxArr[i]);
-				g_guiLibAllocator->deallocate(hdr - 2);
-			}
+	virtual ~WpGuiDrawableNode();
+};
+
+WpGuiDrawableNode::WpGuiDrawableNode()
+{
+	static const float32x4_t initColor = { 0.0f, 0.0f, 1.0f, 1.0f };
+	m_meshTag = 0;
+	m_drawState = 0;
+	vst1q_f32(m_colorVec3, initColor);
+	m_drawableFlags = 0;
+	m_material = NULL;
+	m_nodeType = 1;
+	m_geomType = 11;
+	vst1q_f32(m_colorVec2, vld1q_f32(m_colorVec3));
+	m_materialData = NULL;
+	m_drawId = 0xFFFFu;
+	m_boundsBox = NULL;
+	m_drawableAttrA = 0;
+	m_drawableAttrB = 0;
+	m_boundsSphere = NULL;
+	m_pivotVec = NULL;
+	vst1q_f32(m_colorVec1, vld1q_f32(m_colorVec2));
+	m_quadCount = 0;
+	m_drawableAttrC = 0;
+	m_vtxArr = NULL;
+	m_vtxCur = NULL;
+	m_drawExtraA = 0;
+	m_drawExtraB = 0;
+	vst1q_f32(m_colorVec0, vld1q_f32(m_colorVec1));
+	m_drawableTail = 0;
+}
+
+WpGuiDrawableNode::~WpGuiDrawableNode()
+{
+	if (m_isAlias != 0) {
+		if (m_materialData != NULL)
+			g_guiLibAllocator->deallocate(m_materialData);
+	} else if ((m_geomType & 0x40u) == 0u) {
+		if (m_pivotVec != NULL)
+			g_guiLibAllocator->deallocate(m_pivotVec);
+		if (m_boundsSphere != NULL)
+			g_guiLibAllocator->deallocate(m_boundsSphere);
+		if (m_boundsBox != NULL)
+			g_guiLibAllocator->deallocate(m_boundsBox);
+		if (m_materialData != NULL)
+			g_guiLibAllocator->deallocate(m_materialData);
+		if (m_vtxArr != NULL) {
+			uint32_t *hdr = reinterpret_cast<uint32_t *>(m_vtxArr);
+			int count = static_cast<int>(hdr[-1]);
+			for (int i = count - 1; i >= 0; --i)
+				wpGuiVertexDescRelease(&m_vtxArr[i]);
+			g_guiLibAllocator->deallocate(hdr - 2);
 		}
 	}
-};
+}
 
 struct BxVFontCharNode : public WpGuiDrawableNode {
 	BxVFontCharNode(
@@ -5401,7 +5405,7 @@ struct WpGuiNodeBase3 : public WpGuiNodeBase2 {
 	uint32_t m_base3Field; /* 0x324 */
 
 	__attribute__((noinline)) WpGuiNodeBase3();
-	__attribute__((noinline)) virtual ~WpGuiNodeBase3();
+	virtual ~WpGuiNodeBase3() {}
 
 	virtual void queueDraw(const void *camCtx) = 0;
 	virtual void draw(void *renderCtx, const void *camCtx) = 0;
@@ -5666,19 +5670,6 @@ WpGuiNodeBase3::WpGuiNodeBase3()
 	: WpGuiNodeBase2()
 	, m_base3Field(0u)
 {
-}
-
-/* 0x811c1940 / 0x811c1978 */
-__attribute__((noinline))
-WpGuiNodeBase3::~WpGuiNodeBase3()
-{
-}
-
-/* 0x811331ba */
-__attribute__((noinline))
-void wpGuiNodeBase3Destroy(uint8_t *self)
-{
-	reinterpret_cast<WpGuiNodeBase2 *>(self)->WpGuiNodeBase2::~WpGuiNodeBase2();
 }
 
 struct WpGuiAnimTrackSlot;
