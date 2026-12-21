@@ -383,7 +383,7 @@ int npWsDestroyConnection(NpWebSocketConnection *conn)
 
 	ret = npWsAcquireConnection(conn, &acquired);
 	if (ret >= 0) {
-		npWsCloseConnection(conn, 0);
+		npWsResetHeaders(conn);
 		NpWsLockGuard lock(acquired->mutex);
 		acquired->destroyed = 1;
 	}

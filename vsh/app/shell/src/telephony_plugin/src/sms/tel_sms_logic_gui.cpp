@@ -31,18 +31,18 @@ namespace telephony {
 
 namespace {
 
-static LsdbNewEventKey s_smsEventKey;
+struct SmsLsdbEventKey {
+	paf::string titleId;
+	paf::string itemId;
+	SceUInt64 rowid;
 
-/* Ensure s_smsEventKey is initialized with ("telephony", "sms") (0x812517B2). */
-static void initSmsEventKey()
-{
-	static bool s_initialized = false;
-	if (!s_initialized) {
-		s_smsEventKey.titleId = "telephony";
-		s_smsEventKey.itemId = "sms";
-		s_initialized = true;
+	__attribute__((noinline)) SmsLsdbEventKey(const char *t, const char *i)
+		: titleId(t), itemId(i), rowid(0)
+	{
 	}
-}
+};
+
+static SmsLsdbEventKey s_smsEventKey("telephony", "sms");
 
 /* Event payload carrying a TelSmsMessageId at vtable slot +0x18. */
 class TelSmsMessageEventAccessor : public TelEventInfo {
@@ -57,8 +57,8 @@ public:
 	virtual ~FlashSmsDialogHandler() {}
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
-		(void)value;
 		(void)button;
+		shellStateWatcherCloseDialog(value);
 	}
 };
 
@@ -186,8 +186,6 @@ TelephonyResult TelSmsLogicGui::PostSmsNotification(const paf::wstring &messageT
 {
 	if (paf::Plugin::Find("telephony_plugin") == NULL)
 		return TelephonyResult(-2146424829); /* 0x80102803 */
-
-	initSmsEventKey();
 
 	LsdbNewEvent notice;
 	notice.titleId = s_smsEventKey.titleId;

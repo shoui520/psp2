@@ -36,6 +36,20 @@ TelBbmcLogManager *g_telBbmcLogManager = NULL;
 static const char *kUnknownStr = "UNKNOWN";
 static const char kLogChannelChars[] = "-GSPM...";
 
+/* 0x81549404..0x8154946C: BBMC state / radio tech / roaming name tables (init via __sti__ 0x813DAC1E) */
+static const char *s_bbmcStateNames[] = {
+	kUnknownStr, "INITIAL", "COM_BOOT", "STANDBY", "AUTHORIZED",
+	"UNAUTHORIZED", "ACTIVATED", "LOWPOWERMODE", "CONNECTED",
+	"TESTMODE", "FTM", ""
+};
+static const char *s_radioTechNames[] = {
+	"NONE", "CDMA2000_1X", "CDMA2000_EVDO", "AMPS", "GSM", "UMTS",
+	kUnknownStr, kUnknownStr, "LTE", ""
+};
+static const char *s_roamingStateNames[] = {
+	kUnknownStr, "HOME", "ROAMING", "PARTNER", kUnknownStr
+};
+
 static __attribute__((noinline)) int countBits32(SceUInt32 value)
 {
 	value = value - ((value >> 1) & 0x55555555u);

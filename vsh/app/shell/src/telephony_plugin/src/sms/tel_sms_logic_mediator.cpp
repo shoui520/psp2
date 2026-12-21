@@ -44,9 +44,9 @@ private:
 };
 
 /* 0x81252CA0..0x81252F73: SMS action executor invoked by state machine. */
-TelSmsLogicAction::TelSmsLogicAction(TelSmsLogicMediator *mediator,
-				     TelSmsSender *sender,
-				     TelSmsReceiver *receiver)
+__attribute__((noinline)) TelSmsLogicAction::TelSmsLogicAction(TelSmsLogicMediator *mediator,
+							       TelSmsSender *sender,
+							       TelSmsReceiver *receiver)
 	: m_mediator(mediator),
 	  m_sender(sender),
 	  m_receiver(receiver)

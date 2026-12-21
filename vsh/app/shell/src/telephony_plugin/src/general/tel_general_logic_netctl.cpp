@@ -113,7 +113,7 @@ public:
 							bool *outRestricted)
 	{
 		(void)plmns;
-		*outRestricted = true;
+		*outRestricted = false;
 		return TelephonyResult();
 	}
 
