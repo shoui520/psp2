@@ -1441,6 +1441,12 @@ int WsStateResolving::Init(WsCore *core)
 	return ret;
 }
 
+/* 0x813FC812 */
+int WsStateResolving::OnClose()
+{
+	return 0;
+}
+
 /* 0x813FC824 */
 int WsStateResolving::OnWritable(WsCore *core)
 {

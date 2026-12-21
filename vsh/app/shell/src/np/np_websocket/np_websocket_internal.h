@@ -730,6 +730,7 @@ class WsStateResolving : public WsConcreteState {
 public:
 	explicit WsStateResolving(NpWsAllocator *alloc);
 	virtual int Init(WsCore *core);
+	virtual int OnClose();
 	virtual int OnWritable(WsCore *core);
 };
 

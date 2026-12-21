@@ -215,22 +215,34 @@ int NsxXmlSaxDocHandler::entityData(void *userData, int entityType,
 	return 0;
 }
 
-/* Complete SAX parser wrapper (0x38 bytes, vtable 0x8153E12C) */
-class NsxXmlSaxBuilder : public NsxXmlHandler {
+/* Root handler sub-object (0x20 bytes, vtable 0x8153E12C) */
+class NsxXmlRootHandler : public NsxXmlHandler {
 public:
-	__attribute__((noinline)) NsxXmlSaxBuilder(NsxXmlNode *root)
+	NsxXmlRootHandler(NsxXmlNode *root)
 		: NsxXmlHandler(NULL),
-		  m_element(this, root),
-		  m_resolveEntity(false),
-		  m_sax(this),
-		  m_parser(NULL)
+		  m_element(this, root)
 	{
 	}
-	virtual ~NsxXmlSaxBuilder();
+	virtual ~NsxXmlRootHandler() {}
 	virtual NsxXmlHandler *GetChild(int index)
 	{
 		return (index == 0) ? &m_element : NULL;
 	}
+
+	NsxXmlElementHandler m_element;		/* +0x08 */
+};
+
+/* Complete SAX parser wrapper (0x38 bytes, non-virtual dtor 0x81389D74) */
+class NsxXmlSaxBuilder {
+public:
+	__attribute__((noinline)) NsxXmlSaxBuilder(NsxXmlNode *root)
+		: m_root(root),
+		  m_resolveEntity(false),
+		  m_sax(&m_root),
+		  m_parser(NULL)
+	{
+	}
+	~NsxXmlSaxBuilder();
 
 	int Init(bool resolveEntity, bool resolveAttrEntity)
 	{
@@ -253,7 +265,7 @@ public:
 		return 0;
 	}
 
-	NsxXmlElementHandler m_element;		/* +0x08 */
+	NsxXmlRootHandler m_root;		/* +0x00 */
 	bool m_resolveEntity;			/* +0x20 */
 	NsxXmlSaxDocHandler m_sax;		/* +0x24 */
 	bXCe::Sax::Parser *m_parser;		/* +0x34 */
