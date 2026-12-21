@@ -129,7 +129,10 @@ int32_t CalendarSchedule::GetStartTzOffset() const
 
 bool CalendarSchedule::GetAlarm(int index, CalendarAlarm &outAlarm) const
 {
-	return m_alarms.GetAt(index, outAlarm);
+	if (index < 0 || (unsigned int)index >= m_alarms.m_list.size())
+		return false;
+	outAlarm = m_alarms.m_list[index];
+	return true;
 }
 
 int CalendarSchedule::GetAlarmCount() const

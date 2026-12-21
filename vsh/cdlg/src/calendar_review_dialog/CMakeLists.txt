@@ -224,6 +224,7 @@ target_compile_definitions(vs0_sys_external_libcdlg_calendar_review PRIVATE
 	HAVE_CONFIG_H
 	SCE_PLATFORM
 	NDEBUG
+	CDLG_NO_DIALOG_PAGE_BUTTON
 )
 target_link_options(vs0_sys_external_libcdlg_calendar_review PRIVATE
 	-Wl,--gc-sections

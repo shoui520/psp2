@@ -32,7 +32,7 @@ public:
 	CalendarNpAuthHelper();
 	virtual ~CalendarNpAuthHelper();
 
-	int ExecuteAuth();
+	virtual int ExecuteAuth();
 	static int RunAuth();
 
 	int32_t m_handle;		/* +0x04 (4B) */
@@ -158,8 +158,6 @@ public:
 	virtual bool SavePendingLog(paf::common::SharedPtr<CalendarLogPayload> payload,
 				    paf::common::SharedPtr<CalendarLogDest> dest) = 0;
 	virtual bool FlushPendingLogs() = 0;
-	virtual bool DispatchLog(paf::common::SharedPtr<CalendarLogPayload> payload,
-				 paf::common::SharedPtr<CalendarLogDest> dest) = 0;
 };
 
 class CalendarLogSenderImpl : public ICalendarLogSenderImpl {

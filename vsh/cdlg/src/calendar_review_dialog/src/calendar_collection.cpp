@@ -116,9 +116,6 @@ CalendarCollection::CalendarCollection(const NsxCatalogEntry &entry, int64_t pro
 	}
 }
 
-CalendarCollection::~CalendarCollection()
-{
-}
 
 int CalendarCollection::UpdateLastSyncTime()
 {

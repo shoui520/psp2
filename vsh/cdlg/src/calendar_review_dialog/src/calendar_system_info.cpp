@@ -36,9 +36,6 @@ CalendarSystemInfo::CalendarSystemInfo()
 {
 }
 
-CalendarSystemInfo::~CalendarSystemInfo()
-{
-}
 
 CalendarSystemInfo *CalendarSystemInfo::Instance()
 {

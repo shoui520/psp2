@@ -405,21 +405,6 @@ public:
 					  int isStartOnly) = 0;
 	/* Slot 51 (+0xCC) */
 	virtual int VacuumSchedules() = 0;
-	/* Slot 52 (+0xD0) */
-	virtual void FilterEventsBySyncWindow(
-		const paf::vector<GoogleCalendarEventItem> *googleItems,
-		const paf::vector<IcsParsedEvent, CalHeapAllocator<IcsParsedEvent> > *events,
-		paf::vector<IcsParsedEvent, CalHeapAllocator<IcsParsedEvent> > *inRange,
-		paf::vector<CalDavResourceRef> *outOfRangeRefs) = 0;
-	/* Slot 53 (+0xD4) */
-	virtual int FetchRemoteCollections(int providerType, const CalendarCollection *col,
-					   paf::common::SharedPtr<paf::HttpFile> *outFile) = 0;
-	/* Slot 54 (+0xD8) */
-	virtual int FetchRemoteUpdates(int providerType, const CalendarCollection *col,
-				       paf::vector<GoogleCalendarEventItem> *outItems) = 0;
-	/* Slot 55 (+0xDC) */
-	virtual bool CalcSyncWindowTicks(paf::rtc::Tick nowTick, paf::rtc::Tick *outStart,
-					 paf::rtc::Tick *outEnd) = 0;
 };
 
 /* ============================================================================

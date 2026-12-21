@@ -283,11 +283,11 @@ void CalendarReviewView::UpdateTitleText()
 	if (!m_viewStack.empty()) {
 		int top = m_viewStack.back();
 		if (top == CALREV_SUBVIEW_LIST)
-			titleId = IDParam(kHashMsgTitleList);
+			titleId.m_idhash = kHashMsgTitleList;
 		else if (top == CALREV_SUBVIEW_DETAIL)
-			titleId = IDParam(kHashMsgTitleDetail);
+			titleId.m_idhash = kHashMsgTitleDetail;
 		else if (top == CALREV_SUBVIEW_CAL_SEL)
-			titleId = IDParam(kHashMsgAddToCal);
+			titleId.m_idhash = kHashMsgAddToCal;
 	}
 	SetTitleText(titleId);
 }

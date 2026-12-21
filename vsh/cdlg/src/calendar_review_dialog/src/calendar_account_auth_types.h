@@ -47,7 +47,6 @@ public:
 	virtual int GetCurrentAppAuthInfo(CalendarAppAuthInfo *outInfo) = 0;
 	virtual int GetStoredAppAuthInfo(CalendarAppAuthInfo *outInfo) = 0;
 	virtual int InsertAppAuthInfo(const CalendarAppAuthInfo *info) = 0;
-	virtual int UpdateAppAuthInfo(const CalendarAppAuthInfo *info) = 0;
 };
 
 class CalendarAccountServiceImpl : public ICalendarAppAuthCheckerImpl {

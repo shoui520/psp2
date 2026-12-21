@@ -128,7 +128,7 @@ public:
 	~CalHeapString();
 
 	CalHeapString &operator=(const CalHeapString &other);
-	void Set(const char *str);
+	__attribute__((noinline)) void Set(const char *str);
 	void Clear();
 	const char *Get() const;
 	bool IsEmpty() const;
@@ -343,7 +343,7 @@ public:
 	CalendarCollection(const NsxCatalogEntry &entry, int64_t providerType);
 	explicit CalendarCollection(const CalDavCollectionInfo &info);
 	explicit CalendarCollection(const CalendarCollectionInitParam &param);
-	virtual ~CalendarCollection();
+	virtual ~CalendarCollection() {}
 
 	uint16_t GetCalendarId() const { return m_calendarId; }
 	void SetCalendarId(uint16_t id) { m_calendarId = id; }
@@ -443,6 +443,7 @@ public:
 
 	paf::vector<CalendarCollection *> m_list;
 };
+PAF_VECTOR_NOINLINE_PUSH_BACK(CalendarCollection, paf::allocator<CalendarCollection>)
 
 /*
  * CalendarColumnDef (40 bytes): database projection column descriptor used by
@@ -747,7 +748,7 @@ private:
 class CalendarSystemInfo {
 public:
 	CalendarSystemInfo();
-	virtual ~CalendarSystemInfo();
+	virtual ~CalendarSystemInfo() {}
 
 	static CalendarSystemInfo *Instance();
 	static void Destroy();
