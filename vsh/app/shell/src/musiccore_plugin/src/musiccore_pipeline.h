@@ -25,9 +25,12 @@ struct MusicCorePipeChunk {
 	int flags;		/* +0x1C */
 	uint8_t eos;		/* +0x20 */
 	int readCtx;		/* +0x24 */
-	uint32_t codecMeta[6];	/* +0x28..+0x3F */
+	uint16_t trimFront;	/* +0x28 */
+	uint16_t trimBack;	/* +0x2A */
+	uint32_t codecMeta[5];	/* +0x2C..+0x3F */
 	uint8_t channels;	/* +0x40 */
-	uint8_t tailData[11];	/* +0x41..+0x4B (total 0x4C) */
+	uint32_t sampleStart;	/* +0x44 */
+	uint32_t sampleEnd;	/* +0x48 (total 0x4C) */
 };
 
 /* vtable 0x81534668 (3 slots) */
