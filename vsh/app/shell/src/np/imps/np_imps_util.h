@@ -177,10 +177,12 @@ extern void npImpsUtilFree(void *ptr);
 /* Queue overflow recovery strategy interface */
 class NpImpsQueueOverflowStrategy {
 public:
-	virtual ~NpImpsQueueOverflowStrategy() {}
+	virtual ~NpImpsQueueOverflowStrategy() = 0;
 	virtual int HandleOverflow(IPMI::Session *session, SceUInt32 queueIndex,
 				   const void *msgBuf, SceSize msgSize) = 0;
 };
+
+inline NpImpsQueueOverflowStrategy::~NpImpsQueueOverflowStrategy() {}
 
 /* Per-session event subscription and message dispatch manager (0x812F1810..0x812F3737) */
 class NpImpsUtilSessionHolder {

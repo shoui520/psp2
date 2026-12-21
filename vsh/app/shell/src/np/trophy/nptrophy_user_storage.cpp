@@ -986,7 +986,7 @@ __attribute__((noinline)) int TrophyUserStorage::ApplyRegisterAndSync(
 		if (ret < 0)
 			return ret;
 	}
-	ret = ApplySyncSession(handle, ticks, syncSession, outSyncFlags, outSyncedTrophies,
+	ret = ApplySyncSessionInternal(handle, ticks, syncSession, outSyncFlags, outSyncedTrophies,
 			       outUnlockedPlatinumId);
 	if (ret < 0)
 		return ret;

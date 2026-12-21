@@ -291,7 +291,7 @@ protected:
 	bool m_notifying;
 };
 
-/* Thread-safe observable base for SMS mediator (vtable 0x815254E4) */
+/* Thread-safe observable base for SMS mediator (vtable 0x81536384, 9 slots) */
 class TelSmsObservable : public TelObservable {
 public:
 	inline TelSmsObservable() : TelObservable("SceTelCmnObservable") {}
@@ -300,6 +300,10 @@ public:
 	{
 	}
 	virtual ~TelSmsObservable() {}
+	virtual TelephonyResult Initialize() = 0;
+	virtual TelephonyResult Terminate() = 0;
+	virtual TelephonyResult PostNormalEvent(const TelEventInfo &event) = 0;
+	virtual TelephonyResult PostUrgentEvent(const TelEventInfo &event) = 0;
 };
 
 /* Attribute value types and descriptor table entries */
