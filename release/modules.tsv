@@ -146,7 +146,7 @@ os0/us/driver_us	sys/internal/usermode/src/driver_us	os0:us/driver_us.suprx	4.00
 os0/us/libgpu_es4	sys/internal/usermode/src/libgpu_es4	os0:us/libgpu_es4.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
 os0/us/libgxm_es4	sys/internal/usermode/src/libgxm_es4	os0:us/libgxm_es4.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
 os0/us/libkernel	sys/internal/usermode/src/libkernel	os0:us/libkernel.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
-pd0/app/NPXS10007/eboot	wp/prog/wp	pd0:app/NPXS10007/eboot.bin	3.650.011-CEX	string	D:/sce_prj/psp2/wp/prog/wp/PSP2_Release/wp.self (build folder prog/wp; sources prog/{app,common,control,graphics,np,sound})
+pd0/app/NPXS10007/eboot	wp/prog/wp	pd0:app/NPXS10007/eboot.bin	pidata	string	D:/sce_prj/psp2/wp/prog/wp/PSP2_Release/wp.self (build folder prog/wp; sources prog/{app,common,control,graphics,np,sound})
 pup/cui_setupper	vsh/app/systemupdater/cui	pup:cui_setupper.self	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/systemupdater/cui (byte-identical copy of os0/ue/cui_setupper)
 pup/psp2swu	vsh/app/systemupdater	pup:psp2swu.self	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/systemupdater/{common/updater_main.cpp,cui/cui_updater_view.cpp,gui/updater_plugin.cpp} (0.925-0.926)
 slb2/kbl/SceDriverTzs	sys/internal/secure/driver_tzs	slb2:kbl/SceDriverTzs	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	ours	TrustZone-only module; no Sony folder known

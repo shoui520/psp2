@@ -109,7 +109,6 @@ os0/us/driver_us
 os0/us/libgpu_es4
 os0/us/libgxm_es4
 os0/us/libkernel
-pd0/app/NPXS10007/eboot
 pup/cui_setupper
 pup/psp2swu
 slb2/kbl/SceDriverTzs
