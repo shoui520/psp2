@@ -337,6 +337,7 @@ extern int npServiceInit(void);
 extern int npIpc2ServerStart(void);
 extern void npAccountNotifyBootSignIn(void);
 extern int nsxPushInfoEnqueueJob(void);
+extern int nsxPushInfoOnAccountEvent(void);
 extern int npSignInDialogStartModeA(int *outReqId, int dialogParam, SceUID pid);
 extern int npSignInDialogStartModeB(int *outReqId, int dialogParam, SceUID pid);
 extern int npSignInDialogStartModeC(int *outReqId, int dialogParam, SceUID pid);
@@ -473,7 +474,7 @@ static void shellNpOnAccountEvent(int eventType, void *userArg)
 		syncHandle.ClearWaitStatus();
 	} else if (eventType == 0 && !s_npWasSignedIn) {
 		s_npWasSignedIn = true;
-		nsxPushInfoEnqueueJob();
+		nsxPushInfoOnAccountEvent();
 	}
 }
 

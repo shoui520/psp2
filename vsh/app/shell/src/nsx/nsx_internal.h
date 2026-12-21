@@ -51,6 +51,7 @@ extern NsxXmlSaxParser *shellXmlSaxCreate(NsxXmlSaxParser *parser, NsxXmlNode *r
 extern NsxXmlSaxParser *shellXmlSaxDestroy(NsxXmlSaxParser *parser);
 extern int shellXmlSaxParse(NsxXmlSaxParser *parser, const char *chunk, SceSize size, bool isFinal);
 extern const paf::string *shellXmlNodeGetAttr(const NsxXmlNode *node, const char *attrName);
+extern const NsxXmlNode &shellXmlNodeFindChild(const NsxXmlNode *node, const char *name);
 static inline const paf::string *shellXmlNodeGetAttr(const NsxXmlNode *node,
 						     const paf::string &attrName)
 {
@@ -151,6 +152,7 @@ void nsxFreeMaterialList(paf::vector<NsxMaterialItem *> *materials);
 /* PushInfo job control (nsx_clock_updater.cpp / nsx_push_info.cpp) */
 int nsxPushInfoRegisterCron(void);
 int nsxPushInfoEnqueueJob(void);
+int nsxPushInfoOnAccountEvent(void);
 int nsxClockUpdaterRegisterCron(void);
 int nsxPushInfoRunCheck(void);
 

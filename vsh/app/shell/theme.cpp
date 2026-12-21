@@ -876,16 +876,14 @@ static bool themeParseThemeText(Locale locale, bool loadAllLangs, NsxXmlNode &no
 			} else {
 				int langIdx = (int)locale;
 				if (langIdx >= 0 && langIdx < LSDB_THEME_LANGUAGES) {
-					for (paf::list<NsxXmlNode>::iterator langIt = it->children.begin();
-					     langIt != it->children.end(); ++langIt) {
-						if (langIt->name == kThemeLangTagNames[langIdx]) {
-							if (langIt->text.size() > 128U)
-								return false;
-							paf::wstring converted;
-							common::Utf8ToUtf16(langIt->text, &converted, 0);
-							outText->m_language[langIdx] = converted;
-							break;
-						}
+					const NsxXmlNode &langNode =
+						shellXmlNodeFindChild(&(*it), kThemeLangTagNames[langIdx]);
+					if (langNode.name == kThemeLangTagNames[langIdx]) {
+						if (langNode.text.size() > 128U)
+							return false;
+						paf::wstring converted;
+						common::Utf8ToUtf16(langNode.text, &converted, 0);
+						outText->m_language[langIdx] = converted;
 					}
 				}
 			}

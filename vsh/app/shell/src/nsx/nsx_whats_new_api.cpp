@@ -115,7 +115,7 @@ paf::rtc::Tick nsxGetNextRefreshTick(void)
 
 class NsxPushInfoCheckJob : public paf::job::JobItem {
 public:
-	NsxPushInfoCheckJob() : paf::job::JobItem("SceNsxPushInfoCheckJob", NULL) {}
+	__attribute__((noinline)) NsxPushInfoCheckJob() : paf::job::JobItem("SceNsxPushInfoCheckJob", NULL) {}
 	virtual ~NsxPushInfoCheckJob() {}
 	virtual int Run()
 	{
@@ -130,7 +130,7 @@ public:
 
 class NsxUpdateNsxObjJob : public paf::job::JobItem {
 public:
-	NsxUpdateNsxObjJob(void *impl, void (*cb)(void *), void *cbArg, bool force)
+	__attribute__((noinline)) NsxUpdateNsxObjJob(void *impl, void (*cb)(void *), void *cbArg, bool force)
 		: paf::job::JobItem("SceNsxUpdateNsxObjJob", NULL),
 		  m_impl(impl),
 		  m_callback(cb),
@@ -158,10 +158,15 @@ private:
 	bool m_force;			/* +0x28 */
 };
 
-int nsxPushInfoEnqueueJob(void)
+__attribute__((noinline)) int nsxPushInfoEnqueueJob(void)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new NsxPushInfoCheckJob());
 	return liveareaCronEnqueueJob(job);
+}
+
+__attribute__((noinline)) int nsxPushInfoOnAccountEvent(void)
+{
+	return nsxPushInfoEnqueueJob();
 }
 
 void nsxPushInfoCronCallback(void *arg)
@@ -179,6 +184,8 @@ public:
 	~NsxWhatsNewAccessorImpl();
 	int LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
 			  paf::rtc::Tick *outNextRefreshTick);
+	__attribute__((noinline)) int LoadMaterialsWrapper(paf::vector<NsxMaterialItem *> *outMaterials,
+							   paf::rtc::Tick *outNextRefreshTick);
 	int RequestUpdate(bool force);
 
 private:
@@ -203,7 +210,7 @@ __attribute__((noinline)) NsxWhatsNewAccessorImpl::~NsxWhatsNewAccessorImpl()
 	liveareaCronUnregister(nsxWhatsNewCronCallback);
 }
 
-int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
+__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
 					   paf::rtc::Tick *outNextRefreshTick)
 {
 	m_mutex.Lock();
@@ -234,6 +241,12 @@ int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMa
 	}
 	m_mutex.Unlock();
 	return 0;
+}
+
+__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterialsWrapper(
+	paf::vector<NsxMaterialItem *> *outMaterials, paf::rtc::Tick *outNextRefreshTick)
+{
+	return LoadMaterials(outMaterials, outNextRefreshTick);
 }
 
 int NsxWhatsNewAccessorImpl::RequestUpdate(bool force)
@@ -336,7 +349,7 @@ int NsxWhatsNewAccessor::LoadMaterials(paf::vector<NsxMaterialItem *> *outMateri
 				       paf::rtc::Tick *outNextRefreshTick)
 {
 	if (impl != NULL) {
-		return impl->LoadMaterials(outMaterials, outNextRefreshTick);
+		return impl->LoadMaterialsWrapper(outMaterials, outNextRefreshTick);
 	}
 	return kNsxErrorInvalidState;
 }

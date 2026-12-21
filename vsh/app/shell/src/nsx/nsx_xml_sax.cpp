@@ -10,6 +10,21 @@ PAF_VECTOR_INLINE_DTOR(void *)
 
 #define NSX_XML_PARSE_CONTINUE	0x851001
 
+static paf::string s_emptyXmlString;
+static NsxXmlNode s_emptyXmlNode;
+
+const NsxXmlNode &shellXmlNodeFindChild(const NsxXmlNode *node, const char *name)
+{
+	NsxXmlNode *elem = const_cast<NsxXmlNode *>(node);
+	for (paf::list<NsxXmlNode>::iterator it = elem->children.begin();
+	     it != elem->children.end(); ++it) {
+		if (it->name == name) {
+			return *it;
+		}
+	}
+	return s_emptyXmlNode;
+}
+
 /* Base handler for one level of the XML document (vtable 0x8153E0AC) */
 class NsxXmlHandler {
 public:
@@ -47,6 +62,7 @@ public:
 	virtual int StartElement(const char *name, int length, const bXCe::AttributeList *attrs);
 	virtual int EndElement();
 	virtual int Characters(const char *ch, int length);
+	virtual NsxXmlHandler *GetChild(int index);
 
 private:
 	paf::vector<NsxXmlNode *> m_stack;
@@ -95,6 +111,17 @@ int NsxXmlElementHandler::Characters(const char *ch, int length)
 	}
 	m_stack.back()->text.append(ch, static_cast<SceSize>(length));
 	return 0;
+}
+
+NsxXmlHandler *NsxXmlElementHandler::GetChild(int index)
+{
+	if (index != 0) {
+		return NULL;
+	}
+	NsxXmlNode *parent = m_stack.back();
+	parent->children.push_back(NsxXmlNode());
+	m_stack.push_back(&parent->children.back());
+	return this;
 }
 
 /* bXCe SAX document handler forwarding events to the active NsxXmlHandler (vtable 0x8153E0D0) */
@@ -191,7 +218,7 @@ int NsxXmlSaxDocHandler::entityData(void *userData, int entityType,
 /* Complete SAX parser wrapper (0x38 bytes, vtable 0x8153E12C) */
 class NsxXmlSaxBuilder : public NsxXmlHandler {
 public:
-	NsxXmlSaxBuilder(NsxXmlNode *root)
+	__attribute__((noinline)) NsxXmlSaxBuilder(NsxXmlNode *root)
 		: NsxXmlHandler(NULL),
 		  m_element(this, root),
 		  m_resolveEntity(false),

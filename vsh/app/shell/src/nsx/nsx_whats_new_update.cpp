@@ -173,6 +173,10 @@ static __attribute__((noinline)) int nsxDownloadHttpToFile(const paf::string &ds
 struct NsxImagePair {
 	paf::string fileName;
 	paf::string url;
+	bool operator==(const NsxImagePair &other) const
+	{
+		return fileName == other.fileName;
+	}
 };
 
 static __attribute__((noinline)) bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
@@ -385,16 +389,9 @@ static __attribute__((noinline)) int nsxSyncImagesAndCommit(paf::thread::Mutex *
 	paf::list<NsxImagePair> &imagesRef = const_cast<paf::list<NsxImagePair> &>(images);
 	for (paf::list<NsxImagePair>::iterator it = imagesRef.begin();
 	     it != imagesRef.end(); ++it) {
-		bool found = false;
-		for (paf::list<NsxImagePair>::iterator ex = existing.begin();
-		     ex != existing.end(); ++ex) {
-			if (ex->fileName == it->fileName) {
-				existing.erase(ex);
-				found = true;
-				break;
-			}
-		}
-		if (!found) {
+		SceSize prevSize = existing.size();
+		existing.remove(*it);
+		if (existing.size() == prevSize) {
 			toDownload.push_back(*it);
 		}
 	}
