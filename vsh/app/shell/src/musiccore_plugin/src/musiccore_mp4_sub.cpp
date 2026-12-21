@@ -83,6 +83,12 @@ void Mp4BoxBase::SetBoxOffset(uint32_t offset)
 	m_boxOffset = offset;
 }
 
+/* 0x811FFC4C */
+__attribute__((noinline)) void Mp4BoxBase::ClearPayloadSize()
+{
+	m_payloadSize = 0;
+}
+
 void Mp4BoxBase::Reset()
 {
 	m_boxOffset = 0;
@@ -428,6 +434,26 @@ Mp4SampleTableParserBase::~Mp4SampleTableParserBase()
 {
 }
 
+__attribute__((noinline)) Mp4FileTypeBoxBase::Mp4FileTypeBoxBase()
+	: Mp4BoxBase(),
+	  m_tableFlags(0),
+	  m_tableSize(0)
+{
+}
+
+__attribute__((noinline)) Mp4FileTypeBoxBase::~Mp4FileTypeBoxBase()
+{
+}
+
+__attribute__((noinline)) Mp4FileTypeParserBase::Mp4FileTypeParserBase(MusicCoreFileStream *stream, uint8_t slot)
+	: Mp4BoxParserBase(stream, slot)
+{
+}
+
+__attribute__((noinline)) Mp4FileTypeParserBase::~Mp4FileTypeParserBase()
+{
+}
+
 /* =========================================================================
  * Mp4EsdsBox / Mp4EsdsParser (0x811FF930..0x811FFC27)
  * ========================================================================= */
@@ -595,6 +621,42 @@ int Mp4EsdsParser::Parse(uint32_t offset, uint32_t size, Mp4EsdsBox *outBox, int
 	return 1;
 }
 
+/* 0x81200580 */
+__attribute__((noinline)) int Mp4EsdsParser::ParseEsdsHeader(const Mp4BoxBase *parent,
+							     const char *fourcc,
+							     Mp4FullBoxBase *outBox, int *outErr)
+{
+	if (ParseFullHeader(parent, fourcc, outBox, outErr) == 0)
+		return 0;
+	outBox->m_fullPayloadOffset = outBox->m_payloadOffset;
+	*outErr = 0;
+	return 1;
+}
+
+/* 0x8120111A */
+static __attribute__((noinline)) uint32_t mp4ReadBits(const uint8_t *buf,
+						      uint32_t bitOffset, uint8_t bitCount)
+{
+	uint32_t endBit = bitOffset + bitCount;
+	uint32_t endByte = endBit >> 3;
+	uint32_t curByte = bitOffset >> 3;
+	uint32_t result = 0;
+	if (curByte <= endByte) {
+		const uint8_t *p = buf + curByte;
+		do {
+			uint32_t startBitInByte = (curByte == (bitOffset >> 3)) ? (bitOffset & 7u) : 0u;
+			uint32_t endBitInByte = (curByte == endByte) ? (endBit & 7u) : 8u;
+			uint32_t bits = endBitInByte - startBitInByte;
+			uint8_t byteVal = *p++;
+			++curByte;
+			result = (result << bits) |
+				 ((byteVal >> (8u - endBitInByte)) &
+				  static_cast<uint8_t>((1u << bits) - 1u));
+		} while (curByte <= endByte);
+	}
+	return result;
+}
+
 /* 0x811FFBF8 */
 int Mp4EsdsParser::ParseAudioSpecificConfig(const uint8_t *buf, uint32_t size,
 					    Mp4EsdsBox *outBox, int *outErr)
@@ -605,10 +667,10 @@ int Mp4EsdsParser::ParseAudioSpecificConfig(const uint8_t *buf, uint32_t size,
 		return 0;
 	}
 
-	uint8_t objType = (uint8_t)((buf[0] >> 3) & 0x1Fu);
-	uint8_t srIdx = (uint8_t)(((buf[0] & 0x07u) << 1) | ((buf[1] >> 7) & 0x01u));
-	uint8_t chCfg = (uint8_t)((buf[1] >> 3) & 0x0Fu);
-	uint8_t frameLenFlag = (uint8_t)((buf[1] >> 2) & 0x01u);
+	uint8_t objType = static_cast<uint8_t>(mp4ReadBits(buf, 0, 5));
+	uint8_t srIdx = static_cast<uint8_t>(mp4ReadBits(buf, 5, 4));
+	uint8_t chCfg = static_cast<uint8_t>(mp4ReadBits(buf, 9, 4));
+	uint8_t frameLenFlag = static_cast<uint8_t>(mp4ReadBits(buf, 13, 1));
 
 	if (objType != 2u && objType != 5u) {
 		*outErr = (int)0x80280021u;
@@ -658,7 +720,7 @@ int Mp4EsdsParser::ParseAudioSpecificConfig(const uint8_t *buf, uint32_t size,
  * ========================================================================= */
 
 Mp4FtypBox::Mp4FtypBox()
-	: Mp4BoxBase(),
+	: Mp4FileTypeBoxBase(),
 	  m_minorVersion(0),
 	  m_compatCount(0)
 {
@@ -677,12 +739,12 @@ uint32_t Mp4FtypBox::GetChildOffset() const
 	return m_boxOffset + 20u;
 }
 
-Mp4FtypParser::Mp4FtypParser(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4BoxParserBase(stream, slot)
+__attribute__((noinline)) Mp4FtypParser::Mp4FtypParser(MusicCoreFileStream *stream, uint8_t slot)
+	: Mp4FileTypeParserBase(stream, slot)
 {
 }
 
-Mp4FtypParser::~Mp4FtypParser()
+__attribute__((noinline)) Mp4FtypParser::~Mp4FtypParser()
 {
 }
 
@@ -816,12 +878,12 @@ uint32_t Mp4AudioSampleBox::GetChildOffset() const
 	return m_payloadOffset;
 }
 
-Mp4AudioSampleParser::Mp4AudioSampleParser(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4ContainerBoxParserBase(stream, slot)
+__attribute__((noinline)) Mp4AudioSampleParser::Mp4AudioSampleParser(MusicCoreFileStream *stream, uint8_t slot)
+	: Mp4BoxParserBase(stream, slot)
 {
 }
 
-Mp4AudioSampleParser::~Mp4AudioSampleParser()
+__attribute__((noinline)) Mp4AudioSampleParser::~Mp4AudioSampleParser()
 {
 }
 
@@ -902,12 +964,12 @@ uint32_t Mp4StsdBox::GetChildOffset() const
 	return m_fullPayloadOffset;
 }
 
-Mp4StsdParser::Mp4StsdParser(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4FullBoxParserBase(stream, slot)
+__attribute__((noinline)) Mp4StsdParser::Mp4StsdParser(MusicCoreFileStream *stream, uint8_t slot)
+	: Mp4SampleEntryParserBase(stream, slot)
 {
 }
 
-Mp4StsdParser::~Mp4StsdParser()
+__attribute__((noinline)) Mp4StsdParser::~Mp4StsdParser()
 {
 }
 
@@ -915,7 +977,8 @@ Mp4StsdParser::~Mp4StsdParser()
 int Mp4StsdParser::Parse(const Mp4BoxBase *stblBox, uint32_t startOffset,
 			 Mp4StsdBox *outBox, int *outErr)
 {
-	if (ParseFullHeader(stblBox, "stsd", outBox, outErr) == 0)
+	if (static_cast<Mp4FullBoxParserBase *>(static_cast<Mp4BoxParserBase *>(this))
+		    ->ParseFullHeader(stblBox, "stsd", outBox, outErr) == 0)
 		return 0;
 	uint32_t hdrOff = outBox->m_fullPayloadOffset;
 	if (outBox->m_payloadSize < hdrOff + 3u) {
@@ -1327,7 +1390,7 @@ uint32_t Mp4SounBox::GetChildOffset() const
 }
 
 Mp4SounParser::Mp4SounParser(MusicCoreFileStream *stream, uint8_t slot)
-	: Mp4FullBoxParserBase(stream, slot)
+	: Mp4FtypParser(stream, slot)
 {
 }
 
@@ -1342,7 +1405,8 @@ int Mp4SounParser::Parse(const Mp4BoxBase *stblBox, Mp4SounBox *outBox, int *out
 		*outErr = (int)0x80280025u;
 		return 0;
 	}
-	if (ParseFullHeader(stblBox, "stsd", outBox, outErr) == 0)
+	if (static_cast<Mp4FullBoxParserBase *>(static_cast<Mp4BoxParserBase *>(this))
+		    ->ParseFullHeader(stblBox, "stsd", outBox, outErr) == 0)
 		return 0;
 	if (outBox->m_payloadSize < 8u) {
 		*outErr = (int)0x80280022u;

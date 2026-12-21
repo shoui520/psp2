@@ -612,13 +612,13 @@ int Mp3FrameHeader::Parse(uint32_t rawWord)
 }
 
 /* 0x811EB98C */
-int Mp3FrameHeader::GetBitRate() const
+__attribute__((noinline)) int Mp3FrameHeader::GetBitRate() const
 {
 	return mp3GetBitRate(word);
 }
 
 /* 0x811EB996 */
-int Mp3FrameHeader::GetSampleRate() const
+__attribute__((noinline)) int Mp3FrameHeader::GetSampleRate() const
 {
 	return mp3GetSampleRate(word);
 }

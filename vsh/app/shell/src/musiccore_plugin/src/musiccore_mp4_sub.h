@@ -19,6 +19,7 @@ public:
 	void SetBoxType(const char *type);
 	void SetBoxOffset(uint32_t offset);
 	void Reset();
+	void ClearPayloadSize();
 
 	uint32_t m_boxOffset;		/* +0x04 */
 	uint32_t m_boxSize;		/* +0x08 */
@@ -126,6 +127,24 @@ public:
 	virtual ~Mp4SampleTableParserBase();
 };
 
+/* FileType / Soun base (0x815343B0, size 0x20) */
+class Mp4FileTypeBoxBase : public Mp4BoxBase {
+public:
+	__attribute__((noinline)) Mp4FileTypeBoxBase();
+	__attribute__((noinline)) virtual ~Mp4FileTypeBoxBase();
+	virtual uint32_t GetChildOffset() const = 0;
+
+	uint16_t m_tableFlags;		/* +0x18 */
+	uint32_t m_tableSize;		/* +0x1C */
+};
+
+/* FileType / Soun parser base (0x815343C4, size 0x0C) */
+class Mp4FileTypeParserBase : public Mp4BoxParserBase {
+public:
+	__attribute__((noinline)) Mp4FileTypeParserBase(MusicCoreFileStream *stream, uint8_t slot);
+	__attribute__((noinline)) virtual ~Mp4FileTypeParserBase();
+};
+
 /* ---- Concrete Boxes & Parsers ---- */
 
 /* esds (0x81534194, size 0x38) */
@@ -167,27 +186,29 @@ public:
 	virtual ~Mp4EsdsParser();
 
 	int Parse(uint32_t offset, uint32_t size, Mp4EsdsBox *outBox, int *outErr);
+	int ParseEsdsHeader(const Mp4BoxBase *parent, const char *fourcc,
+			    Mp4FullBoxBase *outBox, int *outErr);
 	int ParseAudioSpecificConfig(const uint8_t *buf, uint32_t size,
 				     Mp4EsdsBox *outBox, int *outErr);
 };
 
 /* ftyp (0x815341DC, size 0x28) */
-class Mp4FtypBox : public Mp4BoxBase {
+class Mp4FtypBox : public Mp4FileTypeBoxBase {
 public:
 	Mp4FtypBox();
 	virtual ~Mp4FtypBox();
 	virtual uint32_t GetChildOffset() const;
 
-	uint8_t m_majorBrand[4];	/* +0x1C */
-	uint32_t m_minorVersion;	/* +0x20 */
-	uint32_t m_compatCount;		/* +0x24 */
+	uint8_t m_majorBrand[4];	/* +0x20 */
+	uint32_t m_minorVersion;	/* +0x24 */
+	uint32_t m_compatCount;		/* +0x28 */
 };
 
 /* ftyp parser (0x815341F0, size 0x0C) */
-class Mp4FtypParser : public Mp4BoxParserBase {
+class Mp4FtypParser : public Mp4FileTypeParserBase {
 public:
-	Mp4FtypParser(MusicCoreFileStream *stream, uint8_t slot);
-	virtual ~Mp4FtypParser();
+	__attribute__((noinline)) Mp4FtypParser(MusicCoreFileStream *stream, uint8_t slot);
+	__attribute__((noinline)) virtual ~Mp4FtypParser();
 
 	int Parse(Mp4FtypBox *outBox, int *outErr);
 	int HasBrand(const Mp4FtypBox *box, const char *brand);
@@ -252,10 +273,10 @@ public:
 };
 
 /* stsd parser (0x815342C8, size 0x0C) */
-class Mp4StsdParser : public Mp4FullBoxParserBase {
+class Mp4StsdParser : public Mp4SampleEntryParserBase {
 public:
-	Mp4StsdParser(MusicCoreFileStream *stream, uint8_t slot);
-	virtual ~Mp4StsdParser();
+	__attribute__((noinline)) Mp4StsdParser(MusicCoreFileStream *stream, uint8_t slot);
+	__attribute__((noinline)) virtual ~Mp4StsdParser();
 
 	int Parse(const Mp4BoxBase *stblBox, uint32_t startOffset,
 		  Mp4StsdBox *outBox, int *outErr);
@@ -419,10 +440,10 @@ public:
 };
 
 /* (0x81534280, size 0x0C) */
-class Mp4AudioSampleParser : public Mp4ContainerBoxParserBase {
+class Mp4AudioSampleParser : public Mp4BoxParserBase {
 public:
-	Mp4AudioSampleParser(MusicCoreFileStream *stream, uint8_t slot);
-	virtual ~Mp4AudioSampleParser();
+	__attribute__((noinline)) Mp4AudioSampleParser(MusicCoreFileStream *stream, uint8_t slot);
+	__attribute__((noinline)) virtual ~Mp4AudioSampleParser();
 
 	int ParseChild(const Mp4BoxBase *parent, Mp4BoxBase *outBox, int *outErr);
 };
@@ -527,7 +548,7 @@ public:
 };
 
 /* soun parser (0x81534460, size 0x0C) */
-class Mp4SounParser : public Mp4FullBoxParserBase {
+class Mp4SounParser : public Mp4FtypParser {
 public:
 	Mp4SounParser(MusicCoreFileStream *stream, uint8_t slot);
 	virtual ~Mp4SounParser();

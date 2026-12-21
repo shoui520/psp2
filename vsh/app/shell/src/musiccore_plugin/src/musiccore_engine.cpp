@@ -11,6 +11,7 @@
 #include <allocator/heap_allocator.h>
 #include "../../../shell.h"
 #include "musiccore_engine.h"
+#include "musiccore_playlists.h"
 #include "musiccore_player_base.h"
 #include "musiccore_player_types.h"
 #include "musiccore_playlists.h"
@@ -2660,75 +2661,105 @@ __attribute__((noinline)) void MusicCoreEngine::NotifySystemState(uint8_t force)
 }
 
 /* 0x811D79E4 */
-int MusicCoreEngine::HandleSlotCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
-				   const void *reqBuf, uint8_t *ioFlags)
+struct MusicCoreLoadTrackReqBuf {
+	uint32_t flags;			/* +0x00 */
+	MusicCoreRejList *rejList;	/* +0x04 */
+	const char *sql;		/* +0x08 */
+	int idType;			/* +0x0C */
+	int startIdx;			/* +0x10 */
+	int shuffleMode;		/* +0x14 */
+	uint32_t listIdLo;		/* +0x18 */
+	uint32_t listIdHi;		/* +0x1C */
+	int playFlag;			/* +0x20 */
+	int paramA;			/* +0x24 */
+	int repeatMode;			/* +0x28 */
+};
+
+struct MusicCoreLoadUriReqBuf {
+	uint32_t flags;			/* +0x00 */
+	MusicCoreRejList *rejList;	/* +0x04 */
+	int playFlag;			/* +0x08 */
+	const char *uri;		/* +0x0C */
+	int uriFlag;			/* +0x10 */
+};
+
+int MusicCoreEngine::PrepareUriWorkBuf(MusicCorePlayerCmd *cmd)
 {
-	MusicCorePlayerBase *slot = GetPlayerSlot(slotId, 1);
-	if (slot == NULL)
+	if (cmd == NULL)
 		return MUSICCORE_ERR_PARAM;
+	if (m_pool == NULL)
+		return MUSICCORE_ERR_INTERNAL;
 
-	MusicCorePlayerCmd cmd;
-	cmd.reserved[0] = 0;
-	cmd.reserved[1] = 0;
-	cmd.tagLo = handleId;
-	cmd.tagFlags = 0;
-	cmd.cmdCode = cmdCode;
-	cmd.payload = const_cast<void *>(reqBuf);
+	int ret = 0;
+	if (cmd->cmdCode == 0x3111u) {
+		MusicCoreLoadTrackReqBuf *req =
+			static_cast<MusicCoreLoadTrackReqBuf *>(cmd->payload);
+		if (req == NULL)
+			return MUSICCORE_ERR_PARAM;
 
-	switch (cmdCode) {
-	case 0x3100u:
-		return slot->HandleCmdEnableA(&cmd, ioFlags);
-	case 0x3101u:
-		return slot->HandleCmdDisableA(&cmd, ioFlags);
-	case 0x3102u:
-		return slot->HandleCmdStop(&cmd, ioFlags);
-	case 0x3103u:
-		return slot->HandleCmdPlay(&cmd, ioFlags);
-	case 0x3104u:
-		return slot->HandleCmdPause(&cmd, ioFlags);
-	case 0x3105u:
-		return slot->HandleCmdSetRepeat(&cmd, ioFlags);
-	case 0x3106u:
-		return slot->HandleCmdSetShuffle(&cmd, ioFlags);
-	case 0x3107u:
-		return slot->HandleCmdSetEq(&cmd, ioFlags);
-	case 0x3108u:
-		return slot->HandleCmdLoadTrack(&cmd, ioFlags);
-	case 0x3109u:
-		return slot->HandleCmdLoadUri(&cmd, ioFlags);
-	case 0x310Au:
-		return slot->HandleCmdSetPlayParam(&cmd, ioFlags);
-	case 0x3114u:
-		return slot->HandleCmdSetVolume(&cmd, ioFlags);
-	case 0x3115u:
-		return slot->HandleCmdSetEffect(&cmd, ioFlags);
-	case 0x3117u:
-		return slot->HandleCmdTrickPlay(&cmd, ioFlags);
-	case 0x3118u:
-		return slot->HandleCmdSuspend(&cmd, ioFlags);
-	case 0x3119u:
-		return slot->HandleCmdReleaseAudio(&cmd, ioFlags);
-	case 0x311Bu:
-		return slot->HandleCmdResume(&cmd, ioFlags);
-	case 0x3200u:
-		return slot->HandleSessionEvent(&cmd, ioFlags);
-	case 0x3201u:
-		return slot->HandleSessionNotify1(&cmd, ioFlags);
-	case 0x3203u:
-		return slot->HandleSessionNotify3(&cmd, ioFlags);
-	case 0x3204u:
-		return slot->HandleSessionNotify4(&cmd, ioFlags);
-	case 0x3205u:
-		return slot->HandleSessionNotify5(&cmd, ioFlags);
-	case 0x3206u:
-		return slot->HandleSessionNotify6(&cmd, ioFlags);
-	case 0x3207u:
-		return slot->HandleSessionReject(&cmd, ioFlags);
-	case 0x3300u:
-		return slot->HandleDbEvent(&cmd, ioFlags);
-	default:
-		return 0;
+		MusicCoreRejList *rejList = NULL;
+		ret = m_pool->AllocRejList(&rejList);
+		if (rejList == NULL)
+			return MUSICCORE_ERR_INTERNAL;
+
+		void *mem = rejList->AllocSlot(0x830u);
+		if (mem == NULL)
+			return static_cast<int>(0x8FFF0004u);
+
+		MusicCoreRejTrackNode *node = new (mem) MusicCoreRejTrackNode(
+			req->sql, req->idType, req->startIdx,
+			req->listIdLo, req->listIdHi,
+			0x830u, 0x830u, req->paramA, req->repeatMode);
+		if (node == NULL)
+			return MUSICCORE_ERR_INTERNAL;
+
+		rejList->PushBack(node);
+		req->rejList = rejList;
+		MusicCorePlayerBase *slot =
+			GetPlayerSlot(static_cast<uint8_t>(cmd->tagFlags & 0xFFu), 1);
+		if (slot != NULL) {
+			if (slot->m_customLimit == -1)
+				slot->m_customLimit = 1;
+			else
+				slot->m_customLimit++;
+		}
+		return ret;
 	}
+	if (cmd->cmdCode == 0x3112u) {
+		MusicCoreLoadUriReqBuf *req =
+			static_cast<MusicCoreLoadUriReqBuf *>(cmd->payload);
+		if (req == NULL)
+			return MUSICCORE_ERR_PARAM;
+
+		MusicCoreRejList *rejList = NULL;
+		ret = m_pool->AllocRejList(&rejList);
+		if (rejList == NULL)
+			return MUSICCORE_ERR_INTERNAL;
+
+		uint32_t allocSize =
+			(static_cast<uint32_t>(sce_paf_strlen(req->uri)) & ~7u) + 0x58u;
+		void *mem = rejList->AllocSlot(allocSize);
+		if (mem == NULL)
+			return static_cast<int>(0x8FFF0004u);
+
+		MusicCoreRejUriNode *node = new (mem) MusicCoreRejUriNode(
+			req->uri, req->uriFlag, allocSize, 0x50u);
+		if (node == NULL)
+			return MUSICCORE_ERR_INTERNAL;
+
+		rejList->PushBack(node);
+		req->rejList = rejList;
+		MusicCorePlayerBase *slot =
+			GetPlayerSlot(static_cast<uint8_t>(cmd->tagFlags & 0xFFu), 1);
+		if (slot != NULL) {
+			if (slot->m_customLimit == -1)
+				slot->m_customLimit = 1;
+			else
+				slot->m_customLimit++;
+		}
+		return ret;
+	}
+	return 0;
 }
 
 /* 0x811D7D0E */
@@ -2869,9 +2900,23 @@ int MusicCoreEngine::RunLoop()
 			m_stopRequested = 1;
 		else if ((tag.cmdCode & 0x8000u) != 0)
 			reply.result = HandleEngineCmd(item, fromStored ? NULL : &reply, &eventFlags);
-		else
-			reply.result = HandleSlotCmd(tag.handleId, tag.slotId, tag.cmdCode,
-						     item->reqBuf, &eventFlags);
+		else {
+			MusicCorePlayerCmd pcmd;
+			pcmd.reserved[0] = 0;
+			pcmd.reserved[1] = 0;
+			pcmd.tagLo = tag.handleId;
+			pcmd.tagFlags = tag.slotId;
+			pcmd.cmdCode = tag.cmdCode;
+			pcmd.payload = item->reqBuf;
+			reply.result = PrepareUriWorkBuf(&pcmd);
+			if (reply.result == 0) {
+				MusicCorePlayerBase *slot = GetPlayerSlot(tag.slotId, 1);
+				if (slot != NULL)
+					reply.result = slot->DispatchCmd(&pcmd, &eventFlags);
+				else
+					reply.result = MUSICCORE_ERR_PARAM;
+			}
+		}
 
 		if ((eventFlags & 4u) != 0) {
 			SwitchActiveSlot(&eventFlags, 0, 0, 0);
@@ -2879,6 +2924,9 @@ int MusicCoreEngine::RunLoop()
 		}
 		NotifySystemState(0);
 		if ((eventFlags & 0x10u) != 0) {
+			MusicCorePlayerBase *activeSlot = GetPlayerSlot(tag.slotId, 0);
+			if (activeSlot != NULL)
+				activeSlot->SetMetaReady(1);
 			if (HasActiveMetaReady())
 				NotifyAllSlots();
 		}

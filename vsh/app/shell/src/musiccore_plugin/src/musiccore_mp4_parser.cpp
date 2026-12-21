@@ -170,14 +170,14 @@ int MusicCoreMp4Reader::Close()
 	m_stream->Close();
 	m_openResult = -1;
 	m_curSampleIdx = -1;
-	m_mdhdBox.ResetFullBox();
-	m_stblBox.Reset();
-	m_sttsBox.ResetFullBox();
-	m_stszBox.ResetFullBox();
-	m_stscBox.ResetFullBox();
-	m_stcoBox.ResetFullBox();
-	m_mp4aBox.Reset();
-	m_esdsBox.ResetEsds();
+	m_mdhdBox.ClearPayloadSize();
+	m_stblBox.ClearPayloadSize();
+	m_sttsBox.ClearPayloadSize();
+	m_stszBox.ClearPayloadSize();
+	m_stscBox.ClearPayloadSize();
+	m_stcoBox.ClearPayloadSize();
+	m_mp4aBox.ClearPayloadSize();
+	m_esdsBox.ClearPayloadSize();
 	m_sampleTable.ResetState();
 	return 0;
 }

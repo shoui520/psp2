@@ -388,7 +388,8 @@ int MusicCoreSessionStateMachine::QueryTagsOrClear(MusicCoreTrackMeta *meta, voi
 }
 
 /* 0x811E4EAC */
-static void calcSkipDirection(uint32_t req, int repeatMode, int speed, int wrapFlag,
+/* 0x811E4EAC */
+static __attribute__((noinline)) void calcSkipDirection(uint32_t req, int repeatMode, int speed, int wrapFlag,
 			      int *outMode, int *outStep)
 {
 	if ((req >> 16) == 0xFFFEu)

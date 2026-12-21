@@ -2120,3 +2120,93 @@ int musicCoreFormatRejNode(MusicCorePlayerBase *player,
 		return MUSICCORE_ERR_PARAM;
 	return 0;
 }
+
+/* 0x811DC89C */
+int MusicCorePlayerBase::SetMetaReady(uint8_t enable)
+{
+	uint32_t tagLo = 0;
+	uint32_t tagHi = (static_cast<uint32_t>(m_slotId) & 0xFFu) | 0x8000u;
+	if (enable != 1u) {
+		m_metaReady = 0;
+		return 0;
+	}
+	if (m_session != NULL) {
+		m_metaReady = 1;
+		int ret = m_session->PostCmdResetTrack(
+			0, tagLo, tagHi | (0x8108u << 16), enable, 1);
+		if (ret != 0)
+			m_metaReady = 0;
+		return ret;
+	}
+	if (m_curState.mediaSource != NULL) {
+		if (m_dbMgr == NULL) {
+			m_metaReady = 0;
+			return MUSICCORE_ERR_INTERNAL;
+		}
+		MusicCorePlaylistBase *pl =
+			static_cast<MusicCorePlaylistBase *>(m_curState.mediaSource);
+		pl->NotifyCurTrack(m_curState.codecMode, &m_curState.positionUs);
+		uint32_t flags = (enable != 0) ? 0xFFFC0001u : 0xFFFC0000u;
+		int ret = m_dbMgr->PostCmdSetTrackParams(
+			reinterpret_cast<int>(m_curState.mediaSource),
+			static_cast<int>(flags),
+			-1,
+			static_cast<int>(m_curState.durationUs),
+			static_cast<int>(m_curState.durationUs >> 32),
+			static_cast<int>(m_curState.positionUs),
+			static_cast<int>(m_curState.positionUs >> 32),
+			m_curState.playParamA,
+			m_curState.shuffleMode,
+			0,
+			-1,
+			m_curState.playParamB,
+			0,
+			makeDbTagFromPair(tagLo, tagHi | (0x8108u << 16)),
+			1);
+		if (ret != 0) {
+			m_metaReady = 0;
+		} else {
+			m_metaReady = 1;
+			m_extraState++;
+		}
+		return ret;
+	}
+	m_metaReady = 0;
+	return 0;
+}
+
+/* 0x811DCAC8 */
+int MusicCorePlayerBase::DispatchCmd(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags)
+{
+	switch (cmd->cmdCode) {
+	case 0x3102u: return HandleCmdEnableA(cmd, ioFlags);
+	case 0x3103u: return HandleCmdDisableA(cmd, ioFlags);
+	case 0x3105u: return HandleCmdStop(cmd, ioFlags);
+	case 0x310Au: return HandleCmdPlay(cmd, ioFlags);
+	case 0x310Bu: return HandleCmdPause(cmd, ioFlags);
+	case 0x310Cu: return HandleCmdSuspend(cmd, ioFlags);
+	case 0x310Du: return HandleCmdSetPlayParam(cmd, ioFlags);
+	case 0x310Eu: return HandleCmdSetRepeat(cmd, ioFlags);
+	case 0x310Fu: return HandleCmdSetShuffle(cmd, ioFlags);
+	case 0x3111u: return HandleCmdLoadTrack(cmd, ioFlags);
+	case 0x3112u: return HandleCmdLoadUri(cmd, ioFlags);
+	case 0x3113u: return HandleCmdSetLogPath(cmd, ioFlags);
+	case 0x311Au: return HandleCmdResetTrack(cmd, ioFlags);
+	case 0x3114u: return HandleCmdSetVolume(cmd, ioFlags);
+	case 0x3115u: return HandleCmdSetEffect(cmd, ioFlags);
+	case 0x3116u: return HandleCmdSetEq(cmd, ioFlags);
+	case 0x3117u: return HandleCmdTrickPlay(cmd, ioFlags);
+	case 0x3118u: return HandleCmdReleaseAudio(cmd, ioFlags);
+	case 0x3119u: return HandleCmdResume(cmd, ioFlags);
+	case 0x311Bu: return HandleCmdFlushLog(cmd, ioFlags);
+	case 0x3200u: return HandleSessionEvent(cmd, ioFlags);
+	case 0x3201u: return HandleSessionNotify1(cmd, ioFlags);
+	case 0x3203u: return HandleSessionNotify3(cmd, ioFlags);
+	case 0x3204u: return HandleSessionNotify4(cmd, ioFlags);
+	case 0x3205u: return HandleSessionNotify5(cmd, ioFlags);
+	case 0x3206u: return HandleSessionNotify6(cmd, ioFlags);
+	case 0x3207u: return HandleSessionReject(cmd, ioFlags);
+	case 0x3400u: return HandleDbEvent(cmd, ioFlags);
+	default:      return MUSICCORE_ERR_PARAM;
+	}
+}

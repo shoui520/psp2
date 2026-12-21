@@ -228,6 +228,8 @@ public:
 	void ClearMatchingRejList(void *mediaSource);
 	int FillQueryInfo(MusicCoreSlotQueryHeader *outInfo, int *outVolume, uint8_t *outHasVolume);
 	int PopError(uint32_t *ioSize, int rejMode, void *outBuf, uint8_t *outHasError);
+	int SetMetaReady(uint8_t enable);
+	int DispatchCmd(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
 
 	int8_t m_type;				/* +0x04 */
 	uint8_t m_slotId;			/* +0x05 */
@@ -408,8 +410,7 @@ public:
 			const void *reqBuf, uint32_t reqSize,
 			MusicCoreCmdReply *outReply, uint8_t *ioEventFlags);
 	void NotifySystemState(uint8_t force);
-	int HandleSlotCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
-			  const void *reqBuf, uint8_t *ioFlags);
+	int PrepareUriWorkBuf(MusicCorePlayerCmd *cmd);
 	int HasSystemStateChanged(const MusicCoreSystemStateReport *report);
 	int NotifyAllSlots();
 	int MapError(int errCode);

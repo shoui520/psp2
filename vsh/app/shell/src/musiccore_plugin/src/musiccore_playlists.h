@@ -40,25 +40,28 @@ public:
 
 class MusicCoreRejUriNode : public MusicCoreRejNode {
 public:
-	MusicCoreRejUriNode(const char *uri, uint32_t allocSize, uint32_t reqSize);
+	MusicCoreRejUriNode(const char *uri, int uriFlag, uint32_t allocSize, uint32_t reqSize);
 	static void operator delete(void *p) {
 		if (p != 0)
 			static_cast<MusicCoreRejUriNode *>(p)->~MusicCoreRejUriNode();
 	}
 	virtual ~MusicCoreRejUriNode() {}
 	virtual uint32_t GetSize() const {
-		return (static_cast<uint32_t>(sce_paf_strlen(m_uri)) & ~7u) + 0x58u;
+		return (static_cast<uint32_t>(sce_paf_strlen(m_uriPtr)) & ~7u) + 0x58u;
 	}
 
 	int m_uriPad;			/* +0x10 */
 	int m_status;			/* +0x14 */
-	int m_extra[10];		/* +0x18..+0x3F */
+	char *m_uriPtr;			/* +0x18 */
+	int m_uriPtrPad;		/* +0x1C */
+	int64_t m_trackId;		/* +0x20 */
+	int m_trackIndex;		/* +0x28 */
+	int m_extra[5];			/* +0x2C..+0x3F */
 	uint8_t m_flag;			/* +0x40 */
 	uint8_t m_flagPad[3];		/* +0x41..+0x43 */
 	int m_playCount;		/* +0x44 */
 	int m_resumePos;		/* +0x48 */
-	int m_uriAlign;			/* +0x4C */
-	char m_uri[1];			/* +0x50.. */
+	int m_uriFlag;			/* +0x4C */
 };
 
 class MusicCoreShuffleRowidResult : public dbutil::RowidResult {

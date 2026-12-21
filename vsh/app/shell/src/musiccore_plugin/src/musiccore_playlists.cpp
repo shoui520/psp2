@@ -279,25 +279,39 @@ MusicCoreRejTrackNode::MusicCoreRejTrackNode(const char *sql, int idType, int st
 }
 
 /* 0x811F2148 */
-MusicCoreRejUriNode::MusicCoreRejUriNode(const char *uri, uint32_t allocSize, uint32_t reqSize)
+MusicCoreRejUriNode::MusicCoreRejUriNode(const char *uri, int uriFlag,
+					 uint32_t allocSize, uint32_t reqSize)
 {
-	m_prev = NULL;
-	m_next = NULL;
-	m_nodeId = 1u;
-	m_status = 2;
 	m_flag = 0;
+	m_prev = NULL;
+	m_nodeId = 1u;
+	m_next = NULL;
+	m_uriPad = 0;
+	m_status = 2;
+	m_uriPtr = NULL;
+	m_trackId = -1;
+	m_trackIndex = -1;
+	uint32_t alignedReq = ((reqSize - 1u) & ~7u) + 8u;
+	m_extra[0] = 0;
+	m_extra[1] = 0;
+	m_extra[2] = 0;
+	m_extra[3] = 0;
+	m_extra[4] = 0;
 	m_playCount = 0;
 	m_resumePos = 0;
-	uint32_t alignedReq = ((reqSize - 1u) & ~7u) + 8u;
-	if (alignedReq <= allocSize && uri != NULL) {
-		SceSize len = sce_paf_strlen(uri);
-		if (len < allocSize - 0x50u) {
-			sce_paf_memcpy(m_uri, uri, len + 1u);
-		} else {
-			sce_paf_memcpy(m_uri, uri, allocSize - 0x51u);
-			m_uri[allocSize - 0x51u] = '\0';
-		}
+	m_uriFlag = uriFlag;
+	if (alignedReq > allocSize || uri == NULL || allocSize < alignedReq)
+		return;
+	SceSize len = sce_paf_strlen(uri);
+	if (allocSize < (len & ~7u) + alignedReq + 8u)
+		return;
+	char *dst = reinterpret_cast<char *>(this) + alignedReq;
+	m_uriPtr = dst;
+	if (dst != NULL) {
+		sce_paf_strncpy(dst, uri, len);
+		m_uriPtr[len] = '\0';
 	}
+	m_trackId = -2;
 }
 
 /* ==================================================================
@@ -1378,7 +1392,8 @@ int MusicCoreUriPlaylist::FetchTrack(int index, MusicCoreTrackMeta *outSlot, int
 	dst->m_status = u->m_status;
 	dst->m_playCount = u->m_playCount;
 	dst->m_trackNumber = u->m_resumePos;
-	sce_paf_strncpy(dst->m_path, u->m_uri, sizeof(dst->m_path) - 1u);
+	if (u->m_uriPtr != NULL)
+		sce_paf_strncpy(dst->m_path, u->m_uriPtr, sizeof(dst->m_path) - 1u);
 	dst->m_path[sizeof(dst->m_path) - 1u] = '\0';
 	dst->m_slotToken = slotIdx;
 
