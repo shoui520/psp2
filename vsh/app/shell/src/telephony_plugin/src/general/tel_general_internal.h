@@ -969,11 +969,11 @@ public:
 		return m_operatorProfiles.GetItems();
 	}
 	TelGeneralLpmManager *GetLpmManager() const { return m_lpmManager; }
+	TelephonyResult ApplyInitialApnSettings();
 
 private:
 	TelephonyResult LoadImsiAndProfiles();
 	TelephonyResult LoadApnListForImsi();
-	TelephonyResult ApplyInitialApnSettings();
 	TelephonyResult ApplyDataRoamingControl(bool allowRoaming);
 	inline TelephonyResult ApplyRssiThresholds()
 	{

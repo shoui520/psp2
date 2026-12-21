@@ -20,8 +20,9 @@ namespace telephony {
 class TelSmsMessageIdListPayloadEvent : public TelEventInfo {
 public:
 	TelSmsMessageIdListPayloadEvent(int eventId, const paf::vector<TelSmsMessageId> &ids)
-		: TelEventInfo(eventId, -1, -1), m_messageIds(ids)
+		: TelEventInfo(eventId, -1, -1)
 	{
+		m_messageIds.GetItems() = ids;
 		SetCategory(4);
 	}
 	virtual ~TelSmsMessageIdListPayloadEvent() {}
@@ -31,16 +32,16 @@ public:
 	}
 	virtual void SetEventData(const paf::vector<TelSmsMessageId> &ids)
 	{
-		m_messageIds = ids;
+		m_messageIds.GetItems() = ids;
 	}
 	virtual void GetEventData(paf::vector<TelSmsMessageId> *outIds) const
 	{
-		*outIds = m_messageIds;
+		*outIds = m_messageIds.GetItems();
 	}
-	virtual const paf::vector<TelSmsMessageId> &GetMessageIds() const { return m_messageIds; }
+	virtual const paf::vector<TelSmsMessageId> &GetMessageIds() const { return m_messageIds.GetItems(); }
 
 private:
-	paf::vector<TelSmsMessageId> m_messageIds;
+	TelObjectList<TelSmsMessageId> m_messageIds;
 };
 
 /* 0x81252CA0..0x81252F73: SMS action executor invoked by state machine. */

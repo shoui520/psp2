@@ -999,7 +999,7 @@ TelephonyResult TelSmsDbManager::LoadFilterPeers(TelSmsFilter *filter)
 	if (err != 0)
 		return TelephonyResult(err);
 
-	paf::vector<TelSmsAddress> addrs;
+	TelObjectList<TelSmsAddress> addrs;
 	while (stmt->Step(1) == 0) {
 		dbutil::Value val;
 		stmt->GetValue(0, &val);
@@ -1008,7 +1008,7 @@ TelephonyResult TelSmsDbManager::LoadFilterPeers(TelSmsFilter *filter)
 		addrs.push_back(addr);
 	}
 	stmt->Finalize();
-	filter->SetAddresses(addrs);
+	filter->SetAddresses(addrs.GetItems());
 	return TelephonyResult(TEL_OK);
 }
 

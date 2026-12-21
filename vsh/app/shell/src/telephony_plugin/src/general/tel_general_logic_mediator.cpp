@@ -300,6 +300,7 @@ public:
 	virtual void Entry(TelGeneralLogicStateMachineContext &c) { c.getOwner().EnterStateCode(TEL_SM_STATE_BOOTING); }
 	virtual void OnEventBbmcComBootOk(TelGeneralLogicStateMachineContext &c);
 	virtual void OnEventBbmcComBootNg(TelGeneralLogicStateMachineContext &c);
+	virtual void OnEventBbmcPukRequired(TelGeneralLogicStateMachineContext &c);
 };
 
 class Booted : public DefaultSetForBooted {
@@ -307,6 +308,7 @@ public:
 	Booted(const char *name, int id) : DefaultSetForBooted(name, id) {}
 	virtual void Entry(TelGeneralLogicStateMachineContext &c) { c.getOwner().EnterStateCode(TEL_SM_STATE_BOOTED); }
 	virtual void OnEventBbmcSetupReady(TelGeneralLogicStateMachineContext &c);
+	virtual void OnEventBbmcPinStatusReady(TelGeneralLogicStateMachineContext &c);
 };
 
 class Initializing : public DefaultSetForInitializing {
@@ -320,6 +322,7 @@ class Idle : public DefaultSetForIdle {
 public:
 	Idle(const char *name, int id) : DefaultSetForIdle(name, id) {}
 	virtual void Entry(TelGeneralLogicStateMachineContext &c) { c.getOwner().EnterIdleState(); }
+	virtual void OnEventMediatorInternalShutdown(TelGeneralLogicStateMachineContext &c);
 };
 
 class Error : public DefaultFunctions {
@@ -382,9 +385,23 @@ void Booting::OnEventBbmcComBootNg(TelGeneralLogicStateMachineContext &c)
 	c.getState().Entry(c);
 }
 
+void Booting::OnEventBbmcPukRequired(TelGeneralLogicStateMachineContext &c)
+{
+	c.getOwner().HandleBbmcPukRequired();
+	c.setState(s_error);
+	c.getState().Entry(c);
+}
+
 void Booted::OnEventBbmcSetupReady(TelGeneralLogicStateMachineContext &c)
 {
 	c.getOwner().HandleBbmcSetupReady();
+	c.setState(s_initializing);
+	c.getState().Entry(c);
+}
+
+void Booted::OnEventBbmcPinStatusReady(TelGeneralLogicStateMachineContext &c)
+{
+	c.getOwner().ApplyInitialApnSettings();
 	c.setState(s_initializing);
 	c.getState().Entry(c);
 }
@@ -393,6 +410,13 @@ void Initializing::OnEventBbmcSetupReady(TelGeneralLogicStateMachineContext &c)
 {
 	c.getOwner().HandleBbmcSetupReady();
 	c.setState(s_idle);
+	c.getState().Entry(c);
+}
+
+void Idle::OnEventMediatorInternalShutdown(TelGeneralLogicStateMachineContext &c)
+{
+	c.getOwner().HandleMediatorInternalShutdown();
+	c.setState(s_shutdown);
 	c.getState().Entry(c);
 }
 
