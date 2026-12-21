@@ -129,24 +129,24 @@ static inline int create_mem_block_and_mspace(void)
 	PARTY_APP_ASSERT(g_partySystem.m_memBlockUid == 0, 27, "create_mem_block_and_mspace");
 	ret = sceKernelAllocMemBlock(PARTY_APP_MEMBLOCK_NAME, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW,
 				     PARTY_APP_MEMBLOCK_SIZE, NULL);
-	if (ret < 0)
-		goto error;
+	if (ret < 0) {
+		g_partySystem.m_memBlockUid = 0;
+		return ret;
+	}
 	g_partySystem.m_memBlockUid = ret;
 	ret = sceKernelGetMemBlockBase(ret, &base);
-	if (ret < 0)
-		goto error_free;
+	if (ret < 0) {
+		sceKernelFreeMemBlock(g_partySystem.m_memBlockUid);
+		g_partySystem.m_memBlockUid = 0;
+		return ret;
+	}
 	g_partySystem.m_mspace = sceClibMspaceCreate(base, PARTY_APP_MEMBLOCK_SIZE);
 	if (g_partySystem.m_mspace == NULL) {
-		ret = SCE_NP_PARTY_APP_UTILITY_ERROR_OUT_OF_MEMORY;
-		goto error_free;
+		sceKernelFreeMemBlock(g_partySystem.m_memBlockUid);
+		g_partySystem.m_memBlockUid = 0;
+		return SCE_NP_PARTY_APP_UTILITY_ERROR_OUT_OF_MEMORY;
 	}
 	return 0;
-
-error_free:
-	sceKernelFreeMemBlock(g_partySystem.m_memBlockUid);
-error:
-	g_partySystem.m_memBlockUid = 0;
-	return ret;
 }
 
 static inline void destroy_mem_block_and_mspace(void)

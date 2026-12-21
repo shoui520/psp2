@@ -68,28 +68,28 @@ extern "C" int sceNotificationUtilSendNotification(const SceNotificationUtilSend
 	ScopedLock lock(&s_lock);
 
 	if (pParam == NULL)
-		goto invalid;
+		return SCE_NOTIFICATION_UTIL_ERROR_INVALID_ARGUMENT;
 	length = 0;
 	for (p = pParam->text; *p++ != 0;) {
 		if (++length >= SCE_NOTIFICATION_UTIL_TEXT_LENGTH)
 			break;
 	}
 	if (length == 0 || length >= SCE_NOTIFICATION_UTIL_TEXT_LENGTH)
-		goto invalid;
+		return SCE_NOTIFICATION_UTIL_ERROR_INVALID_ARGUMENT;
 	hasNewline = 0;
 	for (i = 0; i < length; i++) {
 		int c = pParam->text[i];
 
 		if ((c >= 0x00 && c <= 0x1f) || c == 0x7f) {
 			if (hasNewline || c != '\n')
-				goto invalid;
+				return SCE_NOTIFICATION_UTIL_ERROR_INVALID_ARGUMENT;
 			hasNewline = 1;
 		}
 	}
 	if (sceClibStrnlen(pParam->data, SCE_NOTIFICATION_UTIL_DATA_SIZE) >=
 	    SCE_NOTIFICATION_UTIL_DATA_SIZE ||
 	    pParam->reserved[0] != 0 || pParam->reserved[1] != 0)
-		goto invalid;
+		return SCE_NOTIFICATION_UTIL_ERROR_INVALID_ARGUMENT;
 
 	requestId = -1;
 	client = SceShellSvc_B31E7F1C();
@@ -101,9 +101,6 @@ extern "C" int sceNotificationUtilSendNotification(const SceNotificationUtilSend
 			ret = notificationUtilGetSendResult(SceShellSvc_B31E7F1C(), requestId);
 	}
 	return ret;
-
-invalid:
-	return SCE_NOTIFICATION_UTIL_ERROR_INVALID_ARGUMENT;
 }
 
 /* the shell's answer is not returned */

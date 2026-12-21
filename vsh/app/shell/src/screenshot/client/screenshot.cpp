@@ -126,10 +126,8 @@ extern "C" SceInt32 sceScreenShotSetOverlayImage(const SceChar8 *filePath, SceIn
 				remainder = stat.st_size % 0x4000 != 0;
 				pieces = quotient + remainder - 1;
 				index = 0;
-				if (pieces <= 0)
-					goto last;
-				index = 0;
-				do {
+				result = 0;
+				while (index < pieces) {
 					result = sceIoRead(fd, pBuffer, 0x4000);
 					if (result < 0)
 						break;
@@ -137,9 +135,8 @@ extern "C" SceInt32 sceScreenShotSetOverlayImage(const SceChar8 *filePath, SceIn
 					if (result != 0)
 						break;
 					index++;
-				} while (index < pieces);
+				}
 				if (result == 0) {
-last:
 					rest = (SceSize)stat.st_size - (index << 14);
 					result = sceIoRead(fd, pBuffer, rest);
 					if (result >= 0)
@@ -550,26 +547,27 @@ static __attribute__((noinline)) SceInt32 screenShotIfd(SceUID fd, SceInt32 rese
 					char *pEnd;
 
 					pNumber = (const char *)text;
+					result = 0;
 					for (j = 0; j < 6; j++) {
 						if (pNumber == NULL) {
 							result = SCE_SCREENSHOT_ERROR_INVALID_DATA;
-							goto failed;
+							break;
 						}
 						date[j] = sceClibStrtoll(pNumber, &pEnd, 0);
 						pNumber = pEnd + 1;
 					}
-					pInfo->createdDate.year = date[0];
-					pInfo->createdDate.month = date[1];
-					pInfo->createdDate.day = date[2];
-					pInfo->createdDate.hour = date[3];
-					pInfo->createdDate.minute = date[4];
-					pInfo->createdDate.second = date[5];
-					pInfo->createdDate.microsecond = 0;
-					result = 0;
+					if (result == 0) {
+						pInfo->createdDate.year = date[0];
+						pInfo->createdDate.month = date[1];
+						pInfo->createdDate.day = date[2];
+						pInfo->createdDate.hour = date[3];
+						pInfo->createdDate.minute = date[4];
+						pInfo->createdDate.second = date[5];
+						pInfo->createdDate.microsecond = 0;
+					}
 				} else {
 					result = SCE_SCREENSHOT_ERROR_INVALID_DATA;
 				}
-failed:
 				if (result != 0)
 					break;
 				sceIoLseek(fd, entryEnd, SCE_SEEK_SET);
@@ -600,23 +598,23 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 	size = sceIoLseek(fd, 0, SCE_SEEK_END);
 	position = sceIoLseek(fd, 0, SCE_SEEK_SET);
 	if (size < 0 || position < 0) {
-		result = SCE_SCREENSHOT_ERROR_INTERNAL;
-		goto out;
+		sceIoClose(fd);
+		return SCE_SCREENSHOT_ERROR_INTERNAL;
 	}
 	soi = 0;
 	{
 		SceSSize n = sceIoRead(fd, &soi, 2);
 
 		if (n <= 0) {
-			result = SCE_SCREENSHOT_ERROR_INTERNAL;
-			goto out;
+			sceIoClose(fd);
+			return SCE_SCREENSHOT_ERROR_INTERNAL;
 		}
 		position += n;
 	}
 	soi = screenShotSwap16(soi);
 	if (soi != 0xFFD8) {
-		result = SCE_SCREENSHOT_ERROR_NOT_SUPPORTED_FORMAT;
-		goto out;
+		sceIoClose(fd);
+		return SCE_SCREENSHOT_ERROR_NOT_SUPPORTED_FORMAT;
 	}
 	state.start = 2;
 	result = 0;
@@ -723,7 +721,6 @@ extern "C" SceInt32 sceScreenShotGetParam(const SceChar8 *filePath, SceScreenSho
 		sceClibStrncpy((char *)param->photoTitle, pName, nameLength - extensionLength);
 		param->photoTitle[255] = 0;
 	}
-out:
 	sceIoClose(fd);
 	return result;
 }

@@ -418,7 +418,6 @@ struct ActivityDbGoodJob {
 	SceInt64 mainRowid;		/* the status's */
 	bool isVoted;			/* the user gave one */
 	paf::vector<paf::string> ownerIds;	/* who gave them, the latest first */
-	int reserved;
 	int numOfVotes;
 };
 
