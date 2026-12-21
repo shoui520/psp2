@@ -16,11 +16,6 @@
 extern void *musicCoreAllocWithHeap(size_t size, paf::memory::HeapAllocator *heap)
 	__asm__("_ZnwjPN3paf6memory13HeapAllocatorE");
 
-extern MusicCoreCodecBase *musicCoreConstructCodecWav(void *mem, const char *semaName, const char *evfName);
-extern MusicCoreCodecBase *musicCoreConstructCodecMp3(void *mem, const char *semaName, const char *evfName);
-extern MusicCoreCodecBase *musicCoreConstructCodecMp4(void *mem, const char *semaName, const char *evfName);
-extern MusicCoreCodecBase *musicCoreConstructCodecAt9(void *mem, const char *semaName, const char *evfName);
-
 extern MusicCoreParserBase *musicCoreCreateWavParser(void *factory, const char *path);
 extern MusicCoreParserBase *musicCoreCreateMp4Parser(void *factory, const char *path, int mode);
 extern MusicCoreParserBase *musicCoreCreateMp3Parser(void *factory, const char *path, int mode);
@@ -112,7 +107,7 @@ int MusicCoreCodecHelper::OpenCodec(int codecId, void *paramA, void *paramB)
 	case 0: {
 		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
 		if (mem != NULL)
-			codec = musicCoreConstructCodecWav(mem, "SceShellMusicCoreCodecWav", "SceShellMusicCoreCodecWav");
+			codec = new (mem) MusicCoreCodecWav("SceShellMusicCoreCodecWav", "SceShellMusicCoreCodecWav");
 		m_codec = codec;
 		m_codecId = 0;
 		break;
@@ -120,7 +115,7 @@ int MusicCoreCodecHelper::OpenCodec(int codecId, void *paramA, void *paramB)
 	case 1: {
 		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
 		if (mem != NULL)
-			codec = musicCoreConstructCodecMp3(mem, "SceShellMusicCoreCodecMp3", "SceShellMusicCoreCodecMp3");
+			codec = new (mem) MusicCoreCodecMp3("SceShellMusicCoreCodecMp3", "SceShellMusicCoreCodecMp3");
 		m_codec = codec;
 		m_codecId = 1;
 		break;
@@ -128,7 +123,7 @@ int MusicCoreCodecHelper::OpenCodec(int codecId, void *paramA, void *paramB)
 	case 4: {
 		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
 		if (mem != NULL)
-			codec = musicCoreConstructCodecMp4(mem, "SceShellMusicCoreCodecMp4", "SceShellMusicCoreCodecMp4");
+			codec = new (mem) MusicCoreCodecMp4("SceShellMusicCoreCodecMp4", "SceShellMusicCoreCodecMp4");
 		m_codec = codec;
 		m_codecId = 4;
 		break;
@@ -136,7 +131,7 @@ int MusicCoreCodecHelper::OpenCodec(int codecId, void *paramA, void *paramB)
 	case 6: {
 		void *mem = musicCoreAllocWithHeap(0x50u, musicCoreGetAllocator());
 		if (mem != NULL)
-			codec = musicCoreConstructCodecAt9(mem, "SceShellMusicCoreCodecAt9", "SceShellMusicCoreCodecAt9");
+			codec = new (mem) MusicCoreCodecAt9("SceShellMusicCoreCodecAt9", "SceShellMusicCoreCodecAt9");
 		m_codec = codec;
 		m_codecId = 6;
 		break;
@@ -462,4 +457,329 @@ int MusicCoreCodecHelper::Seek(uint32_t posMs, int speed)
 	if (m_codec == NULL)
 		return MUSICCORE_MQ_NOT_INIT;
 	return m_codec->Seek(posMs, speed);
+}
+
+/* =========================================================================
+ * MusicCoreParserBase (0x811FDB5C..0x811FDBBF, vtable 0x815340B0)
+ * ========================================================================= */
+
+/* 0x811FDB5C */
+MusicCoreParserBase::MusicCoreParserBase(const char *path, uint32_t fourcc)
+	: m_fourcc(fourcc),
+	  m_bound(0)
+{
+	if (path != NULL) {
+		sce_paf_strncpy(m_path, path, 0x801u);
+		m_path[0x800] = '\0';
+	} else {
+		m_path[0] = '\0';
+	}
+}
+
+/* 0x811FDB94 / 0x811FDBA6 */
+MusicCoreParserBase::~MusicCoreParserBase()
+{
+	m_path[0] = '\0';
+}
+
+/* =========================================================================
+ * MusicCoreCodecListenerBase (vtable 0x81533A04)
+ * ========================================================================= */
+
+/* 0x811F60E4 */
+MusicCoreCodecListenerBase::MusicCoreCodecListenerBase()
+{
+}
+
+/* =========================================================================
+ * MusicCoreCodecBase (vtable 0x8153328C)
+ * ========================================================================= */
+
+#define MUSICCORE_ERR_INTERNAL		((int)0x8FFF0002)
+#define MUSICCORE_ERR_NO_MEM		((int)0x8FFF0004)
+#define MUSICCORE_ERR_PARAM		((int)0x8FFF0005)
+#define MUSICCORE_ERR_INVALID_STATE	((int)0x8FFF0007)
+#define MUSICCORE_ERR_BAD_SPEED		((int)0x8FFF0008)
+#define MUSICCORE_ERR_BAD_CODEC		((int)0x8FFF0009)
+#define MUSICCORE_ERR_BAD_SOURCE	((int)0x8FFF000A)
+#define MUSICCORE_ERR_OPEN_FAIL		((int)0x8FFF000B)
+
+/* 0x811E9ED0 */
+MusicCoreCodecBase::MusicCoreCodecBase(const char *semaName, const char *evfName)
+	: m_cbOpen(NULL),
+	  m_cbClose(NULL),
+	  m_cbEnd(NULL),
+	  m_cbError(NULL),
+	  m_cbUserArg(NULL),
+	  m_audioStartCb(NULL),
+	  m_extraBuf(NULL),
+	  m_audioStopCb(NULL),
+	  m_audioPushCb(NULL),
+	  m_audioUserArg(NULL),
+	  m_decoder(NULL),
+	  m_sema(semaName),
+	  m_evf(evfName),
+	  m_lastPos(-1),
+	  m_lastErr(0xFFFFFFFFu),
+	  m_lastExtra(-1),
+	  m_lastEvent(0)
+{
+}
+
+/* 0x811E9F2C / 0x811E9F58 */
+MusicCoreCodecBase::~MusicCoreCodecBase()
+{
+}
+
+/* 0x811E9F88 */
+int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
+				     void *cbEnd, void *userArg)
+{
+	m_cbOpen = cbOpen;
+	m_cbClose = cbClose;
+	m_cbEnd = cbEnd;
+	m_cbError = cbError;
+	m_cbUserArg = userArg;
+	return 0;
+}
+
+/* 0x811E9F9C */
+int MusicCoreCodecBase::SetAudioCallbacks(void *startCb, void *stopCb,
+					  void *pushCb, void *userArg)
+{
+	m_audioStartCb = startCb;
+	m_audioStopCb = stopCb;
+	m_audioPushCb = pushCb;
+	m_audioUserArg = userArg;
+	return 0;
+}
+
+/* 0x811E9FAA */
+int musicCoreMapCodecError(uint32_t err)
+{
+	switch (err) {
+	case 0u:
+		return 0;
+	case 4u:
+		return MUSICCORE_ERR_NO_MEM;
+	case 0x11u:
+		return MUSICCORE_ERR_BAD_SPEED;
+	case 0x15u:
+		return MUSICCORE_ERR_BAD_SOURCE;
+	case 0x21u:
+		return MUSICCORE_ERR_INVALID_STATE;
+	case 0x51u:
+		return MUSICCORE_ERR_BAD_CODEC;
+	case 0x5Fu:
+	case 0x61u:
+		return MUSICCORE_ERR_OPEN_FAIL;
+	default:
+		return MUSICCORE_ERR_INTERNAL;
+	}
+}
+
+/* 0x811EA016 */
+int MusicCoreCodecBase::StartDecode(MusicCoreParserBase *parser, uint32_t startMs,
+				    uint32_t endMs, uint32_t speed, int extraBuf)
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	if (parser == NULL || extraBuf == 0)
+		return MUSICCORE_ERR_PARAM;
+
+	m_sema.Lock();
+	m_extraBuf = reinterpret_cast<void *>((uintptr_t)extraBuf);
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	uint32_t decErr = (uint32_t)dec->PostStart(parser, startMs, endMs, (int)speed);
+	if (decErr != 0) {
+		m_sema.Unlock();
+		return musicCoreMapCodecError(decErr);
+	}
+	m_evf.WaitWithLock(&m_sema, 1u, NULL);
+	int ret = musicCoreMapCodecError(m_lastErr);
+	m_sema.Unlock();
+	if (ret == 0 && m_audioStartCb != NULL) {
+		typedef int (*StartCb)(void *, void *);
+		return reinterpret_cast<StartCb>(m_audioStartCb)(m_audioUserArg, m_extraBuf);
+	}
+	return ret;
+}
+
+/* 0x811EA0A8 */
+int MusicCoreCodecBase::PauseDecode(int param)
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	if (dec->PostPause(param) != 0)
+		return musicCoreMapCodecError(m_lastErr);
+	return 0;
+}
+
+/* 0x811EA0CE */
+int MusicCoreCodecBase::StopDecode()
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	m_sema.Lock();
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	uint32_t decErr = (uint32_t)dec->PostStop();
+	if (decErr != 0) {
+		m_sema.Unlock();
+		return musicCoreMapCodecError(decErr);
+	}
+	m_evf.WaitWithLock(&m_sema, 2u, NULL);
+	int ret = musicCoreMapCodecError(m_lastErr);
+	m_sema.Unlock();
+	return ret;
+}
+
+/* 0x811EA120 */
+int MusicCoreCodecBase::Seek(uint32_t posMs, int speed)
+{
+	(void)posMs;
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	m_sema.Lock();
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	uint32_t decErr = (uint32_t)dec->PostSeek(speed);
+	if (decErr != 0) {
+		m_sema.Unlock();
+		return musicCoreMapCodecError(decErr);
+	}
+	m_evf.WaitWithLock(&m_sema, 0x10u, NULL);
+	int ret = musicCoreMapCodecError(m_lastErr);
+	m_sema.Unlock();
+	return ret;
+}
+
+/* 0x811EA176 */
+int MusicCoreCodecBase::GetPosition(uint32_t *outPos)
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	if (outPos == NULL)
+		return MUSICCORE_ERR_PARAM;
+	m_sema.Lock();
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	if (dec->PostGetPos() != 0) {
+		m_sema.Unlock();
+		return MUSICCORE_ERR_INTERNAL;
+	}
+	m_evf.WaitWithLock(&m_sema, 0x20u, NULL);
+	*outPos = (uint32_t)m_lastPos;
+	int ret = musicCoreMapCodecError(m_lastErr);
+	m_sema.Unlock();
+	return ret;
+}
+
+/* 0x811EA1D8 */
+int MusicCoreCodecBase::IsOpened()
+{
+	if (m_decoder != NULL)
+		return 0;
+	return MUSICCORE_ERR_INTERNAL;
+}
+
+/* 0x811EA1E8 */
+int MusicCoreCodecBase::GetStreamInfo(void *arg, uint32_t *outVal)
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	if (arg == NULL || outVal == NULL)
+		return MUSICCORE_ERR_PARAM;
+	*outVal = 0;
+	return 0;
+}
+
+/* 0x811EA206 */
+int MusicCoreCodecBase::LookupCachedParser(const char *path, MusicCoreParserBase **outParser)
+{
+	if (m_decoder == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	MusicCoreDecoderBase *dec = static_cast<MusicCoreDecoderBase *>(m_decoder);
+	if (dec->m_parserCache == NULL)
+		return MUSICCORE_ERR_INTERNAL;
+	MusicCoreParserThreadBase *cache =
+		static_cast<MusicCoreParserThreadBase *>(dec->m_parserCache);
+	if (cache->LookupCachedParser(path, outParser) != 0)
+		*outParser = NULL;
+	return 0;
+}
+
+/* 0x811EA23E */
+void MusicCoreCodecBase::OnPlaybackReady()
+{
+	if (m_audioPushCb != NULL) {
+		typedef void (*ReadyCb)(void *);
+		reinterpret_cast<ReadyCb>(m_audioPushCb)(m_audioUserArg);
+	}
+}
+
+/* 0x811EA24A */
+void MusicCoreCodecBase::OnPlaybackError(int code, uint32_t err)
+{
+	(void)code;
+	if (m_audioStopCb != NULL) {
+		typedef void (*StopCb)(void *, int);
+		int mapped = musicCoreMapCodecError(err);
+		reinterpret_cast<StopCb>(m_audioStopCb)(m_audioUserArg, mapped);
+	}
+}
+
+/* 0x814098DC */
+void MusicCoreCodecBase::OnPlaybackNotify()
+{
+}
+
+/* 0x811EA266 */
+void MusicCoreCodecBase::OnStartComplete(int err, int extra)
+{
+	m_sema.Lock();
+	m_lastErr = (uint32_t)err;
+	m_lastExtra = extra;
+	m_lastEvent = 1;
+	m_evf.Set(1u);
+	m_sema.Unlock();
+}
+
+/* 0x811EA298 */
+void MusicCoreCodecBase::OnStopComplete(int err)
+{
+	m_sema.Lock();
+	m_lastErr = (uint32_t)err;
+	m_lastEvent = 2;
+	m_evf.Set(2u);
+	m_sema.Unlock();
+}
+
+/* 0x811EA2C2 */
+void MusicCoreCodecBase::OnSeekComplete(int err)
+{
+	m_sema.Lock();
+	m_lastErr = (uint32_t)err;
+	m_lastEvent = 3;
+	m_evf.Set(4u);
+	m_sema.Unlock();
+}
+
+/* 0x811EA2EC */
+void MusicCoreCodecBase::OnPauseComplete(int err)
+{
+	m_sema.Lock();
+	m_lastErr = (uint32_t)err;
+	m_lastEvent = 4;
+	m_evf.Set(0x10u);
+	m_sema.Unlock();
+}
+
+/* 0x811EA316 */
+void MusicCoreCodecBase::OnEndOfTrack(int pos, int err)
+{
+	m_sema.Lock();
+	m_lastPos = pos;
+	m_lastErr = (uint32_t)err;
+	m_lastEvent = 5;
+	m_evf.Set(0x20u);
+	m_sema.Unlock();
 }

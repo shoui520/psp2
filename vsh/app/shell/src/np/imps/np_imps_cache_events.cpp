@@ -897,7 +897,7 @@ static inline __attribute__((always_inline)) int assignEvent(NpImpsCacheEvent **
 
 } /* anonymous namespace */
 
-void *NpImpsCacheEvent::operator new(size_t size)
+__attribute__((noinline)) void *NpImpsCacheEvent::operator new(size_t size)
 {
 	return npImpsCacheMalloc(size);
 }
