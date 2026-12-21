@@ -61,10 +61,6 @@ public:
 	/* Pulls the input port's payload from the output port. */
 	virtual bool Fetch() = 0;
 	virtual void DropPayload() = 0;
-	/* Adds property to the port's properties when the port kind supports it. */
-	virtual bool AddProperty(BeProperty *property) = 0;
-	/* Whether the port kind supports properties. */
-	virtual bool Accepts(BePropertySet *properties) = 0;
 
 	/* Hands message to the port's component: commands once per serial, the rest as messages. */
 	bool Deliver(BeMessage *message)

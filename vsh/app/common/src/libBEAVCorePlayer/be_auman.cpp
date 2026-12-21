@@ -211,7 +211,7 @@ BePortBase *BeAuman::CreatePort(BePropertySet *properties)
 			return 0;
 		}
 		number = new BeMportNoProperty;
-		if (number != 0 && number->Set(0) && port->AddProperty(number)) {
+		if (number != 0 && number->Set(0) && static_cast<BeAuManInPort *>(port)->AddProperty(number)) {
 			m_inPort = static_cast<BeAuManInPort *>(port);
 		} else {
 			delete port;
@@ -242,7 +242,7 @@ BePortBase *BeAuman::CreatePort(BePropertySet *properties)
 			return port;
 		}
 		number = new BeMportNoProperty;
-		if (number != 0 && number->Set(m_streams.Count()) && port->AddProperty(number)) {
+		if (number != 0 && number->Set(m_streams.Count()) && static_cast<BeAuManOutPort *>(port)->AddProperty(number)) {
 			stream->m_info.id = idProperty->GetValue(0)->value.int32Value;
 			stream->m_info.kind = streamKindProperty->GetValue(0)->value.int32Value;
 			stream->m_port = port;

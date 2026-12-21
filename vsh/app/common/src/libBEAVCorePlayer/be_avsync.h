@@ -407,9 +407,35 @@ public:
 	virtual bool Flush();
 	/* The index of the element whose input port is port, or -1. */
 	int FindInPort(BePortBase *port);
+	/* FindInPort's search; the port callbacks carry their own copy of it. */
+	__attribute__((always_inline)) int IndexOfInPort(BePortBase *port)
+	{
+		int index;
+
+		if (port == 0)
+			return -1;
+		for (index = 0; index < m_elements.Count(); index++) {
+			if (m_elements.Get(index) != 0 && m_elements.Get(index)->m_inPort == port)
+				return index;
+		}
+		return -1;
+	}
 	virtual bool OnPayloadArrived(int count, BePortBase *port);
 	/* The index of the element whose output port is port, or -1. */
 	int FindOutPort(BePortBase *port);
+	/* FindOutPort's search; OnPayloadTaken carries its own copy of it. */
+	__attribute__((always_inline)) int IndexOfOutPort(BePortBase *port)
+	{
+		int index;
+
+		if (port == 0)
+			return -1;
+		for (index = 0; index < m_elements.Count(); index++) {
+			if (m_elements.Get(index) != 0 && m_elements.Get(index)->m_outPort == port)
+				return index;
+		}
+		return -1;
+	}
 	virtual bool OnPayloadTaken(int count, BePortBase *port);
 	virtual bool OnPortMessage(BePortBase *port);
 	virtual BePortBase *CreatePort(BePropertySet *properties);

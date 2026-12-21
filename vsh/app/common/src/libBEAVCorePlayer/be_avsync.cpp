@@ -186,49 +186,33 @@ bool BeAvsync::Flush()
 
 int BeAvsync::FindInPort(BePortBase *port)
 {
-	int index;
-
-	if (port == 0)
-		return -1;
-	for (index = 0; index < m_elements.Count(); index++) {
-		if (m_elements.Get(index) != 0 && m_elements.Get(index)->m_inPort == port)
-			return index;
-	}
-	return -1;
+	return IndexOfInPort(port);
 }
 
 bool BeAvsync::OnPayloadArrived(int count, BePortBase *port)
 {
 	if (port == 0)
 		return true;
-	return FindInPort(port) != -1;
+	return IndexOfInPort(port) != -1;
 }
 
 int BeAvsync::FindOutPort(BePortBase *port)
 {
-	int index;
-
-	if (port == 0)
-		return -1;
-	for (index = 0; index < m_elements.Count(); index++) {
-		if (m_elements.Get(index) != 0 && m_elements.Get(index)->m_outPort == port)
-			return index;
-	}
-	return -1;
+	return IndexOfOutPort(port);
 }
 
 bool BeAvsync::OnPayloadTaken(int count, BePortBase *port)
 {
 	if (port == 0)
 		return true;
-	return FindOutPort(port) != -1;
+	return IndexOfOutPort(port) != -1;
 }
 
 bool BeAvsync::OnPortMessage(BePortBase *port)
 {
 	if (port == 0)
 		return true;
-	return FindInPort(port) != -1;
+	return IndexOfInPort(port) != -1;
 }
 
 BeAvsyncOutPort::BeAvsyncOutPort()

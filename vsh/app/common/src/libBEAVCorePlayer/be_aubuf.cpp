@@ -689,7 +689,7 @@ BePortBase *BeAubuf::CreatePort(BePropertySet *properties)
 		return 0;
 	}
 	number = new BeMportNoProperty;
-	if (number != 0 && number->Set(0) && port->AddProperty(number)) {
+	if (number != 0 && number->Set(0) && static_cast<BeAubufInPort *>(port)->AddProperty(number)) {
 		m_inPort = static_cast<BeAubufInPort *>(port);
 		return port;
 	}
