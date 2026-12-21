@@ -1662,7 +1662,7 @@ int TrophyUserIndexFile::AddTitle(TrophyHandle *handle, TrophyTitleRecord *ioRec
 		return NP_TROPHY_ERR_TXN_NOT_OPEN;
 	if (ioRecord->slotIndex != -1)
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-	if (ioRecord->commId.IsEmpty())
+	if (ioRecord->commId.IsUnset())
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	int foundSlot = -1;

@@ -1928,7 +1928,7 @@ public:
 			locDesc = *outDesc;
 			locDesc.SetLang(options->lang);
 			char locName[64];
-			ret = npTrophyFormatSfmFilename(locName, locDesc.GetLang());
+			ret = npTrophyFormatAssetFilename(locName, &locDesc);
 			if (ret < 0)
 				return ret;
 			uint32_t foundIdx = 0xFFFFFFFFu;

@@ -706,22 +706,28 @@ int TrophyUserStorage::CreateTitleFile(TrophyHandle *handle, uint32_t formatFlag
 	char path[256];
 	int ret = npTrophyJoinBaseFileOne(path, m_dirGuard.GetPath(), "TRPTITLE.DAT");
 	if (ret >= 0) {
-		TrophyTitleCreateParams params;
+		TrophyTitleMigrateParams params;
 		params.formatFlags = formatFlags;
 		params.openPsId = m_openPsId;
 		params.accountCache = reinterpret_cast<TrophyAccountCache *>(m_userId);
 		params.commId = m_commId;
-		params.initialSequence = 0;
-		params.initialRevision = 0;
-		params.initialJournalState = 1;
 		params.confMeta = confMeta;
 		params.titleFlags = titleFlags;
 		params.confData = confData;
-		params.installedTick = ticks;
 		params.modifiedTick = ticks;
-		ret = m_titleFile.Create(handle, path, 0x10603, 6, &params);
+		uint64_t seq0 = 0;
+		uint64_t seq1 = 0;
+		uint64_t seq2 = 0;
+		ret = npTrophyGenerateInitialSequence(&seq0);
 		if (ret >= 0)
-			return 0;
+			ret = npTrophyGenerateInitialSequence(&seq1);
+		if (ret >= 0)
+			ret = npTrophyGenerateInitialSequence(&seq2);
+		if (ret >= 0) {
+			ret = m_titleFile.CreateFresh(handle, path, 0x10603, 6, &params);
+			if (ret >= 0)
+				return 0;
+		}
 	}
 	if (m_titleFile.IsOpen())
 		m_titleFile.Close();

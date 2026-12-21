@@ -376,6 +376,7 @@ TrophyServiceManager::TrophyServiceManager()
 
 TrophyServiceManager::~TrophyServiceManager()
 {
+	Term();
 }
 
 int TrophyServiceManager::Init()
@@ -386,7 +387,7 @@ int TrophyServiceManager::Init()
 	return ret;
 }
 
-void TrophyServiceManager::Term()
+__attribute__((noinline)) void TrophyServiceManager::Term()
 {
 	m_mutex.Term();
 }

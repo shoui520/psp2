@@ -32,12 +32,12 @@ extern "C" __attribute__((noinline)) uint32_t musicCoreEngineCalcAllocSize(void)
 /* 0x811D5160 */
 __attribute__((noinline)) uint32_t MusicCoreEnginePool::CalcPayloadSize(int count0, int count1, int count2)
 {
-	uint32_t engSize = MusicCorePool::CalcSlotsSize(musicCoreEngineCalcAllocSize(), 1u);
+	uint32_t engSize = MusicCorePool::CalcTotalSize(musicCoreEngineCalcAllocSize(), 1u);
 	uint32_t t0Size = MusicCoreSlotPool::CalcBufferSize(0, (uint8_t)count0, 1);
 	uint32_t t1Size = MusicCoreSlotPool::CalcBufferSize(1, (uint8_t)count1, 10000);
 	uint32_t t2Size = MusicCoreSlotPool::CalcBufferSize(2, (uint8_t)count2, 1);
 	uint32_t rejCount = (uint32_t)(2 * (count1 + count0 + count2) + 6);
-	uint32_t rejSize = MusicCorePool::CalcSlotsSize(MUSICCORE_REJLIST_PAYLOAD_SIZE, rejCount);
+	uint32_t rejSize = MusicCorePool::CalcTotalSize(MUSICCORE_REJLIST_PAYLOAD_SIZE, rejCount);
 	return engSize + t0Size + t1Size + t2Size + rejSize + 0x48u;
 }
 
@@ -64,7 +64,7 @@ MusicCoreEnginePool::MusicCoreEnginePool(int count0, int count1, int count2,
 		return;
 
 	uint8_t *ptr = reinterpret_cast<uint8_t *>(this) + cursor;
-	uint32_t engBufSize = MusicCorePool::CalcSlotsSize(musicCoreEngineCalcAllocSize(), 1u);
+	uint32_t engBufSize = MusicCorePool::CalcTotalSize(musicCoreEngineCalcAllocSize(), 1u);
 	cursor += engBufSize;
 	if (cursor > bufSize)
 		return;
@@ -110,7 +110,7 @@ MusicCoreEnginePool::MusicCoreEnginePool(int count0, int count1, int count2,
 	ptr += t2BufSize;
 
 	uint32_t rejCount = (uint32_t)(2 * (count1 + count0 + count2) + 6);
-	uint32_t rejBufSize = MusicCorePool::CalcSlotsSize(MUSICCORE_REJLIST_PAYLOAD_SIZE, rejCount);
+	uint32_t rejBufSize = MusicCorePool::CalcTotalSize(MUSICCORE_REJLIST_PAYLOAD_SIZE, rejCount);
 	if (cursor + rejBufSize > bufSize)
 		return;
 

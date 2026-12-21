@@ -930,7 +930,10 @@ int npTrophyCoreGetUnlockedFlagArray(SceUID pid, IPMI::Session *session, int han
 										handle, &unlocked, &allMask);
 									if (ret >= 0) {
 										NpTrophyFlagArray visible;
-										computeVisibleMask(ctx->m_gradeMasks, &visible);
+										npTrophyCombineGradeBitsets(
+											reinterpret_cast<const TrophyGradeBitsets *>(
+												ctx->m_gradeMasks),
+											&visible);
 										npTrophyBitsetAnd(&visible, &unlocked, outFlags);
 										*outCount = static_cast<uint32_t>(
 											npTrophyBitsetCount(&visible));
