@@ -744,6 +744,7 @@ public:
 	TelephonyResult SetEventCallback(TelGeneralEventCallback callback, void *userData);
 	TelephonyResult SetLegacyCallback(TelGeneralLegacyCallback callback, void *userData);
 	void DispatchToCallbacks(const TelEventInfo &event);
+	bool HasMatchingCallEndReason(int callEndType, int reasonCode);
 
 	bool IsLowPowerMode();
 	bool HasAnyError();

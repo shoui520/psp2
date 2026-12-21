@@ -11,6 +11,7 @@
 #include "tel_general_internal.h"
 
 extern "C" int sceKernelDeleteCallback(int cbid);
+extern "C" int sceAppMgrGetStatusByAppId(int appId, void *status);
 extern "C" int scePowerRegisterCallback(int cbid);
 extern "C" int scePowerUnregisterCallback(int cbid);
 extern "C" int sceKernelPowerLock(int type);
@@ -1838,6 +1839,258 @@ TelGeneralLogicMediator::HandleBbmcExceedHiTemp(const TelEventInfo &event)
 }
 
 __attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcPacketCallEndReasonUpdate(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelCallEndReasonInfo reason(
+		static_cast<const TelBbmcCallEndEvent &>(event).GetCallEndReason());
+	int callEndType = 0;
+	int reasonCode = 0;
+	reason.GetFirstReason(&callEndType, &reasonCode);
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	paf::Plugin *initCheck = paf::Plugin::Find("tel_initial_check_plugin");
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	if (m_action.HasMatchingCallEndReason(callEndType, reasonCode) &&
+	    !m_operatorAppLaunched && m_telRegAppId == -1 && initCheck == NULL) {
+		m_smcMutex.Lock();
+		m_action.SetEvent(event);
+		m_stateMachine.OnEventBbmcPacketCallEndReasonUpdate();
+		m_smcMutex.Unlock();
+	}
+	m_action.DispatchToCallbacks(event);
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleBbmcComFwUpdateNotice(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelNetworkInfo netInfo(
+		static_cast<const TelBbmcNetworkEvent &>(event).GetNetworkInfo());
+	if (netInfo.GetRegistrationState() != m_cachedNetworkInfo.GetRegistrationState()) {
+		result = SetDataRoamingDefinition(netInfo.GetRegistrationState() == 2 ? 1 : 0);
+		result.GetCode();
+	}
+	m_cachedNetworkInfo = netInfo;
+	BroadcastGeneralInfo();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalVerifyPin(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelPinCode pin(static_cast<const TelPinCodeEvent &>(event).GetPin());
+	m_smcMutex.Lock();
+	m_action.internalVerifyPin = pin;
+	m_action.internalVerifyPinCallerId = m_cachedSimCondition;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_VERIFY_PIN);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_VERIFY_PIN);
+	m_stateMachine.OnEventMediatorInternalVerifyPin();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_VERIFY_PIN);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_VERIFY_PIN + 0x40);
+	if (result.GetCode() == 0) {
+		pin = m_action.internalVerifyPin;
+		m_cachedSimCondition = m_action.internalVerifyPinCallerId;
+	}
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalUnblockPin(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelUnblockPinInfo info(static_cast<const TelUnblockPinEvent &>(event).GetInfo());
+	m_smcMutex.Lock();
+	m_action.internalUnblockPin = info;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_UNBLOCK_PIN);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_UNBLOCK_PIN);
+	m_stateMachine.OnEventMediatorInternalUnblockPin();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_UNBLOCK_PIN);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_UNBLOCK_PIN + 0x40);
+	if (result.GetCode() == 0)
+		info = m_action.internalUnblockPin;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalSetPinProtection(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	bool enable = (event.GetEventResult() != 0);
+	TelPinCode pin(static_cast<const TelPinCodeEvent &>(event).GetPin());
+	m_smcMutex.Lock();
+	m_action.internalProtectionEnable = enable;
+	m_action.internalProtectionPin = pin;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_SET_PIN_PROTECTION);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_PIN_PROTECTION);
+	m_stateMachine.OnEventMediatorInternalSetPinProtection();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_SET_PIN_PROTECTION);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_PIN_PROTECTION + 0x40);
+	if (result.GetCode() == 0)
+		pin = m_action.internalProtectionPin;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalChangePinCode(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelObjectList<TelPinCode> pins(
+		static_cast<const TelChangePinEvent &>(event).GetData());
+	m_smcMutex.Lock();
+	m_action.internalChangePins = pins;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_CHANGE_PIN_CODE);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_CHANGE_PIN_CODE);
+	m_stateMachine.OnEventMediatorInternalChangePinCode();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_CHANGE_PIN_CODE);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_CHANGE_PIN_CODE + 0x40);
+	if (result.GetCode() == 0)
+		pins = m_action.internalChangePins;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalSetApnInfo(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelephonyOperator apn(static_cast<const TelSetApnEvent &>(event).GetApnInfo());
+	bool save = (event.GetEventResult() != 0);
+	m_smcMutex.Lock();
+	m_action.internalApnCredentials = apn;
+	m_action.internalApnSaveFlag = save;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_SET_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_APN_INFO);
+	m_stateMachine.OnEventMediatorInternalSetApnInfo();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_SET_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_APN_INFO + 0x40);
+	if (result.GetCode() == 0)
+		apn = m_action.internalApnCredentials;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalSetApnInfoWithBillingPlan(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelOperatorApnInfo apn(static_cast<const TelSetApnBillingEvent &>(event).GetApnInfo());
+	bool save = (event.GetEventResult() != 0);
+	m_smcMutex.Lock();
+	m_action.internalBillingApn = apn;
+	m_action.internalBillingSaveFlag = save;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_SET_APN_INFO_BILLING);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_APN_INFO_BILLING);
+	m_stateMachine.OnEventMediatorInternalSetApnInfoWithBillingPlan();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_SET_APN_INFO_BILLING);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_SET_APN_INFO_BILLING + 0x40);
+	if (result.GetCode() == 0)
+		apn = m_action.internalBillingApn;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalRestoreApnInfo(const TelEventInfo &event)
+{
+	(void)event;
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_RESTORE_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_RESTORE_APN_INFO);
+	m_stateMachine.OnEventMediatorInternalRestoreApnInfo();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_RESTORE_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_RESTORE_APN_INFO + 0x40);
+	result.GetCode();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalRemoveCurrentApnInfo(const TelEventInfo &event)
+{
+	(void)event;
+	TelephonyResult result;
+	m_smcMutex.Lock();
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_REMOVE_CURRENT_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_REMOVE_CURRENT_APN_INFO);
+	m_stateMachine.OnEventMediatorInternalRemoveCurrentApnInfo();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_REMOVE_CURRENT_APN_INFO);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_REMOVE_CURRENT_APN_INFO + 0x40);
+	result.GetCode();
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalDeactivateSimLock(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelCarrierLockKey key(static_cast<const TelCarrierLockKeyEvent &>(event).GetKey());
+	m_smcMutex.Lock();
+	m_action.internalDeactivateKey = key;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_DEACTIVATE_SIM_LOCK);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_DEACTIVATE_SIM_LOCK);
+	m_stateMachine.OnEventMediatorInternalDeactivateSimLock();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_DEACTIVATE_SIM_LOCK);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_DEACTIVATE_SIM_LOCK + 0x40);
+	if (result.GetCode() == 0)
+		key = m_action.internalDeactivateKey;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalUnblockSimLock(const TelEventInfo &event)
+{
+	TelephonyResult result;
+	TelControlKey key(static_cast<const TelControlKeyEvent &>(event).GetKey());
+	m_smcMutex.Lock();
+	m_action.internalUnblockKey = key;
+	m_action.SetCurrentApiId(TEL_API_INTERNAL_UNBLOCK_SIM_LOCK);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_UNBLOCK_SIM_LOCK);
+	m_stateMachine.OnEventMediatorInternalUnblockSimLock();
+	result = m_action.GetApiResult(TEL_API_INTERNAL_UNBLOCK_SIM_LOCK);
+	TelBbmcSharedData::SetStaticInt(0x80028u, TEL_API_INTERNAL_UNBLOCK_SIM_LOCK + 0x40);
+	if (result.GetCode() == 0)
+		key = m_action.internalUnblockKey;
+	m_smcMutex.Unlock();
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
+TelGeneralLogicMediator::HandleInternalSimLockError(const TelEventInfo &event)
+{
+	(void)event;
+	TelephonyResult result;
+	if (m_cachedSimCondition != 4 && m_cachedSimCondition != 3) {
+		int pinStatus = 0;
+		result = m_bbmcAdapter->GetPinStatus(&pinStatus);
+		if (result.GetCode() == 0) {
+			switch (pinStatus) {
+			case 0:
+			case 4:
+				m_cachedSimCondition = 1;
+				break;
+			case 1:
+			case 2:
+			case 3:
+				m_cachedSimCondition = 5;
+				break;
+			default:
+				break;
+			}
+			BroadcastGeneralInfo();
+		}
+	}
+	return result;
+}
+
+__attribute__((noinline)) TelephonyResult
 TelGeneralLogicMediator::HandleInternalResume(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1923,6 +2176,45 @@ void TelGeneralLogicMediator::OnHandleEvent(const TelEventInfo &event)
 		break;
 	case 774:
 		HandleBbmcExceedHiTemp(event);
+		break;
+	case 1076:
+		HandleBbmcPacketCallEndReasonUpdate(event);
+		break;
+	case 1089:
+		HandleBbmcComFwUpdateNotice(event);
+		break;
+	case 797:
+		HandleInternalVerifyPin(event);
+		break;
+	case 798:
+		HandleInternalUnblockPin(event);
+		break;
+	case 799:
+		HandleInternalSetPinProtection(event);
+		break;
+	case 800:
+		HandleInternalChangePinCode(event);
+		break;
+	case 801:
+		HandleInternalSetApnInfo(event);
+		break;
+	case 812:
+		HandleInternalSetApnInfoWithBillingPlan(event);
+		break;
+	case 803:
+		HandleInternalRestoreApnInfo(event);
+		break;
+	case 804:
+		HandleInternalRemoveCurrentApnInfo(event);
+		break;
+	case 808:
+		HandleInternalDeactivateSimLock(event);
+		break;
+	case 809:
+		HandleInternalUnblockSimLock(event);
+		break;
+	case 829:
+		HandleInternalSimLockError(event);
 		break;
 	case 813:
 		HandleInternalResume(event);
@@ -2276,6 +2568,19 @@ int TelGeneralLogicMediator::PowerCallback(int notifyId, int notifyCount, int po
 	return 0;
 }
 
+struct TelAppStatusBuf {
+	int appId;
+	int statusCode;
+	int reserved;
+	char titleId[116];
+};
+
+struct TelAppEventPayload {
+	int eventType;
+	int appId;
+};
+
+/* 0x8125D6DE */
 void TelGeneralLogicMediator::LivespaceCallback(int code, const void *eventData, SceSize size, void *userData)
 {
 	(void)code;
@@ -2283,33 +2588,93 @@ void TelGeneralLogicMediator::LivespaceCallback(int code, const void *eventData,
 	(void)size;
 	TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(userData);
 	if (self != NULL) {
-		TelEventInfo ev(TEL_EV_INTERNAL_LIVESPACE_READY, -1, -1);
+		TelEventInfo ev(826, -1, -1);
 		self->PostMessage(ev);
 	}
 }
 
+/* 0x8125D3E2 */
 void TelGeneralLogicMediator::AppActivatedCallback(int code, const void *eventData, SceSize size, void *userData)
 {
 	(void)code;
-	(void)eventData;
 	(void)size;
-	(void)userData;
+	TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(userData);
+	if (self == NULL)
+		return;
+	int appId = static_cast<const TelAppEventPayload *>(eventData)->appId;
+	TelAppStatusBuf status;
+	sce_paf_memset(&status, 0, sizeof(status));
+	sceAppMgrGetStatusByAppId(appId, &status);
+	const char *opTitleId = NULL;
+	self->m_netCtl->GetOperatorAppTitleId(&opTitleId);
+	if (opTitleId != NULL && sce_paf_strcmp(status.titleId, opTitleId) == 0) {
+		self->m_operatorAppId = appId;
+		self->m_operatorAppLaunched = true;
+		TelBbmcSharedData::SetStaticInt(0x8002Au, 1);
+	} else if (sce_paf_strcmp(status.titleId, "NPXS10062") == 0) {
+		self->m_telRegAppId = appId;
+		TelBbmcSharedData::SetStaticInt(0x8002Bu, 1);
+	}
 }
 
-void TelGeneralLogicMediator::AppDeactivatedCallback(int code, const void *eventData, SceSize size, void *userData)
+/* 0x8125D480 */
+__attribute__((noinline)) void
+TelGeneralLogicMediator::HandleAppDeactivated(int code, int appId)
 {
 	(void)code;
-	(void)eventData;
-	(void)size;
-	(void)userData;
+	TelAppStatusBuf status;
+	sce_paf_memset(&status, 0, sizeof(status));
+	sceAppMgrGetStatusByAppId(appId, &status);
+	const char *opTitleId = NULL;
+	m_netCtl->GetOperatorAppTitleId(&opTitleId);
+	if (opTitleId != NULL && sce_paf_strcmp(status.titleId, opTitleId) == 0) {
+		m_operatorAppLaunched = false;
+		TelEventInfo ev(787, -1, -1);
+		ev.SetEventArg(m_debugForceFlag);
+		PostMessage(ev);
+		m_debugForceFlag = 0;
+		TelBbmcSharedData::SetStaticInt(0x8002Au, 2);
+	} else if (sce_paf_strcmp(status.titleId, "NPXS10015") == 0) {
+		TelephonyResult abortRes = m_bbmcAdapter->AbortNetworkScan();
+		abortRes.GetCode();
+		TelephonyResult clearScanRes;
+		m_scanActive = false;
+		TelEventInfo ev(786, -1, -1);
+		ev.SetEventArg(abortRes.GetCode());
+		PostMessage(ev);
+	}
 }
 
+/* 0x8125D5BE */
+void TelGeneralLogicMediator::AppDeactivatedCallback(int code, const void *eventData, SceSize size, void *userData)
+{
+	(void)size;
+	TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(userData);
+	if (self != NULL)
+		self->HandleAppDeactivated(code, static_cast<const TelAppEventPayload *>(eventData)->appId);
+}
+
+/* 0x8125D5DE */
 void TelGeneralLogicMediator::AppEndedCallback(int code, const void *eventData, SceSize size, void *userData)
 {
 	(void)code;
-	(void)eventData;
 	(void)size;
-	(void)userData;
+	TelGeneralLogicMediator *self = static_cast<TelGeneralLogicMediator *>(userData);
+	if (self == NULL)
+		return;
+	int appId = static_cast<const TelAppEventPayload *>(eventData)->appId;
+	if (self->m_operatorAppId == appId) {
+		self->m_operatorAppId = -1;
+		TelBbmcSharedData::SetStaticInt(0x8002Au, 3);
+	}
+	if (self->m_telRegAppId == appId) {
+		TelEventInfo ev(787, -1, -1);
+		ev.SetEventArg(self->m_debugForceFlag);
+		self->PostMessage(ev);
+		self->m_debugForceFlag = 0;
+		self->m_telRegAppId = -1;
+		TelBbmcSharedData::SetStaticInt(0x8002Bu, 3);
+	}
 }
 
 } /* namespace telephony */

@@ -479,6 +479,25 @@ void TelGeneralLogicAction::DispatchToCallbacks(const TelEventInfo &event)
 	m_callbackMutex.Unlock();
 }
 
+/* 0x812616DC */
+__attribute__((noinline)) bool
+TelGeneralLogicAction::HasMatchingCallEndReason(int callEndType, int reasonCode)
+{
+	paf::vector<TelCallEndReasonInfo> &list = m_callEndReasonList.GetItems();
+	for (paf::vector<TelCallEndReasonInfo>::iterator it = list.begin();
+	     it != list.end(); ++it) {
+		if (!it->IsValid())
+			return false;
+	}
+	bool matched = false;
+	for (paf::vector<TelCallEndReasonInfo>::iterator it = list.begin();
+	     it != list.end(); ++it) {
+		if (it->Matches(callEndType, reasonCode))
+			matched = true;
+	}
+	return matched;
+}
+
 void TelGeneralLogicAction::NotifyMediatorEvent(const TelEventInfo &event)
 {
 	NotifyObservers(event);
