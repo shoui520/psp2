@@ -332,7 +332,7 @@ typedef struct NpDrmInstallPerfStats {
 			SceUInt64 contentPhaseUs;
 			SceUInt64 tailPhaseUs;
 			SceUInt64 lastStampUs;
-			SceUInt64 enabled;
+			SceUInt8 enabled;
 		};
 		SceUInt64 counters[14];
 	};

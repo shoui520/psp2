@@ -41,7 +41,7 @@ static int npDrmSyncJoinCb(NpDrmPipelineState *pipeline, SceUInt32 slotMask, voi
 
 static inline __attribute__((always_inline)) SceUInt64 readPerfStamp(void)
 {
-	if ((g_npDrmInstallPerf.enabled & 0xFFULL) == 0) {
+	if (g_npDrmInstallPerf.enabled == 0) {
 		return 0ULL;
 	}
 	return (SceUInt64)sceKernelGetSystemTimeWide();
@@ -86,7 +86,7 @@ static __attribute__((noinline)) int readHeadBinFromDir(const char *dirPath, voi
 
 static SceUInt64 getThreadRunClocks(SceUID threadId)
 {
-	if ((g_npDrmInstallPerf.enabled & 0xFFULL) == 0) {
+	if (g_npDrmInstallPerf.enabled == 0) {
 		return 0ULL;
 	}
 	SceKernelThreadInfo info;
@@ -106,6 +106,11 @@ static inline __attribute__((always_inline)) SceUInt32 swapBe32(SceUInt32 value)
 		| ((value & 0xFF000000U) >> 24);
 }
 
+static __attribute__((noinline)) SceUInt32 npDrmGetInstallVersion(void)
+{
+	return 1U;
+}
+
 static __attribute__((noinline)) SceInt32 npDrmGetSlotIndex(const NpDrmInstallContext *ctx)
 {
 	return ctx->slotIndex;
@@ -117,11 +122,6 @@ static __attribute__((noinline)) NpDrmThreadPool *npDrmGetThreadPool(const NpDrm
 }
 
 #ifdef NPDRM_INSTALL_GAMEDATA_EXTRA
-static __attribute__((noinline)) SceUInt32 npDrmGetInstallVersion(void)
-{
-	return 1U;
-}
-
 static __attribute__((noinline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot)
 {
 	ctx->slotIndex = slot;
@@ -138,7 +138,6 @@ static __attribute__((noinline)) void npDrmSetThreadPool(NpDrmInstallContext *ct
 	ctx->threadPool = pool;
 }
 #else
-static inline __attribute__((always_inline)) SceUInt32 npDrmGetInstallVersion(void) { return 1U; }
 static inline __attribute__((always_inline)) void npDrmSetSlotIndex(NpDrmInstallContext *ctx, SceInt32 slot) { ctx->slotIndex = slot; }
 static inline __attribute__((always_inline)) int npDrmCancelInstallContext(NpDrmInstallContext *ctx) { ctx->pkgMeta.metaFlags |= 0x10U; return 0; }
 static inline __attribute__((always_inline)) void npDrmSetThreadPool(NpDrmInstallContext *ctx, NpDrmThreadPool *pool) { ctx->threadPool = pool; }
@@ -204,7 +203,7 @@ static inline __attribute__((always_inline)) void resetInstallContextState(NpDrm
 static inline __attribute__((always_inline)) void resetPerfCounters(SceUInt8 keepEnabled)
 {
 	sceClibMemset(&g_npDrmInstallPerf, 0, sizeof(g_npDrmInstallPerf));
-	g_npDrmInstallPerf.enabled = (SceUInt64)keepEnabled;
+	g_npDrmInstallPerf.enabled = keepEnabled;
 }
 
 static inline __attribute__((always_inline)) void spinWaitOneSecond(void)
@@ -566,7 +565,7 @@ static void printThreadedPerfLog(NpDrmInstallContext *ctx)
 		(long long)(sumWorkerUs / 1000ULL),
 		(int)cpuCount);
 
-	resetPerfCounters((SceUInt8)(g_npDrmInstallPerf.enabled & 0xFFULL));
+	resetPerfCounters(g_npDrmInstallPerf.enabled);
 	spinWaitOneSecond();
 }
 
@@ -667,7 +666,7 @@ static int closeInstallContextInternal(NpDrmInstallContext *ctx)
 			(long long)(g_npDrmInstallPerf.bodyStatUs / 1000ULL),
 			(long long)(allPhaseUs / 1000ULL));
 
-		resetPerfCounters((SceUInt8)(g_npDrmInstallPerf.enabled & 0xFFULL));
+		resetPerfCounters(g_npDrmInstallPerf.enabled);
 		spinWaitOneSecond();
 	}
 

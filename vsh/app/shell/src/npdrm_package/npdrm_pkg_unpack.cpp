@@ -4,7 +4,7 @@ namespace {
 
 static SceUInt64 readPerfClock(void)
 {
-	if ((g_npDrmInstallPerf.enabled & 0xFFULL) == 0) {
+	if (g_npDrmInstallPerf.enabled == 0) {
 		return 0ULL;
 	}
 	return (SceUInt64)sceKernelGetSystemTimeWide();
