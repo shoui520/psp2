@@ -764,7 +764,12 @@ public:
 	virtual ~TrophyConfHandle();
 
 	int Assign(TrophyConfData **ioConfData, SceSize strippedHeaderSize, int lang);
-	TrophyConfData *DetachConfData();
+	inline TrophyConfData *DetachConfData()
+	{
+		TrophyConfData *detached = m_confData;
+		m_confData = NULL;
+		return detached;
+	}
 	const TrophyConfData *GetConfData() const { return m_confData; }
 	SceSize GetStrippedHeaderSize() const { return m_strippedHeaderSize; }
 	int GetLang() const { return m_lang; }

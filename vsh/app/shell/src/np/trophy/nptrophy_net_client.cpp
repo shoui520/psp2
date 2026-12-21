@@ -3549,14 +3549,6 @@ int TrophyConfHandle::Assign(TrophyConfData **ioConfData, SceSize strippedHeader
 	return 0;
 }
 
-/* 0x812CD778 / 0x812CD7A2 */
-TrophyConfData *TrophyConfHandle::DetachConfData()
-{
-	TrophyConfData *detached = m_confData;
-	m_confData = NULL;
-	return detached;
-}
-
 /* 0x812E1114 */
 TrophyConfSourceBase::TrophyConfSourceBase(int sourceKind) : m_sourceKind(sourceKind) {}
 

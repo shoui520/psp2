@@ -741,6 +741,19 @@ void TrophyExtractedAssetReport::Init()
 		groupIconLangs[i] = -2;
 }
 
+/* 0x812D6812 */
+void TrophyExtractedAssetReport::ResetWithCommId(const TrophyCommId *id, int lang)
+{
+	commId.Clear();
+	defaultLang = -2;
+	sfmLang = -2;
+	titleIconLang = -2;
+	for (int i = 0; i < 32; i++)
+		groupIconLangs[i] = -2;
+	commId = *id;
+	defaultLang = lang;
+}
+
 void TrophyExtractedAssetReport::RecordAsset(const TrophyAssetDesc *desc)
 {
 	switch (desc->kind) {
