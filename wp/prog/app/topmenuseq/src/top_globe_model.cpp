@@ -9,9 +9,9 @@ enum {
 	GLOBE_TEXTURE_NUM = 7,
 };
 
-static const WpModelTexture *s_textures[GLOBE_TEXTURE_NUM];
+const WpModelTexture *g_globeModelTextures[GLOBE_TEXTURE_NUM];
 
-static const char *s_texturePaths[4][GLOBE_TEXTURE_NUM] = {
+const char *g_globeModelTexturePaths[4][GLOBE_TEXTURE_NUM] = {
 	{ "moon_layer0.gxt", "moon_layer1.gxt", "earth_cube.gxt", NULL, NULL, NULL, NULL },
 	{ "nt02_layer0.gxt", "nt02_jku_base.gxt", NULL, "moon_layer1.gxt", "jiku_spot01.gxt",
 	  "jiku_spot02.gxt", NULL },
@@ -29,7 +29,7 @@ void CGlobeModel::setupDraw()
 		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage)->getCmdBuffer();
 
 	for (unsigned int i = 0; i < GLOBE_TEXTURE_NUM; i++) {
-		const WpModelTexture *texture = s_textures[i];
+		const WpModelTexture *texture = g_globeModelTextures[i];
 		if (texture != NULL)
 			buffer->setTexture(i + 1, texture->m_control);
 	}
@@ -53,43 +53,4 @@ void CGlobeModel::setupDraw()
 	for (unsigned int i = 0; i < m_lightCount; i++)
 		lights[i] = m_lights[i];
 	buffer->setUniformBuffer(5, lights, sizeof(WpVec4) * m_lightCount);
-}
-
-void CGlobeModel::cleanup()
-{
-	WpModelTextureManager *manager = g_charaTextureManager;
-	for (unsigned int i = 0; i < GLOBE_TEXTURE_NUM; i++) {
-		if (s_textures[i] != NULL) {
-			manager->release(const_cast<WpModelTexture *>(s_textures[i]));
-			s_textures[i] = NULL;
-		}
-	}
-	CharaObject::cleanup();
-}
-
-void CGlobeModel::render(int variant)
-{
-	(void)variant;
-	setupDraw();
-	CharaObject::render(m_type);
-}
-
-void CGlobeModel::init(int type)
-{
-	m_type = type;
-	WpModelTextureManager *manager = g_charaTextureManager;
-	for (unsigned int i = 0; i < GLOBE_TEXTURE_NUM; i++) {
-		const WpModelTexture *texture = NULL;
-		if (s_texturePaths[m_type][i] != NULL)
-			texture = manager->load(s_texturePaths[m_type][i]);
-		s_textures[i] = texture;
-	}
-}
-
-void CGlobeModel::setLights(const WpMat4 *matrix, const WpVec4 *lights, unsigned int count)
-{
-	m_lightMatrix = *matrix;
-	for (unsigned int i = 0; i < count; i++)
-		m_lights[i] = lights[i];
-	m_lightCount = count;
 }

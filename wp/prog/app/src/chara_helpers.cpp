@@ -946,10 +946,7 @@ unsigned int *wpCharaInitResourceSpan(WpCharaManagerSpan *span, const unsigned i
 	return (unsigned int *)p;
 }
 
-__attribute__((noinline)) void *wpCharaGetGlobalState()
-{
-	return g_charaGlobalState;
-}
+extern void *wpCharaGetGlobalState();
 
 WpShaderContext::~WpShaderContext()
 {

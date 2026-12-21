@@ -258,6 +258,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_object_extra.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_light_global.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers2.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend_neon.S
@@ -266,6 +267,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_system_helpers.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy_thread.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_sound.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_random.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/text_window.cpp
@@ -294,10 +296,12 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/avplayer/src/avplayer_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu_touch_me.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_icon_ball.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe_model.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe_render.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/pict.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/opening.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
@@ -433,6 +437,7 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_trophy_thread.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp

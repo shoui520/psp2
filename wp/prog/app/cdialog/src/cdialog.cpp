@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "display_buffers_psp2.h"
+#include "wp_display_singleton.h"
 #include "sh_log.h"
 
 #define CDIALOG_SOURCE_FILE "d:/sce_prj/psp2/wp/prog/app/cdialog/src/cdialog.cpp"
