@@ -297,6 +297,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/avplayer/src/avplayer_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu_touch_me.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/menu/src/menu_activity.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_icon_ball.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_obj.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/top_globe.cpp
@@ -306,12 +307,15 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/opening.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_reartouch.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_mic.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/survival/src/survival_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_stage.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_timer.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_phase.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_ring.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/btouch_ring_util.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/firsttouch_hand.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/flick_phase.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/flick_stage.cpp
@@ -441,6 +445,8 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/main.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/topmenuseq/src/topmenu2_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_seq.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_reartouch.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/boundwave/src/boundwave_mic.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/survival/src/survival_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/slide/src/slide_seq.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/tap_phase.cpp

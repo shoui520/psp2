@@ -350,17 +350,7 @@ __attribute__((noinline)) void WpAppMenu::deactivate()
 	m_activeView.setPendingModeTwo();
 }
 
-__attribute__((noinline)) void WpAppMenu::activateHover()
-{
-	m_activeView.setPendingModeReset();
-}
-
-__attribute__((noinline)) void WpAppMenu::setHoverCursor(float x, float y)
-{
-	m_activeView.m_position.x = (x + 28.0f) - 480.0f;
-	m_activeView.m_position.y = 272.0f - (y + 28.0f);
-	m_activeView.m_position.z = 0.0f;
-}
+/* WpAppMenu::activateHover & setHoverCursor moved to menu_activity.cpp */
 
 int WpAppMenu::update(WpMenuUpdateResult *out)
 {

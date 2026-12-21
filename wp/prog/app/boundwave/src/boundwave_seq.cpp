@@ -140,41 +140,19 @@ static const char *s_boundWaveCenterModelName = "m006_center_sphere";
 static const char *s_boundWaveBgModelName = "m004_bg";
 
 static SceUID s_micThreadId = -1;
-static volatile int s_micThreadState = 0;
-static volatile unsigned int s_micFrameIndex = 0;
+volatile int g_bwMicThreadState = 0;
+volatile unsigned int g_bwMicFrameIndex = 0;
 static int s_micWriteCursor = 0;
 static int s_voiceModelCursor = 0;
-static int16_t s_micRingBuffer[256 * 256];
+int16_t g_bwMicRingBuffer[256 * 256];
 static std::vector<int> s_micHistoryA;
 static std::vector<int> s_micHistoryB;
 
-static int wpBoundWaveMicThread(SceSize args, void *argp)
-{
-	(void)args;
-	(void)argp;
-	int port = sceAudioInOpenPort(SCE_AUDIO_IN_PORT_TYPE_VOICE, 256, 16000,
-				      SCE_AUDIO_IN_PARAM_FORMAT_S16_MONO);
-	if (port < 0) {
-		printf("Error: sceAudioInOpenPort 0x%08x\n", port);
-		return -1;
-	}
-	sceDisplayWaitSetFrameBuf();
-	s_micThreadState = 1;
-	s_micFrameIndex = 0;
-	while (s_micThreadState == 1) {
-		unsigned int slot = s_micFrameIndex & 0xFFu;
-		int err = sceAudioInInput(port, &s_micRingBuffer[slot * 256]);
-		if (err < 0) {
-			printf("Error: sceAudioInInput %d 0x%08x\n", err, err);
-			sceKernelDelayThread(4000000);
-			s_micThreadState = 3;
-			break;
-		}
-		s_micFrameIndex++;
-	}
-	sceAudioInReleasePort(port);
-	return 0;
-}
+#define s_micThreadState g_bwMicThreadState
+#define s_micFrameIndex g_bwMicFrameIndex
+#define s_micRingBuffer g_bwMicRingBuffer
+
+extern int wpBoundWaveMicThread(SceSize args, void *argp);
 
 __attribute__((noinline))
 static CBoundWaveMusicIcons *wpBoundWaveInitMusicIcons(CBoundWaveMusicIcons *icons,
@@ -1436,43 +1414,8 @@ struct WpBoundWaveRearTouch {
 	uint8_t m_hitLeft;
 };
 
-/* 0x81016940 */
-__attribute__((noinline))
-void wpBoundWaveRearTouchUpdate(WpBoundWaveRearTouch *rt, TouchPanel *panel)
-{
-	const SceTouchPanelInfo &info = panel->getPanelInfo();
-	int center = (static_cast<int>(info.minAaX) + static_cast<int>(info.maxAaX)) / 2;
-	int band = (static_cast<int>(info.maxAaX) - static_cast<int>(info.minAaX)) / 5;
-	rt->m_hitRight = 0u;
-	rt->m_hitLeft = 0u;
-
-	TouchSlot *slots = NULL;
-	unsigned int count = 0;
-	std::vector<int> curIds;
-	if (panel->getCurrentTouches(&slots, &count) != 0 && static_cast<int>(count) > 0) {
-		int leftBound = center - band;
-		int rightBound = center + band;
-		for (int i = 0; i < static_cast<int>(count); ++i) {
-			int id = static_cast<int>(slots[i].m_id);
-			curIds.push_back(id);
-			bool seen = false;
-			for (size_t j = 0; j < rt->m_prevIds.size(); ++j) {
-				if (rt->m_prevIds[j] == id) {
-					seen = true;
-					break;
-				}
-			}
-			if (!seen) {
-				int x = static_cast<int>(slots[i].m_x);
-				if (x < center && x > leftBound)
-					rt->m_hitLeft = 1u;
-				else if (x >= center && x < rightBound)
-					rt->m_hitRight = 1u;
-			}
-		}
-	}
-	rt->m_prevIds.swap(curIds);
-}
+/* 0x81016940 moved to boundwave_reartouch.cpp */
+extern void wpBoundWaveRearTouchUpdate(WpBoundWaveRearTouch *rt, TouchPanel *panel);
 
 struct CharaCtrlSample {
 	unsigned int isTriggered(unsigned int mask) const;
