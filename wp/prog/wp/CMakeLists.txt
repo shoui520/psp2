@@ -216,6 +216,7 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_helpers2.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend_neon.S
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_display.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_input_tracker.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_savedata.cpp
@@ -379,8 +380,6 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/firsttouch/src/tap_phase.cpp
 	PROPERTIES COMPILE_OPTIONS "-O3")
 
-set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/chara_anim_blend.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xthumb=0")
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_bpm_locale.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xinlinesize=300;-Xinlinemaxsize=1200")
 
