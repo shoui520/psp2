@@ -1,5 +1,5 @@
 # psp2
-Reimplementation of system software for PSP2 (PlayStation®Vita).
+Reimplementation of the PSP2 (PlayStation®Vita) system software.
 
 ## Firmwares
 This project aims to fully reverse engineer and reimplement these PSP2 firmwares:
@@ -13,18 +13,18 @@ This project aims to fully reverse engineer and reimplement these PSP2 firmwares
 "DEBUG" is our suffix to describe firmware that Sony built with debug flags. (CEX and TOOL are actual names Sony uses for the target platforms of those firmwares).  
 
 
-The following are out of scope at the moment, but will be added once the full reimplementation of the 3 above is completed:
+The following are out of scope at the moment, but will be added once the full reimplementation of the three above is completed:
 * **3.650.011-DEX** (Testing Kit)
 * **3.740.011-CEX** (Retail)
 
 
 ### What is 4.000.000?
-`4.000.000` is a TOOL build with the most verbose information. It is the most valuable reverse engineering base for the kernel. It was taken from a Sony internal system debugger. System debuggers are used for firmware QA testing/engineering.   
+`4.000.000` is a TOOL debug build. It has the most verbose information in its binaries, which makes it the most valuable reverse engineering base for the kernel. It was taken from a Sony internal system debugger unit. System debuggers are used by Sony to QA test the firmware, among other things; they are basically more useful Development Kits.  
 
-Despite the "4" versioning, it is actually a debug build of `3.650.000`, which is actually just 22 days older than `3.650.011` (**3.650.000/4.00**: 2017/02/23, **3.650.011**: 2017/03/17).  
+Despite the "4" versioning, it's actually `3.650.000`, which is only 22 days older than `3.650.011` (**3.650.000/4.00**: `2017/02/23`, **3.650.011**: `2017/03/17`).  
 
-Sony likely built `4.000.000` from *trunk* (they use SVN, so trunk is like "master"), *trunk* is where the latest development happens, and it was pinned at a dummy future SDK version (0x04000000), as opposed to *branches* which they had for each specific firmware/SDK version *release* (e.g., the branch `release_branches/release_03.650` had the source code for 3.65).   
-The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was also built with the dummy SDK version "0x04000000", and it has debug info that other variants do not, which supports the dummy SDK theory.  
+Sony likely built `4.000.000` from *trunk* (they use SVN, so *trunk* is like "master"). *Trunk* is where the latest development happens and was probably pinned at a dummy future SDK version (`0x04000000`), as opposed to *branches* for each specific firmware/SDK *release* (e.g., `release_branches/release_03.650` for 3.65).   
+The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was also built with the dummy SDK version `0x04000000`, and it has debug info that other variants do not, which supports the dummy trunk SDK theory.  
 
 
 ## Layout
@@ -33,7 +33,6 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
 * `security/`: CMeP code, such as `os0:sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
 * `ssl/`: RSA BSAFE MES 3.2.1 (`ssl/mes3.2.1/{CRYPTOCME,MES}`).
 * `vsh/`: system software UI (`vsh/paf/`, `vsh/browsercore/psp2/`, `vsh/lowlayer/`, `vsh/cdlg/src/`, `vsh/app/`, and `vsh/app/common/{include,src,resource}/`), with each app/plugin/dialog owning its own `resource/` directory for PAF RCO XMLs and locales.
-* `third-party-libs-psp2/`: third-party OpenSSL/curl sources linked by WebKit.
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
 * `sys661/`: ePSP firmware and bootloader (`pcff`, `pcbc`).
 * `dtcpip/`: DTCP-IP DRM (`libSceDtcpIp` & `NPXS10080`), used by nasne and torne (Japan only).
