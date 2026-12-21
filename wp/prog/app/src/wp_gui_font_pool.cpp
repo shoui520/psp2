@@ -8,15 +8,51 @@
 #include <set>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <ult.h>
 #include <vector>
 #include <vectormath.h>
 #include <wchar.h>
 
+/* 0x81225ad8 */
+struct WpFontLibcAllocator : public WpGuiFontProxyBase {
+	virtual ~WpFontLibcAllocator() {}
+	virtual void *alloc(size_t size) { return malloc(size); }
+	virtual void *allocAligned(size_t align, size_t size) { return memalign(align, size); }
+	virtual void *realloc(void *ptr, size_t size) { return ::realloc(ptr, size); }
+	virtual void free(void *ptr) { ::free(ptr); }
+	virtual void *allocArray(size_t size, int tag, int info)
+	{
+		(void)tag;
+		(void)info;
+		return malloc(size);
+	}
+	virtual void *allocAlignedArray(size_t align, size_t size, int tag, int info)
+	{
+		(void)tag;
+		(void)info;
+		return memalign(align, size);
+	}
+	virtual void *reallocArray(void *ptr, size_t size, int tag, int info)
+	{
+		(void)tag;
+		(void)info;
+		return ::realloc(ptr, size);
+	}
+	virtual void freeArray(void *ptr, int tag, int info)
+	{
+		(void)tag;
+		(void)info;
+		::free(ptr);
+	}
+};
+
+static WpFontLibcAllocator s_defaultFontAlloc;
+
 class BxVFont;
 static BxVFont *bxVFontNewEngine(void *mem, const void *params);
-WpGuiFontProxyBase *g_ultAlloc;
+WpGuiFontProxyBase *g_ultAlloc = &s_defaultFontAlloc;
 static void *g_ultPoolWorkArea;
 static SceUltWaitingQueueResourcePool g_ultPool;
 

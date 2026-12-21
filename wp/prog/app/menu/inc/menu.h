@@ -294,6 +294,23 @@ struct WpMenuActiveView : public CharaObject {
 	float m_timer;
 };
 
+/* 0x81224738 */
+struct WpMenuTouchMeView : public CharaObject {
+	virtual ~WpMenuTouchMeView() {}
+	virtual int initMenuObject(WpCamera *camera);
+	virtual void update(float dt);
+	virtual void render(int variant);
+	__attribute__((noinline)) virtual CharaObject *setPendingModeReset();
+	__attribute__((noinline)) virtual CharaObject *setPendingModeTwo();
+	void initCustom(WpCamera *camera, const char *inAnim, const char *loopAnim);
+
+	uint8_t m_triggered;
+	uint8_t m_ready;
+	uint8_t m_flagPad[2];
+	int m_soundTimer;
+	int m_mode;
+};
+
 struct WpMenuTextWidget : public WpMenuWidgetBase {
 	virtual ~WpMenuTextWidget() {}
 	virtual void release();

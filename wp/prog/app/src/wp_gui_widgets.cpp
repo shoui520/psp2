@@ -5460,14 +5460,16 @@ void wpGuiLayerFlushInternal(WpGuiAllocatorBase *layerPtr)
 	}
 }
 
-struct WpGuiFragProgCacheEntry {
-	uint32_t m_key;
+struct WpGuiFragProgCacheEntry : public WpGuiMaterialBase {
+	WpGuiFragProgCacheEntry() : m_meta(NULL), m_program(NULL) {}
+	virtual ~WpGuiFragProgCacheEntry() {}
 	void *m_meta;
 	SceGxmFragmentProgram *m_program;
 };
 
-struct WpGuiVertProgCacheEntry {
-	uint32_t m_key;
+struct WpGuiVertProgCacheEntry : public WpGuiMaterialBase {
+	WpGuiVertProgCacheEntry() : m_meta(NULL), m_program(NULL) {}
+	virtual ~WpGuiVertProgCacheEntry() {}
 	void *m_meta;
 	SceGxmVertexProgram *m_program;
 };
@@ -5484,16 +5486,19 @@ extern WpGuiVertProgCacheEntry g_guiVertProgCache[1024];
 extern SceGxmShaderPatcher *g_guiShaderPatcher;
 extern SceGxmShaderPatcher *g_guiShaderPatcherOwned;
 extern void *g_guiPatcherMemA;
-extern void *g_guiPatcherMemB;
-extern void *g_guiPatcherMemC;
+extern SceUID g_guiPatcherMemB;
+extern SceUID g_guiPatcherMemC;
 extern WpGuiShaderMap *g_guiShaderMap;
 extern void wpGuiPatcherFreeB(void *ptr);
 
-struct WpGuiShaderMeta {
+struct WpGuiShaderMeta : public WpGuiMaterialBase {
+	WpGuiShaderMeta() {}
 	virtual ~WpGuiShaderMeta() {}
-	uint32_t m_key;
+	const SceGxmProgram *m_key;
 	SceGxmShaderPatcherId m_programId;
 	int m_refCount;
+	const SceGxmProgramParameter *m_uniforms[32];
+	const SceGxmProgramParameter **m_uniformArrays[16];
 };
 
 template <typename T>
@@ -5541,8 +5546,8 @@ inline bool operator!=(const WpGuiGfxStlAllocator<T> &, const WpGuiGfxStlAllocat
 	return false;
 }
 
-typedef std::multimap<uint32_t, void *, std::less<uint32_t>,
-		      WpGuiGfxStlAllocator<std::pair<const uint32_t, void *> > >
+typedef std::map<const SceGxmProgram *, WpGuiShaderMeta *, std::less<const SceGxmProgram *>,
+		 WpGuiGfxStlAllocator<std::pair<const SceGxmProgram *const, WpGuiShaderMeta *> > >
 	WpGuiShaderMultiMap;
 
 /* 0x81136580 */
@@ -5587,8 +5592,8 @@ void wpGuiGxmTermSubC()
 	if (g_guiShaderPatcherOwned != NULL) {
 		sceGxmShaderPatcherDestroy(g_guiShaderPatcherOwned);
 		g_guiShaderPatcherOwned = NULL;
-		wpGuiGxmFreeBlock(g_guiPatcherMemC);
-		wpGuiPatcherFreeB(g_guiPatcherMemB);
+		wpGuiGxmFreeBlock(reinterpret_cast<void *>(g_guiPatcherMemC));
+		wpGuiPatcherFreeB(reinterpret_cast<void *>(g_guiPatcherMemB));
 		g_guiLibVramAllocator->deallocate(g_guiPatcherMemA);
 	}
 	if (g_guiShaderMap != NULL) {
@@ -8575,13 +8580,15 @@ extern WpGuiTexture *wpGuiTexObjInit(WpGuiTexture *tex, const char *name,
 void wpGuiTexGetDefaultHolder() __attribute__((noinline));
 void wpGuiTexCommitDefault() __attribute__((noinline));
 
+void *wpGuiInitShaderPatcher(SceGxmShaderPatcher *shaderPatcher) __attribute__((noinline));
+
 /* 0x8112a7d4 */
 __attribute__((noinline)) int wpGuiInitGfx(void *heaps, uint32_t displayWord, void *shaderPatcher)
 {
 	(void)heaps;
 	wpGuiGfxInitStepA(NULL);
 	wpGuiGfxInitStepB(displayWord, 3);
-	new (shaderPatcher) WpGuiRenderCtx();
+	wpGuiInitShaderPatcher(static_cast<SceGxmShaderPatcher *>(shaderPatcher));
 	void *gxtBuf = g_guiLibVramAllocator->allocateAligned(128, 80);
 	memcpy(gxtBuf, g_1dotWhiteGxt, sizeof(g_1dotWhiteGxt));
 	void *texMem = wpGuiAllocGfxObj(0x24u);
@@ -9508,7 +9515,6 @@ int sceGxmUnmapFragmentUsseMemory(void *base);
 }
 
 extern int g_guiVertProgMap[1024];
-extern WpGuiVertProgCacheEntry g_guiVertProgTable[1024];
 extern int16_t g_guiFragProgMap[4096];
 extern WpGuiFragProgCacheEntry *g_guiFragProgTable;
 extern uint32_t g_guiDefaultRenderParam;
@@ -9766,13 +9772,296 @@ __attribute__((noinline)) void wpGuiPatcherHostFree(void *userData, void *mem)
 /* 0x811366c2 */
 __attribute__((noinline)) void *wpGuiFindVertexProgram(int id)
 {
-	return &g_guiVertProgTable[g_guiVertProgMap[id]];
+	return &g_guiVertProgCache[g_guiVertProgMap[id]];
 }
 
 /* 0x811366e0 */
 __attribute__((noinline)) void *wpGuiFindFragmentProgram(int id)
 {
 	return &g_guiFragProgTable[g_guiFragProgMap[id]];
+}
+
+struct WpGuiVertAttrDesc {
+	const char *m_name;
+	uint16_t m_streamIndex;
+	uint8_t m_format;
+	uint8_t m_componentCount;
+	uint16_t m_stride;
+	uint16_t m_pad;
+};
+
+struct WpGuiUniformArrayDesc {
+	const char *m_fmt;
+	int m_count;
+};
+
+struct WpGuiShaderTableEntry {
+	uint32_t m_key;
+	const SceGxmProgram *m_program;
+};
+
+static const char *const s_guiVertUniformNames[] = {
+	"Projection",
+	"LocalWorld",
+	"PosScale",
+	"ColorScale",
+	"UvOffsetScale",
+	"TexProj",
+	"ShadowProj",
+	NULL,
+};
+
+static const WpGuiVertAttrDesc s_guiVertAttrDescs[] = {
+	{ "aPosition", 0, 3, 3, 8, 0 },
+	{ "fPosition", 0, 9, 3, 12, 0 },
+	{ "aNormal",   0, 4, 3, 4, 0 },
+	{ "aTangent",  0, 4, 3, 4, 0 },
+	{ "aBinormal", 0, 4, 3, 4, 0 },
+	{ "aTexuvD",   0, 8, 2, 4, 0 },
+	{ "aTexuvS",   0, 8, 2, 4, 0 },
+	{ "aColor",    0, 4, 4, 4, 0 },
+	{ "aBoneId",   0, 0, 4, 4, 0 },
+	{ "aWeight",   0, 4, 4, 4, 0 },
+	{ NULL, 0, 0, 0, 0, 0 },
+};
+
+static const char *const s_guiFragUniformNames[] = {
+	"eyePos",
+	"globalambient",
+	"diffuseMat",
+	"emissiveMat",
+	"specularMat",
+	"amounts",
+	"MDL.dir",
+	"MDL.sky",
+	"MDL.ground",
+	"GaussPitch",
+	"GaussCoeffs",
+	NULL,
+};
+
+static const WpGuiUniformArrayDesc s_guiFragUniformArrays[] = {
+	{ "lights[%d].pos", 4 },
+	{ "lights[%d].dir", 4 },
+	{ "lights[%d].color", 4 },
+	{ "lights[%d].falloff", 4 },
+	{ "lights[%d].hotspot_coeff", 4 },
+	{ "lights[%d].decay", 4 },
+	{ NULL, 0 },
+};
+
+static const WpGuiShaderTableEntry s_guiVertShaderList[] = {
+	{ 0u, NULL },
+};
+
+static const WpGuiShaderTableEntry s_guiFragShaderList[] = {
+	{ 0u, NULL },
+};
+
+/* 0x8113675a */
+__attribute__((noinline))
+WpGuiShaderMeta *wpGuiRegisterShaderProgram(const SceGxmProgram *programHeader,
+					    const char *const *uniformNames,
+					    const WpGuiUniformArrayDesc *uniformArrays)
+{
+	WpGuiShaderMultiMap *map = reinterpret_cast<WpGuiShaderMultiMap *>(g_guiShaderMap);
+	WpGuiShaderMultiMap::iterator it = map->find(programHeader);
+	if (it != map->end()) {
+		WpGuiShaderMeta *existing = it->second;
+		existing->m_refCount++;
+		return existing;
+	}
+
+	void *mem = wpGuiAllocGfxObj(sizeof(WpGuiShaderMeta));
+	WpGuiShaderMeta *meta = (mem != NULL) ? new (mem) WpGuiShaderMeta() : NULL;
+	meta->m_key = programHeader;
+	meta->m_refCount = 1;
+	sceGxmShaderPatcherRegisterProgram(g_guiShaderPatcher, programHeader, &meta->m_programId);
+	memset(meta->m_uniforms, 0, sizeof(meta->m_uniforms));
+	if (uniformNames != NULL) {
+		for (int i = 0; uniformNames[i] != NULL; ++i) {
+			const SceGxmProgram *prog =
+				sceGxmShaderPatcherGetProgramFromId(meta->m_programId);
+			const SceGxmProgramParameter *param =
+				sceGxmProgramFindParameterByName(prog, uniformNames[i]);
+			if (param != NULL &&
+			    sceGxmProgramParameterGetCategory(param) != SCE_GXM_PARAMETER_CATEGORY_UNIFORM) {
+				param = NULL;
+			}
+			meta->m_uniforms[i] = param;
+		}
+	}
+	memset(meta->m_uniformArrays, 0, sizeof(meta->m_uniformArrays));
+	if (uniformArrays != NULL) {
+		char nameBuf[64];
+		for (int i = 0; uniformArrays[i].m_fmt != NULL; ++i) {
+			sprintf(nameBuf, uniformArrays[i].m_fmt, 0);
+			const SceGxmProgram *prog =
+				sceGxmShaderPatcherGetProgramFromId(meta->m_programId);
+			const SceGxmProgramParameter *firstParam =
+				sceGxmProgramFindParameterByName(prog, nameBuf);
+			if (firstParam != NULL &&
+			    sceGxmProgramParameterGetCategory(firstParam) == SCE_GXM_PARAMETER_CATEGORY_UNIFORM) {
+				int count = uniformArrays[i].m_count;
+				const SceGxmProgramParameter **arr =
+					static_cast<const SceGxmProgramParameter **>(
+						bxVFontPoolAlloc(static_cast<unsigned int>(count * 4),
+								 g_guiLibAllocator));
+				meta->m_uniformArrays[i] = arr;
+				for (int j = 0; j < count; ++j) {
+					sprintf(nameBuf, uniformArrays[i].m_fmt, j);
+					const SceGxmProgram *p =
+						sceGxmShaderPatcherGetProgramFromId(meta->m_programId);
+					const SceGxmProgramParameter *param =
+						sceGxmProgramFindParameterByName(p, nameBuf);
+					if (param != NULL &&
+					    sceGxmProgramParameterGetCategory(param) != SCE_GXM_PARAMETER_CATEGORY_UNIFORM) {
+						param = NULL;
+					}
+					arr[j] = param;
+				}
+			} else {
+				meta->m_uniformArrays[i] = NULL;
+			}
+		}
+	}
+	map->insert(std::pair<const SceGxmProgram *const, WpGuiShaderMeta *>(programHeader, meta));
+	return meta;
+}
+
+/* 0x81136a12 */
+__attribute__((noinline))
+void *wpGuiInitShaderPatcher(SceGxmShaderPatcher *shaderPatcher)
+{
+	if (shaderPatcher == NULL) {
+		g_guiPatcherMemA = g_guiLibAllocatorAlt->allocateAligned(4, 0x10000);
+		unsigned int vusseOff = 0;
+		unsigned int fusseOff = 0;
+		void *vusseMem = wpGuiVusseAlloc(0x20000u, &g_guiPatcherMemB, &vusseOff);
+		void *fusseMem = wpGuiFusseAlloc(0x40000u, &g_guiPatcherMemC, &fusseOff);
+		SceGxmShaderPatcherParams params;
+		memset(&params, 0, sizeof(params));
+		params.userData = NULL;
+		params.hostAllocCallback = wpGuiPatcherHostAlloc;
+		params.hostFreeCallback = wpGuiPatcherHostFree;
+		params.bufferAllocCallback = NULL;
+		params.bufferFreeCallback = NULL;
+		params.bufferMem = g_guiPatcherMemA;
+		params.bufferMemSize = 0x10000;
+		params.vertexUsseAllocCallback = NULL;
+		params.vertexUsseFreeCallback = NULL;
+		params.vertexUsseMem = vusseMem;
+		params.vertexUsseMemSize = 0x20000;
+		params.vertexUsseOffset = vusseOff;
+		params.fragmentUsseAllocCallback = NULL;
+		params.fragmentUsseFreeCallback = NULL;
+		params.fragmentUsseMem = fusseMem;
+		params.fragmentUsseMemSize = 0x40000;
+		params.fragmentUsseOffset = fusseOff;
+		SceGxmShaderPatcher *created = NULL;
+		sceGxmShaderPatcherCreate(&params, &created);
+		shaderPatcher = created;
+		g_guiShaderPatcherOwned = created;
+	}
+	g_guiShaderPatcher = shaderPatcher;
+
+	void *mapMem = bxVFontPoolAllocRaw(sizeof(WpGuiShaderMultiMap), g_guiLibAllocator);
+	WpGuiShaderMultiMap *map = (mapMem != NULL) ? new (mapMem) WpGuiShaderMultiMap() : NULL;
+	g_guiShaderMap = reinterpret_cast<WpGuiShaderMap *>(map);
+
+	for (int i = 0; i < 1024; ++i)
+		g_guiVertProgMap[i] = -1;
+
+	for (int idx = 0; s_guiVertShaderList[idx].m_program != NULL; ++idx) {
+		WpGuiShaderMeta *meta = wpGuiRegisterShaderProgram(
+			s_guiVertShaderList[idx].m_program, s_guiVertUniformNames, NULL);
+		g_guiVertProgCache[idx].m_meta = meta;
+		g_guiVertProgMap[s_guiVertShaderList[idx].m_key] = idx;
+
+		uint16_t strides[2] = { 0, 0 };
+		SceGxmVertexAttribute attrs[16];
+		unsigned int attrCount = 0;
+		for (int a = 0; s_guiVertAttrDescs[a].m_name != NULL; ++a) {
+			const SceGxmProgram *prog =
+				sceGxmShaderPatcherGetProgramFromId(meta->m_programId);
+			const SceGxmProgramParameter *param =
+				sceGxmProgramFindParameterByName(prog, s_guiVertAttrDescs[a].m_name);
+			if (param != NULL &&
+			    sceGxmProgramParameterGetCategory(param) == SCE_GXM_PARAMETER_CATEGORY_ATTRIBUTE) {
+				int regIndex = static_cast<int>(sceGxmProgramParameterGetResourceIndex(param));
+				if (regIndex >= 0) {
+					attrs[attrCount].streamIndex = s_guiVertAttrDescs[a].m_streamIndex;
+					attrs[attrCount].offset = strides[s_guiVertAttrDescs[a].m_streamIndex];
+					attrs[attrCount].format = s_guiVertAttrDescs[a].m_format;
+					attrs[attrCount].componentCount = s_guiVertAttrDescs[a].m_componentCount;
+					attrs[attrCount].regIndex = static_cast<uint16_t>(regIndex);
+					strides[s_guiVertAttrDescs[a].m_streamIndex] += s_guiVertAttrDescs[a].m_stride;
+					++attrCount;
+				}
+			}
+		}
+		SceGxmVertexStream streams[2];
+		streams[0].stride = strides[0];
+		streams[0].indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
+		streams[1].stride = strides[1];
+		streams[1].indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
+		sceGxmShaderPatcherCreateVertexProgram(
+			g_guiShaderPatcher, meta->m_programId,
+			attrs, attrCount, streams, 1u, &g_guiVertProgCache[idx].m_program);
+	}
+
+	SceGxmBlendInfo blendAlpha;
+	memset(&blendAlpha, 0, sizeof(blendAlpha));
+	blendAlpha.colorFunc = SCE_GXM_BLEND_FUNC_ADD;
+	blendAlpha.alphaFunc = SCE_GXM_BLEND_FUNC_ADD;
+	blendAlpha.colorSrc = SCE_GXM_BLEND_FACTOR_ONE;
+	blendAlpha.colorDst = SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+	blendAlpha.alphaSrc = SCE_GXM_BLEND_FACTOR_SRC_ALPHA;
+	blendAlpha.alphaDst = SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+	blendAlpha.colorMask = SCE_GXM_COLOR_MASK_ALL;
+
+	SceGxmBlendInfo blendAdd;
+	memset(&blendAdd, 0, sizeof(blendAdd));
+	blendAdd.colorFunc = SCE_GXM_BLEND_FUNC_ADD;
+	blendAdd.alphaFunc = SCE_GXM_BLEND_FUNC_ADD;
+	blendAdd.colorSrc = SCE_GXM_BLEND_FACTOR_ONE;
+	blendAdd.colorDst = SCE_GXM_BLEND_FACTOR_ONE;
+	blendAdd.alphaSrc = SCE_GXM_BLEND_FACTOR_SRC_ALPHA;
+	blendAdd.alphaDst = SCE_GXM_BLEND_FACTOR_ONE;
+	blendAdd.colorMask = SCE_GXM_COLOR_MASK_ALL;
+
+	for (int i = 0; i < 4096; ++i)
+		g_guiFragProgMap[i] = -1;
+
+	for (int idx = 0; s_guiFragShaderList[idx].m_program != NULL; ++idx) {
+		WpGuiShaderMeta *metaA = wpGuiRegisterShaderProgram(
+			s_guiFragShaderList[idx].m_program, s_guiFragUniformNames, s_guiFragUniformArrays);
+		g_guiFragProgCacheA[idx].m_meta = metaA;
+		uint32_t key = s_guiFragShaderList[idx].m_key;
+		g_guiFragProgMap[key] = static_cast<int16_t>(idx);
+		const SceGxmBlendInfo *blend = NULL;
+		if ((key & 1u) != 0u)
+			blend = &blendAlpha;
+		else if ((key & 0x800u) != 0u)
+			blend = &blendAdd;
+		sceGxmShaderPatcherCreateFragmentProgram(
+			g_guiShaderPatcher, metaA->m_programId,
+			SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4,
+			SCE_GXM_MULTISAMPLE_NONE, blend, NULL,
+			&g_guiFragProgCacheA[idx].m_program);
+
+		WpGuiShaderMeta *metaB = wpGuiRegisterShaderProgram(
+			s_guiFragShaderList[idx].m_program, s_guiFragUniformNames, s_guiFragUniformArrays);
+		g_guiFragProgCacheB[idx].m_meta = metaB;
+		sceGxmShaderPatcherCreateFragmentProgram(
+			g_guiShaderPatcher, metaB->m_programId,
+			SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4,
+			SCE_GXM_MULTISAMPLE_4X, blend, NULL,
+			&g_guiFragProgCacheB[idx].m_program);
+	}
+
+	g_guiFragProgTable = g_guiFragProgCacheA;
+	return g_guiFragProgCacheA;
 }
 
 /* 0x811372c6 */
@@ -14364,8 +14653,8 @@ WpGuiAllocatorBase *g_guiPanelB;
 WpGuiCameraPanel *g_guiPanelC;
 WpGuiAllocatorBase *g_guiPanelD;
 void *g_guiPatcherMemA;
-void *g_guiPatcherMemB;
-void *g_guiPatcherMemC;
+SceUID g_guiPatcherMemB;
+SceUID g_guiPatcherMemC;
 int g_guiPendingBufIndex;
 uint8_t g_guiRenderBufA[0x100];
 uint8_t g_guiRenderBufB[0x100];
@@ -14394,7 +14683,6 @@ uint32_t g_guiTextPreset;
 unsigned int g_guiVblankCount;
 WpGuiVertProgCacheEntry g_guiVertProgCache[1024];
 int g_guiVertProgMap[1024];
-WpGuiVertProgCacheEntry g_guiVertProgTable[1024];
 WpGuiAllocatorBase *g_guiVertexRing;
 void *g_helloFaceAlloc;
 void *g_helloFaceClassifier;

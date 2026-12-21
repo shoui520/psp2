@@ -82,8 +82,7 @@ struct WpBoundWaveTexSet4;
 struct WpBoundWaveEffect;
 WpBoundWaveEffect *wpCharaCreateWaveEffect(WpBoundWaveEffect *fx, WpBoundWaveTexSet4 *tex, int mode);
 void *wpCharaCreateWaveDefault() __attribute__((noinline));
-struct WpMenuTouchMeView;
-extern void wpMenuTouchMeInitCustom(WpMenuTouchMeView *view, WpCamera *camera, const char *a, const char *b);
+#include "menu.h"
 #include "touch_sys.h"
 
 extern TouchSys g_touchSys;
@@ -682,10 +681,10 @@ void CBoundWaveSeq::onExit()
 	m_defState[2] = reinterpret_cast<uintptr_t>(wpCharaCreateWaveDefault());
 
 	if (m_touchMeObj == NULL) {
-		CharaObject *obj = new CharaObject();
+		WpMenuTouchMeView *obj = new WpMenuTouchMeView();
 		m_touchMeObj = obj;
 		if (obj != NULL) {
-			wpMenuTouchMeInitCustom(reinterpret_cast<WpMenuTouchMeView *>(obj), &m_camera, NULL, NULL);
+			obj->initCustom(&m_camera, "mm001_touch_me_in_lv.animpsp2", "mm001_touch_me_loop_lv.animpsp2");
 			obj->m_initializedState[0] = 0;
 		}
 	}

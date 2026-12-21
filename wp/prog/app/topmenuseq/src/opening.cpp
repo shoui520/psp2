@@ -31,8 +31,7 @@ extern void wpCharaApplyCameraLighting(WpCamera *camera, GxmCmdBuffer *cmd, int 
 extern int wpCharaPlayNarration(int id, unsigned char loop);
 extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaMotPlayById(void *motCtrl, unsigned int index, int loop);
-struct WpMenuTouchMeView;
-extern void wpMenuTouchMeInit(WpMenuTouchMeView *obj, WpCamera *camera);
+#include "menu.h"
 
 struct OpeningObjDef {
 	int m_slot;
@@ -74,7 +73,7 @@ struct CharaOpeningState {
 	WpCamera m_surfaceCamera;
 	OpeningSlot m_slots[SLOT_NUM];
 	CharaObject m_objects[SLOT_NUM];
-	CharaObject m_touchMe;
+	WpMenuTouchMeView m_touchMe;
 	WpVec4 m_camTarget __attribute__((aligned(16)));
 	int m_waitNarrationTimer;
 	const OpeningEvent *m_events;
@@ -1148,7 +1147,7 @@ int wpCharaOpeningInit(CharaOpeningState *state, int mode, int heapId, CharaObje
 				     static_cast<float>(s_openingHeight), 0.1f, 1.0f);
 	wpOpeningSurface().initializeSurface(0, s_openingWidth, s_openingHeight, 1, 0x100u);
 
-	wpMenuTouchMeInit(reinterpret_cast<WpMenuTouchMeView *>(&state->m_touchMe), &state->m_camera);
+	state->m_touchMe.initMenuObject(&state->m_camera);
 	state->m_slots[23].m_obj = &state->m_touchMe;
 	state->m_frame = 0;
 	state->m_eventIndex = 0;
@@ -1316,59 +1315,6 @@ struct WpOpeningFingerIcon : public CharaObject {
 	int m_soundTimer;
 	int m_iconState;
 };
-
-/* 0x81044698 */
-void wpOpeningFingerIconUpdate(WpOpeningFingerIcon *icon)
-{
-	if (icon->m_iconState != 4) {
-		switch (icon->m_iconState) {
-		case 3:
-			if (icon->m_pendingFlag != 0u) {
-				icon->m_iconState = 4;
-				icon->m_pendingFlag = 0u;
-				icon->setPendingModeTwo();
-			}
-			break;
-		case 2:
-			if (icon->m_pendingFlag != 0u) {
-				wpCharaMotPlayByName(&icon->m_motion, "loop", 1, -1);
-				icon->m_pendingFlag = 0u;
-			} else if (wpCharaMotIsPlaying(&icon->m_motion) != 0) {
-				if (icon->m_soundTimer > 0) {
-					icon->m_soundTimer--;
-					if (icon->m_soundTimer == 0 && icon->m_playSound != 0u)
-						g_charaSndSysStorage.playByName("TOP_FINGER_ICON", 1);
-				}
-			} else {
-				wpCharaMotPlayByName(&icon->m_motion, "loop", 1, -1);
-				icon->m_soundTimer = 60;
-			}
-			break;
-		case 0:
-			if (icon->m_pendingFlag != 0u) {
-				icon->setPendingModeReset();
-				wpCharaMotPlayByName(&icon->m_motion, "in", 1, -1);
-				icon->m_pendingFlag = 0u;
-			} else if (wpCharaMotIsPlaying(&icon->m_motion) == 0 && icon->m_iconState != 2) {
-				icon->m_pendingFlag = 1u;
-				icon->m_iconState = 2;
-			}
-			break;
-		default:
-			break;
-		}
-	}
-	icon->CharaObject::update(0.0f);
-}
-
-/* 0x810447d8 */
-void wpOpeningFingerIconFadeOut(WpOpeningFingerIcon *icon)
-{
-	if (icon->m_iconState != 3) {
-		icon->m_pendingFlag = 1u;
-		icon->m_iconState = 3;
-	}
-}
 
 struct WpOpeningMotSlot {
 	int m_actorIdx;

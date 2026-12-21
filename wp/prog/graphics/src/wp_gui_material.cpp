@@ -1760,6 +1760,10 @@ struct BxVFontRootNode : public WpGuiNodeBase2 {
 	{
 		m_nodeType = 3;
 	}
+	__attribute__((noinline)) BxVFontRootNode(const BxVFontRootNode &src)
+		: WpGuiNodeBase2(src)
+	{
+	}
 	virtual ~BxVFontRootNode() {}
 	__attribute__((noinline)) virtual void updateNode(void *streamPtr) { (void)streamPtr; }
 };
@@ -2954,6 +2958,13 @@ struct WpGuiDrawableNode : public WpGuiNodeBase2 {
 		m_drawableRes4 = src->m_drawableRes4;
 	}
 
+	__attribute__((noinline)) WpGuiDrawableNode(const WpGuiDrawableNode &src)
+		: WpGuiNodeBase2(src)
+	{
+		memcpy(&m_drawableFlags, &src.m_drawableFlags,
+		       0x498u - offsetof(WpGuiDrawableNode, m_drawableFlags));
+	}
+
 	__attribute__((noinline)) WpGuiDrawableNode()
 	{
 		static const float32x4_t initColor = { 0.0f, 0.0f, 1.0f, 1.0f };
@@ -3743,11 +3754,9 @@ struct WpGuiNodeEffect : public WpGuiNodeBase2 {
 		words[9] = 0x3F800000u;  /* 1.0f */
 		m_effectBuf = NULL;
 	}
-	WpGuiNodeEffect(const WpGuiNodeEffect &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeEffect(const WpGuiNodeEffect &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_effectType, &src.m_effectType, 0x458u - offsetof(WpGuiNodeEffect, m_effectType));
-		if (m_effectType == 2)
-			m_effectBuf = bxVFontPoolAllocRaw(0x248u, g_guiLibAllocator);
 	}
 	virtual ~WpGuiNodeEffect()
 	{
@@ -3792,7 +3801,7 @@ struct WpGuiNodeLightFalloff : public WpGuiNodeBase2 {
 		m_lightTail[0] = 0u;
 		m_lightTail[1] = 0u;
 	}
-	WpGuiNodeLightFalloff(const WpGuiNodeLightFalloff &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeLightFalloff(const WpGuiNodeLightFalloff &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_lightRes, &src.m_lightRes, 0x340u - offsetof(WpGuiNodeLightFalloff, m_lightRes));
 	}
@@ -3829,7 +3838,7 @@ struct WpGuiNodeSpriteIndex : public WpGuiNodeBase2 {
 		m_spriteFlags = 0u;
 		m_nodeType = 8u;
 	}
-	WpGuiNodeSpriteIndex(const WpGuiNodeSpriteIndex &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeSpriteIndex(const WpGuiNodeSpriteIndex &src) : WpGuiNodeBase2(src)
 	{
 		m_spriteMode = src.m_spriteMode;
 		m_spriteBias = src.m_spriteBias;
@@ -3864,7 +3873,7 @@ struct WpGuiNodeCameraTarget : public WpGuiNodeBase2 {
 		m_camTargetVec[3] = 1.0f;
 		m_camTargetTail[16] = static_cast<uint32_t>(-1);
 	}
-	WpGuiNodeCameraTarget(const WpGuiNodeCameraTarget &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeCameraTarget(const WpGuiNodeCameraTarget &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_camTargetMode, &src.m_camTargetMode,
 		       0x380u - offsetof(WpGuiNodeCameraTarget, m_camTargetMode));
@@ -3906,7 +3915,7 @@ struct WpGuiNodeLocator : public WpGuiNodeBase2 {
 		m_locOffset[2] = 1.0f;
 		m_locOffset[3] = 1.0f;
 	}
-	WpGuiNodeLocator(const WpGuiNodeLocator &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeLocator(const WpGuiNodeLocator &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_locRes[0], &src.m_locRes[0], 0x350u - offsetof(WpGuiNodeLocator, m_locRes));
 	}
@@ -3975,7 +3984,7 @@ struct WpGuiNodeJoint : public WpGuiNodeBase2 {
 		m_jointPos[0] = 1.0f;
 		m_matDirty = 1u;
 	}
-	WpGuiNodeJoint(const WpGuiNodeJoint &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeJoint(const WpGuiNodeJoint &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_jointPos[0], &src.m_jointPos[0],
 		       0x360u - offsetof(WpGuiNodeJoint, m_jointPos));
@@ -4018,7 +4027,7 @@ struct WpGuiNodeCameraAspect : public WpGuiNodeBase2 {
 		m_camInvAspect = 0.0f;
 		m_camExtra = 0u;
 	}
-	WpGuiNodeCameraAspect(const WpGuiNodeCameraAspect &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeCameraAspect(const WpGuiNodeCameraAspect &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_camData[0], &src.m_camData[0],
 		       0x398u - offsetof(WpGuiNodeCameraAspect, m_camData));
@@ -4066,7 +4075,7 @@ struct WpGuiNodeBlendShape : public WpGuiNodeBase2 {
 	{
 		m_nodeType = 10u;
 	}
-	WpGuiNodeBlendShape(const WpGuiNodeBlendShape &src) : WpGuiNodeBase2(src)
+	__attribute__((noinline)) WpGuiNodeBlendShape(const WpGuiNodeBlendShape &src) : WpGuiNodeBase2(src)
 	{
 		memcpy(&m_bsHead[0], &src.m_bsHead[0],
 		       0x3CCu - offsetof(WpGuiNodeBlendShape, m_bsHead));
@@ -4113,6 +4122,8 @@ extern void wpGuiSceneAppendNode(WpGuiNode *scene, WpGuiNode *node);
 extern void wpGuiSceneUpdateMatrices(WpGuiNode *scene);
 extern void wpGuiSceneUpdateInvMatrices(WpGuiNode *scene);
 
+extern void *wpGuiAllocNodeShadowBuf(uint8_t *node);
+
 /* 0x81135ac2 */
 __attribute__((noinline)) void **wpGuiNodeCloneSubNodes(const BxVFontPanel *src, BxVFontPanel *dst)
 {
@@ -4139,12 +4150,8 @@ __attribute__((noinline)) void **wpGuiNodeCloneSubNodes(const BxVFontPanel *src,
 		}
 		case 3: {
 			void *mem = wpGuiAllocGfxObj(0x328u);
-			if (mem != NULL) {
-				copy = new (mem) BxVFontRootNode();
-				memcpy(reinterpret_cast<uint8_t *>(copy) + sizeof(void *),
-				       reinterpret_cast<const uint8_t *>(orig) + sizeof(void *),
-				       0x328u - sizeof(void *));
-			}
+			if (mem != NULL)
+				copy = new (mem) BxVFontRootNode(*static_cast<BxVFontRootNode *>(orig));
 			break;
 		}
 		case 4: {
@@ -4157,6 +4164,8 @@ __attribute__((noinline)) void **wpGuiNodeCloneSubNodes(const BxVFontPanel *src,
 			void *mem = wpGuiAllocGfxObj(0x458u);
 			if (mem != NULL)
 				copy = new (mem) WpGuiNodeEffect(*static_cast<WpGuiNodeEffect *>(orig));
+			if (static_cast<WpGuiNodeEffect *>(copy)->m_effectType == 2)
+				wpGuiAllocNodeShadowBuf(reinterpret_cast<uint8_t *>(copy));
 			break;
 		}
 		case 6: {
@@ -4204,8 +4213,13 @@ __attribute__((noinline)) void **wpGuiNodeCloneSubNodes(const BxVFontPanel *src,
 		case 15: {
 			void *mem = wpGuiAllocGfxObj(0x4A8u);
 			if (mem != NULL) {
-				copy = static_cast<WpGuiNodeBase2 *>(mem);
-				memcpy(copy, orig, 0x4A8u);
+				copy = new (mem) WpGuiDrawableNode(*static_cast<WpGuiDrawableNode *>(orig));
+				*reinterpret_cast<void **>(copy) = *reinterpret_cast<void *const *>(orig);
+				uint32_t *dstWords = reinterpret_cast<uint32_t *>(copy);
+				const uint32_t *srcWords = reinterpret_cast<const uint32_t *>(orig);
+				dstWords[294] = srcWords[294];
+				dstWords[295] = srcWords[295];
+				dstWords[296] = srcWords[296];
 			}
 			WpGuiDrawableNode *origD = static_cast<WpGuiDrawableNode *>(orig);
 			if (origD->m_materialData != NULL) {
@@ -5270,10 +5284,73 @@ void wpGuiSceneUpdateLights(uint8_t *scene)
 	}
 }
 
+/* 0x812295d0 */
+struct WpGuiNodeBase3 : public WpGuiNodeBase2 {
+	uint32_t m_base3Field; /* 0x324 */
+
+	__attribute__((noinline)) WpGuiNodeBase3();
+	__attribute__((noinline)) virtual ~WpGuiNodeBase3();
+
+	virtual void queueDraw(const void *camCtx) = 0;
+	virtual void draw(void *renderCtx, const void *camCtx) = 0;
+	virtual void drawDepth(void *renderCtx, const void *camCtx) = 0;
+};
+
+/* 0x812297a0 */
+struct WpGuiNodeProxy : public WpGuiNodeBase3 {
+	uint8_t m_proxyPad[0x368 - 0x328]; /* 0x328 */
+	uint8_t *m_emitter;                /* 0x368 */
+	WpGuiNodeBase2 *m_target;          /* 0x36C */
+	uint8_t m_proxyTail[0x380 - 0x370];/* 0x370 */
+	void *m_animPlayer;                /* 0x380 */
+	uint8_t m_active;                  /* 0x384 */
+	uint8_t m_activePad[3];            /* 0x385 */
+
+	WpGuiNodeProxy(uint8_t *emitter) : WpGuiNodeBase3()
+	{
+		m_emitter = emitter;
+		m_nodeType = 32u;
+		uint8_t *scene = *reinterpret_cast<uint8_t **>(emitter + 0x27C);
+		m_ownerPanel = reinterpret_cast<WpGuiPanelRef *>(scene);
+		uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(scene + 0x170);
+		int16_t meshIdx = *reinterpret_cast<const int16_t *>(emitter + 0x3E0);
+		m_target = reinterpret_cast<WpGuiNodeBase2 *>(nodes[meshIdx]);
+		m_animPlayer = NULL;
+		m_active = 0u;
+	}
+	virtual ~WpGuiNodeProxy()
+	{
+		if (m_animPlayer != NULL) {
+			wpGuiAnimPlayerDestroy(m_animPlayer);
+			g_guiLibAllocator->deallocate(m_animPlayer);
+		}
+	}
+	__attribute__((noinline)) virtual void updateMatrix();
+	__attribute__((noinline)) virtual void queueDraw(const void *camCtx);
+	__attribute__((noinline)) virtual void draw(void *renderCtx, const void *camCtx);
+	__attribute__((noinline)) virtual void drawDepth(void *renderCtx, const void *camCtx);
+	__attribute__((noinline)) virtual void integrate(void *scene, float dt);
+};
+
+/* 0x812297cc */
+struct WpGuiParticleBillboardNode : public WpGuiNodeProxy {
+	uint8_t m_billboardFields[0x3E8 - 0x388]; /* 0x388 */
+
+	__attribute__((noinline)) WpGuiParticleBillboardNode(uint8_t *emitter)
+		: WpGuiNodeProxy(emitter)
+	{
+		m_nodeType = 33u;
+	}
+	virtual ~WpGuiParticleBillboardNode() {}
+	__attribute__((noinline)) virtual void updateMatrix();
+	__attribute__((noinline)) virtual void integrate(void *scene, float dt);
+};
+
 /* 0x811351aa */
 __attribute__((noinline))
-void wpGuiParticleUpdateTransform(uint8_t *particle)
+void WpGuiParticleBillboardNode::updateMatrix()
 {
+	uint8_t *particle = reinterpret_cast<uint8_t *>(this);
 	using namespace sce::Vectormath::Simd::Aos;
 	Vector4 *pos = reinterpret_cast<Vector4 *>(particle + 0x348);
 	const Vector4 *offset = reinterpret_cast<const Vector4 *>(particle + 0x398);
@@ -5434,8 +5511,9 @@ sce::Vectormath::Simd::Aos::Vector4 wpGuiApplyForceFields(const uint8_t *root,
 
 /* 0x81134980 */
 __attribute__((noinline))
-void wpGuiParticleIntegrate(uint8_t *particle, void *scene, float dt)
+void WpGuiNodeProxy::integrate(void *scene, float dt)
 {
+	uint8_t *particle = reinterpret_cast<uint8_t *>(this);
 	using namespace sce::Vectormath::Simd::Aos;
 	Vector4 *pos = reinterpret_cast<Vector4 *>(particle + 0x348);
 	Vector4 *vel = reinterpret_cast<Vector4 *>(particle + 0x358);
@@ -5450,8 +5528,9 @@ void wpGuiParticleIntegrate(uint8_t *particle, void *scene, float dt)
 
 /* 0x81134a04 */
 __attribute__((noinline))
-void wpGuiParticleUpdateMatrix(uint8_t *particle)
+void WpGuiNodeProxy::updateMatrix()
 {
+	uint8_t *particle = reinterpret_cast<uint8_t *>(this);
 	using namespace sce::Vectormath::Simd::Aos;
 	const Matrix4 *local = reinterpret_cast<const Matrix4 *>(particle + 0xC8);
 	const Vector4 *pos = reinterpret_cast<const Vector4 *>(particle + 0x348);
@@ -5469,18 +5548,6 @@ void wpGuiParticleUpdateMatrix(uint8_t *particle)
 	}
 }
 
-/* 0x812295d0 */
-struct WpGuiNodeBase3 : public WpGuiNodeBase2 {
-	uint32_t m_base3Field; /* 0x324 */
-
-	__attribute__((noinline)) WpGuiNodeBase3();
-	__attribute__((noinline)) virtual ~WpGuiNodeBase3();
-
-	virtual void queueDraw(const void *camCtx) = 0;
-	virtual void draw(void *renderCtx, const void *camCtx) = 0;
-	virtual void drawDepth(void *renderCtx, const void *camCtx) = 0;
-};
-
 /* 0x811332ee */
 __attribute__((noinline))
 WpGuiNodeBase3::WpGuiNodeBase3()
@@ -5495,13 +5562,6 @@ WpGuiNodeBase3::~WpGuiNodeBase3()
 {
 }
 
-static inline uint8_t *wpGuiNodeBase3Init(uint8_t *self)
-{
-	new (self) WpGuiNodeBase2();
-	*reinterpret_cast<uint32_t *>(self + 0x324) = 0u;
-	return self;
-}
-
 /* 0x811331ba */
 __attribute__((noinline))
 void wpGuiNodeBase3Destroy(uint8_t *self)
@@ -5512,32 +5572,9 @@ void wpGuiNodeBase3Destroy(uint8_t *self)
 struct WpGuiAnimTrackSlot;
 extern void wpGuiAnimTrackInit(WpGuiAnimTrackSlot *slot, uint8_t *owner, void *ctx, const uint8_t *desc);
 extern void *bxVFontPoolAllocRaw(unsigned int size, void *alloc);
-const void *const g_wpGuiParticleVtbl[1] = { 0 };
-const void *const g_wpGuiBillboardParticleVtbl[1] = { 0 };
 const void *const g_wpGuiParticleLinkVtbl[1] = { 0 };
-const void *const g_wpGuiNodeBase3Vtbl[1] = { 0 };
 const void *const g_wpGuiAnimTrackVtblA[1] = { 0 };
 const void *const g_wpGuiAnimTrackVtblB[1] = { 0 };
-
-/* 0x81134092 */
-__attribute__((noinline))
-uint8_t *wpGuiParticleBillboardInit(uint8_t *particle, uint8_t *emitter)
-{
-	wpGuiNodeBase3Init(particle);
-	*reinterpret_cast<uint8_t **>(particle + 0x368) = emitter;
-	*reinterpret_cast<const void *const **>(particle) = g_wpGuiParticleVtbl;
-	*reinterpret_cast<uint32_t *>(particle + 0x26C) = 32u;
-	uint8_t *scene = *reinterpret_cast<uint8_t **>(emitter + 0x27C);
-	*reinterpret_cast<uint8_t **>(particle + 0x27C) = scene;
-	uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(scene + 0x170);
-	int16_t meshIdx = *reinterpret_cast<const int16_t *>(emitter + 0x3E0);
-	*reinterpret_cast<uint8_t **>(particle + 0x36C) = nodes[meshIdx];
-	*reinterpret_cast<void **>(particle + 0x380) = NULL;
-	particle[0x384] = 0u;
-	*reinterpret_cast<const void *const **>(particle) = g_wpGuiBillboardParticleVtbl;
-	*reinterpret_cast<uint32_t *>(particle + 0x26C) = 33u;
-	return particle;
-}
 
 /* 0x811340f2 */
 __attribute__((noinline))
@@ -5553,25 +5590,13 @@ uint8_t *wpGuiEmitterAcquireParticle(uint8_t *emitter)
 
 	uint8_t *particle = NULL;
 	if (*reinterpret_cast<const uint32_t *>(emitter + 0x354) != 0u) {
-		uint8_t *raw = static_cast<uint8_t *>(wpGuiAllocGfxObj(0x3E8u));
+		void *raw = wpGuiAllocGfxObj(0x3E8u);
 		if (raw != NULL)
-			particle = wpGuiParticleBillboardInit(raw, emitter);
+			particle = reinterpret_cast<uint8_t *>(new (raw) WpGuiParticleBillboardNode(emitter));
 	} else {
-		uint8_t *raw = static_cast<uint8_t *>(wpGuiAllocGfxObj(0x388u));
-		if (raw != NULL) {
-			wpGuiNodeBase3Init(raw);
-			*reinterpret_cast<uint8_t **>(raw + 0x368) = emitter;
-			*reinterpret_cast<const void *const **>(raw) = g_wpGuiParticleVtbl;
-			uint8_t *scene = *reinterpret_cast<uint8_t **>(emitter + 0x27C);
-			*reinterpret_cast<uint8_t **>(raw + 0x27C) = scene;
-			int16_t meshIdx = *reinterpret_cast<const int16_t *>(emitter + 0x3E0);
-			*reinterpret_cast<uint32_t *>(raw + 0x26C) = 32u;
-			uint8_t *const *nodes = *reinterpret_cast<uint8_t *const *const *>(scene + 0x170);
-			*reinterpret_cast<void **>(raw + 0x380) = NULL;
-			*reinterpret_cast<uint8_t **>(raw + 0x36C) = nodes[meshIdx];
-			raw[0x384] = 0u;
-			particle = raw;
-		}
+		void *raw = wpGuiAllocGfxObj(0x388u);
+		if (raw != NULL)
+			particle = reinterpret_cast<uint8_t *>(new (raw) WpGuiNodeProxy(emitter));
 	}
 
 	WpGuiParticleLink *newLink = static_cast<WpGuiParticleLink *>(wpGuiAllocGfxObj(0x10u));
@@ -5701,45 +5726,13 @@ void wpGuiEmitterSpawnOne(uint8_t *emitter)
 	pt[0x384] = 1u;
 }
 
-/* 0x811348e2 */
-__attribute__((noinline))
-uint8_t *wpGuiParticleDestroy(uint8_t *particle)
-{
-	*reinterpret_cast<const void *const **>(particle) = g_wpGuiParticleVtbl;
-	void *anim = *reinterpret_cast<void *const *>(particle + 0x380);
-	if (anim != NULL) {
-		wpGuiAnimPlayerDestroy(anim);
-		g_guiLibAllocator->deallocate(anim);
-	}
-	*reinterpret_cast<const void *const **>(particle) = g_wpGuiNodeBase3Vtbl;
-	wpGuiNodeBase3Destroy(particle);
-	return particle;
-}
-
-/* 0x8113492c */
-__attribute__((noinline))
-uint8_t *wpGuiParticleDeletingDestroy(uint8_t *particle)
-{
-	if (particle != NULL) {
-		*reinterpret_cast<const void *const **>(particle) = g_wpGuiParticleVtbl;
-		void *anim = *reinterpret_cast<void *const *>(particle + 0x380);
-		if (anim != NULL) {
-			wpGuiAnimPlayerDestroy(anim);
-			g_guiLibAllocator->deallocate(anim);
-		}
-		*reinterpret_cast<const void *const **>(particle) = g_wpGuiNodeBase3Vtbl;
-		wpGuiNodeBase3Destroy(particle);
-		wpGuiMaterialFree(particle);
-	}
-	return particle;
-}
-
 /* 0x81134b70 */
 __attribute__((noinline))
-void wpGuiParticleBillboardIntegrate(uint8_t *particle, void *scene, float dt)
+void WpGuiParticleBillboardNode::integrate(void *scene, float dt)
 {
+	uint8_t *particle = reinterpret_cast<uint8_t *>(this);
 	using namespace sce::Vectormath::Simd::Aos;
-	wpGuiParticleIntegrate(particle, scene, dt);
+	WpGuiNodeProxy::integrate(scene, dt);
 
 	const float kTwoPi = 6.2831855f;
 	float orbitPhase = *reinterpret_cast<const float *>(particle + 0x3D0) +
@@ -6148,62 +6141,53 @@ void wpGuiMeshApplyUvMatrix(uint8_t *subMeshPtr, const float32x4_t *uvMat)
 		g_guiLibAllocator->deallocate(tmp);
 }
 
-struct WpGuiNodeProxy : public WpGuiNodeBase2 {
-	uint8_t m_proxyPad[0x36C - 0x324]; /* 0x324 */
-	WpGuiNodeBase2 *m_target;          /* 0x36C */
-
-	/* 0x811293c2 */
-	__attribute__((noinline)) virtual void queueDraw(const void *camCtx)
-	{
-		float alpha = *reinterpret_cast<const float *>(
-			reinterpret_cast<const uint8_t *>(this) + 0x31C);
-		if (alpha <= 0.0f)
-			return;
-		uint8_t *targetBytes = reinterpret_cast<uint8_t *>(m_target);
-		if (targetBytes[0x297] != 0u) {
-			calcDepth(static_cast<const WpGuiMat4x4 *>(camCtx));
-			*reinterpret_cast<float *>(reinterpret_cast<uint8_t *>(this) + 0x33C) =
-				alpha + *reinterpret_cast<const float *>(targetBytes + 0x350);
-			g_guiTransQueue[g_guiTransCount++] = this;
-		} else {
-			uint32_t hi = *reinterpret_cast<const uint32_t *>(targetBytes + 0x334);
-			uint32_t lo = *reinterpret_cast<const uint32_t *>(targetBytes + 0x338);
-			*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x340) =
-				lo | (hi << 16);
-			g_guiOpaqueQueue[g_guiOpaqueCount++] = this;
-		}
+/* 0x811293c2 */
+__attribute__((noinline)) void WpGuiNodeProxy::queueDraw(const void *camCtx)
+{
+	float alpha = *reinterpret_cast<const float *>(
+		reinterpret_cast<const uint8_t *>(this) + 0x31C);
+	if (alpha <= 0.0f)
+		return;
+	uint8_t *targetBytes = reinterpret_cast<uint8_t *>(m_target);
+	if (targetBytes[0x297] != 0u) {
+		calcDepth(static_cast<const WpGuiMat4x4 *>(camCtx));
+		*reinterpret_cast<float *>(reinterpret_cast<uint8_t *>(this) + 0x33C) =
+			alpha + *reinterpret_cast<const float *>(targetBytes + 0x350);
+		g_guiTransQueue[g_guiTransCount++] = this;
+	} else {
+		uint32_t hi = *reinterpret_cast<const uint32_t *>(targetBytes + 0x334);
+		uint32_t lo = *reinterpret_cast<const uint32_t *>(targetBytes + 0x338);
+		*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x340) =
+			lo | (hi << 16);
+		g_guiOpaqueQueue[g_guiOpaqueCount++] = this;
 	}
+}
 
-	/* 0x8112944c */
-	__attribute__((noinline)) virtual void draw(void *renderCtx, const void *camCtx)
-	{
-		(void)renderCtx;
-		(void)camCtx;
-		uint8_t *src = reinterpret_cast<uint8_t *>(this);
-		uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
-		memcpy(dst + 8, src + 8, 64u);
-		*reinterpret_cast<uint32_t *>(dst + 0x240) =
-			*reinterpret_cast<const uint32_t *>(src + 0x240);
-		*reinterpret_cast<uint32_t *>(dst + 0x31C) =
-			*reinterpret_cast<const uint32_t *>(src + 0x31C);
-		reinterpret_cast<WpGuiDrawableNode *>(m_target)->draw(renderCtx, camCtx);
-	}
+/* 0x8112944c */
+__attribute__((noinline)) void WpGuiNodeProxy::draw(void *renderCtx, const void *camCtx)
+{
+	uint8_t *src = reinterpret_cast<uint8_t *>(this);
+	uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
+	memcpy(dst + 8, src + 8, 64u);
+	*reinterpret_cast<uint32_t *>(dst + 0x240) =
+		*reinterpret_cast<const uint32_t *>(src + 0x240);
+	*reinterpret_cast<uint32_t *>(dst + 0x31C) =
+		*reinterpret_cast<const uint32_t *>(src + 0x31C);
+	reinterpret_cast<WpGuiDrawableNode *>(m_target)->draw(renderCtx, camCtx);
+}
 
-	/* 0x811294b4 */
-	__attribute__((noinline)) virtual void drawDepth(void *renderCtx, const void *camCtx)
-	{
-		(void)renderCtx;
-		(void)camCtx;
-		uint8_t *src = reinterpret_cast<uint8_t *>(this);
-		uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
-		memcpy(dst + 8, src + 8, 64u);
-		*reinterpret_cast<uint32_t *>(dst + 0x240) =
-			*reinterpret_cast<const uint32_t *>(src + 0x240);
-		*reinterpret_cast<uint32_t *>(dst + 0x31C) =
-			*reinterpret_cast<const uint32_t *>(src + 0x31C);
-		reinterpret_cast<WpGuiDrawableNode *>(m_target)->drawDepth(renderCtx, camCtx);
-	}
-};
+/* 0x811294b4 */
+__attribute__((noinline)) void WpGuiNodeProxy::drawDepth(void *renderCtx, const void *camCtx)
+{
+	uint8_t *src = reinterpret_cast<uint8_t *>(this);
+	uint8_t *dst = reinterpret_cast<uint8_t *>(m_target);
+	memcpy(dst + 8, src + 8, 64u);
+	*reinterpret_cast<uint32_t *>(dst + 0x240) =
+		*reinterpret_cast<const uint32_t *>(src + 0x240);
+	*reinterpret_cast<uint32_t *>(dst + 0x31C) =
+		*reinterpret_cast<const uint32_t *>(src + 0x31C);
+	reinterpret_cast<WpGuiDrawableNode *>(m_target)->drawDepth(renderCtx, camCtx);
+}
 
 WpGuiTexture *g_guiDefaultWhiteTex;
 

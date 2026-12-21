@@ -1698,11 +1698,6 @@ int wpCharaReloadSoundBank(int *handle, const char *path)
 	return g_charaSndSysStorage.loadResource(path, 4);
 }
 
-void wpCharaRenderDispatch(CharaObject *obj, int variant)
-{
-	obj->render(variant);
-}
-
 float *wpTouchPanelToWorldXZ(float *out, const SceTouchPanelInfo *panel,
 			     const WpCamera *camera, short x, short y)
 {
