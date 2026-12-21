@@ -24,15 +24,6 @@ int shellSoundOutExclusiveGetStatus(ShellSoundOutExclusiveStatus *outStatus);
 
 MusicCoreEngine *g_musicEngine = NULL;
 
-/* 0x811D5144 */
-void *MusicCoreSlotPool::GetActiveSlot(uint8_t index) const
-{
-	MusicCorePoolEntry *entry = GetEntryAt(index);
-	if (entry != NULL && entry->m_active == 1)
-		return entry->m_payload;
-	return NULL;
-}
-
 /* 0x811E4D66 */
 __attribute__((noinline)) int MusicCoreSessionStateMachine::GetVolume()
 {
@@ -53,38 +44,6 @@ __attribute__((noinline)) int MusicCoreSessionStateMachine::GetVolume()
 __attribute__((noinline)) int64_t MusicCoreSessionStateMachine::GetPositionUs() const
 {
 	return m_positionUs;
-}
-
-int MusicCorePlayerBase::IsActive() const
-{
-	if (m_active == 1 || m_session != NULL)
-		return 1;
-	return 0;
-}
-
-MusicCoreSlotPriorityInfo MusicCorePlayerBase::GetPriorityInfo() const
-{
-	MusicCoreSlotPriorityInfo info;
-	info.slotType = -1;
-	info.slotId = -1;
-	info.hasActiveSession = (m_session != NULL && m_sessionMode == 1) ? 1 : 0;
-	info.valid = 1;
-	info.active = m_active;
-	info.enabledA = m_enabledA;
-	info.enabledB = m_enabledB;
-	info.sessionMode = m_sessionMode;
-	info.priority = m_priority;
-	info.maxCap = m_maxCap;
-	info.audioPaused = m_audioPaused;
-	info.hasMedia = ((m_session != NULL && m_nextState.mediaSource != NULL) ||
-			 (m_session == NULL && m_curState.mediaSource != NULL)) ? 1 : 0;
-	info.hasCustomLimit = (m_customLimit != -1) ? 1 : 0;
-	return info;
-}
-
-uint8_t MusicCorePlayerBase::GetExtraFlag() const
-{
-	return (m_extraState <= 0) ? 1 : 0;
 }
 
 /* 0x811DD094 */

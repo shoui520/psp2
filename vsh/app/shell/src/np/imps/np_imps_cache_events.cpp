@@ -367,7 +367,7 @@ BlockRemoveEvent::BlockRemoveEvent(NpImpsCacheBlockStoreImpl *blockStore)
 {
 }
 
-int BlockRemoveEvent::AddTarget(const SceNpId *npId)
+inline __attribute__((always_inline)) int BlockRemoveEvent::AddTarget(const SceNpId *npId)
 {
 	return m_targets.Insert(npId);
 }
@@ -878,16 +878,29 @@ int SignOutClearEvent::Execute()
 
 static inline __attribute__((always_inline)) int assignEvent(NpImpsCacheEvent **outEvent, NpImpsCacheEvent *created)
 {
-	if (created == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	created->AddRef();
-	if (*outEvent != NULL)
-		(*outEvent)->Release();
-	*outEvent = created;
-	return 0;
+	NpImpsCacheEvent *ev = NULL;
+	if (created != NULL) {
+		ev = created;
+		ev->AddRef();
+	}
+	if (ev != *outEvent) {
+		if (*outEvent != NULL)
+			(*outEvent)->Release();
+		*outEvent = ev;
+		if (ev != NULL)
+			ev->AddRef();
+	}
+	if (ev != NULL)
+		ev->Release();
+	return (*outEvent != NULL) ? 0 : NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 }
 
 } /* anonymous namespace */
+
+void *NpImpsCacheEvent::operator new(size_t size)
+{
+	return npImpsCacheMalloc(size);
+}
 
 /* --------------------------------------------------------------------------
  * Event factory functions
@@ -897,20 +910,14 @@ int npImpsCacheCreateForceSyncEvent(NpImpsCacheEvent **outEvent, int syncFlags,
 				    NpImpsCacheBlockStoreImpl *blockStore,
 				    NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(ForceSyncEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) ForceSyncEvent(syncFlags, friendStore, blockStore, sink));
+			   new ForceSyncEvent(syncFlags, friendStore, blockStore, sink));
 }
 
 int npImpsCacheCreateRefreshBlockListEvent(NpImpsCacheEvent **outEvent,
 					   NpImpsCacheBlockStoreImpl *blockStore)
 {
-	void *mem = npImpsCacheMalloc(sizeof(RefreshBlockListEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	return assignEvent(outEvent, new (mem) RefreshBlockListEvent(blockStore));
+	return assignEvent(outEvent, new RefreshBlockListEvent(blockStore));
 }
 
 int npImpsCacheCreateBlockAddEvent(NpImpsCacheEvent **outEvent,
@@ -918,12 +925,11 @@ int npImpsCacheCreateBlockAddEvent(NpImpsCacheEvent **outEvent,
 				   NpImpsCacheBlockStoreImpl *blockStore,
 				   SceUInt32 count, const SceNpId *npIds)
 {
-	void *mem = npImpsCacheMalloc(sizeof(BlockAddEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	BlockAddEvent *event = new (mem) BlockAddEvent(friendStore, blockStore);
-	for (SceUInt32 pos = 0; pos < count; ++pos)
-		event->AddTarget(&npIds[pos]);
+	BlockAddEvent *event = new BlockAddEvent(friendStore, blockStore);
+	if (event != NULL) {
+		for (SceUInt32 pos = 0; pos < count; ++pos)
+			event->AddTarget(&npIds[pos]);
+	}
 	return assignEvent(outEvent, event);
 }
 
@@ -931,12 +937,11 @@ int npImpsCacheCreateBlockRemoveEvent(NpImpsCacheEvent **outEvent,
 				      NpImpsCacheBlockStoreImpl *blockStore,
 				      SceUInt32 count, const SceNpId *npIds)
 {
-	void *mem = npImpsCacheMalloc(sizeof(BlockRemoveEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	BlockRemoveEvent *event = new (mem) BlockRemoveEvent(blockStore);
-	for (SceUInt32 pos = 0; pos < count; ++pos)
-		event->AddTarget(&npIds[pos]);
+	BlockRemoveEvent *event = new BlockRemoveEvent(blockStore);
+	if (event != NULL) {
+		for (SceUInt32 pos = 0; pos < count; ++pos)
+			event->AddTarget(&npIds[pos]);
+	}
 	return assignEvent(outEvent, event);
 }
 
@@ -949,13 +954,9 @@ int npImpsCacheCreateFriendAddOrUpdateEvent(NpImpsCacheEvent **outEvent,
 	if (ret < 0)
 		return ret;
 
-	void *mem = npImpsCacheMalloc(sizeof(FriendAddOrUpdateEvent));
-	if (mem == NULL) {
-		rosterData->Release();
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	}
-	FriendAddOrUpdateEvent *event = new (mem) FriendAddOrUpdateEvent(friendStore);
-	event->AddItem(rosterData);
+	FriendAddOrUpdateEvent *event = new FriendAddOrUpdateEvent(friendStore);
+	if (event != NULL)
+		event->AddItem(rosterData);
 	rosterData->Release();
 	return assignEvent(outEvent, event);
 }
@@ -964,21 +965,19 @@ int npImpsCacheCreateFriendRosterBatchAddEvent(NpImpsCacheEvent **outEvent,
 					       NpImpsCacheFriendStoreImpl *friendStore,
 					       const NpImpsCoreRosterBatch *batch)
 {
-	void *mem = npImpsCacheMalloc(sizeof(FriendAddOrUpdateEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	FriendAddOrUpdateEvent *event = new (mem) FriendAddOrUpdateEvent(friendStore);
+	FriendAddOrUpdateEvent *event = new FriendAddOrUpdateEvent(friendStore);
+	if (event != NULL) {
+		paf::rtc::Tick nowTick = 0;
+		sceRtcGetCurrentTick(reinterpret_cast<SceRtcTick *>(&nowTick));
 
-	paf::rtc::Tick nowTick = 0;
-	sceRtcGetCurrentTick(reinterpret_cast<SceRtcTick *>(&nowTick));
-
-	for (SceUInt32 pos = 0; pos < batch->count; ++pos) {
-		NpImpsCacheRosterData *rosterData = NULL;
-		int ret = NpImpsCacheRosterData::CreateFromPushItem(&rosterData, &nowTick,
-								    batch->items[pos]);
-		if (ret >= 0 && rosterData != NULL) {
-			event->AddItem(rosterData);
-			rosterData->Release();
+		for (SceUInt32 pos = 0; pos < batch->count; ++pos) {
+			NpImpsCacheRosterData *rosterData = NULL;
+			int ret = NpImpsCacheRosterData::CreateFromPushItem(&rosterData, &nowTick,
+									    batch->items[pos]);
+			if (ret >= 0 && rosterData != NULL) {
+				event->AddItem(rosterData);
+				rosterData->Release();
+			}
 		}
 	}
 	return assignEvent(outEvent, event);
@@ -988,11 +987,9 @@ int npImpsCacheCreateFriendRemoveEvent(NpImpsCacheEvent **outEvent,
 				       NpImpsCacheFriendStoreImpl *friendStore,
 				       const SceNpId *npId)
 {
-	void *mem = npImpsCacheMalloc(sizeof(FriendRemoveEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	FriendRemoveEvent *event = new (mem) FriendRemoveEvent(friendStore);
-	event->AddTarget(npId);
+	FriendRemoveEvent *event = new FriendRemoveEvent(friendStore);
+	if (event != NULL)
+		event->AddTarget(npId);
 	return assignEvent(outEvent, event);
 }
 
@@ -1000,13 +997,12 @@ int npImpsCacheCreateFriendRosterBatchRemoveEvent(NpImpsCacheEvent **outEvent,
 						  NpImpsCacheFriendStoreImpl *friendStore,
 						  const NpImpsCoreRosterBatch *batch)
 {
-	void *mem = npImpsCacheMalloc(sizeof(FriendRemoveEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	FriendRemoveEvent *event = new (mem) FriendRemoveEvent(friendStore);
-	for (SceUInt32 pos = 0; pos < batch->count; ++pos) {
-		if (batch->items[pos] != NULL)
-			event->AddTarget(&batch->items[pos]->npId);
+	FriendRemoveEvent *event = new FriendRemoveEvent(friendStore);
+	if (event != NULL) {
+		for (SceUInt32 pos = 0; pos < batch->count; ++pos) {
+			if (batch->items[pos] != NULL)
+				event->AddTarget(&batch->items[pos]->npId);
+		}
 	}
 	return assignEvent(outEvent, event);
 }
@@ -1021,13 +1017,8 @@ int npImpsCacheCreatePresenceUpdateEvent(NpImpsCacheEvent **outEvent,
 	if (ret < 0)
 		return ret;
 
-	void *mem = npImpsCacheMalloc(sizeof(FriendPresenceEvent));
-	if (mem == NULL) {
-		presence->Release();
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	}
 	FriendPresenceEvent *event =
-		new (mem) FriendPresenceEvent(friendStore, npId, presence, update->platform);
+		new FriendPresenceEvent(friendStore, npId, presence, update->platform);
 	presence->Release();
 	return assignEvent(outEvent, event);
 }
@@ -1051,12 +1042,7 @@ int npImpsCacheCreateInGameMessageEvent(NpImpsCacheEvent **outEvent,
 	if (ret < 0)
 		return ret;
 
-	void *mem = npImpsCacheMalloc(sizeof(InGameDataMessageEvent));
-	if (mem == NULL) {
-		wrapped->Release();
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-	}
-	InGameDataMessageEvent *event = new (mem) InGameDataMessageEvent(wrapped, sink);
+	InGameDataMessageEvent *event = new InGameDataMessageEvent(wrapped, sink);
 	wrapped->Release();
 	return assignEvent(outEvent, event);
 }
@@ -1067,11 +1053,8 @@ int npImpsCacheCreateRetrySyncEvent(NpImpsCacheEvent **outEvent,
 				    NpImpsCacheBlockStoreImpl *blockStore,
 				    NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(RetryFailedSyncEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) RetryFailedSyncEvent(core, friendStore, blockStore, sink));
+			   new RetryFailedSyncEvent(core, friendStore, blockStore, sink));
 }
 
 int npImpsCacheCreateNotificationEvent(NpImpsCacheEvent **outEvent, int notifyCode,
@@ -1079,12 +1062,9 @@ int npImpsCacheCreateNotificationEvent(NpImpsCacheEvent **outEvent, int notifyCo
 				       NpImpsCacheBlockStoreImpl *blockStore,
 				       NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(ImpsCoreNotificationEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) ImpsCoreNotificationEvent(notifyCode, friendStore,
-							       blockStore, sink));
+			   new ImpsCoreNotificationEvent(notifyCode, friendStore,
+							 blockStore, sink));
 }
 
 int npImpsCacheCreateCoreStateEvent(NpImpsCacheEvent **outEvent,
@@ -1093,12 +1073,9 @@ int npImpsCacheCreateCoreStateEvent(NpImpsCacheEvent **outEvent,
 				    int coreState, int errorCode,
 				    NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(ImpsCoreStateEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) ImpsCoreStateEvent(friendStore, blockStore,
-							coreState, errorCode, sink));
+			   new ImpsCoreStateEvent(friendStore, blockStore,
+						  coreState, errorCode, sink));
 }
 
 int npImpsCacheCreateSignInSyncEvent(NpImpsCacheEvent **outEvent,
@@ -1106,11 +1083,8 @@ int npImpsCacheCreateSignInSyncEvent(NpImpsCacheEvent **outEvent,
 				     NpImpsCacheBlockStoreImpl *blockStore,
 				     NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(SignInSyncEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) SignInSyncEvent(friendStore, blockStore, sink));
+			   new SignInSyncEvent(friendStore, blockStore, sink));
 }
 
 int npImpsCacheCreateSignOutClearEvent(NpImpsCacheEvent **outEvent,
@@ -1118,9 +1092,6 @@ int npImpsCacheCreateSignOutClearEvent(NpImpsCacheEvent **outEvent,
 				       NpImpsCacheBlockStoreImpl *blockStore,
 				       NpImpsCacheStoreSink *sink)
 {
-	void *mem = npImpsCacheMalloc(sizeof(SignOutClearEvent));
-	if (mem == NULL)
-		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	return assignEvent(outEvent,
-			   new (mem) SignOutClearEvent(friendStore, blockStore, sink));
+			   new SignOutClearEvent(friendStore, blockStore, sink));
 }

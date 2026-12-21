@@ -95,6 +95,8 @@ public:
 			 MusicCoreDbTag tag, uint8_t urgent);
 	int PostCmdSetMute(int trackId, char muteFlag,
 			   MusicCoreDbTag tag, uint8_t urgent);
+	int PostCmdSaveKey(int value, MusicCoreDbTag tag, uint8_t urgent);
+	int PostCmdLoadConfig(MusicCoreDbTag tag, uint8_t urgent);
 
 	SceUID m_waitSema;			/* +0x04 */
 	SceUID m_threadId;			/* +0x08 */

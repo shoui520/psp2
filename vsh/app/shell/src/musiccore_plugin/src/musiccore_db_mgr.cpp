@@ -569,3 +569,20 @@ int MusicCoreDbMgr::PostCmdSetMute(int trackId, char muteFlag,
 	*reinterpret_cast<MusicCoreDbTag *>(&pkt[42]) = tag;
 	return SendCommand(MUSICCORE_DB_REQ_SIZE, makeDbTag(0x21A5u, urgent), pkt, MUSICCORE_DB_REQ_SIZE);
 }
+
+/* 0x811E0F6C */
+int MusicCoreDbMgr::PostCmdSaveKey(int value, MusicCoreDbTag tag, uint8_t urgent)
+{
+	uint32_t pkt[44];
+	pkt[0] = static_cast<uint32_t>(value);
+	*reinterpret_cast<MusicCoreDbTag *>(&pkt[42]) = tag;
+	return SendCommand(MUSICCORE_DB_REQ_SIZE, makeDbTag(0x21B0u, urgent), pkt, MUSICCORE_DB_REQ_SIZE);
+}
+
+/* 0x811E0FE8 */
+int MusicCoreDbMgr::PostCmdLoadConfig(MusicCoreDbTag tag, uint8_t urgent)
+{
+	uint32_t pkt[44];
+	*reinterpret_cast<MusicCoreDbTag *>(&pkt[42]) = tag;
+	return SendCommand(MUSICCORE_DB_REQ_SIZE, makeDbTag(0x21A0u, urgent), pkt, MUSICCORE_DB_REQ_SIZE);
+}

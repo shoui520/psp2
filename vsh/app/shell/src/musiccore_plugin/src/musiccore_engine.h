@@ -96,14 +96,35 @@ struct MusicCoreOwnerInfo {
 };
 
 struct MusicCorePlayerCmd {
-	uint32_t reserved[2];
-	uint32_t tagLo;
-	uint32_t tagHi;
-	uint16_t cmdCode;
-	void *payload;
+	uint32_t reserved[2];		/* +0x00..+0x07 */
+	uint32_t tagLo;			/* +0x08 */
+	union {
+		uint32_t tagHi;		/* +0x0C */
+		struct {
+			uint16_t tagFlags;	/* +0x0C */
+			uint16_t cmdCode;	/* +0x0E */
+		};
+	};
+	void *payload;			/* +0x10 */
 };
 
 class MusicCoreOrderListFactory;
+class MusicCoreDbMgr;
+
+struct MusicCorePlayerCallbacks {
+	void *stateCb;			/* +0x00 */
+	void *volumeCb;			/* +0x04 */
+	void *errorCb;			/* +0x08 */
+	void *pauseCb;			/* +0x0C */
+	void *userArg;			/* +0x10 */
+};
+
+struct MusicCoreOpenSlotReq {
+	void *vtable;			/* +0x00 */
+	uint32_t slotFlag;		/* +0x04 */
+	int priority;			/* +0x08 */
+	int ownerIds[6];		/* +0x0C..+0x23 */
+};
 
 class MusicCoreSessionStateMachine {
 public:
@@ -126,11 +147,73 @@ public:
 
 class MusicCorePlayerBase : public MusicCoreSlotBase {
 public:
-	virtual ~MusicCorePlayerBase() {}
+	MusicCorePlayerBase(int8_t type, MusicCoreEnginePool *enginePool, int maxCap,
+			    int *outErr, uint32_t bufSize, uint32_t headerSize);
+	virtual ~MusicCorePlayerBase();
+	virtual uint32_t GetTotalSize() const;
+	virtual int BindCallbacks(uint8_t slotId, const MusicCorePlayerCallbacks *cbs,
+				  MusicCoreDbMgr *dbMgr, void *ownerArg);
+	virtual int UnbindCallbacks();
+	virtual void SetSessionMode(uint8_t mode);
+	virtual uint8_t GetSessionMode() const;
+	virtual int GetPriority() const;
+	virtual int GetMaxCap() const;
+	virtual int OpenSlot(const MusicCoreOpenSlotReq *req, uint8_t *ioFlags);
+	virtual int CloseSlot(uint8_t *ioFlags);
 	virtual int IsActive() const;
+	virtual uint8_t GetActiveFlag() const;
+	virtual int EnableB(uint8_t *ioFlags);
+	virtual int DisableB(uint8_t *ioFlags);
 	virtual MusicCoreSlotPriorityInfo GetPriorityInfo() const;
+	virtual bool CanStartSession() const;
+	virtual bool CheckCanStart(MusicCoreSlotPriorityInfo info) const = 0;
+	virtual bool IsPlayable() const;
+	virtual bool CheckPlayable(MusicCoreSlotPriorityInfo info) const = 0;
+	virtual uint8_t IsMetaReady() const;
+	virtual int GetMeta(MusicCoreMetaBufDesc *desc);
+	virtual void OnTickActive() {}
+	virtual void OnTickIdle() {}
+	virtual uint8_t GetPowerTickFlag() const;
+	virtual void SetPowerTickFlag(uint8_t val);
+	virtual uint8_t GetAutoSuspendFlag() const;
 	virtual uint8_t GetExtraFlag() const;
+	virtual int HandleCmdEnableA(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdDisableA(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdStop(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdPlay(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdPause(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSuspend(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetPlayParam(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetRepeat(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetShuffle(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdLoadTrack(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdLoadUri(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetLogPath(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdResetTrack(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetVolume(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetEffect(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdSetEq(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdTrickPlay(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdReleaseAudio(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdResume(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleCmdFlushLog(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionEvent(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionNotify1(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionNotify3(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionNotify4(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionNotify5(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionNotify6(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int HandleSessionReject(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int OnSessionStateChange(int reason, uint8_t *ioFlags, uint8_t *outRestart);
+	virtual int HandleDbEvent(const MusicCorePlayerCmd *cmd, uint8_t *ioFlags);
+	virtual int ResumePlayback(uint32_t tagLo, uint32_t tagHi, uint8_t *ioFlags);
 
+	int ApplyPlayParamOffline(uint32_t tagLo, uint32_t tagHi,
+				  const int *params, uint8_t *ioFlags);
+	int ApplyPlayParam(const int *params, int trickArg,
+			   uint32_t tagLo, uint32_t tagHi,
+			   uint8_t *ioFlags, uint8_t isTrick, uint8_t urgent);
+	void ClearMatchingRejList(void *mediaSource);
 	int FillQueryInfo(MusicCoreSlotQueryHeader *outInfo, int *outVolume, uint8_t *outHasVolume);
 	int PopError(uint32_t *ioSize, int rejMode, void *outBuf, uint8_t *outHasError);
 
@@ -139,8 +222,8 @@ public:
 	uint8_t m_slotAlign[2];			/* +0x06 */
 	MusicCoreEnginePool *m_enginePool;	/* +0x08 */
 	uint32_t m_ownerIds[5];			/* +0x0C..+0x1F */
-	void *m_eventCb;			/* +0x20 */
-	void *m_sessionUserArg;			/* +0x24 */
+	MusicCoreDbMgr *m_dbMgr;		/* +0x20 */
+	uint32_t m_pendingOpens;		/* +0x24 */
 	MusicCoreActiveSession *m_session;	/* +0x28 */
 	void *m_ownerArg;			/* +0x2C */
 	uint8_t m_active;			/* +0x30 */

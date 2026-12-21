@@ -13,5 +13,8 @@ uint8_t musicCoreSlotIndex(uint8_t slotId);
 int musicCoreLoadAudioCodec();
 int musicCoreUnloadAudioCodec();
 bool musicCoreIsAudioCodecLoaded();
+void musicCoreClampPlayRange(uint32_t startReq, uint32_t endReq, uint32_t posReq,
+			     uint32_t duration, int speed,
+			     uint32_t *ioStart, uint32_t *ioEnd, uint32_t *ioPos);
 
 #endif /* MUSICCORE_UTIL_H */

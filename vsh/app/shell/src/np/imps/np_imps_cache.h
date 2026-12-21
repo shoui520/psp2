@@ -222,6 +222,7 @@ public:
 	virtual ~NpImpsCacheEvent() {}
 	virtual int Execute() = 0;
 
+	static void *operator new(size_t size);
 	static void operator delete(void *ptr) {
 		npImpsCacheDeleteObj(ptr);
 	}
