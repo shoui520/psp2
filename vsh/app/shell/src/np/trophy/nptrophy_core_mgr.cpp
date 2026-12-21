@@ -347,6 +347,28 @@ int TrophyClientSession::FindContextSlot(int ctxId, TrophySmallPoolEntry **outEn
 	return m_contextPool.FindById(ctxId, outEntry);
 }
 
+int npTrophyIsSyncInGameDisabled()
+{
+	for (int i = 0; i < 2; i++) {
+		const char *key = g_trophyDebugConfig[i].name;
+		SceSize len = sceClibStrnlen(key, 0x7FFFFFFFu);
+		if (sceClibStrncmp(key, "disable_sync_in_game", len) == 0)
+			return (g_trophyDebugConfig[i].currentVal != 0) ? 1 : 0;
+	}
+	return 0;
+}
+
+int npTrophyIsFakeTrialFlagEnabled()
+{
+	for (int i = 0; i < 2; i++) {
+		const char *key = g_trophyDebugConfig[i].name;
+		SceSize len = sceClibStrnlen(key, 0x7FFFFFFFu);
+		if (sceClibStrncmp(key, "fake_trial_flag", len) == 0)
+			return (g_trophyDebugConfig[i].currentVal != 0) ? 1 : 0;
+	}
+	return 0;
+}
+
 /* TrophyServiceManager (vtable 0x8153A9A0) */
 TrophyServiceManager::TrophyServiceManager()
 {
@@ -403,32 +425,61 @@ int TrophyServiceManager::FindSession(TrophyClientSession **outSession,
 	return NP_TROPHY_ERR_SESSION_NOT_FOUND;
 }
 
-int TrophyServiceManager::OnClientConnect(SceUID pid, IPMI::Session *session)
+static __attribute__((noinline)) int openClientSessionInTable(TrophyClientSession *sessions,
+							      SceUID pid, IPMI::Session *session,
+							      TrophyLwMutex *mutex,
+							      TrophyClientSession **outSlot)
 {
-	m_mutex.Lock();
-
-	if (findSessionByPid(m_sessions, pid) != 0) {
-		m_mutex.Unlock();
-		return NP_TROPHY_ERR_SESSION_EXISTS;
+	for (unsigned int i = 0; i < NP_TROPHY_MAX_CLIENTS; i++) {
+		if (sessions[i].m_inUse == 1 && sessions[i].m_processId == pid)
+			return NP_TROPHY_ERR_SESSION_EXISTS;
 	}
-	if (findSessionByPidAndIpmi(m_sessions, pid, session) != 0) {
-		m_mutex.Unlock();
-		return NP_TROPHY_ERR_SESSION_EXISTS;
+	for (unsigned int i = 0; i < NP_TROPHY_MAX_CLIENTS; i++) {
+		if (sessions[i].m_inUse == 1 && sessions[i].m_processId == pid &&
+		    sessions[i].m_session == session)
+			return NP_TROPHY_ERR_SESSION_EXISTS;
 	}
-
 	TrophyClientSession *slot = 0;
 	for (unsigned int i = 0; i < NP_TROPHY_MAX_CLIENTS; i++) {
-		if (m_sessions[i].m_inUse == 0) {
-			slot = &m_sessions[i];
+		if (sessions[i].m_inUse == 0) {
+			slot = &sessions[i];
 			break;
 		}
 	}
-	if (slot == 0) {
-		m_mutex.Unlock();
+	if (slot == 0)
 		return NP_TROPHY_ERR_LIMIT_REACHED;
+	int ret = slot->Open(pid, session, mutex);
+	if (ret >= 0) {
+		*outSlot = slot;
+		return 0;
 	}
+	return ret;
+}
 
-	int ret = slot->Open(pid, session, &m_mutex);
+static __attribute__((noinline)) int closeClientSessionInTable(TrophyClientSession *sessions,
+							       SceUID pid, IPMI::Session *session)
+{
+	TrophyClientSession *found = 0;
+	for (unsigned int i = 0; i < NP_TROPHY_MAX_CLIENTS; i++) {
+		if (sessions[i].m_inUse == 1 && sessions[i].m_processId == pid &&
+		    sessions[i].m_session == session) {
+			found = &sessions[i];
+			break;
+		}
+	}
+	if (found == 0)
+		return NP_TROPHY_ERR_SESSION_NOT_FOUND;
+	if (found->HasActiveEntries() != 0)
+		return NP_TROPHY_ERR_SESSION_NOT_FOUND;
+	found->Close();
+	return 0;
+}
+
+int TrophyServiceManager::OnClientConnect(SceUID pid, IPMI::Session *session)
+{
+	m_mutex.Lock();
+	TrophyClientSession *slot = 0;
+	int ret = openClientSessionInTable(m_sessions, pid, session, &m_mutex, &slot);
 	m_mutex.Unlock();
 	if (ret >= 0)
 		return 0;
@@ -445,12 +496,10 @@ int TrophyServiceManager::OnClientDisconnect(SceUID pid, IPMI::Session *session,
 			return NP_TROPHY_ERR_SESSION_NOT_FOUND;
 		}
 		s->SetError(reason);
-		if (s->HasActiveEntries() == 0) {
-			s->Close();
-			m_mutex.Unlock();
-			return 0;
-		}
+		int ret = closeClientSessionInTable(m_sessions, pid, session);
 		m_mutex.Unlock();
+		if (ret >= 0)
+			return 0;
 		sceKernelDelayThread(100000);
 	}
 }

@@ -604,5 +604,7 @@ int npTrophyNextStreamId();
 int npTrophyDebugSetParam(const char *name, const void *buf, SceSize bufSize);
 int npTrophyDebugGetParam(const char *name, void *outBuf, SceSize bufSize);
 int npTrophyDebugUpdateParam(int cmd, const void *buf, SceSize bufSize);
+int npTrophyIsSyncInGameDisabled();
+int npTrophyIsFakeTrialFlagEnabled();
 
 #endif /* SHELL_NP_TROPHY_CORE_MGR_H */

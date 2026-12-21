@@ -2107,6 +2107,17 @@ static void closeAllPool4TrpSources(
 	mtx->Unlock();
 }
 
+static int s_trpSlotIdCounter = 0xA0000;
+
+static __attribute__((noinline)) int npTrophyNextPool4Id()
+{
+	int id = 0xA0000;
+	if (s_trpSlotIdCounter != 0xBFFFF)
+		id = s_trpSlotIdCounter + 1;
+	s_trpSlotIdCounter = id;
+	return id;
+}
+
 int TrophyClientSession::CreateTrpSlot(const TrophyCommId *commId, TrophyTrpPoolEntry **outSlot)
 {
 	TrophyTrpPoolEntry *entry = new TrophyTrpPoolEntry();
@@ -2118,7 +2129,7 @@ int TrophyClientSession::CreateTrpSlot(const TrophyCommId *commId, TrophyTrpPool
 		return ret;
 	}
 	TrophyPoolEntry *baseOut = *outSlot;
-	ret = m_pool4.RegisterEntry(entry, npTrophyNextPoolId, &baseOut);
+	ret = m_pool4.RegisterEntry(entry, npTrophyNextPool4Id, &baseOut);
 	if (ret < 0) {
 		delete entry;
 		return ret;
@@ -2557,13 +2568,24 @@ int TrophyStreamEntry::OpenTrpTrophyIconStream(TrophyHandle *handle, void *trpSo
 	return 0;
 }
 
+static int s_streamSlotIdCounter = 0xC0000;
+
+static __attribute__((noinline)) int npTrophyNextPool5Id()
+{
+	int id = 0xC0000;
+	if (s_streamSlotIdCounter != 0xDFFFF)
+		id = s_streamSlotIdCounter + 1;
+	s_streamSlotIdCounter = id;
+	return id;
+}
+
 int TrophyClientSession::CreateStreamSlot(TrophySmallPoolEntry **outSlot)
 {
 	TrophyStreamEntry *entry = new TrophyStreamEntry();
 	if (entry == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
-	int ret = m_pool5.RegisterEntry(entry, npTrophyNextStreamId, outSlot);
+	int ret = m_pool5.RegisterEntry(entry, npTrophyNextPool5Id, outSlot);
 	if (ret < 0) {
 		delete entry;
 		return ret;
@@ -2829,7 +2851,7 @@ int TrophyClientSession::CreateTitleSessionSlot(TrophyPoolEntry **outSlot)
 		delete entry;
 		return ret;
 	}
-	ret = m_pool2.RegisterEntry(entry, npTrophyNextPoolId, outSlot);
+	ret = m_pool2.RegisterEntry(entry, npTrophyNextStreamId, outSlot);
 	if (ret < 0) {
 		delete entry;
 		return ret;
@@ -3055,26 +3077,12 @@ static const char kTrialTitleWhitelist[3][16] = {
 	"PCSE00027",
 };
 
-static inline __attribute__((always_inline)) bool npTrophyIsFakeTrialEnabled()
+static __attribute__((noinline)) int npTrophyResolvePidTrialFlag(SceUID pid, bool *outIsTrial)
 {
-	return g_trophyDebugConfig[1].currentVal != 0;
-}
-
-int TrophyContext::GetCommSignature(const void **outSig) const
-{
-	if (m_commSignature == NULL)
-		return -2141907447; /* 0x80551609 */
-	*outSig = m_commSignature;
-	return 0;
-}
-
-int TrophyContext::GetTrialFlag(bool *outIsTrial) const
-{
-	if (npTrophyIsFakeTrialEnabled()) {
+	if (npTrophyIsFakeTrialFlagEnabled() != 0) {
 		*outIsTrial = true;
 		return 0;
 	}
-	int pid = m_titleIdMode;
 	int appAttr = 0;
 	int ret = sceAppMgrAppParamGetInt(pid, 1, &appAttr);
 	if (ret < 0)
@@ -3101,6 +3109,20 @@ int TrophyContext::GetTrialFlag(bool *outIsTrial) const
 	}
 	*outIsTrial = true;
 	return 0;
+}
+
+int TrophyContext::GetCommSignature(const void **outSig) const
+{
+	if (m_commSignature == NULL)
+		return -2141907447; /* 0x80551609 */
+	*outSig = m_commSignature;
+	return 0;
+}
+
+int TrophyContext::GetTrialFlag(bool *outIsTrial) const
+{
+	int ret = npTrophyResolvePidTrialFlag(m_titleIdMode, outIsTrial);
+	return (ret >= 0) ? 0 : ret;
 }
 
 int TrophyContextEntry::MarkRegistered()
@@ -3457,26 +3479,38 @@ int TrophyStoragePoolEntry::UpdateTitle(int ownerSessionId, TrophyHandle *handle
 /* =========================================================================
  * Wave 10b: UnlockTrophy, DebugUnlockTrophy, DebugLockTrophy
  * ========================================================================= */
-int TrophyContext::GetNetworkFlag(bool *outHasNetwork) const
+static __attribute__((noinline)) int npTrophyResolvePidNetworkFlag(SceUID pid, bool *outHasNetwork)
 {
 	*outHasNetwork = false;
 	int val = 0;
-	int ret = sceAppMgrAppParamGetInt(m_titleIdMode, 5, &val);
+	int ret = sceAppMgrAppParamGetInt(pid, 5, &val);
 	if (ret < 0)
 		return ret;
 	*outHasNetwork = ((val & 1) == 0);
 	return 0;
 }
 
-int TrophyContext::GetDebugFlag(bool *outIsDebug) const
+static __attribute__((noinline)) int npTrophyResolvePidDebugFlag(SceUID pid, bool *outIsDebug)
 {
 	*outIsDebug = false;
 	int val = 0;
-	int ret = sceAppMgrAppParamGetInt(m_titleIdMode, 13, &val);
+	int ret = sceAppMgrAppParamGetInt(pid, 13, &val);
 	if (ret < 0)
 		return ret;
 	*outIsDebug = ((val & 8) != 0);
 	return 0;
+}
+
+int TrophyContext::GetNetworkFlag(bool *outHasNetwork) const
+{
+	int ret = npTrophyResolvePidNetworkFlag(m_titleIdMode, outHasNetwork);
+	return (ret >= 0) ? 0 : ret;
+}
+
+int TrophyContext::GetDebugFlag(bool *outIsDebug) const
+{
+	int ret = npTrophyResolvePidDebugFlag(m_titleIdMode, outIsDebug);
+	return (ret >= 0) ? 0 : ret;
 }
 
 static int buildUnlockActionParams(TrophyContext *context, bool isDebug,
@@ -3535,15 +3569,35 @@ int TrophyTitleStorage::UnlockTrophyCore(TrophyHandle *handle, TrophyContext *co
 		return -2141907425; /* 0x8055161F */
 
 	powerLock.Lock();
+	TrophySyncSessionBase *syncSession = NULL;
+	if (!isDebug) {
+		int syncRet = BuildPeriodicSyncSession(handle, &params.ticks, &syncSession);
+		(void)syncRet;
+	}
 	ret = m_userStorage->BeginTransactions(handle, 4u, 3u);
-	if (ret < 0)
+	if (ret < 0) {
+		if (syncSession != NULL)
+			delete syncSession;
 		return ret;
+	}
 	ret = m_userStorage->UnlockTrophy(handle, trophyId, &params, 0u, outPlatinumId);
-	if (ret < 0)
+	if (ret >= 0 && syncSession != NULL) {
+		uint32_t syncFlags = 0;
+		NpTrophyFlagArray syncedTrophies;
+		sceClibMemset(&syncedTrophies, 0, sizeof(syncedTrophies));
+		ret = m_userStorage->ApplySyncSession(handle, &params.ticks, syncSession,
+						      &syncFlags, &syncedTrophies, outPlatinumId);
+	}
+	if (ret < 0) {
+		if (syncSession != NULL)
+			delete syncSession;
 		return ret;
+	}
 	ret = m_userStorage->CommitTransactions(handle, &params.ticks, m_titleRecord);
 	if (ret >= 0)
 		ret = m_session->m_indexStorage->UpdateTitle(handle, m_titleRecord, false);
+	if (syncSession != NULL)
+		delete syncSession;
 	if (ret < 0)
 		return ret;
 	powerLock.Unlock();
@@ -3792,8 +3846,8 @@ public:
 	virtual void OnCancel(int errorCode)
 	{
 		(void)errorCode;
-		extern int npSnsFbCancelContext(int ctxId);
-		npSnsFbCancelContext(m_snsCtx);
+		extern int npSnsFbAbortRequest(int ctxId);
+		npSnsFbAbortRequest(m_snsCtx);
 	}
 
 private:
@@ -3949,6 +4003,137 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 	return ret;
 }
 
+extern bool npTrophyNetIsOnline();
+
+int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
+						TrophySyncSessionBase **outSession)
+{
+	TrophyTitleSyncSession *session = NULL;
+	if (npTrophyIsSyncInGameDisabled() != 0)
+		return -2141907456; /* 0x80551600 */
+	int ret = SceNpManager_A775A452();
+	if (ret > 0) {
+		if (npTrophyNetIsOnline()) {
+			char npEnv[24];
+			ret = npTrophyGetNpEnvironment(npEnv);
+			if (ret >= 0) {
+				if (npTrophyIsValidNpEnvironment(npEnv)) {
+					session = new TrophyTitleSyncSession();
+					if (session == NULL) {
+						ret = -2141907453; /* 0x80551603 */
+					} else {
+						TrophyHttpTimeouts timeouts;
+						timeouts.connectTimeoutUsec = 30000000;
+						timeouts.recvTimeoutUsec = 30000000;
+						timeouts.sendTimeoutUsec = 30000000;
+						ret = session->SetTimeouts(&timeouts);
+						if (ret >= 0) {
+							SceNpId userNpId;
+							npTrophyClearNpId(&userNpId);
+							session->ClearAll();
+							TrophySyncTitleRequestBase *req = NULL;
+							ret = session->AddTitle(&m_commId, 0u, &req);
+							if (ret >= 0)
+								ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
+							if (ret >= 0) {
+								ret = session->ExecuteSyncRpc(
+									handle,
+									reinterpret_cast<TrophyNetClient *>(
+										m_session->m_sessionState),
+									&userNpId);
+							}
+						}
+						if (ret >= 0) {
+							ret = 0;
+						} else {
+							delete session;
+							session = NULL;
+						}
+					}
+				} else {
+					ret = 0;
+				}
+			}
+		} else {
+			ret = 0;
+		}
+	} else if (ret == 0) {
+		ret = 0;
+	}
+	*outSession = session;
+	return ret;
+}
+
+int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle,
+						 const TrophyDualTick *now,
+						 TrophySyncSessionBase **outSession)
+{
+	TrophyTitleSyncSession *session = NULL;
+	if (npTrophyIsSyncInGameDisabled() != 0)
+		return -2141907456; /* 0x80551600 */
+	int ret = SceNpManager_A775A452();
+	if (ret > 0) {
+		if (npTrophyNetIsOnline()) {
+			char npEnv[24];
+			ret = npTrophyGetNpEnvironment(npEnv);
+			if (ret >= 0) {
+				if (npTrophyIsValidNpEnvironment(npEnv)) {
+					TrophyHttpTimeouts timeouts;
+					timeouts.connectTimeoutUsec = 30000000;
+					timeouts.recvTimeoutUsec = 30000000;
+					timeouts.sendTimeoutUsec = 30000000;
+					uint64_t intervalSec = 0;
+					TrophyNetClient *netClient =
+						reinterpret_cast<TrophyNetClient *>(m_session->m_sessionState);
+					ret = netClient->GetSyncInterval(handle, &intervalSec, &timeouts);
+					if (ret >= 0) {
+						bool shouldSync = true;
+						if (intervalSec != 0) {
+							TrophyTitleRecord rec;
+							ret = m_userStorage->ReadTitleRecord(handle, &rec);
+							if (ret >= 0) {
+								uint64_t lastSync = rec.titleSnapshot.lastUnlockedTick.secureTick.tick;
+								if (lastSync != 0 &&
+								    lastSync + intervalSec * 1000000ULL > now->secureTick.tick) {
+									shouldSync = false;
+								}
+							}
+						}
+						if (ret >= 0 && shouldSync) {
+							session = new TrophyTitleSyncSession();
+							if (session == NULL) {
+								ret = -2141907453; /* 0x80551603 */
+							} else {
+								SceNpId userNpId;
+								npTrophyClearNpId(&userNpId);
+								ret = m_userStorage->PrepareUploadSyncSession(handle, session);
+								if (ret >= 0)
+									ret = TrophyTicketClient::FetchNpId(handle, &userNpId);
+								if (ret >= 0)
+									ret = session->ExecuteSyncRpc(handle, netClient, &userNpId);
+								if (ret < 0) {
+									delete session;
+									session = NULL;
+								} else {
+									ret = 0;
+								}
+							}
+						}
+					}
+				} else {
+					ret = 0;
+				}
+			}
+		} else {
+			ret = 0;
+		}
+	} else if (ret == 0) {
+		ret = 0;
+	}
+	*outSession = session;
+	return ret;
+}
+
 int TrophyTitleStorage::BuildDownloadSyncSession(TrophyHandle *handle,
 						 TrophySyncSessionBase **outSession)
 {
@@ -4023,7 +4208,7 @@ int TrophyTitleStorage::InstallFromNetwork(TrophyHandle *handle, TrophyConfSourc
 	ticks.Clear();
 	ret = npTrophyGetDualTick(&ticks);
 	if (ret >= 0)
-		ret = BuildDownloadSyncSession(handle, &syncSession);
+		ret = BuildInitialSyncSession(handle, &syncSession);
 	if (ret >= 0)
 		ret = Uninstall(handle);
 	if (ret >= 0)
