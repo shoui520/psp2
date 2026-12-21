@@ -216,7 +216,8 @@ void CSurvivalDualList::clear(int flag)
 	(void)flag;
 	for (std::vector<CSurvivalTask *>::iterator it = m_active.begin();
 	     it != m_active.end(); ++it) {
-		(*it)->m_flags &= ~6u;
+		(*it)->m_alive = 0;
+		(*it)->m_updatable = 0;
 	}
 }
 
@@ -241,8 +242,6 @@ CSurvivalSeq::CSurvivalSeq()
 	, m_digitBank(NULL)
 	, m_effectA(0)
 	, m_effectB(0)
-	, m_ownedA(0)
-	, m_ownedB(0)
 	, m_starHolder(NULL)
 	, m_stageObj(NULL)
 	, m_hintIcons(NULL)
@@ -259,7 +258,7 @@ int CSurvivalSeq::isFinished()
 }
 
 extern void *wpCharaFindAnimation(WpModelDefineList *list, const char *name);
-extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
+extern CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
 
 void CSurvivalSeq::loadResources(WpModelDefineList *models, std::vector<const char *> *names)
 {
@@ -626,19 +625,11 @@ extern int wpCharaPlayNarrationForce(int id);
 extern int wpCharaPlayNarration(int id, unsigned char flag);
 extern int wpCharaSndSysIsCurrentPlaying();
 
-extern "C" {
-void _ZN15WpQuadDrawState6updateEf(WpQuadDrawState *self, float dt);
-void _ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(WpQuadDrawState *self, GxmCmdBuffer *cmd);
-void _ZN15WpQuadDrawStateD1Ev(WpQuadDrawState *self);
-}
+struct WpQuadDrawState {
+	~WpQuadDrawState();
+	void update(float dt);
+	void render(GxmCmdBuffer *cmd);
 
-static inline void wpQuadDrawStateDelete(WpQuadDrawState *quad)
-{
-	_ZN15WpQuadDrawStateD1Ev(quad);
-	operator delete(quad);
-}
-
-struct WpQuadDrawStateHeader {
 	uint8_t m_opaque[0x58];
 	uint8_t m_finished;
 };
@@ -673,11 +664,10 @@ void CSurvivalScorePopup::update(float dt)
 void CSurvivalScorePopup::drawPassB(int pass)
 {
 	if (m_digitBank != NULL) {
-		GxmCmdBuffer *cmd = reinterpret_cast<GxmCmdBuffer *>(pass);
-		float px = static_cast<float>(wpNdcXToPixel(m_posX));
-		float py = static_cast<float>(wpNdcYToPixel(m_posY));
-		m_digitBank->draw(cmd, m_kind, 5, px, py, 1.0f,
-				    static_cast<uint64_t>(static_cast<int64_t>(m_points)), -1);
+		uint64_t pts = static_cast<uint64_t>(static_cast<int64_t>(m_points));
+		m_digitBank->draw(reinterpret_cast<GxmCmdBuffer *>(pass), m_kind, 5,
+				  static_cast<float>(wpNdcXToPixel(m_posX)),
+				  static_cast<float>(wpNdcYToPixel(m_posY)), 1.0f, pts, -1);
 	}
 }
 
@@ -885,18 +875,16 @@ void CSurvivalStar::drawPassA(int pass)
 /* 0x81021554 / 0x81021586 */
 CSurvivalNarrationTask::~CSurvivalNarrationTask()
 {
-	if (m_quad != NULL) {
-		wpQuadDrawStateDelete(m_quad);
-		m_quad = NULL;
-	}
+	if (m_quad != NULL)
+		delete m_quad;
+	m_quad = NULL;
 }
 
 /* 0x81021686 */
 void CSurvivalNarrationTask::drawPassB(int pass)
 {
 	if (m_quad != NULL)
-		_ZN15WpQuadDrawState6renderEP12GxmCmdBuffer(
-			m_quad, reinterpret_cast<GxmCmdBuffer *>(pass));
+		m_quad->render(reinterpret_cast<GxmCmdBuffer *>(pass));
 }
 
 /* 0x810215c2 */
@@ -917,12 +905,11 @@ void CSurvivalNarrationTask::update(float dt)
 		}
 	}
 	if (m_quad != NULL) {
-		WpQuadDrawStateHeader *hdr = reinterpret_cast<WpQuadDrawStateHeader *>(m_quad);
-		if (hdr->m_finished != 0) {
-			wpQuadDrawStateDelete(m_quad);
+		if (m_quad->m_finished != 0) {
+			delete m_quad;
 			m_quad = NULL;
 		} else {
-			_ZN15WpQuadDrawState6updateEf(m_quad, dt);
+			m_quad->update(dt);
 		}
 	}
 	if (m_quad == NULL && wpCharaSndSysIsCurrentPlaying() == 0)
@@ -932,7 +919,7 @@ void CSurvivalNarrationTask::update(float dt)
 const float g_survivalBoundWidth = 213.3333f;
 float32x4_t g_survivalGravity = { 0.0f, -240.0f, 0.0f, 0.0f };
 
-extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
+CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13] = {
 	{ 0, NULL, 0.0f, 0, 1, 0, 0 },
 	{ 1, "mm001_run_i", 0.0f, 0, 1, 0, 0 },
 	{ 2, "mm001_run_null_l", 0.3f, 1, 0, 1, 0 },

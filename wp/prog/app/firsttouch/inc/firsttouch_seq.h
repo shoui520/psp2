@@ -15,7 +15,7 @@ class CFirstTouchSeq;
 class GxmCmdBuffer;
 extern void wpFirstTouchStageLoad(void *stage, WpCamera *camera);
 
-/* Sub-object entry in CFirstTouchSeq (896 bytes: CharaSubObject + 16B tail). */
+/* Sub-object entry in CFirstTouchSeq (896 bytes). */
 struct CFirstTouchSubSlot {
 	CFirstTouchSubSlot()
 		: m_scale(1.0f)
@@ -23,10 +23,27 @@ struct CFirstTouchSubSlot {
 	{
 	}
 
-	CharaSubObject m_sub;
+	uint8_t m_data[888];
 	float m_scale;
 	uint32_t m_state;
 };
+
+struct CFirstTouchStageHandle {
+	CFirstTouchStageHandle()
+		: m_active(0)
+	{
+	}
+	~CFirstTouchStageHandle()
+	{
+		wpCharaDisplayAuxReleaseSlot(&m_handle);
+	}
+
+	uint32_t m_handle;
+	uint8_t m_active;
+	uint8_t m_reserved[3];
+};
+
+extern const uint64_t g_firstTouchTimerLimit;
 
 /* Base state interface for First Touch (Quick Touch) minigame states. */
 class CFirstTouchStateBase {
@@ -99,7 +116,6 @@ class CFirstTouchSeq : public WpAppSceneBase {
 public:
 	__attribute__((always_inline)) CFirstTouchSeq()
 		: m_quadDraw(0)
-		, m_stageActive(0)
 		, m_stateA(0)
 		, m_stateB(0)
 		, m_stageReady(0)
@@ -113,7 +129,6 @@ public:
 			m_hand.cleanup();
 			m_hand.m_initialized = 0;
 		}
-		wpCharaDisplayAuxReleaseSlot(&m_stageHandle);
 	}
 	virtual void onEnter();
 	virtual void onPause();
@@ -127,9 +142,8 @@ public:
 	RenderSystem m_renderSys;
 	void *m_quadDraw;
 	WpCamera m_camera;
-	uint32_t m_stageHandle;
-	uint8_t m_stageActive;
-	uint8_t m_stagePad[3];
+	uint32_t m_cameraReserved;
+	CFirstTouchStageHandle m_stage;
 	CharaObject m_bgObj;
 	CharaObject m_objsA[15];
 	CharaObject m_objsB[15];
@@ -149,9 +163,6 @@ public:
 	uint8_t m_stageReadyPad[7];
 	WpFadeState m_fade;
 	CFirstTouchHand m_hand;
-	uint8_t m_handPad[2];
-	uint32_t m_tailWord;
-	uint32_t m_tailReserved;
 	CFirstTouchStateBase *m_subState;
 	int m_state;
 	uint32_t m_counters[8];
@@ -160,8 +171,8 @@ public:
 inline CFirstTouchStateBase::CFirstTouchStateBase(CFirstTouchSeq *owner)
 	: m_owner(owner)
 	, m_camera(&owner->m_camera)
-	, m_seq(reinterpret_cast<CFirstTouchSeq *>(&owner->m_bgObj))
-	, m_timer(0x0000000165a0bbffULL)
+	, m_seq(reinterpret_cast<CFirstTouchSeq *>(&owner->m_stage))
+	, m_timer(g_firstTouchTimerLimit)
 	, m_elapsedTime(0)
 	, m_paused(0)
 	, m_menuInputEnabled(0)

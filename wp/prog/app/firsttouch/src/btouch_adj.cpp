@@ -17,6 +17,8 @@ extern void *wpCharaAllocTextureMem(unsigned int size, unsigned int align, int m
 extern void *wpCharaLoadResource(const char *name, int heapIdx);
 extern void wpDispatchPosePartNoGeom(WpPosePart *part, WpPosePartDrawContext *ctx);
 
+extern const float g_backTouchOverlayScale = 1.0f;
+
 
 struct CBackTouchAdjRange {
 	uint32_t m_start;

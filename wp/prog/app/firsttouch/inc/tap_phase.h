@@ -66,11 +66,15 @@ struct CFirstTouchTapState : public CFirstTouchStateBase {
 	CFirstTouchTapState(CFirstTouchSeq *owner);
 	virtual ~CFirstTouchTapState()
 	{
-		CFirstTouchHand *hand = reinterpret_cast<CFirstTouchHand *>(
-			reinterpret_cast<uint8_t *>(m_seq) + 0x729D0);
-		uint8_t **ptrSlot = reinterpret_cast<uint8_t **>(hand);
+		struct CFirstTouchStageOverlay {
+			uint8_t m_pad[0x39D1A];
+			bool m_active;
+		};
+		CFirstTouchStageOverlay **ptrSlot =
+			reinterpret_cast<CFirstTouchStageOverlay **>(
+				reinterpret_cast<uintptr_t>(m_seq) + 0x729D0);
 		if (*ptrSlot != NULL)
-			(*ptrSlot)[0x39D1A] = 0;
+			(*ptrSlot)->m_active = false;
 
 		if (m_patternFile != NULL) {
 			void *mem = m_patternFile;

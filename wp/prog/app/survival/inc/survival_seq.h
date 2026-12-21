@@ -23,7 +23,14 @@ struct CSurvivalTask {
 	virtual void drawPassB(int pass) { (void)pass; }
 	virtual void update(float dt) = 0;
 
-	uint32_t m_flags;
+	union {
+		uint32_t m_flags;
+		struct {
+			uint32_t m_drawable : 1;
+			uint32_t m_updatable : 1;
+			uint32_t m_alive : 1;
+		};
+	};
 };
 
 struct CSurvivalTargetRect {
@@ -44,7 +51,7 @@ struct CSurvivalPictomanAnimInfo {
 	uint8_t m_reserved;
 };
 
-extern const CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
+extern CSurvivalPictomanAnimInfo g_survivalPictomanAnims[13];
 extern const float g_survivalBoundWidth;
 extern float32x4_t g_survivalGravity;
 
@@ -148,7 +155,7 @@ public:
 	virtual int render();
 	virtual int isFinished();
 
-	void loadResources(WpModelDefineList *models, std::vector<const char *> *names);
+	static void loadResources(WpModelDefineList *models, std::vector<const char *> *names);
 	void initStage();
 	void updateLightPos(const float32x4_t *mat);
 	void syncPictomanLight(float32x4_t *outMat);
@@ -191,8 +198,6 @@ public:
 	WpMenuDigitBank *m_digitBank;
 	uint32_t m_effectA;
 	uint32_t m_effectB;
-	uint32_t m_ownedA;
-	uint32_t m_ownedB;
 	void *m_starHolder;
 	void *m_stageObj;
 	CSurvivalHintIcons *m_hintIcons;

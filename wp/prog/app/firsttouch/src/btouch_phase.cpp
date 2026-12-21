@@ -818,6 +818,8 @@ void CFirstTouchBackState::render()
 	}
 }
 
+extern const float g_backTouchOverlayScale;
+
 /* 0x810290b6 */
 void CFirstTouchBackState::renderOverlay(GxmCmdBuffer *cmd)
 {
@@ -825,7 +827,7 @@ void CFirstTouchBackState::renderOverlay(GxmCmdBuffer *cmd)
 		return;
 	WpMenuDigitBank *bank = *reinterpret_cast<WpMenuDigitBank **>(
 		reinterpret_cast<uint8_t *>(m_seq) + 0x729D4);
-	bank->draw(cmd, 1, 2, 8.0f, 8.0f, 1.0f, m_elapsedTime, 0xFFE0E0E0);
+	bank->draw(cmd, 1, 2, 8.0f, 8.0f, g_backTouchOverlayScale, m_elapsedTime, 0xFFE0E0E0);
 }
 
 /* 0x81027d8e */

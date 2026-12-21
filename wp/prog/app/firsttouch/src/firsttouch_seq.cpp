@@ -23,7 +23,8 @@ extern unsigned char g_hintAppState[];
 extern unsigned char g_charaBgmState[];
 extern unsigned char g_trophyDialogState[];
 unsigned char g_firstTouchFlag;
-float g_firstTouchDeltaTime;
+float g_firstTouchDeltaTime = 1.0f / 60.0f;
+extern const uint64_t g_firstTouchTimerLimit = 0x0000000165a0bbffULL;
 
 extern void wpCharaSetupResourceDir(const char *name);
 extern void wpCharaReleaseResourceDir(const char *name);
@@ -83,7 +84,7 @@ void CFirstTouchSeq::onEnter()
 	}
 	m_subState = state;
 	m_state = 2;
-	wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+	wpFirstTouchStageLoad(&m_stage, &m_camera);
 	if (m_subState != NULL)
 		m_subState->onEnter();
 }
@@ -100,7 +101,7 @@ void CFirstTouchSeq::onPause()
 		m_quadDraw = NULL;
 	}
 	m_hand.cleanup();
-	wpFirstTouchStageRelease(&m_bgObj);
+	wpFirstTouchStageRelease(&m_stage);
 	g_charaSndSysStorage.releaseResource(1);
 	wpCharaTopMenuBgmStop(g_charaBgmState, 3.0f);
 	wpCharaReleaseResourceDir("firsttouch");
@@ -152,8 +153,8 @@ WpAppSceneBase *CFirstTouchSeq::update()
 			break;
 		}
 		case 2: {
-			if (m_stageActive == 0)
-				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			if (m_stage.m_active == 0)
+				wpFirstTouchStageLoad(&m_stage, &m_camera);
 			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchTapState), false);
 			m_subState = (mem != NULL) ? new (mem) CFirstTouchTapState(this) : NULL;
 			m_state = 2;
@@ -162,8 +163,8 @@ WpAppSceneBase *CFirstTouchSeq::update()
 			break;
 		}
 		case 3: {
-			if (m_stageActive == 0)
-				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			if (m_stage.m_active == 0)
+				wpFirstTouchStageLoad(&m_stage, &m_camera);
 			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchFlickState), false);
 			m_subState = (mem != NULL) ? new (mem) CFirstTouchFlickState(this) : NULL;
 			m_state = 3;
@@ -172,8 +173,8 @@ WpAppSceneBase *CFirstTouchSeq::update()
 			break;
 		}
 		case 4: {
-			if (m_stageActive == 0)
-				wpFirstTouchStageLoad(&m_bgObj, &m_camera);
+			if (m_stage.m_active == 0)
+				wpFirstTouchStageLoad(&m_stage, &m_camera);
 			void *mem = g_wpHeaps[4].mHeap.allocate(sizeof(CFirstTouchBackState), false);
 			m_subState = (mem != NULL) ? new (mem) CFirstTouchBackState(this) : NULL;
 			m_state = 4;

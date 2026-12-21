@@ -29,11 +29,11 @@ int wpMsgDialogShowSystemMsg(SceMsgDialogSystemMessageType sysMsgType, SceInt32 
 
 int wpCommonDialogUpdateCallback(void)
 {
+	ColorDisplayBuffersPsp2 *display =
+		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
 	SceCommonDialogUpdateParam updateParam;
 	memset(&updateParam, 0, sizeof(updateParam));
 
-	ColorDisplayBuffersPsp2 *display =
-		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
 	ColorSurfacePsp2 *surface =
 		&display->m_colorSurfaces[display->m_curIndex];
 	updateParam.renderTarget.colorFormat =
@@ -43,46 +43,49 @@ int wpCommonDialogUpdateCallback(void)
 	updateParam.renderTarget.height = surface->m_height;
 	updateParam.renderTarget.strideInPixels = surface->m_strideInPixels;
 	updateParam.renderTarget.colorSurfaceData = surface->m_data;
+	updateParam.displaySyncObject = surface->m_syncObject;
 	updateParam.renderTarget.depthSurfaceData =
 		display->m_depthSurfaces[0].m_data;
-	updateParam.displaySyncObject = surface->m_syncObject;
 
 	if (sceCommonDialogUpdate(&updateParam) != 0)
 		wpHeapAssert("ret == SCE_OK", CDIALOG_SOURCE_FILE, 91);
 	return 0;
 }
 
+static inline int wpCmdBufferPushCallback(GxmCmdBuffer *cmd, int (*cb)(void), void *arg)
+{
+	uintptr_t aligned = (reinterpret_cast<uintptr_t>(cmd->m_second.m_cur) + 3u) & ~3u;
+	cmd->m_second.m_cur = reinterpret_cast<uint8_t *>(aligned);
+	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(cmd->m_second.m_base)) + 8u >
+	    cmd->m_second.m_size) {
+		int err = cmd->m_second.m_grow(&cmd->m_second, 8);
+		if (err != 0)
+			return err;
+		aligned = (reinterpret_cast<uintptr_t>(cmd->m_second.m_cur) + 3u) & ~3u;
+		cmd->m_second.m_cur = reinterpret_cast<uint8_t *>(aligned);
+	}
+	uint32_t *args = reinterpret_cast<uint32_t *>(aligned);
+	args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cb));
+	args[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(arg));
+	cmd->m_second.m_cur = reinterpret_cast<uint8_t *>(args + 2);
+
+	uint32_t *out = reinterpret_cast<uint32_t *>(cmd->m_first.m_cur);
+	if (static_cast<unsigned int>(cmd->m_first.m_cur - cmd->m_first.m_base) + 8u >
+	    cmd->m_first.m_size) {
+		int err = cmd->m_first.m_grow(&cmd->m_first, 8);
+		if (err != 0)
+			return err;
+		out = reinterpret_cast<uint32_t *>(cmd->m_first.m_cur);
+	}
+	out[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args));
+	out[0] = 0x204;
+	cmd->m_first.m_cur = reinterpret_cast<uint8_t *>(out + 2);
+	return 0x204;
+}
+
 int wpCommonDialogQueueUpdate(void)
 {
 	ColorDisplayBuffersPsp2 *display =
 		reinterpret_cast<ColorDisplayBuffersPsp2 *>(g_charaDisplayStorage);
-	DisplayAllocator *alloc = &display->m_allocator;
-	GxmCmdBufferPart *argsPart = &alloc->m_parts[1];
-	uintptr_t aligned = (reinterpret_cast<uintptr_t>(argsPart->m_cur) + 3u) & ~3u;
-	argsPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
-	if (static_cast<unsigned int>(aligned - reinterpret_cast<uintptr_t>(argsPart->m_base)) + 8u >
-	    argsPart->m_size) {
-		int err = argsPart->m_grow(argsPart, 8);
-		if (err != 0)
-			return err;
-		aligned = (reinterpret_cast<uintptr_t>(argsPart->m_cur) + 3u) & ~3u;
-		argsPart->m_cur = reinterpret_cast<uint8_t *>(aligned);
-	}
-	uint32_t *args = reinterpret_cast<uint32_t *>(aligned);
-	args[0] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&wpCommonDialogUpdateCallback));
-	args[1] = 0;
-	argsPart->m_cur = reinterpret_cast<uint8_t *>(args + 2);
-
-	GxmCmdBufferPart *cmdPart = &alloc->m_parts[0];
-	uint32_t *cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
-	if (static_cast<unsigned int>(cmdPart->m_cur - cmdPart->m_base) + 8u > cmdPart->m_size) {
-		int err = cmdPart->m_grow(cmdPart, 8);
-		if (err != 0)
-			return err;
-		cmd = reinterpret_cast<uint32_t *>(cmdPart->m_cur);
-	}
-	cmd[1] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(args));
-	cmd[0] = 0x204;
-	cmdPart->m_cur = reinterpret_cast<uint8_t *>(cmd + 2);
-	return 0x204;
+	return wpCmdBufferPushCallback(display->getCmdBuffer(), &wpCommonDialogUpdateCallback, NULL);
 }
