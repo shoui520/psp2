@@ -1,0 +1,41 @@
+UMDF_VERSION_MAJOR=1
+UMDF_VERSION_MINOR=9
+
+KMDF_VERSION_MAJOR=1
+KMDF_VERSION_MINOR=9
+
+TARGETNAME=sce_psp2_usb
+TARGETTYPE=DYNLINK
+
+USE_MSVCRT=1
+
+C_DEFINES = $(C_DEFINES) /D_UNICODE /DUNICODE
+
+WIN32_WINNT_VERSION=$(LATEST_WIN32_WINNT_VERSION)
+_NT_TARGET_VERSION=$(_NT_TARGET_VERSION_WINXP)
+NTDDI_VERSION=$(LATEST_NTDDI_VERSION)
+
+DLLENTRY=_DllMainCRTStartup
+DLLDEF=exports.def
+
+MSC_WARNING_LEVEL=/W4 /WX
+
+SOURCES=\
+    sce_psp2_usb.rc \
+    dllsup.cpp      \
+    comsup.cpp      \
+    driver.cpp      \
+    device.cpp      \
+    queue.cpp       \
+    log.cpp
+
+TARGETLIBS=\
+    $(SDK_LIB_PATH)\strsafe.lib  \
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\advapi32.lib
+
+NTTARGETFILE1=$(OBJ_PATH)\$(O)\sce_psp2_usb.inf
+
+RUN_WPP= dllsup.cpp comsup.cpp driver.cpp device.cpp queue.cpp -dll -scan:internal.h
+
+TARGET_DESTINATION=wudf

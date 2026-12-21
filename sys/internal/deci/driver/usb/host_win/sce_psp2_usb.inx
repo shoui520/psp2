@@ -1,0 +1,113 @@
+;
+; sce_psp2_usb.inf - Install the SCEI PSP2 USB DECI driver
+;
+
+[Version]
+Signature="$Windows NT$"
+Class = SCE_DECI
+ClassGUID = {1E220F28-B4B0-4752-B48C-A1D92B7207DD}
+Provider=%SCEI%
+DriverVer=06/01/2012,6.1.7600.16385
+CatalogFile=sce_psp2_usb.cat
+
+[Manufacturer]
+%SCEI%=SCEI,NT$ARCH$
+
+[SCEI.NT$ARCH$]
+%UsbDeviceName%=SceUsb_Install, USB\VID_054C&PID_0432
+%UsbDeviceNameTarget%=SceUsb_Install, USB\VID_054C&PID_04CD
+
+[ClassInstall32]
+AddReg=SceClass_RegistryAdd
+
+[SceClass_RegistryAdd]
+HKR,,,,%ClassName%
+HKR,,Icon,,"-10"
+
+[SourceDisksFiles]
+sce_psp2_usb.dll=1
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll=1
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll=1
+WinUsbCoinstaller2.dll=1
+
+[SourceDisksNames]
+1 = %MediaDescription%
+
+; =================== UMDF Usb Device ==================================
+
+[SceUsb_Install.NT]
+CopyFiles=UMDriverCopy
+Include=WINUSB.INF          ; Import installation sections from WINUSB.INF
+Needs=WINUSB.NT             ; Run the CopyFiles & AddReg directives for WinUsb.INF
+
+[SceUsb_Install.NT.hw]
+AddReg=SceUsb_Device_AddReg
+
+[SceUsb_Install.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRD_ServiceInstall  ; flag 0x2 sets this as the service for the device
+AddService=WinUsb,0x000001f8,WinUsb_ServiceInstall  ; this service is installed because its a filter.
+
+[SceUsb_Install.NT.CoInstallers]
+AddReg=CoInstallers_AddReg
+CopyFiles=CoInstallers_CopyFiles
+
+[SceUsb_Install.NT.Wdf]
+UmdfDispatcher = WinUsb
+UmdfService = SceUsbDriver, SceUsbDriver_Install
+UmdfServiceOrder = SceUsbDriver
+KmdfService = WINUSB, WinUsb_Install
+
+[WinUsb_Install]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[SceUsbDriver_Install]
+UmdfLibraryVersion=$UMDFVERSION$
+DriverCLSID="{DC10F744-087C-4657-84BE-FA870C94376F}"
+;DriverCLSID="{2A6A9039-A712-4514-82AA-486635791C7B}"
+ServiceBinary="%12%\UMDF\sce_psp2_usb.dll"
+
+[SceUsb_Device_AddReg]
+HKR,,"LowerFilters",0x00010008,"WinUsb" ; FLG_ADDREG_TYPE_MULTI_SZ | FLG_ADDREG_APPEND
+
+[WUDFRD_ServiceInstall]
+DisplayName = %WudfRdDisplayName%
+ServiceType = 1
+StartType = 3
+ErrorControl = 1
+ServiceBinary = %12%\WUDFRd.sys
+LoadOrderGroup = Base
+
+
+[WinUsb_ServiceInstall]
+DisplayName     = %WinUsb_SvcDesc%
+ServiceType     = 1
+StartType       = 3
+ErrorControl    = 1
+ServiceBinary   = %12%\WinUSB.sys
+LoadOrderGroup  = Base
+
+[CoInstallers_AddReg]
+HKR,,CoInstallers32,0x00010000,"WudfUpdate_$UMDFCOINSTALLERVERSION$.dll", "WinUsbCoinstaller2.dll", "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+
+[CoInstallers_CopyFiles]
+WudfUpdate_$UMDFCOINSTALLERVERSION$.dll
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+WinUsbCoinstaller2.dll
+
+[DestinationDirs]
+UMDriverCopy=12,UMDF        ; copy to drivers\umdf
+CoInstallers_CopyFiles=11   ; copy to system32
+
+[UMDriverCopy]
+sce_psp2_usb.dll
+
+; =================== Generic ==================================
+
+[Strings]
+SCEI="Sony Computer Entertainment Inc."
+MediaDescription="PS Vita DevKit driver Installation Media"
+ClassName="PS Vita DevKit Controller"
+WudfRdDisplayName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+UsbDeviceName="PS Vita DevKit"
+UsbDeviceNameTarget="PS Vita DevKit (target)"
+WinUsb_SvcDesc="WinUSB Driver"

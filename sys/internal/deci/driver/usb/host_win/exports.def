@@ -1,0 +1,6 @@
+; sce_psp2_usb.def : Declares the module parameters.
+
+LIBRARY      "sce_psp2_usb.dll"
+
+EXPORTS
+    DllGetClassObject   PRIVATE
