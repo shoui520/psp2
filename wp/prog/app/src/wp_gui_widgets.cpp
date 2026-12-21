@@ -6476,33 +6476,9 @@ const uint8_t *wpGuiAnimDescFindType(const uint8_t *desc, uint8_t targetType)
 extern uint8_t g_guiDisplaySurfacesA[];
 extern uint8_t g_guiDisplaySurfacesB[];
 
-/* 0x8112a8ec */
-__attribute__((noinline))
-void wpGuiTermDisplaySurfacesA()
-{
-	WpGuiSurfaceHolderFields *surfs =
-		reinterpret_cast<WpGuiSurfaceHolderFields *>(g_guiDisplaySurfacesA);
-	for (int i = 2; i >= 0; --i) {
-		if (surfs[i].m_ownsTarget != 0 && surfs[i].m_renderTarget != NULL) {
-			sceGxmDestroyRenderTarget(surfs[i].m_renderTarget);
-			surfs[i].m_renderTarget = NULL;
-		}
-	}
-}
-
-/* 0x8112a93a */
-__attribute__((noinline))
-void wpGuiTermDisplaySurfacesB()
-{
-	WpGuiSurfaceHolderFields *surfs =
-		reinterpret_cast<WpGuiSurfaceHolderFields *>(g_guiDisplaySurfacesB);
-	for (int i = 2; i >= 0; --i) {
-		if (surfs[i].m_ownsTarget != 0 && surfs[i].m_renderTarget != NULL) {
-			sceGxmDestroyRenderTarget(surfs[i].m_renderTarget);
-			surfs[i].m_renderTarget = NULL;
-		}
-	}
-}
+/* 0x8112a8ec, 0x8112a93a moved to wp_gui_display_surfaces.cpp */
+extern void wpGuiTermDisplaySurfacesA();
+extern void wpGuiTermDisplaySurfacesB();
 
 /* 0x8112aff4 */
 __attribute__((noinline))
@@ -9230,13 +9206,7 @@ __attribute__((noinline)) void wpGuiOverlayLayerFlush(void *holderPtr)
 	wpGuiRenderLayerDraw(layer, g_guiOverlayRenderCtx, holder + 0x1C);
 }
 
-/* 0x81073744 */
-__attribute__((noinline)) void wpGuiOverlayDrawIfVisible(void *innerPtr)
-{
-	uint8_t *inner = static_cast<uint8_t *>(innerPtr);
-	if (inner[0xA8E] != 0)
-		wpGuiOverlayLayerFlush(*reinterpret_cast<void **>(inner + 0xA88));
-}
+/* 0x81073744 moved to wp_gui_overlay_inner.cpp */
 
 extern WpMemAllocator *g_guiLibAllocatorAlt;
 extern void *g_guiGfxMap;
@@ -9309,24 +9279,8 @@ __attribute__((noinline)) void wpGuiTexAttachSurface(void *surface, void *tex, i
 	wpGuiTexAttachRaw(surface, gxmTex, flag);
 }
 
-struct WpGuiOverlayTextObj {
-	std::list<void *, WpGuiAllocator<void *> > m_listA;
-	std::list<void *, WpGuiAllocator<void *> > m_listB;
-	float m_interval;
-	uint8_t m_flagA;
-	uint8_t m_flagB;
-};
-
-/* 0x81073e08 */
-__attribute__((noinline)) void *wpGuiOverlayTextObjInit(void *mem)
-{
-	WpGuiOverlayTextObj *obj = new (mem) WpGuiOverlayTextObj();
-	obj->m_flagA = 0;
-	obj->m_interval = 240.0f;
-	obj->m_flagB = 0;
-	return obj;
-}
-
+/* 0x81073e08 moved to wp_gui_overlay_text.cpp */
+/* 0x8113641e moved to wp_gui_render_collect.cpp */
 struct WpGuiSceneNodeLink {
 	uint32_t m_pad[2];
 	WpGuiSceneNodeLink *m_next;
@@ -9354,57 +9308,8 @@ struct WpGuiDrawableNodeVtbl {
 	void (*m_drawUpload)(void *, void *, void *, int);
 };
 
-extern uint8_t g_defaultLightNode[];
 extern void wpGuiCameraUpdateProjMatrix(uint8_t *node);
 extern void wpGuiCameraUpdateFrustum(uint8_t *node);
-
-/* 0x8113641e */
-__attribute__((noinline)) void wpGuiRenderLayerCollect(void *layerPtr)
-{
-	WpGuiLayerCollectFields *layer = static_cast<WpGuiLayerCollectFields *>(layerPtr);
-	uint32_t normalCount = 0;
-	uint32_t lightCount = 0;
-	uint8_t **normalOut = reinterpret_cast<uint8_t **>(layer->m_drawList);
-	uint8_t **lightOut = reinterpret_cast<uint8_t **>(layer->m_drawList + 0x200);
-
-	for (WpGuiSceneNodeLink *link = layer->m_nodes; link != NULL; link = link->m_next) {
-		uint8_t *root = link->m_node;
-		if (root[0x114] == 0)
-			continue;
-		const int16_t *indices = *reinterpret_cast<const int16_t *const *>(root + 0x1B4);
-		if (indices == NULL)
-			continue;
-		uint8_t *const *children = *reinterpret_cast<uint8_t *const *const *>(root + 0x170);
-		for (int16_t idx = *indices; idx >= 0; idx = *++indices) {
-			uint8_t *child = children[idx];
-			if (*reinterpret_cast<const float *>(child + 0x350) <= 0.0f)
-				continue;
-			memcpy(child + 0x380, child + 0x28, 16);
-			int kind = *reinterpret_cast<const int *>(child + 0x324);
-			if (kind == 3) {
-				wpGuiCameraUpdateProjMatrix(child);
-				if (lightCount < 0x7Fu)
-					lightOut[lightCount++] = child;
-			} else {
-				wpGuiCameraUpdateProjMatrix(child);
-				wpGuiCameraUpdateFrustum(child);
-				if (normalCount < 0x7Fu)
-					normalOut[normalCount++] = child;
-			}
-		}
-	}
-
-	if (lightCount == 0)
-		lightOut[lightCount++] = g_defaultLightNode;
-	normalOut[normalCount] = NULL;
-	lightOut[lightCount] = NULL;
-
-	uint8_t *cam = layer->m_activeCamera;
-	if (cam == NULL && layer->m_nodes != NULL)
-		cam = layer->m_nodes->m_node;
-	if (cam != NULL)
-		memcpy(layer->m_drawList + 0x400, cam + 0x200, 16);
-}
 
 static const float g_uploadClearColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 

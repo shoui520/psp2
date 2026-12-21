@@ -284,6 +284,10 @@ psp2_module(pd0_app_NPXS10007_eboot KIND user COMPILER snc SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_finder_overlay.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_canvas_view.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_overlay_tick.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_overlay_inner.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_overlay_text.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_render_collect.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_display_surfaces.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_font_pool.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/../../prog/app/src/wp_gui_audio_bank.cpp
