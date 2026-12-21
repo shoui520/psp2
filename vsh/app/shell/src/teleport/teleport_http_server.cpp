@@ -173,7 +173,10 @@ SceInt32 TeleportHttpServerThread::BindAndListen(void)
 	SceNetSockaddrIn bindAddr;
 	sce_paf_memset(&bindAddr, 0, sizeof(bindAddr));
 	bindAddr.sin_family = SCE_NET_AF_INET;
-	bindAddr.sin_port = sceNetHtons(m_useEphemeralPort ? 0 : m_listenPort);
+	if (m_useEphemeralPort == 1)
+		bindAddr.sin_port = sceNetHtons(0);
+	else
+		bindAddr.sin_port = sceNetHtons(m_listenPort);
 	bindAddr.sin_addr.s_addr = sceNetHtonl(SCE_NET_INADDR_ANY);
 
 	SceInt32 ret = sceNetBind(m_listenSocket,
@@ -494,9 +497,6 @@ SceInt32 TeleportHttpServer::Start(const TeleportHttpCallbacks &callbacks)
 /* 0x813A10A0 */
 SceInt32 TeleportHttpServer::Stop(void)
 {
-	if (m_thread == NULL)
-		return 0;
-
 	m_thread->m_stopState = 2;
 	if (m_thread->m_epollId != 0) {
 		sceNetEpollAbort(m_thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
@@ -515,9 +515,6 @@ SceInt32 TeleportHttpServer::Stop(void)
 /* 0x813A10D4 */
 SceInt32 TeleportHttpServer::Reconfigure(const SceUInt8 localIpv4[4], SceUInt16 port)
 {
-	if (m_thread == NULL)
-		return 0;
-
 	m_thread->m_stopState = 0;
 	if (m_thread->m_epollId != 0) {
 		sceNetEpollAbort(m_thread->m_epollId, SCE_NET_EPOLL_ABORT_FLAG_PRESERVATION);
@@ -545,7 +542,7 @@ SceInt32 TeleportHttpServer::Reconfigure(const SceUInt8 localIpv4[4], SceUInt16 
 SceInt32 TeleportHttpServer::DispatchIpmiResponse(const TeleportIpmiLaunchResponse *response,
 						  SceInt32 timeoutUs)
 {
-	if (m_thread != NULL && m_thread->m_callbacks.onIpmiResponse != NULL) {
+	if (m_thread->m_callbacks.onIpmiResponse != NULL) {
 		m_thread->m_callbacks.onIpmiResponse(m_thread, response, timeoutUs,
 						     TeleportHttpServerThread::SendWithTimeout,
 						     m_thread->m_callbacks.userData);

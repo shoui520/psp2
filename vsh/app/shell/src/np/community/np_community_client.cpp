@@ -30,7 +30,7 @@ static SceUInt8 s_memoryInitialized = 0;
 
 static SceUID s_clientListMutex = -1;
 static NpCommunityBackendClient s_clientListHead;
-static SceUID s_txListMutex = -1;
+static SceUID s_txListMutex;
 static NpCommunityBackendTx s_txListHead;
 
 /* XOR-0x7F obfuscated HTTP Basic Auth passwords (0x8151D7D4, 0x8151D7F4) */

@@ -85,8 +85,8 @@ SceInt32 TeleportMulticastThread::BindMulticastSocket(void)
 
 	SceNetSockaddrIn bindAddr;
 	sce_paf_memset(&bindAddr, 0, sizeof(bindAddr));
-	bindAddr.sin_family = SCE_NET_AF_INET;
 	bindAddr.sin_port = sceNetHtons(m_port);
+	bindAddr.sin_family = SCE_NET_AF_INET;
 	bindAddr.sin_addr.s_addr = sceNetHtonl(SCE_NET_INADDR_ANY);
 
 	m_socket = sceNetSocket("SceTeleportUdpServer", SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
@@ -96,7 +96,6 @@ SceInt32 TeleportMulticastThread::BindMulticastSocket(void)
 		return ret;
 
 	SceNetIpMreq mreq;
-	sce_paf_memset(&mreq, 0, sizeof(mreq));
 	sceNetInetPton(SCE_NET_AF_INET, groupStr, &mreq.imr_multiaddr);
 	mreq.imr_interface.s_addr = SCE_NET_INADDR_ANY;
 
@@ -185,17 +184,15 @@ void TeleportMulticastThread::EntryFunction()
 }
 
 /* 0x813A625A */
-SceInt32 TeleportMulticastServer::Stop(void)
+__attribute__((noinline)) SceInt32 TeleportMulticastServer::Stop(void)
 {
-	if (m_thread == NULL)
-		return 0;
-
-	m_thread->m_stopState = 2;
-	if (m_thread->m_socket != 0) {
-		sceNetSocketAbort(m_thread->m_socket, SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
-		sceNetSocketClose(m_thread->m_socket);
-		m_thread->m_socket = 0;
-		m_thread->m_port = 0;
+	TeleportMulticastThread *thread = m_thread;
+	thread->m_stopState = 2;
+	if (thread->m_socket != 0) {
+		sceNetSocketAbort(thread->m_socket, SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
+		sceNetSocketClose(thread->m_socket);
+		thread->m_socket = 0;
+		thread->m_port = 0;
 	}
 	return 0;
 }
@@ -204,21 +201,19 @@ SceInt32 TeleportMulticastServer::Stop(void)
 SceInt32 TeleportMulticastServer::Reconfigure(const SceUInt8 localIpv4[4],
 					      const SceUInt8 groupIpv4[4], SceUInt16 port)
 {
-	if (m_thread == NULL)
-		return 0;
-
-	m_thread->m_stopState = 0;
-	if (m_thread->m_socket != 0) {
-		sceNetSocketAbort(m_thread->m_socket, SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
-		sceNetSocketClose(m_thread->m_socket);
-		m_thread->m_socket = 0;
-		m_thread->m_port = 0;
+	TeleportMulticastThread *thread = m_thread;
+	thread->m_stopState = 0;
+	if (thread->m_socket != 0) {
+		sceNetSocketAbort(thread->m_socket, SCE_NET_SOCKET_ABORT_FLAG_RCV_PRESERVATION);
+		sceNetSocketClose(thread->m_socket);
+		thread->m_socket = 0;
+		thread->m_port = 0;
 	}
 
-	sce_paf_memcpy(m_thread->m_localIpv4, localIpv4, 4);
-	sce_paf_memcpy(m_thread->m_groupIpv4, groupIpv4, 4);
-	m_thread->m_port = port;
-	return sceKernelSetEventFlag(m_thread->m_eventFlag, TELEPORT_EVENT_READY_BIT);
+	sce_paf_memcpy(thread->m_localIpv4, localIpv4, 4);
+	sce_paf_memcpy(thread->m_groupIpv4, groupIpv4, 4);
+	thread->m_port = port;
+	return sceKernelSetEventFlag(thread->m_eventFlag, TELEPORT_EVENT_READY_BIT);
 }
 
 void TeleportMulticastServer::DestroyThread(void)
@@ -394,7 +389,7 @@ SceInt32 TeleportNetMonitor::GetMacAddress(char *outMac)
 }
 
 /* 0x813A6C40 */
-SceInt32 TeleportNetMonitor::StartServersIfEnabled(void)
+__attribute__((noinline)) SceInt32 TeleportNetMonitor::StartServersIfEnabled(void)
 {
 	if (m_mediaTransferDisabled == 0) {
 		TeleportMulticastServer::GetInstance()->Reconfigure(
@@ -411,12 +406,12 @@ void TeleportNetMonitor::OnNetCtlEvent(SceInt32 prevState, SceInt32 curState, Sc
 	(void)errorCode;
 	(void)info;
 	TeleportNetMonitor *monitor = static_cast<TeleportNetMonitor *>(userArg);
-	if (curState == SCE_NET_CTL_STATE_IPOBTAINED &&
+	if (curState == 4 &&
 	    (event == 6 || prevState == 5)) {
 		monitor->RefreshNetworkInfo();
 		monitor->StartServersIfEnabled();
 	}
-	if (curState != SCE_NET_CTL_STATE_IPOBTAINED) {
+	if (curState != 4) {
 		TeleportMulticastServer::GetInstance()->Stop();
 		TeleportHttpServer::GetInstance()->Stop();
 	}
@@ -431,7 +426,7 @@ SceInt32 TeleportNetMonitor::OnRegistryChanged(SceInt32 notifyId, SceInt32 notif
 	(void)notifyArg;
 	(void)common;
 
-	SceInt32 enabled = 0;
+	SceInt32 enabled;
 	if (sceRegMgrGetKeyInt("/CONFIG/NP2/TELEPORT", "enable_media_transfer", &enabled) == 0) {
 		TeleportNetMonitor *monitor = TeleportNetMonitor::GetInstance();
 		if (enabled == 1) {

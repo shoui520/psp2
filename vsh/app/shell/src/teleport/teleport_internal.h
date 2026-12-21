@@ -239,9 +239,9 @@ private:
 class TeleportHttpProtocol {
 public:
 	TeleportHttpProtocol()
-		: m_mutex("SceTeleportHttpProtocol", 0),
-		  m_responseBuffer(new char[TELEPORT_HTTP_BUFFER_SIZE])
+		: m_mutex("SceTeleportHttpProtocol", 0)
 	{
+		m_responseBuffer = new char[TELEPORT_HTTP_BUFFER_SIZE];
 	}
 	~TeleportHttpProtocol();
 
