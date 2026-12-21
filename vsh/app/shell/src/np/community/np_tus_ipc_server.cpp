@@ -267,14 +267,21 @@ static int npTusOnCreateRequest(IPMI::Session *session, const void *param, SceSi
 		static_cast<const NpTusCreateRequestParam *>(param);
 	NpCommunityClientContext *client = NULL;
 	int ret = npCommunityLookupClient(reqParam->processId, NP_COMMUNITY_SERVICE_TUS, &client);
-	if (ret >= 0) {
-		ret = npCommunityCreateRequest(client, NP_COMMUNITY_TX_TUS,
-					       reqParam->savedataBindMode, &reqParam->selfNpId,
-					       &reqParam->commId, &reqParam->passphrase,
-					       &reqParam->timeoutConfig);
+	if (ret < 0) {
+		if (client != NULL)
+			npCommunityReleaseClient(client);
+		return ret;
 	}
-	if (client != NULL)
-		npCommunityReleaseClient(client);
+	ret = npCommunityCreateRequest(client, NP_COMMUNITY_TX_TUS,
+				       reqParam->savedataBindMode, &reqParam->selfNpId,
+				       &reqParam->commId, &reqParam->passphrase,
+				       &reqParam->timeoutConfig);
+	if (ret < 0) {
+		if (client != NULL)
+			npCommunityReleaseClient(client);
+		return ret;
+	}
+	npCommunityReleaseClient(client);
 	return ret;
 }
 
@@ -1897,7 +1904,8 @@ static int npTusSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
 {
 	switch (methodId) {
 	case NP_TUS_IPC_PING:
-		return session->respondToSyncMethodRequest(npCommunityNoop(), outList, outCount);
+		return session->respondToSyncMethodRequest(
+			npCommunityNoop(session, inList[0].pData), outList, outCount);
 
 	case NP_TUS_IPC_CLOSE_CLIENT: {
 		const SceUID *pidPtr = static_cast<const SceUID *>(inList[0].pData);

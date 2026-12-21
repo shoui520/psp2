@@ -287,14 +287,21 @@ static int npScoreOnCreateRequest(IPMI::Session *session, const void *param, Sce
 	NpCommunityClientContext *client = NULL;
 	int ret = npCommunityLookupClient(session->getProcessId(), NP_COMMUNITY_SERVICE_SCORE,
 					  &client);
-	if (ret >= 0) {
-		ret = npCommunityCreateRequest(client, NP_COMMUNITY_TX_SCORE,
-					       reqParam->savedataBindMode, &reqParam->selfNpId,
-					       &reqParam->commId, &reqParam->passphrase,
-					       &reqParam->timeoutConfig);
+	if (ret < 0) {
+		if (client != NULL)
+			npCommunityReleaseClient(client);
+		return ret;
 	}
-	if (client != NULL)
-		npCommunityReleaseClient(client);
+	ret = npCommunityCreateRequest(client, NP_COMMUNITY_TX_SCORE,
+				       reqParam->savedataBindMode, &reqParam->selfNpId,
+				       &reqParam->commId, &reqParam->passphrase,
+				       &reqParam->timeoutConfig);
+	if (ret < 0) {
+		if (client != NULL)
+			npCommunityReleaseClient(client);
+		return ret;
+	}
+	npCommunityReleaseClient(client);
 	return ret;
 }
 
@@ -1522,7 +1529,8 @@ static int npScoreSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
 	switch (methodId) {
 	case NP_SCORE_IPC_PING_A:
 	case NP_SCORE_IPC_PING_B:
-		return session->respondToSyncMethodRequest(npCommunityNoop(), outList, outCount);
+		return session->respondToSyncMethodRequest(
+			npCommunityNoop(session, inList[0].pData), outList, outCount);
 
 	case NP_SCORE_IPC_NOTIFY_TITLE: {
 		const SceNpCommunicationId *commId =

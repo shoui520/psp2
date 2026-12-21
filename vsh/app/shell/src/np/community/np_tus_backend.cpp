@@ -960,27 +960,30 @@ static int npTusBuildGetDataXml(char **outXml, const NpTusRequestEnv *env,
 	return ret;
 }
 
-static inline __attribute__((always_inline)) int npTusSendXmlRequest(NpCommunityBackendTx *tx, const NpTusRequestEnv *env,
+static inline __attribute__((always_inline)) int npTusSendXmlRequest(NpCommunityBackendTx **ioTx, const NpTusRequestEnv *env,
 			       char **ioReqXml, BxceDocument **outRespDoc,
 			       SceUInt64 *outRemainingBytes)
 {
-	if (*ioReqXml == NULL)
-		return NP_COMMUNITY_ERR_NO_MEMORY;
+	int ret = NP_COMMUNITY_ERR_NO_MEMORY;
+	if (*ioReqXml != NULL) {
+		sceHttpSetRequestContentLength((*ioTx)->httpReqId,
+					       sceClibStrnlen(*ioReqXml, 0x7FFFFFFFu));
+		npTusAddAnticheatHeaders((*ioTx)->httpReqId, *ioReqXml, env->passphrase);
 
-	SceSize xmlLen = sceClibStrnlen(*ioReqXml, 0x7FFFFFFFu);
-	sceHttpSetRequestContentLength(tx->httpReqId, xmlLen);
-	npTusAddAnticheatHeaders(tx->httpReqId, *ioReqXml, env->passphrase);
-
-	int ret = npCommunityHttpSend(tx, *ioReqXml, xmlLen, NULL);
-	if (ret < 0)
-		return ret;
-
-	npCommunityFree(*ioReqXml);
-	*ioReqXml = NULL;
-
-	ret = npCommunityHttpRecvXml(tx, outRespDoc, NP_COMMUNITY_SIG_NONE, outRemainingBytes);
-	if (ret >= 0)
-		ret = npCommunityXmlCheckResult(*outRespDoc, "npstorage");
+		SceSize sentSize;
+		ret = npCommunityHttpSend(*ioTx, *ioReqXml,
+					  sceClibStrnlen(*ioReqXml, 0x7FFFFFFFu), &sentSize);
+		if (ret >= 0) {
+			if (*ioReqXml != NULL) {
+				npCommunityFree(*ioReqXml);
+				*ioReqXml = NULL;
+			}
+			ret = npCommunityHttpRecvXml(*ioTx, outRespDoc, NP_COMMUNITY_SIG_NONE,
+						     outRemainingBytes);
+			if (ret >= 0)
+				ret = npCommunityXmlCheckResult(*outRespDoc, "npstorage");
+		}
+	}
 	return ret;
 }
 
@@ -1007,7 +1010,7 @@ int npTusBackendSetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 					&reqXml, env, targetNpId, isVirtualUser, slotIds, variables,
 					static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					ret = 0;
@@ -1020,7 +1023,8 @@ int npTusBackendSetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1060,7 +1064,7 @@ int npTusBackendAddAndGetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 					&reqXml, env, targetNpId, isVirtualUser, slotId, inVariable,
 					isLastChangedAuthor, isLastChangedDate);
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1124,7 +1128,8 @@ int npTusBackendAddAndGetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1163,7 +1168,7 @@ int npTusBackendGetMultiUserVariable(SceInt32 txId, const NpTusRequestEnv *env,
 					&reqXml, env, targetNpIds, userQueryMode, slotId,
 					"variable", static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1274,7 +1279,8 @@ int npTusBackendGetMultiUserVariable(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1311,7 +1317,7 @@ int npTusBackendGetFriendsVariable(SceInt32 txId, const NpTusRequestEnv *env, Sc
 								startSerialRank, sortType,
 								includeSelf, "variable", arrayNum);
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1420,7 +1426,8 @@ int npTusBackendGetFriendsVariable(SceInt32 txId, const NpTusRequestEnv *env, Sc
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1459,7 +1466,7 @@ int npTusBackendGetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 					&reqXml, env, targetNpId, isVirtualUser, slotIds,
 					"variable", static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1566,7 +1573,8 @@ int npTusBackendGetMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1609,7 +1617,7 @@ int npTusBackendGetMultiUserDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 					&reqXml, env, targetNpIds, userQueryMode, slotId, "data",
 					static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1728,7 +1736,8 @@ int npTusBackendGetMultiUserDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1768,7 +1777,7 @@ int npTusBackendGetFriendsDataStatus(SceInt32 txId, const NpTusRequestEnv *env, 
 								startSerialRank, sortType,
 								includeSelf, "data", arrayNum);
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -1880,7 +1889,8 @@ int npTusBackendGetFriendsDataStatus(SceInt32 txId, const NpTusRequestEnv *env, 
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -1921,7 +1931,7 @@ int npTusBackendGetMultiSlotDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 					&reqXml, env, targetNpId, isVirtualUser, slotIds, "data",
 					static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -2034,7 +2044,8 @@ int npTusBackendGetMultiSlotDataStatus(SceInt32 txId, const NpTusRequestEnv *env
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -2075,7 +2086,7 @@ int npTusBackendTryAndSetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 					compareValue, isLastChangedAuthor, isLastChangedDate,
 					opeType);
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					BxceNodeId root = ScebXCe_CED6BECF(respDoc);
@@ -2142,7 +2153,8 @@ int npTusBackendTryAndSetVariable(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -2233,13 +2245,14 @@ int npTusBackendSetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 							NP_TUS_BODY_SEPARATOR, 0x7FFFFFFFu);
 						sceClibStrncat(reqXml, NP_TUS_BODY_SEPARATOR,
 							       sepLen);
-						SceSize headerLen = sceClibStrnlen(reqXml,
-										   0x7FFFFFFFu);
 						sceHttpSetRequestContentLength(
 							tx->httpReqId,
-							static_cast<SceUInt64>(headerLen) +
+							static_cast<SceUInt64>(
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu)) +
 								xfer->totalSize);
-						ret = npCommunityHttpSend(tx, reqXml, headerLen,
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu),
 									  NULL);
 						if (ret >= 0) {
 							npCommunityFree(reqXml);
@@ -2288,7 +2301,8 @@ int npTusBackendSetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -2365,7 +2379,7 @@ int npTusBackendGetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 					}
 					SceUInt64 remaining = 0;
 					if (ret >= 0) {
-						ret = npTusSendXmlRequest(tx, env, &reqXml,
+						ret = npTusSendXmlRequest(&tx, env, &reqXml,
 									  &respDoc, &remaining);
 					}
 					if (ret >= 0) {
@@ -2479,7 +2493,8 @@ int npTusBackendGetData(SceInt32 txId, const NpTusRequestEnv *env, const SceNpId
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -2517,7 +2532,7 @@ int npTusBackendDeleteMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *en
 					&reqXml, env, targetNpId, isVirtualUser, slotIds,
 					"variable", static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					ret = 0;
@@ -2530,7 +2545,8 @@ int npTusBackendDeleteMultiSlotVariable(SceInt32 txId, const NpTusRequestEnv *en
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
@@ -2564,7 +2580,7 @@ int npTusBackendDeleteMultiSlotData(SceInt32 txId, const NpTusRequestEnv *env,
 					&reqXml, env, targetNpId, isVirtualUser, slotIds, "data",
 					static_cast<SceUInt32>(arrayNum));
 				if (ret >= 0)
-					ret = npTusSendXmlRequest(tx, env, &reqXml, &respDoc, NULL);
+					ret = npTusSendXmlRequest(&tx, env, &reqXml, &respDoc, NULL);
 				if (ret >= 0) {
 					npCommunityCloseTxHttp(tx);
 					ret = 0;
@@ -2577,7 +2593,8 @@ int npTusBackendDeleteMultiSlotData(SceInt32 txId, const NpTusRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
 	if (reqXml != NULL)
 		npCommunityFree(reqXml);
