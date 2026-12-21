@@ -226,6 +226,52 @@ struct PushRefList {
 		return next;
 	}
 
+	static __attribute__((noinline)) void PushBackPtr(PushListNode **outNode, PushRefList *list, void *const *valPtr) {
+		if (list->sentinel == 0) {
+			PushListNode *head = 0;
+			if (list->allocator != 0) {
+				void *raw = SceNpCommonPs4_AA980113(list->allocator, sizeof(PushListNode));
+				if (raw != 0) {
+					PushListNode *n = new (raw) PushListNode;
+					if (n != 0) {
+						n->value = 0;
+						head = n;
+					}
+				}
+			}
+			list->sentinel = head;
+			if (head == 0) {
+				*outNode = 0;
+				return;
+			}
+			head->prev = head;
+			head->next = head;
+		}
+		void *val = *valPtr;
+		PushListNode *node = 0;
+		if (list->allocator != 0) {
+			void *raw = SceNpCommonPs4_AA980113(list->allocator, sizeof(PushListNode));
+			if (raw != 0) {
+				PushListNode *n = new (raw) PushListNode;
+				if (n != 0) {
+					n->value = val;
+					node = n;
+				}
+			}
+		}
+		if (node == 0) {
+			*outNode = 0;
+			return;
+		}
+		PushListNode *head = list->sentinel;
+		node->prev = head->prev;
+		node->next = head;
+		head->prev->next = node;
+		head->prev = node;
+		list->count++;
+		*outNode = node;
+	}
+
 	static __attribute__((noinline)) void PushBackRef(PushListNode **outNode, PushRefList *list, void *const *valPtr) {
 		if (list->sentinel == 0) {
 			PushListNode *head = 0;

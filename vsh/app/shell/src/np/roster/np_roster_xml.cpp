@@ -101,7 +101,7 @@ static __attribute__((noinline)) int formatJidToBuf(const SceNpId *npId, char *o
 	return ret;
 }
 
-static void initBufPool(RosterBufPool *pool)
+static __attribute__((noinline)) void initBufPool(RosterBufPool *pool)
 {
 	pool->allocFn = NULL;
 	pool->freeFn = NULL;
@@ -1572,11 +1572,17 @@ void npRosterXmlTerm(void)
 	s_xmlInitialized = 0;
 }
 
+static __attribute__((noinline)) void freeXmlPtr(char *xmlText)
+{
+	if (xmlText != NULL)
+		ScebXCe_EC560647(xmlText);
+}
+
 int npRosterXmlFreeSerialized(char *xmlText)
 {
 	if (xmlText == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
-	ScebXCe_EC560647(xmlText);
+	freeXmlPtr(xmlText);
 	return 0;
 }
 

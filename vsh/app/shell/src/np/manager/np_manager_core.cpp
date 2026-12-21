@@ -1101,7 +1101,7 @@ static int npMgrRequestPoolTerm(void)
 }
 
 /* 0x81327B24 */
-static inline __attribute__((always_inline)) NpManagerRequestNode *npMgrRequestFind(int reqId)
+static __attribute__((noinline)) NpManagerRequestNode *npMgrRequestFind(int reqId)
 {
 	sceKernelLockLwMutex(s_reqMutex, 1, NULL);
 	NpManagerRequestNode *cur = s_reqListHead;

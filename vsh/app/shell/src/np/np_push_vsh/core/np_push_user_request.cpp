@@ -261,7 +261,7 @@ void UserRequestListTerm(UserRequestList *list)
 	}
 }
 
-static void UserRequestListUnregister(UserRequestList *list, UserRequestNode **reqRef)
+static __attribute__((noinline)) void UserRequestListUnregister(UserRequestList *list, UserRequestNode **reqRef)
 {
 	void *mtx = list->mutex;
 	SceNpCommonPs4_A2A8493B(mtx);
@@ -271,8 +271,8 @@ static void UserRequestListUnregister(UserRequestList *list, UserRequestNode **r
 		if (cur->req == *reqRef) {
 			UnlinkFromStateList(list, *reqRef);
 			(*reqRef)->ownerList = NULL;
-			void *erasedIter = NULL;
-			ListEraseRegNode(&erasedIter, &list->regHead, &cur);
+			PushListNode *curNode = reinterpret_cast<PushListNode *>(cur);
+			reinterpret_cast<PushRefList *>(&list->regHead)->EraseTyped<7, true>(&curNode);
 			break;
 		}
 		cur = cur->next;

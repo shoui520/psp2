@@ -9,11 +9,28 @@
 
 extern "C" {
 extern NpOAuthAllocatorVtbl *SceNpCommonPs4_53484B79(void);
+extern int SceNpCommonPs4_32155BF8(const char *str, char **endptr, int base);
 extern int SceNpCommon_0624AE44(char *outBuf);
 extern int sceNpCommonGetNpEnviroment(char *outEnv);
 extern int sceHttpsEnableOptionPrivate(int tmplId, int opt);
 extern int sceHttpsDisableOptionPrivate(int tmplId, int opt);
 }
+
+class NpOAuthScopedLock {
+public:
+	__attribute__((noinline)) explicit NpOAuthScopedLock(const NpOAuthRequest *req)
+	{
+		m_mutex = req->mutex;
+		sceKernelLockLwMutex(m_mutex, 1, NULL);
+	}
+	__attribute__((noinline)) virtual ~NpOAuthScopedLock()
+	{
+		sceKernelUnlockLwMutex(m_mutex, 1);
+	}
+
+private:
+	SceKernelLwMutexWork *m_mutex;
+};
 
 extern int npOAuthConsoleTokenInit(void *alloc);
 extern int npOAuthConsoleTokenTerm(void);
@@ -999,6 +1016,163 @@ static __attribute__((noinline)) int npOAuthParseNpssoResponse(NpOAuthRequest *r
 	return ret;
 }
 
+/* 0x813AA28E */
+static __attribute__((noinline)) int npOAuthParseRedirectLocation(
+	int unusedArg, const void *uri, SceSize uriLen,
+	int *outHasErrorCode, int *outErrorCode,
+	int *outHasError, char *outError, SceSize outErrorLen,
+	char *outErrorDesc, SceSize outErrorDescLen,
+	int *outHasState, char *outState, SceSize outStateLen)
+{
+	(void)unusedArg;
+	SceSize require = 0;
+	SceSize parsedSize = 0;
+	SceHttpUriElement elem;
+	char valBuf[256];
+
+	NpOAuthAllocatorVtbl *alloc = npOAuthGetContext()->alloc;
+	if (outHasErrorCode == NULL || outErrorCode == NULL || outHasError == NULL ||
+	    outError == NULL || outHasState == NULL || outState == NULL) {
+		return NP_OAUTH_ERROR_INVALID_ARGUMENT;
+	}
+	if (uriLen == 0 || uriLen > 0x2000U) {
+		return NP_OAUTH_ERROR_INVALID_STATE;
+	}
+
+	*outHasErrorCode = 0;
+	*outErrorCode = 0;
+	*outHasError = 0;
+	*outHasState = 0;
+
+	char *uriCopy = static_cast<char *>(alloc->alloc(uriLen + 1U, alloc->userCtx));
+	if (uriCopy == NULL) {
+		return NP_OAUTH_ERROR_OUT_OF_MEMORY;
+	}
+	sceClibMemset(uriCopy, 0, uriLen + 1U);
+	sceClibMemcpy_safe(uriCopy, uri, uriLen);
+
+	void *parsePool = NULL;
+	int ret = sceHttpUriParse(NULL, uriCopy, NULL, &require, 0);
+	if (ret >= 0) {
+		parsePool = alloc->alloc(require, alloc->userCtx);
+		if (parsePool == NULL) {
+			ret = NP_OAUTH_ERROR_OUT_OF_MEMORY;
+		} else {
+			ret = sceHttpUriParse(&elem, uriCopy, parsePool, &parsedSize, require);
+			if (ret >= 0 && elem.query != NULL) {
+				SceSize queryLen = sceClibStrnlen(elem.query, uriLen);
+				for (SceSize i = 0; i < queryLen && elem.query[i] != '\0'; ++i) {
+					char ch = elem.query[i];
+					if (ch == '?' || ch == '&') {
+						continue;
+					}
+					if (sceClibStrncmp(&elem.query[i], "code=", 5U) == 0) {
+						i += 5U;
+						int n = 0;
+						while (elem.query[i] != '&' && elem.query[i] != '\0') {
+							valBuf[n++] = elem.query[i++];
+							if (n >= 256) {
+								ret = NP_OAUTH_ERROR_BUFFER_TOO_SMALL;
+								break;
+							}
+						}
+						if (ret < 0) {
+							break;
+						}
+						valBuf[n] = '\0';
+					}
+					if (sceClibStrncmp(&elem.query[i], "error=", 6U) == 0) {
+						i += 6U;
+						int n = 0;
+						while (elem.query[i] != '&' && elem.query[i] != '\0') {
+							valBuf[n++] = elem.query[i++];
+							if (n >= 256) {
+								ret = NP_OAUTH_ERROR_BUFFER_TOO_SMALL;
+								break;
+							}
+						}
+						if (ret < 0) {
+							break;
+						}
+						valBuf[n] = '\0';
+						*outHasError = 1;
+						sceClibStrncpy(outError, valBuf, outErrorLen);
+					}
+					if (sceClibStrncmp(&elem.query[i], "error_code=", 11U) == 0) {
+						i += 11U;
+						int n = 0;
+						while (elem.query[i] != '&' && elem.query[i] != '\0') {
+							valBuf[n++] = elem.query[i++];
+							if (n >= 256) {
+								ret = NP_OAUTH_ERROR_BUFFER_TOO_SMALL;
+								break;
+							}
+						}
+						if (ret < 0) {
+							break;
+						}
+						valBuf[n] = '\0';
+						*outHasErrorCode = 1;
+						*outErrorCode = SceNpCommonPs4_32155BF8(valBuf, NULL, 10);
+					}
+					if (sceClibStrncmp(&elem.query[i], "error_description=", 18U) == 0) {
+						i += 18U;
+						int n = 0;
+						while (elem.query[i] != '&' && elem.query[i] != '\0') {
+							valBuf[n++] = elem.query[i++];
+							if (n >= 256) {
+								ret = NP_OAUTH_ERROR_BUFFER_TOO_SMALL;
+								break;
+							}
+						}
+						if (ret < 0) {
+							break;
+						}
+						valBuf[n] = '\0';
+						sceClibStrncpy(outErrorDesc, valBuf, outErrorDescLen);
+					}
+					if (sceClibStrncmp(&elem.query[i], "state=", 6U) == 0) {
+						i += 6U;
+						int n = 0;
+						while (elem.query[i] != '&' && elem.query[i] != '\0') {
+							valBuf[n++] = elem.query[i++];
+							if (n >= 256) {
+								ret = NP_OAUTH_ERROR_BUFFER_TOO_SMALL;
+								break;
+							}
+						}
+						if (ret < 0) {
+							break;
+						}
+						valBuf[n] = '\0';
+						*outHasState = 1;
+						sceClibStrncpy(outState, valBuf, outStateLen - 1U);
+					}
+				}
+			}
+		}
+		if (parsePool != NULL) {
+			alloc->free(parsePool, alloc->userCtx);
+		}
+	}
+	alloc->free(uriCopy, alloc->userCtx);
+	return ret;
+}
+
+/* 0x813AA916 */
+static __attribute__((noinline)) int npOAuthParseAccessTokenWrapper(
+	NpOAuthRequest *req, int statusCode, int chunked, SceUInt64 contentLen,
+	NpOAuthAccessTokenResponse *outResp)
+{
+	NpOAuthAccessTokenResponse localResp;
+	sceClibMemset(&localResp, 0, sizeof(localResp));
+	int ret = npOAuthParseAccessTokenResponse(req, statusCode, chunked, contentLen, &localResp);
+	if (ret >= 0) {
+		*outResp = localResp;
+	}
+	return ret;
+}
+
 static __attribute__((noinline)) int npOAuthParseAuthorizeResponse(NpOAuthRequest *req, int statusCode, int chunked,
 					 SceUInt64 contentLen, NpOAuthAuthorizeResponse *outResp)
 {
@@ -1019,6 +1193,15 @@ static __attribute__((noinline)) int npOAuthParseAuthorizeResponse(NpOAuthReques
 	}
 	ret = sceHttpParseResponseHeader(headers, headerSize, "Location", &location, &locationLen);
 	if (ret >= 0) {
+		int hasState = 0;
+		char stateBuf[128];
+		sceClibMemset(stateBuf, 0, sizeof(stateBuf));
+		npOAuthParseRedirectLocation(
+			0, location, locationLen,
+			&outResp->err.hasErrorCode, &outResp->err.errorCode,
+			&outResp->err.hasError, outResp->err.padding, sizeof(outResp->err.padding),
+			outResp->err.errorDesc, sizeof(outResp->err.errorDesc),
+			&hasState, stateBuf, sizeof(stateBuf));
 		if (sceHttpParseResponseHeader(headers, headerSize, "X-NP-GRANT-CODE",
 					       &grantCode, &grantCodeLen) >= 0) {
 			if (grantCodeLen > 0x80) {
@@ -1283,11 +1466,14 @@ static __attribute__((always_inline)) int npOAuthGetAuthCodeCommon(int reqHandle
 	if (ret < 0) {
 		return ret;
 	}
-	if (npOAuthReqIsRunning(req) != 0) {
-		npOAuthReqRelease(req);
-		return NP_OAUTH_ERROR_INVALID_STATE;
+	{
+		NpOAuthScopedLock reqLock(req);
+		if (npOAuthReqIsRunning(req) != 0) {
+			npOAuthReqRelease(req);
+			return NP_OAUTH_ERROR_INVALID_STATE;
+		}
+		npOAuthReqSetRunning(req);
 	}
-	npOAuthReqSetRunning(req);
 
 	ret = npOAuthEnsureTicket(req);
 	if (ret >= 0) {
@@ -1367,11 +1553,14 @@ int npOAuthGetAccessToken(int reqHandle, void *outToken)
 	if (ret < 0) {
 		return ret;
 	}
-	if (npOAuthReqIsRunning(req) != 0) {
-		npOAuthReqRelease(req);
-		return NP_OAUTH_ERROR_INVALID_STATE;
+	{
+		NpOAuthScopedLock reqLock(req);
+		if (npOAuthReqIsRunning(req) != 0) {
+			npOAuthReqRelease(req);
+			return NP_OAUTH_ERROR_INVALID_STATE;
+		}
+		npOAuthReqSetRunning(req);
 	}
-	npOAuthReqSetRunning(req);
 
 	ret = npOAuthEnsureTicket(req);
 	if (ret >= 0) {
@@ -1471,7 +1660,7 @@ int npOAuthGetAccessToken(int reqHandle, void *outToken)
 									if (ret >= 0) {
 										NpOAuthAccessTokenResponse tokenResp;
 										sceClibMemset(&tokenResp, 0, sizeof(tokenResp));
-										ret = npOAuthParseAccessTokenResponse(
+										ret = npOAuthParseAccessTokenWrapper(
 											innerHeld, statusCode, chunked,
 											contentLen, &tokenResp);
 									}

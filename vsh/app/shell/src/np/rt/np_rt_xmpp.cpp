@@ -1274,7 +1274,7 @@ static int tcpConnect(NpRtXmppClient *client, const char *host, SceUInt16 port)
 }
 
 /* 0x81316B30 */
-static inline __attribute__((always_inline)) int tcpAbort(NpRtXmppClient *client, int abortMask)
+static __attribute__((noinline)) int tcpAbort(NpRtXmppClient *client, int abortMask)
 {
 	if (client->netBase.resolverId < 0 && client->netBase.socketId < 0)
 		return NP_RT_CORE_ERR_NET_NOT_OPEN;

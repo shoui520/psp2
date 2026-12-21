@@ -16,8 +16,8 @@ namespace Ipc2 {
 
 class ServerRegistry {
 public:
-	ServerRegistry() : m_head(NULL), m_tail(NULL) {}
-	~ServerRegistry() {}
+	__attribute__((noinline)) ServerRegistry() : m_head(NULL), m_tail(NULL) {}
+	__attribute__((noinline)) ~ServerRegistry() {}
 
 	__attribute__((noinline)) void Register(IpmiServer *server)
 	{

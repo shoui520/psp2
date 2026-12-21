@@ -1229,7 +1229,8 @@ inline __attribute__((always_inline)) int Ctl::RegisterHandler(void *handler)
 {
 	SceNpCommonPs4_A2A8493B(m_mutex);
 	PushRefList *list = reinterpret_cast<PushRefList *>(&m_handlers);
-	PushListNode *node = list->PushBack(handler);
+	PushListNode *node = NULL;
+	PushRefList::PushBackPtr(&node, list, &handler);
 	SceNpCommonPs4_6BA5A164(m_mutex);
 	return (node != NULL) ? 0 : NP_PUSH_ERROR_OUT_OF_MEMORY;
 }

@@ -895,9 +895,9 @@ static int httpClientFetchStatus(NpPollingHttpClient *client, NpPollingStatusCon
 /* --------------------------------------------------------------------------
  * UDP TLV Codec & Packet Framing (0x8130DD7E..0x8130E327, 0x8130EB94..0x8130EEAB)
  * -------------------------------------------------------------------------- */
-/* 0x8130EB94 */
-static inline int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
-			  SceUInt16 typeId, SceUInt16 valueLen)
+static inline __attribute__((always_inline)) int tlvWriteHeaderInline(
+	const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
+	SceUInt16 typeId, SceUInt16 valueLen)
 {
 	if (dstCap < static_cast<SceUInt32>(valueLen) + 4u)
 		return NP_POLLING_ERR_BUF_TOO_SMALL;
@@ -911,11 +911,18 @@ static inline int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, S
 	return 4;
 }
 
+/* 0x8130EB94 */
+static __attribute__((noinline)) int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
+			  SceUInt16 typeId, SceUInt16 valueLen)
+{
+	return tlvWriteHeaderInline(specs, dst, dstCap, typeId, valueLen);
+}
+
 /* 0x8130EC1A */
 static int tlvWriteValue(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
 			 SceUInt16 typeId, SceUInt16 valueLen, const void *valueBuf)
 {
-	int hdrLen = tlvWriteHeader(specs, dst, dstCap, typeId, valueLen);
+	int hdrLen = tlvWriteHeaderInline(specs, dst, dstCap, typeId, valueLen);
 	if (hdrLen < 0)
 		return hdrLen;
 	sceClibMemcpy_safe(dst + hdrLen, valueBuf, valueLen);
