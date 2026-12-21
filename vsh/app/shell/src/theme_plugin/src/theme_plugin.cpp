@@ -109,9 +109,7 @@ public:
 
 	int GetSourcePageIndex(int chipIndex) const
 	{
-		if (chipIndex >= 0 && chipIndex < THEME_MAX_CHIPS)
-			return m_chipToPageIndex[chipIndex];
-		return 0;
+		return m_chipToPageIndex[chipIndex];
 	}
 
 	intrusive_ptr<cache::CacheImageInterface> GetChipImage(int chipIndex) const
@@ -568,16 +566,14 @@ void themePluginInit(Plugin *plugin)
 void themePluginStart(Plugin *plugin)
 {
 	(void)plugin;
-	if (s_pickerManager != NULL)
-		openThemePickerManager();
+	openThemePickerManager();
 }
 
 /* 0x8126E570 */
 void themePluginStop(Plugin *plugin)
 {
 	(void)plugin;
-	if (s_pickerManager != NULL)
-		s_pickerManager->CloseOnStop();
+	s_pickerManager->CloseOnStop();
 }
 
 /* 0x8126E578 */

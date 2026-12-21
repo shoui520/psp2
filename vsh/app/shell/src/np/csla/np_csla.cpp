@@ -303,7 +303,7 @@ __attribute__((noinline)) CslaRequest::CslaRequest(const int *optArg, CslaClient
 	m_busy = 0;
 	m_next = NULL;
 	m_httpReq = NULL;
-	m_optVal = (optArg != NULL) ? *optArg : 0;
+	m_optVal = *optArg;
 }
 
 static unsigned char s_cslaInitialized = 0;	/* 0x81549214 */
@@ -1069,31 +1069,46 @@ static __attribute__((noinline)) int cslaCoreInit(const NpCslaAllocator *alloc)
 	return ret;
 }
 
-static __attribute__((noinline)) int cslaCoreCreate(int *outHandle)
+static __attribute__((noinline)) int cslaCoreCreate(int *optArg)
 {
 	CslaClient *client = CslaClient::GetInstance();
-	void *alloc = cslaGetAlloc();
-	void *raw = SceNpCommonPs4_0C922423(sizeof(CslaRequest), alloc);
-	CslaRequest *req = (raw != NULL) ? new (raw) CslaRequest(outHandle, client) : NULL;
+	client->Lock();
+	CslaRequest *req = NULL;
+	if (optArg != NULL && *optArg != 0) {
+		void *raw = SceNpCommonPs4_0C922423(sizeof(CslaRequest),
+						    reinterpret_cast<void *>(static_cast<uintptr_t>(*optArg)));
+		if (raw != NULL)
+			req = new (raw) CslaRequest(optArg, client);
+	} else {
+		void *alloc = cslaGetAlloc();
+		void *raw = SceNpCommonPs4_0C922423(sizeof(CslaRequest), alloc);
+		if (raw != NULL)
+			req = new (raw) CslaRequest(optArg, client);
+	}
 	int res = NP_CSLA_ERR_OUT_OF_MEMORY;
 	if (req != NULL) {
 		client->AddRequest(req);
 		res = req->GetHandle();
 	}
+	client->Unlock();
 	return res;
 }
 
 static __attribute__((noinline)) int cslaCoreDestroy(int handle)
 {
+	int ret = 0;
 	CslaClient *client = CslaClient::GetInstance();
+	client->Lock();
 	CslaRequest *req = client->FindRequest(handle);
-	if (req == NULL) {
-		return NP_CSLA_ERR_INVALID_HANDLE;
+	if (req != NULL) {
+		client->RemoveRequest(req);
+		req->Abort();
+		delete req;
+	} else {
+		ret = NP_CSLA_ERR_INVALID_HANDLE;
 	}
-	client->RemoveRequest(req);
-	req->Abort();
-	delete req;
-	return 0;
+	client->Unlock();
+	return ret;
 }
 
 static __attribute__((noinline)) int cslaCoreAbort(int handle)
