@@ -34,15 +34,15 @@ enum CtlCmdType {
 };
 
 struct CtlCmd {
-	virtual ~CtlCmd() {}
+	virtual ~CtlCmd();
 	int eventId;
 	int code;
 	int retrySec;
 	int status;
 	int type;
 
-	CtlCmd() : type(-1) {}
-	explicit CtlCmd(int cmdType) : type(cmdType) {}
+	CtlCmd();
+	explicit CtlCmd(int cmdType);
 };
 
 class CtlCmdQueueImpl;
@@ -167,10 +167,20 @@ public:
 	__attribute__((noinline)) int PostCmd(const CtlCmd *cmd, const SceUInt32 *allowedMask);
 	void PostReconnect(void);
 	inline __attribute__((always_inline)) void SetImpsOnline(bool online);
+	inline __attribute__((always_inline)) bool IsImpsOnline(void) {
+		SceNpCommonPs4_A2A8493B(m_mutex);
+		bool online = m_impsOnline;
+		SceNpCommonPs4_6BA5A164(m_mutex);
+		return online;
+	}
 
 private:
 	int EnsureContext(void);
-	inline __attribute__((always_inline)) void DestroyContext(int result, int *outRetrySec);
+	__attribute__((noinline)) void DestroyContext(int result, int *outRetrySec);
+	__attribute__((noinline)) void NotifySessionPacket1(int sessionId, void **pktRef);
+	__attribute__((noinline)) void NotifySessionPacket2(int sessionId, void **pktRef);
+	__attribute__((noinline)) void NotifySessionPacket3(int sessionId, void **pktRef);
+	__attribute__((noinline)) void NotifyContextEvent(int sessionId, int userLo, int userHi, int statusCode, void **pktRef);
 	__attribute__((noinline)) void CompleteUserRequestCmd(const CtlCmd *cmd, int errCode);
 	void Finalize(void);
 	int SetReconnectTimer(bool retryMode, int retrySec);
@@ -378,7 +388,7 @@ void Ctl::Stop(void)
 	}
 }
 
-inline __attribute__((always_inline)) void Ctl::DestroyContext(int result, int *outRetrySec)
+void Ctl::DestroyContext(int result, int *outRetrySec)
 {
 	if (result == 0) {
 		SceNpCommonPs4_F50BD96A(sceClibPrintf(
@@ -391,10 +401,7 @@ inline __attribute__((always_inline)) void Ctl::DestroyContext(int result, int *
 	if (m_context != NULL) {
 		if (outRetrySec != NULL)
 			*outRetrySec = static_cast<int>(m_context->GetSessionError());
-		{
-			SceUInt32 err = static_cast<SceUInt32>(result);
-			m_context->DisconnectSession(&err);
-		}
+		m_context->NotifyError(result);
 		ContextDestroy(m_context);
 		m_context = NULL;
 	} else if (outRetrySec != NULL) {
@@ -484,7 +491,7 @@ void Ctl::OnSessionEvent(int eventId, int param)
 	CtlCmdQueuePush(m_queue, &cmd, 0);
 }
 
-void Ctl::OnSessionPacket1(int sessionId, void **pktRef)
+void Ctl::NotifySessionPacket1(int sessionId, void **pktRef)
 {
 	if (m_handlers.head != NULL) {
 		for (ListNode *n = m_handlers.head->next; n != m_handlers.head; n = n->next) {
@@ -499,7 +506,7 @@ void Ctl::OnSessionPacket1(int sessionId, void **pktRef)
 	}
 }
 
-void Ctl::OnSessionPacket2(int sessionId, void **pktRef)
+void Ctl::NotifySessionPacket2(int sessionId, void **pktRef)
 {
 	if (m_handlers.head != NULL) {
 		for (ListNode *n = m_handlers.head->next; n != m_handlers.head; n = n->next) {
@@ -514,7 +521,7 @@ void Ctl::OnSessionPacket2(int sessionId, void **pktRef)
 	}
 }
 
-void Ctl::OnSessionPacket3(int sessionId, void **pktRef)
+void Ctl::NotifySessionPacket3(int sessionId, void **pktRef)
 {
 	if (m_handlers.head != NULL) {
 		for (ListNode *n = m_handlers.head->next; n != m_handlers.head; n = n->next) {
@@ -527,6 +534,36 @@ void Ctl::OnSessionPacket3(int sessionId, void **pktRef)
 				SceNpCommonPs4_93C97239(ref);
 		}
 	}
+}
+
+void Ctl::NotifyContextEvent(int sessionId, int userLo, int userHi, int statusCode, void **pktRef)
+{
+	if (m_handlers.head != NULL) {
+		for (ListNode *n = m_handlers.head->next; n != m_handlers.head; n = n->next) {
+			ContextHandlerBase *h = (ContextHandlerBase *)n->value;
+			void *ref = *pktRef;
+			if (ref != NULL)
+				SceNpCommonPs4_64BAC888(ref);
+			h->OnContextEvent(sessionId, userLo, userHi, &ref, statusCode, 0);
+			if (ref != NULL)
+				SceNpCommonPs4_93C97239(ref);
+		}
+	}
+}
+
+void Ctl::OnSessionPacket1(int sessionId, void **pktRef)
+{
+	NotifySessionPacket1(sessionId, pktRef);
+}
+
+void Ctl::OnSessionPacket2(int sessionId, void **pktRef)
+{
+	NotifySessionPacket2(sessionId, pktRef);
+}
+
+void Ctl::OnSessionPacket3(int sessionId, void **pktRef)
+{
+	NotifySessionPacket3(sessionId, pktRef);
 }
 
 void Ctl::OnContextEvent(int sessionId, int eventType, int statusCode, void **pktRef, int userLo, int userHi)
@@ -549,17 +586,7 @@ void Ctl::OnContextEvent(int sessionId, int eventType, int statusCode, void **pk
 		cmd.status = status;
 		CtlCmdQueuePush(m_queue, &cmd, 0);
 	} else if (eventType == 2) {
-		if (m_handlers.head != NULL) {
-			for (ListNode *n = m_handlers.head->next; n != m_handlers.head; n = n->next) {
-				ContextHandlerBase *h = (ContextHandlerBase *)n->value;
-				void *ref = *pktRef;
-				if (ref != NULL)
-					SceNpCommonPs4_64BAC888(ref);
-				h->OnContextEvent(sessionId, userLo, userHi, &ref, statusCode, 0);
-				if (ref != NULL)
-					SceNpCommonPs4_93C97239(ref);
-			}
-		}
+		NotifyContextEvent(sessionId, userLo, userHi, statusCode, pktRef);
 	}
 }
 
@@ -1214,7 +1241,7 @@ int CtlRegisterHandler(Ctl *ctl, void *handler)
 
 bool CtlIsRunning(Ctl *ctl)
 {
-	return ctl->IsStarted();
+	return ctl->IsImpsOnline();
 }
 
 } /* namespace Push */

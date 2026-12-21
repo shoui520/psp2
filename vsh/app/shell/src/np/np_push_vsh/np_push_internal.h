@@ -358,7 +358,7 @@ public:
 	void SetState(int newState, int errcode);
 	int SendCmd(const SessionCmd *cmd, const SceUInt32 *allowedMask);
 	int RunCmd(void);
-	int DisconnectCmd(void);
+	__attribute__((noinline)) int DisconnectCmd(void);
 	int SendLogin(void *user, bool isGuest, bool isListen, int callback, SceUInt32 *outReqId);
 	int SendLogout(void *user, int callback, SceUInt32 *outReqId);
 	int SendChangeStatus(void *user, int sleepMode, int loginTime, int callback, SceUInt32 *outReqId);
@@ -371,13 +371,13 @@ public:
 	void ErrorRequestAll(int errcode);
 	static __attribute__((noinline)) void FindRequestById(void **outRef, Session *self, SceUInt32 reqId);
 	void HandleCmdCancel(const SessionCmd *cmd);
-	void FindRequestByTranId(void **outRef, const void *tranId);
+	__attribute__((noinline)) void FindRequestByTranId(void **outRef, const void *tranId);
 	void HandleResponsePacket(void **pktRef);
 	void HandleAckPacket(void **pktRef);
-	void HandleErrorPacket(void **pktRef);
-	void NotifyNotification(void **pktRef);
-	void NotifyEvent(void **pktRef);
-	void NotifyError(void **pktRef);
+	__attribute__((noinline)) void HandleErrorPacket(void **pktRef);
+	__attribute__((noinline)) void NotifyNotification(void **pktRef);
+	__attribute__((noinline)) void NotifyEvent(void **pktRef);
+	__attribute__((noinline)) void NotifyError(void **pktRef);
 	int SendRequestPacket(SceUInt32 reqId);
 	int DispatchReceivedPacket(void);
 	int OpenConnection(void);
@@ -425,22 +425,14 @@ public:
 
 	int Init(void);
 	SceUInt32 GetSessionId(void);
-	void NotifyError(int err);
+	__attribute__((noinline)) void NotifyError(int err);
 	int ConnectSession(void *connectArg);
-	inline __attribute__((always_inline)) SceUInt32 GetSessionError(void) {
-		SceNpCommonPs4_A2A8493B(m_mutex);
-		SceUInt32 err = 0;
-		if (m_session != NULL) {
-			err = m_session->m_lastError;
-		}
-		SceNpCommonPs4_6BA5A164(m_mutex);
-		return err;
-	}
+	__attribute__((noinline)) SceUInt32 GetSessionError(void);
 	void DisconnectSession(SceUInt32 *outError);
 	int AddUserContext(const void *npIdStr, int retryInterval);
 	UserContext *FindUserContext(const void *npIdStr, SceUInt32 *outIndex);
 	int SyncAccounts(int retryInterval);
-	void RemoveUserContext(int index);
+	__attribute__((noinline)) void RemoveUserContext(int index);
 	int UpdateInitialSessionStatus(int retryInterval);
 	int Update(int tickInterval, int retryInterval);
 	int DispatchEvent(int event);
@@ -531,7 +523,7 @@ public:
 	virtual ~UserContext();
 
 	void SetUserRequestResult(int errCode);
-	int UpdateAccount(const UserAccountInfo *info, bool isNew);
+	__attribute__((noinline)) int UpdateAccount(const UserAccountInfo *info, bool isNew);
 	int HandleSessionLost(void);
 	void SetState(int newState);
 	void SetInitialStatus(int status);

@@ -118,7 +118,7 @@ struct PacketUserOpt {
 
 class Packet {
 public:
-	Packet();
+	__attribute__((noinline)) Packet();
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 	virtual ~Packet();
@@ -128,12 +128,12 @@ public:
 	int m_method;   /* +0x0C */
 	int m_seqId;    /* +0x10 */
 
-	int Parse(const void *buf, SceSize size);
+	__attribute__((noinline)) int Parse(const void *buf, SceSize size);
 	int BuildBufSize(void);
 	int Build(void *buf, SceSize size, int *outLen);
 	int InitRequest(int method);
 	int SetOnlineId(const char *onlineId);
-	int SetTranId(const char *tranId);
+	__attribute__((noinline)) int SetTranId(const char *tranId);
 	int GetTranId(char *outTranId);
 	int SetAuthAccessToken(const void *token);
 	bool HasReturnCode(void);
@@ -149,13 +149,13 @@ public:
 	bool MatchDataTypePrefix(const char *prefix);
 	bool HasFrom(void);
 	int GetFrom(PacketUser *outUser);
-	int GetFromWithOpt(PacketUserOpt *outUser);
+	__attribute__((noinline)) int GetFromWithOpt(PacketUserOpt *outUser);
 	int GetTo(PacketUser *outUser);
 	bool HasToNpComId(void);
 	int GetToNpComId(unsigned char *outComId);
 	bool HasStatus(void);
 	int GetStatus(int *outStatus);
-	void *GetBodyData(void);
+	__attribute__((noinline)) void *GetBodyData(void);
 	int GetExtendedDataCount(void);
 	void *GetExtendedDataValue(int index, void *outElem);
 	bool IsResponseWithReturnCode(void);
@@ -313,7 +313,7 @@ int Packet::SetTranId(const char *tranId)
 	return (ret >= 0) ? 0 : ret;
 }
 
-int CopyTranId(char *dst, const char *src)
+__attribute__((noinline)) int CopyTranId(char *dst, const char *src)
 {
 	if (sceClibStrnlen(src, (SceSize)-1) >= 32)
 		return (int)0x8055A21Bu;

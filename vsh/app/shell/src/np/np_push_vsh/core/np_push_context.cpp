@@ -96,6 +96,17 @@ SceUInt32 Context::GetSessionId(void)
 	return id;
 }
 
+SceUInt32 Context::GetSessionError(void)
+{
+	SceNpCommonPs4_A2A8493B(m_mutex);
+	SceUInt32 err = 0;
+	if (m_session != NULL) {
+		err = m_session->m_lastError;
+	}
+	SceNpCommonPs4_6BA5A164(m_mutex);
+	return err;
+}
+
 void Context::NotifyError(int err)
 {
 	SceNpCommonPs4_A2A8493B(m_mutex);
@@ -270,8 +281,7 @@ int Context::SyncAccounts(int retryInterval)
 			UserContext *uctx = FindUserContext(key, &idx);
 			SceNpCommonPs4_1543D7EE(keyBuf);
 			if (uctx != NULL) {
-				uctx->SetState(0);
-				ret = 0;
+				ret = uctx->UpdateAccount(&accounts[i], true);
 				if (ret < 0) {
 					SceNpCommonPs4_6BA5A164(m_mutex);
 					return ret;
@@ -287,8 +297,7 @@ int Context::SyncAccounts(int retryInterval)
 					return ret;
 				}
 				seen[ret] = 1;
-				m_userContexts[ret]->SetState(2);
-				ret = 0;
+				ret = m_userContexts[ret]->UpdateAccount(&accounts[i], true);
 				if (ret < 0) {
 					SceNpCommonPs4_6BA5A164(m_mutex);
 					return ret;
