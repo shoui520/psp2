@@ -18,7 +18,13 @@ public:
 	virtual void Invoke(int32_t result) = 0;
 };
 
-class FuncCallback : public Callback {
+class OpCallback {
+public:
+	virtual ~OpCallback() {}
+	virtual void Invoke(int32_t result) = 0;
+};
+
+class FuncCallback : public OpCallback {
 public:
 	FuncCallback(NpAccountCallback cb, void *userdata)
 		: m_callback(cb), m_userdata(userdata)

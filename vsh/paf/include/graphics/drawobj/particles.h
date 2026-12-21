@@ -955,7 +955,6 @@ public:
 	uint32_t m_cmd_count;
 	uint32_t m_cmd_capacity;
 	vector<ParticleCommand> m_cmd_storage;
-	uint32_t m_free_padding;
 	ParticleAlignedArray<uint32_t> m_free_indices;
 	int32_t m_last_allocated;
 	uint32_t m_active_count;

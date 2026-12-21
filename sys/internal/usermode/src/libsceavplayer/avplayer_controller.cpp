@@ -325,11 +325,11 @@ int32_t AvController::hasDecoderForType(int32_t streamType)
 AvDecoder *AvController::findDecoderForType(int32_t streamType)
 {
 	for (uint32_t i = 0; i < decoderList.count; i++) {
-		AvDecoder *dec = decoderList.at(i);
-		if (dec == NULL)
+		if (decoderList.at(i) == NULL)
 			break;
-		if (dec->descriptor.streamType == streamType)
-			return dec;
+		AvStreamDescriptor desc = decoderList.at(i)->descriptor;
+		if (desc.streamType == streamType)
+			return decoderList.at(i);
 	}
 	return NULL;
 }

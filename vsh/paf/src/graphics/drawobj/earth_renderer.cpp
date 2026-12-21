@@ -594,7 +594,7 @@ inline __attribute__((noinline)) math::matrix PointLightSphereParamSet::Values::
 
 EffectRenderer *CreateEarthRenderer()
 {
-	return new EarthRenderer();
+	return reinterpret_cast<EffectRenderer *>(new EarthRenderer());
 }
 #endif
 

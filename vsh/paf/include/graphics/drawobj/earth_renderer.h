@@ -204,7 +204,7 @@ public:
 };
 
 /* EarthRenderer (0x918 bytes in 2014, 0x920 bytes in 3.65 with EffectRenderer vptr) */
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_EARTH_NO_PATCHER)
 class EarthRenderer {
 #else
 class EarthRenderer : public EffectRenderer {

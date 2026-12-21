@@ -145,7 +145,7 @@ static void commerceBindQueue()
 	s_commerceQueue = envGetQueue();
 }
 
-static int32_t commerceTerm()
+static inline __attribute__((always_inline)) int32_t commerceTermInline()
 {
 	if (!s_commerceInited)
 		return 0;
@@ -170,9 +170,14 @@ static int32_t commerceTerm()
 	return 0;
 }
 
+static int32_t commerceTerm()
+{
+	return commerceTermInline();
+}
+
 static void commerceUnbindQueue()
 {
-	commerceTerm();
+	commerceTermInline();
 	s_commerceQueue = NULL;
 }
 
@@ -603,7 +608,7 @@ static int32_t commerceInit()
 		}
 	}
 	if (ret < 0)
-		commerceTerm();
+		commerceTermInline();
 	return ret;
 }
 
@@ -1511,7 +1516,7 @@ public:
 
 	static int32_t Init(const NpAccountInitParam *param);
 	static int32_t Term();
-	static int32_t Exec(Operation *op, Callback *callback);
+	static int32_t Exec(Operation *op, OpCallback *callback);
 
 private:
 	static void OnNpCallbackPoll(void *userdata);
@@ -1520,7 +1525,7 @@ private:
 
 	paf::job::JobQueue *m_ownedQueue;
 	Operation *m_currentOp;
-	Callback *m_currentCallback;
+	OpCallback *m_currentCallback;
 	int32_t m_lastResult;
 };
 
@@ -1578,7 +1583,7 @@ int32_t Context::Term()
 	return 0;
 }
 
-int32_t Context::Exec(Operation *op, Callback *callback)
+int32_t Context::Exec(Operation *op, OpCallback *callback)
 {
 	Context *ctx = s_context;
 	int32_t err = 0;
@@ -1648,7 +1653,7 @@ void Context::OnCleanupComplete(int32_t result)
 	default: break;
 	}
 
-	Callback *cb = m_currentCallback;
+	OpCallback *cb = m_currentCallback;
 	if (cb != NULL) {
 		m_currentCallback = NULL;
 		cb->Invoke(m_lastResult);
@@ -1710,14 +1715,14 @@ int32_t npAccountLogout(const NpAccountLogoutParam *param)
 {
 	return bindlib::Context::Exec(
 		new bindlib::AuthCheckOp(),
-		reinterpret_cast<bindlib::Callback *>((uintptr_t)param->reserved));
+		reinterpret_cast<bindlib::OpCallback *>((uintptr_t)param->reserved));
 }
 
 int32_t npAccountSignin(const NpAccountSigninParam *param)
 {
 	return bindlib::Context::Exec(
 		new bindlib::SigninOp(param->email.c_str(), param->password.c_str()),
-		reinterpret_cast<bindlib::Callback *>((uintptr_t)param->reserved));
+		reinterpret_cast<bindlib::OpCallback *>((uintptr_t)param->reserved));
 }
 
 int32_t npAccountGetErrorInfo(NpAccountErrorInfo *info)
@@ -1745,21 +1750,21 @@ int32_t npAccountUpdate(const NpAccountLogoutParam *param)
 {
 	return bindlib::Context::Exec(
 		new bindlib::ResetPasswordOp(),
-		reinterpret_cast<bindlib::Callback *>((uintptr_t)param->reserved));
+		reinterpret_cast<bindlib::OpCallback *>((uintptr_t)param->reserved));
 }
 
 int32_t npAccountSubAccount(const NpAccountLogoutParam *param)
 {
 	return bindlib::Context::Exec(
 		new bindlib::AcceptEulaOp(),
-		reinterpret_cast<bindlib::Callback *>((uintptr_t)param->reserved));
+		reinterpret_cast<bindlib::OpCallback *>((uintptr_t)param->reserved));
 }
 
 int32_t npAccountCreate(const NpAccountCreateParam *param)
 {
 	return bindlib::Context::Exec(
 		new bindlib::UpdateCardOp(param),
-		reinterpret_cast<bindlib::Callback *>((uintptr_t)param->flags));
+		reinterpret_cast<bindlib::OpCallback *>((uintptr_t)param->flags));
 }
 
 int32_t getLegalNoticeUrl(int32_t docType, paf::string *outUrl)
