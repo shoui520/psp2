@@ -502,10 +502,39 @@ struct MusicCoreCloseSlotCmd {
 	virtual ~MusicCoreCloseSlotCmd() {}
 };
 
-struct MusicCoreCbCmd {
+/* vtable 0x81532D68 */
+struct MusicCoreImposeCbCmd {
 	void *cb;
-	MusicCoreCbCmd(void *fn) : cb(fn) {}
-	virtual ~MusicCoreCbCmd() {}
+	MusicCoreImposeCbCmd(void *fn) : cb(fn) {}
+	virtual ~MusicCoreImposeCbCmd() {}
+};
+
+/* vtable 0x81532D78 */
+struct MusicCoreStatusCbCmd {
+	void *cb;
+	MusicCoreStatusCbCmd(void *fn) : cb(fn) {}
+	virtual ~MusicCoreStatusCbCmd() {}
+};
+
+/* vtable 0x81532D88 */
+struct MusicCoreVolumeCbCmd {
+	void *cb;
+	MusicCoreVolumeCbCmd(void *fn) : cb(fn) {}
+	virtual ~MusicCoreVolumeCbCmd() {}
+};
+
+/* vtable 0x81532DA8 */
+struct MusicCoreMetaCbCmd {
+	void *cb;
+	MusicCoreMetaCbCmd(void *fn) : cb(fn) {}
+	virtual ~MusicCoreMetaCbCmd() {}
+};
+
+/* vtable 0x81532DF8 */
+struct MusicCorePauseCbCmd {
+	void *cb;
+	MusicCorePauseCbCmd(void *fn) : cb(fn) {}
+	virtual ~MusicCorePauseCbCmd() {}
 };
 
 struct MusicCorePosCbCmd {
@@ -606,7 +635,7 @@ int musicCoreEngineSetPauseCb(int handleId, void *cb)
 	tag.slotId = 0x0Fu;
 	tag.flags = 0;
 	tag.cmdCode = 0x810Du;
-	MusicCoreCbCmd payload(cb);
+	MusicCorePauseCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
@@ -620,7 +649,7 @@ int musicCoreEngineSetImposeCb(int handleId, void *cb)
 	tag.slotId = 0x0Fu;
 	tag.flags = 0;
 	tag.cmdCode = 0x8101u;
-	MusicCoreCbCmd payload(cb);
+	MusicCoreImposeCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
@@ -634,7 +663,7 @@ int musicCoreEngineSetStatusCb(int handleId, void *cb)
 	tag.slotId = 0xFFu;
 	tag.flags = 0;
 	tag.cmdCode = 0x8103u;
-	MusicCoreCbCmd payload(cb);
+	MusicCoreStatusCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
@@ -648,7 +677,7 @@ int musicCoreEngineSetVolumeCb(int handleId, void *cb)
 	tag.slotId = 0xFFu;
 	tag.flags = 0;
 	tag.cmdCode = 0x8104u;
-	MusicCoreCbCmd payload(cb);
+	MusicCoreVolumeCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
@@ -676,7 +705,7 @@ int musicCoreEngineSetMetaCb(int handleId, void *cb)
 	tag.slotId = 0xFFu;
 	tag.flags = 0;
 	tag.cmdCode = 0x8106u;
-	MusicCoreCbCmd payload(cb);
+	MusicCoreMetaCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
