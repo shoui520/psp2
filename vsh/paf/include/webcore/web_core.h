@@ -71,8 +71,6 @@ public:
 
 	virtual int32_t CreateRenderSurface(int32_t width, int32_t height,
 					    WebTileObserver **out_observer) = 0;
-	virtual int32_t OnDocumentSizeChanged(int32_t width, int32_t height) = 0;
-	virtual int32_t ResetSurface() = 0;
 };
 
 /* Abstract surface host interface implemented by WebRenderer (secondary base). */
