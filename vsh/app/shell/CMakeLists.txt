@@ -1159,12 +1159,12 @@ set_source_files_properties(
 # the SDK's start code
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=0x03650011)
-# SNC C mode does not implement C11 _Static_assert used in marlin_hci/rsa.h
+# marlin_hci/rsa.h uses C11 _Static_assert; enable EDG C11 mode in SNC
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_verify.c
 	${PSP2_SRC}/sys/internal/kernel/src/gcauthmgr/rsa_digest.c
 	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_public_operation.c
-	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/fsutil/rsa_snc_compat.h")
+	PROPERTIES COMPILE_OPTIONS "-Wf,--c11")
 # SDK AES, SHA1, SHA256, MD5, and MT19937 libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c

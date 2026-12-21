@@ -146,10 +146,10 @@ def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mod
 	src, out = Path(src), Path(out)
 	if kind == 'gcc48':
 		_cwd, rel_src, cleaned_defs = gcc_compile_cwd_and_src(src, includes, defines)
-		# a GCC 4.8 source in a module Sony built with SNC: the module's SNC options (-X...) are not
-		# GCC's
-		extra = [e for e in extra if not e.startswith('-X') or
-			 e in ('-Xassembler', '-Xlinker', '-Xpreprocessor')]
+		# a GCC 4.8 source in a module Sony built with SNC: the module's SNC options (-X..., -Wf,...)
+		# are not GCC's
+		extra = [e for e in extra if not e.startswith('-Wf,') and (not e.startswith('-X') or
+			 e in ('-Xassembler', '-Xlinker', '-Xpreprocessor'))]
 		abs_incs = [f'-I{_resolve_root(i[2:])}' if i.startswith('-I') and len(i) > 2 and not Path(i[2:]).is_absolute()
 			    else i for i in includes]
 		dep = ['-MMD', '-MF', str(Path(depfile).resolve())] if (depfile and stage == 'object') else []
