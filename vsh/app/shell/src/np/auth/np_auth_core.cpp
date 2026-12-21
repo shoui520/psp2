@@ -295,9 +295,9 @@ int npAuthCoreGetRequestStatus(int reqId)
 	if (req == NULL)
 		return NP_AUTH_ERR_NOT_FOUND;
 
-	npAuthLock();
+	sceKernelLockMutex(s_npAuthMutex, 1, NULL);
 	int status = req->status;
-	npAuthUnlock();
+	sceKernelUnlockMutex(s_npAuthMutex, 1);
 	return status;
 }
 

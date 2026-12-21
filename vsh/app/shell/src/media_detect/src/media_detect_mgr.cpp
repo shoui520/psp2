@@ -80,15 +80,15 @@ public:
 	virtual ~MediaDetectMgr();				/* 0x811C90C8 / 0x811C9216 */
 
 	static int Create(SceUInt8 checkMediaSwitch);		/* 0x811C9070 */
-	static MediaDetectMgr *GetInstance();			/* 0x811C90BA */
+	static __attribute__((noinline)) MediaDetectMgr *GetInstance();	/* 0x811C90BA */
 
 	int DispatchEvent(int eventType, void *arg, MediaDetectCallbackFn directCb); /* 0x811C9226 */
 	int RegisterCallback(int eventType, MediaDetectCallbackFn cb, void *userData); /* 0x811C9328 */
 	int UnregisterCallback(int eventType, MediaDetectCallbackFn cb, void *userData); /* 0x811C9520 */
-	int MaskEvent(int eventBit);				/* 0x811C9622 */
-	int UnmaskEvent(int eventBit);				/* 0x811C964A */
-	SceUInt8 IsInternalStorage();				/* 0x811C9674 */
-	int IsGroMounted();					/* 0x811C967A */
+	__attribute__((noinline)) int MaskEvent(int eventBit);		/* 0x811C9622 */
+	__attribute__((noinline)) int UnmaskEvent(int eventBit);	/* 0x811C964A */
+	__attribute__((noinline)) SceUInt8 IsInternalStorage();		/* 0x811C9674 */
+	__attribute__((noinline)) int IsGroMounted();			/* 0x811C967A */
 	int HandleEvent(SceUID eventId, SceInt16 eventBits);	/* 0x811C9686 */
 
 	static int EventCallback(int notifyId, int notifyCount, int notifyArg, void *userData); /* 0x811C99D6 */

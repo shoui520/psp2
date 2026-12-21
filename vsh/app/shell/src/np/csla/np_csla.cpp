@@ -406,7 +406,7 @@ static __attribute__((noinline)) int cslaHttpAbort(CslaHttpReq *req)
 {
 	if (s_httpLayerInit != 0)
 		return cslaHttpAbortReq(req);
-	return NP_CSLA_ERR_NOT_INIT;
+	return NP_CSLA_ERR_HTTP_NOT_INIT;
 }
 
 int CslaRequest::Abort(void)
@@ -423,7 +423,7 @@ int CslaRequest::Abort(void)
 static __attribute__((noinline)) int cslaHttpCreateReq(void *alloc, CslaHttpReq **outReq)
 {
 	if (outReq == NULL) {
-		return NP_CSLA_ERR_INVALID_ARG;
+		return NP_CSLA_ERR_HTTP_BUSY;
 	}
 	CslaHttpReq *req = static_cast<CslaHttpReq *>(SceNpCommonPs4_AA980113(alloc, sizeof(CslaHttpReq)));
 	if (req == NULL) {

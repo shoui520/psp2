@@ -215,8 +215,8 @@ void liveareaCmaAnimatePopIn(paf::ui::Widget *widget)
 	widget->Hide(0xff, NULL, NULL, 0.0f);
 	paf::Timer *fadeTimer = new paf::Timer();
 	if (fadeTimer != NULL)
-		fadeTimer->InitTimer(200.0f, 21, 0, -1, NULL);
-	widget->Show(0xff, fadeTimer, NULL, 0.0f);
+		fadeTimer->InitTimer(600.0f, 21, 0, -1, NULL);
+	widget->Show(0xff, fadeTimer, NULL, 400.0f);
 
 	paf::math::v4 zeroScale(0.0f, 0.0f, 0.0f, 0.0f);
 	widget->SetScale(zeroScale, NULL, 65541, 0, 0.0f, NULL, NULL);
@@ -224,8 +224,8 @@ void liveareaCmaAnimatePopIn(paf::ui::Widget *widget)
 	paf::math::v4 fullScale(1.0f, 1.0f, 0.0f, 0.0f);
 	paf::Timer *scaleTimer = new paf::Timer();
 	if (scaleTimer != NULL)
-		scaleTimer->InitTimer(200.0f, 32, 0, -1, NULL);
-	widget->SetScale(fullScale, scaleTimer, 65541, 2, 0.0f, NULL, NULL);
+		scaleTimer->InitTimer(600.0f, 32, 0, -1, NULL);
+	widget->SetScale(fullScale, scaleTimer, 65541, 2, 400.0f, NULL, NULL);
 }
 
 /* 0x811AD966 */
