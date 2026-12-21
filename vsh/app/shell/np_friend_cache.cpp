@@ -433,7 +433,7 @@ int FriendCacheCreator::RenameTempToCache(const char *tempPath, const char *cach
 }
 
 /* 0x8140511C: Ensure avatar/panel image URL is downloaded and cached locally */
-int FriendCacheCreator::DownloadAvatar(const char *imageUrl)
+inline __attribute__((always_inline)) int FriendCacheCreator::DownloadAvatar(const char *imageUrl)
 {
 	if (imageUrl == NULL)
 		return -1;

@@ -71,7 +71,7 @@ using namespace paf;
 	do { \
 		int __ret = (ret); \
 		if (__ret != 0) \
-			sceClibPrintf("[SceIncomingDialogMgr] ASSERTION FAILURE (0x%x)\\n", __ret); \
+			sceClibPrintf("[SceIncomingDialogMgr] ASSERTION FAILURE (0x%x)\n", __ret); \
 	} while (0)
 
 /* the user side of _sceFiosKernelOverlayResolveSync */

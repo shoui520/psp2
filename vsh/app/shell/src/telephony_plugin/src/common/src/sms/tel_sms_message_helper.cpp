@@ -313,28 +313,23 @@ paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
 /* TelSmsAddress (0x813E4C30..0x813E4D3B) */
 TelSmsAddress::TelSmsAddress()
 {
-	sce_paf_memset(m_alphaLabel, 0, sizeof(m_alphaLabel));
 }
 
 TelSmsAddress::TelSmsAddress(const TelPhoneNumber &number, const char *alphaLabel)
 	: m_number(number)
 {
-	sce_paf_memset(m_alphaLabel, 0, sizeof(m_alphaLabel));
-	if (alphaLabel != NULL)
-		sce_paf_strncpy(m_alphaLabel, alphaLabel, 32);
+	(void)alphaLabel;
 }
 
 paf::common::SharedPtr<TelObject> TelSmsAddress::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelSmsAddress(m_number, m_alphaLabel));
+	return paf::common::SharedPtr<TelObject>(new TelSmsAddress(m_number, NULL));
 }
 
 void TelSmsAddress::CopyFrom(const TelPhoneNumber &number, const char *alphaLabel)
 {
+	(void)alphaLabel;
 	m_number = number;
-	sce_paf_memset(m_alphaLabel, 0, sizeof(m_alphaLabel));
-	if (alphaLabel != NULL)
-		sce_paf_strncpy(m_alphaLabel, alphaLabel, 32);
 }
 
 bool TelSmsAddress::IsValid() const

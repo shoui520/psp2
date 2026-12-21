@@ -135,7 +135,7 @@ int locationPermServerStart(void)
 		return (int)0x801012C4;
 
 	srv->m_mutex.result =
-		sceKernelCreateLwMutex(&srv->m_mutex.work, "SceLocationPerm", 2, 0, NULL);
+		sceKernelCreateLwMutex(&srv->m_mutex.work, "SceLocationPermissionSession", 0x2000u, 0, NULL);
 	int ret = srv->Start();
 	if (ret != 0) {
 		delete s_permServer;

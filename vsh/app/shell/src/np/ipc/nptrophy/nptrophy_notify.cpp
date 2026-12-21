@@ -213,14 +213,17 @@ static paf::string npTrophyBuildOfflineUri(const NpTrophyDetails *trophyDetails,
 static paf::common::SharedPtr<paf::image::Image> npTrophyResizeIconToRgba(
 	paf::common::SharedPtr<paf::image::Image> image)
 {
+	paf::common::SharedPtr<paf::image::Image> result;
 	paf::image::ImageExtent targetExtent(NP_TROPHY_ICON_DIM, NP_TROPHY_ICON_DIM);
-	if (!image->SetDecExtent(targetExtent, paf::image::ImageResizeType_NearestNeighbor))
-		return paf::common::SharedPtr<paf::image::Image>();
-
-	if (image->GetMode() == ImageMode_RGBA8888)
-		return image;
-
-	return image->ConvertMode(ImageMode_RGBA8888, paf::image::ImageConvertModeType_Default);
+	if (image->SetDecExtent(targetExtent, paf::image::ImageResizeType_NearestNeighbor)) {
+		if (image->GetMode() == ImageMode_RGBA8888) {
+			result = image;
+		} else {
+			result = image->ConvertMode(ImageMode_RGBA8888,
+						    paf::image::ImageConvertModeType_Default);
+		}
+	}
+	return result;
 }
 
 /* 0x8122A95E: convert icon to 64x64 DXT3 and serialize as DDS */

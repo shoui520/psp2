@@ -155,7 +155,7 @@ extern NpIpc2EventFlagObj *SceNpCommonPs4_945AC0FC(NpIpc2EventFlagObj *ef);
 extern NpIpc2EventFlagObj *SceNpCommonPs4_4C3E58CA(NpIpc2EventFlagObj *ef);
 extern int SceNpCommonPs4_909FBD24(NpIpc2EventFlagObj *ef, const char *name);
 extern int SceNpCommonPs4_E7D29E99(NpIpc2EventFlagObj *ef);
-extern int SceNpCommonPs4_0F1ED1EB(NpIpc2EventFlagObj *ef, int unused, SceUInt32 bitPattern);
+extern int SceNpCommonPs4_0F1ED1EB(NpIpc2EventFlagObj *ef, SceUInt64 bitPattern);
 
 extern NpIpc2RingBufAlloc *SceNpCommonPs4_3245630F(NpIpc2RingBufAlloc *ringBuf,
 						   NpIpc2AllocatorWithError *allocator);
@@ -174,8 +174,9 @@ namespace Np {
 namespace Push {
 class CalloutHandlerBase {
 public:
-	__attribute__((noinline)) CalloutHandlerBase() {}
-	virtual ~CalloutHandlerBase();
+	CalloutHandlerBase() {}
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	virtual ~CalloutHandlerBase() {}
 };
 }
 }
@@ -248,11 +249,14 @@ struct BlockingRequest {
 	int requestId;
 	int bitIndex;
 	BlockingSession *owner;
+
+	__attribute__((noinline)) void ChangeState(BlockingRequestState newState);
 };
 
 class BlockingServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	BlockingServer();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~BlockingServer();
 
 	int Init(ServiceServer *server, ServiceSession *session,
@@ -269,13 +273,14 @@ private:
 class BlockingSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	BlockingSession(BlockingServer *server, ServiceEntry *serviceEntry);
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~BlockingSession();
 
 	int Init(const BlockingSessionConfig *config);
 	int CreateRequest(IPMI::Session *session, int *outRequestId, const void *optionBuf,
 			  SceSize optionSize, char flags);
-	int DestroyRequest(IPMI::Session *session, int requestId, char flags);
-	int AbortRequest(IPMI::Session *session, int requestId, char flags);
+	int DestroyRequest(IPMI::Session *session, int requestId, int flags);
+	int AbortRequest(IPMI::Session *session, int requestId, int flags);
 	int StartRequest(IPMI::Session *session, int requestId, int bitIndex);
 	int FinishRequest(int requestId);
 	void AutoAbortAll(IPMI::Session *session);
@@ -283,8 +288,6 @@ public:
 	ServiceEntry *GetServiceEntry(void) const { return m_serviceEntry; }
 
 private:
-	void ChangeState(BlockingRequest *request, BlockingRequestState newState);
-
 	BlockingServer *m_blockingServer;
 	ServiceEntry *m_serviceEntry;
 	SceUInt32 m_maxRequests;
@@ -296,6 +299,7 @@ private:
 class EventFlagServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	EventFlagServer();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~EventFlagServer() {}
 
 	int Init(ServiceServer *server);
@@ -311,6 +315,7 @@ struct EventFlagSessionConfig {
 class EventFlagSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	explicit EventFlagSession(EventFlagServer *server);
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~EventFlagSession();
 
 	int Init(const char *serviceName, ServiceSession *session,
@@ -327,6 +332,7 @@ private:
 class EventQueueServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	EventQueueServer();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~EventQueueServer() {}
 
 	int Init(ServiceServer *server);
@@ -355,6 +361,7 @@ struct EventQueueChannel {
 class EventQueueSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	explicit EventQueueSession(EventQueueServer *server);
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~EventQueueSession();
 
 	int Init(const char *serviceName, ServiceSession *session,
@@ -407,6 +414,8 @@ struct ServiceDescriptor {
 class ServiceEntry : public sce::Np::Push::CalloutHandlerBase, public BlockingHandler {
 public:
 	ServiceEntry();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 	virtual ~ServiceEntry();
 
 	int Init(ServiceServer *server, const ServiceDescriptor *desc);
@@ -420,14 +429,14 @@ public:
 
 	const ServiceDescriptor &GetDescriptor(void) const { return m_desc; }
 
-	void OnClientConnect(IPMI::Session *session);
-	void OnClientDisconnect(IPMI::Session *session);
-	void OnServiceOpen(IPMI::Session *session);
-	void OnServiceClose(IPMI::Session *session);
-	int OnSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+	virtual void OnClientConnect(IPMI::Session *session);
+	virtual void OnClientDisconnect(IPMI::Session *session);
+	virtual void OnServiceOpen(IPMI::Session *session);
+	virtual void OnServiceClose(IPMI::Session *session);
+	virtual int OnSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 			 const IPMI::DataInfo *inList, SceUInt32 inCount,
 			 IPMI::BufferInfo *outList, SceUInt32 outCount);
-	int OnAsyncMethod(IPMI::Session *session, SceUInt32 requestId, SceUInt32 methodId,
+	virtual int OnAsyncMethod(IPMI::Session *session, SceUInt32 requestId, SceUInt32 methodId,
 			  const IPMI::DataInfo *inList, SceUInt32 inCount);
 
 	virtual int CreateRequest(IPMI::Session *session, const void *optionBuf,
@@ -444,11 +453,14 @@ private:
 class ServiceBinding : public sce::Np::Push::CalloutHandlerBase {
 public:
 	ServiceBinding();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
 	virtual ~ServiceBinding();
 
 	int Init(ServiceEntry *entry, ServiceSession *session);
 	void Term(void);
 	bool IsInit(void) const { return m_entry != NULL; }
+	__attribute__((noinline)) int FinishRequest(int requestId);
 	ServiceEntry *GetEntry(void) const { return m_entry; }
 	BlockingSession *GetBlockingSession(void) const { return m_blSvr; }
 	EventQueueSession *GetEventQueueSession(void) const { return m_eqSvr; }
@@ -465,14 +477,13 @@ private:
 class IpmiSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	IpmiSession();
+	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~IpmiSession();
 
 	int Init(IpmiServer *server, const IPMI::Session::Config *sessionConfig);
 	void Finalize(void);
 	bool IsInit(void) const { return m_ipmiSession != NULL; }
 	IPMI::Session *GetIpmiSession(void) const { return m_ipmiSession; }
-
-	virtual void OnDisconnect(IPMI::Session *session) { (void)session; }
 
 protected:
 	IPMI::Session *m_ipmiSession;
@@ -488,10 +499,11 @@ public:
 
 	int Init(const IpmiServerConfig *config);
 	void Destroy(void);
+	__attribute__((noinline)) void Cleanup(void);
 	bool IsInit(void) const { return m_ipmiServer != NULL; }
 	int StartDispatch(void);
 	int StopDispatch(void);
-	bool IsDispatching(void) const { return m_dispatchThread != NULL; }
+	__attribute__((noinline)) bool IsDispatching(void) const { return m_dispatchThread != NULL; }
 	const char *GetServerName(void) const { return m_serverName; }
 	NpIpc2Mutex *GetLock(void) const { return m_mutex; }
 	IPMI::Server *GetIpmiServer(void) const { return m_ipmiServer; }
@@ -501,9 +513,7 @@ public:
 	IpmiSession *RemoveClient(IPMI::Session *session);
 	int DispatchLoop(void);
 
-	/* Linked-list pointers for global server registry */
-	IpmiServer *m_nextServer;
-	IpmiServer *m_prevServer;
+	friend class ServerRegistry;
 
 protected:
 	IPMI::Server *m_ipmiServer;
@@ -514,6 +524,8 @@ protected:
 	NpIpc2ThreadBase *m_dispatchThread;
 	IpmiSession **m_clients;
 	SceUInt32 m_clientCount;
+	IpmiServer *m_nextServer;
+	IpmiServer *m_prevServer;
 	SceUInt32 m_maxClients;
 	char m_serverName[16];
 };
@@ -527,9 +539,9 @@ public:
 	int Init(ServiceServer *server, const IPMI::Session::Config *sessionConfig,
 		 const BlockingServerConfig *blockingConfig);
 	void Term(void);
-	ServiceBinding *FindService(SceInt32 serviceType) const;
+	__attribute__((noinline)) ServiceBinding *FindService(SceInt32 serviceType) const;
 	ServiceBinding *RemoveService(SceInt32 serviceType);
-	ServiceBinding *FindServiceByMethodId(SceUInt32 methodId) const;
+	__attribute__((noinline)) ServiceBinding *FindServiceByMethodId(SceUInt32 methodId) const;
 	int OpenService(SceInt32 serviceType, IPMI::Session *session);
 	void CloseServiceBinding(ServiceBinding *binding, IPMI::Session *session);
 	void CloseAllServices(IPMI::Session *session);
@@ -537,8 +549,8 @@ public:
 	int CreateRequest(SceInt32 serviceType, const void *optionBuf, SceSize optionSize,
 			  char flags, int *outRequestId);
 	int DestroyRequest(SceInt32 serviceType, IPMI::Session *session, int requestId,
-			   char flags);
-	int AbortRequest(SceInt32 serviceType, IPMI::Session *session, int requestId, char flags);
+			   int flags);
+	int AbortRequest(SceInt32 serviceType, IPMI::Session *session, int requestId, int flags);
 	int StartRequest(SceInt32 serviceType, int requestId, int bitIndex);
 	int FinishRequest(ServiceBinding *binding, int requestId);
 	int DequeueEvent(SceInt32 serviceType, void *outBuf, SceSize size);
@@ -591,7 +603,7 @@ public:
 					   SceUInt32 inCount);
 
 private:
-	void ClearServices(void);
+	__attribute__((noinline)) void ClearServices(void);
 
 	ServiceEntry *m_services[NP_IPC2_MAX_SERVICES];
 	SceUInt32 m_serviceCount;

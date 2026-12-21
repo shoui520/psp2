@@ -282,11 +282,6 @@ void PendingIpcCapture::Clear()
 
 /* CaptureJob (0x812470F8 - 0x81248435) */
 
-void *CaptureJob::operator new(size_t size)
-{
-	return allocMemory(size);
-}
-
 void CaptureJob::operator delete(void *ptr)
 {
 	freeMemory(ptr);

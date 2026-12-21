@@ -473,7 +473,12 @@ public:
 		Deactivate();
 	}
 
-	void Activate();
+	inline void Activate()
+	{
+		m_mutex.Lock();
+		m_active = true;
+		m_mutex.Unlock();
+	}
 	void Deactivate();
 	TelephonyResult Push(const TelBbmcNotifyItem &item);
 	bool Pop(TelBbmcNotifyItem *outItem);
@@ -501,7 +506,12 @@ public:
 		Deactivate();
 	}
 
-	void Activate();
+	inline void Activate()
+	{
+		m_mutex.Lock();
+		m_active = true;
+		m_mutex.Unlock();
+	}
 	void Deactivate();
 	TelephonyResult Push(const TelBbmcNotifyItem &item);
 	bool Pop(TelBbmcNotifyItem *outItem);
@@ -532,7 +542,7 @@ public:
 	virtual void SetEventData(const TelNetworkInfo &networkInfo) { m_networkInfo = networkInfo; }
 	virtual void GetEventData(TelNetworkInfo *outInfo) const { *outInfo = m_networkInfo; }
 	void SetNetworkInfo(const TelNetworkInfo &networkInfo) { m_networkInfo = networkInfo; }
-	const TelNetworkInfo &GetNetworkInfo() const { return m_networkInfo; }
+	virtual const TelNetworkInfo &GetNetworkInfo() const { return m_networkInfo; }
 
 private:
 	TelNetworkInfo m_networkInfo;
@@ -549,7 +559,7 @@ public:
 	virtual void SetEventData(const TelCallEndReasonInfo &reason) { m_reason = reason; }
 	virtual void GetEventData(TelCallEndReasonInfo *outReason) const { *outReason = m_reason; }
 	void SetCallEndReason(const TelCallEndReasonInfo &reason) { m_reason = reason; }
-	const TelCallEndReasonInfo &GetCallEndReason() const { return m_reason; }
+	virtual const TelCallEndReasonInfo &GetCallEndReason() const { return m_reason; }
 
 private:
 	TelCallEndReasonInfo m_reason;
@@ -566,7 +576,7 @@ public:
 	virtual void SetEventData(const TelPacketBearerInfo &bearer) { m_bearer = bearer; }
 	virtual void GetEventData(TelPacketBearerInfo *outBearer) const { *outBearer = m_bearer; }
 	void SetBearerInfo(const TelPacketBearerInfo &bearer) { m_bearer = bearer; }
-	const TelPacketBearerInfo &GetBearerInfo() const { return m_bearer; }
+	virtual const TelPacketBearerInfo &GetBearerInfo() const { return m_bearer; }
 
 private:
 	TelPacketBearerInfo m_bearer;
@@ -634,7 +644,7 @@ public:
 			g_telBbmcSharedStatus = NULL;
 		}
 	}
-	static TelBbmcSharedStatus *GetInstance();
+	static inline TelBbmcSharedStatus *GetInstance() { return g_telBbmcSharedStatus; }
 
 	TelephonyResult CheckReady() const;
 	void SetPowerStatus(int status);
@@ -1333,9 +1343,9 @@ public:
 	TelBbmcAdapterPeriodicThread(const char *name, SceSize stackSize);
 	virtual ~TelBbmcAdapterPeriodicThread();
 
-	void StartPeriodic(TelMessageThread *targetThread, TelBbmcAdapterLoopbackCore *core,
-			   bool autoRecvSms);
 	virtual int Run(void *userArg);
+	virtual void StartPeriodic(TelMessageThread *targetThread, TelBbmcAdapterLoopbackCore *core,
+				   bool autoRecvSms);
 
 private:
 	TelBbmcAdapterLoopbackCore *m_core;

@@ -49,7 +49,7 @@ extern "C" {
 
 #define NPDRM_PKG_MAX_SLOTS         6
 #define NPDRM_PKG_HANDLE_BASE       10
-#define NPDRM_PKG_STAT_MAGIC        0x5854537FU /* "\x7FSTX" */
+#define NPDRM_PKG_STAT_MAGIC        0x5854437FU /* "\x7FCTX" */
 #define NPDRM_PKG_STAT_SIZE_BASE    768U
 #define NPDRM_PKG_STAT_SIZE_EXT     816U
 #define NPDRM_PKG_PATH_MAX          320U

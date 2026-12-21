@@ -155,9 +155,9 @@ namespace paf { class IDParam; }
 /* what a telephony service method returns: a result code (0x8124E288) */
 class TelephonyResult {
 public:
-#ifdef TEL_RESULT_OUT_OF_LINE
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
 	/* SceTelReg's build calls the constructor and SetCode out of line (0x81027FD8,
-	   0x81027FE8); so does Sony's shell (0x81413118), whose build here still inlines them */
+	   0x81027FE8); so does Sony's shell (0x81413118) */
 	TelephonyResult();
 #else
 	TelephonyResult() : m_code(0) {}
@@ -170,7 +170,7 @@ public:
 	   fills events and checks results */
 	int GetErrorCode() const;
 #endif
-#ifdef TEL_RESULT_OUT_OF_LINE
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
 	TelephonyResult &SetCode(int code);
 #else
 	TelephonyResult &SetCode(int code)
@@ -346,8 +346,8 @@ struct TelephonyServiceVtable {
 	TelephonyResult (*setDataEnabled)(TelephonyService *self, bool enabled);	/* +0x018 */
 	TelephonyResult (*getDataEnabled)(TelephonyService *self, SceUInt8 *enabled);	/* +0x01C */
 	void *getPhoneNumber;								/* +0x020 */
-	void *getImei;									/* +0x024 */
-	void *getIccid;									/* +0x028 */
+	TelephonyResult (*getImei)(TelephonyService *self, paf::string *outImei);	/* +0x024 */
+	TelephonyResult (*getIccid)(TelephonyService *self, paf::string *outIccid);	/* +0x028 */
 	void *verifyPin;								/* +0x02C */
 	void *unblockPin;								/* +0x030 */
 	void *setPinProtection;								/* +0x034 */
@@ -362,7 +362,7 @@ struct TelephonyServiceVtable {
 	void *getUnsupportedProfile;							/* +0x058 */
 	void *restoreApnInfo;								/* +0x05C */
 	TelephonyResult (*getPlmn)(TelephonyService *self, TelephonyPlmn *plmn);	/* +0x060 */
-	void *getMccMncOfNetwork;							/* +0x064 */
+	TelephonyResult (*getMccMncOfNetwork)(TelephonyService *self, TelephonyPlmn *plmn);	/* +0x064 */
 	void *getSimActivationState;							/* +0x068 */
 	void *getProductTargetOperator;							/* +0x06C */
 	void *getOperatorProfileCount;							/* +0x070 */

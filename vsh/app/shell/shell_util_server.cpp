@@ -59,7 +59,7 @@ static inline bool shellHasMediaInfoFeature(void)
 {
 	return shellBootArePluginsLoaded();
 }
-extern void shellReloadAccessibilityState(void);
+extern void shellBootCheckDatabaseEntry(void);
 extern void shellNetCtlTerm(void);
 extern int musicCoreSetSystemPause(SceUInt8 pause);
 extern int shellParentalControlUpdate(bool isActive, bool forceSave);
@@ -1120,7 +1120,7 @@ int ShellUtilServerMgr::ExecuteMainThreadWork(ShellUtilRequest *request)
 			shellUtilSendAsyncResponse(request->m_session, request->m_requestId, 0);
 		break;
 	case SHELL_UTIL_REQ_RELOAD_ACCESSIBILITY:
-		shellReloadAccessibilityState();
+		shellBootCheckDatabaseEntry();
 		if (request->m_session != NULL && request->m_requestId != -1)
 			shellUtilSendAsyncResponse(request->m_session, request->m_requestId, 0);
 		break;

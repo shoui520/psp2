@@ -1851,10 +1851,6 @@ inline __attribute__((always_inline)) NpImpsUtilMpState::NpImpsUtilMpState()
 {
 }
 
-NpImpsUtilMpState::~NpImpsUtilMpState()
-{
-}
-
 inline __attribute__((always_inline)) NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
 {
 	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
@@ -1994,38 +1990,66 @@ int NpImpsUtilMpState::UnlockProcess(SceUID processId)
 int NpImpsUtilMpState::SetPendingGamePresence(SceUID processId,
 					      const NpImpsGamePresenceInput *input)
 {
-	m_mapMutex.Lock();
-	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
-	if (hsm == NULL) {
-		m_mapMutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	int state = 0;
+	int ret = LockProcess(processId);
+	if (ret < 0)
+		return ret;
+	ret = GetServiceState(processId, &state, 0);
+	if (ret >= 0) {
+		switch (state) {
+		case 1:
+			ret = (int)0x80551C06u;
+			break;
+		case 2: {
+			NpImpsProcessHsm *hsm = FindProcessLocked(processId);
+			if (hsm == NULL)
+				ret = (int)0x80551C01u;
+			else
+				hsm->QueueSetGamePresence(input);
+			break;
+		}
+		case 3:
+			ret = npImpsSvcSetGamePresence(processId, input);
+			break;
+		default:
+			ret = (int)0x80551C01u;
+			break;
+		}
 	}
-	int state = hsm->GetServiceState(0);
-	int ret = 0;
-	if (state == NP_IMPS_SVC_STATE_ONLINE)
-		ret = npImpsSvcSetGamePresence(processId, input);
-	else
-		hsm->QueueSetGamePresence(input);
-	m_mapMutex.Unlock();
+	UnlockProcess(processId);
 	return ret;
 }
 
 /* 0x812F522E */
 int NpImpsUtilMpState::ClearPendingGamePresence(SceUID processId)
 {
-	m_mapMutex.Lock();
-	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
-	if (hsm == NULL) {
-		m_mapMutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	int state = 0;
+	int ret = LockProcess(processId);
+	if (ret < 0)
+		return ret;
+	ret = GetServiceState(processId, &state, 0);
+	if (ret >= 0) {
+		switch (state) {
+		case 1:
+			ret = (int)0x80551C06u;
+			break;
+		case 2: {
+			NpImpsProcessHsm *hsm = FindProcessLocked(processId);
+			if (hsm == NULL)
+				ret = (int)0x80551C01u;
+			else
+				hsm->QueueClearGamePresence();
+			break;
+		}
+		case 3:
+			ret = npImpsSvcClearGamePresence();
+			break;
+		default:
+			ret = (int)0x80551C01u;
+			break;
+		}
 	}
-	int state = hsm->GetServiceState(0);
-	int ret = 0;
-	if (state == NP_IMPS_SVC_STATE_ONLINE)
-		ret = npImpsSvcClearGamePresence();
-	else
-		hsm->QueueClearGamePresence();
-	m_mapMutex.Unlock();
+	UnlockProcess(processId);
 	return ret;
 }
 

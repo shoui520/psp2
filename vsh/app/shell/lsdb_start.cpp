@@ -161,11 +161,6 @@ void shellDatabaseCheckRecovery(void)
 	sce_paf_printf_dummy();
 }
 
-int shellDatabaseNeedsRecovery(void)
-{
-	return s_databaseNeedsRecovery;
-}
-
 /* 0x81002A3A */
 int shellDatabaseGetState(void)
 {

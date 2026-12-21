@@ -197,7 +197,7 @@ public:
 	virtual void SetData(const TelPinCode &pin) { m_pin = pin; }
 	virtual void GetData(TelPinCode *outPin) const { *outPin = m_pin; }
 
-	const TelPinCode &GetPin() const { return m_pin; }
+	virtual const TelPinCode &GetPin() const { return m_pin; }
 
 private:
 	TelPinCode m_pin;
@@ -220,7 +220,7 @@ public:
 	virtual void SetData(const TelUnblockPinInfo &info) { m_info = info; }
 	virtual void GetData(TelUnblockPinInfo *outInfo) const { *outInfo = m_info; }
 
-	const TelUnblockPinInfo &GetInfo() const { return m_info; }
+	virtual const TelUnblockPinInfo &GetInfo() const { return m_info; }
 
 private:
 	TelUnblockPinInfo m_info;
@@ -243,7 +243,7 @@ public:
 	virtual void SetData(const TelephonyOperator &apnInfo) { m_apnInfo = apnInfo; }
 	virtual void GetData(TelephonyOperator *outApnInfo) const { *outApnInfo = m_apnInfo; }
 
-	const TelephonyOperator &GetApnInfo() const { return m_apnInfo; }
+	virtual const TelephonyOperator &GetApnInfo() const { return m_apnInfo; }
 
 private:
 	TelephonyOperator m_apnInfo;
@@ -264,6 +264,8 @@ public:
 	}
 	virtual void SetData(const TelObjectList<TelPinCode> &pins) { m_pins = pins; }
 	virtual void GetData(TelObjectList<TelPinCode> *outPins) const { *outPins = m_pins; }
+
+	virtual const TelObjectList<TelPinCode> &GetData() const { return m_pins; }
 
 	const paf::vector<TelPinCode> &GetPins() const { return m_pins.GetItems(); }
 
@@ -290,7 +292,7 @@ public:
 	virtual void SetData(const TelOperatorApnInfo &apnInfo) { m_apnInfo = apnInfo; }
 	virtual void GetData(TelOperatorApnInfo *outApnInfo) const { *outApnInfo = m_apnInfo; }
 
-	const TelOperatorApnInfo &GetApnInfo() const { return m_apnInfo; }
+	virtual const TelOperatorApnInfo &GetApnInfo() const { return m_apnInfo; }
 
 private:
 	TelOperatorApnInfo m_apnInfo;
@@ -311,7 +313,9 @@ public:
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
 
-	const TelCarrierLockKey &GetKey() const { return m_key; }
+	virtual void SetData(const TelCarrierLockKey &key) { m_key = key; }
+	virtual void GetData(TelCarrierLockKey *outKey) const { *outKey = m_key; }
+	virtual const TelCarrierLockKey &GetKey() const { return m_key; }
 
 private:
 	TelCarrierLockKey m_key;
@@ -332,7 +336,9 @@ public:
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
 
-	const TelControlKey &GetKey() const { return m_key; }
+	virtual void SetData(const TelControlKey &key) { m_key = key; }
+	virtual void GetData(TelControlKey *outKey) const { *outKey = m_key; }
+	virtual const TelControlKey &GetKey() const { return m_key; }
 
 private:
 	TelControlKey m_key;
@@ -358,7 +364,7 @@ public:
 	/* slot 7 (+0x1C) */
 	virtual int GetPhoneNumberString(char *outNumber) = 0;
 	/* slot 8 (+0x20) */
-	virtual int NeedsInitialCheck() = 0;
+	virtual int IsComExist() = 0;
 	/* slot 9 (+0x24) */
 	virtual int CheckSimConditionCode() = 0;
 	/* slot 10 (+0x28) */
@@ -577,7 +583,7 @@ public:
 
 	/* General state / flight mode */
 	int stateResult;
-	int flightModeInput;
+	bool flightModeInput;
 	bool flightModeOutput;
 
 	/* Device / SIM identity */
@@ -586,9 +592,10 @@ public:
 
 	/* PIN / PUK operations */
 	TelPinCode verifyPinCode;
-	TelUnblockPinInfo unblockPinInfo;
-	TelPinCode protectionPinCode;
+	TelPukCode unblockPuk;
+	TelPinCode unblockNewPin;
 	bool pinProtectionInput;
+	TelPinCode protectionPinCode;
 	bool pinProtectionOutput;
 	int pinStatusOutput;
 	int pinRemainOutput;
@@ -605,6 +612,7 @@ public:
 	/* APN & operator profiles */
 	TelephonyOperator apnCredentials;
 	bool saveApnToRegistry;
+	int operatorProfileMode;
 	int operatorProfileCount;
 	int operatorProfileIndex;
 	TelOperatorProfile operatorProfile;
@@ -620,9 +628,12 @@ public:
 	TelNetworkInfo netRegistrationInfo;
 
 	/* Roaming / SIM condition / SIM lock */
+	int reservedApi33A;
+	int reservedApi33B;
 	bool dataRoamingPermission;
-	int dataRoamingDefinition;
-	bool openSimModel;
+	unsigned char dataRoamingDefinition;
+	int simCondition;
+	int openSimModel;
 	TelephonyResult conditionError;
 	TelCarrierLockKey deactivateSimLockKey;
 	TelControlKey unblockSimLockKey;
@@ -631,10 +642,11 @@ public:
 
 	/* Internal async worker inputs */
 	TelPinCode internalVerifyPin;
+	int internalVerifyPinCallerId;
 	TelUnblockPinInfo internalUnblockPin;
-	TelPinCode internalProtectionPin;
 	bool internalProtectionEnable;
-	paf::vector<TelPinCode> internalChangePins;
+	TelPinCode internalProtectionPin;
+	TelObjectList<TelPinCode> internalChangePins;
 	TelephonyOperator internalApnCredentials;
 	bool internalApnSaveFlag;
 	TelOperatorApnInfo internalBillingApn;
@@ -789,7 +801,7 @@ public:
 	inline __attribute__((always_inline)) void HandleBbmcNetworkReady()
 	{
 		m_networkReady = true;
-		ApplyDataRoamingControl();
+		ApplyDataRoamingControl(false);
 		TelEventInfo ev(0, -1, -1);
 		GetEvent(&ev);
 		DispatchToCallbacks(ev);
@@ -806,7 +818,7 @@ public:
 	void HandleBbmcStatusUpdate();
 	inline __attribute__((always_inline)) void HandleBbmcNetinfo()
 	{
-		ApplyDataRoamingControl();
+		ApplyDataRoamingControl(false);
 		TelEventInfo ev(0, -1, -1);
 		GetEvent(&ev);
 		DispatchToCallbacks(ev);
@@ -844,7 +856,7 @@ public:
 		DispatchToCallbacks(ev);
 	}
 	void HandleBbmcFallDownLowTemp();
-	void HandleBbmcRegistrationReject();
+	inline void HandleBbmcRegistrationReject() { HandleBbmcPinRequired(); }
 	inline __attribute__((always_inline)) void HandleBbmcNeedUpdatingDeviceInfo()
 	{
 		LoadImsiAndProfiles();
@@ -871,7 +883,7 @@ public:
 
 	/* Mediator internal event handlers called by SMC states */
 	void HandleAttributeError();
-	void HandleMediatorComFailure();
+	inline void HandleMediatorComFailure() { HandleBbmcComDownAtSuspend(); }
 	void HandleMediatorInternalShutdown();
 	void HandleMediatorInternalSimLockError();
 	inline __attribute__((always_inline)) void HandleMediatorInternalExitFromErrorState()
@@ -881,7 +893,7 @@ public:
 	void HandleMediatorInternalReTurnOn();
 	void HandleMediatorInternalResume();
 	void HandleMediatorInternalEnableWwan();
-	void HandleMediatorInternalLivespaceReady();
+	inline void HandleMediatorInternalLivespaceReady() { HandleBbmcPacketCallEndReasonUpdate(); }
 	void HandleMediatorInternalDeactivateTelReg();
 	void HandleMediatorInternalStartNetworkScan();
 	void HandleMediatorInternalVerifyPin();
@@ -939,7 +951,7 @@ public:
 	void ActionUnblockSimLock();
 	void ActionGetSimLockDeactivateRemain();
 	void ActionGetSimLockUnblockRemain();
-	void ActionCheckImsiForOperatorCode();
+	inline void ActionCheckImsiForOperatorCode() { ActionDeactivateSimLock(); }
 
 	/* Fallback handler for API calls rejected in the current SMC state */
 	void HandleUnexpectedTransition();
@@ -959,21 +971,30 @@ private:
 	TelephonyResult LoadImsiAndProfiles();
 	TelephonyResult LoadApnListForImsi();
 	TelephonyResult ApplyInitialApnSettings();
-	TelephonyResult ApplyDataRoamingControl();
-	TelephonyResult ApplyRssiThresholds();
+	TelephonyResult ApplyDataRoamingControl(bool allowRoaming);
+	inline TelephonyResult ApplyRssiThresholds()
+	{
+		paf::vector<int> thresholds;
+		return m_bbmcAdapter->SetRssiThresholds(thresholds);
+	}
 	TelephonyResult ApplyNetworkSelection();
 	TelephonyResult RegisterNetworkAutoAndSave();
 	TelephonyResult SaveApnToRegistry(const TelephonyOperator &apnCredentials,
 					  int billingPlan, bool writeBillingPlan);
+	TelephonyResult HandlePlmnModeBitChange(const int *modeBit);
 	void CheckAndNotifyComFirmwareUpdate();
 	void TryExitErrorState();
 
+	int m_actionFlags;
+	TelGeneralLogicNetCtl *m_netCtl;
 	paf::thread::Mutex m_callbackMutex;
 	TelGeneralEventCallback m_eventCallback;
 	void *m_callbackUserData;
 	TelGeneralLegacyCallback m_legacyCallback;
+	void *m_legacyUserData;
 	TelBbmcAdapterInterface *m_bbmcAdapter;
-	TelGeneralLogicNetCtl *m_netCtl;
+	TelephonyPlmn m_imsiPlmn;
+	paf::thread::Mutex m_actionCacheMutex;
 	struct TelActionCacheEntry : public TelObject {
 		int m_code;
 		int m_subCode;
@@ -981,16 +1002,13 @@ private:
 		int m_state;
 	};
 	paf::map<int, TelActionCacheEntry> m_actionCache;
-	TelephonyPlmn m_imsiPlmn;
 	TelObjectList<TelOperatorProfile> m_operatorProfiles;
 	TelApnInfoList m_apnInfoList;
 	TelNetScanInfoList m_scanInfoList;
-	TelObjectList<TelephonyPlmn> m_supportedPlmns;
 	TelGeneralComFailureCounter m_comFailureCounter;
-	paf::thread::Mutex m_stateMutex;
-	int m_stateCode;
-	SceUInt32 m_errorFlags;
-	TelGeneralLpmManager *m_lpmManager;
+	TelObjectList<TelCallEndReasonInfo> m_callEndReasonList;
+	TelObjectList<TelephonyPlmn> m_supportedPlmns;
+	paf::vector<int> m_pendingEvents;
 	bool m_simInserted;
 	bool m_pinReady;
 	bool m_setupReady;
@@ -998,6 +1016,10 @@ private:
 	bool m_livespaceReady;
 	bool m_comFwChecked;
 	bool m_deviceInfoReady;
+	paf::thread::Mutex m_stateMutex;
+	int m_stateCode;
+	SceUInt32 m_errorFlags;
+	TelGeneralLpmManager *m_lpmManager;
 	int m_dataRoamingDef;
 };
 
@@ -1276,36 +1298,32 @@ public:
 
 	inline TelGeneralLogicNetCtl *GetNetCtl() const { return m_netCtl; }
 
-	/* TelGeneralLogicMediatorBase */
+	/* TelGeneralLogicMediatorBase (primary slots 5..8) */
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate();
 	virtual TelephonyResult StartLogic();
+	virtual int ExecuteTurnOnInternal(int mode);
 
-	/* TelGeneralLogicModemInterface */
+	/* Primary vtable slots 9..107 (exact Sony declaration order, 0x815374e4..0x8153766c) */
 	virtual int StartModem();
 	virtual int StopModemSoft();
 	virtual int StopModemForce();
 	virtual int AddGeneralListener(TelephonyGeneralListener listener, void *userData);
 	virtual int RemoveGeneralListener(TelephonyGeneralListener listener, void *userData);
-	virtual int GetPhoneNumberString(char *outNumber);
-	virtual int NeedsInitialCheck();
 	virtual int CheckSimConditionCode();
 	virtual int GetControlKeyStateCode();
+	virtual TelephonyResult GetControlKeyState(int *outState);
 	virtual int GetControlKeyBlockTypeCode();
+	virtual TelephonyResult GetControlKeyBlockType(int *outBlockType);
 	virtual int GetAntennaDisplayType();
 	virtual int CheckContentDownloadCode(int serviceType);
-	virtual TelephonyResult CheckImsiForOperatorCode(int *inOutOperatorCode,
-							 bool *outMatched);
-	virtual int GetCountryCode(paf::string *outCountry);
-	virtual int GetProductTargetOperatorCode(int *outOperator);
-
-	/* TelGeneralLogicServiceInterface */
 	virtual TelephonyResult GetGeneralLogicState(int *outState);
 	virtual TelephonyResult SetFlightMode(int enabled);
 	virtual TelephonyResult GetFlightMode(bool *outEnabled);
 	virtual TelephonyResult SetEnableWwan(bool enabled);
 	virtual TelephonyResult GetEnableWwan(bool *outEnabled);
 	virtual TelephonyResult GetPhoneNumber(TelPhoneNumber *outNumber);
+	virtual int GetPhoneNumberString(char *outNumber);
 	virtual TelephonyResult GetImei(paf::string *outImei);
 	virtual TelephonyResult GetIccid(paf::string *outIccid);
 	virtual TelephonyResult VerifyPin(const TelPinCode &pin);
@@ -1316,6 +1334,11 @@ public:
 	virtual TelephonyResult GetPinRemain(int *outRemain);
 	virtual TelephonyResult ChangePinCode(const TelPinCode &oldPin,
 					      const TelPinCode &newPin);
+	virtual TelephonyResult GetSignalLevel(TelAntennaLevelThreshold *outLevel);
+	virtual TelephonyResult GetNetworkInfo(TelNetworkInfo *outInfo);
+	virtual TelephonyResult GetRoamingInfo(TelRoamingInfo *outRoaming);
+	virtual TelephonyResult GetMccMncOfImsi(TelephonyPlmn *outPlmn);
+	virtual TelephonyResult GetMccMncOfNetwork(TelephonyPlmn *outPlmn);
 	virtual TelephonyResult SetEventCallback(TelGeneralEventCallback callback,
 						 void *userData);
 	virtual TelephonyResult SetLegacyCallback(TelGeneralLegacyCallback callback,
@@ -1326,8 +1349,6 @@ public:
 							  bool saveToRegistry);
 	virtual TelephonyResult GetUnsupportedProfile();
 	virtual TelephonyResult RestoreApnInfo();
-	virtual TelephonyResult GetMccMncOfImsi(TelephonyPlmn *outPlmn);
-	virtual TelephonyResult GetMccMncOfNetwork(TelephonyPlmn *outPlmn);
 	virtual TelephonyResult GetSimActivationState(int *outActivationState);
 	virtual TelephonyResult GetProductTargetOperator(int *outOperator);
 	virtual TelephonyResult GetOperatorProfileCount(int *outCount);
@@ -1351,12 +1372,18 @@ public:
 	virtual TelephonyResult SetDataRoamingPermission(bool allow);
 	virtual TelephonyResult GetDataRoamingPermission(bool *outAllowed);
 	virtual TelephonyResult SetDataRoamingDefinition(int definition);
+	virtual int IsComExist();
+	virtual TelephonyResult GetIsComExist(int *outExists);
+	virtual int CheckIsApnInit()
+	{
+		int val = 0;
+		GetIsApnInit(&val);
+		return val;
+	}
+	virtual TelephonyResult GetIsApnInit(int *outInitialized);
 	virtual TelephonyResult CheckSimCondition();
 	virtual TelephonyResult GetNetworkStatusReport(paf::string *outReport);
 	virtual TelephonyResult GetDeviceInfoReport(paf::string *outReport);
-	virtual TelephonyResult GetIsComExist(int *outExists);
-	int IsComExist();
-	virtual TelephonyResult GetIsApnInit(int *outInitialized);
 	virtual TelephonyResult IsOpenSimModel(bool *outOpenModel);
 	virtual TelephonyResult GetNetworkSelectionMode(int *outMode);
 	virtual TelephonyResult GetConditionError(TelephonyResult *outConditionError);
@@ -1364,11 +1391,13 @@ public:
 	virtual TelephonyResult UnblockSimLock(const TelControlKey &key);
 	virtual TelephonyResult GetSimLockDeactivateRemain(int *outRemain);
 	virtual TelephonyResult GetSimLockUnblockRemain(int *outRemain);
-	virtual TelephonyResult GetControlKeyState(int *outState);
-	virtual TelephonyResult GetControlKeyBlockType(int *outBlockType);
+	virtual TelephonyResult CheckImsiForOperatorCode(int *inOutOperatorCode,
+							 bool *outMatched);
 	virtual TelephonyResult GetCurrentSignalLevel(int *outLevel);
 	virtual TelephonyResult SetBillingPlan(const int *billingPlan);
 	virtual TelephonyResult GetBillingPlan(int *outBillingPlan);
+	virtual int GetCountryCode(paf::string *outCountry);
+	virtual int GetProductTargetOperatorCode(int *outOperator);
 	virtual TelephonyResult SetDebugLogEnabled(bool enabled);
 	virtual TelephonyResult ReadDebugLogLine(paf::string *outLine);
 	virtual TelephonyResult SetDebugDiagFlag(const int *flagValue);
@@ -1388,16 +1417,11 @@ public:
 	virtual TelephonyResult GetModemFirmwareVersion(paf::string *outVersion);
 	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl);
 	virtual TelephonyResult NotifyPluginState(const char *pluginName, int stateValue);
-
-	/* TelObserver & TelMessageThread */
 	virtual void OnNotify(const TelEventInfo &event);
 	virtual void OnHandleEvent(const TelEventInfo &event);
 
-	/* Internal helpers implemented in tel_general_logic_mediator.cpp / mediator2.cpp */
-	TelephonyResult GetSignalLevel(TelAntennaLevelThreshold *outLevel);
-	TelephonyResult GetNetworkInfo(TelNetworkInfo *outInfo);
-	TelephonyResult GetRoamingInfo(TelRoamingInfo *outRoaming);
 	void BroadcastGeneralInfo();
+	TelephonyResult OnAttributeChanged(const TelEventInfo &event);
 	void RefreshNetworkAndBearerCache();
 	void HandleInternalAsyncApi(const TelEventInfo &event);
 	TelephonyResult LookupOperatorProfileVersion(int operatorId, paf::string *outVersion);
@@ -1411,7 +1435,6 @@ public:
 	static void AppEndedCallback(int code, const void *eventData, SceSize size, void *userData);
 
 private:
-	int ExecuteTurnOnInternal();
 	void HandleAppDeactivated(int code, int appId);
 	void HandleBbmcComBootOk(const TelEventInfo &event);
 	void HandleBbmcComBootNg(const TelEventInfo &event);
@@ -1445,7 +1468,6 @@ private:
 
 	paf::thread::Mutex m_smcMutex;
 	paf::thread::Mutex m_listenerMutex;
-	paf::vector<TelGeneralListenerRegistration> m_generalListeners;
 	TelBbmcAdapterInterface *m_bbmcAdapter;
 	TelGeneralLogicNetCtl *m_netCtl;
 	TelNetworkInfo m_cachedNetworkInfo;
@@ -1474,13 +1496,13 @@ private:
 class TelGeneralLogicMediatorMini : public TelGeneralLogicModemInterface,
 				    public TelGeneralLogicServiceInterface,
 				    public TelObserver,
-				    public TelObservable {
+				    public ShellEventServerBase {
 public:
 	TelGeneralLogicMediatorMini();
 	virtual ~TelGeneralLogicMediatorMini();
 
 	/* TelGeneralLogicModemInterface (vtable 0x815379B0, slots [2..16]) */
-	virtual int StartModem() { return StopModemForce(); }
+	virtual int StartModem() { return StartModemInternal(0); }
 	virtual int StopModemSoft() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int StopModemForce() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int AddGeneralListener(TelephonyGeneralListener listener, void *userData)
@@ -1500,7 +1522,6 @@ public:
 		(void)outNumber;
 		return TEL_ERR_NOT_SUPPORTED;
 	}
-	virtual int NeedsInitialCheck() { return 0; }
 	virtual int CheckSimConditionCode() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int GetControlKeyStateCode() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int GetControlKeyBlockTypeCode() { return TEL_ERR_NOT_SUPPORTED; }
@@ -1528,9 +1549,14 @@ public:
 		return 0;
 	}
 
-	/* Mediator lifecycle (vtable 0x815379B0, slots [17..18]) */
+	/* Mediator lifecycle (vtable 0x815379B0, slots [17..19]) */
 	virtual TelephonyResult Initialize();
 	virtual TelephonyResult Terminate();
+	virtual int StartModemInternal(int mode)
+	{
+		(void)mode;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
 
 	/* TelGeneralLogicServiceInterface */
 	virtual TelephonyResult GetGeneralLogicState(int *outState);
@@ -1588,7 +1614,7 @@ public:
 	virtual TelephonyResult GetNetworkStatusReport(paf::string *outReport);
 	virtual TelephonyResult GetDeviceInfoReport(paf::string *outReport);
 	virtual TelephonyResult GetIsComExist(int *outExists);
-	int IsComExist();
+	virtual int IsComExist();
 	virtual TelephonyResult GetIsApnInit(int *outInitialized);
 	virtual TelephonyResult IsOpenSimModel(bool *outOpenModel);
 	virtual TelephonyResult GetNetworkSelectionMode(int *outMode);
@@ -1626,8 +1652,11 @@ public:
 	virtual void OnNotify(const TelEventInfo &event);
 
 private:
-	paf::thread::Mutex m_callbackMutex;
-	paf::wstring m_emptyOperatorName;
+	TelGeneralEventCallback m_eventCallback;	/* +0x1C */
+	void *m_eventUserData;				/* +0x20 */
+	paf::thread::Mutex m_callbackMutex;		/* +0x28 */
+	int m_unusedCallbackState;			/* +0x48 */
+	paf::wstring m_emptyOperatorName;		/* +0x58 */
 };
 
 } /* namespace telephony */

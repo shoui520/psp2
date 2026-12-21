@@ -267,7 +267,7 @@ public:
 		m_slots.SetRemovedFunction(OnJobRemoved, this);
 	}
 
-	int Play(SceUInt32 soundType, int useCameraVol)
+	__attribute__((noinline)) int Play(SceUInt32 soundType, int useCameraVol)
 	{
 		if (soundType >= kShutterSoundTypeCount)
 			return kShutterErrInvalidParam;

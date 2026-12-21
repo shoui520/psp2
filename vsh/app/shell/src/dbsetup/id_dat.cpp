@@ -163,7 +163,7 @@ static int idDatReadEntries(IniFileProcessor *processor, ShellActivationInfo *ou
 		if (err == INI_RESULT_STREAM_END || err == SCE_INI_FILE_PROCESSOR_ERROR_EMPTY)
 			break;
 		if (err != 0)
-			goto out;
+			return err;
 
 		if (sce_paf_strcmp(key, "MID") == 0) {
 			outInfo->mid = value;
@@ -190,7 +190,6 @@ static int idDatReadEntries(IniFileProcessor *processor, ShellActivationInfo *ou
 	err = 0;
 	if (outInfo->hasDigest)
 		outInfo->oid.clear();
-out:
 	return err;
 }
 
@@ -230,55 +229,49 @@ int shellIdDatWriteEx(const ShellActivationInfo *info, SceUInt32 fieldMask,
 
 				if (!sameMid) {
 					err = processor.set("MID", info->mid.c_str());
-					if (err != 0)
-						goto close;
-					current.mid = info->mid;
+					if (err == 0) {
+						current.mid = info->mid;
+						digestFieldsChanged = true;
+					}
+				}
+			}
+			if (err == 0 && (fieldMask & ID_DAT_FIELD_DID) != 0 && current.did != info->did.c_str()) {
+				err = processor.set("DID", info->did.c_str());
+				if (err == 0) {
+					current.did = info->did;
 					digestFieldsChanged = true;
 				}
 			}
-			if ((fieldMask & ID_DAT_FIELD_DID) != 0 && current.did != info->did.c_str()) {
-				err = processor.set("DID", info->did.c_str());
-				if (err != 0)
-					goto close;
-				current.did = info->did;
-				digestFieldsChanged = true;
-			}
-			if ((fieldMask & ID_DAT_FIELD_AID) != 0 && current.aid != info->aid) {
+			if (err == 0 && (fieldMask & ID_DAT_FIELD_AID) != 0 && current.aid != info->aid) {
 				char aid[64] = "";
 
 				sce_paf_snprintf(aid, sizeof(aid), "%016llx", info->aid);
 				err = processor.set("AID", aid);
-				if (err != 0)
-					goto close;
-				current.aid = info->aid;
-				digestFieldsChanged = true;
+				if (err == 0) {
+					current.aid = info->aid;
+					digestFieldsChanged = true;
+				}
 			}
-			if ((fieldMask & ID_DAT_FIELD_OID) != 0 && current.oid != info->oid.c_str()) {
+			if (err == 0 && (fieldMask & ID_DAT_FIELD_OID) != 0 && current.oid != info->oid.c_str()) {
 				err = processor.set("OID", info->oid.c_str());
-				if (err != 0)
-					goto close;
 			}
-			if ((fieldMask & ID_DAT_FIELD_SVR) != 0 && current.svr != info->svr) {
+			if (err == 0 && (fieldMask & ID_DAT_FIELD_SVR) != 0 && current.svr != info->svr) {
 				char svr[64] = "";
 
 				sce_paf_snprintf(svr, sizeof(svr), "%08X", info->svr);
 				err = processor.set("SVR", svr);
-				if (err != 0)
-					goto close;
 			}
-			if (digestFieldsChanged) {
+			if (err == 0 && digestFieldsChanged) {
 				paf::string digest = writeInvalidDigest
 					? paf::string(ID_DAT_INVALID_DIGEST)
 					: idDatComputeDigest(&current);
 
 				err = processor.set("DIG", digest.c_str());
-				if (err != 0)
-					goto close;
 			}
-			err = processor.flush();
+			if (err == 0)
+				err = processor.flush();
 		}
 	}
-close:
 	processor.close();
 	return err;
 }

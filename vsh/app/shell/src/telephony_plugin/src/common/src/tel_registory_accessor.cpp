@@ -26,7 +26,6 @@ namespace telephony {
 
 /* 0x813E2590 */
 TelRegistoryAccessor::TelRegistoryAccessor()
-	: m_category("")
 {
 }
 
@@ -39,25 +38,26 @@ TelRegistoryAccessor::~TelRegistoryAccessor()
 TelephonyResult TelRegistoryAccessor::Open(const paf::string &category)
 {
 	m_category = category;
-	return TelephonyResult(TEL_OK);
+	return TelephonyResult();
 }
 
 /* 0x813E2622 */
 TelephonyResult TelRegistoryAccessor::Close()
 {
-	m_category = "";
-	return TelephonyResult(TEL_OK);
+	m_category.assign(NULL, 0);
+	return TelephonyResult();
 }
 
 /* 0x813E2638 */
 TelephonyResult TelRegistoryAccessor::GetInt(const paf::string &key, int *outValue)
 {
+	TelephonyResult res;
 	int err = sceRegMgrGetKeyInt(m_category.c_str(), key.c_str(), outValue);
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		return TelephonyResult(TEL_ERR_FAILED);
 	}
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 /* 0x813E2670 */
@@ -75,10 +75,10 @@ TelephonyResult TelRegistoryAccessor::GetString(const paf::string &key, paf::str
 
 	sce_paf_memset(buf, 0, 256);
 	int err = sceRegMgrGetKeyStr(m_category.c_str(), key.c_str(), buf, 256);
-	TelephonyResult res(TEL_OK);
+	TelephonyResult res;
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		res = TelephonyResult(TEL_ERR_FAILED);
 	} else {
 		*outValue = telFormatString("%s", buf);
 	}
@@ -89,23 +89,25 @@ TelephonyResult TelRegistoryAccessor::GetString(const paf::string &key, paf::str
 /* 0x813E274A */
 TelephonyResult TelRegistoryAccessor::GetBinary(const paf::string &key, void *outBuf, SceSize size)
 {
+	TelephonyResult res;
 	int err = sceRegMgrGetKeyBin(m_category.c_str(), key.c_str(), outBuf, size);
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		return TelephonyResult(TEL_ERR_FAILED);
 	}
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 /* 0x813E2786 */
 TelephonyResult TelRegistoryAccessor::SetInt(const paf::string &key, int value)
 {
+	TelephonyResult res;
 	int err = sceRegMgrSetKeyInt(m_category.c_str(), key.c_str(), value);
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		return TelephonyResult(TEL_ERR_FAILED);
 	}
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 /* 0x813E27BE */
@@ -118,25 +120,27 @@ TelephonyResult TelRegistoryAccessor::SetFloat(const paf::string &key, float val
 TelephonyResult TelRegistoryAccessor::SetString(const paf::string &key, const paf::string &value,
 						SceSize maxSize)
 {
+	TelephonyResult res;
 	int err = sceRegMgrSetKeyStr(m_category.c_str(), key.c_str(), value.c_str(),
 					    maxSize);
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		return TelephonyResult(TEL_ERR_FAILED);
 	}
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 /* 0x813E280E */
 TelephonyResult TelRegistoryAccessor::SetBinary(const paf::string &key, const void *buf,
 						SceSize size)
 {
+	TelephonyResult res;
 	int err = sceRegMgrSetKeyBin(m_category.c_str(), key.c_str(), buf, size);
 	if (err != 0) {
+		res.SetCode(TEL_ERR_FAILED);
 		shellRegMgrLogError(err, 1);
-		return TelephonyResult(TEL_ERR_FAILED);
 	}
-	return TelephonyResult(TEL_OK);
+	return res;
 }
 
 } /* namespace telephony */

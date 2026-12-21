@@ -224,8 +224,8 @@ float applauncherIconWidgetSize(void)
 	return system::Model::GetType() == 1 ? 120.0f : 138.0f;
 }
 
-/* PLACEHOLDER name: a free view taken for the icon and set up for it, none when the pool is
-   empty or the icon is hidden in the IDU mode (0x810BBED0) */
+/* Allocate a free view for the icon and set it up; returns NULL when the pool is
+   empty or the icon is hidden in IDU mode (0x810BBED0). */
 ApplauncherIconView *applauncherIconPoolAlloc(const common::SharedPtr<ApplauncherIcon> &icon)
 {
 	if (g_applauncherIconPoolFree.size() == 0)

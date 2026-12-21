@@ -233,7 +233,6 @@ extern int npTrophyHeapTerm(void);							/* 0x812E99DE */
 extern void *npTrophyHeapGetContext(void);						/* 0x812E9A76 */
 extern void *npTrophyHeapAlloc(SceSize size);						/* 0x812E9A80 */
 extern void npTrophyHeapFree(void *ptr);						/* 0x812E9AAA */
-extern void npTrophyHeapFreeObj(void *ptr);						/* 0x812E9ADC */
 
 /* Trophy core service functions (0x812C16B4..0x812C7DFC) */
 extern int npTrophyCoreCreateContext(SceUID pid, IPMI::Session *session, int *outCtxId,

@@ -348,10 +348,10 @@ int LiveAreaFeed::HideDialog(bool checkFirst)
 {
 	if (m_dialogId >= 0) {
 		if (checkFirst) {
-			if (activityUiIsDialogActive() != 0)
+			if (filelist::activityUiFindDialogById(m_dialogId) != NULL)
 				activityUiCloseDialogFast();
 		} else {
-			activityUiCloseDialog();
+			filelist::activityUiCloseDialog(m_dialogId);
 		}
 		m_dialogId = -1;
 		return -1;
@@ -363,7 +363,7 @@ int LiveAreaFeed::HideDialog(bool checkFirst)
 LiveAreaFeed::~LiveAreaFeed()
 {
 	if (m_dialogId >= 0) {
-		activityUiCloseDialog();
+		filelist::activityUiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_jobSlots.SetRemovedFunction(NULL, NULL);
@@ -576,7 +576,7 @@ void LiveAreaFeed::SetVisible(bool visible)
 			EnqueueSetLastReadTime();
 		}
 		if (m_dialogId >= 0) {
-			activityUiCloseDialog();
+			filelist::activityUiCloseDialog(m_dialogId);
 			m_dialogId = -1;
 		}
 		m_lockCount = 0;
@@ -599,7 +599,7 @@ void LiveAreaFeed::OnNetChanged()
 void LiveAreaFeed::SetDialogId(int id)
 {
 	if (m_dialogId >= 0)
-		activityUiCloseDialog();
+		filelist::activityUiCloseDialog(m_dialogId);
 	m_dialogId = id;
 }
 
@@ -633,7 +633,7 @@ void LiveAreaFeed::OnRefresh()
 /* 0x8119E85A */
 int LiveAreaFeed::HandleSysUpdateError(int err)
 {
-	if (err != (int)0x80550D12)
+	if (err != (int)0x80550412)
 		return 0;
 	ShellSysupchkParam param;
 	param.caller = "livearea_plugin";
@@ -771,7 +771,7 @@ void LiveAreaFeed::OnItemCountChanged(int count)
 void LiveAreaFeed::OnUpdateResult(int err, int subErr, int mode, bool showDialog)
 {
 	(void)subErr;
-	if (err == (int)0x8055860C && g_liveareaMgr->m_signedInState == 0)
+	if (err == (int)0x8055890C && g_liveareaMgr->m_signedInState == 0)
 		liveareaMgrForcePoll();
 	if (mode != 1 || !showDialog) {
 		if (err == 0)

@@ -177,7 +177,7 @@ public:
 	int GetStatusCode(TrophyHandle *handle, int *outStatusCode);
 	int GetResponseContentLength(TrophyHandle *handle, uint64_t *outContentLength);
 	int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
-	int ReadChecked(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
+	virtual int ReadChecked(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 
 private:
 	TrophyHttpConnPool *m_pool;
@@ -222,6 +222,7 @@ private:
 	TrophyReadBuffer m_readBuf;
 	SceAesContext m_aesCtx;
 	uint8_t m_cbcChain[16];
+	uint8_t m_cbcBlock[16];
 	uint8_t m_ivLoaded;
 	uint8_t *m_derivedKey;
 	uint64_t m_totalDecrypted;
@@ -243,7 +244,7 @@ public:
 			    const TrophyHttpTimeouts *timeouts, char *outUrlBuf,
 			    const char *keyVersion);
 	bool IsOpen() const;
-	int Close();
+	virtual int Close();
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 
 protected:
@@ -390,6 +391,22 @@ public:
 	int InitParser();
 	int FeedChunk(const char *chunk, int length, bool isFinal);
 
+private:
+	/* BxceDocumentHandler overrides (vtable 0x8153B2D0 slots 2..11) */
+	virtual int startElement(void *userData, const char *name, int length,
+				 const BxceAttributeList *attrList);
+	virtual int characters(void *userData, const char *ch, int length);
+	virtual int charactersWithOffset(void *userData, const char *ch, int length, int offset);
+	virtual int endElement(void *userData, const char *name, int length);
+	virtual int entityData(void *userData, int entityType, const char *name, int length);
+	virtual int startDocument(void *userData);
+	virtual int endDocument(void *userData);
+	virtual int skippedText(void *userData, int skippedType, const char *name, int length);
+	virtual int reserved(void *userData);
+	virtual void fatalError(void *userData, int errCode);
+
+public:
+	/* Subclass callbacks (vtable 0x8153B2D0 slots 12..14) */
 	virtual int OnStartElement(const char *name, int length,
 				   const BxceAttributeList *attrs) = 0;
 	virtual int OnEndElement(const char *name, int length) = 0;
@@ -399,15 +416,6 @@ protected:
 	int CheckResultAttribute(const BxceAttributeList *attrs);
 
 private:
-	/* BxceDocumentHandler overrides */
-	virtual int startElement(void *userData, const char *name, int length,
-				 const BxceAttributeList *attrList);
-	virtual int characters(void *userData, const char *ch, int length);
-	virtual int endElement(void *userData, const char *name, int length);
-	virtual int entityData(void *userData, int entityType, const char *name, int length);
-	virtual int skippedText(void *userData, int skippedType, const char *name, int length);
-	virtual int reserved(void *userData);
-
 	BxceSaxParser *m_saxParser;
 	int m_savedSlot;
 	int m_callbackError;
@@ -771,6 +779,11 @@ private:
 class TrophyConfSourceStream : public TrophyHeapObject, public TrophyInputStream {
 public:
 	virtual ~TrophyConfSourceStream() {}
+	virtual int GetSize(uint64_t *outSize)
+	{
+		(void)outSize;
+		return static_cast<int>(0x805516B8u);
+	}
 	virtual int CloseAndRelease() = 0;
 };
 
@@ -797,11 +810,6 @@ public:
 	explicit TrophyConfSourceBase(int sourceKind);
 	virtual ~TrophyConfSourceBase() {}
 
-	virtual int OpenOwnedAssetStream(TrophyHandle *handle, const char *assetName,
-					 TrophyConfSourceStream **outStream) = 0;
-
-	virtual int OpenAssetStream(TrophyHandle *handle, const char *filename,
-				    TrophyInputStream **outStream);
 	virtual int ExtractAssets(TrophyHandle *handle, const TrophyExtractOptions *options,
 				  TrophyConfMeta *outMeta, TrophyExtractedAssetReport *outReport,
 				  TrophyConfData **outDefaultConf,
@@ -831,8 +839,8 @@ public:
 	virtual int Close();
 	virtual int EstimateSpace(TrophyHandle *handle, const TrophyExtractOptions *options,
 				  uint64_t *outUr0Bytes, uint64_t *outUx0Bytes);
-	virtual int OpenOwnedAssetStream(TrophyHandle *handle, const char *assetName,
-					 TrophyConfSourceStream **outStream);
+	virtual int OpenAssetStream(TrophyHandle *handle, const char *assetName,
+				    TrophyInputStream **outStream);
 
 private:
 	TrophyNetClient *m_netClient;

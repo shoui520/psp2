@@ -814,17 +814,10 @@ class Lv1StatusActivityVisualizer : public BaseActivityVisualizer {
 public:
 	static const char *TypeName();
 
-#ifdef FILELIST_CDLG_NPPROFILE2
 	Lv1StatusActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				    paf::cache::CacheManager *cacheManager,
 				    paf::common::SharedPtr<Live2Iterator> iterator,
 				    SceInt64 cellId);
-#else
-	Lv1StatusActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
-				    paf::cache::CacheManager *cacheManager,
-				    const paf::common::SharedPtr<Live2Iterator> &iterator,
-				    SceInt64 cellId);
-#endif
 	virtual ~Lv1StatusActivityVisualizer();
 
 	virtual bool IsInherit(const char *type) const;

@@ -375,11 +375,6 @@ int npTrophyFormatCommDirName(char *outName, const TrophyCommId *commId, const c
 	return 0;
 }
 
-int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId)
-{
-	return npTrophyFormatCommDirName(outName, commId, "");
-}
-
 bool npTrophyIsSceTropDirName(const char *name)
 {
 	return sceClibStrncmp(name, "sce_trop", 9) == 0;
@@ -677,7 +672,19 @@ int npTrophyAppendPathComponentsV(char *path, SceSize pathSize, char sep, int co
 {
 	for (int index = 0; index < count; ++index) {
 		const char *component = va_arg(ap, const char *);
-		int err = npTrophyAppendPathSep(path, pathSize, sep);
+		char sepStr[2];
+		sepStr[0] = sep;
+		sepStr[1] = '\0';
+		(void)sceClibStrnlen(path, 0x7FFFFFFFu);
+		SceSize len = sceClibStrnlen(path, 0x7FFFFFFFu);
+		int err = 0;
+		if (len != 0) {
+			char lastCh = path[len - 1];
+			if (lastCh != sep && lastCh != ':') {
+				if (npTrophyStrlcat(path, sepStr, pathSize) >= pathSize)
+					err = NP_TROPHY_ERR_INSUFFICIENT_BUFFER;
+			}
+		}
 		if (err < 0)
 			return err;
 		if (npTrophyStrlcat(path, component, pathSize) >= pathSize)
@@ -1613,7 +1620,7 @@ int TrophyMemFile::Truncate(TrophyHandle *handle, SceOff length)
 int TrophyMemFile::Sync(TrophyHandle *handle)
 {
 	(void)handle;
-	return NP_TROPHY_ERR_GENERIC;
+	return 0;
 }
 
 int TrophyMemFile::Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead)

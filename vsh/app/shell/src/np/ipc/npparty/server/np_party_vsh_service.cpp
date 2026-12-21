@@ -736,7 +736,11 @@ private:
 static void onImpsMyOnlineStatusChanged(int onlineStatus, void *userArg)
 {
 	(void)userArg;
-	if (onlineStatus != NP_PARTY_IMPS_STATUS_ONLINE || s_partyNiJobQueue == NULL)
+	if (onlineStatus != NP_PARTY_IMPS_STATUS_ONLINE)
+		return;
+
+	paf::common::SharedPtr<paf::job::JobItem> jobRef;
+	if (s_partyNiJobQueue == NULL)
 		return;
 
 	int webApiLibCtx = 0;
@@ -748,7 +752,7 @@ static void onImpsMyOnlineStatusChanged(int onlineStatus, void *userArg)
 	if (job == NULL)
 		return;
 
-	paf::common::SharedPtr<paf::job::JobItem> jobRef(job);
+	jobRef = paf::common::SharedPtr<paf::job::JobItem>(job);
 	s_partyNiJobQueue->Enqueue(jobRef);
 }
 

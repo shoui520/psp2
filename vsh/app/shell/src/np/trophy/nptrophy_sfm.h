@@ -39,59 +39,82 @@ struct TrophyConfTrophyDetails {
 
 class TrophyConfData;
 
+struct TrophyConfUintField : public TrophyHeapObject {
+	uint32_t value;
+
+	TrophyConfUintField() : value(0) {}
+};
+
+struct TrophyConfIntField : public TrophyHeapObject {
+	int value;
+
+	explicit TrophyConfIntField(int initial = 0) : value(initial) {}
+};
+
+struct TrophyConfFlagsField : public TrophyHeapObject {
+	uint32_t featureFlags;
+	uint32_t platformMask;
+
+	TrophyConfFlagsField() : featureFlags(0), platformMask(0) {}
+};
+
 class TrophyConfGroup : public TrophyHeapObject {
 public:
 	inline __attribute__((always_inline)) TrophyConfGroup(TrophyConfData *owner, int groupId)
-		: m_owner(owner), m_groupId(groupId)
+		: m_owner(owner), m_groupId(-2)
 	{
+		(void)groupId;
 	}
 	virtual ~TrophyConfGroup();
 
-	int GetGroupId() const { return m_groupId; }
+	int GetGroupId() const { return m_groupId.value; }
+	void SetGroupId(int groupId) { m_groupId.value = groupId; }
 	TrophyGrowBuffer *GetNameBuffer() { return &m_name; }
 	TrophyGrowBuffer *GetDetailBuffer() { return &m_detail; }
 
 private:
-	TrophyConfData *m_owner;
-	int m_groupId;
-	TrophyGrowBuffer m_name;
-	TrophyGrowBuffer m_detail;
+	TrophyConfData *m_owner;			/* +0x04 */
+	TrophyConfIntField m_groupId;			/* +0x08 */
+	TrophyGrowBuffer m_name;			/* +0x10 */
+	TrophyGrowBuffer m_detail;			/* +0x28 */
 };
 
 class TrophyConfEntry : public TrophyHeapObject {
 public:
 	inline __attribute__((always_inline)) TrophyConfEntry(TrophyConfData *owner, int trophyId,
 							      int orderIndex)
-		: m_owner(owner), m_trophyId(trophyId), m_grade(0), m_orderIndex(orderIndex),
+		: m_owner(owner), m_trophyId(-1), m_grade(0), m_orderIndex(orderIndex),
 		  m_groupId(-2), m_hidden(0), m_platinumId(-1)
 	{
+		(void)trophyId;
 	}
 	virtual ~TrophyConfEntry();
 
 	int SetGrade(int grade);
 	int SetGroupId(int groupId);
 	int SetPlatinumId(int platinumId);
-	void SetHidden(bool hidden) { m_hidden = hidden ? 1 : 0; }
+	void SetHidden(bool hidden) { m_hidden.value = hidden ? 1 : 0; }
+	void SetTrophyId(int trophyId) { m_trophyId.value = trophyId; }
 
-	int GetTrophyId() const { return m_trophyId; }
-	int GetGrade() const { return m_grade; }
-	int GetOrderIndex() const { return m_orderIndex; }
-	int GetGroupId() const { return m_groupId; }
-	bool IsHidden() const { return m_hidden != 0; }
-	int GetPlatinumId() const { return m_platinumId; }
+	int GetTrophyId() const { return m_trophyId.value; }
+	int GetGrade() const { return m_grade.value; }
+	int GetOrderIndex() const { return m_orderIndex.value; }
+	int GetGroupId() const { return m_groupId.value; }
+	bool IsHidden() const { return m_hidden.value != 0; }
+	int GetPlatinumId() const { return m_platinumId.value; }
 	TrophyGrowBuffer *GetNameBuffer() { return &m_name; }
 	TrophyGrowBuffer *GetDetailBuffer() { return &m_detail; }
 
 private:
-	TrophyConfData *m_owner;
-	int m_trophyId;
-	int m_grade;
-	int m_orderIndex;
-	TrophyGrowBuffer m_name;
-	TrophyGrowBuffer m_detail;
-	int m_groupId;
-	int m_hidden;
-	int m_platinumId;
+	TrophyConfData *m_owner;			/* +0x04 */
+	TrophyConfIntField m_trophyId;			/* +0x08 */
+	TrophyConfIntField m_grade;			/* +0x10 */
+	TrophyConfIntField m_orderIndex;		/* +0x18 */
+	TrophyGrowBuffer m_name;			/* +0x20 */
+	TrophyGrowBuffer m_detail;			/* +0x38 */
+	TrophyConfIntField m_groupId;			/* +0x50 */
+	TrophyConfIntField m_hidden;			/* +0x58 */
+	TrophyConfIntField m_platinumId;		/* +0x60 */
 };
 
 class TrophyConfData : public TrophyHeapObject {
@@ -99,16 +122,16 @@ public:
 	TrophyConfData();
 	virtual ~TrophyConfData();
 
-	bool SupportsGroups() const { return (m_featureFlags & 1u) != 0; }
-	uint32_t GetConfVersion() const { return m_confVersion; }
-	uint32_t GetTrophySetVersion() const { return m_trophySetVersion; }
+	bool SupportsGroups() const { return (m_flags.featureFlags & 1u) != 0; }
+	uint32_t GetConfVersion() const { return m_confVersion.value; }
+	uint32_t GetTrophySetVersion() const { return m_trophySetVersion.value; }
 	const TrophyCommId &GetCommId() const { return m_commIdField.value; }
-	uint32_t GetPlatformMask() const { return m_platformMask; }
+	uint32_t GetPlatformMask() const { return m_flags.platformMask; }
 
 	int SetConfVersion(uint32_t version);
 	int SetCommId(const TrophyCommId &commId);
 	int SetTrophySetVersion(uint32_t version);
-	void SetPlatformMask(uint32_t mask) { m_platformMask = mask; }
+	void SetPlatformMask(uint32_t mask) { m_flags.platformMask = mask; }
 
 	int AddGroup(uint32_t groupId, TrophyConfGroup **outGroup);
 	int GetGroup(uint32_t groupId, TrophyConfGroup **outGroup) const;
@@ -126,6 +149,7 @@ public:
 	int CountByGrade(TrophyGradeCounts *outCounts) const;
 	int CountGroupByGrade(int groupId, TrophyGradeCounts *outCounts) const;
 	int BuildGradeBitsets(TrophyGradeBitsets *outBitsets) const;
+	int ExportGradeMasks(NpTrophyFlagArray *outMasks) const;
 	int ExtractTitleDetails(TrophyConfTitleDetails *outDetails) const;
 	int ExtractTrophyDetails(uint32_t trophyId, TrophyConfTrophyDetails *outDetails) const;
 
@@ -133,15 +157,14 @@ public:
 	TrophyGrowBuffer *GetTitleDetailBuffer() { return &m_titleDetail; }
 
 private:
-	uint32_t m_confVersion;
-	TrophyConfCommIdField m_commIdField;
-	uint32_t m_trophySetVersion;
-	TrophyGrowBuffer m_titleName;
-	TrophyGrowBuffer m_titleDetail;
-	uint32_t m_featureFlags;
-	uint32_t m_platformMask;
-	TrophyConfEntry *m_trophies[128];
-	TrophyConfGroup *m_groups[32];
+	TrophyConfUintField m_confVersion;		/* +0x04 */
+	TrophyConfCommIdField m_commIdField;		/* +0x0C */
+	TrophyConfUintField m_trophySetVersion;		/* +0x1C */
+	TrophyGrowBuffer m_titleName;			/* +0x28 */
+	TrophyGrowBuffer m_titleDetail;			/* +0x40 */
+	TrophyConfFlagsField m_flags;			/* +0x58 */
+	TrophyConfEntry *m_trophies[128];		/* +0x64 */
+	TrophyConfGroup *m_groups[32];			/* +0x264 */
 };
 
 /* Strips leading XML comments and extracts <!--Sce-Np-Trophy-Signature: ...--> (0x812EC5CC..0x812ECBBB) */
@@ -152,6 +175,7 @@ public:
 
 	int Init(TrophyInputStream *source);
 	int Term();
+	bool IsOpen() const { return m_source != 0; }
 	int StripHeader(TrophyHandle *handle);
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 	int GetSignature(TrophySfmSignature *outSig, bool *outHasSig) const;

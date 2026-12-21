@@ -1195,414 +1195,408 @@ static __attribute__((noinline)) int telIpcDispatchSyncImpl(IPMI::Session *sessi
 				  IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
 	int result = TEL_ERR_NOT_FOUND;
-	SceSize outBytes = 0;
-
 	switch (methodId) {
 	case 0x050000:
 		result = telRegisterSession(session);
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050001:
 		result = telIpcUnregisterSession(session);
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050002:
 		result = telPopGeneralEvent(session,
 					    (outCount > 0) ? outList[0].pBuffer : NULL,
 					    (outCount > 1) ? static_cast<int *>(outList[1].pBuffer) : NULL);
 		if (outCount > 1)
 			outList[1].outSize = sizeof(int);
-		outBytes = sizeof(TelGeneralLegacyEventRecord);
-		break;
+		outList[0].outSize = sizeof(TelGeneralLegacyEventRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050003:
 		result = telPopSmsEvent(session,
 					(outCount > 0) ? outList[0].pBuffer : NULL,
 					(outCount > 1) ? static_cast<int *>(outList[1].pBuffer) : NULL);
 		if (outCount > 1)
 			outList[1].outSize = sizeof(int);
-		outBytes = sizeof(TelSmsLegacyEventRecord);
-		break;
+		outList[0].outSize = sizeof(TelSmsLegacyEventRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050004:
 		result = telIpcGetGeneralLogicState(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050005:
 		result = telIpcSmsGetServiceState(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050006:
 		if (inCount > 1)
 			result = telIpcSetFlightMode(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050007:
 		result = telIpcGetFlightMode(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050008:
 		if (inCount > 1)
 			result = telIpcSetEnableWwan(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050009:
 		result = telIpcGetEnableWwan(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000A:
 		result = telIpcGetPhoneNumber((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 33;
-		break;
+		outList[0].outSize = 33;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000B:
 		result = telIpcGetImei((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 33;
-		break;
+		outList[0].outSize = 33;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000C:
 		result = telIpcGetIccid((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 21;
-		break;
+		outList[0].outSize = 21;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000D:
 		if (inCount > 1)
 			result = telIpcVerifyPin(static_cast<const char *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000E:
 		if (inCount > 2)
 			result = telIpcUnblockPin(static_cast<const char *>(inList[1].pData),
 						  static_cast<const char *>(inList[2].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05000F:
 		if (inCount > 2)
 			result = telIpcSetPinProtection(*static_cast<const int *>(inList[0].pData),
 							static_cast<const char *>(inList[2].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050010:
 		result = telIpcGetPinProtection(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050011:
 		result = telIpcGetPinStatus(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050012:
 		result = telIpcGetPinRemain(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050013:
 		if (inCount > 2)
 			result = telIpcChangePinCode(static_cast<const char *>(inList[1].pData),
 						     static_cast<const char *>(inList[2].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050014:
 		result = telIpcSmsGetDbPath((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 128;
-		break;
+		outList[0].outSize = 128;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050015:
 		if (inCount > 0)
 			result = telIpcSmsSendSms(*static_cast<const SceUInt64 *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050016:
 		if (inCount > 0)
 			result = telIpcSmsResendSms(*static_cast<const SceUInt64 *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050017:
 		if (inCount > 0)
 			result = telIpcSmsUpdateSmsStatus(
 				static_cast<const TelIpcSmsUpdateStatusReq *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050018:
 		if (inCount > 0)
 			result = telIpcSmsDeleteSmsList(
 				static_cast<const SceUInt64 *>(inList[0].pData),
 				inList[0].dataSize / sizeof(SceUInt64));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050019:
 		result = telIpcSmsDeleteAllSms();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001A:
 		if (inCount > 1)
 			result = telIpcSetApnInfoTemp(static_cast<const char *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001B:
 		if (inCount > 1)
 			result = telIpcSetApnInfoSave(static_cast<const char *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001C:
 		if (inCount > 1)
 			result = telIpcSetApnInfoWithBillingPlan(
 				static_cast<const TelOperatorApnRawRecord *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001D:
 		result = telIpcGetUnsupportedProfile();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001E:
 		result = telIpcRestoreApnInfo();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05001F:
 		if (outCount > 0) {
 			result = telIpcGetMccMncOfImsi(static_cast<int *>(outList[0].pBuffer));
-			outBytes = 8;
+			outList[0].outSize = 8;
 		}
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050020:
 		result = telIpcGetProductTargetOperator(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050021:
 		result = telIpcGetOperatorProfileCount(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050022:
 		if (inCount > 0 && outCount > 0)
 			result = telIpcGetOperatorProfile(
 				*static_cast<const int *>(inList[0].pData),
 				static_cast<TelOperatorProfileRawRecord *>(outList[0].pBuffer));
-		outBytes = sizeof(TelOperatorProfileRawRecord);
-		break;
+		outList[0].outSize = sizeof(TelOperatorProfileRawRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050023:
 		result = telIpcGetApnInfoListCount(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050024:
 		if (inCount > 0 && outCount > 0)
 			result = telIpcGetApnInfoListItem(
 				*static_cast<const int *>(inList[0].pData),
 				static_cast<TelOperatorApnRawRecord *>(outList[0].pBuffer));
-		outBytes = sizeof(TelOperatorApnRawRecord);
-		break;
+		outList[0].outSize = sizeof(TelOperatorApnRawRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050025:
 		result = telIpcGetCurrentApnInfo(
 			(outCount > 0) ? static_cast<TelOperatorApnRawRecord *>(outList[0].pBuffer) : NULL);
-		outBytes = sizeof(TelOperatorApnRawRecord);
-		break;
+		outList[0].outSize = sizeof(TelOperatorApnRawRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050026:
 		result = telIpcRemoveCurrentApnInfo();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050027:
 		result = telIpcStartNetworkScan();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050028:
 		result = telIpcAbortNetworkScan();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050029:
 		result = telIpcGetNetworkScanInfoCount(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002A:
 		if (inCount > 0 && outCount > 0)
 			result = telIpcGetNetworkScanInfo(
 				*static_cast<const int *>(inList[0].pData),
 				static_cast<TelNetScanRawRecord *>(outList[0].pBuffer));
-		outBytes = sizeof(TelNetScanRawRecord);
-		break;
+		outList[0].outSize = sizeof(TelNetScanRawRecord);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002B:
 		result = telIpcSetNetRegisterAuto();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002C:
 		if (inCount > 1)
 			result = telIpcSetNetRegisterInfo(
 				static_cast<const TelNetScanRawRecord *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002D:
 		result = telIpcGetNetRegistrationInfo((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = sizeof(TelIpcNetRegistrationInfo);
-		break;
+		outList[0].outSize = sizeof(TelIpcNetRegistrationInfo);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002E:
 		if (inCount > 0)
 			result = telIpcSetRegistrationAppNetMode(
 				*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05002F:
 		if (inCount > 0)
 			result = telIpcSetDataRoamingPermission(
 				*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050030:
 		result = telIpcGetDataRoamingPermission(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050031:
 		if (inCount > 0)
 			result = telIpcSetDataRoamingDefinition(
 				*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050032:
 		result = telIpcCheckSimCondition(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050033:
 		result = telIpcGetControlKeyState(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050034:
 		result = telIpcGetControlKeyBlockType(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050035:
 		result = telIpcGetNetworkStatusReport();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050036:
 		result = telIpcGetDeviceInfoReport();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050037:
 		result = telIpcGetIsComExist(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050038:
 		result = telIpcGetIsApnInit(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050039:
 		result = telIpcIsOpenSimModel(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003A:
 		result = telIpcGetNetworkSelectionMode(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003B:
 		result = telIpcGetConditionError(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003C:
 		if (inCount > 1)
 			result = telIpcDeactivateSimLock(static_cast<const char *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003D:
 		if (inCount > 1)
 			result = telIpcUnblockSimLock(static_cast<const char *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003E:
 		result = telIpcGetSimLockDeactivateRemain(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05003F:
 		result = telIpcGetSimLockUnblockRemain(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050040:
 		result = telIpcGetCurrentSignalLevel(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050041:
 		if (inCount > 0)
 			result = telIpcSetBillingPlan(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050042:
 		result = telIpcGetBillingPlan(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050043:
 		result = telIpcGetSavedNetworkSelection((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = sizeof(TelIpcNetRegistrationInfo);
-		break;
+		outList[0].outSize = sizeof(TelIpcNetRegistrationInfo);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050044:
 		if (inCount > 0)
 			result = telIpcSetDebugLogEnabled(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050045:
 		result = telIpcReadDebugLogLine((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 257;
-		break;
+		outList[0].outSize = 257;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050046:
 		if (inCount > 0)
 			result = telIpcSetDebugDiagFlag(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050047:
 		result = telIpcGetDebugDiagFlag(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050048:
 		if (inCount > 0)
 			result = telIpcSetDebugForceFlag(*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050049:
 		result = telIpcGetDebugForceFlag(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004A:
 		result = telIpcIsSimActivated(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004B:
 		result = telIpcGetLatestArchiveVersion(
 			(outCount > 0) ? static_cast<SceUInt32 *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004C:
 		result = telIpcGetArchiveVersion(
 			(outCount > 0) ? static_cast<SceUInt32 *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004D:
 		result = telIpcCheckComVersion(
 			(outCount > 0) ? static_cast<int *>(outList[0].pBuffer) : NULL);
-		outBytes = 4;
-		break;
+		outList[0].outSize = 4;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004E:
 		result = telIpcReleasePdpContext();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x05004F:
 		if (inCount > 1)
 			result = telIpcCheckImsiForOperatorCode(
 				static_cast<const TelIpcCheckImsiReq *>(inList[1].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050050:
 		result = telIpcStartApnListDownload();
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050051:
 		if (inCount > 0)
 			result = telIpcCheckContentDownloadAllowed(
 				*static_cast<const int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050052:
 		if (inCount > 0 && outCount > 0)
 			result = telIpcGetDownloadSizeLimit(
 				*static_cast<const unsigned int *>(inList[0].pData),
 				static_cast<SceInt64 *>(outList[0].pBuffer));
-		outBytes = 8;
-		break;
+		outList[0].outSize = 8;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050053:
 		if (inCount > 0)
 			result = telIpcCheckRoamingDownloadAllowed(
 				*static_cast<const unsigned int *>(inList[0].pData));
-		break;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050054:
 		result = telIpcGetModemFirmwareVersion((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 33;
-		break;
+		outList[0].outSize = 33;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	case 0x050055:
 		result = telIpcGetUpdateListUrl((outCount > 0) ? outList[0].pBuffer : NULL);
-		outBytes = 128;
-		break;
+		outList[0].outSize = 128;
+		return session->respondToSyncMethodRequest(result, outList, outCount);
 	default:
 		return kErrUnsupportedMethod;
 	}
-
-	if (outCount > 0 && outBytes != 0)
-		outList[0].outSize = outBytes;
-	return session->respondToSyncMethodRequest(result, outList, outCount);
 }
 
 } /* anonymous namespace */

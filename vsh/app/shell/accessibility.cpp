@@ -866,8 +866,3 @@ static void zoomOnAppEvent(int code, const void *data, SceSize size, void *arg)
 		break;
 	}
 }
-
-void shellReloadAccessibilityState(void)
-{
-	shellAccessibilityApply();
-}

@@ -55,7 +55,7 @@ LiveAreaUpdaterImpl *liveareaUpdaterImplDtor(LiveAreaUpdaterImpl *self)
 int liveareaUpdaterImplStart(LiveAreaUpdaterImpl *self)
 {
 	if (self->m_started)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 	int ret = liveareaDailyTaskStart(self->m_dailyTask);
 	if (ret == 0) {
 		self->m_started = true;
@@ -70,12 +70,12 @@ int liveareaUpdaterImplUpdateContent(LiveAreaUpdaterImpl *self, SceUInt64 *outId
 				     int mode, void *callback, int pageKey)
 {
 	if (!self->m_started)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 	if (titleId != NULL)
 		return liveareaTaskMgrRequestContentUpdate(self->m_taskMgr, outId, titleId, timestamp,
 							   mode == 1, 1, 0, callback,
 							   (void *)pageKey, NULL);
-	return (int)0x80107902;
+	return (int)0x80107C02;
 }
 
 /* 0x811A2B72 */
@@ -84,14 +84,14 @@ int liveareaUpdaterImplCheckPatch(LiveAreaUpdaterImpl *self, SceUInt64 *outId,
 				  void *callback, int pageKey)
 {
 	if (!self->m_started)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 	if (titleId == NULL)
-		return (int)0x80107902;
+		return (int)0x80107C02;
 	if (appType == 1 || appType == 2)
 		return liveareaTaskMgrRequestPatchCheck(self->m_taskMgr, outId, titleId,
 							mode == 1, appType, callback,
 							(void *)pageKey);
-	return (int)0x80107903;
+	return (int)0x80107C03;
 }
 
 /* 0x811A2BC8 */
@@ -99,14 +99,14 @@ int liveareaUpdaterImplUpdateFeed(LiveAreaUpdaterImpl *self, SceUInt64 *outId,
 				  const char *titleId, int mode, void *callback, int pageKey)
 {
 	if (!self->m_started)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 	if (titleId == NULL)
-		return (int)0x80107902;
+		return (int)0x80107C02;
 	if (mode < 2)
 		return liveareaTaskMgrRequestActivityUpdate(self->m_taskMgr, outId, titleId,
 							    mode, mode == 1, callback,
 							    (void *)pageKey);
-	return (int)0x80107902;
+	return (int)0x80107C02;
 }
 
 /* 0x811A2C18 */
@@ -114,7 +114,7 @@ int liveareaUpdaterImplCleanCache(LiveAreaUpdaterImpl *self, SceUInt64 *outId,
 				  const char *titleId, int mode, void *callback, int pageKey)
 {
 	if (!self->m_started)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 	return liveareaTaskMgrRequestClean(self->m_taskMgr, outId, titleId, mode == 1,
 					   callback, (void *)pageKey);
 }

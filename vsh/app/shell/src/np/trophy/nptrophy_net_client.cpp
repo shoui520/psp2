@@ -1328,14 +1328,14 @@ TrophyStatusInfo::TrophyStatusInfo() : fqdn(NULL), intervalSec(0) {}
 TrophyStatusInfo::~TrophyStatusInfo()
 {
 	if (fqdn != NULL)
-		TrophyHeapObject::operator delete(fqdn);
+		npTrophyHeapFree(fqdn);
 }
 
 /* 0x812E3A64 */
 void TrophyStatusInfo::Clear()
 {
 	if (fqdn != NULL) {
-		TrophyHeapObject::operator delete(fqdn);
+		npTrophyHeapFree(fqdn);
 		fqdn = NULL;
 	}
 	intervalSec = 0;
@@ -1350,14 +1350,14 @@ int TrophyStatusInfo::Set(const char *hostFqdn, uint64_t interval)
 	if (len == 0)
 		return NP_TROPHY_ERR_STATUS_INVALID;
 
-	char *copy = static_cast<char *>(TrophyHeapObject::operator new(len + 1));
+	char *copy = static_cast<char *>(npTrophyHeapAlloc(len + 1));
 	if (copy == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 	sceClibMemcpy_safe(copy, hostFqdn, len);
 	copy[len] = '\0';
 
 	if (fqdn != NULL)
-		TrophyHeapObject::operator delete(fqdn);
+		npTrophyHeapFree(fqdn);
 	fqdn = copy;
 	intervalSec = interval;
 	return 0;
@@ -1492,13 +1492,13 @@ TrophyStatusFetcher::TrophyStatusFetcher() : m_fqdnAlloc(NULL)
 TrophyStatusFetcher::~TrophyStatusFetcher()
 {
 	if (m_fqdnAlloc != NULL)
-		TrophyHeapObject::operator delete(m_fqdnAlloc);
+		npTrophyHeapFree(m_fqdnAlloc);
 }
 
 /* 0x812E3B70 */
 int TrophyStatusFetcher::ParseResponse(char *rawBody, SceSize bodyLen, SceSize bufCap)
 {
-	m_fqdnAlloc = static_cast<char *>(TrophyHeapObject::operator new(512));
+	m_fqdnAlloc = static_cast<char *>(npTrophyHeapAlloc(512));
 	if (m_fqdnAlloc == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -1518,7 +1518,7 @@ int TrophyStatusFetcher::ParseResponse(char *rawBody, SceSize bodyLen, SceSize b
 		}
 	}
 
-	TrophyHeapObject::operator delete(m_fqdnAlloc);
+	npTrophyHeapFree(m_fqdnAlloc);
 	m_fqdnAlloc = NULL;
 	return ret;
 }
@@ -1610,7 +1610,7 @@ int TrophyStatusFetcher::Fetch(TrophyHandle *handle, TrophyHttpTemplate *httpTem
 	}
 
 	if (m_fqdnAlloc != NULL) {
-		TrophyHeapObject::operator delete(m_fqdnAlloc);
+		npTrophyHeapFree(m_fqdnAlloc);
 		m_fqdnAlloc = NULL;
 	}
 	if (m_request.IsOpen())
@@ -1770,14 +1770,14 @@ TrophyXmlDateAccumulator::TrophyXmlDateAccumulator(bool requireEndElement)
 TrophyXmlDateAccumulator::~TrophyXmlDateAccumulator()
 {
 	if (m_text != NULL)
-		TrophyHeapObject::operator delete(m_text);
+		npTrophyHeapFree(m_text);
 }
 
 /* 0x812E4D3C */
 void TrophyXmlDateAccumulator::Reset()
 {
 	if (m_text != NULL) {
-		TrophyHeapObject::operator delete(m_text);
+		npTrophyHeapFree(m_text);
 		m_text = NULL;
 	}
 	m_completed = 0;
@@ -1787,7 +1787,7 @@ void TrophyXmlDateAccumulator::Reset()
 int TrophyXmlDateAccumulator::AppendText(const char *chars, SceSize length)
 {
 	if (m_text == NULL) {
-		char *fresh = static_cast<char *>(TrophyHeapObject::operator new(length + 1));
+		char *fresh = static_cast<char *>(npTrophyHeapAlloc(length + 1));
 		if (fresh == NULL)
 			return NP_TROPHY_ERR_OUT_OF_MEMORY;
 		sceClibMemcpy_safe(fresh, chars, length);
@@ -1797,13 +1797,13 @@ int TrophyXmlDateAccumulator::AppendText(const char *chars, SceSize length)
 	}
 
 	SceSize curLen = sceClibStrnlen(m_text, 0x7FFFFFFFu);
-	char *grown = static_cast<char *>(TrophyHeapObject::operator new(curLen + length + 1));
+	char *grown = static_cast<char *>(npTrophyHeapAlloc(curLen + length + 1));
 	if (grown == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 	sceClibMemcpy_safe(grown, m_text, curLen);
 	sceClibMemcpy_safe(grown + curLen, chars, length);
 	grown[curLen + length] = '\0';
-	TrophyHeapObject::operator delete(m_text);
+	npTrophyHeapFree(m_text);
 	m_text = grown;
 	return 0;
 }
@@ -1833,7 +1833,7 @@ int TrophyXmlDateAccumulator::ParseTick(SceRtcTick *outUtc)
 	if (ret < 0)
 		return ret;
 
-	TrophyHeapObject::operator delete(m_text);
+	npTrophyHeapFree(m_text);
 	m_text = NULL;
 	return 0;
 }
@@ -1849,7 +1849,7 @@ TrophyXmlResponseParserBase::~TrophyXmlResponseParserBase()
 {
 	if (m_saxParser != NULL) {
 		ScebXCe_928189AB(m_saxParser);
-		TrophyHeapObject::operator delete(m_saxParser);
+		npTrophyHeapFree(m_saxParser);
 		m_saxParser = NULL;
 	}
 }
@@ -1858,12 +1858,12 @@ TrophyXmlResponseParserBase::~TrophyXmlResponseParserBase()
 int TrophyXmlResponseParserBase::InitParser()
 {
 	m_saxParser = static_cast<BxceSaxParser *>(
-		TrophyHeapObject::operator new(sizeof(BxceSaxParser)));
+		npTrophyHeapAlloc(sizeof(BxceSaxParser)));
 	if (m_saxParser == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
 	if (ScebXCe_C85586BD(m_saxParser) != 0) {
-		TrophyHeapObject::operator delete(m_saxParser);
+		npTrophyHeapFree(m_saxParser);
 		m_saxParser = NULL;
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 	}
@@ -1970,6 +1970,18 @@ int TrophyXmlResponseParserBase::entityData(void *userData, int entityType, cons
 	return 0;
 }
 
+int TrophyXmlResponseParserBase::startDocument(void *userData)
+{
+	(void)userData;
+	return 0;
+}
+
+int TrophyXmlResponseParserBase::endDocument(void *userData)
+{
+	(void)userData;
+	return 0;
+}
+
 /* 0x812D76D8 (TOOL) */
 int TrophyXmlResponseParserBase::skippedText(void *userData, int skippedType, const char *name,
 					     int length)
@@ -1986,6 +1998,22 @@ int TrophyXmlResponseParserBase::reserved(void *userData)
 {
 	(void)userData;
 	return 0;
+}
+
+int TrophyXmlResponseParserBase::charactersWithOffset(void *userData, const char *ch, int length,
+						      int offset)
+{
+	(void)userData;
+	(void)ch;
+	(void)length;
+	(void)offset;
+	return 0;
+}
+
+void TrophyXmlResponseParserBase::fatalError(void *userData, int errCode)
+{
+	(void)userData;
+	(void)errCode;
 }
 
 /* =========================================================================
@@ -2038,12 +2066,12 @@ TrophyXmlDocBuilder::~TrophyXmlDocBuilder()
 int TrophyXmlDocBuilder::Init(const char *rootTag, const TrophyXmlAttrBuilder *rootAttrs,
 			      BxceNodeId *outRootNode)
 {
-	m_doc = static_cast<BxceDocument *>(TrophyHeapObject::operator new(sizeof(BxceDocument)));
+	m_doc = static_cast<BxceDocument *>(npTrophyHeapAlloc(sizeof(BxceDocument)));
 	if (m_doc == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
 	if (ScebXCe_FAB50608(m_doc, 1) != 0) {
-		TrophyHeapObject::operator delete(m_doc);
+		npTrophyHeapFree(m_doc);
 		m_doc = NULL;
 		return NP_TROPHY_ERR_XML_BUILD_ERROR;
 	}
@@ -2054,7 +2082,7 @@ int TrophyXmlDocBuilder::Init(const char *rootTag, const TrophyXmlAttrBuilder *r
 					   NULL, 0);
 	if (node == 0) {
 		ScebXCe_B0891B13(m_doc);
-		TrophyHeapObject::operator delete(m_doc);
+		npTrophyHeapFree(m_doc);
 		m_doc = NULL;
 		return NP_TROPHY_ERR_XML_BUILD_ERROR;
 	}
@@ -2068,7 +2096,7 @@ void TrophyXmlDocBuilder::Term()
 {
 	if (m_doc != NULL) {
 		ScebXCe_B0891B13(m_doc);
-		TrophyHeapObject::operator delete(m_doc);
+		npTrophyHeapFree(m_doc);
 		m_doc = NULL;
 	}
 }
@@ -2562,7 +2590,7 @@ TrophyNetTitleListFetcher::TrophyNetTitleListFetcher()
 TrophyNetTitleListFetcher::~TrophyNetTitleListFetcher()
 {
 	if (m_entries != NULL)
-		TrophyHeapObject::operator delete(m_entries);
+		npTrophyHeapFree(m_entries);
 }
 
 /* 0x812E1C04 */
@@ -2571,7 +2599,7 @@ int TrophyNetTitleListFetcher::Init(const SceNpId *npId, const SceRtcTick *since
 	sceClibMemcpy_safe(&m_npId, npId, sizeof(m_npId));
 	m_sinceUtc = *sinceUtc;
 	m_entries = static_cast<TrophyModifiedPrivacyEntry *>(
-		TrophyHeapObject::operator new(10 * sizeof(TrophyModifiedPrivacyEntry)));
+		npTrophyHeapAlloc(10 * sizeof(TrophyModifiedPrivacyEntry)));
 	if (m_entries == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -2589,7 +2617,7 @@ int TrophyNetTitleListFetcher::FetchNextPage(TrophyHandle *handle, TrophyNetClie
 	ModifiedPrivacyRpc rpc;
 	uint32_t platformMask = TROPHY_PLATFORM_PSP2;
 	TrophyModifiedPrivacyEntry **slotPtrs = static_cast<TrophyModifiedPrivacyEntry **>(
-		TrophyHeapObject::operator new(m_pageSize * sizeof(TrophyModifiedPrivacyEntry *)));
+		npTrophyHeapAlloc(m_pageSize * sizeof(TrophyModifiedPrivacyEntry *)));
 	if (slotPtrs == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -2613,7 +2641,7 @@ int TrophyNetTitleListFetcher::FetchNextPage(TrophyHandle *handle, TrophyNetClie
 			m_startIndex += 10;
 	}
 
-	TrophyHeapObject::operator delete(slotPtrs);
+	npTrophyHeapFree(slotPtrs);
 	return ret;
 }
 
@@ -2641,9 +2669,9 @@ TrophySyncRequestPayload::TrophySyncRequestPayload()
 TrophySyncRequestPayload::~TrophySyncRequestPayload()
 {
 	if (m_unlocks != NULL)
-		TrophyHeapObject::operator delete(m_unlocks);
+		npTrophyHeapFree(m_unlocks);
 	if (m_commSign != NULL)
-		TrophyHeapObject::operator delete(m_commSign);
+		npTrophyHeapFree(m_commSign);
 }
 
 /* 0x812E47F8 */
@@ -2652,7 +2680,7 @@ int TrophySyncRequestPayload::Init(const TrophyCommId *commId, int maxUnlocks)
 	m_commId = *commId;
 	if (maxUnlocks > 0) {
 		m_unlocks = static_cast<TrophySyncRequestUnlock *>(
-			TrophyHeapObject::operator new(
+			npTrophyHeapAlloc(
 				static_cast<SceSize>(maxUnlocks) * sizeof(TrophySyncRequestUnlock)));
 		if (m_unlocks == NULL) {
 			m_unlockCapacity = 0;
@@ -2881,7 +2909,7 @@ TrophySyncTitleRequest::TrophySyncTitleRequest()
 TrophySyncTitleRequest::~TrophySyncTitleRequest()
 {
 	if (m_transEntries != NULL)
-		TrophyHeapObject::operator delete(m_transEntries);
+		npTrophyHeapFree(m_transEntries);
 }
 
 /* 0x812D858A */
@@ -2892,7 +2920,7 @@ int TrophySyncTitleRequest::Init(const TrophyCommId *commId, uint32_t maxTransEn
 		uint32_t capacity = maxTransEntries + 1;
 		SceSize allocBytes = capacity * sizeof(TrophyTransBatchEntry);
 		m_transEntries = static_cast<TrophyTransBatchEntry *>(
-			TrophyHeapObject::operator new(allocBytes));
+			npTrophyHeapAlloc(allocBytes));
 		if (m_transEntries != NULL) {
 			sceClibMemset(m_transEntries, 0, allocBytes);
 			m_transCapacity = capacity;
@@ -3532,17 +3560,6 @@ TrophyConfData *TrophyConfHandle::DetachConfData()
 /* 0x812E1114 */
 TrophyConfSourceBase::TrophyConfSourceBase(int sourceKind) : m_sourceKind(sourceKind) {}
 
-int TrophyConfSourceBase::OpenAssetStream(TrophyHandle *handle, const char *filename,
-					  TrophyInputStream **outStream)
-{
-	TrophyConfSourceStream *owned = NULL;
-	int ret = OpenOwnedAssetStream(handle, filename, &owned);
-	if (ret < 0)
-		return ret;
-	*outStream = owned;
-	return 0;
-}
-
 /* 0x812E1610 */
 int TrophyConfSourceBase::ExtractOneAsset(TrophyConfHandle **ioHandle, TrophyHandle *handle,
 					  TrophyConfSourceBase *source, const char *assetName,
@@ -3550,14 +3567,14 @@ int TrophyConfSourceBase::ExtractOneAsset(TrophyConfHandle **ioHandle, TrophyHan
 					  TrophyAssetDesc *outDesc)
 {
 	TrophyAssetExtractor extractor;
-	TrophyConfSourceStream *stream = NULL;
+	TrophyInputStream *stream = NULL;
 
 	if (*ioHandle != NULL) {
 		delete *ioHandle;
 		*ioHandle = NULL;
 	}
 
-	int ret = source->OpenOwnedAssetStream(handle, assetName, &stream);
+	int ret = source->OpenAssetStream(handle, assetName, &stream);
 	if (ret >= 0) {
 		ret = extractor.Begin(assetName, stream, options, NULL);
 		if (ret >= 0) {
@@ -3572,7 +3589,7 @@ int TrophyConfSourceBase::ExtractOneAsset(TrophyConfHandle **ioHandle, TrophyHan
 	if (extractor.IsActive())
 		extractor.End();
 	if (stream != NULL)
-		stream->CloseAndRelease();
+		static_cast<TrophyConfSourceStream *>(stream)->CloseAndRelease();
 	return ret;
 }
 
@@ -3790,8 +3807,8 @@ int TrophyNetConfSource::EstimateSpace(TrophyHandle *handle, const TrophyExtract
 }
 
 /* 0x812E17B4 */
-int TrophyNetConfSource::OpenOwnedAssetStream(TrophyHandle *handle, const char *assetName,
-					      TrophyConfSourceStream **outStream)
+int TrophyNetConfSource::OpenAssetStream(TrophyHandle *handle, const char *assetName,
+					 TrophyInputStream **outStream)
 {
 	TrophyNetSourceAssetStream *stream = new TrophyNetSourceAssetStream();
 	if (stream == NULL)

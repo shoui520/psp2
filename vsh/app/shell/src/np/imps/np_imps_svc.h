@@ -463,7 +463,7 @@ public:
 	virtual ~NpImpsSvcContext();
 
 	static void *operator new(size_t size);
-	static void operator delete(void *ptr) { npImpsSvcFree(ptr); }
+	static void operator delete(void *ptr);
 
 	virtual void NotifyComplete(int result) = 0;
 	virtual int Execute() = 0;

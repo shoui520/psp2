@@ -116,7 +116,7 @@ int shellLiveAreaDailyCronStart(void)
 	LiveAreaDailyCronJob &inst = LiveAreaDailyCronJob::GetInstance();
 	ShellCron *cron = shellCronGetInstance();
 	if (cron == NULL)
-		return (int)0x80107901;
+		return (int)0x80107C01;
 
 	ShellCronOption option;
 	option.wakeUp = true;

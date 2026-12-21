@@ -54,11 +54,11 @@
 #define NP_TROPHY_ERR_XML_ENTITY_INVALID	-2141907243	/* 0x805516D5 */
 #define NP_TROPHY_ERR_HTTP_NOT_FOUND		-2141907191	/* 0x80551709 */
 
-/* On-disk binary record file magics */
-#define TROPHY_MAGIC_CONF_STAT			0x15D316C7u	/* 366142663 */
-#define TROPHY_MAGIC_DATA_STAT			0xCB05CF8Fu	/* -888807025 */
-#define TROPHY_MAGIC_TRPTITLE			0x17E66372u	/* 400989042 */
-#define TROPHY_MAGIC_TRPTRANS			0x3E3197BAu	/* 1043435450 */
+/* On-disk binary record file magics (verified from IDA disasm) */
+#define TROPHY_MAGIC_CONF_STAT			0x15D2E4C7u	/* 0x812d355e */
+#define TROPHY_MAGIC_DATA_STAT			0xCB05E18Fu	/* 0x812d43ca */
+#define TROPHY_MAGIC_TRPTITLE			0x17E69B72u	/* 0x812d3ea2 */
+#define TROPHY_MAGIC_TRPTRANS			0x3E318FBAu	/* 0x812d3ec2 */
 #define TROPHY_MAGIC_TRPUSER			0x7F159936u	/* 2132121910 */
 
 #define TROPHY_FORMAT_VERSION_V1		0x00010000u
@@ -74,6 +74,7 @@ class TrophySyncTitleResultBase;
 class TrophySyncSessionBase;
 class TrophyNetClient;
 class TrophyStorageArbiter;
+class TrophyRefCountedMount;
 class TrophyUserSession;
 class TrophyContext;
 class TrophyMount;
@@ -103,7 +104,7 @@ struct TrophyJournalState {
 	uint32_t flags;
 	uint64_t sequence;
 
-	void Clear();
+	inline void Clear() { state = 0; flags = 0; sequence = 0; }
 	void Reset();
 	bool Equals(const TrophyJournalState &other) const;
 	bool Matches(const TrophyJournalState &other) const;
@@ -162,6 +163,7 @@ struct TrophyTitleRecord {
 	bool HasPendingUpload() const;
 	bool HasDeferredUploadOnly() const;
 	bool HasInstalledFlag() const;
+	void SetBrokenForCommId(const TrophyCommId *id);
 	void ExportTitleInfo(void *outInfo) const;
 	void ExportSyncInfo(void *outInfo) const;
 };
@@ -373,23 +375,38 @@ public:
 				  TrophyConfHandle **outLocalizedConf) = 0;
 };
 
-/* Helper: acquire/release a locked directory path under TrophyStorageArbiter */
+/* Slot registered with TrophyStorageArbiter (layout confirmed from 0x812CE3D0..0x812CE43D) */
+struct TrophyMountSlot {
+	uint32_t vtableOrFlags;			/* +0x00 */
+	TrophyStorageArbiter *arbiter;		/* +0x04 */
+	uint32_t lockFlags;			/* +0x08 */
+	TrophyHandle *ownerHandle;		/* +0x0C */
+	TrophyRefCountedMount *mountPtr;		/* +0x10 */
+	uint32_t mountRefCount;			/* +0x14 */
+	TrophyRefCountedMount *dataMountPtr;	/* +0x18 */
+	uint32_t dataMountRefCount;		/* +0x1C */
+	TrophyRefCountedMount *backupMountPtr;	/* +0x20 */
+	uint32_t backupMountRefCount;		/* +0x24 */
+
+	int CheckOwner(TrophyHandle *handle) const;
+};
+
+/* Helper: acquire/release a locked directory handle under TrophyStorageArbiter (8B) */
 class TrophyDataDirGuard {
 public:
-	TrophyDataDirGuard() : m_arbiter(NULL) { m_path[0] = '\0'; }
+	TrophyDataDirGuard() : m_owner(NULL), m_mountSlot(NULL) {}
 	~TrophyDataDirGuard();
 
-	int AcquireUserRoot(TrophyStorageArbiter *arbiter, int userId);
-	int AcquireTitleData(TrophyStorageArbiter *arbiter, int userId, const TrophyCommId *commId);
-	int AcquireTitleBackup(TrophyStorageArbiter *arbiter, int userId,
-			       const TrophyCommId *commId);
+	int AcquireUserRoot(TrophyMountSlot *slot, int userId);
+	int AcquireTitleData(TrophyMountSlot *slot, int userId, const TrophyCommId *commId);
+	int AcquireTitleBackup(TrophyMountSlot *slot, int userId, const TrophyCommId *commId);
 	int Release();
-	bool IsAcquired() const { return m_arbiter != NULL; }
-	const char *GetPath() const { return m_path; }
+	bool IsAcquired() const { return m_owner != NULL; }
+	const char *GetPath() const;
 
 private:
-	TrophyStorageArbiter *m_arbiter;
-	char m_path[256];
+	TrophyMountSlot *m_owner;		/* +0x00 */
+	TrophyRefCountedMount **m_mountSlot;	/* +0x04 */
 };
 
 /* =========================================================================
@@ -418,6 +435,7 @@ public:
 	int Open(TrophyHandle *handle, const char *path, int flags, SceMode mode,
 		 TrophyAccountCache *accountCache);
 	int Close();
+	int CloseInternal();
 
 	int BeginTransaction(TrophyHandle *handle, uint32_t journalState, SceSize workBufSize);
 	int CommitTransaction(TrophyHandle *handle, const TrophyDualTick *commitTicks);
@@ -709,6 +727,7 @@ private:
 	uint32_t m_progressSection;		/* +0x60 */
 	uint32_t m_groupProgressSection;	/* +0x64 */
 	uint32_t m_trophyUnlockSection;		/* +0x68 */
+	uint32_t m_reservedSections[3];		/* +0x6C..0x77 (sizeof == 0x78) */
 };
 
 /* =========================================================================
@@ -999,6 +1018,7 @@ public:
 	int Open(TrophyHandle *handle);
 	int Close();
 	bool IsOpen() const;
+	int FlushParams();
 	int NeedsUx0Refresh(TrophyHandle *handle, int userId, const TrophyCommId *commId,
 			    bool *outNeedsRefresh);
 
@@ -1139,6 +1159,7 @@ public:
 
 	int ClearNeedsRecovery(TrophyHandle *handle);
 	int GetNeedsRecovery(TrophyHandle *handle, bool *outNeedsRecovery);
+	int CheckNeedsSync(TrophyHandle *handle, bool *outNeeded);
 	int HasTitle(TrophyHandle *handle, const TrophyCommId *commId, bool *outExists,
 		     TrophyTitleRecord *outRecord);
 	int RemoveTitle(TrophyHandle *handle, const TrophyCommId *commId);
@@ -1181,17 +1202,64 @@ struct TrophyDebugTrophyTarget {
 	int targetId;
 };
 
+class TrophyUserSession : public TrophyHeapObject {
+public:
+	TrophyUserSession();
+	virtual ~TrophyUserSession();
+
+	int OpenIndex(TrophyHandle *handle);
+	int Open(TrophyHandle *handle, void *owner, int userId, uint32_t flags);
+	int EnsureReady(TrophyHandle *handle, uint32_t flags);
+	int Close();
+	int GetAccessMode() const;
+	bool CanWrite() const;
+	int RemoveAllTitles(TrophyHandle *handle);
+	int GetUserFileStatus(TrophyHandle *handle, void *outStatus);
+	int GetUserTitleInfo(TrophyHandle *handle, void *outInfo);
+	int GetNextTitleEntry(TrophyHandle *handle, uint32_t startIndex, uint32_t *outFoundIndex,
+			      void *outTitleInfo);
+	int GetTitleForRemoval(TrophyHandle *handle, void *outTitleInfo, void *outSyncInfo,
+			       void *outGameDetails);
+	int QueryTitleInstallStatus(TrophyHandle *handle, const TrophyCommId *commId,
+				    int *outStatus);
+
+	SceKernelOpenPsId m_openPsId;		/* +0x04 */
+	int m_userId;				/* +0x14 */
+	TrophyMountSlot *m_mountSlot;		/* +0x18 */
+	TrophyUserIndexStorage *m_indexStorage;	/* +0x1C */
+	uint32_t m_sessionState;		/* +0x20 */
+	uint32_t m_flags;			/* +0x24 */
+};
+
+class TrophyRecovery : public TrophyHeapObject {
+public:
+	explicit TrophyRecovery(TrophyUserSession *session);
+
+	int CheckRecoveryNeeded(TrophyHandle *handle, bool *outNeeded);
+	int RebuildTitleRecord(TrophyHandle *handle, const TrophyCommId *commId,
+			       TrophyTitleRecord *outRecord);
+	int VerifyConfStorage(TrophyHandle *handle);
+	int RecoverTitle(TrophyHandle *handle, const TrophyCommId *commId);
+	int PerformRecovery(TrophyHandle *handle);
+
+private:
+	TrophyUserSession *m_session;		/* +0x04 */
+};
+
 class TrophyTitleStorage : public TrophyHeapObject {
 public:
 	TrophyTitleStorage(TrophyUserSession *session, const TrophyCommId *commId);
 	virtual ~TrophyTitleStorage();
 
 	bool IsOpen() const { return m_titleRecord != NULL; }
+	int InitStorageObjects();
 	int EnsureNotInstalledOrRemove(TrophyHandle *handle, const TrophyCommId *commId);
 	int Open(TrophyHandle *handle, uint32_t openFlags);
 	int Close();
 	int MarkBroken(TrophyHandle *handle, int brokenKind);
 	int Uninstall(TrophyHandle *handle);
+	int ExportTitleInfo(TrophyHandle *handle, void *outInfo);
+	int ExportSyncInfo(TrophyHandle *handle, void *outInfo);
 
 	int InstallFromContext(TrophyHandle *handle, TrophyContext *context,
 			       TrophyConfSource *source, int lang, int *outPlatinumId);
@@ -1207,6 +1275,15 @@ public:
 			int *outPlatinumId);
 	int DebugLock(TrophyHandle *handle, const TrophyDebugTrophyTarget *target,
 		      int *outPlatinumId);
+	int UnlockTrophyCore(TrophyHandle *handle, TrophyContext *context, int trophyId,
+			     bool isDebug, int *outPlatinumId);
+	int UnlockGroupTrophiesCore(TrophyHandle *handle, TrophyContext *context, int groupId,
+				    bool isDebug, int *outPlatinumId);
+	int UnlockAllTrophiesCore(TrophyHandle *handle, TrophyContext *context, bool isDebug,
+				  int *outPlatinumId);
+	int LockTrophyCore(TrophyHandle *handle, int trophyId, int *outPlatinumId);
+	int LockGroupTrophiesCore(TrophyHandle *handle, int groupId, int *outPlatinumId);
+	int LockAllTrophiesCore(TrophyHandle *handle, int *outPlatinumId);
 	int SyncUpload(TrophyHandle *handle, uint32_t *outSyncFlags, int *outPlatinumId);
 	int SyncDownload(TrophyHandle *handle, uint32_t *outSyncFlags, int *outPlatinumId);
 
@@ -1226,6 +1303,9 @@ public:
 	int GetTrophyUnlockInfo(TrophyHandle *handle, int trophyId, bool *outVisible,
 				void *outTrophyData);
 
+	int GetTitleStatusForGame(TrophyHandle *handle, const TrophyCommId *commId,
+				  void *trpSource, int *outStatus,
+				  NpTrophyFlagArray *outGradeMasks);
 	int ReadConfHandle(TrophyHandle *handle, TrophyConfHandle **outHandle);
 	int ExtractTitleText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
 			     void *outTitleDetails);
@@ -1291,32 +1371,36 @@ int vshRtcGetCurrentSecureTick(SceRtcTick *tick);
 int SceNpManager_A775A452(void);
 }
 
+/* Network title sync orchestrator (0x812CF29C..0x812CFC93) */
+class TrophyNetTitleListFetcher;
+
+class TrophyNetSync : public TrophyHeapObject {
+public:
+	explicit TrophyNetSync(TrophyUserSession *session);
+	virtual ~TrophyNetSync();
+
+	int Run(TrophyHandle *handle, uint64_t options);
+
+private:
+	int SyncModifiedTitles(TrophyHandle *handle, bool allowInstall, int lang,
+			       uint32_t *outSyncFlags);
+	int SyncLocalTitles(TrophyHandle *handle, uint32_t *outSyncFlags);
+	int InstallTitleFromNet(TrophyHandle *handle, int lang, const TrophyCommId *commId);
+	int FetchModifiedList(TrophyHandle *handle, const SceRtcTick *sinceUtc,
+			      TrophyProgress *outProgress);
+	int RunFullSync(TrophyHandle *handle, int lang);
+	int RunPartialSync(TrophyHandle *handle, bool strictErrors);
+
+	TrophyUserSession *m_session;			/* +0x04 */
+	TrophyNetTitleListFetcher *m_listFetcher;	/* +0x08 */
+};
+
 /* SceNpSnsFb internal bridge helpers (0x81338C08, 0x81338C26, 0x81339D6A, 0x8133CC14) */
-extern int npSnsFbUtilIsShareTrophyEnabled(int *outEnabled);
-extern int npSnsFbUtilDestroyRequest(int reqId);
-static inline __attribute__((always_inline)) int npSnsFbIsEnabled(int *outEnabled)
-{
-	return npSnsFbUtilIsShareTrophyEnabled(outEnabled);
-}
-int npSnsFbCreateContext();
-static inline __attribute__((always_inline)) int npSnsFbDestroyContext(int contextId)
-{
-	return npSnsFbUtilDestroyRequest(contextId);
-}
-struct NpSnsFbTrophyShareItem;
-int npSnsFbShareTrophy(SceInt32 reqId, const char *titleName, const char *iconUrl,
-		       const NpSnsFbTrophyShareItem *trophies, SceUInt32 trophyCount,
-		       SceInt32 *outFbError);
-static inline __attribute__((always_inline)) int npSnsFbPostTrophyFeed(int contextId,
-								       const char *titleName,
-								       const char *iconUrl,
-								       const TrophySnsFeedItem *items,
-								       int itemCount,
-								       int *outServerError)
-{
-	return npSnsFbShareTrophy(contextId, titleName, iconUrl,
-				  reinterpret_cast<const NpSnsFbTrophyShareItem *>(items),
-				  static_cast<SceUInt32>(itemCount), outServerError);
-}
+extern int npSnsFbGetShareTrophy(int *outFlag);
+extern int npSnsFbCreateContext(void);
+extern int npSnsFbDestroyContext(int ctxId);
+extern int npSnsFbCancelContext(int ctxId);
+extern int npSnsFbPostTrophyBatch(int ctxId, const char *titleName, const char *iconUrl,
+				  const void *itemsPtr, int itemCount, int *outFbError);
 
 #endif /* SHELL_NP_TROPHY_STORAGE_H */

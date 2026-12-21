@@ -85,7 +85,7 @@ public:
 	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
 		(void)button;
-		topmenuEndGameHold();
+		topmenuEndBusy();
 		SceCommonGuiDialog_BC311DC0(dialogId);
 
 		enqueueSetRegKeyJob(m_category, m_keyName, m_value);
@@ -193,7 +193,7 @@ void TopmenuHelpMgr::ShowLiveAreaIntroHelp()
 
 	int dialogId = SceCommonGuiDialog_BACBA7F2(&param);
 	if (dialogId < 0)
-		topmenuEndGameHold();
+		topmenuEndBusy();
 
 	if (paf::system::Model::GetType() == paf::system::Model::Type_Dolce) {
 		paf::ui::Widget *contents = SceCommonGuiDialog_8947FC23(dialogId, 10);
@@ -249,7 +249,7 @@ void TopmenuHelpMgr::ShowLiveAreaPeelHelp()
 	if (dialogId >= 0)
 		focusHelpDialogScrollPart(dialogId);
 	else
-		topmenuEndGameHold();
+		topmenuEndBusy();
 }
 
 /* 0x812955DA */
@@ -309,7 +309,7 @@ void TopmenuHelpMgr::ShowHomeHelp()
 	}
 
 	if (dialogId >= 0) {
-		topmenuBeginGameHold();
+		topmenuBeginBusy();
 		focusHelpDialogScrollPart(dialogId);
 	}
 }
@@ -366,7 +366,7 @@ void TopmenuHelpMgr::ShowEditHelp()
 
 	int dialogId = SceCommonGuiDialog_BACBA7F2(&param);
 	if (dialogId >= 0) {
-		topmenuBeginGameHold();
+		topmenuBeginBusy();
 		focusHelpDialogScrollPart(dialogId);
 	}
 }
@@ -391,7 +391,7 @@ void topmenuHelpPrepareLiveAreaIntro(void)
 		return;
 	if (g_topmenuHelpMgr->m_liveAreaHelpLevel == 0) {
 		g_topmenuHelpMgr->m_liveAreaIntroPending = true;
-		topmenuBeginGameHold();
+		topmenuBeginBusy();
 	}
 }
 
@@ -411,7 +411,7 @@ void topmenuHelpCancelLiveAreaIntro(void)
 	if (g_topmenuHelpMgr->m_liveAreaIntroPending &&
 	    g_topmenuHelpMgr->m_liveAreaHelpLevel == 0) {
 		g_topmenuHelpMgr->m_liveAreaIntroPending = false;
-		topmenuEndGameHold();
+		topmenuEndBusy();
 	}
 }
 
@@ -422,7 +422,7 @@ void topmenuHelpPrepareLiveAreaPeel(void)
 		return;
 	if (g_topmenuHelpMgr->m_liveAreaHelpLevel == 1) {
 		g_topmenuHelpMgr->m_liveAreaPeelPending = true;
-		topmenuBeginGameHold();
+		topmenuBeginBusy();
 	}
 }
 

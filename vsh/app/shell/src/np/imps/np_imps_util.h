@@ -410,7 +410,7 @@ class NpImpsProcessHsm;
 class NpImpsUtilMpState : public paf::thread::Thread {
 public:
 	NpImpsUtilMpState();
-	virtual ~NpImpsUtilMpState();
+	virtual ~NpImpsUtilMpState() {}
 	virtual void EntryFunction();
 
 	int OnProcessCreated(SceUID processId, int appId);

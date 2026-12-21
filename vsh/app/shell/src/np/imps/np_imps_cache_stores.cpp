@@ -1649,52 +1649,103 @@ int NpImpsCacheFriendStoreImpl::FetchAndApply(
 
 /* 0x81302A34: update presence for a friend (single platform or all platforms) */
 int NpImpsCacheFriendStoreImpl::UpdatePresence(const SceNpId *npId,
-					       NpImpsSvcPresenceData **newPresence,
-					       int platform)
+					       NpImpsSvcPresenceData **newPresence)
 {
+	typedef NpImpsRefPtr<NpImpsSvcPresenceData> PresenceRef;
 	m_mutex->Lock();
-	NpImpsCacheFriendEntryImpl *entry = FindLocked(npId);
-	if (entry == NULL) {
-		m_mutex->Unlock();
-		return NP_IMPS_SVC_ERROR_NO_PRESENCE;
-	}
-	entry->AddRef();
 
-	int ret = 0;
-	int firstPlatform = (platform == NP_IMPS_SVC_PLATFORM_UNSPECIFIED)
-				    ? NP_IMPS_SVC_PLATFORM_PSP2
-				    : platform;
-	int lastPlatform = (platform == NP_IMPS_SVC_PLATFORM_UNSPECIFIED)
-				   ? NP_IMPS_SVC_PLATFORM_PS3
-				   : platform;
+	NpImpsSvcPresenceData *prevPresence = NULL;
+	NpImpsSvcPresenceData *clonedPresence = NULL;
+	NpImpsSvcPresenceDiffFlags diffFlags;
+	sce_paf_memset(&diffFlags, 0, sizeof(diffFlags));
 
-	for (int curPlat = firstPlatform; curPlat <= lastPlatform; ++curPlat) {
-		NpImpsSvcPresenceDiffFlags diffFlags;
-		sce_paf_memset(&diffFlags, 0, sizeof(diffFlags));
-		NpImpsSvcPresenceData *prevPresence = NULL;
-
-		ret = entry->UpdatePresenceForPlatform(newPresence, &diffFlags,
-						       &prevPresence, curPlat);
-		if (ret >= 0 && m_sink != NULL) {
-			if (diffFlags.effectiveStatusChanged != 0) {
-				m_sink->NotifyFriendContextChanged(&entry,
-								   entry->GetFriendContext(),
-								   NULL);
+	PresenceRef inRef(*newPresence);
+	int ret = NpImpsSvcPresenceData::Clone(&clonedPresence, inRef.Get());
+	if (ret >= 0) {
+		NpImpsCacheFriendEntryImpl *entry = FindLocked(npId);
+		ret = (entry != NULL) ? 0 : NP_IMPS_SVC_ERROR_NO_PRESENCE;
+		if (ret >= 0) {
+			int parsedPlatform = npImpsSvcParsePlatformTag(npId);
+			if (parsedPlatform == NP_IMPS_SVC_PLATFORM_UNSPECIFIED) {
+				int prevCtx = entry->GetFriendContext();
+				for (int curPlat = NP_IMPS_SVC_PLATFORM_PSP2;
+				     curPlat < 3; ++curPlat) {
+					PresenceRef platInRef(*newPresence);
+					ret = entry->UpdatePresenceForPlatform(
+						&platInRef.m_ptr, &diffFlags,
+						&prevPresence, curPlat);
+					if (ret < 0)
+						break;
+					if (curPlat == NP_IMPS_SVC_PLATFORM_PSP2) {
+						FriendEntryRef entryRef(entry);
+						PresenceRef newRef(clonedPresence);
+						PresenceRef oldRef(prevPresence);
+						ret = m_sink->NotifyFriendPresenceChanged(
+							&entryRef.m_ptr, &newRef.m_ptr,
+							&oldRef.m_ptr, &diffFlags);
+						if (ret < 0)
+							break;
+					}
+					{
+						FriendEntryRef entryRef(entry);
+						PresenceRef newRef(clonedPresence);
+						PresenceRef oldRef(prevPresence);
+						ret = m_sink->NotifyPlatformPresenceChanged(
+							&entryRef.m_ptr, &newRef.m_ptr,
+							&oldRef.m_ptr, &diffFlags, curPlat);
+					}
+					if (ret < 0)
+						break;
+				}
+				if (ret >= 0 && prevCtx != entry->GetFriendContext()) {
+					FriendEntryRef entryRef(entry);
+					ret = m_sink->NotifyFriendContextChanged(
+						&entryRef.m_ptr,
+						entry->GetFriendContext(),
+						reinterpret_cast<void *>(prevCtx));
+				}
+			} else if (parsedPlatform != -1) {
+				int prevCtx = entry->GetFriendContext();
+				PresenceRef platInRef(*newPresence);
+				ret = entry->UpdatePresenceForPlatform(
+					&platInRef.m_ptr, &diffFlags,
+					&prevPresence, parsedPlatform);
+				if (ret >= 0) {
+					if (prevCtx != entry->GetFriendContext()) {
+						FriendEntryRef entryRef(entry);
+						ret = m_sink->NotifyFriendContextChanged(
+							&entryRef.m_ptr,
+							entry->GetFriendContext(),
+							reinterpret_cast<void *>(prevCtx));
+					}
+					if (ret >= 0) {
+						if (parsedPlatform == NP_IMPS_SVC_PLATFORM_PSP2) {
+							FriendEntryRef entryRef(entry);
+							PresenceRef newRef(clonedPresence);
+							PresenceRef oldRef(prevPresence);
+							ret = m_sink->NotifyFriendPresenceChanged(
+								&entryRef.m_ptr, &newRef.m_ptr,
+								&oldRef.m_ptr, &diffFlags);
+						}
+						if (ret >= 0) {
+							FriendEntryRef entryRef(entry);
+							PresenceRef newRef(clonedPresence);
+							PresenceRef oldRef(prevPresence);
+							ret = m_sink->NotifyPlatformPresenceChanged(
+								&entryRef.m_ptr, &newRef.m_ptr,
+								&oldRef.m_ptr, &diffFlags,
+								parsedPlatform);
+						}
+					}
+				}
 			}
-			if (curPlat == NP_IMPS_SVC_PLATFORM_PSP2) {
-				m_sink->NotifyFriendPresenceChanged(&entry, newPresence,
-								    &prevPresence, &diffFlags);
-			}
-			m_sink->NotifyPlatformPresenceChanged(&entry, newPresence,
-							      &prevPresence, &diffFlags, curPlat);
 		}
-		if (prevPresence != NULL)
-			prevPresence->Release();
-		if (ret < 0)
-			break;
 	}
 
-	entry->Release();
+	if (clonedPresence != NULL)
+		clonedPresence->Release();
+	if (prevPresence != NULL)
+		prevPresence->Release();
 	m_mutex->Unlock();
 	return ret;
 }
@@ -1715,7 +1766,7 @@ int NpImpsCacheFriendStoreImpl::ResetAllPresenceOffline()
 
 	for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SceNpId npId = it->first;
-		UpdatePresence(&npId, &offlinePresence, NP_IMPS_SVC_PLATFORM_UNSPECIFIED);
+		UpdatePresence(&npId, &offlinePresence);
 	}
 
 	offlinePresence->Release();

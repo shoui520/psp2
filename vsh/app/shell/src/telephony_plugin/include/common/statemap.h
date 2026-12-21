@@ -17,7 +17,7 @@ public:
 		: m_name(name), m_stateId(stateId)
 	{
 	}
-	virtual ~State() {}
+	virtual ~State() { m_name = NULL; }
 
 	const char *getName() const { return m_name; }
 	int getId() const { return m_stateId; }

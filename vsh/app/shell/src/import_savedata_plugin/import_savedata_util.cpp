@@ -410,6 +410,10 @@ SceInt32 importSavedataCopyFileStream(const char *srcPath, const char *dstPath,
 	SceInt64 copied = 0;
 	SceInt32 err = IMPORT_SAVEDATA_ERR_GENERAL;
 
+	paf::common::SharedPtr<paf::File> srcFile;
+	paf::common::SharedPtr<paf::File> dstFile;
+	paf::common::SharedPtr<paf::MallocBuffer> ioBuffer;
+
 	if (srcPath == NULL || dstPath == NULL) {
 		if (outErrorStage != NULL)
 			*outErrorStage = 2;
@@ -423,16 +427,14 @@ SceInt32 importSavedataCopyFileStream(const char *srcPath, const char *dstPath,
 		return static_cast<SceInt32>(fileSize);
 	}
 
-	paf::common::SharedPtr<paf::File> srcFile =
-		paf::LocalFile::Open(srcPath, 0x10001u, 6u, &err);
+	srcFile = paf::LocalFile::Open(srcPath, 0x10001u, 6u, &err);
 	if (err != 0) {
 		if (outErrorStage != NULL)
 			*outErrorStage = 0;
 		return err;
 	}
 
-	paf::common::SharedPtr<paf::File> dstFile =
-		paf::LocalFile::Open(dstPath, 0x10602u, 6u, &err);
+	dstFile = paf::LocalFile::Open(dstPath, 0x10602u, 6u, &err);
 	if (err != 0) {
 		if (outErrorStage != NULL)
 			*outErrorStage = 1;
@@ -441,7 +443,7 @@ SceInt32 importSavedataCopyFileStream(const char *srcPath, const char *dstPath,
 		return err;
 	}
 
-	paf::common::SharedPtr<paf::MallocBuffer> ioBuffer = paf::MallocBuffer::Allocate(0x8000u);
+	ioBuffer = paf::MallocBuffer::Allocate(0x8000u);
 	if (ioBuffer.get() == NULL || ioBuffer->GetSize() == 0) {
 		err = IMPORT_SAVEDATA_ERR_NO_MEMORY;
 		if (outErrorStage != NULL)

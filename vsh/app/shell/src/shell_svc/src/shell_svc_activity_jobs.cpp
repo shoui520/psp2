@@ -496,6 +496,6 @@ int shellSvcActivityCheckEnabled(void)
 	if (r == 1)
 		return 0;
 	if (r == 0)
-		return (int)0x80552C06;
+		return (int)0x80552306;
 	return r;
 }

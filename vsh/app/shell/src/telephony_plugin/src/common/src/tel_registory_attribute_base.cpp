@@ -17,13 +17,15 @@ TelRegistoryAttributeBase::TelRegistoryAttributeBase()
 /* 0x813E287C */
 TelephonyResult TelRegistoryAttributeBase::Initialize()
 {
-	return m_accessor.Initialize();
+	return m_accessor.TelRegistoryAccessor::Initialize();
 }
 
 /* 0x813E2886 */
 TelephonyResult TelRegistoryAttributeBase::Terminate()
 {
-	return m_accessor.Terminate();
+	TelephonyResult res;
+	res = m_accessor.TelRegistoryAccessor::Terminate();
+	return res;
 }
 
 /* 0x813E28C4 */
@@ -102,12 +104,15 @@ TelephonyResult TelRegistoryAttributeBase::GetAttribute(TelAttributeValue *outAt
 /* 0x813E2E80 */
 TelephonyResult TelRegistoryAttributeBase::SetInt(int attrId, int value)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.SetInt(paf::string(entry->keyName), value);
 		if (res.GetCode() != TEL_OK)
@@ -122,12 +127,15 @@ TelephonyResult TelRegistoryAttributeBase::SetInt(int attrId, int value)
 /* 0x813E2FE2 */
 TelephonyResult TelRegistoryAttributeBase::GetInt(int attrId, int *outValue)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.GetInt(paf::string(entry->keyName), outValue);
 		if (res.GetCode() != TEL_OK)
@@ -142,12 +150,15 @@ TelephonyResult TelRegistoryAttributeBase::GetInt(int attrId, int *outValue)
 /* 0x813E313A */
 TelephonyResult TelRegistoryAttributeBase::SetFloat(int attrId, float value)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.SetFloat(paf::string(entry->keyName), value);
 		if (res.GetCode() != TEL_OK)
@@ -162,12 +173,15 @@ TelephonyResult TelRegistoryAttributeBase::SetFloat(int attrId, float value)
 /* 0x813E329C */
 TelephonyResult TelRegistoryAttributeBase::GetFloat(int attrId, float *outValue)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.GetFloat(paf::string(entry->keyName), outValue);
 		if (res.GetCode() != TEL_OK)
@@ -182,12 +196,15 @@ TelephonyResult TelRegistoryAttributeBase::GetFloat(int attrId, float *outValue)
 /* 0x813E33F4 */
 TelephonyResult TelRegistoryAttributeBase::SetString(int attrId, const paf::string &value)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.SetString(paf::string(entry->keyName), value,
 					   entry->maxStringSize);
@@ -203,12 +220,15 @@ TelephonyResult TelRegistoryAttributeBase::SetString(int attrId, const paf::stri
 /* 0x813E3558 */
 TelephonyResult TelRegistoryAttributeBase::GetString(int attrId, paf::string *outValue)
 {
+	TelephonyResult res;
 	const TelAttributeEntry *entry = FindEntry(attrId);
-	if (entry == NULL)
-		return TelephonyResult(TEL_ERR_NOT_FOUND);
+	if (entry == NULL) {
+		res.SetCode(TEL_ERR_NOT_FOUND);
+		return res;
+	}
 
 	m_mutex.Lock();
-	TelephonyResult res = m_accessor.Open(paf::string(entry->categoryOrPath));
+	res = m_accessor.Open(paf::string(entry->categoryOrPath));
 	if (res.GetCode() == TEL_OK) {
 		res = m_accessor.GetString(paf::string(entry->keyName), outValue);
 		if (res.GetCode() != TEL_OK)

@@ -157,7 +157,6 @@ struct TrophyAllocHeader {
 
 #ifdef NP_TROPHY_INLINE_HELPERS
 static inline __attribute__((always_inline))
-#endif
 void npTrophyHeapFreeObj(void *ptr)
 {
 	if (ptr == NULL)
@@ -166,6 +165,7 @@ void npTrophyHeapFreeObj(void *ptr)
 	TrophyHeapAllocator *allocator = header->allocator;
 	allocator->free(header, allocator->userCtx);
 }
+#endif
 
 void *TrophyHeapObject::operator new(size_t size)
 {
@@ -180,7 +180,9 @@ void *TrophyHeapObject::operator new(size_t size)
 
 void TrophyHeapObject::operator delete(void *ptr)
 {
-	npTrophyHeapFreeObj(ptr);
+	TrophyAllocHeader *header = static_cast<TrophyAllocHeader *>(ptr) - 1;
+	TrophyHeapAllocator *allocator = header->allocator;
+	allocator->free(header, allocator->userCtx);
 }
 
 /* --- TrophyCommId (0x812E9AEC..0x812E9D63) --- */

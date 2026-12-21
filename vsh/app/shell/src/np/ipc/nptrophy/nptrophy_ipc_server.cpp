@@ -334,11 +334,6 @@ int SceNpTrophyJobBase::Cancel(int cancelError)
 	return NpTrophyRuntimeJob::Cancel(cancelError);
 }
 
-void SceNpTrophyJobBase::operator delete(void *ptr)
-{
-	npTrophyHeapFreeObj(ptr);
-}
-
 /* Trophy job queue lifecycle (0x812270D2..0x812271C4) */
 static int npTrophyQueueCreate(void)
 {
@@ -359,7 +354,7 @@ static int npTrophyQueueCreate(void)
 				return 0;
 			}
 		}
-		npTrophyHeapFreeObj(queue);
+		TrophyHeapObject::operator delete(queue);
 	}
 	return ret;
 }
@@ -369,7 +364,7 @@ static void npTrophyQueueDestroy(void)
 	if (s_trophyJobQueue != NULL) {
 		s_trophyJobQueue->CancelAll(NP_TROPHY_ERR_SERVER_STOPPED);
 		s_trophyJobQueue->Stop();
-		npTrophyHeapFreeObj(s_trophyJobQueue);
+		TrophyHeapObject::operator delete(s_trophyJobQueue);
 		s_trophyJobQueue = NULL;
 	}
 }

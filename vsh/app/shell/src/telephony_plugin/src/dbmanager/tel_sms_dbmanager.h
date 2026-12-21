@@ -41,29 +41,41 @@ enum TelSmsDbManagerType {
 	TEL_SMS_DBMANAGER_SQLITE = 0
 };
 
-/* Event payload carrying a message ID for DB insert/update/delete notifications */
-class TelSmsDbMessageIdEvent : public TelEventInfo {
+/* Event payload carrying a message ID (vtable 0x815364D4) */
+class TelSmsMessageIdEvent : public TelEventInfo {
 public:
-	TelSmsDbMessageIdEvent(int eventId, int status, int detail,
-			       const TelSmsMessageId &messageId)
+	TelSmsMessageIdEvent(int eventId, const TelSmsMessageId &messageId)
+		: TelEventInfo(eventId, -1, -1), m_messageId(messageId)
+	{
+		SetCategory(2);
+	}
+	TelSmsMessageIdEvent(int eventId, int eventArg, const TelSmsMessageId &messageId)
+		: TelEventInfo(eventId, eventArg, -1), m_messageId(messageId)
+	{
+		SetCategory(2);
+	}
+	TelSmsMessageIdEvent(int eventId, int status, int detail,
+			     const TelSmsMessageId &messageId)
 		: TelEventInfo(eventId, status, detail), m_messageId(messageId)
 	{
 		SetCategory(2);
 	}
-	virtual ~TelSmsDbMessageIdEvent() {}
+	virtual ~TelSmsMessageIdEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
-		return paf::common::SharedPtr<TelObject>(new TelSmsDbMessageIdEvent(*this));
+		return paf::common::SharedPtr<TelObject>(new TelSmsMessageIdEvent(*this));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_messageId.IsValid(); }
 	virtual void SetEventData(const TelSmsMessageId &messageId) { m_messageId = messageId; }
 	virtual void GetEventData(TelSmsMessageId *outId) const { *outId = m_messageId; }
 
-	const TelSmsMessageId &GetMessageId() const { return m_messageId; }
+	virtual const TelSmsMessageId &GetMessageId() const { return m_messageId; }
 
 private:
 	TelSmsMessageId m_messageId;
 };
+
+typedef TelSmsMessageIdEvent TelSmsDbMessageIdEvent;
 
 /* Event payload carrying a full TelSmsMessage (event 1542) */
 class TelSmsDbMessageEvent : public TelEventInfo {
@@ -82,7 +94,7 @@ public:
 	virtual void SetEventData(const TelSmsMessage &message) { m_message = message; }
 	virtual void GetEventData(TelSmsMessage *outMessage) const { *outMessage = m_message; }
 
-	const TelSmsMessage &GetMessage() const { return m_message; }
+	virtual const TelSmsMessage &GetMessage() const { return m_message; }
 
 private:
 	TelSmsMessage m_message;
@@ -107,7 +119,10 @@ public:
 	void SetAllMessages(bool allMessages) { m_allMessages = allMessages; }
 	bool IsEmpty() const;
 	const paf::vector<TelSmsAddress> &GetAddresses() const { return m_addresses.GetItems(); }
-	void SetAddresses(const paf::vector<TelSmsAddress> &addresses);
+	void SetAddresses(const paf::vector<TelSmsAddress> &addresses)
+	{
+		m_addresses.GetItems() = addresses;
+	}
 
 private:
 	TelSmsMessageId m_filterId;
@@ -164,6 +179,8 @@ public:
 	virtual TelephonyResult DeleteMessages(const paf::vector<TelSmsMessageId> &messageIds);
 	virtual TelephonyResult DeleteAllMessages();
 	virtual TelephonyResult DeleteMessagesByFilter(const TelSmsFilter &filter);
+	/* slot 16 (+0x40): 0x8142b968 -> TEL_ERR_NOT_SUPPORTED */
+	virtual TelephonyResult ReservedUnsupported16() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
 	virtual TelephonyResult GetMessageById(const TelSmsMessageId &messageId,
 					       TelSmsMessage *outMessage);
 	virtual TelephonyResult FindConcatenatedMessage(TelSmsTimeUnit timeUnit, int timeOffset,
@@ -191,6 +208,14 @@ public:
 						       paf::string *outCountSql,
 						       paf::string *outSelectSql);
 	virtual TelephonyResult LoadFilterPeers(TelSmsFilter *filter);
+	/* slots 29..35 (+0x74..+0x8c): 0x8142b968 -> TEL_ERR_NOT_SUPPORTED */
+	virtual TelephonyResult ReservedUnsupported29() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported30() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported31() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported32() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported33() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported34() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual TelephonyResult ReservedUnsupported35() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
 	virtual TelephonyResult FindMessageIdsByStatus(const int *status,
 						       paf::vector<TelSmsMessageId> *outIds);
 	virtual TelephonyResult GetConcatenatedPduStatus(const TelSmsMessageId &messageId,
@@ -198,6 +223,9 @@ public:
 							 int *outReferenceNumber,
 							 int *outTotalNumber,
 							 int *outReceivedCount);
+	/* slot 38 (+0x98): 0x8142b968 -> TEL_ERR_NOT_SUPPORTED; slot 39 (+0x9c): 0x814098dc -> no-op */
+	virtual TelephonyResult ReservedUnsupported38() { TelephonyResult r; r.SetCode(TEL_ERR_NOT_SUPPORTED); return r; }
+	virtual void ReservedNoOp39() {}
 	virtual TelephonyResult InsertPdu(const TelSmsMessageId &messageId,
 					  const TelSmsAddress &sender, int csmsReferenceNumber,
 					  int csmsSequenceNumber, int totalNumber,

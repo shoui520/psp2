@@ -20,7 +20,7 @@ static void onOnlineStorageUnloaded(void *userdata)
 {
 	(void)userdata;
 	s_onlineStorageActive = false;
-	topmenuEndGameHold();
+	topmenuEndBusy();
 }
 
 /* 0x8129984C */
@@ -55,7 +55,7 @@ int topmenuLaunchOnlineStorage(const LsdbAppInfoPtr *appInfo)
 
 	if (loadOnlineStoragePlugin(appInfo) == 0) {
 		s_onlineStorageActive = true;
-		topmenuBeginGameHold();
+		topmenuBeginBusy();
 	}
 	return 1;
 }

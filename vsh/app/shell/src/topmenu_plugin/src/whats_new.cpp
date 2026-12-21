@@ -235,7 +235,7 @@ static void onNsxDataUpdated(void *userData)
 }
 
 /* 0x81283FCC */
-static void triggerDetachedNsxRefresh(void)
+static __attribute__((noinline)) void triggerDetachedNsxRefresh(void)
 {
 	enqueueGetNsxObjJob(true);
 }
@@ -542,7 +542,7 @@ void TopmenuWhatsNewMgr::Hide()
 }
 
 /* 0x81283E6C */
-__attribute__((noinline)) void TopmenuWhatsNewMgr::OnHideFinished()
+inline __attribute__((always_inline)) void TopmenuWhatsNewMgr::OnHideFinished()
 {
 	if (m_panelWidget != NULL) {
 		m_panelWidget->DestroyWidget();

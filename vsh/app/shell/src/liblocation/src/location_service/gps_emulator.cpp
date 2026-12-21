@@ -312,12 +312,12 @@ static __attribute__((noinline)) void gpsEmuTraceLocation(const GpsLocation *loc
 }
 
 /* (0x81373F10) Copies hour/minute/second/microsecond into a SceDateTime */
-static void gpsEmuCopyTimeToDateTime(SceDateTime *dst, const GpsEmuGgaTime *src)
+static __attribute__((noinline)) void gpsEmuCopyTimeToDateTime(SceDateTime *dst, GpsEmuGgaTime src)
 {
-	dst->hour = src->hour;
-	dst->minute = src->minute;
-	dst->second = src->second;
-	dst->microsecond = src->microsecond;
+	dst->hour = src.hour;
+	dst->minute = src.minute;
+	dst->second = src.second;
+	dst->microsecond = src.microsecond;
 }
 
 static inline __attribute__((always_inline)) char *gpsEmuCopyToken(const unsigned char *tokenStart, SceSize tokenLen)
@@ -396,13 +396,16 @@ int gpsEmuClose(void)
 /* (0x81373420) Public entry: query current emulator state */
 int gpsEmuGetSatellites(int *outStatus)
 {
-	if (outStatus == NULL)
-		return GPS_EMU_ERR_INVALID_ARG;
-	bool locked = gpsEmuLockMutex(GPS_EMU_MUTEX_API);
-	*outStatus = gpsEmuGetStateLocked();
-	if (locked)
-		gpsEmuUnlockMutex(GPS_EMU_MUTEX_API);
-	return 0;
+	int ret = 0;
+	if (outStatus == NULL) {
+		ret = GPS_EMU_ERR_INVALID_ARG;
+	} else {
+		int locked = gpsEmuLockMutex(GPS_EMU_MUTEX_API);
+		*outStatus = gpsEmuGetStateLocked();
+		if (locked == 1)
+			gpsEmuUnlockMutex(GPS_EMU_MUTEX_API);
+	}
+	return ret;
 }
 
 /* (0x8137344E) Public entry: copy latest emulated position and satellite data */
@@ -506,7 +509,7 @@ static int gpsEmuPowerCallback(int notifyId, int notifyCount, int powerFlags, vo
 		s_gpsEmuSuspended = 1;
 	} else if ((powerFlags & GPS_EMU_POWER_RESUME_BIT) != 0 && s_gpsEmuSuspended == 1) {
 		s_gpsEmuSuspended = 0;
-		if (s_gpsEmuCtx != NULL && s_gpsEmuCtx->suspendEventFlag >= 0)
+		if (s_gpsEmuCtx->suspendEventFlag >= 0)
 			sceKernelSetEventFlag(s_gpsEmuCtx->suspendEventFlag, GPS_EMU_EVF_RESUME);
 	}
 	return 0;
@@ -781,18 +784,18 @@ static inline __attribute__((always_inline)) bool gpsEmuComputeEpochDelta(const 
 		} else {
 			firstDate = prevRec->rmcDateTime;
 			secondDate = prevRec->rmcDateTime;
-			gpsEmuCopyTimeToDateTime(&secondDate, &nextRec->ggaTime);
+			gpsEmuCopyTimeToDateTime(&secondDate, nextRec->ggaTime);
 		}
 	} else if (prevRec->hasGga == 1) {
 		if (nextRec->hasRmc == 1) {
 			firstDate = nextRec->rmcDateTime;
-			gpsEmuCopyTimeToDateTime(&firstDate, &prevRec->ggaTime);
+			gpsEmuCopyTimeToDateTime(&firstDate, prevRec->ggaTime);
 			secondDate = nextRec->rmcDateTime;
 		} else {
 			sceRtcGetCurrentClock(&firstDate, 0);
 			secondDate = firstDate;
-			gpsEmuCopyTimeToDateTime(&firstDate, &prevRec->ggaTime);
-			gpsEmuCopyTimeToDateTime(&secondDate, &nextRec->ggaTime);
+			gpsEmuCopyTimeToDateTime(&firstDate, prevRec->ggaTime);
+			gpsEmuCopyTimeToDateTime(&secondDate, nextRec->ggaTime);
 		}
 	} else {
 		return false;
@@ -1915,7 +1918,7 @@ static int gpsEmuParseNmeaLine(const unsigned char *line, unsigned int *outConsu
 				} else {
 					SceDateTime checkDate;
 					sceRtcGetCurrentClock(&checkDate, 0);
-					gpsEmuCopyTimeToDateTime(&checkDate, &record->ggaTime);
+					gpsEmuCopyTimeToDateTime(&checkDate, record->ggaTime);
 					if (sceRtcCheckValid(&checkDate) != 0)
 						sce_paf_memset(&record->ggaTime, 0, 64);
 					else

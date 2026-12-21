@@ -121,14 +121,14 @@ int LiveAreaRequestUpdateJob::Run()
 
 	int res = m_task->Run();
 	if (res != 0) {
-		if (res == (int)0x80431007 ||
-		    res == (int)0x80AF0822 ||
-		    res == (int)0x80AF0824 ||
-		    res == (int)0x80AF0833 ||
-		    res == (int)0x80AF0834 ||
+		if (res == (int)0x80436007 ||
+		    res == (int)0x80AF50A2 ||
+		    res == (int)0x80AF50A4 ||
+		    res == (int)0x80AF50B3 ||
+		    res == (int)0x80AF50B4 ||
 		    res == (int)0x80107C08 ||
 		    res == (int)0x80107C0A ||
-		    res == (int)0x80AF0863) {
+		    res == (int)0x80AF50E3) {
 			res = 0;
 		}
 	}

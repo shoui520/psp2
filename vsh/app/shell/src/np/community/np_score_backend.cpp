@@ -214,61 +214,73 @@ static int npScoreBuildBoardInfoXml(char **outXml, const SceNpCommunicationId *c
 				    SceUInt32 boardId)
 {
 	BxceSerializer serializer;
+	BxceDocument *doc = NULL;
+	BxceAttributeList *rootAttrs = NULL;
 	char *serialized = NULL;
 	int ret = NP_COMMUNITY_ERR_NO_MEMORY;
 
 	ScebXCe_8EA5A077(&serializer);
-	BxceDocument *doc = static_cast<BxceDocument *>(sceNpCommonMallocNpServerName(1124));
-	if (doc != NULL) {
-		ret = ScebXCe_FAB50608(doc, 1);
-		if (ret == 0) {
-			BxceAttributeList *rootAttrs = static_cast<BxceAttributeList *>(
-				sceNpCommonMallocNpServerName(20));
-			if (rootAttrs != NULL) {
-				ret = ScebXCe_E7C8B20D(rootAttrs);
-				if (ret == 0) {
-					npCommunityXmlAddPlatformAttrs(rootAttrs);
-					BxceNodeId docRoot = ScebXCe_75E1B095(doc);
-					BxceNodeId rankingNode = ScebXCe_AC0E4F67(
-						doc, docRoot, "ranking", rootAttrs, NULL, 0);
-					if (rankingNode != 0) {
-						ret = npCommunityXmlAppendCommId(
-							doc, rankingNode, "titleid", commId);
-						if (ret >= 0) {
-							ret = npCommunityXmlAppendInt(
-								doc, rankingNode, "board", NULL,
-								static_cast<SceInt32>(boardId));
-						}
-						if (ret >= 0) {
-							if (ScebXCe_D7FE96A2(&serializer, doc,
-									     &serialized, NULL, 0) == 0 &&
-							    serialized != NULL) {
-								char *wrapped = npScoreWrapXmlString(
-									serialized, 0);
-								if (wrapped != NULL) {
-									*outXml = wrapped;
-									ret = 0;
-								} else {
-									ret = NP_COMMUNITY_ERR_NO_MEMORY;
-								}
-							} else {
-								ret = NP_COMMUNITY_ERR_NO_MEMORY;
-							}
-						}
-					} else {
-						ret = NP_COMMUNITY_ERR_NO_MEMORY;
-					}
-				}
-				ScebXCe_9C2F9897(rootAttrs);
-				sceNpCommonFreeNpServerName(rootAttrs);
-			} else {
-				ret = NP_COMMUNITY_ERR_NO_MEMORY;
-			}
+	do {
+		doc = static_cast<BxceDocument *>(sceNpCommonMallocNpServerName(1124));
+		if (doc == NULL) {
+			ret = NP_COMMUNITY_ERR_NO_MEMORY;
+			break;
 		}
+		ret = ScebXCe_FAB50608(doc, 1);
+		if (ret != 0)
+			break;
+
+		rootAttrs = static_cast<BxceAttributeList *>(
+			sceNpCommonMallocNpServerName(20));
+		if (rootAttrs == NULL) {
+			ret = NP_COMMUNITY_ERR_NO_MEMORY;
+			break;
+		}
+		ret = ScebXCe_E7C8B20D(rootAttrs);
+		if (ret != 0)
+			break;
+
+		npCommunityXmlAddPlatformAttrs(rootAttrs);
+		BxceNodeId docRoot = ScebXCe_75E1B095(doc);
+		BxceNodeId rankingNode = ScebXCe_AC0E4F67(
+			doc, docRoot, "ranking", rootAttrs, NULL, 0);
+		if (rankingNode == 0) {
+			ret = NP_COMMUNITY_ERR_NO_MEMORY;
+			break;
+		}
+
+		ret = npCommunityXmlAppendCommId(doc, rankingNode, "titleid", commId);
+		if (ret < 0)
+			break;
+
+		ret = npCommunityXmlAppendInt(doc, rankingNode, "board", NULL,
+					      static_cast<SceInt32>(boardId));
+		if (ret < 0)
+			break;
+
+		if (ScebXCe_D7FE96A2(&serializer, doc, &serialized, NULL, 0) != 0 ||
+		    serialized == NULL) {
+			ret = NP_COMMUNITY_ERR_NO_MEMORY;
+			break;
+		}
+
+		char *wrapped = npScoreWrapXmlString(serialized, 0);
+		if (wrapped == NULL) {
+			ret = NP_COMMUNITY_ERR_NO_MEMORY;
+			break;
+		}
+		*outXml = wrapped;
+		ret = 0;
+	} while (0);
+
+	if (rootAttrs != NULL) {
+		ScebXCe_9C2F9897(rootAttrs);
+		sceNpCommonFreeNpServerName(rootAttrs);
+	}
+	if (doc != NULL) {
 		ScebXCe_B0891B13(doc);
 		sceNpCommonFreeNpServerName(doc);
 	}
-
 	if (serialized != NULL)
 		ScebXCe_EC560647(serialized);
 	ScebXCe_D24E80F2(&serializer);
@@ -1177,6 +1189,7 @@ int npScoreBackendGetBoardInfo(SceInt32 txId, const NpScoreRequestEnv *env,
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->hostName == NULL || env->commId == NULL || outBoardInfo == NULL) {
@@ -1195,15 +1208,18 @@ int npScoreBackendGetBoardInfo(SceInt32 txId, const NpScoreRequestEnv *env,
 								       env->boardId);
 					if (ret >= 0) {
 						if (reqXml != NULL) {
-							SceSize xmlLen = sceClibStrnlen(
-								reqXml, 0x7FFFFFFFu);
 							sceHttpSetRequestContentLength(
-								tx->httpReqId, xmlLen);
-							ret = npCommunityHttpSend(tx, reqXml,
-										  xmlLen, NULL);
+								tx->httpReqId,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+							ret = npCommunityHttpSend(
+								tx, reqXml,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu),
+								&sentSize);
 							if (ret >= 0) {
-								npCommunityFree(reqXml);
-								reqXml = NULL;
+								if (reqXml != NULL) {
+									npCommunityFree(reqXml);
+									reqXml = NULL;
+								}
 								ret = npCommunityHttpRecvXmlEx(
 									tx, &respDoc,
 									NP_COMMUNITY_SIG_RANKING_HEADER,
@@ -1274,10 +1290,13 @@ int npScoreBackendGetBoardInfo(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1297,6 +1316,7 @@ int npScoreBackendRecordScore(SceInt32 txId, const NpScoreRequestEnv *env, const
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || selfNpId == NULL ||
@@ -1322,15 +1342,18 @@ int npScoreBackendRecordScore(SceInt32 txId, const NpScoreRequestEnv *env, const
 						compareDate);
 					if (ret >= 0) {
 						if (reqXml != NULL) {
-							SceSize xmlLen = sceClibStrnlen(
-								reqXml, 0x7FFFFFFFu);
 							sceHttpSetRequestContentLength(
-								tx->httpReqId, xmlLen);
-							ret = npCommunityHttpSend(tx, reqXml,
-										  xmlLen, NULL);
+								tx->httpReqId,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+							ret = npCommunityHttpSend(
+								tx, reqXml,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu),
+								&sentSize);
 							if (ret >= 0) {
-								npCommunityFree(reqXml);
-								reqXml = NULL;
+								if (reqXml != NULL) {
+									npCommunityFree(reqXml);
+									reqXml = NULL;
+								}
 								ret = npCommunityHttpRecvXml(
 									tx, &respDoc,
 									NP_COMMUNITY_SIG_NONE, NULL);
@@ -1378,10 +1401,13 @@ int npScoreBackendRecordScore(SceInt32 txId, const NpScoreRequestEnv *env, const
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1400,6 +1426,7 @@ int npScoreBackendRecordGameData(SceInt32 txId, const NpScoreRequestEnv *env,
 	NpCommunityBackendTx *tx = NULL;
 	NpCommunityChunkedTransfer *xfer = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || selfNpId == NULL ||
@@ -1467,14 +1494,14 @@ int npScoreBackendRecordGameData(SceInt32 txId, const NpScoreRequestEnv *env,
 							NP_SCORE_BODY_SEPARATOR, 0x7FFFFFFFu);
 						sceClibStrncat(reqXml, NP_SCORE_BODY_SEPARATOR,
 							       sepLen);
-						SceSize headerLen = sceClibStrnlen(reqXml,
-										   0x7FFFFFFFu);
 						sceHttpSetRequestContentLength(
 							tx->httpReqId,
-							static_cast<SceUInt64>(headerLen) +
+							static_cast<SceUInt64>(
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu)) +
 								xfer->totalSize);
-						ret = npCommunityHttpSend(tx, reqXml, headerLen,
-									  NULL);
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu), &sentSize);
 						if (ret >= 0) {
 							npCommunityFree(reqXml);
 							reqXml = NULL;
@@ -1510,10 +1537,13 @@ int npScoreBackendRecordGameData(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1538,6 +1568,7 @@ int npScoreBackendGetGameData(SceInt32 txId, const NpScoreRequestEnv *env, SceIn
 	NpCommunityChunkedTransfer *xfer = NULL;
 	char *reqXml = NULL;
 	SceSize bytesRead = 0;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || targetNpId == NULL ||
@@ -1592,11 +1623,12 @@ int npScoreBackendGetGameData(SceInt32 txId, const NpScoreRequestEnv *env, SceIn
 					if (ret >= 0 && reqXml == NULL)
 						ret = NP_COMMUNITY_ERR_NO_MEMORY;
 					if (ret >= 0) {
-						SceSize xmlLen = sceClibStrnlen(reqXml,
-										0x7FFFFFFFu);
-						sceHttpSetRequestContentLength(tx->httpReqId,
-									       xmlLen);
-						ret = npCommunityHttpSend(tx, reqXml, xmlLen, NULL);
+						sceHttpSetRequestContentLength(
+							tx->httpReqId,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu), &sentSize);
 						if (ret >= 0) {
 							npCommunityFree(reqXml);
 							reqXml = NULL;
@@ -1655,10 +1687,13 @@ int npScoreBackendGetGameData(SceInt32 txId, const NpScoreRequestEnv *env, SceIn
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1685,6 +1720,7 @@ int npScoreBackendGetRankingByNpId(SceInt32 txId, const NpScoreRequestEnv *env,
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || targets == NULL ||
@@ -1718,14 +1754,17 @@ int npScoreBackendGetRankingByNpId(SceInt32 txId, const NpScoreRequestEnv *env,
 						targets, arrayNum, wantGameInfo ? 1 : 0,
 						wantComment ? 1 : 0);
 					if (ret >= 0) {
-						SceSize xmlLen = sceClibStrnlen(reqXml,
-										0x7FFFFFFFu);
-						sceHttpSetRequestContentLength(tx->httpReqId,
-									       xmlLen);
-						ret = npCommunityHttpSend(tx, reqXml, xmlLen, NULL);
+						sceHttpSetRequestContentLength(
+							tx->httpReqId,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu), &sentSize);
 						if (ret >= 0) {
-							npCommunityFree(reqXml);
-							reqXml = NULL;
+							if (reqXml != NULL) {
+								npCommunityFree(reqXml);
+								reqXml = NULL;
+							}
 							ret = npCommunityHttpRecvXmlEx(
 								tx, &respDoc,
 								NP_COMMUNITY_SIG_RANKING_HEADER,
@@ -1862,10 +1901,13 @@ int npScoreBackendGetRankingByNpId(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -1888,6 +1930,7 @@ int npScoreBackendGetFriendsRanking(SceInt32 txId, const NpScoreRequestEnv *env,
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || outRanks == NULL ||
@@ -1918,14 +1961,17 @@ int npScoreBackendGetFriendsRanking(SceInt32 txId, const NpScoreRequestEnv *env,
 						arrayNum, wantGameInfo ? 1 : 0, wantComment ? 1 : 0,
 						includeSelf);
 					if (ret >= 0) {
-						SceSize xmlLen = sceClibStrnlen(reqXml,
-										0x7FFFFFFFu);
-						sceHttpSetRequestContentLength(tx->httpReqId,
-									       xmlLen);
-						ret = npCommunityHttpSend(tx, reqXml, xmlLen, NULL);
+						sceHttpSetRequestContentLength(
+							tx->httpReqId,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu), &sentSize);
 						if (ret >= 0) {
-							npCommunityFree(reqXml);
-							reqXml = NULL;
+							if (reqXml != NULL) {
+								npCommunityFree(reqXml);
+								reqXml = NULL;
+							}
 							ret = npCommunityHttpRecvXmlEx(
 								tx, &respDoc,
 								NP_COMMUNITY_SIG_RANKING_HEADER,
@@ -2054,10 +2100,13 @@ int npScoreBackendGetFriendsRanking(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2079,6 +2128,7 @@ int npScoreBackendGetRankingByRange(SceInt32 txId, const NpScoreRequestEnv *env,
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env == NULL || env->commId == NULL || env->hostName == NULL || outRanks == NULL ||
@@ -2108,14 +2158,17 @@ int npScoreBackendGetRankingByRange(SceInt32 txId, const NpScoreRequestEnv *env,
 						startSerialRank, arrayNum, wantGameInfo ? 1 : 0,
 						wantComment ? 1 : 0);
 					if (ret >= 0) {
-						SceSize xmlLen = sceClibStrnlen(reqXml,
-										0x7FFFFFFFu);
-						sceHttpSetRequestContentLength(tx->httpReqId,
-									       xmlLen);
-						ret = npCommunityHttpSend(tx, reqXml, xmlLen, NULL);
+						sceHttpSetRequestContentLength(
+							tx->httpReqId,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+						ret = npCommunityHttpSend(
+							tx, reqXml,
+							sceClibStrnlen(reqXml, 0x7FFFFFFFu), &sentSize);
 						if (ret >= 0) {
-							npCommunityFree(reqXml);
-							reqXml = NULL;
+							if (reqXml != NULL) {
+								npCommunityFree(reqXml);
+								reqXml = NULL;
+							}
 							ret = npCommunityHttpRecvXmlEx(
 								tx, &respDoc,
 								NP_COMMUNITY_SIG_RANKING_HEADER,
@@ -2236,10 +2289,13 @@ int npScoreBackendGetRankingByRange(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;
@@ -2257,6 +2313,7 @@ int npScoreBackendFilterComment(SceInt32 txId, const NpScoreRequestEnv *env,
 	BxceDocument *respDoc = NULL;
 	NpCommunityBackendTx *tx = NULL;
 	char *reqXml = NULL;
+	SceSize sentSize;
 	int ret;
 
 	if (env->commId == NULL || env->hostName == NULL || selfNpId == NULL ||
@@ -2278,15 +2335,18 @@ int npScoreBackendFilterComment(SceInt32 txId, const NpScoreRequestEnv *env,
 									   selfNpId, inComment);
 					if (ret >= 0) {
 						if (reqXml != NULL) {
-							SceSize xmlLen = sceClibStrnlen(
-								reqXml, 0x7FFFFFFFu);
 							sceHttpSetRequestContentLength(
-								tx->httpReqId, xmlLen);
-							ret = npCommunityHttpSend(tx, reqXml,
-										  xmlLen, NULL);
+								tx->httpReqId,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu));
+							ret = npCommunityHttpSend(
+								tx, reqXml,
+								sceClibStrnlen(reqXml, 0x7FFFFFFFu),
+								&sentSize);
 							if (ret >= 0) {
-								npCommunityFree(reqXml);
-								reqXml = NULL;
+								if (reqXml != NULL) {
+									npCommunityFree(reqXml);
+									reqXml = NULL;
+								}
 								ret = npCommunityHttpRecvXmlEx(
 									tx, &respDoc,
 									NP_COMMUNITY_SIG_RANKING_HEADER,
@@ -2339,10 +2399,13 @@ int npScoreBackendFilterComment(SceInt32 txId, const NpScoreRequestEnv *env,
 
 	if (respDoc != NULL) {
 		ScebXCe_B0891B13(respDoc);
-		ScebXCe_EC560647(respDoc);
+		if (respDoc != NULL)
+			ScebXCe_EC560647(respDoc);
 	}
-	if (reqXml != NULL)
+	if (reqXml != NULL) {
 		npCommunityFree(reqXml);
+		reqXml = NULL;
+	}
 	if (tx != NULL) {
 		if (tx->aborted == 1)
 			ret = NP_COMMUNITY_ERR_ABORTED;

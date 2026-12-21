@@ -36,7 +36,9 @@
 
 using namespace paf;
 
-/* ScePaf declares vector<FocusShape>::push_back out of line (Sony 0x8141cbe8) */
+/* ScePaf declares vector<ResolutionData> copy ctor and vector<FocusShape>::push_back
+   out of line (Sony 0x8141cbe8) */
+PAF_VECTOR_NOINLINE_COPY(ui::ResolutionData)
 namespace paf {
 template<>
 int vector<ui::FocusShape, allocator<ui::FocusShape> >::push_back(const ui::FocusShape &val)

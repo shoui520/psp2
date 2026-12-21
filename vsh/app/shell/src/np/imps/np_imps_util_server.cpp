@@ -1446,23 +1446,37 @@ static void onGlobalMyOnlineStatus(int status, void *userArg)
 static void onGlobalMyPresence(int eventType, const NpImpsSvcPresenceSnapshot *curSnap,
 			       const NpImpsSvcPresenceSnapshot *prevSnap, void *userArg)
 {
-	(void)userArg;
-	if (g_npImpsUtilSystemSessionHolder == NULL)
-		return;
+	NpImpsGamePresenceDetail detail;
+	NpImpsPartyPresence party;
+	sce_paf_memset(&detail, 0, sizeof(detail));
+	sce_paf_memset(&party, 0, sizeof(party));
 
 	SceUInt8 gameChanged = 0;
 	SceUInt8 partyChanged = 0;
 	npImpsUtilDiffMyPresence(eventType, curSnap, prevSnap, &gameChanged, &partyChanged);
 
+	NpImpsUtilSessionHolder *holder = g_npImpsUtilSystemSessionHolder;
+	if (userArg != NULL)
+		holder = static_cast<NpImpsUtilServerContext *>(userArg)->systemSessions;
+
 	if (gameChanged != 0) {
-		NpImpsGamePresenceDetail detail;
-		npImpsUtilFillGamePresenceDetail(&detail, curSnap);
-		g_npImpsUtilSystemSessionHolder->BroadcastMyPresenceDetail(&detail);
+		sceClibMemset(&detail, 0, sizeof(detail));
+		detail.size = sizeof(detail);
+		detail.titleId = curSnap->titleId;
+		detail.commId = curSnap->commId;
+		detail.joinableCommId = curSnap->joinableCommId;
+		sceClibMemcpy_safe(detail.contentId, curSnap->contentId, sizeof(detail.contentId));
+		detail.gamePresence.size = sizeof(detail.gamePresence);
+		sceClibStrncpy(detail.gamePresence.title, curSnap->titleName,
+			       sizeof(detail.gamePresence.title));
+		detail.gamePresence.title[sizeof(detail.gamePresence.title) - 1] = '\0';
+		detail.gamePresence.body = curSnap->gamePresence;
+		holder->BroadcastMyPresenceDetail(&detail);
 	}
 	if (partyChanged != 0) {
-		NpImpsPartyPresence party;
-		npImpsUtilFillPartyPresence(&party, curSnap);
-		g_npImpsUtilSystemSessionHolder->BroadcastMyPartyPresence(&party);
+		sceClibMemset(&party, 0, sizeof(party));
+		party = curSnap->partyPresence;
+		holder->BroadcastMyPartyPresence(&party);
 	}
 }
 

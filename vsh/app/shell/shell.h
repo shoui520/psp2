@@ -111,8 +111,8 @@ void shellActivityDbOpen(void);			/* act.db (0x81002826) */
 int shellLsdbRegCallbackCreate(void);		/* SceLsdbRegCb (0x8100291A) */
 void shellDbCheckAll(void);			/* the databases checked (0x81002954) */
 void shellDatabaseCheckRecovery(void);		/* (0x81002A26) */
-int shellDatabaseNeedsRecovery(void);		/* (0x81002A3A) */
-int shellDatabaseGetState(void);
+int shellDatabaseGetState(void);		/* (0x81002A3A) */
+static inline int shellDatabaseNeedsRecovery(void) { return shellDatabaseGetState(); }
 void shellTriggerTableReset(void);		/* removes ur0:shell/trigger_table.bin */
 int shellWhatsNewInit(bool reset);		/* ur0:shell/whats_new, push_info (0x8122ACC0) */
 int shellLsdbCallback(int *flag, int *value);	/* given to livespace_db (0x81326F12) */
@@ -220,7 +220,7 @@ int shellHomeUpdateRequest(SceUInt8 kind);
 
 /* a callback added to the shell's table of eight, called with a result (0x8132773E) */
 typedef void (*ShellTableCallback)(int result, void *arg);
-int shellCallbackTableAdd(ShellTableCallback callback, void *arg);
+int npAccountRegisterNetCallback(ShellTableCallback callback, void *arg);
 
 /* the shell's livespace_db client (0x811C4BF8 makes it) */
 struct AppInfoSClient;

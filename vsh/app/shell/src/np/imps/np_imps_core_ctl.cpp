@@ -3002,7 +3002,7 @@ static int npImpsCtlEnqueuePresence(NpImpsCtlContext *ctx, const NpImpsCorePrese
 		ret = npRtImpsBuildPresenceStanza(update, &probeStanza);
 		if (ret < 0) {
 			if (ret != NP_RT_CORE_ERR_NO_MEMORY)
-				ret = NP_RT_CORE_ERR_INVALID_ARG;
+				ret = (int)0x8055122Fu;
 			return ret;
 		}
 		npRtReleasePresenceStanza(probeStanza);

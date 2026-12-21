@@ -14,7 +14,7 @@
 #define NP_FRIEND_LIST_ERR_INVALID_KIND		-2141876735	/* 0x80558E01 */
 #define NP_FRIEND_LIST_ERR_INVALID_ARG		-2141876734	/* 0x80558E02 */
 #define NP_FRIEND_LIST_ERR_ALREADY_SET		-2141876732	/* 0x80558E04 */
-#define NP_FRIEND_LIST_ERR_NO_MEMORY		-2141876730	/* 0x80558E06 */
+#define NP_FRIEND_LIST_ERR_NO_MEMORY		-2141876731	/* 0x80558E05 */
 
 /* App title metadata returned by SceNpImpsSvc (0x812F86D8) */
 struct NpImpsAppTitleInfo {
@@ -44,7 +44,7 @@ struct NpFriendPlayerSessionLogEntry {
 
 extern int npImpsSvcGetAppTitleInfo(SceUID processId, NpImpsAppTitleInfo *outInfo);	/* 0x812F86D8 */
 
-static bool s_allocatorLocked = false;				/* 0x81545B98 */
+bool s_allocatorLocked = false;					/* 0x81545B98 */
 static void *(*s_listAlloc)(size_t size) = NULL;		/* 0x81545B9C */
 static void (*s_listFree)(void *ptr) = NULL;			/* 0x81545BA0 */
 

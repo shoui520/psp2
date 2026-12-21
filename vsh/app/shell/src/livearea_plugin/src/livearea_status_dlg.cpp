@@ -163,7 +163,7 @@ void LiveAreaStatusDlg::SetForceGameIcon(bool force)
 bool LiveAreaStatusDlg::HandleSysUpdateError(int errorCode)
 {
 	(void)errorCode;
-	((LiveAreaFeed *)NULL)->HandleSysUpdateError((int)0x80550D12);
+	((LiveAreaFeed *)NULL)->HandleSysUpdateError((int)0x80550412);
 	return true;
 }
 

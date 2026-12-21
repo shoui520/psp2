@@ -1134,8 +1134,10 @@ static void sslVerifyFree(void *arg, void *ptr)
 }
 
 /* 0x81315DFC */
-static int sslAlertLogNoop(void)
+static __attribute__((noinline)) int sslAlertLogNoop(int eventCode, int detail)
 {
+	(void)eventCode;
+	(void)detail;
 	return 0;
 }
 
@@ -1149,42 +1151,36 @@ static void sslInfoCallback(void *ssl, int where, int ret)
 	int alertCode = static_cast<SceInt8>(ret);
 	if ((where & 8) != 0) {
 		switch (alertCode) {
-		case 0:
-		case 10:
-		case 20:
-		case 30:
-		case 40:
-		case 41:
-		case 42:
-		case 43:
-		case 44:
-		case 45:
-		case 46:
-		case 47:
-			sslAlertLogNoop();
-			break;
-		default:
-			break;
+		case 0:  sslAlertLogNoop(64, 0); break;
+		case 10: sslAlertLogNoop(65, 0); break;
+		case 20: sslAlertLogNoop(66, 0); break;
+		case 30: sslAlertLogNoop(67, 0); break;
+		case 40: sslAlertLogNoop(68, 0); break;
+		case 41: sslAlertLogNoop(69, 0); break;
+		case 42: sslAlertLogNoop(70, 0); break;
+		case 43: sslAlertLogNoop(71, 0); break;
+		case 44: sslAlertLogNoop(72, 0); break;
+		case 45: sslAlertLogNoop(73, 0); break;
+		case 46: sslAlertLogNoop(74, 0); break;
+		case 47: sslAlertLogNoop(75, 0); break;
+		default: break;
 		}
 	}
 	if ((where & 4) != 0) {
 		switch (alertCode) {
-		case 0:
-		case 10:
-		case 20:
-		case 30:
-		case 40:
-		case 41:
-		case 42:
-		case 43:
-		case 44:
-		case 45:
-		case 46:
-		case 47:
-			sslAlertLogNoop();
-			break;
-		default:
-			break;
+		case 0:  sslAlertLogNoop(80, 0); break;
+		case 10: sslAlertLogNoop(81, 0); break;
+		case 20: sslAlertLogNoop(82, 0); break;
+		case 30: sslAlertLogNoop(83, 0); break;
+		case 40: sslAlertLogNoop(84, 0); break;
+		case 41: sslAlertLogNoop(85, 0); break;
+		case 42: sslAlertLogNoop(86, 0); break;
+		case 43: sslAlertLogNoop(87, 0); break;
+		case 44: sslAlertLogNoop(88, 0); break;
+		case 45: sslAlertLogNoop(89, 0); break;
+		case 46: sslAlertLogNoop(90, 0); break;
+		case 47: sslAlertLogNoop(91, 0); break;
+		default: break;
 		}
 	}
 }

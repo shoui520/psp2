@@ -131,6 +131,12 @@ if(PSP2_LLD)
 	foreach(_sym IN LISTS SHELL_KEEP_SYMS)
 		string(APPEND _SHELL_LLD_KEEP " --undefined=${_sym}")
 	endforeach()
+	string(APPEND _SHELL_LLD_KEEP
+		" --defsym=_ZN3sce2Np4Push13HttpTransBaseC2EPvS3_=SceNpCommonPs4_3FC6688C"
+		" --defsym=_ZN3sce2Np4Push13HttpTransBaseD2Ev=SceNpCommonPs4_47D94EF0"
+		" --defsym=_ZN3sce2Np4Push14HttpTransBase012OnTransStartEv=SceNpCommonPs4_47443DCE"
+		" --defsym=_ZN3sce2Np4Push14HttpTransBase010OnTransEndEv=SceNpCommonPs4_F81085EE"
+		" --defsym=_ZN3sce2Np4Push21HttpTransListenerBase15OnTransCallbackEv=SceNpCommonPs4_8EBA83E1")
 	set(CMAKE_CXX_LINK_EXECUTABLE
 		"${PSP2_LLD} -q -T ${CMAKE_SOURCE_DIR}/cmake/prx.ld --gc-sections --icf=all --ignore-data-address-equality${_SHELL_LLD_KEEP} <OBJECTS> -o <TARGET>")
 endif()
@@ -145,7 +151,78 @@ set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/sqlite/exports.yml
 	vsh/cdlg/src/npeula_dialog/state_check.imports.yml)
 psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
-	ripped_stubs.c
+	src/musiccore_plugin/src/musiccore_evflag.cpp
+	src/musiccore_plugin/src/musiccore_heap.cpp
+	src/musiccore_plugin/src/musiccore_order_list.cpp
+	src/musiccore_plugin/src/musiccore_pool.cpp
+	src/musiccore_plugin/src/musiccore_rejlist.cpp
+	src/musiccore_plugin/src/musiccore_db_mgr.cpp
+	src/musiccore_plugin/src/musiccore_player_base.cpp
+	src/musiccore_plugin/src/musiccore_engine.cpp
+	src/musiccore_plugin/src/musiccore_sema.cpp
+	src/musiccore_plugin/src/musiccore_thread.cpp
+	src/musiccore_plugin/src/musiccore_thread_mgr.cpp
+	src/musiccore_plugin/src/musiccore_util.cpp
+	src/musiccore_plugin/src/musiccore_bufpool.cpp
+	src/musiccore_plugin/src/musiccore_plugin_main.cpp
+	src/musiccore_plugin/src/musiccore_msgqueue.cpp
+	src/np/np_websocket/np_websocket_api.cpp
+	src/np/np_websocket/np_websocket_core.cpp
+	src/np/np_websocket/np_websocket_http.cpp
+	src/np/np_websocket/np_websocket_util_stream.cpp
+	src/np/np_websocket/np_websocket_filters.cpp
+	src/np/np_websocket/np_websocket_net.cpp
+	src/np/np_push_vsh/core/np_push_callout.cpp
+	src/np/np_push_vsh/core/np_push_connection.cpp
+	src/np/np_push_vsh/core/np_push_context.cpp
+	src/np/np_push_vsh/core/np_push_core.cpp
+	src/np/np_push_vsh/core/np_push_ctl.cpp
+	src/np/np_push_vsh/core/np_push_ctl_cmd.cpp
+	src/np/np_push_vsh/core/np_push_get_server_addr_trans.cpp
+	src/np/np_push_vsh/core/np_push_net.cpp
+	src/np/np_push_vsh/core/np_push_packet.cpp
+	src/np/np_push_vsh/core/np_push_request.cpp
+	src/np/np_push_vsh/core/np_push_session.cpp
+	src/np/np_push_vsh/core/np_push_session_cmd.cpp
+	src/np/np_push_vsh/core/np_push_user_context.cpp
+	src/np/np_push_vsh/core/np_push_user_request.cpp
+	src/np/np_push_vsh/service/np_push_dispatcher.cpp
+	src/np/np_push_vsh/service/np_push_ipc_context.cpp
+	src/np/np_push_vsh/service/np_push_ipc_data.cpp
+	src/np/np_push_vsh/service/np_push_ipc_server.cpp
+	src/np/np_ipc2/np_ipc2_heap.cpp
+	src/np/np_ipc2/np_ipc2_ipmi_server.cpp
+	src/np/np_ipc2/np_ipc2_server_blocking.cpp
+	src/np/np_ipc2/np_ipc2_server_eventflag.cpp
+	src/np/np_ipc2/np_ipc2_server_eventqueue.cpp
+	src/np/np_ipc2/np_ipc2_service_server.cpp
+	src/np/np_ipc2/np_ipc2_service_api.cpp
+	src/np/roster/np_roster_client.cpp
+	src/np/roster/np_roster_xml.cpp
+	src/np/sns_fb/np_sns_fb_heap.cpp
+	src/np/sns_fb/np_sns_fb_client_node.cpp
+	src/np/sns_fb/np_sns_fb_jobs.cpp
+	src/np/sns_fb/np_sns_fb_reg.cpp
+	src/np/sns_fb/np_sns_fb_req.cpp
+	src/np/sns_fb/np_sns_fb_util.cpp
+	src/np/sns_fb/np_sns_fb_http_sub.cpp
+	src/np/sns_fb/np_sns_fb_http_client.cpp
+	src/np/sns_fb/np_sns_fb_fmt.cpp
+	src/np/sns_fb/np_sns_fb_rest.cpp
+	src/np/sns_fb/np_sns_fb_account.cpp
+	src/np/sns_fb/np_sns_fb_graph.cpp
+	src/np/sns_fb/np_sns_fb_async.cpp
+	src/np/sns_fb/np_sns_fb_server.cpp
+	src/np/sns_fb/np_sns_fb_dispatch.cpp
+	src/np/oauth/np_oauth_req.cpp
+	src/np/oauth/np_oauth.cpp
+	src/np/csla/np_csla.cpp
+	src/nsx/nsx_whats_new_api.cpp
+	src/nsx/nsx_whats_new_update.cpp
+	src/nsx/nsx_push_info.cpp
+	src/nsx/nsx_xml_http.cpp
+	src/nsx/nsx_xml_parser.cpp
+	src/nsx/nsx_xml_sax.cpp
 	boot.cpp
 	boot_screen.cpp
 	boot_tasks.cpp
@@ -546,6 +623,22 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/ipc/nptrophy/nptrophy_job.cpp
 	src/np/ipc/nptrophy/nptrophy_notify.cpp
 	src/np/trophy/nptrophy_runtime.cpp
+	src/np/trophy/nptrophy_io.cpp
+	src/np/trophy/nptrophy_core_util.cpp
+	src/np/trophy/nptrophy_core_mgr.cpp
+	src/np/trophy/nptrophy_core_api.cpp
+	src/np/trophy/nptrophy_journal_file.cpp
+	src/np/trophy/nptrophy_user_index_storage.cpp
+	src/np/trophy/nptrophy_conf_storage.cpp
+	src/np/trophy/nptrophy_user_storage.cpp
+	src/np/trophy/nptrophy_sfm_stripper.cpp
+	src/np/trophy/nptrophy_sfm_data.cpp
+	src/np/trophy/nptrophy_sfm_parser.cpp
+	src/np/trophy/nptrophy_signed_sfm.cpp
+	src/np/trophy/nptrophy_recovery.cpp
+	src/np/trophy/nptrophy_net_client.cpp
+	src/np/trophy/nptrophy_http.cpp
+	src/np/trophy/nptrophy_conf_stream.cpp
 	src/np/imps/np_imps_util_server.cpp
 	src/np/imps/np_imps_util_mpstate.cpp
 	src/np/imps/np_imps_svc.cpp
@@ -632,6 +725,39 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
 	src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
 	src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
+	src/telephony_plugin/src/tel_sms_manager_attribute_factory.cpp
+	src/telephony_plugin/src/tel_sms_manager_id_storage_attribute.cpp
+	src/telephony_plugin/src/tel_sms_manager_ini_file_attribute.cpp
+	src/telephony_plugin/src/tel_sms_manager_registory_attribute.cpp
+	src/telephony_plugin/src/tel_sms_manager_memory_attribute.cpp
+	src/telephony_plugin/src/sms/tel_sms_logic_mediator_mini.cpp
+	src/telephony_plugin/src/sms/tel_sms_logic_mediator.cpp
+	src/telephony_plugin/src/sms/tel_sms_logic_sm.cpp
+	src/telephony_plugin/src/sms/tel_sms_sender.cpp
+	src/telephony_plugin/src/sms/tel_sms_receiver.cpp
+	src/telephony_plugin/src/sms/tel_sms_logic_gui.cpp
+	src/telephony_plugin/src/general/tel_general_logic_mediator_mini.cpp
+	src/telephony_plugin/src/general/tel_general_logic_dialog_manager.cpp
+	src/telephony_plugin/src/general/tel_general_logic_gui.cpp
+	src/telephony_plugin/src/dbmanager/tel_sms_db_migrator.cpp
+	src/telephony_plugin/src/dbmanager/tel_sms_dbmanager.cpp
+	src/telephony_plugin/src/sms_pdu_transcoder/wms_ts_gw.cpp
+	src/telephony_plugin/src/sms_pdu_transcoder/wms_ts_cdma.cpp
+	src/telephony_plugin/src/sms_pdu_transcoder/tel_sms_pdu_transcoder.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_shared_data.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_handler.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_sync.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_packet_handler.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_sms_handler.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_sim_handler.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_general_handler.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_adapter.cpp
+	src/telephony_plugin/src/bbmc/tel_bbmc_adapter_loopback.cpp
+	src/telephony_plugin/src/tel_logic_factory.cpp
+	src/telephony_plugin/src/telephony_plugin.cpp
+	src/telephony_plugin/src/general/tel_general_logic_netctl.cpp
+	src/telephony_plugin/src/general/tel_general_logic_action.cpp
+	src/telephony_plugin/src/general/tel_general_logic_mediator.cpp
 	src/trigger_mgr/trigger_mgr.cpp
 	src/trigger_mgr/periodic_timer.cpp
 	src/trigger_mgr/time_of_day_timer.cpp
@@ -804,8 +930,15 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	vshbridge_wrappers.c
 	fios2_kernel_wrappers.c
 )
-target_link_options(vs0_vsh_shell_shell PRIVATE -Wl,--gc-sections)
-target_compile_definitions(vs0_vsh_shell_shell PRIVATE PSP2_STRIP_UNUSED)
+target_link_options(vs0_vsh_shell_shell PRIVATE
+	-Wl,--gc-sections
+	-Wl,--defsym=_ZN3sce2Np4Push13HttpTransBaseC2EPvS3_=SceNpCommonPs4_3FC6688C
+	-Wl,--defsym=_ZN3sce2Np4Push13HttpTransBaseD2Ev=SceNpCommonPs4_47D94EF0
+	-Wl,--defsym=_ZN3sce2Np4Push14HttpTransBase012OnTransStartEv=SceNpCommonPs4_47443DCE
+	-Wl,--defsym=_ZN3sce2Np4Push14HttpTransBase010OnTransEndEv=SceNpCommonPs4_F81085EE
+	-Wl,--defsym=_ZN3sce2Np4Push21HttpTransListenerBase15OnTransCallbackEv=SceNpCommonPs4_8EBA83E1
+)
+target_compile_definitions(vs0_vsh_shell_shell PRIVATE PSP2_STRIP_UNUSED SHELL_TEL_RESULT_OUT_OF_LINE)
 target_include_directories(vs0_vsh_shell_shell BEFORE PRIVATE "${PSP2_SRC}/vsh/paf/include")
 target_include_directories(vs0_vsh_shell_shell PRIVATE
 	"${PSP2_SRC}/vsh/paf" "${PSP2_SRC}/contrib/sqlite-3.7.6.3" "${PSP2_SRC}/vsh/app/common/src"
@@ -908,6 +1041,22 @@ set_source_files_properties(
 	src/np/rt/np_rt_util.cpp
 	src/np/rt/np_rt_xmpp.cpp
 	src/np/trophy/nptrophy_runtime.cpp
+	src/np/trophy/nptrophy_io.cpp
+	src/np/trophy/nptrophy_core_util.cpp
+	src/np/trophy/nptrophy_core_mgr.cpp
+	src/np/trophy/nptrophy_core_api.cpp
+	src/np/trophy/nptrophy_journal_file.cpp
+	src/np/trophy/nptrophy_user_index_storage.cpp
+	src/np/trophy/nptrophy_conf_storage.cpp
+	src/np/trophy/nptrophy_user_storage.cpp
+	src/np/trophy/nptrophy_sfm_stripper.cpp
+	src/np/trophy/nptrophy_sfm_data.cpp
+	src/np/trophy/nptrophy_sfm_parser.cpp
+	src/np/trophy/nptrophy_signed_sfm.cpp
+	src/np/trophy/nptrophy_recovery.cpp
+	src/np/trophy/nptrophy_net_client.cpp
+	src/np/trophy/nptrophy_http.cpp
+	src/np/trophy/nptrophy_conf_stream.cpp
 	src/npdrm_package/npdrm_install_api.cpp
 	src/photo_export/photo_export_convert.cpp
 	src/picture_file_creator/picture_encoder.cpp
@@ -949,6 +1098,15 @@ set_source_files_properties(
 	src/trigger_mgr/time_of_day_timer.cpp
 	src/trigger_mgr/trigger_mgr.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
+# SceNpWebSocket is built at -O0 in Sony's original binary
+set_source_files_properties(
+	src/np/np_websocket/np_websocket_api.cpp
+	src/np/np_websocket/np_websocket_core.cpp
+	src/np/np_websocket/np_websocket_http.cpp
+	src/np/np_websocket/np_websocket_util_stream.cpp
+	src/np/np_websocket/np_websocket_filters.cpp
+	src/np/np_websocket/np_websocket_net.cpp
+	PROPERTIES COMPILE_OPTIONS -O0)
 # the SDK's start code
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS SCE_CRT0_SDK_VERSION=0x03650011)

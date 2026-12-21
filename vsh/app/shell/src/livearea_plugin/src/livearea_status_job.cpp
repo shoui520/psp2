@@ -163,7 +163,7 @@ void liveareaLaunchWithArg(const char *titleId, const char *statusParam)
 {
 	if (s_statusJobActive)
 		return;
-	if (s_statusDlgId >= 0 && activityUiIsDialogActive() != 0) {
+	if (s_statusDlgId >= 0 && filelist::activityUiFindDialogById(s_statusDlgId) != NULL) {
 		activityUiCloseDialogFast();
 		s_statusDlgId = -1;
 	}

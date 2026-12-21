@@ -28,6 +28,8 @@
 #include <driver/av_config.h>
 #include <std/vector>
 #include <inputdevice/touchscreen.h>
+
+extern int DbCheckGetMemoryCardStatus(void);
 #include <vshbridge.h>
 
 #include "boot.h"
@@ -326,7 +328,7 @@ static void shellBootCheckDatabase(void)
 		param.unload_callback = shellBootOnDbrecoveryPluginUnloaded;
 		Plugin::LoadAsync(param, shellBootOnDbrecoveryPluginLoaded, 0);
 	} else {
-		s_databaseState = shellDatabaseGetState();
+		s_databaseState = DbCheckGetMemoryCardStatus();
 		s_bootState |= BOOT_STATE_DATABASE_READY;
 		if ((s_bootState & BOOT_STATE_COLDBOOT_DONE) && (s_bootState & BOOT_STATE_BOOT_APPS_DONE)) {
 			shellBootScreenCreate();

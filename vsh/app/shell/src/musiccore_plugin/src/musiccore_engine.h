@@ -1,0 +1,289 @@
+/*
+ * musiccore_engine.h: playback engine core and slot query helpers
+ * (3.650.011-CEX: 0x811D5D66..0x811D6226, 0x811D305A).
+ */
+#ifndef MUSICCORE_ENGINE_H
+#define MUSICCORE_ENGINE_H
+
+#include <stdint.h>
+#include <thread/thread.h>
+#include "musiccore_engine_pool.h"
+#include "musiccore_msgqueue.h"
+
+struct MusicCoreSlotPriorityInfo {
+	int8_t slotType;		/* +0x00 */
+	int8_t slotId;			/* +0x01 */
+	uint8_t hasActiveSession;	/* +0x02 */
+	uint8_t valid;			/* +0x03 */
+	uint8_t active;			/* +0x04 */
+	uint8_t enabledA;		/* +0x05 */
+	uint8_t enabledB;		/* +0x06 */
+	uint8_t sessionMode;		/* +0x07 */
+	int priority;			/* +0x08 */
+	int maxCap;			/* +0x0C */
+	uint8_t audioPaused;		/* +0x10 */
+	uint8_t hasMedia;		/* +0x11 */
+	uint8_t hasCustomLimit;		/* +0x12 */
+	uint8_t reserved;		/* +0x13 */
+};
+
+struct MusicCoreSlotQueryHeader {
+	uint8_t slotId;			/* +0x00 */
+	int8_t playerType;		/* +0x01 */
+	uint8_t priorityState;		/* +0x02 */
+	uint8_t preemptedBy;		/* +0x03 */
+	int bgmPriority;		/* +0x04 */
+	uint8_t extraFlag;		/* +0x08 */
+	uint8_t alignPad[3];		/* +0x09 */
+	int slotCookie;			/* +0x0C */
+	uint8_t stateWords[0x7C];	/* +0x10..+0x8B */
+};
+
+struct MusicCorePublicSlotInfo {
+	uint8_t slotId;			/* +0x00 */
+	int8_t playerType;		/* +0x01 */
+	uint8_t priorityState;		/* +0x02 */
+	uint8_t headerPad[13];		/* +0x03..+0x0F */
+	int16_t slotIndex;		/* +0x10 */
+	uint8_t statusPad[2];		/* +0x12..+0x13 */
+	int statusA;			/* +0x14 */
+	int statusB;			/* +0x18 */
+	uint32_t words[28];		/* +0x1C..+0x8B */
+};
+
+struct MusicCorePlayerStateData {
+	int headerTag;			/* +0x00 */
+	int stateCode;			/* +0x04 */
+	int64_t durationUs;		/* +0x08 */
+	int64_t positionUs;		/* +0x10 */
+	int64_t seekTargetUs;		/* +0x18 */
+	int codecMode;			/* +0x20 */
+	int codecFlags;			/* +0x24 */
+	int paramA;			/* +0x28 */
+	int paramB;			/* +0x2C */
+	int paramC;			/* +0x30 */
+	int mediaFlags;			/* +0x34 */
+	int codecExtra[4];		/* +0x38..+0x47 */
+	void *mediaSource;		/* +0x48 */
+	int playParamA;			/* +0x4C */
+	int playParamB;			/* +0x50 */
+	int loopCount;			/* +0x54 */
+	int repeatMode;			/* +0x58 */
+	int shuffleMode;		/* +0x5C */
+	int volume;			/* +0x60 */
+	int panLevel;			/* +0x64 */
+	int fadeLevel;			/* +0x68 */
+	int sampleRate;			/* +0x6C */
+	int channels;			/* +0x70 */
+	int bitrate;			/* +0x74 */
+	int mediaFormat;		/* +0x78 */
+	int eqMode;			/* +0x7C */
+	int speedMode;			/* +0x80 */
+	int errorDetail;		/* +0x84 */
+};
+
+struct MusicCoreMetaBuf {
+	void *ptr;
+	uint32_t size;
+};
+
+struct MusicCoreMetaBufDesc {
+	MusicCoreMetaBuf entries[3];
+};
+
+struct MusicCoreOwnerInfo {
+	uint32_t id[5];
+};
+
+struct MusicCorePlayerCmd {
+	uint32_t reserved[2];
+	uint32_t tagLo;
+	uint32_t tagHi;
+	uint16_t cmdCode;
+	void *payload;
+};
+
+class MusicCoreOrderListFactory;
+
+class MusicCoreSessionStateMachine {
+public:
+	uint8_t header[0x74];		/* +0x00..+0x73 */
+	void *m_curState;		/* +0x74 */
+	uint8_t body[0x8C0];		/* +0x78..+0x937 */
+	int64_t m_positionUs;		/* +0x938..+0x93F */
+	uint8_t tail[0x8B0];		/* +0x940..+0x11EF */
+	int m_cachedVolume;		/* +0x11F0 */
+
+	int GetVolume();
+	int64_t GetPositionUs() const;
+};
+
+class MusicCoreActiveSession {
+public:
+	uint8_t header[0x20];			/* +0x00..+0x1F */
+	MusicCoreSessionStateMachine m_sm;	/* +0x20.. */
+};
+
+class MusicCorePlayerBase : public MusicCoreSlotBase {
+public:
+	virtual ~MusicCorePlayerBase() {}
+	virtual int IsActive() const;
+	virtual MusicCoreSlotPriorityInfo GetPriorityInfo() const;
+	virtual uint8_t GetExtraFlag() const;
+
+	int FillQueryInfo(MusicCoreSlotQueryHeader *outInfo, int *outVolume, uint8_t *outHasVolume);
+	int PopError(uint32_t *ioSize, int rejMode, void *outBuf, uint8_t *outHasError);
+
+	int8_t m_type;				/* +0x04 */
+	uint8_t m_slotId;			/* +0x05 */
+	uint8_t m_slotAlign[2];			/* +0x06 */
+	MusicCoreEnginePool *m_enginePool;	/* +0x08 */
+	uint32_t m_ownerIds[5];			/* +0x0C..+0x1F */
+	void *m_eventCb;			/* +0x20 */
+	void *m_sessionUserArg;			/* +0x24 */
+	MusicCoreActiveSession *m_session;	/* +0x28 */
+	void *m_ownerArg;			/* +0x2C */
+	uint8_t m_active;			/* +0x30 */
+	uint8_t m_enabledA;			/* +0x31 */
+	uint8_t m_enabledB;			/* +0x32 */
+	uint8_t m_audioPaused;			/* +0x33 */
+	uint8_t m_sessionMode;			/* +0x34 */
+	uint8_t m_modeAlign[3];			/* +0x35..+0x37 */
+	int m_priority;				/* +0x38 */
+	int m_maxCap;				/* +0x3C */
+	int m_customLimit;			/* +0x40 */
+	int m_limitAlign;			/* +0x44 */
+	MusicCorePlayerStateData m_curState;	/* +0x48..+0xCF */
+	int m_playState;			/* +0xD0 */
+	int m_curTrackA;			/* +0xD4 */
+	int m_curTrackB;			/* +0xD8 */
+	int m_curStateAlign;			/* +0xDC */
+	MusicCorePlayerStateData m_nextState;	/* +0xE0..+0x167 */
+	uint8_t m_metaReady;			/* +0x168 */
+	uint8_t m_metaAlign[7];			/* +0x169..+0x16F */
+	paf::thread::Mutex m_metaMutex;		/* +0x170..+0x18F */
+	MusicCoreMetaBuf m_metaBuf[3];		/* +0x190..+0x1A7 */
+	paf::thread::Mutex *m_metaMutexPtr;	/* +0x1A8 */
+	int m_orderListMaxCap;			/* +0x1AC */
+	MusicCoreOrderListFactory *m_orderList;	/* +0x1B0 */
+	int m_startTime;			/* +0x1B4 */
+	MusicCoreRejList *m_rejList;		/* +0x1B8 */
+	uint8_t m_hasPendingRej;		/* +0x1BC */
+	uint8_t m_rejAlign[3];			/* +0x1BD..+0x1BF */
+	int m_savedPlayState;			/* +0x1C0 */
+	int m_rejStateA;			/* +0x1C4 */
+	int m_rejStateB;			/* +0x1C8 */
+	int m_extraState;			/* +0x1CC */
+	uint8_t m_extraFlags;			/* +0x1D0 */
+	uint8_t m_altExtraFlag;			/* +0x1D1 */
+	uint8_t m_extraAlign[2];		/* +0x1D2..+0x1D3 */
+	int m_slotCookie;			/* +0x1D4 */
+};
+
+struct MusicCoreAudioOutput {
+	int SetMute(uint8_t muted, uint32_t *outDelayMs);
+
+	uint8_t m_header[0x1C];		/* +0x00..+0x1B */
+	SceUID m_mutexId;		/* +0x1C */
+	uint8_t m_configState[0x14];	/* +0x20..+0x33 */
+	int m_samples;			/* +0x34 */
+	int m_sampleRate;		/* +0x38 */
+	int m_rateAlign;		/* +0x3C */
+	int m_volume;			/* +0x40 */
+	uint8_t m_volState[0x18];	/* +0x44..+0x5B */
+	int m_port;			/* +0x5C */
+	uint8_t m_portState[0x64];	/* +0x60..+0xC3 */
+	uint8_t m_muted;		/* +0xC4 */
+	uint8_t m_mutedAlign[3];	/* +0xC5..+0xC7 */
+};
+
+struct MusicCoreCmdReply {
+	int result;
+	uint8_t flags;
+};
+
+struct MusicCoreCmdTag {
+	uint32_t handleId;
+	uint8_t slotId;
+	uint8_t flags;
+	uint16_t cmdCode;
+} __attribute__((aligned(8)));
+
+class MusicCoreEngine {
+public:
+	MusicCorePlayerBase *GetPlayerSlot(uint8_t slotId, uint8_t requireActive);
+	int GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc);
+	int GetSlotPriorityInfo(uint8_t slotId, uint8_t *outPreemptedBy, int *outBgmPriority);
+	int QuerySlotInfo(uint8_t slotId, MusicCoreSlotQueryHeader *outInfo,
+			  int *outVolume, uint8_t *outHasVolume,
+			  uint32_t *ioErrSize, void *outErrBuf, uint8_t *outHasError, int rejMode);
+	int SendCommand(MusicCoreCmdTag cmdTag,
+			const void *reqData, uint32_t reqSize,
+			SceUInt *timeout, MusicCoreCmdReply *outReply);
+	int SetAudioMute(uint8_t muted, uint32_t *outDelayMs);
+
+	uint8_t m_header[0x08];			/* +0x00..+0x07 */
+	SceUID m_threadId;			/* +0x08 */
+	uint8_t m_headerPad[0x0C];		/* +0x0C..+0x17 */
+	paf::thread::Mutex m_mutex;		/* +0x18..+0x37 */
+	uint8_t m_ctrlPadA[0x34];		/* +0x38..+0x6B */
+	MusicCoreAckNotifier m_ackNotifier;	/* +0x6C..+0x7B */
+	MusicCoreMsgQueue *m_cmdQueue;		/* +0x7C */
+	uint8_t m_ctrlState[0x1448];		/* +0x80..+0x14C7 */
+	MusicCorePlayerBase *m_curSlot;		/* +0x14C8 */
+	uint8_t m_curSlotAlign[0x04];		/* +0x14CC..+0x14CF */
+	MusicCoreSlotPool *m_type1Pool;		/* +0x14D0 */
+	uint8_t m_appSlotId;			/* +0x14D4 */
+	uint8_t m_appSlotAlign[0x03];		/* +0x14D5..+0x14D7 */
+	MusicCoreSlotPool *m_type0Pool;		/* +0x14D8 */
+	uint8_t m_bgmSlotId;			/* +0x14DC */
+	uint8_t m_bgmSlotAlign[0x03];		/* +0x14DD..+0x14DF */
+	MusicCoreSlotPool *m_type2Pool;		/* +0x14E0 */
+	uint8_t m_exSlotId;			/* +0x14E4 */
+	uint8_t m_exSlotAlign[0x03];		/* +0x14E5..+0x14E7 */
+	MusicCoreAudioOutput m_audioOutput;	/* +0x14E8..+0x15AF */
+	uint8_t m_runtimeState[0x69C];		/* +0x15B0..+0x1C4B */
+	int m_exclusiveActive;			/* +0x1C4C */
+};
+
+extern MusicCoreEngine *g_musicEngine;
+
+int musicCoreEngineQuerySlotInfo(uint8_t slotId, MusicCorePublicSlotInfo *outInfo,
+				 int *outVolume, uint8_t *outHasVolume);
+int musicCoreEngineQuerySlotError(uint8_t slotId, int unusedArg, int *outErrorKind,
+				  void *outErrBuf, uint8_t *outHasError);
+int musicCoreEngineSetAudioMute(uint8_t muted, uint32_t *outDelayMs);
+int musicCoreEngineSetRepeatMode(int handleId, uint8_t slotId, int mode);
+int musicCoreEngineSetShuffleMode(int handleId, uint8_t slotId, int enable);
+int musicCoreEngineSetEqMode(int handleId, uint8_t slotId, int mode);
+int musicCoreEngineOpenSlot(int handleId, uint8_t slotType, int priority, uint8_t *outSlotId);
+int musicCoreEngineOpenSlotWithOwner(int handleId, uint8_t slotType, int priority,
+				     uint8_t *outSlotId, const int *ownerIds);
+int musicCoreEngineCloseSlot(int handleId, uint8_t slotId);
+int musicCoreEngineStopSlot(int handleId, uint8_t slotId);
+int musicCoreEngineSetPauseCb(int handleId, void *cb);
+int musicCoreEngineSetImposeCb(int handleId, void *cb);
+int musicCoreEngineSetStatusCb(int handleId, void *cb);
+int musicCoreEngineSetVolumeCb(int handleId, void *cb);
+int musicCoreEngineSetPosCb(int handleId, void *cb, uint32_t intervalUs);
+int musicCoreEngineSetMetaCb(int handleId, void *cb);
+int musicCoreEngineSetDefaultMuteFlag(int handleId);
+int musicCoreEngineSetMuteFlag(int handleId, uint8_t flag);
+int musicCoreEngineClearMuteFlag(int handleId);
+int musicCoreEngineSetConfig(int handleId, const void *configBuf, int paramB, int paramC);
+int musicCoreEngineGetMeta(uint8_t slotId, MusicCoreMetaBuf *outBufs);
+int musicCoreEngineLoadTrack(int handleId, uint8_t slotId, const void *trackDesc);
+int musicCoreEngineLoadUri(int handleId, uint8_t slotId, const char *uri, int uriFlags);
+int musicCoreEngineStopPlayback(int handleId, uint8_t slotId);
+int musicCoreEnginePlay(int handleId, uint8_t slotId, int startParam);
+int musicCoreEnginePause(int handleId, uint8_t slotId, uint8_t pauseFlag, int pauseParam);
+int musicCoreEngineSetPlayParam(int handleId, uint8_t slotId, const int *playParams);
+int musicCoreEngineSeek(int handleId, uint8_t slotId, int targetMs);
+int musicCoreEngineSetEffect(int handleId, uint8_t slotId, int effectMode,
+			     int effectParamA, int effectParamB, int effectParamC);
+int musicCoreEngineSuspend(int handleId, uint8_t slotId);
+int musicCoreEngineTrickPlay(int handleId, uint8_t slotId, const int *playParams, int trickArg);
+int musicCoreEngineReleaseAudio(int handleId, uint8_t slotId);
+int musicCoreEngineResume(int handleId, uint8_t slotId);
+
+#endif /* MUSICCORE_ENGINE_H */

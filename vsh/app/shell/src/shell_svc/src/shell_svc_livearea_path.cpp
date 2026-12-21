@@ -35,48 +35,49 @@ extern "C" int sceFiosKernelOverlayResolveSync(SceUID pid, int resolveFlag, cons
 /* 0x811B918C */
 int shellSvcResolveAppPath(SceUID pid, const char *inPath, paf::string *outResolved, SceUInt8 allowAny)
 {
-	paf::common::SharedPtr<paf::Buffer> buf = paf::MallocBuffer::Allocate(0x400);
-	if (!buf.get())
-		return (int)0x80101002;
+	int ret = 0;
+	paf::common::SharedPtr<paf::MallocBuffer> buf = paf::MallocBuffer::Allocate(0x400);
+	if (!buf.get()) {
+		ret = (int)0x80101002;
+	} else {
+		int r = sceFiosKernelOverlayResolveSync(pid, 1, inPath, (char *)buf->GetAddr(), buf->GetSize());
+		if (r != 0) {
+			ret = (int)0x80104003;
+		} else {
+			const char *resolved = (const char *)buf->GetAddr();
+			*outResolved = resolved;
 
-	int r = sceFiosKernelOverlayResolveSync(pid, 1, inPath, (char *)buf->GetAddr(), buf->GetSize());
-	if (r != 0)
-		return (int)0x80104003;
-
-	const char *resolved = (const char *)buf->GetAddr();
-	*outResolved = resolved ? resolved : "";
-
-	if (allowAny != 0)
-		return 0;
-
-	const char *s = outResolved->c_str();
-	if (sce_paf_strncmp("invalid:", s, 8) == 0)
-		return (int)0x8010400B;
-
-	if (sce_paf_strncmp("app0:", inPath, 5) != 0 &&
-	    sce_paf_strncmp("savedata0:", inPath, 10) != 0) {
-		if (vshSblSsIsDevelopmentMode() == 0)
-			return (int)0x8010400B;
-		if (sce_paf_strncmp("host0:", s, 6) != 0 &&
-		    sce_paf_strncmp("ux0:/data", s, 10) != 0 &&
-		    sce_paf_strncmp("ux0:/data/", s, 10) != 0) {
-			return (int)0x8010400B;
+			if (allowAny == 0) {
+				const char *s = outResolved->c_str();
+				if (sce_paf_strncmp("invalid:", s, 8) == 0) {
+					ret = (int)0x8010400B;
+				} else if (sce_paf_strncmp("app0:", inPath, 5) != 0 &&
+					   sce_paf_strncmp("savedata0:", inPath, 10) != 0) {
+					if (vshSblSsIsDevelopmentMode() == 0) {
+						ret = (int)0x8010400B;
+					} else if (sce_paf_strncmp("host0:", s, 6) != 0 &&
+						   sce_paf_strncmp("ux0:/data", s, 10) != 0 &&
+						   sce_paf_strncmp("ux0:/data/", s, 10) != 0) {
+						ret = (int)0x8010400B;
+					}
+				} else {
+					const char *colon = sce_paf_strchr(s, ':');
+					if (!colon) {
+						ret = (int)0x8010400B;
+					} else {
+						const char *rel = colon + 1;
+						if (sce_paf_strncmp("/sce_", rel, 5) == 0 &&
+						    (sce_paf_strncmp("app0:", inPath, 5) != 0 ||
+						     (sce_paf_strncmp("/sce_sys/livearea/contents", rel, 27) != 0 &&
+						      sce_paf_strncmp("/sce_sys/retail/livearea/contents", rel, 34) != 0))) {
+							ret = (int)0x8010400B;
+						}
+					}
+				}
+			}
 		}
-		return 0;
 	}
-
-	const char *colon = sce_paf_strchr(s, ':');
-	if (!colon)
-		return (int)0x8010400B;
-
-	const char *rel = colon + 1;
-	if (sce_paf_strncmp("/sce_", rel, 5) == 0 &&
-	    (sce_paf_strncmp("app0:", inPath, 5) != 0 ||
-	     (sce_paf_strncmp("/sce_sys/livearea/contents", rel, 27) != 0 &&
-	      sce_paf_strncmp("/sce_sys/retail/livearea/contents", rel, 34) != 0))) {
-		return (int)0x8010400B;
-	}
-	return 0;
+	return ret;
 }
 
 /* 0x811B9392 */

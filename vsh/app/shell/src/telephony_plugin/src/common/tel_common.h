@@ -36,50 +36,50 @@ namespace telephony {
 /* Error codes returned in TelephonyResult */
 enum TelErrorCode {
 	TEL_OK = 0,
-	TEL_ERR_NO_MEMORY = -2146424831,		/* 0x80102001 */
-	TEL_ERR_NOT_SUPPORTED = -2146424830,		/* 0x80102002 */
-	TEL_ERR_NOT_FOUND = -2146424829,		/* 0x80102003 */
-	TEL_ERR_NOT_ALLOWED = -2146424828,		/* 0x80102004 */
-	TEL_ERR_NOT_INITIALIZED = -2146424827,		/* 0x80102005 */
-	TEL_ERR_IO_FAILED = -2146424826,		/* 0x80102006 */
-	TEL_ERR_BUFFER_TOO_SMALL = -2146424825,		/* 0x80102007 */
-	TEL_ERR_INVALID_ARG = -2146424824,		/* 0x80102008 */
-	TEL_ERR_FAILED = -2146424822,			/* 0x8010200A */
-	TEL_ERR_ALREADY_INIT = -2146424820,		/* 0x8010200C */
-	TEL_ERR_THREAD_START = -2146424819,		/* 0x8010200D */
-	TEL_ERR_DB_FAILED = -2146424814,		/* 0x80102012 */
-	TEL_ERR_MODEM_BUSY = -2146424799,		/* 0x80102021 */
-	TEL_ERR_NOT_AVAILABLE = -2146424798,		/* 0x80102022 */
-	TEL_ERR_BBMC_DRIVER = -2146424797,		/* 0x80102023 */
-	TEL_ERR_SCAN_ABORTED = -2146424796,		/* 0x80102024 */
-	TEL_ERR_INVALID_PIN = -2146424795,		/* 0x80102025 */
-	TEL_ERR_INVALID_PUK = -2146424794,		/* 0x80102026 */
-	TEL_ERR_NO_SIM = -2146424793,			/* 0x80102027 */
-	TEL_ERR_SIM_INIT_FAILED = -2146424792,		/* 0x80102028 */
-	TEL_ERR_MODEM_OFF = -2146424791,		/* 0x80102029 */
-	TEL_ERR_MODEM_FATAL = -2146424790,		/* 0x8010202A */
-	TEL_ERR_SIM_REMOVED = -2146424789,		/* 0x8010202B */
+	TEL_ERR_NO_MEMORY = -2146424831,		/* 0x80102801 */
+	TEL_ERR_NOT_SUPPORTED = -2146424830,		/* 0x80102802 */
+	TEL_ERR_NOT_FOUND = -2146424829,		/* 0x80102803 */
+	TEL_ERR_NOT_ALLOWED = -2146424828,		/* 0x80102804 */
+	TEL_ERR_NOT_INITIALIZED = -2146424827,		/* 0x80102805 */
+	TEL_ERR_IO_FAILED = -2146424826,		/* 0x80102806 */
+	TEL_ERR_BUFFER_TOO_SMALL = -2146424825,		/* 0x80102807 */
+	TEL_ERR_INVALID_ARG = -2146424824,		/* 0x80102808 */
+	TEL_ERR_FAILED = -2146424822,			/* 0x8010280A */
+	TEL_ERR_ALREADY_INIT = -2146424820,		/* 0x8010280C */
+	TEL_ERR_THREAD_START = -2146424819,		/* 0x8010280D */
+	TEL_ERR_DB_FAILED = -2146424814,		/* 0x80102812 */
+	TEL_ERR_MODEM_BUSY = -2146424799,		/* 0x80102821 */
+	TEL_ERR_NOT_AVAILABLE = -2146424798,		/* 0x80102822 */
+	TEL_ERR_BBMC_DRIVER = -2146424797,		/* 0x80102823 */
+	TEL_ERR_SCAN_ABORTED = -2146424796,		/* 0x80102824 */
+	TEL_ERR_INVALID_PIN = -2146424795,		/* 0x80102825 */
+	TEL_ERR_INVALID_PUK = -2146424794,		/* 0x80102826 */
+	TEL_ERR_NO_SIM = -2146424793,			/* 0x80102827 */
+	TEL_ERR_SIM_INIT_FAILED = -2146424792,		/* 0x80102828 */
+	TEL_ERR_MODEM_OFF = -2146424791,		/* 0x80102829 */
+	TEL_ERR_MODEM_FATAL = -2146424790,		/* 0x8010282A */
+	TEL_ERR_SIM_REMOVED = -2146424789,		/* 0x8010282B */
 	/* the PIN is blocked: the PUK unlocks it */
-	TEL_ERR_PUK_REQUIRED = -2146424788,		/* 0x8010202C */
-	TEL_ERR_PIN_LOCKED = -2146424787,		/* 0x8010202D */
-	TEL_ERR_TIMEOUT = -2146424786,			/* 0x8010202E */
-	TEL_ERR_BBMC_REJECTED = -2146424785,		/* 0x8010202F */
-	TEL_ERR_SMS_SEND = -2146424784,			/* 0x80102030 */
-	TEL_ERR_SMS_LIST = -2146424783,			/* 0x80102031 */
-	TEL_ERR_SMS_READ = -2146424782,			/* 0x80102032 */
-	TEL_ERR_SMS_DELETE = -2146424781,		/* 0x80102033 */
-	TEL_ERR_INVALID_CK = -2146424780,		/* 0x80102034 */
-	TEL_ERR_APN_VERIFY = -2146424779,		/* 0x80102035 */
-	TEL_ERR_SMS_ACK = -2146424778,			/* 0x80102036 */
-	TEL_ERR_POWER_ON_FAILED = -2146424777,		/* 0x80102037 */
-	TEL_ERR_LOW_BATTERY = -2146424776,		/* 0x80102038 */
-	TEL_ERR_HIGH_TEMP = -2146424775,		/* 0x80102039 */
-	TEL_ERR_SIM_INVALID = -2146424774,		/* 0x8010203A */
-	TEL_ERR_PACKET_RESTRICTED = -2146424773,	/* 0x8010203B */
-	TEL_ERR_NOT_IMPLEMENTED = -2146424771,		/* 0x8010203D */
-	TEL_ERR_PDP_RELEASE_BUSY = -2146424772,		/* 0x8010203C */
-	TEL_ERR_PDP_RELEASE_STATE = -2146424771,	/* 0x8010203D */
-	TEL_ERR_PROFILE_NOT_FOUND = -2146424671		/* 0x801020A1 */
+	TEL_ERR_PUK_REQUIRED = -2146424788,		/* 0x8010282C */
+	TEL_ERR_PIN_LOCKED = -2146424787,		/* 0x8010282D */
+	TEL_ERR_TIMEOUT = -2146424786,			/* 0x8010282E */
+	TEL_ERR_BBMC_REJECTED = -2146424785,		/* 0x8010282F */
+	TEL_ERR_SMS_SEND = -2146424784,			/* 0x80102830 */
+	TEL_ERR_SMS_LIST = -2146424783,			/* 0x80102831 */
+	TEL_ERR_SMS_READ = -2146424782,			/* 0x80102832 */
+	TEL_ERR_SMS_DELETE = -2146424781,		/* 0x80102833 */
+	TEL_ERR_INVALID_CK = -2146424780,		/* 0x80102834 */
+	TEL_ERR_APN_VERIFY = -2146424779,		/* 0x80102835 */
+	TEL_ERR_SMS_ACK = -2146424778,			/* 0x80102836 */
+	TEL_ERR_POWER_ON_FAILED = -2146424777,		/* 0x80102837 */
+	TEL_ERR_LOW_BATTERY = -2146424776,		/* 0x80102838 */
+	TEL_ERR_HIGH_TEMP = -2146424775,		/* 0x80102839 */
+	TEL_ERR_SIM_INVALID = -2146424774,		/* 0x8010283A */
+	TEL_ERR_PACKET_RESTRICTED = -2146424773,	/* 0x8010283B */
+	TEL_ERR_NOT_IMPLEMENTED = -2146424771,		/* 0x8010283D */
+	TEL_ERR_PDP_RELEASE_BUSY = -2146424772,		/* 0x8010283C */
+	TEL_ERR_PDP_RELEASE_STATE = -2146424771,	/* 0x8010283D */
+	TEL_ERR_PROFILE_NOT_FOUND = -2146424671		/* 0x801028A1 */
 };
 
 /* Common event IDs used by TelMessageThread and TelAttributeManager */
@@ -160,10 +160,10 @@ public:
 };
 #else
 template <typename T>
-class TelObjectList : public TelObject {
+class TelObjectList : public paf::vector<T>, public TelObject {
 public:
-	TelObjectList() : m_items() {}
-	explicit TelObjectList(const paf::vector<T> &items) : m_items(items) {}
+	TelObjectList() {}
+	explicit TelObjectList(const paf::vector<T> &items) : paf::vector<T>(items) {}
 	virtual ~TelObjectList() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -172,19 +172,16 @@ public:
 	}
 	virtual bool IsValid() const
 	{
-		for (SceSize i = 0; i < m_items.size(); ++i) {
-			const T *item = &m_items[i];
-			if (!item->IsValid())
+		paf::vector<T> *items = const_cast<TelObjectList<T> *>(this);
+		for (SceSize i = 0; i < items->size(); ++i) {
+			if (!(*items)[i].IsValid())
 				return false;
 		}
 		return true;
 	}
 
-	const paf::vector<T> &GetItems() const { return m_items; }
-	paf::vector<T> &GetItems() { return m_items; }
-
-private:
-	paf::vector<T> m_items;
+	const paf::vector<T> &GetItems() const { return *this; }
+	paf::vector<T> &GetItems() { return *this; }
 };
 #endif
 
@@ -280,7 +277,8 @@ public:
 	inline __attribute__((always_inline)) TelObservable(const char *mutexName)
 		: m_observerMutex(mutexName, 0), m_notifying(false)
 	{
-		m_observers.reserve(16);
+		if (m_observers.capacity() < 16)
+			m_observers.reserve(16);
 	}
 	virtual ~TelObservable() {}
 	virtual void AddObserver(TelObserver *observer);
@@ -389,83 +387,175 @@ class TelAttributeStore {
 public:
 	TelAttributeStore();
 	virtual ~TelAttributeStore() = 0;
-	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
-	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+	virtual TelephonyResult Initialize()
+	{
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		return TelephonyResult();
+#else
+		return TelephonyResult(TEL_OK);
+#endif
+	}
+	virtual TelephonyResult Terminate()
+	{
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		return TelephonyResult();
+#else
+		return TelephonyResult(TEL_OK);
+#endif
+	}
 	virtual int GetMask() const = 0;
 	virtual TelephonyResult SetAttribute(const TelAttributeValue &attr)
 	{
 		(void)attr;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult GetAttribute(TelAttributeValue *outAttr)
 	{
 		(void)outAttr;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult AddAttribute(const TelAttributeValue &delta)
 	{
 		(void)delta;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult SetInt(int attrId, int value)
 	{
 		(void)attrId;
 		(void)value;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult GetInt(int attrId, int *outValue)
 	{
 		(void)attrId;
 		(void)outValue;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult AddInt(int attrId, int delta)
 	{
 		(void)attrId;
 		(void)delta;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_ALLOWED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_ALLOWED);
+#endif
 	}
 	virtual TelephonyResult SetFloat(int attrId, float value)
 	{
 		(void)attrId;
 		(void)value;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult GetFloat(int attrId, float *outValue)
 	{
 		(void)attrId;
 		(void)outValue;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult AddFloat(int attrId, float delta)
 	{
 		(void)attrId;
 		(void)delta;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult SetString(int attrId, const paf::string &value)
 	{
 		(void)attrId;
 		(void)value;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult GetString(int attrId, paf::string *outValue)
 	{
 		(void)attrId;
 		(void)outValue;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult SetBool(int attrId, bool value)
 	{
 		(void)attrId;
 		(void)value;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 	virtual TelephonyResult GetBool(int attrId, bool *outValue)
 	{
 		(void)attrId;
 		(void)outValue;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult result;
+		result.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return result;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 };
 
@@ -570,8 +660,13 @@ public:
 	TelRegistoryAccessor();
 	virtual ~TelRegistoryAccessor();
 
+#ifdef TEL_RESULT_OUT_OF_LINE
 	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+#else
+	__attribute__((noinline)) virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
+	__attribute__((noinline)) virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
+#endif
 	virtual TelephonyResult Open(const paf::string &category);
 	virtual TelephonyResult Close();
 	virtual TelephonyResult GetInt(const paf::string &key, int *outValue);
@@ -586,7 +681,13 @@ public:
 	virtual TelephonyResult RemoveKey(const paf::string &key)
 	{
 		(void)key;
+#ifdef SHELL_TEL_RESULT_OUT_OF_LINE
+		TelephonyResult res;
+		res.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return res;
+#else
 		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+#endif
 	}
 
 protected:
@@ -1098,6 +1199,7 @@ public:
 	virtual bool IsValid() const { return true; }
 
 	TelephonyResult Reset();
+	int GetRegistrationState() const { return m_registrationState; }
 #endif
 	TelephonyResult SetNetworkType(int networkType);
 	TelephonyResult GetMappedNetworkType(int *outType) const;
@@ -1325,6 +1427,7 @@ public:
 
 private:
 	char m_digits[33];
+	char m_secondaryDigits[33];
 };
 
 class TelPinCode : public TelObject {
@@ -1431,11 +1534,9 @@ public:
 
 	void CopyFrom(const TelPhoneNumber &number, const char *alphaLabel);
 	const TelPhoneNumber &GetNumber() const { return m_number; }
-	const char *GetAlphaLabel() const { return m_alphaLabel; }
 
 private:
 	TelPhoneNumber m_number;
-	char m_alphaLabel[32];
 };
 
 class TelSmsPeerInfo : public TelObject {
@@ -1579,96 +1680,12 @@ private:
 int telFindFirstSetBit(SceUInt32 mask);
 
 /* Container for scanned operator list returned by TelBbmcAdapter::GetNetworkScanResult */
-template <SceSize ElemSize>
-class TelObjectListStorage : public TelObject {
+class TelNetScanInfoList : public paf::vector<TelNetScanInfo>, public TelObject {
 public:
-	struct Slot {
-		TelObject header;
-		SceUInt8 payload[ElemSize - sizeof(TelObject)];
-	};
-
-	TelObjectListStorage() : m_ptr(NULL), m_count(0), m_limit(0), m_alloc() {}
-	TelObjectListStorage(const TelObjectListStorage &)
-		: m_ptr(NULL), m_count(0), m_limit(0), m_alloc()
-	{
-	}
-	inline virtual ~TelObjectListStorage()
-	{
-		if (m_ptr != NULL) {
-			for (int i = m_count; i != 0; --i) {
-				TelObject *elem = &m_ptr[i - 1].header;
-				elem->~TelObject();
-			}
-			m_alloc.deallocate(m_ptr, m_limit);
-		}
-		m_ptr = reinterpret_cast<Slot *>(-1);
-		m_count = -1;
-		m_limit = -1;
-	}
-	virtual bool IsValid() const
-	{
-		for (int i = 0; i < m_count; ++i) {
-			const TelObject *elem = &m_ptr[i].header;
-			if (!elem->IsValid())
-				return false;
-		}
-		return true;
-	}
-
-protected:
-	Slot *m_ptr;
-	int m_count;
-	int m_limit;
-	paf::allocator<Slot> m_alloc;
-};
-
-#define TEL_OBJECT_LIST_SPECIALIZE(T) \
-	template <> \
-	class TelObjectList<T> : public TelObjectListStorage<sizeof(T)> { \
-	public: \
-		TelObjectList() : TelObjectListStorage<sizeof(T)>() {} \
-		explicit TelObjectList(const paf::vector<T> &items) \
-			: TelObjectListStorage<sizeof(T)>() \
-		{ \
-			GetItems() = items; \
-		} \
-		TelObjectList(const TelObjectList<T> &src) \
-			: TelObjectListStorage<sizeof(T)>() \
-		{ \
-			GetItems() = src.GetItems(); \
-		} \
-		TelObjectList<T> &operator=(const TelObjectList<T> &src) \
-		{ \
-			if (this != &src) \
-				GetItems() = src.GetItems(); \
-			return *this; \
-		} \
-		virtual paf::common::SharedPtr<TelObject> Clone() const \
-		{ \
-			return paf::common::SharedPtr<TelObject>( \
-				static_cast<TelObject *>(new TelObjectList<T>(*this))); \
-		} \
-		const paf::vector<T> &GetItems() const \
-		{ \
-			return *reinterpret_cast<const paf::vector<T> *>(&m_ptr); \
-		} \
-		paf::vector<T> &GetItems() \
-		{ \
-			return *reinterpret_cast<paf::vector<T> *>(&m_ptr); \
-		} \
-	};
-
-TEL_OBJECT_LIST_SPECIALIZE(TelPinCode)
-TEL_OBJECT_LIST_SPECIALIZE(TelSmsMessageId)
-TEL_OBJECT_LIST_SPECIALIZE(TelSmsAddress)
-
-class TelNetScanInfoList : public TelObjectListStorage<sizeof(TelNetScanInfo)> {
-public:
-	TelNetScanInfoList() : TelObjectListStorage<sizeof(TelNetScanInfo)>() {}
+	TelNetScanInfoList() {}
 	TelNetScanInfoList(const TelNetScanInfoList &src)
-		: TelObjectListStorage<sizeof(TelNetScanInfo)>()
+		: paf::vector<TelNetScanInfo>(src)
 	{
-		GetEntries() = src.GetEntries();
 	}
 	TelNetScanInfoList &operator=(const TelNetScanInfoList &src)
 	{
@@ -1681,19 +1698,27 @@ public:
 		return paf::common::SharedPtr<TelObject>(
 			static_cast<TelObject *>(new TelNetScanInfoList(*this)));
 	}
+	virtual bool IsValid() const
+	{
+		paf::vector<TelNetScanInfo> *items = const_cast<TelNetScanInfoList *>(this);
+		for (SceSize i = 0; i < items->size(); ++i) {
+			if (!(*items)[i].IsValid())
+				return false;
+		}
+		return true;
+	}
 
-	paf::vector<TelNetScanInfo> &GetEntries()
-	{
-		return *reinterpret_cast<paf::vector<TelNetScanInfo> *>(&m_ptr);
-	}
-	const paf::vector<TelNetScanInfo> &GetEntries() const
-	{
-		return *reinterpret_cast<const paf::vector<TelNetScanInfo> *>(&m_ptr);
-	}
+	paf::vector<TelNetScanInfo> &GetEntries() { return *this; }
+	const paf::vector<TelNetScanInfo> &GetEntries() const { return *this; }
 };
 
 /* BBMC runtime temporary attribute store singleton (0x81250584, implemented in attribute/) */
-TelAttributeStore *telGetBbmcAttributeStore(void);
+class TelSmsManagerMemoryAttribute;
+TelSmsManagerMemoryAttribute *TelSmsManagerMemoryAttributeGetInstance(void);
+static inline TelAttributeStore *telGetBbmcAttributeStore(void)
+{
+	return reinterpret_cast<TelAttributeStore *>(TelSmsManagerMemoryAttributeGetInstance());
+}
 
 } /* namespace telephony */
 

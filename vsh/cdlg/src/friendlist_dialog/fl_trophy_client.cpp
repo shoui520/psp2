@@ -257,15 +257,6 @@ public:
 	virtual int OnEndElement(const char *name, int length);
 	virtual int OnCharacters(const char *chars, int length);
 
-	virtual int startDocument(void *userData) { (void)userData; return 0; }
-	virtual int endDocument(void *userData) { (void)userData; return 0; }
-	virtual int charactersWithOffset(void *userData, const char *ch, int length, int offset)
-	{
-		(void)userData; (void)ch; (void)length; (void)offset;
-		return 0;
-	}
-	virtual void fatalError(void *userData, int errCode) { (void)userData; (void)errCode; }
-
 	MeTrophySummary **m_entries;
 	SceUInt32 m_capacity;
 	SceUInt32 m_count;
@@ -321,10 +312,29 @@ int MultiUserTrophyRpcParser::OnStartElement(const char *name, int length,
 
 int MultiUserTrophyRpcParser::OnEndElement(const char *name, int length)
 {
-	(void)name;
 	(void)length;
-	m_curTag = 0;
-	return SCE_OK;
+	switch (m_curTag) {
+	case -1:
+		return SCE_OK;
+	case 0:
+		if (sceClibStrncmp(name, "nptrophy", 9) == 0)
+			m_curTag = -1;
+		return SCE_OK;
+	case 1:
+		if (sceClibStrncmp(name, "info", 5) == 0)
+			m_curTag = 0;
+		return SCE_OK;
+	case 2:
+		if (sceClibStrncmp(name, "point", 6) == 0)
+			m_curTag = 1;
+		return SCE_OK;
+	case 3:
+		if (sceClibStrncmp(name, "level", 6) == 0)
+			m_curTag = 1;
+		return SCE_OK;
+	default:
+		return kTrophyErrUnknown;
+	}
 }
 
 int MultiUserTrophyRpcParser::OnCharacters(const char *chars, int length)
@@ -677,7 +687,7 @@ public:
 
 	int Init();
 	int Term();
-	int CreateHandle(SceInt32 *outId);
+	int CreateHandle(TrophyNetHandleObj **outObj);
 	int AcquireHandle(SceInt32 handleId, TrophyNetHandleObj **outObj);
 	int CreateContext(SceInt32 *outCtxId);
 	int AcquireContext(SceInt32 ctxId, TrophyNetContextObj **outObj);
@@ -793,7 +803,7 @@ int NpTrophyNetManager::Term()
 }
 
 /* 0x810371c8 */
-int NpTrophyNetManager::CreateHandle(SceInt32 *outId)
+int NpTrophyNetManager::CreateHandle(TrophyNetHandleObj **outObj)
 {
 	TrophyNetHandleObj *obj = new TrophyNetHandleObj();
 	if (obj == NULL)
@@ -841,11 +851,12 @@ int NpTrophyNetManager::CreateHandle(SceInt32 *outId)
 
 	obj->m_id = id;
 	obj->m_inPool = true;
+	obj->m_refCount = 1;
 	obj->m_pool = &m_handlePoolLock;
 	obj->m_slot = &m_handles[slot];
 	m_handles[slot] = obj;
 	++m_handleCount;
-	*outId = id;
+	*outObj = obj;
 	m_handlePoolLock->Unlock();
 	return SCE_OK;
 }
@@ -1433,9 +1444,23 @@ SceInt32 TrophyNetDestroyContext(SceInt32 ctxId)
 SceInt32 TrophyNetCreateHandle(SceInt32 *outHandleId)
 {
 	int ret = NpTrophyNetCheckInit();
-	if (ret < 0)
-		return ret;
-	return s_trophyNetMgr->CreateHandle(outHandleId);
+	if (ret >= 0) {
+		s_trophyNetMgr->m_mutex.Lock();
+		TrophyNetHandleObj *obj = NULL;
+		ret = s_trophyNetMgr->CreateHandle(&obj);
+		if (ret >= 0) {
+			*outHandleId = obj->m_id;
+			s_trophyNetMgr->ReleaseHandle(obj);
+			obj = NULL;
+			s_trophyNetMgr->m_mutex.Unlock();
+			ret = 0;
+		} else {
+			s_trophyNetMgr->ReleaseHandle(obj);
+			obj = NULL;
+			s_trophyNetMgr->m_mutex.Unlock();
+		}
+	}
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* 0x810364f2 */

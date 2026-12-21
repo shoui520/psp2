@@ -69,12 +69,12 @@ static int syncBlockList(NpImpsCacheBlockStoreImpl *blockStore, NpImpsCacheStore
 	int ret = blockStore->FetchAndApply(&addedBlocks, &removedBlocks, &firstLoad);
 	if (ret >= 0) {
 		ret = notifyBlockSyncDiffs(sink, firstLoad, &addedBlocks, &removedBlocks);
-		blockStore->Unlock();
 	} else {
 		NpImpsCacheCoreImpl *core = NpImpsCacheCoreImpl::GetInstance();
 		if (core != NULL)
 			core->MarkBlockSyncRetry();
 	}
+	blockStore->Unlock();
 	return ret;
 }
 
@@ -95,12 +95,12 @@ static int syncFriendList(NpImpsCacheFriendStoreImpl *friendStore, NpImpsCacheSt
 	if (ret >= 0) {
 		ret = notifyFriendSyncDiffs(sink, firstLoad, &removedAccepted, &removedPendingOrReq,
 					    &removedPendingOrReq, &addedFriends, &updatedFriends);
-		friendStore->Unlock();
 	} else {
 		NpImpsCacheCoreImpl *core = NpImpsCacheCoreImpl::GetInstance();
 		if (core != NULL)
 			core->MarkFriendSyncRetry();
 	}
+	friendStore->Unlock();
 	return ret;
 }
 
@@ -375,7 +375,8 @@ int BlockRemoveEvent::AddTarget(const SceNpId *npId)
 /* 0x813047C2 */
 int BlockRemoveEvent::Execute()
 {
-	return m_blockStore->RemoveEntries(&m_targets);
+	int ret = m_blockStore->RemoveEntries(&m_targets);
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* --------------------------------------------------------------------------
@@ -414,21 +415,26 @@ int FriendAddOrUpdateEvent::Execute()
  * -------------------------------------------------------------------------- */
 class FriendRemoveEvent : public NpImpsCacheEvent {
 public:
-	explicit FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore);
+	explicit FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore,
+				   NpImpsCacheStoreSink *sink = NULL);
 	int AddTarget(const SceNpId *npId);
 	virtual int Execute();
 
 private:
 	NpImpsCacheFriendStoreImpl *m_friendStore;
+	NpImpsCacheRefVector<NpImpsCacheRosterData> m_items;
+	NpImpsCacheStoreSink *m_sink;
 	NpImpsCacheNpIdSet m_targets;
 };
 
-inline __attribute__((always_inline)) FriendRemoveEvent::FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore)
-	: m_friendStore(friendStore)
+inline __attribute__((always_inline)) FriendRemoveEvent::FriendRemoveEvent(NpImpsCacheFriendStoreImpl *friendStore,
+									   NpImpsCacheStoreSink *sink)
+	: m_friendStore(friendStore),
+	  m_sink(sink)
 {
 }
 
-int FriendRemoveEvent::AddTarget(const SceNpId *npId)
+inline __attribute__((always_inline)) int FriendRemoveEvent::AddTarget(const SceNpId *npId)
 {
 	return m_targets.Insert(npId);
 }
@@ -436,7 +442,26 @@ int FriendRemoveEvent::AddTarget(const SceNpId *npId)
 /* 0x81304C8E */
 int FriendRemoveEvent::Execute()
 {
-	return m_friendStore->RemoveList(&m_targets);
+	m_friendStore->Lock();
+
+	NpImpsCacheNpIdSet removedAccepted;
+	NpImpsCacheNpIdSet removedPending;
+	NpImpsCacheNpIdSet removedRequested;
+	NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> added;
+	NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> updated;
+	bool firstLoad = false;
+
+	int ret = m_friendStore->ApplyFullList(&m_items, &removedAccepted, &removedPending,
+					       &removedRequested, &added, &updated,
+					       &firstLoad);
+	if (ret >= 0) {
+		ret = notifyFriendSyncDiffs(m_sink, firstLoad, &removedAccepted,
+					    &removedPending, &removedRequested,
+					    &added, &updated);
+	}
+
+	m_friendStore->Unlock();
+	return ret;
 }
 
 /* --------------------------------------------------------------------------
@@ -477,7 +502,13 @@ FriendPresenceEvent::~FriendPresenceEvent()
 /* 0x81304F54 */
 int FriendPresenceEvent::Execute()
 {
-	return m_friendStore->UpdatePresence(&m_npId, &m_presence, m_platform);
+	NpImpsSvcPresenceData *presence = m_presence;
+	if (presence != NULL)
+		presence->AddRef();
+	int ret = m_friendStore->UpdatePresence(&m_npId, &presence);
+	if (presence != NULL)
+		presence->Release();
+	return ret;
 }
 
 /* --------------------------------------------------------------------------
@@ -490,14 +521,14 @@ public:
 	virtual int Execute();
 
 private:
-	NpImpsSvcInGameDataMessage *m_message;
 	NpImpsCacheStoreSink *m_sink;
+	NpImpsSvcInGameDataMessage *m_message;
 };
 
 inline __attribute__((always_inline)) InGameDataMessageEvent::InGameDataMessageEvent(NpImpsSvcInGameDataMessage *msg,
 					       NpImpsCacheStoreSink *sink)
-	: m_message(msg),
-	  m_sink(sink)
+	: m_sink(sink),
+	  m_message(msg)
 {
 	if (m_message != NULL)
 		m_message->AddRef();
@@ -512,9 +543,13 @@ InGameDataMessageEvent::~InGameDataMessageEvent()
 /* 0x813050C8 */
 int InGameDataMessageEvent::Execute()
 {
-	if (m_sink == NULL)
-		return 0;
-	return m_sink->NotifyInGameDataMessage(&m_message);
+	NpImpsSvcInGameDataMessage *msg = m_message;
+	if (msg != NULL)
+		msg->AddRef();
+	int ret = m_sink->NotifyInGameDataMessage(&msg);
+	if (msg != NULL)
+		msg->Release();
+	return ret;
 }
 
 /* --------------------------------------------------------------------------
@@ -835,7 +870,7 @@ int SignOutClearEvent::Execute()
 	int ret = m_friendStore->Clear();
 	if (ret >= 0) {
 		ret = m_blockStore->Clear();
-		if (ret >= 0 && m_sink != NULL)
+		if (ret >= 0)
 			ret = m_sink->NotifySignOutComplete();
 	}
 	return (ret >= 0) ? 0 : ret;
@@ -1002,8 +1037,12 @@ int npImpsCacheCreateInGameMessageEvent(NpImpsCacheEvent **outEvent,
 					const NpImpsCoreMessage *msg,
 					NpImpsCacheStoreSink *sink)
 {
-	if (msg == NULL || msg->extData == NULL || msg->extData->valid == 0)
-		return NP_IMPS_SVC_ERROR_INVALID_ARGUMENT;
+	if (senderNpId == NULL)
+		return (int)0x80551A01u;
+	if (msg->type != 0)
+		return (int)0x80551A12u;
+	if (msg->extData == NULL)
+		return (int)0x80551A01u;
 
 	NpImpsSvcInGameDataMessage *wrapped = NULL;
 	int ret = NpImpsSvcInGameDataMessage::Create(&wrapped, senderNpId, &msg->extData->commId,

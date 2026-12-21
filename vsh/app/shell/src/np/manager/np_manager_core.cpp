@@ -952,12 +952,6 @@ int npAccountRegisterNetCallback(NpAccountEventCallback callback, void *userArg)
 	return ret;
 }
 
-int shellCallbackTableAdd(void (*callback)(int, void *), void *userData)
-{
-	return npAccountRegisterNetCallback(
-		reinterpret_cast<NpAccountEventCallback>(callback), userData);
-}
-
 /* 0x813277B8 */
 int npAccountUnregisterNetCallback(int callbackId)
 {
@@ -1121,7 +1115,7 @@ static inline __attribute__((always_inline)) NpManagerRequestNode *npMgrRequestF
 }
 
 /* 0x81327B66 */
-static inline __attribute__((always_inline)) int npMgrRequestAlloc(void)
+static __attribute__((noinline)) int npMgrRequestAlloc(void)
 {
 	sceKernelLockLwMutex(s_reqMutex, 1, NULL);
 	int candidateId = (s_reqLastId != NP_MGR_MAX_REQUEST_ID) ? (s_reqLastId + 1) : 1;

@@ -213,12 +213,18 @@ private:
 	SceUInt8 m_isNew;
 };
 
+void npImpsCacheDeleteObj(void *ptr);
+
 /* Base class for queued cache worker events (0x81308394) */
 class NpImpsCacheEvent : public paf::common::RefObj {
 public:
 	NpImpsCacheEvent();
 	virtual ~NpImpsCacheEvent() {}
 	virtual int Execute() = 0;
+
+	static void operator delete(void *ptr) {
+		npImpsCacheDeleteObj(ptr);
+	}
 };
 
 /* Bounded FIFO event queue (max 512 items, "SceNpImpsCacheEventQueueMutex", 0x81301B36..0x81301C9F) */
@@ -353,8 +359,7 @@ public:
 	int AddOrUpdateList(const NpImpsCacheRefVector<NpImpsCacheRosterData> *items);
 	int RemoveList(const NpImpsCacheNpIdSet *npIds);
 	int RemoveSingle(const SceNpId *npId);
-	int UpdatePresence(const SceNpId *npId, NpImpsSvcPresenceData **newPresence,
-			   int platform);
+	int UpdatePresence(const SceNpId *npId, NpImpsSvcPresenceData **newPresence);
 	int ResetAllPresenceOffline();
 	int FetchFromRoster(NpImpsCacheRefVector<NpImpsCacheRosterData> *outList);
 	int Clear();

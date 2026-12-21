@@ -360,7 +360,10 @@ public:
 	virtual int Run();
 	virtual void Finish(int result);
 
-	static void *operator new(size_t size);
+	static inline __attribute__((always_inline)) void *operator new(size_t size)
+	{
+		return allocMemory(size);
+	}
 	static void operator delete(void *ptr);
 
 private:

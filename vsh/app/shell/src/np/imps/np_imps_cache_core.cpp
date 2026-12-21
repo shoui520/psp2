@@ -304,11 +304,9 @@ void NpImpsCacheCoreImpl::EntryFunction()
 /* 0x813002EE..0x81300327, 0x81300D3E..0x81300D49: NpImpsCacheCore interface */
 int NpImpsCacheCoreImpl::RegisterObserver(NpImpsCacheObserver *observer)
 {
-	if (observer == NULL)
-		return NP_IMPS_SVC_ERROR_INVALID_ARGUMENT;
-	m_dataMutex.Lock();
+	if (m_observer != NULL)
+		return (int)0x80551A0Eu;
 	m_observer = observer;
-	m_dataMutex.Unlock();
 	return 0;
 }
 
@@ -442,7 +440,7 @@ int NpImpsCacheCoreImpl::NotifyFriendsRemoved(const NpImpsCacheNpIdSet *npIds)
 	return 0;
 }
 
-static __attribute__((noinline)) void npImpsCacheDeleteObj(void *ptr)
+__attribute__((noinline)) void npImpsCacheDeleteObj(void *ptr)
 {
 	npImpsCacheFree(ptr);
 }

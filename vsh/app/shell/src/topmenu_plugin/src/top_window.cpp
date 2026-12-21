@@ -7806,7 +7806,7 @@ static void ifOnInitialBootReady(void)
 	topmenuProcessCrashReportOnBoot();
 	g_topWindow->m_whatsNewNotifyEnabled = true;
 	if (g_topWindow->m_psnSignInState == 1)
-		topmenuWhatsNewShow();
+		topmenuWhatsNewOnAgeChanged();
 }
 
 /* 0x812813E0 */

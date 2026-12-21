@@ -535,9 +535,12 @@ public:
 	TelSmsPduGenerator();
 	virtual ~TelSmsPduGenerator() {}
 
-	virtual TelephonyResult Initialize(int mode);
+	virtual TelephonyResult Initialize() { return TelephonyResult(); }
+	virtual TelephonyResult Terminate() { return TelephonyResult(); }
 	virtual TelephonyResult Generate(const TelSmsMessage &message,
 					 TelSmsProtocolDataUnit *outPdu);
+
+	TelephonyResult Initialize(int mode);
 
 private:
 	TelephonyResult BuildCdmaSubmit(const TelSmsMessage &message, WmsClientTsData *outTsData);
@@ -554,9 +557,12 @@ public:
 	TelSmsPduParser();
 	virtual ~TelSmsPduParser() {}
 
-	virtual TelephonyResult Initialize(int mode);
+	virtual TelephonyResult Initialize() { return TelephonyResult(); }
+	virtual TelephonyResult Terminate() { return TelephonyResult(); }
 	virtual TelephonyResult Parse(const TelSmsProtocolDataUnit &pdu,
 				      TelSmsMessage *outMessage);
+
+	TelephonyResult Initialize(int mode);
 
 private:
 	TelephonyResult ExtractGsmTpdu(const TelSmsProtocolDataUnit &pdu,

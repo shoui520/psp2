@@ -1,16 +1,13 @@
 /*
  * SceShell 64-bit integer arithmetic helpers (__ashldi3, __divdi3, __udivdi3,
- * __umoddi3).  Sony's SceShell links only these four 64-bit runtime routines
- * (3.650.011-CEX: 0x8137d680, 0x8137d698, 0x8137d9f0, 0x8137dce8) without separate
- * __lshrdi3 or __u64_shift_right_1bit entry points, so shift helpers are kept
- * strictly inline here.
+ * __umoddi3) matching libgcc's Knuth 16-bit half-word __udivmoddi4 layout
+ * (3.650.011-CEX: 0x8137d680, 0x8137d698, 0x8137d9f0, 0x8137dce8).
  */
 
 #include <stdint.h>
 
 extern unsigned int __udivsi3(unsigned int dividend, unsigned int divisor);
-extern int __divsi3(int dividend, int divisor);
-extern long long __aeabi_ldiv0(long long returnValue);
+extern unsigned int __umodsi3(unsigned int dividend, unsigned int divisor);
 
 typedef union {
 	uint64_t full;
@@ -20,44 +17,152 @@ typedef union {
 	} parts;
 } ShellUInt64Parts;
 
-static inline __attribute__((always_inline)) uint64_t
-shiftRightLogicalUInt64(uint64_t value, unsigned int shiftAmount)
+static inline __attribute__((always_inline)) uint32_t
+udivqrnnd(uint32_t *remOut, uint32_t numHi, uint32_t numLo, uint32_t denom)
 {
-	ShellUInt64Parts src, dst;
+	uint32_t denHi = denom >> 16;
+	uint32_t denLo = denom & 0xFFFFU;
+	uint32_t quotHi = __udivsi3(numHi, denHi);
+	uint32_t remHi = __umodsi3(numHi, denHi);
+	uint32_t prod = quotHi * denLo;
+	uint32_t rem = (remHi << 16) | (numLo >> 16);
 
-	if (shiftAmount > 63U)
-		return 0ULL;
-	if (shiftAmount == 0U)
-		return value;
-	src.full = value;
-	if (shiftAmount < 32U) {
-		dst.parts.low = (src.parts.low >> shiftAmount) |
-				(src.parts.high << (32U - shiftAmount));
-		dst.parts.high = src.parts.high >> shiftAmount;
-	} else {
-		dst.parts.high = 0U;
-		dst.parts.low = src.parts.high >> (shiftAmount - 32U);
+	if (rem < prod) {
+		quotHi--;
+		rem += denom;
+		if (rem >= denom && rem < prod) {
+			quotHi--;
+			rem += denom;
+		}
 	}
-	return dst.full;
+	rem -= prod;
+
+	uint32_t quotLo = __udivsi3(rem, denHi);
+	uint32_t remLo = __umodsi3(rem, denHi);
+	prod = quotLo * denLo;
+	rem = (remLo << 16) | (numLo & 0xFFFFU);
+
+	if (rem < prod) {
+		quotLo--;
+		rem += denom;
+		if (rem >= denom && rem < prod) {
+			quotLo--;
+			rem += denom;
+		}
+	}
+	rem -= prod;
+
+	if (remOut != 0)
+		*remOut = rem;
+	return (quotHi << 16) | quotLo;
 }
 
 static inline __attribute__((always_inline)) uint64_t
-shiftRightOneUInt64(uint64_t value)
+shellUdivmoddi4(uint64_t dividend, uint64_t divisor, uint64_t *remOut)
 {
-	ShellUInt64Parts src;
+	ShellUInt64Parts numParts, denParts, remParts;
+	uint32_t quotLo, quotHi;
+	uint32_t numLo, numHi, denLo, denHi;
 
-	src.full = value;
-	src.parts.low = (src.parts.low >> 1) | (src.parts.high << 31);
-	src.parts.high >>= 1;
-	return src.full;
-}
+	numParts.full = dividend;
+	denParts.full = divisor;
+	numLo = numParts.parts.low;
+	numHi = numParts.parts.high;
+	denLo = denParts.parts.low;
+	denHi = denParts.parts.high;
 
-static inline __attribute__((always_inline)) int
-countLeadingZerosUInt64(ShellUInt64Parts value)
-{
-	return value.parts.high != 0U
-		? __builtin_clz(value.parts.high)
-		: (__builtin_clz(value.parts.low) + 32);
+	if (denHi == 0U) {
+		if (denLo > numHi) {
+			uint32_t shift = (uint32_t)__builtin_clz(denLo);
+			if (shift != 0U) {
+				denLo <<= shift;
+				numHi = (numHi << shift) | (numLo >> (32U - shift));
+				numLo <<= shift;
+			}
+			uint32_t rem;
+			quotLo = udivqrnnd(&rem, numHi, numLo, denLo);
+			numLo = rem >> shift;
+			quotHi = 0U;
+			numHi = 0U;
+		} else {
+			if (denLo == 0U)
+				denLo = __udivsi3(1U, denLo);
+			uint32_t shift = (uint32_t)__builtin_clz(denLo);
+			if (shift == 0U) {
+				numHi -= denLo;
+				quotHi = 1U;
+			} else {
+				uint32_t invShift = 32U - shift;
+				denLo <<= shift;
+				uint32_t numTop = numHi >> invShift;
+				numHi = (numHi << shift) | (numLo >> invShift);
+				numLo <<= shift;
+				uint32_t rem;
+				quotHi = udivqrnnd(&rem, numTop, numHi, denLo);
+				numHi = rem;
+			}
+			uint32_t rem;
+			quotLo = udivqrnnd(&rem, numHi, numLo, denLo);
+			numLo = rem >> shift;
+			numHi = 0U;
+		}
+	} else {
+		if (denHi > numHi) {
+			quotLo = 0U;
+			quotHi = 0U;
+		} else {
+			uint32_t shift = (uint32_t)__builtin_clz(denHi);
+			if (shift == 0U) {
+				if (numHi > denHi || numLo >= denLo) {
+					quotLo = 1U;
+					uint32_t borrow = (numLo < denLo) ? 1U : 0U;
+					numLo -= denLo;
+					numHi -= denHi + borrow;
+				} else {
+					quotLo = 0U;
+				}
+				quotHi = 0U;
+			} else {
+				uint32_t invShift = 32U - shift;
+				denHi = (denHi << shift) | (denLo >> invShift);
+				denLo <<= shift;
+				uint32_t numTop = numHi >> invShift;
+				numHi = (numHi << shift) | (numLo >> invShift);
+				numLo <<= shift;
+
+				uint32_t rem;
+				quotLo = udivqrnnd(&rem, numTop, numHi, denHi);
+				uint64_t prod = (uint64_t)quotLo * (uint64_t)denLo;
+				uint32_t prodHi = (uint32_t)(prod >> 32);
+				uint32_t prodLo = (uint32_t)prod;
+				if (prodHi > rem || (prodHi == rem && prodLo > numLo)) {
+					quotLo--;
+					uint64_t prodFull = ((uint64_t)prodHi << 32) | prodLo;
+					prodFull -= ((uint64_t)denHi << 32) | denLo;
+					prodHi = (uint32_t)(prodFull >> 32);
+					prodLo = (uint32_t)prodFull;
+				}
+				uint64_t remShift = ((uint64_t)rem << 32) | numLo;
+				remShift -= ((uint64_t)prodHi << 32) | prodLo;
+				uint32_t remShiftHi = (uint32_t)(remShift >> 32);
+				uint32_t remShiftLo = (uint32_t)remShift;
+				numHi = remShiftHi >> shift;
+				numLo = (remShiftLo >> shift) | (remShiftHi << invShift);
+				quotHi = 0U;
+			}
+		}
+	}
+
+	if (remOut != 0) {
+		remParts.parts.low = numLo;
+		remParts.parts.high = numHi;
+		*remOut = remParts.full;
+	}
+
+	ShellUInt64Parts quotParts;
+	quotParts.parts.low = quotLo;
+	quotParts.parts.high = quotHi;
+	return quotParts.full;
 }
 
 long long __ashldi3(long long value, long long count)
@@ -85,86 +190,33 @@ long long __ashldi3(long long value, long long count)
 
 unsigned long long __udivdi3(unsigned long long dividend, unsigned long long divisor)
 {
-	ShellUInt64Parts num, den, remainder, trial, quotient;
-	int shiftAmount, remainingBits, fits;
-
-	num.full = dividend;
-	den.full = divisor;
-	if (den.parts.high == 0U) {
-		if (num.parts.high == 0U)
-			return __udivsi3(num.parts.low, den.parts.low);
-		if (den.parts.low == 1U)
-			return dividend;
-		if (den.parts.low == 0U)
-			return (unsigned long long)__aeabi_ldiv0((long long)dividend);
-		if ((den.parts.low & (0U - den.parts.low)) == den.parts.low)
-			return shiftRightLogicalUInt64(
-				dividend, (unsigned int)(31 - __builtin_clz(den.parts.low)));
-	}
-	if (divisor > dividend)
-		return 0ULL;
-	if (num.parts.high == den.parts.high && num.parts.low == den.parts.low)
-		return 1ULL;
-
-	shiftAmount = countLeadingZerosUInt64(den) - countLeadingZerosUInt64(num);
-	remainingBits = shiftAmount + 1;
-	if (shiftAmount != 0)
-		den.full = (uint64_t)__ashldi3((long long)den.full, (long long)shiftAmount);
-	quotient.full = 0ULL;
-	remainder.full = dividend;
-	for (;;) {
-		trial.full = remainder.full - den.full;
-		remainingBits--;
-		fits = (int)trial.parts.high >= 0;
-		quotient.parts.high = (quotient.parts.high << 1) | (quotient.parts.low >> 31);
-		quotient.parts.low <<= 1;
-		if (fits) {
-			quotient.parts.low |= 1U;
-			if (remainingBits == 0)
-				break;
-			remainder.full = trial.full;
-		} else if (remainingBits == 0) {
-			break;
-		}
-		den.full = shiftRightOneUInt64(den.full);
-	}
-	return quotient.full;
+	return shellUdivmoddi4(dividend, divisor, 0);
 }
 
 long long __divdi3(long long dividend, long long divisor)
 {
-	ShellUInt64Parts num, den;
-	uint32_t dividendNeg, divisorNeg;
-	long long quotient;
+	int neg = 0;
+	uint64_t udividend = (uint64_t)dividend;
+	uint64_t udivisor = (uint64_t)divisor;
 
-	num.full = (uint64_t)dividend;
-	den.full = (uint64_t)divisor;
-	if ((int)den.parts.low < 0 ? den.parts.high == 0xffffffffU : den.parts.high == 0U) {
-		if ((int)num.parts.low < 0 ? num.parts.high == 0xffffffffU : num.parts.high == 0U)
-			return __divsi3((int)num.parts.low, (int)den.parts.low);
-		if ((int)den.parts.low == 1)
-			return dividend;
-		if ((int)den.parts.low == -1)
-			return -dividend;
-		if (den.parts.low == 0U)
-			return __aeabi_ldiv0(dividend);
+	if (dividend < 0) {
+		udividend = 0ULL - udividend;
+		neg = ~neg;
 	}
-	if (den.parts.high == num.parts.high && den.parts.low == num.parts.low)
-		return 1LL;
-	dividendNeg = num.parts.high >> 31;
-	divisorNeg = den.parts.high >> 31;
-	if (dividendNeg)
-		dividend = -dividend;
-	if (divisorNeg)
-		divisor = -divisor;
-	quotient = (long long)__udivdi3((unsigned long long)dividend,
-					(unsigned long long)divisor);
-	if (dividendNeg ^ divisorNeg)
-		quotient = -quotient;
-	return quotient;
+	if (divisor < 0) {
+		udivisor = 0ULL - udivisor;
+		neg = ~neg;
+	}
+
+	uint64_t quot = shellUdivmoddi4(udividend, udivisor, 0);
+	if (neg != 0)
+		quot = 0ULL - quot;
+	return (long long)quot;
 }
 
 unsigned long long __umoddi3(unsigned long long dividend, unsigned long long divisor)
 {
-	return dividend - __udivdi3(dividend, divisor) * divisor;
+	uint64_t rem = 0ULL;
+	shellUdivmoddi4(dividend, divisor, &rem);
+	return rem;
 }

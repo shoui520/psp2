@@ -118,24 +118,75 @@ static __attribute__((noinline)) void DeallocateCacheRecord(BaseUrlCacheRecord *
 	SceNpCommonPs4_6B428829(allocator, record);
 }
 
+struct BaseUrlCacheRefCtrl {
+	void *vptr;
+	void (*destroyObj)(void *obj, void *ctx);
+	void *destroyCtx;
+	int strongCount;
+	int weakCount;
+	void (*destroyCtrl)(void *ctrl, void *ctx);
+	void *ctrlCtx;
+};
+
+struct BaseUrlCacheRecordRef {
+	BaseUrlCacheRecord *ptr;
+	BaseUrlCacheRefCtrl *ctrl;
+
+	BaseUrlCacheRecordRef() : ptr(NULL), ctrl(NULL) {}
+	explicit BaseUrlCacheRecordRef(BaseUrlCacheRecord *p, BaseUrlCacheRefCtrl *c)
+		: ptr(p), ctrl(c)
+	{
+		if (ptr != NULL && ctrl != NULL)
+			SceNpCommonPs4_741F88FE(&ctrl->strongCount);
+	}
+	BaseUrlCacheRecordRef(const BaseUrlCacheRecordRef &other)
+		: ptr(other.ptr), ctrl(other.ctrl)
+	{
+		if (ptr != NULL && ctrl != NULL)
+			SceNpCommonPs4_741F88FE(&ctrl->strongCount);
+	}
+	~BaseUrlCacheRecordRef()
+	{
+		if (ptr != NULL && ctrl != NULL) {
+			if (SceNpCommonPs4_7B512A98(&ctrl->strongCount) == 1) {
+				ctrl->destroyObj(ptr, ctrl->destroyCtx);
+				if (SceNpCommonPs4_7B512A98(&ctrl->weakCount) == 1)
+					ctrl->destroyCtrl(ctrl, ctrl->ctrlCtx);
+			}
+		}
+	}
+};
+
 struct BaseUrlCacheNode {
 	BaseUrlCacheNode *prev;
 	BaseUrlCacheNode *next;
 	BaseUrlCacheRecord *value;
+	BaseUrlCacheRefCtrl *ctrl;
 };
 
 class BaseUrlCacheList {
 public:
-	BaseUrlCacheList() : m_count(0), m_allocator(NULL)
+	BaseUrlCacheList() : m_sentinel(NULL), m_count(0), m_allocator(NULL)
 	{
-		m_sentinel.prev = &m_sentinel;
-		m_sentinel.next = &m_sentinel;
-		m_sentinel.value = NULL;
 	}
 
 	__attribute__((noinline)) ~BaseUrlCacheList()
 	{
-		Clear();
+		if (m_sentinel == NULL)
+			return;
+		BaseUrlCacheNode *cur = m_sentinel->next;
+		while (cur != m_sentinel) {
+			BaseUrlCacheNode *nextNode = cur->next;
+			if (m_allocator != NULL) {
+				ReleaseNodeValue(cur);
+				SceNpCommonPs4_6B428829(m_allocator, cur);
+			}
+			cur = nextNode;
+		}
+		if (m_allocator != NULL) {
+			ReleaseNodeValue(m_sentinel);
+			SceNpCommonPs4_6B428829(m_allocator, m_sentinel);
+		}
 	}
 
 	void SetAllocator(NpBaseUrlCacheAllocator *allocator)
@@ -143,54 +194,70 @@ public:
 		m_allocator = allocator;
 	}
 
-	BaseUrlCacheNode *Begin(void) const { return m_sentinel.next; }
-	BaseUrlCacheNode *End(void) { return &m_sentinel; }
+	BaseUrlCacheNode *Begin(void) const
+	{
+		return (m_sentinel != NULL) ? m_sentinel->next : NULL;
+	}
+	BaseUrlCacheNode *End(void) { return m_sentinel; }
 	SceUInt32 Size(void) const { return m_count; }
 
 	__attribute__((noinline)) void Clear(void)
 	{
-		BaseUrlCacheNode *cur = m_sentinel.next;
-		while (cur != &m_sentinel) {
+		if (m_sentinel == NULL)
+			return;
+		BaseUrlCacheNode *cur = m_sentinel->next;
+		while (cur != m_sentinel) {
 			BaseUrlCacheNode *nextNode = cur->next;
 			if (m_allocator != NULL) {
-				if (cur->value != NULL)
-					DeallocateCacheRecord(cur->value, m_allocator);
+				ReleaseNodeValue(cur);
 				SceNpCommonPs4_6B428829(m_allocator, cur);
 			}
 			cur = nextNode;
 		}
-		m_sentinel.prev = &m_sentinel;
-		m_sentinel.next = &m_sentinel;
+		if (m_allocator != NULL) {
+			ReleaseNodeValue(m_sentinel);
+			SceNpCommonPs4_6B428829(m_allocator, m_sentinel);
+		}
+		m_sentinel = NULL;
 		m_count = 0;
 	}
 
-	__attribute__((noinline)) int PushFront(BaseUrlCacheRecord *record)
+	__attribute__((noinline)) BaseUrlCacheNode *CreateNode(BaseUrlCacheRecordRef ref)
 	{
-		if (m_allocator == NULL)
-			return -1;
-		BaseUrlCacheNode *node = static_cast<BaseUrlCacheNode *>(
-			SceNpCommonPs4_AA980113(m_allocator, sizeof(BaseUrlCacheNode)));
+		if (m_sentinel == NULL) {
+			BaseUrlCacheNode *head = AllocateNode(NULL, NULL);
+			m_sentinel = head;
+			if (head == NULL)
+				return NULL;
+			head->prev = head;
+			head->next = head;
+		}
+		return AllocateNode(ref.ptr, ref.ctrl);
+	}
+
+	inline __attribute__((always_inline)) int PushFront(BaseUrlCacheRecord *record)
+	{
+		BaseUrlCacheRecordRef ref(record, NULL);
+		BaseUrlCacheNode *node = CreateNode(ref);
 		if (node == NULL)
 			return -1;
-		node->value = record;
-		node->prev = &m_sentinel;
-		node->next = m_sentinel.next;
-		m_sentinel.next->prev = node;
-		m_sentinel.next = node;
+		node->prev = m_sentinel;
+		node->next = m_sentinel->next;
+		m_sentinel->next->prev = node;
+		m_sentinel->next = node;
 		m_count++;
 		return 0;
 	}
 
 	__attribute__((noinline)) void PopBack(void)
 	{
-		if (m_count == 0)
+		if (m_count == 0 || m_sentinel == NULL)
 			return;
-		BaseUrlCacheNode *oldest = m_sentinel.prev;
-		oldest->prev->next = &m_sentinel;
-		m_sentinel.prev = oldest->prev;
+		BaseUrlCacheNode *oldest = m_sentinel->prev;
+		oldest->prev->next = m_sentinel;
+		m_sentinel->prev = oldest->prev;
 		if (m_allocator != NULL) {
-			if (oldest->value != NULL)
-				DeallocateCacheRecord(oldest->value, m_allocator);
+			ReleaseNodeValue(oldest);
 			SceNpCommonPs4_6B428829(m_allocator, oldest);
 		}
 		m_count--;
@@ -198,7 +265,7 @@ public:
 
 	__attribute__((noinline)) BaseUrlCacheNode *Erase(BaseUrlCacheNode *at)
 	{
-		if (at == &m_sentinel) {
+		if (at == m_sentinel) {
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(
 				"Assertion in %s(%s:%d): %s(%s)\n",
 				"erase",
@@ -209,8 +276,7 @@ public:
 		at->prev->next = nextNode;
 		nextNode->prev = at->prev;
 		if (m_allocator != NULL) {
-			if (at->value != NULL)
-				DeallocateCacheRecord(at->value, m_allocator);
+			ReleaseNodeValue(at);
 			SceNpCommonPs4_6B428829(m_allocator, at);
 		}
 		m_count--;
@@ -218,7 +284,37 @@ public:
 	}
 
 private:
-	BaseUrlCacheNode m_sentinel;
+	BaseUrlCacheNode *AllocateNode(BaseUrlCacheRecord *value, BaseUrlCacheRefCtrl *ctrl)
+	{
+		if (m_allocator == NULL)
+			return NULL;
+		void *mem = SceNpCommonPs4_AA980113(m_allocator, sizeof(BaseUrlCacheNode));
+		if (mem == NULL)
+			return NULL;
+		BaseUrlCacheNode *node = static_cast<BaseUrlCacheNode *>(new (mem) BaseUrlCacheNode);
+		node->value = value;
+		node->ctrl = ctrl;
+		if (value != NULL && ctrl != NULL)
+			SceNpCommonPs4_741F88FE(&ctrl->strongCount);
+		return node;
+	}
+
+	void ReleaseNodeValue(BaseUrlCacheNode *node)
+	{
+		if (node->value != NULL && node->ctrl != NULL) {
+			if (SceNpCommonPs4_7B512A98(&node->ctrl->strongCount) == 1) {
+				node->ctrl->destroyObj(node->value, node->ctrl->destroyCtx);
+				if (SceNpCommonPs4_7B512A98(&node->ctrl->weakCount) == 1) {
+					node->ctrl->destroyCtrl(node->ctrl, node->ctrl->ctrlCtx);
+					node->ctrl = NULL;
+				}
+			}
+		} else if (node->value != NULL) {
+			DeallocateCacheRecord(node->value, m_allocator);
+		}
+	}
+
+	BaseUrlCacheNode *m_sentinel;
 	SceUInt32 m_count;
 	NpBaseUrlCacheAllocator *m_allocator;
 };

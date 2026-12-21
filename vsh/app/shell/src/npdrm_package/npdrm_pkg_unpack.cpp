@@ -67,39 +67,52 @@ static inline __attribute__((always_inline)) int ensureParentDirs(char *pathBuf,
 	return 0;
 }
 
+struct NpDrmDirPath {
+	char buf[NPDRM_PKG_ROOT_MAX];
+	SceSize len;
+};
+
+struct NpDrmFullPath {
+	char buf[NPDRM_PKG_PATH_MAX];
+	SceSize len;
+};
+
 static int buildRelativePath(char *pathBuf, SceSize *pathLenOut, const char *rootDir,
-	SceSize rootDirLen, const char *relPath, SceSize relLen)
+	const SceSize *rootDirLenPtr, const char *relPath, SceSize relLen)
 {
-	if (rootDirLen + relLen > NPDRM_PKG_PATH_MAX) {
+	if (*rootDirLenPtr + relLen > NPDRM_PKG_PATH_MAX) {
 		return SCE_NPDRM_PKG_ERROR_PATH_TOO_LONG;
 	}
-	sceClibMemcpy_safe(pathBuf, rootDir, rootDirLen);
-	sceClibMemcpy_safe(&pathBuf[rootDirLen], relPath, relLen);
-	*pathLenOut = rootDirLen + relLen;
+	sceClibMemcpy_safe(pathBuf, rootDir, *rootDirLenPtr);
+	sceClibMemcpy_safe(&pathBuf[*rootDirLenPtr], relPath, relLen);
+	*pathLenOut = *rootDirLenPtr + relLen;
 	return 0;
 }
 
 static int openIoFile(SceUID *fdPtr, const char *path, int flags, SceMode mode)
 {
 	SceUID fd = sceIoOpen(path, flags, mode);
+	int err = 0;
 
+	*fdPtr = fd;
 	if (fd < 0) {
 		*fdPtr = -1;
-		return fd;
+		err = fd;
 	}
-	*fdPtr = fd;
-	return 0;
+	return err;
 }
 
 static int closeIoFile(SceUID *fdPtr)
 {
-	if (*fdPtr < 0) {
-		return 0;
-	}
-	int err = sceIoClose(*fdPtr);
+	bool isOpen = (*fdPtr >= 0);
 
-	*fdPtr = -1;
-	return err;
+	if (isOpen) {
+		int err = sceIoClose(*fdPtr);
+
+		*fdPtr = -1;
+		return err;
+	}
+	return 0;
 }
 
 static int pwriteExact(SceUID fd, const void *buf, SceSize size, SceOff offset)
@@ -127,7 +140,7 @@ static inline __attribute__((always_inline)) int writeStatFileWithIo(NpDrmStatFi
 {
 	int openFlags = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
 	int err = buildRelativePath(ioHandle->pathBuf, pathLenOut, ioHandle->rootDir,
-		rootDirLen, "sce_sys/package/stat.bin", 25U);
+		&rootDirLen, "sce_sys/package/stat.bin", 25U);
 	if (err != 0) {
 		return err;
 	}
@@ -441,7 +454,7 @@ int npDrmProcessPkgHeader(NpDrmInstallContext *ctx, const void *headerBuf, SceSi
 	int readRet;
 
 	sceClibMemset(workBuf, 0, sizeof(workBuf));
-	err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir, ctx->rootDirLen,
+	err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir, &ctx->rootDirLen,
 		"sce_sys/package/work.bin", 25U);
 	if (err == 0) {
 		err = openIoFile(&ctx->activeFd, ctx->workPath, 1, 6);
@@ -524,7 +537,7 @@ int npDrmFinalizeHeadBin(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState,
 
 	if ((pkgMeta->metaFlags & NPDRM_META_FLAG_USRDIR) != 0) {
 		err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-			*rootLenPtr, "USRDIR/CONTENT/", 15U);
+			rootLenPtr, "USRDIR/CONTENT/", 15U);
 		if (err != 0) {
 			return err;
 		}
@@ -544,7 +557,7 @@ int npDrmFinalizeHeadBin(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState,
 
 	int openFlags = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
 	err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-		*rootLenPtr, "sce_sys/package/body.bin", 25U);
+		rootLenPtr, "sce_sys/package/body.bin", 25U);
 	if (err != 0) {
 		return err;
 	}
@@ -577,7 +590,7 @@ int npDrmWriteHeadSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 	SceUInt32 headSize = ctx->pkgMeta.headSize;
 	if (cursor->offset < (SceUInt64)headSize && ctx->activeFd < 0) {
 		int err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir,
-			ctx->rootDirLen, "sce_sys/package/head.bin", 25U);
+			&ctx->rootDirLen, "sce_sys/package/head.bin", 25U);
 		if (err != 0) {
 			return err;
 		}
@@ -648,7 +661,7 @@ int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, char *outNameBuf, SceUInt3
 		SceSize *pathLenPtr = (SceSize *)&io->pathBuf[NPDRM_PKG_PATH_MAX];
 
 		err = buildRelativePath(io->pathBuf, pathLenPtr, io->rootDir,
-			*rootLenPtr, "sce_sys/package/head.bin", 25U);
+			rootLenPtr, "sce_sys/package/head.bin", 25U);
 		if (err != 0) {
 			return err;
 		}
@@ -734,7 +747,7 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 		SceSize *pathLenPtr = (SceSize *)&ioHandle->pathBuf[NPDRM_PKG_PATH_MAX];
 
 		err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-			*rootLenPtr, &outNameBuf[prefixFilterLen], trimmedLen);
+			rootLenPtr, &outNameBuf[prefixFilterLen], trimmedLen);
 		if (err == 0) {
 			if (outItem->isDirectory != 0) {
 				SceIoStat statBuf;
@@ -1105,7 +1118,7 @@ int npDrmWriteContentSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 						? 65538 : 2;
 
 					finishErr = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir,
-						ctx->rootDirLen, "sce_sys/package/body.bin", 25U);
+						&ctx->rootDirLen, "sce_sys/package/body.bin", 25U);
 					if (finishErr == 0) {
 						finishErr = openIoFile(&ctx->bodyFd, ctx->workPath, openFlags, 6);
 					}
@@ -1209,7 +1222,7 @@ int npDrmWriteTailSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 		int openFlags = ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
 
 		err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir,
-			ctx->rootDirLen, "sce_sys/package/tail.bin", 25U);
+			&ctx->rootDirLen, "sce_sys/package/tail.bin", 25U);
 		if (err != 0) {
 			return err;
 		}
@@ -1369,23 +1382,24 @@ int npDrmLoadAndVerifyStat(NpDrmStatFile *outStat, NpDrmIoHandle *ioHandle,
 	SceSize *rootLenPtr = (SceSize *)&ioHandle->rootDir[NPDRM_PKG_ROOT_MAX];
 	SceSize *pathLenPtr = (SceSize *)&ioHandle->pathBuf[NPDRM_PKG_PATH_MAX];
 	int err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-		*rootLenPtr, "sce_sys/package/stat.bin", 25U);
-	if (err != 0) {
-		return err;
+		rootLenPtr, "sce_sys/package/stat.bin", 25U);
+	if (err == 0) {
+		err = openIoFile(ioHandle->fdPtr, ioHandle->pathBuf, openFlags, 6);
 	}
-	err = openIoFile(ioHandle->fdPtr, ioHandle->pathBuf, openFlags, 6);
 	if (err != 0) {
 		return err;
 	}
 
-	SceOff statLen = sceIoLseek(*ioHandle->fdPtr, 0, SCE_SEEK_END);
+	SceUID *fdPtr = ioHandle->fdPtr;
+	SceOff statLen = sceIoLseek(*fdPtr, 0, SCE_SEEK_END);
 	if (statLen < 0) {
 		err = (int)statLen;
-	} else if (statLen < (SceOff)NPDRM_PKG_STAT_SIZE_BASE
-		|| statLen > (SceOff)NPDRM_PKG_STAT_SIZE_EXT) {
+	} else if (statLen < (SceOff)NPDRM_PKG_STAT_SIZE_BASE) {
+		err = SCE_NPDRM_PKG_ERROR_CORRUPT_STAT;
+	} else if (statLen > (SceOff)NPDRM_PKG_STAT_SIZE_EXT) {
 		err = SCE_NPDRM_PKG_ERROR_CORRUPT_STAT;
 	} else {
-		err = preadExact(*ioHandle->fdPtr, outStat, (SceSize)statLen, 0);
+		err = preadExact(*fdPtr, outStat, (SceSize)statLen, 0);
 		if (err == 0) {
 			SceUInt8 *statBody = (SceUInt8 *)&outStat->magic;
 
@@ -1420,83 +1434,89 @@ int npDrmReadDirFile(const char *dirPath, void *outBuf, SceSize bufSize, const N
 	if (bufSize < spec->minBufferSize) {
 		return SCE_NPDRM_PKG_ERROR_BUFFER_TOO_SMALL;
 	}
-	if (dirPath == NULL) {
-		return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
-	}
-	const char *nulPos = (const char *)sceClibMemchr(dirPath, '\0', NPDRM_PKG_ROOT_MAX);
-	SceSize dirLen = (nulPos != NULL) ? (SceSize)(nulPos - dirPath) : NPDRM_PKG_ROOT_MAX;
+	SceSize dirLen = NPDRM_PKG_ROOT_MAX;
+	if (dirPath != NULL) {
+		const char *nulPos = (const char *)sceClibMemchr(dirPath, '\0', NPDRM_PKG_ROOT_MAX);
+		if (nulPos != NULL) {
+			dirLen = (SceSize)(nulPos - dirPath);
+		}
+		if (dirPath[dirLen - 1U] == '/') {
+			NpDrmDirPath dirCopy;
+			sceClibMemcpy_safe(dirCopy.buf, dirPath, dirLen);
+			dirCopy.len = dirLen;
 
-	if (dirLen == 0 || dirPath[dirLen - 1U] != '/') {
-		return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
-	}
+			NpDrmFullPath fullPath;
+			int err = buildRelativePath(fullPath.buf, &fullPath.len, dirCopy.buf, &dirCopy.len,
+				spec->relativePath, spec->pathLen);
+			if (err != 0) {
+				return err;
+			}
 
-	char pathBuf[NPDRM_PKG_PATH_MAX];
-	SceSize pathLen = 0;
-	int err = buildRelativePath(pathBuf, &pathLen, dirPath, dirLen,
-		spec->relativePath, spec->pathLen);
-	if (err != 0) {
-		return err;
-	}
+			SceUID fd = -1;
+			err = openIoFile(&fd, fullPath.buf, 1, 6);
+			if (err != 0) {
+				return err;
+			}
 
-	SceUID fd = -1;
-	err = openIoFile(&fd, pathBuf, 1, 6);
-	if (err != 0) {
-		return err;
-	}
+			SceOff fileLen = sceIoLseek(fd, 0, SCE_SEEK_END);
+			if (fileLen < 0) {
+				return (int)fileLen;
+			}
+			SceSize toRead = (fileLen < (SceOff)bufSize) ? (SceSize)fileLen : bufSize;
 
-	SceOff fileLen = sceIoLseek(fd, 0, SCE_SEEK_END);
-	if (fileLen < 0) {
-		return (int)fileLen;
+			err = preadExact(fd, outBuf, toRead, 0);
+			if (err != 0) {
+				closeIoFile(&fd);
+				return err;
+			}
+			err = closeIoFile(&fd);
+			if (err != 0) {
+				return err;
+			}
+			return (int)toRead;
+		}
 	}
-	SceSize toRead = (fileLen < (SceOff)bufSize) ? (SceSize)fileLen : bufSize;
-
-	err = preadExact(fd, outBuf, toRead, 0);
-	if (err != 0) {
-		closeIoFile(&fd);
-		return err;
-	}
-	err = closeIoFile(&fd);
-	if (err != 0) {
-		return err;
-	}
-	return (int)toRead;
+	return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
 }
 
 int npDrmWriteDirFile(const char *dirPath, const void *inBuf, SceSize bufSize, const NpDrmFileSpec *spec)
 {
-	if (dirPath == NULL) {
-		return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
-	}
-	const char *nulPos = (const char *)sceClibMemchr(dirPath, '\0', NPDRM_PKG_ROOT_MAX);
-	SceSize dirLen = (nulPos != NULL) ? (SceSize)(nulPos - dirPath) : NPDRM_PKG_ROOT_MAX;
+	SceSize dirLen = NPDRM_PKG_ROOT_MAX;
+	if (dirPath != NULL) {
+		const char *nulPos = (const char *)sceClibMemchr(dirPath, '\0', NPDRM_PKG_ROOT_MAX);
+		if (nulPos != NULL) {
+			dirLen = (SceSize)(nulPos - dirPath);
+		}
+		if (dirPath[dirLen - 1U] == '/') {
+			NpDrmDirPath dirCopy;
+			sceClibMemcpy_safe(dirCopy.buf, dirPath, dirLen);
+			dirCopy.len = dirLen;
 
-	if (dirLen == 0 || dirPath[dirLen - 1U] != '/') {
-		return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
-	}
+			NpDrmFullPath fullPath;
+			int err = buildRelativePath(fullPath.buf, &fullPath.len, dirCopy.buf, &dirCopy.len,
+				spec->relativePath, spec->pathLen);
+			if (err != 0) {
+				return err;
+			}
 
-	char pathBuf[NPDRM_PKG_PATH_MAX];
-	SceSize pathLen = 0;
-	int err = buildRelativePath(pathBuf, &pathLen, dirPath, dirLen,
-		spec->relativePath, spec->pathLen);
-	if (err != 0) {
-		return err;
+			SceUID fd = -1;
+			err = openIoFile(&fd, fullPath.buf, 1538, 6);
+			if (err != 0) {
+				return err;
+			}
+			err = pwriteExact(fd, inBuf, bufSize, 0);
+			if (err != 0) {
+				closeIoFile(&fd);
+				return err;
+			}
+			err = closeIoFile(&fd);
+			if (err != 0) {
+				return err;
+			}
+			return (int)bufSize;
+		}
 	}
-
-	SceUID fd = -1;
-	err = openIoFile(&fd, pathBuf, 1538, 6);
-	if (err != 0) {
-		return err;
-	}
-	err = pwriteExact(fd, inBuf, bufSize, 0);
-	if (err != 0) {
-		closeIoFile(&fd);
-		return err;
-	}
-	err = closeIoFile(&fd);
-	if (err != 0) {
-		return err;
-	}
-	return (int)bufSize;
+	return SCE_NPDRM_PKG_ERROR_INVALID_DIR;
 }
 
 } /* extern "C" */

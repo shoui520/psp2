@@ -712,13 +712,13 @@ static int createGetEpwRequest(SceUInt32 ctxId, SceUInt32 *outReqId)
 	return createOpRequestInline(ctxId, SHELL_NP_COMM2_OP_GET_EPW, outReqId);
 }
 
-/* 0x812BEC38 */
+/* 0x812BEE1E */
 static int createSendEmailVerRequest(SceUInt32 ctxId, SceUInt32 *outReqId)
 {
 	return createOpRequestInline(ctxId, SHELL_NP_COMM2_OP_SEND_EMAIL_VER, outReqId);
 }
 
-/* 0x812BEE1E */
+/* 0x812BEC38 */
 static int createGuestSessionRequest(SceUInt32 ctxId, SceUInt32 *outReqId)
 {
 	return createOpRequestInline(ctxId, SHELL_NP_COMM2_OP_CR_GUEST_SESS, outReqId);

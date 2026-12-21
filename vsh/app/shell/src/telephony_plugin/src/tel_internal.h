@@ -71,6 +71,12 @@ enum TelAttributeId {
 	TEL_ATTR_MEMORY_COUNT = 43
 };
 
+/* Attribute store error codes (0x8124F696, 0x8124FF42) */
+enum TelAttributeErrorCode {
+	TEL_ERR_ATTR_INSERT_FAILED = -2146422783,	/* 0x80102801 */
+	TEL_ERR_ATTR_NOT_SUPPORTED = -2146422782	/* 0x80102802 */
+};
+
 /* SMS mediator and general logic event IDs */
 enum TelSmsLogicEventId {
 	TEL_SMS_EVENT_INIT_DONE = 257,
@@ -537,52 +543,70 @@ public:
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult GetServiceState(int *outState)
 	{
-		*outState = 0;
-		return TelephonyResult(TEL_OK);
+		(void)outState;
+		TelephonyResult res;
+		res.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return res;
 	}
 	virtual int SetEventCallback(TelSmsEventCallback callback, void *userData)
 	{
 		(void)callback;
 		(void)userData;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
 	virtual int SetLegacyCallback(TelSmsLegacyCallback callback, void *userData)
 	{
 		(void)callback;
 		(void)userData;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
 	virtual TelephonyResult GetDbPath(paf::string *outPath)
 	{
 		(void)outPath;
-		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+		TelephonyResult res;
+		res.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return res;
 	}
 	virtual int SendSms(const TelSmsMessageId &messageId)
 	{
 		(void)messageId;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
 	virtual int ResendSms(const TelSmsMessageId &messageId)
 	{
 		(void)messageId;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
 	virtual int UpdateSmsStatus(const TelSmsMessageId &messageId, int status)
 	{
 		(void)messageId;
 		(void)status;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
 	virtual int DeleteSmsList(const paf::vector<TelSmsMessageId> &messageIds)
 	{
 		(void)messageIds;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
 	}
-	virtual int DeleteAllSms() { return 0; }
+	virtual int DeleteAllSms() { return TEL_ERR_NOT_SUPPORTED; }
 	virtual int IsValidMessageBody(const paf::wstring &body)
 	{
 		(void)body;
-		return 0;
+		return TEL_ERR_NOT_SUPPORTED;
+	}
+	virtual TelephonyResult PostNormalEvent(const TelEventInfo &event)
+	{
+		(void)event;
+		TelephonyResult res;
+		res.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return res;
+	}
+	virtual TelephonyResult PostUrgentEvent(const TelEventInfo &event)
+	{
+		(void)event;
+		TelephonyResult res;
+		res.SetCode(TEL_ERR_NOT_SUPPORTED);
+		return res;
 	}
 	virtual void OnNotify(const TelEventInfo &event);
 };
@@ -721,7 +745,7 @@ public:
 	static TelGeneralLogicDialogManager *GetInstance();
 
 private:
-	paf::map<int, int> m_activeDialogs;
+	paf::map<unsigned int, int> m_activeDialogs;
 };
 
 /* General logic GUI observer (0x8124EE24..0x8124F5D7) */

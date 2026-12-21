@@ -168,9 +168,9 @@ inline __attribute__((always_inline)) TrophyHttpConnPoolEntry::TrophyHttpConnPoo
 TrophyHttpConnPoolEntry::~TrophyHttpConnPoolEntry()
 {
 	if (m_scheme != NULL)
-		TrophyHeapObject::operator delete(m_scheme);
+		npTrophyHeapFree(m_scheme);
 	if (m_serverName != NULL)
-		TrophyHeapObject::operator delete(m_serverName);
+		npTrophyHeapFree(m_serverName);
 	if (m_connId != 0)
 		sceHttpDeleteConnection(m_connId);
 }
@@ -194,9 +194,9 @@ int TrophyHttpConnPoolEntry::Init(int tmplId, const char *scheme, const char *se
 
 	if (ret < 0) {
 		if (schemeCopy != NULL)
-			TrophyHeapObject::operator delete(schemeCopy);
+			npTrophyHeapFree(schemeCopy);
 		if (hostCopy != NULL)
-			TrophyHeapObject::operator delete(hostCopy);
+			npTrophyHeapFree(hostCopy);
 		sceHttpDeleteConnection(connId);
 		return ret;
 	}
@@ -844,18 +844,14 @@ int npTrophyFormatSignedAssetPath(char *outPath, const char *keyVersion, const c
 
 /* 0x812E2B1C */
 TrophyAesCbcDecryptStream::TrophyAesCbcDecryptStream()
-	: m_ivLoaded(0), m_derivedKey(NULL), m_totalDecrypted(0), m_source(NULL)
+	: m_ivLoaded(0), m_derivedKey(NULL), m_source(NULL)
 {
-	sceClibMemset(&m_aesCtx, 0, sizeof(m_aesCtx));
-	sceClibMemset(m_cbcChain, 0, sizeof(m_cbcChain));
 }
 
 TrophyAesCbcDecryptStream::~TrophyAesCbcDecryptStream()
 {
-	if (m_source != NULL)
-		Close();
 	if (m_derivedKey != NULL)
-		TrophyHeapObject::operator delete(m_derivedKey);
+		npTrophyHeapFree(m_derivedKey);
 }
 
 /* 0x812E2774 */
@@ -869,7 +865,7 @@ int TrophyAesCbcDecryptStream::InitCipher(const char *keyVersion, const TrophyCo
 	if (ret < 0)
 		return ret;
 
-	m_derivedKey = static_cast<uint8_t *>(TrophyHeapObject::operator new(16));
+	m_derivedKey = static_cast<uint8_t *>(npTrophyHeapAlloc(16));
 	if (m_derivedKey == NULL) {
 		m_readBuf.Term();
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
@@ -891,7 +887,7 @@ int TrophyAesCbcDecryptStream::InitCipher(const char *keyVersion, const TrophyCo
 		}
 	}
 
-	TrophyHeapObject::operator delete(m_derivedKey);
+	npTrophyHeapFree(m_derivedKey);
 	m_derivedKey = NULL;
 	m_readBuf.Term();
 	return ret;
@@ -919,7 +915,7 @@ int TrophyAesCbcDecryptStream::Close()
 		return NP_TROPHY_ERR_HTTP_NOT_OPEN;
 
 	if (m_derivedKey != NULL) {
-		TrophyHeapObject::operator delete(m_derivedKey);
+		npTrophyHeapFree(m_derivedKey);
 		m_derivedKey = NULL;
 	}
 	m_readBuf.Term();

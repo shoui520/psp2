@@ -41,7 +41,7 @@ static const MccCountryEntry kMccCountryTable[] = {
 } /* namespace */
 
 /* TelephonyResult (0x8124E288; SceTelReg 0x81027FD8..0x81027FEB) */
-#ifdef TEL_RESULT_OUT_OF_LINE
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
 TelephonyResult::TelephonyResult() : m_code(0)
 {
 }
@@ -56,13 +56,15 @@ int TelephonyResult::GetCode() const
 	return m_code;
 }
 
-#ifdef TEL_RESULT_OUT_OF_LINE
+#if defined(TEL_RESULT_OUT_OF_LINE) || defined(SHELL_TEL_RESULT_OUT_OF_LINE)
 TelephonyResult &TelephonyResult::SetCode(int code)
 {
 	m_code = code;
 	return *this;
 }
+#endif
 
+#ifdef TEL_RESULT_OUT_OF_LINE
 int TelephonyResult::GetErrorCode() const
 {
 	return m_code;

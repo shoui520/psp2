@@ -56,9 +56,10 @@ static inline __attribute__((always_inline)) void formatSystemVersion(char *outV
 	sceKernelGetSystemSwVersion(&swVersion);
 
 	SceSize dotPos = 0;
-	SceSize len = sce_paf_strlen(swVersion.versionString);
-	while (dotPos < len && swVersion.versionString[dotPos] != '.')
-		++dotPos;
+	for (; dotPos < sce_paf_strlen(swVersion.versionString) &&
+	       swVersion.versionString[dotPos] != '.';
+	     ++dotPos) {
+	}
 
 	if (dotPos == 1)
 		sce_paf_snprintf(outVersion, outSize, "0%s", swVersion.versionString);
@@ -128,18 +129,19 @@ SceInt32 TeleportAppInfoHelper::GetDeviceInfo(char *outName, char *outVersion)
 void TeleportAppInfoHelper::GetAppVersionAndTitle(LsdbAppInfoPtr appInfo, paf::string *outVersion,
 						  paf::string *outTitle)
 {
-	if (SceLsdb_41019D89(&appInfo)) {
+	if (SceLsdb_41019D89(&appInfo) == 1) {
 		char versionBuf[40];
-		memset(versionBuf, 0, sizeof(versionBuf));
+		versionBuf[0] = '\0';
+		memset(versionBuf + 1, 0, sizeof(versionBuf) - 1);
 		formatSystemVersion(versionBuf, 0x1Cu);
-		*outVersion = versionBuf;
+		outVersion->assign(versionBuf, sce_paf_strlen(versionBuf));
 	} else {
 		const char *appVer = sceLsdbGetAppVer(&appInfo);
-		*outVersion = (appVer != NULL) ? appVer : "";
+		outVersion->assign(appVer, (appVer != NULL) ? sce_paf_strlen(appVer) : 0);
 	}
 
 	const char *stitle = sceLsdbGetStitle(&appInfo);
-	*outTitle = (stitle != NULL) ? stitle : "";
+	outTitle->assign(stitle, (stitle != NULL) ? sce_paf_strlen(stitle) : 0);
 }
 
 /* 0x8139B626: query LSDB for installed titles matching teleport-capable categories and attribute */
@@ -496,29 +498,31 @@ SceInt32 TeleportAppInfoHelper::DecodeHexString(const paf::string &hexStr, SceUI
 						SceSize maxBytes)
 {
 	SceSize outCount = 0;
-	for (SceSize idx = 0; idx < hexStr.size() && outCount < maxBytes; ++idx) {
+	for (int idx = 0; static_cast<SceSize>(idx) < hexStr.size() && outCount < maxBytes; ++idx) {
 		if ((idx % 2) != 0)
 			continue;
 
-		char hiChar = hexStr[idx];
 		SceUInt8 hiNibble;
-		if (hiChar >= 'A' && hiChar <= 'F')
-			hiNibble = (SceUInt8)((hiChar - 'A' + 10) & 0xFu);
-		else if (hiChar >= '0' && hiChar <= '9')
-			hiNibble = (SceUInt8)((hiChar - '0') & 0xFu);
+		if (hexStr.at(idx) >= 'A' && hexStr.at(idx) <= 'F')
+			hiNibble = (SceUInt8)((hexStr.at(idx) - 'A' + 10) & 0xFu);
+		else if (hexStr.at(idx) >= '0' && hexStr.at(idx) <= '9')
+			hiNibble = (SceUInt8)((hexStr.at(idx) - '0') & 0xFu);
 		else
 			return -1;
+		*outBytes = (SceUInt8)(hiNibble << 4);
 
-		char loChar = hexStr[idx + 1];
+		int nextIdx = idx + 1;
 		SceUInt8 loNibble;
-		if (loChar >= 'A' && loChar <= 'F')
-			loNibble = (SceUInt8)((loChar - 'A' + 10) & 0xFu);
-		else if (loChar >= '0' && loChar <= '9')
-			loNibble = (SceUInt8)((loChar - '0') & 0xFu);
+		if (hexStr.at(nextIdx) >= 'A' && hexStr.at(nextIdx) <= 'F')
+			loNibble = (SceUInt8)((hexStr.at(nextIdx) - 'A' + 10) & 0xFu);
+		else if (hexStr.at(nextIdx) >= '0' && hexStr.at(nextIdx) <= '9')
+			loNibble = (SceUInt8)((hexStr.at(nextIdx) - '0') & 0xFu);
 		else
 			return -1;
 
-		outBytes[outCount++] = (SceUInt8)((hiNibble << 4) | loNibble);
+		*outBytes = (SceUInt8)(*outBytes | loNibble);
+		outBytes++;
+		outCount++;
 	}
 	return 0;
 }
@@ -757,10 +761,11 @@ SceInt32 TeleportAppInfoHelper::CheckLaunchAllowlist(const paf::string &uri)
 /* 0x813A0602: verify UTF-8 string is well-formed and does not begin with a UTF-8 BOM */
 bool TeleportAppInfoHelper::ValidateUtf8NoBom(const paf::string &text)
 {
-	uint32_t convSize = 0;
-	uint32_t utf32Char = 0;
-	if (sceCesUtf8ToUtf32((const uint8_t *)text.c_str(), (uint32_t)text.size(),
-			      &convSize, &utf32Char) != 0)
+	const uint8_t *str = (const uint8_t *)text.c_str();
+	uint32_t len = (uint32_t)text.size();
+	uint32_t convSize;
+	uint32_t utf32Char;
+	if (sceCesUtf8ToUtf32(str, len, &convSize, &utf32Char) != 0)
 		return false;
 
 	if (convSize == 3 && utf32Char == 0xFEFFu)
@@ -771,10 +776,8 @@ bool TeleportAppInfoHelper::ValidateUtf8NoBom(const paf::string &text)
 	if (sceCesUcsContextInit(&ucsCtx) != 0)
 		return false;
 
-	uint32_t utf8Len = 0;
-	uint32_t utf16Len = 0;
-	return sceCesUtf8StrGetUcs2Len(&ucsCtx, (const uint8_t *)text.c_str(),
-					(uint32_t)text.size(), &utf8Len, &utf16Len) == 0;
+	uint32_t utf16Len;
+	return sceCesUtf8StrGetUcs2Len(&ucsCtx, str, len, &convSize, &utf16Len) == 0;
 }
 
 /* 0x813A0684: full pre-launch validation pipeline (UTF-8, control chars, allowlist, parental, auth, conflicts) */

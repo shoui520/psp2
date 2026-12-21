@@ -79,6 +79,12 @@ __attribute__((noinline)) void *NpImpsSvcContext::operator new(size_t size)
 	return npImpsSvcMalloc(size);
 }
 
+/* 0x812FF3D6 */
+__attribute__((noinline)) void NpImpsSvcContext::operator delete(void *ptr)
+{
+	npImpsSvcFree(ptr);
+}
+
 /* 0x812FF428 */
 int NpImpsSvcContext::RunIfNotAborted()
 {

@@ -476,52 +476,6 @@ static int netCtlStateIdle(NetCtlChannel *ch, int prevState, int *outNextState, 
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void netCtlFinishAutoSelect(NetCtlChannel *ch, int *outNextState)
-{
-	int lockRet = netCtlCoreLock();
-
-	ch->exclusiveResetFlag = 0;
-	if (lockRet >= 0)
-		netCtlCoreUnlock();
-
-	if (*outNextState == NETCTL_RAW_STATE_IDLE) {
-		int idleLock = netCtlCoreLock();
-
-		ch->flags |= NETCTL_FLAG_IDLE;
-		ch->adhocOwnerPid = -1;
-		if (idleLock >= 0)
-			netCtlCoreUnlock();
-		netCtlCoreNotifyAutoConnectResult(ch, SCE_NET_CTL_ERROR_AUTO_CONNECT_FAILED);
-		ch->ifId = -1;
-	}
-}
-
-static inline __attribute__((always_inline)) int netCtlTryPhoneFallback(NetCtlChannel *ch, int fallbackErr,
-				  int *outNextState, int *outEventCode)
-{
-	int phoneAvail = SceNetInternal_235DE96C(NETCTL_IF_PHONE, NULL, 0);
-	int phoneStatus = 0;
-
-	if (sceNetPhoneGetStatus(NETCTL_IF_PHONE, &phoneStatus) < 0)
-		phoneStatus = 0;
-	if ((phoneStatus & 8) == 0 && ((phoneStatus & 1) == 0 || (phoneStatus & 2) == 0))
-		phoneAvail = 0;
-
-	if ((ch->flags & NETCTL_FLAG_ICM_BLOCKED) != 0 || phoneAvail != 1) {
-		ch->lastError = fallbackErr;
-		*outNextState = NETCTL_RAW_STATE_IDLE;
-		*outEventCode = 9;
-		return 0;
-	}
-
-	sceClibMemset(&ch->activeConfig, 0, sizeof(ch->activeConfig));
-	ch->activeConfig.ipConfig = SCE_NET_CTL_IP_DHCP;
-	ch->activeConfig.device = SCE_NET_CTL_DEVICE_PHONE;
-	*outNextState = NETCTL_RAW_STATE_LINK_UP;
-	*outEventCode = 3;
-	return 1;
-}
-
 static int netCtlPerformWlanScan(NetCtlChannel *ch, const char **ssids, SceUInt32 ssidCount,
 				 const NetCtlScanParam *param, void *outBuf, SceSize outBufSize,
 				 void **outList, SceUInt32 *outCount, int *busyFlag,
@@ -552,6 +506,10 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 
 	ch->exclusiveRequestPid = -1;
 
+	int fallbackErr = 0;
+	int done = 0;
+
+	do {
 	if (netCtlCoreHasEthernetCap() == 1) {
 		int netFlag = 0;
 
@@ -560,8 +518,7 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			ch->lastError = NETCTL_ERR_NET_FLAG_DISABLED;
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 9;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			break;
 		}
 	}
 
@@ -571,8 +528,7 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 		ch->lastError = SCE_NET_CTL_ERROR_FLIGHT_MODE_ENABLED;
 		*outNextState = NETCTL_RAW_STATE_IDLE;
 		*outEventCode = 9;
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		break;
 	}
 
 	if (ch->hostFuncs != NULL && ch->hostFuncs->isProcessConnecting != NULL &&
@@ -580,8 +536,7 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 		ch->lastError = NETCTL_ERR_NOT_ALLOWED_PROCESS;
 		*outNextState = NETCTL_RAW_STATE_IDLE;
 		*outEventCode = 9;
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		break;
 	}
 
 	if (*outEventCode == 16) {
@@ -591,19 +546,15 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			ch->lastError = SCE_NET_CTL_ERROR_WIFI_IN_ADHOC_USE;
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 9;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			break;
 		}
 		if (netCtlCoreStartExclusiveDialog(ch, 3, reqPid, 1, &ch->exclusiveImposeShown) == 1) {
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 14;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			break;
 		}
-		netCtlTryPhoneFallback(ch, SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT,
-				       outNextState, outEventCode);
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		fallbackErr = SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT;
+		break;
 	}
 
 	if (*outEventCode == 15) {
@@ -613,13 +564,10 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			ch->lastError = SCE_NET_CTL_ERROR_WIFI_IN_ADHOC_USE;
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 9;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			break;
 		}
-		netCtlTryPhoneFallback(ch, SCE_NET_CTL_ERROR_AUTO_CONNECT_FAILED,
-				       outNextState, outEventCode);
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		fallbackErr = SCE_NET_CTL_ERROR_AUTO_CONNECT_FAILED;
+		break;
 	}
 
 	int mode = 0;
@@ -640,8 +588,7 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				ch->lastError = SCE_NET_CTL_ERROR_WIFI_IN_ADHOC_USE;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				*outEventCode = 9;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 		}
 	} else {
@@ -667,21 +614,18 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			if ((bits & NETCTL_EV_DISCONNECT) != 0) {
 				*outEventCode = 7;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 			if ((bits & NETCTL_EV_AUTO_DISCONNECT) != 0) {
 				*outEventCode = 8;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 			if ((bits & NETCTL_EV_ADHOC_PREEMPT) != 0) {
 				ch->lastError = SCE_NET_CTL_ERROR_DISCONNECTED_FOR_ADHOC_USE;
 				*outEventCode = 9;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 		}
 	}
@@ -714,23 +658,20 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				*outEventCode = 7;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				ch->exclusiveRunning = 0;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 			if ((bits & NETCTL_EV_AUTO_DISCONNECT) != 0) {
 				*outEventCode = 8;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				ch->exclusiveRunning = 0;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 			if ((bits & NETCTL_EV_ADHOC_PREEMPT) != 0) {
 				ch->lastError = SCE_NET_CTL_ERROR_DISCONNECTED_FOR_ADHOC_USE;
 				*outEventCode = 9;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				ch->exclusiveRunning = 0;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				break;
 			}
 
 			int exclErr = ch->exclusiveError;
@@ -757,10 +698,9 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				*outEventCode = 9;
 			} else {
-				netCtlTryPhoneFallback(ch, promptErr, outNextState, outEventCode);
+				fallbackErr = promptErr;
 			}
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			break;
 		}
 	}
 
@@ -778,8 +718,7 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			*outNextState = NETCTL_RAW_STATE_LINK_UP;
 			*outEventCode = 3;
 		}
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		break;
 	}
 
 	SceUInt32 candCount = 0;
@@ -792,8 +731,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			ch->lastError = loadRet;
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 9;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			done = 1;
+			break;
 		}
 		if (exists == 0)
 			continue;
@@ -803,8 +742,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				sceClibMemcpy_safe(&ch->activeConfig, &tempCfg, sizeof(NetCtlNetConfig));
 				*outNextState = NETCTL_RAW_STATE_LINK_UP;
 				*outEventCode = 3;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 		} else if (tempCfg.enableAutoConnect == 1 ||
 			   sceClibStrncmp(ch->lastConnectedSsid, tempCfg.ssid, 33) == 0 ||
@@ -819,17 +758,17 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			++candCount;
 		}
 	}
+	if (done)
+		break;
 
 	if (ethPresent == 1 || candCount == 0) {
 		if (netCtlCoreStartExclusiveDialog(ch, 3, reqPid, 0, &ch->exclusiveImposeShown) == 1) {
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 14;
 		} else {
-			netCtlTryPhoneFallback(ch, SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT,
-					       outNextState, outEventCode);
+			fallbackErr = SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT;
 		}
-		netCtlFinishAutoSelect(ch, outNextState);
-		return 0;
+		break;
 	}
 
 	for (SceUInt32 attempt = 0; attempt < 3; ++attempt) {
@@ -854,8 +793,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				ch->lastError = scanRet;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				*outEventCode = 9;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 
 			SceUInt32 pollBits = 0;
@@ -872,8 +811,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 					*outEventCode = 9;
 				}
 				*outNextState = NETCTL_RAW_STATE_IDLE;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 
 			int matchRet = netCtlMatchAutoScanCandidates(ch, &ssidPtrs[scanned], batch,
@@ -882,11 +821,13 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				ch->lastError = matchRet;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				*outEventCode = 9;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 			scanned += batch;
 		}
+		if (done)
+			break;
 
 		int rankRet = netCtlRankAutoScanCandidates(ch, candidates, candCount);
 
@@ -894,8 +835,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 			ch->lastError = rankRet;
 			*outNextState = NETCTL_RAW_STATE_IDLE;
 			*outEventCode = 9;
-			netCtlFinishAutoSelect(ch, outNextState);
-			return 0;
+			done = 1;
+			break;
 		}
 
 		for (SceUInt32 j = 0; j < ch->rankedCount; ++j) {
@@ -907,8 +848,8 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				ch->lastError = loadRet;
 				*outNextState = NETCTL_RAW_STATE_IDLE;
 				*outEventCode = 9;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 			if (exists == 1 &&
 			    (tempCfg.enableAutoConnect == 1 ||
@@ -917,20 +858,62 @@ static int netCtlStateAutoSelect(NetCtlChannel *ch, int prevState, int *outNextS
 				sceClibMemcpy_safe(&ch->activeConfig, &tempCfg, sizeof(NetCtlNetConfig));
 				*outNextState = NETCTL_RAW_STATE_LINK_UP;
 				*outEventCode = 3;
-				netCtlFinishAutoSelect(ch, outNextState);
-				return 0;
+				done = 1;
+				break;
 			}
 		}
+		if (done)
+			break;
 	}
+	if (done)
+		break;
 
 	if (netCtlCoreStartExclusiveDialog(ch, 3, reqPid, 0, &ch->exclusiveImposeShown) == 1) {
 		*outNextState = NETCTL_RAW_STATE_IDLE;
 		*outEventCode = 14;
 	} else {
-		netCtlTryPhoneFallback(ch, SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT,
-				       outNextState, outEventCode);
+		fallbackErr = SCE_NET_CTL_ERROR_NO_SUITABLE_SETTING_FOR_AUTO_CONNECT;
 	}
-	netCtlFinishAutoSelect(ch, outNextState);
+	} while (0);
+
+	if (fallbackErr != 0) {
+		int phoneAvail = SceNetInternal_235DE96C(NETCTL_IF_PHONE, NULL, 0);
+		int phoneStatus = 0;
+
+		if (sceNetPhoneGetStatus(NETCTL_IF_PHONE, &phoneStatus) < 0)
+			phoneStatus = 0;
+		if ((phoneStatus & 8) == 0 && ((phoneStatus & 1) == 0 || (phoneStatus & 2) == 0))
+			phoneAvail = 0;
+
+		if ((ch->flags & NETCTL_FLAG_ICM_BLOCKED) != 0 || phoneAvail != 1) {
+			ch->lastError = fallbackErr;
+			*outNextState = NETCTL_RAW_STATE_IDLE;
+			*outEventCode = 9;
+		} else {
+			sceClibMemset(&ch->activeConfig, 0, sizeof(ch->activeConfig));
+			ch->activeConfig.ipConfig = SCE_NET_CTL_IP_DHCP;
+			ch->activeConfig.device = SCE_NET_CTL_DEVICE_PHONE;
+			*outNextState = NETCTL_RAW_STATE_LINK_UP;
+			*outEventCode = 3;
+		}
+	}
+
+	int lockRet = netCtlCoreLock();
+
+	ch->exclusiveResetFlag = 0;
+	if (lockRet >= 0)
+		netCtlCoreUnlock();
+
+	if (*outNextState == NETCTL_RAW_STATE_IDLE) {
+		int idleLock = netCtlCoreLock();
+
+		ch->flags |= NETCTL_FLAG_IDLE;
+		ch->adhocOwnerPid = -1;
+		if (idleLock >= 0)
+			netCtlCoreUnlock();
+		netCtlCoreNotifyAutoConnectResult(ch, SCE_NET_CTL_ERROR_AUTO_CONNECT_FAILED);
+		ch->ifId = -1;
+	}
 	return 0;
 }
 

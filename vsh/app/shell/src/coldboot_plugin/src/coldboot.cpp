@@ -150,6 +150,7 @@ void coldbootOpen(void)
 
 	leadText->SetMetaAlpha(0.0f);
 	followText->SetMetaAlpha(0.0f);
+#if defined(FW_TYPE_CEX)
 	if (shellStartupNeedsInitialSetup() && !shellStartupIsPmMode() &&
 	    shellStartupGetIduMode() != 1 && !shellStartupIsTestMode()) {
 		FadeInOut(leadText, s_state->delay, COLDBOOT_TEXT_TIME, NULL);
@@ -163,7 +164,9 @@ void coldbootOpen(void)
 		else
 			HideWidget(page, NULL, 0.0f);
 		s_state->delay = 0.0f;
-	} else {
+	} else
+#endif
+	{
 		coldbootFinish();
 	}
 }

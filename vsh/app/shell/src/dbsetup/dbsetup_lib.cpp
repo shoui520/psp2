@@ -122,12 +122,16 @@ static int dbSetupCopyTemplateDb(const char *dstPath, const char *srcPath,
 		err = srcFile.Read(copyBuf->GetAddr(), copyBuf->GetSize());
 		if (err < 0) {
 			sce_paf_printf_dummy();
-			goto error;
+			srcFile.Close();
+			dstFile.Close();
+			return err;
 		}
 		err = dstFile.Write(copyBuf->GetAddr(), (size_t)err);
 		if (err < 0) {
 			sce_paf_printf_dummy();
-			goto error;
+			srcFile.Close();
+			dstFile.Close();
+			return err;
 		}
 	}
 
@@ -161,11 +165,6 @@ static int dbSetupCopyTemplateDb(const char *dstPath, const char *srcPath,
 	}
 
 	return 0;
-
-error:
-	srcFile.Close();
-	dstFile.Close();
-	return err;
 }
 
 /* the name of the mark beside a damaged database */

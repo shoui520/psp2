@@ -120,7 +120,7 @@ public:
 				  SceUInt32 timerSlot, bool useCallback);
 	virtual int Run();
 
-	char m_targetTitleId[12];
+	char m_targetTitleId[11];
 	TriggerTimeOfDayTimerParam m_timerParam;
 	SceUInt32 m_timerSlot;
 };
@@ -303,21 +303,27 @@ int UnregisterTimeOfDayTimerJob::Run()
 }
 
 /* Job to query the scheduled tick and fired flag of a time-of-day timer (0x812A7B30, 0x812A7C0E) */
-class GetTimeOfDayTimerTimeJob : public TriggerIpcJobBase {
+class GetTimeOfDayTimerTimeJob : public paf::job::JobItem {
 public:
 	GetTimeOfDayTimerTimeJob(IPMI::Session *session, SceUInt32 requestId,
 				 SceUInt32 timerSlot, bool useCallback);
 	void Complete(int result, SceUInt64 scheduledTick, bool expired);
 	virtual int Run();
+	virtual void Finish(int result) { (void)result; }
 
+	IPMI::Session *m_session;
+	SceUInt32 m_requestId;
 	SceUInt32 m_timerSlot;
+	bool m_useCallback;
 };
 
 inline __attribute__((always_inline)) GetTimeOfDayTimerTimeJob::GetTimeOfDayTimerTimeJob(IPMI::Session *session, SceUInt32 requestId,
 						   SceUInt32 timerSlot, bool useCallback)
-	: TriggerIpcJobBase("SceTriggerMgrGetTimeOfDayTimerTimeJob", session, requestId,
-			    useCallback),
-	  m_timerSlot(timerSlot)
+	: paf::job::JobItem("SceTriggerMgrGetTimeOfDayTimerTimeJob", NULL),
+	  m_session(session),
+	  m_requestId(requestId),
+	  m_timerSlot(timerSlot),
+	  m_useCallback(useCallback)
 {
 }
 
@@ -445,7 +451,7 @@ public:
 			      SceUInt32 timerSlot, bool useCallback);
 	virtual int Run();
 
-	char m_targetTitleId[12];
+	char m_targetTitleId[11];
 	TriggerDailyTimerParam m_timerParam;
 	SceUInt32 m_timerSlot;
 };
@@ -561,21 +567,28 @@ int RegisterDailyTimerJob::Run()
 }
 
 /* Job to query configuration and remaining seconds of a daily timer (0x812A8144, 0x812A8226) */
-class GetDailyTimerInfoJob : public TriggerIpcJobBase {
+class GetDailyTimerInfoJob : public paf::job::JobItem {
 public:
 	GetDailyTimerInfoJob(IPMI::Session *session, SceUInt32 requestId,
 			     SceUInt32 timerSlot, bool useCallback);
 	void Complete(int result, const char *targetTitleId,
 		      const TriggerDailyTimerParam *timerParam, SceInt32 remainingSeconds);
 	virtual int Run();
+	virtual void Finish(int result) { (void)result; }
 
+	IPMI::Session *m_session;
+	SceUInt32 m_requestId;
 	SceUInt32 m_timerSlot;
+	bool m_useCallback;
 };
 
 inline __attribute__((always_inline)) GetDailyTimerInfoJob::GetDailyTimerInfoJob(IPMI::Session *session, SceUInt32 requestId,
 					   SceUInt32 timerSlot, bool useCallback)
-	: TriggerIpcJobBase("SceTriggerMgrGetDailyTimerInfoJob", session, requestId, useCallback),
-	  m_timerSlot(timerSlot)
+	: paf::job::JobItem("SceTriggerMgrGetDailyTimerInfoJob", NULL),
+	  m_session(session),
+	  m_requestId(requestId),
+	  m_timerSlot(timerSlot),
+	  m_useCallback(useCallback)
 {
 }
 

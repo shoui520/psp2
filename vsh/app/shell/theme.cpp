@@ -243,7 +243,7 @@ int shellThemeApplyPending(void)
 		s_pendingTheme.clear();
 		s_pendingIsDefault = false;
 	}
-	shellCallbackTableAdd(shellThemeOnActivation, NULL);
+	npAccountRegisterNetCallback(shellThemeOnActivation, NULL);
 #ifdef FW_TYPE_CEX
 	shellThemeCheckLicense();
 #endif

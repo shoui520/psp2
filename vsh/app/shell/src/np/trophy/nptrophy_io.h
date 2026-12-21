@@ -79,7 +79,10 @@ struct TrophyAssetDesc {
 };
 
 int npTrophyFormatCommDirName(char *outName, const TrophyCommId *commId, const char *suffix);
-int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId);
+static inline int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId)
+{
+	return npTrophyFormatCommDirName(outName, commId, "");
+}
 bool npTrophyIsSceTropDirName(const char *name);
 bool npTrophyParseCommDirName(const char *name, TrophyCommId *outCommId);
 bool npTrophyIsSfmFilename(const char *filename, int *outLang);
@@ -142,6 +145,7 @@ int npTrophyRenameUx0ConfDir(int userId, const TrophyCommId *commId, const char 
 class TrophyCancelToken {
 public:
 	TrophyCancelToken();
+	virtual void Cancel(int errorCode);
 	virtual ~TrophyCancelToken();
 
 	int Init();
@@ -149,7 +153,6 @@ public:
 	void PushNoCancel();
 	void PopNoCancel();
 	int GetCancelError();
-	void Cancel(int errorCode);
 	void ClearSuspended();
 	int SetChild(TrophyCancelToken *child);
 	void ClearChild(TrophyCancelToken *child);
@@ -194,7 +197,6 @@ public:
 
 	TrophyCancelToken *GetCancelToken() { return this; }
 	int CheckCancel() { return GetCancelError(); }
-	void Cancel(int errorCode) { TrophyCancelToken::Cancel(errorCode); }
 	void ClearSuspended() { TrophyCancelToken::ClearSuspended(); }
 
 	void SetProgress(const TrophyProgress *progress);

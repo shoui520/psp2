@@ -90,6 +90,9 @@ public:
 	static void operator delete(void *ptr);
 };
 
+void *npTrophyHeapAlloc(SceSize size);
+void npTrophyHeapFree(void *ptr);
+
 /* Mspace wrapper (0x812F0208..0x812F025A) */
 class TrophyMspace {
 public:
@@ -486,6 +489,11 @@ struct TrophyConfCommIdField : public TrophyHeapObject {
 inline __attribute__((always_inline)) void *SceNpTrophyJobBase::operator new(size_t size)
 {
 	return TrophyHeapObject::operator new(size);
+}
+
+inline __attribute__((always_inline)) void SceNpTrophyJobBase::operator delete(void *ptr)
+{
+	TrophyHeapObject::operator delete(ptr);
 }
 
 #endif /* SHELL_NP_TROPHY_RUNTIME_H */

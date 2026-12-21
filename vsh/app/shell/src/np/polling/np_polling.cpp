@@ -489,8 +489,9 @@ static int sessionPostCommand(NpPollingSession *session, const SceUInt32 *allowe
 }
 
 /* 0x8130D3EE */
-static int sessionDrainPipe(NpPollingSession *session)
+static int sessionDrainPipe(NpPollingSession *session, int reason)
 {
+	(void)reason;
 	NpPollingPipeCommand cmd;
 	resetPipeCommand(&cmd);
 
@@ -1039,13 +1040,20 @@ static int udpReadResponseHeader(const SceUInt8 *src, SceUInt32 srcLen,
 	if (srcLen < kUdpHeaderSize)
 		return NP_POLLING_ERR_PKT_TOO_SHORT;
 
-	SceUInt8 outerBytes[4];
-	sceClibMemcpy_safe(outerBytes, src, 4u);
-	if ((outerBytes[0] & 0xF0u) != 0x10u)
+	if (srcLen < 4u)
+		return (int)0x80559003u;
+	struct UdpOuterHeader {
+		SceUInt8 magicVer;
+		SceUInt8 packetKind;
+		SceUInt16 totalLenBe;
+	} outerHdr;
+	sceClibMemcpy_safe(&outerHdr, src, sizeof(outerHdr));
+	outerHdr.totalLenBe = sceNetHtons(outerHdr.totalLenBe);
+	if ((outerHdr.magicVer & 0xF0u) != 0x10u)
 		return NP_POLLING_ERR_BAD_VERSION;
-	if ((outerBytes[0] & 0x0Fu) != 1u)
+	if ((outerHdr.magicVer & 0x0Fu) != 1u)
 		return NP_POLLING_ERR_BAD_HEADER;
-	if (outerBytes[1] != 2u)
+	if (outerHdr.packetKind != 2u)
 		return NP_POLLING_ERR_BAD_PKT_KIND;
 
 	sceClibMemset(outHdr, 0, sizeof(*outHdr));
@@ -1698,7 +1706,14 @@ static int pollingTransitionState(NpPollingSession *session, int nextState, int 
 	if (nextState == NP_POLLING_STATE_ERROR || nextState == NP_POLLING_STATE_STOPPED) {
 		if (udpClientIsOpen(&session->udpClient) != 0)
 			udpClientClose(&session->udpClient);
-		int drainRet = sessionDrainPipe(session);
+		int drainReason;
+		if (session->state == NP_POLLING_STATE_STOPPED)
+			drainReason = (resultCode < 0) ? resultCode : -2141904890; /* 0x80552006 */
+		else if (session->state == NP_POLLING_STATE_ERROR)
+			drainReason = resultCode;
+		else
+			drainReason = -2141876210; /* 0x8055900E */
+		int drainRet = sessionDrainPipe(session, drainReason);
 		if (drainRet < 0)
 			return drainRet;
 	}
