@@ -16,7 +16,6 @@
 #include "musiccore_util.h"
 
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
-extern "C" uint32_t musicCoreEngineCalcAllocSize(void);
 extern "C" uint32_t musicCoreEngineCalcMsgQueueSize(void);
 
 struct ShellSoundOutExclusiveStatus {
@@ -398,10 +397,10 @@ int musicCoreEngineSetRepeatMode(int handleId, uint8_t slotId, int mode)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x310Eu;
 	MusicCoreRepeatModeCmd payload(mode);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -412,10 +411,10 @@ int musicCoreEngineSetShuffleMode(int handleId, uint8_t slotId, int enable)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x310Fu;
 	int val = 0;
 	if (enable != 0) {
@@ -432,10 +431,10 @@ int musicCoreEngineSetEqMode(int handleId, uint8_t slotId, int mode)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3116u;
 	MusicCoreEqModeCmd payload(mode);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -564,10 +563,10 @@ int musicCoreEngineOpenSlot(int handleId, uint8_t slotType, int priority, uint8_
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotType;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x810Bu;
 	MusicCoreOpenSlotCmd payload(priority, 5, 0, 0, 0, 0);
 	MusicCoreCmdReply reply;
@@ -583,10 +582,10 @@ int musicCoreEngineOpenSlotWithOwner(int handleId, uint8_t slotType, int priorit
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotType;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x810Bu;
 	MusicCoreOpenSlotCmd payload(priority, ownerIds[0], ownerIds[1],
 				     ownerIds[2], ownerIds[3], ownerIds[4]);
@@ -602,10 +601,10 @@ int musicCoreEngineCloseSlot(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x810Cu;
 	MusicCoreCloseSlotCmd payload;
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -616,10 +615,10 @@ int musicCoreEngineStopSlot(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x810Au;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -630,10 +629,10 @@ int musicCoreEngineSetPauseCb(int handleId, void *cb)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0x0Fu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x810Du;
 	MusicCorePauseCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -644,10 +643,10 @@ int musicCoreEngineSetImposeCb(int handleId, void *cb)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0x0Fu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8101u;
 	MusicCoreImposeCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -658,10 +657,10 @@ int musicCoreEngineSetStatusCb(int handleId, void *cb)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8103u;
 	MusicCoreStatusCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -672,10 +671,10 @@ int musicCoreEngineSetVolumeCb(int handleId, void *cb)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8104u;
 	MusicCoreVolumeCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -686,10 +685,10 @@ int musicCoreEngineSetPosCb(int handleId, void *cb, uint32_t intervalUs)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8105u;
 	MusicCorePosCbCmd payload(cb, intervalUs);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -700,10 +699,10 @@ int musicCoreEngineSetMetaCb(int handleId, void *cb)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8106u;
 	MusicCoreMetaCbCmd payload(cb);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -714,10 +713,10 @@ int musicCoreEngineSetDefaultMuteFlag(int handleId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8107u;
 	MusicCoreMuteFlagCmd payload(0);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -728,10 +727,10 @@ int musicCoreEngineSetMuteFlag(int handleId, uint8_t flag)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8107u;
 	MusicCoreMuteFlagCmd payload(flag);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -742,10 +741,10 @@ int musicCoreEngineClearMuteFlag(int handleId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8108u;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -756,10 +755,10 @@ int musicCoreEngineSetConfig(int handleId, const void *configBuf, int paramB, in
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = 0xFFu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8109u;
 	MusicCoreConfigCmd payload(reinterpret_cast<int>(configBuf), paramB, paramC);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -892,10 +891,10 @@ int musicCoreEngineLoadTrack(int handleId, uint8_t slotId, const void *trackDesc
 		return MUSICCORE_ERR_INTERNAL;
 	if (trackDesc == NULL)
 		return MUSICCORE_ERR_PARAM;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3111u;
 	const int *words = static_cast<const int *>(trackDesc);
 	MusicCoreLoadTrackCmd payload;
@@ -918,10 +917,10 @@ int musicCoreEngineLoadUri(int handleId, uint8_t slotId, const char *uri, int ur
 		return MUSICCORE_ERR_INTERNAL;
 	if (uri == NULL)
 		return MUSICCORE_ERR_PARAM;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3112u;
 	MusicCoreLoadUriCmd payload;
 	uint32_t len = sce_paf_strlen(uri);
@@ -938,10 +937,10 @@ int musicCoreEngineStopPlayback(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x311Au;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -952,10 +951,10 @@ int musicCoreEnginePlay(int handleId, uint8_t slotId, int startParam)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x310Au;
 	MusicCorePlayCmd payload(startParam);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -966,10 +965,10 @@ int musicCoreEnginePause(int handleId, uint8_t slotId, uint8_t pauseFlag, int pa
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x310Bu;
 	MusicCorePauseCmd payload(pauseFlag, pauseParam);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -980,10 +979,10 @@ int musicCoreEngineSetPlayParam(int handleId, uint8_t slotId, const int *playPar
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x310Du;
 	MusicCorePlayParamCmd payload;
 	sce_paf_memset(payload.params, 0, sizeof(payload.params));
@@ -1000,10 +999,10 @@ int musicCoreEngineSeek(int handleId, uint8_t slotId, int targetMs)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3114u;
 	MusicCoreSeekCmd payload(targetMs);
 	return g_musicEngine->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
@@ -1015,10 +1014,10 @@ int musicCoreEngineSetEffect(int handleId, uint8_t slotId, int effectMode,
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3115u;
 	MusicCoreEffectCmd payload;
 	sce_paf_memset(&payload.mode, 0, 16u);
@@ -1034,10 +1033,10 @@ int musicCoreEngineSuspend(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3118u;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -1048,10 +1047,10 @@ int musicCoreEngineTrickPlay(int handleId, uint8_t slotId, const int *playParams
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3117u;
 	MusicCoreTrickPlayCmd payload;
 	payload.params[0] = playParams[0];
@@ -1068,10 +1067,10 @@ int musicCoreEngineReleaseAudio(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x3119u;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -1082,10 +1081,10 @@ int musicCoreEngineResume(int handleId, uint8_t slotId)
 {
 	if (g_musicEngine == NULL)
 		return MUSICCORE_ERR_INTERNAL;
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = static_cast<uint32_t>(handleId);
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x311Bu;
 	uint8_t emptyPayload = 0;
 	return g_musicEngine->SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -1330,10 +1329,10 @@ MusicCoreEngine::~MusicCoreEngine()
 	}
 }
 
-/* 0x811D5D56 */
+/* 0x81426284 */
 uint32_t MusicCoreEngine::GetTotalSize() const
 {
-	return musicCoreEngineCalcAllocSize();
+	return musicCoreEngineCalcMsgQueueSize() + sizeof(MusicCoreEngine);
 }
 
 /* 0x811D6236 */
@@ -1377,10 +1376,10 @@ int MusicCoreEngine::Stop()
 	if (m_threadId < 0)
 		return 0;
 
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = 0;
 	tag.slotId = 0x0Fu;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = 0x8100u;
 	uint8_t emptyPayload = 0;
 	SendCommand(tag, &emptyPayload, 1u, NULL, NULL);
@@ -1435,10 +1434,10 @@ int MusicCoreEngine::EnqueueInternalEvent(uint32_t handleId, uint8_t slotId, uin
 		return MUSICCORE_ERR_NO_MEM;
 	}
 
-	MusicCoreCmdTag tag;
+	MusicCoreCmdTag tag = {};
 	tag.handleId = handleId;
 	tag.slotId = slotId;
-	tag.flags = 0;
+	tag.internal = 0;
 	tag.cmdCode = cmdCode;
 	*reinterpret_cast<uint64_t *>(&item->cmdHandleId) =
 		*reinterpret_cast<const uint64_t *>(&tag);
@@ -1452,7 +1451,7 @@ int MusicCoreEngine::EnqueueInternalEvent(uint32_t handleId, uint8_t slotId, uin
 	return ret;
 }
 
-/* 0x811D875C */
+/* 0x811D857E */
 void MusicCoreEngine::OnStateMgrResponse(const void *resp, void *userArg)
 {
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
@@ -1461,7 +1460,7 @@ void MusicCoreEngine::OnStateMgrResponse(const void *resp, void *userArg)
 	self->EnqueueInternalEvent(0u, 0xEFu, 0x3200u, resp, sizeof(MusicCoreStateResponse));
 }
 
-/* 0x811D87DA */
+/* 0x811D865E */
 int MusicCoreEngine::OnStateMgrEvent(const void *ev, void *userArg, int mode)
 {
 	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
@@ -1469,6 +1468,36 @@ int MusicCoreEngine::OnStateMgrEvent(const void *ev, void *userArg, int mode)
 		return 0;
 	uint16_t cmdCode = static_cast<uint16_t>(0x3201u + static_cast<uint16_t>(mode));
 	return self->EnqueueInternalEvent(0u, 0xEFu, cmdCode, ev, sizeof(MusicCoreStateResponse));
+}
+
+/* 0x811D875C */
+int MusicCoreEngine::OnAudioOutAdopt(void *userArg, int priority, int enableFlag)
+{
+	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
+	if (self == NULL)
+		return MUSICCORE_ERR_PARAM;
+	MusicCoreCmdTag tag = {};
+	tag.handleId = 0;
+	tag.slotId = 0xFFu;
+	tag.internal = 1;
+	tag.cmdCode = 0x8800u;
+	MusicCoreBgmPrioCmdReq payload(priority, static_cast<uint8_t>(enableFlag));
+	return self->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
+}
+
+/* 0x811D87DA */
+int MusicCoreEngine::OnAudioOutFadeDone(void *userArg, int flagA, int flagB)
+{
+	MusicCoreEngine *self = static_cast<MusicCoreEngine *>(userArg);
+	if (self == NULL)
+		return MUSICCORE_ERR_PARAM;
+	MusicCoreCmdTag tag = {};
+	tag.handleId = 0;
+	tag.slotId = 0xFFu;
+	tag.internal = 1;
+	tag.cmdCode = 0x8801u;
+	MusicCoreNotify6CmdReq payload(flagA, flagB);
+	return self->SendCommand(tag, &payload, sizeof(payload), NULL, NULL);
 }
 
 /* 0x811D8856 */
@@ -2754,6 +2783,10 @@ int MusicCoreEngine::RunLoop()
 	audioCfg.mode = 1;
 
 	int initRet = m_audioOutput.Init(&audioCfg, 0);
+	if (initRet == 0)
+		initRet = m_audioOutput.SetCallbacks(
+			&MusicCoreEngine::OnAudioOutAdopt, &MusicCoreEngine::OnAudioOutFadeDone,
+			this);
 	if (initRet == 0) {
 		MusicCoreStateMgrCallbacks smCbs;
 		smCbs.cmdResponseCb = &MusicCoreEngine::OnStateMgrResponse;

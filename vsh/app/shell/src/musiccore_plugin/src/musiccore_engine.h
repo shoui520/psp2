@@ -257,7 +257,8 @@ struct MusicCoreCmdReply {
 struct MusicCoreCmdTag {
 	uint32_t handleId;
 	uint8_t slotId;
-	uint8_t flags;
+	uint8_t reserved : 7;
+	uint8_t internal : 1;
 	uint16_t cmdCode;
 } __attribute__((aligned(8)));
 
@@ -325,16 +326,20 @@ struct MusicCoreDbStateCmdReq {
 	uint8_t stateFlag;			/* +0x20 */
 };
 
+/* vtable 0x81532E88 */
 struct MusicCoreBgmPrioCmdReq {
-	void *vtable;				/* +0x00 */
 	int priority;				/* +0x04 */
 	uint8_t enableFlag;			/* +0x08 */
+	MusicCoreBgmPrioCmdReq(int prio, uint8_t enable) : priority(prio), enableFlag(enable) {}
+	virtual ~MusicCoreBgmPrioCmdReq() {}
 };
 
+/* vtable 0x81532E98 */
 struct MusicCoreNotify6CmdReq {
-	void *vtable;				/* +0x00 */
 	int flagA;				/* +0x04 */
 	int flagB;				/* +0x08 */
+	MusicCoreNotify6CmdReq(int a, int b) : flagA(a), flagB(b) {}
+	virtual ~MusicCoreNotify6CmdReq() {}
 };
 
 struct MusicCoreCbArgCmdReq {
@@ -404,6 +409,8 @@ public:
 
 	static void OnStateMgrResponse(const void *resp, void *userArg);
 	static int OnStateMgrEvent(const void *ev, void *userArg, int mode);
+	static int OnAudioOutAdopt(void *userArg, int priority, int enableFlag);
+	static int OnAudioOutFadeDone(void *userArg, int flagA, int flagB);
 	static void OnDbMgrResponse(const void *resp, void *userArg);
 	static void OnDbMgrEvent(const void *ev, void *userArg);
 	static void OnPlayerState(const void *pkt, void *userArg, int mode);

@@ -41,8 +41,8 @@ public:
 				 void *, void (*)(void *));
 	typedef int (*FlushFn)(MusicCoreAudioOutput *);
 	typedef void (*ProgressCb)(void *, int);
-	typedef void (*AdoptCb)(void *, int, int);
-	typedef void (*FadeDoneCb)(void *, int, int);
+	typedef int (*AdoptCb)(void *, int, int);
+	typedef int (*FadeDoneCb)(void *, int, int);
 
 	MusicCoreAudioOutput();
 	~MusicCoreAudioOutput();
