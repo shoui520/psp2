@@ -5,23 +5,26 @@ namespace {
 
 static SceUInt32 readBe32(const SceUInt8 *src)
 {
-	return ((SceUInt32)src[0] << 24)
-		| ((SceUInt32)src[1] << 16)
-		| ((SceUInt32)src[2] << 8)
-		| (SceUInt32)src[3];
+	SceUInt32 v = *(const SceUInt32 *)src;
+
+	v = ((v & 0x00FF00FFU) << 8) | ((v & 0xFF00FF00U) >> 8);
+	return (v >> 16) | (v << 16);
 }
 
 static SceUInt16 readBe16(const SceUInt8 *src)
 {
-	return (SceUInt16)(((SceUInt32)src[0] << 8) | (SceUInt32)src[1]);
+	SceUInt16 v = *(const SceUInt16 *)src;
+
+	return (SceUInt16)((v >> 8) | (v << 8));
 }
 
 static SceUInt64 readBe64(const SceUInt8 *src)
 {
-	SceUInt64 highPart = (SceUInt64)readBe32(src);
-	SceUInt64 lowPart = (SceUInt64)readBe32(&src[4]);
+	SceUInt64 v = *(const SceUInt64 *)src;
 
-	return (highPart << 32) | lowPart;
+	v = ((v & 0x00FF00FF00FF00FFULL) << 8) | ((v & 0xFF00FF00FF00FF00ULL) >> 8);
+	v = ((v & 0x0000FFFF0000FFFFULL) << 16) | ((v & 0xFFFF0000FFFF0000ULL) >> 16);
+	return (v >> 32) | (v << 32);
 }
 
 static void cmacDoubleSubkey(SceUInt8 subkey[16])

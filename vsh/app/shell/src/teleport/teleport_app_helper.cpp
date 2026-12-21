@@ -36,10 +36,10 @@ void *sceClibMemset(void *dst, int c, SceSize len);
 
 extern SceInt32 parentalGetRemainingSec(void);
 
-/* LSDB keys used by SceShellTeleport (0x21CA7EB1, 0x19FAF2AF, 0x8FE4F9AD) */
-#define TELEPORT_LSDB_KEY_CATEGORY		0x21CA7EB1u
-#define TELEPORT_LSDB_KEY_ATTRIBUTE		0x19FAF2AFu
-#define TELEPORT_LSDB_KEY_URI_SCHEME		0x8FE4F9ADu
+/* LSDB keys used by SceShellTeleport (0x21CA76B1, 0x19FAFFCF, 0x8FE4356D) */
+#define TELEPORT_LSDB_KEY_CATEGORY		0x21CA76B1u
+#define TELEPORT_LSDB_KEY_ATTRIBUTE		0x19FAFFCFu
+#define TELEPORT_LSDB_KEY_URI_SCHEME		0x8FE4356Du
 #define TELEPORT_LSDB_ATTR_TELEPORT_BIT		0x08000000
 #define TELEPORT_TOPMENU_DEFAULT_DEVICE_NAME_ID	0x7A7AA5A2u
 #define TELEPORT_ALLOWLIST_PATH			"tm0:/teleport/list_launch_teleport.dat"
