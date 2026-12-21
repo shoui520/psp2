@@ -19,5 +19,8 @@ struct AppCommonNetInitParam {
 void appCommonNetSetParam(const AppCommonNetInitParam *param);
 int appCommonHttpInit(void);
 int appCommonHttpTerm(void);
+/* HTTP and NP together (initialsetup's copy, built with APP_COMMON_NET_NP) */
+int appCommonNpInit(void);
+int appCommonNpTerm(void);
 
 #endif

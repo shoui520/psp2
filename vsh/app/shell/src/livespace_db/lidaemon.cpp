@@ -1984,23 +1984,20 @@ __attribute__((noinline)) int LiDaemon::GetModifiedDate(const paf::string *title
 		result = connection->Prepare(
 			paf::string("SELECT modifiedDate FROM tbl_livearea WHERE titleId=?"),
 			&statement);
-		if (result != 0)
-			goto end;
-		result = AppDbBindString(&statement, 1, titleId);
-		if (result != 0)
-			goto end;
-		result = statement->Step(1);
-		if (result != 0) {
-			if (result == 1)
-				result = LSDB_ERROR_NOT_FOUND;
-			goto end;
+		if (result == 0) {
+			result = AppDbBindString(&statement, 1, titleId);
+			if (result == 0) {
+				result = statement->Step(1);
+				if (result == 0) {
+					result = statement->GetValue(0, &value);
+					if (result == 0)
+						*date = value.type == SQLITE_TEXT ? SceActivityDb_ADFC2C4C(value.data.text) : 0;
+				} else if (result == 1) {
+					result = LSDB_ERROR_NOT_FOUND;
+				}
+			}
 		}
-		result = statement->GetValue(0, &value);
-		if (result != 0)
-			goto end;
-		*date = value.type == SQLITE_TEXT ? SceActivityDb_ADFC2C4C(value.data.text) : 0;
 	}
-end:
 	m_access->EndTransaction(-1);
 	return result;
 }

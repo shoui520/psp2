@@ -45,7 +45,10 @@ private:
 	static void OnTextBoxInput1(int32_t type, paf::ui::Handler *self,
 				    paf::ui::Event *event, void *userData);
 
+protected:
 	paf::Plugin *m_plugin;
+
+private:
 	void *m_owner;
 	bool m_dontShowAgain;
 	paf::wstring m_inputs[2];

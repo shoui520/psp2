@@ -384,6 +384,12 @@ bool AppCommonWebViewListener::IsRestartRequired()
 	return m_restartRequired;
 }
 
+/* initialsetup's: the mini WebCore from the start (the other applications strip it) */
+void AppCommonWebViewListener::SetMiniWebCore()
+{
+	m_forceMini = true;
+}
+
 void AppCommonWebViewListener::OnWebCoreWatcherResult(bool running)
 {
 	m_isMiniRunning = false;

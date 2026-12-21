@@ -46,20 +46,21 @@ int LsdbDatabase::Open(int state, bool inMemory)
 	m_access = access;
 	result = access->Open(path, ACTIVITY_DB_OPEN_FLAGS, &param, 0,
 		LsdbDatabase::Upgrade);
-	if (LsdbDbRebuilt(result))
+	if (LsdbDbRebuilt(result)) {
 		rebuilt = result;
-	else if (result != 0)
-		goto out;
-	result = AppInfoDaemon::GetInstance()->Open(m_access, rebuilt);
+		result = 0;
+	}
 	if (result == 0) {
-		result = NeDaemon::GetInstance()->Open(m_access);
+		result = AppInfoDaemon::GetInstance()->Open(m_access, rebuilt);
 		if (result == 0) {
-			result = LiDaemon::GetInstance()->Open(m_access);
-			if (result == 0)
-				result = LsdbTitleListenerInit();
+			result = NeDaemon::GetInstance()->Open(m_access);
+			if (result == 0) {
+				result = LiDaemon::GetInstance()->Open(m_access);
+				if (result == 0)
+					result = LsdbTitleListenerInit();
+			}
 		}
 	}
-out:
 	return result != 0 ? result : rebuilt;
 }
 

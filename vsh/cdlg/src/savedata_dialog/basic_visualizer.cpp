@@ -653,4 +653,12 @@ void BasicVisualizer::CheckBoxValueChangedHandler(int eventId, paf::ui::Handler 
 	static_cast<BasicVisualizer *>(userdata)->OnCheckChanged(checkBox->IsChecked());
 }
 
+#ifdef BASIC_VISUALIZER_HAS_CHECKBOX_VISIBLE
+bool BasicVisualizer::IsCheckBoxVisible()
+{
+	paf::ui::Widget *checkBox = m_listItem->FindChild(kCheckBoxWidgetId, 0);
+	return checkBox != NULL && checkBox->m_show_a_sum >= 0.02f;
+}
+#endif
+
 } /* namespace filelist */

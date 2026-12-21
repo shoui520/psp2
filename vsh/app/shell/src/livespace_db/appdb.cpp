@@ -1499,8 +1499,7 @@ static __attribute__((noinline)) int AppDbAddQueryCondition(paf::string *where,
 		     value != condition->values.end(); ++value) {
 			if ((value->type == LSDB_VALUE_INTEGER && condition->op == LSDB_QUERY_OP_LIKE) ||
 			    (value->type == LSDB_VALUE_TEXT && condition->op == LSDB_QUERY_OP_BITS)) {
-				result = LSDB_ERROR_QUERY_TYPE;
-				goto out;
+				return LSDB_ERROR_QUERY_TYPE;
 			}
 			if (value != condition->values.begin())
 				*where += " OR ";
@@ -1513,7 +1512,6 @@ static __attribute__((noinline)) int AppDbAddQueryCondition(paf::string *where,
 		*where += ")";
 	}
 	*where += ")";
-out:
 	return result;
 }
 

@@ -11,6 +11,9 @@
 #include <libnetctl.h>
 #include <kernel/sysmodule.h>
 #include <std/string.h>
+#ifdef APP_COMMON_NET_NP
+#include <np.h>
+#endif
 #include "app_common_net.h"
 
 extern "C" {
@@ -23,6 +26,9 @@ namespace {
 
 int s_netCtlDevice = -1;
 int s_httpInitCount = 0;
+#ifdef APP_COMMON_NET_NP
+int s_npInitCount = 0;
+#endif
 AppCommonNetInitParam s_netParam;
 int s_netCtlCid = 0;
 uint8_t s_defaultNetMem[0x4000];
@@ -121,3 +127,45 @@ int appCommonHttpTerm(void)
 	--s_httpInitCount;
 	return ret;
 }
+
+#ifdef APP_COMMON_NET_NP
+int appCommonNpInit(void)
+{
+	int ret = 0;
+
+	if (s_npInitCount == 0) {
+		ret = appCommonHttpInit();
+		if (ret < 0)
+			return ret;
+		ret = sceSysmoduleLoadModule(SCE_SYSMODULE_NP);
+		if (ret < 0)
+			return ret;
+		ret = sceNpInit(NULL, NULL);
+		if (ret < 0)
+			return ret;
+	}
+
+	++s_npInitCount;
+	return ret;
+}
+
+int appCommonNpTerm(void)
+{
+	int ret = 0;
+
+	if (s_npInitCount == 1) {
+		ret = sceNpTerm();
+		if (ret < 0)
+			return ret;
+		ret = sceSysmoduleUnloadModule(SCE_SYSMODULE_NP);
+		if (ret < 0)
+			return ret;
+		ret = appCommonHttpTerm();
+		if (ret < 0)
+			return ret;
+	}
+
+	--s_npInitCount;
+	return ret;
+}
+#endif

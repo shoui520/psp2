@@ -25,6 +25,7 @@ public:
 	virtual int DestroyRunningWebCore();
 
 	void SetMemorySize(uint32_t size);
+	void SetMiniWebCore();
 
 	int LaunchOrRestartWebCore(bool forceRestart);
 	void OnWebCoreWatcherResult(bool running);

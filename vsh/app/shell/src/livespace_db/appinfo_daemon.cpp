@@ -687,21 +687,19 @@ int AppInfoDaemon::RegisterApp(LsdbAppInfoPtr *app, int pageNo, const LsdbIconPt
 	if (connection == NULL)
 		return LSDB_ERROR_NOT_READY;
 	int result = AppDbAddIcon(connection, pageNo, icon, NULL, 0);
-	if (result != 0)
-		goto end;
-	result = AppDbAddAppInfo(connection, app, false, -1);
-	if (result != 0)
-		goto end;
-	for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin(); other != related->end();
-	     ++other) {
-		result = AppDbAddAppInfo(connection, &*other, false, -1);
-		if (result != 0)
-			goto end;
+	if (result == 0)
+		result = AppDbAddAppInfo(connection, app, false, -1);
+	if (result == 0) {
+		for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin(); other != related->end();
+		     ++other) {
+			result = AppDbAddAppInfo(connection, &*other, false, -1);
+			if (result != 0)
+				break;
+		}
 	}
-	result = AppDbAddUris(connection, app);
-	if (result != 0)
-		goto end;
-	if (pageNo != -1) {
+	if (result == 0)
+		result = AppDbAddUris(connection, app);
+	if (result == 0 && pageNo != -1) {
 		LsdbAppInfo::iterator path = (*app)->find(LSDB_KEY_ORG_PATH);
 
 		if (path != (*app)->end()) {
@@ -718,8 +716,8 @@ int AppInfoDaemon::RegisterApp(LsdbAppInfoPtr *app, int pageNo, const LsdbIconPt
 			}
 		}
 	}
-	NotifyListeners(0, app);
-end:
+	if (result == 0)
+		NotifyListeners(0, app);
 	m_access->EndTransaction(result);
 	return result;
 }
