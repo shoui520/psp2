@@ -44,10 +44,10 @@ static const SceUInt32 kMsgEnterPasscodeHash = 0x431ECBD2U;		/* 1126062898 */
 static const SceUInt32 kMsgConfirmPasscodeHash = 0xC83CA288U;		/* -935557464 */
 static const SceUInt32 kMsgEnterCurrentPasscodeHash = 0x2CD90173U;	/* 752418739 */
 static const SceUInt32 kMsgEnterNewPasscodeHash = 0x03A07170U;		/* 60847472 */
-static const SceUInt32 kMsgScreenLockVerifyHash = 0xBAA99138U;		/* -1163249416 */
-static const SceUInt32 kMsgScreenLockSetHash = 0x8BD69D69U;		/* -1948864535 */
-static const SceUInt32 kMsgParentalVerifyHash = 0x925937F8U;		/* -1839596072 */
-static const SceUInt32 kMsgParentalSetHash = 0x1DFC429BU;		/* 503092379 */
+static const SceUInt32 kMsgScreenLockVerifyHash = 0xBAAA38F8U;		/* -1163249416 */
+static const SceUInt32 kMsgScreenLockSetHash = 0x8BD6AFE9U;		/* -1948864535 */
+static const SceUInt32 kMsgParentalVerifyHash = 0x9259FDD8U;		/* -1839596072 */
+static const SceUInt32 kMsgParentalSetHash = 0x1DFC949BU;		/* 503092379 */
 static const SceUInt32 kMsgWrongPasscodeHash = 0x386B2271U;		/* 946535025 */
 static const SceUInt32 kMsgWrongPasscodeAttemptsHash = 0xA0765DBFU;	/* -1602792001 */
 static const SceUInt32 kMsgLockedOutHash = 0x4BA57C8BU;			/* 1269115243 */
@@ -971,6 +971,7 @@ public:
 	AuthPasscodeStoreBase *m_store;
 	AuthSessionListener *m_session;
 	paf::vector<int> m_unused;
+	int m_dialogReserved;
 	int m_errorDialogId;
 	int m_priority;
 };

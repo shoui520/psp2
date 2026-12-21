@@ -1943,7 +1943,7 @@ static __attribute__((noinline)) int triggerHandleAsyncMethod(IPMI::Session *ses
 			session, requestId, hdr->timerSlot, hdr->useCallback);
 	}
 	case TRIGGER_METHOD_GET_POLICY: {
-		bool useCallback = (*(const SceUInt8 *)inList[0].pData) != 0;
+		bool useCallback = *(const bool *)inList[0].pData;
 		return enqueueGetPolicyJob(session, requestId, useCallback);
 	}
 	case TRIGGER_METHOD_GET_APP_INFO: {
