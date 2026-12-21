@@ -520,4 +520,16 @@ public:
 	MusicCoreSessionStatus m_status;	/* +0x1188..+0x11F7 */
 };
 
+int resolveAndOpenTrack(uint32_t req, MusicCorePlaylistBase *playlist,
+			uint8_t fromOpen, int speed, int repeatMode,
+			int *ioShuffleSeed, uint32_t *ioPosMs,
+			MusicCoreCodecHelper *codecHelper, uint8_t *outWrapped,
+			MusicCoreTrackMeta *outMeta, int *outLastErr,
+			uint8_t allowReseed);
+int selectUnblacklistedTrack(MusicCorePlaylistBase *playlist, int64_t curTrackId,
+			     int repeatMode, int speed, int *ioShuffleSeed,
+			     MusicCoreCodecHelper *codecHelper, uint8_t forceNext,
+			     uint32_t *ioPosMs, MusicCoreTrackMeta *outMeta,
+			     uint8_t *outChanged);
+
 #endif /* MUSICCORE_STATE_MACHINE_H */

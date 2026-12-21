@@ -16,10 +16,39 @@
 #include "musiccore_state_machine.h"
 #include "musiccore_heap.h"
 #include "musiccore_util.h"
+#include <common/shared_ptr.h>
 
 extern "C" int sceKernelGetSystemTime(SceKernelSysClock *clock);
 extern "C" int SceShellUtil_BB54D049(int mode, int error, int option);
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
+
+struct LsdbFolder;
+struct LsdbIcon {
+	LsdbIcon() : rowid(0), pos(0), type(0), icon0Type(0), parentalLockLv(0), status(0) {}
+	SceInt64 rowid;
+	int pos;
+	paf::string title;
+	paf::string iconPath;
+	int type;
+	paf::string titleId;
+	int icon0Type;
+	paf::string command;
+	int parentalLockLv;
+	int status;
+	paf::common::SharedPtr<LsdbFolder> folder;
+};
+typedef paf::common::SharedPtr<LsdbIcon> LsdbIconPtr;
+struct AppInfoQClient {
+	void *impl;
+};
+
+extern "C" {
+AppInfoQClient *SceLsdb_A6D8772C(AppInfoQClient *client);
+int SceLsdb_E90B81CD(AppInfoQClient *client);
+int SceLsdb_7AF9008C(AppInfoQClient *client, const paf::string *titleId, LsdbIconPtr *icon, bool theme);
+int SceLsdb_DEF5C3F9(AppInfoQClient *client);
+AppInfoQClient *SceLsdb_E2101B03(AppInfoQClient *client);
+}
 void shellDbRecoveryNotify(int errorCode, const char *dbPath, unsigned int flags);
 int shellUsageCounterAdd(int type, unsigned int value, int extra);
 
@@ -672,38 +701,100 @@ int MusicCoreDbMgr::Start(const MusicCoreDbMgrCallbacks *cbs)
 }
 
 /* 0x811E105E */
-int MusicCoreDbMgr::HandleCmdSetMute(const int *req, void *outResp)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetMute(const int *req, void *outResp)
 {
 	(void)outResp;
-	if (req == NULL)
+	int val = req[0];
+	const uint8_t *bytes = reinterpret_cast<const uint8_t *>(req);
+	if (bytes[4] == 1) {
+		SceKernelSysClock clock;
+		sceKernelGetSystemTime(&clock);
+		m_registry.m_slots[4].slotId = 4;
+		m_registry.m_slots[4].active = 1;
+		m_registry.m_slots[4].cookie = clock.quad;
+		m_registry.m_slots[4].extra = static_cast<uint32_t>(val);
+	}
+	const char *keyName = "impose_audio_balance";
+	if (keyName == NULL)
 		return MUSICCORE_ERR_PARAM;
-	int keyIdx = req[0];
-	int val = *reinterpret_cast<const char *>(&req[1]);
-	return m_registry.SetImposeAudioBalance(keyIdx, val);
+	int ret = sceRegMgrSetKeyInt("/CONFIG/MUSIC/MUSIC_APP", keyName, val);
+	if (ret == 0)
+		return 0;
+	if (sceRegMgrIsBlueScreen(ret) == 1)
+		SceShellUtil_BB54D049(4, ret, 0);
+	else
+		SceShellUtil_BB54D049(5, ret, 0);
+	return MUSICCORE_ERR_INTERNAL;
 }
 
 /* 0x811E10FC */
-int MusicCoreDbMgr::HandleCmdSetLogPath(const void *req, void *outResp)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetLogPath(const void *req, void *outResp)
 {
 	(void)outResp;
-	if (req == NULL)
-		return MUSICCORE_ERR_PARAM;
 	const uint32_t *words = static_cast<const uint32_t *>(req);
-	const char *path = reinterpret_cast<const char *>(static_cast<uintptr_t>(words[0]));
-	uint32_t len = words[1];
-	if (path == NULL || len == 0)
+	char *outBuf = reinterpret_cast<char *>(static_cast<uintptr_t>(words[0]));
+	uint32_t bufSize = words[1];
+	if (outBuf == NULL || bufSize == 0)
 		return MUSICCORE_ERR_PARAM;
-	m_dbPath = path;
+
+	AppInfoQClient client;
+	SceLsdb_A6D8772C(&client);
+	LsdbIconPtr icon(new LsdbIcon());
+	if (SceLsdb_E90B81CD(&client) != 0) {
+		SceLsdb_E2101B03(&client);
+		return MUSICCORE_ERR_INTERNAL;
+	}
+
+	paf::string titleId("NPXS10009");
+	int ret = SceLsdb_7AF9008C(&client, &titleId, &icon, true);
+	if (ret != 0) {
+		SceLsdb_DEF5C3F9(&client);
+		SceLsdb_E2101B03(&client);
+		return MUSICCORE_ERR_INTERNAL;
+	}
+	if (icon->iconPath.size() + 1 > bufSize) {
+		SceLsdb_DEF5C3F9(&client);
+		SceLsdb_E2101B03(&client);
+		return MUSICCORE_ERR_INTERNAL;
+	}
+	sce_paf_strncpy(outBuf, icon->iconPath.c_str(), bufSize);
+	outBuf[bufSize - 1] = '\0';
+	SceLsdb_DEF5C3F9(&client);
+	SceLsdb_E2101B03(&client);
 	return 0;
 }
 
 /* 0x811E13AE */
-int MusicCoreDbMgr::HandleCmdCloseDb(const void *req, void *outResp)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdCloseDb(const void *req, void *outResp)
 {
 	(void)req;
-	(void)outResp;
+	int ret = 0;
+	uint8_t dirty = 0;
+	uint8_t *respBytes = static_cast<uint8_t *>(outResp);
+	for (uint32_t idx = 0;; ++idx) {
+		MusicCorePoolEntry *found = NULL;
+		uint8_t *cur = static_cast<uint8_t *>(m_bufMem);
+		uint32_t activeSeen = 0;
+		for (int i = 0; i < m_maxEntries; ++i) {
+			MusicCorePoolEntry *entry = reinterpret_cast<MusicCorePoolEntry *>(cur);
+			if (entry->m_inUse == 1) {
+				if (activeSeen == idx) {
+					found = entry;
+					break;
+				}
+				++activeSeen;
+			}
+			cur += entry->GetStride();
+		}
+		if (found == NULL)
+			break;
+		MusicCorePlaylistBase *pl = static_cast<MusicCorePlaylistBase *>(found->m_payload);
+		ret = pl->GetDirtyFlag(&dirty, 1);
+		if (ret == 0 && dirty == 1)
+			respBytes[0x20] = 1;
+	}
 	musicCoreBlacklistClear();
-	return m_dbConn.Close();
+	return ret;
 }
 
 /* 0x811E1464 */
@@ -729,54 +820,176 @@ int MusicCoreDbMgr::DestroyPlaylistSlot(void *playlist)
 }
 
 /* 0x811E152E */
-int MusicCoreDbMgr::HandleCmdOpenDb(const char *path, uint8_t *outOpened)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdOpenDb(const char *path, uint8_t *outOpened)
 {
-	if (path == NULL)
-		return MUSICCORE_ERR_PARAM;
-	uint8_t opened = 0;
-	int ret = m_dbConn.Open(path, &opened);
-	if (outOpened != NULL)
-		*outOpened = opened;
-	if (ret == 0 && opened == 1 && m_bufMem != NULL) {
-		uint8_t *cur = static_cast<uint8_t *>(m_bufMem);
-		for (int i = 0; i < m_maxEntries; ++i) {
-			MusicCorePoolEntry *entry = reinterpret_cast<MusicCorePoolEntry *>(cur);
-			if (entry->m_inUse != 0 && entry->m_payload != NULL)
-				DestroyPlaylistSlot(entry->m_payload);
-			cur += entry->GetStride();
+	int ret = m_dbConn.Open(path, outOpened);
+	if (ret == 0) {
+		for (uint32_t idx = 0;; ++idx) {
+			MusicCorePoolEntry *found = NULL;
+			uint8_t *cur = static_cast<uint8_t *>(m_bufMem);
+			uint32_t activeSeen = 0;
+			for (int i = 0; i < m_maxEntries; ++i) {
+				MusicCorePoolEntry *entry = reinterpret_cast<MusicCorePoolEntry *>(cur);
+				if (entry->m_inUse == 1) {
+					if (activeSeen == idx) {
+						found = entry;
+						break;
+					}
+					++activeSeen;
+				}
+				cur += entry->GetStride();
+			}
+			if (found == NULL)
+				break;
+			DestroyPlaylistSlot(found->m_payload);
 		}
 	}
 	return ret;
 }
 
+struct MusicCoreReadMetaReq {
+	uint32_t reqCode;		/* +0x00 */
+	uint32_t reqAlignPad;		/* +0x04 */
+	int64_t trackId;		/* +0x08 */
+	int64_t fallbackId;		/* +0x10 */
+	int repeatMode;			/* +0x18 */
+	int speed;			/* +0x1C */
+	uint8_t fromOpen;		/* +0x20 */
+	uint8_t reqAlign[3];		/* +0x21..+0x23 */
+	MusicCorePlaylistBase *playlist;/* +0x24 */
+	uint32_t posMs;			/* +0x28 */
+	int shuffleSeed;		/* +0x2C */
+};
+
+struct MusicCoreReadMetaResp {
+	uint8_t header[0x18];		/* +0x00..+0x17 */
+	MusicCorePlaylistBase *playlist;/* +0x18 */
+	uint8_t midPad[0x10];		/* +0x1C..+0x2B */
+	uint32_t metaFields[0x217];	/* +0x2C..+0x887 */
+	uint8_t metaValid;		/* +0x888 */
+	uint8_t respAlign[7];		/* +0x889..+0x88F */
+	uint32_t posMs;			/* +0x890 */
+	int trackIndex;			/* +0x894 */
+	int64_t trackId;		/* +0x898 */
+	int64_t fallbackId;		/* +0x8A0 */
+	uint32_t reqCode;		/* +0x8A8 */
+	int repeatMode;			/* +0x8AC */
+	uint8_t fromOpen;		/* +0x8B0 */
+	uint8_t fromAlign[3];		/* +0x8B1..+0x8B3 */
+	int speed;			/* +0x8B4 */
+	int shuffleSeed;		/* +0x8B8 */
+	uint8_t errPad[0x1C];		/* +0x8BC..+0x8D7 */
+	int detailErr;			/* +0x8D8 */
+};
+
 /* 0x811E159E */
-int MusicCoreDbMgr::HandleCmdReadMeta(const int *req, void *outResp)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdReadMeta(const int *reqRaw, void *outRespRaw)
 {
-	if (req == NULL || outResp == NULL)
-		return MUSICCORE_ERR_PARAM;
+	const MusicCoreReadMetaReq *req = reinterpret_cast<const MusicCoreReadMetaReq *>(reqRaw);
+	MusicCoreReadMetaResp *resp = static_cast<MusicCoreReadMetaResp *>(outRespRaw);
+	MusicCorePlaylistBase *pl = req->playlist;
 
-	MusicCorePlaylistBase *pl = reinterpret_cast<MusicCorePlaylistBase *>(
-		static_cast<uintptr_t>(req[0]));
+	resp->playlist = pl;
+	resp->trackId = req->trackId;
+	resp->fallbackId = req->fallbackId;
+	resp->reqCode = req->reqCode;
+	resp->repeatMode = req->repeatMode;
+	resp->speed = req->speed;
+	resp->shuffleSeed = req->shuffleSeed;
+	resp->fromOpen = req->fromOpen;
+	resp->posMs = req->posMs;
+	resp->detailErr = 0;
+
 	if (pl == NULL)
-		return MUSICCORE_ERR_PARAM;
+		return 0;
 
-	uint8_t *respBytes = static_cast<uint8_t *>(outResp);
-	MusicCoreTrackMeta *outMeta = reinterpret_cast<MusicCoreTrackMeta *>(respBytes + 0x28);
-	int ret = pl->FetchTrack(req[1], outMeta, -1);
-	if (ret == 0)
-		pl->ReleaseMetaSlot(outMeta);
+	int shuffleSeed = req->shuffleSeed;
+	uint8_t shuffleOpened = 0;
+	pl->OpenShuffle(shuffleSeed, req->trackId, &shuffleOpened, 0);
+
+	MusicCoreTrackMeta meta;
+	uint8_t hasMeta = 0;
+	int ret = 0;
+	if ((req->reqCode >> 16) == 0xFFFCu) {
+		uint8_t forceNext = ((req->reqCode & 0xFFFFu) != 0u) ? 1 : 0;
+		ret = selectUnblacklistedTrack(pl, req->trackId, req->repeatMode,
+					       req->speed, &shuffleSeed, NULL,
+					       forceNext, &resp->posMs, &meta, &hasMeta);
+		if (ret != 0) {
+			if (ret == (int)0x8FFF000Du) {
+				resp->detailErr = (int)0x8FFF000Du;
+				ret = 0;
+			} else {
+				resp->detailErr = ret;
+				hasMeta = 0;
+			}
+		} else {
+			hasMeta = 1;
+		}
+	} else if (req->reqCode == 0xFFFFFFFFu) {
+		hasMeta = 0;
+		ret = 0;
+	} else {
+		uint8_t wrapped = 0;
+		int lastErr = 0;
+		ret = resolveAndOpenTrack(req->reqCode, pl, req->fromOpen, req->speed,
+					  req->repeatMode, &shuffleSeed, &resp->posMs,
+					  NULL, &wrapped, &meta, &lastErr, 1);
+		if (ret != 0) {
+			resp->detailErr = ret;
+			hasMeta = 0;
+		} else {
+			hasMeta = 1;
+		}
+	}
+
+	resp->shuffleSeed = shuffleSeed;
+	if (hasMeta == 1)
+		pl->QueryTags(meta.m_contentId, meta.m_path, NULL);
+
+	if (hasMeta == 0) {
+		int curIdx = pl->GetRepeatMode();
+		hasMeta = (meta.LoadFromPlaylist(curIdx, pl) == 0) ? 1 : 0;
+	}
+
+	if (hasMeta == 1) {
+		sce_paf_memcpy(resp->metaFields, &meta.m_codecType, sizeof(resp->metaFields));
+		resp->metaValid = meta.m_parserBound;
+		int curIdx = pl->GetRepeatMode();
+		resp->trackIndex = pl->GetTrackIndex(curIdx);
+		meta.Release(0);
+	}
+
+	if (shuffleOpened == 1)
+		pl->CloseShuffle(0);
 	return ret;
 }
 
 /* 0x811E1944 */
-int MusicCoreDbMgr::HandleCmdClosePlaylist(const int *req, void *outResp)
+__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdClosePlaylist(const int *req, void *outResp)
 {
-	(void)outResp;
-	if (req == NULL)
-		return MUSICCORE_ERR_PARAM;
-	void *pl = reinterpret_cast<void *>(static_cast<uintptr_t>(req[0]));
-	if (pl != NULL)
-		DestroyPlaylistSlot(pl);
+	void *target = reinterpret_cast<void *>(static_cast<uintptr_t>(req[0]));
+	if (target != NULL && m_maxEntries != 0) {
+		uint8_t *cur = static_cast<uint8_t *>(m_bufMem);
+		for (int i = 0; i < m_maxEntries; ++i) {
+			MusicCorePoolEntry *entry = reinterpret_cast<MusicCorePoolEntry *>(cur);
+			if (entry->m_payload == target) {
+				if (entry->m_inUse == 1) {
+					MusicCorePlaylistBase *pl =
+						static_cast<MusicCorePlaylistBase *>(entry->m_payload);
+					uint32_t *respWords = static_cast<uint32_t *>(outResp);
+					respWords[7] = static_cast<uint32_t>(
+						reinterpret_cast<uintptr_t>(pl->GetOrderHandle()));
+					pl->~MusicCorePlaylistBase();
+					entry->m_inUse = 0;
+					if (m_pendingCount != 0)
+						++m_pendingCount;
+				}
+				break;
+			}
+			cur += entry->GetStride();
+		}
+	}
 	return 0;
 }
 

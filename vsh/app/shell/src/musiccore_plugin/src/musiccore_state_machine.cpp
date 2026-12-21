@@ -448,7 +448,7 @@ static uint32_t mapTrackRequest(uint32_t req, int repeatMode, int speed, uint8_t
 }
 
 /* 0x811E501C */
-static int resolveAndOpenTrack(uint32_t req, MusicCorePlaylistBase *playlist,
+int resolveAndOpenTrack(uint32_t req, MusicCorePlaylistBase *playlist,
 			       uint8_t fromOpen, int speed, int repeatMode,
 			       int *ioShuffleSeed, uint32_t *ioPosMs,
 			       MusicCoreCodecHelper *codecHelper, uint8_t *outWrapped,
@@ -573,7 +573,7 @@ static int resolveAndOpenTrack(uint32_t req, MusicCorePlaylistBase *playlist,
 }
 
 /* 0x811E5446 */
-static int selectUnblacklistedTrack(MusicCorePlaylistBase *playlist, int64_t curTrackId,
+int selectUnblacklistedTrack(MusicCorePlaylistBase *playlist, int64_t curTrackId,
 				    int repeatMode, int speed, int *ioShuffleSeed,
 				    MusicCoreCodecHelper *codecHelper, uint8_t forceNext,
 				    uint32_t *ioPosMs, MusicCoreTrackMeta *outMeta,
