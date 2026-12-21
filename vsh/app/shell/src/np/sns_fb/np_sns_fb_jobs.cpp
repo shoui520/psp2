@@ -329,7 +329,7 @@ public:
 	int Enqueue(int reqId, SnsFbJobBase *job);
 	int CancelJob(int reqId, int err);
 	SnsFbJobBase *DequeueNext(void);
-	void CompleteJob(SnsFbJobBase *job);
+	__attribute__((noinline)) void CompleteJob(SnsFbJobBase *job);
 
 	bool m_stopping;		/* +0x04 */
 	TrophyLwMutex m_mutex;		/* +0x08 */

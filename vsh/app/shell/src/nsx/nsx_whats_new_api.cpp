@@ -98,7 +98,7 @@ static void nsxClockUpdaterCronCallback(void *arg)
 	}
 }
 
-int nsxWhatsNewLoadCache(void)
+__attribute__((noinline)) int nsxWhatsNewLoadCache(void)
 {
 	liveareaCronRegister(nsxClockUpdaterCronCallback, NULL);
 	return 0;

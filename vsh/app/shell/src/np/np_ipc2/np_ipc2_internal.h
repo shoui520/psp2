@@ -548,10 +548,10 @@ public:
 
 	int CreateRequest(SceInt32 serviceType, const void *optionBuf, SceSize optionSize,
 			  char flags, int *outRequestId);
-	int DestroyRequest(SceInt32 serviceType, IPMI::Session *session, int requestId,
+	__attribute__((noinline)) int DestroyRequest(SceInt32 serviceType, IPMI::Session *session, int requestId,
 			   int flags);
-	int AbortRequest(SceInt32 serviceType, IPMI::Session *session, int requestId, int flags);
-	int StartRequest(SceInt32 serviceType, int requestId, int bitIndex);
+	__attribute__((noinline)) int AbortRequest(SceInt32 serviceType, IPMI::Session *session, int requestId, int flags);
+	__attribute__((noinline)) int StartRequest(SceInt32 serviceType, int requestId, int bitIndex);
 	int FinishRequest(ServiceBinding *binding, int requestId);
 	int DequeueEvent(SceInt32 serviceType, void *outBuf, SceSize size);
 	int SetEventFlag(SceInt32 serviceType, SceUInt32 evfIndex, SceUInt64 bitPattern);

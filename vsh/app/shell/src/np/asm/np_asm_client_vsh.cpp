@@ -141,7 +141,7 @@ static __attribute__((noinline)) void npAsmVshShowSuspendedNotice(void)
 }
 
 /* 0x813C0E64 */
-static bool npAsmVshIsGameAppActive(SceUID appId)
+static __attribute__((noinline)) bool npAsmVshIsGameAppActive(SceUID appId)
 {
 	char category[4];
 	SceAppMgrAppStatus appStatus;
@@ -163,7 +163,7 @@ static bool npAsmVshIsGameAppActive(SceUID appId)
 }
 
 /* 0x813C0EEA */
-static int npAsmVshRegisterActiveTitleId(SceUID appId, const char *titleId)
+static __attribute__((noinline)) int npAsmVshRegisterActiveTitleId(SceUID appId, const char *titleId)
 {
 	NpCommonPs4Mutex *mutex = s_npAsmMutex;
 	SceNpCommonPs4_A2A8493B(mutex);
@@ -177,7 +177,7 @@ static int npAsmVshRegisterActiveTitleId(SceUID appId, const char *titleId)
 }
 
 /* 0x813C0F86 */
-static int npAsmVshGetActiveTitleId(SceUID appId, char *outTitleId)
+static __attribute__((noinline)) int npAsmVshGetActiveTitleId(SceUID appId, char *outTitleId)
 {
 	NpCommonPs4Mutex *mutex = s_npAsmMutex;
 	SceNpCommonPs4_A2A8493B(mutex);
@@ -211,14 +211,14 @@ int npAsmVshUnregisterActiveTitleId(SceUID appId)
 }
 
 /* 0x813C10C8 */
-static int npAsmVshHandleNotifySuspended(void)
+static __attribute__((noinline)) int npAsmVshHandleNotifySuspended(void)
 {
 	npAsmVshShowSuspendedNotice();
 	return 0;
 }
 
 /* 0x813C10D2 */
-static int npAsmVshHandleGetServiceUrl(IPMI::Session *session, const char *titleId,
+static __attribute__((noinline)) int npAsmVshHandleGetServiceUrl(IPMI::Session *session, const char *titleId,
 				       const char *serviceName, SceUInt8 *outFound,
 				       char *outUrl, SceSize urlBufSize)
 {
@@ -241,7 +241,7 @@ static int npAsmVshHandleGetServiceUrl(IPMI::Session *session, const char *title
 }
 
 /* 0x813C115A */
-static int npAsmVshHandlePutServiceUrl(IPMI::Session *session, const char *titleId,
+static __attribute__((noinline)) int npAsmVshHandlePutServiceUrl(IPMI::Session *session, const char *titleId,
 				       const char *serviceName, const char *url)
 {
 	(void)session;
@@ -250,19 +250,19 @@ static int npAsmVshHandlePutServiceUrl(IPMI::Session *session, const char *title
 }
 
 /* 0x813C116A */
-static int npAsmVshHandleSetActiveTitle(IPMI::Session *session, const char *titleId)
+static __attribute__((noinline)) int npAsmVshHandleSetActiveTitle(IPMI::Session *session, const char *titleId)
 {
 	return npAsmVshRegisterActiveTitleId(session->getAppId(), titleId);
 }
 
 /* 0x813C117C */
-static int npAsmVshHandleClearActiveTitle(IPMI::Session *session)
+static __attribute__((noinline)) int npAsmVshHandleClearActiveTitle(IPMI::Session *session)
 {
 	return npAsmVshUnregisterActiveTitleId(session->getAppId());
 }
 
 /* 0x813C118A */
-static int npAsmVshHandleGetActiveTitle(IPMI::Session *session, SceUID appId, char *outTitleId)
+static __attribute__((noinline)) int npAsmVshHandleGetActiveTitle(IPMI::Session *session, SceUID appId, char *outTitleId)
 {
 	(void)session;
 	return npAsmVshGetActiveTitleId(appId, outTitleId);
@@ -284,7 +284,7 @@ void npAsmVshIpcTerm(void)
 }
 
 /* 0x813C11C6 */
-int npAsmVshIpcDispatchSync(IPMI::Session *session, SceUInt32 methodId,
+__attribute__((noinline)) int npAsmVshIpcDispatchSync(IPMI::Session *session, SceUInt32 methodId,
 			    const IPMI::DataInfo *inList, SceUInt32 inCount,
 			    IPMI::BufferInfo *outList, SceUInt32 outCount)
 {

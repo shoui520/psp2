@@ -115,6 +115,14 @@ static const ServiceDescriptor s_services[] = {
 		npGamePresenceIpcCreateRequest, npGamePresenceIpcDestroyRequest, NULL, 0
 	},
 	{
+		0x00030000u, 0x0003FFFFu, 2, "SceNpAsmClient",
+		NULL, NULL,
+		NULL, NULL,
+		npAsmVshIpcOnSyncMethod, npAsmVshIpcOnAsyncMethod,
+		1, 0, 0, 0,
+		NULL, NULL, NULL, 0
+	},
+	{
 		0xFFFFFFFFu, 0xFFFFFFFFu, -1, "",
 		NULL, NULL, NULL, NULL, NULL, NULL,
 		0, 0, 0, 0, NULL, NULL, NULL, 0

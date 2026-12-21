@@ -110,7 +110,7 @@ int nsxUpdateFileTimestamps(const char *path, const paf::rtc::Tick *ctime, const
 	return 0;
 }
 
-int nsxCommitFileWithTimestamps(paf::thread::Mutex *mutex, const char *srcPath, const char *dstPath,
+__attribute__((noinline)) int nsxCommitFileWithTimestamps(paf::thread::Mutex *mutex, const char *srcPath, const char *dstPath,
 				const paf::rtc::Tick *ctime, const paf::rtc::Tick *mtime)
 {
 	if (dstPath == NULL || srcPath == NULL) {

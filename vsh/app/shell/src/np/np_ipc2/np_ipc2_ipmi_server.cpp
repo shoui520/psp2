@@ -59,7 +59,7 @@ IpmiSession::~IpmiSession()
 	}
 }
 
-void IpmiSession::Finalize(void)
+__attribute__((noinline)) void IpmiSession::Finalize(void)
 {
 	if (m_ipmiSession != NULL) {
 		int ret = m_ipmiSession->destroy();
