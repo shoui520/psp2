@@ -5,6 +5,8 @@
 #include "musiccore_thread.h"
 #include <stddef.h>
 
+extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
+
 #define MUSICCORE_THR_ERR_FAIL      ((int)0x8FFF0002u)
 #define MUSICCORE_THR_ERR_BAD_PARAM ((int)0x8FFF0005u)
 
@@ -59,7 +61,7 @@ int musicCoreDeleteThread(SceUID thid)
 /* 0x811F3C74 */
 int musicCoreExitThread()
 {
-	return sceKernelExitThread(1);
+	return SceThreadmgrCoredumpTime_sceKernelExitThread(1);
 }
 
 /* 0x811F3C7E */

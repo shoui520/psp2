@@ -43,57 +43,6 @@ void MusicCorePlaylistBase::ReleaseMetaSlot(MusicCoreTrackMeta *meta)
 	}
 }
 
-inline void MusicCoreTrackMeta::Reset()
-{
-	m_codecType = 0;
-	m_status = 2;
-	m_trackId = -1;
-	m_contentId = -1;
-	m_albumId = -1;
-	sce_paf_memset(m_path, 0, sizeof(m_path));
-	m_sourceType = -1;
-	m_sampleRate = 0;
-	m_bitRate = 0;
-	m_channels = 0;
-	m_bitsPerSample = 0;
-	m_durationMs = 0;
-	m_fileSizeLo = 0;
-	m_fileSizeHi = 0;
-	m_trackNumber = 0;
-	m_playCount = 0;
-	m_extraParam = 0;
-	m_slotToken = -1;
-	m_ownerPlaylist = NULL;
-	m_parser = NULL;
-	m_parserBound = 0;
-}
-
-inline void MusicCoreTrackMeta::CopyFieldsFrom(const MusicCoreTrackMeta &src)
-{
-	m_codecType = src.m_codecType;
-	m_status = src.m_status;
-	m_trackId = src.m_trackId;
-	m_contentId = src.m_contentId;
-	m_albumId = src.m_albumId;
-	for (int i = 0; i < (int)sizeof(m_path); i++)
-		m_path[i] = src.m_path[i];
-	m_sourceType = src.m_sourceType;
-	m_sampleRate = src.m_sampleRate;
-	m_bitRate = src.m_bitRate;
-	m_channels = src.m_channels;
-	m_bitsPerSample = src.m_bitsPerSample;
-	m_durationMs = src.m_durationMs;
-	m_fileSizeLo = src.m_fileSizeLo;
-	m_fileSizeHi = src.m_fileSizeHi;
-	m_trackNumber = src.m_trackNumber;
-	m_playCount = src.m_playCount;
-	m_extraParam = src.m_extraParam;
-	m_slotToken = src.m_slotToken;
-	m_ownerPlaylist = src.m_ownerPlaylist;
-	m_parser = src.m_parser;
-	m_parserBound = src.m_parserBound;
-}
-
 /* 0x811F2DFA */
 int MusicCoreTrackMeta::OpenParser(MusicCoreCodecBase *codec, uint8_t parseHeader)
 {

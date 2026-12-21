@@ -195,27 +195,11 @@ struct MusicCoreImposeFlagsPayload {
 	unsigned char raw[0x48];
 };
 
-struct MusicCoreRawStatusPayload {
-	unsigned char raw[0x90];
-};
-
 struct MusicCoreVolCbPayload {
 	unsigned char slotId;
 	signed char channel;
 	unsigned char pad[2];
 	int volume;
-};
-
-struct MusicCorePosCbPayload {
-	unsigned char slotId;
-	signed char channel;
-	unsigned char pad[2];
-	int position;
-	int64_t trackId;
-};
-
-struct MusicCoreMetaCbPayload {
-	unsigned char raw[0x828];
 };
 
 struct MusicCoreImposeToastIface {
@@ -717,7 +701,10 @@ struct MusicCoreController {
 		SceSize len2 = sce_paf_strlen("NPXS19999");
 		sce_paf_strncpy(g_musicExTitleId, "NPXS19999", len2);
 
-		int ret = musicCoreEngineSetPauseCb(0, reinterpret_cast<void *>(&musicCoreOnPauseCb));
+		int ret = musicCoreEngineInit();
+		if (ret != 0)
+			return ret;
+		ret = musicCoreEngineSetPauseCb(0, reinterpret_cast<void *>(&musicCoreOnPauseCb));
 		if (ret != 0)
 			return ret;
 		ret = musicCoreEngineSetImposeCb(0, reinterpret_cast<void *>(&musicCoreOnImposeFlagsCb));
@@ -789,6 +776,7 @@ struct MusicCoreController {
 				}
 			} while (stopRequested != 1);
 		}
+		musicCoreEngineTerm();
 		running = 0;
 		initResult = MUSICCORE_ERR_CTRL_INTERNAL;
 		return 0;

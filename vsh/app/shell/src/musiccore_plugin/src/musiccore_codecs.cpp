@@ -238,7 +238,7 @@ int MusicCoreCodecMp3::Open(void *paramA, void *paramB)
 	void *factory = musicCoreCodecMp4GetFactory();
 	if (factory == NULL)
 		return MUSICCORE_ERR_NO_MEM;
-	void *dec = musicCoreCreateMp4Decoder(factory, srcMode,
+	void *dec = musicCoreCreateMp3Decoder(factory, srcMode,
 					      m_cbOpen, m_cbClose, m_cbError,
 					      m_cbEnd, m_cbUserArg);
 	m_decoder = dec;
@@ -311,7 +311,7 @@ int MusicCoreCodecMp4::Open(void *paramA, void *paramB)
 	void *factory = musicCoreCodecMp3GetFactory();
 	if (factory == NULL)
 		return MUSICCORE_ERR_NO_MEM;
-	void *dec = musicCoreCreateMp3Decoder(factory, srcMode,
+	void *dec = musicCoreCreateMp4Decoder(factory, srcMode,
 					      m_cbOpen, m_cbClose, m_cbError,
 					      m_cbEnd, m_cbUserArg);
 	m_decoder = dec;

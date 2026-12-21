@@ -5,9 +5,11 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <std/new>
 #include <std/string.h>
 #include "musiccore_player_base.h"
 #include "musiccore_db_mgr.h"
+#include "musiccore_heap.h"
 #include "musiccore_order_list.h"
 #include "musiccore_util.h"
 
@@ -355,6 +357,108 @@ int MusicCorePlayerBase::UnbindCallbacks()
 	m_pendingOpens = 0;
 	m_slotId = 0xFFu;
 	return 0;
+}
+
+/* 0x811DC89C */
+int musicCorePlayerSetAudioPaused(MusicCorePlayerBase *player, uint8_t paused, uint8_t *ioFlags)
+{
+	bool wasPlayable = player->IsPlayable();
+	player->m_audioPaused = paused;
+	if (wasPlayable != player->IsPlayable())
+		*ioFlags |= 4u;
+	return 0;
+}
+
+/* 0x811DCAC8 */
+int musicCorePlayerCheckSuspended(MusicCorePlayerBase *player)
+{
+	if (player->m_session == NULL)
+		return 0;
+	return (player->m_nextState.stateCode == 6) ? 1 : 0;
+}
+
+/* 0x811DCE3E */
+int musicCorePlayerStartSession(MusicCorePlayerBase *player, MusicCoreAudioOutput *audioOut,
+				uint8_t *ioFlags)
+{
+	if (player->m_session != NULL)
+		return 0;
+	MusicCoreStateMgr *sm = static_cast<MusicCoreStateMgr *>(
+		musicCoreMalloc(sizeof(MusicCoreStateMgr)));
+	if (sm == NULL)
+		return MUSICCORE_ERR_NO_MEM;
+	new (sm) MusicCoreStateMgr();
+
+	MusicCoreStateMgrCallbacks cbs;
+	cbs.cmdResponseCb = reinterpret_cast<void (*)(const void *, void *)>(
+		static_cast<uintptr_t>(player->m_ownerIds[1]));
+	cbs.eventNotifyCb = reinterpret_cast<int (*)(const void *, void *, int)>(
+		static_cast<uintptr_t>(player->m_ownerIds[2]));
+	cbs.userArg = player->m_ownerArg;
+
+	int ret = sm->Start(&cbs, audioOut);
+	if (ret != 0) {
+		sm->~MusicCoreStateMgr();
+		musicCoreFree(sm);
+		return ret;
+	}
+	player->m_session = sm;
+	player->m_nextState = player->m_curState;
+	if (ioFlags != NULL)
+		*ioFlags |= 0x10u;
+	return 0;
+}
+
+/* 0x811DCF7E */
+int musicCorePlayerStopSession(MusicCorePlayerBase *player, uint8_t *ioFlags)
+{
+	if (player->m_session == NULL)
+		return 0;
+	player->m_session->Stop();
+	player->m_session->~MusicCoreStateMgr();
+	musicCoreFree(player->m_session);
+	player->m_session = NULL;
+	if (ioFlags != NULL)
+		*ioFlags |= 0x10u;
+	return 0;
+}
+
+/* 0x811DD210 */
+int musicCoreGetActiveLogPath(char *outBuf, uint32_t outSize, uint8_t *outValid)
+{
+	if (outBuf == NULL || outValid == NULL)
+		return MUSICCORE_ERR_PARAM;
+	if (g_musicCoreLogPathSent == 0) {
+		*outValid = 0;
+		return 0;
+	}
+	SceSize copyLen = (outSize < sizeof(g_musicCoreLogPath)) ? outSize : sizeof(g_musicCoreLogPath);
+	sce_paf_memcpy(outBuf, g_musicCoreLogPath, copyLen);
+	*outValid = 1;
+	return 0;
+}
+
+/* 0x811DD23E */
+void musicCoreNotifyStatusNow(MusicCorePlayerBase *player)
+{
+	MusicCoreSlotEventPacket pkt;
+	pkt.cmdCode = 0xFFFFu;
+	pkt.tagLo = 0;
+	pkt.tagHi = 0;
+	if (player->m_session != NULL)
+		musicCoreCopyQueryState(player, reinterpret_cast<MusicCoreSlotQueryHeader *>(&pkt), &player->m_nextState);
+	else
+		musicCoreCopyQueryState(player, reinterpret_cast<MusicCoreSlotQueryHeader *>(&pkt), &player->m_curState);
+
+	void (*stateCb)(const void *, void *, int) =
+		reinterpret_cast<void (*)(const void *, void *, int)>(
+			static_cast<uintptr_t>(player->m_ownerIds[0]));
+	if (stateCb != NULL) {
+		pkt.slotId = player->m_slotId;
+		pkt.playerType = player->m_type;
+		pkt.slotCookie = player->m_slotCookie;
+		stateCb(&pkt, player->m_ownerArg, 0);
+	}
 }
 
 /* 0x814262B0 */

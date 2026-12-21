@@ -62,14 +62,34 @@ public:
 	MusicCoreDbSlotEntry m_slots[5];	/* +0x08..+0x7F */
 };
 
+struct MusicCoreDbMgrCallbacks {
+	void (*respCb)(const void *resp, void *userArg);	/* +0x00 */
+	void (*eventCb)(const void *ev, void *userArg);		/* +0x04 */
+	void *userArg;						/* +0x08 */
+};
+
 class MusicCoreDbMgr {
 public:
 	MusicCoreDbMgr(int maxEntries);
 	virtual ~MusicCoreDbMgr();
 
+	int Start(const MusicCoreDbMgrCallbacks *cbs);
 	int Stop();
 	int SendCommand(uint32_t reqCap, MusicCoreDbTag tag,
 			const void *reqData, uint32_t reqSize);
+
+	int DispatchCommand(uint16_t cmdCode, const void *reqBuf, void *outResp);
+	int HandleCmdOpenPlaylist(const int *req, void *outResp);
+	int HandleCmdClosePlaylist(const int *req, void *outResp);
+	int HandleCmdReadMeta(const int *req, void *outResp);
+	int HandleCmdOpenDb(const char *path, uint8_t *outOpened);
+	int HandleCmdCloseDb(const void *req, void *outResp);
+	int HandleCmdSetLogPath(const void *req, void *outResp);
+	int HandleCmdSetMute(const int *req, void *outResp);
+	int DestroyPlaylistSlot(void *playlist);
+	int EnsureDir(const paf::string &path);
+	int RunLoop();
+	static int ThreadEntry(SceSize args, void *argp);
 
 	int PostCmdOpenTrack(int mode, int trackId, int startTime,
 			     MusicCoreDbTag tag,

@@ -4,40 +4,15 @@
  * 0x8120305C..0x81203293, 0x81206DF0, 0x8142641C).
  */
 #include "musiccore_file_stream.h"
+#include "musiccore_cache_io_engine.h"
 #include "musiccore_heap.h"
 #include "musiccore_thread.h"
 #include <std/new>
 #include <std/string.h>
 #include <allocator/heap_allocator.h>
 
+void *operator new(size_t size, paf::memory::HeapAllocator *heap) throw();
 void *operator new[](size_t size, paf::memory::HeapAllocator *heap) throw();
-
-struct MusicCoreCacheIoEngine {
-	virtual ~MusicCoreCacheIoEngine() {}
-};
-
-extern MusicCoreCacheIoEngine *musicCoreCacheIoEngineCtor(
-	void *mem, uint8_t fixedCount, const int *fixedSizes,
-	uint8_t poolCount, const int *poolParams,
-	uint8_t cacheFlag, void *notifyCb, void *notifyArg, int extra);
-extern uint8_t musicCoreCacheIoEngineIsValid(void *eng);
-extern int musicCoreCacheIoEngineSetCallbacks(void *eng, void *openCb, void *closeCb,
-					      void *seekCb, void *readCb, void *sizeCb,
-					      void *prioCb);
-extern int musicCoreCacheIoEngineSetPath(void *eng, const char *path);
-extern int musicCoreCacheIoEngineResetError(void *eng, int *errPtr);
-extern int musicCoreCacheIoEngineOpen(void *eng, void *userArg);
-extern int musicCoreCacheIoEngineClose(void *eng);
-extern uint8_t musicCoreCacheIoEngineIsOpen(void *eng);
-extern int musicCoreCacheIoEngineGetSize(void *eng, int64_t *outSize);
-extern int musicCoreCacheIoEngineSetReadAhead(void *eng, int mode);
-extern int musicCoreCacheIoEngineReadSync(void *eng, uint8_t slot, int64_t offset,
-					  int size, void **outPtr, uint8_t *outEof,
-					  int timeout);
-extern int musicCoreCacheIoEngineReadAsync(void *eng, uint8_t slot, int64_t offset,
-					   int size, uint8_t flag, void **outPtr,
-					   int *outRead, uint8_t *outEof, int timeout);
-extern int musicCoreCacheIoEnginePrefetch(void *eng, uint8_t slot, int *offsetPtr);
 
 static void musicCoreCacheIoNullNotify(void *)
 {
@@ -624,15 +599,15 @@ __attribute__((noinline)) int musicCoreCacheIoCreate(uint8_t fixedCount, const i
 	if (poolCount != 0 && poolParams == NULL)
 		return (int)0x8000C0FFu;
 
-	void *mem = operator new(0xD0u, musicCoreGetAllocator());
+	void *mem = operator new(sizeof(MusicCoreCacheIoEngine), musicCoreGetAllocator());
 	if (mem == NULL) {
 		*outHandle = NULL;
 		return (int)0x8000CFFFu;
 	}
-	MusicCoreCacheIoEngine *eng = musicCoreCacheIoEngineCtor(
-		mem, fixedCount, fixedSizes, poolCount, poolParams,
+	MusicCoreCacheIoEngine *eng = new (mem) MusicCoreCacheIoEngine(
+		fixedCount, fixedSizes, poolCount, poolParams,
 		cacheFlag, notifyCb, notifyArg, extra);
-	if (eng == NULL || musicCoreCacheIoEngineIsValid(eng) == 0) {
+	if (eng == NULL || eng->IsValid() == 0) {
 		*outHandle = NULL;
 		return (int)0x8000CFFFu;
 	}
@@ -656,8 +631,8 @@ __attribute__((noinline)) int musicCoreCacheIoSetCallbacks(void *handle, void *o
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineSetCallbacks(handle, openCb, closeCb,
-						  seekCb, readCb, sizeCb, prioCb);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->SetCallbacks(
+		openCb, closeCb, seekCb, readCb, sizeCb, prioCb);
 }
 
 /* 0x8120317E */
@@ -665,7 +640,7 @@ __attribute__((noinline)) int musicCoreCacheIoSetPath(void *handle, const char *
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineSetPath(handle, path);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->SetPath(path);
 }
 
 /* 0x81203192 */
@@ -673,7 +648,7 @@ __attribute__((noinline)) int musicCoreCacheIoResetError(void *handle, int *errP
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineResetError(handle, errPtr);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->ResetError(errPtr);
 }
 
 /* 0x812031A6 */
@@ -681,7 +656,7 @@ __attribute__((noinline)) int musicCoreCacheIoOpen(void *handle, void *userArg)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineOpen(handle, userArg);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->Open(userArg);
 }
 
 /* 0x812031BA */
@@ -689,7 +664,7 @@ __attribute__((noinline)) int musicCoreCacheIoClose(void *handle)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineClose(handle);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->Close();
 }
 
 /* 0x812031CE */
@@ -697,7 +672,7 @@ __attribute__((noinline)) int musicCoreCacheIoIsOpen(void *handle, uint8_t *outO
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	*outOpen = musicCoreCacheIoEngineIsOpen(handle);
+	*outOpen = static_cast<MusicCoreCacheIoEngine *>(handle)->IsOpen();
 	return 0;
 }
 
@@ -706,7 +681,7 @@ __attribute__((noinline)) int musicCoreCacheIoGetSize(void *handle, int64_t *out
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineGetSize(handle, outSize);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->GetSize(outSize);
 }
 
 /* 0x812031FC */
@@ -714,7 +689,7 @@ __attribute__((noinline)) int musicCoreCacheIoSetReadAhead(void *handle, int mod
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineSetReadAhead(handle, mode);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->SetReadAhead(mode, 0);
 }
 
 /* 0x81203210 */
@@ -723,8 +698,9 @@ __attribute__((noinline)) int musicCoreCacheIoReadSync(void *handle, uint8_t slo
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineReadSync(handle, slot, offset, size,
-					      outPtr, outEof, timeout);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->ReadSync(
+		slot, offset, static_cast<uint32_t>(size), outPtr, outEof,
+		reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(timeout)));
 }
 
 /* 0x8120323C */
@@ -734,8 +710,10 @@ __attribute__((noinline)) int musicCoreCacheIoReadAsync(void *handle, uint8_t sl
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEngineReadAsync(handle, slot, offset, size, flag,
-					       outPtr, outRead, outEof, timeout);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->ReadAsync(
+		slot, offset, static_cast<uint32_t>(size), flag, outPtr,
+		reinterpret_cast<CacheIoPinToken **>(outRead), outEof,
+		reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(timeout)));
 }
 
 /* 0x8120327C */
@@ -743,5 +721,6 @@ __attribute__((noinline)) int musicCoreCacheIoPrefetch(void *handle, uint8_t slo
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
-	return musicCoreCacheIoEnginePrefetch(handle, slot, offsetPtr);
+	return static_cast<MusicCoreCacheIoEngine *>(handle)->ReleasePin(
+		slot, reinterpret_cast<CacheIoPinToken **>(offsetPtr));
 }

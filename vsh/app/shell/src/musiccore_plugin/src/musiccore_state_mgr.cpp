@@ -13,6 +13,7 @@ extern "C" {
 int sceKernelSignalSema(SceUID semaid, int signal);
 int sceKernelDeleteSema(SceUID semaid);
 int sceKernelDeleteThread(SceUID thid);
+int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 }
 
 static inline MusicCoreStateCmdTag makeCmdTag(uint32_t handleId, uint16_t cmdCode,
@@ -643,7 +644,7 @@ int MusicCoreStateMgr::ThreadEntry(SceSize args, void *argp)
 	int ret = 0;
 	if (self != NULL)
 		ret = self->WorkerLoop();
-	sceKernelExitThread(1);
+	SceThreadmgrCoredumpTime_sceKernelExitThread(1);
 	return ret;
 }
 

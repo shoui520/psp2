@@ -55,5 +55,12 @@ int musicCoreFormatRejNode(MusicCorePlayerBase *player,
 			   char *dst, int *outKind,
 			   const MusicCoreRejNodeData *node,
 			   const MusicCorePlayerStateData *state);
+int musicCoreGetActiveLogPath(char *outBuf, uint32_t outSize, uint8_t *outValid);
+void musicCoreNotifyStatusNow(MusicCorePlayerBase *player);
+int musicCorePlayerSetAudioPaused(MusicCorePlayerBase *player, uint8_t paused, uint8_t *ioFlags);
+int musicCorePlayerCheckSuspended(MusicCorePlayerBase *player);
+int musicCorePlayerStartSession(MusicCorePlayerBase *player, MusicCoreAudioOutput *audioOut,
+				uint8_t *ioFlags);
+int musicCorePlayerStopSession(MusicCorePlayerBase *player, uint8_t *ioFlags);
 
 #endif /* MUSICCORE_PLAYER_BASE_H */

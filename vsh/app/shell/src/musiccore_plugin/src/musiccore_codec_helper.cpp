@@ -363,13 +363,13 @@ int musicCoreOpenParser(const char *path, int codecHint, uint8_t parseHeader,
 			case 1: {
 				void *factory = musicCoreCodecMp4GetFactory();
 				if (factory != NULL)
-					parser = musicCoreCreateMp4Parser(factory, path, mapSourceToIoMode(sourceType));
+					parser = musicCoreCreateMp3Parser(factory, path, mapSourceToIoMode(sourceType));
 				break;
 			}
 			case 4: {
 				void *factory = musicCoreCodecMp3GetFactory();
 				if (factory != NULL)
-					parser = musicCoreCreateMp3Parser(factory, path, mapSourceToIoMode(sourceType));
+					parser = musicCoreCreateMp4Parser(factory, path, mapSourceToIoMode(sourceType));
 				break;
 			}
 			case 6: {

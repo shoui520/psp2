@@ -27,6 +27,7 @@ public:
 	int DestroyEngine(MusicCoreEngine *engine);
 	int AllocRejList(MusicCoreRejList **outList);
 	int FreeRejList(MusicCoreRejList *list);
+	int GetSlotPool(int8_t type, MusicCoreSlotPool **outPool);
 
 	MusicCorePool *m_enginePool;		/* +0x04 */
 	MusicCoreSlotPool *m_type1Pool;		/* +0x08 */

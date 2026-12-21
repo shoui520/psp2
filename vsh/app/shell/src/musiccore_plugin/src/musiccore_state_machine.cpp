@@ -12,48 +12,7 @@
 
 static int g_musicCoreStateCtx = 0;
 
-struct MusicCoreBlacklistEntry {
-	int64_t id0;
-	int64_t id1;
-	int64_t id2;
-};
-
-static MusicCoreBlacklistEntry g_musicCoreBlacklist[20];
-static paf::thread::Mutex g_musicCoreBlacklistMutex("SceShellMusicCoreRejListLock", 0);
-
-/* 0x811F261E */
-int musicCoreIsTrackBlacklisted(int64_t id, uint32_t idType)
-{
-	if (id == -1)
-		return 0;
-
-	int found = 0;
-	g_musicCoreBlacklistMutex.Lock();
-	if (idType == 0) {
-		for (uint32_t i = 0; i < 20u; i++) {
-			if (g_musicCoreBlacklist[i].id0 == id) {
-				found = 1;
-				break;
-			}
-		}
-	} else if (idType == 1) {
-		for (uint32_t i = 0; i < 20u; i++) {
-			if (g_musicCoreBlacklist[i].id1 == id) {
-				found = 1;
-				break;
-			}
-		}
-	} else if (idType == 2) {
-		for (uint32_t i = 0; i < 20u; i++) {
-			if (g_musicCoreBlacklist[i].id2 == id) {
-				found = 1;
-				break;
-			}
-		}
-	}
-	g_musicCoreBlacklistMutex.Unlock();
-	return found;
-}
+extern int musicCoreIsTrackBlacklisted(int64_t id, uint32_t idType);
 
 /* 0x811E4670 */
 MusicCoreSessionStateMachine::MusicCoreSessionStateMachine(MusicCoreStateCallbackBase *mgr)
@@ -650,7 +609,7 @@ static int selectUnblacklistedTrack(MusicCorePlaylistBase *playlist, int64_t cur
 	int64_t checkId = foundId;
 	if (forceNext == 1) {
 		checkId = -1;
-		int validRet = playlist->CheckTrackValid(&checkId);
+		int validRet = playlist->CheckTrackValid(curTrackId, foundId, &checkId);
 		if (validRet != 0) {
 			if (validRet != (int)0x8FFF0008u) {
 				tmpMeta.Release(0);

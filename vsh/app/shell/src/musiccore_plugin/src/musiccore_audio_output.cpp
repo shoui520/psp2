@@ -12,9 +12,10 @@
 
 extern "C" {
 int sceAudioOutSetEffectType(int type);
-int appmgrAcquireBgmPortWithPrioritySyscall(int priority);
-int appmgrReleaseBgmPortSyscall(void);
+int sceAppMgrAcquireBgmPortWithPriority(int priority);
+int sceAppMgrReleaseBgmPort(void);
 int sceAppMgrGetCurrentBgmState2(void *state);
+int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
 int sceShellAcquireSoundOutExclusive(int mode, int reserved, int flags,
 				     int extraParam, int auxParam);
 int sceShellReleaseSoundOutExclusive(void);
@@ -1149,7 +1150,7 @@ int MusicCoreAudioOutput::UpdateBgmAdopt()
 		if (reqPrio == -1) {
 			int relErr = (curPrio == 0x7FFFFFFF)
 					     ? sceShellReleaseSoundOutExclusive()
-					     : appmgrReleaseBgmPortSyscall();
+					     : sceAppMgrReleaseBgmPort();
 			if (relErr != 0)
 				return MUSICCORE_ERR_INTERNAL;
 		} else {
@@ -1165,7 +1166,7 @@ int MusicCoreAudioOutput::UpdateBgmAdopt()
 					m_exclParam.extraParam,
 					m_exclParam.auxParam);
 			} else {
-				acqErr = appmgrAcquireBgmPortWithPrioritySyscall(reqPrio);
+				acqErr = sceAppMgrAcquireBgmPortWithPriority(reqPrio);
 			}
 			if (acqErr != 0)
 				return MUSICCORE_ERR_INTERNAL;
@@ -1490,6 +1491,6 @@ int MusicCoreAudioOutput::ThreadEntry(SceSize args, void *argp)
 		MusicCoreAudioOutput *self = *(MusicCoreAudioOutput **)argp;
 		self->ThreadMain();
 	}
-	sceKernelExitThread(0);
+	SceThreadmgrCoredumpTime_sceKernelExitThread(0);
 	return 0;
 }

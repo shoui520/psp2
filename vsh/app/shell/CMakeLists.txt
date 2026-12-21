@@ -162,11 +162,18 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_slot_pool.cpp
 	src/musiccore_plugin/src/musiccore_audio_output.cpp
 	src/musiccore_plugin/src/musiccore_track_meta.cpp
+	src/musiccore_plugin/src/musiccore_playlists.cpp
+	src/musiccore_plugin/src/musiccore_engine_pool.cpp
 	src/musiccore_plugin/src/musiccore_codec_helper.cpp
 	src/musiccore_plugin/src/musiccore_codecs.cpp
 	src/musiccore_plugin/src/musiccore_file_stream.cpp
+	src/musiccore_plugin/src/musiccore_cache_io_engine.cpp
 	src/musiccore_plugin/src/musiccore_wav_parser.cpp
 	src/musiccore_plugin/src/musiccore_at9_parser.cpp
+	src/musiccore_plugin/src/musiccore_mp3_parser.cpp
+	src/musiccore_plugin/src/musiccore_mp3_sub.cpp
+	src/musiccore_plugin/src/musiccore_mp4_parser.cpp
+	src/musiccore_plugin/src/musiccore_mp4_sub.cpp
 	src/musiccore_plugin/src/musiccore_pipeline.cpp
 	src/musiccore_plugin/src/musiccore_aif.cpp
 	src/musiccore_plugin/src/musiccore_decoder_mgr.cpp
@@ -174,7 +181,9 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_at9_decoder.cpp
 	src/musiccore_plugin/src/musiccore_at9_factory.cpp
 	src/musiccore_plugin/src/musiccore_mp3_decoder.cpp
+	src/musiccore_plugin/src/musiccore_mp3_factory.cpp
 	src/musiccore_plugin/src/musiccore_mp4_decoder.cpp
+	src/musiccore_plugin/src/musiccore_mp4_factory.cpp
 	src/musiccore_plugin/src/musiccore_state_mgr.cpp
 	src/musiccore_plugin/src/musiccore_state_machine.cpp
 	src/musiccore_plugin/src/musiccore_states.cpp

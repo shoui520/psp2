@@ -11,6 +11,7 @@
 #include "musiccore_msgqueue.h"
 #include "musiccore_audio_output.h"
 #include "musiccore_state_mgr.h"
+#include "musiccore_db_mgr.h"
 
 struct MusicCoreSlotPriorityInfo {
 	int8_t slotType;		/* +0x00 */
@@ -260,8 +261,37 @@ struct MusicCoreCmdTag {
 	uint16_t cmdCode;
 } __attribute__((aligned(8)));
 
+struct MusicCoreRawStatusPayload {
+	uint8_t raw[0x90];
+} __attribute__((aligned(8)));
+
+struct MusicCoreMetaCbPayload {
+	uint8_t raw[0x828];
+} __attribute__((aligned(8)));
+
+struct MusicCorePosCbPayload {
+	uint8_t slotId;
+	int8_t channel;
+	uint8_t pad[2];
+	int position;
+	int64_t trackId;
+};
+
+struct MusicCoreSlotSnapshot {
+	uint8_t raw[0x90];
+};
+
 class MusicCoreEngine {
 public:
+	MusicCoreEngine(MusicCoreEnginePool *pool, int *outErr, uint32_t bufSize);
+	virtual ~MusicCoreEngine();
+	virtual uint32_t GetTotalSize() const;
+
+	int Start();
+	int Stop();
+	int RunLoop();
+	static int ThreadEntry(SceSize args, void *argp);
+
 	MusicCorePlayerBase *GetPlayerSlot(uint8_t slotId, uint8_t requireActive);
 	int GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc);
 	int GetSlotPriorityInfo(uint8_t slotId, uint8_t *outPreemptedBy, int *outBgmPriority);
@@ -273,16 +303,56 @@ public:
 			SceUInt *timeout, MusicCoreCmdReply *outReply);
 	int SetAudioMute(uint8_t muted, uint32_t *outDelayMs);
 
-	uint8_t m_header[0x08];			/* +0x00..+0x07 */
+	void ResetSnapshot(MusicCoreSlotSnapshot *snap);
+	int DispatchCmd(uint32_t handleId, uint8_t slotId, uint8_t flags, uint16_t cmdCode,
+			const void *reqBuf, uint32_t reqSize,
+			MusicCoreCmdReply *outReply, uint8_t *ioEventFlags);
+	int HandleSystemCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
+			    const void *reqBuf, MusicCoreCmdReply *outReply, uint8_t *ioFlags);
+	int HandleSlotCmd(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
+			  const void *reqBuf, uint8_t *ioFlags);
+	int UpdateActiveSlot(uint8_t *ioFlags);
+	int NotifyAllSlots();
+	int MapError(int errCode);
+	int EnqueueInternalEvent(uint32_t handleId, uint8_t slotId, uint16_t cmdCode,
+				 const void *payload, uint32_t size);
+	void UpdateSnapshotSlot(int slotType, const MusicCoreSlotQueryHeader *hdr);
+
+	static void OnStateMgrResponse(const void *resp, void *userArg);
+	static int OnStateMgrEvent(const void *ev, void *userArg, int mode);
+	static void OnDbMgrResponse(const void *resp, void *userArg);
+	static void OnDbMgrEvent(const void *ev, void *userArg);
+	static void OnPlayerState(const void *pkt, void *userArg, int mode);
+	static void OnPlayerVolume(const void *pkt, void *userArg);
+	static void OnPlayerError(int kind, const void *metaBuf,
+				  const MusicCoreSlotQueryHeader *hdr,
+				  int errCode, void *userArg);
+	static void OnPlayerPause(uint8_t paused, void *userArg);
+	static void OnExclusiveChange(int isExclusive, void *userArg);
+
+	MusicCoreEnginePool *m_pool;		/* +0x04 */
 	SceUID m_threadId;			/* +0x08 */
-	uint8_t m_headerPad[0x0C];		/* +0x0C..+0x17 */
+	SceUID m_waitSema;			/* +0x0C */
+	int m_initErr;				/* +0x10 */
+	int m_alignPad;				/* +0x14 */
 	paf::thread::Mutex m_mutex;		/* +0x18..+0x37 */
-	uint8_t m_ctrlPadA[0x34];		/* +0x38..+0x6B */
+	paf::thread::Mutex m_ackMutex;		/* +0x38..+0x57 */
+	paf::thread::Cond m_ackCond;		/* +0x58..+0x6B */
 	MusicCoreAckNotifier m_ackNotifier;	/* +0x6C..+0x7B */
 	MusicCoreMsgQueue *m_cmdQueue;		/* +0x7C */
-	uint8_t m_ctrlState[0x1448];		/* +0x80..+0x14C7 */
+	MusicCoreMsgQueue *m_storedQueue;	/* +0x80 */
+	uint32_t m_posIntervalUs;		/* +0x84 */
+	void *m_statusCb;			/* +0x88 */
+	void *m_volumeCb;			/* +0x8C */
+	void *m_metaCb;				/* +0x90 */
+	void *m_posCb;				/* +0x94 */
+	void *m_imposeCb;			/* +0x98 */
+	void *m_pauseCb;			/* +0x9C */
+	MusicCoreStateMgr m_stateMgr;		/* +0xA0..+0x132F */
+	MusicCoreDbMgr m_dbMgr;			/* +0x1330..+0x14C7 */
 	MusicCorePlayerBase *m_curSlot;		/* +0x14C8 */
-	uint8_t m_curSlotAlign[0x04];		/* +0x14CC..+0x14CF */
+	uint8_t m_curSlotActive;		/* +0x14CC */
+	uint8_t m_curSlotAlign[0x03];		/* +0x14CD..+0x14CF */
 	MusicCoreSlotPool *m_type1Pool;		/* +0x14D0 */
 	uint8_t m_appSlotId;			/* +0x14D4 */
 	uint8_t m_appSlotAlign[0x03];		/* +0x14D5..+0x14D7 */
@@ -293,11 +363,35 @@ public:
 	uint8_t m_exSlotId;			/* +0x14E4 */
 	uint8_t m_exSlotAlign[0x03];		/* +0x14E5..+0x14E7 */
 	MusicCoreAudioOutput m_audioOutput;	/* +0x14E8..+0x15C7 */
-	uint8_t m_runtimeState[0x684];		/* +0x15C8..+0x1C4B */
+	int m_audioState;			/* +0x15C8 */
+	uint8_t m_snapAlign[4];			/* +0x15CC..+0x15CF */
+	MusicCoreSlotSnapshot m_snapshots[11];	/* +0x15D0..+0x1BFF */
+	uint8_t m_snapTail[0x0C];		/* +0x1C00..+0x1C0B */
+	MusicCoreSlotPriorityInfo m_prioCache[3]; /* +0x1C0C..+0x1C47 */
+	uint8_t m_flagsA;			/* +0x1C48 */
+	uint8_t m_flagsB;			/* +0x1C49 */
+	uint8_t m_flagsC;			/* +0x1C4A */
+	uint8_t m_flagsD;			/* +0x1C4B */
 	int m_exclusiveActive;			/* +0x1C4C */
+	uint8_t m_muteFlag;			/* +0x1C50 */
+	uint8_t m_muteAlign[3];			/* +0x1C51..+0x1C53 */
+	int m_muteVal;				/* +0x1C54 */
+	uint8_t m_activeType;			/* +0x1C58 */
+	uint8_t m_activeFlag;			/* +0x1C59 */
+	uint8_t m_activePad[10];		/* +0x1C5A..+0x1C63 */
+	int m_pendingOp;			/* +0x1C64 */
+	uint8_t m_pendingSlot;			/* +0x1C68 */
+	uint8_t m_pendingPad[3];		/* +0x1C69..+0x1C6B */
+	int m_extraA;				/* +0x1C6C */
+	int m_extraB;				/* +0x1C70 */
+	uint8_t m_stopRequested;		/* +0x1C74 */
+	uint8_t m_tailPad[3];			/* +0x1C75..+0x1C77 */
 };
 
 extern MusicCoreEngine *g_musicEngine;
+
+int musicCoreEngineInit();
+int musicCoreEngineTerm();
 
 int musicCoreEngineQuerySlotInfo(uint8_t slotId, MusicCorePublicSlotInfo *outInfo,
 				 int *outVolume, uint8_t *outHasVolume);
