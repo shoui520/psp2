@@ -897,10 +897,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 #if FW_TYPE_TOOL
 	} else if (param.name == "empr_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* emprSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* emprSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* emprSettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* emprSettingsPluginExit */
+		param.init_func = emprSettingsPluginInit;
+		param.start_func = emprSettingsPluginStart;
+		param.stop_func = emprSettingsPluginStop;
+		param.exit_func = emprSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/empr_settings_plugin.rco";
 #endif
 	} else {
