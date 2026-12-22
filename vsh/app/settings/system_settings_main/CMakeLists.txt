@@ -125,6 +125,8 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_settings_plugin.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_setting_model.cpp
+	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
+	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
 	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp

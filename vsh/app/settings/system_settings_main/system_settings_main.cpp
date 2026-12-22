@@ -43,6 +43,8 @@
 #include <ui_manager.h>
 #include "system_settings_main.h"
 #include "../datetime_settings_plugin/datetime_settings_plugin.h"
+#include "../security_settings_plugin/security_settings_plugin.h"
+#include "../system_settings_plugin/system_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -734,10 +736,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 
 	if (param.name == "system_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* systemSettingsPluginInit */
+		param.init_func = systemSettingsPluginInit;
 #if FW_TYPE_CEX
-		param.start_func = emptyPluginFn; /* systemSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* systemSettingsPluginStop */
+		param.start_func = systemSettingsPluginStart;
+		param.stop_func = systemSettingsPluginStop;
 #else
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
@@ -809,10 +811,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/location_settings_plugin.rco";
 	} else if (param.name == "security_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* securitySettingsPluginInit */
-		param.start_func = emptyPluginFn; /* securitySettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* securitySettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* securitySettingsPluginExit */
+		param.init_func = securitySettingsPluginInit;
+		param.start_func = securitySettingsPluginStart;
+		param.stop_func = securitySettingsPluginStop;
+		param.exit_func = securitySettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/security_settings_plugin.rco";
 	} else if (param.name == "datetime_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
