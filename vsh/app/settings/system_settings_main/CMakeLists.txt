@@ -126,6 +126,8 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_settings_plugin.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_setting_model.cpp
 	${SETTINGS_ROOT}/network_settings_plugin/network_settings_plugin.cpp
+	${SETTINGS_ROOT}/peripherals_settings_plugin/peripherals_settings_plugin.cpp
+	${SETTINGS_ROOT}/powersave_settings_plugin/powersave_settings_plugin.cpp
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
