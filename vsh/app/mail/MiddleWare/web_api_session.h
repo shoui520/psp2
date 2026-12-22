@@ -36,7 +36,7 @@ public:
 	/* gets the new messages of the groups that have changed */
 	int GetGroups(MessageGroupMap *oldGroups, MessageGroupMap *newGroups, GroupIdMap *localIds,
 		      int *newCount, const paf::string &onlineId);
-	int AddMembers(const GroupMembersParam *param, const paf::string &groupId, int reserved,
+	int AddMembers(const GroupMembersParam *param, const paf::string &groupId, const paf::string &onlineId,
 		       paf::string *newGroupId);
 	int LeaveGroup(const void *param, const paf::string &groupId, const paf::string &onlineId);
 	int SetGroupName(const GroupNameParam *param, const paf::string &groupId,
@@ -50,7 +50,7 @@ public:
 			    const paf::string &onlineId);
 	int SendMessage(const SendParam *param, paf::string *groupId, paf::string *sentMessageId,
 			const paf::string &onlineId);
-	int GetAttachment(SceUInt64 groupId, SceUInt64 serialId, SceUInt64 uid,
+	int GetAttachment(SceUInt64 groupId, SceUInt64 uid, SceUInt64 serialId,
 			  const paf::string &onlineId, const paf::string &serverGroupId,
 			  const char *name, MessagesDb *db);
 	int CheckUpdates(SceUInt64 groupDate, SceUInt64 gameDataDate, SceUInt64 systemDate,

@@ -4,4 +4,4 @@ SceMsgMiddleWare:
     major: 1
     minor: 11
   main:
-    start: module_start
+    start: _start

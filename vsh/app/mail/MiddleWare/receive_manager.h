@@ -11,6 +11,8 @@
 #include "event_manager.h"
 #include "mw_sync.h"
 #include "mw_types.h"
+#include "send_param.h"
+#include "sync_status.h"
 #include "web_api_session.h"
 
 namespace msgmw {
@@ -33,6 +35,9 @@ public:
 	int m_id;						/* +0x20 */
 };
 
+typedef paf::list<IntrusivePtr<CommandRequest> > RequestList;
+typedef paf::list<IntrusivePtr<ReceiveTask> > TaskList;
+
 class ReceiveManager : public EventListener, public paf::thread::Thread, public HeapObj {
 public:
 	explicit ReceiveManager(UserSession *session);
@@ -45,6 +50,25 @@ public:
 
 	virtual int OnEvent(IntrusivePtr<Event> event);
 	virtual void EntryFunction();
+
+	/* puts the first message in the database when the middleware is new to the user */
+	void StoreWelcomeMessage();
+	int StoreThumbnailFile(const ThumbnailParam *param);
+	/* tell the server of the flags, and bring what it has that the database lacks */
+	int SyncSystemMessages(const paf::string &onlineId, SceUInt64 flags, SyncStatus *status);
+	int SyncGameData(const paf::string &onlineId, SceUInt64 flags, SyncStatus *status);
+	int SyncInvitations(const paf::string &onlineId, SceUInt64 flags, SyncStatus *status);
+	int SyncGroups(const paf::string &onlineId, SceUInt64 flags, SyncStatus *status);
+	/* takes out of the targets what has nothing new */
+	int CheckUpdates(const paf::string &onlineId, SceUInt32 *targets);
+	int DeleteMessages(const MessageListParam *param, const paf::string &onlineId);
+	int SetMessagesFlags(const MessageListParam *param);
+	int SetMessageFlags(const MessageFlagsParam *param, const paf::string &onlineId);
+	int GetAttachments(const AttachmentParam *param, const paf::string &onlineId);
+	int LeaveGroup(const GroupParam *param, const paf::string &onlineId);
+	int AddMembers(const GroupMembersParam *param, const paf::string &onlineId,
+		       SceUInt64 *localId);
+	static int StoreLocalMessages(int arg, void *data);
 
 	UserSession *m_session;					/* +0x18 */
 	WebApiSession m_webApi;					/* +0x20 */

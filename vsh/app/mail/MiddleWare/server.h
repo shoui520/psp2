@@ -19,6 +19,12 @@ class TempFolder;
 class UserSession;
 class UserSessionPowerManager;
 
+/* an attachment's m_status */
+enum {
+	ATTACHMENT_STATUS_RECEIVING	= 1,
+	ATTACHMENT_STATUS_RECEIVED	= 16
+};
+
 /* a file that a message has, as the AttachmentStatus table keeps it */
 class AttachmentInfo : public RefObj, public HeapObj {
 public:

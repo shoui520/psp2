@@ -16,8 +16,13 @@ class UserSession;
 class Event : public RefObj, public HeapObj {
 public:
 	enum Type {
+		TYPE_SYNC_NEEDED	= 1,
+		TYPE_NETWORK_RESET	= 2,
 		TYPE_UNREAD_COUNT	= 3,	/* id: the number */
-		TYPE_SESSION_CLOSED	= 5	/* id: the client's session */
+		TYPE_SYNCHRONIZED	= 4,	/* data: a SyncStatusData */
+		TYPE_SESSION_CLOSED	= 5,	/* id: the client's session */
+		TYPE_RECEIVED		= 7,	/* data: the ReceiveTask */
+		TYPE_SENT		= 8	/* data: the SendTask */
 	};
 
 	Event(int type, SceUInt64 id, SceUInt64 arg, IntrusivePtr<RefObj> data) :
@@ -32,6 +37,13 @@ public:
 	SceUInt64 m_arg;		/* +0x18 */
 	IntrusivePtr<RefObj> m_data;	/* +0x20 */
 };
+
+/* an event's data as what the event's type says it is */
+template<class T>
+inline IntrusivePtr<T> GetEventData(IntrusivePtr<RefObj> data)
+{
+	return IntrusivePtr<T>(static_cast<T *>(data.Get()));
+}
 
 class EventListener : public RefObj {
 public:

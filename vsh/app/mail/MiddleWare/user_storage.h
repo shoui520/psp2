@@ -23,8 +23,8 @@ public:
 	paf::string GetCorruptMarkPath() const;
 	paf::string GetConfigPath() const;
 	paf::string GetConfigTempPath() const;
-	paf::string GetResendDataPath() const;
 	paf::string GetResendListPath() const;
+	paf::string GetResendDataPath() const;
 
 private:
 	UserSession *m_session;			/* +0x04 */

@@ -25,7 +25,7 @@ enum {
 /* puts users into a group, or into a new one */
 class AddMembersRequest : public WebApiRequest, public JsonSaxParser {
 public:
-	AddMembersRequest(const GroupMembersParam *param, const paf::string &groupId, int reserved,
+	AddMembersRequest(const GroupMembersParam *param, const paf::string &groupId, const paf::string &onlineId,
 			  paf::string *newGroupId);
 	virtual ~AddMembersRequest();
 
@@ -445,7 +445,7 @@ private:
 /* gets a message's attachment into the database's files */
 class GetAttachmentRequest : public WebApiRequest, public JsonSaxParser {
 public:
-	GetAttachmentRequest(SceUInt64 groupId, SceUInt64 serialId, SceUInt64 uid,
+	GetAttachmentRequest(SceUInt64 groupId, SceUInt64 uid, SceUInt64 serialId,
 			     const paf::string &onlineId, const paf::string &serverGroupId,
 			     const char *name, MessagesDb *db);
 	virtual ~GetAttachmentRequest();
@@ -466,7 +466,7 @@ private:
 	int ReceiveFile(IntrusivePtr<FileStream> &stream);
 
 	SceUInt64 m_groupId;			/* +0xB0 */
-	SceUInt64 m_uid;			/* +0xB8 */
+	SceUInt64 m_serialId;			/* +0xB8 */
 	paf::string m_name;			/* +0xC0 */
 	MessagesDb *m_db;			/* +0xCC */
 	int m_apiGroup;				/* +0xD0 */

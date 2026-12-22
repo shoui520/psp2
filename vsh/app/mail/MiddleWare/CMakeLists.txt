@@ -10,7 +10,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/app/common/src/mail_api_for_local/exports.yml
 	vsh/app/shell/src/livearea_util/client/exports.yml
 )
-psp2_module(${PSP2_TARGET} KIND user COMPILER snc PARTIAL SOURCES
+psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	main.cpp
 	process_undertaker.cpp
 	user_session_power_manager.cpp
@@ -25,12 +25,16 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc PARTIAL SOURCES
 	directory_util.cpp
 	config.cpp
 	messages_db.cpp
+	messages_db_store_groups.cpp
+	messages_db_store.cpp
 	event_manager.cpp
 	live_area.cpp
 	user_storage.cpp
 	power_tick.cpp
 	process_manager.cpp
+	receive_manager.cpp
 	message_text.cpp
+	send_manager.cpp
 	temp_folder.cpp
 	server.cpp
 	web_api_request.cpp
@@ -59,6 +63,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc PARTIAL SOURCES
 	web_api_get_system_messages.cpp
 	web_api_set_system_message_flags.cpp
 	web_api_session.cpp
+	${PSP2_SRC}/vsh/app/common/src/locale_format/locale_format.cpp
+	${PSP2_SRC}/vsh/app/common/src/lsdb_new_event/lsdb_new_event.cpp
 	json_value.cpp
 	json_sax_parser.cpp
 	mw_buffer.cpp
@@ -72,11 +78,17 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc PARTIAL SOURCES
 	mw_file_stream.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${CMAKE_CURRENT_SOURCE_DIR}"
 	"${PSP2_SRC}/vsh/paf"
 	"${PSP2_SRC}/vsh/paf/include"
+	"${PSP2_SRC}/vsh/paf/src"
+	"${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub"
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/vsh/lowlayer/src"
 	"${PSP2_SRC}/vsh/lowlayer/src/shell_svc"
@@ -86,11 +98,19 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED PAF_TREE_INLINE_FIND)
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
+	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 	-Wl,--defsym=sceProcessParam=__sce_process_param
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
 )
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
+	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x20000;PAF_PRX_LOADER_STUB_SYSMODULE"
+)
+# the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
@@ -111,7 +131,7 @@ set_source_files_properties(
 	mw_file_stream.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=15)
 set_source_files_properties(json_value.cpp PROPERTIES COMPILE_OPTIONS
-	"-Xautoinlinesize=15;-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw12IntrusivePtrINS8_9JsonValueEEENS_4lessIS7_EEEEE4findERKS7_")
+	"-Xautoinlinesize=15;-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw12IntrusivePtrINS8_9JsonValueEEENS_4lessIS7_EEEEE4findERKS7_+_ZN3paf6vectorIN5msgmw12IntrusivePtrINS1_9JsonValueEEENS_9allocatorIS4_EEE9push_backERKS4_")
 # Sony kept the destructors of the synchronization objects out of line in the deleting ones
 set_source_files_properties(event_manager.cpp PROPERTIES COMPILE_OPTIONS
 	"-Xnoinline=_ZN3paf4listIN5msgmw12IntrusivePtrINS1_13EventListenerEEENS_9allocatorIS4_EEE5clearEv+_ZN3paf4listIN5msgmw12IntrusivePtrINS1_5EventEEENS_9allocatorIS4_EEE9pop_frontEv")
@@ -119,7 +139,16 @@ set_source_files_properties(user_session_power_manager.cpp PROPERTIES COMPILE_OP
 	"-Xnoinline=_ZN3paf4listIN5msgmw23UserSessionPowerManager4ItemENS_9allocatorIS3_EEE5clearEv")
 set_source_files_properties(messages_db.cpp PROPERTIES COMPILE_OPTIONS
 	"-Xinlinemaxsize=1900;-Xnoinline=_ZN5msgmw10MessagesDb5CloseEv+_ZN3paf4listIyNS_9allocatorIyEEEC1ERKS2_+_ZN3paf4listIyNS_9allocatorIyEEEaSERKS3_+_ZN3paf3mapIyNS_4listIyNS_9allocatorIyEEEENS_4lessIyEENS2_IS4_EEEC1ERKS7_+_ZN3paf3mapIyN5msgmw7MessageENS_4lessIyEENS_9allocatorIS2_EEEC1ERKS6_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEC1ERKS9_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEixERKS6_+_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw10InvitationENS_4lessIS7_EEEEE4findERKS7_+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw8GameDataENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw13SystemMessageENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw7MessageENS_4lessIyEEEEE4findERKy")
+# Sony's compiler left these destructors out of line in the long transactions only
+set_source_files_properties(messages_db_store.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xinlinemaxsize=1845;-Xnoinline=_ZN5msgmw10MessagesDb5CloseEv+_ZN3paf4listIyNS_9allocatorIyEEEC1ERKS2_+_ZN3paf4listIyNS_9allocatorIyEEEaSERKS3_+_ZN3paf3mapIyNS_4listIyNS_9allocatorIyEEEENS_4lessIyEENS2_IS4_EEEC1ERKS7_+_ZN3paf3mapIyN5msgmw7MessageENS_4lessIyEENS_9allocatorIS2_EEEC1ERKS6_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEC1ERKS9_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEixERKS6_+_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw10InvitationENS_4lessIS7_EEEEE4findERKS7_+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw8GameDataENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw13SystemMessageENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw7MessageENS_4lessIyEEEEE4findERKy+_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED1Ev+_ZN3paf3mapIyN5msgmw7MessageENS_4lessIyEENS_9allocatorIS2_EEED1Ev+_ZN3paf3mapIyNS_4listIyNS_9allocatorIyEEEENS_4lessIyEENS2_IS4_EEED1Ev")
+set_source_files_properties(messages_db_store_groups.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xinlinemaxsize=1800;-Xnoinline=_ZN5msgmw10MessagesDb5CloseEv+_ZN3paf4listIyNS_9allocatorIyEEEC1ERKS2_+_ZN3paf4listIyNS_9allocatorIyEEEaSERKS3_+_ZN3paf3mapIyNS_4listIyNS_9allocatorIyEEEENS_4lessIyEENS2_IS4_EEEC1ERKS7_+_ZN3paf3mapIyN5msgmw7MessageENS_4lessIyEENS_9allocatorIS2_EEEC1ERKS6_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEC1ERKS9_+_ZN3paf3mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES6_NS_4lessIS6_EENS4_IS6_EEEixERKS6_+_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw10InvitationENS_4lessIS7_EEEEE4findERKS7_+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw8GameDataENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw13SystemMessageENS_4lessIyEEEEE4findERKy+_ZN3paf5_TreeINS_12_Tmap_traitsIyN5msgmw7MessageENS_4lessIyEEEEE4findERKy+_ZN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED1Ev+_ZN3paf3mapIyN5msgmw7MessageENS_4lessIyEENS_9allocatorIS2_EEED1Ev+_ZN3paf3mapIyNS_4listIyNS_9allocatorIyEEEENS_4lessIyEENS2_IS4_EEED1Ev+_ZN3pafplIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_12basic_stringIT_T0_T1_EEPKS6_RKS9_")
 set_source_files_properties(user_session.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=32)
+set_source_files_properties(send_manager.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf4listIN5msgmw12IntrusivePtrINS1_8SendTaskEEENS_9allocatorIS4_EEE5clearEv+_ZN5msgmw10EscapeJsonEPKwjPw")
+set_source_files_properties(receive_manager.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf4listIN5msgmw12IntrusivePtrINS1_11ReceiveTaskEEENS_9allocatorIS4_EEE5clearEv")
 # Sony inlined the erase by key into its callers
 set_source_files_properties(command_server.cpp PROPERTIES COMPILE_OPTIONS
 	"-Xinline=_ZN3paf5_TreeINS_12_Tmap_traitsIPN4IPMI7SessionEN5msgmw12IntrusivePtrINS5_14CommandSessionEEENS_4lessIS4_EEEEE5eraseERKS4_+_ZN3paf5_TreeINS_12_Tmap_traitsIhN5msgmw13CommandServer6ResultENS_4lessIhEEEEE5eraseERKh")

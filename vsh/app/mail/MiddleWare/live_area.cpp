@@ -35,12 +35,12 @@ void LiveArea::Term()
 {
 }
 
-int LiveArea::BeginUpdate()
+int LiveArea::NotifySendFailed(const char *sentMessageId)
 {
 	return 0;
 }
 
-int LiveArea::EndUpdate()
+int LiveArea::NotifySent(const char *sentMessageId)
 {
 	return 0;
 }

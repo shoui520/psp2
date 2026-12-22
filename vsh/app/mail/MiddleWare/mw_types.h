@@ -13,6 +13,7 @@
 namespace msgmw {
 
 enum {
+	MSG_ERROR_PENDING		= (int)0x80686201,	/* the server is told later */
 	MSG_ERROR_INVALID_ARGUMENT	= (int)0x80686202,
 	MSG_ERROR_INIT_FAILED		= (int)0x8068620A,
 	MSG_ERROR_INVALID_TEXT		= (int)0x8068620C,
@@ -71,6 +72,12 @@ public:
 	static void *operator new(size_t size)
 	{
 		return sce_paf_malloc(size);
+	}
+
+	/* where a container keeps it */
+	static void *operator new(size_t size, void *ptr)
+	{
+		return ptr;
 	}
 
 	static void operator delete(void *ptr)

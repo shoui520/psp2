@@ -27,13 +27,20 @@ struct SendParam {
 		TARGET_NP_IDS		= 3	/* users by their NP IDs */
 	};
 
+	enum {
+		FLAG_RESPOND_NOW	= 1	/* without the result */
+	};
+
 	int id;				/* +0x000: the client's number of the request */
 	int target;			/* +0x004 */
 	SceUInt64 groupId;		/* +0x008: or the number of users */
 	SceUInt32 kind;			/* +0x010 */
 	SceUInt64 fakeUid;		/* +0x018 */
 	char boundary[49];		/* +0x020: of the parts of the request */
-	char users[99][17];		/* +0x051 */
+	union {
+		char users[99][17];	/* +0x051 */
+		char npIds[46][36];	/* +0x051 */
+	};
 	char path[256];			/* +0x6E4: the request's text */
 	wchar_t groupName[129];		/* +0x7E4 */
 	wchar_t body[513];		/* +0x8E6 */
@@ -75,7 +82,27 @@ struct MessageListParam {
 struct GroupNameParam {
 	int id;				/* +0x00 */
 	SceUInt64 groupId;		/* +0x08 */
-	wchar_t name[1];		/* +0x10 */
+	wchar_t name[129];		/* +0x10 */
+};
+
+struct GroupParam {
+	int id;				/* +0x00 */
+	SceUInt64 groupId;		/* +0x08 */
+};
+
+/* the message whose attachments to get */
+struct AttachmentParam {
+	int id;				/* +0x00 */
+	SceUInt64 groupId;		/* +0x08 */
+	SceUInt64 uid;			/* +0x10 */
+};
+
+/* an attachment's thumbnail that the client made */
+struct ThumbnailParam {
+	int id;				/* +0x000 */
+	SceUInt64 groupId;		/* +0x008 */
+	SceUInt64 serialId;		/* +0x010 */
+	char path[256];			/* +0x018 */
 };
 
 /* the users to put into a group */

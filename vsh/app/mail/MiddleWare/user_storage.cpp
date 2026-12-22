@@ -59,12 +59,12 @@ paf::string UserStorage::GetConfigTempPath() const
 	return FormatString("%s/mwconfig.bin.temp", m_path.c_str());
 }
 
-paf::string UserStorage::GetResendDataPath() const
+paf::string UserStorage::GetResendListPath() const
 {
 	return FormatString("%s/resend.dat", m_path.c_str());
 }
 
-paf::string UserStorage::GetResendListPath() const
+paf::string UserStorage::GetResendDataPath() const
 {
 	return FormatString("%s/resend.bin", m_path.c_str());
 }

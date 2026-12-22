@@ -10,6 +10,7 @@
 #include "event_manager.h"
 #include "mw_sync.h"
 #include "mw_types.h"
+#include "send_param.h"
 #include "web_api_session.h"
 
 namespace msgmw {
@@ -34,6 +35,8 @@ public:
 
 class SendManager : public EventListener, public paf::thread::Thread, public HeapObj {
 public:
+	typedef paf::list<IntrusivePtr<SendTask> > TaskList;
+
 	explicit SendManager(UserSession *session);
 	virtual ~SendManager();
 
@@ -42,12 +45,21 @@ public:
 	void CancelAll();
 	void Push(IntrusivePtr<CommandRequest> request);
 
+	/* forgets the message that could not be sent */
+	int DiscardUnsent();
+
 	virtual int OnEvent(IntrusivePtr<Event> event);
 	virtual void EntryFunction();
 
+	int Send(const SendParam *param, const paf::string &onlineId, int flags, SendResult *result);
+	/* the message that could not be sent */
+	int LoadUnsent(SendParam *param);
+	int Resend(const paf::string &onlineId, SendResult *result);
+	int StoreUnsent(const SendParam *param, const paf::string &onlineId);
+
 	UserSession *m_session;				/* +0x18 */
 	WebApiSession m_webApi;				/* +0x20 */
-	paf::list<IntrusivePtr<SendTask> > m_tasks;	/* +0x78 */
+	TaskList m_tasks;				/* +0x78 */
 	Mutex m_taskMutex;				/* +0x88 */
 	Semaphore m_taskSemaphore;			/* +0xB0 */
 	Mutex m_cancelMutex;				/* +0xC0 */

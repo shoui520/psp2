@@ -9,7 +9,7 @@
 namespace msgmw {
 
 AddMembersRequest::AddMembersRequest(const GroupMembersParam *param, const paf::string &groupId,
-				     int reserved, paf::string *newGroupId) :
+				     const paf::string &onlineId, paf::string *newGroupId) :
 	m_state(STATE_NONE), m_newGroupId(newGroupId)
 {
 	SetPath("/v1/messageGroups/%s/users", groupId.c_str());

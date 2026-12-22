@@ -321,9 +321,9 @@ int WebApiSession::GetGroups(MessageGroupMap *oldGroups, MessageGroupMap *newGro
 }
 
 int WebApiSession::AddMembers(const GroupMembersParam *param, const paf::string &groupId,
-			      int reserved, paf::string *newGroupId)
+			      const paf::string &onlineId, paf::string *newGroupId)
 {
-	IntrusivePtr<WebApiRequest> request(new AddMembersRequest(param, groupId, reserved, newGroupId));
+	IntrusivePtr<WebApiRequest> request(new AddMembersRequest(param, groupId, onlineId, newGroupId));
 
 	return Execute(request.Get());
 }
@@ -385,11 +385,11 @@ int WebApiSession::SendMessage(const SendParam *param, paf::string *groupId,
 	return Execute(request.Get());
 }
 
-int WebApiSession::GetAttachment(SceUInt64 groupId, SceUInt64 serialId, SceUInt64 uid,
+int WebApiSession::GetAttachment(SceUInt64 groupId, SceUInt64 uid, SceUInt64 serialId,
 				 const paf::string &onlineId, const paf::string &serverGroupId,
 				 const char *name, MessagesDb *db)
 {
-	IntrusivePtr<WebApiRequest> request(new GetAttachmentRequest(groupId, serialId, uid, onlineId,
+	IntrusivePtr<WebApiRequest> request(new GetAttachmentRequest(groupId, uid, serialId, onlineId,
 								      serverGroupId, name, db));
 
 	return Execute(request.Get());

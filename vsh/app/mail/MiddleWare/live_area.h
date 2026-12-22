@@ -17,8 +17,8 @@ public:
 
 	int Init();
 	void Term();
-	int BeginUpdate();
-	int EndUpdate();
+	int NotifySendFailed(const char *sentMessageId);
+	int NotifySent(const char *sentMessageId);
 
 	/* the notification of several new messages */
 	int NotifyMessages();

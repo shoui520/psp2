@@ -10,11 +10,11 @@
 
 namespace msgmw {
 
-GetAttachmentRequest::GetAttachmentRequest(SceUInt64 groupId, SceUInt64 serialId, SceUInt64 uid,
+GetAttachmentRequest::GetAttachmentRequest(SceUInt64 groupId, SceUInt64 uid, SceUInt64 serialId,
 					   const paf::string &onlineId,
 					   const paf::string &serverGroupId, const char *name,
 					   MessagesDb *db) :
-	m_groupId(groupId), m_uid(uid), m_name(name), m_db(db),
+	m_groupId(groupId), m_serialId(serialId), m_name(name), m_db(db),
 	m_apiGroup(API_GROUP_MESSAGING), m_state(STATE_NONE), m_isText(false)
 {
 	switch (m_groupId & ~0xFFFFULL) {
@@ -28,20 +28,20 @@ GetAttachmentRequest::GetAttachmentRequest(SceUInt64 groupId, SceUInt64 serialId
 		break;
 	}
 	case LOCAL_GROUP_GAME_DATA:
-		SetPath("/v1/users/%s/gameCustomData/items/%llu/%s", onlineId.c_str(), serialId, name);
+		SetPath("/v1/users/%s/gameCustomData/items/%llu/%s", onlineId.c_str(), uid, name);
 		m_apiGroup = API_GROUP_GAME_CUSTOM_DATA;
 		break;
 	case LOCAL_GROUP_ROW_IDS:
 		break;
 	case LOCAL_GROUP_SYSTEM:
 		SetPath("/v1/users/%s/systemMessages/messages/%llu?contentKey=%s", onlineId.c_str(),
-			serialId, name);
+			uid, name);
 		if (sce_paf_strncmp(name, "systemMessage", sce_paf_strlen("systemMessage")) == 0)
 			m_isText = true;
 		break;
 	default:
 		SetPath("/v1/messageGroups/%s/messages/%llu?contentKey=%s", serverGroupId.c_str(),
-			serialId, name);
+			uid, name);
 		break;
 	}
 }
@@ -113,7 +113,7 @@ int GetAttachmentRequest::Receive()
 		size = 0x100000;
 	{
 		IntrusivePtr<FileStream> stream;
-		int err = db->CreateAttachment(m_groupId, m_uid, m_name.c_str(), type.c_str(), size,
+		int err = db->CreateAttachment(m_groupId, m_serialId, m_name.c_str(), type.c_str(), size,
 					       &stream);
 
 		if (err != 0)
@@ -127,7 +127,7 @@ int GetAttachmentRequest::Receive()
 	}
 	if (m_aborted)
 		return MSG_ERROR_CANCELED;
-	return db->FinishAttachment(m_groupId, m_uid, m_name.c_str(), size);
+	return db->FinishAttachment(m_groupId, m_serialId, m_name.c_str(), size);
 }
 
 void GetAttachmentRequest::OnEvent(const Event &event)
