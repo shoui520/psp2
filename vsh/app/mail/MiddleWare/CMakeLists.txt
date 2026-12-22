@@ -33,6 +33,32 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc PARTIAL SOURCES
 	message_text.cpp
 	temp_folder.cpp
 	server.cpp
+	web_api_request.cpp
+	web_api_add_members.cpp
+	web_api_set_group_name.cpp
+	web_api_leave_group.cpp
+	web_api_delete_messages.cpp
+	web_api_get_messages.cpp
+	web_api_list_groups.cpp
+	web_api_get_last_invitation.cpp
+	web_api_delete_invitation.cpp
+	web_api_list_invitations.cpp
+	web_api_get_invitations.cpp
+	web_api_set_invitation_flags.cpp
+	web_api_delete_game_data.cpp
+	web_api_list_game_data.cpp
+	web_api_get_game_data.cpp
+	web_api_set_game_data_flags.cpp
+	web_api_set_messages_flags.cpp
+	web_api_check_updates.cpp
+	web_api_get_attachment.cpp
+	web_api_send_message.cpp
+	web_api_set_message_flags.cpp
+	web_api_delete_system_messages.cpp
+	web_api_list_system_messages.cpp
+	web_api_get_system_messages.cpp
+	web_api_set_system_message_flags.cpp
+	web_api_session.cpp
 	json_value.cpp
 	json_sax_parser.cpp
 	mw_buffer.cpp
@@ -74,7 +100,6 @@ target_compile_options(${PSP2_TARGET} PRIVATE
 )
 # the library was built with a lower limit
 set_source_files_properties(
-	json_value.cpp
 	json_sax_parser.cpp
 	mw_buffer.cpp
 	mw_memory.cpp
@@ -85,6 +110,8 @@ set_source_files_properties(
 	mw_util.cpp
 	mw_file_stream.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=15)
+set_source_files_properties(json_value.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xautoinlinesize=15;-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw12IntrusivePtrINS8_9JsonValueEEENS_4lessIS7_EEEEE4findERKS7_")
 # Sony kept the destructors of the synchronization objects out of line in the deleting ones
 set_source_files_properties(event_manager.cpp PROPERTIES COMPILE_OPTIONS
 	"-Xnoinline=_ZN3paf4listIN5msgmw12IntrusivePtrINS1_13EventListenerEEENS_9allocatorIS4_EEE5clearEv+_ZN3paf4listIN5msgmw12IntrusivePtrINS1_5EventEEENS_9allocatorIS4_EEE9pop_frontEv")
@@ -99,3 +126,14 @@ set_source_files_properties(command_server.cpp PROPERTIES COMPILE_OPTIONS
 set_source_files_properties(process_manager.cpp PROPERTIES COMPILE_OPTIONS
 	"-Xinline=_ZN3paf5_TreeINS_12_Tmap_traitsIiN5msgmw14ProcessManager5StateENS_4lessIiEEEEE5eraseERKi+_ZN3paf5_TreeINS_12_Tmap_traitsIiNS_3setIyNS_4lessIyEENS_9allocatorIyEEEENS3_IiEEEEE5eraseERKi+_ZN3paf5_TreeINS_12_Tset_traitsIyNS_4lessIyEEEEE5eraseERKy")
 set_source_files_properties(mw_sync.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=10)
+# Sony called the assignment of a list of strings and the search by a string out of line
+set_source_files_properties(
+	web_api_get_messages.cpp
+	web_api_list_system_messages.cpp
+	web_api_get_system_messages.cpp
+	PROPERTIES COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf6vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEEaSERKS8_")
+set_source_files_properties(web_api_list_groups.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEyNS_4lessIS7_EEEEE4findERKS7_")
+set_source_files_properties(web_api_get_invitations.cpp PROPERTIES COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN5msgmw10InvitationENS_4lessIS7_EEEEE4findERKS7_")

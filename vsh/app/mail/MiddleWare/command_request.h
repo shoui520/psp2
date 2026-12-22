@@ -37,9 +37,14 @@ struct RequestSyncParam {
 	SceUInt32 targets;		/* +0x04 */
 };
 
-/* what COMMAND_SYNC synchronizes when the client names nothing */
+/* what COMMAND_SYNC synchronizes: everything when the client names nothing */
 enum {
-	SYNC_TARGET_ALL	= 0x1F
+	SYNC_TARGET_GROUPS	= 0x01,
+	SYNC_TARGET_GAME_DATA	= 0x02,
+	SYNC_TARGET_INVITATIONS	= 0x04,
+	SYNC_TARGET_SYSTEM	= 0x08,
+	SYNC_TARGET_ATTACHMENTS	= 0x10,
+	SYNC_TARGET_ALL		= 0x1F
 };
 
 /* one request, with a copy of its parameter */

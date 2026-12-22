@@ -8,27 +8,27 @@
 
 namespace msgmw {
 
-/* the new messages of the groups; what the notification shows when there is one */
-struct NewMessages {
-	NewMessages() : count(0), isSingle(false), date(0) {}
+/* the new invitations; what the notification shows when there is one */
+struct NewInvitations {
+	NewInvitations() : count(0), isSingle(false), date(0) {}
 
 	int count;			/* +0x00 */
 	bool isSingle;			/* +0x04 */
 	SceUInt64 date;			/* +0x08 */
-	paf::string uid;		/* +0x10 */
-	paf::string text;		/* +0x1C */
-	paf::string sender;		/* +0x28 */
-	paf::string titleId;		/* +0x34 */
+	paf::string invitationId;	/* +0x10 */
+	paf::string sessionId;		/* +0x1C */
+	paf::string onlineId;		/* +0x28: the sender's */
+	paf::string npTitleId;		/* +0x34 */
 	paf::string npCommId;		/* +0x40 */
 };
 
 struct SyncStatus {
-	SyncStatus() : m_groupCount(0), m_offerCount(0), m_smapsCount(0), m_localCount(0) {}
+	SyncStatus() : m_messageCount(0), m_gameDataCount(0), m_systemCount(0), m_localCount(0) {}
 
-	int m_groupCount;		/* +0x00 */
-	NewMessages m_messages;		/* +0x08 */
-	int m_offerCount;		/* +0x58 */
-	int m_smapsCount;		/* +0x5C */
+	int m_messageCount;		/* +0x00 */
+	NewInvitations m_invitations;	/* +0x08 */
+	int m_gameDataCount;		/* +0x58 */
+	int m_systemCount;		/* +0x5C */
 	int m_localCount;		/* +0x60: messages that were in files */
 };
 

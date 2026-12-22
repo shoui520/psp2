@@ -39,11 +39,11 @@ void AppendEscaped(paf::wstring *dst, wchar_t *buf, SceSize bufLen, const wchar_
 /* a word and its number */
 struct NamedValue {
 	const char *name;
-	int value;
+	SceUInt32 value;
 };
 
 /* sets *value to that of the word that the event's text is */
-void FindNamedValue(const JsonSaxParser::Event &event, int *value, const NamedValue *table,
+void FindNamedValue(const JsonSaxParser::Event &event, SceUInt32 *value, const NamedValue *table,
 		    SceSize count);
 
 /* whether the title ID or the NP communication ID is that of the party application */

@@ -224,7 +224,7 @@ void AppendEscaped(paf::wstring *dst, wchar_t *buf, SceSize bufLen, const wchar_
 		dst->append(buf, used);
 }
 
-void FindNamedValue(const JsonSaxParser::Event &event, int *value, const NamedValue *table,
+void FindNamedValue(const JsonSaxParser::Event &event, SceUInt32 *value, const NamedValue *table,
 		    SceSize count)
 {
 	for (SceSize i = 0; i < count; ++i) {
