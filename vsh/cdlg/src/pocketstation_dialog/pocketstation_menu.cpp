@@ -158,9 +158,9 @@ public:
 	PocketStationMenuRoot(ui::Widget *rootGroup, PageHistoryEntry *rootEntry);
 	~PocketStationMenuRoot();
 
-	__attribute__((noinline)) void PushFurlChild(ui::Widget *pageWidget, const IDParam &childId);
+	void PushFurlChild(ui::Widget *pageWidget, const IDParam &childId);
 	void PopCurrentPage(PageHistoryEntry *topEntry);
-	__attribute__((noinline)) void DestroyPageById(string pageId);
+	void DestroyPageById(string pageId);
 	void CloseToRootAndFinish(void);
 	void FadeAllPagesAndClose(SceInt32 transMode);
 	void SetTopPageWidgetsVisible(bool visible, bool immediate);
@@ -227,53 +227,53 @@ static math::v4 s_screenSize(960.0f, 544.0f, 0.0f, 0.0f);	/* 0x81023288 */
 /* Forward declarations */
 static inline __attribute__((always_inline)) void DispatchPageEvent(SceInt32 eventCode, SceInt32 subCode, SceInt32 extraVal);
 static void EnqueueWaitJob(float waitMs);
-static __attribute__((noinline)) SceInt32 CloseRootScene(void);
+static SceInt32 CloseRootScene(void);
 static void OnCloseRootSceneDone(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
 static void OnRootSceneDeletedCleanState(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
-static __attribute__((noinline)) SceInt32 OpenMenuInternal(const PocketStationDialogParam *param, PocketStationCloseCallback closeCb);
-static __attribute__((noinline)) PageHistoryStack *GetPageStack(void);
-static __attribute__((noinline)) PocketStationMenuRoot *GetMenuRoot(void);
-static __attribute__((noinline)) const wchar_t *GetPluginString(const IDParam &id);
-static __attribute__((noinline)) PocketStationMenuState *GetMenuState(bool allowInactive);
+static SceInt32 OpenMenuInternal(const PocketStationDialogParam *param, PocketStationCloseCallback closeCb);
+static PageHistoryStack *GetPageStack(void);
+static PocketStationMenuRoot *GetMenuRoot(void);
+static const wchar_t *GetPluginString(const IDParam &id);
+static PocketStationMenuState *GetMenuState(bool allowInactive);
 static inline __attribute__((always_inline)) void CloseActiveDialog(void);
 static inline __attribute__((always_inline)) void CloseActiveDialogResetType(void);
-static __attribute__((noinline)) void HoldActiveDialogWidget(void);
+static void HoldActiveDialogWidget(void);
 static void UpdateScreenshotItemEnabled(ui::Widget *itemWidget, bool enabled);
 static inline __attribute__((always_inline)) void RefreshTopMenuItemsAlpha(ui::ListView *listView);
 static void ShowWidgetImmediate(ui::Widget *widget, float time);
-static __attribute__((noinline)) void ConfigureTopMenuItemIds(PocketStationMenuState *state);
-static __attribute__((noinline)) void OpenPageReuseRoot(PocketStationMenuState *state, SceInt32 pageIdx);
-static __attribute__((noinline)) void OpenPagePushNew(PocketStationMenuState *state, SceInt32 pageIdx);
-static __attribute__((noinline)) void PopPageAndDestroy(PocketStationMenuState *state, SceInt32 pageIdx);
-static __attribute__((noinline)) void StartCorrespondentRefresh(PocketStationMenuState *state, PageHistoryEntry *entry);
-static __attribute__((noinline)) void TriggerQuickRefresh(PocketStationMenuState *state, PageHistoryEntry *entry);
+static void ConfigureTopMenuItemIds(PocketStationMenuState *state);
+static void OpenPageReuseRoot(PocketStationMenuState *state, SceInt32 pageIdx);
+static void OpenPagePushNew(PocketStationMenuState *state, SceInt32 pageIdx);
+static void PopPageAndDestroy(PocketStationMenuState *state, SceInt32 pageIdx);
+static void StartCorrespondentRefresh(PocketStationMenuState *state, PageHistoryEntry *entry);
+static void TriggerQuickRefresh(PocketStationMenuState *state, PageHistoryEntry *entry);
 static void OnCorrespondentPollTimer(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
 static void OnCorrespondentBuildListTimer(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
 static void OnCorrespondentRestartPollTimer(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
-static __attribute__((noinline)) void ShowConnectingDialog(PocketStationMenuState *state, string peerName);
-static __attribute__((noinline)) void ShowConnectFailedDialog(PocketStationMenuState *state, string peerName);
-static __attribute__((noinline)) void ShowGeneralErrorDialog(void);
-static __attribute__((noinline)) void ShowIncomingRequestDialog(PocketStationMenuState *state, string peerName);
-static __attribute__((noinline)) void ShowScreenshotConfirmDialog(void);
-static __attribute__((noinline)) void ShowScreenshotSavingDialog(void);
-static __attribute__((noinline)) void ShowScreenshotErrorDialog(PocketStationMenuState *state, SceInt32 errorCode);
-static __attribute__((noinline)) void ShowErrorCodeDialog(PocketStationMenuState *state, SceInt32 errorCode);
-static __attribute__((noinline)) void ShowDisconnectingDialog(string peerName);
-static __attribute__((noinline)) void ShowDisconnectedNotice(string peerName, SceInt32 reason, void (*onDone)(void));
+static void ShowConnectingDialog(PocketStationMenuState *state, string peerName);
+static void ShowConnectFailedDialog(PocketStationMenuState *state, string peerName);
+static void ShowGeneralErrorDialog(void);
+static void ShowIncomingRequestDialog(PocketStationMenuState *state, string peerName);
+static void ShowScreenshotConfirmDialog(void);
+static void ShowScreenshotSavingDialog(void);
+static void ShowScreenshotErrorDialog(PocketStationMenuState *state, SceInt32 errorCode);
+static void ShowErrorCodeDialog(PocketStationMenuState *state, SceInt32 errorCode);
+static void ShowDisconnectingDialog(string peerName);
+static void ShowDisconnectedNotice(string peerName, SceInt32 reason, void (*onDone)(void));
 static inline __attribute__((always_inline)) void QueueDialog(SceInt32 type, const string &arg, SceInt32 errorCode);
 static void OnQueuedDialogTimer(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
-static __attribute__((noinline)) SceUInt32 GetCurrentScreenMode(void);
-static __attribute__((noinline)) void OpenBgModePopup(void);
-static __attribute__((noinline)) void UpdateBgModeItemText(ui::Widget *itemWidget);
-static __attribute__((noinline)) void UpdateCorrespondentItemText(ui::Widget *itemWidget);
-static __attribute__((noinline)) void ShowMode5Prompt(void (*onResult)(SceInt32));
-static __attribute__((noinline)) void CloseMode5Prompt(void);
-static __attribute__((noinline)) SceInt32 InitMenuState(void);
-static __attribute__((noinline)) SceInt32 TermMenuState(void);
-static __attribute__((noinline)) wstring GetGameIdString(void);
-static __attribute__((noinline)) void InitRootMenuPage(PageHistoryEntry *rootEntry);
+static SceUInt32 GetCurrentScreenMode(void);
+static void OpenBgModePopup(void);
+static void UpdateBgModeItemText(ui::Widget *itemWidget);
+static void UpdateCorrespondentItemText(ui::Widget *itemWidget);
+static void ShowMode5Prompt(void (*onResult)(SceInt32));
+static void CloseMode5Prompt(void);
+static SceInt32 InitMenuState(void);
+static SceInt32 TermMenuState(void);
+static wstring GetGameIdString(void);
+static void InitRootMenuPage(PageHistoryEntry *rootEntry);
 static void OnBgMergeComplete(void);
-static __attribute__((noinline)) SceInt32 OnMenuCancelOrResume(void);
+static SceInt32 OnMenuCancelOrResume(void);
 
 /* Page callbacks */
 static void OnCloseButtonDefault(int32_t eventId, ui::Handler *handler, ui::Event *event, void *userData);
@@ -368,7 +368,6 @@ static inline __attribute__((always_inline)) wstring LoadPluginWString(SceUInt32
 }
 
 /* 0x810164A0: show widget immediately or over time */
-__attribute__((noinline))
 static void ShowWidgetImmediate(ui::Widget *widget, float time)
 {
 	if (widget == NULL)
@@ -720,7 +719,6 @@ public:
  * ============================================================================ */
 
 /* 0x81015C9C: update screenshot top-menu item enabled/disabled state */
-__attribute__((noinline))
 static void UpdateScreenshotItemEnabled(ui::Widget *itemWidget, bool enabled)
 {
 	ui::Button *btn = FindChildTyped<ui::Button>(itemWidget, "list_item_button");
@@ -997,14 +995,14 @@ private:
  * ============================================================================ */
 
 /* 0x81001C68 */
-static __attribute__((noinline)) SceInt32 CopyResultDataInternal(void *outBuffer)
+static SceInt32 CopyResultDataInternal(void *outBuffer)
 {
 	sceClibMemcpy_safe(outBuffer, &g_pocsMenuParam.screenMode, 8);
 	return SCE_OK;
 }
 
 /* 0x81001D9E */
-static __attribute__((noinline)) SceInt32 CloseMenuInternal(bool isAborted)
+static SceInt32 CloseMenuInternal(bool isAborted)
 {
 	HoldActiveDialogWidget();
 	EnqueueWaitJob((float)(isAborted ? 16.66 : 400.0));
@@ -1012,7 +1010,7 @@ static __attribute__((noinline)) SceInt32 CloseMenuInternal(bool isAborted)
 }
 
 /* 0x8100492E */
-static __attribute__((noinline)) SceInt32 InitMenuGlobals(void)
+static SceInt32 InitMenuGlobals(void)
 {
 	s_menuRoot = NULL;
 	s_rootScene = NULL;
@@ -1020,14 +1018,14 @@ static __attribute__((noinline)) SceInt32 InitMenuGlobals(void)
 }
 
 /* 0x81004946 */
-static __attribute__((noinline)) SceInt32 OpenMenuEntry(const PocketStationDialogParam *param,
+static SceInt32 OpenMenuEntry(const PocketStationDialogParam *param,
 	PocketStationCloseCallback closeCb)
 {
 	return OpenMenuInternal(param, closeCb);
 }
 
 /* 0x8100494E */
-static __attribute__((noinline)) SceInt32 ResumeMenuInternal(void)
+static SceInt32 ResumeMenuInternal(void)
 {
 	if (s_menuRoot != NULL) {
 		OnMenuCancelOrResume();
@@ -1261,7 +1259,6 @@ void PocketStationMenuRoot::PopCurrentPage(PageHistoryEntry *topEntry)
 }
 
 /* 0x81001C7E */
-__attribute__((noinline))
 static void EnqueueWaitJob(float waitMs)
 {
 	common::SharedPtr<job::JobItem> item(new WaitJob(waitMs, OnWaitJobFinish, s_pageStack));
@@ -1467,7 +1464,7 @@ ui::Widget *PocketStationMenuRoot::CreatePageGroup(const IDParam &pageId)
  * ============================================================================ */
 
 /* 0x81003068 */
-static __attribute__((noinline)) SceUInt32 MapErrorCodeToStringHash(SceInt32 errorCode, SceInt32 *outShowCode)
+static SceUInt32 MapErrorCodeToStringHash(SceInt32 errorCode, SceInt32 *outShowCode)
 {
 	*outShowCode = 1;
 	if (errorCode == kPocsErrIo) {
@@ -1478,7 +1475,7 @@ static __attribute__((noinline)) SceUInt32 MapErrorCodeToStringHash(SceInt32 err
 }
 
 /* 0x8100308E */
-static __attribute__((noinline)) void OpenMode3ErrorDialog(SceInt32 errorCode)
+static void OpenMode3ErrorDialog(SceInt32 errorCode)
 {
 	CommonGuiMessageDialogParam param(errorCode);
 	param.option.flags = 1;
@@ -1494,7 +1491,7 @@ static __attribute__((noinline)) void OpenMode3ErrorDialog(SceInt32 errorCode)
 }
 
 /* 0x81003242 */
-static __attribute__((noinline)) void OpenMode4HintDialog(void)
+static void OpenMode4HintDialog(void)
 {
 	CommonGuiListDialogParam param;
 	param.resourcePlugin = g_pocketStationPlugin;
@@ -1548,20 +1545,20 @@ static __attribute__((noinline)) void OpenMode4HintDialog(void)
 }
 
 /* 0x81003B46 */
-static __attribute__((noinline)) void OnMode5DisconnectedNoticeDone(void)
+static void OnMode5DisconnectedNoticeDone(void)
 {
 	EnqueueWaitJob(700.0f);
 }
 
 /* 0x81003B58 */
-static __attribute__((noinline)) void OnMode5PromptResult(SceInt32 action)
+static void OnMode5PromptResult(SceInt32 action)
 {
 	g_pocsMenuParam.selectedAction = (SceUInt32)action;
 	EnqueueWaitJob(16.66f);
 }
 
 /* 0x81003A8E */
-static __attribute__((noinline)) void OpenMode5Dialog(void)
+static void OpenMode5Dialog(void)
 {
 	if (s_dialogParam->menuParam.resumeFlag != 0) {
 		const char *peer = g_pocsMenuParam.disconnectedPeerName;
@@ -1577,7 +1574,7 @@ static __attribute__((noinline)) void OpenMode5Dialog(void)
  * ============================================================================ */
 
 /* 0x81003CEA */
-static __attribute__((noinline)) SceInt32 CloseRootScene(void)
+static SceInt32 CloseRootScene(void)
 {
 	if (s_menuRoot != NULL) {
 		if (s_menuRoot->m_analogListener.get() != NULL) {
@@ -1645,7 +1642,7 @@ static void OnRootSceneDeletedCleanState(int32_t eventId, ui::Handler *handler,
 }
 
 /* 0x81004008 */
-static __attribute__((noinline)) SceInt32 OpenMenuInternal(const PocketStationDialogParam *param,
+static SceInt32 OpenMenuInternal(const PocketStationDialogParam *param,
 	PocketStationCloseCallback closeCb)
 {
 	g_pocketStationPlugin->SetLocale((Locale)0);
@@ -1748,13 +1745,13 @@ static __attribute__((noinline)) SceInt32 OpenMenuInternal(const PocketStationDi
 }
 
 /* 0x81004980 */
-static __attribute__((noinline)) PageHistoryStack *GetPageStack(void)
+static PageHistoryStack *GetPageStack(void)
 {
 	return s_pageStack;
 }
 
 /* 0x8100ECD4 */
-static __attribute__((noinline)) void DispatchRightStickToCurrentPage(const math::v2 &stick)
+static void DispatchRightStickToCurrentPage(const math::v2 &stick)
 {
 	if (s_menuState != NULL && s_menuState->currentPageIdx != -1) {
 		PageRightStickFn fn = s_pages[s_menuState->currentPageIdx].onRightStick;
@@ -1776,19 +1773,19 @@ ui::Widget *PocketStationMenuGetRootScene(void)
 }
 
 /* 0x810049A0 */
-static __attribute__((noinline)) PocketStationMenuRoot *GetMenuRoot(void)
+static PocketStationMenuRoot *GetMenuRoot(void)
 {
 	return s_menuRoot;
 }
 
 /* 0x810049AC */
-static __attribute__((noinline)) const wchar_t *GetPluginString(const IDParam &id)
+static const wchar_t *GetPluginString(const IDParam &id)
 {
 	return g_pocketStationPlugin->GetString(id);
 }
 
 /* 0x810049C4 */
-static __attribute__((noinline)) PocketStationMenuState *GetMenuState(bool allowInactive)
+static PocketStationMenuState *GetMenuState(bool allowInactive)
 {
 	if (s_menuState != NULL && !allowInactive && s_menuState->currentPageIdx == -1)
 		return NULL;
@@ -1810,7 +1807,7 @@ static void OnCorrespondentListDeleted(int32_t eventId, ui::Handler *handler,
 }
 
 /* 0x810049FA */
-static __attribute__((noinline)) void TriggerQuickRefresh(PocketStationMenuState *state, PageHistoryEntry *entry)
+static void TriggerQuickRefresh(PocketStationMenuState *state, PageHistoryEntry *entry)
 {
 	ui::Widget *lv = entry->listView;
 	if (!ui::IsShowHeld(lv))
@@ -1826,7 +1823,7 @@ static __attribute__((noinline)) void TriggerQuickRefresh(PocketStationMenuState
 }
 
 /* 0x81004AFA */
-static __attribute__((noinline)) void StartCorrespondentRefresh(PocketStationMenuState *state, PageHistoryEntry *entry)
+static void StartCorrespondentRefresh(PocketStationMenuState *state, PageHistoryEntry *entry)
 {
 	state->listRefreshState = 1;
 	ui::Widget *lv = entry->listView;
@@ -1840,7 +1837,7 @@ static __attribute__((noinline)) void StartCorrespondentRefresh(PocketStationMen
 }
 
 /* 0x81005366 */
-static __attribute__((noinline)) void PopulateCorrespondentListView(PocketStationMenuState *state, PageHistoryEntry *entry)
+static void PopulateCorrespondentListView(PocketStationMenuState *state, PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->listView == NULL)
 		return;
@@ -2020,7 +2017,7 @@ static void OnCloseButtonShortcut(int32_t eventId, ui::Handler *handler,
 }
 
 /* 0x81005A36 */
-static __attribute__((noinline)) void PopPageAndDestroy(PocketStationMenuState *state, SceInt32 pageIdx)
+static void PopPageAndDestroy(PocketStationMenuState *state, SceInt32 pageIdx)
 {
 	if (pageIdx >= kPageCount)
 		return;
@@ -2113,14 +2110,14 @@ static inline __attribute__((always_inline)) void CloseActiveDialogResetType(voi
 }
 
 /* 0x8100ED02 */
-static __attribute__((noinline)) void HoldActiveDialogWidget(void)
+static void HoldActiveDialogWidget(void)
 {
 	if (s_activeDialogPart4 != NULL)
 		ScePafWidget_A96A0B4A(s_activeDialogPart4, 1);
 }
 
 /* 0x81005E10: Dialog 1 — Connecting to %1 */
-static __attribute__((noinline)) void ShowConnectingDialog(PocketStationMenuState *state, string peerName)
+static void ShowConnectingDialog(PocketStationMenuState *state, string peerName)
 {
 	(void)state;
 	CloseActiveDialog();
@@ -2138,7 +2135,7 @@ static __attribute__((noinline)) void ShowConnectingDialog(PocketStationMenuStat
 }
 
 /* 0x810060BE: Dialog 2 — Could not connect to %1 */
-static __attribute__((noinline)) void ShowConnectFailedDialog(PocketStationMenuState *state, string peerName)
+static void ShowConnectFailedDialog(PocketStationMenuState *state, string peerName)
 {
 	(void)state;
 	CloseActiveDialog();
@@ -2155,7 +2152,7 @@ static __attribute__((noinline)) void ShowConnectFailedDialog(PocketStationMenuS
 }
 
 /* 0x8100634E: Dialog 3 — General error */
-static __attribute__((noinline)) void ShowGeneralErrorDialog(void)
+static void ShowGeneralErrorDialog(void)
 {
 	CloseActiveDialog();
 	s_activeDialogType = 3;
@@ -2170,7 +2167,7 @@ static __attribute__((noinline)) void ShowGeneralErrorDialog(void)
 }
 
 /* 0x8100650A: Dialog 4 — Incoming connection request from %1 */
-static __attribute__((noinline)) void ShowIncomingRequestDialog(PocketStationMenuState *state, string peerName)
+static void ShowIncomingRequestDialog(PocketStationMenuState *state, string peerName)
 {
 	(void)state;
 	CloseActiveDialog();
@@ -2187,7 +2184,7 @@ static __attribute__((noinline)) void ShowIncomingRequestDialog(PocketStationMen
 }
 
 /* 0x8100679A: Dialog 5 — Save screenshot confirm */
-static __attribute__((noinline)) void ShowScreenshotConfirmDialog(void)
+static void ShowScreenshotConfirmDialog(void)
 {
 	CloseActiveDialog();
 	s_activeDialogType = 5;
@@ -2205,7 +2202,7 @@ static __attribute__((noinline)) void ShowScreenshotConfirmDialog(void)
 }
 
 /* 0x810069B8: Dialog 6 — Saving screenshot... */
-static __attribute__((noinline)) void ShowScreenshotSavingDialog(void)
+static void ShowScreenshotSavingDialog(void)
 {
 	CloseActiveDialog();
 	s_activeDialogType = 6;
@@ -2223,7 +2220,7 @@ static __attribute__((noinline)) void ShowScreenshotSavingDialog(void)
 }
 
 /* 0x81006BD6: Dialog 7 — Screenshot save error */
-static __attribute__((noinline)) void ShowScreenshotErrorDialog(PocketStationMenuState *state, SceInt32 errorCode)
+static void ShowScreenshotErrorDialog(PocketStationMenuState *state, SceInt32 errorCode)
 {
 	(void)state;
 	CloseActiveDialog();
@@ -2241,7 +2238,7 @@ static __attribute__((noinline)) void ShowScreenshotErrorDialog(PocketStationMen
 }
 
 /* 0x81006D3E: Dialog 10 — Error code dialog */
-static __attribute__((noinline)) void ShowErrorCodeDialog(PocketStationMenuState *state, SceInt32 errorCode)
+static void ShowErrorCodeDialog(PocketStationMenuState *state, SceInt32 errorCode)
 {
 	(void)state;
 	CloseActiveDialog();
@@ -2299,7 +2296,7 @@ static void OnDisconnectedNoticeTimer(int32_t eventId, ui::Handler *handler,
 }
 
 /* 0x8100702E: Dialog 8 — Disconnecting from %1 */
-static __attribute__((noinline)) void ShowDisconnectingDialog(string peerName)
+static void ShowDisconnectingDialog(string peerName)
 {
 	CloseActiveDialog();
 	s_activeDialogType = 8;
@@ -2325,7 +2322,7 @@ static __attribute__((noinline)) void ShowDisconnectingDialog(string peerName)
 }
 
 /* 0x8100AC50: Disconnected notice toast */
-static __attribute__((noinline)) void ShowDisconnectedNotice(string peerName, SceInt32 reason, void (*onDone)(void))
+static void ShowDisconnectedNotice(string peerName, SceInt32 reason, void (*onDone)(void))
 {
 	PageHistoryEntry *topEntry = GetPageStack()->GetFromTop(0);
 	s_noticeDoneCb = onDone;
@@ -2417,7 +2414,7 @@ static void OnQueuedDialogTimer(int32_t eventId, ui::Handler *handler,
  * ============================================================================ */
 
 /* 0x81007864 */
-static __attribute__((noinline)) SceUInt32 GetCurrentScreenMode(void)
+static SceUInt32 GetCurrentScreenMode(void)
 {
 	return g_pocsMenuParam.screenMode;
 }
@@ -2518,7 +2515,7 @@ static void OnBgModePopupSelect(int32_t index, const PopupListItemData *itemData
 }
 
 /* 0x8100832A */
-static __attribute__((noinline)) void UpdateBgModeItemText(ui::Widget *itemWidget)
+static void UpdateBgModeItemText(ui::Widget *itemWidget)
 {
 	ui::Widget *textWidget = itemWidget->FindChild(IDParam("list_item_2nd_text"), 0);
 	if (textWidget == NULL)
@@ -2557,7 +2554,7 @@ static void OnBgModePopupClose(int32_t selectedIndex, void *userData)
 }
 
 /* 0x8100751A */
-static __attribute__((noinline)) void OpenBgModePopup(void)
+static void OpenBgModePopup(void)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_pocketStationPlugin;
@@ -2595,7 +2592,7 @@ static __attribute__((noinline)) void OpenBgModePopup(void)
 }
 
 /* 0x810084C4 */
-static __attribute__((noinline)) void UpdateCorrespondentItemText(ui::Widget *itemWidget)
+static void UpdateCorrespondentItemText(ui::Widget *itemWidget)
 {
 	PocketStationMenuState *state = GetMenuState(false);
 	ui::Text *statusOffText = FindChildTyped<ui::Text>(itemWidget, "list_item_2nd_text");
@@ -2635,7 +2632,7 @@ static __attribute__((noinline)) void UpdateCorrespondentItemText(ui::Widget *it
  * ============================================================================ */
 
 /* 0x81008E32 */
-static __attribute__((noinline)) void OpenPageReuseRoot(PocketStationMenuState *state, SceInt32 pageIdx)
+static void OpenPageReuseRoot(PocketStationMenuState *state, SceInt32 pageIdx)
 {
 	if (GetPageStack() == NULL)
 		return;
@@ -2667,7 +2664,7 @@ static __attribute__((noinline)) void OpenPageReuseRoot(PocketStationMenuState *
 }
 
 /* 0x8100926E */
-static __attribute__((noinline)) void OpenPagePushNew(PocketStationMenuState *state, SceInt32 pageIdx)
+static void OpenPagePushNew(PocketStationMenuState *state, SceInt32 pageIdx)
 {
 	if (pageIdx >= kPageCount || GetPageStack() == NULL)
 		return;
@@ -2784,7 +2781,7 @@ static __attribute__((noinline)) void OpenPagePushNew(PocketStationMenuState *st
  * ============================================================================ */
 
 /* 0x8100A626 */
-static __attribute__((noinline)) void ConfigureTopMenuItemIds(PocketStationMenuState *state)
+static void ConfigureTopMenuItemIds(PocketStationMenuState *state)
 {
 	sceClibMemset(state->topMenuItemIds, -1, sizeof(state->topMenuItemIds));
 	SceInt32 idx = 0;
@@ -2798,7 +2795,7 @@ static __attribute__((noinline)) void ConfigureTopMenuItemIds(PocketStationMenuS
 }
 
 /* 0x8100A686 */
-static __attribute__((noinline)) void ResetManualMinViewSize(ui::Widget *w)
+static void ResetManualMinViewSize(ui::Widget *w)
 {
 	if (w != NULL && w->IsInherit(ui::Plane::TypeName())) {
 		if (w->m_parent != NULL && w->m_parent->m_parent != NULL &&
@@ -3143,7 +3140,7 @@ static void OnCorrespondentPage1Event(int32_t eventId, ui::Handler *handler,
 }
 
 /* 0x8100C252 */
-static __attribute__((noinline)) void FinishDisconnectAndResume(PageHistoryEntry *entry)
+static void FinishDisconnectAndResume(PageHistoryEntry *entry)
 {
 	PocketStationMenuState *state = GetMenuState(false);
 	if (s_connectAfterDisconnect) {
@@ -3450,7 +3447,7 @@ static void OnCorrespondentDirectAfterCreate(ui::Widget *pageWidget, PageHistory
  * ============================================================================ */
 
 /* 0x8100DFC0: clamp manual view focus within content rect */
-static __attribute__((noinline)) void ClampFocusToRect(math::v2 &focus, const math::rect &viewRect,
+static void ClampFocusToRect(math::v2 &focus, const math::rect &viewRect,
 	const math::rect &contentRect)
 {
 	if (viewRect.width() > contentRect.width()) {
@@ -3692,7 +3689,7 @@ static void OnManualRightStick(const math::v2 &stick)
  * ============================================================================ */
 
 /* 0x8100ED18 */
-static __attribute__((noinline)) void ShowMode5Prompt(void (*onResult)(SceInt32))
+static void ShowMode5Prompt(void (*onResult)(SceInt32))
 {
 	s_mode5PromptCb = onResult;
 	CloseActiveDialog();
@@ -3719,7 +3716,7 @@ static __attribute__((noinline)) void ShowMode5Prompt(void (*onResult)(SceInt32)
 }
 
 /* 0x8100F060 */
-static __attribute__((noinline)) void CloseMode5Prompt(void)
+static void CloseMode5Prompt(void)
 {
 	if (s_mode5PromptCb != NULL)
 		s_mode5PromptCb(4);
@@ -3736,7 +3733,7 @@ static SceInt32 OnPeerDisconnectedFromCompat(void)
 }
 
 /* 0x8100F126 */
-static __attribute__((noinline)) SceInt32 InitMenuState(void)
+static SceInt32 InitMenuState(void)
 {
 	if (s_menuState != NULL)
 		return SCE_OK;
@@ -3763,7 +3760,7 @@ static __attribute__((noinline)) SceInt32 InitMenuState(void)
 }
 
 /* 0x8100F1B6 */
-static __attribute__((noinline)) SceInt32 TermMenuState(void)
+static SceInt32 TermMenuState(void)
 {
 	if (s_menuState != NULL) {
 		g_pocsMenuParam.cbSetPeerDisconnectNotifier(NULL);
@@ -3774,7 +3771,7 @@ static __attribute__((noinline)) SceInt32 TermMenuState(void)
 }
 
 /* 0x8100F1E8 */
-static __attribute__((noinline)) wstring GetGameIdString(void)
+static wstring GetGameIdString(void)
 {
 	wstring id(L"Z99999999");
 	if (g_pocsMenuParam.gameId != NULL)
@@ -3783,7 +3780,7 @@ static __attribute__((noinline)) wstring GetGameIdString(void)
 }
 
 /* 0x8100F230 */
-static __attribute__((noinline)) void InitRootMenuPage(PageHistoryEntry *rootEntry)
+static void InitRootMenuPage(PageHistoryEntry *rootEntry)
 {
 	PocketStationMenuState *state = s_menuState;
 	state->rootEntry = rootEntry;
@@ -3837,7 +3834,7 @@ static void OnBgMergeComplete(void)
 }
 
 /* 0x8100F386 */
-static __attribute__((noinline)) SceInt32 OnMenuCancelOrResume(void)
+static SceInt32 OnMenuCancelOrResume(void)
 {
 	if (s_menuState == NULL || s_menuState->currentPageIdx < 0 ||
 	    s_menuState->currentPageIdx >= kPageCount || s_isClosing) {

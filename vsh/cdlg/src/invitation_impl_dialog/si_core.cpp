@@ -48,14 +48,14 @@ struct JsonKeyEntry {
 	SceInt32 state;
 };
 
-__attribute__((noinline)) static SceUInt64 ParseIsoDateToTick(const paf::string &iso)
+static SceUInt64 ParseIsoDateToTick(const paf::string &iso)
 {
 	SceRtcTick tick;
 	sceRtcParseDateTime(&tick, iso.c_str());
 	return tick.tick;
 }
 
-__attribute__((noinline)) static SceInt32 ParsePlatformName(const char *str, SceSize len)
+static SceInt32 ParsePlatformName(const char *str, SceSize len)
 {
 	if (sce_paf_strncmp(str, "PSVITA", len) == 0)
 		return PLATFORM_PSVITA;
@@ -64,7 +64,7 @@ __attribute__((noinline)) static SceInt32 ParsePlatformName(const char *str, Sce
 	return PLATFORM_NONE;
 }
 
-__attribute__((noinline)) static const char *FormatPlatformName(SceInt32 plat)
+static const char *FormatPlatformName(SceInt32 plat)
 {
 	if (plat == PLATFORM_PSVITA)
 		return "PSVITA";
@@ -73,7 +73,7 @@ __attribute__((noinline)) static const char *FormatPlatformName(SceInt32 plat)
 	return "";
 }
 
-__attribute__((noinline)) static SceInt32 CountUtf8Chars(const char *str, SceSize byteLen)
+static SceInt32 CountUtf8Chars(const char *str, SceSize byteLen)
 {
 	const char *end = str + byteLen;
 	SceInt32 count = 0;
@@ -92,7 +92,7 @@ __attribute__((noinline)) static SceInt32 CountUtf8Chars(const char *str, SceSiz
 	return count;
 }
 
-__attribute__((noinline)) static SceInt32 MapPushPlatformType(SceInt32 raw)
+static SceInt32 MapPushPlatformType(SceInt32 raw)
 {
 	if (raw == 2)
 		return PLATFORM_PSVITA;
@@ -101,7 +101,7 @@ __attribute__((noinline)) static SceInt32 MapPushPlatformType(SceInt32 raw)
 	return PLATFORM_NONE;
 }
 
-__attribute__((noinline)) static void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count,
+static void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count,
 						       SceUInt32 mask, paf::string &out)
 {
 	out.assign("@default", sce_paf_strlen("@default"));
@@ -113,7 +113,7 @@ __attribute__((noinline)) static void BuildFieldsQuery(const FieldMaskEntry *ent
 	}
 }
 
-__attribute__((noinline)) static bool MatchJsonKey(const JsonKeyEntry *table, SceSize count,
+static bool MatchJsonKey(const JsonKeyEntry *table, SceSize count,
 						   const JsonToken *tok, SceInt32 *outState)
 {
 	for (SceSize i = 0; i < count; ++i) {
@@ -196,7 +196,7 @@ static SceInt32 WriteJsonEscaped(SceSize *totalBytes, char **scratch, SceSize *c
 	return 0;
 }
 
-__attribute__((noinline)) static SceSize GetDataSourceSize(const DataSource *src)
+static SceSize GetDataSourceSize(const DataSource *src)
 {
 	if (src == NULL || src->ptr == NULL)
 		return 0;
@@ -211,7 +211,7 @@ __attribute__((noinline)) static SceSize GetDataSourceSize(const DataSource *src
 	return 0;
 }
 
-__attribute__((noinline)) static bool IsValidDataSource(const DataSource *src)
+static bool IsValidDataSource(const DataSource *src)
 {
 	if (src == NULL || src->ptr == NULL)
 		return false;
@@ -225,7 +225,7 @@ __attribute__((noinline)) static bool IsValidDataSource(const DataSource *src)
 	return false;
 }
 
-__attribute__((noinline)) static SceInt32 WriteDataSourcePayload(
+static SceInt32 WriteDataSourcePayload(
 	SceSize *totalBytes, char **scratch, SceSize *cap,
 	SiIoStream *stream, const DataSource *src, SceSize chunkHint)
 {
@@ -282,7 +282,7 @@ __attribute__((noinline)) static SceInt32 WriteDataSourcePayload(
 	return kErrInvalidArg;
 }
 
-__attribute__((noinline)) static SceInt32 WriteMultipartBinaryPart(
+static SceInt32 WriteMultipartBinaryPart(
 	SceSize *totalBytes, char **scratch, SceSize *cap,
 	SiIoStream *stream, const DataSource *src, SceSize chunkHint,
 	const char *boundary, const char *contentType,
@@ -344,7 +344,7 @@ public:
 
 class SiInvitationPushEvent : public ISiInvitationPushEvent {
 public:
-	__attribute__((noinline)) SiInvitationPushEvent(const PushUserInfo *fromUser,
+	SiInvitationPushEvent(const PushUserInfo *fromUser,
 							const PushUserInfo *toUser)
 		: m_fromPlatform(PLATFORM_NONE),
 		  m_toPlatform(PLATFORM_NONE)
@@ -388,7 +388,7 @@ public:
 
 class SiPushEvent : public SiPushEventBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) SiPushEvent(const char *service,
+	SiPushEvent(const char *service,
 					      const PushUserInfo *fromUser,
 					      const PushUserInfo *toUser,
 					      const char *jsonBody, SceSize jsonLen)
@@ -417,7 +417,7 @@ public:
 			Feed(jsonBody, jsonLen, NULL);
 	}
 
-	__attribute__((noinline)) virtual ~SiPushEvent() {}
+	virtual ~SiPushEvent() {}
 
 	virtual SceInt32 GetServiceType() const { return m_serviceType; }
 	virtual const char *GetSessionId() const { return m_sessionId.c_str(); }
@@ -468,7 +468,7 @@ public:
 /* 1. CreateSessionRequest (POST /v1/sessions, multipart) */
 class CreateSessionRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) CreateSessionRequest(const ISiCreateSessionParam *param)
+	CreateSessionRequest(const ISiCreateSessionParam *param)
 		: m_param(param), m_contentLen(0), m_parseKey(0)
 	{
 		SetPathFmt("/v1/sessions");
@@ -476,7 +476,7 @@ public:
 		m_contentType = FormatString("multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
 	}
 
-	__attribute__((noinline)) virtual ~CreateSessionRequest() {}
+	virtual ~CreateSessionRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_CREATE_SESSION; }
 	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
 	virtual SceSize GetContentLength() const { return m_contentLen; }
@@ -573,7 +573,7 @@ public:
 	}
 
 private:
-	__attribute__((noinline)) SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
+	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
 						      SceSize *cap, SiIoStream *stream)
 	{
 		if (m_param == NULL)
@@ -742,7 +742,7 @@ private:
 /* 2. DeleteInvitationRequest (DELETE /v1/users/%s/invitations/%s) */
 class DeleteInvitationRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) DeleteInvitationRequest(const char *onlineId, const char *invId)
+	DeleteInvitationRequest(const char *onlineId, const char *invId)
 	{
 		SetPathFmt("/v1/users/%s/invitations/%s", onlineId, invId);
 	}
@@ -754,7 +754,7 @@ public:
 /* 3. DeleteSessionRequest (DELETE /v1/sessions/%s) */
 class DeleteSessionRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) DeleteSessionRequest(const char *sessionId)
+	DeleteSessionRequest(const char *sessionId)
 	{
 		SetPathFmt("/v1/sessions/%s", sessionId);
 	}
@@ -766,7 +766,7 @@ public:
 /* 4. BinaryDownloadRequest (GET sessionData / sessionImage / changeableSessionData / invitationData / indexIcon) */
 class BinaryDownloadRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) BinaryDownloadRequest(SceInt32 kind, const paf::string &path,
+	BinaryDownloadRequest(SceInt32 kind, const paf::string &path,
 							const DataSource *dest)
 		: m_kind(kind), m_hasDest(false)
 	{
@@ -792,7 +792,7 @@ private:
 /* 5. InvitationDetailRequest (GET /v1/users/%s/invitations/%s?fields=...) */
 class InvitationDetailRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) InvitationDetailRequest(const char *onlineId, const char *invId,
+	InvitationDetailRequest(const char *onlineId, const char *invId,
 							  SceUInt32 fieldsMask)
 		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
 	{
@@ -813,7 +813,7 @@ public:
 		m_invId.assign(invId, sce_paf_strlen(invId));
 	}
 
-	__attribute__((noinline)) virtual ~InvitationDetailRequest() {}
+	virtual ~InvitationDetailRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_INVITATION_DETAIL; }
 
 	virtual SceInt32 ReceiveBody()
@@ -1037,7 +1037,7 @@ private:
 /* 6. InvitationListRequest (GET /v1/users/%s/invitations?fields=...) */
 class InvitationListRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) InvitationListRequest(const char *onlineId, SceUInt32 fieldsMask,
+	InvitationListRequest(const char *onlineId, SceUInt32 fieldsMask,
 							SceUInt64 sinceUpdateTick, SceInt32 seenFilter)
 		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
 	{
@@ -1072,7 +1072,7 @@ public:
 				      onlineId, fields.c_str(), GetNpSystemLanguage(), extra.c_str());
 	}
 
-	__attribute__((noinline)) virtual ~InvitationListRequest() {}
+	virtual ~InvitationListRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_INVITATION_LIST; }
 
 	virtual SceInt32 ReceiveBody()
@@ -1216,7 +1216,7 @@ private:
 /* 7. SessionListRequest (GET /v1/users/%s/sessions?fields=...) */
 class SessionListRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) SessionListRequest(const char *onlineId, SceUInt32 fieldsMask)
+	SessionListRequest(const char *onlineId, SceUInt32 fieldsMask)
 		: m_depth(0), m_section(0), m_field(0)
 	{
 		static const FieldMaskEntry kFields[] = { { 0x0002u, "npTitleDetail" } };
@@ -1226,7 +1226,7 @@ public:
 				      onlineId, fields.c_str(), GetNpSystemLanguage());
 	}
 
-	__attribute__((noinline)) virtual ~SessionListRequest() {}
+	virtual ~SessionListRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_SESSION_LIST; }
 
 	virtual SceInt32 ReceiveBody()
@@ -1324,7 +1324,7 @@ private:
 /* 8. LastInvitationIdRequest (GET /v1/users/%s/invitations/lastReceivedInvitationId) */
 class LastInvitationIdRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) LastInvitationIdRequest(const char *onlineId)
+	LastInvitationIdRequest(const char *onlineId)
 		: m_field(0)
 	{
 		m_path = FormatString("/v1/users/%s/invitations/lastReceivedInvitationId", onlineId);
@@ -1380,7 +1380,7 @@ private:
 /* 9. SessionInfoRequest (GET /v1/sessions/%s?fields=...) */
 class SessionInfoRequest : public SiRequestBase, public StreamingJsonParser {
 public:
-	__attribute__((noinline)) SessionInfoRequest(const char *sessionId, SceUInt32 fieldsMask)
+	SessionInfoRequest(const char *sessionId, SceUInt32 fieldsMask)
 		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
 	{
 		static const FieldMaskEntry kFields[] = {
@@ -1396,7 +1396,7 @@ public:
 		m_sessionId.assign(sessionId, sce_paf_strlen(sessionId));
 	}
 
-	__attribute__((noinline)) virtual ~SessionInfoRequest() {}
+	virtual ~SessionInfoRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_SESSION_INFO; }
 
 	virtual SceInt32 ReceiveBody()
@@ -1555,7 +1555,7 @@ private:
 /* 10. JoinSessionRequest (POST /v1/sessions/%s/members) */
 class JoinSessionRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) JoinSessionRequest(const char *sessionId)
+	JoinSessionRequest(const char *sessionId)
 	{
 		SetPathFmt("/v1/sessions/%s/members", sessionId);
 	}
@@ -1567,7 +1567,7 @@ public:
 /* 11. LeaveSessionRequest (DELETE /v1/sessions/%s/members/%s) */
 class LeaveSessionRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) LeaveSessionRequest(const char *sessionId, const char *onlineId)
+	LeaveSessionRequest(const char *sessionId, const char *onlineId)
 	{
 		SetPathFmt("/v1/sessions/%s/members/%s", sessionId, onlineId);
 	}
@@ -1579,7 +1579,7 @@ public:
 /* 12. SendInvitationRequest (POST /v1/sessions/%s/invitations[?forward=true]) */
 class SendInvitationRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) SendInvitationRequest(const char *onlineId,
+	SendInvitationRequest(const char *onlineId,
 							const char *sessionId,
 							const ISiSendInvitationParam *param,
 							bool forward)
@@ -1593,7 +1593,7 @@ public:
 		m_contentType = FormatString("multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
 	}
 
-	__attribute__((noinline)) virtual ~SendInvitationRequest() {}
+	virtual ~SendInvitationRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_SEND_INVITATION; }
 	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
 	virtual SceSize GetContentLength() const { return m_contentLen; }
@@ -1648,7 +1648,7 @@ public:
 	}
 
 private:
-	__attribute__((noinline)) SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
+	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
 						      SceSize *cap, SiIoStream *stream)
 	{
 		if (m_param == NULL)
@@ -1766,7 +1766,7 @@ private:
 /* 13. BinaryUploadRequest (PUT /v1/sessions/%s/{sessionImage,changeableSessionData}) */
 class BinaryUploadRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) BinaryUploadRequest(SceInt32 kind, const paf::string &path,
+	BinaryUploadRequest(SceInt32 kind, const paf::string &path,
 						      const char *contentType,
 						      const DataSource *src)
 		: m_kind(kind), m_contentLen(0)
@@ -1817,7 +1817,7 @@ private:
 /* 14. UpdateInvitationFlagRequest (PUT /v1/users/%s/invitations/%s) */
 class UpdateInvitationFlagRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) UpdateInvitationFlagRequest(const char *onlineId,
+	UpdateInvitationFlagRequest(const char *onlineId,
 							      const char *invId,
 							      SceUInt32 flagMask)
 	{
@@ -1847,7 +1847,7 @@ private:
 /* 15. UpdateSessionRequest (PUT /v1/sessions/%s) */
 class UpdateSessionRequest : public SiRequestBase {
 public:
-	__attribute__((noinline)) UpdateSessionRequest(const char *sessionId,
+	UpdateSessionRequest(const char *sessionId,
 						       const ISiUpdateSessionParam *param)
 		: m_param(param), m_contentLen(0)
 	{
@@ -1886,7 +1886,7 @@ public:
 	}
 
 private:
-	__attribute__((noinline)) SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
+	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
 						      SceSize *cap, SiIoStream *stream)
 	{
 		if (m_param == NULL)
@@ -2013,7 +2013,7 @@ private:
 
 class SceSiCoreImpl : public ISiCore, public paf::thread::Thread {
 public:
-	__attribute__((noinline)) SceSiCoreImpl()
+	SceSiCoreImpl()
 		: paf::thread::Thread(0x10000102, 0x8000, "SceSiCoreImpl", NULL),
 		  m_libCtxId(0),
 		  m_callback(DefaultCallback),
@@ -2292,7 +2292,7 @@ public:
 			m_callback(&ev, m_userData);
 	}
 
-	__attribute__((noinline)) virtual void EntryFunction()
+	virtual void EntryFunction()
 	{
 		const char *kPushTypes[4] = {
 			"np:service:invitation",
@@ -2347,7 +2347,7 @@ public:
 	}
 
 private:
-	__attribute__((noinline)) SceInt32 EnqueueRequest(IntrusivePtr<SiRequestBase> &req)
+	SceInt32 EnqueueRequest(IntrusivePtr<SiRequestBase> &req)
 	{
 		if (req.Get() == NULL)
 			return kErrOutOfMemory;
@@ -2358,7 +2358,7 @@ private:
 		return id;
 	}
 
-	__attribute__((noinline)) void ExecuteRequest(IntrusivePtr<SiRequestBase> &req)
+	void ExecuteRequest(IntrusivePtr<SiRequestBase> &req)
 	{
 		SceInt32 err = req->Prepare();
 		if (err >= 0)
@@ -2406,7 +2406,7 @@ private:
 		SiCoreInvokeCallback(this, ev);
 	}
 
-	__attribute__((noinline)) void OnPushEvent(SceInt32 userCtxId, SceInt32 cbId,
+	void OnPushEvent(SceInt32 userCtxId, SceInt32 cbId,
 						   const char *serviceName, const char *pServiceType,
 						   const PushUserInfo *fromUser, const PushUserInfo *toUser,
 						   const char *dataType, const char *body, SceSize bodyLen)
@@ -2479,12 +2479,12 @@ void SiCoreInvokeCallback(void *core, const SiCallbackEvent &ev)
 
 /* --- Public helpers --- */
 
-__attribute__((noinline)) void *CoreAlloc(SceSize size)
+void *CoreAlloc(SceSize size)
 {
 	return sce_paf_malloc(size);
 }
 
-__attribute__((noinline)) void CoreFree(void *ptr)
+void CoreFree(void *ptr)
 {
 	sce_paf_free(ptr);
 }
@@ -2557,7 +2557,7 @@ SceInt32 FormatWStringV(paf::wstring &out, const wchar_t *fmt, ...)
 	return needed;
 }
 
-__attribute__((noinline)) bool GetFileSizePath(const paf::string &path, SceSize *outSize)
+bool GetFileSizePath(const paf::string &path, SceSize *outSize)
 {
 	bool ok = true;
 	SceIoStat *st = static_cast<SceIoStat *>(CoreAlloc(sizeof(SceIoStat)));
@@ -2606,7 +2606,7 @@ paf::wstring Utf8ToUtf16(const paf::string &src)
 	return dst;
 }
 
-__attribute__((noinline)) SceUInt64 GetCurrentTickUs()
+SceUInt64 GetCurrentTickUs()
 {
 	SceRtcTick tick;
 	if (sceRtcGetCurrentNetworkTick(&tick) == 0)
@@ -2637,7 +2637,7 @@ LwMutex::LwMutex() : m_created(false)
 	sce_paf_memset(&m_work, 0, sizeof(m_work));
 }
 
-__attribute__((noinline)) LwMutex::~LwMutex()
+LwMutex::~LwMutex()
 {
 	Destroy();
 }
@@ -2649,7 +2649,7 @@ SceInt32 LwMutex::Create(const char *name)
 	return MapKernelSyncError(ret);
 }
 
-__attribute__((noinline)) SceInt32 LwMutex::Destroy()
+SceInt32 LwMutex::Destroy()
 {
 	if (!m_created)
 		return 0;
@@ -2680,7 +2680,7 @@ SceInt32 LwMutex::Unlock()
 
 Sema::Sema() : m_created(false), m_uid(-1) {}
 
-__attribute__((noinline)) Sema::~Sema()
+Sema::~Sema()
 {
 	Destroy();
 }
@@ -2695,7 +2695,7 @@ SceInt32 Sema::Create(const char *name, SceInt32 initCount, SceInt32 maxCount)
 	return 0;
 }
 
-__attribute__((noinline)) SceInt32 Sema::Destroy()
+SceInt32 Sema::Destroy()
 {
 	if (!m_created)
 		return 0;
@@ -2739,9 +2739,9 @@ ScopedLock::~ScopedLock()
 
 /* --- IoFile (0x8103f000..0x8103f140) --- */
 
-__attribute__((noinline)) IoFile::IoFile() : m_reserved(0), m_fd(-1) {}
+IoFile::IoFile() : m_reserved(0), m_fd(-1) {}
 
-__attribute__((noinline)) SceInt32 IoFile::Open(const char *path, SceInt32 mode)
+SceInt32 IoFile::Open(const char *path, SceInt32 mode)
 {
 	if (m_fd >= 0) {
 		sceIoClose(m_fd);
@@ -2800,7 +2800,7 @@ SceOff IoFile::Tell()
 
 /* --- Language / boundary / JSON unescape utilities --- */
 
-__attribute__((noinline)) const char *GetNpLanguageString(SceInt32 langId)
+const char *GetNpLanguageString(SceInt32 langId)
 {
 	switch (langId) {
 	case 0: return "ja";
@@ -2827,7 +2827,7 @@ __attribute__((noinline)) const char *GetNpLanguageString(SceInt32 langId)
 	}
 }
 
-__attribute__((noinline)) const char *GetNpSystemLanguage()
+const char *GetNpSystemLanguage()
 {
 	SceInt32 langId = 1;
 	if (sceRegMgrSystemParamGetInt(0x00037502, &langId) != 0)
@@ -2835,7 +2835,7 @@ __attribute__((noinline)) const char *GetNpSystemLanguage()
 	return GetNpLanguageString(langId);
 }
 
-__attribute__((noinline)) void GenerateMultipartBoundary(paf::string &outBoundary)
+void GenerateMultipartBoundary(paf::string &outBoundary)
 {
 	char buf[49];
 	sce_paf_memset(buf, 0, sizeof(buf));
@@ -2879,25 +2879,25 @@ void UnescapeJsonRange(const char *begin, const char *end, paf::string &out)
 SiNpTitleDetail::SiNpTitleDetail() {}
 SiNpTitleDetail::~SiNpTitleDetail() {}
 
-__attribute__((noinline)) void SiNpTitleDetail::SetNpTitleId(const char *str, SceSize len) { m_npTitleId.assign(str, len); }
-__attribute__((noinline)) void SiNpTitleDetail::SetNpTitleName(const char *str, SceSize len) { m_npTitleName.assign(str, len); }
-__attribute__((noinline)) void SiNpTitleDetail::SetNpTitleIconUrl(const char *str, SceSize len) { m_npTitleIconUrl.assign(str, len); }
-__attribute__((noinline)) void SiNpTitleDetail::SetNpCommunicationId(const char *str, SceSize len) { m_npCommunicationId.assign(str, len); }
-__attribute__((noinline)) void SiNpTitleDetail::SetContentId(const char *str, SceSize len) { m_contentId.assign(str, len); }
+void SiNpTitleDetail::SetNpTitleId(const char *str, SceSize len) { m_npTitleId.assign(str, len); }
+void SiNpTitleDetail::SetNpTitleName(const char *str, SceSize len) { m_npTitleName.assign(str, len); }
+void SiNpTitleDetail::SetNpTitleIconUrl(const char *str, SceSize len) { m_npTitleIconUrl.assign(str, len); }
+void SiNpTitleDetail::SetNpCommunicationId(const char *str, SceSize len) { m_npCommunicationId.assign(str, len); }
+void SiNpTitleDetail::SetContentId(const char *str, SceSize len) { m_contentId.assign(str, len); }
 
-__attribute__((noinline)) SiMember::SiMember() : m_platform(PLATFORM_NONE) {}
+SiMember::SiMember() : m_platform(PLATFORM_NONE) {}
 SiMember::~SiMember() {}
-__attribute__((noinline)) const char *SiMember::GetOnlineId() const { return m_onlineId.c_str(); }
-__attribute__((noinline)) SceInt32 SiMember::GetPlatform() const { return m_platform; }
-__attribute__((noinline)) void SiMember::SetOnlineId(const char *str, SceSize len) { m_onlineId.assign(str, len); }
-__attribute__((noinline)) void SiMember::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
+const char *SiMember::GetOnlineId() const { return m_onlineId.c_str(); }
+SceInt32 SiMember::GetPlatform() const { return m_platform; }
+void SiMember::SetOnlineId(const char *str, SceSize len) { m_onlineId.assign(str, len); }
+void SiMember::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
 
-__attribute__((noinline)) SiSessionSummary::SiSessionSummary() : m_platform(PLATFORM_NONE) {}
+SiSessionSummary::SiSessionSummary() : m_platform(PLATFORM_NONE) {}
 SiSessionSummary::~SiSessionSummary() {}
-__attribute__((noinline)) void SiSessionSummary::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
-__attribute__((noinline)) void SiSessionSummary::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
-__attribute__((noinline)) void SiSessionSummary::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-__attribute__((noinline)) void SiSessionSummary::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
+void SiSessionSummary::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
+void SiSessionSummary::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
+void SiSessionSummary::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
+void SiSessionSummary::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
 
 SiSession::SiSession()
 	: m_sessionType(SESSION_TYPE_NONE),
@@ -2921,10 +2921,10 @@ SceInt32 SiSession::GetMemberPlatform(SceSize idx) const
 	return m_members[idx]->GetPlatform();
 }
 
-__attribute__((noinline)) void SiSession::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-__attribute__((noinline)) void SiSession::SetCreatorOnlineId(const char *str, SceSize len) { m_creatorOnlineId.assign(str, len); }
+void SiSession::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
+void SiSession::SetCreatorOnlineId(const char *str, SceSize len) { m_creatorOnlineId.assign(str, len); }
 
-__attribute__((noinline)) void SiSession::SetSessionTypeString(const char *str, SceSize len)
+void SiSession::SetSessionTypeString(const char *str, SceSize len)
 {
 	if (sce_paf_strncmp(str, "owner-bind", len) == 0)
 		m_sessionType = SESSION_TYPE_OWNER_BIND;
@@ -2932,7 +2932,7 @@ __attribute__((noinline)) void SiSession::SetSessionTypeString(const char *str, 
 		m_sessionType = SESSION_TYPE_OWNER_MIGRATION;
 }
 
-__attribute__((noinline)) void SiSession::SetSessionPrivacyString(const char *str, SceSize len)
+void SiSession::SetSessionPrivacyString(const char *str, SceSize len)
 {
 	if (sce_paf_strncmp(str, "public", len) == 0)
 		m_sessionPrivacy = SESSION_PRIVACY_PUBLIC;
@@ -2940,26 +2940,26 @@ __attribute__((noinline)) void SiSession::SetSessionPrivacyString(const char *st
 		m_sessionPrivacy = SESSION_PRIVACY_PRIVATE;
 }
 
-__attribute__((noinline)) void SiSession::SetSessionMaxUserString(const char *str, SceSize len)
+void SiSession::SetSessionMaxUserString(const char *str, SceSize len)
 {
 	paf::string s;
 	s.assign(str, len);
 	m_sessionMaxUser = static_cast<SceUInt32>(sce_paf_atoll(s.c_str()));
 }
 
-__attribute__((noinline)) void SiSession::SetSessionNameUtf8(const char *str)
+void SiSession::SetSessionNameUtf8(const char *str)
 {
 	paf::string s(str != NULL ? str : "");
 	m_sessionName = Utf8ToUtf16(s);
 }
 
-__attribute__((noinline)) void SiSession::SetSessionStatusUtf8(const char *str)
+void SiSession::SetSessionStatusUtf8(const char *str)
 {
 	paf::string s(str != NULL ? str : "");
 	m_sessionStatus = Utf8ToUtf16(s);
 }
 
-__attribute__((noinline)) void SiSession::SetSessionCreateTimeMs(const char *str, SceSize len)
+void SiSession::SetSessionCreateTimeMs(const char *str, SceSize len)
 {
 	paf::string s;
 	s.assign(str, len);
@@ -2975,26 +2975,26 @@ __attribute__((noinline)) void SiSession::SetSessionCreateTimeMs(const char *str
 	m_sessionCreateTick = tick.tick;
 }
 
-__attribute__((noinline)) void SiSession::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
+void SiSession::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
 
-__attribute__((noinline)) void SiSession::AddAvailablePlatform(const char *str, SceSize len)
+void SiSession::AddAvailablePlatform(const char *str, SceSize len)
 {
 	SceInt32 plat = ParsePlatformName(str, len);
 	m_availablePlatforms.push_back(plat);
 	m_platformMask |= static_cast<SceUInt32>(plat);
 }
 
-__attribute__((noinline)) void SiSession::SetSessionLockFlagString(const char *str, SceSize len)
+void SiSession::SetSessionLockFlagString(const char *str, SceSize len)
 {
 	m_sessionLockFlag = (sce_paf_strncmp(str, "true", len) == 0);
 }
 
-__attribute__((noinline)) void SiSession::SetNpTitleDetail(SiNpTitleDetail *detail)
+void SiSession::SetNpTitleDetail(SiNpTitleDetail *detail)
 {
 	m_npTitleDetail = detail;
 }
 
-__attribute__((noinline)) void SiSession::AddMember(SiMember *member)
+void SiSession::AddMember(SiMember *member)
 {
 	m_members.push_back(IntrusivePtr<SiMember>(member));
 }
@@ -3014,29 +3014,29 @@ SiInvitation::SiInvitation()
 
 SiInvitation::~SiInvitation() {}
 
-__attribute__((noinline)) void SiInvitation::SetInvitationId(const char *str, SceSize len) { m_invitationId.assign(str, len); }
-__attribute__((noinline)) void SiInvitation::SetSeenFlagString(const char *str, SceSize len) { m_seenFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-__attribute__((noinline)) void SiInvitation::SetUsedFlagString(const char *str, SceSize len) { m_usedFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-__attribute__((noinline)) void SiInvitation::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-__attribute__((noinline)) void SiInvitation::SetSubjectUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_subject = Utf8ToUtf16(s); }
-__attribute__((noinline)) void SiInvitation::SetReceivedDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_receivedDateTick = ParseIsoDateToTick(iso); }
-__attribute__((noinline)) void SiInvitation::SetUpdateDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_updateDateTick = ParseIsoDateToTick(iso); }
-__attribute__((noinline)) void SiInvitation::SetInvalidFlagString(const char *str, SceSize len) { m_invalidFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-__attribute__((noinline)) void SiInvitation::SetMessageUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_message = Utf8ToUtf16(s); }
+void SiInvitation::SetInvitationId(const char *str, SceSize len) { m_invitationId.assign(str, len); }
+void SiInvitation::SetSeenFlagString(const char *str, SceSize len) { m_seenFlag = (sce_paf_strncmp(str, "true", len) == 0); }
+void SiInvitation::SetUsedFlagString(const char *str, SceSize len) { m_usedFlag = (sce_paf_strncmp(str, "true", len) == 0); }
+void SiInvitation::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
+void SiInvitation::SetSubjectUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_subject = Utf8ToUtf16(s); }
+void SiInvitation::SetReceivedDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_receivedDateTick = ParseIsoDateToTick(iso); }
+void SiInvitation::SetUpdateDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_updateDateTick = ParseIsoDateToTick(iso); }
+void SiInvitation::SetInvalidFlagString(const char *str, SceSize len) { m_invalidFlag = (sce_paf_strncmp(str, "true", len) == 0); }
+void SiInvitation::SetMessageUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_message = Utf8ToUtf16(s); }
 
-__attribute__((noinline)) void SiInvitation::AddAvailablePlatform(const char *str, SceSize len)
+void SiInvitation::AddAvailablePlatform(const char *str, SceSize len)
 {
 	SceInt32 plat = ParsePlatformName(str, len);
 	m_availablePlatforms.push_back(plat);
 	m_platformMask |= static_cast<SceUInt32>(plat);
 }
 
-__attribute__((noinline)) void SiInvitation::SetFromOnlineId(const char *str, SceSize len) { m_fromOnlineId.assign(str, len); }
-__attribute__((noinline)) void SiInvitation::SetSession(SiSession *session) { m_session = session; }
-__attribute__((noinline)) void SiInvitation::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
-__attribute__((noinline)) void SiInvitation::SetExpiredDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_expiredDateTick = ParseIsoDateToTick(iso); }
-__attribute__((noinline)) void SiInvitation::SetHasIndexIconString(const char *str, SceSize len) { m_hasIndexIcon = (sce_paf_strncmp(str, "true", len) == 0); }
-__attribute__((noinline)) void SiInvitation::SetPostTypeString(const char *str, SceSize len) { (void)len; m_postType = sce_paf_atoi(str); }
+void SiInvitation::SetFromOnlineId(const char *str, SceSize len) { m_fromOnlineId.assign(str, len); }
+void SiInvitation::SetSession(SiSession *session) { m_session = session; }
+void SiInvitation::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
+void SiInvitation::SetExpiredDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_expiredDateTick = ParseIsoDateToTick(iso); }
+void SiInvitation::SetHasIndexIconString(const char *str, SceSize len) { m_hasIndexIcon = (sce_paf_strncmp(str, "true", len) == 0); }
+void SiInvitation::SetPostTypeString(const char *str, SceSize len) { (void)len; m_postType = sce_paf_atoi(str); }
 
 /* --- Factory entrypoints --- */
 

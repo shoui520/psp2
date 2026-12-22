@@ -170,7 +170,6 @@ static inline __attribute__((always_inline)) void HideWidgetImmediate(paf::ui::W
 /* ---------------- PaJobQueueHolder (0x8102ca76..0x8102cb54) ---------------- */
 
 /* 0x8102ca76 */
-__attribute__((noinline))
 static SceInt32 CreatePaJobQueue()
 {
 	if (s_paJobQueueHolder == NULL) {
@@ -188,7 +187,6 @@ static SceInt32 CreatePaJobQueue()
 }
 
 /* 0x8102cb02 */
-__attribute__((noinline))
 static SceInt32 DestroyPaJobQueue()
 {
 	PaJobQueueHolder *holder = s_paJobQueueHolder;
@@ -212,7 +210,7 @@ static SceInt32 DestroyPaJobQueue()
 class PaPageManager {
 public:
 	/* 0x8102dfbe */
-	__attribute__((noinline)) paf::ui::Scene *OpenPage(const paf::IDParam &pageId)
+	paf::ui::Scene *OpenPage(const paf::IDParam &pageId)
 	{
 		paf::Plugin::PageOpenParam openParam;
 		paf::ui::Scene *scene = NULL;
@@ -226,7 +224,7 @@ public:
 	}
 
 	/* 0x8102e01e */
-	__attribute__((noinline)) void ClosePage(const paf::IDParam &pageId)
+	void ClosePage(const paf::IDParam &pageId)
 	{
 		if (pageId.GetIDHash() != 0u) {
 			paf::Plugin::PageCloseParam closeParam;
@@ -235,14 +233,14 @@ public:
 	}
 
 	/* 0x8102e066 */
-	__attribute__((noinline)) void CloseAllPages()
+	void CloseAllPages()
 	{
 		if (s_paPageMgr != NULL)
 			s_paPageMgr->m_plugin->PageCloseAll();
 	}
 
 	/* 0x8102e07e */
-	__attribute__((noinline)) static void Create(paf::Plugin *plugin)
+	static void Create(paf::Plugin *plugin)
 	{
 		if (s_paPageMgr == NULL) {
 			PaPageManager *mgr = new PaPageManager();
@@ -255,7 +253,7 @@ public:
 	}
 
 	/* 0x8102e0ae */
-	__attribute__((noinline)) static void Destroy()
+	static void Destroy()
 	{
 		if (s_paPageMgr != NULL) {
 			s_paPageMgr->m_plugin->PageCloseAll();
@@ -265,7 +263,7 @@ public:
 	}
 
 	/* 0x8102e0e0 */
-	__attribute__((noinline)) static PaPageManager *Instance()
+	static PaPageManager *Instance()
 	{
 		return s_paPageMgr;
 	}
@@ -407,18 +405,18 @@ typedef char JobGetMeInfoSize[sizeof(JobGetMeInfo) == 368 ? 1 : -1];
 class PaProfileJumpHelper {
 public:
 	/* 0x8102ddc8 */
-	__attribute__((noinline)) explicit PaProfileJumpHelper(paf::Plugin *plugin)
+	explicit PaProfileJumpHelper(paf::Plugin *plugin)
 		: m_plugin(plugin)
 	{
 	}
 
 	/* 0x8102ddcc */
-	__attribute__((noinline)) ~PaProfileJumpHelper()
+	~PaProfileJumpHelper()
 	{
 	}
 
 	/* 0x8102ddd0 */
-	__attribute__((noinline)) SceInt32 LaunchProfile(const SceNpId *npId, SceInt64 activityId)
+	SceInt32 LaunchProfile(const SceNpId *npId, SceInt64 activityId)
 	{
 		if (npId == NULL)
 			return -1;
@@ -446,7 +444,7 @@ public:
 	}
 
 	/* 0x8102de88 */
-	__attribute__((noinline)) SceInt32 CheckCanPushOrShowError();
+	SceInt32 CheckCanPushOrShowError();
 
 	paf::Plugin *m_plugin;
 };
@@ -457,7 +455,7 @@ public:
 class PaAppController {
 public:
 	/* 0x8102cb54 */
-	__attribute__((noinline)) static void Create(paf::Plugin *plugin)
+	static void Create(paf::Plugin *plugin)
 	{
 		if (s_paApp == NULL) {
 			PaAppController *app = new PaAppController();
@@ -481,17 +479,17 @@ public:
 	}
 
 	/* 0x8102cbcc */
-	__attribute__((noinline)) static void Destroy();
+	static void Destroy();
 
 	/* 0x8102cc2a */
-	__attribute__((noinline)) SceInt32 Open(const PaOpenParam &param,
+	SceInt32 Open(const PaOpenParam &param,
 						PaAppEventCallback cb, void *cbArg);
 
 	/* 0x8102cd3e */
-	__attribute__((noinline)) SceInt32 Close();
+	SceInt32 Close();
 
 	/* 0x8102ceb4 */
-	__attribute__((noinline)) SceInt32 CloseByName(const char *viewName)
+	SceInt32 CloseByName(const char *viewName)
 	{
 		if (sce_paf_strncmp(viewName, "t_pa_list", 4u) != 0)
 			return -1;
@@ -502,7 +500,7 @@ public:
 	}
 
 	/* 0x8102cef0 */
-	__attribute__((noinline)) static void SetupBackButton()
+	static void SetupBackButton()
 	{
 		SubPluginDeleteBackButtonCallback(paf::ui::ButtonBase::CB_BTN_DECIDE, NULL, NULL);
 		SubPluginSetBackButtonCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
@@ -526,7 +524,7 @@ public:
 				       paf::ui::Event *e, void *userData);
 
 	/* 0x8102d3c2 */
-	__attribute__((noinline)) static void StartRefreshAnim()
+	static void StartRefreshAnim()
 	{
 		if (s_paApp->m_refreshSpinning)
 			return;
@@ -562,7 +560,7 @@ public:
 				  paf::ui::Event *e, void *userData);
 
 	/* 0x8102d7b4 */
-	__attribute__((noinline)) static void StopRefreshAnim()
+	static void StopRefreshAnim()
 	{
 		if (!s_paApp->m_refreshSpinning)
 			return;
@@ -626,7 +624,7 @@ SceInt32 PaProfileJumpHelper::CheckCanPushOrShowError()
 class PaSyncManager {
 public:
 	/* 0x8102d9b4 */
-	__attribute__((noinline)) static void Create(paf::Plugin *plugin)
+	static void Create(paf::Plugin *plugin)
 	{
 		if (plugin == NULL)
 			return;
@@ -645,24 +643,24 @@ public:
 	}
 
 	/* 0x8102da20 */
-	__attribute__((noinline)) static void Destroy();
+	static void Destroy();
 
 	/* 0x8102daca */
-	__attribute__((noinline)) void SetNpId(const SceNpId *npId)
+	void SetNpId(const SceNpId *npId)
 	{
 		if (npId != NULL)
 			sce_paf_memcpy(&m_npId, npId, sizeof(m_npId));
 	}
 
 	/* 0x8102dad8 */
-	__attribute__((noinline)) void GetNpId(SceNpId *outNpId) const
+	void GetNpId(SceNpId *outNpId) const
 	{
 		if (outNpId != NULL)
 			sce_paf_memcpy(outNpId, &m_npId, sizeof(m_npId));
 	}
 
 	/* 0x8102daec */
-	__attribute__((noinline)) void BuildQueryCondition(ActivityDbQueryCondition *outCond)
+	void BuildQueryCondition(ActivityDbQueryCondition *outCond)
 	{
 		paf::string jid;
 		SubPluginNpIdToJid(&m_npId, &jid, false);
@@ -671,7 +669,7 @@ public:
 	}
 
 	/* 0x8102db44 */
-	__attribute__((noinline)) void StartSync()
+	void StartSync()
 	{
 		if (m_syncing)
 			return;
@@ -866,7 +864,7 @@ typedef char ContactsPaLv2CommentVisualizerFactorySize[sizeof(ContactsPaLv2Comme
 class ContactsPaStatusDialog : public filelist::ActivityStatusDialog {
 public:
 	/* 0x81030aa0 */
-	__attribute__((noinline)) ContactsPaStatusDialog(
+	ContactsPaStatusDialog(
 		paf::ui::Widget *parent,
 		ContactsPaLv1StatusVisualizer *ownerVis,
 		paf::Plugin *plugin,
@@ -971,7 +969,7 @@ public:
 	virtual void OnDialogClosed();
 
 	/* 0x81030d54 */
-	__attribute__((noinline)) void BeginProfileJump();
+	void BeginProfileJump();
 
 	/* 0x81030fd8 */
 	static void OnDialogBackButton(int32_t type, paf::ui::Handler *self,
@@ -1024,7 +1022,7 @@ public:
 class ContactsPaLv1StatusVisualizer : public filelist::Lv1StatusActivityVisualizer {
 public:
 	/* 0x8102ffc0 */
-	__attribute__((noinline)) ContactsPaLv1StatusVisualizer(
+	ContactsPaLv1StatusVisualizer(
 		paf::ui::Widget *parent, paf::Plugin *plugin,
 		paf::cache::CacheManager *cacheManager,
 		paf::common::SharedPtr<filelist::Live2Iterator> iterator,
@@ -1140,16 +1138,16 @@ public:
 	}
 
 	/* 0x810300ec */
-	__attribute__((noinline)) void BeginProfileJump();
+	void BeginProfileJump();
 
 	/* 0x8103045a */
-	__attribute__((noinline)) static void RestoreListAfterDialog();
+	static void RestoreListAfterDialog();
 
 	/* 0x810305aa */
-	__attribute__((noinline)) static void HideListForDialog();
+	static void HideListForDialog();
 
 	/* 0x810306d8 */
-	__attribute__((noinline)) void MarkAutoOpenDetail(
+	void MarkAutoOpenDetail(
 		const paf::intrusive_ptr<filelist::Live2Record> &record)
 	{
 		if (record->GetRecordKind() == filelist::LIVE2_RECORD_STATUS) {
@@ -1292,7 +1290,7 @@ typedef char ContactsPaLv1StatusVisualizerFactorySize[sizeof(ContactsPaLv1Status
 class PaListView {
 public:
 	/* 0x8102e0f0 */
-	__attribute__((noinline)) PaListView(paf::Plugin *plugin, paf::ui::Widget *rootWidget)
+	PaListView(paf::Plugin *plugin, paf::ui::Widget *rootWidget)
 		: m_plugin(plugin),
 		  m_rootWidget(rootWidget),
 		  m_fileList(NULL),
@@ -1310,24 +1308,24 @@ public:
 	}
 
 	/* 0x8102e13c */
-	__attribute__((noinline)) ~PaListView()
+	~PaListView()
 	{
 	}
 
 	/* 0x8102e168 */
-	__attribute__((noinline)) SceInt32 Init()
+	SceInt32 Init()
 	{
 		return 0;
 	}
 
 	/* 0x8102e16c */
-	__attribute__((noinline)) SceInt32 Term()
+	SceInt32 Term()
 	{
 		return 0;
 	}
 
 	/* 0x8102e170 */
-	__attribute__((noinline)) void Start()
+	void Start()
 	{
 		SceNpId targetNpId;
 		s_paSyncMgr->GetNpId(&targetNpId);
@@ -1343,10 +1341,10 @@ public:
 	}
 
 	/* 0x8102e2c2 */
-	__attribute__((noinline)) void SetupListView();
+	void SetupListView();
 
 	/* 0x8102eb2e */
-	__attribute__((noinline)) void CancelJobs()
+	void CancelJobs()
 	{
 		if (m_jobSlots.Contains(0u)) {
 			paf::common::SharedPtr<paf::job::JobItem> item = m_jobSlots.Get(0u);
@@ -1357,7 +1355,7 @@ public:
 	}
 
 	/* 0x8102ebd6 */
-	__attribute__((noinline)) void PlayTransition(int32_t mode, paf::ui::Widget *headerWidget,
+	void PlayTransition(int32_t mode, paf::ui::Widget *headerWidget,
 						      paf::ui::Widget *listWidget,
 						      paf::ui::Widget *pageWidget,
 						      paf::ui::HandlerCB finishCb, void *finishArg)
@@ -1453,7 +1451,7 @@ public:
 	}
 
 	/* 0x8102edc8 */
-	__attribute__((noinline)) void RefreshAfterSync()
+	void RefreshAfterSync()
 	{
 		if (m_cellSource != NULL) {
 			m_cellSource->RequestRefresh(2);
@@ -1462,7 +1460,7 @@ public:
 	}
 
 	/* 0x8102ede0 */
-	__attribute__((noinline)) void UpdateEmptyMessage()
+	void UpdateEmptyMessage()
 	{
 		if (m_plugin == NULL || m_fileList == NULL)
 			return;
@@ -1504,7 +1502,7 @@ public:
 	}
 
 	/* 0x8102f194 */
-	__attribute__((noinline)) void OnCountChanged(int count)
+	void OnCountChanged(int count)
 	{
 		m_itemCount = count;
 		if (!m_syncDone)
@@ -1758,7 +1756,7 @@ typedef char PaListViewSize[sizeof(PaListView) == 408 ? 1 : -1];
 class PaListController {
 public:
 	/* 0x8102dca4 */
-	__attribute__((noinline)) static void Create(paf::Plugin *plugin)
+	static void Create(paf::Plugin *plugin)
 	{
 		if (s_paListCtrl == NULL) {
 			PaListController *ctrl = new PaListController();
@@ -1771,13 +1769,13 @@ public:
 	}
 
 	/* 0x8102dcd4 */
-	__attribute__((noinline)) paf::ui::FileList *GetFileList() const
+	paf::ui::FileList *GetFileList() const
 	{
 		return (m_view != NULL) ? m_view->m_fileList : NULL;
 	}
 
 	/* 0x8102dce0 */
-	__attribute__((noinline)) void CloseView()
+	void CloseView()
 	{
 		if (m_view != NULL) {
 			filelist::activityUiTermFileList(m_view->m_fileList);
@@ -1789,7 +1787,7 @@ public:
 	}
 
 	/* 0x8102dd0c */
-	__attribute__((noinline)) static void Destroy()
+	static void Destroy()
 	{
 		PaListController *ctrl = s_paListCtrl;
 		if (ctrl != NULL) {
@@ -1807,7 +1805,7 @@ public:
 	}
 
 	/* 0x8102dd64 */
-	__attribute__((noinline)) void OpenView(paf::ui::Widget *rootWidget)
+	void OpenView(paf::ui::Widget *rootWidget)
 	{
 		if (rootWidget == NULL || m_plugin == NULL)
 			return;
@@ -1819,7 +1817,7 @@ public:
 	}
 
 	/* 0x8102dd9a */
-	__attribute__((noinline)) void PlayTransition(int32_t mode, paf::ui::Widget *headerWidget,
+	void PlayTransition(int32_t mode, paf::ui::Widget *headerWidget,
 						      paf::ui::Widget *listWidget,
 						      paf::ui::Widget *pageWidget,
 						      paf::ui::HandlerCB finishCb, void *finishArg)
@@ -1831,7 +1829,7 @@ public:
 	}
 
 	/* 0x8102ddba */
-	__attribute__((noinline)) paf::ui::Widget *GetRootWidget() const
+	paf::ui::Widget *GetRootWidget() const
 	{
 		return (m_view != NULL) ? m_view->m_rootWidget : NULL;
 	}
@@ -2392,7 +2390,6 @@ void ContactsPaExit(paf::Plugin *plugin)
 /* ---------------- SceNpUtility Init/Term (0x810316f0..0x810317e0) ---------------- */
 
 /* 0x810316f0: SceNpUtility internal initialization */
-__attribute__((noinline))
 SceInt32 NpUtilInitInternal(SceUInt32 mode, void *(*allocFn)(SceSize), void (*freeFn)(void *),
 			    SceSize poolSize, void *poolMem)
 {

@@ -330,7 +330,7 @@ static inline __attribute__((always_inline)) void SetTextFromHash(ui::Widget *w,
 	SetTextFromId(w, IDParam(hash));
 }
 
-static __attribute__((noinline)) wstring Utf8ToWstring(const string &str)
+static wstring Utf8ToWstring(const string &str)
 {
 	wstring out;
 	common::Utf8ToUtf16(str, &out, 0);
@@ -384,7 +384,7 @@ static void Ps1OnCustomButtonRowClick(int32_t eventId, ui::Handler *handler,
 static void Ps1OnScreenModePopupClose(SceInt32 selectedIndex, void *userData);
 
 /* 0x810037DC */
-static __attribute__((noinline)) void Ps1DimBackgroundPlane(CompatMenuRoot *root)
+static void Ps1DimBackgroundPlane(CompatMenuRoot *root)
 {
 	for (SceInt32 i = 0; i < 5; ++i) {
 		PageHistoryEntry *entry = root->m_pageStack->GetFromTop(i);
@@ -399,7 +399,7 @@ static __attribute__((noinline)) void Ps1DimBackgroundPlane(CompatMenuRoot *root
 }
 
 /* 0x810039E4 */
-static __attribute__((noinline)) void Ps1RestoreBackgroundPlane(CompatMenuRoot *root)
+static void Ps1RestoreBackgroundPlane(CompatMenuRoot *root)
 {
 	for (SceInt32 i = 0; i < 5; ++i) {
 		PageHistoryEntry *entry = root->m_pageStack->GetFromTop(i);
@@ -414,7 +414,7 @@ static __attribute__((noinline)) void Ps1RestoreBackgroundPlane(CompatMenuRoot *
 }
 
 /* 0x81003BEC */
-static __attribute__((noinline)) void Ps1OnBilinearCheckBox(int32_t eventId, ui::Handler *handler,
+static void Ps1OnBilinearCheckBox(int32_t eventId, ui::Handler *handler,
 							    ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -429,7 +429,7 @@ static __attribute__((noinline)) void Ps1OnBilinearCheckBox(int32_t eventId, ui:
 }
 
 /* 0x81003C44 */
-static __attribute__((noinline)) void Ps1OnDispPocketStationCheckBox(int32_t eventId,
+static void Ps1OnDispPocketStationCheckBox(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -441,7 +441,7 @@ static __attribute__((noinline)) void Ps1OnDispPocketStationCheckBox(int32_t eve
 }
 
 /* 0x81003CD4 */
-static __attribute__((noinline)) SceInt32 Ps1OtherMenuGetItemIdByRow(SceInt32 row)
+static SceInt32 Ps1OtherMenuGetItemIdByRow(SceInt32 row)
 {
 	SceInt32 vis = 0;
 	for (SceUInt32 i = 0; i < 5; ++i) {
@@ -458,7 +458,7 @@ static __attribute__((noinline)) SceInt32 Ps1OtherMenuGetItemIdByRow(SceInt32 ro
 }
 
 /* 0x81003D32 */
-static __attribute__((noinline)) SceInt32 Ps1OtherMenuGetItemCount(void)
+static SceInt32 Ps1OtherMenuGetItemCount(void)
 {
 	SceInt32 count = 0;
 	for (SceUInt32 i = 0; i < 5; ++i) {
@@ -473,7 +473,7 @@ static __attribute__((noinline)) SceInt32 Ps1OtherMenuGetItemCount(void)
 }
 
 /* 0x81004E34 */
-static __attribute__((noinline)) SceBool Ps1ControllerMenuIsItemVisible(SceInt32 itemId)
+static SceBool Ps1ControllerMenuIsItemVisible(SceInt32 itemId)
 {
 	if (itemId == 1)
 		return system::Capability::HasFrontTouch() ? SCE_TRUE : SCE_FALSE;
@@ -485,7 +485,7 @@ static __attribute__((noinline)) SceBool Ps1ControllerMenuIsItemVisible(SceInt32
 }
 
 /* 0x81004EB8 */
-static __attribute__((noinline)) SceInt32 Ps1ControllerMenuGetItemIdByRow(SceInt32 row)
+static SceInt32 Ps1ControllerMenuGetItemIdByRow(SceInt32 row)
 {
 	SceInt32 vis = 0;
 	for (SceInt32 i = 0; i < 6; ++i) {
@@ -903,7 +903,7 @@ static Ps1BackTouchInputListener *s_ps1BackTouchListenerRaw = NULL;
  * ========================================================================= */
 
 /* 0x8101D41A */
-static __attribute__((noinline)) void Ps1OnCustomRowFirstTextLayout(int32_t eventId,
+static void Ps1OnCustomRowFirstTextLayout(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -923,7 +923,7 @@ static __attribute__((noinline)) void Ps1OnCustomRowFirstTextLayout(int32_t even
 }
 
 /* 0x8101D676 */
-static __attribute__((noinline)) void Ps1OnCustomRowSecondTextLayout(int32_t eventId,
+static void Ps1OnCustomRowSecondTextLayout(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -949,7 +949,7 @@ static __attribute__((noinline)) void Ps1OnCustomRowSecondTextLayout(int32_t eve
  * ========================================================================= */
 
 /* 0x81017566 */
-static __attribute__((noinline)) void Ps1CustomScreenCommitRect(float w, float h, float x, float y)
+static void Ps1CustomScreenCommitRect(float w, float h, float x, float y)
 {
 	SceInt32 iw = static_cast<SceInt32>(w);
 	SceInt32 ih = static_cast<SceInt32>(h);
@@ -988,7 +988,7 @@ static __attribute__((noinline)) void Ps1CustomScreenCommitRect(float w, float h
 }
 
 /* 0x810177F8 */
-static __attribute__((noinline)) void Ps1CustomScreenApplyPackedRect(SceInt32 packedSize, SceInt32 packedPos)
+static void Ps1CustomScreenApplyPackedRect(SceInt32 packedSize, SceInt32 packedPos)
 {
 	ui::Widget *plane = g_compatMenuRoot->m_customScreenPlane;
 	if (plane == NULL)
@@ -1012,7 +1012,7 @@ static __attribute__((noinline)) void Ps1CustomScreenApplyPackedRect(SceInt32 pa
 }
 
 /* 0x8101765A */
-static __attribute__((noinline)) void Ps1CustomScreenSyncFromPlane(void)
+static void Ps1CustomScreenSyncFromPlane(void)
 {
 	ui::Widget *plane = g_compatMenuRoot->m_customScreenPlane;
 	if (plane == NULL)
@@ -1035,7 +1035,7 @@ static __attribute__((noinline)) void Ps1CustomScreenSyncFromPlane(void)
 }
 
 /* 0x8101B4AC */
-static __attribute__((noinline)) void Ps1CustomScreenSyncToPlane(void)
+static void Ps1CustomScreenSyncToPlane(void)
 {
 	ui::Widget *plane = g_compatMenuRoot->m_customScreenPlane;
 	if (plane == NULL)
@@ -1057,7 +1057,7 @@ static __attribute__((noinline)) void Ps1CustomScreenSyncToPlane(void)
 }
 
 /* 0x8101B452 */
-static __attribute__((noinline)) void Ps1OnCustomScreenFadeOutDone(Timer *timer,
+static void Ps1OnCustomScreenFadeOutDone(Timer *timer,
 	ui::AnimListener *listener, void *widget, void *userData, void *opt)
 {
 	(void)timer;
@@ -1071,7 +1071,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenFadeOutDone(Timer *timer,
 }
 
 /* 0x8101B2AA */
-static __attribute__((noinline)) void Ps1CloseCustomScreenEditor(CompatMenuRoot *root)
+static void Ps1CloseCustomScreenEditor(CompatMenuRoot *root)
 {
 	if (root->m_customScreenGroup != NULL) {
 		Ps1CustomScreenSyncFromPlane();
@@ -1082,7 +1082,7 @@ static __attribute__((noinline)) void Ps1CloseCustomScreenEditor(CompatMenuRoot 
 }
 
 /* 0x8101B37C */
-static __attribute__((noinline)) void Ps1OnCustomScreenResetButton(int32_t eventId,
+static void Ps1OnCustomScreenResetButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1098,7 +1098,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenResetButton(int32_t event
 }
 
 /* 0x8101B42C */
-static __attribute__((noinline)) void Ps1OnCustomScreenOkButton(int32_t eventId,
+static void Ps1OnCustomScreenOkButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1109,7 +1109,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenOkButton(int32_t eventId,
 }
 
 /* 0x8101B43E */
-static __attribute__((noinline)) void Ps1OnCustomScreenGroupDestroy(int32_t eventId,
+static void Ps1OnCustomScreenGroupDestroy(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1121,7 +1121,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenGroupDestroy(int32_t even
 }
 
 /* 0x8101B472 */
-static __attribute__((noinline)) void Ps1OnCustomScreenAspectCheckBox(int32_t eventId,
+static void Ps1OnCustomScreenAspectCheckBox(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1139,7 +1139,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenAspectCheckBox(int32_t ev
 }
 
 /* 0x8101B4A4 */
-static __attribute__((noinline)) void Ps1OnCustomScreenDrag(int32_t eventId,
+static void Ps1OnCustomScreenDrag(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1150,7 +1150,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenDrag(int32_t eventId,
 }
 
 /* 0x8101B5EE */
-static __attribute__((noinline)) void Ps1OnCustomScreenPinch(int32_t eventId,
+static void Ps1OnCustomScreenPinch(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1161,7 +1161,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenPinch(int32_t eventId,
 }
 
 /* 0x8101B5E6 */
-static __attribute__((noinline)) void Ps1OnCustomScreenDragBegin(int32_t eventId,
+static void Ps1OnCustomScreenDragBegin(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1172,7 +1172,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenDragBegin(int32_t eventId
 }
 
 /* 0x8101B5F6 */
-static __attribute__((noinline)) void Ps1OnCustomScreenPinchBegin(int32_t eventId,
+static void Ps1OnCustomScreenPinchBegin(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1183,7 +1183,7 @@ static __attribute__((noinline)) void Ps1OnCustomScreenPinchBegin(int32_t eventI
 }
 
 /* 0x810179A2 */
-static __attribute__((noinline)) void Ps1OpenCustomScreenEditor(CompatMenuRoot *root)
+static void Ps1OpenCustomScreenEditor(CompatMenuRoot *root)
 {
 	if (root == NULL || root->m_pageStack == NULL)
 		return;
@@ -1247,7 +1247,7 @@ static __attribute__((noinline)) void Ps1OpenCustomScreenEditor(CompatMenuRoot *
  * ========================================================================= */
 
 /* 0x8101934A */
-static __attribute__((noinline)) void Ps1OnSaveScreenShotResult(SceInt32 status)
+static void Ps1OnSaveScreenShotResult(SceInt32 status)
 {
 	if (s_saveScreenShotDialogId >= 0) {
 		SceCommonGuiDialog_BC311DC0(s_saveScreenShotDialogId);
@@ -1265,7 +1265,7 @@ static __attribute__((noinline)) void Ps1OnSaveScreenShotResult(SceInt32 status)
 }
 
 /* 0x8100FB90 */
-static __attribute__((noinline)) void Ps1SaveScreenShotCallback(SceInt32 status)
+static void Ps1SaveScreenShotCallback(SceInt32 status)
 {
 	thread::CallQueue::main_thread_callqueue.Enqueue("SceCompatPs1SaveScreenShot",
 		reinterpret_cast<void (*)(void *)>(Ps1OnSaveScreenShotResult),
@@ -1273,7 +1273,7 @@ static __attribute__((noinline)) void Ps1SaveScreenShotCallback(SceInt32 status)
 }
 
 /* 0x8100FBB2 */
-static __attribute__((noinline)) void Ps1SaveScreenShotStart(ui::Widget *listItem)
+static void Ps1SaveScreenShotStart(ui::Widget *listItem)
 {
 	SceInt32 rc = g_compatConfig.cbSaveScreenShot(
 		reinterpret_cast<SceInt32>(Ps1SaveScreenShotCallback), NULL);
@@ -1298,7 +1298,7 @@ static __attribute__((noinline)) void Ps1SaveScreenShotStart(ui::Widget *listIte
 }
 
 /* 0x81009338 */
-static __attribute__((noinline)) void Ps1ShowScreenshotConfirmDialog(ui::Widget *listItem)
+static void Ps1ShowScreenshotConfirmDialog(ui::Widget *listItem)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1314,7 +1314,7 @@ static __attribute__((noinline)) void Ps1ShowScreenshotConfirmDialog(ui::Widget 
 }
 
 /* 0x8101209A */
-static __attribute__((noinline)) void Ps1OffscreenCopyLatestFrame(void)
+static void Ps1OffscreenCopyLatestFrame(void)
 {
 	SceInt32 height = 0;
 	SceUInt8 *fb = static_cast<SceUInt8 *>(g_compatConfig.cbGetFrameBuffer(&height));
@@ -1390,7 +1390,7 @@ namespace {
  * ========================================================================= */
 
 /* 0x81008FB8 */
-static __attribute__((noinline)) void Ps1ShowResetGameConfirmDialog(void)
+static void Ps1ShowResetGameConfirmDialog(void)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1403,7 +1403,7 @@ static __attribute__((noinline)) void Ps1ShowResetGameConfirmDialog(void)
 }
 
 /* 0x81009130 */
-static __attribute__((noinline)) void Ps1ShowDiscBlockedNoticeDialog(ui::Widget *listItem)
+static void Ps1ShowDiscBlockedNoticeDialog(ui::Widget *listItem)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1417,7 +1417,7 @@ static __attribute__((noinline)) void Ps1ShowDiscBlockedNoticeDialog(ui::Widget 
 }
 
 /* 0x81018FB2 */
-static __attribute__((noinline)) void Ps1ShowDiscSwitchConfirmDialog(SceInt32 discIndex,
+static void Ps1ShowDiscSwitchConfirmDialog(SceInt32 discIndex,
 								     ui::Widget *listItem)
 {
 	CommonGuiLayoutDialogParam param;
@@ -1432,7 +1432,7 @@ static __attribute__((noinline)) void Ps1ShowDiscSwitchConfirmDialog(SceInt32 di
 }
 
 /* 0x8101917E */
-static __attribute__((noinline)) void Ps1ShowDiscResetConfirmDialog(SceInt32 discIndex,
+static void Ps1ShowDiscResetConfirmDialog(SceInt32 discIndex,
 								    ui::Widget *listItem)
 {
 	CommonGuiLayoutDialogParam param;
@@ -1447,7 +1447,7 @@ static __attribute__((noinline)) void Ps1ShowDiscResetConfirmDialog(SceInt32 dis
 }
 
 /* 0x81019494 */
-static __attribute__((noinline)) void Ps1OnDiscSwitchIconClick(int32_t eventId,
+static void Ps1OnDiscSwitchIconClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1472,7 +1472,7 @@ static __attribute__((noinline)) void Ps1OnDiscSwitchIconClick(int32_t eventId,
 }
 
 /* 0x8101958A */
-static __attribute__((noinline)) void Ps1OnDiscResetIconClick(int32_t eventId,
+static void Ps1OnDiscResetIconClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -1499,7 +1499,7 @@ static __attribute__((noinline)) void Ps1OnDiscResetIconClick(int32_t eventId,
  * ========================================================================= */
 
 /* 0x810134A0 */
-static __attribute__((noinline)) void Ps1ControllerModePopupBind(ui::Widget *item,
+static void Ps1ControllerModePopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1508,7 +1508,7 @@ static __attribute__((noinline)) void Ps1ControllerModePopupBind(ui::Widget *ite
 }
 
 /* 0x810134D4 */
-static __attribute__((noinline)) void Ps1ShowControllerModeAnalogNotice(void)
+static void Ps1ShowControllerModeAnalogNotice(void)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1521,7 +1521,7 @@ static __attribute__((noinline)) void Ps1ShowControllerModeAnalogNotice(void)
 }
 
 /* 0x8101364E */
-static __attribute__((noinline)) void Ps1ControllerModePopupClose(SceInt32 selectedIndex,
+static void Ps1ControllerModePopupClose(SceInt32 selectedIndex,
 								  void *userData)
 {
 	ui::Widget *listItem = static_cast<ui::Widget *>(userData);
@@ -1543,7 +1543,7 @@ static __attribute__((noinline)) void Ps1ControllerModePopupClose(SceInt32 selec
 }
 
 /* 0x810098FC */
-static __attribute__((noinline)) void Ps1OpenControllerModePopup(ui::Widget *listItem)
+static void Ps1OpenControllerModePopup(ui::Widget *listItem)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_compatPlugin;
@@ -1568,7 +1568,7 @@ static __attribute__((noinline)) void Ps1OpenControllerModePopup(ui::Widget *lis
 }
 
 /* 0x8101311C */
-static __attribute__((noinline)) void Ps1LeftStickPopupBind(ui::Widget *item,
+static void Ps1LeftStickPopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1577,7 +1577,7 @@ static __attribute__((noinline)) void Ps1LeftStickPopupBind(ui::Widget *item,
 }
 
 /* 0x8101314C */
-static __attribute__((noinline)) void Ps1ShowLeftStickNotice(void)
+static void Ps1ShowLeftStickNotice(void)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1590,7 +1590,7 @@ static __attribute__((noinline)) void Ps1ShowLeftStickNotice(void)
 }
 
 /* 0x810132C6 */
-static __attribute__((noinline)) void Ps1LeftStickPopupClose(SceInt32 selectedIndex, void *userData)
+static void Ps1LeftStickPopupClose(SceInt32 selectedIndex, void *userData)
 {
 	ui::Widget *listItem = static_cast<ui::Widget *>(userData);
 	if (listItem == NULL)
@@ -1611,7 +1611,7 @@ static __attribute__((noinline)) void Ps1LeftStickPopupClose(SceInt32 selectedIn
 }
 
 /* 0x81009BB2 */
-static __attribute__((noinline)) void Ps1OpenLeftStickPopup(ui::Widget *listItem)
+static void Ps1OpenLeftStickPopup(ui::Widget *listItem)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_compatPlugin;
@@ -1634,7 +1634,7 @@ static __attribute__((noinline)) void Ps1OpenLeftStickPopup(ui::Widget *listItem
 }
 
 /* 0x81012EE2 */
-static __attribute__((noinline)) void Ps1ControllerPortPopupBind(ui::Widget *item,
+static void Ps1ControllerPortPopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1643,7 +1643,7 @@ static __attribute__((noinline)) void Ps1ControllerPortPopupBind(ui::Widget *ite
 }
 
 /* 0x81012F00 */
-static __attribute__((noinline)) void Ps1ControllerPortPopupClose(SceInt32 selectedIndex,
+static void Ps1ControllerPortPopupClose(SceInt32 selectedIndex,
 								  void *userData)
 {
 	ui::Widget *listItem = static_cast<ui::Widget *>(userData);
@@ -1665,7 +1665,7 @@ static __attribute__((noinline)) void Ps1ControllerPortPopupClose(SceInt32 selec
 }
 
 /* 0x81009DAA */
-static __attribute__((noinline)) void Ps1OpenControllerPortPopup(ui::Widget *listItem)
+static void Ps1OpenControllerPortPopup(ui::Widget *listItem)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_compatPlugin;
@@ -1691,7 +1691,7 @@ static __attribute__((noinline)) void Ps1OpenControllerPortPopup(ui::Widget *lis
 }
 
 /* 0x81018C76 */
-static __attribute__((noinline)) void Ps1DiscLoadSpeedPopupBind(ui::Widget *item,
+static void Ps1DiscLoadSpeedPopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1700,7 +1700,7 @@ static __attribute__((noinline)) void Ps1DiscLoadSpeedPopupBind(ui::Widget *item
 }
 
 /* 0x81018CA6 */
-static __attribute__((noinline)) void Ps1ShowFastLoadNotice(void)
+static void Ps1ShowFastLoadNotice(void)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_compatPlugin;
@@ -1713,7 +1713,7 @@ static __attribute__((noinline)) void Ps1ShowFastLoadNotice(void)
 }
 
 /* 0x81018E20 */
-static __attribute__((noinline)) void Ps1DiscLoadSpeedPopupClose(SceInt32 selectedIndex,
+static void Ps1DiscLoadSpeedPopupClose(SceInt32 selectedIndex,
 								 void *userData)
 {
 	ui::Widget *listItem = static_cast<ui::Widget *>(userData);
@@ -1734,7 +1734,7 @@ static __attribute__((noinline)) void Ps1DiscLoadSpeedPopupClose(SceInt32 select
 }
 
 /* 0x8100EED8 */
-static __attribute__((noinline)) void Ps1OpenDiscLoadSpeedPopup(ui::Widget *listItem)
+static void Ps1OpenDiscLoadSpeedPopup(ui::Widget *listItem)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_compatPlugin;
@@ -1758,7 +1758,7 @@ static __attribute__((noinline)) void Ps1OpenDiscLoadSpeedPopup(ui::Widget *list
 }
 
 /* 0x81018ABA */
-static __attribute__((noinline)) void Ps1VolumePopupBind(ui::Widget *item,
+static void Ps1VolumePopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1767,7 +1767,7 @@ static __attribute__((noinline)) void Ps1VolumePopupBind(ui::Widget *item,
 }
 
 /* 0x81018AEC */
-static __attribute__((noinline)) void Ps1VolumePopupClose(SceInt32 selectedIndex, void *userData)
+static void Ps1VolumePopupClose(SceInt32 selectedIndex, void *userData)
 {
 	ui::Widget *listItem = static_cast<ui::Widget *>(userData);
 	if (listItem == NULL)
@@ -1784,7 +1784,7 @@ static __attribute__((noinline)) void Ps1VolumePopupClose(SceInt32 selectedIndex
 }
 
 /* 0x8100F184 */
-static __attribute__((noinline)) void Ps1OpenVolumePopup(ui::Widget *listItem)
+static void Ps1OpenVolumePopup(ui::Widget *listItem)
 {
 	PopupListViewConfig cfg;
 	cfg.plugin = g_compatPlugin;
@@ -1808,7 +1808,7 @@ static __attribute__((noinline)) void Ps1OpenVolumePopup(ui::Widget *listItem)
 }
 
 /* 0x81017298 */
-static __attribute__((noinline)) void Ps1ScreenModePopupBind(ui::Widget *item,
+static void Ps1ScreenModePopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	(void)userData;
@@ -1835,7 +1835,7 @@ static __attribute__((noinline)) void Ps1ScreenModePopupBind(ui::Widget *item,
 }
 
 /* 0x810186C8 */
-static __attribute__((noinline)) void Ps1ScreenModePopupSelect(SceInt32 selectedIndex,
+static void Ps1ScreenModePopupSelect(SceInt32 selectedIndex,
 	const PopupListItemData *itemData, void *userData)
 {
 	(void)itemData;
@@ -1873,7 +1873,7 @@ static __attribute__((noinline)) void Ps1ScreenModePopupSelect(SceInt32 selected
 }
 
 /* 0x810188FA */
-static __attribute__((noinline)) void Ps1OnScreenModePopupClose(SceInt32 selectedIndex, void *userData)
+static void Ps1OnScreenModePopupClose(SceInt32 selectedIndex, void *userData)
 {
 	(void)selectedIndex;
 	g_compatMenuRoot->FadeTopPageWidgets(false);
@@ -1898,7 +1898,7 @@ static __attribute__((noinline)) void Ps1OnScreenModePopupClose(SceInt32 selecte
 }
 
 /* 0x81018AA4 */
-static __attribute__((noinline)) void Ps1ScreenModePopupCloseGuard(SceInt32 selectedIndex,
+static void Ps1ScreenModePopupCloseGuard(SceInt32 selectedIndex,
 								   void *userData)
 {
 	if (g_compatMenuRoot->m_customScreenGroup == NULL)
@@ -1906,7 +1906,7 @@ static __attribute__((noinline)) void Ps1ScreenModePopupCloseGuard(SceInt32 sele
 }
 
 /* 0x8100F430 */
-static __attribute__((noinline)) void Ps1OpenScreenModePopup(ui::Widget *listItem)
+static void Ps1OpenScreenModePopup(ui::Widget *listItem)
 {
 	g_compatMenuRoot->m_screenModeListItem = listItem;
 	g_compatMenuRoot->FadeTopPageWidgets(true);
@@ -1945,7 +1945,7 @@ static __attribute__((noinline)) void Ps1OpenScreenModePopup(ui::Widget *listIte
  * ========================================================================= */
 
 /* 0x8101240A */
-static __attribute__((noinline)) void Ps1CustomButtonChoicePopupBind(ui::Widget *item,
+static void Ps1CustomButtonChoicePopupBind(ui::Widget *item,
 	SceInt32 index, void *userData)
 {
 	if (item == NULL)
@@ -1975,7 +1975,7 @@ static __attribute__((noinline)) void Ps1CustomButtonChoicePopupBind(ui::Widget 
 }
 
 /* 0x810127A2 */
-static __attribute__((noinline)) void Ps1CustomButtonChoicePopupClose(SceInt32 selectedIndex,
+static void Ps1CustomButtonChoicePopupClose(SceInt32 selectedIndex,
 								      void *userData)
 {
 	ui::ListItem *listItem = static_cast<ui::ListItem *>(userData);
@@ -2040,7 +2040,7 @@ static __attribute__((noinline)) void Ps1CustomButtonChoicePopupClose(SceInt32 s
 }
 
 /* 0x8100F8E6 */
-static __attribute__((noinline)) void Ps1OnCustomButtonRowClick(int32_t eventId,
+static void Ps1OnCustomButtonRowClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2080,7 +2080,7 @@ static __attribute__((noinline)) void Ps1OnCustomButtonRowClick(int32_t eventId,
  * ========================================================================= */
 
 /* 0x8100A0AA */
-static __attribute__((noinline)) SceInt32 Ps1GetBackTouchAssign(SceInt32 zone)
+static SceInt32 Ps1GetBackTouchAssign(SceInt32 zone)
 {
 	switch (zone) {
 	case 0: return g_compatSettings.backTouchTopLeft;
@@ -2092,7 +2092,7 @@ static __attribute__((noinline)) SceInt32 Ps1GetBackTouchAssign(SceInt32 zone)
 }
 
 /* 0x81016500 */
-static __attribute__((noinline)) SceInt32 Ps1SetBackTouchAssign(SceInt32 zone, SceUInt32 val)
+static SceInt32 Ps1SetBackTouchAssign(SceInt32 zone, SceUInt32 val)
 {
 	if (val <= 16u) {
 		switch (zone) {
@@ -2107,7 +2107,7 @@ static __attribute__((noinline)) SceInt32 Ps1SetBackTouchAssign(SceInt32 zone, S
 }
 
 /* 0x8100B8EA */
-static __attribute__((noinline)) SceInt32 Ps1GetFrontTouchAssign(SceInt32 zone)
+static SceInt32 Ps1GetFrontTouchAssign(SceInt32 zone)
 {
 	switch (zone) {
 	case 0: return g_compatSettings.touchTopLeft;
@@ -2119,7 +2119,7 @@ static __attribute__((noinline)) SceInt32 Ps1GetFrontTouchAssign(SceInt32 zone)
 }
 
 /* 0x810159A8 */
-static __attribute__((noinline)) SceInt32 Ps1SetFrontTouchAssign(SceInt32 zone, SceUInt32 val)
+static SceInt32 Ps1SetFrontTouchAssign(SceInt32 zone, SceUInt32 val)
 {
 	if (val <= 16u) {
 		switch (zone) {
@@ -2134,7 +2134,7 @@ static __attribute__((noinline)) SceInt32 Ps1SetFrontTouchAssign(SceInt32 zone, 
 }
 
 /* 0x81013E06 */
-static __attribute__((noinline)) SceInt32 Ps1FindFrontTouchZoneFromEntry(PageHistoryEntry *entry)
+static SceInt32 Ps1FindFrontTouchZoneFromEntry(PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->extraWidgetA == NULL)
 		return -1;
@@ -2147,7 +2147,7 @@ static __attribute__((noinline)) SceInt32 Ps1FindFrontTouchZoneFromEntry(PageHis
 }
 
 /* 0x81010660 */
-static __attribute__((noinline)) void Ps1CreateBackTouchCheckmark(SceInt32 optIndex,
+static void Ps1CreateBackTouchCheckmark(SceInt32 optIndex,
 								  PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->extraWidgetB == NULL)
@@ -2181,7 +2181,7 @@ static __attribute__((noinline)) void Ps1CreateBackTouchCheckmark(SceInt32 optIn
 }
 
 /* 0x8101654A */
-static __attribute__((noinline)) void Ps1MoveBackTouchCheckmark(SceInt32 optIndex,
+static void Ps1MoveBackTouchCheckmark(SceInt32 optIndex,
 								PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->extraWidgetB == NULL)
@@ -2197,7 +2197,7 @@ static __attribute__((noinline)) void Ps1MoveBackTouchCheckmark(SceInt32 optInde
 }
 
 /* 0x81017280 */
-static __attribute__((noinline)) void Ps1OnBackTouchPopupTimerClose(int32_t eventId,
+static void Ps1OnBackTouchPopupTimerClose(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2210,7 +2210,7 @@ static __attribute__((noinline)) void Ps1OnBackTouchPopupTimerClose(int32_t even
 }
 
 /* 0x8101686E */
-static __attribute__((noinline)) void Ps1OnBackTouchOptionClick(int32_t eventId,
+static void Ps1OnBackTouchOptionClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2272,7 +2272,7 @@ static __attribute__((noinline)) void Ps1OnBackTouchOptionClick(int32_t eventId,
 }
 
 /* 0x81016CAC */
-static __attribute__((noinline)) void Ps1OnBackTouchPopupClose(SceInt32 selectedIndex, void *userData)
+static void Ps1OnBackTouchPopupClose(SceInt32 selectedIndex, void *userData)
 {
 	(void)selectedIndex;
 	if (s_ps1BackTouchListenerRaw != NULL)
@@ -2305,7 +2305,7 @@ static __attribute__((noinline)) void Ps1OnBackTouchPopupClose(SceInt32 selected
 }
 
 /* 0x81017260 */
-static __attribute__((noinline)) void Ps1OnBackTouchEnterAnimDone(Timer *timer,
+static void Ps1OnBackTouchEnterAnimDone(Timer *timer,
 	ui::AnimListener *listener, void *widget, void *userData, void *opt)
 {
 	(void)timer;
@@ -2318,7 +2318,7 @@ static __attribute__((noinline)) void Ps1OnBackTouchEnterAnimDone(Timer *timer,
 }
 
 /* 0x81016396 */
-static __attribute__((noinline)) void Ps1OnBackTouchOkButton(int32_t eventId,
+static void Ps1OnBackTouchOkButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2339,7 +2339,7 @@ static __attribute__((noinline)) void Ps1OnBackTouchOkButton(int32_t eventId,
 }
 
 /* 0x81010B9A */
-static __attribute__((noinline)) void Ps1OpenBackTouchAssignPopup(PageHistoryEntry *entry)
+static void Ps1OpenBackTouchAssignPopup(PageHistoryEntry *entry)
 {
 	if (entry == NULL)
 		return;
@@ -2478,7 +2478,7 @@ static __attribute__((noinline)) void Ps1OpenBackTouchAssignPopup(PageHistoryEnt
 }
 
 /* 0x8100A0F0 */
-static __attribute__((noinline)) void Ps1OpenBackTouchPage(CompatMenuRoot *root,
+static void Ps1OpenBackTouchPage(CompatMenuRoot *root,
 							   const string &pageId)
 {
 	Plugin::PageOpenParam openParam;
@@ -2599,7 +2599,7 @@ static __attribute__((noinline)) void Ps1OpenBackTouchPage(CompatMenuRoot *root,
 }
 
 /* 0x810138CE */
-static __attribute__((noinline)) void Ps1CreateFrontTouchCheckmark(SceInt32 optIndex,
+static void Ps1CreateFrontTouchCheckmark(SceInt32 optIndex,
 								   PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->extraWidgetB == NULL)
@@ -2633,7 +2633,7 @@ static __attribute__((noinline)) void Ps1CreateFrontTouchCheckmark(SceInt32 optI
 }
 
 /* 0x810159F2 */
-static __attribute__((noinline)) void Ps1MoveFrontTouchCheckmark(SceInt32 optIndex,
+static void Ps1MoveFrontTouchCheckmark(SceInt32 optIndex,
 								 PageHistoryEntry *entry)
 {
 	if (entry == NULL || entry->extraWidgetB == NULL)
@@ -2649,7 +2649,7 @@ static __attribute__((noinline)) void Ps1MoveFrontTouchCheckmark(SceInt32 optInd
 }
 
 /* 0x8101637E */
-static __attribute__((noinline)) void Ps1OnFrontTouchPopupTimerClose(int32_t eventId,
+static void Ps1OnFrontTouchPopupTimerClose(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2662,7 +2662,7 @@ static __attribute__((noinline)) void Ps1OnFrontTouchPopupTimerClose(int32_t eve
 }
 
 /* 0x81015D16 */
-static __attribute__((noinline)) void Ps1OnFrontTouchOptionClick(int32_t eventId,
+static void Ps1OnFrontTouchOptionClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2711,7 +2711,7 @@ static __attribute__((noinline)) void Ps1OnFrontTouchOptionClick(int32_t eventId
 }
 
 /* 0x8101603A */
-static __attribute__((noinline)) void Ps1OnFrontTouchPopupClose(SceInt32 selectedIndex, void *userData)
+static void Ps1OnFrontTouchPopupClose(SceInt32 selectedIndex, void *userData)
 {
 	(void)selectedIndex;
 	PageHistoryEntry *entry = static_cast<PageHistoryEntry *>(userData);
@@ -2733,7 +2733,7 @@ static __attribute__((noinline)) void Ps1OnFrontTouchPopupClose(SceInt32 selecte
 }
 
 /* 0x8101599A */
-static __attribute__((noinline)) void Ps1OnFrontTouchZoneClick(int32_t eventId,
+static void Ps1OnFrontTouchZoneClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2746,7 +2746,7 @@ static __attribute__((noinline)) void Ps1OnFrontTouchZoneClick(int32_t eventId,
 }
 
 /* 0x81013796 */
-static __attribute__((noinline)) void Ps1OnFrontTouchOkButton(int32_t eventId,
+static void Ps1OnFrontTouchOkButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -2762,7 +2762,7 @@ static __attribute__((noinline)) void Ps1OnFrontTouchOkButton(int32_t eventId,
 }
 
 /* 0x81013E52 */
-static __attribute__((noinline)) void Ps1OpenFrontTouchAssignPopup(PageHistoryEntry *entry)
+static void Ps1OpenFrontTouchAssignPopup(PageHistoryEntry *entry)
 {
 	if (entry == NULL)
 		return;
@@ -2933,7 +2933,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchAssignPopup(PageHistoryEn
 }
 
 /* 0x8100B930 */
-static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root,
+static void Ps1OpenFrontTouchPage(CompatMenuRoot *root,
 							    const string &pageId)
 {
 	Plugin::PageOpenParam openParam;
@@ -3077,7 +3077,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root
  * ========================================================================= */
 
 /* 0x810120DE */
-static __attribute__((noinline)) void Ps1OnCustomButtonBackButton(int32_t eventId,
+static void Ps1OnCustomButtonBackButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3102,7 +3102,7 @@ static __attribute__((noinline)) void Ps1OnCustomButtonBackButton(int32_t eventI
 }
 
 /* 0x81019670 */
-static __attribute__((noinline)) void Ps1OnCustomButtonModeToggle(int32_t eventId,
+static void Ps1OnCustomButtonModeToggle(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3176,7 +3176,7 @@ static __attribute__((noinline)) void Ps1OnCustomButtonModeToggle(int32_t eventI
 }
 
 /* 0x8100D16A */
-static __attribute__((noinline)) void Ps1OpenCustomButtonPage(CompatMenuRoot *root)
+static void Ps1OpenCustomButtonPage(CompatMenuRoot *root)
 {
 	const string pageId("ps1_menu_button_assign_template");
 	Plugin::PageOpenParam openParam;
@@ -3293,7 +3293,7 @@ static __attribute__((noinline)) void Ps1OpenCustomButtonPage(CompatMenuRoot *ro
  * ========================================================================= */
 
 /* 0x81003D74 */
-static __attribute__((noinline)) void Ps1PopulateOtherSettingsList(CompatMenuRoot *root,
+static void Ps1PopulateOtherSettingsList(CompatMenuRoot *root,
 								   PageHistoryEntry *entry)
 {
 	(void)root;
@@ -3360,7 +3360,7 @@ static __attribute__((noinline)) void Ps1PopulateOtherSettingsList(CompatMenuRoo
 }
 
 /* 0x81004EF0 */
-static __attribute__((noinline)) void Ps1PopulateControllerSettingsList(CompatMenuRoot *root,
+static void Ps1PopulateControllerSettingsList(CompatMenuRoot *root,
 									PageHistoryEntry *entry)
 {
 	(void)root;
@@ -3450,11 +3450,11 @@ static __attribute__((noinline)) void Ps1PopulateControllerSettingsList(CompatMe
 	}
 }
 
-static __attribute__((noinline)) void Ps1OnSubPageBackButton(int32_t eventId,
+static void Ps1OnSubPageBackButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData);
 
 /* 0x8101B29E */
-static __attribute__((noinline)) void Ps1OnMcMenuExit(int32_t eventId,
+static void Ps1OnMcMenuExit(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3466,7 +3466,7 @@ static __attribute__((noinline)) void Ps1OnMcMenuExit(int32_t eventId,
 }
 
 /* 0x81004C3A */
-static __attribute__((noinline)) void Ps1SetupMemoryCardPage(CompatMenuRoot *root,
+static void Ps1SetupMemoryCardPage(CompatMenuRoot *root,
 							     PageHistoryEntry *entry)
 {
 	(void)root;
@@ -3492,7 +3492,7 @@ static __attribute__((noinline)) void Ps1SetupMemoryCardPage(CompatMenuRoot *roo
 }
 
 /* 0x81010348 */
-static __attribute__((noinline)) void Ps1OnSubPageBackButton(int32_t eventId,
+static void Ps1OnSubPageBackButton(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3521,7 +3521,7 @@ static __attribute__((noinline)) void Ps1OnSubPageBackButton(int32_t eventId,
 }
 
 /* 0x81005C56 */
-static __attribute__((noinline)) void Ps1OpenControllerSubPage(CompatMenuRoot *root,
+static void Ps1OpenControllerSubPage(CompatMenuRoot *root,
 	const string &pageId, SceInt32 menuId)
 {
 	Plugin::PageOpenParam openParam;
@@ -3594,7 +3594,7 @@ static __attribute__((noinline)) void Ps1OpenControllerSubPage(CompatMenuRoot *r
 }
 
 /* 0x8100769E */
-static __attribute__((noinline)) void Ps1OpenDiscSwitchPage(CompatMenuRoot *root,
+static void Ps1OpenDiscSwitchPage(CompatMenuRoot *root,
 	ui::Widget *topItem, SceInt32 menuId)
 {
 	const string pageId("ps1_menu_disc_switch_template");
@@ -3699,7 +3699,7 @@ static __attribute__((noinline)) void Ps1OpenDiscSwitchPage(CompatMenuRoot *root
  * ========================================================================= */
 
 /* 0x81009516 */
-static __attribute__((noinline)) void Ps1OnTopMenuItemClick(int32_t eventId,
+static void Ps1OnTopMenuItemClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3774,7 +3774,7 @@ static __attribute__((noinline)) void Ps1OnTopMenuItemClick(int32_t eventId,
 }
 
 /* 0x8100EC94 */
-static __attribute__((noinline)) void Ps1OnControllerMenuItemClick(int32_t eventId,
+static void Ps1OnControllerMenuItemClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3820,7 +3820,7 @@ static __attribute__((noinline)) void Ps1OnControllerMenuItemClick(int32_t event
 }
 
 /* 0x8100F7A6 */
-static __attribute__((noinline)) void Ps1OnOtherMenuItemClick(int32_t eventId,
+static void Ps1OnOtherMenuItemClick(int32_t eventId,
 	ui::Handler *handler, ui::Event *event, void *userData)
 {
 	(void)eventId;
@@ -3870,7 +3870,7 @@ void Ps1MenuSetDiscCount(SceUInt32 discCount)
 }
 
 /* 0x81003C54 */
-__attribute__((noinline)) SceInt32 Ps1MenuGetTopItemIdByRow(SceInt32 row)
+SceInt32 Ps1MenuGetTopItemIdByRow(SceInt32 row)
 {
 	SceInt32 vis = 0;
 	for (SceUInt32 i = 0; i < 8; ++i) {

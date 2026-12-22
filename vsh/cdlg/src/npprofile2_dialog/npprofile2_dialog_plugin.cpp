@@ -258,12 +258,12 @@ public:
 	}
 	virtual ~ProfileContactsPaData() {}
 
-	__attribute__((noinline)) void SetNpId(const SceNpId *npId)
+	void SetNpId(const SceNpId *npId)
 	{
 		sce_paf_memcpy(&m_npId, npId, sizeof(m_npId));
 	}
 
-	__attribute__((noinline)) void SetActivityId(const uint64_t *activityId)
+	void SetActivityId(const uint64_t *activityId)
 	{
 		m_activityId = *activityId;
 	}
@@ -284,7 +284,7 @@ public:
 	}
 	virtual ~ProfileFriendListData() {}
 
-	__attribute__((noinline)) SceInt32 SelectIndex(int32_t index)
+	SceInt32 SelectIndex(int32_t index)
 	{
 		const FriendUserProfile &prof = m_cache.GetProfileAt(index);
 		if (prof.m_relation == 0)
@@ -295,7 +295,7 @@ public:
 		return SCE_OK;
 	}
 
-	__attribute__((noinline)) const FriendUserProfile *GetSelected()
+	const FriendUserProfile *GetSelected()
 	{
 		return &m_cache.GetProfileAt(m_selectedIndex);
 	}
@@ -315,7 +315,7 @@ public:
 	}
 	virtual ~ProfileMyHistoryData() {}
 
-	__attribute__((noinline)) SceInt32 SelectIndex(int32_t index)
+	SceInt32 SelectIndex(int32_t index)
 	{
 		if (!m_cache.GetAt(index).m_valid)
 			return kErrLibNotReady;
@@ -325,7 +325,7 @@ public:
 		return SCE_OK;
 	}
 
-	__attribute__((noinline)) const HistoryListItem &GetSelected()
+	const HistoryListItem &GetSelected()
 	{
 		return m_cache.GetAt(m_selectedIndex);
 	}
@@ -345,7 +345,7 @@ public:
 	}
 	virtual ~ProfileHistoryData() {}
 
-	__attribute__((noinline)) SceInt32 SelectIndex(int32_t index)
+	SceInt32 SelectIndex(int32_t index)
 	{
 		if (m_cache.GetAt(index).m_relation == 0)
 			return kErrLibNotReady;
@@ -355,7 +355,7 @@ public:
 		return SCE_OK;
 	}
 
-	__attribute__((noinline)) const SceNpId *GetSelectedNpId()
+	const SceNpId *GetSelectedNpId()
 	{
 		const MyHistoryListItem &item = m_cache.GetAt(m_selectedIndex);
 		if (item.m_relation != 0)
@@ -378,7 +378,7 @@ public:
 	}
 	virtual ~ProfileSessionMembersData() {}
 
-	__attribute__((noinline)) SceInt32 SelectIndex(int32_t index)
+	SceInt32 SelectIndex(int32_t index)
 	{
 		if (m_cache.GetAt(index).m_npId.handle.data[0] == '\0')
 			return kErrLibNotReady;
@@ -388,7 +388,7 @@ public:
 		return SCE_OK;
 	}
 
-	__attribute__((noinline)) const SceNpId *GetSelectedNpId()
+	const SceNpId *GetSelectedNpId()
 	{
 		const SessionMemberListItem &item = m_cache.GetAt(m_selectedIndex);
 		if (item.m_npId.handle.data[0] != '\0')
@@ -402,13 +402,13 @@ public:
 typedef char ProfileSessionMembersDataSize[sizeof(ProfileSessionMembersData) == 72 ? 1 : -1];
 
 /* Singleton lifecycle helpers (0x8100ad24..0x8100cd70) */
-__attribute__((noinline)) static void CreateContactsPaData()
+static void CreateContactsPaData()
 {
 	if (s_contactsPaData == NULL)
 		s_contactsPaData = new ProfileContactsPaData();
 }
 
-__attribute__((noinline)) static void DestroyContactsPaData()
+static void DestroyContactsPaData()
 {
 	if (s_contactsPaData != NULL) {
 		delete s_contactsPaData;
@@ -416,13 +416,13 @@ __attribute__((noinline)) static void DestroyContactsPaData()
 	}
 }
 
-__attribute__((noinline)) static void CreateFriendListData()
+static void CreateFriendListData()
 {
 	if (s_friendListData == NULL)
 		s_friendListData = new ProfileFriendListData();
 }
 
-__attribute__((noinline)) static void DestroyFriendListData()
+static void DestroyFriendListData()
 {
 	if (s_friendListData != NULL) {
 		delete s_friendListData;
@@ -430,13 +430,13 @@ __attribute__((noinline)) static void DestroyFriendListData()
 	}
 }
 
-__attribute__((noinline)) static void CreateMyHistoryData()
+static void CreateMyHistoryData()
 {
 	if (s_myHistoryData == NULL)
 		s_myHistoryData = new ProfileMyHistoryData();
 }
 
-__attribute__((noinline)) static void DestroyMyHistoryData()
+static void DestroyMyHistoryData()
 {
 	if (s_myHistoryData != NULL) {
 		delete s_myHistoryData;
@@ -444,13 +444,13 @@ __attribute__((noinline)) static void DestroyMyHistoryData()
 	}
 }
 
-__attribute__((noinline)) static void CreateHistoryData()
+static void CreateHistoryData()
 {
 	if (s_historyData == NULL)
 		s_historyData = new ProfileHistoryData();
 }
 
-__attribute__((noinline)) static void DestroyHistoryData()
+static void DestroyHistoryData()
 {
 	if (s_historyData != NULL) {
 		delete s_historyData;
@@ -458,13 +458,13 @@ __attribute__((noinline)) static void DestroyHistoryData()
 	}
 }
 
-__attribute__((noinline)) static void CreateSessionMembersData(const ProfileSessionBase *session)
+static void CreateSessionMembersData(const ProfileSessionBase *session)
 {
 	if (s_sessionMembersData == NULL)
 		s_sessionMembersData = new ProfileSessionMembersData(&session->m_members);
 }
 
-__attribute__((noinline)) static void DestroySessionMembersData()
+static void DestroySessionMembersData()
 {
 	if (s_sessionMembersData != NULL) {
 		delete s_sessionMembersData;
@@ -478,7 +478,7 @@ static void CreateTargetStack()
 		g_targetStack = new ProfileTargetStack();
 }
 
-__attribute__((noinline)) static void DestroyTargetStack()
+static void DestroyTargetStack()
 {
 	if (g_targetStack != NULL) {
 		delete g_targetStack;
@@ -487,12 +487,12 @@ __attribute__((noinline)) static void DestroyTargetStack()
 }
 
 /* 0x8100adcc: No-op data-singleton init hook called from ProfileFlow::Start */
-__attribute__((noinline)) static void InitDataSingletons()
+static void InitDataSingletons()
 {
 }
 
 /* 0x8100adce: Destroy all 6 global data singletons */
-__attribute__((noinline)) static void DestroyAllDataSingletons()
+static void DestroyAllDataSingletons()
 {
 	DestroySessionMembersData();
 	DestroyContactsPaData();
@@ -555,14 +555,14 @@ public:
 ProfileHeader *g_activeHeader = NULL;
 
 /* 0x81001b4a */
-__attribute__((noinline)) ProfileHeader::ProfileHeader()
+ProfileHeader::ProfileHeader()
 	: m_callback(NULL)
 {
 	g_activeHeader = this;
 }
 
 /* 0x81001bea */
-__attribute__((noinline)) void ProfileHeader::SetOptionVisible(bool visible)
+void ProfileHeader::SetOptionVisible(bool visible)
 {
 	if (visible) {
 		if (!s_headerOptionVisible) {
@@ -581,7 +581,7 @@ __attribute__((noinline)) void ProfileHeader::SetOptionVisible(bool visible)
 }
 
 /* 0x81001c58 */
-__attribute__((noinline)) void ProfileHeader::Configure(const ProfileHeaderParam &param)
+void ProfileHeader::Configure(const ProfileHeaderParam &param)
 {
 	if (m_callback != NULL)
 		delete m_callback;
@@ -669,7 +669,7 @@ static void ProfileHeaderBarInit()
 }
 
 /* 0x81001644 */
-__attribute__((noinline)) static void ProfileHeaderBarTerm()
+static void ProfileHeaderBarTerm()
 {
 	CloseProfilePage(IDParam(kRcoPageHeader));
 	g_activeHeader = NULL;
@@ -682,7 +682,7 @@ __attribute__((noinline)) static void ProfileHeaderBarTerm()
 } /* namespace */
 
 /* 0x810016fa */
-__attribute__((noinline)) void ProfileHeaderBarShow(int32_t mode)
+void ProfileHeaderBarShow(int32_t mode)
 {
 	if (s_headerPage != NULL && mode == 1) {
 		s_headerPage->Show(0xff, NULL, NULL, 0.0f);
@@ -706,7 +706,7 @@ void ProfileHeaderBarHide(int32_t mode)
 namespace {
 
 /* 0x810018a0 */
-__attribute__((noinline)) static void SetHeaderTitleWithFit(ui::Widget *widget, const wchar_t *text, float extraWidth)
+static void SetHeaderTitleWithFit(ui::Widget *widget, const wchar_t *text, float extraWidth)
 {
 	wstring cur;
 	widget->GetString(cur, 0);
@@ -745,14 +745,14 @@ ui::Widget *ProfileHeaderBarGetButton(int32_t id)
 namespace {
 
 /* 0x81001a8e */
-__attribute__((noinline)) static void ProfileHeaderBarDisableBackButton()
+static void ProfileHeaderBarDisableBackButton()
 {
 	if (s_headerBackBtn != NULL)
 		s_headerBackBtn->DeleteEventCallback(ui::ButtonBase::CB_BTN_DECIDE, NULL, NULL);
 }
 
 /* 0x81001aac */
-__attribute__((noinline)) static void ProfileHeaderBarRestoreBackButton()
+static void ProfileHeaderBarRestoreBackButton()
 {
 	if (s_headerBackBtn != NULL) {
 		s_headerBackBtn->DeleteEventCallback(ui::ButtonBase::CB_BTN_DECIDE, NULL, NULL);
@@ -768,7 +768,7 @@ __attribute__((noinline)) static void ProfileHeaderBarRestoreBackButton()
 class ContactsCacheCompatJob : public job::JobItem {
 public:
 	/* 0x8100a74a */
-	__attribute__((noinline)) explicit ContactsCacheCompatJob(Callback1<int32_t> *cb)
+	explicit ContactsCacheCompatJob(Callback1<int32_t> *cb)
 		: job::JobItem("SceFriendProfileContactsCacheCompat", NULL),
 		  m_callback(cb)
 	{
@@ -834,7 +834,6 @@ public:
 };
 
 /* 0x8100a624 */
-__attribute__((noinline))
 static void ContactsCacheCompatInit(job::JobQueue *queue)
 {
 	s_contactsCacheQueue = queue;
@@ -843,7 +842,6 @@ static void ContactsCacheCompatInit(job::JobQueue *queue)
 }
 
 /* 0x8100a642 */
-__attribute__((noinline))
 static void ContactsCacheCompatTerm()
 {
 	if (s_contactsCacheQueue->NumItems() != 0)
@@ -868,7 +866,6 @@ static void ContactsCacheCompatEnqueue(ContactsCacheCompatJob *job)
 /* ---------------- NpBasicSys & SysmoduleGroup (0x8100f19c..0x81010e20) ---------------- */
 
 /* 0x8100f19c */
-__attribute__((noinline))
 static void NpBasicSysInit()
 {
 	if (IsProfileNormalMode()) {
@@ -879,7 +876,6 @@ static void NpBasicSysInit()
 }
 
 /* 0x8100f1ec */
-__attribute__((noinline))
 static void NpBasicSysTerm()
 {
 	if (s_npBasicInitialized) {
@@ -889,7 +885,6 @@ static void NpBasicSysTerm()
 }
 
 /* 0x81010dc8 */
-__attribute__((noinline))
 static void SysmoduleGroupInit()
 {
 	ProfileLoadSysmodule(kSysmodNpTrophy);
@@ -899,7 +894,6 @@ static void SysmoduleGroupInit()
 }
 
 /* 0x81010df4 */
-__attribute__((noinline))
 static void SysmoduleGroupTerm()
 {
 	ProfileUnloadSysmodule(kSysmodNpActivity);
@@ -994,7 +988,7 @@ public:
 	virtual ~ProfileContactsPaTask() {}
 
 	/* 0x81002fe0 */
-	__attribute__((noinline)) void OnPluginLoaded(Plugin *plugin)
+	void OnPluginLoaded(Plugin *plugin)
 	{
 		if (m_result == -2) {
 			Plugin *found = Plugin::Find("contacts_pa_plugin");
@@ -1050,7 +1044,7 @@ public:
 	}
 
 	/* 0x8100313c */
-	__attribute__((noinline)) void OnPluginUnloaded()
+	void OnPluginUnloaded()
 	{
 		ContactsCacheCompatEnqueue(
 			new ContactsCacheTermJob(
@@ -1127,7 +1121,7 @@ public:
 	}
 
 	/* 0x8100337e */
-	__attribute__((noinline)) void LoadSubPlugin()
+	void LoadSubPlugin()
 	{
 		Plugin::InitParam initParam;
 		initParam.name = "contacts_pa_plugin";
@@ -1180,7 +1174,7 @@ public:
 	virtual ~ProfileContactsNearTask() {}
 
 	/* 0x81007548 */
-	__attribute__((noinline)) void OnPluginLoaded(Plugin *plugin)
+	void OnPluginLoaded(Plugin *plugin)
 	{
 		if (m_result == -2) {
 			Plugin *found = Plugin::Find("contacts_near_plugin");
@@ -1229,7 +1223,7 @@ public:
 	}
 
 	/* 0x8100762a */
-	__attribute__((noinline)) void LoadSubPlugin()
+	void LoadSubPlugin()
 	{
 		Plugin::InitParam initParam;
 		initParam.name = "contacts_near_plugin";
@@ -1293,7 +1287,7 @@ typedef char ProfileContactsNearTaskSize[sizeof(ProfileContactsNearTask) == 156 
 class ProfileAboutMePage : public ProfilePageBase {
 public:
 	/* 0x81002294 */
-	__attribute__((noinline)) ProfileAboutMePage()
+	ProfileAboutMePage()
 		: ProfilePageBase(IDParam(kRcoPageAboutMe)),
 		  m_header(),
 		  m_scrollView(NULL),
@@ -1516,7 +1510,7 @@ typedef char ProfileAboutMePageSize[sizeof(ProfileAboutMePage) == 72 ? 1 : -1];
 class ProfileFriendListPage : public ProfilePageBase {
 public:
 	/* 0x810034ec */
-	__attribute__((noinline)) ProfileFriendListPage()
+	ProfileFriendListPage()
 		: ProfilePageBase(IDParam(kRcoPageFriendList)),
 		  m_header(),
 		  m_listView(NULL),
@@ -1611,7 +1605,7 @@ public:
 	}
 
 	/* 0x81003c4c */
-	__attribute__((noinline)) void UpdateListView()
+	void UpdateListView()
 	{
 		m_listView->BlockSync();
 		int32_t total = s_friendListData->m_cache.m_totalResults;
@@ -1652,7 +1646,7 @@ public:
 	}
 
 	/* 0x81003ee8 */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -1783,7 +1777,7 @@ typedef char ProfileFriendListPageSize[sizeof(ProfileFriendListPage) == 76 ? 1 :
 class ProfileSession2Page : public ProfilePageBase {
 public:
 	/* 0x81004244 */
-	__attribute__((noinline)) ProfileSession2Page()
+	ProfileSession2Page()
 		: ProfilePageBase(IDParam(kRcoPageSession)),
 		  m_header(),
 		  m_listView(NULL),
@@ -1897,7 +1891,7 @@ public:
 	}
 
 	/* 0x81004854 */
-	__attribute__((noinline)) void UpdateMemberCells()
+	void UpdateMemberCells()
 	{
 		m_listView->BlockSync();
 		int32_t total = static_cast<int32_t>(
@@ -1930,7 +1924,7 @@ public:
 	}
 
 	/* 0x8100496e */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -2160,7 +2154,7 @@ typedef char ProfileSession2PageSize[sizeof(ProfileSession2Page) == 68 ? 1 : -1]
 class ProfileMyHistoryPage : public ProfilePageBase {
 public:
 	/* 0x81004fbc */
-	__attribute__((noinline)) ProfileMyHistoryPage()
+	ProfileMyHistoryPage()
 		: ProfilePageBase(IDParam(kRcoPageHistory)),
 		  m_header(),
 		  m_listView(NULL),
@@ -2241,7 +2235,7 @@ public:
 	}
 
 	/* 0x81005530 */
-	__attribute__((noinline)) void UpdateListView()
+	void UpdateListView()
 	{
 		m_listView->BlockSync();
 		int32_t total = s_myHistoryData->m_cache.m_totalCount;
@@ -2280,7 +2274,7 @@ public:
 	}
 
 	/* 0x8100570c */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -2411,7 +2405,7 @@ typedef char ProfileMyHistoryPageSize[sizeof(ProfileMyHistoryPage) == 76 ? 1 : -
 class ProfileMyHistoryDetailPage : public ProfilePageBase {
 public:
 	/* 0x81005a68 */
-	__attribute__((noinline)) ProfileMyHistoryDetailPage()
+	ProfileMyHistoryDetailPage()
 		: ProfilePageBase(IDParam(kRcoPageMyHistoryDetail)),
 		  m_header(),
 		  m_scrollView(NULL),
@@ -2556,7 +2550,7 @@ typedef char ProfileMyHistoryDetailPageSize[sizeof(ProfileMyHistoryDetailPage) =
 class ProfileHistoryPage : public ProfilePageBase {
 public:
 	/* 0x810064e0 */
-	__attribute__((noinline)) ProfileHistoryPage()
+	ProfileHistoryPage()
 		: ProfilePageBase(IDParam(kRcoPageHistory)),
 		  m_header(),
 		  m_listView(NULL),
@@ -2642,7 +2636,7 @@ public:
 	}
 
 	/* 0x81006a8e */
-	__attribute__((noinline)) void UpdateListView()
+	void UpdateListView()
 	{
 		m_listView->BlockSync();
 		int32_t total = s_historyData->m_cache.m_totalCount;
@@ -2706,7 +2700,7 @@ public:
 	}
 
 	/* 0x81006e2a */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -2909,7 +2903,7 @@ typedef char ProfileHistoryPageSize[sizeof(ProfileHistoryPage) == 80 ? 1 : -1];
 class ProfileSession1Page : public ProfilePageBase {
 public:
 	/* 0x81007824 */
-	__attribute__((noinline)) ProfileSession1Page()
+	ProfileSession1Page()
 		: ProfilePageBase(IDParam(kRcoPageSession)),
 		  m_header(),
 		  m_listView(NULL),
@@ -3023,7 +3017,7 @@ public:
 	}
 
 	/* 0x81007e34 */
-	__attribute__((noinline)) void UpdateMemberCells()
+	void UpdateMemberCells()
 	{
 		m_listView->BlockSync();
 		int32_t total = static_cast<int32_t>(
@@ -3055,7 +3049,7 @@ public:
 	}
 
 	/* 0x81007f30 */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -3247,7 +3241,7 @@ typedef char ProfileSession1PageSize[sizeof(ProfileSession1Page) == 68 ? 1 : -1]
 class ProfileMainPage : public ProfilePageBase {
 public:
 	/* 0x810083a8 */
-	__attribute__((noinline)) ProfileMainPage()
+	ProfileMainPage()
 		: ProfilePageBase(IDParam(kRcoPageMain)),
 		  m_header(),
 		  m_listView(NULL),
@@ -3309,7 +3303,7 @@ public:
 	}
 
 	/* 0x8100875c */
-	__attribute__((noinline)) void StartRefresh()
+	void StartRefresh()
 	{
 		ProfileTargetInfo &cur = g_targetStack->m_current;
 		m_updateBtn->StartSpin();
@@ -3417,7 +3411,7 @@ public:
 	}
 
 	/* 0x81009208 */
-	__attribute__((noinline)) void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
+	void OnUpdateClick(ui::EventListener *listener, int32_t type, ui::Handler *self,
 			   ui::Event *e, void *userData)
 	{
 		(void)listener;
@@ -3594,7 +3588,7 @@ public:
 	}
 
 	/* 0x81009a64 */
-	__attribute__((noinline)) void ConfirmUnblock()
+	void ConfirmUnblock()
 	{
 		ProfileModalShow(
 			3, wstring(GetProfileString(IDParam(kRcoStrConfirmUnblock))),
@@ -3604,7 +3598,7 @@ public:
 	}
 
 	/* 0x81009b68 */
-	__attribute__((noinline)) void ConfirmBlock()
+	void ConfirmBlock()
 	{
 		ProfileModalShow(
 			2, wstring(GetProfileString(IDParam(kRcoStrConfirmBlock))),
@@ -3614,7 +3608,7 @@ public:
 	}
 
 	/* 0x81009c6c */
-	__attribute__((noinline)) void ConfirmCancelRequest()
+	void ConfirmCancelRequest()
 	{
 		ProfileModalShow(
 			3, wstring(GetProfileString(IDParam(kRcoStrConfirmCancelReq))),
@@ -3624,7 +3618,7 @@ public:
 	}
 
 	/* 0x81009d70 */
-	__attribute__((noinline)) void ConfirmDeleteFriend()
+	void ConfirmDeleteFriend()
 	{
 		ProfileModalShow(
 			3, wstring(GetProfileString(IDParam(kRcoStrConfirmDeleteFr))),
@@ -4111,7 +4105,7 @@ ProfileFlowStateBase *Session2FlowState::NextState(int32_t *result)
 class ProfileFlow {
 public:
 	/* 0x8100092c */
-	__attribute__((noinline)) ProfileFlow()
+	ProfileFlow()
 		: m_finishCb(NULL),
 		  m_state(NULL),
 		  m_exitResult(0)
@@ -4127,7 +4121,7 @@ public:
 	}
 
 	/* 0x81000992 */
-	__attribute__((noinline)) void Start(Callback1<int32_t> *finishCb)
+	void Start(Callback1<int32_t> *finishCb)
 	{
 		m_finishCb = finishCb;
 		InitDataSingletons();
@@ -4159,7 +4153,7 @@ public:
 	}
 
 	/* 0x81000ab2 */
-	__attribute__((noinline)) void Abort()
+	void Abort()
 	{
 		if (m_state != NULL && m_state->m_task != NULL)
 			m_state->m_task->Abort();
@@ -4213,7 +4207,7 @@ typedef char ProfileFlowSize[sizeof(ProfileFlow) == 16 ? 1 : -1];
 class ProfileApp {
 public:
 	/* 0x8100064c */
-	__attribute__((noinline)) explicit ProfileApp(Plugin *plugin)
+	explicit ProfileApp(Plugin *plugin)
 		: m_plugin(plugin),
 		  m_flow(NULL),
 		  m_mutex("SceFriendProfile", 0),
@@ -4264,7 +4258,7 @@ public:
 	}
 
 	/* 0x810007f2 */
-	__attribute__((noinline)) void Start()
+	void Start()
 	{
 		m_mutex.Lock();
 		m_flow = new ProfileFlow();
@@ -4285,7 +4279,7 @@ public:
 typedef char ProfileAppSize[sizeof(ProfileApp) == 56 ? 1 : -1];
 
 /* 0x81000716 */
-__attribute__((noinline)) static void ProfileAppCreate(Plugin *plugin)
+static void ProfileAppCreate(Plugin *plugin)
 {
 	g_friendProfilePlugin = plugin;
 	s_app = new ProfileApp(plugin);
@@ -4294,7 +4288,7 @@ __attribute__((noinline)) static void ProfileAppCreate(Plugin *plugin)
 }
 
 /* 0x81000744 */
-__attribute__((noinline)) static void ProfileAppDestroy()
+static void ProfileAppDestroy()
 {
 	if (s_app != NULL) {
 		s_app->m_mutex.Lock();
@@ -4310,7 +4304,7 @@ __attribute__((noinline)) static void ProfileAppDestroy()
 }
 
 /* 0x81000864 */
-__attribute__((noinline)) static void ProfileAppStart()
+static void ProfileAppStart()
 {
 	if (s_app != NULL)
 		s_app->Start();
@@ -4374,7 +4368,7 @@ static void OnProfileSubExit(Plugin *plugin)
 /* ---------------- ProfileEnv Helpers (0x81001f38..0x8100219c) ---------------- */
 
 /* 0x81001f38 */
-__attribute__((noinline)) static void ProfileEnvInit()
+static void ProfileEnvInit()
 {
 	ProfileBgCreate();
 	ProfileHeaderBarInit();
@@ -4391,7 +4385,7 @@ __attribute__((noinline)) static void ProfileEnvInit()
 }
 
 /* 0x81001f92 */
-__attribute__((noinline)) static void ProfileEnvTerm()
+static void ProfileEnvTerm()
 {
 	ui::Environment *env = Framework::Instance()->GetEnvironmentInstance();
 	Plugin *plg = GetFriendProfilePlugin();
@@ -4410,7 +4404,7 @@ __attribute__((noinline)) static void ProfileEnvTerm()
 }
 
 /* 0x8100211c */
-__attribute__((noinline)) static void CloseAllProfilePages()
+static void CloseAllProfilePages()
 {
 	Plugin *plg = GetFriendProfilePlugin();
 	plg->PageCloseAll();
@@ -4419,7 +4413,7 @@ __attribute__((noinline)) static void CloseAllProfilePages()
 } /* namespace */
 
 /* 0x8100218c */
-__attribute__((noinline)) void CloseAllProfileOverlays()
+void CloseAllProfileOverlays()
 {
 	FriendLibPopupClose();
 	ProfileModalCloseNoCallback();
@@ -4431,7 +4425,6 @@ namespace {
 /* ---------------- Launcher Plugin & CommonDialogMain Work Bridge (0x810000c0..0x810005e4) ---------------- */
 
 /* 0x81000568 */
-__attribute__((noinline))
 static SceInt32 LockWorkMemory(CommonDialogNpProfileParam **outWork, const char *apiName, int line)
 {
 	(void)line;
@@ -4453,7 +4446,6 @@ static SceInt32 LockWorkMemory(CommonDialogNpProfileParam **outWork, const char 
 }
 
 /* 0x810005b4 */
-__attribute__((noinline))
 static SceInt32 UnlockWorkMemory(CommonDialogNpProfileParam *work, const char *apiName, int line)
 {
 	(void)line;
@@ -4527,7 +4519,7 @@ static void OnFinishMainPlugin(int32_t exitCode, void *userdata)
 }
 
 /* 0x81000186 */
-__attribute__((noinline)) static void LoadMainPlugin()
+static void LoadMainPlugin()
 {
 	CommonDialogNpProfileParam *work = NULL;
 	if (LockWorkMemory(&work, "LoadMainPlugin", 63) < 0)
@@ -4628,7 +4620,6 @@ static void npProfile2PluginExit(Plugin *plugin)
 /* ---------------- SubPluginHost Methods & Global Bridge (0x8100a826..0x8100ab20) ---------------- */
 
 /* 0x8100a826 */
-__attribute__((noinline))
 SubPluginHost::SubPluginHost()
 	: m_eventCb(NULL),
 	  m_eventArg(NULL),
@@ -4639,7 +4630,7 @@ SubPluginHost::SubPluginHost()
 /* 0x8100a87a / 0x8100a896: SubPluginHost::~SubPluginHost lives in npp2_page_base.cpp */
 
 /* 0x8100a8b8 */
-__attribute__((noinline)) void SubPluginHost::Start(EventCallback cb, void *arg)
+void SubPluginHost::Start(EventCallback cb, void *arg)
 {
 	s_activeSubPluginHost = this;
 	m_eventCb = cb;
@@ -4650,7 +4641,7 @@ __attribute__((noinline)) void SubPluginHost::Start(EventCallback cb, void *arg)
 }
 
 /* 0x8100a904 */
-__attribute__((noinline)) int32_t SubPluginHost::Stop()
+int32_t SubPluginHost::Stop()
 {
 	FriendLibClockUnregister(this);
 	ProfileHeaderBarRestoreBackButton();
@@ -4869,7 +4860,7 @@ ui::Widget *OpenProfilePage(const IDParam &pageId, SceInt32 priorityOffset)
 }
 
 /* 0x810020c8 */
-__attribute__((noinline)) void CloseProfilePage(const IDParam &pageId)
+void CloseProfilePage(const IDParam &pageId)
 {
 	Plugin *plg = GetFriendProfilePlugin();
 	Plugin::PageCloseParam closeParam;
@@ -4895,7 +4886,6 @@ ui::Widget *CreateProfileWidget(ui::Widget *parent, const char *type,
 /* ---------------- ProfileSys & Sysmodule Helpers (0x81010f98..0x8101114c, 0x8106b300) ---------------- */
 
 /* 0x81010f98 */
-__attribute__((noinline))
 void ProfileSysInit()
 {
 	Plugin *plg = GetFriendProfilePlugin();
@@ -4913,7 +4903,6 @@ void ProfileSysInit()
 }
 
 /* 0x81011024 */
-__attribute__((noinline))
 void ProfileSysTerm()
 {
 	ProfileActivityEnvTerm();
@@ -4952,7 +4941,6 @@ void ProfileFree(void *ptr)
 }
 
 /* 0x810110e0 */
-__attribute__((noinline))
 graph::SurfacePool *ProfileGetSurfacePool()
 {
 	return s_profileSurfacePool;
@@ -4965,7 +4953,6 @@ job::JobQueue *ProfileGetJobQueue()
 }
 
 /* 0x810110f8 */
-__attribute__((noinline))
 SceInt32 ProfileLoadSysmodule(SceUInt32 id)
 {
 	if (IsProfileAppMode())
@@ -4974,7 +4961,6 @@ SceInt32 ProfileLoadSysmodule(SceUInt32 id)
 }
 
 /* 0x81011122 */
-__attribute__((noinline))
 SceInt32 ProfileUnloadSysmodule(SceUInt32 id)
 {
 	if (IsProfileAppMode())
@@ -4987,7 +4973,6 @@ SceInt32 ProfileUnloadSysmodule(SceUInt32 id)
 /* ---------------- Module Entry Points (0x81000000..0x810000c0) ---------------- */
 
 /* 0x81000014 */
-__attribute__((noinline))
 static SceInt32 npProfile2ModuleStart(SceSize arglen, const void *argp)
 {
 	(void)arglen;
@@ -5011,7 +4996,6 @@ static SceInt32 npProfile2ModuleStart(SceSize arglen, const void *argp)
 }
 
 /* 0x810000ae */
-__attribute__((noinline))
 static SceInt32 npProfile2ModuleStop(SceSize arglen, const void *argp)
 {
 	(void)arglen;
