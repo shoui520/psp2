@@ -51,7 +51,7 @@ public:
 		applauncherHomeGetPageImages(&m_keep);
 	}
 
-	__attribute__((noinline)) virtual ~FileDeleteJob()
+	virtual ~FileDeleteJob()
 	{
 	}
 
@@ -66,7 +66,6 @@ public:
 };
 
 /* the job deleting the folder's files put on the default queue */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> fileDeleteJobStart(const char *dir)
 {
 	common::SharedPtr<job::JobItem> job(new FileDeleteJob(dir));
@@ -119,7 +118,6 @@ public:
 };
 
 /* the IDU layout's job put on the default queue */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> iduLayoutJobStart(bool reset)
 {
 	common::SharedPtr<job::JobItem> job(new IduLayoutJob(reset));
@@ -150,7 +148,7 @@ public:
 	GetIconCacheImageJob(const string &titleId, ApplauncherIconImageCallback callback,
 			     void *data);
 
-	__attribute__((noinline)) virtual ~GetIconCacheImageJob()
+	virtual ~GetIconCacheImageJob()
 	{
 	}
 
@@ -173,7 +171,6 @@ GetIconCacheImageJob::GetIconCacheImageJob(const string &titleId,
 }
 
 /* the job asking the image of the title's icon put on the home's queue */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> getIconCacheImageJobStart(const string &titleId,
 	ApplauncherIconImageCallback callback, void *data)
 {
@@ -220,7 +217,6 @@ public:
 };
 
 /* the folder's capture job put on the home's queue */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> reloadFolderIconCaptureJobStart(
 	const vector<ApplauncherRemovedIcon> &icons, SceUInt64 appId)
 {

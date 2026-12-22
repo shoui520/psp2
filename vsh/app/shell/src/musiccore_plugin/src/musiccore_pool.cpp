@@ -13,7 +13,7 @@ static inline uint32_t alignUp8(uint32_t value)
 }
 
 /* 0x811F3744 */
-__attribute__((noinline)) MusicCorePoolEntry::MusicCorePoolEntry(uint32_t payloadSize, uint32_t slotSize, uint32_t headerSize)
+MusicCorePoolEntry::MusicCorePoolEntry(uint32_t payloadSize, uint32_t slotSize, uint32_t headerSize)
 	: m_inUse(0),
 	  m_active(0),
 	  m_payloadSize(payloadSize),
@@ -40,7 +40,7 @@ uint32_t MusicCorePool::CalcSlotsSize(uint32_t payloadSize, uint32_t count)
 }
 
 /* 0x811F392C */
-__attribute__((noinline)) uint32_t MusicCorePool::CalcTotalSize(uint32_t payloadSize, uint32_t count)
+uint32_t MusicCorePool::CalcTotalSize(uint32_t payloadSize, uint32_t count)
 {
 	return (count << 3) + ((payloadSize - 1u) & ~7u) * count + (count << 4) + 0x10u;
 }
@@ -95,7 +95,7 @@ MusicCorePoolEntry *MusicCorePool::GetEntryAt(uint32_t index) const
 }
 
 /* 0x811F38B0 */
-__attribute__((noinline)) MusicCorePool::~MusicCorePool()
+MusicCorePool::~MusicCorePool()
 {
 	MusicCorePoolEntry *cur = (m_count != 0) ? m_entries : 0;
 	if (cur != 0) {

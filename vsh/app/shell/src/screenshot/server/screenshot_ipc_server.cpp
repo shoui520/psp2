@@ -176,7 +176,7 @@ static void onShellAppEvent(int eventCode, const void *data, SceSize size, void 
 }
 
 /* 0x81245092 */
-static __attribute__((noinline)) int createManager(const InitParam *param)
+static int createManager(const InitParam *param)
 {
 	if (s_manager != NULL)
 		return kScreenShotErrAlreadyInit;
@@ -192,7 +192,7 @@ static __attribute__((noinline)) int createManager(const InitParam *param)
 
 /* IPC method handlers (0x8124868C - 0x8124884E) */
 
-static __attribute__((noinline)) int ipcSetParam(IPMI::Session *session, const char *photoTitle,
+static int ipcSetParam(IPMI::Session *session, const char *photoTitle,
 		       const char *gameTitle, const char *gameComment,
 		       SceUInt8 legacyLimitMode)
 {
@@ -203,7 +203,7 @@ static __attribute__((noinline)) int ipcSetParam(IPMI::Session *session, const c
 				 gameComment, legacyLimitMode);
 }
 
-static __attribute__((noinline)) int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
+static int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
 			      SceSize chunkSize, SceInt32 chunkIndex)
 {
 	ScreenShotManager *manager = getManager();
@@ -213,7 +213,7 @@ static __attribute__((noinline)) int ipcSendOverlayData(IPMI::Session *session, 
 					   chunkSize, chunkIndex);
 }
 
-static __attribute__((noinline)) int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
+static int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -221,7 +221,7 @@ static __attribute__((noinline)) int ipcSetOverlayOffset(IPMI::Session *session,
 	return manager->SetOverlayOffset(session->getAppId(), offsetX, offsetY);
 }
 
-static __attribute__((noinline)) int ipcEnable(IPMI::Session *session)
+static int ipcEnable(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -229,7 +229,7 @@ static __attribute__((noinline)) int ipcEnable(IPMI::Session *session)
 	return manager->EnableCapture(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcDisable(IPMI::Session *session)
+static int ipcDisable(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -237,7 +237,7 @@ static __attribute__((noinline)) int ipcDisable(IPMI::Session *session)
 	return manager->DisableCapture(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcEnableOverlay(IPMI::Session *session)
+static int ipcEnableOverlay(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -245,7 +245,7 @@ static __attribute__((noinline)) int ipcEnableOverlay(IPMI::Session *session)
 	return manager->EnableOverlay(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcDisableOverlay(IPMI::Session *session)
+static int ipcDisableOverlay(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -253,7 +253,7 @@ static __attribute__((noinline)) int ipcDisableOverlay(IPMI::Session *session)
 	return manager->DisableOverlay(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcEnableNotification(IPMI::Session *session)
+static int ipcEnableNotification(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -261,7 +261,7 @@ static __attribute__((noinline)) int ipcEnableNotification(IPMI::Session *sessio
 	return manager->EnableNotification(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcDisableNotification(IPMI::Session *session)
+static int ipcDisableNotification(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -269,7 +269,7 @@ static __attribute__((noinline)) int ipcDisableNotification(IPMI::Session *sessi
 	return manager->DisableNotification(session->getAppId());
 }
 
-static __attribute__((noinline)) int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
+static int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -277,7 +277,7 @@ static __attribute__((noinline)) int ipcStartCapture(IPMI::Session *session, Sce
 	return manager->RequestIpcCapture(session, requestId, mode);
 }
 
-static __attribute__((noinline)) int ipcCancelCapture(IPMI::Session *session)
+static int ipcCancelCapture(IPMI::Session *session)
 {
 	ScreenShotManager *manager = getManager();
 	if (manager == NULL)
@@ -285,7 +285,7 @@ static __attribute__((noinline)) int ipcCancelCapture(IPMI::Session *session)
 	return manager->CancelIpcCapture(session->getAppId());
 }
 
-static __attribute__((noinline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+static int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 							const IPMI::DataInfo *inList,
 							SceUInt32 inCount,
 							IPMI::BufferInfo *outList,
@@ -351,7 +351,7 @@ static __attribute__((noinline)) int dispatchSyncMethod(IPMI::Session *session, 
 	}
 }
 
-static __attribute__((noinline)) int dispatchAsyncMethod(IPMI::Session *session, SceUInt32 requestId,
+static int dispatchAsyncMethod(IPMI::Session *session, SceUInt32 requestId,
 							 SceUInt32 methodId,
 							 const IPMI::DataInfo *inList,
 							 SceUInt32 inCount)
@@ -1105,7 +1105,6 @@ int ScreenShotIpcServer::SendCaptureResponse(IPMI::Session *session, SceUInt32 r
 #if defined(FW_TYPE_CEX) && FW_TYPE_CEX
 inline __attribute__((always_inline))
 #else
-__attribute__((noinline))
 #endif
 bool ScreenShotManager::IsCaptureAllowed(const AppEntry *entry, bool forceBypass)
 {

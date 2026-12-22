@@ -973,7 +973,7 @@ static int npImpsCtlClientMgrMarkDirty(NpImpsCtlClientMgr *mgr)
 }
 
 /* 0x8131D912 */
-static __attribute__((noinline)) int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
+static int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
 {
 	int st = slot->slotState;
 	if (st == NP_IMPS_CSLOT_QUEUED || st == NP_IMPS_CSLOT_CONNECTING ||
@@ -1706,7 +1706,7 @@ static void npImpsCtlNotifyPrivacy(const NpImpsSessionIdentity *session, int act
 }
 
 /* 0x8131E4D2 */
-static __attribute__((noinline)) void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
+static void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
 					 NpRtMessageStanza *stanza)
 {
 	NpImpsCoreMessage *parsed = NULL;
@@ -1723,7 +1723,7 @@ static __attribute__((noinline)) void npImpsCtlNotifyMessageStanza(const NpImpsS
 }
 
 /* 0x8131E540 */
-static __attribute__((noinline)) void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
+static void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
 					  NpRtPresenceStanza *stanza)
 {
 	NpImpsCorePresenceUpdate *parsed = NULL;
@@ -1739,7 +1739,7 @@ static __attribute__((noinline)) void npImpsCtlNotifyPresenceStanza(const NpImps
 		npRtImpsFreePresenceUpdate(parsed, NULL);
 }
 
-static __attribute__((noinline)) void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
+static void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
 				   const SceRtcTick *timestamp)
 {
 	for (NpImpsCtlListenerNode *cur = s_ctlListenerHead; cur != NULL; cur = cur->next) {
@@ -2310,7 +2310,7 @@ static int npImpsCtlBeginDisconnect(NpImpsCtlContext *ctx)
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int npImpsCtlCompleteMessageTxByMsg(NpImpsCtlContext *ctx,
+static int npImpsCtlCompleteMessageTxByMsg(NpImpsCtlContext *ctx,
 								     const NpImpsCtlMsg *msg)
 {
 	int ret = npImpsCtlTxCompleteByCoreId(&ctx->txQueue, msg->body.coreEvent.eventOrTxId,
@@ -2318,7 +2318,7 @@ static __attribute__((noinline)) int npImpsCtlCompleteMessageTxByMsg(NpImpsCtlCo
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int npImpsCtlFailAllMessageTx(NpImpsCtlContext *ctx, int resultCode)
+static int npImpsCtlFailAllMessageTx(NpImpsCtlContext *ctx, int resultCode)
 {
 	return npImpsCtlTxFailAll(&ctx->txQueue, resultCode);
 }
@@ -3028,7 +3028,7 @@ static int npImpsCtlEnqueuePresence(NpImpsCtlContext *ctx, const NpImpsCorePrese
 }
 
 /* 0x8131C3D0 */
-static __attribute__((noinline)) int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
+static int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
 				   const NpImpsCoreMessage *message,
 				   NpImpsCoreSendMsgCallback callback, int *outTxId)
 {

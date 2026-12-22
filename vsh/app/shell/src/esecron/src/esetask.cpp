@@ -138,13 +138,13 @@ static BgdlManager *s_manager = NULL;		/* (0x81544788) */
 /* the next file's (PLACEHOLDER names) */
 
 /* (0x81415650) PLACEHOLDER name: the kinds that go into a game's own folder */
-__attribute__((noinline)) bool bgdlKindIsGame(int kind)
+bool bgdlKindIsGame(int kind)
 {
 	return kind == 12 || kind == 8 || kind == 7 || kind == 6;
 }
 
 /* (0x81415668) PLACEHOLDER name: the server's categories of a game */
-__attribute__((noinline)) int bgdlCategoryIsGame(int category)
+int bgdlCategoryIsGame(int category)
 {
 	switch (category) {
 	case 6:
@@ -3134,7 +3134,7 @@ void bgdlSetPermission(SceUInt32 value, SceUInt32 mask)
 }
 
 /* (0x811046BE) PLACEHOLDER name: the server's answer copied for the caller */
-static __attribute__((noinline)) int bgdlCopyServerInfo(int result, const BgdlServerInfo *server,
+static int bgdlCopyServerInfo(int result, const BgdlServerInfo *server,
 							BgdlContentInfo *info)
 {
 	const BgdlKindMap *map;
@@ -6682,7 +6682,7 @@ bool bgdlHasPending(void)
 }
 
 /* (0x8110F72C) PLACEHOLDER name: the folder the task's title is downloaded into */
-static __attribute__((noinline)) string bgdlTaskTitleFolder(EseTask *task)
+static string bgdlTaskTitleFolder(EseTask *task)
 {
 	string dir("");
 	BgdlTaskPath path;

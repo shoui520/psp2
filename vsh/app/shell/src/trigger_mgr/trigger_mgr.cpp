@@ -673,7 +673,7 @@ static int findBuiltinService(const char *serviceId, TriggerServiceRecord **outR
 }
 
 /* Ensures all built-in service IDs exist in g_triggerDb.services (0x812A4400) */
-static __attribute__((noinline)) int ensureBuiltinServicesInDb(void)
+static int ensureBuiltinServicesInDb(void)
 {
 	for (int metaIdx = 0; s_builtinServices[metaIdx].serviceId != NULL; ++metaIdx) {
 		const char *serviceId = s_builtinServices[metaIdx].serviceId;
@@ -1833,7 +1833,7 @@ int triggerMgrRespondServiceInfo(IPMI::Session *session, SceUInt32 requestId,
 }
 
 /* SceShellSvc IPMI channel 0x00100000 dispatchers (0x812A581C-0x812A5840, 0x812A5F28, 0x812A5FD0) */
-static __attribute__((noinline)) int triggerHandleSyncMethod(IPMI::Session *session,
+static int triggerHandleSyncMethod(IPMI::Session *session,
 							     SceUInt32 methodId,
 							     const IPMI::DataInfo *inList,
 							     SceUInt32 inCount,
@@ -1864,7 +1864,7 @@ static __attribute__((noinline)) int triggerHandleSyncMethod(IPMI::Session *sess
 	return TRIGGER_MGR_ERROR_UNSUPPORTED_METHOD;
 }
 
-static __attribute__((noinline)) int triggerHandleAsyncMethod(IPMI::Session *session,
+static int triggerHandleAsyncMethod(IPMI::Session *session,
 							      SceUInt32 requestId,
 							      SceUInt32 methodId,
 							      const IPMI::DataInfo *inList,

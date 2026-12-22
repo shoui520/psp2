@@ -132,7 +132,7 @@ ShellAppEventServer::~ShellAppEventServer()
 }
 
 /* (0x810E1480) */
-static __attribute__((noinline)) int
+static int
 shellAppEventServerAdd(int code, ShellEventCallback callback, void *arg)
 {
 	thread::RMutexLock lock(&s_appEventServer->mutex);
@@ -155,7 +155,7 @@ shellAppEventServerAdd(int code, ShellEventCallback callback, void *arg)
 }
 
 /* (0x810E15D6) */
-static __attribute__((noinline)) int
+static int
 shellAppEventServerRemove(int code, ShellEventCallback callback, void *arg)
 {
 	int ret = -1;
@@ -189,7 +189,7 @@ shellAppEventServerRemove(int code, ShellEventCallback callback, void *arg)
 }
 
 /* (0x810E16E0) */
-static __attribute__((noinline)) int
+static int
 shellAppEventServerSendEvent(int code, const void *data, SceSize size)
 {
 	thread::RMutexLock lock(&s_appEventServer->mutex);

@@ -351,14 +351,14 @@ extern "C" int npCommerce2StartGuestSessionReq(SceUInt32 reqId, const char *coun
 }
 
 /* 0x812BEFD0 */
-static __attribute__((noinline)) int npComm2SetThreadCookieWrapper(SceUID threadId,
+static int npComm2SetThreadCookieWrapper(SceUID threadId,
 								   const char *cookie)
 {
 	return npComm2HttpSetThreadCookie(threadId, cookie);
 }
 
 /* 0x812BEFD8 */
-static __attribute__((noinline)) int npComm2ClearThreadCookieWrapper(void)
+static int npComm2ClearThreadCookieWrapper(void)
 {
 	return npComm2HttpClearThreadCookie();
 }
@@ -1537,7 +1537,7 @@ static int findTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag, SceU
 }
 
 /* 0x812BFB5A */
-static __attribute__((noinline)) int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
+static int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
 			       SceUInt32 *outCount, int allowPartial)
 {
 	const char *cursor = buf;
@@ -1571,7 +1571,7 @@ static __attribute__((noinline)) int findNestedTlvRecord(const char *buf, SceSiz
 }
 
 /* 0x812BFC2A */
-static __attribute__((noinline)) int findNestedTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag,
+static int findNestedTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag,
 				    SceUInt16 *outLen, SceUInt32 *outCount)
 {
 	return findNestedTlvRecord(buf, size, tag, outLen, outCount, 0);

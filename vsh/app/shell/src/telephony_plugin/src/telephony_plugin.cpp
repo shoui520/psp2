@@ -52,7 +52,7 @@ static TelSmsManagerAttributeFactory s_attrFactory;
 static TelLogicFactory s_logicFactory;
 
 /* 0x8124E7C8 */
-static __attribute__((noinline)) TelephonyResult migrateSmsDb(const paf::string &legacyPath,
+static TelephonyResult migrateSmsDb(const paf::string &legacyPath,
 							      const paf::string &newPath)
 {
 	TelephonyResult res;
@@ -66,7 +66,7 @@ static __attribute__((noinline)) TelephonyResult migrateSmsDb(const paf::string 
 }
 
 /* 0x8124E882 */
-static __attribute__((noinline)) int telephonyPluginInitImpl(paf::Plugin *plugin)
+static int telephonyPluginInitImpl(paf::Plugin *plugin)
 {
 	plugin->SetInterface(1, &s_pluginInterface);
 	TelAttributeManager::Initialize(&s_attrFactory);
@@ -91,7 +91,7 @@ static __attribute__((noinline)) int telephonyPluginInitImpl(paf::Plugin *plugin
 }
 
 /* 0x8124EA46 */
-static __attribute__((noinline)) int telephonyPluginStartImpl()
+static int telephonyPluginStartImpl()
 {
 	TelAttributeManager *attrMgr = TelAttributeManager::GetInstance();
 	TelAttributeValue attr;
@@ -112,7 +112,7 @@ static __attribute__((noinline)) int telephonyPluginStartImpl()
 }
 
 /* 0x8124EB48 */
-static __attribute__((noinline)) int telephonyPluginStopImpl()
+static int telephonyPluginStopImpl()
 {
 	s_logicFactory.StopAndDestroy();
 	s_smsObserver = NULL;

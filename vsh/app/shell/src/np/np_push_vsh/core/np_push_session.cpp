@@ -295,7 +295,7 @@ void Session::PopFirstRequest(void **outRef, Session *self)
 	SceNpCommonPs4_6BA5A164(self->m_mutex);
 }
 
-__attribute__((noinline)) void Session::DrainCompletedRequests(void)
+void Session::DrainCompletedRequests(void)
 {
 	void *req = NULL;
 	for (;;) {
@@ -399,7 +399,7 @@ void Session::FindRequestById(void **outRef, Session *self, SceUInt32 reqId)
 	SceNpCommonPs4_6BA5A164(self->m_mutex);
 }
 
-__attribute__((noinline)) void Session::HandleCmdCancel(const SessionCmd *cmd)
+void Session::HandleCmdCancel(const SessionCmd *cmd)
 {
 	if (cmd->type != 3) {
 		return;
@@ -851,7 +851,7 @@ void Session::HandleResponsePacket(void **pktRef)
 	}
 }
 
-__attribute__((noinline)) void Session::HandleAckPacket(void **pktRef)
+void Session::HandleAckPacket(void **pktRef)
 {
 	SceUInt8 tranId[32];
 	if (PacketGetTranId(*pktRef, tranId) < 0) {

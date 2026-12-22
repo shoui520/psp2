@@ -732,7 +732,7 @@ static paf::ui::Widget *ifaceGetPage(void)
 	return g_powerManage->m_page;
 }
 
-__attribute__((noinline)) paf::ui::Widget *powerManageGetPageWidget(void)
+paf::ui::Widget *powerManageGetPageWidget(void)
 {
 	return g_powerManage->m_page;
 }
@@ -1174,18 +1174,18 @@ void PowerManage::OpenStatusDialog(const CommonGuiDialogLayout &layout, SceUInt3
 	}
 }
 
-static __attribute__((noinline)) void onPluginInit(paf::Plugin *plugin)
+static void onPluginInit(paf::Plugin *plugin)
 {
 	g_powerManagePlugin = plugin;
 	plugin->SetInterface(1, &s_powerManageInterface);
 }
 
-static __attribute__((noinline)) void onPluginStart(paf::Plugin *plugin)
+static void onPluginStart(paf::Plugin *plugin)
 {
 	new PowerManage(plugin);
 }
 
-static __attribute__((noinline)) void onPluginStop(paf::Plugin *plugin)
+static void onPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
 	delete g_powerManage;

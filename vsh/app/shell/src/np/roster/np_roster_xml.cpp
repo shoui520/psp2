@@ -88,7 +88,7 @@ struct RosterBufPool {
 	int maxUses;
 };
 
-static __attribute__((noinline)) int formatJidToBuf(const SceNpId *npId, char *outBuf, SceSize outCap, SceUInt8 *outTrunc)
+static int formatJidToBuf(const SceNpId *npId, char *outBuf, SceSize outCap, SceUInt8 *outTrunc)
 {
 	char workBuf[0x400];
 	int workLen = 0;
@@ -101,7 +101,7 @@ static __attribute__((noinline)) int formatJidToBuf(const SceNpId *npId, char *o
 	return ret;
 }
 
-static __attribute__((noinline)) void initBufPool(RosterBufPool *pool)
+static void initBufPool(RosterBufPool *pool)
 {
 	pool->allocFn = NULL;
 	pool->freeFn = NULL;
@@ -113,7 +113,7 @@ static __attribute__((noinline)) void initBufPool(RosterBufPool *pool)
 	pool->useCount = 0;
 }
 
-static __attribute__((noinline)) int setupBufPool(RosterBufPool *pool, void *extBuf, SceSize cap)
+static int setupBufPool(RosterBufPool *pool, void *extBuf, SceSize cap)
 {
 	if (pool->useCount != 0)
 		return 1;
@@ -139,7 +139,7 @@ static __attribute__((noinline)) int setupBufPool(RosterBufPool *pool, void *ext
 	return 0;
 }
 
-static __attribute__((noinline)) int acquireBufPool(RosterBufPool *pool, char **outBuf)
+static int acquireBufPool(RosterBufPool *pool, char **outBuf)
 {
 	if (outBuf == NULL)
 		return 2;
@@ -152,12 +152,12 @@ static __attribute__((noinline)) int acquireBufPool(RosterBufPool *pool, char **
 	return 0;
 }
 
-static __attribute__((noinline)) void releaseBufPool(RosterBufPool *pool)
+static void releaseBufPool(RosterBufPool *pool)
 {
 	pool->useCount--;
 }
 
-static __attribute__((noinline)) int formatUInt(char *dst, SceSize cap, SceUInt32 val)
+static int formatUInt(char *dst, SceSize cap, SceUInt32 val)
 {
 	return sce_paf_snprintf(dst, cap, "%u", val);
 }
@@ -179,7 +179,7 @@ static char s_protoVersion[12];
 static char s_xmlScratch[512];
 static SceUInt8 s_xmlInitialized = 0;
 
-static __attribute__((noinline)) void xmlBuilderConstruct(RosterXmlBuilder *b)
+static void xmlBuilderConstruct(RosterXmlBuilder *b)
 {
 	ScebXCe_63593407(b->rawBuilder);
 	b->opened = 0;
@@ -188,13 +188,13 @@ static __attribute__((noinline)) void xmlBuilderConstruct(RosterXmlBuilder *b)
 	b->scratchBuf = NULL;
 }
 
-static __attribute__((noinline)) void xmlBuilderDestroy(RosterXmlBuilder *b)
+static void xmlBuilderDestroy(RosterXmlBuilder *b)
 {
 	ScebXCe_D24E80F2(b->rawWriter);
 	ScebXCe_6E809E76(b->rawBuilder);
 }
 
-static __attribute__((noinline)) int xmlBuilderOpen(RosterXmlBuilder *b)
+static int xmlBuilderOpen(RosterXmlBuilder *b)
 {
 	if (b->opened != 0)
 		return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -209,7 +209,7 @@ static __attribute__((noinline)) int xmlBuilderOpen(RosterXmlBuilder *b)
 	return ret;
 }
 
-static __attribute__((noinline)) int xmlBuilderClose(RosterXmlBuilder *b)
+static int xmlBuilderClose(RosterXmlBuilder *b)
 {
 	if (b->opened == 0)
 		return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -220,7 +220,7 @@ static __attribute__((noinline)) int xmlBuilderClose(RosterXmlBuilder *b)
 	return 0;
 }
 
-static __attribute__((noinline)) int xmlBuilderSerialize(RosterXmlBuilder *b, char **outXml, SceSize *outLen)
+static int xmlBuilderSerialize(RosterXmlBuilder *b, char **outXml, SceSize *outLen)
 {
 	if (b->opened == 0)
 		return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -237,7 +237,7 @@ static __attribute__((noinline)) int xmlBuilderSerialize(RosterXmlBuilder *b, ch
  * XML Request Builders (0x8130A358..0x8130AEE7)
  * ============================================================================ */
 
-static __attribute__((noinline)) int buildSingleItemXml(RosterXmlBuilder *b, const SceNpId *npId,
+static int buildSingleItemXml(RosterXmlBuilder *b, const SceNpId *npId,
 			      const char *ticket, SceSize ticketLen,
 			      const char *env, const char *sv)
 {
@@ -276,7 +276,7 @@ static __attribute__((noinline)) int buildSingleItemXml(RosterXmlBuilder *b, con
 	return ret;
 }
 
-static __attribute__((noinline)) int buildDeleteFriendXml(RosterXmlBuilder *b, const SceNpId *npId,
+static int buildDeleteFriendXml(RosterXmlBuilder *b, const SceNpId *npId,
 							  const char *ticket, SceSize ticketLen,
 							  const char *env, const char *sv)
 {
@@ -315,7 +315,7 @@ static __attribute__((noinline)) int buildDeleteFriendXml(RosterXmlBuilder *b, c
 	return ret;
 }
 
-static __attribute__((noinline)) int buildRequestFriendXml(RosterXmlBuilder *b, const SceNpId *npId,
+static int buildRequestFriendXml(RosterXmlBuilder *b, const SceNpId *npId,
 				 const char *comment, const char *ticket, SceSize ticketLen,
 				 const char *env, const char *sv)
 {
@@ -381,7 +381,7 @@ static __attribute__((noinline)) int buildRequestFriendXml(RosterXmlBuilder *b, 
 	return ret;
 }
 
-static __attribute__((noinline)) int buildGetBlockListXml(RosterXmlBuilder *b, SceUInt32 startIndex, SceUInt32 maxCount,
+static int buildGetBlockListXml(RosterXmlBuilder *b, SceUInt32 startIndex, SceUInt32 maxCount,
 				const char *ticket, SceSize ticketLen,
 				const char *env, const char *sv)
 {
@@ -418,7 +418,7 @@ static __attribute__((noinline)) int buildGetBlockListXml(RosterXmlBuilder *b, S
 	return ret;
 }
 
-static __attribute__((noinline)) int buildUpdateBlockListXml(RosterXmlBuilder *b, const NpRosterBlockListEntry *entries,
+static int buildUpdateBlockListXml(RosterXmlBuilder *b, const NpRosterBlockListEntry *entries,
 				   SceSize count, const char *ticket, SceSize ticketLen,
 				   const char *env, const char *sv)
 {
@@ -474,7 +474,7 @@ static __attribute__((noinline)) int buildUpdateBlockListXml(RosterXmlBuilder *b
 	return ret;
 }
 
-static __attribute__((noinline)) int buildGetFriendListXml(RosterXmlBuilder *b, int optionFlags,
+static int buildGetFriendListXml(RosterXmlBuilder *b, int optionFlags,
 				 const char *ticket, SceSize ticketLen,
 				 const char *env, const char *sv)
 {
@@ -531,29 +531,29 @@ struct BxceSaxParserLayout {
 /* 0x8153CA30 (size 0x14) */
 class RosterSaxBuf {
 public:
-	__attribute__((noinline)) RosterSaxBuf()
+	RosterSaxBuf()
 		: m_buf(NULL), m_cap(0), m_used(0), m_delegate(NULL) {}
 	virtual ~RosterSaxBuf() {}
 	virtual void OnWrite(const void *src, SceSize len) { (void)src; (void)len; }
 
-	__attribute__((noinline)) void SetBuffer(void *buf, SceSize cap)
+	void SetBuffer(void *buf, SceSize cap)
 	{
 		m_buf = buf;
 		m_cap = cap;
 	}
-	__attribute__((noinline)) void *GetBuffer() const
+	void *GetBuffer() const
 	{
 		if (m_delegate != NULL)
 			return m_delegate->GetBuffer();
 		return m_buf;
 	}
-	__attribute__((noinline)) SceSize GetUsed() const
+	SceSize GetUsed() const
 	{
 		if (m_delegate != NULL)
 			return m_delegate->GetUsed();
 		return m_used;
 	}
-	__attribute__((noinline)) void Clear()
+	void Clear()
 	{
 		if (m_delegate != NULL) {
 			m_delegate->Clear();
@@ -561,7 +561,7 @@ public:
 		}
 		m_used = 0;
 	}
-	__attribute__((noinline)) int Write(const void *src, SceSize len)
+	int Write(const void *src, SceSize len)
 	{
 		OnWrite(src, len);
 		if (m_delegate != NULL)
@@ -598,7 +598,7 @@ public:
 /* 0x8153CA44 (size 0x0C) */
 class RosterAttrHandlerBase {
 public:
-	__attribute__((noinline)) RosterAttrHandlerBase()
+	RosterAttrHandlerBase()
 		: m_outBuf(NULL), m_error(0) {}
 	virtual ~RosterAttrHandlerBase() {}
 	virtual int Handle(const void *attrList) = 0;
@@ -611,7 +611,7 @@ public:
 class ResultAttrHandler : public RosterAttrHandlerBase {
 public:
 	virtual ~ResultAttrHandler() {}
-	__attribute__((noinline)) unsigned int ParseResultHex(const char *str)
+	unsigned int ParseResultHex(const char *str)
 	{
 		long code = 0;
 		if (str != NULL) {
@@ -802,7 +802,7 @@ public:
 /* 0x8153CAB8 (size 0x30) */
 #include "np_roster_xml_node.h"
 
-__attribute__((noinline)) void RosterXmlNodeBase::Reset()
+void RosterXmlNodeBase::Reset()
 {
 	m_done = 1;
 	m_state = 0;
@@ -829,7 +829,7 @@ int RosterXmlNodeBase::Clear()
 	return 0;
 }
 
-__attribute__((noinline)) void RosterXmlNodeBase::ProcessAttrs(const void *attrList)
+void RosterXmlNodeBase::ProcessAttrs(const void *attrList)
 {
 	for (paf::list<RosterAttrHandlerBase *>::iterator it = m_reqAttrs.begin();
 	     it != m_reqAttrs.end(); ++it) {
@@ -852,7 +852,7 @@ __attribute__((noinline)) void RosterXmlNodeBase::ProcessAttrs(const void *attrL
 	}
 }
 
-__attribute__((noinline)) void RosterXmlNodeBase::StartElement(const char *tag, const void *attrList)
+void RosterXmlNodeBase::StartElement(const char *tag, const void *attrList)
 {
 	if (m_error != 0)
 		return;
@@ -875,7 +875,7 @@ __attribute__((noinline)) void RosterXmlNodeBase::StartElement(const char *tag, 
 	}
 }
 
-__attribute__((noinline)) void RosterXmlNodeBase::EndElement(const char *tag)
+void RosterXmlNodeBase::EndElement(const char *tag)
 {
 	if (m_error != 0)
 		return;
@@ -896,13 +896,13 @@ __attribute__((noinline)) void RosterXmlNodeBase::EndElement(const char *tag)
 	}
 }
 
-__attribute__((noinline)) void RosterXmlNodeBase::AddRequiredAttr(RosterAttrHandlerBase *h)
+void RosterXmlNodeBase::AddRequiredAttr(RosterAttrHandlerBase *h)
 {
 	if (h != NULL)
 		m_reqAttrs.push_back(h);
 }
 
-__attribute__((noinline)) void RosterXmlNodeBase::AddOptionalAttr(RosterAttrHandlerBase *h)
+void RosterXmlNodeBase::AddOptionalAttr(RosterAttrHandlerBase *h)
 {
 	if (h != NULL)
 		m_optAttrs.push_back(h);
@@ -911,7 +911,7 @@ __attribute__((noinline)) void RosterXmlNodeBase::AddOptionalAttr(RosterAttrHand
 /* 0x8153CBA8 (size 0x30) */
 class RosterItemNode : public RosterXmlNodeBase {
 public:
-	__attribute__((noinline)) RosterItemNode()
+	RosterItemNode()
 	{
 		m_tagName = "item";
 	}
@@ -923,7 +923,7 @@ public:
 /* 0x8153CB80 (size 0x60) */
 class RosterListNode : public RosterXmlNodeBase {
 public:
-	__attribute__((noinline)) RosterListNode()
+	RosterListNode()
 		: m_maxItems(0), m_curItems(0), m_itemNode(NULL)
 	{
 		m_tagName = "list";
@@ -995,7 +995,7 @@ public:
 			m_done = 1;
 	}
 
-	__attribute__((noinline)) void SetSizeDelegate(RosterSaxBuf *delegate)
+	void SetSizeDelegate(RosterSaxBuf *delegate)
 	{
 		m_sizeBuf.m_delegate = delegate;
 	}
@@ -1046,9 +1046,9 @@ public:
 /* 0x8153CA58 */
 class AcceptFriendParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) AcceptFriendParser() {}
+	AcceptFriendParser() {}
 	virtual ~AcceptFriendParser() {}
-	__attribute__((noinline)) void SetResultBuf(int *outResult)
+	void SetResultBuf(int *outResult)
 	{
 		m_outResultBuf.SetBuffer(outResult, 4);
 	}
@@ -1096,7 +1096,7 @@ public:
 /* 0x8153CBD0 */
 class DeleteFriendParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) DeleteFriendParser() {}
+	DeleteFriendParser() {}
 	virtual ~DeleteFriendParser() {}
 	void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
 	virtual int startDocument()
@@ -1143,7 +1143,7 @@ public:
 /* 0x8153CCF0 */
 class RequestFriendParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) RequestFriendParser() {}
+	RequestFriendParser() {}
 	virtual ~RequestFriendParser() {}
 	void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
 	virtual int startDocument()
@@ -1190,7 +1190,7 @@ public:
 /* 0x8153CD50 */
 class UpdateBlockListParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) UpdateBlockListParser() {}
+	UpdateBlockListParser() {}
 	virtual ~UpdateBlockListParser() {}
 	void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
 	virtual int startDocument()
@@ -1218,7 +1218,7 @@ public:
 /* 0x8153CC68 */
 class BlockListRootNode : public RosterXmlNodeBase {
 public:
-	__attribute__((noinline)) BlockListRootNode() : m_pad(0)
+	BlockListRootNode() : m_pad(0)
 	{
 		m_tagName = "blocklist";
 		sce_paf_memset(&m_curNpId, 0, sizeof(m_curNpId));
@@ -1243,7 +1243,7 @@ public:
 		m_error = 0;
 		AddRequiredAttr(&m_resultAttr);
 	}
-	__attribute__((noinline)) virtual ~BlockListRootNode() {}
+	virtual ~BlockListRootNode() {}
 
 	virtual void OnChildStart(const char *tag, const void *attrList)
 	{
@@ -1285,13 +1285,13 @@ public:
 /* 0x8153CC30 */
 class BlockListParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) BlockListParser() {}
+	BlockListParser() {}
 	virtual ~BlockListParser() {}
 
-	__attribute__((noinline)) void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
-	__attribute__((noinline)) void SetEntriesBuf(SceNpId *outEntries, SceUInt32 maxCount) { m_outEntriesBuf.SetBuffer(outEntries, sizeof(SceNpId) * maxCount); }
-	__attribute__((noinline)) void SetCountBuf(SceUInt32 *outCount) { m_outCountBuf.SetBuffer(outCount, 4); }
-	__attribute__((noinline)) void SetTotalBuf(SceUInt32 *outTotal) { m_outTotalBuf.SetBuffer(outTotal, 4); }
+	void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
+	void SetEntriesBuf(SceNpId *outEntries, SceUInt32 maxCount) { m_outEntriesBuf.SetBuffer(outEntries, sizeof(SceNpId) * maxCount); }
+	void SetCountBuf(SceUInt32 *outCount) { m_outCountBuf.SetBuffer(outCount, 4); }
+	void SetTotalBuf(SceUInt32 *outTotal) { m_outTotalBuf.SetBuffer(outTotal, 4); }
 
 	virtual int startDocument()
 	{
@@ -1324,7 +1324,7 @@ public:
 /* 0x8153CCC8 */
 class FriendListRootNode : public RosterXmlNodeBase {
 public:
-	__attribute__((noinline)) FriendListRootNode() : m_pad(0)
+	FriendListRootNode() : m_pad(0)
 	{
 		m_tagName = "friendlist";
 		sce_paf_memset(&m_curItem, 0, sizeof(m_curItem));
@@ -1358,7 +1358,7 @@ public:
 		m_error = 0;
 		AddRequiredAttr(&m_resultAttr);
 	}
-	__attribute__((noinline)) virtual ~FriendListRootNode() {}
+	virtual ~FriendListRootNode() {}
 
 	virtual void OnChildStart(const char *tag, const void *attrList)
 	{
@@ -1406,13 +1406,13 @@ public:
 /* 0x8153CC90 */
 class FriendListParser : public RosterSaxParserBase {
 public:
-	__attribute__((noinline)) FriendListParser() {}
+	FriendListParser() {}
 	virtual ~FriendListParser() {}
 
-	__attribute__((noinline)) void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
-	__attribute__((noinline)) void SetEntriesBuf(NpRosterFriendEntry *outEntries, SceUInt32 maxCount) { m_outEntriesBuf.SetBuffer(outEntries, sizeof(NpRosterFriendEntry) * maxCount); }
-	__attribute__((noinline)) void SetCountBuf(SceUInt32 *outCount) { m_outCountBuf.SetBuffer(outCount, 4); }
-	__attribute__((noinline)) void SetTotalBuf(SceUInt32 *outTotal) { m_outTotalBuf.SetBuffer(outTotal, 4); }
+	void SetResultBuf(int *outResult) { m_outResultBuf.SetBuffer(outResult, 4); }
+	void SetEntriesBuf(NpRosterFriendEntry *outEntries, SceUInt32 maxCount) { m_outEntriesBuf.SetBuffer(outEntries, sizeof(NpRosterFriendEntry) * maxCount); }
+	void SetCountBuf(SceUInt32 *outCount) { m_outCountBuf.SetBuffer(outCount, 4); }
+	void SetTotalBuf(SceUInt32 *outTotal) { m_outTotalBuf.SetBuffer(outTotal, 4); }
 
 	virtual int startDocument()
 	{
@@ -1445,14 +1445,14 @@ public:
 /* 0x8130B018..0x8130B14A */
 class RosterSaxCtx {
 public:
-	__attribute__((noinline)) RosterSaxCtx()
+	RosterSaxCtx()
 		: m_parser(NULL), m_handler(NULL), m_state(SAX_STATE_UNINIT) {}
-	__attribute__((noinline)) ~RosterSaxCtx()
+	~RosterSaxCtx()
 	{
 		if (m_handler != NULL)
 			delete m_handler;
 	}
-	__attribute__((noinline)) int Open()
+	int Open()
 	{
 		if (m_state != SAX_STATE_UNINIT)
 			return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -1467,7 +1467,7 @@ public:
 		m_parser = NULL;
 		return NP_ROSTER_ERR_INTERNAL_FAIL;
 	}
-	__attribute__((noinline)) int Close()
+	int Close()
 	{
 		if (m_state == SAX_STATE_UNINIT)
 			return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -1478,11 +1478,11 @@ public:
 		m_state = SAX_STATE_UNINIT;
 		return 0;
 	}
-	__attribute__((noinline)) void Reset()
+	void Reset()
 	{
 		ScebXCe_9E06C329(m_parser);
 	}
-	__attribute__((noinline)) int ParseChunk(const void *chunk, SceSize len, SceUInt8 isFinal)
+	int ParseChunk(const void *chunk, SceSize len, SceUInt8 isFinal)
 	{
 		if (m_state == SAX_STATE_UNINIT)
 			return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -1494,7 +1494,7 @@ public:
 		m_state = SAX_STATE_ERROR;
 		return NP_ROSTER_ERROR_INVALID_RESPONSE;
 	}
-	__attribute__((noinline)) int EndParse()
+	int EndParse()
 	{
 		if (m_state == SAX_STATE_UNINIT)
 			return NP_ROSTER_ERR_INTERNAL_STATE;
@@ -1557,7 +1557,7 @@ void npRosterXmlTerm(void)
 	s_xmlInitialized = 0;
 }
 
-static __attribute__((noinline)) void freeXmlPtr(char *xmlText)
+static void freeXmlPtr(char *xmlText)
 {
 	if (xmlText != NULL)
 		ScebXCe_EC560647(xmlText);

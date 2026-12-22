@@ -61,7 +61,7 @@ ImposeZoom::~ImposeZoom()
 }
 
 /* the page opened by its first user, with the plane the capture is shown on (0x81151BDE) */
-__attribute__((noinline)) ui::Scene *ImposeZoom::Acquire()
+ui::Scene *ImposeZoom::Acquire()
 {
 	if (m_page == NULL) {
 		Plugin::PageOpenParam param;
@@ -77,7 +77,7 @@ __attribute__((noinline)) ui::Scene *ImposeZoom::Acquire()
 }
 
 /* the page closed by its last user (0x81151FBC) */
-__attribute__((noinline)) void ImposeZoom::Release()
+void ImposeZoom::Release()
 {
 	if (--m_count <= 0) {
 		Plugin::PageCloseParam param;
@@ -136,7 +136,7 @@ void ImposeZoom::Prepare()
 }
 
 /* the zoom has faded out: the capture let go of (0x81152186) */
-__attribute__((noinline)) void ImposeZoom::Finish()
+void ImposeZoom::Finish()
 {
 	m_plane->SetTexture(intrusive_ptr<graph::Surface>());
 	m_surface.clear();

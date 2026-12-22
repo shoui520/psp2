@@ -38,7 +38,7 @@ static const NpBasicIqNamespaceEntry kBasicIqNamespaces[] = {
 };
 
 /* 0x81316C4C */
-static __attribute__((noinline)) int basicMutexInit(void)
+static int basicMutexInit(void)
 {
 	if (s_basicMutexInit > 0)
 		return NP_RT_CORE_ERR_ALREADY_INIT;
@@ -71,7 +71,7 @@ static void notifyPrivacyPush(const NpRtSessionIdentity *session, NpBasicPrivacy
 }
 
 /* 0x81316EB0 */
-static __attribute__((noinline)) void notifyMessageRecv(const NpRtSessionIdentity *session,
+static void notifyMessageRecv(const NpRtSessionIdentity *session,
 							NpRtMessageStanza *stanza)
 {
 	if (s_basicCallbacks.onMessageRecv != NULL)
@@ -85,7 +85,7 @@ static void onBasicMessageRecv(const NpRtSessionIdentity *session, NpRtMessageSt
 }
 
 /* 0x81316EC2 */
-static __attribute__((noinline)) void notifyPresenceRecv(const NpRtSessionIdentity *session,
+static void notifyPresenceRecv(const NpRtSessionIdentity *session,
 							 NpRtPresenceStanza *stanza)
 {
 	if (s_basicCallbacks.onPresenceRecv != NULL)

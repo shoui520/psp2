@@ -38,7 +38,7 @@ extern int nsxGetAnnotationInt(const paf::map<paf::string, paf::string> &annotat
 /* Helper: compare min-sys-ver attribute against current firmware version (0x81232022) */
 class NsxPushInfoXmlParser : public NsxXmlParserBase {
 public:
-	__attribute__((noinline)) NsxPushInfoXmlParser(const paf::rtc::Tick *referenceTick)
+	NsxPushInfoXmlParser(const paf::rtc::Tick *referenceTick)
 		: NsxXmlParserBase(referenceTick),
 		  m_accountAge(SceLsdb_1673AD48())
 	{
@@ -107,7 +107,7 @@ static int setPushInfoTimestamps(const char *path, paf::rtc::Tick mtime, paf::rt
 
 class NsxPushInfoChecker {
 public:
-	__attribute__((noinline)) NsxPushInfoChecker()
+	NsxPushInfoChecker()
 		: m_nowTick(nsxGetNextRefreshTick()),
 		  m_localMtime(0)
 	{
@@ -122,7 +122,7 @@ public:
 		m_path = pathBuf;
 	}
 
-	__attribute__((noinline)) ~NsxPushInfoChecker() {}
+	~NsxPushInfoChecker() {}
 
 	int Download(void)
 	{
@@ -156,7 +156,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int ParseXmls(paf::vector<NsxMaterialItem *> *outLocal,
+	int ParseXmls(paf::vector<NsxMaterialItem *> *outLocal,
 		      paf::vector<NsxMaterialItem *> *outRemote)
 	{
 		paf::common::SharedPtr<paf::MallocBuffer> buf = paf::MallocBuffer::Allocate(0x2000U);
@@ -217,7 +217,7 @@ public:
 		return 0;
 	}
 
-	static __attribute__((noinline)) paf::string BuildNotificationActionUrl(const NsxMaterialItem *item)
+	static paf::string BuildNotificationActionUrl(const NsxMaterialItem *item)
 	{
 		if (sce_paf_memcmp(item->targetUri.c_str(), "psns:", 5U) != 0) {
 			return item->targetUri;
@@ -288,7 +288,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int ProcessEntries(const paf::vector<NsxMaterialItem *> &localList,
+	int ProcessEntries(const paf::vector<NsxMaterialItem *> &localList,
 			   const paf::vector<NsxMaterialItem *> &remoteList)
 	{
 		for (unsigned int i = 0; i < remoteList.size(); ++i) {
@@ -324,7 +324,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int Commit(void)
+	int Commit(void)
 	{
 		if (m_httpFile.IsOpened()) {
 			paf::rtc::Tick ctime = nsxHttpGetLastModifiedTick(&m_httpFile);
@@ -344,7 +344,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int Run(void)
+	int Run(void)
 	{
 		paf::vector<NsxMaterialItem *> localList;
 		paf::vector<NsxMaterialItem *> remoteList;

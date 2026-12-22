@@ -133,7 +133,7 @@ ShellProcessEventServer::~ShellProcessEventServer()
 }
 
 /* (0x81241376) */
-static __attribute__((noinline)) int
+static int
 shellProcessEventServerAdd(int event, ShellEventCallback callback, void *arg)
 {
 	thread::RMutexLock lock(&s_processEventServerInstance->mutex);
@@ -155,7 +155,7 @@ shellProcessEventServerAdd(int event, ShellEventCallback callback, void *arg)
 }
 
 /* (0x812414CC) */
-static __attribute__((noinline)) int
+static int
 shellProcessEventServerRemove(int event, ShellEventCallback callback, void *arg)
 {
 	int ret = -1;
@@ -188,7 +188,7 @@ shellProcessEventServerRemove(int event, ShellEventCallback callback, void *arg)
 }
 
 /* (0x812415D6) */
-static __attribute__((noinline)) int
+static int
 shellProcessEventServerSend(int event, const void *data, int flags)
 {
 	thread::RMutexLock lock(&s_processEventServerInstance->mutex);

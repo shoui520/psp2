@@ -275,7 +275,7 @@ bool MusicCoreSessionStateMachine::ShouldDeferCmd(uint16_t cmdCode, uint16_t *ou
 }
 
 /* 0x811E4D66 */
-__attribute__((noinline)) int MusicCoreSessionStateMachine::GetVolume()
+int MusicCoreSessionStateMachine::GetVolume()
 {
 	if (m_curState != NULL) {
 		int vol = m_curState->GetCurrentVolume();
@@ -288,7 +288,7 @@ __attribute__((noinline)) int MusicCoreSessionStateMachine::GetVolume()
 }
 
 /* 0x811E4D8C */
-__attribute__((noinline)) int64_t MusicCoreSessionStateMachine::GetPositionUs() const
+int64_t MusicCoreSessionStateMachine::GetPositionUs() const
 {
 	return m_curMeta.m_contentId;
 }
@@ -389,7 +389,7 @@ int MusicCoreSessionStateMachine::QueryTagsOrClear(MusicCoreTrackMeta *meta, voi
 
 /* 0x811E4EAC */
 /* 0x811E4EAC */
-static __attribute__((noinline)) void calcSkipDirection(uint32_t req, int repeatMode, int speed, int wrapFlag,
+static void calcSkipDirection(uint32_t req, int repeatMode, int speed, int wrapFlag,
 			      int *outMode, int *outStep)
 {
 	if ((req >> 16) == 0xFFFEu)
@@ -1030,7 +1030,7 @@ int MusicCoreSessionStateMachine::OnPlayStateChanged(uint8_t active, int state,
 /* ==================== MusicCoreStateStopped (id=7, vtable 0x815331F0) ==================== */
 
 /* 0x811E6938 */
-__attribute__((noinline)) MusicCoreStateStopped::MusicCoreStateStopped(MusicCoreSessionStateMachine *owner, void *ctx)
+MusicCoreStateStopped::MusicCoreStateStopped(MusicCoreSessionStateMachine *owner, void *ctx)
 	: MusicCoreStateBase(owner, 7, ctx)
 {
 }

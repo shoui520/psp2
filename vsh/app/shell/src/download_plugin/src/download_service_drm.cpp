@@ -337,7 +337,7 @@ int DownloadServiceRequest::Bgdl_8113B164(void)
 }
 
 /* the account server's address for the environment the account is in */
-__attribute__((noinline)) static int DrmGetUrl(int type, char **ppUrl)
+static int DrmGetUrl(int type, char **ppUrl)
 {
 	char environment[16];
 	const char *pFormat;
@@ -381,7 +381,7 @@ static int DrmAbort(DrmRequest *pRequest);
 static int DrmAddEnableFlag(DrmRequest *pRequest, int flag);
 
 /* a request of the type: its URL, connection, login and the console's key */
-__attribute__((noinline)) static int DrmOpenRequest(int type, char **ppUrl, DrmRequest **ppRequest)
+static int DrmOpenRequest(int type, char **ppUrl, DrmRequest **ppRequest)
 {
 	SceRtcTick tick;
 	SceUInt8 reserved[8];
@@ -491,7 +491,7 @@ int Bgdl_8113B456(const char *loginId, const char *productId, int flag)
 }
 
 /* the form's body: each field's name, then its escaped value, into pOut (or only its size) */
-__attribute__((noinline)) static int DrmBuildBody(DrmParamList *pList, char *pOut, SceSize prepare,
+static int DrmBuildBody(DrmParamList *pList, char *pOut, SceSize prepare,
 						 SceSize *pSize)
 {
 	const DrmParam *pParam;
@@ -548,7 +548,7 @@ static inline __attribute__((always_inline)) int DrmCheckHeader(const char *pHea
 }
 
 /* the form posted and the server's answer checked */
-__attribute__((noinline)) static int DrmSendRequest(DrmRequest *pRequest, const char *pUrl)
+static int DrmSendRequest(DrmRequest *pRequest, const char *pUrl)
 {
 	char *pHeader;
 	SceSize headerSize;
@@ -702,7 +702,7 @@ __attribute__((noinline)) static int DrmSendRequest(DrmRequest *pRequest, const 
 	return ret;
 }
 
-__attribute__((noinline)) static int DrmCreateTemplate(void)
+static int DrmCreateTemplate(void)
 {
 	int ret;
 	int err;
@@ -726,7 +726,7 @@ __attribute__((noinline)) static int DrmCreateTemplate(void)
 	return 0;
 }
 
-__attribute__((noinline)) static int DrmDeleteTemplate(void)
+static int DrmDeleteTemplate(void)
 {
 	int ret;
 
@@ -739,7 +739,7 @@ __attribute__((noinline)) static int DrmDeleteTemplate(void)
 	return 0;
 }
 
-__attribute__((noinline)) static int DrmCreateRequest(DrmRequest **ppRequest, const char *pUrl)
+static int DrmCreateRequest(DrmRequest **ppRequest, const char *pUrl)
 {
 	DrmRequest *pRequest;
 	int ret;
@@ -763,7 +763,7 @@ __attribute__((noinline)) static int DrmCreateRequest(DrmRequest **ppRequest, co
 	return ret;
 }
 
-__attribute__((noinline)) static int DrmDeleteRequest(DrmRequest *pRequest)
+static int DrmDeleteRequest(DrmRequest *pRequest)
 {
 	DrmParam *pParam;
 
@@ -785,7 +785,7 @@ __attribute__((noinline)) static int DrmDeleteRequest(DrmRequest *pRequest)
 }
 
 /* a field of the form: '&' fields go to the end, loginid to the front */
-__attribute__((noinline)) static int DrmAddParam(DrmParamList *pList, unsigned int index,
+static int DrmAddParam(DrmParamList *pList, unsigned int index,
 						const void *pValue, SceSize size)
 {
 	DrmParam *pParam;
@@ -817,7 +817,7 @@ __attribute__((noinline)) static int DrmAddParam(DrmParamList *pList, unsigned i
 	return 0;
 }
 
-__attribute__((noinline)) static int DrmAddLoginId(DrmRequest *pRequest, const char *pLoginId)
+static int DrmAddLoginId(DrmRequest *pRequest, const char *pLoginId)
 {
 	int err = DrmAddParam(&pRequest->params, DRM_PARAM_LOGINID, pLoginId,
 			      sce_paf_strlen(pLoginId));
@@ -828,14 +828,14 @@ __attribute__((noinline)) static int DrmAddLoginId(DrmRequest *pRequest, const c
 	return ret;
 }
 
-__attribute__((noinline)) static int DrmAddProductId(DrmRequest *pRequest, const char *pProductId)
+static int DrmAddProductId(DrmRequest *pRequest, const char *pProductId)
 {
 	return DrmAddParam(&pRequest->params, DRM_PARAM_PRODUCTID, pProductId,
 			   sce_paf_strlen(pProductId));
 }
 
 /* the console's 128 byte key in hex */
-__attribute__((noinline)) static int DrmAddConsoleKey(DrmRequest *pRequest, const SceUInt8 *pKey)
+static int DrmAddConsoleKey(DrmRequest *pRequest, const SceUInt8 *pKey)
 {
 	char hex[257];
 	char *pOut;
@@ -856,17 +856,17 @@ __attribute__((noinline)) static int DrmAddConsoleKey(DrmRequest *pRequest, cons
 	return ret;
 }
 
-__attribute__((noinline)) static int DrmSend(DrmRequest *pRequest, const char *pUrl)
+static int DrmSend(DrmRequest *pRequest, const char *pUrl)
 {
 	return DrmSendRequest(pRequest, pUrl);
 }
 
-__attribute__((noinline)) static int DrmAbort(DrmRequest *pRequest)
+static int DrmAbort(DrmRequest *pRequest)
 {
 	return sceHttpAbortRequest(pRequest->requestId);
 }
 
-__attribute__((noinline)) static int DrmAddEnableFlag(DrmRequest *pRequest, int flag)
+static int DrmAddEnableFlag(DrmRequest *pRequest, int flag)
 {
 	char text[10];
 

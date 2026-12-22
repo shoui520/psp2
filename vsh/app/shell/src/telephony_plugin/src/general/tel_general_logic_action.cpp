@@ -80,7 +80,7 @@ static TelephonyResult writeStringAttr(int attrId, const paf::string &val)
  * ================================================================== */
 
 /* 0x8126933C */
-__attribute__((noinline)) TelGeneralLogicActionEventParam::TelGeneralLogicActionEventParam()
+TelGeneralLogicActionEventParam::TelGeneralLogicActionEventParam()
 	: m_event(0, -1, -1)
 {
 }
@@ -91,13 +91,13 @@ TelGeneralLogicActionEventParam::~TelGeneralLogicActionEventParam()
 }
 
 /* 0x812693A0 */
-__attribute__((noinline)) void TelGeneralLogicActionEventParam::SetEvent(const TelEventInfo &event)
+void TelGeneralLogicActionEventParam::SetEvent(const TelEventInfo &event)
 {
 	m_event = event;
 }
 
 /* 0x812693B2 */
-__attribute__((noinline)) void TelGeneralLogicActionEventParam::GetEvent(
+void TelGeneralLogicActionEventParam::GetEvent(
 	TelEventInfo *outEvent) const
 {
 	*outEvent = m_event;
@@ -108,7 +108,7 @@ __attribute__((noinline)) void TelGeneralLogicActionEventParam::GetEvent(
  * ================================================================== */
 
 /* 0x812693C4 */
-__attribute__((noinline)) TelGeneralComFailureCounter::TelGeneralComFailureCounter()
+TelGeneralComFailureCounter::TelGeneralComFailureCounter()
 	: m_windowUsec(0),
 	  m_maxFailures(0),
 	  m_windowStartUsec(0),
@@ -117,12 +117,12 @@ __attribute__((noinline)) TelGeneralComFailureCounter::TelGeneralComFailureCount
 }
 
 /* 0x812693DC */
-__attribute__((noinline)) TelGeneralComFailureCounter::~TelGeneralComFailureCounter()
+TelGeneralComFailureCounter::~TelGeneralComFailureCounter()
 {
 }
 
 /* 0x812693F8 */
-__attribute__((noinline)) void TelGeneralComFailureCounter::SetThreshold(int maxFailures, int windowSeconds)
+void TelGeneralComFailureCounter::SetThreshold(int maxFailures, int windowSeconds)
 {
 	m_maxFailures = static_cast<unsigned int>(maxFailures);
 	m_windowUsec = static_cast<SceUInt64>(windowSeconds) * 1000000ULL;
@@ -155,7 +155,7 @@ void TelGeneralComFailureCounter::Reset()
 }
 
 /* 0x81269568 */
-__attribute__((noinline)) int TelGeneralComFailureCounter::GetFailureCodeAt(unsigned int index) const
+int TelGeneralComFailureCounter::GetFailureCodeAt(unsigned int index) const
 {
 	if (index >= m_failureCodes.size())
 		return 0;
@@ -182,7 +182,7 @@ TelGeneralLpmManager::~TelGeneralLpmManager()
 }
 
 /* 0x812696A0 */
-__attribute__((noinline)) TelephonyResult TelGeneralLpmManager::SetBbmcLpm(bool enableLpm, bool syncCall)
+TelephonyResult TelGeneralLpmManager::SetBbmcLpm(bool enableLpm, bool syncCall)
 {
 	TelephonyResult res;
 	if (syncCall)
@@ -286,7 +286,7 @@ TelephonyResult TelGeneralLpmManager::ApplyCurrentAttributes()
 }
 
 /* 0x81269B6A */
-__attribute__((noinline)) TelephonyResult TelGeneralLpmManager::SetLowPowerModeImmediate(bool enableLpm)
+TelephonyResult TelGeneralLpmManager::SetLowPowerModeImmediate(bool enableLpm)
 {
 	TelephonyResult res;
 	res = SetBbmcLpm(enableLpm, false);
@@ -305,7 +305,7 @@ TelephonyResult TelGeneralLpmManager::SetForcedLpm(bool forced)
 }
 
 /* 0x81269BDC */
-__attribute__((noinline)) TelephonyResult TelGeneralLpmManager::GetCurrentLpmState(bool *outIsLpm)
+TelephonyResult TelGeneralLpmManager::GetCurrentLpmState(bool *outIsLpm)
 {
 	TelephonyResult res;
 	m_stateMutex.Lock();
@@ -413,7 +413,7 @@ void TelGeneralLogicAction::DispatchToCallbacks(const TelEventInfo &event)
 }
 
 /* 0x812616DC */
-__attribute__((noinline)) bool
+bool
 TelGeneralLogicAction::HasMatchingCallEndReason(int callEndType, int reasonCode)
 {
 	paf::vector<TelCallEndReasonInfo> &list = m_callEndReasonList.GetItems();
@@ -568,7 +568,7 @@ TelephonyResult TelGeneralLogicAction::LoadImsiAndProfiles()
 }
 
 /* 0x81261CC6 */
-__attribute__((noinline)) TelephonyResult TelGeneralLogicAction::ApplyNetworkSelection()
+TelephonyResult TelGeneralLogicAction::ApplyNetworkSelection()
 {
 	TelephonyResult res;
 	int tries = 3;

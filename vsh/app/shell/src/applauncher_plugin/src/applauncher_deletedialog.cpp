@@ -437,7 +437,7 @@ static inline const char *applauncherDeleteDialogText(LsdbAppInfo::iterator it)
  * The application deleted by the game plugin, and taken out of every user's PlayStation Plus
  * lists; not while the context menu's value is set (0x810D6306).
  */
-static __attribute__((noinline)) int applauncherDeleteDialogDeleteApp(
+static int applauncherDeleteDialogDeleteApp(
 	ApplauncherDeleteDialog *dialog)
 {
 	Plugin *plugin = Plugin::Find("game_plugin");
@@ -956,7 +956,7 @@ static void applauncherDeleteDialogShowPartialConfirm(ApplauncherDeleteDialog *d
 }
 
 /* (0x810D5816, TOOL) */
-static __attribute__((noinline)) void applauncherDeleteDialogShowCoreConfirm(ApplauncherDeleteDialog *dialog)
+static void applauncherDeleteDialogShowCoreConfirm(ApplauncherDeleteDialog *dialog)
 {
 	CommonGuiLayoutDialogParam param;
 
@@ -981,7 +981,7 @@ static __attribute__((noinline)) void applauncherDeleteDialogShowCoreConfirm(App
 }
 
 /* (0x810D5E16, TOOL) */
-static __attribute__((noinline)) void applauncherDeleteDialogShowCoreDone(ApplauncherDeleteDialog *dialog)
+static void applauncherDeleteDialogShowCoreDone(ApplauncherDeleteDialog *dialog)
 {
 	CommonGuiLayoutDialogParam param;
 

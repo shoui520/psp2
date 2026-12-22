@@ -74,13 +74,13 @@ NpImpsSvcContext::~NpImpsSvcContext()
 }
 
 /* 0x812FF41E */
-__attribute__((noinline)) void *NpImpsSvcContext::operator new(size_t size)
+void *NpImpsSvcContext::operator new(size_t size)
 {
 	return npImpsSvcMalloc(size);
 }
 
 /* 0x812FF3D6 */
-__attribute__((noinline)) void NpImpsSvcContext::operator delete(void *ptr)
+void NpImpsSvcContext::operator delete(void *ptr)
 {
 	npImpsSvcFree(ptr);
 }
@@ -171,7 +171,7 @@ NpImpsSvcDeleteFriendContext::NpImpsSvcDeleteFriendContext(SceUInt32 contextId,
 }
 
 /* 0x812FDF02 */
-__attribute__((noinline)) int NpImpsSvcDeleteFriendContext::DoRosterRequest()
+int NpImpsSvcDeleteFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -222,7 +222,7 @@ NpImpsSvcDeleteBlockContext::NpImpsSvcDeleteBlockContext(SceUInt32 contextId,
 }
 
 /* 0x812FDFD6 */
-__attribute__((noinline)) int NpImpsSvcDeleteBlockContext::DoRosterRequest()
+int NpImpsSvcDeleteBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -285,7 +285,7 @@ NpImpsSvcRequestFriendContext::NpImpsSvcRequestFriendContext(SceUInt32 contextId
 }
 
 /* 0x812FFBBE */
-__attribute__((noinline)) int NpImpsSvcRequestFriendContext::DoRosterRequest()
+int NpImpsSvcRequestFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -336,7 +336,7 @@ NpImpsSvcAddBlockContext::NpImpsSvcAddBlockContext(SceUInt32 contextId, const Sc
 }
 
 /* 0x812FFCA6 */
-__attribute__((noinline)) int NpImpsSvcAddBlockContext::DoRosterRequest()
+int NpImpsSvcAddBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -498,7 +498,7 @@ NpImpsSvcContextQueue::~NpImpsSvcContextQueue()
 
 /* 0x8142FCC8 */
 template<>
-__attribute__((noinline)) void
+void
 NpImpsList<NpImpsRefPtr<NpImpsSvcContext>, NpImpsSvcAlloc>::push_back(
 	const NpImpsRefPtr<NpImpsSvcContext> &val)
 {

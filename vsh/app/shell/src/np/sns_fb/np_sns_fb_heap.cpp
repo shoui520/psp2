@@ -24,11 +24,11 @@ static FreeFn s_freeFn = NULL;
 static void *s_mspace = NULL;
 static SceUID s_memblockUid = -1;
 
-__attribute__((noinline)) SnsFbHeapObject::SnsFbHeapObject()
+SnsFbHeapObject::SnsFbHeapObject()
 {
 }
 
-__attribute__((noinline)) SnsFbHeapObject::~SnsFbHeapObject()
+SnsFbHeapObject::~SnsFbHeapObject()
 {
 }
 
@@ -87,7 +87,7 @@ void snsFbHeapTerm(void)
 	}
 }
 
-__attribute__((noinline)) void *snsFbMalloc(SceSize size)
+void *snsFbMalloc(SceSize size)
 {
 	void *ptr;
 	if (s_useCallback != 0) {
@@ -113,7 +113,7 @@ __attribute__((noinline)) void *snsFbMalloc(SceSize size)
 	return ptr;
 }
 
-__attribute__((noinline)) void snsFbFree(void *ptr)
+void snsFbFree(void *ptr)
 {
 	if (s_useCallback != 0) {
 		s_allocCount--;
@@ -138,12 +138,12 @@ SnsFbMutex::~SnsFbMutex()
 	sceKernelDeleteLwMutex(&m_work);
 }
 
-__attribute__((noinline)) void SnsFbMutex::Lock(void)
+void SnsFbMutex::Lock(void)
 {
 	sceKernelLockLwMutex(&m_work, 1, NULL);
 }
 
-__attribute__((noinline)) void SnsFbMutex::Unlock(void)
+void SnsFbMutex::Unlock(void)
 {
 	sceKernelUnlockLwMutex(&m_work, 1);
 }

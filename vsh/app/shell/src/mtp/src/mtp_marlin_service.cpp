@@ -25,19 +25,19 @@ public:
 	int start();
 
 	/* 0x812BC9F0 */
-	__attribute__((noinline)) int initializeMtp()
+	int initializeMtp()
 	{
 		return mtpWrapperInitialize(NULL);
 	}
 
 	/* 0x812BC9FA */
-	__attribute__((noinline)) int finalizeMtp()
+	int finalizeMtp()
 	{
 		return mtpWrapperFinalize();
 	}
 
 	/* 0x812BCA02 */
-	__attribute__((noinline)) int getDeviceInfo(int handle, SceUInt32 propCode,
+	int getDeviceInfo(int handle, SceUInt32 propCode,
 						    SceUInt32 flags, void *outBuf,
 						    SceSize *outSize)
 	{
@@ -45,7 +45,7 @@ public:
 	}
 
 	/* 0x812BCA1C */
-	__attribute__((noinline)) int setDeviceInfo(int handle, SceUInt32 propCode,
+	int setDeviceInfo(int handle, SceUInt32 propCode,
 						    const void *inBuf, SceSize inSize)
 	{
 		return SceLibMtp_6211F119(handle, propCode, inBuf, inSize);

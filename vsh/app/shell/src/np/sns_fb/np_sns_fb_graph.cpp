@@ -226,7 +226,7 @@ extern int npSnsFbProxyAuthorize(int ctxId, const char *sessionKey, const char *
 static const char kFbGraphAppKey[] = "5a50948ea6da096edbba782aad6cbbb4";
 static const char kFbGraphAppSecret[] = "5d0c42e44385e46c8ef90354f07baf0f";
 
-static __attribute__((noinline)) int feedPostInternal(int ctxId, const char *sessionKey,
+static int feedPostInternal(int ctxId, const char *sessionKey,
 						      const char *message, const char *attachment,
 						      const char *actionLinks, int optA, int optB,
 						      int *outHttpStatus)
@@ -442,7 +442,7 @@ static int snsFbLookupLiveAreaString(uint32_t msgId, paf::wstring *outStr)
 	return 0;
 }
 
-static __attribute__((noinline)) void snsFbNotifyLoginFailed()
+static void snsFbNotifyLoginFailed()
 {
 	paf::Plugin *impose = paf::Plugin::Find("impose_plugin");
 	if (impose == NULL)
@@ -485,7 +485,7 @@ static int snsFbCalcTrophyBatchCaptionLen(const SnsFbTrophyBatchItem *items, int
 	return (totalLen > 1000) ? 1000 : totalLen;
 }
 
-static __attribute__((noinline)) int snsFbCalcTrophyBatchBufSize(const char *titleName, const char *iconUrl,
+static int snsFbCalcTrophyBatchBufSize(const char *titleName, const char *iconUrl,
 				       const SnsFbTrophyBatchItem *items, int itemCount)
 {
 	if (titleName == NULL || iconUrl == NULL || items == NULL)
@@ -495,7 +495,7 @@ static __attribute__((noinline)) int snsFbCalcTrophyBatchBufSize(const char *tit
 	return titleLen + 2 * iconLen + snsFbCalcTrophyBatchCaptionLen(items, itemCount) + 448;
 }
 
-static __attribute__((noinline)) paf::wstring snsFbFormatCountWstring(unsigned int count)
+static paf::wstring snsFbFormatCountWstring(unsigned int count)
 {
 	char buf[8];
 	sce_paf_memset(buf, 0, sizeof(buf));

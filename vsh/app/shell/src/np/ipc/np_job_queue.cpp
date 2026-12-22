@@ -30,7 +30,7 @@ void npLwMutexZero(NpIpcLwMutex *mutex)
 	sceClibMemset(&mutex->work, 0, sizeof(mutex->work));
 }
 
-__attribute__((noinline)) void npLwMutexDestroy(NpIpcLwMutex *mutex)
+void npLwMutexDestroy(NpIpcLwMutex *mutex)
 {
 	SceKernelLwMutexWork zeroWork;
 	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
@@ -64,7 +64,7 @@ void npLwMutexUnlock(NpIpcLwMutex *mutex)
 }
 
 /* 0x81326562 */
-__attribute__((noinline)) int npLwMutexCreate(NpIpcLwMutex *mutex, const char *name, int recursive)
+int npLwMutexCreate(NpIpcLwMutex *mutex, const char *name, int recursive)
 {
 	SceKernelLwMutexWork zeroWork;
 	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
@@ -81,7 +81,7 @@ static void npLwCondZero(NpIpcLwCond *cond)
 	sceClibMemset(&cond->work, 0, sizeof(cond->work));
 }
 
-static __attribute__((noinline)) void npLwCondDestroy(NpIpcLwCond *cond)
+static void npLwCondDestroy(NpIpcLwCond *cond)
 {
 	SceKernelLwCondWork zeroWork;
 	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
@@ -91,7 +91,7 @@ static __attribute__((noinline)) void npLwCondDestroy(NpIpcLwCond *cond)
 	}
 }
 
-static __attribute__((noinline)) NpIpcLwCond *npLwCondDtor(NpIpcLwCond *cond)
+static NpIpcLwCond *npLwCondDtor(NpIpcLwCond *cond)
 {
 	SceKernelLwCondWork zeroWork;
 	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
@@ -103,7 +103,7 @@ static __attribute__((noinline)) NpIpcLwCond *npLwCondDtor(NpIpcLwCond *cond)
 }
 
 /* 0x813264F2 */
-static __attribute__((noinline)) int npLwCondCreate(NpIpcLwCond *cond, const char *name, NpIpcLwMutex *mutex)
+static int npLwCondCreate(NpIpcLwCond *cond, const char *name, NpIpcLwMutex *mutex)
 {
 	SceKernelLwCondWork zeroWork;
 	sceClibMemset(&zeroWork, 0, sizeof(zeroWork));
@@ -142,7 +142,7 @@ NpThreadBase::~NpThreadBase()
 	Delete();
 }
 
-__attribute__((noinline)) void NpThreadBase::Delete()
+void NpThreadBase::Delete()
 {
 	if (m_threadId != -1) {
 		sceKernelDeleteThread(m_threadId);
@@ -159,7 +159,7 @@ int NpThreadBase::ThreadEntry(SceSize args, void *argp)
 }
 
 /* 0x81326652 */
-__attribute__((noinline)) int NpThreadBase::Create(const char *name, int priority, SceSize stackSize)
+int NpThreadBase::Create(const char *name, int priority, SceSize stackSize)
 {
 	if (m_threadId != -1)
 		return NP_JOB_ERR_ALREADY_INIT;
@@ -173,7 +173,7 @@ __attribute__((noinline)) int NpThreadBase::Create(const char *name, int priorit
 	return 0;
 }
 
-__attribute__((noinline)) int NpThreadBase::Start()
+int NpThreadBase::Start()
 {
 	NpThreadBase *self = this;
 	int ret = sceKernelStartThread(m_threadId, sizeof(self), &self);
@@ -183,7 +183,7 @@ __attribute__((noinline)) int NpThreadBase::Start()
 	return 0;
 }
 
-__attribute__((noinline)) int NpThreadBase::Join(int *outExitCode)
+int NpThreadBase::Join(int *outExitCode)
 {
 	int ret = sceKernelWaitThreadEnd(m_threadId, NULL, NULL);
 	if (ret < 0)

@@ -22,7 +22,7 @@ extern int npSnsFbSubTermC(void);
 
 static int s_subDTmplId = 0;
 
-static __attribute__((noinline)) int npSnsFbSubInitD(int tmplId)
+static int npSnsFbSubInitD(int tmplId)
 {
 	if (s_subDTmplId != 0) {
 		return NP_SNS_FB_ERROR_ALREADY_INITIALIZED;
@@ -31,7 +31,7 @@ static __attribute__((noinline)) int npSnsFbSubInitD(int tmplId)
 	return 0;
 }
 
-static __attribute__((noinline)) int npSnsFbSubTermD(void)
+static int npSnsFbSubTermD(void)
 {
 	if (s_subDTmplId == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -103,7 +103,7 @@ static sce::Np::SnsFb::SnsFbJobQueue *s_jobQueue = NULL;
 static sce::Np::SnsFb::SnsFbMutex *s_serverMutex = NULL;
 static sce::Np::SnsFb::SnsFbClientList *s_clientList = NULL;
 
-static __attribute__((noinline)) int npSnsFbHttpInit(void)
+static int npSnsFbHttpInit(void)
 {
 	if (g_snsFbInitialized != 0) {
 		return NP_SNS_FB_ERROR_ALREADY_INITIALIZED;
@@ -161,12 +161,12 @@ int npSnsFbUtilTerm(void)
 	return 0;
 }
 
-__attribute__((noinline)) int npSnsFbUtilIsInit(void)
+int npSnsFbUtilIsInit(void)
 {
 	return g_snsFbInitialized;
 }
 
-__attribute__((noinline)) int npSnsFbCreateContext(void)
+int npSnsFbCreateContext(void)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -174,7 +174,7 @@ __attribute__((noinline)) int npSnsFbCreateContext(void)
 	return npSnsFbCreateContextImpl();
 }
 
-__attribute__((noinline)) int npSnsFbDestroyContext(int ctxId)
+int npSnsFbDestroyContext(int ctxId)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -182,7 +182,7 @@ __attribute__((noinline)) int npSnsFbDestroyContext(int ctxId)
 	return npSnsFbDestroyContextImpl(ctxId);
 }
 
-__attribute__((noinline)) int npSnsFbAbortRequest(int reqId)
+int npSnsFbAbortRequest(int reqId)
 {
 	return npSnsFbAbortRequestImpl(reqId);
 }
@@ -399,7 +399,7 @@ extern int npSnsFbRegResetAll(void);
 extern int npSnsFbRegResetSession(void);
 extern int npSnsFbRegResetShareSettings(void);
 
-__attribute__((noinline)) int npSnsFbGetAccessToken(char *outBuf, int outSize)
+int npSnsFbGetAccessToken(char *outBuf, int outSize)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -418,7 +418,7 @@ __attribute__((noinline)) int npSnsFbGetAccessToken(char *outBuf, int outSize)
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbGetSessionInfo(char *outBuf)
+int npSnsFbGetSessionInfo(char *outBuf)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -434,7 +434,7 @@ __attribute__((noinline)) int npSnsFbGetSessionInfo(char *outBuf)
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbGetShareSettings(int *shareTrophy, int *sharePurchase,
+int npSnsFbGetShareSettings(int *shareTrophy, int *sharePurchase,
 			    int *shareRating, int *gameInt)
 {
 	if (g_snsFbInitialized == 0) {
@@ -447,7 +447,7 @@ __attribute__((noinline)) int npSnsFbGetShareSettings(int *shareTrophy, int *sha
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbSetShareSettings(const int *shareTrophy, const int *sharePurchase,
+int npSnsFbSetShareSettings(const int *shareTrophy, const int *sharePurchase,
 			    const int *shareRating, const int *gameInt)
 {
 	if (g_snsFbInitialized == 0) {
@@ -460,7 +460,7 @@ __attribute__((noinline)) int npSnsFbSetShareSettings(const int *shareTrophy, co
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbResetAll(void)
+int npSnsFbResetAll(void)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -472,7 +472,7 @@ __attribute__((noinline)) int npSnsFbResetAll(void)
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbResetSession(void)
+int npSnsFbResetSession(void)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -484,7 +484,7 @@ __attribute__((noinline)) int npSnsFbResetSession(void)
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbResetShareSettings(void)
+int npSnsFbResetShareSettings(void)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -496,7 +496,7 @@ __attribute__((noinline)) int npSnsFbResetShareSettings(void)
 	return ret;
 }
 
-__attribute__((noinline)) int npSnsFbIsShareTrophyEnabled(int *outEnabled)
+int npSnsFbIsShareTrophyEnabled(int *outEnabled)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -520,7 +520,7 @@ __attribute__((noinline)) int npSnsFbIsShareTrophyEnabled(int *outEnabled)
 	return 0;
 }
 
-__attribute__((noinline)) int npSnsFbIsSharePurchaseEnabled(int *outEnabled)
+int npSnsFbIsSharePurchaseEnabled(int *outEnabled)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;
@@ -544,7 +544,7 @@ __attribute__((noinline)) int npSnsFbIsSharePurchaseEnabled(int *outEnabled)
 	return 0;
 }
 
-__attribute__((noinline)) int npSnsFbIsShareRatingEnabled(int *outEnabled)
+int npSnsFbIsShareRatingEnabled(int *outEnabled)
 {
 	if (g_snsFbInitialized == 0) {
 		return NP_SNS_FB_ERROR_NOT_INITIALIZED;

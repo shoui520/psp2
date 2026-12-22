@@ -13,7 +13,7 @@ static uint32_t bswap32(uint32_t v)
 	       ((v & 0x00FF0000u) >> 8) | ((v & 0xFF000000u) >> 24);
 }
 
-static __attribute__((noinline)) int isId3v2HeadMagic(const uint8_t *buf)
+static int isId3v2HeadMagic(const uint8_t *buf)
 {
 	if (buf == NULL)
 		return 0;
@@ -36,7 +36,7 @@ static int isId3v2FootMagic(const uint8_t *buf)
 }
 
 /* 0x811FE0F8 */
-__attribute__((noinline)) Mp3Id3v2Header::Mp3Id3v2Header()
+Mp3Id3v2Header::Mp3Id3v2Header()
 {
 	valid = 0;
 }
@@ -51,7 +51,7 @@ int Mp3Id3v2Header::GetTagSize() const
 }
 
 /* 0x811FE0FE */
-__attribute__((noinline)) int Mp3Id3v2Header::Parse(const uint8_t *buf)
+int Mp3Id3v2Header::Parse(const uint8_t *buf)
 {
 	if (!isId3v2HeadMagic(buf) && !isId3v2FootMagic(buf))
 		return 0;
@@ -119,13 +119,13 @@ Mp3Id3v2Parser::~Mp3Id3v2Parser()
 }
 
 /* 0x811FE00C */
-__attribute__((noinline)) Mp3Id3v2Header *Mp3Id3v2Parser::GetHeader()
+Mp3Id3v2Header *Mp3Id3v2Parser::GetHeader()
 {
 	return &m_header;
 }
 
 /* 0x811FE0FE */
-__attribute__((noinline)) int Mp3Id3v2Header::ParseWithFooter(const uint8_t *buf)
+int Mp3Id3v2Header::ParseWithFooter(const uint8_t *buf)
 {
 	if (buf != NULL &&
 	    (sce_paf_memcmp(buf, "ID3", 3u) == 0 || sce_paf_memcmp(buf, "ea3", 3u) == 0)) {
@@ -152,7 +152,7 @@ __attribute__((noinline)) int Mp3Id3v2Header::ParseWithFooter(const uint8_t *buf
 }
 
 /* 0x811FDED0 */
-__attribute__((noinline)) int Mp3Id3v2Parser::HasTag() const
+int Mp3Id3v2Parser::HasTag() const
 {
 	return (m_tagKind == 1 || m_tagKind == 2) ? 1 : 0;
 }

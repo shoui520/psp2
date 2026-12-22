@@ -349,14 +349,14 @@ int npCommerce2SessionManagerInit(SceSize stackSize, int priority)
 }
 
 /* 0x81221F72 / 0x812236F8 */
-static __attribute__((noinline)) int npComm2IncEpoch(void)
+static int npComm2IncEpoch(void)
 {
 	s_comm2Epoch++;
 	return 0;
 }
 
 /* 0x81221F7A / 0x8122370A */
-static __attribute__((noinline)) int npComm2GetEpoch(int *outEpoch)
+static int npComm2GetEpoch(int *outEpoch)
 {
 	*outEpoch = s_comm2Epoch;
 	return 0;
@@ -406,13 +406,13 @@ static int npComm2GetSlotGeneration(NpCommerce2SessionManager *mgr, int kind, in
 }
 
 /* 0x81221F72 */
-static __attribute__((noinline)) int npComm2IpcIncEpoch(void)
+static int npComm2IpcIncEpoch(void)
 {
 	return npComm2IncEpoch();
 }
 
 /* 0x81221F7A */
-static __attribute__((noinline)) int npComm2IpcGetEpoch(int unused, int *outEpoch)
+static int npComm2IpcGetEpoch(int unused, int *outEpoch)
 {
 	(void)unused;
 	return npComm2GetEpoch(outEpoch);

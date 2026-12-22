@@ -218,7 +218,7 @@ static inline __attribute__((always_inline)) void initFeedSubCfg(SnsFbHttpClient
 	}
 }
 
-static __attribute__((noinline)) void copySessionData(SnsFbSessionData *dst,
+static void copySessionData(SnsFbSessionData *dst,
 						      const SnsFbSessionData *src)
 {
 	sceClibMemset(dst, 0, sizeof(*dst));
@@ -227,7 +227,7 @@ static __attribute__((noinline)) void copySessionData(SnsFbSessionData *dst,
 	sceClibStrncpy(dst->sessionSecret, src->sessionSecret, 0x20u);
 }
 
-static __attribute__((noinline)) int feedClientResetJson(SnsFbFeedClientHandle *client,
+static int feedClientResetJson(SnsFbFeedClientHandle *client,
 							 SnsFbJsonClientHandle **outJson)
 {
 	if (g_snsFbHttpSubTmplId == 0) {
@@ -299,7 +299,7 @@ struct SnsFbTextBuffer {
 	char *data;			/* +0x08 */
 
 	SnsFbTextBuffer() : capacity(256), length(0), data(NULL) {}
-	__attribute__((noinline)) ~SnsFbTextBuffer()
+	~SnsFbTextBuffer()
 	{
 		if (data != NULL) {
 			sce::Np::SnsFb::snsFbFree(data);
@@ -307,7 +307,7 @@ struct SnsFbTextBuffer {
 		}
 	}
 
-	__attribute__((noinline)) int clear()
+	int clear()
 	{
 		if (data != NULL) {
 			sceClibMemset(data, 0, capacity);
@@ -336,7 +336,7 @@ struct SnsFbTextBuffer {
 		return 0;
 	}
 
-	__attribute__((noinline)) int append(const void *src, SceSize len)
+	int append(const void *src, SceSize len)
 	{
 		if (data == NULL) {
 			data = static_cast<char *>(sce::Np::SnsFb::snsFbMalloc(capacity));
@@ -356,7 +356,7 @@ struct SnsFbTextBuffer {
 		return 0;
 	}
 
-	__attribute__((noinline)) char *c_str()
+	char *c_str()
 	{
 		if (data == NULL) {
 			data = static_cast<char *>(sce::Np::SnsFb::snsFbMalloc(capacity));
@@ -378,7 +378,7 @@ public:
 	SnsFbRestErrorOut *errOut;	/* +0x14 */
 	SnsFbTextBuffer textBuf;	/* +0x18..+0x23 */
 
-	__attribute__((noinline)) explicit SnsFbSaxHandlerBase(SnsFbRestErrorOut *out)
+	explicit SnsFbSaxHandlerBase(SnsFbRestErrorOut *out)
 		: lastError(0), inError(0), parseDepth(0), errorState(0), errOut(out)
 	{
 		if (errOut != NULL) {
@@ -390,7 +390,7 @@ public:
 		}
 	}
 
-	__attribute__((noinline)) virtual ~SnsFbSaxHandlerBase() {}
+	virtual ~SnsFbSaxHandlerBase() {}
 
 	virtual void onStartDocument() {}
 
@@ -810,7 +810,7 @@ public:
 	int bufLen;			/* +0x08 */
 	char buf[256];			/* +0x0C */
 
-	__attribute__((noinline)) SnsFbJsonHandlerBase() : tagId(0), bufLen(0) {}
+	SnsFbJsonHandlerBase() : tagId(0), bufLen(0) {}
 	virtual ~SnsFbJsonHandlerBase() {}
 
 	virtual int onStartDocument(void *userData)
@@ -985,7 +985,7 @@ static inline __attribute__((always_inline)) int runXmlResponseParser(int reqId,
 	return ret;
 }
 
-static __attribute__((noinline)) int computeRequestSig(const SnsFbParamList *params,
+static int computeRequestSig(const SnsFbParamList *params,
 						       const char *secret,
 						       char *outSig)
 {
@@ -1014,7 +1014,7 @@ static __attribute__((noinline)) int computeRequestSig(const SnsFbParamList *par
 	return 0;
 }
 
-static __attribute__((noinline)) int encodeRequestBody(const SnsFbParamList *params,
+static int encodeRequestBody(const SnsFbParamList *params,
 						       const char *sig,
 						       char *dst,
 						       SceSize len)
@@ -1074,7 +1074,7 @@ static __attribute__((noinline)) int encodeRequestBody(const SnsFbParamList *par
 	return ret;
 }
 
-static __attribute__((noinline)) int sendHttpBody(int reqId, const unsigned char *body,
+static int sendHttpBody(int reqId, const unsigned char *body,
 						  SceUInt64 totalLen)
 {
 	int ret = 0;
@@ -1098,7 +1098,7 @@ static __attribute__((noinline)) int sendHttpBody(int reqId, const unsigned char
 	return ret;
 }
 
-static __attribute__((noinline)) int executeHttpRequest(int tmplId,
+static int executeHttpRequest(int tmplId,
 							SnsFbJsonClientHandle *handle,
 							const SnsFbConnInfo *conn,
 							const char *const *headers,
@@ -1193,7 +1193,7 @@ static __attribute__((noinline)) int executeHttpRequest(int tmplId,
 	return ret;
 }
 
-static __attribute__((noinline)) int sendSignedRestRequest(const SnsFbHttpClientConfig *cfg,
+static int sendSignedRestRequest(const SnsFbHttpClientConfig *cfg,
 							   const SnsFbSessionData *session,
 							   SnsFbJsonClientHandle *handle,
 							   SnsFbParamList *baseParams,
@@ -1273,7 +1273,7 @@ static __attribute__((noinline)) int sendSignedRestRequest(const SnsFbHttpClient
 	return ret;
 }
 
-static __attribute__((noinline)) int sendAuthLogin(const SnsFbHttpClientConfig *cfg,
+static int sendAuthLogin(const SnsFbHttpClientConfig *cfg,
 						   SnsFbSessionData *session,
 						   SnsFbJsonClientHandle *handle,
 						   SnsFbParamList *extraParams,
@@ -1295,7 +1295,7 @@ static __attribute__((noinline)) int sendAuthLogin(const SnsFbHttpClientConfig *
 	return sendSignedRestRequest(cfg, session, handle, &base, extraParams, ctx, 1);
 }
 
-static __attribute__((noinline)) int sendGrantExtendedPerm(const SnsFbHttpClientConfig *cfg,
+static int sendGrantExtendedPerm(const SnsFbHttpClientConfig *cfg,
 							   const SnsFbSessionData *session,
 							   SnsFbJsonClientHandle *handle,
 							   SnsFbParamList *extraParams,
@@ -1316,7 +1316,7 @@ static __attribute__((noinline)) int sendGrantExtendedPerm(const SnsFbHttpClient
 	return sendSignedRestRequest(cfg, session, handle, &base, extraParams, ctx, 1);
 }
 
-static __attribute__((noinline)) int sendGetLoggedInUser(const SnsFbHttpClientConfig *cfg,
+static int sendGetLoggedInUser(const SnsFbHttpClientConfig *cfg,
 							 const SnsFbSessionData *session,
 							 SnsFbJsonClientHandle *handle,
 							 SnsFbParamList *extraParams,
@@ -1333,7 +1333,7 @@ static __attribute__((noinline)) int sendGetLoggedInUser(const SnsFbHttpClientCo
 	return sendSignedRestRequest(cfg, session, handle, &base, extraParams, ctx, 1);
 }
 
-static __attribute__((noinline)) int callGrantExtendedPerm(const SnsFbHttpClientConfig *cfg,
+static int callGrantExtendedPerm(const SnsFbHttpClientConfig *cfg,
 							   const SnsFbSessionData *session,
 							   SnsFbJsonClientHandle *handle,
 							   SnsFbParamList *extraParams,
@@ -1355,7 +1355,7 @@ static __attribute__((noinline)) int callGrantExtendedPerm(const SnsFbHttpClient
 	return ret;
 }
 
-static __attribute__((noinline)) int callStreamPublish(const SnsFbHttpClientConfig *cfg,
+static int callStreamPublish(const SnsFbHttpClientConfig *cfg,
 						       const SnsFbSessionData *session,
 						       SnsFbJsonClientHandle *handle,
 						       SnsFbParamList *extraParams,
@@ -1459,7 +1459,7 @@ struct SnsFbXmlBuf {
 	SceSize capacity;
 	SceSize length;
 	void *data;
-	__attribute__((noinline)) SnsFbXmlBuf() : capacity(0x100u), length(0), data(NULL) {}
+	SnsFbXmlBuf() : capacity(0x100u), length(0), data(NULL) {}
 };
 
 int npSnsFbParsePermInfoResponse(int connId, int reqId, void *list,

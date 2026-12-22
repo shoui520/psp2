@@ -91,7 +91,7 @@ extern int shellNpPushRegisterService(const char *servicePrefix, int matchMode,
 
 /* New-indicator notification payload passed to SceNpPartyVSHNewIndicator thread */
 struct PartyNewIndicatorState {
-	__attribute__((noinline)) PartyNewIndicatorState()
+	PartyNewIndicatorState()
 		: msgType(256),
 		  msgResourceHash(0),
 		  actType(2),
@@ -148,7 +148,7 @@ struct PartyNewIndicatorState {
 };
 
 /* Global SceNpParty VSH state constructor (0x8143C2BC TOOL) */
-__attribute__((noinline)) NpPartyVshContext::NpPartyVshContext()
+NpPartyVshContext::NpPartyVshContext()
 	: initialized(0),
 	  gameClientState(NP_PARTY_GAME_STATE_UNINITIALIZED),
 	  partyState(SCE_NP_PARTY_STATE_NOT_IN_PARTY),
@@ -557,7 +557,7 @@ private:
 
 /* 0x81384E12 */
 /* 0x81376CC2 (TOOL) */
-__attribute__((noinline)) PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
+PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
 	: paf::job::JobItem("SceNpPartyGetFriendsInParty", NULL),
 	  m_webApiLibCtx(webApiLibCtx),
 	  m_requestId(-1),
@@ -757,7 +757,7 @@ static void onImpsMyOnlineStatusChanged(int onlineStatus, void *userArg)
 }
 
 /* 0x81385A6E */
-static __attribute__((noinline)) int initPartyNewIndicatorSystem(void)
+static int initPartyNewIndicatorSystem(void)
 {
 	NewEventAccessor *accessor = new NewEventAccessor();
 	if (accessor != NULL)

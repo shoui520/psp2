@@ -31,7 +31,7 @@ typedef void (*ExclusiveFuncPowerCallback)(int eventCode, const void *eventBuf, 
 
 /* Sony's build keeps the queue's clear and pop_back out of line, pop_back with the count checked */
 template<>
-__attribute__((noinline)) void list<ExclusiveFuncPtr>::clear()
+void list<ExclusiveFuncPtr>::clear()
 {
 	if (head != NULL) {
 		_Node *node = head->next;
@@ -50,7 +50,7 @@ __attribute__((noinline)) void list<ExclusiveFuncPtr>::clear()
 }
 
 template<>
-__attribute__((noinline)) void list<ExclusiveFuncPtr>::pop_back()
+void list<ExclusiveFuncPtr>::pop_back()
 {
 	if (count != 0 && head != NULL) {
 		_Node *node = head->prev;
@@ -109,7 +109,7 @@ int shellExclusiveFuncMgrCreate(void)
 }
 
 /* (0x810E1A0A) */
-__attribute__((noinline)) ExclusiveFuncMgr *ExclusiveFuncMgr::GetInstance()
+ExclusiveFuncMgr *ExclusiveFuncMgr::GetInstance()
 {
 	return s_exclusiveFuncMgr;
 }
@@ -177,7 +177,7 @@ int ExclusiveFuncMgr::Update()
 }
 
 /* (0x810E1C58) */
-__attribute__((noinline)) int ExclusiveFuncMgr::Remove(ExclusiveFuncPtr *func)
+int ExclusiveFuncMgr::Remove(ExclusiveFuncPtr *func)
 {
 	for (list<ExclusiveFuncPtr>::iterator it = m_queue.begin(); it != m_queue.end(); ++it) {
 		if (it->get() == func->get()) {

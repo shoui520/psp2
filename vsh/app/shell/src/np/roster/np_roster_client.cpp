@@ -70,7 +70,7 @@ static NpRosterRequest s_requests[NP_ROSTER_MAX_REQUESTS];
  * Allocator (0x81308B08..0x81308B57)
  * ============================================================================ */
 
-__attribute__((noinline)) int npRosterAllocatorInit(const NpRosterInitParam *param)
+int npRosterAllocatorInit(const NpRosterInitParam *param)
 {
 	if (param == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -79,18 +79,18 @@ __attribute__((noinline)) int npRosterAllocatorInit(const NpRosterInitParam *par
 	return 0;
 }
 
-__attribute__((noinline)) void npRosterAllocatorTerm(void)
+void npRosterAllocatorTerm(void)
 {
 	s_allocFn = NULL;
 	s_freeFn = NULL;
 }
 
-__attribute__((noinline)) void *npRosterMalloc(SceSize size)
+void *npRosterMalloc(SceSize size)
 {
 	return s_allocFn(size);
 }
 
-__attribute__((noinline)) void npRosterFree(void *ptr)
+void npRosterFree(void *ptr)
 {
 	s_freeFn(ptr);
 }
@@ -109,7 +109,7 @@ static void resetRequestSlot(NpRosterRequest *req)
 	req->profileReqId = -1;
 }
 
-static __attribute__((noinline)) int initClientContext(void)
+static int initClientContext(void)
 {
 	for (int i = 0; i < NP_ROSTER_MAX_REQUESTS; i++) {
 		resetRequestSlot(&s_requests[i]);
@@ -127,7 +127,7 @@ static __attribute__((noinline)) int initClientContext(void)
 	return ret;
 }
 
-static __attribute__((noinline)) int termClientContext(void)
+static int termClientContext(void)
 {
 	int ret = sceKernelDeleteLwMutex(&s_txMutex);
 	if (ret >= 0) {
@@ -136,7 +136,7 @@ static __attribute__((noinline)) int termClientContext(void)
 	return ret;
 }
 
-static __attribute__((noinline)) void releaseRequestSlot(NpRosterRequest *req)
+static void releaseRequestSlot(NpRosterRequest *req)
 {
 	if (req == NULL)
 		return;
@@ -177,7 +177,7 @@ static void unrefRequest(NpRosterRequest *req)
 	}
 }
 
-static __attribute__((noinline)) int createClientRequest(void)
+static int createClientRequest(void)
 {
 	if (sceKernelLockLwMutex(&s_ctxMutex, 1, NULL) < 0)
 		return NP_ROSTER_ERR_INTERNAL_FAIL;
@@ -204,7 +204,7 @@ static __attribute__((noinline)) int createClientRequest(void)
 	return ret;
 }
 
-static __attribute__((noinline)) int destroyClientRequest(int reqId)
+static int destroyClientRequest(int reqId)
 {
 	if (reqId < 0 || reqId >= NP_ROSTER_MAX_REQUESTS)
 		return NP_ROSTER_ERROR_INVALID_ID;
@@ -216,7 +216,7 @@ static __attribute__((noinline)) int destroyClientRequest(int reqId)
 	return 0;
 }
 
-static __attribute__((noinline)) void destroyAllClientRequests(void)
+static void destroyAllClientRequests(void)
 {
 	for (int i = 0; i < NP_ROSTER_MAX_REQUESTS; i++) {
 		if (s_requests[i].used == 1) {
@@ -229,7 +229,7 @@ static __attribute__((noinline)) void destroyAllClientRequests(void)
 	}
 }
 
-static __attribute__((noinline)) int abortClientRequest(int reqId)
+static int abortClientRequest(int reqId)
 {
 	NpRosterRequest *req = acquireRequest(reqId);
 	if (req == NULL)
@@ -254,7 +254,7 @@ static __attribute__((noinline)) int abortClientRequest(int reqId)
 	return ret;
 }
 
-static __attribute__((noinline)) int lockTransaction(NpRosterRequest *req)
+static int lockTransaction(NpRosterRequest *req)
 {
 	if (req == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -322,7 +322,7 @@ static int mapHttpStatus(int statusCode)
 	}
 }
 
-static __attribute__((noinline)) int updateServerStatus(const void *accountData, NpRosterRequest *req)
+static int updateServerStatus(const void *accountData, NpRosterRequest *req)
 {
 	if (accountData == NULL || req == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -396,7 +396,7 @@ static __attribute__((noinline)) int updateServerStatus(const void *accountData,
 	return ret;
 }
 
-static __attribute__((noinline)) int sendHttpRequest(int reqId, const char *path,
+static int sendHttpRequest(int reqId, const char *path,
 						     const void *postData, SceSize postSize,
 						     int serviceType)
 {
@@ -546,7 +546,7 @@ static __attribute__((noinline)) int sendHttpRequest(int reqId, const char *path
 	return ret;
 }
 
-static __attribute__((noinline)) int readHttpData(int reqId, void *buf, SceSize bufSize, SceUInt8 *outEof)
+static int readHttpData(int reqId, void *buf, SceSize bufSize, SceUInt8 *outEof)
 {
 	if (buf == NULL || outEof == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -584,7 +584,7 @@ static __attribute__((noinline)) int readHttpData(int reqId, void *buf, SceSize 
 	return ret;
 }
 
-static __attribute__((noinline)) int getRawTicket(int reqId, void *buf, SceSize bufSize, SceSize *outSize)
+static int getRawTicket(int reqId, void *buf, SceSize bufSize, SceSize *outSize)
 {
 	if (buf == NULL || outSize == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -630,7 +630,7 @@ static __attribute__((noinline)) int getRawTicket(int reqId, void *buf, SceSize 
 	return ret;
 }
 
-static __attribute__((noinline)) int getTicketBase64(int reqId, char **outB64)
+static int getTicketBase64(int reqId, char **outB64)
 {
 	if (outB64 == NULL)
 		return NP_ROSTER_ERR_INTERNAL_ARG;
@@ -652,7 +652,7 @@ static __attribute__((noinline)) int getTicketBase64(int reqId, char **outB64)
 	return ret;
 }
 
-static __attribute__((noinline)) void freeTicketBase64(char *encodedTicket)
+static void freeTicketBase64(char *encodedTicket)
 {
 	if (encodedTicket != NULL)
 		npRosterFree(encodedTicket);

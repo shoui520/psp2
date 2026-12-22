@@ -18,12 +18,12 @@ extern int sceHttpsDisableOptionPrivate(int tmplId, int opt);
 
 class NpOAuthScopedLock {
 public:
-	__attribute__((noinline)) explicit NpOAuthScopedLock(const NpOAuthRequest *req)
+	explicit NpOAuthScopedLock(const NpOAuthRequest *req)
 	{
 		m_mutex = req->mutex;
 		sceKernelLockLwMutex(m_mutex, 1, NULL);
 	}
-	__attribute__((noinline)) virtual ~NpOAuthScopedLock()
+	virtual ~NpOAuthScopedLock()
 	{
 		sceKernelUnlockLwMutex(m_mutex, 1);
 	}
@@ -504,7 +504,7 @@ int npOAuthBuildAuthCodeBody(int reqHandle, const char *code, char *outBuf, int 
 	return ret;
 }
 
-__attribute__((noinline)) int npOAuthCheckAborted(NpOAuthRequest *req)
+int npOAuthCheckAborted(NpOAuthRequest *req)
 {
 	if (req == NULL) {
 		return NP_OAUTH_ERROR_INVALID_STATE;
@@ -643,7 +643,7 @@ static const int kOAuthClearSessionErrors[10] = {
 	static_cast<int>(0x82e1019au)
 };
 
-static __attribute__((noinline)) void npOAuthCheckClearSession(int err)
+static void npOAuthCheckClearSession(int err)
 {
 	for (unsigned int i = 0; i < 10u; ++i) {
 		if (err == kOAuthClearSessionErrors[i]) {
@@ -652,7 +652,7 @@ static __attribute__((noinline)) void npOAuthCheckClearSession(int err)
 	}
 }
 
-static __attribute__((noinline)) int npOAuthMapHttpError(int statusCode, int hasErrorCode, int errorCode)
+static int npOAuthMapHttpError(int statusCode, int hasErrorCode, int errorCode)
 {
 	int err = static_cast<int>(0x82FFFFFFU);
 	if (statusCode == 410 || statusCode == 503) {
@@ -674,7 +674,7 @@ static __attribute__((noinline)) int npOAuthMapHttpError(int statusCode, int has
 	return err;
 }
 
-static __attribute__((noinline)) int npOAuthErrorJsonCallback(void *parser, int type, int depth, int arrayIdx,
+static int npOAuthErrorJsonCallback(void *parser, int type, int depth, int arrayIdx,
 				    const char *key, const void *val, int reserved, void *userData)
 {
 	(void)parser;
@@ -707,7 +707,7 @@ static int npOAuthParseIdTokenClaims(const char *json, SceSize jsonLen,
 				     NpOAuthIdTokenClaims *outClaims);
 static int npOAuthDecodeIdToken(const char *jwt, NpOAuthIdTokenClaims *outClaims);
 
-static __attribute__((noinline)) int npOAuthNpssoJsonCallback(void *parser, int type, int depth, int arrayIdx,
+static int npOAuthNpssoJsonCallback(void *parser, int type, int depth, int arrayIdx,
 				    const char *key, const void *val, int reserved, void *userData)
 {
 	NpOAuthNpssoResponse *resp = static_cast<NpOAuthNpssoResponse *>(userData);
@@ -876,7 +876,7 @@ static inline __attribute__((always_inline)) int npOAuthParseJsonHttpBody(NpOAut
 }
 
 /* 0x813AA8A4 */
-static __attribute__((noinline)) int npOAuthParseIdTokenClaims(
+static int npOAuthParseIdTokenClaims(
 	const char *json, SceSize jsonLen, NpOAuthIdTokenClaims *outClaims)
 {
 	static const char *const kIdTokenKeys[2] = { "\x01", "\x01" };
@@ -899,7 +899,7 @@ static __attribute__((noinline)) int npOAuthParseIdTokenClaims(
 }
 
 /* 0x813AAE74 */
-static __attribute__((noinline)) int npOAuthDecodeIdToken(
+static int npOAuthDecodeIdToken(
 	const char *jwt, NpOAuthIdTokenClaims *outClaims)
 {
 	const SceSize kMaxPayload = 0x1001U;
@@ -970,7 +970,7 @@ static __attribute__((noinline)) int npOAuthDecodeIdToken(
 }
 
 /* 0x813A9F60 */
-static __attribute__((noinline)) int npOAuthParseAccessTokenResponse(
+static int npOAuthParseAccessTokenResponse(
 	NpOAuthRequest *req, int statusCode, int chunked, SceUInt64 contentLen,
 	NpOAuthAccessTokenResponse *outResp)
 {
@@ -996,7 +996,7 @@ static __attribute__((noinline)) int npOAuthParseAccessTokenResponse(
 	return ret;
 }
 
-static __attribute__((noinline)) int npOAuthParseNpssoResponse(NpOAuthRequest *req, int statusCode, int chunked,
+static int npOAuthParseNpssoResponse(NpOAuthRequest *req, int statusCode, int chunked,
 				     SceUInt64 contentLen, NpOAuthNpssoResponse *outResp)
 {
 	NpOAuthAllocatorVtbl *alloc = s_oauthCtx.alloc;
@@ -1017,7 +1017,7 @@ static __attribute__((noinline)) int npOAuthParseNpssoResponse(NpOAuthRequest *r
 }
 
 /* 0x813AA28E */
-static __attribute__((noinline)) int npOAuthParseRedirectLocation(
+static int npOAuthParseRedirectLocation(
 	int unusedArg, const void *uri, SceSize uriLen,
 	int *outHasErrorCode, int *outErrorCode,
 	int *outHasError, char *outError, SceSize outErrorLen,
@@ -1160,7 +1160,7 @@ static __attribute__((noinline)) int npOAuthParseRedirectLocation(
 }
 
 /* 0x813AA916 */
-static __attribute__((noinline)) int npOAuthParseAccessTokenWrapper(
+static int npOAuthParseAccessTokenWrapper(
 	NpOAuthRequest *req, int statusCode, int chunked, SceUInt64 contentLen,
 	NpOAuthAccessTokenResponse *outResp)
 {
@@ -1173,7 +1173,7 @@ static __attribute__((noinline)) int npOAuthParseAccessTokenWrapper(
 	return ret;
 }
 
-static __attribute__((noinline)) int npOAuthParseAuthorizeResponse(NpOAuthRequest *req, int statusCode, int chunked,
+static int npOAuthParseAuthorizeResponse(NpOAuthRequest *req, int statusCode, int chunked,
 					 SceUInt64 contentLen, NpOAuthAuthorizeResponse *outResp)
 {
 	char *headers = NULL;

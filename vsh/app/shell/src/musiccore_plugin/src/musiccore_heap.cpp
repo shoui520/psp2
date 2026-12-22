@@ -15,13 +15,13 @@ int g_musicCoreCodecWavFactory = 0;
 static int g_musicCoreCodecMp4Factory = 0;
 
 /* 0x811F7604 */
-__attribute__((noinline)) void *musicCoreCodecMp4GetFactory()
+void *musicCoreCodecMp4GetFactory()
 {
 	return &g_musicCoreCodecMp4Factory;
 }
 
 /* 0x811F760E */
-__attribute__((noinline)) uint32_t musicCoreCodecMp4QueryStackSizes(
+uint32_t musicCoreCodecMp4QueryStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	*parserStack = 0xD400u;
@@ -31,13 +31,13 @@ __attribute__((noinline)) uint32_t musicCoreCodecMp4QueryStackSizes(
 }
 
 /* 0x811F8C7C */
-__attribute__((noinline)) void *musicCoreCodecMp3GetFactory()
+void *musicCoreCodecMp3GetFactory()
 {
 	return &g_musicCoreCodecMp3Factory;
 }
 
 /* 0x811F8C86 */
-__attribute__((noinline)) uint32_t musicCoreCodecMp3QueryStackSizes(
+uint32_t musicCoreCodecMp3QueryStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	*parserStack = 0xD400u;
@@ -47,7 +47,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecMp3QueryStackSizes(
 }
 
 /* 0x811FA248 */
-__attribute__((noinline)) uint32_t musicCoreCodecWavQueryStackSizes(
+uint32_t musicCoreCodecWavQueryStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	*parserStack = 0xD400u;
@@ -57,13 +57,13 @@ __attribute__((noinline)) uint32_t musicCoreCodecWavQueryStackSizes(
 }
 
 /* 0x811FAE28 */
-__attribute__((noinline)) void *musicCoreCodecAtracGetFactory()
+void *musicCoreCodecAtracGetFactory()
 {
 	return &g_musicCoreCodecAtracFactory;
 }
 
 /* 0x811FAE32 */
-__attribute__((noinline)) uint32_t musicCoreCodecAtracQueryStackSizes(
+uint32_t musicCoreCodecAtracQueryStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	(void)decoderStack;
@@ -73,7 +73,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecAtracQueryStackSizes(
 }
 
 /* 0x811EA39C */
-__attribute__((noinline)) uint32_t musicCoreCodecAtracGetStackSizes(
+uint32_t musicCoreCodecAtracGetStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	if (musicCoreCodecAtracGetFactory() != NULL)
@@ -82,7 +82,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecAtracGetStackSizes(
 }
 
 /* 0x811EA4FC */
-__attribute__((noinline)) uint32_t musicCoreCodecMp4GetStackSizes(
+uint32_t musicCoreCodecMp4GetStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	if (musicCoreCodecMp4GetFactory() != NULL)
@@ -91,7 +91,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecMp4GetStackSizes(
 }
 
 /* 0x811EA658 */
-__attribute__((noinline)) uint32_t musicCoreCodecMp3GetStackSizes(
+uint32_t musicCoreCodecMp3GetStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	if (musicCoreCodecMp3GetFactory() != NULL)
@@ -100,7 +100,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecMp3GetStackSizes(
 }
 
 /* 0x811EA7B4 */
-__attribute__((noinline)) uint32_t musicCoreCodecWavGetStackSizes(
+uint32_t musicCoreCodecWavGetStackSizes(
 	uint32_t *parserStack, uint32_t *decoderStack, uint32_t *mgrStack)
 {
 	if (&g_musicCoreCodecWavFactory != NULL)
@@ -109,7 +109,7 @@ __attribute__((noinline)) uint32_t musicCoreCodecWavGetStackSizes(
 }
 
 /* 0x811E9212 */
-__attribute__((noinline)) void musicCoreGetThreadSpecs(
+void musicCoreGetThreadSpecs(
 	MusicCoreThreadSpec *specs, uint32_t *ioCount)
 {
 	if (specs == NULL || *ioCount < 4u) {

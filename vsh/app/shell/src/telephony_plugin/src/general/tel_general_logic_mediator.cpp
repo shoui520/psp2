@@ -1596,7 +1596,7 @@ TelephonyResult TelGeneralLogicMediator::NotifyPluginState(const char *pluginNam
 extern "C" int sceKernelPowerTick(int type);
 
 /* 0x8125B13A */
-__attribute__((noinline)) TelephonyResult TelGeneralLogicMediator::OnAttributeChanged(
+TelephonyResult TelGeneralLogicMediator::OnAttributeChanged(
 	const TelEventInfo &event)
 {
 	TelephonyResult res;
@@ -1733,7 +1733,7 @@ void TelGeneralLogicMediator::OnNotify(const TelEventInfo &event)
 }
 
 /* 0x8125BE8A..0x8125D7E3: Out-of-line event dispatch helpers called by OnHandleEvent */
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcComBootOk(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1744,7 +1744,7 @@ TelGeneralLogicMediator::HandleBbmcComBootOk(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcComBootNg(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1755,7 +1755,7 @@ TelGeneralLogicMediator::HandleBbmcComBootNg(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleMediatorComFailure(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1768,7 +1768,7 @@ TelGeneralLogicMediator::HandleMediatorComFailure(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcNeedUpdatingDeviceInfo(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1779,7 +1779,7 @@ TelGeneralLogicMediator::HandleBbmcNeedUpdatingDeviceInfo(const TelEventInfo &ev
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcSetupReady(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1790,7 +1790,7 @@ TelGeneralLogicMediator::HandleBbmcSetupReady(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcNetworkReady(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1801,7 +1801,7 @@ TelGeneralLogicMediator::HandleBbmcNetworkReady(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPinRequired(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1814,7 +1814,7 @@ TelGeneralLogicMediator::HandleBbmcPinRequired(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPukRequired(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1827,7 +1827,7 @@ TelGeneralLogicMediator::HandleBbmcPukRequired(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPinNotRequired(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1840,7 +1840,7 @@ TelGeneralLogicMediator::HandleBbmcPinNotRequired(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPinPermanentlyBlocked(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1853,7 +1853,7 @@ TelGeneralLogicMediator::HandleBbmcPinPermanentlyBlocked(const TelEventInfo &eve
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcNetScanFin(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1865,7 +1865,7 @@ TelGeneralLogicMediator::HandleBbmcNetScanFin(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcNetScanFailed(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1877,7 +1877,7 @@ TelGeneralLogicMediator::HandleBbmcNetScanFailed(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPinStatusReady(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1890,7 +1890,7 @@ TelGeneralLogicMediator::HandleBbmcPinStatusReady(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcExceedHiTemp(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1904,7 +1904,7 @@ TelGeneralLogicMediator::HandleBbmcExceedHiTemp(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcPacketCallEndReasonUpdate(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1927,7 +1927,7 @@ TelGeneralLogicMediator::HandleBbmcPacketCallEndReasonUpdate(const TelEventInfo 
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleBbmcComFwUpdateNotice(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1942,7 +1942,7 @@ TelGeneralLogicMediator::HandleBbmcComFwUpdateNotice(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalVerifyPin(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1963,7 +1963,7 @@ TelGeneralLogicMediator::HandleInternalVerifyPin(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalUnblockPin(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -1981,7 +1981,7 @@ TelGeneralLogicMediator::HandleInternalUnblockPin(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalSetPinProtection(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2001,7 +2001,7 @@ TelGeneralLogicMediator::HandleInternalSetPinProtection(const TelEventInfo &even
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalChangePinCode(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2020,7 +2020,7 @@ TelGeneralLogicMediator::HandleInternalChangePinCode(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalSetApnInfo(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2040,7 +2040,7 @@ TelGeneralLogicMediator::HandleInternalSetApnInfo(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalSetApnInfoWithBillingPlan(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2060,7 +2060,7 @@ TelGeneralLogicMediator::HandleInternalSetApnInfoWithBillingPlan(const TelEventI
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalRestoreApnInfo(const TelEventInfo &event)
 {
 	(void)event;
@@ -2076,7 +2076,7 @@ TelGeneralLogicMediator::HandleInternalRestoreApnInfo(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalRemoveCurrentApnInfo(const TelEventInfo &event)
 {
 	(void)event;
@@ -2092,7 +2092,7 @@ TelGeneralLogicMediator::HandleInternalRemoveCurrentApnInfo(const TelEventInfo &
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalDeactivateSimLock(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2110,7 +2110,7 @@ TelGeneralLogicMediator::HandleInternalDeactivateSimLock(const TelEventInfo &eve
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalUnblockSimLock(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2128,7 +2128,7 @@ TelGeneralLogicMediator::HandleInternalUnblockSimLock(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalSimLockError(const TelEventInfo &event)
 {
 	(void)event;
@@ -2156,7 +2156,7 @@ TelGeneralLogicMediator::HandleInternalSimLockError(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalResume(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2169,7 +2169,7 @@ TelGeneralLogicMediator::HandleInternalResume(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleAttributeError(const TelEventInfo &event)
 {
 	TelephonyResult result;
@@ -2182,7 +2182,7 @@ TelGeneralLogicMediator::HandleAttributeError(const TelEventInfo &event)
 	return result;
 }
 
-__attribute__((noinline)) TelephonyResult
+TelephonyResult
 TelGeneralLogicMediator::HandleInternalTurnOn()
 {
 	TelephonyResult result;
@@ -2789,7 +2789,7 @@ void TelGeneralLogicMediator::AppActivatedCallback(int code, const void *eventDa
 }
 
 /* 0x8125D480 */
-__attribute__((noinline)) void
+void
 TelGeneralLogicMediator::HandleAppDeactivated(int code, int appId)
 {
 	(void)code;

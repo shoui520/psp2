@@ -13,7 +13,7 @@ void musicCoreJoinAndDeleteThread(SceUID threadId);
 void musicCoreExitThread();
 
 /* 0x81206E14 / 0x81206EA4 */
-__attribute__((noinline)) MusicCoreThreadBase::MusicCoreThreadBase(int threadKind, const char *name)
+MusicCoreThreadBase::MusicCoreThreadBase(int threadKind, const char *name)
 	: m_listener(NULL),
 	  m_evf(name),
 	  m_sema(name),
@@ -37,7 +37,7 @@ __attribute__((noinline)) MusicCoreThreadBase::MusicCoreThreadBase(int threadKin
 }
 
 /* 0x81206EAC / 0x81206F1C / 0x81206F2C */
-__attribute__((noinline)) MusicCoreThreadBase::~MusicCoreThreadBase()
+MusicCoreThreadBase::~MusicCoreThreadBase()
 {
 	m_sema.Lock();
 	m_threadState = 3;
@@ -135,7 +135,7 @@ int MusicCoreThreadBase::ThreadEntry(uint32_t args, void *argp)
 }
 
 /* 0x8120707A */
-__attribute__((noinline)) bool MusicCoreThreadBase::IsRunning()
+bool MusicCoreThreadBase::IsRunning()
 {
 	return m_threadState == 1;
 }

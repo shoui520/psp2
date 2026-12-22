@@ -70,13 +70,13 @@ static paf::memory::HeapAllocator *s_shutterHeap = NULL;
 static paf::memory::HeapAllocator *s_shutterAlloc = NULL;
 
 /* 0x81244564 */
-static __attribute__((noinline)) paf::memory::HeapAllocator *shutterGetAllocator(void)
+static paf::memory::HeapAllocator *shutterGetAllocator(void)
 {
 	return s_shutterAlloc;
 }
 
 /* 0x81244AB0 */
-static __attribute__((noinline)) paf::memory::HeapAllocator *
+static paf::memory::HeapAllocator *
 shutterSetAllocator(paf::memory::HeapAllocator *alloc)
 {
 	s_shutterAlloc = alloc;
@@ -267,7 +267,7 @@ public:
 		m_slots.SetRemovedFunction(OnJobRemoved, this);
 	}
 
-	__attribute__((noinline)) int Play(SceUInt32 soundType, int useCameraVol)
+	int Play(SceUInt32 soundType, int useCameraVol)
 	{
 		if (soundType >= kShutterSoundTypeCount)
 			return kShutterErrInvalidParam;
@@ -314,7 +314,6 @@ static int shutterManagerInit(const ShutterSoundInitParam *param)
 }
 
 /* 0x8124478C */
-__attribute__((noinline))
 ShutterSoundJob::ShutterSoundJob(SceUInt32 *audioState, SceUInt32 soundType, int useCameraVol)
 	: paf::common::SlotJobItem("SceShutterSoundJob", NULL),
 	  m_audioState(audioState),
@@ -358,7 +357,7 @@ int shellShutterSoundPlay(SceUInt32 soundType, int useCameraVol)
 /* SceShellSvcServer dispatch table entrypoints for 0x00140000-0x0014FFFF */
 
 /* 0x812443B4 */
-static __attribute__((noinline)) int shutterPlayCameraSound(IPMI::Session *session,
+static int shutterPlayCameraSound(IPMI::Session *session,
 							    SceUInt32 soundType)
 {
 	(void)session;
@@ -366,7 +365,7 @@ static __attribute__((noinline)) int shutterPlayCameraSound(IPMI::Session *sessi
 }
 
 /* 0x812444BC */
-static __attribute__((noinline)) int shutterHandleSyncMethod(IPMI::Session *session,
+static int shutterHandleSyncMethod(IPMI::Session *session,
 							     SceUInt32 methodId,
 							     const IPMI::DataInfo *inList,
 							     SceUInt32 inCount,

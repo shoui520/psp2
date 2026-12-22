@@ -30,7 +30,7 @@ list<intrusive_ptr<NpFriendImporterEvent>,
 	}
 }
 
-template<> inline __attribute__((noinline)) void
+template<> inline void
 list<intrusive_ptr<NpFriendImporterEvent>,
      NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::push_back(
 	const intrusive_ptr<NpFriendImporterEvent> &val)
@@ -211,7 +211,7 @@ static inline __attribute__((always_inline)) int MapImpsRelationToPlayerType(int
 }
 
 /* 0x813C765C */
-static __attribute__((noinline)) void ReleasePlayerArray(paf::intrusive_ptr<NpFriendPlayerImpl> *players,
+static void ReleasePlayerArray(paf::intrusive_ptr<NpFriendPlayerImpl> *players,
 			       unsigned int count)
 {
 	if (players == NULL)
@@ -222,7 +222,7 @@ static __attribute__((noinline)) void ReleasePlayerArray(paf::intrusive_ptr<NpFr
 }
 
 /* 0x813C7548 */
-static __attribute__((noinline)) int BuildPlayerArrayFromImps(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
+static int BuildPlayerArrayFromImps(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
 				    const SceNpId *npIds, NpImpsCacheFriendPtr *const *handles,
 				    unsigned int count)
 {
@@ -266,7 +266,7 @@ static __attribute__((noinline)) int BuildPlayerArrayFromImps(paf::intrusive_ptr
 }
 
 /* 0x813C7686 */
-static __attribute__((noinline)) int BuildPlayerArrayFromRecordList(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
+static int BuildPlayerArrayFromRecordList(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
 					  NpFriendRecordList &records)
 {
 	unsigned int count = static_cast<unsigned int>(records.size());
@@ -296,7 +296,7 @@ static __attribute__((noinline)) int BuildPlayerArrayFromRecordList(paf::intrusi
 }
 
 /* 0x813C7750 */
-static __attribute__((noinline)) int BuildBlockedPlayerArray(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
+static int BuildBlockedPlayerArray(paf::intrusive_ptr<NpFriendPlayerImpl> **outPlayers,
 				   const SceNpId *npIds, unsigned int count)
 {
 	paf::intrusive_ptr<NpFriendPlayerImpl> *arr =
@@ -346,7 +346,7 @@ list<NpFriendListRecord, NpFriendImporterAllocator<NpFriendListRecord> >::push_b
 }
 } /* namespace paf */
 
-static __attribute__((noinline)) int AppendFriendRecord(NpFriendRecordList *records, const SceNpId *npId, int relation,
+static int AppendFriendRecord(NpFriendRecordList *records, const SceNpId *npId, int relation,
 			      const paf::rtc::Tick *reqDate, int reqDir)
 {
 	NpFriendListRecord rec;
@@ -368,7 +368,7 @@ static __attribute__((noinline)) int AppendFriendRecord(NpFriendRecordList *reco
  * ============================================================================ */
 
 /* 0x813C5DAE: Notify user of incoming friend request via SceLsdb */
-static __attribute__((noinline)) void PostFriendRequestNotification(unsigned int count,
+static void PostFriendRequestNotification(unsigned int count,
 					  const paf::intrusive_ptr<NpFriendPlayerImpl> *players)
 {
 	bool hasRequest = false;
@@ -395,7 +395,7 @@ static __attribute__((noinline)) void PostFriendRequestNotification(unsigned int
 }
 
 /* 0x813C62EC: Notify user that a friend came online via SceLsdb */
-static __attribute__((noinline)) void PostFriendOnlineNotification(const char *onlineId)
+static void PostFriendOnlineNotification(const char *onlineId)
 {
 	LsdbNewEvent notice;
 	notice.titleId = "NPXS10006";

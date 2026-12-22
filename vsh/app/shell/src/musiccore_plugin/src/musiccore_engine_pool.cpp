@@ -17,20 +17,20 @@
 #define MUSICCORE_ENGINE_HEADER_SIZE	7288u	/* 0x1C78u (Sony 0x811D55EE) */
 
 /* 0x811D55CC */
-extern "C" __attribute__((noinline)) uint32_t musicCoreEngineCalcMsgQueueSize(void)
+extern "C" uint32_t musicCoreEngineCalcMsgQueueSize(void)
 {
 	uint32_t ctrlSize = MusicCoreMsgQueue::CalcBufferSize(2272u, 8u, 1u);
 	return ctrlSize + MusicCoreMsgQueue::CalcBufferSize(2272u, 8u, 16u);
 }
 
 /* 0x81426284 */
-extern "C" __attribute__((noinline)) uint32_t musicCoreEngineCalcAllocSize(void)
+extern "C" uint32_t musicCoreEngineCalcAllocSize(void)
 {
 	return musicCoreEngineCalcMsgQueueSize() + MUSICCORE_ENGINE_HEADER_SIZE;
 }
 
 /* 0x811D5160 */
-__attribute__((noinline)) uint32_t MusicCoreEnginePool::CalcPayloadSize(int count0, int count1, int count2)
+uint32_t MusicCoreEnginePool::CalcPayloadSize(int count0, int count1, int count2)
 {
 	uint32_t engSize = MusicCorePool::CalcTotalSize(musicCoreEngineCalcAllocSize(), 1u);
 	uint32_t t0Size = MusicCoreSlotPool::CalcBufferSize(0, (uint8_t)count0, 1);

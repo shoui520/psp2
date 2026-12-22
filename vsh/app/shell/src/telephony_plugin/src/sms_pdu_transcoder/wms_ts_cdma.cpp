@@ -24,7 +24,7 @@ static SceUInt8 s_is91EpLen = 0;
 static SceUInt8 s_is91EpNumChars = 0;
 static SceUInt8 s_cdmaUdhBuf[268];
 
-static __attribute__((noinline)) int calcCdmaUdhTotalSize(SceUInt8 count, const WmsUdhHeader *headers)
+static int calcCdmaUdhTotalSize(SceUInt8 count, const WmsUdhHeader *headers)
 {
 	if (count == 0 || headers == NULL) {
 		return 0;
@@ -37,7 +37,7 @@ static __attribute__((noinline)) int calcCdmaUdhTotalSize(SceUInt8 count, const 
 }
 
 /* Encode IS-91EP user data into s_is91EpBuf (0x813F0C98) */
-static __attribute__((noinline)) int encodeIs91Ep(const WmsCdmaBearerData *cdma)
+static int encodeIs91Ep(const WmsCdmaBearerData *cdma)
 {
 	if (cdma == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -409,7 +409,7 @@ static int encodeCdmaBearerData(const WmsCdmaBearerData *cdma, WmsRawTsData *out
 }
 
 /* Decode IS-91EP analog message (0x813F1B2E) */
-static __attribute__((noinline)) int decodeIs91Ep(unsigned int type, SceUInt8 len, const SceUInt8 *bytes,
+static int decodeIs91Ep(unsigned int type, SceUInt8 len, const SceUInt8 *bytes,
 			WmsCdmaBearerData *outCdma)
 {
 	if (outCdma == NULL || bytes == NULL) {

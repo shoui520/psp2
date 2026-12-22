@@ -235,7 +235,7 @@ public:
 /* Complete SAX parser wrapper (0x38 bytes, non-virtual dtor 0x81389D74) */
 class NsxXmlSaxBuilder {
 public:
-	__attribute__((noinline)) NsxXmlSaxBuilder(NsxXmlNode *root)
+	NsxXmlSaxBuilder(NsxXmlNode *root)
 		: m_root(root),
 		  m_resolveEntity(false),
 		  m_sax(&m_root),
@@ -271,7 +271,7 @@ public:
 	bXCe::Sax::Parser *m_parser;		/* +0x34 */
 };
 
-__attribute__((noinline)) NsxXmlSaxBuilder::~NsxXmlSaxBuilder()
+NsxXmlSaxBuilder::~NsxXmlSaxBuilder()
 {
 	if (m_parser != NULL) {
 		m_parser->terminate();
@@ -279,7 +279,7 @@ __attribute__((noinline)) NsxXmlSaxBuilder::~NsxXmlSaxBuilder()
 	}
 }
 
-__attribute__((noinline)) NsxXmlSaxParser *shellXmlSaxCreate(NsxXmlSaxParser *parser, NsxXmlNode *rootNode,
+NsxXmlSaxParser *shellXmlSaxCreate(NsxXmlSaxParser *parser, NsxXmlNode *rootNode,
 				   bool resolveEntity, bool resolveAttrEntity)
 {
 	parser->impl = NULL;

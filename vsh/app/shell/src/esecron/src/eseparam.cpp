@@ -27,14 +27,14 @@ using namespace paf;
 class BgdlParamLock {
 public:
 	/* (0x81416758) */
-	__attribute__((noinline)) BgdlParamLock()
+	BgdlParamLock()
 	{
 		m_id = sceKernelCreateMutex("SceBgdlRWLockEseLock", 0x2000,
 		    0, NULL);
 	}
 
 	/* (0x81416778) */
-	__attribute__((noinline)) ~BgdlParamLock()
+	~BgdlParamLock()
 	{
 		sceKernelDeleteMutex(m_id);
 	}
@@ -97,7 +97,7 @@ int EseParamFile::readCount(void)
 }
 
 /* (0x81121D70) a new key made from the time and written to paramxor.bin (PLACEHOLDER name) */
-static __attribute__((noinline)) int paramKeyWrite(SceUInt64 *key)
+static int paramKeyWrite(SceUInt64 *key)
 {
 	int ret;
 
@@ -117,7 +117,7 @@ static __attribute__((noinline)) int paramKeyWrite(SceUInt64 *key)
 }
 
 /* (0x81121F8E) the key read from paramxor.bin (PLACEHOLDER name) */
-static __attribute__((noinline)) int paramKeyRead(SceUInt64 *key)
+static int paramKeyRead(SceUInt64 *key)
 {
 	int ret;
 

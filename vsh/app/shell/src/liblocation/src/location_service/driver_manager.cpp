@@ -31,30 +31,30 @@ int _sceGpsGetData(GpsLocation *data, GpsSatellites *satellites);
 int _sceGpsGetDeviceInfo(void *outInfo);
 int _sceGpsIsDevice(void);
 
-__attribute__((noinline)) int sceGpsOpen(SceUID cbId) { return _sceGpsOpen(cbId); }
-__attribute__((noinline)) int sceGpsClose(void) { return _sceGpsClose(); }
-__attribute__((noinline)) int sceGpsStart(int mode) { return _sceGpsStart(mode); }
-__attribute__((noinline)) int sceGpsStop(void) { return _sceGpsStop(); }
-__attribute__((noinline)) int sceGpsIoctl(int cmd, void *arg, SceSize size)
+int sceGpsOpen(SceUID cbId) { return _sceGpsOpen(cbId); }
+int sceGpsClose(void) { return _sceGpsClose(); }
+int sceGpsStart(int mode) { return _sceGpsStart(mode); }
+int sceGpsStop(void) { return _sceGpsStop(); }
+int sceGpsIoctl(int cmd, void *arg, SceSize size)
 {
 	SceSize outSize = size;
 	return _sceGpsIoctl(cmd, arg, size, &outSize);
 }
-__attribute__((noinline)) int sceGpsSelectDevice(SceUInt32 deviceType)
+int sceGpsSelectDevice(SceUInt32 deviceType)
 {
 	return _sceGpsSelectDevice(deviceType);
 }
-__attribute__((noinline)) int sceGpsResumeCallback(void) { return _sceGpsResumeCallback(); }
-__attribute__((noinline)) int sceGpsGetState(int *outStatus) { return _sceGpsGetState(outStatus); }
-__attribute__((noinline)) int sceGpsGetData(GpsLocation *data, GpsSatellites *satellites)
+int sceGpsResumeCallback(void) { return _sceGpsResumeCallback(); }
+int sceGpsGetState(int *outStatus) { return _sceGpsGetState(outStatus); }
+int sceGpsGetData(GpsLocation *data, GpsSatellites *satellites)
 {
 	return _sceGpsGetData(data, satellites);
 }
-__attribute__((noinline)) int sceGpsGetDeviceInfo(void *outInfo)
+int sceGpsGetDeviceInfo(void *outInfo)
 {
 	return _sceGpsGetDeviceInfo(outInfo);
 }
-__attribute__((noinline)) int sceGpsIsDevice(void) { return _sceGpsIsDevice(); }
+int sceGpsIsDevice(void) { return _sceGpsIsDevice(); }
 }
 
 struct GpsEmuDeviceInfo;

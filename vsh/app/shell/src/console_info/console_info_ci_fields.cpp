@@ -492,7 +492,7 @@ static int consoleInfoCiGetMnc(ConsoleInfoCiIntField *field, int *value)
 }
 
 /* (0x810E8B84) the memory card's ID: its assembly date's bytes and its serial number */
-static __attribute__((noinline)) void consoleInfoCiMsId(const SceMsInfo *info, string *id)
+static void consoleInfoCiMsId(const SceMsInfo *info, string *id)
 {
 	char hex[3];
 
@@ -978,7 +978,7 @@ static int s_folderTitleCount;
 static unsigned int s_pageCount;
 
 /* (0x810E9DD0) the home screen's folders and their titles counted, page by page */
-__attribute__((noinline)) static void consoleInfoCiCountFolders(void)
+static void consoleInfoCiCountFolders(void)
 {
 	AppInfoSClient client;
 
@@ -1030,7 +1030,7 @@ static int s_btKeyboardCount;
 static int s_btBdRemoteCount;
 
 /* (0x810E9F66) the Bluetooth devices registered counted, by kind */
-__attribute__((noinline)) static void consoleInfoCiCountBtDevices(void)
+static void consoleInfoCiCountBtDevices(void)
 {
 	SceBtRegisteredInfo info[CONSOLE_INFO_CI_BT_MAX];
 

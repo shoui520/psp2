@@ -305,14 +305,14 @@ static int gpsEmuCheckState(int op)
 }
 
 /* (0x8137489C) Release-build debug trace stub */
-static __attribute__((noinline)) void gpsEmuTraceLocation(const GpsLocation *location, const GpsSatellites *satellites)
+static void gpsEmuTraceLocation(const GpsLocation *location, const GpsSatellites *satellites)
 {
 	(void)location;
 	(void)satellites;
 }
 
 /* (0x81373F10) Copies hour/minute/second/microsecond into a SceDateTime */
-static __attribute__((noinline)) void gpsEmuCopyTimeToDateTime(SceDateTime *dst, GpsEmuGgaTime src)
+static void gpsEmuCopyTimeToDateTime(SceDateTime *dst, GpsEmuGgaTime src)
 {
 	dst->hour = src.hour;
 	dst->minute = src.minute;
@@ -1090,7 +1090,7 @@ static int gpsEmuStartInternal(const char *nmeaPath)
 }
 
 /* (0x81373D5A) Shuts down emulator threads, timer, and file resources */
-static __attribute__((noinline)) int gpsEmuStopInternal(void)
+static int gpsEmuStopInternal(void)
 {
 	int ret = 0;
 	if (s_gpsEmuCtx != NULL) {

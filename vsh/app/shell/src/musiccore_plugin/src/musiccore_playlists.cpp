@@ -208,14 +208,14 @@ bool musicCoreIsMusic0Path(const char *path)
  * ================================================================== */
 
 /* 0x811F60D8 */
-__attribute__((noinline)) int musicCoreConvertMusicPathToLocal(const char *src, char *dst,
+int musicCoreConvertMusicPathToLocal(const char *src, char *dst,
 							       uint32_t dstSize)
 {
 	return musicCoreConvertMusicPath(src, dst, dstSize, 2);
 }
 
 /* 0x811F5DA8 */
-__attribute__((noinline)) MusicCoreShuffleRowidResult::MusicCoreShuffleRowidResult()
+MusicCoreShuffleRowidResult::MusicCoreShuffleRowidResult()
 	: dbutil::RowidResult(),
 	  m_rngState(1u)
 {
@@ -692,7 +692,7 @@ paf::string MusicCoreDbPlaylist::BuildColumnList(uint32_t mask, int mode)
 
 /* 0x811EF260 */
 /* 0x811EF1E8 */
-static __attribute__((noinline)) int readRecordString(dbutil::RefPtr<dbutil::Record> *rec,
+static int readRecordString(dbutil::RefPtr<dbutil::Record> *rec,
 						      int colIdx, char *dst, SceSize dstSize)
 {
 	if (dst == NULL || dstSize == 0u)
@@ -843,7 +843,7 @@ int MusicCoreDbPlaylist::ReadTrackMeta(int index, int64_t reserved,
 }
 
 /* 0x811EFC0C */
-__attribute__((noinline)) bool MusicCoreDbPlaylist::FindRowidIndex(int64_t rowid, uint32_t lo,
+bool MusicCoreDbPlaylist::FindRowidIndex(int64_t rowid, uint32_t lo,
 								   uint32_t hi, uint32_t *outIdx)
 {
 	if (m_mainResult.m_rowCount <= 0)
@@ -866,7 +866,7 @@ __attribute__((noinline)) bool MusicCoreDbPlaylist::FindRowidIndex(int64_t rowid
 }
 
 /* 0x811EFCD6 */
-__attribute__((noinline)) int64_t MusicCoreDbPlaylist::LookupRowid(uint32_t index,
+int64_t MusicCoreDbPlaylist::LookupRowid(uint32_t index,
 								   int64_t expectedRowid)
 {
 	if (index >= 0xFFFFFFFAu)
@@ -904,7 +904,7 @@ __attribute__((noinline)) int64_t MusicCoreDbPlaylist::LookupRowid(uint32_t inde
 }
 
 /* 0x811EFA26 */
-__attribute__((noinline)) int MusicCoreDbPlaylist::ReadTrackMetaFull(int64_t rowid,
+int MusicCoreDbPlaylist::ReadTrackMetaFull(int64_t rowid,
 								     MusicCoreTrackMeta *outMeta)
 {
 	if (m_dbConn == NULL)
@@ -937,7 +937,7 @@ __attribute__((noinline)) int MusicCoreDbPlaylist::ReadTrackMetaFull(int64_t row
 }
 
 /* 0x811EFF36 */
-__attribute__((noinline)) int64_t musicCoreQueryMridByPath(const char *path,
+int64_t musicCoreQueryMridByPath(const char *path,
 							   dbutil::Connection *conn)
 {
 	int64_t mrid = -1;
@@ -1052,7 +1052,7 @@ struct MusicCoreDbTagCache {
 		mtimeTick.tick = 0;
 	}
 
-	__attribute__((noinline)) int LockAndQuery(int64_t mrid, const char *filePath,
+	int LockAndQuery(int64_t mrid, const char *filePath,
 						   MusicCoreDbConn *dbConn,
 						   dbutil::RowidResult *outResult)
 	{
@@ -1542,7 +1542,7 @@ void MusicCoreUriPlaylist::NotifyCurTrack(int curIdx, const int64_t *contentId)
 }
 
 /* 0x811F1E48 */
-__attribute__((noinline)) void MusicCoreUriPlaylist::SetTrackId(uint32_t index, int64_t trackId)
+void MusicCoreUriPlaylist::SetTrackId(uint32_t index, int64_t trackId)
 {
 	if (m_rejList != NULL) {
 		MusicCoreRejUriNode *u =

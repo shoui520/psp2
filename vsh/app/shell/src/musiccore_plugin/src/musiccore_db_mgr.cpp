@@ -427,7 +427,7 @@ int MusicCoreDbMgr::Stop()
 }
 
 /* 0x811E0768 / 0x811E07DA */
-__attribute__((noinline)) MusicCoreDbMgr::~MusicCoreDbMgr()
+MusicCoreDbMgr::~MusicCoreDbMgr()
 {
 	Stop();
 	sceKernelDeleteSema(m_waitSema);
@@ -721,7 +721,7 @@ int MusicCoreDbMgr::Start(const MusicCoreDbMgrCallbacks *cbs)
 }
 
 /* 0x811E105E */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetMute(const int *req, void *outResp)
+int MusicCoreDbMgr::HandleCmdSetMute(const int *req, void *outResp)
 {
 	(void)outResp;
 	int val = req[0];
@@ -748,7 +748,7 @@ __attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetMute(const int *req, v
 }
 
 /* 0x811E10FC */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetLogPath(const void *req, void *outResp)
+int MusicCoreDbMgr::HandleCmdSetLogPath(const void *req, void *outResp)
 {
 	(void)outResp;
 	const uint32_t *words = static_cast<const uint32_t *>(req);
@@ -785,7 +785,7 @@ __attribute__((noinline)) int MusicCoreDbMgr::HandleCmdSetLogPath(const void *re
 }
 
 /* 0x811E13AE */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdCloseDb(const void *req, void *outResp)
+int MusicCoreDbMgr::HandleCmdCloseDb(const void *req, void *outResp)
 {
 	(void)req;
 	int ret = 0;
@@ -852,7 +852,7 @@ int MusicCoreDbMgr::DestroyPlaylistSlot(void *playlist)
 }
 
 /* 0x811E152E */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdOpenDb(const char *path, uint8_t *outOpened)
+int MusicCoreDbMgr::HandleCmdOpenDb(const char *path, uint8_t *outOpened)
 {
 	int ret = m_dbConn.Open(path, outOpened);
 	if (ret == 0) {
@@ -915,7 +915,7 @@ struct MusicCoreReadMetaResp {
 };
 
 /* 0x811E159E */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdReadMeta(const int *reqRaw, void *outRespRaw)
+int MusicCoreDbMgr::HandleCmdReadMeta(const int *reqRaw, void *outRespRaw)
 {
 	const MusicCoreReadMetaReq *req = reinterpret_cast<const MusicCoreReadMetaReq *>(reqRaw);
 	MusicCoreReadMetaResp *resp = static_cast<MusicCoreReadMetaResp *>(outRespRaw);
@@ -998,7 +998,7 @@ __attribute__((noinline)) int MusicCoreDbMgr::HandleCmdReadMeta(const int *reqRa
 }
 
 /* 0x811E1944 */
-__attribute__((noinline)) int MusicCoreDbMgr::HandleCmdClosePlaylist(const int *req, void *outResp)
+int MusicCoreDbMgr::HandleCmdClosePlaylist(const int *req, void *outResp)
 {
 	void *target = reinterpret_cast<void *>(static_cast<uintptr_t>(req[0]));
 	if (target != NULL && m_maxEntries != 0) {

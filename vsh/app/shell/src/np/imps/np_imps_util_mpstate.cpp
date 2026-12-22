@@ -185,7 +185,7 @@ public:
 /* HSM state base (112 bytes, vtable 0x8152A958) */
 class NpImpsHsmState {
 public:
-	__attribute__((noinline)) explicit NpImpsHsmState(const char *name)
+	explicit NpImpsHsmState(const char *name)
 		: m_initialState(NULL),
 		  m_initialAction(NULL),
 		  m_initialGuard(NULL)
@@ -1910,13 +1910,13 @@ int NpImpsUtilMpState::PostEvent(int eventId, SceUID processId, int errorCode)
 }
 
 /* 0x812F4F84 */
-__attribute__((noinline)) int NpImpsUtilMpState::PostProcessEvent(int eventId, SceUID processId)
+int NpImpsUtilMpState::PostProcessEvent(int eventId, SceUID processId)
 {
 	return PostEvent(eventId, processId, 0);
 }
 
 /* 0x812F4FB4 */
-__attribute__((noinline)) int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
+int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
 {
 	return PostEvent(eventId, processId, errorCode);
 }
@@ -2054,7 +2054,7 @@ int NpImpsUtilMpState::ClearPendingGamePresence(SceUID processId)
 }
 
 /* 0x812F52FA */
-__attribute__((noinline)) int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
+int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
 {
 	m_mapMutex.Lock();
 	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
@@ -2090,7 +2090,7 @@ int NpImpsUtilMpState::TakeConnectError(SceUID processId, int *outErrorCode)
 }
 
 /* 0x812F54BC */
-__attribute__((noinline)) int NpImpsUtilMpState::DispatchBroadcastEvent(int eventId, int errorCode)
+int NpImpsUtilMpState::DispatchBroadcastEvent(int eventId, int errorCode)
 {
 	m_mapMutex.Lock();
 	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
@@ -2108,7 +2108,7 @@ __attribute__((noinline)) int NpImpsUtilMpState::DispatchBroadcastEvent(int even
 }
 
 /* 0x812F561C */
-__attribute__((noinline)) int NpImpsUtilMpState::DispatchProcessEvent(int eventId, SceUID processId, int errorCode)
+int NpImpsUtilMpState::DispatchProcessEvent(int eventId, SceUID processId, int errorCode)
 {
 	m_mapMutex.Lock();
 	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
@@ -2291,7 +2291,7 @@ static int replayFriendPresencesOffline(NpImpsUtilSessionHolder *holder, IPMI::S
 }
 
 /* 0x8143D184 */
-static __attribute__((noinline)) int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
+static int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
 				       NpImpsCacheFriendPtr **handles, SceUInt32 count)
 {
 	int ret = 0;
@@ -2343,7 +2343,7 @@ static __attribute__((noinline)) int replayFriendPresencesOnline(NpImpsUtilSessi
 }
 
 /* 0x812F7E1C / 0x8143D6E4 */
-static __attribute__((noinline)) int replayInitialFriendSnapshot(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
+static int replayInitialFriendSnapshot(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
 								 SceUInt8 checkProcessState)
 {
 	int globalState = 0;
@@ -2919,7 +2919,7 @@ void npImpsUtilHandleSessionClosedCleanup(SceUID processId)
 }
 
 /* 0x812F63B6 */
-static __attribute__((noinline)) int completeEnterOnlineAsync(SceUID processId, int errorCode)
+static int completeEnterOnlineAsync(SceUID processId, int errorCode)
 {
 	NpImpsUtilAsyncRelayMgr *relayMgr = NpImpsUtilAsyncRelayMgr::GetInstance();
 	if (relayMgr == NULL)
@@ -3016,7 +3016,7 @@ void npImpsUtilHandleEnterOnlineAsync(IPMI::Session *session, SceUInt32 requestI
 }
 
 /* 0x812F646C & 0x812F649C */
-static __attribute__((noinline)) int leaveOnlineForProcess(SceUID processId)
+static int leaveOnlineForProcess(SceUID processId)
 {
 	int ret = 0;
 	int postRet = s_mpStateThread->PostEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ, processId, 0);

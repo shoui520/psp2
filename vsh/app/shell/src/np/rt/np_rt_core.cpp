@@ -818,7 +818,7 @@ static int pipeReceive(SceUID *pipeId, NpRtPipeCommand *outCmd, SceUInt32 *timeo
 }
 
 /* 0x81311E86 */
-static __attribute__((noinline)) int pipeSendAbort(SceUID *pipeId)
+static int pipeSendAbort(SceUID *pipeId)
 {
 	NpRtPipeCommand cmd;
 	sceClibMemset(&cmd, 0, sizeof(cmd));
@@ -1302,7 +1302,7 @@ static int coreRecvThreadRequestStop(NpRtRecvThread *recvThread, NpRtSession *se
 }
 
 /* 0x81313FE4 */
-static __attribute__((noinline)) void resetPipeCommandBody(NpRtPipeCommand *cmd)
+static void resetPipeCommandBody(NpRtPipeCommand *cmd)
 {
 	switch (cmd->commandId) {
 	case NP_RT_CMD_SEND_IQ:
@@ -1331,7 +1331,7 @@ static __attribute__((noinline)) void resetPipeCommandBody(NpRtPipeCommand *cmd)
 }
 
 /* 0x81314034 */
-static __attribute__((noinline)) void resetPipeCommand(NpRtPipeCommand *cmd)
+static void resetPipeCommand(NpRtPipeCommand *cmd)
 {
 	resetPipeCommandBody(cmd);
 }
@@ -2021,7 +2021,7 @@ static const NpRtStateHandler kSessionStateHandlers[6] = {
 };
 
 /* 0x81314176 */
-static __attribute__((noinline)) int runSessionStateMachine(NpRtSession *session)
+static int runSessionStateMachine(NpRtSession *session)
 {
 	int status = 0;
 	for (;;) {
@@ -2083,7 +2083,7 @@ static void sessionAbort(NpRtSession *session)
 	npRtUnlockLwMutex(&session->mutex, lockState);
 }
 
-static __attribute__((noinline)) void sessionDestroyFinal(NpRtSession *session)
+static void sessionDestroyFinal(NpRtSession *session)
 {
 	sessionAbort(session);
 	sessionWaitMainThread(session);

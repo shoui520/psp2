@@ -263,7 +263,7 @@ static const NpXmlSchema kStatusXmlSchema = {
 };
 
 /* Forward declarations for internal state machine and helpers */
-static __attribute__((noinline)) int pollingRunStateMachine(NpPollingSession *session);
+static int pollingRunStateMachine(NpPollingSession *session);
 static int pollingConnect(NpPollingSession *session);
 static int pollingExecuteUdpPoll(NpPollingSession *session);
 static void pollingAbortConnectIo(void *arg);
@@ -912,7 +912,7 @@ static inline __attribute__((always_inline)) int tlvWriteHeaderInline(
 }
 
 /* 0x8130EB94 */
-static __attribute__((noinline)) int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
+static int tlvWriteHeader(const NpPollingTlvSpec *specs, SceUInt8 *dst, SceUInt32 dstCap,
 			  SceUInt16 typeId, SceUInt16 valueLen)
 {
 	return tlvWriteHeaderInline(specs, dst, dstCap, typeId, valueLen);
@@ -1870,7 +1870,7 @@ static const NpPollingStateHandler kStateHandlers[6] = {
 };
 
 /* 0x8130E44A */
-static __attribute__((noinline)) int pollingRunStateMachine(NpPollingSession *session)
+static int pollingRunStateMachine(NpPollingSession *session)
 {
 	int ret = 0;
 	for (;;) {

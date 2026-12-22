@@ -61,7 +61,7 @@ inline void IpcRefPtrList::ClearRaw() {
 		}
 	}
 
-__attribute__((noinline)) void IpcRefPtrList::PeekFront(void **out) const {
+void IpcRefPtrList::PeekFront(void **out) const {
 		if (count == 0) {
 			*out = 0;
 			return;
@@ -80,7 +80,7 @@ __attribute__((noinline)) void IpcRefPtrList::PeekFront(void **out) const {
 		}
 	}
 
-__attribute__((noinline)) void IpcRefPtrList::PopFront(void **out) {
+void IpcRefPtrList::PopFront(void **out) {
 		if (count == 0) {
 			*out = 0;
 			return;
@@ -295,7 +295,7 @@ int IpcProcessContext::ReceiveNotificationPacket(void *const *pktPtr) {
 	return (ret < 0) ? ret : 0;
 }
 
-__attribute__((noinline)) void IpcProcessContext::FindIpcUserContext(void **out, const void *onlineId) {
+void IpcProcessContext::FindIpcUserContext(void **out, const void *onlineId) {
 	ListNode *cur = (m_userList.sentinel != 0) ? m_userList.sentinel->next : 0;
 	while (cur != m_userList.sentinel) {
 		IpcUserContext *uctx = static_cast<IpcUserContext *>(cur->value);
@@ -429,7 +429,7 @@ void IpcProcessContext::PopNotificationUserPacket(void **out) {
 	}
 }
 
-__attribute__((noinline)) static void PushBackRegEntry(IpcRegNode **outNode, IpcRefPtrList *list, const IpcRegEntry *entry) {
+static void PushBackRegEntry(IpcRegNode **outNode, IpcRefPtrList *list, const IpcRegEntry *entry) {
 	if (list->sentinel == 0) {
 		IpcRegEntry zeroEntry;
 		sceClibMemset(&zeroEntry, 0, sizeof(zeroEntry));
@@ -477,11 +477,11 @@ __attribute__((noinline)) static void PushBackRegEntry(IpcRegNode **outNode, Ipc
 	*outNode = node;
 }
 
-__attribute__((noinline)) static bool MatchServiceName(const char *lhs, const void *info) {
+static bool MatchServiceName(const char *lhs, const void *info) {
 	return sceClibStrncmp(lhs, static_cast<const char *>(info) + 4, 0x40) == 0;
 }
 
-__attribute__((noinline)) int IpcProcessContext::RegisterService(const void *info, int matchMode) {
+int IpcProcessContext::RegisterService(const void *info, int matchMode) {
 	const char *src = static_cast<const char *>(info) + 4;
 	IpcRegEntry entry;
 	for (int i = 0; i < 65; i++) {

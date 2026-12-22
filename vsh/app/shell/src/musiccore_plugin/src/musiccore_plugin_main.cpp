@@ -184,7 +184,7 @@ typedef int (*MusicCoreNotifyDispatchCb)(int, int, int, int);
 static MusicCoreNotifyDispatchCb g_musicNotifyCb = NULL;
 static paf::list<MusicCoreNotifyListener> g_notifyListeners;
 
-static __attribute__((noinline)) int musicCoreConvertEngineStatus(
+static int musicCoreConvertEngineStatus(
 	const unsigned char *rawStatus, int *outStatus, int volume,
 	const unsigned char *imposeFlags);
 
@@ -210,14 +210,14 @@ struct MusicCoreImposeToastParam {
 };
 
 /* 0x811D16FE */
-static __attribute__((noinline)) int musicCoreOnImposeFlagsCb(MusicCoreSystemStateReport payload)
+static int musicCoreOnImposeFlagsCb(MusicCoreSystemStateReport payload)
 {
 	sce_paf_memcpy(g_musicImposeFlags, &payload, sizeof(payload));
 	return 0;
 }
 
 /* 0x811D1740 */
-static __attribute__((noinline)) int musicCoreOnPauseCb(
+static int musicCoreOnPauseCb(
 	int channel, const char *appName, unsigned char paused)
 {
 	paf::Plugin *impose = paf::Plugin::Find("impose_plugin");
@@ -260,7 +260,7 @@ static __attribute__((noinline)) int musicCoreOnPauseCb(
 }
 
 /* 0x811D1E06 */
-static __attribute__((noinline)) int musicCoreOnVolumeCb(MusicCoreVolCbPayload payload)
+static int musicCoreOnVolumeCb(MusicCoreVolCbPayload payload)
 {
 	if (payload.channel == 0) {
 		sce_paf_memcpy(g_musicVolState[0], &payload, 8u);
@@ -278,7 +278,7 @@ static __attribute__((noinline)) int musicCoreOnVolumeCb(MusicCoreVolCbPayload p
 }
 
 /* 0x811D1E82 */
-static __attribute__((noinline)) int musicCoreOnPosCb(MusicCorePosCbPayload payload)
+static int musicCoreOnPosCb(MusicCorePosCbPayload payload)
 {
 	if (payload.channel == 0) {
 		sce_paf_memcpy(g_musicAppPosBuf, &payload, 0x10u);
@@ -299,7 +299,7 @@ static __attribute__((noinline)) int musicCoreOnPosCb(MusicCorePosCbPayload payl
 }
 
 /* 0x811D1F18 */
-static __attribute__((noinline)) int musicCoreOnMetaCb(
+static int musicCoreOnMetaCb(
 	int kind, MusicCoreMetaCbPayload metaPayload, MusicCoreRawStatusPayload statusPayload)
 {
 	signed char ch = static_cast<signed char>(statusPayload.raw[1]);
@@ -327,7 +327,7 @@ static __attribute__((noinline)) int musicCoreOnMetaCb(
 }
 
 /* 0x811D18B0 */
-static __attribute__((noinline)) int musicCoreOnStatusCb(MusicCoreRawStatusPayload payload)
+static int musicCoreOnStatusCb(MusicCoreRawStatusPayload payload)
 {
 	signed char ch = static_cast<signed char>(payload.raw[1]);
 	uint16_t notifyMask;
@@ -571,7 +571,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) MusicCoreController(int *outResult)
+	MusicCoreController(int *outResult)
 		: threadId(-1),
 		  initSemaId(-1),
 		  initResult(MUSICCORE_ERR_CTRL_INTERNAL),
@@ -629,7 +629,7 @@ struct MusicCoreController {
 		}
 	}
 
-	__attribute__((noinline)) ~MusicCoreController()
+	~MusicCoreController()
 	{
 		if (threadId != -1) {
 			int stopPayload[5];
@@ -652,7 +652,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CE940 */
-	__attribute__((noinline)) int InitGlobals()
+	int InitGlobals()
 	{
 		sce_paf_memset(g_musicBgmErrors, 0, sizeof(g_musicBgmErrors));
 		sce_paf_memset(g_musicAppErrors, 0, sizeof(g_musicAppErrors));
@@ -713,7 +713,7 @@ struct MusicCoreController {
 		return musicCoreEngineOpenSlot(0, 1u, 128, &slotId);
 	}
 
-	__attribute__((noinline)) int RunLoop()
+	int RunLoop()
 	{
 		MusicCoreMsgItem *item = NULL;
 		int64_t prevTrackId = -1;
@@ -768,7 +768,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int SendCommandTag(uint32_t cmdWord, MusicCoreCtrlTag tag,
+	int SendCommandTag(uint32_t cmdWord, MusicCoreCtrlTag tag,
 						     const void *payload, SceSize size)
 	{
 		(void)cmdWord;
@@ -813,14 +813,14 @@ struct MusicCoreController {
 		return SendCommandTag(cmd, tag, payload, size);
 	}
 
-	__attribute__((noinline)) int GetExInfo(const MusicCoreHandle *handle, unsigned char *outBuf)
+	int GetExInfo(const MusicCoreHandle *handle, unsigned char *outBuf)
 	{
 		(void)handle;
 		sce_paf_memcpy(outBuf, &g_musicExInfo, 0x30);
 		return 0;
 	}
 
-	__attribute__((noinline)) int DecodeHandleSlot(const MusicCoreMsgItem *item,
+	int DecodeHandleSlot(const MusicCoreMsgItem *item,
 						       int *outHandleId, unsigned char *outChannel)
 	{
 		*outHandleId = static_cast<int>(item->cmdHandleId);
@@ -836,7 +836,7 @@ struct MusicCoreController {
 		return MUSICCORE_ERR_CTRL_PARAM;
 	}
 
-	__attribute__((noinline)) int SetSlotMuted(unsigned int channel, int appId, unsigned char flag)
+	int SetSlotMuted(unsigned int channel, int appId, unsigned char flag)
 	{
 		if (channel > 1) {
 			if (channel > 2)
@@ -858,7 +858,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int SetSlotPlayState(unsigned int channel, int appId, unsigned char state)
+	int SetSlotPlayState(unsigned int channel, int appId, unsigned char state)
 	{
 		if (channel > 1) {
 			if (channel > 2)
@@ -880,7 +880,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int GetSlotEffectiveFlag(unsigned int channel, int appId, unsigned char *outFlag)
+	int GetSlotEffectiveFlag(unsigned int channel, int appId, unsigned char *outFlag)
 	{
 		*outFlag = 18;
 		if (channel > 1) {
@@ -911,7 +911,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CEDC4 */
-	__attribute__((noinline)) int HandleLoadTrack(const MusicCoreMsgItem *item)
+	int HandleLoadTrack(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -983,7 +983,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CEF6C */
-	__attribute__((noinline)) int HandleControl(const MusicCoreMsgItem *item)
+	int HandleControl(const MusicCoreMsgItem *item)
 	{
 		int playParams[5];
 		playParams[0] = -1;
@@ -1159,7 +1159,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CF548 */
-	__attribute__((noinline)) int HandleAcquireSlot(const MusicCoreMsgItem *item)
+	int HandleAcquireSlot(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1222,7 +1222,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CF6A8 */
-	__attribute__((noinline)) int HandleReleaseSlot(const MusicCoreMsgItem *item)
+	int HandleReleaseSlot(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1267,7 +1267,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CF7AC */
-	__attribute__((noinline)) int HandleSetEffect(const MusicCoreMsgItem *item)
+	int HandleSetEffect(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1298,7 +1298,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CF850 */
-	__attribute__((noinline)) int HandleSetConfig(const MusicCoreMsgItem *item)
+	int HandleSetConfig(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1335,7 +1335,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CF8E2 */
-	__attribute__((noinline)) int HandleAppFocusChange(const MusicCoreMsgItem *item)
+	int HandleAppFocusChange(const MusicCoreMsgItem *item)
 	{
 		int ret = 0;
 		struct FocusChangeReq {
@@ -1509,7 +1509,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811CFE7C */
-	__attribute__((noinline)) int HandleSystemMute(const MusicCoreMsgItem *item)
+	int HandleSystemMute(const MusicCoreMsgItem *item)
 	{
 		int ret = 0;
 		int params[5];
@@ -1558,7 +1558,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811D0016 */
-	__attribute__((noinline)) int HandleEvent2Pause(const MusicCoreMsgItem *item)
+	int HandleEvent2Pause(const MusicCoreMsgItem *item)
 	{
 		int ret = 0;
 		int params[5];
@@ -1595,7 +1595,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811D015C */
-	__attribute__((noinline)) int HandleEvent3Resume(const MusicCoreMsgItem *item)
+	int HandleEvent3Resume(const MusicCoreMsgItem *item)
 	{
 		int ret = 0;
 		int params[5];
@@ -1638,7 +1638,7 @@ struct MusicCoreController {
 	}
 
 	/* 0x811D08CE */
-	__attribute__((noinline)) int DispatchCommand(const MusicCoreMsgItem *item)
+	int DispatchCommand(const MusicCoreMsgItem *item)
 	{
 		int ret = 0;
 		g_musicLastCmdTag = 0;
@@ -1928,7 +1928,7 @@ struct MusicCoreController {
 		return ret;
 	}
 
-	__attribute__((noinline)) int HandleSetRepeatMode(const MusicCoreMsgItem *item)
+	int HandleSetRepeatMode(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1955,7 +1955,7 @@ struct MusicCoreController {
 		return musicCoreEngineSetRepeatMode(handleId, slotId, mode);
 	}
 
-	__attribute__((noinline)) int HandleSetShuffleMode(const MusicCoreMsgItem *item)
+	int HandleSetShuffleMode(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -1982,7 +1982,7 @@ struct MusicCoreController {
 		return musicCoreEngineSetShuffleMode(handleId, slotId, enable);
 	}
 
-	__attribute__((noinline)) int HandleSetEqMode(const MusicCoreMsgItem *item)
+	int HandleSetEqMode(const MusicCoreMsgItem *item)
 	{
 		int handleId = 0;
 		unsigned char channel = 0;
@@ -2009,35 +2009,35 @@ struct MusicCoreController {
 		return musicCoreEngineSetEqMode(handleId, slotId, mode);
 	}
 
-	__attribute__((noinline)) int GetActiveList(const MusicCoreHandle *handle, unsigned char *outBuf)
+	int GetActiveList(const MusicCoreHandle *handle, unsigned char *outBuf)
 	{
 		(void)handle;
 		sce_paf_memcpy(outBuf, g_musicActiveList, 0x180);
 		return 0;
 	}
 
-	__attribute__((noinline)) int RegisterNotifyCallback(MusicCoreNotifyDispatchCb cb)
+	int RegisterNotifyCallback(MusicCoreNotifyDispatchCb cb)
 	{
 		if (g_musicNotifyCb == NULL)
 			g_musicNotifyCb = cb;
 		return 0;
 	}
 
-	__attribute__((noinline)) int UnregisterNotifyCallback(MusicCoreNotifyDispatchCb cb)
+	int UnregisterNotifyCallback(MusicCoreNotifyDispatchCb cb)
 	{
 		(void)cb;
 		g_musicNotifyCb = NULL;
 		return 0;
 	}
 
-	__attribute__((noinline)) int GetImposeFlags(const MusicCoreHandle *handle, unsigned char *outBuf)
+	int GetImposeFlags(const MusicCoreHandle *handle, unsigned char *outBuf)
 	{
 		(void)handle;
 		sce_paf_memcpy(outBuf, g_musicImposeFlags, 0x48);
 		return 0;
 	}
 
-	__attribute__((noinline)) int SetMuteFlag(const MusicCoreHandle *handle, unsigned char which)
+	int SetMuteFlag(const MusicCoreHandle *handle, unsigned char which)
 	{
 		(void)handle;
 		switch (which) {
@@ -2054,7 +2054,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int ResolveSlotId(unsigned int mode, int appId,
+	int ResolveSlotId(unsigned int mode, int appId,
 						    unsigned char *outSlotId)
 	{
 		switch (mode) {
@@ -2082,7 +2082,7 @@ struct MusicCoreController {
 		}
 	}
 
-	__attribute__((noinline)) int GetImposeMetadata(const MusicCoreHandle *handle,
+	int GetImposeMetadata(const MusicCoreHandle *handle,
 							unsigned char *outBuf)
 	{
 		unsigned char ch = handle->channel;
@@ -2097,7 +2097,7 @@ struct MusicCoreController {
 		return MUSICCORE_ERR_CTRL_PARAM;
 	}
 
-	__attribute__((noinline)) int GetRawStatus(const MusicCoreHandle *handle, unsigned char *outBuf)
+	int GetRawStatus(const MusicCoreHandle *handle, unsigned char *outBuf)
 	{
 		switch (handle->channel) {
 		case 0:
@@ -2114,7 +2114,7 @@ struct MusicCoreController {
 		}
 	}
 
-	__attribute__((noinline)) int PopError(const MusicCoreHandle *handle, int *outError)
+	int PopError(const MusicCoreHandle *handle, int *outError)
 	{
 		int *ring = NULL;
 		switch (handle->channel) {
@@ -2154,7 +2154,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int GetVolume(const MusicCoreHandle *handle, int *outVolume)
+	int GetVolume(const MusicCoreHandle *handle, int *outVolume)
 	{
 		int ret = 0;
 		switch (handle->channel) {
@@ -2187,7 +2187,7 @@ struct MusicCoreController {
 		}
 	}
 
-	__attribute__((noinline)) int GetUri(const MusicCoreHandle *handle, char *outUri)
+	int GetUri(const MusicCoreHandle *handle, char *outUri)
 	{
 		if (handle->channel == 0) {
 			sce_paf_memcpy(outUri, g_musicBgmUri, sizeof(g_musicBgmUri));
@@ -2217,7 +2217,7 @@ struct MusicCoreController {
 		return MUSICCORE_ERR_CTRL_PARAM;
 	}
 
-	__attribute__((noinline)) int GetTrackMeta(const MusicCoreHandle *handle,
+	int GetTrackMeta(const MusicCoreHandle *handle,
 						   unsigned char *outMeta,
 						   unsigned char *outStatus)
 	{
@@ -2230,7 +2230,7 @@ struct MusicCoreController {
 		return 0;
 	}
 
-	__attribute__((noinline)) int GetErrorInfo(const MusicCoreHandle *handle, int *outErr3)
+	int GetErrorInfo(const MusicCoreHandle *handle, int *outErr3)
 	{
 		if (handle->channel == 0) {
 			sce_paf_memcpy(outErr3, g_musicBgmErrors, 0xCu);
@@ -2259,14 +2259,14 @@ struct MusicCoreController {
 		return MUSICCORE_ERR_CTRL_PARAM;
 	}
 
-	__attribute__((noinline)) int SetAudioMute(const MusicCoreHandle *handle, unsigned char muted)
+	int SetAudioMute(const MusicCoreHandle *handle, unsigned char muted)
 	{
 		(void)handle;
 		uint32_t delayMs = 0;
 		return musicCoreEngineSetAudioMute(muted, &delayMs);
 	}
 
-	__attribute__((noinline)) int ClearMuteFlag(const MusicCoreHandle *handle, unsigned char which)
+	int ClearMuteFlag(const MusicCoreHandle *handle, unsigned char which)
 	{
 		(void)handle;
 		sce_paf_memset(g_musicBgmErrRing, 0, sizeof(g_musicBgmErrRing));
@@ -2370,7 +2370,7 @@ static void musicCoreOnEvent3(int eventId, const void *eventData, SceSize size, 
 }
 
 /* 0x811CAF32 */
-__attribute__((noinline)) static int musicCoreSendControl(const MusicCoreHandle *handle,
+static int musicCoreSendControl(const MusicCoreHandle *handle,
 							  unsigned int ctrlCode, int param)
 {
 	if (handle == NULL || handle->channel > 2 || ctrlCode > 0x11)
@@ -2536,7 +2536,7 @@ static int musicCoreSetOption(const MusicCoreHandle *handle, int optionId, const
 
 /* 0x811CB1F6 */
 /* 0x811D1188 */
-static __attribute__((noinline)) int musicCoreMapPriorityState(signed char state, int *outVal)
+static int musicCoreMapPriorityState(signed char state, int *outVal)
 {
 	switch (state) {
 	case 0:
@@ -2557,7 +2557,7 @@ static __attribute__((noinline)) int musicCoreMapPriorityState(signed char state
 }
 
 /* 0x811D11C6 */
-static __attribute__((noinline)) int musicCoreMapCodecType(int codec, int *outVal)
+static int musicCoreMapCodecType(int codec, int *outVal)
 {
 	switch (codec) {
 	case 8:
@@ -2586,7 +2586,7 @@ static __attribute__((noinline)) int musicCoreMapCodecType(int codec, int *outVa
 }
 
 /* 0x811D12E2 */
-static __attribute__((noinline)) int musicCoreMapSourceMode(unsigned int mode, int *outVal)
+static int musicCoreMapSourceMode(unsigned int mode, int *outVal)
 {
 	switch (mode) {
 	case 0u:
@@ -2607,7 +2607,7 @@ static __attribute__((noinline)) int musicCoreMapSourceMode(unsigned int mode, i
 }
 
 /* 0x811D1320 */
-static __attribute__((noinline)) int musicCoreConvertEngineStatus(
+static int musicCoreConvertEngineStatus(
 	const unsigned char *rawStatus, int *outStatus, int volume,
 	const unsigned char *imposeFlags)
 {
@@ -3162,7 +3162,7 @@ static int musicCoreIfaceResetAndUnregisterApp(const MusicCoreHandle *handle)
 }
 
 /* 0x811D16C6 */
-__attribute__((noinline)) static int musicCoreMapPlayState(signed char state, unsigned int *outState)
+static int musicCoreMapPlayState(signed char state, unsigned int *outState)
 {
 	switch (state) {
 	case 0:
@@ -3184,7 +3184,7 @@ __attribute__((noinline)) static int musicCoreMapPlayState(signed char state, un
 }
 
 /* 0x811D1214 */
-__attribute__((noinline)) static int musicCoreMapShuffleMode(int mode, unsigned int *outMode)
+static int musicCoreMapShuffleMode(int mode, unsigned int *outMode)
 {
 	if (mode <= 0) {
 		if (mode < 0)
@@ -3204,7 +3204,7 @@ __attribute__((noinline)) static int musicCoreMapShuffleMode(int mode, unsigned 
 }
 
 /* 0x811D1248 */
-__attribute__((noinline)) static int musicCoreMapBoolFlag(unsigned int flag, int *outFlag)
+static int musicCoreMapBoolFlag(unsigned int flag, int *outFlag)
 {
 	if (flag == 0) {
 		*outFlag = 0;
@@ -3218,7 +3218,7 @@ __attribute__((noinline)) static int musicCoreMapBoolFlag(unsigned int flag, int
 }
 
 /* 0x811D126C */
-__attribute__((noinline)) static int musicCoreMapRepeatFlag(int flag, int *outFlag)
+static int musicCoreMapRepeatFlag(int flag, int *outFlag)
 {
 	if (flag <= 0) {
 		if (flag < 0)
@@ -3239,7 +3239,7 @@ struct MusicCoreAudioTypeParam {
 	int words[3];
 };
 
-__attribute__((noinline)) static int musicCoreMapAudioType(MusicCoreAudioTypeParam param, unsigned int *outType)
+static int musicCoreMapAudioType(MusicCoreAudioTypeParam param, unsigned int *outType)
 {
 	switch (param.type) {
 	case 0:
@@ -3263,14 +3263,14 @@ __attribute__((noinline)) static int musicCoreMapAudioType(MusicCoreAudioTypePar
 }
 
 /* 0x811D16B2 */
-__attribute__((noinline)) static int musicCoreCopyUri(const char *src, char *dst)
+static int musicCoreCopyUri(const char *src, char *dst)
 {
 	sce_paf_strncpy(dst, src, 0x401u);
 	return 0;
 }
 
 /* 0x811D1608 */
-__attribute__((noinline)) static int musicCoreCopyTrackInfo(const char *src, const unsigned char *rawStatus, char *dst)
+static int musicCoreCopyTrackInfo(const char *src, const unsigned char *rawStatus, char *dst)
 {
 	sce_paf_strncpy(dst, src, 0x801u);
 	const unsigned int *srcWords = reinterpret_cast<const unsigned int *>(src);
@@ -4299,7 +4299,7 @@ static inline int svc0dInitHandle(MusicCoreHandle *h, const Svc0dHandleIn *in)
 }
 
 /* 0x81209B58 */
-static __attribute__((noinline)) int svc0dMapControlOp(int op, int *outCtrl, int *outHandleId)
+static int svc0dMapControlOp(int op, int *outCtrl, int *outHandleId)
 {
 	int result = 0;
 	switch (op) {
@@ -4327,7 +4327,7 @@ static __attribute__((noinline)) int svc0dMapControlOp(int op, int *outCtrl, int
 }
 
 /* 0x81209C48 */
-static __attribute__((noinline)) int svc0dMapPlayMode(unsigned int mode, unsigned char *outMode)
+static int svc0dMapPlayMode(unsigned int mode, unsigned char *outMode)
 {
 	if (mode == 0) {
 		*outMode = 0;
@@ -4349,7 +4349,7 @@ static __attribute__((noinline)) int svc0dMapPlayMode(unsigned int mode, unsigne
 }
 
 /* 0x81209C84 */
-static __attribute__((noinline)) int svc0dMapPlayState(int state, int *outState)
+static int svc0dMapPlayState(int state, int *outState)
 {
 	switch (state) {
 	case 0x53: *outState = 0;  break;
@@ -4386,7 +4386,7 @@ static __attribute__((noinline)) int svc0dMapPlayState(int state, int *outState)
 }
 
 /* 0x81209D74 */
-static __attribute__((noinline)) int svc0dMapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
+static int svc0dMapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
 {
 	switch (info.errCode) {
 	case 0:
@@ -4438,7 +4438,7 @@ static __attribute__((noinline)) int svc0dMapLastError(Svc0dErrInfo info, Svc0dE
 }
 
 /* 0x81209E54 */
-static __attribute__((noinline)) int svc0dMapEventError(Svc0dErrInfo info, Svc0dErrOut *out)
+static int svc0dMapEventError(Svc0dErrInfo info, Svc0dErrOut *out)
 {
 	switch (info.errCode) {
 	case 0:
@@ -4483,7 +4483,7 @@ static __attribute__((noinline)) int svc0dMapEventError(Svc0dErrInfo info, Svc0d
 }
 
 /* 0x81209F24 */
-static __attribute__((noinline)) int svc0dOpen(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc0dOpen(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -4504,7 +4504,7 @@ static __attribute__((noinline)) int svc0dOpen(IPMI::Session *session, const Svc
 }
 
 /* 0x81209FE0 */
-static __attribute__((noinline)) int svc0dClose(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc0dClose(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -4524,7 +4524,7 @@ static __attribute__((noinline)) int svc0dClose(IPMI::Session *session, const Sv
 }
 
 /* 0x8120A08E */
-static __attribute__((noinline)) int svc0dOpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dOpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
 						  const char *uri, const void *authInfo)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4551,7 +4551,7 @@ static __attribute__((noinline)) int svc0dOpenUri(IPMI::Session *session, const 
 }
 
 /* 0x8120A18C */
-static __attribute__((noinline)) int svc0dGetUri(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dGetUri(IPMI::Session *session, const Svc0dHandleIn *in,
 						 char *outUri)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4578,7 +4578,7 @@ static __attribute__((noinline)) int svc0dGetUri(IPMI::Session *session, const S
 }
 
 /* 0x8120A272 */
-static __attribute__((noinline)) int svc0dControl(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dControl(IPMI::Session *session, const Svc0dHandleIn *in,
 						  unsigned char op, int arg)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4602,7 +4602,7 @@ static __attribute__((noinline)) int svc0dControl(IPMI::Session *session, const 
 }
 
 /* 0x8120A33E */
-static __attribute__((noinline)) int svc0dGetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dGetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
 						    Svc0dStatusOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4665,7 +4665,7 @@ static __attribute__((noinline)) int svc0dGetStatus(IPMI::Session *session, cons
 }
 
 /* 0x8120A54A */
-static __attribute__((noinline)) int svc0dSetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int volume)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4687,7 +4687,7 @@ static __attribute__((noinline)) int svc0dSetVolume(IPMI::Session *session, cons
 }
 
 /* 0x8120A608 */
-static __attribute__((noinline)) int svc0dSetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
 						    unsigned char repeat)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4712,7 +4712,7 @@ static __attribute__((noinline)) int svc0dSetRepeat(IPMI::Session *session, cons
 }
 
 /* 0x8120A6FE */
-static __attribute__((noinline)) int svc0dSetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
 						     unsigned char shuffle)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4737,7 +4737,7 @@ static __attribute__((noinline)) int svc0dSetShuffle(IPMI::Session *session, con
 }
 
 /* 0x8120A7E4 */
-static __attribute__((noinline)) int svc0dSetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
 						       unsigned char mute)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4761,7 +4761,7 @@ static __attribute__((noinline)) int svc0dSetAudioMute(IPMI::Session *session, c
 }
 
 /* 0x8120A8C6 */
-static __attribute__((noinline)) int svc0dSetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
 						    unsigned char eqMode)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4785,7 +4785,7 @@ static __attribute__((noinline)) int svc0dSetEqMode(IPMI::Session *session, cons
 }
 
 /* 0x8120A9C2 */
-static __attribute__((noinline)) int svc0dSetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dSetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
 						       int a, int b, int c)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4811,7 +4811,7 @@ static __attribute__((noinline)) int svc0dSetEqualizer(IPMI::Session *session, c
 }
 
 /* 0x8120AAA0 */
-static __attribute__((noinline)) int svc0dGetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dGetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
 						       Svc0dErrOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4837,7 +4837,7 @@ static __attribute__((noinline)) int svc0dGetLastError(IPMI::Session *session, c
 }
 
 /* 0x8120AB76 */
-static __attribute__((noinline)) int svc0dOpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dOpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
 						    const char *uri, const void *authInfo,
 						    unsigned short flags)
 {
@@ -4865,7 +4865,7 @@ static __attribute__((noinline)) int svc0dOpenUriEx(IPMI::Session *session, cons
 }
 
 /* 0x8120AC7E */
-static __attribute__((noinline)) int svc0dGetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc0dGetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
 							Svc0dErrOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -4892,7 +4892,7 @@ static __attribute__((noinline)) int svc0dGetEventError(IPMI::Session *session, 
 }
 
 /* 0x8120AE32 */
-static __attribute__((noinline)) int svc0dDispatchSync(IPMI::Session *session, unsigned int cmd,
+static int svc0dDispatchSync(IPMI::Session *session, unsigned int cmd,
 						       const IPMI::DataInfo *inData, unsigned int inCount,
 						       IPMI::BufferInfo *outBuf, unsigned int outCount)
 {
@@ -5145,7 +5145,7 @@ struct Svc03TrackInfoOut {
 };
 
 /* 0x8120B038 */
-static __attribute__((noinline)) int svc03InitHandle(const Svc0dHandleIn *in, MusicCoreHandle *out)
+static int svc03InitHandle(const Svc0dHandleIn *in, MusicCoreHandle *out)
 {
 	out->handleId = in->handleId;
 	if (in->category != 1)
@@ -5163,7 +5163,7 @@ static __attribute__((noinline)) int svc03InitHandle(const Svc0dHandleIn *in, Mu
 }
 
 /* 0x8120B092 */
-static __attribute__((noinline)) int svc03MapControlOp(int op, int *outCtrl, int *outHandleId)
+static int svc03MapControlOp(int op, int *outCtrl, int *outHandleId)
 {
 	int result = 0;
 	switch (op) {
@@ -5190,7 +5190,7 @@ static __attribute__((noinline)) int svc03MapControlOp(int op, int *outCtrl, int
 }
 
 /* 0x8120B178 */
-static __attribute__((noinline)) int svc03MapCodecType(unsigned int codec, int *outCodec)
+static int svc03MapCodecType(unsigned int codec, int *outCodec)
 {
 	if (codec == 0) {
 		*outCodec = 1;
@@ -5212,7 +5212,7 @@ static __attribute__((noinline)) int svc03MapCodecType(unsigned int codec, int *
 }
 
 /* 0x8120B1B4 */
-static __attribute__((noinline)) int svc03MapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
+static int svc03MapLastError(Svc0dErrInfo info, Svc0dErrOut *out)
 {
 	switch (info.errCode) {
 	case 0:
@@ -5264,7 +5264,7 @@ static __attribute__((noinline)) int svc03MapLastError(Svc0dErrInfo info, Svc0dE
 }
 
 /* 0x8120B296 */
-static __attribute__((noinline)) int svc03MapAudioType(unsigned int audioType, int *outType)
+static int svc03MapAudioType(unsigned int audioType, int *outType)
 {
 	if (audioType == 1) {
 		*outType = 2;
@@ -5282,7 +5282,7 @@ static __attribute__((noinline)) int svc03MapAudioType(unsigned int audioType, i
 }
 
 /* 0x8120B2CA */
-static __attribute__((noinline)) int svc03MapEventError(Svc0dErrInfo info, Svc03EventErrOut *out)
+static int svc03MapEventError(Svc0dErrInfo info, Svc03EventErrOut *out)
 {
 	switch (info.errCode) {
 	case 0:
@@ -5327,7 +5327,7 @@ static __attribute__((noinline)) int svc03MapEventError(Svc0dErrInfo info, Svc03
 }
 
 /* 0x8120B39A */
-static __attribute__((noinline)) int svc03MapPlaylistTypeOut(unsigned int type, unsigned int *outType)
+static int svc03MapPlaylistTypeOut(unsigned int type, unsigned int *outType)
 {
 	if (type == 0) {
 		*outType = 1;
@@ -5345,7 +5345,7 @@ static __attribute__((noinline)) int svc03MapPlaylistTypeOut(unsigned int type, 
 }
 
 /* 0x8120B3CC */
-static __attribute__((noinline)) int svc03Open(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc03Open(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -5366,7 +5366,7 @@ static __attribute__((noinline)) int svc03Open(IPMI::Session *session, const Svc
 }
 
 /* 0x8120B454 */
-static __attribute__((noinline)) int svc03Close(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc03Close(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -5387,7 +5387,7 @@ static __attribute__((noinline)) int svc03Close(IPMI::Session *session, const Sv
 }
 
 /* 0x8120B4DC */
-static __attribute__((noinline)) int svc03OpenPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03OpenPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
 						       const Svc03PlaylistSpec *spec)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5440,7 +5440,7 @@ static __attribute__((noinline)) int svc03OpenPlaylist(IPMI::Session *session, c
 }
 
 /* 0x8120B65A */
-static __attribute__((noinline)) int svc03GetPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetPlaylist(IPMI::Session *session, const Svc0dHandleIn *in,
 						      Svc03PlaylistSpec *outSpec)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5480,7 +5480,7 @@ static __attribute__((noinline)) int svc03GetPlaylist(IPMI::Session *session, co
 }
 
 /* 0x8120B778 */
-static __attribute__((noinline)) int svc03OpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03OpenUri(IPMI::Session *session, const Svc0dHandleIn *in,
 						  const char *uri, const void *authInfo)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5508,7 +5508,7 @@ static __attribute__((noinline)) int svc03OpenUri(IPMI::Session *session, const 
 }
 
 /* 0x8120B846 */
-static __attribute__((noinline)) int svc03GetUri(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetUri(IPMI::Session *session, const Svc0dHandleIn *in,
 						 char *outUri)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5536,7 +5536,7 @@ static __attribute__((noinline)) int svc03GetUri(IPMI::Session *session, const S
 }
 
 /* 0x8120B900 */
-static __attribute__((noinline)) int svc03Control(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03Control(IPMI::Session *session, const Svc0dHandleIn *in,
 						  int op, int arg)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5561,7 +5561,7 @@ static __attribute__((noinline)) int svc03Control(IPMI::Session *session, const 
 }
 
 /* 0x8120B9A4 */
-static __attribute__((noinline)) int svc03GetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetStatus(IPMI::Session *session, const Svc0dHandleIn *in,
 						    Svc03StatusOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5636,7 +5636,7 @@ static __attribute__((noinline)) int svc03GetStatus(IPMI::Session *session, cons
 }
 
 /* 0x8120BBB6 */
-static __attribute__((noinline)) int svc03SetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetVolume(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int volume)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5659,7 +5659,7 @@ static __attribute__((noinline)) int svc03SetVolume(IPMI::Session *session, cons
 }
 
 /* 0x8120BC48 */
-static __attribute__((noinline)) int svc03SetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetRepeat(IPMI::Session *session, const Svc0dHandleIn *in,
 						    unsigned int repeat)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5690,7 +5690,7 @@ static __attribute__((noinline)) int svc03SetRepeat(IPMI::Session *session, cons
 }
 
 /* 0x8120BD0E */
-static __attribute__((noinline)) int svc03SetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetShuffle(IPMI::Session *session, const Svc0dHandleIn *in,
 						     unsigned int shuffle)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5721,7 +5721,7 @@ static __attribute__((noinline)) int svc03SetShuffle(IPMI::Session *session, con
 }
 
 /* 0x8120BDD4 */
-static __attribute__((noinline)) int svc03SetParam3(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetParam3(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int valIn)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5744,7 +5744,7 @@ static __attribute__((noinline)) int svc03SetParam3(IPMI::Session *session, cons
 }
 
 /* 0x8120BE66 */
-static __attribute__((noinline)) int svc03SetParam4(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetParam4(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int valIn)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5767,7 +5767,7 @@ static __attribute__((noinline)) int svc03SetParam4(IPMI::Session *session, cons
 }
 
 /* 0x8120BEF8 */
-static __attribute__((noinline)) int svc03SetParam5(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetParam5(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int valIn)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5790,7 +5790,7 @@ static __attribute__((noinline)) int svc03SetParam5(IPMI::Session *session, cons
 }
 
 /* 0x8120BF8A */
-static __attribute__((noinline)) int svc03SetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetEqualizer(IPMI::Session *session, const Svc0dHandleIn *in,
 						       int a, int b, int c)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5817,7 +5817,7 @@ static __attribute__((noinline)) int svc03SetEqualizer(IPMI::Session *session, c
 }
 
 /* 0x8120C03C */
-static __attribute__((noinline)) int svc03SetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetAudioMute(IPMI::Session *session, const Svc0dHandleIn *in,
 						       unsigned int mute)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5842,7 +5842,7 @@ static __attribute__((noinline)) int svc03SetAudioMute(IPMI::Session *session, c
 }
 
 /* 0x8120C0F2 */
-static __attribute__((noinline)) int svc03SetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetEqMode(IPMI::Session *session, const Svc0dHandleIn *in,
 						    int eqMode)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5867,7 +5867,7 @@ static __attribute__((noinline)) int svc03SetEqMode(IPMI::Session *session, cons
 }
 
 /* 0x8120C1C0 */
-static __attribute__((noinline)) int svc03GetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetLastError(IPMI::Session *session, const Svc0dHandleIn *in,
 						       Svc0dErrOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5894,7 +5894,7 @@ static __attribute__((noinline)) int svc03GetLastError(IPMI::Session *session, c
 }
 
 /* 0x8120C26A */
-static __attribute__((noinline)) int svc03ResetBlacklist(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc03ResetBlacklist(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -5915,7 +5915,7 @@ static __attribute__((noinline)) int svc03ResetBlacklist(IPMI::Session *session,
 }
 
 /* 0x8120C2F2 */
-static __attribute__((noinline)) int svc03SetBgmMode(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetBgmMode(IPMI::Session *session, const Svc0dHandleIn *in,
 						     unsigned char mode)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -5937,7 +5937,7 @@ static __attribute__((noinline)) int svc03SetBgmMode(IPMI::Session *session, con
 }
 
 /* 0x8120C380 */
-static __attribute__((noinline)) int svc03ResumeBgm(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc03ResumeBgm(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -5958,7 +5958,7 @@ static __attribute__((noinline)) int svc03ResumeBgm(IPMI::Session *session, cons
 }
 
 /* 0x8120C408 */
-static __attribute__((noinline)) int svc03SuspendBgm(IPMI::Session *session, const Svc0dHandleIn *in)
+static int svc03SuspendBgm(IPMI::Session *session, const Svc0dHandleIn *in)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
 	if (plugin == NULL)
@@ -5979,7 +5979,7 @@ static __attribute__((noinline)) int svc03SuspendBgm(IPMI::Session *session, con
 }
 
 /* 0x8120C490 */
-static __attribute__((noinline)) int svc03SetRejectList(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03SetRejectList(IPMI::Session *session, const Svc0dHandleIn *in,
 							const Svc03RejectList *listIn)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -6009,7 +6009,7 @@ static __attribute__((noinline)) int svc03SetRejectList(IPMI::Session *session, 
 }
 
 /* 0x8120C582 */
-static __attribute__((noinline)) int svc03GetAudioType(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetAudioType(IPMI::Session *session, const Svc0dHandleIn *in,
 						       int *outType)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -6035,7 +6035,7 @@ static __attribute__((noinline)) int svc03GetAudioType(IPMI::Session *session, c
 }
 
 /* 0x8120C61C */
-static __attribute__((noinline)) int svc03OpenPlaylistEx(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03OpenPlaylistEx(IPMI::Session *session, const Svc0dHandleIn *in,
 							 const Svc03PlaylistSpec *spec, unsigned short flags)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -6088,7 +6088,7 @@ static __attribute__((noinline)) int svc03OpenPlaylistEx(IPMI::Session *session,
 }
 
 /* 0x8120C7A6 */
-static __attribute__((noinline)) int svc03OpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03OpenUriEx(IPMI::Session *session, const Svc0dHandleIn *in,
 						    const char *uri, const void *authInfo,
 						    unsigned short flags)
 {
@@ -6117,7 +6117,7 @@ static __attribute__((noinline)) int svc03OpenUriEx(IPMI::Session *session, cons
 }
 
 /* 0x8120C880 */
-static __attribute__((noinline)) int svc03GetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetEventError(IPMI::Session *session, const Svc0dHandleIn *in,
 							Svc03EventErrOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -6153,7 +6153,7 @@ static __attribute__((noinline)) int svc03GetEventError(IPMI::Session *session, 
 }
 
 /* 0x8120C954 */
-static __attribute__((noinline)) int svc03GetTrackInfo(IPMI::Session *session, const Svc0dHandleIn *in,
+static int svc03GetTrackInfo(IPMI::Session *session, const Svc0dHandleIn *in,
 						       Svc03TrackInfoOut *out)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("musiccore_plugin");
@@ -6192,7 +6192,7 @@ static __attribute__((noinline)) int svc03GetTrackInfo(IPMI::Session *session, c
 }
 
 /* 0x8120CB24 */
-static __attribute__((noinline)) int svc03DispatchSync(IPMI::Session *session, unsigned int cmd,
+static int svc03DispatchSync(IPMI::Session *session, unsigned int cmd,
 						       const IPMI::DataInfo *inData, unsigned int inCount,
 						       IPMI::BufferInfo *outBuf, unsigned int outCount)
 {

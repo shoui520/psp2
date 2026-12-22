@@ -23,10 +23,10 @@ private:
 	IpmiServer *m_tail;
 };
 
-__attribute__((noinline)) ServerRegistry::ServerRegistry() : m_head(NULL), m_tail(NULL) {}
-__attribute__((noinline)) ServerRegistry::~ServerRegistry() {}
+ServerRegistry::ServerRegistry() : m_head(NULL), m_tail(NULL) {}
+ServerRegistry::~ServerRegistry() {}
 
-__attribute__((noinline)) void ServerRegistry::Register(IpmiServer *server)
+void ServerRegistry::Register(IpmiServer *server)
 {
 	server->m_nextServer = NULL;
 	IpmiServer *prev = m_tail;
@@ -40,7 +40,7 @@ __attribute__((noinline)) void ServerRegistry::Register(IpmiServer *server)
 	m_tail = server;
 }
 
-__attribute__((noinline)) int ServerRegistry::StartAll(void)
+int ServerRegistry::StartAll(void)
 {
 	for (IpmiServer *cur = m_head; cur != NULL; cur = cur->m_nextServer) {
 		int ret = cur->StartDispatch();
@@ -56,8 +56,8 @@ __attribute__((noinline)) int ServerRegistry::StartAll(void)
 	return 0;
 }
 
-__attribute__((noinline)) int ServerRegistry::Init(void) { return 0; }
-__attribute__((noinline)) void ServerRegistry::StopAll(void) {}
+int ServerRegistry::Init(void) { return 0; }
+void ServerRegistry::StopAll(void) {}
 
 static bool s_initialized = false;
 ServerRegistry g_serverRegistry;

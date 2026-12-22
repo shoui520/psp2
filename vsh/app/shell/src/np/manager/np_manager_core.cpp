@@ -475,7 +475,7 @@ int npAccountGetProfileAndMeta(int reqHandle, void *profileBuf, void *metaBuf)
 	return 0;
 }
 
-static __attribute__((noinline)) int npMgrAcquireSessionWithCreds(NpAccountSession *session,
+static int npMgrAcquireSessionWithCreds(NpAccountSession *session,
 								  int reqId,
 								  const void *loginId,
 								  const void *password)
@@ -1101,7 +1101,7 @@ static int npMgrRequestPoolTerm(void)
 }
 
 /* 0x81327B24 */
-static __attribute__((noinline)) NpManagerRequestNode *npMgrRequestFind(int reqId)
+static NpManagerRequestNode *npMgrRequestFind(int reqId)
 {
 	sceKernelLockLwMutex(s_reqMutex, 1, NULL);
 	NpManagerRequestNode *cur = s_reqListHead;
@@ -1115,7 +1115,7 @@ static __attribute__((noinline)) NpManagerRequestNode *npMgrRequestFind(int reqI
 }
 
 /* 0x81327B66 */
-static __attribute__((noinline)) int npMgrRequestAlloc(void)
+static int npMgrRequestAlloc(void)
 {
 	sceKernelLockLwMutex(s_reqMutex, 1, NULL);
 	int candidateId = (s_reqLastId != NP_MGR_MAX_REQUEST_ID) ? (s_reqLastId + 1) : 1;
@@ -1327,7 +1327,7 @@ static int npMgrCopyValidTicket(NpAccountSession *session, void *outBuf, SceSize
 }
 
 /* 0x81328104 */
-static __attribute__((noinline)) bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
+static bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
 					SceSize *ioDataSize)
 {
 	int testMode = SceNpCommon_F585C86C();
@@ -1437,7 +1437,7 @@ static int npMgrWriteRegistryCredsRaw(const char *loginId, const char *password,
 }
 
 /* 0x81328380 */
-static __attribute__((noinline)) int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
+static int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
 					    const char *password)
 {
 	SceUInt64 storedAccountId = 0;
@@ -1598,7 +1598,7 @@ static int npMgrSyncRegionRegistry(const NpAccountSession *session)
 /* --- Core sign-in & session state machine (0x81328748..0x81328E67) --- */
 
 /* 0x81328748 */
-static __attribute__((noinline)) void npMgrClearCachedSession(NpAccountSession *session)
+static void npMgrClearCachedSession(NpAccountSession *session)
 {
 	sceKernelLockMutex(session->mutexId, 1, NULL);
 	session->ticketSize = 0;

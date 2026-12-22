@@ -52,7 +52,6 @@ void TelObservable::NotifyObservers(const TelEventInfo &event)
 }
 
 /* 0x813DCCAE */
-__attribute__((noinline))
 TelAttributeManager::TelAttributeManager(TelAttributeFactory *factory)
 	: TelObservable("SceTelCmnAttributeManagerObsv"), m_factory(factory)
 {
@@ -64,7 +63,6 @@ TelAttributeManager::~TelAttributeManager()
 }
 
 /* 0x813DCC20 */
-__attribute__((noinline))
 TelephonyResult TelAttributeManager::InitStores()
 {
 	TelephonyResult res = m_factory->CreateStores(&m_stores);
@@ -79,7 +77,6 @@ TelephonyResult TelAttributeManager::InitStores()
 }
 
 /* 0x813DCD82 */
-__attribute__((noinline))
 TelephonyResult TelAttributeManager::TermStores()
 {
 	TelephonyResult res(TEL_OK);

@@ -32,7 +32,7 @@ ShellEventServer::~ShellEventServer()
 {
 }
 
-__attribute__((noinline)) static int shellEventServerAddListener(int code, ShellEventCallback callback, void *arg)
+static int shellEventServerAddListener(int code, ShellEventCallback callback, void *arg)
 {
 	thread::RMutexLock lock(&s_eventServer->mutex);
 
@@ -53,7 +53,7 @@ __attribute__((noinline)) static int shellEventServerAddListener(int code, Shell
 	return 0;
 }
 
-__attribute__((noinline)) static int shellEventServerRemoveListener(int code, ShellEventCallback callback, void *arg)
+static int shellEventServerRemoveListener(int code, ShellEventCallback callback, void *arg)
 {
 	int ret = -1;
 
@@ -85,7 +85,7 @@ __attribute__((noinline)) static int shellEventServerRemoveListener(int code, Sh
 	return ret;
 }
 
-__attribute__((noinline)) static int shellEventServerSendEvent(int code, const void *data, SceSize size)
+static int shellEventServerSendEvent(int code, const void *data, SceSize size)
 {
 	thread::RMutexLock lock(&s_eventServer->mutex);
 

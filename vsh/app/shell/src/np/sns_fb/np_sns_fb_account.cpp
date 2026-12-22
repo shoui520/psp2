@@ -141,7 +141,7 @@ int npSnsFbIsAccountLinked(void)
 	return 1;
 }
 
-static __attribute__((noinline)) int fetchAccountProfile(int ctxId, int *outAllowed)
+static int fetchAccountProfile(int ctxId, int *outAllowed)
 {
 	SnsFbUtilReq *req = NULL;
 	int acctCtx = 0;
@@ -224,7 +224,7 @@ static void initClientConfig(SnsFbHttpClientConfig *cfg)
 	cfg->flags = 0x2000;
 }
 
-static __attribute__((noinline)) int loginFacebook(int ctxId, const char *account, const char *password,
+static int loginFacebook(int ctxId, const char *account, const char *password,
 			 SnsFbSessionData *outSession, int *outHttpStatus)
 {
 	SnsFbHttpClientConfig cfg;
@@ -277,7 +277,7 @@ static __attribute__((noinline)) int loginFacebook(int ctxId, const char *accoun
 	return npSnsFbReqFilterResult(ret, ctxId);
 }
 
-static __attribute__((noinline)) int verifyFacebook(int ctxId, const char *sessionKey)
+static int verifyFacebook(int ctxId, const char *sessionKey)
 {
 	SnsFbHttpClientConfig cfg;
 	SnsFbUtilReq *req = NULL;

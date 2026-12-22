@@ -36,7 +36,7 @@ static inline __attribute__((always_inline)) int mapCacheIoError(int err)
  * ========================================================================= */
 
 /* 0x81206DF0 */
-__attribute__((noinline)) MusicCoreStreamBase::MusicCoreStreamBase()
+MusicCoreStreamBase::MusicCoreStreamBase()
 {
 }
 
@@ -577,19 +577,19 @@ int MusicCoreFileStream::SetThreadPriorityCallback(int prio)
  * ========================================================================= */
 
 /* 0x8120305C */
-__attribute__((noinline)) void *musicCoreCacheIoAllocBytes(size_t size)
+void *musicCoreCacheIoAllocBytes(size_t size)
 {
 	return operator new[](size, musicCoreGetAllocator());
 }
 
 /* 0x81203070 */
-__attribute__((noinline)) void *musicCoreCacheIoAllocU32(size_t count)
+void *musicCoreCacheIoAllocU32(size_t count)
 {
 	return operator new[](count * 4u, musicCoreGetAllocator());
 }
 
 /* 0x81203084 */
-__attribute__((noinline)) int musicCoreCacheIoCreate(uint8_t fixedCount, const int *fixedSizes,
+int musicCoreCacheIoCreate(uint8_t fixedCount, const int *fixedSizes,
 			   uint8_t poolCount, const int *poolParams,
 			   uint8_t cacheFlag, void *notifyCb,
 			   void *notifyArg, int extra, void **outHandle)
@@ -616,7 +616,7 @@ __attribute__((noinline)) int musicCoreCacheIoCreate(uint8_t fixedCount, const i
 }
 
 /* 0x8120313E */
-__attribute__((noinline)) int musicCoreCacheIoDestroy(void *handle)
+int musicCoreCacheIoDestroy(void *handle)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -625,7 +625,7 @@ __attribute__((noinline)) int musicCoreCacheIoDestroy(void *handle)
 }
 
 /* 0x81203156 */
-__attribute__((noinline)) int musicCoreCacheIoSetCallbacks(void *handle, void *openCb, void *closeCb,
+int musicCoreCacheIoSetCallbacks(void *handle, void *openCb, void *closeCb,
 				 void *seekCb, void *readCb, void *sizeCb,
 				 void *prioCb)
 {
@@ -636,7 +636,7 @@ __attribute__((noinline)) int musicCoreCacheIoSetCallbacks(void *handle, void *o
 }
 
 /* 0x8120317E */
-__attribute__((noinline)) int musicCoreCacheIoSetPath(void *handle, const char *path)
+int musicCoreCacheIoSetPath(void *handle, const char *path)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -644,7 +644,7 @@ __attribute__((noinline)) int musicCoreCacheIoSetPath(void *handle, const char *
 }
 
 /* 0x81203192 */
-__attribute__((noinline)) int musicCoreCacheIoResetError(void *handle, int *errPtr)
+int musicCoreCacheIoResetError(void *handle, int *errPtr)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -652,7 +652,7 @@ __attribute__((noinline)) int musicCoreCacheIoResetError(void *handle, int *errP
 }
 
 /* 0x812031A6 */
-__attribute__((noinline)) int musicCoreCacheIoOpen(void *handle, void *userArg)
+int musicCoreCacheIoOpen(void *handle, void *userArg)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -660,7 +660,7 @@ __attribute__((noinline)) int musicCoreCacheIoOpen(void *handle, void *userArg)
 }
 
 /* 0x812031BA */
-__attribute__((noinline)) int musicCoreCacheIoClose(void *handle)
+int musicCoreCacheIoClose(void *handle)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -668,7 +668,7 @@ __attribute__((noinline)) int musicCoreCacheIoClose(void *handle)
 }
 
 /* 0x812031CE */
-__attribute__((noinline)) int musicCoreCacheIoIsOpen(void *handle, uint8_t *outOpen)
+int musicCoreCacheIoIsOpen(void *handle, uint8_t *outOpen)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -677,7 +677,7 @@ __attribute__((noinline)) int musicCoreCacheIoIsOpen(void *handle, uint8_t *outO
 }
 
 /* 0x812031E8 */
-__attribute__((noinline)) int musicCoreCacheIoGetSize(void *handle, int64_t *outSize)
+int musicCoreCacheIoGetSize(void *handle, int64_t *outSize)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -685,7 +685,7 @@ __attribute__((noinline)) int musicCoreCacheIoGetSize(void *handle, int64_t *out
 }
 
 /* 0x812031FC */
-__attribute__((noinline)) int musicCoreCacheIoSetReadAhead(void *handle, int mode)
+int musicCoreCacheIoSetReadAhead(void *handle, int mode)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;
@@ -693,7 +693,7 @@ __attribute__((noinline)) int musicCoreCacheIoSetReadAhead(void *handle, int mod
 }
 
 /* 0x81203210 */
-__attribute__((noinline)) int musicCoreCacheIoReadSync(void *handle, uint8_t slot, int64_t offset,
+int musicCoreCacheIoReadSync(void *handle, uint8_t slot, int64_t offset,
 			     int size, void **outPtr, uint8_t *outEof, int timeout)
 {
 	if (handle == NULL)
@@ -704,7 +704,7 @@ __attribute__((noinline)) int musicCoreCacheIoReadSync(void *handle, uint8_t slo
 }
 
 /* 0x8120323C */
-__attribute__((noinline)) int musicCoreCacheIoReadAsync(void *handle, uint8_t slot, int64_t offset,
+int musicCoreCacheIoReadAsync(void *handle, uint8_t slot, int64_t offset,
 			      int size, uint8_t flag, void **outPtr,
 			      int *outRead, uint8_t *outEof, int timeout)
 {
@@ -717,7 +717,7 @@ __attribute__((noinline)) int musicCoreCacheIoReadAsync(void *handle, uint8_t sl
 }
 
 /* 0x8120327C */
-__attribute__((noinline)) int musicCoreCacheIoPrefetch(void *handle, uint8_t slot, int *offsetPtr)
+int musicCoreCacheIoPrefetch(void *handle, uint8_t slot, int *offsetPtr)
 {
 	if (handle == NULL)
 		return (int)0x8000C0FFu;

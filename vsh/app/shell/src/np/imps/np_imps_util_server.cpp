@@ -186,7 +186,7 @@ private:
 	SessionChannelMap m_sessionChannels;
 };
 
-__attribute__((noinline)) NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
+NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
 	: m_mutex("SceNpImpsUtilRawMsgCbMgr", 0)
 {
 }
@@ -237,7 +237,7 @@ const NpImpsRawMsgServerCallbacks *NpImpsUtilRawMsgMgr::FindChannel(int channelI
 }
 
 /* 0x812F1600 */
-__attribute__((noinline)) int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
+int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
 {
 	m_mutex.Lock();
 	SessionChannelMap::iterator it = m_sessionChannels.find(session);
@@ -1287,7 +1287,6 @@ int NpImpsUtilAsyncRelayMgr::UnregisterContextRelay(SceUInt32 contextId)
 }
 
 /* 0x812F4790 */
-__attribute__((noinline))
 int NpImpsUtilAsyncRelayMgr::LookupContextRelay(SceUInt32 contextId,
 						NpImpsAsyncRelayRecord *outRecord)
 {
@@ -1357,7 +1356,6 @@ int NpImpsUtilAsyncRelayMgr::UnregisterProcessOpRelay(SceUID processId, SceUIntP
 }
 
 /* 0x812F4B0C */
-__attribute__((noinline))
 int NpImpsUtilAsyncRelayMgr::LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
 						  NpImpsAsyncRelayRecord *outRecord)
 {

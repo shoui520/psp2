@@ -1627,7 +1627,7 @@ static void detachSystemAppProcess(TopWindow *window)
 }
 
 /* 0x81272EFC (CEX) / 0x812669B6 (TOOL) */
-__attribute__((noinline)) TopmenuLaunchSeq::TopmenuLaunchSeq()
+TopmenuLaunchSeq::TopmenuLaunchSeq()
 {
 	notifyApplauncher = false;
 	immediateStart = false;
@@ -2499,7 +2499,7 @@ static void topmenuStartLaunchSequence(TopmenuLaunchSeq *seq,
 }
 
 /* 0x81273BCA (CEX) / 0x8126767A (TOOL) */
-static __attribute__((noinline)) void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
+static void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
 {
 	if (seq->state != 3 || seq->targetPageKey != pageKey)
 		return;
@@ -2717,7 +2717,6 @@ static void ifInitLiveboardSurfacePools(void);
 
 namespace paf {
 template<>
-__attribute__((noinline))
 list<TopmenuAppFlagEntry, allocator<TopmenuAppFlagEntry> >::list(
 	const allocator<TopmenuAppFlagEntry> &al)
 	: alloc(al)
@@ -3675,7 +3674,7 @@ static void onHdmiPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x812770E0 (CEX) / 0x8126ABDE (TOOL) */
-static __attribute__((noinline)) void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+static void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 				       bool *handled, bool *confirmed,
 				       SceInt32 pageKey, SceInt32 targetHeight)
 {
@@ -3846,7 +3845,7 @@ static void onKeypadPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x81277746 (CEX) / 0x8126B244 (TOOL) */
-static __attribute__((noinline)) void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+static void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 					 bool *handled, bool *confirmed, SceInt32 pageKey)
 {
 	if (button != 0) {
@@ -4158,7 +4157,7 @@ static inline __attribute__((always_inline)) int parseNumericVersion(const char 
 }
 
 /* 0x8127819C (CEX) / 0x8126BCF0 (TOOL) */
-static __attribute__((noinline)) bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
+static bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
 {
 	if (topmenuParsePsgmUriScheme(uri) != 1)
 		return false;
@@ -4176,7 +4175,7 @@ static __attribute__((noinline)) bool isPsgmUpdateRequired(const LsdbAppInfoPtr 
 
 #if !defined(FW_TYPE_CEX)
 /* 0x8126BDB8 (TOOL) */
-static __attribute__((noinline)) bool shouldAllowInvitationMessage(const LsdbAppInfoPtr *appInfo, const char *uri)
+static bool shouldAllowInvitationMessage(const LsdbAppInfoPtr *appInfo, const char *uri)
 {
 	char typeBuf[128];
 	if (topmenuParsePsgmType(uri, typeBuf, sizeof(typeBuf)) == 0)
@@ -4625,7 +4624,7 @@ static void onInvitationLaunchDialogButton(SceInt32 dialogId, SceInt32 button,
 }
 
 /* 0x8127978E (CEX) / 0x8126D3AE (TOOL) */
-static __attribute__((noinline)) void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
+static void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
 {
 	paf::ui::Widget *tabWidget = tab->m_widget;
 	SceInt32 snapId = window->m_scrollView->GetSnapID(tabWidget);
@@ -4640,7 +4639,7 @@ static __attribute__((noinline)) void snapScrollViewToTab(TopWindow *window, Top
 }
 
 /* 0x81279874 (CEX) / 0x8126D494 (TOOL) */
-static __attribute__((noinline)) void finishOpeningLiveArea(TopWindow *window)
+static void finishOpeningLiveArea(TopWindow *window)
 {
 	if (!window->m_openingLiveArea)
 		return;
@@ -4910,7 +4909,7 @@ TopTab *topmenuFindDebuggerTab(TopWindow *window)
 }
 
 /* 0x8127A418 (CEX) / 0x8126E06E (TOOL) */
-static __attribute__((noinline)) int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
+static int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
 {
 	(void)window;
 	paf::thread::RMutex::main_thread_mutex.Lock();
@@ -5581,7 +5580,7 @@ static void onEditModeAnimTimer(SceInt32 eventType, paf::ui::Handler *self,
 }
 
 /* 0x8127BFE6 (CEX) / 0x8126FC6E (TOOL) */
-static __attribute__((noinline)) void refreshAllTabTitles(TopWindow *window)
+static void refreshAllTabTitles(TopWindow *window)
 {
 	for (size_t i = 0; i < window->m_tabs.size(); ++i) {
 		TopTab *tab = reinterpret_cast<TopTab *>(window->m_tabs[i]);

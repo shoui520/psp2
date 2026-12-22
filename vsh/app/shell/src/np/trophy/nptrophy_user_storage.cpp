@@ -889,7 +889,7 @@ int TrophyUserStorage::CommitTransactions(TrophyHandle *handle, const TrophyDual
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::ApplySyncSessionInternal(
+int TrophyUserStorage::ApplySyncSessionInternal(
 	TrophyHandle *handle, const TrophyDualTick *ticks,
 	TrophySyncSessionBase *syncSession,
 	uint32_t *outSyncFlags,
@@ -955,7 +955,7 @@ __attribute__((noinline)) int TrophyUserStorage::ApplySyncSessionInternal(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::ApplySyncSession(
+int TrophyUserStorage::ApplySyncSession(
 	TrophyHandle *handle, const TrophyDualTick *ticks,
 	TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
 	NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId)
@@ -965,7 +965,7 @@ __attribute__((noinline)) int TrophyUserStorage::ApplySyncSession(
 	return (ret >= 0) ? 0 : ret;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::ApplyRegisterAndSync(
+int TrophyUserStorage::ApplyRegisterAndSync(
 	TrophyHandle *handle, const TrophyDualTick *ticks, const char *titleId,
 	bool keepDeferred, TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
 	NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId)
@@ -1006,7 +1006,7 @@ int TrophyUserStorage::PrepareUploadSyncSession(TrophyHandle *handle,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::WriteBrokenMarker(
+int TrophyUserStorage::WriteBrokenMarker(
 	TrophyHandle *handle, const TrophyBrokenMarker *marker)
 {
 	TrophySimpleRecordFile markerFile(0xCB05E18Fu);
@@ -1025,7 +1025,7 @@ __attribute__((noinline)) int TrophyUserStorage::WriteBrokenMarker(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::BackupDirectory(int userId,
+int TrophyUserStorage::BackupDirectory(int userId,
 								 const TrophyCommId *commId,
 								 uint8_t *outBackedUp)
 {
@@ -1042,7 +1042,7 @@ __attribute__((noinline)) int TrophyUserStorage::BackupDirectory(int userId,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserStorage::RestoreDirectory(int userId,
+int TrophyUserStorage::RestoreDirectory(int userId,
 								  const TrophyCommId *commId,
 								  uint8_t *ioBackedUp)
 {

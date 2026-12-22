@@ -85,14 +85,14 @@ struct GamePresenceTask : public sce::Np::Push::CalloutHandlerBase {
 	bool completed;
 	char customTitleId[16];
 
-	__attribute__((noinline)) explicit GamePresenceTask(GamePresenceAction act)
+	explicit GamePresenceTask(GamePresenceAction act)
 		: action(act), appId(0), requestId(0), session(NULL), onFinish(NULL),
 		  completed(false)
 	{
 		sceClibMemset(customTitleId, 0, sizeof(customTitleId));
 	}
 
-	__attribute__((noinline)) GamePresenceTask(GamePresenceAction act, int app, int reqId,
+	GamePresenceTask(GamePresenceAction act, int app, int reqId,
 						   IPMI::Session *sess,
 						   GamePresenceFinishCallback cb,
 						   const char *titleId)
@@ -104,9 +104,9 @@ struct GamePresenceTask : public sce::Np::Push::CalloutHandlerBase {
 			sceClibMemcpy_safe(customTitleId, titleId, sizeof(customTitleId));
 	}
 
-	__attribute__((noinline)) virtual ~GamePresenceTask() {}
+	virtual ~GamePresenceTask() {}
 
-	__attribute__((noinline)) void NotifyFinish(void)
+	void NotifyFinish(void)
 	{
 		if (session != NULL && requestId != 0 && onFinish != NULL)
 			onFinish(session, requestId);
@@ -143,7 +143,7 @@ static int DelayMilliseconds(int msec)
 }
 
 /* 0x813BA7E0 */
-static __attribute__((noinline)) int InitGamePresenceLock(void)
+static int InitGamePresenceLock(void)
 {
 	if (s_presenceLockInit != 0)
 		return 0;
@@ -154,7 +154,7 @@ static __attribute__((noinline)) int InitGamePresenceLock(void)
 	return ret;
 }
 
-static __attribute__((noinline)) int InitGamePresenceSingleton(void)
+static int InitGamePresenceSingleton(void)
 {
 	int ret = InitGamePresenceLock();
 	if (ret >= 0) {
@@ -325,7 +325,7 @@ static int PutGamePresenceTitleInfo(int appId, const char *overrideTitleId)
 }
 
 /* 0x813BA686: DELETE version 1 users/{onlineId}/presence/gameTitleInfo */
-static __attribute__((noinline)) int DeleteGamePresenceTitleInfo(void)
+static int DeleteGamePresenceTitleInfo(void)
 {
 	SceNpId npId;
 	sceClibMemset(&npId, 0, sizeof(npId));
@@ -370,23 +370,23 @@ static __attribute__((noinline)) int DeleteGamePresenceTitleInfo(void)
 	return status;
 }
 
-static __attribute__((noinline)) int PutWithDefaultTitle(int appId)
+static int PutWithDefaultTitle(int appId)
 {
 	return PutGamePresenceTitleInfo(appId, NULL);
 }
 
-static __attribute__((noinline)) int PutWithCustomTitle(int appId, const char *customTitleId)
+static int PutWithCustomTitle(int appId, const char *customTitleId)
 {
 	return PutGamePresenceTitleInfo(appId, customTitleId);
 }
 
-static __attribute__((noinline)) int ClearPresenceOffline(void)
+static int ClearPresenceOffline(void)
 {
 	MarkGamePresenceOffline();
 	return 0;
 }
 
-static __attribute__((noinline)) int RunUpdatePresence(GamePresenceTask *task)
+static int RunUpdatePresence(GamePresenceTask *task)
 {
 	char emptyTitle[16];
 	sceClibMemset(emptyTitle, 0, sizeof(emptyTitle));
@@ -395,18 +395,18 @@ static __attribute__((noinline)) int RunUpdatePresence(GamePresenceTask *task)
 	return PutWithCustomTitle(task->appId, task->customTitleId);
 }
 
-static __attribute__((noinline)) int RunDeletePresence(void)
+static int RunDeletePresence(void)
 {
 	return DeleteGamePresenceTitleInfo();
 }
 
-static __attribute__((noinline)) int RunSignedOutPresence(void)
+static int RunSignedOutPresence(void)
 {
 	return ClearPresenceOffline();
 }
 
 /* 0x813BA226: Execute queued GamePresenceTask */
-static __attribute__((noinline)) int ExecuteGamePresenceTask(GamePresenceTask *task)
+static int ExecuteGamePresenceTask(GamePresenceTask *task)
 {
 	int ret = 0;
 	switch (task->action) {
@@ -428,7 +428,7 @@ static __attribute__((noinline)) int ExecuteGamePresenceTask(GamePresenceTask *t
 class NpGamePresenceJobBase : public sce::Np::Push::CalloutHandlerBase, public paf::job::JobItem {
 public:
 	NpGamePresenceJobBase() : paf::job::JobItem("SceNpGamePresenceJob", NULL) {}
-	__attribute__((noinline)) virtual ~NpGamePresenceJobBase() {}
+	virtual ~NpGamePresenceJobBase() {}
 	virtual void Finish(int result) { (void)result; }
 };
 
@@ -438,7 +438,7 @@ public:
 		: m_task(task)
 	{
 	}
-	__attribute__((noinline)) virtual ~NpGamePresenceJobItem()
+	virtual ~NpGamePresenceJobItem()
 	{
 		if (m_task != NULL) {
 			if (!m_task->completed)
@@ -447,7 +447,7 @@ public:
 			m_task = NULL;
 		}
 	}
-	__attribute__((noinline)) virtual int Run(void)
+	virtual int Run(void)
 	{
 		int ret = 0;
 		if (m_task != NULL) {
@@ -465,7 +465,7 @@ private:
 };
 
 /* 0x813B9FD0 */
-static __attribute__((noinline)) int EnqueueGamePresenceTask(GamePresenceTask *task)
+static int EnqueueGamePresenceTask(GamePresenceTask *task)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
 	void *rawJob = SceNpCommonPs4_0C922423(sizeof(NpGamePresenceJobItem), alloc);
@@ -480,7 +480,7 @@ static __attribute__((noinline)) int EnqueueGamePresenceTask(GamePresenceTask *t
 	return queue->Enqueue(jobPtr);
 }
 
-static __attribute__((noinline)) int PostAppOnlineTask(int appId, int requestId,
+static int PostAppOnlineTask(int appId, int requestId,
 						       IPMI::Session *session,
 						       GamePresenceFinishCallback onFinish)
 {
@@ -493,7 +493,7 @@ static __attribute__((noinline)) int PostAppOnlineTask(int appId, int requestId,
 	return EnqueueGamePresenceTask(task);
 }
 
-static __attribute__((noinline)) int PostAppExitTask(void)
+static int PostAppExitTask(void)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
 	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
@@ -503,7 +503,7 @@ static __attribute__((noinline)) int PostAppExitTask(void)
 	return EnqueueGamePresenceTask(task);
 }
 
-static __attribute__((noinline)) int PostSignedOutTask(void)
+static int PostSignedOutTask(void)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
 	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
@@ -513,7 +513,7 @@ static __attribute__((noinline)) int PostSignedOutTask(void)
 	return EnqueueGamePresenceTask(task);
 }
 
-static __attribute__((noinline)) int PostCustomTitleTask(int appId, int requestId,
+static int PostCustomTitleTask(int appId, int requestId,
 							 IPMI::Session *session,
 							 GamePresenceFinishCallback onFinish,
 							 const char *customTitleId)
@@ -533,7 +533,7 @@ int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId)
 	return npIpc2ServerFinishRequest(session, 1, requestId);
 }
 
-static __attribute__((noinline)) int HandleIpcSetOnline(IPMI::Session *session, int requestId)
+static int HandleIpcSetOnline(IPMI::Session *session, int requestId)
 {
 	int ret = PostAppOnlineTask(session->getAppId(), requestId, session,
 				    OnGamePresenceIpcFinished);
@@ -542,7 +542,7 @@ static __attribute__((noinline)) int HandleIpcSetOnline(IPMI::Session *session, 
 	return ret;
 }
 
-static __attribute__((noinline)) int HandleIpcSetTitleId(IPMI::Session *session, int requestId,
+static int HandleIpcSetTitleId(IPMI::Session *session, int requestId,
 							 const char *customTitleId)
 {
 	int ret = PostCustomTitleTask(session->getAppId(), requestId, session,
@@ -552,7 +552,7 @@ static __attribute__((noinline)) int HandleIpcSetTitleId(IPMI::Session *session,
 	return ret;
 }
 
-static __attribute__((noinline)) int HandleIpcSetTitleAsync(IPMI::Session *session,
+static int HandleIpcSetTitleAsync(IPMI::Session *session,
 							    const char *customTitleId)
 {
 	return PostCustomTitleTask(session->getAppId(), 0, NULL, NULL, customTitleId);
@@ -611,7 +611,7 @@ int npGamePresenceIpcDestroyRequest(IPMI::Session *session, int requestId)
 	return 0;
 }
 
-static __attribute__((noinline)) int DispatchGamePresenceIpcSyncMethod(
+static int DispatchGamePresenceIpcSyncMethod(
 	IPMI::Session *session, SceUInt32 methodId, const IPMI::DataInfo *inList,
 	SceUInt32 inCount, IPMI::BufferInfo *outList, SceUInt32 outCount)
 {

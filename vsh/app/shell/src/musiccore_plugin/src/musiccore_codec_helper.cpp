@@ -26,7 +26,7 @@ static const uint32_t kFourccWav = 0x20574156u; /* "VAW " */
 static const uint32_t kFourccAt9 = 0x20415439u; /* "9TA " */
 
 /* 0x811F428E */
-__attribute__((noinline)) int musicCoreLocalFileExists(const char *path)
+int musicCoreLocalFileExists(const char *path)
 {
 	if (path == NULL)
 		return 0;
@@ -36,7 +36,7 @@ __attribute__((noinline)) int musicCoreLocalFileExists(const char *path)
 }
 
 /* 0x811F78EC */
-__attribute__((noinline)) int musicCoreParserFactoryDestroy(void *factory, MusicCoreParserBase **ioParser)
+int musicCoreParserFactoryDestroy(void *factory, MusicCoreParserBase **ioParser)
 {
 	(void)factory;
 	if (*ioParser == NULL)
@@ -457,7 +457,7 @@ int MusicCoreCodecHelper::Seek(uint32_t posMs, int speed)
  * ========================================================================= */
 
 /* 0x811FDB5C */
-__attribute__((noinline)) MusicCoreParserBase::MusicCoreParserBase(const char *path, uint32_t fourcc)
+MusicCoreParserBase::MusicCoreParserBase(const char *path, uint32_t fourcc)
 	: m_fourcc(fourcc),
 	  m_bound(0)
 {
@@ -525,7 +525,7 @@ MusicCoreCodecBase::~MusicCoreCodecBase()
 }
 
 /* 0x811E9F88 */
-__attribute__((noinline)) int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
+int MusicCoreCodecBase::SetCallbacks(void *cbOpen, void *cbClose, void *cbError,
 				     void *cbEnd, void *userArg)
 {
 	m_cbOpen = cbOpen;
@@ -537,7 +537,7 @@ __attribute__((noinline)) int MusicCoreCodecBase::SetCallbacks(void *cbOpen, voi
 }
 
 /* 0x811E9F9C */
-__attribute__((noinline)) int MusicCoreCodecBase::SetAudioCallbacks(void *startCb, void *stopCb,
+int MusicCoreCodecBase::SetAudioCallbacks(void *startCb, void *stopCb,
 					  void *pushCb, void *userArg)
 {
 	m_audioStartCb = startCb;

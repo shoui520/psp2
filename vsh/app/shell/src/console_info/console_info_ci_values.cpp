@@ -242,7 +242,7 @@ ConsoleInfoCiKey::ConsoleInfoCiKey(SceUInt16 id, char type, SceUInt16 size, bool
 }
 
 /* (0x814098DC: an empty function the build shares) */
-__attribute__((noinline)) ConsoleInfoCiKey::~ConsoleInfoCiKey()
+ConsoleInfoCiKey::~ConsoleInfoCiKey()
 {
 }
 
@@ -289,7 +289,7 @@ ConsoleInfoCiRegValueFile::~ConsoleInfoCiRegValueFile()
 }
 
 /* (0x810F48EE) the key's value now, or the error reading it */
-__attribute__((noinline)) int ConsoleInfoCiRegValueFile::StoreKey(const ConsoleInfoCiRegField *field)
+int ConsoleInfoCiRegValueFile::StoreKey(const ConsoleInfoCiRegField *field)
 {
 	if (field->m_key.m_id == 0)
 		return 0;
@@ -325,7 +325,7 @@ int ConsoleInfoCiRegValueFile::Store()
 }
 
 /* (0x810F4976) */
-__attribute__((noinline)) int ConsoleInfoCiRegValueFile::ReadKey(const ConsoleInfoCiRegField *field,
+int ConsoleInfoCiRegValueFile::ReadKey(const ConsoleInfoCiRegField *field,
 								  int *value)
 {
 	int ret = CONSOLE_INFO_ERROR_INVALID_ARGUMENT;

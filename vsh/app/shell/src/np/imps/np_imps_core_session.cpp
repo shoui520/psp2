@@ -698,13 +698,13 @@ static void npImpsRtEventCleanup(NpImpsRtEventPayload *ev)
 	ev->eventKind = -1;
 }
 
-static __attribute__((noinline)) void npImpsPollEventCleanup(NpImpsPollEventPayload *ev)
+static void npImpsPollEventCleanup(NpImpsPollEventPayload *ev)
 {
 	ev->eventKind = -1;
 }
 
 /* 0x81319818 */
-static __attribute__((noinline)) void npImpsSessionMsgCleanupCore(NpImpsSessionMsg *msg)
+static void npImpsSessionMsgCleanupCore(NpImpsSessionMsg *msg)
 {
 	switch (msg->kind) {
 	case NP_IMPS_MSG_START:
@@ -734,29 +734,29 @@ static __attribute__((noinline)) void npImpsSessionMsgCleanupCore(NpImpsSessionM
 }
 
 /* 0x8131987A */
-static __attribute__((noinline)) void npImpsSessionMsgCleanup(NpImpsSessionMsg *msg)
+static void npImpsSessionMsgCleanup(NpImpsSessionMsg *msg)
 {
 	npImpsSessionMsgCleanupCore(msg);
 }
 
-static __attribute__((noinline)) int npImpsRtCreateTx(NpImpsRtBridge *rt, int requestId,
+static int npImpsRtCreateTx(NpImpsRtBridge *rt, int requestId,
 						      NpImpsSessionSendDoneCallback callback,
 						      void *userArg, NpImpsRtTxNode **outNode)
 {
 	return npImpsRtTxCreate(&rt->txQueue, requestId, callback, userArg, outNode);
 }
 
-static __attribute__((noinline)) int npImpsRtRemoveTx(NpImpsRtBridge *rt, NpImpsRtTxNode *node)
+static int npImpsRtRemoveTx(NpImpsRtBridge *rt, NpImpsRtTxNode *node)
 {
 	return npImpsRtTxRemoveById(&rt->txQueue, node->header.requestId);
 }
 
-static __attribute__((noinline)) int npImpsRtFailAllTx(NpImpsRtBridge *rt, int resultCode)
+static int npImpsRtFailAllTx(NpImpsRtBridge *rt, int resultCode)
 {
 	return npImpsRtTxFailAllActive(&rt->txQueue, resultCode);
 }
 
-static __attribute__((noinline)) int npImpsRtFailPendingTx(NpImpsRtBridge *rt, int requestId,
+static int npImpsRtFailPendingTx(NpImpsRtBridge *rt, int requestId,
 							   int resultCode)
 {
 	return npImpsRtTxFailPendingById(&rt->txQueue, requestId, resultCode);
@@ -1350,7 +1350,7 @@ static int npImpsPollDisconnect(NpImpsPollBridge *poll)
 }
 
 /* 0x8131919A */
-static __attribute__((noinline)) int npImpsPollProcessStateEvent(NpImpsPollBridge *poll, const NpImpsPollEventPayload *ev)
+static int npImpsPollProcessStateEvent(NpImpsPollBridge *poll, const NpImpsPollEventPayload *ev)
 {
 	if (ev->eventKind != NP_IMPS_POLL_EVT_STATE)
 		return NP_IMPS_CORE_ERR_PROTOCOL;
@@ -1536,12 +1536,12 @@ static int npImpsSessionFetchConfig(NpImpsSession *session)
 	return ret;
 }
 
-static __attribute__((noinline)) void npImpsSessionResetPollState(NpImpsSession *session)
+static void npImpsSessionResetPollState(NpImpsSession *session)
 {
 	npImpsPollResetState(&session->poll);
 }
 
-static __attribute__((noinline)) void npImpsSessionClearSid(NpImpsSession *session)
+static void npImpsSessionClearSid(NpImpsSession *session)
 {
 	sceClibMemset(session->rt.sessionSid, 0, sizeof(session->rt.sessionSid));
 }
@@ -1892,7 +1892,7 @@ static int npImpsSessionMgrTerm(void)
 
 /* Polling callbacks -> post NP_IMPS_MSG_POLL_EVENT (0x81319884, 0x81319908) */
 /* 0x81319884 */
-static __attribute__((noinline)) void npImpsPostPollingState(const NpPollingSessionIdentity *identity, int eventState,
+static void npImpsPostPollingState(const NpPollingSessionIdentity *identity, int eventState,
 				   int resultCode)
 {
 	NpImpsSession *session = NULL;
@@ -3033,7 +3033,7 @@ static int npImpsSessionTransitionState(NpImpsSession *session, int newState)
 }
 
 /* 0x81319AD8 */
-static __attribute__((noinline)) int npImpsSessionMainLoop(NpImpsSession *session)
+static int npImpsSessionMainLoop(NpImpsSession *session)
 {
 	int err = 0;
 	while (session->state != NP_IMPS_SESS_STOPPED) {

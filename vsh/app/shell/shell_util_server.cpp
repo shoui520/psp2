@@ -393,13 +393,13 @@ class ShellUtilServerMgr;
 static ShellUtilServerMgr *s_utilServerMgr = NULL;
 
 /* 0x8124BB8A */
-static __attribute__((noinline)) ShellUtilServerMgr *getShellUtilServerMgr(void)
+static ShellUtilServerMgr *getShellUtilServerMgr(void)
 {
 	return s_utilServerMgr;
 }
 
 /* 0x8124B3D0 */
-static __attribute__((noinline)) int shellUtilGetParentalRemainingSec(void)
+static int shellUtilGetParentalRemainingSec(void)
 {
 	return parentalGetRemainingSec();
 }
@@ -1655,7 +1655,7 @@ static int submitUsageCounterRequest(IPMI::Session *session, int requestId,
 }
 
 /* 0x8124D440 */
-static __attribute__((noinline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+static int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 	const IPMI::DataInfo *inList, SceUInt32 inCount,
 	IPMI::BufferInfo *outList, SceUInt32 outCount)
 {

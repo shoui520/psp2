@@ -523,7 +523,7 @@ ui::ListItem *ThemeChipItemFactory::Create(CreateParam &param)
 }
 
 /* 0x8126E5F4 */
-static __attribute__((noinline)) void registerThemePluginInterface(Plugin *plugin)
+static void registerThemePluginInterface(Plugin *plugin)
 {
 	s_themePlugin = plugin;
 	s_themeInterfacePtr = &s_themeInterface;
@@ -531,14 +531,14 @@ static __attribute__((noinline)) void registerThemePluginInterface(Plugin *plugi
 }
 
 /* 0x8126E760 */
-static __attribute__((noinline)) ThemePickerManager *createThemePickerManager(Plugin *plugin,
+static ThemePickerManager *createThemePickerManager(Plugin *plugin,
 									      int initialIndex)
 {
 	return new ThemePickerManager(plugin, initialIndex);
 }
 
 /* 0x8126F1DA */
-static __attribute__((noinline)) void openThemePickerManager(void)
+static void openThemePickerManager(void)
 {
 	s_pickerManager->Open();
 }

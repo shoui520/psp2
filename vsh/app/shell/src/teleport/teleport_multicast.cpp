@@ -184,7 +184,7 @@ void TeleportMulticastThread::EntryFunction()
 }
 
 /* 0x813A625A */
-__attribute__((noinline)) SceInt32 TeleportMulticastServer::Stop(void)
+SceInt32 TeleportMulticastServer::Stop(void)
 {
 	TeleportMulticastThread *thread = m_thread;
 	thread->m_stopState = 2;
@@ -198,7 +198,7 @@ __attribute__((noinline)) SceInt32 TeleportMulticastServer::Stop(void)
 }
 
 /* 0x813A627C */
-__attribute__((noinline)) SceInt32 TeleportMulticastServer::Reconfigure(const SceUInt8 localIpv4[4],
+SceInt32 TeleportMulticastServer::Reconfigure(const SceUInt8 localIpv4[4],
 					      const SceUInt8 groupIpv4[4], SceUInt16 port)
 {
 	TeleportMulticastThread *thread = m_thread;
@@ -385,7 +385,7 @@ SceInt32 TeleportNetMonitor::GetMacAddress(char *outMac)
 }
 
 /* 0x813A6C40 */
-__attribute__((noinline)) SceInt32 TeleportNetMonitor::StartServersIfEnabled(void)
+SceInt32 TeleportNetMonitor::StartServersIfEnabled(void)
 {
 	if (m_mediaTransferDisabled == 0) {
 		TeleportMulticastServer::GetInstance()->Reconfigure(

@@ -64,20 +64,20 @@ static inline math::v4 iconEffectNormalize3(math::v4 v)
 }
 
 /* the same, out of line where the wobble calls it (Sony's copy 0x81412B44) */
-inline __attribute__((noinline)) math::v4 iconEffectUnit3(math::v4 v)
+inline math::v4 iconEffectUnit3(math::v4 v)
 {
 	return iconEffectNormalize3(v);
 }
 
 /* the cross product of the xyz, a's w kept (Sony's copy out of line 0x81412BD8) */
-inline __attribute__((noinline)) math::v4 iconEffectCross3(math::v4 a, math::v4 b)
+inline math::v4 iconEffectCross3(math::v4 a, math::v4 b)
 {
 	return math::v4(Vector4(cross(a.getImpl().getXYZ(), b.getImpl().getXYZ()).get128()));
 }
 
 /* the identity, out of line where the wobble asks for it (Sony's copy
    0x81412AF0) */
-inline __attribute__((noinline)) math::matrix iconEffectIdentity(void)
+inline math::matrix iconEffectIdentity(void)
 {
 	return math::matrix::Identity();
 }
@@ -408,7 +408,7 @@ void ApplauncherIconEffect::DropIn(ApplauncherIconView *view)
 }
 
 /* (0x810CDCBC) */
-__attribute__((noinline)) void ApplauncherIconTilt::Begin(ApplauncherIconView *view)
+void ApplauncherIconTilt::Begin(ApplauncherIconView *view)
 {
 	float depth = g_applauncherEditDepth;
 

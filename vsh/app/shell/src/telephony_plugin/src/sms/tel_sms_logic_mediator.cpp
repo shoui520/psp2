@@ -45,7 +45,7 @@ private:
 };
 
 /* 0x81252CA0..0x81252F73: SMS action executor invoked by state machine. */
-__attribute__((noinline)) TelSmsLogicAction::TelSmsLogicAction(TelSmsLogicMediator *mediator,
+TelSmsLogicAction::TelSmsLogicAction(TelSmsLogicMediator *mediator,
 							       TelSmsSender *sender,
 							       TelSmsReceiver *receiver)
 	: m_mediator(mediator),
@@ -258,7 +258,7 @@ int TelSmsLogicMediator::DeleteAllSms()
 }
 
 /* 0x813E61DE */
-static __attribute__((noinline)) void telCheckSmsBodyEncoding()
+static void telCheckSmsBodyEncoding()
 {
 	paf::string empty("");
 	paf::string copy(empty);
@@ -430,7 +430,7 @@ void TelSmsLogicMediator::HandleDeleteList(const TelEventInfo &event)
 }
 
 /* 0x8125272E */
-__attribute__((noinline)) void TelSmsLogicMediator::HandleResendResult(const TelEventInfo &event)
+void TelSmsLogicMediator::HandleResendResult(const TelEventInfo &event)
 {
 	TelSmsMessageId emptyId;
 	if (event.GetEventArg() != 0)
@@ -459,7 +459,7 @@ void TelSmsLogicMediator::HandleUpdateStatus(const TelEventInfo &event)
 }
 
 /* 0x81252874 */
-__attribute__((noinline)) void TelSmsLogicMediator::HandleSendResult(const TelEventInfo &event)
+void TelSmsLogicMediator::HandleSendResult(const TelEventInfo &event)
 {
 	TelSmsMessageId emptyId;
 	if (event.GetEventArg() != 0)

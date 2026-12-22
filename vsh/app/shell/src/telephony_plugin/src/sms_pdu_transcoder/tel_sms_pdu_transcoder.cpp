@@ -43,7 +43,7 @@ static int fromBcd(SceUInt8 bcd)
 }
 
 /* Fill current UTC timestamp into WmsTimestamp in semi-octet BCD (0x813EDD60). */
-static __attribute__((noinline)) void fillUtcBcdTimestamp(WmsTimestamp *outTimestamp)
+static void fillUtcBcdTimestamp(WmsTimestamp *outTimestamp)
 {
 	paf::datetime::DateTime now;
 	now.UTC();
@@ -231,11 +231,11 @@ TelephonyResult telConvertSubmitPduToLoopbackDeliver(const TelPhoneNumber &sende
 }
 
 /* TelSmsPduGenerator (0x813F2AA0..0x813F3057) */
-__attribute__((noinline)) TelSmsPduGenerator::TelSmsPduGenerator()
+TelSmsPduGenerator::TelSmsPduGenerator()
 {
 }
 
-__attribute__((noinline)) TelephonyResult TelSmsPduGenerator::Initialize(int mode)
+TelephonyResult TelSmsPduGenerator::Initialize(int mode)
 {
 	TelephonyResult res;
 
@@ -428,11 +428,11 @@ TelephonyResult TelSmsPduGenerator::Generate(const TelSmsMessage &message,
 }
 
 /* TelSmsPduParser (0x813F3058..0x813F3AC3) */
-__attribute__((noinline)) TelSmsPduParser::TelSmsPduParser()
+TelSmsPduParser::TelSmsPduParser()
 {
 }
 
-__attribute__((noinline)) TelephonyResult TelSmsPduParser::Initialize(int mode)
+TelephonyResult TelSmsPduParser::Initialize(int mode)
 {
 	TelephonyResult res;
 
@@ -671,7 +671,7 @@ TelephonyResult TelSmsPduParser::ParseGsmAddress(const WmsClientTsData &tsData,
 	return res;
 }
 
-__attribute__((noinline)) TelephonyResult TelSmsPduParser::ValidateGsmDeliver(const WmsClientTsData &tsData) const
+TelephonyResult TelSmsPduParser::ValidateGsmDeliver(const WmsClientTsData &tsData) const
 {
 	TelephonyResult res;
 

@@ -53,7 +53,6 @@ static void indicatorBatteryOnChargeTimer(SceInt32 type, ui::Handler *self, ui::
 static void indicatorBatteryOnShellEvent(int event, const void *data, SceSize size, void *arg);
 
 /* the low-battery notice posted once on entering the empty level, reset on leaving (0x81184484) */
-__attribute__((noinline))
 int IndicatorBattery::ShowLowNotice(int low)
 {
 	ImposePluginInterface *iface = (ImposePluginInterface *)
@@ -77,7 +76,6 @@ int IndicatorBattery::ShowLowNotice(int low)
 }
 
 /* the battery's level and charging state read from ScePower and drawn (0x811845B8) */
-__attribute__((noinline))
 void IndicatorBattery::Update(bool animate)
 {
 	int maxLevel = scePowerGetBatteryRemainMaxLevel();
@@ -161,7 +159,6 @@ void IndicatorBattery::Update(bool animate)
 }
 
 /* one frame of the charging overlay, picking one of the two textures at random (0x81184BA8) */
-__attribute__((noinline))
 void IndicatorBattery::AnimateCharge()
 {
 	static IDParam s_chargeIds[2] = {

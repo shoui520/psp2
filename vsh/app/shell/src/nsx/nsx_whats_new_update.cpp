@@ -112,7 +112,7 @@ int nsxUpdateFileTimestamps(const char *path, const paf::rtc::Tick *ctime, const
 	return 0;
 }
 
-__attribute__((noinline)) int nsxCommitFileWithTimestamps(paf::thread::Mutex *mutex, const char *srcPath, const char *dstPath,
+int nsxCommitFileWithTimestamps(paf::thread::Mutex *mutex, const char *srcPath, const char *dstPath,
 				const paf::rtc::Tick *ctime, const paf::rtc::Tick *mtime)
 {
 	if (dstPath == NULL || srcPath == NULL) {
@@ -142,7 +142,7 @@ __attribute__((noinline)) int nsxCommitFileWithTimestamps(paf::thread::Mutex *mu
 	return 0;
 }
 
-static __attribute__((noinline)) int nsxDownloadHttpToFile(const paf::string &dstPath, const paf::string &url)
+static int nsxDownloadHttpToFile(const paf::string &dstPath, const paf::string &url)
 {
 	paf::common::SharedPtr<paf::MallocBuffer> buf = paf::MallocBuffer::Allocate(0x2000U);
 	if (buf.get() == NULL) {
@@ -180,7 +180,7 @@ struct NsxImagePair {
 	}
 };
 
-static __attribute__((noinline)) bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
+static bool nsxWriteXmlHeader(const paf::common::SharedPtr<paf::File> &outFile,
 			      const NsxXmlNode *rootNode)
 {
 	if (rootNode->name != kNsxTagRoot) {
@@ -191,7 +191,7 @@ static __attribute__((noinline)) bool nsxWriteXmlHeader(const paf::common::Share
 	return true;
 }
 
-static __attribute__((noinline)) bool nsxWriteXmlFooter(const paf::common::SharedPtr<paf::File> &outFile)
+static bool nsxWriteXmlFooter(const paf::common::SharedPtr<paf::File> &outFile)
 {
 	paf::string ftr("</spc></nsx>");
 	outFile->Write(ftr.c_str(), ftr.size());
@@ -243,7 +243,7 @@ static bool nsxWriteXmlMaterials(const paf::common::SharedPtr<paf::File> &outFil
 	return false;
 }
 
-static __attribute__((noinline)) bool nsxWriteXmlSpaces(const paf::common::SharedPtr<paf::File> &outFile,
+static bool nsxWriteXmlSpaces(const paf::common::SharedPtr<paf::File> &outFile,
 			      NsxXmlNode *rootNode,
 			      paf::list<NsxImagePair> *outImages,
 			      bool isFinal)
@@ -312,7 +312,7 @@ static int nsxRewriteXmlStream(const unsigned char *cancelFlag, paf::HttpFile *h
 	return 0;
 }
 
-static __attribute__((noinline)) int nsxRewriteHttpToTemp(const unsigned char *cancelFlag,
+static int nsxRewriteHttpToTemp(const unsigned char *cancelFlag,
 							  paf::HttpFile *httpFile,
 							  paf::list<NsxImagePair> *outImages)
 {
@@ -336,7 +336,7 @@ static __attribute__((noinline)) int nsxRewriteHttpToTemp(const unsigned char *c
 	return err;
 }
 
-static __attribute__((noinline)) int nsxSyncImagesAndCommit(paf::thread::Mutex *mutex,
+static int nsxSyncImagesAndCommit(paf::thread::Mutex *mutex,
 							    const paf::string &xmlPath,
 							    const paf::rtc::Tick *lastMod,
 							    const paf::rtc::Tick *nowTick,

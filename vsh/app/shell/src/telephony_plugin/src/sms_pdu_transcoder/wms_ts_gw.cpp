@@ -352,7 +352,7 @@ void wmsTsDecodeRelativeValidity(SceUInt8 rel, WmsTimestamp *outTs)
 }
 
 namespace {
-static __attribute__((noinline)) int encodeValidity(const WmsValidity *validity, SceUInt8 *outBytes)
+static int encodeValidity(const WmsValidity *validity, SceUInt8 *outBytes)
 {
 	switch (validity->format) {
 	case WMS_VALIDITY_RELATIVE:
@@ -365,7 +365,7 @@ static __attribute__((noinline)) int encodeValidity(const WmsValidity *validity,
 	}
 }
 
-static __attribute__((noinline)) int decodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
+static int decodeValidity(const SceUInt8 *bytes, WmsValidity *outValidity)
 {
 	if (bytes == NULL || outValidity == NULL) {
 		return 0;
@@ -385,7 +385,7 @@ static __attribute__((noinline)) int decodeValidity(const SceUInt8 *bytes, WmsVa
 }
 
 /* Encode single UDH text formatting IE (0x813EE47E) */
-static __attribute__((noinline)) int encodeUdhTextFormat(SceUInt8 *outBytes)
+static int encodeUdhTextFormat(SceUInt8 *outBytes)
 {
 	const WmsUdhTextFormatting &tf = s_currentUdh->u.textFormat;
 	outBytes[0] = WMS_UDH_TEXT_FORMATTING;
@@ -417,7 +417,7 @@ static __attribute__((noinline)) int encodeUdhTextFormat(SceUInt8 *outBytes)
 }
 
 /* Encode single UDH variable picture IE (0x813EE4EA) */
-static __attribute__((noinline)) int encodeUdhVarPic(SceUInt8 *outBytes)
+static int encodeUdhVarPic(SceUInt8 *outBytes)
 {
 	const WmsUdhVarPicture &vp = s_currentUdh->u.varPic;
 	int byteCount = (vp.height * vp.width) >> 3;
@@ -433,7 +433,7 @@ static __attribute__((noinline)) int encodeUdhVarPic(SceUInt8 *outBytes)
 }
 
 /* Encode single UDH extended object IE (0x813EE57E) */
-static __attribute__((noinline)) int encodeUdhExtObject(SceUInt8 *outBytes)
+static int encodeUdhExtObject(SceUInt8 *outBytes)
 {
 	const WmsUdhExtObject &eo = s_currentUdh->u.extObject;
 	SceUInt8 totalLen = eo.dataLength;
@@ -500,7 +500,7 @@ int wmsTsCalcUdhHeaderSize(const WmsUdhHeader *hdr)
 }
 
 namespace {
-static __attribute__((noinline)) int calcGwUserDataSize(const WmsDcs *dcs, const WmsGwUserData *ud)
+static int calcGwUserDataSize(const WmsDcs *dcs, const WmsGwUserData *ud)
 {
 	if (dcs == NULL || ud == NULL) {
 		return 0;
@@ -1018,7 +1018,7 @@ static int decodeGwUserData(const WmsDcs *dcs, SceUInt8 udl, const SceUInt8 *byt
 }
 
 /* Individual GW TPDU encoders */
-static __attribute__((noinline)) int encodeGwDeliver(const WmsGwDeliver *del, WmsRawTsData *outRaw)
+static int encodeGwDeliver(const WmsGwDeliver *del, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1056,7 +1056,7 @@ static __attribute__((noinline)) int encodeGwDeliver(const WmsGwDeliver *del, Wm
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwDeliverReportAck(const WmsGwDeliverReportAck *ack, WmsRawTsData *outRaw)
+static int encodeGwDeliverReportAck(const WmsGwDeliverReportAck *ack, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1081,7 +1081,7 @@ static __attribute__((noinline)) int encodeGwDeliverReportAck(const WmsGwDeliver
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwDeliverReportError(const WmsGwDeliverReportError *rep, WmsRawTsData *outRaw)
+static int encodeGwDeliverReportError(const WmsGwDeliverReportError *rep, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1107,7 +1107,7 @@ static __attribute__((noinline)) int encodeGwDeliverReportError(const WmsGwDeliv
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwSubmit(const WmsGwSubmit *sub, WmsRawTsData *outRaw)
+static int encodeGwSubmit(const WmsGwSubmit *sub, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1145,7 +1145,7 @@ static __attribute__((noinline)) int encodeGwSubmit(const WmsGwSubmit *sub, WmsR
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwSubmitReportAck(const WmsGwSubmitReportAck *ack, WmsRawTsData *outRaw)
+static int encodeGwSubmitReportAck(const WmsGwSubmitReportAck *ack, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1174,7 +1174,7 @@ static __attribute__((noinline)) int encodeGwSubmitReportAck(const WmsGwSubmitRe
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwSubmitReportError(const WmsGwSubmitReportError *rep, WmsRawTsData *outRaw)
+static int encodeGwSubmitReportError(const WmsGwSubmitReportError *rep, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1204,7 +1204,7 @@ static __attribute__((noinline)) int encodeGwSubmitReportError(const WmsGwSubmit
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwStatusReport(const WmsGwStatusReport *sr, WmsRawTsData *outRaw)
+static int encodeGwStatusReport(const WmsGwStatusReport *sr, WmsRawTsData *outRaw)
 {
 	int err = WMS_OK;
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
@@ -1252,7 +1252,7 @@ static __attribute__((noinline)) int encodeGwStatusReport(const WmsGwStatusRepor
 	return err;
 }
 
-static __attribute__((noinline)) int encodeGwCommand(const WmsGwCommand *cmd, WmsRawTsData *outRaw)
+static int encodeGwCommand(const WmsGwCommand *cmd, WmsRawTsData *outRaw)
 {
 	sce_paf_memset(outRaw->bytes, 0, WMS_MAX_PDU_BYTES);
 	SceUInt8 firstOctet = (SceUInt8)((cmd->statusReportRequest ? 0x20 : 0) | 0x02);
@@ -1282,7 +1282,7 @@ static __attribute__((noinline)) int encodeGwCommand(const WmsGwCommand *cmd, Wm
 }
 
 /* Individual GW TPDU decoders */
-static __attribute__((noinline)) int decodeGwDeliver(const WmsRawTsData *raw, WmsGwDeliver *outDel)
+static int decodeGwDeliver(const WmsRawTsData *raw, WmsGwDeliver *outDel)
 {
 	if (raw == NULL || outDel == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1323,7 +1323,7 @@ static __attribute__((noinline)) int decodeGwDeliver(const WmsRawTsData *raw, Wm
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwDeliverReportAck(const WmsRawTsData *raw, WmsGwDeliverReportAck *outAck)
+static int decodeGwDeliverReportAck(const WmsRawTsData *raw, WmsGwDeliverReportAck *outAck)
 {
 	if (raw == NULL || outAck == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1351,7 +1351,7 @@ static __attribute__((noinline)) int decodeGwDeliverReportAck(const WmsRawTsData
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwDeliverReportError(const WmsRawTsData *raw, WmsGwDeliverReportError *outRep)
+static int decodeGwDeliverReportError(const WmsRawTsData *raw, WmsGwDeliverReportError *outRep)
 {
 	if (raw == NULL || outRep == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1380,7 +1380,7 @@ static __attribute__((noinline)) int decodeGwDeliverReportError(const WmsRawTsDa
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwSubmit(const WmsRawTsData *raw, WmsGwSubmit *outSub)
+static int decodeGwSubmit(const WmsRawTsData *raw, WmsGwSubmit *outSub)
 {
 	if (raw == NULL || outSub == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1415,7 +1415,7 @@ static __attribute__((noinline)) int decodeGwSubmit(const WmsRawTsData *raw, Wms
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwSubmitReportAck(const WmsRawTsData *raw, WmsGwSubmitReportAck *outAck)
+static int decodeGwSubmitReportAck(const WmsRawTsData *raw, WmsGwSubmitReportAck *outAck)
 {
 	if (raw == NULL || outAck == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1447,7 +1447,7 @@ static __attribute__((noinline)) int decodeGwSubmitReportAck(const WmsRawTsData 
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwSubmitReportError(const WmsRawTsData *raw, WmsGwSubmitReportError *outRep)
+static int decodeGwSubmitReportError(const WmsRawTsData *raw, WmsGwSubmitReportError *outRep)
 {
 	if (raw == NULL || outRep == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1480,7 +1480,7 @@ static __attribute__((noinline)) int decodeGwSubmitReportError(const WmsRawTsDat
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwStatusReport(const WmsRawTsData *raw, WmsGwStatusReport *outSr)
+static int decodeGwStatusReport(const WmsRawTsData *raw, WmsGwStatusReport *outSr)
 {
 	if (raw == NULL || outSr == NULL) {
 		return WMS_ERR_NULL_PTR;
@@ -1533,7 +1533,7 @@ static __attribute__((noinline)) int decodeGwStatusReport(const WmsRawTsData *ra
 	return err;
 }
 
-static __attribute__((noinline)) int decodeGwCommand(const WmsRawTsData *raw, WmsGwCommand *outCmd)
+static int decodeGwCommand(const WmsRawTsData *raw, WmsGwCommand *outCmd)
 {
 	if (raw == NULL || outCmd == NULL) {
 		return WMS_ERR_NULL_PTR;

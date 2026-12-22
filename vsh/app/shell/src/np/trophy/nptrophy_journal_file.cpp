@@ -62,23 +62,23 @@ struct TrophyUserIndexSummaryDisk {
 	uint8_t pad[40];			/* +0x38 */
 };
 
-__attribute__((noinline)) void TrophyJournalState::Clear()
+void TrophyJournalState::Clear()
 {
 	sceClibMemset(this, 0, sizeof(*this));
 }
 
 /* 0x812DB998 */
-__attribute__((noinline)) void TrophyJournalState::Reset()
+void TrophyJournalState::Reset()
 {
 	Clear();
 }
 
-__attribute__((noinline)) bool TrophyJournalState::Matches(const TrophyJournalState &other) const
+bool TrophyJournalState::Matches(const TrophyJournalState &other) const
 {
 	return Equals(other);
 }
 
-__attribute__((noinline)) int npTrophyGenerateInitialSequence(uint64_t *outSequence)
+int npTrophyGenerateInitialSequence(uint64_t *outSequence)
 {
 	SceRtcTick tick;
 	tick.tick = 0;
@@ -89,12 +89,12 @@ __attribute__((noinline)) int npTrophyGenerateInitialSequence(uint64_t *outSeque
 	return 0;
 }
 
-__attribute__((noinline)) static int parseCommIdField(const char *str, TrophyCommId *outCommId)
+static int parseCommIdField(const char *str, TrophyCommId *outCommId)
 {
 	return outCommId->ParseFromString(str);
 }
 
-__attribute__((noinline)) static int formatCommIdField(char *outBuf, const TrophyCommId *commId)
+static int formatCommIdField(char *outBuf, const TrophyCommId *commId)
 {
 	return commId->FormatToString(outBuf, 0x10u);
 }
@@ -386,7 +386,7 @@ int TrophyJournaledRecordFile::BindAccountIfUnbound(TrophyHandle *handle,
 }
 
 /* 0x812D9104 */
-__attribute__((noinline)) int TrophyJournaledRecordFile::CloseInternal()
+int TrophyJournaledRecordFile::CloseInternal()
 {
 	if (!m_recordFile.IsOpen())
 		return -2141907317; /* 0x8055168B */
@@ -843,7 +843,7 @@ void TrophyTitleDataSnapshot::Clear()
 	sceClibMemset(&progressRevision, 0, sizeof(progressRevision));
 }
 
-__attribute__((noinline)) TrophyConfMeta::TrophyConfMeta()
+TrophyConfMeta::TrophyConfMeta()
 {
 	sourceType = 0;
 	confVersion = 0;
@@ -858,7 +858,7 @@ void TrophyConfMeta::Clear()
 }
 
 /* 0x812DB9B2 */
-__attribute__((noinline)) void TrophyTransCounts::Clear()
+void TrophyTransCounts::Clear()
 {
 	sceClibMemset(this, 0, sizeof(*this));
 }
@@ -882,12 +882,12 @@ void TrophyTitleRecord::SetBrokenForCommId(const TrophyCommId *id)
 	transJournal.MarkDirty();
 }
 
-__attribute__((noinline)) static bool hasTitleInstalledBit(const TrophyTitleRecord *rec)
+static bool hasTitleInstalledBit(const TrophyTitleRecord *rec)
 {
 	return (rec->titleSnapshot.summary.titleFlags & 0x100u) != 0;
 }
 
-__attribute__((noinline)) void npTrophyUnpackBitset32(const uint8_t *packed, uint32_t *outMask)
+void npTrophyUnpackBitset32(const uint8_t *packed, uint32_t *outMask)
 {
 	*outMask = 0;
 	for (int i = 0; i < 32; i++) {
@@ -897,7 +897,7 @@ __attribute__((noinline)) void npTrophyUnpackBitset32(const uint8_t *packed, uin
 	}
 }
 
-__attribute__((noinline)) void npTrophyUnpackBitset128(const uint8_t *packed,
+void npTrophyUnpackBitset128(const uint8_t *packed,
 						       NpTrophyFlagArray *outBits)
 {
 	outBits->flagBits[0] = 0;
@@ -921,7 +921,7 @@ static inline void unpackBitset128(const uint8_t *packed, NpTrophyFlagArray *out
 	npTrophyUnpackBitset128(packed, outBits);
 }
 
-__attribute__((noinline)) int TrophyJournaledRecordFile::AppendRecord(TrophyHandle *handle,
+int TrophyJournaledRecordFile::AppendRecord(TrophyHandle *handle,
 								      uint32_t sectionIndex,
 								      const void *recordBuf,
 								      SceSize recordSize,
@@ -936,7 +936,7 @@ __attribute__((noinline)) int TrophyJournaledRecordFile::AppendRecord(TrophyHand
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyJournaledRecordFile::MoveRecord(TrophyHandle *handle,
+int TrophyJournaledRecordFile::MoveRecord(TrophyHandle *handle,
 								    uint32_t sectionIndex,
 								    uint32_t fromIndex,
 								    uint32_t toIndex)
@@ -950,7 +950,7 @@ __attribute__((noinline)) int TrophyJournaledRecordFile::MoveRecord(TrophyHandle
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyJournaledRecordFile::ReadCommitTicks(TrophyHandle *handle,
+int TrophyJournaledRecordFile::ReadCommitTicks(TrophyHandle *handle,
 									 TrophyDualTick *outTicks)
 {
 	TrophyJournalDiskRecord disk;
@@ -1937,7 +1937,7 @@ int TrophyTitleDataFile::VerifySnapshot(TrophyHandle *handle,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserIndexFile::HasTitle(TrophyHandle *handle,
+int TrophyUserIndexFile::HasTitle(TrophyHandle *handle,
 							    const TrophyCommId *commId,
 							    bool *outExists,
 							    TrophyTitleRecord *outRecord)
@@ -2036,7 +2036,7 @@ int TrophyUserIndexFile::UpdateTitle(TrophyHandle *handle, const TrophyTitleReco
 }
 
 /* 0x812E0FE6 */
-__attribute__((noinline)) int TrophyUserIndexFile::GetJournalState(TrophyJournalState *outState) const
+int TrophyUserIndexFile::GetJournalState(TrophyJournalState *outState) const
 {
 	int ret = TrophyJournaledRecordFile::GetJournalState(outState);
 	return (ret >= 0) ? 0 : ret;
@@ -2403,7 +2403,7 @@ void TrophyTransUnlockEntry::Init()
 	flags = 0;
 }
 
-__attribute__((noinline)) void TrophyTransUnlockEntry::ResetPayload()
+void TrophyTransUnlockEntry::ResetPayload()
 {
 	slotIndex = -1;
 	deferred = 0;
@@ -3282,7 +3282,7 @@ int TrophyTransDataFile::CreateMigrated(TrophyHandle *handle, const char *path, 
  * TRPTITLE.DAT creation, migration, and dirty-cache helpers (Wave 9)
  * ========================================================================= */
 
-__attribute__((noinline)) void npTrophyPackBitset128(uint8_t *packed,
+void npTrophyPackBitset128(uint8_t *packed,
 						     const NpTrophyFlagArray *bits)
 {
 	sceClibMemset(packed, 0, 0x20u);
@@ -3292,7 +3292,7 @@ __attribute__((noinline)) void npTrophyPackBitset128(uint8_t *packed,
 	}
 }
 
-__attribute__((noinline)) void npTrophyPackBitset32(uint8_t *packed, uint32_t mask)
+void npTrophyPackBitset32(uint8_t *packed, uint32_t mask)
 {
 	sceClibMemset(packed, 0, 0x10u);
 	for (int i = 0; i < 32; i++) {
@@ -4451,7 +4451,7 @@ int TrophyTitleDataFile::MergeSyncResult(TrophyHandle *handle,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTransDataFile::ClearDeferredUnlockForSlot(
+int TrophyTransDataFile::ClearDeferredUnlockForSlot(
 	TrophyHandle *handle, uint32_t slotIndex, uint32_t *ioHeaderFields)
 {
 	TrophyTransSlotDisk disk;
@@ -4494,7 +4494,7 @@ __attribute__((noinline)) int TrophyTransDataFile::ClearDeferredUnlockForSlot(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTransDataFile::ClearDeferredRegisterForSlot(
+int TrophyTransDataFile::ClearDeferredRegisterForSlot(
 	TrophyHandle *handle, uint32_t slotIndex, uint32_t *ioHeaderFields)
 {
 	TrophyTransSlotDisk disk;
@@ -4537,7 +4537,7 @@ __attribute__((noinline)) int TrophyTransDataFile::ClearDeferredRegisterForSlot(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTransDataFile::ClearAllDeferred(TrophyHandle *handle)
+int TrophyTransDataFile::ClearAllDeferred(TrophyHandle *handle)
 {
 	TrophyTransHeaderDisk disk;
 	TrophyTransHeaderDisk host;
@@ -4606,7 +4606,7 @@ __attribute__((noinline)) int TrophyTransDataFile::ClearAllDeferred(TrophyHandle
 	}
 }
 
-__attribute__((noinline)) int TrophyTitleDataFile::UpdateModifiedTicks(
+int TrophyTitleDataFile::UpdateModifiedTicks(
 	TrophyHandle *handle, const TrophyDualTick *ticks)
 {
 	TrophyTitleProgressDisk disk;
@@ -4639,7 +4639,7 @@ __attribute__((noinline)) int TrophyTitleDataFile::UpdateModifiedTicks(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTitleDataFile::RecordTitleId(TrophyHandle *handle,
+int TrophyTitleDataFile::RecordTitleId(TrophyHandle *handle,
 								 const char *titleId)
 {
 	uint8_t zeroId[16];
@@ -4681,7 +4681,7 @@ __attribute__((noinline)) int TrophyTitleDataFile::RecordTitleId(TrophyHandle *h
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTitleDataFile::ClearAllDeferredFlags(TrophyHandle *handle)
+int TrophyTitleDataFile::ClearAllDeferredFlags(TrophyHandle *handle)
 {
 	TrophyProgressDirtyCache cache;
 	cache.Init();

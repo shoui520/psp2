@@ -21,8 +21,8 @@ static const char kMusicCoreAt9Fourcc[] = "9TA ";
 /* vtable 0x81533C34 (0x811FAE40 / 0x811FAE4E, static init 0x811FB0D4) */
 class MusicCoreAt9CodecFactory {
 public:
-	__attribute__((noinline)) MusicCoreAt9CodecFactory() {}
-	__attribute__((noinline)) virtual ~MusicCoreAt9CodecFactory() {}
+	MusicCoreAt9CodecFactory() {}
+	virtual ~MusicCoreAt9CodecFactory() {}
 };
 
 static MusicCoreAt9CodecFactory s_at9CodecFactory;
@@ -628,7 +628,7 @@ int MusicCoreAt9ParserThread::OnStop()
 }
 
 /* 0x811FB8EA */
-__attribute__((noinline)) void MusicCoreAt9ParserThread::InitFirstBlock(MusicCorePipeChunk *chunk,
+void MusicCoreAt9ParserThread::InitFirstBlock(MusicCorePipeChunk *chunk,
 					      int block, int sampleOff, int startMs)
 {
 	m_curBlock = block;

@@ -34,12 +34,12 @@ MusicCorePosListener::~MusicCorePosListener()
 }
 
 /* 0x81207E08 / 0x81207E16 */
-__attribute__((noinline)) MusicCorePipeConsumer::~MusicCorePipeConsumer()
+MusicCorePipeConsumer::~MusicCorePipeConsumer()
 {
 }
 
 /* 0x81207E2C / 0x81207E3A */
-__attribute__((noinline)) MusicCorePipeProducer::~MusicCorePipeProducer()
+MusicCorePipeProducer::~MusicCorePipeProducer()
 {
 }
 
@@ -58,7 +58,7 @@ MusicCorePipeBase::~MusicCorePipeBase()
  * ========================================================================= */
 
 /* 0x812070AC */
-__attribute__((noinline)) MusicCoreFilterThreadBase::MusicCoreFilterThreadBase(int threadKind, const char *name)
+MusicCoreFilterThreadBase::MusicCoreFilterThreadBase(int threadKind, const char *name)
 	: MusicCoreThreadBase(threadKind, name),
 	  m_inPipe(NULL),
 	  m_outPipe(NULL)
@@ -211,14 +211,14 @@ int MusicCoreFilterThreadBase::RunLoop()
  * ========================================================================= */
 
 /* 0x81207498 */
-__attribute__((noinline)) MusicCoreSourceThreadBase::MusicCoreSourceThreadBase(int threadKind, const char *name)
+MusicCoreSourceThreadBase::MusicCoreSourceThreadBase(int threadKind, const char *name)
 	: MusicCoreThreadBase(threadKind, name),
 	  m_outPipe(NULL)
 {
 }
 
 /* 0x812074C8 / 0x812074F0 */
-__attribute__((noinline)) MusicCoreSourceThreadBase::~MusicCoreSourceThreadBase()
+MusicCoreSourceThreadBase::~MusicCoreSourceThreadBase()
 {
 }
 
@@ -323,7 +323,7 @@ int MusicCoreSourceThreadBase::RunLoop()
  * ========================================================================= */
 
 /* 0x81207874 */
-__attribute__((noinline)) MusicCoreParserThreadBase::MusicCoreParserThreadBase(int threadKind, const char *name)
+MusicCoreParserThreadBase::MusicCoreParserThreadBase(int threadKind, const char *name)
 	: MusicCoreSourceThreadBase(threadKind, name)
 {
 }
@@ -384,7 +384,7 @@ MusicCorePipe::MusicCorePipe(int chunkSize, int chunkCount,
 }
 
 /* 0x81207A04 / 0x81207A3C */
-__attribute__((noinline)) MusicCorePipe::~MusicCorePipe()
+MusicCorePipe::~MusicCorePipe()
 {
 	if (m_backingBuf != NULL)
 		MusicCoreBufPoolMgr::GetInstance()->FreeKind2(m_backingBuf);

@@ -90,7 +90,7 @@ namespace Np {
 namespace Push {
 class CalloutHandlerBase {
 public:
-	__attribute__((noinline)) CalloutHandlerBase() {}
+	CalloutHandlerBase() {}
 	virtual ~CalloutHandlerBase() {}
 	static void operator delete(void *ptr)
 	{
@@ -112,7 +112,7 @@ struct BaseUrlCacheRecord {
 	char url[129];
 };
 
-static __attribute__((noinline)) void DeallocateCacheRecord(BaseUrlCacheRecord *record,
+static void DeallocateCacheRecord(BaseUrlCacheRecord *record,
 							    NpBaseUrlCacheAllocator *allocator)
 {
 	SceNpCommonPs4_6B428829(allocator, record);
@@ -170,7 +170,7 @@ public:
 	{
 	}
 
-	__attribute__((noinline)) ~BaseUrlCacheList()
+	~BaseUrlCacheList()
 	{
 		if (m_sentinel == NULL)
 			return;
@@ -201,7 +201,7 @@ public:
 	BaseUrlCacheNode *End(void) { return m_sentinel; }
 	SceUInt32 Size(void) const { return m_count; }
 
-	__attribute__((noinline)) void Clear(void)
+	void Clear(void)
 	{
 		if (m_sentinel == NULL)
 			return;
@@ -222,7 +222,7 @@ public:
 		m_count = 0;
 	}
 
-	__attribute__((noinline)) BaseUrlCacheNode *CreateNode(BaseUrlCacheRecordRef ref)
+	BaseUrlCacheNode *CreateNode(BaseUrlCacheRecordRef ref)
 	{
 		if (m_sentinel == NULL) {
 			BaseUrlCacheNode *head = AllocateNode(NULL, NULL);
@@ -249,7 +249,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) void PopBack(void)
+	void PopBack(void)
 	{
 		if (m_count == 0 || m_sentinel == NULL)
 			return;
@@ -263,7 +263,7 @@ public:
 		m_count--;
 	}
 
-	__attribute__((noinline)) BaseUrlCacheNode *Erase(BaseUrlCacheNode *at)
+	BaseUrlCacheNode *Erase(BaseUrlCacheNode *at)
 	{
 		if (at == m_sentinel) {
 			SceNpCommonPs4_F50BD96A(sceClibPrintf(

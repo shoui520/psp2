@@ -796,7 +796,7 @@ int TrophyStoragePoolEntry::CloseStorage()
 }
 
 /* 0x812CA84C */
-__attribute__((noinline)) bool TrophyStoragePoolEntry::IsStorageOpen() const
+bool TrophyStoragePoolEntry::IsStorageOpen() const
 {
 	return m_titleStorage != NULL && m_titleStorage->IsOpen();
 }
@@ -1014,7 +1014,7 @@ TrophyMountRef::~TrophyMountRef()
 }
 
 /* 0x812CDB8C */
-__attribute__((noinline)) bool TrophyMountRef::IsHeld() const
+bool TrophyMountRef::IsHeld() const
 {
 	return ptr != NULL;
 }
@@ -1336,7 +1336,7 @@ int TrophyContext::SetConfHandle(TrophyConfHandle **ioHandle)
 	return 0;
 }
 
-__attribute__((noinline)) bool TrophyContextEntry::IsSystemContext() const
+bool TrophyContextEntry::IsSystemContext() const
 {
 	return m_titleIdMode == 1;
 }
@@ -1626,7 +1626,7 @@ TrophyTrpFile::~TrophyTrpFile()
 }
 
 /* 0x812CC80E */
-__attribute__((noinline)) bool TrophyTrpFile::IsOpen() const
+bool TrophyTrpFile::IsOpen() const
 {
 	return m_file.IsOpen();
 }
@@ -1648,7 +1648,7 @@ int TrophyTrpFile::Close()
 }
 
 /* 0x812CCF18 */
-__attribute__((noinline)) int TrophyTrpFile::ResetEntries(TrophyHandle *handle)
+int TrophyTrpFile::ResetEntries(TrophyHandle *handle)
 {
 	if (m_parsed == 0)
 		return 0;
@@ -1669,7 +1669,7 @@ __attribute__((noinline)) int TrophyTrpFile::ResetEntries(TrophyHandle *handle)
 }
 
 /* 0x812CCB42 */
-__attribute__((noinline)) int TrophyTrpFile::LoadHeaderAndEntries(TrophyHandle *handle,
+int TrophyTrpFile::LoadHeaderAndEntries(TrophyHandle *handle,
 								  TrophyHashSink *hashSink,
 								  uint64_t *outBytes)
 {
@@ -1689,7 +1689,7 @@ __attribute__((noinline)) int TrophyTrpFile::LoadHeaderAndEntries(TrophyHandle *
 }
 
 /* 0x812CCBB6 */
-__attribute__((noinline)) int TrophyTrpFile::IsEncrypted(TrophyHandle *handle, bool *outEncrypted)
+int TrophyTrpFile::IsEncrypted(TrophyHandle *handle, bool *outEncrypted)
 {
 	if (m_parsed != 1) {
 		uint64_t bytesRead = 0;
@@ -1914,7 +1914,7 @@ public:
 	TrophyTrpSpaceEstimator() : m_defaultConf(NULL), m_localizedConf(NULL) {}
 	~TrophyTrpSpaceEstimator();
 
-	__attribute__((noinline)) int FilterEntry(TrophyHandle *handle, TrophyTrpFile *trpFile,
+	int FilterEntry(TrophyHandle *handle, TrophyTrpFile *trpFile,
 						  const TrophyExtractOptions *options,
 						  uint32_t index, bool *outIncluded,
 						  TrophyAssetDesc *outDesc)
@@ -1949,7 +1949,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int EstimateUr0(TrophyHandle *handle, TrophyTrpFile *trpFile,
+	int EstimateUr0(TrophyHandle *handle, TrophyTrpFile *trpFile,
 						  const TrophyExtractOptions *options,
 						  uint64_t *outBytes)
 	{
@@ -1980,7 +1980,7 @@ public:
 		return 0;
 	}
 
-	__attribute__((noinline)) int EstimateUx0(TrophyHandle *handle, TrophyTrpFile *trpFile,
+	int EstimateUx0(TrophyHandle *handle, TrophyTrpFile *trpFile,
 						  const TrophyExtractOptions *options,
 						  uint64_t *outBytes)
 	{
@@ -2010,7 +2010,7 @@ public:
 	}
 
 	/* 0x812CD2EA */
-	__attribute__((noinline)) int HashEntryOnly(TrophyHandle *handle, TrophyTrpFile *trpFile,
+	int HashEntryOnly(TrophyHandle *handle, TrophyTrpFile *trpFile,
 						    uint32_t index, TrophyHashSink *hashSink,
 						    uint64_t *ioBytes)
 	{
@@ -2031,7 +2031,7 @@ public:
 	}
 
 	/* 0x812CD394 */
-	__attribute__((noinline)) int ExtractSingleEntry(TrophyHandle *handle,
+	int ExtractSingleEntry(TrophyHandle *handle,
 							 TrophyTrpFile *trpFile, uint32_t index,
 							 const TrophyExtractOptions *options,
 							 TrophyHashSink *hashSink,
@@ -2063,7 +2063,7 @@ public:
 	}
 
 	/* 0x812CD486 */
-	__attribute__((noinline)) int Extract(TrophyHandle *handle, TrophyTrpFile *trpFile,
+	int Extract(TrophyHandle *handle, TrophyTrpFile *trpFile,
 					      const TrophyExtractOptions *options,
 					      TrophyTrpDigestInfo *outDigest,
 					      TrophyExtractedAssetReport *outReport)
@@ -2170,7 +2170,7 @@ public:
 	}
 
 	/* 0x812CD778 */
-	__attribute__((noinline)) int TakeDefaultConfData(TrophyConfData **outData)
+	int TakeDefaultConfData(TrophyConfData **outData)
 	{
 		if (m_defaultConf == NULL)
 			return static_cast<int>(0x80551600u);
@@ -2181,7 +2181,7 @@ public:
 	}
 
 	/* 0x812CD7A2 */
-	__attribute__((noinline)) int TakeLocalizedConfHandle(TrophyConfHandle **outHandle)
+	int TakeLocalizedConfHandle(TrophyConfHandle **outHandle)
 	{
 		if (m_localizedConf == NULL)
 			return static_cast<int>(0x80551600u);
@@ -2207,7 +2207,7 @@ TrophyTrpSpaceEstimator::~TrophyTrpSpaceEstimator()
 static const uint8_t kZeroSha1[20] = { 0 };
 
 /* 0x812CCD36 */
-__attribute__((noinline)) int TrophyTrpFile::VerifyAndReadMeta(TrophyHandle *handle,
+int TrophyTrpFile::VerifyAndReadMeta(TrophyHandle *handle,
 							       TrophyTrpConfSource *owner,
 							       const TrophyCommId *commId,
 							       TrophyTrpDigestInfo *outDigest,
@@ -2249,14 +2249,14 @@ __attribute__((noinline)) int TrophyTrpFile::VerifyAndReadMeta(TrophyHandle *han
 }
 
 /* 0x812CB7B0 */
-__attribute__((noinline)) int TrophyTrpConfSource::IsEncrypted(TrophyHandle *handle,
+int TrophyTrpConfSource::IsEncrypted(TrophyHandle *handle,
 							       bool *outEncrypted)
 {
 	return m_trpFile.IsEncrypted(handle, outEncrypted);
 }
 
 /* 0x812CB7BA */
-__attribute__((noinline)) int TrophyTrpConfSource::ReadConfMeta(TrophyHandle *handle,
+int TrophyTrpConfSource::ReadConfMeta(TrophyHandle *handle,
 								TrophyConfMeta *outMeta,
 								TrophyConfData **outConfData)
 {
@@ -2272,7 +2272,7 @@ __attribute__((noinline)) int TrophyTrpConfSource::ReadConfMeta(TrophyHandle *ha
 }
 
 /* 0x812CB87E */
-__attribute__((noinline)) int TrophyTrpConfSource::ReadConfDataQuick(TrophyHandle *handle,
+int TrophyTrpConfSource::ReadConfDataQuick(TrophyHandle *handle,
 								     TrophyConfData **outConfData)
 {
 	int ret = readTrpConfData(this, handle, outConfData);
@@ -2557,7 +2557,7 @@ bool TrophyTrpPoolEntry::Equals(const TrophyTrpPoolEntryBase *other) const
 }
 
 /* 0x812C8668 */
-__attribute__((noinline)) int TrophyTrpPoolEntry::CloseIfOpen()
+int TrophyTrpPoolEntry::CloseIfOpen()
 {
 	if (m_trpSource != NULL && m_trpSource->IsOpen() != 0) {
 		if (m_trpSource != NULL) {
@@ -2588,7 +2588,7 @@ static void closeAllPool4TrpSources(
 
 static int s_trpSlotIdCounter = 0xA0000;
 
-static __attribute__((noinline)) int npTrophyNextPool4Id()
+static int npTrophyNextPool4Id()
 {
 	int id = 0xA0000;
 	if (s_trpSlotIdCounter != 0xBFFFF)
@@ -2988,7 +2988,7 @@ int TrophyStreamEntry::OpenTrophyIconStream(TrophyHandle *handle, TrophyTitleSto
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTrpConfSource::OpenTitleIconStream(
+int TrophyTrpConfSource::OpenTitleIconStream(
 	TrophyHandle *handle, int lang, bool fallbackDefault, TrophyInputStream **outStream)
 {
 	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
@@ -3007,7 +3007,7 @@ __attribute__((noinline)) int TrophyTrpConfSource::OpenTitleIconStream(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTrpConfSource::OpenGroupIconStream(
+int TrophyTrpConfSource::OpenGroupIconStream(
 	TrophyHandle *handle, int groupId, int lang, bool fallbackDefault,
 	TrophyInputStream **outStream)
 {
@@ -3027,7 +3027,7 @@ __attribute__((noinline)) int TrophyTrpConfSource::OpenGroupIconStream(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTrpConfSource::OpenTrophyIconStream(
+int TrophyTrpConfSource::OpenTrophyIconStream(
 	TrophyHandle *handle, int trophyId, TrophyInputStream **outStream)
 {
 	TrophyTrpSourceAssetStream *holder = new TrophyTrpSourceAssetStream();
@@ -3110,7 +3110,7 @@ int TrophyStreamEntry::OpenTrpTrophyIconStream(TrophyHandle *handle, void *trpSo
 
 static int s_streamSlotIdCounter = 0xC0000;
 
-static __attribute__((noinline)) int npTrophyNextPool5Id()
+static int npTrophyNextPool5Id()
 {
 	int id = 0xC0000;
 	if (s_streamSlotIdCounter != 0xDFFFF)
@@ -3426,30 +3426,30 @@ TrophyUserSession::~TrophyUserSession()
 }
 
 /* 0x812CE1D8 */
-__attribute__((noinline)) TrophyMountSlot::TrophyMountSlot()
+TrophyMountSlot::TrophyMountSlot()
 	: arbiter(NULL), lockFlags(0), ownerHandle(NULL)
 {
 }
 
 /* 0x812CE28E */
-__attribute__((noinline)) TrophyMountSlot::~TrophyMountSlot()
+TrophyMountSlot::~TrophyMountSlot()
 {
 	if (arbiter != NULL)
 		Release();
 }
 
 /* 0x81135260 (ICF) */
-__attribute__((noinline)) bool TrophyMountSlot::IsAcquired() const
+bool TrophyMountSlot::IsAcquired() const
 {
 	return arbiter != NULL;
 }
 
-__attribute__((noinline)) bool TrophyMountSlot::IsExclusive() const
+bool TrophyMountSlot::IsExclusive() const
 {
 	return (lockFlags & 0xF0000u) != 0x10000u;
 }
 
-__attribute__((noinline)) int TrophyMountSlot::Acquire(TrophyHandle *handle, uint32_t flags)
+int TrophyMountSlot::Acquire(TrophyHandle *handle, uint32_t flags)
 {
 	if (lockFlags != 0)
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
@@ -3672,7 +3672,7 @@ static const char kTrialTitleWhitelist[3][16] = {
 	"PCSE00027",
 };
 
-static __attribute__((noinline)) int npTrophyResolvePidTrialFlag(SceUID pid, bool *outIsTrial)
+static int npTrophyResolvePidTrialFlag(SceUID pid, bool *outIsTrial)
 {
 	if (npTrophyIsFakeTrialFlagEnabled() != 0) {
 		*outIsTrial = true;
@@ -3834,7 +3834,7 @@ int TrophyTitleStorage::InstallFromContext(TrophyHandle *handle, TrophyContext *
 	return ret;
 }
 
-__attribute__((noinline)) int TrophyRecovery::RecoverSingleTitleIfExists(
+int TrophyRecovery::RecoverSingleTitleIfExists(
 	TrophyHandle *handle, const TrophyCommId *commId)
 {
 	char path[256];
@@ -3854,7 +3854,7 @@ __attribute__((noinline)) int TrophyRecovery::RecoverSingleTitleIfExists(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyUserSession::FindOrRecoverTitle(
+int TrophyUserSession::FindOrRecoverTitle(
 	TrophyHandle *handle, const TrophyCommId *commId,
 	bool *outExists, TrophyTitleRecord *outRecord)
 {
@@ -3883,7 +3883,7 @@ __attribute__((noinline)) int TrophyUserSession::FindOrRecoverTitle(
 	}
 }
 
-__attribute__((noinline)) int TrophyTitleStorage::BackupForUpgrade(
+int TrophyTitleStorage::BackupForUpgrade(
 	TrophyHandle *handle, TrophyTitleBackupState *outBackup)
 {
 	TrophyNoCancelGuard noCancel(handle);
@@ -3905,7 +3905,7 @@ __attribute__((noinline)) int TrophyTitleStorage::BackupForUpgrade(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTitleStorage::RestoreFromBackup(
+int TrophyTitleStorage::RestoreFromBackup(
 	TrophyHandle *handle, TrophyTitleBackupState *backup)
 {
 	TrophyNoCancelGuard noCancel(handle);
@@ -3926,7 +3926,7 @@ __attribute__((noinline)) int TrophyTitleStorage::RestoreFromBackup(
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
+int TrophyTitleStorage::MarkBroken(TrophyHandle *handle, int brokenKind)
 {
 	int ret = m_session->EnsureReady(handle, 2u);
 	if (ret < 0)
@@ -3983,7 +3983,7 @@ __attribute__((noinline)) int TrophyTitleStorage::MarkBroken(TrophyHandle *handl
 	return ret;
 }
 
-__attribute__((noinline)) int npTrophyMarkTitleBroken(const void *reqBuf)
+int npTrophyMarkTitleBroken(const void *reqBuf)
 {
 	const uint8_t *raw = static_cast<const uint8_t *>(reqBuf);
 	TrophyCommId commId(*reinterpret_cast<const TrophyCommId *>(raw));
@@ -4263,7 +4263,7 @@ int TrophyStoragePoolEntry::UpdateTitle(int ownerSessionId, TrophyHandle *handle
 /* =========================================================================
  * Wave 10b: UnlockTrophy, DebugUnlockTrophy, DebugLockTrophy
  * ========================================================================= */
-static __attribute__((noinline)) int npTrophyResolvePidNetworkFlag(SceUID pid, bool *outHasNetwork)
+static int npTrophyResolvePidNetworkFlag(SceUID pid, bool *outHasNetwork)
 {
 	*outHasNetwork = false;
 	int val = 0;
@@ -4274,7 +4274,7 @@ static __attribute__((noinline)) int npTrophyResolvePidNetworkFlag(SceUID pid, b
 	return 0;
 }
 
-static __attribute__((noinline)) int npTrophyResolvePidDebugFlag(SceUID pid, bool *outIsDebug)
+static int npTrophyResolvePidDebugFlag(SceUID pid, bool *outIsDebug)
 {
 	*outIsDebug = false;
 	int val = 0;

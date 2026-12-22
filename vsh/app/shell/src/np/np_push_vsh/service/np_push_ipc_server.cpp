@@ -20,7 +20,7 @@ struct PushNotificationEntry {
 	const char *key;
 	const void *data;
 	PushNotificationEntry() : hasData(0), key(NULL), data(NULL) {}
-	__attribute__((noinline)) ~PushNotificationEntry() {
+	~PushNotificationEntry() {
 		if (hasData != 0)
 			SceNpCommonPs4_93C97239((void *)hasData);
 	}
@@ -49,10 +49,10 @@ struct PushNotificationBlob {
 
 struct DataType {
 	char str[0x41];
-	__attribute__((noinline)) DataType() { sceClibMemset(str, 0, sizeof(str)); }
+	DataType() { sceClibMemset(str, 0, sizeof(str)); }
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 	virtual ~DataType() {}
-	__attribute__((noinline)) int Set(const char *s) {
+	int Set(const char *s) {
 		if (sceClibStrnlen(s, (SceSize)-1) >= sizeof(str))
 			return (int)0x8055A203u;
 		sceClibStrlcpy(str, s, sizeof(str));
@@ -70,7 +70,7 @@ static void DestroyNotificationArray(PushNotificationEntry *entries, int count)
 		entries[i].~PushNotificationEntry();
 }
 
-static __attribute__((noinline)) int RegisterNotificationOnlineId(PushIpmiSession *session, const void *onlineIdRaw)
+static int RegisterNotificationOnlineId(PushIpmiSession *session, const void *onlineIdRaw)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
 	if (dispatcher == NULL) {
@@ -87,7 +87,7 @@ static __attribute__((noinline)) int RegisterNotificationOnlineId(PushIpmiSessio
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int UnregisterNotificationOnlineId(PushIpmiSession *session, const void *onlineIdRaw)
+static int UnregisterNotificationOnlineId(PushIpmiSession *session, const void *onlineIdRaw)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
 	if (dispatcher == NULL) {
@@ -104,7 +104,7 @@ static __attribute__((noinline)) int UnregisterNotificationOnlineId(PushIpmiSess
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int PeekNotificationOnlineId(
+static int PeekNotificationOnlineId(
 	PushIpmiSession *session, int outNpId, int outDataType, int outTitleId, int outData, int outSize)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
@@ -124,7 +124,7 @@ static __attribute__((noinline)) int PeekNotificationOnlineId(
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int GetNotificationOnlineId(
+static int GetNotificationOnlineId(
 	PushIpmiSession *session,
 	int reservedCount,
 	char *onlineIds,
@@ -195,7 +195,7 @@ static __attribute__((noinline)) int GetNotificationOnlineId(
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int RegisterNotificationDataType(PushIpmiSession *session, const char *dataTypeStr, int flags)
+static int RegisterNotificationDataType(PushIpmiSession *session, const char *dataTypeStr, int flags)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
 	if (dispatcher == NULL) {
@@ -215,7 +215,7 @@ static __attribute__((noinline)) int RegisterNotificationDataType(PushIpmiSessio
 	return ret;
 }
 
-static __attribute__((noinline)) int UnregisterNotificationDataType(PushIpmiSession *session, const char *dataTypeStr)
+static int UnregisterNotificationDataType(PushIpmiSession *session, const char *dataTypeStr)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
 	if (dispatcher == NULL) {
@@ -235,7 +235,7 @@ static __attribute__((noinline)) int UnregisterNotificationDataType(PushIpmiSess
 	return ret;
 }
 
-static __attribute__((noinline)) int PeekNotificationDataType(
+static int PeekNotificationDataType(
 	PushIpmiSession *session, int outNpId, int outDataType, int outTitleId, int outData, int outSize)
 {
 	Dispatcher *dispatcher = GetDispatcherInstance();
@@ -255,7 +255,7 @@ static __attribute__((noinline)) int PeekNotificationDataType(
 	return (ret >= 0) ? 0 : ret;
 }
 
-static __attribute__((noinline)) int GetNotificationDataType(
+static int GetNotificationDataType(
 	PushIpmiSession *session,
 	int reservedCount,
 	char *dataTypes,
@@ -320,7 +320,7 @@ static __attribute__((noinline)) int GetNotificationDataType(
 
 typedef int (*SessionReplyFn)(PushIpmiSession *, int, PushIpmiDataInfo *, int);
 
-static __attribute__((noinline)) int HandleGetNotificationOnlineId(
+static int HandleGetNotificationOnlineId(
 	PushIpmiSession *session, const PushIpmiDataInfo *inData, SceUInt32 inCount,
 	PushIpmiDataInfo *outData, int outCount)
 {
@@ -341,7 +341,7 @@ static __attribute__((noinline)) int HandleGetNotificationOnlineId(
 	return ((SessionReplyFn)session->vtable[8])(session, ret, outData, outCount);
 }
 
-static __attribute__((noinline)) int HandleGetNotificationDataType(
+static int HandleGetNotificationDataType(
 	PushIpmiSession *session, const PushIpmiDataInfo *inData, SceUInt32 inCount,
 	PushIpmiDataInfo *outData, int outCount)
 {
@@ -362,7 +362,7 @@ static __attribute__((noinline)) int HandleGetNotificationDataType(
 	return ((SessionReplyFn)session->vtable[8])(session, ret, outData, outCount);
 }
 
-static __attribute__((noinline)) int DispatchSyncMethod(
+static int DispatchSyncMethod(
 	PushIpmiSession *session, SceUInt32 methodId,
 	const PushIpmiDataInfo *inData, SceUInt32 inCount,
 	PushIpmiDataInfo *outData, int outCount)

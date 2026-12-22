@@ -858,7 +858,7 @@ private:
 };
 
 /* 0x81314638 */
-__attribute__((noinline)) XmppSaxParser::XmppSaxParser()
+XmppSaxParser::XmppSaxParser()
 	: m_saxParser(NULL),
 	  m_currentBuilder(NULL),
 	  m_completedQueue(NULL),
@@ -869,7 +869,7 @@ __attribute__((noinline)) XmppSaxParser::XmppSaxParser()
 }
 
 /* 0x81314658 */
-__attribute__((noinline)) int XmppSaxParser::initialize()
+int XmppSaxParser::initialize()
 {
 	m_completedQueue = NULL;
 	m_saxParser = NULL;
@@ -905,7 +905,7 @@ __attribute__((noinline)) int XmppSaxParser::initialize()
 }
 
 /* 0x81314712 */
-__attribute__((noinline)) int XmppSaxParser::terminate()
+int XmppSaxParser::terminate()
 {
 	if (m_saxParser != NULL) {
 		ScebXCe_928189AB(m_saxParser);
@@ -930,7 +930,7 @@ __attribute__((noinline)) int XmppSaxParser::terminate()
 }
 
 /* 0x8131475E */
-__attribute__((noinline)) int XmppSaxParser::feedChunk(const char *input, int size)
+int XmppSaxParser::feedChunk(const char *input, int size)
 {
 	if (m_savedSlot >= 0)
 		ScebXCe_A12B0F90(m_saxParser, static_cast<SceUInt8>(m_savedSlot));
@@ -959,7 +959,7 @@ __attribute__((noinline)) int XmppSaxParser::feedChunk(const char *input, int si
 }
 
 /* 0x813147F8 */
-__attribute__((noinline)) XmppStanzaBuilder *XmppSaxParser::dequeueBuilder()
+XmppStanzaBuilder *XmppSaxParser::dequeueBuilder()
 {
 	XmppQueueNode *node = m_completedQueue->head;
 	if (node == NULL)
@@ -1007,7 +1007,7 @@ static int parserDestroy(XmppSaxParser *parser)
 }
 
 /* 0x813145C2 */
-static __attribute__((noinline)) int parserFeed(XmppSaxParser *parser, const char *buf, int len)
+static int parserFeed(XmppSaxParser *parser, const char *buf, int len)
 {
 	return parser->feedChunk(buf, len);
 }
@@ -1079,7 +1079,7 @@ static int keepAliveGetWait(const NpRtKeepAlive *ka, SceUInt8 *outEnabled,
 }
 
 /* 0x81315776 */
-static __attribute__((noinline)) int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
+static int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
 {
 	if (ka->intervalUsec < 0)
 		return 0;
@@ -1134,7 +1134,7 @@ static void sslVerifyFree(void *arg, void *ptr)
 }
 
 /* 0x81315DFC */
-static __attribute__((noinline)) int sslAlertLogNoop(int eventCode, int detail)
+static int sslAlertLogNoop(int eventCode, int detail)
 {
 	(void)eventCode;
 	(void)detail;
@@ -1274,7 +1274,7 @@ static int tcpConnect(NpRtXmppClient *client, const char *host, SceUInt16 port)
 }
 
 /* 0x81316B30 */
-static __attribute__((noinline)) int tcpAbort(NpRtXmppClient *client, int abortMask)
+static int tcpAbort(NpRtXmppClient *client, int abortMask)
 {
 	if (client->netBase.resolverId < 0 && client->netBase.socketId < 0)
 		return NP_RT_CORE_ERR_NET_NOT_OPEN;

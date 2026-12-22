@@ -237,7 +237,7 @@ int TrophyConfStorage::RemoveDirectories(int userId, const TrophyCommId *commId)
 	return ret;
 }
 
-__attribute__((noinline)) int TrophyConfStorage::BackupDirectories(int userId,
+int TrophyConfStorage::BackupDirectories(int userId,
 								   const TrophyCommId *commId,
 								   uint8_t *outBackupFlags)
 {
@@ -269,7 +269,7 @@ __attribute__((noinline)) int TrophyConfStorage::BackupDirectories(int userId,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyConfStorage::RestoreDirectories(int userId,
+int TrophyConfStorage::RestoreDirectories(int userId,
 								    const TrophyCommId *commId,
 								    uint8_t *ioBackupFlags)
 {
@@ -294,7 +294,7 @@ __attribute__((noinline)) int TrophyConfStorage::RestoreDirectories(int userId,
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyConfStorage::ReadConfData(TrophyHandle *handle,
+int TrophyConfStorage::ReadConfData(TrophyHandle *handle,
 							      uint32_t parseOptions,
 							      TrophyConfData **outConf)
 {

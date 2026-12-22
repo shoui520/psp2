@@ -251,7 +251,7 @@ int TrophyClientSession::Close()
 	return 0;
 }
 
-static __attribute__((noinline)) void abortAllHandles(
+static void abortAllHandles(
 	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> *pool,
 	int err)
 {
@@ -266,7 +266,7 @@ static __attribute__((noinline)) void abortAllHandles(
 	mtx->Unlock();
 }
 
-static __attribute__((noinline)) void clearSuspendedHandles(
+static void clearSuspendedHandles(
 	TrophyObjectPool<TrophyPoolEntry, NP_TROPHY_POOL_CAP_LARGE, NP_TROPHY_ERR_INVALID_HANDLE> *pool)
 {
 	TrophyLwMutex *mtx = pool->m_mutex;
@@ -387,7 +387,7 @@ int TrophyServiceManager::Init()
 	return ret;
 }
 
-__attribute__((noinline)) void TrophyServiceManager::Term()
+void TrophyServiceManager::Term()
 {
 	m_mutex.Term();
 }
@@ -426,7 +426,7 @@ int TrophyServiceManager::FindSession(TrophyClientSession **outSession,
 	return NP_TROPHY_ERR_SESSION_NOT_FOUND;
 }
 
-static __attribute__((noinline)) int openClientSessionInTable(TrophyClientSession *sessions,
+static int openClientSessionInTable(TrophyClientSession *sessions,
 							      SceUID pid, IPMI::Session *session,
 							      TrophyLwMutex *mutex,
 							      TrophyClientSession **outSlot)
@@ -457,7 +457,7 @@ static __attribute__((noinline)) int openClientSessionInTable(TrophyClientSessio
 	return ret;
 }
 
-static __attribute__((noinline)) int closeClientSessionInTable(TrophyClientSession *sessions,
+static int closeClientSessionInTable(TrophyClientSession *sessions,
 							       SceUID pid, IPMI::Session *session)
 {
 	TrophyClientSession *found = 0;
@@ -653,7 +653,7 @@ void TrophyStorageArbiter::DestroyInstance()
 	}
 }
 
-__attribute__((noinline)) int TrophyStorageArbiter::GetInstance(TrophyStorageArbiter **outArbiter)
+int TrophyStorageArbiter::GetInstance(TrophyStorageArbiter **outArbiter)
 {
 	if (g_trophyStorageArbiter == 0)
 		return -2141907455; /* 0x80551601 */
@@ -661,7 +661,7 @@ __attribute__((noinline)) int TrophyStorageArbiter::GetInstance(TrophyStorageArb
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyStorageArbiter::CancelLowerPrioritySlots(void *slotPtr)
+int TrophyStorageArbiter::CancelLowerPrioritySlots(void *slotPtr)
 {
 	TrophyMountSlot **slots = reinterpret_cast<TrophyMountSlot **>(m_state);
 	TrophyMountSlot *target = static_cast<TrophyMountSlot *>(slotPtr);
@@ -693,7 +693,7 @@ __attribute__((noinline)) int TrophyStorageArbiter::CancelLowerPrioritySlots(voi
 	return 0;
 }
 
-__attribute__((noinline)) int TrophyStorageArbiter::RegisterMountSlot(void *slotPtr)
+int TrophyStorageArbiter::RegisterMountSlot(void *slotPtr)
 {
 	TrophyMountSlot **slots = reinterpret_cast<TrophyMountSlot **>(m_state);
 	TrophyMountSlot *slot = static_cast<TrophyMountSlot *>(slotPtr);

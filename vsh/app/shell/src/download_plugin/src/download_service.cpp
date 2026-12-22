@@ -138,7 +138,7 @@ int DownloadService::Term(void)
 	return 0;
 }
 
-__attribute__((noinline)) DownloadService *DownloadService::Bgdl_8113A434(void)
+DownloadService *DownloadService::Bgdl_8113A434(void)
 {
 	return s_instance;
 }
@@ -184,7 +184,7 @@ void DownloadService::Bgdl_8113A4DA(int *result)
 }
 
 /* a job queued on the service's queue */
-__attribute__((noinline)) int DownloadService::Bgdl_8113A4FC(common::SharedPtr<job::JobItem> &job)
+int DownloadService::Bgdl_8113A4FC(common::SharedPtr<job::JobItem> &job)
 {
 	if (m_jobQueue != NULL)
 		return m_jobQueue->Enqueue(job);
@@ -311,7 +311,7 @@ int BgdlJobDispatcher::Bgdl_8113A6A8(void)
 }
 
 /* a closed session's jobs cancelled */
-__attribute__((noinline)) static void Bgdl_8113A714(IPMI::Session *session)
+static void Bgdl_8113A714(IPMI::Session *session)
 {
 	DownloadServiceJob::s_lock.Lock();
 	for (list<DownloadServiceJob *>::iterator it = DownloadServiceJob::s_jobs.begin();

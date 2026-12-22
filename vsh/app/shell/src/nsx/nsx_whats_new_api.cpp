@@ -98,7 +98,7 @@ static void nsxClockUpdaterCronCallback(void *arg)
 	}
 }
 
-__attribute__((noinline)) int nsxWhatsNewLoadCache(void)
+int nsxWhatsNewLoadCache(void)
 {
 	liveareaCronRegister(nsxClockUpdaterCronCallback, NULL);
 	return 0;
@@ -115,7 +115,7 @@ paf::rtc::Tick nsxGetNextRefreshTick(void)
 
 class NsxPushInfoCheckJob : public paf::job::JobItem {
 public:
-	__attribute__((noinline)) NsxPushInfoCheckJob() : paf::job::JobItem("SceNsxPushInfoCheckJob", NULL) {}
+	NsxPushInfoCheckJob() : paf::job::JobItem("SceNsxPushInfoCheckJob", NULL) {}
 	virtual ~NsxPushInfoCheckJob() {}
 	virtual int Run()
 	{
@@ -130,7 +130,7 @@ public:
 
 class NsxUpdateNsxObjJob : public paf::job::JobItem {
 public:
-	__attribute__((noinline)) NsxUpdateNsxObjJob(void *impl, void (*cb)(void *), void *cbArg, bool force)
+	NsxUpdateNsxObjJob(void *impl, void (*cb)(void *), void *cbArg, bool force)
 		: paf::job::JobItem("SceNsxUpdateNsxObjJob", NULL),
 		  m_impl(impl),
 		  m_callback(cb),
@@ -158,13 +158,13 @@ private:
 	bool m_force;			/* +0x28 */
 };
 
-__attribute__((noinline)) int nsxPushInfoEnqueueJob(void)
+int nsxPushInfoEnqueueJob(void)
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new NsxPushInfoCheckJob());
 	return liveareaCronEnqueueJob(job);
 }
 
-__attribute__((noinline)) int nsxPushInfoOnAccountEvent(void)
+int nsxPushInfoOnAccountEvent(void)
 {
 	return nsxPushInfoEnqueueJob();
 }
@@ -184,7 +184,7 @@ public:
 	~NsxWhatsNewAccessorImpl();
 	int LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
 			  paf::rtc::Tick *outNextRefreshTick);
-	__attribute__((noinline)) int LoadMaterialsWrapper(paf::vector<NsxMaterialItem *> *outMaterials,
+	int LoadMaterialsWrapper(paf::vector<NsxMaterialItem *> *outMaterials,
 							   paf::rtc::Tick *outNextRefreshTick);
 	int RequestUpdate(bool force);
 
@@ -196,7 +196,7 @@ private:
 	SceUInt32 m_flags;		/* +0x2C */
 };
 
-__attribute__((noinline)) NsxWhatsNewAccessorImpl::NsxWhatsNewAccessorImpl(void (*cb)(void *), void *arg)
+NsxWhatsNewAccessorImpl::NsxWhatsNewAccessorImpl(void (*cb)(void *), void *arg)
 	: m_mutex("SceShellNsxAcsXmlMutex", 0),
 	  m_updating(false),
 	  m_callback(cb),
@@ -205,12 +205,12 @@ __attribute__((noinline)) NsxWhatsNewAccessorImpl::NsxWhatsNewAccessorImpl(void 
 	liveareaCronRegister(nsxWhatsNewCronCallback, this);
 }
 
-__attribute__((noinline)) NsxWhatsNewAccessorImpl::~NsxWhatsNewAccessorImpl()
+NsxWhatsNewAccessorImpl::~NsxWhatsNewAccessorImpl()
 {
 	liveareaCronUnregister(nsxWhatsNewCronCallback);
 }
 
-__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
+int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
 					   paf::rtc::Tick *outNextRefreshTick)
 {
 	m_mutex.Lock();
@@ -243,7 +243,7 @@ __attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector
 	return 0;
 }
 
-__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterialsWrapper(
+int NsxWhatsNewAccessorImpl::LoadMaterialsWrapper(
 	paf::vector<NsxMaterialItem *> *outMaterials, paf::rtc::Tick *outNextRefreshTick)
 {
 	return LoadMaterials(outMaterials, outNextRefreshTick);
@@ -261,7 +261,7 @@ void nsxWhatsNewCronCallback(void *arg)
 	static_cast<NsxWhatsNewAccessorImpl *>(arg)->RequestUpdate(false);
 }
 
-__attribute__((noinline)) paf::string nsxGetAnnotationString(const paf::map<paf::string, paf::string> &annotations,
+paf::string nsxGetAnnotationString(const paf::map<paf::string, paf::string> &annotations,
 				   const paf::string &key, const paf::string &defaultValue)
 {
 	paf::map<paf::string, paf::string>::iterator it =
@@ -272,7 +272,7 @@ __attribute__((noinline)) paf::string nsxGetAnnotationString(const paf::map<paf:
 	return defaultValue;
 }
 
-__attribute__((noinline)) int nsxPushInfoInit(void)
+int nsxPushInfoInit(void)
 {
 	liveareaCronRegister(nsxPushInfoCronCallback, NULL);
 	return 0;

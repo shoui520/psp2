@@ -31,7 +31,7 @@ static uint32_t bswap32(uint32_t v)
 }
 
 /* 0x811FEDC4 */
-__attribute__((noinline)) MusicCoreMp3ReaderBase::MusicCoreMp3ReaderBase()
+MusicCoreMp3ReaderBase::MusicCoreMp3ReaderBase()
 {
 }
 
@@ -47,7 +47,7 @@ MusicCoreParserBase *musicCoreCreateMp3Parser(void *factory, const char *path, i
 }
 
 /* 0x811EA894 */
-__attribute__((noinline)) MusicCoreMp3Parser::MusicCoreMp3Parser(const char *path, int srcMode)
+MusicCoreMp3Parser::MusicCoreMp3Parser(const char *path, int srcMode)
 	: MusicCoreParserBase(path, kMusicCoreMp3Fourcc),
 	  m_srcMode(srcMode),
 	  m_reader(NULL),
@@ -506,7 +506,7 @@ int mp3ValidateFrameHeader(uint32_t hdr, int *outReason)
 }
 
 /* 0x811EB7B6 */
-__attribute__((noinline)) int mp3GetBitRate(uint32_t hdr)
+int mp3GetBitRate(uint32_t hdr)
 {
 	if (((hdr >> 17) & 3u) != 1u)
 		return 0;
@@ -520,7 +520,7 @@ __attribute__((noinline)) int mp3GetBitRate(uint32_t hdr)
 }
 
 /* 0x811EB816 */
-__attribute__((noinline)) int mp3GetSampleRate(uint32_t hdr)
+int mp3GetSampleRate(uint32_t hdr)
 {
 	if (((hdr >> 17) & 3u) != 1u)
 		return 0;
@@ -612,13 +612,13 @@ int Mp3FrameHeader::Parse(uint32_t rawWord)
 }
 
 /* 0x811EB98C */
-__attribute__((noinline)) int Mp3FrameHeader::GetBitRate() const
+int Mp3FrameHeader::GetBitRate() const
 {
 	return mp3GetBitRate(word);
 }
 
 /* 0x811EB996 */
-__attribute__((noinline)) int Mp3FrameHeader::GetSampleRate() const
+int Mp3FrameHeader::GetSampleRate() const
 {
 	return mp3GetSampleRate(word);
 }

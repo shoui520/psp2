@@ -42,7 +42,7 @@ TelGeneralLogicActionApiParam::~TelGeneralLogicActionApiParam()
 }
 
 /* 0x8126931E */
-__attribute__((noinline)) int TelGeneralLogicActionApiParam::GetCurrentApiId() const
+int TelGeneralLogicActionApiParam::GetCurrentApiId() const
 {
 	return m_currentApiId;
 }
@@ -55,7 +55,7 @@ TelephonyResult TelGeneralLogicActionApiParam::SetCurrentApiId(int apiId)
 }
 
 /* 0x81269324 */
-__attribute__((noinline)) void TelGeneralLogicActionApiParam::SetApiResult(
+void TelGeneralLogicActionApiParam::SetApiResult(
 	int apiId, const TelephonyResult &res)
 {
 	if (apiId >= 0 && apiId < TEL_API_COUNT)
@@ -63,7 +63,7 @@ __attribute__((noinline)) void TelGeneralLogicActionApiParam::SetApiResult(
 }
 
 /* 0x81269330 */
-__attribute__((noinline)) TelephonyResult TelGeneralLogicActionApiParam::GetApiResult(
+TelephonyResult TelGeneralLogicActionApiParam::GetApiResult(
 	int apiId) const
 {
 	if (apiId >= 0 && apiId < TEL_API_COUNT)

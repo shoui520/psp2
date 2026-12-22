@@ -60,7 +60,7 @@ int MusicCorePlayerBase::FillQueryInfo(MusicCoreSlotQueryHeader *outInfo,
 }
 
 /* 0x811DD1B8 */
-__attribute__((noinline)) int MusicCorePlayerBase::PopError(uint32_t *ioSize, int rejMode,
+int MusicCorePlayerBase::PopError(uint32_t *ioSize, int rejMode,
 				  void *outBuf, uint8_t *outHasError)
 {
 	if (rejMode == 1 && m_hasPendingRej == 0) {
@@ -121,7 +121,7 @@ MusicCorePlayerBase *MusicCoreEngine::GetPlayerSlot(uint8_t slotId, uint8_t requ
 }
 
 /* 0x811D5E02 */
-__attribute__((noinline)) int MusicCoreEngine::GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc)
+int MusicCoreEngine::GetMeta(uint8_t slotId, MusicCoreMetaBufDesc *desc)
 {
 	MusicCorePlayerBase *slot = GetPlayerSlot(slotId, 1);
 	if (slot == NULL)
@@ -314,7 +314,7 @@ extern "C" int sceKernelDelayThread(unsigned int usec);
 extern "C" int sceAudioOutSetVolume(int port, int flags, int *vol);
 
 /* 0x811D6226 */
-__attribute__((noinline)) int MusicCoreEngine::SetAudioMute(uint8_t muted, uint32_t *outDelayMs)
+int MusicCoreEngine::SetAudioMute(uint8_t muted, uint32_t *outDelayMs)
 {
 	return m_audioOutput.SetMute(muted, outDelayMs);
 }
@@ -1384,7 +1384,7 @@ int MusicCoreEngine::Stop()
 }
 
 /* 0x811D8F2C */
-__attribute__((noinline)) int MusicCoreEngine::MapError(int errCode)
+int MusicCoreEngine::MapError(int errCode)
 {
 	if (errCode == 0)
 		return 0;
@@ -1519,7 +1519,7 @@ void MusicCoreEngine::UpdateSnapshotSlot(int slotType, const MusicCoreSlotQueryH
 }
 
 /* 0x811D6236 */
-__attribute__((noinline)) MusicCorePlayerBase *
+MusicCorePlayerBase *
 MusicCoreEngine::FindInactiveSlot(int8_t slotType)
 {
 	MusicCoreSlotPool *pool = NULL;
@@ -1552,7 +1552,7 @@ MusicCoreEngine::FindInactiveSlot(int8_t slotType)
 }
 
 /* 0x811D629E */
-__attribute__((noinline)) MusicCorePlayerBase *
+MusicCorePlayerBase *
 MusicCoreEngine::FindBusySlot(int8_t slotType)
 {
 	MusicCoreSlotPool *pool = NULL;
@@ -1585,7 +1585,7 @@ MusicCoreEngine::FindBusySlot(int8_t slotType)
 }
 
 /* 0x811D6AE4 */
-__attribute__((noinline)) MusicCorePlayerBase *
+MusicCorePlayerBase *
 MusicCoreEngine::GetSlotByCategory(int8_t slotType, uint8_t index, uint8_t requireActive)
 {
 	MusicCoreSlotPool *pool = NULL;
@@ -1612,7 +1612,7 @@ MusicCoreEngine::GetSlotByCategory(int8_t slotType, uint8_t index, uint8_t requi
 }
 
 /* 0x811D6306 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdOpenSlot(const MusicCoreMsgItem *item,
 				   MusicCoreCmdReply *outReply, uint8_t *ioFlags)
 {
@@ -1647,7 +1647,7 @@ MusicCoreEngine::HandleCmdOpenSlot(const MusicCoreMsgItem *item,
 }
 
 /* 0x811D63B0 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdCloseSlot(const MusicCoreMsgItem *item, uint8_t *ioFlags)
 {
 	if (item->cmdCode != 0x810Cu || item->reqBuf == NULL)
@@ -1673,7 +1673,7 @@ MusicCoreEngine::HandleCmdCloseSlot(const MusicCoreMsgItem *item, uint8_t *ioFla
 }
 
 /* 0x811D6B4C */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdSuspendAll(const MusicCoreMsgItem *item, uint8_t *ioFlags)
 {
 	if (item->cmdCode != 0x8107u || item->reqBuf == NULL)
@@ -1720,7 +1720,7 @@ MusicCoreEngine::HandleCmdSuspendAll(const MusicCoreMsgItem *item, uint8_t *ioFl
 }
 
 /* 0x811D6C7C */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdSetPlaylist(const MusicCoreMsgItem *item)
 {
 	if (item->cmdCode != 0x8109u || item->reqBuf == NULL)
@@ -1748,7 +1748,7 @@ MusicCoreEngine::HandleCmdSetPlaylist(const MusicCoreMsgItem *item)
 }
 
 /* 0x811D6D0E */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdSelectSlot(const MusicCoreMsgItem *item, uint8_t *ioFlags)
 {
 	if (item->cmdCode != 0x810Au || item->reqBuf == NULL)
@@ -1794,7 +1794,7 @@ MusicCoreEngine::HandleCmdSelectSlot(const MusicCoreMsgItem *item, uint8_t *ioFl
 }
 
 /* 0x811D6E6C */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdDbState(const MusicCoreMsgItem *item, uint8_t *ioFlags)
 {
 	if (item->cmdCode != 0x8400u || item->reqBuf == NULL)
@@ -1823,7 +1823,7 @@ MusicCoreEngine::HandleCmdDbState(const MusicCoreMsgItem *item, uint8_t *ioFlags
 }
 
 /* 0x811D6F1C */
-__attribute__((noinline)) MusicCorePlayerBase *
+MusicCorePlayerBase *
 MusicCoreEngine::SelectTopPrioritySlot(int minPriority)
 {
 	int appPrio = -1, appCap = -1;
@@ -1882,7 +1882,7 @@ MusicCoreEngine::SelectTopPrioritySlot(int minPriority)
 }
 
 /* 0x811D70D6 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleCmdBgmPriority(const MusicCoreMsgItem *item, uint8_t *ioFlags)
 {
 	if (item->cmdCode != 0x8800u || item->reqBuf == NULL)
@@ -1984,7 +1984,7 @@ MusicCoreEngine::HandleCmdBgmPriority(const MusicCoreMsgItem *item, uint8_t *ioF
 }
 
 /* 0x811D732E */
-__attribute__((noinline)) int MusicCoreEngine::HasActiveMetaReady()
+int MusicCoreEngine::HasActiveMetaReady()
 {
 	for (int i = 0; i < 1; ++i) {
 		MusicCorePlayerBase *s = GetSlotByCategory(1, static_cast<uint8_t>(i), 1);
@@ -2005,7 +2005,7 @@ __attribute__((noinline)) int MusicCoreEngine::HasActiveMetaReady()
 }
 
 /* 0x811D73B0 */
-__attribute__((noinline)) int MusicCoreEngine::ApplyBgmPriority()
+int MusicCoreEngine::ApplyBgmPriority()
 {
 	MusicCorePlayerBase *top = SelectTopPrioritySlot(-1);
 	if (top != NULL) {
@@ -2036,7 +2036,7 @@ __attribute__((noinline)) int MusicCoreEngine::ApplyBgmPriority()
 }
 
 /* 0x811D7466 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::SwitchActiveSlot(uint8_t *ioFlags, int argA, int argB, uint8_t argC)
 {
 	(void)argA;
@@ -2097,7 +2097,7 @@ MusicCoreEngine::SwitchActiveSlot(uint8_t *ioFlags, int argA, int argB, uint8_t 
 }
 
 /* 0x811D762A */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::HandleEngineCmd(const MusicCoreMsgItem *item,
 				 MusicCoreCmdReply *outReply, uint8_t *ioFlags)
 {
@@ -2198,7 +2198,7 @@ MusicCoreEngine::HandleEngineCmd(const MusicCoreMsgItem *item,
 }
 
 /* 0x811D7922 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::SendDeferredInternal(const MusicCoreMsgItem *item)
 {
 	if (m_threadId == -1)
@@ -2232,7 +2232,7 @@ MusicCoreEngine::SendDeferredInternal(const MusicCoreMsgItem *item)
 }
 
 /* 0x811D7B80 */
-__attribute__((noinline)) bool
+bool
 MusicCoreEngine::IsCmdBlockedByPending(const MusicCoreMsgItem *item)
 {
 	if (item == NULL || m_activeType == 0xFFu)
@@ -2246,7 +2246,7 @@ MusicCoreEngine::IsCmdBlockedByPending(const MusicCoreMsgItem *item)
 }
 
 /* 0x811D8C98 */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::SaveSlotSnapshot(const MusicCoreSlotSnapshot *snap)
 {
 	int idx = musicCoreSlotIndex(snap->slotId);
@@ -2271,7 +2271,7 @@ MusicCoreEngine::SaveSlotSnapshot(const MusicCoreSlotSnapshot *snap)
 }
 
 /* 0x811D8D2E */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::DidSlotTrackChange(const MusicCoreSlotSnapshot *snap)
 {
 	int idx = musicCoreSlotIndex(snap->slotId);
@@ -2298,7 +2298,7 @@ MusicCoreEngine::DidSlotTrackChange(const MusicCoreSlotSnapshot *snap)
 }
 
 /* 0x811D8D9E */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::DidSlotSnapshotChange(const MusicCoreSlotSnapshot *snap)
 {
 	int idx = musicCoreSlotIndex(snap->slotId);
@@ -2343,7 +2343,7 @@ MusicCoreEngine::DidSlotSnapshotChange(const MusicCoreSlotSnapshot *snap)
 }
 
 /* 0x811D8FBA */
-__attribute__((noinline)) int
+int
 MusicCoreEngine::OnSlotStatusUpdate(MusicCoreSlotSnapshot snap,
 				    MusicCoreEngine *engine, uint8_t forceNotify)
 {
@@ -2522,7 +2522,7 @@ void MusicCoreEngine::OnShellResumeEvent(int eventId, const void *, SceSize, voi
 }
 
 /* 0x811D6636 */
-__attribute__((noinline)) void MusicCoreIdleTracker::UpdateStatus(int8_t nextStatus, uint64_t now)
+void MusicCoreIdleTracker::UpdateStatus(int8_t nextStatus, uint64_t now)
 {
 	if (nextStatus != -1 && status == nextStatus)
 		return;
@@ -2537,7 +2537,7 @@ __attribute__((noinline)) void MusicCoreIdleTracker::UpdateStatus(int8_t nextSta
 }
 
 /* 0x811D7BF6 */
-__attribute__((noinline)) void MusicCoreIdleTracker::CheckTimeout(uint64_t now)
+void MusicCoreIdleTracker::CheckTimeout(uint64_t now)
 {
 	if (idleSince == 0 || status < 0 || status > 2 || now <= idleSince)
 		return;
@@ -2576,7 +2576,7 @@ int MusicCoreEngine::NotifyAllSlots()
 }
 
 /* 0x811D6448 */
-__attribute__((noinline)) int MusicCoreEngine::HasSystemStateChanged(const MusicCoreSystemStateReport *report)
+int MusicCoreEngine::HasSystemStateChanged(const MusicCoreSystemStateReport *report)
 {
 	if (m_systemState.activePlayerType != report->activePlayerType ||
 	    m_systemState.playbackState != report->playbackState ||
@@ -2605,7 +2605,7 @@ __attribute__((noinline)) int MusicCoreEngine::HasSystemStateChanged(const Music
 }
 
 /* 0x811D66B0 */
-__attribute__((noinline)) void MusicCoreEngine::NotifySystemState(uint8_t force)
+void MusicCoreEngine::NotifySystemState(uint8_t force)
 {
 	MusicCoreSystemStateReport report;
 	sce_paf_memset(&report, 0, sizeof(report));
