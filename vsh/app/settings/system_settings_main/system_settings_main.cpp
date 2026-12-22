@@ -53,6 +53,7 @@
 #include "../security_settings_plugin/security_settings_plugin.h"
 #include "../sound_settings_plugin/sound_settings_plugin.h"
 #include "../system_settings_plugin/system_settings_plugin.h"
+#include "../debug_settings_plugin/debug_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -889,10 +890,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/accessibility_plugin.rco";
 	} else if (param.name == "debug_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* debugSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* debugSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* debugSettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* debugSettingsPluginExit */
+		param.init_func = debugSettingsPluginInit;
+		param.start_func = debugSettingsPluginStart;
+		param.stop_func = debugSettingsPluginStop;
+		param.exit_func = debugSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/debug_settings_plugin.rco";
 #if FW_TYPE_TOOL
 	} else if (param.name == "empr_settings_plugin") {

@@ -44,6 +44,7 @@ enum TelephonyMethod {
 	TELEPHONY_METHOD_UNBLOCK_PIN = 0x05000E,
 	TELEPHONY_METHOD_GET_PIN_STATUS = 0x050011,
 	TELEPHONY_METHOD_GET_PIN_REMAIN = 0x050012,
+	TELEPHONY_METHOD_DELETE_ALL_SMS_MESSAGE = 0x050019,
 	TELEPHONY_METHOD_SET_APN_INFO_TEMP = 0x05001A,
 	TELEPHONY_METHOD_SET_APN_INFO_SAVE = 0x05001B,
 	TELEPHONY_METHOD_SET_APN_INFO_WITH_BILLING_PLAN = 0x05001C,
@@ -58,12 +59,16 @@ enum TelephonyMethod {
 	TELEPHONY_METHOD_SET_REGISTRATION_APP_NET_MODE = 0x05002E,
 	TELEPHONY_METHOD_CHECK_SIM_CONDITION = 0x050032,
 	TELEPHONY_METHOD_GET_CONTROL_KEY_STATE = 0x050033,
+	TELEPHONY_METHOD_ENABLE_USB_SETTING = 0x050035,
+	TELEPHONY_METHOD_DISABLE_USB_SETTING = 0x050036,
 	TELEPHONY_METHOD_IS_3G_MODEL = 0x050037,
 	TELEPHONY_METHOD_GET_IS_APN_INIT = 0x050038,
 	TELEPHONY_METHOD_GET_CONDITION_ERROR = 0x05003B,
 	TELEPHONY_METHOD_GET_CURRENT_SIGNAL_LEVEL = 0x050040,
 	TELEPHONY_METHOD_SET_BILLING_PLAN = 0x050041,
 	TELEPHONY_METHOD_GET_BILLING_PLAN = 0x050042,
+	TELEPHONY_METHOD_SET_CARRIER_TEST_INFO_DETAIL = 0x050044,
+	TELEPHONY_METHOD_GET_CARRIER_TEST_INFO = 0x050045,
 	TELEPHONY_METHOD_SET_DEBUG_FORCE_FLAG = 0x050048,
 	TELEPHONY_METHOD_GET_DEBUG_FORCE_FLAG = 0x050049,
 	TELEPHONY_METHOD_RELEASE_PDP_CONTEXT = 0x05004E,
@@ -665,4 +670,41 @@ int sceTelephonyInternalCheckImsiForOperatorCode(const int *operatorCode)
 	sce_paf_memset(header, 0, sizeof(header));
 	return invokeSetData<TELEPHONY_METHOD_CHECK_IMSI_FOR_OPERATOR_CODE, sizeof(int)>(SceShellSvc_B31E7F1C(), header,
 		operatorCode);
+}
+
+int sceTelephonyInternalDeleteAllSmsMessage(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_DELETE_ALL_SMS_MESSAGE>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalEnableUsbSetting(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_ENABLE_USB_SETTING>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalDisableUsbSetting(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_DISABLE_USB_SETTING>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalSetCarrierTestInfoDetail(int enable)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetValue<TELEPHONY_METHOD_SET_CARRIER_TEST_INFO_DETAIL>(SceShellSvc_B31E7F1C(), header, enable);
+}
+
+int sceTelephonyInternalGetCarrierTestInfo(char *infoBuf)
+{
+	if (infoBuf == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_CARRIER_TEST_INFO, 257>(SceShellSvc_B31E7F1C(), header, infoBuf);
 }

@@ -105,5 +105,10 @@ int sceTelephonyInternalSetDebugForceFlag(int flag);
 int sceTelephonyInternalGetDebugForceFlag(int *flag);
 int sceTelephonyInternalReleasePdpContext(void);
 int sceTelephonyInternalCheckImsiForOperatorCode(const int *operatorCode);
+int sceTelephonyInternalDeleteAllSmsMessage(void);
+int sceTelephonyInternalEnableUsbSetting(void);
+int sceTelephonyInternalDisableUsbSetting(void);
+int sceTelephonyInternalSetCarrierTestInfoDetail(int enable);
+int sceTelephonyInternalGetCarrierTestInfo(char *infoBuf);
 
 #endif /* SCE_TELEPHONY_INTERNAL_H */

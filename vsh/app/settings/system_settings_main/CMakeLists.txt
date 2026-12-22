@@ -133,6 +133,16 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/common/bgdl_client.cpp
 	${SETTINGS_ROOT}/common/size_text_util.cpp
 	${SETTINGS_ROOT}/common/livearea_util.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_settings_plugin.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_visibility_tables.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_network_page.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_mobile_page.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_multi_account.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_np_page.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_system_page.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_coredump_page.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_misc_pages.cpp
+	${SETTINGS_ROOT}/debug_settings_plugin/debug_info_views.cpp
 	${SETTINGS_ROOT}/empr_settings_plugin/empr_settings_plugin.cpp
 	${SETTINGS_ROOT}/idu_settings_plugin/idu_download_job.cpp
 	${SETTINGS_ROOT}/idu_settings_plugin/idu_settings_plugin.cpp
@@ -160,6 +170,9 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_debug_stub.c
+	${PSP2_SRC}/vsh/app/shell/src/dbsetup/dbrecovery_lib.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -308,6 +321,47 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
 	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;VSH_IO_MOUNT_NO_PATH_SIZE"
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_debug_stub.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+if(FW_TYPE STREQUAL "TOOL")
+	target_sources(vs0_app_NPXS10015_eboot PRIVATE
+		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_lib.cpp
+		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_context.cpp
+		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_rpc.cpp
+		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_api.cpp
+		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_util.cpp
+	)
+	target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
+		${PSP2_SRC}/vsh/app/common/src/mtp_client
+		${PSP2_SRC}/vsh/app/common/src/bXCe
+	)
+endif()
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_settings_plugin.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z18debugMenuFlagsInitv+_ZN20DebugSettingsManager8InstanceEv+_ZN20DebugSettingsManager7DestroyEv+_ZN20DebugSettingsManager4InitEPN3paf6PluginE+_ZN20DebugSettingsManager4TermEPN3paf6PluginE+_ZN20DebugSettingsManager10OnPageInitEPKciPN3paf2ui5SceneE+_ZN20DebugSettingsManager14OnPageActivateEPKciPN3paf2ui5SceneE+_ZN20DebugSettingsManager16OnPageDeactivateEPKciPN3paf2ui5SceneE+_ZN20DebugSettingsManager14OnCheckVisibleEPKcPb+_ZN20DebugSettingsManager10OnGetValueEPKcP7Element+_ZN20DebugSettingsManager12OnPostCreateEPKcPN3paf2ui6WidgetE+_ZN20DebugSettingsManager10OnSetValueEPKcS1_PN3paf2ui6WidgetE+_ZN20DebugSettingsManager13OnUpdateValueEPKcS1_PN3paf2ui6WidgetE+_ZN20DebugSettingsManager9OnPageEndEPKc+_ZN13DebugPageBaseC2Ev+_ZN13DebugPageBaseD2Ev+_ZN16DebugDefaultPageC1Ev+_Z22debugRemoveAvContentDbi+_Z18debugRemoveShellDbi"
+)
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_multi_account.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN19MultiAccountManager8doDeleteEj"
+)
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_np_page.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z22addMultiAccountElementi+_Z30startNoticeUpgradableStatusJobv"
+)
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_misc_pages.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z20showIduConfirmDialogPKcS0_PN3paf2ui6WidgetE+_Z26showBootParamRestartDialogPKcS0_PN3paf2ui6WidgetE+_Z23showLibgxmRestartDialogi"
+)
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_coredump_page.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN15CoreDumpManager8instanceEv+_ZN15CoreDumpManager5clearEv+_ZN15CoreDumpManager9startLoadEPFviPvES0_+_ZN15CoreDumpManager9startCopyEPFviPvES0_+_ZN15CoreDumpManager11startDeleteEPFviPvES0_+_ZN15CoreDumpLoadJobC1EPFviRKN3paf6vectorINS0_12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEENS5_IS7_EEEEPvESC_+_ZN15CoreDumpCopyJobC1ERKN3paf6vectorINS0_12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEENS5_IS7_EEEEPFviPvESC_+_ZN17CoreDumpDeleteJobC1ERKN3paf6vectorINS0_12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEENS5_IS7_EEEEPFviPvESC_"
+)
+set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_info_views.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z26initNatTraversalInfoLabelsPN3paf2ui6WidgetEPNS_6PluginE+_Z16actMtpDisconnectv+_Z19actMtpHttpGetToFilePKcS0_+_Z19actMtpGetObjectOhfiiPKciPi+_ZN25ActMtpObjectStatusHandler15parseCommonAttrEPKcjPKN4bXCe4AttrE+_ZN25ActMtpObjectStatusHandler14parseGameAttrsEPKN4bXCe13AttributeListE+_ZN25ActMtpObjectStatusHandler11notifyEntryEv+_ZN24ActMtpObjectStatusParser10InitializeEPFvPK17ActMtpObjectEntryPvES3_+_ZN24ActMtpObjectStatusParser9TerminateEv+_ZN24ActMtpObjectStatusParser5ParseEPKcib+_ZN24ActMtpObjectStatusParserD1Ev"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/dbsetup/dbrecovery_lib.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xnoinline=_Z23dbRecoverySetErrorFlagsj"
 )
 set_source_files_properties(${SETTINGS_ROOT}/idu_settings_plugin/idu_mc_jobs.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca17calcXmcVolumeSizeEyy+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca18formatXmcPartitionEh+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca12formatXmcAllEPFvjPvES0_+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca15umountForFormatEv"
