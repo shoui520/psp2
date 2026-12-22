@@ -182,4 +182,20 @@ int AppInfoSClientImplG::GetAppInfoValue(const paf::string *titleId, unsigned in
 	s_appInfoSClientGMutex.Unlock();
 	return result;
 }
+
+SceInt64 AppInfoSClientImplG::GetConfigInt64(int key, SceInt64 defaultValue)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return defaultValue;
+	}
+	if (m_connection == NULL)
+		return defaultValue;
+
+	SceInt64 result = AppDbGetConfigInt64(m_connection, key, defaultValue);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
 #endif

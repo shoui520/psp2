@@ -91,4 +91,11 @@ int AppInfoSClientG::GetAppInfoValue(const paf::string *titleId, unsigned int ke
 		return LSDB_ERROR_NOT_READY;
 	return m_impl->GetAppInfoValue(titleId, key, value);
 }
+
+SceInt64 AppInfoSClientG::GetConfigInt64(int key, SceInt64 defaultValue)
+{
+	if (m_impl == NULL)
+		return defaultValue;
+	return m_impl->GetConfigInt64(key, defaultValue);
+}
 #endif
