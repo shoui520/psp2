@@ -38,15 +38,10 @@ struct PsnPageFactoryEntry {
 	PsnPageHandlerBase *(*createFn)(void);
 };
 
-static PsnPageHandlerBase *createDefaultPage(void)
-{
-	return new PsnPageHandlerBase();
-}
-
 static const PsnPageFactoryEntry kPageFactories[34] = {
 	{ "psn_settings",             psnCreateMainPage },
-	{ "profile",                  createDefaultPage },
-	{ "account_management",       createDefaultPage },
+	{ "profile",                  psnCreateProfilePage },
+	{ "account_management",       psnCreateAccountInfoPage },
 	{ "select_avatar",            psnCreateAvatarPage },
 	{ "select_panel",             psnCreatePanelPage },
 	{ "auto_update",              psnCreateAutoUpdatePage },
@@ -76,8 +71,8 @@ static const PsnPageFactoryEntry kPageFactories[34] = {
 	{ "eula",                     psnCreateEulaPage },
 	{ "facebook",                 psnCreateFacebookPage },
 	{ "facebook_delete_account",  psnCreateFacebookPage },
-	{ "twitter",                  createDefaultPage },
-	{ "twitter_delete_account",   createDefaultPage },
+	{ "twitter",                  psnCreateTwitterPage },
+	{ "twitter_delete_account",   psnCreateTwitterDeletePage },
 };
 
 static void onSigninComplete(SceInt32, void *)
@@ -608,4 +603,9 @@ void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata)
 {
 	if (cb != NULL)
 		cb(0, userdata);
+}
+
+void *psnPageManagerGetImageCache(void)
+{
+	return psnImageCacheGetHandle(s_imageCache);
 }

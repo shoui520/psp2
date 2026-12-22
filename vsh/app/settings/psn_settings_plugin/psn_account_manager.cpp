@@ -4,6 +4,11 @@
  * (0x810655c4..0x8106ec4c CEX).
  */
 #include "psn_settings_internal.h"
+
+extern "C" {
+int SceNpActivityNet_348268A0(PsnActivityAllocFn mallocFunc, PsnActivityFreeFn freeFunc);
+int32_t SceNpManager_E45E4003(void *outInfo);
+}
 #include <common/encoded_string.h>
 
 extern "C" {
@@ -1118,4 +1123,393 @@ SceInt32 psnAccountManagerGetAvatarInfo(SceInt32, SceInt32, PsnAvatarItemInfo *o
 		outInfo->url = "";
 	}
 	return PSN_ERR_INVALID_STATE;
+}
+
+bool psnAccountManagerIsTwitterRestricted(void)
+{
+	return false;
+}
+
+void psnAccountManagerFetchTwitterAuth(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerDeleteTwitterAccount(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+const wchar_t *psnAccountManagerGetAboutMe(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetDefaultLanguage(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetLanguageName(SceInt32)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetMyLanguage1(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetMyLanguage2(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetMyLanguage3(void)
+{
+	return L"";
+}
+
+const char *psnAccountManagerGetAvatarUrl(void)
+{
+	return "";
+}
+
+SceUInt32 psnAccountManagerGetPanelColor(void)
+{
+	return 0;
+}
+
+void psnAccountManagerSetAvatar(SceInt32, const char *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerCancelRequest(void)
+{
+	psnHttpXmlAbort();
+}
+
+SceInt32 psnAccountManagerGetCountryId(void)
+{
+	if (s_accountData != NULL && s_accountData->countryStr[0] != '\0') {
+		return (static_cast<SceInt32>(static_cast<SceUInt8>(s_accountData->countryStr[0])) << 8) |
+			static_cast<SceInt32>(static_cast<SceUInt8>(s_accountData->countryStr[1]));
+	}
+	return 0;
+}
+
+const wchar_t *psnAccountManagerGetCountryName(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetGender(void)
+{
+	return L"";
+}
+
+SceInt32 psnAccountManagerGetLocaleFromName(const wchar_t *)
+{
+	return psnAccountManagerGetLocale();
+}
+
+const wchar_t *psnAccountManagerGetLanguageDisplayName(SceInt32)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetCurrentLanguageName(void)
+{
+	return L"";
+}
+
+void psnAccountManagerGetAvailableLanguages(SceInt32 *outCount, const SceInt32 **outLocales)
+{
+	if (outCount != NULL)
+		*outCount = 0;
+	if (outLocales != NULL)
+		*outLocales = NULL;
+}
+
+SceInt32 psnAccountManagerGetNameOrder(void)
+{
+	return 1;
+}
+
+SceInt32 psnAccountManagerGetAddressFormatType(void)
+{
+	return 1;
+}
+
+SceInt32 psnAccountManagerGetPostcodeKeyboardType(void)
+{
+	return 0;
+}
+
+bool psnAccountManagerHasPostcodeSearch(void)
+{
+	return false;
+}
+
+bool psnAccountManagerHasOptin(void)
+{
+	return (s_accountData != NULL && s_accountData->loaded);
+}
+
+bool psnAccountManagerHasOptinPartner(void)
+{
+	return false;
+}
+
+bool psnAccountManagerIsNameReadOnly(void)
+{
+	return false;
+}
+
+bool psnAccountManagerHasStateList(void)
+{
+	return false;
+}
+
+void psnAccountManagerGetStateList(SceInt32 *outCount, const paf::wstring **outList)
+{
+	if (outCount != NULL)
+		*outCount = 0;
+	if (outList != NULL)
+		*outList = NULL;
+}
+
+bool psnAccountManagerHasCityList(void)
+{
+	return false;
+}
+
+void psnAccountManagerGetCityList(const paf::wstring *, SceInt32 *outCount, const paf::wstring **outList)
+{
+	if (outCount != NULL)
+		*outCount = 0;
+	if (outList != NULL)
+		*outList = NULL;
+}
+
+const wchar_t *psnAccountManagerGetMaskedPassword(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetFirstName(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetLastName(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetAddress1(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetAddress2(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetAddress3(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetCity(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetState(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetPostcode(void)
+{
+	return L"";
+}
+
+void psnAccountManagerSearchPostcode(const paf::wstring *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+const wchar_t *psnAccountManagerGetSearchAddress1(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetSearchCity(void)
+{
+	return L"";
+}
+
+const wchar_t *psnAccountManagerGetSearchState(void)
+{
+	return L"";
+}
+
+SceInt32 psnAccountManagerGetOptin(void)
+{
+	return 1;
+}
+
+SceInt32 psnAccountManagerGetOptinPartner(void)
+{
+	return 1;
+}
+
+bool psnAccountManagerHasEmailVerifyNotice(void)
+{
+	if (s_accountData != NULL)
+		return s_accountData->hasGlobalXml;
+	return false;
+}
+
+void psnAccountManagerFetchAccountInfo(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchLanguageInfo(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchNameInfo(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchStateCityList(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchAddressInfo(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchOptinInfo(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerCheckLanguageEula(SceInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerAcceptLanguageEula(SceInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerSetLanguage(SceInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerChangeSigninId(const paf::wstring *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerChangeAccountPassword(const paf::wstring *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerSetName(const paf::wstring *, const paf::wstring *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerSetAddress(const paf::wstring *, const paf::wstring *,
+	const paf::wstring *, const paf::wstring *, const paf::wstring *,
+	const paf::wstring *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerSetOptin(SceInt32, SceInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchSigninResult(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+SceInt32 psnAccountManagerGetLastServerError(void)
+{
+	return 0;
 }

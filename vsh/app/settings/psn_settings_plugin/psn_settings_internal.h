@@ -80,7 +80,6 @@ int SceNpFriendPrivacyLevel_5F889D6B(void);
 typedef void *(*PsnActivityAllocFn)(SceSize size, void *user);
 typedef void (*PsnActivityFreeFn)(void *ptr, void *user);
 int SceNpActivityNet_2351D75A(void);
-int SceNpActivityNet_348268A0(PsnActivityAllocFn mallocFunc, PsnActivityFreeFn freeFunc);
 int SceNpActivityNet_F8049E41(int *context);
 int SceNpActivityNet_72346DA7(int context);
 int SceNpActivityNet_BE4CC2D1(int context, int mode);
@@ -93,7 +92,6 @@ int32_t SceNpManager_BF8921C8(SceInt32 *outEnabled);
 int32_t SceNpManager_B24FC028(SceInt32 *outState);
 int32_t SceNpManager_A775A452(SceInt32 arg);
 int32_t SceNpManager_4E94274C(void);
-int32_t SceNpManager_E45E4003(void *outInfo);
 int32_t SceNpManager_D4180D28(void);
 int32_t SceNpManager_DDF30B0E(void *outBuf);
 int32_t SceNpManager_6EA27D2A(SceInt32 reqId);
@@ -327,6 +325,71 @@ bool psnAccountManagerHasAvatarCategory(SceUInt32 idx);
 SceInt32 psnAccountManagerGetAvatarCount(SceUInt32 idx);
 void psnAccountManagerFetchAvatarRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 endIdx, PsnAsyncCallback *cb);
 SceInt32 psnAccountManagerGetAvatarInfo(SceInt32 catIdx, SceInt32 itemIdx, PsnAvatarItemInfo *outInfo);
+bool psnAccountManagerIsTwitterRestricted(void);
+void psnAccountManagerFetchTwitterAuth(PsnAsyncCallback *cb);
+void psnAccountManagerDeleteTwitterAccount(PsnAsyncCallback *cb);
+const wchar_t *psnAccountManagerGetAboutMe(void);
+const wchar_t *psnAccountManagerGetDefaultLanguage(void);
+const wchar_t *psnAccountManagerGetLanguageName(SceInt32 langId);
+const wchar_t *psnAccountManagerGetMyLanguage1(void);
+const wchar_t *psnAccountManagerGetMyLanguage2(void);
+const wchar_t *psnAccountManagerGetMyLanguage3(void);
+const char *psnAccountManagerGetAvatarUrl(void);
+SceUInt32 psnAccountManagerGetPanelColor(void);
+void psnAccountManagerSetAvatar(SceInt32 avatarId, const char *url, PsnAsyncCallback *cb);
+void psnAccountManagerCancelRequest(void);
+SceInt32 psnAccountManagerGetCountryId(void);
+const wchar_t *psnAccountManagerGetCountryName(void);
+const wchar_t *psnAccountManagerGetGender(void);
+SceInt32 psnAccountManagerGetLocaleFromName(const wchar_t *langName);
+const wchar_t *psnAccountManagerGetLanguageDisplayName(SceInt32 locale);
+const wchar_t *psnAccountManagerGetCurrentLanguageName(void);
+void psnAccountManagerGetAvailableLanguages(SceInt32 *outCount, const SceInt32 **outLocales);
+SceInt32 psnAccountManagerGetNameOrder(void);
+SceInt32 psnAccountManagerGetAddressFormatType(void);
+SceInt32 psnAccountManagerGetPostcodeKeyboardType(void);
+bool psnAccountManagerHasPostcodeSearch(void);
+bool psnAccountManagerHasOptin(void);
+bool psnAccountManagerHasOptinPartner(void);
+bool psnAccountManagerIsNameReadOnly(void);
+bool psnAccountManagerHasStateList(void);
+void psnAccountManagerGetStateList(SceInt32 *outCount, const paf::wstring **outList);
+bool psnAccountManagerHasCityList(void);
+void psnAccountManagerGetCityList(const paf::wstring *state, SceInt32 *outCount, const paf::wstring **outList);
+const wchar_t *psnAccountManagerGetMaskedPassword(void);
+const wchar_t *psnAccountManagerGetFirstName(void);
+const wchar_t *psnAccountManagerGetLastName(void);
+const wchar_t *psnAccountManagerGetAddress1(void);
+const wchar_t *psnAccountManagerGetAddress2(void);
+const wchar_t *psnAccountManagerGetAddress3(void);
+const wchar_t *psnAccountManagerGetCity(void);
+const wchar_t *psnAccountManagerGetState(void);
+const wchar_t *psnAccountManagerGetPostcode(void);
+void psnAccountManagerSearchPostcode(const paf::wstring *postcode, PsnAsyncCallback *cb);
+const wchar_t *psnAccountManagerGetSearchAddress1(void);
+const wchar_t *psnAccountManagerGetSearchCity(void);
+const wchar_t *psnAccountManagerGetSearchState(void);
+SceInt32 psnAccountManagerGetOptin(void);
+SceInt32 psnAccountManagerGetOptinPartner(void);
+bool psnAccountManagerHasEmailVerifyNotice(void);
+void psnAccountManagerFetchAccountInfo(PsnAsyncCallback *cb);
+void psnAccountManagerFetchLanguageInfo(PsnAsyncCallback *cb);
+void psnAccountManagerFetchNameInfo(PsnAsyncCallback *cb);
+void psnAccountManagerFetchStateCityList(PsnAsyncCallback *cb);
+void psnAccountManagerFetchAddressInfo(PsnAsyncCallback *cb);
+void psnAccountManagerFetchOptinInfo(PsnAsyncCallback *cb);
+void psnAccountManagerCheckLanguageEula(SceInt32 locale, PsnAsyncCallback *cb);
+void psnAccountManagerAcceptLanguageEula(SceInt32 locale, PsnAsyncCallback *cb);
+void psnAccountManagerSetLanguage(SceInt32 locale, PsnAsyncCallback *cb);
+void psnAccountManagerChangeSigninId(const paf::wstring *newId, PsnAsyncCallback *cb);
+void psnAccountManagerChangeAccountPassword(const paf::wstring *newPw, PsnAsyncCallback *cb);
+void psnAccountManagerSetName(const paf::wstring *firstName, const paf::wstring *lastName, PsnAsyncCallback *cb);
+void psnAccountManagerSetAddress(const paf::wstring *addr1, const paf::wstring *addr2,
+	const paf::wstring *addr3, const paf::wstring *city, const paf::wstring *state,
+	const paf::wstring *postcode, PsnAsyncCallback *cb);
+void psnAccountManagerSetOptin(SceInt32 optin, SceInt32 optinPartner, PsnAsyncCallback *cb);
+void psnAccountManagerFetchSigninResult(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetLastServerError(void);
 extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
@@ -387,6 +450,7 @@ void psnMarkInitDone(void);
 void psnSignOut(PsnPageHandlerBase *page);
 void psnOpenSubPage(PsnPageHandlerBase *page, const char *xmlName, SceInt32 flags);
 void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
+void *psnPageManagerGetImageCache(void);
 extern PsnHttpClient *g_psnPageHttpClient;
 
 typedef void (*PsnPanelSelectCallback)(SceInt32 panelId, const char *url, SceUInt32 color);
@@ -411,6 +475,22 @@ PsnPageHandlerBase *psnCreateAvatarPage(void);
 PsnPageHandlerBase *psnCreateEulaPage(void);
 PsnPageHandlerBase *psnCreateMainPage(void);
 PsnPageHandlerBase *psnCreatePolicyViewPage(void);
+PsnPageHandlerBase *psnCreateTwitterPage(void);
+PsnPageHandlerBase *psnCreateTwitterDeletePage(void);
+PsnPageHandlerBase *psnCreateProfilePage(void);
+PsnPageHandlerBase *psnCreateAccountInfoPage(void);
+
+/* PsnAddressInfo (0x81088730..0x81088a96) */
+class PsnAddressInfo {
+public:
+	explicit PsnAddressInfo(const char *prefix);
+	bool isFieldVisible(const char *elementId) const;
+	void reorderFields(void) const;
+
+	paf::string m_prefix;
+	const char *const *m_fields;
+	SceUInt32 m_fieldCount;
+};
 
 /* psn_ui_util.cpp */
 struct PsnImageCacheParam {

@@ -278,6 +278,9 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_eula_page.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_main_page.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_policy_view_page.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_page.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_profile_page.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_account_info_page.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/privacy_level.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/message_setting.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/status_client.c
