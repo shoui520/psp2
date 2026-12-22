@@ -133,6 +133,21 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/common/bgdl_client.cpp
 	${SETTINGS_ROOT}/common/size_text_util.cpp
 	${SETTINGS_ROOT}/common/livearea_util.cpp
+	${SETTINGS_ROOT}/common/theme_util.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/theme_settings_plugin.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/theme_main_page.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/custom_theme_detail_page.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/custom_theme_info_page.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/start_screen_pages.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/custom_themes_page.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/theme_item_base.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/theme_model.cpp
+	${SETTINGS_ROOT}/theme_settings_plugin/theme_store_item.cpp
+	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_store.cpp
+	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_file.cpp
+	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_reader.cpp
+	${PSP2_SRC}/vsh/app/shell/src/nsx/nsx_xml_sax.cpp
+	${PSP2_SRC}/vsh/app/photocam/utility/photo_export/server/mpo_parser.c
 	${SETTINGS_ROOT}/debug_settings_plugin/debug_settings_plugin.cpp
 	${SETTINGS_ROOT}/debug_settings_plugin/debug_visibility_tables.cpp
 	${SETTINGS_ROOT}/debug_settings_plugin/debug_network_page.cpp
@@ -210,6 +225,8 @@ target_compile_definitions(vs0_app_NPXS10015_eboot PRIVATE
 	PAF_PRX_LOADER_HEAP_SIZE=0x700000
 	PAF_V4_OP_ALWAYS_INLINE
 	FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
+	SHELL_THEME_READER_ONLY
+	MPO_PARSER_EXIF_EXTRA
 )
 
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
@@ -358,6 +375,19 @@ set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_coredum
 )
 set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_info_views.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_Z26initNatTraversalInfoLabelsPN3paf2ui6WidgetEPNS_6PluginE+_Z16actMtpDisconnectv+_Z19actMtpHttpGetToFilePKcS0_+_Z19actMtpGetObjectOhfiiPKciPi+_ZN25ActMtpObjectStatusHandler15parseCommonAttrEPKcjPKN4bXCe4AttrE+_ZN25ActMtpObjectStatusHandler14parseGameAttrsEPKN4bXCe13AttributeListE+_ZN25ActMtpObjectStatusHandler11notifyEntryEv+_ZN24ActMtpObjectStatusParser10InitializeEPFvPK17ActMtpObjectEntryPvES3_+_ZN24ActMtpObjectStatusParser9TerminateEv+_ZN24ActMtpObjectStatusParser5ParseEPKcib+_ZN24ActMtpObjectStatusParserD1Ev"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_reader.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xnoinline=_ZN10NsxXmlNodeD1Ev"
+)
+set_source_files_properties(${SETTINGS_ROOT}/theme_settings_plugin/custom_themes_page.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN19ThemeListCellSource13RequestReloadEv+_ZN19ThemeListVisualizer14HideCheckmarksEv+_ZN19ThemeListVisualizer15ClearLastButtonEv+_ZN19ThemeListVisualizer15OnButtonFocusedEPN3paf2ui6WidgetE+_ZN19ThemeListVisualizer15OnButtonPressedEPN3paf2ui6WidgetE+_ZN16CustomThemesPage14ReloadFileListEv+_ZN16CustomThemesPage18UpdateListPositionEj"
+)
+set_source_files_properties(${SETTINGS_ROOT}/theme_settings_plugin/theme_item_base.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN43_GLOBAL__N__19_theme_item_base_cpp_d192417517PhotoWallpaperJob19PrepareWallpaperDirEv+_ZN43_GLOBAL__N__19_theme_item_base_cpp_d192417517PhotoWallpaperJob20CommitWallpaperFilesEii+_ZN43_GLOBAL__N__19_theme_item_base_cpp_d192417517PhotoWallpaperJob14SavePreviewPngEN3paf6common9SharedPtrINS1_5image5ImageEEE"
+)
+set_source_files_properties(${SETTINGS_ROOT}/theme_settings_plugin/theme_model.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN16ThemeDefaultItemC1EPN3paf6PluginERK9LsdbTheme+_ZN21ThemePreinstalledItemC1EPN3paf6PluginERK9LsdbTheme+_ZN15ThemeCustomItemC1EPN3paf6PluginERK9LsdbTheme+_ZN13ThemeTempItemC1EPN3paf6PluginERK9LsdbTheme"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/dbsetup/dbrecovery_lib.cpp

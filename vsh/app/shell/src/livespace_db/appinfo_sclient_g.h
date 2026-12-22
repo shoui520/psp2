@@ -27,6 +27,8 @@ public:
 #ifdef LSDB_SETTINGS_EXTRA
 	int GetAppInfoValue(const paf::string *titleId, unsigned int key, LsdbValue *value);
 	SceInt64 GetConfigInt64(int key, SceInt64 defaultValue);
+	int GetThemeIds(paf::vector<paf::string> *ids);
+	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
 #endif
 
 	dbutil::Connection *m_connection;
@@ -52,6 +54,8 @@ public:
 #ifdef LSDB_SETTINGS_EXTRA
 	int GetAppInfoValue(const paf::string *titleId, unsigned int key, LsdbValue *value);
 	SceInt64 GetConfigInt64(int key, SceInt64 defaultValue);
+	int GetThemeIds(paf::vector<paf::string> *ids);
+	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
 #endif
 
 	AppInfoSClientImplG *m_impl;

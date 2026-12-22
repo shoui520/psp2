@@ -84,6 +84,27 @@ const wchar_t *DateTimeSettingsModel::GetDateFormatString()
 	}
 }
 
+/* 0x81186ed6 */
+const wchar_t *DateTimeSettingsModel::GetDateTimeFormatString(bool showSeconds)
+{
+	if (m_timeFormat == 0)
+		return showSeconds ? L"%x %I:%M:%S %p" : L"%x %I:%M %p";
+	if (m_timeFormat == 1)
+		return showSeconds ? L"%x %H:%M:%S" : L"%x %H:%M";
+	return showSeconds ? L"%x %H:%M:%S" : L"%x %H:%M";
+}
+
+/* 0x81186f2a */
+void DateTimeSettingsModel::FormatDateTime(const SceDateTime *dt, paf::wstring *out,
+					   bool showSeconds)
+{
+	wchar_t buf[64] = { 0 };
+	paf::datetime::DateTime pdt(dt->year, dt->month, dt->day, dt->hour, dt->minute,
+				    dt->second, dt->microsecond);
+	pdt.Format(buf, 64, GetDateTimeFormatString(showSeconds), false);
+	out->assign(buf, sce_paf_wcslen(buf));
+}
+
 /* 0x81186e0a */
 SceInt32 DateTimeSettingsModel::ApplyPafDateTimeFormat()
 {

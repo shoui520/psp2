@@ -53,6 +53,7 @@
 #include "../security_settings_plugin/security_settings_plugin.h"
 #include "../sound_settings_plugin/sound_settings_plugin.h"
 #include "../system_settings_plugin/system_settings_plugin.h"
+#include "../theme_settings_plugin/theme_settings_plugin.h"
 #include "../debug_settings_plugin/debug_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
@@ -876,10 +877,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/peripherals_settings_plugin.rco";
 	} else if (param.name == "theme_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* themeSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* themeSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* themeSettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* themeSettingsPluginExit */
+		param.init_func = themeSettingsPluginInit;
+		param.start_func = themeSettingsPluginStart;
+		param.stop_func = themeSettingsPluginStop;
+		param.exit_func = themeSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/theme_settings_plugin.rco";
 	} else if (param.name == "accessibility_plugin") {
 		param.set_param_func = emptySetParamFn;

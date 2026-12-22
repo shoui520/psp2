@@ -98,4 +98,18 @@ SceInt64 AppInfoSClientG::GetConfigInt64(int key, SceInt64 defaultValue)
 		return defaultValue;
 	return m_impl->GetConfigInt64(key, defaultValue);
 }
+
+int AppInfoSClientG::GetThemeIds(paf::vector<paf::string> *ids)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetThemeIds(ids);
+}
+
+int AppInfoSClientG::GetTheme(const paf::string *id, int language, LsdbTheme *theme)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetTheme(id, language, theme);
+}
 #endif

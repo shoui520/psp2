@@ -23,7 +23,9 @@
 #include <thread/thread.h>
 #include <plugin.h>
 #include "livespace_db.h"
+#ifndef LSDB_SKIP_KEYS_H
 #include "lsdb_keys.h"
+#endif
 #include "livearea.h"
 #include <activity_db/activity_db.h>
 #include <activity_db/activity_db_internal.h>

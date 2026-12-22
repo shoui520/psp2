@@ -26,6 +26,8 @@ public:
 
 	SceInt32 ApplyRtcConf();
 	__attribute__((noinline)) const wchar_t *GetDateFormatString();
+	const wchar_t *GetDateTimeFormatString(bool showSeconds);
+	void FormatDateTime(const SceDateTime *dt, paf::wstring *out, bool showSeconds);
 	__attribute__((noinline)) SceInt32 ApplyPafDateTimeFormat();
 	SceInt32 SetDateFormat(SceInt32 fmt);
 	SceInt32 SetTimeFormat(SceInt32 fmt);

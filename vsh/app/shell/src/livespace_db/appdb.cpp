@@ -2534,13 +2534,27 @@ static __attribute__((noinline)) int AppDbBindUriTitles(RefPtr<Statement> *state
 }
 
 /* a time column, kept as text */
+#ifdef LSDB_SETTINGS_EXTRA
+#include <rtc/rtc.h>
+static __attribute__((noinline)) SceUInt64 AppDbParseTime(const char *text)
+{
+	uint64_t tick = 0;
+	paf::rtc::ParseSQLiteDateTime(&tick, text);
+	return tick;
+}
+#endif
+
 static inline SceUInt64 AppDbColumnTime(RefPtr<Statement> *statement, int column)
 {
 	dbutil::Value value;
 
 	memset(&value, 0, sizeof(value));
 	(*statement)->GetValue(column, &value);
+#ifdef LSDB_SETTINGS_EXTRA
+	return value.type == SQLITE_TEXT ? AppDbParseTime(value.data.text) : 0;
+#else
 	return value.type == SQLITE_TEXT ? SceActivityDb_ADFC2C4C(value.data.text) : 0;
+#endif
 }
 
 /*

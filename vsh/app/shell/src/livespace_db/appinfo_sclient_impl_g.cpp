@@ -198,4 +198,36 @@ SceInt64 AppInfoSClientImplG::GetConfigInt64(int key, SceInt64 defaultValue)
 	s_appInfoSClientGMutex.Unlock();
 	return result;
 }
+
+int AppInfoSClientImplG::GetThemeIds(paf::vector<paf::string> *ids)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetThemeIds(m_connection, ids);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+
+int AppInfoSClientImplG::GetTheme(const paf::string *id, int language, LsdbTheme *theme)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetTheme(m_connection, id, language, theme);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
 #endif
