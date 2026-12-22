@@ -58,6 +58,7 @@
 #include "../debug_settings_plugin/debug_settings_plugin.h"
 #include "../system_update_plugin/src/system_update_plugin.h"
 #include "../wifi_settings_plugin/wifi_settings_plugin.h"
+#include "../psn_settings_plugin/psn_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -796,10 +797,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/telephony_settings_plugin.rco";
 	} else if (param.name == "psn_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* psnSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* psnSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* psnSettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* psnSettingsPluginExit */
+		param.init_func = psnSettingsPluginInit;
+		param.start_func = psnSettingsPluginStart;
+		param.stop_func = psnSettingsPluginStop;
+		param.exit_func = psnSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/psn_settings_plugin.rco";
 	} else if (param.name == "notification_settings_plugin") {
 		param.set_param_func = emptySetParamFn;

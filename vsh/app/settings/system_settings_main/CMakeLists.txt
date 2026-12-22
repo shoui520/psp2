@@ -259,6 +259,88 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/notification_settings_plugin/notification_settings_plugin.cpp
 	${SETTINGS_ROOT}/peripherals_settings_plugin/peripherals_settings_plugin.cpp
 	${SETTINGS_ROOT}/powersave_settings_plugin/powersave_settings_plugin.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_settings_plugin.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_account_manager.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_commerce_http.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_page_manager.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_ui_util.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/privacy_level.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/message_setting.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/status_client.c
+	${PSP2_SRC}/vsh/app/common/src/np/activity/np_activity.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/abstract_context_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/context_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_object.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_lock_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_memory.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_mutex.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_simple_lock.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/abstract_component.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/auth/component_auth.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/context/component_context.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/http/component_http.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/command_executor/component_command_executor.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/utility/component_utility.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_generator/component_xml_generator.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/component_xml_parser.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/observer/abstract_xml_parser_subject.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_account_information_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_account_status_list_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_add_status_list_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_check_status_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_result_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_static_resource_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_status_detail_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_status_id_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_status_id_comment_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_status_info_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/xml_parser_status_timeline_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_xml_writer.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_hmac.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_add_comment.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_add_status_list.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_add_vote_good_job.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_check_status_update.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_account_information.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_friend_status_timeline.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_friend_status_timeline_by_title.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_static_resource.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_status_detail.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_status_info.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_status_info_with_callback.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_status_timeline_by_account.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_get_status_timeline_by_account_and_title.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_remove_comment.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_remove_status.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_remove_vote_good_job.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/command_set_account_information.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/common/activity_debug.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/component/xml_parser/handler/abstract_xml_parser_handler.cpp
+	${PSP2_SRC}/vsh/app/common/src/np/activity/command/abstract_command.cpp
+	${PSP2_SRC}/vsh/cdlg/src/friendlist_dialog/fl_trophy_client.cpp
+	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp
+	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_io.cpp
+	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_http.cpp
+	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_plugin.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_ctrl.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_ui.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_jobs.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/cg/programs.S
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_eula.cpp
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${SETTINGS_ROOT}/reset_plugin/reset_plugin.cpp
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
@@ -463,6 +545,52 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core
 	${PSP2_SRC}/sys/internal/usermode/src/libaes
 	${PSP2_SRC}/sys/internal/include
+	${PSP2_SRC}/vsh/app/common/src/signin_ext
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog
+	${PSP2_SRC}/vsh/cdlg/src/friendlist_dialog
+	${PSP2_SRC}/vsh/cdlg/src/friendlist2_dialog/src
+	${PSP2_SRC}/vsh/app/shell/src/np/trophy
+	${PSP2_SRC}/vsh/app/common/src/np/activity
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel
+)
+
+# Wave 14: PSN / NP Activity / FriendPrivacyLevel / TrophyNet / SigninExt donor properties
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/privacy_level.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/message_setting.c
+	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/status_client.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
+)
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/np/activity/component/auth/component_auth.cpp PROPERTIES
+	COMPILE_DEFINITIONS "SceNpManagerTicket_A30BF29A=SceNpManager_29C9B8A5;SceNpManagerTicket_2B813EC7=SceNpManager_80036A44;SceNpManagerTicket_37F7F258=SceNpManager_8D7981D4"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_plugin.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_ctrl.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_ui.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_signin_jobs.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_obj.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_eula.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
+	COMPILE_DEFINITIONS "PageBase=SigninExtPageBase"
+)
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_commerce.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=15
+	COMPILE_DEFINITIONS "PageBase=SigninExtPageBase"
+)
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_image_manager.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=25
+	COMPILE_DEFINITIONS "PageBase=SigninExtPageBase"
+)
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_reg.cpp PROPERTIES
+	COMPILE_DEFINITIONS "PageBase=SigninExtPageBase"
 )
 
 # Wave 12: updater_core, wordprocessor, mtpr2, update_mgr_stub, sha256, libaes properties
@@ -627,3 +755,6 @@ target_link_options(vs0_app_NPXS10015_eboot PRIVATE
 	-Wl,-u,getargc
 	-Wl,-u,getargv
 )
+
+include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
+psp2_paf_cg(vs0_app_NPXS10015_eboot "${PSP2_SRC}/vsh/app/common/src/signin_ext/cg")
