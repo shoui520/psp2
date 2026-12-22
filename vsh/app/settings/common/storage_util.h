@@ -12,6 +12,7 @@ extern "C" {
 
 SceInt32 vshCheckMemoryCard(SceInt32 mode);
 SceOff vshGetStorageDeviceSize(const char *devicePath);
+SceInt32 vshGetVolumeSize(const char *devicePath, SceUInt64 *outMaxSize, SceUInt64 *outFreeSize);
 
 #ifdef __cplusplus
 }

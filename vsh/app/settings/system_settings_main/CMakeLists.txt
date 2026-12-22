@@ -130,7 +130,14 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/common/app_config_common.cpp
 	${SETTINGS_ROOT}/common/appinfo_ipc_client.cpp
 	${SETTINGS_ROOT}/common/storage_util.c
+	${SETTINGS_ROOT}/common/bgdl_client.cpp
+	${SETTINGS_ROOT}/common/size_text_util.cpp
 	${SETTINGS_ROOT}/common/livearea_util.cpp
+	${SETTINGS_ROOT}/idu_settings_plugin/idu_download_job.cpp
+	${SETTINGS_ROOT}/idu_settings_plugin/idu_settings_plugin.cpp
+	${SETTINGS_ROOT}/idu_settings_plugin/idu_mc_jobs.cpp
+	${SETTINGS_ROOT}/idu_settings_plugin/idu_get_list_job.cpp
+	${SETTINGS_ROOT}/idu_settings_plugin/idu_id_dat.cpp
 	${SETTINGS_ROOT}/language_settings_plugin/language_settings_handler.cpp
 	${SETTINGS_ROOT}/language_settings_plugin/term_edit.cpp
 	${SETTINGS_ROOT}/language_settings_plugin/term_list.cpp
@@ -151,9 +158,15 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
+	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
+	${PSP2_SRC}/sys/sdk/target/src/sha1/sha1.S
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_segment_source.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_visualizer.cpp
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
+	${PSP2_SRC}/vsh/app/shell/src/dbsetup/id_dat.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/firstboot_plugin/display_area_setting.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
@@ -280,6 +293,23 @@ set_source_files_properties(
 set_source_files_properties(
 	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
 	PROPERTIES COMPILE_DEFINITIONS "SigninExtFormatMessage=vshFormatMessage"
+)
+
+# Wave 9a: libhmac / libsha1 / vshbridge_io_stub built with GCC 4.8 as in Sony's static SDK archives
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
+	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_io_stub.c
+	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;VSH_IO_MOUNT_NO_PATH_SIZE"
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(${SETTINGS_ROOT}/idu_settings_plugin/idu_mc_jobs.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca17calcXmcVolumeSizeEyy+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca18formatXmcPartitionEh+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca12formatXmcAllEPFvjPvES0_+_ZN39_GLOBAL__N__15_idu_mc_jobs_cpp_d913f8ca15umountForFormatEv"
 )
 
 target_link_options(vs0_app_NPXS10015_eboot PRIVATE

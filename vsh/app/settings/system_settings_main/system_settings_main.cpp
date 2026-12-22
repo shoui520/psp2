@@ -44,6 +44,7 @@
 #include "system_settings_main.h"
 #include "../datetime_settings_plugin/datetime_settings_plugin.h"
 #include "../language_settings_plugin/language_settings_handler.h"
+#include "../idu_settings_plugin/idu_settings_plugin.h"
 #include "../network_settings_plugin/network_settings_plugin.h"
 #include "../powersave_settings_plugin/powersave_settings_plugin.h"
 #include "../location_settings_plugin/location_settings_plugin.h"
@@ -861,10 +862,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 	} else if (param.name == "idu_settings_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/idu_settings_plugin.rco";
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* iduSettingsPluginInit */
+		param.init_func = iduSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
-		param.exit_func = emptyPluginFn; /* iduSettingsPluginExit */
+		param.exit_func = iduSettingsPluginStop;
 	} else if (param.name == "peripherals_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = peripheralsSettingsPluginInit;

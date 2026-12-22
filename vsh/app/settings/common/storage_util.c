@@ -47,3 +47,23 @@ SceOff vshGetStorageDeviceSize(const char *devicePath)
 	sceIoClose(fd);
 	return size;
 }
+
+SceInt32 vshGetVolumeSize(const char *devicePath, SceUInt64 *outMaxSize, SceUInt64 *outFreeSize)
+{
+	struct {
+		SceUInt64 maxSize;
+		SceUInt64 freeSize;
+		SceUInt32 clusterSize;
+		SceUInt32 reserved;
+	} devInfo;
+	SceInt32 ret;
+
+	sceClibMemset(&devInfo, 0, sizeof(devInfo));
+	ret = sceIoDevctl(devicePath, 0x3001U, NULL, 0, &devInfo, sizeof(devInfo));
+	if (ret == 0) {
+		*outMaxSize = devInfo.maxSize;
+		*outFreeSize = devInfo.freeSize;
+		return 0;
+	}
+	return ret;
+}
