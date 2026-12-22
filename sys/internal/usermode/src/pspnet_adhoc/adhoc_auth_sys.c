@@ -16,7 +16,6 @@ SceUID g_adhocAuthMbx = -1;
 AdhocAuthKeyEntry g_adhocAuthKeyTable[PSPNET_ADHOC_AUTH_KEY_BUCKETS];
 AdhocAuthCallout *g_adhocAuthCalloutList;
 
-__attribute__((noinline))
 int adhocAuthKeyInit(void)
 {
 	int i, ret;
@@ -34,7 +33,6 @@ int adhocAuthKeyInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthKeyTerm(void)
 {
 	if (g_adhocAuthKeySema >= 0)
@@ -61,7 +59,6 @@ AdhocAuthKeyEntry *adhocAuthKeyFind(const SceUChar8 *addr)
 	return NULL;
 }
 
-__attribute__((noinline))
 int adhocAuthKeyAdd(AdhocAuthKeyEntry *entry)
 {
 	AdhocAuthKeyEntry *head;
@@ -76,7 +73,6 @@ int adhocAuthKeyAdd(AdhocAuthKeyEntry *entry)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthKeyRemove(AdhocAuthKeyEntry *entry)
 {
 	if (adhocAuthKeyFind(entry->addr.data) == NULL)
@@ -88,7 +84,6 @@ int adhocAuthKeyRemove(AdhocAuthKeyEntry *entry)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthCalloutInit(SceSize stackSize, int priority)
 {
 	int ret;
@@ -125,7 +120,6 @@ int adhocAuthCalloutInit(SceSize stackSize, int priority)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocAuthCalloutTerm(void)
 {
 	if (g_adhocAuthCalloutInitialized == 0)
@@ -141,7 +135,6 @@ void adhocAuthCalloutTerm(void)
 	g_adhocAuthCalloutInitialized = 0;
 }
 
-__attribute__((noinline))
 int adhocAuthCalloutAdd(AdhocAuthCallout *callout, SceUInt64 delay,
 			void (*func)(void *arg), void *arg)
 {
@@ -178,7 +171,6 @@ int adhocAuthCalloutAdd(AdhocAuthCallout *callout, SceUInt64 delay,
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthCalloutRemove(AdhocAuthCallout *callout, int *removed)
 {
 	AdhocAuthCallout *c, *prev;
@@ -208,7 +200,6 @@ int adhocAuthCalloutRemove(AdhocAuthCallout *callout, int *removed)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthCalloutThread(SceSize argSize, void *argBlock)
 {
 	AdhocAuthCallout *c;
@@ -245,7 +236,6 @@ int adhocAuthCalloutThread(SceSize argSize, void *argBlock)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthThread(SceSize argSize, void *argBlock)
 {
 	AdhocAuth *auth;
@@ -302,7 +292,6 @@ int adhocAuthThread(SceSize argSize, void *argBlock)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthMbxCreate(const char *name)
 {
 	int ret;
@@ -313,7 +302,6 @@ int adhocAuthMbxCreate(const char *name)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthMbxDelete(void)
 {
 	int ret = 0;
@@ -325,14 +313,12 @@ int adhocAuthMbxDelete(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthMbxSend(const AdhocAuthMessage *message, SceUInt32 waitMode)
 {
 	return sceKernelSendMsgPipe(g_adhocAuthMbx, message, sizeof(*message),
 				    waitMode | 1, NULL, NULL);
 }
 
-__attribute__((noinline))
 int adhocAuthMbxReceive(AdhocAuthMessage *message)
 {
 	AdhocAuthMessage received;
@@ -347,7 +333,6 @@ int adhocAuthMbxReceive(AdhocAuthMessage *message)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthMbxCancel(void)
 {
 	return sceKernelCancelMsgPipe(g_adhocAuthMbx, NULL, NULL);

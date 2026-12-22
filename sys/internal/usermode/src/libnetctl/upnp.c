@@ -139,7 +139,6 @@ int netCtlUpnpBuildDeletePortMapping(char *buf, int size, int service, SceUInt16
 int netCtlUpnpBuildAction(char *buf, int size, int action, int service);
 
 /* name unknown: initialises a UPnP client context */
-__attribute__((noinline))
 int SceNetCtl_743E9FCE(NetCtlUpnp *upnp)
 {
 	int ret;
@@ -154,7 +153,6 @@ int SceNetCtl_743E9FCE(NetCtlUpnp *upnp)
 }
 
 /* name unknown: terminates a UPnP client context */
-__attribute__((noinline))
 void SceNetCtl_9B678FEE(NetCtlUpnp *upnp)
 {
 	if (upnp == NULL || upnp->initialized == 0)
@@ -163,7 +161,6 @@ void SceNetCtl_9B678FEE(NetCtlUpnp *upnp)
 }
 
 /* name unknown: aborts the request in progress */
-__attribute__((noinline))
 int SceNetCtl_68C081D1(NetCtlUpnp *upnp)
 {
 	int ret;
@@ -179,7 +176,6 @@ int SceNetCtl_68C081D1(NetCtlUpnp *upnp)
 }
 
 /* name unknown: AddPortMapping on the gateway (discovers it first) */
-__attribute__((noinline))
 int SceNetCtl_9CB6FEE1(NetCtlUpnp *upnp, int protocol, SceUInt16 internalPort,
 		       SceUInt16 externalPort, const char **externalIp, SceUInt32 *attempted,
 		       SceUInt32 *succeeded)
@@ -202,7 +198,6 @@ int SceNetCtl_9CB6FEE1(NetCtlUpnp *upnp, int protocol, SceUInt16 internalPort,
 }
 
 /* name unknown: DeletePortMapping on the gateway */
-__attribute__((noinline))
 int SceNetCtl_9AFCDAC4(NetCtlUpnp *upnp, int protocol, SceUInt16 externalPort)
 {
 	int ret;
@@ -218,7 +213,6 @@ int SceNetCtl_9AFCDAC4(NetCtlUpnp *upnp, int protocol, SceUInt16 externalPort)
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlUpnpInit(NetCtlUpnp *upnp)
 {
 	sceClibMemset(upnp, 0, sizeof(*upnp));
@@ -226,7 +220,6 @@ int netCtlUpnpInit(NetCtlUpnp *upnp)
 	return 0;
 }
 
-__attribute__((noinline))
 void netCtlUpnpTerm(NetCtlUpnp *upnp)
 {
 	if (upnp->flags & UPNP_FLAG_BUSY)
@@ -234,7 +227,6 @@ void netCtlUpnpTerm(NetCtlUpnp *upnp)
 	sceClibMemset(upnp, 0, sizeof(*upnp));
 }
 
-__attribute__((noinline))
 int netCtlUpnpAbort(NetCtlUpnp *upnp)
 {
 	upnp->aborted = 1;
@@ -245,7 +237,6 @@ int netCtlUpnpAbort(NetCtlUpnp *upnp)
 }
 
 /* Sends one SOAP action to the control URL of a service. */
-__attribute__((noinline))
 int netCtlUpnpAction(NetCtlUpnp *upnp, int service, int action, SceUInt16 externalPort,
 		     int protocol, SceUInt16 internalPort, int *upnpError, int timeout)
 {
@@ -424,7 +415,6 @@ int netCtlUpnpDiscover(NetCtlUpnp *upnp, char *controlUrl, SceSize controlUrlSiz
 	return netCtlUpnpDescResult(upnp);
 }
 
-__attribute__((noinline))
 int netCtlUpnpRequest(NetCtlUpnp *upnp, int action, int protocol, SceUInt16 internalPort,
 		      SceUInt16 externalPort, const char **externalIp, SceUInt32 *attempted,
 		      SceUInt32 *succeeded)
@@ -533,7 +523,6 @@ out:
  * Terminates the line at the start of the buffer (CR LF or LF, trailing
  * blanks removed) and returns the offset of the next line.
  */
-__attribute__((noinline))
 int netCtlUpnpReadLine(char *line, SceSize size)
 {
 	char *nl, *end;
@@ -573,7 +562,6 @@ int netCtlUpnpSplitHeader(char *line)
 }
 
 /* Parses "http://<gateway>[:port]/path"; the host must be the gateway. */
-__attribute__((noinline))
 int netCtlUpnpParseUrl(char *url, const SceNetInAddr *gateway, SceUInt16 *port, char *path,
 		       SceSize pathSize)
 {
@@ -648,7 +636,6 @@ fail:
 }
 
 /* SSDP search for the Internet Gateway Device; returns its description path. */
-__attribute__((noinline))
 int netCtlUpnpSearch(int sock, char *buf, int size, const SceNetInAddr *gateway,
 		     SceUInt16 *port, char *path, SceSize pathSize)
 {
@@ -769,7 +756,6 @@ fail:
 }
 
 /* Opens <s:Envelope><s:Body><u:Action xmlns:u="service">. */
-__attribute__((noinline))
 int netCtlUpnpBuildEnvelope(char *buf, int size, int action, int service)
 {
 	char *p = buf;
@@ -820,7 +806,6 @@ fail:
 	return UPNP_ERROR_BUFFER_TOO_SMALL;
 }
 
-__attribute__((noinline))
 int netCtlUpnpBuildAddPortMapping(char *buf, int size, const char *client, int service,
 				  SceUInt16 externalPort, int protocol, SceUInt16 internalPort)
 {
@@ -887,7 +872,6 @@ fail:
 	return UPNP_ERROR_BUFFER_TOO_SMALL;
 }
 
-__attribute__((noinline))
 int netCtlUpnpBuildDeletePortMapping(char *buf, int size, int service, SceUInt16 externalPort,
 				     int protocol)
 {
@@ -925,7 +909,6 @@ fail:
 }
 
 /* Action without arguments. */
-__attribute__((noinline))
 int netCtlUpnpBuildAction(char *buf, int size, int action, int service)
 {
 	char *p = buf;
@@ -945,7 +928,6 @@ int netCtlUpnpBuildAction(char *buf, int size, int action, int service)
 int netCtlUpnpSoapCallback(UpnpXmlParser *parser, int event, int depth, int index,
 			   const char *text, const char *value, void *arg);
 
-__attribute__((noinline))
 int netCtlUpnpSoapInit(NetCtlUpnp *upnp, int action, int service, int *errorCode, int reserved,
 		       char *result, SceSize resultSize)
 {
@@ -959,13 +941,11 @@ int netCtlUpnpSoapInit(NetCtlUpnp *upnp, int action, int service, int *errorCode
 	return netCtlUpnpXmlInit(&upnp->soap.parser, &g_soapSchema, netCtlUpnpSoapCallback, upnp);
 }
 
-__attribute__((noinline))
 int netCtlUpnpSoapParse(NetCtlUpnp *upnp, const char *data, SceSize size, int last)
 {
 	return netCtlUpnpXmlParse(&upnp->soap.parser, data, size);
 }
 
-__attribute__((noinline))
 int netCtlUpnpSoapResult(NetCtlUpnp *upnp)
 {
 	SceUInt32 flags = upnp->soap.flags;
@@ -994,7 +974,6 @@ int netCtlUpnpSoapResult(NetCtlUpnp *upnp)
 }
 
 /* Checks one attribute against an expected one; UPNP_ERROR_ATTR_MISMATCH if it differs. */
-__attribute__((noinline))
 int netCtlUpnpSoapCheckAttribute(const char *name, const char *value,
 				 const UpnpXmlAttribute *attr, const char *prefix,
 				 const char *serviceType)
@@ -1143,7 +1122,6 @@ int netCtlUpnpSoapCheckPrefix(const char *prefix, const char *tag, const char *n
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlUpnpSoapCallback(UpnpXmlParser *parser, int event, int depth, int index,
 			   const char *text, const char *value, void *arg)
 {

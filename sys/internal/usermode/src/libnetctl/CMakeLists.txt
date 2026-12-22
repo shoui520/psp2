@@ -14,3 +14,7 @@ psp2_module(vs0_sys_external_libnetctl KIND user COMPILER snc SOURCES
 	../../../../../toolchains/libsnc/unwind_pr0.c
 	../../../../../toolchains/libsnc/unwind_pr1.c
 )
+set_property(SOURCE adhoc_auth.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=netCtlAdhocAuthStopLockInit+netCtlAdhocAuthStopLockTerm")
+set_property(SOURCE adhoc_auth_sys.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=netCtlAdhocAuthMbxCancel")
+set_property(SOURCE adhoc_auth_peer.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=netCtlAdhocAuthGcConfirm+netCtlAdhocAuthGcFinish+netCtlAdhocAuthGcRequest+netCtlAdhocAuthGcResponse+netCtlAdhocAuthGcSign+netCtlAdhocAuthGcSignBroadcast+netCtlAdhocAuthGcVerify+netCtlAdhocAuthLock+netCtlAdhocAuthPeerAdd+netCtlAdhocAuthPeerFind+netCtlAdhocAuthPeerRemove+netCtlAdhocAuthUnlock")
+set_property(SOURCE upnp.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=SceNetCtl_68C081D1+netCtlUpnpAbort+netCtlUpnpInit+netCtlUpnpReadLine+netCtlUpnpSoapInit+netCtlUpnpTerm")

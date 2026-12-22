@@ -105,7 +105,6 @@ static inline void ptpUnlinkWaiter(AdhocSocket *sock, AdhocThreadInfo *ti, int *
 	}
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpOpen(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 		       const struct SceNetEtherAddr *daddr, SceUShort16 dport,
 		       unsigned int bufsize, unsigned int rexmt_int, int rexmt_cnt, int flag)
@@ -164,7 +163,6 @@ int sceNetAdhocPtpOpen(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpConnect(int id, unsigned int timeout, int flag)
 {
 	int ret;
@@ -242,7 +240,6 @@ int sceNetAdhocPtpConnect(int id, unsigned int timeout, int flag)
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpListen(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 			 unsigned int bufsize, unsigned int rexmt_int, int rexmt_cnt,
 			 int backlog, int flag)
@@ -301,7 +298,6 @@ int sceNetAdhocPtpListen(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpAccept(int id, struct SceNetEtherAddr *addr, SceUShort16 *port,
 			 unsigned int timeout, int flag)
 {
@@ -413,7 +409,6 @@ int sceNetAdhocPtpAccept(int id, struct SceNetEtherAddr *addr, SceUShort16 *port
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocPtpSendInternal(AdhocSocket *sock, const void *data, int *len,
 			 unsigned int timeout, int flag)
 {
@@ -494,7 +489,6 @@ int adhocPtpSendInternal(AdhocSocket *sock, const void *data, int *len,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpSend(int id, const void *data, int *len, unsigned int timeout, int flag)
 {
 	int ret;
@@ -531,7 +525,6 @@ int sceNetAdhocPtpSend(int id, const void *data, int *len, unsigned int timeout,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpRecv(int id, void *buf, int *len, unsigned int timeout, int flag)
 {
 	int ret;
@@ -643,7 +636,6 @@ int sceNetAdhocPtpRecv(int id, void *buf, int *len, unsigned int timeout, int fl
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpFlush(int id, unsigned int timeout, int flag)
 {
 	int ret;
@@ -718,7 +710,6 @@ int sceNetAdhocPtpFlush(int id, unsigned int timeout, int flag)
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPtpClose(int id, int flag)
 {
 	int s, ret = 0;
@@ -751,7 +742,6 @@ int sceNetAdhocPtpClose(int id, int flag)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocPtpInput(AdhocMbuf *m)
 {
 	SceUChar8 *frame;
@@ -1147,7 +1137,6 @@ void adhocPtpInput(AdhocMbuf *m)
 	}
 }
 
-__attribute__((noinline))
 void adhocPtpSendPacket(const SceNetEtherAddr *saddr, SceUShort16 sport,
 			const SceNetEtherAddr *daddr, SceUShort16 dport,
 			int opcode, SceUInt32 seq, AdhocMbuf *payload)
@@ -1200,7 +1189,6 @@ void adhocPtpSendPacket(const SceNetEtherAddr *saddr, SceUShort16 sport,
 	adhocOutput(NULL, m);
 }
 
-__attribute__((noinline))
 void adhocPtpSendControl(AdhocPtpPcb *pcb, SceUChar8 opcode)
 {
 	SceUInt32 seq;
@@ -1273,7 +1261,6 @@ void adhocPtpSendControl(AdhocPtpPcb *pcb, SceUChar8 opcode)
 		adhocMbufFreeChain(m);
 }
 
-__attribute__((noinline))
 void adhocPtpOutput(AdhocPtpPcb *pcb, int isRexmt)
 {
 	AdhocMbuf *m = pcb->snd.head;
@@ -1324,7 +1311,6 @@ void adhocPtpOutput(AdhocPtpPcb *pcb, int isRexmt)
 	}
 }
 
-__attribute__((noinline))
 void adhocPtpRexmtTimeout(void *arg)
 {
 	AdhocPtpPcb *pcb = (AdhocPtpPcb *)arg;
@@ -1353,7 +1339,6 @@ void adhocPtpRexmtTimeout(void *arg)
 	adhocCalloutReset(&pcb->rexmtTimer, (int)pcb->rexmtInt, adhocPtpRexmtTimeout, pcb);
 }
 
-__attribute__((noinline))
 void adhocPtpKeepaliveTimeout(void *arg)
 {
 	AdhocPtpPcb *pcb = (AdhocPtpPcb *)arg;
@@ -1380,7 +1365,6 @@ void adhocPtpKeepaliveTimeout(void *arg)
 	adhocCalloutReset(&pcb->persistTimer, (int)pcb->rexmtInt, adhocPtpKeepaliveTimeout, pcb);
 }
 
-__attribute__((noinline))
 int adhocPtpInit(void)
 {
 	g_adhocPtpList.first = NULL;
@@ -1390,7 +1374,7 @@ int adhocPtpInit(void)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void ptpDetachInline(AdhocSocket *sock)
+static inline void ptpDetachInline(AdhocSocket *sock)
 {
 	AdhocPtpPcb *pcb = (AdhocPtpPcb *)sock->pcb;
 
@@ -1403,13 +1387,11 @@ static inline __attribute__((always_inline)) void ptpDetachInline(AdhocSocket *s
 	adhocFree(pcb);
 }
 
-__attribute__((noinline))
 void adhocPtpDetach(AdhocSocket *sock)
 {
 	ptpDetachInline(sock);
 }
 
-__attribute__((noinline))
 void adhocPtpFlushBuffers(AdhocPtpPcb *pcb)
 {
 	AdhocMbuf *m;
@@ -1434,7 +1416,6 @@ void adhocPtpFlushBuffers(AdhocPtpPcb *pcb)
 	pcb->rcv.hiwat = 0;
 }
 
-__attribute__((noinline))
 void adhocPtpTerm(void)
 {
 	AdhocPtpPcb *pcb;
@@ -1446,7 +1427,6 @@ void adhocPtpTerm(void)
 	}
 }
 
-__attribute__((noinline))
 AdhocPtpPcb *adhocPtpLookup(const SceNetEtherAddr *laddr, SceUShort16 lport,
 			    const SceNetEtherAddr *paddr, SceUShort16 pport)
 {
@@ -1463,7 +1443,7 @@ AdhocPtpPcb *adhocPtpLookup(const SceNetEtherAddr *laddr, SceUShort16 lport,
 	return pcb;
 }
 
-static inline __attribute__((always_inline)) int ptpAttachInline(AdhocSocket *sock)
+static inline int ptpAttachInline(AdhocSocket *sock)
 {
 	AdhocPtpPcb *pcb;
 
@@ -1485,13 +1465,11 @@ static inline __attribute__((always_inline)) int ptpAttachInline(AdhocSocket *so
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocPtpAttach(AdhocSocket *sock)
 {
 	return ptpAttachInline(sock);
 }
 
-__attribute__((noinline))
 int adhocPtpBind(AdhocPtpPcb *pcb, const SceNetEtherAddr *saddr, SceUShort16 sport,
 		 const SceNetEtherAddr *daddr, SceUShort16 dport)
 {
@@ -1542,7 +1520,6 @@ int adhocPtpBind(AdhocPtpPcb *pcb, const SceNetEtherAddr *saddr, SceUShort16 spo
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocPtpSetBufSize(AdhocPtpPcb *pcb, unsigned int sndSize, unsigned int rcvSize)
 {
 	pcb->snd.hiwat = sndSize;
@@ -1552,14 +1529,12 @@ int adhocPtpSetBufSize(AdhocPtpPcb *pcb, unsigned int sndSize, unsigned int rcvS
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocPtpSetRexmt(AdhocPtpPcb *pcb, unsigned int rexmtInt, int rexmtCnt)
 {
 	pcb->rexmtInt = rexmtInt;
 	pcb->rexmtCnt = rexmtCnt;
 }
 
-__attribute__((noinline))
 int adhocPtpConnectStart(AdhocPtpPcb *pcb, const SceNetEtherAddr *daddr, SceUShort16 dport)
 {
 	if (sceClibMemcmp(daddr, &g_adhocZeroAddr, sizeof(g_adhocZeroAddr)) == 0)
@@ -1580,7 +1555,6 @@ int adhocPtpConnectStart(AdhocPtpPcb *pcb, const SceNetEtherAddr *daddr, SceUSho
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocPtpListenStart(AdhocPtpPcb *pcb, int backlog)
 {
 	pcb->state = SCE_NET_ADHOC_PTP_STATE_LISTEN;
@@ -1589,7 +1563,6 @@ int adhocPtpListenStart(AdhocPtpPcb *pcb, int backlog)
 	return 0;
 }
 
-__attribute__((noinline))
 AdhocPtpPcb *adhocPtpAcceptChild(AdhocPtpPcb *listenPcb, const SceNetEtherAddr *paddr,
 				 SceUShort16 pport, SceUInt32 seq)
 {
@@ -1638,7 +1611,6 @@ AdhocPtpPcb *adhocPtpAcceptChild(AdhocPtpPcb *listenPcb, const SceNetEtherAddr *
 	return child;
 }
 
-__attribute__((noinline))
 void adhocPtpConnected(AdhocPtpPcb *pcb)
 {
 	adhocCalloutStop(&pcb->rexmtTimer);
@@ -1667,7 +1639,6 @@ void adhocPtpConnected(AdhocPtpPcb *pcb)
 	adhocCalloutReset(&pcb->persistTimer, (int)pcb->rexmtInt, adhocPtpKeepaliveTimeout, pcb);
 }
 
-__attribute__((noinline))
 void adhocPtpDisconnect(AdhocPtpPcb *pcb)
 {
 	adhocCalloutStop(&pcb->persistTimer);
@@ -1715,7 +1686,6 @@ void adhocPtpDisconnect(AdhocPtpPcb *pcb)
 	}
 }
 
-__attribute__((noinline))
 void adhocPtpCloseChildren(AdhocPtpPcb *pcb)
 {
 	AdhocPtpPcb *child;
@@ -1740,7 +1710,6 @@ void adhocPtpCloseChildren(AdhocPtpPcb *pcb)
 	adhocPtpFlushBuffers(pcb);
 }
 
-__attribute__((noinline))
 int adhocPtpPoll(AdhocSocket *sock, int events)
 {
 	AdhocPtpPcb *pcb = (AdhocPtpPcb *)sock->pcb;
@@ -1778,7 +1747,6 @@ int adhocPtpPoll(AdhocSocket *sock, int events)
 	return revents;
 }
 
-__attribute__((noinline))
 int sceNetAdhocGetPtpStat(int *buflen, void *buf)
 {
 	int s, total = 0, ret = 0;

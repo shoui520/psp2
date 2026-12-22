@@ -4,18 +4,15 @@
 
 #include "pspnet_adhoc_internal.h"
 
-__attribute__((noinline))
 void adhocCalloutInit(AdhocCallout *c)
 {
 	sceClibMemset(c, 0, sizeof(*c));
 }
 
-__attribute__((noinline))
 void adhocCalloutNoop(void)
 {
 }
 
-__attribute__((noinline))
 void adhocCalloutStop(AdhocCallout *c)
 {
 	int s;
@@ -31,7 +28,6 @@ void adhocCalloutStop(AdhocCallout *c)
 	adhocSplX(s);
 }
 
-__attribute__((noinline))
 void adhocCalloutReset(AdhocCallout *c, int ticks, void (*func)(void *arg), void *arg)
 {
 	int s;

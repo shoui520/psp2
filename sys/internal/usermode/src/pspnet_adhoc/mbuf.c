@@ -24,7 +24,6 @@ static inline void mbufReleaseExt(AdhocMbuf *m)
 	m->storage.mh.body.ext.extSize = 0;
 }
 
-__attribute__((noinline))
 void adhocMbufFreeChain(AdhocMbuf *m)
 {
 	AdhocMbuf *next;
@@ -44,7 +43,6 @@ void adhocMbufFreeChain(AdhocMbuf *m)
 	} while (m != NULL);
 }
 
-__attribute__((noinline))
 AdhocMbuf *adhocMbufFree(AdhocMbuf *m)
 {
 	AdhocMbuf *next;
@@ -60,7 +58,6 @@ AdhocMbuf *adhocMbufFree(AdhocMbuf *m)
 	return next;
 }
 
-__attribute__((noinline))
 void adhocMbufCopyData(const AdhocMbuf *m, int off, int len, void *cp)
 {
 	char *dst = (char *)cp;
@@ -84,7 +81,6 @@ void adhocMbufCopyData(const AdhocMbuf *m, int off, int len, void *cp)
 	}
 }
 
-__attribute__((noinline))
 void adhocMbufCat(AdhocMbuf *m, AdhocMbuf *n)
 {
 	while (m->next != NULL)
@@ -101,7 +97,6 @@ void adhocMbufCat(AdhocMbuf *m, AdhocMbuf *n)
 	}
 }
 
-__attribute__((noinline))
 void adhocMbufAdj(AdhocMbuf *mp, int reqLen)
 {
 	int len = reqLen;
@@ -158,7 +153,6 @@ void adhocMbufAdj(AdhocMbuf *mp, int reqLen)
 	}
 }
 
-__attribute__((noinline))
 AdhocMbuf *adhocMbufPullup(AdhocMbuf *n, int len)
 {
 	AdhocMbuf *m;
@@ -225,7 +219,6 @@ AdhocMbuf *adhocMbufPullup(AdhocMbuf *n, int len)
 	return m;
 }
 
-__attribute__((noinline))
 void adhocMbufCopyBack(AdhocMbuf *head, int off, int len, const void *cp)
 {
 	const char *src = (const char *)cp;

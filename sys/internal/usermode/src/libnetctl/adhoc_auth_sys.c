@@ -15,7 +15,6 @@ SceUID g_adhocAuthMbx = -1;
 
 NetCtlAdhocAuthCallout *g_adhocAuthCalloutList;
 
-__attribute__((noinline))
 int netCtlAdhocAuthKeyInit(void)
 {
 	int ret;
@@ -29,7 +28,6 @@ int netCtlAdhocAuthKeyInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthKeyTerm(void)
 {
 	if (g_adhocAuthKeySema >= 0)
@@ -38,7 +36,6 @@ int netCtlAdhocAuthKeyTerm(void)
 	return netCtlAdhocAuthGcTerm();
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthCalloutInit(SceSize stackSize, int priority)
 {
 	int ret;
@@ -74,7 +71,6 @@ int netCtlAdhocAuthCalloutInit(SceSize stackSize, int priority)
 	return ret;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthCalloutTerm(void)
 {
 	if (g_adhocAuthCalloutInitialized == 0)
@@ -90,7 +86,6 @@ void netCtlAdhocAuthCalloutTerm(void)
 	g_adhocAuthCalloutInitialized = 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthCalloutAdd(NetCtlAdhocAuthCallout *callout, SceUInt64 delay,
 			      void (*func)(void *arg), void *arg)
 {
@@ -127,7 +122,6 @@ int netCtlAdhocAuthCalloutAdd(NetCtlAdhocAuthCallout *callout, SceUInt64 delay,
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthCalloutRemove(NetCtlAdhocAuthCallout *callout, int *removed)
 {
 	NetCtlAdhocAuthCallout *c, *prev;
@@ -157,7 +151,6 @@ int netCtlAdhocAuthCalloutRemove(NetCtlAdhocAuthCallout *callout, int *removed)
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthCalloutThread(SceSize argSize, void *argBlock)
 {
 	NetCtlAdhocAuthCallout *c;
@@ -192,7 +185,6 @@ int netCtlAdhocAuthCalloutThread(SceSize argSize, void *argBlock)
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthThread(SceSize argSize, void *argBlock)
 {
 	NetCtlAdhocAuth *auth;
@@ -248,7 +240,6 @@ end:
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthMbxCreate(const char *name)
 {
 	int ret;
@@ -259,7 +250,6 @@ int netCtlAdhocAuthMbxCreate(const char *name)
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthMbxDelete(void)
 {
 	int ret = 0;
@@ -271,14 +261,12 @@ int netCtlAdhocAuthMbxDelete(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthMbxSend(const NetCtlAdhocAuthMessage *message, SceUInt32 waitMode)
 {
 	return sceKernelSendMsgPipe(g_adhocAuthMbx, message, sizeof(*message), waitMode | 1, NULL,
 				    NULL);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthMbxReceive(NetCtlAdhocAuthMessage *message)
 {
 	NetCtlAdhocAuthMessage received;
@@ -293,7 +281,6 @@ int netCtlAdhocAuthMbxReceive(NetCtlAdhocAuthMessage *message)
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthMbxCancel(void)
 {
 	return sceKernelCancelMsgPipe(g_adhocAuthMbx, NULL, NULL);

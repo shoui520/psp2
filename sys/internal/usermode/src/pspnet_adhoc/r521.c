@@ -17,7 +17,6 @@ static inline void r521Step(void)
 		g_r521State[i] ^= g_r521State[i - 32];
 }
 
-__attribute__((noinline))
 void adhocRandSeed(SceUInt32 seed)
 {
 	int i, j;
@@ -42,7 +41,6 @@ void adhocRandSeed(SceUInt32 seed)
 	g_r521Index = 520;
 }
 
-__attribute__((noinline))
 SceUInt32 adhocRandNext(void)
 {
 	if (++g_r521Index >= 521) {

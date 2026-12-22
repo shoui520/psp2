@@ -29,14 +29,12 @@ int module_stop(SceSize arglen, const void *argp)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocctlGetAdhocIdCopy(SceNetAdhocctlAdhocId *adhocId)
 {
 	if (adhocId != NULL)
 		sceClibMemcpy_safe(adhocId, &g_adhocctlAdhocId, sizeof(*adhocId));
 }
 
-__attribute__((noinline))
 int ScePspnetAdhoc_5C83C5C8(const SceNetAdhocctlGroupName *groupName)
 {
 	if (groupName != NULL)
@@ -45,13 +43,11 @@ int ScePspnetAdhoc_5C83C5C8(const SceNetAdhocctlGroupName *groupName)
 	return (int)sceClibMemset(&g_adhocctlGroupName, 0, sizeof(g_adhocctlGroupName));
 }
 
-__attribute__((noinline))
 void adhocctlGetGroupNameCopy(SceNetAdhocctlGroupName *groupName)
 {
 	sceClibMemcpy_safe(groupName, &g_adhocctlGroupName, sizeof(*groupName));
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlInit(const struct SceNetAdhocctlAdhocId *adhocId)
 {
 	int ret;
@@ -81,7 +77,6 @@ int sceNetAdhocctlInit(const struct SceNetAdhocctlAdhocId *adhocId)
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlTerm(void)
 {
 	if (g_adhocctlInitialized > 0) {
@@ -93,7 +88,6 @@ int sceNetAdhocctlTerm(void)
 	return 0;
 }
 
-__attribute__((noinline))
 int ScePspnetAdhoc_F87F9518(const char *groupName, char *ssid, SceSize size)
 {
 	char typeChar;
@@ -142,7 +136,6 @@ int ScePspnetAdhoc_F87F9518(const char *groupName, char *ssid, SceSize size)
 	return len;
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetAdhocId(struct SceNetAdhocctlAdhocId *adhocId)
 {
 	if (g_adhocctlInitialized <= 0)
@@ -153,13 +146,11 @@ int sceNetAdhocctlGetAdhocId(struct SceNetAdhocctlAdhocId *adhocId)
 	return 0;
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetPeerList(int *buflen, void *buf)
 {
 	return adhocAuthGetPeerList(buflen, buf);
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetPeerInfo(const struct SceNetEtherAddr *addr, int size,
 			      struct SceNetAdhocctlPeerInfo *peerInfo)
 {
@@ -169,7 +160,6 @@ int sceNetAdhocctlGetPeerInfo(const struct SceNetEtherAddr *addr, int size,
 	return adhocAuthGetPeerInfo(addr, peerInfo);
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetAddrByName(const struct SceNetAdhocctlNickname *nickname,
 				int *buflen, void *buf)
 {
@@ -178,7 +168,6 @@ int sceNetAdhocctlGetAddrByName(const struct SceNetAdhocctlNickname *nickname,
 	return adhocAuthGetAddrByName(nickname, buflen, buf);
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetNameByAddr(const struct SceNetEtherAddr *addr,
 				struct SceNetAdhocctlNickname *nickname)
 {
@@ -187,7 +176,6 @@ int sceNetAdhocctlGetNameByAddr(const struct SceNetEtherAddr *addr,
 	return adhocAuthGetNameByAddr(addr, nickname);
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetParameter(struct SceNetAdhocctlParameter *parameter)
 {
 	if (g_adhocctlInitialized <= 0)
@@ -197,7 +185,6 @@ int sceNetAdhocctlGetParameter(struct SceNetAdhocctlParameter *parameter)
 	return adhocAuthGetParameter(parameter);
 }
 
-__attribute__((noinline))
 int sceNetAdhocctlGetEtherAddr(struct SceNetEtherAddr *addr)
 {
 	SceUInt32 swVer;

@@ -7,7 +7,6 @@
 static int g_adhocSplMutexInit = -1;
 static SceKernelLwMutexWork g_adhocSplMutex;
 
-__attribute__((noinline))
 int adhocSplInit(void)
 {
 	int ret;
@@ -22,7 +21,6 @@ int adhocSplInit(void)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocSplTerm(void)
 {
 	if (g_adhocSplMutexInit >= 0)
@@ -30,7 +28,6 @@ void adhocSplTerm(void)
 	g_adhocSplMutexInit = -1;
 }
 
-__attribute__((noinline))
 int adhocSplNet(void)
 {
 	int ret;
@@ -41,7 +38,6 @@ int adhocSplNet(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocSplX(int s)
 {
 	if (s > 0)
@@ -49,13 +45,11 @@ int adhocSplX(int s)
 	return s;
 }
 
-__attribute__((noinline))
 void *adhocMalloc(SceSize size)
 {
 	return SceNetInternal_A2C2BC5F(size, 0);
 }
 
-__attribute__((noinline))
 void adhocFree(void *ptr)
 {
 	if (ptr != NULL)

@@ -16,7 +16,6 @@ typedef struct AdhocThreadList {
 static SceKernelLwMutexWork g_adhocThreadListMutex;
 static AdhocThreadList g_adhocThreadList;
 
-__attribute__((noinline))
 int adhocThreadCleanup(SceUID threadId)
 {
 	AdhocThreadInfo *ti;
@@ -47,13 +46,11 @@ int adhocThreadCleanup(SceUID threadId)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocThreadModuleStart(void)
 {
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocThreadModuleStop(void)
 {
 	int ret = 0;
@@ -64,7 +61,6 @@ int adhocThreadModuleStop(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocThreadInit(void)
 {
 	int ret;
@@ -91,7 +87,6 @@ int adhocThreadInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 AdhocThreadInfo *adhocThreadFind(SceUID threadId)
 {
 	AdhocThreadInfo *ti;
@@ -105,7 +100,6 @@ AdhocThreadInfo *adhocThreadFind(SceUID threadId)
 	return ti;
 }
 
-__attribute__((noinline))
 AdhocThreadInfo *adhocThreadEnter(int *errOut)
 {
 	SceUID threadId;
@@ -156,7 +150,6 @@ AdhocThreadInfo *adhocThreadEnter(int *errOut)
 	return ti;
 }
 
-__attribute__((noinline))
 int adhocThreadLeave(AdhocThreadInfo *ti, int err)
 {
 	sceKernelLockLwMutex(&g_adhocThreadListMutex, 1, NULL);
@@ -168,7 +161,6 @@ int adhocThreadLeave(AdhocThreadInfo *ti, int err)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocThreadTerm(void)
 {
 	AdhocThreadInfo *ti;
@@ -185,7 +177,6 @@ void adhocThreadTerm(void)
 	g_adhocThreadListInit = -1;
 }
 
-__attribute__((noinline))
 SceInt32 adhocThreadEventHandler(SceInt32 evId, SceUID thId, SceInt32 evOpt, void *common)
 {
 	(void)evId;
@@ -195,7 +186,6 @@ SceInt32 adhocThreadEventHandler(SceInt32 evId, SceUID thId, SceInt32 evOpt, voi
 	return 0;
 }
 
-__attribute__((noinline))
 AdhocMbuf *adhocMbufDevGet(const SceUChar8 *buf, SceSize totlen)
 {
 	int align = 2;

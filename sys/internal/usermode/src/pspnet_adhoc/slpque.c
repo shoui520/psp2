@@ -18,7 +18,6 @@ static inline AdhocSlpqueHead *slpqueBucket(const void *wchan)
 	return &g_adhocSlpque[((SceUIntPtr)wchan >> 8) & (PSPNET_ADHOC_SLPQUE_BUCKETS - 1)];
 }
 
-__attribute__((noinline))
 int adhocSlpqueInit(void)
 {
 	int i, ret;
@@ -37,7 +36,6 @@ int adhocSlpqueInit(void)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocSlpqueTerm(void)
 {
 	if (g_adhocSlpqueMutexInit >= 0)
@@ -45,7 +43,6 @@ void adhocSlpqueTerm(void)
 	g_adhocSlpqueMutexInit = -1;
 }
 
-__attribute__((noinline))
 int adhocSleep(void *wchan, int timo)
 {
 	AdhocThreadInfo *ti;
@@ -97,7 +94,6 @@ int adhocSleep(void *wchan, int timo)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocSleepTimeout(void *arg)
 {
 	AdhocThreadInfo *ti = (AdhocThreadInfo *)arg;
@@ -111,7 +107,6 @@ void adhocSleepTimeout(void *arg)
 	sceKernelUnlockLwMutex(&g_adhocSlpqueMutex, 1);
 }
 
-__attribute__((noinline))
 void adhocWakeup(void *wchan)
 {
 	AdhocSlpqueHead *head;
@@ -128,7 +123,6 @@ void adhocWakeup(void *wchan)
 	sceKernelUnlockLwMutex(&g_adhocSlpqueMutex, 1);
 }
 
-__attribute__((noinline))
 void adhocNotifyAlert(AdhocSocket *sock, int alertFlags)
 {
 	sceKernelLockLwMutex(&g_adhocSlpqueMutex, 1, NULL);
@@ -137,7 +131,6 @@ void adhocNotifyAlert(AdhocSocket *sock, int alertFlags)
 	sceKernelUnlockLwMutex(&g_adhocSlpqueMutex, 1);
 }
 
-__attribute__((noinline))
 int adhocSetAlertCallback(void (*callback)(AdhocSocket *sock, int alertFlags))
 {
 	g_adhocAlertCallback = callback;
@@ -145,7 +138,6 @@ int adhocSetAlertCallback(void (*callback)(AdhocSocket *sock, int alertFlags))
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocClearAlertCallback(void)
 {
 	g_adhocAlertCallbackSet = 0;
@@ -153,7 +145,6 @@ int adhocClearAlertCallback(void)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocSlpqueNoop(void)
 {
 }

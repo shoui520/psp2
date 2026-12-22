@@ -12,13 +12,13 @@ SceKernelLwMutexWork *g_adhocAuthStopLock = NULL;
 
 AdhocAuth g_adhocAuthContext;
 
-static inline __attribute__((always_inline)) void adhocAuthPeerListInit(AdhocAuthPeer *head)
+static inline void adhocAuthPeerListInit(AdhocAuthPeer *head)
 {
 	head->next = head;
 	head->prev = head;
 }
 
-static inline __attribute__((always_inline)) void adhocAuthStopThread(void)
+static inline void adhocAuthStopThread(void)
 {
 	int locked;
 
@@ -34,7 +34,7 @@ static inline __attribute__((always_inline)) void adhocAuthStopThread(void)
 	adhocAuthUnlock(locked);
 }
 
-static inline __attribute__((always_inline)) void adhocAuthAbort(void)
+static inline void adhocAuthAbort(void)
 {
 	if (g_adhocctlInitialized > 0) {
 		sceKernelLockLwMutex(g_adhocAuthStopLock, 1, NULL);
@@ -44,7 +44,6 @@ static inline __attribute__((always_inline)) void adhocAuthAbort(void)
 	}
 }
 
-__attribute__((noinline))
 int adhocAuthEncryptFrame(AdhocMbuf *m)
 {
 	char *frame;
@@ -73,7 +72,6 @@ int adhocAuthEncryptFrame(AdhocMbuf *m)
 	return -1;
 }
 
-__attribute__((noinline))
 int adhocAuthDecryptFrame(AdhocMbuf *m)
 {
 	char *tempBuf = NULL;
@@ -134,7 +132,6 @@ int adhocAuthDecryptFrame(AdhocMbuf *m)
 	return -1;
 }
 
-__attribute__((noinline))
 AdhocAuthPeer *adhocAuthPeerAlloc(void)
 {
 	int locked, i;
@@ -151,7 +148,6 @@ AdhocAuthPeer *adhocAuthPeerAlloc(void)
 	return NULL;
 }
 
-__attribute__((noinline))
 void adhocAuthPeerFree(AdhocAuthPeer *peer)
 {
 	int locked, i;
@@ -166,7 +162,6 @@ void adhocAuthPeerFree(AdhocAuthPeer *peer)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthPeerPoolTerm(void)
 {
 	if (g_adhocAuthPeerPool != NULL) {
@@ -176,7 +171,6 @@ void adhocAuthPeerPoolTerm(void)
 	g_adhocAuthPeerPoolCount = 0;
 }
 
-__attribute__((noinline))
 int adhocAuthStopLockInit(void)
 {
 	int ret;
@@ -200,7 +194,6 @@ int adhocAuthStopLockInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 int ScePspnetAdhoc_8938A4D0(void)
 {
 	int ret = 0;
@@ -216,7 +209,6 @@ int ScePspnetAdhoc_8938A4D0(void)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocAuthStopLockTerm(void)
 {
 	adhocAuthAbort();
@@ -228,7 +220,6 @@ void adhocAuthStopLockTerm(void)
 	adhocAuthLockTerm();
 }
 
-__attribute__((noinline))
 int ScePspnetAdhoc_A3EC45B9(int priority, SceSize stackSize, const AdhocAuthParam *param,
 			    int maxPeers, const SceNetAdhocctlNickname *nickname)
 {
@@ -345,7 +336,6 @@ int ScePspnetAdhoc_A3EC45B9(int priority, SceSize stackSize, const AdhocAuthPara
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthGetPeerList(int *buflen, void *buf)
 {
 	AdhocAuthPeer *peer;
@@ -389,7 +379,6 @@ int adhocAuthGetPeerList(int *buflen, void *buf)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthGetPeerInfo(const SceNetEtherAddr *addr, SceNetAdhocctlPeerInfo *peerInfo)
 {
 	AdhocAuthPeer *peer;
@@ -422,7 +411,6 @@ int adhocAuthGetPeerInfo(const SceNetEtherAddr *addr, SceNetAdhocctlPeerInfo *pe
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthGetAddrByName(const SceNetAdhocctlNickname *nickname, int *buflen, void *buf)
 {
 	AdhocAuthPeer *peer;
@@ -468,7 +456,6 @@ int adhocAuthGetAddrByName(const SceNetAdhocctlNickname *nickname, int *buflen, 
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthGetNameByAddr(const SceNetEtherAddr *addr, SceNetAdhocctlNickname *nickname)
 {
 	AdhocAuthPeer *peer;
@@ -496,7 +483,6 @@ int adhocAuthGetNameByAddr(const SceNetEtherAddr *addr, SceNetAdhocctlNickname *
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocAuthGetParameter(SceNetAdhocctlParameter *parameter)
 {
 	SceNetCtlInfo info;
@@ -520,7 +506,6 @@ int adhocAuthGetParameter(SceNetAdhocctlParameter *parameter)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthGetLocalAddr(SceNetEtherAddr *addr)
 {
 	sceClibMemcpy_safe(addr, &g_adhocAuth->localAddr, sizeof(*addr));

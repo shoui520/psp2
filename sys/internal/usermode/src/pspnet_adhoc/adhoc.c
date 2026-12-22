@@ -21,7 +21,6 @@ AdhocSocket *g_adhocSocketHead;
 AdhocSocket **g_adhocSocketTail;
 int g_adhocPollChannel;
 
-__attribute__((noinline))
 int sceNetAdhocInit(void)
 {
 	int s, ret;
@@ -73,7 +72,6 @@ int sceNetAdhocInit(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocTerm(void)
 {
 	int s, ret = 0;
@@ -108,7 +106,6 @@ int sceNetAdhocTerm(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocEnqueueInput(void *ifp, AdhocMbuf *m)
 {
 	int s;
@@ -139,7 +136,6 @@ int adhocEnqueueInput(void *ifp, AdhocMbuf *m)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocProcessInput(void)
 {
 	AdhocMbuf *m;
@@ -176,7 +172,6 @@ void adhocProcessInput(void)
 	}
 }
 
-__attribute__((noinline))
 void adhocOutput(void *ifp, AdhocMbuf *m)
 {
 	(void)ifp;
@@ -197,7 +192,6 @@ void adhocOutput(void *ifp, AdhocMbuf *m)
 	adhocMbufFreeChain(m);
 }
 
-__attribute__((noinline))
 int adhocSocketTableInit(void)
 {
 	int ret;
@@ -211,7 +205,6 @@ int adhocSocketTableInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocSocketFree(AdhocSocket *sock)
 {
 	if (sock->pcb != NULL)
@@ -224,7 +217,6 @@ void adhocSocketFree(AdhocSocket *sock)
 	adhocFree(sock);
 }
 
-__attribute__((noinline))
 void adhocSocketTableTerm(void)
 {
 	AdhocSocket *sock;
@@ -253,7 +245,6 @@ AdhocSocket *adhocSocketFind(SceUChar8 type, int id)
 	return sock;
 }
 
-__attribute__((noinline))
 int adhocSocketAllocId(void)
 {
 	int id;
@@ -277,7 +268,6 @@ int adhocSocketAllocId(void)
 	return id;
 }
 
-__attribute__((noinline))
 int adhocSocketCreate(SceUChar8 type, AdhocSocket **outSock)
 {
 	AdhocSocket *sock;
@@ -296,7 +286,6 @@ int adhocSocketCreate(SceUChar8 type, AdhocSocket **outSock)
 	return 0;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPollSocket(struct SceNetAdhocPollSd *sds, int nsds,
 			  unsigned int timeout, int flag)
 {
@@ -421,7 +410,6 @@ int sceNetAdhocPollSocket(struct SceNetAdhocPollSd *sds, int nsds,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocSetSocketAlert(int id, int flag)
 {
 	int s, ret = 0, changed = 0;
@@ -493,7 +481,6 @@ int sceNetAdhocSetSocketAlert(int id, int flag)
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocGetSocketAlert(int id, int *flag)
 {
 	int s, ret = 0;
@@ -530,7 +517,6 @@ int sceNetAdhocGetSocketAlert(int id, int *flag)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocSocketAnyBusy(void)
 {
 	AdhocSocket *sock;
@@ -542,7 +528,6 @@ int adhocSocketAnyBusy(void)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocSocketAlertWakeup(AdhocSocket *sock, int alertFlags)
 {
 	AdhocThreadInfo *ti;

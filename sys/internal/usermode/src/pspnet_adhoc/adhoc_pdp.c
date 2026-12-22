@@ -59,7 +59,6 @@ static inline AdhocMbuf *pdpAllocFrameMbuf(int totalLen)
 	return m;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPdpCreate(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 			 unsigned int bufsize, int flag)
 {
@@ -103,7 +102,6 @@ int sceNetAdhocPdpCreate(const struct SceNetEtherAddr *saddr, SceUShort16 sport,
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocPdpSendInternal(AdhocSocket *sock, const SceNetEtherAddr *daddr, SceUShort16 dport,
 			 const void *data, int len)
 {
@@ -201,7 +199,6 @@ int adhocPdpSendInternal(AdhocSocket *sock, const SceNetEtherAddr *daddr, SceUSh
 	return err;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPdpSend(int id, const struct SceNetEtherAddr *daddr, SceUShort16 dport,
 		       const void *data, int len, unsigned int timeout, int flag)
 {
@@ -252,7 +249,6 @@ int sceNetAdhocPdpSend(int id, const struct SceNetEtherAddr *daddr, SceUShort16 
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocPdpRecvInternal(int id, SceNetEtherAddr *saddr, SceUShort16 *sport,
 			 void *buf, int *len, unsigned int timeout, int flag,
 			 AdhocPdpRxInfo *rxInfo)
@@ -379,7 +375,6 @@ int adhocPdpRecvInternal(int id, SceNetEtherAddr *saddr, SceUShort16 *sport,
 	return ret;
 }
 
-__attribute__((noinline))
 int sceNetAdhocPdpRecv(int id, struct SceNetEtherAddr *saddr, SceUShort16 *sport,
 		       void *buf, int *len, unsigned int timeout, int flag)
 {
@@ -388,7 +383,6 @@ int sceNetAdhocPdpRecv(int id, struct SceNetEtherAddr *saddr, SceUShort16 *sport
 	return adhocPdpRecvInternal(id, saddr, sport, buf, len, timeout, flag, NULL);
 }
 
-__attribute__((noinline))
 int sceNetAdhocPdpDelete(int id, int flag)
 {
 	int s, ret = 0;
@@ -431,7 +425,6 @@ int sceNetAdhocPdpDelete(int id, int flag)
 	return ret;
 }
 
-__attribute__((noinline))
 int adhocPdpInit(void)
 {
 	g_adhocPdpList.first = NULL;
@@ -441,7 +434,7 @@ int adhocPdpInit(void)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void pdpDetachInline(AdhocSocket *sock)
+static inline void pdpDetachInline(AdhocSocket *sock)
 {
 	AdhocPdpPcb *pcb = (AdhocPdpPcb *)sock->pcb;
 
@@ -454,13 +447,11 @@ static inline __attribute__((always_inline)) void pdpDetachInline(AdhocSocket *s
 	adhocFree(pcb);
 }
 
-__attribute__((noinline))
 void adhocPdpDetach(AdhocSocket *sock)
 {
 	pdpDetachInline(sock);
 }
 
-__attribute__((noinline))
 void adhocPdpFlush(AdhocPdpPcb *pcb)
 {
 	AdhocMbuf *m;
@@ -488,7 +479,6 @@ void adhocPdpFlush(AdhocPdpPcb *pcb)
 	}
 }
 
-__attribute__((noinline))
 void adhocPdpTerm(void)
 {
 	AdhocPdpPcb *pcb;
@@ -499,7 +489,6 @@ void adhocPdpTerm(void)
 	}
 }
 
-__attribute__((noinline))
 int adhocPdpAttach(AdhocSocket *sock)
 {
 	AdhocPdpPcb *pcb;
@@ -519,7 +508,6 @@ int adhocPdpAttach(AdhocSocket *sock)
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocPdpBind(AdhocPdpPcb *pcb, const SceNetEtherAddr *saddr, SceUShort16 sport)
 {
 	SceUShort16 port = sport;
@@ -565,14 +553,12 @@ int adhocPdpBind(AdhocPdpPcb *pcb, const SceNetEtherAddr *saddr, SceUShort16 spo
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocPdpSetBufSize(AdhocPdpPcb *pcb, unsigned int bufsize)
 {
 	pcb->rcv.hiwat = bufsize;
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocPdpInput(AdhocMbuf *m)
 {
 	char *frame;
@@ -726,7 +712,6 @@ void adhocPdpInput(AdhocMbuf *m)
 	g_adhocPdpRxPackets++;
 }
 
-__attribute__((noinline))
 int adhocPdpPoll(AdhocSocket *sock, int events)
 {
 	AdhocPdpPcb *pcb = (AdhocPdpPcb *)sock->pcb;
@@ -745,7 +730,6 @@ int adhocPdpPoll(AdhocSocket *sock, int events)
 	return revents;
 }
 
-__attribute__((noinline))
 int sceNetAdhocGetPdpStat(int *buflen, void *buf)
 {
 	int s, total = 0, ret = 0;
@@ -785,7 +769,6 @@ int sceNetAdhocGetPdpStat(int *buflen, void *buf)
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocPdpReasmTimeout(void *arg)
 {
 	AdhocPdpReasm *reasm = (AdhocPdpReasm *)arg;

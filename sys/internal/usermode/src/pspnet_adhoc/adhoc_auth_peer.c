@@ -22,7 +22,6 @@ typedef struct AdhocRawEtherSockaddr {
 	SceNetEtherAddr addr;
 } AdhocRawEtherSockaddr;
 
-__attribute__((noinline))
 void adhocAuthPeerAdd(AdhocAuth *auth, AdhocAuthPeer *peer, const SceUChar8 *addr,
 		      const SceNetAdhocctlNickname *nickname)
 {
@@ -38,7 +37,6 @@ void adhocAuthPeerAdd(AdhocAuth *auth, AdhocAuthPeer *peer, const SceUChar8 *add
 	auth->peerCount++;
 }
 
-__attribute__((noinline))
 AdhocAuthPeer *adhocAuthPeerFind(AdhocAuth *auth, const SceUChar8 *addr)
 {
 	AdhocAuthPeer *peer;
@@ -50,7 +48,6 @@ AdhocAuthPeer *adhocAuthPeerFind(AdhocAuth *auth, const SceUChar8 *addr)
 	return NULL;
 }
 
-__attribute__((noinline))
 void adhocAuthPeerRemove(AdhocAuth *auth, AdhocAuthPeer *peer)
 {
 	if (peer == NULL)
@@ -66,7 +63,6 @@ void adhocAuthPeerRemove(AdhocAuth *auth, AdhocAuthPeer *peer)
 	adhocAuthPeerFree(peer);
 }
 
-__attribute__((noinline))
 void adhocAuthPeerSetState(AdhocAuth *auth, AdhocAuthPeer *peer, int state)
 {
 	(void)auth;
@@ -84,13 +80,11 @@ void adhocAuthPeerSetState(AdhocAuth *auth, AdhocAuthPeer *peer, int state)
 	peer->state = state;
 }
 
-__attribute__((noinline))
 void adhocAuthSetMode(AdhocAuth *auth, int mode)
 {
 	auth->mode = mode;
 }
 
-__attribute__((noinline))
 int adhocAuthLockInit(void)
 {
 	g_adhocAuthLockSema = sceKernelCreateSema("SceNetAdhocAuthLock", 0, 1, 1, NULL);
@@ -100,7 +94,6 @@ int adhocAuthLockInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 void adhocAuthLockTerm(void)
 {
 	if (g_adhocAuthLockSema >= 0)
@@ -108,7 +101,6 @@ void adhocAuthLockTerm(void)
 	g_adhocAuthLockSema = -1;
 }
 
-__attribute__((noinline))
 int adhocAuthLock(void)
 {
 	SceUID thread;
@@ -126,7 +118,6 @@ int adhocAuthLock(void)
 	return 1;
 }
 
-__attribute__((noinline))
 void adhocAuthUnlock(int locked)
 {
 	if (locked == 0)
@@ -135,7 +126,6 @@ void adhocAuthUnlock(int locked)
 	sceKernelSignalSema(g_adhocAuthLockSema, 1);
 }
 
-__attribute__((noinline))
 int adhocAuthBuildTlv(AdhocAuth *auth, SceUChar8 *tlv, int *size)
 {
 	tlv[0] = 1;
@@ -154,7 +144,6 @@ int adhocAuthBuildTlv(AdhocAuth *auth, SceUChar8 *tlv, int *size)
 	return 18;
 }
 
-__attribute__((noinline))
 void adhocAuthParseTlv(AdhocAuthPeer *peer, const char *tlv, int size)
 {
 	int offset = 0;
@@ -187,7 +176,6 @@ void adhocAuthParseTlv(AdhocAuthPeer *peer, const char *tlv, int size)
 	}
 }
 
-__attribute__((noinline))
 int adhocAuthSend(AdhocAuth *auth, const SceUChar8 *to, SceUChar8 *frame,
 		  SceUChar8 type, const void *payload, const void *extra, SceSize extraSize)
 {
@@ -242,7 +230,6 @@ static inline __attribute__((always_inline)) int adhocAuthSendBroadcast(AdhocAut
 	return adhocAuthSend(auth, bcast, g_adhocAuthSendBuffer, type, payload, extra, extraSize);
 }
 
-__attribute__((noinline))
 void adhocAuthResend(AdhocAuth *auth, AdhocAuthPeer *peer)
 {
 	int locked;
@@ -273,7 +260,6 @@ void adhocAuthResend(AdhocAuth *auth, AdhocAuthPeer *peer)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthBeacon(AdhocAuth *auth)
 {
 	int locked;
@@ -293,7 +279,6 @@ void adhocAuthBeacon(AdhocAuth *auth)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthKeepalive(AdhocAuth *auth, AdhocAuthPeer *peer)
 {
 	SceUInt32 seq;
@@ -316,7 +301,6 @@ void adhocAuthKeepalive(AdhocAuth *auth, AdhocAuthPeer *peer)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthTimeout(AdhocAuth *auth, AdhocAuthPeer *peer)
 {
 	SceUChar8 mac[32];
@@ -333,7 +317,6 @@ void adhocAuthTimeout(AdhocAuth *auth, AdhocAuthPeer *peer)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthShutdown(AdhocAuth *auth)
 {
 	AdhocAuthPeer *peer;
@@ -357,7 +340,6 @@ void adhocAuthShutdown(AdhocAuth *auth)
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void adhocAuthHandleRequest(AdhocAuth *auth, AdhocAuthPeer *peer, const SceUChar8 *packet,
 			    const SceUChar8 *from, const char *tlv, int tlvSize)
 {
@@ -433,7 +415,6 @@ void adhocAuthHandleRequest(AdhocAuth *auth, AdhocAuthPeer *peer, const SceUChar
 	}
 }
 
-__attribute__((noinline))
 void adhocAuthInput(AdhocAuth *auth, const SceUChar8 *packet, int size, const SceUChar8 *from)
 {
 	SceUShort16 length;
@@ -599,7 +580,6 @@ void adhocAuthInput(AdhocAuth *auth, const SceUChar8 *packet, int size, const Sc
 	adhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 int adhocAuthReceive(AdhocAuth *auth, AdhocAuthMessage *message, int *received,
 		     const SceUInt32 *timeout)
 {
@@ -669,7 +649,6 @@ int adhocAuthReceive(AdhocAuth *auth, AdhocAuthMessage *message, int *received,
 	return ret;
 }
 
-__attribute__((noinline))
 void adhocAuthBeaconTimer(void *arg)
 {
 	AdhocAuth *auth = (AdhocAuth *)arg;
@@ -680,7 +659,6 @@ void adhocAuthBeaconTimer(void *arg)
 	adhocAuthMbxSend(&auth->beaconMessage, 0);
 }
 
-__attribute__((noinline))
 void adhocAuthResendTimer(void *arg)
 {
 	AdhocAuthPeer *peer = (AdhocAuthPeer *)arg;
@@ -692,7 +670,6 @@ void adhocAuthResendTimer(void *arg)
 	adhocAuthMbxSend(&message, 0);
 }
 
-__attribute__((noinline))
 void adhocAuthTimeoutTimer(void *arg)
 {
 	AdhocAuthPeer *peer = (AdhocAuthPeer *)arg;
@@ -704,7 +681,6 @@ void adhocAuthTimeoutTimer(void *arg)
 	adhocAuthMbxSend(&message, 0);
 }
 
-__attribute__((noinline))
 void adhocAuthKeepaliveTimer(void *arg)
 {
 	AdhocAuthPeer *peer = (AdhocAuthPeer *)arg;
@@ -716,67 +692,56 @@ void adhocAuthKeepaliveTimer(void *arg)
 	adhocAuthMbxSend(&message, 0);
 }
 
-__attribute__((noinline))
 int adhocAuthGcInit(void)
 {
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthGcTerm(void)
 {
 	return 0;
 }
 
-__attribute__((noinline))
 int adhocAuthGcRequest(void *context, void *output)
 {
 	return SceLibKernel_EFD76235(context, output);
 }
 
-__attribute__((noinline))
 int adhocAuthGcResponse(void *context, const void *input, void *output)
 {
 	return SceLibKernel_1F4DF829(context, input, output);
 }
 
-__attribute__((noinline))
 int adhocAuthGcConfirm(void *context, const void *input, void *output)
 {
 	return SceLibKernel_C362ECD6(context, input, output);
 }
 
-__attribute__((noinline))
 int adhocAuthGcFinish(void *context, const void *input, void *output)
 {
 	return SceLibKernel_6314CAA3(context, input, output);
 }
 
-__attribute__((noinline))
 int adhocAuthGcVerify(void *context, const void *input)
 {
 	return SceLibKernel_3B595E1D(context, input);
 }
 
-__attribute__((noinline))
 int adhocAuthGcSign(void *context, const void *data, int len, void *mac, int send)
 {
 	return SceLibKernel_A9002567(context, data, len, mac, send);
 }
 
-__attribute__((noinline))
 int adhocAuthGcDecrypt(void *context, void *data, int len, const void *mac, int send, int verify)
 {
 	return SceLibKernel_01E00CBF(context, data, len, mac, send, verify);
 }
 
-__attribute__((noinline))
 int adhocAuthGcSignBroadcast(const void *data, int len, void *mac, int send)
 {
 	return SceLibKernel_88E72157(data, len, mac, send);
 }
 
-__attribute__((noinline))
 int adhocAuthGcDecryptBroadcast(void *context, void *data, int len, const void *mac,
 				int send, int verify)
 {

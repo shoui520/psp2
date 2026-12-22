@@ -63,7 +63,6 @@ int netCtlUpnpDeviceCallback(UpnpXmlParser *parser, int event, int depth, int in
 int netCtlUpnpServiceCallback(UpnpXmlParser *parser, int event, int depth, int index,
 			      const char *text, const char *value, void *arg);
 
-__attribute__((noinline))
 int netCtlUpnpDescInit(NetCtlUpnp *upnp, char *controlUrl, SceSize controlUrlSize)
 {
 	int ret;
@@ -80,7 +79,6 @@ int netCtlUpnpDescInit(NetCtlUpnp *upnp, char *controlUrl, SceSize controlUrlSiz
 				 netCtlUpnpServiceCallback, upnp);
 }
 
-__attribute__((noinline))
 int netCtlUpnpDescParse(NetCtlUpnp *upnp, const char *data, SceSize size, int last)
 {
 	int ret;
@@ -91,7 +89,6 @@ int netCtlUpnpDescParse(NetCtlUpnp *upnp, const char *data, SceSize size, int la
 	return netCtlUpnpXmlParse(&upnp->desc.service, data, size);
 }
 
-__attribute__((noinline))
 int netCtlUpnpDescResult(NetCtlUpnp *upnp)
 {
 	int ret = 0;
@@ -104,7 +101,7 @@ int netCtlUpnpDescResult(NetCtlUpnp *upnp)
 }
 
 /* No usable URLBase: the base is the directory of the description path. */
-static inline __attribute__((always_inline)) int netCtlUpnpSetUrlBase(NetCtlUpnp *upnp)
+static inline int netCtlUpnpSetUrlBase(NetCtlUpnp *upnp)
 {
 	char *end;
 
@@ -117,7 +114,6 @@ static inline __attribute__((always_inline)) int netCtlUpnpSetUrlBase(NetCtlUpnp
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlUpnpDeviceCallback(UpnpXmlParser *parser, int event, int depth, int index,
 			     const char *text, const char *value, void *arg)
 {
@@ -155,7 +151,7 @@ int netCtlUpnpDeviceCallback(UpnpXmlParser *parser, int event, int depth, int in
 }
 
 /* Makes the control URL absolute (path on the gateway). */
-static inline __attribute__((always_inline))
+static inline
 int netCtlUpnpSetControlUrl(NetCtlUpnp *upnp, char *url, char *dest)
 {
 	SceUInt16 port;
@@ -178,7 +174,6 @@ int netCtlUpnpSetControlUrl(NetCtlUpnp *upnp, char *url, char *dest)
 	return UPNP_ERROR_BUFFER_TOO_SMALL;
 }
 
-__attribute__((noinline))
 int netCtlUpnpServiceCallback(UpnpXmlParser *parser, int event, int depth, int index,
 			      const char *text, const char *value, void *arg)
 {

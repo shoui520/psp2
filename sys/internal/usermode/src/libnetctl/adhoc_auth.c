@@ -20,14 +20,14 @@ int g_adhocAuthInitialized;
 NetCtlAdhocAuth g_adhocAuthContext;
 
 /* an empty list of peers */
-static inline __attribute__((always_inline)) void netCtlAdhocAuthPeerListInit(NetCtlAdhocAuthPeer *head)
+static inline void netCtlAdhocAuthPeerListInit(NetCtlAdhocAuthPeer *head)
 {
 	head->next = head;
 	head->prev = head;
 }
 
 /* stops the authentication thread of the session; the caller holds the stop lock */
-static inline __attribute__((always_inline)) void netCtlAdhocAuthStopThread(void)
+static inline void netCtlAdhocAuthStopThread(void)
 {
 	int locked;
 
@@ -43,7 +43,7 @@ static inline __attribute__((always_inline)) void netCtlAdhocAuthStopThread(void
 }
 
 /* stops the session if one runs */
-static inline __attribute__((always_inline)) void netCtlAdhocAuthAbort(void)
+static inline void netCtlAdhocAuthAbort(void)
 {
 	if (g_adhocAuthInitialized > 0) {
 		sceKernelLockLwMutex(g_adhocAuthStopLock, 1, NULL);
@@ -53,7 +53,6 @@ static inline __attribute__((always_inline)) void netCtlAdhocAuthAbort(void)
 	}
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthInit(void)
 {
 	int ret;
@@ -76,7 +75,6 @@ int netCtlAdhocAuthInit(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthTerm(void)
 {
 	if (g_adhocAuthInitialized > 0) {
@@ -89,7 +87,6 @@ int netCtlAdhocAuthTerm(void)
 }
 
 /* name unknown: the network stack's name of a communication ID */
-__attribute__((noinline))
 int SceNetCtl_FFDC123A(const SceNpCommunicationId *commId, char *name, SceSize size)
 {
 	if (size <= 32)
@@ -99,7 +96,6 @@ int SceNetCtl_FFDC123A(const SceNpCommunicationId *commId, char *name, SceSize s
 	return 0;
 }
 
-__attribute__((noinline))
 NetCtlAdhocAuthPeer *netCtlAdhocAuthPeerAlloc(void)
 {
 	int locked, i;
@@ -118,7 +114,6 @@ NetCtlAdhocAuthPeer *netCtlAdhocAuthPeerAlloc(void)
 	return NULL;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthPeerFree(NetCtlAdhocAuthPeer *peer)
 {
 	int locked, i;
@@ -137,7 +132,6 @@ void netCtlAdhocAuthPeerFree(NetCtlAdhocAuthPeer *peer)
 	netCtlAdhocAuthUnlock(locked);
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthPeerPoolTerm(void)
 {
 	if (g_adhocAuthSwVersion < NETCTL_ADHOC_AUTH_POOL_VERSION)
@@ -149,7 +143,6 @@ void netCtlAdhocAuthPeerPoolTerm(void)
 	g_adhocAuthPeerPoolCount = 0;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthDeleteCommId(void)
 {
 	char name[16];
@@ -161,7 +154,6 @@ void netCtlAdhocAuthDeleteCommId(void)
 	sceNetSocketClose(s);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthStopLockInit(void)
 {
 	int ret;
@@ -184,7 +176,6 @@ int netCtlAdhocAuthStopLockInit(void)
 }
 
 /* name unknown: stops the ad-hoc authentication session */
-__attribute__((noinline))
 int SceNetCtl_15BEEEF5(void)
 {
 	int ret = 0;
@@ -200,7 +191,6 @@ int SceNetCtl_15BEEEF5(void)
 	return ret;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthStopLockTerm(void)
 {
 	NetCtlAdhocAuthKeyParam param;
@@ -226,7 +216,6 @@ void netCtlAdhocAuthStopLockTerm(void)
  * name unknown: starts an ad-hoc authentication session for the game's communication ID:
  * LOCAL is this console's address, and the session's thread runs at PRIORITY with STACKSIZE
  */
-__attribute__((noinline))
 int SceNetCtl_1172C5FC(const SceNetInAddr *local, int priority, SceSize stackSize,
 		       const NetCtlAdhocAuthParam *param, int maxPeers, int reserved,
 		       const SceNpCommunicationId *commId)
@@ -395,7 +384,6 @@ fail:
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthDisconnect(void)
 {
 	int locked, ret = 0;
@@ -417,7 +405,6 @@ int netCtlAdhocAuthDisconnect(void)
 	return ret;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGetPeerList(SceSize *peerInfoNum, SceNetCtlAdhocPeerInfo *peerInfo)
 {
 	NetCtlAdhocAuthPeer *peer;

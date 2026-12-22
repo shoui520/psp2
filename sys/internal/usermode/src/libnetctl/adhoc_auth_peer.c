@@ -15,7 +15,6 @@ SceUID g_adhocAuthLockOwner = -1;
 SceUChar8 g_adhocAuthSendBuffer[NETCTL_ADHOC_AUTH_PACKET_SIZE];
 SceUChar8 g_adhocAuthRecvBuffer[NETCTL_ADHOC_AUTH_PACKET_SIZE];
 
-__attribute__((noinline))
 void netCtlAdhocAuthPeerAdd(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer, SceNetSockaddrIn addr,
 			    const NetCtlAdhocPeerRecord *record)
 {
@@ -30,7 +29,6 @@ void netCtlAdhocAuthPeerAdd(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer, Sc
 	auth->peerCount++;
 }
 
-__attribute__((noinline))
 NetCtlAdhocAuthPeer *netCtlAdhocAuthPeerFind(NetCtlAdhocAuth *auth, SceNetInAddr addr)
 {
 	NetCtlAdhocAuthPeer *peer;
@@ -42,7 +40,6 @@ NetCtlAdhocAuthPeer *netCtlAdhocAuthPeerFind(NetCtlAdhocAuth *auth, SceNetInAddr
 	return NULL;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthPeerRemove(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 {
 	if (peer == NULL)
@@ -59,7 +56,6 @@ void netCtlAdhocAuthPeerRemove(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 }
 
 /* installs a peer's keys in the network stack when it becomes authenticated, removes them after */
-__attribute__((noinline))
 void netCtlAdhocAuthPeerSetState(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer, int state)
 {
 	SceUChar8 key[16], sendKey[16], receiveKey[16];
@@ -145,13 +141,11 @@ void netCtlAdhocAuthPeerSetState(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *pee
 	peer->state = state;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthSetMode(NetCtlAdhocAuth *auth, int mode)
 {
 	auth->mode = mode;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthLockInit(void)
 {
 	g_adhocAuthLockSema = sceKernelCreateSema("SceNetAdhocAuthLock", 0, 1, 1, NULL);
@@ -161,7 +155,6 @@ int netCtlAdhocAuthLockInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthLockTerm(void)
 {
 	if (g_adhocAuthLockSema >= 0)
@@ -170,7 +163,6 @@ void netCtlAdhocAuthLockTerm(void)
 }
 
 /* takes the lock unless this thread holds it: 1 when taken, 0 when already held */
-__attribute__((noinline))
 int netCtlAdhocAuthLock(void)
 {
 	SceUID thread;
@@ -188,7 +180,6 @@ int netCtlAdhocAuthLock(void)
 	return 1;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthUnlock(int locked)
 {
 	if (locked == 0)
@@ -198,7 +189,6 @@ void netCtlAdhocAuthUnlock(int locked)
 }
 
 /* the TLVs a beacon carries: application ID, system software version, option */
-__attribute__((noinline))
 int netCtlAdhocAuthBuildTlv(NetCtlAdhocAuth *auth, SceUChar8 *tlv, int *size)
 {
 	tlv[0] = 1;
@@ -217,7 +207,6 @@ int netCtlAdhocAuthBuildTlv(NetCtlAdhocAuth *auth, SceUChar8 *tlv, int *size)
 	return 18;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthParseTlv(NetCtlAdhocAuthPeer *peer, const char *tlv, int size)
 {
 	int offset = 0;
@@ -250,7 +239,6 @@ void netCtlAdhocAuthParseTlv(NetCtlAdhocAuthPeer *peer, const char *tlv, int siz
 	}
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthSend(NetCtlAdhocAuth *auth, SceNetSockaddrIn to, SceUChar8 *packet,
 			SceUChar8 type, const void *payload, const void *extra, int extraSize)
 {
@@ -309,7 +297,6 @@ static inline __attribute__((always_inline)) int netCtlAdhocAuthSendBroadcast(Ne
 }
 
 /* sends a peer the last packet again, or gives the peer up after the last retry */
-__attribute__((noinline))
 void netCtlAdhocAuthResend(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 {
 	int locked;
@@ -340,7 +327,6 @@ out:
 }
 
 /* broadcasts this console's record while peers may join, an empty beacon when they are full */
-__attribute__((noinline))
 void netCtlAdhocAuthBeacon(NetCtlAdhocAuth *auth)
 {
 	int locked;
@@ -360,7 +346,6 @@ void netCtlAdhocAuthBeacon(NetCtlAdhocAuth *auth)
 }
 
 /* sends an authenticated peer the next keepalive */
-__attribute__((noinline))
 void netCtlAdhocAuthKeepalive(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 {
 	SceUInt32 sequence;
@@ -383,7 +368,6 @@ void netCtlAdhocAuthKeepalive(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 }
 
 /* says goodbye to a peer that stopped answering and forgets it */
-__attribute__((noinline))
 void netCtlAdhocAuthTimeout(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 {
 	int locked;
@@ -399,7 +383,6 @@ void netCtlAdhocAuthTimeout(NetCtlAdhocAuth *auth, NetCtlAdhocAuthPeer *peer)
 }
 
 /* says goodbye to every peer and forgets them */
-__attribute__((noinline))
 void netCtlAdhocAuthShutdown(NetCtlAdhocAuth *auth)
 {
 	SceNetSockaddrIn to;
@@ -426,7 +409,6 @@ void netCtlAdhocAuthShutdown(NetCtlAdhocAuth *auth)
 }
 
 /* one packet from a peer */
-__attribute__((noinline))
 void netCtlAdhocAuthInput(NetCtlAdhocAuth *auth, const SceUChar8 *packet, int size,
 			  SceNetSockaddrIn from)
 {
@@ -648,7 +630,6 @@ void netCtlAdhocAuthInput(NetCtlAdhocAuth *auth, const SceUChar8 *packet, int si
 }
 
 /* waits for a packet (handled at once) or a timer's message */
-__attribute__((noinline))
 int netCtlAdhocAuthReceive(NetCtlAdhocAuth *auth, NetCtlAdhocAuthMessage *message, int *received,
 			   const SceUInt32 *timeout)
 {
@@ -696,7 +677,6 @@ int netCtlAdhocAuthReceive(NetCtlAdhocAuth *auth, NetCtlAdhocAuthMessage *messag
 	return ret;
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthBeaconTimer(void *arg)
 {
 	NetCtlAdhocAuth *auth = arg;
@@ -707,7 +687,6 @@ void netCtlAdhocAuthBeaconTimer(void *arg)
 	netCtlAdhocAuthMbxSend(&auth->beaconMessage, 0);
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthResendTimer(void *arg)
 {
 	NetCtlAdhocAuthPeer *peer = arg;
@@ -719,7 +698,6 @@ void netCtlAdhocAuthResendTimer(void *arg)
 	netCtlAdhocAuthMbxSend(&message, 0);
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthTimeoutTimer(void *arg)
 {
 	NetCtlAdhocAuthPeer *peer = arg;
@@ -731,7 +709,6 @@ void netCtlAdhocAuthTimeoutTimer(void *arg)
 	netCtlAdhocAuthMbxSend(&message, 0);
 }
 
-__attribute__((noinline))
 void netCtlAdhocAuthKeepaliveTimer(void *arg)
 {
 	NetCtlAdhocAuthPeer *peer = arg;
@@ -744,57 +721,48 @@ void netCtlAdhocAuthKeepaliveTimer(void *arg)
 }
 
 /* the game card authentication manager's ad-hoc requests (LibKernel) */
-__attribute__((noinline))
 int netCtlAdhocAuthGcInit(void)
 {
 	return SceLibKernel_C8082804();
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcTerm(void)
 {
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcRequest(void *context, void *output)
 {
 	return SceLibKernel_211BEDE8(context, output);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcResponse(void *context, const void *input, void *output)
 {
 	return SceLibKernel_DEAD6277(context, input, output);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcConfirm(void *context, const void *input, void *output)
 {
 	return SceLibKernel_104D802F(context, input, output);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcFinish(void *context, const void *input, void *output)
 {
 	return SceLibKernel_65126005(context, input, output);
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcVerify(void *context, const void *input)
 {
 	return SceLibKernel_4AC7EFC9(context, input);
 }
 
 /* the packets' signatures: not checked in this build */
-__attribute__((noinline))
 int netCtlAdhocAuthGcSign(void *context, void *mac, SceSize macSize, const void *data,
 			  int send, int flags)
 {
 	return 0;
 }
 
-__attribute__((noinline))
 int netCtlAdhocAuthGcSignBroadcast(void *context, void *mac, SceSize macSize, const void *data,
 				   int send, int flags)
 {

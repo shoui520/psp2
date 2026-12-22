@@ -7,7 +7,6 @@
 #include "netctl_internal.h"
 #include "upnp.h"
 
-__attribute__((noinline))
 int netCtlUpnpHttpReceive(NetCtlUpnp *upnp, int sock, char *buf, SceSize size,
 			  NetCtlUpnpBodyCallback callback)
 {
@@ -112,7 +111,7 @@ static int netCtlUpnpSoapBody(NetCtlUpnp *upnp, const char *data, SceSize size, 
 	return netCtlUpnpSoapParse(upnp, data, size, last);
 }
 
-static inline __attribute__((always_inline))
+static inline
 int netCtlUpnpBuildGet(char *buf, int size, const SceNetSockaddrIn *addr, const char *path)
 {
 	char host[16];
@@ -140,7 +139,6 @@ fail:
 }
 
 /* Downloads the device description. */
-__attribute__((noinline))
 int netCtlUpnpHttpGet(NetCtlUpnp *upnp, int sock, char *buf, int size,
 		      const SceNetSockaddrIn *addr, const char *path)
 {
@@ -160,7 +158,7 @@ int netCtlUpnpHttpGet(NetCtlUpnp *upnp, int sock, char *buf, int size,
 	return netCtlUpnpHttpReceive(upnp, sock, buf, size, netCtlUpnpDescBody);
 }
 
-static inline __attribute__((always_inline))
+static inline
 int netCtlUpnpBuildPost(char *buf, int size, const SceNetSockaddrIn *addr, const char *path,
 			int action, int service, SceSize bodyLen)
 {
@@ -205,7 +203,6 @@ fail:
 }
 
 /* Connects (with a timeout when given) and sends a SOAP action. */
-__attribute__((noinline))
 int netCtlUpnpHttpPost(NetCtlUpnp *upnp, int sock, char *buf, SceSize size,
 		       const SceNetSockaddrIn *addr, const char *path, int action, int service,
 		       const char *body, SceSize bodyLen, SceUInt32 timeout)

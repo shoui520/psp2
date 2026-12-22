@@ -11,7 +11,6 @@
 #include "netctl_internal.h"
 #include "upnp.h"
 
-__attribute__((noinline))
 int netCtlUpnpXmlInit(UpnpXmlParser *parser, const UpnpXmlSchema *schema,
 		      UpnpXmlCallback callback, void *arg)
 {
@@ -22,7 +21,7 @@ int netCtlUpnpXmlInit(UpnpXmlParser *parser, const UpnpXmlSchema *schema,
 	return 0;
 }
 
-static inline __attribute__((always_inline))
+static inline
 int netCtlUpnpXmlMatch(const UpnpXmlParser *parser, const UpnpXmlElement *element)
 {
 	SceSize nameLen, len;
@@ -40,12 +39,11 @@ int netCtlUpnpXmlMatch(const UpnpXmlParser *parser, const UpnpXmlElement *elemen
 	return 0;
 }
 
-static inline __attribute__((always_inline)) int netCtlUpnpXmlIsSpace(int c)
+static inline int netCtlUpnpXmlIsSpace(int c)
 {
 	return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
 
-__attribute__((noinline))
 int netCtlUpnpXmlParse(UpnpXmlParser *parser, const char *data, int size)
 {
 	const unsigned char *cur = (const unsigned char *)data;
@@ -376,7 +374,6 @@ end:
 }
 
 /* Copies text, decoding &lt; &gt; &amp; &apos; &quot;; with out NULL only counts. */
-__attribute__((noinline))
 int netCtlUpnpXmlUnescape(char *out, SceSize outSize, const char *in, SceSize inLen,
 			  SceSize *outLen)
 {
@@ -443,7 +440,7 @@ int netCtlUpnpXmlUnescape(char *out, SceSize outSize, const char *in, SceSize in
 	return ret;
 }
 
-static inline __attribute__((always_inline)) int netCtlUpnpXmlIsTrail(unsigned char c)
+static inline int netCtlUpnpXmlIsTrail(unsigned char c)
 {
 	return (c & 0xc0) == 0x80;
 }
@@ -453,7 +450,6 @@ static inline __attribute__((always_inline)) int netCtlUpnpXmlIsTrail(unsigned c
  * sequence.  UPNP_XML_ERROR_NO_SPACE with *consumed set when the input is
  * too short for it.
  */
-__attribute__((noinline))
 int netCtlUpnpXmlDecodeChar(char *out, SceSize outSize, const unsigned char *in, SceSize inLen,
 			    SceSize *outLen, SceSize *consumed)
 {
