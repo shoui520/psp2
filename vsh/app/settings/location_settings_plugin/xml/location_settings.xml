@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="location_settings_plugin">
+
+  <!-- 位置データ -->
+  <setting_list id="location_settings" title="msg_location_data">
+    <user_custom id="list"/>
+  </setting_list>
+
+</system_settings>

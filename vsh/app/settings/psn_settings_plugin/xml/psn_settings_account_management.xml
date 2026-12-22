@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Id: psn_settings_account_management.xml 104702 2012-09-27 12:21:50Z udagawa $ -->
+<system_settings version="1.0" plugin="psn_settings_plugin">
+  <!-- アカウント管理 -->
+  <setting_list id="account_management"
+								style="edit"
+								icon="tex_spanner"
+								title="msg_account_information"
+								navi_left="cancel"
+								navi_center="policies"
+								navi_right="send">
+
+		<!-- サインインID -->
+		<text_field id="change_signin_id" title="msg_signin_id"
+								max_length="63"
+								min_length="6"
+								keyboard_type="mail_address"/>
+
+		<!-- パスワード -->
+		<text_field id="password1" title="msg_pw"
+								hint=" "
+								max_length="30"
+								min_length="8"
+								password="on"/>
+		<text_field id="password2" title="msg_password_reenter"
+								max_length="30"
+								min_length="8"
+								password="on"/>
+
+		<spacer id="am_line2" line="on"/>
+
+		<!-- 言語 -->
+		<list id="language" title="msg_language"/>
+		<label id="language_ro" title="msg_language"/>
+
+		<spacer id="am_line3" line="on"/>
+
+		<!-- 名前 -->
+		<text_field id="name_first" title="msg_first_name"
+								max_length="32"
+								min_length="1"
+								keyboard_type="default"/>
+		<text_field id="name_last" title="msg_last_name"
+								max_length="32"
+								min_length="1"
+								keyboard_type="default"/>
+		<label id="name_first_ro" title="msg_first_name"/>
+		<label id="name_last_ro" title="msg_last_name"/>
+		<label id="gender" title="msg_gender_optional"/>
+		<user_custom id="name_cannot_change_notice"/>
+
+		<spacer id="am_line4" line="on"/>
+
+		<!-- 住所 -->
+		<label id="addr_country" title="msg_country_residence"/>
+		<text_field id="addr_postcode" title="msg_postal_code"
+								max_length="10"
+								min_length="1"/>
+		<list id="addr_state_list" title="msg_state"/>
+		<text_field id="addr_state" title="msg_state"
+								max_length="32"
+								min_length="1"/>
+		<list id="addr_city_list" title="msg_city"/>
+		<text_field id="addr_city" title="msg_city"
+								max_length="32"
+								min_length="1"/>
+		<text_field id="address1" title="msg_address1"
+								max_length="32"
+								min_length="1"/>
+		<text_field id="address2" title="msg_address2"
+								max_length="32"
+								min_length="0"/>
+		<text_field id="address3" title="msg_address3"
+								max_length="32"
+								min_length="0"/>
+
+		<spacer id="optin_line5" line="on"/>
+
+		<!-- 配信メールの設定 -->
+		<user_custom id="optin_desc"/>
+
+		<toggle_switch id="optin" title="msg_optin_yes_psn"/>
+
+		<toggle_switch id="optin_partner" title="msg_optin_yes_psnpartner"/>
+
+		<user_custom id="optin_mail_send_desc"/>
+
+	</setting_list> <!-- account_management -->
+
+</system_settings>
+<!--
+		Local Variables:
+		coding:utf-8
+		tab-width:2
+		End:
+  -->

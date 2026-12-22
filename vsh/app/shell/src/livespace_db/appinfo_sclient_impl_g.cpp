@@ -164,3 +164,22 @@ bool AppInfoSClientImplG::CheckUpdate(bool clearChanged)
 	return changed;
 }
 #endif
+
+#ifdef LSDB_SETTINGS_EXTRA
+int AppInfoSClientImplG::GetAppInfoValue(const paf::string *titleId, unsigned int key,
+	LsdbValue *value)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetAppInfoValue(m_connection, titleId, key, value);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+#endif

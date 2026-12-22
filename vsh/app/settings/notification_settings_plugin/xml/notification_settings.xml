@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="notification_settings_plugin">
+
+  <!-- お知らせ -->
+  <setting_list id="notification_settings" title="msg_notifications">
+    <user_custom id="list"/>
+  </setting_list>
+</system_settings>

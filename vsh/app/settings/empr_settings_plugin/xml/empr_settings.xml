@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="empr_settings_plugin">
+
+  <!-- EMPR設定 -->
+    <setting_list id="empr_settings" title="msg_empr">
+
+    <!-- MSC 領域の作成 -->
+    <setting_list id="id_create_partition" 
+                   title="msg_create_partition" 
+                   icon="tex_spanner">
+
+      <setting_list id="id_create_partition_low"
+                     title=""
+                     icon="tex_spanner" >
+        <user_custom id="create_partition_low"/>
+      </setting_list>
+
+      <setting_list id="id_create_partition_middle"
+                     title=""
+                     icon="tex_spanner" >
+        <user_custom id="create_partition_middle"/>
+      </setting_list>
+      
+      <setting_list id="id_create_partition_high"
+                     title=""
+                     icon="tex_spanner" >
+        <user_custom id="create_partition_high"/>
+      </setting_list>
+      
+    </setting_list>
+
+  <!-- MSC 領域の削除 -->
+    <setting_list id="id_delete_partition" 
+                   title="msg_delete_partition"  
+                   icon="tex_spanner" >
+      <user_custom id="delete_partition"/>
+    </setting_list>
+
+    <!-- 接続開始 -->
+    <setting_list id="id_start_msc" 
+                   title=""  
+                   icon="tex_spanner" 
+                  navi_left="set_manual_cancel_button" >
+      <user_custom id="start_msc"/>
+    </setting_list>
+  
+    <!-- デバッグ設定  -->
+      <setting_list id="id_setting_scsi" title="msg_debug_str" icon="tex_spanner"  style="edit" >
+        <list id="id_productid_str" title="msg_productid_str">
+          <list_item id="id_psp" title="msg_productid_psvita" value="0"/>
+          <list_item id="id_psvita" title="msg_productid_psp" value="1"/>
+          <list_item id="id_pspss" title="msg_productid_pspss" value="2"/>
+        </list>
+
+        <list id="id_wait_str" title="msg_wait_str">
+          <list_item id="id_def" title="msg_wait_def" value="0"/>
+          <list_item id="id_1sec" title="msg_wait_1sec" value="1"/>
+          <list_item id="id_3sec" title="msg_wait_3sec" value="2"/>
+          <list_item id="id_5sec" title="msg_wait_5sec" value="3"/>
+          <list_item id="id_10sec" title="msg_wait_10sec" value="4"/>
+        </list>
+
+        <list id="id_filename_str" title="msg_filename_str">
+          <list_item id="id_media_id" title="msg_media_id" value="0"/>
+          <list_item id="id_fat_img" title="msg_fat_img" value="1"/>
+        </list>
+        
+        <list id="id_useapputil" title="msg_useapputil" >
+          <list_item id="id_useapputil_off" title="msg_off" value="0"/>
+          <list_item id="id_useapputil_on" title="msg_on" value="1"/>
+        </list>
+      
+      </setting_list>
+
+    </setting_list>
+
+</system_settings>

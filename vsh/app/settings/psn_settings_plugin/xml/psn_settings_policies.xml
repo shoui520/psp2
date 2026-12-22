@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Id: psn_settings_policies.xml 137256 2014-08-01 12:10:40Z xkazaanat $ -->
+<system_settings version="1.0" plugin="psn_settings_plugin" back_button_color="0.0, 55.0, 145.0, 0.95">
+  <!-- プライバシーポリシー -->
+  <setting_list id="policies" title=" ">
+    <setting_list id="show_tosua" title="msg_tosua"
+									rotate="full">
+			<user_custom id="tosua"/>
+		</setting_list>
+		<setting_list id="show_pp" title="msg_pp"
+									rotate="full">
+			<user_custom id="pp"/>
+		</setting_list>
+		<setting_list id="show_about_us" title="msg_about_us"
+									rotate="full">
+			<user_custom id="about_us"/>
+		</setting_list>
+		<setting_list id="show_health_warnings" title="msg_health_warnings"
+									rotate="full">
+			<user_custom id="health_warnings"/>
+		</setting_list>
+		<setting_list id="show_about_ratings" title="msg_about_ratings_pc"
+									rotate="full">
+			<user_custom id="about_ratings"/>
+		</setting_list>
+		<setting_list id="show_cr_tm_notice" title="msg_copyright_trademark_notice"
+									rotate="full">
+			<user_custom id="cr_tm_notice"/>
+		</setting_list>
+		<setting_list id="show_sw_usage_terms_scee" title="msg_software_usage_terms_scee"
+									rotate="full">
+      <user_custom id="sw_usage_terms_scee"/>
+    </setting_list>
+  </setting_list>
+</system_settings>
+<!--
+		Local Variables:
+		coding:utf-8
+		tab-width:2
+		End:
+  -->

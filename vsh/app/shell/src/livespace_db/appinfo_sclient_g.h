@@ -24,6 +24,9 @@ public:
 	int HasAppInfo(const paf::string *titleId);
 	bool CheckUpdate(bool clearChanged);
 #endif
+#ifdef LSDB_SETTINGS_EXTRA
+	int GetAppInfoValue(const paf::string *titleId, unsigned int key, LsdbValue *value);
+#endif
 
 	dbutil::Connection *m_connection;
 	dbutil::RefPtr<dbutil::Statement> m_stmt;
@@ -44,6 +47,9 @@ public:
 #ifdef LSDB_GAMEDATA_EXTRA
 	int HasAppInfo(const paf::string *titleId);
 	bool CheckUpdate(bool clearChanged);
+#endif
+#ifdef LSDB_SETTINGS_EXTRA
+	int GetAppInfoValue(const paf::string *titleId, unsigned int key, LsdbValue *value);
 #endif
 
 	AppInfoSClientImplG *m_impl;

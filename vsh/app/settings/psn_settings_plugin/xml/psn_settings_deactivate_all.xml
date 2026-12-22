@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Id: psn_settings_deactivate_all.xml 48369 2011-04-14 15:01:39Z udagawa $ -->
+<system_settings version="1.0" plugin="psn_settings_plugin">
+  <!-- 全ての機器認証を解除画面 -->
+  <setting_list id="deactivate_all" navi_right="OK" title="msg_deactivate">
+		<user_custom id="deactivate_text"/>
+  </setting_list>
+</system_settings>
+<!--
+		Local Variables:
+		coding:utf-8
+		tab-width:2
+		End:
+  -->

@@ -205,6 +205,7 @@ public:
 
 	int32_t GetMode();
 	bool IsShutdownDone();
+	bool IsShutdownRequested() const { return m_shutdown_requested; }
 	void RequestShutdown();
 	~Framework();
 	int32_t Run();

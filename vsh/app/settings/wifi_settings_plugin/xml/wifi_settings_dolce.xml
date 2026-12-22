@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="wifi_settings_plugin">
+
+  <!-- インターネット接続設定 (for Dolce) -->
+  <setting_list id="page_wifi_main_dolce" title="msg_internet_connection_settings">
+
+    <!-- インターネットに接続する -->
+    <toggle_switch id="id_wifi_mode"
+                   title="msg_connect_internet"
+                   description=""
+                   icon="tex_spanner" />
+
+    <!-- 接続方法 -->
+    <!-- ※Todo... SDK 2.500 では HINT(?)は 非表示 -->
+    <!-- label id="id_ap"
+           title="msg_connection_method"
+           hint="msg_ap_info"
+           icon="tex_spanner"/ -->
+    <label id="id_ap"
+           title="msg_connection_method"
+           icon="tex_spanner" />
+
+    <!-- LANケーブル -->
+    <link id="id_ether" title="msg_lan_cable" height="70" file="wifi_saved_ap_menu_dolce.xml"/>
+
+    <!-- 検索中です (登録されたアクセスポイントも見つかったアクセスポイントもない時のみ表示) -->
+    <label id="id_searching"
+           title="msg_searching" />
+
+    <!-- 登録AP -->
+    <link id="link_saved_ap_01" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_02" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_03" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_04" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_05" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_06" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_07" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_08" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_09" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_10" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_11" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_12" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_13" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_14" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_15" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_16" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_17" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_18" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_19" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_20" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_21" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_22" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_23" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_24" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_25" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_26" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_27" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_28" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_29" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+    <link id="link_saved_ap_30" title="" height="70" file="wifi_saved_ap_menu.xml"/>
+
+    <!-- 周辺のAP -->
+    <button id="btn_scanned_ap_01" title="" height="70"/>
+    <button id="btn_scanned_ap_02" title="" height="70"/>
+    <button id="btn_scanned_ap_03" title="" height="70"/>
+    <button id="btn_scanned_ap_04" title="" height="70"/>
+    <button id="btn_scanned_ap_05" title="" height="70"/>
+    <button id="btn_scanned_ap_06" title="" height="70"/>
+    <button id="btn_scanned_ap_07" title="" height="70"/>
+    <button id="btn_scanned_ap_08" title="" height="70"/>
+    <button id="btn_scanned_ap_09" title="" height="70"/>
+    <button id="btn_scanned_ap_10" title="" height="70"/>
+
+    <!-- 自動で登録する -->
+    <label id="page_wifi_save_automatically"
+           title="msg_save_ap_automatically"
+           icon="tex_spanner"/>
+
+    <setting_list id="page_wifi_wps"
+            title="msg_wps"
+			height="70"
+            rotate="full"
+            navi="ok_cancel">
+      <user_custom id="page_wifi_wps_dummy" />
+    </setting_list>
+    <setting_list id="page_wifi_aoss"
+            title="msg_aoss"
+			height="70"
+            rotate="full"
+            navi="ok_cancel">
+      <user_custom id="page_wifi_aoss_dummy" />
+    </setting_list>
+    <setting_list id="page_wifi_rakuraku"
+            title="msg_rakurakuwlanstart"
+			height="70"
+            rotate="full"
+            navi="ok_cancel">
+      <user_custom id="page_wifi_rakuraku_dummy" />
+    </setting_list>
+
+    <!-- 手動で登録する -->
+    <link id="link_start_save" title="msg_save_ap_manually" file="wifi_start_save.xml" icon="tex_spanner"/>
+
+    <!-- Wi-Fi設定の案内 -->
+    <toggle_switch id="id_show_ap_settings"
+                   title="msg_show_ap_settings2"
+                   hint="msg_show_ap_settings_info2"
+                   key="/CONFIG/NET/enable_impose_scanlist"
+                   icon="tex_spanner" />
+
+    <!-- アドホックモードのチャンネル -->
+    <list id="id_adhoc_cannel"
+          title="msg_adhoc_channel"
+          hint="msg_adhoc_channel_info"
+ 		  icon="tex_spanner"
+          key="/CONFIG/NET/adhoc_channel">
+      <list_item id="id_adhoc_cannel_mode_auto"	title="msg_automatic"	value="0" />
+      <list_item id="id_adhoc_cannel_mode_1ch" 	title="1" 	value="1" />
+      <list_item id="id_adhoc_cannel_mode_6ch"	title="6"		value="6" />
+      <list_item id="id_adhoc_cannel_mode_11ch" title="11"	value="11" />
+    </list>
+
+  </setting_list>
+</system_settings>

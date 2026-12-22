@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="debug_settings_plugin">
+
+  <!-- Fake Save Data Slot Broken (detail) -->
+  <setting_list id="id_game_fake_save_data_slot_broken_detail" title="msg_game_fake_save_data_slot_broken" style="edit">
+    <!-- Target Slot -->
+    <text_field id="id_game_target_slot"
+                title="msg_fake_save_data_target_slot"
+                keyboard_type="numeral" max_length="3"/>
+  </setting_list>
+</system_settings>

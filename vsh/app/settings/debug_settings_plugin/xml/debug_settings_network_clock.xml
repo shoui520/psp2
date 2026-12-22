@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="debug_settings_plugin">
+
+  <!-- Debug Network Clock (detail)-->
+  <setting_list id="id_system_debug_network_clock_detail"  title="msg_system_debug_network_clock"
+                navi_left="id_system_debug_network_clock_cancel_button" navi_right="id_system_debug_network_clock_ok_button">
+    <user_custom id="id_system_user_custom_debug_network_clock"/>
+  </setting_list>
+
+</system_settings>

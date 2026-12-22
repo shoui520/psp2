@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="idu_settings_plugin">
+
+  <setting_list id="idu_settings" title="IDU Settings" icon="tex_spanner">
+
+    <!-- ○ Button Behavior -->
+    <list id="id_system_button_behavior"
+          title="○ Button Behavior"
+          icon="tex_spanner"
+          key="/CONFIG/SYSTEM/button_assign">
+      <list_item id="id_tool_button_behavior_enter" title="Enter" value="0"/>
+      <list_item id="id_tool_button_behavior_back" title="Back" value="1"/>
+    </list>
+
+    <!-- Content Downloader -->
+    <setting_list id="download" title="Content Downloader" icon="tex_spanner"
+      navi_left="download_footer_cancel" navi_center="download_footer_select_all" navi_right="download_footer_exec">
+      <user_custom id="download_dummy"/>
+    </setting_list>
+
+    <!-- Sound Output Device Selection -->
+    <list id="id_sound_output_device"
+          title="Sound Output Device Selection"
+          icon="tex_spanner"
+          key="/CONFIG/SOUND/sound_output">
+      <list_item id="id_sound_output_device_default" title="Default" value="0"/>
+      <list_item id="id_sound_output_device_speaker" title="Speaker" value="1"/>
+    </list>
+
+    <!-- Wait Time to Start Video Playback -->
+    <list id="id_wait_time_to_start_video_playback"
+          title="Wait Time to Start Video Playback"
+          icon="tex_spanner"
+          key="/CONFIG/SPECIFIC/idu_video_latency">
+      <list_item id="id_wait_time_to_start_video_playback_5min" title="5 minutes" value="300"/>
+      <list_item id="id_wait_time_to_start_video_playback_30min" title="30 minutes" value="1800"/>
+      <list_item id="id_wait_time_to_start_video_playback_off" title="Off" value="0"/>
+    </list>
+    
+    <!-- PS4 Link -->
+    <toggle_switch id="ps4_link" title="Show PS4 Link Icon" icon="tex_spanner" key="/CONFIG/SPECIFIC/idu_ps4link" />
+    
+    <!-- Format Memory Card for Pre-installed Media -->
+    <button id="format_mc" title="Format Memory Card for Pre-installed Media" icon="tex_spanner"/>
+
+    <!-- Cleanup Unnecessary Files -->
+    <button id="cleanup_mc"     title="Cleanup Unnecessary Files (For Games only)" icon="tex_spanner"/>
+    <button id="cleanup_mc_idu" title="Cleanup Unnecessary Files (For Games, Movies and Background Images)" icon="tex_spanner"/>
+
+    <!-- Check Memory Card -->
+    <button id="check_mc"     title="Check Memory Card (For Games only)" icon="tex_spanner"/>
+    <button id="check_mc_idu" title="Check Memory Card (For Games, Movies and Background Images)" icon="tex_spanner"/>
+
+  </setting_list>
+
+</system_settings>

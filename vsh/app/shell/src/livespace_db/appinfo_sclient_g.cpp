@@ -82,3 +82,13 @@ bool AppInfoSClientG::CheckUpdate(bool clearChanged)
 	return m_impl->CheckUpdate(clearChanged);
 }
 #endif
+
+#ifdef LSDB_SETTINGS_EXTRA
+int AppInfoSClientG::GetAppInfoValue(const paf::string *titleId, unsigned int key,
+	LsdbValue *value)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetAppInfoValue(titleId, key, value);
+}
+#endif

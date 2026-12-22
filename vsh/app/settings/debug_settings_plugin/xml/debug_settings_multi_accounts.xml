@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="debug_settings_plugin">
+
+  <!-- Account Selection -->
+  <setting_list id="id_multi_accounts_page" title="" style="edit">
+    <label id="id_multi_accounts_np_env" title="msg_np_env"/>
+    <label id="id_multi_accounts_signin_id" title="msg_signin_id"/>
+    <spacer id="id_multi_accounts_space_a"/>
+    <button id="id_multi_accounts_switch" title="msg_multi_accounts_switch" confirm="msg_multi_accounts_switch_confirm"/>
+    <button id="id_multi_accounts_delete" title="msg_multi_accounts_delete" confirm="msg_multi_accounts_delete_confirm"/>
+  </setting_list>
+
+</system_settings>

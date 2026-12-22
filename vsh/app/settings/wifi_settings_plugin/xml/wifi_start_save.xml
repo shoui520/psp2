@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="wifi_settings_plugin">
+  <!-- 登録を始める -->
+  <setting_list id="page_wifi_start_save"
+								  title="msg_save_ap_manually">
+
+    <!-- 手動で入力する -->
+    <link id="link_save_manually" title="msg_enter_manually" file="wifi_save_manually.xml" icon="tex_spanner"/>
+
+    <!-- WPS PIN方式を使う -->
+    <setting_list id="page_wifi_wps_pin"
+            title="msg_use_wps_pin_method"
+            icon="tex_spanner"
+            rotate="full"
+            navi="ok_cancel">
+      <user_custom id="page_wifi_wps_pin_dummy" />
+    </setting_list>
+
+    <!-- USBイーサ（開発用） -->
+    <button id="id_btn_usbether" title="msg_tool_usb_ethernet" icon="tex_spanner"/>
+  </setting_list>
+</system_settings>

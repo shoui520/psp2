@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="telephony_settings_plugin">
+
+	<setting_list id="telephony_top_cs" title="msg_mobile_network_settings">
+
+		<!-- SIM Lock 解除 -->
+		<button id="telephony_sim_unlock_button" title="msg_unlock_system_simlock" icon="tex_spanner"/>
+	</setting_list>
+
+</system_settings>

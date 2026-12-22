@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="wifi_settings_plugin">
+  <!-- PPPoE設定 -->
+  <setting_list id="page_easy_pppoe"
+					  title="msg_network"
+					  navi="ok_cancel"
+					  style ="edit">
+
+    <!-- PPPoEユーザーID -->
+    <text_field id="id_easy_auth_name"
+				title="msg_pppoe_user_name"
+                max_length="127"
+                min_length="0"
+                keyboard_type="basic_latin"
+                texture_type ="top"/>
+    <!-- PPPoEパスワード -->
+    <text_field id="id_easy_auth_key"
+				title="msg_pppoe_pw"
+                max_length="127"
+                min_length="0"
+                keyboard_type="basic_latin"
+				password="on"
+                texture_type ="bottom"/>
+  </setting_list>
+
+  <!-- Proxy設定 -->
+  <setting_list id="page_easy_proxy"
+					  title="msg_network"
+					  navi="ok_cancel"
+					  style ="edit">
+
+    <!-- HTTPプロキシサーバー -->
+    <list id="id_easy_http_proxy_setting"
+          title="msg_proxyserver" >
+      <list_item id="id_easy_http_proxy_unuse" title="msg_do_not_use" value="0" />
+      <list_item id="id_easy_http_proxy_use" title="msg_use"	value="1" />
+    </list>
+    <!-- アドレス -->
+    <text_field id="id_easy_http_proxy_server"
+				title="msg_address"
+                max_length="255"
+                min_length="0"
+                keyboard_type="basic_latin"
+                no_space="on"
+                texture_type ="center"/>
+    <!-- ポート -->
+    <text_field id="id_easy_http_proxy_port"
+				title="msg_port"
+                max_length="5"
+                min_length="0"
+				        keyboard_type="numeral"
+                no_space="on"
+                texture_type ="bottom"/>
+  </setting_list>
+
+  <!-- かんたん設定完了 -->
+  <setting_list id="page_easy_complete"
+					  title="msg_network"
+					  navi_right="id_easy_ok"
+					  style ="edit">
+
+    <spacer id="page_easy_complete_spacer_top" height="40"/>
+    <label id="page_easy_complete_title" title="msg_easy_settings_complete" style="heading"/>
+    <spacer id="page_easy_complete_spacer_middle" height="100"/>
+    <button id="id_easy_conn_test" title="msg_internet_connection_test"/>
+  </setting_list>
+</system_settings>

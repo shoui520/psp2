@@ -116,6 +116,8 @@ struct SystemSettingsMainInterface {
 	UIManagerCallbacks *(*getCallbacks)(const char *pluginName);
 	SceInt32 (*getMode)();
 	void (*onCloseAll)();
+	SceInt32 (*openPage)(const char *xmlName, const char *pageId);
+	SceInt32 (*backToPage)(const char *pageId, bool animate);
 };
 #endif
 

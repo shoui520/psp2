@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- $Id: psn_settings_subaccount_management.xml 137377 2014-08-04 10:29:35Z xkazaanat $ -->
+<system_settings version="1.0" plugin="psn_settings_plugin" back_button_color="0.0, 55.0, 145.0, 0.95">
+	<!-- サブアカウント管理 -->
+	<setting_list id="subaccount_management"
+								icon="tex_spanner"
+								title="msg_sub_account_management">
+		<user_custom id="subaccount_dummy"/>
+	</setting_list>
+</system_settings>
+<!--
+		Local Variables:
+		coding:utf-8
+		tab-width:2
+		End:
+  -->

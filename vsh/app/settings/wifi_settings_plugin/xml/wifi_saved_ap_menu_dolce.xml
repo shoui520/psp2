@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="wifi_settings_plugin">
+  <!-- 登録APメニュー -->
+  <setting_list id="page_wifi_saved_ap_menu_dolce"
+					title="msg_lan_cable">
+    <!-- 接続 -->
+    <button id="page_ethernet_conn" title="msg_connect_vb" icon="tex_spanner"/>
+
+    <!-- 接続接続テストをする -->
+    <button id="link_wifi_test_connection" title="msg_internet_connection_test" icon="tex_spanner"/>
+
+    <!-- かんたん設定 -->
+    <button id="id_easy_settings" title="msg_easy_settings" icon="tex_spanner"/>
+
+    <!-- 詳細設定 -->
+    <link id="link_saved_ap_edit" title="msg_advanced_settings" file="wifi_saved_ap_edit.xml" icon="tex_spanner"/>
+  </setting_list>
+</system_settings>

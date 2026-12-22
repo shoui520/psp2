@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="accessibility_plugin">
+
+  <!-- アクセシビリティー -->
+  <setting_list id="accessibility" title="msg_accessibility">
+
+    <!-- ズーム -->
+    <setting_list id="zoom" title="msg_zoom">
+      <!-- ズーム -->
+      <toggle_switch id="zoom_enable"
+                     title="msg_zoom"
+                     icon="tex_spanner"
+                     key="/CONFIG/ACCESSIBILITY/zoom"/>
+      <!-- 操作説明 -->
+      <user_custom id="zoom_guide"/>
+    </setting_list>
+
+    <!-- 色を反転する -->
+    <toggle_switch id="invert_color"
+                   title="msg_acc_invert_colors"
+                   icon="tex_spanner"
+                   key="/CONFIG/ACCESSIBILITY/invert_color"/>
+
+    <!-- 大きな文字 -->
+    <toggle_switch id="large_text"
+                   title="msg_acc_larger_text"
+                   icon="tex_spanner"
+                   key="/CONFIG/ACCESSIBILITY/large_text"/>
+
+    <!-- 太い文字 -->
+    <toggle_switch id="bold_text"
+                   title="msg_acc_bold_text"
+                   icon="tex_spanner"
+                   key="/CONFIG/ACCESSIBILITY/bold_text"/>
+
+    <!-- ハイコントラスト -->
+    <toggle_switch id="high_contrast"
+                   title="msg_acc_contrast"
+                   hint="msg_acc_contrast_info"
+                   icon="tex_spanner"
+                   key="/CONFIG/ACCESSIBILITY/contrast"/>
+
+    <!-- クローズドキャプション -->
+    <setting_list id="closed_caption" title="msg_closed_captioning" icon="tex_spanner">
+      <!-- クローズドキャプションを表示する -->
+      <toggle_switch id="cc_enable"
+                     title="msg_show_closed_captioning"
+                     icon="tex_spanner"
+                     key="/CONFIG/ACCESSIBILITY/CC/enable_cc"/>
+      <!-- コンテンツが指定したとおりにクローズドキャプションを表示する -->
+      <toggle_switch id="cc_content_specified"
+                     title="msg_display_cc_content_specified"
+                     icon="tex_spanner"
+                     key="/CONFIG/ACCESSIBILITY/CC/content_specific"/>
+      <!-- 詳細設定(CC) -->
+      <link id="advanced_settings"
+            title="msg_advanced_settings"
+            file="accessibility.xml"
+            target_id="cc_advanced_settings"
+            icon="tex_spanner"/>
+    </setting_list>
+
+    <!-- ボタンの割り当て -->
+    <setting_list id="button_assign" title="msg_acc_button_assign" icon="tex_spanner">
+      <!-- ボタンの割り当てを有効にする -->
+      <toggle_switch id="button_assign_enable"
+                     title="msg_acc_button_assign_enable"
+                     icon="tex_spanner"
+                     key="/CONFIG/ACCESSIBILITY/keyremap_enable"/>
+      <!-- ボタンの割り当てを変更する -->
+      <setting_list id="button_change"
+                    title="msg_acc_button_change"
+                    icon="tex_spanner"
+                    navi_left="navi_cancel"
+                    navi_right="navi_confirm_kakutei"
+                    navi_center="navi_reset"
+                    rotate="full">
+        <list id="up" title="up"></list>
+        <list id="down" title="down"></list>
+        <list id="left" title="left"></list>
+        <list id="right" title="right"></list>
+        <list id="triangle" title="triangle"></list>
+        <list id="circle" title="circle"></list>
+        <list id="cross" title="cross"></list>
+        <list id="square" title="square"></list>
+        <list id="L1" title="L1"></list>
+        <list id="R1" title="R1"></list>
+        <list id="L2" title="L2"></list>
+        <list id="R2" title="R2"></list>
+        <list id="L3" title="L3"></list>
+        <list id="R3" title="R3"></list>
+        <list id="L" title="L"></list>
+        <list id="R" title="R"></list>
+      </setting_list>
+      <!-- ボタン割り当て状態 -->
+      <user_custom id="keyremapping_view"/>
+    </setting_list>
+
+    <!-- クイックメニューに追加する -->
+    <toggle_switch id="quick_menu"
+                   title="msg_acc_quick_menu"
+                   hint="msg_acc_quick_menu_info"
+                   icon="tex_spanner"
+                   key="/CONFIG/ACCESSIBILITY/shortcut"/>
+
+  </setting_list>
+
+
+  <!--詳細設定(CC)-->
+  <setting_list id="cc_advanced_settings" title="msg_advanced_settings">
+    <label id="character_setting" title="msg_cc_characters" icon="tex_spanner"/>
+    <list id="character_font" title="msg_cc_characters_font" key="/CONFIG/ACCESSIBILITY/CC/font_type">
+    </list>
+    <list id="character_size" title="msg_cc_characters_size" key="/CONFIG/ACCESSIBILITY/CC/char_size">
+    </list>
+    <list id="character_color" title="msg_cc_characters_color" key="/CONFIG/ACCESSIBILITY/CC/char_color">
+      <list_item id="character_color_default" title="msg_magenta"   value="-1" /><!-- 実際は表示されないが、英語で一番長い文字列にしておく -->
+      <list_item id="character_color_white"   title="msg_white"     value="0" />
+      <list_item id="character_color_black"   title="msg_black"     value="1" />
+      <list_item id="character_color_red"     title="msg_red"       value="2" />
+      <list_item id="character_color_green"   title="msg_green"     value="3" />
+      <list_item id="character_color_blue"    title="msg_blue"      value="4" />
+      <list_item id="character_color_yellow"  title="msg_yellow"    value="5" />
+      <list_item id="character_color_magenta" title="msg_magenta"   value="6" />
+      <list_item id="character_color_cyan"    title="msg_cyan"      value="7" />
+    </list>
+    <list id="character_edge" title="msg_cc_characters_edge" key="/CONFIG/ACCESSIBILITY/CC/char_edge">
+      <list_item id="character_edge_default"    title="msg_cc_edge_none"          value="-1" /><!-- 実際は表示されないが、英語で一番長い文字列にしておく -->
+      <list_item id="character_edge_none"       title="msg_cc_edge_none"          value="0" />
+      <list_item id="character_edge_raised"     title="msg_cc_edge_raised"        value="1" />
+      <list_item id="character_edge_depressed"  title="msg_cc_edge_depressed"     value="2" />
+      <list_item id="character_edge_uniform"    title="msg_cc_edge_uniform"       value="3" />
+      <list_item id="character_edge_dropshadow" title="msg_cc_edge_drop_shadowed" value="4" />
+    </list>
+    <list id="character_edge_color" title="msg_cc_characters_edge_color" key="/CONFIG/ACCESSIBILITY/CC/char_edge_color">
+      <list_item id="character_edge_color_default" title="msg_magenta"   value="-1" /><!-- 実際は表示されないが、英語で一番長い文字列にしておく -->
+      <list_item id="character_edge_color_white"   title="msg_white"     value="0" />
+      <list_item id="character_edge_color_black"   title="msg_black"     value="1" />
+      <list_item id="character_edge_color_red"     title="msg_red"       value="2" />
+      <list_item id="character_edge_color_green"   title="msg_green"     value="3" />
+      <list_item id="character_edge_color_blue"    title="msg_blue"      value="4" />
+      <list_item id="character_edge_color_yellow"  title="msg_yellow"    value="5" />
+      <list_item id="character_edge_color_magenta" title="msg_magenta"   value="6" />
+      <list_item id="character_edge_color_cyan"    title="msg_cyan"      value="7" />
+    </list>
+    <list id="character_opacity" title="msg_cc_characters_opacity" key="/CONFIG/ACCESSIBILITY/CC/char_opacity">
+    </list>
+    <label id="background_setting" title="msg_cc_captions" icon="tex_spanner"/>
+    <list id="character_bg_color" title="msg_cc_captions_background_color" key="/CONFIG/ACCESSIBILITY/CC/char_bg_color">
+      <list_item id="character_bg_color_default" title="msg_magenta"   value="-1" /><!-- 実際は表示されないが、英語で一番長い文字列にしておく -->
+      <list_item id="character_bg_color_white"   title="msg_white"     value="0" />
+      <list_item id="character_bg_color_black"   title="msg_black"     value="1" />
+      <list_item id="character_bg_color_red"     title="msg_red"       value="2" />
+      <list_item id="character_bg_color_green"   title="msg_green"     value="3" />
+      <list_item id="character_bg_color_blue"    title="msg_blue"      value="4" />
+      <list_item id="character_bg_color_yellow"  title="msg_yellow"    value="5" />
+      <list_item id="character_bg_color_magenta" title="msg_magenta"   value="6" />
+      <list_item id="character_bg_color_cyan"    title="msg_cyan"      value="7" />
+    </list>
+    <list id="character_bg_opacity" title="msg_cc_captions_background_opacity" key="/CONFIG/ACCESSIBILITY/CC/char_bg_opacity">
+    </list>
+    <list id="window_color" title="msg_cc_captions_window_color" key="/CONFIG/ACCESSIBILITY/CC/window_color">
+      <list_item id="window_color_default" title="msg_magenta"   value="-1" /><!-- 実際は表示されないが、英語で一番長い文字列にしておく -->
+      <list_item id="window_color_white"   title="msg_white"     value="0" />
+      <list_item id="window_color_black"   title="msg_black"     value="1" />
+      <list_item id="window_color_red"     title="msg_red"       value="2" />
+      <list_item id="window_color_green"   title="msg_green"     value="3" />
+      <list_item id="window_color_blue"    title="msg_blue"      value="4" />
+      <list_item id="window_color_yellow"  title="msg_yellow"    value="5" />
+      <list_item id="window_color_magenta" title="msg_magenta"   value="6" />
+      <list_item id="window_color_cyan"    title="msg_cyan"      value="7" />
+    </list>
+    <list id="window_opacity" title="msg_cc_captions_window_opacity" key="/CONFIG/ACCESSIBILITY/CC/window_opacity">
+    </list>
+    <button id="reset_settings" title="msg_reset_vb" icon="tex_spanner"/>
+
+  </setting_list>
+  
+</system_settings>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="notification_settings_plugin">
+
+  <!-- 通知状態 -->
+  <setting_list id="notification_settings_status" title="">
+
+    <!-- 画面に表示する -->
+    <toggle_switch id="notification_display"
+                   title="msg_display_on_screen" icon="tex_spanner"/>
+
+    <!-- PSボタンを光らせる -->
+    <toggle_switch id="notification_ps_button"
+                   title="msg_light_up_psbutton" icon="tex_spanner"/>
+
+    <!-- 音を鳴らす -->
+    <toggle_switch id="notification_sound"
+                   title="msg_make_sound" icon="tex_spanner"/>
+
+  </setting_list>
+</system_settings>

@@ -1,0 +1,1037 @@
+<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="debug_settings_plugin">
+
+  <!-- Debug Settings -->
+  <setting_list id="id_debug_settings" title="msg_debug_settings">
+    
+    <!-- Boot Parameters -->
+    <setting_list id="id_bp" title="msg_bp" icon="tex_spanner" style="edit">
+
+      <!-- Release Check Mode -->
+      <list id="id_bp_release_check_mode"
+            title="msg_bp_release_check_mode">
+        <list_item id="id_bp_release_check_mode_release" title="msg_release_mode" value="0"/>
+        <list_item id="id_bp_release_check_mode_development" title="msg_development_mode" value="1"/>
+      </list>
+
+      <!-- Release Mode Console -->
+      <list id="id_bp_release_mode_console"
+            title="msg_bp_release_mode_console">
+        <list_item id="id_bp_release_mode_console_disable" title="msg_disable" value="0"/>
+        <list_item id="id_bp_release_mode_console_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- Memory Size -->
+      <list id="id_bp_memory_size"
+            title="msg_bp_memory_size">
+        <list_item id="id_bp_memory_size_console" title="msg_console_size" value="0"/>
+        <list_item id="id_bp_memory_size_development_tool" title="msg_development_tool_size" value="1"/>
+      </list>
+
+      <!-- PS TV Emulation -->
+      <list id="id_bp_dolce_emu"
+            title="msg_bp_dolce_emu">
+        <list_item id="id_bp_dolce_emu_off" title="msg_off" value="0"/>
+        <list_item id="id_bp_dolce_emu_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Extra TTY -->
+      <list id="id_bp_extra_tty"
+            title="msg_bp_extra_tty">
+        <list_item id="id_bp_extra_tty_off" title="msg_off" value="0"/>
+        <list_item id="id_bp_extra_tty_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    <!-- System Update -->
+    <setting_list id="id_update" title="msg_update" icon="tex_spanner" style="edit">
+      
+      <!-- Update Server URL -->
+      <text_field id="id_update_server_url" key="/CONFIG/SYSTEM/UPDATE/server_url"
+            title="msg_update_server_url"
+            keyboard_type="url" max_length="511"/>
+
+      <!-- Show PUP List -->
+      <list id="id_update_pup_list_flag" key="/CONFIG/SYSTEM/UPDATE/pup_list_flag" 
+            title="msg_update_pup_list_flag">
+        <list_item id="id_update_pup_list_flag_off" title="msg_off" value="0"/>
+        <list_item id="id_update_pup_list_flag_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Enable Host0 -->
+      <list id="id_update_enable_host0" key="/CONFIG/SYSTEM/UPDATE/enable_host0"
+            title="msg_update_enable_host0">
+        <list_item id="id_update_enable_host0_disable" title="msg_disable" value="0"/>
+        <list_item id="id_update_enable_host0_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- NP System Update Check -->
+      <list id="id_update_enable_tool_pup_check" key="/CONFIG/SYSTEM/UPDATE/enable_tool_pup_check"
+            title="msg_update_enable_tool_pup_check">
+        <list_item id="id_update_enable_tool_pup_check_off" title="msg_off" value="0"/>
+        <list_item id="id_update_enable_tool_pup_check_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Enable Media -->
+      <list id="id_update_enable_media" key="/CONFIG/SYSTEM/UPDATE/enable_media"
+            title="msg_update_enable_media">
+        <list_item id="id_update_enable_media_off" title="msg_off" value="0"/>
+        <list_item id="id_update_enable_media_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    <!-- Network -->
+    <setting_list id="id_network" title="msg_network" icon="tex_spanner" style="edit">
+      
+      <!-- Packet Capture -->
+      <list id="id_network_packet_capture" key="/CONFIG/NET/enable_tcpdump_log"
+            title="msg_network_packet_capture">
+        <list_item id="id_network_packet_capture_off" title="msg_off" value="0"/>
+        <list_item id="id_network_packet_capture_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Network Emulation -->
+      <list id="id_network_emulation_type" key="/CONFIG/NET/emulation_type"
+            title="msg_network_emulation">
+        <list_item id="id_network_emulation_type_disabled" title="msg_disabled" value="0"/>
+        <list_item id="id_network_emulation_type_1" title="msg_1" value="1"/>
+        <list_item id="id_network_emulation_type_2" title="msg_2" value="2"/>
+        <list_item id="id_network_emulation_type_3" title="msg_3" value="3"/>
+        <list_item id="id_network_emulation_type_4" title="msg_4" value="4"/>
+      </list>
+
+      <list id="id_network_emulation_if" key="/CONFIG/NET/emulation_if" title="">
+        <list_item id="id_network_emulation_if_usb_ethernet" title="msg_usb_ethernet" value="1"/>
+        <list_item id="id_network_emulation_if_wifi" title="msg_wifi" value="2"/>
+      </list>
+
+      <!-- Intermittent Connection -->
+      <list id="id_network_intermittent_connection" key="/CONFIG/NET/icm_type"
+            title="msg_network_intermittent_connection" success_dialog_message="msg_restart_system">
+        <list_item id="id_network_intermittent_connection_off" title="msg_off" value="0"/>
+        <list_item id="id_network_intermittent_connection_on" title="msg_on" value="1" />
+      </list>
+
+      <!-- Fake 3G Interface -->
+      <list id="id_network_fake_3g_interface" key="/CONFIG/NET/fake_3g_if"
+            title="msg_network_fake_3g_interface" success_dialog_message="msg_restart_system">
+        <list_item id="id_network_fake_3g_interface_off" title="msg_off" value="0"/>
+        <list_item id="id_network_fake_3g_interface_on" title="msg_on" value="1" />
+      </list>
+
+      <!-- DNS for 3G Connection -->
+      <setting_list id="id_network_dns_for_3g_connection" title="msg_network_dns_for_3g_connection" style="edit">
+        <!-- Primary DNS -->
+        <text_field id="id_network_dns_for_3g_connection_primary" key="/CONFIG/NET/primary_dns_for_3g"
+                    title="msg_network_dns_for_3g_connection_primary" keyboard_type="basic_latin" max_length="15" 
+                    success_dialog_message="msg_restart_system"/>
+        <!-- Secondary DNS -->
+        <text_field id="id_network_dns_for_3g_connection_secondary" key="/CONFIG/NET/secondary_dns_for_3g"
+                    title="msg_network_dns_for_3g_connection_secondary" keyboard_type="basic_latin" max_length="15" 
+                    success_dialog_message="msg_restart_system"/>
+
+      </setting_list>
+
+      <!-- NAT Traversal Information -->
+      <setting_list id="id_network_nat_traversal_info" title="msg_network_nat_traversal_info">
+        <user_custom id="id_network_user_custom_nat_traversal_info"/>
+      </setting_list>
+
+      <!-- PSP Adhoc SSID prefix -->
+      <text_field id="id_network_psp_adhoc_ssid_prefix" key="/CONFIG/NET/pspnet_adhoc_ssid_prefix"
+            title="msg_network_psp_adhoc_ssid_prefix"
+            keyboard_type="basic_latin" max_length="3"/>
+
+      <!-- SSL Cert Ignorable -->
+      <list id="id_network_ssl_cert_ignorable" key="/CONFIG/NET/ssl_cert_ignorable" 
+            title="msg_network_ssl_cert_ignorable">
+        <list_item id="id_network_ssl_cert_ignorable_off" title="msg_off" value="0"/>
+        <list_item id="id_network_ssl_cert_ignorable_on" title="msg_on" value="1" />
+      </list>
+
+    </setting_list>
+     
+    <!-- PlayStation™Network -->
+    <setting_list id="id_np" title="msg_np" icon="tex_spanner" style="edit">
+
+      <!-- Account Selection -->
+      <setting_list id="id_multi_accounts" title="msg_multi_accounts">
+
+        <!-- Create New Account -->
+        <setting_list id="id_multi_accounts_new_page" title="msg_multi_accounts_create_new_account" style="edit">
+          
+          <!-- アカウント名編集 -->
+          <text_field id="id_multi_accounts_new_name" title="msg_np_account_name" keyboard_type="basic_latin" min_length="1" max_length="31"/>
+
+          <!-- NP Environment -->
+          <text_field id="id_multi_accounts_new_np_env"
+                      title="msg_np_env"
+                      keyboard_type="basic_latin" max_length="8"/>
+
+          <!-- Nav-only NP -->
+          <list id="id_multi_accounts_new_np_nav_only" title="msg_np_nav_only">
+            <list_item id="id_multi_accounts_nav_only_off" title="msg_off" value="0"/>
+            <list_item id="id_multi_accounts_nav_only_on" title="msg_on" value="1"/>
+          </list>
+
+          <!-- Guest Birthday -->
+          <label id="id_multi_accounts_new_birthday" title="msg_guest_signin_birthday"/>
+          <text_field id="id_multi_accounts_new_yob" title="msg_guest_signin_year"
+                      keyboard_type="numeral" max_length="4"/>
+          <text_field id="id_multi_accounts_new_mob" title="msg_guest_signin_month"
+                      keyboard_type="numeral" max_length="2"/>
+          <text_field id="id_multi_accounts_new_dob" title="msg_guest_signin_day"
+                      keyboard_type="numeral" max_length="2"/>
+          
+          <!-- Guest Country -->
+          <text_field id="id_multi_accounts_new_country" title="msg_guest_signin_country" 
+                      keyboard_type="basic_latin" max_length="2"/>
+          
+          <!-- Guest Language -->
+          <text_field id="id_multi_accounts_new_language" title="msg_guest_signin_language"
+                      keyboard_type="basic_latin" max_length="2"/>
+          
+          <!-- Create -->
+          <button id="id_multi_accounts_new_create" title="msg_multi_accounts_create" confirm="msg_multi_accounts_create_confirm"/>
+        </setting_list>
+        
+        <spacer id="id_space_a"/>
+
+      </setting_list>
+
+      <!-- Account Local Settings -->
+      <label id="id_np_label_account_local_setting" title="msg_np_label_account_local_setting"/>
+      
+      <!-- 現在のアカウント名編集 -->
+      <text_field id="id_np_account_name" title="msg_np_account_name" keyboard_type="basic_latin" min_length="1" max_length="31"/>
+
+      <!-- NP Environment -->
+      <text_field id="id_np_env"
+                  title="msg_np_env" key="/CONFIG/NP/env"
+                  keyboard_type="basic_latin" max_length="8"
+                  success_dialog_message="msg_restart_system"/>
+
+      <!-- Nav-only NP -->
+      <list id="id_np_nav_only"
+            title="msg_np_nav_only"  key="/CONFIG/NP/nav_only">
+        <list_item id="id_np_nav_only_off" title="msg_off" value="0"/>
+        <list_item id="id_np_nav_only_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Plus -->
+      <list id="id_np_fake_plus"
+            title="msg_np_fake_plus"  key="/CONFIG/NP2/fake_plus">
+        <list_item id="id_np_fake_plus_off" title="msg_off" value="0"/>
+        <list_item id="id_np_fake_plus_on" title="msg_on" value="1"/>
+      </list>
+
+      <spacer id="id_space_b"/>
+      
+      <!-- Global Settings -->
+      <label id="id_np_label_grobal_setting" title="msg_np_label_grobal_setting"/>
+      
+      <!-- NP Debug -->
+      <list id="id_np_debug" key="/CONFIG/NP/debug" 
+            title="msg_np_debug">
+        <list_item id="id_np_debug_off" title="msg_off" value="0"/>
+        <list_item id="id_np_debug_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- In-Game Commerce Debug -->
+      <list id="id_np_in_game_commerce_debug" key="/CONFIG/NP/debug_ingame_commerce2"
+           title="msg_np_in_game_commerce_debug">
+        <list_item id="id_np_in_game_commerce_debug_off" title="msg_off" value="0"/>
+        <list_item id="id_np_in_game_commerce_debug_fake_sku_metadata" title="msg_fake_sku_and_metadata" value="1"/>
+        <list_item id="id_np_in_game_commerce_debug_empty" title="msg_empty_store" value="2"/>
+      </list>
+      
+      <!-- Service ID -->
+      <text_field id="id_np_service_id" key="/CONFIG/NP/title_id"
+                  title="msg_np_service_id"
+                  keyboard_type="basic_latin" max_length="19"/>
+
+      <!-- PlayStation®Store Ad Clock -->
+      <list id="id_np_ad_clock_diff"
+            title="msg_np_ad_clock_diff"
+            error_dialog_message= "msg_error_no_datetime_setting"
+            accept_not_changed ="on">
+        <list_item id="id_np_ad_clock_diff_off" title="msg_off" value="0"/>
+        <list_item id="id_np_ad_clock_diff_on" title="msg_on" value="1" />
+      </list>
+
+      <!-- Geo Filtering for PlayStation®Store -->
+      <list id="id_np_geo_filtering" key="/CONFIG/NP/np_geo_filtering"
+            title="msg_np_geo_filtering">
+        <list_item id="id_np_geo_filtering_normal" title="msg_normal" value="0" />
+        <list_item id="id_np_geo_filtering_always_succeed" title="msg_always_succeed" value="1" />
+        <list_item id="id_np_geo_filtering_always_fail" title="msg_always_fail" value="2" />
+      </list>
+
+      <!-- Upgradable App Debug -->
+      <list id="id_np_upgradable_app_debug" key="/CONFIG/NP/debug_upgradable"
+            title="msg_np_upgradable_app_debug">
+        <list_item id="id_np_upgradable_app_debug_off" title="msg_off" value="0" />
+        <list_item id="id_np_upgradable_app_debug_trial" title="msg_trial" value="1" />
+        <list_item id="id_np_upgradable_app_debug_full" title="msg_full" value="3" />
+      </list>
+
+      <!-- Patch Test -->
+      <list id="id_np_patch_test" key="/CONFIG/NP2/test_patch"
+            title="msg_np_patch_test">
+        <list_item id="id_np_patch_test_off" title="msg_off" value="0"/>
+        <list_item id="id_np_patch_test_on" title="msg_on" value="1" />
+      </list>
+
+      <!-- TPPS Proxy -->
+      <setting_list id="id_np_tpps_proxy" title="msg_np_tpps_proxy" style="edit">
+        <list id="id_np_tpps_proxy_flag" key="/CONFIG/NP2/tpps_proxy_flag"
+            title="msg_np_tpps_proxy">
+          <list_item id="id_np_tpps_proxy_flag_not_use" title="msg_not_use" value="0"/>
+          <list_item id="id_np_tpps_proxy_flag_use" title="msg_use" value="1"/>
+        </list>
+        <!-- Address -->
+        <text_field id="id_np_tpps_proxy_address" key="/CONFIG/NP2/tpps_proxy_server"
+                    title="msg_np_tpps_proxy_address" keyboard_type="url" max_length="255"/>
+        <!-- Port -->
+        <text_field id="id_np_tpps_proxy_port" key="/CONFIG/NP2/tpps_proxy_port"
+                    title="msg_np_tpps_proxy_port" keyboard_type="numeral" max_length="5"/>
+        <!-- User Name -->
+        <text_field id="id_np_tpps_proxy_user_name" key="/CONFIG/NP2/tpps_proxy_user_name"
+                    title="msg_np_tpps_proxy_user_name" keyboard_type="basic_latin" max_length="64"/>
+        <!-- Password -->
+        <text_field id="id_np_tpps_proxy_password" key="/CONFIG/NP2/tpps_proxy_password"
+                    title="msg_np_tpps_proxy_password" keyboard_type="basic_latin" max_length="64" password="on"/>
+
+      </setting_list>
+
+      <!-- Trophy Setup Dialog Debug -->
+      <list id="id_np_trophy_setup_dialog_debug" key="/CONFIG/NP2/trophy_setup_dialog_debug"
+            title="msg_np_trophy_setup_dialog_debug">
+        <list_item id="id_np_trophy_setup_dialog_debug_off" title="msg_off" value="0" />
+        <list_item id="id_np_trophy_setup_dialog_debug_always_fail" title="msg_always_fail" value="1" />
+      </list>
+
+      <!-- NPDRM Loose Setting -->
+      <list id="id_np_npdrm_loose_setting" key="/CONFIG/NP2/debug_drm_loose_bind"
+            title="msg_np_npdrm_loose_setting">
+        <list_item id="id_np_npdrm_loose_setting_off" title="msg_off" value="0" />
+        <list_item id="id_np_npdrm_loose_setting_allow_account_switching" title="msg_allow_account_switching" value="1" />
+      </list>
+
+      <!-- Web API Rate Limit Threshold -->
+      <list id="id_np_web_api_fake_rate_limit" key="/CONFIG/NP2/fake_ratelimit"
+            title="msg_np_web_api_fake_rate_limit">
+        <list_item id="id_np_web_api_fake_rate_limit_always_error" title="msg_always_error" value="0"/>
+        <list_item id="id_np_web_api_fake_rate_limit_10" title="msg_10_percent" value="10"/>
+        <list_item id="id_np_web_api_fake_rate_limit_20" title="msg_20_percent" value="20"/>
+        <list_item id="id_np_web_api_fake_rate_limit_30" title="msg_30_percent" value="30"/>
+        <list_item id="id_np_web_api_fake_rate_limit_40" title="msg_40_percent" value="40"/>
+        <list_item id="id_np_web_api_fake_rate_limit_50" title="msg_50_percent" value="50"/>
+        <list_item id="id_np_web_api_fake_rate_limit_60" title="msg_60_percent" value="60"/>
+        <list_item id="id_np_web_api_fake_rate_limit_70" title="msg_70_percent" value="70"/>
+        <list_item id="id_np_web_api_fake_rate_limit_80" title="msg_80_percent" value="80"/>
+        <list_item id="id_np_web_api_fake_rate_limit_90" title="msg_90_percent" value="90"/>
+        <list_item id="id_np_web_api_fake_rate_limit_100" title="msg_100_percent" value="100"/>
+      </list>
+
+      <!-- Ignore NpTitleId set by API in Development Mode -->
+      <list id="id_np_ignore_titleid" key="/CONFIG/NP2/ignore_titleid"
+            title="msg_np_ignore_titleid">
+        <list_item id="id_np_ignore_titleid_off" title="msg_off" value="0"/>
+        <list_item id="id_np_ignore_titleid_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    
+    <!-- Mobile Network-->
+    <setting_list id="id_mobile" title="msg_mobile" icon="tex_spanner">
+
+      <!-- Carrier Test Mode -->
+       <list id="id_mobile_carrier_test_mode"
+            title="msg_mobile_carrier_test_mode" icon="tex_spanner">
+        <list_item id="id_mobile_carrier_test_mode_off" title="msg_off" value="0"/>
+        <list_item id="id_mobile_carrier_test_mode_on" title="msg_on" value="1"/>
+      </list>
+     
+      <!-- Carrier Test Information -->
+      <setting_list id="id_mobile_carrier_test_info" title="msg_mobile_carrier_test_info" icon="tex_spanner">
+        <user_custom id="id_mobile_user_custom_carrier_test_info"/>
+      </setting_list>
+
+      <!-- Carrier Test Operation -->
+      <setting_list id="id_mobile_carrier_test_operation" title="msg_mobile_carrier_test_operation" icon="tex_spanner" style="edit">
+
+        <!-- Delete All SMS Messages -->
+        <button id="id_mobile_delete_all_sms_msg" title="msg_mobile_delete_all_sms_msg" confirm="msg_delete_all_sms_confirm"/>
+        <!-- Forbidden Phone0 -->
+        <list id="id_mobile_forbidden_phone0" key="/CONFIG/TEL/forbidden_phone0"
+            title="msg_mobile_forbidden_phone0">
+          <list_item id="id_mobile_forbidden_phone0_off" title="msg_off" value="0"/>
+          <list_item id="idmobile_forbidden_phone0_on" title="msg_on" value="1" />
+        </list>
+        <!-- Reboot System -->
+        <button id="id_mobile_reboot_system" title="msg_mobile_reboot_system" confirm="msg_reboot_system_confirm"/>
+        <!-- Reboot System with Safe Mode -->
+        <button id="id_mobile_reboot_system_with_safe_mode" title="msg_mobile_reboot_system_with_safe_mode" confirm="msg_reboot_system_confirm"/>
+        <!-- Carrier test info detail -->
+        <list id="id_mobile_carrier_test_info_detail"
+            title="msg_mobile_carrier_test_info_detail">
+          <list_item id="id_mobile_carrier_test_info_detail_off" title="msg_off" value="0"/>
+          <list_item id="id_mobile_carrier_test_info_detail_on" title="msg_on" value="1" />
+        </list>
+
+      </setting_list>
+      
+      <!-- USB Setting -->
+      <list id="id_mobile_usb_setting"
+            title="msg_mobile_usb_setting"
+            key="/CONFIG/TEL/usb_setting"
+            error_dialog_message= "msg_only_for_3g_model"
+            icon="tex_spanner">
+        <list_item id="id_mobile_usb_setting_off" title="msg_off" value="0"/>
+        <list_item id="id_mobile_usb_setting_on" title="msg_on" value="1"/>
+      </list>
+    
+      <!-- Telephony Registries -->
+      <setting_list id="id_mobile_telephony_registry" title="msg_mobile_telephony_registry" icon="tex_spanner" style="edit">
+        <!-- Use Debug Settings -->
+        <list id="id_telephony_registry_use_debug_settings" title="msg_telephony_registry_use_debug_settings"
+              key="/CONFIG/TEL/use_debug_settings">
+          <list_item id="id_telephony_registry_use_debug_settings_off" title="msg_off" value="0"/>
+          <list_item id="id_telephony_registry_use_debug_settings_on" title="msg_on" value="1"/>
+        </list>
+        <!-- Is Com Exist -->
+        <text_field id="id_telephony_registry_is_com_exist" key="/CONFIG/TEL/is_com_exist"
+              title="msg_telephony_registry_is_com_exist" keyboard_type="numeral" max_length="3"/>
+        <!-- Target Operator -->
+        <text_field id="id_telephony_registry_target_operator" key="/CONFIG/TEL/target_operator"
+              title="msg_telephony_registry_target_operator" keyboard_type="numeral" max_length="3"/>
+        <!-- Product Target Operator -->
+        <text_field id="id_telephony_registry_product_target_operator" key="/CONFIG/TEL/product_target_operator"
+              title="msg_telephony_registry_product_target_operator" keyboard_type="numeral" max_length="3"/>
+        <!-- Antenna Disp Type -->
+        <text_field id="id_telephony_registry_antenna_disp_type" key="/CONFIG/TEL/antenna_disp_type"
+              title="msg_telephony_registry_antenna_disp_type" keyboard_type="numeral" max_length="3"/>
+        <!-- UID -->
+        <text_field id="id_telephony_registry_uid" key="/CONFIG/TEL/sim_unique_id"
+              title="msg_telephony_registry_uid" keyboard_type="numeral" max_length="20"/>
+        <!-- Operator Site -->
+        <text_field id="id_telephony_registry_operator_site" key="/CONFIG/TEL/operator_site"
+              title="msg_telephony_registry_operator_site" keyboard_type="url" max_length="511"/>
+      </setting_list>
+
+      <!-- Logging -->
+      <setting_list id="id_mobile_logging" title="msg_mobile_logging" icon="tex_spanner" style="edit">
+        <!-- Telephony -->
+        <list id="id_logging_telephony" title="msg_logging_telephony"
+              key="/CONFIG/TEL/dbg_log_tel">
+          <list_item id="id_logging_telephony_off" title="msg_off" value="0"/>
+          <list_item id="id_logging_telephony_usb" title="msg_usb" value="1"/>
+          <list_item id="id_logging_telephony_sd" title="msg_sd" value="2"/>
+        </list>
+        <!-- BBMC -->
+        <list id="id_logging_bbmc" title="msg_logging_bbmc"
+              key="/CONFIG/TEL/dbg_log_bbmc">
+          <list_item id="id_logging_bbmc_off" title="msg_off" value="0"/>
+          <list_item id="id_logging_bbmc_usb" title="msg_usb" value="1"/>
+          <list_item id="id_logging_bbmc_sd" title="msg_sd" value="2"/>
+        </list>
+        <!-- Network -->
+        <list id="id_logging_network" title="msg_logging_network"
+              key="/CONFIG/TEL/dbg_log_net">
+          <list_item id="id_logging_network_off" title="msg_off" value="0"/>
+          <list_item id="id_logging_network_usb" title="msg_usb" value="1"/>
+          <list_item id="id_logging_network_sd" title="msg_sd" value="2"/>
+        </list>
+      </setting_list>
+
+      <!-- Show Ads -->
+      <list id="id_mobile_show_ads" key="/CONFIG/TEL/show_operator_info"
+           title="msg_mobile_show_ads" icon="tex_spanner">
+        <list_item id="id_show_ads_off" title="msg_off" value="0"/>
+        <list_item id="id_show_ads_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    
+    <!-- Location Data -->
+    <setting_list id="id_location" title="msg_location" icon="tex_spanner" style="edit">
+
+      <!-- Emulate Permission -->
+      <list id="id_location_debug_permission" key="/CONFIG/LOCATION/debug_permission"
+            title="msg_location_debug_permission">
+        <list_item id="id_debug_permission_off" title="msg_off" value="0"/>
+        <list_item id="id_debug_permission_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Permission Status -->
+      <list id="id_location_debug_permission_status" key="/CONFIG/LOCATION/debug_permission_status"
+            title="msg_location_debug_permission_status">
+        <list_item id="debug_permission_status_disable" title="msg_disable" value="0"/>
+        <list_item id="debug_permission_status_not_yet_accessed" title="msg_not_yet_accessed" value="1"/>
+        <list_item id="debug_permission_status_deny" title="msg_deny" value="2"/>
+        <list_item id="debug_permission_status_allow" title="msg_allow" value="3"/>
+      </list>
+
+      <!-- Device Model -->
+      <list id="id_location_device_model" key="/CONFIG/LOCATION/emulation_mode"
+           title="msg_location_device_model">
+        <list_item id="id_device_model_sys_dependent" title="msg_sys_dependent_model" value="0"/>
+        <list_item id="id_device_model_emulation" title="msg_emulation_model" value="1"/>
+        <list_item id="id_device_model_wifi" title="msg_wifi_model" value="2"/>
+      </list>
+
+      <!-- Make AP Invisible -->
+      <list id="id_location_make_ap_invisible" key="/CONFIG/LOCATION/make_ap_invisible"
+            title="msg_location_make_ap_invisible">
+        <list_item id="id_make_ap_invisible_off" title="msg_off" value="0"/>
+        <list_item id="id_make_ap_invisible_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    
+    <!-- System -->
+    <setting_list id="id_system" title="msg_system" icon="tex_spanner" style="edit">
+
+      <!-- ○ Button Behavior -->
+      <list id="id_system_button_behavior" key="/CONFIG/SYSTEM/button_assign"
+            title="msg_system_button_behavior">
+        <list_item id="id_tool_button_behavior_enter" title="msg_enter" value="0"/>
+        <list_item id="id_tool_button_behavior_back" title="msg_back" value="1"/>
+      </list>
+
+      <!-- Slow Card Mode -->
+      <list id="id_system_slow_card_mode" key="/DEVENV/TOOL/slow_card_mode"
+            title="msg_system_slow_card_mode" success_dialog_message="msg_restart_system">
+        <list_item id="id_tool_slow_card_mode_disable" title="msg_disable" value="0"/>
+        <list_item id="id_tool_slow_card_mode_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- TRC Check Notifications -->
+      <list id="id_system_trc_check_notifications" key="/CONFIG/SHELL/trc_check_notify"
+            title="msg_system_trc_check_notifications">
+        <list_item id="id_tool_trc_check_notifications_disable" title="msg_disable" value="0"/>
+        <list_item id="id_tool_trc_check_notifications_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- GPI Switch -->
+      <text_field id="id_system_gpi_switch"
+            title="msg_system_gpi_switch" keyboard_type="basic_latin" max_length="10"/>
+
+      <!-- Playlog Clock -->
+      <list id="id_system_playlog_clock" key="/CONFIG/SHELL/playlog_clock"
+            title="msg_system_playlog_clock"
+            success_dialog_message="msg_restart_system">
+        <list_item id="id_system_playlog_clock_local" title="msg_local" value="1"/>
+        <list_item id="id_system_playlog_clock_network" title="msg_network" value="0"/>
+      </list>
+
+      <!-- Boot Time Notifications -->
+      <list id="id_system_boot_time_notifications"
+            title="msg_system_boot_time_notifications">
+        <list_item id="id_system_boot_time_notifications_disable" title="msg_disable" value="0"/>
+        <list_item id="id_system_boot_time_notifications_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- Auto Standby -->
+      <list id="id_system_auto_standby"
+            title="msg_system_auto_standby">
+        <list_item id="id_system_auto_standby_off" title="msg_off" value="0"/>
+        <list_item id="id_system_auto_standby_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Remaining Battery Level -->
+      <setting_list id="id_system_fake_remaining_battery_level" title="msg_system_fake_remaining_battery_level" icon="tex_spanner" style="edit">
+
+        <!-- Current Level (%) -->
+        <text_field id="id_system_fake_remaining_battery_current_level"
+            title="msg_system_fake_remaining_battery_current_level" keyboard_type="numeral" max_length="3"/>
+        <!-- Time to Empty (sec) -->
+        <text_field id="id_system_fake_remaining_battery_time_to_empty"
+            title="msg_system_fake_remaining_battery_time_to_empty" keyboard_type="numeral" max_length="4"/>
+        <!-- Start -->
+        <button id="id_system_fake_remaining_battery_start" title="msg_system_fake_remaining_battery_start"/>
+
+      </setting_list>
+
+      <!-- HDMI Audio Output -->
+      <list id="id_system_hdmi_audio_output" key="/DEVENV/TOOL/hdmi_audio_mode"
+            title="msg_system_hdmi_audio_output" success_dialog_message="msg_restart_system">
+        <list_item id="id_system_hdmi_audio_output_off" title="msg_off" value="0"/>
+        <list_item id="id_system_hdmi_audio_output_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- HDMI RGB Full Range -->
+      <list id="id_system_hdmi_rgb_full_range" key="/DEVENV/TOOL/hdmi_color_range"
+            title="msg_system_hdmi_rgb_full_range" success_dialog_message="msg_reset_hdmi_cable">
+        <list_item id="id_system_hdmi_rgb_full_range_limited" title="msg_limited" value="0"/>
+        <list_item id="id_system_hdmi_rgb_full_range_full" title="msg_full" value="1"/>
+      </list>
+
+      <!-- Check Emu Compatible List -->
+      <list id="id_system_check_emu_compatible_list" key="/CONFIG/PSPEMU/enable_list"
+            title="msg_system_check_emu_compatible_list">
+        <list_item id="id_system_check_emu_compatible_list_off" title="msg_off" value="0"/>
+        <list_item id="id_system_check_emu_compatible_list_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Skip Launchable Application Check -->
+      <list id="id_system_skip_launch_check" key="/CONFIG/SYSTEM/launch_check"
+            title="msg_system_skip_launch_check">
+        <list_item id="id_system_skip_launch_check_off" title="msg_off" value="0"/>
+        <list_item id="id_system_skip_launch_check_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- PRX Debug -->
+      <list id="id_system_prx_debug" key="/DEVENV/TOOL/prx_debug"
+            title="msg_system_prx_debug">
+        <list_item id="id_system_prx_debug_disable" title="msg_disable" value="0"/>
+        <list_item id="id_system_prx_debug_enable" title="msg_enable" value="1"/>
+      </list>
+
+      <!-- Shell Crash Test -->
+      <list id="id_system_shell_crash_test" key="/CONFIG/SHELL/test_crash"
+            title="msg_system_shell_crash_test">
+        <list_item id="id_system_shell_crash_test_off" title="msg_off" value="0"/>
+        <list_item id="id_system_shell_crash_test_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- System Application Crash Test -->
+      <button id="id_system_app_crash_test" title="msg_system_app_crash_test"/>
+
+      <!-- System Application(Dialog Mode) Crash Test -->
+      <button id="id_system_app_crash_test2" title="msg_system_app_crash_test2"/>
+
+      <!-- Debug Network Clock -->
+      <list id="id_system_debug_network_clock"
+            title="msg_system_debug_network_clock" accept_not_changed ="on">
+        <list_item id="id_system_debug_network_clock_off" title="msg_off" value="0"/>
+        <list_item id="id_system_debug_network_clock_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Reset Network Clock -->
+      <button id="id_system_reset_network_clock" title="msg_system_reset_network_clock"
+              success_dialog_message="msg_system_reset_network_clock_success"/>
+
+      <!-- Special Backup Key -->
+      <list id="id_system_special_backup_key" key="/CONFIG/SPECIFIC/backup_key"
+            title="msg_system_special_backup_key">
+        <list_item id="id_system_special_backup_key_off" title="msg_off" value="0"/>
+        <list_item id="id_system_special_backup_key_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Force AVLS Timer -->
+      <setting_list id="id_system_fake_avls_timer" title="msg_system_fake_avls_timer" style="edit">
+
+        <!-- Timer(sec) -->
+        <text_field id="id_system_fake_avls_timer_sec" title="msg_system_fake_avls_timer_sec"
+                    keyboard_type="numeral" max_length="6"/>
+
+        <!-- Set -->
+        <button id="id_system_fake_avls_timer_set" title="msg_system_fake_avls_timer_set"/>
+
+      </setting_list>
+
+      <!-- MC Emulation -->
+      <list id="id_system_mc_emulation" title="msg_system_mc_emulation">
+        <list_item id="id_system_mc_emulation_off" title="msg_off" value="1"/>
+        <list_item id="id_system_mc_emulation_on" title="msg_on" value="0"/>
+      </list>
+
+      <!-- Skip Patch Download on CMA -->
+      <list id="id_system_skip_patch_download" key="/CONFIG/SYSTEM/skip_patch_download"
+            title="msg_system_skip_patch_download">
+        <list_item id="id_system_skip_patch_download_off" title="msg_off" value="0"/>
+        <list_item id="id_system_skip_patch_download_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Deadzone Check of Analog Sticks -->
+      <setting_list id="id_system_analog_stick_deadzone" title="msg_system_analog_stick_deadzone" style="edit">
+        <!-- Check Target of Analog Sticks -->
+        <list id="id_system_analog_stick_check_target" title="msg_system_analog_stick_check_target">
+          <list_item id="id_system_analog_stick_check_target_off" title="msg_off" value="0"/>
+          <list_item id="id_system_analog_stick_check_target_right" title="msg_analog_stick_right" value="1"/>
+          <list_item id="id_system_analog_stick_check_target_left" title="msg_analog_stick_left" value="2"/>
+          <list_item id="id_system_analog_stick_check_target_dual" title="msg_analog_stick_dual" value="3"/>
+        </list>
+        <!-- Check Mode -->
+        <list id="id_system_analog_stick_check_mode" title="msg_system_analog_stick_check_mode">
+          <list_item id="id_system_analog_stick_check_mode_deadzone_auto_walk" title="msg_check_mode_deadzone_auto_walk" value="0"/>
+          <list_item id="id_system_analog_stick_check_mode_max_value_limit" title="msg_check_mode_max_value_limit" value="1"/>
+        </list>
+      </setting_list>
+
+      <!-- Auto Creation of Folder on Home -->
+      <list id="id_system_auto_folder_creation" key="/CONFIG/SHELL/shell_auto_create_folder"
+            title="msg_system_auto_folder_creation">
+        <list_item id="id_system_auto_folder_creation_off" title="msg_off" value="0"/>
+        <list_item id="id_system_auto_folder_creation_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Format Marlin Personal Data -->
+      <button id="id_system_format_marlin_personal_data" title="msg_system_format_marlin_personal_data" confirm="msg_format_marlin_personal_data_confirm"/>
+
+      <!-- Format Teleport List Data -->
+      <button id="id_system_format_teleport_list_data" title="msg_system_format_teleport_list_data" confirm="msg_format_teleport_list_data_confirm"/>
+
+      <!-- Force Rebuild Database -->
+      <setting_list id="id_system_force_rebuild_database" title="msg_system_force_rebuild_database">
+        <button id="id_system_force_rebuild_all_sys_db" title="msg_system_force_rebuild_all_sys_db" icon="tex_spanner" confirm="msg_force_rebuild_database_confirm"/>
+        <button id="id_system_force_rebuild_application_db" title="msg_system_force_rebuild_application_db" icon="tex_spanner" confirm="msg_force_rebuild_database_confirm"/>
+        <button id="id_system_force_rebuild_photo_db" title="msg_system_force_rebuild_photo_db" icon="tex_spanner" confirm="msg_force_rebuild_database_confirm"/>
+        <button id="id_system_force_rebuild_music_db" title="msg_system_force_rebuild_music_db" icon="tex_spanner" confirm="msg_force_rebuild_database_confirm"/>
+        <button id="id_system_force_rebuild_video_db" title="msg_system_force_rebuild_video_db" icon="tex_spanner" confirm="msg_force_rebuild_database_confirm"/>
+      </setting_list>
+
+      <!-- Initial Setup -->
+      <list id="id_system_initial_setup" key="/CONFIG/SYSTEM/initialize"
+            title="msg_system_initial_setup">
+        <list_item id="id_tool_initial_setup_not_completed" title="msg_not_completed" value="0"/>
+        <list_item id="id_tool_initial_setup_completed" title="msg_completed" value="1"/>
+      </list>
+
+      <!-- Region Settings  -->
+      <list id="id_system_region_settings"
+            title="msg_system_region_settings">
+        <list_item id="id_tool_region_settings_japan" title="msg_japan" value="1"/>
+        <list_item id="id_tool_region_settings_north_america" title="msg_north_america" value="2"/>
+        <list_item id="id_tool_region_settings_oceania" title="msg_oceania" value="3"/>
+        <list_item id="id_tool_region_settings_uk" title="msg_uk" value="4"/>
+        <list_item id="id_tool_region_settings_europe" title="msg_europe" value="5"/>
+        <list_item id="id_tool_region_settings_korea" title="msg_korea" value="6"/>
+        <list_item id="id_tool_region_settings_southest_asia" title="msg_southest_asia" value="7"/>
+        <list_item id="id_tool_region_settings_taiwan" title="msg_taiwan" value="8"/>
+        <list_item id="id_tool_region_settings_china" title="msg_china" value="13"/>
+        <list_item id="id_tool_region_settings_russia" title="msg_russia" value="9"/>
+        <list_item id="id_tool_region_settings_mexico" title="msg_mexico" value="10"/>
+        <list_item id="id_tool_region_settings_off" title="msg_off" value="11"/>
+      </list>
+
+      <!-- Fake Registry Error -->
+      <setting_list id="id_system_fake_registry_error" title="msg_system_fake_registry_error" style="edit">
+          
+          <!-- Error Code -->
+          <text_field id="id_system_fake_registry_error_code" title="msg_system_fake_registry_error_code" 
+                      keyboard_type="basic_latin" max_length="10"/>
+
+          <!-- Counter -->
+          <text_field id="id_system_fake_registry_error_counter" title="msg_system_fake_registry_error_counter"
+                      keyboard_type="numeral" max_length="4"/>
+          
+          <!-- Enable Fake Error -->
+          <button id="id_system_fake_registry_error_enable" title="msg_system_fake_registry_error_enable" 
+                  confirm="msg_fake_registry_error_enable_confirm"/>
+
+      </setting_list>
+
+      <!-- Restore Debug Settings -->
+      <setting_list id="id_system_restore_debug_settings" title="msg_system_restore_debug_settings" navi="ok_cancel">
+        <label id="id_init_debug_settings_info" title="msg_restore_debug_settings_info"/>
+        <spacer id="id_init_spacer1" height="20" />
+      </setting_list>
+
+      <!-- Show Information -->
+      <setting_list id="id_system_show_info" title="msg_system_show_info">
+        <user_custom id="id_system_user_custom_show_info"/>
+      </setting_list>
+
+      <!-- DUALSHOCK4 USB Control -->
+      <list id="id_system_dualshock4_usb_control" key="/CONFIG/SYSTEM/dualshock4_usb"
+            title="msg_system_dualshock4_usb_control">
+        <list_item id="id_system_dualshock4_usb_control_off" title="msg_off" value="0"/>
+        <list_item id="id_system_dualshock4_usb_control_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+
+    <!-- Core Dump -->
+    <setting_list id="id_coredump" title="msg_coredump" icon="tex_spanner" style="edit">
+
+      <!-- Dump Level -->
+      <list id="id_coredump_level" key="/CONFIG/COREDUMP/dump_level"
+            title="msg_coredump_level">
+        <list_item id="id_tool_dump_level_mini" title="msg_mini_dump" value="0"/>
+        <list_item id="id_tool_dump_level_full" title="msg_full_dump" value="1"/>
+      </list>
+
+      <!-- Uploader -->
+      <setting_list id="id_coredump_uploader" title="msg_coredump_uploader" style="edit">
+
+        <!-- Enable Uploader -->
+        <list id="id_coredump_uploader_enable" key="/CONFIG/COREDUMP/UPLOADER/enable_flag"
+              title="msg_coredump_uploader_enable">
+          <list_item id="id_uploader_enable_off" title="msg_off" value="0"/>
+          <list_item id="id_uploader_enable_on" title="msg_on" value="1"/>
+        </list>
+
+        <!-- Uploader URL -->
+        <text_field id="id_coredump_uploader_url" key="/CONFIG/COREDUMP/UPLOADER/url"
+                    title="msg_coredump_uploader_url" keyboard_type="url" max_length="255"/>
+
+        <!-- Auto Upload -->
+        <list id="id_coredump_uploader_auto" key="/CONFIG/COREDUMP/UPLOADER/auto_flag"
+              title="msg_coredump_uploader_auto">
+          <list_item id="id_uploader_auto_off" title="msg_off" value="0"/>
+          <list_item id="id_uploader_auto_on" title="msg_on" value="1"/>
+        </list>
+
+      </setting_list>
+
+      <!-- Crash Report -->
+      <setting_list id="id_coredump_cr" title="msg_coredump_cr" style="edit">
+
+        <!-- Keep Corefiles -->
+        <list id="id_coredump_cr_keep_corefiles" key="/CONFIG/COREDUMP/CRASHREPORT/keep_corefiles"
+              title="msg_coredump_cr_keep_corefiles">
+          <list_item id="id_cr_keep_corefiles_off" title="msg_off" value="0"/>
+          <list_item id="id_cr_keep_corefiles_on" title="msg_on" value="1"/>
+        </list>
+
+      </setting_list>
+
+      <!-- Copy -->
+      <button id="id_coredump_copy" title="msg_coredump_copy"/>
+
+      <!-- Delete -->
+      <button id="id_coredump_delete" title="msg_coredump_delete"/>
+
+    </setting_list>
+    
+
+    <!-- Activation -->
+    <setting_list id="id_activation" title="msg_activation" icon="tex_spanner">
+
+      <!-- Activate by Storage -->
+      <button id="id_activate_by_storage" title="msg_activate_by_storage" icon="tex_spanner"/>
+
+      <!-- Activate by Connecting PC -->
+      <button id="id_activate_by_connecting_pc" title="msg_activate_by_connecting_pc" icon="tex_spanner"/>
+
+      <!-- Show Expiration Date -->
+      <setting_list id="id_show_expire_date" title="msg_show_expire_date" icon="tex_spanner" style="edit">
+        <label id="id_show_expire_date_label" title="" style="heading"/>
+      </setting_list>
+
+      <!-- Show Activation Key -->
+      <setting_list id="id_show_activation_key" title="msg_show_activation_key" icon="tex_spanner" style="edit">
+        <label id="id_show_activation_key_label" title="msg_activation_key" style="heading"/>
+      </setting_list>
+      
+    </setting_list>
+
+
+    <!-- Photo Settings -->
+    <setting_list id="id_photo" title="msg_photo" icon="tex_spanner">
+
+      <!-- Enable QA ScreenShot -->
+      <list id="id_enable_qa_screenshot" key="/CONFIG/PHOTO/debug_screenshot"
+            title="msg_enable_qa_screenshot" icon="tex_spanner">
+        <list_item id="id_enable_qa_screenshot_off" title="msg_off" value="0"/>
+        <list_item id="id_enable_qa_screenshot_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- ScreenShot File Format -->
+      <list id="id_photo_screenshot_file_format" key="/CONFIG/PHOTO/debug_screenshot_format"
+            title="msg_photo_screenshot_file_format" icon="tex_spanner">
+        <list_item id="id_screenshot_file_format_jpeg" title="msg_jpeg" value="0"/>
+        <list_item id="id_screenshot_file_format_bmp" title="msg_bmp" value="1"/>
+      </list>
+
+      <!-- Export Photo DB -->
+      <button id="id_export_photo_db" title="msg_export_photo_db" icon="tex_spanner" confirm="msg_export_photo_db_confirm"/>
+
+      <!-- Import Photo DB -->
+      <button id="id_import_photo_db" title="msg_import_photo_db" icon="tex_spanner" confirm="msg_import_photo_db_confirm"/>
+
+    </setting_list>
+
+    <!-- Game -->
+    <setting_list id="id_game" title="msg_game" icon="tex_spanner" style="edit">
+
+      <!-- Debug Info -->
+      <list id="id_game_debug_info" key="/CONFIG/GAME/show_debug_info"
+            title="msg_game_debug_info">
+        <list_item id="id_game_debug_info_off" title="msg_off" value="0"/>
+        <list_item id="id_game_debug_info_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake No Memory Card -->
+      <list id="id_game_fake_no_memory_card" key="/CONFIG/GAME/fake_no_memory_card"
+            title="msg_game_fake_no_memory_card">
+        <list_item id="id_game_fake_no_memory_card_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_no_memory_card_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Free Space (FS) -->
+      <list id="id_game_fake_free_space" key="/CONFIG/GAME/fake_free_space"
+            title="msg_game_fake_free_space">
+        <list_item id="id_game_fake_free_space_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_free_space_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Free Space (Quota) -->
+      <list id="id_game_fake_free_space_quota" key="/CONFIG/GAME/fake_free_space_quota"
+            title="msg_game_fake_free_space_quota">
+        <list_item id="id_game_fake_free_space_quota_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_free_space_quota_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Contents Max -->
+      <list id="id_game_fake_contents_max" key="/CONFIG/GAME/fake_contents_max"
+            title="msg_game_fake_contents_max">
+        <list_item id="id_game_fake_contents_max_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_contents_max_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Fake Save Data Slot Broken -->
+      <list id="id_game_fake_save_data_slot_broken" 
+            title="msg_game_fake_save_data_slot_broken">
+        <list_item id="id_game_fake_save_data_slot_broken_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_save_data_slot_broken_on" title="msg_on" value="-1"/>
+      </list>
+
+      <!-- Fake Trophy Earning -->
+      <list id="id_game_fake_trophy_earning" key="/CONFIG/GAME/fake_savedata_owner"
+            title="msg_game_fake_trophy_earning">
+        <list_item id="id_game_fake_trophy_earning_off" title="msg_off" value="0"/>
+        <list_item id="id_game_fake_trophy_earning_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Init Safe Memory -->
+      <list id="id_game_init_safe_memory" key="/CONFIG/GAME/init_safememory"
+            title="msg_game_init_safe_memory">
+        <list_item id="id_game_init_safe_memory_off" title="msg_off" value="0"/>
+        <list_item id="id_game_init_safe_memory_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Add-On Data (PS Vita) -->
+      <button id="id_game_add_data_psvita" title="msg_game_add_data_psvita"/>
+
+    </setting_list>
+
+    <!-- EMPR -->
+    <link id="id_empr" file="empr_settings.xml" title="msg_empr"  icon="tex_spanner"/>
+
+    <!-- Video Player -->
+    <setting_list id="id_video" title="msg_video" icon="tex_spanner" style="edit">
+
+      <!-- Profile Free -->
+      <list id="id_video_profile_free" title="msg_video_profile_free"
+            success_dialog_message="msg_restart_video_app">
+        <list_item id="id_video_profile_free_off" title="msg_off" value="0"/>
+        <list_item id="id_video_profile_free_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- Debug Mode -->
+      <list id="id_video_debug_mode" title="msg_video_debug_mode"
+            success_dialog_message="msg_restart_video_app">
+        <list_item id="id_video_debug_mode_off" title="msg_off" value="0"/>
+        <list_item id="id_video_debug_mode_on" title="msg_on" value="1"/>
+      </list>
+
+      <!-- 60i Display Mode -->
+      <list id="id_video_60i_display_mode" title="msg_video_60i_display_mode"
+            success_dialog_message="msg_restart_video_app">
+        <list_item id="id_video_60i_display_mode_30p" title="msg_30p" value="1"/>
+        <list_item id="id_video_60i_display_mode_60p" title="msg_60p" value="0"/>
+      </list>
+
+    </setting_list>
+
+    <!-- Console Info -->
+    <setting_list id="id_console" title="msg_console" icon="tex_spanner" style="edit">
+
+      <!-- Interval Time -->
+      <text_field id="id_console_interval_time" key="/CONFIG/SYSTEM/CONSOLE_INFO/inoperative_time"
+            title="msg_console_interval_time" keyboard_type="numeral" max_length="9"/>
+
+    </setting_list>
+
+    <!-- Graphics Library (libgxm) -->
+    <setting_list id="id_libgxm" title="msg_libgxm" icon="tex_spanner" style="edit">
+
+      <!-- Use Debug Version of libgxm for Game -->
+      <list id="id_libgxm_debug_for_game" key="/DEVENV/TOOL/game_uses_gxmdbg"
+            title="msg_libgxm_debug_for_game">
+        <list_item id="id_libgxm_debug_for_game_disable" title="msg_disable" value="0"/>
+        <list_item id="id_libgxm_debug_for_game_enable" title="msg_enable" value="1"/>
+      </list>
+
+    </setting_list>
+
+    <!-- PS Now -->
+    <setting_list id="id_psnow" title="msg_psnow" icon="tex_spanner" style="edit">
+
+      <!-- App cached URL -->
+      <text_field id="id_psnow_app_cached_url" key="/CONFIG/PSNOW/app_cached_url"
+            title="msg_psnow_app_cached_url" keyboard_type="url" max_length="255"/>
+
+    </setting_list>
+
+    <!-- DTCP-IP -->
+    <setting_list id="id_dtcpip" title="msg_dtcpip" icon="tex_spanner">
+
+      <!-- Reset -->
+      <button id="id_dtcpip_reset" title="msg_dtcpip_reset" icon="tex_spanner" 
+              success_dialog_message="msg_dtcpip_reset_success"/>
+
+    </setting_list>
+
+    <!-- Launch Application -->
+    <setting_list id="id_launch" title="msg_launch" icon="tex_spanner">
+
+      <!-- Package Installer -->
+      <button id="id_launch_package_installer" title="msg_launch_package_installer" icon="tex_spanner"/>
+
+      <!-- PS Store -->
+      <button id="id_launch_ps_store" title="msg_launch_ps_store" icon="tex_spanner"/>
+
+    </setting_list>
+
+    <!-- IDU Settings -->
+    <setting_list id="id_idu" title="msg_idu" icon="tex_spanner" style="edit">
+
+      <!-- Operation Mode -->
+      <list id="id_idu_operation_mode" title="msg_idu_operation_mode">
+        <list_item id="id_operation_mode_cex_normal" title="msg_cex_normal" value="0"/>
+        <list_item id="id_operation_mode_idu" title="msg_idu_mode" value="1"/>
+      </list>
+
+      <!-- IDU Auto System Update -->
+      <list id="id_idu_auto_system_update" key="/CONFIG/SYSTEM/UPDATE/idu_auto_start"
+            title="msg_idu_auto_system_update">
+        <list_item id="id_idu_auto_system_update_off" title="msg_off" value="0"/>
+        <list_item id="id_idu_auto_system_update_on" title="msg_on" value="1"/>
+      </list>
+
+    </setting_list>
+
+    <!-- Content Downloader -->
+    <link id="id_downloader" title="msg_downloader" icon="tex_spanner"
+          file="idu_settings.xml" target_id="download"/>
+
+  </setting_list>
+
+  <!-- CoreDump -->
+  <setting_list id="coredump_copy" title="msg_coredump_copy">
+    <user_custom id="coredump_copy_panel"/>
+  </setting_list>
+
+  <setting_list id="coredump_delete" title="msg_coredump_delete">
+    <user_custom id="coredump_delete_panel"/>
+  </setting_list>
+
+  <!-- Game -->
+  <setting_list id="data_management" title="">
+    <setting_list id="data_management_dummy" title="" rotate="push_only">
+      <user_custom id="data_management_dummy_item"/>
+    </setting_list>
+  </setting_list>
+
+</system_settings>

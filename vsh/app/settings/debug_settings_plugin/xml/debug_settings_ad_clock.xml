@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<system_settings version="1.0" plugin="debug_settings_plugin">
+
+  <!-- PlayStation®Store Ad Clock (detail)-->
+  <setting_list id="id_np_ad_clock_diff_detail" title="msg_np_ad_clock_diff" 
+                navi_left="id_np_ad_clock_diff_cancel_button" navi_right="id_np_ad_clock_diff_ok_button">
+    <user_custom id="id_np_ad_clock_diff_detail_dummy"/>
+  </setting_list>
+
+</system_settings>
