@@ -14,6 +14,9 @@
 /* Page-0 and startup variables initialized from DF/trim */
 volatile uint8_t  g_reset_reason_flags;
 volatile uint16_t g_rom_hw_rev;
+#if ABBY_HAS_ROM_V0802
+volatile uint16_t g_rom_ver;
+#endif
 volatile uint16_t g_adc_vcell_trim[3];
 volatile uint8_t  g_cal_mode_state;
 volatile uint8_t  g_batt_removed_flag;
@@ -37,6 +40,11 @@ void boot_main(void)
     g_sched_cur_task = NULL;
     g_rtos_idle_pending = 0U;
     g_gauge_load_mode_init = DF_IMG->page0_init;
+
+#if ABBY_HAS_ROM_V0802
+    /* Record Mask ROM version (0x8021) for Control(0x0006) readback */
+    g_rom_ver = rom_get_rom_version();
+#endif
 
     /* Read factory HW option/trim word 0x3e (big-endian storage in g_rom_hw_rev) */
     hw_lo = rom_read_trim_word(0x3eU);
@@ -72,20 +80,30 @@ void sched_start_normal_tasks(void)
     g_hw_ctrl_flags &= (uint8_t)~0xc0U;
 
     descs[0].entry     = (uint16_t)(uintptr_t)&comm_main_task;
+    descs[1].entry     = (uint16_t)(uintptr_t)&batt_detect_idle_task;
+    descs[2].entry     = (uint16_t)(uintptr_t)&monitor_main_task;
+    descs[3].entry     = (uint16_t)(uintptr_t)&gauge_main_task;
+
+#if ABBY_HAS_DUAL_PROFILE
+    /* v0416 removes task_table[7] from Data Flash and hardcodes stack/flags */
+    descs[0].stack_top = 0x0400U;
+    descs[0].flags     = 0xe0U;
+    descs[1].stack_top = 0x0367U;
+    descs[1].flags     = 0xa2U;
+    descs[2].stack_top = 0x034fU;
+    descs[2].flags     = 0xa1U;
+    descs[3].stack_top = 0x0302U;
+    descs[3].flags     = 0xa0U;
+#else
     descs[0].stack_top = DF_TASK_TABLE[0].stack_top;
     descs[0].flags     = DF_TASK_TABLE[0].flags;
-
-    descs[1].entry     = (uint16_t)(uintptr_t)&batt_detect_idle_task;
     descs[1].stack_top = DF_TASK_TABLE[1].stack_top;
     descs[1].flags     = DF_TASK_TABLE[1].flags;
-
-    descs[2].entry     = (uint16_t)(uintptr_t)&monitor_main_task;
     descs[2].stack_top = DF_TASK_TABLE[2].stack_top;
     descs[2].flags     = DF_TASK_TABLE[2].flags;
-
-    descs[3].entry     = (uint16_t)(uintptr_t)&gauge_main_task;
     descs[3].stack_top = DF_TASK_TABLE[3].stack_top;
     descs[3].flags     = DF_TASK_TABLE[3].flags;
+#endif
 
     sched_start_tasks(descs, 4U);
 }
@@ -97,16 +115,24 @@ void sched_start_cal_tasks(void)
     g_hw_ctrl_flags |= 0xc0U;
 
     descs[0].entry     = (uint16_t)(uintptr_t)&cal_comm_task;
+    descs[1].entry     = (uint16_t)(uintptr_t)&cal_load_v_trim;
+    descs[2].entry     = (uint16_t)(uintptr_t)&cal_irq_task_entry;
+
+#if ABBY_HAS_DUAL_PROFILE
+    descs[0].stack_top = 0x0400U;
+    descs[0].flags     = 0xe0U;
+    descs[1].stack_top = 0x0367U;
+    descs[1].flags     = 0xa0U;
+    descs[2].stack_top = 0x0325U;
+    descs[2].flags     = 0xa0U;
+#else
     descs[0].stack_top = DF_TASK_TABLE[4].stack_top;
     descs[0].flags     = DF_TASK_TABLE[4].flags;
-
-    descs[1].entry     = (uint16_t)(uintptr_t)&cal_load_v_trim;
     descs[1].stack_top = DF_TASK_TABLE[5].stack_top;
     descs[1].flags     = DF_TASK_TABLE[5].flags;
-
-    descs[2].entry     = (uint16_t)(uintptr_t)&cal_irq_task_entry;
     descs[2].stack_top = DF_TASK_TABLE[6].stack_top;
     descs[2].flags     = DF_TASK_TABLE[6].flags;
+#endif
 
     sched_start_tasks(descs, 3U);
 }
@@ -120,8 +146,13 @@ void sched_restart_gauge_task(uint16_t entry, uint8_t mode_flags)
     g_power_mode_req &= 0xf4U;
 
     desc.entry     = entry;
+#if ABBY_HAS_DUAL_PROFILE
+    desc.stack_top = 0x0302U;
+    desc.flags     = 0xa0U;
+#else
     desc.stack_top = DF_TASK_TABLE[3].stack_top;
     desc.flags     = DF_TASK_TABLE[3].flags;
+#endif
     sched_init_tcb(TASK_GAUGE, entry, &desc);
 
     g_sched_cur_task = NULL;

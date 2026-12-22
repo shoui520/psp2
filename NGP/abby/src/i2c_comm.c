@@ -62,7 +62,11 @@ static void i2c_init_sealed_state(void)
     uint16_t ver = 0xffffU;
 
     top &= (uint8_t)~0x60U;
+#if ABBY_HAS_ROM_V0802
+    ver = rom_read_if_word(0x06U);
+#else
     rom_read_rom_ver(0U, 0x06U, 1U, &ver);
+#endif
     if (ver != 0xffffU) {
         top |= 0x60U; /* Start sealed + full-access locked unless ROM unlocked */
     }
@@ -100,18 +104,40 @@ static uint16_t ctrl_subcmd_read(void)
         return ABBY_DEVICE_TYPE;
     case CTRL_FW_VERSION:
     {
+#if ABBY_HAS_ROM_V0802
+        uint16_t v = rom_read_if_word(0x10U);
+#else
         uint16_t v = 0xffffU;
         rom_read_rom_ver(0U, 0x10U, 1U, &v);
+#endif
         return (v == 0xffffU) ? ABBY_FW_VERSION : v;
     }
     case CTRL_HW_VERSION:
-        return (uint16_t)(g_rom_hw_rev >> 8);
+    {
+        uint8_t rev = (uint8_t)(g_rom_hw_rev >> 8);
+#if ABBY_HAS_ROM_V0802
+        /* v0416 (0x2f41): remap silicon rev 0xa8 -> 0xa9 (bq27520-G4) */
+        if (rev == 0xa8U) {
+            rev = 0xa9U;
+            g_rom_hw_rev = (uint16_t)(((uint16_t)rev << 8) | (g_rom_hw_rev & 0x00ffU));
+        }
+#endif
+        return (uint16_t)rev;
+    }
     case CTRL_RESET_DATA:
         return (uint16_t)(DF_IF_CSUM->hdr_flags >> 8);
+#if ABBY_HAS_ROM_V0802
+    case CTRL_ROM_VERSION:
+        return g_rom_ver;
+#endif
     case CTRL_PREV_MACWRITE:
         return g_ctrl_prev_subcmd;
     case CTRL_CHEM_ID:
+#if ABBY_HAS_DUAL_PROFILE
+        return read_be16(&DF_PROFILE(g_batt_profile_idx)->ocv.chem_id);
+#else
         return DF_OCV_TABLE->chem_id;
+#endif
     case CTRL_BOARD_OFFSET:
         return (uint16_t)(int16_t)DF_CAL->board_offset;
     case CTRL_CC_OFFSET:
@@ -148,11 +174,37 @@ static bool ctrl_exec_subcmd(uint16_t subcmd)
         int16_t cc_off = g_auto_cc_offset;
         uint8_t be[2];
         write_be16(be, (uint16_t)cc_off);
-        (void)df_write_bytes(0x402bU, be, 2U);
+        (void)df_write_bytes(DF_ADDR_CC_OFFSET, be, 2U);
         return true;
     }
 
-    case 0x0010U:
+#if ABBY_HAS_DUAL_PROFILE
+    case CTRL_CHEM_A:
+    case CTRL_CHEM_B:
+    {
+        /* v0416 (0x2e2f..0x2e67): switch active battery profile (0 or 1), reset CycleCount, copy Qmax/init_flags */
+        df_it_state_t state_buf;
+        const volatile df_batt_profile_t *prof;
+        uint16_t zero_cycles = 0U;
+
+        g_batt_profile_idx = (uint8_t)(subcmd - CTRL_CHEM_A) & 1U;
+        rom_memcpy((uint16_t)(uintptr_t)&state_buf, DF_ADDR_STATE, sizeof(state_buf));
+
+        state_buf.profile_flags = (uint8_t)((state_buf.profile_flags & 0xfeU) | (g_batt_profile_idx & 1U));
+        state_buf.cycle_count = 0U;
+
+        prof = DF_PROFILE(g_batt_profile_idx);
+        state_buf.qmax_cell0 = prof->ocv.qmax_init;
+        state_buf.update_status = prof->ocv.init_flags;
+
+        (void)df_write_bytes(DF_ADDR_STATE, &state_buf, sizeof(state_buf));
+        (void)df_write_bytes(DF_ADDR_CYCLE_MIRROR, &zero_cycles, sizeof(zero_cycles));
+        g_power_mode_req = 2U;
+        return true;
+    }
+#endif
+
+    case CTRL_SET_SLEEP_PLUS:
         atomic_or_u8(&cmd_bytes()[1], 0x20U);
         return true;
 
@@ -204,8 +256,12 @@ static bool ctrl_exec_subcmd(uint16_t subcmd)
     case CTRL_SEALED:
     {
         uint16_t ver = 0xffffU;
-        uint16_t rst = 0U;
+        uint16_t rst = 0x0520U;
+#if ABBY_HAS_ROM_V0802
+        ver = rom_read_if_word(0x06U);
+#else
         rom_read_rom_ver(0U, 0x06U, 1U, &ver);
+#endif
         if (ver == 0xffffU) {
             rom_get_reset_data(0U, 0x06U, 1U, &rst);
             i2c_init_sealed_state();
@@ -217,13 +273,13 @@ static bool ctrl_exec_subcmd(uint16_t subcmd)
         if ((DF_STATE->update_status & 0x04U) == 0U) {
             uint8_t next_st = DF_STATE->update_status | 0x04U;
             comm_irq_disable();
-            (void)df_write_bytes(0x408fU, &next_st, 1U);
+            (void)df_write_bytes(DF_ADDR_UPDATE_STAT, &next_st, 1U);
             comm_irq_enable();
         }
         g_reset_reason_flags = 0x51U;
         return true;
 
-    case 0x0022U:
+    case CTRL_WRITE_IF_CRC:
     {
         uint32_t dev_id = rom_read_dev_id32();
         uint8_t be[4];
@@ -232,7 +288,7 @@ static bool ctrl_exec_subcmd(uint16_t subcmd)
         be[2] = (uint8_t)(dev_id >> 8);
         be[3] = (uint8_t)dev_id;
         comm_irq_disable();
-        (void)df_write_bytes(0x426cU, be, 4U);
+        (void)df_write_bytes(DF_ADDR_IF_CRC32, be, 4U);
         comm_irq_enable();
         return true;
     }
@@ -365,8 +421,14 @@ static bool i2c_ext_block_write(uint8_t val)
                 rom_memcpy((uint16_t)(uintptr_t)g_ext_cmd_buf.block_data, addr, len);
                 g_ext_cmd_buf.block_csum = block_calc_checksum(32U);
             }
-        } else if (g_ext_cmd_buf.block_ctrl == 1U && val >= 1U && val <= 2U) {
-            uint16_t mfr_addr = (uint16_t)(0x42adU + ((uint16_t)(val - 1U) << 5));
+        } else if (g_ext_cmd_buf.block_ctrl == 1U &&
+#if ABBY_HAS_DUAL_PROFILE
+                   val == 1U
+#else
+                   val >= 1U && val <= 2U
+#endif
+                   ) {
+            uint16_t mfr_addr = (uint16_t)(DF_ADDR_MFR_INFO + ((uint16_t)(val - 1U) << 5));
             rom_memcpy((uint16_t)(uintptr_t)g_ext_cmd_buf.block_data, mfr_addr, 32U);
             g_ext_cmd_buf.block_csum = block_calc_checksum(32U);
         } else if (g_ext_cmd_buf.block_ctrl == 2U) {
@@ -397,18 +459,24 @@ static bool i2c_ext_block_write(uint8_t val)
             return false;
         }
         rom_comm_poll_rw();
+#if !ABBY_HAS_DUAL_PROFILE
         reverse_bytes_inplace(g_ext_cmd_buf.block_data, 20U);
         rom_sha1_hmac(0x4241U, (uint16_t)(uintptr_t)g_ext_cmd_buf.block_data);
         rom_sha1_hmac(0x4241U, (uint16_t)(uintptr_t)g_ext_cmd_buf.block_data);
         reverse_bytes_inplace(g_ext_cmd_buf.block_data, 20U);
+#endif
         return true;
     } else if (reg == 0x60U) {
         if (block_calc_checksum(32U) != val) {
             return false;
         }
         if (!sealed || g_ext_cmd_buf.block_ctrl != 1U) {
-            if (g_ext_cmd_buf.df_block == 1U || g_ext_cmd_buf.df_block == 2U) {
-                uint16_t mfr_addr = (uint16_t)(0x42adU + ((uint16_t)(g_ext_cmd_buf.df_block - 1U) << 5));
+            if (g_ext_cmd_buf.df_block == 1U
+#if !ABBY_HAS_DUAL_PROFILE
+                || g_ext_cmd_buf.df_block == 2U
+#endif
+                ) {
+                uint16_t mfr_addr = (uint16_t)(DF_ADDR_MFR_INFO + ((uint16_t)(g_ext_cmd_buf.df_block - 1U) << 5));
                 if (!sealed || g_ext_cmd_buf.df_block == 0U) {
                     rom_comm_poll_rw();
                     (void)df_write_bytes(mfr_addr, g_ext_cmd_buf.block_data, 32U);
@@ -624,7 +692,7 @@ static void cal_i2c_mode_cmd(uint8_t cmd)
 {
     if (cmd == 0x72U) {
         comm_irq_disable();
-        (void)df_write_bytes(0x4023U, (const void *)&cmd_bytes()[0x11], 16U);
+        (void)df_write_bytes(DF_ADDR_CAL, (const void *)&cmd_bytes()[0x11], 16U);
         comm_irq_enable();
     } else if (cmd == 0x73U) {
         hw_enter_safe_idle();
@@ -726,7 +794,7 @@ void cal_comm_task(void)
     write_be16((void *)&b[6], 0U);
     write_be16((void *)&b[8], 0U);
 
-    rom_memcpy((uint16_t)(uintptr_t)&b[0x11], 0x4023U, 16U);
+    rom_memcpy((uint16_t)(uintptr_t)&b[0x11], DF_ADDR_CAL, 16U);
     for (i = 0U; i < 6U; i++) {
         b[0x0aU + i] = ((const volatile uint8_t *)DF_CAL)[0x10U + i];
     }

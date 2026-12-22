@@ -320,6 +320,41 @@ typedef struct {
 } df_subclass_entry_t;
 
 static const df_subclass_entry_t g_df_subclasses[] = {
+#if ABBY_HAS_DUAL_PROFILE
+    /* Exact v0416 (Slim dual-profile bq27520-G4) subclass table (0x2c05..0x2d5c) */
+    { 0x02U, 0x426dU, 10U },
+    { 0x20U, 0x421fU,  6U },
+    { 0x22U, 0x4225U, 10U },
+    { 0x24U, 0x422fU, 13U },
+    { 0x30U, 0x427eU, 37U },
+    { 0x31U, 0x42a3U, 23U },
+    { 0x38U, 0x4277U,  7U },
+    { 0x39U, 0x42baU, 32U },
+    { 0x40U, 0x423cU,  7U },
+    { 0x44U, 0x4243U, 18U },
+    { 0x50U, 0x407eU, 79U },
+    { 0x51U, 0x4255U, 12U },
+    { 0x52U, 0x4068U, 22U },
+    { 0x53U, 0x40cdU, 47U },
+    { 0x54U, 0x4176U, 47U },
+    { 0x55U, 0x40fcU, 65U },
+    { 0x56U, 0x41a5U, 65U },
+    { 0x57U, 0x413dU, 19U },
+    { 0x58U, 0x41e6U, 19U },
+    { 0x59U, 0x4150U, 19U },
+    { 0x5aU, 0x41f9U, 19U },
+    { 0x5bU, 0x4300U, 128U },
+    { 0x5cU, 0x4320U, 128U },
+    { 0x5dU, 0x4340U, 128U },
+    { 0x5eU, 0x4360U, 128U },
+    { 0x68U, 0x4000U, 16U },
+    { 0x69U, 0x4010U, 19U },
+    { 0x6aU, 0x4023U, 50U },
+    { 0x6bU, 0x4055U, 19U },
+    { 0x6cU, 0x4163U, 19U },
+    { 0x6dU, 0x420cU, 19U },
+    { 0x70U, 0x4261U, 12U },
+#else
     { 0x02U, 0x4255U, 10U },
     { 0x20U, 0x41f7U,  6U },
     { 0x22U, 0x41fdU, 10U },
@@ -346,6 +381,7 @@ static const df_subclass_entry_t g_df_subclasses[] = {
     { 0x6bU, 0x4078U, 19U },
     { 0x6cU, 0x41bbU, 30U },
     { 0x70U, 0x4239U, 28U },
+#endif
 };
 
 bool df_lookup_subclass_addr(uint8_t subclass, uint8_t block, uint16_t *out_addr, uint16_t *out_len)

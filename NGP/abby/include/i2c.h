@@ -75,12 +75,16 @@ typedef char assert_ext_cmd_buf_40[(sizeof(ext_cmd_buf_t) == 40) ? 1 : -1];
 #define CTRL_FW_VERSION     0x0002U
 #define CTRL_HW_VERSION     0x0003U
 #define CTRL_RESET_DATA     0x0005U
+#define CTRL_ROM_VERSION    0x0006U
 #define CTRL_PREV_MACWRITE  0x0007U
 #define CTRL_CHEM_ID        0x0008U
 #define CTRL_BOARD_OFFSET   0x0009U
 #define CTRL_CC_OFFSET      0x000aU
 #define CTRL_CC_OFFSET_SAVE 0x000bU
 #define CTRL_DF_VERSION     0x000cU
+#define CTRL_CHEM_A         0x000eU
+#define CTRL_CHEM_B         0x000fU
+#define CTRL_SET_SLEEP_PLUS 0x0010U
 #define CTRL_SET_HIBERNATE  0x0011U
 #define CTRL_CLEAR_HIBERNATE 0x0012U
 #define CTRL_SET_SNOOZE     0x0013U
@@ -88,6 +92,7 @@ typedef char assert_ext_cmd_buf_40[(sizeof(ext_cmd_buf_t) == 40) ? 1 : -1];
 #define CTRL_DF_SUM         0x0017U
 #define CTRL_SEALED         0x0020U
 #define CTRL_IT_ENABLE      0x0021U
+#define CTRL_WRITE_IF_CRC   0x0022U
 #define CTRL_CAL_MODE       0x0040U
 #define CTRL_RESET          0x0041U
 #define CTRL_ROM_MODE       0x0f00U

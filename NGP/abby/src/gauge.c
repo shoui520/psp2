@@ -17,6 +17,9 @@ volatile uint16_t g_it_sim_timer_var;
 volatile uint8_t  g_it_recalc_pend;
 volatile uint8_t  g_gauge_init_done;
 volatile uint8_t  g_it_busy_flag;
+#if ABBY_HAS_DUAL_PROFILE
+volatile uint8_t  g_batt_profile_idx;
+#endif
 
 volatile uint16_t g_ocv_dod_ram_words[22];
 volatile uint16_t g_dod0_snapshot;
@@ -152,9 +155,9 @@ static void gauge_update_cycle_counters(int32_t delta_q, bool discharging)
             g_gauge_rt.dsg_accum_q -= (int32_t)cc_thresh * 3600L;
             if (cur_cycles < 65535U) {
                 cur_cycles++;
-                (void)df_write_bytes(0x408dU, &cur_cycles, sizeof(cur_cycles));
+                (void)df_write_bytes(DF_ADDR_CYCLE_COUNT, &cur_cycles, sizeof(cur_cycles));
 #if ABBY_FW >= 0x0414
-                (void)df_write_bytes(0x4282U, &cur_cycles, sizeof(cur_cycles));
+                (void)df_write_bytes(DF_ADDR_CYCLE_MIRROR, &cur_cycles, sizeof(cur_cycles));
 #endif
             }
         }
@@ -334,9 +337,13 @@ void gauge_update_at_rate(void)
 
 /*
  * Persist critical Impedance Track runtime state back into Data Flash when
- * voltage and flash protection thresholds allow (original 0x0c02).
+ * voltage and flash protection thresholds allow (original 0x0c02 in v0413/v0414,
+ * 0x0a9b in v0416).
  *
  * v0414 adds a 2-byte CycleCount mirror write at Data Flash 0x4282.
+ * v0416 resets both dual-profile active Ra slots (0x4300/0x4340 and 0x4320/0x4360),
+ * initializes Qmax from profiles[g_batt_profile_idx], writes 22-byte state at 0x4068,
+ * mirrors CycleCount at 0x428f, and increments sc38.ctrl at 0x427d.
  */
 void gauge_save_cycle_data(void)
 {
@@ -348,6 +355,48 @@ void gauge_save_cycle_data(void)
         return;
     }
 
+#if ABBY_HAS_DUAL_PROFILE
+    {
+        df_ra_comp_t ra_buf;
+
+        prev_gg_flag = DF_IF_CSUM->ctrl;
+        rom_memcpy((uint16_t)(uintptr_t)&state_buf, DF_ADDR_STATE, sizeof(state_buf));
+        atomic_or_u8((volatile uint8_t *)&SFR_SYS_CTRL, SYS_CTRL_DF_PROG);
+
+        /* Reset Profile 0 active Ra slots (Ra0x=0x4340, Ra0=0x4300) from default Ra0 (0x413d) */
+        rom_memcpy((uint16_t)(uintptr_t)&ra_buf, (uint16_t)(uintptr_t)&DF_IMG->profiles[0].ra_def, sizeof(ra_buf));
+        (void)df_write_bytes((uint16_t)(uintptr_t)&DF_RA0X_SLOT->tbl, &ra_buf, sizeof(ra_buf));
+        ra_buf.flag_lo = 0x00U;
+        (void)df_write_bytes((uint16_t)(uintptr_t)&DF_RA0_SLOT->tbl, &ra_buf, sizeof(ra_buf));
+
+        /* Reset Profile 1 active Ra slots (Ra1x=0x4360, Ra1=0x4320) from default Ra1 (0x41e6) */
+        rom_memcpy((uint16_t)(uintptr_t)&ra_buf, (uint16_t)(uintptr_t)&DF_IMG->profiles[1].ra_def, sizeof(ra_buf));
+        (void)df_write_bytes((uint16_t)(uintptr_t)&DF_RA1X_SLOT->tbl, &ra_buf, sizeof(ra_buf));
+        ra_buf.flag_lo = 0x00U;
+        (void)df_write_bytes((uint16_t)(uintptr_t)&DF_RA1_SLOT->tbl, &ra_buf, sizeof(ra_buf));
+
+        state_buf.cycle_count = 0U;
+        state_buf.qmax_cell0 = DF_PROFILE(g_batt_profile_idx)->ocv.qmax_init;
+        state_buf.update_status = 0x00U;
+        write_be16(&state_buf.ocv_init, 4200U);
+        write_be16(&state_buf.avg_i_last_run, g_filt_avg_current);
+        write_be16(&state_buf.avg_p_last_run, g_filt_avg_power);
+        state_buf.avg_i_raw = g_gauge_rt.avg_i_accum;
+        write_be16(&state_buf.delta_v_init, (uint16_t)it_cfg_u16(0x02));
+        write_be16(&state_buf.t_ambient, (uint16_t)it_cfg_u16(0x46));
+        write_be16(&state_buf.state_extra, (uint16_t)g_gauge_rt.last_temp_dk);
+
+        (void)df_write_bytes(DF_ADDR_STATE, &state_buf, sizeof(state_buf));
+
+        saved_cycles = read_be16(&state_buf.cycle_count);
+        (void)df_write_bytes(DF_ADDR_CYCLE_MIRROR, &saved_cycles, sizeof(saved_cycles));
+
+        if (prev_gg_flag <= 0xfeU) {
+            uint8_t next_flag = (uint8_t)(prev_gg_flag + 1U);
+            (void)df_write_bytes(DF_ADDR_IF_CTRL, &next_flag, 1U);
+        }
+    }
+#else
     prev_gg_flag = DF_SAFETY->extra_flag;
     rom_memcpy((uint16_t)(uintptr_t)&state_buf, (uint16_t)(uintptr_t)DF_STATE, sizeof(state_buf));
 
@@ -364,19 +413,20 @@ void gauge_save_cycle_data(void)
     write_be16(&state_buf.t_ambient, (uint16_t)it_cfg_u16(0x50));
     write_be16(&state_buf.state_extra, (uint16_t)g_gauge_rt.last_temp_dk);
 
-    (void)df_write_bytes(0x408bU, &state_buf, sizeof(state_buf));
+    (void)df_write_bytes(DF_ADDR_STATE, &state_buf, sizeof(state_buf));
 
 #if ABBY_FW >= 0x0414
     saved_cycles = read_be16(&state_buf.cycle_count);
-    (void)df_write_bytes(0x4282U, &saved_cycles, sizeof(saved_cycles));
+    (void)df_write_bytes(DF_ADDR_CYCLE_MIRROR, &saved_cycles, sizeof(saved_cycles));
 #else
     (void)saved_cycles;
 #endif
 
     if (prev_gg_flag < 0xffU) {
         uint8_t next_flag = (uint8_t)(prev_gg_flag + 1U);
-        (void)df_write_bytes(0x4270U, &next_flag, 1U);
+        (void)df_write_bytes(DF_ADDR_IF_CTRL, &next_flag, 1U);
     }
+#endif
 
     (void)gauge_arrhenius_scale_s16((int16_t)g_gauge_rt.rem_cap_filt,
                                     (int16_t)atomic_read_u16(&g_std_cmd_regs.temperature));
@@ -396,7 +446,11 @@ void gauge_init_state(void)
     uint16_t op_cfg = read_be16(&DF_OP_CFG->op_cfg);
 
     if (qmax == 0U) {
+#if ABBY_HAS_DUAL_PROFILE
+        qmax = read_be16(&DF_PROFILE(g_batt_profile_idx)->ocv.qmax_init);
+#else
         qmax = read_be16(&DF_OCV_TABLE->qmax_init);
+#endif
     }
 
     mem_zero_u8(&g_gauge_rt, sizeof(g_gauge_rt));
@@ -504,6 +558,10 @@ void gauge_main_task(void)
     bool dsg_active;
 
     atomic_or_u8((volatile uint8_t *)&SFR_SYS_CTRL, SYS_CTRL_DF_PROG);
+#if ABBY_HAS_DUAL_PROFILE
+    /* v0416 (0x1589..0x158d): load active battery profile index from DF_STATE->profile_flags bit 0 */
+    g_batt_profile_idx = DF_STATE->profile_flags & 0x01U;
+#endif
     it_init_engine();
 
     if (g_gauge_init_done == 0U) {

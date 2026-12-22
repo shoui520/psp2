@@ -426,7 +426,7 @@ void cal_load_v_trim(void)
 void cal_irq_task_entry(void)
 {
     comm_irq_enable_mask(0x08U);
-    cal_run_stage(0x4043U);
+    cal_run_stage(DF_ADDR_BOARD_CAL_V);
 }
 
 void adc_start_conversion(uint8_t mux)

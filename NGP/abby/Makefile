@@ -8,7 +8,7 @@ LD816         := python3 $(TOOLS_DIR)/ld816.py
 BQFS          := python3 $(TOOLS_DIR)/bqfs.py
 HOST_CC       ?= cc
 
-FW_LIST       := 0413 0414
+FW_LIST       := 0413 0414 0416
 FW            ?= 0414
 
 CFLAGS        := -O2 -std=gnu99 -Wall -Wextra -msoftcall -mnolibsoftcall \
@@ -95,9 +95,14 @@ $(FW_DIR)/%.o816: $(FW_DIR)/%.s
 	@mkdir -p $(dir $@)
 	$(AS816) $(ASFLAGS) $< -o $@
 
+VEC_HAS_ROM0802 := $(if $(filter 0416,$(FW)),1,0)
+VEC_OP_CFG_LO   := $(if $(filter 0416,$(FW)),0x3c,0x14)
+
 $(VEC_OBJ): src/vectors.s
 	@mkdir -p $(dir $@)
-	$(AS816) $(ASFLAGS) -D ABBY_HDR_FW_WORD=0x3f$(FW) $< -o $@
+	$(AS816) $(ASFLAGS) -D ABBY_HDR_FW_WORD=0x3f$(FW) \
+		-D ABBY_HAS_ROM_V0802=$(VEC_HAS_ROM0802) \
+		-D ABBY_DF_OP_CFG_LO=$(VEC_OP_CFG_LO) $< -o $@
 
 $(IF_BIN): $(VEC_OBJ) $(C_OBJS) $(LIBGCC_OBJS) rom_bq27520.syms
 	@mkdir -p $(dir $@)

@@ -24,6 +24,9 @@ extern uint32_t rom_read_dev_id32(void);
 extern uint16_t rom_read_trim_word(uint8_t idx);
 extern void     rom_memcpy(uint16_t dst, uint16_t src, uint16_t len);
 extern void     rom_sha1_hmac(uint16_t key_ptr, uint16_t msg_ptr);
+extern uint16_t rom_get_rom_version(void);
+extern void     rom_mem_zero_u8(uint16_t dst, uint8_t len);
+extern uint16_t rom_read_if_word(uint8_t word_idx);
 
 /* Fixed-point & TI F4 math primitives */
 extern int16_t  rom_q16_mul_s16(int16_t q16_slope, int16_t x);

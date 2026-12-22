@@ -3,25 +3,40 @@
 
 /*
  * Abby (PS Vita BIC, TI bq27520) firmware configuration.
- * ABBY_FW is passed by the build system: 0x0413 (DF v004a) or 0x0414 (DF v004c).
+ * ABBY_FW is passed by the build system:
+ *   0x0413 (FAT, DF v004a),
+ *   0x0414 (late FAT, DF v004c), or
+ *   0x0416 (Slim standalone Abby, dual-profile bq27520-G4 / ROM v0802+).
  */
 #ifndef ABBY_FW
 #define ABBY_FW             0x0414
 #endif
 
 #define ABBY_DEVICE_TYPE    0x0520U
-#define ABBY_HW_VERSION     0x00a3U
 
 #if ABBY_FW == 0x0413
 #define ABBY_FW_VERSION     0x0413U
+#define ABBY_HW_VERSION     0x00a3U
 #define ABBY_DF_VERSION     0x004aU
 #define ABBY_HDR_FW_WORD    0x3f0413UL
+#define ABBY_HAS_DUAL_PROFILE 0
+#define ABBY_HAS_ROM_V0802    0
 #elif ABBY_FW == 0x0414
 #define ABBY_FW_VERSION     0x0414U
+#define ABBY_HW_VERSION     0x00a3U
 #define ABBY_DF_VERSION     0x004cU
 #define ABBY_HDR_FW_WORD    0x3f0414UL
+#define ABBY_HAS_DUAL_PROFILE 0
+#define ABBY_HAS_ROM_V0802    0
+#elif ABBY_FW == 0x0416
+#define ABBY_FW_VERSION     0x0416U
+#define ABBY_HW_VERSION     0x00a9U
+#define ABBY_DF_VERSION     0x004eU
+#define ABBY_HDR_FW_WORD    0x3f0416UL
+#define ABBY_HAS_DUAL_PROFILE 1
+#define ABBY_HAS_ROM_V0802    1
 #else
-#error "Unsupported ABBY_FW (expected 0x0413 or 0x0414)"
+#error "Unsupported ABBY_FW (expected 0x0413, 0x0414, or 0x0416)"
 #endif
 
 /* Instruction Flash & Data Flash geometry */

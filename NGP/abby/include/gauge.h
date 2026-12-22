@@ -35,6 +35,9 @@ extern volatile uint16_t g_it_sim_timer_var;
 extern volatile uint8_t  g_it_recalc_pend;
 extern volatile uint8_t  g_gauge_init_done;
 extern volatile uint8_t  g_it_busy_flag;
+#if ABBY_HAS_DUAL_PROFILE
+extern volatile uint8_t  g_batt_profile_idx;
+#endif
 
 /* Shared RAM gauge / IT / filter snapshot registers */
 extern volatile uint16_t g_ocv_dod_ram_words[22]; /* 0x0167..0x0192 mirrored words */

@@ -6,8 +6,8 @@
 
 /*
  * Host-side deterministic Data Flash (1024 B) builder for TI bq27520 / Abby.
- * Produces big-endian binary identical to Sony's extracted Data Flash image
- * for both ABBY_FW=0x0413 (DF v004a) and ABBY_FW=0x0414 (DF v004c).
+ * Produces big-endian Data Flash images for ABBY_FW=0x0413 (DF v004a),
+ * ABBY_FW=0x0414 (DF v004c), and ABBY_FW=0x0416 (Slim dual-profile bq27520-G4).
  */
 
 static uint16_t host_be16(uint16_t v)
@@ -39,6 +39,7 @@ static void put_u16_array(uint16_t *dst, const uint16_t *src, size_t count)
     }
 }
 
+#if !ABBY_HAS_DUAL_PROFILE
 static void put_s16_array(int16_t *dst, const int16_t *src, size_t count)
 {
     size_t i;
@@ -46,6 +47,92 @@ static void put_s16_array(int16_t *dst, const int16_t *src, size_t count)
         dst[i] = (int16_t)host_be16((uint16_t)src[i]);
     }
 }
+#endif
+
+#if ABBY_HAS_DUAL_PROFILE
+static void encode_ocv_comp(df_ocv_comp_t *dst, uint16_t chem_id, int16_t qmax_init,
+                            uint8_t init_flags, const uint16_t ocv[40])
+{
+    size_t i;
+
+    dst->chem_id = host_be16(chem_id);
+    dst->qmax_init = (int16_t)host_be16((uint16_t)qmax_init);
+    dst->init_flags = init_flags;
+    dst->base_ocv = host_be16(ocv[0]);
+    for (i = 0; i < 39; i++) {
+        int32_t d = (int32_t)ocv[i + 1] - (int32_t)ocv[i];
+        if (i > 35) {
+            d >>= 2;
+        }
+        if (d < -127) d = -127;
+        if (d > 127) d = 127;
+        dst->ocv_delta[i] = (int8_t)d;
+    }
+    dst->ocv_delta[39] = 0;
+}
+
+static void encode_docv_comp(df_docv_comp_t *dst, const int16_t docv[40])
+{
+    int16_t min_v = docv[0];
+    int16_t max_v = docv[0];
+    uint32_t span;
+    uint8_t shift = 0;
+    size_t i;
+
+    for (i = 1; i < 40; i++) {
+        if (docv[i] < min_v) min_v = docv[i];
+        if (docv[i] > max_v) max_v = docv[i];
+    }
+    span = (uint32_t)((int32_t)max_v - (int32_t)min_v);
+    if (span == 0U) span = 1U;
+
+    dst->offset = (int16_t)host_be16((uint16_t)min_v);
+    dst->scale = (int16_t)host_be16((uint16_t)((span + 4094U) / 4095U));
+    dst->shift = shift;
+    memset(dst->packed_12bit, 0, sizeof(dst->packed_12bit));
+
+    for (i = 0; i < 40; i++) {
+        uint16_t step = (uint16_t)((span + 4094U) / 4095U);
+        uint16_t q = (uint16_t)(((int32_t)docv[i] - (int32_t)min_v) / (int32_t)(step ? step : 1U));
+        size_t boff = (i * 3U) >> 1;
+        if (q > 0x0fffU) q = 0x0fffU;
+        if ((i & 1U) == 0U) {
+            dst->packed_12bit[boff]     = (uint8_t)(q >> 4);
+            dst->packed_12bit[boff + 1] = (uint8_t)((dst->packed_12bit[boff + 1] & 0x0fU) | ((q & 0x0fU) << 4));
+        } else {
+            dst->packed_12bit[boff]     = (uint8_t)((dst->packed_12bit[boff] & 0xf0U) | (q >> 8));
+            dst->packed_12bit[boff + 1] = (uint8_t)(q & 0xffU);
+        }
+    }
+}
+
+static void encode_ra_comp(df_ra_comp_t *dst, uint8_t flag_hi, uint8_t flag_lo, const int16_t ra[15])
+{
+    int32_t max_abs = 0;
+    uint8_t shift = 0;
+    size_t i;
+
+    for (i = 0; i < 14; i++) {
+        int32_t d = (int32_t)ra[i + 1] - (int32_t)ra[i];
+        if (d < 0) d = -d;
+        if (d > max_abs) max_abs = d;
+    }
+    while ((max_abs >> shift) > 126 && shift < 7) {
+        shift++;
+    }
+
+    dst->flag_hi = flag_hi;
+    dst->flag_lo = flag_lo;
+    dst->ra0 = (int16_t)host_be16((uint16_t)ra[0]);
+    dst->shift = shift;
+    for (i = 0; i < 14; i++) {
+        int32_t d = ((int32_t)ra[i + 1] - (int32_t)ra[i]) >> shift;
+        if (d < -127) d = -127;
+        if (d > 127) d = 127;
+        dst->delta[i] = (int8_t)d;
+    }
+}
+#endif
 
 static void build_df_image(df_image_t *df)
 {
@@ -118,10 +205,12 @@ static void build_df_image(df_image_t *df)
         0x00, 0x3c, 0x3c, 0x01, 0x01, 0x90
     };
 
+#if !ABBY_HAS_DUAL_PROFILE
     static const uint8_t k_auth_key[16] = {
         0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
         0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10
     };
+#endif
 
     static const uint8_t k_cfg_data[37] = {
         0x00, 0x64, 0x01, 0xb0, 0x00, 0x0a, 0x0e, 0x10, 0xf6, 0xf8,
@@ -136,12 +225,14 @@ static void build_df_image(df_image_t *df)
         0xd6, 0xf4, 0x48
     };
 
+#if !ABBY_HAS_DUAL_PROFILE
     static const uint16_t k_task_stacks[7] = {
         0x0400U, 0x0367U, 0x034fU, 0x0302U, 0x0400U, 0x0367U, 0x0325U
     };
     static const uint8_t k_task_flags[7] = {
         0xe0U, 0xa2U, 0xa1U, 0xa0U, 0xe0U, 0xa0U, 0xa0U
     };
+#endif
 
 #if ABBY_FW == 0x0413
     static const uint16_t k_task_entries[7] = {
@@ -155,7 +246,7 @@ static void build_df_image(df_image_t *df)
     const uint32_t if_crc32 = 0x92d5068dUL;
     const uint8_t if_ctrl = 0x00U;
     const uint32_t df_write_count = 0x00000027UL;
-#else
+#elif ABBY_FW == 0x0414
     static const uint16_t k_task_entries[7] = {
         0x3247U, 0x0781U, 0x286cU, 0x17a1U, 0x06ccU, 0x03cbU, 0x0427U
     };
@@ -167,18 +258,30 @@ static void build_df_image(df_image_t *df)
     const uint32_t if_crc32 = 0x90f93ff3UL;
     const uint8_t if_ctrl = 0x01U;
     const uint32_t df_write_count = 0x00000083UL;
+#else
+    const f4_t cc_gain = 0x806d2596UL;
+    const f4_t cc_delta = 0x9506e902UL;
+    const int16_t cc_offset = (int16_t)0xfa8eU;
+    const uint16_t cal_extra = 0x0701U;
+    const uint16_t if_hdr_flags = 0x2f00U;
+    const uint32_t if_crc32 = 0x00000000UL;
+    const uint8_t if_ctrl = 0x01U;
+    const uint32_t df_write_count = 0x00000001UL;
 #endif
-
-    size_t i;
 
     memset(df, 0xff, sizeof(*df));
 
-    /* Subclass Task Table (0x4000..0x4022) */
-    for (i = 0; i < 7; i++) {
-        df->task_table[i].entry = host_be16(k_task_entries[i]);
-        df->task_table[i].stack_top = host_be16(k_task_stacks[i]);
-        df->task_table[i].flags = k_task_flags[i];
+#if !ABBY_HAS_DUAL_PROFILE
+    {
+        size_t i;
+        /* Subclass Task Table (0x4000..0x4022) */
+        for (i = 0; i < 7; i++) {
+            df->task_table[i].entry = host_be16(k_task_entries[i]);
+            df->task_table[i].stack_top = host_be16(k_task_stacks[i]);
+            df->task_table[i].flags = k_task_flags[i];
+        }
     }
+#endif
 
     /* SC 0x68: Calibration Data (0x4023..0x4032) */
     df->sc68_cal.cc_gain = host_be32(cc_gain);
@@ -216,7 +319,10 @@ static void build_df_image(df_image_t *df)
     /* SC 0x6b: Current Calibration & Deadbands (0x4078..0x408a) */
     memcpy(df->sc6b_cal_curr.raw, k_cal_curr, sizeof(k_cal_curr));
 
-    /* SC 0x52: State (0x408b..0x409f) */
+    /* SC 0x52: State (0x408b..0x409f / 0x4068..0x407d) */
+#if ABBY_HAS_DUAL_PROFILE
+    df->sc52_state.profile_flags = 0x00U;
+#endif
     df->sc52_state.qmax_cell0 = (int16_t)host_be16(2394U);
     df->sc52_state.cycle_count = host_be16(0U);
     df->sc52_state.update_status = 0x06U;
@@ -228,9 +334,22 @@ static void build_df_image(df_image_t *df)
     df->sc52_state.t_ambient = (int16_t)host_be16(0x019cU);
     df->sc52_state.state_extra = host_be16(0x04eeU);
 
-    /* SC 0x50: Impedance Track Config (0x40a0..0x40f8) */
-    memcpy(df->sc50_it_cfg.raw, k_it_cfg, sizeof(k_it_cfg));
+    /* SC 0x50: Impedance Track Config */
+    memcpy(df->sc50_it_cfg.raw, k_it_cfg, sizeof(df->sc50_it_cfg.raw));
 
+#if ABBY_HAS_DUAL_PROFILE
+    /* Dual Battery Profiles (0x40cd..0x421e, 169 B x 2) */
+    {
+        size_t p;
+        for (p = 0; p < 2; p++) {
+            encode_ocv_comp(&df->profiles[p].ocv, 0x0162U, 0x095a, 0x06U, k_ocv_curve);
+            encode_docv_comp(&df->profiles[p].docv, k_docv_curve);
+            encode_ra_comp(&df->profiles[p].ra_def, 0x00U, 0x55U, k_ra1_def);
+            encode_ra_comp(&df->profiles[p].ra_warm, 0x00U, 0x55U, k_ra0_def);
+            encode_ra_comp(&df->profiles[p].ra_cold, 0x00U, 0x55U, k_ra_pack1);
+        }
+    }
+#else
     /* SC 0x53: ChemID & OCV Table (0x40f9..0x414c) */
     df->sc53_ra0.chem_id = host_be16(0x0162U);
     df->sc53_ra0.qmax_init = (int16_t)host_be16(0x095aU);
@@ -241,6 +360,7 @@ static void build_df_image(df_image_t *df)
     put_s16_array(df->sc55_ra0_def, k_ra0_def, 15);
     put_s16_array(df->sc6c_rapack1, k_ra_pack1, 15);
     put_s16_array(df->sc57_ra1_def, k_ra1_def, 15);
+#endif
 
     /* SC 0x20: Charging (0x41f7..0x41fc) */
     df->sc20_chg.inhibit_temp_lo = (int16_t)host_be16((uint16_t)(int16_t)-300);
@@ -272,26 +392,30 @@ static void build_df_image(df_image_t *df)
     df->sc51_curr.quit_current = (int16_t)host_be16(40U);
     memcpy(df->sc51_curr.raw, k_curr_raw, sizeof(k_curr_raw));
 
-    /* SC 0x70: Security (0x4239..0x4254) */
+    /* SC 0x70: Security */
     df->sc70_sec.unseal_key[0] = host_be16(0x3672U);
     df->sc70_sec.unseal_key[1] = host_be16(0x0414U);
     df->sc70_sec.full_access_key[0] = host_be16(0xffffU);
     df->sc70_sec.full_access_key[1] = host_be16(0xffffU);
+#if !ABBY_HAS_DUAL_PROFILE
     memcpy(df->sc70_sec.auth_key, k_auth_key, sizeof(k_auth_key));
+#endif
     df->sc70_sec.seal_csum[0] = host_be16(0x0defU);
     df->sc70_sec.seal_csum[1] = host_be16(0x0facU);
 
-    /* SC 0x02: Safety (0x4255..0x425f) */
+    /* SC 0x02: Safety */
     df->sc02_safety.ot_chg_temp = host_be16(600U);
     df->sc02_safety.ot_chg_time = 5U;
     df->sc02_safety.ot_chg_rec = host_be16(550U);
     df->sc02_safety.ot_dsg_temp = host_be16(600U);
     df->sc02_safety.ot_dsg_time = 5U;
     df->sc02_safety.ot_dsg_rec = host_be16(550U);
+#if !ABBY_HAS_DUAL_PROFILE
     df->sc02_safety.extra_flag = 0x0cU;
 
     /* SC 0x33: GG Extra (0x4260..0x4269) */
     memset(df->sc33_gg, 0x00, sizeof(df->sc33_gg));
+#endif
 
     /* SC 0x38: IF CRC32 & Control (0x426a..0x4270) */
     df->sc38_fw_csum.hdr_flags = host_be16(if_hdr_flags);
@@ -310,6 +434,17 @@ static void build_df_image(df_image_t *df)
     df->sc39_mfr_info[9] = 0x09U;
     df->page0_init = 0x01U;
 
+#if ABBY_HAS_DUAL_PROFILE
+    /* SC 0x5b..0x5e: Active dual-profile Ra0/Ra1/Ra0x/Ra1x slots (0x4300..0x437f) */
+    memset(&df->sc5b_ra0, 0x00, sizeof(df->sc5b_ra0));
+    memset(&df->sc5c_ra1, 0x00, sizeof(df->sc5c_ra1));
+    memset(&df->sc5d_ra0x, 0x00, sizeof(df->sc5d_ra0x));
+    memset(&df->sc5e_ra1x, 0x00, sizeof(df->sc5e_ra1x));
+    encode_ra_comp(&df->sc5b_ra0.tbl, 0x00U, 0x55U, k_ra1_def);
+    encode_ra_comp(&df->sc5c_ra1.tbl, 0x00U, 0x55U, k_ra1_def);
+    encode_ra_comp(&df->sc5d_ra0x.tbl, 0xffU, 0xffU, k_ra1_def);
+    encode_ra_comp(&df->sc5e_ra1x.tbl, 0xffU, 0xffU, k_ra1_def);
+#else
     /* SC 0x5b / 0x5d: Active Ra0 / Ra1 rows (0x4300..0x437f) */
     df->sc5b_ra0_row.flag = (int16_t)host_be16(0x0055U);
     put_s16_array(df->sc5b_ra0_row.ra, k_ra1_def, 15);
@@ -318,6 +453,7 @@ static void build_df_image(df_image_t *df)
     df->sc5d_ra1_row.flag = (int16_t)host_be16(0xffffU);
     put_s16_array(df->sc5d_ra1_row.ra, k_ra1_def, 15);
     memset(df->sc5d_ra1_row.pad, 0x00, sizeof(df->sc5d_ra1_row.pad));
+#endif
 
     /* Row 29 (0x4380..0x43bf): Flash backup mirror of Row 9 (0x4240..0x427f) */
     memcpy(df->df_backup_row, ((const uint8_t *)df) + 0x0240U, ABBY_DF_ROW_SIZE);

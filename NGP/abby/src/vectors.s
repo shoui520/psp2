@@ -10,6 +10,8 @@
 	.import boot_wake_handler
 	.import _c816_init_data
 	.import g_std_cmd_regs
+	.import rom_enter_rom_mode
+	.import rom_get_rom_version
 
 ; =============================================================================
 ; Interrupt & Boot Header Vector Table (0x0000..0x0014, 21 words)
@@ -103,6 +105,18 @@ _start:
 	MOVE    %i3h, #0x04
 	MOVE    %i3l, #0x00
 
+	; v0416 (ROM v0802+): verify Mask ROM version >= 0x0802 before booting
+	.if ABBY_HAS_ROM_V0802
+	CALLS   rom_get_rom_version
+	CMP     %r3, #0x08
+	JNE     _rom_ver_fail
+	CMP     %r2, #0x01
+	JGT     _rom_ver_ok
+_rom_ver_fail:
+	CALLS   rom_enter_rom_mode
+_rom_ver_ok:
+	.endif
+
 	; Zero page-0 and main BSS/RAM (0x0000..0x008f and 0x0098..0x029f)
 	MOVE    %i0h, #0x00
 	MOVE    %i0l, #0x00
@@ -159,7 +173,7 @@ hw_enter_sleep_prep:
 	MOVE    %a, g_cc_hw_cfg
 	MOVE    (%i0, 0x30), %a
 	MOVE    %i1h, #0x42
-	MOVE    %i1l, #0x14
+	MOVE    %i1l, #ABBY_DF_OP_CFG_LO
 	MOVE    %r3, (%i1)
 	AND     %r3, #0x08
 	CMP     %r3, #0x00

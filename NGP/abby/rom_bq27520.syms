@@ -17,6 +17,7 @@ rom_read_dev_id32   0x8016  code
 rom_read_trim_word  0x801d  code
 rom_memcpy          0x801f  code
 rom_sha1_hmac       0x8020  code
+rom_get_rom_version 0x8021  code
 
 # GCC C816 compiler runtime helpers in mask ROM (CALL)
 mulhi3              0x8022  code
@@ -48,3 +49,7 @@ rom_poly_eval_s16   0x8043  code
 rom_interp32_s16    0x8044  code
 rom_soc_pct_u16     0x8045  code
 rom_pct_of_u16      0x8046  code
+
+# Mask ROM v0802+ extended helpers used by v0416 (bq27520-G4 / PS Vita Slim)
+rom_mem_zero_u8     0x804d  code
+rom_read_if_word    0x8060  code

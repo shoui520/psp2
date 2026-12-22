@@ -34,6 +34,9 @@ extern volatile uint8_t      g_cc_isr_sample_buf[4];
 extern volatile uint8_t      g_adc_sample_rdy;
 extern volatile uint8_t      g_adc_isr_accum[4];
 extern volatile uint16_t     g_rom_hw_rev;
+#if ABBY_HAS_ROM_V0802
+extern volatile uint16_t     g_rom_ver;
+#endif
 extern volatile uint16_t     g_adc_vcell_trim[3];
 extern volatile uint8_t      g_cal_mode_state;
 extern volatile uint8_t      g_batt_removed_flag;

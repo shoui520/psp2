@@ -1,15 +1,16 @@
 # NGP/abby — PS Vita Battery IC (TI bq27520 / CoolRISC-816) Firmware
 
-Clean C + assembly reimplementation of **Abby** (PS Vita Battery Management IC, codename `BIC`, Texas Instruments **bq27520**, Device Type `0x0520`, Hardware Revision `0x00A3`) built from first-principles reverse engineering of both shipped firmware revisions.
+Clean C + assembly reimplementation of **Abby** (PS Vita Battery Management IC, codename `BIC`, Texas Instruments **bq27520**, Device Type `0x0520`, Hardware Revisions `0x00A3` / `0x00A9`) built from first-principles reverse engineering of all three shipped firmware revisions.
 
 ## Firmware Variants (`ABBY_FW`)
 
-One unified source tree builds both firmware versions used in PS Vita (`peri1`) FlashStream updates:
+One unified source tree builds all three firmware versions used across PS Vita FAT, late-FAT, and Slim standalone Abby hardware:
 
-| Macro (`ABBY_FW`) | FW Version | Header Word (`0x0010`) | Data Flash Version | Shipped Delta vs Previous |
-|---|---:|---|---:|---|
-| `0x0413` | `v0413` | `0x3F0413` | `0x004A` | Baseline bq27520 Impedance Track II firmware |
-| `0x0414` | `v0414` | `0x3F0414` | `0x004C` | `gauge_save_cycle_data()` (`0x0C02`) mirrors 2-byte `CycleCount` to Data Flash `0x4282` (shifting subsequent flash addresses by `+0x0A` words) |
+| Macro (`ABBY_FW`) | FW Version | Header Word (`0x0010`) | HW Rev | Data Flash | Shipped Delta vs Previous |
+|---|---:|---|---:|---:|---|
+| `0x0413` | `v0413` | `0x3F0413` | `0x00A3` | `0x004A` | Baseline FAT bq27520 Impedance Track II firmware |
+| `0x0414` | `v0414` | `0x3F0414` | `0x00A3` | `0x004C` | `gauge_save_cycle_data()` (`0x0C02`) mirrors 2-byte `CycleCount` to Data Flash `0x4282` |
+| `0x0416` | `v0416` | `0x3F0416` | `0x00A9` | `0x004E` | PS Vita Slim standalone Abby (`bq27520-G4`, Mask ROM `>= 0x0802`): boot ROM version gate (`0x8021`), extended ROM helpers (`0x8048..0x8068`), hardcoded task descriptors, **dual battery profile** Data Flash (`profiles[2]` at `0x40CD`/`0x4176` with delta-encoded OCV, 12-bit packed dOCV, and 19-byte delta-compressed Ra tables + 4 active Ra slots `0x4300..0x437F`), `Control()` `0x0006` (`ROM_VERSION`) / `0x000E` (`CHEM_A`) / `0x000F` (`CHEM_B`) / `0x0022` (`WRITE_IF_CRC`), `0xA8 -> 0xA9` HW rev remap, 32-byte `ManufacturerInfo`, SHA-1 HMAC key removed |
 
 ## Hardware & Memory Map
 
@@ -60,8 +61,8 @@ Requires the CoolRISC-816 GCC 4.4.7 compiler (`toolchains/build-c816-gcc.sh`, wr
 make -C NGP/abby clean all verify
 ```
 
-Per-version outputs are generated under `NGP/abby/build/v0413/` and `NGP/abby/build/v0414/`:
+Per-version outputs are generated under `NGP/abby/build/v0413/`, `NGP/abby/build/v0414/`, and `NGP/abby/build/v0416/`:
 - `if.bin` (49,152 B Instruction Flash image)
 - `df.bin` (1,024 B Data Flash image)
-- `abby_v0413.bqfs` / `abby_v0414.bqfs` (full IF + DF TI FlashStream)
-- `abby_v0413.dffs` / `abby_v0414.dffs` (DF + boot rows FlashStream)
+- `abby_v0413.bqfs` / `abby_v0414.bqfs` / `abby_v0416.bqfs` (full IF + DF TI FlashStream)
+- `abby_v0413.dffs` / `abby_v0414.dffs` / `abby_v0416.dffs` (DF + boot rows FlashStream)
