@@ -462,8 +462,8 @@ private:
 		STATE_BODY		= 3
 	};
 
-	int ReceiveText(IntrusivePtr<Stream> &stream);
-	int ReceiveFile(IntrusivePtr<Stream> &stream);
+	int ReceiveText(IntrusivePtr<FileStream> &stream);
+	int ReceiveFile(IntrusivePtr<FileStream> &stream);
 
 	SceUInt64 m_groupId;			/* +0xB0 */
 	SceUInt64 m_uid;			/* +0xB8 */

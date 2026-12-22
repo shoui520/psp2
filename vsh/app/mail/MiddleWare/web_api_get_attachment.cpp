@@ -50,7 +50,7 @@ GetAttachmentRequest::~GetAttachmentRequest()
 {
 }
 
-inline int GetAttachmentRequest::ReceiveText(IntrusivePtr<Stream> &stream)
+inline int GetAttachmentRequest::ReceiveText(IntrusivePtr<FileStream> &stream)
 {
 	Buffer buffer(0x8000);
 	char *data = (char *)buffer.m_data;
@@ -69,7 +69,7 @@ inline int GetAttachmentRequest::ReceiveText(IntrusivePtr<Stream> &stream)
 	return 0;
 }
 
-inline int GetAttachmentRequest::ReceiveFile(IntrusivePtr<Stream> &stream)
+inline int GetAttachmentRequest::ReceiveFile(IntrusivePtr<FileStream> &stream)
 {
 	Buffer buffer(0x8000);
 	void *data = buffer.m_data;
@@ -112,7 +112,7 @@ int GetAttachmentRequest::Receive()
 	if (GetResponseLength(&size) < 0)
 		size = 0x100000;
 	{
-		IntrusivePtr<Stream> stream;
+		IntrusivePtr<FileStream> stream;
 		int err = db->CreateAttachment(m_groupId, m_uid, m_name.c_str(), type.c_str(), size,
 					       &stream);
 

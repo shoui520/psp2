@@ -16,6 +16,7 @@ class UserSession;
 class Event : public RefObj, public HeapObj {
 public:
 	enum Type {
+		TYPE_UNREAD_COUNT	= 3,	/* id: the number */
 		TYPE_SESSION_CLOSED	= 5	/* id: the client's session */
 	};
 

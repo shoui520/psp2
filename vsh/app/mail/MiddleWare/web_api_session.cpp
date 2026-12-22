@@ -27,15 +27,6 @@ inline T *JsonCast(const IntrusivePtr<JsonValue> &value, int type)
 	return NULL;
 }
 
-/* whether the server has other messages in the group, or other flags of them */
-inline bool HasOtherMessages(const MessageGroup &group, const MessageGroup &other)
-{
-	return group.m_latestUid != other.m_latestUid ||
-		group.m_messageCount != other.m_messageCount ||
-		group.m_unseenCount != other.m_unseenCount ||
-		group.m_usedCount != other.m_usedCount;
-}
-
 WebApiSession::WebApiSession() :
 	m_initialized(false), m_context(-1), m_request(NULL), m_requestIndex(0), m_requestCount(1)
 {
@@ -428,7 +419,7 @@ int WebApiSession::ListInvitations(InvitationMap *invitations, SceUInt64 flags,
 	return Execute(request.Get());
 }
 
-int WebApiSession::GetInvitations(const InvitationMap *oldInvitations, InvitationMap *newInvitations,
+int WebApiSession::GetInvitations(InvitationMap *oldInvitations, InvitationMap *newInvitations,
 				  SyncStatus *status, const paf::string &onlineId)
 {
 	paf::vector<paf::string> ids;

@@ -187,9 +187,10 @@ void GetInvitationsRequest::OnEvent(const Event &event)
 				break;
 			m_invitation.m_platforms.append(",");
 			if ((m_invitation.m_flags & MESSAGE_FLAG_EXPIRED) == 0) {
-				InvitationMap::iterator it = m_invitations->find(m_invitationId);
+				const InvitationMap &invitations = *m_invitations;
+				InvitationMap::iterator it = invitations.find(m_invitationId);
 
-				if (it != m_invitations->end())
+				if (it != invitations.end())
 					m_invitation.m_sessionId = it->second.m_sessionId;
 			}
 			if ((m_invitation.m_flags & MESSAGE_FLAG_SEEN) == 0) {

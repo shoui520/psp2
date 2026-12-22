@@ -58,7 +58,7 @@ public:
 	int GetLastInvitation(paf::string *invitationId, const paf::string &onlineId);
 	int ListInvitations(InvitationMap *invitations, SceUInt64 flags, const paf::string &onlineId);
 	/* the Get functions get those that the old map does not have */
-	int GetInvitations(const InvitationMap *oldInvitations, InvitationMap *newInvitations,
+	int GetInvitations(InvitationMap *oldInvitations, InvitationMap *newInvitations,
 			   SyncStatus *status, const paf::string &onlineId);
 	int SetInvitationFlags(const paf::string &invitationId, SceUInt32 flags,
 			       const paf::string &onlineId);

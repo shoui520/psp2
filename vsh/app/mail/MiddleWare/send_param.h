@@ -54,6 +54,23 @@ struct SendResult {
 	char sentMessageId[100];	/* +0x10 */
 };
 
+/* the flags to set of one message */
+struct MessageFlagsParam {
+	int id;				/* +0x00 */
+	SceUInt64 groupId;		/* +0x08 */
+	SceUInt64 uid;			/* +0x10 */
+	SceUInt32 flags;		/* +0x18 */
+};
+
+/* messages of one group, and the flags to set of them */
+struct MessageListParam {
+	int id;				/* +0x000 */
+	SceUInt64 groupId;		/* +0x008 */
+	SceUInt64 uids[200];		/* +0x010 */
+	SceUInt8 count;			/* +0x650 */
+	SceUInt32 flags;		/* +0x654 */
+};
+
 /* the name to give to a group */
 struct GroupNameParam {
 	int id;				/* +0x00 */

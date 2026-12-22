@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <sqlite3.h>
+#include <std/string>
 #include "mw_types.h"
 
 namespace msgmw {
@@ -22,6 +23,8 @@ public:
 	int Reset();
 	int BindInt64(int index, SceInt64 value);
 	int BindText(int index, const char *text, bool copy);
+	/* the statement gets a copy */
+	int BindString(int index, paf::string text) { return BindText(index, text.c_str(), true); }
 	int BindBlob(int index, const void *data, int size, bool copy);
 	int BindNull(int index);
 
@@ -73,7 +76,7 @@ public:
 		JOURNAL_OFF	= 2
 	};
 
-	SqliteTransaction(const IntrusivePtr<SqliteDb> &db, int flags);
+	SqliteTransaction(IntrusivePtr<SqliteDb> db, int flags);
 	~SqliteTransaction();
 
 	void SetRollback();

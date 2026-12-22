@@ -28,8 +28,8 @@ void ReceivedAttachment::Next()
 	m_panelSize = 0;
 	m_attachmentSize = 0;
 	m_panelColor = 0x8000000000000000ULL;
-	sce_paf_memset(m_from, 0, sizeof(m_from));
-	sce_paf_memset(m_to, 0, sizeof(m_to));
+	sce_paf_memset(m_displayName, 0, sizeof(m_displayName));
+	sce_paf_memset(m_subject, 0, sizeof(m_subject));
 	sce_paf_memset(m_text, 0, sizeof(m_text));
 	sce_paf_memset(m_titleId, 0, sizeof(m_titleId));
 
@@ -49,12 +49,12 @@ void ReceivedAttachment::Next()
 				reader.ReadHeader(&header);
 				switch (header.tag) {
 				case ATTACHMENT_TAG_FROM:
-					if (header.size < sizeof(m_from))
-						reader.ReadValue(m_from, header.size);
+					if (header.size < sizeof(m_displayName))
+						reader.ReadValue(m_displayName, header.size);
 					break;
 				case ATTACHMENT_TAG_TO:
-					if (header.size < sizeof(m_to))
-						reader.ReadValue(m_to, header.size);
+					if (header.size < sizeof(m_subject))
+						reader.ReadValue(m_subject, header.size);
 					break;
 				case ATTACHMENT_TAG_DATE:
 					reader.ReadValue(&m_date, sizeof(m_date));
@@ -127,14 +127,14 @@ bool ReceivedAttachment::IsEnd() const
 	return !m_valid;
 }
 
-const char *ReceivedAttachment::GetFrom() const
+const char *ReceivedAttachment::GetDisplayName() const
 {
-	return m_from;
+	return m_displayName;
 }
 
-const char *ReceivedAttachment::GetTo() const
+const char *ReceivedAttachment::GetSubject() const
 {
-	return m_to;
+	return m_subject;
 }
 
 SceUInt64 ReceivedAttachment::GetDate() const
@@ -147,7 +147,7 @@ const char *ReceivedAttachment::GetText() const
 	return m_text;
 }
 
-int ReceivedAttachment::GetKind() const
+SceUInt32 ReceivedAttachment::GetKind() const
 {
 	if (m_kind != 0)
 		return m_kind;

@@ -6,7 +6,7 @@
 
 namespace msgmw {
 
-SqliteTransaction::SqliteTransaction(const IntrusivePtr<SqliteDb> &db, int flags)
+SqliteTransaction::SqliteTransaction(IntrusivePtr<SqliteDb> db, int flags)
 	: m_db(db), m_rollback(false)
 {
 	if (m_db.Get() != NULL) {

@@ -16,19 +16,24 @@ enum {
 	MESSAGE_FLAG_USED		= 0x00000004,
 	MESSAGE_FLAG_EXPIRED		= 0x00000008,
 	MESSAGE_FLAG_OPENED		= 0x00000010,
-	MESSAGE_FLAG_SEEN_PENDING	= 0x00010000
+	MESSAGE_FLAG_SEEN_PENDING	= 0x00010000,
+	MESSAGE_FLAG_USED_PENDING	= 0x00040000,
+	MESSAGE_FLAG_OPENED_PENDING	= 0x00100000
 };
 
 /* m_states */
 enum {
 	MESSAGE_STATE_INDEX_ICON	= 0x0002,	/* has an image */
 	MESSAGE_STATE_SENT		= 0x0004,	/* is the user's own */
+	MESSAGE_STATE_STORED		= 0x0008,	/* was put in when it was sent */
+	MESSAGE_STATE_SENDING		= 0x0010,	/* is not sent yet */
 	MESSAGE_STATE_FROM_PS3		= 0x0020,
 	MESSAGE_STATE_NO_LAUNCH		= 0x0080,	/* the application is not told */
 	MESSAGE_STATE_URL		= 0x0100	/* the attachment is a URL */
 };
 
 /* the IDs from which the database's own groups start, one after another */
+static const SceUInt64 LOCAL_GROUP_NEW		= 0xFFFFFFFFFFFF0000ULL;	/* no ID yet */
 static const SceUInt64 LOCAL_GROUP_GAME_DATA	= 0xFFFFFFFFFFFE0000ULL;
 static const SceUInt64 LOCAL_GROUP_INVITATIONS	= 0xFFFFFFFFFFFD0000ULL;
 static const SceUInt64 LOCAL_GROUP_LOCAL	= 0xFFFFFFFFFFFC0000ULL;
@@ -61,8 +66,8 @@ public:
 	paf::string m_onlineId;			/* +0x38: the sender's */
 	paf::wstring m_subject;			/* +0x44 */
 	paf::wstring m_body;			/* +0x50 */
-	int m_kind;				/* +0x5C */
-	int m_voiceSeconds;			/* +0x60 */
+	SceUInt32 m_kind;			/* +0x5C */
+	SceUInt32 m_voiceSeconds;			/* +0x60 */
 	paf::string m_sentMessageId;		/* +0x64 */
 	paf::vector<paf::string> m_contentKeys;	/* +0x70 */
 	paf::string m_npTitleId;		/* +0x80 */
@@ -124,7 +129,7 @@ public:
 	SceUInt32 m_states;			/* +0x04 */
 	SceUInt64 m_rowId;			/* +0x08 */
 	SceUInt32 m_flags;			/* +0x10 */
-	int m_kind;				/* +0x14 */
+	SceUInt32 m_kind;			/* +0x14 */
 	SceUInt64 m_date;			/* +0x18 */
 	SceUInt64 m_expiredDate;		/* +0x20 */
 	paf::string m_subject;			/* +0x28 */
@@ -159,13 +164,22 @@ public:
 	paf::string m_groupId;			/* +0x18 */
 	paf::string m_name;			/* +0x24 */
 	paf::string m_members;			/* +0x30: with a comma between two */
-	int m_type;				/* +0x3C */
+	SceUInt32 m_type;			/* +0x3C */
 	SceUInt64 m_latestUid;			/* +0x40 */
 	int m_messageCount;			/* +0x48 */
 	int m_unseenCount;			/* +0x4C */
 	int m_usedCount;			/* +0x50 */
 	MessageMap m_messages;			/* +0x54 */
 };
+
+/* whether one has messages, or flags of them, that the other does not have */
+inline bool HasOtherMessages(const MessageGroup &group, const MessageGroup &other)
+{
+	return group.m_latestUid != other.m_latestUid ||
+		group.m_messageCount != other.m_messageCount ||
+		group.m_unseenCount != other.m_unseenCount ||
+		group.m_usedCount != other.m_usedCount;
+}
 
 typedef paf::map<SceUInt64, MessageGroup> MessageGroupMap;
 /* the database's IDs of the server's groups */

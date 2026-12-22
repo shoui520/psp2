@@ -20,11 +20,11 @@ public:
 	void Next();
 	bool IsEnd() const;
 
-	const char *GetFrom() const;
-	const char *GetTo() const;
+	const char *GetDisplayName() const;
+	const char *GetSubject() const;
 	SceUInt64 GetDate() const;
 	const char *GetText() const;
-	int GetKind() const;
+	SceUInt32 GetKind() const;
 	SceUInt64 GetPanelColor() const;
 	const char *GetTitleId() const;
 	const void *GetAvatar(SceSize *size) const;
@@ -33,13 +33,13 @@ public:
 
 private:
 	bool m_valid;				/* +0x000 */
-	char m_from[0x181];			/* +0x001 */
-	char m_to[0x181];			/* +0x182 */
+	char m_displayName[0x181];			/* +0x001 */
+	char m_subject[0x181];			/* +0x182 */
 	char m_text[0x601];			/* +0x303 */
 	char m_titleId[0xA];			/* +0x904 */
 	SceUInt64 m_date;			/* +0x910 */
 	SceUInt64 m_panelColor;			/* +0x918 */
-	int m_kind;				/* +0x920 */
+	SceUInt32 m_kind;			/* +0x920 */
 	SceSize m_avatarSize;			/* +0x924 */
 	Buffer m_avatar;			/* +0x928 */
 	SceSize m_panelSize;			/* +0x948 */
