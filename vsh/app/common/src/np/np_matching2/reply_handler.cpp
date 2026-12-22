@@ -36,7 +36,7 @@ int GetLobbyInfoListHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetLobbyInfoListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetLobbyInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, &m_range,
 		NULL, 0);
 }
@@ -55,7 +55,7 @@ int GetLobbyInfoListHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeGetLobbyInfoListReply(data, size, &response.range.startIndex,
+	ret = _sceNpMatching2ParseGetLobbyInfoList(data, size, &response.range.startIndex,
 		&response.range.total, &response.range.resultCount, &info, &entitlementId,
 		&withEntitlementId, m_serverId, NULL);
 	if (ret < 0)
@@ -154,7 +154,7 @@ int GetRoomDataExternalListHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetRoomDataExternalListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetRoomInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber,
 		m_roomNumber.m_data, m_roomNumber.m_num, m_attrId.m_attrId, m_attrId.m_num);
 }
@@ -167,10 +167,10 @@ int GetRoomDataExternalListHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeGetRoomDataExternalListReply(data, size, &roomNum, &room);
+	ret = _sceNpMatching2ParseGetRoomInfoList(data, size, &roomNum, &room);
 	if (ret < 0)
 		return ret;
-	ret = npMatching2MakeRoomDataExternalList(room, roomNum, m_attrId.m_attrId, m_attrId.m_num,
+	ret = _sce_np_matching2_alloc_room_data_external(room, roomNum, m_attrId.m_attrId, m_attrId.m_num,
 		&response.roomDataExternal, m_context->getServerId());
 	if (ret >= 0) {
 		response.roomDataExternalNum = roomNum;
@@ -248,7 +248,7 @@ int GetRoomMemberDataExternalListHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetRoomMemberDataExternalListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetRoomMemberInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, m_roomNumber,
 		NULL, 0);
 }
@@ -263,10 +263,10 @@ int GetRoomMemberDataExternalListHandler::decode(const void *data, SceSize size)
 	member = NULL;
 	memberNum = 0;
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeGetRoomMemberDataExternalListReply(data, size, &memberNum, &member);
+	ret = _sceNpMatching2ParseGetRoomMemberInfoList(data, size, &memberNum, &member);
 	if (ret < 0)
 		return ret;
-	ret = npMatching2MakeRoomMemberDataExternalList(member, memberNum,
+	ret = _sce_np_matching2_alloc_room_member_data_external(member, memberNum,
 		&response.roomMemberDataExternal);
 	if (ret >= 0) {
 		response.roomMemberDataExternalNum = memberNum;
@@ -301,7 +301,7 @@ int GetRoomPeerAddrHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetRoomDataExternalListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetRoomInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, &m_roomNumber, 1,
 		&m_attrId, 1);
 }
@@ -312,7 +312,7 @@ int GetRoomPeerAddrHandler::decode(const void *data, SceSize size)
 	SceUShort16 roomNum = 0;
 	int ret;
 
-	ret = npMatching2DecodeGetRoomDataExternalListReply(data, size, &roomNum, &room);
+	ret = _sceNpMatching2ParseGetRoomInfoList(data, size, &roomNum, &room);
 	if (ret >= 0) {
 		if (roomNum != 0)
 			complete(&room->optData);
@@ -346,7 +346,7 @@ int GetUserInfoListHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetUserInfoListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetUserInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getPassphrase(), m_context->getCommunicationId(),
 		m_context->getServerId(), m_onlineId.m_onlineId, m_onlineId.m_num, m_attrId.m_attrId,
 		m_attrId.m_num);
@@ -360,7 +360,7 @@ int GetUserInfoListHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeGetUserInfoListReply(data, size, &userNum, &user);
+	ret = _sceNpMatching2ParseGetUserInfoList(data, size, &userNum, &user);
 	if (ret >= 0) {
 		response.userInfoNum = userNum;
 		if (userNum > 0) {
@@ -449,7 +449,7 @@ int GetWorldInfoListHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetWorldInfoListRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetWorldInfoList(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey());
 }
 
@@ -461,7 +461,7 @@ int GetWorldInfoListHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeGetWorldInfoListReply(data, size, &response.worldNum, &info,
+	ret = _sceNpMatching2ParseGetWorldInfoList(data, size, &response.worldNum, &info,
 		m_serverId);
 	if (ret < 0)
 		return ret;
@@ -762,7 +762,7 @@ int CreateJoinRoomHandler::encode(void *buf, SceSize size)
 		sceClibMemcpy_safe(m_mappedAddr.data, m_context->getMappedAddr(), sizeof(SceNetInAddr));
 		m_mappedAddr.size = sizeof(SceNetInAddr);
 	}
-	return npMatching2EncodeCreateJoinRoomRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateCreateAndJoinRoom(buf, size, getRequestId(),
 		m_message->getUserId(), m_message->getServerSessionKey(), m_message->getSessionData(),
 		m_message->getKeepAliveData(), &m_message->m_sessionKey, m_flagAttr, 1, m_maxSlot,
 		m_hasGroup ? m_groupSlot : NULL, m_binAttr.m_data, m_binAttr.m_num,
@@ -886,7 +886,7 @@ int SearchRoomHandler::encode(void *buf, SceSize size)
 	command = NP_MATCHING2_COMMAND_SEARCH_ROOM;
 	if ((m_option & SCE_NP_MATCHING2_SEARCH_ROOM_OPTION_RANDOM) != 0)
 		command = NP_MATCHING2_COMMAND_SEARCH_ROOM_RANDOM;
-	return npMatching2EncodeSearchRoomRequest(buf, size, getRequestId(), m_context->getUserId(),
+	return _sceNpMatching2CreateSearchRoomInfoList(buf, size, getRequestId(), m_context->getUserId(),
 		m_context->getServerSessionKey(), command, m_worldNumber, m_lobbyNumber, &m_range,
 		m_flagFilter, m_flagAttr, m_intFilter.m_data, m_intFilter.m_num, m_binFilter.m_data,
 		m_binFilter.m_num, m_attrId.m_attrId, m_attrId.m_num);
@@ -899,11 +899,11 @@ int SearchRoomHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeSearchRoomReply(data, size, &response.range.startIndex,
+	ret = _sceNpMatching2ParseSearchRoomInfoList(data, size, &response.range.startIndex,
 		&response.range.total, &response.range.resultCount, &room);
 	if (ret < 0)
 		return ret;
-	ret = npMatching2MakeRoomDataExternalList(room, (SceUShort16)response.range.resultCount,
+	ret = _sce_np_matching2_alloc_room_data_external(room, (SceUShort16)response.range.resultCount,
 		m_attrId.m_attrId, m_attrId.m_num, &response.roomDataExternal, m_context->getServerId());
 	if (ret >= 0)
 		complete(&response);
@@ -972,7 +972,7 @@ int SetRoomDataExternalHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSetRoomDataExternalRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateSetRoomInfo(buf, size, getRequestId(),
 		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, m_roomNumber,
 		m_intAttr.m_data, m_intAttr.m_num, m_binAttr.m_data, m_binAttr.m_num,
 		m_optData.size != 0 ? &m_optData : NULL);
@@ -980,7 +980,7 @@ int SetRoomDataExternalHandler::encode(void *buf, SceSize size)
 
 int SetRoomDataExternalHandler::decode(const void *data, SceSize size)
 {
-	int ret = npMatching2DecodeSetRoomDataExternalReply();
+	int ret = _sceNpMatching2ParseSetRoomInfo();
 
 	if (ret >= 0)
 		complete(NULL);
@@ -1005,13 +1005,13 @@ int SetUserInfoHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSetUserInfoRequest(buf, size, getRequestId(), m_context->getUserId(),
+	return _sceNpMatching2CreateSetUserInfo(buf, size, getRequestId(), m_context->getUserId(),
 		m_context->getServerSessionKey(), m_userBinAttr.m_data);
 }
 
 int SetUserInfoHandler::decode(const void *data, SceSize size)
 {
-	int ret = npMatching2DecodeSetUserInfoReply();
+	int ret = _sceNpMatching2ParseSetUserInfo();
 
 	if (ret >= 0)
 		complete(NULL);
@@ -1044,7 +1044,7 @@ int GetRoomDataInternalHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetRoomDataInternalRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetRoomData(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_attrId.m_attrId, m_attrId.m_num);
 }
@@ -1057,7 +1057,7 @@ int GetRoomDataInternalHandler::decode(const void *data, SceSize size)
 
 	sceClibMemset(&response, 0, sizeof(response));
 	sceClibMemset(&room, 0, sizeof(room));
-	ret = npMatching2DecodeGetRoomDataInternalReply(data, size, &room);
+	ret = _sceNpMatching2ParseGetRoomData(data, size, &room);
 	if (ret < 0)
 		return ret;
 	ret = npMatching2CreateRoomDataInternal(m_roomId, &room, &response.roomDataInternal);
@@ -1116,7 +1116,7 @@ int GetRoomMemberDataInternalHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGetRoomMemberDataInternalRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGetRoomMemberData(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_memberId, m_attrId.m_attrId, m_attrId.m_num);
 }
@@ -1129,23 +1129,23 @@ int GetRoomMemberDataInternalHandler::decode(const void *data, SceSize size)
 
 	sceClibMemset(&response, 0, sizeof(response));
 	sceClibMemset(&member, 0, sizeof(member));
-	ret = npMatching2DecodeGetRoomMemberDataInternalReply(data, size, &member);
+	ret = _sceNpMatching2ParseGetRoomMemberData(data, size, &member);
 	if (ret >= 0) {
 		SceNpMatching2RoomGroup *group = NULL;
 		SceUInt32 groupNum = 0;
 		SceNpMatching2RoomGroup *memberGroup = NULL;
 
-		ret = npMatching2MakeRoomGroupList(m_room->slot, m_room->group, m_room->groupLabel,
+		ret = _sce_np_matching2_create_roomgroup(m_room->slot, m_room->group, m_room->groupLabel,
 			m_room->groupLabelNum, m_room->passwordSlotMask, &group, &groupNum);
 		if (ret >= 0) {
-			ret = npMatching2FindRoomGroup(group, groupNum, member.memberId, &memberGroup);
+			ret = _sce_np_matching2_search_room_group(group, groupNum, member.memberId, &memberGroup);
 			if (ret >= 0) {
 				response.roomMemberDataInternal = (SceNpMatching2RoomMemberDataInternal *)
 					npMatching2Malloc(sizeof(*response.roomMemberDataInternal));
 				if (response.roomMemberDataInternal != NULL) {
 					sceClibMemset(response.roomMemberDataInternal, 0,
 						sizeof(*response.roomMemberDataInternal));
-					ret = npMatching2SetRoomMemberDataInternal(&member, memberGroup,
+					ret = _sce_np_matching2_alloc_room_member_data_internal(&member, memberGroup,
 						response.roomMemberDataInternal);
 					if (ret >= 0)
 						complete(&response);
@@ -1203,14 +1203,14 @@ int GrantRoomOwnerHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeGrantRoomOwnerRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateGrantRoomOwner(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_newOwner, &m_optData);
 }
 
 int GrantRoomOwnerHandler::decode(const void *data, SceSize size)
 {
-	int ret = npMatching2DecodeGrantRoomOwnerReply();
+	int ret = _sceNpMatching2ParseGrantRoomOwner();
 
 	if (ret >= 0)
 		complete(NULL);
@@ -1375,7 +1375,7 @@ int KickoutRoomMemberHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeKickoutRoomMemberRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateKickRoomMember(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_target, m_blockKickFlag, m_blockKickFlag == SCE_NP_MATCHING2_BLOCKKICKFLAG_NG,
 		&m_optData);
@@ -1383,7 +1383,7 @@ int KickoutRoomMemberHandler::encode(void *buf, SceSize size)
 
 int KickoutRoomMemberHandler::decode(const void *data, SceSize size)
 {
-	int ret = npMatching2DecodeKickoutRoomMemberReply();
+	int ret = _sceNpMatching2ParseKickRoomMember();
 
 	if (ret >= 0)
 		complete(NULL);
@@ -1412,7 +1412,7 @@ int LeaveLobbyHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeLeaveLobbyRequest(buf, size, getRequestId(), m_context->getNotifyType(),
+	return _sceNpMatching2CreateLeaveLobby(buf, size, getRequestId(), m_context->getNotifyType(),
 		m_context->getReplyType(), m_context->getSessionKey(), &m_optData);
 }
 
@@ -1454,7 +1454,7 @@ int LeaveRoomHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeLeaveRoomRequest(buf, size, getRequestId(), m_context->getNotifyType(),
+	return _sceNpMatching2CreateLeaveRoom(buf, size, getRequestId(), m_context->getNotifyType(),
 		m_context->getReplyType(), m_context->getSessionKey(), &m_optData);
 }
 
@@ -1496,7 +1496,7 @@ int SendLobbyChatMessageHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSendLobbyChatMessageRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateSendLobbyChatMessage(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_option.data != SCE_NP_MATCHING2_CASTTYPE_BROADCAST ? m_memberSlotMask : NULL, m_msg,
 		m_msgLen, &m_option);
@@ -1510,7 +1510,7 @@ int SendLobbyChatMessageHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeSendLobbyChatMessageReply(data, size, &destination, &filtered);
+	ret = _sceNpMatching2ParseSendLobbyChatMessage(data, size, &destination, &filtered);
 	if (ret >= 0) {
 		if (filtered == 2)
 			response.filtered = true;
@@ -1523,7 +1523,7 @@ int SendLobbyChatMessageHandler::decode(const void *data, SceSize size)
 
 bool SendLobbyChatMessageHandler::setParam(const SceNpMatching2SendLobbyChatMessageRequest *param)
 {
-	if (npMatching2MakeLobbyMessageSlotMask(param->castType, &param->dst, m_memberSlotMask) < 0)
+	if (_sce_np_matching2_get_lobbyslotmask(param->castType, &param->dst, m_memberSlotMask) < 0)
 		return false;
 	if (param->msg != NULL) {
 		m_msg = npMatching2Malloc(param->msgLen);
@@ -1559,7 +1559,7 @@ int SendRoomChatMessageHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSendRoomChatMessageRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateSendRoomChatMessage(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_option.data != SCE_NP_MATCHING2_CASTTYPE_BROADCAST ? m_memberSlotMask : NULL, m_msg,
 		m_msgLen, &m_option);
@@ -1573,7 +1573,7 @@ int SendRoomChatMessageHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&response, 0, sizeof(response));
-	ret = npMatching2DecodeSendRoomChatMessageReply(data, size, &destination, &filtered);
+	ret = _sceNpMatching2ParseSendRoomChatMessage(data, size, &destination, &filtered);
 	if (ret >= 0) {
 		if (filtered == 2)
 			response.filtered = true;
@@ -1587,7 +1587,7 @@ int SendRoomChatMessageHandler::decode(const void *data, SceSize size)
 bool SendRoomChatMessageHandler::setParam(const SceNpMatching2SendRoomChatMessageRequest *param,
 	List<RoomMemberElementPtr> *member)
 {
-	if (npMatching2MakeRoomMessageSlotMask(member, param->castType, &param->dst,
+	if (_sce_np_matching2_get_roomslotmask(member, param->castType, &param->dst,
 			m_memberSlotMask) < 0)
 		return false;
 	if (param->msg != NULL) {
@@ -1623,7 +1623,7 @@ SendRoomMessageHandler::~SendRoomMessageHandler()
 bool SendRoomMessageHandler::setParam(const SceNpMatching2SendRoomMessageRequest *param,
 	List<RoomMemberElementPtr> *member)
 {
-	if (npMatching2MakeRoomMessageSlotMask(member, param->castType, &param->dst,
+	if (_sce_np_matching2_get_roomslotmask(member, param->castType, &param->dst,
 			m_memberSlotMask) < 0)
 		return false;
 	if (param->msg != NULL) {
@@ -1645,7 +1645,7 @@ int SendRoomMessageHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSendRoomMessageRequest(buf, size,
+	return _sceNpMatching2CreateSendRoomMessage(buf, size,
 		m_internal != NP_MATCHING2_REQUEST_SOURCE_TITLE, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_option.data != SCE_NP_MATCHING2_CASTTYPE_BROADCAST ? m_memberSlotMask : NULL, m_msg,
@@ -1655,7 +1655,7 @@ int SendRoomMessageHandler::encode(void *buf, SceSize size)
 int SendRoomMessageHandler::decode(const void *data, SceSize size)
 {
 	struct NpMatching2RoomMessageDestination destination;
-	int ret = npMatching2DecodeSendRoomMessageReply(data, size, &destination);
+	int ret = _sceNpMatching2ParseSendRoomMessage(data, size, &destination);
 
 	if (ret >= 0)
 		complete(NULL);
@@ -1708,7 +1708,7 @@ int SetRoomDataInternalHandler::encode(void *buf, SceSize size)
 {
 	if (buf == NULL)
 		return NP_MATCHING2_ERROR_NULL_POINTER;
-	return npMatching2EncodeSetRoomDataInternalRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateSetRoomData(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		m_flagFilter, m_flagAttr, m_binAttr.m_data, m_binAttr.m_num,
 		m_hasPasswordSlotMask ? &m_passwordSlotMask : NULL,
@@ -1759,7 +1759,7 @@ int SetRoomMemberDataInternalHandler::encode(void *buf, SceSize size)
 	memberId = m_memberId;
 	if (memberId == 0)
 		memberId = m_context->getReplyType();
-	return npMatching2EncodeSetRoomMemberDataInternalRequest(buf, size, getRequestId(),
+	return _sceNpMatching2CreateSetRoomMemberData(buf, size, getRequestId(),
 		m_context->getNotifyType(), m_context->getReplyType(), m_context->getSessionKey(),
 		memberId, m_flagFilter, m_flagAttr, m_teamId, m_natType, m_binAttr.m_data,
 		m_mappedAddr.size != 0 ? &m_mappedAddr : NULL, 1);
@@ -1771,7 +1771,7 @@ int SetRoomMemberDataInternalHandler::decode(const void *data, SceSize size)
 	int ret;
 
 	sceClibMemset(&updateDate, 0, sizeof(updateDate));
-	ret = npMatching2DecodeSetRoomMemberDataInternalReply(data, size, &updateDate);
+	ret = _sceNpMatching2ParseSetRoomMemberData(data, size, &updateDate);
 	if (ret < 0)
 		return ret;
 	complete(NULL);

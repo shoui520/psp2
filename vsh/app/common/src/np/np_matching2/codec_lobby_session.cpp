@@ -333,7 +333,7 @@ int npMatching2DecodeReenterLobbyReply(const void *data, SceSize size,
 	return ret;
 }
 
-int npMatching2EncodeLeaveLobbyRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+int _sceNpMatching2CreateLeaveLobby(void *buf, SceSize size, SceNpMatching2RequestId requestId,
 	SceUShort16 notifyType, SceUShort16 requestType, const NpMatching2ServerData *sessionKey,
 	const SceNpMatching2PresenceOptionData *optData)
 {
@@ -372,7 +372,7 @@ struct LeaveLobbyTarget {
 	NpMatching2ServerData *ticket;
 };
 
-int npMatching2DecodeLeaveLobbyReply(const void *data, SceSize size,
+int _sceNpMatching2ParseLeaveLobby(const void *data, SceSize size,
 	NpMatching2ServerData *ticket)
 {
 	struct LeaveLobbyTarget target;
@@ -393,7 +393,7 @@ void npMatching2FreeLobbyMemberDataInternal(struct NpMatching2LobbyMemberDataInt
 	npMatching2FreeLobbyMemberBinAttrInternalArray(&member->binAttr, 1);
 }
 
-int npMatching2EncodeSendLobbyChatMessageRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateSendLobbyChatMessage(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
 	SceSize msgLen, const struct NpMatching2OptionElement *option)
@@ -450,7 +450,7 @@ struct SendLobbyChatMessageTarget {
 	SceUChar8 *filtered;
 };
 
-int npMatching2DecodeSendLobbyChatMessageReply(const void *data, SceSize size, void *destination,
+int _sceNpMatching2ParseSendLobbyChatMessage(const void *data, SceSize size, void *destination,
 	SceUChar8 *filtered)
 {
 	struct SendLobbyChatMessageTarget target;
@@ -487,7 +487,7 @@ struct LobbyChatMessageTarget {
 	SceUChar8 *filtered;
 };
 
-int npMatching2DecodeLobbyChatMessageNotify(const void *data, SceSize size, SceNpId *npId,
+int _sceNpMatching2ParsePushLobbyChatMessage(const void *data, SceSize size, SceNpId *npId,
 	SceNpMatching2LobbyMemberId *memberId, void *destination, int *withDestination, void **msg,
 	SceSize *msgLen, struct NpMatching2OptionElement *option, SceUChar8 *filtered)
 {
@@ -533,7 +533,7 @@ struct LobbyMemberJoinedTarget {
 	SceNpMatching2PresenceOptionData *optData;
 };
 
-int npMatching2DecodeLobbyMemberJoinedNotify(const void *data, SceSize size,
+int _sceNpMatching2ParsePushLobbyMemberJoinPresence(const void *data, SceSize size,
 	SceNpMatching2LobbyMemberId memberId, struct NpMatching2LobbyMemberDataInternalElement *member,
 	NpMatching2ServerData *ticket, SceNpMatching2PresenceOptionData *optData)
 {
@@ -589,7 +589,7 @@ struct LobbyMemberLeftTarget {
 	SceNpMatching2PresenceOptionData *optData;
 };
 
-int npMatching2DecodeLobbyMemberLeftNotify(const void *data, SceSize size,
+int _sceNpMatching2ParsePushLobbyMemberLeavePresence(const void *data, SceSize size,
 	SceNpMatching2LobbyMemberId memberId, struct NpMatching2LobbyMemberDataInternalElement *member,
 	SceNpMatching2EventCause *cause, NpMatching2ServerData *ticket,
 	SceNpMatching2PresenceOptionData *optData)
@@ -665,7 +665,7 @@ struct LobbyDestroyedTarget {
 	SceNpMatching2PresenceOptionData *optData;
 };
 
-int npMatching2DecodeLobbyDestroyedNotify(const void *data, SceSize size,
+int _sceNpMatching2ParsePushLobbyDeletePresence(const void *data, SceSize size,
 	SceNpMatching2EventCause *cause, NpMatching2ServerData *ticket,
 	SceNpMatching2PresenceOptionData *optData)
 {

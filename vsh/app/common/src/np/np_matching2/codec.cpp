@@ -284,7 +284,7 @@ int npMatching2DecodeKeepAliveReply(const void *data, SceSize size,
 		decodeKeepAliveReplyElement, &target);
 }
 
-int npMatching2EncodeSetUserInfoRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+int _sceNpMatching2CreateSetUserInfo(void *buf, SceSize size, SceNpMatching2RequestId requestId,
 	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	const SceNpMatching2BinAttr *userBinAttr)
 {
@@ -312,12 +312,12 @@ int npMatching2EncodeSetUserInfoRequest(void *buf, SceSize size, SceNpMatching2R
 	return ret;
 }
 
-int npMatching2DecodeSetUserInfoReply(void)
+int _sceNpMatching2ParseSetUserInfo(void)
 {
 	return 0;
 }
 
-int npMatching2EncodeGetUserInfoListRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateGetUserInfoList(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId,
 	const SceNpCommunicationPassphrase *passPhrase, const SceNpCommunicationId *commId,
 	SceNpMatching2ServerId serverId, const SceNpOnlineId *onlineId, SceUInt32 onlineIdNum,
@@ -387,7 +387,7 @@ struct UserInfoListTarget {
 	struct NpMatching2UserInfoElement *current;
 };
 
-int npMatching2DecodeGetUserInfoListReply(const void *data, SceSize size, SceUShort16 *userNum,
+int _sceNpMatching2ParseGetUserInfoList(const void *data, SceSize size, SceUShort16 *userNum,
 	struct NpMatching2UserInfoElement **user)
 {
 	struct UserInfoListTarget target;
@@ -426,7 +426,7 @@ void npMatching2FreeUserInfoArray(struct NpMatching2UserInfoElement *user, SceUS
 	npMatching2Free(user);
 }
 
-int npMatching2EncodeGetWorldInfoListRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateGetWorldInfoList(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey)
 {
 	union NpMatching2MessageUser user;
@@ -460,7 +460,7 @@ struct WorldInfoListTarget {
 	SceNpMatching2ServerId serverId;
 };
 
-int npMatching2DecodeGetWorldInfoListReply(const void *data, SceSize size, SceUInt32 *worldNum,
+int _sceNpMatching2ParseGetWorldInfoList(const void *data, SceSize size, SceUInt32 *worldNum,
 	struct NpMatching2WorldInfo **world, SceNpMatching2ServerId serverId)
 {
 	struct WorldInfoListTarget target;

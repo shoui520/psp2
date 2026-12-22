@@ -9,11 +9,11 @@ static SceUInt32 s_lastCtxId = SCE_NP_SIGNALING_CTX_MAX;
 static SceUInt32 s_lastReqId;
 static SceUInt32 s_lastConnId;
 
-static int sigMainThread(SceSize args, void *argp);
-static int sigCtxAdd(NpSigGlobal *g, NpSigCtx *ctx, SceUInt32 *ctxIdOut);
-static void sigCtxRemove(NpSigGlobal *g, SceUInt32 ctxId);
+static int _sce_net_i5_signaling_event_main(SceSize args, void *argp);
+static int _sce_net_i5_signaling_add_new_ctx(NpSigGlobal *g, NpSigCtx *ctx, SceUInt32 *ctxIdOut);
+static void _sce_net_i5_signaling_destroy_ctx_internal(NpSigGlobal *g, SceUInt32 ctxId);
 static int sigReqLookupInternal(NpSigGlobal *g, SceUInt32 key, NpSigReq **reqOut, int mode);
-static void sigReqRemoveInternal(NpSigGlobal *g, SceUInt32 key, int mode);
+static void _sce_net_i5_signaling_delete_req_internal(NpSigGlobal *g, SceUInt32 key, int mode);
 static int sigConnLookupInternal(NpSigGlobal *g, SceUInt32 key, NpSigConn **connOut, int mode,
 				 int includeStale);
 
@@ -29,7 +29,7 @@ static void sigHandleNatInfoMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 		g->upnpExtAddr.s_addr = msg.extra;
 		g->natMappedAddr.s_addr = msg.value;
 		sceClibMemset(&localIp, 0, sizeof(localIp));
-		sigGetLocalIpAddr(&localIp);
+		_sce_net_i5_signaling_get_local_addr(&localIp);
 		if (localIp.s_addr == g->natMappedAddr.s_addr) {
 			g->natStatus = SCE_NP_SIGNALING_NETINFO_NAT_STATUS_TYPE1;
 		} else if (((g->upnpFlags & 2u) != 0 &&
@@ -78,14 +78,14 @@ static void sigHandleCoreMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 						conn->ctxRefs = ref->next;
 					sigMemFree(ref);
 					if (conn->ctxRefs == NULL)
-						sigConnTerminate(g, conn,
+						_sce_net_i5_signaling_conn_terminate_proc(g, conn,
 								 SCE_NP_SIGNALING_ERROR_TERMINATED_BY_PEER, 1);
 					break;
 				}
 				prevRef = ref;
 				ref = ref->next;
 			}
-			sigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 			conn = nextConn;
 		}
 
@@ -95,7 +95,7 @@ static void sigHandleCoreMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 			NpSigReq *nextReq = req->next;
 			if (req->ctxId == msg.extra && (req->reqId & 0x41000000u) == 0x41000000u)
 				sigReqRemoveById(g, req->reqId);
-			sigReqRelease(g, req);
+			_sce_net_i5_signaling_release_req(g, req);
 			req = nextReq;
 		}
 
@@ -141,7 +141,7 @@ static void sigHandleCoreMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 		break;
 	}
 	case NP_SIG_MSG_START_NAT_CHECK:
-		if (netStunStartNatType(g->stunNatCtxId, g->stunSock, 0) >= 0)
+		if (_sce_net_stun_test_request_with_socket(g->stunNatCtxId, g->stunSock, 0) >= 0)
 			g->stunState = NP_SIG_STUN_NAT_CHECKING;
 		else
 			g->stunState = NP_SIG_STUN_FAILED;
@@ -155,7 +155,7 @@ static void sigHandleCoreMsg(NpSigGlobal *g, NpSigPipeMsg msg)
 	}
 }
 
-int sigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
+int _sce_net_i5_signaling_init(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
 {
 	NpSigGlobal *argp = &g_sigGlobal;
 	SceKernelLwMutexOptParam mtxOpt;
@@ -194,7 +194,7 @@ int sigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
 	if (ret < 0)
 		goto fail;
 
-	ret = netStunInit(0x4000u, sigRandU32);
+	ret = _sce_net_stun_init(0x4000u, _sce_net_i5_signaling_random);
 	if (ret < 0)
 		goto fail;
 
@@ -204,7 +204,7 @@ int sigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
 
 	sceClibMemset(&thrOpt, 0, 8u);
 	thrOpt.size = 8u;
-	SceUID mainThr = sceKernelCreateThread("SceNpSignalingMain", sigMainThread,
+	SceUID mainThr = sceKernelCreateThread("SceNpSignalingMain", _sce_net_i5_signaling_event_main,
 					       priority, stackSize, 0, affinity, &thrOpt);
 	ret = mainThr;
 	if (mainThr < 0)
@@ -213,7 +213,7 @@ int sigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
 
 	sceClibMemset(&thrOpt, 0, 8u);
 	thrOpt.size = 8u;
-	SceUID echoThr = sceKernelCreateThread("SceNpSignalingEcho", sigEchoThreadMain,
+	SceUID echoThr = sceKernelCreateThread("SceNpSignalingEcho", _sce_net_i5_signaling_echo_thread,
 					       priority, 0x4000u, 0, affinity, &thrOpt);
 	ret = echoThr;
 	if (echoThr < 0)
@@ -249,7 +249,7 @@ fail: {
 		sceKernelDeleteThread(argp->mainThreadId);
 		argp->mainThreadId = 0;
 	}
-	netStunTerm();
+	_sce_net_stun_term();
 	SceNpCommon_48314C6E(&argp->calloutCtx);
 	if (argp->eventPipeId >= 0) {
 		sceKernelDeleteMsgPipe(argp->eventPipeId);
@@ -260,7 +260,7 @@ fail: {
 }
 }
 
-int sigCoreTerm(void)
+int _sce_net_i5_signaling_term(void)
 {
 	int stat = 0;
 	int exitStat = 0;
@@ -298,9 +298,9 @@ int sigCoreTerm(void)
 	while (conn != NULL) {
 		NpSigConn *next = conn->next;
 		if (conn->candidates != NULL)
-			sigFreeCandidateList(conn->candidates);
+			_sce_net_i5_signaling_free_clist(conn->candidates);
 		if (conn->ctxRefs != NULL)
-			sigFreeCtxRefList(conn->ctxRefs);
+			_sce_net_i5_signaling_free_ctx_entry(conn->ctxRefs);
 		sigMemFree(conn);
 		conn = next;
 	}
@@ -319,7 +319,7 @@ int sigCoreTerm(void)
 		res = next;
 	}
 
-	netStunTerm();
+	_sce_net_stun_term();
 
 	int ioctlSock = sceNetSocket("SceNpSignalingIoctl", SCE_NET_AF_INET, 6, 0);
 	if (ioctlSock >= 0) {
@@ -338,7 +338,7 @@ int sigCoreTerm(void)
 	return 0;
 }
 
-int sigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
+int _sce_net_i5_signaling_create_ctx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
 		     SceUInt32 *ctxIdOut)
 {
 	NpSigCtx *ctx = (NpSigCtx *)sigMemAlloc(sizeof(NpSigCtx));
@@ -350,7 +350,7 @@ int sigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *a
 		ctx->handler = handler;
 		ctx->arg = arg;
 		ctx->flags = 2u;
-		ret = sigCtxAdd(&g_sigGlobal, ctx, ctxIdOut);
+		ret = _sce_net_i5_signaling_add_new_ctx(&g_sigGlobal, ctx, ctxIdOut);
 		if (ret >= 0)
 			return ret;
 	} else {
@@ -362,16 +362,16 @@ int sigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *a
 	return ret;
 }
 
-int sigCoreDestroyCtx(SceUInt32 ctxId)
+int _sce_net_i5_signaling_destroy_ctx(SceUInt32 ctxId)
 {
-	sigResultPurgeCtx(&g_sigGlobal, ctxId);
-	sigCtxRemove(&g_sigGlobal, ctxId);
+	_sce_net_i5_signaling_clear_netinfo_result(&g_sigGlobal, ctxId);
+	_sce_net_i5_signaling_destroy_ctx_internal(&g_sigGlobal, ctxId);
 	return 0;
 }
 
 int sigCoreGetLocalNetInfoInternal(SceNpSignalingNetInfo *info)
 {
-	int ret = sigGetLocalIpAddr(&info->local_addr);
+	int ret = _sce_net_i5_signaling_get_local_addr(&info->local_addr);
 	if (ret < 0)
 		return ret;
 
@@ -395,28 +395,28 @@ int sigCoreGetLocalNetInfo(SceUInt32 ctxId, SceNpSignalingNetInfo *info)
 	SceUInt32 sdkVer = SceLibKernel_9F793F84();
 	int ret = 0;
 
-	if (sdkVer < NP_SIG_SDK_V200 || (ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx)) >= 0)
+	if (sdkVer < NP_SIG_SDK_V200 || (ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx)) >= 0)
 		ret = sigCoreGetLocalNetInfoInternal(info);
 
 	if (sdkVer >= NP_SIG_SDK_V200 && ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
 int sigCoreCancelPeerNetInfo(SceUInt32 ctxId, SceUInt32 reqId)
 {
 	NpSigCtx *ctx = NULL;
-	int ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	int ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 
 	if (ret >= 0) {
 		NpSigReq *req = NULL;
-		if (sigReqLookupById(&g_sigGlobal, reqId, &req) >= 0 && req != NULL) {
-			sigReqRelease(&g_sigGlobal, req);
+		if (_sce_net_i5_signaling_get_req(&g_sigGlobal, reqId, &req) >= 0 && req != NULL) {
+			_sce_net_i5_signaling_release_req(&g_sigGlobal, req);
 			sigReqRemoveById(&g_sigGlobal, reqId);
 			ret = 0;
 		} else {
 			NpSigNetInfoResult *res = NULL;
-			ret = sigResultPop(&g_sigGlobal, ctx->ctxId, reqId, &res);
+			ret = _sce_net_i5_signaling_get_netinfo_result(&g_sigGlobal, ctx->ctxId, reqId, &res);
 			if (ret >= 0)
 				sigMemFree(res);
 			else
@@ -425,19 +425,19 @@ int sigCoreCancelPeerNetInfo(SceUInt32 ctxId, SceUInt32 reqId)
 	}
 
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
 int sigCoreGetPeerNetInfoResult(SceUInt32 ctxId, SceUInt32 reqId, SceNpSignalingNetInfo *info)
 {
 	NpSigCtx *ctx = NULL;
-	int ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	int ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 
 	if (ret >= 0) {
 		if (info->size == sizeof(SceNpSignalingNetInfo)) {
 			NpSigNetInfoResult *res = NULL;
-			ret = sigResultPop(&g_sigGlobal, ctx->ctxId, reqId, &res);
+			ret = _sce_net_i5_signaling_get_netinfo_result(&g_sigGlobal, ctx->ctxId, reqId, &res);
 			if (ret >= 0) {
 				if (info->size == sizeof(SceNpSignalingNetInfo)) {
 					info->local_addr = res->localAddr;
@@ -452,7 +452,7 @@ int sigCoreGetPeerNetInfoResult(SceUInt32 ctxId, SceUInt32 reqId, SceNpSignaling
 	}
 
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -462,12 +462,12 @@ int sigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *c
 	NpSigConn *conn = NULL;
 	int ret;
 
-	ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 	if (ret >= 0) {
 		if (sceNpCmpNpId(&ctx->npId, npId) != 0) {
-			ret = sigConnFindOrCreate(&g_sigGlobal, &ctx->npId, npId, &conn);
+			ret = _sce_net_i5_signaling_create_conn(&g_sigGlobal, &ctx->npId, npId, &conn);
 			if (ret >= 0) {
-				ret = sigConnAddCtxRef(&g_sigGlobal, conn, ctxId);
+				ret = _sce_net_i5_signaling_add_ctx_entry(&g_sigGlobal, conn, ctxId);
 				if (ret >= 0) {
 					SceUInt32 oldVal = *connIdOut;
 					*connIdOut = conn->connId;
@@ -479,7 +479,7 @@ int sigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *c
 					ret = sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg,
 								   sizeof(msg), 1, &sent, NULL);
 					if (ret < 0) {
-						sigConnRemoveCtxRef(&g_sigGlobal, conn, ctxId);
+						_sce_net_i5_signaling_del_ctx_entry(&g_sigGlobal, conn, ctxId);
 						*connIdOut = oldVal;
 					}
 				}
@@ -490,9 +490,9 @@ int sigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *c
 	}
 
 	if (conn != NULL)
-		sigConnRelease(&g_sigGlobal, conn);
+		_sce_net_i5_signaling_release_conn(&g_sigGlobal, conn);
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -502,10 +502,10 @@ int sigCoreDeactivateConnection(SceUInt32 ctxId, SceUInt32 connId)
 	NpSigConn *conn = NULL;
 	int ret;
 
-	ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 	if (ret >= 0) {
-		ret = sigConnLookupById(&g_sigGlobal, connId, &conn);
-		if (ret >= 0 && sigConnRemoveCtxRef(&g_sigGlobal, conn, ctxId) >= 0) {
+		ret = _sce_net_i5_signaling_get_conn(&g_sigGlobal, connId, &conn);
+		if (ret >= 0 && _sce_net_i5_signaling_del_ctx_entry(&g_sigGlobal, conn, ctxId) >= 0) {
 			NpSigPipeMsg msg;
 			SceSize sent;
 			msg.type = NP_SIG_MSG_DEACTIVATE;
@@ -516,9 +516,9 @@ int sigCoreDeactivateConnection(SceUInt32 ctxId, SceUInt32 connId)
 	}
 
 	if (conn != NULL)
-		sigConnRelease(&g_sigGlobal, conn);
+		_sce_net_i5_signaling_release_conn(&g_sigGlobal, conn);
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -530,7 +530,7 @@ int sigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut
 	SceUInt32 sdkVer = SceLibKernel_9F793F84();
 	int locked = sceKernelLockLwMutex(&g_sigGlobal.lock, 1, NULL);
 
-	if (sdkVer < NP_SIG_SDK_V200 || (ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx)) >= 0) {
+	if (sdkVer < NP_SIG_SDK_V200 || (ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx)) >= 0) {
 		NpSigConn *conn = g_sigGlobal.connList;
 		while (conn != NULL) {
 			if (conn->connId == connId)
@@ -564,7 +564,7 @@ int sigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut
 	}
 
 	if (sdkVer >= NP_SIG_SDK_V200 && ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	if (locked == 0)
 		sceKernelUnlockLwMutex(&g_sigGlobal.lock, 1);
 	return ret;
@@ -578,7 +578,7 @@ int sigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
 	SceUInt32 sdkVer = SceLibKernel_9F793F84();
 	int locked = sceKernelLockLwMutex(&g_sigGlobal.lock, 1, NULL);
 
-	if (sdkVer < NP_SIG_SDK_V200 || (ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx)) >= 0) {
+	if (sdkVer < NP_SIG_SDK_V200 || (ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx)) >= 0) {
 		NpSigConn *conn = g_sigGlobal.connList;
 		while (conn != NULL) {
 			if (conn->connId == connId)
@@ -658,23 +658,23 @@ int sigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
 	}
 
 	if (sdkVer >= NP_SIG_SDK_V200 && ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	if (locked == 0)
 		sceKernelUnlockLwMutex(&g_sigGlobal.lock, 1);
 	return ret;
 }
 
-int sigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId)
+int _sce_net_i5_signaling_terminate_connection(SceUInt32 ctxId, SceUInt32 connId)
 {
 	NpSigCtx *ctx = NULL;
 	NpSigConn *conn = NULL;
 	int ret;
 
-	ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 	if (ret >= 0) {
-		ret = sigConnLookupById(&g_sigGlobal, connId, &conn);
+		ret = _sce_net_i5_signaling_get_conn(&g_sigGlobal, connId, &conn);
 		if (ret >= 0) {
-			sigConnRemoveCtxRef(&g_sigGlobal, conn, ctxId);
+			_sce_net_i5_signaling_del_ctx_entry(&g_sigGlobal, conn, ctxId);
 			NpSigPipeMsg msg;
 			SceSize sent;
 			msg.type = NP_SIG_MSG_TERMINATE;
@@ -685,9 +685,9 @@ int sigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId)
 	}
 
 	if (conn != NULL)
-		sigConnRelease(&g_sigGlobal, conn);
+		_sce_net_i5_signaling_release_conn(&g_sigGlobal, conn);
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -697,17 +697,17 @@ int sigCoreGetConnectionFromNpId(SceUInt32 ctxId, const SceNpId *npId, SceUInt32
 	NpSigConn *conn = NULL;
 	int ret;
 
-	ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 	if (ret >= 0) {
-		ret = sigConnLookupByNpId(&g_sigGlobal, &ctx->npId, npId, &conn);
+		ret = _sce_net_i5_signaling_get_conn_by_npid(&g_sigGlobal, &ctx->npId, npId, &conn);
 		if (ret >= 0)
 			*connIdOut = conn->connId;
 	}
 
 	if (conn != NULL)
-		sigConnRelease(&g_sigGlobal, conn);
+		_sce_net_i5_signaling_release_conn(&g_sigGlobal, conn);
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -718,7 +718,7 @@ int sigCoreGetConnectionFromPeerAddr(SceUInt32 ctxId, SceNetInAddr addr, SceNetI
 	NpSigConn *conn = NULL;
 	int ret;
 
-	ret = sigCtxLookup(&g_sigGlobal, ctxId, &ctx);
+	ret = _sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxId, &ctx);
 	if (ret >= 0) {
 		ret = sigConnLookupByPeerAddr(&g_sigGlobal, addr, port, &conn);
 		if (ret >= 0)
@@ -726,9 +726,9 @@ int sigCoreGetConnectionFromPeerAddr(SceUInt32 ctxId, SceNetInAddr addr, SceNetI
 	}
 
 	if (conn != NULL)
-		sigConnRelease(&g_sigGlobal, conn);
+		_sce_net_i5_signaling_release_conn(&g_sigGlobal, conn);
 	if (ctx != NULL)
-		sigCtxRelease(&g_sigGlobal, ctx);
+		_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 	return ret;
 }
 
@@ -788,7 +788,7 @@ int sigCoreGetCtxOpt(SceUInt32 ctxId, int optname, int *optval)
 	return ret;
 }
 
-void sigCalloutConnTimeout(void *arg)
+void _sce_net_i5_signaling_timeout_handler(void *arg)
 {
 	NpSigPipeMsg msg;
 	SceSize sent;
@@ -797,7 +797,7 @@ void sigCalloutConnTimeout(void *arg)
 	sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
-void sigCalloutRetryHandshake(void *arg)
+void _sce_net_i5_signaling_short_timer_handler(void *arg)
 {
 	NpSigPipeMsg msg;
 	SceSize sent;
@@ -815,7 +815,7 @@ void sigCalloutPollImps(void *arg)
 	sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
-void sigCalloutEchoTimer(void *arg)
+void _sce_net_i5_signaling_echo_request_timer(void *arg)
 {
 	NpSigPipeMsg msg;
 	SceSize sent;
@@ -824,7 +824,7 @@ void sigCalloutEchoTimer(void *arg)
 	sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
-void sigCalloutBwProbe(void *arg)
+void _sce_net_i5_signaling_pp_probe_timer(void *arg)
 {
 	NpSigPipeMsg msg;
 	SceSize sent;
@@ -833,7 +833,7 @@ void sigCalloutBwProbe(void *arg)
 	sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
-void sigNotifyCtx(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int errorCode)
+void _sce_net_i5_signaling_call_handler(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int errorCode)
 {
 	int locked = sceKernelLockLwMutex(&g_sigGlobal.lock, 1, NULL);
 	if (ctx->handler != NULL)
@@ -842,7 +842,7 @@ void sigNotifyCtx(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int error
 		sceKernelUnlockLwMutex(&g_sigGlobal.lock, 1);
 }
 
-void sigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode)
+void _sce_net_i5_signaling_call_handler_all(NpSigConn *conn, SceUInt16 event, int errorCode)
 {
 	int locked = sceKernelLockLwMutex(&g_sigGlobal.lock, 1, NULL);
 
@@ -850,7 +850,7 @@ void sigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode)
 		for (NpSigCtx *ctx = g_sigGlobal.ctxList; ctx != NULL; ctx = ctx->next) {
 			if (ctx->handler != NULL &&
 			    sceNpCmpNpId(&ctx->npId, &conn->localNpId) == 0 &&
-			    sigConnFindCtxRef(conn, ctx->ctxId) == NULL) {
+			    _sce_net_i5_signaling_get_ctx_entry(conn, ctx->ctxId) == NULL) {
 				ctx->handler(ctx->ctxId, conn->connId,
 					     SCE_NP_SIGNALING_EVENT_PEER_ACTIVATED, 0, ctx->arg);
 			}
@@ -866,11 +866,11 @@ void sigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode)
 		}
 		for (int i = 0; ctxIds[i] != 0; ++i) {
 			NpSigCtx *ctx = NULL;
-			if (sigCtxLookup(&g_sigGlobal, ctxIds[i], &ctx) >= 0) {
+			if (_sce_net_i5_signaling_get_ctx(&g_sigGlobal, ctxIds[i], &ctx) >= 0) {
 				if (ctx->handler != NULL)
 					ctx->handler(ctx->ctxId, conn->connId, (int)event,
 						     errorCode, ctx->arg);
-				sigCtxRelease(&g_sigGlobal, ctx);
+				_sce_net_i5_signaling_release_ctx(&g_sigGlobal, ctx);
 			}
 		}
 	}
@@ -890,7 +890,7 @@ int sigSendPipeMsg(SceUInt32 type, SceUInt32 id, SceUInt32 value, SceUInt32 extr
 	return sceKernelSendMsgPipe(g_sigGlobal.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
-void sigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data)
+void _sce_net_i5_signaling_stun_handler(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data)
 {
 	NpSigPipeMsg msg;
 	SceSize sent;
@@ -966,7 +966,7 @@ int sigCoreStartEchoThread(void)
 	return sceKernelStartThread(argp->echoThreadId, sizeof(argp), &argp);
 }
 
-static int sigMainThread(SceSize args, void *argp)
+static int _sce_net_i5_signaling_event_main(SceSize args, void *argp)
 {
 	(void)args;
 	NpSigGlobal *g = *(NpSigGlobal **)argp;
@@ -976,13 +976,13 @@ static int sigMainThread(SceSize args, void *argp)
 	while (sceKernelReceiveMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &recvd, NULL) >= 0 &&
 	       msg.type != NP_SIG_MSG_EXIT) {
 		sigHandleCoreMsg(g, msg);
-		sigHandleConnMsg(g, msg);
+		_sce_net_i5_signaling_event_conn(g, msg);
 		sigHandleEchoMsg(g, msg);
 	}
 	return 0;
 }
 
-int sigCtxLookup(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut)
+int _sce_net_i5_signaling_get_ctx(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut)
 {
 	int ret = 0;
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
@@ -1007,7 +1007,7 @@ int sigCtxLookup(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut)
 	return ret;
 }
 
-void sigCtxRelease(NpSigGlobal *g, NpSigCtx *ctx)
+void _sce_net_i5_signaling_release_ctx(NpSigGlobal *g, NpSigCtx *ctx)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	SceInt32 prev = ctx->refCount;
@@ -1018,7 +1018,7 @@ void sigCtxRelease(NpSigGlobal *g, NpSigCtx *ctx)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
 
-static int sigCtxAdd(NpSigGlobal *g, NpSigCtx *ctx, SceUInt32 *ctxIdOut)
+static int _sce_net_i5_signaling_add_new_ctx(NpSigGlobal *g, NpSigCtx *ctx, SceUInt32 *ctxIdOut)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	SceUInt32 id = (s_lastCtxId != SCE_NP_SIGNALING_CTX_MAX) ? (s_lastCtxId + 1u) : 1u;
@@ -1052,7 +1052,7 @@ static int sigCtxAdd(NpSigGlobal *g, NpSigCtx *ctx, SceUInt32 *ctxIdOut)
 	return ret;
 }
 
-static void sigCtxRemove(NpSigGlobal *g, SceUInt32 ctxId)
+static void _sce_net_i5_signaling_destroy_ctx_internal(NpSigGlobal *g, SceUInt32 ctxId)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	NpSigPipeMsg msg;
@@ -1124,7 +1124,7 @@ unlock:
 	return ret;
 }
 
-int sigReqLookupById(NpSigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut)
+int _sce_net_i5_signaling_get_req(NpSigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut)
 {
 	return sigReqLookupInternal(g, reqId, reqOut, 0);
 }
@@ -1134,7 +1134,7 @@ int sigReqLookupBySeq(NpSigGlobal *g, SceInt32 seqId, NpSigReq **reqOut)
 	return sigReqLookupInternal(g, (SceUInt32)seqId, reqOut, 1);
 }
 
-void sigReqRelease(NpSigGlobal *g, NpSigReq *req)
+void _sce_net_i5_signaling_release_req(NpSigGlobal *g, NpSigReq *req)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	SceInt32 prev = req->refCount;
@@ -1145,7 +1145,7 @@ void sigReqRelease(NpSigGlobal *g, NpSigReq *req)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
 
-int sigReqAdd(NpSigGlobal *g, NpSigReq *req, SceUInt32 prefix, SceUInt32 *reqIdOut)
+int _sce_net_i5_signaling_add_new_req(NpSigGlobal *g, NpSigReq *req, SceUInt32 prefix, SceUInt32 *reqIdOut)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	SceUInt32 id = (s_lastReqId != 0xFFFFu) ? (s_lastReqId + 1u) : 1u;
@@ -1179,7 +1179,7 @@ int sigReqAdd(NpSigGlobal *g, NpSigReq *req, SceUInt32 prefix, SceUInt32 *reqIdO
 	return ret;
 }
 
-static void sigReqRemoveInternal(NpSigGlobal *g, SceUInt32 key, int mode)
+static void _sce_net_i5_signaling_delete_req_internal(NpSigGlobal *g, SceUInt32 key, int mode)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	NpSigReq *cur = g->reqList;
@@ -1225,7 +1225,7 @@ unlock:
 
 void sigReqRemoveById(NpSigGlobal *g, SceUInt32 reqId)
 {
-	sigReqRemoveInternal(g, reqId, 0);
+	_sce_net_i5_signaling_delete_req_internal(g, reqId, 0);
 }
 
 static int sigConnLookupInternal(NpSigGlobal *g, SceUInt32 key, NpSigConn **connOut, int mode,
@@ -1258,7 +1258,7 @@ static int sigConnLookupInternal(NpSigGlobal *g, SceUInt32 key, NpSigConn **conn
 	return 0;
 }
 
-int sigConnLookupById(NpSigGlobal *g, SceUInt32 connId, NpSigConn **connOut)
+int _sce_net_i5_signaling_get_conn(NpSigGlobal *g, SceUInt32 connId, NpSigConn **connOut)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	int ret = sigConnLookupInternal(g, connId, connOut, 2, 0);
@@ -1285,7 +1285,7 @@ int sigConnLookupBySeq(NpSigGlobal *g, SceInt32 seqId, NpSigConn **connOut)
 	return ret;
 }
 
-int sigConnLookupByNpId(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
+int _sce_net_i5_signaling_get_conn_by_npid(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
 			NpSigConn **connOut)
 {
 	int ret = 0;
@@ -1349,14 +1349,14 @@ void sigConnSetState(NpSigConn *conn, SceInt32 state)
 	conn->state = state;
 }
 
-SceUInt32 sigRandU32(void)
+SceUInt32 _sce_net_i5_signaling_random(void)
 {
 	unsigned int val = 0;
 	SceNetInternal_689B9D7D(&val);
 	return val;
 }
 
-int sigConnFindOrCreate(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
+int _sce_net_i5_signaling_create_conn(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
 			NpSigConn **connOut)
 {
 	int ret = 0;
@@ -1368,7 +1368,7 @@ int sigConnFindOrCreate(NpSigGlobal *g, const SceNpId *localId, const SceNpId *p
 		s_lastConnId = rnd / 0x8001u;
 	}
 
-	if (sigConnLookupByNpId(g, localId, peerId, connOut) < 0) {
+	if (_sce_net_i5_signaling_get_conn_by_npid(g, localId, peerId, connOut) < 0) {
 		SceUInt32 id = (s_lastConnId != 0xFFFFu) ? (s_lastConnId + 1u) : 1u;
 		while (id != s_lastConnId) {
 			if (sigConnLookupInternal(g, id, NULL, 2, 0) < 0)
@@ -1408,7 +1408,7 @@ int sigConnFindOrCreate(NpSigGlobal *g, const SceNpId *localId, const SceNpId *p
 	return ret;
 }
 
-void sigFreeCtxRefList(NpSigCtxRef *head)
+void _sce_net_i5_signaling_free_ctx_entry(NpSigCtxRef *head)
 {
 	while (head != NULL) {
 		NpSigCtxRef *next = head->next;
@@ -1417,7 +1417,7 @@ void sigFreeCtxRefList(NpSigCtxRef *head)
 	}
 }
 
-void sigFreeCandidateList(NpSigCandidate *head)
+void _sce_net_i5_signaling_free_clist(NpSigCandidate *head)
 {
 	while (head != NULL) {
 		NpSigCandidate *next = head->next;
@@ -1426,7 +1426,7 @@ void sigFreeCandidateList(NpSigCandidate *head)
 	}
 }
 
-void sigConnRelease(NpSigGlobal *g, NpSigConn *conn)
+void _sce_net_i5_signaling_release_conn(NpSigGlobal *g, NpSigConn *conn)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 
@@ -1470,7 +1470,7 @@ void sigConnRelease(NpSigGlobal *g, NpSigConn *conn)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
 
-NpSigCandidate *sigFindCandidate(NpSigCandidate *head, SceNetInAddr addr, SceNetInPort_t port)
+NpSigCandidate *_sce_net_i5_signaling_search_clist(NpSigCandidate *head, SceNetInAddr addr, SceNetInPort_t port)
 {
 	while (head != NULL) {
 		if (head->addr.s_addr == addr.s_addr && (head->port == port || port == 0))
@@ -1480,7 +1480,7 @@ NpSigCandidate *sigFindCandidate(NpSigCandidate *head, SceNetInAddr addr, SceNet
 	return head;
 }
 
-void sigConnCloseSockets(NpSigGlobal *g, NpSigConn *conn)
+void _sce_net_i5_signaling_destroy_echo_socket(NpSigGlobal *g, NpSigConn *conn)
 {
 	int echoSock = -1;
 	int dummySock = -1;
@@ -1520,7 +1520,7 @@ void sigConnCloseSockets(NpSigGlobal *g, NpSigConn *conn)
 	}
 }
 
-void sigConnTerminate(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason)
+void _sce_net_i5_signaling_conn_terminate_proc(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason)
 {
 	(void)reason;
 	int removed;
@@ -1552,18 +1552,18 @@ void sigConnTerminate(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason
 		}
 	}
 
-	sigConnCloseSockets(g, conn);
+	_sce_net_i5_signaling_destroy_echo_socket(g, conn);
 	if ((conn->flags & NP_SIG_CONN_FLAG_OWNS_STUN_LOCK) != 0) {
 		g->connStunBusy = 0;
 		conn->flags &= ~NP_SIG_CONN_FLAG_OWNS_STUN_LOCK;
 	}
 	if (conn->state != NP_SIG_STATE_DEAD) {
 		conn->state = NP_SIG_STATE_DEAD;
-		sigNotifyConn(conn, SCE_NP_SIGNALING_EVENT_DEAD, errorCode);
+		_sce_net_i5_signaling_call_handler_all(conn, SCE_NP_SIGNALING_EVENT_DEAD, errorCode);
 	}
 }
 
-NpSigCtxRef *sigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId)
+NpSigCtxRef *_sce_net_i5_signaling_get_ctx_entry(NpSigConn *conn, SceUInt32 ctxId)
 {
 	NpSigCtxRef *ref = conn->ctxRefs;
 	while (ref != NULL) {
@@ -1574,7 +1574,7 @@ NpSigCtxRef *sigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId)
 	return ref;
 }
 
-int sigConnAddCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
+int _sce_net_i5_signaling_add_ctx_entry(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
 {
 	int ret = 0;
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
@@ -1602,7 +1602,7 @@ int sigConnAddCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
 	return ret;
 }
 
-int sigConnRemoveCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
+int _sce_net_i5_signaling_del_ctx_entry(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
 {
 	int ret = 0;
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
@@ -1630,7 +1630,7 @@ unlock:
 	return ret;
 }
 
-void sigResultAdd(NpSigGlobal *g, NpSigNetInfoResult *res)
+void _sce_net_i5_signaling_add_netinfo_result(NpSigGlobal *g, NpSigNetInfoResult *res)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	res->next = g->resultList;
@@ -1639,7 +1639,7 @@ void sigResultAdd(NpSigGlobal *g, NpSigNetInfoResult *res)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
 
-int sigResultPop(NpSigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId, NpSigNetInfoResult **resOut)
+int _sce_net_i5_signaling_get_netinfo_result(NpSigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId, NpSigNetInfoResult **resOut)
 {
 	int ret = 0;
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
@@ -1668,7 +1668,7 @@ int sigResultPop(NpSigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId, NpSigNetInfoR
 	return ret;
 }
 
-void sigResultPurgeCtx(NpSigGlobal *g, SceUInt32 ctxId)
+void _sce_net_i5_signaling_clear_netinfo_result(NpSigGlobal *g, SceUInt32 ctxId)
 {
 	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
 	NpSigNetInfoResult *cur = g->resultList;
@@ -1692,7 +1692,7 @@ void sigResultPurgeCtx(NpSigGlobal *g, SceUInt32 ctxId)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
 
-int sigGetLocalIpAddr(SceNetInAddr *addrOut)
+int _sce_net_i5_signaling_get_local_addr(SceNetInAddr *addrOut)
 {
 	SceNetCtlInfo info;
 	int ret = sceNetCtlInetGetInfo(SCE_NET_CTL_INFO_IP_ADDRESS, &info);

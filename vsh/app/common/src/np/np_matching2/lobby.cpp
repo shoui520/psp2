@@ -60,7 +60,7 @@ int Lobby::handleMemberJoined(const void *data, SceSize size)
 	SceNpMatching2PresenceOptionData optData;
 
 	sceClibMemset(&optData, 0, sizeof(optData));
-	ret = npMatching2DecodeLobbyMemberJoinedNotify(data, size, 0, element, ticket->getTicket(),
+	ret = _sceNpMatching2ParsePushLobbyMemberJoinPresence(data, size, 0, element, ticket->getTicket(),
 		&optData);
 	if (ret < 0)
 		return ret;
@@ -101,7 +101,7 @@ int Lobby::handleMemberLeft(const void *data, SceSize size)
 	sceClibMemset(&member, 0, sizeof(member));
 	cause = 0;
 	sceClibMemset(&optData, 0, sizeof(optData));
-	ret = npMatching2DecodeLobbyMemberLeftNotify(data, size, 0, &member, &cause,
+	ret = _sceNpMatching2ParsePushLobbyMemberLeavePresence(data, size, 0, &member, &cause,
 		ticket->getTicket(), &optData);
 	if (ret < 0)
 		return ret;
@@ -173,7 +173,7 @@ int Lobby::handleMessage(const void *data, SceSize size, SceUShort16 type, SceUC
 	msgLen = 0;
 	memberId = 0;
 	withDestination = 0;
-	ret = npMatching2DecodeLobbyChatMessageNotify(data, size, &npId, &memberId, destination,
+	ret = _sceNpMatching2ParsePushLobbyChatMessage(data, size, &npId, &memberId, destination,
 		&withDestination, &msg, &msgLen, &element, &filtered);
 	if (ret >= 0)
 		ret = postMessage(memberId, element.withNpId != 0 ? &element.npId : NULL,
@@ -198,7 +198,7 @@ int Lobby::handleDestroyed(const void *data, SceSize size)
 
 	cause = 0;
 	sceClibMemset(&optData, 0, sizeof(optData));
-	ret = npMatching2DecodeLobbyDestroyedNotify(data, size, &cause, ticket->getTicket(),
+	ret = _sceNpMatching2ParsePushLobbyDeletePresence(data, size, &cause, ticket->getTicket(),
 		&optData);
 	if (ret < 0)
 		return ret;
@@ -299,7 +299,7 @@ int Lobby::handleEnterReply(const void *data, SceSize size, const NpMatching2Ser
 			memberId = member.memberId;
 			m_replyType = member.memberId;
 			m_notifyType = m_lobby.notifyType;
-			ret = npMatching2CreateLobbyDataInternal(lobbyId, memberId, &m_lobby,
+			ret = _sce_np_matching2_alloc_lobby_data_internal(lobbyId, memberId, &m_lobby,
 				&lobby);
 			if (ret >= 0) {
 				if (lobbyData != NULL) {
@@ -345,7 +345,7 @@ int Lobby::handleConnectReply(const void *data, SceSize size, SceNpMatching2Serv
 	me = getReplyType();
 	ret = npMatching2DecodeConnectLobbyReply(data, size, &address, &withAddress);
 	if (ret >= 0) {
-		ret = npMatching2CreateLobbyDataInternal(lobbyId, me, &m_lobby, &lobby);
+		ret = _sce_np_matching2_alloc_lobby_data_internal(lobbyId, me, &m_lobby, &lobby);
 		if (ret >= 0) {
 			if (lobbyData != NULL) {
 				*lobbyData = lobby;
@@ -371,7 +371,7 @@ int Lobby::handleLeaveReply(const void *data, SceSize size, ServerDataSet *serve
 
 	AutoPtr<ServerDataSet> leaveData(ticket);
 
-	ret = npMatching2DecodeLeaveLobbyReply(data, size, ticket->getTicket());
+	ret = _sceNpMatching2ParseLeaveLobby(data, size, ticket->getTicket());
 	if (ret < 0)
 		return ret;
 	if (ticket->getTicket()->size != 0) {
@@ -420,7 +420,7 @@ int Lobby::notifyDestroyed(SceUChar8 cause, int errorCode)
 	return ret;
 }
 
-int npMatching2CreateLobbyDataInternal(SceNpMatching2LobbyId lobbyId,
+int _sce_np_matching2_alloc_lobby_data_internal(SceNpMatching2LobbyId lobbyId,
 	SceNpMatching2LobbyMemberId me, const struct NpMatching2LobbyDataInternalElement *lobby,
 	SceNpMatching2LobbyDataInternal **data)
 {
@@ -480,7 +480,7 @@ int npMatching2SetLobbyMemberSlot(SceNpMatching2LobbyMemberId memberId, SceUChar
 	return npMatching2SetSlotBits(memberId & 0xF, 2, memberId >> 4, memberSlotMask, 64);
 }
 
-int npMatching2MakeLobbyMessageSlotMask(SceNpMatching2CastType castType,
+int _sce_np_matching2_get_lobbyslotmask(SceNpMatching2CastType castType,
 	const SceNpMatching2LobbyMessageDestination *dst, SceUChar8 *memberSlotMask)
 {
 	int ret = 0;

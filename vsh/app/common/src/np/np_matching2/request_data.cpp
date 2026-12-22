@@ -253,7 +253,7 @@ int RoomGroupList::init(const SceUChar8 *memberSlotMask, const SceUChar8 *groupS
 	const struct NpMatching2GroupLabelElement *label, SceUInt32 labelNum,
 	const SceNpMatching2RoomPasswordSlotMask *passwordSlotMask)
 {
-	return npMatching2MakeRoomGroupList(memberSlotMask, groupSlotMask, label, labelNum,
+	return _sce_np_matching2_create_roomgroup(memberSlotMask, groupSlotMask, label, labelNum,
 		*passwordSlotMask, &m_group, &m_groupNum);
 }
 
@@ -261,6 +261,6 @@ SceNpMatching2RoomGroup *RoomGroupList::find(SceUShort16 groupId)
 {
 	SceNpMatching2RoomGroup *group = NULL;
 
-	npMatching2FindRoomGroup(m_group, m_groupNum, groupId, &group);
+	_sce_np_matching2_search_room_group(m_group, m_groupNum, groupId, &group);
 	return group;
 }

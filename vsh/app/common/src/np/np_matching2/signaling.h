@@ -209,7 +209,7 @@ void npMatching2SignalingNotifyRoomMessage(SceUInt32 source, SceNpMatching2Conte
 
 /* the core's pipe message handlers and signaling's callbacks */
 void npMatching2SigHandleCoreMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
-void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
+void _sce_net_i5_signaling_event_conn(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 /*
  * the echo packets (0x58 bytes, offsets ours): the type, both NP ids and session ids, our
  * timestamp, then the address the reply saw us at (masked) or a bandwidth probe's result
@@ -279,19 +279,19 @@ struct NpMatching2SigEchoPacketInfo {
 };
 void npMatching2SigBuildEchoPacket(SceUInt8 *buf, SceUInt8 pktType, NpSigConn *conn,
 	SceUInt32 timeHigh, SceUInt32 timeLow, SceUInt32 peerAddr, SceNetInPort_t peerPort);
-int npMatching2SigSendBandwidthProbe(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+int _sce_net_i5_signaling_send_pp_probe(struct NpMatching2SigGlobal *g, NpSigConn *conn);
 int npMatching2SigSelectCandidate(struct NpMatching2SigGlobal *g, NpSigConn *conn,
 	const NpSigCandidate *cand, SceUInt64 now);
 void npMatching2SigHandleEchoTimeout(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 void npMatching2SigSendPing(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 void npMatching2SigHandleEchoMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 int npMatching2SigRecvEchoPacket(struct NpMatching2SigGlobal *g, int sock);
-void npMatching2SigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
+void _sce_net_i5_signaling_stun_handler(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
 void npMatching2SigRequestCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId reqId,
 	SceNpMatching2Event event, int errorCode, const void *data, void *arg);
 void npMatching2SigRoomEventCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
 	SceNpMatching2Event event, const void *data, void *arg);
-void npMatching2SigRoomMessageCallback(SceNpMatching2ContextId ctxId,
+void _sce_net_i5_signaling_matching2_room_msg_handler(SceNpMatching2ContextId ctxId,
 	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId srcMemberId,
 	SceNpMatching2Event event, const void *data, void *arg);
 /* the handler every signaling context of the library gets: tracks its room members' connections */
@@ -310,33 +310,33 @@ void npMatching2SigResetPort(void);
 int npMatching2SigGetNatPort(SceUShort16 *port);
 
 /* the core: thread, event queue, callouts and the STUN client */
-int npMatching2SigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize);
-int npMatching2SigCoreTerm(void);
-int npMatching2SigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
+int _sce_net_i5_signaling_init(SceInt32 priority, SceInt32 affinity, SceSize stackSize);
+int _sce_net_i5_signaling_term(void);
+int _sce_net_i5_signaling_create_ctx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
 	SceUInt32 *ctxIdOut);
-int npMatching2SigCoreDestroyCtx(SceUInt32 ctxId);
+int _sce_net_i5_signaling_destroy_ctx(SceUInt32 ctxId);
 int npMatching2SigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId,
 	SceUInt32 *connIdOut);
 int npMatching2SigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut,
 	SceNetInAddr *addrOut, SceNetInPort_t *portOut);
 int npMatching2SigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
 	SceNpMatching2SignalingConnectionInfo *info);
-int npMatching2SigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId);
+int _sce_net_i5_signaling_terminate_connection(SceUInt32 ctxId, SceUInt32 connId);
 void npMatching2SigNotifyPing(int result, const SceUInt32 *rtt, void *arg);
 int npMatching2SigCorePing(SceUInt32 ctxId, SceNetInAddr addr, SceNetInPort_t port,
 	SceUInt32 *pingIdOut, void *arg);
-void npMatching2SigCalloutConnTimeout(void *arg);
-void npMatching2SigCalloutRetryHandshake(void *arg);
+void _sce_net_i5_signaling_timeout_handler(void *arg);
+void _sce_net_i5_signaling_short_timer_handler(void *arg);
 void npMatching2SigCalloutPoll(void *arg);
-void npMatching2SigCalloutEchoTimer(void *arg);
-void npMatching2SigCalloutBwProbe(void *arg);
+void _sce_net_i5_signaling_echo_request_timer(void *arg);
+void _sce_net_i5_signaling_pp_probe_timer(void *arg);
 void npMatching2SigCalloutPing(void *arg);
-void npMatching2SigNotifyCtx(struct NpMatching2SigCtx *ctx, SceUInt32 subjectId, SceUInt16 event,
+void _sce_net_i5_signaling_call_handler(struct NpMatching2SigCtx *ctx, SceUInt32 subjectId, SceUInt16 event,
 	int errorCode);
-void npMatching2SigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode);
+void _sce_net_i5_signaling_call_handler_all(NpSigConn *conn, SceUInt16 event, int errorCode);
 int npMatching2SigSendPipeMsg(struct NpMatching2SigMsg msg);
-int npMatching2SigMainThread(SceSize args, void *argp);
-int npMatching2SigEchoThread(SceSize args, void *argp);
+int _sce_net_i5_signaling_event_main(SceSize args, void *argp);
+int _sce_net_i5_signaling_echo_thread(SceSize args, void *argp);
 /* hooks signaling into the context manager, and unhooks it */
 int npMatching2SigAttach(void);
 int npMatching2SigDetach(void);
@@ -360,49 +360,49 @@ int npMatching2SigLookupContext(struct NpMatching2SigGlobal *g, SceNpMatching2Co
 /* the context, request, connection, result and ping lists */
 int npMatching2SigCtxRefLocked(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
 	struct NpMatching2SigCtx **ctxOut);
-int npMatching2SigCtxLookup(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
+int _sce_net_i5_signaling_get_ctx(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
 	struct NpMatching2SigCtx **ctxOut);
-void npMatching2SigCtxRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx);
-int npMatching2SigCtxAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+void _sce_net_i5_signaling_release_ctx(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx);
+int _sce_net_i5_signaling_add_new_ctx(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
 	SceUInt32 *ctxIdOut);
-void npMatching2SigCtxRemove(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
-int npMatching2SigReqLookupById(struct NpMatching2SigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut);
-void npMatching2SigReqRelease(struct NpMatching2SigGlobal *g, NpSigReq *req);
-int npMatching2SigReqAdd(struct NpMatching2SigGlobal *g, NpSigReq *req, SceUInt32 prefix,
+void _sce_net_i5_signaling_destroy_ctx_internal(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
+int _sce_net_i5_signaling_get_req(struct NpMatching2SigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut);
+void _sce_net_i5_signaling_release_req(struct NpMatching2SigGlobal *g, NpSigReq *req);
+int _sce_net_i5_signaling_add_new_req(struct NpMatching2SigGlobal *g, NpSigReq *req, SceUInt32 prefix,
 	SceUInt32 *reqIdOut);
 void npMatching2SigReqRemoveById(struct NpMatching2SigGlobal *g, SceUInt32 reqId);
-int npMatching2SigConnLookupById(struct NpMatching2SigGlobal *g, SceUInt32 connId,
+int _sce_net_i5_signaling_get_conn(struct NpMatching2SigGlobal *g, SceUInt32 connId,
 	NpSigConn **connOut);
 int npMatching2SigConnLookupByIdAny(struct NpMatching2SigGlobal *g, SceUInt32 connId,
 	NpSigConn **connOut);
 int npMatching2SigConnLookupBySeq(struct NpMatching2SigGlobal *g, SceInt32 seqId,
 	NpSigConn **connOut);
-int npMatching2SigConnLookupByNpId(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+int _sce_net_i5_signaling_get_conn_by_npid(struct NpMatching2SigGlobal *g, const SceNpId *localId,
 	const SceNpId *peerId, NpSigConn **connOut);
 void npMatching2SigConnSetState(NpSigConn *conn, SceInt32 state);
-SceUInt32 npMatching2SigRandU32(void);
-int npMatching2SigConnFindOrCreate(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+SceUInt32 _sce_net_i5_signaling_random(void);
+int _sce_net_i5_signaling_create_conn(struct NpMatching2SigGlobal *g, const SceNpId *localId,
 	const SceNpId *peerId, NpSigConn **connOut);
-void npMatching2SigFreeCtxRefList(NpSigCtxRef *head);
-void npMatching2SigFreeCandidateList(NpSigCandidate *head);
-void npMatching2SigConnRelease(struct NpMatching2SigGlobal *g, NpSigConn *conn);
-NpSigCandidate *npMatching2SigFindCandidate(NpSigCandidate *head, SceNetInAddr addr,
+void _sce_net_i5_signaling_free_ctx_entry(NpSigCtxRef *head);
+void _sce_net_i5_signaling_free_clist(NpSigCandidate *head);
+void _sce_net_i5_signaling_release_conn(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+NpSigCandidate *_sce_net_i5_signaling_search_clist(NpSigCandidate *head, SceNetInAddr addr,
 	SceNetInPort_t port);
-void npMatching2SigConnCloseSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+void _sce_net_i5_signaling_destroy_echo_socket(struct NpMatching2SigGlobal *g, NpSigConn *conn);
 /* the reason is for the debug log only (values ours: what each caller ends the connection for) */
 #define NP_MATCHING2_SIG_TERM_REASON_CTX_DESTROYED	1
-void npMatching2SigConnTerminate(struct NpMatching2SigGlobal *g, NpSigConn *conn, int errorCode,
+void _sce_net_i5_signaling_conn_terminate_proc(struct NpMatching2SigGlobal *g, NpSigConn *conn, int errorCode,
 	int reason);
-NpSigCtxRef *npMatching2SigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId);
-int npMatching2SigConnAddCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
-int npMatching2SigConnRemoveCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn,
+NpSigCtxRef *_sce_net_i5_signaling_get_ctx_entry(NpSigConn *conn, SceUInt32 ctxId);
+int _sce_net_i5_signaling_add_ctx_entry(struct NpMatching2SigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
+int _sce_net_i5_signaling_del_ctx_entry(struct NpMatching2SigGlobal *g, NpSigConn *conn,
 	SceUInt32 ctxId);
-void npMatching2SigResultAdd(struct NpMatching2SigGlobal *g, NpSigNetInfoResult *res);
-int npMatching2SigResultPop(struct NpMatching2SigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId,
+void _sce_net_i5_signaling_add_netinfo_result(struct NpMatching2SigGlobal *g, NpSigNetInfoResult *res);
+int _sce_net_i5_signaling_get_netinfo_result(struct NpMatching2SigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId,
 	NpSigNetInfoResult **resOut);
-void npMatching2SigResultPurgeCtx(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
-int npMatching2SigGetLocalIpAddr(SceNetInAddr *addrOut);
-int npMatching2SigConnOpenSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+void _sce_net_i5_signaling_clear_netinfo_result(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
+int _sce_net_i5_signaling_get_local_addr(SceNetInAddr *addrOut);
+int _sce_net_i5_signaling_create_echo_socket(struct NpMatching2SigGlobal *g, NpSigConn *conn);
 void npMatching2SigPingRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping);
 void npMatching2SigPingRemove(struct NpMatching2SigGlobal *g, SceUInt32 pingId);
 int npMatching2SigPingAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping,

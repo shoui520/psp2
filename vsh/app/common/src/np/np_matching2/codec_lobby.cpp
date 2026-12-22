@@ -14,7 +14,7 @@ static int decodeConnectLobbyReplyElement(const struct NpMatching2ElementSpec *s
 static int decodeJoinLobbyReplyElement(const struct NpMatching2ElementSpec *spec,
 	const void *data, SceUShort16 size, void *arg);
 
-int npMatching2EncodeGetLobbyInfoListRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateGetLobbyInfoList(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, const struct NpMatching2ListRange *range,
 	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum)
@@ -74,7 +74,7 @@ struct LobbyInfoListTarget {
 	void *reserved;
 };
 
-int npMatching2DecodeGetLobbyInfoListReply(const void *data, SceSize size, SceUInt32 *startIndex,
+int _sceNpMatching2ParseGetLobbyInfoList(const void *data, SceSize size, SceUInt32 *startIndex,
 	SceUInt32 *total, SceUInt32 *lobbyNum, struct NpMatching2LobbyInfoElement **lobby,
 	SceNpEntitlementId *entitlementId, int *withEntitlementId, SceNpMatching2ServerId serverId,
 	void *reserved)

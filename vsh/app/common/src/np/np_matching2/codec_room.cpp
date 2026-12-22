@@ -21,7 +21,7 @@ static int decodeRoomDataExternalList(const struct NpMatching2ElementSpec *spec,
 static int decodeJoinRoomReplyElement(const struct NpMatching2ElementSpec *spec,
 	const void *data, SceUShort16 size, void *arg);
 
-int npMatching2EncodeSearchRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+int _sceNpMatching2CreateSearchRoomInfoList(void *buf, SceSize size, SceNpMatching2RequestId requestId,
 	SceUInt32 userId, const NpMatching2ServerData *sessionKey, SceUShort16 command,
 	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
 	const struct NpMatching2ListRange *range, SceNpMatching2FlagAttr flagFilter,
@@ -128,7 +128,7 @@ struct SearchRoomTarget {
 	struct NpMatching2RoomDataExternalElement **room;
 };
 
-int npMatching2DecodeSearchRoomReply(const void *data, SceSize size, SceUInt32 *startIndex,
+int _sceNpMatching2ParseSearchRoomInfoList(const void *data, SceSize size, SceUInt32 *startIndex,
 	SceUInt32 *total, SceUInt32 *roomNum, struct NpMatching2RoomDataExternalElement **room)
 {
 	struct SearchRoomTarget target;
@@ -313,7 +313,7 @@ int npMatching2DecodeRoomClosedReply(void)
 	return 0;
 }
 
-int npMatching2EncodeGetRoomMemberDataExternalListRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateGetRoomMemberInfoList(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
 	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum)
@@ -373,7 +373,7 @@ struct RoomMemberDataExternalListTarget {
 	SceNpMatching2RoomMemberDataExternal *last;
 };
 
-int npMatching2DecodeGetRoomMemberDataExternalListReply(const void *data, SceSize size,
+int _sceNpMatching2ParseGetRoomMemberInfoList(const void *data, SceSize size,
 	SceUShort16 *memberNum, SceNpMatching2RoomMemberDataExternal **member)
 {
 	struct RoomMemberDataExternalListTarget target;
@@ -402,7 +402,7 @@ void npMatching2FreeRoomMemberDataExternalArray(SceNpMatching2RoomMemberDataExte
 		npMatching2Free(member);
 }
 
-int npMatching2EncodeSetRoomDataExternalRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateSetRoomInfo(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
 	const SceNpMatching2IntAttr *intAttr, SceUInt32 intAttrNum,
@@ -462,12 +462,12 @@ int npMatching2EncodeSetRoomDataExternalRequest(void *buf, SceSize size,
 	return ret;
 }
 
-int npMatching2DecodeSetRoomDataExternalReply(void)
+int _sceNpMatching2ParseSetRoomInfo(void)
 {
 	return 0;
 }
 
-int npMatching2EncodeGetRoomDataExternalListRequest(void *buf, SceSize size,
+int _sceNpMatching2CreateGetRoomInfoList(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, const SceNpMatching2RoomNumber *roomNumber,
 	SceUInt32 roomNumberNum, const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum)
@@ -525,7 +525,7 @@ struct RoomDataExternalListTarget {
 	struct NpMatching2RoomDataExternalElement **room;
 };
 
-int npMatching2DecodeGetRoomDataExternalListReply(const void *data, SceSize size,
+int _sceNpMatching2ParseGetRoomInfoList(const void *data, SceSize size,
 	SceUShort16 *roomNum, struct NpMatching2RoomDataExternalElement **room)
 {
 	struct RoomDataExternalListTarget target;

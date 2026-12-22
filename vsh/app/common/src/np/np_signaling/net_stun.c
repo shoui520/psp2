@@ -136,14 +136,14 @@ static int stunCoreCreateCtx(SceInt32 priority, SceInt32 affinity, const char *s
 static int stunCoreDestroyCtx(SceUInt32 ctxId);
 static int stunCoreStartNatType(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
 static int stunCoreStartMappedAddr(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
-static int stunThreadMain(SceSize args, void *argp);
-static int stunBuildRequest(void *buf, SceSize bufSize, const SceUInt8 *tid,
+static int _sce_net_stun_thread(SceSize args, void *argp);
+static int _sce_net_stun_build_binding_request(void *buf, SceSize bufSize, const SceUInt8 *tid,
 			    const NetStunReqAttr *req);
-static int stunParseResponse(void *buf, SceSize bufLen, const SceUInt8 *tid,
+static int _sce_net_stun_parse_binding_response(void *buf, SceSize bufLen, const SceUInt8 *tid,
 			     NetStunRespAttr *resp);
 
 /* 0x81005c78 */
-int netStunInit(SceSize poolSize, SceUInt32 (*randFunc)(void))
+int _sce_net_stun_init(SceSize poolSize, SceUInt32 (*randFunc)(void))
 {
 	int ret;
 
@@ -161,7 +161,7 @@ int netStunInit(SceSize poolSize, SceUInt32 (*randFunc)(void))
 }
 
 /* 0x81005cb8 */
-int netStunTerm(void)
+int _sce_net_stun_term(void)
 {
 	int ret;
 
@@ -177,7 +177,7 @@ int netStunTerm(void)
 }
 
 /* 0x81005ce0 */
-int netStunCreateCtx(SceInt32 priority, SceInt32 affinity, const char *serverHost,
+int _sce_net_stun_create_context(SceInt32 priority, SceInt32 affinity, const char *serverHost,
 		     SceUInt16 serverPort, const NetStunAuthOpt *opt, NetStunCallback cb,
 		     SceUInt32 *ctxIdOut)
 {
@@ -188,7 +188,7 @@ int netStunCreateCtx(SceInt32 priority, SceInt32 affinity, const char *serverHos
 }
 
 /* 0x81005d12 */
-int netStunDestroyCtx(SceUInt32 ctxId)
+int _sce_net_stun_destroy_context(SceUInt32 ctxId)
 {
 	if (s_stunInitialized == 0)
 		return NET_STUN_ERR_NOT_INIT;
@@ -197,7 +197,7 @@ int netStunDestroyCtx(SceUInt32 ctxId)
 }
 
 /* 0x81005d34 */
-int netStunStartNatType(SceUInt32 ctxId, int sock, SceUInt32 reqArg)
+int _sce_net_stun_test_request_with_socket(SceUInt32 ctxId, int sock, SceUInt32 reqArg)
 {
 	if (s_stunInitialized == 0)
 		return NET_STUN_ERR_NOT_INIT;
@@ -206,7 +206,7 @@ int netStunStartNatType(SceUInt32 ctxId, int sock, SceUInt32 reqArg)
 }
 
 /* 0x81005d56 */
-int netStunStartMappedAddr(SceUInt32 ctxId, int sock, SceUInt32 reqArg)
+int _sce_net_stun_binding_request_with_socket(SceUInt32 ctxId, int sock, SceUInt32 reqArg)
 {
 	if (s_stunInitialized == 0)
 		return NET_STUN_ERR_NOT_INIT;
@@ -370,7 +370,7 @@ static int stunCoreCreateCtx(SceInt32 priority, SceInt32 affinity, const char *s
 	if (ret < 0)
 		goto fail;
 
-	ret = sceKernelCreateThread("SceNetStun", stunThreadMain, priority, 0x8000, 0,
+	ret = sceKernelCreateThread("SceNetStun", _sce_net_stun_thread, priority, 0x8000, 0,
 				    affinity, NULL);
 	ctx->threadId = ret;
 	if (ret < 0)
@@ -557,7 +557,7 @@ static int stunTransact(int sendSock, int recvSock, const SceNetSockaddrIn *dest
 				timeoutUs = 1600000;
 		}
 
-		ret = stunBuildRequest(pktBuf, pktBufSize, (const SceUInt8 *)tid, req);
+		ret = _sce_net_stun_build_binding_request(pktBuf, pktBufSize, (const SceUInt8 *)tid, req);
 		if (ret < 0)
 			break;
 
@@ -627,7 +627,7 @@ static int stunTransact(int sendSock, int recvSock, const SceNetSockaddrIn *dest
 
 			if (expectAddr->sin_family == from.sin_family &&
 			    expectAddr->sin_addr.s_addr == from.sin_addr.s_addr) {
-				ret = stunParseResponse(pktBuf, (SceSize)rlen,
+				ret = _sce_net_stun_parse_binding_response(pktBuf, (SceSize)rlen,
 							(const SceUInt8 *)tid, resp);
 				if (ret >= 0)
 					goto done;
@@ -1269,7 +1269,7 @@ finish:
 }
 
 /* 0x81007340 */
-static int stunThreadMain(SceSize args, void *argp)
+static int _sce_net_stun_thread(SceSize args, void *argp)
 {
 	NetStunCtx *ctx;
 	NetStunPipeMsg msg;
@@ -1318,7 +1318,7 @@ exit_thread:
 }
 
 /* 0x81007438 */
-static int stunBuildRequest(void *buf, SceSize bufSize, const SceUInt8 *tid,
+static int _sce_net_stun_build_binding_request(void *buf, SceSize bufSize, const SceUInt8 *tid,
 			    const NetStunReqAttr *req)
 {
 	SceUInt8 *base = (SceUInt8 *)buf;
@@ -1457,7 +1457,7 @@ static int stunBuildRequest(void *buf, SceSize bufSize, const SceUInt8 *tid,
 }
 
 /* 0x8100779a */
-static int stunParseResponse(void *buf, SceSize bufLen, const SceUInt8 *tid,
+static int _sce_net_stun_parse_binding_response(void *buf, SceSize bufLen, const SceUInt8 *tid,
 			     NetStunRespAttr *resp)
 {
 	SceUInt8 *base = (SceUInt8 *)buf;

@@ -32,14 +32,14 @@ int sceNpSignalingInit(SceSize poolSize, SceInt32 threadPriority, SceInt32 cpuAf
 			SceSize stack = threadStackSize;
 			if (stack == 0)
 				stack = SCE_NP_SIGNALING_THREAD_STACK_SIZE_DEFAULT;
-			ret = sigCoreInit(prio, cpuAffinityMask, stack);
+			ret = _sce_net_i5_signaling_init(prio, cpuAffinityMask, stack);
 			if (ret >= 0) {
 				ret = sigCoreStartEchoThread();
 				if (ret >= 0) {
 					s_sigInitialized = 1;
 					return 0;
 				}
-				sigCoreTerm();
+				_sce_net_i5_signaling_term();
 			}
 			sigImpsTerm();
 		}
@@ -53,7 +53,7 @@ int sceNpSignalingTerm(void)
 	if (s_sigInitialized == 0)
 		return SCE_NP_SIGNALING_ERROR_NOT_INITIALIZED;
 
-	sigCoreTerm();
+	_sce_net_i5_signaling_term();
 	sigImpsTerm();
 	sigMemTerm();
 	s_sigInitialized = 0;
@@ -74,7 +74,7 @@ int sceNpSignalingCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, 
 	sceClibMemcpy_safe(&localId, npId, sizeof(localId));
 	ret = SceNpCommon_256670D6(&localId, 0);
 	if (ret >= 0)
-		ret = sigCoreCreateCtx(&localId, handler, arg, ctxId);
+		ret = _sce_net_i5_signaling_create_ctx(&localId, handler, arg, ctxId);
 	return ret;
 }
 
@@ -82,7 +82,7 @@ int sceNpSignalingDestroyCtx(SceUInt32 ctxId)
 {
 	if (s_sigInitialized == 0)
 		return SCE_NP_SIGNALING_ERROR_NOT_INITIALIZED;
-	return sigCoreDestroyCtx(ctxId);
+	return _sce_net_i5_signaling_destroy_ctx(ctxId);
 }
 
 int sceNpSignalingActivateConnection(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *connId)
@@ -113,7 +113,7 @@ int sceNpSignalingTerminateConnection(SceUInt32 ctxId, SceUInt32 connId)
 {
 	if (s_sigInitialized == 0)
 		return SCE_NP_SIGNALING_ERROR_NOT_INITIALIZED;
-	return sigCoreTerminateConnection(ctxId, connId);
+	return _sce_net_i5_signaling_terminate_connection(ctxId, connId);
 }
 
 int sceNpSignalingGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *connStatus,

@@ -27,7 +27,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 	}
 	sceClibMemset(node, 0, sizeof(*node));
 	node->type = 1u;
-	ret = npMatching2SigGetLocalIpAddr(&localIp);
+	ret = _sce_net_i5_signaling_get_local_addr(&localIp);
 	if (ret < 0)
 		goto fail;
 	list = node;
@@ -38,7 +38,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 	    g->natStatus == SCE_NP_MATCHING2_SIGNALING_NETINFO_NAT_STATUS_TYPE)
 		goto send;
 	if ((g->upnpFlags & 2u) != 0 &&
-	    npMatching2SigFindCandidate(list, g->upnpExtAddr, g->localPort) == NULL) {
+	    _sce_net_i5_signaling_search_clist(list, g->upnpExtAddr, g->localPort) == NULL) {
 		node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 		if (node == NULL) {
 			ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
@@ -51,7 +51,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 		node->next = list;
 		list = node;
 	}
-	if (npMatching2SigFindCandidate(list, g->natMappedAddr, g->localPort) == NULL) {
+	if (_sce_net_i5_signaling_search_clist(list, g->natMappedAddr, g->localPort) == NULL) {
 		node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 		if (node == NULL) {
 			ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
@@ -69,7 +69,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 	if (conn->echoSock < 0) {
 		/* the global STUN's mapping */
 		if (g->stunState == NP_SIG_STUN_MAPPED &&
-		    npMatching2SigFindCandidate(list, g->mappedAddr, g->mappedPort) == NULL) {
+		    _sce_net_i5_signaling_search_clist(list, g->mappedAddr, g->mappedPort) == NULL) {
 			node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 			if (node == NULL) {
 				ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
@@ -88,7 +88,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 		/* the connection's own mapping, and the ports the NAT is likely to give next */
 		SceNetInPort_t mappedPort = conn->connMappedPort;
 
-		if (npMatching2SigFindCandidate(list, g->natMappedAddr, mappedPort) == NULL) {
+		if (_sce_net_i5_signaling_search_clist(list, g->natMappedAddr, mappedPort) == NULL) {
 			node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 			if (node == NULL) {
 				ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
@@ -105,7 +105,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 			SceNetInPort_t predPort = sceNetHtons((SceUInt16)(sceNetNtohs(conn->connMappedPort) +
 				i * g->natPortDelta));
 
-			if (npMatching2SigFindCandidate(list, g->natMappedAddr, predPort) == NULL) {
+			if (_sce_net_i5_signaling_search_clist(list, g->natMappedAddr, predPort) == NULL) {
 				node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 				if (node == NULL) {
 					ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
@@ -121,7 +121,7 @@ static int npMatching2SigSendCandidateOffer(struct NpMatching2SigGlobal *g, NpSi
 		}
 		goto send;
 	}
-	if (npMatching2SigFindCandidate(list, g->natMappedAddr, conn->connLocalPort) == NULL) {
+	if (_sce_net_i5_signaling_search_clist(list, g->natMappedAddr, conn->connLocalPort) == NULL) {
 		/* a port-preserving NAT */
 		node = (NpSigCandidate *)npMatching2Malloc(sizeof(*node));
 		if (node == NULL) {
@@ -153,7 +153,7 @@ fail:
 		npMatching2Free(node);
 out:
 	if (list != NULL)
-		npMatching2SigFreeCandidateList(list);
+		_sce_net_i5_signaling_free_clist(list);
 	return ret;
 }
 
@@ -184,7 +184,7 @@ static int npMatching2SigStartHandshake(struct NpMatching2SigGlobal *g, NpSigCon
 				return ret;
 		} else {
 			if (g->stunState != NP_SIG_STUN_MAPPING) {
-				ret = netStunStartMappedAddr(g->stunMappedCtxId, g->stunSock, 0);
+				ret = _sce_net_stun_binding_request_with_socket(g->stunMappedCtxId, g->stunSock, 0);
 				if (ret < 0)
 					return ret;
 				g->stunState = NP_SIG_STUN_MAPPING;
@@ -192,14 +192,14 @@ static int npMatching2SigStartHandshake(struct NpMatching2SigGlobal *g, NpSigCon
 			npMatching2SigConnSetState(conn, NP_SIG_STATE_WAIT_GLOBAL_STUN);
 		}
 	} else if (g->natPortPreserve == 1) {
-		npMatching2SigConnOpenSockets(g, conn);
+		_sce_net_i5_signaling_create_echo_socket(g, conn);
 		ret = npMatching2SigSendCandidateOffer(g, conn);
 		if (ret < 0)
 			return ret;
 	} else if (g->connStunBusy == 1) {
 		/* another connection's STUN runs: go without ours if the peer is behind our NAT */
 		if ((conn->flags & NP_SIG_CONN_FLAG_PEER_OFFERED) != 0 &&
-		    npMatching2SigFindCandidate(conn->candidates, g->natMappedAddr, 0) != NULL) {
+		    _sce_net_i5_signaling_search_clist(conn->candidates, g->natMappedAddr, 0) != NULL) {
 			conn->flags |= NP_SIG_CONN_FLAG_SKIP_REFLEXIVE;
 			ret = npMatching2SigSendCandidateOffer(g, conn);
 			if (ret < 0)
@@ -211,14 +211,14 @@ static int npMatching2SigStartHandshake(struct NpMatching2SigGlobal *g, NpSigCon
 		}
 	} else {
 		conn->flags |= NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
-		npMatching2SigConnOpenSockets(g, conn);
-		ret = netStunStartMappedAddr(g->stunMappedCtxId, conn->dummySock, conn->connId);
+		_sce_net_i5_signaling_create_echo_socket(g, conn);
+		ret = _sce_net_stun_binding_request_with_socket(g->stunMappedCtxId, conn->dummySock, conn->connId);
 		if (ret >= 0) {
 			npMatching2SigConnSetState(conn, NP_SIG_STATE_WAIT_CONN_STUN);
 			g->connStunBusy = 1;
 			conn->flags |= NP_SIG_CONN_FLAG_OWNS_STUN_LOCK;
 		} else {
-			npMatching2SigConnCloseSockets(g, conn);
+			_sce_net_i5_signaling_destroy_echo_socket(g, conn);
 			conn->flags &= ~NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
 			ret = npMatching2SigSendCandidateOffer(g, conn);
 			if (ret < 0)
@@ -228,11 +228,11 @@ static int npMatching2SigStartHandshake(struct NpMatching2SigGlobal *g, NpSigCon
 
 	if (conn->state == NP_SIG_STATE_WAIT_RETRY) {
 		SceNpCommon_40724BEA(&g->calloutCtx, &conn->timeoutCallout, 100000ULL,
-			npMatching2SigCalloutRetryHandshake, (void *)conn->connId);
+			_sce_net_i5_signaling_short_timer_handler, (void *)conn->connId);
 		conn->remainingTimeoutUs -= 100000;
 	} else {
 		SceNpCommon_40724BEA(&g->calloutCtx, &conn->timeoutCallout,
-			(SceUInt64)(SceInt64)conn->remainingTimeoutUs, npMatching2SigCalloutConnTimeout,
+			(SceUInt64)(SceInt64)conn->remainingTimeoutUs, _sce_net_i5_signaling_timeout_handler,
 			(void *)conn->connId);
 	}
 	return ret;
@@ -279,7 +279,7 @@ static void npMatching2SigHandleConnStun(struct NpMatching2SigGlobal *g,
 	NpSigConn *conn = NULL;
 	SceSize sent;
 
-	if (npMatching2SigConnLookupById(g, msg.subject, &conn) >= 0) {
+	if (_sce_net_i5_signaling_get_conn(g, msg.subject, &conn) >= 0) {
 		switch (msg.type) {
 		case NP_SIG_MSG_CONN_STUN_OK:
 			conn->flags &= ~NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
@@ -287,7 +287,7 @@ static void npMatching2SigHandleConnStun(struct NpMatching2SigGlobal *g,
 			break;
 		case NP_SIG_MSG_CONN_STUN_ERR:
 			conn->flags &= ~NP_SIG_CONN_FLAG_STUN_IN_FLIGHT;
-			npMatching2SigConnCloseSockets(g, conn);
+			_sce_net_i5_signaling_destroy_echo_socket(g, conn);
 			break;
 		}
 		if (conn->state == NP_SIG_STATE_WAIT_CONN_STUN) {
@@ -297,7 +297,7 @@ static void npMatching2SigHandleConnStun(struct NpMatching2SigGlobal *g,
 		}
 	}
 	if (conn != NULL)
-		npMatching2SigConnRelease(g, conn);
+		_sce_net_i5_signaling_release_conn(g, conn);
 }
 
 /* both sides chose: give the network the peer's key and tell the contexts */
@@ -323,7 +323,7 @@ static int npMatching2SigEstablishConn(struct NpMatching2SigGlobal *g, NpSigConn
 		return ret;
 
 	npMatching2SigConnSetState(conn, NP_SIG_STATE_ESTABLISHED);
-	npMatching2SigNotifyConn(conn, SCE_NP_MATCHING2_SIGNALING_EVENT_ESTABLISHED, 0);
+	_sce_net_i5_signaling_call_handler_all(conn, SCE_NP_MATCHING2_SIGNALING_EVENT_ESTABLISHED, 0);
 	if (conn->ctxRefs != NULL) {
 		if ((conn->flags & NP_SIG_CONN_FLAG_NOTIFIED_ACTIVE) == 0) {
 			ret = npMatching2SigSendPeerEmptyMsg(conn, NP_MATCHING2_SIG_PEER_MSG_ACTIVATED);
@@ -334,11 +334,11 @@ static int npMatching2SigEstablishConn(struct NpMatching2SigGlobal *g, NpSigConn
 	} else {
 		/* nobody uses it yet */
 		SceNpCommon_40724BEA(&g->calloutCtx, &conn->timeoutCallout, 60000000ULL,
-			npMatching2SigCalloutConnTimeout, (void *)conn->connId);
+			_sce_net_i5_signaling_timeout_handler, (void *)conn->connId);
 	}
 	if ((conn->flags & NP_SIG_CONN_FLAG_PEER_ACTIVE) != 0)
-		npMatching2SigNotifyConn(conn, NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED, 0);
-	return npMatching2SigSendBandwidthProbe(g, conn);
+		_sce_net_i5_signaling_call_handler_all(conn, NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED, 0);
+	return _sce_net_i5_signaling_send_pp_probe(g, conn);
 }
 
 /* the peer's answer to our offer or selection */
@@ -386,9 +386,9 @@ static void npMatching2SigHandleImpsAck(struct NpMatching2SigGlobal *g,
 	}
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 }
 
@@ -402,7 +402,7 @@ static void npMatching2SigHandleConnDead(struct NpMatching2SigGlobal *g,
 
 	switch (msg.type) {
 	case NP_SIG_MSG_PEER_TERM:
-		ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+		ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 		break;
 	case NP_SIG_MSG_CONN_STALE:
 		ret = npMatching2SigConnLookupByIdAny(g, msg.subject, &conn);
@@ -412,13 +412,13 @@ static void npMatching2SigHandleConnDead(struct NpMatching2SigGlobal *g,
 		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TERMINATED_BY_PEER;
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
-			npMatching2SigFreeCandidateList(payload->candidates);
+			_sce_net_i5_signaling_free_clist(payload->candidates);
 		npMatching2Free(payload);
 	}
 }
@@ -429,33 +429,33 @@ static void npMatching2SigHandlePeerActive(struct NpMatching2SigGlobal *g,
 {
 	NpSigConn *conn = NULL;
 	NpSigPeerPayload *payload = (NpSigPeerPayload *)msg.data[0];
-	int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 	if (ret >= 0) {
 		switch (msg.type) {
 		case NP_SIG_MSG_PEER_ACTIVATED:
 			conn->flags |= NP_SIG_CONN_FLAG_PEER_ACTIVE;
 			if (conn->state == NP_SIG_STATE_ESTABLISHED) {
-				npMatching2SigNotifyConn(conn, NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED, 0);
-				npMatching2SigNotifyConn(conn, NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED, 0);
+				_sce_net_i5_signaling_call_handler_all(conn, NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED, 0);
+				_sce_net_i5_signaling_call_handler_all(conn, NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED, 0);
 			}
 			break;
 		case NP_SIG_MSG_PEER_DEACTIVATED:
 			conn->flags &= ~NP_SIG_CONN_FLAG_PEER_ACTIVE;
 			if (conn->state == NP_SIG_STATE_ESTABLISHED)
-				npMatching2SigNotifyConn(conn, NP_MATCHING2_SIG_EVENT_PEER_DEACTIVATED, 0);
+				_sce_net_i5_signaling_call_handler_all(conn, NP_MATCHING2_SIG_EVENT_PEER_DEACTIVATED, 0);
 			break;
 		}
 	}
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
-			npMatching2SigFreeCandidateList(payload->candidates);
+			_sce_net_i5_signaling_free_clist(payload->candidates);
 		npMatching2Free(payload);
 	}
 }
@@ -466,10 +466,10 @@ static inline void npMatching2SigHandleActivate(struct NpMatching2SigGlobal *g,
 {
 	struct NpMatching2SigCtx *ctx = NULL;
 	NpSigConn *conn = NULL;
-	int ret = npMatching2SigCtxLookup(g, msg.data[1], &ctx);
+	int ret = _sce_net_i5_signaling_get_ctx(g, msg.data[1], &ctx);
 
 	if (ret >= 0) {
-		ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+		ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 		if (ret >= 0) {
 			switch ((SceUInt32)conn->state) {
 			case NP_SIG_STATE_INIT:
@@ -478,7 +478,7 @@ static inline void npMatching2SigHandleActivate(struct NpMatching2SigGlobal *g,
 				break;
 			case NP_SIG_STATE_ESTABLISHED:
 				SceNpCommon_BDCD318E(&g->calloutCtx, &conn->timeoutCallout, NULL);
-				npMatching2SigNotifyCtx(ctx, conn->connId,
+				_sce_net_i5_signaling_call_handler(ctx, conn->connId,
 					SCE_NP_MATCHING2_SIGNALING_EVENT_ESTABLISHED, 0);
 				if ((conn->flags & NP_SIG_CONN_FLAG_NOTIFIED_ACTIVE) == 0) {
 					ret = npMatching2SigSendPeerEmptyMsg(conn,
@@ -488,7 +488,7 @@ static inline void npMatching2SigHandleActivate(struct NpMatching2SigGlobal *g,
 					conn->flags |= NP_SIG_CONN_FLAG_NOTIFIED_ACTIVE;
 				}
 				if ((conn->flags & NP_SIG_CONN_FLAG_PEER_ACTIVE) != 0)
-					npMatching2SigNotifyCtx(ctx, conn->connId,
+					_sce_net_i5_signaling_call_handler(ctx, conn->connId,
 						NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED, 0);
 				break;
 			}
@@ -496,12 +496,12 @@ static inline void npMatching2SigHandleActivate(struct NpMatching2SigGlobal *g,
 	}
 	if (ctx != NULL) {
 		if (conn != NULL && ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (ctx != NULL)
-			npMatching2SigCtxRelease(g, ctx);
+			_sce_net_i5_signaling_release_ctx(g, ctx);
 	}
 	if (conn != NULL)
-		npMatching2SigConnRelease(g, conn);
+		_sce_net_i5_signaling_release_conn(g, conn);
 }
 
 /* the last context stopped using the connection: tell the peer and let it time out */
@@ -509,12 +509,12 @@ static inline void npMatching2SigHandleDeactivate(struct NpMatching2SigGlobal *g
 	struct NpMatching2SigMsg msg)
 {
 	NpSigConn *conn = NULL;
-	int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 	if (ret >= 0 && conn->state == NP_SIG_STATE_ESTABLISHED && conn->ctxRefs == NULL) {
 		SceNpCommon_BDCD318E(&g->calloutCtx, &conn->timeoutCallout, NULL);
 		SceNpCommon_40724BEA(&g->calloutCtx, &conn->timeoutCallout, 60000000ULL,
-			npMatching2SigCalloutConnTimeout, (void *)conn->connId);
+			_sce_net_i5_signaling_timeout_handler, (void *)conn->connId);
 		if ((conn->flags & NP_SIG_CONN_FLAG_NOTIFIED_ACTIVE) != 0) {
 			ret = npMatching2SigSendPeerEmptyMsg(conn, NP_MATCHING2_SIG_PEER_MSG_DEACTIVATED);
 			if (ret >= 0)
@@ -523,9 +523,9 @@ static inline void npMatching2SigHandleDeactivate(struct NpMatching2SigGlobal *g
 	}
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 }
 
@@ -536,14 +536,14 @@ static inline void npMatching2SigHandlePeerOffer(struct NpMatching2SigGlobal *g,
 	NpSigPeerPayload *payload = (NpSigPeerPayload *)msg.data[0];
 	NpSigConn *conn = NULL;
 	SceSize sent;
-	int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 	if (ret >= 0) {
 		conn->peerSessionId = payload->sessionId1;
 		sceClibMemcpy_safe(conn->peerKey, payload->key, sizeof(conn->peerKey));
 		conn->peerNatStatus = payload->natStatus;
 		if (conn->candidates != NULL)
-			npMatching2SigFreeCandidateList(conn->candidates);
+			_sce_net_i5_signaling_free_clist(conn->candidates);
 		conn->candidates = payload->candidates;
 		payload->candidates = NULL;
 		conn->flags |= NP_SIG_CONN_FLAG_PEER_OFFERED;
@@ -565,13 +565,13 @@ static inline void npMatching2SigHandlePeerOffer(struct NpMatching2SigGlobal *g,
 	}
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
-			npMatching2SigFreeCandidateList(payload->candidates);
+			_sce_net_i5_signaling_free_clist(payload->candidates);
 		npMatching2Free(payload);
 	}
 }
@@ -583,7 +583,7 @@ static inline void npMatching2SigHandlePeerSelect(struct NpMatching2SigGlobal *g
 	NpSigPeerPayload *payload = (NpSigPeerPayload *)msg.data[0];
 	int order;
 	NpSigConn *conn = NULL;
-	int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 	if (ret >= 0) {
 		ret = sceNpCmpNpIdInOrder(&conn->localNpId, &conn->peerNpId, &order);
@@ -620,13 +620,13 @@ static inline void npMatching2SigHandlePeerSelect(struct NpMatching2SigGlobal *g
 	}
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
+			_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 	if (payload != NULL) {
 		if (payload->candidates != NULL)
-			npMatching2SigFreeCandidateList(payload->candidates);
+			_sce_net_i5_signaling_free_clist(payload->candidates);
 		npMatching2Free(payload);
 	}
 }
@@ -636,24 +636,24 @@ static inline void npMatching2SigHandleTerminate(struct NpMatching2SigGlobal *g,
 	struct NpMatching2SigMsg msg)
 {
 	NpSigConn *conn = NULL;
-	int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 	if (ret >= 0 && msg.type == NP_SIG_MSG_TERMINATE)
 		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TERMINATED_BY_MYSELF;
 	if (conn != NULL) {
 		if (ret < 0) {
 			if (msg.type == NP_SIG_MSG_TERMINATE)
-				npMatching2SigConnTerminate(g, conn, ret,
+				_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret,
 					NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			else
-				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_NONE);
+				_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_NONE);
 		}
 		if (conn != NULL)
-			npMatching2SigConnRelease(g, conn);
+			_sce_net_i5_signaling_release_conn(g, conn);
 	}
 }
 
-void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
+void _sce_net_i5_signaling_event_conn(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
 {
 	switch (msg.type) {
 	case NP_SIG_MSG_ACTIVATE:
@@ -673,17 +673,17 @@ void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 		break;
 	case NP_SIG_MSG_STUN_READY: {
 		NpSigConn *conn = NULL;
-		int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+		int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 		if (ret >= 0 && (conn->state == NP_SIG_STATE_WAIT_GLOBAL_STUN ||
 				 conn->state == NP_SIG_STATE_WAIT_CONN_STUN))
 			ret = npMatching2SigSendCandidateOffer(g, conn);
 		if (conn != NULL) {
 			if (ret < 0)
-				npMatching2SigConnTerminate(g, conn, ret,
+				_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret,
 					NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			if (conn != NULL)
-				npMatching2SigConnRelease(g, conn);
+				_sce_net_i5_signaling_release_conn(g, conn);
 		}
 		break;
 	}
@@ -704,16 +704,16 @@ void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 		break;
 	case NP_SIG_MSG_CONN_TIMEOUT: {
 		NpSigConn *conn = NULL;
-		int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+		int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 		if (ret >= 0)
 			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TIMEOUT;
 		if (conn != NULL) {
 			if (ret < 0)
-				npMatching2SigConnTerminate(g, conn, ret,
+				_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret,
 					NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			if (conn != NULL)
-				npMatching2SigConnRelease(g, conn);
+				_sce_net_i5_signaling_release_conn(g, conn);
 		}
 		break;
 	}
@@ -725,16 +725,16 @@ void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 		break;
 	case NP_SIG_MSG_RETRY_HANDSHAKE: {
 		NpSigConn *conn = NULL;
-		int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+		int ret = _sce_net_i5_signaling_get_conn(g, msg.subject, &conn);
 
 		if (ret >= 0 && conn->state == NP_SIG_STATE_WAIT_RETRY)
 			ret = npMatching2SigStartHandshake(g, conn);
 		if (conn != NULL) {
 			if (ret < 0)
-				npMatching2SigConnTerminate(g, conn, ret,
+				_sce_net_i5_signaling_conn_terminate_proc(g, conn, ret,
 					NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			if (conn != NULL)
-				npMatching2SigConnRelease(g, conn);
+				_sce_net_i5_signaling_release_conn(g, conn);
 		}
 		break;
 	}

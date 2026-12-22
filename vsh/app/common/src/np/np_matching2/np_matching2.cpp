@@ -63,7 +63,7 @@ int sceNpMatching2Init(SceSize poolSize, SceInt32 threadPriority, SceInt32 cpuAf
 		npMatching2SignalingSetOption(1);
 		SceNpMatching2_B096B7A9(NP_MATCHING2_SIGNALING_PORT_OPTION);
 	}
-	ret = npMatching2SignalingInit(
+	ret = _sce_net_i5_signaling_matching2_init(
 		threadPriority != 0 ? threadPriority : NP_MATCHING2_THREAD_PRIORITY_DEFAULT,
 		cpuAffinityMask);
 	if (ret < 0)
@@ -77,7 +77,7 @@ int sceNpMatching2Init(SceSize poolSize, SceInt32 threadPriority, SceInt32 cpuAf
 	return 0;
 
 error_signaling:
-	npMatching2SignalingTerm();
+	_sce_net_i5_signaling_matching2_term();
 error_ctxmgr:
 	CtxMgr::getInstance()->term();
 error_instance:
@@ -99,7 +99,7 @@ int sceNpMatching2Term(void)
 		return SCE_NP_MATCHING2_ERROR_NOT_INITIALIZED;
 
 	sdkVersion = SceLibKernel_9F793F84();
-	npMatching2SignalingTerm();
+	_sce_net_i5_signaling_matching2_term();
 	CtxMgr::getInstance()->term();
 	CtxMgr::destroyInstance();
 	NpAdapter::destroy();
@@ -128,7 +128,7 @@ int sceNpMatching2CreateContext(const SceNpId *npId, const SceNpCommunicationId 
 	id = 0;
 	ret = CtxMgr::getInstance()->createContext(npId, commId, passPhrase, &id);
 	if (ret >= 0) {
-		ret = npMatching2SignalingCreateContext(npId, id);
+		ret = _sce_net_i5_signaling_matching2_create_context(npId, id);
 		if (ret >= 0) {
 			*ctxId = id;
 			return 0;
@@ -148,7 +148,7 @@ int sceNpMatching2DestroyContext(SceNpMatching2ContextId ctxId)
 		return SCE_NP_MATCHING2_ERROR_NOT_INITIALIZED;
 
 	result = 0;
-	ret = npMatching2SignalingDestroyContext(ctxId);
+	ret = _sce_net_i5_signaling_matching2_destroy_context(ctxId);
 	if (ret < 0)
 		result = ret;
 	ret = CtxMgr::getInstance()->destroyContext(ctxId);

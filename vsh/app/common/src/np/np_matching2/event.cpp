@@ -63,10 +63,10 @@ int RoomDataInternalUpdateEvent::init(const struct NpMatching2RoomDataInternalEl
 	SceUInt32 k;
 	int ret;
 
-	ret = npMatching2MakeRoomDataInternal(0, room, &m_room);
+	ret = _sce_np_matching2_alloc_room_data_internal(0, room, &m_room);
 	if (ret < 0)
 		goto error;
-	ret = npMatching2MakeRoomMemberDataInternalList(member, myMemberId, m_room.roomGroup,
+	ret = _sce_np_matching2_alloc_room_member_data_internal_list(member, myMemberId, m_room.roomGroup,
 		m_room.roomGroupNum, &m_room.memberList);
 	if (ret < 0)
 		goto error;
@@ -162,7 +162,7 @@ int RoomMemberDataInternalUpdateEvent::init(
 	SceUShort16 j;
 	int ret;
 
-	ret = npMatching2SetRoomMemberDataInternal(member, NULL, &m_member);
+	ret = _sce_np_matching2_alloc_room_member_data_internal(member, NULL, &m_member);
 	if (ret < 0)
 		goto error;
 	ret = m_group.init(room->slot, room->group, room->groupLabel, room->groupLabelNum,
@@ -250,7 +250,7 @@ int RoomMemberUpdateEvent::init(SceNpMatching2EventCause eventCause,
 	SceSize len;
 	int ret;
 
-	ret = npMatching2SetRoomMemberDataInternal(member, NULL, &m_member);
+	ret = _sce_np_matching2_alloc_room_member_data_internal(member, NULL, &m_member);
 	if (ret < 0)
 		return ret;
 	ret = m_group.init(room->slot, room->group, room->groupLabel, room->groupLabelNum,

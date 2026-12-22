@@ -418,11 +418,11 @@ NpSigGlobal *sigGetGlobal(void);
 SceUInt16 sigGetDefaultPort(void);
 
 /* np_signaling_core.c */
-int sigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize);
-int sigCoreTerm(void);
-int sigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
+int _sce_net_i5_signaling_init(SceInt32 priority, SceInt32 affinity, SceSize stackSize);
+int _sce_net_i5_signaling_term(void);
+int _sce_net_i5_signaling_create_ctx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
 		     SceUInt32 *ctxIdOut);
-int sigCoreDestroyCtx(SceUInt32 ctxId);
+int _sce_net_i5_signaling_destroy_ctx(SceUInt32 ctxId);
 int sigCoreGetLocalNetInfoInternal(SceNpSignalingNetInfo *info);
 int sigCoreGetLocalNetInfo(SceUInt32 ctxId, SceNpSignalingNetInfo *info);
 int sigCoreCancelPeerNetInfo(SceUInt32 ctxId, SceUInt32 reqId);
@@ -433,70 +433,70 @@ int sigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut
 			       SceNetInAddr *addrOut, SceNetInPort_t *portOut);
 int sigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
 			     SceNpSignalingConnectionInfo *info);
-int sigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId);
+int _sce_net_i5_signaling_terminate_connection(SceUInt32 ctxId, SceUInt32 connId);
 int sigCoreGetConnectionFromNpId(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *connIdOut);
 int sigCoreGetConnectionFromPeerAddr(SceUInt32 ctxId, SceNetInAddr addr, SceNetInPort_t port,
 				     SceUInt32 *connIdOut);
 int sigCoreSetCtxOpt(SceUInt32 ctxId, int optname, int optval);
 int sigCoreGetCtxOpt(SceUInt32 ctxId, int optname, int *optval);
-void sigCalloutConnTimeout(void *arg);
-void sigCalloutRetryHandshake(void *arg);
+void _sce_net_i5_signaling_timeout_handler(void *arg);
+void _sce_net_i5_signaling_short_timer_handler(void *arg);
 void sigCalloutPollImps(void *arg);
-void sigCalloutEchoTimer(void *arg);
-void sigCalloutBwProbe(void *arg);
-void sigNotifyCtx(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int errorCode);
-void sigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode);
+void _sce_net_i5_signaling_echo_request_timer(void *arg);
+void _sce_net_i5_signaling_pp_probe_timer(void *arg);
+void _sce_net_i5_signaling_call_handler(NpSigCtx *ctx, SceUInt32 subjectId, SceUInt16 event, int errorCode);
+void _sce_net_i5_signaling_call_handler_all(NpSigConn *conn, SceUInt16 event, int errorCode);
 int sigSendPipeMsg(SceUInt32 type, SceUInt32 id, SceUInt32 value, SceUInt32 extra);
-void sigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
+void _sce_net_i5_signaling_stun_handler(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
 int sigCoreStartEchoThread(void);
-int sigCtxLookup(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut);
-void sigCtxRelease(NpSigGlobal *g, NpSigCtx *ctx);
-int sigReqLookupById(NpSigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut);
+int _sce_net_i5_signaling_get_ctx(NpSigGlobal *g, SceUInt32 ctxId, NpSigCtx **ctxOut);
+void _sce_net_i5_signaling_release_ctx(NpSigGlobal *g, NpSigCtx *ctx);
+int _sce_net_i5_signaling_get_req(NpSigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut);
 int sigReqLookupBySeq(NpSigGlobal *g, SceInt32 seqId, NpSigReq **reqOut);
-void sigReqRelease(NpSigGlobal *g, NpSigReq *req);
-int sigReqAdd(NpSigGlobal *g, NpSigReq *req, SceUInt32 prefix, SceUInt32 *reqIdOut);
+void _sce_net_i5_signaling_release_req(NpSigGlobal *g, NpSigReq *req);
+int _sce_net_i5_signaling_add_new_req(NpSigGlobal *g, NpSigReq *req, SceUInt32 prefix, SceUInt32 *reqIdOut);
 void sigReqRemoveById(NpSigGlobal *g, SceUInt32 reqId);
-int sigConnLookupById(NpSigGlobal *g, SceUInt32 connId, NpSigConn **connOut);
+int _sce_net_i5_signaling_get_conn(NpSigGlobal *g, SceUInt32 connId, NpSigConn **connOut);
 int sigConnLookupByIdAny(NpSigGlobal *g, SceUInt32 connId, NpSigConn **connOut);
 int sigConnLookupBySeq(NpSigGlobal *g, SceInt32 seqId, NpSigConn **connOut);
-int sigConnLookupByNpId(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
+int _sce_net_i5_signaling_get_conn_by_npid(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
 			NpSigConn **connOut);
 int sigConnLookupByPeerAddr(NpSigGlobal *g, SceNetInAddr addr, SceNetInPort_t port,
 			    NpSigConn **connOut);
 void sigConnSetState(NpSigConn *conn, SceInt32 state);
-SceUInt32 sigRandU32(void);
-int sigConnFindOrCreate(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
+SceUInt32 _sce_net_i5_signaling_random(void);
+int _sce_net_i5_signaling_create_conn(NpSigGlobal *g, const SceNpId *localId, const SceNpId *peerId,
 			NpSigConn **connOut);
-void sigFreeCtxRefList(NpSigCtxRef *head);
-void sigFreeCandidateList(NpSigCandidate *head);
-void sigConnRelease(NpSigGlobal *g, NpSigConn *conn);
-NpSigCandidate *sigFindCandidate(NpSigCandidate *head, SceNetInAddr addr, SceNetInPort_t port);
-void sigConnCloseSockets(NpSigGlobal *g, NpSigConn *conn);
+void _sce_net_i5_signaling_free_ctx_entry(NpSigCtxRef *head);
+void _sce_net_i5_signaling_free_clist(NpSigCandidate *head);
+void _sce_net_i5_signaling_release_conn(NpSigGlobal *g, NpSigConn *conn);
+NpSigCandidate *_sce_net_i5_signaling_search_clist(NpSigCandidate *head, SceNetInAddr addr, SceNetInPort_t port);
+void _sce_net_i5_signaling_destroy_echo_socket(NpSigGlobal *g, NpSigConn *conn);
 /* reason: 1 from the core's context release, 3 from the protocol and echo handlers; the body
  * never reads it */
-void sigConnTerminate(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason);
-NpSigCtxRef *sigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId);
-int sigConnAddCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
-int sigConnRemoveCtxRef(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
-void sigResultAdd(NpSigGlobal *g, NpSigNetInfoResult *res);
-int sigResultPop(NpSigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId, NpSigNetInfoResult **resOut);
-void sigResultPurgeCtx(NpSigGlobal *g, SceUInt32 ctxId);
-int sigGetLocalIpAddr(SceNetInAddr *addrOut);
+void _sce_net_i5_signaling_conn_terminate_proc(NpSigGlobal *g, NpSigConn *conn, int errorCode, int reason);
+NpSigCtxRef *_sce_net_i5_signaling_get_ctx_entry(NpSigConn *conn, SceUInt32 ctxId);
+int _sce_net_i5_signaling_add_ctx_entry(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
+int _sce_net_i5_signaling_del_ctx_entry(NpSigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
+void _sce_net_i5_signaling_add_netinfo_result(NpSigGlobal *g, NpSigNetInfoResult *res);
+int _sce_net_i5_signaling_get_netinfo_result(NpSigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId, NpSigNetInfoResult **resOut);
+void _sce_net_i5_signaling_clear_netinfo_result(NpSigGlobal *g, SceUInt32 ctxId);
+int _sce_net_i5_signaling_get_local_addr(SceNetInAddr *addrOut);
 
 /* np_signaling_echo.c */
-int sigConnOpenSockets(NpSigGlobal *g, NpSigConn *conn);
+int _sce_net_i5_signaling_create_echo_socket(NpSigGlobal *g, NpSigConn *conn);
 int sigSendPeerEmptyMsg(NpSigConn *conn, int msgType);
 void sigBuildEchoPacket(char *buf, SceUInt8 pktType, NpSigConn *conn, SceUInt32 tsHigh,
 			SceUInt32 tsLow, SceUInt32 peerAddr, SceNetInPort_t peerPort);
-int sigSendBandwidthProbe(NpSigGlobal *g, NpSigConn *conn);
+int _sce_net_i5_signaling_send_pp_probe(NpSigGlobal *g, NpSigConn *conn);
 void sigHandleEchoMsg(NpSigGlobal *g, NpSigPipeMsg msg);
-int sigEchoThreadMain(SceSize args, void *argp);
+int _sce_net_i5_signaling_echo_thread(SceSize args, void *argp);
 
 /* np_signaling_proto.c */
 int sigSendPeerMsg(NpSigConn *conn, int msgType, const NpSigPeerPayload *payload);
 int sigCoreGetPeerNetInfo(SceUInt32 ctxId, const SceNpId *npId, SceUInt32 *reqIdOut);
 void sigOnImpsEvent(NpSigImpsEvent *ev);
-void sigHandleConnMsg(NpSigGlobal *g, NpSigPipeMsg msg);
+void _sce_net_i5_signaling_event_conn(NpSigGlobal *g, NpSigPipeMsg msg);
 
 /* np_signaling_imps.c */
 int sigImpsInit(NpSigImpsCallback cb);
@@ -516,14 +516,14 @@ int sigRawMsgClientReceive(void *client, void *buf, SceSize size, int *receivedO
 int sigRawMsgClientSend(void *client, const void *msg, SceSize size);
 
 /* net_stun.c */
-int netStunInit(SceSize poolSize, SceUInt32 (*randFunc)(void));
-int netStunTerm(void);
-int netStunCreateCtx(SceInt32 priority, SceInt32 affinity, const char *serverHost,
+int _sce_net_stun_init(SceSize poolSize, SceUInt32 (*randFunc)(void));
+int _sce_net_stun_term(void);
+int _sce_net_stun_create_context(SceInt32 priority, SceInt32 affinity, const char *serverHost,
 		     SceUInt16 serverPort, const NetStunAuthOpt *opt, NetStunCallback cb,
 		     SceUInt32 *ctxIdOut);
-int netStunDestroyCtx(SceUInt32 ctxId);
-int netStunStartNatType(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
-int netStunStartMappedAddr(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
+int _sce_net_stun_destroy_context(SceUInt32 ctxId);
+int _sce_net_stun_test_request_with_socket(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
+int _sce_net_stun_binding_request_with_socket(SceUInt32 ctxId, int sock, SceUInt32 reqArg);
 
 #ifdef __cplusplus
 }
