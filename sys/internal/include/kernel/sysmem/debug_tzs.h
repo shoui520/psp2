@@ -16,7 +16,7 @@
 #include <kernel/sysmem/debug.h>
 
 /* Sony built the 3.6x secure kernel without its debug output */
-#if !FW_IS_400
+#if !FW_DEBUG
 #undef SCE_DBG_PRINTF
 #define SCE_DBG_PRINTF(...)		((void)0)
 #undef SCE_DBG_PRINTF_LEVEL

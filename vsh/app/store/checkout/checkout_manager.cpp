@@ -76,9 +76,7 @@ int SceNpSnsFacebook_9DE0B1BC(int index, int requestId, int value0, const char *
 }
 
 extern void shellRegMgrLogError(int errorCode, int showErrorDialog);
-#if !FW_TOOL
 extern int gameWhiteListDownload(void);
-#endif
 
 /* LiveArea icon parameter helpers (0x8103CA22..0x8103CE45, implemented in Wave 5f) */
 extern int CheckoutLiveAreaParamInit(const paf::string *onlineId, int langIndex);
@@ -2842,13 +2840,9 @@ static int Job18_StartDownloadRun(paf::job::JobItem *item, CheckoutManager *mana
 		}
 
 		manager->m_drmClient->Term();
-#if !FW_TOOL
 		if (g_checkoutMode != 0x100 && !whiteListDone && dlItem->platformType == 1) {
 			whiteListDone = (gameWhiteListDownload() == 0);
 		}
-#else
-		(void)whiteListDone;
-#endif
 		if (ret == (int32_t)0x80103A02u) {
 			deferredErr = (int32_t)0x80103A02u;
 		} else if (ret < 0) {

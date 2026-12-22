@@ -35,7 +35,7 @@ namespace safemode {
 
 int checkPupVersion(void)
 {
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL && !FW_DEBUG
 	if (sceSblUsPowerControl(8, 0) == (int)0x800F0233)
 		return (int)0x80182802;
 #endif
@@ -128,7 +128,7 @@ paf::string getRegionCodeString(int region)
 	return result;
 }
 
-#ifndef FW_TYPE_TOOL
+#if !FW_TYPE_TOOL || FW_DEBUG
 __attribute__((noinline)) int checkBatteryPowerInternal(int checkAdapter, bool *ok)
 {
 	int online = scePowerIsPowerOnline();

@@ -80,7 +80,7 @@ extern const char compatSramImage[], compatSramResume[], compatSramResumeEnd[];
 #define SUSPEND_INFO_RANGE	0x1fe00000
 #define RESUME_CONTEXT_SIZE	0x68
 /* the sizes of the two images: their bounds in 4.00, constants in the 3.6x builds */
-#if FW_IS_400
+#if FW_DEBUG
 #define CORE_SYNC_IMAGE_SIZE	(compatSramResume - compatSramImage)
 #define RESUME_IMAGE_SIZE	(compatSramResumeEnd - compatSramResume)
 #else

@@ -5,7 +5,7 @@
 
 #include <fw.h>
 
-#if FW_IS_400
+#if FW_DEBUG
 const char bootRevision[] = "r96726";
 const char bootBuildDate[] = "2017-02-23 19:47:57+0900";
 #else

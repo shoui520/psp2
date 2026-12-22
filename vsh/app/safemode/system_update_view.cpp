@@ -3552,7 +3552,7 @@ void SystemUpdateView::onAcceptEula()
 	if (!s_eulaReachedBottom)
 		return;
 
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL && !FW_DEBUG
 	s_showPrevOnConfirm = false;
 	openConfirmPage(paf::IDParam(0xC3C7A681u));
 #else

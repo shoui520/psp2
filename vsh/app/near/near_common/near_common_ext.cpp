@@ -125,7 +125,7 @@ int getCurrentNetworkTimeString(paf::string *outStr, int unit, int offset)
 	SceRtcTick tick;
 	tick.tick = 0;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	int ret = sceRtcGetCurrentDebugNetworkTick(&tick);
 	if (ret != 0)
 		ret = sceRtcGetCurrentRetainedNetworkTick(&tick);

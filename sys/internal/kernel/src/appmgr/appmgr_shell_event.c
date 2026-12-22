@@ -100,7 +100,7 @@ int appmgrRemoveShellEventAtIndex(int index)
 }
 
 /* 4.00 keeps it a function; in the 3.6x builds Sony's compiler inlined it into both callers. */
-#if FW_IS_400
+#if FW_DEBUG
 static void
 #else
 static inline __attribute__((always_inline)) void

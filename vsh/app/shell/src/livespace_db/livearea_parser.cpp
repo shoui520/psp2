@@ -56,7 +56,7 @@ LiParser::~LiParser()
 
 void LiParser::Error(const char *format, ...)
 {
-#if !defined(FW_TYPE_CEX)	/* a retail system prints no errors */
+#if !FW_TYPE_CEX	/* a retail system prints no errors */
 	char message[2048];
 	va_list args;
 
@@ -140,7 +140,7 @@ int LiParser::ParseTitle(XmlElement *element)
 /* Error for a parser that may be NULL (the liveitems' elements) */
 void LiParserError(LiParser *parser, const char *format, ...)
 {
-#if !defined(FW_TYPE_CEX)	/* a retail system prints no errors */
+#if !FW_TYPE_CEX	/* a retail system prints no errors */
 	char message[2048];
 	va_list args;
 
@@ -1249,7 +1249,7 @@ int LiParser::Parse()
 			return -1;
 	} else {
 		if (file.get() == NULL) {
-#if !defined(FW_TYPE_CEX)	/* a retail system prints no errors */
+#if !FW_TYPE_CEX	/* a retail system prints no errors */
 			sceClibPrintf("[livearea xml]xmlfile is not found. "
 				      "The defaul livearea is shown.\n");
 #endif

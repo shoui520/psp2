@@ -317,7 +317,7 @@ int VSlotModuleStart(void)
 	return 0;
 }
 
-#if defined(SYSMEM_TZS) && FW_IS_400
+#if defined(SYSMEM_TZS) && FW_DEBUG
 /* 4.00's secure link keeps this record of vslot_module.h without the code */
 SCE_DBGINFO_DEFINE_ORPHAN_FILE(vslotSetNextRawRecord196, "vslot_module.h", 196, "VSlotSetNextRaw");
 #endif

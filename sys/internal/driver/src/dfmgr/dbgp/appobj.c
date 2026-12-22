@@ -159,7 +159,7 @@ static const int s_ultSyncObjInfoTypes[] = {
  * What the counters are handed: SceUlobjMgr's param in 4.00, its entry count
  * in the 3.6x builds
  */
-#if FW_IS_400
+#if FW_DEBUG
 typedef UlobjInfoArrayParam UlobjCountParam;
 #define ULOBJ_COUNT_PARAM(param)	(param)
 #define ULOBJ_COUNT_NUM_ENTRIES(count)	((count)->numEntries)
@@ -627,7 +627,7 @@ int fillFiberStackInfo(SceUID pid, SceUIntPtr address,
  * The stack records of a ULT runtime's fibers; their number. The 3.6x builds
  * inline fillFiberStackInfo here.
  */
-#if !FW_IS_400
+#if !FW_DEBUG
 __attribute__((flatten))
 #endif
 int fillFiberStackInfoFromUltRuntime(SceUID pid, SceUIntPtr address,

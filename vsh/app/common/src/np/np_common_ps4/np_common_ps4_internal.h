@@ -150,7 +150,7 @@ struct NpCommonPs4StreamObserver {
 int SceNpCommon_8C21F489(const void *left, const void *right);
 
 /* the build Sony's assert paths name: one per firmware */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_COMMON_PS4_BUILD "J01509657"
 #else
 #define NP_COMMON_PS4_BUILD "J01509658"

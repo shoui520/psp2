@@ -17,7 +17,7 @@
 	.text
 
 	.balign	2
-#if FW_IS_400
+#if FW_DEBUG
 	.global	DesInitialPermutation
 	.type	DesInitialPermutation, %function
 	.thumb_func

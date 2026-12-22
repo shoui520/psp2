@@ -243,7 +243,7 @@ void UIDEntryDestructorRaw(UIDEntry *entry)
 {
 	const char *name = entry->name;
 	SceUInt32 uid;
-#if FW_IS_400
+#if FW_DEBUG
 	SceUIntPtr pa;
 
 	if (SceCpuForKernel_14E0B0C4((uintptr_t)name, &pa) < 0) {
@@ -612,7 +612,7 @@ int GUIDSet(SceUID guid, SceClass *cls, const char *name, SceObjectBase *object)
 
 #if !SYSMEM_NSKBL
 /* a kernel address that is mapped; 3.6x keeps only GCC's split tail (IsSafe.part) */
-#if !FW_IS_400
+#if !FW_DEBUG
 static
 #endif
 int IsSafe(const void *address)
@@ -3585,7 +3585,7 @@ int UIDEntryHeapClassInit(UIDManager *manager)
 
 int sceUIDEntryHeapSetHook(SceUID guid, FixedHeapObjectHook *hook)
 {
-#if FW_IS_400
+#if FW_DEBUG
 	UIDEntryHeap *heap;
 	int ret;
 
@@ -3890,7 +3890,7 @@ int UIDStartPhase2(void)
 }
 #endif
 
-#if defined(SYSMEM_TZS) && FW_IS_400
+#if defined(SYSMEM_TZS) && FW_DEBUG
 /* 4.00's secure link keeps these records without the code */
 SCE_DBGINFO_DEFINE_ORPHAN(uidEntryFuncForGetInfoRecord1729, 1729, "UIDEntryFuncForGetInfo");
 SCE_DBGINFO_DEFINE_ORPHAN(uidEntryFuncForGetInfoRecord1751, 1751, "UIDEntryFuncForGetInfo");

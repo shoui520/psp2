@@ -7,7 +7,7 @@
 
 extern void *CopyMemoryForward(void *destination, const void *source, size_t size);
 
-#if FW_IS_400
+#if FW_DEBUG
 void *memcpy(void *destination, const void *source, size_t size)
 {
 	const void *caller = __builtin_return_address(0);
