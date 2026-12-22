@@ -61,7 +61,7 @@ NpImpsCacheCore *npImpsCacheGetCore(void)
 /* --------------------------------------------------------------------------
  * NpImpsCacheEventQueue (0x81301B36..0x81301C9F)
  * -------------------------------------------------------------------------- */
-inline __attribute__((always_inline)) NpImpsCacheEventQueue::NpImpsCacheEventQueue()
+inline NpImpsCacheEventQueue::NpImpsCacheEventQueue()
 	: m_maxCapacity(512),
 	  m_mutex("SceNpImpsCacheEventQueueMutex", 0),
 	  m_queue()
@@ -70,7 +70,7 @@ inline __attribute__((always_inline)) NpImpsCacheEventQueue::NpImpsCacheEventQue
 
 /* 0x81430368 */
 template<>
-__attribute__((noinline)) void
+ void
 NpImpsList<NpImpsRefPtr<NpImpsCacheEvent>, NpImpsCacheAlloc>::push_back(
 	const NpImpsRefPtr<NpImpsCacheEvent> &val)
 {
@@ -375,7 +375,7 @@ int NpImpsCacheCoreImpl::NotifyNotificationEvent(int notifyCode)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) int dispatchFriendVectorEvent(NpImpsCacheObserver *observer, int eventType,
+static inline int dispatchFriendVectorEvent(NpImpsCacheObserver *observer, int eventType,
 				     const NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *entries)
 {
 	if (observer == NULL || entries == NULL)
@@ -440,7 +440,7 @@ int NpImpsCacheCoreImpl::NotifyFriendsRemoved(const NpImpsCacheNpIdSet *npIds)
 	return 0;
 }
 
-__attribute__((noinline)) void npImpsCacheDeleteObj(void *ptr)
+ void npImpsCacheDeleteObj(void *ptr)
 {
 	npImpsCacheFree(ptr);
 }
@@ -634,7 +634,7 @@ bool NpImpsCacheCoreImpl::NeedsBlockSyncRetry()
 }
 
 /* 0x81300EC8: event enqueue wrappers (0x81300D46..0x813017B5) */
-inline __attribute__((always_inline)) int NpImpsCacheCoreImpl::EnqueueImpsCoreState(int coreState, int errorCode)
+inline int NpImpsCacheCoreImpl::EnqueueImpsCoreState(int coreState, int errorCode)
 {
 	NpImpsCacheEvent *event = NULL;
 	int ret = npImpsCacheCreateCoreStateEvent(&event, &m_friendStore, &m_blockStore,

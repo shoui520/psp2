@@ -146,7 +146,6 @@ static void indicatorInhaleAnimButtonStart(void)
 
 /* the animation's page opened with the icon and its texture or file, the icon flown in and
    the button pulsed, the bar's new-event item burst and the screen dimmed (0x81180010) */
-__attribute__((noinline))
 static int indicatorInhaleAnimOpen(const IndicatorInhaleAnim *anim)
 {
 	thread::RMutex::main_thread_mutex.Lock();

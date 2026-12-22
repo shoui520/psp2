@@ -524,7 +524,7 @@ int TrophyTitleStorage::InitStorageObjects()
 	return ret;
 }
 
-static inline __attribute__((always_inline)) bool isConfOpenBrokenError(int err)
+static inline bool isConfOpenBrokenError(int err)
 {
 	return (((static_cast<uint32_t>(err) >> 16) & 0xFFFu) == 0x14u) ||
 	       err == NP_TROPHY_ERR_USER_DAT_MISSING ||
@@ -538,7 +538,7 @@ static inline __attribute__((always_inline)) bool isConfOpenBrokenError(int err)
 	       err == NP_TROPHY_ERR_BROKEN_CONF;
 }
 
-static inline __attribute__((always_inline)) bool isUserOpenBrokenError(int err)
+static inline bool isUserOpenBrokenError(int err)
 {
 	return (((static_cast<uint32_t>(err) >> 16) & 0xFFFu) == 0x14u) ||
 	       err == NP_TROPHY_ERR_USER_DAT_MISSING ||
@@ -1863,11 +1863,11 @@ public:
 	int OpenTrophyIconStream(TrophyHandle *handle, int trophyId, TrophyInputStream **outStream);
 	int ReadConfHandle(TrophyHandle *handle, int lang, uint64_t options,
 			   TrophyConfHandle **outHandle);
-	inline __attribute__((always_inline)) int ExtractTitleText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
+	inline int ExtractTitleText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
 			     void *outTitleDetails);
-	inline __attribute__((always_inline)) int ExtractGroupText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
+	inline int ExtractGroupText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
 			     int groupId, void *outGroupDetails);
-	inline __attribute__((always_inline)) int ExtractTrophyText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
+	inline int ExtractTrophyText(TrophyHandle *handle, const TrophyConfHandle *confHandle,
 			      int trophyId, bool revealDetails, void *outTrophyDetails);
 
 	TrophyTrpFile m_trpFile;		/* +0x14 */
@@ -2856,7 +2856,7 @@ static int openTrpGroupIconEntry(TrophyTrpFile *trpFile, TrophyHandle *handle, i
 	return 0;
 }
 
-static inline __attribute__((always_inline)) int openTrpTrophyIconEntry(TrophyTrpFile *trpFile, TrophyHandle *handle, int trophyId,
+static inline int openTrpTrophyIconEntry(TrophyTrpFile *trpFile, TrophyHandle *handle, int trophyId,
 				  TrophyTrpEntryStream *outStream)
 {
 	char name[32];
@@ -3726,7 +3726,7 @@ int TrophyContextEntry::MarkRegistered()
 	return 0;
 }
 
-inline __attribute__((always_inline)) int TrophyTitleStorage::CheckFreeSpace(uint64_t requiredUr0, uint64_t requiredUx0)
+inline int TrophyTitleStorage::CheckFreeSpace(uint64_t requiredUr0, uint64_t requiredUx0)
 {
 	uint64_t maxSize = 0;
 	uint64_t freeSize = 0;
@@ -5246,7 +5246,7 @@ int TrophyUserSession::QueryTitleInstallStatus(TrophyHandle *handle, const Troph
 	return ret;
 }
 
-static inline __attribute__((always_inline)) bool isRecoverableSyncConfError(int err)
+static inline bool isRecoverableSyncConfError(int err)
 {
 	if (((static_cast<uint32_t>(err) >> 16) & 0xFFFu) == 0x14u)
 		return true;

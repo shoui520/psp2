@@ -82,7 +82,7 @@ int ExclusiveFuncIme::Start(const ExclusiveFuncMemBlock *mem)
 }
 
 /* (0x81140048) the plugin unloaded: its memory freed, the function stopped and the server told */
-__attribute__((noinline)) static void exclusiveFuncImeOnUnloaded(void *arg)
+ static void exclusiveFuncImeOnUnloaded(void *arg)
 {
 	ExclusiveFuncIme *func = (ExclusiveFuncIme *)arg;
 

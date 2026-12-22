@@ -520,7 +520,7 @@ void npRtDestroyBxceDocument(BxceDocument *xmlDoc)
 }
 
 /* 0x8130FA7A */
-static __attribute__((noinline)) int npRtReleaseAnyStanzaImpl(NpRtAnyStanza *anyStanza)
+static int npRtReleaseAnyStanzaImpl(NpRtAnyStanza *anyStanza)
 {
 	switch (anyStanza->kind) {
 	case NP_RT_STANZA_KIND_MESSAGE:

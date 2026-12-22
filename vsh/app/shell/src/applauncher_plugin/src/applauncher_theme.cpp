@@ -508,7 +508,7 @@ static void onImageChip(SceInt32 type, ui::Handler *self, ui::Event *e, void *da
 }
 
 /* the page's image loaded: shown on its chip (0x810C701E) */
-static __attribute__((noinline)) void applauncherThemeSelectorSetImage(
+static void applauncherThemeSelectorSetImage(
 	const intrusive_ptr<graph::Surface> &image)
 {
 	ApplauncherThemeSelector *selector = s_selector;
@@ -551,7 +551,7 @@ public:
 };
 
 /* (0x810C71A4) */
-__attribute__((noinline)) DxtConvertJob::DxtConvertJob(const char *path, int width, int height)
+ DxtConvertJob::DxtConvertJob(const char *path, int width, int height)
 	: job::JobItem("DxtConvertJob", NULL), m_srcPath(path), m_texWidth(0), m_texHeight(0),
 	  m_imageWidth(0), m_imageHeight(0), m_width(width), m_height(height)
 {

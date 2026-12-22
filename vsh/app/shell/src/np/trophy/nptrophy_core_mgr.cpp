@@ -530,7 +530,7 @@ int TrophyServiceManager::Resume(SceUID pid)
 }
 
 /* TrophyRefCountedMount (vtable 0x8153AD18) */
-inline __attribute__((always_inline)) TrophyRefCountedMount::TrophyRefCountedMount()
+inline TrophyRefCountedMount::TrophyRefCountedMount()
 	: m_mounted(0),
 	  m_refCount(0)
 {
@@ -614,7 +614,7 @@ int TrophyUserMount::Unmount()
 }
 
 /* TrophyStorageArbiter (vtable 0x8153ACF8) */
-inline __attribute__((always_inline)) TrophyStorageArbiter::TrophyStorageArbiter()
+inline TrophyStorageArbiter::TrophyStorageArbiter()
 	: m_activeCount(0)
 {
 	sceClibMemset(m_state, 0, sizeof(m_state));

@@ -385,7 +385,7 @@ static int npCommunityClientListTerm(void)
 }
 
 /* 0x8132A554 */
-static __attribute__((noinline)) int npCommunityClientCreate(const SceNpOnlineId *onlineId)
+static int npCommunityClientCreate(const SceNpOnlineId *onlineId)
 {
 	NpCommunityBackendClient *client = static_cast<NpCommunityBackendClient *>(
 		npCommunityAlloc(sizeof(NpCommunityBackendClient)));
@@ -509,7 +509,7 @@ static int npCommunityClientAcquire(const char *onlineIdName,
 }
 
 /* 0x8132A81C */
-static __attribute__((noinline)) int npCommunityClientDestroy(const char *onlineIdName)
+static int npCommunityClientDestroy(const char *onlineIdName)
 {
 	NpCommunityBackendClient *client = NULL;
 	int ret = npCommunityClientAcquire(onlineIdName, &client);

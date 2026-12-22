@@ -20,7 +20,7 @@ public:
 		SceNpCommonPs4_04CBEB81(reinterpret_cast<NpIpc2ThreadBase *>(this));
 	}
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 	virtual ~IpmiDispatchThread()
 	{
 		SceNpCommonPs4_502309F4(reinterpret_cast<NpIpc2ThreadBase *>(this));
@@ -59,7 +59,7 @@ IpmiSession::~IpmiSession()
 	}
 }
 
-__attribute__((noinline)) void IpmiSession::Finalize(void)
+ void IpmiSession::Finalize(void)
 {
 	if (m_ipmiSession != NULL) {
 		int ret = m_ipmiSession->destroy();
@@ -123,7 +123,7 @@ IpmiServer::~IpmiServer()
 	Cleanup();
 }
 
-__attribute__((noinline)) void IpmiServer::Cleanup(void)
+ void IpmiServer::Cleanup(void)
 {
 	if (m_dispatchThread != NULL) {
 		StopDispatch();

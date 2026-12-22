@@ -30,7 +30,6 @@ IndicatorBusy::IndicatorBusy(Plugin *plugin, ui::Widget *widget)
 }
 
 /* (0x81183C84) */
-__attribute__((noinline))
 int IndicatorBusy::Stop()
 {
 	int ret = -1;
@@ -63,7 +62,6 @@ IndicatorBusy::~IndicatorBusy()
 }
 
 /* (0x81183D16) */
-__attribute__((noinline))
 int IndicatorBusy::Start()
 {
 	int ret = -1;

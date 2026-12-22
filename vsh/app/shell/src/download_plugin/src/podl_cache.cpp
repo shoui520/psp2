@@ -58,13 +58,13 @@ extern "C" int SceNpManager_DDF30B0E(char *loginId, void *password, void *reserv
    are folded by Sony's linker with other code like them (0x811FEEC8, 0x8124E288) */
 class PodlTempFile {
 public:
-	__attribute__((noinline)) PodlTempFile(const char *path) : m_path(path)
+ PodlTempFile(const char *path) : m_path(path)
 	{
 	}
 
 	~PodlTempFile();
 
-	__attribute__((noinline)) const char *GetPath(void)
+ const char *GetPath(void)
 	{
 		return m_path;
 	}

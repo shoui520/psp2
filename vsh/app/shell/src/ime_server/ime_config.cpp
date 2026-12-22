@@ -126,7 +126,7 @@ static inline int imeConfigGetTableIndex(SceUInt64 language)
 }
 
 /* (0x811403FE) a setting read from the registry */
-__attribute__((noinline)) void ImeConfig::Load(SceUInt64 language, SceUInt32 key)
+ void ImeConfig::Load(SceUInt64 language, SceUInt32 key)
 {
 	const char *path = GetLanguagePath(language);
 

@@ -613,7 +613,7 @@ int npTrophyCoreGetTitleForRemoval(SceUID pid, IPMI::Session *session, int handl
 	return ret;
 }
 
-static inline __attribute__((always_inline)) bool isTitleFileStatusBrokenError(int err)
+static inline bool isTitleFileStatusBrokenError(int err)
 {
 	return (((static_cast<uint32_t>(err) >> 16) & 0xFFFu) == 0x14u) ||
 	       err == NP_TROPHY_ERR_USER_DAT_MISSING ||

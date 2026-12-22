@@ -230,8 +230,8 @@ struct GetServerAddrTrans : public HttpTransBase {
 	char m_base[0x38];
 	SceUInt32 m_protocolVer;
 
-	__attribute__((noinline)) GetServerAddrTrans(void *allocator, void *info);
-	__attribute__((noinline)) virtual ~GetServerAddrTrans();
+ GetServerAddrTrans(void *allocator, void *info);
+ virtual ~GetServerAddrTrans();
 
 	int SendRequest(void *httpClient, const void *info, void *httpCtx);
 	int ReceiveResponse(void *httpClient, ServerAddr *outAddr, int *outRetrySec);

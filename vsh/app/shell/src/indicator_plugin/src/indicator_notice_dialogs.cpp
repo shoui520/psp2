@@ -9,7 +9,7 @@
 #include <std/map>
 
 namespace paf {
-template<> inline __attribute__((noinline))
+template<> inline
 _Tree<_Tmap_traits<SceInt64, int, less<SceInt64> > >::_Tree() : count(0)
 {
 	_Node *node = static_cast<_Node *>(operator new(sizeof(_Node)));

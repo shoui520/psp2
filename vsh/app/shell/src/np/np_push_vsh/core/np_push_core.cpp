@@ -39,7 +39,7 @@ bool ProtocolVersion::operator==(const ProtocolVersion &rhs) const
 	return version == rhs.version;
 }
 
-static inline __attribute__((always_inline)) int _sceNpPushInitProtocolConfig(void)
+static inline int _sceNpPushInitProtocolConfig(void)
 {
 	char env[17];
 	int ret = sceNpCommonGetNpEnviroment(env);

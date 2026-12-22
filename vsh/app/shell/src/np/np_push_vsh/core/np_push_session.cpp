@@ -48,7 +48,7 @@ extern void HeapFree(void *ptr);
 
 extern void *SessionCmdInit(void *cmd);
 extern void *SessionCmdInitType(void *cmd, int type);
-static inline __attribute__((always_inline)) void SessionCmdTerm(void *cmd) { static_cast<SessionCmd *>(cmd)->~SessionCmd(); }
+static inline void SessionCmdTerm(void *cmd) { static_cast<SessionCmd *>(cmd)->~SessionCmd(); }
 extern void *SessionCmdQueueCreate(void *mem);
 extern int SessionCmdQueueInit(void *queue);
 extern int SessionCmdQueuePush(void *queue, void *cmd, int timeout);

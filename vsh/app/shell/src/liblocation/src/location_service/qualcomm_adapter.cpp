@@ -60,7 +60,7 @@ QualCommAdapter::~QualCommAdapter()
 }
 
 /* 0x8119773A */
-__attribute__((noinline)) int QualCommAdapter::StartAGpsThread()
+ int QualCommAdapter::StartAGpsThread()
 {
 	m_agpsEvf = sceKernelCreateEventFlag("SceLocationAGpsEvent", 0x1000, 0, NULL);
 	if (m_agpsEvf < 0)
@@ -748,7 +748,7 @@ int QualCommAdapter::XtraThreadEntry(SceSize args, void *argp)
 }
 
 /* 0x81198B1C */
-__attribute__((noinline)) int QualCommAdapter::AgpsCallback(int notifyId, int notifyCount, int notifyArg)
+ int QualCommAdapter::AgpsCallback(int notifyId, int notifyCount, int notifyArg)
 {
 	(void)notifyId;
 	(void)notifyCount;

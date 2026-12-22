@@ -33,7 +33,7 @@ static TelTimerManager *g_timerManager = NULL;
 } /* namespace */
 
 /* 0x813E4576 (SceTelReg 0x810292C2); Initialize calls it out of line */
-__attribute__((noinline)) TelTimerManager::TelTimerManager()
+ TelTimerManager::TelTimerManager()
 	: m_callbackId(0), m_mutex("SceTelCmnTimerManager", 0)
 {
 }

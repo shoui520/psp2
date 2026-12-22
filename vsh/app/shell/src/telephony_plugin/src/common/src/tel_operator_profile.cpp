@@ -15,7 +15,7 @@ namespace telephony {
 /* TelOperatorNetworkSetting (SceTelReg 0x810289C0..0x81028ABB); the profile calls its
    constructor out of line, and the deleting destructor (0x81028A02) carries the destructor's
    body */
-__attribute__((noinline)) TelOperatorNetworkSetting::TelOperatorNetworkSetting()
+ TelOperatorNetworkSetting::TelOperatorNetworkSetting()
 	: m_networkType(0), m_billingPlan(0)
 {
 }
@@ -24,7 +24,7 @@ TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
 {
 }
 
-__attribute__((noinline)) void TelOperatorNetworkSetting::SetNetworkType(int type)
+ void TelOperatorNetworkSetting::SetNetworkType(int type)
 {
 	m_networkType = type;
 }
@@ -34,13 +34,13 @@ int TelOperatorNetworkSetting::GetNetworkType() const
 	return m_networkType;
 }
 
-__attribute__((noinline)) void TelOperatorNetworkSetting::SetApnCredentials(
+ void TelOperatorNetworkSetting::SetApnCredentials(
 	const paf::string &apn, const paf::string &userId, const paf::string &password)
 {
 	m_apn.SetCredentials(apn, userId, password);
 }
 
-__attribute__((noinline)) void TelOperatorNetworkSetting::GetApnCredentials(
+ void TelOperatorNetworkSetting::GetApnCredentials(
 	paf::string *outApn, paf::string *outUserId, paf::string *outPassword) const
 {
 	m_apn.GetCredentials(outApn, outUserId, outPassword);
@@ -51,7 +51,7 @@ const TelephonyOperator &TelOperatorNetworkSetting::GetApn() const
 	return m_apn;
 }
 
-__attribute__((noinline)) void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
+ void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
 {
 	m_billingPlan = billingPlan;
 }

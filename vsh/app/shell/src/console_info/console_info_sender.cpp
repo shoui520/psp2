@@ -283,7 +283,7 @@ static int consoleInfoSenderGetUpdptlUrl(string *url)
 }
 
 /* (0x810F2BF8) a record's entries sent */
-__attribute__((noinline)) static int consoleInfoSenderSendRecord(int type, int mode,
+ static int consoleInfoSenderSendRecord(int type, int mode,
 								 ConsoleInfoRecord *record,
 								 unsigned int count)
 {

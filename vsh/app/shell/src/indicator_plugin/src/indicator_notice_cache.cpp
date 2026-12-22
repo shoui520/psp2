@@ -117,7 +117,7 @@ static void indicatorNoticeCacheOnShown(Timer *t, ui::AnimListener *listener, vo
 
 /* the event's sound: one that pops up plays the default sound for none and is silent for -1;
    one without the sound flag none (0x8116DA80) */
-static __attribute__((noinline)) void indicatorNoticeSetSound(LsdbNewEventPtr event)
+static void indicatorNoticeSetSound(LsdbNewEventPtr event)
 {
 	LsdbNewEvent *e = event.get();
 	unsigned int flags = e->notifyFlags;

@@ -17,7 +17,7 @@ static uint16_t s_eosStageMask = 0x0220;	/* 0x81545002 */
 static uint16_t s_errStageMask = 0x0440;	/* 0x81545004 */
 
 /* 0x811F64B6 */
-__attribute__((noinline)) int MusicCoreDecoderEventQueue::Push(MusicCoreDecoderEvent ev)
+ int MusicCoreDecoderEventQueue::Push(MusicCoreDecoderEvent ev)
 {
 	if (m_writeIdx < 0)
 		return 66;

@@ -275,7 +275,7 @@ static bool gpsEmuLockMutex(int mutexKind)
 	return false;
 }
 
-static inline __attribute__((always_inline)) void gpsEmuSetStateLocked(int nextState)
+static inline void gpsEmuSetStateLocked(int nextState)
 {
 	if (s_gpsEmuCtx == NULL)
 		return;
@@ -320,7 +320,7 @@ static void gpsEmuCopyTimeToDateTime(SceDateTime *dst, GpsEmuGgaTime src)
 	dst->microsecond = src.microsecond;
 }
 
-static inline __attribute__((always_inline)) char *gpsEmuCopyToken(const unsigned char *tokenStart, SceSize tokenLen)
+static inline char *gpsEmuCopyToken(const unsigned char *tokenStart, SceSize tokenLen)
 {
 	if (tokenLen >= GPS_EMU_TOKEN_BUF_SIZE)
 		return NULL;
@@ -515,7 +515,7 @@ static int gpsEmuPowerCallback(int notifyId, int notifyCount, int powerFlags, vo
 	return 0;
 }
 
-static inline __attribute__((always_inline)) bool gpsEmuIsActiveState(void)
+static inline bool gpsEmuIsActiveState(void)
 {
 	int curState = gpsEmuGetStateLocked();
 	return curState == GPS_EMU_STATE_RUNNING ||
@@ -770,7 +770,7 @@ static int gpsEmuPublishEpoch(const GpsEmuNmeaRecord *record, SceUInt64 elapsedU
 	return 0;
 }
 
-static inline __attribute__((always_inline)) bool gpsEmuComputeEpochDelta(const GpsEmuNmeaRecord *prevRec,
+static inline bool gpsEmuComputeEpochDelta(const GpsEmuNmeaRecord *prevRec,
 				    const GpsEmuNmeaRecord *nextRec,
 				    SceUInt64 *outDeltaUsec)
 {
@@ -917,7 +917,7 @@ static int gpsEmuParseThread(SceSize args, void *argp)
 	}
 }
 
-static inline __attribute__((always_inline)) void gpsEmuCleanupInitResources(bool stopTimer, bool stopParseThread, bool stopMainThread,
+static inline void gpsEmuCleanupInitResources(bool stopTimer, bool stopParseThread, bool stopMainThread,
 				       bool delParseThread, bool delMainThread,
 				       bool delDataMutex, bool delApiMutex,
 				       bool delMainEvf, bool unregPowerCb, bool delSuspendEvf)

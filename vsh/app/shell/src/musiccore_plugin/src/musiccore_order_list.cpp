@@ -16,7 +16,7 @@ static inline uint32_t calcSlotStride(uint32_t unitCount, uint32_t elemSize)
 }
 
 /* 0x811F29E2 */
-__attribute__((noinline)) uint32_t MusicCoreOrderListFactory::CalcBufferSize(
+ uint32_t MusicCoreOrderListFactory::CalcBufferSize(
 	uint32_t unitCount, uint32_t slotCount, uint32_t elemSize, uint32_t headerSize)
 {
 	uint32_t payloadStride = (elemSize * unitCount + 15u) & ~7u;

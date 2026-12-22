@@ -48,7 +48,6 @@ IndicatorBluetooth::~IndicatorBluetooth()
 
 /* the plane shown with the Bluetooth texture at 19x24 when on, else shrunk to 0x0 and hidden
    (0x8118381A) */
-__attribute__((noinline))
 static void indicatorBluetoothUpdate(int on, IndicatorBluetooth *item)
 {
 	if (item == NULL || item->m_widget == NULL)

@@ -366,7 +366,7 @@ void npImpsTxQueueUnlink(NpImpsTxQueue *queue, NpImpsTxNodeHeader *node)
 	node->prev = NULL;
 }
 
-static inline __attribute__((always_inline)) void npImpsTxQueueAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
+static inline void npImpsTxQueueAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
 				      NpImpsTxNodeHeader *node, int listState)
 {
 	node->next = NULL;
@@ -1945,7 +1945,7 @@ static void npImpsOnPollingUpdate(const NpPollingSessionIdentity *identity, int 
 }
 
 /* RT / Basic callbacks -> post NP_IMPS_MSG_RT_EVENT (0x8131AA80..0x8131B00F) */
-static inline __attribute__((always_inline)) void npImpsCopyRtHeader(NpImpsRtEventPayload *dst, const NpRtSessionIdentity *rtSession)
+static inline void npImpsCopyRtHeader(NpImpsRtEventPayload *dst, const NpRtSessionIdentity *rtSession)
 {
 	dst->rtSessionId = rtSession->sessionId;
 	dst->onlineId = rtSession->onlineId;
@@ -2228,7 +2228,7 @@ static void npImpsOnBasicPresenceRecv(const NpRtSessionIdentity *rtSession,
  * Session 17-state machine (0x81319998..0x8131AA7F)
  * ============================================================================ */
 
-static inline __attribute__((always_inline)) void npImpsSessionUpdateDesiredMode(NpImpsSession *session, int mode,
+static inline void npImpsSessionUpdateDesiredMode(NpImpsSession *session, int mode,
 					   NpRtPresenceStanza *presence)
 {
 	if (session->desiredPresence != NULL) {
@@ -2242,7 +2242,7 @@ static inline __attribute__((always_inline)) void npImpsSessionUpdateDesiredMode
 	}
 }
 
-static inline __attribute__((always_inline)) void npImpsSessionLatchPendingPresence(NpImpsSession *session)
+static inline void npImpsSessionLatchPendingPresence(NpImpsSession *session)
 {
 	if (session->pendingPresence != NULL) {
 		npRtReleasePresenceStanza(session->pendingPresence);
@@ -2254,7 +2254,7 @@ static inline __attribute__((always_inline)) void npImpsSessionLatchPendingPrese
 	}
 }
 
-static inline __attribute__((always_inline)) void npImpsSessionEnterSuspended(NpImpsSession *session, int errorCode, int *nextState)
+static inline void npImpsSessionEnterSuspended(NpImpsSession *session, int errorCode, int *nextState)
 {
 	npImpsRtForceClose(&session->rt);
 	npImpsPollForceClose(&session->poll);

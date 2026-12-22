@@ -350,7 +350,7 @@ int npSnsFbReqClearHttpConnAndReqId(int ctxId)
 	return ret;
 }
 
-static __attribute__((noinline)) int abortOrCancelReq(int ctxId, int isCancel)
+static int abortOrCancelReq(int ctxId, int isCancel)
 {
 	SnsFbUtilReq *req = NULL;
 	int ret = npSnsFbReqAcquire(ctxId, &req);

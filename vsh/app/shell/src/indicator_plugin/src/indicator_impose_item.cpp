@@ -22,7 +22,6 @@ using namespace paf;
 #define INDICATOR_IMPOSE_TEXTURE	0x4C4C733A
 
 /* the icon shown at 22x24 or hidden at 0x0 and given its texture (0x811831D8) */
-__attribute__((noinline))
 void IndicatorImposeItem::Update(int on)
 {
 	if (on == 1) {

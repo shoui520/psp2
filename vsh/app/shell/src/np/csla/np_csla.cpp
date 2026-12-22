@@ -195,7 +195,7 @@ class WsObjectBase {
 public:
 	WsObjectBase() {}
 	virtual ~WsObjectBase() {}
-	static inline __attribute__((always_inline)) void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
+	static inline void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
 };
 
 class CslaTokenCache : public WsObjectBase {

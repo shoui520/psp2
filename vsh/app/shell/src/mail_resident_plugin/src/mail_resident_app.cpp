@@ -50,7 +50,7 @@ static inline void shellUnregisterPowerCb(void)
 	npImpsNotifUnregisterOnlineCallback();
 }
 extern int npAccountIsSignedIn(void);				/* 0x81326D30 */
-static inline __attribute__((always_inline)) bool shellActivityIsEnabled(void)
+static inline bool shellActivityIsEnabled(void)
 {
 	return npAccountIsSignedIn() != 0;
 }

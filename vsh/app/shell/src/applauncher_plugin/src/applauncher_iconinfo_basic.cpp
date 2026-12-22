@@ -34,7 +34,7 @@ ApplauncherIconInfoBasicFactory::~ApplauncherIconInfoBasicFactory()
 }
 
 /* (0x810DFF5C) */
-__attribute__((noinline)) ui::ListItem *
+ ui::ListItem *
 ApplauncherIconInfoBasicFactory::CreateItem(CreateParam &param)
 {
 	if (param.m_cell != 0)

@@ -120,7 +120,7 @@ void Request::UnlinkFromList() {
 	}
 }
 
-__attribute__((noinline)) void Request::RemoveFromPending(void **outRef, Request *self) {
+ void Request::RemoveFromPending(void **outRef, Request *self) {
 	*outRef = 0;
 	RequestListNode *sentinel = self->m_session->pendingSentinel;
 	RequestListNode *cur = (sentinel != 0) ? sentinel->next : 0;
@@ -207,7 +207,7 @@ int Request::Start(void *const *pktPtr, SessionRequestLists *session, int timeou
 	return ret;
 }
 
-inline __attribute__((always_inline)) void Request::Cancel() {
+inline void Request::Cancel() {
 	void *mutex = m_session->mutex;
 	SceNpCommonPs4_A2A8493B(mutex);
 	SceNpCommonPs4_7A30E24E(m_callout);
@@ -439,7 +439,7 @@ void Request::SetResultError(int err) {
 	SceNpCommonPs4_6BA5A164(mutex);
 }
 
-inline __attribute__((always_inline)) void Request::PopIfReady(void **outRef) {
+inline void Request::PopIfReady(void **outRef) {
 	void *mutex = m_session->mutex;
 	SceNpCommonPs4_A2A8493B(mutex);
 	bool ready = (m_type == TYPE_REQUEST_TRANSACTION || m_type == TYPE_QUERY_REQUEST)

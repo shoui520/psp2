@@ -115,7 +115,6 @@ DispInfomationDialogJob::DispInfomationDialogJob(common::SharedPtr<ApplauncherIc
 }
 
 /* the job made for the menu (0x810D4286) */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> applauncherContextMenuJobCreate(
 	common::SharedPtr<ApplauncherIcon> icon, ApplauncherContextMenu *menu)
 {

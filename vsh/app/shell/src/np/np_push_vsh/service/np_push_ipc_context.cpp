@@ -145,7 +145,7 @@ struct IpcRegNode {
 	IpcRegNode *prev;
 	IpcRegNode *next;
 	IpcRegEntry entry;
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 };
 
 IpcProcessContext::IpcProcessContext(IpcServerBase *server) {

@@ -31,7 +31,7 @@
 #define NP_UTIL_PANEL_STATUS_AVAILABLE		2
 
 /* 0x81388710 */
-__attribute__((noinline)) int npUtilityProfileInit(SceUInt32 allocMode, void *(*allocFunc)(SceSize),
+ int npUtilityProfileInit(SceUInt32 allocMode, void *(*allocFunc)(SceSize),
 			 void (*freeFunc)(void *), SceSize memblockSize, void *memblock)
 {
 	if (SceNpUtility_16954FFF() != 0)

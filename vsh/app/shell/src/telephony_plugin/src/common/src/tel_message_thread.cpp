@@ -29,11 +29,11 @@ TelMessageQueue::TelMessageQueue(const char *name, SceSize maxCount)
 	}
 }
 
-inline __attribute__((always_inline)) TelMessageQueue::~TelMessageQueue()
+inline TelMessageQueue::~TelMessageQueue()
 {
 }
 
-inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Activate()
+inline TelephonyResult TelMessageQueue::Activate()
 {
 	TelephonyResult ret;
 	paf::thread::MutexLock lock(&m_mutex);
@@ -42,7 +42,7 @@ inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Activate(
 	return ret;
 }
 
-inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Deactivate()
+inline TelephonyResult TelMessageQueue::Deactivate()
 {
 	TelephonyResult ret;
 	paf::thread::MutexLock lock(&m_mutex);
@@ -74,7 +74,7 @@ TelephonyResult TelMessageQueue::Push(const TelEventInfo &event, int priority)
 }
 
 /* 0x814542F0 */
-__attribute__((noinline)) TelephonyResult TelMessageQueue::WaitForMessage()
+ TelephonyResult TelMessageQueue::WaitForMessage()
 {
 	TelephonyResult ret;
 	paf::thread::MutexLock lock(&m_mutex);

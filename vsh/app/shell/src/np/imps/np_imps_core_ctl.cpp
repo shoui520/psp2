@@ -420,7 +420,7 @@ static int npImpsCtlPostCommand(NpImpsCtlContext *ctx, const SceUInt32 *allowedS
  * Outgoing Ctl message transaction queue (0x8131CDB0..0x8131D267)
  * ============================================================================ */
 
-static inline __attribute__((always_inline)) void npImpsCtlTxFreePayload(NpImpsCtlTxNode *node)
+static inline void npImpsCtlTxFreePayload(NpImpsCtlTxNode *node)
 {
 	if (node->txKind == 0 && node->message != NULL)
 		npRtImpsFreeMessage(node->message, NULL);
@@ -452,7 +452,7 @@ static void npImpsCtlTxClearAll(NpImpsTxQueue *queue)
 	}
 }
 
-static inline __attribute__((always_inline)) void npImpsCtlTxAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
+static inline void npImpsCtlTxAppendLocked(NpImpsTxNodeHeader **headPtr, NpImpsTxNodeHeader **tailPtr,
 				    NpImpsTxNodeHeader *node, int listState)
 {
 	node->next = NULL;
@@ -662,7 +662,7 @@ static void npImpsCtlPowerTickCallback(void *userArg)
 	}
 }
 
-static inline __attribute__((always_inline)) void npImpsCtlClientAcquirePowerTick(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
+static inline void npImpsCtlClientAcquirePowerTick(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
 {
 	if (slot->powerTickHeld == 0) {
 		slot->powerTickHeld = 1;
@@ -716,7 +716,7 @@ static void npImpsCtlClientUnlink(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *
 	slot->prev = NULL;
 }
 
-static inline __attribute__((always_inline)) void npImpsCtlClientMoveToList(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot,
+static inline void npImpsCtlClientMoveToList(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot,
 				      NpImpsCtlClientSlot **headPtr,
 				      NpImpsCtlClientSlot **tailPtr, int newState)
 {
@@ -1377,7 +1377,7 @@ static int npImpsCtlGetAutoIntervalSec(NpImpsCtlContext *ctx, int *outIntervalSe
 	return (ret >= 0) ? 0 : ret;
 }
 
-static inline __attribute__((always_inline)) int npImpsCtlBuildCachedPresenceStanza(NpImpsCtlContext *ctx, NpRtPresenceStanza **outStanza)
+static inline int npImpsCtlBuildCachedPresenceStanza(NpImpsCtlContext *ctx, NpRtPresenceStanza **outStanza)
 {
 	if (ctx->cachedPresence != NULL)
 		return npRtImpsBuildPresenceStanza(ctx->cachedPresence, outStanza);
@@ -2032,7 +2032,7 @@ static int npImpsCtxCreate(NpImpsCtlContext **outCtx)
 }
 
 /* 0x8131BB28 / 0x8131BBCC */
-static inline __attribute__((always_inline)) int npImpsCtxFindInternal(bool bySessionId, int matchId, NpImpsCtlContext **outCtx,
+static inline int npImpsCtxFindInternal(bool bySessionId, int matchId, NpImpsCtlContext **outCtx,
 				 SceUInt8 allowClosing)
 {
 	if (s_ctxMgrInit == 0)

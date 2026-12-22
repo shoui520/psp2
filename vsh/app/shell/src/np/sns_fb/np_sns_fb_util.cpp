@@ -71,7 +71,7 @@ int npSnsFbMapHttpError(int statusCode)
 	}
 }
 
-__attribute__((noinline)) int npSnsFbMapSysError(int err)
+ int npSnsFbMapSysError(int err)
 {
 	if (err == 0) {
 		return 0;

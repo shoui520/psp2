@@ -128,7 +128,7 @@ MtpEventHandler::~MtpEventHandler()
 }
 
 /* 0x811C9ABE */
-__attribute__((noinline)) int MtpEventHandler::SetCmaIconLock(SceUInt8 unlock)
+ int MtpEventHandler::SetCmaIconLock(SceUInt8 unlock)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("applauncher_plugin");
 	if (plugin == NULL)

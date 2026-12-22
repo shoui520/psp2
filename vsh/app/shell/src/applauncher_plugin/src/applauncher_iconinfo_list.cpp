@@ -1050,7 +1050,7 @@ void ApplauncherIconInfoSaveDataSlotItem::Setup(const wstring &label, SceUInt8 *
 	}
 }
 
-__attribute__((noinline)) int ApplauncherIconInfoSaveDataSlotItem::ReadSlotChunk(char *buf, SceUID fd, SceUInt32 offset,
+ int ApplauncherIconInfoSaveDataSlotItem::ReadSlotChunk(char *buf, SceUID fd, SceUInt32 offset,
 						       int *outInChunkOffset,
 						       SceUInt32 *cachedChunk)
 {
@@ -1374,7 +1374,7 @@ static void applauncherIconInfoCheckFinish(int result, void *arg)
 }
 
 /* (0x810DF296) */
-static __attribute__((noinline)) common::SharedPtr<job::JobItem>
+static common::SharedPtr<job::JobItem>
 applauncherIconInfoCheckJobCreate(const string &titleId,
 	bool checked, ApplauncherIconInfoCheckItem *item)
 {

@@ -78,7 +78,7 @@ static IPMI::Session *s_observerSessions[NP_PARTY_OBSERVER_CLIENT_MAX];		/* 0x81
 static NpPartyAppRoomSnapshot s_stagingRoom;					/* 0x815CC450 */
 static char s_stagingRoomSessionId[NP_PARTY_ROOM_SESSION_ID_SIZE];		/* 0x815CD9E8 */
 
-static inline __attribute__((always_inline)) void sendGameQueueMessage(const void *message, SceSize size)
+static inline void sendGameQueueMessage(const void *message, SceSize size)
 {
 	if (s_partyGameSession == NULL)
 		return;
@@ -89,7 +89,7 @@ static inline __attribute__((always_inline)) void sendGameQueueMessage(const voi
 	}
 }
 
-static inline __attribute__((always_inline)) bool isObserverRegistered(IPMI::Session *session)
+static inline bool isObserverRegistered(IPMI::Session *session)
 {
 	for (SceUInt8 i = 0; i < s_observerClientCount; ++i) {
 		if (s_observerSessions[i] == session)

@@ -642,7 +642,7 @@ static int imposeTouchEmulationThread(SceSize args, void *argp)
 }
 
 /* the titles that need the touch emulation, by their title ID or their parameter (0x81143D52) */
-static __attribute__((noinline)) bool imposeTouchEmulationIsNeeded(const char *titleId, SceUID processId)
+static bool imposeTouchEmulationIsNeeded(const char *titleId, SceUID processId)
 {
 	if (sce_paf_strncmp(titleId, "PCSG00074", 9) == 0 ||
 	    sce_paf_strncmp(titleId, "PCSG00205", 9) == 0 ||
@@ -660,7 +660,7 @@ static __attribute__((noinline)) bool imposeTouchEmulationIsNeeded(const char *t
 }
 
 /* a game the setting can give the touch emulation: not a system application (0x81143DFE) */
-static __attribute__((noinline)) bool imposeTouchEmulationIsGame(const char *titleId)
+static bool imposeTouchEmulationIsGame(const char *titleId)
 {
 	ShellPluginInterface *topmenu = (ShellPluginInterface *)
 		applauncherPluginGetInterface("topmenu_plugin", 1);

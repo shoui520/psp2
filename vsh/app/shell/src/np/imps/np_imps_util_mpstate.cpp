@@ -280,7 +280,7 @@ public:
 /* Per-process SignedIn SceNpImpsSvc listener holder (64 bytes, vtable 0x8152A920) */
 class NpImpsSignedInListener {
 public:
-	inline __attribute__((always_inline)) explicit NpImpsSignedInListener(NpImpsProcessHsm *owner);
+	inline explicit NpImpsSignedInListener(NpImpsProcessHsm *owner);
 	virtual ~NpImpsSignedInListener() {}
 
 	NpImpsSvcListenerCallbacks m_callbacks;
@@ -295,7 +295,7 @@ public:
 
 	SceUID GetProcessId() const { return m_processId; }
 	int GetAppId() const { return m_appId; }
-	inline __attribute__((always_inline)) bool IsEnded() const;
+	inline bool IsEnded() const;
 
 	void DispatchEvent(int eventId, int errorCode)
 	{
@@ -972,7 +972,7 @@ NpImpsOnlineListener::NpImpsOnlineListener(NpImpsProcessHsm *owner)
 	m_callbacks.userArg = this;
 }
 
-inline __attribute__((always_inline)) NpImpsSignedInListener::NpImpsSignedInListener(
+inline NpImpsSignedInListener::NpImpsSignedInListener(
 	NpImpsProcessHsm *owner)
 	: m_owner(owner),
 	  m_listenerId(0)
@@ -1208,7 +1208,7 @@ NpImpsProcessHsm::~NpImpsProcessHsm()
 {
 }
 
-inline __attribute__((always_inline)) bool NpImpsProcessHsm::IsEnded() const
+inline bool NpImpsProcessHsm::IsEnded() const
 {
 	return m_currentState == HsmStateEnd::GetInstance();
 }
@@ -1664,7 +1664,7 @@ void NpImpsProcessHsm::OnOnlineFriendContext(int eventType, NpImpsCacheFriendPtr
 		gameHolder->SendFriendContextToProcess(self->m_processId, contextState, npId);
 }
 
-static inline __attribute__((always_inline)) void buildBasicPresenceDetail(NpImpsGamePresenceDetail *outDetail,
+static inline void buildBasicPresenceDetail(NpImpsGamePresenceDetail *outDetail,
 				     const NpImpsSvcPresenceSnapshot *snapshot)
 {
 	sce_paf_memset(outDetail, 0, sizeof(*outDetail));
@@ -1842,7 +1842,7 @@ void NpImpsProcessHsm::OnOnlinePlatformFriendPresence(int eventType, NpImpsCache
  * NpImpsUtilMpState thread implementation (0x812F4C44..0x812F5833)
  * ============================================================================ */
 
-inline __attribute__((always_inline)) NpImpsUtilMpState::NpImpsUtilMpState()
+inline NpImpsUtilMpState::NpImpsUtilMpState()
 	: paf::thread::Thread(120, 12288, "SceNpImpsUtilMPState", NULL),
 	  m_mapMutex("SceNpImpsUtilMPStateMtx", 0),
 	  m_condMutex("SceNpImpsUtilMPStateCMtx", 0),
@@ -1851,7 +1851,7 @@ inline __attribute__((always_inline)) NpImpsUtilMpState::NpImpsUtilMpState()
 {
 }
 
-inline __attribute__((always_inline)) NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
+inline NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
 {
 	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
 		m_processes.find(processId);
@@ -2558,7 +2558,7 @@ static int lockSnapshotStores(IPMI::Session *session, int *outGlobalState)
 	return ret;
 }
 
-static inline __attribute__((always_inline)) void unlockSnapshotStores(IPMI::Session *session, int globalState)
+static inline void unlockSnapshotStores(IPMI::Session *session, int globalState)
 {
 	if (globalState == NP_IMPS_SVC_STATE_SIGNED_IN || globalState == NP_IMPS_SVC_STATE_ONLINE) {
 		npImpsSvcUnlockBlockStore();
@@ -2584,7 +2584,7 @@ static int replayInitialBlockListWrapper(IPMI::Session *session, NpImpsUtilSessi
 	return replayInitialBlockList(session, holder);
 }
 
-static inline __attribute__((always_inline)) int replayAllInitialSnapshots(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
+static inline int replayAllInitialSnapshots(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
 				     SceUInt8 checkProcessState)
 {
 	int ret = replayInitialServiceState(session, holder);
@@ -2716,7 +2716,7 @@ typedef int (*NpImpsRosterReplySender)(IPMI::Session *session, SceUInt32 request
 				       const SceUInt32 *contextId, const SceNpId *npId,
 				       const int *resultCode);
 
-static inline __attribute__((always_inline)) void finishRosterAsyncReply(NpImpsRosterReplySender replySender, SceUInt32 callbackIndex,
+static inline void finishRosterAsyncReply(NpImpsRosterReplySender replySender, SceUInt32 callbackIndex,
 				   int result, SceUInt32 contextId, const SceNpId *npId)
 {
 	SceNpId npIdCopy = *npId;

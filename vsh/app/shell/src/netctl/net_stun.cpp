@@ -196,7 +196,7 @@ int shellNetStunInit(SceSize memorySize, int (*randFn)(void))
 	return ret;
 }
 
-static inline __attribute__((always_inline)) void netStunReleaseContext(NetStunContext *ctx)
+static inline void netStunReleaseContext(NetStunContext *ctx)
 {
 	if (ctx->threadId >= 0) {
 		sceKernelWaitThreadEnd(ctx->threadId, NULL, NULL);
@@ -602,7 +602,7 @@ static int netStunSetupUpnpPortMap(void *upnpWorkBuf, SceUInt32 upnpFlags,
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void netStunInitAuthSpecs(const NetStunContext *ctx,
+static inline void netStunInitAuthSpecs(const NetStunContext *ctx,
 				 NetStunRequestSpec *reqSpec,
 				 NetStunResponseData *respData,
 				 bool includeCustom)
@@ -1289,7 +1289,7 @@ static int netStunBuildRequest(SceUInt8 *packet, SceSize capacity,
 	return (int)bodyEndOffset;
 }
 
-static inline __attribute__((always_inline)) int netStunReadAddrAttr(const SceUInt8 *attrPtr, SceSize remaining,
+static inline int netStunReadAddrAttr(const SceUInt8 *attrPtr, SceSize remaining,
 			       NetStunAddrValue *outAddr, bool *outIgnored)
 {
 	if (remaining < NET_STUN_ATTR_HDR_SIZE + NET_STUN_ADDR_ATTR_SIZE)

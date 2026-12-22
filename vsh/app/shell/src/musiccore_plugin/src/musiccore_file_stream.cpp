@@ -18,7 +18,7 @@ static void musicCoreCacheIoNullNotify(void *)
 {
 }
 
-static inline __attribute__((always_inline)) int mapCacheIoError(int err)
+static inline int mapCacheIoError(int err)
 {
 	switch ((uint32_t)err) {
 	case 0x8000C003u: return (int)0x8010A003u;

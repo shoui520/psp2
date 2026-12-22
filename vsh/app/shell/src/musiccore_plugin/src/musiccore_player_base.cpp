@@ -2008,7 +2008,7 @@ void musicCoreCopyQueryState(MusicCorePlayerBase *player,
 }
 
 /* 0x811DCDBC */
-__attribute__((noinline)) void musicCoreNotifyStateEvent(MusicCorePlayerBase *player,
+ void musicCoreNotifyStateEvent(MusicCorePlayerBase *player,
 							 uint16_t cmdCode, uint32_t tagLo, uint32_t tagHi,
 							 uint8_t *ioFlags)
 {

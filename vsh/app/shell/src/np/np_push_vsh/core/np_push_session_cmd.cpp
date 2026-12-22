@@ -30,7 +30,7 @@ public:
 	}
 
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 	virtual ~SessionCmdQueue()
 	{
 		if (SceNpCommonPs4_DC7BB7F1(this) == 0) {
@@ -78,7 +78,7 @@ public:
 	}
 
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 	virtual ~SessionThread()
 	{
 		SceNpCommonPs4_502309F4(this);

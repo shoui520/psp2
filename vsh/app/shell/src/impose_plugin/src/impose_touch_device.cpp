@@ -356,7 +356,7 @@ void ImposeTouchDevice::UpdateFromTouchPad(const SceTouchData *touch, bool touch
 }
 
 /* the touch pad's touches, or none while the mode leaves the touch pad off (0x81144C62) */
-__attribute__((noinline)) void ImposeTouchDevice::UpdateFromTouch(const SceTouchData *touch, bool touchFront,
+ void ImposeTouchDevice::UpdateFromTouch(const SceTouchData *touch, bool touchFront,
 					bool touchBack, ImposeTouchPoint *points, int count)
 {
 	if (m_mode == 1 || m_mode == 2) {
@@ -375,7 +375,7 @@ __attribute__((noinline)) void ImposeTouchDevice::UpdateFromTouch(const SceTouch
 
 /* the state from the sticks' buttons (L3, R3), the cancel button, the mode, a touch pad's
    touches and the application in front (0x81144CEE) */
-__attribute__((noinline)) void ImposeTouchDevice::UpdateState(const SceCtrlData2 *pad, const SceTouchData *touch)
+ void ImposeTouchDevice::UpdateState(const SceCtrlData2 *pad, const SceTouchData *touch)
 {
 	SceUInt32 buttons = pad->buttons;
 	SceUInt32 pressed = buttons & ~m_buttons;

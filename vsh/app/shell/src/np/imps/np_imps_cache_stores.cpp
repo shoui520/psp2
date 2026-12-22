@@ -21,7 +21,7 @@ inline __attribute__((always_inline)) int npImpsCacheCompareNpId(const SceNpId *
 }
 
 template<>
-__attribute__((noinline)) void
+ void
 NpImpsSet<SceNpId, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &key)
 {
 	Node *node = FindNode(key);
@@ -30,7 +30,7 @@ NpImpsSet<SceNpId, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &
 }
 
 template<>
-__attribute__((noinline)) void
+ void
 NpImpsMap<SceNpId, NpImpsRefPtr<NpImpsCacheFriendEntryImpl>, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &key)
 {
 	Node *node = FindNode(key);

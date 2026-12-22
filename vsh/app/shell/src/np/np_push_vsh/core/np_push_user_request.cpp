@@ -99,7 +99,7 @@ static void UnlinkFromStateList(UserRequestList *list, UserRequestNode *req)
 	}
 }
 
-static __attribute__((noinline)) int SetRunningImpl(UserRequestList *list, UserRequestNode *req)
+static int SetRunningImpl(UserRequestList *list, UserRequestNode *req)
 {
 	void *mtx = list->mutex;
 	SceNpCommonPs4_A2A8493B(mtx);
@@ -261,7 +261,7 @@ void UserRequestListTerm(UserRequestList *list)
 	}
 }
 
-static __attribute__((noinline)) void UserRequestListUnregister(UserRequestList *list, UserRequestNode **reqRef)
+static void UserRequestListUnregister(UserRequestList *list, UserRequestNode **reqRef)
 {
 	void *mtx = list->mutex;
 	SceNpCommonPs4_A2A8493B(mtx);

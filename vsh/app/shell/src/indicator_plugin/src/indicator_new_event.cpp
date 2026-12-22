@@ -711,7 +711,7 @@ void indicatorNewEventBlinkLed(void)
 
 /* the busy indicator shown while a system task of type 1, 4 or 64 is among the events, else
    stopped (0x811651B2) */
-__attribute__((noinline)) int IndicatorNewEvent::UpdateBusy(vector<LsdbNewEventPtr> &events)
+ int IndicatorNewEvent::UpdateBusy(vector<LsdbNewEventPtr> &events)
 {
 	for (vector<LsdbNewEventPtr>::iterator it = events.begin(); it != events.end();
 	     ++it) {
@@ -1128,7 +1128,7 @@ void indicatorNewEventOnBlink(SceInt32 type, ui::Handler *self, ui::Event *e, vo
  * notice of the shell's is out, no new-event or popup command runs and the database holds
  * popups (0x81167018).
  */
-static __attribute__((noinline)) bool indicatorNewEventHasPopup(void)
+static bool indicatorNewEventHasPopup(void)
 {
 	if (!s_shellStarted || shellBootHasAppStack() || s_lastNoticeRowid != 0 ||
 	    g_indicatorNewEvent->m_slots.Contains(INDICATOR_NEW_EVENT_CMD_NEW_EVENT) ||

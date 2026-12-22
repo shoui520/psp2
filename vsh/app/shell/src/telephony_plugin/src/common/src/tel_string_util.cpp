@@ -128,26 +128,26 @@ paf::common::SharedPtr<TelObject> TelObject::Clone() const
 }
 
 /* 0x812F07AC (TOOL) */
-__attribute__((noinline)) void TelEventInfo::SetEventArg(int arg)
+ void TelEventInfo::SetEventArg(int arg)
 {
 	m_eventArg = arg;
 }
 
 /* 0x813CF600 (TOOL) */
-__attribute__((noinline)) void TelEventInfo::SetEventResult(int result)
+ void TelEventInfo::SetEventResult(int result)
 {
 	m_eventResult = result;
 }
 
 #ifdef SHELL_TEL_RESULT_OUT_OF_LINE
-__attribute__((noinline)) void TelEventInfo::SetTimerHandle(SceUID timerId)
+ void TelEventInfo::SetTimerHandle(SceUID timerId)
 {
 	m_timerHandle = timerId;
 }
 #endif
 
 /* 0x813CF604 (TOOL) */
-__attribute__((noinline)) TelAttributeStore::TelAttributeStore()
+ TelAttributeStore::TelAttributeStore()
 {
 }
 

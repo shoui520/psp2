@@ -636,7 +636,7 @@ static void netWisprHttpTerm(void)
 	}
 }
 
-static inline __attribute__((always_inline)) int netWisprResolveHttpError(int reqId, int httpErr)
+static inline int netWisprResolveHttpError(int reqId, int httpErr)
 {
 	if (httpErr == NET_WISPR_HTTP_SSL_ERROR) {
 		int sslErr = 0;
@@ -673,7 +673,7 @@ static int netWisprReadAndParseXml(NetWisprContext *ctx, int phase, int reqId,
 	}
 }
 
-static inline __attribute__((always_inline)) void netWisprCloseRequestAndConn(void)
+static inline void netWisprCloseRequestAndConn(void)
 {
 	if (g_wisprHttpReq > 0) {
 		sceHttpDeleteRequest(g_wisprHttpReq);
@@ -1099,7 +1099,7 @@ static int netWisprXmlParserInit(NetWisprXmlParser *parser,
 	return 0;
 }
 
-static inline __attribute__((always_inline)) bool netWisprTagMatches(const NetWisprXmlTagEntry *entry, const char *name)
+static inline bool netWisprTagMatches(const NetWisprXmlTagEntry *entry, const char *name)
 {
 	if (entry->matchSuffix == 0)
 		return sceClibStrncasecmp(entry->name, name, NET_WISPR_XML_TAG_BUF_SIZE) == 0;
@@ -1115,7 +1115,7 @@ static inline __attribute__((always_inline)) bool netWisprTagMatches(const NetWi
 	return false;
 }
 
-static inline __attribute__((always_inline)) bool netWisprIsXmlSpace(SceUInt8 ch)
+static inline bool netWisprIsXmlSpace(SceUInt8 ch)
 {
 	return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
 }

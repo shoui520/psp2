@@ -295,7 +295,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::PopEvent(TelBbmcNotifyItem *outItem)
 }
 
 /* 0x813D8CDE */
-__attribute__((noinline)) TelephonyResult TelBbmcAdapterLoopbackCore::TurnOn()
+ TelephonyResult TelBbmcAdapterLoopbackCore::TurnOn()
 {
 	TelephonyResult res;
 	int nextState = m_failBoot ? 0 : 1;
@@ -321,7 +321,7 @@ TelephonyResult TelBbmcAdapterLoopbackCore::TurnOff()
 }
 
 /* 0x813D8D6C */
-__attribute__((noinline)) TelephonyResult TelBbmcAdapterLoopbackCore::SetLowPowerMode(bool enableLpm)
+ TelephonyResult TelBbmcAdapterLoopbackCore::SetLowPowerMode(bool enableLpm)
 {
 	TelephonyResult res;
 	m_mutex.Lock();

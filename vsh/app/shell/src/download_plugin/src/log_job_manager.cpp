@@ -138,7 +138,7 @@ void Bgdl_81416908(int kind)
 }
 
 /* the title's row read from the app info database */
-__attribute__((noinline)) int Bgdl_81123BC0(const char *titleId, LsdbAppInfoPtr *info)
+ int Bgdl_81123BC0(const char *titleId, LsdbAppInfoPtr *info)
 {
 	AppInfoQClient *client = new AppInfoQClient;
 	int ret;

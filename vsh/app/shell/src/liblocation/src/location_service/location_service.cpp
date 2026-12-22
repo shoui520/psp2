@@ -33,7 +33,6 @@ static void locationConfirmCB(int appId, int handle, int dialogType, int result,
 static void locationAppEventCB(int event, const void *data, SceSize size, void *arg);
 
 /* (0x81185130) */
-__attribute__((noinline))
 static int locationGpsFlyingStart(const LsdbAppInfoPtr *appInfo, int event)
 {
 	int ret = 0;

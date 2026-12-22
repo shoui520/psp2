@@ -30,7 +30,7 @@ static void trimTrailingComma(paf::string *str)
 		str->erase(pos, 2);
 }
 
-static inline __attribute__((always_inline)) paf::string buildPhoneNumberInClause(const paf::vector<TelSmsAddress> &addresses)
+static inline paf::string buildPhoneNumberInClause(const paf::vector<TelSmsAddress> &addresses)
 {
 	paf::string list;
 	for (size_t i = 0; i < addresses.size(); ++i) {

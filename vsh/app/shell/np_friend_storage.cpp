@@ -132,7 +132,7 @@ int NpFriendStorage::Open(memory::HeapAllocator *heap)
 }
 
 /* (0x810F63F4) the storage closed, and its application data unmounted */
-__attribute__((noinline)) int NpFriendStorage::Close()
+ int NpFriendStorage::Close()
 {
 	ScePfsRndDriveId mountPoint;
 

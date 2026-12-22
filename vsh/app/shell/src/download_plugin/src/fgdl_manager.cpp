@@ -758,7 +758,7 @@ int Fgdl_81129DF6(FgdlProgressDialog *request)
 }
 
 /* the title's row read from the app info database (as log_job_manager.cpp's Bgdl_81123BC0) */
-__attribute__((noinline)) int Fgdl_8112A090(const char *titleId, LsdbAppInfoPtr *info)
+ int Fgdl_8112A090(const char *titleId, LsdbAppInfoPtr *info)
 {
 	AppInfoQClient *client = new AppInfoQClient;
 	int ret;
@@ -1641,7 +1641,7 @@ void Fgdl_8112C136(int value, int button, void *arg)
 }
 
 /* the dialog asking whether to cancel the install, over the progress dialog */
-__attribute__((noinline)) void Fgdl_8112C170(FgdlProgressDialog *request)
+ void Fgdl_8112C170(FgdlProgressDialog *request)
 {
 	CommonGuiLayoutDialogParam param;
 

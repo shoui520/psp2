@@ -1488,7 +1488,7 @@ static void packUserIndexEntry(const TrophyUserIndexEntryDisk *src,
 	dst->transDeferredCount = sceNetHtonl(src->transDeferredCount);
 }
 
-static inline __attribute__((always_inline)) int unpackEntryToRecord(int slotIndex, const TrophyUserIndexEntryDisk *host,
+static inline int unpackEntryToRecord(int slotIndex, const TrophyUserIndexEntryDisk *host,
 			       TrophyTitleRecord *outRecord)
 {
 	outRecord->Clear();
@@ -3329,7 +3329,7 @@ static void packTitleProgress(const TrophyTitleProgressDisk *src, TrophyTitlePro
 	sceClibMemcpy_safe(dst->unlockedMask, src->unlockedMask, sizeof(dst->unlockedMask));
 }
 
-static inline __attribute__((always_inline)) void unpackTitleProgress(const TrophyTitleProgressDisk *src, TrophyTitleProgressDisk *dst)
+static inline void unpackTitleProgress(const TrophyTitleProgressDisk *src, TrophyTitleProgressDisk *dst)
 {
 	sceClibMemset(dst, 0, sizeof(*dst));
 	dst->progressRevision = sceNetNtohll(src->progressRevision);

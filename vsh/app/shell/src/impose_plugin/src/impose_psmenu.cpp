@@ -561,7 +561,7 @@ void ImposePsMenu::UpdatePlayTime()
 }
 
 /* there is no limit, or time is left of it (0x8114C440) */
-static __attribute__((noinline)) bool imposePsMenuHasPlayTime(void)
+static bool imposePsMenuHasPlayTime(void)
 {
 	return shellParentalControlMgrGetInstance() == NULL || parentalGetRemainingSec() != -1;
 }
@@ -1150,7 +1150,7 @@ void ImposePsMenu::Impose_8114F232(bool arg)
 }
 
 /* the application's or the settings' icon, once applauncher has it (0x8114F23E) */
-__attribute__((noinline)) void
+ void
 ImposePsMenu::SetIcon(const intrusive_ptr<cache::CacheImageInterface> &icon, ui::Widget *widget)
 {
 	if (m_page != NULL && widget != NULL) {

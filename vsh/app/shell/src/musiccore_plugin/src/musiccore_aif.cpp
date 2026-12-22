@@ -473,7 +473,7 @@ MusicCoreBufRefPipe::MusicCoreBufRefPipe(int chunkCount,
 }
 
 /* 0x812096AA / 0x812096D4 */
-__attribute__((noinline)) MusicCoreBufRefPipe::~MusicCoreBufRefPipe()
+ MusicCoreBufRefPipe::~MusicCoreBufRefPipe()
 {
 	if (m_chunks != NULL)
 		operator delete[](m_chunks);
@@ -688,7 +688,7 @@ int MusicCoreBufRefPipe::CommitRead(MusicCorePipeChunk *chunk)
  * ========================================================================= */
 
 /* 0x81209AA8 */
-__attribute__((noinline)) MusicCoreDecoderThreadBase::MusicCoreDecoderThreadBase(int threadKind, const char *name)
+ MusicCoreDecoderThreadBase::MusicCoreDecoderThreadBase(int threadKind, const char *name)
 	: MusicCoreFilterThreadBase(threadKind, name)
 {
 }

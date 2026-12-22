@@ -25,7 +25,7 @@ ApplauncherChangeInfoHandler::ApplauncherChangeInfoHandler(ApplauncherChangeInfo
 }
 
 /* an app_ver ("1.23") as a number (123), the dots left out; size counts its end (0x810CAC78) */
-static __attribute__((noinline)) int applauncherChangeInfoParseVersion(const char *text,
+static int applauncherChangeInfoParseVersion(const char *text,
 									 SceSize size,
 									 SceUInt32 *version)
 {

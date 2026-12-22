@@ -527,7 +527,7 @@ static int DrmBuildBody(DrmParamList *pList, char *pOut, SceSize prepare,
 }
 
 /* a header field of the answer the server must send */
-static inline __attribute__((always_inline)) int DrmCheckHeader(const char *pHeader,
+static inline int DrmCheckHeader(const char *pHeader,
 								SceSize headerSize,
 								const DrmHeaderField *pFields)
 {

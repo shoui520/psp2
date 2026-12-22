@@ -462,7 +462,7 @@ void ImposePsMenuBgm::OnVolume(int32_t type, ui::Handler *self, ui::Event *e, vo
 }
 
 /* the play button: played, or paused while it plays (0x811585A6) */
-__attribute__((noinline)) void ImposePsMenuBgm::OnPlay(int32_t type, ui::Handler *self,
+ void ImposePsMenuBgm::OnPlay(int32_t type, ui::Handler *self,
 						       ui::Event *e, void *data)
 {
 	switch (m_state) {

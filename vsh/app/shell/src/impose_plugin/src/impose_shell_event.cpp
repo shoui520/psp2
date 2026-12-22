@@ -143,7 +143,7 @@ static inline void imposeShellEventCloseDialog(SceInt32 *id)
 }
 
 /* (0x81150434) */
-__attribute__((noinline)) void ImposeShellEvent::OnDialogButton(SceInt32 id, SceInt32 button)
+ void ImposeShellEvent::OnDialogButton(SceInt32 id, SceInt32 button)
 {
 	if (id == m_askDialog) {
 		switch (button) {

@@ -282,7 +282,7 @@ void liveareaMgrClearPendingLaunch(void)
 }
 
 /* 0x8119ACFC */
-__attribute__((noinline)) bool liveareaMgrIsPendingLaunch(const char *titleId)
+ bool liveareaMgrIsPendingLaunch(const char *titleId)
 {
 	if (g_liveareaMgr->m_pendingLaunchTitle.empty())
 		return false;

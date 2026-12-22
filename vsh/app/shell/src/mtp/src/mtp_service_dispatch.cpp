@@ -286,7 +286,7 @@ static int respondAsyncSearchObject(IPMI::Session *session, SceUInt32 requestId,
 }
 
 /* Helper shared by every Begin* handler after libmtp returns a contextId */
-static inline __attribute__((always_inline)) int scheduleAsyncContext(IPMI::Session *session, SceUInt32 requestId,
+static inline int scheduleAsyncContext(IPMI::Session *session, SceUInt32 requestId,
 				SceUInt32 contextId, MtpServiceEndCallback endCallback)
 {
 	g_mtpServer.addContext(session, requestId, contextId);

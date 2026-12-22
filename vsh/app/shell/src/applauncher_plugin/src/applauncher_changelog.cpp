@@ -299,7 +299,7 @@ void ApplauncherChangeLog::Open()
 }
 
 /* (0x810B9552) */
-__attribute__((noinline)) ApplauncherChangeLog::ApplauncherChangeLog(const common::SharedPtr<ApplauncherIcon> &icon)
+ ApplauncherChangeLog::ApplauncherChangeLog(const common::SharedPtr<ApplauncherIcon> &icon)
 	: m_hold(NULL), m_busy(NULL), m_job(), m_icon(icon), m_info(NULL), m_dialogId(-1),
 	  m_subType(0), m_loadArg(NULL), m_mode(APPLAUNCHER_CHANGE_LOG_ICON), m_callback(NULL),
 	  m_value(-1), m_arg(NULL), m_reserved(false), m_errorShown(false)
@@ -315,7 +315,7 @@ ApplauncherChangeLog *applauncherChangeLogOpenIcon(const common::SharedPtr<Appla
 }
 
 /* (0x810B95E0) */
-__attribute__((noinline)) ApplauncherChangeLog::ApplauncherChangeLog(const string *titleId, void *loadArg,
+ ApplauncherChangeLog::ApplauncherChangeLog(const string *titleId, void *loadArg,
 					   ApplauncherChangeLogCallback callback, int value,
 					   void *arg)
 	: m_hold(NULL), m_busy(NULL), m_job(), m_icon(), m_info(NULL), m_dialogId(-1),

@@ -146,7 +146,6 @@ int indicatorErrorText(wstring *title, wstring *text, int error, bool code, bool
 }
 
 /* (0x81182420) */
-__attribute__((noinline))
 const wchar_t *indicatorGetString(const IDParam &id)
 {
 	return g_indicatorPlugin->GetString(id);

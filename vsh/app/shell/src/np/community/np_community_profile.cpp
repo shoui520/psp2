@@ -14,7 +14,7 @@
 #define NP_BXCE_DOC_SIZE	1124U
 #define NP_BXCE_ATTR_SIZE	20U
 
-static inline __attribute__((always_inline)) void npProfileFreeBxceNodeList(BxceNodeList *list)
+static inline void npProfileFreeBxceNodeList(BxceNodeList *list)
 {
 	if (list != NULL) {
 		ScebXCe_1F59F0C4(list);
@@ -22,7 +22,7 @@ static inline __attribute__((always_inline)) void npProfileFreeBxceNodeList(Bxce
 	}
 }
 
-static inline __attribute__((always_inline)) void npProfileFreeBxceDoc(BxceDocument *doc)
+static inline void npProfileFreeBxceDoc(BxceDocument *doc)
 {
 	if (doc != NULL) {
 		ScebXCe_B0891B13(doc);
@@ -46,7 +46,7 @@ static void npProfileFreeOwnedAttrs(BxceAttributeList *attrs)
 	}
 }
 
-static inline __attribute__((always_inline)) int npProfileSerializeDocWithProlog(BxceSerializer *serializer, BxceDocument *doc,
+static inline int npProfileSerializeDocWithProlog(BxceSerializer *serializer, BxceDocument *doc,
 					   char **outXml)
 {
 	char *serialized = NULL;
@@ -70,7 +70,7 @@ static inline __attribute__((always_inline)) int npProfileSerializeDocWithProlog
 	return ret;
 }
 
-static inline __attribute__((always_inline)) int npProfileParseIntChildText(const BxceDocument *doc, BxceNodeId parent,
+static inline int npProfileParseIntChildText(const BxceDocument *doc, BxceNodeId parent,
 				      const char *tagName, SceInt32 *outValue)
 {
 	BxceNodeList *list = ScebXCe_1FA24DC0(doc, parent, tagName);

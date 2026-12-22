@@ -45,7 +45,7 @@ typedef paf::common::SharedPtr<ApplauncherIcon> ApplauncherIconPtr;
 PAF_VECTOR_NOINLINE_PUSH_BACK(ApplauncherIconPtr, paf::allocator<ApplauncherIconPtr>)
 
 namespace paf {
-template<> inline __attribute__((noinline))
+template<> inline
 _Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > > &
 _Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > >::operator=(
 	const _Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > > &right)
@@ -3130,7 +3130,7 @@ public:
 typedef char AppHomeCheckJobSizeCheck[sizeof(AppHomeCheckJob) == 40 ? 1 : -1];
 
 /* 0x810C9164 (TOOL) */
-__attribute__((noinline)) AppHomeCheckJob::AppHomeCheckJob()
+ AppHomeCheckJob::AppHomeCheckJob()
 	: job::JobItem("AppHomeCheckJob", NULL),
 	  m_sfoInfo(new LsdbAppInfo()),
 	  m_sfoResult(-1)

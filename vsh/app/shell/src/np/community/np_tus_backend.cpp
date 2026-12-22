@@ -311,7 +311,7 @@ static int npTusXmlCreateUserModeNode(BxceDocument *doc, BxceNodeId parentNode,
 }
 
 /* 0x813369AA */
-static __attribute__((noinline)) int npTusXmlAppendSlotNode(BxceDocument *doc, BxceNodeId parentNode, const char *tagName,
+static int npTusXmlAppendSlotNode(BxceDocument *doc, BxceNodeId parentNode, const char *tagName,
 				  const char *slotAttrName, SceInt32 slotId,
 				  const char *valueAttrName, const SceInt64 *valuePtr,
 				  BxceNodeId *outNode)

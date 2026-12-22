@@ -417,7 +417,7 @@ int NpImpsSvcAcceptFriendContext::Execute()
  * NpImpsSvcContextFactory (0x812FDC94..0x812FDE93)
  * ========================================================================= */
 
-static inline __attribute__((always_inline)) int npImpsAssignContext(NpImpsSvcContext **outCtx, NpImpsSvcContext *created)
+static inline int npImpsAssignContext(NpImpsSvcContext **outCtx, NpImpsSvcContext *created)
 {
 	if (created != NULL)
 		created->AddRef();
@@ -484,7 +484,7 @@ int NpImpsSvcContextFactory::CreateDeleteBlock(NpImpsSvcContext **outCtx, SceUIn
  * NpImpsSvcContextQueue & NpImpsSvcContextManager (0x812FF528..0x812FFB3B)
  * ========================================================================= */
 
-inline __attribute__((always_inline)) NpImpsSvcContextQueue::NpImpsSvcContextQueue()
+inline NpImpsSvcContextQueue::NpImpsSvcContextQueue()
 	: m_capacity(16),
 	  m_mutex("SceNpImpsSvcContextQueueRMutex", 0),
 	  m_list(),

@@ -65,7 +65,7 @@ private:
 };
 
 /* 0x811FA3F4 */
-__attribute__((noinline)) MusicCoreWavParserThread::MusicCoreWavParserThread(const char *name)
+ MusicCoreWavParserThread::MusicCoreWavParserThread(const char *name)
 	: MusicCoreParserThreadBase(1, name),
 	  m_speed(0),
 	  m_appliedSpeed(0),

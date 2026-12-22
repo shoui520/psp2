@@ -417,7 +417,7 @@ int netUpnpReleaseOwnerSession(void *session)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void netUpnpUpdateErrorHistory(void)
+static inline void netUpnpUpdateErrorHistory(void)
 {
 	NetUpnpNatInfo natInfo;
 	NetUpnpErrorHistoryFormat fmt;

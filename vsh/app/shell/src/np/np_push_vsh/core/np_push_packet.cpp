@@ -120,7 +120,7 @@ class Packet {
 public:
 	Packet();
 	static void operator delete(void *p) { SceNpCommonPs4_BB5282C8(p); }
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 	virtual ~Packet();
 
 	int m_refCount; /* +0x04 */
@@ -128,7 +128,7 @@ public:
 	int m_method;   /* +0x0C */
 	int m_seqId;    /* +0x10 */
 
-	inline __attribute__((always_inline)) int Parse(const void *buf, SceSize size);
+	inline int Parse(const void *buf, SceSize size);
 	int BuildBufSize(void);
 	int Build(void *buf, SceSize size, int *outLen);
 	int InitRequest(int method);

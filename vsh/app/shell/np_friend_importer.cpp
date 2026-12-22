@@ -12,7 +12,7 @@
 #include <np/np_utility/np_utility_internal.h>
 
 namespace paf {
-template<> inline __attribute__((always_inline))
+template<> inline
 list<intrusive_ptr<NpFriendImporterEvent>,
      NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::~list()
 {
@@ -52,7 +52,7 @@ list<intrusive_ptr<NpFriendImporterEvent>,
 	}
 }
 
-template<> inline __attribute__((always_inline)) void
+template<> inline void
 list<intrusive_ptr<NpFriendImporterEvent>,
      NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::pop_front()
 {
@@ -138,7 +138,7 @@ SceSize npFriendImporterGetFreeSize(void)
  * NpFriendPlayerImpl (0x813C84FC..0x813C85CF)
  * ============================================================================ */
 
-inline __attribute__((always_inline)) NpFriendPlayerImpl::NpFriendPlayerImpl(const SceNpId &npId, int playerType,
+inline NpFriendPlayerImpl::NpFriendPlayerImpl(const SceNpId &npId, int playerType,
 				       const paf::rtc::Tick &requestDate, int requestDirection)
 	: m_npId(npId),
 	  m_playerType(playerType),
@@ -191,7 +191,7 @@ int NpFriendPlayerImpl::Create(paf::intrusive_ptr<NpFriendPlayerImpl> *outPlayer
  * Player Array Helpers (0x813C7548..0x813C7937)
  * ============================================================================ */
 
-static inline __attribute__((always_inline)) int MapImpsRelationToPlayerType(int relation, bool allowZero, int *outType)
+static inline int MapImpsRelationToPlayerType(int relation, bool allowZero, int *outType)
 {
 	if (relation > 1) {
 		if (relation == 2) {
@@ -325,7 +325,7 @@ static int BuildBlockedPlayerArray(paf::intrusive_ptr<NpFriendPlayerImpl> **outP
 /* 0x813C7824 */
 namespace paf {
 template<>
-inline __attribute__((always_inline)) void
+inline void
 list<NpFriendListRecord, NpFriendImporterAllocator<NpFriendListRecord> >::push_back(
 	const NpFriendListRecord &val)
 {
@@ -428,7 +428,7 @@ private:
 	int m_requestDirection;
 };
 
-inline __attribute__((always_inline)) NpFriendImportProfileJob::NpFriendImportProfileJob(const SceNpId &npId, int requestDirection)
+inline NpFriendImportProfileJob::NpFriendImportProfileJob(const SceNpId &npId, int requestDirection)
 	: paf::job::JobItem("SceNpFriendJobImportProfile", NULL),
 	  m_npId(npId),
 	  m_requestDirection(requestDirection)
@@ -493,7 +493,7 @@ private:
 	paf::intrusive_ptr<NpFriendPlayerImpl> *m_players;
 };
 
-inline __attribute__((always_inline)) NpFriendAddEvent::NpFriendAddEvent(NpFriendStorage *storage)
+inline NpFriendAddEvent::NpFriendAddEvent(NpFriendStorage *storage)
 	: m_storage(storage), m_count(0), m_players(NULL)
 {
 }
@@ -597,7 +597,7 @@ private:
 	int m_which;
 };
 
-inline __attribute__((always_inline)) NpFriendDeleteEvent::NpFriendDeleteEvent(NpFriendStorage *storage)
+inline NpFriendDeleteEvent::NpFriendDeleteEvent(NpFriendStorage *storage)
 	: m_storage(storage), m_npIds(NULL), m_count(0), m_which(0)
 {
 }
@@ -667,7 +667,7 @@ private:
 	int m_transitionKind;
 };
 
-inline __attribute__((always_inline)) NpFriendPresenceEvent::NpFriendPresenceEvent(NpFriendStorage *storage, const SceNpId &npId,
+inline NpFriendPresenceEvent::NpFriendPresenceEvent(NpFriendStorage *storage, const SceNpId &npId,
 					     int onlineState, int transitionKind)
 	: m_storage(storage),
 	  m_npId(npId),
@@ -729,7 +729,7 @@ public:
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
-inline __attribute__((always_inline)) NpFriendNetOnlineEvent::NpFriendNetOnlineEvent()
+inline NpFriendNetOnlineEvent::NpFriendNetOnlineEvent()
 {
 }
 
@@ -767,7 +767,7 @@ private:
 	int m_state;
 };
 
-inline __attribute__((always_inline)) NpFriendSignInEvent::NpFriendSignInEvent(int state) : m_state(state)
+inline NpFriendSignInEvent::NpFriendSignInEvent(int state) : m_state(state)
 {
 }
 
@@ -828,7 +828,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-inline __attribute__((always_inline)) NpFriendSyncBlockedEvent::NpFriendSyncBlockedEvent(NpFriendStorage *storage) : m_storage(storage)
+inline NpFriendSyncBlockedEvent::NpFriendSyncBlockedEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 
@@ -899,7 +899,7 @@ private:
 	NpFriendStorage *m_storage;
 };
 
-inline __attribute__((always_inline)) NpFriendClearBlockedEvent::NpFriendClearBlockedEvent(NpFriendStorage *storage)
+inline NpFriendClearBlockedEvent::NpFriendClearBlockedEvent(NpFriendStorage *storage)
 	: m_storage(storage)
 {
 }
@@ -942,7 +942,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-inline __attribute__((always_inline)) NpFriendSyncFriendsEvent::NpFriendSyncFriendsEvent(NpFriendStorage *storage) : m_storage(storage)
+inline NpFriendSyncFriendsEvent::NpFriendSyncFriendsEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 
@@ -1020,7 +1020,7 @@ private:
 	NpFriendStorage *m_storage;
 };
 
-inline __attribute__((always_inline)) NpFriendClearFriendsEvent::NpFriendClearFriendsEvent(NpFriendStorage *storage)
+inline NpFriendClearFriendsEvent::NpFriendClearFriendsEvent(NpFriendStorage *storage)
 	: m_storage(storage)
 {
 }
@@ -1058,7 +1058,7 @@ public:
 	static int Create(paf::intrusive_ptr<NpFriendImporterEvent> *outEvent);
 };
 
-inline __attribute__((always_inline)) NpFriendUpdateSelfProfileEvent::NpFriendUpdateSelfProfileEvent()
+inline NpFriendUpdateSelfProfileEvent::NpFriendUpdateSelfProfileEvent()
 {
 }
 
@@ -1098,7 +1098,7 @@ private:
 	NpFriendRecordList m_records;
 };
 
-inline __attribute__((always_inline)) NpFriendUpdateTypesEvent::NpFriendUpdateTypesEvent(NpFriendStorage *storage) : m_storage(storage)
+inline NpFriendUpdateTypesEvent::NpFriendUpdateTypesEvent(NpFriendStorage *storage) : m_storage(storage)
 {
 }
 

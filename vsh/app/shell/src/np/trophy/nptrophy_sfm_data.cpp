@@ -58,7 +58,7 @@ TrophyConfData::~TrophyConfData()
 	}
 }
 
-__attribute__((noinline)) bool TrophyConfData::SupportsGroups() const
+ bool TrophyConfData::SupportsGroups() const
 {
 	return (m_flags.featureFlags & 1u) != 0;
 }

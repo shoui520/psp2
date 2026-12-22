@@ -37,7 +37,7 @@ static int *allocIntArray(uint32_t count)
 	return new (musicCoreGetAllocator()) int[count];
 }
 
-static __attribute__((noinline)) int64_t *allocInt64Array(uint32_t count)
+static int64_t *allocInt64Array(uint32_t count)
 {
 	return new (musicCoreGetAllocator()) int64_t[count];
 }
@@ -707,7 +707,7 @@ int MusicCoreCacheIoEngine::ReadSync(uint8_t slot, int64_t offset, uint32_t size
 }
 
 /* 0x812052C2 */
-__attribute__((noinline)) int MusicCoreCacheIoEngine::FindBlock(int64_t targetOffset, int stateMask, int blockCount,
+ int MusicCoreCacheIoEngine::FindBlock(int64_t targetOffset, int stateMask, int blockCount,
 				      int direction, const int64_t *offsets, const int *states,
 				      int startIdx, int *outErr)
 {

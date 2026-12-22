@@ -75,7 +75,7 @@ using namespace paf;
 class AccessibilityMgr;
 class ZoomMgr;
 
-__attribute__((noinline)) static void accessibilityRegistryChanged(void);
+ static void accessibilityRegistryChanged(void);
 static void zoomOnAppEvent(int code, const void *data, SceSize size, void *arg);
 
 static AccessibilityMgr *s_accessibilityMgr = NULL;

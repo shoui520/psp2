@@ -19,7 +19,6 @@ static LocationServer *s_locationServer;
 static HeadingServer *s_headingServer;
 
 /* (0x811868F4) */
-__attribute__((noinline))
 LocationServer::LocationServer()
 {
 	m_mutex.result = sceKernelCreateLwMutex(&m_mutex.work, "SceLocationSession", 2, 0, NULL);

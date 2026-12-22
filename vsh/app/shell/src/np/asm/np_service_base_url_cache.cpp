@@ -235,7 +235,7 @@ public:
 		return AllocateNode(ref.ptr, ref.ctrl);
 	}
 
-	inline __attribute__((always_inline)) int PushFront(BaseUrlCacheRecord *record)
+	inline int PushFront(BaseUrlCacheRecord *record)
 	{
 		BaseUrlCacheRecordRef ref(record, NULL);
 		BaseUrlCacheNode *node = CreateNode(ref);
@@ -325,7 +325,7 @@ public:
 	static void Terminate(void);
 	static NpServiceBaseUrlCache *GetInstance(void);
 
-	inline __attribute__((always_inline)) explicit NpServiceBaseUrlCache(
+	inline explicit NpServiceBaseUrlCache(
 		NpBaseUrlCacheAllocator *allocator)
 		: m_allocator(allocator),
 		  m_capacity(NP_BASE_URL_CACHE_CAPACITY),

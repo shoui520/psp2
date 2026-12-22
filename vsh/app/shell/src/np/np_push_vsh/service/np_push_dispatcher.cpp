@@ -90,7 +90,7 @@ struct CallbackListNode {
 	CallbackListNode *prev;
 	CallbackListNode *next;
 	CallbackEntry entry;
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 };
 
 /* Helpers in np_push_ipc_context.cpp */
@@ -703,7 +703,7 @@ int Dispatcher::ParseCommPacket(void **pktRef, void *outService, void *outNpId, 
 	return 0;
 }
 
-__attribute__((noinline)) static void AppendCallbackEntry(CallbackListNode **outNode, ListHead *rawList, const CallbackEntry *entry)
+ static void AppendCallbackEntry(CallbackListNode **outNode, ListHead *rawList, const CallbackEntry *entry)
 {
 	if (rawList->head == NULL) {
 		CallbackEntry zeroEntry;
@@ -1287,7 +1287,7 @@ void TermDispatcherInstance(void)
 	s_dispatcherInstance = NULL;
 }
 
-__attribute__((noinline)) Dispatcher *GetDispatcherInstance(void)
+ Dispatcher *GetDispatcherInstance(void)
 {
 	return s_dispatcherInstance;
 }

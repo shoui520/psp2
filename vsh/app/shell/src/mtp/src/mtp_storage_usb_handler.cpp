@@ -408,7 +408,7 @@ void MtpServer::enqueueStorageResetJob()
 }
 
 /* 0x812B49CA */
-__attribute__((noinline)) void MtpServer::resetStorage()
+ void MtpServer::resetStorage()
 {
 	enqueueStorageResetJob();
 }

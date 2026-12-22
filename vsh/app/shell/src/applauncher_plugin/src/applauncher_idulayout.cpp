@@ -424,7 +424,7 @@ int iduLayoutRemoveFolderIcon(int *index, int fromPage, const LsdbIconPtr *folde
 
 /* PLACEHOLDER name: whether the list holds a system application's icon or the power icon
    (0x810BEE32) */
-__attribute__((noinline)) int iduLayoutHasSystemIcon(const LsdbIconListPtr *icons)
+ int iduLayoutHasSystemIcon(const LsdbIconListPtr *icons)
 {
 	int found = 0;
 

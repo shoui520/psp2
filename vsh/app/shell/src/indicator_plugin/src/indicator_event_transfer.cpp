@@ -380,7 +380,7 @@ void IndicatorEventTransferItem::OpenMenu(ui::Widget *anchor)
 
 /* the menu's item chosen: the question whether to cancel the transfer of its name
    (0x81176D42) */
-static __attribute__((noinline)) void indicatorTransferOnMenuChosen(int index,
+static void indicatorTransferOnMenuChosen(int index,
 								     const LsdbNewEventPtr &arg)
 {
 	if (index < 0 || s_menuIds[index].GetIDHash() != INDICATOR_TASK_MENU_CANCEL)

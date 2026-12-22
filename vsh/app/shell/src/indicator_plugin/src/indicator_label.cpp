@@ -41,7 +41,6 @@ IndicatorLabel::IndicatorLabel(Plugin *plugin, ui::Widget *widget)
 
 /* the text hidden, centred and emptied, then given the string, shown again by
    indicatorLabelOnLayout once laid out (0x81161668) */
-__attribute__((noinline))
 static void indicatorLabelUpdate(int result, int value, IndicatorLabel *label)
 {
 	if (label == NULL)

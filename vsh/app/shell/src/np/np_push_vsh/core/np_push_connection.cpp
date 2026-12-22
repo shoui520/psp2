@@ -42,7 +42,7 @@ namespace Push {
 class Packet {
 public:
 	Packet();
-	static inline __attribute__((always_inline)) void *operator new(SceSize, void *p) { return p; }
+	static inline void *operator new(SceSize, void *p) { return p; }
 };
 
 /* Session::ReceiveMain declared in np_push_internal.h */
@@ -110,7 +110,7 @@ int Connection::ParseHeaderList(const char *headerName, char *dst, int maxCount,
 	return 0;
 }
 
-__attribute__((noinline)) int Connection::GetRetryInterval(int *outSeconds) {
+ int Connection::GetRetryInterval(int *outSeconds) {
 	const char *val;
 	SceSize len;
 	int ret = npWebSocketGetResponseHeader(

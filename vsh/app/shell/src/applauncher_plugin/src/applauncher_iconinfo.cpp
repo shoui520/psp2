@@ -208,7 +208,6 @@ ApplauncherIconInfoJob::ApplauncherIconInfoJob(LsdbAppInfoPtr appInfo, Applaunch
 }
 
 /* the job made for the information (0x810D8ED0) */
-__attribute__((noinline))
 static common::SharedPtr<job::JobItem> applauncherIconInfoJobCreate(LsdbAppInfoPtr appInfo,
 								   ApplauncherIconInfo *info)
 {

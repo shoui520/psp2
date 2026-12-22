@@ -42,7 +42,7 @@ static int s_pageOffset = 0;
 static int s_lineCountOffset = 0;
 
 /* (0x810E5C7C) the account's IDs, big-endian in NP's copy */
-__attribute__((noinline)) int consoleInfoLoadAccountId(void)
+ int consoleInfoLoadAccountId(void)
 {
 	sce_paf_memset(s_accountId, 0, sizeof(s_accountId));
 
@@ -68,7 +68,7 @@ int consoleInfoMakeDir(const char *path)
 }
 
 /* (0x810E5D58) */
-__attribute__((noinline)) const char *consoleInfoTypeName(int type)
+ const char *consoleInfoTypeName(int type)
 {
 	switch (type) {
 	case CONSOLE_INFO_TYPE_NS:

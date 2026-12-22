@@ -142,7 +142,7 @@ void consoleInfoProcLogAddBoot(void)
 }
 
 /* (0x810F377A) a title suspended counted, by its kind */
-__attribute__((noinline)) void MediaInfoWriterJob::CountUsage()
+ void MediaInfoWriterJob::CountUsage()
 {
 	int id;
 

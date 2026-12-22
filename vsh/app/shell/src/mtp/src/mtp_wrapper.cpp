@@ -16,7 +16,7 @@ static MtpLoadedModule s_mtpModules[1] = {
 
 static int s_mtpWrapperInitialized = 0;		/* 0x81545B94 */
 
-static inline __attribute__((always_inline)) int loadModule()
+static inline int loadModule()
 {
 	for (int i = 0; i < 1; i++) {
 		int status = 0;
@@ -37,7 +37,7 @@ static inline __attribute__((always_inline)) int loadModule()
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void unloadModule()
+static inline void unloadModule()
 {
 	for (int i = 0; i >= 0; i--) {
 		SceUID modId = s_mtpModules[i].moduleId;

@@ -71,7 +71,7 @@ static inline MusicCoreDbTag makeDbTag(uint32_t lo, uint32_t hi)
 }
 
 /* 0x811DC4A0 */
-extern "C" __attribute__((noinline)) uint32_t musicCorePlayerBaseCalcOrderListSize(int maxCap)
+extern "C" uint32_t musicCorePlayerBaseCalcOrderListSize(int maxCap)
 {
 	return alignUp8(MusicCoreOrderListFactory::CalcBufferSize(
 		static_cast<uint32_t>(maxCap), 2u, 2u, 56u));

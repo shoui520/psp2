@@ -59,7 +59,7 @@ static int s_inetWasConnected = 0;			/* 0x8156F41C */
 static int s_adhocWasConnected = 0;			/* 0x8156F420 */
 static NetCtlIpcClient s_ipcClients[NETCTL_IPC_MAX_CLIENTS]; /* 0x8156F428 */
 
-extern "C" __attribute__((noinline)) int vshEventLogPut(int category, int eventId, int flags,
+extern "C" int vshEventLogPut(int category, int eventId, int flags,
 							const void *payload, SceSize size)
 {
 	NetCtlEventLogEntry entry;
@@ -70,7 +70,7 @@ extern "C" __attribute__((noinline)) int vshEventLogPut(int category, int eventI
 	return _vshEventLogPut(category, eventId, flags, &entry);
 }
 
-static inline __attribute__((always_inline)) NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
+static inline NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
 {
 	for (unsigned int i = 0; i < NETCTL_IPC_MAX_CLIENTS; ++i) {
 		if (s_ipcClients[i].session == session)
@@ -79,7 +79,7 @@ static inline __attribute__((always_inline)) NetCtlIpcClient *netCtlIpcFindClien
 	return NULL;
 }
 
-static inline __attribute__((always_inline)) void netCtlIpcClearClient(NetCtlIpcClient *client)
+static inline void netCtlIpcClearClient(NetCtlIpcClient *client)
 {
 	client->session = NULL;
 	client->inetDisconnectErr = 0;

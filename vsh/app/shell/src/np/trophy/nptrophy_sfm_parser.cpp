@@ -10,7 +10,7 @@ static inline const bXCe::Attr *getAttr(const bXCe::AttributeList *list, const c
 	return reinterpret_cast<const bXCe::Attr *>(list->getAttribute(name, len));
 }
 
-static inline __attribute__((always_inline)) bool attrValueEquals(const bXCe::Attr *attr,
+static inline bool attrValueEquals(const bXCe::Attr *attr,
 								  const char *expected)
 {
 	const char *val = attr->getValue();

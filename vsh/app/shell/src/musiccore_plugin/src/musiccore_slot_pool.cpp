@@ -113,7 +113,7 @@ MusicCoreSlotPool::MusicCoreSlotPool(void *owner, int8_t type, uint8_t count, in
 }
 
 /* 0x811D50C8 / 0x811D5104 */
-__attribute__((noinline)) MusicCoreSlotPool::~MusicCoreSlotPool()
+ MusicCoreSlotPool::~MusicCoreSlotPool()
 {
 	for (uint32_t i = 0; i < m_count; ++i) {
 		MusicCoreSlotBase *slot =

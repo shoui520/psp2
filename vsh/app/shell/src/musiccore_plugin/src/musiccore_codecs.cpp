@@ -110,7 +110,7 @@ int MusicCoreDecoderBase::PostGetPos()
 }
 
 /* 0x811F7860 */
-__attribute__((noinline)) int musicCoreDestroyDecoder(void *factory, void *decoderPtr)
+ int musicCoreDestroyDecoder(void *factory, void *decoderPtr)
 {
 	(void)factory;
 	if (decoderPtr == NULL)

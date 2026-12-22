@@ -134,7 +134,7 @@ static void setPageTurnMargin(paf::ui::PageTurn *pageTurn, const paf::math::v2 &
 	}
 }
 
-static __attribute__((noinline)) void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
+static void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
 {
 	if (pageTurn->m_turn_obj != NULL && pageTurn->m_turn_obj->m_param != NULL)
 		pageTurn->m_turn_obj->m_param->m_renderer_param = param;
@@ -397,7 +397,7 @@ public:
 };
 
 struct KeyLockTestEvent : LsdbNewEvent {
-	__attribute__((noinline)) KeyLockTestEvent()
+ KeyLockTestEvent()
 	{
 	}
 };

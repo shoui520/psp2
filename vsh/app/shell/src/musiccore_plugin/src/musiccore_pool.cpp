@@ -5,7 +5,7 @@
 #include "musiccore_pool.h"
 #include <std/new>
 
-static inline __attribute__((always_inline)) void *poolPlacementNew(size_t, void *ptr) { return ptr; }
+static inline void *poolPlacementNew(size_t, void *ptr) { return ptr; }
 
 static inline uint32_t alignUp8(uint32_t value)
 {

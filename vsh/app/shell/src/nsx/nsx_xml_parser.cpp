@@ -22,7 +22,7 @@ extern double sce_paf_atof(const char *str);
 extern int sceKernelGetSystemSwVersion(SceKernelSystemSwVersion *info);
 }
 
-static __attribute__((noinline)) const paf::string &getXmlNodeAttr(const NsxXmlNode *node,
+static const paf::string &getXmlNodeAttr(const NsxXmlNode *node,
 								   const paf::string &name)
 {
 	paf::map<paf::string, paf::string> &attrs =
@@ -47,7 +47,7 @@ int nsxGetAnnotationInt(const paf::map<paf::string, paf::string> &annotations,
 	return defaultValue;
 }
 
-static __attribute__((noinline)) void parseAnnotations(const paf::string &annoStr,
+static void parseAnnotations(const paf::string &annoStr,
 			     paf::map<paf::string, paf::string> *outMap)
 {
 	paf::list<paf::string> tokens;
@@ -84,7 +84,7 @@ bool NsxXmlParserBase::ValidateRootNode(const NsxXmlNode *rootNode)
 	return true;
 }
 
-__attribute__((noinline)) bool NsxXmlParserBase::ValidateMaterial(const NsxMaterialItem *material)
+ bool NsxXmlParserBase::ValidateMaterial(const NsxMaterialItem *material)
 {
 	if (material->materialId == 0 || material->iconUrl.size() == 0) {
 		return false;
@@ -99,7 +99,7 @@ __attribute__((noinline)) bool NsxXmlParserBase::ValidateMaterial(const NsxMater
 	return true;
 }
 
-__attribute__((noinline)) bool NsxXmlParserBase::ValidateWindow(const NsxMaterialItem *material)
+ bool NsxXmlParserBase::ValidateWindow(const NsxMaterialItem *material)
 {
 	if (material->validFromTick <= m_referenceTick) {
 		return m_referenceTick < material->validUntilTick;
@@ -253,7 +253,7 @@ bool NsxXmlParserBase::CheckMinSystemVersion(const NsxXmlNode *rootNode)
 
 class NsxWhatsNewXmlParser : public NsxXmlParserBase {
 public:
-	__attribute__((noinline)) NsxWhatsNewXmlParser(const paf::rtc::Tick *referenceTick, int operatorId)
+ NsxWhatsNewXmlParser(const paf::rtc::Tick *referenceTick, int operatorId)
 		: NsxXmlParserBase(referenceTick),
 		  m_nextRefreshTick(0),
 		  m_operatorId(operatorId)
@@ -267,7 +267,7 @@ public:
 		return rootNode->name == kNsxTagRoot;
 	}
 
-	static __attribute__((noinline)) int GetMaterialOperator(const NsxMaterialItem *material)
+	static int GetMaterialOperator(const NsxMaterialItem *material)
 	{
 		return nsxGetAnnotationInt(material->annotations, kNsxAnnoOperator, 0);
 	}

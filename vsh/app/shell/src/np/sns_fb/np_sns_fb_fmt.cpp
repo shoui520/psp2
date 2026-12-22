@@ -22,7 +22,7 @@ static __attribute__((always_inline)) const char *jsonEscapeChar(int ch)
 	}
 }
 
-__attribute__((noinline)) int npSnsFbJsonEscape(const char *src, char *dst, int dstSize, int *outLen)
+ int npSnsFbJsonEscape(const char *src, char *dst, int dstSize, int *outLen)
 {
 	int written = 0;
 
