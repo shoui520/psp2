@@ -55,6 +55,24 @@
 # by tools/mkstubs.py into ${PSP2_STUBS}/<kernel|user>; KIND picks the set.
 
 set(PSP2_SRC "${CMAKE_CURRENT_LIST_DIR}/..")
+# Native Rust build helpers (optional; discovered via PSP2_RUST_BIN or PATH, falling back to Python)
+if("$ENV{PSP2TOOLS_DISABLE}" STREQUAL "1")
+	set(PSP2_DBGINFO_CMD python3 "${PSP2_SRC}/tools/dbginfo.py")
+	set(PSP2_MKPRX_CMD python3 "${PSP2_SRC}/tools/mkprx.py")
+else()
+	find_program(PSP2_DBGINFO_BIN psp2-dbginfo HINTS "$ENV{PSP2_RUST_BIN}")
+	find_program(PSP2_MKPRX_BIN psp2-mkprx HINTS "$ENV{PSP2_RUST_BIN}")
+	if(PSP2_DBGINFO_BIN)
+		set(PSP2_DBGINFO_CMD "${PSP2_DBGINFO_BIN}")
+	else()
+		set(PSP2_DBGINFO_CMD python3 "${PSP2_SRC}/tools/dbginfo.py")
+	endif()
+	if(PSP2_MKPRX_BIN)
+		set(PSP2_MKPRX_CMD "${PSP2_MKPRX_BIN}")
+	else()
+		set(PSP2_MKPRX_CMD python3 "${PSP2_SRC}/tools/mkprx.py")
+	endif()
+endif()
 # the include roots of every module, after its own folder: Sony's internal interfaces
 # (sys/internal/include/<component>/), the SDK headers we write at Sony's SDK paths
 # (sys/sdk/target/include, and include_common for the SDK's headers shared across platforms)
@@ -258,7 +276,7 @@ ${weak}" @ONLY)
 		-nostdlib -Wl,--start-group ${PSP2_STUB_LIBS_${M_KIND}} -Wl,--end-group gcc)
 
 	add_custom_command(TARGET ${name} POST_BUILD
-		COMMAND python3 "${PSP2_SRC}/tools/dbginfo.py" $<TARGET_FILE:${name}>
+		COMMAND ${PSP2_DBGINFO_CMD} $<TARGET_FILE:${name}>
 		VERBATIM)
 
 	add_custom_command(OUTPUT ${name}.velf
@@ -311,7 +329,7 @@ function(psp2_image name)
 		target_link_libraries(${name} PRIVATE gcc)
 	endif()
 	add_custom_command(TARGET ${name} POST_BUILD
-		COMMAND python3 "${PSP2_SRC}/tools/dbginfo.py" $<TARGET_FILE:${name}>
+		COMMAND ${PSP2_DBGINFO_CMD} $<TARGET_FILE:${name}>
 		VERBATIM)
 	if(M_NO_BIN)
 		return()
@@ -339,7 +357,7 @@ macro(psp2_sce_layout name)
 		list(APPEND import_names "${PSP2_SRC}/${v}")
 	endforeach()
 	add_custom_command(OUTPUT "${tables}"
-		COMMAND python3 "${PSP2_SRC}/tools/mkprx.py" tables -o "${tables}"
+		COMMAND ${PSP2_MKPRX_CMD} tables -o "${tables}"
 			--exports "${CMAKE_CURRENT_SOURCE_DIR}/${MODULE_EXPORTS}"
 			--nids "${PSP2_SRC}/tools/nids/${M_KIND}.yml" "${PSP2_SRC}/tools/nids/user.yml"
 			--import-names ${import_names}
@@ -363,10 +381,10 @@ macro(psp2_sce_layout name)
 		-Wl,--no-merge-exidx-entries)
 
 	add_custom_command(TARGET ${name} POST_BUILD
-		COMMAND python3 "${PSP2_SRC}/tools/dbginfo.py" $<TARGET_FILE:${name}>
+		COMMAND ${PSP2_DBGINFO_CMD} $<TARGET_FILE:${name}>
 		VERBATIM)
 	add_custom_command(OUTPUT ${name}.velf
-		COMMAND python3 "${PSP2_SRC}/tools/mkprx.py" elf $<TARGET_FILE:${name}> ${name}.velf
+		COMMAND ${PSP2_MKPRX_CMD} elf $<TARGET_FILE:${name}> ${name}.velf
 			--exports "${CMAKE_CURRENT_SOURCE_DIR}/${MODULE_EXPORTS}"
 		DEPENDS ${name} $<TARGET_FILE:${name}> "${PSP2_SRC}/tools/mkprx.py"
 		VERBATIM)

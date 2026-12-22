@@ -29,6 +29,34 @@ from buildrecipe import compile_recipes, compile_options, read_flags
 ROOT = sonycc.ROOT
 _ELFSECTIONS_SHA = hashlib.sha256(Path(elfsections.__file__).read_bytes()).hexdigest()[:16]
 
+try:
+    _PSP2TOOLS = None if os.environ.get('PSP2TOOLS_DISABLE') == '1' else __import__('psp2tools')
+except ImportError:
+    _PSP2TOOLS = None
+
+
+def _rust_bin(name):
+    if os.environ.get('PSP2TOOLS_DISABLE') == '1':
+        return None
+    rdir = os.environ.get('PSP2_RUST_BIN')
+    if rdir:
+        cand = Path(rdir) / name
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return str(cand)
+    return shutil.which(name)
+
+
+def _object_for_ld_fast(raw_bytes, split_flag):
+    if _PSP2TOOLS is not None:
+        return _PSP2TOOLS.object_for_ld(raw_bytes, split_flag)
+    return elfsections.object_for_ld(raw_bytes, split=split_flag)
+
+
+def _linked_rela_to_rel_fast(raw_bytes):
+    if _PSP2TOOLS is not None:
+        return _PSP2TOOLS.linked_rela_to_rel(raw_bytes)
+    return elfsections.linked_rela_to_rel(raw_bytes)
+
 
 def rel_path(devpath):
     """Source folder below src/ of a device path (os0:kd/sysmem.skprx -> os0/kd/sysmem)."""
@@ -121,7 +149,7 @@ def build_module(devpath, build_dir, output_dir, compiler, source_compilers=None
                 except OSError:
                     up_to_date = False
             if not up_to_date:
-                rel_bytes = elfsections.object_for_ld(raw_bytes, split=split_flag)
+                rel_bytes = _object_for_ld_fast(raw_bytes, split_flag)
                 tmp_conv = converted.with_name(f'.{converted.name}.{os.getpid()}.tmp')
                 tmp_conv.write_bytes(rel_bytes)
                 os.replace(tmp_conv, converted)
@@ -149,19 +177,25 @@ def build_module(devpath, build_dir, output_dir, compiler, source_compilers=None
         map_path.parent.mkdir(parents=True, exist_ok=True)
         link.append('-Wl,-Map,' + str(map_path))
     subprocess.run(link, cwd=cwd, check=True)
-    subprocess.run([sys.executable, str(ROOT / 'tools/dbginfo.py'), str(raw), str(map_path),
-                    str(cwd)], check=True)
+    dbg_bin = _rust_bin('psp2-dbginfo')
+    if dbg_bin:
+        subprocess.run([dbg_bin, str(raw), str(map_path), str(cwd)], check=True)
+    else:
+        subprocess.run([sys.executable, str(ROOT / 'tools/dbginfo.py'), str(raw), str(map_path),
+                        str(cwd)], check=True)
     packaged_raw = raw
     raw_elf_bytes = raw.read_bytes()
     if any(h['type'] == 4 for h in elfsections.Sections(raw_elf_bytes).headers):
         packaged_raw = raw.with_suffix('.rel.elf')
-        packaged_raw.write_bytes(elfsections.linked_rela_to_rel(raw_elf_bytes))
+        packaged_raw.write_bytes(_linked_rela_to_rel_fast(raw_elf_bytes))
     packaging_make = cwd / 'CMakeFiles' / (target + '_velf.dir') / 'build.make'
     if not packaging_make.exists():
         return raw, compiled_by_source, compilers_used
     packaging = packaging_make.read_text()
-    sce_layout = '/mkprx.py elf ' in packaging
-    markers = ('/mkprx.py elf ',) if sce_layout else ('vita-elf-create ', '/fixup_velf.py ', '/fixup_unwind.py ')
+    mkprx_marker = 'psp2-mkprx elf ' if 'psp2-mkprx elf ' in packaging else ('/mkprx.py elf ' if '/mkprx.py elf ' in packaging else None)
+    sce_layout = mkprx_marker is not None
+    markers = (mkprx_marker,) if sce_layout else ('vita-elf-create ', '/fixup_velf.py ', '/fixup_unwind.py ')
+    mkprx_bin = _rust_bin('psp2-mkprx') if sce_layout else None
     for marker in markers:
         lines = [line.strip() for line in packaging.splitlines()
                  if '&& ' in line and marker in line]
@@ -171,6 +205,12 @@ def build_module(devpath, build_dir, output_dir, compiler, source_compilers=None
             raise ValueError(f'expected one configured packaging command for {marker}')
         line = lines[0]
         command = shlex.split(line.split('&&', 1)[1])
+        if sce_layout:
+            elf_idx = command.index('elf')
+            if mkprx_bin:
+                command = [mkprx_bin] + command[elf_idx:]
+            elif command[0].endswith('psp2-mkprx'):
+                command = [sys.executable, str(ROOT / 'tools/mkprx.py')] + command[elf_idx:]
         command = [str(packaged_raw) if word in (target, str(cwd / target)) else
                    str(velf) if word in (target + '.velf', str(cwd / (target + '.velf'))) else word
                    for word in command]

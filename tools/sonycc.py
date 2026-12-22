@@ -12,6 +12,7 @@ the toolchains and the SDK are is decided by host.py.
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
+import shutil
 import subprocess
 import sys
 
@@ -283,8 +284,18 @@ def snc(argv):
 	if not compile_one(src, out, kind, options['defines'], options['includes'], options['opt'],
 			   extra=options['extra'], mode=options['mode'] if kind == 'gcc48' else 'thumb'):
 		return 1
-	out.write_bytes(elfsections.object_for_ld(out.read_bytes(),
-							  split=STRIP_UNUSED in options['defines']))
+	split_flag = STRIP_UNUSED in options['defines']
+	converted = False
+	if os.environ.get('PSP2TOOLS_DISABLE') != '1':
+		rdir = os.environ.get('PSP2_RUST_BIN')
+		rcand = (Path(rdir) / 'psp2-elfsections') if rdir else None
+		rbin = str(rcand) if (rcand and rcand.is_file() and os.access(rcand, os.X_OK)) else shutil.which('psp2-elfsections')
+		if rbin:
+			cmd = [rbin, 'object-for-ld', str(out), str(out)] + (['--split'] if split_flag else [])
+			subprocess.run(cmd, check=True)
+			converted = True
+	if not converted:
+		out.write_bytes(elfsections.object_for_ld(out.read_bytes(), split=split_flag))
 	if '-MF' in argv:
 		# SNC's own dependency output is not used: the object depends on its source
 		Path(argv[argv.index('-MF') + 1]).write_text(f'{out}: {ROOT / src if kind == "gcc48" else src}\n')
