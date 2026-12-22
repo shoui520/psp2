@@ -127,9 +127,10 @@ static inline const char *findStringEnd(const char *&pos, const char *end)
 	return result;
 }
 
-static inline JsonValue *parseArray(const char *&pos, const char *end)
+/* the ranges of an array's elements */
+static inline void splitArray(const char *&pos, const char *end,
+			      paf::vector<JsonArray::Range> &elements)
 {
-	paf::vector<JsonArray::Range> elements;
 	const char *prev = pos++;
 	const char *begin = pos;
 	SceSize size = end - pos;
@@ -147,7 +148,7 @@ static inline JsonValue *parseArray(const char *&pos, const char *end)
 				begin = pos + 1;
 				skipSpaces(pos, end);
 				if (*pos != ',')
-					goto out;
+					return;
 				break;
 			}
 			/* fall through */
@@ -166,13 +167,20 @@ static inline JsonValue *parseArray(const char *&pos, const char *end)
 			break;
 		}
 	}
-out:
+}
+
+static inline JsonValue *parseArray(const char *&pos, const char *end)
+{
+	paf::vector<JsonArray::Range> elements;
+
+	splitArray(pos, end, elements);
 	return new JsonArray(elements);
 }
 
-static inline JsonValue *parseObject(const char *&pos, const char *end)
+/* the members of an object */
+static inline void splitObject(const char *&pos, const char *end,
+			       paf::vector<IntrusivePtr<JsonValue> > &members)
 {
-	paf::vector<IntrusivePtr<JsonValue> > members;
 	const char *prev = pos++;
 	const char *begin = pos;
 	SceSize size = end - pos;
@@ -190,7 +198,7 @@ static inline JsonValue *parseObject(const char *&pos, const char *end)
 				begin = pos + 1;
 				skipSpaces(pos, end);
 				if (*pos != ',')
-					goto out;
+					return;
 				break;
 			}
 			/* fall through */
@@ -209,7 +217,13 @@ static inline JsonValue *parseObject(const char *&pos, const char *end)
 			break;
 		}
 	}
-out:
+}
+
+static inline JsonValue *parseObject(const char *&pos, const char *end)
+{
+	paf::vector<IntrusivePtr<JsonValue> > members;
+
+	splitObject(pos, end, members);
 	return new JsonObject(members);
 }
 

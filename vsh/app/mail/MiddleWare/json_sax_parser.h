@@ -41,6 +41,8 @@ public:
 	void Parse(const char *data, int size);
 
 private:
+	bool ReadString(const char **current, const char **start, const char *end);
+
 	bool m_quoted;			/* +0x04 */
 	int m_valueType;		/* +0x08 */
 	paf::string m_text;		/* +0x0C: the token so far */

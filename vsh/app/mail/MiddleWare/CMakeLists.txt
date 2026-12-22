@@ -105,7 +105,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=getargv
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
-	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x20000;PAF_PRX_LOADER_STUB_SYSMODULE"
+	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x166666;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES

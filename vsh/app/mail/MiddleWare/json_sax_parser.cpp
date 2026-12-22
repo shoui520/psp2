@@ -143,6 +143,31 @@ static void unescape(const char *begin, const char *end, paf::string *result)
 	sce_paf_free(buffer);
 }
 
+/* the rest of a string; false when it goes on in the next piece */
+inline bool JsonSaxParser::ReadString(const char **current, const char **start, const char *end)
+{
+	const char *pos = *current;
+	const char *begin = *start;
+
+	while (pos != end && pos != NULL) {
+		switch (*pos) {
+		case '"':
+			m_text.append(begin, pos - begin);
+			m_quoted = false;
+			*start = pos + 1;
+			*current = pos;
+			return true;
+		case '\\':
+			++pos;
+			break;
+		}
+		m_prev = *pos++;
+	}
+	m_text.append(begin, pos - begin);
+	m_prev = end[-1];
+	return false;
+}
+
 void JsonSaxParser::Parse(const char *data, int size)
 {
 	const char *end = data + size;
@@ -183,28 +208,13 @@ void JsonSaxParser::Parse(const char *data, int size)
 				m_text.clear();
 				m_quoted = true;
 				begin = ++pos;
-				while (pos != end && pos != NULL) {
-					switch (*pos) {
-					case '"':
-						m_text.append(begin, pos - begin);
-						m_quoted = false;
-						begin = pos + 1;
-						goto closed;
-					case '\\':
-						++pos;
-						break;
-					}
-					m_prev = *pos++;
-				}
-				/* the string goes on in the next piece */
+				if (!ReadString(&pos, &begin, end))
+					return;
+			} else {
 				m_text.append(begin, pos - begin);
-				m_prev = end[-1];
-				return;
+				m_quoted = false;
+				begin = pos + 1;
 			}
-			m_text.append(begin, pos - begin);
-			m_quoted = false;
-			begin = pos + 1;
-closed:
 			break;
 		case 't':
 		case 'f':
