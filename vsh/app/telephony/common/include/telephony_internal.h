@@ -67,6 +67,8 @@ int sceTelephonyInternalUnregisterGeneralLogicCallback(
 	SceTelephonyInternalGeneralLogicCallback callback, void *arg);
 int sceTelephonyInternalRegisterSmsLogicCallback(
 	SceTelephonyInternalSmsLogicCallback callback, void *arg);
+int sceTelephonyInternalUnregisterSmsLogicCallback(
+	SceTelephonyInternalSmsLogicCallback callback, void *arg);
 
 int sceTelephonyInternalGetGeneralLogicStatus(int *status);
 int sceTelephonyInternalGetFlightMode(int *flightMode);
@@ -110,5 +112,29 @@ int sceTelephonyInternalEnableUsbSetting(void);
 int sceTelephonyInternalDisableUsbSetting(void);
 int sceTelephonyInternalSetCarrierTestInfoDetail(int enable);
 int sceTelephonyInternalGetCarrierTestInfo(char *infoBuf);
+int sceTelephonyInternalSetPinProtection(int enable, const char *pin);
+int sceTelephonyInternalIsPinProtected(int *enabled);
+int sceTelephonyInternalChangePinCode(const char *oldPin, const char *newPin);
+int sceTelephonyInternalGetSmsDbPath(char *pathBuf);
+int sceTelephonyInternalDeleteSmsMessage(SceUInt64 messageId);
+int sceTelephonyInternalInitApnInfo(void);
+int sceTelephonyInternalStartNetScan(void);
+int sceTelephonyInternalCancelNetScan(void);
+int sceTelephonyInternalGetNetScanInfoCount(int *count);
+int sceTelephonyInternalGetNetScanInfoItem(int index, void *rawInfo);
+int sceTelephonyInternalSetAutoNetRegister(void);
+int sceTelephonyInternalSelectOperator(const void *rawInfo);
+int sceTelephonyInternalSetDataRoaming(int enable);
+int sceTelephonyInternalGetDataRoaming(int *enabled);
+int sceTelephonyInternalGetSimLockStatus(int *status);
+int sceTelephonyInternalIsManualNetworkSelection(int *isManual);
+int sceTelephonyInternalUnlockSim(const char *key);
+int sceTelephonyInternalUnblockSim(const char *key);
+int sceTelephonyInternalGetSimUnlockRemain(int *remain);
+int sceTelephonyInternalGetSimUnblockRemain(int *remain);
+int sceTelephonyInternalGetOperatorCode(int *operatorCode);
+int sceTelephonyInternalGetCurrentNetworkInfo(SceTelephonyInternalNetRegistrationInfo *info);
+int sceTelephonyInternalGetPlmnModeBit(int *enabled);
+int sceTelephonyInternalIsFirmwareUpdateAvailable(int *available);
 
 #endif /* SCE_TELEPHONY_INTERNAL_H */

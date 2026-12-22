@@ -54,6 +54,7 @@
 #include "../sound_settings_plugin/sound_settings_plugin.h"
 #include "../system_settings_plugin/system_settings_plugin.h"
 #include "../theme_settings_plugin/theme_settings_plugin.h"
+#include "../telephony_settings_plugin/telephony_settings_plugin.h"
 #include "../debug_settings_plugin/debug_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
@@ -786,10 +787,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/bluetooth_settings_plugin.rco";
 	} else if (param.name == "telephony_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* telephonySettingsPluginInit */
-		param.start_func = emptyPluginFn; /* telephonySettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* telephonySettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* telephonySettingsPluginExit */
+		param.init_func = telephonySettingsPluginInit;
+		param.start_func = telephonySettingsPluginStart;
+		param.stop_func = telephonySettingsPluginStop;
+		param.exit_func = telephonySettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/telephony_settings_plugin.rco";
 	} else if (param.name == "psn_settings_plugin") {
 		param.set_param_func = emptySetParamFn;

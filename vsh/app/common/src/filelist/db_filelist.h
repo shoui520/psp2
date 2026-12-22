@@ -198,11 +198,28 @@ public:
 		  m_bindValues()
 	{
 	}
+#ifdef FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
+	DBBasicIteratorFactory(paf::intrusive_ptr<DBConnectionHolder> connHolder,
+			       const paf::string &sql,
+			       const paf::common::SharedPtr<OwnedValueList> &bindValues,
+			       void *heap,
+			       SceUInt32 reserveCount)
+		: m_connHolder(connHolder),
+		  m_sql(sql),
+		  m_dbPath(),
+		  m_openFlags(0),
+		  m_heap(heap),
+		  m_reserveCount(reserveCount),
+		  m_bindValues(bindValues)
+	{
+	}
+#else
 	DBBasicIteratorFactory(paf::intrusive_ptr<DBConnectionHolder> connHolder,
 			       const paf::string &sql,
 			       const paf::common::SharedPtr<OwnedValueList> &bindValues,
 			       void *heap,
 			       SceUInt32 reserveCount);
+#endif
 	virtual ~DBBasicIteratorFactory() {}
 
 	virtual bool IsInherit(const char *type) const;

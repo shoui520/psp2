@@ -42,8 +42,13 @@ enum TelephonyMethod {
 	TELEPHONY_METHOD_GET_ICCID = 0x05000C,
 	TELEPHONY_METHOD_VERIFY_PIN = 0x05000D,
 	TELEPHONY_METHOD_UNBLOCK_PIN = 0x05000E,
+	TELEPHONY_METHOD_SET_PIN_PROTECTION = 0x05000F,
+	TELEPHONY_METHOD_IS_PIN_PROTECTED = 0x050010,
 	TELEPHONY_METHOD_GET_PIN_STATUS = 0x050011,
 	TELEPHONY_METHOD_GET_PIN_REMAIN = 0x050012,
+	TELEPHONY_METHOD_CHANGE_PIN_CODE = 0x050013,
+	TELEPHONY_METHOD_GET_SMS_DB_PATH = 0x050014,
+	TELEPHONY_METHOD_DELETE_SMS_MESSAGE = 0x050018,
 	TELEPHONY_METHOD_DELETE_ALL_SMS_MESSAGE = 0x050019,
 	TELEPHONY_METHOD_SET_APN_INFO_TEMP = 0x05001A,
 	TELEPHONY_METHOD_SET_APN_INFO_SAVE = 0x05001B,
@@ -55,22 +60,41 @@ enum TelephonyMethod {
 	TELEPHONY_METHOD_GET_APN_INFO_LIST_COUNT = 0x050023,
 	TELEPHONY_METHOD_GET_APN_INFO_LIST_ITEM = 0x050024,
 	TELEPHONY_METHOD_GET_CURRENT_APN_INFO = 0x050025,
+	TELEPHONY_METHOD_INIT_APN_INFO = 0x050026,
+	TELEPHONY_METHOD_START_NET_SCAN = 0x050027,
+	TELEPHONY_METHOD_CANCEL_NET_SCAN = 0x050028,
+	TELEPHONY_METHOD_GET_NET_SCAN_INFO_COUNT = 0x050029,
+	TELEPHONY_METHOD_GET_NET_SCAN_INFO_ITEM = 0x05002A,
+	TELEPHONY_METHOD_SET_AUTO_NET_REGISTER = 0x05002B,
+	TELEPHONY_METHOD_SELECT_OPERATOR = 0x05002C,
 	TELEPHONY_METHOD_GET_NET_REGISTRATION_INFO = 0x05002D,
 	TELEPHONY_METHOD_SET_REGISTRATION_APP_NET_MODE = 0x05002E,
+	TELEPHONY_METHOD_SET_DATA_ROAMING = 0x05002F,
+	TELEPHONY_METHOD_GET_DATA_ROAMING = 0x050030,
 	TELEPHONY_METHOD_CHECK_SIM_CONDITION = 0x050032,
 	TELEPHONY_METHOD_GET_CONTROL_KEY_STATE = 0x050033,
+	TELEPHONY_METHOD_GET_SIM_LOCK_STATUS = 0x050034,
 	TELEPHONY_METHOD_ENABLE_USB_SETTING = 0x050035,
 	TELEPHONY_METHOD_DISABLE_USB_SETTING = 0x050036,
 	TELEPHONY_METHOD_IS_3G_MODEL = 0x050037,
 	TELEPHONY_METHOD_GET_IS_APN_INIT = 0x050038,
+	TELEPHONY_METHOD_IS_MANUAL_NETWORK_SELECTION = 0x05003A,
 	TELEPHONY_METHOD_GET_CONDITION_ERROR = 0x05003B,
+	TELEPHONY_METHOD_UNLOCK_SIM = 0x05003C,
+	TELEPHONY_METHOD_UNBLOCK_SIM = 0x05003D,
+	TELEPHONY_METHOD_GET_SIM_UNLOCK_REMAIN = 0x05003E,
+	TELEPHONY_METHOD_GET_SIM_UNBLOCK_REMAIN = 0x05003F,
 	TELEPHONY_METHOD_GET_CURRENT_SIGNAL_LEVEL = 0x050040,
 	TELEPHONY_METHOD_SET_BILLING_PLAN = 0x050041,
 	TELEPHONY_METHOD_GET_BILLING_PLAN = 0x050042,
+	TELEPHONY_METHOD_GET_CURRENT_NETWORK_INFO = 0x050043,
 	TELEPHONY_METHOD_SET_CARRIER_TEST_INFO_DETAIL = 0x050044,
 	TELEPHONY_METHOD_GET_CARRIER_TEST_INFO = 0x050045,
 	TELEPHONY_METHOD_SET_DEBUG_FORCE_FLAG = 0x050048,
 	TELEPHONY_METHOD_GET_DEBUG_FORCE_FLAG = 0x050049,
+	TELEPHONY_METHOD_GET_PLMN_MODE_BIT = 0x05004A,
+	TELEPHONY_METHOD_IS_FIRMWARE_UPDATE_AVAILABLE = 0x05004B,
+	TELEPHONY_METHOD_GET_OPERATOR_CODE = 0x05004D,
 	TELEPHONY_METHOD_RELEASE_PDP_CONTEXT = 0x05004E,
 	TELEPHONY_METHOD_CHECK_IMSI_FOR_OPERATOR_CODE = 0x05004F
 };
@@ -172,20 +196,61 @@ __attribute__((noinline)) int invokeGetIndexed(IPMI::Client *client, const void 
 	return (err == 0) ? result : err;
 }
 
-/* UnblockPin: the PUK and the new PIN after the header */
-__attribute__((noinline)) int invokeUnblockPin(IPMI::Client *client, const void *header,
-	const char *puk, const char *newPin)
+/* UnblockPin / ChangePinCode: two PIN buffers after the header */
+template <SceUInt32 Method>
+__attribute__((noinline)) int invokeTwoPins(IPMI::Client *client, const void *header,
+	const char *pin1, const char *pin2)
 {
 	int result = 0;
 	IPMI::DataInfo in[3];
 	in[0].pData = header;
 	in[0].dataSize = kRequestHeaderSize;
-	in[1].pData = puk;
+	in[1].pData = pin1;
 	in[1].dataSize = SCE_TELEPHONY_INTERNAL_PIN_SIZE;
-	in[2].pData = newPin;
+	in[2].pData = pin2;
 	in[2].dataSize = SCE_TELEPHONY_INTERNAL_PIN_SIZE;
 
-	int err = client->invokeSyncMethod(TELEPHONY_METHOD_UNBLOCK_PIN, in, 3, &result, NULL, 0);
+	int err = client->invokeSyncMethod(Method, in, 3, &result, NULL, 0);
+	return (err == 0) ? result : err;
+}
+
+__attribute__((noinline)) int invokeUnblockPin(IPMI::Client *client, const void *header,
+	const char *puk, const char *newPin)
+{
+	return invokeTwoPins<TELEPHONY_METHOD_UNBLOCK_PIN>(client, header, puk, newPin);
+}
+
+/* SetPinProtection: int flag ahead of header, then PIN buffer */
+__attribute__((noinline)) int invokeSetPinProtection(IPMI::Client *client, const void *header,
+	int enable, const char *pin)
+{
+	int result = 0;
+	IPMI::DataInfo in[3];
+	in[0].pData = &enable;
+	in[0].dataSize = sizeof(enable);
+	in[1].pData = header;
+	in[1].dataSize = kRequestHeaderSize;
+	in[2].pData = pin;
+	in[2].dataSize = SCE_TELEPHONY_INTERNAL_PIN_SIZE;
+
+	int err = client->invokeSyncMethod(TELEPHONY_METHOD_SET_PIN_PROTECTION, in, 3, &result,
+		NULL, 0);
+	return (err == 0) ? result : err;
+}
+
+/* the request whose argument is a buffer sent ahead of the header */
+template <SceUInt32 Method, SceSize Size>
+__attribute__((noinline)) int invokeSetDataFirst(IPMI::Client *client, const void *header,
+	const void *data)
+{
+	int result = 0;
+	IPMI::DataInfo in[2];
+	in[0].pData = data;
+	in[0].dataSize = Size;
+	in[1].pData = header;
+	in[1].dataSize = kRequestHeaderSize;
+
+	int err = client->invokeSyncMethod(Method, in, 2, &result, NULL, 0);
 	return (err == 0) ? result : err;
 }
 
@@ -347,6 +412,18 @@ int sceTelephonyInternalRegisterSmsLogicCallback(
 {
 	paf::thread::RMutex::main_thread_mutex.Lock();
 	s_smsLogicCallbacks[callback] = arg;
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	return 0;
+}
+
+int sceTelephonyInternalUnregisterSmsLogicCallback(
+	SceTelephonyInternalSmsLogicCallback callback, void *arg)
+{
+	(void)arg;
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	SmsLogicCallbackMap::iterator it = s_smsLogicCallbacks.find(callback);
+	if (it != s_smsLogicCallbacks.end())
+		s_smsLogicCallbacks._Erase(it.node);
 	paf::thread::RMutex::main_thread_mutex.Unlock();
 	return 0;
 }
@@ -707,4 +784,232 @@ int sceTelephonyInternalGetCarrierTestInfo(char *infoBuf)
 	uint8_t header[8];
 	sce_paf_memset(header, 0, sizeof(header));
 	return invokeGet<TELEPHONY_METHOD_GET_CARRIER_TEST_INFO, 257>(SceShellSvc_B31E7F1C(), header, infoBuf);
+}
+
+int sceTelephonyInternalSetPinProtection(int enable, const char *pin)
+{
+	if (pin == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetPinProtection(SceShellSvc_B31E7F1C(), header, enable, pin);
+}
+
+int sceTelephonyInternalIsPinProtected(int *enabled)
+{
+	if (enabled == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_IS_PIN_PROTECTED, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, enabled);
+}
+
+int sceTelephonyInternalChangePinCode(const char *oldPin, const char *newPin)
+{
+	if (oldPin == NULL || newPin == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeTwoPins<TELEPHONY_METHOD_CHANGE_PIN_CODE>(
+		SceShellSvc_B31E7F1C(), header, oldPin, newPin);
+}
+
+int sceTelephonyInternalGetSmsDbPath(char *pathBuf)
+{
+	if (pathBuf == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_SMS_DB_PATH, 128>(
+		SceShellSvc_B31E7F1C(), header, pathBuf);
+}
+
+int sceTelephonyInternalDeleteSmsMessage(SceUInt64 messageId)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetDataFirst<TELEPHONY_METHOD_DELETE_SMS_MESSAGE, sizeof(SceUInt64)>(
+		SceShellSvc_B31E7F1C(), header, &messageId);
+}
+
+int sceTelephonyInternalInitApnInfo(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_INIT_APN_INFO>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalStartNetScan(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_START_NET_SCAN>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalCancelNetScan(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_CANCEL_NET_SCAN>(SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalGetNetScanInfoCount(int *count)
+{
+	if (count == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_NET_SCAN_INFO_COUNT, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, count);
+}
+
+int sceTelephonyInternalGetNetScanInfoItem(int index, void *rawInfo)
+{
+	if (rawInfo == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGetIndexed<TELEPHONY_METHOD_GET_NET_SCAN_INFO_ITEM, 92>(
+		SceShellSvc_B31E7F1C(), header, index, rawInfo);
+}
+
+int sceTelephonyInternalSetAutoNetRegister(void)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeHeaderOnly<TELEPHONY_METHOD_SET_AUTO_NET_REGISTER>(
+		SceShellSvc_B31E7F1C(), header);
+}
+
+int sceTelephonyInternalSelectOperator(const void *rawInfo)
+{
+	if (rawInfo == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetData<TELEPHONY_METHOD_SELECT_OPERATOR, 92>(
+		SceShellSvc_B31E7F1C(), header, rawInfo);
+}
+
+int sceTelephonyInternalSetDataRoaming(int enable)
+{
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetValue<TELEPHONY_METHOD_SET_DATA_ROAMING>(
+		SceShellSvc_B31E7F1C(), header, enable);
+}
+
+int sceTelephonyInternalGetDataRoaming(int *enabled)
+{
+	if (enabled == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_DATA_ROAMING, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, enabled);
+}
+
+int sceTelephonyInternalGetSimLockStatus(int *status)
+{
+	if (status == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_SIM_LOCK_STATUS, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, status);
+}
+
+int sceTelephonyInternalIsManualNetworkSelection(int *isManual)
+{
+	if (isManual == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_IS_MANUAL_NETWORK_SELECTION, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, isManual);
+}
+
+int sceTelephonyInternalUnlockSim(const char *key)
+{
+	if (key == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetDataFirst<TELEPHONY_METHOD_UNLOCK_SIM, 16>(
+		SceShellSvc_B31E7F1C(), header, key);
+}
+
+int sceTelephonyInternalUnblockSim(const char *key)
+{
+	if (key == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeSetDataFirst<TELEPHONY_METHOD_UNBLOCK_SIM, 16>(
+		SceShellSvc_B31E7F1C(), header, key);
+}
+
+int sceTelephonyInternalGetSimUnlockRemain(int *remain)
+{
+	if (remain == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_SIM_UNLOCK_REMAIN, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, remain);
+}
+
+int sceTelephonyInternalGetSimUnblockRemain(int *remain)
+{
+	if (remain == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_SIM_UNBLOCK_REMAIN, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, remain);
+}
+
+int sceTelephonyInternalGetOperatorCode(int *operatorCode)
+{
+	if (operatorCode == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_OPERATOR_CODE, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, operatorCode);
+}
+
+int sceTelephonyInternalGetCurrentNetworkInfo(SceTelephonyInternalNetRegistrationInfo *info)
+{
+	if (info == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_GET_CURRENT_NETWORK_INFO,
+		sizeof(SceTelephonyInternalNetRegistrationInfo)>(
+		SceShellSvc_B31E7F1C(), header, info);
+}
+
+int sceTelephonyInternalGetPlmnModeBit(int *enabled)
+{
+	if (enabled == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	int ret = invokeGet<TELEPHONY_METHOD_GET_PLMN_MODE_BIT, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, enabled);
+	if (ret != 0)
+		*enabled = 1;
+	return ret;
+}
+
+int sceTelephonyInternalIsFirmwareUpdateAvailable(int *available)
+{
+	if (available == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_IS_FIRMWARE_UPDATE_AVAILABLE, sizeof(int)>(
+		SceShellSvc_B31E7F1C(), header, available);
 }

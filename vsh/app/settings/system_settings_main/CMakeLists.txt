@@ -177,6 +177,49 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/telephony_settings_plugin.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_job_queue.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_operator_profile.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_main_thread_dispatcher.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_net_ctrl_adapter.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_shell_service_client_wrapper.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_settings_network_info.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_handler_base.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_dialog_callback_object.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_settings_top_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_sim_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_pin_input_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_search_result_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_top_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_list_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_settings_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_detail.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_footer_bar.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_option_menu.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_gui_job_item.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_action.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator_sm.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_trace.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_ini_file_accessor.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_network_info.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_operator_apn_info.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_apn_info_list_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_mcc_mnc.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_string_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_timer_manager.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_message_thread.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_thread.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_visualizer.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_cell_source.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_iterator.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_result_iterator32.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/src/basic_selection_manager.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/system_error.cpp
 	${PSP2_SRC}/vsh/app/common/src/format_util/format_partition.c
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
@@ -227,6 +270,8 @@ target_compile_definitions(vs0_app_NPXS10015_eboot PRIVATE
 	FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
 	SHELL_THEME_READER_ONLY
 	MPO_PARSER_EXIF_EXTRA
+	TEL_RESULT_OUT_OF_LINE
+	FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
 )
 
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
@@ -276,6 +321,10 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/vsh/app/initialsetup
 	${PSP2_SRC}/vsh/app/telephony/common/include
 	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/include
+	${PSP2_SRC}/vsh/app/common/src/filelist/include
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui
 	${PSP2_SRC}/sys/internal/usermode/src
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr

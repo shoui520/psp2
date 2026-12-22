@@ -561,6 +561,7 @@ const char *DBBasicIteratorFactory::TypeName()
 	return "db_basic_iterator_factory";
 }
 
+#ifndef FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
 DBBasicIteratorFactory::DBBasicIteratorFactory(
 	paf::intrusive_ptr<DBConnectionHolder> connHolder,
 	const paf::string &sql,
@@ -576,6 +577,7 @@ DBBasicIteratorFactory::DBBasicIteratorFactory(
 	  m_bindValues(bindValues)
 {
 }
+#endif
 
 bool DBBasicIteratorFactory::IsInherit(const char *type) const
 {
