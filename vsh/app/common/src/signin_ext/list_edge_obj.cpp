@@ -152,7 +152,7 @@ void ListEdgeObj::UpdateLayout()
 	static_cast<SurfaceMarginAccess *>(surf)->RestoreMargins(
 		savedL, savedB, savedR, savedT);
 
-	if (m_baseSize.extract_x() < 1.0f)
+	if (m_baseSize.extract_x() < 1.0f || m_baseSize.extract_y() < 1.0f)
 		return;
 
 	uint32_t divMode = 0;
@@ -175,11 +175,11 @@ void ListEdgeObj::UpdateLayout()
 			   (m_basePos.extract_x() - m_pos.extract_x());
 		float oy = (m_baseSize.extract_y() - m_size.extract_y()) * 0.5f +
 			   (m_basePos.extract_y() - m_pos.extract_y());
-		float u0 = regOffset.extract_x() + regScale.extract_x() * (ox * invBaseX);
-		float v0 = regOffset.extract_y() + regScale.extract_y() * (oy * invBaseY);
+		float offsetU = regOffset.extract_x() + regScale.extract_x() * (ox * invBaseX);
+		float offsetV = regOffset.extract_y() + regScale.extract_y() * (oy * invBaseY);
 		float us = regScale.extract_x() * (m_size.extract_x() * invBaseX);
 		float vs = regScale.extract_y() * (m_size.extract_y() * invBaseY);
-		m_customTexRegion = math::v4(u0, v0, us, vs);
+		m_customTexRegion = math::v4(offsetU, offsetV, us, vs);
 	} else {
 		m_customTexRegion = math::v4(regOffset.extract_x(), regOffset.extract_y(),
 					     regScale.extract_x(), regScale.extract_y());
@@ -344,7 +344,7 @@ void ListEdgeObj::UpdateDivVerticesTexcoord()
 
 void ListEdgeObj::Draw(const math::matrix &world, uint32_t color, float alpha)
 {
-	if (m_baseSize.extract_x() < 1.0f)
+	if (m_baseSize.extract_x() < 1.0f || m_baseSize.extract_y() < 1.0f)
 		return;
 
 	math::v4 *savedRegion = m_tex_region;
