@@ -41,6 +41,7 @@ upstream. When a build needs another file, add it from the same release.
 | curl-7.24.0 | cURL 7.24.0 (`curl-7_24_0`) | `include/curl/`, `lib/` C sources and headers, `COPYING`, `README` (`PROVENANCE.md`) | `ScePsp2Compat` (`vsh/browsercore/psp2/ScePsp2Compat`) |
 | dlmalloc-2.8.3 | Doug Lea's malloc 2.8.3 | `malloc.c` | libkernel (heap) |
 | dlmalloc-2.8.4 | Doug Lea's malloc 2.8.4 | `malloc.c` | sysmem, libpaf |
+| dlmalloc-2.8.6 | Doug Lea's malloc 2.8.6 | `malloc.c` | the WebKit processes (`vsh/browsercore/psp2/SceWebKitProcess`) |
 | gcc-4.8-2014.05 | Sourcery CodeBench Lite 2014.05-28 GCC, the base of Sony's GCC | the ARM runtime files libkernel reads | libkernel (through `toolchains/libgcc`) |
 | freetype-2.4.3 | FreeType 2.4.3 (tag VER-2-4-3) | the public headers, the license files and the sources of the modules psp2swu contains (`PROVENANCE.md`) | psp2swu (with `freetype-2.4.3-sce.patch`) |
 | freetype-2.4.9 | FreeType 2.4.9 (tag VER-2-4-9) | the public headers, the license files and the sources of the modules libSceFt2 and ScePsp2Compat contain (`PROVENANCE.md`) | libSceFt2 (with `freetype-sce.patch`), libpvf (the API it calls in libSceFt2), `ScePsp2Compat` |
