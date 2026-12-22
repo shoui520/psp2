@@ -123,6 +123,12 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/console_info_plugin/system_info.cpp
 	${SETTINGS_ROOT}/console_info_plugin/auto_start_settings.cpp
 	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
+	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_settings_plugin.cpp
+	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_setting_model.cpp
+	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
+	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
+	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
 	${PSP2_SRC}/vsh/app/telephony/common/src/telephony_internal.cpp
 	${SETTINGS_ROOT}/core/generic_page/element.cpp
 	${SETTINGS_ROOT}/core/generic_page/element_schema.cpp
@@ -192,6 +198,7 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/vsh/app/shell
 	${PSP2_SRC}/vsh/app/shell/src
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db
+	${PSP2_SRC}/vsh/app/initialsetup
 	${PSP2_SRC}/vsh/app/telephony/common/include
 	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common
 	${PSP2_SRC}/sys/internal/usermode/src
@@ -202,6 +209,17 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/settings/console_info_plugin/auto_start_settings.cpp
 	PROPERTIES COMPILE_FLAGS "-Xnoinline=_ZN22TriggerUtilSettingsApiC1Ev"
+)
+
+# Wave 5: rtc_util & nc_sysupchk_plugin donor glue for datetime_settings_plugin
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp
+	PROPERTIES COMPILE_DEFINITIONS
+	"RTC_UTIL_WITH_SETTERS;vshAppMgrSystemParamDateTimeSetConf=_vshAppMgrSystemParamDateTimeSetConf;vshRtcSetCurrentTick=_vshRtcSetCurrentTick"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
+	PROPERTIES COMPILE_DEFINITIONS "SigninExtFormatMessage=vshFormatMessage"
 )
 
 target_link_options(vs0_app_NPXS10015_eboot PRIVATE

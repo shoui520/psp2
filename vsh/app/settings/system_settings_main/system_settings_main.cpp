@@ -42,6 +42,7 @@
 #include <vsh/app/shell/src/livespace_db/lsdb_keys.h>
 #include <ui_manager.h>
 #include "system_settings_main.h"
+#include "../datetime_settings_plugin/datetime_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -815,10 +816,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/security_settings_plugin.rco";
 	} else if (param.name == "datetime_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* datetimeSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* datetimeSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* datetimeSettingsPluginStop */
-		param.exit_func = emptyPluginFn; /* datetimeSettingsPluginExit */
+		param.init_func = datetimeSettingsPluginInit;
+		param.start_func = datetimeSettingsPluginStart;
+		param.stop_func = datetimeSettingsPluginStop;
+		param.exit_func = datetimeSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/datetime_settings_plugin.rco";
 	} else if (param.name == "language_settings_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/language_settings_plugin.rco";
