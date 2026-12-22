@@ -831,7 +831,7 @@ closeLower:
 int pfsCoreClose(ScePfsFi *fi, ScePfsPmi *pmi)
 {
 	const ScePfsModeInfo *info = pfsModeInfo(pmi->mode);
-#if !FW_IS_400
+#if !FW_DEBUG
 	int ret;
 
 	if (info->icvType != PFS_ICV_UNICV) {

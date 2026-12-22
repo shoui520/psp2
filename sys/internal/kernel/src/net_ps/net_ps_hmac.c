@@ -6,7 +6,7 @@
 #include <libhmac.h>
 #include <string.h>
 #include <kernel/sysmem/utils.h>
-#if FW_IS_400
+#if FW_DEBUG
 #include <kernel/sysmem/fortify.h>
 #endif
 

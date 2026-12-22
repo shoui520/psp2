@@ -812,7 +812,7 @@ free:
 	return NULL;
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 /* name unknown: the operations that transfer file data. */
 int sceIoSchedulerIsDataIo(IoRequest *req)
 {

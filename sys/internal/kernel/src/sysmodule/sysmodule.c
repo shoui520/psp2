@@ -276,7 +276,7 @@ static inline SceUInt32 sysmoduleLibAlt(SceUInt32 lib)
 
 /* the user PMU, for libperf (value: 1 on, 0 off) */
 /* the 3.6x build has these messages compiled out */
-#if FW_IS_400
+#if FW_DEBUG
 #define PMON_PRINTF(_line, _fmt, _ret)	SCE_DBG_PRINTF(0, (_line), _fmt, (_ret))
 #else
 #define PMON_PRINTF(_line, _fmt, _ret)	((void)(_ret))
@@ -653,7 +653,7 @@ static inline void sysmoduleProcEnd(SceUID pid)
 	}
 }
 
-#if !FW_IS_400
+#if !FW_DEBUG
 static int procKillHandler(SceUID pid, ProcEventParam *param, void *common)
 {
 	sysmoduleProcEnd(pid);
@@ -674,7 +674,7 @@ static int procCreateHandler(SceUID pid, ProcEventCreateParam *param, void *comm
 	return 0;
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 static int procKillHandler(SceUID pid, ProcEventParam *param, void *common)
 {
 	sysmoduleProcEnd(pid);

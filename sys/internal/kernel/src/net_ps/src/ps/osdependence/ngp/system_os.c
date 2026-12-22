@@ -496,7 +496,7 @@ int sceNetPsInitializePlatform(int (*initialize)(SceUID, void *, int,
 	gNetPsThreadEventHooks = threadHooks;
 	if (threadId < 0)
 		goto unregisterSystem;
-#if !FW_IS_400
+#if !FW_DEBUG
 	memset(&handler, 0, sizeof(handler));
 #endif
 	handler.size = sizeof(handler);

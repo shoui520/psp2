@@ -1269,7 +1269,7 @@ int getFileSchedParam(SceUID fd, IofilemgrSchedInfo *info, int flag);
 
 /* sched_dispatcher.c */
 IoScheduler *sceIoSchedDispatcherGetIoScheduler(SchedDispatcher *dispatcher, int mntOpt);
-#if FW_IS_400
+#if FW_DEBUG
 IoScheduler *sceIoSchedDispatcherGetIoSchedulerByEvent(SchedDispatcher *dispatcher,
 						      SceUInt32 bits);
 #endif

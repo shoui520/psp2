@@ -157,7 +157,7 @@ static int _getDestOffset(Writer *writer, SceOff *offset)
 	return SCE_ERROR_ERRNO_ENOTSUP;
 }
 
-#if FW_DEBUG && FW_IS_400
+#if FW_DEBUG
 /* Native data retains this record without an executable reference. */
 SCE_DBGINFO_DEFINE(static, memoryWriterFinalDebugInfo, 191, "memoryWriterFinal");
 #endif

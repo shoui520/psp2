@@ -1908,7 +1908,7 @@ out:
 	return result;
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 int
 #else
 static inline __attribute__((always_inline)) int
@@ -2170,7 +2170,7 @@ int SceAppMgrForDriver_0B1BEEE0(const char *path)
 {
 	SceUID directory;
 	int result;
-#if !FW_IS_400
+#if !FW_DEBUG
 	int mounted = 0;
 #endif
 
@@ -2180,7 +2180,7 @@ int SceAppMgrForDriver_0B1BEEE0(const char *path)
 	result = sceIoDopen(path);
 	if (result >= 0) {
 		directory = result;
-#if !FW_IS_400
+#if !FW_DEBUG
 		result = sceIoIoctl(directory, 0x1803, NULL, 0, &mounted, sizeof(mounted));
 		if (result == 0)
 			result = mounted;
@@ -2896,7 +2896,7 @@ int appmgrCreateSaveDataMetadata(SceUID pid, const char *path,
 	char *metadataPath;
 	SceUID fd;
 	int permission, result, count, mode, consoleType;
-#if !FW_IS_400
+#if !FW_DEBUG
 	int accountPermission;
 #endif
 
@@ -2992,7 +2992,7 @@ buildSfo:
 		result = APPMGR_ERROR_PATH_TOO_LONG;
 		goto freePath;
 	}
-#if FW_IS_400
+#if FW_DEBUG
 	result = appmgrGetAccountIdentity(&accountId, &openPsId, &accountIndex);
 	if (result < 0)
 		goto freePath;
@@ -3108,7 +3108,7 @@ int appmgrCreateDirectories(const char *path, int create)
 		}
 		if (cursor == end)
 			return 0;
-#if FW_IS_400
+#if FW_DEBUG
 		__strncpy_chk(g_appmgrDirectoryPath, path, end,
 			      sizeof(g_appmgrDirectoryPath));
 #else
@@ -3659,7 +3659,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 			goto failed;
 		break;
 	case 1000:
-#if FW_IS_400
+#if FW_DEBUG
 	case 1001:
 #endif
 		if (appmgrIsPfsContent(pfsMount->appPath)) {
@@ -3669,7 +3669,7 @@ int appmgrMount(SceUID pid, AppmgrMountHolder *holder, unsigned int mountId,
 			mode = 20;
 		}
 		break;
-#if !FW_IS_400
+#if !FW_DEBUG
 	case 1001:
 		mode = 2;
 		key = *klicensee;
@@ -5543,7 +5543,7 @@ int appmgrMountSystemDirectory(SceUID pid, unsigned int mountId, ScePfsRndDriveI
 	return appmgrMountByIdBody(pid, mountId, NULL, NULL, mountPoint);
 }
 
-#if !FW_IS_400
+#if !FW_DEBUG
 /* The fixed drive IDs a media mount uses instead of a random one. */
 static const ScePfsRndDriveId g_appmgrGiftDrive = {{ 'g', 'i', 'f', 't', '0', ':' }};
 static const ScePfsRndDriveId g_appmgrMusicDrive = {{ 'm', 'u', 's', 'i', 'c', '0', ':' }};
@@ -5723,7 +5723,7 @@ int sceAppMgrAppDataMountById(unsigned int mountId, const char *id,
 }
 #endif
 
-#if !FW_IS_400
+#if !FW_DEBUG
 /* Mounts a trophy set's directory, or its backup. */
 int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriveId *mountPoint)
 {
@@ -5850,7 +5850,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 	SceUID owner;
 	int result, status, permission, development, hasKlicensee, ownerFlag, consoleType;
 	int index, saved;
-#if !FW_IS_400
+#if !FW_DEBUG
 	SceUInt64 programAuthorityId;
 #endif
 
@@ -5912,7 +5912,7 @@ int appmgrMountProcessContent(SceUID pid, SceUInt32 mountFlags, const char *path
 				     &appDrive);
 		if (result != 0)
 			goto failed;
-#if !FW_IS_400
+#if !FW_DEBUG
 		/* bind the application's PFS image to this program */
 		if (sceKernelGetProcessSelfAuthInfo(pid, &authInfo) >= 0) {
 			programAuthorityId = authInfo.programAuthorityId;
@@ -6508,7 +6508,7 @@ unlock:
 	return result;
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 /* Mounts a trophy set's directory, or its backup, for the calling process. */
 int sceAppMgrTrophyMountById(unsigned int mountId, const char *id, ScePfsRndDriveId *mountPoint)
 {

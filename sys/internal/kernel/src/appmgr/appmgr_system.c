@@ -223,7 +223,7 @@ __attribute__((noinline)) _Noreturn void appmgrSystemMutexPanic(void)
 	SYSTEM_UNLOCK(g_appmgrMainMutex, g_appmgrMainMutexOwner, _line, _func)
 
 /* resume reads the attributes under a main lock, which 4.00 does not record (3.6x does) */
-#if FW_IS_400
+#if FW_DEBUG
 #define SYSTEM_RESUME_MAIN_LOCK(_line, _func) SYSTEM_MAIN_LOCK_READ_CHECKED(_line, _func)
 #else
 #define SYSTEM_RESUME_MAIN_LOCK(_line, _func) SYSTEM_MAIN_LOCK(_line, _func)

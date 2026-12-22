@@ -13,7 +13,7 @@
 #define ROW(p0, p1, p2, p3, p4, p5, p6, p7) \
 	((p0) | (p1) << 1 | (p2) << 2 | (p3) << 3 | (p4) << 4 | (p5) << 5 | (p6) << 6 | (p7) << 7)
 
-#if FW_IS_400
+#if FW_DEBUG
 #define DEBUG_CONSOLE_GLYPHS	256
 #else
 #define DEBUG_CONSOLE_GLYPHS	128
@@ -1712,7 +1712,7 @@ static const unsigned char g_appmgrDebugConsoleFont[DEBUG_CONSOLE_GLYPHS][16] = 
 		ROW(o,o,o,o,o,o,o,o),
 		ROW(o,o,o,o,o,o,o,o),
 	},
-#if FW_IS_400
+#if FW_DEBUG
 	[0x80] = {
 		ROW(X,o,o,o,o,X,X,X),
 		ROW(X,o,X,X,o,X,o,o),
