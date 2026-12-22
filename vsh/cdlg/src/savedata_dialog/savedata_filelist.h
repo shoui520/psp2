@@ -157,6 +157,10 @@ public:
 		const paf::intrusive_ptr<paf::graph::Surface> &surf, SceInt32 texIndex);
 	void AddChildEventCallback(const paf::IDParam &childId, SceInt32 eventId,
 		paf::ui::HandlerCB cb, void *userData);
+#ifdef FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
+	void DeleteChildEventCallback(const paf::IDParam &childId, SceInt32 eventId,
+		paf::ui::HandlerCB cb, void *userData);
+#endif
 	void SetShadowVisible(bool visible);
 	void SetCheckBoxState(int checkState, const CheckBoxStateParam &param);
 #ifdef BASIC_VISUALIZER_HAS_CHECKBOX_VISIBLE

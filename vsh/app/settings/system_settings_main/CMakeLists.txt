@@ -12,6 +12,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/cdlg/src/common_gui_dialog/exports.yml
 	vsh/cdlg/src/cdlg_mgr/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
+	vsh/app/shell/src/liblocation/src/location_permission_client/exports.yml
 )
 
 set(SETTINGS_ROOT ${PSP2_SRC}/vsh/app/settings)
@@ -125,12 +126,17 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_settings_plugin.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_setting_model.cpp
+	${SETTINGS_ROOT}/common/view_icon_job.cpp
+	${SETTINGS_ROOT}/common/app_config_common.cpp
+	${SETTINGS_ROOT}/location_settings_plugin/location_settings_plugin.cpp
 	${SETTINGS_ROOT}/network_settings_plugin/network_settings_plugin.cpp
 	${SETTINGS_ROOT}/peripherals_settings_plugin/peripherals_settings_plugin.cpp
 	${SETTINGS_ROOT}/powersave_settings_plugin/powersave_settings_plugin.cpp
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
+	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_segment_source.cpp
+	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_visualizer.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/firstboot_plugin/display_area_setting.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
@@ -159,6 +165,7 @@ target_compile_definitions(vs0_app_NPXS10015_eboot PRIVATE
 	LSDB_SETTINGS_EXTRA
 	PAF_PRX_LOADER_HEAP_SIZE=0x700000
 	PAF_V4_OP_ALWAYS_INLINE
+	FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
 )
 
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES

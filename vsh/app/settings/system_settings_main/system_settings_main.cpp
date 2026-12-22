@@ -45,6 +45,7 @@
 #include "../datetime_settings_plugin/datetime_settings_plugin.h"
 #include "../network_settings_plugin/network_settings_plugin.h"
 #include "../powersave_settings_plugin/powersave_settings_plugin.h"
+#include "../location_settings_plugin/location_settings_plugin.h"
 #include "../peripherals_settings_plugin/peripherals_settings_plugin.h"
 #include "../security_settings_plugin/security_settings_plugin.h"
 #include "../sound_settings_plugin/sound_settings_plugin.h"
@@ -808,10 +809,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/sound_settings_plugin.rco";
 	} else if (param.name == "location_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* locationSettingsPluginInit */
+		param.init_func = locationSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
-		param.exit_func = emptyPluginFn; /* locationSettingsPluginExit */
+		param.exit_func = locationSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/location_settings_plugin.rco";
 	} else if (param.name == "security_settings_plugin") {
 		param.set_param_func = emptySetParamFn;

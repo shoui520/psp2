@@ -377,6 +377,21 @@ void BasicVisualizer::AddChildEventCallback(const paf::IDParam &childId, SceInt3
 	child->AddEventListener(eventId, new paf::ui::EventCBListener(cb, userData), true);
 }
 
+#ifdef FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
+void BasicVisualizer::DeleteChildEventCallback(const paf::IDParam &childId, SceInt32 eventId,
+	paf::ui::HandlerCB cb, void *userData)
+{
+	if (m_listItem == NULL)
+		return;
+
+	paf::ui::Widget *child = m_listItem->FindChild(childId, 0);
+	if (child == NULL)
+		return;
+
+	child->DeleteEventCallback(eventId, cb, userData);
+}
+#endif
+
 void BasicVisualizer::DestroyShadowCallback(paf::Timer *timer, paf::ui::AnimListener *listener,
 	void *widgetArg, void *userdataArg, void *extraArg)
 {
