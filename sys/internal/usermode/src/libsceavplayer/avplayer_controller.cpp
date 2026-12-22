@@ -313,10 +313,11 @@ int32_t AvController::registerAudioDecoder(AvDecoder *dec)
 int32_t AvController::hasDecoderForType(int32_t streamType)
 {
 	for (uint32_t i = 0; i < decoderList.count; i++) {
-		AvDecoder *dec = decoderList.at(i);
-		if (dec == NULL)
+		if (decoderList.at(i) == NULL)
 			break;
-		if (dec->descriptor.streamType == streamType)
+		AvStreamDescriptor desc;
+		sceClibMemcpy_safe(&desc, &decoderList.at(i)->descriptor, sizeof(desc));
+		if (desc.streamType == streamType)
 			return 1;
 	}
 	return 0;
@@ -327,7 +328,8 @@ AvDecoder *AvController::findDecoderForType(int32_t streamType)
 	for (uint32_t i = 0; i < decoderList.count; i++) {
 		if (decoderList.at(i) == NULL)
 			break;
-		AvStreamDescriptor desc = decoderList.at(i)->descriptor;
+		AvStreamDescriptor desc;
+		sceClibMemcpy_safe(&desc, &decoderList.at(i)->descriptor, sizeof(desc));
 		if (desc.streamType == streamType)
 			return decoderList.at(i);
 	}
