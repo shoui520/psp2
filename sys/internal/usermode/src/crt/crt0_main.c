@@ -165,7 +165,6 @@ SceUID sceKernelLoadStartModule(const char *moduleFileName, SceSize args, const 
 int sceClibPrintf(const char *fmt, ...);
 void abort(void) __attribute__((noreturn));
 #ifdef SCE_CRT0_LIBC_TLS
-extern const void *_sceLdTlsModuleInfo __attribute__((weak));
 int _sceLdTlsRegisterModuleInfo(const void *module, const void *region, int isMain);
 void sce_paf_private_atexit(void *dso);
 int __cxa_atexit(void (*func)(void *), void *arg, void *dso);
@@ -186,6 +185,9 @@ void *__dso_handle;
 
 int __argc = 0;
 char *__argv[SCE_CRT0_ARGV_MAX] = { NULL };
+#if SCE_CRT0_SDK_365 && defined(SCE_CRT0_LIBC_TLS)
+const void *_sceLdTlsModuleInfo __attribute__((weak)) = NULL;
+#endif
 unsigned int __sceLibcHeapSizeDefault = SCE_LIBC_HEAP_SIZE_DEFAULT;
 
 static const SceLibcMallocReplace __sce_libcmallocreplace = {
