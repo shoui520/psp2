@@ -45,7 +45,7 @@ static inline bool parseInt(const char *text, SceInt32 *value)
 	return true;
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 
 static inline paf::string selection(const char *key)
@@ -192,7 +192,7 @@ int RegistryDataAccessor::setString(const char *key, const char *value)
 {
 	if (key == NULL || value == NULL)
 		return SCE_APP_SETTINGS_ERROR_INVALID_ARGUMENT;
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	{
 		paf::string message = selection(key);
 		message += value;
@@ -237,7 +237,7 @@ int RegistryDataAccessor::setInt(const char *key, SceInt32 value)
 {
 	if (key == NULL)
 		return SCE_APP_SETTINGS_ERROR_INVALID_ARGUMENT;
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	{
 		paf::string message = selection(key);
 		char text[16];

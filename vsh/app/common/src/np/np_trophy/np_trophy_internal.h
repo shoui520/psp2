@@ -17,7 +17,7 @@
 #include "../../../../../lowlayer/src/blocking_ipc/blocking_ipc_client.h"
 
 extern "C" {
-#if !FW_DEVKIT
+#if !FW_TYPE_TOOL
 #include <kernel/regmgr.h>
 #endif
 

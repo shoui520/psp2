@@ -42,7 +42,7 @@
 #define NP_IPC2_MAX_EVENT_QUEUES			32
 #define NP_IPC2_MAX_EVENT_SIZE				1024
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_IPC2_BUILD_ID "J01509657"
 #else
 #define NP_IPC2_BUILD_ID "J01509658"

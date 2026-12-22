@@ -4,7 +4,7 @@
  */
 #include "livearea_internal.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -45,7 +45,7 @@ void LiveAreaStatusDlg::OnDialogClosed()
 		page->m_feed->UnlockListView();
 		m_locked = false;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (page != NULL && page->m_isActive)
 		ScePafAutoTestTty_9E10E873(1, "/livespace/livearea_%s/activity",
 					   page->m_titleId.c_str());
@@ -101,7 +101,7 @@ void LiveAreaStatusDlg::OnDialogOpened()
 		m_locked = true;
 	}
 	m_lockRequested = true;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (page != NULL && page->m_isActive && m_record.get() != NULL)
 		ScePafAutoTestTty_9E10E873(1, "/livespace/livearea_%s/activity/comment_%lld",
 					   page->m_titleId.c_str(),

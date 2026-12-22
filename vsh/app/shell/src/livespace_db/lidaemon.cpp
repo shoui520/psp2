@@ -24,7 +24,7 @@ using dbutil::Statement;
  * NPXS10998 and NPXS10999, the two titles the LiveArea keeps no row for, have their contents
  * found when they are shown. A retail system has neither.
  */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #define LI_SYSTEM_TITLES	1
 #else
 #define LI_SYSTEM_TITLES	0

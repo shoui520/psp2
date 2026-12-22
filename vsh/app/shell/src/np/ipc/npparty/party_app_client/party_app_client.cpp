@@ -13,7 +13,7 @@
 #include "party_app_ipc_client.h"
 
 /* the build the firmware's vsh was made in, as Sony's paths name it */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define PARTY_APP_CLIENT_BUILD "J01509657"
 #else
 #define PARTY_APP_CLIENT_BUILD "J01509658"

@@ -34,7 +34,7 @@
 #include "../../../shell.h"
 #include "../../../plugins.h"
 #include "../../../theme.h"
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <common/char_encoding.h>
 #include "../../../../game/game_plugin/game_plugin.h"
 #endif
@@ -63,7 +63,7 @@ _Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > >::operator=(
 
 using namespace paf;
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" {
 void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 const char *sceLsdbGetStitle(const LsdbAppInfoPtr *app);
@@ -307,7 +307,7 @@ ApplauncherHome::ApplauncherHome(Plugin *plugin)
 	  m_editRequest(0), m_editState(0), m_indicator(NULL), m_ready(false), m_mode(0),
 	  m_fadeTime(0.0f), m_overlay(NULL), m_waitDialog(-1), m_imageCached(false),
 	  m_dragPos(-10000.0f, -10000.0f), m_waitingAppCount(0),
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	  m_appHomeChecked(false),
 #endif
 	  m_noticePage(NULL), m_appCount(0),
@@ -2716,7 +2716,7 @@ void applauncherHomeOnSnapped(int32_t type, ui::Handler *self, ui::Event *e, voi
 	g_applauncherHome->UpdateBackground(page);
 	if (snapId != -1)
 		Framework::Instance()->PlayCommonSE(33, 1.0f, false);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d", page->m_index);
 #endif
 }
@@ -2985,7 +2985,7 @@ void ApplauncherHome::Update()
 		shellBootScreenClose();
 		((void (*)(void))m_topmenu->func[TOPMENU_PLUGIN_FUNC_HOME_STARTED])();
 		shellEventServerSend(0, NULL, 0);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (!m_appHomeChecked) {
 			applauncherAppHomeCheckJobStart();
 			m_appHomeChecked = true;
@@ -3068,7 +3068,7 @@ void applauncherHomeOnRefreshThemeUI(void *data)
 	applauncherHomeApplyTheme();
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 namespace {
 
 typedef int (*GamePluginSfoLoadFunc)(const char *sfoPath, LsdbAppInfoPtr *outInfo);

@@ -20,7 +20,7 @@ using namespace paf;
 /* 0x8100A744 (CEX) / 0x8100A644 (TOOL) */
 __attribute__((noinline)) int systemUpdateCheckPupVersionStub(void)
 {
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 	if (sceSblUsPowerControl(8, 0) == (int)0x800F0233)
 		return (int)0x80182802;
 #endif

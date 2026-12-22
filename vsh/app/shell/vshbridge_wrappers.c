@@ -40,7 +40,7 @@ int _vshSysconLogReadData(int id, void *buf, const SyscallSizeArgs *args);
 int _vshSysconGetTemperatureLog(SceUInt8 *log);
 int _vshSblSsGetNvsData(int area, void *buf, const SyscallSizeArgs *args);
 int _vshSblSsDecryptWithPortability(SceUInt32 mode, const void *iv, const void *inBuf, void *outBuf);
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 int _vshNpDrmEbootSigGenPsp(const char *ebootPath, const void *sha256, void *signature,
 			    const VshEbootSigGenArgs *args);
 int _vshNpDrmEbootSigGenPs1(const char *ebootPath, const void *sha256, void *signature,
@@ -152,7 +152,7 @@ int vshSblSsDecryptWithPortability(SceUInt32 mode, const void *iv, const void *i
 	return _vshSblSsDecryptWithPortability(mode, iv, inBuf, outBuf);
 }
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 /* 0x81417D28 */
 int vshNpDrmEbootSigGenPsp(const char *ebootPath, const void *sha256, void *signature,
 			   int swVersion)

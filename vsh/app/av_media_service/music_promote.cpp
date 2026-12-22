@@ -673,7 +673,7 @@ int MusicPromoteService::SaveChunk(AvMediaSession *session,
 	if (param->dataSize != 0) {
 		if (param->chunkIndex == 0) {
 			int spaceErr = 0;
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 			int fakeSpace = 0;
 			if (sceRegMgrGetKeyInt("/CONFIG/GAME", "fake_free_space", &fakeSpace) == 0 &&
 			    fakeSpace == 1) {

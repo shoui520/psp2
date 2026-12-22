@@ -275,7 +275,7 @@ int topmenuStartUriSearchOrFastPath(paf::common::SharedPtr<paf::job::JobItem> *o
 		outJob->reset();
 		return 0;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	TopTab *appHomeTab = topmenuFindAppHomeTab(g_topWindow);
 	if (appHomeTab != NULL && appHomeTab->m_appData != NULL &&
 	    topmenuUriMatchesSupportList(uri, &appHomeTab->m_appData->m_process.m_appInfo)) {

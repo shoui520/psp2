@@ -227,7 +227,7 @@ int32_t GameDataLicenseInfo::CheckNotRequired(const paf::string &contentPath)
 	return 0;
 }
 
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 int32_t GameDataLicenseInfo::CheckToolRifPresent(const paf::string &contentPath)
 {
 	paf::string dirPath;

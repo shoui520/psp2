@@ -256,7 +256,7 @@ __attribute__((noinline)) int GamePspAppInstaller::PrepareEboot(void)
 	if (it == sfo->end())
 		return GAME_ERROR_BAD_DATA;
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	if (gameCategoryIsEgMe(string(LsdbValueText(it->second)))) {
 		string sigPath = string(m_param->path) + string("/PSP/GAME/") +
 				 string(m_param->titleId) + string("/__sce_ebootpbp");

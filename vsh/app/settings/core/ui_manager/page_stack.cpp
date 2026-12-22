@@ -214,7 +214,7 @@ void PageStack::onPagePopped(void *unused, Page *page, SceInt32 mode)
 	}
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 paf::string PageStack::getPath()
 {
 	paf::string path(PAGE_PATH_ROOT);

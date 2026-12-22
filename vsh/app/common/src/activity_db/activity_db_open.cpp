@@ -25,7 +25,7 @@ static inline ActivityDbDatabases **ActivityDbGetDatabases(void)
 }
 
 /* the devkit build keeps the open out of line (its title cleanup makes it large) */
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 #define ACTIVITY_DB_OPEN_INLINE	__attribute__((noinline))
 #else
 #define ACTIVITY_DB_OPEN_INLINE
@@ -55,7 +55,7 @@ static ACTIVITY_DB_OPEN_INLINE int ActivityDbOpen(ActivityDbDatabases **database
 		if (result != 0)
 			return result;
 	}
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	/* the devkit build starts without the local titles' statuses of the last session */
 	if (database == ACTIVITY_DB_DATABASE_ACTIVITY) {
 		paf::vector<paf::string> titleIds;

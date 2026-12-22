@@ -46,7 +46,7 @@
 #define PSP2_SECTOR_SIZE		512
 
 /* Sony's messages carry the build path and the line of os_psp2.c */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define PSP2_BUILD_JOB		"J01509657"
 #else
 #define PSP2_BUILD_JOB		"J01509658"

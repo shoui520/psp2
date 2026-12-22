@@ -29,7 +29,7 @@ int npCommerce2SetNpCommonValue(int value)
 	return 0;
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 int npCommerce2GetEnvironment(void)
 {
 	return g_environmentType;

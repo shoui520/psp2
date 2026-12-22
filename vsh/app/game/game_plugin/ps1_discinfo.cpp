@@ -4,7 +4,7 @@
  * ours (no record names them); the pool's name is Sony's.
  */
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #include <stddef.h>
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>

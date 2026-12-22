@@ -20,7 +20,7 @@
 
 #include "shell.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" SceUInt32 vshMemoryCardEnableSlowMode(void);
 #endif
 
@@ -199,7 +199,7 @@ int shellStartupInit(void)
 	err = shellRtcUtilSync(false);
 	if (err != 0)
 		ret = err;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	{
 		int slowCardMode;
 

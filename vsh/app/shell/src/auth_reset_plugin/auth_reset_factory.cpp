@@ -18,7 +18,7 @@ int sceRegMgrIsBlueScreen(int error);
 int sceErrorHistoryClearError(int mode);
 int SceNetCtl_2FB386D9(void);
 int sceNpDrmRemoveActData(SceUInt64 *accountId);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 int vshRtcSetCurrentDebugNetworkTick(const struct SceRtcTick *tick);
 #endif
 }
@@ -71,7 +71,7 @@ int authResetDoFactoryReset(void)
 	SceUInt64 accountId = 0;
 	sceNpDrmRemoveActData(&accountId);
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	vshRtcSetCurrentDebugNetworkTick(NULL);
 #endif
 

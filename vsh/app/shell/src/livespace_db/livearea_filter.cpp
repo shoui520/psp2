@@ -27,7 +27,7 @@ void LsdbTimeTerm(void)
 
 extern "C" {
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 /* paf's network time (a retail system has no debug network time) */
 int SceLsdb_76C1997A(paf::rtc::Tick *tick)
 {

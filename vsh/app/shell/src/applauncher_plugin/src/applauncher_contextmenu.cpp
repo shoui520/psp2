@@ -30,7 +30,7 @@ using namespace paf;
    shell's client */
 extern "C" int SceLsdb_87EE0526(AppInfoSClient *client, const string *titleId,
 				LsdbAppInfoPtr *info);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" int sceAppMgrLaunchAppByName(int flags, const char *name, const char *param);
 #endif
 
@@ -41,7 +41,7 @@ enum {
 	APPLAUNCHER_CONTEXT_MENU_CHANGE_LOG	= 2,	/* the update history */
 	APPLAUNCHER_CONTEXT_MENU_IP		= 3,	/* the intellectual property notices */
 	APPLAUNCHER_CONTEXT_MENU_INFO		= 4,
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	APPLAUNCHER_CONTEXT_MENU_DEVKIT		= 5,
 	APPLAUNCHER_CONTEXT_MENU_ITEMS		= 6,
 #else
@@ -49,7 +49,7 @@ enum {
 #endif
 };
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 enum {
 	APPLAUNCHER_DEVKIT_MENU_PKG_INSTALLER	= 0,
 	APPLAUNCHER_DEVKIT_MENU_DELETE_PATCH	= 1,
@@ -96,7 +96,7 @@ public:
 	common::SharedPtr<ApplauncherIcon> m_icon;
 	vector<int> m_items;			/* the job's, once done */
 	LsdbAppInfoPtr m_appInfo;		/* the job's, once done */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	vector<int> m_subItems;
 #endif
 };
@@ -160,7 +160,7 @@ void applauncherContextMenuClose(void)
 }
 
 static void applauncherContextMenuOnClose(int result, void *arg);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static void applauncherContextMenuSubOnSelect(int index, const ShellPopupListItem *item,
 					      void *arg);
 #endif
@@ -202,7 +202,7 @@ static void applauncherContextMenuOnSelect(int index, const ShellPopupListItem *
 		shellPopupListClose(0);
 		applauncherIconInfoEnter(menu->m_icon, &menu->m_appInfo);
 		break;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	case APPLAUNCHER_CONTEXT_MENU_DEVKIT: {
 		LsdbAppInfo::iterator it = menu->m_appInfo->find(LSDB_KEY_APPTYPE);
 		if (it != menu->m_appInfo->end() &&
@@ -265,7 +265,7 @@ static void applauncherContextMenuOnClose(int result, void *arg)
 		g_applauncherModeManager->ChangeMode(APPLAUNCHER_MODE_EDIT);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x810D1F06, TOOL) */
 static void applauncherContextMenuSubOnSelect(int index, const ShellPopupListItem *item, void *arg)
 {
@@ -388,7 +388,7 @@ int DispInfomationDialogJob::Run()
 			m_items.push_back(APPLAUNCHER_CONTEXT_MENU_IP);
 	}
 	m_items.push_back(APPLAUNCHER_CONTEXT_MENU_INFO);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	it = m_appInfo->find(LSDB_KEY_APPTYPE);
 	if (it != m_appInfo->end()) {
 		int type = sceLsdbGetType(&m_appInfo);
@@ -448,7 +448,7 @@ void DispInfomationDialogJob::Finish(int result)
 		{ IDParam("", 0x3DB0979D), false },	/* APPLAUNCHER_CONTEXT_MENU_CHANGE_LOG */
 		{ IDParam("", 0xED93A379), false },	/* APPLAUNCHER_CONTEXT_MENU_IP */
 		{ IDParam("", 0x87A898A2), false },	/* APPLAUNCHER_CONTEXT_MENU_INFO */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		{ IDParam("", 0x68A12EA6), true },	/* APPLAUNCHER_CONTEXT_MENU_DEVKIT */
 #endif
 	};

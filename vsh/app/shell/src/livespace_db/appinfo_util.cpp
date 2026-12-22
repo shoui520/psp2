@@ -34,7 +34,7 @@ int LiCheckPokesute(LiParser *parser, paf::list<XmlElement> *children, int forma
 
 extern "C" {
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 /*
  * 1, or for a title the compatibility layer runs where the game plugin's mode is 0 or the
  * account's country is Japan, 3 (2 when the mode is 0)

@@ -98,7 +98,7 @@ const float g_dbrProgressFolder = 0.33f;
 
 /* the system applications, in the order of their icons on a new home */
 static const char *const s_layoutTitles[] = {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10998", NULL, "NPXS10003", "NPXS10008", "NPXS10006",
 	"NPXS10014", "NPXS10001", "NPXS10013", NULL, "NPXS10094",
 #else
@@ -107,14 +107,14 @@ static const char *const s_layoutTitles[] = {
 #endif
 	"NPXS10010", "NPXS10009", "NPXS10004", "NPXS10072", "NPXS10091",
 	"NPXS10026", "NPXS10000", "NPXS10012", NULL, "NPXS10015",
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10033", "NPXS10034", "NPXS10031", "NPXS10104", NULL,
 	NULL, NULL, NULL, NULL, NULL,
 #endif
 };
 
 static const char *const s_layoutTitlesDolce[] = {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10998", "NPXS10003", NULL, "NPXS10008", "NPXS10006",
 #else
 	"NPXS10002", "NPXS10003", NULL, "NPXS10008", "NPXS10006",
@@ -122,7 +122,7 @@ static const char *const s_layoutTitlesDolce[] = {
 	"NPXS10014", "NPXS10001", "NPXS10098", "NPXS10010", "NPXS10009",
 	"NPXS10004", "NPXS10072", "NPXS10091", "NPXS10026", "NPXS10094",
 	"NPXS10015", NULL, NULL, NULL, NULL,
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10033", "NPXS10034", "NPXS10031", "NPXS10104", NULL,
 	NULL, NULL, NULL, NULL, NULL,
 #endif
@@ -136,7 +136,7 @@ static const char *const s_hiddenTitles[] = {
 	"NPXS10077", "NPXS10079", "NPXS10080", "NPXS10073", "NPXS10074",
 	"NPXS10081", "NPXS10078", "NPXS10083", "NPXS10084", "NPXS10085",
 	"NPXS10092", "NPXS10095", "NPXS10100", "NPXS10101",
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10002", "NPXS10030", "NPXS10068", "NPXS10103",
 #else
 	"NPXS10031", "NPXS10028",
@@ -151,7 +151,7 @@ static const char *s_hiddenTitlesDolce[] = {
 	"NPXS10077", "NPXS10079", "NPXS10080", "NPXS10073", "NPXS10074",
 	"NPXS10081", "NPXS10078", "NPXS10083", "NPXS10084", "NPXS10085",
 	"NPXS10092", "NPXS10100", "NPXS10101",
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"NPXS10002", "NPXS10030", "NPXS10068", "NPXS10103",
 #else
 	"NPXS10031", "NPXS10028", "TOPICS_LA",

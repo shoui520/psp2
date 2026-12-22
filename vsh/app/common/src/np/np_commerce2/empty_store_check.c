@@ -12,7 +12,7 @@ int g_checkAborted = 0;			/* 0x81026018 */
 /* whether the category's or the product's answer has content: nonzero when the store lists something */
 static inline void npCommerce2SetEmpty(int *empty, SceUInt32 count, int notEmpty)
 {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	switch (npCommerce2GetEnvironment()) {
 	case 0:
 	case 1:

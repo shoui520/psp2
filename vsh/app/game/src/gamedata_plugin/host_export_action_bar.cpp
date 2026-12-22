@@ -920,7 +920,7 @@ static void onPlusAutoUploadPrepareComplete(int32_t result, const paf::vector<pa
 					    void *userData);
 static void onPlusDeleteComplete(int32_t result, void *userData);
 static void onHostTransferExecComplete(int32_t result, void *userData);
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userData);
 #else
 static void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userData);
@@ -1548,7 +1548,7 @@ void HostExportActionBar::OnRestoreConfirmButton(int32_t, int32_t button, void *
 	}
 }
 
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userData)
 #else
 static void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userData)

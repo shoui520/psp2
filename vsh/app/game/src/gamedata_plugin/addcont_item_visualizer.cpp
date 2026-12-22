@@ -186,7 +186,7 @@ AddcontItemVisualizer::AddcontItemVisualizer(paf::ui::Widget *parent, paf::Plugi
 	m_itemJobSlots.Enqueue(0, paf::ui::filelist::Manager::GetJobQueue(paf::ui::filelist::Manager::QUEUE_TYPE_FAST), job);
 }
 
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 void AddcontItemVisualizer::StartReloadJob()
 {
 	sce_paf_memset(&m_data, 0, sizeof(m_data));

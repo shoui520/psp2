@@ -95,7 +95,7 @@ struct AccountLinkCheckResult {
 
 typedef void (*AccountLinkFinishedCallback)(const AccountLinkCheckResult *result, void *userData);
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define BIND_JOB_BUILD_ID "J01509657"
 #else
 #define BIND_JOB_BUILD_ID "J01509658"

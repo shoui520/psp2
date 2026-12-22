@@ -150,7 +150,7 @@ void coldbootOpen(void)
 
 	leadText->SetMetaAlpha(0.0f);
 	followText->SetMetaAlpha(0.0f);
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	if (shellStartupNeedsInitialSetup() && !shellStartupIsPmMode() &&
 	    shellStartupGetIduMode() != 1 && !shellStartupIsTestMode()) {
 		FadeInOut(leadText, s_state->delay, COLDBOOT_TEXT_TIME, NULL);

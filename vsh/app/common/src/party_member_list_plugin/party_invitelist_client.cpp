@@ -13,7 +13,7 @@
 #include "../../../../lowlayer/src/ipmi_wrapper/ipmi_wrapper_client.h"
 #include "party_member_list_internal.h"
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define PARTY_INVT_CLIENT_BUILD "J01509657"
 #else
 #define PARTY_INVT_CLIENT_BUILD "J01509658"

@@ -16,7 +16,7 @@ extern "C" {
 }
 
 /* the build Sony's trace path names: one per firmware */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define BGCOPY_SERVICE_MANAGER_BUILD	"J01509657"
 #else
 #define BGCOPY_SERVICE_MANAGER_BUILD	"J01509658"

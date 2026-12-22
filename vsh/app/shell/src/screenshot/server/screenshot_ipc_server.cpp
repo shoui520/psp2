@@ -1102,7 +1102,7 @@ int ScreenShotIpcServer::SendCaptureResponse(IPMI::Session *session, SceUInt32 r
 }
 
 /* 0x81245494 (TOOL: 0x81238F3C) */
-#if defined(FW_TYPE_CEX) && FW_TYPE_CEX
+#if FW_TYPE_CEX
 inline __attribute__((always_inline))
 #else
 #endif

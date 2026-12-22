@@ -136,7 +136,7 @@ static int consoleInfoSenderOnMtp(void);
 /* (0x810F2470) */
 int consoleInfoSenderInit(void)
 {
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 	int state = 0;
 	int id;
 	SceNetCtlInfo info;

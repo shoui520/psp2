@@ -123,7 +123,7 @@ int sceFiosKernelOverlayGetRecommendedScheduler(int avail, const char *partially
 	return _sceFiosKernelOverlayGetRecommendedScheduler(avail, partiallyResolvedPath, &args);
 }
 
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 typedef struct VshCoredumpCreateArgs {
 	const char *title;
 	SceSize titleLen;

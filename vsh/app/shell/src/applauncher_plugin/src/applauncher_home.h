@@ -73,7 +73,7 @@ public:
 	   label (0x810D0352), and its image loaded again (0x810D055C) */
 	void Reset(const LsdbIconPtr &data);
 	void Reload();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	void ReloadAppHomeImage();
 #endif
 	/* PLACEHOLDER name: the icon's application started (a web link's in the browser), the
@@ -123,7 +123,7 @@ public:
 	/* PLACEHOLDER name: a step of the icon's drag over the pages (0 begun, 1 moved, 2 ended)
 	   with its widget, the page turned at an edge (0x810D0AB0) */
 	void UpdateDrag(int phase, paf::ui::AppIconBase *widget, int edge);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	void SetLabel(const paf::wstring &label);
 #endif
 
@@ -146,7 +146,7 @@ public:
 	/* the icon itself, kept from its creation to its delete (its view's effect
 	   plays while it is set) */
 	paf::common::SharedPtr<ApplauncherIcon> m_self;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	paf::common::SharedPtr<paf::job::JobItem> m_appHomeJob;
 #endif
 };
@@ -769,7 +769,7 @@ public:
 	bool m_imageCached;			/* the background image taken from the surface pool */
 	paf::math::v2 m_dragPos;
 	int m_waitingAppCount;			/* the applications with no room yet */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	bool m_appHomeChecked;
 #endif
 	ApplauncherPage *m_noticePage;		/* the page saying why no more fit */
@@ -1423,7 +1423,7 @@ enum {
 	TOPMENU_PLUGIN_FUNC_IS_WAVE_SHOWN	= 57,
 	TOPMENU_PLUGIN_FUNC_APP_DELETING	= 62,	/* PLACEHOLDER name: a title about to be
 							   deleted, its application closed */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	TOPMENU_PLUGIN_FUNC_SET_APP_HOME_INFO	= 84,
 	TOPMENU_PLUGIN_FUNC_LIVEAREA_OPENED	= 86,
 #else
@@ -1431,7 +1431,7 @@ enum {
 #endif
 };
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 paf::common::SharedPtr<paf::job::JobItem> applauncherAppHomeCheckJobStart(void);
 void applauncherHomeUpdateAppHome(int appHomeSource, const char *stitle, const char *discId,
 				  const char *npCommId);

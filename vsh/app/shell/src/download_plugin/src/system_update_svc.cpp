@@ -78,7 +78,7 @@ void SystemUpdateSvc::Bgdl_8112D42A(void)
 	}
 }
 
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 /* the IPMI service started */
 SystemUpdateResult SystemUpdateSvc::Bgdl_8112D450(void)
 {
@@ -161,7 +161,7 @@ int SystemUpdateSvc::Bgdl_8112D508(Plugin *plugin, DownloadPluginObject *object)
 		if (m_ctrl->Bgdl_81131B54() != true || m_ctrl->Bgdl_81131ABC() != true)
 			m_ctrl->Bgdl_811310CA();
 	}
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 	Bgdl_8112D450();
 #else
 	m_server = NULL;

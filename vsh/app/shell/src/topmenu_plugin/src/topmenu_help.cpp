@@ -3,7 +3,7 @@
  * and Edit mode, backed by /CONFIG/SHELL registry keys (0x81294B24-0x81296253).
  */
 #include "topmenu_internal.h"
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 #include <inputdevice/pad.h>
 
 namespace {

@@ -352,7 +352,7 @@ public:
 	bool OnCheckJobComplete();
 	void ApplyAppAttributes();
 	void OnAppCheckSucceeded(const LsdbAppInfoPtr &appInfo);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	void SetTitleId(const char *titleId);
 #endif
 
@@ -367,14 +367,14 @@ public:
 	paf::common::SharedPtr<paf::job::JobItem> m_checkJob;	/* +0x5C */
 	bool m_pendingStart;					/* +0x64 */
 	bool m_launchedBgPartner;				/* +0x65 */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	LsdbAppInfoPtr m_subAppInfo;				/* +0x68 (TOOL) */
 #endif
 	bool m_pendingResume;					/* +0x66 (CEX) / +0x70 (TOOL) */
 };
 
 typedef char TopmenuProcessBaseSizeCheck[sizeof(TopmenuProcessBase) == 40 ? 1 : -1];
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 typedef char TopmenuAppProcessSizeCheck[sizeof(TopmenuAppProcess) == 104 ? 1 : -1];
 #else
 typedef char TopmenuAppProcessSizeCheck[sizeof(TopmenuAppProcess) == 116 ? 1 : -1];
@@ -426,7 +426,7 @@ public:
 	void LoadBackgroundImage();
 	void SetupContent();
 	void RequestCancelLaunch();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	void SetTitleId(const char *titleId);
 #endif
 
@@ -454,7 +454,7 @@ public:
 };
 
 typedef char TopTabScreenCopySizeCheck[sizeof(TopTabScreenCopy) == 16 ? 1 : -1];
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 typedef char TopTabAppDataSizeCheck[sizeof(TopTabAppData) == 184 ? 1 : -1];
 #else
 typedef char TopTabAppDataSizeCheck[sizeof(TopTabAppData) == 196 ? 1 : -1];
@@ -580,7 +580,7 @@ public:
 	float m_gateEffectOriginY;				/* +0xF0 */
 	TopmenuAppProcess *m_gateEffectApp;			/* +0xF4 */
 	paf::intrusive_ptr<paf::graph::Surface> m_appCloseSnapshot;  /* +0xF8 */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	SceInt32 m_appHomeSource;				/* +0xFC (TOOL) */
 	paf::string m_appHomeDiscId;				/* +0x100 */
 	paf::string m_appHomeNpCommId;				/* +0x10C */
@@ -610,7 +610,7 @@ public:
 	paf::list<SceInt32> m_appTerminateWaiters;		/* +0x178 */
 };
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 typedef char TopWindowSizeCheck[sizeof(TopWindow) == 388 ? 1 : -1];
 #else
 typedef char TopWindowSizeCheck[sizeof(TopWindow) == 416 ? 1 : -1];
@@ -768,7 +768,7 @@ void topmenuNotifyLaunchSeqReady(SceInt32 pageKey);				/* 0x8127C7B6 */
 void topmenuNotifyForegroundReady(TopmenuAppProcess *proc);			/* 0x8127C7CE */
 SceInt32 topmenuGetPsnSignInState(void);					/* 0x81281424 */
 bool topmenuIsPowerSuspendNormal(void);						/* 0x8128138E */
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 TopTab *topmenuFindAppHomeTab(TopWindow *window);				/* 0x8126DFFA (TOOL) */
 #endif
 TopTab *topmenuFindDebuggerTab(TopWindow *window);				/* 0x8127A3DA */

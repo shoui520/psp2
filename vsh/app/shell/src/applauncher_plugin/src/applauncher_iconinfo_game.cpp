@@ -16,7 +16,7 @@
 #include <job/job.h>
 #include <common/shared_ptr.h>
 #include <common/char_encoding.h>
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <file/localfile.h>
 extern int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
 #endif
@@ -42,7 +42,7 @@ enum {
 	APPLAUNCHER_INFO_GAME_EXPIRE_TIME	= 7,
 	APPLAUNCHER_INFO_GAME_REMAINING		= 8,
 	APPLAUNCHER_INFO_GAME_CHECK		= 9,
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	APPLAUNCHER_INFO_GAME_UP_STATUS		= 10
 #else
 	APPLAUNCHER_INFO_GAME_TITLE_ID		= 10,
@@ -64,7 +64,7 @@ enum {
 #define APPLAUNCHER_INFO_GAME_LABEL_START	0x40D2B66C
 #define APPLAUNCHER_INFO_GAME_LABEL_EXPIRE	0x1C2C0E54
 #define APPLAUNCHER_INFO_GAME_LABEL_REMAINING	0x5747EC79
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #define APPLAUNCHER_INFO_GAME_LABEL_SD_MODE	0xC2400D6Du
 #define APPLAUNCHER_INFO_GAME_LABEL_SD_SIZE	0xFCB9D3CCu
 #endif
@@ -86,7 +86,7 @@ enum {
  * The items of a game (sceLsdbGetType 1): with the license's period, with the upgrade's status
  * where the system shows it ("Store"), with the check of #appconf ("Check").
  */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 static unsigned char s_gameItemsPeriod[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
 static unsigned char s_gameItems[] = { 0, 1, 2, 3, 4, 5 };
 static unsigned char s_gameItemsPeriodStore[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10 };
@@ -220,7 +220,7 @@ ApplauncherIconInfoGameFactory::ApplauncherIconInfoGameFactory(Plugin *plugin,
 		m_itemCount = 0;
 		break;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	sce_paf_memset(m_saveDataSlotCache, 0, sizeof(m_saveDataSlotCache));
 #endif
 }
@@ -442,7 +442,7 @@ ui::ListItem *ApplauncherIconInfoGameFactory::CreateItem(int type, CreateParam &
 			item->Setup();
 		return item;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	case APPLAUNCHER_INFO_GAME_TITLE_ID: {
 		LsdbAppInfo::iterator it = appInfo->find(LSDB_KEY_TITLE_ID);
 		if (it == end)
@@ -512,7 +512,7 @@ ui::ListItem *ApplauncherIconInfoGameFactory::CreateItem(int type, CreateParam &
 			item->Set(wstring(L"★ Upgradable App"), text);
 		return item;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	case APPLAUNCHER_INFO_GAME_SAVEDATA_MODE: {
 		ui::Widget *saveDataItem = param.m_list_view != NULL ?
 			param.m_list_view->GetListItem(0, 1) : NULL;

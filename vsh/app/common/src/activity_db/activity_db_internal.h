@@ -60,7 +60,11 @@
 #define ACTIVITY_DB_SQLITE_CONSTRAINT	((int)(DBUTIL_ERROR_SQLITE | SQLITE_CONSTRAINT))
 
 /* the database's user_version: what it was built for */
-#define ACTIVITY_DB_VERSION_FORMAT	FW_DEVKIT	/* the kit builds' databases hold 1, retail's 0 */
+#if FW_TYPE_TOOL
+#define ACTIVITY_DB_VERSION_FORMAT	1	/* the kit builds' databases hold 1, retail's 0 */
+#else
+#define ACTIVITY_DB_VERSION_FORMAT	0
+#endif
 
 /* Sony inlines the end callbacks' vector destructor */
 PAF_VECTOR_INLINE_DTOR(ActivityDbEndCallback)
@@ -577,7 +581,7 @@ struct ActivityDbDaemon {
 	int Notify();
 	int DeleteTitles(int database, paf::vector<paf::string> *titleIds,
 		ActivityDbJobWait *wait);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	int TrimStatuses(int database, const char *titleId, int keep);
 #endif
 	int UpdateBaseTime(ActivityDbAccess *access, const paf::string *titleId,

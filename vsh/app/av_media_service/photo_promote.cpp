@@ -257,7 +257,7 @@ int PhotoPromoteJob::GetContentCount(SceInt64 *outCount)
 
 	*outCount = 0;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	int fakeMax = 0;
 	if (sceRegMgrGetKeyInt("/CONFIG/GAME", "fake_contents_max", &fakeMax) == 0 && fakeMax == 1) {
 		*outCount = PHOTO_CONTENTS_MAX;
@@ -778,7 +778,7 @@ int PhotoPromoteService::SaveChunk(AvMediaSession *session,
 			return err;
 	}
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	int fakeNoCard = 0;
 	if (sceRegMgrGetKeyInt("/CONFIG/GAME", "fake_no_memory_card", &fakeNoCard) == 0 &&
 	    (fakeNoCard == 1 || fakeNoCard == 2)) {
@@ -809,7 +809,7 @@ int PhotoPromoteService::SaveChunk(AvMediaSession *session,
 		if (param->chunkIndex == 0) {
 			SceUInt32 blocks = (SceUInt32)(param->totalSize / 0x8000) + 13U;
 			int spaceErr = 0;
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 			int fakeSpace = 0;
 			if (sceRegMgrGetKeyInt("/CONFIG/GAME", "fake_free_space", &fakeSpace) == 0 &&
 			    fakeSpace == 1) {

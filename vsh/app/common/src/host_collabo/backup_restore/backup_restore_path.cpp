@@ -19,13 +19,13 @@
 __attribute__((noinline)) int getNpAccountId(void *accountId)
 {
 	unsigned char *id = (unsigned char *)accountId;
-#if !FW_DEVKIT
+#if !FW_TYPE_TOOL
 	int ret;
 	int i;
 #endif
 
 	BACKUP_RESTORE_ASSERT(accountId != NULL);
-#if !FW_DEVKIT
+#if !FW_TYPE_TOOL
 	if (vshSysconIsIduMode() != 0)
 #endif
 	{
@@ -39,7 +39,7 @@ __attribute__((noinline)) int getNpAccountId(void *accountId)
 		id[7] = 0;
 		return 0;
 	}
-#if !FW_DEVKIT
+#if !FW_TYPE_TOOL
 	ret = sceRegMgrGetKeyBin("/CONFIG/NP", "account_id", accountId, BACKUP_KEY_SIZE);
 	if (ret != 0) {
 		BACKUP_RESTORE_PRINT_ERROR();
@@ -54,7 +54,7 @@ __attribute__((noinline)) int getNpAccountId(void *accountId)
 #endif
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* the savedata image's .psvinf */
 void makeSavedataInfPath(char *path, SceSize size)
 {
@@ -125,7 +125,7 @@ void makeInfPath(const char *name, char *path, SceSize size)
 	sce_paf_strncat(path, ".psvinf", size - sce_paf_strlen(path));
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 
 /* the devkit's restore from a host file system path: <root>/<name>.psvmd and .psvimg */
 static unsigned char s_hostKey[BACKUP_KEY_SIZE];
@@ -538,4 +538,4 @@ extern "C" int SceBackupRestore_1D5DF024(float *progress)
 	return 0;
 }
 
-#endif /* FW_DEVKIT */
+#endif /* FW_TYPE_TOOL */

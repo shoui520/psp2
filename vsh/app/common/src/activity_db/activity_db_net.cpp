@@ -1704,7 +1704,7 @@ __attribute__((noinline)) int ActivityDbToNpStatusInfo(const ActivityDbStatus *s
 	return 0;
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* the owner of a status of a local title (one that stays on the system) */
 static const char s_activityDbLocalOwner[] = "\xe2\x98\x85" "debug_user";
 #endif
@@ -1721,7 +1721,7 @@ int ActivityDbNetDaemon::RunPostStatus(const ActivityDbStatus *src)
 	int result;
 
 	if (ActivityDbIsLocalTitle(&src->titleId)) {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 		result = SceActivityDb_FBB82B37()->TrimStatuses(0, "NPXS10998", 99);
 		if (result == 0)
 			result = SceActivityDb_FBB82B37()->TrimStatuses(0, "NPXS10999", 99);

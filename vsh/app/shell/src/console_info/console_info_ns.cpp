@@ -19,7 +19,7 @@ using namespace paf;
 /* telephony_plugin not there (PLACEHOLDER name) */
 #define CONSOLE_INFO_ERROR_NO_TELEPHONY		-42
 
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 /* the flags of ur0:ci/file the "nc" field gives */
 #define CONSOLE_INFO_NS_FLAG_INDEX_1	1
 #define CONSOLE_INFO_NS_FLAG_INDEX_2	2

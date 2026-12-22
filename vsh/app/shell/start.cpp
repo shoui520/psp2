@@ -120,7 +120,7 @@ __attribute__((noinline)) static int shellSvcStart(void)
 int main(int argc, char *argv[])
 {
 	s_startTime = SceThreadmgr_47F6DE49();
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	sceClibPrintf("[Shell]: vsh/release_branches/release_03.650 r142704 (build#757166)\n");
 #else
 	sceClibPrintf("[Shell]: vsh/release_branches/release_03.650 r142704 (build#757167)\n");

@@ -8,7 +8,7 @@
 #include "applauncher_mode.h"
 #include "../../../shell.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -42,7 +42,7 @@ AppTabEditMode::AppTabEditMode()
 		((int (*)(void (*)(void *), void *))power->func[POWER_MANAGE_PLUGIN_FUNC_ADD_CALLBACK])(
 			onEditPowerEvent, NULL);
 	SceShell_7FE4E732(10, (ShellEventCallback)applauncherInterfaceClearRequest, NULL);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ScePafAutoTestTty_9E10E873(3, "begin_editmode");
 #endif
 }
@@ -61,7 +61,7 @@ AppTabEditMode::~AppTabEditMode()
 	((void (*)(ModeBase *, int))
 		g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_MODE_LEAVE])(this, 230);
 	g_applauncherHome->ExitEditMode();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ScePafAutoTestTty_9E10E873(3, "end_editmode");
 #endif
 }

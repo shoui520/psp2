@@ -46,7 +46,7 @@ int npTrophyRuntimeInit(void *base, SceSize size)
 	if (ret < 0)
 		return ret;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	s_debugMode = 1;
 #else
 	if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "debug_mode", &s_debugMode) != 0)

@@ -11,7 +11,7 @@
 
 #include "backup_restore_internal.h"
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 
 #define HOST_FS_READ_SIZE	0x10000
 
@@ -112,4 +112,4 @@ int ReceiveHostFs(SceSize argSize, void *argp)
 	return 0;
 }
 
-#endif /* FW_DEVKIT */
+#endif /* FW_TYPE_TOOL */

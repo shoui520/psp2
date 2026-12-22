@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <appmgr.h>
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <kernel/appmgr.h>
 #endif
 #include <plugin.h>
@@ -40,7 +40,7 @@ using namespace paf;
 /* the dialogs' priority over the home */
 #define APPLAUNCHER_DELETE_PRIORITY		40
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 enum {
 	APPLAUNCHER_DELETE_MODE_ALL		= 0,
 	APPLAUNCHER_DELETE_MODE_PATCH		= 1,
@@ -203,7 +203,7 @@ static int applauncherDeleteDialogCheck(ApplauncherDeleteDialogJob *job, void *a
 static void applauncherDeleteDialogOnChecked(int result, void *arg);
 static int applauncherDeleteDialogDelete(ApplauncherDeleteDialogJob *job, void *arg);
 static void applauncherDeleteDialogOnDeleted(int result, void *arg);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static int applauncherDeleteDialogCheckCore(ApplauncherDeleteDialogJob *job, void *arg);
 static int applauncherDeleteDialogCreateCore(ApplauncherDeleteDialogJob *job, void *arg);
 static void applauncherDeleteDialogOnCoreCreated(int result, void *arg);
@@ -302,7 +302,7 @@ static void applauncherDeleteDialogOnConfirm(SceInt32 value, SceInt32 button, vo
 
 		ApplauncherDeleteDialogJob::RunFunc runFn = applauncherDeleteDialogDelete;
 		ApplauncherDeleteDialogJob::FinishFunc finishFn = applauncherDeleteDialogOnDeleted;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (dialog->m_value == APPLAUNCHER_DELETE_MODE_COREDUMP) {
 			runFn = applauncherDeleteDialogCreateCore;
 			finishFn = applauncherDeleteDialogOnCoreCreated;
@@ -334,7 +334,7 @@ static void applauncherDeleteDialogShowError(ApplauncherDeleteDialog *dialog, in
 
 	param.priority = APPLAUNCHER_DELETE_PRIORITY;
 	param.type = error;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (dialog->m_value == APPLAUNCHER_DELETE_MODE_COREDUMP) {
 		param.defaultButton = 1;
 		param.cancelButton = 0;
@@ -379,7 +379,7 @@ ApplauncherDeleteDialog::ApplauncherDeleteDialog(const common::SharedPtr<Applaun
 
 	int ret;
 	ApplauncherDeleteDialogJob::RunFunc checkFn = applauncherDeleteDialogCheck;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (m_value == APPLAUNCHER_DELETE_MODE_COREDUMP)
 		checkFn = applauncherDeleteDialogCheckCore;
 #endif
@@ -457,7 +457,7 @@ static int applauncherDeleteDialogDeleteApp(
 
 	string titleId(applauncherDeleteDialogText(it));
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	if (dialog->m_value == 0) {
 		int ret = ((int (*)(const char *, int, int, int, int))
 			   game->func[GAME_PLUGIN_FUNC_APP_DELETE_PART])(titleId.c_str(), 0, 0, 0, 0);
@@ -769,7 +769,7 @@ static int applauncherDeleteDialogCheck(ApplauncherDeleteDialogJob *job, void *a
 			return ret;
 	}
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (sce_paf_strncmp(path.c_str(), "gro0:", sce_paf_strlen("gro0:")) != 0 &&
 	    dialog->m_value == APPLAUNCHER_DELETE_MODE_SAVEDATA) {
 		SceUInt8 rifInfo[0x70];
@@ -804,7 +804,7 @@ static void applauncherDeleteDialogOnChecked(int result, void *arg)
 		return;
 	}
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	if (dialog->m_value == 0)
 		applauncherDeleteDialogShowConfirm(dialog);
 #else
@@ -932,7 +932,7 @@ static void applauncherDeleteDialogOnClose(SceInt32 value, SceInt32 button, void
 	applauncherDeleteDialogEndEdit();
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x810D507C, TOOL) */
 static void applauncherDeleteDialogShowPartialConfirm(ApplauncherDeleteDialog *dialog,
 						      SceUInt32 headingId, SceUInt32 textId)

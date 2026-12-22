@@ -25,7 +25,7 @@ extern "C" {
 #include <kernel/regmgr.h>
 
 /* the build Sony's assert paths name: one per firmware */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_WEBAPI_BUILD "J01509657"
 #else
 #define NP_WEBAPI_BUILD "J01509658"

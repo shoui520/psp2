@@ -10,7 +10,7 @@
 void activityDebugPrint(int level, int line, const char *function, const char *file);
 
 /* Sony's build tree: the file names its checks print, under one build per firmware */
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define ACTIVITY_BUILD		"J01509657"
 #else
 #define ACTIVITY_BUILD		"J01509658"

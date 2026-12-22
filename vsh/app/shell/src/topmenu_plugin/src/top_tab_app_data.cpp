@@ -1009,7 +1009,7 @@ void TopTabAppData::RequestCancelLaunch()
 	m_process.StartAppCheck(NULL);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* 0x81289AC2 (TOOL) */
 void TopTabAppData::SetTitleId(const char *titleId)
 {

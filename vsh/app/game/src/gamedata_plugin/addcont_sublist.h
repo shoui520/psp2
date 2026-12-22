@@ -42,7 +42,7 @@ public:
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
 	virtual void Stop();
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 	void StartReloadJob();
 #endif
 	virtual void UpdateText(const AddcontItemData *data);

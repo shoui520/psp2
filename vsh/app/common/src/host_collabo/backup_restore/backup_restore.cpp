@@ -404,7 +404,7 @@ extern "C" int SceBackupRestore_977D47A2(BackupWhiteList *whiteList, int parentI
 	}
 	isSavedata = sce_paf_strcmp(name, SAVEDATA_NAME) == 0;
 	sce_paf_memset(key, 0, sizeof(key));
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	/* the devkit keys a savedata image with its owner's account */
 	if (isSavedata) {
 		BackupTarget *target = whiteList->items[0];
@@ -485,7 +485,7 @@ extern "C" int SceBackupRestore_977D47A2(BackupWhiteList *whiteList, int parentI
 	return ret;
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* the 8 bytes of path on the host: the key */
 static __attribute__((noinline)) int receiveKeyOverMtp(void *key, int parentId, char *path)
 {
@@ -573,7 +573,7 @@ static int restoreImage(int parentId, char *path, BackupWhiteList *whiteList, Ba
 	if (ret != 0) {
 		return ret;
 	}
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	ret = readSavedataKey(s_key, parentId);
 #else
 	ret = getNpAccountId(s_key);
@@ -672,7 +672,7 @@ static int restoreMetadata(int parentId, char *path, BackupMetadata *metadata, c
 	CipherArg cipherArg;
 
 	BackupRestoreFlag stage(BACKUP_RESTORE_FLAG_RESTORE_METADATA);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	ret = readSavedataKey(s_key, parentId);
 #else
 	ret = getNpAccountId(s_key);

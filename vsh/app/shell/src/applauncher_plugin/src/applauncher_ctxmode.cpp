@@ -8,7 +8,7 @@
 #include "applauncher_mode.h"
 #include "../../../../game/game_plugin/game_plugin.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -37,7 +37,7 @@ AppTabContextMenuMode::AppTabContextMenuMode()
 
 	if (game != NULL)
 		((void (*)(bool))game->func[GAME_PLUGIN_FUNC_SET_DIALOG_HOLD])(true);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (s_contextMenuIcon.get() != NULL)
 		ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d/contextmenu_%s",
 					   applauncherInterfaceGetFocusedPage(),
@@ -57,7 +57,7 @@ AppTabContextMenuMode::~AppTabContextMenuMode()
 
 	if (game != NULL && !s_keepHold)
 		((void (*)(bool))game->func[GAME_PLUGIN_FUNC_SET_DIALOG_HOLD])(false);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d",
 				   applauncherInterfaceGetFocusedPage());
 #endif

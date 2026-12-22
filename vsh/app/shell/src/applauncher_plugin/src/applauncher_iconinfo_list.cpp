@@ -9,7 +9,7 @@
 #include <scetypes.h>
 #include <sceerror.h>
 #include <appmgr.h>
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <kernel/iofilemgr.h>
 #include <libkernel/libkernel.h>
 extern "C" int sceAppMgrUmount(const char *mountPoint);
@@ -618,7 +618,7 @@ enum {
 
 /* (0x815443E0) */
 int g_applauncherIconInfoSaveDataState = APPLAUNCHER_INFO_SAVEDATA_NOT_READ;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static bool g_applauncherIconInfoSaveDataIsOnline = false;
 static SceUInt32 g_applauncherIconInfoSaveDataQuotaKb = 0;
 static SceUInt32 g_applauncherIconInfoSaveDataUsedKb = 0;
@@ -725,7 +725,7 @@ static int applauncherIconInfoSaveDataRun(ApplauncherIconInfoItemJob *job, void 
 		if (ret >= 0) {
 			g_applauncherIconInfoSaveDataState = (info.attr & 1) != 0 ?
 				APPLAUNCHER_INFO_SAVEDATA_ATTR : APPLAUNCHER_INFO_SAVEDATA_FOUND;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			g_applauncherIconInfoSaveDataQuotaKb = info.quotaKb;
 			g_applauncherIconInfoSaveDataUsedKb = info.usedKb;
 			g_applauncherIconInfoSaveDataIsOnline = (info.attr & 2) == 0;
@@ -780,7 +780,7 @@ ApplauncherIconInfoSaveDataItem::~ApplauncherIconInfoSaveDataItem()
 	}
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" int vshAppMgrCloudDataSrcMount(int mountType, const void *titleId, void *mountPoint);
 
 static int applauncherIconInfoSaveDataDetailRun(ApplauncherIconInfoItemJob *job, void *userContext);

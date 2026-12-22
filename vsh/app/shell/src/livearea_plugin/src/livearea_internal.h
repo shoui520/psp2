@@ -122,7 +122,7 @@ struct LiveAreaTopmenuInterface {
 	void (*registerDialogId)(int dialogId);					/* +0x120 */
 	void (*unregisterDialogId)(int dialogId);				/* +0x124 */
 	void *netStateGapEntries[10];
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	void (*setAppHomeInfo)(SceInt32 appHomeSource, const char *discId, const char *npCommId);
 #endif
 	int (*getNetworkState)(void);						/* +0x150 (CEX) / +0x154 */

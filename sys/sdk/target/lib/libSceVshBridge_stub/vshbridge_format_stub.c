@@ -14,7 +14,7 @@ extern int _vshAppMgrCloudDataSetMcId(int type, const void *mcId);
 extern int _vshIoChstat(const char *path, const SceIoStat *stat, int bits, SceUInt32 *reserved);
 extern int _vshAppMgrCheckPfsMounted(const char *path, SceUInt32 *reserved);
 #endif
-#if FW_DEVKIT && !defined(VSHBRIDGE_STUB_NO_DEBUG_TICK)
+#if FW_TYPE_TOOL && !defined(VSHBRIDGE_STUB_NO_DEBUG_TICK)
 extern int _vshRtcSetCurrentDebugNetworkTick(const struct SceRtcTick *tick);
 
 int vshRtcSetCurrentDebugNetworkTick(const struct SceRtcTick *tick)

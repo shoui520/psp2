@@ -2,7 +2,7 @@
  * SceGameDataPlugin (TOOL-only): devkit confirmation dialog with checkbox
  * (0x8105daa0..0x8105de64, 0x810bfd68..0x810bfde4, 0x810d0ab0..0x810d0c64).
  */
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 #include <stdint.h>
 #include <stddef.h>
 #include <scetypes.h>

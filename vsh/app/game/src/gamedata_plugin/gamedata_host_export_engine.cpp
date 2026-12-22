@@ -160,7 +160,7 @@ static int32_t exportQueryAppInfo(const char *titleId,
 	return 0;
 }
 
-#ifndef FW_TYPE_TOOL
+#if !FW_TYPE_TOOL
 static int32_t exportCheckPspEbootSig(const char *titleId)
 {
 	paf::LocalFileStat st;
@@ -514,7 +514,7 @@ int32_t gamedataExportPspGame(const char *titleId, uint64_t totalSize, bool isPs
 		storageType = 16;
 	}
 
-#ifndef FW_TYPE_TOOL
+#if !FW_TYPE_TOOL
 	if (exportCheckPspEbootSig(titleId) < 0)
 		return 0x80104804;
 #endif

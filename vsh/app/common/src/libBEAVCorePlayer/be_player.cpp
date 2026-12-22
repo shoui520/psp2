@@ -99,7 +99,7 @@ inline BeNamedObject *beCreateMp3FrameParser(int kind, SceUInt64 tag)
 
 bool bePlayerInit()
 {
-#if defined(FW_TYPE_TOOL)
+#if FW_TYPE_TOOL
 	const char *buildTime = "07:15:41";
 #else
 	const char *buildTime = "07:14:59";

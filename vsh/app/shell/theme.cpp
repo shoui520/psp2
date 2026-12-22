@@ -7,7 +7,7 @@
  * are ours (no record names them).
  */
 #include <stddef.h>
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <stdarg.h>
 #include <std/stdio.h>
 #include <libkernel/libkernel.h>
@@ -51,7 +51,7 @@ using namespace paf;
    of the current one */
 #define SHELL_THEME_DEFAULT		"vs0:data/internal/theme"
 #define SHELL_THEME_PRESET		"pd0:theme"
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #define SHELL_THEME_HOST		"host0:theme"
 #endif
 #define SHELL_THEME_INSTALLED		"ux0:theme/"
@@ -137,7 +137,7 @@ static inline string shellThemeGetCurrent(void)
 int shellThemeLoad(void)
 {
 	int ret = 0;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ret = shellThemeSet(SHELL_THEME_HOST);
 	if (ret == 0) {
 		s_themeIconsEnabled = true;
@@ -179,7 +179,7 @@ int shellThemeLoad(void)
 
 void shellThemeCheckLicense(void)
 {
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 	string current = shellThemeGetCurrent();
 	int actType;
 	int versionFlag;
@@ -244,7 +244,7 @@ int shellThemeApplyPending(void)
 		s_pendingIsDefault = false;
 	}
 	npAccountRegisterNetCallback(shellThemeOnActivation, NULL);
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 	shellThemeCheckLicense();
 #endif
 	return ret;
@@ -384,7 +384,7 @@ int shellThemeChange(const char *path)
 			shellThemeSet(path);
 		}
 		if (ret == 0) {
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			if (sce_paf_strncmp(path, SHELL_THEME_HOST, sizeof(SHELL_THEME_HOST)) != 0)
 				s_themeIconsEnabled = false;
 #else
@@ -531,7 +531,7 @@ bool shellThemeGetIconPath(const char *titleId, string *path, int type)
 
 static void shellThemeOnActivation(int result, void *arg)
 {
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 	if (result == 0)
 		shellThemeCheckLicense();
 #else
@@ -656,7 +656,7 @@ static inline __attribute__((always_inline)) bool themeParseHexColor(const paf::
 	return true;
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x813AEC64) TOOL-only theme.xml error logger */
 static __attribute__((noinline)) void themeLogXmlError(const char **filePath, const char *fmt, ...)
 {
@@ -678,7 +678,7 @@ static bool themeParseIconParam(LsdbThemeInfo *info, NsxXmlNode &node,
 		if (it->name == "m_iconFilePath") {
 			if (allowFilePath) {
 				if (!themeValidateFileName(it->text)) {
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 					const char *fileName = SHELL_THEME_FILE;
 					themeLogXmlError(&fileName, "%s", it->text.c_str());
 #endif

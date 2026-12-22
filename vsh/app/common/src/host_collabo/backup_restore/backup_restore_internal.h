@@ -683,7 +683,7 @@ void makeDirPath(const char *name, char *path, SceSize size);
 void makeMetadataPath(const char *name, char *path, SceSize size);
 void makeImagePath(const char *name, char *path, SceSize size);
 void makeInfPath(const char *name, char *path, SceSize size);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 void makeSavedataInfPath(char *path, SceSize size);
 
 /* the devkit's restore from a host file system path (backup_restore_host_fs.cpp) */

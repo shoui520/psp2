@@ -1012,7 +1012,7 @@ public:
 			    paf::rtc::DateTime *outMtime);
 	int32_t Load(const paf::string &contentPath, const uint64_t *accountId);
 	int32_t CheckNotRequired(const paf::string &contentPath);
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 	int32_t CheckToolRifPresent(const paf::string &contentPath);
 	int32_t LoadToolRifInfo(const paf::string &contentPath);
 #endif

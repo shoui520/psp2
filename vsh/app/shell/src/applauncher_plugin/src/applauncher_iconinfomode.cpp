@@ -6,7 +6,7 @@
 #include "applauncher_home.h"
 #include "applauncher_mode.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -29,7 +29,7 @@ AppTabIconInfoMode::AppTabIconInfoMode()
 {
 	reserved = 0;
 	applauncherIconInfoOpen(s_infoIcon, s_context);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (s_infoIcon.get() != NULL)
 		ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d/information_%s",
 					   applauncherInterfaceGetFocusedPage(),

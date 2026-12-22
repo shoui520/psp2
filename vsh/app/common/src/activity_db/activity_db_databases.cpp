@@ -26,7 +26,7 @@ static const ActivityDbTitle activityDbTitles[] = {
  */
 static inline const char *ActivityDbGetOwnNpTitleId(void)
 {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	return NULL;
 #else
 	int region = sceRegMgrSrvGetRegion();

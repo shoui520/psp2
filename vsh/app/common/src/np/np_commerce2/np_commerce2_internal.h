@@ -1617,13 +1617,13 @@ extern int npCommerce2GetResultData(SceUInt32 reqId, void *buf, SceSize bufLen, 
 extern int npCommerce2GetResultByContext(int type, SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
 extern int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, SceUInt8 *status, char *buf,
 				       SceUInt32 bufSize, SceSize *headLength);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 extern int npCommerce2GetEnvironment(void);
 #else
 /* the retail build has no function for it: the callers read the setting */
 #define npCommerce2GetEnvironment()	g_environmentType
 #endif
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 extern char g_shortText[0x39];
 extern char g_longText[0xFA1];
 #endif

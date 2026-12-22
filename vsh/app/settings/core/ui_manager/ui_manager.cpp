@@ -3,7 +3,7 @@
  * from the settings XML and the interface's calls on it.
  */
 #include <fw.h>
-#if defined(SYSTEM_SETTINGS_CORE) && FW_DEVKIT
+#if defined(SYSTEM_SETTINGS_CORE) && FW_TYPE_TOOL
 #define PAF_STRING_NOINLINE_EQ_CSTR
 #define PAF_STRING_NOINLINE_NE_CSTR
 #endif
@@ -49,7 +49,7 @@ PAF_VECTOR_NOINLINE_DTOR_TYPE(CommonGuiListDialogItem)
 #include "app_settings_internal.h"
 #include "settings_xml.h"
 #include "ui_manager.h"
-#if defined(SYSTEM_SETTINGS_CORE) && FW_DEVKIT
+#if defined(SYSTEM_SETTINGS_CORE) && FW_TYPE_TOOL
 namespace paf {
 template <>
 __attribute__((noinline)) SettingsBgPage *&vector<SettingsBgPage *>::back()
@@ -64,7 +64,7 @@ __attribute__((noinline)) SettingsBgPage *&vector<SettingsBgPage *>::back()
 #include "registry_data_accessor.h"
 #endif
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* a message for the automatic tester on the extra TTY (libpaf's devkit export); the plain text kind */
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #define UI_AUTOTEST_TTY_TEXT	0
@@ -786,7 +786,7 @@ int UIManager::buildPage()
 		unlockInput(s_instance->m_inputLock);
 		return SCE_APP_SETTINGS_ERROR_UI_PAGE_OPEN;
 	}
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	ScePafAutoTestTty_9E10E873(UI_AUTOTEST_TTY_TEXT, "%s", m_pageStack->getPath().c_str());
 #endif
 
@@ -1522,7 +1522,7 @@ void UIManager::popPage(bool quiet)
 	Page *top = m_pageStack->getPage(0);
 	paf::ui::Scene *topScene = NULL;
 	if (top != NULL) {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 		ScePafAutoTestTty_9E10E873(UI_AUTOTEST_TTY_TEXT, "%s", m_pageStack->getPath().c_str());
 #endif
 		topScene = top->m_plugin->PageRoot(paf::IDParam(top->m_pageId));

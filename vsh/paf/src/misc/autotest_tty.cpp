@@ -9,7 +9,7 @@
 #include <std/stdio.h>
 #include "../std/stdc/tty.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 
 #define AUTOTEST_XML_HEADER	"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
 

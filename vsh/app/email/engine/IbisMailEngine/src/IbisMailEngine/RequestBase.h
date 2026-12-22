@@ -4,7 +4,7 @@
 #include "../Utility/StringBase.h"
 #include <stddef.h>
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define EMAIL_ENGINE_BUILD "J01509657"
 #else
 #define EMAIL_ENGINE_BUILD "J01509658"

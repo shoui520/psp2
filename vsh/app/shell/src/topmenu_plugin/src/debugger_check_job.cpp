@@ -9,7 +9,7 @@
 namespace {
 
 typedef int (*GamePluginSfoLoadFunc)(const char *sfoPath, LsdbAppInfoPtr *outInfo);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 typedef int (*GamePluginReadEbootParamFunc)(const char *ebootPath, SceUInt32 *outHeader,
 					    void *outParams);
 
@@ -149,7 +149,7 @@ void DebbugerCheckJob::Finish(int32_t result)
 	m_process->m_launchState = 3;
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 class AppHomeDirCheckJob : public paf::job::JobItem {
 public:
 	explicit AppHomeDirCheckJob(TopmenuAppProcess *process);
@@ -352,7 +352,7 @@ TopmenuAppProcess::TopmenuAppProcess(const paf::string &titleId, const LsdbAppIn
 	  m_checkJob(),
 	  m_pendingStart(false),
 	  m_launchedBgPartner(false),
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	  m_subAppInfo(),
 #endif
 	  m_pendingResume(false)
@@ -531,7 +531,7 @@ void TopmenuAppProcess::OnSuspendBackground()
 		topmenuSuspendBgPartners();
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static __attribute__((noinline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartDebbugerCheckJob(
 #else
 static inline __attribute__((always_inline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartDebbugerCheckJob(
@@ -543,7 +543,7 @@ static inline __attribute__((always_inline)) paf::common::SharedPtr<paf::job::Jo
 	return job;
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static __attribute__((noinline)) paf::common::SharedPtr<paf::job::JobItem> topmenuStartAppHomeDirCheckJob(
 	TopmenuAppProcess *process)
 {
@@ -561,7 +561,7 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 		m_appInfo = syntheticInfo;
 
 		LsdbAppInfo *infoMap = m_appInfo.get();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #define TOPMENU_DEBUG_KEY_LAREA_TYPE	LsdbKeyHash("LAREA_TYPE")
 #else
 #define TOPMENU_DEBUG_KEY_LAREA_TYPE	LSDB_KEY_LAREA_TYPE
@@ -607,7 +607,7 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 			topmenuProcessSetState(this, 2);
 		return;
 	}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (m_launchMode == 4) {
 		LsdbAppInfoPtr syntheticInfo(new LsdbAppInfo());
 		m_appInfo = syntheticInfo;
@@ -724,7 +724,7 @@ void TopmenuAppProcess::OnAppCheckSucceeded(const LsdbAppInfoPtr &appInfo)
 		topmenuNotifyLaunchSeqReady(m_tabAppData->m_ownerTab->m_pageKey);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x8127ABD2, TOOL) */
 void TopmenuAppProcess::SetTitleId(const char *titleId)
 {

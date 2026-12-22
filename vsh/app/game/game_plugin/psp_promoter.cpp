@@ -84,7 +84,7 @@ int GamePspPromoter::CreateSource(GamePromoteSource **source)
 	if (it == m_info->end())
 		return GAME_ERROR_BAD_DATA;
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	if (gameCategoryIsEgMe(string(LsdbValueText(it->second)))) {
 		LocalFileStat stat;
 

@@ -16,7 +16,7 @@ extern void *sceNpCommonMallocNpServerName(SceSize size);
 extern void sceNpCommonFreeNpServerName(void *ptr);
 }
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NPMANAGER_JOB_BUILD_ID "J01509657"
 #else
 #define NPMANAGER_JOB_BUILD_ID "J01509658"

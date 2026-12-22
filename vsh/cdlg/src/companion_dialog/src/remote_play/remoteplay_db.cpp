@@ -169,7 +169,7 @@ SceInt32 RemotePlayDB::Load()
 
 SceInt32 RemotePlayDB::Save()
 {
-#if FW_TYPE != FW_TYPE_CEX
+#if FW_TYPE_TOOL
 	if (sce_paf_strncmp(m_record.ps4RegistKey, "75BCD15", 8) == 0)
 		return 0;
 #endif

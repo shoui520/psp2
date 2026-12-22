@@ -5,7 +5,7 @@
 #ifndef NP_PUSH_INTERNAL_H
 #define NP_PUSH_INTERNAL_H
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_PUSH_BUILD_ID "J01509657"
 #else
 #define NP_PUSH_BUILD_ID "J01509658"

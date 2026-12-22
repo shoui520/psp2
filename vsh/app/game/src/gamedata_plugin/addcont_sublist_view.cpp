@@ -61,7 +61,7 @@ static void onAddcontItemDecide(int32_t type, paf::ui::Handler *handler,
 		(int32_t)(intptr_t)userData, contentPath, &info, userData);
 }
 
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 static void onAddcontItemToolDecide(int32_t, paf::ui::Handler *handler, paf::ui::Event *, void *)
 {
 	paf::ui::ListItem *item = paf::ui::ListItem::GetListItem(static_cast<paf::ui::Widget *>(handler));
@@ -97,7 +97,7 @@ static void onAddcontVisualizerCreated(AddcontItemVisualizer *vis, void *userDat
 	paf::ui::Widget *btn = listItem->FindChild(paf::IDParam(paf::string("filelist_psp2addcont_item_button")), 0);
 	if (btn != NULL && btn->IsInherit(paf::ui::Button::TypeName())) {
 		btn->AddEventListener(0x10000008, new paf::ui::EventCBListener(onAddcontItemDecide, userData), true);
-#ifdef FW_TYPE_TOOL
+#if FW_TYPE_TOOL
 		btn->AddEventListener(0x10000002, new paf::ui::EventCBListener(onAddcontItemToolDecide, userData), true);
 		btn->AddEventListener(0x10000005, new paf::ui::EventCBListener(onAddcontItemToolKeyDown, userData), true);
 #endif

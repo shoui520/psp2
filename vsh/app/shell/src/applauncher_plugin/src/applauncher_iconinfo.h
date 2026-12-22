@@ -106,7 +106,7 @@ public:
 	int m_reserved;			/* -1 from the constructor, not read */
 };
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /*
  * DevKit/Debugger savedata mode/quota detail item (736 bytes, constructor 0x810DCBCA in TOOL):
  * displays Online/Local storage mode (0xC2400D6D) or used/quota size (0xFCB9D3CC).

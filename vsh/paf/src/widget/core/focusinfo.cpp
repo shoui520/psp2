@@ -21,7 +21,7 @@
 #define SCE_PAF_ERROR_NO_MEMORY (-2136014814) /* 0x80AF0022 */
 #endif
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -200,7 +200,7 @@ void FocusInfo::UpdateHighlight()
 #endif
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 void FocusInfo::PrintTarget()
 {
 	Widget *target = m_target;
@@ -238,7 +238,7 @@ void FocusInfo::Show()
 			}
 		}
 		UpdateHighlight();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		PrintTarget();
 #endif
 	}
@@ -277,7 +277,7 @@ void FocusInfo::Hide()
 			}
 			cursor = m_cursor;
 			cursor->SetMetaAlpha(1.0f, new Timer(delay), 0x10003, 2, 0.0f, NULL);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			PrintTarget();
 #endif
 		}
@@ -1027,7 +1027,7 @@ int32_t FocusInfo::SetTarget(Widget *next)
 			ScePafWidget_4588699E(cursor, NULL, 2, 0.0f, NULL);
 			shown = m_shown;
 		}
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (shown)
 			PrintTarget();
 #endif

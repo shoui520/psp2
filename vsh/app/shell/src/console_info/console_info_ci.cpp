@@ -42,7 +42,7 @@ int consoleInfoGetPlatform(void)
 	return s_platform;
 }
 
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 static int consoleInfoCiFormatVersion(const ConsoleInfoRecord::Field *field, char *buf,
 				      int *len);
 

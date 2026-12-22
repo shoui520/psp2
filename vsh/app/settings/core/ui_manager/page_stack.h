@@ -159,7 +159,7 @@ public:
 	bool removeElement(const char *elementId);
 	/* the page closed, its plugin unloaded when it is not the application's, and deleted */
 	void closePage(Page *page);
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	/* the open pages' ids as a path under the settings application's title, bottom first
 	   (devkit builds log it for their automatic tester) */
 	paf::string getPath();
@@ -206,7 +206,7 @@ public:
 /* the items of a settings page's list view: each shown element's widget (names ours) */
 class PageItemFactory : public paf::ui::listview::ItemFactory {
 public:
-#if defined(SYSTEM_SETTINGS_CORE) && !FW_DEVKIT
+#if defined(SYSTEM_SETTINGS_CORE) && !FW_TYPE_TOOL
 	__attribute__((noinline)) PageItemFactory()
 	{
 	}

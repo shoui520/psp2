@@ -2,7 +2,7 @@
  * whats_new.cpp: LiveArea Home "What's New" promotional banner manager and
  * NSX material refresh job (0x81282C3C-0x8128430B).
  */
-#ifdef FW_TYPE_CEX
+#if FW_TYPE_CEX
 #include "topmenu_internal.h"
 #include <graphics/surface/surface_pool.h>
 #include <graphics/graphmem/graphmem.h>

@@ -7,7 +7,7 @@
 #include "applauncher_mode.h"
 #include "../../../plugins.h"
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -35,7 +35,7 @@ AppTabIconDelMode::AppTabIconDelMode()
 	((void (*)(void))g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_GAME_HOLD])();
 	((void (*)(void))g_applauncherHome->m_topmenu->func[TOPMENU_PLUGIN_FUNC_HOLD_BEGIN])();
 	applauncherEditModeHold();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (s_deleteIcon.get() != NULL)
 		ScePafAutoTestTty_9E10E873(1, "/livespace/home_page%d/delete_%s",
 					   applauncherInterfaceGetFocusedPage(),

@@ -14,7 +14,7 @@
 #include <std/vector>
 #include <versatileparam/idparam.h>
 #include <common/shared_ptr.h>
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #include <common/main_thread_call_list.h>
 #include <std/math.h>
 #endif
@@ -38,7 +38,7 @@ using namespace paf;
 
 /* the frame texture an icon's widget shows its image in */
 #define APPLAUNCHER_ICON_FRAME_TEXTURE	0xAFDEF9D0
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 #define APPLAUNCHER_ICON_APPHOME_FALLBACK_TEXTURE	0xAFDF1D10u
 #endif
 /* the power icon's label */
@@ -90,7 +90,7 @@ static bool s_edgeArmed = false;
 
 static common::SharedPtr<File> applauncherFolderImageOpen(const char *path, void *userdata,
 							   int32_t *error);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static void applauncherIconAppHomeUpdate(void *arg);
 #endif
 
@@ -273,7 +273,7 @@ ApplauncherIcon::ApplauncherIcon(Plugin *plugin, const LsdbIconPtr &data)
 	m_label = applauncherIconUtf16(m_data->title);
 	shellThemeGetIconPath(m_data->titleId.c_str(), &m_data->iconPath, m_data->type);
 	Update(false);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (m_data->titleId == string("NPXS10998"))
 		common::MainThreadCallList::Register(applauncherIconAppHomeUpdate, this);
 #endif
@@ -432,7 +432,7 @@ void ApplauncherIcon::Reload()
 	Update(false);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x810CCF50, TOOL) */
 void ApplauncherIcon::ReloadAppHomeImage()
 {
@@ -1074,7 +1074,7 @@ void applauncherIconCancelDrag(void)
 /* (0x810D1E0A) */
 ApplauncherIcon::~ApplauncherIcon()
 {
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	if (m_data->titleId == string("NPXS10998"))
 		common::MainThreadCallList::Unregister(applauncherIconAppHomeUpdate, this);
 #endif
@@ -1149,7 +1149,7 @@ void ApplauncherIcon::RequestData()
 	applauncherPagesRequestData(m_data->titleId);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* (0x810CCCB4, TOOL) */
 void ApplauncherIcon::SetLabel(const wstring &label)
 {

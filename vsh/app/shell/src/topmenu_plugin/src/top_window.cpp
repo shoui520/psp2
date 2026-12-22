@@ -8,7 +8,7 @@ namespace paf { namespace ui { class Widget; } }
 typedef paf::ui::Widget *TopmenuWidgetPtr;
 PAF_VECTOR_NOINLINE_PUSH_BACK(TopmenuWidgetPtr, paf::allocator<TopmenuWidgetPtr>)
 #include "topmenu_internal.h"
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 #include <graphics/surface/surface_pool.h>
@@ -824,7 +824,7 @@ static void setFocusedTab(TopWindow *window, TopTab *tab, bool skipIfSystemApp)
 
 	if (tab == NULL || tab->m_appData == NULL) {
 		topmenuSwitchToProcess(window, NULL, true);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		ApplauncherInterface *appIf = static_cast<ApplauncherInterface *>(applauncherPluginGetInterface("applauncher_plugin", 1));
 		if (appIf != NULL && appIf->func[18] != NULL) {
 			SceInt32 page = ((SceInt32 (*)(void))appIf->func[18])();
@@ -839,7 +839,7 @@ static void setFocusedTab(TopWindow *window, TopTab *tab, bool skipIfSystemApp)
 			topmenuSwitchToProcess(window, &tab->m_appData->m_process, true);
 		} else {
 			topmenuSwitchToProcess(window, NULL, true);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			if (window->m_activeSnapId ==
 			    tab->m_scrollView->GetSnapID(tab->m_widget)) {
 				ScePafAutoTestTty_9E10E873(1, "/livespace/livearea_%s",
@@ -2028,7 +2028,7 @@ void topmenuSetShellViewMode(TopWindow *window, SceInt32 viewMode)
 				proc->m_tabAppData->SetAppViewState(0);
 		}
 		playGateCloseTransition();
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (window->m_currentTab != NULL && window->m_currentTab->m_appData != NULL) {
 			ScePafAutoTestTty_9E10E873(
 				1, "/livespace/livearea_%s",
@@ -2702,7 +2702,7 @@ static void ifAddPageRemovedListener(TopmenuWindowEventCallback callback, void *
 static void ifRemovePageRemovedListener(TopmenuWindowEventCallback callback, void *userData);
 static void ifAddPageFocusListener(TopmenuWindowEventCallback callback, void *userData);
 static void ifRemovePageFocusListener(TopmenuWindowEventCallback callback, void *userData);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 static void ifSetAppHomeInfo(SceInt32 appHomeSource, const char *discId, const char *npCommId);
 #endif
 static void ifRefreshAppInfoSync(const char *titleId);
@@ -2789,7 +2789,7 @@ TopWindow::TopWindow(paf::Plugin *plugin)
 	  m_gateEffectOriginY(0.0f),
 	  m_gateEffectApp(NULL),
 	  m_appCloseSnapshot(),
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	  m_appHomeSource(0),
 	  m_appHomeDiscId(),
 	  m_appHomeNpCommId(),
@@ -3025,7 +3025,7 @@ TopWindow::TopWindow(paf::Plugin *plugin)
 	g_topmenuInterface->removePageRemovedListener = ifRemovePageRemovedListener;
 	g_topmenuInterface->addPageFocusListener = ifAddPageFocusListener;
 	g_topmenuInterface->removePageFocusListener = ifRemovePageFocusListener;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	g_topmenuInterface->setAppHomeInfo = ifSetAppHomeInfo;
 #endif
 
@@ -3359,7 +3359,7 @@ static void openCarouselView(void)
 		g_topWindow->m_scrollView->GetSnapID(g_topWindow->m_tabs[0]->m_widget);
 	g_topWindow->m_scrollView->DoSnap(
 		homeSnapId, new paf::Timer(300.0f, paf::Timer::FUNC_QUAD_INOUT));
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ScePafAutoTestTty_9E10E873(1, "/livespace/indexview");
 #endif
 }
@@ -4132,7 +4132,7 @@ TopTab *topmenuFindTabByTitleId(TopWindow *window, const char *titleId)
 			const char *tabTitle = tab->m_appData->m_titleId.c_str();
 			if (sce_paf_strncmp(titleId, tabTitle, sce_paf_strlen(tabTitle)) == 0)
 				return tab;
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			if (tab->m_appData->m_process.m_launchMode == 4 &&
 			    sce_paf_strncmp(titleId, "NPXS10998", sce_paf_strlen("NPXS10998")) == 0)
 				return tab;
@@ -4173,7 +4173,7 @@ static bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
 	return parseNumericVersion(appVer) < parseNumericVersion(reqVer);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* 0x8126BDB8 (TOOL) */
 static bool shouldAllowInvitationMessage(const LsdbAppInfoPtr *appInfo, const char *uri)
 {
@@ -4877,7 +4877,7 @@ void topmenuSetPageTurnDragging(TopWindow *window, bool dragging)
 	syncTouchDefaultRegions(window);
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* 0x8126DFFA (TOOL) */
 TopTab *topmenuFindAppHomeTab(TopWindow *window)
 {
@@ -5611,7 +5611,7 @@ static void reloadAllLanguagesAndLiveAreas(SceInt32 eventType, paf::ui::Handler 
 
 	LiveAreaPluginInterface *laIf = topmenuGetLiveAreaInterface();
 	refreshAllTabTitles(g_topWindow);
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 	topmenuWhatsNewForceRefresh();
 #endif
 	if (laIf != NULL && laIf->reloadAllPages != NULL)
@@ -6414,7 +6414,7 @@ static void updateTopWindowFrame(TopWindow *window)
 			actEv.appName = status.appName;
 			actEv.fromBoot = (ev.detailCode != 0);
 			shellAppEventSend(SHELL_APP_EVENT_STARTED, &actEv, sizeof(actEv));
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			ScePafAutoTestTty_9E10E873(3, "loaded_%s", actEv.appName);
 #endif
 
@@ -6454,7 +6454,7 @@ static void updateTopWindowFrame(TopWindow *window)
 			endEv.appName = ev.titleId;
 			endEv.fromBoot = (ev.isSubProcess != 0);
 			shellAppEventSend(SHELL_APP_EVENT_ENDED, &endEv, sizeof(endEv));
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 			ScePafAutoTestTty_9E10E873(3, "unloaded_%s", endEv.appName);
 #endif
 
@@ -7825,7 +7825,7 @@ SceInt32 topmenuGetPsnSignInState(void)
 	return g_topWindow->m_psnSignInState;
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* 0x81274CDA (TOOL) */
 static void ifSetAppHomeInfo(SceInt32 appHomeSource, const char *discId, const char *npCommId)
 {

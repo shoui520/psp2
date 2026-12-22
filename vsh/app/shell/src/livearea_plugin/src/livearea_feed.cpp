@@ -29,7 +29,7 @@ vector<LiveAreaSegmentOptionPair, allocator<LiveAreaSegmentOptionPair> >::~vecto
 PAF_VECTOR_NOINLINE_PUSH_BACK(LiveAreaNewsEntry, paf::allocator<LiveAreaNewsEntry>)
 PAF_VECTOR_NOINLINE_CLEAR(LiveAreaNewsEntry, paf::allocator<LiveAreaNewsEntry>)
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
@@ -565,7 +565,7 @@ void LiveAreaFeed::SetVisible(bool visible)
 	if (visible) {
 		paf::vector<ActivityDbStatus> empty;
 		UpdateNewsList(empty, false);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (m_page != NULL && m_page->m_isActive)
 			ScePafAutoTestTty_9E10E873(1, "/livespace/livearea_%s/activity",
 						   m_page->m_titleId.c_str());
@@ -581,7 +581,7 @@ void LiveAreaFeed::SetVisible(bool visible)
 		}
 		m_lockCount = 0;
 		ScePafWidget_FF5BC957(m_page->m_fileList, NULL, 2, 0.0f, NULL);
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 		if (m_page != NULL && m_page->m_isActive)
 			ScePafAutoTestTty_9E10E873(1, "/livespace/livearea_%s",
 						   m_page->m_titleId.c_str());

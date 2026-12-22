@@ -22,7 +22,7 @@
 
 #define NP_WS_CTRL_BODY_MAX		125
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_WS_BUILD_ID "J01509657"
 #else
 #define NP_WS_BUILD_ID "J01509658"

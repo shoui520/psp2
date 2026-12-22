@@ -5,7 +5,7 @@
 #ifndef PAF_PAF_BUILD_H
 #define PAF_PAF_BUILD_H
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define PAF_BUILD "J01509657"
 #else
 #define PAF_BUILD "J01509658"

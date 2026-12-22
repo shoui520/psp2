@@ -13,7 +13,7 @@
 #define NP_BASE_URL_CACHE_CAPACITY	64U
 #define NP_BASE_URL_CACHE_TTL_USEC	43200000000ULL	/* 12 hours in microseconds */
 
-#if defined(FW_TYPE_CEX)
+#if FW_TYPE_CEX
 #define NP_ASM_CACHE_BUILD_ID "J01509657"
 #else
 #define NP_ASM_CACHE_BUILD_ID "J01509658"

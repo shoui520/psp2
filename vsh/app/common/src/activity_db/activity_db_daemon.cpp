@@ -552,7 +552,7 @@ int ActivityDbDaemon::DeleteTitles(int database, paf::vector<paf::string> *title
 	return result;
 }
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* devkit builds only: the retail build posts no local titles to trim */
 int ActivityDbDaemon::TrimStatuses(int database, const char *titleId, int keep)
 {

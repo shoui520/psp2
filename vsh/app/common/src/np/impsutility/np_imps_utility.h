@@ -30,7 +30,7 @@ char *sceClibStrncpy(char *dst, const char *src, SceSize len);
 #define NP_IMPS_UTIL_ERR_NO_REQUEST		((int)0x80551B08)	/* -2141906168 */
 #define NP_IMPS_UTIL_ERR_NO_MEMORY		((int)0x80551B09)	/* -2141906167 */
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 #define NP_IMPS_UTIL_BUILD_ROOT	"W:\\Build\\J01509658\\vsh\\app\\common\\src\\np\\impsutility\\"
 #else
 #define NP_IMPS_UTIL_BUILD_ROOT	"W:\\Build\\J01509657\\vsh\\app\\common\\src\\np\\impsutility\\"

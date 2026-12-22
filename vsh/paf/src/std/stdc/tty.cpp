@@ -47,7 +47,7 @@ int read_char_from_stdin(void)
 	return ch;
 }
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 /* only the development kits' auto test writes to the extra TTY */
 int write_to_extratty(const void *buf, SceSize nbyte)
 {

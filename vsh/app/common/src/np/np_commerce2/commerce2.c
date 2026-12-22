@@ -8,7 +8,7 @@
 /* set by Init and cleared by Term */
 int g_initialized = 0;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* the placeholder texts of the products the test environment answers with: filled with "Z",
  * the long one ends with "----END" (devkit builds only) */
 char g_shortText[0x39];
@@ -360,7 +360,7 @@ int sceNpCommerce2InitGetCategoryContentsResult(SceNpCommerce2GetCategoryContent
 int sceNpCommerce2GetCategoryInfo(const SceNpCommerce2GetCategoryContentsResult *result,
 				  SceNpCommerce2CategoryInfo *categoryInfo)
 {
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	int ret;
 #endif
 
@@ -369,7 +369,7 @@ int sceNpCommerce2GetCategoryInfo(const SceNpCommerce2GetCategoryContentsResult 
 	if (result == NULL || categoryInfo == NULL)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
-#if !defined(FW_TYPE_CEX)
+#if !FW_TYPE_CEX
 	ret = npCommerce2GetCategoryOfResult(result, categoryInfo);
 	if (ret >= 0 && npCommerce2GetEnvironment() == 2) {
 		categoryInfo->countOfSubCategory = 0;
@@ -633,7 +633,7 @@ int SceNpCommerce2_F988A255(const SceNpCommerce2GetProductInfoResult *result,
 	if (result == NULL || gameProductInfo == NULL)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	ret = npCommerce2GetGameProductInfoOfProductResult(result, gameProductInfo);
 	if (ret >= 0 && npCommerce2GetEnvironment() == 1) {
 		gameProductInfo->productLongDescription = g_longText;
@@ -784,7 +784,7 @@ int sceNpCommerce2GetGameSkuInfoFromGameProductInfo(const SceNpCommerce2GameProd
 	if (gameProductInfo == NULL || gameSkuInfo == NULL)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	ret = npCommerce2GetGameSkuInfoOf(gameProductInfo, gameProductInfo->dataType, idx, gameSkuInfo);
 	if (ret >= 0 && npCommerce2GetEnvironment() == 1) {
 		gameSkuInfo->skuId = g_shortText;
@@ -4438,7 +4438,7 @@ int npCommerce2Initialize(const char *environment, int npCommonValue, int enviro
 	if (ret >= 0) {
 		ret = npCommerce2InitTable(environment, npCommonValue, environmentType);
 		if (ret >= 0) {
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 			if (npCommerce2GetEnvironment() == 1) {
 				sceClibMemset(g_shortText, 'Z', 0x39);
 				g_shortText[0x38] = '\0';
