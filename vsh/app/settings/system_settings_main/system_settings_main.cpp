@@ -43,6 +43,7 @@
 #include <ui_manager.h>
 #include "system_settings_main.h"
 #include "../datetime_settings_plugin/datetime_settings_plugin.h"
+#include "../language_settings_plugin/language_settings_handler.h"
 #include "../network_settings_plugin/network_settings_plugin.h"
 #include "../powersave_settings_plugin/powersave_settings_plugin.h"
 #include "../location_settings_plugin/location_settings_plugin.h"
@@ -832,9 +833,9 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 	} else if (param.name == "language_settings_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/language_settings_plugin.rco";
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* languageSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* languageSettingsPluginStart */
-		param.stop_func = emptyPluginFn; /* languageSettingsPluginStop */
+		param.init_func = languageSettingsPluginInit;
+		param.start_func = languageSettingsPluginStart;
+		param.stop_func = languageSettingsPluginStop;
 		param.exit_func = emptyPluginFn;
 	} else if (param.name == "console_info_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/console_info_plugin.rco";

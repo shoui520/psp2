@@ -131,6 +131,10 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/common/appinfo_ipc_client.cpp
 	${SETTINGS_ROOT}/common/storage_util.c
 	${SETTINGS_ROOT}/common/livearea_util.cpp
+	${SETTINGS_ROOT}/language_settings_plugin/language_settings_handler.cpp
+	${SETTINGS_ROOT}/language_settings_plugin/term_edit.cpp
+	${SETTINGS_ROOT}/language_settings_plugin/term_list.cpp
+	${SETTINGS_ROOT}/language_settings_plugin/term_dictionary.cpp
 	${SETTINGS_ROOT}/location_settings_plugin/location_settings_plugin.cpp
 	${SETTINGS_ROOT}/network_settings_plugin/network_settings_plugin.cpp
 	${SETTINGS_ROOT}/notification_settings_plugin/notification_settings_plugin.cpp
@@ -149,6 +153,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_segment_source.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_visualizer.cpp
+	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/firstboot_plugin/display_area_setting.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
@@ -241,6 +246,23 @@ set_source_files_properties(
 	PROPERTIES
 	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
 	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${PSP2_SRC}/vsh/app/shell/src/auth_reset_plugin/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0"
+)
+
+set_source_files_properties(${PSP2_SRC}/vsh/app/shell/popup_list.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinline=_ZN18ShellPopupListItemD1Ev"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_USE_PAF_SHOW_HELD;POPUP_LIST_INLINE_COL_DTOR;PAF_HANDLER_NOINLINE_CB;PAF_HANDLER_NOINLINE_INTERVAL;PAF_WIDGET_NOINLINE_HIDE"
+)
+set_source_files_properties(${SETTINGS_ROOT}/language_settings_plugin/language_settings_handler.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z31languageSettingsCloseWaitDialogv+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1217xmlValToPafLocaleEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1214applyPafLocaleEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1213getRegionCodeEv+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1217setSystemLanguageEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1223isSystemLanguageChangedEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1219setElementBoolValueEP7Elementb+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1212parseBoolStrEPKc+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1219suffixToInputLangIdEPKc+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1219inputLangIdToSuffixEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1221inputLangIdToTitleKeyEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1224inputLangIdToDefaultMaskEi+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1219enableInputLangMaskEii+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1218isInputLangMaskSetEiiPb+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1219toggleInputLangMaskEii+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1222countEnabledInputLangsEv+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1211setAutoCapsEb+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1211getAutoCapsEPb+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1217setPredictiveTextEb+_ZN53_GLOBAL__N__29_language_settings_handler_cpp_c1946e1217getPredictiveTextEPb"
+)
+set_source_files_properties(${SETTINGS_ROOT}/language_settings_plugin/term_edit.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN16TermEditJapaneseD1Ev"
+)
+set_source_files_properties(${SETTINGS_ROOT}/language_settings_plugin/term_list.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN37_GLOBAL__N__13_term_list_cpp_4267d79e18TermListCellSourceD1Ev"
+)
+set_source_files_properties(${SETTINGS_ROOT}/language_settings_plugin/term_dictionary.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN15TermDictManager9findEntryERK9TermEntry"
 )
 
 # Wave 4: console_info_plugin — match Sony's out-of-line TriggerUtilSettingsApi::C1 (0x81037b2c)
