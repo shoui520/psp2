@@ -195,6 +195,29 @@ public:
 	SceInt32 m_pageState;           /* +0x3c */
 };
 
+typedef void (*PsnInitStepFn)(PsnAsyncCallback *cb);
+
+/* ---- PSN Form Page Base (vtable @ 0x81281b5c, 19 slots) ---- */
+class PsnFormPageBase : public PsnPageHandlerBase {
+public:
+	PsnFormPageBase();
+	virtual ~PsnFormPageBase() {}
+	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
+	virtual SceInt32 onUpdateValue(const char *elementId, const char *value, paf::ui::Widget *w);
+	virtual SceInt32 onSend(void) { return 0; }                                         /* [18] +0x48 */
+
+	void enableSendButton(void);
+	void disableSendButton(void);
+	void onSendComplete(SceInt32 result, bool forceSignin);
+	SceInt32 validateEmail(const paf::wstring &email);
+	SceInt32 validatePassword(const paf::wstring &pw, const paf::wstring &signinId);
+	static void setLabelValidColor(paf::ui::Widget *label, bool valid);
+
+	bool m_sendEnabled;               /* +0x40 */
+	paf::ui::Widget *m_sendButton;    /* +0x44 */
+	paf::ui::Widget *m_policiesBtn;   /* +0x48 */
+};
+
 /* ---- PSN HTTP Client (0x8107068a..0x81070870) ---- */
 class PsnHttpCallback {
 public:
@@ -232,7 +255,30 @@ SceInt32 psnAccountManagerGetLocale(void);
 SceInt32 psnAccountManagerGetAccountType(void);
 bool psnAccountManagerIsMasterAccount(void);
 SceInt32 psnAccountManagerGetSubaccountCount(void);
+SceInt32 psnAccountManagerGetRegionCode(void);
+const wchar_t *psnAccountManagerGetMasterSigninId(void);
+const wchar_t *psnAccountManagerGetOnlineId(void);
+const wchar_t *psnAccountManagerGetSubaccountSigninId(SceInt32 index);
+void psnAccountManagerInitSession(PsnAsyncCallback *cb);
+void psnAccountManagerAuthenticate(PsnAsyncCallback *cb);
+void psnAccountManagerChangePassword(const paf::wstring &newPw, PsnAsyncCallback *cb);
+void psnAccountManagerChangeSubaccountPassword(SceInt32 subIdx, const paf::wstring &newPw, PsnAsyncCallback *cb);
+void psnAccountManagerQueryFriendPrivacy(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetFriendPrivacy(void);
+void psnAccountManagerSetFriendPrivacy(SceInt32 level, PsnAsyncCallback *cb);
+void psnAccountManagerQueryActivityPrivacy(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetActivityPrivacy(void);
+void psnAccountManagerSetActivityPrivacy(SceInt32 level, PsnAsyncCallback *cb);
+void psnAccountManagerQueryTrophyPrivacy(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetTrophyPrivacy(void);
+void psnAccountManagerSetTrophyPrivacy(SceInt32 level, PsnAsyncCallback *cb);
+bool psnAccountManagerHasTrophyPrivacy(void);
+void psnAccountManagerQueryMessageSetting(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetFriendRequest(void);
+SceInt32 psnAccountManagerGetMessageReceive(void);
+void psnAccountManagerSetMessageSetting(SceInt32 friendReq, SceInt32 msgRecv, PsnAsyncCallback *cb);
 void psnAccountManagerRefreshLocale(void);
+extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
 void psnCommerce2Init(void);
@@ -266,6 +312,28 @@ SceInt32 psnPageManagerOnPostCreate(const char *elementId, paf::ui::Widget *widg
 SceInt32 psnPageManagerOnPress(const char *elementId, const char *value, paf::ui::Widget *widget);
 SceInt32 psnPageManagerOnEvent(void *event);
 void psnPageManagerOpenPolicies(void);
+void psnPageInitSteps(PsnPageHandlerBase *page, const PsnInitStepFn *steps, SceInt32 count);
+void psnSetButtonSound(paf::ui::Widget *widget, SceUInt32 soundHash);
+void psnOpenBusyDialog(void);
+void psnShowErrorDialog(SceInt32 err, void *cb);
+void psnShowValidationError(SceInt32 flags);
+void psnPopPage(PsnPageHandlerBase *page);
+void psnForceSignin(PsnPageHandlerBase *page);
+bool psnIsVitaTv(void);
+void psnAdjustButtonStyle(PsnPageHandlerBase *page, const char *elementId, paf::ui::Widget *widget);
+void psnSetStaticText(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt32 rcoHash, SceInt32 flags);
+void psnSetNoticeText(PsnPageHandlerBase *page, paf::ui::Widget *widget, const char *id, SceUInt32 rcoHash, SceInt32 flags);
+void psnSetFieldHint(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt32 rcoHash);
+void psnSetupPasswordField(PsnPageHandlerBase *page, paf::ui::Widget *widget, void *outData);
+void psnSetChangeSubaccountIndex(SceInt32 index);
+void psnSetChangePasswordTarget(SceInt32 target);
+
+/* Page factories (Wave 14.2a) */
+PsnPageHandlerBase *psnCreateFacebookPage(void);
+PsnPageHandlerBase *psnCreatePoliciesPage(void);
+PsnPageHandlerBase *psnCreateSubaccountPage(void);
+PsnPageHandlerBase *psnCreatePrivacyPage(void);
+PsnPageHandlerBase *psnCreateChangePasswordPage(void);
 
 /* psn_ui_util.cpp */
 struct PsnImageCacheParam {

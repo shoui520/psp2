@@ -133,8 +133,22 @@ static void onSigninSetParam(paf::Plugin::InitParam2 *)
 {
 }
 
+static void (*s_signinNotifyCb)(SceInt32, void *) = NULL;
+
 static void onSigninLoaded(paf::Plugin *)
 {
+	paf::Plugin *p = paf::Plugin::Find("signin_plugin");
+	if (p == NULL)
+		return;
+	struct SigninPluginIface {
+		void *reserved;
+		SceInt32 (*start)(void (*cb)(SceInt32, void *), void *user);
+	};
+	SigninPluginIface *iface = static_cast<SigninPluginIface *>(p->GetInterface(1));
+	if (iface != NULL && iface->start != NULL) {
+		if (iface->start(s_signinNotifyCb, NULL) != 0)
+			paf::Plugin::UnloadAsync("signin_plugin", NULL, 0);
+	}
 }
 
 } /* anonymous namespace */
@@ -290,7 +304,7 @@ void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *))
 	param.stop_func = nc_dlg::SigninPluginStop;
 	param.exit_func = nc_dlg::SigninPluginExit;
 	param.private_heap_size = 307200;
-	(void)notifyCb;
+	s_signinNotifyCb = notifyCb;
 	paf::Plugin::LoadAsync(param, onSigninLoaded, 0);
 }
 

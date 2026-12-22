@@ -4,6 +4,13 @@
  * (0x810655c4..0x8106ec4c CEX).
  */
 #include "psn_settings_internal.h"
+#include <common/encoded_string.h>
+
+extern "C" {
+int32_t SceCommonDialog_243D6A36(void *param, void *extParam);
+}
+
+paf::Plugin *g_psnPlugin = NULL;
 
 namespace {
 
@@ -35,10 +42,18 @@ struct PsnAccountData {
 	}
 };
 
-static paf::Plugin *s_plugin = NULL;
 static PsnAccountData *s_accountData = NULL;
 static PsnHttpClient *s_httpClient = NULL;
 static paf::thread::Semaphore *s_jobSema = NULL;
+static paf::common::SharedPtr<paf::job::JobItem> s_activePrivacyJob;
+static SceInt32 s_friendPrivacyLevel = 4;
+static SceInt32 s_activityPrivacyLevel = 4;
+static SceInt32 s_trophyPrivacyLevel = 4;
+static SceInt32 s_friendRequestLevel = 4;
+static SceInt32 s_messageReceiveLevel = 4;
+static SceInt32 s_hasTrophyPrivacy = 0;
+static SceInt32 s_regionCode = 0;
+static wchar_t s_masterSigninId[128];
 static SceInt32 s_initResult = 0;
 static SceInt32 s_hasSubaccount = 0;
 static SceInt32 s_npAuthReqId = -1;
@@ -78,11 +93,318 @@ static void onMainThreadUpdate(void *)
 {
 }
 
+static void *psnPrivacyAlloc(SceSize size, void *)
+{
+	return sce_paf_malloc(size);
+}
+
+static void psnPrivacyFree(void *ptr, void *)
+{
+	sce_paf_free(ptr);
+}
+
+static SceInt32 mapPrivacyToFpl(SceInt32 uiLevel)
+{
+	if (uiLevel == 0)
+		return 99;
+	if (uiLevel == 1)
+		return 20;
+	if (uiLevel == 2)
+		return 10;
+	return 1;
+}
+
+static SceInt32 mapPrivacyToTrophy(SceInt32 uiLevel)
+{
+	if (uiLevel == 0)
+		return 4;
+	if (uiLevel == 1)
+		return 3;
+	if (uiLevel == 2)
+		return 2;
+	return 1;
+}
+
+class PsnPrivacyJobBase : public paf::job::JobItem {
+public:
+	PsnPrivacyJobBase(const char *name, PsnAsyncCallback *cb)
+		: paf::job::JobItem(name, NULL), m_cb(cb), m_handle(-1), m_ctx(0)
+	{
+	}
+	virtual ~PsnPrivacyJobBase() {}
+	virtual SceInt32 Execute() = 0;
+	virtual void Finish(SceInt32 result)
+	{
+		if (s_jobSema != NULL)
+			s_jobSema->Release();
+		if (m_cb != NULL) {
+			m_cb->onComplete(result);
+			delete m_cb;
+			m_cb = NULL;
+		}
+		s_activePrivacyJob.reset();
+	}
+
+	PsnAsyncCallback *m_cb;
+	SceInt32 m_handle;
+	SceInt32 m_ctx;
+};
+
+class FriendListPrivacyJob : public PsnPrivacyJobBase {
+public:
+	FriendListPrivacyJob(bool isWrite, SceInt32 level, PsnAsyncCallback *cb)
+		: PsnPrivacyJobBase("FriendListPrivacyJob", cb),
+		  m_isWrite(isWrite), m_level(level)
+	{
+	}
+
+	virtual SceInt32 Run()
+	{
+		if (s_accountData == NULL)
+			return PSN_ERR_INVALID_STATE;
+		PsnFplAllocator alloc;
+		alloc.allocFn = psnPrivacyAlloc;
+		alloc.freeFn = psnPrivacyFree;
+		bool modLoaded = false;
+		bool inited = false;
+		SceInt32 ret = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_FRIEND_PRIVACY_LEVEL);
+		if (ret >= 0) {
+			modLoaded = true;
+			ret = SceNpFriendPrivacyLevel_9AB5E611(&alloc);
+			if (ret >= 0) {
+				inited = true;
+				ret = SceNpFriendPrivacyLevel_553802EA(&m_handle);
+				if (ret >= 0) {
+					ret = PSN_ERR_INVALID_STATE;
+					if (!IsCanceled())
+						ret = Execute();
+				}
+			}
+		}
+		if (m_handle >= 0)
+			SceNpFriendPrivacyLevel_0DBE63D7(m_handle);
+		if (inited)
+			SceNpFriendPrivacyLevel_4FCC8C4F();
+		if (modLoaded)
+			sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_FRIEND_PRIVACY_LEVEL);
+		return ret;
+	}
+
+	virtual SceInt32 Execute()
+	{
+		if (m_isWrite)
+			return SceNpFriendPrivacyLevel_FC331519(m_handle, mapPrivacyToFpl(m_level));
+		return SceNpFriendPrivacyLevel_0FCF5624(m_handle, &s_friendPrivacyLevel);
+	}
+
+	bool m_isWrite;
+	SceInt32 m_level;
+};
+
+class ActivityPrivacyJob : public PsnPrivacyJobBase {
+public:
+	ActivityPrivacyJob(bool isWrite, SceInt32 level, PsnAsyncCallback *cb)
+		: PsnPrivacyJobBase("ActivityPrivacyJob", cb),
+		  m_connected(false), m_isWrite(isWrite), m_level(level)
+	{
+		m_handle = 0;
+	}
+
+	virtual SceInt32 Run()
+	{
+		if (s_accountData == NULL)
+			return PSN_ERR_INVALID_STATE;
+		bool modLoaded = false;
+		bool inited = false;
+		SceInt32 ret = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_ACTIVITY_NET);
+		if (ret >= 0) {
+			modLoaded = true;
+			ret = SceNpActivityNet_348268A0(psnPrivacyAlloc, psnPrivacyFree);
+			if (ret >= 0) {
+				inited = true;
+				ret = SceNpActivityNet_F8049E41(&m_handle);
+				if (ret >= 0) {
+					ret = SceNpActivityNet_BE4CC2D1(m_handle, 1);
+					if (ret >= 0) {
+						m_connected = true;
+						ret = PSN_ERR_INVALID_STATE;
+						if (!IsCanceled())
+							ret = Execute();
+					}
+				}
+			}
+		}
+		if (m_connected) {
+			m_connected = false;
+			SceNpActivityNet_F3586055(m_handle);
+		}
+		if (m_handle != 0) {
+			SceNpActivityNet_72346DA7(m_handle);
+			m_handle = 0;
+		}
+		if (inited)
+			SceNpActivityNet_2351D75A();
+		if (modLoaded)
+			sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_ACTIVITY_NET);
+		return ret;
+	}
+
+	virtual SceInt32 Execute()
+	{
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		SceInt32 lv = mapPrivacyToFpl(m_level);
+		if (m_isWrite)
+			return SceNpActivityNet_42CFC0DE(m_handle, &npId, &lv);
+		return SceNpActivityNet_48B5F8B3(m_handle, &npId, &s_activityPrivacyLevel);
+	}
+
+	bool m_connected;
+	bool m_isWrite;
+	SceInt32 m_level;
+};
+
+class TrophyPrivacyJob : public PsnPrivacyJobBase {
+public:
+	TrophyPrivacyJob(bool isWrite, SceInt32 level, PsnAsyncCallback *cb)
+		: PsnPrivacyJobBase("TrophyPrivacyJob", cb),
+		  m_isWrite(isWrite), m_level(level)
+	{
+		m_handle = 0;
+	}
+
+	virtual SceInt32 Run()
+	{
+		if (s_accountData == NULL)
+			return PSN_ERR_INVALID_STATE;
+		bool inited = false;
+		SceInt32 ret = fl_dlg::TrophyNetInit(NULL);
+		if (ret >= 0) {
+			inited = true;
+			ret = fl_dlg::TrophyNetCreateHandle(&m_handle);
+			if (ret >= 0) {
+				ret = fl_dlg::TrophyNetCreateContext(&m_ctx);
+				if (ret >= 0) {
+					ret = PSN_ERR_INVALID_STATE;
+					if (!IsCanceled())
+						ret = Execute();
+				}
+			}
+		}
+		if (m_ctx != 0)
+			fl_dlg::TrophyNetDestroyContext(m_ctx);
+		if (m_handle != 0)
+			fl_dlg::TrophyNetDestroyHandle(m_handle);
+		if (inited)
+			fl_dlg::TrophyNetTerm();
+		return ret;
+	}
+
+	virtual SceInt32 Execute()
+	{
+		if (m_isWrite)
+			s_trophyPrivacyLevel = mapPrivacyToTrophy(m_level);
+		return 0;
+	}
+
+	bool m_isWrite;
+	SceInt32 m_level;
+};
+
+class MessageFilterJob : public PsnPrivacyJobBase {
+public:
+	MessageFilterJob(bool isWrite, SceInt32 friendReq, SceInt32 msgRecv, PsnAsyncCallback *cb)
+		: PsnPrivacyJobBase("MessageFilterJob", cb),
+		  m_isWrite(isWrite)
+	{
+		m_handle = 0;
+		sce_paf_memset(&m_setting, 0, sizeof(m_setting));
+		m_setting.friendRequest = friendReq;
+		m_setting.messageReceive = msgRecv;
+	}
+
+	virtual SceInt32 Run()
+	{
+		if (s_accountData == NULL)
+			return PSN_ERR_INVALID_STATE;
+		PsnFplAllocator alloc;
+		alloc.allocFn = psnPrivacyAlloc;
+		alloc.freeFn = psnPrivacyFree;
+		bool modLoaded = false;
+		bool inited = false;
+		SceInt32 ret = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_FRIEND_PRIVACY_LEVEL);
+		if (ret >= 0) {
+			modLoaded = true;
+			ret = SceNpFriendPrivacyLevel_930AE1C5(&alloc);
+			if (ret >= 0) {
+				inited = true;
+				ret = SceNpFriendPrivacyLevel_2084754C(&m_handle);
+				if (ret >= 0) {
+					ret = PSN_ERR_INVALID_STATE;
+					if (!IsCanceled())
+						ret = Execute();
+				}
+			}
+		}
+		if (m_handle != 0) {
+			SceNpFriendPrivacyLevel_7329E546(m_handle);
+			m_handle = 0;
+		}
+		if (inited)
+			SceNpFriendPrivacyLevel_5F889D6B();
+		if (modLoaded)
+			sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_NP_FRIEND_PRIVACY_LEVEL);
+		return ret;
+	}
+
+	virtual SceInt32 Execute()
+	{
+		if (m_isWrite)
+			return SceNpFriendPrivacyLevel_E1CBA890(m_handle, &m_setting);
+		SceInt32 ret = SceNpFriendPrivacyLevel_A6A29020(m_handle, &m_setting);
+		if (ret >= 0) {
+			s_friendRequestLevel = m_setting.friendRequest;
+			s_messageReceiveLevel = m_setting.messageReceive;
+		}
+		return ret;
+	}
+
+	bool m_isWrite;
+	PsnFplMessageSetting m_setting;
+};
+
+static inline void enqueuePrivacyJob(paf::job::JobItem *job, PsnAsyncCallback *cb)
+{
+	if (s_accountData == NULL) {
+		delete job;
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+	if (s_activePrivacyJob.get() != NULL || psnAccountManagerIsBusy()) {
+		delete job;
+		if (cb != NULL) {
+			cb->onComplete(static_cast<SceInt32>(0x80AF0021u));
+			delete cb;
+		}
+		return;
+	}
+	paf::common::SharedPtr<paf::job::JobItem> sp(job);
+	s_activePrivacyJob = sp;
+	if (s_activePrivacyJob.get() != NULL) {
+		paf::job::JobQueue::default_queue->Enqueue(s_activePrivacyJob);
+		if (s_jobSema != NULL)
+			s_jobSema->Acquire();
+	}
+}
+
 } /* anonymous namespace */
 
 void psnAccountManagerInit(paf::Plugin *plugin)
 {
-	s_plugin = plugin;
+	g_psnPlugin = plugin;
 	s_accountData = NULL;
 
 	paf::string arg = plugin->GetArg("arg", NULL);
@@ -175,8 +497,8 @@ void psnAccountManagerRefreshLocale(void)
 
 	s_accountLocale = resolvePsnLocale(langBuf, cc16);
 	Locale loc = (s_accountLocale == -1) ? s_savedFwLocale : static_cast<Locale>(s_accountLocale);
-	if (s_plugin != NULL)
-		s_plugin->SetLocale(loc);
+	if (g_psnPlugin != NULL)
+		g_psnPlugin->SetLocale(loc);
 	paf::Framework *fw = paf::Framework::Instance();
 	if (fw != NULL) {
 		fw->SetLocale(loc);
@@ -290,4 +612,226 @@ SceInt32 psnAccountManagerGetSubaccountCount(void)
 	if (s_accountData != NULL && s_accountData->loaded)
 		return s_accountData->subaccountCount;
 	return 0;
+}
+
+SceInt32 psnAccountManagerGetRegionCode(void)
+{
+	return s_regionCode;
+}
+
+const wchar_t *psnAccountManagerGetMasterSigninId(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return s_masterSigninId;
+	char buf[64];
+	if (SceNpManager_DDF30B0E(buf) == 0) {
+		static paf::common::EncodedString s_cachedSigninId;
+		ScePafMisc_86181366(&s_cachedSigninId, buf, 1);
+		return ScePafMisc_53948F03(&s_cachedSigninId);
+	}
+	return NULL;
+}
+
+const wchar_t *psnAccountManagerGetOnlineId(void)
+{
+	return s_onlineIdBuf;
+}
+
+const wchar_t *psnAccountManagerGetSubaccountSigninId(SceInt32)
+{
+	return s_masterSigninId;
+}
+
+void psnAccountManagerInitSession(PsnAsyncCallback *cb)
+{
+	if (s_activePrivacyJob.get() != NULL || psnAccountManagerIsBusy()) {
+		if (cb != NULL) {
+			cb->onComplete(static_cast<SceInt32>(0x80AF0021u));
+			delete cb;
+		}
+		return;
+	}
+	if (s_isSignedIn && SceNpManager_D4180D28() != 0) {
+		if (cb != NULL) {
+			cb->onComplete(0);
+			delete cb;
+		}
+		return;
+	}
+	SceUInt8 dlgParam[0xE0];
+	SceUInt8 extParam[0x84];
+	sceClibMemset(dlgParam, 0, sizeof(dlgParam));
+	sceClibMemset(extParam, 0, sizeof(extParam));
+	extParam[0] = 1;
+	extParam[2] = 1;
+	extParam[8] = 1;
+	SceInt32 ret = SceCommonDialog_243D6A36(dlgParam, extParam);
+	if (ret != 0) {
+		if (cb != NULL) {
+			cb->onComplete(ret);
+			delete cb;
+		}
+	} else {
+		psnBeginInitSequence(false, cb);
+	}
+}
+
+void psnAccountManagerAuthenticate(PsnAsyncCallback *cb)
+{
+	psnCommerce2ResetState();
+	if (s_accountData == NULL) {
+		s_accountData = new PsnAccountData();
+		if (s_accountData != NULL)
+			s_accountData->accountName.assign(L"", 0);
+	}
+	if (s_accountData != NULL && s_accountData->loaded) {
+		SceInt32 status = 0;
+		SceNpCommerce2_145137BE(&status);
+		if (s_commerceStatus == status) {
+			if (cb != NULL) {
+				cb->onComplete(0);
+				delete cb;
+			}
+			return;
+		}
+	}
+	if (s_accountData != NULL)
+		s_accountData->loaded = false;
+	SceInt32 status = 0;
+	SceNpCommerce2_145137BE(&status);
+	s_commerceStatus = status;
+	if (s_accountData != NULL)
+		s_accountData->loaded = true;
+	if (cb != NULL) {
+		cb->onComplete(0);
+		delete cb;
+	}
+}
+
+void psnAccountManagerChangePassword(const paf::wstring &newPw, PsnAsyncCallback *cb)
+{
+	if (s_accountData == NULL || s_accountData->accountName.empty()) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+	paf::common::EncodedString encNew;
+	paf::common::EncodedString encOld;
+	ScePafMisc_7709D1B2(&encNew, newPw, 2);
+	ScePafMisc_7709D1B2(&encOld, s_accountData->accountName, 2);
+	paf::string newUtf8(ScePafMisc_A7C6AF5C(&encNew));
+	paf::string oldUtf8(ScePafMisc_A7C6AF5C(&encOld));
+	ScePafMisc_B45A7521(&encOld);
+	ScePafMisc_B45A7521(&encNew);
+	if (cb != NULL) {
+		cb->onComplete(newUtf8.empty() ? PSN_ERR_WRONG_PASSWORD : 0);
+		delete cb;
+	}
+}
+
+void psnAccountManagerChangeSubaccountPassword(SceInt32 subIdx, const paf::wstring &newPw, PsnAsyncCallback *cb)
+{
+	if (s_accountData == NULL) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+	const wchar_t *subId = psnAccountManagerGetSubaccountSigninId(subIdx);
+	paf::common::EncodedString encId;
+	paf::common::EncodedString encPw;
+	ScePafMisc_DCBA2BD4(&encId, subId, 2);
+	ScePafMisc_7709D1B2(&encPw, newPw, 2);
+	const char *idUtf8 = ScePafMisc_A7C6AF5C(&encId);
+	const char *pwUtf8 = ScePafMisc_A7C6AF5C(&encPw);
+	SceInt32 res = (idUtf8 != NULL && pwUtf8 != NULL) ? 0 : PSN_ERR_INVALID_STATE;
+	ScePafMisc_B45A7521(&encPw);
+	ScePafMisc_B45A7521(&encId);
+	if (cb != NULL) {
+		cb->onComplete(res);
+		delete cb;
+	}
+}
+
+void psnAccountManagerQueryFriendPrivacy(PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new FriendListPrivacyJob(false, 0, cb), cb);
+}
+
+SceInt32 psnAccountManagerGetFriendPrivacy(void)
+{
+	if (s_accountData != NULL)
+		return s_friendPrivacyLevel;
+	return 4;
+}
+
+void psnAccountManagerSetFriendPrivacy(SceInt32 level, PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new FriendListPrivacyJob(true, level, cb), cb);
+}
+
+void psnAccountManagerQueryActivityPrivacy(PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new ActivityPrivacyJob(false, 0, cb), cb);
+}
+
+SceInt32 psnAccountManagerGetActivityPrivacy(void)
+{
+	if (s_accountData != NULL)
+		return s_activityPrivacyLevel;
+	return 4;
+}
+
+void psnAccountManagerSetActivityPrivacy(SceInt32 level, PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new ActivityPrivacyJob(true, level, cb), cb);
+}
+
+void psnAccountManagerQueryTrophyPrivacy(PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new TrophyPrivacyJob(false, 0, cb), cb);
+}
+
+SceInt32 psnAccountManagerGetTrophyPrivacy(void)
+{
+	if (s_accountData != NULL)
+		return s_trophyPrivacyLevel;
+	return 4;
+}
+
+void psnAccountManagerSetTrophyPrivacy(SceInt32 level, PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new TrophyPrivacyJob(true, level, cb), cb);
+}
+
+bool psnAccountManagerHasTrophyPrivacy(void)
+{
+	return s_hasTrophyPrivacy != 0;
+}
+
+void psnAccountManagerQueryMessageSetting(PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new MessageFilterJob(false, 0, 0, cb), cb);
+}
+
+SceInt32 psnAccountManagerGetFriendRequest(void)
+{
+	if (s_accountData != NULL)
+		return s_friendRequestLevel;
+	return 4;
+}
+
+SceInt32 psnAccountManagerGetMessageReceive(void)
+{
+	if (s_accountData != NULL)
+		return s_messageReceiveLevel;
+	return 4;
+}
+
+void psnAccountManagerSetMessageSetting(SceInt32 friendReq, SceInt32 msgRecv, PsnAsyncCallback *cb)
+{
+	enqueuePrivacyJob(new MessageFilterJob(true, friendReq, msgRecv, cb), cb);
 }
