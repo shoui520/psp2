@@ -15,6 +15,7 @@ namespace msgmw {
 enum {
 	MSG_ERROR_INVALID_ARGUMENT	= (int)0x80686202,
 	MSG_ERROR_INIT_FAILED		= (int)0x8068620A,
+	MSG_ERROR_INVALID_TEXT		= (int)0x8068620C,
 	MSG_ERROR_FILE			= (int)0x8068620D,
 	MSG_ERROR_NOT_FOUND		= (int)0x8068620E,
 	MSG_ERROR_OUT_OF_MEMORY		= (int)0x8068620F,
@@ -96,6 +97,12 @@ public:
 	IntrusivePtr &operator=(const IntrusivePtr &src)
 	{
 		IntrusivePtr(src).Swap(*this);
+		return *this;
+	}
+
+	IntrusivePtr &operator=(T *ptr)
+	{
+		IntrusivePtr(ptr).Swap(*this);
 		return *this;
 	}
 
