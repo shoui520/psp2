@@ -22,8 +22,8 @@ using namespace paf::ui;
 
 /* 4-slot job queue pool ("SceCameraImportDialogJobQueue%u") */
 struct CameraImportJobQueuePool {
-	__attribute__((noinline)) CameraImportJobQueuePool();
-	__attribute__((noinline)) void WaitAllIdle();
+ CameraImportJobQueuePool();
+ void WaitAllIdle();
 
 	job::JobQueue *queues[4];
 	JobCallQueue *callQueues[4];
@@ -31,7 +31,7 @@ struct CameraImportJobQueuePool {
 
 static CameraImportJobQueuePool *s_jobQueuePool = NULL;
 
-__attribute__((noinline)) CameraImportJobQueuePool::CameraImportJobQueuePool()
+ CameraImportJobQueuePool::CameraImportJobQueuePool()
 {
 	job::JobQueue::Option opt;
 
@@ -53,7 +53,7 @@ __attribute__((noinline)) CameraImportJobQueuePool::CameraImportJobQueuePool()
 	}
 }
 
-__attribute__((noinline)) void CameraImportJobQueuePool::WaitAllIdle()
+ void CameraImportJobQueuePool::WaitAllIdle()
 {
 	for (;;) {
 		uint32_t i = 0;
@@ -104,7 +104,7 @@ job::JobQueue *CameraImportJobQueueGet(int index)
 	return s_jobQueuePool->queues[index];
 }
 
-__attribute__((noinline)) job::JobQueue *CameraImportJobQueueGetEncode(void)
+ job::JobQueue *CameraImportJobQueueGetEncode(void)
 {
 	if (s_jobQueuePool != NULL)
 		return job::JobQueue::default_queue;

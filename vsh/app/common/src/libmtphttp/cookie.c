@@ -95,7 +95,7 @@ SceSize _sceHttpCookieFreeList(HttpCookie *cookie)
 }
 
 /* writes a record's type and length at p */
-static inline __attribute__((always_inline)) void _sceHttpCookiePutRecord(char *p, SceUChar8 type,
+static inline void _sceHttpCookiePutRecord(char *p, SceUChar8 type,
 	SceUShort16 len)
 {
 	sceClibMemcpy_safe(p, &type, 1);
@@ -251,7 +251,7 @@ error:
  * Counts host's labels, and finds its last one (tld) and how long that one and the one before
  * it are; -1 for an empty host.
  */
-static inline __attribute__((always_inline)) int _sceHttpCookieCountLabels(const char *host,
+static inline int _sceHttpCookieCountLabels(const char *host,
 	const char **tld, SceSize *tldLen, SceSize *secondLen)
 {
 	const char *p, *end;
@@ -306,7 +306,7 @@ static inline __attribute__((always_inline)) int _sceHttpCookieCountLabels(const
 }
 
 /* the part of host after its n-th dot from the end */
-static inline __attribute__((always_inline)) char *_sceHttpCookieFindLabel(char *host, SceUInt32 n)
+static inline char *_sceHttpCookieFindLabel(char *host, SceUInt32 n)
 {
 	char *p;
 
@@ -361,7 +361,7 @@ char *_sceHttpCookieGetBaseDomain(char *host)
 }
 
 /* the hash bucket of host's domain: the top four bits of its MD5 digest */
-static inline __attribute__((always_inline)) SceUInt32 _sceHttpCookieHash(char *host)
+static inline SceUInt32 _sceHttpCookieHash(char *host)
 {
 	SceUChar8 digest[16];
 	SceMd5Context context;
@@ -383,7 +383,7 @@ static inline __attribute__((always_inline)) SceUInt32 _sceHttpCookieHash(char *
 }
 
 /* moves domain to the tail of the list of domains, as the most recently used */
-static inline __attribute__((always_inline)) void _sceHttpCookieDomainUnlink(HttpCookieDomain *domain)
+static inline void _sceHttpCookieDomainUnlink(HttpCookieDomain *domain)
 {
 	HttpCookieDomain *newer = domain->newer, *older = domain->older;
 
@@ -402,7 +402,7 @@ static inline __attribute__((always_inline)) void _sceHttpCookieDomainUnlink(Htt
 	}
 }
 
-static inline __attribute__((always_inline)) void _sceHttpCookieDomainAppend(HttpCookieDomain *domain)
+static inline void _sceHttpCookieDomainAppend(HttpCookieDomain *domain)
 {
 	HttpCookieDomain *tail = g_httpCookieJar.tail;
 
@@ -415,7 +415,7 @@ static inline __attribute__((always_inline)) void _sceHttpCookieDomainAppend(Htt
 	g_httpCookieJar.tail = domain;
 }
 
-static inline __attribute__((always_inline)) int _sceHttpCookieDomainRetain(HttpCookieDomain *domain)
+static inline int _sceHttpCookieDomainRetain(HttpCookieDomain *domain)
 {
 	if (domain->deleted == 1)
 		return HTTP_ERROR_COOKIE_DELETED;
@@ -494,7 +494,7 @@ int _sceHttpCookieDomainRelease(HttpCookieDomain *domain, SceBool lock)
 }
 
 /* compares two cookies' specificity: their paths' lengths, then their domains' */
-static inline __attribute__((always_inline)) int _sceHttpCookieCompare(const HttpCookie *a,
+static inline int _sceHttpCookieCompare(const HttpCookie *a,
 	const HttpCookie *b)
 {
 	SceSize lenA = sceClibStrnlen(a->path, 0xFFFFFFFF), lenB = sceClibStrnlen(b->path, 0xFFFFFFFF);
@@ -1052,7 +1052,7 @@ static void _sceHttpCookieAttrFree(HttpCookieAttr *attr)
 }
 
 /* whether the token at p (rest bytes) is word, alone or before a ';' or a space */
-static inline __attribute__((always_inline)) SceBool _sceHttpCookieIsFlag(const char *p, SceSize rest,
+static inline SceBool _sceHttpCookieIsFlag(const char *p, SceSize rest,
 	const char *word)
 {
 	SceSize n = sceClibStrnlen(word, 0xFFFFFFFF);
@@ -1186,7 +1186,7 @@ oom:
 }
 
 /* the unsigned number at s, of up to max digits */
-static inline __attribute__((always_inline)) SceUInt32 _sceHttpCookieStrToUInt(const char *s, SceUInt32 max)
+static inline SceUInt32 _sceHttpCookieStrToUInt(const char *s, SceUInt32 max)
 {
 	SceUInt32 value = 0, i = 0;
 

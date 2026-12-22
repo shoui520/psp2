@@ -3304,7 +3304,7 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 	}
 }
 
-static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHandle *handle,
+static int ExtFillStemMeta(const struct IwnnDicFileHandle *handle,
 						     const uint8_t *rec,
 						     struct IwnnExtStemMeta *meta,
 						     uint8_t opMode, uint32_t candEntryIdx)

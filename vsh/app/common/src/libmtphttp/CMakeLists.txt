@@ -203,3 +203,8 @@ target_link_options(vs0_vsh_common_libmtphttp PRIVATE
 	-Wl,--undefined=sslDecodeAuthorityKeyIdentifier -Wl,--undefined=sslGetCertificateAuthorityKeyIdentifier
 	-Wl,--undefined=sslGetCertificateKeyUsage -Wl,--undefined=sslUpdateVerifyChainEntryError
 	-Wl,--undefined=sslValidateVerifyChainEntry -Wl,--undefined=_sceSslCertDebugLog)
+set_property(SOURCE auth.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_sceHttpAuthDigestParam")
+set_property(SOURCE https.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_sceHttpsSslResult")
+set_property(SOURCE sock.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_sceHttpResolverGetError")
+set_property(SOURCE redirect.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_sceHttpRedirectCacheLookup+_sceHttpRedirectCacheLookupRequest")
+set_property(SOURCE req.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_sceHttpRequestAbortNonblock")

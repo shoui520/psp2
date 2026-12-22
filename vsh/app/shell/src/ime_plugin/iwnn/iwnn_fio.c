@@ -332,7 +332,7 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 	return 0;
 }
 
-__attribute__((noinline)) int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
+ int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
 						uint32_t size, void *dst)
 {
 	if (ImeIwnnFileSeek(handle->file, (int)offset, 0) != 0)

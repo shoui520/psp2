@@ -163,7 +163,7 @@ int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
 	return GetStrokeInline(work, result, outBuf, maxBytes);
 }
 
-static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState *state,
+static int FetchSubInfoInternal(struct IwnnClassState *state,
 							  struct IwnnWordResult *res,
 							  int8_t idx, uint16_t *dst,
 							  int maxBytes)
@@ -1533,7 +1533,7 @@ int IwnnResetClassSearchState(struct IwnnClassState *state)
 	return 0;
 }
 
-__attribute__((noinline)) int IwnnGetResultPool(struct IwnnClassState *state,
+ int IwnnGetResultPool(struct IwnnClassState *state,
 						 uint8_t poolType,
 						 struct IwnnWordResult **outPool)
 {

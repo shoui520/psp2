@@ -49,3 +49,4 @@ set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/sha256.S
 	../../../../sys/internal/usermode/src/libaes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
+set_property(SOURCE src/remote_play/ui/remoteplay_ui_devreg.cpp APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_Z24RemotePlayDumpFreeMemoryPKci+_ZN13RemotePlayApp18JoinDeviceRegisterEv+_ZN13RemotePlayApp19AbortDeviceRegisterEv+_ZN13RemotePlayApp19StartDeviceRegisterEPFviPK16RemotePlayRecordPKhE+_ZN13RemotePlayAppC1Ev")

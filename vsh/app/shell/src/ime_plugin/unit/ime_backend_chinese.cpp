@@ -541,7 +541,6 @@ bool ImeChineseBackend::IsBopomofoOrTone(uint16_t ch) const
 	}
 }
 
-__attribute__((noinline))
 bool ImeChineseBackend::IsPinYin6AlnumKey(uint16_t ch) const
 {
 	switch (ch) {
@@ -560,7 +559,6 @@ bool ImeChineseBackend::IsPinYin6AlnumKey(uint16_t ch) const
 	}
 }
 
-__attribute__((noinline))
 bool ImeChineseBackend::IsStroke4AlnumKey(uint16_t ch) const
 {
 	switch (ch) {

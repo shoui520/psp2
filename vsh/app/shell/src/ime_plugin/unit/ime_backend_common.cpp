@@ -59,9 +59,9 @@ public:
 		return &m_table;
 	}
 
-	__attribute__((noinline)) void ClearPairs();
-	__attribute__((noinline)) bool AddPair(uint16_t fromCh, uint16_t toCh);
-	__attribute__((noinline)) void AddAccentPairs(uint16_t lastCh);
+ void ClearPairs();
+ bool AddPair(uint16_t fromCh, uint16_t toCh);
+ void AddAccentPairs(uint16_t lastCh);
 
 	ImeFuzzyTable m_table;
 };

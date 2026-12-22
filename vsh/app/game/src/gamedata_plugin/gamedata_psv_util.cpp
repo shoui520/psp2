@@ -33,7 +33,6 @@ struct PsvPs1Entry {
 	uint32_t fields[14];
 };
 
-__attribute__((noinline))
 int32_t gamedataPsvParseHeader(void *buf, PsvHeader **outHdr,
 			       PsvMetadata **outMeta, PsvPs1Entry **outEntry,
 			       uint64_t *outHeaderSize)
@@ -57,7 +56,6 @@ int32_t gamedataPsvParseHeader(void *buf, PsvHeader **outHdr,
 	return 0;
 }
 
-__attribute__((noinline))
 int32_t gamedataPsvInitHeaderPointers(void *buf, PsvHeader **outHdr,
 				      PsvMetadata **outMeta, PsvPs1Entry **outEntry,
 				      uint64_t *outHeaderSize)

@@ -9,7 +9,6 @@
  * A connection to hostname with tmpl's settings. internal: one a request makes for itself
  * (it goes on parent's list instead of getting an id).
  */
-__attribute__((noinline))
 int _sceHttpConnectionCreate(HttpTemplate *tmpl, const char *hostname, const char *scheme,
 			     const char *username, const char *password, SceUShort16 port,
 			     SceBool keepAlive, SceBool internal, HttpRequest *parent)
@@ -144,7 +143,6 @@ fail:
 }
 
 /* internal: tmpl is given (held by the caller) instead of tmplId */
-__attribute__((noinline))
 int _sceHttpCreateConnectionWithURL(HttpTemplate *tmpl, int tmplId, const char *url, SceBool keepAlive,
 				    SceBool internal, HttpRequest *parent)
 {
@@ -180,7 +178,6 @@ out:
 	return ret;
 }
 
-__attribute__((noinline))
 int _sceHttpDeleteConnection(int connId)
 {
 	HttpConnection *conn;
@@ -192,7 +189,6 @@ int _sceHttpDeleteConnection(int connId)
 	return ret;
 }
 
-__attribute__((noinline))
 void _sceHttpConnectionDestroy(HttpConnection *conn)
 {
 	void (*freeObject)(void *ptr) = conn->tmpl.freeObject;
@@ -267,7 +263,6 @@ int _sceHttpConnectionUnlock(HttpConnection *conn)
 }
 
 /* the next step of connecting req's connection: 0 when it is connected */
-__attribute__((noinline))
 int _sceHttpConnectionConnect(HttpRequest *req)
 {
 	HttpConnection *conn = _sceHttpRequestGetConnection(req);

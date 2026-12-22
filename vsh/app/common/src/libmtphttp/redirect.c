@@ -114,7 +114,7 @@ fail:
  * one on the same server keeps the connection, one on another server gets a new connection
  * (and a POST to http from https becomes a GET). A 301 is remembered in the cache.
  */
-__attribute__((noinline)) int _sceHttpRequestRedirect(HttpRequest *req, const char *location)
+ int _sceHttpRequestRedirect(HttpRequest *req, const char *location)
 {
 	HttpConnection *conn;
 	SceHttpUriElement uri;
@@ -506,7 +506,7 @@ static inline void _sceHttpRedirectCacheFreeEntry(HttpRedirectCacheEntry *entry)
 }
 
 /* with the lock held: the entry for url, referenced and moved to the front */
-__attribute__((noinline)) HttpRedirectCacheEntry *_sceHttpRedirectCacheSearch(const char *url, int method, const void *key)
+ HttpRedirectCacheEntry *_sceHttpRedirectCacheSearch(const char *url, int method, const void *key)
 {
 	SceMd5Context ctx;
 	SceUChar8 digest[SCE_MD5_DIGEST_SIZE];
@@ -534,7 +534,7 @@ __attribute__((noinline)) HttpRedirectCacheEntry *_sceHttpRedirectCacheSearch(co
 	return entry;
 }
 
-__attribute__((noinline)) int _sceHttpRedirectCacheLookupRequest(HttpRequest *req, HttpRedirectCacheEntry **entry)
+ int _sceHttpRedirectCacheLookupRequest(HttpRequest *req, HttpRedirectCacheEntry **entry)
 {
 	char *url;
 	int ret = 0;
@@ -552,7 +552,7 @@ __attribute__((noinline)) int _sceHttpRedirectCacheLookupRequest(HttpRequest *re
 	return ret;
 }
 
-__attribute__((noinline)) int _sceHttpRedirectCacheLookup(const char *url, int method, const void *key,
+ int _sceHttpRedirectCacheLookup(const char *url, int method, const void *key,
 				HttpRedirectCacheEntry **entry)
 {
 	HttpRedirectCacheEntry *found;
@@ -573,7 +573,7 @@ __attribute__((noinline)) int _sceHttpRedirectCacheLookup(const char *url, int m
  * Remembers that url moved to location: an entry for url to another location is removed
  * first, and when no entry is free the least recently used unreferenced one is reused.
  */
-__attribute__((noinline)) int _sceHttpRedirectCacheAdd(const char *url, int method, const void *key, const char *location)
+ int _sceHttpRedirectCacheAdd(const char *url, int method, const void *key, const char *location)
 {
 	SceMd5Context ctx;
 	HttpRedirectCacheEntry *entry;
@@ -647,7 +647,7 @@ out:
 	return ret;
 }
 
-__attribute__((noinline)) int _sceHttpRedirectCacheRelease(HttpRedirectCacheEntry *entry)
+ int _sceHttpRedirectCacheRelease(HttpRedirectCacheEntry *entry)
 {
 	int ret;
 

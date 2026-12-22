@@ -44,14 +44,14 @@ typedef struct AvatarImageJob {
 	void *option;
 } AvatarImageJob;
 
-static __attribute__((noinline)) int npIdJob(SceUID thread, int arg, void *job, int flags);
-static __attribute__((noinline)) int userProfileJob(SceUID thread, int arg, void *job, int flags);
-static __attribute__((noinline)) int avatarImageJob(SceUID thread, int arg, void *job, int flags);
-static __attribute__((noinline)) int npIdDone(SceUID thread, int arg, void *job,
+static int npIdJob(SceUID thread, int arg, void *job, int flags);
+static int userProfileJob(SceUID thread, int arg, void *job, int flags);
+static int avatarImageJob(SceUID thread, int arg, void *job, int flags);
+static int npIdDone(SceUID thread, int arg, void *job,
 						     int flags, int result);
-static __attribute__((noinline)) int userProfileDone(SceUID thread, int arg, void *job, int flags,
+static int userProfileDone(SceUID thread, int arg, void *job, int flags,
 						     int result);
-static __attribute__((noinline)) int avatarImageDone(SceUID thread, int arg, void *job, int flags,
+static int avatarImageDone(SceUID thread, int arg, void *job, int flags,
 						     int result);
 
 static const NpLookupJobHandler s_jobHandlers[] = {
@@ -60,20 +60,20 @@ static const NpLookupJobHandler s_jobHandlers[] = {
 	{ 2, avatarImageJob, avatarImageDone },
 };
 
-static __attribute__((noinline)) int lookupInit(SceBool usesAsync, SceInt32 threadPriority,
+static int lookupInit(SceBool usesAsync, SceInt32 threadPriority,
 						SceInt32 cpuAffinityMask, void *option);
-static __attribute__((noinline)) int lookupTerm(void);
-static __attribute__((noinline)) int isInitialized(void);
-static __attribute__((noinline)) int lookupCreateTitleCtx(const SceNpCommunicationId *titleId,
+static int lookupTerm(void);
+static int isInitialized(void);
+static int lookupCreateTitleCtx(const SceNpCommunicationId *titleId,
 							  const SceNpId *selfNpId);
-static __attribute__((noinline)) int lookupDeleteTitleCtx(SceInt32 titleCtxId);
-static __attribute__((noinline)) int lookupCreateRequest(SceInt32 titleCtxId);
-static __attribute__((noinline)) int lookupDeleteRequest(SceInt32 reqId);
-static __attribute__((noinline)) int lookupWaitAsync(SceInt32 reqId, SceInt32 *result);
-static __attribute__((noinline)) int lookupPollAsync(SceInt32 reqId, SceInt32 *result);
-static __attribute__((noinline)) int npIdAsync(SceInt32 reqId, const SceNpOnlineId *onlineId,
+static int lookupDeleteTitleCtx(SceInt32 titleCtxId);
+static int lookupCreateRequest(SceInt32 titleCtxId);
+static int lookupDeleteRequest(SceInt32 reqId);
+static int lookupWaitAsync(SceInt32 reqId, SceInt32 *result);
+static int lookupPollAsync(SceInt32 reqId, SceInt32 *result);
+static int npIdAsync(SceInt32 reqId, const SceNpOnlineId *onlineId,
 					       SceNpId *npId, void *option);
-static __attribute__((noinline)) int userProfileAsync(SceInt32 reqId, SceInt32 avatarSizeType,
+static int userProfileAsync(SceInt32 reqId, SceInt32 avatarSizeType,
 						      const SceNpId *npId,
 						      SceNpUserInformation *userInfo,
 						      SceNpAboutMe *aboutMe,
@@ -83,7 +83,7 @@ static __attribute__((noinline)) int userProfileAsync(SceInt32 reqId, SceInt32 a
 						      SceSize avatarImageDataMaxSize,
 						      SceSize *avatarImageDataSize, int avatarN,
 						      void *option);
-static __attribute__((noinline)) int avatarImageAsync(SceInt32 reqId,
+static int avatarImageAsync(SceInt32 reqId,
 						      const SceNpAvatarUrl *avatarUrl,
 						      SceNpAvatarImage *avatarImage, void *option);
 

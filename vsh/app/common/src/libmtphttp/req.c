@@ -241,7 +241,6 @@ int _sceHttpCreateRequestWithURL(int connId, int method, const char *url,
 }
 
 /* takes a non-blocking request's socket, resolver and ICM socket off its epoll handle */
-__attribute__((noinline))
 int _sceHttpRequestAbortNonblock(HttpRequest *req)
 {
 	HttpConnection *conn;

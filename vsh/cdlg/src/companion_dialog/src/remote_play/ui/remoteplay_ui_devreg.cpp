@@ -317,7 +317,7 @@ void RemotePlayDeviceRegisterThread::RequestAbort()
 }
 
 /* 0x81002BC2 / 0x81002BF2 / 0x81002C2A */
-__attribute__((noinline)) RemotePlayApp::RemotePlayApp()
+ RemotePlayApp::RemotePlayApp()
 	: m_plugin(0)
 	, m_mutex("SceRemotePlayApp", 0)
 	, m_pin(0)
@@ -380,7 +380,7 @@ SceInt32 RemotePlayApp::OnUnload(paf::Plugin *plugin)
 }
 
 /* 0x81002DE8 */
-__attribute__((noinline)) void RemotePlayApp::StartDeviceRegister(RemotePlayRegistCallback cb)
+ void RemotePlayApp::StartDeviceRegister(RemotePlayRegistCallback cb)
 {
 	m_mutex.Lock();
 	if (m_worker == 0) {
@@ -392,7 +392,7 @@ __attribute__((noinline)) void RemotePlayApp::StartDeviceRegister(RemotePlayRegi
 }
 
 /* 0x81002E66 */
-__attribute__((noinline)) void RemotePlayApp::AbortDeviceRegister()
+ void RemotePlayApp::AbortDeviceRegister()
 {
 	m_mutex.Lock();
 	if (m_worker != 0)
@@ -401,7 +401,7 @@ __attribute__((noinline)) void RemotePlayApp::AbortDeviceRegister()
 }
 
 /* 0x81002E88 */
-__attribute__((noinline)) void RemotePlayApp::JoinDeviceRegister()
+ void RemotePlayApp::JoinDeviceRegister()
 {
 	m_mutex.Lock();
 	if (m_worker != 0) {
@@ -580,7 +580,7 @@ SceInt32 RemotePlayUiSaveRegistration(const char *ps4Mac, const char *ps4RegistK
 }
 
 /* 0x81002AD4 */
-__attribute__((noinline)) void RemotePlayDumpFreeMemory(const char *file, SceInt32 line)
+ void RemotePlayDumpFreeMemory(const char *file, SceInt32 line)
 {
 	(void)file;
 	(void)line;

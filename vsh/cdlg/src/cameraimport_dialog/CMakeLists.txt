@@ -72,3 +72,4 @@ target_link_options(vs0_sys_external_libcdlg_cameraimport PRIVATE
 	-Wl,--undefined=_sceSfmt19937FillArrayCore
 	-Wl,--undefined=sceSfmt19937InitByArray
 )
+set_property(SOURCE src/cameraimport_dialog_plugin.cpp APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_Z22cameraImportDialogInitjPKv+_Z22cameraImportDialogTermv")

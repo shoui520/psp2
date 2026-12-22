@@ -9,7 +9,6 @@
  * Reads the value of one challenge parameter (name=value or name="value") into
  * value and valueLen; returns how far the parameter reaches.
  */
-__attribute__((noinline))
 SceSize _sceHttpAuthParseParam(const char *param, SceSize size, const char **value, SceSize *valueLen)
 {
 	SceSize i, pos;
@@ -40,7 +39,6 @@ SceSize _sceHttpAuthParseParam(const char *param, SceSize size, const char **val
 }
 
 /* Parses a challenge header's value; proxy is set for Proxy-Authenticate. */
-__attribute__((noinline))
 int _sceHttpAuthParseChallenge(HttpAuthChallenge *challenge, const char *header, SceSize size,
 			   int proxy)
 {
@@ -114,7 +112,6 @@ int _sceHttpAuthParseChallenge(HttpAuthChallenge *challenge, const char *header,
  * The Basic credentials ("Basic " and base64 of "username:password") into buf, or, without
  * buf, the size they need into needed.
  */
-__attribute__((noinline))
 int _sceHttpAuthBasic(const HttpAllocator *allocator, char *buf, SceSize *needed, SceSize size,
 		  const char *username, const char *password)
 {
@@ -154,7 +151,6 @@ int _sceHttpAuthBasic(const HttpAllocator *allocator, char *buf, SceSize *needed
 }
 
 /* An MD5 digest in lower-case hex. */
-__attribute__((noinline))
 void _sceHttpAuthHex(const SceUChar8 *digest, char *hex)
 {
 	SceUShort16 i = 0;
@@ -177,7 +173,6 @@ void _sceHttpAuthHex(const SceUChar8 *digest, char *hex)
 }
 
 /* One name="value", parameter of the Digest credentials; len gets its length. */
-__attribute__((noinline))
 int _sceHttpAuthDigestParam(char *buf, SceSize size, SceSize *len, const char *name, SceSize nameLen,
 			const char *value, SceBool write)
 {
@@ -194,7 +189,7 @@ int _sceHttpAuthDigestParam(char *buf, SceSize size, SceSize *len, const char *n
 }
 
 /* the request method's name in the Digest computation */
-static inline __attribute__((always_inline)) const char *_sceHttpAuthMethodName(int method)
+static inline const char *_sceHttpAuthMethodName(int method)
 {
 	switch (method) {
 	case SCE_HTTP_METHOD_GET:
@@ -222,7 +217,6 @@ static inline __attribute__((always_inline)) const char *_sceHttpAuthMethodName(
  * needed: response = MD5(HA1:nonce:nc:cnonce:qop:HA2), HA1 = MD5(username:realm:password)
  * (md5-sess: MD5(HA1:nonce:cnonce)), HA2 = MD5(method:uri[:MD5(entity)] for auth-int).
  */
-__attribute__((noinline))
 int _sceHttpAuthDigest(char *buf, SceSize *needed, SceSize size, const char *username,
 		   const char *password, const char *uri, int method, const void *entity,
 		   SceSize entitySize, const HttpAuthDigest *digest)
@@ -364,7 +358,6 @@ int _sceHttpAuthDigest(char *buf, SceSize *needed, SceSize size, const char *use
  * The Digest state of a challenge, in one buffer of the allocator's: the algorithm and qop
  * the response is computed with, and copies of the challenge's strings.
  */
-__attribute__((noinline))
 int _sceHttpAuthDigestInit(const HttpAllocator *allocator, HttpAuthDigest *digest,
 			   const HttpAuthChallenge *challenge)
 {
@@ -489,7 +482,6 @@ out:
 	return ret;
 }
 
-__attribute__((noinline))
 void _sceHttpAuthDigestTerm(HttpAuthDigest *digest)
 {
 	if (digest->buffer != NULL) {
@@ -550,7 +542,6 @@ void _sceHttpAuthDigestTerm(HttpAuthDigest *digest)
 		}								\
 	} while (0)
 
-__attribute__((noinline))
 int _sceHttpSetAuthInfoCallback(int id, SceHttpAuthInfoCallback cbfunc, void *userArg)
 {
 	HttpTemplate *tmpl = NULL, *settings;
@@ -572,7 +563,7 @@ out:
 }
 
 /* parses url into uri, its strings in a buffer of the request's allocator */
-static inline __attribute__((always_inline)) int _sceHttpAuthParseUrl(HttpRequest *req,
+static inline int _sceHttpAuthParseUrl(HttpRequest *req,
 								    SceHttpUriElement *uri,
 								    void **buffer, SceSize *require)
 {
@@ -590,7 +581,7 @@ static inline __attribute__((always_inline)) int _sceHttpAuthParseUrl(HttpReques
 }
 
 /* a lookup key for the proxy the request's connection goes through */
-static inline __attribute__((always_inline)) void _sceHttpAuthProxyKey(HttpAuthCacheKey *key,
+static inline void _sceHttpAuthProxyKey(HttpAuthCacheKey *key,
 								    HttpRequest *req)
 {
 	HttpConnection *conn;
@@ -603,7 +594,7 @@ static inline __attribute__((always_inline)) void _sceHttpAuthProxyKey(HttpAuthC
 }
 
 /* the server's challenge, from the WWW-Authenticate or Proxy-Authenticate header of a 401 or 407 */
-static inline __attribute__((always_inline)) int _sceHttpAuthGetChallenge(HttpRequest *req,
+static inline int _sceHttpAuthGetChallenge(HttpRequest *req,
 									  HttpAuthChallenge *challenge)
 {
 	const char *header = req->responseHeader;
@@ -632,7 +623,6 @@ static inline __attribute__((always_inline)) int _sceHttpAuthGetChallenge(HttpRe
  * template's, the cache's or the application's callback's) and sets the request's
  * Authorization or Proxy-Authorization; 1 when the request is to be sent again.
  */
-__attribute__((noinline))
 int _sceHttpAuthCheckResponse(HttpRequest *req)
 {
 	HttpAuthChallenge challenge;
@@ -866,7 +856,6 @@ out:
 }
 
 /* Proxy-Authorization from the cache, before a request through a proxy is sent */
-__attribute__((noinline))
 int _sceHttpAuthAddProxyAuthorization(HttpRequest *req)
 {
 	HttpAuthCacheKey key;
@@ -892,7 +881,6 @@ int _sceHttpAuthAddProxyAuthorization(HttpRequest *req)
 }
 
 /* Authorization from the cache, before a request is sent */
-__attribute__((noinline))
 int _sceHttpAuthAddAuthorization(HttpRequest *req)
 {
 	HttpAuthCacheKey key;

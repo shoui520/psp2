@@ -173,7 +173,7 @@ out:
 }
 
 /* the first c in s's n bytes, before any NUL */
-static inline __attribute__((always_inline)) const char *_sceHttpsStrnchr(const char *s, SceSize n,
+static inline const char *_sceHttpsStrnchr(const char *s, SceSize n,
 									  char c)
 {
 	SceSize i;

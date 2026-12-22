@@ -469,7 +469,7 @@ int _sceHttpRequestEpollRemove(HttpRequest *req, SceUInt32 kind)
 }
 
 /* a resolver's error as libhttp's */
-__attribute__((noinline)) int _sceHttpResolverGetError(SceNetId rid)
+ int _sceHttpResolverGetError(SceNetId rid)
 {
 	int error;
 	int ret;

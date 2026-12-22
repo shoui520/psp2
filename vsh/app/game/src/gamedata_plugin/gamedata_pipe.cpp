@@ -19,10 +19,10 @@ uint64_t sceKernelGetSystemTimeWide(void);
 class GameDataPipeRingBuffer {
 public:
 	GameDataPipeRingBuffer(SceSize size, int32_t *outError);
-	__attribute__((noinline)) ~GameDataPipeRingBuffer();
+ ~GameDataPipeRingBuffer();
 
-	__attribute__((noinline)) SceSize GetWritableSize();
-	__attribute__((noinline)) SceSize GetReadableSize();
+ SceSize GetWritableSize();
+ SceSize GetReadableSize();
 	void Read(void *dst, SceSize size, SceSize *outRead);
 	void Write(const void *src, SceSize size, SceSize *outWritten);
 
@@ -88,8 +88,8 @@ int32_t gamedataStartPipeThread(const char *name, SceKernelThreadEntry entry, Sc
 
 class ScopedTimeAccum {
 public:
-	__attribute__((noinline)) ScopedTimeAccum(uint64_t *target);
-	__attribute__((noinline)) ~ScopedTimeAccum();
+ ScopedTimeAccum(uint64_t *target);
+ ~ScopedTimeAccum();
 
 	uint64_t m_start;
 	uint64_t *m_target;

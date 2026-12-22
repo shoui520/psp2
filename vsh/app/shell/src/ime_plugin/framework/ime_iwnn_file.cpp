@@ -317,7 +317,7 @@ int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset, int whence)
 	return 0;
 }
 
-static __attribute__((noinline)) int ReadAlignedBlock(ImeIwnnFileHandle *fh, void *dst, SceSize size)
+static int ReadAlignedBlock(ImeIwnnFileHandle *fh, void *dst, SceSize size)
 {
 	ImeIwnnCacheBlock *blk = g_imeIwnnPrimaryPool->tail;
 	int blockIdx = fh->pos / IWNN_CACHE_BLOCK_SIZE;
@@ -340,7 +340,7 @@ static __attribute__((noinline)) int ReadAlignedBlock(ImeIwnnFileHandle *fh, voi
 	return nread;
 }
 
-static __attribute__((noinline)) int ReadUncachedSpan(ImeIwnnFileHandle *fh, char *dst, SceSize size)
+static int ReadUncachedSpan(ImeIwnnFileHandle *fh, char *dst, SceSize size)
 {
 	int origPos = fh->pos;
 	int blockSize = IWNN_CACHE_BLOCK_SIZE;

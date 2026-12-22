@@ -28,11 +28,11 @@ static int s_initialized;
 static char s_buffer[1024];
 static NpBandwidthTest s_test;
 
-static __attribute__((noinline)) int startTest(int mode, SceInt32 initPriority,
+static int startTest(int mode, SceInt32 initPriority,
 					       SceInt32 cpuAffinityMask);
-static __attribute__((noinline)) int testThread(SceSize argSize, void *argBlock);
-static __attribute__((noinline)) int uploadTestThread(SceSize argSize, void *argBlock);
-static __attribute__((noinline)) int downloadTestThread(SceSize argSize, void *argBlock);
+static int testThread(SceSize argSize, void *argBlock);
+static int uploadTestThread(SceSize argSize, void *argBlock);
+static int downloadTestThread(SceSize argSize, void *argBlock);
 
 static int startTest(int mode, SceInt32 initPriority, SceInt32 cpuAffinityMask)
 {

@@ -27,14 +27,14 @@ typedef struct SanitizeJob {
 	void *option;
 } SanitizeJob;
 
-static __attribute__((noinline)) int censorComment(int reqId, const char *comment, void *option);
-static __attribute__((noinline)) int sanitizeComment(int reqId, const char *comment, char *sanitizedComment, void *option);
-static __attribute__((noinline)) int censorCommentJob(SceUID thread, int arg, void *job, int flags);
-static __attribute__((noinline)) int sanitizeCommentJob(SceUID thread, int arg, void *job,
+static int censorComment(int reqId, const char *comment, void *option);
+static int sanitizeComment(int reqId, const char *comment, char *sanitizedComment, void *option);
+static int censorCommentJob(SceUID thread, int arg, void *job, int flags);
+static int sanitizeCommentJob(SceUID thread, int arg, void *job,
 						     int flags);
-static __attribute__((noinline)) int censorCommentDone(SceUID thread, int arg, void *job,
+static int censorCommentDone(SceUID thread, int arg, void *job,
 						     int flags, int result);
-static __attribute__((noinline)) int sanitizeCommentDone(SceUID thread, int arg, void *job,
+static int sanitizeCommentDone(SceUID thread, int arg, void *job,
 						     int flags, int result);
 
 static const NpLookupJobHandler s_jobHandlers[] = {
@@ -42,19 +42,19 @@ static const NpLookupJobHandler s_jobHandlers[] = {
 	{ 1, sanitizeCommentJob, sanitizeCommentDone },
 };
 
-static __attribute__((noinline)) int wordFilterInit(SceBool usesAsync, SceInt32 threadPriority, SceInt32 cpuAffinityMask,
+static int wordFilterInit(SceBool usesAsync, SceInt32 threadPriority, SceInt32 cpuAffinityMask,
 			  void *option);
-static __attribute__((noinline)) int wordFilterTerm(void);
-static __attribute__((noinline)) int isInitialized(void);
-static __attribute__((noinline)) int wordFilterCreateTitleCtx(const SceNpCommunicationId *titleId,
+static int wordFilterTerm(void);
+static int isInitialized(void);
+static int wordFilterCreateTitleCtx(const SceNpCommunicationId *titleId,
 				    const SceNpId *selfNpId);
-static __attribute__((noinline)) int wordFilterDeleteTitleCtx(SceInt32 titleCtxId);
-static __attribute__((noinline)) int wordFilterCreateRequest(SceInt32 titleCtxId);
-static __attribute__((noinline)) int wordFilterDeleteRequest(SceInt32 reqId);
-static __attribute__((noinline)) int wordFilterWaitAsync(SceInt32 reqId, SceInt32 *result);
-static __attribute__((noinline)) int wordFilterPollAsync(SceInt32 reqId, SceInt32 *result);
-static __attribute__((noinline)) int censorCommentAsync(int reqId, const char *comment, void *option);
-static __attribute__((noinline)) int sanitizeCommentAsync(int reqId, const char *comment, char *sanitizedComment,
+static int wordFilterDeleteTitleCtx(SceInt32 titleCtxId);
+static int wordFilterCreateRequest(SceInt32 titleCtxId);
+static int wordFilterDeleteRequest(SceInt32 reqId);
+static int wordFilterWaitAsync(SceInt32 reqId, SceInt32 *result);
+static int wordFilterPollAsync(SceInt32 reqId, SceInt32 *result);
+static int censorCommentAsync(int reqId, const char *comment, void *option);
+static int sanitizeCommentAsync(int reqId, const char *comment, char *sanitizedComment,
 				void *option);
 
 int sceNpWordFilterInit(SceBool usesAsync, SceInt32 threadPriority, SceInt32 cpuAffinityMask,

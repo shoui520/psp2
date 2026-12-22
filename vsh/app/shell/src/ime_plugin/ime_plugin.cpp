@@ -141,7 +141,6 @@ static void imeExit(Plugin *plugin)
 	ImeFramework::Terminate();
 }
 
-__attribute__((noinline))
 static void imeRegisterModule(Module *module)
 {
 	s_imeStarted = false;
@@ -279,22 +278,21 @@ static int imeClearUserDic(void)
 	return 0;
 }
 
-__attribute__((noinline)) memory::HeapAllocator *ImeGetHeap(void)
+ memory::HeapAllocator *ImeGetHeap(void)
 {
 	return g_imeHeap;
 }
 
-__attribute__((noinline)) memory::HeapAllocator *ImeGetStringHeap(void)
+ memory::HeapAllocator *ImeGetStringHeap(void)
 {
 	return g_imeStringHeap;
 }
 
-__attribute__((noinline)) ImeFramework *ImeGetFramework(void)
+ ImeFramework *ImeGetFramework(void)
 {
 	return g_imeFramework;
 }
 
-__attribute__((noinline))
 static void imeRunInitArray(void)
 {
 	void (**init)(void);
@@ -310,7 +308,6 @@ static void imeRunInitArray(void)
 	}
 }
 
-__attribute__((noinline))
 static void imeRunFini(void)
 {
 	__cxa_finalize(&__dso_handle);

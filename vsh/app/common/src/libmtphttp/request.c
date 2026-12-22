@@ -6,7 +6,6 @@
 #include "http_internal.h"
 
 /* req's Cookie header from the cookie jar, passed to the send callback first when set */
-__attribute__((noinline))
 int _sceHttpRequestAddCookieHeader(HttpRequest *req)
 {
 	HttpCookieMatch *match = NULL;
@@ -57,7 +56,6 @@ out:
 }
 
 /* "<name> libhttp/<system version> (PS Vita)", or with buf NULL its size */
-__attribute__((noinline))
 int _sceHttpMakeUserAgent(char *buf, const char *name, SceSize *size)
 {
 	char version[8];

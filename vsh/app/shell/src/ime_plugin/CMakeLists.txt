@@ -99,3 +99,7 @@ set_source_files_properties(
 	framework/ime_hid_keymap_zh.cpp
 	unit/ime_backend_european.cpp
 	PROPERTIES COMPILE_OPTIONS -Xrelaxalias=0)
+set_property(SOURCE ime_plugin.cpp APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_Z10imeRunFiniv+_Z15ImeGetFrameworkv+_Z15imeRunInitArrayv+_Z17imeRegisterModulePN3paf6ModuleE")
+set_property(SOURCE unit/ime_backend_common.cpp APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=_ZN19ImeLatinFuzzyFilter10ClearPairsEv+_ZN19ImeLatinFuzzyFilter7AddPairEtt")
+set_property(SOURCE iwnn/iwnn_fio.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=IwnnExtDicReadRaw")
+set_property(SOURCE iwnn/iwnn_api.c APPEND PROPERTY COMPILE_OPTIONS "-Xnoinline=FetchSubInfoInternal+IwnnGetResultPool")

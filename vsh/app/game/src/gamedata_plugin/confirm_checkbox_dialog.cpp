@@ -20,7 +20,7 @@
 
 extern void onConfirmDialogButton(int32_t dialogId, int32_t button, void *userData);
 extern int32_t GetPartChecked(int32_t id, int32_t index, bool *checked);
-extern "C" __attribute__((noinline)) void closeConfirmCheckboxDialog(SceInt32 dialogId);
+extern "C" void closeConfirmCheckboxDialog(SceInt32 dialogId);
 
 namespace {
 

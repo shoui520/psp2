@@ -102,7 +102,7 @@ extern "C" int module_stop(SceSize argSize, const void *argp)
 	return 0;
 }
 
-static __attribute__((noinline)) void cameraImportDialogInit(SceSize argSize, const void *argp)
+static void cameraImportDialogInit(SceSize argSize, const void *argp)
 {
 	(void)argSize;
 	__dso_handle = &__dso_handle;
@@ -122,7 +122,7 @@ static __attribute__((noinline)) void cameraImportDialogInit(SceSize argSize, co
 	(*(Module *const *)argp)->SetInterface(0, &s_moduleInterface);
 }
 
-static __attribute__((noinline)) void cameraImportDialogTerm(void)
+static void cameraImportDialogTerm(void)
 {
 	__cxa_finalize(&__dso_handle);
 }

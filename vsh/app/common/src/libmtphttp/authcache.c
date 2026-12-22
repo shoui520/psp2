@@ -13,7 +13,7 @@ HttpAuthCacheEntry *g_httpAuthCacheTail = NULL;
 SceBool g_httpAuthCacheInitialized = 0;
 
 /* takes entry out of the cache's list */
-static inline __attribute__((always_inline)) void _sceHttpAuthCacheUnlink(HttpAuthCacheEntry *entry)
+static inline void _sceHttpAuthCacheUnlink(HttpAuthCacheEntry *entry)
 {
 	HttpAuthCacheEntry *prev = entry->prev, *next = entry->next;
 
@@ -33,7 +33,6 @@ static inline __attribute__((always_inline)) void _sceHttpAuthCacheUnlink(HttpAu
 }
 
 /* frees entry once nothing holds it */
-__attribute__((noinline))
 void _sceHttpAuthCacheRemove(HttpAuthCacheEntry *entry)
 {
 	if (entry->refCount != 0)
@@ -52,7 +51,6 @@ void _sceHttpAuthCacheRemove(HttpAuthCacheEntry *entry)
 		g_httpAuthCacheCount--;
 }
 
-__attribute__((noinline))
 int _sceHttpAuthCacheInit(void)
 {
 	int ret;
@@ -70,7 +68,6 @@ int _sceHttpAuthCacheInit(void)
 	return 0;
 }
 
-__attribute__((noinline))
 int _sceHttpAuthCacheTerm(void)
 {
 	HttpAuthCacheEntry *entry, *next;
@@ -94,7 +91,6 @@ int _sceHttpAuthCacheTerm(void)
 }
 
 /* drops a request's hold on entry */
-__attribute__((noinline))
 int _sceHttpAuthCacheRelease(HttpAuthCacheEntry *entry)
 {
 	int ret;
@@ -110,7 +106,6 @@ int _sceHttpAuthCacheRelease(HttpAuthCacheEntry *entry)
 }
 
 /* drops a request's hold on entry and frees it if it was the last (the server refused it) */
-__attribute__((noinline))
 int _sceHttpAuthCacheDelete(HttpAuthCacheEntry *entry)
 {
 	int ret;
@@ -127,7 +122,6 @@ int _sceHttpAuthCacheDelete(HttpAuthCacheEntry *entry)
 }
 
 /* the server took entry's credentials: they are sent unasked from now on */
-__attribute__((noinline))
 int _sceHttpAuthCacheConfirm(HttpAuthCacheEntry *entry)
 {
 	int ret;
@@ -141,7 +135,6 @@ int _sceHttpAuthCacheConfirm(HttpAuthCacheEntry *entry)
 	return sceKernelUnlockLwMutex(&g_httpAuthCacheLock, 1);
 }
 
-__attribute__((noinline))
 int _sceHttpAuthCacheGetCredentials(const HttpAuthCacheEntry *entry, char *username,
 				    char *password)
 {
@@ -158,14 +151,12 @@ int _sceHttpAuthCacheGetCredentials(const HttpAuthCacheEntry *entry, char *usern
 	return ret;
 }
 
-__attribute__((noinline))
 void _sceHttpAuthCacheFreeHeader(char *header)
 {
 	_sceHttpDefaultFree(header);
 }
 
 /* the Authorization header entry's credentials make for key's request, into *key->header */
-__attribute__((noinline))
 int _sceHttpAuthCacheMakeHeader(HttpAuthCacheKey *key, const void *entity, SceSize entitySize,
 				HttpAuthCacheEntry *entry)
 {
@@ -223,7 +214,6 @@ out:
 }
 
 /* a copy of src with its strings in one buffer of the library's pool */
-__attribute__((noinline))
 int _sceHttpAuthChallengeCopy(HttpAuthChallenge *dst, char **buffer, const HttpAuthChallenge *src)
 {
 	char *p;
@@ -279,7 +269,6 @@ int _sceHttpAuthChallengeCopy(HttpAuthChallenge *dst, char **buffer, const HttpA
  * the challenge's type and realm, and takes the challenge; otherwise only confirmed entries
  * count, and the Authorization header is made from it.
  */
-__attribute__((noinline))
 int _sceHttpAuthCacheSearch(HttpAuthCacheKey *key, const void *entity, SceSize entitySize,
 			    int type, const char *realm, HttpAuthCacheEntry **entry,
 			    const HttpAuthChallenge *challenge, SceBool anyPath,
@@ -379,7 +368,6 @@ out:
 }
 
 /* the confirmed credentials for key's request, with its Authorization header */
-__attribute__((noinline))
 int _sceHttpAuthCacheLookup(HttpAuthCacheKey *key, const void *entity, SceSize entitySize,
 			    HttpAuthCacheEntry **entry, SceBool anyPath, SceBool proxy)
 {
@@ -388,7 +376,6 @@ int _sceHttpAuthCacheLookup(HttpAuthCacheKey *key, const void *entity, SceSize e
 }
 
 /* the credentials kept for a new challenge */
-__attribute__((noinline))
 int _sceHttpAuthCacheFind(HttpAuthCacheKey *key, const void *entity, SceSize entitySize,
 			  int type, const char *realm, HttpAuthCacheEntry **entry,
 			  const HttpAuthChallenge *challenge, SceBool anyPath, SceBool proxy)
@@ -401,7 +388,6 @@ int _sceHttpAuthCacheFind(HttpAuthCacheKey *key, const void *entity, SceSize ent
  * Keeps username and password for challenge, for key's server (proxy: the proxy's), held by
  * the caller. A full cache frees one entry nothing holds instead, and keeps nothing.
  */
-__attribute__((noinline))
 int _sceHttpAuthCacheAdd(HttpAuthCacheKey *key, const HttpAuthChallenge *challenge,
 			 const char *username, const char *password, HttpAuthCacheEntry **entry,
 			 SceBool save, SceBool proxy)

@@ -56,7 +56,6 @@ static void _sceHttpsSslMessageCallback(void)
 }
 
 /* a debug message by number, its messages compiled out (one break each, as Sony's table) */
-__attribute__((noinline))
 static int _sceHttpsDebugMessage(int id, int arg)
 {
 	switch (id) {
@@ -340,7 +339,6 @@ fail:
 }
 
 /* what an SSL read or write's result ret means for conn */
-__attribute__((noinline))
 static int _sceHttpsSslResult(HttpConnection *conn, int ret)
 {
 	switch (SceSslInternal_2F0FC3CD(conn->ssl, ret)) {
@@ -433,7 +431,7 @@ int _sceHttpsClose(HttpConnection *conn)
 }
 
 /* the SSL layer's errors (cert.c's) as libhttp's */
-static inline __attribute__((always_inline)) int _sceHttpsSslError(int err)
+static inline int _sceHttpsSslError(int err)
 {
 	switch (err) {
 	case HTTPS_SSL_ERROR_INVALID_VALUE:

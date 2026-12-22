@@ -502,7 +502,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 	return 0;
 }
 
-static __attribute__((noinline)) int LearnBinarySearchSlice(struct IwnnClassState *state, const uint32_t *dicHdr,
+static int LearnBinarySearchSlice(struct IwnnClassState *state, const uint32_t *dicHdr,
 				  uint8_t op, const uint16_t *targetStr, uint16_t targetLen,
 				  uint16_t loBound, uint16_t hiBound,
 				  uint16_t *outStart, uint16_t *outEnd, uint8_t *outOutOfRange)
@@ -784,7 +784,7 @@ static int16_t LearnCountSameYomiChain(struct IwnnClassState *state, const uint3
 	return 0;
 }
 
-static __attribute__((noinline)) int LearnCheckChainAvail(struct IwnnClassState *state, const uint32_t *dicHdr,
+static int LearnCheckChainAvail(struct IwnnClassState *state, const uint32_t *dicHdr,
 				uint16_t wordIdx)
 {
 	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
@@ -1181,7 +1181,7 @@ static int LearnPredictBinaryRange(struct IwnnClassState *state, const uint32_t 
 	return 1;
 }
 
-static __attribute__((noinline)) int LearnStepBestCand(
+static int LearnStepBestCand(
 	struct IwnnClassState *state, const struct IwnnSearchKey *key,
 	struct IwnnWordStem *stem, uint8_t op,
 	const uint32_t *dicHdr, const uint8_t *queueBase,
@@ -1849,7 +1849,7 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 	return 1;
 }
 
-static __attribute__((noinline)) int LearnSearchWithCache(
+static int LearnSearchWithCache(
 	struct IwnnClassState *state, const struct IwnnSearchKey *key,
 	struct IwnnWordStem *stem, uint8_t op, uint16_t dicIdx)
 {
@@ -1966,7 +1966,7 @@ static __attribute__((noinline)) int LearnSearchWithCache(
 	return 1;
 }
 
-static __attribute__((noinline)) int LearnPopulatePredictCache(
+static int LearnPopulatePredictCache(
 	struct IwnnClassState *state, const struct IwnnSearchKey *key,
 	struct IwnnWordStem *stem, uint8_t op, uint16_t dicIdx)
 {
