@@ -33,6 +33,20 @@ struct CellHasId : std::binary_function<SPI::CellTower, CellId, bool> {
 	}
 };
 
+struct CellRssiLess {
+	bool operator()(const KnownCell &a, const KnownCell &b) const
+	{
+		return a.first.rssi < b.first.rssi;
+	}
+};
+
+struct KnownCellTimestampLess {
+	bool operator()(const KnownCell &a, const KnownCell &b) const
+	{
+		return static_cast<long>(b.first.timestamp - a.first.timestamp) > 0;
+	}
+};
+
 } /* namespace */
 } /* namespace WPS */
 
@@ -163,15 +177,7 @@ unsigned int CellPositioning::calculateHpe(const KnownCell &strongest,
 void CellPositioning::getLatestTimestamp(unsigned long &outTimestamp,
 	const std::vector<KnownCell> &cells)
 {
-	std::vector<KnownCell>::const_iterator best = cells.begin();
-	if (best != cells.end()) {
-		for (std::vector<KnownCell>::const_iterator it = best + 1;
-			it != cells.end(); ++it) {
-			if (static_cast<long>(it->first.timestamp - best->first.timestamp) > 0)
-				best = it;
-		}
-	}
-	outTimestamp = best->first.timestamp;
+	outTimestamp = std::max_element(cells.begin(), cells.end(), KnownCellTimestampLess())->first.timestamp;
 }
 
 /* 0x8101dbb0 */
@@ -228,15 +234,7 @@ void CellPositioning::filterCluster(const KnownCell &strongest,
 /* 0x8101dd94 */
 KnownCell CellPositioning::findStrongest(const std::vector<KnownCell> &cells)
 {
-	std::vector<KnownCell>::const_iterator best = cells.begin();
-	if (best != cells.end()) {
-		for (std::vector<KnownCell>::const_iterator it = best + 1;
-			it != cells.end(); ++it) {
-			if (best->first.rssi < it->first.rssi)
-				best = it;
-		}
-	}
-	return *best;
+	return *std::max_element(cells.begin(), cells.end(), CellRssiLess());
 }
 
 /* 0x8101ddf2 */
