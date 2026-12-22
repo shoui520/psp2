@@ -846,10 +846,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 	} else if (param.name == "reset_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/reset_plugin.rco";
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* resetPluginInit */
+		param.init_func = resetPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
-		param.exit_func = emptyPluginFn; /* resetPluginExit */
+		param.exit_func = resetPluginExit;
 	} else if (param.name == "powersave_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = powersaveSettingsPluginInit;

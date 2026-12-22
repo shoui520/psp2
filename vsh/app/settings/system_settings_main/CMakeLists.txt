@@ -129,14 +129,24 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/common/view_icon_job.cpp
 	${SETTINGS_ROOT}/common/app_config_common.cpp
 	${SETTINGS_ROOT}/common/appinfo_ipc_client.cpp
+	${SETTINGS_ROOT}/common/storage_util.c
+	${SETTINGS_ROOT}/common/livearea_util.cpp
 	${SETTINGS_ROOT}/location_settings_plugin/location_settings_plugin.cpp
 	${SETTINGS_ROOT}/network_settings_plugin/network_settings_plugin.cpp
 	${SETTINGS_ROOT}/notification_settings_plugin/notification_settings_plugin.cpp
 	${SETTINGS_ROOT}/peripherals_settings_plugin/peripherals_settings_plugin.cpp
 	${SETTINGS_ROOT}/powersave_settings_plugin/powersave_settings_plugin.cpp
+	${SETTINGS_ROOT}/reset_plugin/reset_plugin.cpp
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
+	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/system_error.cpp
+	${PSP2_SRC}/vsh/app/common/src/format_util/format_partition.c
+	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
+	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
+	${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_format_stub.c
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_segment_source.cpp
 	${PSP2_SRC}/vsh/cdlg/src/savedata_dialog/basic_visualizer.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/firstboot_plugin/display_area_setting.cpp
@@ -218,7 +228,19 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/vsh/app/telephony/common/include
 	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common
 	${PSP2_SRC}/sys/internal/usermode/src
+	${PSP2_SRC}/sys/internal/usermode/src/fsutil
+	${PSP2_SRC}/sys/internal/kernel/src/appmgr
+	${PSP2_SRC}/vsh/app/common/src/format_util
 	${PSP2_SRC}/sys/internal/include
+)
+
+# Wave 8a: fat_format.c + partition.c user-mode formatter properties
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/kernel/src/appmgr/fat_format.c
+	${PSP2_SRC}/sys/internal/usermode/src/fsutil/partition.c
+	PROPERTIES
+	COMPILE_DEFINITIONS "memset=sceClibMemset;memcpy=sceClibMemcpy_safe"
+	COMPILE_OPTIONS "-UFW_DEBUG;-DFW_DEBUG=1;-DFAT_FORMAT_USER_KEEP_INLINE;-include;${PSP2_SRC}/vsh/app/shell/src/auth_reset_plugin/auth_reset_fat_compat.h;-Xautoinlinesize=0;-Xrelaxalias=0"
 )
 
 # Wave 4: console_info_plugin — match Sony's out-of-line TriggerUtilSettingsApi::C1 (0x81037b2c)

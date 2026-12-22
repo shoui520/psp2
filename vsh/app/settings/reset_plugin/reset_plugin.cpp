@@ -1,0 +1,1691 @@
+/*
+ * SceSettings reset_plugin (0x810b83a4..0x810bf972 CEX):
+ * Clear Learning Dictionary, Format Memory Card, Restore Settings, Restore This System.
+ */
+#include <stddef.h>
+#include <stdint.h>
+#include <scetypes.h>
+#include <kernel/iofilemgr.h>
+#include <kernel/modulemgr.h>
+#include <libkernel/libkernel.h>
+#include <libsysmodule.h>
+#include <vshbridge.h>
+#include <std/stdio.h>
+#include <std/stdlib.h>
+#include <std/string.h>
+#include <framework.h>
+#include <plugin.h>
+#include <common/main_thread_call_list.h>
+#include <common/property_list.h>
+#include <common/shared_ptr.h>
+#include <file/localfile.h>
+#include <dir/dir.h>
+#include <graphics/surface/surface.h>
+#include <ime/ime.h>
+#include <system/system.h>
+#include <thread/thread.h>
+#include <job/job.h>
+#include <widget/core/widget.h>
+#include <widget/w_box.h>
+#include <widget/w_button.h>
+#include <widget/w_busyindicator.h>
+#include <widget/w_check_box.h>
+#include <widget/w_list_item.h>
+#include <widget/w_list_view.h>
+#include <widget/w_plane.h>
+#include <widget/w_scene.h>
+#include <widget/w_text.h>
+#include <common_gui_dialog/common_gui_dialog.h>
+#include <ui_manager.h>
+#include <data_accessor.h>
+#include <telephony_internal.h>
+#include <vsh/app/common/src/format_util/format_partition.h>
+#include <vsh/app/settings/common/storage_util.h>
+#include <vsh/app/settings/common/livearea_util.h>
+#include <vsh/lowlayer/src/shell_svc/shell_util.h>
+#include "reset_plugin.h"
+
+/* External declarations from system_settings_core & system libs */
+void AuthPluginPreInit(paf::Plugin::InitParam2 *param);
+void AuthPluginInit(paf::Plugin *plugin);
+void AuthPluginStart(paf::Plugin *plugin);
+void AuthPluginStop(paf::Plugin *plugin);
+void AuthPluginTerm(paf::Plugin *plugin);
+void showSystemError(int32_t err, int32_t flag);
+
+struct SettingsDialogOpenParam {
+	const char *pageName;
+	paf::wstring title;
+	paf::Plugin *targetPlugin;
+	SceUInt32 animFlags;
+};
+
+struct SettingsDialogButtonParam {
+	paf::wstring label;
+	paf::ui::HandlerCB callback;
+};
+
+class SettingsDialogPage {
+public:
+	SettingsDialogPage()
+		: m_scene(NULL), m_targetPlugin(NULL), m_mainPlugin(NULL),
+		  m_animFlags(0), m_closing(0) {}
+	SceInt32 open(const SettingsDialogOpenParam *param);
+	void close(SceInt32 animFlags);
+	paf::ui::Box *getContainerBox();
+	paf::ui::Text *addText(const char *id, const paf::wstring &text, paf::ui::Widget *parent);
+	SceInt32 setupButton(const SettingsDialogButtonParam &param, const char *buttonId,
+			     paf::ui::Widget *parent, void *userData);
+
+	paf::string m_pageName;
+	paf::ui::Scene *m_scene;
+	paf::Plugin *m_targetPlugin;
+	paf::Plugin *m_mainPlugin;
+	SceUInt32 m_animFlags;
+	volatile SceInt32 m_closing;
+};
+
+struct AuthPluginInterface {
+	SceInt32 (*startAuth)(SceInt16 type, SceInt16 mode,
+			      void (*callback)(SceInt32 result, void *userData), void *userData);
+	void (*cancelAuth)(void);
+	SceInt32 (*isPasscodeSet)(SceInt16 type, bool *outHasPasscode);
+};
+
+extern "C" {
+extern const char s_okButtonId[];
+extern const char s_cancelButtonId[];
+
+SceInt32 sceRegMgrSetKeyInt(const char *category, const char *name, SceInt32 value);
+SceInt32 sceErrorHistoryClearError(SceInt32 flags);
+SceInt32 SceNetCtl_2FB386D9(void);
+SceInt32 scePowerCancelRequest(void);
+SceInt32 sceKernelPowerLock(SceInt32 type);
+SceInt32 sceKernelPowerUnlock(SceInt32 type);
+SceInt32 sceKernelPowerTick(SceInt32 type);
+SceInt32 sceScreenShotEnable(void);
+SceInt32 sceScreenShotDisable(void);
+SceInt32 sceNpDrmCheckActData(int *actType, int *versionFlag, SceUInt64 *accountId,
+			      SceUInt64 *startTime, SceUInt64 *endTime);
+SceInt32 sceNpDrmRemoveActData(SceUInt64 *accountId);
+SceInt32 KdcGetActInfo(int *pActType, int *pVersion, SceUInt64 *pAccountId,
+		       SceUInt64 *pStartTime, SceUInt64 *pEndTime);
+SceInt32 mlndl_15B43EC9(SceInt32 *outStatus);
+SceInt32 SceLibLocationPermission_94C110F2(void);
+DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
+#if FW_TYPE_TOOL
+int vshRtcSetCurrentDebugNetworkTick(const void *tick);
+#endif
+}
+
+#define RESET_SHELL_LOCK_BASIC	0x0017u
+#define RESET_SHELL_LOCK_ALL	0x07FFu
+#define RESET_VSH_MOUNT_UR0	0x600
+#define RESET_VSH_MOUNT_UD0	0x700
+#define RESET_VSH_MOUNT_UX0	0x800
+
+#define FIND_CHILD_OF_TYPE(parent, hash, type)                                                     \
+	(((parent)->FindChild(paf::IDParam("", (hash)), 0) != NULL &&                              \
+	  (parent)->FindChild(paf::IDParam("", (hash)), 0)->IsInherit(type::TypeName())) ?         \
+		 static_cast<type *>((parent)->FindChild(paf::IDParam("", (hash)), 0)) :           \
+		 NULL)
+
+/* ========================================================================= */
+/* Globals                                                                   */
+/* ========================================================================= */
+
+static ResetSequenceBase *s_currentSequence = NULL;		/* 0x81295ff8 */
+static ResetSequenceBase *s_subSequence = NULL;			/* 0x81295ffc */
+static ResetDeactivateJob *s_deactivateJob = NULL;		/* 0x81296030 */
+static bool s_needOverlayWallpaper = false;			/* 0x81296034 */
+
+/* ========================================================================= */
+/* Plugin Callbacks (0x810b83e8..0x810b95e0)                                 */
+/* ========================================================================= */
+
+static void onStartPageTransition(const char *pageId, SceInt32 type, paf::ui::Scene *page)
+{
+	(void)type;
+	(void)page;
+
+	if (pageId == NULL)
+		return;
+
+	if (sce_paf_strcmp(pageId, "format_mc_for_promote") == 0) {
+		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+		if (mainPlugin != NULL) {
+			paf::ui::Scene *bgRoot = UIManager::getBgPageRoot();
+			if (bgRoot != NULL) {
+				paf::ui::Widget *bg =
+					bgRoot->FindChild(paf::IDParam("", 0xCB7CA879u), 0);
+				if (bg != NULL) {
+					paf::math::v4 black(0.0f, 0.0f, 0.0f, 1.0f);
+					bg->SetColor(black, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+				}
+				paf::ui::Widget *titlePlane =
+					bgRoot->FindChild(paf::IDParam("", 0xBEBF0207u), 0);
+				if (titlePlane != NULL)
+					ScePafWidget_4588699E(titlePlane, NULL, 2, 0.0f, NULL);
+			}
+		}
+		UIManager::hideFooter();
+	}
+}
+
+static void onPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page)
+{
+	if (pageId == NULL)
+		return;
+
+	if (sce_paf_strcmp(pageId, "reset") == 0) {
+		if (type == 1) {
+			if (s_currentSequence != NULL) {
+				delete s_currentSequence;
+				s_currentSequence = NULL;
+			}
+			if (s_subSequence != NULL) {
+				delete s_subSequence;
+				s_subSequence = NULL;
+			}
+		}
+		return;
+	}
+
+	if (sce_paf_strcmp(pageId, "clear_learning_dictionary") == 0) {
+		if (s_currentSequence != NULL) {
+			delete s_currentSequence;
+			s_currentSequence = NULL;
+		}
+		s_currentSequence = new ClearLearningDictSequence(
+			page,
+			paf::IDParam("", 0xC3DD9E2Du),
+			paf::IDParam("", 0x632B6733u),
+			paf::IDParam("", 0x736EBEF3u),
+			paf::IDParam(""),
+			paf::IDParam(""));
+		s_currentSequence->start();
+	} else if (sce_paf_strcmp(pageId, "format_mc") == 0) {
+		if (vshCheckMemoryCard(1) != 0 && vshCheckMemoryCard(2) != 0) {
+			paf::Plugin *plugin = paf::Plugin::Find("reset_plugin");
+			CommonGuiLayoutDialogParam param;
+			param.resourcePlugin = plugin;
+			param.text = plugin->GetString(paf::IDParam("", 0xDC27698Fu));
+			SceCommonGuiDialog_CCFCD9A6(&param);
+		} else {
+			if (s_currentSequence != NULL) {
+				delete s_currentSequence;
+				s_currentSequence = NULL;
+			}
+			s_currentSequence = new FormatMcSequence(
+				page,
+				paf::IDParam("", 0xAF10EBF4u),
+				paf::IDParam("", 0xA5B3C266u),
+				paf::IDParam("", 0xDBCD0C43u),
+				paf::IDParam("", 0x6682B9DAu),
+				paf::IDParam("", 0xBFC9F606u));
+			s_currentSequence->start();
+		}
+	} else if (sce_paf_strcmp(pageId, "format_mc_for_promote") == 0) {
+		if (s_currentSequence != NULL) {
+			delete s_currentSequence;
+			s_currentSequence = NULL;
+		}
+		FormatMcForPromoteSequence *seq = new FormatMcForPromoteSequence(
+			page,
+			paf::IDParam("", 0xAF10EBF4u),
+			paf::IDParam("", 0xA5B3C266u),
+			paf::IDParam("", 0xDBCD0C43u),
+			paf::IDParam("", 0x6682B9DAu),
+			paf::IDParam("", 0xBFC9F606u));
+		seq->m_formatExternal = true;
+		s_currentSequence = seq;
+		s_currentSequence->openDoingPage();
+	} else if (sce_paf_strcmp(pageId, "init_setting") == 0) {
+		if (s_currentSequence != NULL) {
+			delete s_currentSequence;
+			s_currentSequence = NULL;
+		}
+		s_currentSequence = new InitSettingSequence(
+			page,
+			paf::IDParam("", 0xED943F34u),
+			paf::IDParam("", 0x6DE6166Du),
+			paf::IDParam("", 0x141C70C5u),
+			paf::IDParam(""),
+			paf::IDParam("", 0x03B30E8Eu));
+		s_currentSequence->start();
+	} else if (sce_paf_strcmp(pageId, "init_console") == 0) {
+		if (s_currentSequence != NULL) {
+			delete s_currentSequence;
+			s_currentSequence = NULL;
+		}
+		s_currentSequence = new InitConsoleSequence(
+			page,
+			paf::IDParam("", 0x8FEC3B0Du),
+			paf::IDParam("", 0x6DE6166Du),
+			paf::IDParam("", 0x141C70C5u),
+			paf::IDParam(""),
+			paf::IDParam("", 0xE57A661Fu));
+		s_currentSequence->start();
+	} else if (sce_paf_strcmp(pageId, "format_mc_from_init_console") == 0) {
+		if (s_subSequence != NULL) {
+			delete s_subSequence;
+			s_subSequence = NULL;
+		}
+		s_subSequence = new FormatMcFromInitConsoleSequence(
+			page,
+			paf::IDParam("", 0xAF10EBF4u),
+			paf::IDParam("", 0xA5B3C266u),
+			paf::IDParam("", 0xDBCD0C43u),
+			paf::IDParam("", 0x6682B9DAu),
+			paf::IDParam("", 0xBFC9F606u));
+		s_subSequence->start();
+	}
+}
+
+static SceInt32 onCheckVisible(const char *elementId, bool *visible)
+{
+	if (elementId == NULL || visible == NULL)
+		return (SceInt32)0x80100801u;
+
+	if (sce_paf_strcmp(elementId, "format_mc_for_promote") == 0) {
+		*visible = false;
+		return 0;
+	}
+	if (sce_paf_strcmp(elementId, "format_mc_from_init_console") == 0) {
+		*visible = false;
+		return 0;
+	}
+	if (paf::system::Model::GetType() == 1 &&
+	    sce_paf_strcmp(elementId, "restore_start_screen") == 0) {
+		*visible = false;
+		return 0;
+	}
+	*visible = true;
+	return 0;
+}
+
+static SceInt32 onPreCreate(const char *elementId, Element *element)
+{
+	if (elementId == NULL || element == NULL)
+		return (SceInt32)0x80100801u;
+	if (paf::Plugin::Find("reset_plugin") == NULL)
+		return (SceInt32)0x801008A1u;
+	return 0;
+}
+
+static SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget)
+{
+	if (elementId == NULL || widget == NULL)
+		return (SceInt32)0x80100801u;
+	return 0;
+}
+
+static SceInt32 onPress(const char *elementId, const char *newValue, paf::ui::Widget *widget)
+{
+	(void)newValue;
+	if (elementId == NULL || widget == NULL)
+		return (SceInt32)0x80100801u;
+	if (paf::Plugin::Find("reset_plugin") == NULL)
+		return (SceInt32)0x801008A1u;
+	return 0;
+}
+
+static AppSettingsInterfaceCallbacks s_resetPluginInterface = {
+	onStartPageTransition,
+	onPageActivate,
+	NULL,
+	onCheckVisible,
+	onPreCreate,
+	onPostCreate,
+	onPress,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+};
+
+void resetPluginInit(paf::Plugin *plugin)
+{
+	plugin->SetInterface(1, &s_resetPluginInterface);
+	s_currentSequence = NULL;
+}
+
+void resetPluginExit(paf::Plugin *plugin)
+{
+	(void)plugin;
+	if (s_currentSequence != NULL) {
+		delete s_currentSequence;
+		s_currentSequence = NULL;
+	}
+}
+
+/* ========================================================================= */
+/* ResetSequenceBase (0x810b95e0..0x810bb272)                                */
+/* ========================================================================= */
+
+ResetSequenceBase::ResetSequenceBase(
+	paf::ui::Scene *page,
+	const paf::IDParam &titleId,
+	const paf::IDParam &doingMsgId,
+	const paf::IDParam &doneMsgId,
+	const paf::IDParam &errorMsgId,
+	const paf::IDParam &confirmMsgId)
+	: m_titleId(titleId)
+	, m_doingMsgId(doingMsgId)
+	, m_doneMsgId(doneMsgId)
+	, m_errorMsgId(errorMsgId)
+	, m_confirmMsgId(confirmMsgId)
+	, m_plugin(NULL)
+	, m_page(page)
+	, m_authPlugin(NULL)
+	, m_jobQueue(NULL)
+	, m_dialogPage(NULL)
+	, m_needRestart(false)
+	, m_appsClosed(false)
+	, m_mutex(NULL)
+	, m_cond(NULL)
+	, m_shellUtilResult(-1)
+{
+	m_plugin = paf::Plugin::Find("reset_plugin");
+
+	paf::job::JobQueue::Option opt;
+	opt.priority = 0x10000100;
+	opt.stackSize = 0x4000;
+	opt.numThreads = 1;
+	m_jobQueue = new paf::job::JobQueue("SceSettingsResetJobQueue", &opt);
+
+	m_mutex = new paf::thread::Mutex("SceSettingsResetWaitShellUtil", 0);
+	m_cond = new paf::thread::Cond(*m_mutex, "SceSettingsResetWaitShellUtil", 0);
+}
+
+ResetSequenceBase::~ResetSequenceBase()
+{
+	if (m_cond != NULL)
+		delete m_cond;
+	if (m_mutex != NULL)
+		delete m_mutex;
+	if (m_authPlugin != NULL && !paf::Framework::Instance()->IsShutdownRequested())
+		paf::Plugin::UnloadAsync(m_authPlugin, NULL, 0);
+	if (m_jobQueue != NULL)
+		delete m_jobQueue;
+}
+
+void ResetSequenceBase::onAuthPluginLoaded(paf::Plugin *plugin)
+{
+	paf::Plugin::Argument arg = plugin->GetArg("self", NULL);
+	ResetSequenceBase *self = reinterpret_cast<ResetSequenceBase *>((int32_t)arg);
+	if (self != NULL)
+		self->m_authPlugin = plugin;
+}
+
+SceInt32 ResetSequenceBase::start()
+{
+	if (needAuthOnStart() || needAuthOnConfirm()) {
+		paf::Plugin *authPlugin = paf::Plugin::Find("auth_plugin");
+		if (authPlugin != NULL) {
+			m_authPlugin = authPlugin;
+		} else {
+			paf::Plugin::InitParam param;
+			param.name = "auth_plugin";
+			param.caller_name = "reset_plugin";
+			param.set_param_func = AuthPluginPreInit;
+			param.init_func = AuthPluginInit;
+			param.start_func = AuthPluginStart;
+			param.stop_func = AuthPluginStop;
+			param.exit_func = AuthPluginTerm;
+			param.resource_file = "vs0:vsh/common/auth_plugin.rco";
+			param.arguments["self"] = paf::Plugin::Argument((int32_t)this);
+			paf::Plugin::LoadAsync(param, onAuthPluginLoaded, 0);
+		}
+	}
+	return 0;
+}
+
+void ResetSequenceBase::onButtonPress(SceInt32 type, paf::ui::Handler *handler,
+				      paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)event;
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	paf::ui::Button *btn = NULL;
+	if (handler != NULL &&
+	    static_cast<paf::ui::Widget *>(handler)->IsInherit(paf::ui::Button::TypeName()))
+		btn = static_cast<paf::ui::Button *>(handler);
+	btn->Disable(false);
+	if (sce_paf_strcmp(btn->m_name.GetID().c_str(), s_cancelButtonId) == 0) {
+		self->onCancel();
+		return;
+	}
+	if (!self->checkDeactivateAndPrompt()) {
+		if (!self->confirmCloseAppsBeforeDeactivate())
+			self->showFinalConfirmDialog();
+	}
+}
+
+void ResetSequenceBase::onCloseAppsBeforeDeactivateResult(SceInt32 dialogId, SceInt32 buttonId,
+							  void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	SceCommonGuiDialog_BC311DC0(dialogId);
+	if (buttonId == 4)
+		self->showFinalConfirmDialog();
+	else
+		self->onCancel();
+}
+
+bool ResetSequenceBase::confirmCloseAppsBeforeDeactivate()
+{
+	if (!needCloseApps() || m_appsClosed)
+		return false;
+
+	paf::wstring msg(m_plugin->GetString(paf::IDParam("", 0x38728B58u)));
+	paf::wstring empty;
+	SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+				    onCloseAppsBeforeDeactivateResult, this);
+	return true;
+}
+
+void ResetSequenceBase::onDeactivateConfirmResult(SceInt32 dialogId, SceInt32 buttonId,
+						  void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	SceCommonGuiDialog_BC311DC0(dialogId);
+	if (buttonId == 4) {
+		if (self->confirmCloseApps())
+			self->m_appsClosed = true;
+	} else {
+		if (!self->confirmCloseAppsBeforeDeactivate())
+			self->showFinalConfirmDialog();
+	}
+}
+
+bool ResetSequenceBase::checkDeactivateAndPrompt()
+{
+	if (!needCheckDeactivate())
+		return false;
+
+	int actType = 0;
+	int versionFlag = 0;
+	SceUInt64 accountId = 0;
+	SceUInt64 startTime = 0;
+	SceUInt64 endTime = 0;
+	bool isActivated = (sceNpDrmCheckActData(&actType, &versionFlag, &accountId,
+						 &startTime, &endTime) != (SceInt32)0x80870006u);
+
+	if (!isActivated) {
+		int psmActType = 0;
+		int psmVer = 0;
+		SceUInt64 psmAcc = 0;
+		SceUInt64 psmStart = 0;
+		SceUInt64 psmEnd = 0;
+		isActivated = (KdcGetActInfo(&psmActType, &psmVer, &psmAcc,
+					     &psmStart, &psmEnd) != (SceInt32)0x808F0106u);
+	}
+
+	if (!isActivated) {
+		SceInt32 status = 0;
+		SceUID mod1 = sceKernelLoadStartModule("vs0:sys/external/libmarlin.suprx",
+						       0, NULL, 0, NULL, &status);
+		if (mod1 >= 0) {
+			SceUID mod2 = sceKernelLoadStartModule(
+				"vs0:sys/external/libmarlindownloader.suprx",
+				0, NULL, 0, NULL, &status);
+			if (mod2 >= 0) {
+				SceInt32 mlStatus = 0;
+				if (mlndl_15B43EC9(&mlStatus) >= 0 && mlStatus == 1)
+					isActivated = true;
+				sceKernelStopUnloadModule(mod2, 0, NULL, 0, NULL, NULL);
+			}
+			sceKernelStopUnloadModule(mod1, 0, NULL, 0, NULL, NULL);
+		}
+	}
+
+	if (!isActivated)
+		return false;
+
+	paf::wstring msg(m_plugin->GetString(paf::IDParam("", 0x36194D69u)));
+	paf::wstring empty;
+	SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+				    onDeactivateConfirmResult, this);
+	return true;
+}
+
+void ResetSequenceBase::onCloseAppsConfirmResult(SceInt32 dialogId, SceInt32 buttonId,
+						 void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	SceCommonGuiDialog_BC311DC0(dialogId);
+	if (buttonId == 4) {
+		paf::common::SharedPtr<paf::job::JobItem> job(new ResetDeactivateJob());
+		self->m_jobQueue->Enqueue(job);
+	} else {
+		self->onCancel();
+	}
+}
+
+bool ResetSequenceBase::confirmCloseApps()
+{
+	if (!needCloseApps())
+		return false;
+
+	paf::wstring msg(m_plugin->GetString(paf::IDParam("", 0x38728B58u)));
+	paf::wstring empty;
+	SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+				    onCloseAppsConfirmResult, this);
+	return true;
+}
+
+void ResetSequenceBase::onFirstAuthComplete(SceInt32 result, void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	if (result == 0) {
+		self->verifyPasscodeOrProceed();
+		return;
+	}
+	self->m_dialogPage->close(0);
+	self->backToMain();
+}
+
+void ResetSequenceBase::onSecondAuthComplete(SceInt32 result, void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	if (result == 0) {
+		self->m_dialogPage->close(0);
+		self->m_dialogPage = NULL;
+		self->openDoingPage();
+	} else {
+		self->m_dialogPage->close(0);
+		self->backToMain();
+	}
+}
+
+SceInt32 ResetSequenceBase::verifyPasscodeOrProceed()
+{
+	if (needAuthOnConfirm()) {
+		if (m_authPlugin == NULL) {
+			m_dialogPage->close(0);
+			backToMain();
+			return (SceInt32)0x80100845u;
+		}
+		bool hasPass = true;
+		AuthPluginInterface *iface =
+			static_cast<AuthPluginInterface *>(m_authPlugin->GetInterface(1));
+		iface->isPasscodeSet(0, &hasPass);
+		if (hasPass) {
+			iface->startAuth(0, 2, onSecondAuthComplete, this);
+			return 0;
+		}
+	}
+	m_dialogPage->close(0);
+	openDoingPage();
+	return 0;
+}
+
+void ResetSequenceBase::onFinalConfirmResult(SceInt32 dialogId, SceInt32 buttonId, void *userData)
+{
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	SceCommonGuiDialog_BC311DC0(dialogId);
+	if (buttonId == 4) {
+		if (self->needAuthOnStart()) {
+			if (self->m_authPlugin == NULL) {
+				self->m_dialogPage->close(0);
+				self->backToMain();
+				return;
+			}
+			bool hasPass = true;
+			AuthPluginInterface *iface =
+				static_cast<AuthPluginInterface *>(self->m_authPlugin->GetInterface(1));
+			iface->isPasscodeSet(1, &hasPass);
+			if (hasPass) {
+				iface->startAuth(1, 2, onFirstAuthComplete, self);
+				return;
+			}
+		}
+		self->verifyPasscodeOrProceed();
+	} else {
+		self->onCancel();
+	}
+}
+
+void ResetSequenceBase::showFinalConfirmDialog()
+{
+	if (hasConfirmMsg()) {
+		paf::wstring msg(m_plugin->GetString(m_confirmMsgId));
+		paf::wstring empty;
+		SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+					    onFinalConfirmResult, this);
+		return;
+	}
+	verifyPasscodeOrProceed();
+}
+
+SceInt32 ResetSequenceBase::openDoingPage()
+{
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_now_doing";
+	openParam.title = m_plugin->GetString(m_titleId);
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 0x20;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	paf::ui::Box *box = m_dialogPage->getContainerBox();
+	paf::wstring doingText(m_plugin->GetString(m_doingMsgId));
+	m_dialogPage->addText(NULL, doingText, box);
+
+	paf::Plugin *commonPlugin = paf::Plugin::Find("__system__common_resource");
+	paf::ui::BusyIndicator *busy = static_cast<paf::ui::BusyIndicator *>(
+		m_plugin->CreateWidget(box, paf::ui::BusyIndicator::TypeName(),
+				       paf::IDParam(""),
+				       paf::IDParam("_common_style_busyindicator_8")));
+	if (busy != NULL) {
+		if (commonPlugin != NULL) {
+			paf::intrusive_ptr<paf::graph::Surface> tex =
+				commonPlugin->GetTexture(paf::IDParam("", 0xBA195A37u));
+			busy->SetTexture(tex);
+		}
+		busy->SetSize(paf::math::v4(64.0f, 64.0f, 0.0f, 0.0f),
+			      NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		busy->Start();
+	}
+
+	if (needPowerLock())
+		sceKernelPowerLock(0);
+
+	paf::common::SharedPtr<paf::job::JobItem> job(new ResetExecuteJob(this));
+	m_jobQueue->Enqueue(job);
+	return 0;
+}
+
+void ResetSequenceBase::onCancel()
+{
+	if (m_dialogPage != NULL)
+		m_dialogPage->close(4);
+	backToMain();
+}
+
+void ResetSequenceBase::onExecuteDone(SceInt32 result)
+{
+	if (needUnlockAfterExec() && needPowerLock()) {
+		scePowerCancelRequest();
+		sceKernelPowerUnlock(0);
+	}
+
+	if (result == 0) {
+		m_dialogPage->close(-1);
+		m_dialogPage = NULL;
+		openFinishedPage();
+		return;
+	}
+
+	if (m_needRestart) {
+		SceInt32 errType = getErrorDialogType();
+		SceShellUtil_BB54D049(errType, result, 0);
+		return;
+	}
+
+	CommonGuiMessageDialogParam errParam(result);
+	errParam.resourcePlugin = m_plugin;
+	errParam.messageId = m_errorMsgId.GetIDHash();
+	errParam.handler = new ResetErrorDialogListener(this);
+	SceCommonGuiDialog_20B141F1(&errParam);
+
+	if (needCancelPowerRequest() && !needRebootAfterFinish()) {
+		scePowerCancelRequest();
+		sceKernelPowerUnlock(0);
+	}
+	if (needUnlockOnError())
+		sceShellUtilUnlock(RESET_SHELL_LOCK_ALL);
+}
+
+void ResetSequenceBase::onFinishOkPress(SceInt32 type, paf::ui::Handler *handler,
+					paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)handler;
+	(void)event;
+	ResetSequenceBase *self = static_cast<ResetSequenceBase *>(userData);
+	self->onFinishOk();
+	if (self->m_needRestart || self->needRebootAfterFinish()) {
+		SceShellUtil_636544FB(0);
+		scePowerCancelRequest();
+		sceKernelPowerUnlock(0);
+	} else {
+		self->m_dialogPage->close(4);
+		self->m_dialogPage = NULL;
+		self->backToMain();
+	}
+}
+
+void ResetSequenceBase::openFinishedPage()
+{
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_finished";
+	openParam.title = m_plugin->GetString(m_titleId);
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = needAutoOkTimer() ? 1u : 0x20u;
+
+	m_dialogPage = new SettingsDialogPage();
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.callback = onFinishOkPress;
+	okBtn.label = paf::Framework::Instance()->GetCommonString(paf::IDParam("", 0x805BECA6u));
+
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return;
+	}
+
+	if (needShowOkButton()) {
+		m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+		UIManager::setFooterButtonStatus(0, s_cancelButtonId);
+		UIManager::showFooter();
+	}
+
+	paf::wstring doneText(m_plugin->GetString(m_doneMsgId));
+	m_dialogPage->addText(NULL, doneText, NULL);
+}
+
+void ResetSequenceBase::backToMain()
+{
+	UIManager::backToPage("reset", false);
+}
+
+/* ========================================================================= */
+/* ResetExecuteJob & ResetErrorDialogListener (0x810bb0e6..0x810bb272)       */
+/* ========================================================================= */
+
+void ResetExecuteJob::shellUtilEventHandler(int result, int event, int param, void *userData)
+{
+	(void)param;
+	if (event == 1) {
+		ResetExecuteJob *job = static_cast<ResetExecuteJob *>(userData);
+		job->m_seq->m_shellUtilResult = result;
+		job->m_seq->m_cond->NotifyAll();
+	}
+}
+
+int ResetExecuteJob::Run()
+{
+	SceUInt32 lockFlags = 0;
+	if (m_seq->needLockBasic())
+		lockFlags = RESET_SHELL_LOCK_BASIC;
+	if (m_seq->needLockSystem())
+		lockFlags |= 0x700u;
+	if (m_seq->needLockAppLaunch())
+		lockFlags |= 0x80u;
+	if (m_seq->needLockMcEvents())
+		lockFlags |= 0x60u;
+	if (m_seq->needLockPowerOff())
+		lockFlags |= 0x08u;
+
+	SceInt32 execResult = 0;
+	bool lockFailed = false;
+	if ((SceInt32)lockFlags > 0) {
+		m_seq->m_mutex->Lock();
+		sceShellUtilRegisterEventHandler(shellUtilEventHandler, this);
+		sceShellUtilLock(lockFlags);
+		m_seq->m_cond->Wait(0);
+		sceShellUtilRegisterEventHandler(NULL, NULL);
+		if (m_seq->m_shellUtilResult != 0) {
+			execResult = m_seq->m_shellUtilResult;
+			lockFailed = true;
+		}
+		m_seq->m_mutex->Unlock();
+	}
+
+	if (!lockFailed) {
+		if (m_seq->needDisableScreenShot()) {
+			sceSysmoduleLoadModule(SCE_SYSMODULE_SCREEN_SHOT);
+			sceScreenShotDisable();
+			sceSysmoduleUnloadModule(SCE_SYSMODULE_SCREEN_SHOT);
+		}
+
+		if (m_seq->needDisableWwan()) {
+			int is3G = 0;
+			sceTelephonyInternalIs3GModel(&is3G);
+			if (is3G > 0) {
+				int wwanEnabled = 0;
+				sceTelephonyInternalIsEnableWwan(&wwanEnabled);
+				if (wwanEnabled != 0) {
+					SceShellUtil_01141995(0);
+					sceTelephonyInternalEnableWwan(1);
+				}
+			}
+		}
+
+		execResult = m_seq->doExecute();
+
+		if (m_seq->needUnlockAfterExec()) {
+			sceShellUtilUnlock(lockFlags);
+			if (m_seq->needDisableScreenShot()) {
+				sceSysmoduleLoadModule(SCE_SYSMODULE_SCREEN_SHOT);
+				sceScreenShotEnable();
+				sceSysmoduleUnloadModule(SCE_SYSMODULE_SCREEN_SHOT);
+			}
+		}
+	}
+
+	return execResult;
+}
+
+void ResetErrorDialogListener::operator()(int dialogId, int buttonId)
+{
+	(void)buttonId;
+	if (m_seq->needRebootAfterFinish()) {
+		SceShellUtil_636544FB(0);
+		scePowerCancelRequest();
+		sceKernelPowerUnlock(0);
+	} else {
+		SceCommonGuiDialog_BC311DC0(dialogId);
+		m_seq->onCancel();
+	}
+}
+
+/* ========================================================================= */
+/* ClearLearningDictSequence (0x810bb272..0x810bb70a)                        */
+/* ========================================================================= */
+
+SceInt32 ClearLearningDictSequence::start()
+{
+	ResetSequenceBase::start();
+
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_clear_learning_dictionary";
+	openParam.title = m_plugin->GetString(paf::IDParam("", 0xC3DD9E2Du));
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 1;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.label = m_plugin->GetString(paf::IDParam("", 0xD33E7243u));
+	okBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+
+	SettingsDialogButtonParam cancelBtn;
+	cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xADCD9ADFu));
+	cancelBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(cancelBtn, s_cancelButtonId, m_page, this);
+
+	UIManager::showFooter();
+	return 0;
+}
+
+SceInt32 ClearLearningDictSequence::doExecute()
+{
+	return ScePafLowlayer_8B6B2EA3();
+}
+
+/* ========================================================================= */
+/* FormatMcSequence & Subclasses (0x810bb70c..0x810bd2be)                    */
+/* ========================================================================= */
+
+paf::wstring FormatMcSequence::formatCapacityString(SceOff bytes)
+{
+	if (bytes >= 0) {
+		wchar_t buf[8];
+		sce_paf_swprintf(buf, 8, L"%d GB", (unsigned int)(bytes / 1000000000LL));
+		return paf::wstring(buf);
+	}
+	return paf::wstring();
+}
+
+SceInt32 FormatMcSequence::probeMemoryCards()
+{
+	if (vshCheckMemoryCard(1) == 0)
+		m_hasInternalMc = true;
+	SceInt32 ret = vshCheckMemoryCard(2);
+	if (ret == 0)
+		m_hasExternalMc = true;
+	m_formatInternal = m_hasInternalMc;
+	m_formatExternal = m_hasExternalMc;
+	return ret;
+}
+
+void FormatMcSequence::onSelectNextPress(SceInt32 type, paf::ui::Handler *handler,
+					 paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)handler;
+	(void)event;
+	FormatMcSequence *self = static_cast<FormatMcSequence *>(userData);
+	self->m_dialogPage->close(-1);
+	self->m_dialogPage = NULL;
+	self->openConfirmPage();
+}
+
+void FormatMcSequence::onConfirmBackPress(SceInt32 type, paf::ui::Handler *handler,
+					  paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)handler;
+	(void)event;
+	FormatMcSequence *self = static_cast<FormatMcSequence *>(userData);
+	self->m_dialogPage->close(-1);
+	self->m_dialogPage = NULL;
+	self->m_backFromConfirm = true;
+	self->start();
+}
+
+void FormatMcSequence::onCheckBoxPress(SceInt32 type, paf::ui::Handler *handler,
+				       paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)event;
+	FormatMcSequence *self = static_cast<FormatMcSequence *>(userData);
+	paf::ui::Widget *w = static_cast<paf::ui::Widget *>(handler);
+	if (w->m_name.GetIDHash() == paf::IDParam("internal_memory_card_check").GetIDHash())
+		self->m_formatInternal = !self->m_formatInternal;
+	else
+		self->m_formatExternal = !self->m_formatExternal;
+	UIManager::setFooterButtonStatus(
+		(self->m_formatInternal || self->m_formatExternal) ? 1 : 2, s_okButtonId);
+}
+
+SceInt32 FormatMcSequence::openConfirmPage()
+{
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_format_mc_confirm";
+	openParam.title = m_plugin->GetString(paf::IDParam("", 0xAF10EBF4u));
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 1;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	paf::wstring infoText(m_plugin->GetString(paf::IDParam("", 0x5246DD9Eu)));
+	m_dialogPage->addText(NULL, infoText, NULL);
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.label = m_plugin->GetString(paf::IDParam("", 0x7C91B1AAu));
+	okBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+
+	SettingsDialogButtonParam cancelBtn;
+	if (m_hasInternalMc && m_hasExternalMc) {
+		cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xAA2C6D2Au));
+		cancelBtn.callback = onConfirmBackPress;
+	} else {
+		cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xADCD9ADFu));
+		cancelBtn.callback = ResetSequenceBase::onButtonPress;
+	}
+	m_dialogPage->setupButton(cancelBtn, s_cancelButtonId, m_page, this);
+
+	UIManager::showFooter();
+	return 0;
+}
+
+SceInt32 FormatMcSequence::start()
+{
+	ResetSequenceBase::start();
+
+	SceIoStat st;
+	m_ux0Mounted = (sceIoGetstat("ux0:", &st) == 0);
+	if (!m_backFromConfirm)
+		probeMemoryCards();
+
+	if (!m_hasInternalMc || !m_hasExternalMc)
+		return openConfirmPage();
+
+	m_backFromConfirm = false;
+
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_format_mc_select";
+	openParam.title = m_plugin->GetString(paf::IDParam("", 0xAF10EBF4u));
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 1;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	paf::ui::Box *box = m_dialogPage->getContainerBox();
+	paf::Plugin::TemplateOpenParam tmplParam;
+
+	/* Internal memory card row */
+	m_plugin->TemplateOpen(box, paf::IDParam("", 0x6386D9A1u), tmplParam);
+	paf::ui::Widget *intRow = box->FindChild(paf::IDParam("", 0x224390D9u), 0);
+	if (intRow != NULL) {
+		intRow->SetName(paf::IDParam("internal_memory_card_check"));
+		paf::ui::Text *title = FIND_CHILD_OF_TYPE(intRow, 0x2FBCDEAEu, paf::ui::Text);
+		if (title != NULL) {
+			paf::wstring s(m_plugin->GetString(paf::IDParam("", 0x454868BEu)));
+			title->SetString(s);
+		}
+		paf::ui::Text *val = FIND_CHILD_OF_TYPE(intRow, 0x4C5DFE96u, paf::ui::Text);
+		if (val != NULL) {
+			SceOff sz = vshGetStorageDeviceSize("sdstor0:int-lp-ign-userext");
+			paf::wstring s = formatCapacityString(sz);
+			val->SetString(s);
+		}
+		paf::ui::CheckBox *cb = FIND_CHILD_OF_TYPE(intRow, 0x86D6DE69u, paf::ui::CheckBox);
+		if (cb != NULL)
+			cb->SetCheck(m_formatInternal, 0.0f);
+		intRow->AddEventListener(paf::ui::Button::CB_BTN_DECIDE,
+					 new paf::ui::EventCBListener(onCheckBoxPress, this),
+					 false);
+	}
+
+	/* Removable memory card row */
+	m_plugin->TemplateOpen(box, paf::IDParam("", 0x6386D9A1u), tmplParam);
+	paf::ui::Widget *extRow = box->FindChild(paf::IDParam("", 0x224390D9u), 0);
+	if (extRow != NULL) {
+		extRow->SetName(paf::IDParam("external_memory_card_check"));
+		paf::ui::Text *title = FIND_CHILD_OF_TYPE(extRow, 0x2FBCDEAEu, paf::ui::Text);
+		if (title != NULL) {
+			paf::wstring s(m_plugin->GetString(paf::IDParam("", 0x796596DBu)));
+			title->SetString(s);
+		}
+		paf::ui::Text *val = FIND_CHILD_OF_TYPE(extRow, 0x4C5DFE96u, paf::ui::Text);
+		if (val != NULL) {
+			SceOff sz = vshGetStorageDeviceSize("sdstor0:xmc-lp-ign-entire");
+			paf::wstring s = formatCapacityString(sz);
+			val->SetString(s);
+		}
+		paf::ui::CheckBox *cb = FIND_CHILD_OF_TYPE(extRow, 0x86D6DE69u, paf::ui::CheckBox);
+		if (cb != NULL)
+			cb->SetCheck(m_formatExternal, 0.0f);
+		extRow->AddEventListener(paf::ui::Button::CB_BTN_DECIDE,
+					 new paf::ui::EventCBListener(onCheckBoxPress, this),
+					 false);
+	}
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.label = m_plugin->GetString(paf::IDParam("", 0x1EFC6CBEu));
+	okBtn.callback = onSelectNextPress;
+	m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+
+	SettingsDialogButtonParam cancelBtn;
+	cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xADCD9ADFu));
+	cancelBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(cancelBtn, s_cancelButtonId, m_page, this);
+
+	UIManager::showFooter();
+	return 0;
+}
+
+SceInt32 FormatMcSequence::doExecute()
+{
+	SceInt32 ret = vshIoUmount(RESET_VSH_MOUNT_UX0, 1, 0, 0);
+
+	if (isPromoteMode()) {
+		ret = vshFormatPartition(8, 0);
+		if (ret != 0)
+			return ret;
+	} else {
+		if (m_formatExternal) {
+			ret = vshFormatPartition(8, 2);
+			if (ret != 0)
+				return ret;
+		}
+		if (m_formatInternal) {
+			ret = vshFormatPartition(8, 1);
+			if (ret != 0)
+				return ret;
+		}
+	}
+
+	if (canFormatInternal() && sceSysmoduleLoadModule(SCE_SYSMODULE_LIVEAREA) >= 0) {
+		paf::string empty("");
+		updateWelcomeParkLiveArea(false, empty);
+		sceSysmoduleUnloadModule(SCE_SYSMODULE_LIVEAREA);
+	}
+	return ret;
+}
+
+void FormatMcSequence::onExecuteDone(SceInt32 result)
+{
+	if (!needRebootOnFormatError())
+		m_errorMsgId.SetIDHash(0x6682B9DAu);
+	ResetSequenceBase::onExecuteDone(result);
+}
+
+void FormatMcForPromoteSequence::backToMain()
+{
+	UIManager::closeAllPages();
+}
+
+void FormatMcFromInitConsoleSequence::onCancel()
+{
+	if (m_dialogPage != NULL) {
+		m_dialogPage->close(-1);
+		m_dialogPage = NULL;
+	}
+	m_doneMsgId.SetIDHash(0x3AAFD64Fu);
+	openFinishedPage();
+}
+
+/* ========================================================================= */
+/* InitSettingSequence & ListItemFactory (0x810bd2be..0x810be416)            */
+/* ========================================================================= */
+
+void InitSettingSequence::onInfoTextLayout(SceInt32 type, paf::ui::Handler *handler,
+					   paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)event;
+	(void)userData;
+	paf::ui::Text *text = static_cast<paf::ui::Text *>(handler);
+	uint32_t lineCount = 0;
+	text->GetLineCount(lineCount);
+	if (lineCount > 1) {
+		float lineHeight = 0.0f;
+		text->GetLayoutAttribute(paf::graph::TextLayoutAttribute_LineSpace, lineHeight);
+		float extraH = lineHeight * (float)(lineCount - 1);
+		paf::math::v4 *curSz = text->GetSize(0);
+		paf::math::v4 newSz(curSz->extract_x(), curSz->extract_y() + extraH, 0.0f, 0.0f);
+		text->SetSize(newSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	}
+}
+
+void InitSettingSequence::onListItemTextResize(SceInt32 type, paf::ui::Handler *handler,
+					       paf::ui::Event *event, void *userData)
+{
+	(void)type;
+	(void)event;
+	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(userData);
+	paf::ui::Widget *text = static_cast<paf::ui::Widget *>(handler);
+	if (item != NULL && text != NULL) {
+		paf::math::v4 *sz = text->GetSize(0);
+		if (sz->extract_y() > 40.0f) {
+			paf::math::v4 itemSz(780.0f, sz->extract_y(), 0.0f, 0.0f);
+			item->SetSize(itemSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		}
+	}
+}
+
+paf::ui::ListItem *InitSettingListItemFactory::Create(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("reset_plugin");
+	paf::Plugin::TemplateOpenParam tmplParam;
+	plugin->TemplateOpen(param.m_parent, paf::IDParam("", 0x17A1FFCBu), tmplParam);
+
+	paf::ui::ListItem *item = FIND_CHILD_OF_TYPE(param.m_parent, 0x42D318E6u, paf::ui::ListItem);
+	item->SetName(paf::IDParam(""));
+	item->SetSize(paf::math::v4(780.0f, 40.0f, 0.0f, 0.0f),
+		      NULL, 0x10004, 0, 0.0f, NULL, NULL);
+
+	paf::ui::Text *text = FIND_CHILD_OF_TYPE(item, 0x99FC01DEu, paf::ui::Text);
+	text->SetName(paf::IDParam(""));
+
+	paf::common::property_list::PropertyValue val =
+		param.m_list_view->m_property_list.GetValue(paf::IDParam("instance"));
+	InitSettingSequence *seq = reinterpret_cast<InitSettingSequence *>(val.m_int);
+
+	paf::wstring label(plugin->GetString(seq->m_items[param.m_cell]));
+	text->SetString(label);
+	text->AddEventListener(0x00100004,
+			       new paf::ui::EventCBListener(
+				       InitSettingSequence::onListItemTextResize, item),
+			       false);
+	return item;
+}
+
+SceInt32 InitSettingSequence::start()
+{
+	ResetSequenceBase::start();
+
+	static const SceUInt32 kCategoryHashes[] = {
+		0x5D9993A2u, /* msg_network */
+		0x30F360F5u, /* msg_accessories */
+		0x05996BC8u, /* msg_theme_background */
+		0x4A6E7467u, /* msg_home_screen */
+		0xBC1B74E9u, /* msg_start_screen */
+		0x8655C932u, /* msg_date_time */
+		0x3B761AF1u, /* msg_language */
+		0x672AAF09u, /* msg_parental_controls */
+		0xAE5236D0u, /* msg_pc_security */
+		0x403AFC51u, /* msg_location_data */
+		0xB2F3FEE8u, /* msg_accessibility */
+		0x6445D9D7u, /* msg_system */
+	};
+
+	bool isDolce = (paf::system::Model::GetType() == 1);
+	m_items.clear();
+	for (SceSize i = 0; i < sizeof(kCategoryHashes) / sizeof(kCategoryHashes[0]); ++i) {
+		if (isDolce && (kCategoryHashes[i] == 0x403AFC51u ||
+				kCategoryHashes[i] == 0xBC1B74E9u))
+			continue;
+		m_items.push_back(paf::IDParam("", kCategoryHashes[i]));
+	}
+
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_init_setting";
+	openParam.title = m_plugin->GetString(m_titleId);
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 1;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	paf::ui::Box *box = m_dialogPage->getContainerBox();
+	paf::wstring infoText(m_plugin->GetString(paf::IDParam("", 0x758DBD23u)));
+	paf::ui::Text *infoWidget = m_dialogPage->addText(NULL, infoText, box);
+	if (infoWidget != NULL) {
+		infoWidget->AddEventListener(0x00100004,
+					     new paf::ui::EventCBListener(onInfoTextLayout, this),
+					     false);
+	}
+
+	paf::Plugin::TemplateOpenParam tmplParam;
+	m_plugin->TemplateOpen(box, paf::IDParam("", 0x7033E35Fu), tmplParam);
+	paf::ui::ListView *listView = FIND_CHILD_OF_TYPE(box, 0x7033E35Fu, paf::ui::ListView);
+	if (listView != NULL) {
+		paf::common::property_list::PropertyValue val;
+		val.m_int = reinterpret_cast<int32_t>(this);
+		listView->m_property_list.SetValue(paf::IDParam("instance"), val);
+		listView->SetItemFactory(new InitSettingListItemFactory());
+		listView->InsertSegment(0, 1);
+		listView->SetCellSizeDefault(0, paf::math::v4(780.0f, 40.0f, 0.0f, 0.0f));
+		listView->InsertCell(0, 0, m_items.size());
+	}
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.label = m_plugin->GetString(paf::IDParam("", 0xC87291EEu));
+	okBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+
+	SettingsDialogButtonParam cancelBtn;
+	cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xADCD9ADFu));
+	cancelBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(cancelBtn, s_cancelButtonId, m_page, this);
+
+	UIManager::showFooter();
+	return 0;
+}
+
+SceInt32 InitSettingSequence::doExecute()
+{
+	DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
+	SceInt32 ret = da->setInt("/CONFIG/SYSTEM/init_settings", 32);
+	m_needRestart = true;
+
+	sceIoRemove("ur0:shell/trigger_table.bin");
+
+	SceInt32 status = 0;
+	SceUID mod = sceKernelLoadStartModule("vs0:vsh/shell/liblocation_permission.suprx",
+					      0, NULL, 0, NULL, &status);
+	if (mod >= 0) {
+		SceInt32 locRet = SceLibLocationPermission_94C110F2();
+		sceKernelStopUnloadModule(mod, 0, NULL, 0, NULL, NULL);
+		if (locRet != 0 && ret == 0)
+			ret = locRet;
+	} else if (ret == 0) {
+		ret = mod;
+	}
+
+	static const char *const kThemeKeys[] = {
+		"/CONFIG/THEME/wallpaper",
+		"/CONFIG/THEME/wallpaper_tex_w",
+		"/CONFIG/THEME/wallpaper_tex_h",
+		NULL,
+	};
+	static const char *const kLockFiles[] = {
+		"ur0:shell/wallpaper/lock.dds.tmp",
+		"ur0:shell/wallpaper/lock.dds",
+		"ur0:shell/wallpaper/lock.png.tmp",
+		"ur0:shell/wallpaper/lock.png",
+		NULL,
+	};
+
+	SceInt32 wpErr = 0;
+	for (const char *const *p = kThemeKeys; *p != NULL; ++p) {
+		DataAccessor *accessor = SceSystemSettingsCore_51A8F9FA();
+		SceInt32 r = accessor->remove(*p);
+		if (r != 0 && wpErr == 0)
+			wpErr = r;
+	}
+	for (const char *const *p = kLockFiles; *p != NULL; ++p) {
+		SceInt32 r = paf::LocalFile::RemoveFile(*p);
+		if (r != (SceInt32)0x80AF5022u && r != 0 && wpErr == 0)
+			wpErr = r;
+	}
+	if (wpErr != 0 && ret == 0)
+		ret = wpErr;
+
+	SceInt32 imeRet = 0;
+	for (SceInt32 i = 0; i < 50; ++i) {
+		imeRet = ScePafLowlayer_7982DC0B();
+		if (imeRet != (SceInt32)0x801007B2u)
+			break;
+		paf::thread::Sleep(100);
+	}
+	if (imeRet != 0 && ret == 0)
+		ret = imeRet;
+
+	return ret;
+}
+
+/* ========================================================================= */
+/* InitConsoleSequence (0x810be416..0x810becb4)                              */
+/* ========================================================================= */
+
+static __attribute__((noinline)) SceInt32 initConsoleWorker()
+{
+	SceInt32 err = 0;
+
+	SceInt32 r = sceRegMgrSetKeyInt("/CONFIG/SYSTEM", "init_settings", 16);
+	if (r != 0) {
+		showSystemError(r, 1);
+		err = r;
+	}
+
+	if (vshIoUmount(RESET_VSH_MOUNT_UR0, 0, 0, 0) != 0)
+		vshIoUmount(RESET_VSH_MOUNT_UR0, 1, 0, 0);
+	r = vshFormatPartition(7, 0);
+	if (r != 0 && err == 0)
+		err = r;
+
+	if (vshIoUmount(RESET_VSH_MOUNT_UD0, 0, 0, 0) != 0)
+		vshIoUmount(RESET_VSH_MOUNT_UD0, 1, 0, 0);
+	r = vshFormatPartition(11, 0);
+	if (r != 0 && err == 0)
+		err = r;
+
+	r = sceErrorHistoryClearError(0);
+	if (r != 0 && err == 0)
+		err = r;
+
+	r = SceNetCtl_2FB386D9();
+	if (r != 0 && err == 0)
+		err = r;
+
+	r = paf::Dir::RemoveRecursive("tm0:drm/magicgate/");
+	if (r != 0 && err == 0)
+		err = r;
+
+	SceUInt64 accountId = 0;
+	sceNpDrmRemoveActData(&accountId);
+
+#if FW_TYPE_TOOL
+	vshRtcSetCurrentDebugNetworkTick(NULL);
+#endif
+
+	return err;
+}
+
+void InitConsoleSequence::powerTickCallback(void *userData)
+{
+	(void)userData;
+	sceKernelPowerTick(0x5);
+}
+
+SceInt32 InitConsoleSequence::start()
+{
+	ResetSequenceBase::start();
+
+	SettingsDialogOpenParam openParam;
+	openParam.pageName = "page_init_console";
+	openParam.title = m_plugin->GetString(paf::IDParam("", 0x8FEC3B0Du));
+	openParam.targetPlugin = m_plugin;
+	openParam.animFlags = 1;
+
+	m_dialogPage = new SettingsDialogPage();
+	SceInt32 ret = m_dialogPage->open(&openParam);
+	if (ret < 0) {
+		CommonGuiMessageDialogParam errParam(ret);
+		errParam.resourcePlugin = m_plugin;
+		errParam.handler = new ResetErrorDialogListener(this);
+		SceCommonGuiDialog_20B141F1(&errParam);
+		return ret;
+	}
+
+	SettingsDialogButtonParam okBtn;
+	okBtn.label = m_plugin->GetString(paf::IDParam("", 0xC87291EEu));
+	okBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(okBtn, s_okButtonId, m_page, this);
+
+	SettingsDialogButtonParam cancelBtn;
+	cancelBtn.label = m_plugin->GetString(paf::IDParam("", 0xADCD9ADFu));
+	cancelBtn.callback = ResetSequenceBase::onButtonPress;
+	m_dialogPage->setupButton(cancelBtn, s_cancelButtonId, m_page, this);
+
+	UIManager::showFooter();
+	return 0;
+}
+
+void InitConsoleSequence::onFormatMcPromptResult(SceInt32 dialogId, SceInt32 buttonId,
+						 void *userData)
+{
+	InitConsoleSequence *self = static_cast<InitConsoleSequence *>(userData);
+	SceCommonGuiDialog_BC311DC0(dialogId);
+	self->m_fmtAnswer = buttonId;
+	self->m_fmtCond->NotifyAll();
+}
+
+SceInt32 InitConsoleSequence::promptFormatMcMainThread(void *userData)
+{
+	InitConsoleSequence *self = static_cast<InitConsoleSequence *>(userData);
+	paf::wstring msg(self->m_plugin->GetString(paf::IDParam("", 0x635CAC6Fu)));
+	paf::wstring empty;
+	SceCommonGuiDialog_6CE14F66(self->m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+				    onFormatMcPromptResult, self);
+	return 0;
+}
+
+SceInt32 InitConsoleSequence::promptFormatMc()
+{
+	m_fmtMutex = new paf::thread::Mutex("SceSettingsResetWaitFormatMc", 0);
+	m_fmtCond = new paf::thread::Cond(*m_fmtMutex, "SceSettingsResetWaitFormatMc", 0);
+	m_fmtAnswer = 0;
+
+	m_fmtMutex->Lock();
+	paf::common::MainThreadCallList::Register(powerTickCallback, NULL);
+	paf::thread::SyncCall::main_thread_synccall.Call(promptFormatMcMainThread, this);
+	m_fmtCond->Wait(0);
+	paf::common::MainThreadCallList::Unregister(powerTickCallback, NULL);
+	m_fmtMutex->Unlock();
+
+	delete m_fmtCond;
+	m_fmtCond = NULL;
+	delete m_fmtMutex;
+	m_fmtMutex = NULL;
+	return m_fmtAnswer;
+}
+
+SceInt32 InitConsoleSequence::doExecute()
+{
+	m_needRestart = true;
+	SceInt32 ret = initConsoleWorker();
+	if (ret == 0 && vshCheckMemoryCard(0) == 0) {
+		if (promptFormatMc() == 4)
+			return 1;
+		m_doneMsgId.SetIDHash(0x3AAFD64Fu);
+		return 0;
+	}
+	return ret;
+}
+
+void InitConsoleSequence::onExecuteDone(SceInt32 result)
+{
+	if (result == 1) {
+		m_dialogPage->close(8);
+		UIManager::open("reset.xml", "format_mc_from_init_console", 0);
+		sceShellUtilUnlock(0x80);
+		return;
+	}
+	ResetSequenceBase::onExecuteDone(result);
+}
+
+/* ========================================================================= */
+/* ResetDeactivateJob & ResetDeactivateCallback (0x810becb4..0x810bf972)     */
+/* ========================================================================= */
+
+void ResetDeactivateCallback::onFinish(SceInt32 result)
+{
+	s_deactivateJob->m_cond.NotifyAll();
+	s_deactivateJob->m_deactivateResult = result;
+}
+
+ResetDeactivateJob::ResetDeactivateJob()
+	: paf::job::JobItem("DeactivateJob", NULL)
+	, m_waitDialogId(-1)
+	, m_mutex("SceSettingsResetWaitDeactivate", 0)
+	, m_cond(m_mutex, "SceSettingsResetWaitDeactivate", 0)
+	, m_deactivateResult(0)
+{
+	s_deactivateJob = this;
+}
+
+ResetDeactivateJob::~ResetDeactivateJob()
+{
+	s_deactivateJob = NULL;
+}
+
+void ResetDeactivateJob::onPsnPluginLoaded(paf::Plugin *plugin)
+{
+	(void)plugin;
+	if (s_deactivateJob != NULL)
+		s_deactivateJob->m_cond.NotifyAll();
+}
+
+void ResetDeactivateJob::watchOverlayWallpaper(void *userData)
+{
+	(void)userData;
+	if (!s_needOverlayWallpaper)
+		return;
+
+	paf::Plugin *ncPlugin = paf::Plugin::Find("NetCheckDialog");
+	if (ncPlugin == NULL)
+		return;
+
+	paf::ui::Scene *ncBg = ncPlugin->PageRoot(paf::IDParam("page_background"));
+	if (ncBg == NULL)
+		return;
+
+	paf::Plugin *resetPlugin = paf::Plugin::Find("reset_plugin");
+	paf::Plugin::PageOpenParam pageParam;
+	pageParam.draw_layer = 140;
+	pageParam.option = 1;
+	paf::ui::Scene *overlay = resetPlugin->PageOpen(paf::IDParam("overlay_wallpaper"), pageParam);
+
+	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+	paf::Plugin::TemplateOpenParam tmplParam;
+	mainPlugin->TemplateOpen(overlay, paf::IDParam("", 0xF32068FAu), tmplParam);
+
+	paf::ui::Widget *bg = overlay->FindChild(paf::IDParam("", 0xCB7CA879u), 0);
+	if (bg != NULL) {
+		bg->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+		paf::intrusive_ptr<paf::graph::Surface> tex =
+			mainPlugin->GetTexture(paf::IDParam("", 0xA67CB5DFu));
+		bg->SetTexture(tex, 0, 0);
+	}
+	s_needOverlayWallpaper = false;
+}
+
+SceInt32 ResetDeactivateJob::openWaitDialog(void *userData)
+{
+	ResetDeactivateJob *job = static_cast<ResetDeactivateJob *>(userData);
+	paf::Plugin *plugin = paf::Plugin::Find("reset_plugin");
+
+	CommonGuiLayoutDialogParam param;
+	param.resourcePlugin = plugin;
+	param.text = plugin->GetString(paf::IDParam("", 0x632B6733u));
+	param.priority = 149;
+
+	SceInt32 id = SceCommonGuiDialog_CCFCD9A6(&param);
+	job->m_waitDialogId = id;
+	return (id >= 0) ? 0 : id;
+}
+
+int ResetDeactivateJob::Run()
+{
+	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+	if (mainPlugin == NULL)
+		return -1;
+
+	paf::thread::SyncCall::main_thread_synccall.Call(openWaitDialog, this);
+
+	SystemSettingsMainInterface *mainIface =
+		static_cast<SystemSettingsMainInterface *>(mainPlugin->GetInterface(1));
+	if (mainIface == NULL)
+		return -1;
+
+	m_mutex.Lock();
+	mainIface->loadPlugin("psn_settings_plugin", "reset_plugin", onPsnPluginLoaded);
+	m_cond.Wait(0);
+
+	paf::Plugin *psnPlugin = paf::Plugin::Find("psn_settings_plugin");
+	if (psnPlugin == NULL) {
+		m_mutex.Unlock();
+		return -1;
+	}
+
+	void **psnIface = static_cast<void **>(psnPlugin->GetInterface(1));
+	if (psnIface == NULL) {
+		m_mutex.Unlock();
+		return -1;
+	}
+
+	typedef void (*DeactivateAllFn)(ResetDeactivateCallback *);
+	DeactivateAllFn deactivateAll = reinterpret_cast<DeactivateAllFn>(psnIface[12]);
+	s_needOverlayWallpaper = true;
+	deactivateAll(new ResetDeactivateCallback());
+	paf::common::MainThreadCallList::Register(watchOverlayWallpaper, NULL);
+	m_cond.Wait(0);
+	m_mutex.Unlock();
+	return m_deactivateResult;
+}
+
+void ResetDeactivateJob::Finish(int result)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("reset_plugin");
+
+	if (m_waitDialogId >= 0) {
+		SceCommonGuiDialog_BC311DC0(m_waitDialogId);
+		m_waitDialogId = -1;
+	}
+
+	if (result < 0) {
+		CommonGuiMessageDialogParam errParam(result);
+		errParam.resourcePlugin = plugin;
+		SceCommonGuiDialog_20B141F1(&errParam);
+	} else if (result == 0) {
+		CommonGuiLayoutDialogParam param;
+		param.resourcePlugin = plugin;
+		param.text = plugin->GetString(paf::IDParam("", 0xE42FC6C5u));
+		SceCommonGuiDialog_CCFCD9A6(&param);
+	}
+}
