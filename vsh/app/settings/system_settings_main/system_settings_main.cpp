@@ -56,6 +56,7 @@
 #include "../theme_settings_plugin/theme_settings_plugin.h"
 #include "../telephony_settings_plugin/telephony_settings_plugin.h"
 #include "../debug_settings_plugin/debug_settings_plugin.h"
+#include "../system_update_plugin/src/system_update_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -758,11 +759,11 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.exit_func = emptyPluginFn;
 		param.resource_file = "vs0:app/NPXS10015/system_settings_plugin.rco";
 	} else if (param.name == "system_update_plugin") {
-		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* systemUpdatePluginInit */
-		param.start_func = emptyPluginFn; /* systemUpdatePluginStart */
-		param.stop_func = emptyPluginFn; /* systemUpdatePluginStop */
-		param.exit_func = emptyPluginFn; /* systemUpdatePluginExit */
+		param.set_param_func = systemUpdatePluginSetParam;
+		param.init_func = systemUpdatePluginOnStart;
+		param.start_func = systemUpdatePluginOnStartAfter;
+		param.stop_func = systemUpdatePluginOnStop;
+		param.exit_func = systemUpdatePluginOnExit;
 		param.resource_file = "vs0:app/NPXS10015/system_update_plugin.rco";
 	} else if (param.name == "network_settings_plugin") {
 		param.set_param_func = emptySetParamFn;

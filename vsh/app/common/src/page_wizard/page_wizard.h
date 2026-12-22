@@ -46,6 +46,10 @@ public:
 	PageObservable();
 	virtual ~PageObservable();
 
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	void AddObserver(PageObserver *observer);
+	void RemoveObserver(PageObserver *observer);
+#endif
 	void NotifyObservers(int32_t eventCode, const paf::IDParam &pageId);
 
 	paf::list<PageObserver *> m_observers;
@@ -86,6 +90,13 @@ public:
 	paf::ui::Scene *GetRoot();
 	paf::IDParam GetID() const;
 	paf::ui::Widget *FindChild(const paf::IDParam &childId, int32_t searchOption);
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	const wchar_t *GetString(const paf::IDParam &strId);
+	void AddButtonCallback(const paf::IDParam &childId);
+	void SetButtonKey(const paf::IDParam &childId, uint32_t key);
+	void SetTimer(const paf::IDParam &childId, int16_t timerId, float timeout);
+	void KillTimer(const paf::IDParam &childId, int16_t timerId);
+#endif
 
 	static void InitCallback(int32_t eventCode, paf::ui::Handler *handler,
 				 paf::ui::Event *event, void *userContext);
@@ -93,6 +104,12 @@ public:
 				     paf::ui::Event *event, void *userContext);
 	static void InactivateCallback(int32_t eventCode, paf::ui::Handler *handler,
 				       paf::ui::Event *event, void *userContext);
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	static void DecideCallback(int32_t eventCode, paf::ui::Handler *handler,
+				   paf::ui::Event *event, void *userContext);
+	static void TimerCallback(int32_t eventCode, paf::ui::Handler *handler,
+				  paf::ui::Event *event, void *userContext);
+#endif
 	static void FadeEndCallback(paf::Timer *timer, paf::ui::AnimListener *listener,
 				    void *targetWidget, void *userContext, void *userContextExtra);
 	static void HiddenCallback(paf::Timer *timer, paf::ui::AnimListener *listener,
@@ -111,6 +128,12 @@ public:
 
 	virtual void OnTransitionFinished();
 
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	void SetDeferredJob(paf::common::JobSlots *slots, int32_t slotIndex,
+			    paf::common::SharedPtr<paf::job::JobItem> job,
+			    paf::job::JobQueue *queue = NULL);
+	void NotifyPageEvent(int32_t eventCode, const paf::IDParam &pageId);
+#endif
 	int DispatchDeferredJob();
 
 	paf::common::SharedPtr<paf::job::JobItem> m_deferredJob;
@@ -171,6 +194,9 @@ public:
 	WizardPage *FindPage(const paf::IDParam &pageId);
 #endif
 	WizardPage *GetCurrentPage();
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	paf::ui::Scene *GetForegroundScene();
+#endif
 	int PushPage(const paf::IDParam &pageId, int32_t transitionKind);
 	int PopPage(int32_t transitionKind);
 	int PopToRootPage(int32_t transitionKind);

@@ -17,6 +17,92 @@ set(MODULE_IMPORT_NAMES
 
 set(SETTINGS_ROOT ${PSP2_SRC}/vsh/app/settings)
 
+# Wave 12: updater_core 3.65 extra methods (same 3.65 revision as safemode/idu_update)
+set(settings_updater_patch_dir "${CMAKE_CURRENT_BINARY_DIR}/updater_core_365")
+file(MAKE_DIRECTORY "${settings_updater_patch_dir}")
+foreach(f update_utility.h update_utility.cpp updater_core.cpp pup_controller.h pup_controller.cpp spkg_group_diff.h spkg_group_diff.cpp)
+	configure_file("${PSP2_SRC}/sys/internal/usermode/src/updater_core/${f}" "${settings_updater_patch_dir}/${f}" COPYONLY)
+endforeach()
+execute_process(COMMAND patch -s -p1 -d "${settings_updater_patch_dir}" -i "${PSP2_SRC}/vsh/app/safemode/updater_core_safemode.patch"
+	RESULT_VARIABLE settings_upd_rc ERROR_VARIABLE settings_upd_err)
+if(NOT settings_upd_rc EQUAL 0)
+	message(FATAL_ERROR "settings updater_core patch failed: ${settings_upd_err}")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+	"${PSP2_SRC}/vsh/app/safemode/updater_core_safemode.patch")
+
+set(settings_telephony_SOURCES
+	${SETTINGS_ROOT}/telephony_settings_plugin/telephony_settings_plugin.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_job_queue.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_operator_profile.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_main_thread_dispatcher.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_net_ctrl_adapter.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_shell_service_client_wrapper.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_settings_network_info.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_handler_base.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_dialog_callback_object.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_settings_top_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_sim_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_pin_input_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_search_result_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_top_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_list_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_settings_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_detail.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_footer_bar.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_option_menu.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_gui.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_gui_job_item.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_action.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator_sm.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_trace.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_ini_file_accessor.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_network_info.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_operator_apn_info.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_apn_info_list_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_mcc_mnc.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_string_util.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_timer_manager.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_message_thread.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_thread.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
+	${PSP2_SRC}/vsh/app/telephony/common/src/telephony_internal.cpp
+)
+
+set(settings_updater "${PSP2_SRC}/sys/internal/usermode/src/updater_core")
+set(settings_updater_SOURCES
+	${settings_updater_patch_dir}/updater_core.cpp
+	${settings_updater}/parallel_copy_file.cpp
+	${settings_updater}/parallel_operation_base.cpp
+	${settings_updater}/partition_manager.cpp
+	${settings_updater}/producer_consumer_channel.cpp
+	${settings_updater_patch_dir}/pup_controller.cpp
+	${settings_updater}/segment_analysis.cpp
+	${settings_updater}/spkg_group_manager.cpp
+	${settings_updater_patch_dir}/update_utility.cpp
+	${settings_updater}/updater_array.cpp
+	${settings_updater}/spkg_group.cpp
+	${settings_updater_patch_dir}/spkg_group_diff.cpp
+	${settings_updater}/spkg_group_full.cpp
+	${settings_updater}/tar_archive.cpp
+	${settings_updater}/memory_fat_fs.cpp
+)
+
+set(settings_mtpr2 "${PSP2_SRC}/vsh/app/common/src/mtp/mtpr2")
+set(settings_mtpr2_SOURCES
+	${settings_mtpr2}/mtpr2.cc
+	${settings_mtpr2}/CCondvar.cc
+	${settings_mtpr2}/Daemon.cc
+	${settings_mtpr2}/FileBuf.cc
+	${settings_mtpr2}/FileHandleTable.cc
+	${settings_mtpr2}/MtpResponderHostFs.cc
+	${settings_mtpr2}/MtpResponderProto2.cc
+	${settings_mtpr2}/RingBuf.cc
+)
+
 # Embedded settings XML files (51 CEX / 52 TOOL) -> generated C byte arrays via tools/bin2c.py
 set(SETTINGS_XML_PAIRS
 	"bluetooth_settings_plugin/xml/bluetooth_settings.xml:xml_bluetooth_settings"
@@ -177,43 +263,55 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/telephony_settings_plugin.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_job_queue.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_operator_profile.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_main_thread_dispatcher.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_net_ctrl_adapter.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_set_shell_service_client_wrapper.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_settings_network_info.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_handler_base.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_dialog_callback_object.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_settings_top_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_sim_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_pin_input_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_search_result_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_top_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_list_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_settings_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_detail.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_footer_bar.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_option_menu.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_gui.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_gui_job_item.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_action.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator_sm.cpp
-	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_mediator.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_trace.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_ini_file_accessor.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_network_info.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_operator_apn_info.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_apn_info_list_util.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_mcc_mnc.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_phone_number_util.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_string_util.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_timer_manager.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_message_thread.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/tel_thread.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
-	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_controller.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_corectrl.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_modectrl.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_downloadjob.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_search_updatelist.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_viewctrl.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_wizard_senario.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/system_update_extra_jobs.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_check_segment_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_debug_detected_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_debug_detecting_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_detected_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_detecting_pup_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_eula_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_newfeatrue_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_start_update_view.cpp
+	${SETTINGS_ROOT}/system_update_plugin/src/page/system_update_updating_view.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_toolbar.cpp
+	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wizard.cpp
+	${PSP2_SRC}/vsh/app/shell/src/idu_update_plugin/system_update_local_check.cpp
+	${PSP2_SRC}/vsh/app/shell/src/idu_update_plugin/system_update_download_pup.cpp
+	${PSP2_SRC}/vsh/app/shell/src/idu_update_plugin/system_update_extract.cpp
+	${PSP2_SRC}/vsh/app/shell/src/idu_update_plugin/system_update_pup_check.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_download_updatelist.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_file.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_job.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_registry.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_version.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistprocessor.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_updatelistparser.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_mtphttpfile.cpp
+	${PSP2_SRC}/vsh/app/common/src/system_update/system_update_error.cpp
+	${PSP2_SRC}/vsh/app/safemode/system_update_wordprocessor.cpp
+	${PSP2_SRC}/vsh/app/systemupdater/index_dat.cpp
+	${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_lib.cpp
+	${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_context.cpp
+	${settings_mtpr2_SOURCES}
+	${settings_updater_SOURCES}
+	${PSP2_SRC}/vsh/app/shell/src/shell_svc/src/shell_svc_telephony_client.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/fsutil/fs_util.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
+	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c
+	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
+	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c
+	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
+	${settings_telephony_SOURCES}
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_visualizer.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_cell_source.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_manager.cpp
@@ -244,7 +342,6 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
 	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp
 	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
-	${PSP2_SRC}/vsh/app/telephony/common/src/telephony_internal.cpp
 	${SETTINGS_ROOT}/core/generic_page/element.cpp
 	${SETTINGS_ROOT}/core/generic_page/element_schema.cpp
 	${SETTINGS_ROOT}/core/generic_page/list_item_element.cpp
@@ -270,8 +367,11 @@ target_compile_definitions(vs0_app_NPXS10015_eboot PRIVATE
 	FILELIST_WITH_DELETE_CHILD_EVENT_CALLBACK
 	SHELL_THEME_READER_ONLY
 	MPO_PARSER_EXIF_EXTRA
-	TEL_RESULT_OUT_OF_LINE
 	FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
+	PAGE_WIZARD_SETTINGS_EXTRA
+	SYSTEM_UPDATE_IDU_EXTENSIONS
+	SYSTEM_UPDATE_OVERRIDE_SAX_STUBS
+	SYSTEM_UPDATE_JOB_OUTLINE_DTOR
 )
 
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c PROPERTIES
@@ -288,6 +388,9 @@ set_source_files_properties(settings_prng.c PROPERTIES
 )
 set_source_files_properties(${SETTINGS_ROOT}/bluetooth_settings_plugin/bluetooth_settings.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN17BluetoothSettings10onPageInitEPKciPN3paf2ui5SceneE+_ZN17BluetoothSettings11onPageCloseEPKciPN3paf2ui5SceneE+_ZN17BluetoothSettings14onCheckVisibleEPKcPb+_ZN17BluetoothSettings17setInquiryEnabledEb+_ZN17BluetoothSettings17showErrorAndResetEii"
+)
+set_source_files_properties(${settings_telephony_SOURCES} PROPERTIES
+	COMPILE_DEFINITIONS "TEL_RESULT_OUT_OF_LINE"
 )
 set_source_files_properties(${SETTINGS_ROOT}/bluetooth_settings_plugin/bluetooth_device_list.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN12BtDeviceList9findByMacEy"
@@ -329,7 +432,51 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/sys/internal/usermode/src/fsutil
 	${PSP2_SRC}/sys/internal/kernel/src/appmgr
 	${PSP2_SRC}/vsh/app/common/src/format_util
+	${PSP2_SRC}/vsh/app/common/src/system_update
+	${PSP2_SRC}/vsh/app/common/src/mtp/mtpr2
+	${PSP2_SRC}/vsh/app/common/src/mtp_client
+	${PSP2_SRC}/vsh/app/shell/src/shell_svc/src
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin
+	${PSP2_SRC}/vsh/app/systemupdater
+	${PSP2_SRC}/vsh/app/safemode
+	${PSP2_SRC}/sys/internal/include/updater_core
+	${PSP2_SRC}/sys/internal/usermode/src/updater_core
+	${PSP2_SRC}/sys/internal/usermode/src/libaes
 	${PSP2_SRC}/sys/internal/include
+)
+
+# Wave 12: updater_core, wordprocessor, mtpr2, update_mgr_stub, sha256, libaes properties
+set_source_files_properties(${settings_updater_SOURCES} PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=24
+	INCLUDE_DIRECTORIES "${settings_updater_patch_dir};${settings_updater}"
+	COMPILE_DEFINITIONS "PSP2_STRIP_UNUSED;UPDATER_CORE_2014;UPDATER_CORE_VSH;UPDATER_CORE_EXPAND_ERROR_TABLES;sceClibMemcpy=sceClibMemcpy_safe;sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread;SceLibKernel_A7819967=sceKernelLockLwMutex;SceLibKernel_499EA781=sceKernelUnlockLwMutex"
+)
+set_source_files_properties(${PSP2_SRC}/vsh/app/safemode/system_update_wordprocessor.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=40
+	COMPILE_DEFINITIONS WORDPROCESSOR_USE_CSTR_ENCODED_STRING
+)
+set_source_files_properties(${settings_mtpr2_SOURCES} PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=40
+)
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c PROPERTIES
+	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;UPDATE_MGR_STUB_ALL_CALLS;sceClibMemcpy=sceClibMemcpy_safe"
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
+	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+)
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/libaes.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections;-O3;-fprefetch-loop-arrays;-fno-tree-loop-distribute-patterns"
+)
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
 
 # Wave 8a: fat_format.c + partition.c user-mode formatter properties
@@ -390,14 +537,16 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_nvs_stub.c
+	PROPERTIES COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;UPDATER_CORE_2014"
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_debug_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
 if(FW_TYPE STREQUAL "TOOL")
 	target_sources(vs0_app_NPXS10015_eboot PRIVATE
-		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_lib.cpp
-		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_context.cpp
 		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_rpc.cpp
 		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_api.cpp
 		${PSP2_SRC}/vsh/app/common/src/mtp_client/mtp_client_util.cpp
