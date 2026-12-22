@@ -154,9 +154,11 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
 	PROPERTIES COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/paf/include/rtc/rtc.h")
 set_source_files_properties(
+	fl_list_pages.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=8")
+set_source_files_properties(
 	fl_profile_mgr.cpp
 	fl_fof_profile_mgr.cpp
-	fl_list_pages.cpp
 	fl_presence_mgr.cpp
 	fl_presence_trophy.cpp
 	fl_trophy_mgr.cpp
