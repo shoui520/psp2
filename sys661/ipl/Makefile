@@ -16,11 +16,13 @@ FW_VERSION_4.000.000-DEBUG := 0x04000000
 FW_VERSION_3.650.011-TOOL := 0x03650011
 FW_VERSION_3.650.011-CEX := 0x03650011
 
-# the 4.00 build (most debug info, most likely a 3.65 debug build): selected by FW_IS_400,
-# never by comparing FW_VERSION
-FW_IS_400_4.000.000-DEBUG := 1
-FW_IS_400_3.650.011-TOOL := 0
-FW_IS_400_3.650.011-CEX := 0
+# the 4.000.000-DEBUG build (TOOL + DEBUG): selected by FW_DEBUG, never by comparing FW_VERSION
+FW_TYPE_4.000.000-DEBUG := TOOL
+FW_TYPE_3.650.011-TOOL := TOOL
+FW_TYPE_3.650.011-CEX := CEX
+FW_DEBUG_4.000.000-DEBUG := 1
+FW_DEBUG_3.650.011-TOOL := 0
+FW_DEBUG_3.650.011-CEX := 0
 
 DATA_BASE_4.000.000-DEBUG := 0x8860508c
 DATA_BASE_3.650.011-TOOL := 0x8860508c
@@ -29,8 +31,8 @@ DATA_BASE_3.650.011-CEX := 0x8860508c
 CFLAGS	:= -O2 -G0 -march=allegrex -ffreestanding -fno-builtin -fno-common \
 	   -fno-pic -mno-abicalls -Wall -Wno-unused-parameter -Iinclude \
 	   -I$(PSPDEV)/psp/sdk/include \
-	   -DFW_ID=\"$(FW)\" -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_IS_400=$(FW_IS_400_$(FW))
-ASFLAGS	:= -G0 -march=allegrex -Iinclude -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_IS_400=$(FW_IS_400_$(FW))
+	   -DFW_ID=\"$(FW)\" -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_TYPE_$(FW_TYPE_$(FW))=1 -DFW_DEBUG=$(FW_DEBUG_$(FW))
+ASFLAGS	:= -G0 -march=allegrex -Iinclude -DFW_VERSION=$(FW_VERSION_$(FW)) -DFW_TYPE_$(FW_TYPE_$(FW))=1 -DFW_DEBUG=$(FW_DEBUG_$(FW))
 SCRAMBLE_SEED_4.000.000-DEBUG := scramble_seed_debug.inc
 SCRAMBLE_SEED_3.650.011-TOOL := scramble_seed_365.inc
 SCRAMBLE_SEED_3.650.011-CEX := scramble_seed_365.inc
