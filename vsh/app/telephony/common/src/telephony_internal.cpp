@@ -58,6 +58,7 @@ enum TelephonyMethod {
 	TELEPHONY_METHOD_SET_REGISTRATION_APP_NET_MODE = 0x05002E,
 	TELEPHONY_METHOD_CHECK_SIM_CONDITION = 0x050032,
 	TELEPHONY_METHOD_GET_CONTROL_KEY_STATE = 0x050033,
+	TELEPHONY_METHOD_IS_3G_MODEL = 0x050037,
 	TELEPHONY_METHOD_GET_IS_APN_INIT = 0x050038,
 	TELEPHONY_METHOD_GET_CONDITION_ERROR = 0x05003B,
 	TELEPHONY_METHOD_GET_CURRENT_SIGNAL_LEVEL = 0x050040,
@@ -324,6 +325,18 @@ int sceTelephonyInternalRegisterGeneralLogicCallback(
 	return 0;
 }
 
+int sceTelephonyInternalUnregisterGeneralLogicCallback(
+	SceTelephonyInternalGeneralLogicCallback callback, void *arg)
+{
+	(void)arg;
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	GeneralLogicCallbackMap::iterator it = s_generalLogicCallbacks.find(callback);
+	if (it != s_generalLogicCallbacks.end())
+		s_generalLogicCallbacks._Erase(it.node);
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	return 0;
+}
+
 int sceTelephonyInternalRegisterSmsLogicCallback(
 	SceTelephonyInternalSmsLogicCallback callback, void *arg)
 {
@@ -566,6 +579,15 @@ int sceTelephonyInternalGetControlKeyState(int *state)
 	uint8_t header[8];
 	sce_paf_memset(header, 0, sizeof(header));
 	return invokeGet<TELEPHONY_METHOD_GET_CONTROL_KEY_STATE, sizeof(int)>(SceShellSvc_B31E7F1C(), header, state);
+}
+
+int sceTelephonyInternalIs3GModel(int *is3G)
+{
+	if (is3G == NULL)
+		return SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER;
+	uint8_t header[8];
+	sce_paf_memset(header, 0, sizeof(header));
+	return invokeGet<TELEPHONY_METHOD_IS_3G_MODEL, sizeof(int)>(SceShellSvc_B31E7F1C(), header, is3G);
 }
 
 int sceTelephonyInternalIsApnInfoInitialized(int *initialized)

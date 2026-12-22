@@ -63,6 +63,8 @@ int sceTelephonyInternalInitialize(void);
 int sceTelephonyInternalTerminate(void);
 int sceTelephonyInternalRegisterGeneralLogicCallback(
 	SceTelephonyInternalGeneralLogicCallback callback, void *arg);
+int sceTelephonyInternalUnregisterGeneralLogicCallback(
+	SceTelephonyInternalGeneralLogicCallback callback, void *arg);
 int sceTelephonyInternalRegisterSmsLogicCallback(
 	SceTelephonyInternalSmsLogicCallback callback, void *arg);
 
@@ -93,6 +95,7 @@ int sceTelephonyInternalGetNetRegistrationInfo(SceTelephonyInternalNetRegistrati
 int sceTelephonyInternalSetRegistrationAppNetMode(int mode);
 int sceTelephonyInternalCheckSimCondition(int *condition);
 int sceTelephonyInternalGetControlKeyState(int *state);
+int sceTelephonyInternalIs3GModel(int *is3G);
 int sceTelephonyInternalIsApnInfoInitialized(int *initialized);
 int sceTelephonyInternalGetConditionError(int *error);
 int sceTelephonyInternalGetCurrentSignalLevel(int *level);

@@ -43,7 +43,9 @@
 #include <ui_manager.h>
 #include "system_settings_main.h"
 #include "../datetime_settings_plugin/datetime_settings_plugin.h"
+#include "../network_settings_plugin/network_settings_plugin.h"
 #include "../security_settings_plugin/security_settings_plugin.h"
+#include "../sound_settings_plugin/sound_settings_plugin.h"
 #include "../system_settings_plugin/system_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
@@ -755,9 +757,9 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/system_update_plugin.rco";
 	} else if (param.name == "network_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* networkSettingsPluginInit */
+		param.init_func = networkSettingsPluginInit;
 		param.start_func = emptyPluginFn;
-		param.stop_func = emptyPluginFn; /* networkSettingsPluginStop */
+		param.stop_func = networkSettingsPluginExit;
 		param.exit_func = emptyPluginFn;
 		param.resource_file = "vs0:app/NPXS10015/network_settings_plugin.rco";
 	} else if (param.name == "wifi_settings_plugin") {
@@ -797,10 +799,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/notification_settings_plugin.rco";
 	} else if (param.name == "sound_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* soundSettingsPluginInit */
+		param.init_func = soundSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
-		param.exit_func = emptyPluginFn; /* soundSettingsPluginExit */
+		param.exit_func = soundSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/sound_settings_plugin.rco";
 	} else if (param.name == "location_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
