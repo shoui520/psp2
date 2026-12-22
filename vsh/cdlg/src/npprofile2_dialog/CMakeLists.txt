@@ -120,9 +120,11 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
-	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
-	COMPILE_DEFINITIONS "PAF_HANDLER_NOINLINE_TIMEOUT;POPUP_LIST_CDLG_HASHES"
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-Xnoinline=_ZN3paf2ui7Handler15SetTimeoutEventEifPFviPS1_PNS0_5EventEPvES5_"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES"
 )
+set_property(SOURCE npp2_contacts_near.cpp APPEND PROPERTY COMPILE_OPTIONS
+	"-Xnoinline=_ZN3paf2ui6Widget9FindChildEPKci+_ZN3paf2ui6Widget20SetFocusDirectionOffEb+_ZN3paf2ui7Handler11EnableEventEj")
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_GRAPHICS_DRAWOBJ_EFFECT_PATH_H"

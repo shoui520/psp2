@@ -1084,9 +1084,6 @@ public:
 	virtual AdjustParam *GetHitRegion();
 	/* its adjust parameters, or the default ones where it has none (web_ui_plugin's out-of-line
 	   copy, 0x81012898 in 3.650.011-CEX; name ours) */
-#ifdef PAF_WIDGET_NOINLINE_ADJUST_PARAM
-	__attribute__((noinline))
-#endif
 	inline const AdjustParam &GetAdjustParam() const;
 	/* the adjust parameters set to the values (their reference count kept), made first where it
 	   has none (0x81221bbc) */
@@ -1551,17 +1548,11 @@ public:
 	inline void Hide(float time, float delay);
 	/* shown with its own transition over the timer, after the delay (out of line in the -Os
 	   callers, web_ui_plugin's 0x810137dc; no name found) */
-#ifdef PAF_WIDGET_NOINLINE_SHOW_TIMER
-	__attribute__((noinline))
-#endif
 	void Show(Timer *t, AnimCB cb_fin, float delay)
 	{
 		Show(0xff, t, cb_fin, delay);
 	}
 
-#ifdef PAF_WIDGET_NOINLINE_SETHITBOX
-	__attribute__((noinline))
-#endif
 	void SetHitBox(uint8_t mode, const math::v4 &size, const math::v4 &center)
 	{
 		m_hit_box_mode = mode;
@@ -1665,18 +1656,12 @@ public:
 				AnimCB cb_fin, void *usrdata);
 	int32_t SetAlign(uint32_t ax, uint32_t ay, uint32_t az, Timer *t);
 	int32_t SetAdjust(uint32_t ax, uint32_t ay, uint32_t az);
-#ifdef PAF_WIDGET_NOINLINE_SETADJUST_X
-	__attribute__((noinline))
-#endif
 	int32_t SetAdjust(uint32_t ax)
 	{
 		return SetAdjust(ax, m_adjust_y, m_adjust_z);
 	}
 	/* the vertical adjust alone (web_ui_plugin's out-of-line copy, 0x81013c18 in 3.650.011-CEX;
 	   name ours) */
-#ifdef PAF_WIDGET_NOINLINE_SETADJUST_Y
-	__attribute__((noinline))
-#endif
 	int32_t SetAdjustY(uint32_t ay)
 	{
 		return SetAdjust(m_adjust_x, ay, m_adjust_z);
@@ -1864,9 +1849,6 @@ public:
 
 	/* the descendant with the ID */
 	Widget *FindChild(const IDParam &id, int32_t option);
-#ifdef PAF_WIDGET_NOINLINE_FINDCHILD_STR
-	__attribute__((noinline))
-#endif
 	Widget *FindChild(const char *name, int32_t option)
 	{
 		return FindChild(IDParam(name), option);
@@ -1878,9 +1860,6 @@ public:
 	   it is under (0x81152902 TOOL; name after FindChild) */
 	Widget *FindChild(const char *type, int32_t mode, bool (*check)(Widget *));
 #ifndef PAF_BUILD_2014
-#ifdef PAF_WIDGET_NOINLINE_SETFOCUSDIROFF
-	__attribute__((noinline))
-#endif
 	void SetFocusDirectionOff(bool off)
 	{
 		m_focus_direction_off = off;
@@ -1943,16 +1922,10 @@ public:
 	{
 		m_name.SetID(name);
 	}
-#ifdef PAF_WIDGET_NOINLINE_SETNAME_ID
-	__attribute__((noinline))
-#endif
 	void SetName(const IDParam &id)
 	{
 		m_name = id;
 	}
-#ifdef PAF_WIDGET_NOINLINE_DISABLESOUND
-	__attribute__((noinline))
-#endif
 	void DisableSound(int32_t index)
 	{
 		m_sound_mask &= ~(1u << index);
