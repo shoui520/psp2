@@ -95,7 +95,7 @@ void PsnFormPageBase::disableSendButton(void)
 	}
 }
 
-SceInt32 PsnFormPageBase::onUpdateValue(const char *elementId, const char *, paf::ui::Widget *)
+SceInt32 PsnFormPageBase::onPress(const char *elementId, const char *, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "send") == 0) {
 		onSend();

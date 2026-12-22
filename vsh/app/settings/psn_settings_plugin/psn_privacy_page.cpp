@@ -169,7 +169,7 @@ public:
 		}
 	}
 
-	virtual SceInt32 onUpdateValue(const char *elementId, const char *value, paf::ui::Widget *widget)
+	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget)
 	{
 		if (sce_paf_strcmp(elementId, "friend_list_privacy") == 0)
 			m_friendListPrivacy = sce_paf_atoi(value);
@@ -191,7 +191,7 @@ public:
 		} else {
 			enableSendButton();
 		}
-		return PsnFormPageBase::onUpdateValue(elementId, value, widget);
+		return PsnFormPageBase::onPress(elementId, value, widget);
 	}
 
 	virtual SceInt32 onSend(void)

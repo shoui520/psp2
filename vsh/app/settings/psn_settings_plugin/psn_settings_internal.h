@@ -89,6 +89,7 @@ int SceNpActivityNet_48B5F8B3(int context, const SceNpId *npId, int *setting);
 int SceNpActivityNet_42CFC0DE(int context, const SceNpId *npId, const int *setting);
 
 /* SceNpManager / SceNpCommon / SceNpCommerce2 / ScePafMisc / SceCommonGuiDialog NIDs */
+int32_t SceNpManager_BF8921C8(SceInt32 *outEnabled);
 int32_t SceNpManager_B24FC028(SceInt32 *outState);
 int32_t SceNpManager_A775A452(SceInt32 arg);
 int32_t SceNpManager_4E94274C(void);
@@ -153,7 +154,7 @@ public:
 	virtual void onComplete(SceInt32 result) = 0;
 };
 
-/* ---- PSN Page Handler Base (vtable @ 0x812818b0, 18 slots) ---- */
+/* ---- PSN Page Handler Base (vtable @ 0x812818b8, 18 slots) ---- */
 class PsnPageHandlerBase {
 public:
 	PsnPageHandlerBase();
@@ -161,19 +162,19 @@ public:
 	virtual void onEnter(void) {}                                                       /* [2] +0x08 */
 	virtual void onLeave(void) {}                                                       /* [3] +0x0c */
 	virtual void onPageInit(void);                                                      /* [4] +0x10 */
-	virtual SceInt32 onGetValue(const char *elementId, Element *elem) { (void)elementId; (void)elem; return 0; } /* [5] +0x14 */
-	virtual void onPreCreate(void);                                                     /* [6] +0x18 */
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w) { (void)elementId; (void)w; } /* [7] +0x1c */
-	virtual void onPageResume(void) {}                                                  /* [8] +0x20 */
+	virtual void onPreCreate(void);                                                     /* [5] +0x14 */
+	virtual void onPostInit(void) {}                                                    /* [6] +0x18 */
+	virtual void onPageResume(void) {}                                                  /* [7] +0x1c */
+	virtual void onBack(void) {}                                                        /* [8] +0x20 */
 	virtual void onPageClose(void) {}                                                   /* [9] +0x24 */
-	virtual void onBack(void) {}                                                        /* [10] +0x28 */
+	virtual void onCancel(void) {}                                                      /* [10] +0x28 */
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible) { (void)elementId; *visible = true; return 0; } /* [11] +0x2c */
-	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w) { (void)elementId; (void)value; (void)w; return 0; } /* [12] +0x30 */
-	virtual SceInt32 onUpdateValue(const char *elementId, const char *value, paf::ui::Widget *w) { (void)elementId; (void)value; (void)w; return 0; } /* [13] +0x34 */
-	virtual SceInt32 onEvent(void *) { return 0; }                                      /* [14] +0x38 */
+	virtual SceInt32 onGetValue(const char *elementId, Element *elem) { (void)elementId; (void)elem; return 0; } /* [12] +0x30 */
+	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w) { (void)elementId; (void)w; } /* [13] +0x34 */
+	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w) { (void)elementId; (void)value; (void)w; return 0; } /* [14] +0x38 */
 	virtual void onPostEvent(void) {}                                                   /* [15] +0x3c */
 	virtual void onTermPage(void);                                                      /* [16] +0x40 */
-	virtual void onCancel(void) {}                                                      /* [17] +0x44 */
+	virtual SceInt32 onEvent(void *) { return 0; }                                      /* [17] +0x44 */
 
 	bool isInitialized(void) const { return m_ready; }
 	void setInitialized(void) { m_ready = true; }
@@ -203,7 +204,7 @@ public:
 	PsnFormPageBase();
 	virtual ~PsnFormPageBase() {}
 	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
-	virtual SceInt32 onUpdateValue(const char *elementId, const char *value, paf::ui::Widget *w);
+	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual SceInt32 onSend(void) { return 0; }                                         /* [18] +0x48 */
 
 	void enableSendButton(void);
@@ -278,6 +279,28 @@ SceInt32 psnAccountManagerGetFriendRequest(void);
 SceInt32 psnAccountManagerGetMessageReceive(void);
 void psnAccountManagerSetMessageSetting(SceInt32 friendReq, SceInt32 msgRecv, PsnAsyncCallback *cb);
 void psnAccountManagerRefreshLocale(void);
+bool psnAccountManagerHasPurchaseLimit(void);
+bool psnAccountManagerHasVideoService(void);
+bool psnAccountManagerHasVideoService2(void);
+bool psnAccountManagerIsAutoUpdateAvailable(void);
+void psnAccountManagerFetchNsxVideoXml(PsnAsyncCallback *cb);
+bool psnAccountManagerCanRestrictContent(void);
+void psnAccountManagerGetPurchaseLimits(SceUInt32 *outCount, const SceInt32 **outLimits);
+void psnAccountManagerFormatCurrency(wchar_t *outBuf, SceInt32 maxLen, SceInt32 amount);
+struct PsnPanelInfo {
+	SceInt32 id;
+	SceUInt32 color;
+	const char *url;
+};
+void psnAccountManagerFetchPanelCategories(PsnAsyncCallback *cb);
+void psnAccountManagerFetchPanelRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 endIdx, PsnAsyncCallback *cb);
+bool psnAccountManagerHasPanelCategory(SceUInt32 catIdx);
+SceInt32 psnAccountManagerGetPanelCount(SceUInt32 catIdx);
+SceInt32 psnAccountManagerGetPanelInfo(SceInt32 catIdx, SceInt32 itemIdx, PsnPanelInfo *outInfo);
+void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *aboutMe, SceInt32 avatarId, const SceInt32 *panelId, PsnAsyncCallback *cb);
+void psnAccountManagerGetSubaccountControls(SceInt32 subIdx, bool *outContentRestrict, bool *outChatRestrict, SceInt32 *outPurchaseLimit);
+void psnAccountManagerSetSubaccountControls(SceInt32 subIdx, bool chatRestrict, bool contentRestrict, SceInt32 limitIdx, PsnAsyncCallback *cb);
+void psnAccountManagerSetActivation(SceInt32 contentType, bool activate, PsnAsyncCallback *cb);
 extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
@@ -325,15 +348,28 @@ void psnSetStaticText(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt
 void psnSetNoticeText(PsnPageHandlerBase *page, paf::ui::Widget *widget, const char *id, SceUInt32 rcoHash, SceInt32 flags);
 void psnSetFieldHint(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt32 rcoHash);
 void psnSetupPasswordField(PsnPageHandlerBase *page, paf::ui::Widget *widget, void *outData);
-void psnSetChangeSubaccountIndex(SceInt32 index);
+void psnSetChangeSubaccountTarget(SceInt32 index);
 void psnSetChangePasswordTarget(SceInt32 target);
+void psnReloadPage(void);
+void psnLaunchPsStore(void);
+void psnClearSubaccountFocus(void);
+bool psnIsAccountDataReady(void);
+bool psnIsProfileEditPending(void);
+void psnNotifyProfilePanelChanged(void);
 
-/* Page factories (Wave 14.2a) */
+typedef void (*PsnPanelSelectCallback)(SceInt32 panelId, const char *url, SceUInt32 color);
+void psnSetPanelSelectCallback(PsnPanelSelectCallback cb);
+
+/* Page factories (Wave 14.2a & 14.2b) */
 PsnPageHandlerBase *psnCreateFacebookPage(void);
 PsnPageHandlerBase *psnCreatePoliciesPage(void);
 PsnPageHandlerBase *psnCreateSubaccountPage(void);
 PsnPageHandlerBase *psnCreatePrivacyPage(void);
 PsnPageHandlerBase *psnCreateChangePasswordPage(void);
+PsnPageHandlerBase *psnCreateActivationPage(void);
+PsnPageHandlerBase *psnCreateAutoUpdatePage(void);
+PsnPageHandlerBase *psnCreateChangeSubaccountPage(void);
+PsnPageHandlerBase *psnCreatePanelPage(void);
 
 /* psn_ui_util.cpp */
 struct PsnImageCacheParam {
@@ -343,7 +379,25 @@ struct PsnImageCacheParam {
 	SceSize maxItems;
 	SceSize totalSize;
 };
+struct PsnGridListViewParam {
+	paf::Plugin *plugin;
+	paf::ui::ListView *listView;
+	SceInt32 type;
+	void *cacheHandle;
+	SceUInt32 itemTemplateHash;
+	SceInt32 itemCount;
+	float cellWidth;
+	float cellHeight;
+	SceInt32 columns;
+	SceInt32 (*getInfoFn)(SceInt32 idx, const char **outUrl, SceUInt32 *outColor);
+	void (*requestRangeFn)(SceInt32 startIdx, PsnAsyncCallback *cb);
+	void (*onSelectFn)(SceInt32 idx);
+	void (*onErrorFn)(SceInt32 err);
+};
 void *psnImageCacheCreate(const PsnImageCacheParam *param);
 void psnImageCacheDestroy(void *cache);
+void *psnImageCacheGetHandle(void *cache);
+void psnSetupImageGridListView(const PsnGridListViewParam *param);
+void psnTermImageGridListView(void);
 
 #endif /* VSH_APP_SETTINGS_PSN_SETTINGS_INTERNAL_H */

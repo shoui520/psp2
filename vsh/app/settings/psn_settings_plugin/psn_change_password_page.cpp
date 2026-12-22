@@ -68,7 +68,7 @@ public:
 		}
 	}
 
-	virtual SceInt32 onUpdateValue(const char *elementId, const char *value, paf::ui::Widget *widget)
+	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget)
 	{
 		if (sce_paf_strcmp(elementId, "password1") == 0) {
 			paf::wstring text;
@@ -117,7 +117,7 @@ public:
 			}
 			return 0;
 		}
-		return PsnFormPageBase::onUpdateValue(elementId, value, widget);
+		return PsnFormPageBase::onPress(elementId, value, widget);
 	}
 
 	virtual SceInt32 onSend(void)

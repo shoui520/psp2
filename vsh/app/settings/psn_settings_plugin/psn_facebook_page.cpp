@@ -12,7 +12,7 @@ public:
 
 	virtual void onPageInit(void) {}
 
-	virtual SceInt32 onUpdateValue(const char *elementId, const char *, paf::ui::Widget *widget)
+	virtual SceInt32 onPress(const char *elementId, const char *, paf::ui::Widget *widget)
 	{
 		if (sce_paf_strcmp(elementId, "facebook_not_available") == 0)
 			psnSetStaticText(this, widget, 0xB6EC6B9Bu, 0);

@@ -41,7 +41,7 @@ public:
 			SceSize pos = s.find_last_of("_");
 			if (pos != paf::string::npos) {
 				paf::string num = s.substr(pos + 1, paf::string::npos);
-				psnSetChangeSubaccountIndex(sce_paf_atoi(num.c_str()));
+				psnSetChangeSubaccountTarget(sce_paf_atoi(num.c_str()));
 			}
 		}
 		return 0;

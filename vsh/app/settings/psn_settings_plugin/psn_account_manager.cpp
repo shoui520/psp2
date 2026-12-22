@@ -835,3 +835,170 @@ void psnAccountManagerSetMessageSetting(SceInt32 friendReq, SceInt32 msgRecv, Ps
 {
 	enqueuePrivacyJob(new MessageFilterJob(true, friendReq, msgRecv, cb), cb);
 }
+
+bool psnAccountManagerHasPurchaseLimit(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return (s_accountData->accountType != 0);
+	return false;
+}
+
+bool psnAccountManagerHasVideoService(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return (s_accountData->accountType & 2) != 0;
+	return false;
+}
+
+bool psnAccountManagerHasVideoService2(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return (s_accountData->accountType & 4) != 0;
+	return false;
+}
+
+bool psnAccountManagerIsAutoUpdateAvailable(void)
+{
+	SceInt32 val = 0;
+	if (SceNpManager_BF8921C8(&val) == 0)
+		return (val != 0);
+	return false;
+}
+
+void psnAccountManagerFetchNsxVideoXml(PsnAsyncCallback *cb)
+{
+	if (s_accountData == NULL) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+	if (s_accountData->hasGlobalXml) {
+		if (cb != NULL) {
+			cb->onComplete(0);
+			delete cb;
+		}
+		return;
+	}
+	s_accountData->hasGlobalXml = true;
+	if (cb != NULL) {
+		cb->onComplete(0);
+		delete cb;
+	}
+}
+
+bool psnAccountManagerCanRestrictContent(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return (s_accountData->extraCount & 0x20) != 0;
+	return false;
+}
+
+void psnAccountManagerGetPurchaseLimits(SceUInt32 *outCount, const SceInt32 **outLimits)
+{
+	if (s_accountData != NULL && s_accountData->loaded) {
+		if (outCount != NULL)
+			*outCount = 0;
+		if (outLimits != NULL)
+			*outLimits = NULL;
+	}
+}
+
+void psnAccountManagerFormatCurrency(wchar_t *outBuf, SceInt32 maxLen, SceInt32 amount)
+{
+	if (outBuf == NULL || maxLen <= 0)
+		return;
+	outBuf[0] = L'\0';
+	if (s_accountData == NULL || !s_accountData->loaded)
+		return;
+	char tmp[32];
+	sce_paf_snprintf(tmp, sizeof(tmp), "%d", amount);
+	SceInt32 i = 0;
+	while (tmp[i] != '\0' && i < maxLen - 1) {
+		outBuf[i] = static_cast<wchar_t>(tmp[i]);
+		++i;
+	}
+	outBuf[i] = L'\0';
+}
+
+void psnAccountManagerFetchPanelCategories(PsnAsyncCallback *cb)
+{
+	if (s_accountData == NULL) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+	if (cb != NULL) {
+		cb->onComplete(0);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchPanelRange(SceUInt32, SceUInt32, SceUInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+bool psnAccountManagerHasPanelCategory(SceUInt32)
+{
+	return (s_accountData != NULL && s_accountData->loaded);
+}
+
+SceInt32 psnAccountManagerGetPanelCount(SceUInt32)
+{
+	return 0;
+}
+
+SceInt32 psnAccountManagerGetPanelInfo(SceInt32, SceInt32, PsnPanelInfo *outInfo)
+{
+	if (s_accountData == NULL)
+		return PSN_ERR_INVALID_STATE;
+	if (outInfo != NULL) {
+		outInfo->id = 0;
+		outInfo->color = 0;
+		outInfo->url = "";
+	}
+	return PSN_ERR_INVALID_STATE;
+}
+
+void psnAccountManagerSetProfilePanel(const SceInt32 *, const wchar_t *, SceInt32,
+	const SceInt32 *, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerGetSubaccountControls(SceInt32, bool *outContentRestrict,
+	bool *outChatRestrict, SceInt32 *outPurchaseLimit)
+{
+	if (outContentRestrict != NULL)
+		*outContentRestrict = false;
+	if (outChatRestrict != NULL)
+		*outChatRestrict = false;
+	if (outPurchaseLimit != NULL)
+		*outPurchaseLimit = -1;
+}
+
+void psnAccountManagerSetSubaccountControls(SceInt32, bool, bool, SceInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerSetActivation(SceInt32, bool, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}

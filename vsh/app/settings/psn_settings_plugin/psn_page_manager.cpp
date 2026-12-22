@@ -47,23 +47,23 @@ static const PsnPageFactoryEntry kPageFactories[34] = {
 	{ "profile",                  createDefaultPage },
 	{ "account_management",       createDefaultPage },
 	{ "select_avatar",            createDefaultPage },
-	{ "select_panel",             createDefaultPage },
-	{ "auto_update",              createDefaultPage },
+	{ "select_panel",             psnCreatePanelPage },
+	{ "auto_update",              psnCreateAutoUpdatePage },
 	{ "change_password",          psnCreateChangePasswordPage },
 	{ "subaccount_management",    psnCreateSubaccountPage },
-	{ "change_subaccount",        createDefaultPage },
+	{ "change_subaccount",        psnCreateChangeSubaccountPage },
 	{ "privacy_setting",          psnCreatePrivacyPage },
-	{ "activation",               createDefaultPage },
-	{ "game_activation",          createDefaultPage },
-	{ "video_activation",         createDefaultPage },
-	{ "psm_activation",           createDefaultPage },
-	{ "activate_game",            createDefaultPage },
-	{ "deactivate_game",          createDefaultPage },
-	{ "activate_video",           createDefaultPage },
-	{ "deactivate_video",         createDefaultPage },
-	{ "activate_psm",             createDefaultPage },
-	{ "deactivate_psm",           createDefaultPage },
-	{ "deactivate_all",           createDefaultPage },
+	{ "activation",               psnCreateActivationPage },
+	{ "game_activation",          psnCreateActivationPage },
+	{ "video_activation",         psnCreateActivationPage },
+	{ "psm_activation",           psnCreateActivationPage },
+	{ "activate_game",            psnCreateActivationPage },
+	{ "deactivate_game",          psnCreateActivationPage },
+	{ "activate_video",           psnCreateActivationPage },
+	{ "deactivate_video",         psnCreateActivationPage },
+	{ "activate_psm",             psnCreateActivationPage },
+	{ "deactivate_psm",           psnCreateActivationPage },
+	{ "deactivate_all",           psnCreateActivationPage },
 	{ "policies",                 psnCreatePoliciesPage },
 	{ "show_tosua",               createDefaultPage },
 	{ "show_pp",                  createDefaultPage },
@@ -537,7 +537,42 @@ void psnSetupPasswordField(PsnPageHandlerBase *, paf::ui::Widget *widget, void *
 	SceSystemSettingsCore_A6927617(widget, items);
 }
 
-void psnSetChangeSubaccountIndex(SceInt32 index)
+void psnReloadPage(void)
 {
-	s_changeSubaccountIdx = index;
+	UIManager::reloadPage(false, NULL);
+}
+
+void psnLaunchPsStore(void)
+{
+	if (!s_pageStack.empty()) {
+		PsnPageHandlerBase *top = s_pageStack.back();
+		if (top != NULL)
+			top->onEvent(reinterpret_cast<void *>(static_cast<intptr_t>(7)));
+	}
+}
+
+void psnClearSubaccountFocus(void)
+{
+}
+
+bool psnIsAccountDataReady(void)
+{
+	if (s_pageStack.empty())
+		return false;
+	PsnPageHandlerBase *top = s_pageStack.back();
+	return (top != NULL && top->isInitialized());
+}
+
+bool psnIsProfileEditPending(void)
+{
+	return (s_pageStack.size() >= 2 && s_pageStack[s_pageStack.size() - 2] != NULL);
+}
+
+void psnNotifyProfilePanelChanged(void)
+{
+	if (!s_pageStack.empty()) {
+		PsnPageHandlerBase *top = s_pageStack.back();
+		if (top != NULL)
+			top->m_needRefresh = true;
+	}
 }
