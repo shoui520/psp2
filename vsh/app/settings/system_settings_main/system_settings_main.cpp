@@ -57,6 +57,7 @@
 #include "../telephony_settings_plugin/telephony_settings_plugin.h"
 #include "../debug_settings_plugin/debug_settings_plugin.h"
 #include "../system_update_plugin/src/system_update_plugin.h"
+#include "../wifi_settings_plugin/wifi_settings_plugin.h"
 
 /* Generated embedded XML byte arrays (from vsh/app/settings/<plugin>/xml/*.xml) */
 #include "settings_xml_data.inc"
@@ -774,10 +775,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.resource_file = "vs0:app/NPXS10015/network_settings_plugin.rco";
 	} else if (param.name == "wifi_settings_plugin") {
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* wifiSettingsPluginInit */
-		param.start_func = emptyPluginFn; /* wifiSettingsPluginStart */
+		param.init_func = wifiSettingsPluginInit;
+		param.start_func = wifiSettingsPluginStart;
 		param.stop_func = emptyPluginFn;
-		param.exit_func = emptyPluginFn; /* wifiSettingsPluginExit */
+		param.exit_func = wifiSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/wifi_settings_plugin.rco";
 	} else if (param.name == "bluetooth_settings_plugin") {
 		param.set_param_func = emptySetParamFn;

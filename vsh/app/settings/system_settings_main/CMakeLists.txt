@@ -263,6 +263,26 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/security_settings_plugin/security_settings_plugin.cpp
 	${SETTINGS_ROOT}/sound_settings_plugin/sound_settings_plugin.cpp
 	${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_settings_plugin.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_job_queue.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_util.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_ap_list.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_easy_setup.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_netctl.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_page_manager.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_easy_pages.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_ap_edit_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_main_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_save_manual_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_start_save_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_saved_ap_menu_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_netctl_if.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_auto_config.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_conn_state_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_conn_test_page.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_rakuraku.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_wps.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_aoss.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_controller.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_corectrl.cpp
