@@ -41,6 +41,10 @@ void *psnImageCacheGetHandle(void *cache)
 	return cache;
 }
 
+void psnImageCacheClear(void *)
+{
+}
+
 namespace {
 
 class PsnGridListItemFactory : public paf::ui::listview::ItemFactory {

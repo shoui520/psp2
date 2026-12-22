@@ -301,6 +301,32 @@ void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *ab
 void psnAccountManagerGetSubaccountControls(SceInt32 subIdx, bool *outContentRestrict, bool *outChatRestrict, SceInt32 *outPurchaseLimit);
 void psnAccountManagerSetSubaccountControls(SceInt32 subIdx, bool chatRestrict, bool contentRestrict, SceInt32 limitIdx, PsnAsyncCallback *cb);
 void psnAccountManagerSetActivation(SceInt32 contentType, bool activate, PsnAsyncCallback *cb);
+bool psnAccountManagerHasAccount(void);
+const char *psnAccountManagerGetCountryCode(void);
+const char *psnAccountManagerGetAccountLangCode(void);
+const char *psnAccountManagerGetLangCode(SceInt32 locale);
+void psnAccountManagerSetLocale(SceInt32 locale);
+SceInt32 psnAccountManagerGetAvatarId(void);
+SceInt32 psnAccountManagerGetPanelId(void);
+const char *psnAccountManagerGetPanelUrl(void);
+void psnAccountManagerLaunchSignup(void (*cb)(SceInt32), bool isQuick);
+struct PsnAvatarCategoryInfo {
+	SceInt32 id;
+	const char *name;
+};
+struct PsnAvatarItemInfo {
+	SceInt32 id;
+	const char *url;
+};
+void psnAccountManagerFetchAvatarCategories1(PsnAsyncCallback *cb);
+void psnAccountManagerFetchAvatarCategories2(PsnAsyncCallback *cb);
+void psnAccountManagerFetchAvatarCategories3(PsnAsyncCallback *cb);
+SceUInt32 psnAccountManagerGetAvatarCategoryCount(void);
+SceInt32 psnAccountManagerGetAvatarCategoryInfo(SceUInt32 idx, PsnAvatarCategoryInfo *outInfo);
+bool psnAccountManagerHasAvatarCategory(SceUInt32 idx);
+SceInt32 psnAccountManagerGetAvatarCount(SceUInt32 idx);
+void psnAccountManagerFetchAvatarRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 endIdx, PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetAvatarInfo(SceInt32 catIdx, SceInt32 itemIdx, PsnAvatarItemInfo *outInfo);
 extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
@@ -354,13 +380,24 @@ void psnReloadPage(void);
 void psnLaunchPsStore(void);
 void psnClearSubaccountFocus(void);
 bool psnIsAccountDataReady(void);
+bool psnIsCurrentPageTop(void);
 bool psnIsProfileEditPending(void);
 void psnNotifyProfilePanelChanged(void);
+void psnMarkInitDone(void);
+void psnSignOut(PsnPageHandlerBase *page);
+void psnOpenSubPage(PsnPageHandlerBase *page, const char *xmlName, SceInt32 flags);
+void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
+extern PsnHttpClient *g_psnPageHttpClient;
 
 typedef void (*PsnPanelSelectCallback)(SceInt32 panelId, const char *url, SceUInt32 color);
 void psnSetPanelSelectCallback(PsnPanelSelectCallback cb);
+typedef void (*PsnAvatarSelectCallback)(SceInt32 avatarId, const char *url);
+void psnSetAvatarSelectCallback(PsnAvatarSelectCallback cb);
+typedef void (*PsnEulaCallback)(bool accepted);
+void psnSetEulaLocale(SceInt32 locale);
+void psnSetEulaCallback(PsnEulaCallback cb);
 
-/* Page factories (Wave 14.2a & 14.2b) */
+/* Page factories (Wave 14.2a, 14.2b, 14.2c) */
 PsnPageHandlerBase *psnCreateFacebookPage(void);
 PsnPageHandlerBase *psnCreatePoliciesPage(void);
 PsnPageHandlerBase *psnCreateSubaccountPage(void);
@@ -370,6 +407,10 @@ PsnPageHandlerBase *psnCreateActivationPage(void);
 PsnPageHandlerBase *psnCreateAutoUpdatePage(void);
 PsnPageHandlerBase *psnCreateChangeSubaccountPage(void);
 PsnPageHandlerBase *psnCreatePanelPage(void);
+PsnPageHandlerBase *psnCreateAvatarPage(void);
+PsnPageHandlerBase *psnCreateEulaPage(void);
+PsnPageHandlerBase *psnCreateMainPage(void);
+PsnPageHandlerBase *psnCreatePolicyViewPage(void);
 
 /* psn_ui_util.cpp */
 struct PsnImageCacheParam {
@@ -397,6 +438,7 @@ struct PsnGridListViewParam {
 void *psnImageCacheCreate(const PsnImageCacheParam *param);
 void psnImageCacheDestroy(void *cache);
 void *psnImageCacheGetHandle(void *cache);
+void psnImageCacheClear(void *cache);
 void psnSetupImageGridListView(const PsnGridListViewParam *param);
 void psnTermImageGridListView(void);
 

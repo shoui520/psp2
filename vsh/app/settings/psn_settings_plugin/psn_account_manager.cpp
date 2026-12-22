@@ -1002,3 +1002,120 @@ void psnAccountManagerSetActivation(SceInt32, bool, PsnAsyncCallback *cb)
 		delete cb;
 	}
 }
+
+bool psnAccountManagerHasAccount(void)
+{
+	return s_hasAccount;
+}
+
+const char *psnAccountManagerGetCountryCode(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return s_accountData->countryStr;
+	return "";
+}
+
+const char *psnAccountManagerGetAccountLangCode(void)
+{
+	if (s_accountData != NULL && s_accountData->loaded)
+		return s_accountData->langStr;
+	return "";
+}
+
+const char *psnAccountManagerGetLangCode(SceInt32 locale)
+{
+	if (locale >= 0 && locale < 20)
+		return kNpLanguageCodes[locale];
+	return "en";
+}
+
+void psnAccountManagerSetLocale(SceInt32 locale)
+{
+	s_accountLocale = locale;
+}
+
+SceInt32 psnAccountManagerGetAvatarId(void)
+{
+	return -1;
+}
+
+SceInt32 psnAccountManagerGetPanelId(void)
+{
+	return -1;
+}
+
+const char *psnAccountManagerGetPanelUrl(void)
+{
+	return "";
+}
+
+void psnAccountManagerLaunchSignup(void (*cb)(SceInt32), bool)
+{
+	if (cb != NULL)
+		cb(0);
+}
+
+void psnAccountManagerFetchAvatarCategories1(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchAvatarCategories2(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+void psnAccountManagerFetchAvatarCategories3(PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+SceUInt32 psnAccountManagerGetAvatarCategoryCount(void)
+{
+	return 0;
+}
+
+SceInt32 psnAccountManagerGetAvatarCategoryInfo(SceUInt32, PsnAvatarCategoryInfo *outInfo)
+{
+	if (outInfo != NULL) {
+		outInfo->id = -1;
+		outInfo->name = "";
+	}
+	return PSN_ERR_INVALID_STATE;
+}
+
+bool psnAccountManagerHasAvatarCategory(SceUInt32)
+{
+	return (s_accountData != NULL && s_accountData->loaded);
+}
+
+SceInt32 psnAccountManagerGetAvatarCount(SceUInt32)
+{
+	return 0;
+}
+
+void psnAccountManagerFetchAvatarRange(SceUInt32, SceUInt32, SceUInt32, PsnAsyncCallback *cb)
+{
+	if (cb != NULL) {
+		cb->onComplete(s_accountData != NULL ? 0 : PSN_ERR_INVALID_STATE);
+		delete cb;
+	}
+}
+
+SceInt32 psnAccountManagerGetAvatarInfo(SceInt32, SceInt32, PsnAvatarItemInfo *outInfo)
+{
+	if (outInfo != NULL) {
+		outInfo->id = 0;
+		outInfo->url = "";
+	}
+	return PSN_ERR_INVALID_STATE;
+}

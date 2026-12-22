@@ -22,10 +22,11 @@ int32_t ScePafMisc_C51EF81D(void);
 void SceSystemSettingsCore_A6927617(paf::ui::Widget *widget, void *items);
 }
 
+PsnHttpClient *g_psnPageHttpClient = NULL;
+
 namespace {
 
 static paf::Plugin *s_pageMgrPlugin = NULL;
-static PsnHttpClient *s_pageHttpClient = NULL;
 static void *s_imageCache = NULL;
 static paf::thread::Semaphore *s_cacheSema = NULL;
 static SceInt32 s_pageMgrState = 0;
@@ -43,10 +44,10 @@ static PsnPageHandlerBase *createDefaultPage(void)
 }
 
 static const PsnPageFactoryEntry kPageFactories[34] = {
-	{ "psn_settings",             createDefaultPage },
+	{ "psn_settings",             psnCreateMainPage },
 	{ "profile",                  createDefaultPage },
 	{ "account_management",       createDefaultPage },
-	{ "select_avatar",            createDefaultPage },
+	{ "select_avatar",            psnCreateAvatarPage },
 	{ "select_panel",             psnCreatePanelPage },
 	{ "auto_update",              psnCreateAutoUpdatePage },
 	{ "change_password",          psnCreateChangePasswordPage },
@@ -65,14 +66,14 @@ static const PsnPageFactoryEntry kPageFactories[34] = {
 	{ "deactivate_psm",           psnCreateActivationPage },
 	{ "deactivate_all",           psnCreateActivationPage },
 	{ "policies",                 psnCreatePoliciesPage },
-	{ "show_tosua",               createDefaultPage },
-	{ "show_pp",                  createDefaultPage },
-	{ "show_about_us",            createDefaultPage },
-	{ "show_health_warnings",     createDefaultPage },
-	{ "show_about_ratings",       createDefaultPage },
-	{ "show_cr_tm_notice",        createDefaultPage },
-	{ "show_sw_usage_terms_scee", createDefaultPage },
-	{ "eula",                     createDefaultPage },
+	{ "show_tosua",               psnCreatePolicyViewPage },
+	{ "show_pp",                  psnCreatePolicyViewPage },
+	{ "show_about_us",            psnCreatePolicyViewPage },
+	{ "show_health_warnings",     psnCreatePolicyViewPage },
+	{ "show_about_ratings",       psnCreatePolicyViewPage },
+	{ "show_cr_tm_notice",        psnCreatePolicyViewPage },
+	{ "show_sw_usage_terms_scee", psnCreatePolicyViewPage },
+	{ "eula",                     psnCreateEulaPage },
 	{ "facebook",                 psnCreateFacebookPage },
 	{ "facebook_delete_account",  psnCreateFacebookPage },
 	{ "twitter",                  createDefaultPage },
@@ -131,7 +132,7 @@ void PsnPageHandlerBase::onTermPage(void)
 void psnPageManagerInit(paf::Plugin *plugin)
 {
 	s_pageMgrPlugin = plugin;
-	s_pageHttpClient = new PsnHttpClient(GetGlobalHeapAllocator(), NULL);
+	g_psnPageHttpClient = new PsnHttpClient(GetGlobalHeapAllocator(), NULL);
 	s_pageStack.clear();
 
 	PsnImageCacheParam cacheParam;
@@ -173,8 +174,8 @@ void psnPageManagerExit(void)
 		delete s_cacheSema;
 		s_cacheSema = NULL;
 	}
-	delete s_pageHttpClient;
-	s_pageHttpClient = NULL;
+	delete g_psnPageHttpClient;
+	g_psnPageHttpClient = NULL;
 }
 
 void psnPageManagerOnPageOpen(const char *pageId, SceInt32 mode, paf::ui::Widget *pageWidget)
@@ -575,4 +576,36 @@ void psnNotifyProfilePanelChanged(void)
 		if (top != NULL)
 			top->m_needRefresh = true;
 	}
+}
+
+bool psnIsCurrentPageTop(void)
+{
+	return !s_pageStack.empty();
+}
+
+void psnMarkInitDone(void)
+{
+	if (!s_pageStack.empty()) {
+		PsnPageHandlerBase *top = s_pageStack.back();
+		if (top != NULL)
+			top->setInitialized();
+	}
+}
+
+void psnSignOut(PsnPageHandlerBase *)
+{
+	SceNpManager_4E94274C();
+	psnReloadPage();
+}
+
+void psnOpenSubPage(PsnPageHandlerBase *, const char *xmlName, SceInt32)
+{
+	if (xmlName != NULL)
+		UIManager::open(xmlName, NULL, 0);
+}
+
+void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata)
+{
+	if (cb != NULL)
+		cb(0, userdata);
 }
