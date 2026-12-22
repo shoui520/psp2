@@ -22,7 +22,7 @@
 #include "sdbgp_internal.h"
 #include <sceerror.h>
 
-#if FW_IS_400
+#if FW_DEBUG
 static const char s_buildDate[] = "2017-02-23 19:46:03+0900";
 static volatile const uint32_t s_svnRevision = 96726;
 #else

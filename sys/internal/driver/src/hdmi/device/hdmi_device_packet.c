@@ -17,14 +17,14 @@
 #define SCE_ERROR_INVALID_TYPE	0x80000021
 
 /* .bss: the DTrace hooks */
-#if FW_IS_400
+#if FW_DEBUG
 void (*setPacketDirectProbeHook)(const SceDtraceProbe *probe, ...);
 int setPacketDirectProbeEnabled;
 void (*setPacketProbeHook)(const SceDtraceProbe *probe, ...);
 int setPacketProbeEnabled;
 #endif
 
-#if FW_IS_400
+#if FW_DEBUG
 static const SceDtraceProbe setPacketDirectProbe;
 static const SceDtraceProbe setPacketProbe;
 #endif
@@ -80,7 +80,7 @@ int hdmiDeviceSmSetPacketData(HdmiDevice *device, SceUInt32 type, const void *pa
 	default:
 		return SCE_ERROR_INVALID_TYPE;
 	}
-#if FW_IS_400
+#if FW_DEBUG
 	if (setPacketDirectProbeHook != NULL)
 		setPacketDirectProbeHook(&setPacketDirectProbe, frame);
 #endif
@@ -93,7 +93,7 @@ int hdmiDeviceSmSetPacketCtrl(HdmiDevice *device)
 	SceUInt32 start, stop;
 	int ret;
 
-#if FW_IS_400
+#if FW_DEBUG
 	if (setPacketProbeHook != NULL)
 		setPacketProbeHook(&setPacketProbe, device->packetCtrl);
 #endif
@@ -164,7 +164,7 @@ int hdmiDeviceSmSetPacketCtrl(HdmiDevice *device)
 	return ret;
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 /* DTrace probes __hdmi__hdmi_set_packet_direct and __hdmi__hdmi_set_packet. */
 static const SceDtraceProbe setPacketDirectProbe = {
 	.enabled = &setPacketDirectProbeEnabled,

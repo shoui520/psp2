@@ -1218,7 +1218,7 @@ int sceUsbstorVStorSetImgFilePath(const char *path)
 		result = VSTOR_ERROR_ARGUMENT;
 	} else {
 		memset(s.path, 0, 256);
-#if FW_IS_400
+#if FW_DEBUG
 		__strncpy_chk(s.path, copy, result, 256);
 #else
 		strncpy(s.path, copy, result);

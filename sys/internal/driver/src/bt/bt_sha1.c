@@ -3,7 +3,7 @@
 #include <string.h>
 #include <kernel/sysmem/sysclib.h>
 
-#if FW_IS_400
+#if FW_DEBUG
 #define SHA1_COPY(destination, source, length) \
 	__memcpy_chk(destination, source, length, 64)
 #else

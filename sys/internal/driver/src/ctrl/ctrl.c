@@ -22,7 +22,7 @@ struct ctrlStorage ctrlStorage = {
 
 void ctrlPublishSample(int port, struct ctrlNativeSample *sample, int source);
 int ctrlPublishCachedSample(void);
-#if FW_IS_400
+#if FW_DEBUG
 int _sceCtrlBdRMCForceReleaseCallback(SceUID pid);
 #else
 static inline __attribute__((always_inline))
@@ -1843,7 +1843,7 @@ unlock:
 	return result;
 }
 
-#if !FW_IS_400
+#if !FW_DEBUG
 static inline __attribute__((always_inline))
 #endif
 int _sceCtrlBdRMCForceReleaseCallback(SceUID pid)

@@ -124,7 +124,7 @@ static inline __attribute__((always_inline)) int usb1Device(void)
 		DEBUG(6, 401, "usb1MacSelect", "# ERROR # sceUdcdInit() ret=%08x\n", ret);
 	return ret;
 }
-#if FW_IS_400
+#if FW_DEBUG
 static int __attribute__((noinline)) usb1MacSelectDevice(void)
 {
 	return usb1Device();
@@ -212,7 +212,7 @@ static int __attribute__((noinline, noclone)) usb2MacSelectHost(int action)
 {
 	return usb2Host(action);
 }
-#if FW_IS_400
+#if FW_DEBUG
 #define usb2MacSelectDevice usb2Device
 static int __attribute__((noinline, noclone)) usb2MacSelect(int mode, int action)
 #else
@@ -373,7 +373,7 @@ static int UsbServThread(unsigned arglen, void *arg)
 			} else if (s_hostActive) {
 				s_hostActive = 0;
 				devKitPower(0);
-#if FW_IS_400
+#if FW_DEBUG
 				usb2MacSelect(1, 1);
 #else
 				usb2MacSelectDevice();
@@ -415,7 +415,7 @@ static int UsbServThread(unsigned arglen, void *arg)
 			usb0MacSelect(1, 1);
 		if (SceModulemgrForDriver_BBE1771C("SceBbmc") >= 0) {
 			ScePervasiveForDriver_BB67EF58(1);
-#if FW_IS_400
+#if FW_DEBUG
 			usb1MacSelect(0, 2);
 #else
 			usb1Host(2);
@@ -607,7 +607,7 @@ int sceUsbServAccessoryActivateForUser(void)
 {
 	unsigned domain = sceSyscallEnter();
 	lock();
-#if FW_IS_400
+#if FW_DEBUG
 	int ret = accessoryActivate();
 #else
 	int ret = sceUsbServAccessoryActivate();
@@ -676,7 +676,7 @@ static inline __attribute__((always_inline)) int is_ds(unsigned id)
 	return dev[4] == 0x54c && (dev[5] == 0x42f || dev[5] == 0x268 || dev[5] == 0x5c4);
 }
 /* The 3.6x builds' source declares it inline; 4.00's does not. */
-#if FW_IS_400
+#if FW_DEBUG
 static unsigned is_supported_device(unsigned id)
 #else
 static inline unsigned is_supported_device(unsigned id)

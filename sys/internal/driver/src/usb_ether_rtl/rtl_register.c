@@ -6,7 +6,7 @@
 #include <kernel/error.h>
 
 /* Sony's 4.00 build is fortified */
-#if FW_IS_400
+#if FW_DEBUG
 #include <kernel/sysmem/fortify.h>
 #endif
 

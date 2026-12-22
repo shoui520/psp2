@@ -23,7 +23,7 @@
 #define TSMP_MEMTYPE			SCE_KERNEL_MEMBLOCK_TYPE_KERNEL_TOOL_RW	/* kernel read/write */
 
 /* 4.00 is built with _FORTIFY_SOURCE: copies into fixed buffers are checked */
-#if FW_IS_400
+#if FW_DEBUG
 /* called by name: the compiler would fold the builtin, the length being bounded */
 #define tsmpMemcpyChk(dst, src, n) \
 	__memcpy_chk(dst, src, n, sizeof(dst))	/* dst: an array */

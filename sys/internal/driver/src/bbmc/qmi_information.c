@@ -301,7 +301,7 @@ int bbcmdReadInformationResponse(BbcmdRequest *request,
 						char shift = 4 * (count - 1);
 						char digits[4] = { 0 };
 
-#if FW_IS_400
+#if FW_DEBUG
 						__memcpy_chk(digits, value, count, sizeof(digits));
 #else
 						memcpy(digits, value, count);

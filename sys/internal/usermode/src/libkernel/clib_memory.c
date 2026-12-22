@@ -40,7 +40,7 @@ void *sceClibMemcpyChk(void *destination, const void *source, SceSize size,
 	return sceClibMemcpy(destination, source, size);
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 void *sceClibMemmove(void *destination, const void *source, SceSize size)
 {
 	return MoveMemoryCore(destination, source, size);
@@ -55,7 +55,7 @@ void *sceClibMemmoveChk(void *destination, const void *source, SceSize size,
 	return MoveMemoryCore(destination, source, size);
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 void *sceClibMemset(void *destination, int value, SceSize size)
 {
 	return SetMemoryCore(destination, value, size);
@@ -70,7 +70,7 @@ void *sceClibMemsetChk(void *destination, int value, SceSize size,
 	return SetMemoryCore(destination, value, size);
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 int sceClibMemcmp(const void *left, const void *right, SceSize size)
 {
 	return CompareMemoryCore(left, right, size);

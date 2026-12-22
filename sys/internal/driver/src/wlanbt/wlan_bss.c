@@ -4,7 +4,7 @@
 #include "wlan_util.h"
 
 /* Sony's 4.00 BSS stack-buffer copies use the checked object-size interface. */
-#if FW_IS_400
+#if FW_DEBUG
 #include <kernel/sysmem/fortify.h>
 #include <kernel/netdrv.h>
 #endif
@@ -162,7 +162,7 @@ int wlanCollectScanRecords(const WlanScanRecord *record, unsigned int capacity,
 		if (count == capacity)
 			break;
 	}
-#if FW_IS_400
+#if FW_DEBUG
 	if (!count)
 		return 0;
 #endif

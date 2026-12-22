@@ -6,7 +6,7 @@
 #include <kernel/sysmem/utils.h>
 
 /* Sony's 4.00 password copies use the checked object-size interface. */
-#if FW_IS_400
+#if FW_DEBUG
 #include <kernel/sysmem/fortify.h>
 #endif
 

@@ -15,7 +15,7 @@ struct udcdControllerOperations udcdOperations[3] = { { 0 } };
 struct udcdControllerState udcdControllers[3] = { { 0 } };
 volatile ScePervasive2Registers *volatile udcdPervasive2Registers = NULL;
 SceUID udcdPhyRegisterBlock = 0;
-#if FW_IS_400
+#if FW_DEBUG
 int udcdProcessEventResult = 0;
 SceUdcdStringDescriptor udcdLanguageDescriptors[3] = { { 0 } };
 unsigned char udcdControlResponse[2] = { 0 };

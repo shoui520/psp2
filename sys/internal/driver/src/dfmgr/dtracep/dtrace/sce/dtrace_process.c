@@ -59,7 +59,7 @@ void dtrace_get_module_name(SceUID moduleId, char *name, size_t size)
  * The main module's file name: 4.00 answers a process's name with it, 3.6x
  * the executable's name; the GUID name below the other.
  */
-#if FW_IS_400
+#if FW_DEBUG
 void dtrace_get_current_process_name(char *name, size_t size)
 #else
 void dtrace_get_current_process_execname(char *name, size_t size)
@@ -106,7 +106,7 @@ void dtrace_get_current_process_execname(char *name, size_t size)
 	name[size - 1] = '\0';
 }
 
-#if FW_IS_400
+#if FW_DEBUG
 void dtrace_get_current_process_execname(char *name, size_t size)
 #else
 void dtrace_get_current_process_name(char *name, size_t size)

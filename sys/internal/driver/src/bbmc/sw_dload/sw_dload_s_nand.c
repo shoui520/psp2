@@ -2276,7 +2276,7 @@ int swdlWriteNvItem(SwdlContext *context, const void *data, SceSize size)
 	if (size > sizeof(record.data))
 		return SCE_BBMC_ERROR_INVALID_PARAM;
 	record.header.magic = 0x4d49564e;	/* "NVIM" */
-#if FW_IS_400
+#if FW_DEBUG
 	__memcpy_chk(record.data, data, size, sizeof(record.data));
 #else
 	memcpy(record.data, data, size);

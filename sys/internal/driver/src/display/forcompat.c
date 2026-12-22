@@ -44,7 +44,7 @@ int setIftuFrameBufAddr(SceIftuPlaneState *state, SceUInt32 pitch, SceUInt32 wid
 			ratioX = ratioY;
 			break;
 		default:
-#if FW_IS_400
+#if FW_DEBUG
 			SCE_DBG_PRINTF(6, 64, "unsupported display mode: %x\n", vic);
 #endif
 			ratioY = 1.0f;

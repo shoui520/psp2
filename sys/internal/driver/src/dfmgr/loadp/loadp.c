@@ -114,7 +114,7 @@
 #define LOADP_PROTECTED_TITLE			"NPXS19999"
 
 /* Sony's 4.00 build is fortified */
-#if FW_IS_400
+#if FW_DEBUG
 #include <kernel/sysmem/fortify.h>
 #include <sbl/sblauthmgr.h>
 #endif
@@ -355,7 +355,7 @@ LoadpSendBuf *pdLoadpAllocSendBuf(void)
 }
 
 /* queue a packet; too many queued and the queue is dropped */
-#if FW_IS_400
+#if FW_DEBUG
 #define LOADP_CONTEXT_ARG
 int pdLoadpReqSend(LoadpSendBuf *buf)
 {

@@ -76,7 +76,7 @@ extern const DsiIntrHandlerTable s_dsiIntrHandlers;
 
 #define DSI_START_MODES_INIT { 2, 2, 3, 4 }
 
-#if FW_IS_400
+#if FW_DEBUG
 static const DsiPhyTiming s_dsiPhyOledEs = DSI_PHY_OLED_ES_INIT;
 #endif
 
@@ -92,7 +92,7 @@ static const DsiPhyTiming s_dsiPhy1350000 = {{
 	0x000041ec, 0x00000007, 0x00000000, 0x00000020,
 }};
 
-#if !FW_IS_400
+#if !FW_DEBUG
 extern const DsiPhyTiming s_dsiPhy2967033;
 static const DsiVicMode s_dsiMode1080p24 = DSI_MODE_1080P24_INIT;
 #endif
@@ -186,7 +186,7 @@ static const DsiVicMode s_dsiMode720p50 = {
 	5, 5, 20,
 };
 
-#if FW_IS_400
+#if FW_DEBUG
 __attribute__((aligned(8)))
 static const uint32_t s_dsiStartModes[4] = DSI_START_MODES_INIT;
 #endif
@@ -236,7 +236,7 @@ static const DsiVicMode s_dsiModeOled48 = {
 	4, 4, 15,
 };
 
-#if FW_IS_400
+#if FW_DEBUG
 static const DsiVicMode s_dsiMode1080p24 = DSI_MODE_1080P24_INIT;
 #else
 static const DsiPhyTiming s_dsiPhyOledEs = DSI_PHY_OLED_ES_INIT;
@@ -257,7 +257,7 @@ const DsiIntrHandlerTable s_dsiIntrHandlers = {
 	},
 };
 
-#if !FW_IS_400
+#if !FW_DEBUG
 __attribute__((aligned(8)))
 static const uint32_t s_dsiStartModes[4] = DSI_START_MODES_INIT;
 #endif

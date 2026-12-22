@@ -132,7 +132,7 @@ target_link_options(os0_us_libkernel PRIVATE
 	"-Wl,--defsym=memcpy=sceClibMemcpy_safe")
 
 # In the 3.6x builds the move, fill and compare cores are the exports themselves (clib_memory.c).
-if(NOT FW_IS_400)
+if(NOT FW_DEBUG)
 	target_link_options(os0_us_libkernel PRIVATE
 		"-Wl,--defsym=sceClibMemmove=MoveMemoryCore"
 		"-Wl,--defsym=sceClibMemset=SetMemoryCore"

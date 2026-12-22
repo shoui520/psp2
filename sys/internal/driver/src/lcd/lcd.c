@@ -16,7 +16,7 @@
 #include <kernel/sysmem/sysroot.h>
 #include <kernel/modulemgr_driver.h>
 
-#if FW_IS_400
+#if FW_DEBUG
 #include "data-4.000.000-DEBUG.h"
 #else
 #include "data-3.650.011-TOOL.h"

@@ -37,7 +37,7 @@
 
 int avConfigAvlsEnabled = 0;
 int avConfigDisplayStarted = 0;
-#if FW_IS_400
+#if FW_DEBUG
 int avConfigCtrlRegistration = 0;
 int avConfigHasCodec = 0;
 SceUInt32 avConfigSavedOutputDevices = 0;

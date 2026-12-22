@@ -6,7 +6,7 @@
 #include <kernel/sysmem/sysclib.h>
 #include <driver/bt.h>
 
-#if FW_IS_400
+#if FW_DEBUG
 #define TRANSPORT_COPY(destination, source, length) \
 	__memcpy_chk(destination, source, length, 2044)
 #else
