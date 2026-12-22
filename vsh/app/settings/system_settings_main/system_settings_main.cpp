@@ -830,10 +830,10 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 	} else if (param.name == "console_info_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/console_info_plugin.rco";
 		param.set_param_func = emptySetParamFn;
-		param.init_func = emptyPluginFn; /* consoleInfoPluginInit */
-		param.start_func = emptyPluginFn; /* consoleInfoPluginStart */
-		param.stop_func = emptyPluginFn; /* consoleInfoPluginStop */
-		param.exit_func = emptyPluginFn; /* consoleInfoPluginExit */
+		param.init_func = consoleInfoPluginInit;
+		param.start_func = consoleInfoPluginStart;
+		param.stop_func = consoleInfoPluginStop;
+		param.exit_func = consoleInfoPluginExit;
 	} else if (param.name == "reset_plugin") {
 		param.resource_file = "vs0:app/NPXS10015/reset_plugin.rco";
 		param.set_param_func = emptySetParamFn;

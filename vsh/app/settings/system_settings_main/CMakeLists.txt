@@ -118,6 +118,12 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/bluetooth_settings_plugin/bluetooth_settings.cpp
 	${SETTINGS_ROOT}/bluetooth_settings_plugin/bluetooth_dialog.cpp
 	${SETTINGS_ROOT}/bluetooth_settings_plugin/bluetooth_device_list.cpp
+	${SETTINGS_ROOT}/console_info_plugin/console_info_plugin.cpp
+	${SETTINGS_ROOT}/console_info_plugin/error_history.cpp
+	${SETTINGS_ROOT}/console_info_plugin/system_info.cpp
+	${SETTINGS_ROOT}/console_info_plugin/auto_start_settings.cpp
+	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
+	${PSP2_SRC}/vsh/app/telephony/common/src/telephony_internal.cpp
 	${SETTINGS_ROOT}/core/generic_page/element.cpp
 	${SETTINGS_ROOT}/core/generic_page/element_schema.cpp
 	${SETTINGS_ROOT}/core/generic_page/list_item_element.cpp
@@ -179,17 +185,23 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/vsh/app/settings/app_settings_plugin
 	${PSP2_SRC}/vsh/app/common/include
 	${PSP2_SRC}/vsh/app/common/src
-	${PSP2_SRC}/vsh/app/common/include
 	${PSP2_SRC}/vsh/app/common/src/bXCe
-	${PSP2_SRC}/vsh/app/common/include
 	${PSP2_SRC}/vsh/app/common/src/dbutil
-	${PSP2_SRC}/vsh/app/common/include
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor
 	${PSP2_SRC}/contrib/sqlite-3.7.14
+	${PSP2_SRC}/vsh/app/shell
 	${PSP2_SRC}/vsh/app/shell/src
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db
+	${PSP2_SRC}/vsh/app/telephony/common/include
+	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common
 	${PSP2_SRC}/sys/internal/usermode/src
 	${PSP2_SRC}/sys/internal/include
+)
+
+# Wave 4: console_info_plugin — match Sony's out-of-line TriggerUtilSettingsApi::C1 (0x81037b2c)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/settings/console_info_plugin/auto_start_settings.cpp
+	PROPERTIES COMPILE_FLAGS "-Xnoinline=_ZN22TriggerUtilSettingsApiC1Ev"
 )
 
 target_link_options(vs0_app_NPXS10015_eboot PRIVATE
