@@ -81,11 +81,6 @@ struct TilebackendRenderTarget {
 	void *m_data;
 };
 
-/* the command Sony queues is a word longer than the fields the view's process reads */
-struct TilebackendDrawTextureCommand : TilebackendDrawTexture {
-	SceUInt32 m_reserved;			/* never written */
-};
-
 struct TilebackendBeginScene {
 	TilebackendCommandHeader m_header;
 	TilebackendRenderTarget m_target;
@@ -93,6 +88,14 @@ struct TilebackendBeginScene {
 
 /* only the renderer, which this process does not use, reads it */
 static TilebackendRect s_clip;
+
+/* a matrix as the painter holds it: NEON columns over the floats */
+struct TilebackendMatrix {
+	union {
+		float32x4x4_t m_value;
+		float m_e[4][4];
+	};
+};
 
 class TilebackendPainter : public tilebackend::PainterInterface {
 public:
@@ -109,7 +112,7 @@ public:
 	virtual int beginPaint(PlatformSurface *target)
 	{
 		TilebackendBeginScene command;
-		TransformationMatrix matrix;
+		TilebackendMatrix matrix;
 
 		m_matrices[0] = matrix;
 		m_matrix = m_matrices;
@@ -134,13 +137,18 @@ public:
 	virtual int drawTexture(const Texture &texture, const FloatRect &rect,
 		const TransformationMatrix &matrix, float opacity)
 	{
-		TilebackendDrawTextureCommand command;
+		/* Sony queues a word more than the view's process reads, and never writes it */
+		union {
+			TilebackendDrawTexture command;
+			SceUInt32 words[sizeof(TilebackendDrawTexture) / sizeof(SceUInt32) + 1];
+		} storage;
+		TilebackendDrawTexture &command = storage.command;
 		void *base = GetTilebackendPoolBase(&m_param);
 
 		if (base == NULL)
 			return -1;
 		StoreWorld(command.m_world, rect, matrix);
-		command.m_header.m_size = sizeof(command);
+		command.m_header.m_size = sizeof(storage);
 		command.m_header.m_type = TILEBACKEND_COMMAND_DRAW_TEXTURE;
 		command.m_texture.m_width = texture.width;
 		command.m_texture.m_height = texture.height;
@@ -324,8 +332,8 @@ public:
 	TilebackendKernelObject *m_mutex;
 	bool m_overflow;
 	/* only the first is set, from nothing: the matrices come with each call */
-	TransformationMatrix m_matrices[4];
-	TransformationMatrix *m_matrix;
+	TilebackendMatrix m_matrices[4];
+	TilebackendMatrix *m_matrix;
 	float m_reserved[5];			/* never written; the rest of Sony's size */
 };
 
