@@ -621,9 +621,7 @@ vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 #endif
 
 template<class _Ty, class _Ax>
-#ifdef PAF_VECTOR_NOINLINE_DTOR
-__attribute__((noinline))
-#elif defined(PAF_VECTOR_INLINE_DTOR)
+#ifdef PAF_VECTOR_INLINE_DTOR
 inline __attribute__((always_inline))
 #endif
 vector<_Ty, _Ax>::~vector()
@@ -936,9 +934,6 @@ vector<_Ty, _Ax>::insert(const iterator &where, iterator first, iterator last)
 /* The elements after last move down and the ones left over at the end are destroyed; the array
    shrinks by ten once twenty are spare. */
 template<class _Ty, class _Ax>
-#ifdef PAF_VECTOR_NOINLINE_ERASE
-__attribute__((noinline))
-#endif
 typename vector<_Ty, _Ax>::iterator
 vector<_Ty, _Ax>::erase(const iterator &first, const iterator &last)
 {
@@ -1034,27 +1029,6 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 	{ \
 		typedef T _Elem; \
 		PAF_VECTOR_DESTROY_ALL \
-	} \
-	}
-
-/* vector<T>::erase(first, last) out-of-line for a specific element type */
-#define PAF_VECTOR_NOINLINE_ERASE_TYPE(T) \
-	namespace paf { \
-	template<> inline __attribute__((noinline)) \
-	vector<T, allocator<T> >::iterator \
-	vector<T, allocator<T> >::erase(iterator first, iterator last) \
-	{ \
-		typedef T _Elem; \
-		size_type off = (size_type)(first - begin()); \
-		size_type num = (size_type)(last - first); \
-		for (size_type i = off + num; i < count; ++i) \
-			ptr[i - num] = ptr[i]; \
-		for (size_type i = count - num; i < count; ++i) \
-			ptr[i].~_Elem(); \
-		count -= num; \
-		if ((int)count < (int)(limit - 20)) \
-			reserve(limit - 10); \
-		return begin() + off; \
 	} \
 	}
 

@@ -29,10 +29,11 @@ target_include_directories(vs0_sys_external_web_ui_plugin PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 )
 target_compile_definitions(vs0_sys_external_web_ui_plugin PRIVATE PSP2_STRIP_UNUSED
-	POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS POPUP_LIST_VIEW_INLINE_DTOR LSDB_NEW_EVENT_KEY_OUTLINE_CTOR PAF_MAP_INLINE_INDEX PAF_LOCALFILESTAT_NOINLINE_DTOR PAF_V4_OP_ALWAYS_INLINE PAF_V4_INLINE_SETTERS PAF_EVENTCB_INLINE_CTOR PAF_WIDGET_NOINLINE_SHOW_TIMER PAF_WIDGET_NOINLINE_UNPACK_COLOR PAF_WIDGET_NOINLINE_ADJUST_PARAM
+	POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS POPUP_LIST_VIEW_INLINE_DTOR LSDB_NEW_EVENT_KEY_OUTLINE_CTOR PAF_MAP_INLINE_INDEX PAF_V4_OP_ALWAYS_INLINE PAF_V4_INLINE_SETTERS PAF_EVENTCB_INLINE_CTOR PAF_WIDGET_NOINLINE_SHOW_TIMER PAF_WIDGET_NOINLINE_UNPACK_COLOR PAF_WIDGET_NOINLINE_ADJUST_PARAM
 	PAF_SHARED_PTR_COMMON_COUNTER POPUP_LIST_VIEW_THEME_POINTER)
 target_compile_options(vs0_sys_external_web_ui_plugin PRIVATE
 	$<$<COMPILE_LANGUAGE:CXX>:-Os>
+	$<$<COMPILE_LANGUAGE:CXX>:-Xnoinline=_ZN3paf13LocalFileStatD1Ev>
 )
 target_link_options(vs0_sys_external_web_ui_plugin PRIVATE -Wl,--gc-sections)
 # Sony built the manager sources -Os (their deleting destructors are 16-byte calls of the complete
@@ -80,8 +81,8 @@ set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
 # The progress dialog keeps its parameters by assignment, the base part member by member.
 set_property(SOURCE select_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS COMMON_GUI_DIALOG_PARAM_ASSIGN)
 # The download animation sizes its target from the texture through out-of-line getters.
-set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
-	PAF_SURFACE_NOINLINE_SIZE)
+set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_OPTIONS
+	"-Xnoinline+=_ZNK3paf5graph7Surface8GetWidthEv+_ZNK3paf5graph7Surface9GetHeightEv+_ZNK3paf5graph7Surface9GetMarginEPjS2_S2_S2_")
 # The download manager calls the wide string's default constructor out of line (its constructor,
 # ResolveDestAppName); Sony's build still inlines it into the parameter constructors.
 set_property(SOURCE download_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_WSTRING_NOINLINE_DEFAULT)

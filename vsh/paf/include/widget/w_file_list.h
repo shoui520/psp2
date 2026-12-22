@@ -114,9 +114,6 @@ public:
 	class OptionParam {
 	public:
 		OptionParam() {}
-#ifdef PAF_OPTION_PARAM_NOINLINE_CTOR
-		__attribute__((noinline))
-#endif
 		OptionParam(ListView::LayoutType layout_type, Widget *header,
 			    bool header_floating, bool header_disappearance)
 			: m_layout_type(layout_type),

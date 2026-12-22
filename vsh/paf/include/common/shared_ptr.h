@@ -375,11 +375,8 @@ public:
 		init(ptr, (void (*)(T *))deleter);
 	}
 
-#if defined(PAF_BUILD_2014) && !defined(PAF_SHARED_PTR_NOINLINE_COPY)
+#if defined(PAF_BUILD_2014)
 	__attribute__((always_inline)) SharedPtr(const SharedPtr &src)
-		: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
-#elif defined(PAF_SHARED_PTR_NOINLINE_COPY)
-	__attribute__((noinline)) SharedPtr(const SharedPtr &src)
 		: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
 #else
 	SharedPtr(const SharedPtr &src) : m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
@@ -650,19 +647,6 @@ inline __attribute__((always_inline)) SharedPtr<T> static_pointer_cast(const Sha
 	SharedPtr<T>::SharedPtr(U *ptr) \
 	{ \
 		init(ptr, (void (*)(T *))&SharedPtr<U>::DefaultDeleter); \
-	} \
-	} \
-	}
-
-#define PAF_SHARED_PTR_NOINLINE_COPY_TYPE(T) \
-	namespace paf { \
-	namespace common { \
-	template<> inline __attribute__((noinline)) \
-	SharedPtr<T>::SharedPtr(const SharedPtr<T> &src) \
-		: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter) \
-	{ \
-		if (m_ptr != NULL) \
-			m_ref_counter->inc_counter(); \
 	} \
 	} \
 	}

@@ -143,9 +143,6 @@ public:
 		return DoEvent(type, &ev);
 	}
 
-#ifdef PAF_BUTTON_NOINLINE_LONGPRESS
-	__attribute__((noinline))
-#endif
 	void EnableLongPress(uint16_t msec, bool flag)
 	{
 		m_enable_long_press = true;

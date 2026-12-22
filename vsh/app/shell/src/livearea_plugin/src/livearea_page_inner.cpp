@@ -2,8 +2,6 @@
  * livearea_page_inner.cpp: livearea_plugin content zone, gate & frame renderer
  * (0x811A364C-0x811ACF10, sti 0x811ACC24).
  */
-#define PAF_PLANE_NOINLINE_GETSCALEMODE
-#define PAF_TEXTLAYOUT_NOINLINE_LINEINFO_CTOR
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/algorithm>

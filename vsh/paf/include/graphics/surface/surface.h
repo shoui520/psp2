@@ -520,27 +520,17 @@ public:
 	/* 0x80AF2206 without somewhere to put the page */
 	int32_t GetPageIndex(FrameBufferType type, int32_t *page);
 
-	/* PAF_SURFACE_NOINLINE_SIZE: the size and margin getters out of line (web_ui_plugin) */
-#ifdef PAF_SURFACE_NOINLINE_SIZE
-	__attribute__((noinline))
-#endif
 	int16_t GetWidth() const
 	{
 		return m_width;
 	}
 
-#ifdef PAF_SURFACE_NOINLINE_SIZE
-	__attribute__((noinline))
-#endif
 	int16_t GetHeight() const
 	{
 		return m_height;
 	}
 
 	/* all four margins at once, in the order they are kept (name ours) */
-#ifdef PAF_SURFACE_NOINLINE_SIZE
-	__attribute__((noinline))
-#endif
 	void GetMargin(uint32_t *left, uint32_t *bottom, uint32_t *right, uint32_t *top) const
 	{
 		*left = m_margin_left;

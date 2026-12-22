@@ -1366,52 +1366,6 @@ PAF_VECTOR_NOINLINE_ASSIGN(wstring)
 			}
 #endif
 
-#define PAF_STRING_NOINLINE_ASSIGN(Elem) \
-	namespace paf { \
-	template<> inline __attribute__((noinline)) basic_string<Elem> & \
-	basic_string<Elem>::assign(const basic_string<Elem> &src) \
-	{ \
-		if (&src != this) { \
-			if (ptr != &empty_string) \
-				alloc.deallocate(ptr, count + 1); \
-			if (src.count != 0) { \
-				Elem *dst = alloc.allocate(src.count + 1); \
-				PAF_STRING_ASSIGN_BODY(Elem) \
-			} else { \
-				ptr = &empty_string; \
-				count = 0; \
-			} \
-		} \
-		return *this; \
-	} \
-	}
-
-#define PAF_STRING_NOINLINE_ASSIGN_SUBSTR(Elem) \
-	namespace paf { \
-	template<> inline __attribute__((noinline)) basic_string<Elem> & \
-	basic_string<Elem>::assign(const basic_string<Elem> &src, size_type pos, size_type len) \
-	{ \
-		size_type size = 0; \
-		PAF_STRING_ASSIGN_SUBSTR_CHECK(pos, src) \
-		if (pos < src.count) { \
-			size_type left = src.count - pos; \
-			if (left < len) \
-				len = left; \
-			size = len; \
-		} \
-		if (ptr != &empty_string) \
-			alloc.deallocate(ptr, count + 1); \
-		if (size != 0) { \
-			Elem *dst = alloc.allocate(size + 1); \
-			PAF_STRING_ASSIGN_SUBSTR_BODY(Elem) \
-		} else { \
-			count = 0; \
-			ptr = &empty_string; \
-		} \
-		return *this; \
-	} \
-	}
-
 #if defined(PAF_WSTRING_NOINLINE_OPS) || defined(PAF_WSTRING_NOINLINE_DEFAULT) || defined(PAF_WSTRING_NOINLINE_SWAP) || defined(PAF_WSTRING_NOINLINE_DTOR)
 namespace paf {
 

@@ -33,10 +33,6 @@ public:
 	{
 	}
 
-	/* web_ui_plugin's download manager calls it out of line */
-#ifdef PAF_LOCALFILESTAT_NOINLINE_DTOR
-	__attribute__((noinline))
-#endif
 	~LocalFileStat()
 	{
 	}

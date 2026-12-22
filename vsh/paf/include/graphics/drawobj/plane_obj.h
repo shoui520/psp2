@@ -252,9 +252,6 @@ public:
 	int32_t GetWrapT(uint32_t index = 0);
 	void SetAlign(AlignMode ax, AlignMode ay);
 	void SetScaleMode(ScaleMode sx, ScaleMode sy);
-#ifdef PAF_PLANE_NOINLINE_GETSCALEMODE
-	__attribute__((noinline))
-#endif
 	void GetScaleMode(ScaleMode &sx, ScaleMode &sy) const
 	{
 		sx = m_scale_mode[0];
