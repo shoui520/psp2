@@ -35,7 +35,7 @@ static const char *const s_coreModules[] = {
 	"modulemgr.skprx",
 };
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 static const char *const s_debugModules[] = {
 	"sdbgsdio.skprx",
 	"deci4p_sdfmgr.skprx",
@@ -60,25 +60,25 @@ static const char *const s_deviceModules[] = {
 	"sdstor.skprx",
 	"rtc.skprx",
 	"exfatfs.skprx",
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	"bsod.skprx",
 #endif
 	"sysstatemgr.skprx",
 };
 
 static SceUID s_deviceUid[ARRAY_SIZE(s_deviceModules)];
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 static SceUID s_sdbgpUid[1];
 static SceUID s_sdrfpUid[1];
 #endif
 static SceUInt8 s_hardwareFlags[16];
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 static SceUID s_debugUid[ARRAY_SIZE(s_debugModules)];
 #endif
 static const char *s_device[ARRAY_SIZE(s_deviceModules)];
 static SceUID s_coreUid[ARRAY_SIZE(s_coreModules)];
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 /* the debug channel needs dipsw 0xc1 and none of the three boot modes */
 static inline __attribute__((always_inline)) int DebugChannelEnabled(void)
 {
@@ -93,7 +93,7 @@ int module_start(SceSize args, void *argp)
 {
 	sceKernelBootLoadModules(s_coreModules, s_coreUid, ARRAY_SIZE(s_coreModules), 0);
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	if (DebugChannelEnabled()) {
 		int flags = SceKblForKernel_sceKernelCheckDipsw(0xd2) != 0;
 
@@ -137,7 +137,7 @@ int module_bootstart(SceSize args, void *argp)
 
 	sceKernelBootBootModules(s_coreUid, ARRAY_SIZE(s_coreUid), 4, argp);
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	if (DebugChannelEnabled()) {
 		sceKernelBootBootModules(s_debugUid, ARRAY_SIZE(s_debugUid), 0, NULL);
 		if (sceSblQafManagerIsAllowKernelDebug())
@@ -150,7 +150,7 @@ int module_bootstart(SceSize args, void *argp)
 	SceKblForKernel_sceKernelSysrootProcessmgrStart2();
 	SceKblForKernel_sceKernelSysrootIofilemgrStart();
 
-#if FW_DEVKIT
+#if FW_TYPE_TOOL
 	if (sceSblQafManagerIsAllowKernelDebug() && DebugChannelEnabled())
 		sceKernelBootBootModules(s_sdrfpUid, 1, 0, NULL);
 #endif
