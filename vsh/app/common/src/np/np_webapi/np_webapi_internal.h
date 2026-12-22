@@ -74,27 +74,26 @@ extern volatile int g_defaultLibCtxId;	/* 0x81010008 */
 
 /* the library context, the user context and the request, by the IDs the exports take */
 extern int npWebApiCreateLibContext(SceSize poolSize, void *pool, const char *name, int flags);
-extern int npWebApiModuleInit(const int *shellParam) __attribute__((noinline));
-extern int npWebApiModuleTerm(void) __attribute__((noinline));
+extern int npWebApiModuleInit(const int *shellParam);
+extern int npWebApiModuleTerm(void);
 extern int npPushInit(const int *allocator);
 extern int npPushTerm(void);
 extern int npPushRegisterCallback(void);
 extern int npPushUnregisterCallback(void);
-extern void npPushClearCallbackParam(void) __attribute__((noinline));
+extern void npPushClearCallbackParam(void);
 struct NpPushPeer;
 struct NpPushExDataArgument;
 extern void npPushDispatch(const struct NpPushPeer *to, const struct NpPushPeer *from, const char *service, const char *dataType,
 	const void *data, SceSize dataLength, const struct NpPushExDataArgument *exData, int exDataNum);
-extern int npWebApiNewLibContext(SceSize poolSize, void *pool, const char *name, int flags) __attribute__((noinline));
+extern int npWebApiNewLibContext(SceSize poolSize, void *pool, const char *name, int flags);
 extern int npWebApiDeleteLibContext(int libCtxId);
 extern int npWebApiStopLibContext(int libCtxId);
 extern int npWebApiResolveUserContext(int libCtxId, unsigned char needSignedIn);
 extern int npWebApiCreateRequestObject(unsigned int userCtxId, const char *apiGroup, const char *path, unsigned int method,
-	const SceNpWebApiContentParameter *content, const void *extraData, SceInt64 *pRequestId, unsigned char multipart)
-	__attribute__((noinline));
+	const SceNpWebApiContentParameter *content, const void *extraData, SceInt64 *pRequestId, unsigned char multipart);
 extern int npWebApiCreateRequestInternal(unsigned int userCtxId, const char *path, const char *query,
 	unsigned int method, const SceNpWebApiContentParameter *content, const void *extraData, SceInt64 *pRequestId,
-	unsigned char multipart) __attribute__((noinline));
+	unsigned char multipart);
 extern int npWebApiDeleteRequest(SceInt64 requestId);
 extern int npWebApiAbortRequest(SceInt64 requestId);
 extern int npWebApiGetHttpStatusCode(SceInt64 requestId, int *pStatus);
@@ -110,7 +109,7 @@ extern int npWebApiRegisterPushEventCallback(int userCtxId, int filterId, SceNpW
 extern int npWebApiUnregisterPushEventCallback(int userCtxId, int callbackId);
 extern int npWebApiCreateHandle(int libCtxId);
 extern int npWebApiDeleteHandle(int libCtxId, int handleId);
-extern int npWebApiAbortHandle(int libCtxId, int handleId) __attribute__((noinline));
+extern int npWebApiAbortHandle(int libCtxId, int handleId);
 extern int npWebApiCreateServicePushEventFilter(int libCtxId, int handleId, const char *service, SceNpServiceLabel label,
 	const SceNpWebApiPushEventDataType *types, SceSize num);
 extern int npWebApiDeleteServicePushEventFilter(int libCtxId, int filterId);
@@ -299,9 +298,9 @@ extern NpWebApiMutex g_globalLock;		/* 0x81010048 */
 extern NpWebApiLibContext *g_libContexts;	/* 0x81010014 */
 
 extern void npWebApiHandleListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiHandle **pHandle) __attribute__((noinline));
+	NpWebApiHandle **pHandle);
 extern int npWebApiHandleListErase(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiHandleNode **pAt) __attribute__((noinline));
+	NpWebApiHandleNode **pAt);
 /* a push event filter (20 bytes): its ID, the types it listens for (65-byte records) and its library context */
 typedef struct NpWebApiPushFilter {
 	const void *const *vtable;
@@ -330,24 +329,24 @@ typedef char NpWebApiServiceFilterSizeCheck[sizeof(NpWebApiServiceFilter) == 76 
 
 extern const void *g_serviceFilterVtable[];	/* 0x8100edbc */
 extern NpWebApiServiceFilter *npWebApiServiceFilterConstruct(NpWebApiServiceFilter *filter,
-	NpWebApiLibContext *libCtx) __attribute__((noinline));
-extern NpWebApiServiceFilter *npWebApiServiceFilterDestruct(NpWebApiServiceFilter *filter) __attribute__((noinline));
-extern int npWebApiServiceFilterDelete(NpWebApiServiceFilter *filter) __attribute__((noinline));
+	NpWebApiLibContext *libCtx);
+extern NpWebApiServiceFilter *npWebApiServiceFilterDestruct(NpWebApiServiceFilter *filter);
+extern int npWebApiServiceFilterDelete(NpWebApiServiceFilter *filter);
 extern void npWebApiFilterRecordListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	const unsigned char *record) __attribute__((noinline));
+	const unsigned char *record);
 extern int npWebApiServiceFilterResolve(NpWebApiServiceFilter *filter, NpWebApiHandle *handle,
-	const char *name, int arg) __attribute__((noinline));
+	const char *name, int arg);
 extern int npWebApiServiceFilterInit(NpWebApiServiceFilter *filter, NpWebApiHandle *handle, const char *name,
-	int arg, const char *types, unsigned int typeCount) __attribute__((noinline));
+	int arg, const char *types, unsigned int typeCount);
 extern int npWebApiLibContextCreateServicePushEventFilter(NpWebApiLibContext *ctx, int handleId, const char *name,
-	int arg, const char *types, unsigned int typeCount) __attribute__((noinline));
+	int arg, const char *types, unsigned int typeCount);
 
 extern void npWebApiServiceFilterListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiServiceFilter **pFilter) __attribute__((noinline));
+	NpWebApiServiceFilter **pFilter);
 extern int npWebApiServiceFilterListErase(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiHandleNode **pAt) __attribute__((noinline));
-extern int npWebApiServiceFilterGetId(NpWebApiServiceFilter *filter) __attribute__((noinline));
-extern int npWebApiLibContextDeleteServicePushEventFilter(NpWebApiLibContext *ctx, int filterId) __attribute__((noinline));
+	NpWebApiHandleNode **pAt);
+extern int npWebApiServiceFilterGetId(NpWebApiServiceFilter *filter);
+extern int npWebApiLibContextDeleteServicePushEventFilter(NpWebApiLibContext *ctx, int filterId);
 extern int npWebApiDeleteServicePushEventFilter(int libCtxId, int filterId);
 
 /* what an extended filter keeps for one service: its name, the names it listens to and the service object */
@@ -377,33 +376,30 @@ typedef struct NpWebApiExtdFilter {
 typedef char NpWebApiExtdFilterSizeCheck[sizeof(NpWebApiExtdFilter) == 76 ? 1 : -1];
 
 extern void npWebApiExtdFilterListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiExtdFilter **pFilter) __attribute__((noinline));
+	NpWebApiExtdFilter **pFilter);
 extern int npWebApiExtdFilterListErase(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiHandleNode **pAt) __attribute__((noinline));
-extern int npWebApiExtdFilterGetId(NpWebApiExtdFilter *filter) __attribute__((noinline));
-extern int npWebApiLibContextDeleteExtdPushEventFilter(NpWebApiLibContext *ctx, int filterId) __attribute__((noinline));
-extern NpWebApiExtdFilter *npWebApiLibContextFindExtdPushEventFilter(NpWebApiLibContext *ctx, int filterId) __attribute__((noinline));
+	NpWebApiHandleNode **pAt);
+extern int npWebApiExtdFilterGetId(NpWebApiExtdFilter *filter);
+extern int npWebApiLibContextDeleteExtdPushEventFilter(NpWebApiLibContext *ctx, int filterId);
+extern NpWebApiExtdFilter *npWebApiLibContextFindExtdPushEventFilter(NpWebApiLibContext *ctx, int filterId);
 extern int npWebApiDeleteExtdPushEventFilter(int libCtxId, int filterId);
 
 extern const void *g_pushFilterVtable[];	/* 0x8100ed9c */
 extern void npWebApiFilterListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiPushFilter **pFilter) __attribute__((noinline));
+	NpWebApiPushFilter **pFilter);
 extern int npWebApiFilterListErase(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiHandleNode **pAt) __attribute__((noinline));
-extern NpWebApiPushFilter *npWebApiPushFilterConstruct(NpWebApiPushFilter *filter, NpWebApiLibContext *libCtx) __attribute__((noinline));
-extern int npWebApiPushFilterInit(NpWebApiPushFilter *filter, const char *types, int typeCount) __attribute__((noinline));
-extern int npWebApiPushFilterGetId(NpWebApiPushFilter *filter) __attribute__((noinline));
-extern int npWebApiLibContextCreatePushEventFilter(NpWebApiLibContext *ctx, const char *types, int typeCount) __attribute__((noinline));
-extern int npWebApiLibContextDeletePushEventFilter(NpWebApiLibContext *ctx, int filterId) __attribute__((noinline));
+	NpWebApiHandleNode **pAt);
+extern NpWebApiPushFilter *npWebApiPushFilterConstruct(NpWebApiPushFilter *filter, NpWebApiLibContext *libCtx);
+extern int npWebApiPushFilterInit(NpWebApiPushFilter *filter, const char *types, int typeCount);
+extern int npWebApiPushFilterGetId(NpWebApiPushFilter *filter);
+extern int npWebApiLibContextCreatePushEventFilter(NpWebApiLibContext *ctx, const char *types, int typeCount);
+extern int npWebApiLibContextDeletePushEventFilter(NpWebApiLibContext *ctx, int filterId);
 extern int npWebApiCreatePushEventFilter(int libCtxId, const SceNpWebApiPushEventDataType *pDataType, unsigned int num);
 extern int npWebApiDeletePushEventFilter(int libCtxId, int filterId);
 extern int npWebApiLibContextCreateHandle(NpWebApiLibContext *ctx);
-extern int npWebApiLibContextIsHandleUnusable(NpWebApiLibContext *ctx, NpWebApiHandle *handle)
-	__attribute__((noinline));
-extern int npWebApiLibContextAcquireHandle(NpWebApiLibContext *ctx, int handleId, NpWebApiHandle **pHandle)
-	__attribute__((noinline));
-extern int npWebApiLibContextReleaseHandle(NpWebApiLibContext *ctx, NpWebApiHandle *handle)
-	__attribute__((noinline));
+extern int npWebApiLibContextIsHandleUnusable(NpWebApiLibContext *ctx, NpWebApiHandle *handle);
+extern int npWebApiLibContextAcquireHandle(NpWebApiLibContext *ctx, int handleId, NpWebApiHandle **pHandle);
+extern int npWebApiLibContextReleaseHandle(NpWebApiLibContext *ctx, NpWebApiHandle *handle);
 extern int npWebApiLibContextDeleteHandle(NpWebApiLibContext *ctx, int handleId);
 extern int npWebApiLibContextLock(NpWebApiLibContext *ctx);
 extern int npWebApiLibContextUnlock(NpWebApiLibContext *ctx);
@@ -427,8 +423,7 @@ extern void *npWebApiMspaceAlloc(SceSize size, void *mspace);
 extern void npWebApiMspaceFree(void *ptr, void *mspace);
 extern void *npWebApiMspaceRealloc(void *ptr, SceSize size, void *mspace);
 extern int npWebApiMspaceGetStats(void *mspace, SceSize *stats);
-extern int npWebApiLibContextGetMemoryPoolStats(NpWebApiLibContext *ctx, SceNpWebApiMemoryPoolStats *stats)
-	__attribute__((noinline));
+extern int npWebApiLibContextGetMemoryPoolStats(NpWebApiLibContext *ctx, SceNpWebApiMemoryPoolStats *stats);
 extern int npWebApiHeapCreate(void);
 extern void npWebApiHeapDestroy(void);
 extern int npWebApiHeapGet(void **pMspace);
@@ -443,20 +438,20 @@ typedef struct NpWebApiPoolCallbacks {
 } NpWebApiPoolCallbacks;
 
 extern const void *const g_libContextVtable[];	/* 0x8100eb8c */
-extern int npWebApiHeapBlockCreate(SceSize poolSize, void *pool, NpWebApiHeapBlock *block, int id) __attribute__((noinline));
+extern int npWebApiHeapBlockCreate(SceSize poolSize, void *pool, NpWebApiHeapBlock *block, int id);
 extern NpWebApiLibContext *npWebApiLibContextConstruct(NpWebApiLibContext *ctx, NpWebApiHeapBlock *heapBlock, int state,
-	int id) __attribute__((noinline));
-extern NpWebApiLibContext *npWebApiLibContextDestruct(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiLibContextDeleteObject(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiLibContextInit(NpWebApiLibContext *ctx, const char *name) __attribute__((noinline));
-extern void npWebApiLibContextClearHandles(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern void npWebApiLibContextClearFilters(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern void npWebApiLibContextClearServiceFilters(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern void npWebApiLibContextClearExtdFilters(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiDestroyLibContext(int libCtxId) __attribute__((noinline));
-extern int npWebApiLibContextDeleteUserContexts(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiLibContextAbortHandles(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiLibContextHasBusyHandles(NpWebApiLibContext *ctx) __attribute__((noinline));
+	int id);
+extern NpWebApiLibContext *npWebApiLibContextDestruct(NpWebApiLibContext *ctx);
+extern int npWebApiLibContextDeleteObject(NpWebApiLibContext *ctx);
+extern int npWebApiLibContextInit(NpWebApiLibContext *ctx, const char *name);
+extern void npWebApiLibContextClearHandles(NpWebApiLibContext *ctx);
+extern void npWebApiLibContextClearFilters(NpWebApiLibContext *ctx);
+extern void npWebApiLibContextClearServiceFilters(NpWebApiLibContext *ctx);
+extern void npWebApiLibContextClearExtdFilters(NpWebApiLibContext *ctx);
+extern int npWebApiDestroyLibContext(int libCtxId);
+extern int npWebApiLibContextDeleteUserContexts(NpWebApiLibContext *ctx);
+extern int npWebApiLibContextAbortHandles(NpWebApiLibContext *ctx);
+extern int npWebApiLibContextHasBusyHandles(NpWebApiLibContext *ctx);
 
 extern int npWebApiLibContextAddUserContext(NpWebApiLibContext *ctx, NpWebApiUserContext *userCtx);
 extern int npWebApiLibContextRemoveUserContext(NpWebApiLibContext *ctx, NpWebApiUserContext *userCtx);
@@ -464,8 +459,8 @@ extern NpWebApiUserContext *npWebApiLibContextFindUserContext(NpWebApiLibContext
 extern NpWebApiUserContext *npWebApiLibContextFindUserContextByOnlineId(NpWebApiLibContext *ctx,
 	const SceNpOnlineId *onlineId);
 extern int npWebApiGlobalLockCreate(void);
-extern int npWebApiGlobalLock(void) __attribute__((noinline));
-extern int npWebApiGlobalUnlock(void) __attribute__((noinline));
+extern int npWebApiGlobalLock(void);
+extern int npWebApiGlobalUnlock(void);
 
 /* a user context: the library context it belongs to, its reference count, its ID and its user */
 struct NpWebApiListNode;
@@ -694,10 +689,9 @@ extern int npWebApiConnectionPoolAbortRequest(NpWebApiConnectionPool *pool, NpWe
 extern int npWebApiPushObjectAbortRequest(NpWebApiPushObject *object, NpWebApiRequest *request);
 extern int npWebApiDestroyObject(void *object);
 extern int npWebApiConnectionPoolCloseAll(NpWebApiConnectionPool *pool);
-extern int npWebApiConnectionPoolCloseAllLocked(NpWebApiConnectionPool *pool) __attribute__((noinline));
-extern int npWebApiCloseAllConnections(void) __attribute__((noinline));
-extern int npWebApiConnectionPoolDeleteConnection(NpWebApiConnectionPool *pool, const char *name)
-	__attribute__((noinline));
+extern int npWebApiConnectionPoolCloseAllLocked(NpWebApiConnectionPool *pool);
+extern int npWebApiCloseAllConnections(void);
+extern int npWebApiConnectionPoolDeleteConnection(NpWebApiConnectionPool *pool, const char *name);
 extern NpWebApiConnectionPool *npWebApiConnectionPoolConstruct(NpWebApiConnectionPool *pool, NpWebApiUserContext *userCtx);
 extern NpWebApiConnectionPool *npWebApiConnectionPoolDestruct(NpWebApiConnectionPool *pool);
 extern int npWebApiConnectionPoolDeleteThis(NpWebApiConnectionPool *pool);
@@ -717,7 +711,7 @@ extern int npWebApiRequestGetField236(NpWebApiRequest *request);
 extern SceSize npWebApiRequestReadBuffered(NpWebApiRequest *request, void *dst, SceSize len);
 extern int npWebApiRequestIsSendComplete(NpWebApiRequest *request);
 extern int npWebApiRequestRelease(NpWebApiRequest *request);
-extern int npWebApiDeleteHttpRequest(int httpRequestId) __attribute__((noinline));
+extern int npWebApiDeleteHttpRequest(int httpRequestId);
 
 /* a ring list's header: its sentinel, its size and the allocator its nodes come from */
 typedef struct NpWebApiList {
@@ -732,13 +726,12 @@ typedef struct NpWebApiListPair {
 } NpWebApiListPair;
 
 extern void npWebApiPairListInsert(NpWebApiListNode **pResult, NpWebApiList *list,
-	const NpWebApiListPair *pair) __attribute__((noinline));
-extern int npWebApiRequestGetMultipart(NpWebApiRequest *request) __attribute__((noinline));
-extern int npWebApiRequestGetFlag204(NpWebApiRequest *request) __attribute__((noinline));
+	const NpWebApiListPair *pair);
+extern int npWebApiRequestGetMultipart(NpWebApiRequest *request);
+extern int npWebApiRequestGetFlag204(NpWebApiRequest *request);
 extern int npWebApiRequestSetMultipartContentType(NpWebApiRequest *request, const char *contentType,
-	const char *boundary) __attribute__((noinline));
-extern int npWebApiRequestAddHttpHeader(NpWebApiRequest *request, const char *name, const char *value)
-	__attribute__((noinline));
+	const char *boundary);
+extern int npWebApiRequestAddHttpHeader(NpWebApiRequest *request, const char *name, const char *value);
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1139,11 +1132,11 @@ typedef struct NpWebApiMultipartPart {
 } NpWebApiMultipartPart;
 
 extern void npWebApiPartListInsert(NpWebApiHandleNode **pResult, NpWebApiHandleList *list,
-	NpWebApiMultipartPart **pPart) __attribute__((noinline));
+	NpWebApiMultipartPart **pPart);
 extern int npWebApiRequestAddMultipartPart(NpWebApiRequest *request, const SceNpWebApiMultipartPartParameter *param,
-	int *pIndex) __attribute__((noinline));
+	int *pIndex);
 extern int npWebApiRequestGetResponseHeaderValue(NpWebApiRequest *request, const char *fieldStr, void *buffer,
-	SceSize size, SceSize *pLength) __attribute__((noinline));
+	SceSize size, SceSize *pLength);
 extern int npWebApiAddMultipartPart(SceInt64 requestId, const SceNpWebApiMultipartPartParameter *param, int *pIndex);
 extern int npWebApiGetHttpResponseHeader(SceInt64 requestId, const char *name, char *value, SceSize size, SceSize *pLength);
 extern int npWebApiRequestSendMultipartPart(NpWebApiRequest *request, const void *data, SceSize size, int partId);
@@ -1334,12 +1327,12 @@ typedef struct NpPushExDataArgument {
 extern const void *const g_ipcTlvVtable[];		/* 0x8100f098 */
 extern const void *const g_ipcTlvStringVtable[];	/* 0x8100f0b4 */
 extern int npPushIpcReadHeader(unsigned short expected, unsigned short *length, const char *src, unsigned int size,
-	unsigned int *consumed) __attribute__((noinline));
+	unsigned int *consumed);
 extern int npPushIpcReadTypeLength(unsigned short *type, unsigned short *length, const char *src, unsigned int size,
-	unsigned int *consumed) __attribute__((noinline));
-extern int npPushIpcSkip(const char *src, unsigned int size, unsigned int *consumed) __attribute__((noinline));
-extern NpPushIpcTlv *npPushIpcTlvStringConstruct(NpPushIpcTlv *tlv, unsigned short type) __attribute__((noinline));
-extern NpPushIpcTlv *npPushIpcTlvStringDestruct(NpPushIpcTlv *tlv) __attribute__((noinline));
+	unsigned int *consumed);
+extern int npPushIpcSkip(const char *src, unsigned int size, unsigned int *consumed);
+extern NpPushIpcTlv *npPushIpcTlvStringConstruct(NpPushIpcTlv *tlv, unsigned short type);
+extern NpPushIpcTlv *npPushIpcTlvStringDestruct(NpPushIpcTlv *tlv);
 extern int npPushIpcTlvStringDelete(NpPushIpcTlv *tlv);
 extern SceSize npPushIpcTlvStringGetLength(NpPushIpcTlv *tlv);
 extern int npPushIpcTlvStringSerialize(NpPushIpcTlv *tlv, char *dst, unsigned int size, SceSize *written);
@@ -1348,22 +1341,18 @@ extern NpPushIpcTlv *npPushIpcTlvDestruct(NpPushIpcTlv *tlv);
 extern int npPushIpcTlvDelete(NpPushIpcTlv *tlv);
 extern void npPushIpcTlvPure(void);
 
-extern int npPushExDataParseNames(NpPushExDataSlot *slot, char *src, unsigned int size, unsigned int *consumed)
-	__attribute__((noinline));
-extern int npPushExDataParseFirst(const char **first, char *src, unsigned int size, unsigned int *consumed)
-	__attribute__((noinline));
-extern int npPushExDataParse(NpPushExData *exData, char *src, unsigned int size, unsigned int *consumed)
-	__attribute__((noinline));
-extern const char *npPushExDataGetData(NpPushExData *exData) __attribute__((noinline));
-extern SceSize npPushExDataGetDataLength(NpPushExData *exData) __attribute__((noinline));
-extern int npPushExDataGather(NpPushExData *exData, NpPushExDataArgument *dst, int max, int *count)
-	__attribute__((noinline));
-extern int npPushExDataNamesClear(NpPushExDataNames *names) __attribute__((noinline));
-extern int npPushExDataNamesContain(NpPushExDataNames *names, const char *name) __attribute__((noinline));
-extern int npPushExDataNamesAdd(NpPushExDataNames *names, const char *name) __attribute__((noinline));
-extern int npPushServiceNameEquals(const char *a, const char *b) __attribute__((noinline));
-extern int npPushServiceNameMatches(const char *a, const char *b, char exact) __attribute__((noinline));
-extern int npPushServiceListIsEmpty(NpWebApiExtdEntryList *list) __attribute__((noinline));
+extern int npPushExDataParseNames(NpPushExDataSlot *slot, char *src, unsigned int size, unsigned int *consumed);
+extern int npPushExDataParseFirst(const char **first, char *src, unsigned int size, unsigned int *consumed);
+extern int npPushExDataParse(NpPushExData *exData, char *src, unsigned int size, unsigned int *consumed);
+extern const char *npPushExDataGetData(NpPushExData *exData);
+extern SceSize npPushExDataGetDataLength(NpPushExData *exData);
+extern int npPushExDataGather(NpPushExData *exData, NpPushExDataArgument *dst, int max, int *count);
+extern int npPushExDataNamesClear(NpPushExDataNames *names);
+extern int npPushExDataNamesContain(NpPushExDataNames *names, const char *name);
+extern int npPushExDataNamesAdd(NpPushExDataNames *names, const char *name);
+extern int npPushServiceNameEquals(const char *a, const char *b);
+extern int npPushServiceNameMatches(const char *a, const char *b, char exact);
+extern int npPushServiceListIsEmpty(NpWebApiExtdEntryList *list);
 
 #define NP_PUSH_ERROR_NO_LIB_CONTEXT		-2141871614	/* 0x8055a202 */
 #define NP_PUSH_ERROR_NOT_READY			-2141871592	/* 0x8055a218 */
@@ -1375,24 +1364,22 @@ typedef void (*NpPushServiceEventCallback)(const void *to, const void *from, con
 	SceSize dataLength, void *argument);
 
 extern int npPushIpcReceiveHeader(NpWebApiIpmiClient *client, unsigned char *id, const void *to, const void *from,
-	const void *extra, const char *dataType) __attribute__((noinline));
+	const void *extra, const char *dataType);
 extern int npPushIpcReceiveEvent(NpWebApiIpmiClient *client, int zero, const void *names, int nameCount, const void *to,
-	const void *from, const void *extra, const char *dataType, void *buffer, SceSize size, int *length)
-	__attribute__((noinline));
+	const void *from, const void *extra, const char *dataType, void *buffer, SceSize size, int *length);
 extern int npPushIpcReceiveServiceEvent(NpWebApiIpmiClient *client, int zero, const void *names, int nameCount,
 	const void *to, const void *from, const void *extra, const char *dataType, void *buffer, SceSize size,
-	int *length) __attribute__((noinline));
+	int *length);
 extern int npPushLibContextReceive(NpPushLibContext *ctx, void *to, void *from, void *extra, char *dataType,
-	void *buffer, SceSize size, int *length) __attribute__((noinline));
+	void *buffer, SceSize size, int *length);
 extern void npPushLibContextDispatchEvent(NpPushLibContext *ctx, const void *to, const void *from, const void *extra,
-	const char *dataType, const void *data, SceSize dataLength, const NpPushExDataArgument *exData, int exDataNum)
-	__attribute__((noinline));
+	const char *dataType, const void *data, SceSize dataLength, const NpPushExDataArgument *exData, int exDataNum);
 extern void npPushLibContextDispatchServiceEvent(NpPushLibContext *ctx, const void *to, const void *from,
-	const char *service, const void *data, SceSize dataLength) __attribute__((noinline));
-extern void npPushLibContextReceivePush(NpPushLibContext *ctx) __attribute__((noinline));
-extern void npPushLibContextReceiveService(NpPushLibContext *ctx) __attribute__((noinline));
-extern int npPushLibContextCheckCallback(NpPushLibContext *ctx) __attribute__((noinline));
-extern int npPushCheckCallback(void) __attribute__((noinline));
+	const char *service, const void *data, SceSize dataLength);
+extern void npPushLibContextReceivePush(NpPushLibContext *ctx);
+extern void npPushLibContextReceiveService(NpPushLibContext *ctx);
+extern int npPushLibContextCheckCallback(NpPushLibContext *ctx);
+extern int npPushCheckCallback(void);
 
 /* the push library's own allocator (a four-word descriptor set by npPushSetCallbackParam), its context and
    the classes the context is made of (Sony's np_push/src: np_push_lib_context.cpp, np_push_data_filter.cpp) */
@@ -1401,13 +1388,13 @@ extern unsigned char g_pushReceiveBuffer[0x2000];	/* 0x81012080 */
 extern const void *const g_pushLibContextVtable[];	/* 0x8100ef80 */
 extern const void *const g_pushDataFilterVtable[];	/* 0x8100f0d0 */
 extern const void *const g_pushServiceListVtable[];	/* 0x8100f100 */
-extern void *npPushAllocatorGet(void) __attribute__((noinline));
-extern void *npPushAlloc(int size) __attribute__((noinline));
-extern int npPushFree(void *memory) __attribute__((noinline));
-extern NpPushLibContext *npPushLibContextConstruct(NpPushLibContext *ctx) __attribute__((noinline));
-extern NpPushLibContext *npPushLibContextDestruct(NpPushLibContext *ctx) __attribute__((noinline));
-extern int npPushLibContextDeleteObject(NpPushLibContext *ctx) __attribute__((noinline));
-extern int npPushLibContextInit(NpPushLibContext *ctx) __attribute__((noinline));
+extern void *npPushAllocatorGet(void);
+extern void *npPushAlloc(int size);
+extern int npPushFree(void *memory);
+extern NpPushLibContext *npPushLibContextConstruct(NpPushLibContext *ctx);
+extern NpPushLibContext *npPushLibContextDestruct(NpPushLibContext *ctx);
+extern int npPushLibContextDeleteObject(NpPushLibContext *ctx);
+extern int npPushLibContextInit(NpPushLibContext *ctx);
 extern int npPushLibContextInitInstance(void);
 #ifdef __cplusplus
 extern "C" {
@@ -1429,32 +1416,29 @@ extern int SceNpCommonPs4_741F88FE(volatile int *counter);	/* atomic increment: 
 }
 #endif
 extern void npPushCallbackListInsert(NpPushCallbackNode **pResult, NpPushCallbackList *list,
-	const NpPushCallbackRecord *record) __attribute__((noinline));
+	const NpPushCallbackRecord *record);
 extern int npPushCallbackListErase(NpPushCallbackNode **pResult, NpPushCallbackList *list,
-	NpPushCallbackNode **pAt) __attribute__((noinline));
-extern int npPushLibContextAddCallback(NpPushLibContext *ctx, void *callback, void *argument, int *pId)
-	__attribute__((noinline));
-extern int npPushLibContextRemoveCallback(NpPushLibContext *ctx, int id) __attribute__((noinline));
+	NpPushCallbackNode **pAt);
+extern int npPushLibContextAddCallback(NpPushLibContext *ctx, void *callback, void *argument, int *pId);
+extern int npPushLibContextRemoveCallback(NpPushLibContext *ctx, int id);
 extern int npPushLibContextRegisterDispatch(void (*dispatch)(const struct NpPushPeer *, const struct NpPushPeer *, const char *,
 	const char *, const void *, SceSize, const struct NpPushExDataArgument *, int), int a2, int *pId);
 extern int npPushLibContextUnregisterDispatch(int id);
-extern NpPushExDataNames *npPushDataFilterConstruct(NpPushExDataNames *names) __attribute__((noinline));
-extern NpPushExDataNames *npPushDataFilterDestruct(NpPushExDataNames *names) __attribute__((noinline));
-extern int npPushDataFilterDelete(NpPushExDataNames *names) __attribute__((noinline));
-extern int npPushDataFilterInit(NpPushExDataNames *names) __attribute__((noinline));
-extern NpWebApiExtdEntryList *npPushServiceListConstruct(NpWebApiExtdEntryList *list) __attribute__((noinline));
-extern NpWebApiExtdEntryList *npPushServiceListDestruct(NpWebApiExtdEntryList *list) __attribute__((noinline));
-extern int npPushServiceListDelete(NpWebApiExtdEntryList *list) __attribute__((noinline));
-extern int npPushServicesCollectNames(NpWebApiExtdEntryList *services, const char *name, NpPushExDataNames **pNames)
-	__attribute__((noinline));
-extern int npPushLibContextCollectNames(NpPushLibContext *ctx, const char *name, NpPushExDataNames **pNames)
-	__attribute__((noinline));
+extern NpPushExDataNames *npPushDataFilterConstruct(NpPushExDataNames *names);
+extern NpPushExDataNames *npPushDataFilterDestruct(NpPushExDataNames *names);
+extern int npPushDataFilterDelete(NpPushExDataNames *names);
+extern int npPushDataFilterInit(NpPushExDataNames *names);
+extern NpWebApiExtdEntryList *npPushServiceListConstruct(NpWebApiExtdEntryList *list);
+extern NpWebApiExtdEntryList *npPushServiceListDestruct(NpWebApiExtdEntryList *list);
+extern int npPushServiceListDelete(NpWebApiExtdEntryList *list);
+extern int npPushServicesCollectNames(NpWebApiExtdEntryList *services, const char *name, NpPushExDataNames **pNames);
+extern int npPushLibContextCollectNames(NpPushLibContext *ctx, const char *name, NpPushExDataNames **pNames);
 
 
 extern NpPushLibContext *g_pushLibContext;	/* 0x81010038 */
-extern void npPushLibContextDelete(void) __attribute__((noinline));
-extern NpPushLibContext *npPushLibContextGet(void) __attribute__((noinline));
-extern int npPushSetCallbackParam(const int *param) __attribute__((noinline));
+extern void npPushLibContextDelete(void);
+extern NpPushLibContext *npPushLibContextGet(void);
+extern int npPushSetCallbackParam(const int *param);
 typedef struct NpPushUserValue {
 	NpPushKey key;
 	int refCount;
@@ -1462,13 +1446,10 @@ typedef struct NpPushUserValue {
 
 extern void *operator new(unsigned int size, void *where);
 extern void npPushUserListInsert(NpPushUserNode **pResult, NpPushUserList *list,
-	const NpPushUserValue *value) __attribute__((noinline));
-extern int npPushUserListErase(NpPushUserNode **pResult, NpPushUserList *list, NpPushUserNode **pAt)
-	__attribute__((noinline));
-extern int npPushLibContextAcquireUser(NpPushLibContext *ctx, const NpPushKey *key, int *pCount)
-	__attribute__((noinline));
-extern int npPushLibContextReleaseUser(NpPushLibContext *ctx, const NpPushKey *key, int *pCount)
-	__attribute__((noinline));
+	const NpPushUserValue *value);
+extern int npPushUserListErase(NpPushUserNode **pResult, NpPushUserList *list, NpPushUserNode **pAt);
+extern int npPushLibContextAcquireUser(NpPushLibContext *ctx, const NpPushKey *key, int *pCount);
+extern int npPushLibContextReleaseUser(NpPushLibContext *ctx, const NpPushKey *key, int *pCount);
 extern int npPushLibContextStartNotification(NpPushLibContext *ctx, const NpPushKey *key);
 extern int npPushLibContextStopNotification(NpPushLibContext *ctx, const NpPushKey *key);
 extern const char *npPushFilterName(const unsigned char *filter);
@@ -1502,8 +1483,7 @@ extern int npWebApiIpcSetNpTitleId(NpWebApiIpmiClient *client, const void *title
 extern int npWebApiIpcSetTokenTitleId(NpWebApiIpmiClient *client, int handle, const void *titleId);
 extern int npWebApiRequestRegisterTitle(NpWebApiLibContext *libCtx, NpWebApiRequest *request);
 extern NpWebApiRequest *npWebApiRequestSetField232(NpWebApiRequest *request, int value);
-extern int npWebApiRequestGetContentLength(NpWebApiRequest *request, SceULong64 *pContentLength)
-	__attribute__((noinline));
+extern int npWebApiRequestGetContentLength(NpWebApiRequest *request, SceULong64 *pContentLength);
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -1561,41 +1541,40 @@ extern const void *g_extdNameVtable[];		/* 0x8100f0e0 */
 extern const void *g_extdEntryVtable[];		/* 0x8100f0f0 */
 extern const void *g_extdServiceVtable[];	/* 0x8100f088 */
 
-extern void *npWebApiExtdEntryClearService(void *service) __attribute__((noinline));
-extern int npWebApiExtdEntrySetService(char *dst, const char *src) __attribute__((noinline));
-extern void *npWebApiExtdNameClear(void *name) __attribute__((noinline));
-extern int npWebApiExtdNameSet(char *dst, const char *src) __attribute__((noinline));
-extern int npWebApiExtdNameEquals(const char *a, const char *b) __attribute__((noinline));
-extern NpWebApiExtdName *npWebApiExtdNameDestruct(NpWebApiExtdName *name) __attribute__((noinline));
-extern int npWebApiExtdNameDelete(NpWebApiExtdName *name) __attribute__((noinline));
-extern NpWebApiExtdEntry *npWebApiExtdEntryDestruct(NpWebApiExtdEntry *entry) __attribute__((noinline));
-extern int npWebApiExtdEntryDelete(NpWebApiExtdEntry *entry) __attribute__((noinline));
-extern NpWebApiExtdService *npWebApiExtdServiceDestruct(NpWebApiExtdService *service) __attribute__((noinline));
-extern int npWebApiExtdServiceDelete(NpWebApiExtdService *service) __attribute__((noinline));
+extern void *npWebApiExtdEntryClearService(void *service);
+extern int npWebApiExtdEntrySetService(char *dst, const char *src);
+extern void *npWebApiExtdNameClear(void *name);
+extern int npWebApiExtdNameSet(char *dst, const char *src);
+extern int npWebApiExtdNameEquals(const char *a, const char *b);
+extern NpWebApiExtdName *npWebApiExtdNameDestruct(NpWebApiExtdName *name);
+extern int npWebApiExtdNameDelete(NpWebApiExtdName *name);
+extern NpWebApiExtdEntry *npWebApiExtdEntryDestruct(NpWebApiExtdEntry *entry);
+extern int npWebApiExtdEntryDelete(NpWebApiExtdEntry *entry);
+extern NpWebApiExtdService *npWebApiExtdServiceDestruct(NpWebApiExtdService *service);
+extern int npWebApiExtdServiceDelete(NpWebApiExtdService *service);
 extern int npWebApiExtdEntryListAdd(NpWebApiExtdEntryList *list, void *pool, const char *service,
-	NpWebApiExtdEntry **pEntry) __attribute__((noinline));
-extern int npWebApiExtdEntryListRemove(NpWebApiExtdEntryList *list, NpWebApiExtdEntry *entry) __attribute__((noinline));
-extern int npWebApiExtdEntryAddName(NpWebApiExtdEntry *entry, const char *name) __attribute__((noinline));
+	NpWebApiExtdEntry **pEntry);
+extern int npWebApiExtdEntryListRemove(NpWebApiExtdEntryList *list, NpWebApiExtdEntry *entry);
+extern int npWebApiExtdEntryAddName(NpWebApiExtdEntry *entry, const char *name);
 extern int npWebApiExtdRegistryAddEntry(NpPushLibContext *registry, void *pool, const char *service,
-	NpWebApiExtdEntry **pEntry) __attribute__((noinline));
-extern int npWebApiExtdRegistryRemoveEntry(NpPushLibContext *registry, NpWebApiExtdEntry *entry) __attribute__((noinline));
+	NpWebApiExtdEntry **pEntry);
+extern int npWebApiExtdRegistryRemoveEntry(NpPushLibContext *registry, NpWebApiExtdEntry *entry);
 extern int npWebApiExtdRegistryAddName(NpPushLibContext *registry, NpWebApiExtdEntry *entry,
-	const char *name) __attribute__((noinline));
-extern int npWebApiExtdServiceCreate(void *pool, const char *service, NpWebApiExtdService **pService) __attribute__((noinline));
-extern int npWebApiExtdServiceAddName(NpWebApiExtdService *service, const char *name) __attribute__((noinline));
-extern int npWebApiExtdServiceDestroy(NpWebApiExtdService *service) __attribute__((noinline));
+	const char *name);
+extern int npWebApiExtdServiceCreate(void *pool, const char *service, NpWebApiExtdService **pService);
+extern int npWebApiExtdServiceAddName(NpWebApiExtdService *service, const char *name);
+extern int npWebApiExtdServiceDestroy(NpWebApiExtdService *service);
 
 extern const void *g_extdFilterVtable[];	/* 0x8100ef70 */
-extern NpWebApiExtdFilter *npWebApiExtdFilterConstruct(NpWebApiExtdFilter *filter, NpWebApiLibContext *libCtx)
-	__attribute__((noinline));
-extern NpWebApiExtdFilter *npWebApiExtdFilterDestruct(NpWebApiExtdFilter *filter) __attribute__((noinline));
-extern int npWebApiExtdFilterDelete(NpWebApiExtdFilter *filter) __attribute__((noinline));
+extern NpWebApiExtdFilter *npWebApiExtdFilterConstruct(NpWebApiExtdFilter *filter, NpWebApiLibContext *libCtx);
+extern NpWebApiExtdFilter *npWebApiExtdFilterDestruct(NpWebApiExtdFilter *filter);
+extern int npWebApiExtdFilterDelete(NpWebApiExtdFilter *filter);
 extern int npWebApiExtdFilterResolve(NpWebApiExtdFilter *filter, NpWebApiHandle *handle, const char *name,
-	int arg) __attribute__((noinline));
+	int arg);
 extern int npWebApiExtdFilterInit(NpWebApiExtdFilter *filter, NpWebApiHandle *handle, const char *name, int arg,
-	const char *records, unsigned int count) __attribute__((noinline));
+	const char *records, unsigned int count);
 extern int npWebApiLibContextCreateExtdPushEventFilter(NpWebApiLibContext *ctx, int handleId, const char *name,
-	int arg, const char *records, unsigned int count) __attribute__((noinline));
+	int arg, const char *records, unsigned int count);
 
 /* the user context's callbacks: registered for a filter, found by their own ID */
 extern int npWebApiLibContextHasPushEventFilter(NpWebApiLibContext *ctx, int filterId);
@@ -1614,17 +1593,17 @@ extern int npWebApiUserContextUnregisterExtdPushEventCallbackOld(NpWebApiUserCon
 extern int npWebApiUserContextUnregisterExtdPushEventCallback(NpWebApiUserContext *userCtx, int callbackId);
 
 extern void npWebApiCallbackListInsert(NpWebApiCallbackNode **pResult, NpWebApiCallbackList *list,
-	NpWebApiCallbackRecord *record) __attribute__((noinline));
+	NpWebApiCallbackRecord *record);
 extern int npWebApiCallbackListErase(NpWebApiCallbackNode **pResult, NpWebApiCallbackList *list,
-	NpWebApiCallbackNode **pAt) __attribute__((noinline));
+	NpWebApiCallbackNode **pAt);
 extern void npWebApiServiceCallbackListInsert(NpWebApiServiceCallbackNode **pResult, NpWebApiServiceCallbackList *list,
-	NpWebApiServiceCallbackRecord *record) __attribute__((noinline));
+	NpWebApiServiceCallbackRecord *record);
 extern int npWebApiServiceCallbackListErase(NpWebApiServiceCallbackNode **pResult, NpWebApiServiceCallbackList *list,
-	NpWebApiServiceCallbackNode **pAt) __attribute__((noinline));
+	NpWebApiServiceCallbackNode **pAt);
 extern void npWebApiExtdCallbackListInsert(NpWebApiCallbackNode **pResult, NpWebApiCallbackList *list,
-	NpWebApiCallbackRecord *record) __attribute__((noinline));
+	NpWebApiCallbackRecord *record);
 extern int npWebApiExtdCallbackListErase(NpWebApiCallbackNode **pResult, NpWebApiCallbackList *list,
-	NpWebApiCallbackNode **pAt) __attribute__((noinline));
+	NpWebApiCallbackNode **pAt);
 
 
 /* the push events a library context's user contexts are given (npPushDispatch and its helpers) */
@@ -1633,56 +1612,51 @@ typedef struct NpPushPeer {
 	SceNpPeerAddress address;
 } NpPushPeer;
 
-extern NpWebApiLibContext *npWebApiGetFirstLibContext(void) __attribute__((noinline));
-extern NpWebApiLibContext *npWebApiLibContextNext(NpWebApiLibContext *ctx) __attribute__((noinline));
-extern int npWebApiUserContextHandleHasNext(NpWebApiUserContextHandle *handle) __attribute__((noinline));
-extern NpWebApiUserContext *npWebApiUserContextHandleNext(NpWebApiUserContextHandle *handle) __attribute__((noinline));
-extern int npPushFilterContainsType(const NpWebApiPushFilter *filter, const char *dataType) __attribute__((noinline));
-extern int npWebApiServiceFilterMatches(const NpWebApiServiceFilter *filter, const char *service, const char *dataType)
-	__attribute__((noinline));
+extern NpWebApiLibContext *npWebApiGetFirstLibContext(void);
+extern NpWebApiLibContext *npWebApiLibContextNext(NpWebApiLibContext *ctx);
+extern int npWebApiUserContextHandleHasNext(NpWebApiUserContextHandle *handle);
+extern NpWebApiUserContext *npWebApiUserContextHandleNext(NpWebApiUserContextHandle *handle);
+extern int npPushFilterContainsType(const NpWebApiPushFilter *filter, const char *dataType);
+extern int npWebApiServiceFilterMatches(const NpWebApiServiceFilter *filter, const char *service, const char *dataType);
 extern int npWebApiExtdFilterMatches(const NpWebApiExtdFilter *filter, const char *service, const char *dataType,
-	NpWebApiExtdFilterRecord **pRecord) __attribute__((noinline));
+	NpWebApiExtdFilterRecord **pRecord);
 extern int npWebApiExtdDataCollect(NpWebApiLibContext *ctx, const NpWebApiExtdFilterRecord *record,
-	const NpPushExDataArgument *exData, int exDataNum, SceNpWebApiExtdPushEventExtdData **pData, SceSize *pCount)
-	__attribute__((noinline));
+	const NpPushExDataArgument *exData, int exDataNum, SceNpWebApiExtdPushEventExtdData **pData, SceSize *pCount);
 extern int npWebApiUserContextCallLegacyCallback(NpWebApiLibContext *ctx, NpWebApiUserContext *userCtx,
-	const NpPushPeer *to, const NpPushPeer *from, const char *dataType, const void *data, SceSize dataLength)
-	__attribute__((noinline));
+	const NpPushPeer *to, const NpPushPeer *from, const char *dataType, const void *data, SceSize dataLength);
 extern int npWebApiLibContextCopyPeers(NpWebApiLibContext *ctx, const NpPushPeer *to, const NpPushPeer *from,
 	const char *dataType, const void *data, SceSize dataLength, SceNpPeerAddress **pTo, SceNpPeerAddress **pFrom,
-	char **pDataType, void **pData, SceSize *pLength) __attribute__((noinline));
+	char **pDataType, void **pData, SceSize *pLength);
 extern void npWebApiUserContextDispatchPushEvent(NpWebApiUserContext *userCtx, SceNpPeerAddress *to,
-	SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength) __attribute__((noinline));
+	SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength);
 extern void npWebApiUserContextDispatchPushEventLocked(NpWebApiUserContext *userCtx, SceNpPeerAddress *to,
-	SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength) __attribute__((noinline));
+	SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength);
 extern void npWebApiUserContextDispatchServiceEvent(NpWebApiUserContext *userCtx, const char *service,
-	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength)
-	__attribute__((noinline));
+	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength);
 extern void npWebApiUserContextDispatchServiceEventLocked(NpWebApiUserContext *userCtx, const char *service,
-	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength)
-	__attribute__((noinline));
+	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength);
 extern void npWebApiUserContextDispatchExtdEvent(NpWebApiUserContext *userCtx, const char *service,
 	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength,
-	const NpPushExDataArgument *exData, int exDataNum) __attribute__((noinline));
+	const NpPushExDataArgument *exData, int exDataNum);
 extern void npWebApiUserContextDispatchExtdEventLocked(NpWebApiUserContext *userCtx, const char *service,
 	SceNpPeerAddress *to, SceNpPeerAddress *from, const char *dataType, const void *data, SceSize dataLength,
-	const NpPushExDataArgument *exData, int exDataNum) __attribute__((noinline));
+	const NpPushExDataArgument *exData, int exDataNum);
 
 #endif
 
 /* the base class's virtual destructors (Sony's classes derive from it), the filters' and the handle
    objects' destructors, and the small getters */
-extern void *npWebApiBaseDestruct(void *object) __attribute__((noinline));
-extern int npWebApiBaseDelete(void *object) __attribute__((noinline));
-extern NpWebApiUserContextHandle *npWebApiUserContextHandleDestruct(NpWebApiUserContextHandle *handle) __attribute__((noinline));
-extern int npWebApiUserContextHandleDelete(NpWebApiUserContextHandle *handle) __attribute__((noinline));
-extern NpWebApiUserObject *npWebApiUserObjectDestruct(NpWebApiUserObject *object) __attribute__((noinline));
-extern int npWebApiUserObjectDelete(NpWebApiUserObject *object) __attribute__((noinline));
-extern int npWebApiUserContextDelete(NpWebApiUserContext *userCtx) __attribute__((noinline));
-extern NpWebApiPushFilter *npWebApiPushFilterDestruct(NpWebApiPushFilter *filter) __attribute__((noinline));
-extern int npWebApiPushFilterDelete(NpWebApiPushFilter *filter) __attribute__((noinline));
-extern char *npWebApiServiceFilterGetName(NpWebApiServiceFilter *filter) __attribute__((noinline));
-extern int npWebApiServiceFilterGetHandle(NpWebApiServiceFilter *filter) __attribute__((noinline));
-extern int npWebApiExtdFilterGetHandle(NpWebApiExtdFilter *filter) __attribute__((noinline));
-extern int npWebApiIpcCallMissingHandler0(int a0, int a1, int a2) __attribute__((noinline));
-extern int npWebApiIpcCallMissingHandler1(int a0, int a1, int a2) __attribute__((noinline));
+extern void *npWebApiBaseDestruct(void *object);
+extern int npWebApiBaseDelete(void *object);
+extern NpWebApiUserContextHandle *npWebApiUserContextHandleDestruct(NpWebApiUserContextHandle *handle);
+extern int npWebApiUserContextHandleDelete(NpWebApiUserContextHandle *handle);
+extern NpWebApiUserObject *npWebApiUserObjectDestruct(NpWebApiUserObject *object);
+extern int npWebApiUserObjectDelete(NpWebApiUserObject *object);
+extern int npWebApiUserContextDelete(NpWebApiUserContext *userCtx);
+extern NpWebApiPushFilter *npWebApiPushFilterDestruct(NpWebApiPushFilter *filter);
+extern int npWebApiPushFilterDelete(NpWebApiPushFilter *filter);
+extern char *npWebApiServiceFilterGetName(NpWebApiServiceFilter *filter);
+extern int npWebApiServiceFilterGetHandle(NpWebApiServiceFilter *filter);
+extern int npWebApiExtdFilterGetHandle(NpWebApiExtdFilter *filter);
+extern int npWebApiIpcCallMissingHandler0(int a0, int a1, int a2);
+extern int npWebApiIpcCallMissingHandler1(int a0, int a1, int a2);
