@@ -81,6 +81,11 @@ struct TilebackendRenderTarget {
 	void *m_data;
 };
 
+/* the command Sony queues is a word longer than the fields the view's process reads */
+struct TilebackendDrawTextureCommand : TilebackendDrawTexture {
+	SceUInt32 m_reserved;			/* never written */
+};
+
 struct TilebackendBeginScene {
 	TilebackendCommandHeader m_header;
 	TilebackendRenderTarget m_target;
@@ -129,7 +134,7 @@ public:
 	virtual int drawTexture(const Texture &texture, const FloatRect &rect,
 		const TransformationMatrix &matrix, float opacity)
 	{
-		TilebackendDrawTexture command;
+		TilebackendDrawTextureCommand command;
 		void *base = GetTilebackendPoolBase(&m_param);
 
 		if (base == NULL)
@@ -290,14 +295,21 @@ public:
 	/* the scene handed to the view's process, with its length in the event */
 	void Flush()
 	{
-		if (m_shared == NULL || m_mutex == NULL || m_event == NULL)
+		TilebackendMemBlock *shared = m_shared;
+
+		if (shared == NULL)
+			return;
+
+		TilebackendKernelObject *mutex = m_mutex;
+
+		if (mutex == NULL || m_event == NULL)
 			return;
 		if (m_overflow)
 			m_used = 0;
 		if (m_used != 0) {
-			sceKernelLockMutex(m_mutex->m_uid, 1, NULL);
-			sceClibMemcpy(m_shared->m_base, m_commands, sizeof(m_commands));
-			sceKernelUnlockMutex(m_mutex->m_uid, 1);
+			sceKernelLockMutex(mutex->m_uid, 1, NULL);
+			sceClibMemcpy(shared->m_base, m_commands, sizeof(m_commands));
+			sceKernelUnlockMutex(mutex->m_uid, 1);
 		}
 		sceKernelSetEvent(m_event->m_uid, 0xFF000000, m_used);
 		m_used = 0;
