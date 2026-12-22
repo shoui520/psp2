@@ -8,6 +8,7 @@ psp2_module(vs0_sys_external_signin_ext KIND user COMPILER snc SOURCES
 	signin_ext_module.cpp
 	signin_ext_app.cpp
 	list_edge_shader.cpp
+	cg/programs.S
 	list_edge.cpp
 	plane_shadow.cpp
 	signin_ext_ui.cpp
@@ -38,3 +39,6 @@ set_source_files_properties(../../../../../sys/sdk/target/lib/libSceSysmodule_st
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
 target_link_options(vs0_sys_external_signin_ext PRIVATE -Wl,--gc-sections)
+
+include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
+psp2_paf_cg(vs0_sys_external_signin_ext "cg")

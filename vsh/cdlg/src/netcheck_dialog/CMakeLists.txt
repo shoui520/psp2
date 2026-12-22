@@ -44,6 +44,7 @@ psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/cg/programs.S
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
@@ -180,3 +181,6 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
 # (shell_text_util merged with signin_ext_eula)
+
+include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
+psp2_paf_cg(vs0_sys_external_libcdlg_netcheck "${PSP2_SRC}/vsh/app/common/src/signin_ext/cg")

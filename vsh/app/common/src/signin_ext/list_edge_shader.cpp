@@ -20,8 +20,12 @@
 #include <math/using_vectormath/matrix.h>
 #include <math/using_vectormath/v2.h>
 #include <math/using_vectormath/v4.h>
-#include "list_edge_shaders.h"
 #include "signin_ext_internal.h"
+
+extern "C" {
+extern const uint8_t g_listEdgeVpGxp[512];
+extern const uint8_t g_listEdgeFpGxp[324];
+}
 
 using paf::intrusive_ptr;
 using paf::common::SharedPtr;
@@ -78,12 +82,12 @@ public:
 
 	virtual const uint8_t *GetBinary()
 	{
-		return s_listEdgeVpGxp;
+		return g_listEdgeVpGxp;
 	}
 
 	virtual uint32_t GetBinarySize()
 	{
-		return 512;
+		return sizeof(g_listEdgeVpGxp);
 	}
 
 	ShaderParameter<paf::math::matrix> m_mvp;
@@ -122,12 +126,12 @@ public:
 
 	virtual const uint8_t *GetBinary()
 	{
-		return s_listEdgeFpGxp;
+		return g_listEdgeFpGxp;
 	}
 
 	virtual uint32_t GetBinarySize()
 	{
-		return 324;
+		return sizeof(g_listEdgeFpGxp);
 	}
 
 	ShaderParameter<paf::math::v4> m_color;

@@ -1,0 +1,16 @@
+#pragma argument (fastprecision)
+
+void main(float4 inPosition : POSITION,
+	  float4 inTexCoord : TEXCOORD0,
+	  uniform half4x4 MVP,
+	  uniform half2 UVOffset,
+	  uniform half2 UVScale,
+	  uniform half2 Coefficient,
+	  out half2 oTexCoord : TEXCOORD0,
+	  out half oAlpha : TEXCOORD1,
+	  out float4 oPosition : POSITION)
+{
+	oTexCoord = inTexCoord.xy * UVScale + UVOffset;
+	oAlpha = saturate((inPosition.y + 0.5h) * Coefficient.x + Coefficient.y);
+	oPosition = mul(half4(inPosition.xyz, 1), MVP);
+}
