@@ -891,6 +891,11 @@ int SystemUpdateWizardScenario::GetLaunchMode() const
 	return m_launchMode;
 }
 
+int SystemUpdateWizardScenario::GetLocalMediaMode() const
+{
+	return m_localMediaMode;
+}
+
 bool SystemUpdateWizardScenario::IsComMode() const
 {
 	return m_comMode != 0;

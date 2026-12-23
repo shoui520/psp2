@@ -961,7 +961,53 @@ void psnShowValidationError(SceInt32 flags)
 	} else if ((flags & 0x100) != 0) {
 		openValidationMsgDialog(0x3F46F32Eu);
 	} else if ((flags & 0x7F) != 0) {
-		openValidationMsgDialog(0x0D7F17E3u);
+		CommonGuiListDialogParam param;
+		param.resourcePlugin = s_pageMgrPlugin;
+		param.type = 1;
+		param.items.resize(6);
+
+		const wchar_t *hdrText = s_pageMgrPlugin->GetString(paf::IDParam("", 0x970B278Bu));
+		param.items[0].text.assign(hdrText != NULL ? hdrText : L"");
+		param.items[0].mark = false;
+
+		const wchar_t *lenNotice = s_pageMgrPlugin->GetString(paf::IDParam("", 0xFE9BC4DBu));
+		param.items[1].text.assign(lenNotice != NULL ? lenNotice : L"");
+		if ((flags & 0x3) != 0) {
+			paf::math::v4 errColor(1.0f, 0.0f, 0.0f, 1.0f);
+			param.items[1].markColor = errColor;
+			param.items[1].textColor = errColor;
+		}
+
+		const wchar_t *charNotice = s_pageMgrPlugin->GetString(paf::IDParam("", 0xBDC9EA3Du));
+		param.items[2].text.assign(charNotice != NULL ? charNotice : L"");
+		if ((flags & 0xC) != 0) {
+			paf::math::v4 errColor(1.0f, 0.0f, 0.0f, 1.0f);
+			param.items[2].markColor = errColor;
+			param.items[2].textColor = errColor;
+		}
+
+		const wchar_t *repeatNotice = s_pageMgrPlugin->GetString(paf::IDParam("", 0x60695FB3u));
+		param.items[3].text.assign(repeatNotice != NULL ? repeatNotice : L"");
+		if ((flags & 0x10) != 0) {
+			paf::math::v4 errColor(1.0f, 0.0f, 0.0f, 1.0f);
+			param.items[3].markColor = errColor;
+			param.items[3].textColor = errColor;
+		}
+
+		const wchar_t *caseNotice = s_pageMgrPlugin->GetString(paf::IDParam("", 0x6C6D342Du));
+		param.items[4].text.assign(caseNotice != NULL ? caseNotice : L"");
+
+		const wchar_t *emailNotice = s_pageMgrPlugin->GetString(paf::IDParam("", 0xA7DA53EDu));
+		param.items[5].text.assign(emailNotice != NULL ? emailNotice : L"");
+		if ((flags & 0x300) != 0) {
+			paf::math::v4 errColor(1.0f, 0.0f, 0.0f, 1.0f);
+			param.items[5].markColor = errColor;
+			param.items[5].textColor = errColor;
+		}
+
+		endTextFieldEdit();
+		SceCommonGuiDialog_BC311DC0(s_errorDialogId);
+		s_errorDialogId = SceCommonGuiDialog_F3D37CAE(&param);
 	}
 }
 

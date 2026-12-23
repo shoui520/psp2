@@ -871,7 +871,7 @@ void WifiRakurakuController::OnInetEvent(SceInt32 eventType, SceInt32)
 				m_onFinish(errCode, m_userData);
 		} else {
 			m_started = true;
-			if (!ctl->m_scanning) {
+			if (!ctl->IsScanning()) {
 				ctl->ClearInetHandler();
 				ctl->ClearEventHandler();
 				common::MainThreadCallList::Register(OnMainThreadTickCb, this);

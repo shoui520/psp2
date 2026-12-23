@@ -976,7 +976,7 @@ void WifiWpsController::OnInetEvent(SceInt32 eventType, SceInt32)
 			return;
 		}
 		m_started = true;
-		if (ctl->m_scanning)
+		if (ctl->IsScanning())
 			return;
 		ctl->ClearInetHandler();
 		ctl->ClearEventHandler();

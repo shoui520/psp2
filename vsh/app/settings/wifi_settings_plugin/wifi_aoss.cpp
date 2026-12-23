@@ -1011,7 +1011,7 @@ void WifiAossController::OnInetEvent(SceInt32 eventType, SceInt32)
 			return;
 		}
 		m_started = true;
-		if (!ctl->m_scanning) {
+		if (!ctl->IsScanning()) {
 			ctl->ClearInetHandler();
 			ctl->ClearEventHandler();
 			OpenSearchingPage();

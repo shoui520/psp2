@@ -270,7 +270,11 @@ bool isAppRestrictedByParental(const paf::vector<ParentalAppEntry> *list,
 /* Error history entry (0x1B0 = 432 bytes, matches SceErrorHistoryErrorInfo) */
 struct ErrorHistoryEntry {
 	SceUInt8 header[16];
-	char errorCodeStr[352];
+	char errorCodeStr[288];
+	SceUInt32 suggestedActionIds[15];
+	SceUInt16 reservedAction;
+	SceUInt8 suggestedActionCount;
+	SceUInt8 reservedFlags;
 	SceUInt32 errorCode;
 	SceUInt8 tail[60];
 };
@@ -312,6 +316,40 @@ SceInt32 aboutSystemPreCreate(const char *elementId, Element *element);
 SceInt32 aboutSystemPostCreate(const char *elementId, paf::ui::Widget *widget);
 void showUseSystemButtonConfirm(paf::Plugin *plugin, bool enable, paf::ui::Widget *widget);
 void setDebugGestureListenerEnabled(bool enable);
+
+class SceSettingsDeleteRuntimeJob : public paf::job::JobItem {
+public:
+	SceSettingsDeleteRuntimeJob()
+		: paf::job::JobItem("SceSettingsDeleteRuntimeJob", NULL),
+		  m_dialogId(-1),
+		  m_shellMutex(NULL),
+		  m_shellCond(NULL),
+		  m_shellResult(-1),
+		  m_confirmMutex(NULL),
+		  m_confirmCond(NULL),
+		  m_confirmResult(-1),
+		  m_confirmMsgId("", 0)
+	{
+	}
+	virtual ~SceSettingsDeleteRuntimeJob();
+
+	static void onShellUtilCloseAppEvent(int result, int event, int param, void *userData);
+	static void onConfirmResult(SceInt32 dialogId, SceInt32 button, void *userData);
+	static SceInt32 showConfirmDialog(void *arg);
+	static SceInt32 showWaitDialog(void *arg);
+
+	virtual SceInt32 Run();
+	virtual void Finish(SceInt32 result);
+
+	SceInt32 m_dialogId;
+	paf::thread::Mutex *m_shellMutex;
+	paf::thread::Cond *m_shellCond;
+	SceInt32 m_shellResult;
+	paf::thread::Mutex *m_confirmMutex;
+	paf::thread::Cond *m_confirmCond;
+	SceInt32 m_confirmResult;
+	paf::IDParam m_confirmMsgId;
+};
 
 /* Plugin entry points */
 void consoleInfoPluginInit(paf::Plugin *plugin);

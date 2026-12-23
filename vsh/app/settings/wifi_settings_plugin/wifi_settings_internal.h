@@ -297,6 +297,7 @@ public:
 	SceInt32 GetApConnectResult(void);
 	SceInt32 GetConnTestResult(void);
 	bool IsLinkFlagSet(void) const;
+	bool IsScanning(void) const;
 	SceInt32 CheckEthLink(bool *linked);
 	SceInt32 StartEthLinkWatch(paf::ui::Handler *handler, WifiNetCtlLinkHandler *cb, void *userData, float timeoutMs);
 	void StopEthLinkTimer(SceInt32 timerId);

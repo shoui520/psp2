@@ -52,7 +52,7 @@ public:
 	void SetShuttingDown() { m_shuttingDown = true; }
 	bool IsShuttingDown() const { return m_shuttingDown; }
 	int GetLaunchMode() const;
-	int GetLocalMediaMode() const { return m_localMediaMode; }
+	int GetLocalMediaMode() const;
 	bool IsComMode() const;
 	WizardPage *GetCurrentPage() const;
 

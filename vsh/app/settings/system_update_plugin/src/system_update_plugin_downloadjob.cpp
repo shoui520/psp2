@@ -3,6 +3,7 @@
  * Covers 0x810c7374..0x810c782e (CEX).
  */
 #include "system_update_plugin_downloadjob.h"
+#include "system_update_extra_jobs.h"
 #include "system_update_plugin_search_updatelist.h"
 #include "system_update_plugin_controller.h"
 #include "system_update_plugin_corectrl.h"
@@ -106,9 +107,7 @@ void SystemUpdateDebugListDownloadJob::Finish(int result)
 	OnFinished(result);
 }
 
-SystemUpdateResult SystemUpdateDebugListDownloadJob::SelectEntry(SystemUpdateData *entry)
+SystemUpdateResult SystemUpdateDebugListDownloadJob::SelectEntry(int type)
 {
-	paf::string url;
-	SceInt64 size = 0;
-	return Bgdl_8112FFEA(entry, &url, &size);
+	return systemUpdateCheckTypeStatic(type);
 }

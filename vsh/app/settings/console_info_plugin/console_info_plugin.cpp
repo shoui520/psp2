@@ -552,6 +552,23 @@ SceInt32 onConsoleInfoPress(const char *elementId, const char *newValue, ui::Wid
 		}
 	}
 
+	if (sce_paf_strcmp(elementId, "id_suggested_actions") == 0) {
+		class SuggestedActionsDialogHandler : public CommonGuiDialogHandler {
+		public:
+			virtual void operator()(SceInt32, SceInt32) {}
+		};
+		ErrorHistoryEntry *sel = errorHistoryGetSelected();
+		if (sel != NULL) {
+			CommonGuiMessageDetailsParam param;
+			param.resourcePlugin = plugin;
+			param.itemIds.resize(sel->suggestedActionCount, 0);
+			for (SceSize i = 0; i < sel->suggestedActionCount; ++i)
+				param.itemIds[i] = sel->suggestedActionIds[i];
+			param.handler = new SuggestedActionsDialogHandler();
+			SceCommonGuiDialog_5F13DF1F(&param);
+		}
+	}
+
 	if (sce_paf_strcmp(elementId, "id_usb_charge") == 0) {
 		UdcdUserDeviceState state;
 		sce_paf_memset(&state, 0, sizeof(state));

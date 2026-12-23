@@ -1278,28 +1278,31 @@ SceInt32 InitSettingSequence::start()
 {
 	ResetSequenceBase::start();
 
-	static const SceUInt32 kCategoryHashes[] = {
-		0x5D9993A2u, /* msg_network */
-		0x30F360F5u, /* msg_accessories */
-		0x05996BC8u, /* msg_theme_background */
-		0x4A6E7467u, /* msg_home_screen */
-		0xBC1B74E9u, /* msg_start_screen */
-		0x8655C932u, /* msg_date_time */
-		0x3B761AF1u, /* msg_language */
-		0x672AAF09u, /* msg_parental_controls */
-		0xAE5236D0u, /* msg_pc_security */
-		0x403AFC51u, /* msg_location_data */
-		0xB2F3FEE8u, /* msg_accessibility */
-		0x6445D9D7u, /* msg_system */
+	static const paf::IDParam kCategoryIds[15] = {
+		paf::IDParam("", 0x5D9993A2u), /* msg_network */
+		paf::IDParam("", 0x30F360F5u), /* msg_accessories */
+		paf::IDParam("", 0xFC857382u), /* msg_notifications */
+		paf::IDParam("", 0xE5AE58B8u), /* msg_sound_display */
+		paf::IDParam("", 0x05996BC8u), /* msg_theme_background */
+		paf::IDParam("", 0x403AFC51u), /* msg_location_data */
+		paf::IDParam("", 0xAE5236D0u), /* msg_pc_security */
+		paf::IDParam("", 0x8655C932u), /* msg_date_time */
+		paf::IDParam("", 0x3B761AF1u), /* msg_language */
+		paf::IDParam("", 0xB2F3FEE8u), /* msg_accessibility */
+		paf::IDParam("", 0x6445D9D7u), /* msg_system */
+		paf::IDParam("", 0xDB96A164u), /* msg_power_saving_settings */
+		paf::IDParam("", 0x672AAF09u), /* msg_parental_controls */
+		paf::IDParam("", 0xBC1B74E9u), /* msg_start_screen */
+		paf::IDParam("", 0x4A6E7467u), /* msg_home_screen */
 	};
 
-	bool isDolce = (paf::system::Model::GetType() == 1);
 	m_items.clear();
-	for (SceSize i = 0; i < sizeof(kCategoryHashes) / sizeof(kCategoryHashes[0]); ++i) {
-		if (isDolce && (kCategoryHashes[i] == 0x403AFC51u ||
-				kCategoryHashes[i] == 0xBC1B74E9u))
+	for (SceSize i = 0; i < 15; ++i) {
+		if (paf::system::Model::GetType() == 1 &&
+		    (kCategoryIds[i].m_idhash == paf::IDParam("", 0x403AFC51u).m_idhash ||
+		     kCategoryIds[i].m_idhash == paf::IDParam("", 0xBC1B74E9u).m_idhash))
 			continue;
-		m_items.push_back(paf::IDParam("", kCategoryHashes[i]));
+		m_items.push_back(kCategoryIds[i]);
 	}
 
 	SettingsDialogOpenParam openParam;

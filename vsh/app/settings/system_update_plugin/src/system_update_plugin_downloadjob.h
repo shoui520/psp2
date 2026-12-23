@@ -35,7 +35,7 @@ public:
 
 	SystemUpdateResult CollectUrls(SystemUpdateList *list,
 				       paf::vector<paf::string> *outUrls);
-	SystemUpdateResult SelectEntry(SystemUpdateData *entry);
+	SystemUpdateResult SelectEntry(int type);
 
 	paf::vector<paf::string> *m_outUrls;	/* +0x48 */
 };

@@ -653,7 +653,7 @@ SystemUpdateResult SystemUpdateController::ResolveDebugSelection()
 		if ((unsigned int)m_debugSelectedIndex > 20)
 			m_debugSelectedIndex = 0;
 		res = static_cast<SystemUpdateDebugListDownloadJob *>(m_checkJob)->SelectEntry(
-			&m_updateList.list[m_debugSelectedIndex]);
+			m_updateList.list[m_debugSelectedIndex].type);
 		if (res.error == 0) {
 			if ((unsigned int)m_debugSelectedIndex > 20)
 				m_debugSelectedIndex = 0;
@@ -810,7 +810,7 @@ SystemUpdateResult SystemUpdateController::CreateJobs(int modeFlags)
 			m_checkJob = new SystemUpdateComListDownloadJob(
 				NULL, &m_versionStr, &m_urlStr, &m_updateList, src);
 		} else {
-			m_checkJob = new SystemUpdateListDownloadJob(
+			m_checkJob = new SystemUpdateMtpListDownloadJob(
 				NULL, &m_versionStr, &m_urlStr, &m_updateList, src);
 		}
 		m_downloadJob = new SystemUpdateMtpPupDownloadJob(

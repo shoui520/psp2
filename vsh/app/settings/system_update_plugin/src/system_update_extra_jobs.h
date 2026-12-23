@@ -85,6 +85,18 @@ public:
 	SystemUpdateRecoveryInfo m_recoveryInfo;/* +0x50 */
 };
 
+/* MTP/PC/PS3 update list download job (vtable 0x81285E94) */
+class SystemUpdateMtpListDownloadJob : public SystemUpdateListDownloadJob {
+public:
+	SystemUpdateMtpListDownloadJob(SystemUpdateListener *listener,
+				       paf::string *version,
+				       paf::string *url,
+				       SystemUpdateList *list,
+				       int type);
+};
+
+SystemUpdateResult systemUpdateCheckTypeStatic(int type);
+
 /* Helpers for base job setters (0x810d2450, 0x810d2f7a) and debug update flags (0x810d76b4) */
 void systemUpdateHttpJobSetCtrlType(SystemUpdateHttpPupDownloadJob *job, int ctrlType);
 void systemUpdateDownloadJobSet3gCallback(SystemUpdateDownloadJob *job,

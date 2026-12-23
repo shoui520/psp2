@@ -416,6 +416,11 @@ bool WifiNetCtl::IsLinkFlagSet(void) const
 	return (m_flags & 1) != 0;
 }
 
+bool WifiNetCtl::IsScanning(void) const
+{
+	return m_scanning;
+}
+
 SceInt32 WifiNetCtl::CheckEthLink(bool *linked)
 {
 	SceInt32 state = 0;

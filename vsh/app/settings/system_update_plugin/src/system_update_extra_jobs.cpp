@@ -448,3 +448,47 @@ SystemUpdateResult SystemUpdateComListDownloadJob::Download(bool *reserved)
 	SetResult(res);
 	return res;
 }
+
+/* ---- SystemUpdateMtpListDownloadJob (0x810d4048) & static CheckType (0x810d3eea) ---- */
+
+extern "C" int sceUpdaterNetworkPreCheckVersion(SceUInt32 type, int *kind);
+extern int Bgdl_81135CA8(int type, bool *ok);
+
+SystemUpdateMtpListDownloadJob::SystemUpdateMtpListDownloadJob(
+	SystemUpdateListener *listener,
+	paf::string *version,
+	paf::string *url,
+	SystemUpdateList *list,
+	int type)
+	: SystemUpdateListDownloadJob(listener, version, url, list, type)
+{
+}
+
+SystemUpdateResult systemUpdateCheckTypeStatic(int type)
+{
+	SystemUpdateResult result;
+	int error = 0;
+	int kind = 0;
+	int ret = sceUpdaterNetworkPreCheckVersion((SceUInt32)type, &kind);
+
+	if (ret != 0) {
+		error = Bgdl_81130840(ret, NULL);
+	} else if (kind == 1) {
+		bool ok;
+
+		ret = Bgdl_81135CA8(type, &ok);
+		if (ret < 0) {
+			error = Bgdl_81130840(ret, NULL);
+		} else {
+			ret = 0;
+			if (!ok)
+				error = (int)0x80182420;
+		}
+	} else {
+		error = (int)0x80182420;
+		ret = 0;
+	}
+	result.error = error;
+	result.detail = ret;
+	return result;
+}
