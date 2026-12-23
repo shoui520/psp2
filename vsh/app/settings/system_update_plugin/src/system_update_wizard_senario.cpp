@@ -885,3 +885,13 @@ void SystemUpdateWizardScenario::OnJobRemovedStatic(
 	if (userData != NULL)
 		static_cast<SystemUpdateWizardScenario *>(userData)->OnJobRemoved(slotIndex, job);
 }
+
+int SystemUpdateWizardScenario::GetLaunchMode() const
+{
+	return m_launchMode;
+}
+
+bool SystemUpdateWizardScenario::IsComMode() const
+{
+	return m_comMode != 0;
+}

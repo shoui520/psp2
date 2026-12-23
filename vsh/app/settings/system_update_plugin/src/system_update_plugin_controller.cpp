@@ -61,6 +61,11 @@ SystemUpdateController *SystemUpdateController::s_instance = NULL;
 static bool s_bgdlSuspended = false;
 static bool s_checkPupSizeCancelled = false;
 
+static void cancelCheckPupSize()
+{
+	s_checkPupSizeCancelled = true;
+}
+
 namespace {
 
 class ClearBgdlJob : public JobItem {
@@ -212,10 +217,6 @@ SystemUpdateController::SystemUpdateController()
 	m_analyzer = NULL;
 }
 
-SystemUpdateController::~SystemUpdateController()
-{
-}
-
 bool SystemUpdateController::Create()
 {
 	if (s_instance != NULL)
@@ -342,7 +343,7 @@ void SystemUpdateController::RequestCancel()
 			UIManager::backToPage("system_settings", false);
 		}
 	}
-	s_checkPupSizeCancelled = true;
+	cancelCheckPupSize();
 }
 
 void SystemUpdateController::Term()
@@ -1274,3 +1275,12 @@ void SystemUpdateController::FocusToolbarButton(SceUInt32 idHash)
 	if (m_scenario != NULL)
 		m_scenario->FocusToolbarButton(idHash);
 }
+
+paf::job::JobQueue *SystemUpdateController::GetLocalQueue() { return m_localQueue; }
+const char *SystemUpdateController::GetDetectedVersion() { return m_detectedVersion.c_str(); }
+void SystemUpdateController::SetUpdateSource(int source) { m_updateSource = source; }
+void SystemUpdateController::SetIsMcMode(int isMc) { m_isMcMode = isMc; }
+paf::job::JobItem *SystemUpdateController::GetCheckJob() { return m_checkJob; }
+paf::job::JobItem *SystemUpdateController::GetDownloadJob() { return m_downloadJob; }
+paf::job::JobItem *SystemUpdateController::GetExtractJob() { return m_extractJob2; }
+void SystemUpdateController::SetDownloadRunning(bool running) { m_downloadRunning = running; }

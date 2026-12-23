@@ -26,7 +26,7 @@ class SystemUpdateIpmiClient;
 class SystemUpdateController : public SystemUpdateDownloadObserver {
 public:
 	SystemUpdateController();
-	virtual ~SystemUpdateController();
+	virtual ~SystemUpdateController() {}
 
 	static bool Create();
 	static void Destroy();
@@ -53,15 +53,15 @@ public:
 	SystemUpdateResult CancelJobs();
 	void SetNeedClearBgdl();
 
-	paf::job::JobQueue *GetLocalQueue() { return m_localQueue; }
-	const char *GetDetectedVersion() { return m_detectedVersion.c_str(); }
+	paf::job::JobQueue *GetLocalQueue();
+	const char *GetDetectedVersion();
 	void SetDetectedVersion(const paf::string &ver);
 	int GetRegionCode() { return m_regionCode; }
-	void SetUpdateSource(int source) { m_updateSource = source; }
+	void SetUpdateSource(int source);
 	int GetUpdateSource() { return m_updateSource; }
 	bool IsComMode();
 	int GetLaunchMode();
-	void SetIsMcMode(int isMc) { m_isMcMode = isMc; }
+	void SetIsMcMode(int isMc);
 
 	paf::vector<paf::string> BuildDebugSearchDirs();
 	SystemUpdateResult ResolveDebugSelection();
@@ -76,15 +76,15 @@ public:
 	void HandleStorageError(int err, int detail);
 
 	SystemUpdateResult CreateJobs(int modeFlags);
-	paf::job::JobItem *GetCheckJob() { return m_checkJob; }
-	paf::job::JobItem *GetDownloadJob() { return m_downloadJob; }
-	paf::job::JobItem *GetExtractJob() { return m_extractJob2; }
+	paf::job::JobItem *GetCheckJob();
+	paf::job::JobItem *GetDownloadJob();
+	paf::job::JobItem *GetExtractJob();
 	void ClearJobPtr(int jobKind);
 
 	SystemUpdateResult OpenLocalPupFile(const char *path);
 	SystemUpdateResult PreparePage(const paf::IDParam &pageId);
 	SystemUpdateResult SetJobState(int jobKind, int state);
-	void SetDownloadRunning(bool running) { m_downloadRunning = running; }
+	void SetDownloadRunning(bool running);
 	SystemUpdateResult OnJobCompleted(int jobKind, int err, int detail);
 	void SignalDownloadFinished();
 	int GetDownloadProgress(int *outPercent, int *outRemainingSec);

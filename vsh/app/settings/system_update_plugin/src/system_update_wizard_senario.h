@@ -51,9 +51,9 @@ public:
 
 	void SetShuttingDown() { m_shuttingDown = true; }
 	bool IsShuttingDown() const { return m_shuttingDown; }
-	int GetLaunchMode() const { return m_launchMode; }
+	int GetLaunchMode() const;
 	int GetLocalMediaMode() const { return m_localMediaMode; }
-	bool IsComMode() const { return m_comMode != 0; }
+	bool IsComMode() const;
 	WizardPage *GetCurrentPage() const;
 
 	SystemUpdateResult HandleToolbarCancel(WizardPage *page);
