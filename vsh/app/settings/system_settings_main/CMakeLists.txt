@@ -659,7 +659,7 @@ set_source_files_properties(${settings_mtpr2_SOURCES} PROPERTIES
 )
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceSblSsUpdateMgr_stub/update_mgr_stub.c PROPERTIES
 	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;UPDATE_MGR_STUB_ALL_CALLS;sceClibMemcpy=sceClibMemcpy_safe"
-	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-fno-function-sections"
 )
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/lib/libSceVshBridge_stub/vshbridge_sbl_stub.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
@@ -709,9 +709,6 @@ set_source_files_properties(${SETTINGS_ROOT}/datetime_settings_plugin/datetime_s
 set_source_files_properties(${SETTINGS_ROOT}/language_settings_plugin/term_dictionary.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN15TermDictManager9findEntryERK9TermEntry+_ZN3paf6vectorI9TermEntryNS_9allocatorIS1_EEE9push_backERKS1_"
 )
-set_source_files_properties(${SETTINGS_ROOT}/console_info_plugin/console_info_plugin.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorIjNS_9allocatorIjEEE9push_backERKj"
-)
 
 # Wave 4: console_info_plugin — match Sony's out-of-line TriggerUtilSettingsApi methods
 set_source_files_properties(
@@ -748,6 +745,11 @@ set_source_files_properties(
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-fno-function-sections"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"

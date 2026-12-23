@@ -28,7 +28,6 @@ public:
 	~WifiRakurakuController() { m_busy = NULL; }
 
 	SceInt32 Start(void (*onFinish)(SceInt32, void *), void *userData);
-	void OnMainThreadTick(void);
 	void OnButtonClick(SceInt32 type, ui::Handler *self, ui::Event *ev);
 	void OnConnectRetryTimeout(void);
 	void OnConnectTotalTimeout(void);
@@ -49,6 +48,11 @@ private:
 		{
 		}
 		virtual ~SequencerJob() {}
+		virtual void Cancel(void)
+		{
+			m_active = false;
+			job::JobItem::Cancel();
+		}
 		virtual SceInt32 Run(void) { return wifiRakurakuLibCancel(); }
 		virtual void Finish(SceInt32) {}
 	private:
@@ -573,114 +577,115 @@ void WifiRakurakuController::ShowMaxApErrorDialog(void)
 	wifiOpenMessageDialog(&param, new ErrorDialogHandler(this), NULL);
 }
 
-void WifiRakurakuController::OnMainThreadTick(void)
+void WifiRakurakuController::OnMainThreadTickCb(void *userData)
 {
+	WifiRakurakuController *self = (WifiRakurakuController *)userData;
 	SceInt32 status = 0;
 	SceInt32 errCode = 0;
 	SceInt32 ret = wifiRakurakuLibGetStatus(&status, &errCode);
 	if (ret < 0) {
-		common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
-		EnqueueCancelJob();
-		m_lastError = ret;
-		wifiShowErrorDialog(IDParam(0xC51AA4A4u), ret, new ErrorDialogHandler(this), NULL);
+		common::MainThreadCallList::Unregister(OnMainThreadTickCb, self);
+		self->EnqueueCancelJob();
+		self->m_lastError = ret;
+		wifiShowErrorDialog(IDParam(0xC51AA4A4u), ret, new ErrorDialogHandler(self), NULL);
 		return;
 	}
 
 	switch (status) {
 	case 1:
-		if (m_phase != 2 && m_phase != 7) {
-			CloseCurrentPage();
-			OpenSearching1Page();
+		if (self->m_phase != 2 && self->m_phase != 7) {
+			self->CloseCurrentPage();
+			self->OpenSearching1Page();
 		}
 		break;
 	case 2:
-		if (m_phase != 3 && m_phase != 7) {
-			CloseCurrentPage();
-			OpenConfirmingPage();
+		if (self->m_phase != 3 && self->m_phase != 7) {
+			self->CloseCurrentPage();
+			self->OpenConfirmingPage();
 		}
 		break;
 	case 3:
-		if (m_phase != 4 && m_phase != 7) {
-			CloseCurrentPage();
-			OpenSearching2Page();
+		if (self->m_phase != 4 && self->m_phase != 7) {
+			self->CloseCurrentPage();
+			self->OpenSearching2Page();
 		}
 		break;
 	case 4:
-		if (m_phase != 5 && m_phase != 7) {
-			CloseCurrentPage();
-			OpenRegisteringPage();
+		if (self->m_phase != 5 && self->m_phase != 7) {
+			self->CloseCurrentPage();
+			self->OpenRegisteringPage();
 		}
 		break;
 	case 5:
-		if (m_phase == 6)
+		if (self->m_phase == 6)
 			break;
-		common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
-		if (m_phase == 7) {
-			CloseCurrentPage();
-			if (m_onFinish != NULL)
-				m_onFinish((SceInt32)0x80102316, m_userData);
+		common::MainThreadCallList::Unregister(OnMainThreadTickCb, self);
+		if (self->m_phase == 7) {
+			self->CloseCurrentPage();
+			if (self->m_onFinish != NULL)
+				self->m_onFinish((SceInt32)0x80102316, self->m_userData);
 			return;
 		}
-		EnqueueCancelJob();
-		ret = FetchResult();
+		self->EnqueueCancelJob();
+		ret = self->FetchResult();
 		if (ret < 0) {
-			m_lastError = ret;
-			wifiShowErrorDialog(IDParam(0xC51AA4A4u), ret, new ErrorDialogHandler(this), NULL);
+			self->m_lastError = ret;
+			wifiShowErrorDialog(IDParam(0xC51AA4A4u), ret, new ErrorDialogHandler(self), NULL);
 			break;
 		}
 		{
-			SceInt32 dup = wifiCheckSavedApDuplicate(m_result.ssid, m_result.security, m_result.key);
+			SceInt32 dup = wifiCheckSavedApDuplicate(self->m_result.ssid, self->m_result.security, self->m_result.key);
 			if (dup == 0) {
-				bool ok = (ValidateUtf8String(m_result.ssid, 0) != 0);
-				if (ok && m_result.security == 1)
-					ok = (ValidateUtf8String(m_result.key, 1) != 0);
-				else if (ok && m_result.security == 2)
-					ok = (ValidateUtf8String(m_result.key, 2) != 0);
+				bool ok = (self->ValidateUtf8String(self->m_result.ssid, 0) != 0);
+				if (ok && self->m_result.security == 1)
+					ok = (self->ValidateUtf8String(self->m_result.key, 1) != 0);
+				else if (ok && self->m_result.security == 2)
+					ok = (self->ValidateUtf8String(self->m_result.key, 2) != 0);
 				if (!ok) {
-					m_lastError = -1;
-					wifiShowErrorDialog(IDParam(0x55BE9BF7u), 0, new ErrorDialogHandler(this), NULL);
+					self->m_lastError = -1;
+					wifiShowErrorDialog(IDParam(0x55BE9BF7u), 0, new ErrorDialogHandler(self), NULL);
 					break;
 				}
 				SceInt32 slotIdx = wifiFindFreeSerialNo();
 				SceInt32 saveErr = (slotIdx < 0) ? (SceInt32)0x80102305 :
-					SaveApToRegistry(0, slotIdx, wifiGetNetRegPath((SceUInt32)slotIdx));
+					self->SaveApToRegistry(0, slotIdx, wifiGetNetRegPath((SceUInt32)slotIdx));
 				if (saveErr == 0) {
-					m_savedConfIndex = slotIdx + 1;
-					CloseCurrentPage();
-					OpenFinishedPage();
+					self->m_savedConfIndex = slotIdx + 1;
+					self->CloseCurrentPage();
+					self->OpenFinishedPage();
 				} else {
-					m_lastError = saveErr;
+					self->m_lastError = saveErr;
 					if (saveErr == (SceInt32)0x80102305)
-						ShowMaxApErrorDialog();
+						self->ShowMaxApErrorDialog();
 					else
-						wifiShowErrorDialog(IDParam(0xC51AA4A4u), saveErr, new ErrorDialogHandler(this), NULL);
+						wifiShowErrorDialog(IDParam(0xC51AA4A4u), saveErr, new ErrorDialogHandler(self), NULL);
 				}
 			} else if (dup == 1) {
-				m_lastError = -1;
-				wifiShowErrorDialog(IDParam(0x97D0D495u), 0, new ErrorDialogHandler(this), NULL);
+				self->m_lastError = -1;
+				wifiShowErrorDialog(IDParam(0x97D0D495u), 0, new ErrorDialogHandler(self), NULL);
 			} else if (dup == 2) {
-				WifiApInfo *existing = wifiFindSavedApBySsid(m_result.ssid);
+				WifiApInfo *existing = wifiFindSavedApBySsid(self->m_result.ssid);
 				SceInt32 saveErr = (existing == NULL) ? -1 :
-					SaveApToRegistry(1, existing->confIndex - 1, existing->regPath);
+					self->SaveApToRegistry(1, existing->confIndex - 1, existing->regPath);
 				if (saveErr == 0) {
-					m_savedConfIndex = existing->confIndex;
-					CloseCurrentPage();
-					OpenFinishedPage();
+					self->m_savedConfIndex = existing->confIndex;
+					self->CloseCurrentPage();
+					self->OpenFinishedPage();
 				} else {
-					m_lastError = saveErr;
-					wifiShowErrorDialog(IDParam(0xC51AA4A4u), saveErr, new ErrorDialogHandler(this), NULL);
+					self->m_lastError = saveErr;
+					wifiShowErrorDialog(IDParam(0xC51AA4A4u), saveErr, new ErrorDialogHandler(self), NULL);
 				}
 			}
 		}
 		break;
 	case 6:
-		common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
-		m_lastError = errCode;
+		common::MainThreadCallList::Unregister(OnMainThreadTickCb, self);
+		self->m_lastError = errCode;
 		if (errCode == (SceInt32)0x80412608) {
-			if (m_phase == 7) {
-				CloseCurrentPage();
-				if (m_onFinish != NULL)
-					m_onFinish(errCode, m_userData);
+			if (self->m_phase == 7) {
+				self->CloseCurrentPage();
+				if (self->m_onFinish != NULL)
+					self->m_onFinish(errCode, self->m_userData);
 			}
 		} else {
 			SceUInt32 msgHash = 0xC51AA4A4u;
@@ -695,18 +700,13 @@ void WifiRakurakuController::OnMainThreadTick(void)
 				msgHash = 0x875DCDE1u;
 				showErr = 0;
 			}
-			EnqueueCancelJob();
-			wifiShowErrorDialog(IDParam(msgHash), showErr, new ErrorDialogHandler(this), NULL);
+			self->EnqueueCancelJob();
+			wifiShowErrorDialog(IDParam(msgHash), showErr, new ErrorDialogHandler(self), NULL);
 		}
 		break;
 	default:
 		break;
 	}
-}
-
-void WifiRakurakuController::OnMainThreadTickCb(void *userData)
-{
-	((WifiRakurakuController *)userData)->OnMainThreadTick();
 }
 
 void WifiRakurakuController::OnButtonClick(SceInt32, ui::Handler *self, ui::Event *)
