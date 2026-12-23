@@ -55,7 +55,7 @@ public:
 	virtual void onCancel();
 	virtual void onExecuteDone(SceInt32 result);
 	virtual void openFinishedPage();
-	virtual void onFinishOk() = 0;
+	virtual void onFinishOk() {}
 	virtual void backToMain();
 
 	__attribute__((noinline)) SceInt32 confirmCloseAppsBeforeDeactivate();
@@ -123,33 +123,30 @@ public:
 /* Clear Learning Dictionary sequence (size 0x78, vt 0x81285058) */
 class ClearLearningDictSequence : public ResetSequenceBase {
 public:
-	ClearLearningDictSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: ResetSequenceBase(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId) {}
+	ClearLearningDictSequence(paf::ui::Scene *page)
+		: ResetSequenceBase(page,
+				    paf::IDParam(0xC3DD9E2Du),
+				    paf::IDParam(0x632B6733u),
+				    paf::IDParam(0x736EBEF3u),
+				    paf::IDParam(0xE9DE113Cu),
+				    paf::IDParam()) {}
 	virtual ~ClearLearningDictSequence() {}
 
 	virtual SceInt32 start();
 	virtual bool needDisableScreenShot() { return true; }
 	virtual SceInt32 doExecute();
-	virtual void onFinishOk() {}
 };
 
 /* Format Memory Card sequence (size 0x80, vt 0x812850d8, 33 slots) */
 class FormatMcSequence : public ResetSequenceBase {
 public:
-	FormatMcSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: ResetSequenceBase(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId)
+	FormatMcSequence(paf::ui::Scene *page)
+		: ResetSequenceBase(page,
+				    paf::IDParam(0xAF10EBF4u),
+				    paf::IDParam(0xA5B3C266u),
+				    paf::IDParam(0xDBCD0C43u),
+				    paf::IDParam(0x6682B9DAu),
+				    paf::IDParam(0xBFC9F606u))
 		, m_ux0Mounted(false)
 		, m_hasInternalMc(false)
 		, m_hasExternalMc(false)
@@ -175,7 +172,6 @@ public:
 	virtual bool needLockMcEvents() { return true; }
 	virtual SceInt32 doExecute();
 	virtual void onExecuteDone(SceInt32 result);
-	virtual void onFinishOk() {}
 
 	virtual bool canFormatInternal() { return true; }
 	virtual bool isPromoteMode() { return false; }
@@ -203,14 +199,8 @@ public:
 /* Format Memory Card for Promote (size 0x80, vt 0x81285164, 33 slots) */
 class FormatMcForPromoteSequence : public FormatMcSequence {
 public:
-	FormatMcForPromoteSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: FormatMcSequence(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId) {}
+	FormatMcForPromoteSequence(paf::ui::Scene *page)
+		: FormatMcSequence(page) {}
 	virtual ~FormatMcForPromoteSequence() {}
 
 	virtual bool needShowOkButton() { return false; }
@@ -222,14 +212,8 @@ public:
 /* Format Memory Card from Init Console (size 0x80, vt 0x812851f0, 33 slots) */
 class FormatMcFromInitConsoleSequence : public FormatMcSequence {
 public:
-	FormatMcFromInitConsoleSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: FormatMcSequence(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId) {}
+	FormatMcFromInitConsoleSequence(paf::ui::Scene *page)
+		: FormatMcSequence(page) {}
 	virtual ~FormatMcFromInitConsoleSequence() {}
 
 	virtual bool needLockPowerOff() { return false; }
@@ -241,21 +225,19 @@ public:
 	virtual bool needRebootAfterFinish() { return false; }
 	virtual void onCancel();
 	virtual bool canFormatInternal() { return false; }
-	virtual bool isPromoteMode() { return false; }
 	virtual bool needRebootOnFormatError() { return false; }
 };
 
 /* Restore Settings sequence (size 0x88, vt 0x8128527c, 30 slots) */
 class InitSettingSequence : public ResetSequenceBase {
 public:
-	InitSettingSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: ResetSequenceBase(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId) {}
+	InitSettingSequence(paf::ui::Scene *page)
+		: ResetSequenceBase(page,
+				    paf::IDParam(0xE7E11348u),
+				    paf::IDParam(0x6DE6166Du),
+				    paf::IDParam(0x141C70C5u),
+				    paf::IDParam(0xEE20D599u),
+				    paf::IDParam(0xE0ADC337u)) {}
 	virtual ~InitSettingSequence() {}
 
 	virtual SceInt32 start();
@@ -270,7 +252,6 @@ public:
 	virtual bool needLockMcEvents() { return true; }
 	virtual SceInt32 getErrorDialogType() { return 5; }
 	virtual SceInt32 doExecute();
-	virtual void onFinishOk() {}
 
 	static void onInfoTextLayout(SceInt32 type, paf::ui::Handler *handler,
 				     paf::ui::Event *event, void *userData);
@@ -290,14 +271,13 @@ public:
 /* Restore This System sequence (size 0x84, vt 0x812852fc, 30 slots) */
 class InitConsoleSequence : public ResetSequenceBase {
 public:
-	InitConsoleSequence(
-		paf::ui::Scene *page,
-		const paf::IDParam &titleId,
-		const paf::IDParam &doingMsgId,
-		const paf::IDParam &doneMsgId,
-		const paf::IDParam &errorMsgId,
-		const paf::IDParam &confirmMsgId)
-		: ResetSequenceBase(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId)
+	InitConsoleSequence(paf::ui::Scene *page)
+		: ResetSequenceBase(page,
+				    paf::IDParam(0x8FEC3B0Du),
+				    paf::IDParam(0x6DE6166Du),
+				    paf::IDParam(0x141C70C5u),
+				    paf::IDParam(0xEE20D599u),
+				    paf::IDParam(0x03B30E8Eu))
 		, m_fmtMutex(NULL)
 		, m_fmtCond(NULL)
 		, m_fmtAnswer(-1) {}
@@ -317,7 +297,6 @@ public:
 	virtual bool needDisableWwan() { return true; }
 	virtual SceInt32 doExecute();
 	virtual void onExecuteDone(SceInt32 result);
-	virtual void onFinishOk() {}
 
 	__attribute__((noinline)) SceInt32 promptFormatMc();
 	static SceInt32 promptFormatMcMainThread(void *userData);
