@@ -95,8 +95,7 @@ public:
 	void updateCheckBox()
 	{
 		paf::ui::Widget *btn = m_listItem->FindChild(paf::IDParam(RCO_ID_TERM_LIST_ITEM_BUTTON), 0);
-		filelist::CheckBoxStateParam cbParam;
-		cbParam.templateId = paf::IDParam(RCO_ID_TERM_LIST_CHECKBOX_TEMPLATE);
+		filelist::CheckBoxStateParam cbParam(paf::IDParam(RCO_ID_TERM_LIST_CHECKBOX_TEMPLATE));
 		if (TermListPage::GetInstance()->getMode() == 1 && m_index >= 0) {
 			if (TermDictManager::GetInstance()->getEntry(m_index).selected)
 				SetCheckBoxState(1, cbParam);
