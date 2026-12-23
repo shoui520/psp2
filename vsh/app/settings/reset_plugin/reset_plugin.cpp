@@ -413,10 +413,11 @@ ResetSequenceBase::~ResetSequenceBase()
 
 void ResetSequenceBase::onAuthPluginLoaded(paf::Plugin *plugin)
 {
-	paf::Plugin::Argument arg = plugin->GetArg("self", NULL);
-	ResetSequenceBase *self = reinterpret_cast<ResetSequenceBase *>((int32_t)arg);
-	if (self != NULL)
-		self->m_authPlugin = plugin;
+	if (plugin == NULL)
+		return;
+	ResetSequenceBase *self =
+		reinterpret_cast<ResetSequenceBase *>((int32_t)plugin->GetArg("self", NULL));
+	self->m_authPlugin = plugin;
 }
 
 SceInt32 ResetSequenceBase::start()
@@ -650,14 +651,10 @@ void ResetSequenceBase::onFinalConfirmResult(SceInt32 dialogId, SceInt32 buttonI
 
 void ResetSequenceBase::showFinalConfirmDialog()
 {
-	if (hasConfirmMsg()) {
-		paf::wstring msg(m_plugin->GetString(m_confirmMsgId));
-		paf::wstring empty;
-		SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
-					    onFinalConfirmResult, this);
-		return;
-	}
-	verifyPasscodeOrProceed();
+	paf::wstring msg(m_plugin->GetString(m_confirmMsgId));
+	paf::wstring empty;
+	SceCommonGuiDialog_6CE14F66(m_plugin, empty, msg, &SceCommonGuiDialog_6CD802FC,
+				    onFinalConfirmResult, this);
 }
 
 SceInt32 ResetSequenceBase::openDoingPage()
@@ -1598,8 +1595,7 @@ ResetDeactivateJob::~ResetDeactivateJob()
 void ResetDeactivateJob::onPsnPluginLoaded(paf::Plugin *plugin)
 {
 	(void)plugin;
-	if (s_deactivateJob != NULL)
-		s_deactivateJob->m_cond.NotifyAll();
+	s_deactivateJob->m_cond.NotifyAll();
 }
 
 void ResetDeactivateJob::watchOverlayWallpaper(void *userData)
@@ -1669,20 +1665,15 @@ int ResetDeactivateJob::Run()
 	m_cond.Wait(0);
 
 	paf::Plugin *psnPlugin = paf::Plugin::Find("psn_settings_plugin");
-	if (psnPlugin == NULL) {
-		m_mutex.Unlock();
+	if (psnPlugin == NULL)
 		return -1;
-	}
 
 	void **psnIface = static_cast<void **>(psnPlugin->GetInterface(1));
-	if (psnIface == NULL) {
-		m_mutex.Unlock();
+	if (psnIface == NULL)
 		return -1;
-	}
 
 	typedef void (*DeactivateAllFn)(ResetDeactivateCallback *);
 	DeactivateAllFn deactivateAll = reinterpret_cast<DeactivateAllFn>(psnIface[12]);
-	s_needOverlayWallpaper = true;
 	deactivateAll(new ResetDeactivateCallback());
 	paf::common::MainThreadCallList::Register(watchOverlayWallpaper, NULL);
 	m_cond.Wait(0);

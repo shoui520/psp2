@@ -59,7 +59,7 @@ namespace {
 static paf::job::JobQueue *s_iduJobQueue = NULL;
 static paf::vector<paf::string> *s_iduUrlList = NULL;
 static bool s_iduSelectAll = false;
-static Locale s_savedCommonLocale = Locale_JP;
+static Locale s_savedCommonLocale = (Locale)-1;
 static SceInt32 s_iduIsHtmlList = 0;
 
 class IduSimpleDismissHandler : public CommonGuiDialogHandler {
