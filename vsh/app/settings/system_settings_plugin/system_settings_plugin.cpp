@@ -23,6 +23,7 @@
 #include <vsh/app/settings/telephony_settings_plugin/src/common/tel_settings_ipc_ext.h>
 #include <kernel/threadmgr.h>
 #include <kernel/processmgr.h>
+#include <shell_util.h>
 #include <driver/bt.h>
 #include <driver/bt_event.h>
 #include "system_settings_plugin.h"
@@ -179,6 +180,17 @@ public:
 /* 0x81285570 */
 class FlightModeErrorJob : public job::JobItem {
 public:
+	/* 0x810c2cbe */
+	static void onShellUtilEvent(int result, int mode, int type, void *userData)
+	{
+		(void)type;
+		if (mode == 1) {
+			FlightModeErrorJob *job = static_cast<FlightModeErrorJob *>(userData);
+			job->m_cond.m_result = result;
+			job->m_cond.m_cond.Notify();
+		}
+	}
+
 	FlightModeErrorJob(ui::Widget *widget, SceInt32 errorCode)
 		: job::JobItem("SceSettingsflightModeErrorJob", NULL),
 		  m_widget(widget),
@@ -190,8 +202,15 @@ public:
 
 	virtual ~FlightModeErrorJob() {}
 
+	/* 0x810c2cd0 */
 	virtual int Run()
 	{
+		m_mutex.Lock();
+		sceShellUtilRegisterEventHandler(onShellUtilEvent, this);
+		sceShellUtilLock(0x17u);
+		m_cond.m_cond.Wait(0);
+		sceShellUtilRegisterEventHandler(NULL, NULL);
+		m_mutex.Unlock();
 		return 0;
 	}
 
