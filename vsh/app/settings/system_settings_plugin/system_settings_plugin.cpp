@@ -20,6 +20,7 @@
 #include <ui_manager/ui_manager.h>
 #include <common_gui_dialog/common_gui_dialog.h>
 #include <telephony_internal.h>
+#include <vsh/app/settings/telephony_settings_plugin/src/common/tel_settings_ipc_ext.h>
 #include <kernel/threadmgr.h>
 #include <kernel/processmgr.h>
 #include <driver/bt.h>
@@ -405,7 +406,7 @@ public:
 
 		int isFlight = (m_newValue[0] == '1') ? 1 : 0;
 		if (m_wwan != NULL && m_wwan->m_enabled != 0) {
-			ret = sceTelephonyInternalEnableWwan(isFlight);
+			ret = sceTelephonyInternalSetFlightMode(isFlight);
 			if (ret != 0)
 				return ret;
 		}

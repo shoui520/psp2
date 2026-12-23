@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <std/string.h>
 #include "tel_set_shell_service_client_wrapper.h"
+#include "tel_settings_ipc_ext.h"
 
 namespace telephony {
 namespace settings {
@@ -245,9 +246,7 @@ int TelSetShellServiceClientWrapper::SelectOperator(const TelNetScanInfo &info)
 /* 0x8110B58C */
 int TelSetShellServiceClientWrapper::ChangeSmsMessageStatus(SceUInt64 messageId, int status)
 {
-	(void)messageId;
-	(void)status;
-	return TEL_ERR_NOT_IMPLEMENTED;
+	return sceTelephonyInternalChangeSmsMessageStatus(messageId, status);
 }
 
 /* 0x8110B59C */
@@ -480,7 +479,7 @@ int TelSetShellServiceClientWrapper::GetProductCode(int *productCode)
 int TelSetShellServiceClientWrapper::GetOperatorCode(int *operatorCode)
 {
 	int val = 0;
-	int err = sceTelephonyInternalGetOperatorCode(&val);
+	int err = sceTelephonyInternalGetBillingPlan(&val);
 
 	if (err == 0)
 		*operatorCode = val;
@@ -547,7 +546,7 @@ int TelSetShellServiceClientWrapper::GetPhoneNumber(TelPhoneNumber *phoneNumber)
 int TelSetShellServiceClientWrapper::IsFirmwareUpdateAvailable(bool *available)
 {
 	int val = 0;
-	int err = sceTelephonyInternalIsFirmwareUpdateAvailable(&val);
+	int err = sceTelephonyInternalGetOperatorCode(&val);
 
 	if (err == 0) {
 		*available = (val > 0);

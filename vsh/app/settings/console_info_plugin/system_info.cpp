@@ -25,6 +25,7 @@
 #include <element_types.h>
 #include <ui_manager/ui_manager.h>
 #include <telephony_internal.h>
+#include <vsh/app/settings/telephony_settings_plugin/src/common/tel_settings_ipc_ext.h>
 #include <index_dat.h>
 #include "../common/white_list_info.h"
 #include "console_info_plugin.h"
@@ -563,6 +564,13 @@ SceInt32 aboutSystemPreCreate(const char *elementId, Element *element)
 		if (sceTelephonyInternalGetIccid(iccidBuf) != 0)
 			sce_paf_strncpy(iccidBuf, "-", sizeof(iccidBuf));
 		SceAppSettings_736A13B1(element, iccidBuf);
+	}
+
+	if (sce_paf_strcmp(elementId, "id_com_firm_rev") == 0) {
+		char comFirmRevBuf[33];
+		if (sceTelephonyInternalGetComFirmRev(comFirmRevBuf) != 0)
+			sce_paf_strncpy(comFirmRevBuf, "-", sizeof(comFirmRevBuf));
+		SceAppSettings_736A13B1(element, comFirmRevBuf);
 	}
 
 	return 0;

@@ -39,6 +39,7 @@
 #include <ui_manager.h>
 #include <data_accessor.h>
 #include <telephony_internal.h>
+#include <vsh/app/settings/telephony_settings_plugin/src/common/tel_settings_ipc_ext.h>
 #include <vsh/app/common/src/format_util/format_partition.h>
 #include <vsh/app/settings/common/storage_util.h>
 #include <vsh/app/settings/common/livearea_util.h>
@@ -861,7 +862,7 @@ int ResetExecuteJob::Run()
 				sceTelephonyInternalIsEnableWwan(&wwanEnabled);
 				if (wwanEnabled != 0) {
 					SceShellUtil_01141995(0);
-					sceTelephonyInternalEnableWwan(1);
+					sceTelephonyInternalSetFlightMode(1);
 				}
 			}
 		}
@@ -1206,9 +1207,26 @@ void InitSettingSequence::onInfoTextLayout(SceInt32 type, paf::ui::Handler *hand
 		float lineHeight = 0.0f;
 		text->GetLayoutAttribute(paf::graph::TextLayoutAttribute_LineSpace, lineHeight);
 		float extraH = lineHeight * (float)(lineCount - 1);
-		paf::math::v4 *curSz = text->GetSize(0);
-		paf::math::v4 newSz(curSz->extract_x(), curSz->extract_y() + extraH, 0.0f, 0.0f);
-		text->SetSize(newSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		paf::math::v4 delta(0.0f, extraH, 0.0f, 0.0f);
+		paf::math::v4 newTextSz = *text->GetSize(0) + delta;
+		text->SetSize(newTextSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+
+		paf::ui::Widget *parent = text->m_parent;
+		paf::ui::ListView *listView = NULL;
+		if (parent->FindChild(paf::IDParam("", 0x9FEA87EEu), 0) != NULL &&
+		    parent->FindChild(paf::IDParam("", 0x9FEA87EEu), 0)
+			    ->IsInherit(paf::ui::ListView::TypeName())) {
+			listView = static_cast<paf::ui::ListView *>(
+				parent->FindChild(paf::IDParam("", 0x9FEA87EEu), 0));
+		}
+		paf::math::v4 newListSz = *listView->GetSize(0) - delta;
+		listView->SetSize(newListSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+
+		paf::ui::Widget *box = parent->FindChild(paf::IDParam("", 0x8D33F3E5u), 0);
+		paf::math::v4 newBoxSz = *box->GetSize(0) - delta;
+		box->SetSize(newBoxSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+
+		listView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
 	}
 }
 

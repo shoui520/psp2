@@ -70,6 +70,7 @@ set(settings_telephony_SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_message_helper.cpp
 	${PSP2_SRC}/vsh/app/shell/src/telephony_plugin/src/common/src/sms/tel_sms_protocol_data_unit.cpp
 	${PSP2_SRC}/vsh/app/telephony/common/src/telephony_internal.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/common/tel_settings_ipc_ext.cpp
 )
 
 set(settings_updater "${PSP2_SRC}/sys/internal/usermode/src/updater_core")
@@ -723,8 +724,11 @@ set_source_files_properties(
 # Wave 5: rtc_util & nc_sysupchk_plugin donor glue for datetime_settings_plugin
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp
-	PROPERTIES COMPILE_DEFINITIONS
-	"RTC_UTIL_WITH_SETTERS;vshAppMgrSystemParamDateTimeSetConf=_vshAppMgrSystemParamDateTimeSetConf;vshRtcSetCurrentTick=_vshRtcSetCurrentTick"
+	PROPERTIES COMPILE_DEFINITIONS "RTC_UTIL_WITH_SETTERS"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/shell_svc/src/shell_svc_telephony_client.cpp
+	PROPERTIES COMPILE_DEFINITIONS "TEL_CLIENT_NOINLINE_GET_DOWNLOAD_LIMIT"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
