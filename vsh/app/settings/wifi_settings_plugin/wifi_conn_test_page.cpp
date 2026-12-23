@@ -1622,7 +1622,7 @@ SceInt32 WifiApConnTestPageHandler::CheckApConnectDetail(void)
 {
 	WifiConnTestApResult apRes;
 	sce_paf_memset(&apRes, 0, sizeof(apRes));
-	SceInt32 ret = wifiNetCtlGetConnTestResult();
+	SceInt32 ret = wifiNetCtlGetConnTestResult(&apRes);
 	if (ret != 0) {
 		if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
 			m_errorCode = ret;

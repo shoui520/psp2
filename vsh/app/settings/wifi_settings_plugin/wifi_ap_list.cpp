@@ -1303,7 +1303,7 @@ bool wifiIsPsSpotAvailable(void)
 {
 	SceUInt32 info[64];
 	sce_paf_memset(info, 0, sizeof(info));
-	return WifiNetCtl::GetInstance()->GetInfo(23, info) == 0 && info[0] == 1 && g_region == 1;
+	return WifiNetCtl::GetInstance()->GetNatInfo(23, info) == 0 && info[0] == 1 && g_region == 1;
 }
 
 void wifiPauseScan(void)

@@ -249,10 +249,15 @@ void TelOperatorMessageDetail::OnLinkPressed(int type, paf::ui::Handler *handler
 
 		if (!addr.empty())
 			uri = paf::string("mailto:") + addr;
+	} else if (HasUrlPrefix(str)) {
+		paf::common::EncodedString enc;
+		ScePafMisc_DCBA2BD4(&enc, str.c_str(), paf::common::EncodedString::Encoding_Utf16);
+		uri = ScePafMisc_A7C6AF5C(&enc);
+		ScePafMisc_B45A7521(&enc);
 	}
 
 	if (!uri.empty())
-		sceAppMgrLaunchAppByUri(0x20000, uri.c_str());
+		sceAppMgrLaunchAppByUri(0x120000, uri.c_str());
 }
 
 } /* namespace settings */
