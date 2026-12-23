@@ -463,7 +463,6 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${settings_telephony_SOURCES}
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_visualizer.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_cell_source.cpp
-	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_manager.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_iterator.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/db_result_iterator32.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/src/basic_selection_manager.cpp
@@ -748,7 +747,6 @@ set_source_files_properties(
 # Wave 9a: libhmac / libsha1 / vshbridge_io_stub built with GCC 4.8 as in Sony's static SDK archives
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-fno-function-sections"
 )
@@ -991,7 +989,10 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_run
 )
 set_source_files_properties(${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp PROPERTIES
 	COMPILE_DEFINITIONS "NP_TROPHY_INLINE_HELPERS"
-	COMPILE_OPTIONS "-Xnoinline=_ZNK16TrophyStatusInfo7IsValidEv+_ZNK19TrophyStatusFetcher12CopyStatusToEP16TrophyStatusInfo+_ZN24TrophyXmlDateAccumulator10AppendTextEPKcj+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891918parseHexResultCodeEPKc+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891923accumulateDecimalDigitsEPjPKcj+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891918formatUnsignedBaseEjPcjj+_ZN19TrophyXmlDocBuilderD1Ev+_ZN19TrophyXmlDocBuilder14FreeSerializedEPc"
+	COMPILE_OPTIONS "-Xnoinline=_ZNK16TrophyStatusInfo7IsValidEv+_ZNK19TrophyStatusFetcher12CopyStatusToEP16TrophyStatusInfo+_ZN24TrophyXmlDateAccumulator10AppendTextEPKcj+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891918parseHexResultCodeEPKc+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891923accumulateDecimalDigitsEPjPKcj+_ZN47_GLOBAL__N__23_nptrophy_net_client_cpp_2383891918formatUnsignedBaseEjPcjj+_ZN19TrophyXmlDocBuilderD1Ev+_ZN19TrophyXmlDocBuilder14FreeSerializedEPc+_ZNK19TrophyXmlDocBuilder9SerializeEPPcPj"
+)
+set_source_files_properties(${SETTINGS_ROOT}/psn_settings_plugin/psn_profile_page.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN14PsnProfilePage16updateDirtyFlagsEv"
 )
 set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/friendlist_dialog/fl_trophy_client.cpp PROPERTIES
 	COMPILE_DEFINITIONS "TROPHY_NET_WITH_PRIVACY"

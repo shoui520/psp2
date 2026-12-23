@@ -197,7 +197,7 @@ static void panelOnItemSelected(SceInt32 idx)
 	if (psnIsProfileEditPending()) {
 		SceInt32 panelId = info.id;
 		psnOpenBusyDialog();
-		psnAccountManagerSetProfilePanel(NULL, NULL, 0, &panelId,
+		psnAccountManagerSetProfilePanel(NULL, NULL, NULL, &panelId,
 			new PanelApplyCb(s_activePanelPage));
 	} else {
 		psnNotifyProfilePanelChanged();

@@ -20,7 +20,6 @@ public:
 	void showDeactivateConfirmDialog(SceInt32 contentType);
 	void showServiceUnavailableDialog(void);
 	void startActivationAction(void);
-	void onActivationDone(SceInt32 result, bool isDeactivateAll);
 
 	bool m_readyVisible;                       /* +0x40 */
 	bool m_done;                               /* +0x41 */
@@ -259,29 +258,37 @@ void PsnActivationPage::onTermPage(void)
 		PsnPageHandlerBase::onTermPage();
 }
 
-void PsnActivationPage::onActivationDone(SceInt32 result, bool isDeactivateAll)
-{
-	if (result != 0) {
-		psnShowErrorDialog(result, NULL);
-		psnPopPage(this);
-		return;
+class PsnActivationErrorDialogCb : public CommonGuiDialogHandler {
+public:
+	PsnActivationErrorDialogCb(PsnActivationPage *page, void (*fn)(PsnPageHandlerBase *))
+		: m_page(page), m_fn(fn), m_reserved(0) {}
+	virtual ~PsnActivationErrorDialogCb() {}
+	virtual void operator()(SceInt32 dialogId, SceInt32)
+	{
+		if (m_fn != NULL)
+			m_fn(m_page);
+		SceCommonGuiDialog_BC311DC0(dialogId);
 	}
-	if (isDeactivateAll && (psnAccountManagerHasVideoService() || psnAccountManagerHasVideoService2())) {
-		psnAccountManagerSetActivation(1, false, new PsnActivationCallback(this, false));
-		return;
-	}
-	m_done = true;
-	if (m_okButton != NULL)
-		m_okButton->Show(0xff, NULL, NULL, 0.0f);
-	if (m_cancelButton != NULL)
-		m_cancelButton->Hide(0xff, NULL, NULL, 0.0f);
-	psnReloadPage();
-}
+
+	PsnActivationPage *m_page;
+	void (*m_fn)(PsnPageHandlerBase *);
+	SceUInt32 m_reserved;
+};
 
 void PsnActivationCallback::onComplete(SceInt32 result)
 {
-	if (m_page != NULL)
-		m_page->onActivationDone(result, m_isDeactivateAll);
+	if (result != 0) {
+		psnShowErrorDialog(result, new PsnActivationErrorDialogCb(m_page, psnPopPage));
+		return;
+	}
+	m_page->m_done = true;
+	paf::ui::Widget *okBtn = m_page->m_okButton;
+	okBtn->Show(0xff, NULL, NULL, 0.0f);
+	ScePafWidget_FF5BC957(okBtn, NULL, 2, 0.0f, NULL);
+	paf::ui::Widget *cancelBtn = m_page->m_cancelButton;
+	cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
+	ScePafWidget_4588699E(cancelBtn, NULL, 2, 0.0f, NULL);
+	psnReloadPage();
 }
 
 void ServiceUnavailableDialogCb::operator()(SceInt32 dialogId, SceInt32)

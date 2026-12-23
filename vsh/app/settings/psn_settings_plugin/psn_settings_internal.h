@@ -457,7 +457,7 @@ void psnAccountManagerFetchPanelRange(SceUInt32 catIdx, SceUInt32 startIdx, SceU
 bool psnAccountManagerHasPanelCategory(SceUInt32 catIdx);
 SceInt32 psnAccountManagerGetPanelCount(SceUInt32 catIdx);
 SceInt32 psnAccountManagerGetPanelInfo(SceInt32 catIdx, SceInt32 itemIdx, PsnPanelInfo *outInfo);
-void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *aboutMe, SceInt32 avatarId, const SceInt32 *panelId, PsnAsyncCallback *cb);
+void psnAccountManagerSetProfilePanel(const paf::wstring *langArr, const paf::wstring *aboutMe, const SceInt32 *avatarId, const SceInt32 *panelId, PsnAsyncCallback *cb);
 void psnAccountManagerGetSubaccountControls(SceInt32 subIdx, bool *outContentRestrict, bool *outChatRestrict, SceInt32 *outPurchaseLimit);
 void psnAccountManagerSetSubaccountControls(SceInt32 subIdx, bool chatRestrict, bool contentRestrict, SceInt32 limitIdx, PsnAsyncCallback *cb);
 void psnAccountManagerSetActivation(SceInt32 contentType, bool activate, PsnAsyncCallback *cb);

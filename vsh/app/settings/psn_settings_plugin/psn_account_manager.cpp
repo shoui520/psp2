@@ -4440,8 +4440,9 @@ static SceInt32 findProfileLanguageIndex(const wchar_t *name)
 	return -1;
 }
 
-void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *aboutMe, SceInt32 avatarId,
-				      const SceInt32 *panelId, PsnAsyncCallback *cb)
+void psnAccountManagerSetProfilePanel(const paf::wstring *langArr, const paf::wstring *aboutMe,
+				      const SceInt32 *avatarId, const SceInt32 *panelId,
+				      PsnAsyncCallback *cb)
 {
 	if (s_accountData == NULL) {
 		if (cb != NULL) {
@@ -4454,10 +4455,9 @@ void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *ab
 	const SceInt32 *langIdsPtr = NULL;
 	if (langArr != NULL) {
 		sce_paf_memset(langIds, 0, sizeof(langIds));
-		const paf::wstring *langStrs = reinterpret_cast<const paf::wstring *>(langArr);
-		langIds[0] = findProfileLanguageIndex(langStrs[0].c_str());
-		langIds[1] = findProfileLanguageIndex(langStrs[1].c_str());
-		langIds[2] = findProfileLanguageIndex(langStrs[2].c_str());
+		langIds[0] = findProfileLanguageIndex(langArr[0].c_str());
+		langIds[1] = findProfileLanguageIndex(langArr[1].c_str());
+		langIds[2] = findProfileLanguageIndex(langArr[2].c_str());
 		langIdsPtr = langIds;
 	}
 	char aboutBuf[64];
@@ -4465,13 +4465,13 @@ void psnAccountManagerSetProfilePanel(const SceInt32 *langArr, const wchar_t *ab
 	if (aboutMe != NULL) {
 		sce_paf_memset(aboutBuf, 0, sizeof(aboutBuf));
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, *reinterpret_cast<const wchar_t *const *>(aboutMe), 2);
+		ScePafMisc_DCBA2BD4(&enc, aboutMe->c_str(), 2);
 		sce_paf_strncpy(aboutBuf, ScePafMisc_A7C6AF5C(&enc), 64);
 		ScePafMisc_B45A7521(&enc);
 		aboutPtr = aboutBuf;
 	}
 	PsnHttpXmlRequest *req = psnHttpXmlCreateUpdateProfile(
-		NULL, langIdsPtr, aboutPtr, reinterpret_cast<const SceInt32 *>(avatarId), NULL, 3, panelId);
+		NULL, langIdsPtr, aboutPtr, avatarId, NULL, 3, panelId);
 	psnHttpXmlEnqueue(req, new UpdateProfileXmlCb(cb));
 }
 

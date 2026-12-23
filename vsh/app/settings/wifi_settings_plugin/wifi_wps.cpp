@@ -807,31 +807,15 @@ void WifiWpsController::ResolveSerialNo(void)
 	m_serialNo = serialNo;
 }
 
-static SceInt32 validateWpsUtf8(const char *str, SceInt32 mode)
-{
-	string utf8(str != NULL ? str : "");
-	wstring utf16;
-	common::Utf8ToUtf16(utf8, &utf16);
-	if (utf16.empty())
-		return 0;
-	if (mode == 0)
-		return wifiValidateText(utf16, 5) ? 1 : 0;
-	if (mode == 1)
-		return wifiIsValidWepKey(utf16);
-	if (mode == 2)
-		return wifiIsValidWpaKey(utf16);
-	return 0;
-}
-
 SceInt32 WifiWpsController::ValidateAllResults(void)
 {
 	SceInt32 count = 0;
 	for (SceUInt32 i = 0; i < m_resultCount; ++i) {
-		if (validateWpsUtf8(m_results[i].ssid, 0) == 0)
+		if (wifiValidateAutoConfigUtf8(this, m_results[i].ssid, 0) == 0)
 			return -1;
-		if (m_results[i].security == 1 && validateWpsUtf8(m_results[i].key, 1) == 0)
+		if (m_results[i].security == 1 && wifiValidateAutoConfigUtf8(this, m_results[i].key, 1) == 0)
 			return -1;
-		if (m_results[i].security == 2 && validateWpsUtf8(m_results[i].key, 2) == 0)
+		if (m_results[i].security == 2 && wifiValidateAutoConfigUtf8(this, m_results[i].key, 2) == 0)
 			return -1;
 		++count;
 	}

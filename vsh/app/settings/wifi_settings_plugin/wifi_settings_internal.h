@@ -532,6 +532,7 @@ class WifiRakurakuController;
 WifiRakurakuController *wifiRakurakuCreate(void);
 void wifiRakurakuStart(WifiRakurakuController *ctrl, void (*onFinish)(SceInt32, void *), void *userData);
 void wifiRakurakuDestroy(WifiRakurakuController *ctrl);
+SceInt32 wifiValidateAutoConfigUtf8(const void *self, const char *str, SceInt32 mode);
 
 class WifiWpsController;
 WifiWpsController *wifiWpsCreate(void);

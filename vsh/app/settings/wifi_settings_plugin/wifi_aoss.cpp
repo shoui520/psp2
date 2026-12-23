@@ -846,38 +846,22 @@ SceInt32 WifiAossController::ClassifyDuplicates(void)
 	return 0;
 }
 
-static SceInt32 validateAossUtf8(const char *str, SceInt32 mode)
-{
-	string utf8(str != NULL ? str : "");
-	wstring utf16;
-	common::Utf8ToUtf16(utf8, &utf16);
-	if (utf16.empty())
-		return 0;
-	if (mode == 0)
-		return wifiValidateText(utf16, 5) ? 1 : 0;
-	if (mode == 1)
-		return wifiIsValidWepKey(utf16);
-	if (mode == 2)
-		return wifiIsValidWpaKey(utf16);
-	return 0;
-}
-
 SceInt32 WifiAossController::ValidateCredentials(void)
 {
 	SceInt32 count = 0;
-	if (validateAossUtf8(m_wep64.ssid, 0) == 1 && validateAossUtf8(m_wep64.key, 1) == 1) {
+	if (wifiValidateAutoConfigUtf8(this, m_wep64.ssid, 0) == 1 && wifiValidateAutoConfigUtf8(this, m_wep64.key, 1) == 1) {
 		++count;
 		m_newMask |= 1;
 	}
-	if (validateAossUtf8(m_wep128.ssid, 0) == 1 && validateAossUtf8(m_wep128.key, 1) == 1) {
+	if (wifiValidateAutoConfigUtf8(this, m_wep128.ssid, 0) == 1 && wifiValidateAutoConfigUtf8(this, m_wep128.key, 1) == 1) {
 		++count;
 		m_newMask |= 0x10;
 	}
-	if (validateAossUtf8(m_wpaAes.ssid, 0) == 1 && validateAossUtf8(m_wpaAes.key, 2) == 1) {
+	if (wifiValidateAutoConfigUtf8(this, m_wpaAes.ssid, 0) == 1 && wifiValidateAutoConfigUtf8(this, m_wpaAes.key, 2) == 1) {
 		++count;
 		m_newMask |= 0x100;
 	}
-	if (validateAossUtf8(m_wpaTkip.ssid, 0) == 1 && validateAossUtf8(m_wpaTkip.key, 2) == 1) {
+	if (wifiValidateAutoConfigUtf8(this, m_wpaTkip.ssid, 0) == 1 && wifiValidateAutoConfigUtf8(this, m_wpaTkip.key, 2) == 1) {
 		++count;
 		m_newMask |= 0x1000;
 	}

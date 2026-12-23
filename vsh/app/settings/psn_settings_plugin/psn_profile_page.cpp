@@ -618,12 +618,28 @@ void PsnProfilePage::saveAvatar(PsnAsyncCallback *cb)
 
 void PsnProfilePage::saveProfile(PsnAsyncCallback *cb)
 {
-	const wchar_t *aboutPtr = NULL;
+	paf::wstring langs[3] = { paf::wstring(), paf::wstring(), paf::wstring() };
+	const paf::wstring *langPtr = NULL;
+	const paf::wstring *aboutPtr = NULL;
+	const SceInt32 *avatarPtr = NULL;
+	const SceInt32 *panelPtr = NULL;
+
+	if (sce_paf_wcscmp(m_myLang1.c_str(), psnAccountManagerGetMyLanguage1()) != 0 ||
+	    sce_paf_wcscmp(m_myLang2.c_str(), psnAccountManagerGetMyLanguage2()) != 0 ||
+	    sce_paf_wcscmp(m_myLang3.c_str(), psnAccountManagerGetMyLanguage3()) != 0) {
+		langs[0] = m_myLang1;
+		langs[1] = m_myLang2;
+		langs[2] = m_myLang3;
+		langPtr = langs;
+	}
 	if (sce_paf_wcscmp(m_aboutMe.c_str(), psnAccountManagerGetAboutMe()) != 0)
-		aboutPtr = m_aboutMe.c_str();
-	SceInt32 avatarArg = (m_avatarId != psnAccountManagerGetAvatarId()) ? m_avatarId : -1;
-	const SceInt32 *panelArg = (m_panelId != psnAccountManagerGetPanelId()) ? &m_panelId : NULL;
-	psnAccountManagerSetProfilePanel(NULL, aboutPtr, avatarArg, panelArg, cb);
+		aboutPtr = &m_aboutMe;
+	if (m_avatarId != psnAccountManagerGetAvatarId())
+		avatarPtr = &m_avatarId;
+	if (m_panelId != psnAccountManagerGetPanelId())
+		panelPtr = &m_panelId;
+
+	psnAccountManagerSetProfilePanel(langPtr, aboutPtr, avatarPtr, panelPtr, cb);
 }
 
 void PsnProfilePage::onAvatarSelected(SceInt32 avatarId, const char *url)

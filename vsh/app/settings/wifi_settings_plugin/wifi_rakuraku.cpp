@@ -100,7 +100,6 @@ private:
 	SceInt32 OpenFinishedPage(void);
 	SceInt32 OpenCancelingPage(void);
 	SceInt32 SaveApToRegistry(SceInt32 isOverwrite, SceInt32 slotIdx, const char *regPath);
-	SceInt32 ValidateUtf8String(const char *str, SceInt32 mode);
 	SceInt32 FetchResult(void);
 	void KillTimerById(SceInt32 timerLow);
 	SceInt32 ConnectSavedAp(void);
@@ -514,20 +513,24 @@ SceInt32 WifiRakurakuController::SaveApToRegistry(SceInt32 isOverwrite, SceInt32
 	return ret;
 }
 
-SceInt32 WifiRakurakuController::ValidateUtf8String(const char *str, SceInt32 mode)
+SceInt32 wifiValidateAutoConfigUtf8(const void *, const char *str, SceInt32 mode)
 {
-	string utf8(str != NULL ? str : "");
 	wstring utf16;
+	string utf8(str);
+	utf16.assign(NULL, 0);
 	common::Utf8ToUtf16(utf8, &utf16);
 	if (utf16.empty())
 		return 0;
-	if (mode == 0)
+	switch (mode) {
+	case 0:
 		return wifiValidateText(utf16, 5) ? 1 : 0;
-	if (mode == 1)
+	case 1:
 		return wifiIsValidWepKey(utf16);
-	if (mode == 2)
+	case 2:
 		return wifiIsValidWpaKey(utf16);
-	return 0;
+	default:
+		return 0;
+	}
 }
 
 SceInt32 WifiRakurakuController::FetchResult(void)
@@ -636,11 +639,11 @@ void WifiRakurakuController::OnMainThreadTickCb(void *userData)
 		{
 			SceInt32 dup = wifiCheckSavedApDuplicate(self->m_result.ssid, self->m_result.security, self->m_result.key);
 			if (dup == 0) {
-				bool ok = (self->ValidateUtf8String(self->m_result.ssid, 0) != 0);
+				bool ok = (wifiValidateAutoConfigUtf8(self, self->m_result.ssid, 0) != 0);
 				if (ok && self->m_result.security == 1)
-					ok = (self->ValidateUtf8String(self->m_result.key, 1) != 0);
+					ok = (wifiValidateAutoConfigUtf8(self, self->m_result.key, 1) != 0);
 				else if (ok && self->m_result.security == 2)
-					ok = (self->ValidateUtf8String(self->m_result.key, 2) != 0);
+					ok = (wifiValidateAutoConfigUtf8(self, self->m_result.key, 2) != 0);
 				if (!ok) {
 					self->m_lastError = -1;
 					wifiShowErrorDialog(IDParam(0x55BE9BF7u), 0, new ErrorDialogHandler(self), NULL);
