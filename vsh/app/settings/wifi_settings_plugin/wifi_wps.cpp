@@ -490,8 +490,11 @@ SceInt32 WifiWpsController::OpenCancelingPage(void)
 
 void WifiWpsController::KillTimerById(SceInt32 timerLow)
 {
-	if (m_activeTimerWidget != NULL)
-		m_activeTimerWidget->KillTimer(0x01000000 | (timerLow & 0xFFFF));
+	if (m_activeTimerWidget != NULL) {
+		SceInt32 timerId = (0x0100 << 16) | (timerLow & 0xFFFF);
+		if (m_activeTimerWidget->m_map_t_listener.find(timerId) != m_activeTimerWidget->m_map_t_listener.end())
+			m_activeTimerWidget->KillTimer(timerId);
+	}
 }
 
 void WifiWpsController::OnSearchTimeoutCb(SceInt32, ui::Handler *, ui::Event *, void *userData)

@@ -158,49 +158,66 @@ WifiMainPageHandler::~WifiMainPageHandler()
 
 void WifiMainPageHandler::KillStatusTimer(void)
 {
-	if (m_pageWidget)
-		m_pageWidget->KillTimer(0x01000002);
+	if (m_pageWidget) {
+		SceInt32 timerId = 0x01000002;
+		if (m_pageWidget->m_map_t_listener.find(timerId) != m_pageWidget->m_map_t_listener.end())
+			m_pageWidget->KillTimer(timerId);
+	}
 	m_statusTimerRunning = 0;
 }
 
 void WifiMainPageHandler::KillScanTimer(void)
 {
 	if (m_pageWidget) {
-		m_pageWidget->KillTimer(0x01000001);
+		SceInt32 timerId = 0x01000001;
+		if (m_pageWidget->m_map_t_listener.find(timerId) != m_pageWidget->m_map_t_listener.end())
+			m_pageWidget->KillTimer(timerId);
 		wifiSetScanPhase(4);
 	}
 }
 
 void WifiMainPageHandler::KillConnTimeoutTimer(void)
 {
-	if (m_pageWidget)
-		m_pageWidget->KillTimer(0x01000003);
+	if (m_pageWidget) {
+		SceInt32 timerId = 0x01000003;
+		if (m_pageWidget->m_map_t_listener.find(timerId) != m_pageWidget->m_map_t_listener.end())
+			m_pageWidget->KillTimer(timerId);
+	}
 }
 
 void WifiMainPageHandler::StartScanTimer(void)
 {
 	if (!m_pageWidget)
 		return;
-	wifiSetScanPhase(0);
-	m_pageWidget->SetTimerListener(
-		0x01000001, 10000.0f, new paf::ui::EventCBListener(OnScanTimerStatic, this));
+	SceInt32 timerId = 0x01000001;
+	if (m_pageWidget->m_map_t_listener.find(timerId) == m_pageWidget->m_map_t_listener.end()) {
+		wifiSetScanPhase(0);
+		m_pageWidget->SetTimerListener(
+			timerId, 10000.0f, new paf::ui::EventCBListener(OnScanTimerStatic, this));
+	}
 }
 
 void WifiMainPageHandler::StartStatusTimer(void)
 {
 	if (!m_pageWidget)
 		return;
-	m_statusTimerRunning = 1;
-	m_pageWidget->SetTimerListener(
-		0x01000002, 1000.0f, new paf::ui::EventCBListener(OnStatusTimerStatic, this));
+	SceInt32 timerId = 0x01000002;
+	if (m_pageWidget->m_map_t_listener.find(timerId) == m_pageWidget->m_map_t_listener.end()) {
+		m_statusTimerRunning = 1;
+		m_pageWidget->SetTimerListener(
+			timerId, 1000.0f, new paf::ui::EventCBListener(OnStatusTimerStatic, this));
+	}
 }
 
 void WifiMainPageHandler::StartConnTimeoutTimer(void)
 {
 	if (!m_pageWidget)
 		return;
-	m_pageWidget->SetTimerListener(
-		0x01000003, 30000.0f, new paf::ui::EventCBListener(OnConnTimeoutStatic, this));
+	SceInt32 timerId = 0x01000003;
+	if (m_pageWidget->m_map_t_listener.find(timerId) == m_pageWidget->m_map_t_listener.end()) {
+		m_pageWidget->SetTimerListener(
+			timerId, 30000.0f, new paf::ui::EventCBListener(OnConnTimeoutStatic, this));
+	}
 }
 
 void WifiMainPageHandler::ShowMaxApDialog(void)

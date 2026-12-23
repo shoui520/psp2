@@ -61,13 +61,7 @@ class WifiSettingsNpGetTicketJob : public job::JobItem {
 public:
 	typedef void (*CompleteCb)(SceInt32 result, void *userData);
 
-	WifiSettingsNpGetTicketJob(CompleteCb cb, void *userData)
-		: job::JobItem("WifiSettingsNpGetTicketJob", NULL)
-		, m_reqId(0)
-		, m_cb(cb)
-		, m_userData(userData)
-	{
-	}
+	WifiSettingsNpGetTicketJob(CompleteCb cb, void *userData);
 
 	virtual ~WifiSettingsNpGetTicketJob()
 	{
@@ -96,21 +90,13 @@ public:
 		m_reqId = -1;
 	}
 
-	void AbortAndCancel(void)
-	{
-		if (m_reqId >= 0) {
-			sceNpAuthAbortRequest(m_reqId);
-			Cancel();
-		}
-	}
+	virtual void Cancel(void);
+
+	void AbortAndCancel(void);
 
 	void DetachAndCancel(void)
 	{
-		if (m_reqId >= 0) {
-			m_cb = NULL;
-			sceNpAuthAbortRequest(m_reqId);
-			Cancel();
-		}
+		Cancel();
 	}
 
 private:
@@ -118,6 +104,31 @@ private:
 	CompleteCb m_cb;              /* +0x20 */
 	void *m_userData;             /* +0x24 */
 };
+
+WifiSettingsNpGetTicketJob::WifiSettingsNpGetTicketJob(CompleteCb cb, void *userData)
+	: job::JobItem("WifiSettingsNpGetTicketJob", NULL)
+	, m_reqId(0)
+	, m_cb(cb)
+	, m_userData(userData)
+{
+}
+
+void WifiSettingsNpGetTicketJob::AbortAndCancel(void)
+{
+	if (m_reqId >= 0) {
+		sceNpAuthAbortRequest(m_reqId);
+		job::JobItem::Cancel();
+	}
+}
+
+void WifiSettingsNpGetTicketJob::Cancel(void)
+{
+	if (m_reqId >= 0) {
+		m_cb = NULL;
+		sceNpAuthAbortRequest(m_reqId);
+		job::JobItem::Cancel();
+	}
+}
 
 class WifiApConnTestPageHandler : public WifiPageHandlerBase {
 public:
@@ -316,9 +327,19 @@ void WifiApConnTestPageHandler::SetStatusText(const wstring &text)
 
 void WifiApConnTestPageHandler::SetStatusMessageId(SceUInt32 msgHash)
 {
-	const wchar_t *s = wifiGetString(IDParam(msgHash));
-	wstring text(s != NULL ? s : L"");
-	SetStatusText(text);
+	if (m_statusText == NULL && m_noticeBox != NULL) {
+		Plugin *plugin = wifiGetPlugin();
+		if (plugin->TemplateOpen(m_noticeBox, IDParam(0xB7741982u), Plugin::TemplateOpenParam()) == 0) {
+			ui::Widget *w = m_noticeBox->FindChild(IDParam(0x49580896u), 0);
+			if (w != NULL && w->IsInherit(ui::Widget::TypeName()))
+				m_statusText = (ui::Text *)m_noticeBox->FindChild(IDParam(0x49580896u), 0);
+		}
+	}
+	if (m_statusText != NULL) {
+		const wchar_t *s = wifiGetString(IDParam(msgHash));
+		wstring text(s != NULL ? s : L"");
+		m_statusText->SetString(text);
+	}
 }
 
 void WifiApConnTestPageHandler::ShowNatType3Notice(void)
@@ -423,7 +444,7 @@ void WifiApConnTestPageHandler::ShowErrorDetail(SceInt32 errCode)
 		param.useLayout = false;
 		param.handler = NULL;
 		param.openHandler = NULL;
-		SceCommonGuiDialog_6FF8219B(&param, &text, &codeStr);
+		wifiGetErrorDialogText(&param, &text, &codeStr);
 		if (!codeStr.empty()) {
 			text.append(L"\n");
 			text.append(codeStr);
@@ -451,8 +472,11 @@ void WifiApConnTestPageHandler::FinishTestUi(void)
 
 void WifiApConnTestPageHandler::StopStepTimer(void)
 {
-	if (m_timerWidget != NULL)
-		m_timerWidget->KillTimer(0x01000001);
+	if (m_timerWidget != NULL) {
+		SceInt32 timerId = 0x01000001;
+		if (m_timerWidget->m_map_t_listener.find(timerId) != m_timerWidget->m_map_t_listener.end())
+			m_timerWidget->KillTimer(timerId);
+	}
 }
 
 void WifiApConnTestPageHandler::StartStepTimer(void)
@@ -658,13 +682,16 @@ void WifiApConnTestPageHandler::AttachItemBusy(ui::Widget *item)
 
 void WifiApConnTestPageHandler::RemoveItemBusy(ui::Widget *item)
 {
-	if (item == NULL)
-		return;
-	ui::Widget *w = item->FindChild(IDParam("busy"), 0);
-	if (w != NULL && w->IsInherit(ui::BusyIndicator::TypeName())) {
-		ui::BusyIndicator *busy = (ui::BusyIndicator *)w;
-		busy->Stop();
-		busy->DestroyWidget();
+	if (item->FindChild(IDParam("busy"), 0) != NULL) {
+		ui::Widget *w = item->FindChild(IDParam("busy"), 0);
+		if (w->IsInherit(ui::BusyIndicator::TypeName())) {
+			ui::BusyIndicator *busy = (ui::BusyIndicator *)item->FindChild(IDParam("busy"), 0);
+			if (busy != NULL) {
+				ScePafWidget_4588699E(busy, NULL, 2, 0.0f, NULL);
+				busy->Stop();
+				busy->DestroyWidget();
+			}
+		}
 	}
 }
 

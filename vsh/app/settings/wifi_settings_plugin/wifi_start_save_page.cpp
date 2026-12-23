@@ -183,7 +183,9 @@ void WifiStartSavePageHandler::StartConnectTimer(void)
 void WifiStartSavePageHandler::StopConnectTimer(void)
 {
 	if (m_timerWidget != NULL) {
-		m_timerWidget->KillTimer(0x01000001);
+		SceInt32 timerId = 0x01000001;
+		if (m_timerWidget->m_map_t_listener.find(timerId) != m_timerWidget->m_map_t_listener.end())
+			m_timerWidget->KillTimer(timerId);
 	}
 }
 

@@ -98,16 +98,18 @@ private:
 		WifiEasyCompletePageHandler *m_owner;
 	};
 
-	void OpenCableWaitDialog(void)
-	{
-		m_dialogId = wifiShowProgressDialogWithTemplate(
-			paf::IDParam(0x25D12C74u), new CableDialogHandler(this));
-		WifiNetCtl::GetInstance()->StartEthLinkWatch(NULL, new CableLinkHandler(this), this, 0.0f);
-	}
+	void OpenCableWaitDialog(void);
 
 	SceInt32 m_dialogId;
 	bool m_goingToConnTest;
 };
+
+void WifiEasyCompletePageHandler::OpenCableWaitDialog(void)
+{
+	m_dialogId = wifiShowProgressDialogWithTemplate(
+		paf::IDParam(0x25D12C74u), new CableDialogHandler(this));
+	WifiNetCtl::GetInstance()->StartEthLinkWatch(NULL, new CableLinkHandler(this), this, 0.0f);
+}
 
 /* --- WifiEasyPppoePageHandler (0x8112e3e4..0x8112f184) --- */
 class WifiEasyPppoePageHandler : public WifiPageHandlerBase {
@@ -207,66 +209,82 @@ public:
 	}
 
 private:
-	void LoadFromRegistry(void)
-	{
-		char buf[128];
-		sce_paf_memset(buf, 0, sizeof(buf));
-		if (wifiSelectedApRegGetStr("/IP/auth_name", buf, sizeof(buf)) == 0)
-			paf::common::Utf8ToUtf16(buf, &m_authName);
-		sce_paf_memset(buf, 0, sizeof(buf));
-		if (wifiSelectedApRegGetStr("/IP/auth_key", buf, sizeof(buf)) == 0)
-			paf::common::Utf8ToUtf16(buf, &m_authKey);
-	}
-
-	SceInt32 ReadUserBox(void)
-	{
-		m_authName.clear();
-		if (!m_userBox)
-			return -1;
-		m_userBox->GetString(m_authName);
-		return 0;
-	}
-
-	SceInt32 ReadPassBox(void)
-	{
-		m_authKey.clear();
-		if (!m_passBox)
-			return -1;
-		m_passBox->GetString(m_authKey);
-		return 0;
-	}
-
-	static void OnUserChangedStatic(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud)
-	{
-		WifiEasyPppoePageHandler *self = static_cast<WifiEasyPppoePageHandler *>(ud);
-		if (!self)
-			return;
-		paf::wstring txt;
-		self->m_authName.clear();
-		static_cast<paf::ui::Widget *>(h)->GetString(txt);
-		if (!txt.empty())
-			self->m_authName = txt;
-		UIManager::setFooterButtonStatus(self->m_authName.empty() ? 2 : 1, kOkButtonId);
-	}
-
-	static void OnPassChangedStatic(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud)
-	{
-		WifiEasyPppoePageHandler *self = static_cast<WifiEasyPppoePageHandler *>(ud);
-		if (!self)
-			return;
-		paf::wstring txt;
-		self->m_authKey.clear();
-		static_cast<paf::ui::Widget *>(h)->GetString(txt);
-		if (!txt.empty())
-			self->m_authKey = txt;
-		UIManager::setFooterButtonStatus(self->m_authName.empty() ? 2 : 1, kOkButtonId);
-	}
+	void LoadFromRegistry(void);
+	SceInt32 ReadUserBox(void);
+	SceInt32 ReadPassBox(void);
+	void OnUserChanged(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev);
+	void OnPassChanged(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev);
+	static void OnUserChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud);
+	static void OnPassChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud);
 
 	paf::wstring m_authName;
 	paf::wstring m_authKey;
 	paf::ui::TextBox *m_userBox;
 	paf::ui::TextBox *m_passBox;
 };
+
+void WifiEasyPppoePageHandler::LoadFromRegistry(void)
+{
+	char buf[128];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (wifiSelectedApRegGetStr("/IP/auth_name", buf, sizeof(buf)) == 0)
+		paf::common::Utf8ToUtf16(buf, &m_authName);
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (wifiSelectedApRegGetStr("/IP/auth_key", buf, sizeof(buf)) == 0)
+		paf::common::Utf8ToUtf16(buf, &m_authKey);
+}
+
+SceInt32 WifiEasyPppoePageHandler::ReadUserBox(void)
+{
+	m_authName.clear();
+	if (!m_userBox)
+		return -1;
+	m_userBox->GetString(m_authName);
+	return 0;
+}
+
+SceInt32 WifiEasyPppoePageHandler::ReadPassBox(void)
+{
+	m_authKey.clear();
+	if (!m_passBox)
+		return -1;
+	m_passBox->GetString(m_authKey);
+	return 0;
+}
+
+void WifiEasyPppoePageHandler::OnUserChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *)
+{
+	paf::wstring txt;
+	m_authName.clear();
+	static_cast<paf::ui::Widget *>(h)->GetString(txt);
+	if (!txt.empty())
+		m_authName = txt;
+	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+}
+
+void WifiEasyPppoePageHandler::OnPassChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *)
+{
+	paf::wstring txt;
+	m_authKey.clear();
+	static_cast<paf::ui::Widget *>(h)->GetString(txt);
+	if (!txt.empty())
+		m_authKey = txt;
+	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+}
+
+void WifiEasyPppoePageHandler::OnUserChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud)
+{
+	WifiEasyPppoePageHandler *self = static_cast<WifiEasyPppoePageHandler *>(ud);
+	if (self)
+		self->OnUserChanged(type, h, ev);
+}
+
+void WifiEasyPppoePageHandler::OnPassChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud)
+{
+	WifiEasyPppoePageHandler *self = static_cast<WifiEasyPppoePageHandler *>(ud);
+	if (self)
+		self->OnPassChanged(type, h, ev);
+}
 
 /* --- WifiEasyProxyPageHandler (0x8112f184..0x81130284) --- */
 class WifiEasyProxyPageHandler : public WifiPageHandlerBase {
@@ -277,13 +295,7 @@ public:
 	virtual void onInit(void)
 	{
 		wifiSelectedApRegGetInt("/APP/http_proxy_flag", &m_useProxy);
-		if (m_useProxy == 1) {
-			char buf[256];
-			sce_paf_memset(buf, 0, sizeof(buf));
-			if (wifiSelectedApRegGetStr("/APP/http_proxy_server", buf, sizeof(buf)) == 0)
-				paf::common::Utf8ToUtf16(buf, &m_server);
-			wifiSelectedApRegGetInt("/APP/http_proxy_port", &m_port);
-		}
+		LoadFromRegistry();
 	}
 
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
@@ -413,59 +425,13 @@ private:
 		UIManager::setFooterButtonStatus(enabled ? 1 : 2, kOkButtonId);
 	}
 
-	SceInt32 ReadServerBox(void)
-	{
-		m_server.clear();
-		if (!m_serverBox)
-			return -1;
-		m_serverBox->GetString(m_server);
-		return 0;
-	}
-
-	SceInt32 ReadPortBox(void)
-	{
-		if (!m_portBox)
-			return -1;
-		paf::wstring txt;
-		m_portBox->GetString(txt);
-		if (!txt.empty()) {
-			paf::string utf8;
-			paf::common::Utf16ToUtf8(txt, &utf8);
-			m_port = sce_paf_atoi(utf8.c_str());
-		} else {
-			m_port = 0;
-		}
-		return 0;
-	}
-
-	static void OnServerChangedStatic(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud)
-	{
-		WifiEasyProxyPageHandler *self = static_cast<WifiEasyProxyPageHandler *>(ud);
-		if (!self)
-			return;
-		paf::wstring txt;
-		self->m_server.clear();
-		static_cast<paf::ui::Widget *>(h)->GetString(txt);
-		if (!txt.empty())
-			self->m_server = txt;
-		self->UpdateOkButton();
-	}
-
-	static void OnPortChangedStatic(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud)
-	{
-		WifiEasyProxyPageHandler *self = static_cast<WifiEasyProxyPageHandler *>(ud);
-		if (!self)
-			return;
-		paf::wstring txt;
-		self->m_port = 0;
-		static_cast<paf::ui::Widget *>(h)->GetString(txt);
-		if (!txt.empty()) {
-			paf::string utf8;
-			paf::common::Utf16ToUtf8(txt, &utf8);
-			self->m_port = sce_paf_atoi(utf8.c_str());
-		}
-		self->UpdateOkButton();
-	}
+	void LoadFromRegistry(void);
+	SceInt32 ReadServerBox(void);
+	SceInt32 ReadPortBox(void);
+	void OnServerChanged(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev);
+	void OnPortChanged(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev);
+	static void OnServerChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud);
+	static void OnPortChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud);
 
 	paf::wstring m_server;
 	SceInt32 m_useProxy;
@@ -473,6 +439,79 @@ private:
 	paf::ui::TextBox *m_serverBox;
 	paf::ui::TextBox *m_portBox;
 };
+
+void WifiEasyProxyPageHandler::LoadFromRegistry(void)
+{
+	if (m_useProxy == 1) {
+		char buf[256];
+		sce_paf_memset(buf, 0, sizeof(buf));
+		if (wifiSelectedApRegGetStr("/APP/http_proxy_server", buf, sizeof(buf)) == 0)
+			paf::common::Utf8ToUtf16(buf, &m_server);
+		wifiSelectedApRegGetInt("/APP/http_proxy_port", &m_port);
+	}
+}
+
+SceInt32 WifiEasyProxyPageHandler::ReadServerBox(void)
+{
+	m_server.clear();
+	if (!m_serverBox)
+		return -1;
+	m_serverBox->GetString(m_server);
+	return 0;
+}
+
+SceInt32 WifiEasyProxyPageHandler::ReadPortBox(void)
+{
+	if (!m_portBox)
+		return -1;
+	paf::wstring txt;
+	m_portBox->GetString(txt);
+	if (!txt.empty()) {
+		paf::string utf8;
+		paf::common::Utf16ToUtf8(txt, &utf8);
+		m_port = sce_paf_atoi(utf8.c_str());
+	} else {
+		m_port = 0;
+	}
+	return 0;
+}
+
+void WifiEasyProxyPageHandler::OnServerChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *)
+{
+	paf::wstring txt;
+	m_server.clear();
+	static_cast<paf::ui::Widget *>(h)->GetString(txt);
+	if (!txt.empty())
+		m_server = txt;
+	UpdateOkButton();
+}
+
+void WifiEasyProxyPageHandler::OnPortChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *)
+{
+	paf::wstring txt;
+	m_port = 0;
+	static_cast<paf::ui::Widget *>(h)->GetString(txt);
+	if (!txt.empty()) {
+		paf::string utf8;
+		paf::common::Utf16ToUtf8(txt, &utf8);
+		m_port = sce_paf_atoi(utf8.c_str());
+	}
+	UpdateOkButton();
+}
+
+void WifiEasyProxyPageHandler::OnServerChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud)
+{
+	WifiEasyProxyPageHandler *self = static_cast<WifiEasyProxyPageHandler *>(ud);
+	if (self)
+		self->OnServerChanged(type, h, ev);
+}
+
+void WifiEasyProxyPageHandler::OnPortChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud)
+{
+	WifiEasyProxyPageHandler *self = static_cast<WifiEasyProxyPageHandler *>(ud);
+	if (self)
+		self->OnPortChanged(type, h, ev);
+}
 
 } /* namespace */
 

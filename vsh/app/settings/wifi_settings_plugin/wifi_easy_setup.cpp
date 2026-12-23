@@ -283,9 +283,12 @@ void WifiEasySetup::OpenCheckingDialog(void)
 void WifiEasySetup::KillTimer(void)
 {
 	paf::ui::Widget *page = wifiGetCurrentPage();
-	if (page && m_timerId >= 0) {
-		page->KillTimer((0x100 << 16) | (m_timerId & 0xFFFF));
-		m_timerId = -1;
+	if (page != NULL) {
+		SceInt32 timerId = (0x0100 << 16) | (m_timerId & 0xFFFF);
+		if (page->m_map_t_listener.find(timerId) != page->m_map_t_listener.end()) {
+			page->KillTimer(timerId);
+			m_timerId = -1;
+		}
 	}
 }
 
