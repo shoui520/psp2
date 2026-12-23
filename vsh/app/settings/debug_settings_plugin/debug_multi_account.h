@@ -15,7 +15,7 @@ public:
 	MultiAccountEntry(SceInt32 index);
 	~MultiAccountEntry();
 
-	const paf::string &getName(void) const { return m_name; }
+	const paf::string &getName(void) const;
 	void setName(const paf::string &name) { m_name = name; }
 	const paf::string &getNpEnv(void) const { return m_env; }
 	void setNpEnv(const paf::string &env) { m_env = env; }

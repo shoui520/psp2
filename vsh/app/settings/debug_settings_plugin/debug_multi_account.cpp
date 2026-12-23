@@ -958,6 +958,11 @@ SceInt32 MultiAccountManager::doRename(SceUInt32 index)
 	return m_entries[index]->saveName();
 }
 
+const paf::string &MultiAccountEntry::getName(void) const
+{
+	return m_name;
+}
+
 void MultiAccountEntry::setNavOnly(SceInt32 navOnly)
 {
 	m_navOnly = navOnly;
