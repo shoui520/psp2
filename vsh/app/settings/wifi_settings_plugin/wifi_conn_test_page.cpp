@@ -234,6 +234,7 @@ private:
 	wstring m_speedDown;                /* +0x4c */
 	wstring m_speedUp;                  /* +0x58 */
 	WifiSettingsNpGetTicketJob *m_npJob;/* +0x64 */
+	SceInt32 m_npJobResult;             /* +0x68 */
 	SceInt32 m_lastInetState;           /* +0x6c */
 	SceInt32 m_lastBwState;             /* +0x70 */
 	SceInt32 m_step;                    /* +0x74 */

@@ -101,8 +101,7 @@ public:
 
 	bool m_extractDoneBeforeUpdatingPage;		/* +0x10 */
 	SystemUpdateTextBuffers m_textBufs;		/* +0x14 (24B: eula +0x14, newFeature +0x20) */
-	paf::vector<paf::string> m_debugPaths;		/* +0x2C (12B) */
-	int m_debugCount;				/* +0x38 */
+	paf::vector<paf::string> m_debugPaths;		/* +0x2C (16B) */
 	SystemUpdateWizardScenario *m_scenario;		/* +0x3C */
 	int m_shellEventResult;				/* +0x40 */
 	int m_shellEventId;				/* +0x44 */

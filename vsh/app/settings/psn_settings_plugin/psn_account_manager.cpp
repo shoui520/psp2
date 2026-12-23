@@ -312,6 +312,7 @@ struct PsnAccountData {
 	bool hasEmailVerifyXml;                   /* +0x000A */
 	bool hasAvatarXml;                        /* +0x000B */
 	bool hasPremiumAvatar;                    /* +0x000C */
+	SceUInt8 xmlFlagTail[3];                  /* +0x000D..+0x000F */
 	bool loaded;                              /* +0x0010 */
 	SceUInt32 currencyCount;                  /* +0x0014 */
 	SceUInt32 subaccountCount;                /* +0x0018 */
@@ -333,7 +334,8 @@ struct PsnAccountData {
 	wchar_t currencyDecimalSep[4];            /* +0x010E */
 	PsnSubaccountEntry *subaccounts;          /* +0x0118 */
 	SceInt32 *purchaseLimits;                 /* +0x011C */
-	paf::wstring countryName;                 /* +0x0120 */
+	paf::wstring countryName;                 /* +0x0120 (12B) */
+	SceInt32 countryNameLang;                 /* +0x012C */
 	bool hasSupportedLangs;                   /* +0x0130 */
 	paf::vector<SceInt32> supportedLangs;     /* +0x0134 */
 	bool hasNameInfo;                         /* +0x0144 */
@@ -355,6 +357,7 @@ struct PsnAccountData {
 	bool hasOptinInfo;                        /* +0x0400 */
 	SceInt32 optin;                           /* +0x0404 */
 	SceInt32 optinPartner;                    /* +0x0408 */
+	SceInt32 optinThirdParty;                 /* +0x040C */
 	paf::string encryptedPassword;            /* +0x0410 */
 	SceInt32 avatarId;                        /* +0x041C */
 	SceInt32 myLanguages[3];                  /* +0x0420..+0x0428 */

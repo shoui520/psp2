@@ -476,7 +476,7 @@ bool TelAction::IsNetworkModeChangePending() const
 void TelAction::RequestUnlockSim(const TelControlKey &key)
 {
 	TelGuiJobItem::Param param;
-	param.unlockKey = key;
+	static_cast<TelControlKey &>(param.unlockKey) = key;
 	EnqueueJob(TelGuiJobItem::JOB_UNLOCK_SIM, param);
 }
 

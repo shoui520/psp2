@@ -143,7 +143,7 @@ public:
 	};
 
 	struct Param {
-		TelControlKey unlockKey;
+		TelCarrierLockKey unlockKey;
 		TelControlKey unblockKey;
 		TelPinCode pin1;
 		TelPinCode pin2;
@@ -156,7 +156,7 @@ public:
 		TelSmsMessageId smsMessageId;
 		TelSmsMessage smsMessage;
 
-		Param() : intParam(0) {}
+		Param() { intParam = 0; }
 	};
 
 	TelGuiJobItem(int jobType, TelSetShellServiceClientInterface *client, const Param &param);
