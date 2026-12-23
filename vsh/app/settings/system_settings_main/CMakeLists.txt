@@ -266,8 +266,14 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/language_settings_plugin/term_list.cpp
 	${SETTINGS_ROOT}/language_settings_plugin/term_dictionary.cpp
 	${SETTINGS_ROOT}/location_settings_plugin/location_settings_plugin.cpp
+	${SETTINGS_ROOT}/location_settings_plugin/location_settings_page.cpp
+	${SETTINGS_ROOT}/location_settings_plugin/location_cell_source.cpp
+	${SETTINGS_ROOT}/location_settings_plugin/location_context.cpp
+	${SETTINGS_ROOT}/location_settings_plugin/location_visualizers.cpp
 	${SETTINGS_ROOT}/network_settings_plugin/network_settings_plugin.cpp
 	${SETTINGS_ROOT}/notification_settings_plugin/notification_settings_plugin.cpp
+	${SETTINGS_ROOT}/notification_settings_plugin/notification_pages.cpp
+	${SETTINGS_ROOT}/notification_settings_plugin/notification_visualizers.cpp
 	${SETTINGS_ROOT}/peripherals_settings_plugin/peripherals_settings_plugin.cpp
 	${SETTINGS_ROOT}/powersave_settings_plugin/powersave_settings_plugin.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_settings_plugin.cpp
@@ -967,7 +973,7 @@ set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wifi_easy_setu
 set_source_files_properties(${SETTINGS_ROOT}/system_settings_plugin/system_settings_plugin.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN50_GLOBAL__N__26_system_settings_plugin_cpp_0e3a9a0c13FlightModeJobC1EPN3paf2ui6WidgetEPKci+_ZN50_GLOBAL__N__26_system_settings_plugin_cpp_0e3a9a0c20FlightModeWwanHelperC1Ev+_ZN50_GLOBAL__N__26_system_settings_plugin_cpp_0e3a9a0c20FlightModeWwanHelper4initEv+_ZN50_GLOBAL__N__26_system_settings_plugin_cpp_0e3a9a0c20FlightModeWwanHelper4termEv"
 )
-set_source_files_properties(${SETTINGS_ROOT}/notification_settings_plugin/notification_settings_plugin.cpp PROPERTIES
+set_source_files_properties(${SETTINGS_ROOT}/notification_settings_plugin/notification_visualizers.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_Z13isFuncTitleIdRKN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE"
 )
 set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wifi_ap_list.cpp PROPERTIES
