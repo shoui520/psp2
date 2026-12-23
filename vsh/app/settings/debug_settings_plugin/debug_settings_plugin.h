@@ -254,7 +254,6 @@ public:
 	virtual bool onPageEnd(const char *pageId);
 };
 
-#if FW_TYPE_CEX
 class DebugIduPage : public DebugPageBase {
 public:
 	DebugIduPage();
@@ -262,7 +261,6 @@ public:
 	virtual bool onGetValue(SceInt32 *outErr, const char *elementId, Element *elem);
 	virtual bool onSetValue(SceInt32 *outErr, const char *elementId, const char *value, paf::ui::Widget *widget);
 };
-#endif
 
 #if FW_TYPE_TOOL
 class DebugActivationPage : public DebugPageBase {

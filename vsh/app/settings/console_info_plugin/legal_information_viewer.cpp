@@ -14,6 +14,7 @@
 #include <job/job.h>
 #include <plugin.h>
 #include <timer/timer.h>
+#include <widget/core/animlistener.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>
 #include <widget/w_plane.h>
@@ -385,8 +386,14 @@ void LegalInformationController::setBackgroundColor(bool dark, ui::Scene *page)
 		if (backBtn != NULL) {
 			graph::DrawObj *obj = backBtn->GetDrawObj(0);
 			if (obj != NULL) {
+				math::v4 srcColor = obj->GetColor();
 				math::v4 targetColor(0.15686275f, 0.15294118f, 0.21568628f, 0.8f);
-				obj->SetColor(targetColor);
+				ui::AnimListenerObj *anim = new ui::AnimListenerObj(
+					new Timer(1000.0f, 0, 0, -1, NULL), backBtn, obj,
+					srcColor, targetColor,
+					&ui::AnimListenerObj::s_prop_obj_color, NULL, NULL);
+				if (anim != NULL)
+					backBtn->SetAnimListener(0x20300, anim, 0);
 			}
 		}
 		ui::Scene *sysRoot = m_plugin->PageRoot(IDParam("id_system"));
@@ -396,8 +403,14 @@ void LegalInformationController::setBackgroundColor(bool dark, ui::Scene *page)
 			if (sysBack != NULL) {
 				graph::DrawObj *obj = sysBack->GetDrawObj(0);
 				if (obj != NULL) {
+					math::v4 srcColor = obj->GetColor();
 					math::v4 targetColor(0.15686275f, 0.15294118f, 0.21568628f, 0.8f);
-					obj->SetColor(targetColor);
+					ui::AnimListenerObj *anim = new ui::AnimListenerObj(
+						new Timer(1000.0f, 0, 0, -1, NULL), sysBack, obj,
+						srcColor, targetColor,
+						&ui::AnimListenerObj::s_prop_obj_color, NULL, NULL);
+					if (anim != NULL)
+						sysBack->SetAnimListener(0x20300, anim, 0);
 				}
 			}
 		}
@@ -411,8 +424,14 @@ void LegalInformationController::setBackgroundColor(bool dark, ui::Scene *page)
 			if (sysBack != NULL) {
 				graph::DrawObj *obj = sysBack->GetDrawObj(0);
 				if (obj != NULL) {
+					math::v4 srcColor = obj->GetColor();
 					math::v4 normalColor(0.0f, 0.82352942f, 0.039215688f, 0.95f);
-					obj->SetColor(normalColor);
+					ui::AnimListenerObj *anim = new ui::AnimListenerObj(
+						new Timer(1000.0f, 0, 0, -1, NULL), sysBack, obj,
+						srcColor, normalColor,
+						&ui::AnimListenerObj::s_prop_obj_color, NULL, NULL);
+					if (anim != NULL)
+						sysBack->SetAnimListener(0x20300, anim, 0);
 				}
 			}
 		}

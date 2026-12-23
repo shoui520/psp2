@@ -515,12 +515,41 @@ string formatMacAddress(int type)
 	return string("-");
 }
 
+#if FW_TYPE_TOOL
+/* 0x8102f19c TOOL */
+static string formatSystemSoftwareVersion(void)
+{
+	IndexDatEntry entries[INDEX_DAT_MAX_ENTRIES];
+	if (ReadIndexDat(entries) != 0) {
+		sce_paf_printf_dummy();
+		return string("-");
+	}
+	for (int i = 0; i < INDEX_DAT_MAX_ENTRIES; ++i) {
+		if (entries[i].key == "release") {
+			const char *val = entries[i].value.c_str();
+			char dst[32];
+			sce_paf_snprintf(dst, sizeof(dst), "%d.%03d.%03d",
+					 (val[2] - '0') * 10 + (val[3] - '0'),
+					 (val[4] - '0') * 100 + (val[5] - '0') * 10 + (val[6] - '0'),
+					 (val[7] - '0') * 100 + (val[8] - '0') * 10 + (val[9] - '0'));
+			return string(dst);
+		}
+		if (entries[i].key == "")
+			break;
+	}
+	return string("-");
+}
+#endif
+
 /* 0x8102f1a8 */
 SceInt32 aboutSystemPreCreate(const char *elementId, Element *element)
 {
 	Plugin *plugin = Plugin::Find("console_info_plugin");
 
 	if (sce_paf_strcmp(elementId, "id_system_software") == 0) {
+#if FW_TYPE_TOOL
+		string verStr = formatSystemSoftwareVersion();
+#else
 		SceKernelSystemSwVersion fwInfo;
 		fwInfo.size = sizeof(fwInfo);
 		string verStr;
@@ -528,6 +557,7 @@ SceInt32 aboutSystemPreCreate(const char *elementId, Element *element)
 			verStr = "-";
 		else
 			verStr = fwInfo.versionString;
+#endif
 		SceAppSettings_736A13B1(element, verStr.c_str());
 	}
 

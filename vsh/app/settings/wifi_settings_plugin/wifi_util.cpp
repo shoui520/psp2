@@ -478,6 +478,15 @@ SceUInt32 wifiGetUptimeSeconds(void)
 	return (SceUInt32)(sceKernelGetProcessTimeWide() / 1000000ULL);
 }
 
+#if FW_TYPE_TOOL
+extern "C" SceUInt32 vshSblSsIsDevelopmentMode(void);
+
+bool wifiIsNotDevelopmentMode(void)
+{
+	return vshSblSsIsDevelopmentMode() == 0;
+}
+#endif
+
 bool wifiIsDolce(void)
 {
 	return ScePafMisc_B7CFFF5C();

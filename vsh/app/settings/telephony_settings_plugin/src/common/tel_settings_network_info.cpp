@@ -127,6 +127,15 @@ TelephonyResult TelNetScanInfo::SetRoamingState(int roamingState)
 	return ret;
 }
 
+TelephonyResult telNetScanInfoGetRoamingInfo(const TelNetScanInfo &info, TelRoamingInfo *outRoaming)
+{
+	TelephonyResult ret;
+	TelNetScanRawRecord raw;
+	info.PackToRaw(&raw);
+	outRoaming->SetState(raw.roamingState);
+	return ret;
+}
+
 TelephonyResult TelNetScanInfo::SetSignalQuality(int quality)
 {
 	TelephonyResult ret;

@@ -621,7 +621,7 @@ public:
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual void onPostEvent(void);
 
-	void onDeleteComplete(SceInt32 result);
+	void onDeleteDone(void);
 };
 
 namespace {
@@ -630,10 +630,10 @@ class TwitterDeleteCallback : public PsnAsyncCallback {
 public:
 	explicit TwitterDeleteCallback(PsnTwitterDeletePage *page) : m_page(page) {}
 	virtual ~TwitterDeleteCallback() {}
-	virtual void onComplete(SceInt32 result)
+	virtual void onComplete(SceInt32)
 	{
 		if (m_page != NULL)
-			m_page->onDeleteComplete(result);
+			m_page->onDeleteDone();
 	}
 	PsnTwitterDeletePage *m_page;
 };
@@ -691,17 +691,10 @@ void PsnTwitterDeletePage::onPostEvent(void)
 		ctx->setNeedReload(true);
 }
 
-void PsnTwitterDeletePage::onDeleteComplete(SceInt32 result)
+void PsnTwitterDeletePage::onDeleteDone(void)
 {
 	psnCloseBusyDialog();
-	if (result == 0) {
-		TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-		if (ctx != NULL)
-			psnClearTwitterAppData();
-		psnPopPage(this);
-	} else {
-		psnShowErrorDialog(result, NULL);
-	}
+	psnForceSignin(this);
 }
 
 PsnPageHandlerBase *psnCreateTwitterPage(void)

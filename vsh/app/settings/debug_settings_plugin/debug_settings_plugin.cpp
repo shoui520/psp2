@@ -137,9 +137,7 @@ public:
 		m_pages.push_back(new DebugLibgxmPage());
 		m_pages.push_back(new DebugDtcpipPage());
 		m_pages.push_back(new DebugLaunchAppPage());
-#if FW_TYPE_CEX
 		m_pages.push_back(new DebugIduPage());
-#endif
 
 		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
 		     it != m_pages.end(); ++it) {

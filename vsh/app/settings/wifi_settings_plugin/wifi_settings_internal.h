@@ -411,6 +411,9 @@ SceInt32 wifiShowProgressDialog(const paf::IDParam &msgId, CommonGuiDialogFuncti
 SceInt32 wifiShowProgressDialogWithTemplate(const paf::IDParam &msgId, CommonGuiDialogHandler *handler);
 SceUInt32 wifiGetUptimeSeconds(void);
 bool wifiIsDolce(void);
+#if FW_TYPE_TOOL
+bool wifiIsNotDevelopmentMode(void);
+#endif
 SceInt32 wifiCheckEthLinkState(void);
 void wifiSetEasySetupMode(bool mode);
 bool wifiIsEasySetupMode(void);

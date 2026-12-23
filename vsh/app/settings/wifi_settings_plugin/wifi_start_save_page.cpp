@@ -223,7 +223,11 @@ SceInt32 WifiStartSavePageHandler::onCheckVisible(const char *elementId, bool *v
 		*visible = true;
 		return 0;
 	}
+#if FW_TYPE_TOOL
+	*visible = !wifiIsNotDevelopmentMode();
+#else
 	*visible = false;
+#endif
 	return 0;
 }
 

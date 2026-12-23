@@ -186,7 +186,11 @@ struct PhotoCopyParam {
 	void (*callback)(SceInt32 err, void *userData);
 	void *userData;
 
-	PhotoCopyParam() : callback(NULL), userData(NULL) {}
+	PhotoCopyParam() : callback(NULL), userData(NULL)
+	{
+		srcPath.assign(NULL, 0);
+		dstPath.assign(NULL, 0);
+	}
 };
 
 static void photoCopyPowerTick(void *userData)
@@ -878,6 +882,7 @@ static void showIduConfirmDialog(const char *suffix, const char *value, paf::ui:
 					    onIduStandbyConfirm, widget);
 	}
 }
+#endif
 
 DebugIduPage::DebugIduPage() {}
 DebugIduPage::~DebugIduPage() {}
@@ -885,23 +890,35 @@ DebugIduPage::~DebugIduPage() {}
 bool DebugIduPage::onGetValue(SceInt32 *outErr, const char *elementId, Element *elem)
 {
 	*outErr = 0;
+#if FW_TYPE_CEX
 	if (sce_paf_strcmp(elementId, "id_idu_operation_mode") != 0)
 		return false;
 	SceAppSettings_736A13B1(elem, isDebugIduMode() ? "1" : "0");
 	return true;
+#else
+	(void)elementId;
+	(void)elem;
+	return false;
+#endif
 }
 
 bool DebugIduPage::onSetValue(SceInt32 *outErr, const char *elementId,
 			      const char *value, paf::ui::Widget *widget)
 {
 	*outErr = 0;
+#if FW_TYPE_CEX
 	if (sce_paf_strcmp(elementId, "id_idu_operation_mode") != 0)
 		return false;
 	showIduConfirmDialog(elementId + 7, value, widget);
 	*outErr = DEBUG_ERROR_VALIDATION_FAILED;
 	return true;
-}
+#else
+	(void)elementId;
+	(void)value;
+	(void)widget;
+	return false;
 #endif
+}
 
 /* =========================================================================
  * DebugActivationPage (TOOL-only)

@@ -5,6 +5,8 @@
 #include "psn_settings_internal.h"
 #include <std/map>
 #include <widget/w_rich_text.h>
+#include <widget/w_scroll_bar.h>
+#include <widget/w_scroll_view_base.h>
 #include <cache/cache_manager.h>
 #include <file/httpfile.h>
 #include <timer/timer.h>
@@ -55,6 +57,21 @@ static void initCacheImageOption(paf::cache::CacheImage::Option &opt)
 	opt.direct_load = true;
 	opt.image_order_param = -1;
 }
+
+class EulaScrollBarController : public paf::ui::ScrollViewScrollBarController {
+public:
+	EulaScrollBarController() {}
+	virtual ~EulaScrollBarController() {}
+	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout)
+	{
+		if (layout.m_vertical_bar != NULL) {
+			paf::math::v4 sz = *layout.m_vertical_bar->GetSize(0);
+			sz.set_y(layout.m_view_size.extract_y() - 36.0f);
+			layout.m_vertical_bar->SetSize(sz, NULL, paf::ui::Widget::ANIM_SIZE,
+						       0, 0.0f, NULL, NULL);
+		}
+	}
+};
 
 class EulaHttpCb : public PsnHttpCallback {
 public:
@@ -239,6 +256,7 @@ void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 	m_richText = static_cast<paf::ui::RichText *>(container->FindChild(rtId, 0));
 	if (m_richText == NULL)
 		return;
+	m_richText->SetScrollBarController(new EulaScrollBarController());
 
 	paf::IDParam langBaseId(0x00900E9Au); /* lang_base */
 	paf::ui::Widget *langBase = container->FindChild(langBaseId, 0);

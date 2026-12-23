@@ -8,6 +8,10 @@
 #include "tel_operator_search_result_gui.h"
 
 namespace telephony {
+TelephonyResult telNetScanInfoGetRoamingInfo(const TelNetScanInfo &info, TelRoamingInfo *outRoaming);
+}
+
+namespace telephony {
 namespace settings {
 
 namespace {
@@ -140,9 +144,9 @@ SceInt32 TelOperatorSearchResultGui::OnPress(const char *elementId, const char *
 
 		NotifyObservers(ev);
 	} else {
-		TelNetScanRawRecord raw;
-		selected.PackToRaw(&raw);
-		if (raw.status == 1) {
+		TelRoamingInfo roaming;
+		telNetScanInfoGetRoamingInfo(selected, &roaming);
+		if (roaming.GetState() == 1) {
 			TelNetScanInfoListEvent ev(kEventOperatorSelectedAllowed, -1, -1, oneList);
 
 			NotifyObservers(ev);
