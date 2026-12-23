@@ -3,6 +3,7 @@
  * and WifiSettingsNpGetTicketJob (0x81152e02..0x81152f22 CEX).
  */
 #include "wifi_settings_internal.h"
+#include <common/state_check.h>
 #include <http/http.h>
 #include <np/np_auth.h>
 #include <vsh/app/telephony/common/include/telephony_internal.h>
@@ -1000,12 +1001,22 @@ SceInt32 WifiApConnTestPageHandler::StartHttpJob(void)
 
 SceInt32 WifiApConnTestPageHandler::RunHttpCheck(void)
 {
+	class HttpCancelChecker : public StateCheck {
+	public:
+		explicit HttpCancelChecker(WifiApConnTestPageHandler *owner) : m_owner(owner) {}
+		virtual ~HttpCancelChecker() {}
+		virtual int IsReady() { return m_owner->m_testModeFlags != 0; }
+	private:
+		WifiApConnTestPageHandler *m_owner;
+	};
+
 	http::Client::Param param;
 	http::Client client(param);
 	http::Transaction trans(client);
+	HttpCancelChecker cancelChecker(this);
 
 	string url("http://static.dl.playstation.net/networktest/get_2m");
-	SceInt32 ret = ScePafMisc_A86A5D0E(&trans, url.c_str(), "GET", NULL);
+	SceInt32 ret = ScePafMisc_A86A5D0E(&trans, url.c_str(), "GET", &cancelChecker);
 	if (ret != 0)
 		return ret;
 	ret = trans.SendRequest(NULL, 0);
