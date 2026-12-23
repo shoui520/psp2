@@ -49,7 +49,7 @@ public:
 	virtual bool needLockMcEvents() { return false; }
 	virtual SceInt32 getErrorDialogType() { return 0; }
 	virtual bool needDisableWwan() { return false; }
-	virtual bool hasConfirmMsg() { return m_confirmMsgId != paf::IDParam(""); }
+	virtual bool hasConfirmMsg() { return m_confirmMsgId != paf::IDParam(); }
 	virtual SceInt32 openDoingPage();
 	virtual SceInt32 doExecute() = 0;
 	virtual void onCancel();
@@ -58,9 +58,9 @@ public:
 	virtual void onFinishOk() = 0;
 	virtual void backToMain();
 
-	__attribute__((noinline)) bool confirmCloseAppsBeforeDeactivate();
-	__attribute__((noinline)) bool checkDeactivateAndPrompt();
-	__attribute__((noinline)) bool confirmCloseApps();
+	__attribute__((noinline)) SceInt32 confirmCloseAppsBeforeDeactivate();
+	__attribute__((noinline)) SceInt32 checkDeactivateAndPrompt();
+	__attribute__((noinline)) SceInt32 confirmCloseApps();
 	__attribute__((noinline)) SceInt32 verifyPasscodeOrProceed();
 	__attribute__((noinline)) void showFinalConfirmDialog();
 
@@ -96,8 +96,10 @@ public:
 /* Background worker job for ResetSequenceBase::openDoingPage (vt 0x81285014) */
 class ResetExecuteJob : public paf::job::JobItem {
 public:
-	ResetExecuteJob(ResetSequenceBase *seq)
-		: paf::job::JobItem("SceSettingsResetJob", NULL), m_seq(seq) {}
+	ResetExecuteJob(ResetSequenceBase *seq, SettingsDialogPage *dialogPage)
+		: paf::job::JobItem("DialogSequencerJob", NULL)
+		, m_seq(seq)
+		, m_dialogPage(dialogPage) {}
 	virtual ~ResetExecuteJob() {}
 	virtual int Run();
 	virtual void Finish(int result) { m_seq->onExecuteDone(result); }
@@ -105,6 +107,7 @@ public:
 	static void shellUtilEventHandler(int result, int event, int param, void *userData);
 
 	ResetSequenceBase *m_seq;		/* +0x1c */
+	SettingsDialogPage *m_dialogPage;	/* +0x20 */
 };
 
 /* CommonGuiDialog callback listener for ResetSequenceBase error dialog (vt 0x81285044) */
@@ -152,7 +155,10 @@ public:
 		, m_hasExternalMc(false)
 		, m_formatInternal(false)
 		, m_formatExternal(false)
-		, m_backFromConfirm(false) {}
+		, m_backFromConfirm(false)
+	{
+		probeMemoryCards();
+	}
 	virtual ~FormatMcSequence() {}
 
 	virtual SceInt32 start();
@@ -294,7 +300,7 @@ public:
 		: ResetSequenceBase(page, titleId, doingMsgId, doneMsgId, errorMsgId, confirmMsgId)
 		, m_fmtMutex(NULL)
 		, m_fmtCond(NULL)
-		, m_fmtAnswer(0) {}
+		, m_fmtAnswer(-1) {}
 	virtual ~InitConsoleSequence() {}
 
 	virtual SceInt32 start();
@@ -323,11 +329,36 @@ public:
 	SceInt32 m_fmtAnswer;			/* +0x80 */
 };
 
+/* CommonGuiDialog handler that closes dialog and navigates back (vt 0x8127fb50) */
+class ResetNoMcDialogListener : public CommonGuiDialogHandler {
+public:
+	virtual ~ResetNoMcDialogListener() {}
+	virtual void operator()(int dialogId, int buttonId);
+};
+
+/* CommonGuiDialog handler that simply closes the dialog (vt 0x812853c8) */
+class ResetDeactivateDoneDialogListener : public CommonGuiDialogHandler {
+public:
+	virtual ~ResetDeactivateDoneDialogListener() {}
+	virtual void operator()(int dialogId, int buttonId)
+	{
+		(void)buttonId;
+		SceCommonGuiDialog_BC311DC0(dialogId);
+	}
+};
+
+/* Base deactivation callback interface (vt 0x812853b0) */
+class ResetDeactivateCallbackBase {
+public:
+	virtual ~ResetDeactivateCallbackBase() {}
+	virtual void onStart() {}
+	virtual void onFinish(SceInt32 result) = 0;
+};
+
 /* Deactivation callback listener passed to psn_settings_plugin interface (vt 0x812853f0) */
-class ResetDeactivateCallback {
+class ResetDeactivateCallback : public ResetDeactivateCallbackBase {
 public:
 	virtual ~ResetDeactivateCallback() {}
-	virtual void onStart() {}
 	virtual void onFinish(SceInt32 result);
 };
 

@@ -926,7 +926,7 @@ set_source_files_properties(${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/t
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf5_TreeINS_12_Tmap_traitsINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPN9telephony8settings14TelHandlerBaseENS_4lessIS7_EEEEED1Ev"
 )
 set_source_files_properties(${SETTINGS_ROOT}/accessibility_plugin/closed_caption_handler.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_ZN3paf4listIN20ClosedCaptionHandler10OptionItemENS_9allocatorIS2_EEE5clearEv"
+	COMPILE_OPTIONS "-Xnoinline=_ZN3paf4listIN20ClosedCaptionHandler10OptionItemENS_9allocatorIS2_EEED1Ev"
 )
 set_property(SOURCE ${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp APPEND PROPERTY
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorINS_2ui6Widget12DrawObjEntryENS_9allocatorIS3_EEE9push_backERKS3_"

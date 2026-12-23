@@ -116,10 +116,6 @@ ClosedCaptionHandler::ClosedCaptionHandler(Plugin *plugin)
 	m_listConfig.minWidth = -1;
 }
 
-ClosedCaptionHandler::~ClosedCaptionHandler()
-{
-}
-
 void ClosedCaptionHandler::updateWindowOpacity(ui::Widget *widget)
 {
 	if (widget == NULL)
@@ -892,7 +888,7 @@ SceInt32 ClosedCaptionHandler::onPostCreate(const char *elementId, ui::Widget *w
 				ui::Text *title = (ui::Text *)widget->FindChild(IDParam(string("menuitem_title")), 0);
 				if (title != NULL) {
 					math::v4 sz = *title->GetSize(0);
-					sz.set_x(sz.extract(0) + 60.0f);
+					sz.set_y(sz.extract_y() + 60.0f);
 					title->SetSize(sz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
 					s_ccTitleResized = true;
 				}

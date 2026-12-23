@@ -131,7 +131,7 @@ public:
 	};
 
 	explicit ClosedCaptionHandler(paf::Plugin *plugin);
-	virtual ~ClosedCaptionHandler();
+	virtual ~ClosedCaptionHandler() {}
 
 	virtual void onPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
@@ -235,7 +235,16 @@ public:
 	virtual SceInt32 onPress2(const char *elementId, const char *newValue, paf::ui::Widget *widget);
 	virtual void onCustomEvent(SceInt32 event);
 
-	void buildKeyRemapArray(unsigned char out[16], int mode);
+	struct KeyRemapData {
+		signed char data[16];
+		bool operator!=(const KeyRemapData &o) const
+		{
+			return sce_paf_memcmp(data, o.data, sizeof(data)) != 0 ||
+			       data[15] != o.data[15];
+		}
+	};
+
+	KeyRemapData buildKeyRemapArray(int mode);
 	int lookupKeyRemapByte(const paf::string &name, const unsigned char data[16]);
 	void updateNaviButtons();
 	void populateButtonOptions(Element *element);

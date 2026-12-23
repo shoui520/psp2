@@ -201,35 +201,31 @@ ButtonAssignHandler::~ButtonAssignHandler()
 	m_vitaTargets.clear();
 }
 
-void ButtonAssignHandler::buildKeyRemapArray(unsigned char out[16], int mode)
+ButtonAssignHandler::KeyRemapData ButtonAssignHandler::buildKeyRemapArray(int mode)
 {
-	unsigned char buf[16];
-	sce_paf_memcpy(buf, s_defaultKeyRemap, sizeof(buf));
+	KeyRemapData buf = { { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0 } };
 
 	if (mode == 0) {
 		for (int i = 0; i < 14; i++) {
 			RemapEntry *entry = m_remapValues[s_remapRegOrder[i]];
-			if (entry != NULL)
-				buf[i] = (unsigned char)entry->defaultCode;
+			buf.data[i] = (signed char)entry->defaultCode;
 		}
-		buf[15] = 0;
+		buf.data[15] = 0;
 	} else if (mode == 1) {
 		for (int i = 0; i < 14; i++) {
 			RemapEntry *entry = m_remapValues[s_remapRegOrder[i]];
-			if (entry != NULL)
-				buf[i] = (unsigned char)entry->savedCode;
+			buf.data[i] = (signed char)entry->savedCode;
 		}
-		buf[15] = (unsigned char)m_savedStickSwap;
+		buf.data[15] = (signed char)m_savedStickSwap;
 	} else if (mode == 2) {
 		for (int i = 0; i < 14; i++) {
 			RemapEntry *entry = m_remapValues[s_remapRegOrder[i]];
-			if (entry != NULL)
-				buf[i] = (unsigned char)entry->currentCode;
+			buf.data[i] = (signed char)entry->currentCode;
 		}
-		buf[15] = (unsigned char)m_currentStickSwap;
+		buf.data[15] = (signed char)m_currentStickSwap;
 	}
 
-	sce_paf_memcpy(out, buf, sizeof(buf));
+	return buf;
 }
 
 int ButtonAssignHandler::lookupKeyRemapByte(const string &name, const unsigned char data[16])
@@ -293,9 +289,8 @@ void ButtonAssignHandler::onStartPageTransition(const char *pageId, SceInt32 typ
 			}
 		}
 		if (allZero) {
-			unsigned char defData[16];
-			buildKeyRemapArray(defData, 0);
-			sce_paf_memcpy(regData, defData, sizeof(regData));
+			KeyRemapData defData = buildKeyRemapArray(0);
+			sce_paf_memcpy(regData, defData.data, sizeof(regData));
 		}
 
 		for (map<string, RemapEntry *>::iterator it = m_remapValues.begin();
@@ -319,10 +314,9 @@ void ButtonAssignHandler::onStartPageTransition(const char *pageId, SceInt32 typ
 
 void ButtonAssignHandler::updateNaviButtons()
 {
-	unsigned char saved[16], current[16], defVal[16];
-	buildKeyRemapArray(saved, 1);
-	buildKeyRemapArray(current, 2);
-	buildKeyRemapArray(defVal, 0);
+	KeyRemapData saved = buildKeyRemapArray(1);
+	KeyRemapData current = buildKeyRemapArray(2);
+	KeyRemapData defVal = buildKeyRemapArray(0);
 
 	Plugin *plugin = Plugin::Find("accessibility_plugin");
 	ui::Scene *root = plugin->PageRoot(IDParam("button_change"));
@@ -332,7 +326,7 @@ void ButtonAssignHandler::updateNaviButtons()
 	ui::Widget *resetBtn = root->FindChild(IDParam("navi_reset"), 0);
 	if (resetBtn != NULL && resetBtn->IsInherit(ui::Button::TypeName())) {
 		ui::Button *btn = (ui::Button *)resetBtn;
-		if (sce_paf_memcmp(current, defVal, sizeof(current)) != 0)
+		if (current != defVal)
 			btn->Enable(false);
 		else
 			btn->Disable(false);
@@ -341,7 +335,7 @@ void ButtonAssignHandler::updateNaviButtons()
 	ui::Widget *confirmBtn = root->FindChild(IDParam("navi_confirm_kakutei"), 0);
 	if (confirmBtn != NULL && confirmBtn->IsInherit(ui::Button::TypeName())) {
 		ui::Button *btn = (ui::Button *)confirmBtn;
-		if (sce_paf_memcmp(current, saved, sizeof(current)) != 0)
+		if (current != saved)
 			btn->Enable(false);
 		else
 			btn->Disable(false);
@@ -388,10 +382,9 @@ SceInt32 ButtonAssignHandler::onCheckVisible(const char *elementId, bool *visibl
 		int enabled = 0;
 		DataAccessor *accessor = SceSystemSettingsCore_51A8F9FA();
 		accessor->getInt("/CONFIG/ACCESSIBILITY/keyremap_enable", &enabled);
-		unsigned char defVal[16], saved[16];
-		buildKeyRemapArray(defVal, 0);
-		buildKeyRemapArray(saved, 1);
-		if (enabled != 0 && sce_paf_memcmp(defVal, saved, 16) != 0) {
+		KeyRemapData defVal = buildKeyRemapArray(0);
+		KeyRemapData saved = buildKeyRemapArray(1);
+		if (enabled != 0 && (defVal != saved)) {
 			*visible = true;
 		} else {
 			bool isNonPort1Tv = false;
@@ -621,13 +614,10 @@ void ButtonAssignHandler::addLabelWidget(const TargetLabelInfo *info, const wcha
 void ButtonAssignHandler::addArrowWidget(const ArrowInfo *info, ui::Widget *parent)
 {
 	ui::Plane *arrow = new ui::Plane(parent, NULL);
-	math::v4 size(info->width, info->height, 0.0f, 0.0f);
-	arrow->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
-	math::v4 pos(info->posX, info->posY, 0.0f, 0.0f);
-	arrow->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	arrow->SetSize(math::v4(info->width, info->height, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	arrow->SetPos(math::v4(info->posX, info->posY, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	if (info->flip) {
-		math::v4 rot(0.0f, 3.1415927f, 0.0f, 0.0f);
-		arrow->SetRot(rot, 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+		arrow->SetRot(math::v4(0.0f, 3.1415927f, 0.0f, 0.0f), 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
 	}
 	intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(info->texId);
 	arrow->SetTexture(tex);
@@ -670,9 +660,8 @@ void ButtonAssignHandler::buildControllerDiagram(ui::Widget *parent)
 					addLabelWidget(m_ds4Targets[key], glyphStr, plane);
 				}
 			}
-			unsigned char saved[16];
-			buildKeyRemapArray(saved, 1);
-			if (saved[15] == 1) {
+			KeyRemapData saved = buildKeyRemapArray(1);
+			if (saved.data[15] == 1) {
 				addArrowWidget(m_ds4Buttons[string("L")], plane);
 				addArrowWidget(m_ds4Buttons[string("R")], plane);
 				wchar_t stickGlyph[2] = { 0xF89A, 0 };
@@ -704,9 +693,8 @@ void ButtonAssignHandler::buildControllerDiagram(ui::Widget *parent)
 					addLabelWidget(m_ds3Targets[key], glyphStr, plane);
 				}
 			}
-			unsigned char saved[16];
-			buildKeyRemapArray(saved, 1);
-			if (saved[15] == 1) {
+			KeyRemapData saved = buildKeyRemapArray(1);
+			if (saved.data[15] == 1) {
 				addArrowWidget(m_ds3Buttons[string("L")], plane);
 				addArrowWidget(m_ds3Buttons[string("R")], plane);
 				wchar_t stickGlyph[2] = { 0xF89A, 0 };
@@ -741,9 +729,8 @@ void ButtonAssignHandler::buildControllerDiagram(ui::Widget *parent)
 				addLabelWidget(m_vitaTargets[key], glyphStr, plane);
 			}
 		}
-		unsigned char saved[16];
-		buildKeyRemapArray(saved, 1);
-		if (saved[15] == 1) {
+		KeyRemapData saved = buildKeyRemapArray(1);
+		if (saved.data[15] == 1) {
 			addArrowWidget(m_vitaButtons[string("L")], plane);
 			addArrowWidget(m_vitaButtons[string("R")], plane);
 			wchar_t stickGlyph[2] = { 0xF89A, 0 };
@@ -886,10 +873,9 @@ SceInt32 ButtonAssignHandler::onPress(const char *elementId, const char *newValu
 	}
 
 	if (sce_paf_strcmp(elementId, "navi_confirm_kakutei") == 0) {
-		unsigned char data[16];
-		buildKeyRemapArray(data, 2);
+		KeyRemapData data = buildKeyRemapArray(2);
 		DataAccessor *accessor = SceSystemSettingsCore_51A8F9FA();
-		accessor->setBinary("/CONFIG/ACCESSIBILITY/keyremap_data", data, sizeof(data));
+		accessor->setBinary("/CONFIG/ACCESSIBILITY/keyremap_data", data.data, sizeof(data.data));
 	}
 	return 0;
 }
