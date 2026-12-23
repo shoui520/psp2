@@ -173,7 +173,9 @@ WifiWpsController::~WifiWpsController()
 
 const wchar_t *WifiWpsController::GetTitleText(void)
 {
-	return wifiGetString(IDParam((m_mode == 1) ? 0xE1E33705u : 0xF31A19E0u));
+	if (m_mode == 1)
+		return wifiGetString(IDParam("", 0xE1E33705u));
+	return wifiGetString(IDParam("", 0xF31A19E0u));
 }
 
 void WifiWpsController::CloseCurrentPage(void)

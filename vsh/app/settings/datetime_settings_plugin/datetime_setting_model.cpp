@@ -24,6 +24,7 @@ int32_t SceShellUtil_40DFAC6B(const wchar_t *dateFmt, const wchar_t *timeFmt);
 
 int rtcUtilSetLocalTime(const SceDateTime *localTime);
 int rtcUtilSetConf(int dateFormat, int timeFormat, int regTimeZone, int autoSummerTime);
+int rtcUtilHasSummerTime(int regTimeZone);
 
 DateTimeSettingsModel::~DateTimeSettingsModel()
 {
@@ -162,7 +163,7 @@ SceInt32 DateTimeSettingsModel::SetAutoSummerTime(SceInt32 enable)
 /* 0x81186ec2 */
 bool DateTimeSettingsModel::HasSummerTime()
 {
-	return m_timeZone >= 0 && m_timeZone < 122;
+	return rtcUtilHasSummerTime(m_timeZone) != 0;
 }
 
 SceInt32 DateTimeSettingsModel::GetDateFormat()

@@ -838,4 +838,11 @@ int rtcUtilSetConf(int dateFormat, int timeFormat, int regTimeZone, int autoSumm
 	shellRtcUtilSync(true);
 	return 0;
 }
+
+int rtcUtilHasSummerTime(int regTimeZone)
+{
+	if (regTimeZone < 0 || regTimeZone >= 122)
+		return 0;
+	return rtcUtilGetTimeZoneEntry((unsigned int)regTimeZone)->hasDst;
+}
 #endif

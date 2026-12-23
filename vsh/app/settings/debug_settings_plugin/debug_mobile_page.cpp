@@ -58,7 +58,7 @@ static void onSecretKeyTriggered(void)
 	UIManager::reloadPage(false, NULL);
 }
 
-static SceInt32 debugMobileUsbSetting(const char *elementId, const char *value)
+SceInt32 debugMobileUsbSetting(const char *elementId, const char *value)
 {
 	if (sce_paf_strcmp(elementId, "id_mobile_usb_setting") == 0) {
 		if (sce_paf_strcmp(value, "0") != 0)
