@@ -246,6 +246,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_store.cpp
 	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_file.cpp
 	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_reader.cpp
+	${PSP2_SRC}/vsh/app/shell/src/livespace_db/theme_param.cpp
 	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_loader.cpp
 	${PSP2_SRC}/vsh/app/shell/src/nsx/nsx_xml_sax.cpp
 	${PSP2_SRC}/vsh/app/photocam/utility/photo_export/server/mpo_parser.c
@@ -817,6 +818,7 @@ set_source_files_properties(${SETTINGS_ROOT}/console_info_plugin/legal_informati
 )
 set_source_files_properties(${SETTINGS_ROOT}/console_info_plugin/psm_runtime_settings.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN48_GLOBAL__N__24_psm_runtime_settings_cpp_4d27bb0414RegistBgdlAnimC1ERKN3paf4math2v4E"
+	COMPILE_DEFINITIONS "PAF_STRING_NOINLINE_NE_CSTR"
 )
 set_source_files_properties(${SETTINGS_ROOT}/reset_plugin/reset_plugin.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorINS_7IDParamENS_9allocatorIS1_EEE9push_backERKS1_+_ZN17ResetSequenceBaseC2EPN3paf2ui5SceneERKNS0_7IDParamES6_S6_S6_S6_"
@@ -936,7 +938,7 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wiza
 	COMPILE_OPTIONS "-Xnoinline=_ZN10PageWizard13CloseAllPagesEv"
 )
 set_source_files_properties(${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_viewctrl.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_ZN20SystemUpdateViewCtrl15OpenErrorDialogERK27CommonGuiMessageDialogParamii+_ZN3paf6vectorI26CommonGuiMessageDialogItemNS_9allocatorIS1_EEEC1ERKS4_"
+	COMPILE_OPTIONS "-Xnoinline=_ZN20SystemUpdateViewCtrl15OpenErrorDialogE27CommonGuiMessageDialogParamii+_ZN3paf6vectorI26CommonGuiMessageDialogItemNS_9allocatorIS1_EEEC1ERKS4_"
 )
 set_source_files_properties(${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_search_updatelist.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_IS6_EEEaSERKS8_+_Z31systemUpdateReadLocalPupVersionPKcPN3paf12basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEE"

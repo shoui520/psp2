@@ -516,7 +516,7 @@ SystemUpdateResult SystemUpdateViewCtrl::CheckAlreadyDownloaded(
 }
 
 int SystemUpdateViewCtrl::OpenErrorDialog(
-	const CommonGuiMessageDialogParam &param, int err, int detail)
+	CommonGuiMessageDialogParam param, int err, int detail)
 {
 	(void)err;
 	(void)detail;

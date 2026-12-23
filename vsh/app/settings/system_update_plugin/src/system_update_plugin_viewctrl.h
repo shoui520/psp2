@@ -50,7 +50,7 @@ public:
 
 	void ShowDialog(paf::wstring message, int dialogType, bool flag);
 	SystemUpdateResult CheckAlreadyDownloaded(paf::Plugin *plugin, bool *outShown);
-	int OpenErrorDialog(const CommonGuiMessageDialogParam &param, int err, int detail);
+	int OpenErrorDialog(CommonGuiMessageDialogParam param, int err, int detail);
 	void ShowError(int err, int detail);
 	void SetupDebugListView(paf::ui::Widget *root);
 	paf::string GetDebugSelectedPath(paf::ui::Widget *button);
