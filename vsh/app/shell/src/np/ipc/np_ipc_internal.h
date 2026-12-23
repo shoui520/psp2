@@ -557,11 +557,6 @@ extern int npOAuthGetAuthorizationCodeWithRedirect(int reqHandle,
 
 /* Crypto helpers for device token & account hash (0x81417F9C, 0x8144A2C0..0x8144A482) */
 #include <libsha256.h>
-extern int shellDesSetKey(SceUInt32 *subkeys, SceUInt32 reserved, SceUInt32 keyLo, SceUInt32 keyHi);	/* 0x8144A482 */
-extern SceUInt64 shellDesEncryptBlock(const SceUInt32 *subkeys, SceUInt32 reserved,
-				      SceUInt32 blockLo, SceUInt32 blockHi);				/* 0x8144A2C0 */
-extern SceUInt64 shellDesDecryptBlock(const SceUInt32 *subkeys, SceUInt32 reserved,
-				      SceUInt32 blockLo, SceUInt32 blockHi);				/* 0x8144A30A */
 
 /* Commerce2 lower-layer session/HTTP helpers (0x812BD5D4..0x812BDAA4, 0x8132DA00..0x8132DA08) */
 #include "../commerce2/np_commerce2_core.h"

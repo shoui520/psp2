@@ -1391,7 +1391,7 @@ int AppDbGetAppInfo(ActivityDbConnection *connection, const paf::string *titleId
 				while ((result = statement->Step(1)) == 0) {
 					result = AppDbReadAppInfoRow(&statement, info);
 					if (result != 0)
-						break;
+						return result;
 				}
 				if (result == 1)
 					result = (*info)->size() == 0 ? LSDB_ERROR_NOT_FOUND : 0;
