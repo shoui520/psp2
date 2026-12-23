@@ -45,11 +45,9 @@ SceInt32 PsnSubaccountPage::onPress(const char *elementId, const char *, paf::ui
 {
 	if (sce_paf_strncmp(elementId, "change_subaccount", 17) == 0) {
 		paf::string s(elementId);
-		SceSize pos = s.find_last_of("_");
-		if (pos != paf::string::npos) {
-			paf::string num = s.substr(pos + 1, paf::string::npos);
-			psnSetChangeSubaccountTarget(sce_paf_atoi(num.c_str()));
-		}
+		SceSize pos = s.find_last_of("_", s.size(), 1);
+		SceInt32 idx = sce_paf_atoi(s.substr(pos + 1, paf::string::npos).c_str());
+		psnSetChangeSubaccountTarget(idx);
 	}
 	return 0;
 }

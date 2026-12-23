@@ -112,8 +112,7 @@ void PsnFormPageBase::onSendComplete(SceInt32 result, bool forceSignin)
 {
 	psnCloseBusyDialog();
 	if (result == 0) {
-		if (m_sendButton != NULL)
-			static_cast<paf::ui::ButtonBase *>(m_sendButton)->Disable(false);
+		static_cast<paf::ui::ButtonBase *>(m_sendButton)->Disable(false);
 		m_sendEnabled = false;
 		if (forceSignin) {
 			psnForceSignin(this);
@@ -124,6 +123,13 @@ void PsnFormPageBase::onSendComplete(SceInt32 result, bool forceSignin)
 	}
 	if (result == PSN_ERR_INVALID_STATE) {
 		psnPopPage(this);
+		return;
+	}
+	if (result == static_cast<SceInt32>(0x80550F93u) &&
+	    psnAccountManagerGetLastServerError() > 0) {
+		static_cast<paf::ui::ButtonBase *>(m_sendButton)->Disable(false);
+		m_sendEnabled = false;
+		psnShowValidationError(psnAccountManagerGetLastServerError());
 		return;
 	}
 	if (psnAccountManagerIsSessionError(result)) {

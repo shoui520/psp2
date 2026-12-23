@@ -42,14 +42,25 @@ static paf::common::SharedPtr<paf::File> policyCreateHttpFileCb(const char *path
 
 static void initPolicyCacheImageOption(paf::cache::CacheImage::Option &opt)
 {
-	sce_paf_memset(&opt, 0, sizeof(opt));
 	opt.auto_delete = true;
 	opt.retry = true;
 	opt.retry_count = -1;
 	opt.reserved = true;
+	opt.read_size = 0;
+	opt.read_offset = 0;
+	opt.max_size_kb = 0;
 	opt.open_func = policyCreateHttpFileCb;
+	opt.open_userdata = NULL;
+	opt.sub_rect = paf::image::ImageRect(0, 0, 0, 0);
+	opt.scale.w = 0;
+	opt.scale.h = 0;
+	opt.resize_type = static_cast<paf::image::ImageResizeType>(0);
 	opt.direct_load = true;
+	opt.image_order = static_cast<ImageOrder>(0);
 	opt.image_order_param = -1;
+	opt.check_image = NULL;
+	opt.check_image_userdata = NULL;
+	opt.surface_flag = false;
 }
 
 class PolicyHttpCb : public PsnHttpCallback {
@@ -93,10 +104,7 @@ public:
 PsnPolicyViewPage::PsnPolicyViewPage()
 	: PsnPageHandlerBase(),
 	  m_readyFlag(false),
-	  m_richText(NULL),
-	  m_busyIndicator(NULL),
-	  m_imageCache(NULL),
-	  m_cacheMgr(NULL)
+	  m_richText(NULL)
 {
 	PsnImageCacheParam param;
 	param.name = "psn_policies_image_cacheman";
@@ -113,7 +121,6 @@ PsnPolicyViewPage::PsnPolicyViewPage()
 PsnPolicyViewPage::~PsnPolicyViewPage()
 {
 	psnImageCacheDestroy(m_imageCache);
-	m_imageCache = NULL;
 }
 
 void PsnPolicyViewPage::onPageInit(void)
@@ -135,8 +142,7 @@ void PsnPolicyViewPage::onPageClose(void)
 		m_richText = NULL;
 	}
 	s_policyHttpReady = false;
-	if (g_psnPageHttpClient != NULL)
-		g_psnPageHttpClient->cancelAll();
+	g_psnPageHttpClient->cancelAll();
 	if (m_cacheMgr != NULL)
 		m_cacheMgr->MakeSpaceSurfacePool();
 	s_policyHttpReaderCtx.reset();

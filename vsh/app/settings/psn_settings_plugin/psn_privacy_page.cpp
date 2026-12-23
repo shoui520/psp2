@@ -156,8 +156,9 @@ public:
 			onSendComplete(0, false);
 			return;
 		}
-		if ((this->*kSteps[s_privacySaveStep].isDirty)()) {
-			(this->*kSteps[s_privacySaveStep].sendFn)(new SaveCallback(this));
+		const StepEntry &step = kSteps[s_privacySaveStep];
+		if ((this->*step.isDirty)()) {
+			(this->*step.sendFn)(new SaveCallback(this));
 		} else {
 			++s_privacySaveStep;
 			saveNextStep();
@@ -205,9 +206,7 @@ public:
 };
 
 PsnPrivacyPage::PsnPrivacyPage()
-	: PsnFormPageBase(),
-	  m_friendListPrivacy(4), m_activityPrivacy(4), m_trophyPrivacy(4),
-	  m_friendRequest(4), m_messageReceive(4)
+	: PsnFormPageBase()
 {
 }
 

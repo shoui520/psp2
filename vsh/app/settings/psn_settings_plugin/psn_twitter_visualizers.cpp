@@ -62,7 +62,7 @@ SceInt32 TwitterAppSaveJob::Run()
 }
 
 TwitterAppVisualizer::TwitterAppVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin, const paf::string &titleId)
-	: AppConfigVisualizer(parent, plugin, titleId)
+	: AppConfigVisualizer(parent, plugin, paf::string(titleId))
 {
 	paf::IDParam tmplId(0xAE6947C0u);
 	paf::IDParam itemId(0x63678FEEu);
@@ -86,16 +86,14 @@ void TwitterAppVisualizer::Start()
 	m_restricted = true;
 	ensureAppIconSimple(60.0f);
 	paf::ui::AppIconSimple *icon = getAppIconSimple();
-	if (icon != NULL && m_plugin != NULL) {
+	{
 		paf::IDParam texId(0x1DDD0E08u);
 		paf::intrusive_ptr<paf::graph::Surface> tex = m_plugin->GetTexture(texId);
-		icon->SetTexture(tex, 0, 0);
+		static_cast<paf::ui::Widget *>(icon)->SetTexture(tex);
 	}
 	initTitle(452.0f);
 	bindCheckBox();
-	paf::ui::CheckBox *cb = findCheckBox();
-	if (cb != NULL)
-		cb->SetCheck(false, -0.1f, false);
+	findCheckBox()->SetCheck(false, -0.1f, false);
 	enqueueInfoLoad();
 	AppConfigVisualizer::Start();
 }
@@ -119,13 +117,10 @@ AppConfigSaveJob *TwitterAppVisualizer::createSaveJob()
 
 void TwitterAppVisualizer::onCheckBoxChanged(bool checked)
 {
-	paf::string val = checked ? "1" : "0";
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (checked && ctx != NULL && ctx->isTwitterRestricted()) {
+	paf::string val(checked ? "1" : "0");
+	if (checked && TwitterSettingsContext::getInstance()->isTwitterRestricted()) {
 		val = "-1";
-		paf::ui::CheckBox *cb = findCheckBox();
-		if (cb != NULL)
-			cb->SetCheck(false, -0.1f, false);
+		findCheckBox()->SetCheck(false, -0.1f, false);
 	} else {
 		m_value = checked ? 1 : 0;
 		enqueueSave();
@@ -134,7 +129,7 @@ void TwitterAppVisualizer::onCheckBoxChanged(bool checked)
 }
 
 TwitterDeleteVisualizer::TwitterDeleteVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin, const paf::string &titleId)
-	: AppConfigVisualizer(parent, plugin, titleId)
+	: AppConfigVisualizer(parent, plugin, paf::string(titleId))
 {
 	paf::IDParam tmplId(0x56E70871u);
 	paf::IDParam itemId(0x63678FEEu);
@@ -156,22 +151,19 @@ const char *TwitterDeleteVisualizer::GetTypeName() const
 void TwitterDeleteVisualizer::Start()
 {
 	paf::ui::Plane *plane = findIconPlane();
-	if (plane != NULL) {
-		plane->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
-		paf::math::v4 white(1.0f, 1.0f, 1.0f, 1.0f);
-		plane->SetColor(white, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
-		if (mainPlugin != NULL) {
-			paf::IDParam texId(0x68ECC7C3u);
-			paf::intrusive_ptr<paf::graph::Surface> tex = mainPlugin->GetTexture(texId);
-			plane->SetTexture(tex, 0, 0);
-		}
+	plane->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+	paf::math::v4 white(1.0f, 1.0f, 1.0f, 1.0f);
+	plane->SetColor(white, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+	{
+		paf::IDParam texId(0x68ECC7C3u);
+		paf::intrusive_ptr<paf::graph::Surface> tex = mainPlugin->GetTexture(texId);
+		static_cast<paf::ui::Widget *>(plane)->SetTexture(tex);
 	}
 	initTitle(462.0f);
-	if (m_plugin != NULL) {
+	{
 		paf::IDParam msgId(0xAC7ED046u);
-		const wchar_t *text = m_plugin->GetString(msgId);
-		paf::wstring title(text != NULL ? text : L"");
+		paf::wstring title(m_plugin->GetString(msgId));
 		setTitleText(title);
 	}
 	bindButton();

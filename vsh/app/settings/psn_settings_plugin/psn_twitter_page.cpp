@@ -63,9 +63,7 @@ void PsnTwitterPage::onPageInit(void)
 {
 	m_fileList = NULL;
 	m_focusIdx = -1;
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx != NULL)
-		ctx->setNeedReload(false);
+	TwitterSettingsContext::getInstance()->setNeedReload(false);
 	psnPageInitSteps(this, kTwitterInitSteps, 2);
 }
 
@@ -91,9 +89,7 @@ void PsnTwitterPage::startLoadIfReady(void)
 void PsnTwitterPage::onPreCreate(void)
 {
 	m_focusIdx = 0;
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx != NULL)
-		ctx->setNeedReload(true);
+	TwitterSettingsContext::getInstance()->setNeedReload(true);
 	startLoadIfReady();
 }
 
@@ -105,14 +101,10 @@ void PsnTwitterPage::onBack(void)
 void PsnTwitterPage::onPageClose(void)
 {
 	if (m_fileList != NULL) {
-		paf::intrusive_ptr<paf::ui::filelist::SegmentSource> segSrc(m_fileList->m_segment_source);
-		if (segSrc.get() != NULL) {
-			paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc = segSrc->GetCellSource(0, 0);
-			if (cellSrc.get() != NULL) {
-				AppConfigCellSource *appCell = static_cast<AppConfigCellSource *>(cellSrc.get());
-				appCell->cancelLoad();
-			}
-		}
+		AppConfigCellSource *appCell = static_cast<AppConfigCellSource *>(
+			paf::intrusive_ptr<paf::ui::filelist::SegmentSource>(m_fileList->m_segment_source)->GetCellSource(0, 0).get());
+		if (appCell != NULL)
+			appCell->cancelLoad();
 		m_fileList = NULL;
 		psnCloseBusyDialog();
 	}
@@ -149,9 +141,8 @@ void PsnTwitterPage::onPostCreate(const char *elementId, paf::ui::Widget *w)
 SceInt32 PsnTwitterPage::onPress(const char *elementId, const char *value, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "item") == 0) {
-		if (value != NULL && sce_paf_strcmp(value, "-1") == 0) {
-			TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-			if (ctx != NULL && ctx->isTwitterRestricted()) {
+		if (sce_paf_strcmp(value, "-1") == 0) {
+			if (TwitterSettingsContext::getInstance()->isTwitterRestricted()) {
 				psnShowErrorDialog(PSN_ERR_SUBACCOUNT_DENIED, new TwitterRestrictedDialogCallback());
 				return static_cast<SceInt32>(0x8010084Cu);
 			}
@@ -164,9 +155,7 @@ SceInt32 PsnTwitterPage::onPress(const char *elementId, const char *value, paf::
 
 void PsnTwitterPage::onPostEvent(void)
 {
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx != NULL)
-		ctx->setNeedReload(true);
+	TwitterSettingsContext::getInstance()->setNeedReload(true);
 	startLoadIfReady();
 }
 
@@ -266,9 +255,7 @@ SceInt32 PsnTwitterDeletePage::onPress(const char *elementId, const char *, paf:
 
 void PsnTwitterDeletePage::onPostEvent(void)
 {
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx != NULL)
-		ctx->setNeedReload(true);
+	TwitterSettingsContext::getInstance()->setNeedReload(true);
 }
 
 void PsnTwitterDeletePage::onDeleteDone(void)

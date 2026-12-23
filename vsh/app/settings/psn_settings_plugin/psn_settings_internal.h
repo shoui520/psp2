@@ -616,7 +616,6 @@ void psnCommerce2Abort(void);
 void psnCommerce2Term(void);
 bool psnCommerce2IsBusy(void);
 void psnCommerce2Enqueue(PsnCommerce2Request *req, PsnCommerce2Callback *cb);
-SceUInt32 psnCommerce2GetErrorFlags(void);
 SceInt32 psnCommerce2GetSessionInfo(void);
 void psnHttpXmlInit(void);
 void psnHttpXmlResetState(void);
@@ -655,6 +654,7 @@ void psnNetCtlTerm(void);
 SceInt32 psnNetCtlGetInitResult(void);
 void psnCloseBusyDialog(void);
 void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *));
+void psnOnSigninComplete(SceInt32 result, void *arg);
 void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb);
 void psnDeactivateAllSystems(PsnDeactivateCallback *cb);
 void psnAbortAllJobs(void);
@@ -698,7 +698,7 @@ void psnNotifyProfilePanelChanged(void);
 void psnMarkInitDone(void);
 void psnSignOut(PsnPageHandlerBase *page);
 void psnOpenSubPage(PsnPageHandlerBase *page, const char *xmlName, SceInt32 flags);
-void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
+SceInt32 psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
 void psnShowErrorDialogModal(SceInt32 errorCode);
 void psnFormatErrorString(PsnPageHandlerBase *page, SceInt32 errorCode, paf::wstring *outStr);
 void *psnPageManagerGetImageCache(void);
@@ -795,8 +795,7 @@ public:
 	virtual ~PsnMemberEventListener() {}
 	virtual int32_t Do(int32_t, paf::ui::Handler *, paf::ui::Event *e)
 	{
-		if (m_obj != NULL && m_fn != NULL)
-			(m_obj->*m_fn)(e);
+		(m_obj->*m_fn)(e);
 		return 0;
 	}
 	T *m_obj;

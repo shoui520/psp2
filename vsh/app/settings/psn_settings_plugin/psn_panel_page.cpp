@@ -43,6 +43,7 @@ public:
 	bool m_reservedFlag;       /* +0x40 */
 	bool m_closing;            /* +0x41 */
 	void *m_imageCache;        /* +0x44 */
+	SceInt32 m_panelReserved;  /* +0x48 */
 };
 
 static SceInt32 panelGetItemInfo(SceInt32 idx, const char **outUrl, SceUInt32 *outColor);
@@ -104,12 +105,9 @@ void PsnPanelPage::onPageClose(void)
 {
 	psnAbortAllJobs();
 	psnTermImageGridListView();
-	if (m_pageWidget != NULL) {
-		paf::IDParam listId(0x6E794CA8u);
-		paf::ui::Widget *list = m_pageWidget->FindChild(listId, 0);
-		if (list != NULL)
-			list->DeleteEventCallback(0, NULL, NULL);
-	}
+	paf::ui::Widget *list = m_pageWidget->FindChild(paf::IDParam(0x6E794CA8u), 0);
+	if (list != NULL)
+		list->DestroyWidget();
 }
 
 SceInt32 PsnPanelPage::onCheckVisible(const char *, bool *visible)

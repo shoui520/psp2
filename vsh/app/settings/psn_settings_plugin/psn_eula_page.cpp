@@ -48,14 +48,25 @@ static paf::common::SharedPtr<paf::File> eulaCreateHttpFileCb(const char *path, 
 
 static void initCacheImageOption(paf::cache::CacheImage::Option &opt)
 {
-	sce_paf_memset(&opt, 0, sizeof(opt));
 	opt.auto_delete = true;
 	opt.retry = true;
 	opt.retry_count = -1;
 	opt.reserved = true;
+	opt.read_size = 0;
+	opt.read_offset = 0;
+	opt.max_size_kb = 0;
 	opt.open_func = eulaCreateHttpFileCb;
+	opt.open_userdata = NULL;
+	opt.sub_rect = paf::image::ImageRect(0, 0, 0, 0);
+	opt.scale.w = 0;
+	opt.scale.h = 0;
+	opt.resize_type = static_cast<paf::image::ImageResizeType>(0);
 	opt.direct_load = true;
+	opt.image_order = static_cast<ImageOrder>(0);
 	opt.image_order_param = -1;
+	opt.check_image = NULL;
+	opt.check_image_userdata = NULL;
+	opt.surface_flag = false;
 }
 
 class EulaScrollBarController : public paf::ui::ScrollViewScrollBarController {
@@ -146,15 +157,12 @@ PsnEulaPage::~PsnEulaPage()
 {
 	s_activeEulaPage = NULL;
 	psnImageCacheDestroy(m_imageCache);
-	m_imageCache = NULL;
 }
 
 void psnSetEulaLocale(SceInt32 locale)
 {
 	s_eulaLocale = locale;
-	const char *lang = psnAccountManagerGetLangCode(locale);
-	if (lang != NULL)
-		sce_paf_strlcpy(s_eulaLangBuf, lang, sizeof(s_eulaLangBuf));
+	sce_paf_strlcpy(s_eulaLangBuf, psnAccountManagerGetLangCode(locale), sizeof(s_eulaLangBuf));
 }
 
 void psnSetEulaCallback(PsnEulaCallback cb)
@@ -188,8 +196,7 @@ void PsnEulaPage::onPageClose(void)
 		m_richText = NULL;
 	}
 	s_eulaHttpReady = false;
-	if (g_psnPageHttpClient != NULL)
-		g_psnPageHttpClient->cancelAll();
+	g_psnPageHttpClient->cancelAll();
 	if (m_cacheMgr != NULL)
 		m_cacheMgr->MakeSpaceSurfacePool();
 	s_eulaHttpReaderCtx.reset();

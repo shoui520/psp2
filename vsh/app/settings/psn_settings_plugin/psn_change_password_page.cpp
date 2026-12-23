@@ -38,27 +38,21 @@ public:
 		PsnFormPageBase::onPostCreate(elementId, widget);
 		if (sce_paf_strcmp(elementId, "signin_id") == 0) {
 			psnSetFieldHint(this, widget, 0x7BDF597Du);
-			paf::IDParam valId(0x4C5DFE96u); /* menuitem_value */
-			paf::ui::Widget *valWidget = widget->FindChild(valId, 0);
+			paf::ui::Widget *valWidget = widget->FindChild(paf::IDParam(0x4C5DFE96u), 0);
 			if (valWidget != NULL) {
 				const wchar_t *idStr = (s_changePwTarget != 0)
 					? psnAccountManagerGetSubaccountSigninId(s_changePwTarget - 1)
 					: psnAccountManagerGetMasterSigninId();
-				if (idStr != NULL) {
-					m_signinId.assign(idStr, sce_paf_wcslen(idStr));
-					paf::wstring display(idStr);
-					valWidget->SetString(display);
-				}
+				m_signinId.assign(idStr);
+				valWidget->SetString(paf::wstring(idStr));
 			}
 		}
 		if (sce_paf_strcmp(elementId, "password1") == 0) {
 			psnSetupPasswordField(this, widget, &m_helpItems);
-			psnSetNoticeText(this, widget, "password_notice1", 0x0D7F17E3u, 2);
-			paf::IDParam titleId(0x2FBCDEAEu); /* menuitem_title */
-			m_pw1Title = widget->FindChild(titleId, 0);
+			psnSetNoticeText(this, widget->m_parent, "password_notice1", 0x0D7F17E3u, 2);
+			m_pw1Title = widget->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
 		} else if (sce_paf_strcmp(elementId, "password2") == 0) {
-			paf::IDParam titleId(0x2FBCDEAEu); /* menuitem_title */
-			m_pw2Title = widget->FindChild(titleId, 0);
+			m_pw2Title = widget->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
 		}
 	}
 
@@ -129,7 +123,7 @@ public:
 	Element *m_pw2Elem;                     /* +0x50 */
 	paf::ui::Widget *m_pw1Title;            /* +0x54 */
 	paf::ui::Widget *m_pw2Title;            /* +0x58 */
-	paf::vector<paf::ui::Widget *> m_helpItems; /* +0x5c */
+	paf::vector<CommonGuiListDialogItem> m_helpItems; /* +0x5c */
 	paf::wstring m_pw1;                     /* +0x6c */
 	paf::wstring m_pw2;                     /* +0x78 */
 	paf::wstring m_signinId;                /* +0x84 */

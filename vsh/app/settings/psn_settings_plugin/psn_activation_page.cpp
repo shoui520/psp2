@@ -96,9 +96,7 @@ PsnActivationPage::PsnActivationPage()
 	: PsnPageHandlerBase(),
 	  m_readyVisible(false),
 	  m_done(false),
-	  m_deactivateTextWidget(NULL),
-	  m_okButton(NULL),
-	  m_cancelButton(NULL)
+	  m_deactivateTextWidget(NULL)
 {
 }
 
@@ -132,12 +130,8 @@ void PsnActivationPage::showDeactivateConfirmDialog(SceInt32 contentType)
 
 void PsnActivationPage::showServiceUnavailableDialog(void)
 {
-	if (g_psnPlugin == NULL)
-		return;
-	paf::IDParam id(0x546E63C5u); /* msg_error_this_service_unavailable_your_country */
-	const wchar_t *str = g_psnPlugin->GetString(id);
+	paf::wstring msg(g_psnPlugin->GetString(paf::IDParam(0x546E63C5u)));
 	paf::wstring title;
-	paf::wstring msg(str != NULL ? str : L"");
 	SceCommonGuiDialog_FA31832E(g_psnPlugin, title, msg, &SceCommonGuiDialog_AF75CA6D,
 		new ServiceUnavailableDialogCb(this));
 }
@@ -146,10 +140,6 @@ void PsnActivationPage::startActivationAction(void)
 {
 	m_readyVisible = true;
 	const char *id = m_pageId;
-	if (id == NULL) {
-		psnReloadPage();
-		return;
-	}
 	if (sce_paf_strcmp(id, "video_activation") == 0) {
 		if (psnAccountManagerHasVideoService() || psnAccountManagerHasVideoService2())
 			psnReloadPage();
@@ -291,12 +281,8 @@ void PsnActivationCallback::onComplete(SceInt32 result)
 		return;
 	}
 	m_page->m_done = true;
-	paf::ui::Widget *okBtn = m_page->m_okButton;
-	okBtn->Show(0xff, NULL, NULL, 0.0f);
-	ScePafWidget_FF5BC957(okBtn, NULL, 2, 0.0f, NULL);
-	paf::ui::Widget *cancelBtn = m_page->m_cancelButton;
-	cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
-	ScePafWidget_4588699E(cancelBtn, NULL, 2, 0.0f, NULL);
+	m_page->m_okButton->Show(0xff, NULL, NULL, 0.0f);
+	m_page->m_cancelButton->Hide(0xff, NULL, NULL, 0.0f);
 	psnReloadPage();
 }
 
@@ -311,12 +297,8 @@ void PsnDeactivateAllCallback::onComplete(SceInt32 result)
 		return;
 	}
 	m_page->m_done = true;
-	paf::ui::Widget *okBtn = m_page->m_okButton;
-	okBtn->Show(0xff, NULL, NULL, 0.0f);
-	ScePafWidget_FF5BC957(okBtn, NULL, 2, 0.0f, NULL);
-	paf::ui::Widget *cancelBtn = m_page->m_cancelButton;
-	cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
-	ScePafWidget_4588699E(cancelBtn, NULL, 2, 0.0f, NULL);
+	m_page->m_okButton->Show(0xff, NULL, NULL, 0.0f);
+	m_page->m_cancelButton->Hide(0xff, NULL, NULL, 0.0f);
 	psnReloadPage();
 }
 
@@ -331,8 +313,7 @@ void DeactivateConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType
 	if (eventType == 4) {
 		if (m_contentType == 0 || m_contentType == 2) {
 			m_needCloseApps = true;
-			if (m_page->m_deactivateTextWidget != NULL)
-				m_page->m_deactivateTextWidget->Hide(0xff, NULL, NULL, 0.0f);
+			m_page->m_deactivateTextWidget->Hide(0xff, NULL, NULL, 0.0f);
 		} else {
 			psnAccountManagerSetActivation(m_contentType, false,
 				new PsnActivationCallback(m_page));
@@ -349,8 +330,7 @@ void DeactivateConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType
 void CloseAppsConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType)
 {
 	if (eventType == 4) {
-		if (m_page->m_deactivateTextWidget != NULL)
-			m_page->m_deactivateTextWidget->Show(0xff, NULL, NULL, 0.0f);
+		m_page->m_deactivateTextWidget->Show(0xff, NULL, NULL, 0.0f);
 		psnAccountManagerSetActivation(m_contentType, false,
 			new PsnActivationCallback(m_page));
 	} else {

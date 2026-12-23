@@ -39,26 +39,21 @@ public:
 PsnChangeSubaccountPage::PsnChangeSubaccountPage()
 	: PsnFormPageBase(),
 	  m_dirty(false),
-	  m_chatRestrict(false),
-	  m_contentRestrict(false),
-	  m_purchaseLimit(-1),
-	  m_limitCount(0),
 	  m_limits(NULL)
 {
 	const wchar_t *signinId = psnAccountManagerGetSubaccountSigninId(s_targetSubaccountIdx);
-	paf::wstring ws(signinId != NULL ? signinId : L"");
-	m_titleText = ws;
+	m_titleText = paf::wstring(signinId);
 
 	psnAccountManagerGetSubaccountControls(s_targetSubaccountIdx,
 		&m_contentRestrict, &m_chatRestrict, &m_purchaseLimit);
 
 	SceUInt32 count = 0;
-	const SceInt32 *limits = NULL;
+	const SceInt32 *limits;
 	psnAccountManagerGetPurchaseLimits(&count, &limits);
 	m_limitCount = count;
-	if (count != 0 && limits != NULL) {
+	if (count != 0) {
 		m_limits = new SceInt32[count];
-		for (SceUInt32 i = 0; i < count; ++i)
+		for (SceUInt32 i = 0; i < m_limitCount; ++i)
 			m_limits[i] = limits[i];
 	}
 }
@@ -124,13 +119,8 @@ SceInt32 PsnChangeSubaccountPage::onGetValue(const char *elementId, Element *ele
 			ScePafMisc_B45A7521(&enc);
 		}
 		ListItemElement *unlimited = new ListItemElement(true);
-		const wchar_t *unlimStr = NULL;
-		if (g_psnPlugin != NULL) {
-			paf::IDParam id(0xFEA542DDu); /* msg_unlimited */
-			unlimStr = g_psnPlugin->GetString(id);
-		}
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, unlimStr != NULL ? unlimStr : L"", 2);
+		ScePafMisc_DCBA2BD4(&enc, g_psnPlugin->GetString(paf::IDParam(0xFEA542DDu)), 2);
 		SceAppSettings_5FD4997E(unlimited, "title", ScePafMisc_A7C6AF5C(&enc));
 		SceAppSettings_5FD4997E(unlimited, "value", "nolimit");
 		listElem->addChild(unlimited);
@@ -177,9 +167,9 @@ SceInt32 PsnChangeSubaccountPage::onPress(const char *elementId, const char *val
 	}
 
 	if (changed) {
-		bool origContent = false;
-		bool origChat = false;
-		SceInt32 origLimit = -1;
+		bool origContent;
+		bool origChat;
+		SceInt32 origLimit;
 		psnAccountManagerGetSubaccountControls(s_targetSubaccountIdx,
 			&origContent, &origChat, &origLimit);
 		if (origContent == m_contentRestrict && origChat == m_chatRestrict &&
@@ -214,8 +204,7 @@ SceInt32 PsnChangeSubaccountPage::onSend(void)
 
 void ChangeSubaccountSendCb::onComplete(SceInt32 result)
 {
-	if (m_page != NULL)
-		m_page->onSendComplete(result, true);
+	m_page->onSendComplete(result, true);
 }
 
 PsnPageHandlerBase *psnCreateChangeSubaccountPage(void)

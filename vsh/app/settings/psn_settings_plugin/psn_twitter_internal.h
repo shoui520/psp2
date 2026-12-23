@@ -17,10 +17,7 @@ public:
 	virtual void loadParentalConfig();
 
 	static void createInstance();
-	static TwitterSettingsContext *getInstance()
-	{
-		return static_cast<TwitterSettingsContext *>(AppConfigContextBase::getInstance());
-	}
+	static TwitterSettingsContext *getInstance();
 
 	bool isTwitterRestricted();
 	bool getNeedReload() const;

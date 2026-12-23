@@ -96,7 +96,6 @@ PsnImageCacheObj::PsnImageCacheObj(const PsnImageCacheParam *param)
 	  m_destroyCb(NULL)
 {
 	paf::memory::HeapAllocator::Option opt;
-	sce_paf_memset(&opt, 0, sizeof(opt));
 	opt.disable_dbgprint = true;
 
 	m_decodeBuf = sce_paf_malloc(param->memSize);
@@ -300,8 +299,9 @@ public:
 	virtual int32_t Do(int32_t, paf::ui::Handler *, paf::ui::Event *)
 	{
 		paf::math::v4 white(1.0f, 1.0f, 1.0f, 1.0f);
-		for (paf::list<paf::ui::Widget *>::iterator it = m_item->m_children.begin();
-		     it != m_item->m_children.end(); ++it) {
+		paf::ui::Widget *item = m_item;
+		for (paf::list<paf::ui::Widget *>::iterator it = item->m_children.begin();
+		     it != item->m_children.end(); ++it) {
 			(*it)->SetColor(white, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 		}
 		return 0;

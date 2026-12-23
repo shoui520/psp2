@@ -46,13 +46,17 @@ public:
 
 	virtual ~Commerce2JobItem()
 	{
-		if (m_req != NULL) {
-			delete m_req;
-			m_req = NULL;
-		}
 		if (m_cb != NULL) {
-			delete m_cb;
-			m_cb = NULL;
+			if (m_cb->m_refCount == 1)
+				delete m_cb;
+			else
+				--m_cb->m_refCount;
+		}
+		if (m_req != NULL) {
+			if (m_req->m_refCount == 1)
+				delete m_req;
+			else
+				--m_req->m_refCount;
 		}
 	}
 
@@ -80,7 +84,7 @@ struct PsnCommerce2Ctx {
 	PsnCommerce2Ctx()
 		: ctxId(0), reqId(0), state(1),
 		  sema("SceVshSettingsPsnCommerce2JobSema", 1, 1, 0),
-		  recvBuf(NULL), recvSize(0), errorFlags(0)
+		  recvSize(0)
 	{
 		if (sceNpCommerce2Init() >= 0)
 			recvBuf = sce_paf_malloc(0x10000u);
@@ -243,8 +247,8 @@ public:
 	PsnHttpJobItem(PsnHttpClient *owner, const char *url, SceInt32 flags, PsnHttpCallback *cb)
 		: paf::job::JobItem("ScePSNSettingsHttp", NULL),
 		  m_owner(owner),
-		  m_alloc(owner ? owner->m_alloc : NULL),
-		  m_url(url ? url : ""),
+		  m_alloc(owner->m_alloc),
+		  m_url(url),
 		  m_flags(flags),
 		  m_cb(cb)
 	{
@@ -536,22 +540,23 @@ namespace {
 
 SceInt32 HttpXmlJobItem::Run()
 {
+	PsnHttpXmlCtx *ctx = s_httpXmlCtx;
 	SceInt32 ret = kPsnErrNotInit;
-	if (s_httpXmlCtx != NULL) {
-		ret = s_httpXmlCtx->ensureAuth();
+	if (ctx != NULL) {
+		ret = ctx->ensureAuth();
 		if (ret == 0) {
 			SceInt32 reqId = SceNpManager_21F1D18E();
 			ret = reqId;
 			if (reqId >= 0) {
-				s_httpXmlCtx->activeReqId = reqId;
+				ctx->activeReqId = reqId;
 				ret = m_req->execute(reqId);
 			}
 		}
-		if (s_httpXmlCtx->activeReqId > 0) {
-			SceInt32 termRet = SceNpManager_A3E472B8(s_httpXmlCtx->activeReqId);
+		if (ctx->activeReqId > 0) {
+			SceInt32 termRet = SceNpManager_A3E472B8(ctx->activeReqId);
 			if (ret >= 0)
 				ret = termRet;
-			s_httpXmlCtx->activeReqId = 0;
+			ctx->activeReqId = 0;
 		}
 	}
 	return ret;
@@ -582,13 +587,16 @@ public:
 	}
 	virtual SceInt32 execute(SceInt32 reqId)
 	{
+		struct AvatarCategoryRaw {
+			SceUInt8 data[412];
+		};
 		SceUInt32 total = 0;
 		SceUInt32 got = 0;
-		char *probe = new char[412];
+		AvatarCategoryRaw *probe = new AvatarCategoryRaw;
 		SceInt32 ret = SceNpManager_6D13F55F(reqId, m_param, 1, probe, 1, &total);
 		if (ret < 0)
 			ret = SceNpManager_A5F0BD9C(reqId, m_param, 1, probe, 1, &total);
-		delete[] probe;
+		delete probe;
 		if (ret >= 0) {
 			char *buf = new char[412 * total];
 			ret = SceNpManager_6D13F55F(reqId, m_param, 1, buf, total, &got);
@@ -829,14 +837,14 @@ static void onNetCtlInetEvent(SceInt32 eventType, void *)
 	SceInt32 state = 0;
 	SceInt32 errCode = 0;
 	if (sceNetCtlInetGetState(&state) >= 0 && eventType == 1)
-		sceNetCtlInetGetResult(1, &errCode);
+		sceNetCtlInetGetResult(eventType, &errCode);
 }
 
-static void onSigninSetParam(paf::Plugin::InitParam2 *)
+static void onSigninSetParam(paf::Plugin::InitParam2 *param)
 {
+	param->surface_pool_size = 0x40000;
+	param->graphics_flag = 6;
 }
-
-static void (*s_signinNotifyCb)(SceInt32, void *) = NULL;
 
 static void onSigninLoaded(paf::Plugin *)
 {
@@ -848,8 +856,8 @@ static void onSigninLoaded(paf::Plugin *)
 		SceInt32 (*start)(void (*cb)(SceInt32, void *), void *user);
 	};
 	SigninPluginIface *iface = static_cast<SigninPluginIface *>(p->GetInterface(1));
-	if (iface != NULL && iface->start != NULL) {
-		if (iface->start(s_signinNotifyCb, NULL) != 0)
+	if (iface != NULL) {
+		if (iface->start(psnOnSigninComplete, NULL) != 0)
 			paf::Plugin::UnloadAsync("signin_plugin", NULL, 0);
 	}
 }
@@ -869,7 +877,8 @@ PsnHttpClient::~PsnHttpClient()
 
 void PsnHttpClient::request(const char *url, SceInt32 flags, PsnHttpCallback *cb)
 {
-	paf::common::SharedPtr<paf::job::JobItem> job(new PsnHttpJobItem(this, url, flags, cb));
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		static_cast<paf::job::JobItem *>(new PsnHttpJobItem(this, url, flags, cb)));
 	m_jobs.push_back(job);
 	m_queue->Enqueue(job);
 }
@@ -895,21 +904,21 @@ void psnCommerce2ResetState(void)
 
 void psnCommerce2Abort(void)
 {
-	if (s_commerce2Ctx == NULL)
+	PsnCommerce2Ctx *ctx = s_commerce2Ctx;
+	if (ctx == NULL)
 		return;
-	if (s_commerce2Ctx->state == 1 || s_commerce2Ctx->state == 3)
+	if (ctx->state == 1 || ctx->state == 3)
 		return;
-	if (s_commerce2Ctx->state == 2) {
-		s_commerce2Ctx->state = 0;
-		if (s_commerce2Ctx->activeJob.get() != NULL)
-			s_commerce2Ctx->activeJob->Cancel();
-		if (s_commerce2Ctx->reqId != 0)
-			sceNpCommerce2AbortReq(s_commerce2Ctx->reqId);
+	if (ctx->state == 2) {
+		ctx->state = 0;
+		ctx->activeJob->Cancel();
+		if (ctx->reqId != 0)
+			sceNpCommerce2AbortReq(ctx->reqId);
 	} else {
-		s_commerce2Ctx->state = 3;
-		if (s_commerce2Ctx->ctxId != 0) {
-			SceNpCommerce2_1EC16D19(s_commerce2Ctx->ctxId);
-			s_commerce2Ctx->ctxId = 0;
+		ctx->state = 3;
+		if (ctx->ctxId != 0) {
+			SceNpCommerce2_1EC16D19(ctx->ctxId);
+			ctx->ctxId = 0;
 		}
 	}
 }
@@ -938,9 +947,9 @@ void psnCommerce2Enqueue(PsnCommerce2Request *req, PsnCommerce2Callback *cb)
 	}
 }
 
-SceUInt32 psnCommerce2GetErrorFlags(void)
+SceInt32 psnAccountManagerGetLastServerError(void)
 {
-	return (s_commerce2Ctx != NULL) ? s_commerce2Ctx->errorFlags : 0;
+	return (s_commerce2Ctx != NULL) ? static_cast<SceInt32>(s_commerce2Ctx->errorFlags) : 0;
 }
 
 SceInt32 psnCommerce2GetSessionInfo(void)

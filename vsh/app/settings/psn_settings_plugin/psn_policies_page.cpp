@@ -13,7 +13,7 @@ public:
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
 	{
 		*visible = false;
-		if (isInitialized()) {
+		if (psnIsAccountDataReady()) {
 			if (sce_paf_strcmp(elementId, "show_sw_usage_terms_scee") != 0)
 				*visible = true;
 			else

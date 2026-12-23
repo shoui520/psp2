@@ -74,10 +74,8 @@ static void onSignupComplete(SceInt32 result);
 PsnMainPage::PsnMainPage()
 	: PsnPageHandlerBase(),
 	  m_isInitDone(false),
-	  m_plusIconVisible(false),
 	  m_avatarId(-1),
 	  m_panelId(-1),
-	  m_savedLocale(0),
 	  m_panelImage(NULL),
 	  m_pendingXml("")
 {
@@ -86,8 +84,6 @@ PsnMainPage::PsnMainPage()
 
 void PsnMainPage::closeSigninPage(void)
 {
-	if (g_psnPlugin == NULL)
-		return;
 	paf::Plugin::PageCloseParam param;
 	param.fade_time_ms = 300.0f;
 	paf::IDParam id("psn_setting_sign_in");
@@ -148,8 +144,9 @@ void PsnMainPage::onPageInit(void)
 
 void PsnMainPage::onPreCreate(void)
 {
-	if (s_activeMainPage != NULL && s_activeMainPage->m_pageWidget != NULL)
-		s_activeMainPage->m_pageWidget->Show(0xff, NULL, NULL, 0.0f);
+	paf::ui::Widget *w = s_activeMainPage->m_pageWidget;
+	if (w != NULL)
+		w->Show(0xff, NULL, NULL, 0.0f);
 	m_savedLocale = psnAccountManagerGetLocale();
 	psnReloadPage();
 }
@@ -157,8 +154,9 @@ void PsnMainPage::onPreCreate(void)
 void PsnMainPage::onPostInit(void)
 {
 	psnMarkInitDone();
-	if (s_activeMainPage != NULL && s_activeMainPage->m_pageWidget != NULL)
-		s_activeMainPage->m_pageWidget->Show(0xff, NULL, NULL, 0.0f);
+	paf::ui::Widget *w = s_activeMainPage->m_pageWidget;
+	if (w != NULL)
+		w->Show(0xff, NULL, NULL, 0.0f);
 	psnReloadPage();
 }
 

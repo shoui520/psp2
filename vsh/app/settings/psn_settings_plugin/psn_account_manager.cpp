@@ -31,6 +31,10 @@ SceInt32 sceShellUtilRegisterEventHandler(SceShellUtilEventHandler handler, void
 SceInt32 sceAppMgrLaunchAppByName(SceUInt32 flags, const char *titleId, const char *param);
 }
 
+namespace fl_dlg {
+SceInt32 TrophyNetCheckNpEnv(bool *outValid);
+}
+
 paf::Plugin *g_psnPlugin = NULL;
 
 namespace {
@@ -266,9 +270,10 @@ struct PsnCategoryEntry {
 	SceInt32 id;                /* +0x00 */
 	paf::string name;           /* +0x04 */
 	SceUInt32 totalCount;       /* +0x10 */
-	SceUInt8 flags;             /* +0x14: bit0=loaded, bit1=hasMore */
+	SceUInt8 loaded : 1;        /* +0x14: bit0=loaded */
+	SceUInt8 hasMore : 1;       /* +0x14: bit1=hasMore */
 
-	PsnCategoryEntry() : id(0), totalCount(0), flags(2) {}
+	PsnCategoryEntry() : id(0), totalCount(0), loaded(0), hasMore(1) {}
 };
 
 struct PsnCacheSlotMeta {
@@ -338,7 +343,7 @@ struct PsnAccountData {
 	bool hasSupportedLangs;                   /* +0x0130 */
 	paf::vector<SceInt32> supportedLangs;     /* +0x0134 */
 	bool hasNameInfo;                         /* +0x0144 */
-	SceInt32 gender;                          /* +0x0148 */
+	SceUInt32 gender;                         /* +0x0148 */
 	wchar_t firstName[33];                    /* +0x014C */
 	wchar_t lastName[33];                     /* +0x018E */
 	bool hasAddressInfo;                      /* +0x01D0 */
@@ -374,19 +379,12 @@ struct PsnAccountData {
 	paf::wstring verifiedPassword;            /* +0x28D4 */
 
 	PsnAccountData()
-		: countryCode16(0x7F7F), sessionInfo(0),
-		  hasGlobalXml(false), isPsmAvailable(false), hasEmailVerifyXml(false),
+		: hasGlobalXml(false), isPsmAvailable(false), hasEmailVerifyXml(false),
 		  hasAvatarXml(false), hasPremiumAvatar(false), loaded(false),
-		  currencyCount(0), subaccountCount(0), purchaseLimitCount(0),
-		  accountType(0), currencyDecimals(0), currencyMin(0), currencyMax(0),
-		  currencyStep(0), currencySymbolPos(0), currencyHasSpace(false),
 		  subaccounts(NULL), purchaseLimits(NULL), hasSupportedLangs(false),
-		  hasNameInfo(false), gender(0), hasAddressInfo(false),
+		  hasNameInfo(false), hasAddressInfo(false),
 		  hasSearchAddress(false), provinces(NULL), hasOptinInfo(false),
-		  optin(0), optinPartner(0), avatarId(0), twitterRestricted(false),
-		  hasProfileInfo(false), authEntitlementId(0),
-		  friendPrivacy(4), activityPrivacy(4), trophyPrivacy(4),
-		  friendRequestLevel(4), messageReceiveLevel(4)
+		  hasProfileInfo(false), authEntitlementId(0)
 	{
 		myLanguages[0] = -1;
 		myLanguages[1] = -1;
@@ -496,15 +494,12 @@ static SceInt32 resolvePsnLocale(const char *langStr, SceInt16 countryCode)
 static void applyLocaleToUi(SceInt32 locale)
 {
 	Locale loc = (locale == -1) ? s_savedFwLocale : static_cast<Locale>(locale);
-	if (g_psnPlugin != NULL && static_cast<Locale>(g_psnPlugin->m_locale) != loc)
+	if (static_cast<Locale>(g_psnPlugin->m_locale) != loc)
 		g_psnPlugin->SetLocale(loc);
-	paf::Framework *fw = paf::Framework::Instance();
-	if (fw != NULL) {
-		if (fw->GetLocale() != loc)
-			fw->SetLocale(loc);
-		if (fw->GetCommonResourceLocale() != loc)
-			fw->SetCommonResourceLocale(loc);
-	}
+	if (paf::Framework::Instance()->GetLocale() != loc)
+		paf::Framework::Instance()->SetLocale(loc);
+	if (paf::Framework::Instance()->GetCommonResourceLocale() != loc)
+		paf::Framework::Instance()->SetCommonResourceLocale(loc);
 	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 	if (mainPlugin != NULL && static_cast<Locale>(mainPlugin->m_locale) != loc)
 		mainPlugin->SetLocale(loc);
@@ -646,17 +641,17 @@ public:
 
 	virtual ~Commerce2ReauthCb()
 	{
-		if (m_req != NULL) {
-			if (m_req->m_refCount <= 0)
-				delete m_req;
-			else
-				--m_req->m_refCount;
-		}
 		if (m_cb != NULL) {
-			if (m_cb->m_refCount <= 0)
+			if (m_cb->m_refCount == 1)
 				delete m_cb;
 			else
 				--m_cb->m_refCount;
+		}
+		if (m_req != NULL) {
+			if (m_req->m_refCount == 1)
+				delete m_req;
+			else
+				--m_req->m_refCount;
 		}
 	}
 
@@ -679,6 +674,7 @@ public:
 	{
 		if (m_cb != NULL)
 			delete m_cb;
+		m_cb = NULL;
 	}
 
 	virtual void onCommerce2Complete(SceInt32 result, PsnCommerce2Request *req,
@@ -1207,9 +1203,8 @@ static void applyAvatarList(PsnAccountData *data, SceInt32 slotIdx, PsnHttpXmlRe
 
 	PsnCategoryEntry &cat = data->avatarCache.categories[catPos];
 	cat.totalCount = count;
-	cat.flags = static_cast<SceUInt8>((cat.flags | 1u) & ~2u);
-	if (hasMore != 0)
-		cat.flags |= 2u;
+	cat.loaded = 1;
+	cat.hasMore = (hasMore != 0) ? 1 : 0;
 
 	data->avatarCache.slots[slotIdx].catId = catId;
 	data->avatarCache.slots[slotIdx].startIndex = startIndex;
@@ -1268,7 +1263,7 @@ static void applyPanelList(PsnAccountData *data, SceInt32 slotIdx, PsnHttpXmlReq
 
 	PsnCategoryEntry &cat = data->panelCache.categories[catPos];
 	cat.totalCount = count;
-	cat.flags |= 1u;
+	cat.loaded = 1;
 
 	data->panelCache.slots[slotIdx].catId = catId;
 	data->panelCache.slots[slotIdx].startIndex = startIndex;
@@ -1392,15 +1387,17 @@ public:
 			if (result == static_cast<SceInt32>(0x80551072u))
 				SceNpManager_BB384A4D();
 			invalidateCommerceSession();
-			if (s_accountData != NULL) {
+			PsnAccountData *data = s_accountData;
+			if (data != NULL) {
+				const char *loginId = m_loginId.c_str();
 				paf::common::EncodedString enc;
-				ScePafMisc_C11CB5E4(&enc, m_loginId.c_str(), 1);
-				sce_paf_swprintf(s_accountData->masterSigninId, 64, L"%ls", ScePafMisc_53948F03(&enc));
+				ScePafMisc_C11CB5E4(&enc, loginId, 1);
+				sce_paf_swprintf(data->masterSigninId, 64, L"%ls", ScePafMisc_53948F03(&enc));
 				ScePafMisc_B45A7521(&enc);
 
 				char buf[68];
-				sce_paf_memset(buf, 0, sizeof(buf));
-				sce_paf_strncpy(buf, m_loginId.c_str(), 65);
+				sce_paf_memset(buf, sizeof(buf), 0);
+				sce_paf_strncpy(buf, loginId, 65);
 				SceInt32 ret = SceNpManager_6CDB2AEC(buf, 0, 0);
 				if (ret < 0)
 					result = ret;
@@ -1678,7 +1675,8 @@ public:
 	explicit GetOptinCb(PsnAsyncCallback *cb) : Commerce2CallbackBase(cb) {}
 	virtual SceInt32 handleResponse(SceInt32 result, const void *buf, SceSize size)
 	{
-		if (s_accountData == NULL)
+		PsnAccountData *data = s_accountData;
+		if (data == NULL)
 			return PSN_ERR_INVALID_STATE;
 		if (result == 0) {
 			PsnCommerce2OptinRes res;
@@ -1687,9 +1685,9 @@ public:
 				PsnCommerce2OptinInfo info;
 				result = SceNpCommerce2_447274CD(&res, &info);
 				if (result >= 0) {
-					s_accountData->optin = info.optin;
-					s_accountData->optinPartner = info.optinPartner;
-					s_accountData->hasOptinInfo = true;
+					data->optin = info.optin;
+					data->optinPartner = info.optinPartner;
+					data->hasOptinInfo = true;
 					result = 0;
 				}
 			}
@@ -2307,7 +2305,7 @@ static void requestCacheRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 en
 {
 	SceInt32 catId = cache->categories[catIdx].id;
 	SceUInt32 totalCount = 0;
-	if (catIdx < cache->categories.size() && (cache->categories[catIdx].flags & 1u) != 0)
+	if (catIdx < cache->categories.size() && cache->categories[catIdx].loaded != 0)
 		totalCount = cache->categories[catIdx].totalCount;
 
 	SceInt32 maxPage = (totalCount != 0) ? static_cast<SceInt32>((totalCount - 1u) >> 6) : 0;
@@ -2980,8 +2978,6 @@ class ActivityPrivacyReadJob : public ActivityPrivacyJob {
 public:
 	explicit ActivityPrivacyReadJob(PsnAsyncCallback *cb) : ActivityPrivacyJob(cb)
 	{
-		m_levels[0] = 0;
-		m_levels[1] = 0;
 	}
 	virtual void Finish(SceInt32 result)
 	{
@@ -3082,7 +3078,7 @@ public:
 class TrophyPrivacyReadJob : public TrophyPrivacyJob {
 public:
 	explicit TrophyPrivacyReadJob(PsnAsyncCallback *cb)
-		: TrophyPrivacyJob(cb), m_level(0) {}
+		: TrophyPrivacyJob(cb) {}
 	virtual void Finish(SceInt32 result)
 	{
 		if (s_accountData == NULL)
@@ -3193,7 +3189,6 @@ class MessageFilterReadJob : public MessageFilterJob {
 public:
 	explicit MessageFilterReadJob(PsnAsyncCallback *cb) : MessageFilterJob(cb)
 	{
-		sce_paf_memset(&m_data, 0, sizeof(m_data));
 	}
 	virtual void Finish(SceInt32 result)
 	{
@@ -3235,12 +3230,10 @@ public:
 		switch (friendReq) {
 		case 0: m_friendReq = 99; break;
 		case 1: m_friendReq = 20; break;
-		case 2: m_friendReq = 10; break;
 		default: m_friendReq = 1; break;
 		}
 		switch (msgRecv) {
 		case 0: m_msgRecv = 99; break;
-		case 1: m_msgRecv = 20; break;
 		case 2: m_msgRecv = 10; break;
 		default: m_msgRecv = 1; break;
 		}
@@ -3734,11 +3727,8 @@ void psnAccountManagerStart(void)
 {
 	if (s_initResult < 0)
 		return;
-	paf::Framework *fw = paf::Framework::Instance();
-	if (fw != NULL) {
-		s_savedFwLocale = static_cast<Locale>(fw->GetLocale());
-		s_savedCommonLocale = static_cast<Locale>(fw->GetCommonResourceLocale());
-	}
+	s_savedFwLocale = static_cast<Locale>(paf::Framework::Instance()->GetLocale());
+	s_savedCommonLocale = static_cast<Locale>(paf::Framework::Instance()->GetCommonResourceLocale());
 	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 	if (mainPlugin != NULL)
 		s_savedMainLocale = static_cast<Locale>(mainPlugin->m_locale);
@@ -3776,11 +3766,8 @@ void psnAccountManagerExit(void)
 	s_httpClient = NULL;
 	psnNetCtlTerm();
 
-	paf::Framework *fw = paf::Framework::Instance();
-	if (fw != NULL) {
-		fw->SetLocale(s_savedFwLocale);
-		fw->SetCommonResourceLocale(s_savedCommonLocale);
-	}
+	paf::Framework::Instance()->SetLocale(s_savedFwLocale);
+	paf::Framework::Instance()->SetCommonResourceLocale(s_savedCommonLocale);
 	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 	if (mainPlugin != NULL)
 		mainPlugin->SetLocale(s_savedMainLocale);
@@ -3899,17 +3886,24 @@ void psnAccountManagerInitSession(PsnAsyncCallback *cb)
 
 	SceUInt8 dlgParam[0xE0];
 	SceUInt8 extParam[0x84];
-	SceUInt8 optFlags[4] = { 0, 0, 0, 0 };
+	SceUInt8 optFlags[4];
 	sceClibMemset(dlgParam, 0, sizeof(dlgParam));
-	sceClibMemset(extParam, 0, sizeof(extParam));
+	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x4C) =
+		reinterpret_cast<SceUInt32>(dlgParam + 4) - 0x3F2E5EF7u;
+	*reinterpret_cast<SceInt8 *>(dlgParam + 0x6C) = -1;
 	*reinterpret_cast<SceInt32 *>(dlgParam) = -1;
-	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x50) = reinterpret_cast<SceUInt32>(dlgParam) - 0x3F2E5EF7u;
-	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x54) = 2;
-	dlgParam[0x70] = 0xFF;
+	sceClibMemset(extParam, 0, sizeof(extParam));
 	*reinterpret_cast<SceUInt16 *>(extParam + 0) = 1;
 	*reinterpret_cast<SceUInt16 *>(extParam + 2) = 1;
+	optFlags[3] = 0;
+	optFlags[2] = 0;
+	optFlags[1] = 0;
+	optFlags[0] = 0;
+	*reinterpret_cast<SceUInt16 *>(extParam + 4) = 0;
+	*reinterpret_cast<SceUInt16 *>(extParam + 6) = 0;
+	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x50) = 2;
 	*reinterpret_cast<SceUInt16 *>(extParam + 8) = 1;
-	(void)optFlags;
+	*reinterpret_cast<void **>(dlgParam + 8) = optFlags;
 
 	SceInt32 ret = SceCommonDialog_243D6A36(dlgParam, extParam);
 	if (ret != 0) {
@@ -4087,6 +4081,17 @@ void psnAccountManagerQueryTrophyPrivacy(PsnAsyncCallback *cb)
 		return;
 	}
 	s_hasTrophyPrivacy = false;
+	SceInt32 envRet = fl_dlg::TrophyNetCheckNpEnv(&s_hasTrophyPrivacy);
+	if (envRet < 0) {
+		cb->onComplete(envRet);
+		if (cb != NULL)
+			delete cb;
+		return;
+	}
+	if (!s_hasTrophyPrivacy) {
+		cb->onComplete(0);
+		return;
+	}
 	enqueueBackgroundJob(new TrophyPrivacyReadJob(cb));
 }
 
@@ -4243,10 +4248,8 @@ bool psnAccountManagerCanRestrictContent(void)
 void psnAccountManagerGetPurchaseLimits(SceUInt32 *outCount, const SceInt32 **outLimits)
 {
 	if (s_accountData != NULL && s_accountData->loaded) {
-		if (outCount != NULL)
-			*outCount = s_accountData->purchaseLimitCount;
-		if (outLimits != NULL)
-			*outLimits = s_accountData->purchaseLimits;
+		*outCount = s_accountData->purchaseLimitCount;
+		*outLimits = s_accountData->purchaseLimits;
 	}
 }
 
@@ -4422,7 +4425,7 @@ bool psnAccountManagerHasPanelCategory(SceUInt32 catIdx)
 		PsnCategoryEntry *cat = (catIdx < s_accountData->panelCache.categories.size())
 			? &s_accountData->panelCache.categories[catIdx] : NULL;
 		if (cat != NULL)
-			return (cat->flags & 1u) != 0;
+			return cat->loaded != 0;
 	}
 	return false;
 }
@@ -4432,7 +4435,7 @@ SceInt32 psnAccountManagerGetPanelCount(SceUInt32 catIdx)
 	if (s_accountData != NULL) {
 		PsnCategoryEntry *cat = (catIdx < s_accountData->panelCache.categories.size())
 			? &s_accountData->panelCache.categories[catIdx] : NULL;
-		if (cat != NULL && (cat->flags & 1u) != 0)
+		if (cat != NULL && cat->loaded != 0)
 			return static_cast<SceInt32>(cat->totalCount);
 	}
 	return 0;
@@ -4704,18 +4707,19 @@ void psnAccountManagerFetchAvatarCategories2(PsnAsyncCallback *cb)
 
 void psnAccountManagerFetchAvatarCategories3(PsnAsyncCallback *cb)
 {
-	if (s_accountData == NULL) {
+	PsnAccountData *data = s_accountData;
+	if (data == NULL) {
 		if (cb != NULL) {
 			cb->onComplete(PSN_ERR_INVALID_STATE);
 			delete cb;
 		}
 		return;
 	}
-	s_accountData->avatarCache.categories.clear();
+	data->avatarCache.categories.clear();
 	for (SceInt32 i = 0; i < 4; ++i) {
-		s_accountData->avatarCache.slots[i].catId = -1;
-		s_accountData->avatarCache.slots[i].startIndex = -1;
-		s_accountData->avatarCache.slots[i].count = 0;
+		data->avatarCache.slots[i].catId = -1;
+		data->avatarCache.slots[i].startIndex = -1;
+		data->avatarCache.slots[i].count = 0;
 	}
 	PsnCategoryEntry defEntry;
 	s_accountData->avatarCache.categories.resize(0, defEntry);
@@ -4731,23 +4735,29 @@ SceUInt32 psnAccountManagerGetAvatarCategoryCount(void)
 
 SceInt32 psnAccountManagerGetAvatarCategoryInfo(SceUInt32 idx, PsnAvatarCategoryInfo *outInfo)
 {
-	if (s_accountData == NULL || idx >= s_accountData->avatarCache.categories.size())
+	PsnAccountData *data = s_accountData;
+	if (data == NULL || idx >= data->avatarCache.categories.size())
 		return PSN_ERR_INVALID_STATE;
 	static const PsnCategoryEntry s_empty;
-	const PsnCategoryEntry &cat = (idx < s_accountData->avatarCache.categories.size())
-		? s_accountData->avatarCache.categories[idx]
+	const PsnCategoryEntry &cat = (idx < data->avatarCache.categories.size())
+		? data->avatarCache.categories[idx]
 		: s_empty;
-	if (outInfo != NULL) {
+	if (outInfo != NULL)
 		outInfo->id = cat.id;
+	if (&outInfo->name != NULL)
 		outInfo->name = cat.name.c_str();
-	}
 	return 0;
 }
 
 bool psnAccountManagerHasAvatarCategory(SceUInt32 idx)
 {
-	if (s_accountData != NULL && idx < s_accountData->avatarCache.categories.size())
-		return (s_accountData->avatarCache.categories[idx].flags & 1u) != 0;
+	if (s_accountData != NULL) {
+		const PsnCategoryEntry *cat = (idx < s_accountData->avatarCache.categories.size())
+			? &s_accountData->avatarCache.categories[idx]
+			: NULL;
+		if (cat != NULL)
+			return cat->loaded != 0;
+	}
 	return false;
 }
 
@@ -4756,7 +4766,7 @@ SceInt32 psnAccountManagerGetAvatarCount(SceUInt32 idx)
 	if (s_accountData != NULL) {
 		PsnCategoryEntry *cat = (idx < s_accountData->avatarCache.categories.size())
 			? &s_accountData->avatarCache.categories[idx] : NULL;
-		if (cat != NULL && (cat->flags & 1u) != 0)
+		if (cat != NULL && cat->loaded != 0)
 			return static_cast<SceInt32>(cat->totalCount);
 	}
 	return 0;
@@ -4864,19 +4874,15 @@ const wchar_t *psnAccountManagerGetDefaultLanguage(void)
 
 const wchar_t *psnAccountManagerGetLanguageName(SceInt32 langId)
 {
-	paf::IDParam noneId(0xAF471967u);
-	const wchar_t *res = g_psnPlugin->GetString(noneId);
-	if (static_cast<SceUInt32>(langId) < 23u) {
-		paf::IDParam id(kProfileLangRcoHashes[langId]);
-		res = g_psnPlugin->GetString(id);
-	}
+	const wchar_t *res = g_psnPlugin->GetString(paf::IDParam(0xAF471967u));
+	if (static_cast<SceUInt32>(langId) < 23u)
+		res = g_psnPlugin->GetString(paf::IDParam(kProfileLangRcoHashes[langId]));
 	return res;
 }
 
 static const wchar_t *getMyLanguageSlot(SceUInt32 slot1Based)
 {
-	paf::IDParam noneId(0xAF471967u);
-	const wchar_t *res = g_psnPlugin->GetString(noneId);
+	const wchar_t *res = g_psnPlugin->GetString(paf::IDParam(0xAF471967u));
 	if (s_accountData != NULL && s_accountData->hasProfileInfo &&
 	    slot1Based >= 1u && slot1Based <= 3u) {
 		res = psnAccountManagerGetLanguageName(s_accountData->myLanguages[slot1Based - 1u]);
@@ -4933,10 +4939,14 @@ const wchar_t *psnAccountManagerGetCountryName(void)
 
 const wchar_t *psnAccountManagerGetGender(void)
 {
-	if (s_accountData == NULL || !s_accountData->hasNameInfo || g_psnPlugin == NULL)
+	PsnAccountData *data = s_accountData;
+	if (data == NULL || !data->hasNameInfo)
+		return L"-";
+	paf::Plugin *plugin = g_psnPlugin;
+	if (plugin == NULL)
 		return L"-";
 	SceUInt32 hash;
-	switch (s_accountData->gender) {
+	switch (data->gender) {
 	case 1:
 		hash = 0xBA062FB4u;
 		break;
@@ -4947,8 +4957,7 @@ const wchar_t *psnAccountManagerGetGender(void)
 		hash = 0xAF471967u;
 		break;
 	}
-	paf::IDParam id(hash);
-	return g_psnPlugin->GetString(id);
+	return plugin->GetString(paf::IDParam(hash));
 }
 
 SceInt32 psnAccountManagerGetLocaleFromName(const wchar_t *langName)
@@ -5198,9 +5207,7 @@ SceInt32 psnAccountManagerGetOptinPartner(void)
 
 bool psnAccountManagerHasEmailVerifyNotice(void)
 {
-	if (s_accountData != NULL)
-		return s_accountData->hasEmailVerifyXml;
-	return false;
+	return (s_accountData != NULL && s_accountData->hasEmailVerifyXml);
 }
 
 void psnAccountManagerFetchAccountInfo(PsnAsyncCallback *cb)
@@ -5447,11 +5454,6 @@ void psnAccountManagerFetchSigninResult(PsnAsyncCallback *cb)
 	psnCommerce2Enqueue(req, new DeleteSessionCb(cb));
 }
 
-SceInt32 psnAccountManagerGetLastServerError(void)
-{
-	return s_lastDrmResult;
-}
-
 void psnAccountManagerResetCommerce2(void)
 {
 	s_needReauth = true;
@@ -5594,5 +5596,5 @@ void psnDeactivateAllSystems(PsnDeactivateCallback *cb)
 	if (s_deactivateAllCb != NULL)
 		delete s_deactivateAllCb;
 	s_deactivateAllCb = cb;
-	kDeactivateAllSteps[0](new DeactivateAllCallback());
+	kDeactivateAllSteps[s_deactivateAllStep](new DeactivateAllCallback());
 }

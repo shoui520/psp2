@@ -111,7 +111,7 @@ public:
 	virtual ~ProfileButtonClickListener() {}
 	virtual SceInt32 Do(SceInt32, paf::ui::Handler *, paf::ui::Event *)
 	{
-		if (m_page != NULL && m_fn != NULL)
+		if (m_fn != NULL)
 			(m_page->*m_fn)();
 		return 0;
 	}
@@ -126,18 +126,12 @@ public:
 	virtual SceInt32 Do(SceInt32, paf::ui::Handler *handler, paf::ui::Event *)
 	{
 		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(handler);
-		if (w == NULL)
-			return 0;
 		w->Show(0xff, NULL, NULL, 0.0f);
 		paf::math::v4 white(1.0f, 1.0f, 1.0f, 1.0f);
 		w->SetColor(white, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-		paf::ui::Widget *parent = w->m_parent;
-		if (parent != NULL) {
-			paf::IDParam shadowId(0x72F31833u);
-			paf::ui::Widget *shadow = parent->FindChild(shadowId, 0);
-			if (shadow != NULL)
-				shadow->Show(0xff, NULL, NULL, 0.0f);
-		}
+		paf::ui::Widget *shadow = w->m_parent->FindChild(paf::IDParam(0x72F31833u), 0);
+		if (shadow != NULL)
+			shadow->Show(0xff, NULL, NULL, 0.0f);
 		return 0;
 	}
 	PsnProfilePage *m_page;
@@ -149,10 +143,8 @@ public:
 	virtual SceInt32 Do(SceInt32, paf::ui::Handler *handler, paf::ui::Event *)
 	{
 		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(handler);
-		if (w != NULL) {
-			paf::Timer *timer = new paf::Timer(100.0f, 0, 0, -1, NULL);
-			w->Show(0xff, timer, NULL, 0.0f);
-		}
+		paf::Timer *timer = new paf::Timer(100.0f, 0, 0, -1, NULL);
+		w->Show(0xff, timer, NULL, 0.0f);
 		return 0;
 	}
 };
@@ -160,11 +152,7 @@ public:
 } /* anonymous namespace */
 
 PsnProfilePage::PsnProfilePage()
-	: m_panelImageWidget(NULL),
-	  m_avatarId(0),
-	  m_avatarDirty(false),
-	  m_panelId(0),
-	  m_panelColor(0),
+	: m_avatarDirty(false),
 	  m_profileDirty(false)
 {
 	s_activeProfilePage = this;

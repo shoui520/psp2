@@ -14,7 +14,7 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> TwitterVisualizerFactory::crea
 	paf::ui::Widget *parent, paf::string titleId)
 {
 	paf::ui::filelist::Visualizer *vis = NULL;
-	if (paf::string(titleId) == paf::string("@Delete@"))
+	if (sce_paf_strcmp(paf::string(titleId).c_str(), paf::string("@Delete@").c_str()) == 0)
 		vis = new TwitterDeleteVisualizer(parent, m_plugin, paf::string(titleId));
 	else
 		vis = new TwitterAppVisualizer(parent, m_plugin, paf::string(titleId));

@@ -47,9 +47,7 @@ static const char *const kAddrOrder8[5] = {
 } /* anonymous namespace */
 
 PsnAddressInfo::PsnAddressInfo(const char *prefix)
-	: m_prefix(prefix != NULL ? prefix : ""),
-	  m_fields(kAddrOrderDefault),
-	  m_fieldCount(9)
+	: m_prefix(prefix)
 {
 	switch (psnAccountManagerGetAddressFormatType()) {
 	case 2:
@@ -343,8 +341,7 @@ public:
 	virtual ~PostcodeSearchClickListener() {}
 	virtual SceInt32 Do(SceInt32, paf::ui::Handler *, paf::ui::Event *)
 	{
-		if (m_page != NULL)
-			m_page->onPostcodeSearchClick();
+		m_page->onPostcodeSearchClick();
 		return 0;
 	}
 	PsnAccountInfoPage *m_page;
@@ -361,22 +358,15 @@ PsnAccountInfoPage::PsnAccountInfoPage()
 	  m_signinTitle(NULL),
 	  m_pw1Title(NULL),
 	  m_pw2Title(NULL),
-	  m_langValueWidget(NULL),
-	  m_postcodeWidget(NULL),
 	  m_dialogId(-1),
 	  m_signinDirty(false),
 	  m_signinValid(true),
 	  m_passwordDirty(false),
 	  m_passwordValid(true),
-	  m_languageCount(0),
 	  m_languageDirty(false),
 	  m_nameDirty(false),
 	  m_addressDirty(false),
-	  m_optin(0),
-	  m_optinPartner(0),
-	  m_optinDirty(false),
-	  m_eulaRequired(false),
-	  m_emailVerifySent(false)
+	  m_optinDirty(false)
 {
 	s_activeAccountInfoPage = this;
 }
@@ -408,8 +398,7 @@ void PsnAccountInfoPage::populateFields(void)
 		SceSystemSettingsCore_5EBE3059("name_first", "name_last");
 		SceSystemSettingsCore_5EBE3059("name_first_ro", "name_last_ro");
 	}
-	if (m_addrInfo != NULL)
-		m_addrInfo->reorderFields();
+	m_addrInfo->reorderFields();
 	psnReloadPage();
 }
 
@@ -424,7 +413,8 @@ void PsnAccountInfoPage::onPasswordPromptDone(SceInt32 result, void *userdata)
 	}
 	psnShowErrorDialogModal(result);
 	if (result == PSN_ERR_WRONG_PASSWORD) {
-		psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, self);
+		if (psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, self) == 1)
+			psnPopPage(self);
 	} else {
 		psnPopPage(self);
 	}
@@ -437,10 +427,12 @@ void PsnAccountInfoPage::onPageInit(void)
 
 void PsnAccountInfoPage::onPreCreate(void)
 {
-	if (psnIsCurrentPageTop())
-		psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, this);
-	else
+	if (psnIsCurrentPageTop()) {
+		if (psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, this) == 1)
+			psnPopPage(this);
+	} else {
 		populateFields();
+	}
 }
 
 void PsnAccountInfoPage::onPageClose(void)
@@ -474,7 +466,7 @@ SceInt32 PsnAccountInfoPage::onCheckVisible(const char *elementId, bool *visible
 		return 0;
 	}
 	if (sce_paf_strncmp(elementId, "addr", 4) == 0) {
-		*visible = (m_addrInfo != NULL) ? m_addrInfo->isFieldVisible(elementId) : false;
+		*visible = m_addrInfo->isFieldVisible(elementId);
 		return 0;
 	}
 	if (sce_paf_strncmp(elementId, "optin", 5) == 0) {
@@ -629,8 +621,6 @@ void PsnAccountInfoPage::setupPostcodeSearchButton(paf::ui::Widget *parent)
 
 void PsnAccountInfoPage::onPostcodeSearchClick(void)
 {
-	if (m_postcodeWidget == NULL)
-		return;
 	paf::wstring postcode;
 	m_postcodeWidget->GetString(postcode);
 	psnAccountManagerSearchPostcode(&postcode, new AccountPostcodeSearchCallback(this));
@@ -911,15 +901,12 @@ void PsnAccountInfoPage::onLanguageEulaResult(bool accepted)
 	} else {
 		m_languageDirty = false;
 		const wchar_t *curLang = psnAccountManagerGetCurrentLanguageName();
-		m_language.assign(curLang != NULL ? curLang : L"");
-		if (m_languageElem != NULL) {
-			paf::common::EncodedString encBuf;
-			ScePafMisc_DCBA2BD4(&encBuf, m_language.c_str(), 2);
-			SceAppSettings_736A13B1(m_languageElem, ScePafMisc_A7C6AF5C(&encBuf));
-			ScePafMisc_B45A7521(&encBuf);
-		}
-		if (m_langValueWidget != NULL)
-			m_langValueWidget->SetString(m_language);
+		m_language.assign(curLang);
+		paf::common::EncodedString encBuf;
+		ScePafMisc_7709D1B2(&encBuf, m_language, 2);
+		SceAppSettings_736A13B1(m_languageElem, ScePafMisc_A7C6AF5C(&encBuf));
+		ScePafMisc_B45A7521(&encBuf);
+		m_langValueWidget->SetString(m_language);
 		UIManager::reloadElement("language", false);
 	}
 }
@@ -1130,7 +1117,7 @@ SceInt32 PsnAccountInfoPage::onSend(void)
 
 void PsnAccountInfoPage::savePassword(PsnAsyncCallback *cb)
 {
-	psnAccountManagerChangeAccountPassword(&m_password1, cb);
+	psnAccountManagerChangePassword(m_password1, cb);
 }
 
 SceInt32 PsnAccountInfoPage::filterPasswordResult(SceInt32 result)

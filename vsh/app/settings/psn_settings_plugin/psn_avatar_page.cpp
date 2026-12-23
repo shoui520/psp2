@@ -116,12 +116,9 @@ void PsnAvatarPage::onPageClose(void)
 {
 	psnAbortAllJobs();
 	psnTermImageGridListView();
-	if (m_pageWidget != NULL) {
-		paf::IDParam listId(0x2CBC58BAu);
-		paf::ui::Widget *list = m_pageWidget->FindChild(listId, 0);
-		if (list != NULL)
-			list->DeleteEventCallback(0, NULL, NULL);
-	}
+	paf::ui::Widget *list = m_pageWidget->FindChild(paf::IDParam(0x2CBC58BAu), 0);
+	if (list != NULL)
+		list->DestroyWidget();
 }
 
 SceInt32 PsnAvatarPage::onCheckVisible(const char *, bool *visible)
@@ -137,8 +134,10 @@ SceInt32 PsnAvatarPage::onGetValue(const char *elementId, Element *elem)
 		listElem->m_items.clear();
 		char curBuf[64];
 		sce_paf_snprintf(curBuf, sizeof(curBuf), "%u", s_avatarCategoryIdx);
-		paf::string curStr(curBuf);
-		SceAppSettings_736A13B1(elem, curStr.c_str());
+		{
+			paf::string curStr(curBuf);
+			SceAppSettings_736A13B1(elem, curStr.c_str());
+		}
 
 		SceUInt32 count = psnAccountManagerGetAvatarCategoryCount();
 		for (SceUInt32 i = 0; i < count; ++i) {
@@ -148,8 +147,10 @@ SceInt32 PsnAvatarPage::onGetValue(const char *elementId, Element *elem)
 				SceAppSettings_5FD4997E(item, "title", info.name);
 				char idxBuf[64];
 				sce_paf_snprintf(idxBuf, sizeof(idxBuf), "%u", i);
-				paf::string idxStr(idxBuf);
-				SceAppSettings_5FD4997E(item, "value", idxStr.c_str());
+				{
+					paf::string idxStr(idxBuf);
+					SceAppSettings_5FD4997E(item, "value", idxStr.c_str());
+				}
 				listElem->addChild(item);
 			}
 		}
@@ -271,12 +272,10 @@ static void avatarOnItemSelected(SceInt32 idx)
 	if (psnAccountManagerGetAvatarInfo(static_cast<SceInt32>(s_avatarCategoryIdx), idx, &info) != 0)
 		return;
 	psnNotifyProfilePanelChanged();
-	if (s_activeAvatarPage != NULL) {
-		s_activeAvatarPage->m_selected = true;
-		if (s_avatarSelectCb != NULL)
-			s_avatarSelectCb(info.id, info.url);
-		psnPopPage(s_activeAvatarPage);
-	}
+	s_activeAvatarPage->m_selected = true;
+	if (s_avatarSelectCb != NULL)
+		s_avatarSelectCb(info.id, info.url);
+	psnPopPage(s_activeAvatarPage);
 }
 
 static void avatarOnItemError(SceInt32 err)
