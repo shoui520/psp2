@@ -686,6 +686,146 @@ void ClosedCaptionHandler::updateColorChip(const char *elementId, ui::Widget *wi
 	border->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 }
 
+void ClosedCaptionHandler::setupEdgePreview(const char *elementId, ui::Widget *widget)
+{
+	char *edgePos = sce_paf_private_strtok(elementId, "_edge_");
+	if (edgePos == NULL || sce_paf_private_strtok(elementId, "_edge_color") != NULL ||
+	    widget == NULL || !widget->IsInherit(ui::Button::TypeName()))
+		return;
+
+	if (sce_paf_private_strtok(elementId, "_edge_default") != NULL) {
+		ui::ListItem *li = ui::ListItem::GetListItem(widget);
+		if (li != NULL) {
+			li->GetListView();
+			li->Hide(0xff, NULL, NULL, 0.0f);
+			ScePafWidget_4588699E(li, NULL, 2, 0.0f, NULL);
+		}
+	} else {
+		ui::Plane *fill = NULL;
+		if (widget->FindChild(IDParam(string("edge_fill")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("edge_fill")), 0);
+			if (w->IsInherit(ui::Plane::TypeName()))
+				fill = (ui::Plane *)widget->FindChild(IDParam(string("edge_fill")), 0);
+		}
+		if (fill == NULL)
+			fill = new ui::Plane(widget, NULL);
+		fill->SetName(IDParam(string("edge_fill")));
+		fill->SetAlign(1, fill->m_align_y, fill->m_align_z, NULL);
+		fill->SetPos(math::v4(100.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		fill->SetSize(math::v4(56.0f, 56.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		{
+			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam(string("color_fill")));
+			fill->SetTexture(tex);
+		}
+		fill->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10001, 0, 0.0f, NULL, NULL);
+
+		ui::Plane *base = NULL;
+		if (widget->FindChild(IDParam(string("edge_base")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("edge_base")), 0);
+			if (w->IsInherit(ui::Plane::TypeName()))
+				base = (ui::Plane *)widget->FindChild(IDParam(string("edge_base")), 0);
+		}
+		if (base == NULL)
+			base = new ui::Plane(fill, NULL);
+		base->SetName(IDParam(string("edge_base")));
+		base->SetSize(math::v4(56.0f, 56.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		{
+			char texName[32];
+			sce_paf_snprintf(texName, sizeof(texName), "edge_%s", edgePos + sce_paf_strlen("_edge_"));
+			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam(string(texName)));
+			base->SetTexture(tex);
+		}
+
+		ui::Plane *border = NULL;
+		if (widget->FindChild(IDParam(string("edge_border")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("edge_border")), 0);
+			if (w->IsInherit(ui::Plane::TypeName()))
+				border = (ui::Plane *)widget->FindChild(IDParam(string("edge_border")), 0);
+		}
+		if (border == NULL)
+			border = new ui::Plane(base, NULL);
+		border->SetName(IDParam(string("edge_border")));
+		border->SetSize(math::v4(56.0f, 56.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		{
+			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam(string("color_border")));
+			border->SetTexture(tex);
+		}
+	}
+
+	wstring curStr;
+	widget->GetString(curStr);
+	wstring padded(L"        ");
+	padded.append(curStr.c_str(), curStr.size());
+	widget->SetString(padded);
+}
+
+void ClosedCaptionHandler::setupColorPreview(const char *elementId, ui::Widget *widget)
+{
+	char *colorPos = sce_paf_private_strtok(elementId, "_color_");
+	if (colorPos == NULL || widget == NULL || !widget->IsInherit(ui::Button::TypeName()))
+		return;
+
+	if (sce_paf_private_strtok(elementId, "_color_default") != NULL) {
+		ui::ListItem *li = ui::ListItem::GetListItem(widget);
+		if (li != NULL) {
+			li->GetListView();
+			li->Hide(0xff, NULL, NULL, 0.0f);
+			ScePafWidget_4588699E(li, NULL, 2, 0.0f, NULL);
+		}
+	} else {
+		ui::Plane *fill = NULL;
+		if (widget->FindChild(IDParam(string("color_fill")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("color_fill")), 0);
+			if (w->IsInherit(ui::Plane::TypeName()))
+				fill = (ui::Plane *)widget->FindChild(IDParam(string("color_fill")), 0);
+		}
+		if (fill == NULL)
+			fill = new ui::Plane(widget, NULL);
+		fill->SetName(IDParam(string("color_fill")));
+		fill->SetAlign(1, fill->m_align_y, fill->m_align_z, NULL);
+		fill->SetPos(math::v4(100.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		fill->SetSize(math::v4(56.0f, 56.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		{
+			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam(string("color_fill")));
+			fill->SetTexture(tex);
+		}
+
+		ui::Plane *border = NULL;
+		if (widget->FindChild(IDParam(string("color_border")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("color_border")), 0);
+			if (w->IsInherit(ui::Plane::TypeName()))
+				border = (ui::Plane *)widget->FindChild(IDParam(string("color_border")), 0);
+		}
+		if (border == NULL)
+			border = new ui::Plane(fill, NULL);
+		border->SetName(IDParam(string("color_border")));
+		border->SetSize(math::v4(56.0f, 56.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		{
+			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam(string("color_border")));
+			border->SetTexture(tex);
+		}
+
+		const char *name = colorPos + sce_paf_strlen("_color_");
+		math::v4 col(-1.0f, -1.0f, -1.0f, -1.0f);
+		for (int i = 0; i < 8; ++i) {
+			if (sce_paf_strcmp(s_ccColors[i].suffix, name) == 0) {
+				col = math::v4(s_ccColors[i].r, s_ccColors[i].g, s_ccColors[i].b, s_ccColors[i].a);
+				break;
+			}
+		}
+		if (col.extract(0) != -1.0f)
+			fill->SetColor(col, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		fill->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+		border->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+	}
+
+	wstring curStr;
+	widget->GetString(curStr);
+	wstring padded(L"        ");
+	padded.append(curStr.c_str(), curStr.size());
+	widget->SetString(padded);
+}
+
 void ClosedCaptionHandler::updateResetButtonState(const char *elementId, ui::Widget *widget)
 {
 	(void)elementId;
@@ -769,6 +909,8 @@ SceInt32 ClosedCaptionHandler::onPostCreate(const char *elementId, ui::Widget *w
 	updateListItemLayout(elementId, widget);
 	updateResetButtonState(elementId, widget);
 	updateColorChip(elementId, widget);
+	setupColorPreview(elementId, widget);
+	setupEdgePreview(elementId, widget);
 	return 0;
 }
 

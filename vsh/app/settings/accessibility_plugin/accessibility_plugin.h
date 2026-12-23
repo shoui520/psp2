@@ -159,6 +159,8 @@ public:
 	void setupPreviewPanel(paf::ui::Scene *page, bool animate);
 	int populateListElement(const char *elementId, Element *element, ListConfig &config);
 	void updateColorChip(const char *elementId, paf::ui::Widget *widget);
+	void setupEdgePreview(const char *elementId, paf::ui::Widget *widget);
+	void setupColorPreview(const char *elementId, paf::ui::Widget *widget);
 	void updateResetButtonState(const char *elementId, paf::ui::Widget *widget);
 	void updateListItemLayout(const char *elementId, paf::ui::Widget *widget);
 
@@ -238,6 +240,10 @@ public:
 	int lookupKeyRemapByte(const paf::string &name, const unsigned char data[16]);
 	void updateNaviButtons();
 	void populateButtonOptions(Element *element);
+	void populateStickOptions(Element *element);
+	void setupRemapRowWidget(paf::ui::Widget *widget, const paf::string &key,
+				 wchar_t leftGlyph, wchar_t rightGlyph,
+				 SceInt32 unusedArg, bool changed);
 	void resetAllRemaps();
 	void addLabelWidget(const TargetLabelInfo *info, const wchar_t *text, paf::ui::Widget *parent);
 	void addArrowWidget(const ArrowInfo *info, paf::ui::Widget *parent);

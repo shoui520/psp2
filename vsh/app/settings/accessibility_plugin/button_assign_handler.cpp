@@ -17,6 +17,7 @@
 #include <widget/w_text.h>
 #include <element_types.h>
 #include "accessibility_plugin.h"
+#include <common/encoded_string.h>
 
 using namespace paf;
 
@@ -438,6 +439,34 @@ void ButtonAssignHandler::populateButtonOptions(Element *element)
 	}
 }
 
+void ButtonAssignHandler::populateStickOptions(Element *element)
+{
+	for (int i = 0; i < 2; ++i) {
+		ListItemElement *item = new ListItemElement(true);
+		string id((i == 0) ? "_L" : "_R");
+		SceAppSettings_5FD4997E(item, "id", id.c_str());
+
+		wchar_t stickGlyph[2] = { 0xF89A, 0 };
+		wstring title((i == 0) ? L"L " : L"R ");
+		title.append(stickGlyph, sce_paf_wcslen(stickGlyph));
+		common::EncodedString enc;
+		ScePafMisc_7709D1B2(&enc, title, 2);
+		SceAppSettings_5FD4997E(item, "title", ScePafMisc_A7C6AF5C(&enc));
+		ScePafMisc_B45A7521(&enc);
+
+		int val = i;
+		const string *elemId = SceAppSettings_EECA5057(element, "id");
+		if (*elemId == string("R"))
+			val = (i == 0) ? 1 : 0;
+
+		char valBuf[64];
+		sce_paf_snprintf(valBuf, sizeof(valBuf), "%lld", (SceInt64)val);
+		string valStr(valBuf);
+		SceAppSettings_5FD4997E(item, "value", valStr.c_str());
+		element->addChild(item);
+	}
+}
+
 SceInt32 ButtonAssignHandler::onPreCreate(const char *elementId, Element *element)
 {
 	string key(elementId);
@@ -452,11 +481,128 @@ SceInt32 ButtonAssignHandler::onPreCreate(const char *elementId, Element *elemen
 		SceAppSettings_736A13B1(element, valBuf);
 	} else if (sce_paf_strcmp(elementId, "L") == 0 || sce_paf_strcmp(elementId, "R") == 0) {
 		SceAppSettings_5FD4997E(element, "height", "70");
+		if (SceAppSettings_DDFAF536(element)->empty())
+			populateStickOptions(element);
 		char valBuf[16];
 		sce_paf_snprintf(valBuf, sizeof(valBuf), "%d", m_currentStickSwap);
 		SceAppSettings_736A13B1(element, valBuf);
 	}
 	return 0;
+}
+
+void ButtonAssignHandler::setupRemapRowWidget(ui::Widget *widget, const string &key,
+					      wchar_t leftGlyph, wchar_t rightGlyph,
+					      SceInt32 unusedArg, bool changed)
+{
+	(void)unusedArg;
+	if (widget->FindChild(IDParam(string("leftText")), 0) == NULL) {
+		ui::Text *title = NULL;
+		if (widget->FindChild(IDParam("", 0x2FBCDEAEu), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam("", 0x2FBCDEAEu), 0);
+			if (w->IsInherit(ui::Text::TypeName()))
+				title = (ui::Text *)widget->FindChild(IDParam("", 0x2FBCDEAEu), 0);
+		}
+		title->Hide(0xff, NULL, NULL, 0.0f);
+		ScePafWidget_4588699E(title, NULL, 2, 0.0f, NULL);
+
+		ui::Text *leftText = new ui::Text(widget, NULL);
+		leftText->SetName(IDParam(string("leftText")));
+		wchar_t lbuf[2] = { leftGlyph, 0 };
+		wstring lstr(lbuf);
+		leftText->SetString(lstr);
+		leftText->SetAdjust(2, 2, 0);
+		scePafWidgetSetFontSize(leftText, 28.0f, graph::TextStyleAttribute_Point, 0, 0);
+		leftText->SetAlign(0, 0, 0, NULL);
+		leftText->SetPos(math::v4(-140.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+
+		if (key == string("L") || key == string("R")) {
+			if (widget->FindChild(IDParam(string("leftCaption")), 0) == NULL) {
+				ui::Text *cap = new ui::Text(widget, NULL);
+				cap->SetName(IDParam(string("leftCaption")));
+				wstring cstr((key == string("L")) ? L"L " : L"R ");
+				cap->SetString(cstr);
+				cap->SetAdjust(2, 2, 0);
+				scePafWidgetSetFontSize(cap, 28.0f, graph::TextStyleAttribute_Point, 0, 0);
+				cap->SetStyleAttribute(graph::TextStyleAttribute_Bold, 0, 0, true);
+				cap->SetAlign(1, 0, 0, NULL);
+				cap->SetPos(math::v4(-172.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+				math::v4 curPos = leftText->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+				curPos.set_x(curPos.extract(0) + 14.0f);
+				leftText->SetPos(curPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+			}
+		}
+	}
+
+	if (widget->FindChild(IDParam(string("arrow")), 0) == NULL) {
+		ui::Plane *arrow = new ui::Plane(widget, NULL);
+		arrow->SetName(IDParam(string("arrow")));
+		arrow->SetSize(math::v4(38.0f, 22.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		arrow->SetPos(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam("", 0x9D6B29CAu));
+		arrow->SetTexture(tex);
+	}
+
+	ui::Widget *grow = widget->FindChild(IDParam(string("grow")), 0);
+	if (grow == NULL) {
+		ui::Plane *gp = new ui::Plane(widget, NULL);
+		grow = gp;
+		gp->SetName(IDParam(string("grow")));
+		gp->SetSize(math::v4(70.0f, 70.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		gp->SetPos(math::v4(140.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam("", 0x943D4B80u));
+		gp->SetTexture(tex);
+	}
+	if (changed) {
+		grow->Show(0xff, NULL, NULL, 0.0f);
+		ScePafWidget_FF5BC957(grow, NULL, 2, 0.0f, NULL);
+	} else {
+		grow->Hide(0xff, NULL, NULL, 0.0f);
+		ScePafWidget_4588699E(grow, NULL, 2, 0.0f, NULL);
+	}
+
+	ui::Text *rightText = (ui::Text *)widget->FindChild(IDParam(string("rightText")), 0);
+	if (rightText == NULL) {
+		ui::Text *valW = NULL;
+		if (widget->FindChild(IDParam("", 0x4C5DFE96u), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam("", 0x4C5DFE96u), 0);
+			if (w->IsInherit(ui::Text::TypeName()))
+				valW = (ui::Text *)widget->FindChild(IDParam("", 0x4C5DFE96u), 0);
+		}
+		valW->Hide(0xff, NULL, NULL, 0.0f);
+		ScePafWidget_4588699E(valW, NULL, 2, 0.0f, NULL);
+
+		rightText = new ui::Text(widget, NULL);
+		rightText->SetName(IDParam(string("rightText")));
+		rightText->SetAdjust(2, 2, 0);
+		scePafWidgetSetFontSize(rightText, 28.0f, graph::TextStyleAttribute_Point, 0, 0);
+		rightText->SetAlign(0, 0, 0, NULL);
+		rightText->SetPos(math::v4(140.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	}
+	wchar_t rbuf[2] = { rightGlyph, 0 };
+	wstring rstr(rbuf);
+	rightText->SetString(rstr);
+
+	if (key == string("L") || key == string("R")) {
+		ui::Text *rcap = (ui::Text *)widget->FindChild(IDParam(string("rightCaption")), 0);
+		if (rcap == NULL) {
+			rcap = new ui::Text(widget, NULL);
+			rcap->SetName(IDParam(string("rightCaption")));
+			rcap->SetAdjust(2, 2, 0);
+			scePafWidgetSetFontSize(rcap, 28.0f, graph::TextStyleAttribute_Point, 0, 0);
+			rcap->SetStyleAttribute(graph::TextStyleAttribute_Bold, 0, 0, true);
+			rcap->SetAlign(1, 0, 0, NULL);
+			rcap->SetPos(math::v4(108.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+			math::v4 curPos = rightText->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			curPos.set_x(curPos.extract(0) + 14.0f);
+			rightText->SetPos(curPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		}
+		wstring capStr(L"");
+		if (key == string("L"))
+			capStr.assign((m_currentStickSwap == 0) ? L"L" : L"R");
+		if (key == string("R"))
+			capStr.assign((m_currentStickSwap == 0) ? L"R" : L"L");
+		rcap->SetString(capStr);
+	}
 }
 
 void ButtonAssignHandler::addLabelWidget(const TargetLabelInfo *info, const wchar_t *text,
@@ -667,6 +813,23 @@ SceInt32 ButtonAssignHandler::onPostCreate(const char *elementId, ui::Widget *wi
 		btn->SetAlign(1, btn->m_align_y, btn->m_align_z, NULL);
 		btn->SetAnchor(2, btn->m_anchor_y, btn->m_anchor_z, NULL);
 		btn->SetPos(math::v4(10.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	}
+
+	string key(elementId);
+	if (m_remapValues.find(key) != m_remapValues.end()) {
+		RemapEntry *entry = m_remapValues[key];
+		wchar_t rightGlyph = (wchar_t)entry->glyph;
+		for (int i = 0; i < 14; ++i) {
+			RemapEntry *cand = m_remapValues[s_remapRegOrder[i]];
+			if (cand->defaultCode == entry->currentCode) {
+				rightGlyph = (wchar_t)cand->glyph;
+				break;
+			}
+		}
+		setupRemapRowWidget(widget, key, (wchar_t)entry->glyph, rightGlyph, 0,
+				    entry->defaultCode != entry->currentCode);
+	} else if (key == string("L") || key == string("R")) {
+		setupRemapRowWidget(widget, key, 0xF89A, 0xF89A, 0, m_currentStickSwap != 0);
 	}
 	return 0;
 }
