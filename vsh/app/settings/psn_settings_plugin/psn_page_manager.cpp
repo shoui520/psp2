@@ -22,7 +22,9 @@ void Unlock(SceUInt32 port);
 extern "C" {
 int32_t ScePafMisc_C51EF81D(void);
 void SceSystemSettingsCore_A6927617(paf::ui::Widget *widget, void *items);
+SceInt32 sceRegMgrIsBlueScreen(SceInt32 err);
 }
+extern void showSystemError(SceInt32 err, SceInt32 flags);
 
 PsnHttpClient *g_psnPageHttpClient = NULL;
 
@@ -79,6 +81,8 @@ static const PsnPageFactoryEntry kPageFactories[34] = {
 
 static SceInt32 s_pwDialogId = -1;
 static SceInt32 s_busyDialogId = -1;
+static SceInt32 s_errorDialogId = -1;
+static paf::ui::Widget *s_psnBgPlane = NULL;
 static SceInt32 s_pwDialogResult = 0;
 static void (*s_afterPwCloseFn)(void) = NULL;
 static paf::string s_enteredPassword;
@@ -355,6 +359,305 @@ public:
 	SceInt32 m_priority;
 };
 
+static void psnFillErrorDialogParam(CommonGuiMessageDialogParam *param)
+{
+	wchar_t numBuf[16];
+	sce_paf_memset(numBuf, 0, sizeof(numBuf));
+	SceUInt32 msgId = 0;
+	bool hasMsgId = false;
+
+	switch (param->type) {
+	case static_cast<SceInt32>(0x8010382Du): {
+		SceInt32 drmCount = psnAccountManagerGetDrmResult();
+		msgId = (drmCount <= 3) ? 0xED1F4838u : 0x832354E8u;
+		sce_paf_swprintf(numBuf, 16, L"%d", psnAccountManagerGetDrmResult());
+		hasMsgId = true;
+		break;
+	}
+	case static_cast<SceInt32>(0x80550821u):
+		msgId = 0x07EB1F13u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80550F16u):
+		msgId = 0x43E94314u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80550F91u):
+	case static_cast<SceInt32>(0x80550F95u):
+	case static_cast<SceInt32>(0x80551005u):
+		msgId = 0xADAF0EBAu;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80550F93u):
+		msgId = 0xD25537E8u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80551014u):
+		param->buttonCount = 1;
+		param->defaultButton = 1;
+		param->cancelButton = 0;
+		msgId = 0xD7D2840Bu;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x8055101Bu):
+	case static_cast<SceInt32>(0x8055101Cu):
+		msgId = 0x6FF4BFE4u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x8055101Du):
+		msgId = 0x391BA5FAu;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x8055102Au):
+	case static_cast<SceInt32>(0x80551041u):
+		msgId = 0x84A8F1B0u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80551044u):
+		msgId = 0xDBE504BCu;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x80558228u):
+	case static_cast<SceInt32>(0x80558350u):
+		sce_paf_swprintf(numBuf, 16, L"%d", psnAccountManagerGetDrmResult());
+		msgId = 0x4F66B4F0u;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x808A0384u):
+	case static_cast<SceInt32>(0x808F0460u):
+		msgId = 0xFE9FF86Au;
+		hasMsgId = true;
+		break;
+	case static_cast<SceInt32>(0x808F048Bu):
+		sce_paf_swprintf(numBuf, 16, L"%d", psnAccountManagerGetDrmResult());
+		msgId = 0x71FCAB00u;
+		hasMsgId = true;
+		break;
+	case -1023:
+		param->type = 0;
+		param->buttonCount = 0;
+		param->defaultButton = 0;
+		param->cancelButton = 0;
+		break;
+	case -1022:
+		param->buttonCount = 0;
+		param->defaultButton = 0;
+		param->cancelButton = 0;
+		msgId = 0x462FD403u;
+		hasMsgId = true;
+		break;
+	case -1020:
+		param->buttonCount = 0;
+		param->defaultButton = 0;
+		param->cancelButton = 0;
+		msgId = 0x7398FC27u;
+		hasMsgId = true;
+		break;
+	case -1019:
+		param->buttonCount = 0;
+		param->defaultButton = 0;
+		param->cancelButton = 0;
+		msgId = 0x33750881u;
+		hasMsgId = true;
+		break;
+	case -1018:
+		param->buttonCount = 0;
+		param->defaultButton = 0;
+		param->cancelButton = 0;
+		msgId = 0x5A21866Au;
+		hasMsgId = true;
+		break;
+	case -1017:
+		param->type = static_cast<SceInt32>(0x80010013u);
+		param->buttonCount = 1;
+		param->defaultButton = 1;
+		param->cancelButton = 0;
+		msgId = 0xDC27698Fu;
+		hasMsgId = true;
+		break;
+	default:
+		break;
+	}
+	if (hasMsgId)
+		param->messageId = msgId;
+	if (numBuf[0] != 0) {
+		paf::wstring argStr;
+		argStr.assign(numBuf, sce_paf_wcslen(numBuf));
+		param->title.args.push_back(argStr);
+	}
+}
+
+static void onTitleTextLayout(PsnPageHandlerBase *page)
+{
+	if (s_pageMgrState != 1 || s_pageStack.empty())
+		return;
+	bool found = false;
+	for (SceSize i = 0; i < s_pageStack.size(); ++i) {
+		if (s_pageStack[i] == page) {
+			found = true;
+			break;
+		}
+	}
+	if (!found || page->m_titleWidget == NULL)
+		return;
+	SceUInt32 lineCount = 0;
+	static_cast<paf::ui::Text *>(page->m_titleWidget)->GetLineCount(lineCount);
+	if (lineCount > 1) {
+		static_cast<paf::ui::Text *>(page->m_titleWidget)->SetLayoutAttribute(
+			static_cast<paf::graph::TextLayoutAttribute>(5), 24.0f);
+		scePafWidgetSetFontSize(page->m_titleWidget, 24.0f,
+			static_cast<paf::graph::TextStyleAttribute>(1), 0, 0);
+	}
+}
+
+class TitleTextLayoutListener : public paf::ui::EventListener {
+public:
+	explicit TitleTextLayoutListener(PsnPageHandlerBase *page) : m_page(page) {}
+	virtual SceInt32 Do(SceInt32, paf::ui::Handler *, paf::ui::Event *)
+	{
+		onTitleTextLayout(m_page);
+		return 0;
+	}
+
+	PsnPageHandlerBase *m_page;
+};
+
+static void setupTitleText(PsnPageHandlerBase *page)
+{
+	paf::ui::Widget *root = page->m_pageWidget;
+	if (root == NULL)
+		return;
+	paf::ui::Widget *title = NULL;
+	paf::IDParam id1(0x857FDA14u);
+	if (root->FindChild(id1, 0) != NULL) {
+		paf::IDParam id2(0x857FDA14u);
+		paf::ui::Widget *w = root->FindChild(id2, 0);
+		if (w->IsInherit(paf::ui::Text::TypeName())) {
+			paf::IDParam id3(0x857FDA14u);
+			title = root->FindChild(id3, 0);
+		}
+	}
+	page->m_titleWidget = title;
+	if (page->m_titleWidget != NULL) {
+		paf::math::v4 sz(912.0f, 0.0f, 0.0f, 0.0f);
+		page->m_titleWidget->SetSize(sz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		static_cast<paf::ui::Text *>(page->m_titleWidget)->SetLayoutAttribute(
+			static_cast<paf::graph::TextLayoutAttribute>(13), true);
+		page->m_titleWidget->AddEventListener(0x100004, new TitleTextLayoutListener(page), false);
+	}
+}
+
+static void setupPsnBackground(void)
+{
+	paf::ui::Widget *bgRoot = reinterpret_cast<paf::ui::Widget *>(UIManager::getBgPageRoot());
+	if (bgRoot == NULL)
+		return;
+	paf::ui::Widget *plane = NULL;
+	paf::IDParam id1(0xEBFCF606u);
+	if (bgRoot->FindChild(id1, 0) != NULL) {
+		paf::IDParam id2(0xEBFCF606u);
+		paf::ui::Widget *w = bgRoot->FindChild(id2, 0);
+		if (w->IsInherit(paf::ui::Plane::TypeName())) {
+			paf::IDParam id3(0xEBFCF606u);
+			plane = bgRoot->FindChild(id3, 0);
+		}
+	}
+	s_psnBgPlane = plane;
+	if (s_psnBgPlane != NULL)
+		return;
+	paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+	if (mainPlugin == NULL)
+		return;
+	paf::IDParam tmplId(0x74FEA2F3u);
+	paf::Plugin::TemplateOpenParam openParam;
+	if (mainPlugin->TemplateOpen(bgRoot, tmplId, openParam) != 0)
+		return;
+	paf::ui::Widget *newPlane = NULL;
+	paf::IDParam id4(0xEBFCF606u);
+	if (bgRoot->FindChild(id4, 0) != NULL) {
+		paf::IDParam id5(0xEBFCF606u);
+		paf::ui::Widget *w = bgRoot->FindChild(id5, 0);
+		if (w->IsInherit(paf::ui::Plane::TypeName())) {
+			paf::IDParam id6(0xEBFCF606u);
+			newPlane = bgRoot->FindChild(id6, 0);
+		}
+	}
+	s_psnBgPlane = newPlane;
+	if (s_psnBgPlane == NULL)
+		return;
+	SceInt32 res;
+	if (UIManager::isStandaloneMode()) {
+		paf::math::v4 col(0.0f, 0.0f, 1.0f, 1.0f);
+		res = s_psnBgPlane->SetColor(col, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	} else {
+		paf::IDParam texId(0x316754D2u); /* tex_psn_bg */
+		paf::intrusive_ptr<paf::graph::Surface> surf = s_pageMgrPlugin->GetTexture(texId);
+		res = s_psnBgPlane->SetTexture(surf);
+	}
+	if (res == 0)
+		s_psnBgPlane->Show(0xff, NULL, NULL, 0.0f);
+}
+
+static void onSigninDialogClosed(PsnPageHandlerBase *page)
+{
+	if (paf::inputdevice::pad::IsLocked())
+		paf::inputdevice::pad::Unlock();
+	if (paf::inputdevice::touchscreen::IsLocked(0))
+		paf::inputdevice::touchscreen::Unlock(0);
+	if (sce_paf_strcmp(page->m_pageId, "psn_settings") == 0) {
+		if (page->m_pageWidget != NULL)
+			page->m_pageWidget->Show(0xff, NULL, NULL, 0.0f);
+		if (!s_pageStack.empty()) {
+			s_pageStack.back()->m_hasTitle = false;
+			UIManager::reloadPage(false, NULL);
+		}
+		page->onPageInit();
+	} else {
+		if (s_busyDialogId >= 0) {
+			SceCommonGuiDialog_BC311DC0(s_busyDialogId);
+			s_busyDialogId = -1;
+		}
+		if (s_pwDialogId > 0) {
+			paf::Plugin::UnloadAsync("signin_plugin", NULL, 0);
+			s_pwDialogResult = 1;
+			SceCommonGuiDialog_BC311DC0(s_pwDialogId);
+			s_afterPwCloseFn = backToPsnSettings;
+		} else {
+			backToPsnSettings();
+		}
+	}
+}
+
+class PsnSignOutCallback : public PsnAsyncCallback {
+public:
+	explicit PsnSignOutCallback(PsnPageHandlerBase *page) : m_page(page) {}
+	virtual void onComplete(SceInt32)
+	{
+		onSigninDialogClosed(m_page);
+	}
+
+	PsnPageHandlerBase *m_page;
+};
+
+class PageDialogCallback : public CommonGuiDialogHandler {
+public:
+	explicit PageDialogCallback(PsnPageHandlerBase *page) : m_page(page) {}
+	virtual void operator()(SceInt32, SceInt32 button)
+	{
+		s_errorDialogId = -1;
+		if (s_pageMgrState != 1 || s_pageStack.empty())
+			return;
+		for (SceSize i = 0; i < s_pageStack.size(); ++i) {
+			if (s_pageStack[i] == m_page) {
+				m_page->onEvent(reinterpret_cast<void *>(static_cast<intptr_t>(button)));
+				return;
+			}
+		}
+	}
+
+	PsnPageHandlerBase *m_page;
+};
+
 static void onSigninComplete(SceInt32, void *)
 {
 	paf::Plugin::UnloadAsync("signin_plugin", NULL, 0);
@@ -471,6 +774,8 @@ void psnPageManagerOnPageOpen(const char *pageId, SceInt32 mode, paf::ui::Widget
 			page->m_pageIndex = static_cast<SceInt32>(i);
 			page->m_pageId = kPageFactories[i].pageName;
 			page->m_pageWidget = pageWidget;
+			setupTitleText(page);
+			setupPsnBackground();
 			if (psnAccountManagerGetInitResult() >= 0) {
 				page->m_active = true;
 				page->onPageInit();
@@ -587,8 +892,6 @@ void psnSetButtonSound(paf::ui::Widget *widget, SceUInt32 soundHash)
 	ScePafToplevel_DA3D4AF0(s_pageMgrPlugin, id, &soundObj, &soundIdx);
 }
 
-static SceInt32 s_errorDialogId = -1;
-
 void psnOpenBusyDialog(void)
 {
 	if (s_busyDialogId >= 0)
@@ -618,7 +921,12 @@ void psnShowErrorDialog(SceInt32 err, void *cb)
 		s_errorDialogId = -1;
 	}
 	CommonGuiMessageDialogParam param(err);
-	s_errorDialogId = SceCommonGuiDialog_A6422883(s_pageMgrPlugin, &param, static_cast<CommonGuiDialogHandler *>(cb), NULL);
+	param.resourcePlugin = s_pageMgrPlugin;
+	psnFillErrorDialogParam(&param);
+	CommonGuiDialogHandler *handler = static_cast<CommonGuiDialogHandler *>(cb);
+	if (handler == NULL && !s_pageStack.empty())
+		handler = new PageDialogCallback(s_pageStack.back());
+	s_errorDialogId = SceCommonGuiDialog_A6422883(s_pageMgrPlugin, &param, handler, NULL);
 }
 
 __attribute__((always_inline))
@@ -873,10 +1181,12 @@ void psnMarkInitDone(void)
 	}
 }
 
-void psnSignOut(PsnPageHandlerBase *)
+void psnSignOut(PsnPageHandlerBase *page)
 {
-	SceNpManager_4E94274C();
-	psnReloadPage();
+	PsnSignOutCallback *cb = new PsnSignOutCallback(page);
+	paf::inputdevice::touchscreen::Lock(0);
+	paf::inputdevice::pad::Lock();
+	psnAccountManagerFetchSigninResult(cb);
 }
 
 void psnOpenSubPage(PsnPageHandlerBase *, const char *xmlName, SceInt32)
@@ -916,6 +1226,46 @@ void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata)
 	if (s_afterPwCloseFn != NULL) {
 		s_afterPwCloseFn();
 		s_afterPwCloseFn = NULL;
+	}
+}
+
+void psnShowErrorDialogModal(SceInt32 errorCode)
+{
+	CommonGuiMessageDialogParam param(errorCode);
+	param.resourcePlugin = s_pageMgrPlugin;
+	param.priority = 10;
+	param.notifyClose = true;
+	param.outId = &s_pwDialogId;
+	param.closeOnSelect = true;
+	psnFillErrorDialogParam(&param);
+	SceCommonGuiDialog_20B141F1(&param);
+	s_pwDialogId = -1;
+}
+
+void psnFormatErrorString(PsnPageHandlerBase *, SceInt32 errorCode, paf::wstring *outStr)
+{
+	if (sceRegMgrIsBlueScreen(errorCode) == 1) {
+		showSystemError(errorCode, 0);
+		return;
+	}
+	CommonGuiMessageDialogParam param(errorCode);
+	param.resourcePlugin = s_pageMgrPlugin;
+	param.message.assign(L"-", sce_paf_wcslen(L"-"));
+	psnFillErrorDialogParam(&param);
+	paf::wstring codeStr;
+	SceCommonGuiDialog_6FF8219B(&param, outStr, &codeStr);
+	if (outStr->c_str()[0] == param.message.c_str()[0] &&
+	    sce_paf_wcscmp(outStr->c_str(), param.message.c_str()) == 0) {
+		outStr->assign(NULL, 0);
+	} else if (codeStr.size() != 0) {
+		paf::wstring padded;
+		padded.append(codeStr.size() * 2, static_cast<wchar_t>(0));
+		for (SceSize i = 0; i < codeStr.size(); ++i) {
+			padded[i * 2] = codeStr[i];
+			padded[i * 2 + 1] = 0x0083;
+		}
+		outStr->append(L" ", sce_paf_wcslen(L" "));
+		outStr->append(padded.c_str(), padded.size());
 	}
 }
 

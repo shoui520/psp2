@@ -422,7 +422,7 @@ void PsnAccountInfoPage::onPasswordPromptDone(SceInt32 result, void *userdata)
 		self->populateFields();
 		return;
 	}
-	psnShowErrorDialog(result, NULL);
+	psnShowErrorDialogModal(result);
 	if (result == PSN_ERR_WRONG_PASSWORD) {
 		psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, self);
 	} else {

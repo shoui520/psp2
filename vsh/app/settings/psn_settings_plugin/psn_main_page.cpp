@@ -125,7 +125,7 @@ static void onPasswordVerifyResult(SceInt32 result, void *userdata)
 		psnOpenSubPage(page, page->m_pendingXml.c_str(), 0);
 		return;
 	}
-	psnShowErrorDialog(result, NULL);
+	psnShowErrorDialogModal(result);
 	if (result == PSN_ERR_WRONG_PASSWORD)
 		psnOpenPasswordPrompt(onPasswordVerifyResult, page);
 }
@@ -283,6 +283,15 @@ void PsnMainPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 				const wchar_t *s = g_psnPlugin->GetString(id);
 				if (s != NULL)
 					infoStr.append(s, sce_paf_wcslen(s));
+				SceInt32 signinErr = psnAccountManagerGetSigninError();
+				if (signinErr != 0) {
+					paf::wstring errStr;
+					psnFormatErrorString(this, signinErr, &errStr);
+					if (!errStr.empty()) {
+						infoStr.append(L"\n", 1);
+						infoStr.append(errStr.c_str(), errStr.size());
+					}
+				}
 			}
 			infoWidget->SetString(infoStr);
 		}

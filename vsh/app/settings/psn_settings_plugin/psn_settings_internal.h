@@ -699,6 +699,8 @@ void psnMarkInitDone(void);
 void psnSignOut(PsnPageHandlerBase *page);
 void psnOpenSubPage(PsnPageHandlerBase *page, const char *xmlName, SceInt32 flags);
 void psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
+void psnShowErrorDialogModal(SceInt32 errorCode);
+void psnFormatErrorString(PsnPageHandlerBase *page, SceInt32 errorCode, paf::wstring *outStr);
 void *psnPageManagerGetImageCache(void);
 extern PsnHttpClient *g_psnPageHttpClient;
 
