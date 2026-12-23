@@ -44,6 +44,12 @@ TelFooterBar::~TelFooterBar()
 {
 }
 
+/* 0x8110B144 */
+bool TelFooterBar::IsOpen() const
+{
+	return m_isOpen;
+}
+
 /* 0x81109E40 */
 paf::ui::Widget *TelFooterBar::OpenThreeButtonFooter()
 {

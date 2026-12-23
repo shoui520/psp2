@@ -36,7 +36,7 @@ public:
 	bool Open();
 	bool Close();
 	void UpdateButtons(const paf::vector<TelFooterButtonItem> &buttons);
-	bool IsOpen() const { return m_isOpen; }
+	bool IsOpen() const;
 
 private:
 	paf::ui::Widget *OpenThreeButtonFooter();

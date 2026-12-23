@@ -86,8 +86,7 @@ int TelMediator::Terminate()
 	TelSetJobQueue::Terminate();
 	if (m_client != NULL) {
 		m_client->Terminate();
-		delete m_client;
-		m_client = NULL;
+		TelSetShellServiceClientWrapperFactory::Destroy(&m_client);
 	}
 	TelOptionMenuManager::ClearAll();
 	m_action.Terminate();
