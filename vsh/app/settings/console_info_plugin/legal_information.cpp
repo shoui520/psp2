@@ -98,7 +98,7 @@ SceInt32 ExtraLicenseReader::loadInto(LegalNoticeBuilder *builder)
 			size_t e = content.find("[end]", b);
 			if (e == string::npos)
 				break;
-			string chunk = content.substr(b, e - b);
+			string chunk(content, b, e - b);
 			wstring wchunk;
 			common::Utf8ToUtf16(chunk, &wchunk, 0);
 			wstring html = wstring(L"<p>") + wchunk + L"</p>";

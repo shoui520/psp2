@@ -43,7 +43,7 @@ public:
 	virtual void OnNotify(const TelEventInfo &event);
 
 	void NotifyEvent(int eventId);
-	void EnqueueJob(int jobType, const TelGuiJobItem::Param &param);
+	void EnqueueJob(int jobType, TelGuiJobItem::Param param);
 
 	/* Job dispatchers */
 	void RequestSetPinProtection(bool enable, const TelPinCode &pin);

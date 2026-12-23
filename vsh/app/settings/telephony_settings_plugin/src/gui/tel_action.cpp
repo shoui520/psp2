@@ -273,7 +273,7 @@ void TelAction::NotifyEvent(int eventId)
 }
 
 /* 0x810F6468 */
-void TelAction::EnqueueJob(int jobType, const TelGuiJobItem::Param &param)
+void TelAction::EnqueueJob(int jobType, TelGuiJobItem::Param param)
 {
 	TelGuiJobItem *job = new (telGetAllocator()) TelGuiJobItem(jobType, m_client, param);
 	job->AddObserver(m_observer);
@@ -333,15 +333,13 @@ void TelAction::RequestEnableWwan(bool enable)
 /* 0x810F6BB0 */
 void TelAction::RequestStartNetScan()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_START_NET_SCAN, param);
+	EnqueueJob(TelGuiJobItem::JOB_START_NET_SCAN, TelGuiJobItem::Param());
 }
 
 /* 0x810F6C88 */
 void TelAction::RequestCancelNetScan()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_CANCEL_NET_SCAN, param);
+	EnqueueJob(TelGuiJobItem::JOB_CANCEL_NET_SCAN, TelGuiJobItem::Param());
 }
 
 /* 0x810F6D60 */
@@ -419,8 +417,7 @@ bool TelAction::OnSmsDeleteFailed()
 /* 0x810F7140 */
 void TelAction::RequestGetNetScanInfoList()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_NET_SCAN_INFO_LIST, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_NET_SCAN_INFO_LIST, TelGuiJobItem::Param());
 }
 
 /* 0x810F7218 */
@@ -460,8 +457,7 @@ void TelAction::RequestRestoreNetSelectionMode()
 /* 0x810F74C8 */
 void TelAction::RequestSetAutoNetRegister()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_SET_AUTO_NET_REGISTER, param);
+	EnqueueJob(TelGuiJobItem::JOB_SET_AUTO_NET_REGISTER, TelGuiJobItem::Param());
 }
 
 /* 0x810F75A0 */
@@ -495,50 +491,43 @@ void TelAction::RequestUnblockSim(const TelControlKey &key)
 /* 0x810F780C */
 void TelAction::RequestGetApnInfoList()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_APN_INFO_LIST, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_APN_INFO_LIST, TelGuiJobItem::Param());
 }
 
 /* 0x810F78E4 */
 void TelAction::RequestGetSimLockStatus()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_LOCK_STATUS, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_LOCK_STATUS, TelGuiJobItem::Param());
 }
 
 /* 0x810F79BC */
 void TelAction::RequestInitApnInfo()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_INIT_APN_INFO, param);
+	EnqueueJob(TelGuiJobItem::JOB_INIT_APN_INFO, TelGuiJobItem::Param());
 }
 
 /* 0x810F7A94 */
 void TelAction::RequestGetPinStatus()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_PIN_STATUS, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_PIN_STATUS, TelGuiJobItem::Param());
 }
 
 /* 0x810F7B6C */
 void TelAction::RequestIsManualNetworkSelection()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_IS_MANUAL_NETWORK_SELECTION, param);
+	EnqueueJob(TelGuiJobItem::JOB_IS_MANUAL_NETWORK_SELECTION, TelGuiJobItem::Param());
 }
 
 /* 0x810F7C44 */
 void TelAction::RequestGetGeneralLogicStatus()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_GENERAL_LOGIC_STATUS, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_GENERAL_LOGIC_STATUS, TelGuiJobItem::Param());
 }
 
 /* 0x810F7D1C */
 void TelAction::RequestCheckSimCondition()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_CHECK_SIM_CONDITION, param);
+	EnqueueJob(TelGuiJobItem::JOB_CHECK_SIM_CONDITION, TelGuiJobItem::Param());
 }
 
 /* 0x810F7DF4 */
@@ -552,8 +541,7 @@ void TelAction::RequestSetDataRoaming(bool enable)
 /* 0x810F7F1C */
 void TelAction::RequestGetNetRegistrationInfo()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_NET_REGISTRATION_INFO, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_NET_REGISTRATION_INFO, TelGuiJobItem::Param());
 }
 
 /* 0x810F7FF4 */
@@ -568,50 +556,43 @@ void TelAction::RequestCompareNetworkInfo(const TelNetworkInfo &netInfo, const T
 /* 0x810F814E */
 void TelAction::RequestGetPinRemain()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_PIN_REMAIN, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_PIN_REMAIN, TelGuiJobItem::Param());
 }
 
 /* 0x810F8226 */
 void TelAction::RequestGetSimUnlockRemain()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_UNLOCK_REMAIN, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_UNLOCK_REMAIN, TelGuiJobItem::Param());
 }
 
 /* 0x810F82FE */
 void TelAction::RequestGetSimUnblockRemain()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_UNBLOCK_REMAIN, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_SIM_UNBLOCK_REMAIN, TelGuiJobItem::Param());
 }
 
 /* 0x810F83D6 */
 void TelAction::RequestIsShowApnWhenSimLocked()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_IS_SHOW_APN_WHEN_SIM_LOCKED, param);
+	EnqueueJob(TelGuiJobItem::JOB_IS_SHOW_APN_WHEN_SIM_LOCKED, TelGuiJobItem::Param());
 }
 
 /* 0x810F84AE */
 void TelAction::RequestGetControlKeyState()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_CONTROL_KEY_STATE, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_CONTROL_KEY_STATE, TelGuiJobItem::Param());
 }
 
 /* 0x810F8586 */
 void TelAction::RequestGetCurrentNetworkInfo()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_GET_CURRENT_NETWORK_INFO, param);
+	EnqueueJob(TelGuiJobItem::JOB_GET_CURRENT_NETWORK_INFO, TelGuiJobItem::Param());
 }
 
 /* 0x810F865E */
 void TelAction::RequestReleasePdpContext()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_RELEASE_PDP_CONTEXT, param);
+	EnqueueJob(TelGuiJobItem::JOB_RELEASE_PDP_CONTEXT, TelGuiJobItem::Param());
 }
 
 /* 0x810F8736 */
@@ -634,15 +615,13 @@ void TelAction::RequestMarkSmsAsRead(const TelSmsMessage &message)
 /* 0x810F8A54 */
 void TelAction::RequestIsPermitSimCardLock()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_IS_PERMIT_SIM_CARD_LOCK, param);
+	EnqueueJob(TelGuiJobItem::JOB_IS_PERMIT_SIM_CARD_LOCK, TelGuiJobItem::Param());
 }
 
 /* 0x810F8B2C */
 void TelAction::RequestIsFirmwareUpdateAvailable()
 {
-	TelGuiJobItem::Param param;
-	EnqueueJob(TelGuiJobItem::JOB_IS_FIRMWARE_UPDATE_AVAILABLE, param);
+	EnqueueJob(TelGuiJobItem::JOB_IS_FIRMWARE_UPDATE_AVAILABLE, TelGuiJobItem::Param());
 }
 
 /* 0x810F8C04 */
