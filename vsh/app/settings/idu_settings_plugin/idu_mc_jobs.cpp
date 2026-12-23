@@ -194,7 +194,6 @@ static SceInt32 cleanupDir(const char *dirPath, const char **keepList, SceUInt32
 	SceInt32 ret = dir.Open(dirPath);
 	if (ret < 0) {
 		sce_paf_printf_dummy();
-		dir.Close();
 		if (ret == SCE_ERROR_ERRNO_ENOENT)
 			return 0;
 		return ret;
@@ -427,12 +426,18 @@ static int formatXmcAll(IduFormatProgressCallback cb, void *arg)
 	int ret = 0;
 	for (int i = 0; i < 16; ++i) {
 		uint8_t type = s_iduXmcPartitions[i].type;
-		if (type == 6 || type == 7 || type == 11) {
-			ret = formatXmcPartition(8);
+		switch (type) {
+		case 6:
+		case 7:
+		case 11:
+			ret = formatXmcPartition(s_iduXmcPartitions[1].code);
 			if (ret < 0) {
 				sce_paf_printf_dummy();
 				return ret;
 			}
+			break;
+		default:
+			break;
 		}
 	}
 	return ret;
@@ -570,8 +575,8 @@ SceInt32 IduCheckMcJob::Run()
 	}
 	sce_paf_printf_dummy();
 
-	SceUInt64 maxSize = 0;
-	SceUInt64 freeSize = 0;
+	SceUInt64 maxSize;
+	SceUInt64 freeSize;
 	ret = vshGetVolumeSize("xmc0:", &maxSize, &freeSize);
 	if (ret != 0) {
 		sce_paf_printf_dummy();
@@ -585,7 +590,8 @@ SceInt32 IduCheckMcJob::Run()
 			SceOff devSize = sceIoLseek(fd, 0, SCE_SEEK_END);
 			int closeRet = sceIoClose(fd);
 			sce_paf_printf_dummy();
-			uint64_t expectedMax = calcXmcVolumeSize((uint64_t)devSize, 0x8000ULL);
+			uint64_t expectedMax = calcXmcVolumeSize((uint64_t)devSize,
+								 (uint64_t)s_iduXmcPartitions[0].offset);
 			if (expectedMax >= maxSize) {
 				ret = 0;
 			} else {
@@ -689,12 +695,14 @@ SceInt32 IduCleanupMcJob::Run()
 	const char *keepBasic[7] = {
 		"SceIoTrash", "data", "appmeta", "app", "license", "patch", "id.dat"
 	};
-	const char *keepIdu[11];
-	sce_paf_memcpy(keepIdu, s_cleanupIduKeepList, sizeof(keepIdu));
+	const char *keepIdu[11] = {
+		"SceIoTrash", "data", "appmeta", "app", "license", "patch",
+		"id.dat", "picture", "video", "mms", "shell"
+	};
 	const char *keepMms[2] = { "photo", "video" };
 	const char *keepShell[2] = { "applayout.ald", "bgimage.bgd" };
 
-	SceUInt32 pupVer = 0;
+	SceUInt32 pupVer;
 	SceInt32 pupRet = readPupVersion(&pupVer);
 	if (pupRet != 0) {
 		sce_paf_printf_dummy();
