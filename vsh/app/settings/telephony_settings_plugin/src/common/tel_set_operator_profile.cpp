@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <kernel/regmgr.h>
 #include "tel_set_operator_profile.h"
+#include "tel_set_shell_service_client_wrapper.h"
 
 namespace telephony {
 namespace settings {
@@ -12,6 +13,15 @@ static const char *kOperatorProfileIniPath =
 static int s_useDebugSettings = -1;
 
 } /* namespace */
+
+/* 0x8110C1F8 */
+bool IsOperatorAtt(TelSetShellServiceClientInterface *client)
+{
+	bool matched = false;
+	if (client->CheckImsiForOperatorCode(1, &matched) != 0)
+		return false;
+	return matched;
+}
 
 /* 0x8110C238 */
 bool IsUseDebugSettings()

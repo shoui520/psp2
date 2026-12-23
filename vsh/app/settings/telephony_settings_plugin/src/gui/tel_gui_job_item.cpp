@@ -746,7 +746,7 @@ int TelGuiJobItem::ExecReleasePdpContext()
 {
 	TelephonyResult res;
 
-	if (IsUseDebugSettings()) {
+	if (IsOperatorAtt(m_client)) {
 		m_mutex.Lock();
 		int ret = m_client->ReleasePdpContext();
 		if (ret == 0 || ret == TEL_ERR_PDP_RELEASE_BUSY) {

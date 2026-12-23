@@ -6,7 +6,10 @@
 namespace telephony {
 namespace settings {
 
+class TelSetShellServiceClientInterface;
+
 bool IsUseDebugSettings();
+bool IsOperatorAtt(TelSetShellServiceClientInterface *client);
 
 class TelSetOperatorProfile {
 public:
