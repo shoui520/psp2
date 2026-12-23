@@ -400,32 +400,39 @@ SceInt32 WifiSaveManualPageHandler::onGetValue(const char *elementId, void *valu
 	return 0;
 }
 
-static ui::TextBox *findMenuItemTextBox(ui::Widget *parent)
-{
-	if (parent == NULL)
-		return NULL;
-	IDParam id("menuitem_value");
-	ui::Widget *child = parent->FindChild(id, 0);
-	if (child != NULL && child->IsInherit(ui::TextBox::TypeName()))
-		return (ui::TextBox *)child;
-	return NULL;
-}
-
 SceInt32 WifiSaveManualPageHandler::onElementCreated(const char *elementId, void *element)
 {
 	ui::Widget *widget = (ui::Widget *)element;
 	if (sce_paf_strcmp(elementId, "id_save_man_ssid") == 0) {
-		m_ssidBox = findMenuItemTextBox(widget);
+		ui::TextBox *box = NULL;
+		if (widget->FindChild(IDParam(string("menuitem_value")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("menuitem_value")), 0);
+			if (w->IsInherit(ui::TextBox::TypeName()))
+				box = (ui::TextBox *)widget->FindChild(IDParam(string("menuitem_value")), 0);
+		}
+		m_ssidBox = box;
 		if (m_ssidBox != NULL)
 			m_ssidBox->AddEventListener(0x1000000C, new ui::EventCBListener(OnSsidTextChangeCb, this), false);
 	}
 	if (sce_paf_strcmp(elementId, "id_save_man_security_wep_key") == 0) {
-		m_wepKeyBox = findMenuItemTextBox(widget);
+		ui::TextBox *box = NULL;
+		if (widget->FindChild(IDParam(string("menuitem_value")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("menuitem_value")), 0);
+			if (w->IsInherit(ui::TextBox::TypeName()))
+				box = (ui::TextBox *)widget->FindChild(IDParam(string("menuitem_value")), 0);
+		}
+		m_wepKeyBox = box;
 		if (m_wepKeyBox != NULL)
 			m_wepKeyBox->AddEventListener(0x1000000C, new ui::EventCBListener(OnWepKeyTextChangeCb, this), false);
 	}
 	if (sce_paf_strcmp(elementId, "id_save_man_security_wpa_key") == 0) {
-		m_wpaKeyBox = findMenuItemTextBox(widget);
+		ui::TextBox *box = NULL;
+		if (widget->FindChild(IDParam(string("menuitem_value")), 0) != NULL) {
+			ui::Widget *w = widget->FindChild(IDParam(string("menuitem_value")), 0);
+			if (w->IsInherit(ui::TextBox::TypeName()))
+				box = (ui::TextBox *)widget->FindChild(IDParam(string("menuitem_value")), 0);
+		}
+		m_wpaKeyBox = box;
 		if (m_wpaKeyBox != NULL)
 			m_wpaKeyBox->AddEventListener(0x1000000C, new ui::EventCBListener(OnWpaKeyTextChangeCb, this), false);
 	}

@@ -235,21 +235,21 @@ void ButtonAssignHandler::buildKeyRemapArray(unsigned char out[16], int mode)
 
 int ButtonAssignHandler::lookupKeyRemapByte(const string &name, const unsigned char data[16])
 {
-	if (name == "up") return data[6];
-	if (name == "down") return data[8];
-	if (name == "left") return data[9];
-	if (name == "right") return data[7];
-	if (name == "triangle") return data[10];
-	if (name == "circle") return data[11];
-	if (name == "cross") return data[12];
-	if (name == "square") return data[13];
-	if (name == "L1") return data[0];
-	if (name == "R1") return data[1];
-	if (name == "L2") return data[2];
-	if (name == "R2") return data[3];
-	if (name == "L3") return data[4];
-	if (name == "R3") return data[5];
-	return 0;
+	if (name == string("up")) return data[6];
+	else if (name == string("down")) return data[8];
+	else if (name == string("left")) return data[9];
+	else if (name == string("right")) return data[7];
+	else if (name == string("triangle")) return data[10];
+	else if (name == string("circle")) return data[11];
+	else if (name == string("cross")) return data[12];
+	else if (name == string("square")) return data[13];
+	else if (name == string("L1")) return data[0];
+	else if (name == string("R1")) return data[1];
+	else if (name == string("L2")) return data[2];
+	else if (name == string("R2")) return data[3];
+	else if (name == string("L3")) return data[4];
+	else if (name == string("R3")) return data[5];
+	return -1;
 }
 
 void ButtonAssignHandler::onStartPageTransition(const char *pageId, SceInt32 type, ui::Scene *page)
@@ -496,9 +496,6 @@ void ButtonAssignHandler::buildControllerDiagram(ui::Widget *parent)
 	box->SetLayoutVars(vars);
 
 	ui::Plane *plane = new ui::Plane(box, NULL);
-	map<string, ArrowInfo *> *arrowMap = &m_vitaButtons;
-	map<string, TargetLabelInfo *> *targetMap = &m_vitaTargets;
-
 	if (system::Model::GetType() != 0) {
 		int port = inputdevice::pad::GetCurrPort();
 		int portType = inputdevice::pad::GetPortType(port);
@@ -507,56 +504,106 @@ void ButtonAssignHandler::buildControllerDiagram(ui::Widget *parent)
 			plane->SetPos(math::v4(0.0f, -43.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
 			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam("", RCO_ID_TEX_DS4));
 			plane->SetTexture(tex);
-			arrowMap = &m_ds4Buttons;
-			targetMap = &m_ds4Targets;
+			for (map<string, RemapEntry *>::iterator it = m_remapValues.begin();
+			     it != m_remapValues.end(); ++it) {
+				string key = it->first;
+				if (it->second->defaultCode != it->second->savedCode) {
+					addArrowWidget(m_ds4Buttons[key], plane);
+					wchar_t glyphStr[2];
+					glyphStr[0] = (wchar_t)it->second->glyph;
+					glyphStr[1] = 0;
+					for (int i = 0; i < 14; i++) {
+						RemapEntry *cand = m_remapValues[s_remapRegOrder[i]];
+						if (cand->defaultCode == it->second->currentCode) {
+							glyphStr[0] = (wchar_t)cand->glyph;
+							break;
+						}
+					}
+					addLabelWidget(m_ds4Targets[key], glyphStr, plane);
+				}
+			}
+			unsigned char saved[16];
+			buildKeyRemapArray(saved, 1);
+			if (saved[15] == 1) {
+				addArrowWidget(m_ds4Buttons[string("L")], plane);
+				addArrowWidget(m_ds4Buttons[string("R")], plane);
+				wchar_t stickGlyph[2] = { 0xF89A, 0 };
+				wstring rStr = wstring(L"L ") + stickGlyph;
+				wstring lStr = wstring(stickGlyph) + L" R";
+				addLabelWidget(m_ds4Targets[string("L")], lStr.c_str(), plane);
+				addLabelWidget(m_ds4Targets[string("R")], rStr.c_str(), plane);
+			}
 		} else {
 			plane->SetSize(math::v4(400.0f, 240.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
 			plane->SetPos(math::v4(0.0f, -15.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
 			intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam("", RCO_ID_TEX_DS3));
 			plane->SetTexture(tex);
-			arrowMap = &m_ds3Buttons;
-			targetMap = &m_ds3Targets;
+			for (map<string, RemapEntry *>::iterator it = m_remapValues.begin();
+			     it != m_remapValues.end(); ++it) {
+				string key = it->first;
+				if (it->second->defaultCode != it->second->savedCode) {
+					addArrowWidget(m_ds3Buttons[key], plane);
+					wchar_t glyphStr[2];
+					glyphStr[0] = (wchar_t)it->second->glyph;
+					glyphStr[1] = 0;
+					for (int i = 0; i < 14; i++) {
+						RemapEntry *cand = m_remapValues[s_remapRegOrder[i]];
+						if (cand->defaultCode == it->second->currentCode) {
+							glyphStr[0] = (wchar_t)cand->glyph;
+							break;
+						}
+					}
+					addLabelWidget(m_ds3Targets[key], glyphStr, plane);
+				}
+			}
+			unsigned char saved[16];
+			buildKeyRemapArray(saved, 1);
+			if (saved[15] == 1) {
+				addArrowWidget(m_ds3Buttons[string("L")], plane);
+				addArrowWidget(m_ds3Buttons[string("R")], plane);
+				wchar_t stickGlyph[2] = { 0xF89A, 0 };
+				wstring rStr = wstring(L"L ") + stickGlyph;
+				wstring lStr = wstring(stickGlyph) + L" R";
+				addLabelWidget(m_ds3Targets[string("L")], lStr.c_str(), plane);
+				addLabelWidget(m_ds3Targets[string("R")], rStr.c_str(), plane);
+			}
 		}
 	} else {
 		plane->SetSize(math::v4(480.0f, 220.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
 		plane->SetPos(math::v4(0.0f, -45.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
 		intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(IDParam("", RCO_ID_TEX_VITA));
 		plane->SetTexture(tex);
-	}
-
-	for (map<string, RemapEntry *>::iterator it = m_remapValues.begin();
-	     it != m_remapValues.end(); ++it) {
-		string key = it->first;
-		if (arrowMap->find(key) == arrowMap->end())
-			continue;
-		if (it->second->defaultCode != it->second->savedCode) {
-			addArrowWidget((*arrowMap)[key], plane);
-			wchar_t glyphStr[2];
-			glyphStr[0] = (wchar_t)it->second->glyph;
-			glyphStr[1] = 0;
-			for (int i = 0; i < 14; i++) {
-				RemapEntry *cand = m_remapValues[s_remapRegOrder[i]];
-				if (cand->defaultCode == it->second->currentCode) {
-					glyphStr[0] = (wchar_t)cand->glyph;
-					break;
+		for (map<string, RemapEntry *>::iterator it = m_remapValues.begin();
+		     it != m_remapValues.end(); ++it) {
+			string key = it->first;
+			if (m_vitaButtons.find(key) == m_vitaButtons.end())
+				continue;
+			if (it->second->defaultCode != it->second->savedCode) {
+				addArrowWidget(m_vitaButtons[key], plane);
+				wchar_t glyphStr[2];
+				glyphStr[0] = (wchar_t)it->second->glyph;
+				glyphStr[1] = 0;
+				for (int i = 0; i < 14; i++) {
+					RemapEntry *cand = m_remapValues[s_remapRegOrder[i]];
+					if (cand->defaultCode == it->second->currentCode) {
+						glyphStr[0] = (wchar_t)cand->glyph;
+						break;
+					}
 				}
+				addLabelWidget(m_vitaTargets[key], glyphStr, plane);
 			}
-			addLabelWidget((*targetMap)[key], glyphStr, plane);
 		}
-	}
-
-	unsigned char saved[16];
-	buildKeyRemapArray(saved, 1);
-	if (saved[15] == 1) {
-		if (arrowMap->find(string("L")) != arrowMap->end())
-			addArrowWidget((*arrowMap)[string("L")], plane);
-		if (arrowMap->find(string("R")) != arrowMap->end())
-			addArrowWidget((*arrowMap)[string("R")], plane);
-		wchar_t stickGlyph[2] = { 0xF89A, 0 };
-		wstring rStr = wstring(L"L ") + stickGlyph;
-		wstring lStr = wstring(stickGlyph) + L" R";
-		addLabelWidget((*targetMap)[string("L")], lStr.c_str(), plane);
-		addLabelWidget((*targetMap)[string("R")], rStr.c_str(), plane);
+		unsigned char saved[16];
+		buildKeyRemapArray(saved, 1);
+		if (saved[15] == 1) {
+			addArrowWidget(m_vitaButtons[string("L")], plane);
+			addArrowWidget(m_vitaButtons[string("R")], plane);
+			wchar_t stickGlyph[2] = { 0xF89A, 0 };
+			wstring rStr = wstring(L"L ") + stickGlyph;
+			wstring lStr = wstring(stickGlyph) + L" R";
+			addLabelWidget(m_vitaTargets[string("L")], lStr.c_str(), plane);
+			addLabelWidget(m_vitaTargets[string("R")], rStr.c_str(), plane);
+		}
 	}
 }
 
@@ -627,9 +674,7 @@ SceInt32 ButtonAssignHandler::onPostCreate(const char *elementId, ui::Widget *wi
 void ButtonAssignHandler::resetAllRemaps()
 {
 	for (int i = 0; i < 14; i++) {
-		RemapEntry *entry = m_remapValues[s_remapRegOrder[i]];
-		if (entry != NULL)
-			entry->currentCode = entry->defaultCode;
+		m_remapValues[s_remapRegOrder[i]]->currentCode = m_remapValues[s_remapRegOrder[i]]->defaultCode;
 	}
 	m_currentStickSwap = 0;
 	UIManager::reloadPage(false, NULL);
