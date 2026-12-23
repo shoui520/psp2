@@ -64,7 +64,7 @@ bool SystemUpdateCoreCtrl::Init()
 	alloc.updaterCoreMemalign = updaterMemalign;
 
 	sceUpdaterInitialize(&alloc);
-	sceUpdaterSetProgressCallback(NULL, 0);
+	sceUpdaterPartitionSetUp();
 
 	m_analysisActive = false;
 	m_terminated = false;

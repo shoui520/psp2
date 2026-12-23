@@ -30,13 +30,22 @@ public:
 
 class PsnActivationCallback : public PsnAsyncCallback {
 public:
-	PsnActivationCallback(PsnActivationPage *page, bool isDeactivateAll)
-		: m_page(page), m_isDeactivateAll(isDeactivateAll) {}
+	explicit PsnActivationCallback(PsnActivationPage *page)
+		: m_page(page) {}
 	virtual ~PsnActivationCallback() {}
 	virtual void onComplete(SceInt32 result);
 
 	PsnActivationPage *m_page;
-	bool m_isDeactivateAll;
+};
+
+class PsnDeactivateAllCallback : public PsnAsyncCallback {
+public:
+	explicit PsnDeactivateAllCallback(PsnActivationPage *page)
+		: m_page(page) {}
+	virtual ~PsnDeactivateAllCallback() {}
+	virtual void onComplete(SceInt32 result);
+
+	PsnActivationPage *m_page;
 };
 
 class ServiceUnavailableDialogCb : public CommonGuiDialogHandler {
@@ -149,13 +158,13 @@ void PsnActivationPage::startActivationAction(void)
 	} else if (sce_paf_strcmp(id, "psm_activation") == 0) {
 		psnReloadPage();
 	} else if (sce_paf_strcmp(id, "activate_game") == 0) {
-		psnAccountManagerSetActivation(0, true, new PsnActivationCallback(this, false));
+		psnAccountManagerSetActivation(0, true, new PsnActivationCallback(this));
 		psnReloadPage();
 	} else if (sce_paf_strcmp(id, "activate_video") == 0) {
-		psnAccountManagerSetActivation(1, true, new PsnActivationCallback(this, false));
+		psnAccountManagerSetActivation(1, true, new PsnActivationCallback(this));
 		psnReloadPage();
 	} else if (sce_paf_strcmp(id, "activate_psm") == 0) {
-		psnAccountManagerSetActivation(2, true, new PsnActivationCallback(this, false));
+		psnAccountManagerSetActivation(2, true, new PsnActivationCallback(this));
 		psnReloadPage();
 	} else if (sce_paf_strcmp(id, "deactivate_game") == 0) {
 		showDeactivateConfirmDialog(0);
@@ -167,7 +176,7 @@ void PsnActivationPage::startActivationAction(void)
 		showDeactivateConfirmDialog(2);
 		psnReloadPage();
 	} else if (sce_paf_strcmp(id, "deactivate_all") == 0) {
-		psnAccountManagerSetActivation(0, false, new PsnActivationCallback(this, true));
+		psnAccountManagerSetActivation(0, false, new PsnDeactivateAllCallback(this));
 		psnReloadPage();
 	} else {
 		psnReloadPage();
@@ -291,6 +300,26 @@ void PsnActivationCallback::onComplete(SceInt32 result)
 	psnReloadPage();
 }
 
+void PsnDeactivateAllCallback::onComplete(SceInt32 result)
+{
+	if (result != 0) {
+		psnShowErrorDialog(result, new PsnActivationErrorDialogCb(m_page, psnPopPage));
+		return;
+	}
+	if (psnAccountManagerHasVideoService() || psnAccountManagerHasVideoService2()) {
+		psnAccountManagerSetActivation(1, false, new PsnActivationCallback(m_page));
+		return;
+	}
+	m_page->m_done = true;
+	paf::ui::Widget *okBtn = m_page->m_okButton;
+	okBtn->Show(0xff, NULL, NULL, 0.0f);
+	ScePafWidget_FF5BC957(okBtn, NULL, 2, 0.0f, NULL);
+	paf::ui::Widget *cancelBtn = m_page->m_cancelButton;
+	cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
+	ScePafWidget_4588699E(cancelBtn, NULL, 2, 0.0f, NULL);
+	psnReloadPage();
+}
+
 void ServiceUnavailableDialogCb::operator()(SceInt32 dialogId, SceInt32)
 {
 	SceCommonGuiDialog_BC311DC0(dialogId);
@@ -306,7 +335,7 @@ void DeactivateConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType
 				m_page->m_deactivateTextWidget->Hide(0xff, NULL, NULL, 0.0f);
 		} else {
 			psnAccountManagerSetActivation(m_contentType, false,
-				new PsnActivationCallback(m_page, false));
+				new PsnActivationCallback(m_page));
 		}
 		SceCommonGuiDialog_BC311DC0(dialogId);
 	} else if (eventType == 5) {
@@ -323,7 +352,7 @@ void CloseAppsConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType)
 		if (m_page->m_deactivateTextWidget != NULL)
 			m_page->m_deactivateTextWidget->Show(0xff, NULL, NULL, 0.0f);
 		psnAccountManagerSetActivation(m_contentType, false,
-			new PsnActivationCallback(m_page, false));
+			new PsnActivationCallback(m_page));
 	} else {
 		psnPopPage(m_page);
 	}

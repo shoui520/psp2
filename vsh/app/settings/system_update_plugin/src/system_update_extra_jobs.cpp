@@ -292,6 +292,18 @@ SystemUpdateResult SystemUpdateMtpPupDownloadJob::GetLastModified(
 
 /* ---- SystemUpdateComListDownloadJob ---- */
 
+int systemUpdateRegisterRecoveryInfo(UpdateListProcessor *proc, SystemUpdateRecoveryInfo *info)
+{
+	Bgdl_811363E4(false,
+		      "W:\\Build\\J01509657\\vsh\\app\\common\\src\\system_update\\system_update_updatelistprocessor.cpp",
+		      0, "[APP][UPLIST] RegistRecoveryInfo\n");
+	if (proc->m_rcvValue >= UPDATE_LIST_RECOVERY_MAX)
+		return -1;
+	proc->m_pRcvInfo_array[proc->m_rcvValue] = info;
+	proc->m_rcvValue++;
+	return 0;
+}
+
 SystemUpdateComListDownloadJob::SystemUpdateComListDownloadJob(
 	SystemUpdateListener *listener,
 	paf::string *version,
@@ -301,13 +313,11 @@ SystemUpdateComListDownloadJob::SystemUpdateComListDownloadJob(
 	: SystemUpdateDownloadJob(listener, list, type),
 	  m_url(url),
 	  m_version(version),
-	  m_typeName(),
-	  m_comVersion(0),
-	  m_comUrl(),
-	  m_comState(0),
-	  m_comSize(-1)
+	  m_recoveryInfo()
 {
-	m_comUrl.assign((const char *)NULL, 0);
+	m_recoveryInfo.version = 0;
+	m_recoveryInfo.url.assign((const char *)NULL, 0);
+	m_recoveryInfo.size = -1;
 }
 
 SystemUpdateComListDownloadJob::~SystemUpdateComListDownloadJob()
@@ -324,8 +334,8 @@ void SystemUpdateComListDownloadJob::Finish(int result)
 {
 	SystemUpdateResult res = GetResult();
 	if (res.error == 0) {
-		if (m_comSize != 0)
-			*m_url = m_comUrl;
+		if (m_recoveryInfo.size != 0)
+			*m_url = m_recoveryInfo.url;
 		else
 			res.error = SYSTEM_UPDATE_ERROR_COM_NO_UPDATE;
 	}
@@ -384,14 +394,15 @@ SystemUpdateResult SystemUpdateComListDownloadJob::Download(bool *reserved)
 	if (fileSize > 0 && fileSize <= 0xFFFF) {
 		UpdateListReader processor(m_list, 0xFFFF);
 		processor.Bgdl_81134D70();
-		m_typeName = "com";
+		m_recoveryInfo.type = "com";
 		int comVer = 0;
 		int verErr = sceTelephonyInternalIsFirmwareUpdateAvailable(&comVer);
 		if (verErr != 0) {
 			res.error = (int)SYSTEM_UPDATE_ERROR;
 			res.detail = verErr;
 		} else {
-			m_comVersion = comVer;
+			m_recoveryInfo.version = comVer;
+			systemUpdateRegisterRecoveryInfo(&processor, &m_recoveryInfo);
 			*m_version = systemUpdateFormatVersion((unsigned int)comVer);
 			parser.Bgdl_81135D9C(&processor);
 			SceOff totalRead = 0;

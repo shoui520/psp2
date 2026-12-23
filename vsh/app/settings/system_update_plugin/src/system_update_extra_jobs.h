@@ -13,6 +13,7 @@
 #include <std/string>
 #include <vsh/app/shell/src/idu_update_plugin/idu_update_jobs.h>
 #include <system_update/system_update_download_updatelist.h>
+#include <system_update/system_update_updatelistprocessor.h>
 
 /* MTP local PUP check job (vtable 0x81285C28, size 0x3C) */
 class SystemUpdateMtpLocalCheckJob : public SystemUpdateJob {
@@ -79,13 +80,9 @@ public:
 	virtual SystemUpdateResult Download(bool *reserved);
 	virtual SystemUpdateResult PostCheck(void);
 
-	paf::string *m_url;		/* +0x48 */
-	paf::string *m_version;		/* +0x4C */
-	paf::string m_typeName;		/* +0x50 */
-	int m_comVersion;		/* +0x5C */
-	paf::string m_comUrl;		/* +0x60 */
-	int m_comState;			/* +0x6C */
-	SceInt64 m_comSize;		/* +0x70 */
+	paf::string *m_url;			/* +0x48 */
+	paf::string *m_version;			/* +0x4C */
+	SystemUpdateRecoveryInfo m_recoveryInfo;/* +0x50 */
 };
 
 /* Helpers for base job setters (0x810d2450, 0x810d2f7a) and debug update flags (0x810d76b4) */
