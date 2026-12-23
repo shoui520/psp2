@@ -84,8 +84,8 @@ SceInt32 IduDownloadJob::ShowCancelingDialog()
 	paf::Plugin *plugin = paf::Plugin::Find(m_pluginName);
 	param.resourcePlugin = plugin;
 	param.text = plugin->GetString(paf::IDParam(RCO_ID_MSG_CANCELING));
-	param.layout = SceCommonGuiDialog_7AEA192C;
-	param.dimmer = 1;
+	param.layout = SceCommonGuiDialog_2A68B4A4;
+	param.waitTransition = true;
 
 	m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	if (m_dialogId < 0)
@@ -326,9 +326,9 @@ SceInt32 IduDownloadJob::ShowPreparingDialog(void *arg)
 	if (self->m_cancelable)
 		param.layout = SceCommonGuiDialog_F8B2D7E1;
 	else
-		param.layout = SceCommonGuiDialog_7AEA192C;
+		param.layout = SceCommonGuiDialog_2A68B4A4;
 	param.handler = new IduDownloadCancelHandler(self);
-	param.dimmer = 1;
+	param.waitTransition = true;
 
 	self->m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	if (self->m_dialogId < 0)
@@ -347,7 +347,7 @@ void IduDownloadBackJob::Finish(SceInt32 result)
 /* 0x81049fe2 */
 SceUInt32 iduGetBgdlActiveCount(void)
 {
-	SceUInt32 count = 0;
+	SceUInt32 count;
 	BgdlTaskListItem items[32];
 	if (bgdlClientListTasksByState(32, -1, &count, items) != 0)
 		return 0;

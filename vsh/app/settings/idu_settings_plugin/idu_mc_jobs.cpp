@@ -97,13 +97,37 @@ struct ScePupHeader {
 	char magic[5];
 	uint8_t padMagic[2];
 	uint8_t formatVersion;
-	uint32_t headerInfo[2];
+	uint64_t packageVersion;
 	SceUInt32 firmwareVersion;
 	uint8_t body[108];
 };
 
 static const IduUmountEntry s_umountTable[1] = {
 	{ "ux0", IDU_VSH_MOUNT_UX0, 1, 0, 0 },
+};
+
+struct IduFormatPartConfig {
+	uint8_t code;
+	uint8_t type;
+	uint8_t pad[2];
+	uint32_t clusterSize;
+	uint8_t flags[4];
+};
+
+static const IduFormatPartConfig s_iduFormatPartConfigs[13] = {
+	{ 0x01, 0xDA, { 0, 0 }, 0x0000, { 0, 0, 0, 0 } },
+	{ 0x02, 0xDA, { 0, 0 }, 0x0000, { 0, 0, 0, 0 } },
+	{ 0x02, 0xDA, { 0, 0 }, 0x0000, { 0, 0, 0, 0 } },
+	{ 0x03, 0x06, { 0, 0 }, 0x1000, { 0, 0, 0, 0 } },
+	{ 0x03, 0x06, { 0, 0 }, 0x1000, { 0, 0, 0, 0 } },
+	{ 0x0C, 0x06, { 0, 0 }, 0x4000, { 0, 0, 0, 0 } },
+	{ 0x06, 0x06, { 0, 0 }, 0x1000, { 1, 0, 0, 1 } },
+	{ 0x04, 0x06, { 0, 0 }, 0x1000, { 1, 0, 0, 0 } },
+	{ 0x05, 0x06, { 0, 0 }, 0x1000, { 1, 1, 0, 1 } },
+	{ 0x0B, 0x06, { 0, 0 }, 0x4000, { 1, 1, 0, 1 } },
+	{ 0x0E, 0x06, { 0, 0 }, 0x4000, { 0, 0, 0, 0 } },
+	{ 0x07, 0x07, { 0, 0 }, 0x8000, { 1, 1, 0, 1 } },
+	{ 0x08, 0x07, { 0, 0 }, 0x8000, { 0, 0, 1, 0 } },
 };
 
 static const uint64_t s_iduXmcVolumeThresholds[6] = {
@@ -235,12 +259,12 @@ static SceInt32 cleanupDir(const char *dirPath, const char **keepList, SceUInt32
 /* 0x8104eab8 */
 static uint64_t calcXmcVolumeSize(uint64_t devSize, uint64_t clusterSize)
 {
-	uint64_t alignMask = ~(clusterSize - 1ULL);
-	uint64_t selected = (s_iduXmcVolumeThresholds[0] + clusterSize - 1ULL) & alignMask;
-	for (int i = 0; i < 5; ++i) {
+	uint64_t selected = (s_iduXmcVolumeThresholds[0] + clusterSize - 1ULL) & ~(clusterSize - 1ULL);
+	for (uint32_t i = 0; i < 5; ++i) {
 		if (devSize < s_iduXmcVolumeThresholds[i + 1]) {
-			return (s_iduXmcVolumeThresholds[i] & alignMask) -
-			       (uint64_t)s_iduXmcPartitions[i].offset;
+			selected = (s_iduXmcVolumeThresholds[i] & ~(clusterSize - 1ULL)) -
+				   (uint64_t)s_iduXmcPartitions[i].offset;
+			break;
 		}
 	}
 	return selected;
@@ -250,54 +274,124 @@ static uint64_t calcXmcVolumeSize(uint64_t devSize, uint64_t clusterSize)
 static int buildPartitionDevicePath(uint8_t partCode, uint8_t active, char *dst, SceSize len)
 {
 	sce_paf_memset(dst, 0, len);
-	const char *act = (active & 1) ? "act-" : "ina-";
+	const char *act = "ina-";
+	if (active & 1)
+		act = "act-";
+	const char *fmt;
+	const char *name;
 
 	switch (partCode) {
 	case 0x01:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "idstor");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "idstor";
+		act = "ign-";
+		break;
 	case 0x02:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", act, "sloader");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "sloader";
+		break;
 	case 0x03:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", act, "os");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "os";
+		break;
 	case 0x04:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "vsh");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "vsh";
+		act = "ign-";
+		break;
 	case 0x05:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "vshdata");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "vshdata";
+		act = "ign-";
+		break;
 	case 0x06:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "vtrm");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "vtrm";
+		act = "ign-";
+		break;
 	case 0x07:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "user");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "user";
+		act = "ign-";
+		break;
 	case 0x08:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:xmc-lp-%s%s", "ign-", "userext");
-		return 0;
+		fmt = "sdstor0:xmc-lp-%s%s";
+		name = "userext";
+		act = "ign-";
+		break;
 	case 0x09:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:gcd-lp-%s%s", "ign-", "gamero");
-		return 0;
+		fmt = "sdstor0:gcd-lp-%s%s";
+		name = "gamero";
+		act = "ign-";
+		break;
 	case 0x0A:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:gcd-lp-%s%s", "ign-", "gamerw");
-		return 0;
+		fmt = "sdstor0:gcd-lp-%s%s";
+		name = "gamerw";
+		act = "ign-";
+		break;
 	case 0x0B:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "updater");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "updater";
+		act = "ign-";
+		break;
 	case 0x0C:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "sysdata");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "sysdata";
+		act = "ign-";
+		break;
 	case 0x0E:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", "ign-", "pidata");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "pidata";
+		act = "ign-";
+		break;
 	case 0xFF:
-		sce_paf_snprintf(dst, len - 1, "sdstor0:int-lp-%s%s", act, "entire");
-		return 0;
+		fmt = "sdstor0:int-lp-%s%s";
+		name = "entire";
+		break;
 	default:
 		return (int)0x800F0216;
 	}
+
+	sce_paf_snprintf(dst, len - 1, fmt, act, name);
+	return 0;
+}
+
+static int erasePartitionDevice(SceUID fd, SceOff devSize, void *buf)
+{
+	if (buf == NULL)
+		return (int)0x8001000C;
+
+	SceOff seekRet = sceIoLseek(fd, 0, SCE_SEEK_SET);
+	if (seekRet < 0) {
+		sce_paf_printf_dummy();
+		return (int)seekRet;
+	}
+
+	sce_paf_memset(buf, 0xFF, 0x100000u);
+	sce_paf_printf_dummy();
+	sce_paf_printf_dummy();
+
+	SceUInt32 lastPct = 0;
+	SceOff remain = devSize;
+	while (remain > 0) {
+		SceSize chunk = (remain > 0x100000) ? 0x100000u : (SceSize)remain;
+		int written = sceIoWrite(fd, buf, chunk);
+		if (written < 0) {
+			sce_paf_printf_dummy();
+			return written;
+		}
+		remain -= chunk;
+		SceUInt32 pct = (SceUInt32)((100ULL * (uint64_t)(devSize - remain)) / (uint64_t)devSize);
+		if (pct != lastPct) {
+			sce_paf_printf_dummy();
+			lastPct = pct;
+			if (s_formatProgressCb != NULL)
+				s_formatProgressCb(pct, s_formatProgressArg);
+		}
+	}
+
+	sce_paf_printf_dummy();
+	return 0;
 }
 
 /* 0x8104ed16 */
@@ -312,7 +406,9 @@ static int formatXmcPartition(uint8_t targetCode)
 
 	for (int i = 0; i < 16; ++i) {
 		const SceMbrPartitionEntry *ent = &s_iduXmcPartitions[i];
-		if ((ent->type != 6 && ent->type != 7 && ent->type != 11) || targetCode != 8)
+		if (ent->type != 6 && ent->type != 7 && ent->type != 11)
+			continue;
+		if (s_iduFormatPartConfigs[12].code != targetCode)
 			continue;
 
 		sce_paf_printf_dummy();
@@ -329,7 +425,7 @@ static int formatXmcPartition(uint8_t targetCode)
 		SceUID fd = buildPartitionDevicePath(ent->code, ent->active, openPath, sizeof(openPath));
 		if (fd >= 0)
 			fd = sceIoOpen(openPath, SCE_O_RDWR, 0);
-		if (fd < 0) {
+		if (fd < 0 && s_iduFormatPartConfigs[12].flags[2] != 0) {
 			sce_paf_printf_dummy();
 			continue;
 		}
@@ -337,47 +433,17 @@ static int formatXmcPartition(uint8_t targetCode)
 		SceOff devSize = sceIoLseek(fd, 0, SCE_SEEK_END);
 		uint64_t volumeSize = 0;
 		if (devSize >= 0)
-			volumeSize = calcXmcVolumeSize((uint64_t)devSize, 0x8000ULL);
+			volumeSize = calcXmcVolumeSize((uint64_t)devSize,
+						       (uint64_t)s_iduFormatPartConfigs[12].clusterSize);
 
-		SceOff seekRet = sceIoLseek(fd, 0, SCE_SEEK_SET);
-		if (seekRet < 0) {
-			sce_paf_printf_dummy();
-			ret = (int)seekRet;
-			sceIoClose(fd);
-			break;
-		}
-
-		sce_paf_memset(buf, 0xFF, 0x100000u);
-		sce_paf_printf_dummy();
-		sce_paf_printf_dummy();
-
-		SceUInt32 lastPct = 0;
-		SceOff remain = devSize;
-		ret = 0;
-		while (remain > 0) {
-			SceSize chunk = (remain > 0x100000) ? 0x100000u : (SceSize)remain;
-			int written = sceIoWrite(fd, buf, chunk);
-			if (written < 0) {
-				sce_paf_printf_dummy();
-				ret = written;
-				break;
-			}
-			remain -= chunk;
-			SceUInt32 pct = (SceUInt32)((100ULL * (uint64_t)(devSize - remain)) / (uint64_t)devSize);
-			if (pct != lastPct) {
-				sce_paf_printf_dummy();
-				lastPct = pct;
-				if (s_formatProgressCb != NULL)
-					s_formatProgressCb(pct, s_formatProgressArg);
-			}
-		}
+		ret = erasePartitionDevice(fd, devSize, buf);
 		if (ret < 0) {
 			sceIoClose(fd);
+			sce_paf_printf_dummy();
 			break;
 		}
 
-		sce_paf_printf_dummy();
-		int closeRet = sceIoClose(fd);
+		sceIoClose(fd);
 		sce_paf_printf_dummy();
 
 		SceDateTime localTime;
@@ -390,7 +456,7 @@ static int formatXmcPartition(uint8_t targetCode)
 		args.deviceName = devPath;
 		args.buffer = buf;
 		args.bufferSize = 0x100000u;
-		args.clusterSize = 0x8000u;
+		args.clusterSize = s_iduFormatPartConfigs[12].clusterSize;
 		args.initialImageSize = 0;
 		args.writtenDataSize = 0;
 		args.serial = serial;
@@ -409,12 +475,13 @@ static int formatXmcPartition(uint8_t targetCode)
 			break;
 		}
 
-		int syncRet = sceIoSync(args.deviceName, 0);
+		sceIoSync(args.deviceName, 0);
 		ret = 0;
 		sce_paf_printf_dummy();
 	}
 
-	sce_paf_free(buf);
+	if (buf != NULL)
+		sce_paf_free(buf);
 	return ret;
 }
 
@@ -430,7 +497,7 @@ static int formatXmcAll(IduFormatProgressCallback cb, void *arg)
 		case 6:
 		case 7:
 		case 11:
-			ret = formatXmcPartition(s_iduXmcPartitions[1].code);
+			ret = formatXmcPartition(s_iduFormatPartConfigs[12].code);
 			if (ret < 0) {
 				sce_paf_printf_dummy();
 				return ret;
@@ -712,30 +779,45 @@ SceInt32 IduCleanupMcJob::Run()
 		if (ret != 0) {
 			sce_paf_printf_dummy();
 		} else {
-			if (m_isIdu)
-				ret = cleanupDir("xmc0:", keepIdu, 11);
-			else
-				ret = cleanupDir("xmc0:", keepBasic, 7);
+			do {
+				if (m_isIdu) {
+					ret = cleanupDir("xmc0:", keepIdu, 11);
+					if (ret != 0)
+						break;
+				} else {
+					ret = cleanupDir("xmc0:", keepBasic, 7);
+					if (ret != 0)
+						break;
+				}
 
-			if (ret == 0)
 				ret = cleanupDir("xmc0:SceIoTrash", NULL, 0);
-			if (ret == 0) {
-				const char *keepPsp2 = "PSP2";
-				ret = cleanupDir("xmc0:data", &keepPsp2, 1);
-			}
-			if (ret == 0) {
-				const char *keepUpdate = "UPDATE";
-				ret = cleanupDir("xmc0:data/PSP2", &keepUpdate, 1);
-			}
-			if (ret == 0) {
-				const char *keepPup = "PSP2UPDAT.PUP";
-				ret = cleanupDir("xmc0:data/PSP2/UPDATE", &keepPup, 1);
-			}
-			if (ret == 0 && m_isIdu) {
-				ret = cleanupDir("xmc0:mms", keepMms, 2);
-				if (ret == 0)
+				if (ret != 0)
+					break;
+				{
+					const char *keepPsp2 = "PSP2";
+					ret = cleanupDir("xmc0:data", &keepPsp2, 1);
+					if (ret != 0)
+						break;
+				}
+				{
+					const char *keepUpdate = "UPDATE";
+					ret = cleanupDir("xmc0:data/PSP2", &keepUpdate, 1);
+					if (ret != 0)
+						break;
+				}
+				{
+					const char *keepPup = "PSP2UPDAT.PUP";
+					ret = cleanupDir("xmc0:data/PSP2/UPDATE", &keepPup, 1);
+					if (ret != 0)
+						break;
+				}
+				if (m_isIdu) {
+					ret = cleanupDir("xmc0:mms", keepMms, 2);
+					if (ret != 0)
+						break;
 					ret = cleanupDir("xmc0:shell", keepShell, 2);
-			}
+				}
+			} while (0);
 		}
 	}
 
@@ -777,9 +859,9 @@ SceInt32 IduCleanupMcJob::ShowWaitDialog(void *arg)
 	paf::Plugin *plugin = paf::Plugin::Find("idu_settings_plugin");
 	param.resourcePlugin = plugin;
 	param.text = plugin->GetString(paf::IDParam(RCO_ID_MSG_WAIT));
-	param.layout = SceCommonGuiDialog_7AEA192C;
+	param.layout = SceCommonGuiDialog_2A68B4A4;
 	param.handler = new IduCleanupDialogHandler();
-	param.dimmer = 1;
+	param.waitTransition = true;
 
 	self->m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	if (self->m_dialogId < 0)
@@ -839,7 +921,7 @@ SceInt32 IduFormatMcJob::ShowWaitDialog(void *arg)
 	param.resourcePlugin = plugin;
 	param.text = plugin->GetString(paf::IDParam(RCO_ID_MSG_WAIT));
 	param.layout = SceCommonGuiDialog_A0E0A437;
-	param.dimmer = 1;
+	param.waitTransition = true;
 
 	self->m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	self->m_progressBar = (paf::ui::ProgressBar *)SceCommonGuiDialog_8947FC23(self->m_dialogId, 18);

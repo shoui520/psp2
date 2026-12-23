@@ -403,7 +403,7 @@ SceInt32 IduGetListJob::ShowWaitDialog(void *arg)
 	param.text = plugin->GetString(paf::IDParam(RCO_ID_MSG_WAIT));
 	param.layout = SceCommonGuiDialog_F8B2D7E1;
 	param.handler = new IduGetListCancelHandler(self);
-	param.dimmer = 1;
+	param.waitTransition = true;
 
 	self->m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	if (self->m_dialogId < 0)
