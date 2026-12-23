@@ -412,6 +412,8 @@ SceInt32 onConsoleInfoPostCreate(const char *elementId, ui::Widget *widget)
 	if (plugin == NULL)
 		return 0;
 
+	aboutSystemPostCreate(elementId, widget);
+
 	if (sce_paf_strcmp(elementId, "id_legal_information_text") == 0)
 		return s_legalInfoCtrl->onCreateRichText(elementId, widget);
 

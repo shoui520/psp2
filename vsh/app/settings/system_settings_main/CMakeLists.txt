@@ -797,6 +797,9 @@ set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_multi_a
 set_source_files_properties(${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN18ExtraLicenseReader14checkAvailableEv"
 )
+set_source_files_properties(${SETTINGS_ROOT}/console_info_plugin/psm_runtime_settings.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN48_GLOBAL__N__24_psm_runtime_settings_cpp_4d27bb0414RegistBgdlAnimC1ERKN3paf4math2v4E"
+)
 set_source_files_properties(${SETTINGS_ROOT}/reset_plugin/reset_plugin.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorINS_7IDParamENS_9allocatorIS1_EEE9push_backERKS1_"
 )

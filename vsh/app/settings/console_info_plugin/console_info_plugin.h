@@ -309,6 +309,7 @@ void aboutSystemOnPageClose(const char *pageId);
 int aboutSystemCheckVisible(const char *elementId, bool *visible);
 paf::string formatMacAddress(int type);
 SceInt32 aboutSystemPreCreate(const char *elementId, Element *element);
+SceInt32 aboutSystemPostCreate(const char *elementId, paf::ui::Widget *widget);
 void showUseSystemButtonConfirm(paf::Plugin *plugin, bool enable, paf::ui::Widget *widget);
 void setDebugGestureListenerEnabled(bool enable);
 

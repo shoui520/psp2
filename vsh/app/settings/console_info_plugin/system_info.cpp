@@ -12,23 +12,33 @@
 #include <std/string>
 #include <std/vector>
 #include <common/char_encoding.h>
+#include <common/encoded_string.h>
 #include <common/shared_ptr.h>
 #include <file/localfile.h>
 #include <framework.h>
+#include <graphics/surface/surface.h>
 #include <inputdevice/inputlistener.h>
 #include <inputdevice/pad.h>
 #include <plugin.h>
+#include <system/system.h>
+#include <widget/w_appicon_simple.h>
 #include <widget/w_check_box.h>
 #include <widget/w_list_item.h>
 #include <widget/w_list_view.h>
+#include <widget/w_plane.h>
 #include <widget/w_text.h>
+#include <widget/core/environment.h>
+#include <widget/core/handler.h>
 #include <element_types.h>
 #include <ui_manager/ui_manager.h>
 #include <telephony_internal.h>
 #include <vsh/app/settings/telephony_settings_plugin/src/common/tel_settings_ipc_ext.h>
 #include <index_dat.h>
+#include "../common/storage_util.h"
 #include "../common/white_list_info.h"
 #include "console_info_plugin.h"
+
+extern void shellSizeTextKb(paf::wstring *text, SceUInt32 sizeKb);
 
 using namespace paf;
 
@@ -42,11 +52,11 @@ int32_t vshSblAimgrGetPscode(uint16_t *pscode);
 int32_t sceAppMgrGameDataMount(const char *appPath, const char *patchPath,
 			       const char *rifPath, char *mountPoint);
 int32_t sceAppMgrUmount(const char *mountPoint);
+int32_t sceAppMgrLaunchAppByName(uint32_t flags, const char *name, const char *param);
 uint64_t sceKernelGetProcessTimeWide(void);
 int32_t sceShellUtilLock(uint32_t type);
 int32_t sceShellUtilUnlock(uint32_t type);
 int32_t SceShellUtil_F75C684D(bool enable);
-int32_t ScePafMisc_B7CFFF5C(void *arg);
 int32_t SceSystemSettingsCore_5EBE3059(const char *afterId, const char *newId);
 Element *SceSystemSettingsCore_15E54A2D(const char *id);
 int32_t SceNetInternal_235DE96C(int32_t type, void *buf, int32_t count);
@@ -445,7 +455,7 @@ void aboutSystemOnPageInit(const char *pageId)
 {
 	if (sce_paf_strcmp(pageId, "id_about_system") == 0)
 		setDebugGestureListenerEnabled(true);
-	if (ScePafMisc_B7CFFF5C(NULL) != 0)
+	if (ScePafMisc_B7CFFF5C() != 0)
 		SceSystemSettingsCore_5EBE3059("id_mac_address", "id_mac_address_usb");
 }
 
@@ -460,7 +470,7 @@ void aboutSystemOnPageClose(const char *pageId)
 int aboutSystemCheckVisible(const char *elementId, bool *visible)
 {
 	if (sce_paf_strcmp(elementId, "id_mac_address_usb") == 0) {
-		*visible = (ScePafMisc_B7CFFF5C(NULL) != 0);
+		*visible = (ScePafMisc_B7CFFF5C() != 0);
 		return 1;
 	}
 
@@ -522,7 +532,7 @@ SceInt32 aboutSystemPreCreate(const char *elementId, Element *element)
 	}
 
 	if (sce_paf_strcmp(elementId, "id_mac_address") == 0) {
-		if (ScePafMisc_B7CFFF5C(NULL) != 0) {
+		if (ScePafMisc_B7CFFF5C() != 0) {
 			wstring label(plugin->GetString(IDParam("", 0x88949CE2u)));
 			string utf8;
 			common::Utf16ToUtf8(label, &utf8);
@@ -571,6 +581,254 @@ SceInt32 aboutSystemPreCreate(const char *elementId, Element *element)
 		if (sceTelephonyInternalGetComFirmRev(comFirmRevBuf) != 0)
 			sce_paf_strncpy(comFirmRevBuf, "-", sizeof(comFirmRevBuf));
 		SceAppSettings_736A13B1(element, comFirmRevBuf);
+	}
+
+	return 0;
+}
+
+/* 0x8102f558 */
+static void onManageContentPress(SceInt32 eventId, ui::Handler *handler,
+				 ui::Event *event, void *userData)
+{
+	(void)eventId;
+	(void)handler;
+	(void)event;
+	(void)userData;
+	sceAppMgrLaunchAppByName(0x20000, "NPXS10026", "mc_mgmt");
+}
+
+/* 0x810309ca */
+static void onMacAddrUpdateCb(SceInt32 eventId, ui::Handler *handler,
+			      ui::Event *event, void *userData)
+{
+	(void)eventId;
+	(void)event;
+	(void)userData;
+	ui::Text *text = (handler != NULL &&
+			  ((ui::Widget *)handler)->IsInherit(ui::Text::TypeName()))
+		? (ui::Text *)handler : NULL;
+	string mac = formatMacAddress(1);
+	common::EncodedString enc;
+	wstring wmac = ScePafMisc_1BE491D4(ScePafMisc_09BAD2FF(&enc, mac, 1));
+	ScePafMisc_B45A7521(&enc);
+
+	wstring cur;
+	text->GetString(cur);
+	if (wmac != cur)
+		text->SetString(wmac);
+}
+
+/* 0x81030ab4 */
+static void onFocusTimerCb(SceInt32 eventId, ui::Handler *handler,
+			   ui::Event *event, void *userData)
+{
+	(void)eventId;
+	(void)event;
+	(void)userData;
+	ui::Widget *w = (ui::Widget *)handler;
+	w->SetFocus((ui::Widget::SetFocusInfo *)NULL);
+	if (w != Framework::Instance()->GetEnvironmentInstance()->m_focus_widget)
+		w->SetTimerListener(0x01000000, 16.0f,
+				    new ui::EventCBListener(onFocusTimerCb, NULL));
+}
+
+/* 0x81030b1e */
+static void onMcLayoutCb(SceInt32 eventId, ui::Handler *handler,
+			 ui::Event *event, void *userData)
+{
+	(void)eventId;
+	(void)event;
+	(void)userData;
+	ui::Text *text = (ui::Text *)handler;
+	uint32_t lineCount = 0;
+	text->GetLineCount(lineCount);
+	float deltaY = (float)((int32_t)lineCount - 2) * 26.0f;
+	if (lineCount != 2) {
+		ui::Widget *mcItem = text->m_parent->FindChild(IDParam("id_memory_card"), 0);
+		ui::Widget *line2 = mcItem->FindChild(IDParam("mc_line2"), 0);
+		math::v4 pos = line2->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		math::v4 offset(0.0f, deltaY, 0.0f, 0.0f);
+		line2->SetPos(pos - offset, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+
+		mcItem = text->m_parent->FindChild(IDParam("id_memory_card"), 0);
+		ui::Widget *plane = mcItem->FindChild(IDParam("", 0x56C51469u), 0);
+		math::v4 size = *plane->GetSize(0);
+		plane->SetSize(size + offset, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+
+		char heightBuf[8];
+		sce_paf_snprintf(heightBuf, sizeof(heightBuf), "%d",
+				 (int)plane->GetSize(0)->extract_y());
+		Element *elem = SceSystemSettingsCore_15E54A2D("id_memory_card");
+		SceAppSettings_5FD4997E(elem, "height", heightBuf);
+	}
+}
+
+/* 0x8102f574 */
+SceInt32 aboutSystemPostCreate(const char *elementId, ui::Widget *widget)
+{
+	Plugin *plugin = Plugin::Find("console_info_plugin");
+
+	if (sce_paf_strcmp(elementId, "id_memory_card") == 0) {
+		ui::Widget *titleWidget = widget->FindChild(IDParam("", 0x2FBCDEAEu), 0);
+
+		ui::Text *mcManage = (ui::Text *)plugin->CreateWidget(
+			titleWidget, ui::Text::TypeName(),
+			IDParam("mc_manage_content"), IDParam("", 0x22CE9D54u));
+		mcManage->SetString(wstring(plugin->GetString(IDParam("", 0xF9149E84u))));
+		mcManage->SetAlign(1, 6, 0, NULL);
+		mcManage->SetAnchor(1, 7, 4, NULL);
+		mcManage->SetPos(math::v4(390.0f, 18.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+				 0.0f, NULL, NULL);
+		mcManage->SetAdjust(mcManage->m_adjust_x, 2, mcManage->m_adjust_z);
+		mcManage->SetSize(math::v4(292.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10004, 0,
+				  0.0f, NULL, NULL);
+		mcManage->AddEventListener(0x00100004,
+					   new ui::EventCBListener(onMcLayoutCb, NULL), true);
+
+		wstring mcTitleStr(plugin->GetString(IDParam("", 0xEA65CDF5u)));
+		mcTitleStr.append(L"\n");
+		mcTitleStr.append(plugin->GetString(IDParam("", 0x30DB2375u)));
+
+		ui::Text *mcTitle = (ui::Text *)plugin->CreateWidget(
+			mcManage, ui::Text::TypeName(),
+			IDParam("mc_title"), IDParam("", 0x22CE9D54u));
+		mcTitle->SetString(mcTitleStr);
+		mcTitle->SetAnchor(1, 1, 4, NULL);
+		mcTitle->SetAlign(1, 6, 0, NULL);
+		mcTitle->SetAnchor(mcTitle->m_anchor_x, 6, mcTitle->m_anchor_z, NULL);
+		mcTitle->SetPos(math::v4(0.0f, -50.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+				0.0f, NULL, NULL);
+		mcTitle->SetLayoutAttribute(graph::TextLayoutAttribute_LinePitch, 30.0f);
+		mcTitle->SetAdjust(2, 2, 0);
+
+		SceUInt64 maxSize = 0;
+		SceUInt64 freeSize = 0;
+		wstring mcValueStr;
+		if (vshGetVolumeSize("ux0:", &maxSize, &freeSize) != 0) {
+			mcValueStr = L"-";
+		} else {
+			wstring capStr;
+			shellSizeTextKb(&capStr, (SceUInt32)(maxSize >> 10));
+			mcValueStr = capStr;
+		}
+		mcValueStr.append(L"\n");
+		{
+			SceUInt64 maxSize2 = 0;
+			SceUInt64 freeSize2 = 0;
+			wstring freeStr;
+			if (vshGetVolumeSize("ux0:", &maxSize2, &freeSize2) != 0) {
+				freeStr = L"-";
+			} else {
+				wstring tmp;
+				shellSizeTextKb(&tmp, (SceUInt32)(freeSize2 >> 10));
+				freeStr = tmp;
+			}
+			mcValueStr.append(freeStr.c_str(), freeStr.size());
+		}
+
+		ui::Text *mcValue = (ui::Text *)plugin->CreateWidget(
+			mcTitle, ui::Text::TypeName(),
+			IDParam("mc_value"), IDParam("", 0x22CE9D54u));
+		mcValue->SetString(mcValueStr);
+		mcValue->SetAnchor(2, 2, 4, NULL);
+		mcValue->SetAlign(1, 2, 0, NULL);
+		mcValue->SetPos(math::v4(26.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+				0.0f, NULL, NULL);
+		mcValue->SetLayoutAttribute(graph::TextLayoutAttribute_LinePitch, 30.0f);
+		mcValue->SetAdjust(2, 2, 0);
+
+		ui::AppIconSimple *icon = new ui::AppIconSimple(titleWidget, NULL);
+		icon->SetAnchor(1, 7, 4, NULL);
+		icon->SetPos(math::v4(724.0f, 12.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+			     0.0f, NULL, NULL);
+		intrusive_ptr<graph::Surface> tex = plugin->GetTexture(IDParam("", 0x5D38829Eu));
+		icon->SetSize(math::v4((float)tex->GetWidth(), (float)tex->GetHeight(), 0.0f, 0.0f),
+			      NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		icon->SetTexture(plugin->GetTexture(IDParam("", 0x5D38829Eu)), 0, 0);
+		icon->AddEventListener(0x10000001,
+				       new ui::EventCBListener(onManageContentPress, NULL), true);
+		icon->EnableTap(true);
+		icon->SetTimerListener(0x01000000, 16.0f,
+				       new ui::EventCBListener(onFocusTimerCb, icon));
+
+		ui::FocusShape shape;
+		shape.m_shape = 4;
+		ui::ResolutionData *resData = new ui::ResolutionData();
+		resData->m_id = 0;
+		resData->m_value[0] = 80.0f;
+		resData->m_value[1] = 80.0f;
+		resData->m_value[2] = 0.0f;
+		shape.m_size_array.clear();
+		shape.m_size_array.push_back(*resData);
+		ScePafWidget_13B246E0(icon, &shape);
+
+		tex = plugin->GetTexture(IDParam("", 0x5B04453Fu));
+		uint32_t marginBottom = tex->GetMarginBottom();
+		uint32_t marginTop = tex->GetMarginTop();
+
+		ui::Plane *line1 = (ui::Plane *)plugin->CreateWidget(
+			titleWidget, ui::Plane::TypeName(),
+			IDParam("mc_line1"), IDParam("", 0));
+		line1->SetAnchor(1, 7, 4, NULL);
+		line1->SetAlign(1, line1->m_align_y, line1->m_align_z, NULL);
+		line1->SetPos(math::v4(0.0f, 54.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+			      0.0f, NULL, NULL);
+		line1->SetSize(math::v4(760.0f,
+					(float)(SceUInt32)(tex->GetHeight() - marginTop - marginBottom),
+					0.0f, 0.0f),
+			       NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		line1->SetTexture(tex, 0, 0);
+
+		ui::Plane *line2 = (ui::Plane *)plugin->CreateWidget(
+			titleWidget, ui::Plane::TypeName(),
+			IDParam("mc_line2"), IDParam("", 0));
+		line2->SetAnchor(1, 7, 4, NULL);
+		line2->SetAlign(1, line2->m_align_y, line2->m_align_z, NULL);
+		line2->SetPos(math::v4(0.0f, -108.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+			      0.0f, NULL, NULL);
+		line2->SetSize(math::v4(760.0f,
+					(float)(SceUInt32)(tex->GetHeight() - marginTop - marginBottom),
+					0.0f, 0.0f),
+			       NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		line2->SetTexture(tex, 0, 0);
+	}
+
+	if (sce_paf_strcmp(elementId, "id_mac_address_usb") == 0) {
+		ui::Widget *val = widget->FindChild(IDParam("", 0x4C5DFE96u), 0);
+		if (val != NULL)
+			val->SetTimerListener(0x02000000, 1000.0f,
+					      new ui::EventCBListener(onMacAddrUpdateCb, NULL));
+	}
+
+	if (ScePafMisc_C51EF81D() == 0 && sce_paf_strcmp(elementId, "id_iccid") == 0) {
+		ui::Text *valText = (widget->FindChild(IDParam("", 0x4C5DFE96u), 0) != NULL &&
+				     widget->FindChild(IDParam("", 0x4C5DFE96u), 0)->IsInherit(ui::Text::TypeName()))
+			? (ui::Text *)widget->FindChild(IDParam("", 0x4C5DFE96u), 0)
+			: NULL;
+		if (valText != NULL) {
+			valText->SetLayoutAttribute((graph::TextLayoutAttribute)13, 0);
+			valText->SetAdjust(2, valText->m_adjust_y, valText->m_adjust_z);
+			valText->SetSize(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10004, 0,
+					 0.0f, NULL, NULL);
+		}
+	}
+
+	if (sce_paf_strcmp(elementId, "id_version_details") == 0) {
+		IndexDatEntry entries[INDEX_DAT_MAX_ENTRIES];
+		SceInt32 ret = ReadIndexDat(entries);
+		if (ret != 0) {
+			sce_paf_printf_dummy();
+			return ret;
+		}
+		for (int i = 0; i < INDEX_DAT_MAX_ENTRIES; ++i) {
+			if (entries[i].key == "")
+				break;
+			LabelElement *elem = new LabelElement(true);
+			SceAppSettings_5FD4997E(elem, "id", entries[i].key.c_str());
+			SceAppSettings_5FD4997E(elem, "title", entries[i].key.c_str());
+			SceAppSettings_736A13B1(elem, entries[i].value.c_str());
+			UIManager::addElement(NULL, elem);
+		}
 	}
 
 	return 0;
