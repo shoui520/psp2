@@ -46,3 +46,4 @@ paf::ui::Widget *QuickSignupCreateWidget(paf::ui::Widget *parent, const char *ty
 paf::ui::Scene *QuickSignupPageOpenWithParam(const paf::IDParam &id, paf::Plugin::PageOpenParam &param);
 int32_t QuickSignupTemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id,
 			       const paf::Plugin::TemplateOpenParam &param);
+paf::ui::Widget *QuickSignupGetBackground();

@@ -24,6 +24,9 @@ psp2_module(vs0_app_NPXS10030_eboot KIND user COMPILER snc SOURCES
 	quick_signup_commerce.cpp
 	${signup_widgets}/signin_ext_reg.cpp
 	quick_signup_background.cpp
+	quick_signup_navigation.cpp
+	quick_signup_page.cpp
+	quick_signup_complete.cpp
 	quick_signup_env.cpp
 	quick_signup_dialog.cpp
 	quick_signup_dialog_base.cpp
@@ -106,4 +109,7 @@ set_source_files_properties(quick_signup_init.cpp PROPERTIES
 )
 set_source_files_properties(quick_signup_dialog.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_Z17BuildErrorContentPN3paf2ui6WidgetEi+_Z21QuickSignupPopupClosei"
+)
+set_source_files_properties(quick_signup_navigation.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupFooterBarD1Ev"
 )

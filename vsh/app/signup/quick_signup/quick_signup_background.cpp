@@ -12,7 +12,6 @@ public:
 	QuickSignupBackground();
 	virtual ~QuickSignupBackground();
 
-private:
 	paf::ui::Scene *m_page;
 	paf::ui::Widget *m_background;
 };
@@ -43,4 +42,9 @@ void QuickSignupBackgroundDestroy()
 		delete s_background;
 		s_background = NULL;
 	}
+}
+
+paf::ui::Widget *QuickSignupGetBackground()
+{
+	return s_background != NULL ? s_background->m_background : NULL;
 }
