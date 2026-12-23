@@ -506,6 +506,7 @@ void ThemeSettingsPlugin::OnExit(Plugin *plugin)
 	(void)plugin;
 	ui::filelist::Manager::Finalize();
 	ThemeModel::Instance()->Terminate();
+	ThemeModel::Release();
 	ThemeJobQueueManager::Instance()->Finalize();
 }
 

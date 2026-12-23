@@ -543,7 +543,7 @@ public:
 
 	int ReloadList(bool reinitUtil);
 	bool HasPreinstalledTheme() const { return m_hasPreinstalled; }
-	bool HasTempTheme() const { return m_hasTemp; }
+	bool HasTempTheme() const;
 	void RemoveThemeId(const paf::string &id);
 	void RemoveTempTheme();
 	void AddThemeIdIfMissing(const paf::string &id);
@@ -622,6 +622,7 @@ public:
 	static ThemeNsxAccessor *Instance();
 
 	int StartFetch();
+	int RequestFetch();
 	void SetCallback(StoreLinkCallback cb, void *userData);
 	int SetNetMode(bool disable);
 	paf::string GetCategoryId();

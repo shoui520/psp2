@@ -29,6 +29,7 @@ ThemeModel::ThemeModel()
 	m_providers.push_back(common::SharedPtr<ThemeInfoProviderBase>(new StartScreenProvider()));
 }
 
+__attribute__((always_inline))
 ThemeModel::~ThemeModel()
 {
 	m_providers.clear();
@@ -94,6 +95,11 @@ int ThemeModel::MountTheme(const string &id, string *outMountPoint)
 int ThemeModel::UnmountTheme(const string &id)
 {
 	return sceThemeUtilUnmount(id);
+}
+
+bool CustomThemeProvider::HasTempTheme() const
+{
+	return m_hasTemp;
 }
 
 /* --------------------------------------------------------------------------

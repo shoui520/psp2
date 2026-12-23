@@ -64,7 +64,7 @@ int CustomThemesPage::OnInit(Plugin *plugin)
 	ThemeNsxAccessor *nsx = ThemeNsxAccessor::Instance();
 	nsx->SetCallback(OnStoreLinkUpdatedCb, this);
 	nsx->SetNetMode(false);
-	nsx->StartFetch();
+	nsx->RequestFetch();
 	return 0;
 }
 
