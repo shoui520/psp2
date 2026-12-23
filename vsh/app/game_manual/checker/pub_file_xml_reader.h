@@ -61,9 +61,15 @@ public:
 	Element *m_element;
 	char *m_text;
 	char *m_decodedText;
-	uint32_t m_state : 4;
-	uint32_t m_isFinished : 1;
-	uint32_t : 27;
+	struct Flags {
+		Flags() : m_state(0), m_isFinished(0), m_rest(0)
+		{
+		}
+
+		uint32_t m_state : 4;
+		uint32_t m_isFinished : 1;
+		uint32_t m_rest : 27;
+	} m_flags;
 
 private:
 	/* what is being read */

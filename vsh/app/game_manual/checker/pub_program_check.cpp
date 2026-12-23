@@ -508,7 +508,7 @@ static int FindProgram(CStream *stream, int64_t start, int64_t end, uint64_t *fo
 		return -2;
 	while (size > 0) {
 		int next = end - start - size;
-		if (end - start - size > FIND_BLOCK_SIZE)
+		if ((uint64_t)(end - start - size) > FIND_BLOCK_SIZE)
 			next = FIND_BLOCK_SIZE;
 		if (next > 0 && stream->read(&buffer[FIND_BLOCK_SIZE], next) != next)
 			return -3;

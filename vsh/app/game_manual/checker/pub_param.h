@@ -132,7 +132,7 @@ static inline uint16_t PubGetU16(const uint8_t *data)
 
 static inline uint32_t PubGetU32(const uint8_t *data)
 {
-	return PubGetU16(data) | (PubGetU16(data + 2) << 16);
+	return (((data[3] << 8) | data[2]) << 16) | ((data[1] << 8) | data[0]);
 }
 
 static inline uint32_t PubGetBigU32(const uint8_t *data)

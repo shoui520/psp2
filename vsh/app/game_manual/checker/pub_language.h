@@ -8,7 +8,7 @@
 #define TROPHY_LANGUAGE_ARABIC	21
 
 /* whether all of the platforms (CTrophyConf::Platform) have the language */
-bool IsLanguageSupported(int platforms, uint32_t language);
+bool IsLanguageSupported(int platforms, int language);
 /* whether any of them has it */
 bool IsLanguage(uint32_t language);
 const char *GetLanguageName(uint32_t language);

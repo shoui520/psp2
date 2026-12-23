@@ -99,7 +99,7 @@ void CFileCheck::check(CStream *stream, int type)
 		checkParam(stream, type);
 	else
 		m_log->put(CHECK_LOG_ERROR, "%s: Unsupported File Type(%x).",
-			   stream->m_state.m_name, type, 0);
+			   stream->m_state.m_name, (uint32_t)type, 0);
 }
 
 void CFileCheck::Check(CCheckLog *log, CCheckAbort *abort, CheckContext *context,

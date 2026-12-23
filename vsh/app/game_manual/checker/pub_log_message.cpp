@@ -27,12 +27,6 @@
 		break;									\
 	}
 
-static inline void SetNone(CLogMessage::Argument *argument)
-{
-	argument->type = CLogMessage::ARGUMENT_NONE;
-	argument->number = 0;
-}
-
 static inline void SetNumber(CLogMessage::Argument *argument, int number)
 {
 	argument->type = CLogMessage::ARGUMENT_NUMBER;
@@ -43,21 +37,21 @@ static inline void SetString(CLogMessage::Argument *argument, const char *string
 {
 	argument->type = CLogMessage::ARGUMENT_STRING;
 	argument->string = NULL;
-	if (string != NULL)
-		argument->string = PubDuplicate(string);
+	if (string != NULL) {
+		argument->string = new char[PubStrlen(string) + 1];
+		PubStrncpy(argument->string, string, PubStrlen(string) + 1);
+	}
 }
 
 CLogMessage::CLogMessage(uint32_t code, int first, int second) : m_code(code)
 {
 	SetNumber(&m_arguments[0], first);
 	SetNumber(&m_arguments[1], second);
-	SetNone(&m_arguments[2]);
 }
 
 CLogMessage::CLogMessage(uint32_t code, int first, const char *second) : m_code(code)
 {
 	SetNumber(&m_arguments[0], first);
-	SetNone(&m_arguments[2]);
 	SetString(&m_arguments[1], second);
 }
 

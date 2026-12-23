@@ -86,7 +86,7 @@ void CContentChecker::setText(const char *name, const char *text)
 	}
 
 	Property *property = new Property;
-	property->m_name = PubDuplicate(name);
+	PubDuplicate(&property->m_name, name);
 	property->m_isNumber = false;
 	property->m_capacity = PROPERTY_CAPACITY_MIN;
 	while (property->m_capacity <= length)
@@ -144,7 +144,7 @@ void CContentChecker::setNumber(const char *name, int64_t number)
 	}
 
 	Property *property = new Property;
-	property->m_name = PubDuplicate(name);
+	PubDuplicate(&property->m_name, name);
 	property->m_number = number;
 	property->m_isNumber = true;
 	property->m_next = m_properties;
@@ -183,15 +183,17 @@ void CContentChecker::removeProperty(const char *name)
 		if (PubStrcmp(name, i->m_name) == 0) {
 			if (m_properties == i) {
 				m_properties = i->m_next;
+				i->m_next = NULL;
+				delete i;
 			} else {
 				Property *previous = m_properties;
 
 				while (previous->m_next != i)
 					previous = previous->m_next;
 				previous->m_next = i->m_next;
+				i->m_next = NULL;
+				delete i;
 			}
-			i->m_next = NULL;
-			delete i;
 			return;
 		}
 	}

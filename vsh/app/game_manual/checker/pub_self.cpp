@@ -25,6 +25,8 @@
 #define SELF_INFLATE_SIZE	0x4000
 #define SELF_INFLATE_REST_MIN	0x2000
 #define SELF_PATH_SIZE		256
+/* the publishing tools' library was compiled with an older zlib.h than it is linked with */
+#define SELF_ZLIB_VERSION	"1.2.3"
 /* the certificates' areas at the end */
 #define SELF_FOOTER_SIZE	0x30
 #define SELF_FOOTER_SIZE_VITA	0x40
@@ -130,13 +132,27 @@ struct SelfPart {
 
 static SelfControl *ConvertControl(SelfControl *control, bool isLittle)
 {
-	control->type = PubToHost32(control->type, isLittle);
-	control->size = PubToHost32(control->size, isLittle);
-	control->next = PubToHost64(control->next, isLittle);
-	switch (control->type) {
+	uint32_t type = control->type;
+	uint32_t size = control->size;
+	uint64_t next = control->next;
+
+	if (isLittle) {
+		type = PubSwap32(type);
+		size = PubSwap32(size);
+		next = PubSwap64(next);
+	}
+	type = PubSwap32(type);
+	control->type = type;
+	control->size = PubSwap32(size);
+	control->next = PubSwap64(next);
+	switch (type) {
 	case SELF_CONTROL_FLAGS:
+		if (isLittle) {
+			for (int i = 0; i < 4; i++)
+				control->flags[i] = PubSwap64(control->flags[i]);
+		}
 		for (int i = 0; i < 4; i++)
-			control->flags[i] = PubToHost64(control->flags[i], isLittle);
+			control->flags[i] = PubSwap64(control->flags[i]);
 		break;
 	case SELF_CONTROL_DIGEST:
 		control->digest.systemVersion =
@@ -152,69 +168,159 @@ static SelfControl *ConvertControl(SelfControl *control, bool isLittle)
 
 static SelfVersionEntry *ConvertVersionEntry(SelfVersionEntry *entry, bool isLittle)
 {
-	entry->section = PubToHost16(entry->section, isLittle);
-	entry->isPresent = PubToHost16(entry->isPresent, isLittle);
-	entry->padding[0] = PubToHost32(entry->padding[0], isLittle);
-	entry->padding[1] = PubToHost32(entry->padding[1], isLittle);
-	entry->padding[2] = PubToHost32(entry->padding[2], isLittle);
-	entry->offset = PubToHost64(entry->offset, isLittle);
-	entry->size = PubToHost64(entry->size, isLittle);
+	uint16_t section = entry->section;
+	uint16_t isPresent = entry->isPresent;
+	uint32_t first = entry->padding[0];
+	uint32_t second = entry->padding[1];
+	uint32_t third = entry->padding[2];
+	uint64_t offset = entry->offset;
+	uint64_t size = entry->size;
+
+	if (isLittle) {
+		section = PubSwap16(section);
+		isPresent = PubSwap16(isPresent);
+		first = PubSwap32(first);
+		second = PubSwap32(second);
+		third = PubSwap32(third);
+		offset = PubSwap64(offset);
+		size = PubSwap64(size);
+	}
+	entry->section = PubSwap16(section);
+	entry->isPresent = PubSwap16(isPresent);
+	entry->padding[0] = PubSwap32(first);
+	entry->padding[1] = PubSwap32(second);
+	entry->padding[2] = PubSwap32(third);
+	entry->offset = PubSwap64(offset);
+	entry->size = PubSwap64(size);
 	return entry;
 }
 
 static SelfVersionHeader *ConvertVersionHeader(SelfVersionHeader *header, bool isLittle)
 {
-	header->version = PubToHost32(header->version, isLittle);
-	header->num = PubToHost32(header->num, isLittle);
-	header->padding[0] = PubToHost32(header->padding[0], isLittle);
-	header->padding[1] = PubToHost32(header->padding[1], isLittle);
+	uint32_t version = header->version;
+	uint32_t num = header->num;
+	uint32_t first = header->padding[0];
+	uint32_t second = header->padding[1];
+
+	if (isLittle) {
+		version = PubSwap32(version);
+		num = PubSwap32(num);
+		first = PubSwap32(first);
+		second = PubSwap32(second);
+	}
+	header->version = PubSwap32(version);
+	header->num = PubSwap32(num);
+	header->padding[0] = PubSwap32(first);
+	header->padding[1] = PubSwap32(second);
 	return header;
 }
 
 static SelfSegmentInfo *ConvertSegmentInfo(SelfSegmentInfo *info, bool isLittle)
 {
-	info->offset = PubToHost64(info->offset, isLittle);
-	info->size = PubToHost64(info->size, isLittle);
-	info->compression = PubToHost32(info->compression, isLittle);
-	info->padding = PubToHost32(info->padding, isLittle);
-	info->encryption = PubToHost64(info->encryption, isLittle);
+	uint64_t offset = info->offset;
+	uint64_t size = info->size;
+	uint32_t compression = info->compression;
+	uint32_t padding = info->padding;
+	uint64_t encryption = info->encryption;
+
+	if (isLittle) {
+		offset = PubSwap64(offset);
+		size = PubSwap64(size);
+		compression = PubSwap32(compression);
+		padding = PubSwap32(padding);
+		encryption = PubSwap64(encryption);
+	}
+	info->offset = PubSwap64(offset);
+	info->size = PubSwap64(size);
+	info->compression = PubSwap32(compression);
+	info->padding = PubSwap32(padding);
+	info->encryption = PubSwap64(encryption);
 	return info;
 }
 
 static SelfAuthority *ConvertAuthority(SelfAuthority *authority, bool isLittle)
 {
-	authority->authorityId = PubToHost64(authority->authorityId, isLittle);
-	authority->type = PubToHost32(authority->type, isLittle);
-	authority->version = PubToHost64(authority->version, isLittle);
-	authority->padding = PubToHost64(authority->padding, isLittle);
+	uint64_t authorityId = authority->authorityId;
+	uint32_t type = authority->type;
+	uint64_t version = authority->version;
+	uint64_t padding = authority->padding;
+
+	if (isLittle) {
+		authorityId = PubSwap64(authorityId);
+		type = PubSwap32(type);
+		version = PubSwap64(version);
+		padding = PubSwap64(padding);
+	}
+	authority->authorityId = PubSwap64(authorityId);
+	authority->type = PubSwap32(type);
+	authority->version = PubSwap64(version);
+	authority->padding = PubSwap64(padding);
 	return authority;
 }
 
 static SelfExtHeader *ConvertExtHeader(SelfExtHeader *header, bool isLittle)
 {
-	header->version = PubToHost64(header->version, isLittle);
-	header->authorityOffset = PubToHost64(header->authorityOffset, isLittle);
-	header->elfOffset = PubToHost64(header->elfOffset, isLittle);
-	header->segmentOffset = PubToHost64(header->segmentOffset, isLittle);
-	header->sectionOffset = PubToHost64(header->sectionOffset, isLittle);
-	header->segmentInfoOffset = PubToHost64(header->segmentInfoOffset, isLittle);
-	header->versionOffset = PubToHost64(header->versionOffset, isLittle);
-	header->controlOffset = PubToHost64(header->controlOffset, isLittle);
-	header->controlSize = PubToHost64(header->controlSize, isLittle);
-	header->sectionInfo = PubToHost64(header->sectionInfo, isLittle);
+	uint64_t version = header->version;
+	uint64_t authorityOffset = header->authorityOffset;
+	uint64_t elfOffset = header->elfOffset;
+	uint64_t segmentOffset = header->segmentOffset;
+	uint64_t sectionOffset = header->sectionOffset;
+	uint64_t segmentInfoOffset = header->segmentInfoOffset;
+	uint64_t versionOffset = header->versionOffset;
+	uint64_t controlOffset = header->controlOffset;
+	uint64_t controlSize = header->controlSize;
+	uint64_t sectionInfo = header->sectionInfo;
+
+	if (isLittle) {
+		version = PubSwap64(version);
+		authorityOffset = PubSwap64(authorityOffset);
+		elfOffset = PubSwap64(elfOffset);
+		segmentOffset = PubSwap64(segmentOffset);
+		sectionOffset = PubSwap64(sectionOffset);
+		segmentInfoOffset = PubSwap64(segmentInfoOffset);
+		versionOffset = PubSwap64(versionOffset);
+		controlOffset = PubSwap64(controlOffset);
+		controlSize = PubSwap64(controlSize);
+		sectionInfo = PubSwap64(sectionInfo);
+	}
+	header->version = PubSwap64(version);
+	header->authorityOffset = PubSwap64(authorityOffset);
+	header->elfOffset = PubSwap64(elfOffset);
+	header->segmentOffset = PubSwap64(segmentOffset);
+	header->sectionOffset = PubSwap64(sectionOffset);
+	header->segmentInfoOffset = PubSwap64(segmentInfoOffset);
+	header->versionOffset = PubSwap64(versionOffset);
+	header->controlOffset = PubSwap64(controlOffset);
+	header->controlSize = PubSwap64(controlSize);
+	header->sectionInfo = PubSwap64(sectionInfo);
 	return header;
 }
 
 static SelfHeader *ConvertHeader(SelfHeader *header)
 {
-	bool isLittle = (header->flags & SELF_FLAG_LITTLE) != 0;
+	bool isLittle = false;
+	uint32_t version = header->version;
+	uint16_t type = header->type;
+	uint32_t metadataOffset = header->metadataOffset;
+	uint64_t headerSize = header->headerSize;
+	uint64_t elfSize = header->elfSize;
 
-	header->version = PubToHost32(header->version, isLittle);
-	header->type = PubToHost16(header->type, isLittle);
-	header->metadataOffset = PubToHost32(header->metadataOffset, isLittle);
-	header->headerSize = PubToHost64(header->headerSize, isLittle);
-	header->elfSize = PubToHost64(header->elfSize, isLittle);
-	if (header->version == SELF_VERSION_VITA) {
+	if (header->flags & SELF_FLAG_LITTLE)
+		isLittle = true;
+	if (isLittle) {
+		version = PubSwap32(version);
+		type = PubSwap16(type);
+		metadataOffset = PubSwap32(metadataOffset);
+		headerSize = PubSwap64(headerSize);
+		elfSize = PubSwap64(elfSize);
+	}
+	version = PubSwap32(version);
+	header->version = version;
+	header->type = PubSwap16(type);
+	header->metadataOffset = PubSwap32(metadataOffset);
+	header->headerSize = PubSwap64(headerSize);
+	header->elfSize = PubSwap64(elfSize);
+	if (version == SELF_VERSION_VITA) {
 		SelfHeaderVita *vita = (SelfHeaderVita *)header;
 
 		vita->fileSize = PubToHost64(vita->fileSize, isLittle);
@@ -500,7 +606,7 @@ static inline int InflatePart(CStream *stream, CTempStorage *storage, int index,
 	inflater.zalloc = AllocateInflate;
 	inflater.zfree = FreeInflate;
 	inflater.opaque = NULL;
-	if (inflateInit(&inflater) != Z_OK) {
+	if (inflateInit_(&inflater, SELF_ZLIB_VERSION, sizeof(inflater)) != Z_OK) {
 		inflateEnd(&inflater);
 		return -1;
 	}

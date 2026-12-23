@@ -28,16 +28,16 @@ static const char *const s_languages[] = {
 };
 
 /* the last three came with the PlayStation 4 */
-static inline bool IsOldLanguage(uint32_t language)
+static inline bool IsOldLanguage(int language)
 {
-	return language < TROPHY_LANGUAGE_NUM && language != 20 && language != 21 && language != 22;
+	return language >= 0 && language < TROPHY_LANGUAGE_NUM && language != 20 && language != 21 && language != 22;
 }
 
-bool IsLanguageSupported(int platforms, uint32_t language)
+bool IsLanguageSupported(int platforms, int language)
 {
 	bool isPs3 = IsOldLanguage(language);
 	bool isVita = IsOldLanguage(language);
-	bool isPs4 = language < TROPHY_LANGUAGE_NUM;
+	bool isPs4 = language >= 0 && language < TROPHY_LANGUAGE_NUM;
 
 	switch (platforms) {
 	case CTrophyConf::PLATFORM_PS3:

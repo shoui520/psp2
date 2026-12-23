@@ -73,9 +73,10 @@ int CParamSfo::read(int index, void *data, int size, uint32_t offset)
 		return 0;
 	}
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return -1;
+
+	Node *node = getNode(index);
 	if ((int)(size + offset) > node->m_area)
 		return -3;
 	sce_paf_memcpy(data, &node->m_value[offset], size);
@@ -90,10 +91,9 @@ const char *CParamSfo::getKey(int index)
 		return &m_keys[PubGetU16(m_entries[index].key)];
 	}
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return NULL;
-	return node->m_key;
+	return getNode(index)->m_key;
 }
 
 int CParamSfo::find(const char *key)
@@ -511,10 +511,9 @@ uint16_t CParamSfo::getFormat(int index)
 		return PubGetU16(m_entries[index].format);
 	}
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return 0xffff;
-	return node->m_format;
+	return getNode(index)->m_format;
 }
 
 int CParamSfo::getSize(int index)
@@ -525,10 +524,9 @@ int CParamSfo::getSize(int index)
 		return PubGetU32(m_entries[index].size);
 	}
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return -1;
-	return node->m_size;
+	return getNode(index)->m_size;
 }
 
 int CParamSfo::getArea(int index)
@@ -539,10 +537,9 @@ int CParamSfo::getArea(int index)
 		return PubGetU32(m_entries[index].area);
 	}
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return -1;
-	return node->m_area;
+	return getNode(index)->m_area;
 }
 
 const char *CParamSfo::getValue(int index)
@@ -550,10 +547,9 @@ const char *CParamSfo::getValue(int index)
 	if (m_binary)
 		return NULL;
 
-	Node *node = getNode(index);
-	if (node == NULL)
+	if (index < 0 || index >= m_num)
 		return NULL;
-	return node->m_value;
+	return getNode(index)->m_value;
 }
 
 int CParamSfo::getToolInfo(const char *key, char *value)

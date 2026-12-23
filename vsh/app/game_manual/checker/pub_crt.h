@@ -7,6 +7,11 @@
 
 /* a time of a file or of the clock */
 struct PubTime {
+	PubTime()
+		: timezone(0), year(0), month(0), day(0), hour(0), minute(0), second(0), centisecond(0)
+	{
+	}
+
 	int16_t timezone;
 	uint16_t year;
 	uint8_t month;
@@ -36,13 +41,11 @@ void PubGetLocalTime(PubTime *time);
 /* whether the names are equal, letters of either case being one */
 bool PubIsSameName(const char *left, const char *right);
 
-/* a copy of a string, made with new */
-static inline char *PubDuplicate(const char *string)
+/* sets a copy of a string, made with new */
+static inline void PubDuplicate(char **copy, const char *string)
 {
-	char *copy = new char[PubStrlen(string) + 1];
-
-	PubStrncpy(copy, string, PubStrlen(string) + 1);
-	return copy;
+	*copy = new char[PubStrlen(string) + 1];
+	PubStrncpy(*copy, string, PubStrlen(string) + 1);
 }
 
 #endif

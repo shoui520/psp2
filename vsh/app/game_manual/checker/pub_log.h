@@ -107,6 +107,10 @@ public:
 	};
 
 	struct Argument {
+		Argument() : type(ARGUMENT_NONE), number(0)
+		{
+		}
+
 		int type;
 		union {
 			int number;

@@ -18,6 +18,10 @@ using namespace paf;
 #define CHECKER_EV_DECIDE	0x10000008
 #define CHECKER_TEXT_TIMER	(ui::Handler::CB_INTERVAL | 0xC8A)
 
+/* nothing uses these two */
+static const math::v4 s_screenSize(960.0f, 544.0f, 0.0f, 0.0f);
+static const math::v4 s_textColor(0.8f, 0.8f, 0.8f, 1.0f);
+
 /* a color's bytes as floats from 0 to 1 */
 static inline math::v4 UnpackColor(uint32_t color)
 {
@@ -230,7 +234,7 @@ ui::ListItem *CheckerItemFactory::Create(CreateParam &param)
 	if (item == NULL)
 		return item;
 
-	item->SetName(IDParam(""));
+	item->SetName("");
 	item->SetSize(param.m_list_view->GetCellSize(param.m_segment, param.m_cell));
 	if (param.m_list_view->GetSegmentLayoutType(param.m_segment) !=
 	    ui::ListView::LAYOUT_TYPE_GRID) {

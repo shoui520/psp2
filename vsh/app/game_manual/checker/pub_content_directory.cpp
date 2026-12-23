@@ -1115,7 +1115,7 @@ uint32_t CContentChecker::checkManual(CDirectory *directory, int flags, bool isL
 			break;
 	}
 	if (isApp && language >= -1 && language < MANUAL_LANGUAGE_NUM &&
-	    (uint32_t)lastPage < MANUAL_PAGE_MAX) {
+	    lastPage >= 0 && lastPage < MANUAL_PAGE_MAX) {
 		if (PubStrlen(getText("gd_man_last_page")) == MANUAL_PAGES_LENGTH) {
 			char pages[MANUAL_PAGES_LENGTH + 1];
 
@@ -1134,7 +1134,7 @@ uint32_t CContentChecker::checkManual(CDirectory *directory, int flags, bool isL
 			KeepWorst(ret, m_log->put(PUB_ERROR_MUST_NOT_EXIST, entry->getName(), 0,
 						  0));
 		} else if (isPage && number > 0 && lastPage >= number) {
-		} else if (!isPage && (uint32_t)number < MANUAL_LANGUAGE_NUM && !isLocalized) {
+		} else if (!isPage && number >= 0 && number < MANUAL_LANGUAGE_NUM && !isLocalized) {
 			code = CheckDirectoryOptional(m_log, true, entry, entry->getName());
 			if (code == 0)
 				hasLanguage[number] = true;
@@ -1181,7 +1181,8 @@ static inline bool IsLocalizedChangeInfo(const char *name)
 		return false;
 	if (PubStrcmp(&name[prefixLength + 2], ".xml") != 0)
 		return false;
-	return PubStrtoul(&name[prefixLength], NULL, 10) < CHECK_LANGUAGE_NUM;
+	int language = PubStrtoul(&name[prefixLength], NULL, 10);
+	return language >= 0 && language < CHECK_LANGUAGE_NUM;
 }
 
 uint32_t CContentChecker::checkChangeInfo(CDirectory *directory, int flags)

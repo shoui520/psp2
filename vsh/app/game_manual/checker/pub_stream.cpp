@@ -17,7 +17,7 @@ const CStream::Operations CStream::s_operations[] = {
 	STREAM_OPERATIONS(File, "/"),
 	STREAM_OPERATIONS(Section, ":"),
 	STREAM_OPERATIONS(Memory, "/"),
-	STREAM_OPERATIONS(Temporary, ""),
+	STREAM_OPERATIONS(Temporary, "*"),
 };
 
 CStream::CStream(int type, void *userdata)

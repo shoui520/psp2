@@ -141,7 +141,13 @@ set_source_files_properties(pub_self.cpp pub_program_check.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorI11ProgramStubNS_9allocatorIS1_EEEC1ERKS4_+_ZN3paf6vectorI10SpuVersionNS_9allocatorIS1_EEEC1ERKS4_"
 )
 set_source_files_properties(pub_content_directory.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_Z15ParseManualNamePKcPiPb"
+	COMPILE_OPTIONS "-Xnoinline=_Z15ParseManualNamePKcPiPb+_ZN15CContentChecker9checkFileEP8CFsEntryiiPi"
+)
+set_source_files_properties(pub_check_log.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN9CCheckLogD1Ev"
+)
+set_source_files_properties(pub_temp_storage.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN12CTempStorageD1Ev"
 )
 set_source_files_properties(pub_fs_entry.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN8CFsEntryC2EP11CFileSystem+_ZN8CFsEntryD2Ev"

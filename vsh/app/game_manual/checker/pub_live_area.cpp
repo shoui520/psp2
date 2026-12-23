@@ -19,13 +19,12 @@ static inline bool IsKnown(CFsEntry *entry, const char *const *names)
 uint32_t CContentChecker::checkLiveAreaContents(CDirectory *directory, int flags)
 {
 	bool isPatch = (flags & PUB_CONTENT_MASK) == PUB_CONTENT_LIVEAREA;
-	paf::vector<char *> images;
 	uint32_t ret = 0;
 	int actualType;
 
 	m_log->put(PUB_MSG_CHECK, "Checking livearea/contents directory.", 0, 0);
 
-	LiveAreaTemplate unused;
+	LiveAreaTemplate names;
 	CFsEntry *file = directory->find("template.xml", false);
 	uint32_t code = CheckFileRequired(m_log, true, file, "template.xml");
 	if (code == 0) {
@@ -48,7 +47,7 @@ uint32_t CContentChecker::checkLiveAreaContents(CDirectory *directory, int flags
 
 							PubStrncpy(name, area.getImage(i), length);
 							name[length] = 0;
-							images.push_back(name);
+							names.m_images.push_back(name);
 						}
 					}
 				}
@@ -59,8 +58,8 @@ uint32_t CContentChecker::checkLiveAreaContents(CDirectory *directory, int flags
 	KeepWorst(ret, code);
 
 	/* the images, which may be in a directory */
-	for (int i = 0; i < (int)images.size(); i++) {
-		const char *name = images[i];
+	for (int i = 0; i < (int)names.m_images.size(); i++) {
+		const char *name = names.m_images[i];
 		char parent[LIVE_AREA_DIRECTORY_MAX + 4];
 
 		parent[0] = 0;

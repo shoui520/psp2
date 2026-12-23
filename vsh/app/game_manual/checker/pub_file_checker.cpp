@@ -55,7 +55,7 @@ uint32_t CFileChecker::check(CFile *file, int unused, int type, int *actualType)
 
 		if (stream != NULL) {
 			if (type == FILE_UNKNOWN) {
-				if (stream->m_state.m_size < 4) {
+				if ((uint64_t)stream->m_state.m_size < 4) {
 					type = FILE_OTHER;
 				} else {
 					char magic[4];

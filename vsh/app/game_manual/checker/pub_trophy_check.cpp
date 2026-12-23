@@ -691,7 +691,7 @@ inline __attribute__((always_inline)) bool TrophyFiles::find(const CTrophyArchiv
 				m_unusedGroupIconNums[number]++;
 			}
 		} else if (MatchName(name, "TROP", 3, ".PNG", &number) &&
-			   (uint32_t)number < TROPHY_MAX) {
+			   number >= 0 && number < TROPHY_MAX) {
 			m_trophyIcons[number] = i;
 		} else {
 			*wrongName = name;

@@ -29,7 +29,7 @@ public:
 	/* it was made for development: it is not encrypted */
 	bool m_isFake;
 	bool m_isLittle;
-	int m_version;
+	uint32_t m_version;
 	bool m_isNpdrm;
 	/* the program authority ID is one that a game may have, or a system program's */
 	bool m_isAuthorityValid;

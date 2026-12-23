@@ -260,14 +260,33 @@ static const LibraryVersion s_libraryVersions[] = {
 
 Elf32ProgramHeader *ConvertElfProgramHeader(Elf32ProgramHeader *header, bool isLittle)
 {
-	header->p_type = PubToHost32(header->p_type, isLittle);
-	header->p_offset = PubToHost32(header->p_offset, isLittle);
-	header->p_vaddr = PubToHost32(header->p_vaddr, isLittle);
-	header->p_paddr = PubToHost32(header->p_paddr, isLittle);
-	header->p_filesz = PubToHost32(header->p_filesz, isLittle);
-	header->p_memsz = PubToHost32(header->p_memsz, isLittle);
-	header->p_flags = PubToHost32(header->p_flags, isLittle);
-	header->p_align = PubToHost32(header->p_align, isLittle);
+	uint32_t p_type = header->p_type;
+	uint32_t p_offset = header->p_offset;
+	uint32_t p_vaddr = header->p_vaddr;
+	uint32_t p_paddr = header->p_paddr;
+	uint32_t p_filesz = header->p_filesz;
+	uint32_t p_memsz = header->p_memsz;
+	uint32_t p_flags = header->p_flags;
+	uint32_t p_align = header->p_align;
+
+	if (isLittle) {
+		p_type = PubSwap32(p_type);
+		p_offset = PubSwap32(p_offset);
+		p_vaddr = PubSwap32(p_vaddr);
+		p_paddr = PubSwap32(p_paddr);
+		p_filesz = PubSwap32(p_filesz);
+		p_memsz = PubSwap32(p_memsz);
+		p_flags = PubSwap32(p_flags);
+		p_align = PubSwap32(p_align);
+	}
+	header->p_type = PubSwap32(p_type);
+	header->p_offset = PubSwap32(p_offset);
+	header->p_vaddr = PubSwap32(p_vaddr);
+	header->p_paddr = PubSwap32(p_paddr);
+	header->p_filesz = PubSwap32(p_filesz);
+	header->p_memsz = PubSwap32(p_memsz);
+	header->p_flags = PubSwap32(p_flags);
+	header->p_align = PubSwap32(p_align);
 	return header;
 }
 
@@ -399,28 +418,55 @@ static int LoadVitaStubs(CStream *stream, ProgramDetail *detail, Elf32Header *he
 
 Elf32Header *ConvertElfHeader(Elf32Header *header)
 {
-	bool isLittle = header->e_ident[ELF_DATA_INDEX] == ELF_DATA_LITTLE;
+	uint16_t e_type = header->e_type;
+	uint16_t e_machine = header->e_machine;
+	uint32_t e_version = header->e_version;
+	uint32_t e_entry = header->e_entry;
+	uint32_t e_phoff = header->e_phoff;
+	uint32_t e_shoff = header->e_shoff;
+	uint32_t e_flags = header->e_flags;
+	uint16_t e_ehsize = header->e_ehsize;
+	uint16_t e_phentsize = header->e_phentsize;
+	uint16_t e_phnum = header->e_phnum;
+	uint16_t e_shentsize = header->e_shentsize;
+	uint16_t e_shnum = header->e_shnum;
+	uint16_t e_shstrndx = header->e_shstrndx;
 
-	header->e_type = PubToHost16(header->e_type, isLittle);
-	header->e_machine = PubToHost16(header->e_machine, isLittle);
-	header->e_version = PubToHost32(header->e_version, isLittle);
-	header->e_entry = PubToHost32(header->e_entry, isLittle);
-	header->e_phoff = PubToHost32(header->e_phoff, isLittle);
-	header->e_shoff = PubToHost32(header->e_shoff, isLittle);
-	header->e_flags = PubToHost32(header->e_flags, isLittle);
-	header->e_ehsize = PubToHost16(header->e_ehsize, isLittle);
-	header->e_phentsize = PubToHost16(header->e_phentsize, isLittle);
-	header->e_phnum = PubToHost16(header->e_phnum, isLittle);
-	header->e_shentsize = PubToHost16(header->e_shentsize, isLittle);
-	header->e_shnum = PubToHost16(header->e_shnum, isLittle);
-	header->e_shstrndx = PubToHost16(header->e_shstrndx, isLittle);
+	if (header->e_ident[ELF_DATA_INDEX] == ELF_DATA_LITTLE) {
+		e_type = PubSwap16(e_type);
+		e_machine = PubSwap16(e_machine);
+		e_version = PubSwap32(e_version);
+		e_entry = PubSwap32(e_entry);
+		e_phoff = PubSwap32(e_phoff);
+		e_shoff = PubSwap32(e_shoff);
+		e_flags = PubSwap32(e_flags);
+		e_ehsize = PubSwap16(e_ehsize);
+		e_phentsize = PubSwap16(e_phentsize);
+		e_phnum = PubSwap16(e_phnum);
+		e_shentsize = PubSwap16(e_shentsize);
+		e_shnum = PubSwap16(e_shnum);
+		e_shstrndx = PubSwap16(e_shstrndx);
+	}
+	header->e_type = PubSwap16(e_type);
+	header->e_machine = PubSwap16(e_machine);
+	header->e_version = PubSwap32(e_version);
+	header->e_entry = PubSwap32(e_entry);
+	header->e_phoff = PubSwap32(e_phoff);
+	header->e_shoff = PubSwap32(e_shoff);
+	header->e_flags = PubSwap32(e_flags);
+	header->e_ehsize = PubSwap16(e_ehsize);
+	header->e_phentsize = PubSwap16(e_phentsize);
+	header->e_phnum = PubSwap16(e_phnum);
+	header->e_shentsize = PubSwap16(e_shentsize);
+	header->e_shnum = PubSwap16(e_shnum);
+	header->e_shstrndx = PubSwap16(e_shstrndx);
 	return header;
 }
 
 static bool IsVersionAllowed(uint32_t sdkVersion, uint32_t version, const char *library, bool isPpu,
 			     const char *titleId)
 {
-	for (uint32_t i = 0; i < sizeof(s_allowedVersions) / sizeof(s_allowedVersions[0]); i++) {
+	for (int i = 0; i < (int)(sizeof(s_allowedVersions) / sizeof(s_allowedVersions[0])); i++) {
 		const AllowedVersion *allowed = &s_allowedVersions[i];
 
 		if (PS3_VERSION(allowed->first) <= PS3_VERSION(sdkVersion) &&
@@ -443,10 +489,10 @@ static inline bool IsDigit(char character)
 static inline void AddStub(ProgramKind *kind, ProgramDetail *detail, char *name, char *colon,
 			   uint32_t version)
 {
-	uint32_t length = colon - name;
+	int length = colon - name;
 
 	for (uint32_t i = 0; i < detail->m_stubs.size(); i++) {
-		if (length == sce_paf_strlen(detail->m_stubs[i].m_name) &&
+		if (length == (int)sce_paf_strlen(detail->m_stubs[i].m_name) &&
 		    sce_paf_strncmp(name, detail->m_stubs[i].m_name, length) == 0 &&
 		    version == (uint32_t)detail->m_stubs[i].m_version)
 			return;
@@ -461,11 +507,11 @@ static inline void AddStub(ProgramKind *kind, ProgramDetail *detail, char *name,
 	stub.m_isPpu = colon[1] == 'p';
 
 	for (int i = 0; s_debugLibraries[i] != NULL; i++) {
-		uint32_t librarySize = sce_paf_strlen(s_debugLibraries[i]);
+		int librarySize = sce_paf_strlen(s_debugLibraries[i]);
 
 		if ((length == librarySize &&
 		     sce_paf_strncmp(name, s_debugLibraries[i], length) == 0) ||
-		    ((int)librarySize > 0 && s_debugLibraries[i][librarySize - 1] == '*' &&
+		    (librarySize > 0 && s_debugLibraries[i][librarySize - 1] == '*' &&
 		     sce_paf_strncmp(name, s_debugLibraries[i], librarySize - 1) == 0)) {
 			bool isAllowed = false;
 
@@ -485,7 +531,7 @@ static inline void AddStub(ProgramKind *kind, ProgramDetail *detail, char *name,
 		}
 	}
 	for (int i = 0; s_specialLibraries[i] != NULL; i++) {
-		if (length == sce_paf_strlen(s_specialLibraries[i]) &&
+		if (length == (int)sce_paf_strlen(s_specialLibraries[i]) &&
 		    sce_paf_strncmp(name, s_specialLibraries[i], length) == 0) {
 			stub.m_isSpecial = 1;
 			break;
@@ -505,7 +551,7 @@ static inline void AddStub(ProgramKind *kind, ProgramDetail *detail, char *name,
 			stub.m_isAllowedConflict = 1;
 		else
 			stub.m_isConflict = 1;
-		if (isAllowed && detail->m_requiredVersion < version)
+		if (isAllowed && (int)detail->m_requiredVersion < (int)version)
 			detail->m_requiredVersion = version;
 	}
 
@@ -516,8 +562,8 @@ static inline void AddStub(ProgramKind *kind, ProgramDetail *detail, char *name,
 	if (stub.m_version == release) {
 		isRight = false;
 	} else {
-		for (uint32_t i = 0; i < sizeof(s_libraryVersions) / sizeof(s_libraryVersions[0]);
-		     i++) {
+		for (int i = 0;
+		     i < (int)(sizeof(s_libraryVersions) / sizeof(s_libraryVersions[0])); i++) {
 			if (sce_paf_strcmp(s_libraryVersions[i].library, stub.m_name) == 0 &&
 			    s_libraryVersions[i].first <= release &&
 			    release <= s_libraryVersions[i].last) {
@@ -550,9 +596,7 @@ static int LoadStubs(CStream *stream, ProgramKind *kind, ProgramDetail *detail, 
 		return 1;
 	detail->m_stubs.clear();
 	text[STUB_TEXT_SIZE] = 0;
-	if (size == 0)
-		return 0;
-	for (;;) {
+	while (rest > 0 || used > 0) {
 		int part = rest;
 		if (rest > (uint64_t)(int64_t)(STUB_TEXT_SIZE - used))
 			part = STUB_TEXT_SIZE - used;
@@ -586,8 +630,6 @@ static int LoadStubs(CStream *stream, ProgramKind *kind, ProgramDetail *detail, 
 		used = &text[used + part] - name;
 		sce_paf_memmove(text, name, used);
 		text[used] = 0;
-		if (rest == 0 && used <= 0)
-			break;
 	}
 	return 0;
 }
@@ -1329,63 +1371,155 @@ CProgram::CProgram(CStream *stream, const char *titleId, ProgramRange range) : m
 
 Elf64Header *ConvertElfHeader(Elf64Header *header)
 {
-	bool isLittle = header->e_ident[ELF_DATA_INDEX] == ELF_DATA_LITTLE;
+	uint16_t e_type = header->e_type;
+	uint16_t e_machine = header->e_machine;
+	uint32_t e_version = header->e_version;
+	uint64_t e_entry = header->e_entry;
+	uint64_t e_phoff = header->e_phoff;
+	uint64_t e_shoff = header->e_shoff;
+	uint32_t e_flags = header->e_flags;
+	uint16_t e_ehsize = header->e_ehsize;
+	uint16_t e_phentsize = header->e_phentsize;
+	uint16_t e_phnum = header->e_phnum;
+	uint16_t e_shentsize = header->e_shentsize;
+	uint16_t e_shnum = header->e_shnum;
+	uint16_t e_shstrndx = header->e_shstrndx;
 
-	header->e_type = PubToHost16(header->e_type, isLittle);
-	header->e_machine = PubToHost16(header->e_machine, isLittle);
-	header->e_version = PubToHost32(header->e_version, isLittle);
-	header->e_entry = PubToHost64(header->e_entry, isLittle);
-	header->e_phoff = PubToHost64(header->e_phoff, isLittle);
-	header->e_shoff = PubToHost64(header->e_shoff, isLittle);
-	header->e_flags = PubToHost32(header->e_flags, isLittle);
-	header->e_ehsize = PubToHost16(header->e_ehsize, isLittle);
-	header->e_phentsize = PubToHost16(header->e_phentsize, isLittle);
-	header->e_phnum = PubToHost16(header->e_phnum, isLittle);
-	header->e_shentsize = PubToHost16(header->e_shentsize, isLittle);
-	header->e_shnum = PubToHost16(header->e_shnum, isLittle);
-	header->e_shstrndx = PubToHost16(header->e_shstrndx, isLittle);
+	if (header->e_ident[ELF_DATA_INDEX] == ELF_DATA_LITTLE) {
+		e_type = PubSwap16(e_type);
+		e_machine = PubSwap16(e_machine);
+		e_version = PubSwap32(e_version);
+		e_entry = PubSwap64(e_entry);
+		e_phoff = PubSwap64(e_phoff);
+		e_shoff = PubSwap64(e_shoff);
+		e_flags = PubSwap32(e_flags);
+		e_ehsize = PubSwap16(e_ehsize);
+		e_phentsize = PubSwap16(e_phentsize);
+		e_phnum = PubSwap16(e_phnum);
+		e_shentsize = PubSwap16(e_shentsize);
+		e_shnum = PubSwap16(e_shnum);
+		e_shstrndx = PubSwap16(e_shstrndx);
+	}
+	header->e_type = PubSwap16(e_type);
+	header->e_machine = PubSwap16(e_machine);
+	header->e_version = PubSwap32(e_version);
+	header->e_entry = PubSwap64(e_entry);
+	header->e_phoff = PubSwap64(e_phoff);
+	header->e_shoff = PubSwap64(e_shoff);
+	header->e_flags = PubSwap32(e_flags);
+	header->e_ehsize = PubSwap16(e_ehsize);
+	header->e_phentsize = PubSwap16(e_phentsize);
+	header->e_phnum = PubSwap16(e_phnum);
+	header->e_shentsize = PubSwap16(e_shentsize);
+	header->e_shnum = PubSwap16(e_shnum);
+	header->e_shstrndx = PubSwap16(e_shstrndx);
 	return header;
 }
 
 Elf64ProgramHeader *ConvertElfProgramHeader(Elf64ProgramHeader *header, bool isLittle)
 {
-	header->p_type = PubToHost32(header->p_type, isLittle);
-	header->p_flags = PubToHost32(header->p_flags, isLittle);
-	header->p_offset = PubToHost64(header->p_offset, isLittle);
-	header->p_vaddr = PubToHost64(header->p_vaddr, isLittle);
-	header->p_paddr = PubToHost64(header->p_paddr, isLittle);
-	header->p_filesz = PubToHost64(header->p_filesz, isLittle);
-	header->p_memsz = PubToHost64(header->p_memsz, isLittle);
-	header->p_align = PubToHost64(header->p_align, isLittle);
+	uint32_t p_type = header->p_type;
+	uint32_t p_flags = header->p_flags;
+	uint64_t p_offset = header->p_offset;
+	uint64_t p_vaddr = header->p_vaddr;
+	uint64_t p_paddr = header->p_paddr;
+	uint64_t p_filesz = header->p_filesz;
+	uint64_t p_memsz = header->p_memsz;
+	uint64_t p_align = header->p_align;
+
+	if (isLittle) {
+		p_type = PubSwap32(p_type);
+		p_flags = PubSwap32(p_flags);
+		p_offset = PubSwap64(p_offset);
+		p_vaddr = PubSwap64(p_vaddr);
+		p_paddr = PubSwap64(p_paddr);
+		p_filesz = PubSwap64(p_filesz);
+		p_memsz = PubSwap64(p_memsz);
+		p_align = PubSwap64(p_align);
+	}
+	header->p_type = PubSwap32(p_type);
+	header->p_flags = PubSwap32(p_flags);
+	header->p_offset = PubSwap64(p_offset);
+	header->p_vaddr = PubSwap64(p_vaddr);
+	header->p_paddr = PubSwap64(p_paddr);
+	header->p_filesz = PubSwap64(p_filesz);
+	header->p_memsz = PubSwap64(p_memsz);
+	header->p_align = PubSwap64(p_align);
 	return header;
 }
 
 Elf32SectionHeader *ConvertElfSectionHeader(Elf32SectionHeader *header, bool isLittle)
 {
-	header->sh_name = PubToHost32(header->sh_name, isLittle);
-	header->sh_type = PubToHost32(header->sh_type, isLittle);
-	header->sh_flags = PubToHost32(header->sh_flags, isLittle);
-	header->sh_addr = PubToHost32(header->sh_addr, isLittle);
-	header->sh_offset = PubToHost32(header->sh_offset, isLittle);
-	header->sh_size = PubToHost32(header->sh_size, isLittle);
-	header->sh_link = PubToHost32(header->sh_link, isLittle);
-	header->sh_info = PubToHost32(header->sh_info, isLittle);
-	header->sh_addralign = PubToHost32(header->sh_addralign, isLittle);
-	header->sh_entsize = PubToHost32(header->sh_entsize, isLittle);
+	uint32_t sh_name = header->sh_name;
+	uint32_t sh_type = header->sh_type;
+	uint32_t sh_flags = header->sh_flags;
+	uint32_t sh_addr = header->sh_addr;
+	uint32_t sh_offset = header->sh_offset;
+	uint32_t sh_size = header->sh_size;
+	uint32_t sh_link = header->sh_link;
+	uint32_t sh_info = header->sh_info;
+	uint32_t sh_addralign = header->sh_addralign;
+	uint32_t sh_entsize = header->sh_entsize;
+
+	if (isLittle) {
+		sh_name = PubSwap32(sh_name);
+		sh_type = PubSwap32(sh_type);
+		sh_flags = PubSwap32(sh_flags);
+		sh_addr = PubSwap32(sh_addr);
+		sh_offset = PubSwap32(sh_offset);
+		sh_size = PubSwap32(sh_size);
+		sh_link = PubSwap32(sh_link);
+		sh_info = PubSwap32(sh_info);
+		sh_addralign = PubSwap32(sh_addralign);
+		sh_entsize = PubSwap32(sh_entsize);
+	}
+	header->sh_name = PubSwap32(sh_name);
+	header->sh_type = PubSwap32(sh_type);
+	header->sh_flags = PubSwap32(sh_flags);
+	header->sh_addr = PubSwap32(sh_addr);
+	header->sh_offset = PubSwap32(sh_offset);
+	header->sh_size = PubSwap32(sh_size);
+	header->sh_link = PubSwap32(sh_link);
+	header->sh_info = PubSwap32(sh_info);
+	header->sh_addralign = PubSwap32(sh_addralign);
+	header->sh_entsize = PubSwap32(sh_entsize);
 	return header;
 }
 
 Elf64SectionHeader *ConvertElfSectionHeader(Elf64SectionHeader *header, bool isLittle)
 {
-	header->sh_name = PubToHost32(header->sh_name, isLittle);
-	header->sh_type = PubToHost32(header->sh_type, isLittle);
-	header->sh_flags = PubToHost64(header->sh_flags, isLittle);
-	header->sh_addr = PubToHost64(header->sh_addr, isLittle);
-	header->sh_offset = PubToHost64(header->sh_offset, isLittle);
-	header->sh_size = PubToHost64(header->sh_size, isLittle);
-	header->sh_link = PubToHost32(header->sh_link, isLittle);
-	header->sh_info = PubToHost32(header->sh_info, isLittle);
-	header->sh_addralign = PubToHost64(header->sh_addralign, isLittle);
-	header->sh_entsize = PubToHost64(header->sh_entsize, isLittle);
+	uint32_t sh_name = header->sh_name;
+	uint32_t sh_type = header->sh_type;
+	uint64_t sh_flags = header->sh_flags;
+	uint64_t sh_addr = header->sh_addr;
+	uint64_t sh_offset = header->sh_offset;
+	uint64_t sh_size = header->sh_size;
+	uint32_t sh_link = header->sh_link;
+	uint32_t sh_info = header->sh_info;
+	uint64_t sh_addralign = header->sh_addralign;
+	uint64_t sh_entsize = header->sh_entsize;
+
+	if (isLittle) {
+		sh_name = PubSwap32(sh_name);
+		sh_type = PubSwap32(sh_type);
+		sh_flags = PubSwap64(sh_flags);
+		sh_addr = PubSwap64(sh_addr);
+		sh_offset = PubSwap64(sh_offset);
+		sh_size = PubSwap64(sh_size);
+		sh_link = PubSwap32(sh_link);
+		sh_info = PubSwap32(sh_info);
+		sh_addralign = PubSwap64(sh_addralign);
+		sh_entsize = PubSwap64(sh_entsize);
+	}
+	header->sh_name = PubSwap32(sh_name);
+	header->sh_type = PubSwap32(sh_type);
+	header->sh_flags = PubSwap64(sh_flags);
+	header->sh_addr = PubSwap64(sh_addr);
+	header->sh_offset = PubSwap64(sh_offset);
+	header->sh_size = PubSwap64(sh_size);
+	header->sh_link = PubSwap32(sh_link);
+	header->sh_info = PubSwap32(sh_info);
+	header->sh_addralign = PubSwap64(sh_addralign);
+	header->sh_entsize = PubSwap64(sh_entsize);
 	return header;
 }

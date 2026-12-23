@@ -2293,7 +2293,7 @@ void CFileCheck::checkParam(CStream *stream, int type)
 		index = param.find("SUPPORT_URI");
 		if (index >= 0) {
 			char uris[PARAM_URI_AREA_MAX];
-			int area = param.getArea(index);
+			uint32_t area = param.getArea(index);
 
 			if (area == 0 || (area & 3) != 0 || area > PARAM_URI_AREA_MAX) {
 				m_log->put(CHECK_LOG_ERROR,
@@ -2396,7 +2396,7 @@ void CFileCheck::checkParam(CStream *stream, int type)
 		if (index >= 0) {
 			hasInfo = true;
 
-			int area = param.getArea(index);
+			uint32_t area = param.getArea(index);
 			if (area == 0 || (area & 3) != 0 || area > PARAM_IMPORT_AREA_MAX) {
 				m_log->put(CHECK_LOG_ERROR,
 					   "%s: Param %s: Unexpected val_area_size.",
@@ -2425,7 +2425,7 @@ void CFileCheck::checkParam(CStream *stream, int type)
 				sce_paf_snprintf(key, sizeof(key), "IMPORT_SAVEDATA_INFO_%02d", i);
 				index = param.find(key);
 				if (index >= 0) {
-					int area = param.getArea(index);
+					uint32_t area = param.getArea(index);
 
 					if (area == 0 || (area & 3) != 0 ||
 					    area > PARAM_IMPORT_AREA_MAX) {

@@ -45,7 +45,7 @@ public:
 		}
 
 		int m_id;
-		int m_size;
+		uint32_t m_size;
 		uint8_t *m_data;
 	};
 

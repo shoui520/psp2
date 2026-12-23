@@ -387,7 +387,7 @@ void CFileCheck::checkPackage(CStream *stream, int type)
 		break;
 	default:
 		m_log->put(CHECK_LOG_ERROR, "%s: Unsupported PKG File Type(%x).",
-			   stream->m_state.m_name, type, 0);
+			   stream->m_state.m_name, (uint32_t)type, 0);
 		break;
 	}
 
@@ -417,7 +417,7 @@ void CFileCheck::checkPackage(CStream *stream, int type)
 			m_log->put(CHECK_LOG_ERROR,
 				   "%s: DRM Type of the non-patch package in disc (%d) must be set "
 				   "to \"Free\".",
-				   stream->m_state.m_name, drmType, 0);
+				   stream->m_state.m_name, (uint32_t)drmType, 0);
 		break;
 	}
 	case FILE_PACKAGE_INSTALL:

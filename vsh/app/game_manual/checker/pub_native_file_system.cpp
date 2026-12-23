@@ -30,7 +30,7 @@ int CNativeFileSystem::getNativePath(CFsEntry *entry, char *nativePath, int size
 {
 	if (entry == NULL)
 		return -1;
-	return CSubFileSystem::getNativePath(entry->m_path, nativePath, size);
+	return getNativePath(entry->m_path, nativePath, size);
 }
 
 int CNativeFileSystem::getPath(CFsEntry *entry, char *path, int size)
@@ -107,13 +107,13 @@ CFsEntry *CNativeFileSystem::getEntry(const char *path)
 	if (isFile) {
 		CFile *file = new CFile(this);
 
-		file->m_path = PubDuplicate(path);
+		PubDuplicate(&file->m_path, path);
 		return file;
 	}
 
 	CDirectory *directory = new CDirectory(this);
 
-	directory->m_path = PubDuplicate(path);
+	PubDuplicate(&directory->m_path, path);
 	return directory;
 }
 
@@ -163,13 +163,13 @@ CFsEntry *CNativeFileSystem::read(CFsEntry *directory, bool first, const char *n
 	if (isFile) {
 		CFile *file = new CFile(this);
 
-		file->m_path = PubDuplicate(path);
+		PubDuplicate(&file->m_path, path);
 		return file;
 	}
 
 	CDirectory *entry = new CDirectory(this);
 
-	entry->m_path = PubDuplicate(path);
+	PubDuplicate(&entry->m_path, path);
 	return entry;
 }
 
@@ -192,7 +192,7 @@ CFsEntry *CNativeFileSystem::clone(CFsEntry *entry)
 	CFsEntry *copy = NewEntry(this, entry->isFile());
 	const char *path = entry->m_path;
 
-	copy->m_path = PubDuplicate(path);
+	PubDuplicate(&copy->m_path, path);
 	return copy;
 }
 

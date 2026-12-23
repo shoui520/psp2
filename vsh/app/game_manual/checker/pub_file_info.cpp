@@ -212,7 +212,7 @@ uint32_t CPackageInfo::getSdkVersion()
 		return 0;
 	for (int i = 0; i < m_itemNum; i++) {
 		if (m_items[i].m_id == ID_SDK_VERSION)
-			return (PubGetBigU32(m_items[i].m_data) << 4) & 0xffffff0;
+			return (PubGetBigU64(m_items[i].m_data) >> 28) & 0xffffff0;
 	}
 	return 0;
 }

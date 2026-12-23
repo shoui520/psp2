@@ -5,8 +5,7 @@
 #define XML_SCAN_SIZE	32
 
 CXmlReader::CXmlReader(CStream *stream, bool skipsComments)
-	: m_input(stream), m_element(NULL), m_text(NULL), m_state(STATE_NONE), m_isFinished(0),
-	  m_skipsComments(skipsComments)
+	: m_input(stream), m_element(NULL), m_text(NULL), m_skipsComments(skipsComments)
 {
 }
 
@@ -31,7 +30,7 @@ inline void CXmlReader::popElement()
 	delete m_element;
 	m_element = parent;
 	if (m_element == NULL)
-		m_isFinished = 1;
+		m_flags.m_isFinished = 1;
 }
 
 CXmlReader::~CXmlReader()
@@ -248,16 +247,16 @@ int CXmlReader::read(int *token)
 	delete[] m_text;
 	m_text = NULL;
 
-	if (m_state == STATE_EMPTY_ELEMENT) {
+	if (m_flags.m_state == STATE_EMPTY_ELEMENT) {
 		if (m_element == NULL)
 			return -1;
 		popElement();
 		*token = TOKEN_END;
-		m_state = STATE_NONE;
+		m_flags.m_state = STATE_NONE;
 		return 0;
 	}
 
-	if (m_state == STATE_NONE) {
+	if (m_flags.m_state == STATE_NONE) {
 		int length = m_input.peek(text, sizeof(text));
 		if (length < 0)
 			return -1;
@@ -265,17 +264,17 @@ int CXmlReader::read(int *token)
 			return 1;
 
 		if (text[0] != '<') {
-			m_state = STATE_TEXT;
+			m_flags.m_state = STATE_TEXT;
 		} else if (length >= 4 && sce_paf_strncmp(text, "<!--", 4) == 0) {
-			m_state = STATE_COMMENT;
+			m_flags.m_state = STATE_COMMENT;
 			if (match("<!--") != 4)
 				return -1;
 		} else if (length >= 9 && sce_paf_strncmp(text, "<![CDATA[", 9) == 0) {
-			m_state = STATE_CDATA;
+			m_flags.m_state = STATE_CDATA;
 			if (match("<![CDATA[") != 9)
 				return -1;
 		} else if (length >= 2 && sce_paf_strncmp(text, "<?", 2) == 0) {
-			m_state = STATE_INSTRUCTION;
+			m_flags.m_state = STATE_INSTRUCTION;
 			if (match("<?") != 2)
 				return -1;
 		} else if (length >= 2 && sce_paf_strncmp(text, "</", 2) == 0) {
@@ -292,12 +291,12 @@ int CXmlReader::read(int *token)
 			*token = TOKEN_END;
 			if (m_element != NULL)
 				popElement();
-			m_state = STATE_NONE;
+			m_flags.m_state = STATE_NONE;
 			return 0;
 		} else {
 			char *name = NULL;
 
-			if (m_isFinished)
+			if (m_flags.m_isFinished)
 				return -1;
 			if (match("<") != 1)
 				return -1;
@@ -322,20 +321,20 @@ int CXmlReader::read(int *token)
 				if (match("/>") != 2)
 					return -1;
 				*token = TOKEN_START;
-				m_state = STATE_EMPTY_ELEMENT;
+				m_flags.m_state = STATE_EMPTY_ELEMENT;
 				return 0;
 			}
 			if (text[0] == '>') {
 				if (match(">") != 1)
 					return -1;
 				*token = TOKEN_START;
-				m_state = STATE_NONE;
+				m_flags.m_state = STATE_NONE;
 				return 0;
 			}
 		}
 	}
 
-	switch (m_state) {
+	switch (m_flags.m_state) {
 	case STATE_TEXT: {
 		char next[4];
 
@@ -348,7 +347,7 @@ int CXmlReader::read(int *token)
 			return -1;
 		if (next[0] != '<')
 			return -1;
-		m_state = STATE_NONE;
+		m_flags.m_state = STATE_NONE;
 		return 0;
 	}
 	case STATE_COMMENT:
@@ -357,7 +356,7 @@ int CXmlReader::read(int *token)
 		*token = TOKEN_COMMENT;
 		if (match("-->") != 3)
 			return -1;
-		m_state = STATE_NONE;
+		m_flags.m_state = STATE_NONE;
 		return 0;
 	case STATE_CDATA:
 		if (scan(&m_text, SCAN_CDATA) <= 0)
@@ -365,7 +364,7 @@ int CXmlReader::read(int *token)
 		*token = TOKEN_CDATA;
 		if (match("]]>") != 3)
 			return -1;
-		m_state = STATE_NONE;
+		m_flags.m_state = STATE_NONE;
 		return 0;
 	case STATE_INSTRUCTION:
 		if (scan(&m_text, SCAN_INSTRUCTION) <= 0)
@@ -373,7 +372,7 @@ int CXmlReader::read(int *token)
 		*token = TOKEN_INSTRUCTION;
 		if (match("?>") != 2)
 			return -1;
-		m_state = STATE_NONE;
+		m_flags.m_state = STATE_NONE;
 		return 0;
 	}
 	return -1;
