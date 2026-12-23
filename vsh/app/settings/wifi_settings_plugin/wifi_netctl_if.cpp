@@ -5,6 +5,7 @@
 #include "wifi_settings_internal.h"
 #include "aoss_internal.h"
 #include "rakuraku_internal.h"
+#include "wps_internal.h"
 
 extern "C" {
 int32_t SceNetCtl_AC326DB7(void (*func)(SceInt32, void *), void *arg, SceInt32 *cid);
@@ -336,26 +337,17 @@ SceInt32 wifiWpsLibStart(SceInt32 mode, const char *pinCode, void *statusCb,
                          void *allocFn, void *freeFn, void *reallocFn,
                          void *outResults, SceUInt32 maxResults, SceUInt32 *outCount)
 {
-	(void)mode;
-	(void)pinCode;
-	(void)statusCb;
-	(void)allocFn;
-	(void)freeFn;
-	(void)reallocFn;
-	(void)outResults;
-	(void)maxResults;
-	(void)outCount;
-	return -1;
+	return wpsNetCtlStart(mode, pinCode, (WpsStatusCallback)statusCb,
+	                      (WpsMallocFunc)allocFn, (WpsFreeFunc)freeFn, (WpsReallocFunc)reallocFn,
+	                      (WpsOutResult *)outResults, maxResults, outCount);
 }
 
 SceInt32 wifiWpsLibCancel(void)
 {
-	return -1;
+	return wpsNetCtlCancel();
 }
 
 SceInt32 wifiWpsLibGenPin(char *outPin, SceSize bufSize)
 {
-	(void)outPin;
-	(void)bufSize;
-	return -1;
+	return wpsNetCtlGenPin(outPin, bufSize);
 }

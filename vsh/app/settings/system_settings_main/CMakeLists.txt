@@ -397,6 +397,20 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_netctl.c
 	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_aes.c
 	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_core.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_netctl.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_wlan.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_core.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_tlv.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_msg.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_dh.c
+	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_montgomery.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_arithmetic.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_remainder.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_tail.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_multiply.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_integer_square.c
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_random.c
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_controller.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_corectrl.cpp
@@ -791,6 +805,29 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
 	${SETTINGS_ROOT}/common/bgdl_patch_util.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/driver/src/marlin_hci/rsa_random.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/wps_dh.c
+	PROPERTIES COMPILE_OPTIONS "-D_Static_assert(a,b)="
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_netctl.c PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=wpsNetCtlDisconnect"
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_wlan.c PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=wpsVitaWlanSetup"
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_core.c PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=wpsCopySessionCredentials+wpsMapErrorStatus+wpsSetTimeouts"
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_tlv.c PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=wpsTlvNodeAlloc+wpsTlvNodeSetInt+wpsVitaLoopSetup"
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_msg.c PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=wpsSerializeRawFields+wpsSerializeWscAttrs+wpsBuildEapWscHeader+wpsComputeAuthHash+wpsVerifyAuthHash+wpsVerifyKeyWrapAuth+wpsComputeMsgAuthenticator+wpsAppendAuthenticatorAndHeader+wpsEncryptNonceSettings+wpsDeriveSessionKeys+wpsVerifyMessageAuth"
+)
+set_source_files_properties(${SETTINGS_ROOT}/wifi_settings_plugin/wps_dh.c PROPERTIES
+	COMPILE_OPTIONS "-D_Static_assert(a,b)=;-Xnoinline=wpsBnGenRandomBelow"
 )
 
 target_link_options(vs0_app_NPXS10015_eboot PRIVATE
