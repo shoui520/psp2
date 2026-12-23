@@ -16,10 +16,19 @@ public:
 	virtual void OnOptionSelected(int index) = 0;
 };
 
+struct TelOptionMenuItem {
+	paf::wstring label;
+	bool disabled;
+
+	TelOptionMenuItem() : disabled(false) {}
+	TelOptionMenuItem(const paf::wstring &lbl, bool dis = false)
+		: label(lbl), disabled(dis) {}
+};
+
 class TelOptionMenu {
 public:
 	TelOptionMenu(paf::ui::Scene *page,
-		      const paf::vector<TelFooterButtonItem> &items,
+		      const paf::vector<TelOptionMenuItem> &items,
 		      TelOptionMenuCallback *callback);
 	~TelOptionMenu();
 
@@ -33,7 +42,7 @@ private:
 	static void OnPopupSelectedStatic(int index, const ::ShellPopupListItem *item, void *userData);
 
 	paf::ui::Scene *m_page;
-	paf::vector<TelFooterButtonItem> m_items;
+	paf::vector<TelOptionMenuItem> m_items;
 	TelOptionMenuCallback *m_callback;
 	int m_popupId;
 	bool m_isShown;
@@ -46,7 +55,7 @@ public:
 	static void ClearFooterBars();
 
 	static void ShowOptionMenu(paf::ui::Scene *page,
-				   const paf::vector<TelFooterButtonItem> &items,
+				   const paf::vector<TelOptionMenuItem> &items,
 				   TelOptionMenuCallback *callback);
 	static void HideOptionMenu(paf::ui::Scene *page);
 

@@ -14,7 +14,7 @@ static const SceUInt32 kHashOptionButton = 0x95110B01u;
 static const SceUInt32 kHashTemplateOptionButton = 0x2EF44D83u;
 
 TelOptionMenu::TelOptionMenu(paf::ui::Scene *page,
-			     const paf::vector<TelFooterButtonItem> &items,
+			     const paf::vector<TelOptionMenuItem> &items,
 			     TelOptionMenuCallback *callback)
 	: m_page(page),
 	  m_items(items),

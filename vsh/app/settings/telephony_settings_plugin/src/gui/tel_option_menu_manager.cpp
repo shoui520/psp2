@@ -44,7 +44,7 @@ void TelOptionMenuManager::ClearAll()
 
 /* 0x810F5510 */
 void TelOptionMenuManager::ShowOptionMenu(paf::ui::Scene *page,
-					  const paf::vector<TelFooterButtonItem> &items,
+					  const paf::vector<TelOptionMenuItem> &items,
 					  TelOptionMenuCallback *callback)
 {
 	if (s_optionMenuMap.find(page) != s_optionMenuMap.end())

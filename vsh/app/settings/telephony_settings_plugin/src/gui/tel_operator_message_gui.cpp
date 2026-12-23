@@ -568,7 +568,7 @@ TelOperatorMessageGui::TelOperatorMessageGui()
 	paf::wstring strSelectAll(plugin->GetString(paf::IDParam(kMsgSelectAll)));
 	paf::wstring strClearAll(plugin->GetString(paf::IDParam(kMsgClearAll)));
 
-	m_optionItems.push_back(TelFooterButtonItem(strDelete, m_noMsgShown));
+	m_optionItems.push_back(TelOptionMenuItem(strDelete, m_noMsgShown));
 
 	m_footerNoneSelected.push_back(TelFooterButtonItem(strCancel, false));
 	m_footerNoneSelected.push_back(TelFooterButtonItem(strSelectAll, false));

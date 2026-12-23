@@ -35,7 +35,6 @@ public:
 	SceInt32 RunSequencer(void);
 	void OnSequencerFinish(SceInt32 result);
 	void OnWpsProgressCallback(SceInt32 state);
-	void OnButtonClick(SceInt32 type, ui::Handler *self, ui::Event *ev);
 	void OnConnectRetryTimeout(void);
 	void OnConnectTotalTimeout(void);
 	void OnConnectDialogOpen(void);
@@ -595,26 +594,22 @@ void WifiWpsController::OnWpsLibStatusCb(SceInt32 state)
 		s_wpsInstance->OnWpsProgressCallback(state);
 }
 
-void WifiWpsController::OnButtonClick(SceInt32, ui::Handler *self, ui::Event *)
+void WifiWpsController::OnButtonClickCb(SceInt32, ui::Handler *self, ui::Event *, void *userData)
 {
+	WifiWpsController *ctrl = (WifiWpsController *)userData;
 	ui::Button *btn = (self != NULL && ((ui::Widget *)self)->IsInherit(ui::Button::TypeName())) ? (ui::Button *)self : NULL;
 	if (btn != NULL && sce_paf_strcmp(btn->m_name.GetID().c_str(), kCancelButtonId) == 0) {
-		KillTimerById(1);
-		CloseCurrentPage();
-		if (m_lastError != 1)
-			m_lastError = 1;
-		if (m_job != NULL)
-			m_job->Cancel();
-		OpenCancelingPage();
+		ctrl->KillTimerById(1);
+		ctrl->CloseCurrentPage();
+		if (ctrl->m_lastError != 1)
+			ctrl->m_lastError = 1;
+		if (ctrl->m_job != NULL)
+			ctrl->m_job->Cancel();
+		ctrl->OpenCancelingPage();
 	} else {
-		m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, this);
-		SceCommonGuiDialog_B1BA8D9E(m_dialogId, OnConnectDialogOpenCb, this);
+		ctrl->m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, ctrl);
+		SceCommonGuiDialog_B1BA8D9E(ctrl->m_dialogId, OnConnectDialogOpenCb, ctrl);
 	}
-}
-
-void WifiWpsController::OnButtonClickCb(SceInt32 type, ui::Handler *self, ui::Event *ev, void *userData)
-{
-	((WifiWpsController *)userData)->OnButtonClick(type, self, ev);
 }
 
 SceInt32 WifiWpsController::RunSequencer(void)

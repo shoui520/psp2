@@ -64,7 +64,7 @@ private:
 	paf::common::SharedPtr<paf::job::JobItem> m_dbConnJob;
 	dbutil::Connection *m_pendingConn;
 	paf::ui::Text *m_noMsgText;
-	paf::vector<TelFooterButtonItem> m_optionItems;
+	paf::vector<TelOptionMenuItem> m_optionItems;
 	paf::vector<TelFooterButtonItem> m_footerNoneSelected;
 	paf::vector<TelFooterButtonItem> m_footerSomeSelected;
 	paf::vector<TelFooterButtonItem> m_footerAllSelected;
