@@ -233,7 +233,8 @@ public:
 		SceInt32 ret = stmt->Finalize();
 
 		smsAddr.CopyFrom(phoneNum, NULL);
-		TelSmsPeerInfo peerInfo(smsAddr, m_status, m_status == kSmsStatusUnread, 0, 0);
+		TelSmsPeerInfo peerInfo;
+		peerInfo.SetAddress(smsAddr);
 		m_message.SetBody(body);
 		m_message.SetMessageId(msgId);
 		m_message.SetSinglePeer(peerInfo);

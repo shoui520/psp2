@@ -343,6 +343,11 @@ bool TelSmsAddress::IsEmpty() const
 }
 
 /* TelSmsPeerInfo (0x813E55FC..0x813E5797) */
+TelSmsPeerInfo::TelSmsPeerInfo()
+	: m_status(0), m_peerFlags(0), m_unread(false), m_deliveryResult(4)
+{
+}
+
 TelSmsPeerInfo::TelSmsPeerInfo(const TelSmsAddress &address, int status, bool unread,
 			       int peerFlags, int deliveryResult)
 	: m_address(address), m_status(status), m_peerFlags(peerFlags),
@@ -374,6 +379,11 @@ void TelSmsPeerInfo::SetStatus(const int &status)
 void TelSmsPeerInfo::SetDeliveryResult(const int &result)
 {
 	m_deliveryResult = result;
+}
+
+void TelSmsPeerInfo::SetAddress(const TelSmsAddress &address)
+{
+	m_address = address;
 }
 
 /* TelSmsMessage (0x813E4D3C..0x813E5173) */

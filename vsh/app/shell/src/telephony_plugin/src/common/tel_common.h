@@ -632,7 +632,7 @@ public:
 	virtual ~TelApnIniFileAccessor();
 
 	virtual TelephonyResult Open(const paf::string &path, bool writable);
-	virtual TelephonyResult OpenForMcc(SceUInt16 mcc);
+	TelephonyResult OpenForMcc(SceUInt16 mcc);
 };
 
 /* INI-backed attribute store base class (0x813DE1E8..0x813DF26F) */
@@ -1549,6 +1549,7 @@ private:
 
 class TelSmsPeerInfo : public TelObject {
 public:
+	TelSmsPeerInfo();
 	TelSmsPeerInfo(const TelSmsAddress &address, int status, bool unread, int peerFlags,
 		       int deliveryResult);
 	TelSmsPeerInfo(const TelSmsPeerInfo &src);
@@ -1560,6 +1561,7 @@ public:
 	int GetDeliveryResult() const { return m_deliveryResult; }
 	void SetDeliveryResult(const int &result);
 	const TelSmsAddress &GetAddress() const { return m_address; }
+	void SetAddress(const TelSmsAddress &address);
 	const TelDateTime &GetTimestamp() const { return m_timestamp; }
 
 private:

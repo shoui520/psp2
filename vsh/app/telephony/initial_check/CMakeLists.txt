@@ -19,19 +19,19 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/gui/tel_init_apn_select_gui.cpp
 	src/gui/tel_init_dialog_callback_object.cpp
 	src/gui/tel_init_gui_page_base.cpp
-	${TEL_SHELL_COMMON}/src/tel_apn_info_list_util.cpp
-	${TEL_SHELL_COMMON}/src/tel_ini_file_accessor.cpp
-	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
-	${TEL_SHELL_COMMON}/src/tel_network_info.cpp
-	${TEL_SHELL_COMMON}/src/tel_operator_apn_info.cpp
-	${TEL_SHELL_COMMON}/src/tel_operator_profile.cpp
-	${TEL_SHELL_COMMON}/src/tel_operator_profile_util.cpp
-	${TEL_SHELL_COMMON}/src/tel_phone_number_util.cpp
+	src/common/tel_apn_info_list_util.cpp
+	src/common/tel_ini_file_accessor.cpp
+	src/common/tel_mcc_mnc.cpp
+	src/common/tel_network_info.cpp
+	src/common/tel_operator_apn_info.cpp
+	src/common/tel_operator_profile.cpp
+	src/common/tel_operator_profile_util.cpp
+	src/common/tel_phone_number_util.cpp
 	src/common/tel_registory_accessor.cpp
-	${TEL_SHELL_COMMON}/src/tel_string_util.cpp
-	${TEL_SHELL_COMMON}/src/tel_message_thread.cpp
-	${TEL_SHELL_COMMON}/src/tel_thread.cpp
-	${TEL_SHELL_COMMON}/src/tel_timer_manager.cpp
+	src/common/tel_string_util.cpp
+	src/common/tel_message_thread.cpp
+	src/common/tel_thread.cpp
+	src/common/tel_timer_manager.cpp
 	src/common/tel_sms_message_helper.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${INI_PROC}/exports.cpp

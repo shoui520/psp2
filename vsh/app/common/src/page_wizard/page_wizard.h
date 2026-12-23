@@ -177,6 +177,9 @@ public:
 	virtual ~PageWizard();
 
 	int Initialize(paf::Plugin *plugin, const InitParam &param);
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	int CloseFramePages();
+#endif
 	int CloseAllPages();
 	int Finalize();
 	int RegisterPage(WizardPage *page);

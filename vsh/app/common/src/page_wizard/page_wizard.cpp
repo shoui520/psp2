@@ -104,8 +104,7 @@ static const PageTransitionPreset s_fadePreset = {
 PageWizard *PageWizard::s_instance = NULL;
 
 PageWizard::InitParam::InitParam()
-	: foregroundPageId(""), backgroundPageId(""),
-	  foregroundPriority(PAGE_WIZARD_DEFAULT_FG_PRIORITY),
+	: foregroundPriority(PAGE_WIZARD_DEFAULT_FG_PRIORITY),
 	  backgroundPriority(PAGE_WIZARD_DEFAULT_BG_PRIORITY)
 {
 }
@@ -181,6 +180,24 @@ int PageWizard::Initialize(Plugin *plugin, const InitParam &param)
 #endif
 }
 
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+int PageWizard::CloseFramePages()
+{
+	if (m_plugin == NULL)
+		return (int)0x80104103u;
+
+	if (m_foregroundScene != NULL) {
+		m_plugin->PageClose(m_initParam.foregroundPageId, Plugin::PageCloseParam());
+		m_foregroundScene = NULL;
+	}
+	if (m_backgroundScene != NULL) {
+		m_plugin->PageClose(m_initParam.backgroundPageId, Plugin::PageCloseParam());
+		m_backgroundScene = NULL;
+	}
+	return 0;
+}
+#endif
+
 int PageWizard::CloseAllPages()
 {
 	if (m_plugin == NULL)
@@ -202,6 +219,9 @@ int PageWizard::Finalize()
 		return 0;
 
 	CloseAllPages();
+#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+	CloseFramePages();
+#else
 	if (m_plugin != NULL) {
 		if (m_foregroundScene != NULL) {
 			m_plugin->PageClose(m_initParam.foregroundPageId, Plugin::PageCloseParam());
@@ -212,6 +232,7 @@ int PageWizard::Finalize()
 			m_backgroundScene = NULL;
 		}
 	}
+#endif
 	m_plugin = NULL;
 	m_transitioning = false;
 	return 0;
