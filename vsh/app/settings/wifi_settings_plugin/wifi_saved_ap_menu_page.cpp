@@ -15,6 +15,12 @@ public:
 	WifiSavedApMenuPageHandler();
 	virtual ~WifiSavedApMenuPageHandler();
 
+	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
+	{
+		(void)elementId;
+		*visible = true;
+		return 0;
+	}
 	virtual SceInt32 onElementCreated(const char *elementId, void *element);
 	virtual SceInt32 onElementSelect(const char *elementId, const char *value, void *arg);
 	virtual void onInit(void);

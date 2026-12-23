@@ -726,6 +726,8 @@ PsnPageHandlerBase *psnCreateAvatarPage(void);
 PsnPageHandlerBase *psnCreateEulaPage(void);
 PsnPageHandlerBase *psnCreateMainPage(void);
 PsnPageHandlerBase *psnCreatePolicyViewPage(void);
+void psnTwitterInit(void);
+void psnTwitterExit(void);
 PsnPageHandlerBase *psnCreateTwitterPage(void);
 PsnPageHandlerBase *psnCreateTwitterDeletePage(void);
 PsnPageHandlerBase *psnCreateProfilePage(void);

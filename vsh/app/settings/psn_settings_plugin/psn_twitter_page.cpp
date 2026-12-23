@@ -21,8 +21,6 @@ class PsnTwitterPage : public PsnPageHandlerBase {
 public:
 	PsnTwitterPage();
 	virtual ~PsnTwitterPage();
-	virtual void onEnter(void);
-	virtual void onLeave(void);
 	virtual void onPageInit(void);
 	virtual void onPreCreate(void);
 	virtual void onBack(void);
@@ -49,12 +47,12 @@ PsnTwitterPage::~PsnTwitterPage()
 {
 }
 
-void PsnTwitterPage::onEnter(void)
+void psnTwitterInit(void)
 {
 	TwitterSettingsContext::createInstance();
 }
 
-void PsnTwitterPage::onLeave(void)
+void psnTwitterExit(void)
 {
 	AppConfigContextBase::destroyInstance();
 }
@@ -186,6 +184,7 @@ class PsnTwitterDeletePage : public PsnPageHandlerBase {
 public:
 	PsnTwitterDeletePage();
 	virtual ~PsnTwitterDeletePage();
+	virtual void onPageInit(void) {}
 	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual void onPostEvent(void);

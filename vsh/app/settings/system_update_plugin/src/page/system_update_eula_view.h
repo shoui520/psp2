@@ -18,6 +18,7 @@ public:
 			     const paf::Plugin::PageOpenParam &openParam);
 	virtual ~SystemUpdateEulaView();
 
+	virtual int Close() { return PageBase::Close(); }
 	virtual void OnInit(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
 	virtual void OnDecide(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
 

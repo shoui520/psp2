@@ -224,7 +224,7 @@ private:
 	TelSetShellServiceClientInterface *m_client;
 	int m_jobType;
 	paf::common::SharedPtr<TelEventInfo> m_resultEvent;
-	TelControlKey m_unlockKey;
+	TelCarrierLockKey m_unlockKey;
 	TelControlKey m_unblockKey;
 	TelPinCode m_pin1;
 	TelPinCode m_pin2;

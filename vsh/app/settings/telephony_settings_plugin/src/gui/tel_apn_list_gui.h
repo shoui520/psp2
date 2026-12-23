@@ -60,6 +60,12 @@ public:
 	virtual const char *GetPageId();
 	virtual void OnPageOpen();
 	virtual void OnPageClose();
+	virtual SceInt32 OnCheckVisible(const char *elementId, bool *outVisible)
+	{
+		(void)elementId;
+		*outVisible = true;
+		return 0;
+	}
 	virtual SceInt32 OnPreCreate(const char *elementId, Element *element);
 	virtual SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual SceInt32 OnPress(const char *elementId, const char *newValue,

@@ -33,6 +33,12 @@ public:
 	virtual void OnPageClose();
 	virtual void OnPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 	virtual void OnPageDeactivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
+	virtual SceInt32 OnCheckVisible(const char *elementId, bool *outVisible)
+	{
+		(void)elementId;
+		*outVisible = true;
+		return 0;
+	}
 	virtual SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual int OnDelegateJobRun(unsigned int jobId);
 	virtual void OnDelegateJobFinish(unsigned int jobId);

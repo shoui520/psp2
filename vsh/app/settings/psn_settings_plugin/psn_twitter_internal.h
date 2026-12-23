@@ -49,7 +49,9 @@ public:
 	virtual const char *GetTypeName() const;
 	virtual void Start();
 	virtual void Stop();
+	virtual void onInfoLoaded(SceInt32 result, const AppConfigItemData &data);
 	virtual void onCheckBoxChanged(bool checked);
+	virtual void applyEnabledState(bool enabled, bool animate);
 	virtual AppConfigInfoLoadJob *createInfoLoadJob();
 	virtual AppConfigSaveJob *createSaveJob();
 };

@@ -258,6 +258,8 @@ public:
 
 	virtual ~PsmDownloadJob() {}
 
+	virtual SceInt32 ShowCancelingDialog() { return 0; }
+
 	/* 0x8102ed78 */
 	virtual SceInt32 Run()
 	{

@@ -105,6 +105,29 @@ void TwitterAppVisualizer::Stop()
 	AppConfigVisualizer::Stop();
 }
 
+void TwitterAppVisualizer::onInfoLoaded(SceInt32 result, const AppConfigItemData &data)
+{
+	if (result == 0) {
+		m_restricted = data.restricted;
+		m_value = data.value;
+		setTitleText(data.titleName);
+		if (m_restricted) {
+			paf::ui::AppIconSimple *icon = getAppIconSimple();
+			static_cast<paf::ui::Widget *>(icon)->SetTexture(
+				m_plugin->GetTexture(paf::IDParam(0x6F57E251u)));
+		} else if (!data.iconPath.empty()) {
+			enqueueIconLoad(data.iconPath);
+		}
+		findCheckBox()->SetCheck(m_value == 1, -0.1f, false);
+	}
+	AppConfigVisualizer::onInfoLoaded(result, data);
+}
+
+void TwitterAppVisualizer::applyEnabledState(bool enabled, bool animate)
+{
+	setWidgetsEnabled(enabled, animate);
+}
+
 AppConfigInfoLoadJob *TwitterAppVisualizer::createInfoLoadJob()
 {
 	return new TwitterAppInfoLoadJob(this, paf::string(m_titleId));

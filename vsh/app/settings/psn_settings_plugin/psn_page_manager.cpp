@@ -735,6 +735,8 @@ void psnPageManagerInit(paf::Plugin *plugin)
 	g_psnPageHttpClient = new PsnHttpClient(GetGlobalHeapAllocator(), NULL);
 	s_pageStack.clear();
 
+	psnTwitterInit();
+
 	PsnImageCacheParam cacheParam;
 	cacheParam.name = "psn_image_cacheman";
 	cacheParam.memSize = 0x40000;
@@ -743,6 +745,8 @@ void psnPageManagerInit(paf::Plugin *plugin)
 	cacheParam.totalSize = 0x80000;
 	s_imageCache = psnImageCacheCreate(&cacheParam);
 	s_cacheSema = new paf::thread::Semaphore("SceVshSettingsPsnMainCacheManContext", 0, 1, 0);
+	psnImageCacheSetCallback(
+		s_imageCache, reinterpret_cast<PsnImageCacheCallback *>(onImageCacheDestroyed));
 }
 
 void psnPageManagerStart(void)
@@ -772,7 +776,7 @@ void psnPageManagerStop(void)
 
 void psnPageManagerExit(void)
 {
-	onImageCacheDestroyed();
+	psnTwitterExit();
 	s_cacheSema->Acquire();
 	delete s_cacheSema;
 	s_cacheSema = NULL;

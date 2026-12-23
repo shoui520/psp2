@@ -115,6 +115,13 @@ public:
 	WifiEasyPppoePageHandler() : m_userBox(NULL), m_passBox(NULL) {}
 	virtual ~WifiEasyPppoePageHandler() {}
 
+	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
+	{
+		(void)elementId;
+		*visible = true;
+		return 0;
+	}
+
 	virtual void onInit(void)
 	{
 		LoadFromRegistry();

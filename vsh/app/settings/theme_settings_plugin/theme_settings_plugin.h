@@ -659,6 +659,7 @@ public:
 	virtual const char *GetTypeName() const;
 	virtual bool IsDirty();
 	virtual void Update(paf::ui::filelist::CellListAccessor &accessor);
+	virtual int64_t GetID(int index) { return index; }
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> GetVisualizer(
 		paf::ui::filelist::VisualizerBindParam &param);
 	virtual paf::math::v4 GetVisualSize();
@@ -682,6 +683,7 @@ public:
 
 	virtual bool IsInherit(const char *typeName) const;
 	virtual const char *GetTypeName() const;
+	virtual void Stop() { filelist::BasicVisualizer::Stop(); }
 
 	void ClearLastButton();
 	paf::ui::Widget *FindItemGroup(int subIndex);
