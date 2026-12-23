@@ -45,13 +45,6 @@ static const ErrorMsgEntry s_errorMsgTable[5] = {
 	{ (SceInt32)0x801028B3, 0xB903A54A }
 };
 
-struct PinInputParam {
-	virtual ~PinInputParam() {}
-	int mode;
-	int msgHash;
-	int remain;
-};
-
 struct OperatorMessageUpdateParam {
 	virtual ~OperatorMessageUpdateParam() {}
 	TelSmsMessageId messageId;
@@ -147,36 +140,45 @@ int TelGuiManager::Initialize(TelObserver *observer, TelSetShellServiceClientInt
 	return ret;
 }
 
+inline TelGuiBaseInterface *TelGuiManager::FindGui(paf::string pageId)
+{
+	paf::map<paf::string, TelGuiBaseInterface *>::iterator it = m_guiMap.find(pageId);
+	if (it == m_guiMap.end()) {
+		return NULL;
+	}
+	return it->second;
+}
+
 /* 0x810FB354 */
 int TelGuiManager::Open(const paf::string &pageId, const void *param)
 {
-	paf::map<paf::string, TelGuiBaseInterface *>::iterator it = m_guiMap.find(pageId);
-	if (it == m_guiMap.end() || it->second == NULL) {
+	TelGuiBaseInterface *gui = FindGui(pageId);
+	if (gui == NULL) {
 		return TEL_ERR_GUI_NOT_FOUND;
 	}
-	it->second->Open(param);
+	gui->Open(param);
 	return 0;
 }
 
 /* 0x810FB3DC */
 int TelGuiManager::Update(const paf::string &pageId, const void *param)
 {
-	paf::map<paf::string, TelGuiBaseInterface *>::iterator it = m_guiMap.find(pageId);
-	if (it == m_guiMap.end() || it->second == NULL) {
+	TelGuiBaseInterface *gui = FindGui(pageId);
+	if (gui == NULL) {
 		return TEL_ERR_GUI_NOT_FOUND;
 	}
-	it->second->Update(param);
+	gui->Update(param);
 	return 0;
 }
 
 /* 0x810FB464 */
 int TelGuiManager::Close(const paf::string &pageId)
 {
-	paf::map<paf::string, TelGuiBaseInterface *>::iterator it = m_guiMap.find(pageId);
-	if (it == m_guiMap.end() || it->second == NULL) {
+	TelGuiBaseInterface *gui = FindGui(pageId);
+	if (gui == NULL) {
 		return TEL_ERR_GUI_NOT_FOUND;
 	}
-	it->second->Close();
+	gui->Close();
 	return 0;
 }
 
@@ -286,7 +288,7 @@ void TelAction::RequestSetPinProtection(bool enable, const TelPinCode &pin)
 {
 	TelGuiJobItem::Param param;
 	param.pin1 = pin;
-	param.intParam = enable ? 1 : 0;
+	param.intParam = static_cast<int>(enable);
 	EnqueueJob(TelGuiJobItem::JOB_SET_PIN_PROTECTION, param);
 }
 
@@ -326,7 +328,7 @@ void TelAction::RequestVerifyPin(const TelPinCode &pin)
 void TelAction::RequestEnableWwan(bool enable)
 {
 	TelGuiJobItem::Param param;
-	param.intParam = enable ? 1 : 0;
+	param.intParam = static_cast<int>(enable);
 	EnqueueJob(TelGuiJobItem::JOB_ENABLE_WWAN, param);
 }
 
@@ -431,8 +433,9 @@ void TelAction::StartTimer(int timeoutMs)
 /* 0x810F728A */
 void TelAction::CancelTimer()
 {
-	TelTimerManager::GetInstance()->CancelTimer(m_timerId);
+	TelephonyResult res = TelTimerManager::GetInstance()->CancelTimer(m_timerId);
 	m_timerId = 0;
+	(void)res;
 }
 
 /* 0x810F72CC */
@@ -450,7 +453,7 @@ void TelAction::RequestRestoreNetSelectionMode()
 
 	TelGuiJobItem::Param param;
 	param.netScanInfo = scanInfo;
-	param.intParam = m_isManualNetSelection ? 1 : 0;
+	param.intParam = static_cast<int>(m_isManualNetSelection);
 	EnqueueJob(TelGuiJobItem::JOB_SET_NETWORK_SELECTION_MODE, param);
 }
 
@@ -534,7 +537,7 @@ void TelAction::RequestCheckSimCondition()
 void TelAction::RequestSetDataRoaming(bool enable)
 {
 	TelGuiJobItem::Param param;
-	param.intParam = enable ? 1 : 0;
+	param.intParam = static_cast<int>(enable);
 	EnqueueJob(TelGuiJobItem::JOB_SET_DATA_ROAMING, param);
 }
 
@@ -733,7 +736,7 @@ void TelAction::UpdateSimSettings(int param)
 /* 0x810F9340 */
 void TelAction::OpenTop()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_top"), &openArg);
 }
 
@@ -746,14 +749,17 @@ void TelAction::CloseTop()
 /* 0x810F941A */
 void TelAction::UpdateTop(int itemIndex, int updateFlags)
 {
-	int param[2] = { itemIndex, updateFlags };
-	m_guiManager.Update(paf::string("telephony_top"), param);
+	paf::string pageId("telephony_top");
+	int param[2];
+	param[0] = itemIndex;
+	param[1] = updateFlags;
+	m_guiManager.Update(pageId, param);
 }
 
 /* 0x810F948C */
 void TelAction::OpenTopCs()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_top_cs"), &openArg);
 }
 
@@ -766,8 +772,11 @@ void TelAction::CloseTopCs()
 /* 0x810F9566 */
 void TelAction::UpdateTopCs(int itemIndex, int updateFlags)
 {
-	int param[2] = { itemIndex, updateFlags };
-	m_guiManager.Update(paf::string("telephony_top_cs"), param);
+	paf::string pageId("telephony_top_cs");
+	int param[2];
+	param[0] = itemIndex;
+	param[1] = updateFlags;
+	m_guiManager.Update(pageId, param);
 }
 
 /* 0x810F95D8 */
@@ -787,10 +796,10 @@ void TelAction::CloseAllPages()
 /* 0x810F96CC */
 void TelAction::OpenPinPukInput(SceUInt32 msgHash, int mode, int remain)
 {
-	PinInputParam param;
-	param.msgHash = msgHash;
-	param.remain = remain;
-	param.mode = mode;
+	TelPinInputParam param;
+	param.messageId = msgHash;
+	param.remainCount = remain;
+	param.inputType = mode;
 	m_guiManager.Open(paf::string("telephony_pin_puk_input"), &param);
 }
 
@@ -803,17 +812,17 @@ void TelAction::ClosePinPukInput()
 /* 0x810F97BA */
 void TelAction::UpdatePinPukInput(int mode)
 {
-	PinInputParam param;
-	param.mode = mode;
-	param.msgHash = 0;
-	param.remain = 0;
+	TelPinInputParam param;
+	param.inputType = mode;
+	param.messageId = 0;
+	param.remainCount = 0;
 	m_guiManager.Update(paf::string("telephony_pin_puk_input"), &param);
 }
 
 /* 0x810F983C */
 void TelAction::OpenOperatorMessage()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_operator_message"), &openArg);
 }
 
@@ -848,7 +857,7 @@ void TelAction::CloseOperatorMessageDetail()
 /* 0x810F9B6E */
 void TelAction::OpenApnSettings()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_apn_settings"), &openArg);
 }
 
@@ -891,7 +900,7 @@ void TelAction::ShowCannotUnlockPinDialog()
 /* 0x810F9F3A */
 void TelAction::OpenOperatorSettingsTop()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_operator_settings_top"), &openArg);
 }
 
@@ -904,14 +913,14 @@ void TelAction::CloseOperatorSettingsTop()
 /* 0x810FA014 */
 void TelAction::UpdateOperatorSettingsTop()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Update(paf::string("telephony_operator_settings_top"), &openArg);
 }
 
 /* 0x810FA082 */
 void TelAction::OpenApnList()
 {
-	int openArg = 0;
+	int openArg;
 	m_guiManager.Open(paf::string("telephony_apn_list"), &openArg);
 }
 
@@ -936,8 +945,11 @@ void TelAction::UpdateApnList(const TelObjectList<TelOperatorApnInfo> &list,
 /* 0x810FA2B0 */
 void TelAction::OpenProgressDialog(int type)
 {
-	int param[2] = { type, 0 };
-	m_guiManager.Open(paf::string("telephony_progress_dialog"), param);
+	paf::string pageId("telephony_progress_dialog");
+	int param[2];
+	param[0] = type;
+	param[1] = 0;
+	m_guiManager.Open(pageId, param);
 }
 
 /* 0x810FA322 */
@@ -949,8 +961,11 @@ void TelAction::CloseProgressDialog()
 /* 0x810FA38E */
 void TelAction::UpdateProgressDialog(int progress)
 {
-	int param[2] = { 0, progress };
-	m_guiManager.Update(paf::string("telephony_progress_dialog"), param);
+	paf::string pageId("telephony_progress_dialog");
+	int param[2];
+	param[0] = 0;
+	param[1] = progress;
+	m_guiManager.Update(pageId, param);
 }
 
 } /* namespace settings */

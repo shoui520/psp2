@@ -134,15 +134,12 @@ paf::ui::Widget *TelFooterBar::CloseThreeButtonFooter()
 }
 
 /* 0x8110ABC0 */
-bool TelFooterBar::Close()
+void TelFooterBar::Close()
 {
-	if (m_style != 0)
-		return false;
-	if (CloseThreeButtonFooter() != NULL) {
-		m_isOpen = false;
-		return true;
+	if (m_style == 0) {
+		if (CloseThreeButtonFooter() != NULL)
+			m_isOpen = false;
 	}
-	return false;
 }
 
 /* 0x8110ABDA */

@@ -62,7 +62,7 @@ public:
 	{
 		if (m_conn != NULL) {
 			paf::job::JobQueue *q = paf::ui::filelist::Manager::GetJobQueue(
-				paf::ui::filelist::Manager::QUEUE_TYPE_NORMAL);
+				static_cast<paf::ui::filelist::Manager::QueueType>(0));
 
 			q->WaitEmpty();
 			m_conn->Close();
@@ -392,7 +392,7 @@ public:
 	virtual void OnCheckChanged(bool checked)
 	{
 		int cellIdx = GetListItem()->GetCellIndex();
-		TelEventWithPayload<TelSmsMessageId> ev(0x1001A, 2, m_message.GetMessageId());
+		TelEventWithPayload<TelSmsMessageId, 2> ev(0x1001A, m_message.GetMessageId());
 
 		ev.SetEventArg(cellIdx);
 		ev.SetEventResult(checked ? 1 : 0);
@@ -402,7 +402,7 @@ public:
 	/* 0x811038E0 */
 	void OnItemButtonPressed()
 	{
-		TelEventWithPayload<TelSmsMessage> ev(0x1001A, 1, m_message);
+		TelEventWithPayload<TelSmsMessage, 1> ev(0x1001A, m_message);
 
 		m_callback->OnMessagePressed(ev);
 
@@ -598,19 +598,28 @@ const char *TelOperatorMessageGui::GetPageId()
 	return "telephony_operator_message";
 }
 
-/* 0x81104BF8 */
+/* 0x81104E60 */
 void TelOperatorMessageGui::OnPageOpen()
 {
-	m_noMsgShown = false;
-	m_fileList = NULL;
-	m_totalCount = 0;
-	m_noMsgText = NULL;
+	paf::string pageId(GetPageId());
+	TelStringObject pageObj(pageId);
+	TelPageEvent ev(0x1000A, -1, -1, pageObj.GetString());
+
+	NotifyObservers(ev);
 }
 
-/* 0x81104C08 */
+/* 0x81104F62 */
 void TelOperatorMessageGui::OnPageClose()
 {
-	m_fileList = NULL;
+	if (m_dbConnJob.get() != NULL) {
+		m_dbConnJob->Cancel();
+		m_dbConnJob.reset();
+	}
+	paf::string pageId(GetPageId());
+	TelStringObject pageObj(pageId);
+	TelPageEvent ev(0x1000B, -1, -1, pageObj.GetString());
+
+	NotifyObservers(ev);
 }
 
 /* 0x81104CE8 */
@@ -628,25 +637,20 @@ int TelOperatorMessageGui::Terminate()
 	return 0;
 }
 
-/* 0x81104E60 */
+/* 0x81104BF8 */
 void TelOperatorMessageGui::Open(const void *param)
 {
 	(void)param;
-	TelPageEvent ev(0x1000A, -1, -1, paf::string(GetPageId()));
-
-	NotifyObservers(ev);
+	m_noMsgShown = false;
+	m_fileList = NULL;
+	m_totalCount = 0;
+	m_noMsgText = NULL;
 }
 
-/* 0x81104F62 */
+/* 0x81104C08 */
 void TelOperatorMessageGui::Close()
 {
-	if (m_dbConnJob.get() != NULL) {
-		m_dbConnJob->Cancel();
-		m_dbConnJob.reset();
-	}
-	TelPageEvent ev(0x1000B, -1, -1, paf::string(GetPageId()));
-
-	NotifyObservers(ev);
+	m_fileList = NULL;
 }
 
 /* 0x81104C10 */
@@ -868,12 +872,8 @@ void TelOperatorMessageGui::SelectAllMessages(bool select)
 	s_selectedMessageIds.clear();
 	if (select) {
 		StartDelegateJob(0);
-	} else {
-		TelSmsVisualizerFactory *fac =
-			static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory());
-
-		if (fac != NULL)
-			fac->RefreshGeneratedItems();
+	} else if (GetVisualizerFactory() != NULL) {
+		static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory())->RefreshGeneratedItems();
 	}
 }
 
@@ -888,17 +888,20 @@ void TelOperatorMessageGui::UpdateFooterState()
 }
 
 /* 0x81104D04 */
-void TelOperatorMessageGui::OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev)
+void TelOperatorMessageGui::OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId, 2> &ev)
 {
-	if (ev.GetEventResult() != 0)
-		s_selectedMessageIds.insert(ev.GetPayload());
+	bool checked = (ev.GetEventResult() != 0);
+	TelSmsMessageId msgId(ev.GetDataRef());
+
+	if (checked)
+		s_selectedMessageIds.insert(msgId);
 	else
-		s_selectedMessageIds.erase(ev.GetPayload());
+		s_selectedMessageIds.erase(msgId);
 	UpdateFooterState();
 }
 
 /* 0x81104CF8 */
-void TelOperatorMessageGui::OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev)
+void TelOperatorMessageGui::OnMessagePressed(const TelEventWithPayload<TelSmsMessage, 1> &ev)
 {
 	NotifyObservers(ev);
 }
@@ -922,7 +925,7 @@ void TelOperatorMessageGui::OnFooterButtonPressed(int index)
 		ids.GetItems().push_back(*it);
 	}
 
-	TelEventWithPayload<TelObjectList<TelSmsMessageId> > ev(0x1005B, 4, ids);
+	TelEventWithPayload<TelObjectList<TelSmsMessageId>, 4> ev(0x1005B, ids);
 
 	NotifyObservers(ev);
 }
@@ -971,13 +974,9 @@ int TelOperatorMessageGui::OnDelegateJobRun(unsigned int jobId)
 /* 0x811064EE */
 void TelOperatorMessageGui::OnDelegateJobFinish(unsigned int jobId)
 {
-	if (IsDelegateJobCanceled(jobId))
-		return;
-
-	TelSmsVisualizerFactory *fac = static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory());
-
-	if (fac != NULL)
-		fac->RefreshGeneratedItems();
+	if (!IsDelegateJobCanceled(jobId) && jobId == 0 && GetVisualizerFactory() != NULL) {
+		static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory())->RefreshGeneratedItems();
+	}
 }
 
 } /* namespace settings */

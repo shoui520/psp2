@@ -22,6 +22,11 @@ public:
 	{
 		SetCategory(17);
 	}
+	TelApnEvent(const TelApnEvent &other)
+		: TelEventInfo(other), m_apn(other.m_apn)
+	{
+		SetCategory(17);
+	}
 	virtual ~TelApnEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -32,8 +37,7 @@ public:
 	virtual void SetData(const TelephonyOperator &data) { m_apn = data; }
 	virtual void GetData(TelephonyOperator *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_apn;
+		*outData = m_apn;
 	}
 	virtual const TelephonyOperator &GetDataRef() const { return m_apn; }
 

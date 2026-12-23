@@ -34,7 +34,7 @@ public:
 	~TelFooterBar();
 
 	bool Open();
-	bool Close();
+	void Close();
 	void UpdateButtons(const paf::vector<TelFooterButtonItem> &buttons);
 	bool IsOpen() const;
 

@@ -265,7 +265,7 @@ void TelOperatorMessageDetail::OnLinkPressed(int type, paf::ui::Handler *handler
 void TelOperatorMessageDetail::OnFooterButtonPressed(int index)
 {
 	if (index == 0) {
-		TelEventWithPayload<TelSmsMessageId> ev(kEventDeleteMessage, 2, m_message.GetMessageId());
+		TelEventWithPayload<TelSmsMessageId, 2> ev(kEventDeleteMessage, m_message.GetMessageId());
 
 		NotifyObservers(ev);
 	}

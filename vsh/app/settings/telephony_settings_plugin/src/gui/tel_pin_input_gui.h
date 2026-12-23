@@ -16,7 +16,9 @@ enum TelPinInputType {
 };
 
 struct TelPinInputParam {
-	int reserved;
+	TelPinInputParam() : messageId(0), remainCount(0), inputType(0) {}
+	virtual ~TelPinInputParam() {}
+
 	SceUInt32 messageId;
 	int remainCount;
 	int inputType;
@@ -24,11 +26,21 @@ struct TelPinInputParam {
 
 class TelControlKeyEvent : public TelEventInfo {
 public:
+	TelControlKeyEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(24);
+	}
 	TelControlKeyEvent(int eventId, int eventArg, int eventResult,
 			   const TelControlKey &key)
 		: TelEventInfo(eventId, eventArg, eventResult), m_key(key)
 	{
-		SetCategory(25);
+		SetCategory(24);
+	}
+	TelControlKeyEvent(const TelControlKeyEvent &other)
+		: TelEventInfo(other), m_key(other.m_key)
+	{
+		SetCategory(24);
 	}
 	virtual ~TelControlKeyEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
@@ -40,8 +52,7 @@ public:
 	virtual void SetData(const TelControlKey &data) { m_key = data; }
 	virtual void GetData(TelControlKey *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_key;
+		*outData = m_key;
 	}
 	virtual const TelControlKey &GetDataRef() const { return m_key; }
 
@@ -53,11 +64,21 @@ private:
 
 class TelCarrierLockKeyEvent : public TelEventInfo {
 public:
+	TelCarrierLockKeyEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(25);
+	}
 	TelCarrierLockKeyEvent(int eventId, int eventArg, int eventResult,
 			       const TelCarrierLockKey &key)
 		: TelEventInfo(eventId, eventArg, eventResult), m_key(key)
 	{
-		SetCategory(24);
+		SetCategory(25);
+	}
+	TelCarrierLockKeyEvent(const TelCarrierLockKeyEvent &other)
+		: TelEventInfo(other), m_key(other.m_key)
+	{
+		SetCategory(25);
 	}
 	virtual ~TelCarrierLockKeyEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
@@ -70,8 +91,7 @@ public:
 	virtual void SetData(const TelCarrierLockKey &data) { m_key = data; }
 	virtual void GetData(TelCarrierLockKey *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_key;
+		*outData = m_key;
 	}
 	virtual const TelCarrierLockKey &GetDataRef() const { return m_key; }
 
@@ -97,9 +117,7 @@ public:
 private:
 	void OnAccepted();
 
-	SceUInt32 m_messageId;
-	int m_remainCount;
-	int m_inputType;
+	TelPinInputParam m_param;
 	SceInt32 m_dialogId;
 };
 

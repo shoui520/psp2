@@ -21,7 +21,7 @@ public:
 		ERROR_NOT_FOUND = -2136014811		/* 0x80AF0025 */
 	};
 
-	TelHandlerBase() : m_page(NULL) {}
+	TelHandlerBase() {}
 	virtual const char *GetPageId() = 0;
 	virtual ~TelHandlerBase() = 0;
 
@@ -32,7 +32,7 @@ public:
 	virtual SceInt32 OnCheckVisible(const char *elementId, bool *outVisible)
 	{
 		(void)elementId;
-		(void)outVisible;
+		*outVisible = true;
 		return 1;
 	}
 	virtual SceInt32 OnPreCreate(const char *elementId, Element *element) { return 0; }
@@ -115,30 +115,28 @@ public:
 	virtual int AddWidgetCallback(paf::ui::Widget *widget, int type,
 				      WidgetEventCallback cb, void *userData)
 	{
-		SceUInt32 hash = widget->m_name.GetIDHash();
 		for (typename paf::vector<WidgetEventEntry>::iterator it = m_widgetEvents.begin();
 		     it != m_widgetEvents.end(); ++it) {
-			if (it->widgetHash == hash && it->type == type)
+			if (widget->m_name.GetIDHash() == it->widgetHash && it->type == type)
 				return (int)m_widgetEvents.size();
 		}
 		WidgetEventEntry entry;
-		entry.widgetHash = hash;
+		entry.widgetHash = widget->m_name.GetIDHash();
 		entry.type = type;
 		entry.callback = cb;
 		entry.userData = userData;
 		m_widgetEvents.push_back(entry);
-		return AddEventCallback(widget, type, userData);
+		return TelHandlerBase::AddEventCallback(widget, type, userData);
 	}
 
 	/* 0x811B14E0 */
 	virtual void DeleteWidgetCallbacks(paf::ui::Widget *widget)
 	{
-		SceUInt32 hash = widget->m_name.GetIDHash();
 		typename paf::vector<WidgetEventEntry>::iterator it = m_widgetEvents.begin();
 		while (it != m_widgetEvents.end()) {
-			if (it->widgetHash == hash) {
-				DeleteEventCallback(widget, it->type);
-				it = m_widgetEvents.erase(it);
+			if (widget->m_name.GetIDHash() == it->widgetHash) {
+				TelHandlerBase::DeleteEventCallback(widget, it->type);
+				it = m_widgetEvents.erase(it, it + 1);
 			} else {
 				++it;
 			}
@@ -148,15 +146,14 @@ public:
 	/* 0x811B1580 */
 	virtual void DeleteWidgetCallback(paf::ui::Widget *widget, int type)
 	{
-		SceUInt32 hash = widget->m_name.GetIDHash();
 		for (typename paf::vector<WidgetEventEntry>::iterator it = m_widgetEvents.begin();
 		     it != m_widgetEvents.end(); ++it) {
-			if (it->widgetHash == hash && it->type == type) {
-				m_widgetEvents.erase(it);
+			if (widget->m_name.GetIDHash() == it->widgetHash && it->type == type) {
+				m_widgetEvents.erase(it, it + 1);
 				break;
 			}
 		}
-		DeleteEventCallback(widget, type);
+		TelHandlerBase::DeleteEventCallback(widget, type);
 	}
 
 	virtual Derived *GetEventTarget() { return static_cast<Derived *>(this); }

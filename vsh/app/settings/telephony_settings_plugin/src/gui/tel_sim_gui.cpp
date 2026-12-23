@@ -159,12 +159,16 @@ void TelSimGui::Close()
 /* 0x81108906 */
 void TelSimGui::Update(const void *param)
 {
-	int kind = *static_cast<const int *>(param);
-
-	if (kind == 1)
+	switch (*static_cast<const int *>(param)) {
+	case 1:
 		UIManager::reloadElement("switch_sim_pin_lock", false);
-	else if (kind == 2)
+		break;
+	case 2:
 		UIManager::reloadElement("button_pin_change", false);
+		break;
+	default:
+		break;
+	}
 }
 
 /* 0x81104E60 (shared) */

@@ -15,8 +15,8 @@ namespace settings {
 class TelOperatorMessageListCallback {
 public:
 	virtual ~TelOperatorMessageListCallback() {}
-	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev) = 0;
-	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev) = 0;
+	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage, 1> &ev) = 0;
+	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId, 2> &ev) = 0;
 };
 
 class TelOperatorMessageGui : public TelHandlerBase,
@@ -43,8 +43,8 @@ public:
 	virtual int Initialize(TelSetShellServiceClientWrapper *client);
 	virtual int Terminate();
 
-	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev);
-	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev);
+	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage, 1> &ev);
+	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId, 2> &ev);
 	virtual void OnDbConnectionReady(int err, dbutil::Connection *conn);
 	virtual void OnDbConnectionClosed() {}
 	virtual void OnOptionSelected(int index);
@@ -69,6 +69,7 @@ private:
 	paf::vector<TelFooterButtonItem> m_footerSomeSelected;
 	paf::vector<TelFooterButtonItem> m_footerAllSelected;
 	int m_totalCount;
+	bool m_isEditMode;
 	bool m_isActive;
 	TelSetShellServiceClientWrapper *m_client;
 };

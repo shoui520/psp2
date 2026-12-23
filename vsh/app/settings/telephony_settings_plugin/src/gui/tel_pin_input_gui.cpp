@@ -31,7 +31,7 @@ static inline paf::wstring replaceFirstArg(const wchar_t *fmt, const wchar_t *ar
 /* 0x81107B10 */
 TelPinInputGui::TelPinInputGui()
 	: TelGuiObservable("SceTelSetPinInputGui"),
-	  m_messageId(0), m_remainCount(0), m_inputType(0), m_dialogId(-1)
+	  m_param(), m_dialogId(-1)
 {
 }
 
@@ -51,15 +51,15 @@ void TelPinInputGui::Open(const void *param)
 {
 	const TelPinInputParam *p = static_cast<const TelPinInputParam *>(param);
 
-	m_messageId = p->messageId;
-	m_remainCount = p->remainCount;
-	m_inputType = p->inputType;
+	m_param.messageId = p->messageId;
+	m_param.remainCount = p->remainCount;
+	m_param.inputType = p->inputType;
 
 	TelDialogCallbackObject *cb = new (telGetAllocator()) TelDialogCallbackObject();
 
 	cb->AddObserver(this);
 
-	paf::wstring msg(GetPlugin()->GetString(paf::IDParam(m_messageId)));
+	paf::wstring msg(GetPlugin()->GetString(paf::IDParam(m_param.messageId)));
 	CommonGuiInputDialogParam dlgParam;
 
 	dlgParam.text = msg;
@@ -69,19 +69,30 @@ void TelPinInputGui::Open(const void *param)
 	dlgParam.imeType = 1;
 	dlgParam.resourcePlugin = GetPlugin();
 
-	if (m_remainCount != 0) {
-		paf::wstring num = telFormatWString(L"%d", m_remainCount);
-		const wchar_t *fmt =
-			GetPlugin()->GetString(paf::IDParam(0x12F2BA1Cu)); /* "msg_times_left_variable" */
+	if (m_param.remainCount != 0) {
+		paf::wstring num = telFormatWString(L"%d", m_param.remainCount);
 
-		dlgParam.subText = replaceFirstArg(fmt, num.c_str());
+		dlgParam.subText = replaceFirstArg(
+			GetPlugin()->GetString(paf::IDParam(0x12F2BA1Cu)), /* "msg_times_left_variable" */
+			num.c_str());
 	}
 
-	if (m_inputType == TEL_PIN_INPUT_TYPE_PIN || m_inputType == TEL_PIN_INPUT_TYPE_PUK)
+	switch (m_param.inputType) {
+	case TEL_PIN_INPUT_TYPE_PIN:
 		dlgParam.maxLength = 8;
-	else if (m_inputType == TEL_PIN_INPUT_TYPE_UNLOCK_CODE ||
-		 m_inputType == TEL_PIN_INPUT_TYPE_UNBLOCK_CODE)
+		break;
+	case TEL_PIN_INPUT_TYPE_PUK:
+		dlgParam.maxLength = 8;
+		break;
+	case TEL_PIN_INPUT_TYPE_UNLOCK_CODE:
 		dlgParam.maxLength = 16;
+		break;
+	case TEL_PIN_INPUT_TYPE_UNBLOCK_CODE:
+		dlgParam.maxLength = 16;
+		break;
+	default:
+		break;
+	}
 
 	SceCommonGuiDialog_7C019CF0(&dlgParam);
 }
@@ -98,48 +109,67 @@ void TelPinInputGui::OnAccepted()
 {
 	paf::string text = SceCommonGuiDialog_1D4E3C83(m_dialogId);
 
-	if (m_inputType == TEL_PIN_INPUT_TYPE_PIN) {
+	switch (m_param.inputType) {
+	case TEL_PIN_INPUT_TYPE_PIN: {
 		TelPinCode pin(text);
 
 		pin.IsValid();
-		TelPinEvent ev(kEventPinInput, -1, -1, pin);
+		TelPinEvent ev(kEventPinInput, -1, -1);
 
+		ev.SetData(pin);
 		NotifyObservers(ev);
-	} else if (m_inputType == TEL_PIN_INPUT_TYPE_PUK) {
+		break;
+	}
+	case TEL_PIN_INPUT_TYPE_PUK: {
 		TelPukCode puk(text);
 
 		puk.IsValid();
-		TelPukEvent ev(kEventPukInput, -1, -1, puk);
+		TelPukEvent ev(kEventPukInput, -1, -1);
 
+		ev.SetPuk(puk);
 		NotifyObservers(ev);
-	} else if (m_inputType == TEL_PIN_INPUT_TYPE_UNLOCK_CODE) {
-		TelControlKey key(text);
-
-		key.IsValid();
-		TelControlKeyEvent ev(kEventSimUnlockCodeInput, -1, -1, key);
-
-		NotifyObservers(ev);
-	} else if (m_inputType == TEL_PIN_INPUT_TYPE_UNBLOCK_CODE) {
+		break;
+	}
+	case TEL_PIN_INPUT_TYPE_UNLOCK_CODE: {
 		TelCarrierLockKey key(text);
 
 		key.IsValid();
-		TelCarrierLockKeyEvent ev(kEventSimUnblockCodeInput, -1, -1, key);
+		TelCarrierLockKeyEvent ev(kEventSimUnlockCodeInput, -1, -1);
 
+		ev.SetData(key);
 		NotifyObservers(ev);
+		break;
+	}
+	case TEL_PIN_INPUT_TYPE_UNBLOCK_CODE: {
+		TelControlKey key(text);
+
+		key.IsValid();
+		TelControlKeyEvent ev(kEventSimUnblockCodeInput, -1, -1);
+
+		ev.SetData(key);
+		NotifyObservers(ev);
+		break;
+	}
+	default:
+		break;
 	}
 }
 
 /* 0x81108110 */
 void TelPinInputGui::OnNotify(const TelEventInfo &event)
 {
-	int id = event.GetEventId();
-
-	if (id == kEventDialogCanceled) {
+	switch (event.GetEventId()) {
+	case kEventDialogCanceled: {
 		TelEventInfo ev(kEventInputCanceled, -1, -1);
 
 		NotifyObservers(ev);
-	} else if (id == kEventDialogAccepted) {
+		break;
+	}
+	case kEventDialogAccepted:
 		OnAccepted();
+		break;
+	default:
+		break;
 	}
 }
 

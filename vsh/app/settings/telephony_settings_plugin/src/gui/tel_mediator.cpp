@@ -84,17 +84,15 @@ int TelMediator::Initialize()
 int TelMediator::Terminate()
 {
 	TelSetJobQueue::Terminate();
-	if (m_client != NULL) {
-		m_client->Terminate();
-		TelSetShellServiceClientWrapperFactory::Destroy(&m_client);
-	}
+	m_client->Terminate();
+	TelSetShellServiceClientWrapperFactory::Destroy(&m_client);
 	TelOptionMenuManager::ClearAll();
 	m_action.Terminate();
-	TelHandlerBase::ClearHandlers();
+	int ret = TelHandlerBase::ClearHandlers();
 	paf::ui::filelist::Manager::Finalize();
 	dbutil::DCNClient::Finalize(false);
 	dbutil::DCNServer::Finalize(false);
-	return 0;
+	return ret;
 }
 
 /* 0x810EDCF4 */
@@ -165,29 +163,31 @@ void TelMediator::ShellEventCallback(int result, int eventType, int param, void 
 void TelMediator::HandleUnblockSimEnterEvent(const TelEventInfo &event)
 {
 	const TelControlKeyEvent *ev = static_cast<const TelControlKeyEvent *>(&event);
-	m_fsm.Enter(ev->GetKey());
+	TelControlKey key(ev->GetDataRef());
+	m_fsm.Enter(key);
 }
 
 /* 0x810EE172 */
 void TelMediator::HandleUnlockSimEnterEvent(const TelEventInfo &event)
 {
 	const TelCarrierLockKeyEvent *ev = static_cast<const TelCarrierLockKeyEvent *>(&event);
-	m_fsm.Enter(ev->GetKey());
+	TelCarrierLockKey key(ev->GetDataRef());
+	m_fsm.Enter(key);
 }
 
 /* 0x810EE1EC */
 void TelMediator::HandlePinCodeEnterEvent(const TelEventInfo &event)
 {
 	const TelPinEvent *ev = static_cast<const TelPinEvent *>(&event);
-	m_fsm.Enter(ev->GetPin());
+	TelPinCode pin(ev->GetPin());
+	m_fsm.Enter(pin);
 }
 
 /* 0x810EF580 */
 void TelMediator::HandleOperatorFoundEvent(const TelEventInfo &event)
 {
-	int err = event.GetEventArg();
-	if (err != 0) {
-		m_fsm.ErrorOccurred(err);
+	if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
 		return;
 	}
 	const TelNetScanInfoEvent *ev = static_cast<const TelNetScanInfoEvent *>(&event);
@@ -294,32 +294,32 @@ void TelMediator::HandleOperatorSettingsSelectedEvent()
 void TelMediator::HandlePageOpenedEvent(const TelEventInfo &event)
 {
 	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-	paf::string pageId(ev->GetPageId());
-	m_fsm.PageOpened(pageId);
+	TelStringObject pageObj(ev->GetDataRef());
+	m_fsm.PageOpened(pageObj.GetString());
 }
 
 /* 0x810EEFB4 */
 void TelMediator::HandlePageClosedEvent(const TelEventInfo &event)
 {
 	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-	paf::string pageId(ev->GetPageId());
-	m_fsm.PageClosed(pageId);
+	TelStringObject pageObj(ev->GetDataRef());
+	m_fsm.PageClosed(pageObj.GetString());
 }
 
 /* 0x810EF03E */
 void TelMediator::HandlePageActivatedEvent(const TelEventInfo &event)
 {
 	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-	paf::string pageId(ev->GetPageId());
-	m_fsm.PageActivated(pageId);
+	TelStringObject pageObj(ev->GetDataRef());
+	m_fsm.PageActivated(pageObj.GetString());
 }
 
 /* 0x810EF0C8 */
 void TelMediator::HandlePageDeactivatedEvent(const TelEventInfo &event)
 {
 	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-	paf::string pageId(ev->GetPageId());
-	m_fsm.PageDeactivated(pageId);
+	TelStringObject pageObj(ev->GetDataRef());
+	m_fsm.PageDeactivated(pageObj.GetString());
 }
 
 /* 0x810EF152 */
@@ -415,27 +415,19 @@ void TelMediator::HandleGeneralStatusEvent(const TelEventInfo &event)
 		m_fsm.ErrorOccurred(event.GetEventArg());
 		return;
 	}
-	switch (event.GetEventArg()) {
-	case 0:
-		m_fsm.GeneralStatusNotReady();
-		break;
-	case 1:
-		m_fsm.GeneralStatusReady();
-		break;
-	case 2:
-		m_fsm.GeneralSetupReady();
-		break;
-	case 3:
-		m_fsm.GeneralNetworkReady();
-		break;
-	case 4:
-	case 1185:
-	case 1189:
+	int status = event.GetEventArg();
+	if (status == 1189 || status == 1185 || status == 4) {
 		m_fsm.GeneralStatusError(event.GetEventResult());
-		break;
-	default:
+	} else if (status == 3) {
+		m_fsm.GeneralNetworkReady();
+	} else if (status == 2) {
+		m_fsm.GeneralSetupReady();
+	} else if (status == 1) {
+		m_fsm.GeneralStatusReady();
+	} else if (status == 0) {
+		m_fsm.GeneralStatusNotReady();
+	} else {
 		m_fsm.ErrorOccurred(event.GetEventArg());
-		break;
 	}
 }
 
@@ -657,8 +649,8 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 				break;
 			case 0x20028: {
 				m_action.SetIsDeletingSms(false);
-				const TelEventWithPayload<TelSmsMessageId> *ev =
-					static_cast<const TelEventWithPayload<TelSmsMessageId> *>(&event);
+				const TelEventWithPayload<TelSmsMessageId, 2> *ev =
+					static_cast<const TelEventWithPayload<TelSmsMessageId, 2> *>(&event);
 				m_fsm.DeleteOneSmsMessageSucceeded(ev->GetPayload());
 				break;
 			}
@@ -782,8 +774,8 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 		break;
 	}
 	case 0x1001A: {
-		const TelEventWithPayload<TelSmsMessage> *ev =
-			static_cast<const TelEventWithPayload<TelSmsMessage> *>(&event);
+		const TelEventWithPayload<TelSmsMessage, 1> *ev =
+			static_cast<const TelEventWithPayload<TelSmsMessage, 1> *>(&event);
 		TelSmsMessage copy(ev->GetPayload());
 		m_fsm.SmsMessageSelected(copy);
 		break;
@@ -830,8 +822,8 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 		m_fsm.HiddenCommandEnterd();
 		break;
 	case 0x1005B: {
-		const TelEventWithPayload<TelObjectList<TelSmsMessageId> > *ev =
-			static_cast<const TelEventWithPayload<TelObjectList<TelSmsMessageId> > *>(&event);
+		const TelEventWithPayload<TelObjectList<TelSmsMessageId>, 4> *ev =
+			static_cast<const TelEventWithPayload<TelObjectList<TelSmsMessageId>, 4> *>(&event);
 		m_fsm.DeleteSmsMessagesRequest(ev->GetPayload());
 		break;
 	}

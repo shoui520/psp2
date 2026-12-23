@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <std/string.h>
 #include "tel_set_shell_service_client_wrapper.h"
+#include "../gui/tel_gui_interface.h"
 #include "tel_settings_ipc_ext.h"
 
 namespace telephony {
@@ -31,34 +32,6 @@ static const LogicEventMapEntry s_eventMap[41] = {
 	{ 0x442, 0, 0x2002E }, { 0x443, 0, 0x2002F }, { 0x501, 0, 0x20010 },
 	{ 0x502, 0, 0x20011 }, { 0x503, 0, 0x20026 }, { 0x504, 0, 0x20027 },
 	{ 0x509, 2, 0x20028 }, { 0x50A, 0, 0x20029 }
-};
-
-class TelSmsMessageIdEvent : public TelEventInfo {
-public:
-	TelSmsMessageIdEvent(int eventId, int eventArg, int eventResult,
-			     const TelSmsMessageId &messageId)
-		: TelEventInfo(eventId, eventArg, eventResult), m_messageId(messageId)
-	{
-		SetCategory(2);
-	}
-	virtual ~TelSmsMessageIdEvent() {}
-	virtual paf::common::SharedPtr<TelObject> Clone() const
-	{
-		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(
-				new (telGetAllocator()) TelSmsMessageIdEvent(*this)));
-	}
-	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_messageId.IsValid(); }
-	virtual void SetData(const TelSmsMessageId &data) { m_messageId = data; }
-	virtual void GetData(TelSmsMessageId *outData) const
-	{
-		if (outData != NULL)
-			*outData = m_messageId;
-	}
-	virtual const TelSmsMessageId &GetDataRef() const { return m_messageId; }
-
-private:
-	TelSmsMessageId m_messageId;
 };
 
 } /* namespace */
@@ -575,9 +548,10 @@ void TelSetShellServiceClientWrapper::DispatchLogicEvent(const TelEventInfo &eve
 		if (s_eventMap[i].logicEventId == event.GetEventId()) {
 			if (s_eventMap[i].kind == 2) {
 				TelSmsMessageId msgId;
-				TelSmsMessageIdEvent ev(s_eventMap[i].wrapperEventId,
-							event.GetEventArg(),
-							event.GetEventResult(), msgId);
+				TelEventWithPayload<TelSmsMessageId, 2> ev(
+					s_eventMap[i].wrapperEventId,
+					event.GetEventArg(),
+					event.GetEventResult(), msgId);
 
 				NotifyObservers(ev);
 			} else {

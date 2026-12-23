@@ -302,10 +302,15 @@ int TelGuiJobItem::ExecGetSimLockStatus()
 {
 	int status = 0;
 	int ret = m_client->GetSimLockStatus(&status);
-	int arg = (ret != 0) ? ret : status;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10031, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10031, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10031, status, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -418,7 +423,7 @@ int TelGuiJobItem::ExecUnblockPin()
 /* 0x810FF14E */
 int TelGuiJobItem::ExecEnableWwan()
 {
-	int ret = m_client->EnableWwan(true);
+	int ret = m_client->EnableWwan(m_intParam != 0);
 	paf::common::SharedPtr<TelEventInfo> ev(
 		new (telGetAllocator()) TelEventInfo(0x10039, ret, -1));
 	(void)ev;
@@ -486,10 +491,15 @@ int TelGuiJobItem::ExecGetPinStatus()
 {
 	int status = 0;
 	int ret = m_client->GetPinStatus(&status);
-	int arg = (ret == 0) ? status : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x1003F, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1003F, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1003F, status, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -498,10 +508,15 @@ int TelGuiJobItem::ExecGetPinRemain()
 {
 	int remain = 0;
 	int ret = m_client->GetPinRemain(&remain);
-	int arg = (ret == 0) ? remain : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10040, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10040, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10040, remain, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -510,10 +525,15 @@ int TelGuiJobItem::ExecIsManualNetworkSelection()
 {
 	bool isManual = false;
 	int ret = m_client->IsManualNetworkSelection(&isManual);
-	int arg = (ret == 0) ? (isManual ? 1 : 0) : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10041, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10041, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10041, static_cast<int>(isManual), -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -522,10 +542,15 @@ int TelGuiJobItem::ExecIsEnableWwan()
 {
 	bool enabled = false;
 	int ret = m_client->IsEnableWwan(&enabled);
-	int arg = (ret == 0) ? (enabled ? 1 : 0) : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10042, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10042, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10042, static_cast<int>(enabled), -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -534,10 +559,15 @@ int TelGuiJobItem::ExecGetFlightMode()
 {
 	bool flightMode = false;
 	int ret = m_client->GetFlightMode(&flightMode);
-	int arg = (ret == 0) ? (flightMode ? 1 : 0) : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10043, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10043, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10043, static_cast<int>(flightMode), -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -594,10 +624,15 @@ int TelGuiJobItem::ExecCheckSimCondition()
 {
 	int cond = 0;
 	int ret = m_client->CheckSimCondition(&cond);
-	int arg = (ret == 0) ? cond : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x10048, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10048, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x10048, cond, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -663,10 +698,15 @@ int TelGuiJobItem::ExecGetSimUnlockRemain()
 {
 	int remain = 0;
 	int ret = m_client->GetSimUnlockRemain(&remain);
-	int arg = (ret == 0) ? remain : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x1004C, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1004C, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1004C, remain, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -675,10 +715,15 @@ int TelGuiJobItem::ExecGetSimUnblockRemain()
 {
 	int remain = 0;
 	int ret = m_client->GetSimUnblockRemain(&remain);
-	int arg = (ret == 0) ? remain : ret;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x1004D, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1004D, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1004D, remain, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -716,10 +761,15 @@ int TelGuiJobItem::ExecGetControlKeyState()
 {
 	int state = 1;
 	int ret = m_client->GetControlKeyState(&state);
-	int arg = (ret != 0) ? ret : state;
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new TelEventInfo(0x10052, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new TelEventInfo(0x10052, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new TelEventInfo(0x10052, state, -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 
@@ -856,10 +906,15 @@ int TelGuiJobItem::ExecIsFirmwareUpdateAvailable()
 {
 	bool available = true;
 	int ret = m_client->IsFirmwareUpdateAvailable(&available);
-	int arg = (ret != 0) ? ret : (available ? 1 : 0);
-	paf::common::SharedPtr<TelEventInfo> ev(
-		new (telGetAllocator()) TelEventInfo(0x1005F, arg, -1));
-	m_resultEvent = ev;
+	if (ret != 0) {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1005F, ret, -1));
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			new (telGetAllocator()) TelEventInfo(0x1005F, static_cast<int>(available), -1));
+		m_resultEvent = ev;
+	}
 	return 0;
 }
 

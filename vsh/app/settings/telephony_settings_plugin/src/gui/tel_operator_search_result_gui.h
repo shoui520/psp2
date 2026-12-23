@@ -21,6 +21,11 @@ public:
 	{
 		SetCategory(21);
 	}
+	TelNetScanInfoListEvent(const TelNetScanInfoListEvent &other)
+		: TelEventInfo(other), m_list(other.m_list)
+	{
+		SetCategory(21);
+	}
 	virtual ~TelNetScanInfoListEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -32,8 +37,7 @@ public:
 	virtual void SetData(const TelNetScanInfoList &data) { m_list = data; }
 	virtual void GetData(TelNetScanInfoList *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_list;
+		*outData = m_list;
 	}
 	virtual const TelNetScanInfoList &GetDataRef() const { return m_list; }
 

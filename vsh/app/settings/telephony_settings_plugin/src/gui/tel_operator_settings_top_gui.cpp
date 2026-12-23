@@ -62,20 +62,26 @@ void TelOperatorSettingsTopGui::OnPageOpen()
 	bool isManual = false;
 	bool manual = false;
 
-	if (m_client->IsManualNetworkSelection(&manual) == 0 && manual) {
+	if (m_client->IsManualNetworkSelection(&manual) != 0) {
+		manual = false;
+	} else if (manual) {
 		if (IsUseDebugSettings()) {
 			isManual = true;
 		} else {
 			bool plmnModeBit = false;
 
-			if (m_client->GetPlmnModeBit(&plmnModeBit) == 0 && plmnModeBit)
+			if (m_client->GetPlmnModeBit(&plmnModeBit) != 0) {
+				plmnModeBit = false;
+			} else if (plmnModeBit) {
 				isManual = true;
+			}
 		}
 	}
 	m_isManual = isManual;
 
 	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageObj(pageId);
+	TelPageEvent ev(kEventPageOpened, -1, -1, pageObj.GetString());
 
 	NotifyObservers(ev);
 }

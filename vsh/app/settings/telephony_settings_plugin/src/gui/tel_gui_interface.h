@@ -32,6 +32,11 @@ public:
 	{
 		SetCategory(15);
 	}
+	TelPageEvent(const TelPageEvent &other)
+		: TelEventInfo(other), m_pageId(other.m_pageId)
+	{
+		SetCategory(15);
+	}
 	virtual ~TelPageEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -42,12 +47,11 @@ public:
 	virtual void SetData(const TelStringObject &data) { m_pageId = data; }
 	virtual void GetData(TelStringObject *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_pageId;
+		*outData = m_pageId;
 	}
 	virtual const TelStringObject &GetDataRef() const { return m_pageId; }
 
-	const paf::string &GetPageId() const { return m_pageId.GetString(); }
+	const paf::string &GetPageId() const { return GetDataRef().GetString(); }
 
 private:
 	TelStringObject m_pageId;
@@ -55,8 +59,18 @@ private:
 
 class TelPinEvent : public TelEventInfo {
 public:
+	TelPinEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(6);
+	}
 	TelPinEvent(int eventId, int eventArg, int eventResult, const TelPinCode &pin)
 		: TelEventInfo(eventId, eventArg, eventResult), m_pin(pin)
+	{
+		SetCategory(6);
+	}
+	TelPinEvent(const TelPinEvent &other)
+		: TelEventInfo(other), m_pin(other.m_pin)
 	{
 		SetCategory(6);
 	}
@@ -70,12 +84,11 @@ public:
 	virtual void SetData(const TelPinCode &data) { m_pin = data; }
 	virtual void GetData(TelPinCode *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_pin;
+		*outData = m_pin;
 	}
 	virtual const TelPinCode &GetDataRef() const { return m_pin; }
 
-	const TelPinCode &GetPin() const { return m_pin; }
+	const TelPinCode &GetPin() const { return GetDataRef(); }
 
 private:
 	TelPinCode m_pin;
@@ -83,8 +96,18 @@ private:
 
 class TelPukEvent : public TelEventInfo {
 public:
+	TelPukEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(7);
+	}
 	TelPukEvent(int eventId, int eventArg, int eventResult, const TelPukCode &puk)
 		: TelEventInfo(eventId, eventArg, eventResult), m_puk(puk)
+	{
+		SetCategory(7);
+	}
+	TelPukEvent(const TelPukEvent &other)
+		: TelEventInfo(other), m_puk(other.m_puk), m_newPin(other.m_newPin)
 	{
 		SetCategory(7);
 	}
@@ -100,37 +123,47 @@ public:
 	}
 	virtual const TelPukCode &GetPukRef() const { return m_puk; }
 
-	const TelPukCode &GetPuk() const { return m_puk; }
+	void SetPuk(const TelPukCode &puk) { m_puk = puk; }
+	const TelPukCode &GetPuk() const { return GetPukRef(); }
 
 private:
 	TelPukCode m_puk;
 	TelPinCode m_newPin;
 };
 
-template <typename T>
+template <typename T, int Category>
 class TelEventWithPayload : public TelEventInfo {
 public:
-	TelEventWithPayload(int eventId, int category, const T &payload)
+	TelEventWithPayload(int eventId, const T &payload)
 		: TelEventInfo(eventId, -1, -1), m_payload(payload)
 	{
-		SetCategory(category);
+		SetCategory(Category);
+	}
+	TelEventWithPayload(int eventId, int eventArg, int eventResult, const T &payload)
+		: TelEventInfo(eventId, eventArg, eventResult), m_payload(payload)
+	{
+		SetCategory(Category);
+	}
+	TelEventWithPayload(const TelEventWithPayload<T, Category> &other)
+		: TelEventInfo(other), m_payload(other.m_payload)
+	{
+		SetCategory(Category);
 	}
 	virtual ~TelEventWithPayload() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
 		return paf::common::SharedPtr<TelObject>(
-			static_cast<TelObject *>(new (telGetAllocator()) TelEventWithPayload<T>(*this)));
+			static_cast<TelObject *>(new (telGetAllocator()) TelEventWithPayload<T, Category>(*this)));
 	}
-	virtual bool IsValid() const { return TelEventInfo::IsValid(); }
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_payload.IsValid(); }
 	virtual void SetData(const T &data) { m_payload = data; }
 	virtual void GetData(T *outData) const
 	{
-		if (outData != NULL)
-			*outData = m_payload;
+		*outData = m_payload;
 	}
 	virtual const T &GetDataRef() const { return m_payload; }
 
-	const T &GetPayload() const { return m_payload; }
+	const T &GetPayload() const { return GetDataRef(); }
 
 private:
 	T m_payload;

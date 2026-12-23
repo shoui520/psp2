@@ -17,6 +17,11 @@ public:
 	{
 		SetCategory(11);
 	}
+	TelNetworkInfoEvent(const TelNetworkInfoEvent &other)
+		: TelEventInfo(other), m_networkInfo(other.m_networkInfo)
+	{
+		SetCategory(11);
+	}
 	virtual ~TelNetworkInfoEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -27,12 +32,11 @@ public:
 	virtual void SetNetworkInfo(const TelNetworkInfo &info) { m_networkInfo = info; }
 	virtual void GetNetworkInfoCopy(TelNetworkInfo *outInfo) const
 	{
-		if (outInfo != NULL)
-			*outInfo = m_networkInfo;
+		*outInfo = m_networkInfo;
 	}
 	virtual const TelNetworkInfo &GetNetworkInfoRef() const { return m_networkInfo; }
 
-	const TelNetworkInfo &GetNetworkInfo() const { return m_networkInfo; }
+	const TelNetworkInfo &GetNetworkInfo() const { return GetNetworkInfoRef(); }
 
 private:
 	TelNetworkInfo m_networkInfo;
@@ -42,6 +46,11 @@ class TelApnInfoEvent : public TelEventInfo {
 public:
 	TelApnInfoEvent(int eventId, int eventArg, int eventResult)
 		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(18);
+	}
+	TelApnInfoEvent(const TelApnInfoEvent &other)
+		: TelEventInfo(other), m_apnList(other.m_apnList), m_currentApn(other.m_currentApn)
 	{
 		SetCategory(18);
 	}
@@ -74,6 +83,11 @@ public:
 	{
 		SetCategory(21);
 	}
+	TelNetScanInfoEvent(const TelNetScanInfoEvent &other)
+		: TelEventInfo(other), m_list(other.m_list)
+	{
+		SetCategory(21);
+	}
 	virtual ~TelNetScanInfoEvent() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const
 	{
@@ -84,12 +98,11 @@ public:
 	virtual void SetNetScanInfoList(const TelObjectList<TelNetScanInfo> &list) { m_list = list; }
 	virtual void GetNetScanInfoListCopy(TelObjectList<TelNetScanInfo> *outList) const
 	{
-		if (outList != NULL)
-			*outList = m_list;
+		*outList = m_list;
 	}
 	virtual const TelObjectList<TelNetScanInfo> &GetNetScanInfoListRef() const { return m_list; }
 
-	const TelObjectList<TelNetScanInfo> &GetNetScanInfoList() const { return m_list; }
+	const TelObjectList<TelNetScanInfo> &GetNetScanInfoList() const { return GetNetScanInfoListRef(); }
 
 private:
 	TelObjectList<TelNetScanInfo> m_list;

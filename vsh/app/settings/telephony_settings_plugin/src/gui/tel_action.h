@@ -27,6 +27,8 @@ public:
 	int Close(const paf::string &pageId);
 
 private:
+	TelGuiBaseInterface *FindGui(paf::string pageId);
+
 	TelObserver *m_observer;
 	paf::map<paf::string, TelGuiBaseInterface *> m_guiMap;
 };

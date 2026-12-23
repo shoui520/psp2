@@ -26,15 +26,13 @@ public:
 	virtual ~IntenralDelegateJobItem() {}
 	virtual int Run()
 	{
-		if (m_handler != NULL)
-			m_handler->OnDelegateJobRun(m_jobId);
+		m_handler->OnDelegateJobRun(m_jobId);
 		return 0;
 	}
 	virtual void Finish(int result)
 	{
 		(void)result;
-		if (m_handler != NULL)
-			m_handler->OnInternalDelegateJobFinished(this, m_jobId);
+		m_handler->OnInternalDelegateJobFinished(this, m_jobId);
 	}
 
 private:
