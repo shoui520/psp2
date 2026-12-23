@@ -803,3 +803,8 @@ void wifiCloseDialog(SceInt32 dialogId)
 {
 	SceCommonGuiDialog_BC311DC0(dialogId);
 }
+
+void wifiRegisterDialogOpenCallback(SceInt32 dialogId, SceInt32 (*callback)(SceInt32, void *), void *userData)
+{
+	SceCommonGuiDialog_B1BA8D9E(dialogId, callback, userData);
+}

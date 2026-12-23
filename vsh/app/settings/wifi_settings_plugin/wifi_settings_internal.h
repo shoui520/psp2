@@ -386,6 +386,7 @@ SceInt32 wifiIsValidWpaKey(paf::wstring key);
 SceInt32 wifiOpenMessageDialog(const CommonGuiMessageDialogParam *param, CommonGuiDialogHandler *handler, CommonGuiMessageDialogOpenHandler *openHandler);
 void wifiGetErrorDialogText(const CommonGuiMessageDialogParam *param, paf::wstring *text, paf::wstring *code);
 void wifiCloseDialog(SceInt32 dialogId);
+void wifiRegisterDialogOpenCallback(SceInt32 dialogId, SceInt32 (*callback)(SceInt32, void *), void *userData);
 inline void wifiCloseCommonDialog(SceInt32 dialogId = -1)
 {
 	if (dialogId >= 0)

@@ -45,8 +45,8 @@ void TelSetMainThreadDispatcher::OnMainThreadCallback(void *arg)
 
 	if (item != NULL) {
 		if (item->dispatcher != NULL) {
-			item->dispatcher->OnMainThreadEvent(
-				static_cast<const TelEventInfo *>(item->event.get()));
+			item->dispatcher->OnHandleEvent(
+				*static_cast<const TelEventInfo *>(item->event.get()));
 		}
 		delete item;
 	}

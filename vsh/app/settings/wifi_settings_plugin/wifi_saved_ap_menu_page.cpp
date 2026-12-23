@@ -425,7 +425,7 @@ void WifiSavedApMenuPageHandler::HandleDolceActionAfterDisconnect(void)
 		}
 	} else {
 		s_savedMenuDialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnEthWaitDialogCancelCb, true, this);
-		SceCommonGuiDialog_B1BA8D9E(s_savedMenuDialogId, OnEthWaitDialogOpenCb, this);
+		wifiRegisterDialogOpenCallback(s_savedMenuDialogId, OnEthWaitDialogOpenCb, this);
 	}
 }
 
@@ -479,7 +479,7 @@ void WifiSavedApMenuPageHandler::OnDeleteConfirmResult(SceInt32 button)
 	if (button == 2) {
 		if (wifiHasSelectedSavedAp()) {
 			s_savedMenuDialogId = wifiShowProgressDialog(IDParam(0x632B6733u), NULL, NULL);
-			SceCommonGuiDialog_B1BA8D9E(s_savedMenuDialogId, OnDeleteWaitDialogOpenCb, this);
+			wifiRegisterDialogOpenCallback(s_savedMenuDialogId, OnDeleteWaitDialogOpenCb, this);
 		} else {
 			wifiBackToMainPage();
 		}

@@ -14,8 +14,7 @@ public:
 	int PostMainThread(const TelEventInfo &event);
 	static void OnMainThreadCallback(void *arg);
 
-protected:
-	virtual void OnMainThreadEvent(const TelEventInfo *event) {}
+	virtual void OnHandleEvent(const TelEventInfo &event) {}
 };
 
 } /* namespace settings */
