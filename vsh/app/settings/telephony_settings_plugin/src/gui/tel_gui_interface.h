@@ -11,7 +11,7 @@ namespace settings {
 
 class TelSetShellServiceClientWrapper;
 
-class TelStringObject {
+class TelStringObject : public TelObject {
 public:
 	TelStringObject() {}
 	explicit TelStringObject(const paf::string &str) : m_str(str) {}

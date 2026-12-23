@@ -15,8 +15,8 @@ namespace settings {
 class TelOperatorMessageListCallback {
 public:
 	virtual ~TelOperatorMessageListCallback() {}
-	virtual void OnMessagePressed(const TelSmsMessage &msg) = 0;
-	virtual void OnMessageCheckChanged(const TelSmsMessageId &id, bool checked) = 0;
+	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev) = 0;
+	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev) = 0;
 };
 
 class TelOperatorMessageGui : public TelHandlerBase,
@@ -43,12 +43,13 @@ public:
 	virtual int Initialize(TelSetShellServiceClientWrapper *client);
 	virtual int Terminate();
 
-	virtual void OnMessagePressed(const TelSmsMessage &msg);
-	virtual void OnMessageCheckChanged(const TelSmsMessageId &id, bool checked);
+	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev);
+	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev);
+	virtual void OnDbConnectionReady(int err, dbutil::Connection *conn);
+	virtual void OnDbConnectionClosed() {}
 	virtual void OnOptionSelected(int index);
 	virtual void OnFooterButtonPressed(int index);
 
-	void OnDbConnectionReady(int err, dbutil::Connection *conn);
 	void OnCellCountChanged(int count);
 
 private:

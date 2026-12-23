@@ -395,22 +395,29 @@ public:
 	/* 0x8110384A */
 	virtual void OnCheckChanged(bool checked)
 	{
-		if (m_callback != NULL)
-			m_callback->OnMessageCheckChanged(m_message.GetMessageId(), checked);
+		int cellIdx = GetListItem()->GetCellIndex();
+		TelEventWithPayload<TelSmsMessageId> ev(0x1001A, 2, m_message.GetMessageId());
+
+		ev.SetEventArg(cellIdx);
+		ev.SetEventResult(checked ? 1 : 0);
+		m_callback->OnMessageCheckChanged(ev);
 	}
 
 	/* 0x811038E0 */
 	void OnItemButtonPressed()
 	{
-		if (m_callback != NULL)
-			m_callback->OnMessagePressed(m_message);
+		TelEventWithPayload<TelSmsMessage> ev(0x1001A, 1, m_message);
+
+		m_callback->OnMessagePressed(ev);
 
 		if (m_message.GetFirstPeer().GetStatus() == kSmsStatusUnread) {
-			paf::ui::Widget *iconW =
-				GetListItem()->FindChild(paf::IDParam(kHashNewIcon), 0);
-
-			if (iconW != NULL && iconW->IsInherit(paf::ui::Plane::TypeName()))
-				iconW->SetMetaAlpha(0.0f, NULL, 0x00010003, 0, 0.0f, NULL, NULL);
+			paf::ui::Widget *iconW = NULL;
+			if (GetListItem()->FindChild(paf::IDParam("", kHashNewIcon), 0) != NULL &&
+			    GetListItem()->FindChild(paf::IDParam("", kHashNewIcon), 0)
+				    ->IsInherit(paf::ui::Plane::TypeName())) {
+				iconW = GetListItem()->FindChild(paf::IDParam("", kHashNewIcon), 0);
+			}
+			iconW->SetMetaAlpha(0.0f, NULL, 0x00010003, 0, 0.0f, NULL, NULL);
 
 			TelSmsPeerInfo peer(m_message.GetFirstPeer());
 
@@ -688,6 +695,7 @@ void TelOperatorMessageGui::OnDbConnectionReady(int err, dbutil::Connection *con
 		NotifyObservers(ev);
 	} else {
 		m_pendingConn = conn;
+		sce_paf_printf_dummy();
 		UIManager::reloadElement("telephony_msg_list", false);
 	}
 }
@@ -761,13 +769,12 @@ void *TelOperatorMessageGui::GetVisualizerFactory()
 {
 	if (m_fileList == NULL)
 		return NULL;
-	paf::intrusive_ptr<paf::ui::filelist::CellSource> cs = m_fileList->GetCellSource(0);
-
-	if (cs.get() == NULL)
+	if (m_fileList->GetCellSource(0).get() == NULL)
 		return NULL;
-	filelist::DBCellSource *dbCs = static_cast<filelist::DBCellSource *>(cs.get());
-
-	return dbCs->m_visualizerFactory.get();
+	paf::common::SharedPtr<filelist::DBVisualizerFactory> fac =
+		static_cast<filelist::DBCellSource *>(m_fileList->GetCellSource(0).get())
+			->m_visualizerFactory;
+	return fac.get();
 }
 
 /* 0x81105AAA */
@@ -884,19 +891,18 @@ void TelOperatorMessageGui::UpdateFooterState()
 }
 
 /* 0x81104D04 */
-void TelOperatorMessageGui::OnMessageCheckChanged(const TelSmsMessageId &id, bool checked)
+void TelOperatorMessageGui::OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId> &ev)
 {
-	if (checked)
-		s_selectedMessageIds.insert(id);
+	if (ev.GetEventResult() != 0)
+		s_selectedMessageIds.insert(ev.GetPayload());
 	else
-		s_selectedMessageIds.erase(id);
+		s_selectedMessageIds.erase(ev.GetPayload());
 	UpdateFooterState();
 }
 
-void TelOperatorMessageGui::OnMessagePressed(const TelSmsMessage &msg)
+/* 0x81104CF8 */
+void TelOperatorMessageGui::OnMessagePressed(const TelEventWithPayload<TelSmsMessage> &ev)
 {
-	TelEventWithPayload<TelSmsMessage> ev(0x1001A, 1, msg);
-
 	NotifyObservers(ev);
 }
 
