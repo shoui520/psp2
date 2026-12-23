@@ -15,6 +15,7 @@
 #include <appmgr.h>
 #include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <vsh/app/common/src/bXCe/bxce_internal.h>
+#include <vsh/app/shell/src/livespace_db/lsdb_keys.h>
 
 typedef void (*SceShellUtilEventHandler)(int result, int mode, void *userData);
 

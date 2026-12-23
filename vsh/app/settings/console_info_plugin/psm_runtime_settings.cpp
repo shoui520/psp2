@@ -243,7 +243,7 @@ public:
 	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
 		(void)button;
-		SceCommonGuiDialog_BC311DC0(dialogId);
+		SceCommonGuiDialog_11D35CB5(dialogId);
 	}
 };
 

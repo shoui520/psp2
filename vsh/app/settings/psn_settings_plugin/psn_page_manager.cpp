@@ -3,6 +3,7 @@
  * (0x81072026..0x8107525c CEX).
  */
 #include "psn_settings_internal.h"
+#include <common/char_encoding.h>
 
 namespace paf {
 namespace inputdevice {
@@ -35,7 +36,19 @@ static void *s_imageCache = NULL;
 static paf::thread::Semaphore *s_cacheSema = NULL;
 static SceInt32 s_pageMgrState = 0;
 static paf::vector<PsnPageHandlerBase *> s_pageStack;
+static paf::string s_signinArgUtf8;
 static SceInt32 s_changeSubaccountIdx = 0;
+
+template <typename T, SceSize N>
+SceSize psnArrayCount(const T (&)[N])
+{
+	return N;
+}
+
+static const SceInt32 kSigninStepsA[3] = { 8, 2, 5 };
+static const SceInt32 kSigninStepsB[2] = { 8, 4 };
+static SceSize s_signinStepsACount = psnArrayCount(kSigninStepsA);
+static SceSize s_signinStepsBCount = psnArrayCount(kSigninStepsB);
 
 struct PsnPageFactoryEntry {
 	const char *pageName;
@@ -108,8 +121,7 @@ static void reloadPsnTopPage(void)
 
 static void onImageCacheDestroyed(void)
 {
-	if (s_cacheSema != NULL)
-		s_cacheSema->Release();
+	s_cacheSema->Release();
 }
 
 class PageBackButtonListener : public paf::ui::EventListener {
@@ -658,9 +670,14 @@ public:
 	PsnPageHandlerBase *m_page;
 };
 
-static void onSigninComplete(SceInt32, void *)
+static void onSigninComplete(SceInt32 result, void *arg)
 {
+	s_pwDialogResult = result;
+	const wchar_t *warg = static_cast<const wchar_t *>(arg);
+	paf::wstring wstr(warg);
+	paf::common::Utf16ToUtf8(wstr, &s_signinArgUtf8);
 	paf::Plugin::UnloadAsync("signin_plugin", NULL, 0);
+	SceCommonGuiDialog_BC311DC0(s_pwDialogId);
 }
 
 } /* anonymous namespace */
@@ -747,7 +764,7 @@ void psnPageManagerStop(void)
 void psnPageManagerExit(void)
 {
 	if (s_cacheSema != NULL) {
-		s_cacheSema->Release();
+		onImageCacheDestroyed();
 		s_cacheSema->Acquire();
 		delete s_cacheSema;
 		s_cacheSema = NULL;
