@@ -238,7 +238,7 @@ SceInt32 PsnAvatarPage::onPress(const char *elementId, const char *value, paf::u
 	if (sce_paf_strcmp(elementId, "avatar_category") == 0) {
 		psnImageCacheClear(m_imageCache);
 		s_avatarCategoryIdx = static_cast<SceUInt32>(sce_paf_atoi(value));
-		psnAbortAllJobs();
+		psnAccountManagerStop();
 		psnTermImageGridListView();
 		if (!m_fetching)
 			enqueueAvatarDummyJob();

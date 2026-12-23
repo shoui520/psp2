@@ -234,7 +234,7 @@ public:
 	FlightModeWwanHelper()
 		: m_enabled(0)
 	{
-		if (sceTelephonyInternalIsEnableWwan(&m_enabled) != 0)
+		if (sceTelephonyInternalIs3GModel(&m_enabled) != 0)
 			m_enabled = 0;
 	}
 

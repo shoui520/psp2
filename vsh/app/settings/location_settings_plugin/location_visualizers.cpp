@@ -81,7 +81,7 @@ void LocationAppVisualizer::Stop()
 {
 	cleanupCommon();
 	PushCacheItem((SceUInt32)(uintptr_t)kLocationAppVisualizerTypeName);
-	DetachListItem();
+	AppConfigVisualizer::Stop();
 }
 
 /* 0x8105caa2 */
@@ -242,7 +242,7 @@ void LocationMainSwitchVisualizer::Stop()
 {
 	cleanupCommon();
 	PushCacheItem((SceUInt32)(uintptr_t)kLocationMainSwitchVisualizerTypeName);
-	DetachListItem();
+	AppConfigVisualizer::Stop();
 }
 
 /* 0x8105d684 */

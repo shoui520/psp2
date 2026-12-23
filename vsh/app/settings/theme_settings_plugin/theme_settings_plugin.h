@@ -364,6 +364,8 @@ public:
 	ThemeDefaultItem(paf::Plugin *plugin, const LsdbTheme &theme);
 	virtual ~ThemeDefaultItem();
 
+	virtual unsigned int GetOptionFlags() { return 1; }
+	virtual unsigned int GetInfoFlags() { return 3; }
 	virtual int ApplyStartScreenWallpaper();
 };
 
@@ -372,6 +374,8 @@ public:
 	ThemePreinstalledItem(paf::Plugin *plugin, const LsdbTheme &theme);
 	virtual ~ThemePreinstalledItem();
 
+	virtual unsigned int GetOptionFlags() { return 1; }
+	virtual unsigned int GetInfoFlags() { return 31; }
 	virtual int ApplyStartScreenWallpaper();
 };
 
@@ -380,7 +384,6 @@ public:
 	ThemeTempItem(paf::Plugin *plugin, const LsdbTheme &theme);
 	virtual ~ThemeTempItem();
 
-	virtual unsigned int GetInfoFlags() { return 31; }
 	virtual int ApplyStartScreenWallpaper();
 };
 
@@ -842,12 +845,12 @@ public:
 	virtual void OnPageDeactivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 	virtual SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual void OnTerm(SceInt32 *event);
-	virtual void OnThemeInfoInitialized(int result);
 
 	virtual void OnItemSelected();
 	virtual void OnApplyStart() {}
 	virtual void OnApplyFinish(int result) { (void)result; }
 	virtual void OnItemFocused(paf::ui::Widget *widget, int cellIndex, int subIndex);
+	virtual void OnThemeInfoInitialized(int result);
 
 	void ReloadFileList();
 

@@ -78,12 +78,12 @@ SceInt32 PsnChangeSubaccountPage::onCheckVisible(const char *elementId, bool *vi
 {
 	if (sce_paf_strcmp(elementId, "content_restriction") == 0) {
 		*visible = psnAccountManagerCanRestrictContent() &&
-			(psnAccountManagerGetRegionCode() != 0x6A70);
+			(psnAccountManagerGetCountryId() != 0x6A70);
 		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "content_restriction_jp") == 0) {
 		*visible = psnAccountManagerCanRestrictContent() &&
-			(psnAccountManagerGetRegionCode() == 0x6A70);
+			(psnAccountManagerGetCountryId() == 0x6A70);
 		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "purchase_limit") == 0) {

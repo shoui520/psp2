@@ -251,11 +251,11 @@ void PsnActivationPage::onPostCreate(const char *elementId, paf::ui::Widget *wid
 SceInt32 PsnActivationPage::onPress(const char *elementId, const char *, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "OK") == 0) {
-		psnPopPage(this);
+		psnForceSignin(this);
 		return static_cast<SceInt32>(0x8010084Cu);
 	}
 	if (sce_paf_strcmp(elementId, "CANCEL") == 0) {
-		psnAbortAllJobs();
+		psnAccountManagerStop();
 		return static_cast<SceInt32>(0x8010084Cu);
 	}
 	return 0;

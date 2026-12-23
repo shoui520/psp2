@@ -22,7 +22,6 @@ using namespace paf;
 static ThemeModel *s_themeModel = NULL;
 
 ThemeModel::ThemeModel()
-	: m_mountMutex(NULL)
 {
 	m_mountMutex = new thread::Mutex("SceThemeSettingsMountThemeMutex", 0);
 	m_providers.push_back(common::SharedPtr<ThemeInfoProviderBase>(new CustomThemeProvider()));
@@ -711,7 +710,7 @@ void ThemeImageViewJob::ApplySurfaceToWidget()
 	m_widget->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 	m_widget->SetTexture(m_surface, 0, m_texIndex);
 	if (m_themeId.size() != 0) {
-		Timer *timer = new Timer(200.0f, 0, 0, -1, NULL);
+		Timer *timer = new Timer(300.0f, 0, 0, -1, NULL);
 		m_widget->SetMetaAlpha(1.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
 	} else {
 		m_widget->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);

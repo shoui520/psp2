@@ -88,7 +88,7 @@ static inline T *findChildAs(ui::Widget *parent, const char *idName)
 
 static inline float lookupOpacity(int idx)
 {
-	if (idx >= 0 && idx <= 4)
+	if (idx >= 0 && idx < 5)
 		return s_ccOpacities[idx].scale;
 	return -1.0f;
 }

@@ -266,8 +266,7 @@ static void showWidgetImmediate(paf::ui::Widget *w)
 TermOptionMenu::TermOptionMenu()
 	: m_callback(NULL),
 	  m_userData(NULL),
-	  m_button(NULL),
-	  m_reserved(0)
+	  m_button(NULL)
 {
 }
 

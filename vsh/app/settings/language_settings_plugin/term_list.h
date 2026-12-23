@@ -46,7 +46,6 @@ private:
 	void *m_userData;
 	paf::ui::CornerButton *m_button;
 	paf::vector<int> m_items;
-	int m_reserved;
 };
 
 class TermListPage : public TermDictListener {
