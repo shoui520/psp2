@@ -1123,7 +1123,7 @@ SceInt32 FormatMcSequence::start()
 	intCb->SetPos(paf::math::v4(-28.0f, 0.0f, 0.0f, 0.0f),
 		      NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	intCb->m_name.SetID("internal_memory_card_check");
-	intCb->SetCheck(initInt, 0.0f);
+	intCb->SetCheck(initInt, -0.1f);
 	intCb->AddEventListener(paf::ui::Button::CB_BTN_DECIDE,
 				new paf::ui::EventCBListener(onCheckBoxPress, this),
 				true);
@@ -1131,7 +1131,7 @@ SceInt32 FormatMcSequence::start()
 		intCb->GetPosCenter(0, intRow, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	intCb->SetHitBox(3, paf::math::v4(-intCenter.extract_x(), 0.0f, 0.0f, 0.0f),
 			 paf::math::v4(960.0f, 80.0f, 0.0f, 0.0f));
-	intCb->m_focus_target = false;
+	intCb->m_focus_in_group = false;
 
 	paf::wstring intCap = formatCapacityString(
 		vshGetStorageDeviceSize("sdstor0:int-lp-ign-userext"));
@@ -1160,7 +1160,7 @@ SceInt32 FormatMcSequence::start()
 		extCb->SetPos(paf::math::v4(-28.0f, 0.0f, 0.0f, 0.0f),
 			      NULL, 0x10000, 0, 0.0f, NULL, NULL);
 		extCb->m_name.SetID("external_memory_card_check");
-		extCb->SetCheck(initExt, 0.0f);
+		extCb->SetCheck(initExt, -0.1f);
 		extCb->AddEventListener(paf::ui::Button::CB_BTN_DECIDE,
 					new paf::ui::EventCBListener(onCheckBoxPress, this),
 					true);
@@ -1168,7 +1168,7 @@ SceInt32 FormatMcSequence::start()
 			extCb->GetPosCenter(0, extRow, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 		extCb->SetHitBox(3, paf::math::v4(-extCenter.extract_x(), 0.0f, 0.0f, 0.0f),
 				 paf::math::v4(960.0f, 80.0f, 0.0f, 0.0f));
-		extCb->m_focus_target = false;
+		extCb->m_focus_in_group = false;
 
 		paf::wstring extCap = formatCapacityString(
 			vshGetStorageDeviceSize("sdstor0:xmc-lp-ign-entire"));
@@ -1176,7 +1176,7 @@ SceInt32 FormatMcSequence::start()
 		extRow->FindChild(paf::IDParam(0xDD31503Bu), 0)->DestroyWidget();
 	}
 
-	m_page->FindChild(paf::IDParam(s_okButtonId), 0)->m_focus_target = true;
+	m_page->FindChild(paf::IDParam(s_okButtonId), 0)->m_focus_in_group = true;
 	m_page->FindChild(paf::IDParam(s_okButtonId), 0)->SetFocus(false);
 	return 0;
 }
@@ -1295,15 +1295,16 @@ paf::ui::ListItem *InitSettingListItemFactory::Create(
 			     paf::Plugin::TemplateOpenParam());
 
 	paf::ui::ListItem *item = FIND_CHILD_OF_TYPE(param.m_parent, 0x42D318E6u, paf::ui::ListItem);
-	item->m_name.SetID("");
+	item->m_name.SetID(paf::s_empty_name);
 	item->SetSize(paf::math::v4(780.0f, 40.0f, 0.0f, 0.0f),
 		      NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
 	paf::ui::Text *text = FIND_CHILD_OF_TYPE(item, 0x99FC01DEu, paf::ui::Text);
-	text->m_name.SetID("");
+	text->m_name.SetID(paf::s_empty_name);
 
+	static const char *s_instanceKey = "instance";
 	InitSettingSequence *seq = reinterpret_cast<InitSettingSequence *>(
-		param.m_list_view->m_property_list.GetValue(paf::IDParam("instance")).m_int);
+		param.m_list_view->m_property_list.GetValue(paf::IDParam(s_instanceKey)).m_int);
 
 	text->SetString(plugin->GetString(seq->m_items[param.m_cell]));
 	text->AddEventListener(0x00100004,
@@ -1663,29 +1664,28 @@ void ResetDeactivateJob::watchOverlayWallpaper(void *userData)
 	(void)userData;
 	if (s_needOverlayWallpaper) {
 		paf::Plugin *ncPlugin = paf::Plugin::Find("NetCheckDialog");
-		if (ncPlugin == NULL)
-			return;
+		if (ncPlugin != NULL) {
+			paf::ui::Scene *ncBg = ncPlugin->PageRoot(paf::IDParam("page_background"));
+			if (ncBg != NULL) {
+				paf::Plugin *resetPlugin = paf::Plugin::Find("reset_plugin");
+				paf::Plugin::PageOpenParam pageParam;
+				pageParam.option = 1;
+				pageParam.overwrite_draw_priority = 140;
+				paf::ui::Scene *overlay = resetPlugin->PageOpen(
+					paf::IDParam("overlay_wallpaper"), pageParam);
 
-		paf::ui::Scene *ncBg = ncPlugin->PageRoot(paf::IDParam("page_background"));
-		if (ncBg == NULL)
-			return;
+				paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+				mainPlugin->TemplateOpen(overlay, paf::IDParam(0xF32068FAu),
+							 paf::Plugin::TemplateOpenParam());
 
-		paf::Plugin *resetPlugin = paf::Plugin::Find("reset_plugin");
-		paf::Plugin::PageOpenParam pageParam;
-		pageParam.draw_layer = 140;
-		pageParam.option = 1;
-		paf::ui::Scene *overlay =
-			resetPlugin->PageOpen(paf::IDParam("overlay_wallpaper"), pageParam);
-
-		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
-		mainPlugin->TemplateOpen(overlay, paf::IDParam(0xF32068FAu),
-					 paf::Plugin::TemplateOpenParam());
-
-		paf::ui::Widget *bg = overlay->FindChild(paf::IDParam(0xCB7CA879u), 0);
-		bg->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
-		bg->SetTexture(mainPlugin->GetTexture(paf::IDParam(0xA67CB5DFu)));
-		bg->SetMetaAlpha(1.0f, new paf::Timer(200.0f), 0x10003, 0, 0.0f, NULL, NULL);
-		s_needOverlayWallpaper = false;
+				paf::ui::Widget *bg = overlay->FindChild(paf::IDParam(0xCB7CA879u), 0);
+				bg->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+				bg->SetTexture(mainPlugin->GetTexture(paf::IDParam(0xA67CB5DFu)));
+				bg->SetMetaAlpha(1.0f, new paf::Timer(200.0f), 0x10003, 0, 0.0f,
+						 NULL, NULL);
+				s_needOverlayWallpaper = false;
+			}
+		}
 	} else if (paf::Plugin::Find("NetCheckDialog") == NULL) {
 		paf::Plugin *resetPlugin = paf::Plugin::Find("reset_plugin");
 		paf::Plugin::PageCloseParam closeParam;

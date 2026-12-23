@@ -520,6 +520,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
+	${PSP2_SRC}/vsh/app/settings/common/appdb_lsdb_keys.cpp
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
 	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 )

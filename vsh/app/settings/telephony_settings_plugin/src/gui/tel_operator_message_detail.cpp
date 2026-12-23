@@ -18,7 +18,7 @@ enum {
 };
 
 static const wchar_t *const kUrlPrefixes[] = {
-	L"http://"
+	L"psmn:"
 };
 
 } /* namespace */
