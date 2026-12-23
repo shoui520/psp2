@@ -11,25 +11,24 @@
 #define LSDB_NEW_EVENT_ERR_INVALID_PARAM	((SceInt32)0x80101001)
 #define LSDB_NEW_EVENT_ERR_MISSING_KEY		((SceInt32)0x80101008)
 
-struct LsdbNewEventSubItem {
-	paf::string key;
+#define LSDB_NEW_EVENT_SUB_STRING_COUNT	9
+
+struct LsdbNewEventSubString {
 	paf::string value;
-	paf::string attr;
 };
 
 struct LsdbNewEventData {
 	paf::string appId;
 	paf::string eventKey;
 	SceUInt64 eventId;
-	SceInt32 eventType;
-	SceInt32 subType;
+	SceUInt64 eventType;	/* sent as 32 bits */
 	SceInt32 priority;
 	bool flagA;
 	bool flagB;
 	paf::string iconPath;
 	const void *auxData;
 	SceSize auxSize;
-	LsdbNewEventSubItem subItems[3];
+	LsdbNewEventSubString subStrings[LSDB_NEW_EVENT_SUB_STRING_COUNT];
 	paf::string title;
 	paf::string summary;
 	SceUInt32 launchFlags;
@@ -46,7 +45,6 @@ struct LsdbNewEventData {
 		, eventKey()
 		, eventId(0)
 		, eventType(256)
-		, subType(0)
 		, priority(0)
 		, flagA(false)
 		, flagB(true)

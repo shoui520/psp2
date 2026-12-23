@@ -10,16 +10,13 @@
 
 #define SHELL_SVC_METHOD_LSDB_ADD_ASYNC	0x00070000u
 #define SHELL_SVC_METHOD_LSDB_ADD_RES	0x00070001u
-#define LSDB_NEW_EVENT_SUB_STRING_COUNT	9
 
 struct LsdbAddAsyncHeader {
 	SceUInt64 eventId;
 	SceInt32 eventType;
-	SceInt32 subType;
 	SceInt32 priority;
-	SceUInt8 flagA;
-	SceUInt8 flagB;
-	SceUInt16 pad0;
+	bool flagA;
+	bool flagB;
 	SceSize auxSize;
 	SceUInt32 subStringCount;
 	SceUInt32 subStringCount2;
@@ -27,7 +24,7 @@ struct LsdbAddAsyncHeader {
 	SceInt32 metaWordA;
 	float metaFloat;
 	SceUInt32 outFlags;
-	SceUInt8 notify;
+	bool notify;
 };
 
 static size_t cstrLenPlusOne(const char *s)
@@ -47,8 +44,8 @@ static __attribute__((noinline))
 int lsdbInvokeAddAsync(IPMI::Client *client, int *outReqId,
 		       const IPMI::EventFlagInfo *evFlag,
 		       const char *appId, const char *eventKey,
-		       SceUInt64 eventId, SceInt32 eventType, SceInt32 subType,
-		       SceInt32 priority, bool flagA, bool flagB,
+		       SceUInt64 eventId, SceInt32 eventType, SceInt32 priority,
+		       bool flagA, bool flagB,
 		       const char *iconPath, const void *auxData, SceSize auxSize,
 		       const char *const *subStrings, SceUInt32 subStringCount,
 		       const char *title, const char *summary, SceUInt32 launchFlags,
@@ -59,11 +56,9 @@ int lsdbInvokeAddAsync(IPMI::Client *client, int *outReqId,
 	LsdbAddAsyncHeader hdr;
 	hdr.eventId = eventId;
 	hdr.eventType = eventType;
-	hdr.subType = subType;
 	hdr.priority = priority;
-	hdr.flagA = flagA ? 1 : 0;
-	hdr.flagB = flagB ? 1 : 0;
-	hdr.pad0 = 0;
+	hdr.flagA = flagA;
+	hdr.flagB = flagB;
 	hdr.auxSize = auxSize;
 	hdr.subStringCount = subStringCount;
 	hdr.subStringCount2 = subStringCount;
@@ -71,9 +66,9 @@ int lsdbInvokeAddAsync(IPMI::Client *client, int *outReqId,
 	hdr.metaWordA = metaWordA;
 	hdr.metaFloat = metaFloat;
 	hdr.outFlags = outFlags;
-	hdr.notify = notify ? 1 : 0;
+	hdr.notify = notify;
 
-	IPMI::DataInfo inList[10 + LSDB_NEW_EVENT_SUB_STRING_COUNT];
+	IPMI::DataInfo inList[subStringCount + 10];
 	inList[0].pData = &hdr;
 	inList[0].dataSize = sizeof(hdr);
 	inList[1].pData = appId;
@@ -120,13 +115,10 @@ int lsdbGetAddResult(IPMI::Client *client, int reqId,
 	IPMI::BufferInfo outList[3];
 	outList[0].pBuffer = outId;
 	outList[0].bufferSize = sizeof(*outId);
-	outList[0].outSize = 0;
 	outList[1].pBuffer = outStatus;
 	outList[1].bufferSize = sizeof(*outStatus);
-	outList[1].outSize = 0;
 	outList[2].pBuffer = outFlags;
 	outList[2].bufferSize = sizeof(*outFlags);
-	outList[2].outSize = 0;
 
 	int ret = client->tryGetResult(SHELL_SVC_METHOD_LSDB_ADD_RES, reqId,
 				       &rpcResult, outList, 3);
@@ -140,11 +132,8 @@ int lsdbSendNewEventImpl(LsdbNewEventData *data, bool notify)
 {
 	int reqId = -1;
 	const char *subStrings[LSDB_NEW_EVENT_SUB_STRING_COUNT];
-	for (int i = 0; i < 3; ++i) {
-		subStrings[3 * i + 0] = data->subItems[i].key.c_str();
-		subStrings[3 * i + 1] = data->subItems[i].value.c_str();
-		subStrings[3 * i + 2] = data->subItems[i].attr.c_str();
-	}
+	for (int i = 0; i < LSDB_NEW_EVENT_SUB_STRING_COUNT; ++i)
+		subStrings[i] = data->subStrings[i].value.c_str();
 
 	IPMI::Client *client = SceShellSvc_B31E7F1C();
 	IPMI::EventFlagInfo evFlag;
@@ -153,8 +142,8 @@ int lsdbSendNewEventImpl(LsdbNewEventData *data, bool notify)
 	SceUInt32 subCount = (SceUInt32)lsdbGetNewEventSubStringCount();
 	int ret = lsdbInvokeAddAsync(client, &reqId, &evFlag,
 				     data->appId.c_str(), data->eventKey.c_str(),
-				     data->eventId, data->eventType, data->subType,
-				     data->priority, data->flagA, data->flagB,
+				     data->eventId, data->eventType, data->priority,
+				     data->flagA, data->flagB,
 				     data->iconPath.c_str(), data->auxData, data->auxSize,
 				     subStrings, subCount,
 				     data->title.c_str(), data->summary.c_str(),
@@ -182,9 +171,9 @@ int lsdbSendNewEvent(LsdbNewEventData *data, bool notify)
 	if (data->dateTime.size() != 0) {
 		if (data->dateTime.size() < 19)
 			return LSDB_NEW_EVENT_ERR_INVALID_PARAM;
-		const char *dt = data->dateTime.c_str();
-		if (dt[4] != '-' || dt[7] != '-' || dt[10] != ' ' ||
-		    dt[13] != ':' || dt[16] != ':')
+		if (data->dateTime.at(4) != '-' || data->dateTime.at(7) != '-' ||
+		    data->dateTime.at(10) != ' ' || data->dateTime.at(13) != ':' ||
+		    data->dateTime.at(16) != ':')
 			return LSDB_NEW_EVENT_ERR_INVALID_PARAM;
 	}
 

@@ -1074,9 +1074,14 @@ void ReceiveManager::EntryFunction()
 									if ((sync->flags & SYNC_FLAG_USE_NETWORK) != 0)
 										task->m_request->BeginNetwork();
 									targets = sync->targets;
-									if ((sync->flags & SYNC_FLAG_CHECK) != 0)
+									if ((sync->flags & SYNC_FLAG_CHECK) != 0) {
 										err = CheckUpdates(onlineId, &targets);
-									if (err == 0) {
+										if (err != 0) {
+											ReleasePowerTick();
+											break;
+										}
+									}
+									{
 										SyncStatus status;
 										StoreLocalMessagesArg arg = { this, (SceUInt32)sync->flags, &status };
 										ProcessUndertaker thread(StoreLocalMessages, 0, &arg);

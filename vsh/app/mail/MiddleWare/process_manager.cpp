@@ -46,12 +46,11 @@ void ProcessManager::RemoveSession(int appId, SceUInt64 sessionId)
 	ScopedLock lock(&m_mutex);
 	AppMap::iterator app = m_apps.find(appId);
 
-	if (app == m_apps.end())
-		return;
-
-	app->second.erase(sessionId);
-	if (app->second.size() == 0)
-		m_apps.erase(app);
+	if (app != m_apps.end()) {
+		app->second.erase(sessionId);
+		if (app->second.size() == 0)
+			m_apps.erase(app);
+	}
 }
 
 void ProcessManager::EntryFunction()

@@ -420,32 +420,29 @@ static void EscapeJson(const wchar_t *src, SceSize length, wchar_t *dst)
 		case L'/':
 		case L'\\':
 			dst[used++] = L'\\';
-			dst[used++] = *src;
 			break;
 		case L'\r':
 			dst[used++] = L'\\';
 			dst[used++] = L'r';
-			break;
+			continue;
 		case L'\n':
 			dst[used++] = L'\\';
 			dst[used++] = L'n';
-			break;
+			continue;
 		case L'\t':
 			dst[used++] = L'\\';
 			dst[used++] = L't';
-			break;
+			continue;
 		case L'\f':
 			dst[used++] = L'\\';
 			dst[used++] = L'f';
-			break;
+			continue;
 		case L'\b':
 			dst[used++] = L'\\';
 			dst[used++] = L'f';	/* sic */
-			break;
-		default:
-			dst[used++] = *src;
-			break;
+			continue;
 		}
+		dst[used++] = *src;
 	}
 }
 

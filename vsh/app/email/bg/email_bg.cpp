@@ -515,7 +515,6 @@ static int emailBgSendNewMailNotification()
 	ev.appId = "NPXS10072";
 	ev.eventKey = "EmailNewEvent";
 	ev.eventType = 256;
-	ev.subType = 0;
 	ev.priority = 2;
 	ev.flagA = true;
 	ev.iconPath = "vs0:app/NPXS10072/sce_sys/icon0.png";

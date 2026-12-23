@@ -119,7 +119,7 @@ int Server::ListAttachments(int userId, AttachmentList *list)
 	if (it.Open(m_attachDir) < 0)
 		return MSG_ERROR_FILE;
 
-	for (; !it.IsEnd(); it.Next()) {
+	while (!it.IsEnd()) {
 		IntrusivePtr<AttachmentInfo> info(new AttachmentInfo());
 		paf::string name(it.GetName());
 
@@ -149,6 +149,7 @@ int Server::ListAttachments(int userId, AttachmentList *list)
 			info->m_size = (SceSize)it.GetSize();
 			list->push_back(info);
 		}
+		it.Next();
 	}
 	return 0;
 }
@@ -276,7 +277,7 @@ int Server::CreateThumbnail(int userId, SceUInt64 groupId, SceUInt64 serialId,
 	{
 		StoredFileVector files;
 
-		for (; !it.IsEnd(); it.Next()) {
+		while (!it.IsEnd()) {
 			paf::string fileName(it.GetName());
 
 			if (fileName.find(".tmp") == paf::string::npos)
@@ -285,6 +286,7 @@ int Server::CreateThumbnail(int userId, SceUInt64 groupId, SceUInt64 serialId,
 					     it.GetSize());
 			else
 				FileRemove(m_thumbnailDir + fileName);
+			it.Next();
 		}
 
 		int excess = files.size() - THUMBNAIL_LIMIT;

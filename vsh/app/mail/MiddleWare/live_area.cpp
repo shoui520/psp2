@@ -58,7 +58,6 @@ int LiveArea::SendEvent(const char *titleId, const char *text, const char *uri,
 	event.title = text;
 	event.summary = text;
 	event.eventType = 256;
-	event.subType = 0;
 	event.launchAppId = titleId;
 	event.priority = 2;
 	event.launchFlags = 0x20000;

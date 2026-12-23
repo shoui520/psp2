@@ -91,3 +91,6 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/file.cpp
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/exports.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=15)
+# Sony called the notification out of line
+set_source_files_properties(email_bg.cpp PROPERTIES COMPILE_OPTIONS
+	-Xnoinline=_Z30emailBgSendNewMailNotificationv)

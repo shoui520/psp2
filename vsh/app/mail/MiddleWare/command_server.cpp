@@ -221,7 +221,6 @@ void CommandServer::Dispatch(IntrusivePtr<CommandRequest> request, int userId)
 
 	switch (request->m_method) {
 	case COMMAND_CONNECT:
-	case COMMAND_17:
 		request->Respond(0, NULL, 0);
 		break;
 	case 0x02:
@@ -258,6 +257,7 @@ void CommandServer::Dispatch(IntrusivePtr<CommandRequest> request, int userId)
 		request->Respond(err, directory, sizeof(*directory));
 		break;
 	}
+	case COMMAND_17:
 	case COMMAND_GET_SYNC_RESULT:
 		request->Respond(0, NULL, 0);
 		break;

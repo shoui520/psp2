@@ -266,13 +266,13 @@ public:
 
 		iterator operator+(difference_type off) const
 		{
-			iterator result(m_ptr);
+			_Ty *ptr = m_ptr;
 
 #ifndef PAF_BUILD_2014
-			if (m_ptr != NULL)
+			if (ptr != NULL)
 #endif
-				result.m_ptr += off;
-			return result;
+				ptr += off;
+			return iterator(ptr);
 		}
 
 		difference_type operator-(const iterator &right) const
@@ -941,7 +941,7 @@ vector<_Ty, _Ax>::erase(const iterator &first, const iterator &last)
 	size_type src = last - begin();
 	size_type erased = src - off;
 
-	for (size_type dst = off; src < count; ++src, ++dst)
+	for (size_type dst = off; src < count; ++dst, ++src)
 		ptr[dst] = ptr[src];
 	for (size_type i = count - erased; i < count; ++i)
 		ptr[i].~_Ty();
