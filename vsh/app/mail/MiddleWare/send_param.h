@@ -75,7 +75,7 @@ struct MessageListParam {
 	SceUInt64 groupId;		/* +0x008 */
 	SceUInt64 uids[200];		/* +0x010 */
 	SceUInt8 count;			/* +0x650 */
-	SceUInt32 flags;		/* +0x654 */
+	int flags;		/* +0x654 */
 };
 
 /* the name to give to a group */

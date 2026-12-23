@@ -603,7 +603,7 @@ int MessagesDb::CommitFlags(MessageGroupMap *groups)
 
 	const SceUInt32 masks[] = { MESSAGE_FLAG_SEEN_PENDING, MESSAGE_FLAG_USED_PENDING };
 
-	for (int i = 0; i < 2; ++i) {
+	for (SceUInt32 i = 0; i < 2; ++i) {
 		SceUInt32 mask = masks[i];
 		paf::string rowIds("");
 

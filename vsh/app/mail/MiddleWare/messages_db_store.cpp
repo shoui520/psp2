@@ -322,9 +322,9 @@ int MessagesDb::StoreInvitations(InvitationMap *oldInvitations, InvitationMap *n
 				extStmt->Reset();
 
 				const char *const names[] = { "invitationData", "indexIcon" };
-				int count = (it->second.m_states & MESSAGE_STATE_INDEX_ICON) != 0 ? 2 : 1;
+				SceUInt32 count = (it->second.m_states & MESSAGE_STATE_INDEX_ICON) != 0 ? 2 : 1;
 
-				for (int i = 0; i < count; ++i) {
+				for (SceUInt32 i = 0; i < count; ++i) {
 					attachmentStmt->BindInt64(0, LOCAL_GROUP_INVITATIONS + 1);
 					attachmentStmt->BindInt64(1, rowId);
 					attachmentStmt->BindText(2, names[i], false);
@@ -438,9 +438,9 @@ int MessagesDb::StoreGameData(GameDataMap *oldItems, GameDataMap *newItems)
 				extStmt->Reset();
 
 				const char *const names[] = { "gameData", "indexIcon" };
-				int count = (it->second.m_states & MESSAGE_STATE_INDEX_ICON) != 0 ? 2 : 1;
+				SceUInt32 count = (it->second.m_states & MESSAGE_STATE_INDEX_ICON) != 0 ? 2 : 1;
 
-				for (int i = 0; i < count; ++i) {
+				for (SceUInt32 i = 0; i < count; ++i) {
 					attachmentStmt->BindInt64(0, LOCAL_GROUP_GAME_DATA + 1);
 					attachmentStmt->BindInt64(1, it->first);
 					attachmentStmt->BindText(2, names[i], false);

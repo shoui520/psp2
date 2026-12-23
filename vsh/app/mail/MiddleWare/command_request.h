@@ -97,7 +97,7 @@ public:
 
 	IntrusivePtr<CommandSession> m_session;	/* +0x0C */
 	SceUInt64 m_sessionId;			/* +0x10 */
-	int m_method;				/* +0x18 */
+	SceUInt32 m_method;			/* +0x18 */
 	IntrusivePtr<Buffer> m_param;		/* +0x1C */
 	bool m_usesNetwork;			/* +0x20 */
 };

@@ -680,7 +680,7 @@ int ReceiveManager::DeleteMessages(const MessageListParam *param, const paf::str
 
 		paf::string uids;
 
-		for (int i = 0; i < param->count; ++i)
+		for (SceUInt32 i = 0; i < param->count; ++i)
 			uids.append(FormatString(uids.length() == 0 ? "%llu" : ",%llu",
 						 param->uids[i]));
 		err = m_webApi.DeleteSystemMessages(uids, onlineId);

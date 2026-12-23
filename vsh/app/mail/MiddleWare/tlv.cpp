@@ -28,7 +28,7 @@ int TlvWriter::Write(int tag, const void *value, SceSize size)
 	SceSize total = size + sizeof(TlvHeader);
 	int ret;
 
-	if (m_end - m_cur < (int)total) {
+	if ((SceSize)(m_end - m_cur) < total) {
 		ret = m_file.Write(m_buf, m_cur - m_buf);
 		if (ret == m_cur - m_buf) {
 			m_flushed += ret;
