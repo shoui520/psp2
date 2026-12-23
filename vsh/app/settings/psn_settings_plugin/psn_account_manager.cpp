@@ -307,9 +307,18 @@ public:
 
 	virtual SceInt32 Execute()
 	{
-		if (m_isWrite)
-			s_trophyPrivacyLevel = mapPrivacyToTrophy(m_level);
-		return 0;
+		if (m_isWrite) {
+			SceInt32 lv = mapPrivacyToTrophy(m_level);
+			SceInt32 ret = fl_dlg::TrophyNetSetPrivacyLevel(m_handle, m_ctx, lv);
+			if (ret >= 0)
+				s_trophyPrivacyLevel = lv;
+			return ret;
+		}
+		SceInt32 lv = 0;
+		SceInt32 ret = fl_dlg::TrophyNetGetPrivacyLevel(m_handle, m_ctx, &lv);
+		if (ret >= 0)
+			s_trophyPrivacyLevel = lv;
+		return ret;
 	}
 
 	bool m_isWrite;

@@ -123,6 +123,8 @@ SceInt32 TrophyNetTerm(void);
 SceInt32 TrophyNetCreateContext(SceInt32 *outCtxId);
 SceInt32 TrophyNetDestroyContext(SceInt32 ctxId);
 SceInt32 TrophyNetCreateHandle(SceInt32 *outHandleId);
+SceInt32 TrophyNetGetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 *outLevel);
+SceInt32 TrophyNetSetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 level);
 SceInt32 TrophyNetDestroyHandle(SceInt32 handleId);
 SceInt32 TrophyNetAbortHandle(SceInt32 handleId);
 }

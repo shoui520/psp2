@@ -222,6 +222,478 @@ static int CopyMultiUserSummaryEntry(const MeTrophySummary *src, MeTrophySummary
 	return SCE_OK;
 }
 
+#ifdef TROPHY_NET_WITH_PRIVACY
+static int ParsePlatformMaskStr(const char *str, uint32_t *outMask)
+{
+	*outMask = 0;
+	if (str == NULL)
+		return SCE_OK;
+	SceSize len = sceClibStrnlen(str, 0x7FFFFFFFu);
+	return npTrophyParsePlatformMask(str, len, outMask);
+}
+
+static int ParseBoolTrueStr(const char *str, int *outValue)
+{
+	if (str != NULL) {
+		SceSize len = sceClibStrnlen(str, 0x7FFFFFFFu);
+		*outValue = (sceClibStrncmp(str, "true", len) == 0) ? 1 : 0;
+	}
+	return SCE_OK;
+}
+
+static int AppendPrivacyLevelElement(TrophyXmlDocBuilder *builder, BxceNodeId parent,
+				     uint32_t level)
+{
+	int ret = builder->AppendUintElement(parent, "level", NULL, level, NULL);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+
+struct TrophyPrivacyTitleNode {
+	TrophyPrivacyTitleNode()
+		: next(NULL), prev(NULL), lastUpdated(true)
+	{
+		sceClibMemset(&commId, 0, 0x30u);
+	}
+
+	TrophyPrivacyTitleNode *next;
+	TrophyPrivacyTitleNode *prev;
+	uint8_t commId[16];
+	SceUInt32 reserved[2];
+	SceUInt32 counts[4];
+	uint32_t platformMask;
+	int hidden;
+	TrophyXmlDateAccumulator lastUpdated;
+};
+
+class TrophyPrivacyTitleListParser {
+public:
+	TrophyPrivacyTitleListParser();
+	~TrophyPrivacyTitleListParser();
+
+	int AllocNode(TrophyPrivacyTitleNode **outNode);
+	int OnStartElement(const char *name, int length, const BxceAttributeList *attrs,
+			   bool *outActive);
+	int OnEndElement(const char *name, int length, bool *outDone);
+	int OnCharacters(const char *chars, int length);
+
+	TrophyPrivacyTitleNode *m_head;
+	TrophyPrivacyTitleNode *m_tail;
+	SceInt32 m_state;
+	TrophyPrivacyTitleNode *m_cur;
+	bool m_parseHidden;
+};
+
+TrophyPrivacyTitleListParser::TrophyPrivacyTitleListParser()
+	: m_head(NULL), m_tail(NULL), m_state(-1), m_cur(NULL), m_parseHidden(false)
+{
+}
+
+TrophyPrivacyTitleListParser::~TrophyPrivacyTitleListParser()
+{
+	while (m_head != NULL) {
+		TrophyPrivacyTitleNode *node = m_head;
+		if (node->next != NULL)
+			node->next->prev = node->prev;
+		else
+			m_tail = node->prev;
+		if (node->prev != NULL)
+			node->prev->next = node->next;
+		else
+			m_head = node->next;
+		node->next = NULL;
+		node->prev = NULL;
+		node->lastUpdated.~TrophyXmlDateAccumulator();
+		npTrophyHeapFree(node);
+	}
+}
+
+int TrophyPrivacyTitleListParser::AllocNode(TrophyPrivacyTitleNode **outNode)
+{
+	void *mem = npTrophyHeapAlloc(sizeof(TrophyPrivacyTitleNode));
+	if (mem == NULL)
+		return kTrophyErrOutOfMemory;
+	TrophyPrivacyTitleNode *node = new (mem) TrophyPrivacyTitleNode();
+	*outNode = node;
+	node->next = NULL;
+	node->prev = m_tail;
+	if (m_tail != NULL)
+		m_tail->next = node;
+	if (m_head == NULL)
+		m_head = node;
+	m_tail = node;
+	return SCE_OK;
+}
+
+int TrophyPrivacyTitleListParser::OnStartElement(const char *name, int length,
+						 const BxceAttributeList *attrs,
+						 bool *outActive)
+{
+	(void)length;
+	if (outActive != NULL)
+		*outActive = false;
+	switch (m_state) {
+	case -1:
+		if (sceClibStrncmp(name, "list", 5) == 0)
+			m_state = 0;
+		break;
+	case 0:
+		if (sceClibStrncmp(name, "info", 5) == 0) {
+			int ret = AllocNode(&m_cur);
+			if (ret < 0)
+				return ret;
+			BxceAttr *attr = ScebXCe_2AD8DA26(attrs, "npcommid", 8);
+			if (attr == NULL)
+				return kTrophyNetErrXmlParse;
+			ret = SceNpCommon_5BC54899(reinterpret_cast<TrophyCommId *>(m_cur->commId),
+						   attr->value);
+			if (ret < 0)
+				return ret;
+			attr = ScebXCe_2AD8DA26(attrs, "pf", 2);
+			if (attr == NULL)
+				return kTrophyNetErrXmlParse;
+			ret = ParsePlatformMaskStr(attr->value, &m_cur->platformMask);
+			if (ret < 0)
+				return ret;
+			if (m_parseHidden) {
+				attr = ScebXCe_2AD8DA26(attrs, "hidden", 6);
+				if (attr == NULL)
+					return kTrophyNetErrXmlParse;
+				ret = ParseBoolTrueStr(attr->value, &m_cur->hidden);
+				if (ret < 0)
+					return ret;
+			}
+			m_state = 1;
+		}
+		break;
+	case 1:
+		if (sceClibStrncmp(name, "types", 6) == 0) {
+			int ret = ParseTrophyTypeAttrs(attrs, m_cur->counts);
+			if (ret < 0)
+				return ret;
+			m_state = 2;
+		} else if (sceClibStrncmp(name, "last-updated", 13) == 0) {
+			m_cur->lastUpdated.Reset();
+			m_state = 3;
+		}
+		break;
+	case 3:
+		break;
+	default:
+		return kTrophyErrUnknown;
+	}
+	if (m_state != -1 && outActive != NULL)
+		*outActive = true;
+	return SCE_OK;
+}
+
+int TrophyPrivacyTitleListParser::OnEndElement(const char *name, int length, bool *outDone)
+{
+	(void)length;
+	if (outDone != NULL)
+		*outDone = false;
+	switch (m_state) {
+	case -1:
+		break;
+	case 0:
+		if (sceClibStrncmp(name, "list", 5) == 0)
+			m_state = -1;
+		break;
+	case 1:
+		if (sceClibStrncmp(name, "info", 5) == 0)
+			m_state = 0;
+		break;
+	case 2:
+		if (sceClibStrncmp(name, "types", 6) == 0)
+			m_state = 1;
+		break;
+	case 3:
+		m_cur->lastUpdated.MarkComplete();
+		m_state = 1;
+		break;
+	default:
+		return kTrophyErrUnknown;
+	}
+	if (m_state == -1 && outDone != NULL)
+		*outDone = true;
+	return SCE_OK;
+}
+
+int TrophyPrivacyTitleListParser::OnCharacters(const char *chars, int length)
+{
+	switch (m_state) {
+	case -1:
+	case 0:
+	case 2:
+		return SCE_OK;
+	case 1:
+		m_cur = NULL;
+		return SCE_OK;
+	case 3: {
+		int ret = m_cur->lastUpdated.Append(chars, static_cast<SceSize>(length));
+		return (ret >= 0) ? SCE_OK : ret;
+	}
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+class GetPrivacyLevelRpcParser : public TrophyXmlResponseParserBase {
+public:
+	GetPrivacyLevelRpcParser() : m_state(-1), m_level(0) {}
+	virtual ~GetPrivacyLevelRpcParser();
+
+	virtual int OnStartElement(const char *name, int length, const BxceAttributeList *attrs);
+	virtual int OnEndElement(const char *name, int length);
+	virtual int OnCharacters(const char *chars, int length);
+
+	SceInt32 m_state;
+	SceUInt32 m_level;
+};
+
+GetPrivacyLevelRpcParser::~GetPrivacyLevelRpcParser()
+{
+}
+
+int GetPrivacyLevelRpcParser::OnStartElement(const char *name, int length,
+					     const BxceAttributeList *attrs)
+{
+	(void)length;
+	switch (m_state) {
+	case -1:
+		if (sceClibStrncmp(name, "nptrophy", 9) == 0) {
+			int ret = CheckResultAttribute(attrs);
+			if (ret < 0)
+				return ret;
+			m_state = 0;
+		}
+		return SCE_OK;
+	case 0:
+		if (sceClibStrncmp(name, "level", 6) == 0)
+			m_state = 1;
+		return SCE_OK;
+	case 1:
+		return SCE_OK;
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+int GetPrivacyLevelRpcParser::OnEndElement(const char *name, int length)
+{
+	(void)length;
+	switch (m_state) {
+	case -1:
+		return SCE_OK;
+	case 0:
+		if (sceClibStrncmp(name, "nptrophy", 9) == 0)
+			m_state = -1;
+		return SCE_OK;
+	case 1:
+		if (sceClibStrncmp(name, "level", 6) == 0)
+			m_state = 0;
+		return SCE_OK;
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+int GetPrivacyLevelRpcParser::OnCharacters(const char *chars, int length)
+{
+	(void)length;
+	switch (m_state) {
+	case -1:
+	case 0:
+		return SCE_OK;
+	case 1: {
+		int ret = AccumulateDecimalUint32(&m_level, chars);
+		return (ret >= 0) ? SCE_OK : ret;
+	}
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+class GetPrivacyLevelRpc : public TrophyXmlRpcBase {
+public:
+	GetPrivacyLevelRpc();
+	virtual ~GetPrivacyLevelRpc();
+
+	int SendRequest(TrophyHandle *handle, TrophyNetClient *client, const SceNpId *npId);
+	int RecvResponse(TrophyHandle *handle, SceUInt32 *outLevel);
+};
+
+GetPrivacyLevelRpc::GetPrivacyLevelRpc()
+{
+}
+
+GetPrivacyLevelRpc::~GetPrivacyLevelRpc()
+{
+}
+
+int GetPrivacyLevelRpc::SendRequest(TrophyHandle *handle, TrophyNetClient *client,
+				    const SceNpId *npId)
+{
+	int ret = BeginRequestDoc(handle, npId);
+	if (ret < 0)
+		return ret;
+	ret = SendRequestDoc(handle, client, "/trophy/sec/get_privacy_level", true);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+
+int GetPrivacyLevelRpc::RecvResponse(TrophyHandle *handle, SceUInt32 *outLevel)
+{
+	GetPrivacyLevelRpcParser parser;
+	int ret = parser.InitParser();
+	if (ret < 0)
+		return ret;
+	ret = ReceiveAndParseResponse(handle, &parser);
+	if (ret < 0)
+		return ret;
+	*outLevel = parser.m_level;
+	return SCE_OK;
+}
+
+class SetPrivacyLevelRpcParser : public TrophyXmlResponseParserBase {
+public:
+	SetPrivacyLevelRpcParser() : m_state(-1), m_titleCount(0) {}
+	virtual ~SetPrivacyLevelRpcParser();
+
+	virtual int OnStartElement(const char *name, int length, const BxceAttributeList *attrs);
+	virtual int OnEndElement(const char *name, int length);
+	virtual int OnCharacters(const char *chars, int length);
+
+	TrophyPrivacyTitleListParser m_titleList;
+	SceInt32 m_state;
+	SceUInt32 m_titleCount;
+};
+
+SetPrivacyLevelRpcParser::~SetPrivacyLevelRpcParser()
+{
+}
+
+int SetPrivacyLevelRpcParser::OnStartElement(const char *name, int length,
+					     const BxceAttributeList *attrs)
+{
+	switch (m_state) {
+	case -1:
+		if (sceClibStrncmp(name, "nptrophy", 9) == 0) {
+			int ret = CheckResultAttribute(attrs);
+			if (ret < 0)
+				return ret;
+			m_state = 0;
+		}
+		return SCE_OK;
+	case 0:
+		if (sceClibStrncmp(name, "title", 6) == 0) {
+			m_state = 1;
+		} else {
+			bool active = false;
+			int ret = m_titleList.OnStartElement(name, length, attrs, &active);
+			if (ret < 0)
+				return ret;
+			if (active)
+				m_state = 2;
+		}
+		return SCE_OK;
+	case 1:
+		return SCE_OK;
+	case 2: {
+		int ret = m_titleList.OnStartElement(name, length, attrs, NULL);
+		return (ret >= 0) ? SCE_OK : ret;
+	}
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+int SetPrivacyLevelRpcParser::OnEndElement(const char *name, int length)
+{
+	switch (m_state) {
+	case -1:
+		return SCE_OK;
+	case 0:
+		if (sceClibStrncmp(name, "nptrophy", 9) == 0)
+			m_state = -1;
+		return SCE_OK;
+	case 1:
+		if (sceClibStrncmp(name, "title", 6) == 0)
+			m_state = 0;
+		return SCE_OK;
+	case 2: {
+		bool done = false;
+		int ret = m_titleList.OnEndElement(name, length, &done);
+		if (ret < 0)
+			return ret;
+		if (done)
+			m_state = 0;
+		return SCE_OK;
+	}
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+int SetPrivacyLevelRpcParser::OnCharacters(const char *chars, int length)
+{
+	switch (m_state) {
+	case -1:
+	case 0:
+		return SCE_OK;
+	case 1: {
+		int ret = AccumulateDecimalUint32(&m_titleCount, chars);
+		return (ret >= 0) ? SCE_OK : ret;
+	}
+	case 2: {
+		int ret = m_titleList.OnCharacters(chars, length);
+		return (ret >= 0) ? SCE_OK : ret;
+	}
+	default:
+		return kTrophyErrUnknown;
+	}
+}
+
+class SetPrivacyLevelRpc : public TrophyXmlRpcBase {
+public:
+	SetPrivacyLevelRpc();
+	virtual ~SetPrivacyLevelRpc();
+
+	int SendRequest(TrophyHandle *handle, TrophyNetClient *client, const SceNpId *npId,
+			SceUInt32 level);
+	int RecvResponse(TrophyHandle *handle);
+};
+
+SetPrivacyLevelRpc::SetPrivacyLevelRpc()
+{
+}
+
+SetPrivacyLevelRpc::~SetPrivacyLevelRpc()
+{
+}
+
+int SetPrivacyLevelRpc::SendRequest(TrophyHandle *handle, TrophyNetClient *client,
+				    const SceNpId *npId, SceUInt32 level)
+{
+	int ret = BeginRequestDoc(handle, npId);
+	if (ret < 0)
+		return ret;
+	ret = AppendPrivacyLevelElement(&m_docBuilder, 0, level);
+	if (ret < 0)
+		return ret;
+	ret = SendRequestDoc(handle, client, "/trophy/sec/set_privacy_level", true);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+
+int SetPrivacyLevelRpc::RecvResponse(TrophyHandle *handle)
+{
+	SetPrivacyLevelRpcParser parser;
+	int ret = parser.InitParser();
+	if (ret < 0)
+		return ret;
+	ret = ReceiveAndParseResponse(handle, &parser);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+#endif /* TROPHY_NET_WITH_PRIVACY */
+
 /* --- MultiUserTrophyRpcParser & MultiUserTrophyRpc (0x81044144..0x8104462c) --- */
 
 class MultiUserTrophyRpcParser : public TrophyXmlResponseParserBase {
@@ -428,6 +900,10 @@ public:
 	int Stop();
 	int GetMultiUserInfo(TrophyHandle *handle, const SceNpId *npIds, SceUInt32 reqCount,
 			     MeTrophySummary *outInfos, SceUInt32 *outCount);
+#ifdef TROPHY_NET_WITH_PRIVACY
+	int GetPrivacyLevel(TrophyHandle *handle, SceInt32 *outLevel);
+	int SetPrivacyLevel(TrophyHandle *handle, SceInt32 level);
+#endif
 
 private:
 	TrophyNetClient *m_netClient;
@@ -531,6 +1007,94 @@ int TrophyNetSession::GetMultiUserInfo(TrophyHandle *handle, const SceNpId *npId
 	*outCount = count;
 	return SCE_OK;
 }
+
+#ifdef TROPHY_NET_WITH_PRIVACY
+int TrophyNetSession::GetPrivacyLevel(TrophyHandle *handle, SceInt32 *outLevel)
+{
+	GetPrivacyLevelRpc rpc;
+	SceNpId selfNpId;
+	npTrophyClearNpId(&selfNpId);
+
+	int ret = TrophyTicketClient::FetchNpId(handle, &selfNpId);
+	if (ret < 0)
+		return ret;
+
+	SceNpId validatedNpId;
+	ret = npTrophyCopyNonEmptyNpId(&selfNpId, &validatedNpId);
+	if (ret < 0)
+		return ret;
+
+	ret = rpc.SendRequest(handle, m_netClient, &validatedNpId);
+	if (ret < 0)
+		return ret;
+
+	SceUInt32 wireLevel = 0;
+	ret = rpc.RecvResponse(handle, &wireLevel);
+	if (ret < 0)
+		return ret;
+
+	switch (wireLevel) {
+	case 1:
+		*outLevel = 1;
+		break;
+	case 10:
+		*outLevel = 2;
+		break;
+	case 20:
+		*outLevel = 3;
+		break;
+	case 99:
+		*outLevel = 4;
+		break;
+	default:
+		*outLevel = 0;
+		break;
+	}
+	return SCE_OK;
+}
+
+int TrophyNetSession::SetPrivacyLevel(TrophyHandle *handle, SceInt32 level)
+{
+	SetPrivacyLevelRpc rpc;
+	SceNpId selfNpId;
+	npTrophyClearNpId(&selfNpId);
+
+	int ret = TrophyTicketClient::FetchNpId(handle, &selfNpId);
+	if (ret < 0)
+		return ret;
+
+	SceNpId validatedNpId;
+	ret = npTrophyCopyNonEmptyNpId(&selfNpId, &validatedNpId);
+	if (ret < 0)
+		return ret;
+
+	SceUInt32 wireLevel = 0;
+	switch (level) {
+	case 1:
+		wireLevel = 1;
+		break;
+	case 2:
+		wireLevel = 10;
+		break;
+	case 3:
+		wireLevel = 20;
+		break;
+	case 4:
+		wireLevel = 99;
+		break;
+	default:
+		wireLevel = 0;
+		break;
+	}
+
+	ret = rpc.SendRequest(handle, m_netClient, &validatedNpId, wireLevel);
+	if (ret < 0)
+		return ret;
+
+	ret = rpc.RecvResponse(handle);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+#endif /* TROPHY_NET_WITH_PRIVACY */
 
 /* --- Pooled Handle & Context objects (0x81037768..0x810379e0) --- */
 
@@ -1248,6 +1812,56 @@ static SceInt32 TrophyNetGetMultiUserInfoImpl(SceInt32 handleId, SceInt32 ctxId,
 	return (ret >= 0) ? SCE_OK : ret;
 }
 
+#ifdef TROPHY_NET_WITH_PRIVACY
+static SceInt32 TrophyNetGetPrivacyLevelImpl(SceInt32 handleId, SceInt32 ctxId, SceInt32 *outLevel)
+{
+	int ret = NpTrophyNetCheckInit();
+	if (ret < 0)
+		return ret;
+
+	TrophyNetHandleObj *hObj = NULL;
+	TrophyNetContextObj *cObj = NULL;
+	s_trophyNetMgr->m_mutex.Lock();
+	ret = s_trophyNetMgr->AcquireHandle(handleId, &hObj);
+	if (ret >= 0) {
+		ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+		s_trophyNetMgr->m_mutex.Unlock();
+		if (ret >= 0)
+			ret = cObj->GetSession()->GetPrivacyLevel(hObj->GetHandle(), outLevel);
+	} else {
+		s_trophyNetMgr->m_mutex.Unlock();
+	}
+
+	s_trophyNetMgr->ReleaseContext(cObj);
+	s_trophyNetMgr->ReleaseHandle(hObj);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+
+static SceInt32 TrophyNetSetPrivacyLevelImpl(SceInt32 handleId, SceInt32 ctxId, SceInt32 level)
+{
+	int ret = NpTrophyNetCheckInit();
+	if (ret < 0)
+		return ret;
+
+	TrophyNetHandleObj *hObj = NULL;
+	TrophyNetContextObj *cObj = NULL;
+	s_trophyNetMgr->m_mutex.Lock();
+	ret = s_trophyNetMgr->AcquireHandle(handleId, &hObj);
+	if (ret >= 0) {
+		ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+		s_trophyNetMgr->m_mutex.Unlock();
+		if (ret >= 0)
+			ret = cObj->GetSession()->SetPrivacyLevel(hObj->GetHandle(), level);
+	} else {
+		s_trophyNetMgr->m_mutex.Unlock();
+	}
+
+	s_trophyNetMgr->ReleaseContext(cObj);
+	s_trophyNetMgr->ReleaseHandle(hObj);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+#endif /* TROPHY_NET_WITH_PRIVACY */
+
 } /* namespace */
 
 /* --- Public embedded Trophy / TrophyNet client entry points --- */
@@ -1507,6 +2121,20 @@ SceInt32 TrophyNetGetMultiUserInfo(SceInt32 handleId, SceInt32 ctxId, const SceN
 	int ret = TrophyNetGetMultiUserInfoImpl(handleId, ctxId, npIds, reqCount, outInfos, outCount);
 	return (ret >= 0) ? SCE_OK : ret;
 }
+
+#ifdef TROPHY_NET_WITH_PRIVACY
+SceInt32 TrophyNetGetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 *outLevel)
+{
+	int ret = TrophyNetGetPrivacyLevelImpl(handleId, ctxId, outLevel);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+
+SceInt32 TrophyNetSetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 level)
+{
+	int ret = TrophyNetSetPrivacyLevelImpl(handleId, ctxId, level);
+	return (ret >= 0) ? SCE_OK : ret;
+}
+#endif /* TROPHY_NET_WITH_PRIVACY */
 
 /* 0x81037028 */
 SceInt32 TrophyNetCheckNpEnv(bool *outValid)

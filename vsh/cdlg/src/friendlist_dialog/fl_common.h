@@ -736,6 +736,8 @@ SceInt32 TrophyNetAbortHandle(SceInt32 handleId);
 SceInt32 TrophyNetGetMultiUserInfo(SceInt32 handleId, SceInt32 ctxId, const SceNpId *npIds,
 				   SceUInt32 reqCount, MeTrophySummary *outInfos,
 				   SceUInt32 *outCount);
+SceInt32 TrophyNetGetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 *outLevel);
+SceInt32 TrophyNetSetPrivacyLevel(SceInt32 handleId, SceInt32 ctxId, SceInt32 level);
 SceInt32 TrophyNetCheckNpEnv(bool *outValid);
 
 paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *nowTick,
