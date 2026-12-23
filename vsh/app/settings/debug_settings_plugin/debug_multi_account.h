@@ -31,7 +31,7 @@ public:
 	void setMob(SceInt32 mob);
 	SceInt32 getDob(void) const { return m_dob; }
 	void setDob(SceInt32 dob);
-	const paf::string &getLoginId(void) const { return m_loginId; }
+	const paf::string &getLoginId(void) const;
 	bool isValid(void) const { return m_valid; }
 
 	SceInt32 init(IniFileAccessor *ini, bool isCurrent);

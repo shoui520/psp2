@@ -157,6 +157,11 @@ MultiAccountEntry::~MultiAccountEntry()
 {
 }
 
+const paf::string &MultiAccountEntry::getLoginId(void) const
+{
+	return m_loginId;
+}
+
 SceInt32 MultiAccountEntry::setValid(bool valid)
 {
 	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));

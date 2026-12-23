@@ -613,7 +613,8 @@ SceInt32 wifiNetCtlGetConnError(SceInt32 *outErr = NULL);
 SceInt32 wifiNetCtlSetPowerSaveMode(SceInt32 mode);
 SceInt32 wifiNetCtlGetProxyInfo(void);
 SceInt32 wifiNetCtlGetApConnectResult(void);
-SceInt32 wifiNetCtlGetConnTestResult(void *outRes = NULL);
+SceInt32 wifiNetCtlGetConnTestResult(void *outRes);
+SceInt32 wifiNetCtlGetConnTestResult(void);
 SceInt32 wifiNetCtlEthGetLinkState(SceInt32 a, SceInt32 *state);
 SceInt32 wifiNetCtlSetEthIfMode(SceInt32 mode);
 

@@ -291,6 +291,11 @@ SceInt32 wifiNetCtlGetConnTestResult(void *outRes)
 	return SceNetCtl_C2C30635(outRes);
 }
 
+SceInt32 wifiNetCtlGetConnTestResult(void)
+{
+	return SceNetCtl_25EE061C();
+}
+
 SceInt32 wifiNetCtlEthGetLinkState(SceInt32 a, SceInt32 *state)
 {
 	return netInternalGetEthLinkState(a, state);
