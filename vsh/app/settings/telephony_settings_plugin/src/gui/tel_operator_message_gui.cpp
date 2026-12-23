@@ -754,6 +754,7 @@ SceInt32 TelOperatorMessageGui::OnPostCreate(const char *elementId, paf::ui::Wid
 	if (m_fileList != NULL) {
 		m_fileList->SetSegmentSource(
 			paf::intrusive_ptr<paf::ui::filelist::SegmentSource>(segSource.get()));
+		m_fileList->AddDeleteCB(onFileListDelete, NULL);
 		m_fileList->SetSize(s_sizeNormal, NULL, 0x00010004, 0, 0.0f, NULL, NULL);
 		m_fileList->SetMetaAlpha(0.0f, NULL, 0x00010003, 0, 0.0f, NULL, NULL);
 	}

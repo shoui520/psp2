@@ -31,10 +31,7 @@ namespace {
 struct CcColorEntry {
 	int value;
 	const char *suffix;
-	float r;
-	float g;
-	float b;
-	float a;
+	math::v4 color;
 };
 
 struct CcScaleEntry {
@@ -42,18 +39,17 @@ struct CcScaleEntry {
 	float scale;
 };
 
-static const float s_baseCharSizeX = 36.0f;
-static const float s_baseCharSizeY = 36.0f;
+static math::v2 s_baseCharSize(36.0f, 36.0f);
 
-static const CcColorEntry s_ccColors[8] = {
-	{ 0, "white",   1.0f, 1.0f, 1.0f, 1.0f },
-	{ 1, "black",   0.0f, 0.0f, 0.0f, 1.0f },
-	{ 2, "red",     1.0f, 0.0f, 0.0f, 1.0f },
-	{ 3, "green",   0.0f, 1.0f, 0.0f, 1.0f },
-	{ 4, "blue",    0.0f, 0.0f, 1.0f, 1.0f },
-	{ 5, "yellow",  1.0f, 1.0f, 0.0f, 1.0f },
-	{ 6, "magenta", 1.0f, 0.0f, 1.0f, 1.0f },
-	{ 7, "cyan",    0.0f, 1.0f, 1.0f, 1.0f },
+static CcColorEntry s_ccColors[8] = {
+	{ 0, "white",   math::v4(1.0f, 1.0f, 1.0f, 1.0f) },
+	{ 1, "black",   math::v4(0.0f, 0.0f, 0.0f, 1.0f) },
+	{ 2, "red",     math::v4(1.0f, 0.0f, 0.0f, 1.0f) },
+	{ 3, "green",   math::v4(0.0f, 1.0f, 0.0f, 1.0f) },
+	{ 4, "blue",    math::v4(0.0f, 0.0f, 1.0f, 1.0f) },
+	{ 5, "yellow",  math::v4(1.0f, 0.83f, 0.0f, 1.0f) },
+	{ 6, "magenta", math::v4(1.0f, 0.0f, 1.0f, 1.0f) },
+	{ 7, "cyan",    math::v4(0.0f, 1.0f, 1.0f, 1.0f) },
 };
 
 static const CcScaleEntry s_ccCharSizes[3] = {
@@ -158,7 +154,7 @@ void ClosedCaptionHandler::updateWindowColor(ui::Widget *widget)
 			win->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 		} else if (m_windowColor >= 0 && m_windowColor < 8) {
 			const CcColorEntry &c = s_ccColors[m_windowColor];
-			win->SetColor(math::v4(c.r, c.g, c.b, c.a), NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			win->SetColor(c.color, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 			float alpha = lookupOpacity(m_windowOpacity);
 			if (alpha < 0.0f)
 				alpha = 1.0f;
@@ -213,9 +209,9 @@ void ClosedCaptionHandler::updateCharBgColor(ui::Widget *widget)
 	math::v4 bgColor;
 	edgeText->GetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, bgColor);
 	if (m_charBgColor >= 0 && m_charBgColor < 8) {
-		bgColor.set_x(s_ccColors[m_charBgColor].r);
-		bgColor.set_y(s_ccColors[m_charBgColor].g);
-		bgColor.set_z(s_ccColors[m_charBgColor].b);
+		bgColor.set_x(s_ccColors[m_charBgColor].color.extract_x());
+		bgColor.set_y(s_ccColors[m_charBgColor].color.extract_y());
+		bgColor.set_z(s_ccColors[m_charBgColor].color.extract_z());
 	}
 	edgeText->SetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, 0, bgColor);
 }
@@ -263,9 +259,9 @@ void ClosedCaptionHandler::updateCharEdgeColor(ui::Widget *widget)
 	if (m_charOpacity == 4) {
 		color.set_w(0.0f);
 	} else if (m_charEdgeColor >= 0 && m_charEdgeColor < 8) {
-		color.set_x(s_ccColors[m_charEdgeColor].r);
-		color.set_y(s_ccColors[m_charEdgeColor].g);
-		color.set_z(s_ccColors[m_charEdgeColor].b);
+		color.set_x(s_ccColors[m_charEdgeColor].color.extract_x());
+		color.set_y(s_ccColors[m_charEdgeColor].color.extract_y());
+		color.set_z(s_ccColors[m_charEdgeColor].color.extract_z());
 	}
 	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 }
@@ -340,9 +336,9 @@ void ClosedCaptionHandler::updateCharColor(ui::Widget *widget)
 	if (m_charOpacity == 4) {
 		color.set_w(0.0f);
 	} else if (m_charColor >= 0 && m_charColor < 8) {
-		color.set_x(s_ccColors[m_charColor].r);
-		color.set_y(s_ccColors[m_charColor].g);
-		color.set_z(s_ccColors[m_charColor].b);
+		color.set_x(s_ccColors[m_charColor].color.extract_x());
+		color.set_y(s_ccColors[m_charColor].color.extract_y());
+		color.set_z(s_ccColors[m_charColor].color.extract_z());
 	}
 	mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 }
@@ -364,7 +360,7 @@ void ClosedCaptionHandler::updateCharSize(ui::Widget *widget)
 	float scale = 1.0f;
 	if (m_charSize < 3)
 		scale = s_ccCharSizes[m_charSize].scale;
-	math::v2 sz(s_baseCharSizeX * scale, s_baseCharSizeY * scale);
+	math::v2 sz(s_baseCharSize.extract_x() * scale, s_baseCharSize.extract_y() * scale);
 	mainText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, sz);
 	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, sz);
 }
@@ -430,11 +426,11 @@ void ClosedCaptionHandler::setupPreviewPanel(ui::Scene *page, bool show)
 			mainText->SetSize(math::v4(900.0f, 70.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
 			mainText->SetForward(edgeText);
 			mainText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0,
-						    math::v2(s_baseCharSizeX, s_baseCharSizeY));
+						    s_baseCharSize);
 			edgeText->SetPos(math::v4(0.0f, 128.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
 			edgeText->SetSize(math::v4(900.0f, 70.0f, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
 			edgeText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0,
-						    math::v2(s_baseCharSizeX, s_baseCharSizeY));
+						    s_baseCharSize);
 			updateCharFont(page);
 			updateCharSize(page);
 			updateCharColor(page);
@@ -669,7 +665,7 @@ void ClosedCaptionHandler::updateColorChip(const char *elementId, ui::Widget *wi
 		fill->SetTexture(tex);
 	}
 	const CcColorEntry &c = s_ccColors[colorIdx];
-	fill->SetColor(math::v4(c.r, c.g, c.b, c.a), NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	fill->SetColor(c.color, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 
 	ui::Plane *border = findChildAs<ui::Plane>(btn, "color_border");
 	if (border == NULL)
@@ -809,7 +805,7 @@ void ClosedCaptionHandler::setupColorPreview(const char *elementId, ui::Widget *
 		math::v4 col(-1.0f, -1.0f, -1.0f, -1.0f);
 		for (int i = 0; i < 8; ++i) {
 			if (sce_paf_strcmp(s_ccColors[i].suffix, name) == 0) {
-				col = math::v4(s_ccColors[i].r, s_ccColors[i].g, s_ccColors[i].b, s_ccColors[i].a);
+				col = s_ccColors[i].color;
 				break;
 			}
 		}

@@ -18,11 +18,15 @@
 #include <widget/w_plane.h>
 #include <widget/w_text.h>
 #include <widget/w_list_view.h>
+#include <widget/w_check_box.h>
 #include <element_types.h>
+#include <data_accessor/data_accessor.h>
 #include <datetime/datetime.h>
 #include <locale_format/locale_format.h>
 #include <ui_manager/ui_manager.h>
 #include <telephony_internal.h>
+#include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
+#include <driver/udcd_user.h>
 #include "console_info_plugin.h"
 
 using namespace paf;
@@ -31,6 +35,8 @@ extern "C" {
 int32_t sceRegMgrSrvGetRegion(void);
 int32_t sceErrorHistoryUpdateSequenceInfo(const void *info, int32_t flag);
 const char *SceSystemSettingsCore_0277BC7A(void);
+DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
+int32_t SceUdcd_FCD876FB(int32_t enable);
 }
 
 void formatByteSize(wstring *text, SceUInt64 size)
@@ -52,6 +58,43 @@ namespace {
 static common::SharedPtr<AutoStartSettings> s_autoStartSettings;
 static common::SharedPtr<LegalInformationController> s_legalInfoCtrl;
 static NetCtlInfo *s_netCtlInfo = NULL;
+static Element *s_usbChargeElem = NULL;
+
+class UsbPowerConfirmDialogHandler : public CommonGuiDialogHandler {
+public:
+	UsbPowerConfirmDialogHandler(Element *elem, const char *value, ui::Widget *widget)
+		: m_elem(elem), m_value(value), m_widget(widget)
+	{
+	}
+
+	virtual ~UsbPowerConfirmDialogHandler()
+	{
+	}
+
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
+	{
+		if (button == 4) {
+			SceAppSettings_736A13B1(m_elem, m_value.c_str());
+			DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
+			const string *key = SceAppSettings_EECA5057(m_elem, "key");
+			da->setString(key->c_str(), m_value.c_str());
+			SceInt32 enable = (sce_paf_strcmp(m_value.c_str(), "0") != 0) ? 1 : 0;
+			SceUdcd_FCD876FB(enable);
+		} else if (button == 5) {
+			ui::CheckBox *cb = (m_widget != NULL &&
+					    m_widget->IsInherit(ui::CheckBox::TypeName()))
+						   ? static_cast<ui::CheckBox *>(m_widget)
+						   : NULL;
+			bool restore = (sce_paf_strcmp(m_value.c_str(), "0") == 0);
+			cb->SetCheck(restore, -0.1f, false);
+		}
+		SceCommonGuiDialog_BC311DC0(dialogId);
+	}
+
+	Element *m_elem;
+	string m_value;
+	ui::Widget *m_widget;
+};
 
 template <typename T>
 static inline T *findChildAs(ui::Widget *parent, const char *idName)
@@ -397,6 +440,9 @@ SceInt32 onConsoleInfoPreCreate(const char *elementId, Element *element)
 		SceAppSettings_736A13B1(element, ver.c_str());
 	}
 
+	if (sce_paf_strcmp(elementId, "id_usb_charge") == 0)
+		s_usbChargeElem = element;
+
 	return 0;
 }
 
@@ -504,6 +550,26 @@ SceInt32 onConsoleInfoPress(const char *elementId, const char *newValue, ui::Wid
 				sceErrorHistoryUpdateSequenceInfo(seqInfo, 0);
 			}
 		}
+	}
+
+	if (sce_paf_strcmp(elementId, "id_usb_charge") == 0) {
+		UdcdUserDeviceState state;
+		sce_paf_memset(&state, 0, sizeof(state));
+		SceInt32 ret = sceUdcdGetDeviceState(&state);
+		if (ret != 0)
+			return ret;
+		if (state.activation == SCE_UDCD_STATUS_ACTIVATED) {
+			Plugin *ciPlugin = Plugin::Find("console_info_plugin");
+			CommonGuiLayoutDialogParam param;
+			param.resourcePlugin = ciPlugin;
+			param.text = ciPlugin->GetString(IDParam("", 0xCFD0D2DCu));
+			param.layout = SceCommonGuiDialog_6CD802FC;
+			param.handler = new UsbPowerConfirmDialogHandler(
+				s_usbChargeElem, newValue, widget);
+			SceCommonGuiDialog_CCFCD9A6(&param);
+			return (SceInt32)0x8010084Cu;
+		}
+		SceUdcd_FCD876FB(sce_paf_atoi(newValue) != 0);
 	}
 
 	if (sce_paf_strcmp(elementId, "id_use_system_button") == 0) {
