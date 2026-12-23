@@ -128,7 +128,6 @@ private:
 	WifiWpsResultEntry m_results[4];      /* +0x0074 (4 * 0x68) */
 	SceInt32 m_savedFlags[4];             /* +0x0214 */
 	WifiNetRegConfig m_netConfigs[4];     /* +0x0224 (4 * 0x478) */
-	SceInt32 m_wpsLibStatus;              /* +0x1400 */
 	SceUInt32 m_resultCount;              /* +0x1404 */
 	char m_pinCode[12];                   /* +0x1408 */
 	ui::Widget *m_activeTimerWidget;      /* +0x1414 */

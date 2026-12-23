@@ -166,7 +166,6 @@ public:
 	void onLoadFinished(SceInt32 result, const paf::vector<TriggerAppItem> &newItems);
 
 	paf::vector<TriggerAppItem> m_items;
-	void *m_pad;
 	paf::common::SharedPtr<paf::job::JobItem> m_loadJob;
 	paf::common::SharedPtr<ConsoleInfoJobQueue> m_jobQueue;
 	AutoStartSettingsListener *m_listener;

@@ -102,16 +102,13 @@ public:
 	virtual ~ResumeBgdlJob() {}
 	virtual int Run()
 	{
-		SystemUpdateController *ctrl = SystemUpdateController::Instance();
-		if (ctrl != NULL && ctrl->m_ipmiClient != NULL)
-			ctrl->m_ipmiClient->ResumeBgdl(m_flag);
+		SystemUpdateController::Instance()->m_ipmiClient->ResumeBgdl(m_flag);
 		return 0;
 	}
 	virtual void Finish(int result)
 	{
 		(void)result;
-		if (m_onDone != NULL)
-			m_onDone();
+		m_onDone();
 	}
 
 	bool m_flag;
@@ -128,9 +125,7 @@ public:
 	virtual ~SuspendBgdlJob() {}
 	virtual int Run()
 	{
-		SystemUpdateController *ctrl = SystemUpdateController::Instance();
-		if (ctrl != NULL && ctrl->m_ipmiClient != NULL)
-			ctrl->m_ipmiClient->SuspendBgdl();
+		SystemUpdateController::Instance()->m_ipmiClient->SuspendBgdl();
 		return 0;
 	}
 	virtual void Finish(int result)

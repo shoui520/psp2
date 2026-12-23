@@ -223,7 +223,6 @@ public:
 	}
 
 	vector<TriggerAppItem> m_items;
-	void *m_pad;
 	TriggerUtilSettingsApi *m_api;
 };
 
@@ -289,8 +288,7 @@ static inline T *findChildAs(ui::Widget *parent, SceUInt32 idHash)
 
 /* 0x81037b2c */
 TriggerUtilSettingsApi::TriggerUtilSettingsApi()
-	: m_pad(NULL),
-	  m_listener(NULL),
+	: m_listener(NULL),
 	  m_mutex(NULL)
 {
 	m_mutex = new thread::Mutex("SceTriggerUtilSettingsApiMutex", 0);

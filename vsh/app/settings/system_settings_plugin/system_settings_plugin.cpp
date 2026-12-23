@@ -159,23 +159,22 @@ public:
 };
 
 /* 0x8128552c */
-class FlightModeCond {
+class FlightModeCond : public thread::Cond {
 public:
 	FlightModeCond(thread::Mutex &mutex, const char *name)
-		: m_cond(mutex, name, 0),
+		: thread::Cond(mutex, name, 0),
 		  m_result(0)
 	{
 	}
 
-	virtual ~FlightModeCond() {}
+	virtual ~FlightModeCond() { m_result = 0; }
 
 	virtual void Notify(SceInt32 result)
 	{
 		m_result = result;
-		m_cond.Notify();
+		thread::Cond::Notify();
 	}
 
-	thread::Cond m_cond;
 	SceInt32 m_result;
 };
 
@@ -189,7 +188,7 @@ public:
 		if (mode == 1) {
 			FlightModeErrorJob *job = static_cast<FlightModeErrorJob *>(userData);
 			job->m_cond.m_result = result;
-			job->m_cond.m_cond.Notify();
+			job->m_cond.thread::Cond::Notify();
 		}
 	}
 
@@ -210,7 +209,7 @@ public:
 		m_mutex.Lock();
 		sceShellUtilRegisterEventHandler(onShellUtilEvent, this);
 		sceShellUtilLock(0x17u);
-		m_cond.m_cond.Wait(0);
+		m_cond.Wait(0);
 		sceShellUtilRegisterEventHandler(NULL, NULL);
 		m_mutex.Unlock();
 		return 0;
@@ -395,7 +394,7 @@ public:
 		}
 		bool waitBt = (mode == 3) ? ((cfg & 9) != 0) : ((cfg & 0x80) != 0);
 		if (waitBt) {
-			if (m_cond.m_cond.Wait(20000) != 0) {
+			if (m_cond.Wait(20000) != 0) {
 				m_mutex.Unlock();
 				return (SceInt32)0x801008E0u;
 			}
@@ -414,7 +413,7 @@ public:
 			m_mutex.Unlock();
 			return ret;
 		}
-		if (m_cond.m_cond.Wait(80000) != 0) {
+		if (m_cond.Wait(80000) != 0) {
 			sceWlanGetConfiguration();
 			m_mutex.Unlock();
 			return (SceInt32)0x801008E0u;
