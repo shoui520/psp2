@@ -599,35 +599,39 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 		}
 	}
 
-	_Node *newnode = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
+	node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 #ifndef PAF_BUILD_2014
-	if (newnode == NULL)
+	if (node == NULL)
 		PAF_NODE_REPORT_FAILURE();
-	if (newnode == NULL)
-		return head;
+	if (node != NULL) {
 #endif
-	new (newnode) _Node(where, head, head, val);
-	if (dir == 0) {
-		_Node *root = head;
+		new (node) _Node(where, head, head, val);
+		if (dir == 0) {
+			_Node *root = head;
 
-		root->parent = newnode;
-		root->left = newnode;
-		root->right = newnode;
-	} else if (dir < 0) {
-		where->left = newnode;
-		if (where == head->left)
-			head->left = newnode;
+			root->parent = node;
+			root->left = node;
+			root->right = node;
+		} else if (dir < 0) {
+			where->left = node;
+			if (where == head->left)
+				head->left = node;
+		} else {
+			where->right = node;
+			if (where == head->right)
+				head->right = node;
+		}
+		++count;
+		_Rebalance(node);
+		if (inserted != NULL)
+			*inserted = true;
+#ifndef PAF_BUILD_2014
 	} else {
-		where->right = newnode;
-		if (where == head->right)
-			head->right = newnode;
+		node = head;
 	}
-	++count;
-	_Rebalance(newnode);
-	if (inserted != NULL)
-		*inserted = true;
-	return newnode;
+#endif
+	return node;
 }
 
 /* PAF_TREE_INLINE_FIND: find is inlined into its callers (av_content_handler) */
