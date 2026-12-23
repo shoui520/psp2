@@ -147,7 +147,6 @@ public:
 	void OnNpSigninDone(SceInt32 result);
 	void OnInetEvent(SceInt32 eventType, SceInt32 arg);
 	void OnAdhocEvent(SceInt32 eventType, SceInt32 arg);
-	void OnMainThreadTick(void);
 	void OnStepTimeout(void);
 
 private:
@@ -161,6 +160,11 @@ private:
 		{
 		}
 		virtual ~HttpConnectionJob() {}
+		virtual void Cancel(void)
+		{
+			m_owner->m_testModeFlags = 1;
+			job::JobItem::Cancel();
+		}
 		virtual SceInt32 Run(void) { return m_owner->RunHttpCheck(); }
 		virtual void Finish(SceInt32 result)
 		{
@@ -486,24 +490,42 @@ void WifiApConnTestPageHandler::StartStepTimer(void)
 	m_timerWidget->SetTimerListener(0x01000001, 60000.0f, new ui::EventCBListener(OnStepTimeoutCb, this));
 }
 
+#define WIFI_TEST_FIND_CHILD(Type, parent, idExpr) \
+	(((parent)->FindChild((idExpr), 0) != NULL && \
+	  (parent)->FindChild((idExpr), 0)->IsInherit(Type::TypeName())) \
+	 ? static_cast<Type *>((parent)->FindChild((idExpr), 0)) : NULL)
+
 void WifiApConnTestPageHandler::ScrollToStep(SceInt32 step)
 {
 	if (m_listView == NULL)
 		return;
-	const char *itemName = NULL;
+	ui::ListItem *item = NULL;
 	switch (step) {
-	case 1: itemName = "id_obtain_ipaddress"; break;
-	case 2: itemName = "id_internet_conn"; break;
-	case 3: itemName = "id_psn_signin"; break;
-	case 4: itemName = "id_nat_type"; break;
-	case 5: itemName = "id_conn_speed_upload"; break;
-	case 6: itemName = "id_conn_speed_download"; break;
-	case 8: itemName = "predicted_speed_desc"; break;
-	default: return;
+	case 1:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_obtain_ipaddress"));
+		break;
+	case 2:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_internet_conn"));
+		break;
+	case 3:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_psn_signin"));
+		break;
+	case 4:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_nat_type"));
+		break;
+	case 5:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_conn_speed_upload"));
+		break;
+	case 6:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("id_conn_speed_download"));
+		break;
+	case 8:
+		item = WIFI_TEST_FIND_CHILD(ui::ListItem, m_listView, IDParam("predicted_speed_desc"));
+		break;
+	default:
+		break;
 	}
-	ui::Widget *w = m_listView->FindChild(IDParam(itemName), 0);
-	if (w != NULL && w->IsInherit(ui::ListItem::TypeName())) {
-		ui::ListItem *item = (ui::ListItem *)w;
+	if (item != NULL) {
 		SceInt32 idx = item->GetCellIndex();
 		if (idx > 0) {
 			Timer *t = new Timer();
@@ -740,10 +762,10 @@ SceInt32 WifiApConnTestPageHandler::onElementCreated(const char *elementId, void
 		else if (m_step == 3)
 			AttachItemBusy(widget);
 		if (ScePafMisc_C51EF81D() & 1) {
-			ui::Widget *t = widget->FindChild(IDParam(0x2FBCDEAEu), 0);
-			if (t != NULL && t->IsInherit(ui::Text::TypeName())) {
-				((ui::Text *)t)->SetStyleAttribute((graph::TextStyleAttribute)14, 0, 0, false);
-				((ui::Text *)t)->SetLayoutAttribute((graph::TextLayoutAttribute)18, false);
+			ui::Text *t = WIFI_TEST_FIND_CHILD(ui::Text, widget, IDParam("", 0x2FBCDEAEu));
+			if (t != NULL) {
+				t->SetStyleAttribute((graph::TextStyleAttribute)14, 0, 0, false);
+				t->SetLayoutAttribute((graph::TextLayoutAttribute)18, false);
 			}
 		}
 	}
@@ -758,12 +780,40 @@ SceInt32 WifiApConnTestPageHandler::onElementCreated(const char *elementId, void
 			RemoveItemBusy(widget);
 		else if (m_step == 6)
 			AttachItemBusy(widget);
+		if (wifiGetPlugin()->m_locale == 4) {
+			ui::Text *t = WIFI_TEST_FIND_CHILD(ui::Text, widget, IDParam("", 0x2FBCDEAEu));
+			if (t != NULL)
+				scePafWidgetSetFontSize(t, 26.0f, (graph::TextStyleAttribute)1, 0, 0);
+		}
+		if ((ScePafMisc_C51EF81D() & 1) &&
+		    (wifiGetPlugin()->m_locale == 14 || wifiGetPlugin()->m_locale == 4 ||
+		     wifiGetPlugin()->m_locale == 13)) {
+			ui::Text *t = WIFI_TEST_FIND_CHILD(ui::Text, widget, IDParam("", 0x2FBCDEAEu));
+			if (t != NULL) {
+				t->SetStyleAttribute((graph::TextStyleAttribute)14, 0, 0, false);
+				t->SetLayoutAttribute((graph::TextLayoutAttribute)18, false);
+			}
+		}
 	}
 	if (sce_paf_strcmp(elementId, "id_conn_speed_upload") == 0) {
 		if (m_uploadDone)
 			RemoveItemBusy(widget);
 		else if (m_step == 5)
 			AttachItemBusy(widget);
+		if (wifiGetPlugin()->m_locale == 4) {
+			ui::Text *t = WIFI_TEST_FIND_CHILD(ui::Text, widget, IDParam("", 0x2FBCDEAEu));
+			if (t != NULL)
+				scePafWidgetSetFontSize(t, 26.0f, (graph::TextStyleAttribute)1, 0, 0);
+		}
+		if ((ScePafMisc_C51EF81D() & 1) &&
+		    (wifiGetPlugin()->m_locale == 14 || wifiGetPlugin()->m_locale == 4 ||
+		     wifiGetPlugin()->m_locale == 13)) {
+			ui::Text *t = WIFI_TEST_FIND_CHILD(ui::Text, widget, IDParam("", 0x2FBCDEAEu));
+			if (t != NULL) {
+				t->SetStyleAttribute((graph::TextStyleAttribute)14, 0, 0, false);
+				t->SetLayoutAttribute((graph::TextLayoutAttribute)18, false);
+			}
+		}
 	}
 	if (sce_paf_strcmp(elementId, kOkButtonId) == 0)
 		UIManager::setFooterButtonStatus(0, kOkButtonId);
@@ -1244,7 +1294,7 @@ SceInt32 WifiApConnTestPageHandler::PollNatType(bool *failed)
 	sce_paf_memset(natInfo, 0, sizeof(natInfo));
 	natInfo[0] = sizeof(natInfo);
 
-	SceInt32 ret = WifiNetCtl::GetInstance()->GetNatInfo(0, natInfo);
+	SceInt32 ret = WifiNetCtl::GetInstance()->GetNatTypeInfo(natInfo);
 	if (ret != 0)
 		return ret;
 
@@ -1315,152 +1365,146 @@ void WifiApConnTestPageHandler::PollConfName(void)
 	}
 }
 
-void WifiApConnTestPageHandler::OnMainThreadTick(void)
+void WifiApConnTestPageHandler::OnMainThreadTickCb(void *userData)
 {
+	WifiApConnTestPageHandler *self = (WifiApConnTestPageHandler *)userData;
 	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
 
-	if (!m_isMobile) {
+	if (!self->m_isMobile) {
 		SceUInt32 buf[64];
 		sce_paf_memset(buf, 0, sizeof(buf));
 		if (ctl->GetInfo(2, buf) == 0) {
 			if (buf[0] == 2) {
-				m_isMobile = true;
+				self->m_isMobile = true;
 				UIManager::reloadElement("id_name", false);
 				UIManager::reloadElement("id_ssid", false);
 			} else {
-				m_isMobile = false;
+				self->m_isMobile = false;
 			}
 		}
 	}
 
-	if (m_selectedApIdx >= 0) {
-		m_connMode = 1;
+	if (self->m_selectedApIdx >= 0) {
+		self->m_connMode = 1;
 	} else if (wifiIsEasySetupMode()) {
-		m_connMode = 2;
+		self->m_connMode = 2;
 	} else {
 		SceUInt32 buf[64];
 		sce_paf_memset(buf, 0, sizeof(buf));
 		if (ctl->GetInfo(2, buf) == 0) {
 			if (buf[0] == 0)
-				m_connMode = 1;
+				self->m_connMode = 1;
 			else if (buf[0] == 1)
-				m_connMode = 2;
+				self->m_connMode = 2;
 			else if (buf[0] == 2)
-				m_connMode = 3;
+				self->m_connMode = 3;
 		}
 	}
 
-	if (m_connMode == 2) {
-		if (!m_nameLoaded) {
+	if (self->m_connMode == 2) {
+		if (!self->m_nameLoaded) {
 			UIManager::reloadElement("id_name", false);
-			m_nameLoaded = true;
+			self->m_nameLoaded = true;
 		}
-		if (!m_ssidLoaded) {
+		if (!self->m_ssidLoaded) {
 			UIManager::reloadElement("id_ssid", false);
-			m_ssidLoaded = true;
+			self->m_ssidLoaded = true;
 		}
 	}
 
-	switch (m_step) {
+	switch (self->m_step) {
 	case 1:
-		if (!m_isMobile) {
-			if (!m_nameLoaded)
-				PollConfName();
-			if (!m_ssidLoaded)
-				PollSsid();
+		if (!self->m_isMobile) {
+			if (!self->m_nameLoaded)
+				self->PollConfName();
+			if (!self->m_ssidLoaded)
+				self->PollSsid();
 		}
 		{
 			SceInt32 state = -1;
-			if (wifiNetCtlInetGetState(&state) >= 0 && state >= 2 && m_lastInetState != state) {
-				m_lastInetState = state;
+			if (wifiNetCtlInetGetState(&state) >= 0 && state >= 2 &&
+			    self->m_lastInetState != state) {
+				self->m_lastInetState = state;
 				if (state == 2) {
-					m_ipPhase = 2;
-					SetStatusMessageId(0xC692B45Cu);
+					self->m_ipPhase = 2;
+					self->SetStatusMessageId(0xC692B45Cu);
 				} else if (state == 3) {
-					m_ipPhase = 4;
-					SetStatusMessageId(0xDF322BF4u);
+					self->m_ipPhase = 4;
+					self->SetStatusMessageId(0xDF322BF4u);
 				} else if (state == 4) {
-					m_ipPhase = 5;
+					self->m_ipPhase = 5;
 				}
 			}
 		}
 		break;
 
 	case 4:
-		if (!m_natDone) {
-			if (m_errorCode == (SceInt32)0x80102327) {
-				m_step = 8;
-				m_natDone = true;
-				const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-				if (s != NULL)
-					m_natType = s;
+		if (!self->m_natDone) {
+			if (self->m_errorCode == (SceInt32)0x80102327) {
+				self->m_step = 8;
+				self->m_natDone = true;
+				self->m_natType = wifiGetString(IDParam("", 0x2486D6FCu));
 				UIManager::reloadElement("id_nat_type", false);
 			} else {
 				bool failed = false;
-				SceInt32 ret = PollNatType(&failed);
+				SceInt32 ret = self->PollNatType(&failed);
 				if (ret >= 0) {
-					if (m_natDone) {
+					if (self->m_natDone) {
 						if (failed)
-							m_canceled = true;
+							self->m_canceled = true;
 						else
-							StartBandwidthStep(6);
+							self->StartBandwidthStep(6);
 					}
 				} else {
-					m_natDone = true;
-					const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-					if (s != NULL)
-						m_natType = s;
+					self->m_natDone = true;
+					self->m_natType = wifiGetString(IDParam("", 0x2486D6FCu));
 					UIManager::reloadElement("id_nat_type", false);
-					if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-						m_errorCode = ret;
-						ShowErrorDetail(ret);
+					if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+						self->m_errorCode = ret;
+						self->ShowErrorDetail(ret);
 					}
-					FinishTestUi();
-					m_canceled = true;
+					self->FinishTestUi();
+					self->m_canceled = true;
 				}
 			}
 		}
 		break;
 
 	case 6:
-		if (!m_downloadDone) {
+		if (!self->m_downloadDone) {
 			SceInt32 st = ctl->GetBandwidthTestStatus();
-			if (st >= 0 && m_lastBwState != st) {
-				m_lastBwState = st;
+			if (st >= 0 && self->m_lastBwState != st) {
+				self->m_lastBwState = st;
 				if (st == 2) {
-					m_downloadDone = true;
+					self->m_downloadDone = true;
 					WifiConnTestBandwidthResult res;
 					sce_paf_memset(&res, 0, sizeof(res));
 					ctl->ShutdownBandwidthTest(&res);
-					if (m_canceled) {
-						RegisterNetCtlHandlers();
-						m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
+					if (self->m_canceled) {
+						self->RegisterNetCtlHandlers();
+						self->m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
 					} else {
-						StopStepTimer();
-						if (m_errorCode == (SceInt32)0x80102327) {
-							m_step = 8;
-							const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-							if (s != NULL)
-								m_speedDown = s;
-							ScrollToStep(8);
-							FinishTestUi();
+						self->StopStepTimer();
+						if (self->m_errorCode == (SceInt32)0x80102327) {
+							self->m_step = 8;
+							self->m_speedDown = wifiGetString(IDParam("", 0x2486D6FCu));
+							self->ScrollToStep(8);
+							self->FinishTestUi();
 						} else if (res.errorCode < 0 && res.speedBps == 0.0f) {
-							const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-							if (s != NULL)
-								m_speedDown = s;
-							if (m_errorCode >= 0) {
-								if (!m_canceled) {
-									m_errorCode = res.errorCode;
-									ShowErrorDetail(res.errorCode);
+							self->m_speedDown = wifiGetString(IDParam("", 0x2486D6FCu));
+							if (self->m_errorCode >= 0) {
+								if (!self->m_canceled) {
+									self->m_errorCode = res.errorCode;
+									self->ShowErrorDetail(res.errorCode);
 								}
-							} else if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-								ShowErrorDetail(m_errorCode);
+							} else if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+								self->ShowErrorDetail(self->m_errorCode);
 							}
-							ScrollToStep(8);
-							FinishTestUi();
+							self->ScrollToStep(8);
+							self->FinishTestUi();
 						} else {
-							m_speedDown = FormatSpeed(res.speedBps);
-							StartBandwidthStep(5);
+							self->m_speedDown = self->FormatSpeed(res.speedBps);
+							self->StartBandwidthStep(5);
 						}
 						UIManager::reloadElement("id_conn_speed_download", false);
 					}
@@ -1470,44 +1514,40 @@ void WifiApConnTestPageHandler::OnMainThreadTick(void)
 		break;
 
 	case 5:
-		if (!m_uploadDone) {
+		if (!self->m_uploadDone) {
 			SceInt32 st = ctl->GetBandwidthTestStatus();
-			if (st >= 0 && m_lastBwState != st) {
-				m_lastBwState = st;
+			if (st >= 0 && self->m_lastBwState != st) {
+				self->m_lastBwState = st;
 				if (st == 2) {
-					m_uploadDone = true;
+					self->m_uploadDone = true;
 					WifiConnTestBandwidthResult res;
 					sce_paf_memset(&res, 0, sizeof(res));
 					ctl->ShutdownBandwidthTest(&res);
-					if (m_canceled) {
-						RegisterNetCtlHandlers();
-						m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
+					if (self->m_canceled) {
+						self->RegisterNetCtlHandlers();
+						self->m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
 					} else {
-						StopStepTimer();
-						if (m_errorCode == (SceInt32)0x80102327) {
-							const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-							if (s != NULL)
-								m_speedUp = s;
+						self->StopStepTimer();
+						if (self->m_errorCode == (SceInt32)0x80102327) {
+							self->m_speedUp = wifiGetString(IDParam("", 0x2486D6FCu));
 						} else if (res.errorCode >= 0) {
-							m_speedUp = FormatSpeed(res.speedBps);
-							SetStatusMessageId(0x648AF0AFu);
+							self->m_speedUp = self->FormatSpeed(res.speedBps);
+							self->SetStatusMessageId(0x648AF0AFu);
 						} else {
-							const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-							if (s != NULL)
-								m_speedUp = s;
-							if (m_errorCode >= 0) {
-								if (!m_canceled) {
-									m_errorCode = res.errorCode;
-									ShowErrorDetail(res.errorCode);
+							self->m_speedUp = wifiGetString(IDParam("", 0x2486D6FCu));
+							if (self->m_errorCode >= 0) {
+								if (!self->m_canceled) {
+									self->m_errorCode = res.errorCode;
+									self->ShowErrorDetail(res.errorCode);
 								}
-							} else if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-								ShowErrorDetail(m_errorCode);
+							} else if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+								self->ShowErrorDetail(self->m_errorCode);
 							}
 						}
 						UIManager::reloadElement("id_conn_speed_upload", false);
-						ScrollToStep(8);
-						m_step = 8;
-						FinishTestUi();
+						self->ScrollToStep(8);
+						self->m_step = 8;
+						self->FinishTestUi();
 					}
 				}
 			}
@@ -1517,11 +1557,6 @@ void WifiApConnTestPageHandler::OnMainThreadTick(void)
 	default:
 		break;
 	}
-}
-
-void WifiApConnTestPageHandler::OnMainThreadTickCb(void *userData)
-{
-	((WifiApConnTestPageHandler *)userData)->OnMainThreadTick();
 }
 
 void WifiApConnTestPageHandler::OnStepTimeout(void)

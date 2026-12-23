@@ -45,14 +45,14 @@ public:
 	~WifiEncodedStr() { ScePafMisc_B45A7521(&m_enc); }
 
 	paf::string GetString() const { return paf::string(ScePafMisc_A7C6AF5C(&m_enc)); }
-	paf::wstring GetWString() const { return paf::wstring(ScePafMisc_53948F03(&m_enc)); }
+	paf::wstring GetWString() const { return ScePafMisc_1BE491D4(&m_enc); }
 	const char *c_str() const { return ScePafMisc_A7C6AF5C(&m_enc); }
 	const wchar_t *wc_str() const { return ScePafMisc_53948F03(&m_enc); }
 
 	static inline void AssignFromUtf8(paf::wstring &dst, const char *utf8)
 	{
 		paf::common::EncodedString enc;
-		dst = ScePafMisc_53948F03(ScePafMisc_C11CB5E4(&enc, utf8, 1));
+		dst = ScePafMisc_1BE491D4(ScePafMisc_C11CB5E4(&enc, utf8, 1));
 		ScePafMisc_B45A7521(&enc);
 	}
 

@@ -4,9 +4,6 @@
 #include "wifi_settings_internal.h"
 #include <net/net.h>
 
-extern "C" {
-}
-
 using namespace paf;
 
 namespace {
@@ -61,7 +58,7 @@ private:
 	void UpdateIpConfigSetting(void);
 	void UpdateSecurity(void);
 	void UpdateDevice(void);
-	void RefreshAll(void);
+	inline __attribute__((always_inline)) void RefreshAll(void);
 
 	static void OnRefreshTimerCb(SceInt32 type, ui::Handler *self, ui::Event *ev, void *userData);
 
@@ -117,7 +114,7 @@ SceInt32 WifiApConnStatePageHandler::onPageOpen(const char *pageId)
 	if (sce_paf_strcmp(pageId, "page_wifi_ap_conn_state") == 0) {
 		Plugin *plugin = Plugin::Find("wifi_settings_plugin");
 		ui::Widget *root = plugin->PageRoot(IDParam("page_wifi_ap_conn_state"));
-		ui::Widget *listView = root->FindChild(IDParam(0x90531F74u), 0);
+		ui::Widget *listView = root->FindChild(IDParam("", 0x90531F74u), 0);
 		if (listView != NULL) {
 			listView->SetFocus(NULL);
 		}
@@ -205,10 +202,10 @@ SceInt32 WifiApConnStatePageHandler::onGetValue(const char *elementId, void *val
 {
 	if (sce_paf_strcmp(elementId, "id_network") == 0) {
 		if (wifiIsDolce()) {
-			WifiEncodedStr title(wifiGetString(IDParam(0x3654751Eu)));
+			WifiEncodedStr title(wifiGetString(IDParam("", 0x3654751Eu)));
 			SceAppSettings_5FD4997E((Element *)value, "title", title.GetString().c_str());
 			if (wifiIsWiredConnected()) {
-				WifiEncodedStr lan(wifiGetString(IDParam(0xAA4C3F7Eu)));
+				WifiEncodedStr lan(wifiGetString(IDParam("", 0xAA4C3F7Eu)));
 				SceAppSettings_736A13B1((Element *)value, lan.GetString().c_str());
 				return 0;
 			}
@@ -231,7 +228,7 @@ SceInt32 WifiApConnStatePageHandler::onGetValue(const char *elementId, void *val
 	    sce_paf_strcmp(elementId, "id_wpa_key") == 0 ||
 	    sce_paf_strcmp(elementId, "id_auth_key") == 0) {
 		if (m_device == 1 && sce_paf_strcmp(elementId, "id_auth_key") != 0) {
-			WifiEncodedStr none(wifiGetString(IDParam(0xAF471967u)));
+			WifiEncodedStr none(wifiGetString(IDParam("", 0xAF471967u)));
 			SceAppSettings_736A13B1((Element *)value, none.GetString().c_str());
 		} else {
 			SceAppSettings_736A13B1((Element *)value, "********");
@@ -278,379 +275,381 @@ void WifiApConnStatePageHandler::StartRefreshTimer(void)
 
 void WifiApConnStatePageHandler::UpdateNatType(void)
 {
-	m_natType.clear();
+	m_natType.assign(NULL, 0);
 	SceUInt32 natInfo[10];
 	sce_paf_memset(natInfo, 0, sizeof(natInfo));
 	natInfo[0] = sizeof(natInfo);
 
-	if (WifiNetCtl::GetInstance()->GetNatInfo(0, natInfo) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_natType = s;
+	if (WifiNetCtl::GetInstance()->GetNatTypeInfo(natInfo) != 0) {
+		m_natType = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 
 	switch (natInfo[4]) {
-	case 1: {
-		const wchar_t *s = wifiGetString(IDParam(0x5E258065u));
-		if (s != NULL)
-			m_natType = s;
+	case 1:
+		m_natType = wifiGetString(IDParam("", 0x5E258065u));
 		break;
-	}
-	case 2: {
-		const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
-		if (s != NULL)
-			m_natType = s;
+	case 2:
+		m_natType = wifiGetString(IDParam("", 0x2486D6FCu));
 		break;
-	}
 	case 3:
-		formatPercent1(m_natType, wifiGetString(IDParam(0xE1E9CDFAu)), L"1");
+		formatPercent1(m_natType, wifiGetString(IDParam("", 0xE1E9CDFAu)), L"1");
 		break;
 	case 4:
-		formatPercent1(m_natType, wifiGetString(IDParam(0xE1E9CDFAu)), L"2");
+		formatPercent1(m_natType, wifiGetString(IDParam("", 0xE1E9CDFAu)), L"2");
 		break;
 	case 5:
-		formatPercent1(m_natType, wifiGetString(IDParam(0xE1E9CDFAu)), L"3");
+		formatPercent1(m_natType, wifiGetString(IDParam("", 0xE1E9CDFAu)), L"3");
 		break;
-	default: {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_natType = s;
+	default:
+		m_natType = wifiGetString(IDParam("", 0xAF471967u));
 		break;
-	}
-	}
-}
-
-static void assignAutoOrNone(wstring &dst, SceInt32 ipConfig)
-{
-	SceUInt32 hash = (ipConfig == 0 || ipConfig == 2) ? 0x90EB777Fu : 0xAF471967u;
-	const wchar_t *s = wifiGetString(IDParam(hash));
-	if (s != NULL)
-		dst = s;
-}
-
-static void assignNetCtlStringInfo(wstring &dst, SceInt32 code)
-{
-	dst.clear();
-	char buf[256];
-	sce_paf_memset(buf, 0, sizeof(buf));
-	if (WifiNetCtl::GetInstance()->GetInfo(code, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			dst = s;
-	} else {
-		WifiEncodedStr str(buf);
-		dst = str.GetWString();
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateSecondaryDns(void)
 {
-	m_secondaryDns.clear();
+	m_secondaryDns.assign(NULL, 0);
 	char buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(19, buf) != 0) {
-		assignAutoOrNone(m_secondaryDns, m_ipConfig);
+		if (m_ipConfig == 0 || m_ipConfig == 2) {
+			m_secondaryDns = wifiGetString(IDParam("", 0x90EB777Fu));
+		} else if (m_ipConfig == 1) {
+			m_secondaryDns = wifiGetString(IDParam("", 0xAF471967u));
+		} else {
+			m_secondaryDns = wifiGetString(IDParam("", 0xAF471967u));
+		}
 	} else {
-		WifiEncodedStr str(buf);
-		m_secondaryDns = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_secondaryDns, buf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdatePrimaryDns(void)
 {
-	m_primaryDns.clear();
+	m_primaryDns.assign(NULL, 0);
 	char buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(18, buf) != 0) {
-		assignAutoOrNone(m_primaryDns, m_ipConfig);
+		if (m_ipConfig == 0 || m_ipConfig == 2) {
+			m_primaryDns = wifiGetString(IDParam("", 0x90EB777Fu));
+		} else if (m_ipConfig == 1) {
+			m_primaryDns = wifiGetString(IDParam("", 0xAF471967u));
+		} else {
+			m_primaryDns = wifiGetString(IDParam("", 0xAF471967u));
+		}
 	} else {
-		WifiEncodedStr str(buf);
-		m_primaryDns = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_primaryDns, buf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateDefaultRoute(void)
 {
-	m_defaultRoute.clear();
+	m_defaultRoute.assign(NULL, 0);
 	char buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(17, buf) != 0) {
-		assignAutoOrNone(m_defaultRoute, m_ipConfig);
+		if (m_ipConfig == 0 || m_ipConfig == 2) {
+			m_defaultRoute = wifiGetString(IDParam("", 0x90EB777Fu));
+		} else if (m_ipConfig == 1) {
+			m_defaultRoute = wifiGetString(IDParam("", 0xAF471967u));
+		} else {
+			m_defaultRoute = wifiGetString(IDParam("", 0xAF471967u));
+		}
 	} else {
-		WifiEncodedStr str(buf);
-		m_defaultRoute = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_defaultRoute, buf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateNetmask(void)
 {
-	m_netmask.clear();
+	m_netmask.assign(NULL, 0);
 	char buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(16, buf) != 0) {
-		assignAutoOrNone(m_netmask, m_ipConfig);
+		if (m_ipConfig == 0 || m_ipConfig == 2) {
+			m_netmask = wifiGetString(IDParam("", 0x90EB777Fu));
+		} else if (m_ipConfig == 1) {
+			m_netmask = wifiGetString(IDParam("", 0xAF471967u));
+		} else {
+			m_netmask = wifiGetString(IDParam("", 0xAF471967u));
+		}
 	} else {
-		WifiEncodedStr str(buf);
-		m_netmask = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_netmask, buf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateIpAddress(void)
 {
-	m_ipAddress.clear();
+	m_ipAddress.assign(NULL, 0);
 	char buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(15, buf) != 0) {
 		if (m_ipConfig == 0 || m_ipConfig == 2) {
-			const wchar_t *s = wifiGetString(IDParam(0x90EB777Fu));
-			if (s != NULL)
-				m_ipAddrSetting = s;
+			m_ipAddrSetting = wifiGetString(IDParam("", 0x90EB777Fu));
+		} else if (m_ipConfig == 1) {
+			m_ipAddress = wifiGetString(IDParam("", 0xAF471967u));
 		} else {
-			const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-			if (s != NULL)
-				m_ipAddress = s;
+			m_ipAddress = wifiGetString(IDParam("", 0xAF471967u));
 		}
 	} else {
-		WifiEncodedStr str(buf);
-		m_ipAddress = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_ipAddress, buf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateHttpProxyPort(void)
 {
-	m_httpProxyPort.clear();
+	m_httpProxyPort.assign(NULL, 0);
+	char num[6];
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(22, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_httpProxyPort = s;
+		m_httpProxyPort = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
-		char num[6];
 		sce_paf_memset(num, 0, sizeof(num));
 		sce_paf_snprintf(num, sizeof(num), "%ld", buf[0]);
-		WifiEncodedStr str(num);
-		m_httpProxyPort = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_httpProxyPort, num);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateHttpProxyServer(void)
 {
-	assignNetCtlStringInfo(m_httpProxyServer, 21);
+	m_httpProxyServer.assign(NULL, 0);
+	char buf[256];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (WifiNetCtl::GetInstance()->GetInfo(21, buf) != 0) {
+		m_httpProxyServer = wifiGetString(IDParam("", 0xAF471967u));
+	} else {
+		WifiEncodedStr::AssignFromUtf8(m_httpProxyServer, buf);
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateAuthName(void)
 {
-	assignNetCtlStringInfo(m_authName, 14);
+	m_authName.assign(NULL, 0);
+	char buf[256];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (WifiNetCtl::GetInstance()->GetInfo(14, buf) != 0) {
+		m_authName = wifiGetString(IDParam("", 0xAF471967u));
+	} else {
+		WifiEncodedStr::AssignFromUtf8(m_authName, buf);
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateDhcpHostname(void)
 {
-	assignNetCtlStringInfo(m_dhcpHostname, 13);
+	m_dhcpHostname.assign(NULL, 0);
+	char buf[256];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (WifiNetCtl::GetInstance()->GetInfo(13, buf) != 0) {
+		m_dhcpHostname = wifiGetString(IDParam("", 0xAF471967u));
+	} else {
+		WifiEncodedStr::AssignFromUtf8(m_dhcpHostname, buf);
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateMtu(void)
 {
-	m_mtu.clear();
+	m_mtu.assign(NULL, 0);
+	char num[5];
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(4, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_mtu = s;
+		m_mtu = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
-		char num[5];
 		sce_paf_memset(num, 0, sizeof(num));
 		sce_paf_snprintf(num, sizeof(num), "%ld", buf[0]);
-		WifiEncodedStr str(num);
-		m_mtu = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_mtu, num);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateMacAddress(void)
 {
-	m_macAddress.clear();
+	m_macAddress.assign(NULL, 0);
 	SceNetEtherAddr addr;
 	SceUInt8 buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(3, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_macAddress = s;
+		m_macAddress = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
 		sce_paf_memcpy(&addr, buf, sizeof(addr));
 		char strBuf[64];
 		strBuf[0] = '\0';
 		sceNetEtherNtostr(&addr, strBuf, sizeof(strBuf));
-		WifiEncodedStr str(strBuf);
-		m_macAddress = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_macAddress, strBuf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateChannel(void)
 {
-	m_channel.clear();
+	m_channel.assign(NULL, 0);
+	if (m_device == 1) {
+		m_channel = wifiGetString(IDParam("", 0xAF471967u));
+		return;
+	}
+	char num[3];
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
-	if (m_device == 1 || WifiNetCtl::GetInstance()->GetInfo(11, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_channel = s;
+	if (WifiNetCtl::GetInstance()->GetInfo(11, buf) != 0) {
+		m_channel = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
-		char num[3];
 		sce_paf_memset(num, 0, sizeof(num));
 		sce_paf_snprintf(num, sizeof(num), "%ld", buf[0]);
-		WifiEncodedStr str(num);
-		m_channel = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_channel, num);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateRssi(void)
 {
-	m_rssi.clear();
+	m_rssi.assign(NULL, 0);
 	if (m_device == 1) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_rssi = s;
+		m_rssi = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(10, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_rssi = s;
+		m_rssi = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
 		wchar_t num[10];
 		sce_paf_memset(num, 0, 10);
 		sce_paf_swprintf(num, 10, L"%ld", buf[0]);
-		formatPercent1(m_rssi, wifiGetString(IDParam(0xFA3A46EEu)), num);
+		formatPercent1(m_rssi, wifiGetString(IDParam("", 0xFA3A46EEu)), num);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateBssid(void)
 {
-	m_bssid.clear();
+	m_bssid.assign(NULL, 0);
 	if (m_device == 1) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_bssid = s;
+		m_bssid = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	SceUInt8 buf[256];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(6, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_bssid = s;
+		m_bssid = wifiGetString(IDParam("", 0xAF471967u));
 	} else {
 		SceNetEtherAddr addr;
 		sce_paf_memcpy(&addr, buf, sizeof(addr));
 		char strBuf[64];
 		strBuf[0] = '\0';
 		sceNetEtherNtostr(&addr, strBuf, sizeof(strBuf));
-		WifiEncodedStr str(strBuf);
-		m_bssid = str.GetWString();
+		WifiEncodedStr::AssignFromUtf8(m_bssid, strBuf);
 	}
 }
 
 void WifiApConnStatePageHandler::UpdateSsid(void)
 {
-	m_ssid.clear();
+	m_ssid.assign(NULL, 0);
 	if (m_device == 1) {
 		m_ssid = L"-";
 		return;
 	}
-	assignNetCtlStringInfo(m_ssid, 7);
+	char buf[256];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (WifiNetCtl::GetInstance()->GetInfo(7, buf) != 0) {
+		m_ssid = wifiGetString(IDParam("", 0xAF471967u));
+	} else {
+		WifiEncodedStr::AssignFromUtf8(m_ssid, buf);
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateConfName(void)
 {
-	assignNetCtlStringInfo(m_confName, 1);
+	m_confName.assign(NULL, 0);
+	char buf[256];
+	sce_paf_memset(buf, 0, sizeof(buf));
+	if (WifiNetCtl::GetInstance()->GetInfo(1, buf) != 0) {
+		m_confName = wifiGetString(IDParam("", 0xAF471967u));
+	} else {
+		WifiEncodedStr::AssignFromUtf8(m_confName, buf);
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateHttpProxySetting(void)
 {
 	m_httpProxyFlag = -1;
-	m_httpProxySetting.clear();
+	m_httpProxySetting.assign(NULL, 0);
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(20, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_httpProxySetting = s;
+		m_httpProxySetting = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	m_httpProxyFlag = (SceInt32)buf[0];
-	SceUInt32 hash = 0xAF471967u;
-	if (m_httpProxyFlag == 1)
-		hash = 0xA4FD07FCu;
-	else if (m_httpProxyFlag == 0)
-		hash = 0xA9F8D581u;
-	const wchar_t *s = wifiGetString(IDParam(hash));
-	if (s != NULL)
-		m_httpProxySetting = s;
+	if (m_httpProxyFlag == 1) {
+		m_httpProxySetting = wifiGetString(IDParam("", 0xA4FD07FCu));
+	} else if (m_httpProxyFlag == 0) {
+		m_httpProxySetting = wifiGetString(IDParam("", 0xA9F8D581u));
+	} else {
+		m_httpProxySetting = wifiGetString(IDParam("", 0xAF471967u));
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateIpConfigSetting(void)
 {
 	m_ipConfig = -1;
-	m_ipAddrSetting.clear();
+	m_ipAddrSetting.assign(NULL, 0);
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(12, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_ipAddrSetting = s;
+		m_ipAddrSetting = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	m_ipConfig = (SceInt32)buf[0];
-	SceUInt32 hash = 0xAF471967u;
-	if (m_ipConfig == 0)
-		hash = 0x90EB777Fu;
-	else if (m_ipConfig == 1)
-		hash = 0x8361A949u;
-	else if (m_ipConfig == 2)
-		hash = 0x0B56C5DCu;
-	const wchar_t *s = wifiGetString(IDParam(hash));
-	if (s != NULL)
-		m_ipAddrSetting = s;
+	if (m_ipConfig == 0) {
+		m_ipAddrSetting = wifiGetString(IDParam("", 0x90EB777Fu));
+	} else if (m_ipConfig == 1) {
+		m_ipAddrSetting = wifiGetString(IDParam("", 0x8361A949u));
+	} else if (m_ipConfig == 2) {
+		m_ipAddrSetting = wifiGetString(IDParam("", 0x0B56C5DCu));
+	} else {
+		m_ipAddrSetting = wifiGetString(IDParam("", 0xAF471967u));
+	}
 }
 
 void WifiApConnStatePageHandler::UpdateSecurity(void)
 {
 	m_securityType = -1;
-	m_security.clear();
+	m_security.assign(NULL, 0);
 	if (m_device != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_security = s;
+		m_security = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
 	if (WifiNetCtl::GetInstance()->GetInfo(8, buf) != 0) {
-		const wchar_t *s = wifiGetString(IDParam(0xAF471967u));
-		if (s != NULL)
-			m_security = s;
+		m_security = wifiGetString(IDParam("", 0xAF471967u));
 		return;
 	}
 	m_securityType = (SceInt32)buf[0];
-	SceUInt32 hash = 0xAF471967u;
 	switch (m_securityType) {
-	case 0: hash = 0x8B69CF2Fu; break;
-	case 1: hash = 0x6A8F019Fu; break;
-	case 2: hash = 0xD693B4EEu; break;
-	case 3: hash = 0xF3A9C70Cu; break;
-	case 4: hash = 0x26D7BDCBu; break;
-	case 5: hash = 0xCE8D3F9Eu; break;
-	case 6: hash = 0x4820E8ADu; break;
-	default: hash = 0xAF471967u; break;
+	case 0:
+		m_security = wifiGetString(IDParam("", 0x8B69CF2Fu));
+		break;
+	case 1:
+		m_security = wifiGetString(IDParam("", 0x6A8F019Fu));
+		break;
+	case 2:
+		m_security = wifiGetString(IDParam("", 0xD693B4EEu));
+		break;
+	case 3:
+		m_security = wifiGetString(IDParam("", 0xF3A9C70Cu));
+		break;
+	case 4:
+		m_security = wifiGetString(IDParam("", 0x26D7BDCBu));
+		break;
+	case 5:
+		m_security = wifiGetString(IDParam("", 0xCE8D3F9Eu));
+		break;
+	case 6:
+		m_security = wifiGetString(IDParam("", 0x4820E8ADu));
+		break;
+	default:
+		m_security = wifiGetString(IDParam("", 0xAF471967u));
+		break;
 	}
-	const wchar_t *s = wifiGetString(IDParam(hash));
-	if (s != NULL)
-		m_security = s;
 }
 
 void WifiApConnStatePageHandler::UpdateDevice(void)
@@ -658,22 +657,24 @@ void WifiApConnStatePageHandler::UpdateDevice(void)
 	m_device = -1;
 	SceUInt32 buf[64];
 	sce_paf_memset(buf, 0, sizeof(buf));
-	SceUInt32 hash = 0xF8D7E8CFu;
-	if (WifiNetCtl::GetInstance()->GetInfo(2, buf) == 0) {
+	if (WifiNetCtl::GetInstance()->GetInfo(2, buf) != 0) {
+		m_device = -1;
+		m_network = wifiGetString(IDParam("", 0xF8D7E8CFu));
+	} else {
 		m_device = (SceInt32)buf[0];
-		if (m_device == 2)
-			hash = 0x7C3576E5u;
-		else if (m_device == 0)
-			hash = 0x8F0CA453u;
-		else if (m_device == 1)
-			hash = 0xE464231Au;
+		if (m_device == 2) {
+			m_network = wifiGetString(IDParam("", 0x7C3576E5u));
+		} else if (m_device == 0) {
+			m_network = wifiGetString(IDParam("", 0x8F0CA453u));
+		} else if (m_device == 1) {
+			m_network = wifiGetString(IDParam("", 0xE464231Au));
+		} else {
+			m_network = wifiGetString(IDParam("", 0xF8D7E8CFu));
+		}
 	}
-	const wchar_t *s = wifiGetString(IDParam(hash));
-	if (s != NULL)
-		m_network = s;
 }
 
-void WifiApConnStatePageHandler::RefreshAll(void)
+inline __attribute__((always_inline)) void WifiApConnStatePageHandler::RefreshAll(void)
 {
 	UpdateDevice();
 	if (m_device == 2) {
