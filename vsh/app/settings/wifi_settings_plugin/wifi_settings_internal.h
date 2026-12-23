@@ -274,7 +274,7 @@ public:
 	SceInt32 GetResult(SceInt32 eventType, SceInt32 *errCode);
 	SceInt32 GetInfo(SceInt32 code, void *info);
 	SceInt32 GetNatInfo(SceInt32 code, void *info);
-	SceInt32 SetWlanPowerSave(SceInt32 mode);
+	SceInt32 GetNatTypeInfo(void *info);
 	SceInt32 SetWlanConfig(SceUInt32 config);
 	SceInt32 GetWlanConfig(void);
 	SceInt32 CheckNpSignin(void *arg);
@@ -592,7 +592,7 @@ SceInt32 wifiNetCtlScanGetSingleResult(void *bssInfo, SceInt32 a, SceInt32 b);
 SceInt32 wifiNetCtlScanGetMultiResult(void *list, SceInt32 maxCount);
 SceInt32 wifiNetCtlScanParseBss(void *entry, void *bssInfo, void *ieBuf, SceInt32 *ieLen);
 SceInt32 wifiNetCtlScanParseMultiBss(void *entry, void *bssInfo, void *ieBuf, SceInt32 *ieLen);
-SceInt32 wifiNetCtlSetWlanPowerSave(SceInt32 mode);
+SceInt32 wifiNetCtlInetGetNatTypeInfo(void *info);
 SceInt32 wifiWlanSetConfiguration(SceUInt32 config);
 SceUInt32 wifiWlanGetConfiguration(void);
 SceInt32 wifiNpCheckSignin(void *arg);

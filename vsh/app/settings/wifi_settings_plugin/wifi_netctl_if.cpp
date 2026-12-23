@@ -31,7 +31,7 @@ int32_t SceNetCtl_27932A1B(void *bssInfo, SceInt32 a, SceInt32 b);
 int32_t SceNetCtl_484EE0B2(void *list, SceInt32 maxCount);
 int32_t SceNetCtl_1A254169(void *entry, void *bssInfo, void *ieBuf, SceInt32 *ieLen);
 int32_t SceNetCtl_A59146E1(void *entry, void *bssInfo, void *ieBuf, SceInt32 *ieLen);
-int32_t SceNetCtl_F30365D6(SceInt32 mode);
+int32_t SceNetCtl_F30365D6(void *info);
 int32_t sceWlanSetConfiguration(SceUInt32 config);
 uint32_t sceWlanGetConfiguration(void);
 int32_t SceNpManager_B24FC028(void *arg);
@@ -181,9 +181,9 @@ SceInt32 wifiNetCtlScanParseMultiBss(void *entry, void *bssInfo, void *ieBuf, Sc
 	return SceNetCtl_A59146E1(entry, bssInfo, ieBuf, ieLen);
 }
 
-SceInt32 wifiNetCtlSetWlanPowerSave(SceInt32 mode)
+SceInt32 wifiNetCtlInetGetNatTypeInfo(void *info)
 {
-	return SceNetCtl_F30365D6(mode);
+	return SceNetCtl_F30365D6(info);
 }
 
 SceInt32 wifiWlanSetConfiguration(SceUInt32 config)

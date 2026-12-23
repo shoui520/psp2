@@ -1337,6 +1337,14 @@ static SettingsPluginInterface s_languageSettingsInterface = {
 	{ NULL, NULL, NULL, NULL },
 };
 
+void stopToolInitJob()
+{
+	if (s_toolInitJob != NULL) {
+		s_toolInitJob->Cancel();
+		s_toolInitJob = NULL;
+	}
+}
+
 } /* namespace */
 
 SceUInt64 languageSettingsGetImeLanguage(int langId)
@@ -1412,8 +1420,7 @@ void languageSettingsPluginStart(paf::Plugin *plugin)
 void languageSettingsPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
-	if (s_toolInitJob != NULL) {
-		s_toolInitJob->Cancel();
-		s_toolInitJob = NULL;
-	}
+	paf::ui::filelist::Manager::Finalize();
+	sceShellUtilRegisterEventHandler(NULL, NULL);
+	stopToolInitJob();
 }

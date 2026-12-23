@@ -250,9 +250,9 @@ SceInt32 WifiNetCtl::GetNatInfo(SceInt32 code, void *info)
 	return wifiNetCtlInetGetNatInfo(code, info);
 }
 
-SceInt32 WifiNetCtl::SetWlanPowerSave(SceInt32 mode)
+SceInt32 WifiNetCtl::GetNatTypeInfo(void *info)
 {
-	return wifiNetCtlSetWlanPowerSave(mode);
+	return wifiNetCtlInetGetNatTypeInfo(info);
 }
 
 SceInt32 WifiNetCtl::SetWlanConfig(SceUInt32 config)
