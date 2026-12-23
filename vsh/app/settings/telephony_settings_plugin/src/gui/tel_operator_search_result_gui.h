@@ -9,14 +9,14 @@ namespace telephony {
 namespace settings {
 
 struct TelOperatorSearchResultParam {
-	TelNetScanInfoList scanList;
+	TelObjectList<TelNetScanInfo> scanList;
 	TelNetworkInfo currentNetInfo;
 };
 
 class TelNetScanInfoListEvent : public TelEventInfo {
 public:
 	TelNetScanInfoListEvent(int eventId, int eventArg, int eventResult,
-				const TelNetScanInfoList &list)
+				const TelObjectList<TelNetScanInfo> &list)
 		: TelEventInfo(eventId, eventArg, eventResult), m_list(list)
 	{
 		SetCategory(21);
@@ -34,17 +34,17 @@ public:
 				new (telGetAllocator()) TelNetScanInfoListEvent(*this)));
 	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_list.IsValid(); }
-	virtual void SetData(const TelNetScanInfoList &data) { m_list = data; }
-	virtual void GetData(TelNetScanInfoList *outData) const
+	virtual void SetData(const TelObjectList<TelNetScanInfo> &data) { m_list = data; }
+	virtual void GetData(TelObjectList<TelNetScanInfo> *outData) const
 	{
 		*outData = m_list;
 	}
-	virtual const TelNetScanInfoList &GetDataRef() const { return m_list; }
+	virtual const TelObjectList<TelNetScanInfo> &GetDataRef() const { return m_list; }
 
-	const TelNetScanInfoList &GetList() const { return m_list; }
+	const TelObjectList<TelNetScanInfo> &GetList() const { return m_list; }
 
 private:
-	TelNetScanInfoList m_list;
+	TelObjectList<TelNetScanInfo> m_list;
 };
 
 class TelOperatorSearchResultGui : public TelHandlerBase, public TelGuiObservable {
@@ -55,6 +55,7 @@ public:
 	virtual const char *GetPageId();
 	virtual void OnPageOpen();
 	virtual void OnPageClose();
+	virtual void OnPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 	virtual SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual SceInt32 OnPress(const char *elementId, const char *newValue,
 				 paf::ui::Widget *widget);
@@ -66,10 +67,8 @@ public:
 	virtual int Terminate();
 
 private:
-	void AddScanResultElements();
-
 	TelSetShellServiceClientInterface *m_client;
-	TelNetScanInfoList m_scanList;
+	TelObjectList<TelNetScanInfo> m_scanList;
 	TelNetworkInfo m_currentNetInfo;
 };
 

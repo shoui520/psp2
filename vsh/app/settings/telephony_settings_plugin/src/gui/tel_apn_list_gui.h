@@ -17,6 +17,11 @@ struct TelApnListUpdateParam {
 
 class TelApnEvent : public TelEventInfo {
 public:
+	TelApnEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult), m_apn()
+	{
+		SetCategory(17);
+	}
 	TelApnEvent(int eventId, int eventArg, int eventResult, const TelephonyOperator &apn)
 		: TelEventInfo(eventId, eventArg, eventResult), m_apn(apn)
 	{

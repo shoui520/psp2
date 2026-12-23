@@ -13,7 +13,7 @@ bool IsOperatorAtt(TelSetShellServiceClientInterface *client);
 
 class TelSetOperatorProfile {
 public:
-	TelSetOperatorProfile() {}
+	TelSetOperatorProfile();
 	virtual ~TelSetOperatorProfile();
 
 	bool IsShowApnWhenSimLocked(int operatorCode, bool isSimLocked);

@@ -1,4 +1,5 @@
 #include "tel_footer_bar.h"
+#include "tel_handler_base.h"
 
 #include <ui_manager/ui_manager.h>
 #include <graphics/drawobj/text_obj.h>
@@ -16,15 +17,6 @@ static const SceUInt32 kHashFooterBtn0 = 0xB858BCA8u;
 static const SceUInt32 kHashFooterBtn1 = 0x69BD15B1u;
 static const SceUInt32 kHashFooterBtn2 = 0x0F8620D1u;
 
-static paf::ui::Button *findFooterButton(paf::ui::Widget *base, SceUInt32 hash)
-{
-	paf::ui::Widget *w = base->FindChild(paf::IDParam(hash), 0);
-
-	if (w != NULL && w->IsInherit(paf::ui::Button::TypeName()))
-		return static_cast<paf::ui::Button *>(w);
-	return NULL;
-}
-
 /* 0x81109DB4 */
 TelFooterBar::TelFooterBar(paf::ui::Widget *parentWidget,
 			   const paf::vector<TelFooterButtonItem> &buttons,
@@ -34,9 +26,9 @@ TelFooterBar::TelFooterBar(paf::ui::Widget *parentWidget,
 	  m_callback(callback),
 	  m_buttons(buttons),
 	  m_style(style),
-	  m_plugin(paf::Plugin::Find("telephony_settings_plugin")),
 	  m_isOpen(false)
 {
+	m_plugin = paf::Plugin::Find("telephony_settings_plugin");
 }
 
 /* 0x81109DE4 */
@@ -59,7 +51,7 @@ paf::ui::Widget *TelFooterBar::OpenThreeButtonFooter()
 	paf::ui::Widget *base = m_parentWidget->FindChild(paf::IDParam(kHashPlaneFooterBase), 0);
 
 	if (base == NULL) {
-		paf::ui::Widget *parent = m_parentWidget->m_parent;
+		paf::ui::Widget *parent = m_parentWidget->m_scene;
 		paf::ui::Widget *footer = parent->FindChild(paf::IDParam(kHashMainPageFooter), 0);
 		paf::Plugin::TemplateOpenParam param;
 
@@ -71,25 +63,41 @@ paf::ui::Widget *TelFooterBar::OpenThreeButtonFooter()
 
 	UIManager::showFooter();
 
-	paf::ui::Button *btn0 = findFooterButton(base, kHashFooterBtn0);
-	paf::ui::Button *btn1 = findFooterButton(base, kHashFooterBtn1);
-	paf::ui::Button *btn2 = findFooterButton(base, kHashFooterBtn2);
+	paf::ui::Button *btn0 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn0);
+	paf::ui::Button *btn1 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn1);
+	paf::ui::Button *btn2 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn2);
 
 	if (btn0 != NULL && btn1 != NULL && btn2 != NULL) {
-		paf::ui::Button *btns[3] = { btn0, btn1, btn2 };
+		btn0->SetString(m_buttons.at(0).label);
+		btn0->m_user_data[0] = (void *)0;
+		btn0->AddEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+				       OnButtonPressedStatic, this);
+		btn0->AddEventCallback(0x00100004, OnButtonLayoutStatic, this);
+		if (m_buttons.at(0).disabled)
+			btn0->Disable(false);
+		else
+			btn0->Enable(false);
 
-		for (int i = 0; i < 3; ++i) {
-			btns[i]->SetString(m_buttons[i].label);
-			btns[i]->m_user_data[0] = (void *)(uintptr_t)i;
-			btns[i]->AddEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
-						  OnButtonPressedStatic, this);
-			btns[i]->AddEventCallback(0x00100004,
-						  OnButtonLayoutStatic, this);
-			if (m_buttons[i].disabled)
-				btns[i]->Disable(false);
-			else
-				btns[i]->Enable(false);
-		}
+		btn1->SetString(m_buttons.at(1).label);
+		btn1->m_user_data[0] = (void *)1;
+		btn1->AddEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+				       OnButtonPressedStatic, this);
+		btn1->AddEventCallback(0x00100004, OnButtonLayoutStatic, this);
+		if (m_buttons.at(1).disabled)
+			btn1->Disable(false);
+		else
+			btn1->Enable(false);
+
+		btn2->SetString(m_buttons.at(2).label);
+		btn2->m_user_data[0] = (void *)2;
+		btn2->AddEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+				       OnButtonPressedStatic, this);
+		btn2->AddEventCallback(0x00100004, OnButtonLayoutStatic, this);
+		if (m_buttons.at(2).disabled)
+			btn2->Disable(false);
+		else
+			btn2->Enable(false);
+
 		ScePafWidget_21125870(btn0, 32);
 	}
 	return base;
@@ -115,19 +123,22 @@ paf::ui::Widget *TelFooterBar::CloseThreeButtonFooter()
 	if (base == NULL)
 		return NULL;
 
-	paf::ui::Button *btn0 = findFooterButton(base, kHashFooterBtn0);
-	paf::ui::Button *btn1 = findFooterButton(base, kHashFooterBtn1);
-	paf::ui::Button *btn2 = findFooterButton(base, kHashFooterBtn2);
+	paf::ui::Button *btn0 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn0);
+	paf::ui::Button *btn1 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn1);
+	paf::ui::Button *btn2 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn2);
 
 	if (btn0 != NULL && btn1 != NULL && btn2 != NULL) {
-		paf::ui::Button *btns[3] = { btn0, btn1, btn2 };
+		btn0->DeleteEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+					  OnButtonPressedStatic, this);
+		btn0->DeleteEventCallback(0x00100004, OnButtonLayoutStatic, this);
 
-		for (int i = 0; i < 3; ++i) {
-			btns[i]->DeleteEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
-						     OnButtonPressedStatic, this);
-			btns[i]->DeleteEventCallback(0x00100004,
-						     OnButtonLayoutStatic, this);
-		}
+		btn1->DeleteEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+					  OnButtonPressedStatic, this);
+		btn1->DeleteEventCallback(0x00100004, OnButtonLayoutStatic, this);
+
+		btn2->DeleteEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
+					  OnButtonPressedStatic, this);
+		btn2->DeleteEventCallback(0x00100004, OnButtonLayoutStatic, this);
 	}
 	UIManager::hideFooter();
 	return base;
@@ -153,20 +164,28 @@ paf::ui::Widget *TelFooterBar::UpdateThreeButtonFooter()
 	if (base == NULL)
 		return NULL;
 
-	paf::ui::Button *btn0 = findFooterButton(base, kHashFooterBtn0);
-	paf::ui::Button *btn1 = findFooterButton(base, kHashFooterBtn1);
-	paf::ui::Button *btn2 = findFooterButton(base, kHashFooterBtn2);
+	paf::ui::Button *btn0 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn0);
+	paf::ui::Button *btn1 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn1);
+	paf::ui::Button *btn2 = TEL_FIND_CHILD(base, paf::ui::Button, kHashFooterBtn2);
 
 	if (btn0 != NULL && btn1 != NULL && btn2 != NULL) {
-		paf::ui::Button *btns[3] = { btn0, btn1, btn2 };
+		btn0->SetString(m_buttons.at(0).label);
+		if (m_buttons.at(0).disabled)
+			btn0->Disable(false);
+		else
+			btn0->Enable(false);
 
-		for (int i = 0; i < 3; ++i) {
-			btns[i]->SetString(m_buttons[i].label);
-			if (m_buttons[i].disabled)
-				btns[i]->Disable(false);
-			else
-				btns[i]->Enable(false);
-		}
+		btn1->SetString(m_buttons.at(1).label);
+		if (m_buttons.at(1).disabled)
+			btn1->Disable(false);
+		else
+			btn1->Enable(false);
+
+		btn2->SetString(m_buttons.at(2).label);
+		if (m_buttons.at(2).disabled)
+			btn2->Disable(false);
+		else
+			btn2->Enable(false);
 	}
 	return base;
 }
@@ -186,7 +205,7 @@ void TelFooterBar::OnButtonPressedStatic(int type, paf::ui::Handler *handler,
 	(void)event;
 	TelFooterBar *self = static_cast<TelFooterBar *>(userData);
 
-	if (self != NULL && self->m_callback != NULL && handler != NULL) {
+	if (self != NULL && handler != NULL && self->m_callback != NULL) {
 		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(handler);
 
 		self->m_callback->OnFooterButtonPressed((int)(uintptr_t)w->m_user_data[0]);
@@ -213,11 +232,13 @@ void TelFooterBar::OnButtonLayout(int type, paf::ui::Handler *handler, paf::ui::
 
 	if (!w->IsInherit(paf::ui::Button::TypeName()))
 		return;
-	paf::graph::DrawObj *drawObj = w->GetDrawObj(1);
-
-	if (drawObj == NULL || !drawObj->IsInherit(paf::graph::TextObj::DrawObjType()))
+	paf::graph::TextObj *textObj =
+		(w->GetDrawObj(1) != NULL &&
+		 w->GetDrawObj(1)->IsInherit(paf::graph::TextObj::DrawObjType()))
+			? static_cast<paf::graph::TextObj *>(w->GetDrawObj(1))
+			: NULL;
+	if (textObj == NULL)
 		return;
-	paf::graph::TextObj *textObj = static_cast<paf::graph::TextObj *>(drawObj);
 	paf::math::v3 textSize = textObj->m_size;
 	paf::math::v4 widgetSize = *w->GetSize(0);
 

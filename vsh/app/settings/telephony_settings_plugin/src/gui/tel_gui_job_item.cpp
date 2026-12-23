@@ -185,17 +185,17 @@ void TelGuiJobItem::OnNotify(const TelEventInfo &event)
 
 static bool CompareNetScanInfo(const TelNetScanInfo &a, const TelNetScanInfo &b)
 {
-	TelephonyPlmn pa, pb;
-	a.GetPlmn(&pa);
-	b.GetPlmn(&pb);
-	if (pa.GetMcc() != pb.GetMcc())
-		return pa.GetMcc() < pb.GetMcc();
-	if (pa.GetMnc() != pb.GetMnc())
-		return pa.GetMnc() < pb.GetMnc();
-	TelNetScanRawRecord ra, rb;
-	a.PackToRaw(&ra);
-	b.PackToRaw(&rb);
-	return ra.accessTech < rb.accessTech;
+	TelNetScanRawRecord rawA;
+	TelNetScanRawRecord rawB;
+	a.PackToRaw(&rawA);
+	b.PackToRaw(&rawB);
+	int scoreA = ((rawA.roamingState == 1) << 2) |
+		     ((rawA.roamingState == 2 && rawA.status == 1) << 1) |
+		     (rawA.roamingState == 2 && rawA.status == 2);
+	int scoreB = ((rawB.roamingState == 1) << 2) |
+		     ((rawB.roamingState == 2 && rawB.status == 1) << 1) |
+		     (rawB.roamingState == 2 && rawB.status == 2);
+	return scoreA > scoreB;
 }
 
 /* 0x8110076E */
@@ -289,7 +289,7 @@ int TelGuiJobItem::ExecGetApnInfoList()
 		}
 	}
 
-	TelApnInfoEvent *rawEv = new (telGetAllocator()) TelApnInfoEvent(0x1002F, 0, initialized ? 1 : 0);
+	TelApnInfoEvent *rawEv = new (telGetAllocator()) TelApnInfoEvent(0x1002F, 0, static_cast<int>(initialized));
 	paf::common::SharedPtr<TelEventInfo> ev(static_cast<TelEventInfo *>(rawEv));
 	rawEv->GetApnList() = apnList;
 	rawEv->GetCurrentApn() = curApn;
@@ -363,7 +363,7 @@ int TelGuiJobItem::ExecSetPinProtection()
 			m_resultEvent = ev;
 			return 0;
 		}
-		ret = m_client->SetPinProtection(enable, m_pin1);
+		ret = m_client->SetPinProtection(enable, m_pin1.GetCode());
 	}
 	paf::common::SharedPtr<TelEventInfo> ev(
 		new (telGetAllocator()) TelEventInfo(0x10035, ret, -1));
@@ -380,7 +380,7 @@ int TelGuiJobItem::ExecChangePinCode()
 	} else if (!m_pin2.IsValid()) {
 		ret = TEL_ERR_INVALID_PIN;
 	} else {
-		ret = m_client->ChangePinCode(m_pin1, m_pin2);
+		ret = m_client->ChangePinCode(m_pin1.GetCode(), m_pin2.GetCode());
 	}
 	paf::common::SharedPtr<TelEventInfo> ev(
 		new (telGetAllocator()) TelEventInfo(0x10036, ret, -1));
@@ -393,7 +393,7 @@ int TelGuiJobItem::ExecVerifyPin()
 {
 	int ret = TEL_ERR_INVALID_PIN;
 	if (m_pin1.IsValid()) {
-		ret = m_client->VerifyPin(m_pin1);
+		ret = m_client->VerifyPin(m_pin1.GetCode());
 	}
 	paf::common::SharedPtr<TelEventInfo> ev(
 		new (telGetAllocator()) TelEventInfo(0x10037, ret, -1));
@@ -412,7 +412,7 @@ int TelGuiJobItem::ExecUnblockPin()
 	} else if (!m_pin1.IsValid()) {
 		ret = TEL_ERR_INVALID_PIN;
 	} else {
-		ret = m_client->UnblockPin(m_puk, m_pin1);
+		ret = m_client->UnblockPin(m_puk.GetCode(), m_pin1.GetCode());
 	}
 	paf::common::SharedPtr<TelEventInfo> ev(
 		new (telGetAllocator()) TelEventInfo(0x10038, ret, -1));
@@ -671,11 +671,11 @@ int TelGuiJobItem::ExecCompareNetworkInfo()
 	res = m_networkInfo.GetPlmn(&plmn1);
 	if (res.GetErrorCode() == 0) {
 		res = m_networkInfo.GetMappedNetworkType(&rat1);
-		res = m_netScanInfo.GetPlmn(&plmn2);
 		if (res.GetErrorCode() == 0) {
-			TelNetScanRawRecord raw;
-			m_netScanInfo.PackToRaw(&raw);
-			rat2 = raw.accessTech;
+			res = m_netScanInfo.GetPlmn(&plmn2);
+			if (res.GetErrorCode() == 0) {
+				rat2 = m_netScanInfo.GetRadioCapability();
+			}
 		}
 	}
 
@@ -735,7 +735,7 @@ int TelGuiJobItem::ExecIsShowApnWhenSimLocked()
 	int ret = m_client->GetProductCode(&productCode);
 	bool show = true;
 	if (ret == 0) {
-		if ((unsigned int)productCode <= 0x5A) {
+		if (productCode >= 0 && productCode <= 0x5A) {
 			ret = m_client->GetSimLockStatus(&simLockStatus);
 			if (ret == 0) {
 				TelSetOperatorProfile profile;
@@ -750,7 +750,7 @@ int TelGuiJobItem::ExecIsShowApnWhenSimLocked()
 		m_resultEvent = ev;
 	} else {
 		paf::common::SharedPtr<TelEventInfo> ev(
-			new TelEventInfo(0x10051, show ? 1 : 0, -1));
+			new TelEventInfo(0x10051, static_cast<int>(show), -1));
 		m_resultEvent = ev;
 	}
 	return 0;
@@ -778,14 +778,14 @@ int TelGuiJobItem::ExecGetCurrentNetworkInfo()
 {
 	TelNetworkInfo info;
 	int ret = m_client->GetCurrentNetworkInfo(&info);
-	if (ret != 0) {
-		paf::common::SharedPtr<TelEventInfo> ev(
-			static_cast<TelEventInfo *>(new TelNetworkInfoEvent(0x10053, ret, -1)));
-		m_resultEvent = ev;
-	} else {
+	if (ret == 0) {
 		TelNetworkInfoEvent *rawEv = new TelNetworkInfoEvent(0x10053, 0, -1);
 		paf::common::SharedPtr<TelEventInfo> ev(static_cast<TelEventInfo *>(rawEv));
 		rawEv->SetNetworkInfo(info);
+		m_resultEvent = ev;
+	} else {
+		paf::common::SharedPtr<TelEventInfo> ev(
+			static_cast<TelEventInfo *>(new TelNetworkInfoEvent(0x10053, ret, -1)));
 		m_resultEvent = ev;
 	}
 	return 0;
@@ -799,13 +799,21 @@ int TelGuiJobItem::ExecReleasePdpContext()
 	if (IsOperatorAtt(m_client)) {
 		m_mutex.Lock();
 		int ret = m_client->ReleasePdpContext();
-		if (ret == 0 || ret == TEL_ERR_PDP_RELEASE_BUSY) {
+		switch (ret) {
+		case 0:
+		case TEL_ERR_PDP_RELEASE_DONE:
 			m_client->AddObserver(this);
-			m_cond.Wait(120000);
-			res = TelephonyResult(m_pdpError);
+			if (m_cond.Wait(120000) != 0)
+				res.SetCode(-2136014812); /* 0x80AF0024 */
+			else
+				res.SetCode(m_pdpError);
 			m_client->RemoveObserver(this);
-		} else if (ret != TEL_ERR_PDP_RELEASE_DONE) {
-			res = TelephonyResult(ret);
+			break;
+		case TEL_ERR_PDP_RELEASE_FAIL:
+			break;
+		default:
+			res.SetCode(ret);
+			break;
 		}
 		if (res.GetErrorCode() != 0) {
 			paf::common::SharedPtr<TelEventInfo> ev(
@@ -833,11 +841,12 @@ int TelGuiJobItem::ExecReleasePdpContext()
 			} else {
 				if (m_cond.Wait(120000) != 0) {
 					netCtrl.RemoveObserver(this);
-					res = TelephonyResult(TEL_ERR_PDP_RELEASE_BUSY);
+					res.SetCode(-2136014812); /* 0x80AF0024 */
+					m_mutex.Unlock();
 				} else {
 					netCtrl.RemoveObserver(this);
+					m_mutex.Unlock();
 				}
-				m_mutex.Unlock();
 			}
 		}
 	}
@@ -892,7 +901,7 @@ int TelGuiJobItem::ExecIsPermitSimCardLock()
 		ret = m_client->GetPhoneNumber(&phoneNumber);
 		if (ret == 0 || ret == TEL_ERR_PHONE_NUMBER_EMPTY) {
 			TelSetOperatorProfile profile;
-			ret = profile.IsPermitSimCardLock(productCode, phoneNumber) ? 1 : 0;
+			ret = profile.IsPermitSimCardLock(productCode, phoneNumber);
 		}
 	}
 	paf::common::SharedPtr<TelEventInfo> ev(

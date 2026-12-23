@@ -10,6 +10,12 @@
 #include <widget/w_scene.h>
 #include <ui_manager/ui_manager.h>
 
+#define TEL_FIND_CHILD(parent, Type, hash) \
+	(((parent)->FindChild(paf::IDParam(hash), 0) != NULL && \
+	  (parent)->FindChild(paf::IDParam(hash), 0)->IsInherit(Type::TypeName())) \
+		 ? static_cast<Type *>((parent)->FindChild(paf::IDParam(hash), 0)) \
+		 : static_cast<Type *>(NULL))
+
 namespace telephony {
 namespace settings {
 
@@ -33,7 +39,7 @@ public:
 	{
 		(void)elementId;
 		*outVisible = true;
-		return 1;
+		return 0;
 	}
 	virtual SceInt32 OnPreCreate(const char *elementId, Element *element) { return 0; }
 	virtual SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget) { return 0; }
@@ -112,13 +118,13 @@ public:
 	}
 
 	/* 0x811B142C */
-	virtual int AddWidgetCallback(paf::ui::Widget *widget, int type,
-				      WidgetEventCallback cb, void *userData)
+	virtual void AddWidgetCallback(paf::ui::Widget *widget, int type,
+				       WidgetEventCallback cb, void *userData)
 	{
 		for (typename paf::vector<WidgetEventEntry>::iterator it = m_widgetEvents.begin();
 		     it != m_widgetEvents.end(); ++it) {
 			if (widget->m_name.GetIDHash() == it->widgetHash && it->type == type)
-				return (int)m_widgetEvents.size();
+				return;
 		}
 		WidgetEventEntry entry;
 		entry.widgetHash = widget->m_name.GetIDHash();
@@ -126,7 +132,7 @@ public:
 		entry.callback = cb;
 		entry.userData = userData;
 		m_widgetEvents.push_back(entry);
-		return TelHandlerBase::AddEventCallback(widget, type, userData);
+		TelHandlerBase::AddEventCallback(widget, type, userData);
 	}
 
 	/* 0x811B14E0 */
@@ -136,7 +142,7 @@ public:
 		while (it != m_widgetEvents.end()) {
 			if (widget->m_name.GetIDHash() == it->widgetHash) {
 				TelHandlerBase::DeleteEventCallback(widget, it->type);
-				it = m_widgetEvents.erase(it, it + 1);
+				it = m_widgetEvents.erase(it);
 			} else {
 				++it;
 			}
@@ -149,7 +155,7 @@ public:
 		for (typename paf::vector<WidgetEventEntry>::iterator it = m_widgetEvents.begin();
 		     it != m_widgetEvents.end(); ++it) {
 			if (widget->m_name.GetIDHash() == it->widgetHash && it->type == type) {
-				m_widgetEvents.erase(it, it + 1);
+				m_widgetEvents.erase(it);
 				break;
 			}
 		}

@@ -13,7 +13,7 @@ namespace settings {
 class TelOptionMenuCallback {
 public:
 	virtual ~TelOptionMenuCallback() {}
-	virtual void OnOptionSelected(int index) = 0;
+	virtual void OnOptionSelected(int index) { (void)index; }
 };
 
 struct TelOptionMenuItem {

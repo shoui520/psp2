@@ -14,11 +14,13 @@ class TelSetShellServiceClientWrapper;
 class TelStringObject : public TelObject {
 public:
 	TelStringObject() {}
+	explicit TelStringObject(const char *str) : m_str(str) {}
 	explicit TelStringObject(const paf::string &str) : m_str(str) {}
 	virtual ~TelStringObject() {}
 	virtual bool IsValid() const { return !m_str.empty(); }
 
 	const paf::string &GetString() const { return m_str; }
+	void SetString(const char *str) { m_str = str; }
 	void SetString(const paf::string &str) { m_str = str; }
 
 private:
@@ -27,6 +29,11 @@ private:
 
 class TelPageEvent : public TelEventInfo {
 public:
+	TelPageEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(15);
+	}
 	TelPageEvent(int eventId, int eventArg, int eventResult, const paf::string &pageId)
 		: TelEventInfo(eventId, eventArg, eventResult), m_pageId(pageId)
 	{
@@ -134,6 +141,11 @@ private:
 template <typename T, int Category>
 class TelEventWithPayload : public TelEventInfo {
 public:
+	TelEventWithPayload(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult), m_payload()
+	{
+		SetCategory(Category);
+	}
 	TelEventWithPayload(int eventId, const T &payload)
 		: TelEventInfo(eventId, -1, -1), m_payload(payload)
 	{

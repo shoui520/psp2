@@ -153,7 +153,7 @@ private:
 class TelDbAccessCallback {
 public:
 	virtual ~TelDbAccessCallback() {}
-	virtual void OnDbAccessFinished(const TelSmsMessage &msg) = 0;
+	virtual void OnDbAccessFinished(const TelSmsMessage &msg) { (void)msg; }
 };
 
 /* 0x81103BF6..0x81104043 */
@@ -244,7 +244,7 @@ public:
 	virtual void Finish(SceInt32 result)
 	{
 		(void)result;
-		if (!IsCanceled() && m_callback != NULL)
+		if (!IsCanceled())
 			m_callback->OnDbAccessFinished(m_message);
 	}
 
@@ -392,10 +392,9 @@ public:
 	virtual void OnCheckChanged(bool checked)
 	{
 		int cellIdx = GetListItem()->GetCellIndex();
-		TelEventWithPayload<TelSmsMessageId, 2> ev(0x1001A, m_message.GetMessageId());
+		TelEventWithPayload<TelSmsMessageId, 2> ev(0x1001A, cellIdx, checked ? 1 : 0,
+							   m_message.GetMessageId());
 
-		ev.SetEventArg(cellIdx);
-		ev.SetEventResult(checked ? 1 : 0);
 		m_callback->OnMessageCheckChanged(ev);
 	}
 
@@ -489,7 +488,7 @@ public:
 
 	virtual paf::math::v4 GetVisualSize()
 	{
-		return s_itemSize;
+		return paf::math::v4(0.0f, 80.0f, 0.0f, 0.0f);
 	}
 
 	/* 0x8110260E */
@@ -498,22 +497,28 @@ public:
 		m_editMode = mode;
 		if (mode == 0)
 			m_editFlag = false;
-		RefreshGeneratedItems();
+		RefreshGeneratedItems(mode);
 	}
 
 	void RefreshGeneratedItems()
 	{
+		RefreshGeneratedItems(m_editMode);
+	}
+
+	void RefreshGeneratedItems(int mode)
+	{
 		int count = m_fileList->GetGeneratedNum();
 
 		for (int i = 0; i < count; ++i) {
-			paf::ui::listview::ListPos pos = m_fileList->GetGeneratedPos(i);
-			paf::ui::Widget *item = m_fileList->GetListItem(pos.m_segment, pos.m_cell);
+			paf::ui::FileList *fl = m_fileList;
+			paf::ui::listview::ListPos pos = fl->GetGeneratedPos(i);
+			paf::ui::Widget *item = fl->GetListItem(pos.m_segment, pos.m_cell);
 
 			if (item != NULL) {
 				TelSmsMessageVisualizer *vis =
 					reinterpret_cast<TelSmsMessageVisualizer *>(item->m_user_data[0]);
 				if (vis != NULL)
-					vis->SetEditMode(m_editMode);
+					vis->SetEditMode(mode);
 			}
 		}
 	}
@@ -601,9 +606,9 @@ const char *TelOperatorMessageGui::GetPageId()
 /* 0x81104E60 */
 void TelOperatorMessageGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelStringObject pageObj(pageId);
-	TelPageEvent ev(0x1000A, -1, -1, pageObj.GetString());
+	TelStringObject pageObj(GetPageId());
+	TelPageEvent ev(0x1000A, -1, -1);
+	ev.SetData(pageObj);
 
 	NotifyObservers(ev);
 }
@@ -615,9 +620,9 @@ void TelOperatorMessageGui::OnPageClose()
 		m_dbConnJob->Cancel();
 		m_dbConnJob.reset();
 	}
-	paf::string pageId(GetPageId());
-	TelStringObject pageObj(pageId);
-	TelPageEvent ev(0x1000B, -1, -1, pageObj.GetString());
+	TelStringObject pageObj(GetPageId());
+	TelPageEvent ev(0x1000B, -1, -1);
+	ev.SetData(pageObj);
 
 	NotifyObservers(ev);
 }
@@ -656,13 +661,16 @@ void TelOperatorMessageGui::Close()
 /* 0x81104C10 */
 void TelOperatorMessageGui::Update(const void *param)
 {
-	if (param != NULL) {
-		const TelSmsMessageId *id = static_cast<const TelSmsMessageId *>(param);
-		paf::set<TelSmsMessageId>::iterator it = s_selectedMessageIds.find(*id);
+	struct UpdateParam {
+		void *vptr;
+		int pad;
+		TelSmsMessageId messageId;
+	};
+	TelSmsMessageId id(static_cast<const UpdateParam *>(param)->messageId);
+	paf::set<TelSmsMessageId>::iterator it = s_selectedMessageIds.find(id);
 
-		if (it != s_selectedMessageIds.end())
-			s_selectedMessageIds.erase(it);
-	}
+	if (it != s_selectedMessageIds.end())
+		s_selectedMessageIds.erase(it);
 	UpdateFooterState();
 }
 
@@ -784,8 +792,7 @@ void TelOperatorMessageGui::OnCellCountChanged(int count)
 	m_totalCount = count;
 	if (count != 0) {
 		if (m_noMsgShown) {
-			if (m_noMsgText != NULL)
-				m_noMsgText->Hide(2, NULL, NULL, 0.0f);
+			m_noMsgText->DestroyWidget();
 			m_noMsgShown = false;
 			m_fileList->SetSize(s_sizeNormal, NULL, 0x00010004, 0, 0.0f, NULL, NULL);
 		}
@@ -798,19 +805,16 @@ void TelOperatorMessageGui::OnCellCountChanged(int count)
 	if (!m_noMsgShown) {
 		paf::Plugin *plugin = GetPlugin();
 		paf::Plugin::TemplateOpenParam param;
-		paf::ui::Widget *parent = m_fileList->m_parent;
 
-		if (plugin->TemplateOpen(parent, paf::IDParam(kHashTemplateNoMsg), param) == 0) {
+		if (plugin->TemplateOpen(m_fileList->m_scene, paf::IDParam(kHashTemplateNoMsg),
+					 param) == 0) {
 			m_noMsgShown = true;
-			paf::ui::Widget *w = parent->FindChild(paf::IDParam(kHashTextNoMsg), 0);
-
-			m_noMsgText = (w != NULL && w->IsInherit(paf::ui::Text::TypeName()))
-					? static_cast<paf::ui::Text *>(w)
-					: NULL;
+			m_noMsgText = TEL_FIND_CHILD(m_fileList->m_scene, paf::ui::Text,
+						     kHashTextNoMsg);
 			if (m_noMsgText != NULL) {
 				m_noMsgText->SetParent(m_noMsgText->m_parent, NULL, 6);
-				m_noMsgText->Hide(2, NULL, NULL, 0.0f);
-				m_noMsgText->Show(2, NULL, NULL, 300.0f);
+				m_noMsgText->Hide(0xff, NULL, NULL, 0.0f);
+				m_noMsgText->Show(0xff, new paf::Timer(300.0f, 0, 0, -1, NULL), NULL, 0.0f);
 			}
 		}
 	}
@@ -820,10 +824,8 @@ void TelOperatorMessageGui::OnCellCountChanged(int count)
 	UIManager::showBackButton();
 	UIManager::focusDefaultWidget();
 
-	TelSmsVisualizerFactory *fac = static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory());
-
-	if (fac != NULL)
-		fac->SetEditMode(0);
+	if (GetVisualizerFactory() != NULL)
+		static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory())->SetEditMode(0);
 }
 
 /* 0x81105E6C */
@@ -834,13 +836,14 @@ void TelOperatorMessageGui::EnterEditMode()
 	TelOptionMenuManager::HideOptionMenu(m_page);
 	UIManager::hideBackButton();
 
-	TelSmsVisualizerFactory *fac = static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory());
-
-	if (fac != NULL)
-		fac->SetEditMode(1);
+	if (GetVisualizerFactory() != NULL)
+		static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory())->SetEditMode(1);
 
 	m_fileList->m_parent->SetSize(s_sizeEdit, NULL, 0x00010004, 0, 0.0f, NULL, NULL);
-	m_fileList->SetFocus(0, 0, paf::ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
+	m_fileList->SetVerticalBarMargin(
+		m_fileList->m_vertical_bar_margin -
+		paf::math::v4(0.0f, s_footerBarSize.extract_y(), 0.0f, 0.0f));
+	static_cast<paf::ui::Widget *>(m_fileList)->SetFocus(false);
 }
 
 /* 0x81105F3A */
@@ -858,12 +861,13 @@ void TelOperatorMessageGui::ExitEditMode()
 	UIManager::showBackButton();
 	TelOptionMenuManager::ShowOptionMenu(m_page, m_optionItems, this);
 
-	TelSmsVisualizerFactory *fac = static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory());
-
-	if (fac != NULL)
-		fac->SetEditMode(0);
+	if (GetVisualizerFactory() != NULL)
+		static_cast<TelSmsVisualizerFactory *>(GetVisualizerFactory())->SetEditMode(0);
 
 	m_fileList->m_parent->SetSize(s_sizeNormal, NULL, 0x00010004, 0, 0.0f, NULL, NULL);
+	m_fileList->SetVerticalBarMargin(
+		m_fileList->m_vertical_bar_margin +
+		paf::math::v4(0.0f, s_footerBarSize.extract_y(), 0.0f, 0.0f));
 }
 
 /* 0x81105FFC */

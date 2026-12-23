@@ -69,8 +69,9 @@ int TelApnSettingsGui::Terminate()
 /* 0x8110CF80 */
 void TelApnSettingsGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -78,8 +79,9 @@ void TelApnSettingsGui::OnPageOpen()
 /* 0x81101128 (shared) */
 void TelApnSettingsGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -92,67 +94,40 @@ SceInt32 TelApnSettingsGui::OnPostCreate(const char *elementId, paf::ui::Widget 
 		char buf[128];
 
 		sce_paf_memset(buf, 0, sizeof(buf));
-		DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
-		paf::string key = telFormatString("%s/%s", "/CONFIG/TEL", "apn_user_id");
-
-		da->getString(key.c_str(), buf, sizeof(buf), 0);
-		paf::IDParam valId(0x4C5DFE96u); /* "menuitem_value" */
-		paf::ui::TextBox *tb = NULL;
-
-		if (widget->FindChild(valId, 0) != NULL &&
-		    widget->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			tb = static_cast<paf::ui::TextBox *>(widget->FindChild(valId, 0));
-		}
+		SceSystemSettingsCore_51A8F9FA()->getString(
+			telFormatString("%s/%s", "/CONFIG/TEL", "apn_user_id").c_str(),
+			buf, sizeof(buf), 0);
+		paf::ui::TextBox *tb = TEL_FIND_CHILD(widget, paf::ui::TextBox, 0x4C5DFE96u);
 		paf::common::EncodedString enc;
-		ScePafMisc_09BAD2FF(&enc, buf, paf::common::EncodedString::Encoding_Utf8);
-		paf::wstring ws(ScePafMisc_53948F03(&enc));
+		tb->SetString(ScePafMisc_1BE491D4(
+			ScePafMisc_C11CB5E4(&enc, buf, paf::common::EncodedString::Encoding_Utf8)));
 		ScePafMisc_B45A7521(&enc);
-
-		tb->SetString(ws);
 	} else if (sce_paf_strncmp(elementId, "telephony_apn_pass_word",
 				   sce_paf_strlen("telephony_apn_pass_word")) == 0) {
 		char buf[128];
 
 		sce_paf_memset(buf, 0, sizeof(buf));
-		DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
-		paf::string key = telFormatString("%s/%s", "/CONFIG/TEL", "apn_password");
-
-		da->getString(key.c_str(), buf, sizeof(buf), 0);
-		paf::IDParam valId(0x4C5DFE96u); /* "menuitem_value" */
-		paf::ui::TextBox *tb = NULL;
-
-		if (widget->FindChild(valId, 0) != NULL &&
-		    widget->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			tb = static_cast<paf::ui::TextBox *>(widget->FindChild(valId, 0));
-		}
+		SceSystemSettingsCore_51A8F9FA()->getString(
+			telFormatString("%s/%s", "/CONFIG/TEL", "apn_password").c_str(),
+			buf, sizeof(buf), 0);
+		paf::ui::TextBox *tb = TEL_FIND_CHILD(widget, paf::ui::TextBox, 0x4C5DFE96u);
 		paf::common::EncodedString enc;
-		ScePafMisc_09BAD2FF(&enc, buf, paf::common::EncodedString::Encoding_Utf8);
-		paf::wstring ws(ScePafMisc_53948F03(&enc));
+		tb->SetString(ScePafMisc_1BE491D4(
+			ScePafMisc_C11CB5E4(&enc, buf, paf::common::EncodedString::Encoding_Utf8)));
 		ScePafMisc_B45A7521(&enc);
-
-		tb->SetString(ws);
 	} else if (sce_paf_strncmp(elementId, "telephony_apn_name",
 				   sce_paf_strlen("telephony_apn_name")) == 0) {
 		char buf[101];
 
 		sce_paf_memset(buf, 0, sizeof(buf));
-		DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
-		paf::string key = telFormatString("%s/%s", "/CONFIG/TEL", "apn_name");
-
-		da->getString(key.c_str(), buf, sizeof(buf), 0);
-		paf::IDParam valId(0x4C5DFE96u); /* "menuitem_value" */
-		paf::ui::TextBox *tb = NULL;
-
-		if (widget->FindChild(valId, 0) != NULL &&
-		    widget->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			tb = static_cast<paf::ui::TextBox *>(widget->FindChild(valId, 0));
-		}
+		SceSystemSettingsCore_51A8F9FA()->getString(
+			telFormatString("%s/%s", "/CONFIG/TEL", "apn_name").c_str(),
+			buf, sizeof(buf), 0);
+		paf::ui::TextBox *tb = TEL_FIND_CHILD(widget, paf::ui::TextBox, 0x4C5DFE96u);
 		paf::common::EncodedString enc;
-		ScePafMisc_09BAD2FF(&enc, buf, paf::common::EncodedString::Encoding_Utf8);
-		paf::wstring ws(ScePafMisc_53948F03(&enc));
+		tb->SetString(ScePafMisc_1BE491D4(
+			ScePafMisc_C11CB5E4(&enc, buf, paf::common::EncodedString::Encoding_Utf8)));
 		ScePafMisc_B45A7521(&enc);
-
-		tb->SetString(ws);
 	}
 	return 0;
 }
@@ -166,57 +141,39 @@ SceInt32 TelApnSettingsGui::OnPress(const char *elementId, const char *newValue,
 		paf::wstring apnNameW;
 		paf::wstring apnUserW;
 		paf::wstring apnPassW;
-		paf::ui::Widget *parent = widget->m_parent;
-		paf::IDParam valId(0x4C5DFE96u); /* "menuitem_value" */
+		paf::ui::Widget *parent = widget->m_scene;
 
 		paf::ui::Widget *userRow = parent->FindChild(paf::IDParam("telephony_apn_user"), 0);
-		paf::ui::TextBox *userTb = NULL;
-
-		if (userRow->FindChild(valId, 0) != NULL &&
-		    userRow->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			userTb = static_cast<paf::ui::TextBox *>(userRow->FindChild(valId, 0));
-		}
+		paf::ui::TextBox *userTb = TEL_FIND_CHILD(userRow, paf::ui::TextBox, 0x4C5DFE96u);
 		userTb->GetString(apnUserW);
 
 		paf::ui::Widget *passRow =
 			parent->FindChild(paf::IDParam("telephony_apn_pass_word"), 0);
-		paf::ui::TextBox *passTb = NULL;
-
-		if (passRow->FindChild(valId, 0) != NULL &&
-		    passRow->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			passTb = static_cast<paf::ui::TextBox *>(passRow->FindChild(valId, 0));
-		}
+		paf::ui::TextBox *passTb = TEL_FIND_CHILD(passRow, paf::ui::TextBox, 0x4C5DFE96u);
 		passTb->GetString(apnPassW);
 
 		paf::ui::Widget *nameRow = parent->FindChild(paf::IDParam("telephony_apn_name"), 0);
-		paf::ui::TextBox *nameTb = NULL;
-
-		if (nameRow->FindChild(valId, 0) != NULL &&
-		    nameRow->FindChild(valId, 0)->IsInherit(paf::ui::TextBox::TypeName())) {
-			nameTb = static_cast<paf::ui::TextBox *>(nameRow->FindChild(valId, 0));
-		}
+		paf::ui::TextBox *nameTb = TEL_FIND_CHILD(nameRow, paf::ui::TextBox, 0x4C5DFE96u);
 		nameTb->GetString(apnNameW);
 
 		TelephonyOperator op;
 		paf::common::EncodedString encName;
 		paf::common::EncodedString encUser;
 		paf::common::EncodedString encPass;
-		ScePafMisc_DCBA2BD4(&encName, apnNameW.c_str(),
-				    paf::common::EncodedString::Encoding_Utf16);
-		ScePafMisc_DCBA2BD4(&encUser, apnUserW.c_str(),
-				    paf::common::EncodedString::Encoding_Utf16);
-		ScePafMisc_DCBA2BD4(&encPass, apnPassW.c_str(),
-				    paf::common::EncodedString::Encoding_Utf16);
-		paf::string nameStr(ScePafMisc_A7C6AF5C(&encName));
-		paf::string userStr(ScePafMisc_A7C6AF5C(&encUser));
-		paf::string passStr(ScePafMisc_A7C6AF5C(&encPass));
+		paf::string nameStr(ScePafMisc_A7C6AF5C(ScePafMisc_7709D1B2(
+			&encName, apnNameW, paf::common::EncodedString::Encoding_Utf16)));
+		paf::string userStr(ScePafMisc_A7C6AF5C(ScePafMisc_7709D1B2(
+			&encUser, apnUserW, paf::common::EncodedString::Encoding_Utf16)));
+		paf::string passStr(ScePafMisc_A7C6AF5C(ScePafMisc_7709D1B2(
+			&encPass, apnPassW, paf::common::EncodedString::Encoding_Utf16)));
 		ScePafMisc_B45A7521(&encPass);
 		ScePafMisc_B45A7521(&encUser);
 		ScePafMisc_B45A7521(&encName);
 
 		op.SetCredentials(nameStr, userStr, passStr);
 		if (op.IsValid()) {
-			TelApnEvent ev(kEventApnChanged, -1, -1, op);
+			TelApnEvent ev(kEventApnChanged, -1, -1);
+			ev.SetData(op);
 
 			NotifyObservers(ev);
 		}

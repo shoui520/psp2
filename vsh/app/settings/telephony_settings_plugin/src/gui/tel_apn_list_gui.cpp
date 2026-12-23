@@ -48,8 +48,9 @@ void TelApnListGui::Open(const void *param)
 /* 0x8110CF80 (shared) */
 void TelApnListGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -57,8 +58,9 @@ void TelApnListGui::OnPageOpen()
 /* 0x81101128 (shared) */
 void TelApnListGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -68,8 +70,10 @@ void TelApnListGui::Update(const void *param)
 {
 	const TelApnListUpdateParam *p = static_cast<const TelApnListUpdateParam *>(param);
 
-	for (SceSize i = 0; i < m_apnList.size(); ++i) {
-		paf::string idStr = paf::common::FormatString("%d", (int)i);
+	int idx = 0;
+	for (TelObjectList<TelOperatorApnInfo>::iterator it = m_apnList.begin();
+	     it != m_apnList.end(); ++it, ++idx) {
+		paf::string idStr = paf::common::FormatString("%d", idx);
 
 		UIManager::removeElement(idStr.c_str());
 	}
@@ -78,22 +82,24 @@ void TelApnListGui::Update(const void *param)
 	m_currentApn = p->currentApn;
 	m_isInitialized = p->isInitialized;
 
-	for (SceSize i = 0; i < m_apnList.size(); ++i) {
+	idx = 0;
+	for (TelObjectList<TelOperatorApnInfo>::iterator it = m_apnList.begin();
+	     it != m_apnList.end(); ++it, ++idx) {
 		ButtonElement *btn = new (telGetAllocator()) ButtonElement(true);
 		paf::wstring contractName =
-			TelApnInfoListUtil::GetContractName(m_apnList[i], GetPlugin());
+			TelApnInfoListUtil::GetContractName(*it, GetPlugin());
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, contractName.c_str(),
+		ScePafMisc_7709D1B2(&enc, contractName,
 				    paf::common::EncodedString::Encoding_Utf16);
 		paf::string title(ScePafMisc_A7C6AF5C(&enc));
 		ScePafMisc_B45A7521(&enc);
-		paf::string idStr = paf::common::FormatString("%d", (int)i);
+		paf::string idStr = paf::common::FormatString("%d", idx);
 
 		SceAppSettings_5FD4997E(btn, "id", idStr.c_str());
 		SceAppSettings_5FD4997E(btn, "title", title.c_str());
 		TelOperatorApnInfo curApn;
 		curApn.SetApnCredentials(m_currentApn);
-		if (m_apnList[i] == curApn)
+		if (*it == curApn)
 			SceAppSettings_5FD4997E(btn, "icon", "tex_check");
 		UIManager::addElement("telephony_apn_list_top", btn);
 	}
@@ -133,15 +139,10 @@ SceInt32 TelApnListGui::OnPostCreate(const char *elementId, paf::ui::Widget *wid
 			    sce_paf_strlen("telephony_set_apn_manually")) != 0 &&
 	    sce_paf_strncmp("telephony_apn_list_top", elementId,
 			    sce_paf_strlen("telephony_apn_list_top")) != 0) {
-		paf::IDParam triId(0xDD31503Bu); /* "menuitem_triangle" */
-		paf::ui::Plane *tri = NULL;
+		paf::ui::Plane *tri = TEL_FIND_CHILD(widget, paf::ui::Plane, 0xDD31503Bu); /* "menuitem_triangle" */
 
-		if (widget->FindChild(triId, 0) != NULL &&
-		    widget->FindChild(triId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			tri = static_cast<paf::ui::Plane *>(widget->FindChild(triId, 0));
-		}
 		if (tri != NULL)
-			tri->Hide(2, NULL, NULL, 0.0f);
+			tri->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	return 0;
 }
@@ -161,9 +162,10 @@ SceInt32 TelApnListGui::OnPress(const char *elementId, const char *newValue,
 		SceSize idx = (SceSize)sce_paf_atoi(elementId);
 		TelephonyOperator op;
 
-		m_apnList[idx].GetApnCredentials(&op);
+		m_apnList.at(idx).GetApnCredentials(&op);
 		if (!(op == m_currentApn)) {
-			TelApnEvent ev(kEventApnChanged, -1, -1, op);
+			TelApnEvent ev(kEventApnChanged, -1, -1);
+			ev.SetData(op);
 
 			NotifyObservers(ev);
 		}

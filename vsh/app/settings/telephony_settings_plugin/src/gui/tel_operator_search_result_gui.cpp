@@ -57,8 +57,9 @@ void TelOperatorSearchResultGui::Open(const void *param)
 /* 0x81104E60 (shared) */
 void TelOperatorSearchResultGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -66,16 +67,21 @@ void TelOperatorSearchResultGui::OnPageOpen()
 /* 0x81107494 (shared) */
 void TelOperatorSearchResultGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
 
 /* 0x81106A14 */
-void TelOperatorSearchResultGui::AddScanResultElements()
+void TelOperatorSearchResultGui::OnPageActivate(const char *pageId, SceInt32 type,
+						paf::ui::Scene *page)
 {
-	TelNetScanInfoList list(m_scanList);
+	(void)pageId;
+	(void)type;
+	(void)page;
+	TelObjectList<TelNetScanInfo> list(m_scanList);
 
 	for (SceSize i = 0; i < list.size(); ++i) {
 		ButtonElement *btn = new ButtonElement(true);
@@ -86,7 +92,7 @@ void TelOperatorSearchResultGui::AddScanResultElements()
 
 		SceAppSettings_5FD4997E(btn, "id", idStr.c_str());
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, name.c_str(),
+		ScePafMisc_7709D1B2(&enc, name,
 				    paf::common::EncodedString::Encoding_Utf16);
 		paf::string titleUtf8(ScePafMisc_A7C6AF5C(&enc));
 		ScePafMisc_B45A7521(&enc);
@@ -101,14 +107,9 @@ SceInt32 TelOperatorSearchResultGui::OnPostCreate(const char *elementId, paf::ui
 {
 	if (sce_paf_strncmp("telephony_operator_search_custom", elementId,
 			    sce_paf_strlen("telephony_operator_search_custom")) != 0) {
-		paf::IDParam triId(0xDD31503Bu); /* "menuitem_triangle" */
-		paf::ui::Plane *tri = NULL;
+		paf::ui::Plane *tri = TEL_FIND_CHILD(widget, paf::ui::Plane, 0xDD31503Bu); /* "menuitem_triangle" */
 
-		if (widget->FindChild(triId, 0) != NULL &&
-		    widget->FindChild(triId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			tri = static_cast<paf::ui::Plane *>(widget->FindChild(triId, 0));
-		}
-		tri->Hide(2, NULL, NULL, 0.0f);
+		tri->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	return 0;
 }
@@ -131,7 +132,7 @@ SceInt32 TelOperatorSearchResultGui::OnPress(const char *elementId, const char *
 	TelephonyPlmn currentPlmn;
 	SceSize idx = (SceSize)sce_paf_atoi(elementId);
 	TelNetScanInfo selected(m_scanList[idx]);
-	TelNetScanInfoList oneList;
+	TelObjectList<TelNetScanInfo> oneList;
 
 	oneList.push_back(selected);
 	selected.GetPlmn(&selectedPlmn);

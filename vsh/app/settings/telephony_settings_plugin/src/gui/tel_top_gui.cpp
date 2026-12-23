@@ -87,9 +87,7 @@ TelTopGui::~TelTopGui()
 /* 0x81108EBA */
 const char *TelTopGui::GetPageId()
 {
-	paf::string arg = GetPlugin()->GetArg("arg", NULL);
-
-	if (arg == "telephony_top_cs")
+	if (static_cast<paf::string>(GetPlugin()->GetArg("arg", NULL)) == "telephony_top_cs")
 		return "telephony_top_cs";
 	return "telephony_top";
 }
@@ -99,17 +97,12 @@ void TelTopGui::Open(const void *param)
 {
 	(void)param;
 	if (m_activated) {
-		paf::IDParam clipId(0xCE561ED6u); /* "list_view_clip_area" */
-		paf::ui::Plane *clip = NULL;
+		paf::ui::Plane *clip = TEL_FIND_CHILD(m_page, paf::ui::Plane, 0xCE561ED6u); /* "list_view_clip_area" */
 
-		if (m_page->FindChild(clipId, 0) != NULL &&
-		    m_page->FindChild(clipId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			clip = static_cast<paf::ui::Plane *>(m_page->FindChild(clipId, 0));
-		}
 		if (clip != NULL) {
-			paf::Timer *timer = new paf::Timer(0.0f, 0, 0, -1, NULL);
+			paf::Timer *timer = new paf::Timer(200.0f, 0, 0, -1, NULL);
 
-			clip->Show(2, timer, NULL, 0.0f);
+			clip->Show(0xff, timer, NULL, 0.0f);
 		}
 	}
 	m_opened = true;
@@ -155,8 +148,9 @@ int TelTopGui::Terminate()
 /* 0x81104E60 (shared) */
 void TelTopGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -164,8 +158,9 @@ void TelTopGui::OnPageOpen()
 /* 0x81107494 (shared) */
 void TelTopGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -177,19 +172,15 @@ void TelTopGui::OnPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene
 	(void)type;
 	(void)page;
 	if (!m_opened) {
-		paf::IDParam clipId(0xCE561ED6u); /* "list_view_clip_area" */
-		paf::ui::Plane *clip = NULL;
+		paf::ui::Plane *clip = TEL_FIND_CHILD(m_page, paf::ui::Plane, 0xCE561ED6u); /* "list_view_clip_area" */
 
-		if (m_page->FindChild(clipId, 0) != NULL &&
-		    m_page->FindChild(clipId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			clip = static_cast<paf::ui::Plane *>(m_page->FindChild(clipId, 0));
-		}
 		if (clip != NULL)
-			clip->Hide(2, NULL, NULL, 0.0f);
+			clip->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	m_activated = true;
-	paf::string id(GetPageId());
-	TelPageEvent ev(kEventTopPageActivated, -1, -1, id);
+	TelStringObject id(GetPageId());
+	TelPageEvent ev(kEventTopPageActivated, -1, -1);
+	ev.SetData(id);
 
 	NotifyObservers(ev);
 }
@@ -210,7 +201,10 @@ SceInt32 TelTopGui::OnCheckVisible(const char *elementId, bool *outVisible)
 	for (unsigned int i = 0; i < 7; ++i) {
 		if (sce_paf_strncmp(elementId, s_topMenuItems[i].elementId,
 				    sce_paf_strlen(elementId)) == 0) {
-			*outVisible = (s_topMenuItems[i].state != 3);
+			if (s_topMenuItems[i].state == 3)
+				*outVisible = false;
+			else
+				*outVisible = true;
 		}
 	}
 	return 0;
@@ -243,18 +237,18 @@ SceInt32 TelTopGui::OnPreCreate(const char *elementId, Element *element)
 			NotifyObservers(ev);
 			return 0;
 		}
-		SceAppSettings_5FD4997E(element, "value", enabled ? "1" : "0");
+		SceAppSettings_736A13B1(element, enabled ? "1" : "0");
 		const wchar_t *desc = GetFlightModeDescription();
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, desc, paf::common::EncodedString::Encoding_Utf16);
-		SceAppSettings_5FD4997E(element, "description", ScePafMisc_A7C6AF5C(&enc));
+		SceAppSettings_5FD4997E(element, "description",
+			ScePafMisc_A7C6AF5C(ScePafMisc_DCBA2BD4(&enc, desc, paf::common::EncodedString::Encoding_Utf16)));
 		ScePafMisc_B45A7521(&enc);
 	} else if (sce_paf_strncmp(elementId, "switch_data_roaming",
 				   sce_paf_strlen("switch_data_roaming")) == 0) {
 		bool enabled = false;
 
 		if (m_client->GetDataRoaming(&enabled) == 0)
-			SceAppSettings_5FD4997E(element, "value", enabled ? "1" : "0");
+			SceAppSettings_736A13B1(element, enabled ? "1" : "0");
 	}
 	return 0;
 }
@@ -267,14 +261,15 @@ SceInt32 TelTopGui::OnPostCreate(const char *elementId, paf::ui::Widget *widget)
 		if (sce_paf_strncmp(elementId, s_topMenuItems[i].elementId,
 				    sce_paf_strlen(elementId)) == 0) {
 			if (s_topMenuItems[i].index == 6 && s_topMenuItems[i].state == 2) {
-				paf::ui::Widget *parent = m_page->m_parent;
-				paf::IDParam listId("list_view");
-				paf::ui::Widget *w = parent->FindChild(listId, 0);
+				paf::ui::ListView *lv = NULL;
 
-				if (w != NULL && w->IsInherit(paf::ui::ListView::TypeName())) {
-					paf::ui::ListView *lv =
-						static_cast<paf::ui::ListView *>(w);
-
+				if (m_page->m_scene->FindChild(paf::IDParam("list_view"), 0) != NULL &&
+				    m_page->m_scene->FindChild(paf::IDParam("list_view"), 0)
+					    ->IsInherit(paf::ui::ListView::TypeName())) {
+					lv = static_cast<paf::ui::ListView *>(
+						m_page->m_scene->FindChild(paf::IDParam("list_view"), 0));
+				}
+				if (lv != NULL) {
 					lv->SetFocus(0, 0,
 						     paf::ui::ListView::FOCUS_ALIGN_TYPE_HEAD,
 						     NULL);

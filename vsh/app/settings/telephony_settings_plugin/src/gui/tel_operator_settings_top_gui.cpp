@@ -62,26 +62,25 @@ void TelOperatorSettingsTopGui::OnPageOpen()
 	bool isManual = false;
 	bool manual = false;
 
-	if (m_client->IsManualNetworkSelection(&manual) != 0) {
+	if (m_client->IsManualNetworkSelection(&manual) != 0)
 		manual = false;
-	} else if (manual) {
+	if (manual) {
 		if (IsUseDebugSettings()) {
 			isManual = true;
 		} else {
 			bool plmnModeBit = false;
 
-			if (m_client->GetPlmnModeBit(&plmnModeBit) != 0) {
+			if (m_client->GetPlmnModeBit(&plmnModeBit) != 0)
 				plmnModeBit = false;
-			} else if (plmnModeBit) {
+			if (plmnModeBit)
 				isManual = true;
-			}
 		}
 	}
 	m_isManual = isManual;
 
-	paf::string pageId(GetPageId());
-	TelStringObject pageObj(pageId);
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageObj.GetString());
+	TelStringObject pageObj(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageObj);
 
 	NotifyObservers(ev);
 }
@@ -89,8 +88,9 @@ void TelOperatorSettingsTopGui::OnPageOpen()
 /* 0x81107494 */
 void TelOperatorSettingsTopGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -102,30 +102,20 @@ SceInt32 TelOperatorSettingsTopGui::OnPostCreate(const char *elementId, paf::ui:
 
 	if (sce_paf_strncmp(elementId, "button_operator_settings_auto",
 			    sce_paf_strlen("button_operator_settings_auto")) == 0) {
-		paf::IDParam iconId(0x202F570Cu); /* "menuitem_icon" */
-		paf::ui::Plane *icon = NULL;
+		paf::ui::Plane *icon = TEL_FIND_CHILD(widget, paf::ui::Plane, 0x202F570Cu); /* "menuitem_icon" */
 
-		if (widget->FindChild(iconId, 0) != NULL &&
-		    widget->FindChild(iconId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			icon = static_cast<paf::ui::Plane *>(widget->FindChild(iconId, 0));
-		}
 		if (m_isManual)
-			icon->Hide(2, NULL, NULL, 0.0f);
+			icon->Hide(0xff, NULL, NULL, 0.0f);
 		else
-			icon->Show(2, NULL, NULL, 0.0f);
+			icon->Show(0xff, NULL, NULL, 0.0f);
 	} else if (sce_paf_strncmp(elementId, "button_operator_settings_manual",
 				   sce_paf_strlen("button_operator_settings_manual")) == 0) {
-		paf::IDParam iconId(0x202F570Cu); /* "menuitem_icon" */
-		paf::ui::Plane *icon = NULL;
+		paf::ui::Plane *icon = TEL_FIND_CHILD(widget, paf::ui::Plane, 0x202F570Cu); /* "menuitem_icon" */
 
-		if (widget->FindChild(iconId, 0) != NULL &&
-		    widget->FindChild(iconId, 0)->IsInherit(paf::ui::Plane::TypeName())) {
-			icon = static_cast<paf::ui::Plane *>(widget->FindChild(iconId, 0));
-		}
 		if (m_isManual)
-			icon->Show(2, NULL, NULL, 0.0f);
+			icon->Show(0xff, NULL, NULL, 0.0f);
 		else
-			icon->Hide(2, NULL, NULL, 0.0f);
+			icon->Hide(0xff, NULL, NULL, 0.0f);
 
 		bool enableManual = false;
 

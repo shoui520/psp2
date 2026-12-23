@@ -37,26 +37,16 @@ TelMediator::TelMediator(paf::Plugin *plugin)
 /* 0x810EDA86 */
 TelMediator::~TelMediator()
 {
-	Terminate();
 }
 
 /* 0x810EDB0E */
 int TelMediator::Initialize()
 {
-	m_launchMode = 0;
-	if (m_plugin != NULL) {
-		bool found = false;
-		paf::Plugin::Argument arg = m_plugin->GetArg("arg", &found);
-		if (found) {
-			const char *argStr = arg.str.c_str();
-			if (argStr != NULL) {
-				if (sce_paf_strcmp(argStr, "telephony_operator_message") == 0) {
-					m_launchMode = 1;
-				} else if (sce_paf_strcmp(argStr, "telephony_top_cs") == 0) {
-					m_launchMode = 2;
-				}
-			}
-		}
+	paf::string arg = m_plugin->GetArg("arg", NULL);
+	if (arg == "telephony_operator_message") {
+		m_launchMode = 1;
+	} else if (arg == "telephony_top_cs") {
+		m_launchMode = 2;
 	}
 
 	dbutil::DCNServer::Initialize();
@@ -65,19 +55,19 @@ int TelMediator::Initialize()
 	paf::ui::filelist::Manager::Initialize(flParam);
 
 	int ret = TelSetShellServiceClientWrapperFactory::Create(0, &m_client);
-	if (ret < 0 || m_client == NULL) {
+	if (ret != 0) {
 		return ret;
 	}
 
-	ret = m_client->Initialize(m_launchMode == 1);
-	if (ret < 0) {
-		return ret;
-	}
-
+	m_client->Initialize(m_launchMode == 1);
 	m_client->AddObserver(this);
-	TelHandlerBase::SetPlugin(m_plugin);
-	m_action.Initialize(this, m_client, m_plugin);
-	return 0;
+	ret = TelHandlerBase::SetPlugin(m_plugin);
+	if (ret != 0) {
+		return ret;
+	}
+
+	TelOptionMenuManager::ClearAll();
+	return m_action.Initialize(this, m_client, m_plugin);
 }
 
 /* 0x810EDCB4 */

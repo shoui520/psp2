@@ -22,7 +22,7 @@ struct TelFooterButtonItem {
 class TelFooterBarCallback {
 public:
 	virtual ~TelFooterBarCallback() {}
-	virtual void OnFooterButtonPressed(int index) = 0;
+	virtual void OnFooterButtonPressed(int index) { (void)index; }
 };
 
 class TelFooterBar {

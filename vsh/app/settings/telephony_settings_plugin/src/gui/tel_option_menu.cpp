@@ -35,31 +35,23 @@ void TelOptionMenu::Show()
 	if (m_page == NULL)
 		return;
 
-	paf::ui::Widget *w = m_page->FindChild(paf::IDParam(kHashOptionButton), 0);
-	paf::ui::CornerButton *btn = NULL;
-
-	if (w != NULL && w->IsInherit(paf::ui::CornerButton::TypeName()))
-		btn = static_cast<paf::ui::CornerButton *>(w);
+	paf::ui::CornerButton *btn =
+		TEL_FIND_CHILD(m_page, paf::ui::CornerButton, kHashOptionButton);
 
 	if (btn == NULL) {
 		paf::Plugin *plugin = TelHandlerBase::GetPlugin();
-		paf::Plugin::TemplateOpenParam param;
 
-		if (plugin->TemplateOpen(m_page, paf::IDParam(kHashTemplateOptionButton), param) != 0)
+		if (plugin->TemplateOpen(m_page, paf::IDParam(kHashTemplateOptionButton),
+					 paf::Plugin::TemplateOpenParam()) != 0)
 			return;
-		w = m_page->FindChild(paf::IDParam(kHashOptionButton), 0);
-		if (w != NULL && w->IsInherit(paf::ui::CornerButton::TypeName()))
-			btn = static_cast<paf::ui::CornerButton *>(w);
+		btn = TEL_FIND_CHILD(m_page, paf::ui::CornerButton, kHashOptionButton);
 	}
 
 	if (btn != NULL) {
-		btn->Show(255, NULL, NULL, 0.0f);
+		ScePafWidget_44B22ACA(btn, (paf::common::transition::Type)255, 0.0f, NULL, NULL);
 		btn->AddEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
 				      OnButtonPressedStatic, this);
-		paf::graph::DrawObj *drawObj = btn->GetDrawObj(0);
-
-		if (drawObj != NULL)
-			drawObj->SetColor(s_optionIconColor);
+		btn->GetDrawObj(0)->SetColor(s_optionIconColor);
 		m_isShown = true;
 	}
 }
@@ -70,16 +62,13 @@ void TelOptionMenu::Hide()
 	if (m_page == NULL)
 		return;
 
-	paf::ui::Widget *w = m_page->FindChild(paf::IDParam(kHashOptionButton), 0);
-	paf::ui::CornerButton *btn = NULL;
-
-	if (w != NULL && w->IsInherit(paf::ui::CornerButton::TypeName()))
-		btn = static_cast<paf::ui::CornerButton *>(w);
+	paf::ui::CornerButton *btn =
+		TEL_FIND_CHILD(m_page, paf::ui::CornerButton, kHashOptionButton);
 
 	if (btn != NULL) {
 		btn->DeleteEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE,
 					 OnButtonPressedStatic, this);
-		btn->Hide(255, NULL, NULL, 0.0f);
+		ScePafWidget_F1176ACC(btn, (paf::common::transition::Type)255, 0.0f, NULL, NULL);
 		m_isShown = false;
 	}
 	if (m_popupId >= 0) {
@@ -98,11 +87,12 @@ void TelOptionMenu::OnButtonPressed(int type, paf::ui::Handler *handler, paf::ui
 
 	paf::vector<ShellPopupListItem> popupItems;
 
-	for (size_t i = 0; i < m_items.size(); ++i) {
+	for (paf::vector<TelOptionMenuItem>::iterator it = m_items.begin();
+	     it != m_items.end(); ++it) {
 		ShellPopupListItem item;
 
-		item.text = m_items[i].label;
-		item.disabled = m_items[i].disabled;
+		item.text = it->label;
+		item.disabled = it->disabled;
 		popupItems.push_back(item);
 	}
 
@@ -110,7 +100,7 @@ void TelOptionMenu::OnButtonPressed(int type, paf::ui::Handler *handler, paf::ui
 
 	param.anchor = static_cast<paf::ui::Widget *>(handler);
 	param.items = popupItems;
-	param.margin[0] = 70;
+	param.padding[1] = 70.0f;
 	param.SetSelectCallback(OnPopupSelectedStatic, this);
 	m_popupId = shellPopupListOpen(&param, 0, 0);
 }

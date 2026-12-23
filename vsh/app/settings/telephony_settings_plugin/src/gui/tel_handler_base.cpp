@@ -90,27 +90,15 @@ void TelHandlerBase::StartBusyIndicator()
 	if (page == NULL)
 		return;
 
-	paf::ui::BusyIndicator *busy = NULL;
-	paf::IDParam busyId(0x1332D6FCu); /* "busyindicator" */
-
-	if (page->FindChild(busyId, 0) != NULL &&
-	    page->FindChild(busyId, 0)->IsInherit(paf::ui::BusyIndicator::TypeName())) {
-		busy = static_cast<paf::ui::BusyIndicator *>(page->FindChild(busyId, 0));
-	}
+	paf::ui::BusyIndicator *busy = TEL_FIND_CHILD(page, paf::ui::BusyIndicator, 0x1332D6FCu); /* "busyindicator" */
 
 	if (busy == NULL) {
 		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 		if (mainPlugin != NULL) {
 			paf::Plugin::TemplateOpenParam param;
-			paf::IDParam tmplId(0x07DF6605u); /* "template_busyindicator" */
 
-			if (mainPlugin->TemplateOpen(page, tmplId, param) == 0) {
-				if (page->FindChild(busyId, 0) != NULL &&
-				    page->FindChild(busyId, 0)->IsInherit(
-					    paf::ui::BusyIndicator::TypeName())) {
-					busy = static_cast<paf::ui::BusyIndicator *>(
-						page->FindChild(busyId, 0));
-				}
+			if (mainPlugin->TemplateOpen(page, paf::IDParam(0x07DF6605u), param) == 0) {
+				busy = TEL_FIND_CHILD(page, paf::ui::BusyIndicator, 0x1332D6FCu);
 			}
 		}
 	}
@@ -130,13 +118,7 @@ void TelHandlerBase::StopBusyIndicator()
 	if (page == NULL)
 		return;
 
-	paf::ui::BusyIndicator *busy = NULL;
-	paf::IDParam busyId(0x1332D6FCu); /* "busyindicator" */
-
-	if (page->FindChild(busyId, 0) != NULL &&
-	    page->FindChild(busyId, 0)->IsInherit(paf::ui::BusyIndicator::TypeName())) {
-		busy = static_cast<paf::ui::BusyIndicator *>(page->FindChild(busyId, 0));
-	}
+	paf::ui::BusyIndicator *busy = TEL_FIND_CHILD(page, paf::ui::BusyIndicator, 0x1332D6FCu); /* "busyindicator" */
 
 	if (busy != NULL)
 		busy->Stop();
@@ -146,8 +128,8 @@ void TelHandlerBase::StopBusyIndicator()
 void TelHandlerBase::OnStartPageTransitionStatic(const char *pageId, SceInt32 type,
 						 paf::ui::Scene *page)
 {
-	paf::string key(pageId);
-	paf::map<paf::string, TelHandlerBase *>::iterator it = s_handlerMap.find(key);
+	paf::map<paf::string, TelHandlerBase *>::iterator it =
+		s_handlerMap.find(paf::string(pageId));
 
 	if (it == s_handlerMap.end())
 		return;

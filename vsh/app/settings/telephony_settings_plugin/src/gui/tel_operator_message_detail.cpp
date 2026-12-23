@@ -18,8 +18,7 @@ enum {
 };
 
 static const wchar_t *const kUrlPrefixes[] = {
-	L"http://",
-	L"https://"
+	L"http://"
 };
 
 } /* namespace */
@@ -63,11 +62,22 @@ int TelOperatorMessageDetail::Terminate()
 	return 0;
 }
 
+/* 0x8110CF80 (shared) */
+void TelOperatorMessageDetail::OnPageOpen()
+{
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(0x1000A, -1, -1);
+	ev.SetData(pageId);
+
+	NotifyObservers(ev);
+}
+
 /* 0x81101128 */
 void TelOperatorMessageDetail::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -92,13 +102,8 @@ void TelOperatorMessageDetail::OnPageDeactivate(const char *pageId, SceInt32 typ
 {
 	(void)pageId;
 	(void)type;
-	paf::IDParam bodyId(0xBA61CD6Eu); /* "message_detail_body_text" */
-	paf::ui::Widget *body = NULL;
+	paf::ui::Text *body = TEL_FIND_CHILD(page, paf::ui::Text, 0xBA61CD6Eu); /* "message_detail_body_text" */
 
-	if (page->FindChild(bodyId, 0) != NULL &&
-	    page->FindChild(bodyId, 0)->IsInherit(paf::ui::Text::TypeName())) {
-		body = page->FindChild(bodyId, 0);
-	}
 	DeleteWidgetCallbacks(body);
 }
 
@@ -141,33 +146,19 @@ SceInt32 TelOperatorMessageDetail::OnPostCreate(const char *elementId, paf::ui::
 	if (sce_paf_strncmp(elementId, "telephony_message_detail",
 			    sce_paf_strlen("telephony_message_detail")) == 0 &&
 	    widget != NULL) {
-		paf::Plugin::TemplateOpenParam param;
-		paf::IDParam tmplId(0xC398AB5Fu); /* "template_message_detail" */
-
-		if (GetPlugin()->TemplateOpen(widget, tmplId, param) == 0) {
-			paf::IDParam dateId(0xCD7232AEu); /* "message_detail_date_text" */
-			paf::ui::Text *dateText = NULL;
-
-			if (widget->FindChild(dateId, 0) != NULL &&
-			    widget->FindChild(dateId, 0)->IsInherit(paf::ui::Text::TypeName())) {
-				dateText = static_cast<paf::ui::Text *>(
-					widget->FindChild(dateId, 0));
-			}
+		if (GetPlugin()->TemplateOpen(widget, paf::IDParam(0xC398AB5Fu),
+					      paf::Plugin::TemplateOpenParam()) == 0) {
+			paf::ui::Text *dateText =
+				TEL_FIND_CHILD(widget, paf::ui::Text, 0xCD7232AEu); /* "message_detail_date_text" */
 
 			paf::wstring body = m_message.FormatDisplayBody();
-			TelDateTime dt = m_message.GetHistoryTime();
+			TelDateTime dt = m_message.GetDeliverTime();
 			paf::wstring dateStr = dt.FormatLocaleString();
 
 			dateText->SetString(dateStr);
 
-			paf::IDParam bodyId(0xBA61CD6Eu); /* "message_detail_body_text" */
-			paf::ui::Text *bodyText = NULL;
-
-			if (widget->FindChild(bodyId, 0) != NULL &&
-			    widget->FindChild(bodyId, 0)->IsInherit(paf::ui::Text::TypeName())) {
-				bodyText = static_cast<paf::ui::Text *>(
-					widget->FindChild(bodyId, 0));
-			}
+			paf::ui::Text *bodyText =
+				TEL_FIND_CHILD(widget, paf::ui::Text, 0xBA61CD6Eu); /* "message_detail_body_text" */
 			bodyText->SetString(body);
 
 			paf::graph::TextStyle style;
@@ -183,21 +174,14 @@ SceInt32 TelOperatorMessageDetail::OnPostCreate(const char *elementId, paf::ui::
 					  &TelOperatorMessageDetail::OnLinkPressed, NULL);
 		}
 
-		paf::ui::Widget *parent = widget->m_parent;
-		paf::IDParam titleId(0x857FDA14u); /* "main_page_title_text" */
-		paf::ui::Text *titleText = NULL;
-
-		if (parent->FindChild(titleId, 0) != NULL &&
-		    parent->FindChild(titleId, 0)->IsInherit(paf::ui::Text::TypeName())) {
-			titleText = static_cast<paf::ui::Text *>(parent->FindChild(titleId, 0));
-		}
+		paf::ui::Text *titleText =
+			TEL_FIND_CHILD(widget->m_scene, paf::ui::Text, 0x857FDA14u); /* "main_page_title_text" */
 		if (titleText != NULL) {
 			paf::string sender = telFormatString("%s",
 				m_message.GetFirstPeer().GetAddress().GetNumber().GetDigits());
 			paf::common::EncodedString enc;
-			ScePafMisc_09BAD2FF(&enc, sender.c_str(),
-					    paf::common::EncodedString::Encoding_Utf8);
-			paf::wstring titleW(ScePafMisc_53948F03(&enc));
+			paf::wstring titleW(ScePafMisc_53948F03(ScePafMisc_09BAD2FF(
+				&enc, sender.c_str(), paf::common::EncodedString::Encoding_Utf8)));
 			ScePafMisc_B45A7521(&enc);
 
 			titleText->SetString(titleW);
@@ -239,21 +223,21 @@ void TelOperatorMessageDetail::OnLinkPressed(int type, paf::ui::Handler *handler
 
 	if (kind == 1) {
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, str.c_str(), paf::common::EncodedString::Encoding_Utf16);
-		uri = ScePafMisc_A7C6AF5C(&enc);
+		uri = ScePafMisc_F20BB6B1(ScePafMisc_7709D1B2(
+			&enc, str, paf::common::EncodedString::Encoding_Utf16));
 		ScePafMisc_B45A7521(&enc);
 	} else if (kind == 2) {
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, str.c_str(), paf::common::EncodedString::Encoding_Utf16);
-		paf::string addr(ScePafMisc_A7C6AF5C(&enc));
+		paf::string addr = ScePafMisc_F20BB6B1(ScePafMisc_7709D1B2(
+			&enc, str, paf::common::EncodedString::Encoding_Utf16));
 		ScePafMisc_B45A7521(&enc);
 
 		if (!addr.empty())
 			uri = paf::string("mailto:") + addr;
 	} else if (HasUrlPrefix(str)) {
 		paf::common::EncodedString enc;
-		ScePafMisc_DCBA2BD4(&enc, str.c_str(), paf::common::EncodedString::Encoding_Utf16);
-		uri = ScePafMisc_A7C6AF5C(&enc);
+		uri = ScePafMisc_F20BB6B1(ScePafMisc_7709D1B2(
+			&enc, str, paf::common::EncodedString::Encoding_Utf16));
 		ScePafMisc_B45A7521(&enc);
 	}
 
@@ -265,7 +249,8 @@ void TelOperatorMessageDetail::OnLinkPressed(int type, paf::ui::Handler *handler
 void TelOperatorMessageDetail::OnFooterButtonPressed(int index)
 {
 	if (index == 0) {
-		TelEventWithPayload<TelSmsMessageId, 2> ev(kEventDeleteMessage, m_message.GetMessageId());
+		TelEventWithPayload<TelSmsMessageId, 2> ev(kEventDeleteMessage, -1, -1);
+		ev.SetData(m_message.GetMessageId());
 
 		NotifyObservers(ev);
 	}

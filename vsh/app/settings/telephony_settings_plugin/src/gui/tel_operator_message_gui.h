@@ -15,8 +15,8 @@ namespace settings {
 class TelOperatorMessageListCallback {
 public:
 	virtual ~TelOperatorMessageListCallback() {}
-	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage, 1> &ev) = 0;
-	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId, 2> &ev) = 0;
+	virtual void OnMessagePressed(const TelEventWithPayload<TelSmsMessage, 1> &ev) { (void)ev; }
+	virtual void OnMessageCheckChanged(const TelEventWithPayload<TelSmsMessageId, 2> &ev) { (void)ev; }
 };
 
 class TelOperatorMessageGui : public TelHandlerBase,

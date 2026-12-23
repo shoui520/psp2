@@ -107,7 +107,7 @@ public:
 	/* Page helpers */
 	void NotifyPageChanged(const char *pageId);
 	void CloseAllPages();
-	void Default() {}
+	void Default();
 	void OpenOperatorSearchResult(const TelObjectList<TelNetScanInfo> &list, const TelNetworkInfo &netInfo);
 	void CloseOperatorSearchResult();
 	void UpdateSimSettings(int param);
@@ -154,6 +154,7 @@ public:
 	TelSmsMessageId &GetSelectedSmsMessageId() { return m_selectedSmsMessageId; }
 	TelephonyOperator &GetCurrentApn() { return m_currentApn; }
 	TelObjectList<TelSmsMessageId> &GetDeleteMessageIdList() { return m_deleteMessageIdList; }
+	paf::vector<TelSmsMessageId> &GetDeleteMessageIdVec() { return m_deleteMessageIdList; }
 	int GetDeleteTotalCount() const { return m_deleteTotalCount; }
 	void SetDeleteTotalCount(int v) { m_deleteTotalCount = v; }
 	int GetDeleteDoneCount() const { return m_deleteDoneCount; }

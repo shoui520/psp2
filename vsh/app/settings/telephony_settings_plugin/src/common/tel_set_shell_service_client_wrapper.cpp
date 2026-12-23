@@ -101,35 +101,35 @@ int TelSetShellServiceClientWrapper::IsEnableWwan(bool *enabled)
 }
 
 /* 0x8110B2DC */
-int TelSetShellServiceClientWrapper::VerifyPin(const TelPinCode &pin)
+int TelSetShellServiceClientWrapper::VerifyPin(const paf::string &pin)
 {
 	char buf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 
 	sce_paf_memset(buf, 0, sizeof(buf));
-	sce_paf_strncpy(buf, pin.GetCode().c_str(), sizeof(buf));
+	sce_paf_strncpy(buf, pin.c_str(), sizeof(buf));
 	return sceTelephonyInternalVerifyPin(buf);
 }
 
 /* 0x8110B31C */
-int TelSetShellServiceClientWrapper::UnblockPin(const TelPukCode &puk, const TelPinCode &newPin)
+int TelSetShellServiceClientWrapper::UnblockPin(const paf::string &puk, const paf::string &newPin)
 {
 	char pukBuf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 	char pinBuf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 
 	sce_paf_memset(pukBuf, 0, sizeof(pukBuf));
 	sce_paf_memset(pinBuf, 0, sizeof(pinBuf));
-	sce_paf_strncpy(pukBuf, puk.GetCode().c_str(), sizeof(pukBuf));
-	sce_paf_strncpy(pinBuf, newPin.GetCode().c_str(), sizeof(pinBuf));
+	sce_paf_strncpy(pukBuf, puk.c_str(), sizeof(pukBuf));
+	sce_paf_strncpy(pinBuf, newPin.c_str(), sizeof(pinBuf));
 	return sceTelephonyInternalUnblockPin(pukBuf, pinBuf);
 }
 
 /* 0x8110B380 */
-int TelSetShellServiceClientWrapper::SetPinProtection(bool enable, const TelPinCode &pin)
+int TelSetShellServiceClientWrapper::SetPinProtection(bool enable, const paf::string &pin)
 {
 	char buf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 
 	sce_paf_memset(buf, 0, sizeof(buf));
-	sce_paf_strncpy(buf, pin.GetCode().c_str(), sizeof(buf));
+	sce_paf_strncpy(buf, pin.c_str(), sizeof(buf));
 	return sceTelephonyInternalSetPinProtection(enable ? 1 : 0, buf);
 }
 
@@ -144,16 +144,16 @@ int TelSetShellServiceClientWrapper::IsPinProtected(bool *enabled)
 }
 
 /* 0x8110B3FA */
-int TelSetShellServiceClientWrapper::ChangePinCode(const TelPinCode &oldPin,
-						   const TelPinCode &newPin)
+int TelSetShellServiceClientWrapper::ChangePinCode(const paf::string &oldPin,
+						   const paf::string &newPin)
 {
 	char oldBuf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 	char newBuf[SCE_TELEPHONY_INTERNAL_PIN_SIZE];
 
 	sce_paf_memset(oldBuf, 0, sizeof(oldBuf));
 	sce_paf_memset(newBuf, 0, sizeof(newBuf));
-	sce_paf_strncpy(oldBuf, oldPin.GetCode().c_str(), sizeof(oldBuf));
-	sce_paf_strncpy(newBuf, newPin.GetCode().c_str(), sizeof(newBuf));
+	sce_paf_strncpy(oldBuf, oldPin.c_str(), sizeof(oldBuf));
+	sce_paf_strncpy(newBuf, newPin.c_str(), sizeof(newBuf));
 	return sceTelephonyInternalChangePinCode(oldBuf, newBuf);
 }
 

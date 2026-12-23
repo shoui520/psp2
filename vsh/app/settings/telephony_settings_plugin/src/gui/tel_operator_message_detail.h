@@ -16,6 +16,7 @@ public:
 	virtual ~TelOperatorMessageDetail();
 
 	virtual const char *GetPageId();
+	virtual void OnPageOpen();
 	virtual void OnPageClose();
 	virtual void OnPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 	virtual void OnPageDeactivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);

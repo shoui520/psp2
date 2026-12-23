@@ -33,6 +33,11 @@ bool IsUseDebugSettings()
 	return s_useDebugSettings > 0;
 }
 
+/* 0x8110C284 */
+TelSetOperatorProfile::TelSetOperatorProfile()
+{
+}
+
 /* 0x8110C284 / 0x8110C292 */
 TelSetOperatorProfile::~TelSetOperatorProfile()
 {

@@ -392,7 +392,7 @@ DECL_STATE_CLASS(OpeMsgDetailState, TelSettingsGuiStateMachineSm_Default)
 DECL_STATE_CLASS(OpeMsgDetail2State, TelSettingsGuiStateMachineSm_Default)
 	virtual void Entry(TelActionContext &context);
 	virtual void Exit(TelActionContext &context);
-	virtual void ErrorOccurred(TelActionContext &context) { (void)context; }
+	virtual void ErrorOccurred(TelActionContext &context) { context.getOwner().NotifyPageChanged("network_settings"); }
 	virtual void GeneralStatusError(TelActionContext &context, int errorCode);
 	virtual void OpeMsgDeleteError(TelActionContext &context, int errorCode);
 	virtual void OpeMsgUpdateError(TelActionContext &context, int errorCode);
@@ -1086,13 +1086,13 @@ static void PushTo(TelActionContext &context, TelActionState &next)
 /* Base helper states */
 void OperatorSettingsBaseState::PlmnModeBitUpdated(TelActionContext &context, bool isManual)
 {
-	if (isManual) {
+	if (!isManual) {
+		context.getState().Exit(context);
+		context.popState();
+		context.PlmnModeBitUpdated(isManual);
+	} else {
 		Default(context);
-		return;
 	}
-	context.getState().Exit(context);
-	context.popState();
-	context.PlmnModeBitUpdated(false);
 }
 
 void CodeInputDefaultState::Canceled(TelActionContext &context)
@@ -1323,7 +1323,7 @@ void DeleteSmsMessagesDialogState::StateThrough(TelActionContext &context) { Pus
 /* [11] DeleteSmsMessagesProc */
 static inline void PopAndDeleteNextSms(TelAction &ctxt)
 {
-	TelObjectList<TelSmsMessageId> &list = ctxt.GetDeleteMessageIdList();
+	paf::vector<TelSmsMessageId> &list = ctxt.GetDeleteMessageIdVec();
 	TelSmsMessageId id = list[list.size() - 1];
 	list.pop_back();
 	ctxt.RequestDeleteSmsMessage(id);
@@ -1338,9 +1338,12 @@ void DeleteSmsMessagesProcState::Canceled(TelActionContext &context) { PushTo(co
 void DeleteSmsMessagesProcState::Continue(TelActionContext &context)
 {
 	TelAction &ctxt = context.getOwner();
-	if (ctxt.GetDeleteMessageIdList().size() != 0 && !ctxt.IsDeletingSms()) {
+	if (TelObjectList<TelSmsMessageId>(ctxt.GetDeleteMessageIdList()).size() != 0 &&
+	    !ctxt.IsDeletingSms()) {
 		PopAndDeleteNextSms(ctxt);
-	} else if (ctxt.GetDeleteMessageIdList().size() == 0 || !ctxt.IsDeletingSms()) {
+	} else if (TelObjectList<TelSmsMessageId>(ctxt.GetDeleteMessageIdList()).size() != 0 &&
+		   ctxt.IsDeletingSms()) {
+	} else {
 		context.getState().Exit(context);
 		context.popState();
 		context.Done();
@@ -1351,17 +1354,22 @@ void DeleteSmsMessagesProcState::DeleteOneSmsMessageFailed(TelActionContext &con
 	TelAction &ctxt = context.getOwner();
 	if (ctxt.OnSmsDeleteFailed()) {
 		PopAndDeleteNextSms(ctxt);
+		ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
+	} else {
+		ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
 	}
-	ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
 }
 void DeleteSmsMessagesProcState::DeleteOneSmsMessageSucceeded(TelActionContext &context, const TelSmsMessageId &messageId)
 {
 	TelAction &ctxt = context.getOwner();
 	if (ctxt.OnSmsDeleteSucceeded()) {
 		PopAndDeleteNextSms(ctxt);
+		ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
+		ctxt.UpdateOperatorMessage(messageId);
+	} else {
+		ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
+		ctxt.UpdateOperatorMessage(messageId);
 	}
-	ctxt.UpdateProgressDialog(ctxt.GetDeleteDoneCount());
-	ctxt.UpdateOperatorMessage(messageId);
 }
 void DeleteSmsMessagesProcState::DeleteSmsMessagesSucceeded(TelActionContext &context)
 {
@@ -1413,9 +1421,9 @@ void IncorrectNewPinCodeState::Accepted(TelActionContext &context) { TransitionT
 /* [17] IncorrectNewPinCodeOnPinChange */
 void IncorrectNewPinCodeOnPinChangeState::Entry(TelActionContext &context)
 {
-	ShowHashDialog(context.getOwner(), 0x4CD50841U, &SceCommonGuiDialog_AF75CA6D);
+	ShowHashDialog(context.getOwner(), 0xAE9D9440U, &SceCommonGuiDialog_92752DE2);
 }
-void IncorrectNewPinCodeOnPinChangeState::Accepted(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.Retry(); }
+void IncorrectNewPinCodeOnPinChangeState::Accepted(TelActionContext &context) { context.getOwner().RequestSetDataRoaming(true); }
 
 /* [18] InitApnWait */
 void InitApnWaitState::Entry(TelActionContext &context)
@@ -1440,20 +1448,34 @@ void InitialCheckState::Entry(TelActionContext &context) { context.getOwner().Re
 void InitialCheckState::CheckSimConditionFinished(TelActionContext &context, int result)
 {
 	TelAction &ctxt = context.getOwner();
-	switch (result) {
-	case 0:
-		TransitionTo(context, Top);
-		break;
-	case (int)0x80102822:
-	case (int)0x80102827:
-	case (int)0x80102828:
-	case (int)0x8010282B:
+	if (result == (int)0x80102822) {
+		TelActionState &endState = context.getState();
+		context.clearState();
 		ctxt.SetLastError(result);
+		context.setState(endState);
 		PushTo(context, ErrorOccured);
-		break;
-	default:
+	} else if (result == 0) {
+		TransitionTo(context, Top);
+	} else if (result == (int)0x80102828) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else if (result == (int)0x8010282B) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else if (result == (int)0x80102827) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else {
 		Default(context);
-		break;
 	}
 }
 void InitialCheckState::GeneralNetworkReady(TelActionContext &context) { context.getOwner().RequestCheckSimCondition(); }
@@ -1480,20 +1502,34 @@ void InitialCheckOnDialogModeState::Entry(TelActionContext &context) { context.g
 void InitialCheckOnDialogModeState::CheckSimConditionFinished(TelActionContext &context, int result)
 {
 	TelAction &ctxt = context.getOwner();
-	switch (result) {
-	case 0:
-		TransitionTo(context, OpeMsgList2);
-		break;
-	case (int)0x80102822:
-	case (int)0x80102827:
-	case (int)0x80102828:
-	case (int)0x8010282B:
+	if (result == (int)0x80102822) {
+		TelActionState &endState = context.getState();
+		context.clearState();
 		ctxt.SetLastError(result);
+		context.setState(endState);
 		PushTo(context, ErrorOccured);
-		break;
-	default:
+	} else if (result == 0) {
+		TransitionTo(context, OpeMsgList2);
+	} else if (result == (int)0x80102828) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else if (result == (int)0x8010282B) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else if (result == (int)0x80102827) {
+		TelActionState &endState = context.getState();
+		context.clearState();
+		ctxt.SetLastError(result);
+		context.setState(endState);
+		PushTo(context, ErrorOccured);
+	} else {
 		Default(context);
-		break;
 	}
 }
 void InitialCheckOnDialogModeState::ErrorOccurred(TelActionContext &context) { context.getOwner().CloseAllPages(); }
@@ -1619,30 +1655,30 @@ void OpeMsgDetailState::PageClosed(TelActionContext &context, const paf::string 
 }
 
 /* [27] OpeMsgDetail2 */
-void OpeMsgDetail2State::Entry(TelActionContext &context)
+void OpeMsgDetail2State::Entry(TelActionContext &context) { (void)context; }
+void OpeMsgDetail2State::Exit(TelActionContext &context) { (void)context; }
+void OpeMsgDetail2State::GeneralStatusError(TelActionContext &context, int errorCode)
 {
-	TelAction &ctxt = context.getOwner();
-	TelSmsMessage copy(ctxt.GetSelectedSmsMessage());
-	ctxt.OpenOperatorMessageDetail(copy);
+	if (errorCode == (int)0x801028B2) {
+		context.getOwner().RequestCheckSimCondition();
+	} else {
+		TelSettingsGuiStateMachineSm_Default::GeneralStatusError(context, errorCode);
+	}
 }
-void OpeMsgDetail2State::Exit(TelActionContext &context) { context.getOwner().CloseOperatorMessageDetail(); }
-void OpeMsgDetail2State::GeneralStatusError(TelActionContext &context, int errorCode) { (void)errorCode; context.getOwner().CloseAllPages(); }
 void OpeMsgDetail2State::OpeMsgDeleteError(TelActionContext &context, int errorCode)
 {
-	context.getOwner().SetLastError(errorCode);
-	PushTo(context, ErrorOccured);
+	(void)errorCode;
+	Default(context);
 }
 void OpeMsgDetail2State::OpeMsgUpdateError(TelActionContext &context, int errorCode)
 {
-	context.getOwner().SetLastError(errorCode);
-	PushTo(context, ErrorOccured);
+	(void)errorCode;
+	Default(context);
 }
 void OpeMsgDetail2State::PageClosed(TelActionContext &context, const paf::string &pageId)
 {
-	if (pageId == "telephony_operator_message_detail") {
-		context.getState().Exit(context);
-		context.popState();
-	}
+	(void)context;
+	(void)pageId;
 }
 
 /* [28] OpeMsgList */
@@ -1654,7 +1690,7 @@ void OpeMsgListState::DeleteSmsMessagesRequest(TelActionContext &context, const 
 	TelActionState &endState = context.getState();
 	context.clearState();
 	ctxt.GetDeleteMessageIdList() = list;
-	ctxt.SetDeleteTotalCount((int)list.size());
+	ctxt.SetDeleteTotalCount((int)static_cast<const paf::vector<TelSmsMessageId> *>(&list)->size());
 	context.setState(endState);
 	PushTo(context, DeleteSmsConfirm);
 }
@@ -1693,7 +1729,7 @@ void OpeMsgList2State::DeleteSmsMessagesRequest(TelActionContext &context, const
 	TelActionState &endState = context.getState();
 	context.clearState();
 	ctxt.GetDeleteMessageIdList() = list;
-	ctxt.SetDeleteTotalCount((int)list.size());
+	ctxt.SetDeleteTotalCount((int)static_cast<const paf::vector<TelSmsMessageId> *>(&list)->size());
 	context.setState(endState);
 	PushTo(context, DeleteSmsConfirm);
 }
@@ -1992,22 +2028,27 @@ void PinCodeChangeWaitState::ChangePinCodeSucceeded(TelActionContext &context) {
 void PinCodeChangeWaitState::PinStatusChecked(TelActionContext &context, int status)
 {
 	TelAction &ctxt = context.getOwner();
-	context.getState().Exit(context);
-	ctxt.SetPinStatus(status);
 	if (status == 1) {
+		context.getState().Exit(context);
+		context.clearState();
+		ctxt.SetPinStatus(status);
 		context.setState(PinAuthFailureDialog);
+		context.getState().Entry(context);
 	} else {
+		context.getState().Exit(context);
+		context.clearState();
+		ctxt.SetPinStatus(status);
 		context.setState(PinAuthRetryDialog);
+		context.getState().Entry(context);
 	}
-	context.getState().Entry(context);
 }
 
 /* [46] PinCodeNotValidDialog */
 void PinCodeNotValidDialogState::Entry(TelActionContext &context)
 {
-	ShowHashDialog(context.getOwner(), 0x8CC4D534U, &SceCommonGuiDialog_AF75CA6D);
+	ShowHashDialog(context.getOwner(), 0xAE9D9440U, &SceCommonGuiDialog_92752DE2);
 }
-void PinCodeNotValidDialogState::Accepted(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.Retry(); }
+void PinCodeNotValidDialogState::Accepted(TelActionContext &context) { context.getOwner().RequestSetDataRoaming(true); }
 void PinCodeNotValidDialogState::Canceled(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.DataRoamingCanceled(); }
 
 /* [47] PinPukAuth */
@@ -2077,9 +2118,9 @@ void PinStatusCheck_ApnState::StateThrough(TelActionContext &context) { PushTo(c
 /* [50] PnAuthWaitWithDialog */
 void PnAuthWaitWithDialogState::Entry(TelActionContext &context)
 {
-	ShowHashDialog(context.getOwner(), 0x632B6733U, &SceCommonGuiDialog_2A68B4A4);
+	ShowHashDialog(context.getOwner(), 0xAE9D9440U, &SceCommonGuiDialog_92752DE2);
 }
-void PnAuthWaitWithDialogState::GeneralSetupReady(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.PinAuthorized(); }
+void PnAuthWaitWithDialogState::GeneralSetupReady(TelActionContext &context) { Default(context); }
 
 /* [51] PukAuth */
 void PukAuthState::Entry(TelActionContext &context)
@@ -2130,9 +2171,11 @@ void ReinputNewPinCodeOnPinChangeState::Enter(TelActionContext &context, const T
 	TelAction &ctxt = context.getOwner();
 	context.getState().Exit(context);
 	context.clearState();
-	TelPinCode oldPin(ctxt.GetPin1());
-	TelPinCode newPin(ctxt.GetPin2());
-	ctxt.RequestChangePinCode(oldPin, newPin, pin);
+	{
+		TelPinCode oldPin(ctxt.GetPin1());
+		TelPinCode newPin(ctxt.GetPin2());
+		ctxt.RequestChangePinCode(oldPin, newPin, pin);
+	}
 	context.setState(PinCodeChange2Wait);
 	context.getState().Entry(context);
 }
@@ -2145,9 +2188,11 @@ void ReinputNewPinCodeOnPukAuthState::Enter(TelActionContext &context, const Tel
 	TelAction &ctxt = context.getOwner();
 	context.getState().Exit(context);
 	context.clearState();
-	TelPukCode puk(ctxt.GetPuk());
-	TelPinCode newPin(ctxt.GetPin1());
-	ctxt.RequestUnblockPin(puk, pin, newPin);
+	{
+		TelPukCode puk(ctxt.GetPuk());
+		TelPinCode newPin(ctxt.GetPin1());
+		ctxt.RequestUnblockPin(puk, pin, newPin);
+	}
 	context.setState(PukAuthWait);
 	context.getState().Entry(context);
 }
@@ -2225,14 +2270,19 @@ void SimPinLockWaitState::Exit(TelActionContext &context) { context.getOwner().S
 void SimPinLockWaitState::PinStatusChecked(TelActionContext &context, int status)
 {
 	TelAction &ctxt = context.getOwner();
-	context.getState().Exit(context);
-	ctxt.SetPinStatus(status);
 	if (status == 1) {
+		context.getState().Exit(context);
+		context.clearState();
+		ctxt.SetPinStatus(status);
 		context.setState(PinAuthFailureDialog);
+		context.getState().Entry(context);
 	} else {
+		context.getState().Exit(context);
+		context.clearState();
+		ctxt.SetPinStatus(status);
 		context.setState(PinAuthRetryDialog);
+		context.getState().Entry(context);
 	}
-	context.getState().Entry(context);
 }
 void SimPinLockWaitState::SetPinProtectionFailed(TelActionContext &context) { context.getOwner().RequestGetPinStatus(); }
 void SimPinLockWaitState::SetPinProtectionSucceeded(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.SetPinProtectionSucceeded(); }
@@ -2299,7 +2349,7 @@ void TopState::ApnSettingsSelected(TelActionContext &context)
 	TelAction &ctxt = context.getOwner();
 	TelActionState &endState = context.getState();
 	context.clearState();
-	ctxt.GetCurrentPageId() = "telephony_apn_settings";
+	ctxt.GetCurrentPageId() = paf::string("telephony_apn_settings");
 	context.setState(endState);
 	PushTo(context, PinStatusCheck_Apn);
 }
@@ -2344,7 +2394,7 @@ void TopState::OperatorSettingsSelected(TelActionContext &context)
 	TelAction &ctxt = context.getOwner();
 	TelActionState &endState = context.getState();
 	context.clearState();
-	ctxt.GetCurrentPageId() = "telephony_operator_settings";
+	ctxt.GetCurrentPageId() = paf::string("telephony_operator_settings");
 	context.setState(endState);
 	PushTo(context, TopPinStatusCheck);
 }
@@ -2365,16 +2415,16 @@ void TopState::SimSettingsSelected(TelActionContext &context)
 	TelAction &ctxt = context.getOwner();
 	TelActionState &endState = context.getState();
 	context.clearState();
-	ctxt.GetCurrentPageId() = "telephony_sim_settings";
+	ctxt.GetCurrentPageId() = paf::string("telephony_sim_settings");
 	context.setState(endState);
 	PushTo(context, TopPinStatusCheck);
 }
 void TopState::UpdateCheckComVersionRequestFinished(TelActionContext &context, const bool &available)
 {
-	if (available) {
-		Default(context);
-	} else {
+	if (!available) {
 		context.getOwner().UpdateTop(6, 2);
+	} else {
+		Default(context);
 	}
 }
 void TopState::WwanSettingSucceeded(TelActionContext &context)
@@ -2388,10 +2438,10 @@ void TopState::WwanSettingSucceeded(TelActionContext &context)
 void TopPinStatusCheckState::PinAuthCanceled(TelActionContext &context) { context.getState().Exit(context); context.popState(); context.Canceled(); }
 void TopPinStatusCheckState::PinAuthorized(TelActionContext &context)
 {
-	paf::string target = context.getOwner().GetCurrentPageId();
-	if (target == "telephony_sim_settings") {
+	TelAction &ctxt = context.getOwner();
+	if (paf::string(ctxt.GetCurrentPageId()) == "telephony_sim_settings") {
 		TransitionTo(context, SimPinSetting);
-	} else if (target == "telephony_operator_settings") {
+	} else if (paf::string(ctxt.GetCurrentPageId()) == "telephony_operator_settings") {
 		TransitionTo(context, WaitNetworkReady);
 	} else {
 		Default(context);
@@ -2399,10 +2449,10 @@ void TopPinStatusCheckState::PinAuthorized(TelActionContext &context)
 }
 void TopPinStatusCheckState::PinNotRequired(TelActionContext &context)
 {
-	paf::string target = context.getOwner().GetCurrentPageId();
-	if (target == "telephony_sim_settings") {
+	TelAction &ctxt = context.getOwner();
+	if (paf::string(ctxt.GetCurrentPageId()) == "telephony_sim_settings") {
 		TransitionTo(context, SimPinSetting);
-	} else if (target == "telephony_operator_settings") {
+	} else if (paf::string(ctxt.GetCurrentPageId()) == "telephony_operator_settings") {
 		TransitionTo(context, WaitNetworkReady);
 	} else {
 		Default(context);
@@ -2543,24 +2593,18 @@ void UnlockSimStatusCheckState::Exit(TelActionContext &context) { context.getOwn
 void UnlockSimStatusCheckState::CheckSimLockStatusFinished(TelActionContext &context, int status)
 {
 	TelAction &ctxt = context.getOwner();
-	switch (status) {
-	case 0:
+	if (status == 1) {
+		ctxt.RequestGetSimUnlockRemain();
+	} else if (status == 0) {
 		context.getState().Exit(context);
 		context.popState();
 		context.UnlockSimSuccceeded();
-		break;
-	case 1:
-		ctxt.RequestGetSimUnlockRemain();
-		break;
-	case 2:
+	} else if (status == 2) {
 		ctxt.RequestGetSimUnblockRemain();
-		break;
-	case 3:
+	} else if (status == 3) {
 		TransitionTo(context, UnblockSimCardFailure);
-		break;
-	default:
+	} else {
 		Default(context);
-		break;
 	}
 }
 void UnlockSimStatusCheckState::GetSimUnblockRemainFinished(TelActionContext &context, int remain)

@@ -77,16 +77,16 @@ void TelProgressDialog::Open(const void *param)
 				m_progressBar = static_cast<paf::ui::ProgressBar *>(w);
 			if (m_progressBar != NULL) {
 				m_progressBar->SetLabelMode(paf::ui::ProgressBar::LABEL_MODE_MANUAL);
-				m_progressBar->SetMaxValue((float)m_maxCount);
+				m_progressBar->SetMaxValue((SceInt32)m_maxCount);
 				paf::string s = telFormatString("%u/%u", 0, m_maxCount);
 				paf::common::EncodedString enc;
-				ScePafMisc_09BAD2FF(&enc, s.c_str(),
+				ScePafMisc_09BAD2FF(&enc, s,
 						    paf::common::EncodedString::Encoding_Utf8);
 				paf::wstring ws(ScePafMisc_53948F03(&enc));
 				ScePafMisc_B45A7521(&enc);
 
 				m_progressBar->GetLabelWidget()->SetString(ws);
-				m_progressBar->SetLabelMargin(39.0f);
+				m_progressBar->SetBarAnim(200.0f, 39);
 			}
 		}
 		paf::thread::RMutex::main_thread_mutex.Unlock();
@@ -106,14 +106,15 @@ void TelProgressDialog::Close()
 void TelProgressDialog::Update(const void *param)
 {
 	const TelProgressUpdateParam *p = static_cast<const TelProgressUpdateParam *>(param);
+	SceUInt32 cur = p->currentCount;
 
 	if (m_progressBar != NULL) {
-		m_progressBar->SetValue((float)p->currentCount, true, paf::ui::ProgressBar::BAR_FORE);
-		paf::string s = telFormatString("%u/%u", p->currentCount, m_maxCount);
+		m_progressBar->SetValue((SceInt32)cur, true,
+					paf::ui::ProgressBar::BAR_FORE);
 		paf::common::EncodedString enc;
-		ScePafMisc_09BAD2FF(&enc, s.c_str(),
-				    paf::common::EncodedString::Encoding_Utf8);
-		paf::wstring ws(ScePafMisc_53948F03(&enc));
+		paf::wstring ws(ScePafMisc_53948F03(
+			ScePafMisc_09BAD2FF(&enc, telFormatString("%u/%u", cur, m_maxCount),
+					    paf::common::EncodedString::Encoding_Utf8)));
 		ScePafMisc_B45A7521(&enc);
 
 		m_progressBar->GetLabelWidget()->SetString(ws);
@@ -174,8 +175,9 @@ void TelSimGui::Update(const void *param)
 /* 0x81104E60 (shared) */
 void TelSimGui::OnPageOpen()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageOpened, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageOpened, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -183,8 +185,9 @@ void TelSimGui::OnPageOpen()
 /* 0x81107494 (shared) */
 void TelSimGui::OnPageClose()
 {
-	paf::string pageId(GetPageId());
-	TelPageEvent ev(kEventPageClosed, -1, -1, pageId);
+	TelStringObject pageId(GetPageId());
+	TelPageEvent ev(kEventPageClosed, -1, -1);
+	ev.SetData(pageId);
 
 	NotifyObservers(ev);
 }
@@ -202,7 +205,7 @@ SceInt32 TelSimGui::OnPreCreate(const char *elementId, Element *element)
 
 			NotifyObservers(ev);
 		} else {
-			SceAppSettings_5FD4997E(element, "value", enabled ? "1" : "0");
+			SceAppSettings_736A13B1(element, enabled ? "1" : "0");
 		}
 	}
 	return 0;
