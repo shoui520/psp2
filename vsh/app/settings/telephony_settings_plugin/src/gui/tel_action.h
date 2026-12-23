@@ -166,8 +166,6 @@ public:
 	void SetLastError(int v) { m_lastError = v; }
 	int GetRemainCount() const { return m_remainCount; }
 	void SetRemainCount(int v) { m_remainCount = v; }
-	int GetDialogType() const { return m_dialogType; }
-	void SetDialogType(int v) { m_dialogType = v; }
 	bool GetEnableSimPinLock() const { return m_enableSimPinLock; }
 	void SetEnableSimPinLock(bool v) { m_enableSimPinLock = v; }
 	int GetPinStatus() const { return m_pinStatus; }
@@ -204,7 +202,6 @@ private:
 	paf::map<paf::string, int> m_pageStateMap;
 	TelSetShellServiceClientInterface *m_client;
 	paf::vector<int> m_dialogIds;
-	int m_dialogType;
 	paf::Plugin *m_plugin;
 	bool m_inputLocked;
 	bool m_psBtnLocked;

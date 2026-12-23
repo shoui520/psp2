@@ -452,16 +452,7 @@ void psnAccountManagerSetActivation(SceInt32 contentType, bool activate, PsnAsyn
 bool psnAccountManagerHasAccount(void);
 const char *psnAccountManagerGetCountryCode(void);
 const char *psnAccountManagerGetAccountLangCode(void);
-static inline const char *psnAccountManagerGetLangCode(SceInt32 locale)
-{
-	static const char *const kLangCodes[20] = {
-		"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko",
-		"zh-t", "zh-s", "fi", "sv", "da", "no", "pl", "pt-b", "en-g", "tr"
-	};
-	if (static_cast<SceUInt32>(locale) < 20u)
-		return kLangCodes[locale];
-	return NULL;
-}
+const char *psnAccountManagerGetLangCode(SceInt32 locale);
 void psnAccountManagerSetLocale(SceInt32 locale);
 SceInt32 psnAccountManagerGetAvatarId(void);
 SceInt32 psnAccountManagerGetPanelId(void);

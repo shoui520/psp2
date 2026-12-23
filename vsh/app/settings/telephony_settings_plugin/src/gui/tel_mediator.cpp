@@ -218,11 +218,338 @@ void TelMediator::HandleApnListEvent(const TelEventInfo &event)
 /* 0x810EF914 */
 void TelMediator::HandleIsManualNetSelectionEvent(const TelEventInfo &event)
 {
-	int val = event.GetEventArg();
-	if (val >= 0) {
-		m_fsm.IsManualNetworkSelectoinJobFinished(val != 0);
+	if (event.GetEventArg() >= 0) {
+		m_fsm.IsManualNetworkSelectoinJobFinished(event.GetEventArg() != 0);
 	} else {
-		m_fsm.ErrorOccurred(val);
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EDE7E */
+void TelMediator::HandleUnblockSimFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102834) {
+		m_fsm.UnblockSimFailed();
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EDEE4 */
+void TelMediator::HandleUnlockSimFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102834) {
+		m_fsm.UnlockSimFailed();
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EDF4A */
+void TelMediator::HandleGeneralStatusErrorEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0 || event.GetEventArg() == -1) {
+		m_fsm.GeneralStatusError();
+	} else {
+		m_fsm.GeneralStatusError(event.GetEventArg());
+	}
+}
+
+/* 0x810EDFB4 */
+void TelMediator::HandleChangePinCodeFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.ChangePinCodeFailed();
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EE01A */
+void TelMediator::HandleSetPinProtectionFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.SetPinProtectionFailed();
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EE080 */
+void TelMediator::HandleUnblockPinFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102826) {
+		m_fsm.UnblockPinFailed();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EE268 */
+void TelMediator::HandleOperatorSettingsSelectedEvent()
+{
+	m_fsm.OperatorSettingsSelected();
+}
+
+/* 0x810EEF2A */
+void TelMediator::HandlePageOpenedEvent(const TelEventInfo &event)
+{
+	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
+	paf::string pageId(ev->GetPageId());
+	m_fsm.PageOpened(pageId);
+}
+
+/* 0x810EEFB4 */
+void TelMediator::HandlePageClosedEvent(const TelEventInfo &event)
+{
+	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
+	paf::string pageId(ev->GetPageId());
+	m_fsm.PageClosed(pageId);
+}
+
+/* 0x810EF03E */
+void TelMediator::HandlePageActivatedEvent(const TelEventInfo &event)
+{
+	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
+	paf::string pageId(ev->GetPageId());
+	m_fsm.PageActivated(pageId);
+}
+
+/* 0x810EF0C8 */
+void TelMediator::HandlePageDeactivatedEvent(const TelEventInfo &event)
+{
+	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
+	paf::string pageId(ev->GetPageId());
+	m_fsm.PageDeactivated(pageId);
+}
+
+/* 0x810EF152 */
+void TelMediator::HandlePinStatusCheckedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.PinStatusChecked(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF1B8 */
+void TelMediator::HandleCheckSimLockStatusFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.CheckSimLockStatusFinished(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF21C */
+void TelMediator::HandleJobUnlockSimFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102834) {
+		m_fsm.UnlockSimFailed();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF292 */
+void TelMediator::HandleJobUnblockSimFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102834) {
+		m_fsm.UnblockSimFailed();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF308 */
+void TelMediator::HandleJobSetPinProtectionFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.SetPinProtectionFailed();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF37E */
+void TelMediator::HandleJobChangePinCodeFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.ChangePinCodeFailed();
+	} else if (event.GetEventArg() == (int)0x80102B22) {
+		m_fsm.IncorrectPin();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF428 */
+void TelMediator::HandleVerifyPinFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.VerifyPinFailed();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF49E */
+void TelMediator::HandleJobUnblockPinFailedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() == (int)0x80102825) {
+		m_fsm.InvalidPin();
+	} else if (event.GetEventArg() == (int)0x80102826) {
+		m_fsm.InvalidPuk();
+	} else if (event.GetEventArg() == (int)0x80102B22) {
+		m_fsm.IncorrectPin();
+	} else if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EF980 */
+void TelMediator::HandleGeneralStatusEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() < 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+		return;
+	}
+	switch (event.GetEventArg()) {
+	case 0:
+		m_fsm.GeneralStatusNotReady();
+		break;
+	case 1:
+		m_fsm.GeneralStatusReady();
+		break;
+	case 2:
+		m_fsm.GeneralSetupReady();
+		break;
+	case 3:
+		m_fsm.GeneralNetworkReady();
+		break;
+	case 4:
+	case 1185:
+	case 1189:
+		m_fsm.GeneralStatusError(event.GetEventResult());
+		break;
+	default:
+		m_fsm.ErrorOccurred(event.GetEventArg());
+		break;
+	}
+}
+
+/* 0x810EFAD4 */
+void TelMediator::HandleGetNetRegInfoFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() != 0) {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	} else {
+		const TelNetworkInfoEvent *ev =
+			static_cast<const TelNetworkInfoEvent *>(&event);
+		m_fsm.GetNetRegInfoFinished(ev->GetNetworkInfo());
+	}
+}
+
+/* 0x810EFB3C */
+void TelMediator::HandleGetPinRemainFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.GetPinRemainFinished(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFBA2 */
+void TelMediator::HandleGetSimUnlockRemainFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.GetSimUnlockRemainFinished(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFC08 */
+void TelMediator::HandleGetSimUnblockRemainFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.GetSimUnblockRemainFinished(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFC70 */
+void TelMediator::HandleGetSimLockBlockTypeFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.GetSimLockBlockTypeFinished(event.GetEventArg());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFCD6 */
+void TelMediator::HandleGetSavedNetRegInfoFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		const TelNetworkInfoEvent *ev =
+			static_cast<const TelNetworkInfoEvent *>(&event);
+		m_fsm.GetSavedNetRegInfoFinished(ev->GetNetworkInfo());
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFD3E */
+void TelMediator::HandleInetDidDisconnectEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		m_fsm.InetDidDisconnect();
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFD9C */
+void TelMediator::HandleCheckPermitSimCardLockRequestFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		bool permit = (event.GetEventArg() != 0);
+		m_fsm.CheckPermitSimCardLockRequestFinished(permit);
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFE2A */
+void TelMediator::HandleUpdateCheckComVersionRequestFinishedEvent(const TelEventInfo &event)
+{
+	if (event.GetEventArg() >= 0) {
+		bool available = (event.GetEventArg() != 0);
+		m_fsm.UpdateCheckComVersionRequestFinished(available);
+	} else {
+		m_fsm.ErrorOccurred(event.GetEventArg());
+	}
+}
+
+/* 0x810EFEBC */
+void TelMediator::HandleBackToPageEvent(const TelEventInfo &event)
+{
+	if (m_client != NULL) {
+		m_client->RemoveObserver(this);
+	}
+	TelTimerManager::GetInstance()->CancelAllTimers();
+	sceShellUtilRegisterEventHandler(NULL, this);
+	const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
+	paf::string pageId(ev->GetPageId());
+	if (!pageId.empty()) {
+		::UIManager::backToPage(pageId.c_str(), true);
+	} else {
+		::UIManager::backToPage(NULL, true);
 	}
 }
 
@@ -248,41 +575,25 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 				m_fsm.VerifyPinSucceeded();
 				break;
 			case 0x20004:
-				if (event.GetEventArg() == (int)0x80102825) {
-					m_fsm.VerifyPinFailed();
-				} else if (event.GetEventArg() != 0) {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleVerifyPinFailedEvent(event);
 				break;
 			case 0x20005:
 				m_fsm.UnblockPinSucceeded();
 				break;
 			case 0x20006:
-				if (event.GetEventArg() == (int)0x80102826) {
-					m_fsm.UnblockPinFailed();
-				} else if (event.GetEventArg() != 0) {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleUnblockPinFailedEvent(event);
 				break;
 			case 0x20007:
 				m_fsm.SetPinProtectionSucceeded();
 				break;
 			case 0x20008:
-				if (event.GetEventArg() == (int)0x80102825) {
-					m_fsm.SetPinProtectionFailed();
-				} else {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleSetPinProtectionFailedEvent(event);
 				break;
 			case 0x20009:
 				m_fsm.ChangePinCodeSucceeded();
 				break;
 			case 0x2000A:
-				if (event.GetEventArg() == (int)0x80102825) {
-					m_fsm.ChangePinCodeFailed();
-				} else {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleChangePinCodeFailedEvent(event);
 				break;
 			case 0x2000B:
 			case 0x2000C:
@@ -319,11 +630,7 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 				m_fsm.GeneralNetworkReady();
 				break;
 			case 0x20019:
-				if (event.GetEventArg() >= 0 || event.GetEventArg() == -1) {
-					m_fsm.GeneralStatusError();
-				} else {
-					m_fsm.GeneralStatusError(event.GetEventArg());
-				}
+				HandleGeneralStatusErrorEvent(event);
 				break;
 			case 0x2001C:
 				m_fsm.RegisterNetScanInfoSucceeded();
@@ -338,21 +645,13 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 				m_fsm.UnlockSimSucceeded();
 				break;
 			case 0x20021:
-				if (event.GetEventArg() == (int)0x80102834) {
-					m_fsm.UnlockSimFailed();
-				} else {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleUnlockSimFailedEvent(event);
 				break;
 			case 0x20022:
 				m_fsm.UnblockSimSucceeded();
 				break;
 			case 0x20023:
-				if (event.GetEventArg() == (int)0x80102834) {
-					m_fsm.UnblockSimFailed();
-				} else {
-					m_fsm.ErrorOccurred(event.GetEventArg());
-				}
+				HandleUnblockSimFailedEvent(event);
 				break;
 			case 0x20025:
 				m_fsm.SimLockInfoUpdated();
@@ -446,7 +745,7 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 		m_fsm.SimSettingsSelected();
 		break;
 	case 0x10010:
-		m_fsm.OperatorSettingsSelected();
+		HandleOperatorSettingsSelectedEvent();
 		break;
 	case 0x10011:
 		m_fsm.EnableWwanPushed();
@@ -565,39 +864,21 @@ void TelMediator::OnNotify(const TelEventInfo &event)
 void TelMediator::OnHandleEvent(const TelEventInfo &event)
 {
 	switch (event.GetEventId()) {
-	case 0x1000A: {
-		const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-		paf::string pageId(ev->GetPageId());
-		m_fsm.PageOpened(pageId);
+	case 0x1000A:
+		HandlePageOpenedEvent(event);
 		break;
-	}
-	case 0x1000B: {
-		const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-		paf::string pageId(ev->GetPageId());
-		m_fsm.PageClosed(pageId);
+	case 0x1000B:
+		HandlePageClosedEvent(event);
 		break;
-	}
 	case 0x1000C:
 		m_fsm.Canceled();
 		break;
 	case 0x1000D:
 		m_fsm.Accepted();
 		break;
-	case 0x10021: {
-		if (m_client != NULL) {
-			m_client->RemoveObserver(this);
-		}
-		TelTimerManager::GetInstance()->CancelAllTimers();
-		sceShellUtilRegisterEventHandler(NULL, this);
-		const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-		paf::string pageId(ev->GetPageId());
-		if (!pageId.empty()) {
-			::UIManager::backToPage(pageId.c_str(), true);
-		} else {
-			::UIManager::backToPage(NULL, true);
-		}
+	case 0x10021:
+		HandleBackToPageEvent(event);
 		break;
-	}
 	case 0x10022: {
 		TelEventInfo forwarded(event.GetEventArg(), -1, -1);
 		forwarded.SetEventResult(event.GetEventResult());
@@ -611,59 +892,25 @@ void TelMediator::OnHandleEvent(const TelEventInfo &event)
 		HandleApnListEvent(event);
 		break;
 	case 0x10031:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.CheckSimLockStatusFinished(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleCheckSimLockStatusFinishedEvent(event);
 		break;
 	case 0x10032:
-		if (event.GetEventArg() == (int)0x80102834) {
-			m_fsm.UnlockSimFailed();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleJobUnlockSimFailedEvent(event);
 		break;
 	case 0x10033:
-		if (event.GetEventArg() == (int)0x80102834) {
-			m_fsm.UnblockSimFailed();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleJobUnblockSimFailedEvent(event);
 		break;
 	case 0x10035:
-		if (event.GetEventArg() == (int)0x80102825) {
-			m_fsm.SetPinProtectionFailed();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleJobSetPinProtectionFailedEvent(event);
 		break;
 	case 0x10036:
-		if (event.GetEventArg() == (int)0x80102825) {
-			m_fsm.ChangePinCodeFailed();
-		} else if (event.GetEventArg() == (int)0x80102B22) {
-			m_fsm.IncorrectPin();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleJobChangePinCodeFailedEvent(event);
 		break;
 	case 0x10037:
-		if (event.GetEventArg() == (int)0x80102825) {
-			m_fsm.VerifyPinFailed();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleVerifyPinFailedEvent(event);
 		break;
 	case 0x10038:
-		if (event.GetEventArg() == (int)0x80102825) {
-			m_fsm.InvalidPin();
-		} else if (event.GetEventArg() == (int)0x80102826) {
-			m_fsm.InvalidPuk();
-		} else if (event.GetEventArg() == (int)0x80102B22) {
-			m_fsm.IncorrectPin();
-		} else if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleJobUnblockPinFailedEvent(event);
 		break;
 	case 0x10039:
 	case 0x1003A:
@@ -684,18 +931,10 @@ void TelMediator::OnHandleEvent(const TelEventInfo &event)
 		}
 		break;
 	case 0x1003F:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.PinStatusChecked(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandlePinStatusCheckedEvent(event);
 		break;
 	case 0x10040:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.GetPinRemainFinished(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleGetPinRemainFinishedEvent(event);
 		break;
 	case 0x10041:
 		HandleIsManualNetSelectionEvent(event);
@@ -703,47 +942,14 @@ void TelMediator::OnHandleEvent(const TelEventInfo &event)
 	case 0x10044:
 		HandleOperatorFoundEvent(event);
 		break;
-	case 0x10047: {
-		int status = event.GetEventArg();
-		if (status < 0) {
-			m_fsm.ErrorOccurred(status);
-			break;
-		}
-		switch (status) {
-		case 0:
-			m_fsm.GeneralStatusNotReady();
-			break;
-		case 1:
-			m_fsm.GeneralStatusReady();
-			break;
-		case 2:
-			m_fsm.GeneralSetupReady();
-			break;
-		case 3:
-			m_fsm.GeneralNetworkReady();
-			break;
-		case 4:
-		case 1185:
-		case 1189:
-			m_fsm.GeneralStatusError(event.GetEventResult());
-			break;
-		default:
-			m_fsm.ErrorOccurred(status);
-			break;
-		}
+	case 0x10047:
+		HandleGeneralStatusEvent(event);
 		break;
-	}
 	case 0x10048:
 		m_fsm.CheckSimConditionFinished(event.GetEventArg());
 		break;
 	case 0x1004A:
-		if (event.GetEventArg() != 0) {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		} else {
-			const TelNetworkInfoEvent *ev =
-				static_cast<const TelNetworkInfoEvent *>(&event);
-			m_fsm.GetNetRegInfoFinished(ev->GetNetworkInfo());
-		}
+		HandleGetNetRegInfoFinishedEvent(event);
 		break;
 	case 0x1004B:
 		if (event.GetEventArg() == 1) {
@@ -751,58 +957,30 @@ void TelMediator::OnHandleEvent(const TelEventInfo &event)
 		}
 		break;
 	case 0x1004C:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.GetSimUnlockRemainFinished(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleGetSimUnlockRemainFinishedEvent(event);
 		break;
 	case 0x1004D:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.GetSimUnblockRemainFinished(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleGetSimUnblockRemainFinishedEvent(event);
 		break;
-	case 0x1004F: {
-		const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-		paf::string pageId(ev->GetPageId());
-		m_fsm.PageActivated(pageId);
+	case 0x1004F:
+		HandlePageActivatedEvent(event);
 		break;
-	}
-	case 0x10050: {
-		const TelPageEvent *ev = static_cast<const TelPageEvent *>(&event);
-		paf::string pageId(ev->GetPageId());
-		m_fsm.PageDeactivated(pageId);
+	case 0x10050:
+		HandlePageDeactivatedEvent(event);
 		break;
-	}
 	case 0x10051:
 		if (event.GetEventArg() >= 0) {
 			m_fsm.CheckEnableApnSettingsFinished(event.GetEventArg() != 0);
 		}
 		break;
 	case 0x10052:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.GetSimLockBlockTypeFinished(event.GetEventArg());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleGetSimLockBlockTypeFinishedEvent(event);
 		break;
 	case 0x10053:
-		if (event.GetEventArg() >= 0) {
-			const TelNetworkInfoEvent *ev =
-				static_cast<const TelNetworkInfoEvent *>(&event);
-			m_fsm.GetSavedNetRegInfoFinished(ev->GetNetworkInfo());
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleGetSavedNetRegInfoFinishedEvent(event);
 		break;
 	case 0x10054:
-		if (event.GetEventArg() >= 0) {
-			m_fsm.InetDidDisconnect();
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleInetDidDisconnectEvent(event);
 		break;
 	case 0x10059:
 		m_fsm.ErrorOccurred(event.GetEventArg());
@@ -814,20 +992,10 @@ void TelMediator::OnHandleEvent(const TelEventInfo &event)
 		m_fsm.DeleteSmsMessagesSucceeded();
 		break;
 	case 0x1005E:
-		if (event.GetEventArg() >= 0) {
-			bool permit = (event.GetEventArg() != 0);
-			m_fsm.CheckPermitSimCardLockRequestFinished(permit);
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleCheckPermitSimCardLockRequestFinishedEvent(event);
 		break;
 	case 0x1005F:
-		if (event.GetEventArg() >= 0) {
-			bool available = (event.GetEventArg() != 0);
-			m_fsm.UpdateCheckComVersionRequestFinished(available);
-		} else {
-			m_fsm.ErrorOccurred(event.GetEventArg());
-		}
+		HandleUpdateCheckComVersionRequestFinishedEvent(event);
 		break;
 	default:
 		break;

@@ -6,6 +6,13 @@
 #include <file/httpfile.h>
 #include <buffer/buffer.h>
 
+namespace psn_http_detail {
+struct PsnCommerce2Ctx;
+struct PsnHttpXmlCtx;
+}
+using psn_http_detail::PsnCommerce2Ctx;
+using psn_http_detail::PsnHttpXmlCtx;
+
 namespace {
 
 static const SceInt32 kPsnErrNotInit     = static_cast<SceInt32>(0x80AF0001u);
@@ -13,9 +20,6 @@ static const SceInt32 kPsnErrBusy        = static_cast<SceInt32>(0x80AF0021u);
 static const SceInt32 kPsnErrNoMem       = static_cast<SceInt32>(0x80AF0022u);
 static const SceInt32 kPsnErrAuthFailed  = static_cast<SceInt32>(0x80AF0080u);
 static const SceInt32 kPsnErrServerFlags = static_cast<SceInt32>(0x80550F93u);
-
-struct PsnCommerce2Ctx;
-struct PsnHttpXmlCtx;
 
 static PsnCommerce2Ctx *s_commerce2Ctx = NULL;
 static PsnHttpXmlCtx *s_httpXmlCtx = NULL;
@@ -56,6 +60,10 @@ public:
 	PsnCommerce2Request *m_req;
 	PsnCommerce2Callback *m_cb;
 };
+
+} // anonymous namespace
+
+namespace psn_http_detail {
 
 struct PsnCommerce2Ctx {
 	SceUInt32 ctxId;
@@ -202,6 +210,10 @@ struct PsnCommerce2Ctx {
 			cb->onCommerce2Complete(result, req, recvBuf, recvSize);
 	}
 };
+
+} // namespace psn_http_detail
+
+namespace {
 
 SceInt32 Commerce2JobItem::Run()
 {
@@ -414,6 +426,10 @@ public:
 	PsnHttpXmlCallback *m_cb;
 };
 
+} // anonymous namespace
+
+namespace psn_http_detail {
+
 struct PsnHttpXmlCtx {
 	SceInt32 state;
 	bool authReady;
@@ -511,6 +527,10 @@ struct PsnHttpXmlCtx {
 			cb->onHttpXmlComplete(result, req);
 	}
 };
+
+} // namespace psn_http_detail
+
+namespace {
 
 SceInt32 HttpXmlJobItem::Run()
 {

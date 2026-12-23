@@ -4482,6 +4482,13 @@ const char *psnAccountManagerGetAccountLangCode(void)
 	return "";
 }
 
+const char *psnAccountManagerGetLangCode(SceInt32 locale)
+{
+	if (static_cast<SceUInt32>(locale) < 20u)
+		return kNpLanguageCodes[locale];
+	return NULL;
+}
+
 void psnAccountManagerSetLocale(SceInt32 locale)
 {
 	applyLocaleToUi(locale);
