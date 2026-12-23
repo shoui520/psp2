@@ -208,9 +208,10 @@ static void onEasyCheckingCancel(SceInt32, SceInt32, void *ud)
 	static_cast<WifiEasySetup *>(ud)->OnCheckingDialogCancel();
 }
 
-static void onEasyCheckingOpen(SceInt32, void *ud)
+static int onEasyCheckingOpen(SceInt32, void *ud)
 {
 	static_cast<WifiEasySetup *>(ud)->OnCheckingDialogOpen();
+	return 0;
 }
 
 int WifiEasyHttpTestJob::Run(void)
@@ -275,9 +276,8 @@ void WifiEasySetup::OpenCheckingDialog(void)
 		wifiCloseCommonDialog();
 		m_dialogId = -1;
 	}
-	m_dialogId = wifiShowProgressDialog(paf::IDParam(0x66DD7E46u), NULL, NULL);
-	(void)onEasyCheckingCancel;
-	(void)onEasyCheckingOpen;
+	m_dialogId = wifiShowOkCancelDialog(paf::IDParam(0x66DD7E46u), onEasyCheckingCancel, true, this);
+	SceCommonGuiDialog_B1BA8D9E(m_dialogId, onEasyCheckingOpen, this);
 }
 
 void WifiEasySetup::KillTimer(void)
@@ -524,8 +524,14 @@ void WifiEasySetup::ConnectPppoe(bool probeOnly)
 
 void WifiEasySetup::SetPppoeAndConnect(const paf::wstring &user, const paf::wstring &pass)
 {
-	m_pppoeUser = user;
-	m_pppoePass = pass;
+	{
+		paf::wstring tmp(user);
+		m_pppoeUser = tmp;
+	}
+	{
+		paf::wstring tmp(pass);
+		m_pppoePass = tmp;
+	}
 	ConnectPppoe(false);
 	if (m_state == 11)
 		OpenCheckingDialog();
@@ -534,7 +540,8 @@ void WifiEasySetup::SetPppoeAndConnect(const paf::wstring &user, const paf::wstr
 void WifiEasySetup::SetProxyAndTest(const paf::wstring &server, SceInt32 port)
 {
 	if (!server.empty() || port > 0) {
-		m_proxyServer = server;
+		paf::wstring tmp(server);
+		m_proxyServer = tmp;
 		m_proxyPort = port;
 		m_useProxy = true;
 	} else {
