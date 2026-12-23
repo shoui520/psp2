@@ -312,6 +312,11 @@ SceInt32 WifiNetCtl::IsInetConnectedOrConnecting(void)
 	return 0;
 }
 
+SceInt32 WifiNetCtl::AdhocGetState(SceInt32 *state)
+{
+	return wifiNetCtlAdhocGetState(state);
+}
+
 SceInt32 WifiNetCtl::IsAdhocConnectedOrConnecting(void)
 {
 	SceInt32 state = 0;

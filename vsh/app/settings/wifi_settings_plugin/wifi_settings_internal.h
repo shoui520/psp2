@@ -269,6 +269,7 @@ public:
 	SceInt32 ConnectByTempConfig(const void *tempConfig);
 	SceInt32 RunIcmCheck(void);
 	SceInt32 StartScan(const char **ssids, SceInt32 count);
+	SceInt32 AdhocGetState(SceInt32 *state);
 	SceInt32 InetDisconnect(void);
 	SceInt32 GetResult(SceInt32 eventType, SceInt32 *errCode);
 	SceInt32 GetInfo(SceInt32 code, void *info);
@@ -551,7 +552,6 @@ SceInt32 wifiEasySetupCancel(void);
 void wifiEasySetupSetPppoe(const paf::wstring &user, const paf::wstring &pass);
 void wifiEasySetupSetProxy(const paf::wstring &server, SceInt32 port);
 bool wifiEasySetupConsumeOpenEditFlag(void);
-void wifiEasySetupOnEvent(void);
 
 /* wifi_page_manager.cpp */
 void wifiPageMgrInit(void);

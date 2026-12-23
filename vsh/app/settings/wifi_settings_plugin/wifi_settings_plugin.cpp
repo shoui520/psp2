@@ -95,7 +95,7 @@ void onPluginEvent(SceUInt32 *event)
 {
 	if (event != NULL) {
 		if (*event == 0x10000003u)
-			wifiEasySetupOnEvent();
+			wifiApListRefreshFromRegistry();
 		wifiPageMgrOnEvent(event);
 	}
 }

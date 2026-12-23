@@ -873,10 +873,24 @@ bool WifiEasySetup::CheckPppoeInfo(void)
 		if (WifiNetCtl::GetInstance()->GetInfo(code, buf) < 0)
 			return false;
 	}
-	paf::wstring ws;
-	paf::common::Utf8ToUtf16(buf, &ws);
-	if (!wifiValidateText(ws, 2))
-		return false;
+	{
+		paf::common::EncodedString enc;
+		ScePafMisc_C11CB5E4(&enc, buf, 1);
+		paf::wstring ws = ScePafMisc_1BE491D4(&enc);
+		bool ok = wifiValidateText(ws, 2);
+		ScePafMisc_B45A7521(&enc);
+		if (!ok)
+			return false;
+	}
+	{
+		paf::common::EncodedString enc;
+		ScePafMisc_C11CB5E4(&enc, buf, 1);
+		paf::wstring ws = ScePafMisc_1BE491D4(&enc);
+		bool ok = wifiValidateText(ws, 2);
+		ScePafMisc_B45A7521(&enc);
+		if (!ok)
+			return false;
+	}
 	m_ipConfig = 2;
 	return true;
 }
@@ -1144,8 +1158,4 @@ bool wifiEasySetupConsumeOpenEditFlag(void)
 		return true;
 	}
 	return false;
-}
-
-void wifiEasySetupOnEvent(void)
-{
 }

@@ -367,7 +367,7 @@ void WifiMainPageHandler::RefreshConnectionStatusText(void)
 
 	SceInt32 adhocState = 0;
 	SceInt32 inetState = 0;
-	if (wifiNetCtlAdhocGetState(&adhocState) != 0)
+	if (WifiNetCtl::GetInstance()->AdhocGetState(&adhocState) != 0)
 		return;
 	WifiNetCtl::GetInstance()->m_adhocState = adhocState;
 	if (wifiNetCtlInetGetState(&inetState) != 0)
@@ -681,16 +681,80 @@ void WifiMainPageHandler::DisableAllApElements(void)
 	UIManager::disableElement("id_ap");
 	if (wifiIsDolce())
 		UIManager::disableElement("id_ether");
-	for (SceUInt32 i = 0; i < 30; ++i)
-		UIManager::disableElement(kSavedApIds[i]);
-	for (SceUInt32 i = 0; i < 10; ++i)
-		UIManager::disableElement(kScannedApIds[i]);
+	UIManager::disableElement("link_saved_ap_01");
+	UIManager::disableElement("link_saved_ap_02");
+	UIManager::disableElement("link_saved_ap_03");
+	UIManager::disableElement("link_saved_ap_04");
+	UIManager::disableElement("link_saved_ap_05");
+	UIManager::disableElement("link_saved_ap_06");
+	UIManager::disableElement("link_saved_ap_07");
+	UIManager::disableElement("link_saved_ap_08");
+	UIManager::disableElement("link_saved_ap_09");
+	UIManager::disableElement("link_saved_ap_10");
+	UIManager::disableElement("link_saved_ap_11");
+	UIManager::disableElement("link_saved_ap_12");
+	UIManager::disableElement("link_saved_ap_13");
+	UIManager::disableElement("link_saved_ap_14");
+	UIManager::disableElement("link_saved_ap_15");
+	UIManager::disableElement("link_saved_ap_16");
+	UIManager::disableElement("link_saved_ap_17");
+	UIManager::disableElement("link_saved_ap_18");
+	UIManager::disableElement("link_saved_ap_19");
+	UIManager::disableElement("link_saved_ap_20");
+	UIManager::disableElement("link_saved_ap_21");
+	UIManager::disableElement("link_saved_ap_22");
+	UIManager::disableElement("link_saved_ap_23");
+	UIManager::disableElement("link_saved_ap_24");
+	UIManager::disableElement("link_saved_ap_25");
+	UIManager::disableElement("link_saved_ap_26");
+	UIManager::disableElement("link_saved_ap_27");
+	UIManager::disableElement("link_saved_ap_28");
+	UIManager::disableElement("link_saved_ap_29");
+	UIManager::disableElement("link_saved_ap_30");
+	UIManager::disableElement("btn_scanned_ap_01");
+	UIManager::disableElement("btn_scanned_ap_02");
+	UIManager::disableElement("btn_scanned_ap_03");
+	UIManager::disableElement("btn_scanned_ap_04");
+	UIManager::disableElement("btn_scanned_ap_05");
+	UIManager::disableElement("btn_scanned_ap_06");
+	UIManager::disableElement("btn_scanned_ap_07");
+	UIManager::disableElement("btn_scanned_ap_08");
+	UIManager::disableElement("btn_scanned_ap_09");
+	UIManager::disableElement("btn_scanned_ap_10");
 }
 
 void WifiMainPageHandler::EnableSavedApElements(void)
 {
-	for (SceUInt32 i = 0; i < 30; ++i)
-		UIManager::enableElement(kSavedApIds[i]);
+	UIManager::enableElement("link_saved_ap_01");
+	UIManager::enableElement("link_saved_ap_02");
+	UIManager::enableElement("link_saved_ap_03");
+	UIManager::enableElement("link_saved_ap_04");
+	UIManager::enableElement("link_saved_ap_05");
+	UIManager::enableElement("link_saved_ap_06");
+	UIManager::enableElement("link_saved_ap_07");
+	UIManager::enableElement("link_saved_ap_08");
+	UIManager::enableElement("link_saved_ap_09");
+	UIManager::enableElement("link_saved_ap_10");
+	UIManager::enableElement("link_saved_ap_11");
+	UIManager::enableElement("link_saved_ap_12");
+	UIManager::enableElement("link_saved_ap_13");
+	UIManager::enableElement("link_saved_ap_14");
+	UIManager::enableElement("link_saved_ap_15");
+	UIManager::enableElement("link_saved_ap_16");
+	UIManager::enableElement("link_saved_ap_17");
+	UIManager::enableElement("link_saved_ap_18");
+	UIManager::enableElement("link_saved_ap_19");
+	UIManager::enableElement("link_saved_ap_20");
+	UIManager::enableElement("link_saved_ap_21");
+	UIManager::enableElement("link_saved_ap_22");
+	UIManager::enableElement("link_saved_ap_23");
+	UIManager::enableElement("link_saved_ap_24");
+	UIManager::enableElement("link_saved_ap_25");
+	UIManager::enableElement("link_saved_ap_26");
+	UIManager::enableElement("link_saved_ap_27");
+	UIManager::enableElement("link_saved_ap_28");
+	UIManager::enableElement("link_saved_ap_29");
+	UIManager::enableElement("link_saved_ap_30");
 }
 
 void WifiMainPageHandler::EnableAllApElements(void)

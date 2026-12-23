@@ -158,13 +158,21 @@ public:
 class FlightModeCond {
 public:
 	FlightModeCond(thread::Mutex &mutex, const char *name)
-		: m_cond(mutex, name, 0)
+		: m_cond(mutex, name, 0),
+		  m_result(0)
 	{
 	}
 
 	virtual ~FlightModeCond() {}
 
+	virtual void Notify(SceInt32 result)
+	{
+		m_result = result;
+		m_cond.Notify();
+	}
+
 	thread::Cond m_cond;
+	SceInt32 m_result;
 };
 
 /* 0x81285570 */
@@ -175,8 +183,7 @@ public:
 		  m_widget(widget),
 		  m_errorCode(errorCode),
 		  m_mutex("SceSettingsFlightModeError", 0),
-		  m_cond(m_mutex, "SceSettingsFlightModeError"),
-		  m_result(0)
+		  m_cond(m_mutex, "SceSettingsFlightModeError")
 	{
 	}
 
@@ -198,7 +205,6 @@ public:
 	SceInt32 m_errorCode;
 	thread::Mutex m_mutex;
 	FlightModeCond m_cond;
-	SceInt32 m_result;
 };
 
 /* 0x810c2f20..0x810c2f4c */
@@ -259,32 +265,27 @@ public:
 				if (id == 21) {
 					SceUInt32 flags = events[i].data[0];
 					if ((flags & 0x40u) != 0) {
-						self->m_result = sceBtGetLastError();
-						self->m_cond.m_cond.Notify();
+						self->m_cond.Notify(sceBtGetLastError());
 						break;
 					}
 					if ((flags & 2u) != 0 && (flags & 0x20u) == 0) {
-						self->m_result = 0;
-						self->m_cond.m_cond.Notify();
+						self->m_cond.Notify(0);
 						SceShellUtil_8B69AD27(0);
 						break;
 					}
 					if ((flags & 0x12u) == 0) {
-						self->m_result = 0;
-						self->m_cond.m_cond.Notify();
+						self->m_cond.Notify(0);
 						SceShellUtil_8B69AD27(1);
 						break;
 					}
 				} else if (id == 7) {
 					SceInt32 cfg = sceBtGetConfiguration();
 					if (cfg < 0) {
-						self->m_result = cfg;
-						self->m_cond.m_cond.Notify();
+						self->m_cond.Notify(cfg);
 						break;
 					}
 					if ((cfg & 1) != 0) {
-						self->m_result = sceBtGetLastError();
-						self->m_cond.m_cond.Notify();
+						self->m_cond.Notify(sceBtGetLastError());
 						break;
 					}
 				}
@@ -302,8 +303,7 @@ public:
 		(void)notifyCount;
 		FlightModeJob *self = (FlightModeJob *)common;
 		self->m_mutex.Lock();
-		self->m_result = notifyArg;
-		self->m_cond.m_cond.Notify();
+		self->m_cond.Notify(notifyArg);
 		self->m_mutex.Unlock();
 		return 0;
 	}
@@ -318,7 +318,6 @@ public:
 		  m_wlanCbId(0),
 		  m_mutex("SceSettingsFlightModeWait", 0),
 		  m_cond(m_mutex, "SceSettingsFlightModeWait"),
-		  m_result(0),
 		  m_wwan(NULL)
 	{
 		if (m_widget != NULL) {
@@ -378,8 +377,8 @@ public:
 				m_mutex.Unlock();
 				return (SceInt32)0x801008E0u;
 			}
-			if (m_result < 0) {
-				SceInt32 err = m_result;
+			if (m_cond.m_result < 0) {
+				SceInt32 err = m_cond.m_result;
 				m_mutex.Unlock();
 				return err;
 			}
@@ -398,7 +397,7 @@ public:
 			m_mutex.Unlock();
 			return (SceInt32)0x801008E0u;
 		}
-		if (m_result != 0) {
+		if (m_cond.m_result != 0) {
 			m_mutex.Unlock();
 			return (SceInt32)0x801008E2u;
 		}
@@ -437,7 +436,6 @@ public:
 	SceUID m_wlanCbId;
 	thread::Mutex m_mutex;
 	FlightModeCond m_cond;
-	SceInt32 m_result;
 	FlightModeWwanHelper *m_wwan;
 };
 
@@ -563,10 +561,37 @@ SceInt32 onSystemSettingsPress(const char *elementId, const char *newValue, ui::
 	return 0;
 }
 
+#if FW_TYPE_CEX
+/* 0x810c212a */
+void onSystemSettingsPageActivate(const char *pageId, SceInt32 type, ui::Scene *page)
+{
+	(void)pageId;
+	(void)type;
+	(void)page;
+	if (s_allowDebug)
+		inputdevice::AddInputListener(s_debugGestureListener);
+}
+
+/* 0x810c2146 */
+void onSystemSettingsPageDeactivate(const char *pageId, SceInt32 type, ui::Scene *page)
+{
+	(void)pageId;
+	(void)type;
+	(void)page;
+	if (s_allowDebug)
+		inputdevice::DelInputListener(s_debugGestureListener);
+}
+#endif
+
 static UIManagerCallbacks s_callbacks = {
 	NULL,
+#if FW_TYPE_CEX
+	onSystemSettingsPageActivate,
+	onSystemSettingsPageDeactivate,
+#else
 	NULL,
 	NULL,
+#endif
 	onSystemSettingsCheckVisible,
 	NULL,
 	NULL,

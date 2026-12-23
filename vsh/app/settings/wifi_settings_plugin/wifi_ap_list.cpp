@@ -1,4 +1,5 @@
 #include "wifi_settings_internal.h"
+#include <common/encoded_string.h>
 #include <std/algorithm>
 #include <net.h>
 
@@ -46,50 +47,77 @@ struct WifiScanBssInfo {
 	SceUInt32 scanExtra[5];      /* +0x4c */
 };
 
-struct MatchElementId {
+} /* anonymous namespace */
+
+struct WifiMatchElementId {
 	const char *id;
-	explicit MatchElementId(const char *s) : id(s) {}
-	bool operator()(const WifiApInfo &ap) const
+	explicit WifiMatchElementId(const char *s) : id(s) {}
+	bool operator()(WifiApInfo ap) const
 	{
-		return ap.elementId != NULL && sce_paf_strcmp(ap.elementId, id) == 0;
+		return sce_paf_strcmp(id, ap.elementId) == 0;
 	}
 };
 
-struct MatchSsid {
+struct WifiMatchSsid {
 	const char *ssid;
-	explicit MatchSsid(const char *s) : ssid(s) {}
-	bool operator()(const WifiApInfo &ap) const
+	explicit WifiMatchSsid(const char *s) : ssid(s) {}
+	bool operator()(WifiApInfo ap) const
 	{
-		return sce_paf_strcmp(ap.ssid, ssid) == 0;
+		paf::common::EncodedString enc;
+		ScePafMisc_C11CB5E4(&enc, ap.ssid, 1);
+		bool eq = (sce_paf_strcmp(ssid, ScePafMisc_A7C6AF5C(&enc)) == 0);
+		ScePafMisc_B45A7521(&enc);
+		return eq;
 	}
 };
 
-struct MatchConfName {
+struct WifiMatchConfName {
 	const char *name;
-	explicit MatchConfName(const char *s) : name(s) {}
-	bool operator()(const WifiApInfo &ap) const
+	explicit WifiMatchConfName(const char *s) : name(s) {}
+	bool operator()(WifiApInfo ap) const
 	{
-		return sce_paf_strcmp(ap.confName, name) == 0;
+		paf::common::EncodedString enc;
+		ScePafMisc_C11CB5E4(&enc, ap.confName, 1);
+		bool eq = (sce_paf_strcmp(name, ScePafMisc_A7C6AF5C(&enc)) == 0);
+		ScePafMisc_B45A7521(&enc);
+		return eq;
 	}
 };
 
-struct MatchSerialNo {
+struct WifiMatchSerialNo {
 	SceInt32 serial;
-	explicit MatchSerialNo(SceInt32 s) : serial(s) {}
-	bool operator()(const WifiApInfo &ap) const
+	explicit WifiMatchSerialNo(SceInt32 s) : serial(s) {}
+	bool operator()(WifiApInfo ap) const
 	{
-		return ap.confSerialNo == serial;
+		return serial == ap.confSerialNo;
 	}
 };
 
-struct MatchDevice {
+struct WifiMatchDevice {
 	SceInt32 device;
-	explicit MatchDevice(SceInt32 d) : device(d) {}
-	bool operator()(const WifiApInfo &ap) const
+	explicit WifiMatchDevice(SceInt32 d) : device(d) {}
+	bool operator()(WifiApInfo ap) const
 	{
-		return ap.device == device;
+		return device == ap.device;
 	}
 };
+
+static WifiApInfo *findApByElementId(paf::vector<WifiApInfo> *list, const char *elementId)
+{
+	paf::vector<WifiApInfo>::iterator it = paf::find_if(
+		list->begin(), list->end(), WifiMatchElementId(elementId));
+	if (it == list->end())
+		return NULL;
+	return &(*it);
+}
+
+namespace {
+
+typedef WifiMatchElementId MatchElementId;
+typedef WifiMatchSsid MatchSsid;
+typedef WifiMatchConfName MatchConfName;
+typedef WifiMatchSerialNo MatchSerialNo;
+typedef WifiMatchDevice MatchDevice;
 
 static paf::vector<WifiApInfo> g_savedAps;
 static paf::vector<WifiApInfo> g_scannedAps;
@@ -493,20 +521,19 @@ SceInt32 wifiUpdateSavedApWidget(const char *elementId, paf::ui::Widget *widget)
 	if (g_savedAps.empty())
 		return -1;
 
-	paf::vector<WifiApInfo>::iterator it = paf::find_if(
-		g_savedAps.begin(), g_savedAps.end(), MatchElementId(elementId));
-	if (it == g_savedAps.end())
+	WifiApInfo *apPtr = findApByElementId(&g_savedAps, elementId);
+	if (apPtr == NULL)
 		return -1;
 
-	WifiApInfo &ap = *it;
+	WifiApInfo &ap = *apPtr;
 	widget->GetSize(0);
 
 	if (ap.device == 1) {
-		paf::ui::Widget *oldIcon = widget->FindChild(paf::IDParam("ICON_RSSI"), 0);
+		paf::ui::Widget *oldIcon = widget->FindChild("ICON_RSSI", 0);
 		if (oldIcon && oldIcon->IsInherit(paf::ui::Plane::TypeName()))
 			oldIcon->DestroyWidget();
 
-		paf::ui::Widget *txtW = widget->FindChild(paf::IDParam("TEXT_RSSI"), 0);
+		paf::ui::Widget *txtW = widget->FindChild("TEXT_RSSI", 0);
 		paf::ui::Text *txt = (txtW && txtW->IsInherit(paf::ui::Text::TypeName()))
 			? static_cast<paf::ui::Text *>(txtW) : NULL;
 		if (!txt) {
@@ -522,11 +549,11 @@ SceInt32 wifiUpdateSavedApWidget(const char *elementId, paf::ui::Widget *widget)
 		txt->SetAdjust(2, 2, 0);
 		txt->SetAlign(0, 0, 0, NULL);
 	} else {
-		paf::ui::Widget *oldTxt = widget->FindChild(paf::IDParam("TEXT_RSSI"), 0);
+		paf::ui::Widget *oldTxt = widget->FindChild("TEXT_RSSI", 0);
 		if (oldTxt && oldTxt->IsInherit(paf::ui::Text::TypeName()))
 			oldTxt->DestroyWidget();
 
-		paf::ui::Widget *iconW = widget->FindChild(paf::IDParam("ICON_RSSI"), 0);
+		paf::ui::Widget *iconW = widget->FindChild("ICON_RSSI", 0);
 		paf::ui::Plane *icon = (iconW && iconW->IsInherit(paf::ui::Plane::TypeName()))
 			? static_cast<paf::ui::Plane *>(iconW) : NULL;
 		if (!icon) {
@@ -543,7 +570,7 @@ SceInt32 wifiUpdateSavedApWidget(const char *elementId, paf::ui::Widget *widget)
 	}
 
 	if (ap.security != 0) {
-		paf::ui::Widget *lockW = widget->FindChild(paf::IDParam("ROCK_ICON"), 0);
+		paf::ui::Widget *lockW = widget->FindChild("ROCK_ICON", 0);
 		paf::ui::Plane *lock = (lockW && lockW->IsInherit(paf::ui::Plane::TypeName()))
 			? static_cast<paf::ui::Plane *>(lockW) : NULL;
 		if (!lock) {

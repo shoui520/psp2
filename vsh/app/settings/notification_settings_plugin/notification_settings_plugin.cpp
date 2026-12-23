@@ -573,6 +573,11 @@ int32_t NotificationStatusPage::onPress(const char *elementId, const char *newVa
 
 /* ---- NotificationVisualizerFactory (0x8105f4cc..0x8105f77c) ---- */
 
+static bool isFuncTitleId(const paf::string &titleId)
+{
+	return titleId.find("@Func@") == 0;
+}
+
 paf::intrusive_ptr<paf::ui::filelist::Visualizer> NotificationVisualizerFactory::createVisualizer(
 	paf::ui::Widget *parent, paf::string titleId)
 {
@@ -580,7 +585,7 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> NotificationVisualizerFactory:
 		return paf::intrusive_ptr<paf::ui::filelist::Visualizer>(
 			new NotificationMainSwitchVisualizer(parent, m_plugin, titleId));
 	}
-	if (sce_paf_strncmp(titleId.c_str(), "@Func@", 6) == 0) {
+	if (isFuncTitleId(titleId)) {
 		int32_t idx = sce_paf_atoi(titleId.c_str() + 6);
 		const NotificationFuncEntry *entry =
 			NotificationSettingsContext::getInstance()->getFuncEntry(idx);
