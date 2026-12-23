@@ -236,19 +236,25 @@ void WifiEasyPppoePageHandler::LoadFromRegistry(void)
 
 SceInt32 WifiEasyPppoePageHandler::ReadUserBox(void)
 {
-	m_authName.clear();
+	paf::wstring tmp;
+	m_authName.assign(NULL, 0);
 	if (!m_userBox)
 		return -1;
-	m_userBox->GetString(m_authName);
+	tmp.assign(NULL, 0);
+	m_userBox->GetString(tmp);
+	m_authName = tmp;
 	return 0;
 }
 
 SceInt32 WifiEasyPppoePageHandler::ReadPassBox(void)
 {
-	m_authKey.clear();
+	paf::wstring tmp;
+	m_authKey.assign(NULL, 0);
 	if (!m_passBox)
 		return -1;
-	m_passBox->GetString(m_authKey);
+	tmp.assign(NULL, 0);
+	m_passBox->GetString(tmp);
+	m_authKey = tmp;
 	return 0;
 }
 
@@ -453,10 +459,13 @@ void WifiEasyProxyPageHandler::LoadFromRegistry(void)
 
 SceInt32 WifiEasyProxyPageHandler::ReadServerBox(void)
 {
-	m_server.clear();
+	paf::wstring tmp;
+	m_server.assign(NULL, 0);
 	if (!m_serverBox)
 		return -1;
-	m_serverBox->GetString(m_server);
+	tmp.assign(NULL, 0);
+	m_serverBox->GetString(tmp);
+	m_server = tmp;
 	return 0;
 }
 

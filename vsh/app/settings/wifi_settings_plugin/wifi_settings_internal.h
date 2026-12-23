@@ -335,13 +335,7 @@ public:
 	virtual ~WifiPageHandlerBase() {}
 	virtual SceInt32 onPageOpen(const char *pageId);
 	virtual void onPageClose(const char *pageId) { (void)pageId; }
-	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
-	{
-		(void)elementId;
-		if (visible)
-			*visible = true;
-		return 0;
-	}
+	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
 	virtual SceInt32 onGetValue(const char *elementId, void *value)
 	{
 		(void)elementId;
@@ -384,9 +378,9 @@ void wifiSetCurrentPage(paf::ui::Widget *page);
 paf::ui::Widget *wifiGetCurrentPage(void);
 const wchar_t *wifiGetString(const paf::IDParam &id);
 
-bool wifiValidateText(const paf::wstring &text, SceInt32 mode);
-SceInt32 wifiIsValidWepKey(const paf::wstring &key);
-SceInt32 wifiIsValidWpaKey(const paf::wstring &key);
+bool wifiValidateText(paf::wstring text, SceInt32 mode);
+SceInt32 wifiIsValidWepKey(paf::wstring key);
+SceInt32 wifiIsValidWpaKey(paf::wstring key);
 
 SceInt32 wifiOpenMessageDialog(const CommonGuiMessageDialogParam *param, CommonGuiDialogHandler *handler, CommonGuiMessageDialogOpenHandler *openHandler);
 void wifiGetErrorDialogText(const CommonGuiMessageDialogParam *param, paf::wstring *text, paf::wstring *code);

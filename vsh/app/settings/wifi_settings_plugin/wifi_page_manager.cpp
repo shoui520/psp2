@@ -109,6 +109,32 @@ void wifiPageMgrOnPageOpen(const char *pageId)
 	}
 }
 
+SceInt32 WifiPageHandlerBase::onCheckVisible(const char *elementId, bool *visible)
+{
+	if (sce_paf_strncmp(elementId, "page_wifi_wps_dummy",
+			    sce_paf_strlen("page_wifi_wps_dummy")) == 0) {
+		*visible = false;
+		return 0;
+	}
+	if (sce_paf_strncmp(elementId, "page_wifi_wps_pin_dummy",
+			    sce_paf_strlen("page_wifi_wps_pin_dummy")) == 0) {
+		*visible = false;
+		return 0;
+	}
+	if (sce_paf_strncmp(elementId, "page_wifi_aoss_dummy",
+			    sce_paf_strlen("page_wifi_aoss_dummy")) == 0) {
+		*visible = false;
+		return 0;
+	}
+	if (sce_paf_strncmp(elementId, "page_wifi_rakuraku_dummy",
+			    sce_paf_strlen("page_wifi_rakuraku_dummy")) == 0) {
+		*visible = false;
+		return 0;
+	}
+	*visible = true;
+	return 0;
+}
+
 SceInt32 wifiPageMgrCheckVisible(const char *elementId, bool *visible)
 {
 	if (elementId == NULL || visible == NULL)

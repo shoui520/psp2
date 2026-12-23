@@ -22,7 +22,7 @@ public:
 		return result;
 	}
 
-	SceInt32 Start(SceInt32 mode, void (*onFinish)(SceInt32));
+	inline __attribute__((always_inline)) SceInt32 Start(SceInt32 mode, void (*onFinish)(SceInt32));
 	void Stop(void);
 
 	static void OnAossFinish(SceInt32 result, void *userData);
@@ -37,11 +37,11 @@ private:
 	SceInt32 m_activeMode;                /* +0x10 */
 };
 
-SceInt32 WifiAutoConfigController::Start(SceInt32 mode, void (*onFinish)(SceInt32))
+inline __attribute__((always_inline)) SceInt32 WifiAutoConfigController::Start(SceInt32 mode, void (*onFinish)(SceInt32))
 {
 	m_onFinish = onFinish;
 	if (wifiIsFromSubPage())
-		wifiApListLoadFromRegistry(0);
+		wifiApListInit();
 
 	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
 	if (mode == 0) {

@@ -27,7 +27,7 @@ struct DebugBatteryFakeStatus {
 };
 
 extern "C" {
-int _vshPowerSetBatteryFakeStatus(const DebugBatteryFakeStatus *status, const SceSize *sizeOut);
+int vshPowerSetBatteryFakeStatus(const DebugBatteryFakeStatus *status);
 int sceKernelCheckDipsw(int bit);
 int sceKernelSetDipsw(int bit);
 int sceKernelClearDipsw(int bit);
@@ -544,8 +544,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		fakeStatus.remainCapacity = (2210u * levelPct) / 100u;
 		fakeStatus.fullCapacity = 2210;
 		fakeStatus.timeToEmptyUs = 1000000 * timeSec;
-		SceSize sz = fakeStatus.size;
-		*outErr = _vshPowerSetBatteryFakeStatus(&fakeStatus, &sz);
+		*outErr = vshPowerSetBatteryFakeStatus(&fakeStatus);
 		if (*outErr == 0)
 			UIManager::backToPage(NULL, false);
 		return true;

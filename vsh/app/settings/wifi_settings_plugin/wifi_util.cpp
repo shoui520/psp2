@@ -81,7 +81,7 @@ const wchar_t *wifiGetString(const IDParam &id)
 	return s_wifiPlugin->GetString(id);
 }
 
-bool wifiValidateText(const wstring &text, SceInt32 mode)
+bool wifiValidateText(wstring text, SceInt32 mode)
 {
 	SceSize len = text.size();
 	bool valid = true;
@@ -134,7 +134,7 @@ bool wifiValidateText(const wstring &text, SceInt32 mode)
 	return valid;
 }
 
-SceInt32 wifiIsValidWepKey(const wstring &key)
+SceInt32 wifiIsValidWepKey(wstring key)
 {
 	if (wifiValidateText(key, 1)) {
 		if (key.size() == 5 || key.size() == 13)
@@ -147,7 +147,7 @@ SceInt32 wifiIsValidWepKey(const wstring &key)
 	return 0;
 }
 
-SceInt32 wifiIsValidWpaKey(const wstring &key)
+SceInt32 wifiIsValidWpaKey(wstring key)
 {
 	if (wifiValidateText(key, 1)) {
 		if (key.size() >= 8 && key.size() <= 64)
