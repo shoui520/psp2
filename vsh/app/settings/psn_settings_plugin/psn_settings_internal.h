@@ -234,6 +234,11 @@ int32_t SceNpKdc_06CB1007(void);
 int32_t SceNpKdc_D8903721(void *outRes, SceInt32 *outStatus, const char *encPw);
 int32_t SceNpKdc_23521D81(void *outRes, SceInt32 *outStatus, const char *encPw, SceInt32 flags);
 int32_t mlndl_C2783A9F(void);
+int32_t mlndl_15B43EC9(SceInt32 *outState);
+int sceNpDrmCheckActData(int *actType, int *versionFlag, SceUInt64 *accountId,
+	SceUInt64 *startTime, SceUInt64 *endTime);
+int KdcGetActInfo(int *pActType, int *pVersion, SceUInt64 *pAccountId,
+	SceUInt64 *pStartTime, SceUInt64 *pEndTime);
 int32_t sceMlnDrmExecActivation(void *outRes, SceInt32 *outStatus, const char *encPw);
 int32_t sceMlnDrmExecDeactivation(void *outRes, SceInt32 *outStatus, const char *encPw, SceInt32 flags);
 int32_t scePsmDrmKdcInit(SceSize memSize, void *mem, const char *path);
@@ -300,6 +305,13 @@ class PsnAsyncCallback {
 public:
 	virtual ~PsnAsyncCallback() {}
 	virtual void onComplete(SceInt32 result) = 0;
+};
+
+class PsnDeactivateCallback {
+public:
+	virtual ~PsnDeactivateCallback() {}
+	virtual void onAuthDone(void) = 0;
+	virtual void onFinish(SceInt32 result) = 0;
 };
 
 /* ---- PSN Page Handler Base (vtable @ 0x812818b8, 18 slots) ---- */
@@ -633,7 +645,8 @@ void psnNetCtlTerm(void);
 SceInt32 psnNetCtlGetInitResult(void);
 void psnCloseBusyDialog(void);
 void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *));
-void psnBeginInitSequence(bool showWaitDialog, PsnAsyncCallback *cb);
+void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb);
+void psnDeactivateAllSystems(PsnDeactivateCallback *cb);
 void psnAbortAllJobs(void);
 
 /* psn_page_manager.cpp */

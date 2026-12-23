@@ -434,7 +434,9 @@ static Locale s_savedCommonLocale = static_cast<Locale>(0);
 static Locale s_savedMainLocale = static_cast<Locale>(0);
 static bool s_initSeqShowDialog = false;
 static SceInt32 s_initSeqDialogId = -1;
-static PsnAsyncCallback *s_initSeqCb = NULL;
+static PsnDeactivateCallback *s_initSeqCb = NULL;
+static PsnDeactivateCallback *s_deactivateAllCb = NULL;
+static SceUInt32 s_deactivateAllStep = 0;
 static SceUInt32 s_initSeqStep = 0;
 
 /* Forward declarations */
@@ -3506,7 +3508,7 @@ public:
 				psnShowErrorDialog(result, NULL);
 		}
 		if (s_initSeqCb != NULL) {
-			s_initSeqCb->onComplete(result);
+			s_initSeqCb->onFinish(result);
 			delete s_initSeqCb;
 			s_initSeqCb = NULL;
 		}
@@ -3518,6 +3520,99 @@ public:
 				(*reinterpret_cast<NotifyFn *>(static_cast<char *>(iface) + 0x10))();
 			}
 		}
+	}
+};
+
+/* ---- Deactivate All Systems (0x8106f724..0x8106fa50) ---- */
+
+static void deactivateStepGame(PsnAsyncCallback *cb)
+{
+	int actType = 0;
+	int version = 0;
+	SceUInt64 accountId = 0;
+	SceUInt64 startTime = 0;
+	SceUInt64 endTime = 0;
+	if (sceNpDrmCheckActData(&actType, &version, &accountId, &startTime, &endTime) ==
+	    static_cast<SceInt32>(0x80870006u)) {
+		cb->onComplete(0);
+		delete cb;
+		return;
+	}
+	psnAccountManagerSetActivation(0, false, cb);
+}
+
+static void deactivateStepVideo(PsnAsyncCallback *cb)
+{
+	int status = 0;
+	SceUID marlinId = sceKernelLoadStartModule("vs0:vsh/common/libmarlin.suprx", 0, NULL, 0, NULL, &status);
+	if (marlinId < 0) {
+		cb->onComplete(marlinId);
+		delete cb;
+		return;
+	}
+	SceUID dlId = sceKernelLoadStartModule("vs0:vsh/common/libmarlindownloader.suprx", 0, NULL, 0, NULL, &status);
+	if (dlId < 0) {
+		cb->onComplete(dlId);
+		delete cb;
+		return;
+	}
+	SceInt32 actState = 0;
+	SceInt32 ret = mlndl_15B43EC9(&actState);
+	int unloadStatus = 0;
+	sceKernelStopUnloadModule(dlId, 0, NULL, 0, NULL, &unloadStatus);
+	sceKernelStopUnloadModule(marlinId, 0, NULL, 0, NULL, &unloadStatus);
+	if (ret == 0 && actState == 2) {
+		cb->onComplete(0);
+		delete cb;
+		return;
+	}
+	psnAccountManagerSetActivation(1, false, cb);
+}
+
+static void deactivateStepPsm(PsnAsyncCallback *cb)
+{
+	int actType = 0;
+	int version = 0;
+	SceUInt64 accountId = 0;
+	SceUInt64 startTime = 0;
+	SceUInt64 endTime = 0;
+	if (KdcGetActInfo(&actType, &version, &accountId, &startTime, &endTime) ==
+	    static_cast<SceInt32>(0x808F0106u)) {
+		cb->onComplete(0);
+		delete cb;
+		return;
+	}
+	psnAccountManagerSetActivation(2, false, cb);
+}
+
+static const PsnInitStepFn kDeactivateAllSteps[5] = {
+	psnAccountManagerInitSession,
+	psnAccountManagerAuthenticate,
+	deactivateStepGame,
+	deactivateStepVideo,
+	deactivateStepPsm
+};
+
+class DeactivateAllCallback : public PsnAsyncCallback {
+public:
+	virtual void onComplete(SceInt32 result)
+	{
+		if (result == 1000)
+			return;
+		if (result == 0 && s_deactivateAllStep == 0 && s_deactivateAllCb != NULL)
+			s_deactivateAllCb->onAuthDone();
+		++s_deactivateAllStep;
+		if (result != 0 || s_deactivateAllStep >= 5) {
+			if (s_deactivateAllCb != NULL) {
+				if (result == PSN_ERR_INVALID_STATE)
+					result = 1;
+				s_deactivateAllCb->onFinish(result);
+				delete s_deactivateAllCb;
+				s_deactivateAllCb = NULL;
+			}
+			return;
+		}
+		kDeactivateAllSteps[s_deactivateAllStep](new DeactivateAllCallback());
 	}
 };
 
@@ -5314,13 +5409,13 @@ SceInt32 psnAccountManagerGetLastServerError(void)
 	return s_lastDrmResult;
 }
 
-void psnBeginInitSequence(bool showWaitDialog, PsnAsyncCallback *cb)
+void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb)
 {
 	s_initSeqShowDialog = showWaitDialog;
 	SceInt32 initRes = psnAccountManagerGetInitResult();
 	if (initRes < 0) {
 		if (cb != NULL) {
-			cb->onComplete(initRes);
+			cb->onFinish(initRes);
 			delete cb;
 		}
 		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
@@ -5353,4 +5448,21 @@ void psnBeginInitSequence(bool showWaitDialog, PsnAsyncCallback *cb)
 	s_initSeqStep = 0;
 	s_initSeqCb = cb;
 	kInitSequenceSteps[0](new InitSeqCallback());
+}
+
+void psnDeactivateAllSystems(PsnDeactivateCallback *cb)
+{
+	SceInt32 initRes = psnAccountManagerGetInitResult();
+	if (initRes < 0) {
+		if (cb != NULL) {
+			cb->onFinish(initRes);
+			delete cb;
+		}
+		return;
+	}
+	s_deactivateAllStep = 0;
+	if (s_deactivateAllCb != NULL)
+		delete s_deactivateAllCb;
+	s_deactivateAllCb = cb;
+	kDeactivateAllSteps[0](new DeactivateAllCallback());
 }

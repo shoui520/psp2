@@ -21,13 +21,7 @@ public:
 		PsnChangePasswordPage *m_page;
 	};
 
-	PsnChangePasswordPage()
-		: PsnFormPageBase(),
-		  m_pw1Elem(NULL), m_pw2Elem(NULL),
-		  m_pw1Title(NULL), m_pw2Title(NULL),
-		  m_helpItemsBegin(NULL), m_helpItemsEnd(NULL), m_helpItemsCap(NULL), m_helpReserved(0)
-	{
-	}
+	PsnChangePasswordPage();
 	virtual ~PsnChangePasswordPage() {}
 
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem)
@@ -143,6 +137,14 @@ public:
 	paf::wstring m_pw2;          /* +0x78 */
 	paf::wstring m_signinId;     /* +0x84 */
 };
+
+PsnChangePasswordPage::PsnChangePasswordPage()
+	: PsnFormPageBase(),
+	  m_pw1Elem(NULL), m_pw2Elem(NULL),
+	  m_pw1Title(NULL), m_pw2Title(NULL),
+	  m_helpItemsBegin(NULL), m_helpItemsEnd(NULL), m_helpItemsCap(NULL), m_helpReserved(0)
+{
+}
 
 } /* anonymous namespace */
 

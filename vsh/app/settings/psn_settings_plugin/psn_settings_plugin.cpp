@@ -51,6 +51,16 @@ static SceInt32 onPsnEvent(void *event)
 	return psnPageManagerOnEvent(event);
 }
 
+static void onPsnDeactivateAll(PsnDeactivateCallback *cb)
+{
+	psnDeactivateAllSystems(cb);
+}
+
+static void onPsnActivatePsm(bool showWaitDialog, PsnDeactivateCallback *cb)
+{
+	psnBeginInitSequence(showWaitDialog, cb);
+}
+
 struct PsnPluginInterface {
 	void (*onPageOpen)(const char *, SceInt32, paf::ui::Widget *);
 	void (*onPageActivate)(const char *, SceInt32);
@@ -64,6 +74,8 @@ struct PsnPluginInterface {
 	void (*onPageClose)(const char *);
 	void (*onBackPressed)(void);
 	void (*onCustomEvent)(SceInt32);
+	void (*onDeactivateAll)(PsnDeactivateCallback *);
+	void (*onActivatePsm)(bool, PsnDeactivateCallback *);
 };
 
 static PsnPluginInterface s_psnInterface = {
@@ -78,7 +90,9 @@ static PsnPluginInterface s_psnInterface = {
 	onPsnEvent,
 	NULL,
 	NULL,
-	NULL
+	NULL,
+	onPsnDeactivateAll,
+	onPsnActivatePsm
 };
 
 void psnSettingsPluginInit(paf::Plugin *plugin)

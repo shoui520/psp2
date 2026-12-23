@@ -34,12 +34,7 @@ public:
 		PsnPrivacyPage *m_page;
 	};
 
-	PsnPrivacyPage()
-		: PsnFormPageBase(),
-		  m_friendListPrivacy(4), m_activityPrivacy(4), m_trophyPrivacy(4),
-		  m_friendRequest(4), m_messageReceive(4)
-	{
-	}
+	PsnPrivacyPage();
 	virtual ~PsnPrivacyPage() {}
 
 	virtual void onPageInit(void)
@@ -208,6 +203,13 @@ public:
 	SceInt32 m_friendRequest;     /* +0x58 */
 	SceInt32 m_messageReceive;    /* +0x5c */
 };
+
+PsnPrivacyPage::PsnPrivacyPage()
+	: PsnFormPageBase(),
+	  m_friendListPrivacy(4), m_activityPrivacy(4), m_trophyPrivacy(4),
+	  m_friendRequest(4), m_messageReceive(4)
+{
+}
 
 } /* anonymous namespace */
 
