@@ -939,7 +939,7 @@ SceInt32 WifiMainPageHandler::onElementCreated(const char *elementId, void *elem
 			wifiSetScanCallbacks(OnScanStartCb, OnScanFinishCb, this);
 			StartStatusTimer();
 		} else {
-			m_busy = wifiAttachBusyIndicator(w);
+			m_busy = wifiAttachSmallBusyIndicator(w);
 			if (wifiGetWifiFlag() == 1) {
 				wifiSetScanCallbacks(OnScanStartCb, OnScanFinishCb, this);
 				StartScanTimer();

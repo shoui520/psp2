@@ -1787,7 +1787,7 @@ void WifiApConnTestPageHandler::OnInetEvent(SceInt32 eventType, SceInt32)
 				} else {
 					SceInt32 is3g = 0;
 					SceUInt32 msgHash = 0xAA56B0E2u;
-					if (sceTelephonyInternalIs3GModel(&is3g) == 0 && is3g != 0 && !wifiHasSavedAps())
+					if (sceTelephonyInternalIs3GModel(&is3g) == 0 && is3g != 0 && wifiHasWiredSavedAp() == 0)
 						msgHash = 0xDC60454Cu;
 					wstring text;
 					const wchar_t *s = wifiGetString(IDParam(msgHash));
