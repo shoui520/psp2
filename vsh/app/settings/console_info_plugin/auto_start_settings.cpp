@@ -35,7 +35,6 @@
 using namespace paf;
 
 PAF_VECTOR_NOINLINE_PUSH_BACK(TriggerAppItem, paf::allocator<TriggerAppItem>)
-PAF_VECTOR_NOINLINE_PUSH_BACK(ParentalAppEntry, paf::allocator<ParentalAppEntry>)
 
 extern "C" {
 int32_t sceSysmoduleLoadModuleInternal(uint32_t id);
@@ -45,57 +44,6 @@ int32_t sceTriggerUtilGetRegisteredSystemTitleIdList(char *buf, uint32_t *count)
 int32_t sceTriggerUtilGetUserAppInfo(const char *titleId, int32_t language, void *outInfo, int32_t opt);
 int32_t sceTriggerUtilGetSystemAppInfo(const char *titleId, int32_t language, void *outInfo, int32_t opt);
 int32_t SceTriggerUtil_257BA954(const char *titleId, uint8_t available);
-}
-
-/* 0x8118213a */
-SceInt32 loadParentalLevels(vector<ParentalAppEntry> *outList,
-			    const vector<string> &titleIds)
-{
-	AppInfoSClientG client;
-	SceInt32 ret = client.Initialize();
-	if (ret != 0)
-		return ret;
-
-	for (unsigned int i = 0; i < titleIds.size(); ++i) {
-		common::SharedPtr<LsdbIcon> icon(new LsdbIcon());
-		client.FindTitleIcon(&titleIds[i], &icon, 0);
-		ParentalAppEntry entry;
-		entry.parentalLevel = (icon.get() != NULL) ? icon->parentalLockLv : 0;
-		entry.titleId = titleIds[i];
-		outList->push_back(entry);
-	}
-	return 0;
-}
-
-/* 0x811822f8 */
-bool isAppRestrictedByParental(const vector<ParentalAppEntry> *list,
-			       unsigned int index)
-{
-	string browserId("NPXS10003");
-	if (sce_paf_strcmp((*list)[index].titleId.c_str(), browserId.c_str()) == 0) {
-		DataAccessor *accessor = SceSystemSettingsCore_51A8F9FA();
-		int browserCtrl = 0;
-		if (accessor->getInt("/CONFIG/SECURITY/PARENTAL/browser_start_control",
-				     &browserCtrl) == 0 &&
-		    browserCtrl != 0)
-			return true;
-	}
-
-	DataAccessor *accessor = SceSystemSettingsCore_51A8F9FA();
-	int contentCtrl = 0;
-	int level = 0;
-	if (accessor->getInt("/CONFIG/SECURITY/PARENTAL/content_start_control",
-			     &contentCtrl) == 0)
-		level = contentCtrl;
-
-	if (level != 0) {
-		int appLevel = 0;
-		if (list->size() > index)
-			appLevel = (*list)[index].parentalLevel;
-		if (level < appLevel)
-			return true;
-	}
-	return false;
 }
 
 /* 0x81182450 */

@@ -511,7 +511,7 @@ common::SharedPtr<LsdbThemeInfo> &ShellThemeReader::GetThemeInfo()
 }
 
 /* (0x813BE5A2) */
-static bool themeParseRootChildren(LsdbThemeInfo *info, Locale locale, int formatVer,
+bool themeParseRootChildren(LsdbThemeInfo *info, Locale locale, int formatVer,
 				   bool loadAllLangs, NsxXmlNode &rootNode, bool isFinal)
 {
 	paf::list<NsxXmlNode>::iterator it = rootNode.children.begin();
@@ -538,7 +538,7 @@ static bool themeParseRootChildren(LsdbThemeInfo *info, Locale locale, int forma
 }
 
 /* (0x813BE6E2) */
-static bool themeParseRootElement(LsdbThemeInfo *info, int *outFormatVer, bool loadOption,
+bool themeParseRootElement(LsdbThemeInfo *info, int *outFormatVer, bool loadOption,
 				  NsxXmlNode &rootNode)
 {
 	if (rootNode.name != "theme")
@@ -568,75 +568,4 @@ static bool themeParseRootElement(LsdbThemeInfo *info, int *outFormatVer, bool l
 		}
 	}
 	return hasFormatVer && info->m_slot != -1;
-}
-
-/* (0x813BE860) */
-int ShellThemeReader::Load()
-{
-	common::SharedPtr<MallocBuffer> buf = MallocBuffer::Allocate(0x2000);
-	if (buf.get() == NULL)
-		return kThemeReaderErrorNoMemory;
-
-	string xmlPath = m_path;
-	xmlPath += SHELL_THEME_FILE;
-
-	int openErr = 0;
-	common::SharedPtr<File> file = LocalFile::Open(xmlPath.c_str(), SCE_O_RDONLY, 0, &openErr);
-	if (file.get() == NULL)
-		return kThemeReaderErrorOpenFailed;
-
-	if (file->GetFileSize() > 0x8000)
-		return kThemeReaderErrorTooLarge;
-
-	m_info.reset(new LsdbThemeInfo());
-	if (m_info.get() == NULL)
-		return kThemeReaderErrorNoMemory;
-
-	m_info->path = m_path;
-
-	FileStat stat;
-	if (file->Getstat(&stat) == 0)
-		m_info->m_lastModifiedTime = datetime::DateTime::ConvertDateTimeToRtcTick(stat.st_mtime);
-
-	NsxXmlNode rootNode;
-	NsxXmlSaxParser saxParser;
-	shellXmlSaxCreate(&saxParser, &rootNode, true, true);
-
-	bool checkedHeader = false;
-	bool isFinal = false;
-	while (!isFinal) {
-		int bytesRead = file->Read(buf->GetAddr(), buf->GetSize());
-		if (bytesRead < 0) {
-			m_info.reset();
-			shellXmlSaxDestroy(&saxParser);
-			return kThemeReaderErrorParseFailed;
-		}
-		isFinal = (bytesRead < (int)buf->GetSize());
-		if (shellXmlSaxParse(&saxParser, (const char *)buf->GetAddr(),
-				     (SceSize)bytesRead, isFinal) != 0) {
-			m_info.reset();
-			shellXmlSaxDestroy(&saxParser);
-			return kThemeReaderErrorParseFailed;
-		}
-
-		if (!checkedHeader) {
-			checkedHeader = true;
-			if (!themeParseRootElement(m_info.get(), &m_state, m_loadOption,
-						   rootNode)) {
-				m_info.reset();
-				shellXmlSaxDestroy(&saxParser);
-				return kThemeReaderErrorParseFailed;
-			}
-		}
-
-		if (!themeParseRootChildren(m_info.get(), m_locale, m_state, m_loadOption,
-					    rootNode, isFinal)) {
-			m_info.reset();
-			shellXmlSaxDestroy(&saxParser);
-			return kThemeReaderErrorParseFailed;
-		}
-	}
-
-	shellXmlSaxDestroy(&saxParser);
-	return 0;
 }

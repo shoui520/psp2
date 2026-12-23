@@ -211,6 +211,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/console_info_plugin/error_history.cpp
 	${SETTINGS_ROOT}/console_info_plugin/system_info.cpp
 	${SETTINGS_ROOT}/console_info_plugin/auto_start_settings.cpp
+	${SETTINGS_ROOT}/console_info_plugin/parental_app_util.cpp
 	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
 	${SETTINGS_ROOT}/console_info_plugin/legal_information_viewer.cpp
 	${SETTINGS_ROOT}/console_info_plugin/media_transfer_settings.cpp
@@ -244,6 +245,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_store.cpp
 	${PSP2_SRC}/vsh/app/shell/src/console_info/console_info_file.cpp
 	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_reader.cpp
+	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_loader.cpp
 	${PSP2_SRC}/vsh/app/shell/src/nsx/nsx_xml_sax.cpp
 	${PSP2_SRC}/vsh/app/photocam/utility/photo_export/server/mpo_parser.c
 	${SETTINGS_ROOT}/debug_settings_plugin/debug_settings_plugin.cpp
@@ -838,6 +840,7 @@ set_source_files_properties(${SETTINGS_ROOT}/debug_settings_plugin/debug_info_vi
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_reader.cpp
+	${PSP2_SRC}/vsh/app/settings/theme_settings_plugin/shell_theme_loader.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xnoinline=_ZN10NsxXmlNodeD1Ev+_Z36themeCheckFormatVersionForLoadOptionRKN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE+_Z29themeParseBackgroundParamListP13LsdbThemeInfoiR10NsxXmlNode+_Z24themeParseThemeTextParamR10NsxXmlNodeP13LsdbThemeText+_Z28themeParseInfomationPropertyP13LsdbThemeInfo6LocalebR10NsxXmlNode+_Z22themeParseRootChildrenP13LsdbThemeInfo6LocaleibR10NsxXmlNodeb+_Z21themeParseRootElementP13LsdbThemeInfoPibR10NsxXmlNode"
 )
 set_source_files_properties(${SETTINGS_ROOT}/common/theme_util.cpp PROPERTIES
