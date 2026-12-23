@@ -369,9 +369,9 @@ ResetSequenceBase::ResetSequenceBase(
 	m_plugin = paf::Plugin::Find("reset_plugin");
 
 	paf::job::JobQueue::Option opt;
+	opt.numThreads = 1;
 	opt.priority = 0x10000100;
 	opt.stackSize = 0x4000;
-	opt.numThreads = 1;
 	m_jobQueue = new paf::job::JobQueue("SceSettingsResetJobQueue", &opt);
 
 	m_mutex = new paf::thread::Mutex("SceSettingsResetWaitShellUtil", 0);
@@ -499,8 +499,10 @@ SceInt32 ResetSequenceBase::checkDeactivateAndPrompt()
 	SceUInt64 accountId = 0;
 	SceUInt64 startTime = 0;
 	SceUInt64 endTime = 0;
-	bool isActivated = (sceNpDrmCheckActData(&actType, &versionFlag, &accountId,
-						 &startTime, &endTime) != (SceInt32)0x80870006u);
+	bool isActivated = false;
+	if (sceNpDrmCheckActData(&actType, &versionFlag, &accountId,
+				 &startTime, &endTime) != (SceInt32)0x80870006u)
+		isActivated = true;
 
 	if (!isActivated) {
 		int psmActType = 0;
@@ -508,26 +510,27 @@ SceInt32 ResetSequenceBase::checkDeactivateAndPrompt()
 		SceUInt64 psmAcc = 0;
 		SceUInt64 psmStart = 0;
 		SceUInt64 psmEnd = 0;
-		isActivated = (KdcGetActInfo(&psmActType, &psmVer, &psmAcc,
-					     &psmStart, &psmEnd) != (SceInt32)0x808F0106u);
+		if (KdcGetActInfo(&psmActType, &psmVer, &psmAcc,
+				  &psmStart, &psmEnd) != (SceInt32)0x808F0106u)
+			isActivated = true;
 	}
 
 	if (!isActivated) {
 		SceInt32 status = 0;
-		SceUID mod1 = sceKernelLoadStartModule("vs0:sys/external/libmarlin.suprx",
+		SceUID mod1 = sceKernelLoadStartModule("vs0:vsh/common/libmarlin.suprx",
 						       0, NULL, 0, NULL, &status);
-		if (mod1 >= 0) {
-			SceUID mod2 = sceKernelLoadStartModule(
-				"vs0:sys/external/libmarlindownloader.suprx",
-				0, NULL, 0, NULL, &status);
-			if (mod2 >= 0) {
-				SceInt32 mlStatus = 0;
-				if (mlndl_15B43EC9(&mlStatus) >= 0 && mlStatus == 1)
-					isActivated = true;
-				sceKernelStopUnloadModule(mod2, 0, NULL, 0, NULL, NULL);
-			}
-			sceKernelStopUnloadModule(mod1, 0, NULL, 0, NULL, NULL);
-		}
+		if (mod1 < 0)
+			return mod1;
+		SceUID mod2 = sceKernelLoadStartModule(
+			"vs0:vsh/common/libmarlindownloader.suprx",
+			0, NULL, 0, NULL, &status);
+		if (mod2 < 0)
+			return mod2;
+		SceInt32 mlStatus;
+		isActivated = ((mlndl_15B43EC9(&mlStatus) | mlStatus) == 0);
+		SceInt32 stopStatus;
+		sceKernelStopUnloadModule(mod2, 0, NULL, 0, NULL, &stopStatus);
+		sceKernelStopUnloadModule(mod1, 0, NULL, 0, NULL, &stopStatus);
 	}
 
 	if (!isActivated)
@@ -1000,14 +1003,11 @@ void FormatMcSequence::onCheckBoxPress(SceInt32 type, paf::ui::Handler *handler,
 	paf::ui::Button *okBtn = static_cast<paf::ui::Button *>(
 		self->m_page->FindChild(paf::IDParam(s_okButtonId), 0));
 	if (okBtn != NULL) {
-		if (self->m_formatInternal)
+		if (self->m_formatInternal ||
+		    ((!self->m_hasExternalMc || self->m_formatExternal) && self->m_hasExternalMc))
 			okBtn->Enable(false);
-		else if (self->m_hasExternalMc && !self->m_formatExternal)
-			okBtn->Disable(false);
-		else if (!self->m_hasExternalMc)
-			okBtn->Disable(false);
 		else
-			okBtn->Enable(false);
+			okBtn->Disable(false);
 	}
 }
 
@@ -1754,13 +1754,7 @@ void ResetDeactivateJob::Finish(int result)
 
 	paf::Plugin *plugin = paf::Plugin::Find("reset_plugin");
 	paf::ui::Scene *curPage = plugin->PageRoot(paf::IDParam(SceSystemSettingsCore_0277BC7A()));
-	paf::ui::Button *okBtn = NULL;
-	if (curPage->FindChild(paf::IDParam(s_okButtonId), 0) != NULL) {
-		paf::ui::Widget *w = curPage->FindChild(paf::IDParam(s_okButtonId), 0);
-		if (w->IsInherit(paf::ui::Button::TypeName()))
-			okBtn = static_cast<paf::ui::Button *>(
-				curPage->FindChild(paf::IDParam(s_okButtonId), 0));
-	}
+	paf::ui::Button *okBtn = FIND_CHILD_OF_TYPE(curPage, s_okButtonId, paf::ui::Button);
 	okBtn->Enable(false);
 
 	if (result < 0) {
