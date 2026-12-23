@@ -763,12 +763,10 @@ void psnPageManagerStop(void)
 
 void psnPageManagerExit(void)
 {
-	if (s_cacheSema != NULL) {
-		onImageCacheDestroyed();
-		s_cacheSema->Acquire();
-		delete s_cacheSema;
-		s_cacheSema = NULL;
-	}
+	onImageCacheDestroyed();
+	s_cacheSema->Acquire();
+	delete s_cacheSema;
+	s_cacheSema = NULL;
 	delete g_psnPageHttpClient;
 	g_psnPageHttpClient = NULL;
 }
@@ -854,32 +852,35 @@ SceInt32 psnPageManagerOnGetValue(const char *elementId, Element *elem)
 
 SceInt32 psnPageManagerOnPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
-	if (elementId == NULL)
+	if (elementId == NULL || widget == NULL)
 		return static_cast<SceInt32>(0x80100801u);
-	if (!s_pageStack.empty()) {
-		PsnPageHandlerBase *top = s_pageStack.back();
-		applyPageTitle(top);
-		top->onPostCreate(elementId, widget);
-	}
+	if (s_pageStack.empty())
+		return static_cast<SceInt32>(0x80100801u);
+	PsnPageHandlerBase *top = s_pageStack.back();
+	applyPageTitle(top);
+	top->onPostCreate(elementId, widget);
 	return 0;
 }
 
 SceInt32 psnPageManagerOnPress(const char *elementId, const char *value, paf::ui::Widget *widget)
 {
-	if (elementId == NULL)
+	if (elementId == NULL || widget == NULL)
 		return static_cast<SceInt32>(0x80100801u);
-	if (sce_paf_strcmp(elementId, "signin") == 0) {
-		psnLaunchSigninPlugin(onSigninComplete);
-		return 0;
+	if (s_pageStack.empty())
+		return static_cast<SceInt32>(0x80100801u);
+	SceInt32 cmp = sce_paf_strcmp(elementId, "cancel");
+	PsnPageHandlerBase *top = s_pageStack.back();
+	if (cmp == 0) {
+		psnPopPage(top);
+		return static_cast<SceInt32>(0x8010084Cu);
 	}
-	if (!s_pageStack.empty())
-		return s_pageStack.back()->onPress(elementId, value, widget);
-	return 0;
+	return top->onPress(elementId, value, widget);
 }
 
-SceInt32 psnPageManagerOnEvent(void *)
+SceInt32 psnPageManagerOnEvent(void *event)
 {
-	handleAccountStateChange();
+	if (!s_pageStack.empty() && *static_cast<SceUInt32 *>(event) == 0x10000003u)
+		handleAccountStateChange();
 	return 0;
 }
 
@@ -1206,6 +1207,8 @@ void psnLaunchPsStore(void)
 
 void psnClearSubaccountFocus(void)
 {
+	SceCommonGuiDialog_BC311DC0(s_pwDialogId);
+	s_pwDialogId = -1;
 }
 
 bool psnIsAccountDataReady(void)

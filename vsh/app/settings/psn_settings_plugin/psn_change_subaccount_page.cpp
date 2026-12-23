@@ -6,7 +6,7 @@
 #include <generic_page/element_types.h>
 #include <common/encoded_string.h>
 
-static SceInt32 s_targetSubaccountIdx = -1;
+static SceInt32 s_targetSubaccountIdx = 0;
 
 class PsnChangeSubaccountPage : public PsnFormPageBase {
 public:

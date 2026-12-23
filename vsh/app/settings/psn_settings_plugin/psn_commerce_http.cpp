@@ -5,6 +5,8 @@
 #include "psn_settings_internal.h"
 #include <file/httpfile.h>
 #include <buffer/buffer.h>
+#include <inputdevice/pad.h>
+#include <inputdevice/touchscreen.h>
 
 namespace psn_http_detail {
 struct PsnCommerce2Ctx;
@@ -439,13 +441,12 @@ struct PsnHttpXmlCtx {
 	SceNpId npId;
 	SceInt32 activeReqId;
 	SceUInt32 reserved;
-	SceUInt8 infoBuf[0x1CC];
+	SceUInt8 infoBuf[0x1C8];
 	paf::common::SharedPtr<paf::job::JobItem> activeJob;
 	paf::thread::Semaphore sema;
 
 	PsnHttpXmlCtx()
-		: state(3), authReady(false), ticketBuf(NULL), ticketSize(0), extraBuf(NULL),
-		  activeReqId(0), reserved(0),
+		: state(3), authReady(false), ticketBuf(NULL), extraBuf(NULL),
 		  sema("SceVshSettingsPsnHttpxmlJobSema", 1, 1, 0)
 	{
 	}
@@ -1158,6 +1159,8 @@ void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *))
 
 void psnAbortAllJobs(void)
 {
-	psnCommerce2Abort();
-	psnHttpXmlAbort();
+	if (paf::inputdevice::pad::IsLocked())
+		paf::inputdevice::pad::Unlock();
+	if (paf::inputdevice::touchscreen::IsLocked(0))
+		paf::inputdevice::touchscreen::Unlock(0);
 }

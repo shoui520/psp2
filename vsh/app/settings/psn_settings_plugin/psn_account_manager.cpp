@@ -411,7 +411,7 @@ static paf::common::SharedPtr<paf::job::JobItem> s_activeJob;
 static SceInt32 s_accountLocale = -1;
 static SceInt32 s_hasSubaccount = 0;
 static SceInt32 s_panelId = -1;
-static SceUInt32 s_panelColor = 0xFF989898u;
+static SceUInt32 s_panelColor = 0;
 static char s_panelUrl[129];
 static wchar_t s_onlineIdBuf[17];
 static char s_avatarUrl[128];
@@ -4400,9 +4400,12 @@ bool psnAccountManagerHasPanelCategory(SceUInt32 catIdx)
 
 SceInt32 psnAccountManagerGetPanelCount(SceUInt32 catIdx)
 {
-	if (s_accountData != NULL && catIdx < s_accountData->panelCache.categories.size() &&
-	    (s_accountData->panelCache.categories[catIdx].flags & 1u) != 0)
-		return static_cast<SceInt32>(s_accountData->panelCache.categories[catIdx].totalCount);
+	if (s_accountData != NULL) {
+		PsnCategoryEntry *cat = (catIdx < s_accountData->panelCache.categories.size())
+			? &s_accountData->panelCache.categories[catIdx] : NULL;
+		if (cat != NULL && (cat->flags & 1u) != 0)
+			return static_cast<SceInt32>(cat->totalCount);
+	}
 	return 0;
 }
 
@@ -4721,9 +4724,12 @@ bool psnAccountManagerHasAvatarCategory(SceUInt32 idx)
 
 SceInt32 psnAccountManagerGetAvatarCount(SceUInt32 idx)
 {
-	if (s_accountData != NULL && idx < s_accountData->avatarCache.categories.size() &&
-	    (s_accountData->avatarCache.categories[idx].flags & 1u) != 0)
-		return static_cast<SceInt32>(s_accountData->avatarCache.categories[idx].totalCount);
+	if (s_accountData != NULL) {
+		PsnCategoryEntry *cat = (idx < s_accountData->avatarCache.categories.size())
+			? &s_accountData->avatarCache.categories[idx] : NULL;
+		if (cat != NULL && (cat->flags & 1u) != 0)
+			return static_cast<SceInt32>(cat->totalCount);
+	}
 	return 0;
 }
 
@@ -4886,11 +4892,18 @@ const wchar_t *psnAccountManagerGetGender(void)
 {
 	if (s_accountData == NULL || !s_accountData->hasNameInfo || g_psnPlugin == NULL)
 		return L"-";
-	SceUInt32 hash = 0xAF471967u;
-	if (s_accountData->gender == 1)
+	SceUInt32 hash;
+	switch (s_accountData->gender) {
+	case 1:
 		hash = 0xBA062FB4u;
-	else if (s_accountData->gender == 2)
+		break;
+	case 2:
 		hash = 0xBEBB1BD8u;
+		break;
+	default:
+		hash = 0xAF471967u;
+		break;
+	}
 	paf::IDParam id(hash);
 	return g_psnPlugin->GetString(id);
 }
@@ -4999,7 +5012,7 @@ bool psnAccountManagerHasStateList(void)
 
 void psnAccountManagerGetStateList(SceInt32 *outCount, const paf::wstring **outList)
 {
-	if (s_accountData != NULL && s_accountData->provinces != NULL) {
+	if (s_accountData != NULL) {
 		*outCount = static_cast<SceInt32>(s_accountData->provinces->count);
 		*outList = s_accountData->provinces->names;
 	} else {

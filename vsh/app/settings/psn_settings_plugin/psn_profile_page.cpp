@@ -36,6 +36,8 @@ public:
 	static void onAvatarSelected(SceInt32 avatarId, const char *url);
 	static void onPanelSelected(SceInt32 panelId, const char *url, SceUInt32 color);
 
+	paf::ui::Widget *m_avatarContainer;    /* +0x4c */
+	paf::ui::Widget *m_panelContainer;     /* +0x50 */
 	paf::ui::Widget *m_panelImageWidget;   /* +0x54 */
 	SceInt32 m_avatarId;                   /* +0x58 */
 	paf::string m_avatarUrl;               /* +0x5c */
@@ -53,7 +55,7 @@ public:
 namespace {
 
 static PsnProfilePage *s_activeProfilePage = NULL;
-static SceInt32 s_profileSaveStep = -1;
+static SceInt32 s_profileSaveStep = 0;
 
 static const PsnInitStepFn kProfileInitSteps[2] = {
 	psnAccountManagerInitSession,

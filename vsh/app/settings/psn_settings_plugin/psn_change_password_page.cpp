@@ -52,7 +52,7 @@ public:
 			}
 		}
 		if (sce_paf_strcmp(elementId, "password1") == 0) {
-			psnSetupPasswordField(this, widget, &m_helpItemsBegin);
+			psnSetupPasswordField(this, widget, &m_helpItems);
 			psnSetNoticeText(this, widget, "password_notice1", 0x0D7F17E3u, 2);
 			paf::IDParam titleId(0x2FBCDEAEu); /* menuitem_title */
 			m_pw1Title = widget->FindChild(titleId, 0);
@@ -125,24 +125,20 @@ public:
 		return 0;
 	}
 
-	Element *m_pw1Elem;          /* +0x4c */
-	Element *m_pw2Elem;          /* +0x50 */
-	paf::ui::Widget *m_pw1Title; /* +0x54 */
-	paf::ui::Widget *m_pw2Title; /* +0x58 */
-	void *m_helpItemsBegin;      /* +0x5c */
-	void *m_helpItemsEnd;        /* +0x60 */
-	void *m_helpItemsCap;        /* +0x64 */
-	SceInt32 m_helpReserved;     /* +0x68 */
-	paf::wstring m_pw1;          /* +0x6c */
-	paf::wstring m_pw2;          /* +0x78 */
-	paf::wstring m_signinId;     /* +0x84 */
+	Element *m_pw1Elem;                     /* +0x4c */
+	Element *m_pw2Elem;                     /* +0x50 */
+	paf::ui::Widget *m_pw1Title;            /* +0x54 */
+	paf::ui::Widget *m_pw2Title;            /* +0x58 */
+	paf::vector<paf::ui::Widget *> m_helpItems; /* +0x5c */
+	paf::wstring m_pw1;                     /* +0x6c */
+	paf::wstring m_pw2;                     /* +0x78 */
+	paf::wstring m_signinId;                /* +0x84 */
 };
 
 PsnChangePasswordPage::PsnChangePasswordPage()
 	: PsnFormPageBase(),
 	  m_pw1Elem(NULL), m_pw2Elem(NULL),
-	  m_pw1Title(NULL), m_pw2Title(NULL),
-	  m_helpItemsBegin(NULL), m_helpItemsEnd(NULL), m_helpItemsCap(NULL), m_helpReserved(0)
+	  m_pw1Title(NULL), m_pw2Title(NULL)
 {
 }
 
