@@ -12,8 +12,6 @@ int32_t ScePafMisc_C51EF81D(void);
 
 using namespace paf;
 
-static const char *const kOkButtonId = "_ok";
-static const char *const kCancelButtonId = "_cancel";
 
 struct WifiAossCredential {
 	char ssid[33];                /* +0x00 */
@@ -31,9 +29,7 @@ public:
 	SceInt32 Start(void (*onFinish)(SceInt32, void *), void *userData);
 	SceInt32 RunSequencer(void);
 	void OnSequencerFinish(SceInt32 result);
-	void OnAossStatusCallback(SceInt32 status);
 	void OnProgressBarTick(ui::Handler *bar);
-	void OnButtonClick(SceInt32 type, ui::Handler *self, ui::Event *ev);
 	void OnConnectRetryTimeout(void);
 	void OnConnectTotalTimeout(void);
 	void OnConnectDialogOpen(void);
@@ -199,27 +195,21 @@ void WifiAossController::CloseCurrentPage(void)
 
 void WifiAossController::RegisterNetCtlHandlers(void)
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	ctl->SetEventHandler(new NetCtlEventAdapter(this, &WifiAossController::OnAdhocEvent));
-	ctl->SetInetHandler(new NetCtlEventAdapter(this, &WifiAossController::OnInetEvent));
+	WifiNetCtl::GetInstance()->SetEventHandler(new NetCtlEventAdapter(this, &WifiAossController::OnAdhocEvent));
+	WifiNetCtl::GetInstance()->SetInetHandler(new NetCtlEventAdapter(this, &WifiAossController::OnInetEvent));
 }
 
 SceInt32 WifiAossController::OpenWaitDisconnectingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_wait_disconnecting";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_wait_disconnecting", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -266,25 +256,19 @@ SceInt32 WifiAossController::Start(void (*onFinish)(SceInt32, void *), void *use
 
 SceInt32 WifiAossController::OpenSearchingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_aoss_searching";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_aoss_searching", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring msg(wifiGetString(IDParam(0x04FCB32Bu)));
-	page->addText(NULL, msg, page->getContainerBox());
+	page->addText(NULL, wstring(wifiGetString(IDParam(0x04FCB32Bu))), page->getContainerBox());
 	CloseCurrentPage();
 	m_page = page;
 
@@ -305,25 +289,19 @@ SceInt32 WifiAossController::OpenSearchingPage(void)
 
 SceInt32 WifiAossController::OpenSettingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_aoss_setting";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_aoss_setting", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -333,7 +311,7 @@ SceInt32 WifiAossController::OpenSettingPage(void)
 
 	ui::Widget *tw = new ui::Widget(page->getContainerBox(), NULL);
 	if (tw != NULL) {
-		tw->SetTimerListener(0x01000001, 120000.0f, new ui::EventCBListener(OnSearchTimeoutCb, this));
+		tw->SetTimerListener(0x01000001, 30000.0f, new ui::EventCBListener(OnSearchTimeoutCb, this));
 		m_activeTimerWidget = tw;
 		m_timerId = 1;
 	}
@@ -354,20 +332,15 @@ SceInt32 WifiAossController::AddProgressBar(SettingsDialogPage *page)
 
 SceInt32 WifiAossController::OpenWaitProgressPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_wait_progress";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_wait_progress", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	page->addText(NULL, waitMsg, page->getContainerBox());
+	page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	AddProgressBar(page);
 	m_page = page;
 	return 0;
@@ -375,25 +348,19 @@ SceInt32 WifiAossController::OpenWaitProgressPage(void)
 
 SceInt32 WifiAossController::OpenFinishedPage(void)
 {
-	UIManager::setFooterButtonStatus(1, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(1, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0x805BECA6u));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_finished";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_finished", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kOkButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_okButtonId, wifiGetCurrentPage(), this);
 
-	wstring doneMsg(wifiGetString(IDParam(0xA99C2AABu)));
-	page->addText(NULL, doneMsg, NULL);
+	page->addText(NULL, wstring(wifiGetString(IDParam(0xA99C2AABu))), NULL);
 
 	Plugin *plugin = wifiGetPlugin();
 	ui::Box *container = page->getContainerBox();
@@ -445,20 +412,15 @@ SceInt32 WifiAossController::OpenFinishedPage(void)
 
 SceInt32 WifiAossController::OpenCancelingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_wait_progress";
-	param.title = wifiGetString(IDParam(0xFB59EC87u));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_wait_progress", wstring(wifiGetString(IDParam(0xFB59EC87u))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
 
-	wstring cancelMsg(wifiGetString(IDParam(0x82AB838Fu)));
-	ui::Text *t = page->addText(NULL, cancelMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x82AB838Fu))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -588,46 +550,40 @@ void WifiAossController::OnRetryDelayTimerCb(SceInt32, ui::Handler *, ui::Event 
 	((WifiAossController *)userData)->ConnectNextSavedAp();
 }
 
-void WifiAossController::OnAossStatusCallback(SceInt32 status)
-{
-	if (status == 1) {
-		if (!m_searchTimedOut)
-			m_aossPhase = status;
-	} else if (status == 2) {
-		if (!m_searchTimedOut)
-			m_aossPhase = status;
-		thread::RMutex::main_thread_mutex.Lock();
-		KillTimerById(1);
-		CloseCurrentPage();
-		OpenSettingPage();
-		thread::RMutex::main_thread_mutex.Unlock();
-	}
-}
-
 void WifiAossController::OnAossLibStatusCb(SceInt32 status)
 {
-	if (s_aossInstance != NULL)
-		s_aossInstance->OnAossStatusCallback(status);
-}
-
-void WifiAossController::OnButtonClick(SceInt32, ui::Handler *self, ui::Event *)
-{
-	ui::Button *btn = (self != NULL && ((ui::Widget *)self)->IsInherit(ui::Button::TypeName())) ? (ui::Button *)self : NULL;
-	if (btn != NULL && sce_paf_strcmp(btn->m_name.GetID().c_str(), kCancelButtonId) == 0) {
-		KillTimerById(1);
-		CloseCurrentPage();
-		if (m_job != NULL)
-			m_job->Cancel();
-		OpenCancelingPage();
-	} else {
-		m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, this);
-		SceCommonGuiDialog_B1BA8D9E(m_dialogId, OnConnectDialogOpenCb, this);
+	switch (status) {
+	case 1:
+		if (!s_aossInstance->m_searchTimedOut)
+			s_aossInstance->m_aossPhase = status;
+		break;
+	case 2:
+		if (!s_aossInstance->m_searchTimedOut)
+			s_aossInstance->m_aossPhase = status;
+		thread::RMutex::main_thread_mutex.Lock();
+		s_aossInstance->KillTimerById(1);
+		s_aossInstance->CloseCurrentPage();
+		s_aossInstance->OpenSettingPage();
+		thread::RMutex::main_thread_mutex.Unlock();
+		break;
+	default:
+		break;
 	}
 }
 
-void WifiAossController::OnButtonClickCb(SceInt32 type, ui::Handler *self, ui::Event *ev, void *userData)
+void WifiAossController::OnButtonClickCb(SceInt32, ui::Handler *self, ui::Event *, void *userData)
 {
-	((WifiAossController *)userData)->OnButtonClick(type, self, ev);
+	WifiAossController *ctrl = (WifiAossController *)userData;
+	ui::Button *btn = (self != NULL && ((ui::Widget *)self)->IsInherit(ui::Button::TypeName())) ? (ui::Button *)self : NULL;
+	if (sce_paf_strcmp(btn->m_name.GetID().c_str(), s_cancelButtonId) == 0) {
+		ctrl->KillTimerById(1);
+		ctrl->CloseCurrentPage();
+		ctrl->m_job->Cancel();
+		ctrl->OpenCancelingPage();
+	} else {
+		ctrl->m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, ctrl);
+		wifiRegisterDialogOpenCallback(ctrl->m_dialogId, OnConnectDialogOpenCb, ctrl);
+	}
 }
 
 SceInt32 WifiAossController::RunSequencer(void)

@@ -21,13 +21,11 @@ WifiNetCtl::WifiNetCtl()
 	, m_inetCid(-1)
 	, m_adhocState(0)
 	, m_inetState(0)
-	, m_connectState(0)
 	, m_pendingConfIndex(0)
 	, m_disconnectWaitCount(0)
 	, m_icmSock(-1)
 	, m_scanning(false)
 	, m_flags(0)
-	, m_ethTimerActive(0)
 	, m_ethTimerTarget(NULL)
 	, m_ethLinkUserData(NULL)
 	, m_ethLocked(false)
@@ -43,15 +41,16 @@ WifiNetCtl::~WifiNetCtl()
 
 SceInt32 WifiNetCtl::Create(void)
 {
-	s_netCtl = new WifiNetCtl();
-	if (s_netCtl == NULL)
+	WifiNetCtl *inst = new WifiNetCtl();
+	s_netCtl = inst;
+	if (inst == NULL)
 		return -1;
 
-	if (wifiNetCtlInetRegisterCallback((void (*)(SceInt32, void *))OnInetCallback, s_netCtl, &s_netCtl->m_inetCid) == 0 &&
-	    wifiNetCtlAdhocRegisterCallback((void (*)(SceInt32, void *))OnAdhocCallback, s_netCtl, &s_netCtl->m_adhocCid) == 0) {
+	if (wifiNetCtlInetRegisterCallback((void (*)(SceInt32, void *))OnInetCallback, inst, &inst->m_inetCid) == 0 &&
+	    wifiNetCtlAdhocRegisterCallback((void (*)(SceInt32, void *))OnAdhocCallback, inst, &inst->m_adhocCid) == 0) {
 		common::MainThreadCallList::Register(OnMainThreadCheck, NULL);
-		wifiNetCtlInetGetState(&s_netCtl->m_inetState);
-		wifiNetCtlAdhocGetState(&s_netCtl->m_adhocState);
+		wifiNetCtlInetGetState(&inst->m_inetState);
+		wifiNetCtlAdhocGetState(&inst->m_adhocState);
 	}
 	return 0;
 }
@@ -453,7 +452,9 @@ SceInt32 WifiNetCtl::StartEthLinkWatch(ui::Handler *handler, WifiNetCtlLinkHandl
 void WifiNetCtl::StopEthLinkTimer(SceInt32 timerId)
 {
 	if (m_ethTimerTarget != NULL) {
-		m_ethTimerTarget->KillTimer(0x01000000 | (timerId & 0xFFFF));
+		SceInt32 id = 0x01000000 | (timerId & 0xFFFF);
+		if (m_ethTimerTarget->m_map_t_listener.find(id) != m_ethTimerTarget->m_map_t_listener.end())
+			m_ethTimerTarget->KillTimer(id);
 	}
 }
 

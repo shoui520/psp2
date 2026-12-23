@@ -52,7 +52,7 @@ public:
 	static inline void AssignFromUtf8(paf::wstring &dst, const char *utf8)
 	{
 		paf::common::EncodedString enc;
-		dst = ScePafMisc_1BE491D4(ScePafMisc_C11CB5E4(&enc, utf8, 1));
+		dst = ScePafMisc_53948F03(ScePafMisc_C11CB5E4(&enc, utf8, 1));
 		ScePafMisc_B45A7521(&enc);
 	}
 
@@ -68,8 +68,17 @@ private:
 	mutable paf::common::EncodedString m_enc;
 };
 
+extern "C" {
+extern const char *s_okButtonId;
+extern const char *s_cancelButtonId;
+}
+
 /* Exported by SceSystemSettingsCore (vsh/app/settings/core/generic_page/settings_dialog_page.cpp) */
 struct SettingsDialogOpenParam {
+	SettingsDialogOpenParam() : pageName(NULL), targetPlugin(NULL), animFlags(0) {}
+	SettingsDialogOpenParam(const char *name, const paf::wstring &t,
+				paf::Plugin *plugin, SceUInt32 flags)
+		: pageName(name), title(t), targetPlugin(plugin), animFlags(flags) {}
 	const char *pageName;
 	paf::wstring title;
 	paf::Plugin *targetPlugin;
@@ -77,12 +86,17 @@ struct SettingsDialogOpenParam {
 };
 
 struct SettingsDialogButtonParam {
+	SettingsDialogButtonParam(paf::ui::HandlerCB cb = NULL)
+		: label(paf::wstring((const wchar_t *)NULL, 0)), callback(cb) {}
 	paf::wstring label;
 	paf::ui::HandlerCB callback;
 };
 
 class SettingsDialogPage {
 public:
+	SettingsDialogPage()
+		: m_scene(NULL), m_targetPlugin(NULL), m_mainPlugin(NULL),
+		  m_animFlags(0), m_closing(0) {}
 	SceInt32 open(const SettingsDialogOpenParam *param);
 	void close(SceInt32 animFlags);
 	paf::ui::Box *getContainerBox();

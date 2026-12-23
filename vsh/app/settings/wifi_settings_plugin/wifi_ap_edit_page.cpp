@@ -6,9 +6,6 @@ int32_t ScePafMisc_C51EF81D(void);
 
 namespace {
 
-static const char *const kOkButtonId = "_ok";
-static const char *const kCancelButtonId = "_cancel";
-
 class WifiApEditErrorFocusHandler : public CommonGuiDialogHandler {
 public:
 	explicit WifiApEditErrorFocusHandler(const char *elementId) : m_elementId(elementId) {}
@@ -194,7 +191,7 @@ SceInt32 WifiApEditPageHandler::onCheckVisible(const char *elementId, bool *visi
 		}
 	}
 
-	if (m_confType == 1 && wifiIsRegionJapan()) {
+	if (m_confType == 1 && wifiIsRegionJapan() == 1) {
 		if (sce_paf_strcmp(elementId, "id_ap_conn_name") == 0 ||
 		    sce_paf_strcmp(elementId, "id_auto_connect") == 0) {
 			*visible = true;
@@ -352,7 +349,7 @@ SceInt32 WifiApEditPageHandler::onGetValue(const char *elementId, void *value)
 void WifiApEditPageHandler::UpdateOkButton(void)
 {
 	bool ok = true;
-	if (m_confType == 1 && wifiIsRegionJapan()) {
+	if (m_confType == 1 && wifiIsRegionJapan() == 1) {
 		if (m_confName.empty() && !IsEthMode())
 			ok = false;
 	} else {
@@ -370,10 +367,10 @@ void WifiApEditPageHandler::UpdateOkButton(void)
 		}
 		if (m_proxyFlag == 1 && (m_proxyServer.empty() || m_proxyPort == 0))
 			ok = false;
-		if (m_mtuFlag == 1 && (m_mtu < 576 || m_mtu > 1500))
+		if (m_mtuFlag == 1 && (m_mtu == 0 || m_mtu < 576 || m_mtu > 1500))
 			ok = false;
 	}
-	UIManager::setFooterButtonStatus(ok ? 1 : 2, kOkButtonId);
+	UIManager::setFooterButtonStatus(ok ? 1 : 2, s_okButtonId);
 }
 
 SceInt32 WifiApEditPageHandler::onElementCreated(const char *elementId, void *element)
@@ -413,7 +410,7 @@ SceInt32 WifiApEditPageHandler::onElementCreated(const char *elementId, void *el
 		m_tbProxyPort = FindTextBoxAndBind(w, OnProxyPortChanged);
 	if (sce_paf_strcmp(elementId, "id_mtu") == 0)
 		m_tbMtu = FindTextBoxAndBind(w, OnMtuChanged);
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0)
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0)
 		UpdateOkButton();
 	return 0;
 }
@@ -991,7 +988,7 @@ SceInt32 WifiApEditPageHandler::onElementSelect(const char *elementId, const cha
 		UpdateOkButton();
 	}
 
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 		ReadAllTextBoxes();
 		if (ValidateAll() != 0) {
 			EndAllEditing();
@@ -1050,7 +1047,7 @@ SceInt32 WifiApEditPageHandler::onElementSelect(const char *elementId, const cha
 		return (SceInt32)0x8010084C;
 	}
 
-	if (sce_paf_strcmp(elementId, kCancelButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_cancelButtonId) == 0) {
 		if (wifiIsDolceSubMode()) {
 			WifiNetCtl::GetInstance()->ReleaseEthLock();
 			UIManager::closeAllPages();
@@ -1317,10 +1314,12 @@ void WifiApEditPageHandler::OnDisconnectForReconnect(SceInt32 eventType)
 void WifiApEditPageHandler::FN(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud) { \
 	WifiApEditPageHandler *self = static_cast<WifiApEditPageHandler *>(ud); \
 	if (!self) return; \
-	paf::wstring txt; \
-	self->FIELD.clear(); \
-	static_cast<paf::ui::Widget *>(h)->GetString(txt); \
-	if (!txt.empty()) self->FIELD = txt; \
+	{ \
+		paf::wstring txt; \
+		self->FIELD.clear(); \
+		static_cast<paf::ui::Widget *>(h)->GetString(txt); \
+		if (!txt.empty()) self->FIELD = txt; \
+	} \
 	self->UpdateOkButton(); \
 }
 
@@ -1339,13 +1338,12 @@ void WifiApEditPageHandler::OnProxyPortChanged(SceInt32, paf::ui::Handler *h, pa
 {
 	WifiApEditPageHandler *self = static_cast<WifiApEditPageHandler *>(ud);
 	if (!self) return;
-	paf::wstring txt;
-	self->m_proxyPort = 0;
-	static_cast<paf::ui::Widget *>(h)->GetString(txt);
-	if (!txt.empty()) {
-		paf::string utf8;
-		paf::common::Utf16ToUtf8(txt, &utf8);
-		self->m_proxyPort = sce_paf_atoi(utf8.c_str());
+	{
+		paf::wstring txt;
+		self->m_proxyPort = 0;
+		static_cast<paf::ui::Widget *>(h)->GetString(txt);
+		if (!txt.empty())
+			self->m_proxyPort = WifiEncodedStr::AtoiFromWstring(txt);
 	}
 	self->UpdateOkButton();
 }
@@ -1354,13 +1352,12 @@ void WifiApEditPageHandler::OnMtuChanged(SceInt32, paf::ui::Handler *h, paf::ui:
 {
 	WifiApEditPageHandler *self = static_cast<WifiApEditPageHandler *>(ud);
 	if (!self) return;
-	paf::wstring txt;
-	self->m_mtu = 0;
-	static_cast<paf::ui::Widget *>(h)->GetString(txt);
-	if (!txt.empty()) {
-		paf::string utf8;
-		paf::common::Utf16ToUtf8(txt, &utf8);
-		self->m_mtu = sce_paf_atoi(utf8.c_str());
+	{
+		paf::wstring txt;
+		self->m_mtu = 0;
+		static_cast<paf::ui::Widget *>(h)->GetString(txt);
+		if (!txt.empty())
+			self->m_mtu = WifiEncodedStr::AtoiFromWstring(txt);
 	}
 	self->UpdateOkButton();
 }

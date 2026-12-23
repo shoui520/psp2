@@ -280,14 +280,17 @@ static SceInt32 wpsEncryptNonceSettings(const void *keyWrapKey, const void *auth
 	SceUInt8 plain[48];
 	SceUInt8 kwa[32];
 	SceUInt8 *cur = plain;
+	SceInt32 res;
 
 	sceClibMemset(plain, 0, sizeof(plain));
-	if (wpsWriteWscAttr(&cur, (SceUInt16)nonceTag, 16, nonce) != 0)
-		return 1;
+	res = wpsWriteWscAttr(&cur, (SceUInt16)nonceTag, 16, nonce);
+	if (res != 0)
+		return res;
 	if (wpsHmacSha256(authKey, plain, 20, kwa, 32) == 0)
 		return 1;
-	if (wpsWriteWscAttr(&cur, 0x101E, 8, kwa) != 0)
-		return 1;
+	res = wpsWriteWscAttr(&cur, 0x101E, 8, kwa);
+	if (res != 0)
+		return res;
 	wpsFillRandomBytes(outBuf, outCap);
 	wpsAesCbcEncrypt(keyWrapKey, plain, 32, outBuf, outCap);
 	return 0;
@@ -938,33 +941,45 @@ static SceInt32 wpsM4AttrCb(SceUInt32 type, SceUInt32 len, const SceUInt8 *val, 
 	WpsM4Params *p = (WpsM4Params *)arg;
 	WpsDecryptedNonceCtx dec;
 	SceSize decLen;
+	SceInt32 res = 0;
 
 	switch (type) {
+	case 0x1049:
+		break;
 	case 0x1022:
-		return (*val != 8) ? 1 : 0;
+		if (*val != 8)
+			res = 1;
+		break;
 	case 0x103D:
 		if (len != 32)
-			return 1;
-		sceClibMemcpy_safe(p->rHash1Tmp, val, 32);
-		return 0;
+			res = 1;
+		else
+			sceClibMemcpy_safe(p->rHash1Tmp, val, 32);
+		break;
 	case 0x103E:
 		if (len != 32)
-			return 1;
-		sceClibMemcpy_safe(p->rHash2, val, 32);
-		return 0;
+			res = 1;
+		else
+			sceClibMemcpy_safe(p->rHash2, val, 32);
+		break;
 	case 0x1018:
 		decLen = wpsAesCbcDecrypt(p->keyWrapKey, val, (SceInt32)len, p->decBuf, 4096);
 		if (decLen == 0)
-			return 1;
-		if (wpsIterWscAttrs(p->decBuf, decLen, wpsDecryptedNonceAttrCb, &dec) != 0)
-			return 1;
-		if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) == 0)
-			return 1;
-		sceClibMemcpy_safe(p->rS1Tmp, dec.rSecret, 16);
-		return 0;
+			res = 1;
+		if (res == 0) {
+			res = wpsIterWscAttrs(p->decBuf, decLen, wpsDecryptedNonceAttrCb, &dec);
+			if (res == 0) {
+				if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) != 0)
+					sceClibMemcpy_safe(p->rS1Tmp, dec.rSecret, 16);
+				else
+					res = 1;
+			}
+		}
+		break;
 	default:
-		return 0;
+		break;
 	}
+	return res;
 }
 
 SceInt32 wpsParseM4(const SceUInt8 *rxBuf, SceUInt32 rxLen,
@@ -1012,22 +1027,27 @@ static SceInt32 wpsM6AttrCb(SceUInt32 type, SceUInt32 len, const SceUInt8 *val, 
 	WpsM6Params *p = (WpsM6Params *)arg;
 	WpsDecryptedNonceCtx dec;
 	SceSize decLen;
+	SceInt32 res = 0;
 
-	if (type == 0x1049)
-		return 0;
-	if (type == 0x1022)
-		return (*val != 10) ? 1 : 0;
-	if (type == 0x1018) {
+	if (type == 0x1049) {
+	} else if (type == 0x1022) {
+		if (*val != 10)
+			res = 1;
+	} else if (type == 0x1018) {
 		decLen = wpsAesCbcDecrypt(p->keyWrapKey, val, (SceInt32)len, p->decBuf, 4096);
 		if (decLen == 0)
-			return 1;
-		if (wpsIterWscAttrs(p->decBuf, decLen, wpsDecryptedNonceAttrCb, &dec) != 0)
-			return 1;
-		if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) == 0)
-			return 1;
-		sceClibMemcpy_safe(p->rS2Tmp, dec.rSecret, 16);
+			res = 1;
+		if (res == 0) {
+			res = wpsIterWscAttrs(p->decBuf, decLen, wpsDecryptedNonceAttrCb, &dec);
+			if (res == 0) {
+				if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) != 0)
+					sceClibMemcpy_safe(p->rS2Tmp, dec.rSecret, 16);
+				else
+					res = 1;
+			}
+		}
 	}
-	return 0;
+	return res;
 }
 
 SceInt32 wpsParseM6(const SceUInt8 *rxBuf, SceUInt32 rxLen,
@@ -1072,6 +1092,9 @@ static SceInt32 wpsCredWfaSubElemCb(SceUInt32 id, SceUInt32 len, const SceUInt8 
 	WpsCredential *cred = (WpsCredential *)arg;
 	(void)len;
 	switch (id) {
+	case 0:
+	case 1:
+		break;
 	case 2:
 		cred->keyShareable = *val;
 		break;
@@ -1174,24 +1197,29 @@ static SceInt32 wpsM8AttrCb(SceUInt32 type, SceUInt32 len, const SceUInt8 *val, 
 	WpsM8Params *p = (WpsM8Params *)arg;
 	WpsM8DecCtx dec;
 	SceSize decLen;
+	SceInt32 res = 0;
 
-	if (type == 0x1049)
-		return 0;
-	if (type == 0x1022)
-		return (*val != 12) ? 1 : 0;
-	if (type == 0x1018) {
+	if (type == 0x1049) {
+	} else if (type == 0x1022) {
+		if (*val != 12)
+			res = 1;
+	} else if (type == 0x1018) {
 		dec.count = 0;
 		dec.creds = p->credentials;
 		decLen = wpsAesCbcDecrypt(p->keyWrapKey, val, (SceInt32)len, p->decBuf, 4096);
 		if (decLen == 0)
-			return 1;
-		if (wpsIterWscAttrs(p->decBuf, decLen, wpsM8DecAttrCb, &dec) != 0)
-			return 1;
-		if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) == 0)
-			return 1;
-		p->credentialCount = (SceUInt32)dec.count;
+			res = 1;
+		if (res == 0) {
+			res = wpsIterWscAttrs(p->decBuf, decLen, wpsM8DecAttrCb, &dec);
+			if (res == 0) {
+				if (wpsVerifyKeyWrapAuth(p->authKey, p->decBuf, decLen - 12, dec.kwa) != 0)
+					p->credentialCount = (SceUInt32)dec.count;
+				else
+					res = 1;
+			}
+		}
 	}
-	return 0;
+	return res;
 }
 
 SceInt32 wpsParseM8(const SceUInt8 *rxBuf, SceUInt32 rxLen,

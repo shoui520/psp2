@@ -12,8 +12,6 @@ int32_t ScePafMisc_C51EF81D(void);
 
 using namespace paf;
 
-static const char *const kOkButtonId = "_ok";
-static const char *const kCancelButtonId = "_cancel";
 
 struct WifiRakurakuResult {
 	SceInt32 security;            /* +0x00 */
@@ -28,11 +26,17 @@ public:
 	~WifiRakurakuController() { m_busy = NULL; }
 
 	SceInt32 Start(void (*onFinish)(SceInt32, void *), void *userData);
-	void OnButtonClick(SceInt32 type, ui::Handler *self, ui::Event *ev);
 	void OnConnectRetryTimeout(void);
 	void OnConnectTotalTimeout(void);
-	void OnConnectDialogOpen(void);
 	void OnConnectDialogCancel(SceInt32 dialogId);
+	void SetTimer(ui::Widget *w, SceInt32 lowId, float ms, void (*cb)(SceInt32, ui::Handler *, ui::Event *, void *))
+	{
+		if (w != NULL) {
+			w->SetTimerListener((0x0100 << 16) | (lowId & 0xFFFF), ms, new ui::EventCBListener(cb, this));
+			m_timerWidget = w;
+			m_timerId = lowId;
+		}
+	}
 	void OnInetEvent(SceInt32 eventType, SceInt32 arg);
 	void OnAdhocEvent(SceInt32 eventType, SceInt32 arg);
 	void OnErrorDialogClose(SceInt32 dialogId);
@@ -67,7 +71,10 @@ private:
 		virtual ~ErrorDialogHandler() {}
 		virtual void operator()(SceInt32 dialogId, SceInt32)
 		{
-			m_owner->OnErrorDialogClose(dialogId);
+			SceCommonGuiDialog_BC311DC0(dialogId);
+			m_owner->CloseCurrentPage();
+			if (m_owner->m_onFinish != NULL)
+				m_owner->m_onFinish(m_owner->m_lastError, m_owner->m_userData);
 		}
 	private:
 		WifiRakurakuController *m_owner;
@@ -142,27 +149,21 @@ void WifiRakurakuController::CloseCurrentPage(void)
 
 void WifiRakurakuController::RegisterNetCtlHandlers(void)
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	ctl->SetEventHandler(new NetCtlEventAdapter(this, &WifiRakurakuController::OnAdhocEvent));
-	ctl->SetInetHandler(new NetCtlEventAdapter(this, &WifiRakurakuController::OnInetEvent));
+	WifiNetCtl::GetInstance()->SetEventHandler(new NetCtlEventAdapter(this, &WifiRakurakuController::OnAdhocEvent));
+	WifiNetCtl::GetInstance()->SetInetHandler(new NetCtlEventAdapter(this, &WifiRakurakuController::OnInetEvent));
 }
 
 SceInt32 WifiRakurakuController::OpenWaitDisconnectingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_wait_disconnecting";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 0;
+	SettingsDialogOpenParam param("page_wait_disconnecting", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 0);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -200,25 +201,19 @@ SceInt32 WifiRakurakuController::Start(void (*onFinish)(SceInt32, void *), void 
 
 SceInt32 WifiRakurakuController::OpenPreparingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_rakuraku_preparing";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_rakuraku_preparing", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -238,25 +233,19 @@ void WifiRakurakuController::EnqueueCancelJob(void)
 
 SceInt32 WifiRakurakuController::OpenSearching1Page(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_rakuraku_searching1";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_rakuraku_searching1", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring msg(wifiGetString(IDParam(0x8EB2ABD7u)));
-	page->addText(NULL, msg, page->getContainerBox());
+	page->addText(NULL, wstring(wifiGetString(IDParam(0x8EB2ABD7u))), page->getContainerBox());
 	if (ScePafMisc_C51EF81D() & 1) {
 		ui::Box *box = page->getContainerBox();
 		math::v4 pos = box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
@@ -270,25 +259,19 @@ SceInt32 WifiRakurakuController::OpenSearching1Page(void)
 
 SceInt32 WifiRakurakuController::OpenSearching2Page(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_rakuraku_searching2";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_rakuraku_searching2", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring msg(wifiGetString(IDParam(0xEA9809F3u)));
-	ui::Text *t = page->addText(NULL, msg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0xEA9809F3u))), page->getContainerBox());
 	if (ScePafMisc_C51EF81D() & 1) {
 		ui::Box *box = page->getContainerBox();
 		math::v4 pos = box->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
@@ -307,25 +290,19 @@ SceInt32 WifiRakurakuController::OpenSearching2Page(void)
 
 SceInt32 WifiRakurakuController::OpenConfirmingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_rakuraku_confirming";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_rakuraku_confirming", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -338,25 +315,19 @@ SceInt32 WifiRakurakuController::OpenConfirmingPage(void)
 
 SceInt32 WifiRakurakuController::OpenRegisteringPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(1, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(1, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0xADCD9ADFu));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_rakuraku_registering";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_rakuraku_registering", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kCancelButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_cancelButtonId, wifiGetCurrentPage(), this);
 
-	wstring waitMsg(wifiGetString(IDParam(0x632B6733u)));
-	ui::Text *t = page->addText(NULL, waitMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x632B6733u))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -369,25 +340,19 @@ SceInt32 WifiRakurakuController::OpenRegisteringPage(void)
 
 SceInt32 WifiRakurakuController::OpenFinishedPage(void)
 {
-	UIManager::setFooterButtonStatus(1, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(1, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogButtonParam btn;
+	SettingsDialogButtonParam btn(OnButtonClickCb);
 	btn.label = Framework::Instance()->GetCommonString(IDParam(0x805BECA6u));
-	btn.callback = OnButtonClickCb;
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_finished";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_finished", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
-	page->setupButton(btn, kOkButtonId, wifiGetCurrentPage(), this);
+	page->setupButton(btn, s_okButtonId, wifiGetCurrentPage(), this);
 
-	wstring doneMsg(wifiGetString(IDParam(0xA1A3E3D7u)));
-	page->addText(NULL, doneMsg, NULL);
+	page->addText(NULL, wstring(wifiGetString(IDParam(0xA1A3E3D7u))), NULL);
 
 	Plugin *plugin = wifiGetPlugin();
 	ui::Box *container = page->getContainerBox();
@@ -420,20 +385,15 @@ SceInt32 WifiRakurakuController::OpenFinishedPage(void)
 
 SceInt32 WifiRakurakuController::OpenCancelingPage(void)
 {
-	UIManager::setFooterButtonStatus(0, kOkButtonId);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
+	UIManager::setFooterButtonStatus(0, s_okButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
 
-	SettingsDialogOpenParam param;
-	param.pageName = "page_canceling";
-	param.title = wifiGetString(IDParam(0x1B44C32Bu));
-	param.targetPlugin = wifiGetPlugin();
-	param.animFlags = 9;
+	SettingsDialogOpenParam param("page_canceling", wstring(wifiGetString(IDParam(0x1B44C32Bu))), wifiGetPlugin(), 9);
 
 	SettingsDialogPage *page = new SettingsDialogPage();
 	page->open(&param);
 
-	wstring cancelMsg(wifiGetString(IDParam(0x82AB838Fu)));
-	ui::Text *t = page->addText(NULL, cancelMsg, page->getContainerBox());
+	ui::Text *t = page->addText(NULL, wstring(wifiGetString(IDParam(0x82AB838Fu))), page->getContainerBox());
 	if (t != NULL) {
 		m_busy = wifiAttachBusyIndicator(t);
 		if (m_busy != NULL)
@@ -712,22 +672,18 @@ void WifiRakurakuController::OnMainThreadTickCb(void *userData)
 	}
 }
 
-void WifiRakurakuController::OnButtonClick(SceInt32, ui::Handler *self, ui::Event *)
+void WifiRakurakuController::OnButtonClickCb(SceInt32, ui::Handler *self, ui::Event *, void *userData)
 {
+	WifiRakurakuController *ctrl = (WifiRakurakuController *)userData;
 	ui::Button *btn = (self != NULL && ((ui::Widget *)self)->IsInherit(ui::Button::TypeName())) ? (ui::Button *)self : NULL;
-	if (btn != NULL && sce_paf_strcmp(btn->m_name.GetID().c_str(), kCancelButtonId) == 0) {
-		CloseCurrentPage();
-		EnqueueCancelJob();
-		OpenCancelingPage();
+	if (sce_paf_strcmp(btn->m_name.GetID().c_str(), s_cancelButtonId) == 0) {
+		ctrl->CloseCurrentPage();
+		ctrl->EnqueueCancelJob();
+		ctrl->OpenCancelingPage();
 	} else {
-		m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, this);
-		SceCommonGuiDialog_B1BA8D9E(m_dialogId, OnConnectDialogOpenCb, this);
+		ctrl->m_dialogId = wifiShowOkCancelDialog(IDParam(0x632B6733u), OnConnectDialogCancelCb, true, ctrl);
+		wifiRegisterDialogOpenCallback(ctrl->m_dialogId, OnConnectDialogOpenCb, ctrl);
 	}
-}
-
-void WifiRakurakuController::OnButtonClickCb(SceInt32 type, ui::Handler *self, ui::Event *ev, void *userData)
-{
-	((WifiRakurakuController *)userData)->OnButtonClick(type, self, ev);
 }
 
 void WifiRakurakuController::KillTimerById(SceInt32 timerLow)
@@ -741,14 +697,13 @@ void WifiRakurakuController::KillTimerById(SceInt32 timerLow)
 
 void WifiRakurakuController::OnConnectRetryTimeout(void)
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	SceInt32 ret = ctl->InetDisconnect();
+	SceInt32 ret = WifiNetCtl::GetInstance()->InetDisconnect();
 	if (ret >= 0) {
 		m_retrying = true;
 	} else {
 		m_lastError = ret;
-		ctl->ClearInetHandler();
-		ctl->ClearEventHandler();
+		WifiNetCtl::GetInstance()->ClearInetHandler();
+		WifiNetCtl::GetInstance()->ClearEventHandler();
 		wifiShowErrorDialog(IDParam(0xC51AA4A4u), ret, new ErrorDialogHandler(this), NULL);
 	}
 }
@@ -780,15 +735,11 @@ void WifiRakurakuController::OnConnectTotalTimerCb(SceInt32, ui::Handler *, ui::
 
 SceInt32 WifiRakurakuController::ConnectSavedAp(void)
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	SceInt32 ret = ctl->ConnectByIndex(m_savedConfIndex);
+	SceInt32 ret = WifiNetCtl::GetInstance()->ConnectByIndex(m_savedConfIndex);
 	if (ret == 0) {
-		ctl->m_flags |= 1;
+		WifiNetCtl::GetInstance()->m_flags |= 1;
 		KillTimerById(16);
-		if (m_timerWidget != NULL) {
-			m_timerWidget->SetTimerListener(0x01000010, 15000.0f, new ui::EventCBListener(OnConnectRetryTimerCb, this));
-			m_timerId = 16;
-		}
+		SetTimer(m_timerWidget, 16, 15000.0f, OnConnectRetryTimerCb);
 		m_lastError = 0;
 	} else {
 		m_lastError = ret;
@@ -801,20 +752,12 @@ void WifiRakurakuController::OnRetryDelayTimerCb(SceInt32, ui::Handler *, ui::Ev
 	((WifiRakurakuController *)userData)->ConnectSavedAp();
 }
 
-void WifiRakurakuController::OnConnectDialogOpen(void)
-{
-	RegisterNetCtlHandlers();
-	if (m_timerWidget != NULL) {
-		m_timerWidget->SetTimerListener(0x01000100, 60000.0f, new ui::EventCBListener(OnConnectTotalTimerCb, this));
-		m_timerId = 256;
-	}
-	ConnectSavedAp();
-}
-
 SceInt32 WifiRakurakuController::OnConnectDialogOpenCb(SceInt32, void *userData)
 {
-	((WifiRakurakuController *)userData)->OnConnectDialogOpen();
-	return 0;
+	WifiRakurakuController *self = (WifiRakurakuController *)userData;
+	self->RegisterNetCtlHandlers();
+	self->SetTimer(self->m_timerWidget, 256, 120000.0f, OnConnectTotalTimerCb);
+	return self->ConnectSavedAp();
 }
 
 void WifiRakurakuController::OnConnectDialogCancel(SceInt32 dialogId)
@@ -955,8 +898,7 @@ WifiRakurakuController *wifiRakurakuCreate(void)
 
 void wifiRakurakuStart(WifiRakurakuController *ctrl, void (*onFinish)(SceInt32, void *), void *userData)
 {
-	if (ctrl != NULL)
-		ctrl->Start(onFinish, userData);
+	ctrl->Start(onFinish, userData);
 }
 
 void wifiRakurakuDestroy(WifiRakurakuController *ctrl)

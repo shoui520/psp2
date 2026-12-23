@@ -489,7 +489,7 @@ bool wifiIsNotDevelopmentMode(void)
 
 bool wifiIsDolce(void)
 {
-	return ScePafMisc_B7CFFF5C();
+	return ScePafMisc_B7CFFF5C() != 0;
 }
 
 SceInt32 wifiCheckEthLinkState(void)
@@ -617,7 +617,7 @@ ui::BusyIndicator *wifiAttachBusyIndicator(ui::Widget *parent)
 			busy = (ui::BusyIndicator *)parent->FindChild(IDParam(0x1332D6FCu), 0);
 	}
 	if (busy != NULL) {
-		ScePafWidget_4588699E(busy, NULL, 2, 0.0f, NULL);
+		busy->Hide(0.0f, 0.0f);
 	}
 	if ((ScePafMisc_C51EF81D() & 1) != 0) {
 		if (parent->GetTypeName() == ui::Text::TypeName()) {
@@ -649,7 +649,7 @@ ui::BusyIndicator *wifiAttachSmallBusyIndicator(ui::Widget *parent)
 		}
 	}
 	if (busy != NULL) {
-		ScePafWidget_4588699E(busy, NULL, 2, 0.0f, NULL);
+		busy->Hide(0.0f, 0.0f);
 	}
 	return busy;
 }
@@ -657,7 +657,7 @@ ui::BusyIndicator *wifiAttachSmallBusyIndicator(ui::Widget *parent)
 void wifiStartBusyIndicator(ui::BusyIndicator *busy)
 {
 	if (busy != NULL && busy->m_anim_state == ui::BusyIndicator::ANIM_STOPPED) {
-		ScePafWidget_FF5BC957(busy, NULL, 2, 0.0f, NULL);
+		busy->Show(0xff, NULL, NULL, 0.0f);
 		busy->Start();
 	}
 }
@@ -666,22 +666,19 @@ void wifiStopBusyIndicator(ui::BusyIndicator *busy)
 {
 	if (busy != NULL && busy->m_anim_state != ui::BusyIndicator::ANIM_STOPPED) {
 		busy->Stop();
-		ScePafWidget_4588699E(busy, NULL, 2, 0.0f, NULL);
+		busy->Hide(0.0f, 0.0f);
 	}
 }
 
 SceInt32 wifiEndPasswordDialogEdit(void)
 {
-	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam("dialog_base"));
+	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam(string("dialog_base")));
 	if (root == NULL)
 		return 0;
 
-	ui::TextBox *inputBox = NULL;
-	if (root->FindChild(IDParam(0xDABA4EE5u), 0) != NULL) {
-		ui::Widget *w = root->FindChild(IDParam(0xDABA4EE5u), 0);
-		if (w->IsInherit(ui::TextBox::TypeName()))
-			inputBox = (ui::TextBox *)root->FindChild(IDParam(0xDABA4EE5u), 0);
-	}
+	ui::TextBox *inputBox = (root->FindChild(IDParam(0xDABA4EE5u), 0) != NULL &&
+				 root->FindChild(IDParam(0xDABA4EE5u), 0)->IsInherit(ui::TextBox::TypeName()))
+				? (ui::TextBox *)root->FindChild(IDParam(0xDABA4EE5u), 0) : NULL;
 	if (inputBox != NULL && inputBox->IsEditing()) {
 		inputBox->EndEdit();
 		return 1;
@@ -700,16 +697,13 @@ SceInt32 wifiCheckPasswordString(const wstring &text, SceInt32 secType)
 
 SceInt32 wifiReadAndValidateDialogPassword(wstring &outText, SceInt32 secType)
 {
-	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam("dialog_base"));
+	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam(string("dialog_base")));
 	if (root == NULL)
 		return 0;
 
-	ui::TextBox *inputBox = NULL;
-	if (root->FindChild(IDParam(0xDABA4EE5u), 0) != NULL) {
-		ui::Widget *w = root->FindChild(IDParam(0xDABA4EE5u), 0);
-		if (w->IsInherit(ui::TextBox::TypeName()))
-			inputBox = (ui::TextBox *)root->FindChild(IDParam(0xDABA4EE5u), 0);
-	}
+	ui::TextBox *inputBox = (root->FindChild(IDParam(0xDABA4EE5u), 0) != NULL &&
+				 root->FindChild(IDParam(0xDABA4EE5u), 0)->IsInherit(ui::TextBox::TypeName()))
+				? (ui::TextBox *)root->FindChild(IDParam(0xDABA4EE5u), 0) : NULL;
 	if (inputBox == NULL)
 		return 0;
 
@@ -719,16 +713,13 @@ SceInt32 wifiReadAndValidateDialogPassword(wstring &outText, SceInt32 secType)
 
 SceInt32 wifiSetPasswordDialogOkEnabled(bool enable)
 {
-	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam("dialog_base"));
+	ui::Widget *root = s_wifiPlugin->PageRoot(IDParam(string("dialog_base")));
 	if (root == NULL)
 		return -1;
 
-	ui::Button *btnOk = NULL;
-	if (root->FindChild(IDParam(0xF0449DC8u), 0) != NULL) {
-		ui::Widget *w = root->FindChild(IDParam(0xF0449DC8u), 0);
-		if (w->IsInherit(ui::Button::TypeName()))
-			btnOk = (ui::Button *)root->FindChild(IDParam(0xF0449DC8u), 0);
-	}
+	ui::Button *btnOk = (root->FindChild(IDParam(0xF0449DC8u), 0) != NULL &&
+			     root->FindChild(IDParam(0xF0449DC8u), 0)->IsInherit(ui::Button::TypeName()))
+			    ? (ui::Button *)root->FindChild(IDParam(0xF0449DC8u), 0) : NULL;
 	if (btnOk == NULL)
 		return -1;
 
@@ -777,7 +768,7 @@ SceInt32 wifiTruncateUtf8(char *str, SceInt32 maxBytes)
 
 SceInt32 wifiSetPasswordDialogImeOffset(ui::Widget *widget, bool raised)
 {
-	ui::Widget *parent = widget->m_parent;
+	ui::Widget *parent = widget->m_scene;
 	if (parent == NULL)
 		return WIFI_ERR_PAF_NOT_FOUND;
 

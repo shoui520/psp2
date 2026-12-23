@@ -444,46 +444,50 @@ SceInt32 wifiRegSetSsid(const char *prefix, const char *key, const char *val)
 
 SceInt32 wifiSelectedApRegGetInt(const char *key, SceInt32 *outVal)
 {
-	if (g_selectedSavedIdx < 0)
-		return -1;
-	paf::vector<WifiApInfo>::iterator it = paf::find_if(
-		g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
-	if (it == g_savedAps.end())
-		return -1;
-	return wifiRegGetInt(it->regPath, key, outVal);
+	SceInt32 ret = -1;
+	if (g_selectedSavedIdx >= 0) {
+		paf::vector<WifiApInfo>::iterator it = paf::find_if(
+			g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
+		if (it != g_savedAps.end() && &(*it) != NULL)
+			ret = wifiRegGetInt(it->regPath, key, outVal);
+	}
+	return ret;
 }
 
 SceInt32 wifiSelectedApRegGetStr(const char *key, char *outBuf, SceInt32 bufSize)
 {
-	if (g_selectedSavedIdx < 0)
-		return -1;
-	paf::vector<WifiApInfo>::iterator it = paf::find_if(
-		g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
-	if (it == g_savedAps.end())
-		return -1;
-	return wifiRegGetStr(it->regPath, key, outBuf, bufSize);
+	SceInt32 ret = -1;
+	if (g_selectedSavedIdx >= 0) {
+		paf::vector<WifiApInfo>::iterator it = paf::find_if(
+			g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
+		if (it != g_savedAps.end() && &(*it) != NULL)
+			ret = wifiRegGetStr(it->regPath, key, outBuf, bufSize);
+	}
+	return ret;
 }
 
 SceInt32 wifiSelectedApRegSetInt(const char *key, SceInt32 val)
 {
-	if (g_selectedSavedIdx < 0)
-		return -1;
-	paf::vector<WifiApInfo>::iterator it = paf::find_if(
-		g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
-	if (it == g_savedAps.end())
-		return -1;
-	return wifiRegSetInt(it->regPath, key, val);
+	SceInt32 ret = -1;
+	if (g_selectedSavedIdx >= 0) {
+		paf::vector<WifiApInfo>::iterator it = paf::find_if(
+			g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
+		if (it != g_savedAps.end() && &(*it) != NULL)
+			ret = wifiRegSetInt(it->regPath, key, val);
+	}
+	return ret;
 }
 
 SceInt32 wifiSelectedApRegSetStr(const char *key, const char *val)
 {
-	if (g_selectedSavedIdx < 0)
-		return -1;
-	paf::vector<WifiApInfo>::iterator it = paf::find_if(
-		g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
-	if (it == g_savedAps.end())
-		return -1;
-	return wifiRegSetStr(it->regPath, key, val);
+	SceInt32 ret = -1;
+	if (g_selectedSavedIdx >= 0) {
+		paf::vector<WifiApInfo>::iterator it = paf::find_if(
+			g_savedAps.begin(), g_savedAps.end(), MatchElementId(kSavedApElementIds[g_selectedSavedIdx]));
+		if (it != g_savedAps.end() && &(*it) != NULL)
+			ret = wifiRegSetStr(it->regPath, key, val);
+	}
+	return ret;
 }
 
 SceInt32 wifiRegDeleteDir(const char *path)
@@ -653,7 +657,7 @@ SceInt32 wifiHasWiredSavedAp(void)
 {
 	paf::vector<WifiApInfo>::iterator it = paf::find_if(
 		g_savedAps.begin(), g_savedAps.end(), MatchDevice(1));
-	return (it != g_savedAps.end()) ? 1 : 0;
+	return (it != g_savedAps.end() && &(*it) != NULL) ? 1 : 0;
 }
 
 SceInt32 wifiCheckSavedApVisible(const char *elementId, bool *visible)

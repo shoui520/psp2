@@ -21,8 +21,6 @@ using namespace paf;
 
 namespace {
 
-static const char *const kOkButtonId = "_ok";
-static const char *const kCancelButtonId = "_cancel";
 
 static void formatPercent1(wstring &out, const wchar_t *fmt, const wchar_t *arg)
 {
@@ -269,8 +267,7 @@ private:
 };
 
 WifiApConnTestPageHandler::WifiApConnTestPageHandler()
-	: m_npJob(NULL)
-	, m_lastInetState(-1)
+	: m_lastInetState(-1)
 	, m_lastBwState(-1)
 	, m_step(0)
 	, m_ipPhase(0)
@@ -300,19 +297,25 @@ WifiApConnTestPageHandler::WifiApConnTestPageHandler()
 	, m_statusText(NULL)
 	, m_nat3Text(NULL)
 	, m_noFragText(NULL)
-	, m_httpJob(NULL)
 {
+	m_name.assign((const wchar_t *)NULL, 0);
+	m_ssid.assign((const wchar_t *)NULL, 0);
+	m_obtainIp.assign((const wchar_t *)NULL, 0);
+	m_internetConn.assign((const wchar_t *)NULL, 0);
+	m_psnSignin.assign((const wchar_t *)NULL, 0);
+	m_natType.assign((const wchar_t *)NULL, 0);
+	m_speedDown.assign((const wchar_t *)NULL, 0);
+	m_speedUp.assign((const wchar_t *)NULL, 0);
 }
 
 WifiApConnTestPageHandler::~WifiApConnTestPageHandler()
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
 	if (wifiIsEasySetupMode())
-		ctl->ReleaseEthLock();
+		WifiNetCtl::GetInstance()->ReleaseEthLock();
 	else
-		ctl->SetNetIfaceMode(0, 0);
-	ctl->ClearInetHandler();
-	ctl->ClearEventHandler();
+		WifiNetCtl::GetInstance()->SetNetIfaceMode(0, 0);
+	WifiNetCtl::GetInstance()->ClearInetHandler();
+	WifiNetCtl::GetInstance()->ClearEventHandler();
 	common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
 	m_timerWidget = NULL;
 }
@@ -466,11 +469,11 @@ void WifiApConnTestPageHandler::FinishTestUi(void)
 	ctl->ClearInetHandler();
 	ctl->ClearEventHandler();
 	common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
-	UIManager::setFooterButtonStatus(0, kCancelButtonId);
-	UIManager::setFooterButtonStatus(1, kOkButtonId);
+	UIManager::setFooterButtonStatus(0, s_cancelButtonId);
+	UIManager::setFooterButtonStatus(1, s_okButtonId);
 	ui::Widget *page = wifiGetCurrentPage();
 	if (page != NULL) {
-		ui::Widget *okBtn = page->FindChild(IDParam(kOkButtonId), 0);
+		ui::Widget *okBtn = page->FindChild(IDParam(s_okButtonId), 0);
 		if (okBtn != NULL)
 			okBtn->SetFocus(NULL);
 	}
@@ -539,9 +542,8 @@ void WifiApConnTestPageHandler::ScrollToStep(SceInt32 step)
 
 void WifiApConnTestPageHandler::RegisterNetCtlHandlers(void)
 {
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	ctl->SetEventHandler(new NetCtlEventAdapter(this, &WifiApConnTestPageHandler::OnAdhocEvent));
-	ctl->SetInetHandler(new NetCtlEventAdapter(this, &WifiApConnTestPageHandler::OnInetEvent));
+	WifiNetCtl::GetInstance()->SetEventHandler(new NetCtlEventAdapter(this, &WifiApConnTestPageHandler::OnAdhocEvent));
+	WifiNetCtl::GetInstance()->SetInetHandler(new NetCtlEventAdapter(this, &WifiApConnTestPageHandler::OnInetEvent));
 }
 
 SceInt32 WifiApConnTestPageHandler::SetupLayoutWidgets(void)
@@ -817,8 +819,8 @@ SceInt32 WifiApConnTestPageHandler::onElementCreated(const char *elementId, void
 			}
 		}
 	}
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0)
-		UIManager::setFooterButtonStatus(0, kOkButtonId);
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0)
+		UIManager::setFooterButtonStatus(0, s_okButtonId);
 	return 0;
 }
 
@@ -826,7 +828,7 @@ SceInt32 WifiApConnTestPageHandler::onElementSelect(const char *elementId, const
 {
 	m_canceled = true;
 	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 		RegisterNetCtlHandlers();
 		SceInt32 ret = ctl->InetDisconnect();
 		m_waitingDisconnect = (ret >= 0);
@@ -835,10 +837,10 @@ SceInt32 WifiApConnTestPageHandler::onElementSelect(const char *elementId, const
 			ctl->ClearEventHandler();
 			return 0;
 		}
-		UIManager::setFooterButtonStatus(2, kOkButtonId);
+		UIManager::setFooterButtonStatus(2, s_okButtonId);
 		return (SceInt32)0x8010084C;
 	}
-	if (sce_paf_strcmp(elementId, kCancelButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_cancelButtonId) == 0) {
 		StopStepTimer();
 		if (m_step != 6 && m_step != 5)
 			common::MainThreadCallList::Unregister(OnMainThreadTickCb, this);
@@ -859,7 +861,7 @@ SceInt32 WifiApConnTestPageHandler::onElementSelect(const char *elementId, const
 		} else {
 			ctl->AbortBandwidthTest();
 		}
-		UIManager::setFooterButtonStatus(2, kCancelButtonId);
+		UIManager::setFooterButtonStatus(2, s_cancelButtonId);
 	}
 	return (SceInt32)0x8010084C;
 }
@@ -867,8 +869,6 @@ SceInt32 WifiApConnTestPageHandler::onElementSelect(const char *elementId, const
 void WifiApConnTestPageHandler::ResetResultStrings(void)
 {
 	const wchar_t *none = wifiGetString(IDParam(0xAF471967u));
-	if (none == NULL)
-		none = L"";
 	m_name = none;
 	m_ssid = none;
 	m_obtainIp = none;

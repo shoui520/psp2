@@ -5,8 +5,6 @@ extern "C" {
 
 namespace {
 
-static const char *const kOkButtonId = "_ok";
-static const char *const kCancelButtonId = "_cancel";
 
 class WifiEditTextErrorHandler : public CommonGuiDialogHandler {
 public:
@@ -154,9 +152,9 @@ public:
 			if (m_passBox)
 				m_passBox->AddEventListener(0x1000000C, new paf::ui::EventCBListener(OnPassChangedStatic, this), false);
 		}
-		if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 			w->SetString(paf::wstring(wifiGetString(paf::IDParam(0x1EFC6CBEu)))); /* msg_next */
-			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, s_okButtonId);
 		}
 		return 0;
 	}
@@ -174,7 +172,7 @@ public:
 				return (SceInt32)0x8010084C;
 			}
 			m_authName = txt;
-			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, s_okButtonId);
 		}
 		if (sce_paf_strcmp(elementId, "id_easy_auth_key") == 0) {
 			paf::ui::Widget *w = static_cast<paf::ui::Widget *>(arg);
@@ -186,9 +184,9 @@ public:
 				return (SceInt32)0x8010084C;
 			}
 			m_authKey = txt;
-			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+			UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, s_okButtonId);
 		}
-		if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 			if (ReadUserBox() == 0)
 				ReadPassBox();
 			if (!m_authName.empty()) {
@@ -201,7 +199,7 @@ public:
 			}
 			return (SceInt32)0x8010084C;
 		}
-		if (sce_paf_strcmp(elementId, kCancelButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_cancelButtonId) == 0) {
 			wifiEasySetupCancel();
 			return (SceInt32)0x8010084C;
 		}
@@ -265,7 +263,7 @@ void WifiEasyPppoePageHandler::OnUserChanged(SceInt32, paf::ui::Handler *h, paf:
 	static_cast<paf::ui::Widget *>(h)->GetString(txt);
 	if (!txt.empty())
 		m_authName = txt;
-	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, s_okButtonId);
 }
 
 void WifiEasyPppoePageHandler::OnPassChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *)
@@ -275,7 +273,7 @@ void WifiEasyPppoePageHandler::OnPassChanged(SceInt32, paf::ui::Handler *h, paf:
 	static_cast<paf::ui::Widget *>(h)->GetString(txt);
 	if (!txt.empty())
 		m_authKey = txt;
-	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, kOkButtonId);
+	UIManager::setFooterButtonStatus(m_authName.empty() ? 2 : 1, s_okButtonId);
 }
 
 void WifiEasyPppoePageHandler::OnUserChangedStatic(SceInt32 type, paf::ui::Handler *h, paf::ui::Event *ev, void *ud)
@@ -357,7 +355,7 @@ public:
 			if (m_portBox)
 				m_portBox->AddEventListener(0x1000000C, new paf::ui::EventCBListener(OnPortChangedStatic, this), false);
 		}
-		if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 			w->SetString(paf::wstring(wifiGetString(paf::IDParam(0x1EFC6CBEu))));
 			UpdateOkButton();
 		}
@@ -400,7 +398,7 @@ public:
 			}
 			UpdateOkButton();
 		}
-		if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 			if (m_useProxy == 1 && ReadServerBox() == 0)
 				ReadPortBox();
 			if (m_useProxy != 1 || (!m_server.empty() && m_port > 0 && m_port <= 0xFFFF)) {
@@ -417,7 +415,7 @@ public:
 			}
 			return (SceInt32)0x8010084C;
 		}
-		if (sce_paf_strcmp(elementId, kCancelButtonId) == 0) {
+		if (sce_paf_strcmp(elementId, s_cancelButtonId) == 0) {
 			wifiEasySetupCancel();
 			return (SceInt32)0x8010084C;
 		}
@@ -428,7 +426,7 @@ private:
 	void UpdateOkButton(void)
 	{
 		bool enabled = (m_useProxy != 1) || (!m_server.empty() && m_port != 0);
-		UIManager::setFooterButtonStatus(enabled ? 1 : 2, kOkButtonId);
+		UIManager::setFooterButtonStatus(enabled ? 1 : 2, s_okButtonId);
 	}
 
 	void LoadFromRegistry(void);

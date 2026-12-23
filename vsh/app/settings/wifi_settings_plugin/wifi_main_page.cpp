@@ -96,8 +96,8 @@ private:
 	void KillScanTimer(void);
 	void KillConnTimeoutTimer(void);
 	void StartScanTimer(void);
-	void StartStatusTimer(void);
-	void StartConnTimeoutTimer(void);
+	void StartStatusTimer(float ms);
+	void StartConnTimeoutTimer(float ms);
 	SceInt32 OpenPasswordDialogForSelectedAp(SceInt32 *outOpened);
 	SceInt32 SaveScannedApToRegistry(bool hasKey);
 	void RefreshConnectionStatusText(void);
@@ -197,7 +197,7 @@ void WifiMainPageHandler::StartScanTimer(void)
 	}
 }
 
-void WifiMainPageHandler::StartStatusTimer(void)
+void WifiMainPageHandler::StartStatusTimer(float ms)
 {
 	if (!m_pageWidget)
 		return;
@@ -205,18 +205,18 @@ void WifiMainPageHandler::StartStatusTimer(void)
 	if (m_pageWidget->m_map_t_listener.find(timerId) == m_pageWidget->m_map_t_listener.end()) {
 		m_statusTimerRunning = 1;
 		m_pageWidget->SetTimerListener(
-			timerId, 1000.0f, new paf::ui::EventCBListener(OnStatusTimerStatic, this));
+			timerId, ms, new paf::ui::EventCBListener(OnStatusTimerStatic, this));
 	}
 }
 
-void WifiMainPageHandler::StartConnTimeoutTimer(void)
+void WifiMainPageHandler::StartConnTimeoutTimer(float ms)
 {
 	if (!m_pageWidget)
 		return;
 	SceInt32 timerId = 0x01000003;
 	if (m_pageWidget->m_map_t_listener.find(timerId) == m_pageWidget->m_map_t_listener.end()) {
 		m_pageWidget->SetTimerListener(
-			timerId, 30000.0f, new paf::ui::EventCBListener(OnConnTimeoutStatic, this));
+			timerId, ms, new paf::ui::EventCBListener(OnConnTimeoutStatic, this));
 	}
 }
 
@@ -547,7 +547,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 				wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
 			} else {
 				m_connectState = 1;
-				StartConnTimeoutTimer();
+				StartConnTimeoutTimer(30000.0f);
 			}
 		} else if (m_connectState == 3) {
 			m_connectState = 0;
@@ -600,7 +600,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 				m_connectState = 3;
 			} else {
 				StartScanTimer();
-				StartStatusTimer();
+				StartStatusTimer(1000.0f);
 			}
 		} else if (errCode == (SceInt32)0x80411608) {
 			SceUInt32 msgId = (m_selectedAp->security == 2) ? 0x52D3CD67u : 0xB653A742u;
@@ -612,7 +612,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 		SceInt32 ret = StartTempConnect();
 		if (ret >= 0) {
 			m_connectState = 1;
-			StartConnTimeoutTimer();
+			StartConnTimeoutTimer(30000.0f);
 		} else {
 			m_connectState = 0;
 			KillConnTimeoutTimer();
@@ -651,7 +651,7 @@ void WifiMainPageHandler::OnAdhocEvent(SceInt32 eventType)
 				wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
 			} else {
 				m_connectState = 1;
-				StartConnTimeoutTimer();
+				StartConnTimeoutTimer(30000.0f);
 			}
 		} else if (m_connectState == 3) {
 			m_connectState = 0;
@@ -821,7 +821,7 @@ void WifiMainPageHandler::OnWaitDialogOpen(void)
 		}
 		wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
 	} else {
-		StartConnTimeoutTimer();
+		StartConnTimeoutTimer(30000.0f);
 	}
 }
 
@@ -937,13 +937,13 @@ SceInt32 WifiMainPageHandler::onElementCreated(const char *elementId, void *elem
 		}
 		if (wifiIsScanPaused()) {
 			wifiSetScanCallbacks(OnScanStartCb, OnScanFinishCb, this);
-			StartStatusTimer();
+			StartStatusTimer(1000.0f);
 		} else {
 			m_busy = wifiAttachSmallBusyIndicator(w);
 			if (wifiGetWifiFlag() == 1) {
 				wifiSetScanCallbacks(OnScanStartCb, OnScanFinishCb, this);
 				StartScanTimer();
-				StartStatusTimer();
+				StartStatusTimer(1000.0f);
 			}
 		}
 	}
@@ -1083,7 +1083,7 @@ void WifiMainPageHandler::OnErrorDialogClose(void)
 	SceInt32 opened = 0;
 	if ((sec != 1 && sec != 2) || OpenPasswordDialogForSelectedAp(&opened) != 0) {
 		StartScanTimer();
-		StartStatusTimer();
+		StartStatusTimer(1000.0f);
 	}
 }
 
@@ -1124,7 +1124,7 @@ void WifiMainPageHandler::OnStatusTimerStatic(SceInt32, paf::ui::Handler *h, paf
 		h->KillTimer(0x01000002);
 	self->RefreshConnectionStatusText();
 	if (self->m_statusTimerRunning == 1)
-		self->StartStatusTimer();
+		self->StartStatusTimer(1000.0f);
 }
 
 void WifiMainPageHandler::OnConnTimeoutStatic(SceInt32, paf::ui::Handler *, paf::ui::Event *, void *ud)

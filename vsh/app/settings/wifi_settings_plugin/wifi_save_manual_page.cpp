@@ -10,7 +10,6 @@ using namespace paf;
 
 namespace {
 
-static const char *const kOkButtonId = "_ok";
 
 class WifiSaveManualFocusErrorHandler : public CommonGuiDialogHandler {
 public:
@@ -148,7 +147,7 @@ void WifiSaveManualPageHandler::UpdateOkButtonStatus(void)
 		else
 			valid = (m_security != 2) || !m_wpaKey.empty();
 	}
-	UIManager::setFooterButtonStatus(valid ? 1 : 2, kOkButtonId);
+	UIManager::setFooterButtonStatus(valid ? 1 : 2, s_okButtonId);
 }
 
 SceInt32 WifiSaveManualPageHandler::CheckDuplicate(void)
@@ -436,7 +435,7 @@ SceInt32 WifiSaveManualPageHandler::onElementCreated(const char *elementId, void
 		if (m_wpaKeyBox != NULL)
 			m_wpaKeyBox->AddEventListener(0x1000000C, new ui::EventCBListener(OnWpaKeyTextChangeCb, this), false);
 	}
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 		UpdateOkButtonStatus();
 	}
 	return 0;
@@ -518,7 +517,7 @@ SceInt32 WifiSaveManualPageHandler::onElementSelect(const char *elementId, const
 			}
 			UpdateOkButtonStatus();
 		} else {
-			UIManager::setFooterButtonStatus(2, kOkButtonId);
+			UIManager::setFooterButtonStatus(2, s_okButtonId);
 		}
 	}
 	if (sce_paf_strcmp(elementId, "id_save_man_security_wep_key") == 0) {
@@ -549,7 +548,7 @@ SceInt32 WifiSaveManualPageHandler::onElementSelect(const char *elementId, const
 		m_showPassword = (sce_paf_atoi(value) != 0);
 		UIManager::reloadPage(true, NULL);
 	}
-	if (sce_paf_strcmp(elementId, kOkButtonId) == 0) {
+	if (sce_paf_strcmp(elementId, s_okButtonId) == 0) {
 		if (SyncSsidFromWidget() == 0) {
 			if (m_security == 1)
 				SyncWepKeyFromWidget();
@@ -697,11 +696,10 @@ void WifiSaveManualPageHandler::OnAdhocEvent(SceInt32 eventType, SceInt32)
 	if (eventType != 3)
 		return;
 
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
 	SceInt32 ret = ConnectTempConfig();
 	if (ret != 0) {
-		ctl->ClearInetHandler();
-		ctl->ClearEventHandler();
+		WifiNetCtl::GetInstance()->ClearInetHandler();
+		WifiNetCtl::GetInstance()->ClearEventHandler();
 		if (ret == (SceInt32)0x80411608) {
 			SceUInt32 msgHash = (m_security == 2) ? 0x52D3CD67u : 0xB653A742u;
 			wifiShowErrorDialog(IDParam(msgHash), 0, new SaveErrorDialogHandler(this), NULL);
@@ -714,16 +712,15 @@ void WifiSaveManualPageHandler::OnAdhocEvent(SceInt32 eventType, SceInt32)
 void WifiSaveManualPageHandler::OnProgressDialogOpen(void)
 {
 	RegisterNetCtlHandlers();
-	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	if (ctl->IsAnyConnectedOrConnecting()) {
-		if (ctl->IsInetIpObtained() == 0)
+	if (WifiNetCtl::GetInstance()->IsAnyConnectedOrConnecting()) {
+		if (WifiNetCtl::GetInstance()->IsInetIpObtained() == 0)
 			m_ignoreNextConnect = true;
-		ctl->DisconnectActive();
+		WifiNetCtl::GetInstance()->DisconnectActive();
 	} else {
 		SceInt32 ret = ConnectTempConfig();
 		if (ret != 0) {
-			ctl->ClearInetHandler();
-			ctl->ClearEventHandler();
+			WifiNetCtl::GetInstance()->ClearInetHandler();
+			WifiNetCtl::GetInstance()->ClearEventHandler();
 			if (ret == (SceInt32)0x80411608) {
 				SceUInt32 msgHash = (m_security == 2) ? 0x52D3CD67u : 0xB653A742u;
 				wifiShowErrorDialog(IDParam(msgHash), 0, new ErrorDialogHandler(this), NULL);
@@ -767,11 +764,13 @@ void WifiSaveManualPageHandler::OnProgressDialogCancelCb(SceInt32 dialogId, SceI
 
 void WifiSaveManualPageHandler::OnSsidTextChange(SceInt32, ui::Handler *self)
 {
-	wstring text;
-	m_ssid.clear();
-	((ui::TextBox *)self)->GetString(text);
-	if (!text.empty())
-		m_ssid = text;
+	{
+		wstring text;
+		m_ssid.assign((const wchar_t *)NULL, 0);
+		((ui::TextBox *)self)->GetString(text);
+		if (!text.empty())
+			m_ssid = text;
+	}
 	UpdateOkButtonStatus();
 }
 
@@ -783,11 +782,13 @@ void WifiSaveManualPageHandler::OnSsidTextChangeCb(SceInt32 type, ui::Handler *s
 
 void WifiSaveManualPageHandler::OnWepKeyTextChange(SceInt32, ui::Handler *self)
 {
-	wstring text;
-	m_wepKey.clear();
-	((ui::TextBox *)self)->GetString(text);
-	if (!text.empty())
-		m_wepKey = text;
+	{
+		wstring text;
+		m_wepKey.assign((const wchar_t *)NULL, 0);
+		((ui::TextBox *)self)->GetString(text);
+		if (!text.empty())
+			m_wepKey = text;
+	}
 	UpdateOkButtonStatus();
 }
 
@@ -799,11 +800,13 @@ void WifiSaveManualPageHandler::OnWepKeyTextChangeCb(SceInt32 type, ui::Handler 
 
 void WifiSaveManualPageHandler::OnWpaKeyTextChange(SceInt32, ui::Handler *self)
 {
-	wstring text;
-	m_wpaKey.clear();
-	((ui::TextBox *)self)->GetString(text);
-	if (!text.empty())
-		m_wpaKey = text;
+	{
+		wstring text;
+		m_wpaKey.assign((const wchar_t *)NULL, 0);
+		((ui::TextBox *)self)->GetString(text);
+		if (!text.empty())
+			m_wpaKey = text;
+	}
 	UpdateOkButtonStatus();
 }
 
@@ -816,7 +819,7 @@ void WifiSaveManualPageHandler::OnWpaKeyTextChangeCb(SceInt32 type, ui::Handler 
 void WifiSaveManualPageHandler::OnErrorDialogClose(SceInt32 dialogId)
 {
 	wifiCloseDialog(dialogId);
-	if (!wifiIsFromSubPage())
+	if (wifiIsFromSubPage() != 1)
 		wifiBackToMainPage();
 }
 
