@@ -154,7 +154,7 @@ public:
 
 	virtual ~CoreDumpLoadJob() {}
 
-	static bool isCoreDumpFile(const char *name)
+	bool isCoreDumpFile(const char *name)
 	{
 		SceSize len = sce_paf_strlen(name);
 		SceSize prefixLen = sce_paf_strlen("psp2core-");
