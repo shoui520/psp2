@@ -683,8 +683,8 @@ SceInt32 ResetSequenceBase::openDoingPage()
 	busy->SetTexture(m_plugin->GetTexture(paf::IDParam(0xBA195A37u)));
 	busy->Start();
 
-	paf::math::v4 textSz = *text->GetSize(0) - paf::math::v4(80.0f, 0.0f, 0.0f, 0.0f);
-	text->SetSize(textSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	text->SetSize(*text->GetSize(0) - paf::math::v4(80.0f, 0.0f, 0.0f, 0.0f),
+		      NULL, 0x10004, 0, 0.0f, NULL, NULL);
 	UIManager::hideFooter();
 
 	if (needLockPowerOff())
@@ -1249,18 +1249,17 @@ void InitSettingSequence::onInfoTextLayout(SceInt32 type, paf::ui::Handler *hand
 		float linePitch;
 		text->GetLayoutAttribute(paf::graph::TextLayoutAttribute_LinePitch, linePitch);
 		float extraH = linePitch * (float)(lineCount - 1);
-		paf::math::v4 delta(0.0f, extraH, 0.0f, 0.0f);
-		paf::math::v4 newTextSz = *text->GetSize(0) + delta;
-		text->SetSize(newTextSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		text->SetSize(*text->GetSize(0) + paf::math::v4(0.0f, extraH, 0.0f, 0.0f),
+			      NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
 		paf::ui::ListView *listView =
 			FIND_CHILD_OF_TYPE(text->m_scene, 0x9FEA87EEu, paf::ui::ListView);
-		paf::math::v4 newListSz = *listView->GetSize(0) - delta;
-		listView->SetSize(newListSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		listView->SetSize(*listView->GetSize(0) - paf::math::v4(0.0f, extraH, 0.0f, 0.0f),
+				  NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
 		paf::ui::Widget *box = text->m_scene->FindChild(paf::IDParam(0x8D33F3E5u), 0);
-		paf::math::v4 newBoxSz = *box->GetSize(0) - delta;
-		box->SetSize(newBoxSz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		box->SetSize(*box->GetSize(0) - paf::math::v4(0.0f, extraH, 0.0f, 0.0f),
+			     NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
 		listView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
 	}
@@ -1302,9 +1301,8 @@ paf::ui::ListItem *InitSettingListItemFactory::Create(
 	paf::ui::Text *text = FIND_CHILD_OF_TYPE(item, 0x99FC01DEu, paf::ui::Text);
 	text->m_name.SetID(paf::s_empty_name);
 
-	static const char *s_instanceKey = "instance";
 	InitSettingSequence *seq = reinterpret_cast<InitSettingSequence *>(
-		param.m_list_view->m_property_list.GetValue(paf::IDParam(s_instanceKey)).m_int);
+		param.m_list_view->m_property_list.GetValue(paf::IDParam("instance")).m_int);
 
 	text->SetString(plugin->GetString(seq->m_items[param.m_cell]));
 	text->AddEventListener(0x00100004,
