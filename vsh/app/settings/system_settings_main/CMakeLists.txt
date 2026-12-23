@@ -743,6 +743,12 @@ set_source_files_properties(
 )
 # Wave 9a: libhmac / libsha1 / vshbridge_io_stub built with GCC 4.8 as in Sony's static SDK archives
 set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c
+	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-fno-function-sections"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
@@ -1027,6 +1033,11 @@ target_link_options(vs0_app_NPXS10015_eboot PRIVATE
 	-Wl,-u,_stop
 	-Wl,-u,getargc
 	-Wl,-u,getargv
+	-Wl,-u,KdcRemoveActData
+	-Wl,-u,KdcGetRifInfo
+	-Wl,-u,KdcGetRifName
+	-Wl,-u,KdcGetRifNameForInstall
+	-Wl,-u,KdcGetRifKey
 )
 
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
