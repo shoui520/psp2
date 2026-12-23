@@ -629,6 +629,11 @@ bool SystemUpdateController::IsComMode()
 	return m_scenario->IsComMode();
 }
 
+int SystemUpdateController::GetRegionCode()
+{
+	return m_regionCode;
+}
+
 int SystemUpdateController::GetLaunchMode()
 {
 	return m_scenario->GetLaunchMode();

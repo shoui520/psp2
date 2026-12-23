@@ -91,9 +91,9 @@ void TelApnListGui::Update(const void *param)
 
 		SceAppSettings_5FD4997E(btn, "id", idStr.c_str());
 		SceAppSettings_5FD4997E(btn, "title", title.c_str());
-		TelephonyOperator creds;
-		m_apnList[i].GetApnCredentials(&creds);
-		if (creds == m_currentApn)
+		TelOperatorApnInfo curApn;
+		curApn.SetApnCredentials(m_currentApn);
+		if (m_apnList[i] == curApn)
 			SceAppSettings_5FD4997E(btn, "icon", "tex_check");
 		UIManager::addElement("telephony_apn_list_top", btn);
 	}
@@ -104,10 +104,10 @@ void TelApnListGui::Update(const void *param)
 /* 0x8110C9F0 */
 bool TelApnListGui::IsManualApnSelected()
 {
+	TelOperatorApnInfo curApn;
+	curApn.SetApnCredentials(m_currentApn);
 	for (SceSize i = 0; i < m_apnList.size(); ++i) {
-		TelephonyOperator creds;
-		m_apnList[i].GetApnCredentials(&creds);
-		if (creds == m_currentApn)
+		if (m_apnList[i] == curApn)
 			return false;
 	}
 	return m_isInitialized;

@@ -56,7 +56,7 @@ public:
 	paf::job::JobQueue *GetLocalQueue();
 	const char *GetDetectedVersion();
 	void SetDetectedVersion(const paf::string &ver);
-	int GetRegionCode() { return m_regionCode; }
+	int GetRegionCode();
 	void SetUpdateSource(int source);
 	int GetUpdateSource() { return m_updateSource; }
 	bool IsComMode();

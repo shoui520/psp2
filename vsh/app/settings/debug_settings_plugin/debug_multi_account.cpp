@@ -33,6 +33,11 @@ static char s_defFbUid[24];
 static char s_defFbAccessToken[256];
 static SceInt32 s_defEnableNp;
 static SceInt32 s_defNavOnly;
+
+void MultiAccountEntry::setName(const paf::string &name)
+{
+	m_name = name;
+}
 static SceInt32 s_defYob;
 static SceInt32 s_defMob;
 static SceInt32 s_defDob;

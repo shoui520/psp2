@@ -240,6 +240,16 @@ static inline SceInt32 __attribute__((always_inline)) updateConnBlinkIcon(paf::u
 
 } /* namespace */
 
+static void wifiSetAlignY(paf::ui::Widget *w, uint32_t ay, paf::Timer *t)
+{
+	w->SetAlign(w->m_align_x, ay, w->m_align_z, t);
+}
+
+static void wifiSetAlignX(paf::ui::Widget *w, uint32_t ax, paf::Timer *t)
+{
+	w->SetAlign(ax, w->m_align_y, w->m_align_z, t);
+}
+
 void wifiApListResetDolceState(void)
 {
 	g_wiredConnected = false;
@@ -562,8 +572,8 @@ SceInt32 wifiUpdateSavedApWidget(const char *elementId, paf::ui::Widget *widget)
 				return WIFI_ERR_NO_MEMORY;
 			icon->SetName("ICON_RSSI");
 			icon->SetSize(paf::math::v4(50.0f, 50.0f, 0.0f, 0.0f));
-			icon->SetAlign(0, 0, 0, NULL);
-			icon->SetAlign(0, 0, 0, NULL);
+			wifiSetAlignX(icon, 0, NULL);
+			wifiSetAlignY(icon, 0, NULL);
 			icon->SetPos(paf::math::v4(258.0f, 0.0f, 0.0f, 0.0f));
 		}
 		setPlaneTexture(icon, paf::IDParam(getRssiTextureName((SceUInt32)ap.rssi, true)));
@@ -579,8 +589,8 @@ SceInt32 wifiUpdateSavedApWidget(const char *elementId, paf::ui::Widget *widget)
 				return WIFI_ERR_NO_MEMORY;
 			lock->SetName("ROCK_ICON");
 			lock->SetSize(paf::math::v4(50.0f, 50.0f, 0.0f, 0.0f));
-			lock->SetAlign(0, 0, 0, NULL);
-			lock->SetAlign(0, 0, 0, NULL);
+			wifiSetAlignX(lock, 0, NULL);
+			wifiSetAlignY(lock, 0, NULL);
 			lock->SetPos(paf::math::v4(210.0f, 0.0f, 0.0f, 0.0f));
 		}
 		setPlaneTexture(lock, paf::IDParam("tex_secure_rock"));
@@ -812,7 +822,23 @@ SceInt32 wifiAddSavedAp(const WifiApInfo *info)
 {
 	if (!info || g_savedAps.size() >= 30)
 		return -1;
-	g_savedAps.push_back(*info);
+	WifiApInfo copy;
+	copy.elementId = info->elementId;
+	copy.regPath = info->regPath;
+	copy.rssi = info->rssi;
+	sce_paf_memcpy(copy.confName, info->confName, sizeof(copy.confName));
+	sce_paf_memcpy(copy.ssid, info->ssid, sizeof(copy.ssid));
+	sce_paf_memcpy(copy.key, info->key, sizeof(copy.key));
+	copy.security = info->security;
+	copy.device = info->device;
+	copy.connected = info->connected;
+	copy.confIndex = info->confIndex;
+	copy.confType = info->confType;
+	copy.confSerialNo = info->confSerialNo;
+	copy.enableAutoConnect = info->enableAutoConnect;
+	copy.scanState = info->scanState;
+	if (g_savedAps.size() != 30)
+		g_savedAps.push_back(copy);
 	return (SceInt32)g_savedAps.size();
 }
 
