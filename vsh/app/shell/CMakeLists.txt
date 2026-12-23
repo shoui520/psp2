@@ -955,6 +955,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
+	${PSP2_SRC}/sys/sdk/target/src/des/des.S
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/ces_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
@@ -1181,6 +1182,7 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libaes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/mt19937/mtrand.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
+	${PSP2_SRC}/sys/sdk/target/src/des/des.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

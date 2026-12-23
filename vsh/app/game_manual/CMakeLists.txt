@@ -93,7 +93,7 @@ psp2_module(vs0_app_NPXS10027_eboot KIND user COMPILER snc SOURCES
 	${manual_shell}/filelist/basic_segment_source.cpp
 	${manual_shell}/filelist/basic_visualizer.cpp
 	${manual_shell}/filelist/null_cell_source.cpp
-	des.S
+	${manual_sdk}/src/des/des.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	legacy_doc_key.c
 	${manual_sdk}/lib/libSceVshBridge_stub/vshbridge_rtc_stub.c
@@ -164,7 +164,7 @@ set_source_files_properties(${manual_sdk}/lib/libSceNpDrm_stub/npdrm_act_stub.c 
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder"
 )
 set_source_files_properties(
-	des.S
+	${manual_sdk}/src/des/des.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )

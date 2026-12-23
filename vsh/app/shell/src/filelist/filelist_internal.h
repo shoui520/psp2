@@ -1131,7 +1131,7 @@ public:
 	paf::common::SharedPtr<NullVisualizerFactory> m_factory;
 	int m_pendingCount;
 	int m_focusIndex;
-	int m_pendingFocus;
+	int m_focusAlign;	/* negative while no focus is to be set */
 };
 
 /* Activity service & dialog registry cross-unit helpers (lv1status_activity2_visualizer.cpp) */

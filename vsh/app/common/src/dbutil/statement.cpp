@@ -305,6 +305,8 @@ int Statement::GetValue(int column, Value *value)
 	case SQLITE_BLOB:
 		value->data.blob = sqlite3_column_blob(m_stmt, column);
 		break;
+	case SQLITE_NULL:
+		break;
 	}
 	return 0;
 }

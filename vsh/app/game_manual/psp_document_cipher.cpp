@@ -1,12 +1,10 @@
 /* The encryption of DOCUMENT.DAT: DES in CBC mode, a hash behind each part. */
 #include <stdint.h>
+#include <libdes.h>
 #include <std/string.h>
 #include "psp_document.h"
 
 extern "C" {
-int sceDesSetKey(uint32_t *schedule, uint64_t key);
-uint64_t sceDesDecryptBlock(const uint32_t *schedule, uint64_t block);
-
 int sceSha1Digest(const void *data, uint32_t size, void *digest);
 int sceSha1BlockInit(void *context);
 int sceSha1BlockUpdate(void *context, const void *data, uint32_t size);

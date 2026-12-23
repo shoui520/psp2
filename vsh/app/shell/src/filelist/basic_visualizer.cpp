@@ -341,7 +341,7 @@ void BasicVisualizer::SetIconTexture(paf::ui::Widget *widget,
 				     int status)
 {
 	if (status >= 0)
-		widget->SetTexture(surf, 0, 0);
+		widget->SetTexture(surf, status, 0);
 	else
 		widget->SetTexture(surf);
 }

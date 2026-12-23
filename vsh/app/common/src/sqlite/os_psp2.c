@@ -13,6 +13,7 @@
 #include <sceerror.h>
 #include <kernel/error.h>
 #include <kernel/iofilemgr.h>
+#include <kernel/iofilemgr_common.h>
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/processmgr.h>
 #include <kernel/threadmgr.h>
@@ -42,14 +43,6 @@
 
 /* the SceIofilemgr cache a database file gets (sceIoIoctl 0x1001) */
 #define PSP2_IOCTL_SET_CACHE			0x1001
-
-typedef struct psp2IoCacheParam {
-	unsigned int reserved0[3];
-	unsigned int pageSize;		/* 4096 */
-	unsigned int reserved1;
-	unsigned int pageCount;		/* 8 */
-	unsigned int reserved2[2];
-} psp2IoCacheParam;
 
 /* one open file, shared by the connections of the process that open its path */
 typedef struct psp2Shared {
@@ -294,7 +287,7 @@ static __attribute__((noinline)) int psp2OpenShared(psp2File *file, const char *
 			  char powerLock)
 {
 	psp2Shared *shared;
-	psp2IoCacheParam cache;
+	VfsBuffCtlIoctlArg cache;
 	char directory[256];
 	const char *separator;
 	char *copy;
@@ -370,8 +363,8 @@ leave:
 	}
 	if (result == SQLITE_OK) {
 		sce_paf_memset(&cache, 0, sizeof(cache));
-		cache.pageSize = 4096;
-		cache.pageCount = 8;
+		cache.ioCacheSize = 4096;
+		cache.mask = 8;
 		sceIoIoctl(file->pShared->fd, PSP2_IOCTL_SET_CACHE, &cache, sizeof(cache), NULL, 0);
 		if (deleteOnClose)
 			sceIoRemove(path);

@@ -32,8 +32,7 @@ NullCellSource::NullCellSource(const paf::common::SharedPtr<NullVisualizerFactor
 			       int initialCount)
 	: m_factory(factory),
 	  m_pendingCount(initialCount),
-	  m_focusIndex(0),
-	  m_pendingFocus(-1)
+	  m_focusAlign(-1)
 {
 }
 
@@ -45,7 +44,7 @@ NullCellSource::~NullCellSource()
 /* 0x8135D8DA */
 bool NullCellSource::IsDirty()
 {
-	return (m_pendingCount != 0 || m_pendingFocus >= 0);
+	return (m_pendingCount != 0 || m_focusAlign >= 0);
 }
 
 /* 0x8135D8EC */
@@ -57,9 +56,11 @@ void NullCellSource::Update(paf::ui::filelist::CellListAccessor &accessor)
 		accessor.Insert(0, static_cast<uint32_t>(m_pendingCount));
 		m_pendingCount = 0;
 	}
-	if (m_pendingFocus >= 0) {
-		accessor.SetFocus(m_focusIndex, paf::ui::ListView::FOCUS_ALIGN_TYPE_HEAD, NULL);
-		m_pendingFocus = -1;
+	if (m_focusAlign >= 0) {
+		accessor.SetFocus(m_focusIndex,
+				  static_cast<paf::ui::ListView::FocusAlignType>(m_focusAlign),
+				  NULL);
+		m_focusAlign = -1;
 	}
 }
 
