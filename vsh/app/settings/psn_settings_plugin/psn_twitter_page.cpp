@@ -38,12 +38,22 @@ public:
 	}
 
 	bool isTwitterRestricted();
-	bool getNeedReload() const { return m_needReload; }
-	void setNeedReload(bool need) { m_needReload = need; }
+	bool getNeedReload() const;
+	void setNeedReload(bool need);
 
 	AppInfoSClientG *m_appInfoClient;
 	bool m_needReload;
 };
+
+bool TwitterSettingsContext::getNeedReload() const
+{
+	return m_needReload;
+}
+
+void TwitterSettingsContext::setNeedReload(bool need)
+{
+	m_needReload = need;
+}
 
 TwitterSettingsContext::TwitterSettingsContext()
 	: AppConfigContextBase(),
@@ -83,13 +93,13 @@ bool TwitterSettingsContext::isTwitterRestricted()
 /* 0x812822d4: TwitterAppInfoLoadJob */
 class TwitterAppInfoLoadJob : public AppConfigInfoLoadJob {
 public:
-	TwitterAppInfoLoadJob(AppConfigVisualizer *visualizer, const paf::string &titleId);
+	TwitterAppInfoLoadJob(AppConfigVisualizer *visualizer, paf::string titleId);
 	virtual ~TwitterAppInfoLoadJob() {}
 	virtual SceInt32 Run();
 };
 
-TwitterAppInfoLoadJob::TwitterAppInfoLoadJob(AppConfigVisualizer *visualizer, const paf::string &titleId)
-	: AppConfigInfoLoadJob(visualizer, titleId)
+TwitterAppInfoLoadJob::TwitterAppInfoLoadJob(AppConfigVisualizer *visualizer, paf::string titleId)
+	: AppConfigInfoLoadJob(visualizer, paf::string(titleId))
 {
 }
 
@@ -132,13 +142,13 @@ SceInt32 TwitterAppInfoLoadJob::Run()
 /* 0x812822f0: TwitterAppSaveJob */
 class TwitterAppSaveJob : public AppConfigSaveJob {
 public:
-	TwitterAppSaveJob(AppConfigVisualizer *visualizer, const paf::string &titleId, SceInt32 value);
+	TwitterAppSaveJob(AppConfigVisualizer *visualizer, paf::string titleId, SceInt32 value);
 	virtual ~TwitterAppSaveJob() {}
 	virtual SceInt32 Run();
 };
 
-TwitterAppSaveJob::TwitterAppSaveJob(AppConfigVisualizer *visualizer, const paf::string &titleId, SceInt32 value)
-	: AppConfigSaveJob(visualizer, titleId, value)
+TwitterAppSaveJob::TwitterAppSaveJob(AppConfigVisualizer *visualizer, paf::string titleId, SceInt32 value)
+	: AppConfigSaveJob(visualizer, paf::string(titleId), value)
 {
 }
 
@@ -213,12 +223,12 @@ void TwitterAppVisualizer::Stop()
 
 AppConfigInfoLoadJob *TwitterAppVisualizer::createInfoLoadJob()
 {
-	return new TwitterAppInfoLoadJob(this, m_titleId);
+	return new TwitterAppInfoLoadJob(this, paf::string(m_titleId));
 }
 
 AppConfigSaveJob *TwitterAppVisualizer::createSaveJob()
 {
-	return new TwitterAppSaveJob(this, m_titleId, m_value);
+	return new TwitterAppSaveJob(this, paf::string(m_titleId), m_value);
 }
 
 void TwitterAppVisualizer::onCheckBoxChanged(bool checked)
@@ -325,10 +335,10 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> TwitterVisualizerFactory::crea
 	paf::ui::Widget *parent, paf::string titleId)
 {
 	paf::ui::filelist::Visualizer *vis = NULL;
-	if (sce_paf_strcmp(titleId.c_str(), "@Delete@") == 0)
-		vis = new TwitterDeleteVisualizer(parent, m_plugin, titleId);
+	if (paf::string(titleId) == paf::string("@Delete@"))
+		vis = new TwitterDeleteVisualizer(parent, m_plugin, paf::string(titleId));
 	else
-		vis = new TwitterAppVisualizer(parent, m_plugin, titleId);
+		vis = new TwitterAppVisualizer(parent, m_plugin, paf::string(titleId));
 	return paf::intrusive_ptr<paf::ui::filelist::Visualizer>(vis);
 }
 

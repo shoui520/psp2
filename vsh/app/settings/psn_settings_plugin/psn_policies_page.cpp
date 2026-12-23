@@ -7,7 +7,7 @@ namespace {
 
 class PsnPoliciesPage : public PsnPageHandlerBase {
 public:
-	PsnPoliciesPage() : PsnPageHandlerBase() {}
+	PsnPoliciesPage();
 	virtual ~PsnPoliciesPage() {}
 
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
@@ -22,6 +22,8 @@ public:
 		return 0;
 	}
 };
+
+PsnPoliciesPage::PsnPoliciesPage() : PsnPageHandlerBase() {}
 
 } /* anonymous namespace */
 

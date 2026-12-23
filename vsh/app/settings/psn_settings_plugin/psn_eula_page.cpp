@@ -6,6 +6,14 @@
 #include <std/map>
 #include <widget/w_rich_text.h>
 #include <cache/cache_manager.h>
+#include <file/httpfile.h>
+#include <timer/timer.h>
+
+extern "C" {
+void ScePafMisc_28BE7C38(paf::HttpFile *self,
+	const paf::common::SharedPtr<paf::HttpFileReaderContext> &context);
+paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_84A50E1F(SceSize capacity);
+}
 
 class PsnEulaPage;
 
@@ -14,6 +22,39 @@ static char s_eulaLangBuf[5];
 static PsnEulaCallback s_eulaCb = NULL;
 static PsnEulaPage *s_activeEulaPage = NULL;
 static bool s_eulaHttpReady = false;
+static paf::common::SharedPtr<paf::HttpFileReaderContext> s_eulaHttpReaderCtx;
+
+static paf::common::SharedPtr<paf::File> eulaCreateHttpFileCb(const char *path, void *, SceInt32 *error)
+{
+	if (!s_eulaHttpReady) {
+		*error = static_cast<SceInt32>(0x80AF5405u);
+		return paf::common::SharedPtr<paf::File>();
+	}
+	if (path == NULL) {
+		*error = static_cast<SceInt32>(0x80AF5002u);
+		return paf::common::SharedPtr<paf::File>();
+	}
+	paf::HttpFile *file = new paf::HttpFile();
+	if (file == NULL) {
+		if (error != NULL)
+			*error = static_cast<SceInt32>(0x80AF5003u);
+		return paf::common::SharedPtr<paf::File>();
+	}
+	ScePafMisc_28BE7C38(file, s_eulaHttpReaderCtx);
+	return paf::common::SharedPtr<paf::File>(file);
+}
+
+static void initCacheImageOption(paf::cache::CacheImage::Option &opt)
+{
+	sce_paf_memset(&opt, 0, sizeof(opt));
+	opt.auto_delete = true;
+	opt.retry = true;
+	opt.retry_count = -1;
+	opt.reserved = true;
+	opt.open_func = eulaCreateHttpFileCb;
+	opt.direct_load = true;
+	opt.image_order_param = -1;
+}
 
 class EulaHttpCb : public PsnHttpCallback {
 public:
@@ -39,10 +80,16 @@ public:
 		const char *lang, SceInt32 pageNum);
 	void requestEulaPage(void);
 	void setupRichText(paf::ui::Widget *container);
+	void loadRichTextImage(const paf::string &url, SceInt32 itemIdx);
+	void onRichTextImageError(paf::ui::Event *e);
+	void onCacheImageLoaded(SceInt32 result, const paf::string &path);
+	void onRichTextImageNeedSize(paf::ui::Event *e);
+	void onRichTextItemNeed(paf::ui::Event *e);
+	void onRichTextLayoutComplete(paf::ui::Event *e);
 	void onCountFetched(SceInt32 result, const char *data);
 	void onHtmlFetched(SceInt32 result, const char *data);
-	void onDecline(void);
-	void onAccept(void);
+	void onDecline(paf::ui::Event *e);
+	void onAccept(paf::ui::Event *e);
 
 	bool m_readyFlag;                             /* +0x40 */
 	SceInt32 m_totalPages;                        /* +0x44 */
@@ -78,6 +125,8 @@ PsnEulaPage::PsnEulaPage()
 	param.maxItems = 0x4000;
 	param.totalSize = 0x200000;
 	m_imageCache = psnImageCacheCreate(&param);
+	psnImageCacheSetCallback(m_imageCache,
+		new PsnImageCacheMemberCallback<PsnEulaPage>(this, &PsnEulaPage::onCacheImageLoaded));
 	m_cacheMgr = static_cast<paf::cache::CacheManager *>(psnImageCacheGetHandle(m_imageCache));
 }
 
@@ -115,6 +164,7 @@ void PsnEulaPage::onPageInit(void)
 
 void PsnEulaPage::onPageResume(void)
 {
+	s_eulaHttpReaderCtx = ScePafMisc_84A50E1F(1);
 	s_eulaHttpReady = true;
 }
 
@@ -122,12 +172,15 @@ void PsnEulaPage::onPageClose(void)
 {
 	psnAccountManagerSetLocale(psnAccountManagerGetLocale());
 	if (m_richText != NULL) {
-		m_richText->DeleteEventCallback(0, NULL, NULL);
+		m_richText->DestroyWidget();
 		m_richText = NULL;
 	}
 	s_eulaHttpReady = false;
 	if (g_psnPageHttpClient != NULL)
 		g_psnPageHttpClient->cancelAll();
+	if (m_cacheMgr != NULL)
+		m_cacheMgr->MakeSpaceSurfacePool();
+	s_eulaHttpReaderCtx.reset();
 }
 
 void PsnEulaPage::buildUrl(paf::string *outUrl, const char *country, const char *docName,
@@ -195,6 +248,9 @@ void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 	paf::IDParam btnBaseId(0x67B23A7Cu); /* button_base */
 	m_buttonBase = container->FindChild(btnBaseId, 0);
 
+	paf::IDParam notAcceptId(0x43014FF2u); /* not_accept_button */
+	paf::ui::Widget *notAcceptBtn = container->FindChild(notAcceptId, 0);
+
 	paf::IDParam acceptId(0x2A371B86u); /* accept_button */
 	m_acceptButton = container->FindChild(acceptId, 0);
 
@@ -205,8 +261,113 @@ void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 	m_busyIndicator = static_cast<paf::ui::BusyIndicator *>(container->FindChild(busyId, 0));
 	if (m_busyIndicator != NULL) {
 		m_richText->Clear();
+		m_richText->AddEventListener(0x00100006,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextImageError), false);
+		m_richText->AddEventListener(paf::ui::RichText::CB_RICH_TEXT_REQ_IMG_SIZE,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextImageNeedSize), false);
+		m_richText->AddEventListener(paf::ui::RichText::CB_RICH_TEXT_SCROLL_IN,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextItemNeed), false);
+		m_richText->AddEventListener(paf::ui::RichText::CB_RICH_TEXT_FINISH_LAYOUT,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextLayoutComplete), false);
+		if (notAcceptBtn != NULL) {
+			notAcceptBtn->AddEventListener(0x10000008,
+				new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onDecline), false);
+		}
+		if (m_acceptButton != NULL) {
+			m_acceptButton->AddEventListener(0x10000008,
+				new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onAccept), false);
+		}
 		m_busyIndicator->Start();
 	}
+}
+
+void PsnEulaPage::loadRichTextImage(const paf::string &url, SceInt32 itemIdx)
+{
+	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+	paf::cache::CacheImage::Option opt;
+	initCacheImageOption(opt);
+	paf::string key(url.c_str());
+	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	if (ret == 0)
+		m_richText->SetDrawObjMaskBit(&img, itemIdx, 0);
+}
+
+void PsnEulaPage::onRichTextImageError(paf::ui::Event *e)
+{
+	SceInt32 itemIdx = e->m_data[1];
+	paf::IDParam texId(0x5F99494Fu); /* tex_broken */
+	paf::intrusive_ptr<paf::graph::Surface> tex = g_psnPlugin->GetTexture(texId);
+	m_richText->SetTexture(tex, itemIdx, 0);
+}
+
+void PsnEulaPage::onCacheImageLoaded(SceInt32 result, const paf::string &path)
+{
+	if (result != 0)
+		return;
+	paf::map<SceInt32, paf::string>::iterator it = m_pendingImgs.begin();
+	while (it != m_pendingImgs.end()) {
+		if (it->second == path) {
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+			m_cacheMgr->FindCache(path, img, NULL);
+			paf::intrusive_ptr<paf::graph::Surface> surf = img->GetImage();
+			paf::math::v4 sz(static_cast<float>(surf->GetWidth()),
+				static_cast<float>(surf->GetHeight()), 0.0f, 0.0f);
+			m_richText->SetImageSize(it->first, sz);
+			paf::map<SceInt32, paf::string>::iterator eraseIt = it++;
+			m_pendingImgs.erase(eraseIt);
+		} else {
+			++it;
+		}
+	}
+}
+
+void PsnEulaPage::onRichTextImageNeedSize(paf::ui::Event *e)
+{
+	SceInt32 imgIdx = e->m_data[0];
+	paf::string url;
+	m_richText->GetImageUrl(imgIdx, url);
+	paf::math::v4 sz;
+	m_richText->GetHtmlImageSize(imgIdx, sz);
+	if (sz.extract_x() > 0.0f && sz.extract_y() > 0.0f) {
+		m_richText->SetImageSize(imgIdx, sz);
+		return;
+	}
+	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+	paf::cache::CacheImage::Option opt;
+	initCacheImageOption(opt);
+	paf::string key(url.c_str());
+	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	if (ret == 0)
+		m_pendingImgs[imgIdx] = url;
+}
+
+void PsnEulaPage::onRichTextItemNeed(paf::ui::Event *e)
+{
+	SceInt32 itemIdx = e->m_data[0];
+	if (m_richText->GetItemType(itemIdx) == paf::ui::RichText::ITEM_TYPE_IMAGE) {
+		paf::string url;
+		m_richText->GetItemUrl(itemIdx, url);
+		loadRichTextImage(url, itemIdx);
+	}
+}
+
+void PsnEulaPage::onRichTextLayoutComplete(paf::ui::Event *)
+{
+	paf::math::v4 col = m_busyIndicator->GetColor();
+	col.set_w(0.3f);
+	m_busyIndicator->SetColor(col, new paf::Timer(150.0f), 0x10001, 0, 0.0f, NULL, NULL);
+	m_busyIndicator->Stop();
+	if (m_currentPage > 0) {
+		paf::IDParam id(0xAC29B742u); /* msg_accept */
+		const wchar_t *str = g_psnPlugin->GetString(id);
+		paf::wstring ws(str != NULL ? str : L"");
+		wchar_t suffix[16];
+		sce_paf_swprintf(suffix, 16, L" (%d/%d)", m_currentPage, m_totalPages);
+		ws.append(suffix, sce_paf_wcslen(suffix));
+		m_acceptButton->SetString(ws);
+	}
+	paf::math::v4 pos(0.0f, -m_richText->GetSize(0)->extract_y(), 0.0f, 0.0f);
+	m_buttonBase->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 }
 
 void PsnEulaPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
@@ -259,7 +420,7 @@ void PsnEulaPage::onHtmlFetched(SceInt32 result, const char *data)
 	}
 }
 
-void PsnEulaPage::onDecline(void)
+void PsnEulaPage::onDecline(paf::ui::Event *)
 {
 	psnAccountManagerSetLocale(psnAccountManagerGetLocale());
 	if (s_eulaCb != NULL)
@@ -267,7 +428,7 @@ void PsnEulaPage::onDecline(void)
 	psnPopPage(this);
 }
 
-void PsnEulaPage::onAccept(void)
+void PsnEulaPage::onAccept(paf::ui::Event *)
 {
 	if (m_totalPages > 0 && m_currentPage < m_totalPages) {
 		++m_currentPage;

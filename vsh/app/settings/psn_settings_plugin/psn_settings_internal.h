@@ -741,9 +741,47 @@ struct PsnGridListViewParam {
 	void (*onSelectFn)(SceInt32 idx);
 	void (*onErrorFn)(SceInt32 err);
 };
+class PsnImageCacheCallback {
+public:
+	virtual ~PsnImageCacheCallback() {}
+	virtual void onCacheFinish(SceInt32 result, const paf::string &path) = 0;
+};
+
+template <typename T>
+class PsnImageCacheMemberCallback : public PsnImageCacheCallback {
+public:
+	typedef void (T::*Callback)(SceInt32 result, const paf::string &path);
+	PsnImageCacheMemberCallback(T *obj, Callback fn) : m_obj(obj), m_fn(fn) {}
+	virtual ~PsnImageCacheMemberCallback() {}
+	virtual void onCacheFinish(SceInt32 result, const paf::string &path)
+	{
+		if (m_obj != NULL && m_fn != NULL)
+			(m_obj->*m_fn)(result, path);
+	}
+	T *m_obj;
+	Callback m_fn;
+};
+
+template <typename T>
+class PsnMemberEventListener : public paf::ui::EventListener {
+public:
+	typedef void (T::*Callback)(paf::ui::Event *e);
+	PsnMemberEventListener(T *obj, Callback fn) : m_obj(obj), m_fn(fn) {}
+	virtual ~PsnMemberEventListener() {}
+	virtual int32_t Do(int32_t, paf::ui::Handler *, paf::ui::Event *e)
+	{
+		if (m_obj != NULL && m_fn != NULL)
+			(m_obj->*m_fn)(e);
+		return 0;
+	}
+	T *m_obj;
+	Callback m_fn;
+};
+
 void *psnImageCacheCreate(const PsnImageCacheParam *param);
 void psnImageCacheDestroy(void *cache);
 void *psnImageCacheGetHandle(void *cache);
+void psnImageCacheSetCallback(void *cache, PsnImageCacheCallback *cb);
 void psnImageCacheClear(void *cache);
 void psnSetupImageGridListView(const PsnGridListViewParam *param);
 void psnTermImageGridListView(void);
