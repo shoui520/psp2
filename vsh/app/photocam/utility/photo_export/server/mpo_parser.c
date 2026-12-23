@@ -1067,6 +1067,96 @@ int mpoGetImageType(MpoParser *parser, int index)
 	return ret;
 }
 
+static int mpoSelectImageInternal(MpoParser *parser, int index)
+{
+	parser->currentImageIndex = index;
+	int err = mpoScanJpegSegments(parser);
+	if (err < 0)
+		return err;
+
+	int mpf = mpoFindMpfSegment(parser);
+	if (mpf >= 0 && parser->hasMpfIndex == 0)
+		parser->curSegment->parsed = 0;
+
+	if (parser->hasMpfIndex != 0) {
+		err = mpoCheckMpfImage(parser, index);
+		if (err < 0)
+			return err;
+	}
+
+	parser->searchMarker = JPEG_MARKER_APP1;
+	parser->searchIndex = 0;
+	int found = -1;
+	for (int i = 0; i < parser->segmentCount; i++) {
+		if (parser->segments[i].marker == JPEG_MARKER_APP1) {
+			found = i;
+			break;
+		}
+		parser->searchIndex = i + 1;
+	}
+	if (found < 0)
+		return (mpoFindMpfSegment(parser) >= 0) ? -10 : 0;
+
+	if (found < parser->segmentCount) {
+		MpoSegment *seg = &parser->segments[found];
+		parser->curSegment = seg;
+		if (seg->parsed == 0)
+			return 0;
+		if (sce_paf_memcmp(seg->data, "Exif", 6) != 0)
+			return 0;
+		if (seg->parsed != 0 && seg->ifdCount >= 0) {
+			if (seg->ifdCount != 0) {
+				seg->curBase = seg->tiffHeader;
+				seg->curIfd = seg->ifdPtrs[0];
+				parser->curIfdIndex = 0;
+				parser->curSubIfdTag = 0;
+				parser->curIfdLevel = 0;
+			}
+			return 0;
+		}
+	}
+	return -3;
+}
+
+static int mpoFindSegmentInternal(MpoParser *parser, uint32_t marker)
+{
+	parser->searchMarker = marker;
+	parser->searchIndex = 0;
+	int count = parser->segmentCount;
+	if (count <= 0)
+		return -11;
+	for (int i = 0; i < count; ) {
+		if (marker == 0 || parser->segments[i].marker == marker)
+			return i;
+		i++;
+		parser->searchIndex = i;
+	}
+	return -11;
+}
+
+static int mpoSelectSegmentInternal(MpoParser *parser, int index)
+{
+	if (index >= parser->segmentCount)
+		return -8;
+	parser->curSegment = &parser->segments[index];
+	return 0;
+}
+
+static int mpoSelectIfdInternal(MpoParser *parser, int ifdIndex)
+{
+	MpoSegment *seg = parser->curSegment;
+	if (seg->parsed == 0)
+		return -8;
+	if (ifdIndex >= seg->ifdCount)
+		return -8;
+	seg->curBase = seg->tiffHeader;
+	seg->curIfd = seg->ifdPtrs[ifdIndex];
+	parser->curIfdIndex = ifdIndex;
+	parser->curSubIfdTag = 0;
+	parser->curIfdLevel = 0;
+	return 0;
+}
+
 int mpoSelectImage(MpoParser *parser, int index)
 {
 	if (parser == NULL)
@@ -1084,10 +1174,7 @@ int mpoSelectImage(MpoParser *parser, int index)
 	sce_paf_memset(&parser->segmentCount, 0,
 		       offsetof(MpoParser, currentImageIndex) -
 		       offsetof(MpoParser, segmentCount));
-	parser->currentImageIndex = index;
-	int err = mpoScanJpegSegments(parser);
-	if (err >= 0 && parser->hasMpfIndex != 0)
-		err = mpoCheckMpfImage(parser, index);
+	int err = mpoSelectImageInternal(parser, index);
 	if (err >= 0)
 		return MPO_ERR_OK;
 	switch (err) {
@@ -1105,22 +1192,14 @@ int mpoFindSegment(MpoParser *parser, uint32_t marker)
 {
 	if (parser == NULL)
 		return MPO_ERR_INVALID_ARG;
-	if (marker != JPEG_MARKER_APP1 && marker != JPEG_MARKER_APP2)
+	if ((marker & 0xFF00u) != 0xFF00u)
 		return MPO_ERR_OUT_OF_RANGE;
-	parser->searchMarker = marker;
-	parser->searchIndex = 0;
-	int idx = -1;
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].marker == marker) {
-			idx = i;
-			break;
-		}
-		parser->searchIndex = i + 1;
-	}
+	int idx = mpoFindSegmentInternal(parser, marker);
 	if (idx < 0)
 		return (int)0x8000000E;
-	parser->curSegment = &parser->segments[idx];
-	return idx;
+	if (mpoSelectSegmentInternal(parser, idx) >= 0)
+		return idx;
+	return MPO_ERR_PARSE;
 }
 
 int mpoSelectIfd(MpoParser *parser, unsigned int ifdIndex)
@@ -1129,14 +1208,8 @@ int mpoSelectIfd(MpoParser *parser, unsigned int ifdIndex)
 		return MPO_ERR_INVALID_ARG;
 	if (ifdIndex >= 4)
 		return MPO_ERR_OUT_OF_RANGE;
-	MpoSegment *seg = parser->curSegment;
-	if (seg == NULL || seg->parsed == 0 || (int)ifdIndex >= seg->ifdCount)
+	if (mpoSelectIfdInternal(parser, (int)ifdIndex) < 0)
 		return (int)0x8000000B;
-	seg->curBase = seg->tiffHeader;
-	seg->curIfd = seg->ifdPtrs[ifdIndex];
-	parser->curIfdIndex = (int)ifdIndex;
-	parser->curSubIfdTag = 0;
-	parser->curIfdLevel = 0;
 	return MPO_ERR_OK;
 }
 

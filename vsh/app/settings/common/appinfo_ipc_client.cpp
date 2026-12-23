@@ -4,6 +4,7 @@
 #include "appinfo_ipc_client.h"
 
 #include <vsh/lowlayer/src/shell_svc/shell_svc_client.h>
+#include "lsdb_keys.h"
 
 namespace {
 

@@ -9,14 +9,10 @@
 #include <widget/w_list_item.h>
 #include "filelist/db_filelist.h"
 #include "tel_common.h"
-#include "tel_common.h"
-#include "tel_common.h"
-#include "tel_common.h"
-#include "tel_common.h"
 #include "tel_set_shell_service_client_wrapper.h"
 
 namespace telephony {
-inline bool operator<(const TelSmsMessageId &a, const TelSmsMessageId &b)
+bool operator<(const TelSmsMessageId &a, const TelSmsMessageId &b)
 {
 	return a.GetValue() < b.GetValue();
 }

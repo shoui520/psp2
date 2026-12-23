@@ -19,6 +19,7 @@
 #include <registry_data_accessor.h>
 #include <element_types.h>
 #include <vshbridge.h>
+#include "lsdb_keys.h"
 #if FW_TYPE_TOOL
 #include <job/job.h>
 #include <thread/thread.h>
