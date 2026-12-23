@@ -67,7 +67,7 @@ void telephonySettingsPluginStart(paf::Plugin *plugin)
 void telephonySettingsPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
-	s_mediator->Stop();
+	s_mediator->Abort();
 }
 
 /* 0x810ECC24 */
