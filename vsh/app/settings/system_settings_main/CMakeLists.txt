@@ -744,6 +744,10 @@ set_source_files_properties(
 	${SETTINGS_ROOT}/wifi_settings_plugin/aoss_netctl.c
 	PROPERTIES COMPILE_FLAGS "-Xnoinline=aossNetCtlAbort+aossNetCtlInit+aossNetCtlGetLastError+aossNetCtlConnectTemp+aossOsDisconnect"
 )
+set_source_files_properties(
+	${SETTINGS_ROOT}/wifi_settings_plugin/aoss_core.c
+	PROPERTIES COMPILE_OPTIONS "-tc75"
+)
 # Wave 9a: libhmac / libsha1 / vshbridge_io_stub built with GCC 4.8 as in Sony's static SDK archives
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceNpDrm_stub/npdrm_act_stub.c

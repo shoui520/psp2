@@ -1823,18 +1823,30 @@ static SceInt32 TrophyNetGetPrivacyLevelImpl(SceInt32 handleId, SceInt32 ctxId, 
 	TrophyNetContextObj *cObj = NULL;
 	s_trophyNetMgr->m_mutex.Lock();
 	ret = s_trophyNetMgr->AcquireHandle(handleId, &hObj);
-	if (ret >= 0) {
-		ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+	if (ret < 0) {
 		s_trophyNetMgr->m_mutex.Unlock();
-		if (ret >= 0)
-			ret = cObj->GetSession()->GetPrivacyLevel(hObj->GetHandle(), outLevel);
-	} else {
-		s_trophyNetMgr->m_mutex.Unlock();
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
 	}
+	ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+	if (ret < 0) {
+		s_trophyNetMgr->m_mutex.Unlock();
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
+	}
+	s_trophyNetMgr->m_mutex.Unlock();
 
+	ret = cObj->GetSession()->GetPrivacyLevel(hObj->GetHandle(), outLevel);
+	if (ret < 0) {
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
+	}
 	s_trophyNetMgr->ReleaseContext(cObj);
 	s_trophyNetMgr->ReleaseHandle(hObj);
-	return (ret >= 0) ? SCE_OK : ret;
+	return SCE_OK;
 }
 
 static SceInt32 TrophyNetSetPrivacyLevelImpl(SceInt32 handleId, SceInt32 ctxId, SceInt32 level)
@@ -1847,18 +1859,30 @@ static SceInt32 TrophyNetSetPrivacyLevelImpl(SceInt32 handleId, SceInt32 ctxId, 
 	TrophyNetContextObj *cObj = NULL;
 	s_trophyNetMgr->m_mutex.Lock();
 	ret = s_trophyNetMgr->AcquireHandle(handleId, &hObj);
-	if (ret >= 0) {
-		ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+	if (ret < 0) {
 		s_trophyNetMgr->m_mutex.Unlock();
-		if (ret >= 0)
-			ret = cObj->GetSession()->SetPrivacyLevel(hObj->GetHandle(), level);
-	} else {
-		s_trophyNetMgr->m_mutex.Unlock();
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
 	}
+	ret = s_trophyNetMgr->AcquireContext(ctxId, &cObj);
+	if (ret < 0) {
+		s_trophyNetMgr->m_mutex.Unlock();
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
+	}
+	s_trophyNetMgr->m_mutex.Unlock();
 
+	ret = cObj->GetSession()->SetPrivacyLevel(hObj->GetHandle(), level);
+	if (ret < 0) {
+		s_trophyNetMgr->ReleaseContext(cObj);
+		s_trophyNetMgr->ReleaseHandle(hObj);
+		return ret;
+	}
 	s_trophyNetMgr->ReleaseContext(cObj);
 	s_trophyNetMgr->ReleaseHandle(hObj);
-	return (ret >= 0) ? SCE_OK : ret;
+	return SCE_OK;
 }
 #endif /* TROPHY_NET_WITH_PRIVACY */
 

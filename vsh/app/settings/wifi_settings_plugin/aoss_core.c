@@ -14,14 +14,14 @@ typedef struct AossRc4Ctx {
 
 typedef struct AossWepConfig {
 	SceUInt32 reserved;         /* +0x000 */
-	SceUInt32 keyLen;           /* +0x004 */
+	SceInt32 keyLen;            /* +0x004 */
 	char ssid[40];              /* +0x008 */
 	SceUInt8 keys[4][64];       /* +0x030 */
 } AossWepConfig; /* 0x130 bytes */
 
 typedef struct AossWpaConfig {
 	SceUInt32 reserved;         /* +0x000 */
-	SceUInt32 keyLen;           /* +0x004 */
+	SceInt32 keyLen;            /* +0x004 */
 	char ssid[40];              /* +0x008 */
 	char key[64];               /* +0x030 */
 } AossWpaConfig; /* 0x070 bytes */
@@ -54,7 +54,6 @@ typedef struct AossProtoCtx {
 	SceUInt8 reserved[2];       /* +0x1A */
 } AossProtoCtx; /* 0x1C bytes */
 
-#pragma pack(push, 1)
 typedef struct AossTxId {
 	SceUInt8 mac[6];
 	SceUInt16 seq;
@@ -121,7 +120,6 @@ typedef struct AossPacket {
 	AossPacketHeader hdr;       /* +0x00 */
 	SceUInt8 payload[1476];     /* +0x18 */
 } AossPacket; /* 1500 bytes */
-#pragma pack(pop)
 
 typedef struct AossRecvPacketBuf {
 	SceInt32 sock;              /* +0x000 */
@@ -168,33 +166,31 @@ static void aossFreeLists(void)
 /* 0x81189798 */
 SceInt32 aossFindAossAp(const AossScanList *list)
 {
-	SceUInt32 count;
+	SceInt32 count;
 	SceInt32 found = 0;
-	SceUInt32 i;
+	SceInt32 i;
+	SceInt32 ret = 0;
 
 	if (list->count == 0)
 		return 5;
 
-	count = list->count;
-	if (count > 64)
-		count = 64;
+	count = (list->count > 64u) ? 64 : (SceInt32)list->count;
 
 	for (i = 0; i < count; ++i) {
-		const AossBssEntry *entry = &list->entries[i];
-		if ((entry->flags & 1) != 0) {
-			if (entry->ssidLen == aossOsStrnlen("ESSID-AOSS", 11)) {
+		if ((list->entries[i].flags & 1) != 0) {
+			if (list->entries[i].ssidLen == aossOsStrnlen("ESSID-AOSS", 11)) {
 				SceSize len = aossOsStrnlen("ESSID-AOSS", 11);
-				if (aossOsMemcmp(entry->ssid, "ESSID-AOSS", len) == 0)
+				if (aossOsMemcmp(list->entries[i].ssid, "ESSID-AOSS", len) == 0)
 					++found;
 			}
 		}
 	}
 
 	if (found > 1)
-		return 4;
+		ret = 4;
 	if (found == 0)
 		return 5;
-	return 0;
+	return ret;
 }
 
 /* 0x8118982c */
@@ -244,25 +240,30 @@ void aossRc4Init(AossRc4Ctx *ctx, const SceUInt8 *key, SceUInt32 keyLen, SceUInt
 	SceUInt32 j;
 	SceUInt32 kIdx;
 
-	ctx->i = 0;
 	ctx->j = 0;
+	ctx->i = 0;
 	ctx->len = sboxLen;
 
 	for (i = 0; i < sboxLen; ++i)
 		sbox[i] = (SceUInt8)i;
 
-	kIdx = 0;
-	j = 0;
-	for (i = 0; i < sboxLen; ++i) {
-		SceUInt8 si = sbox[i];
-		SceUInt8 sj;
-		j = (j + key[kIdx] + si) % ctx->len;
-		sj = sbox[j];
-		sbox[j] = si;
-		sbox[i] = sj;
-		++kIdx;
-		if (kIdx >= keyLen)
-			kIdx = 0;
+	if (sboxLen != 0) {
+		SceUInt32 rem = sboxLen;
+		SceUInt8 *p = sbox;
+		kIdx = 0;
+		j = 0;
+		do {
+			SceUInt8 si = *p;
+			SceUInt8 sj;
+			j = (j + key[kIdx] + si) % ctx->len;
+			sj = sbox[j];
+			sbox[j] = si;
+			*p = sj;
+			++kIdx;
+			if (kIdx >= keyLen)
+				kIdx = 0;
+			++p;
+		} while (--rem != 0);
 	}
 }
 
@@ -1010,10 +1011,11 @@ SceInt32 aossHandleRecvPacket(SceInt32 stage, AossRecvPacketBuf *buf,
 
 static SceInt32 aossIsPrintableAscii(const char *str, SceInt32 len)
 {
+	const SceUInt8 *p = (const SceUInt8 *)str;
 	SceInt32 i;
 	for (i = 0; i < len; ++i) {
-		SceUInt8 c = (SceUInt8)str[i];
-		if (c < 0x20 || c > 0x7F)
+		SceUInt8 c = *p++;
+		if (c < 0x20u || c > 0x7Fu)
 			return 0;
 	}
 	return 1;
@@ -1033,69 +1035,77 @@ SceInt32 aossCopyResult(AossParam *param)
 	aossOsMemset(res, 0, sizeof(*res));
 	mask = param->secMask;
 
-	if ((mask & 1) != 0) {
-		aossOsMemcpy(res->wep64Key[0], s_parsedConfigs.wep64.keys[0], s_parsedConfigs.wep64.keyLen);
-		aossOsMemcpy(res->wep64Key[1], s_parsedConfigs.wep64.keys[1], s_parsedConfigs.wep64.keyLen);
-		aossOsMemcpy(res->wep64Key[2], s_parsedConfigs.wep64.keys[2], s_parsedConfigs.wep64.keyLen);
-		aossOsMemcpy(res->wep64Key[3], s_parsedConfigs.wep64.keys[3], s_parsedConfigs.wep64.keyLen);
-		len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wep64.ssid, 40);
-		if (!aossIsPrintableAscii(s_parsedConfigs.wep64.ssid, len)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
+	do {
+		if ((mask & 1) != 0) {
+			aossOsMemcpy(res->wep64Key[0], s_parsedConfigs.wep64.keys[0], s_parsedConfigs.wep64.keyLen);
+			aossOsMemcpy(res->wep64Key[1], s_parsedConfigs.wep64.keys[1], s_parsedConfigs.wep64.keyLen);
+			aossOsMemcpy(res->wep64Key[2], s_parsedConfigs.wep64.keys[2], s_parsedConfigs.wep64.keyLen);
+			aossOsMemcpy(res->wep64Key[3], s_parsedConfigs.wep64.keys[3], s_parsedConfigs.wep64.keyLen);
+			len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wep64.ssid, 40);
+			if (!aossIsPrintableAscii(s_parsedConfigs.wep64.ssid, len))
+				break;
+			aossOsMemcpy(res->wep64Ssid, s_parsedConfigs.wep64.ssid,
+			             aossOsStrnlen(s_parsedConfigs.wep64.ssid, 40));
+			mask = param->secMask;
 		}
-		aossOsMemcpy(res->wep64Ssid, s_parsedConfigs.wep64.ssid,
-		             aossOsStrnlen(s_parsedConfigs.wep64.ssid, 40));
-		mask = param->secMask;
-	}
 
-	if ((mask & 2) != 0) {
-		aossOsMemcpy(res->wep128Key[0], s_parsedConfigs.wep128.keys[0], s_parsedConfigs.wep128.keyLen);
-		aossOsMemcpy(res->wep128Key[1], s_parsedConfigs.wep128.keys[1], s_parsedConfigs.wep128.keyLen);
-		aossOsMemcpy(res->wep128Key[2], s_parsedConfigs.wep128.keys[2], s_parsedConfigs.wep128.keyLen);
-		aossOsMemcpy(res->wep128Key[3], s_parsedConfigs.wep128.keys[3], s_parsedConfigs.wep128.keyLen);
-		len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wep128.ssid, 40);
-		if (!aossIsPrintableAscii(s_parsedConfigs.wep128.ssid, len)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
+		if ((mask & 2) != 0) {
+			aossOsMemcpy(res->wep128Key[0], s_parsedConfigs.wep128.keys[0], s_parsedConfigs.wep128.keyLen);
+			aossOsMemcpy(res->wep128Key[1], s_parsedConfigs.wep128.keys[1], s_parsedConfigs.wep128.keyLen);
+			aossOsMemcpy(res->wep128Key[2], s_parsedConfigs.wep128.keys[2], s_parsedConfigs.wep128.keyLen);
+			aossOsMemcpy(res->wep128Key[3], s_parsedConfigs.wep128.keys[3], s_parsedConfigs.wep128.keyLen);
+			len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wep128.ssid, 40);
+			if (!aossIsPrintableAscii(s_parsedConfigs.wep128.ssid, len))
+				break;
+			aossOsMemcpy(res->wep128Ssid, s_parsedConfigs.wep128.ssid,
+			             aossOsStrnlen(s_parsedConfigs.wep128.ssid, 40));
+			mask = param->secMask;
 		}
-		aossOsMemcpy(res->wep128Ssid, s_parsedConfigs.wep128.ssid,
-		             aossOsStrnlen(s_parsedConfigs.wep128.ssid, 40));
-		mask = param->secMask;
-	}
 
-	if ((mask & 4) != 0) {
-		if (!aossIsPrintableAscii(s_parsedConfigs.wpaTkip.key, (SceInt32)s_parsedConfigs.wpaTkip.keyLen - 1)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
+		if ((mask & 4) != 0) {
+			if (s_parsedConfigs.wpaTkip.keyLen > 1) {
+				const SceUInt8 *p = (const SceUInt8 *)s_parsedConfigs.wpaTkip.key;
+				SceInt32 i = 0;
+				do {
+					SceUInt8 c = *p++;
+					if (c < 0x20u || c > 0x7Fu)
+						goto cleanup_fail;
+				} while (++i < s_parsedConfigs.wpaTkip.keyLen - 1);
+			}
+			aossOsMemcpy(res->wpaTkipKey, s_parsedConfigs.wpaTkip.key, s_parsedConfigs.wpaTkip.keyLen);
+			len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wpaTkip.ssid, 40);
+			if (!aossIsPrintableAscii(s_parsedConfigs.wpaTkip.ssid, len))
+				break;
+			aossOsMemcpy(res->wpaTkipSsid, s_parsedConfigs.wpaTkip.ssid,
+			             aossOsStrnlen(s_parsedConfigs.wpaTkip.ssid, 40));
+			mask = param->secMask;
 		}
-		aossOsMemcpy(res->wpaTkipKey, s_parsedConfigs.wpaTkip.key, s_parsedConfigs.wpaTkip.keyLen);
-		len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wpaTkip.ssid, 40);
-		if (!aossIsPrintableAscii(s_parsedConfigs.wpaTkip.ssid, len)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
-		}
-		aossOsMemcpy(res->wpaTkipSsid, s_parsedConfigs.wpaTkip.ssid,
-		             aossOsStrnlen(s_parsedConfigs.wpaTkip.ssid, 40));
-		mask = param->secMask;
-	}
 
-	if ((mask & 8) != 0) {
-		if (!aossIsPrintableAscii(s_parsedConfigs.wpaAes.key, (SceInt32)s_parsedConfigs.wpaAes.keyLen - 1)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
+		if ((mask & 8) != 0) {
+			if (s_parsedConfigs.wpaAes.keyLen > 1) {
+				const SceUInt8 *p = (const SceUInt8 *)s_parsedConfigs.wpaAes.key;
+				SceInt32 i = 0;
+				do {
+					SceUInt8 c = *p++;
+					if (c < 0x20u || c > 0x7Fu)
+						goto cleanup_fail;
+				} while (++i < s_parsedConfigs.wpaAes.keyLen - 1);
+			}
+			aossOsMemcpy(res->wpaAesKey, s_parsedConfigs.wpaAes.key, s_parsedConfigs.wpaAes.keyLen);
+			len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wpaAes.ssid, 40);
+			if (!aossIsPrintableAscii(s_parsedConfigs.wpaAes.ssid, len))
+				break;
+			aossOsMemcpy(res->wpaAesSsid, s_parsedConfigs.wpaAes.ssid,
+			             aossOsStrnlen(s_parsedConfigs.wpaAes.ssid, 40));
 		}
-		aossOsMemcpy(res->wpaAesKey, s_parsedConfigs.wpaAes.key, s_parsedConfigs.wpaAes.keyLen);
-		len = (SceInt32)aossOsStrnlen(s_parsedConfigs.wpaAes.ssid, 40);
-		if (!aossIsPrintableAscii(s_parsedConfigs.wpaAes.ssid, len)) {
-			aossOsMemset(res, 0, sizeof(*res));
-			return -1;
-		}
-		aossOsMemcpy(res->wpaAesSsid, s_parsedConfigs.wpaAes.ssid,
-		             aossOsStrnlen(s_parsedConfigs.wpaAes.ssid, 40));
-	}
 
-	param->errCode = 0;
-	return 0;
+		param->errCode = 0;
+		return 0;
+	} while (0);
+
+cleanup_fail:
+	aossOsMemset(res, 0, sizeof(*res));
+	return -1;
 }
 
 static SceInt32 aossOpenBoundSocket(SceUInt32 localIp, SceInt32 *bcastOpt)
