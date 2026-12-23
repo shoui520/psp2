@@ -291,8 +291,7 @@ struct PsnPanelItem {
 };
 
 struct PsnCategoryCacheBase {
-	paf::vector<PsnCategoryEntry> categories; /* +0x00 */
-	SceUInt32 pad;                            /* +0x0C */
+	paf::vector<PsnCategoryEntry> categories; /* +0x00 (16B) */
 	PsnCacheSlotMeta slots[4];                /* +0x10 */
 };
 
@@ -4567,7 +4566,7 @@ const char *psnAccountManagerGetAccountLangCode(void)
 
 const char *psnAccountManagerGetLangCode(SceInt32 locale)
 {
-	if (static_cast<SceUInt32>(locale) < 20u)
+	if (locale >= 0 && locale <= 19)
 		return kNpLanguageCodes[locale];
 	return NULL;
 }
@@ -5299,7 +5298,7 @@ void psnAccountManagerCheckLanguageEula(SceInt32 locale, PsnAsyncCallback *cb)
 		}
 		return;
 	}
-	const char *code = (static_cast<SceUInt32>(locale) < 20u) ? kNpLanguageCodes[locale] : NULL;
+	const char *code = (locale >= 0 && locale <= 19) ? kNpLanguageCodes[locale] : NULL;
 	PsnCommerce2Request *req = new Commerce2Req1<const char *>(
 		"CheckAccountEula",
 		SceNpCommerce2_24257016, SceNpCommerce2_4C1B2B7B, SceNpCommerce2_518197E0, code);
@@ -5308,7 +5307,7 @@ void psnAccountManagerCheckLanguageEula(SceInt32 locale, PsnAsyncCallback *cb)
 
 void psnAccountManagerAcceptLanguageEula(SceInt32 locale, PsnAsyncCallback *cb)
 {
-	const char *code = (static_cast<SceUInt32>(locale) < 20u) ? kNpLanguageCodes[locale] : NULL;
+	const char *code = (locale >= 0 && locale <= 19) ? kNpLanguageCodes[locale] : NULL;
 	PsnCommerce2Request *req = new Commerce2Req1<const char *>(
 		"AcceptEula",
 		SceNpCommerce2_76DA0D80, SceNpCommerce2_F40D2B1E, SceNpCommerce2_F50D7BE4, code);
@@ -5317,7 +5316,7 @@ void psnAccountManagerAcceptLanguageEula(SceInt32 locale, PsnAsyncCallback *cb)
 
 void psnAccountManagerSetLanguage(SceInt32 locale, PsnAsyncCallback *cb)
 {
-	const char *code = (static_cast<SceUInt32>(locale) < 20u) ? kNpLanguageCodes[locale] : NULL;
+	const char *code = (locale >= 0 && locale <= 19) ? kNpLanguageCodes[locale] : NULL;
 	PsnCommerce2Request *req = new Commerce2Req1<const char *>(
 		"SetAccountLanguage",
 		SceNpCommerce2_E324B61B, SceNpCommerce2_12467D66, SceNpCommerce2_AFD1BEE5, code);

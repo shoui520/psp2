@@ -433,7 +433,6 @@ ThemeListVisualizer::ThemeListVisualizer(ui::ListItem *listItem, Plugin *plugin,
 	  m_cellIndex(cellIndex),
 	  m_provider(provider),
 	  m_observer(observer),
-	  m_pad(0),
 	  m_lastPressedBtn(NULL)
 {
 	unsigned int total = m_provider->GetItemCount();

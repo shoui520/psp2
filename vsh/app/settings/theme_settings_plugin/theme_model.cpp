@@ -22,7 +22,7 @@ using namespace paf;
 static ThemeModel *s_themeModel = NULL;
 
 ThemeModel::ThemeModel()
-	: m_pad(0), m_mountMutex(NULL)
+	: m_mountMutex(NULL)
 {
 	m_mountMutex = new thread::Mutex("SceThemeSettingsMountThemeMutex", 0);
 	m_providers.push_back(common::SharedPtr<ThemeInfoProviderBase>(new CustomThemeProvider()));

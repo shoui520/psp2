@@ -284,7 +284,7 @@ public:
 			for (SceInt32 i = 0; i < count; ++i) {
 				SceUInt8 id = events[i].id;
 				if (id == 21) {
-					SceUInt32 flags = events[i].data[0];
+					SceUInt32 flags = events[i].argument;
 					if ((flags & 0x40u) != 0) {
 						self->m_cond.Notify(sceBtGetLastError());
 						break;

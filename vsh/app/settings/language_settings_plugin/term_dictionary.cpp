@@ -167,7 +167,6 @@ public:
 private:
 	int m_langId;
 	paf::vector<TermEntry> m_deleteList;
-	int m_reserved;
 	TermDictListener *m_listener;
 };
 
@@ -255,7 +254,6 @@ DictionaryAddJob::DictionaryAddJob(int langId, const TermEntry &entry, TermDictL
 DictionaryDelJob::DictionaryDelJob(int langId, TermDictListener *listener)
 	: paf::job::JobItem("DictionaryDelJob", NULL),
 	  m_langId(langId),
-	  m_reserved(0),
 	  m_listener(listener)
 {
 	m_deleteList.clear();
@@ -282,8 +280,7 @@ DictionaryModJob::DictionaryModJob(int langId, const TermEntry &oldEntry, const 
 TermDictManager *TermDictManager::s_instance = NULL;
 
 TermDictManager::TermDictManager(int langId)
-	: m_reserved(0),
-	  m_langId(langId)
+	: m_langId(langId)
 {
 	m_entries.clear();
 	m_lastEntry = TermEntry();

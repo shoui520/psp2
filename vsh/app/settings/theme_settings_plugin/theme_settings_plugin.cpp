@@ -347,7 +347,7 @@ static UIManagerCallbacks s_themeCallbacks = {
 };
 
 ThemePluginBase::ThemePluginBase(uint16_t initialIndex)
-	: m_pad(0), m_activeIndex(initialIndex)
+	: m_activeIndex(initialIndex)
 {
 	s_pluginBaseInstance = this;
 }

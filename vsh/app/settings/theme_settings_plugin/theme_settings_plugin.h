@@ -255,8 +255,7 @@ public:
 	static SceInt32 OnPress2Cb(const char *elementId, const char *newValue, paf::ui::Widget *widget);
 	static void OnTermCb(SceInt32 event);
 
-	paf::vector<paf::common::SharedPtr<ThemePageInterface> > m_pages;	/* +0x04 */
-	int m_pad;								/* +0x10 */
+	paf::vector<paf::common::SharedPtr<ThemePageInterface> > m_pages;	/* +0x04 (16B) */
 	uint16_t m_activeIndex;							/* +0x14 */
 };
 
@@ -587,8 +586,7 @@ private:
 	ThemeModel();
 	~ThemeModel();
 
-	paf::vector<paf::common::SharedPtr<ThemeInfoProviderBase> > m_providers;	/* +0x00 */
-	int m_pad;									/* +0x0C */
+	paf::vector<paf::common::SharedPtr<ThemeInfoProviderBase> > m_providers;	/* +0x00 (16B) */
 	paf::thread::Mutex *m_mountMutex;						/* +0x10 */
 };
 
@@ -700,8 +698,7 @@ public:
 	ThemeInfoProviderBase *m_provider;					/* +0x30 */
 	ThemeModelObserver *m_observer;						/* +0x34 */
 	paf::common::JobSlots m_jobSlots;					/* +0x38 */
-	paf::vector<paf::common::SharedPtr<ThemeItemInterface> > m_rowItems;	/* +0x50 */
-	int m_pad;								/* +0x5C */
+	paf::vector<paf::common::SharedPtr<ThemeItemInterface> > m_rowItems;	/* +0x50 (16B) */
 	paf::ui::Widget *m_lastPressedBtn;					/* +0x60 */
 };
 

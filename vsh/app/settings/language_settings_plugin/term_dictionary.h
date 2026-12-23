@@ -65,7 +65,6 @@ public:
 
 private:
 	paf::vector<TermEntry> m_entries;
-	int m_reserved;
 	int m_langId;
 	TermEntry m_lastEntry;
 
