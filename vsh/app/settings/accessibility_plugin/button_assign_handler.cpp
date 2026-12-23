@@ -84,7 +84,7 @@ static inline T *findChildAs(ui::Widget *parent, const char *idName)
 }
 
 template <typename T>
-static inline pair<string, T> make_pair(const string &k, T v)
+static inline pair<string, T> make_pair(const string &k, const T &v)
 {
 	return pair<string, T>(k, v);
 }
@@ -191,10 +191,8 @@ ButtonAssignHandler::ButtonAssignHandler(Plugin *plugin)
 
 ButtonAssignHandler::~ButtonAssignHandler()
 {
-	if (m_watcher != NULL) {
-		delete m_watcher;
-		m_watcher = NULL;
-	}
+	delete m_watcher;
+	m_watcher = NULL;
 	m_ds4Buttons.clear();
 	m_ds3Buttons.clear();
 	m_vitaButtons.clear();
@@ -369,7 +367,7 @@ void ButtonAssignHandler::onPageDeactivate(const char *pageId, SceInt32 type, ui
 	(void)page;
 	m_watcher->stop();
 	if (sce_paf_strcmp(pageId, "button_assign") == 0 && type == 1)
-		clearRemapMap(m_remapValues);
+		m_remapValues.clear();
 	if (sce_paf_strcmp(pageId, "button_change") == 0)
 		ScePafMisc_57080F75(0);
 }
@@ -612,7 +610,7 @@ void ButtonAssignHandler::addLabelWidget(const TargetLabelInfo *info, const wcha
 	label->SetAdjust(2, 2, 0);
 	label->SetAlign(info->alignX, label->m_align_y, label->m_align_z, NULL);
 	label->SetAlign(label->m_align_x, 5, label->m_align_z, NULL);
-	label->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, math::v2(26.0f, 26.0f));
+	scePafWidgetSetFontSize(label, 24.0f, graph::TextStyleAttribute_Point, 0, 0);
 	label->SetStyleAttribute(graph::TextStyleAttribute_Bold, 0, 0, true);
 	label->SetLayoutAttribute(graph::TextLayoutAttribute_TextAlign, info->layoutAlign);
 	label->SetPos(math::v4(info->posX, info->posY, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
@@ -623,10 +621,14 @@ void ButtonAssignHandler::addLabelWidget(const TargetLabelInfo *info, const wcha
 void ButtonAssignHandler::addArrowWidget(const ArrowInfo *info, ui::Widget *parent)
 {
 	ui::Plane *arrow = new ui::Plane(parent, NULL);
-	arrow->SetSize(math::v4(info->width, info->height, 0.0f, 0.0f), NULL, 0x10004, 0, 0.0f, NULL, NULL);
-	arrow->SetPos(math::v4(info->posX, info->posY, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
-	if (info->flip)
-		arrow->SetRot(math::v4(0.0f, 3.1415927f, 0.0f, 0.0f), 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+	math::v4 size(info->width, info->height, 0.0f, 0.0f);
+	arrow->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	math::v4 pos(info->posX, info->posY, 0.0f, 0.0f);
+	arrow->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	if (info->flip) {
+		math::v4 rot(0.0f, 3.1415927f, 0.0f, 0.0f);
+		arrow->SetRot(rot, 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+	}
 	intrusive_ptr<graph::Surface> tex = m_plugin->GetTexture(info->texId);
 	arrow->SetTexture(tex);
 }

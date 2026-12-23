@@ -161,8 +161,8 @@ public:
 
 	ListConfig m_listConfig;
 	unsigned char m_enableCc;
-	unsigned char m_fontType;
-	unsigned char m_charSize;
+	signed char m_fontType;
+	signed char m_charSize;
 	signed char m_charColor;
 	unsigned char m_charEdge;
 	signed char m_charEdgeColor;
@@ -194,9 +194,14 @@ public:
 	};
 
 	struct ArrowInfo {
-		ArrowInfo(float w, float h, float x, float y, const paf::IDParam &tex, bool fl)
-			: width(w), height(h), posX(x), posY(y), texId(tex), flip(fl)
+		ArrowInfo(float w, float h, float x, float y, const paf::IDParam &tex, float fl)
 		{
+			width = w;
+			height = h;
+			posX = x;
+			posY = y;
+			texId = tex;
+			flip = (fl != 0.0f);
 		}
 		float width;
 		float height;

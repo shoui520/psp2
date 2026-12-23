@@ -88,8 +88,6 @@ SceInt32 onPress2(const char *elementId, const char *newValue, ui::Widget *widge
 void onCustomEvent(SceInt32 event)
 {
 	const char *pageId = SceSystemSettingsCore_0277BC7A();
-	if (pageId == NULL)
-		return;
 	string key(pageId);
 	AccessibilityPageHandler *handler = s_handlerMap[key];
 	handler->onCustomEvent(event);
@@ -121,12 +119,12 @@ void accessibilityPluginInit(Plugin *plugin)
 	ClosedCaptionHandler *ccHandler = new ClosedCaptionHandler(plugin);
 	ButtonAssignHandler *btnHandler = new ButtonAssignHandler(plugin);
 
-	s_handlerMap[string("accessibility")] = mainHandler;
-	s_handlerMap[string("zoom")] = zoomHandler;
-	s_handlerMap[string("closed_caption")] = ccHandler;
-	s_handlerMap[string("cc_advanced_settings")] = ccHandler;
-	s_handlerMap[string("button_assign")] = btnHandler;
-	s_handlerMap[string("button_change")] = btnHandler;
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("accessibility"), mainHandler));
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("zoom"), zoomHandler));
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("closed_caption"), ccHandler));
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("cc_advanced_settings"), ccHandler));
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("button_assign"), btnHandler));
+	s_handlerMap.insert(pair<string, AccessibilityPageHandler *>(string("button_change"), btnHandler));
 }
 
 void accessibilityPluginExit(Plugin *plugin)

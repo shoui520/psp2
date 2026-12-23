@@ -103,20 +103,21 @@ void onCloseAppJobComplete(SceInt32 result)
 
 void onCloseAppsConfirmResult(SceInt32 button)
 {
-	if (button != 1) {
+	if (button != 4) {
 		UIManager::reloadElement(s_pendingToggleElement, true);
 		return;
 	}
 
-	Plugin *plugin = Plugin::Find("accessibility_plugin");
 	CommonGuiLayoutDialogParam dlgParam;
+	Plugin *plugin = Plugin::Find("accessibility_plugin");
 	dlgParam.resourcePlugin = plugin;
 	dlgParam.text = plugin->GetString(IDParam("", RCO_ID_MSG_WAIT));
 	dlgParam.layout = SceCommonGuiDialog_2A68B4A4;
 	s_closeAppsWaitDialogId = SceCommonGuiDialog_CCFCD9A6(&dlgParam);
 
 	common::SharedPtr<job::JobItem> item(new CloseAppJob(onCloseAppJobComplete));
-	job::JobQueue::default_queue->Enqueue(item);
+	if (item.get() != NULL)
+		job::JobQueue::default_queue->Enqueue(item);
 }
 
 class CloseAppDialogHandler : public CommonGuiDialogHandler {
@@ -194,12 +195,12 @@ void AccessibilityOverlayWatcher::start(ui::Widget *widget)
 
 void AccessibilityOverlayWatcher::registerCallback(const string &pageId, OverlayCallback cb)
 {
-	s_overlayCallbacks[pageId] = cb;
+	s_overlayCallbacks.insert(pair<string, OverlayCallback>(pageId, cb));
 }
 
 void AccessibilityOverlayWatcher::stop()
 {
-	if (m_widget != NULL) {
+	if (m_widget->m_map_t_listener.find(0x2000000) != m_widget->m_map_t_listener.end()) {
 		m_widget->KillTimer(0x2000000);
 		m_widget = NULL;
 	}
@@ -219,10 +220,8 @@ AccessibilityMainHandler::AccessibilityMainHandler(Plugin *plugin)
 
 AccessibilityMainHandler::~AccessibilityMainHandler()
 {
-	if (m_watcher != NULL) {
-		delete m_watcher;
-		m_watcher = NULL;
-	}
+	delete m_watcher;
+	m_watcher = NULL;
 }
 
 void AccessibilityMainHandler::onPageActivate(const char *pageId, SceInt32 type, ui::Scene *page)
@@ -263,7 +262,7 @@ SceInt32 AccessibilityMainHandler::onPress(const char *elementId, const char *ne
 	CommonGuiLayoutDialogParam dlgParam;
 	dlgParam.resourcePlugin = m_plugin;
 	dlgParam.text = m_plugin->GetString(IDParam("", RCO_ID_MSG_CLOSE_ALL_APPS_CONFIRM));
-	dlgParam.layout = SceCommonGuiDialog_22B17F2B;
+	dlgParam.layout = SceCommonGuiDialog_6CD802FC;
 	dlgParam.handler = new CloseAppDialogHandler();
 	SceCommonGuiDialog_CCFCD9A6(&dlgParam);
 

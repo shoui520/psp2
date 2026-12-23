@@ -6,6 +6,7 @@
 #include <std/string>
 #include <std/stdio.h>
 #include <std/string.h>
+#include <math.h>
 #include <common/char_encoding.h>
 #include <common/string_util.h>
 #include <timer/timer.h>
@@ -67,6 +68,12 @@ static const CcScaleEntry s_ccOpacities[5] = {
 };
 
 static bool s_ccTitleResized = false;
+
+#define FIND_CHILD_HASH(T, parent, idHash) \
+	(((parent)->FindChild(IDParam((idHash)), 0) != NULL && \
+	  (parent)->FindChild(IDParam((idHash)), 0)->IsInherit(T::TypeName())) \
+		? (T *)(parent)->FindChild(IDParam((idHash)), 0) \
+		: (T *)NULL)
 
 template <typename T>
 static inline T *findChildAs(ui::Widget *parent, SceUInt32 idHash)
@@ -136,18 +143,15 @@ void ClosedCaptionHandler::updateWindowColor(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Plane *win = findChildAs<ui::Plane>(scene, RCO_ID_CC_PREVIEW_WINDOW);
+	ui::Plane *win = FIND_CHILD_HASH(ui::Plane, scene, RCO_ID_CC_PREVIEW_WINDOW);
 	if (win != NULL) {
+		float prevAlpha = win->m_meta_alpha;
 		if (m_windowColor == -1) {
 			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 			win->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-		} else if (m_windowColor >= 0 && m_windowColor < 8) {
-			const CcColorEntry &c = s_ccColors[m_windowColor];
-			win->SetColor(c.color, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-			float alpha = lookupOpacity(m_windowOpacity);
-			if (alpha < 0.0f)
-				alpha = 1.0f;
-			win->SetMetaAlpha(alpha, NULL, 0x10003, 0, 0.0f, NULL, NULL);
+		} else {
+			win->SetColor(s_ccColors[m_windowColor].color, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			win->SetMetaAlpha(prevAlpha, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 		}
 	}
 }
@@ -159,10 +163,10 @@ void ClosedCaptionHandler::updateCharBgOpacity(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
@@ -185,10 +189,10 @@ void ClosedCaptionHandler::updateCharBgColor(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
@@ -197,9 +201,10 @@ void ClosedCaptionHandler::updateCharBgColor(ui::Widget *widget)
 
 	math::v4 bgColor;
 	edgeText->GetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, bgColor);
-	math::v4 c = s_ccColors[m_charBgColor].color;
-	c.set_w(bgColor.extract_w());
-	edgeText->SetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, 0, c);
+	float alpha = bgColor.extract_w();
+	bgColor = s_ccColors[m_charBgColor].color;
+	bgColor.set_w(alpha);
+	edgeText->SetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, 0, bgColor);
 }
 
 void ClosedCaptionHandler::updateCharOpacity(ui::Widget *widget)
@@ -209,10 +214,10 @@ void ClosedCaptionHandler::updateCharOpacity(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
@@ -236,19 +241,20 @@ void ClosedCaptionHandler::updateCharEdgeColor(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
-	math::v4 color;
+	math::v4 color(0.0f, 0.0f, 0.0f, 0.0f);
 	edgeText->GetStyleAttribute(graph::TextStyleAttribute_Color, 0, color);
+	float alpha = color.extract_w();
 	if (m_charOpacity == 4) {
 		edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-					    math::v4(1.0f, 1.0f, 1.0f, color.extract_w()));
+					    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	} else {
-		math::v4 c = s_ccColors[m_charEdgeColor].color;
-		c.set_w(color.extract_w());
-		edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, c);
+		color = s_ccColors[m_charEdgeColor].color;
+		color.set_w(alpha);
+		edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 	}
 }
 
@@ -259,17 +265,17 @@ void ClosedCaptionHandler::updateCharEdge(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
-	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Bold, 0, 0, false);
 	math::v4 pos = mainText->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-	math::v4 mainColor;
+	math::v4 mainColor(0.0f, 0.0f, 0.0f, 0.0f);
 	mainText->GetStyleAttribute(graph::TextStyleAttribute_Color, 0, mainColor);
+	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Bold, 0, 0, false);
 	float edgeAlpha = 0.0f;
 
 	switch (m_charEdge) {
@@ -313,19 +319,20 @@ void ClosedCaptionHandler::updateCharColor(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
 
 	math::v4 color;
 	mainText->GetStyleAttribute(graph::TextStyleAttribute_Color, 0, color);
+	float alpha = color.extract_w();
 	if (m_charOpacity == 4) {
 		mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
-					    math::v4(1.0f, 1.0f, 1.0f, color.extract_w()));
+					    math::v4(1.0f, 1.0f, 1.0f, alpha));
 	} else {
-		math::v4 c = s_ccColors[m_charColor].color;
-		c.set_w(color.extract_w());
-		mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, c);
+		color = s_ccColors[m_charColor].color;
+		color.set_w(alpha);
+		mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 	}
 }
 
@@ -336,17 +343,17 @@ void ClosedCaptionHandler::updateCharSize(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
-	float scale = 1.0f;
-	if (m_charSize < 3)
-		scale = s_ccCharSizes[m_charSize].scale;
-	math::v2 sz(s_baseCharSize.extract_x() * scale, s_baseCharSize.extract_y() * scale);
+	float scale = (m_charSize >= 0 && m_charSize < 3) ? s_ccCharSizes[m_charSize].scale : -1.0f;
+	if (scale == -1.0f)
+		scale = s_ccCharSizes[1].scale;
+	math::v2 sz = s_baseCharSize * __builtin_sqrtf(scale);
 	mainText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, sz);
 	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Point, 0, 0, sz);
 }
@@ -358,10 +365,10 @@ void ClosedCaptionHandler::updateCharFont(ui::Widget *widget)
 	ui::Widget *scene = widget->m_scene;
 	if (scene == NULL)
 		return;
-	ui::Text *mainText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_TEXT);
+	ui::Text *mainText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_TEXT);
 	if (mainText == NULL)
 		return;
-	ui::Text *edgeText = findChildAs<ui::Text>(scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
+	ui::Text *edgeText = FIND_CHILD_HASH(ui::Text, scene, RCO_ID_CC_PREVIEW_EDGE_TEXT);
 	if (edgeText == NULL)
 		return;
 
@@ -880,12 +887,16 @@ SceInt32 ClosedCaptionHandler::onPostCreate(const char *elementId, ui::Widget *w
 	if ((sce_paf_strcmp(elementId, "cc_enable") == 0 ||
 	     sce_paf_strcmp(elementId, "cc_content_specified") == 0) &&
 	    !s_ccTitleResized) {
-		ui::Text *title = findChildAs<ui::Text>(widget, "menuitem_title");
-		if (title != NULL) {
-			math::v4 sz = *title->GetSize(0);
-			sz.set_x(sz.extract(0) + 60.0f);
-			title->SetSize(sz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
-			s_ccTitleResized = true;
+		if (widget->FindChild(IDParam(string("menuitem_title")), 0) != NULL) {
+			if (widget->FindChild(IDParam(string("menuitem_title")), 0)->IsInherit(ui::Text::TypeName())) {
+				ui::Text *title = (ui::Text *)widget->FindChild(IDParam(string("menuitem_title")), 0);
+				if (title != NULL) {
+					math::v4 sz = *title->GetSize(0);
+					sz.set_x(sz.extract(0) + 60.0f);
+					title->SetSize(sz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+					s_ccTitleResized = true;
+				}
+			}
 		}
 	}
 
