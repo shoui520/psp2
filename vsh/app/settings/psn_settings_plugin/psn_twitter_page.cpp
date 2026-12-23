@@ -40,7 +40,6 @@ public:
 	bool isTwitterRestricted();
 	bool getNeedReload() const { return m_needReload; }
 	void setNeedReload(bool need) { m_needReload = need; }
-	SceInt32 clearTwitterAppData();
 
 	AppInfoSClientG *m_appInfoClient;
 	bool m_needReload;
@@ -79,33 +78,6 @@ void TwitterSettingsContext::createInstance()
 bool TwitterSettingsContext::isTwitterRestricted()
 {
 	return (!psnAccountManagerIsMasterAccount() && psnAccountManagerIsTwitterRestricted());
-}
-
-SceInt32 TwitterSettingsContext::clearTwitterAppData()
-{
-	AppInfoSClientG client;
-	LsdbQueryCondition cond;
-	cond.key = 0x5142196Bu;
-	cond.op = 3;
-	cond.mask = 0xE0;
-	LsdbValue val;
-	val.type = 0;
-	val.integer = 0xE0;
-	cond.values.push_back(val);
-
-	paf::vector<paf::string> titleIds;
-	client.Initialize();
-	SceInt32 ret = client.FindTitles(&cond, &titleIds, 0);
-	if (ret != 0)
-		return ret;
-
-	for (SceUInt32 i = 0; i < titleIds.size(); ++i) {
-		LsdbValue zeroVal;
-		zeroVal.type = 0;
-		zeroVal.integer = 0;
-		appInfoIpcSetAppInfoValue(&titleIds[i], 0x5142196Bu, &zeroVal, 0x80);
-	}
-	return 0;
 }
 
 /* 0x812822d4: TwitterAppInfoLoadJob */
@@ -715,7 +687,7 @@ void PsnTwitterDeletePage::onDeleteComplete(SceInt32 result)
 	if (result == 0) {
 		TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
 		if (ctx != NULL)
-			ctx->clearTwitterAppData();
+			psnClearTwitterAppData();
 		psnPopPage(this);
 	} else {
 		psnShowErrorDialog(result, NULL);
@@ -730,4 +702,31 @@ PsnPageHandlerBase *psnCreateTwitterPage(void)
 PsnPageHandlerBase *psnCreateTwitterDeletePage(void)
 {
 	return new PsnTwitterDeletePage();
+}
+
+SceInt32 psnClearTwitterAppData(void)
+{
+	AppInfoSClientG client;
+	LsdbQueryCondition cond;
+	cond.key = 0x5142196Bu;
+	cond.op = 3;
+	cond.mask = 0xE0;
+	LsdbValue val;
+	val.type = 0;
+	val.integer = 0xE0;
+	cond.values.push_back(val);
+
+	paf::vector<paf::string> titleIds;
+	client.Initialize();
+	SceInt32 ret = client.FindTitles(&cond, &titleIds, 0);
+	if (ret != 0)
+		return ret;
+
+	for (SceUInt32 i = 0; i < titleIds.size(); ++i) {
+		LsdbValue zeroVal;
+		zeroVal.type = 0;
+		zeroVal.integer = 0;
+		appInfoIpcSetAppInfoValue(&titleIds[i], 0x5142196Bu, &zeroVal, 0x80);
+	}
+	return 0;
 }

@@ -498,6 +498,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/toolchains/libsnc/i32ops.c
 	${PSP2_SRC}/toolchains/libsnc/aeabi_div0.c
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
+	${PSP2_SRC}/sys/sdk/target/src/base64/base64.c
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_main.c
 	${PSP2_SRC}/sys/internal/usermode/src/crt/crt0_start.S
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp

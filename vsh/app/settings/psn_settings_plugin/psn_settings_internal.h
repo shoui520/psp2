@@ -95,10 +95,48 @@ int32_t SceNpManager_4E94274C(void);
 int32_t SceNpManager_D4180D28(void);
 int32_t SceNpManager_DDF30B0E(void *outBuf);
 int32_t SceNpManager_6EA27D2A(SceInt32 reqId);
+int32_t SceNpManager_8D7981D4(void);
+int32_t SceNpManager_82DA7CFD(SceInt32 ctxId, void *outNpId);
+int32_t SceNpManager_7CE94530(SceInt32 ctxId, void *buf, SceSize *ioSize);
+int32_t SceNpManager_2FE3625C(SceInt32 ctxId, void *outInfo, void *outExtra);
+int32_t SceNpManager_80036A44(SceInt32 ctxId);
+int32_t SceNpManager_21F1D18E(void);
+int32_t SceNpManager_A3E472B8(SceInt32 reqId);
+int32_t SceNpManager_6D13F55F(SceInt32 reqId, SceInt32 locale, SceInt32 pageIndex, void *buf,
+			      SceUInt32 maxCount, SceUInt32 *outCount);
+int32_t SceNpManager_A5F0BD9C(SceInt32 reqId, SceInt32 locale, SceInt32 pageIndex, void *buf,
+			      SceUInt32 maxCount, SceUInt32 *outCount);
+int32_t SceNpManager_557D5CC1(SceInt32 reqId, SceInt32 authReqId, SceInt32 entitlementId,
+			      const void *catIdPtr, SceInt32 locale, SceInt32 startOneBased,
+			      void *outIds, void *outUrls, SceInt32 reserved, SceUInt32 maxCount,
+			      SceUInt32 *outCount, SceInt32 *outHasMore);
+int32_t SceNpManager_D6C54CC2(SceInt32 reqId, const void *catIdPtr, SceInt32 locale,
+			      SceInt32 startOneBased, void *outIds, void *outUrls,
+			      SceUInt32 maxCount, SceUInt32 *outCount);
+int32_t SceNpManager_89E693FB(SceInt32 reqId, SceInt32 locale, SceInt32 pageIndex, void *buf,
+			      SceUInt32 maxCount, SceUInt32 *outCount);
+int32_t SceNpManager_28DED5D1(SceInt32 reqId, const void *catIdPtr, SceInt32 locale,
+			      SceInt32 startOneBased, void *outIds, void *outColors, void *outUrls,
+			      SceUInt32 maxCount, SceUInt32 *outCount);
+int32_t SceNpManager_FF0D6501(SceInt32 reqId, const void *npId, SceInt32 flags, void *outProfile);
+int32_t SceNpManager_2BB7D844(SceInt32 reqId, const void *aboutMe, const void *langIds,
+			      const void *statusMsg, const void *avatarId, const void *panelColor,
+			      SceInt32 platformType, const void *panelId, SceInt32 reservedA,
+			      SceInt32 reservedB, void *outProfile, void *outFlagA,
+			      void *outFlagB, void *outFlagC, const void *ticket,
+			      SceSize ticketSize);
+int32_t SceNpManager_D891AB9A(SceInt32 reqId, SceInt32 authReqId, SceInt32 entitlementId,
+			      SceInt32 avatarId, SceInt32 platformType, const void *url);
 int32_t SceNpCommon_F585C86C(void);
 int32_t sceNpCommerce2Init(void);
 int32_t sceNpCommerce2Term(void);
 int32_t sceNpCommerce2AbortReq(SceUInt32 reqId);
+int32_t sceNpCommerce2DestroyReq(SceUInt32 reqId);
+int32_t SceNpCommerce2_AA090F5E(SceUInt32 version, SceUInt32 *outCtxId);
+int32_t SceNpCommerce2_8ECAE666(SceUInt32 ctxId, SceInt32 arg);
+int32_t SceNpCommerce2_71ADF5A6(SceUInt32 ctxId, SceInt32 *outVal);
+int32_t SceNpCommerce2_8F24F115(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_1B0B5798(const void *res, SceUInt32 idx, void *outItem);
 int32_t SceNpCommerce2_115DF6B1(void *outResult, const void *buf, SceSize len);
 int32_t SceNpCommerce2_B37493FA(const void *res, void *outAccount);
 int32_t SceNpCommerce2_9DB36783(const void *account, void *outName);
@@ -109,12 +147,122 @@ int32_t SceNpCommerce2_26602DA1(const void *res, SceUInt32 idx, SceInt32 *outVal
 int32_t SceNpCommerce2_145137BE(SceInt32 *outStatus);
 int32_t SceNpCommerce2_1EC16D19(SceUInt32 ctxId);
 int32_t SceNpCommerce2_34CDA223(void *arg);
+int32_t SceNpCommerce2_624B7A50(void);
+int32_t SceNpCommerce2_BC89C4D3(SceInt32 type);
+int32_t SceNpCommerce2_B75D54D3(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_4A36892A(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_FE0EB375(SceUInt32 reqId, SceInt32 loginType, const char *email, const char *password, SceInt32 authFlags);
+int32_t SceNpCommerce2_C737A929(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_7E3C9196(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_2DC2A0F9(SceUInt32 reqId);
+int32_t SceNpCommerce2_24257016(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_4C1B2B7B(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_518197E0(SceUInt32 reqId, const char *lang);
+int32_t SceNpCommerce2_76DA0D80(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_F40D2B1E(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_F50D7BE4(SceUInt32 reqId, const char *lang);
+int32_t SceNpCommerce2_749C8571(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_45ACE466(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_D09A38DA(SceUInt32 reqId);
+int32_t SceNpCommerce2_86405E79(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_4BE534B6(const void *res, SceUInt32 idx, void *outCountry);
+int32_t SceNpCommerce2_BDECB406(const void *country, SceUInt32 idx, const char **outLang);
+int32_t SceNpCommerce2_E324B61B(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_12467D66(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_AFD1BEE5(SceUInt32 reqId, const char *lang);
+int32_t SceNpCommerce2_F764DBA5(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_0CA0B23F(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_7DB5D84A(SceUInt32 reqId, const char *loginId);
+int32_t SceNpCommerce2_F4DD3FD8(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_2FC09E2B(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_A4C52416(SceUInt32 reqId, const char *newPw, const char *oldPw);
+int32_t SceNpCommerce2_9C1C168D(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_8E4CB649(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_513940B4(SceUInt32 reqId, const char *pw);
+int32_t SceNpCommerce2_F8D3F362(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_22640144(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_C9C5EBF7(SceUInt32 reqId);
+int32_t SceNpCommerce2_B70BF176(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_C3B1179E(const void *res, SceUInt32 idx, void *outProv);
+int32_t SceNpCommerce2_F682B145(const void *prov, SceUInt32 idx, void *outCity);
+int32_t SceNpCommerce2_27E08EFA(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_DDB75C18(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_68CF4B6B(SceUInt32 reqId);
+int32_t SceNpCommerce2_53235A9F(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_3DF0BC8F(const void *res, void *outName);
+int32_t SceNpCommerce2_693EAE89(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_E6BB6285(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_BD0555F8(SceUInt32 reqId, const char *first, SceSize firstLen,
+				const char *last, SceSize lastLen, const char *mid,
+				SceSize midLen, SceInt32 gender);
+int32_t SceNpCommerce2_CAC11D21(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_9FA3DB36(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_D7B43E47(SceUInt32 reqId);
+int32_t SceNpCommerce2_027A054E(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_984036CB(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_97BE12D0(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_F9730784(SceUInt32 reqId, const char *postalCode);
+int32_t SceNpCommerce2_9FB0D052(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_4E4A2898(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_E16A3E4F(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_D4D3D6D2(SceUInt32 reqId, const void *addrParam);
+int32_t SceNpCommerce2_AC9457D4(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_9E1F6D58(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_8EDA59C2(SceUInt32 reqId);
+int32_t SceNpCommerce2_F762E758(void *outRes, const void *buf, SceSize len);
+int32_t SceNpCommerce2_447274CD(const void *res, void *outOptin);
+int32_t SceNpCommerce2_1729CBC6(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_BC05DE41(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_81C509DA(SceUInt32 reqId, SceInt32 optin1, SceInt32 optin2);
+int32_t SceNpCommerce2_5402711A(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_6632CE20(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_10B76A6F(SceUInt32 reqId, const char *subId, SceInt32 contentRestrict,
+				SceInt32 chatRestrict, SceInt32 hasLimit, SceInt32 limit);
+int32_t SceNpCommerce2_9A24EB17(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_92DF40CC(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_4FB61A81(SceUInt32 reqId, const char *subId, const char *newPw);
+int32_t SceNpCommerce2_07C16199(SceUInt32 ctxId, SceUInt32 *outReqId);
+int32_t SceNpCommerce2_B7387C96(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+int32_t SceNpCommerce2_D35F548B(SceUInt32 reqId);
+int32_t SceNpCommerce2_5953F48D(void *outRes, const void *buf, SceSize len);
+int32_t SceNpManager_1796CD2E(void);
+int32_t SceNpManager_BB384A4D(void);
+int32_t SceNpManager_6CDB2AEC(const char *loginId, SceInt32 flags, SceInt32 mode);
+int32_t SceNpKdc_26F8A1B9(SceSize memSize, void *mem);
+int32_t SceNpKdc_C3B78C87(void);
+int32_t SceNpKdc_06CB1007(void);
+int32_t SceNpKdc_D8903721(void *outRes, SceInt32 *outStatus, const char *encPw);
+int32_t SceNpKdc_23521D81(void *outRes, SceInt32 *outStatus, const char *encPw, SceInt32 flags);
+int32_t mlndl_C2783A9F(void);
+int32_t sceMlnDrmExecActivation(void *outRes, SceInt32 *outStatus, const char *encPw);
+int32_t sceMlnDrmExecDeactivation(void *outRes, SceInt32 *outStatus, const char *encPw, SceInt32 flags);
+int32_t scePsmDrmKdcInit(SceSize memSize, void *mem, const char *path);
+int32_t SceDrmPsmKdc_5380412F(void);
+int32_t SceDrmPsmKdc_7EE0F1BC(void);
+int32_t SceDrmPsmKdc_4321FAB4(const void *ticket, SceSize ticketSize, SceInt32 *outTotal, SceInt32 *outUsed);
+int32_t SceDrmPsmKdc_BEDD3A8B(const void *ticket, SceSize ticketSize, SceInt32 *outTotal, SceInt32 *outUsed);
+int32_t SceDrmPsmKdc_A4B7788D(const void *ticket, SceSize ticketSize, SceInt32 *outTotal, SceInt32 *outUsed);
+int32_t sceNpSnsFacebookDialogGetStatus(void);
+int32_t sceNpSnsFacebookDialogGetResult(void *result);
+int32_t sceNpSnsFacebookDialogTerm(void);
+int32_t SceNpSnsFacebook_06A167FC(void);
+int32_t sceTwDialogInit(const void *param);
+int32_t sceTwDialogGetStatus(void);
+int32_t sceTwDialogGetResult(void *result);
+int32_t sceTwDialogTerm(void);
+int32_t sceNetCheckDialogGetStatus(void);
+int32_t sceNetCheckDialogGetResult(void *result);
+int32_t sceNetCheckDialogTerm(void);
+void *SceSystemSettingsCore_51A8F9FA(void);
+int32_t SceNpActivityNet_35B49CA4(int context);
+int32_t SceNpFriendPrivacyLevel_CA5CCFC3(int ctxId);
 
 /* Shared settings helper */
 paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
 }
 
 void endTextFieldEdit(void);
+SceInt32 psnClearTwitterAppData(void);
 
 /* Donor C++ namespaces */
 namespace fl_dlg {
@@ -304,7 +452,16 @@ void psnAccountManagerSetActivation(SceInt32 contentType, bool activate, PsnAsyn
 bool psnAccountManagerHasAccount(void);
 const char *psnAccountManagerGetCountryCode(void);
 const char *psnAccountManagerGetAccountLangCode(void);
-const char *psnAccountManagerGetLangCode(SceInt32 locale);
+static inline const char *psnAccountManagerGetLangCode(SceInt32 locale)
+{
+	static const char *const kLangCodes[20] = {
+		"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko",
+		"zh-t", "zh-s", "fi", "sv", "da", "no", "pl", "pt-b", "en-g", "tr"
+	};
+	if (static_cast<SceUInt32>(locale) < 20u)
+		return kLangCodes[locale];
+	return NULL;
+}
 void psnAccountManagerSetLocale(SceInt32 locale);
 SceInt32 psnAccountManagerGetAvatarId(void);
 SceInt32 psnAccountManagerGetPanelId(void);
@@ -384,7 +541,11 @@ void psnAccountManagerCheckLanguageEula(SceInt32 locale, PsnAsyncCallback *cb);
 void psnAccountManagerAcceptLanguageEula(SceInt32 locale, PsnAsyncCallback *cb);
 void psnAccountManagerSetLanguage(SceInt32 locale, PsnAsyncCallback *cb);
 void psnAccountManagerChangeSigninId(const paf::wstring *newId, PsnAsyncCallback *cb);
-void psnAccountManagerChangeAccountPassword(const paf::wstring *newPw, PsnAsyncCallback *cb);
+static inline void psnAccountManagerChangeAccountPassword(const paf::wstring *newPw, PsnAsyncCallback *cb)
+{
+	if (newPw != NULL)
+		psnAccountManagerChangePassword(*newPw, cb);
+}
 void psnAccountManagerSetName(const paf::wstring *firstName, const paf::wstring *lastName, PsnAsyncCallback *cb);
 void psnAccountManagerSetAddress(const paf::wstring *addr1, const paf::wstring *addr2,
 	const paf::wstring *addr3, const paf::wstring *city, const paf::wstring *state,
@@ -395,15 +556,87 @@ SceInt32 psnAccountManagerGetLastServerError(void);
 extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
+class PsnCommerce2Request {
+public:
+	typedef SceInt32 (*CreateReqFn)(SceUInt32 ctxId, SceUInt32 *outReqId);
+	typedef SceInt32 (*RecvFn)(SceUInt32 reqId, void *buf, SceSize bufSize, SceSize *outSize);
+
+	PsnCommerce2Request(const char *name, CreateReqFn createFn, RecvFn recvFn)
+		: m_name(name), m_refCount(0), m_createFn(createFn), m_recvFn(recvFn) {}
+	virtual ~PsnCommerce2Request() {}
+	virtual SceInt32 send(SceUInt32 reqId) = 0;
+
+	const char *m_name;
+	SceInt32 m_refCount;
+	CreateReqFn m_createFn;
+	RecvFn m_recvFn;
+};
+
+class PsnCommerce2Callback {
+public:
+	PsnCommerce2Callback() : m_refCount(0) {}
+	virtual ~PsnCommerce2Callback() {}
+	virtual void onCommerce2Complete(SceInt32 result, PsnCommerce2Request *req,
+					 const void *buf, SceSize size) = 0;
+
+	SceInt32 m_refCount;
+};
+
+class PsnHttpXmlRequest {
+public:
+	explicit PsnHttpXmlRequest(const char *name) : m_name(name) {}
+	virtual ~PsnHttpXmlRequest() {}
+	virtual SceInt32 execute(SceInt32 reqId) = 0;
+
+	const char *m_name;
+};
+
+class PsnHttpXmlCallback {
+public:
+	virtual ~PsnHttpXmlCallback() {}
+	virtual void onHttpXmlComplete(SceInt32 result, PsnHttpXmlRequest *req) = 0;
+};
+
 void psnCommerce2Init(void);
 void psnCommerce2ResetState(void);
 void psnCommerce2Abort(void);
 void psnCommerce2Term(void);
 bool psnCommerce2IsBusy(void);
+void psnCommerce2Enqueue(PsnCommerce2Request *req, PsnCommerce2Callback *cb);
+SceUInt32 psnCommerce2GetErrorFlags(void);
+SceInt32 psnCommerce2GetSessionInfo(void);
 void psnHttpXmlInit(void);
+void psnHttpXmlResetState(void);
 void psnHttpXmlAbort(void);
 void psnHttpXmlTerm(void);
 bool psnHttpXmlIsBusy(void);
+void psnHttpXmlEnqueue(PsnHttpXmlRequest *req, PsnHttpXmlCallback *cb);
+PsnHttpXmlRequest *psnHttpXmlCreateGetAvatarCategories(SceInt32 locale);
+void psnHttpXmlGetCategoriesResult(PsnHttpXmlRequest *req, SceUInt32 *outCount, void **outData);
+PsnHttpXmlRequest *psnHttpXmlCreateGetAvatarList(SceInt32 catId, SceInt32 locale,
+						 SceInt32 startIndex, SceUInt32 maxCount,
+						 SceInt32 authReqId, SceInt32 entitlementId);
+void psnHttpXmlGetAvatarListResult(PsnHttpXmlRequest *req, SceInt32 *outCatId, SceInt32 *outStart,
+				   void **outIds, void **outUrls, SceUInt32 *outMax,
+				   SceUInt32 *outCount, SceInt32 *outHasMore);
+PsnHttpXmlRequest *psnHttpXmlCreateGetPanelCategories(SceInt32 locale);
+PsnHttpXmlRequest *psnHttpXmlCreateGetPanelList(SceInt32 catId, SceInt32 locale,
+						SceInt32 startIndex, SceUInt32 maxCount);
+void psnHttpXmlGetPanelListResult(PsnHttpXmlRequest *req, SceInt32 *outCatId, SceInt32 *outStart,
+				  void **outIds, void **outUrls, void **outColors,
+				  SceUInt32 *outMax, SceUInt32 *outCount);
+PsnHttpXmlRequest *psnHttpXmlCreateGetProfile(SceInt32 flags);
+void psnHttpXmlGetProfileResult(PsnHttpXmlRequest *req, void **outProfile);
+PsnHttpXmlRequest *psnHttpXmlCreateUpdateProfile(const char *aboutMe, const SceInt32 *langIds,
+						 const char *statusMsg, const SceInt32 *avatarId,
+						 const void *panelColor, SceInt32 platformType,
+						 const SceInt32 *panelId);
+void psnHttpXmlGetUpdateProfileResult(PsnHttpXmlRequest *req, void **outProfile);
+PsnHttpXmlRequest *psnHttpXmlCreateSetAvatar(SceInt32 avatarId, const char *url,
+					     SceInt32 platformType, SceInt32 authReqId,
+					     SceInt32 entitlementId);
+void psnHttpXmlGetSetAvatarResult(PsnHttpXmlRequest *req, SceInt32 *outAvatarId,
+				  const char **outUrl);
 void psnNetCtlInit(void);
 void psnNetCtlTerm(void);
 SceInt32 psnNetCtlGetInitResult(void);
