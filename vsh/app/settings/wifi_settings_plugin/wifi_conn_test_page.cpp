@@ -143,10 +143,8 @@ public:
 
 	SceInt32 RunHttpCheck(void);
 	void OnHttpCheckDone(SceInt32 result);
-	void OnNpSigninDone(SceInt32 result);
 	void OnInetEvent(SceInt32 eventType, SceInt32 arg);
 	void OnAdhocEvent(SceInt32 eventType, SceInt32 arg);
-	void OnStepTimeout(void);
 
 private:
 	class HttpConnectionJob : public job::JobItem {
@@ -925,66 +923,62 @@ SceInt32 WifiApConnTestPageHandler::StartNpSigninJob(void)
 	return 0;
 }
 
-void WifiApConnTestPageHandler::OnNpSigninDone(SceInt32 result)
+void WifiApConnTestPageHandler::OnNpSigninDoneCb(SceInt32 result, void *userData)
 {
-	m_npJobDone = 1;
+	WifiApConnTestPageHandler *self = (WifiApConnTestPageHandler *)userData;
+	self->m_npJobDone = 1;
 	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
-	if (m_canceled) {
-		RegisterNetCtlHandlers();
-		m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
+	if (self->m_canceled) {
+		self->RegisterNetCtlHandlers();
+		self->m_waitingDisconnect = (ctl->InetDisconnect() >= 0);
 		return;
 	}
-	m_psnDone = true;
-	if (m_errorCode == (SceInt32)0x80102327) {
+	self->m_psnDone = true;
+	if (self->m_errorCode == (SceInt32)0x80102327) {
 		const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
 		if (s != NULL)
-			m_psnSignin = s;
-		m_step = 8;
+			self->m_psnSignin = s;
+		self->m_step = 8;
 		UIManager::reloadElement("id_psn_signin", false);
 		return;
 	}
-	if (m_npTimedOut) {
+	if (self->m_npTimedOut) {
 		const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
 		if (s != NULL)
-			m_psnSignin = s;
+			self->m_psnSignin = s;
 		UIManager::reloadElement("id_psn_signin", false);
-		FinishTestUi();
-		if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-			m_errorCode = (SceInt32)0x80102324;
-			ShowErrorDetail((SceInt32)0x80102324);
+		self->FinishTestUi();
+		if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+			self->m_errorCode = (SceInt32)0x80102324;
+			self->ShowErrorDetail((SceInt32)0x80102324);
 		}
 		return;
 	}
-	StopStepTimer();
+	self->StopStepTimer();
 	if (result != 0) {
 		const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
 		if (s != NULL)
-			m_psnSignin = s;
+			self->m_psnSignin = s;
 		UIManager::reloadElement("id_psn_signin", false);
-		FinishTestUi();
-		if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-			m_errorCode = result;
-			ShowErrorDetail(result);
+		self->FinishTestUi();
+		if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+			self->m_errorCode = result;
+			self->ShowErrorDetail(result);
 		}
 		return;
 	}
 	const wchar_t *ok = wifiGetString(IDParam(0x491D8A5Au));
 	if (ok != NULL)
-		m_psnSignin = ok;
+		self->m_psnSignin = ok;
 	UIManager::reloadElement("id_psn_signin", false);
-	m_natDone = false;
-	m_step = 4;
-	ScrollToStep(4);
+	self->m_natDone = false;
+	self->m_step = 4;
+	self->ScrollToStep(4);
 	const wchar_t *chk = wifiGetString(IDParam(0x5E258065u));
 	if (chk != NULL)
-		m_natType = chk;
+		self->m_natType = chk;
 	UIManager::reloadElement("id_nat_type", false);
-	StartStepTimer();
-}
-
-void WifiApConnTestPageHandler::OnNpSigninDoneCb(SceInt32 result, void *userData)
-{
-	((WifiApConnTestPageHandler *)userData)->OnNpSigninDone(result);
+	self->StartStepTimer();
 }
 
 SceInt32 WifiApConnTestPageHandler::StartHttpJob(void)
@@ -1571,29 +1565,30 @@ void WifiApConnTestPageHandler::OnMainThreadTickCb(void *userData)
 	}
 }
 
-void WifiApConnTestPageHandler::OnStepTimeout(void)
+void WifiApConnTestPageHandler::OnStepTimeoutCb(SceInt32, ui::Handler *, ui::Event *, void *userData)
 {
+	WifiApConnTestPageHandler *self = (WifiApConnTestPageHandler *)userData;
 	WifiNetCtl *ctl = WifiNetCtl::GetInstance();
 	ctl->ClearInetHandler();
 	ctl->ClearEventHandler();
 
 	SceInt32 errCode = 0;
-	switch (m_step) {
+	switch (self->m_step) {
 	case 3:
-		m_npTimedOut = true;
-		if (m_npJob != NULL && m_npJobDone == 0)
-			m_npJob->AbortAndCancel();
+		self->m_npTimedOut = true;
+		if (self->m_npJob != NULL && self->m_npJobDone == 0)
+			self->m_npJob->AbortAndCancel();
 		return;
 	case 1:
-		m_obtainIpDone = true;
+		self->m_obtainIpDone = true;
 		{
 			const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
 			if (s != NULL)
-				m_obtainIp = s;
+				self->m_obtainIp = s;
 		}
-		if (m_ipPhase == 2) {
+		if (self->m_ipPhase == 2) {
 			errCode = (SceInt32)0x80102320;
-		} else if (m_ipPhase == 4) {
+		} else if (self->m_ipPhase == 4) {
 			WifiApInfo *ap = wifiGetSelectedSavedAp();
 			errCode = (ap != NULL && ap->security == 1) ? (SceInt32)0x80102322 : (SceInt32)0x80102321;
 		} else {
@@ -1602,32 +1597,27 @@ void WifiApConnTestPageHandler::OnStepTimeout(void)
 		UIManager::reloadElement("id_obtain_ipaddress", false);
 		return;
 	case 4:
-		m_natDone = true;
+		self->m_natDone = true;
 		{
 			const wchar_t *s = wifiGetString(IDParam(0x2486D6FCu));
 			if (s != NULL)
-				m_natType = s;
+				self->m_natType = s;
 		}
 		UIManager::reloadElement("id_nat_type", false);
 		return;
 	case 5:
 	case 6:
 		ctl->AbortBandwidthTest();
-		m_errorCode = (SceInt32)0x80102326;
+		self->m_errorCode = (SceInt32)0x80102326;
 		return;
 	default:
-		FinishTestUi();
-		if (m_errorCode != (SceInt32)0x80102327 && !m_canceled) {
-			m_errorCode = errCode;
-			ShowErrorDetail(errCode);
+		self->FinishTestUi();
+		if (self->m_errorCode != (SceInt32)0x80102327 && !self->m_canceled) {
+			self->m_errorCode = errCode;
+			self->ShowErrorDetail(errCode);
 		}
 		return;
 	}
-}
-
-void WifiApConnTestPageHandler::OnStepTimeoutCb(SceInt32, ui::Handler *, ui::Event *, void *userData)
-{
-	((WifiApConnTestPageHandler *)userData)->OnStepTimeout();
 }
 
 SceInt32 WifiApConnTestPageHandler::CheckApConnectDetail(void)

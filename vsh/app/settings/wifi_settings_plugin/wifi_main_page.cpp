@@ -64,7 +64,8 @@ public:
 	void OnInetEvent(SceInt32 eventType);
 	void OnAdhocEvent(SceInt32 eventType);
 	void OnWaitDialogCancel(SceInt32 dialogId);
-	void OnWaitDialogOpen(void);
+	SceInt32 OnWaitDialogOpen(SceInt32 dialogId);
+	static SceInt32 OnWaitDialogOpenCb(SceInt32 dialogId, void *userData);
 
 private:
 	class ErrResumeHandler : public CommonGuiDialogHandler {
@@ -500,7 +501,8 @@ SceInt32 WifiMainPageHandler::StartConnectFlow(void)
 		wifiClosePasswordDialog();
 		g_passwordDialogOpen = 0;
 		m_waitDialogId = wifiShowProgressDialog(paf::IDParam(0x632B6733u), NULL, NULL);
-		OnWaitDialogOpen();
+		if (m_waitDialogId >= 0)
+			wifiRegisterDialogOpenCallback(m_waitDialogId, OnWaitDialogOpenCb, this);
 	}
 	return ret;
 }
@@ -797,8 +799,9 @@ void WifiMainPageHandler::RefreshAll(void)
 	EnableAllApElements();
 }
 
-void WifiMainPageHandler::OnWaitDialogOpen(void)
+SceInt32 WifiMainPageHandler::OnWaitDialogOpen(SceInt32 dialogId)
 {
+	(void)dialogId;
 	SceInt32 ret;
 	if (WifiNetCtl::GetInstance()->IsAdhocConnectedOrConnecting() == 1) {
 		ret = WifiNetCtl::GetInstance()->AdhocDisconnect();
@@ -823,6 +826,12 @@ void WifiMainPageHandler::OnWaitDialogOpen(void)
 	} else {
 		StartConnTimeoutTimer(30000.0f);
 	}
+	return 0;
+}
+
+SceInt32 WifiMainPageHandler::OnWaitDialogOpenCb(SceInt32 dialogId, void *userData)
+{
+	return ((WifiMainPageHandler *)userData)->OnWaitDialogOpen(dialogId);
 }
 
 void WifiMainPageHandler::OnWaitDialogCancel(SceInt32 dialogId)

@@ -114,7 +114,7 @@ void PsnAvatarPage::onPreCreate(void)
 
 void PsnAvatarPage::onPageClose(void)
 {
-	psnAbortAllJobs();
+	psnAccountManagerStop();
 	psnTermImageGridListView();
 	paf::ui::Widget *list = m_pageWidget->FindChild(paf::IDParam(0x2CBC58BAu), 0);
 	if (list != NULL)

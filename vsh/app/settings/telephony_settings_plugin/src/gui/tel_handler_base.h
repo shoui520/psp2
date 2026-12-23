@@ -38,7 +38,7 @@ public:
 	virtual SceInt32 OnCheckVisible(const char *elementId, bool *outVisible)
 	{
 		(void)elementId;
-		*outVisible = true;
+		(void)outVisible;
 		return 0;
 	}
 	virtual SceInt32 OnPreCreate(const char *elementId, Element *element) { return 0; }

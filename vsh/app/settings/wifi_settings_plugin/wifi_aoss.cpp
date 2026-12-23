@@ -29,7 +29,6 @@ public:
 	SceInt32 Start(void (*onFinish)(SceInt32, void *), void *userData);
 	SceInt32 RunSequencer(void);
 	void OnSequencerFinish(SceInt32 result);
-	void OnProgressBarTick(ui::Handler *bar);
 	void OnConnectRetryTimeout(void);
 	void OnConnectTotalTimeout(void);
 	void OnConnectDialogOpen(void);
@@ -430,30 +429,26 @@ SceInt32 WifiAossController::OpenCancelingPage(void)
 	return 0;
 }
 
-void WifiAossController::OnProgressBarTick(ui::Handler *bar)
+void WifiAossController::OnProgressBarTimerCb(SceInt32, ui::Handler *bar, ui::Event *, void *userData)
 {
+	WifiAossController *self = (WifiAossController *)userData;
 	if (bar == NULL || !((ui::Widget *)bar)->IsInherit(ui::ProgressBar::TypeName()))
 		return;
 	ui::ProgressBar *pb = (ui::ProgressBar *)bar;
-	float next = m_progressValue + 0.01f;
+	float next = self->m_progressValue + 0.01f;
 	pb->SetValue(next, false);
 	if (next >= 1.0f) {
-		m_progressValue = 0.0f;
+		self->m_progressValue = 0.0f;
 		pb->KillTimer(0x02000001);
-		if (m_lastError != 0) {
-			wifiShowErrorDialog(IDParam(0xC51AA4A4u), m_lastError, new ErrorDialogHandler(this), NULL);
+		if (self->m_lastError != 0) {
+			wifiShowErrorDialog(IDParam(0xC51AA4A4u), self->m_lastError, new ErrorDialogHandler(self), NULL);
 		} else {
-			CloseCurrentPage();
-			OpenFinishedPage();
+			self->CloseCurrentPage();
+			self->OpenFinishedPage();
 		}
 	} else {
-		m_progressValue = next;
+		self->m_progressValue = next;
 	}
-}
-
-void WifiAossController::OnProgressBarTimerCb(SceInt32, ui::Handler *self, ui::Event *, void *userData)
-{
-	((WifiAossController *)userData)->OnProgressBarTick(self);
 }
 
 void WifiAossController::OnSearchTimeoutCb(SceInt32, ui::Handler *, ui::Event *, void *userData)
