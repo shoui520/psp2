@@ -17,6 +17,7 @@
 #include <widget/core/event.h>
 #include <widget/w_scene.h>
 #include <element_types.h>
+#include <data_accessor/data_accessor.h>
 #include <ui_manager/ui_manager.h>
 #include <common_gui_dialog/common_gui_dialog.h>
 #include <telephony_internal.h>
@@ -34,6 +35,7 @@ extern "C" {
 int32_t sceSblQafMgrIsAllowMinimumDebugMenuDisplay(void);
 int32_t vshSblUtMgrHasComTestFlag(void);
 int32_t vshSblUtMgrHasStoreFlag(void);
+DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
 int32_t vshSysconIsIduMode(void);
 int32_t scePowerCancelRequest(void);
 int32_t SceShellUtil_8B69AD27(int32_t state);
@@ -459,6 +461,13 @@ public:
 	FlightModeWwanHelper *m_wwan;
 };
 
+/* 0x810c25a4 */
+void onDatetimeAuthDone(SceInt32 result)
+{
+	if (result == 0)
+		UIManager::open("datetime_settings.xml", NULL, 0);
+}
+
 /* 0x810c2630 */
 void onSystemAuthComplete(SceInt32 result, void *userData)
 {
@@ -557,6 +566,31 @@ SceInt32 onSystemSettingsPress(const char *elementId, const char *newValue, ui::
 		common::SharedPtr<job::JobItem> job(
 			new FlightModeJob(widget->m_parent, newValue, dialogId));
 		job::JobQueue::default_queue->Enqueue(job);
+		return 0;
+	}
+
+	if (sce_paf_strcmp(elementId, "datetime_settings") == 0) {
+		SceInt32 restrictMode = 0;
+		SceInt32 ret = SceSystemSettingsCore_51A8F9FA()->getInt(
+			"/CONFIG/SECURITY/PARENTAL/restrict_mode", &restrictMode);
+		if (ret != 0)
+			return ret;
+		if (restrictMode > 0) {
+			Plugin::InitParam param;
+			param.name = "auth_plugin";
+			param.caller_name = "system_settings_plugin";
+			param.set_param_func = AuthPluginPreInit;
+			param.init_func = AuthPluginInit;
+			param.start_func = AuthPluginStart;
+			param.stop_func = AuthPluginStop;
+			param.exit_func = AuthPluginTerm;
+			param.resource_file = "vs0:vsh/common/auth_plugin.rco";
+			param.draw_priority = 100;
+			param.param = (void *)onDatetimeAuthDone;
+			param.arguments["type"] = Plugin::Argument(0);
+			Plugin::LoadAsync(param, onSystemAuthPluginLoaded, 0);
+			return (SceInt32)0x8010084Cu;
+		}
 		return 0;
 	}
 
