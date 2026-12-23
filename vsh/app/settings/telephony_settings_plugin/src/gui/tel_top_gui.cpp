@@ -33,14 +33,22 @@ struct TopMenuItemState {
 	const char *elementId;
 };
 
+static const char *kElemOperatorSettings = "telephony_operator_settings_button";
+static const char *kElemDataRoaming = "switch_data_roaming";
+static const char *kElemGenConn = "switch_generation_connection";
+static const char *kElemSimUnlock = "telephony_sim_unlock_button";
+static const char *kElemApnSettings = "telephony_apn_settings_button";
+static const char *kElemSimSettings = "telephony_sim_settings_button";
+static const char *kElemFirmUpdate = "telephony_firm_update_button";
+
 static TopMenuItemState s_topMenuItems[7] = {
-	{ 0, 0x1002, "telephony_operator_settings_button" },
-	{ 1, 2, "switch_data_roaming" },
-	{ 2, 2, "switch_generation_connection" },
-	{ 3, 3, "telephony_sim_unlock_button" },
-	{ 4, 3, "telephony_apn_settings_button" },
-	{ 5, 2, "telephony_sim_settings_button" },
-	{ 6, 3, "telephony_firm_update_button" }
+	{ 0, 0x1002, kElemOperatorSettings },
+	{ 1, 2, kElemDataRoaming },
+	{ 2, 2, kElemGenConn },
+	{ 3, 3, kElemSimUnlock },
+	{ 4, 3, kElemApnSettings },
+	{ 5, 2, kElemSimSettings },
+	{ 6, 3, kElemFirmUpdate }
 };
 
 } /* namespace */

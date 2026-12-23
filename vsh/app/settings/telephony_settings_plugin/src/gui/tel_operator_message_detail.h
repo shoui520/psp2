@@ -3,12 +3,14 @@
 
 #include <widget/w_text.h>
 #include "tel_apn_list_gui.h"
+#include "tel_footer_bar.h"
 
 namespace telephony {
 namespace settings {
 
 class TelOperatorMessageDetail : public TelHandlerEventMixin<TelOperatorMessageDetail>,
-				 public TelGuiObservable {
+				 public TelGuiObservable,
+				 public TelFooterBarCallback {
 public:
 	TelOperatorMessageDetail();
 	virtual ~TelOperatorMessageDetail();
@@ -26,9 +28,10 @@ public:
 	virtual int Terminate();
 
 	virtual void OnLinkPressed(int type, paf::ui::Handler *handler, paf::ui::Event *event, void *userData);
+	virtual void OnFooterButtonPressed(int index);
 
 private:
-	virtual void ParseLinks(const paf::wstring &body, paf::ui::Text *text);
+	void ParseLinks(const paf::wstring &body, paf::ui::Text *text);
 	bool HasUrlPrefix(const paf::wstring &text);
 
 	TelSmsMessage m_message;

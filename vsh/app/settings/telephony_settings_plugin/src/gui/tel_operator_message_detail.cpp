@@ -13,7 +13,8 @@ namespace settings {
 namespace {
 
 enum {
-	kEventPageClosed = 0x1000B
+	kEventPageClosed = 0x1000B,
+	kEventDeleteMessage = 0x10055
 };
 
 static const wchar_t *const kUrlPrefixes[] = {
@@ -258,6 +259,16 @@ void TelOperatorMessageDetail::OnLinkPressed(int type, paf::ui::Handler *handler
 
 	if (!uri.empty())
 		sceAppMgrLaunchAppByUri(0x120000, uri.c_str());
+}
+
+/* 0x81101FAE */
+void TelOperatorMessageDetail::OnFooterButtonPressed(int index)
+{
+	if (index == 0) {
+		TelEventWithPayload<TelSmsMessageId> ev(kEventDeleteMessage, 2, m_message.GetMessageId());
+
+		NotifyObservers(ev);
+	}
 }
 
 } /* namespace settings */
