@@ -196,3 +196,17 @@ int32_t SignupLanguageModel::FindByCode(const char *code)
 	}
 	return -1;
 }
+
+const char *SignupCountryModel::GetCountryCode(int32_t index)
+{
+	const SignupCountryEntry *entry = QuickSignupCountryTableGet(index);
+	if (entry == NULL)
+		return NULL;
+	return reinterpret_cast<const char *>(&entry->code);
+}
+
+const char *SignupLanguageModel::GetLanguageCode(int32_t index)
+{
+	int32_t id = GetLanguageId(index);
+	return id != -1 ? s_langCodes[id] : NULL;
+}

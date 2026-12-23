@@ -28,7 +28,8 @@ SignupFooterBar::~SignupFooterBar()
 void SignupFooterBar::Init(Widget *parent, Callback1<int32_t> *onButton)
 {
 	m_onButton = onButton;
-	if (QuickSignupTemplateOpen(parent, IDParam(0xEB67F49FU), Plugin::TemplateOpenParam()) < 0)
+	int32_t result = QuickSignupTemplateOpen(parent, IDParam(0xEB67F49FU), Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	m_background = static_cast<ListEdge *>(parent->FindChild(IDParam(0xCCA8F3EEU), 0));
@@ -101,24 +102,26 @@ public:
 		float fontSize;
 		textW->GetStyleAttribute(TextStyleAttribute_Point, 0, fontSize);
 		uint32_t lineCount;
-		if (fontSize == 24.0f || (textW->GetLineCount(lineCount), lineCount <= 1)) {
-			textW->DeleteEventListener(0x100004, this);
-			textW->Show(0xff, NULL, NULL, 0.0f);
-			return 0;
+		if (fontSize != 24.0f) {
+			textW->GetLineCount(lineCount);
+			if (lineCount > 1) {
+				scePafWidgetSetFontSize(textW, 24.0f, TextStyleAttribute_Point, 0, 0);
+				if (m_targetWidth > 0.0f) {
+					math::v4 size = *textW->GetSize(0);
+					size.set_x(m_targetWidth);
+					textW->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+				}
+				if (m_posDeltaX > 0.0f) {
+					math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+					math::v4 pos = textW->GetPos(0, NULL, zero);
+					pos.set_x(pos.extract_x() + m_posDeltaX);
+					textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+				}
+				return 0;
+			}
 		}
-
-		scePafWidgetSetFontSize(textW, 24.0f, TextStyleAttribute_Point, 0, 0);
-		if (m_targetWidth > 0.0f) {
-			math::v4 size = *textW->GetSize(0);
-			size.set_x(m_targetWidth);
-			textW->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		}
-		if (m_posDeltaX > 0.0f) {
-			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			math::v4 pos = textW->GetPos(0, NULL, zero);
-			pos.set_x(pos.extract_x() + m_posDeltaX);
-			textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-		}
+		textW->DeleteEventListener(0x100004, this);
+		textW->Show(0xff, NULL, NULL, 0.0f);
 		return 0;
 	}
 
@@ -150,8 +153,10 @@ SignupHeaderBar::~SignupHeaderBar()
 
 void SignupHeaderBar::Open(Widget *parent)
 {
-	if (QuickSignupTemplateOpen(parent, IDParam(0x9879D3D9U), Plugin::TemplateOpenParam()) >= 0)
-		m_titleWidget = parent->FindChild(IDParam(0x5990D060U), 0);
+	int32_t result = QuickSignupTemplateOpen(parent, IDParam(0x9879D3D9U), Plugin::TemplateOpenParam());
+	if (result < 0)
+		return;
+	m_titleWidget = parent->FindChild(IDParam(0x5990D060U), 0);
 }
 
 void SignupHeaderBar::Init(Widget *parent, const IDParam &title)

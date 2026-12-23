@@ -2,6 +2,11 @@
 
 #include <plugin.h>
 
+/* The server's refusal of an account whose country cannot use this device, and the message the
+   application shows for it, sending the user to the web site (names ours) */
+#define SIGNUP_ERROR_COMMERCE_COUNTRY_NOT_ALLOWED	(-2141908921)	/* 0x80551047 */
+#define SIGNUP_ERROR_COUNTRY_NOT_ALLOWED		(-2130706431)	/* 0x81000001 */
+
 class QuickSignupDialog {
 public:
 	QuickSignupDialog();

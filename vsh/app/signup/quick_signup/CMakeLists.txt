@@ -26,6 +26,13 @@ psp2_module(vs0_app_NPXS10030_eboot KIND user COMPILER snc SOURCES
 	quick_signup_background.cpp
 	quick_signup_navigation.cpp
 	quick_signup_page.cpp
+	quick_signup_country_scene.cpp
+	quick_signup_rows.cpp
+	quick_signup_list_row.cpp
+	quick_signup_check.cpp
+	quick_signup_date_select.cpp
+	quick_signup_list_select.cpp
+	quick_signup_spin.cpp
 	quick_signup_complete.cpp
 	quick_signup_env.cpp
 	quick_signup_dialog.cpp
@@ -45,6 +52,8 @@ psp2_module(vs0_app_NPXS10030_eboot KIND user COMPILER snc SOURCES
 	${signup_widgets}/cg/programs.S
 	${signup_crt}/crt0_main.c
 	${signup_crt}/crt0_start.S
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr0.c
+	${PSP2_SRC}/toolchains/libsnc/unwind_pr1.c
 	${signup_sysmodule}/sysmodule_internal_arg.c
 	${signup_webview}/app_common_net.cpp
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
@@ -85,6 +94,9 @@ set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROP
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x480000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 set_source_files_properties(${signup_widget_sources} PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
+set_source_files_properties(${signup_widgets}/list_edge.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xnoinline=_ZN3paf6vectorINS_2ui6Widget12DrawObjEntryENS_9allocatorIS3_EEE9push_backERKS3_"
+)
 set_source_files_properties(${signup_widgets}/list_edge_shader.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=40)
 
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
@@ -93,7 +105,7 @@ set_source_files_properties(quick_signup_clock.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN8TaskBaseC2EP9Callback1IiE"
 )
 set_source_files_properties(quick_signup_date.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupYearField8SetRangeEii+_ZN15SignupBirthDate8ValidateEv+_ZN14SpinFieldModel8SetValueEi"
+	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupYearField8SetRangeEii+_ZN15SignupBirthDate8ValidateEv"
 )
 set_source_files_properties(quick_signup_country.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorI18SignupCountryEntryNS_9allocatorIS1_EEE5clearEv+_Z26SigninExtFindLanguageIndexPKc+_ZN3paf6vectorIiNS_9allocatorIiEEEC1ERKS3_+_ZN3paf6vectorI18SignupCountryEntryNS_9allocatorIS1_EEE9push_backERKS1_"
@@ -112,4 +124,10 @@ set_source_files_properties(quick_signup_dialog.cpp PROPERTIES
 )
 set_source_files_properties(quick_signup_navigation.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupFooterBarD1Ev"
+)
+set_source_files_properties(quick_signup_date_select.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z14ShowDateDialogRK21SignupDateDialogParam"
+)
+set_source_files_properties(quick_signup_list_select.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z14ShowListDialogRK21SignupListDialogParam+_Z18CompleteListDialogi"
 )

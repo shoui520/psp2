@@ -64,6 +64,8 @@ public:
 	virtual QuickSignupState *Next(int32_t *result);
 };
 
+void QuickSignupSetLanguageId(int32_t locale);
+int32_t QuickSignupGetSystemLocale();
 void QuickSignupEnvInit();
 void QuickSignupEnvTerm();
 void QuickSignupBackgroundCreate();

@@ -133,3 +133,89 @@ void QuickSignupAccount::SetLanguage(const char *code)
 {
 	m_language.m_selectedIndex = m_language.FindByCode(code);
 }
+
+void QuickSignupAccount::SetCountry(int32_t index)
+{
+	SelectListModel &country = m_country;
+	country.SetSelectedIndex(index);
+	m_language.BindCountry(&m_country);
+	UpdateYearRange();
+}
+
+void QuickSignupAccount::SetLanguage(int32_t index)
+{
+	SelectListModel &language = m_language;
+	language.SetSelectedIndex(index);
+}
+
+void QuickSignupAccount::SetOption(int32_t index, bool value)
+{
+	if (index >= 0 && index < 3)
+		m_options[index].m_value = value;
+}
+
+SignupOption *QuickSignupAccount::GetOption(int32_t index)
+{
+	if (index < 0 || index >= 3)
+		return NULL;
+	return &m_options[index];
+}
+
+bool QuickSignupAccount::IsSubAccount()
+{
+	if (m_birthDate.Year().GetMax() <= 0)
+		return false;
+	return m_options[0].m_value;
+}
+
+bool QuickSignupAccount::IsChatEnabled()
+{
+	return IsSubAccount() ? m_options[1].m_value : true;
+}
+
+bool QuickSignupAccount::HasContentRestriction()
+{
+	if (!IsSubAccount())
+		return false;
+	return m_country.IsCountry(COUNTRY_CODE('u', 's')) ||
+	       m_country.IsCountry(COUNTRY_CODE('c', 'a')) ||
+	       m_country.IsCountry(COUNTRY_CODE('m', 'x')) ||
+	       m_country.IsCountry(COUNTRY_CODE('c', 'l')) ||
+	       m_country.IsCountry(COUNTRY_CODE('p', 'e')) ||
+	       m_country.IsCountry(COUNTRY_CODE('c', 'o')) ||
+	       m_country.IsCountry(COUNTRY_CODE('a', 'r')) ||
+	       m_country.IsCountry(COUNTRY_CODE('b', 'r')) ||
+	       m_country.IsCountry(COUNTRY_CODE('k', 'r')) ||
+	       m_country.IsCountry(COUNTRY_CODE('j', 'p'));
+}
+
+bool QuickSignupAccount::IsContentRestricted()
+{
+	return IsSubAccount() && HasContentRestriction() ? m_options[2].m_value : true;
+}
+
+int32_t QuickSignupAccount::GetBirthYear()
+{
+	return IsSubAccount() ? m_birthDate.Year().GetValue() : 0;
+}
+
+void QuickSignupAccount::ApplyLanguage()
+{
+	QuickSignupSetLanguageId(m_language.GetLanguageId(m_language.m_selectedIndex));
+}
+
+int32_t QuickSignupAccount::SetAccountInfo(const SceNpCommerce2AccountInfo *info, const char *password)
+{
+	m_loginId.SetUtf8(info->signInId);
+	m_onlineId.SetUtf8(info->onlineId);
+	m_accountId = info->accountId;
+	m_password.SetUtf8(password);
+	return 0;
+}
+
+bool QuickSignupAccount::IsComplete()
+{
+	if (IsSubAccount() && !m_birthDate.IsComplete())
+		return false;
+	return m_country.m_selectedIndex >= 0 && m_language.m_selectedIndex >= 0;
+}

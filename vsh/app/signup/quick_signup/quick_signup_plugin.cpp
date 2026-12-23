@@ -56,14 +56,13 @@ void QuickSignupPlugin::Start()
 {
 	m_mutex.Lock();
 	m_app = new QuickSignupApp();
-	if (m_app != NULL) {
-		Callback1<int32_t> *callback = new MemberCallback1<QuickSignupPlugin, int32_t>(
-			this, &QuickSignupPlugin::OnAppFinished);
-		m_app->Start(callback);
-	} else {
+	if (m_app == NULL) {
 		m_plugin->Notify(-3);
 		m_mutex.Unlock();
+		return;
 	}
+	m_app->Start(new MemberCallback1<QuickSignupPlugin, int32_t>(
+		this, &QuickSignupPlugin::OnAppFinished));
 }
 
 void QuickSignupPlugin::StartInstance()

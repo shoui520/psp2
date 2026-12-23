@@ -44,7 +44,8 @@ SignupYearField::SignupYearField(int32_t minYear, int32_t maxYear, int32_t value
 	m_min = m_max = 0;
 	m_value = -1;
 	SetRange(minYear, maxYear);
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *SignupYearField::FormatValue(int32_t value)
@@ -61,7 +62,8 @@ MonthField::MonthField(int32_t value)
 	m_min = 1;
 	m_max = 12;
 	m_value = -1;
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *MonthField::FormatValue(int32_t value)
@@ -78,7 +80,8 @@ DayField::DayField(int32_t value)
 	m_min = 1;
 	m_max = 31;
 	m_value = -1;
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *DayField::FormatValue(int32_t value)
@@ -92,8 +95,8 @@ const wchar_t *DayField::FormatValue(int32_t value)
 
 void SignupBirthDate::Validate(void)
 {
-	int32_t year = m_year.GetValue();
-	int32_t month = m_month.GetValue();
+	int32_t year = Year().GetValue();
+	int32_t month = Month().GetValue();
 	int32_t maxDay = 31;
 
 	if (month > 0 && month <= 12) {
@@ -103,7 +106,7 @@ void SignupBirthDate::Validate(void)
 			maxDay = s_daysInMonth[month];
 		}
 	}
-	m_day.SetRange(m_day.m_min, maxDay);
+	Day().SetRange(m_day.m_min, maxDay);
 }
 
 void SignupBirthDate::CopyFrom(const SignupBirthDate &src)
@@ -146,4 +149,73 @@ int32_t QuickSignupCurrentYear()
 	if (result >= 0)
 		s_cachedCurrentYear = date.year;
 	return date.year;
+}
+
+bool SignupBirthDate::IsComplete() const
+{
+	return m_year.m_value >= 0 && m_month.m_value >= 0 && m_day.m_value >= 0;
+}
+
+void SignupBirthDate::SetYear(int32_t year)
+{
+	Year().SetValue(year);
+	Validate();
+}
+
+void SignupBirthDate::SetMonth(int32_t month)
+{
+	Month().SetValue(month);
+	Validate();
+}
+
+void SignupBirthDate::SetDay(int32_t day)
+{
+	Day().SetValue(day);
+	Validate();
+}
+
+void SignupBirthDate::SetField(int32_t field, int32_t value)
+{
+	switch (field) {
+	case 0:
+		m_year.SetValue(value);
+		break;
+	case 1:
+		m_month.SetValue(value);
+		break;
+	case 2:
+		m_day.SetValue(value);
+		break;
+	}
+	Validate();
+}
+
+paf::wstring SignupBirthDate::FormatDisplayString(void)
+{
+	const wchar_t *firstDatePart;
+	const wchar_t *secondDatePart;
+	const wchar_t *thirdDatePart;
+
+	switch (m_dateFormat) {
+	case 0:
+		firstDatePart = Year().FormatValue(m_year.m_value);
+		secondDatePart = Month().FormatValue(m_month.m_value);
+		thirdDatePart = Day().FormatValue(m_day.m_value);
+		break;
+	case 1:
+		firstDatePart = Month().FormatValue(m_month.m_value);
+		secondDatePart = Day().FormatValue(m_day.m_value);
+		thirdDatePart = Year().FormatValue(m_year.m_value);
+		break;
+	case 2:
+	default:
+		firstDatePart = Day().FormatValue(m_day.m_value);
+		secondDatePart = Month().FormatValue(m_month.m_value);
+		thirdDatePart = Year().FormatValue(m_year.m_value);
+		break;
+	}
+
+	wchar_t buf[16];
+	sce_paf_swprintf(buf, 16, L"%s / %s / %s", firstDatePart, secondDatePart, thirdDatePart);
+	return paf::wstring(buf);
 }

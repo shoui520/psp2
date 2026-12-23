@@ -1,3 +1,4 @@
+#include <common/char_encoding.h>
 #include "signin_ext_internal.h"
 #include <std/string.h>
 
@@ -27,4 +28,16 @@ void TextInputField::SetWide(const wchar_t *src)
 		m_buf[0] = L'\0';
 		m_length = 0;
 	}
+}
+
+void TextInputField::ToUtf8(paf::string *out) const
+{
+	paf::common::Utf16ToUtf8(m_buf, out);
+}
+
+void TextInputField::SetUtf8(const char *src)
+{
+	paf::wstring wide;
+	paf::common::Utf8ToUtf16(src, &wide);
+	SetWide(wide.c_str());
 }

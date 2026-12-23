@@ -17,6 +17,16 @@ void QuickSignupEnvInit()
 	int32_t locale = s_savedSystemLocale;
 	if (locale >= 20)
 		locale = 1;
+	QuickSignupSetLanguageId(locale);
+}
+
+int32_t QuickSignupGetSystemLocale()
+{
+	return s_savedSystemLocale;
+}
+
+void QuickSignupSetLanguageId(int32_t locale)
+{
 	Plugin *plugin = QuickSignupPlugin::GetPlugin();
 	if (plugin->m_locale != locale)
 		plugin->SetLocale(static_cast<Locale>(locale));

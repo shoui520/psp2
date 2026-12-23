@@ -1,9 +1,12 @@
 #include "quick_signup_complete.h"
 #include "quick_signup_app.h"
 #include "quick_signup_task.h"
-#include <skeleton.h>
+#include "quick_signup_country_scene.h"
 
-STUB_VOID(SignupCountryState::CreateScene, ())
+void SignupCountryState::CreateScene()
+{
+	m_scene = new SignupCountryScene();
+}
 
 void SignupCompleteState::CreateScene()
 {

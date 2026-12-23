@@ -19,8 +19,6 @@ static QuickSignupDialog *s_popupDialog;
 static Callback1<int32_t> *s_popupCallback;
 static QuickSignupDialog *s_errorDialog;
 static Callback0 *s_errorCallback;
-static QuickSignupDialog *s_listDialog;
-static Callback1<int32_t> *s_listDialogCallback;
 
 void QuickSignupPopupInit(void)
 {
@@ -60,23 +58,6 @@ void QuickSignupErrorTerm(void)
 	}
 }
 
-void QuickSignupListDialogInit(void)
-{
-}
-
-void QuickSignupListDialogTerm(void)
-{
-	if (s_listDialog != NULL) {
-		s_listDialog->Close(false);
-		delete s_listDialog;
-		s_listDialog = NULL;
-		if (s_listDialogCallback != NULL) {
-			delete s_listDialogCallback;
-			s_listDialogCallback = NULL;
-		}
-	}
-}
-
 void QuickSignupPopupCloseImmediate(void)
 {
 	if (s_popupDialog != NULL) {
@@ -99,19 +80,6 @@ void QuickSignupErrorCloseImmediate(void)
 		if (s_errorCallback != NULL) {
 			delete s_errorCallback;
 			s_errorCallback = NULL;
-		}
-	}
-}
-
-void QuickSignupListDialogCloseImmediate(void)
-{
-	if (s_listDialog != NULL) {
-		s_listDialog->Close(false);
-		delete s_listDialog;
-		s_listDialog = NULL;
-		if (s_listDialogCallback != NULL) {
-			delete s_listDialogCallback;
-			s_listDialogCallback = NULL;
 		}
 	}
 }
@@ -336,7 +304,7 @@ static void LookupErrorMessage(int32_t error, wstring &message)
 	case SCE_NP_COMMERCE2_ERROR_SERVER_MAINTENANCE:
 		id.SetIDHash(0xD679B275U);
 		break;
-	case (int32_t)0x81000001:
+	case SIGNUP_ERROR_COUNTRY_NOT_ALLOWED:
 		id.SetIDHash(0xEDDAFC59U);
 		break;
 	}
@@ -346,13 +314,14 @@ static void LookupErrorMessage(int32_t error, wstring &message)
 static void BuildErrorContent(Widget *parent, int32_t error)
 {
 	IDParam templateId(0x06A73A4EU);
-	if (QuickSignupTemplateOpen(parent, templateId, Plugin::TemplateOpenParam()) < 0)
+	int32_t result = QuickSignupTemplateOpen(parent, templateId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	wstring message;
 	LookupErrorMessage(error, message);
 	Widget *text = parent->FindChild(IDParam(0x8A59ACDDU), 0);
-	text->m_name.m_id = 0;
+	text->m_name.SetIDHash(0);
 	text->SetString(message);
 }
 

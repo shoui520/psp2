@@ -1,3 +1,5 @@
+#include <std/string.h>
+#include <std/stdlib.h>
 #include <kernel/sysmodule.h>
 #include <kernel/sysmodule_ids.h>
 #include "quick_signup_task.h"
@@ -156,4 +158,69 @@ void Commerce2GetCountryListTask::OnComplete(int32_t result)
 	if (result >= 0)
 		result = QuickSignupCountryTableParse(QuickSignupCommerce::recvBuffer, m_recvSize);
 	TaskBase::OnComplete(result);
+}
+
+struct SignupCommerceResult {
+	uint8_t opaque[96];
+};
+
+extern "C" {
+int32_t SceNpCommerce2_F9DE9CDF(uint32_t contextId, int32_t (*random)(), const char *country,
+	const char *language, bool subAccount, int32_t birthYear, bool restrictContent,
+	bool chat, char *password, SceSize capacity, void *buffer, SceSize size, SceSize *received);
+int32_t SceNpCommerce2_785095D9();
+int32_t SceNpCommerce2_05002E87(SignupCommerceResult *result, const void *buffer, SceSize size);
+int32_t SceNpCommerce2_E829D968(const SignupCommerceResult *result, SceNpCommerce2AccountInfo *info);
+}
+
+SignupCreateAccountTask::SignupCreateAccountTask(Callback1<int32_t> *callback)
+	: JobTask(QuickSignupGetJobQueue(), callback, "SceQuickSignupCommerce2"),
+	  m_password(NULL), m_recvSize(0)
+{
+}
+
+int32_t SignupCreateAccountTask::Run()
+{
+	using namespace QuickSignupCommerce;
+	m_password = static_cast<char *>(QuickSignupAlloc(31));
+	if (m_password == NULL)
+		return SIGNIN_EXT_ERROR_NOMEM;
+	sce_paf_memset(m_password, 0, 31);
+
+	QuickSignupAccount *account = g_signupAccount;
+	return SceNpCommerce2_F9DE9CDF(contextId, Random,
+		account->m_country.GetCountryCode(account->m_country.m_selectedIndex),
+		account->m_language.GetLanguageCode(account->m_language.m_selectedIndex),
+		account->IsSubAccount(), account->GetBirthYear(), account->IsContentRestricted(),
+		account->IsChatEnabled(), m_password, 31, recvBuffer, 0x10000, &m_recvSize);
+}
+
+void SignupCreateAccountTask::Cancel()
+{
+	SceNpCommerce2_785095D9();
+	JobItem::Cancel();
+}
+
+void SignupCreateAccountTask::OnComplete(int32_t result)
+{
+	if (result >= 0) {
+		SignupCommerceResult response;
+		SceNpCommerce2AccountInfo info;
+		result = SceNpCommerce2_05002E87(&response, QuickSignupCommerce::recvBuffer, m_recvSize);
+		if (result >= 0) {
+			result = SceNpCommerce2_E829D968(&response, &info);
+			if (result >= 0)
+				result = g_signupAccount->SetAccountInfo(&info, m_password);
+		}
+	}
+	if (m_password != NULL) {
+		QuickSignupFree(m_password);
+		m_password = NULL;
+	}
+	TaskBase::OnComplete(result);
+}
+
+int32_t SignupCreateAccountTask::Random()
+{
+	return sce_paf_rand();
 }

@@ -66,3 +66,35 @@ public:
 	virtual ~SignupPreferencesTask() {}
 	virtual int32_t Run();
 };
+
+class SignupCreateAccountTask : public JobTask {
+public:
+	explicit SignupCreateAccountTask(Callback1<int32_t> *callback);
+	virtual ~SignupCreateAccountTask() {}
+	virtual int32_t Run();
+	virtual void Cancel();
+	virtual void OnComplete(int32_t result);
+
+private:
+	static int32_t Random();
+	char *m_password;
+	SceSize m_recvSize;
+};
+
+class SignupRegisterAccountTask : public SignupRegTask {
+public:
+	SignupRegisterAccountTask(Callback1<int32_t> *callback, const paf::string &signInId,
+				  const paf::string &password, const paf::string &onlineId, uint64_t accountId)
+		: SignupRegTask(callback), m_signInId(signInId), m_password(password), m_onlineId(onlineId),
+		  m_accountId(accountId)
+	{
+	}
+	virtual ~SignupRegisterAccountTask() {}
+	virtual int32_t Run();
+
+private:
+	paf::string m_signInId;
+	paf::string m_password;
+	paf::string m_onlineId;
+	uint64_t m_accountId;
+};
