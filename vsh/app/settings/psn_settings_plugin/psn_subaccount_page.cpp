@@ -13,7 +13,7 @@ public:
 	virtual ~PsnSubaccountPage() {}
 
 	void addSubaccountElement(SceInt32 index);
-	virtual void onPreCreate(void);
+	virtual void onPageResume(void);
 	virtual SceInt32 onPress(const char *elementId, const char *, paf::ui::Widget *);
 };
 
@@ -35,7 +35,7 @@ void PsnSubaccountPage::addSubaccountElement(SceInt32 index)
 	ScePafMisc_B45A7521(&enc);
 }
 
-void PsnSubaccountPage::onPreCreate(void)
+void PsnSubaccountPage::onPageResume(void)
 {
 	for (SceInt32 i = 0; i < psnAccountManagerGetSubaccountCount(); ++i)
 		addSubaccountElement(i);

@@ -237,24 +237,30 @@ void *psnImageCacheGetHandle(void *cache)
 void psnImageCacheSetCallback(void *cache, PsnImageCacheCallback *cb)
 {
 	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
-	if (obj != NULL)
-		obj->setCallback(cb);
+	obj->setCallback(cb);
 }
 
 void psnImageCacheClear(void *cache)
 {
 	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
-	void *mem = NULL;
-	SceSize sz = 0;
-	obj->m_decodeHeap->GetName();
-	obj->m_decodeHeap->GetFreeSize();
-	obj->m_decodeHeap->GetRange(&mem, &sz);
-	obj->m_dataLoadHeap->GetName();
-	obj->m_dataLoadHeap->GetFreeSize();
-	obj->m_dataLoadHeap->GetRange(&mem, &sz);
-	obj->m_instanceHeap->GetName();
-	obj->m_instanceHeap->GetFreeSize();
-	obj->m_instanceHeap->GetRange(&mem, &sz);
+	void *mem0 = NULL;
+	SceSize sz0 = 0;
+	void *mem1 = NULL;
+	SceSize sz1 = 0;
+	void *mem2 = NULL;
+	SceSize sz2 = 0;
+	paf::memory::HeapAllocator *decodeHeap = obj->m_decodeHeap;
+	decodeHeap->GetName();
+	decodeHeap->GetFreeSize();
+	decodeHeap->GetRange(&mem0, &sz0);
+	paf::memory::HeapAllocator *dataLoadHeap = obj->m_dataLoadHeap;
+	dataLoadHeap->GetName();
+	dataLoadHeap->GetFreeSize();
+	dataLoadHeap->GetRange(&mem1, &sz1);
+	paf::memory::HeapAllocator *instanceHeap = obj->m_instanceHeap;
+	instanceHeap->GetName();
+	instanceHeap->GetFreeSize();
+	instanceHeap->GetRange(&mem2, &sz2);
 	obj->m_surfacePool->GetFreeSize();
 }
 

@@ -74,10 +74,8 @@ PsnAvatarPage::~PsnAvatarPage()
 	if (m_selected)
 		psnAbortAllJobs();
 	s_activeAvatarPage = NULL;
-	if (m_imageCache != NULL) {
+	if (m_imageCache != NULL)
 		psnImageCacheDestroy(m_imageCache);
-		m_imageCache = NULL;
-	}
 }
 
 void psnSetAvatarSelectCallback(PsnAvatarSelectCallback cb)

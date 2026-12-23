@@ -109,8 +109,8 @@ struct PsnCommerce2Ctx {
 
 		state = 2;
 		recvSize = 0;
-		paf::common::SharedPtr<paf::job::JobItem> job(new Commerce2JobItem(req, cb));
-		activeJob = job;
+		activeJob = paf::common::SharedPtr<paf::job::JobItem>(
+			static_cast<paf::job::JobItem *>(new Commerce2JobItem(req, cb)));
 		if (activeJob.get() != NULL) {
 			paf::job::JobQueue::default_queue->Enqueue(activeJob);
 			sema.Acquire();
@@ -444,6 +444,7 @@ struct PsnHttpXmlCtx {
 	SceUInt8 infoBuf[0x1C8];
 	paf::common::SharedPtr<paf::job::JobItem> activeJob;
 	paf::thread::Semaphore sema;
+	SceUInt32 tailReserved;
 
 	PsnHttpXmlCtx()
 		: state(3), authReady(false), ticketBuf(NULL), extraBuf(NULL),
@@ -474,8 +475,8 @@ struct PsnHttpXmlCtx {
 		}
 
 		state = 2;
-		paf::common::SharedPtr<paf::job::JobItem> job(new HttpXmlJobItem(req, cb));
-		activeJob = job;
+		activeJob = paf::common::SharedPtr<paf::job::JobItem>(
+			static_cast<paf::job::JobItem *>(new HttpXmlJobItem(req, cb)));
 		if (activeJob.get() != NULL) {
 			paf::job::JobQueue::default_queue->Enqueue(activeJob);
 			sema.Acquire();
@@ -965,19 +966,20 @@ void psnHttpXmlResetState(void)
 
 void psnHttpXmlAbort(void)
 {
-	if (s_httpXmlCtx == NULL)
+	PsnHttpXmlCtx *ctx = s_httpXmlCtx;
+	if (ctx == NULL)
 		return;
-	if (s_httpXmlCtx->state == 1 || s_httpXmlCtx->state == 3)
+	if (ctx->state == 1 || ctx->state == 3)
 		return;
-	if (s_httpXmlCtx->state == 2) {
-		s_httpXmlCtx->state = 0;
-		if (s_httpXmlCtx->activeJob.get() != NULL)
-			s_httpXmlCtx->activeJob->Cancel();
-		if (s_httpXmlCtx->activeReqId != 0)
-			SceNpManager_6EA27D2A(s_httpXmlCtx->activeReqId);
+	if (ctx->state == 2) {
+		ctx->state = 0;
+		if (ctx->activeJob.get() != NULL)
+			ctx->activeJob->Cancel();
+		if (ctx->activeReqId != 0)
+			SceNpManager_6EA27D2A(ctx->activeReqId);
 	} else {
-		s_httpXmlCtx->state = 3;
-		s_httpXmlCtx->authReady = false;
+		ctx->state = 3;
+		ctx->authReady = false;
 	}
 }
 
@@ -1147,13 +1149,14 @@ void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *))
 	param.name = "signin_plugin";
 	param.resource_file = "vs0:data/external/cdlg/signin_plugin.rco";
 	param.caller_name = "psn_settings_plugin";
-	param.set_param_func = onSigninSetParam;
 	param.init_func = nc_dlg::SigninPluginInit;
 	param.start_func = nc_dlg::SigninPluginStart;
 	param.stop_func = nc_dlg::SigninPluginStop;
 	param.exit_func = nc_dlg::SigninPluginExit;
+	param.draw_priority = static_cast<SceInt32>(reinterpret_cast<intptr_t>(notifyCb));
+	param.set_param_func = onSigninSetParam;
 	param.private_heap_size = 307200;
-	s_signinNotifyCb = notifyCb;
+	param.param = NULL;
 	paf::Plugin::LoadAsync(param, onSigninLoaded, 0);
 }
 

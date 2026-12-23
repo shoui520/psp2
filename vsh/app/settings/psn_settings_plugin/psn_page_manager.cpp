@@ -93,6 +93,8 @@ static const PsnPageFactoryEntry kPageFactories[34] = {
 };
 
 static SceInt32 s_pwDialogId = -1;
+static SceInt32 s_modalErrorDialogId = -1;
+static SceInt32 s_subaccountDialogId = -1;
 static SceInt32 s_busyDialogId = -1;
 static SceInt32 s_errorDialogId = -1;
 static paf::ui::Widget *s_psnBgPlane = NULL;
@@ -1207,8 +1209,8 @@ void psnLaunchPsStore(void)
 
 void psnClearSubaccountFocus(void)
 {
-	SceCommonGuiDialog_BC311DC0(s_pwDialogId);
-	s_pwDialogId = -1;
+	SceCommonGuiDialog_BC311DC0(s_subaccountDialogId);
+	s_subaccountDialogId = -1;
 }
 
 bool psnIsAccountDataReady(void)
@@ -1301,11 +1303,11 @@ void psnShowErrorDialogModal(SceInt32 errorCode)
 	param.resourcePlugin = s_pageMgrPlugin;
 	param.priority = 10;
 	param.notifyClose = true;
-	param.outId = &s_pwDialogId;
+	param.outId = &s_modalErrorDialogId;
 	param.closeOnSelect = true;
 	psnFillErrorDialogParam(&param);
 	SceCommonGuiDialog_20B141F1(&param);
-	s_pwDialogId = -1;
+	s_modalErrorDialogId = -1;
 }
 
 void psnFormatErrorString(PsnPageHandlerBase *, SceInt32 errorCode, paf::wstring *outStr)

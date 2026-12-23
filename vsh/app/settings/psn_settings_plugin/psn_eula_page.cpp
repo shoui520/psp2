@@ -111,6 +111,7 @@ public:
 	bool m_readyFlag;                             /* +0x40 */
 	SceInt32 m_totalPages;                        /* +0x44 */
 	SceInt32 m_currentPage;                       /* +0x48 */
+	SceInt32 m_pageReserved[2];                   /* +0x4c */
 	paf::ui::RichText *m_richText;                /* +0x54 */
 	paf::ui::BusyIndicator *m_busyIndicator;      /* +0x58 */
 	paf::ui::Widget *m_scrollBar;                 /* +0x5c */
@@ -126,13 +127,7 @@ PsnEulaPage::PsnEulaPage()
 	  m_readyFlag(false),
 	  m_totalPages(-1),
 	  m_currentPage(-1),
-	  m_richText(NULL),
-	  m_busyIndicator(NULL),
-	  m_scrollBar(NULL),
-	  m_buttonBase(NULL),
-	  m_acceptButton(NULL),
-	  m_imageCache(NULL),
-	  m_cacheMgr(NULL)
+	  m_richText(NULL)
 {
 	s_activeEulaPage = this;
 	PsnImageCacheParam param;

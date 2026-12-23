@@ -64,10 +64,8 @@ PsnPanelPage::~PsnPanelPage()
 	if (m_closing)
 		psnAbortAllJobs();
 	s_activePanelPage = NULL;
-	if (m_imageCache != NULL) {
+	if (m_imageCache != NULL)
 		psnImageCacheDestroy(m_imageCache);
-		m_imageCache = NULL;
-	}
 }
 
 void psnSetPanelSelectCallback(PsnPanelSelectCallback cb)

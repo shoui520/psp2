@@ -2397,24 +2397,25 @@ static void fetchPanelPage(SceInt32 slotIdx, SceUInt32 catIdx, SceInt32 pageIdx,
 
 static inline bool isAnyJobOrDialogBusy(void)
 {
-	return psnAccountManagerIsAnyJobOrDialogBusy();
+	return (s_activeJob.get() != NULL) ||
+	       (s_activeDialogType != 0) ||
+	       psnHttpXmlIsBusy() ||
+	       s_isAvatarXmlBusy ||
+	       psnCommerce2IsBusy();
 }
 
 static void releaseActiveJob(void)
 {
 	s_activeJob.reset();
-	if (s_jobSema != NULL)
-		s_jobSema->Release();
+	s_jobSema->Release();
 }
 
 __attribute__((always_inline)) static inline void enqueueBackgroundJob(paf::job::JobItem *job)
 {
-	paf::common::SharedPtr<paf::job::JobItem> sp(job);
-	s_activeJob = sp;
+	s_activeJob = paf::common::SharedPtr<paf::job::JobItem>(job);
 	if (s_activeJob.get() != NULL) {
 		paf::job::JobQueue::default_queue->Enqueue(s_activeJob);
-		if (s_jobSema != NULL)
-			s_jobSema->Acquire();
+		s_jobSema->Acquire();
 	}
 }
 
@@ -2457,10 +2458,9 @@ public:
 	{
 		delete m_mutex;
 		delete m_cond;
-		if (m_cb != NULL) {
+		if (m_cb != NULL)
 			delete m_cb;
-			m_cb = NULL;
-		}
+		m_cb = NULL;
 	}
 
 	static void onShellUtilEvent(int result, int mode, void *userData)
@@ -2819,10 +2819,9 @@ public:
 		: paf::job::JobItem("FriendListPrivacyJob", NULL), m_cb(cb), m_handle(-1) {}
 	virtual ~FriendListPrivacyJob()
 	{
-		if (m_cb != NULL) {
+		if (m_cb != NULL)
 			delete m_cb;
-			m_cb = NULL;
-		}
+		m_cb = NULL;
 	}
 	virtual void Cancel()
 	{
@@ -2876,7 +2875,7 @@ public:
 class FriendListPrivacyReadJob : public FriendListPrivacyJob {
 public:
 	explicit FriendListPrivacyReadJob(PsnAsyncCallback *cb)
-		: FriendListPrivacyJob(cb), m_level(0) {}
+		: FriendListPrivacyJob(cb) {}
 	virtual void Finish(SceInt32 result)
 	{
 		if (s_accountData == NULL)
@@ -2895,7 +2894,15 @@ public:
 class FriendListPrivacyWriteJob : public FriendListPrivacyJob {
 public:
 	FriendListPrivacyWriteJob(SceInt32 uiLevel, PsnAsyncCallback *cb)
-		: FriendListPrivacyJob(cb), m_level(mapPrivacyToFpl(uiLevel)) {}
+		: FriendListPrivacyJob(cb)
+	{
+		switch (uiLevel) {
+		case 0: m_level = 99; break;
+		case 1: m_level = 20; break;
+		case 2: m_level = 10; break;
+		default: m_level = 1; break;
+		}
+	}
 	virtual SceInt32 Execute() { return SceNpFriendPrivacyLevel_FC331519(m_handle, m_level); }
 
 	SceInt32 m_level;
@@ -2908,10 +2915,9 @@ public:
 		  m_cb(cb), m_handle(0), m_connected(false) {}
 	virtual ~ActivityPrivacyJob()
 	{
-		if (m_cb != NULL) {
+		if (m_cb != NULL)
 			delete m_cb;
-			m_cb = NULL;
-		}
+		m_cb = NULL;
 	}
 	virtual void Cancel()
 	{
@@ -2999,7 +3005,15 @@ public:
 class ActivityPrivacyWriteJob : public ActivityPrivacyJob {
 public:
 	ActivityPrivacyWriteJob(SceInt32 uiLevel, PsnAsyncCallback *cb)
-		: ActivityPrivacyJob(cb), m_level(mapPrivacyToFpl(uiLevel)) {}
+		: ActivityPrivacyJob(cb)
+	{
+		switch (uiLevel) {
+		case 0: m_level = 99; break;
+		case 1: m_level = 20; break;
+		case 2: m_level = 10; break;
+		default: m_level = 1; break;
+		}
+	}
 	virtual SceInt32 Execute()
 	{
 		SceInt32 levels[2] = { m_level, m_level };
@@ -3016,10 +3030,9 @@ public:
 		  m_cb(cb), m_handle(0), m_ctx(0) {}
 	virtual ~TrophyPrivacyJob()
 	{
-		if (m_cb != NULL) {
+		if (m_cb != NULL)
 			delete m_cb;
-			m_cb = NULL;
-		}
+		m_cb = NULL;
 	}
 	virtual void Cancel()
 	{
@@ -3091,7 +3104,15 @@ public:
 class TrophyPrivacyWriteJob : public TrophyPrivacyJob {
 public:
 	TrophyPrivacyWriteJob(SceInt32 uiLevel, PsnAsyncCallback *cb)
-		: TrophyPrivacyJob(cb), m_level(mapPrivacyToTrophy(uiLevel)) {}
+		: TrophyPrivacyJob(cb)
+	{
+		switch (uiLevel) {
+		case 0: m_level = 4; break;
+		case 1: m_level = 3; break;
+		case 2: m_level = 2; break;
+		default: m_level = 1; break;
+		}
+	}
 	virtual SceInt32 Execute()
 	{
 		return fl_dlg::TrophyNetSetPrivacyLevel(m_handle, m_ctx, m_level);
@@ -3113,10 +3134,9 @@ public:
 		: paf::job::JobItem("MessageFilterJob", NULL), m_cb(cb), m_handle(-1) {}
 	virtual ~MessageFilterJob()
 	{
-		if (m_cb != NULL) {
+		if (m_cb != NULL)
 			delete m_cb;
-			m_cb = NULL;
-		}
+		m_cb = NULL;
 	}
 	virtual void Cancel()
 	{
@@ -3212,13 +3232,18 @@ public:
 	MessageFilterWriteJob(SceInt32 friendReq, SceInt32 msgRecv, PsnAsyncCallback *cb)
 		: MessageFilterJob(cb)
 	{
-		if (friendReq == 0) m_friendReq = 99;
-		else if (friendReq == 1) m_friendReq = 20;
-		else m_friendReq = 1;
-
-		if (msgRecv == 0) m_msgRecv = 99;
-		else if (msgRecv == 2) m_msgRecv = 10;
-		else m_msgRecv = 1;
+		switch (friendReq) {
+		case 0: m_friendReq = 99; break;
+		case 1: m_friendReq = 20; break;
+		case 2: m_friendReq = 10; break;
+		default: m_friendReq = 1; break;
+		}
+		switch (msgRecv) {
+		case 0: m_msgRecv = 99; break;
+		case 1: m_msgRecv = 20; break;
+		case 2: m_msgRecv = 10; break;
+		default: m_msgRecv = 1; break;
+		}
 	}
 	virtual SceInt32 Execute()
 	{
@@ -4393,8 +4418,12 @@ void psnAccountManagerFetchPanelRange(SceUInt32 catIdx, SceUInt32 startIdx, SceU
 
 bool psnAccountManagerHasPanelCategory(SceUInt32 catIdx)
 {
-	if (s_accountData != NULL && catIdx < s_accountData->panelCache.categories.size())
-		return (s_accountData->panelCache.categories[catIdx].flags & 1u) != 0;
+	if (s_accountData != NULL) {
+		PsnCategoryEntry *cat = (catIdx < s_accountData->panelCache.categories.size())
+			? &s_accountData->panelCache.categories[catIdx] : NULL;
+		if (cat != NULL)
+			return (cat->flags & 1u) != 0;
+	}
 	return false;
 }
 
@@ -4788,8 +4817,15 @@ void psnAccountManagerFetchTwitterAuth(PsnAsyncCallback *cb)
 		}
 		return;
 	}
-	s_isDialogBusy = true;
-	enqueueBackgroundJob(new TwitterBindJob(cb));
+	s_activeJob = paf::common::SharedPtr<paf::job::JobItem>(static_cast<paf::job::JobItem *>(new TwitterBindJob(cb)));
+	if (s_activeJob.get() != NULL) {
+		s_isDialogBusy = true;
+		paf::job::JobQueue::default_queue->Enqueue(s_activeJob);
+		s_jobSema->Acquire();
+	} else if (cb != NULL) {
+		cb->onComplete(static_cast<SceInt32>(0x80AF0022u));
+		delete cb;
+	}
 }
 
 void psnAccountManagerDeleteTwitterAccount(PsnAsyncCallback *cb)
@@ -4801,7 +4837,14 @@ void psnAccountManagerDeleteTwitterAccount(PsnAsyncCallback *cb)
 		}
 		return;
 	}
-	enqueueBackgroundJob(new TwitterUnbindJob(cb));
+	s_activeJob = paf::common::SharedPtr<paf::job::JobItem>(static_cast<paf::job::JobItem *>(new TwitterUnbindJob(cb)));
+	if (s_activeJob.get() != NULL) {
+		paf::job::JobQueue::default_queue->Enqueue(s_activeJob);
+		s_jobSema->Acquire();
+	} else if (cb != NULL) {
+		cb->onComplete(static_cast<SceInt32>(0x80AF0022u));
+		delete cb;
+	}
 }
 
 const wchar_t *psnAccountManagerGetAboutMe(void)
@@ -4937,7 +4980,7 @@ void psnAccountManagerGetAvailableLanguages(SceInt32 *outCount, const SceInt32 *
 	if (s_accountData != NULL && s_accountData->hasSupportedLangs) {
 		*outCount = static_cast<SceInt32>(s_accountData->supportedLangs.size());
 		if (outLocales != NULL)
-			*outLocales = s_accountData->supportedLangs.empty() ? NULL : &s_accountData->supportedLangs[0];
+			*outLocales = &s_accountData->supportedLangs[0];
 	} else {
 		*outCount = 0;
 		if (outLocales != NULL)
