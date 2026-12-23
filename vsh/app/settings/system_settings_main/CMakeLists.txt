@@ -392,6 +392,11 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_rakuraku.cpp
 	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_wps.cpp
 	${SETTINGS_ROOT}/wifi_settings_plugin/wifi_aoss.cpp
+	${SETTINGS_ROOT}/wifi_settings_plugin/aoss_netctl.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/aoss_core.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_netctl.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_aes.c
+	${SETTINGS_ROOT}/wifi_settings_plugin/rakuraku_core.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_controller.cpp
 	${SETTINGS_ROOT}/system_update_plugin/src/system_update_plugin_corectrl.cpp
@@ -702,6 +707,10 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS "SigninExtFormatMessage=vshFormatMessage"
 )
 
+set_source_files_properties(
+	${SETTINGS_ROOT}/wifi_settings_plugin/aoss_netctl.c
+	PROPERTIES COMPILE_FLAGS "-Xnoinline=aossNetCtlAbort+aossNetCtlInit+aossNetCtlGetLastError+aossNetCtlConnectTemp"
+)
 # Wave 9a: libhmac / libsha1 / vshbridge_io_stub built with GCC 4.8 as in Sony's static SDK archives
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c

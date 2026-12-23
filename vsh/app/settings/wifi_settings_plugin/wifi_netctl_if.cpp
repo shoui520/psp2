@@ -3,6 +3,8 @@
  * (0x81140158..0x8114034e CEX).
  */
 #include "wifi_settings_internal.h"
+#include "aoss_internal.h"
+#include "rakuraku_internal.h"
 
 extern "C" {
 int32_t SceNetCtl_AC326DB7(void (*func)(SceInt32, void *), void *arg, SceInt32 *cid);
@@ -298,44 +300,36 @@ SceInt32 wifiNetCtlSetEthIfMode(SceInt32 mode)
 	return SceNetCtl_57CC3812(mode);
 }
 
-/* AOSS / Rakuraku / WPS thin wrappers (0x81140212..0x81140274) — will call static libs once Wave 13b is added */
-SceInt32 wifiAossLibStart(void *outResult, void *statusCb)
+/* AOSS / Rakuraku / WPS thin wrappers (0x81140212..0x81140274) */
+SceInt32 wifiAossLibStart(void *statusCb, void *mallocFn, void *freeFn, void *randFn, void *outResult)
 {
-	(void)outResult;
-	(void)statusCb;
-	return -1;
+	return aossNetCtlStart((AossStatusCallback)statusCb, (AossMallocFunc)mallocFn,
+	                       (AossFreeFunc)freeFn, (AossRandFunc)randFn, (AossOutResult *)outResult);
 }
 
 SceInt32 wifiAossLibCancel(void)
 {
-	return -1;
+	return aossNetCtlCancel();
 }
 
 SceInt32 wifiRakurakuLibStart(SceUInt32 stackSize, SceInt32 prio, void *allocFn, void *freeFn)
 {
-	(void)stackSize;
-	(void)prio;
-	(void)allocFn;
-	(void)freeFn;
-	return -1;
+	return rakurakuNetCtlStart(stackSize, prio, (RakurakuMallocFunc)allocFn, (RakurakuFreeFunc)freeFn);
 }
 
 SceInt32 wifiRakurakuLibCancel(void)
 {
-	return -1;
+	return rakurakuNetCtlCancel();
 }
 
 SceInt32 wifiRakurakuLibGetStatus(SceInt32 *outStatus, SceInt32 *outError)
 {
-	(void)outStatus;
-	(void)outError;
-	return -1;
+	return rakurakuNetCtlGetStatus(outStatus, (SceUInt32 *)outError);
 }
 
 SceInt32 wifiRakurakuLibGetResult(void *outResult)
 {
-	(void)outResult;
-	return -1;
+	return rakurakuNetCtlGetResult((RakurakuOutResult *)outResult);
 }
 
 SceInt32 wifiWpsLibStart(SceInt32 mode, const char *pinCode, void *statusCb,

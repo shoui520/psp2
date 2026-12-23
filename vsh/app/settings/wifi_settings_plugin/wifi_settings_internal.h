@@ -603,7 +603,7 @@ SceInt32 wifiNetCtlEthGetLinkState(SceInt32 a, SceInt32 *state);
 SceInt32 wifiNetCtlSetEthIfMode(SceInt32 mode);
 
 /* AOSS / Rakuraku / WPS thin wrappers (wifi_netctl_if.cpp, 0x81140212..0x81140274) */
-SceInt32 wifiAossLibStart(void *outResult, void *statusCb);
+SceInt32 wifiAossLibStart(void *statusCb, void *mallocFn, void *freeFn, void *randFn, void *outResult);
 SceInt32 wifiAossLibCancel(void);
 SceInt32 wifiRakurakuLibStart(SceUInt32 stackSize, SceInt32 prio, void *allocFn, void *freeFn);
 SceInt32 wifiRakurakuLibCancel(void);

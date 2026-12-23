@@ -630,7 +630,8 @@ void WifiAossController::OnButtonClickCb(SceInt32 type, ui::Handler *self, ui::E
 
 SceInt32 WifiAossController::RunSequencer(void)
 {
-	return wifiAossLibStart(&m_wep64, OnAossLibStatusCb);
+	return wifiAossLibStart((void *)OnAossLibStatusCb, (void *)sce_paf_malloc,
+	                        (void *)sce_paf_free, (void *)sce_paf_rand, &m_wep64);
 }
 
 SceInt32 WifiAossController::SaveSingleAp(SceInt32 isOverwrite, SceInt32 slotIdx, const char *regPath,
