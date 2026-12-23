@@ -507,21 +507,9 @@ static void applyLocaleToUi(SceInt32 locale)
 		mainPlugin->SetLocale(loc);
 }
 
-static void refreshSignInState(void)
+static inline void refreshSignInState(void)
 {
-	SceInt32 state = 0;
-	s_isSignedIn = (SceNpManager_B24FC028(&state) == 0 && state != 0);
-	s_hasAccount = s_isSignedIn && (SceNpManager_A775A452(0) != 0);
-	if (s_hasAccount) {
-		s_signinError = 0;
-		s_chatRestricted = false;
-		SceInt32 chatFlag = 0;
-		if (sceNpManagerGetChatRestrictionFlag(&chatFlag) >= 0)
-			s_chatRestricted = (chatFlag != 0);
-	} else {
-		s_signinError = SceNpManager_4E94274C();
-	}
-	s_needReauth = true;
+	psnAccountManagerRefreshSignInState();
 }
 
 static void invalidateCommerceSession(void)
@@ -2404,13 +2392,9 @@ static void fetchPanelPage(SceInt32 slotIdx, SceUInt32 catIdx, SceInt32 pageIdx,
 
 /* ---- Background Job Helpers ---- */
 
-static bool isAnyJobOrDialogBusy(void)
+static inline bool isAnyJobOrDialogBusy(void)
 {
-	return (s_activeJob.get() != NULL) ||
-	       (s_activeDialogType != 0) ||
-	       psnHttpXmlIsBusy() ||
-	       s_isAvatarXmlBusy ||
-	       psnCommerce2IsBusy();
+	return psnAccountManagerIsAnyJobOrDialogBusy();
 }
 
 static void releaseActiveJob(void)
@@ -5407,6 +5391,93 @@ void psnAccountManagerFetchSigninResult(PsnAsyncCallback *cb)
 SceInt32 psnAccountManagerGetLastServerError(void)
 {
 	return s_lastDrmResult;
+}
+
+void psnAccountManagerResetCommerce2(void)
+{
+	s_needReauth = true;
+	SceNpCommerce2_624B7A50();
+	SceNpCommerce2_BC89C4D3(3);
+	SceNpCommerce2_BC89C4D3(1);
+}
+
+bool psnAccountManagerIsCommerce2SessionValid(void)
+{
+	SceInt32 status = 0;
+	SceNpCommerce2_145137BE(&status);
+	return s_commerceStatus == status;
+}
+
+bool psnAccountManagerIsDialogBusy(void)
+{
+	return s_activeDialogType == 1;
+}
+
+void psnAccountManagerDeleteSession(PsnAsyncCallback *cb)
+{
+	if (s_accountData != NULL && s_accountData->loaded) {
+		delete s_accountData;
+		s_accountData = NULL;
+		PsnCommerce2Request *req = new Commerce2Req0(
+			"DeleteSession",
+			SceNpCommerce2_C737A929, SceNpCommerce2_7E3C9196, SceNpCommerce2_2DC2A0F9);
+		psnCommerce2Enqueue(req, new DeleteSessionCb(cb));
+	} else if (cb != NULL) {
+		cb->onComplete(0);
+		delete cb;
+	}
+}
+
+SceInt32 psnAccountManagerGetSigninError(void)
+{
+	return s_signinError;
+}
+
+bool psnAccountManagerIsSessionActive(void)
+{
+	return SceNpManager_D4180D28() != 0;
+}
+
+SceInt32 psnAccountManagerVerifyPassword(const paf::string &pw, PsnAsyncCallback *cb)
+{
+	VerifyPasswordCb *c2cb = new VerifyPasswordCb(cb, pw);
+	PsnCommerce2Request *req = new Commerce2Req1<const char *>(
+		"VerifyAccountPassword",
+		SceNpCommerce2_9C1C168D, SceNpCommerce2_8E4CB649, SceNpCommerce2_513940B4,
+		c2cb->m_pw.c_str());
+	psnCommerce2Enqueue(req, c2cb);
+	return 0;
+}
+
+SceInt32 psnAccountManagerGetDrmResult(void)
+{
+	return s_lastDrmResult;
+}
+
+void psnAccountManagerRefreshSignInState(void)
+{
+	SceInt32 state = 0;
+	s_isSignedIn = (SceNpManager_B24FC028(&state) == 0 && state != 0);
+	s_hasAccount = s_isSignedIn && (SceNpManager_A775A452(0) != 0);
+	if (s_hasAccount) {
+		s_signinError = 0;
+		s_chatRestricted = false;
+		SceInt32 chatFlag = 0;
+		if (sceNpManagerGetChatRestrictionFlag(&chatFlag) >= 0)
+			s_chatRestricted = (chatFlag != 0);
+	} else {
+		s_signinError = SceNpManager_4E94274C();
+	}
+	s_needReauth = true;
+}
+
+bool psnAccountManagerIsAnyJobOrDialogBusy(void)
+{
+	return (s_activeJob.get() != NULL) ||
+	       (s_activeDialogType != 0) ||
+	       psnHttpXmlIsBusy() ||
+	       s_isAvatarXmlBusy ||
+	       psnCommerce2IsBusy();
 }
 
 void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb)

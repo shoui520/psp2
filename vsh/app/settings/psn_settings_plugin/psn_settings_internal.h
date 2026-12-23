@@ -556,6 +556,16 @@ void psnAccountManagerSetAddress(const paf::wstring *addr1, const paf::wstring *
 void psnAccountManagerSetOptin(SceInt32 optin, SceInt32 optinPartner, PsnAsyncCallback *cb);
 void psnAccountManagerFetchSigninResult(PsnAsyncCallback *cb);
 SceInt32 psnAccountManagerGetLastServerError(void);
+void psnAccountManagerResetCommerce2(void);
+bool psnAccountManagerIsCommerce2SessionValid(void);
+bool psnAccountManagerIsDialogBusy(void);
+void psnAccountManagerDeleteSession(PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetSigninError(void);
+bool psnAccountManagerIsSessionActive(void);
+SceInt32 psnAccountManagerVerifyPassword(const paf::string &pw, PsnAsyncCallback *cb);
+SceInt32 psnAccountManagerGetDrmResult(void);
+void psnAccountManagerRefreshSignInState(void);
+bool psnAccountManagerIsAnyJobOrDialogBusy(void);
 extern paf::Plugin *g_psnPlugin;
 
 /* psn_commerce_http.cpp */
