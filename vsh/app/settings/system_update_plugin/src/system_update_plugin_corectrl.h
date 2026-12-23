@@ -33,7 +33,7 @@ public:
 	/* WordProcessorListener / SystemUpdateExtractObserver overrides */
 	virtual void onWordParsed(int kind, paf::wstring text);
 	virtual SystemUpdateResult OnExtractStart(void);
-	virtual SystemUpdateResult OnExtractComplete(void);
+	virtual SystemUpdateResult OnExtractData(const void *data, SceUInt64 size, int *outStatus);
 	virtual SystemUpdateResult OnExtractError(void);
 	virtual void OnExtractProgress(int percent, int remainingSec);
 

@@ -184,9 +184,10 @@ SystemUpdateResult SystemUpdateCoreCtrl::OnExtractStart(void)
 	return BeginSegmentAnalysis();
 }
 
-SystemUpdateResult SystemUpdateCoreCtrl::OnExtractComplete(void)
+SystemUpdateResult SystemUpdateCoreCtrl::OnExtractData(
+	const void *data, SceUInt64 size, int *outStatus)
 {
-	return EndSegmentAnalysis();
+	return FeedSegmentAnalysis(data, size, outStatus);
 }
 
 SystemUpdateResult SystemUpdateCoreCtrl::OnExtractError(void)

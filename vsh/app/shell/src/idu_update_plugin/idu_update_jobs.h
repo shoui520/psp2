@@ -64,7 +64,11 @@ class SystemUpdateExtractObserver : public safemode::WordProcessorListener {
 public:
 	virtual ~SystemUpdateExtractObserver() {}
 	virtual SystemUpdateResult OnExtractStart(void) = 0;
+#ifdef SYSTEM_UPDATE_EXTRACT_FEED_SEGMENT
+	virtual SystemUpdateResult OnExtractData(const void *data, SceUInt64 size, int *outStatus) = 0;
+#else
 	virtual SystemUpdateResult OnExtractComplete(void) = 0;
+#endif
 	virtual SystemUpdateResult OnExtractError(void) = 0;
 	virtual void OnExtractProgress(int percent, int remainingSec) = 0;
 };
