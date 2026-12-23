@@ -3,6 +3,7 @@
  * Covers 0x810c7374..0x810c782e (CEX).
  */
 #include "system_update_plugin_downloadjob.h"
+#include "system_update_plugin_search_updatelist.h"
 #include "system_update_plugin_controller.h"
 #include "system_update_plugin_corectrl.h"
 #include <std/string.h>
@@ -22,8 +23,7 @@ SystemUpdateGameCardCheckJob::~SystemUpdateGameCardCheckJob()
 
 int SystemUpdateGameCardCheckJob::Run()
 {
-	PupChecker checker;
-	SystemUpdateResult res = checker.ReadPupVersion(m_pupPath, m_outVersion);
+	SystemUpdateResult res = systemUpdateReadLocalPupVersion(m_pupPath, m_outVersion);
 	if (res.error == 0) {
 		SystemUpdateCtrl ctrl(0, SystemUpdateController::GetPupInfoPath(),
 				      SystemUpdateController::GetPupPath());
@@ -33,7 +33,7 @@ int SystemUpdateGameCardCheckJob::Run()
 			*m_outPath = m_pupPath;
 		} else if (status.state == 2) {
 			paf::string downloadedVer;
-			SystemUpdateResult dlRes = checker.ReadPupVersion(
+			SystemUpdateResult dlRes = systemUpdateReadLocalPupVersion(
 				SystemUpdateController::GetPupPath(), &downloadedVer);
 			if (dlRes.error != 0) {
 				*m_outPath = m_pupPath;

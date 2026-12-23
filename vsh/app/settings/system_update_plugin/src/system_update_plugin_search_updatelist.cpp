@@ -89,9 +89,26 @@ void SystemUpdateSearchUpdateListJob::Finish(int result)
 	paf::common::SlotJobItem::Finish(result);
 }
 
+SystemUpdateResult systemUpdateReadLocalPupVersion(const char *pupPath, paf::string *outVersion)
+{
+	SystemUpdateResult res;
+
+	if (pupPath != NULL) {
+		PupChecker checker;
+		res = checker.CheckPupFile(pupPath, true);
+		if (res.error == 0) {
+			PupChecker verChecker;
+			res = verChecker.ReadPupVersion(pupPath, outVersion);
+		}
+	} else {
+		res.error = (int)0x801825FFu;
+		res.detail = 0;
+	}
+	return res;
+}
+
 SystemUpdateResult SystemUpdateSearchUpdateListJob::ReadPupVersion(
 	const char *pupPath, paf::string *outVersion)
 {
-	PupChecker checker;
-	return checker.ReadPupVersion(pupPath, outVersion);
+	return systemUpdateReadLocalPupVersion(pupPath, outVersion);
 }

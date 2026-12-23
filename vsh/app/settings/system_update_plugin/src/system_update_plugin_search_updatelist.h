@@ -29,4 +29,6 @@ public:
 	int m_searchState;				/* +0x4C */
 };
 
+SystemUpdateResult systemUpdateReadLocalPupVersion(const char *pupPath, paf::string *outVersion);
+
 #endif

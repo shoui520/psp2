@@ -336,6 +336,14 @@ void SystemUpdateComListDownloadJob::Finish(int result)
 	OnFinished(result);
 }
 
+paf::string systemUpdateFormatVersion(unsigned int version)
+{
+	char verStrBuf[24];
+	sce_paf_snprintf(verStrBuf, sizeof(verStrBuf), "%x.%03x",
+			 (version >> 24) & 0xFF, (version >> 12) & 0xFFF);
+	return paf::string(verStrBuf);
+}
+
 SystemUpdateResult SystemUpdateComListDownloadJob::Download(bool *reserved)
 {
 	(void)reserved;
@@ -384,10 +392,7 @@ SystemUpdateResult SystemUpdateComListDownloadJob::Download(bool *reserved)
 			res.detail = verErr;
 		} else {
 			m_comVersion = comVer;
-			char verStrBuf[16];
-			sce_paf_snprintf(verStrBuf, sizeof(verStrBuf), "%x.%03x",
-					 (comVer >> 24) & 0xFF, (comVer >> 12) & 0xFFF);
-			*m_version = verStrBuf;
+			*m_version = systemUpdateFormatVersion((unsigned int)comVer);
 			parser.Bgdl_81135D9C(&processor);
 			SceOff totalRead = 0;
 			bool eof = false;
