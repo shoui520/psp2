@@ -89,6 +89,11 @@ public:
 	virtual void Finish(SceInt32) {}
 
 protected:
+	void unregisterPowerTick(void)
+	{
+		paf::common::MainThreadCallList::Unregister(coreDumpPowerTick, NULL);
+	}
+
 	void openWaitDialog(void)
 	{
 		paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
@@ -196,7 +201,7 @@ public:
 
 	virtual void Finish(SceInt32 result)
 	{
-		paf::common::MainThreadCallList::Unregister(coreDumpPowerTick, NULL);
+		unregisterPowerTick();
 		if (m_waitDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_waitDialogId);
 			m_waitDialogId = -1;
@@ -297,7 +302,7 @@ public:
 
 	virtual void Finish(SceInt32 result)
 	{
-		paf::common::MainThreadCallList::Unregister(coreDumpPowerTick, NULL);
+		unregisterPowerTick();
 		if (m_progressDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_progressDialogId);
 			m_progressDialogId = -1;
@@ -343,7 +348,7 @@ public:
 
 	virtual void Finish(SceInt32 result)
 	{
-		paf::common::MainThreadCallList::Unregister(coreDumpPowerTick, NULL);
+		unregisterPowerTick();
 		if (m_waitDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_waitDialogId);
 			m_waitDialogId = -1;

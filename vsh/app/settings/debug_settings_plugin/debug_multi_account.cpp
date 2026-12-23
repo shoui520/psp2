@@ -957,3 +957,58 @@ SceInt32 MultiAccountManager::doRename(SceUInt32 index)
 {
 	return m_entries[index]->saveName();
 }
+
+void MultiAccountEntry::setNavOnly(SceInt32 navOnly)
+{
+	m_navOnly = navOnly;
+}
+
+SceInt32 MultiAccountEntry::getNavOnly(void) const
+{
+	return m_navOnly;
+}
+
+void MultiAccountEntry::setCountry(const paf::string &country)
+{
+	m_country = country;
+}
+
+const paf::string &MultiAccountEntry::getCountry(void) const
+{
+	return m_country;
+}
+
+void MultiAccountEntry::setLanguage(const paf::string &lang)
+{
+	m_lang = lang;
+}
+
+const paf::string &MultiAccountEntry::getLanguage(void) const
+{
+	return m_lang;
+}
+
+void MultiAccountEntry::setYob(SceInt32 yob)
+{
+	m_yob = yob;
+}
+
+SceInt32 MultiAccountEntry::getYob(void) const
+{
+	return m_yob;
+}
+
+void MultiAccountEntry::setMob(SceInt32 mob)
+{
+	m_mob = mob;
+}
+
+SceInt32 MultiAccountEntry::getMob(void) const
+{
+	return m_mob;
+}
+
+void MultiAccountEntry::setDob(SceInt32 dob)
+{
+	m_dob = dob;
+}

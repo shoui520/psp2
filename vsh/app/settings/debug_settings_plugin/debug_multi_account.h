@@ -19,18 +19,18 @@ public:
 	void setName(const paf::string &name) { m_name = name; }
 	const paf::string &getNpEnv(void) const { return m_env; }
 	void setNpEnv(const paf::string &env) { m_env = env; }
-	SceInt32 getNavOnly(void) const { return m_navOnly; }
-	void setNavOnly(SceInt32 navOnly) { m_navOnly = navOnly; }
-	const paf::string &getCountry(void) const { return m_country; }
-	void setCountry(const paf::string &country) { m_country = country; }
-	const paf::string &getLanguage(void) const { return m_lang; }
-	void setLanguage(const paf::string &lang) { m_lang = lang; }
-	SceInt32 getYob(void) const { return m_yob; }
-	void setYob(SceInt32 yob) { m_yob = yob; }
-	SceInt32 getMob(void) const { return m_mob; }
-	void setMob(SceInt32 mob) { m_mob = mob; }
+	SceInt32 getNavOnly(void) const;
+	void setNavOnly(SceInt32 navOnly);
+	const paf::string &getCountry(void) const;
+	void setCountry(const paf::string &country);
+	const paf::string &getLanguage(void) const;
+	void setLanguage(const paf::string &lang);
+	SceInt32 getYob(void) const;
+	void setYob(SceInt32 yob);
+	SceInt32 getMob(void) const;
+	void setMob(SceInt32 mob);
 	SceInt32 getDob(void) const { return m_dob; }
-	void setDob(SceInt32 dob) { m_dob = dob; }
+	void setDob(SceInt32 dob);
 	const paf::string &getLoginId(void) const { return m_loginId; }
 	bool isValid(void) const { return m_valid; }
 
