@@ -61,16 +61,45 @@ private:
 	SceInt32 SavePsSpotToRegistry(void);
 	void EndAllEditing(void);
 	SceInt32 ValidateAll(void);
+	SceInt32 ReadConfNameBox(void);
+	SceInt32 ReadDhcpHostBox(void);
+	SceInt32 ReadIpAddrBox(void);
+	SceInt32 ReadNetmaskBox(void);
+	SceInt32 ReadGatewayBox(void);
+	SceInt32 ReadAuthNameBox(void);
+	SceInt32 ReadAuthKeyBox(void);
+	SceInt32 ReadDns1Box(void);
+	SceInt32 ReadDns2Box(void);
+	SceInt32 ReadProxyServerBox(void);
+	SceInt32 ReadProxyPortBox(void);
+	SceInt32 ReadMtuBox(void);
 	SceInt32 ReadAllTextBoxes(void);
 	SceInt32 ReconnectEth(void);
 
-	void LoadStringReg(const char *key, paf::wstring &dst, SceInt32 maxLen);
+	SceInt32 LoadIpAddr(void);
+	SceInt32 LoadNetmask(void);
+	SceInt32 LoadGateway(void);
+	SceInt32 LoadAuthName(void);
+	SceInt32 LoadAuthKey(void);
+	SceInt32 LoadDhcpHost(void);
+	SceInt32 LoadProxyServer(void);
+	SceInt32 LoadPrimaryDns(void);
+	SceInt32 LoadSecondaryDns(void);
 	void LoadDetailFields(void);
 	void LoadModeFlags(void);
 	void LoadSsid(void);
 	void LoadConfName(void);
 
-	paf::ui::TextBox *FindTextBoxAndBind(paf::ui::Widget *parent, paf::ui::HandlerCB fn);
+	__attribute__((always_inline))
+	paf::ui::TextBox *FindTextBoxAndBind(paf::ui::Widget *parent, paf::ui::HandlerCB fn)
+	{
+		paf::ui::Widget *c = parent->FindChild(paf::IDParam("menuitem_value"), 0);
+		paf::ui::TextBox *tb = (c && c->IsInherit(paf::ui::TextBox::TypeName()))
+			? static_cast<paf::ui::TextBox *>(c) : NULL;
+		if (tb)
+			tb->AddEventListener(0x1000000C, new paf::ui::EventCBListener(fn, this), false);
+		return tb;
+	}
 
 	static void OnConfNameChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud);
 	static void OnDhcpHostChanged(SceInt32, paf::ui::Handler *h, paf::ui::Event *, void *ud);
@@ -123,27 +152,6 @@ private:
 	paf::ui::TextBox *m_tbProxyPort;
 	paf::ui::TextBox *m_tbMtu;
 };
-
-static void readTextBoxToWstring(paf::ui::TextBox *tb, paf::wstring &dst)
-{
-	dst.clear();
-	if (tb)
-		tb->GetString(dst);
-}
-
-static void readTextBoxToInt(paf::ui::TextBox *tb, SceInt32 &dst)
-{
-	dst = 0;
-	if (!tb)
-		return;
-	paf::wstring txt;
-	tb->GetString(txt);
-	if (!txt.empty()) {
-		paf::string utf8;
-		paf::common::Utf16ToUtf8(txt, &utf8);
-		dst = sce_paf_atoi(utf8.c_str());
-	}
-}
 
 WifiApEditPageHandler::WifiApEditPageHandler()
 	: m_ipConfig(0)
@@ -366,16 +374,6 @@ void WifiApEditPageHandler::UpdateOkButton(void)
 			ok = false;
 	}
 	UIManager::setFooterButtonStatus(ok ? 1 : 2, kOkButtonId);
-}
-
-paf::ui::TextBox *WifiApEditPageHandler::FindTextBoxAndBind(paf::ui::Widget *parent, paf::ui::HandlerCB fn)
-{
-	paf::ui::Widget *c = parent->FindChild(paf::IDParam("menuitem_value"), 0);
-	paf::ui::TextBox *tb = (c && c->IsInherit(paf::ui::TextBox::TypeName()))
-		? static_cast<paf::ui::TextBox *>(c) : NULL;
-	if (tb)
-		tb->AddEventListener(0x1000000C, new paf::ui::EventCBListener(fn, this), false);
-	return tb;
 }
 
 SceInt32 WifiApEditPageHandler::onElementCreated(const char *elementId, void *element)
@@ -612,55 +610,209 @@ void WifiApEditPageHandler::EndAllEditing(void)
 SceInt32 WifiApEditPageHandler::ValidateAll(void)
 {
 	if (m_ipConfig == 1) {
-		if (m_ipAddr.empty() || !wifiValidateText(m_ipAddr, 2)) return -1;
-		if (m_netmask.empty() || !wifiValidateText(m_netmask, 2)) return -1;
-		if (!m_gateway.empty() && !wifiValidateText(m_gateway, 2)) return -1;
-		if (!m_dns1.empty() && !wifiValidateText(m_dns1, 2)) return -1;
-		if (!m_dns2.empty() && !wifiValidateText(m_dns2, 2)) return -1;
+		if (m_ipAddr.empty() || !wifiValidateText(paf::wstring(m_ipAddr), 2))
+			return -1;
+		if (m_netmask.empty() || !wifiValidateText(paf::wstring(m_netmask), 2))
+			return -1;
+		if (!m_gateway.empty() && !wifiValidateText(paf::wstring(m_gateway), 2))
+			return -1;
+		if (!m_dns1.empty() && !wifiValidateText(paf::wstring(m_dns1), 2))
+			return -1;
+		if (!m_dns2.empty() && !wifiValidateText(paf::wstring(m_dns2), 2))
+			return -1;
 	} else if (m_ipConfig == 2 && m_authName.empty()) {
 		return -1;
 	}
 	if (m_proxyFlag == 1) {
-		if (m_proxyServer.empty() || m_proxyPort <= 0 || m_proxyPort > 0xFFFF)
+		if (m_proxyServer.empty() || m_proxyPort == 0 || m_proxyPort > 0xFFFF)
 			return -1;
 	}
 	if (m_dnsFlag == 1) {
-		if (m_dns1.empty() || !wifiValidateText(m_dns1, 2)) return -1;
-		if (!m_dns2.empty() && !wifiValidateText(m_dns2, 2)) return -1;
+		if (m_dns1.empty() || !wifiValidateText(paf::wstring(m_dns1), 2))
+			return -1;
+		if (!m_dns2.empty() && !wifiValidateText(paf::wstring(m_dns2), 2))
+			return -1;
 	}
-	if (m_confName.empty() && !IsEthMode())
+	if (m_confName.empty() && !wifiIsEasySetupMode() && !wifiIsDolceSubMode())
 		return -1;
-	if (m_mtuFlag == 1 && (m_mtu < 576 || m_mtu > 1500))
+	if (m_mtuFlag == 1 && (m_mtu == 0 || m_mtu < 576 || m_mtu > 1500))
 		return -1;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadMtuBox(void)
+{
+	if (!m_tbMtu)
+		return -1;
+	paf::wstring txt;
+	txt.clear();
+	m_tbMtu->GetString(txt);
+	if (!txt.empty()) {
+		m_mtu = WifiEncodedStr::AtoiFromWstring(txt);
+	} else {
+		m_mtu = 0;
+	}
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadProxyPortBox(void)
+{
+	if (!m_tbProxyPort)
+		return -1;
+	paf::wstring txt;
+	txt.clear();
+	m_tbProxyPort->GetString(txt);
+	if (!txt.empty()) {
+		m_proxyPort = WifiEncodedStr::AtoiFromWstring(txt);
+	} else {
+		m_proxyPort = 0;
+	}
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadProxyServerBox(void)
+{
+	paf::wstring txt;
+	m_proxyServer.clear();
+	if (!m_tbProxyServer)
+		return -1;
+	txt.clear();
+	m_tbProxyServer->GetString(txt);
+	m_proxyServer = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadDns2Box(void)
+{
+	paf::wstring txt;
+	m_dns2.clear();
+	if (!m_tbDns2)
+		return -1;
+	txt.clear();
+	m_tbDns2->GetString(txt);
+	m_dns2 = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadDns1Box(void)
+{
+	paf::wstring txt;
+	m_dns1.clear();
+	if (!m_tbDns1)
+		return -1;
+	txt.clear();
+	m_tbDns1->GetString(txt);
+	m_dns1 = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadAuthKeyBox(void)
+{
+	paf::wstring txt;
+	m_authKey.clear();
+	if (!m_tbAuthKey)
+		return -1;
+	txt.clear();
+	m_tbAuthKey->GetString(txt);
+	m_authKey = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadAuthNameBox(void)
+{
+	paf::wstring txt;
+	m_authName.clear();
+	if (!m_tbAuthName)
+		return -1;
+	txt.clear();
+	m_tbAuthName->GetString(txt);
+	m_authName = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadGatewayBox(void)
+{
+	paf::wstring txt;
+	m_gateway.clear();
+	if (!m_tbGateway)
+		return -1;
+	txt.clear();
+	m_tbGateway->GetString(txt);
+	m_gateway = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadNetmaskBox(void)
+{
+	paf::wstring txt;
+	m_netmask.clear();
+	if (!m_tbNetmask)
+		return -1;
+	txt.clear();
+	m_tbNetmask->GetString(txt);
+	m_netmask = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadIpAddrBox(void)
+{
+	paf::wstring txt;
+	m_ipAddr.clear();
+	if (!m_tbIpAddr)
+		return -1;
+	txt.clear();
+	m_tbIpAddr->GetString(txt);
+	m_ipAddr = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadDhcpHostBox(void)
+{
+	paf::wstring txt;
+	m_dhcpHost.clear();
+	if (!m_tbDhcpHost)
+		return -1;
+	txt.clear();
+	m_tbDhcpHost->GetString(txt);
+	m_dhcpHost = txt;
+	return 0;
+}
+
+SceInt32 WifiApEditPageHandler::ReadConfNameBox(void)
+{
+	if (IsEthMode())
+		return 0;
+	paf::wstring txt;
+	m_confName.clear();
+	if (!m_tbConfName)
+		return -1;
+	txt.clear();
+	m_tbConfName->GetString(txt);
+	m_confName = txt;
 	return 0;
 }
 
 SceInt32 WifiApEditPageHandler::ReadAllTextBoxes(void)
 {
-	if (!IsEthMode())
-		readTextBoxToWstring(m_tbConfName, m_confName);
-	if (m_ipConfig == 0 && m_dhcpFlag == 1)
-		readTextBoxToWstring(m_tbDhcpHost, m_dhcpHost);
-	else if (m_ipConfig == 1) {
-		readTextBoxToWstring(m_tbIpAddr, m_ipAddr);
-		readTextBoxToWstring(m_tbNetmask, m_netmask);
-		readTextBoxToWstring(m_tbGateway, m_gateway);
-		readTextBoxToWstring(m_tbDns1, m_dns1);
-		readTextBoxToWstring(m_tbDns2, m_dns2);
+	if (ReadConfNameBox() != 0)
+		return -1;
+	if (m_ipConfig == 0 && m_dhcpFlag == 1) {
+		if (ReadDhcpHostBox() != 0)
+			return -1;
+	} else if (m_ipConfig == 1) {
+		if (ReadIpAddrBox() != 0 || ReadNetmaskBox() != 0 || ReadGatewayBox() != 0 ||
+		    ReadDns1Box() != 0 || ReadDns2Box() != 0)
+			return -1;
 	} else if (m_ipConfig == 2) {
-		readTextBoxToWstring(m_tbAuthName, m_authName);
-		readTextBoxToWstring(m_tbAuthKey, m_authKey);
+		if (ReadAuthNameBox() != 0 || ReadAuthKeyBox() != 0)
+			return -1;
 	}
-	if (m_dnsFlag == 1) {
-		readTextBoxToWstring(m_tbDns1, m_dns1);
-		readTextBoxToWstring(m_tbDns2, m_dns2);
-	}
-	if (m_proxyFlag == 1) {
-		readTextBoxToWstring(m_tbProxyServer, m_proxyServer);
-		readTextBoxToInt(m_tbProxyPort, m_proxyPort);
-	}
-	if (m_mtuFlag == 1)
-		readTextBoxToInt(m_tbMtu, m_mtu);
+	if (m_dnsFlag == 1 && (ReadDns1Box() != 0 || ReadDns2Box() != 0))
+		return -1;
+	if (m_proxyFlag == 1 && (ReadProxyServerBox() != 0 || ReadProxyPortBox() != 0))
+		return -1;
+	if (m_mtuFlag == 1 && ReadMtuBox() != 0)
+		return -1;
 	return 0;
 }
 
@@ -925,34 +1077,122 @@ SceInt32 WifiApEditPageHandler::onSetValue(const char *elementId, const char *va
 	return 0;
 }
 
-void WifiApEditPageHandler::LoadStringReg(const char *key, paf::wstring &dst, SceInt32 maxLen)
+SceInt32 WifiApEditPageHandler::LoadSecondaryDns(void)
 {
-	char buf[256];
-	sce_paf_memset(buf, 0, sizeof(buf));
+	char buf[16] = { 0 };
 	SceInt32 ret = IsEthMode()
-		? wifiRegGetStr("/CONFIG/NET/ETH", key, buf, maxLen)
-		: wifiSelectedApRegGetStr(key, buf, maxLen);
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/secondary_dns", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/secondary_dns", buf, sizeof(buf));
 	if (ret == 0)
-		paf::common::Utf8ToUtf16(buf, &dst);
+		WifiEncodedStr::AssignFromUtf8(m_dns2, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadPrimaryDns(void)
+{
+	char buf[16] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/primary_dns", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/primary_dns", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_dns1, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadProxyServer(void)
+{
+	char buf[256] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/APP/http_proxy_server", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/APP/http_proxy_server", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_proxyServer, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadDhcpHost(void)
+{
+	char buf[256] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/dhcp_hostname", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/dhcp_hostname", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_dhcpHost, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadAuthKey(void)
+{
+	char buf[128] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/auth_key", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/auth_key", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_authKey, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadAuthName(void)
+{
+	char buf[128] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/auth_name", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/auth_name", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_authName, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadGateway(void)
+{
+	char buf[16] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/default_route", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/default_route", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_gateway, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadNetmask(void)
+{
+	char buf[16] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/netmask", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/netmask", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_netmask, buf);
+	return ret;
+}
+
+SceInt32 WifiApEditPageHandler::LoadIpAddr(void)
+{
+	char buf[16] = { 0 };
+	SceInt32 ret = IsEthMode()
+		? wifiRegGetStr("/CONFIG/NET/ETH", "/IP/ip_address", buf, sizeof(buf))
+		: wifiSelectedApRegGetStr("/IP/ip_address", buf, sizeof(buf));
+	if (ret == 0)
+		WifiEncodedStr::AssignFromUtf8(m_ipAddr, buf);
+	return ret;
 }
 
 void WifiApEditPageHandler::LoadDetailFields(void)
 {
 	if (m_ipConfig == 1) {
-		LoadStringReg("/IP/ip_address", m_ipAddr, 16);
-		LoadStringReg("/IP/netmask", m_netmask, 16);
-		LoadStringReg("/IP/default_route", m_gateway, 16);
+		LoadIpAddr();
+		LoadNetmask();
+		LoadGateway();
 	} else if (m_ipConfig == 2) {
-		LoadStringReg("/IP/auth_name", m_authName, 128);
-		LoadStringReg("/IP/auth_key", m_authKey, 128);
+		LoadAuthName();
+		LoadAuthKey();
 	} else if (m_ipConfig == 0) {
-		LoadStringReg("/IP/dhcp_hostname", m_dhcpHost, 256);
+		LoadDhcpHost();
 		if (!m_dhcpHost.empty())
 			m_dhcpFlag = 1;
 	}
 
 	if (m_proxyFlag == 1) {
-		LoadStringReg("/APP/http_proxy_server", m_proxyServer, 256);
+		LoadProxyServer();
 		SceInt32 port = 0;
 		SceInt32 ret = IsEthMode()
 			? wifiRegGetInt("/CONFIG/NET/ETH", "/APP/http_proxy_port", &port)
@@ -962,8 +1202,8 @@ void WifiApEditPageHandler::LoadDetailFields(void)
 	}
 
 	if (m_dnsFlag == 1 || m_ipConfig == 1) {
-		LoadStringReg("/IP/primary_dns", m_dns1, 16);
-		LoadStringReg("/IP/secondary_dns", m_dns2, 16);
+		LoadPrimaryDns();
+		LoadSecondaryDns();
 	}
 
 	if (IsEthMode()) {
@@ -994,20 +1234,18 @@ void WifiApEditPageHandler::LoadSsid(void)
 {
 	if (IsEthMode())
 		return;
-	char buf[33];
-	sce_paf_memset(buf, 0, sizeof(buf));
+	char buf[33] = { 0 };
 	if (wifiSelectedApRegGetStr("/WIFI/ssid", buf, sizeof(buf)) == 0)
-		paf::common::Utf8ToUtf16(buf, &m_ssid);
+		WifiEncodedStr::AssignFromUtf8(m_ssid, buf);
 }
 
 void WifiApEditPageHandler::LoadConfName(void)
 {
 	if (IsEthMode())
 		return;
-	char buf[65];
-	sce_paf_memset(buf, 0, sizeof(buf));
+	char buf[65] = { 0 };
 	if (wifiSelectedApRegGetStr("/COMMON/conf_name", buf, sizeof(buf)) == 0) {
-		paf::common::Utf8ToUtf16(buf, &m_confName);
+		WifiEncodedStr::AssignFromUtf8(m_confName, buf);
 		m_origConfName = m_confName;
 	}
 }

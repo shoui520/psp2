@@ -49,6 +49,21 @@ public:
 	const char *c_str() const { return ScePafMisc_A7C6AF5C(&m_enc); }
 	const wchar_t *wc_str() const { return ScePafMisc_53948F03(&m_enc); }
 
+	static inline void AssignFromUtf8(paf::wstring &dst, const char *utf8)
+	{
+		paf::common::EncodedString enc;
+		dst = ScePafMisc_53948F03(ScePafMisc_C11CB5E4(&enc, utf8, 1));
+		ScePafMisc_B45A7521(&enc);
+	}
+
+	static inline SceInt32 AtoiFromWstring(const paf::wstring &utf16)
+	{
+		paf::common::EncodedString enc;
+		SceInt32 val = sce_paf_atoi(ScePafMisc_A7C6AF5C(ScePafMisc_7709D1B2(&enc, utf16, 2)));
+		ScePafMisc_B45A7521(&enc);
+		return val;
+	}
+
 private:
 	mutable paf::common::EncodedString m_enc;
 };
