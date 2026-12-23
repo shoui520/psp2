@@ -15,6 +15,28 @@ set(signup_widget_sources
 psp2_module(vs0_app_NPXS10030_eboot KIND user COMPILER snc SOURCES
 	quick_signup_main.cpp
 	quick_signup_plugin.cpp
+	quick_signup_app.cpp
+	quick_signup_scene.cpp
+	quick_signup_init.cpp
+	quick_signup_clock.cpp
+	quick_signup_reg.cpp
+	quick_signup_term.cpp
+	quick_signup_commerce.cpp
+	${signup_widgets}/signin_ext_reg.cpp
+	quick_signup_background.cpp
+	quick_signup_env.cpp
+	quick_signup_dialog.cpp
+	quick_signup_dialog_base.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/vsh/cdlg/src/common_gui_dialog/error_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
+	quick_signup_model.cpp
+	quick_signup_country.cpp
+	quick_signup_date.cpp
+	quick_signup_text.cpp
+	quick_signup_job_queue.cpp
 	${signup_widget_sources}
 	${signup_widgets}/list_edge_shader.cpp
 	${signup_widgets}/cg/programs.S
@@ -25,6 +47,7 @@ psp2_module(vs0_app_NPXS10030_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 )
 target_include_directories(vs0_app_NPXS10030_eboot PRIVATE
+	${PSP2_SRC}/vsh/cdlg/src/msg_dialog
 	${signup_widgets}
 	${PSP2_SRC}/sys/internal/include
 	${PSP2_SRC}/vsh/paf/include
@@ -42,6 +65,9 @@ target_link_options(vs0_app_NPXS10030_eboot PRIVATE
 	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 )
 set_source_files_properties(quick_signup_main.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
+set_source_files_properties(quick_signup_plugin.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN17QuickSignupPlugin6CreateEPN3paf6PluginE+_ZN17QuickSignupPlugin7DestroyEv+_ZN17QuickSignupPlugin12StopInstanceEv+_ZN17QuickSignupPlugin13StartInstanceEv+_ZN17QuickSignupPlugin5StartEv"
+)
 set_source_files_properties(${signup_crt}/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
@@ -60,3 +86,24 @@ set_source_files_properties(${signup_widgets}/list_edge_shader.cpp PROPERTIES CO
 
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
 psp2_paf_cg(vs0_app_NPXS10030_eboot "${signup_widgets}/cg")
+set_source_files_properties(quick_signup_clock.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN8TaskBaseC2EP9Callback1IiE"
+)
+set_source_files_properties(quick_signup_date.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupYearField8SetRangeEii+_ZN15SignupBirthDate8ValidateEv+_ZN14SpinFieldModel8SetValueEi"
+)
+set_source_files_properties(quick_signup_country.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorI18SignupCountryEntryNS_9allocatorIS1_EEE5clearEv+_Z26SigninExtFindLanguageIndexPKc+_ZN3paf6vectorIiNS_9allocatorIiEEEC1ERKS3_+_ZN3paf6vectorI18SignupCountryEntryNS_9allocatorIS1_EEE9push_backERKS1_"
+)
+set_source_files_properties(quick_signup_model.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z25QuickSignupAccountDestroyv"
+)
+set_source_files_properties(quick_signup_commerce.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z23QuickSignupCommerceInitv"
+)
+set_source_files_properties(quick_signup_init.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN15SignupInitScene13StartCommerceEv+_ZN15SignupInitScene14GetCountryListEv+_ZN15SignupInitScene15LoadPreferencesEv"
+)
+set_source_files_properties(quick_signup_dialog.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_Z17BuildErrorContentPN3paf2ui6WidgetEi+_Z21QuickSignupPopupClosei"
+)
