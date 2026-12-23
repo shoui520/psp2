@@ -210,7 +210,7 @@ wstring ThemeItemBase::GetSizeText()
 		return wstring(L"-");
 
 	wstring text;
-	formatByteSize(&text, (SceUInt64)m_theme.size);
+	formatByteSize(&text, (SceUInt64)(uint32_t)m_theme.size);
 	return text;
 }
 

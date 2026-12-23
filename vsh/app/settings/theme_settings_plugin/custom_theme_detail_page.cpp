@@ -218,7 +218,7 @@ void CustomThemeDetailPage::OnDeleteFinish(int result)
 void CustomThemeDetailPage::OnSelectButtonPressed()
 {
 	ThemeInfoProviderBase *prov = ThemeModel::Instance()->GetProvider(0);
-	common::SharedPtr<ThemeItemInterface> item = prov->GetSelectedItem();
+	ThemeItemInterface *item = prov->GetSelectedItem().get();
 	item->Apply(this);
 }
 
@@ -317,8 +317,7 @@ void CustomThemeDetailPage::OnDeleteDialogResult(int result, int eventType)
 	ThemeDialogManager::Instance()->Close();
 	if (eventType == 2) {
 		ThemeInfoProviderBase *prov = ThemeModel::Instance()->GetProvider(0);
-		common::SharedPtr<ThemeItemInterface> item = prov->GetSelectedItem();
-		ThemeItemBase *base = static_cast<ThemeItemBase *>(item.get());
+		ThemeItemBase *base = static_cast<ThemeItemBase *>(prov->GetSelectedItem().get());
 		if (base != NULL)
 			base->Delete(this);
 	}

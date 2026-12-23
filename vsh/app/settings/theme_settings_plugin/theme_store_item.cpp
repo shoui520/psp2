@@ -277,11 +277,10 @@ ThemeNsxAccessor *ThemeNsxAccessor::Instance()
 	return &s_instance;
 }
 
-int ThemeNsxAccessor::StartFetch()
+void ThemeNsxAccessor::StartFetch()
 {
 	common::SharedPtr<job::JobItem> item(new ThemeNsxAccessorJob(this));
 	ThemeJobQueueManager::Instance()->GetQueue(2)->Enqueue(item);
-	return 1;
 }
 
 int ThemeNsxAccessor::RequestFetch()

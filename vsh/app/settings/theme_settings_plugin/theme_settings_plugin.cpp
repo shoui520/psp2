@@ -210,7 +210,6 @@ job::JobQueue *ThemeJobQueueManager::GetQueue(unsigned int index)
  * -------------------------------------------------------------------------- */
 ThemeShellUtilLock::ThemeShellUtilLock()
 	: m_lockType(0),
-	  m_pad(0),
 	  m_mutex("SceThemeSettingsShellUtilMutex", 0),
 	  m_cond(m_mutex, "SceThemeSettingsShellUtilCond", 0),
 	  m_result(0)

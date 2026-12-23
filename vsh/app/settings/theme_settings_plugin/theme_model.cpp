@@ -81,9 +81,9 @@ int ThemeModel::Terminate()
 
 ThemeInfoProviderBase *ThemeModel::GetProvider(unsigned int index)
 {
-	if (index >= 2)
+	if ((int)index < 0 || (int)index >= 2)
 		return NULL;
-	return m_providers[index].get();
+	return m_providers.at(index).get();
 }
 
 int ThemeModel::MountTheme(const string &id, string *outMountPoint)
@@ -138,7 +138,7 @@ bool ThemeInfoProviderBase::IsCurrentItem(ThemeItemInterface *item)
 {
 	if (m_currentItem.get() == NULL || item == NULL)
 		return false;
-	return m_currentItem->GetId() == item->GetId();
+	return sce_paf_strcmp(m_currentItem->GetId().c_str(), item->GetId().c_str()) == 0;
 }
 
 common::SharedPtr<ThemeItemInterface>
@@ -300,8 +300,7 @@ void CustomThemeProvider::RemoveThemeId(const string &id)
 void CustomThemeProvider::RemoveTempTheme()
 {
 	m_hasTemp = false;
-	if (m_themeIds.size() > 0)
-		RemoveThemeId(m_themeIds[0]);
+	RemoveThemeId(m_themeIds[0]);
 }
 
 void CustomThemeProvider::AddThemeIdIfMissing(const string &id)
@@ -376,6 +375,7 @@ public:
 		  m_cb(cb),
 		  m_userData(userData)
 	{
+		_Z9lockInputPi(SceSystemSettingsCore_5666E5C5());
 	}
 
 	virtual ~StartScreenUpdateInfoJob()
@@ -473,7 +473,6 @@ unsigned int StartScreenProvider::GetItemCount()
 
 void StartScreenProvider::RequestUpdate(UpdateCallback cb, void *userData)
 {
-	_Z9lockInputPi(SceSystemSettingsCore_5666E5C5());
 	common::SharedPtr<job::JobItem> item(
 		new StartScreenUpdateInfoJob(this, cb, userData));
 	ThemeJobQueueManager::Instance()->GetQueue(1)->Enqueue(item);

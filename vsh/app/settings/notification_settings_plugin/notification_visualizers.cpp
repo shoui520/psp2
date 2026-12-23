@@ -193,10 +193,10 @@ const char *NotificationVisualizerBase::GetTypeName() const
 
 void NotificationVisualizerBase::updateEnabled(bool animate)
 {
-	bool enabled = NotificationSettingsContext::getInstance()->isAlertEnabled();
-	if (m_restricted)
-		enabled = false;
-	applyEnabledState(enabled, animate);
+	bool alertOn = NotificationSettingsContext::getInstance()->isAlertEnabled();
+	m_enabled = alertOn;
+	bool itemEnabled = (alertOn && !m_restricted);
+	applyEnabledState(itemEnabled, animate);
 }
 
 bool NotificationVisualizerBase::getFlag(int32_t flagIndex) const
@@ -276,11 +276,10 @@ const char *NotificationAppVisualizer::GetTypeName() const
 void NotificationAppVisualizer::Start()
 {
 	m_restricted = true;
-	ensureAppIconSimple(80.0f);
+	ensureAppIconSimple(60.0f);
 	paf::ui::AppIconSimple *icon = getAppIconSimple();
-	paf::intrusive_ptr<paf::graph::Surface> surf =
-		m_plugin->GetTexture(paf::IDParam(0x1DDD0E08u));
-	static_cast<paf::ui::Widget *>(icon)->SetTexture(surf);
+	static_cast<paf::ui::Widget *>(icon)->SetTexture(
+		m_plugin->GetTexture(paf::IDParam(0x1DDD0E08u)));
 
 	initTitle(398.0f);
 	bindButton();
@@ -290,9 +289,8 @@ void NotificationAppVisualizer::Start()
 
 void NotificationAppVisualizer::Stop()
 {
-	cancelIconLoad();
-	cancelInfoLoad();
 	cleanupCommon();
+	PushCacheItem((SceUInt32)kNotificationAppVisualizerTypeName);
 	AppConfigVisualizer::Stop();
 }
 
@@ -304,9 +302,8 @@ void NotificationAppVisualizer::onInfoLoaded(int32_t result, const AppConfigItem
 		setTitleText(data.titleName);
 		if (m_restricted) {
 			paf::ui::AppIconSimple *icon = getAppIconSimple();
-			paf::intrusive_ptr<paf::graph::Surface> surf =
-				m_plugin->GetTexture(paf::IDParam(0x6F57E251u));
-			static_cast<paf::ui::Widget *>(icon)->SetTexture(surf);
+			static_cast<paf::ui::Widget *>(icon)->SetTexture(
+				m_plugin->GetTexture(paf::IDParam(0x6F57E251u)));
 		} else if (!data.iconPath.empty()) {
 			enqueueIconLoad(data.iconPath);
 		}
@@ -391,14 +388,12 @@ const char *NotificationFuncVisualizer::GetTypeName() const
 
 void NotificationFuncVisualizer::Start()
 {
+	m_restricted = true;
 	ensureAppIconSimple(80.0f);
-	paf::ui::AppIconSimple *icon = getAppIconSimple();
-	if (icon != NULL) {
-		icon->SetAppearance(2);
-		icon->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0, NULL, NULL);
-	}
+	getAppIconSimple()->SetAppearance(2);
+	getAppIconSimple()->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 
-	initTitle(542.0f);
+	initTitle(398.0f);
 	bindButton();
 	enqueueInfoLoad();
 	AppConfigVisualizer::Start();
@@ -406,9 +401,8 @@ void NotificationFuncVisualizer::Start()
 
 void NotificationFuncVisualizer::Stop()
 {
-	cancelIconLoad();
-	cancelInfoLoad();
 	cleanupCommon();
+	PushCacheItem((SceUInt32)kNotificationFuncVisualizerTypeName);
 	AppConfigVisualizer::Stop();
 }
 

@@ -61,18 +61,16 @@ CustomThemesPage::~CustomThemesPage()
 int CustomThemesPage::OnInit(Plugin *plugin)
 {
 	ThemePageBase::OnInit(plugin);
-	ThemeNsxAccessor *nsx = ThemeNsxAccessor::Instance();
-	nsx->SetCallback(OnStoreLinkUpdatedCb, this);
-	nsx->SetNetMode(false);
-	nsx->RequestFetch();
+	ThemeNsxAccessor::Instance()->SetCallback(OnStoreLinkUpdatedCb, this);
+	ThemeNsxAccessor::Instance()->SetNetMode(false);
+	ThemeNsxAccessor::Instance()->RequestFetch();
 	return 0;
 }
 
 int CustomThemesPage::OnExit(Plugin *plugin)
 {
-	ThemeNsxAccessor *nsx = ThemeNsxAccessor::Instance();
-	nsx->SetCallback(NULL, NULL);
-	nsx->SetNetMode(true);
+	ThemeNsxAccessor::Instance()->SetCallback(NULL, NULL);
+	ThemeNsxAccessor::Instance()->SetNetMode(true);
 	ThemePageBase::OnExit(plugin);
 	return 0;
 }
@@ -252,8 +250,9 @@ void CustomThemesPage::ReloadFileList()
 	unsigned int rows = (unsigned int)sce_paf_ceilf((float)prov->GetItemCount() / 3.0f);
 	UpdateListPosition(rows);
 
-	intrusive_ptr<ui::filelist::CellSource> src = m_fileList->GetCellSource(0);
-	static_cast<ThemeListCellSource *>(src.get())->RequestReload();
+	ThemeListCellSource *src =
+		static_cast<ThemeListCellSource *>(m_fileList->GetCellSource(0).get());
+	src->RequestReload();
 }
 
 void CustomThemesPage::RestoreFocus(ui::Widget *fileList)
@@ -338,7 +337,7 @@ ThemeListCellSource::~ThemeListCellSource()
 
 bool ThemeListCellSource::IsInherit(const char *typeName) const
 {
-	if (typeName == GetTypeName())
+	if (typeName == "theme_list_cell_source")
 		return true;
 	return ui::filelist::CellSource::IsInherit(typeName);
 }
@@ -479,7 +478,7 @@ ThemeListVisualizer::~ThemeListVisualizer()
 
 bool ThemeListVisualizer::IsInherit(const char *typeName) const
 {
-	if (typeName == GetTypeName())
+	if (typeName == "theme_list_visualizer")
 		return true;
 	return filelist::BasicVisualizer::IsInherit(typeName);
 }
@@ -499,8 +498,7 @@ void ThemeListVisualizer::ClearLastButton()
 
 ui::Widget *ThemeListVisualizer::FindItemGroup(int subIndex)
 {
-	char buf[64];
-	sce_paf_memset(buf, 0, sizeof(buf));
+	char buf[64] = { 0 };
 	sce_paf_snprintf(buf, sizeof(buf), "group_theme_list_item_%d", subIndex);
 	return m_listItem->FindChild(IDParam(buf), 0);
 }
@@ -601,10 +599,16 @@ void ThemeListVisualizer::OnButtonEventCb(int32_t eventType, ui::Handler *handle
 	if (userData == NULL)
 		return;
 	ThemeListVisualizer *self = static_cast<ThemeListVisualizer *>(userData);
-	if (eventType == 0x10000008)
+	switch (eventType) {
+	case 0x10000008:
 		self->OnButtonPressed(static_cast<ui::Widget *>(handler));
-	else if (eventType == 0x40001)
+		break;
+	case 0x40001:
 		self->OnButtonFocused(static_cast<ui::Widget *>(handler));
+		break;
+	default:
+		break;
+	}
 }
 
 void ThemeListVisualizer::OnRowItemsLoaded(int result)

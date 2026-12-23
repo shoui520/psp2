@@ -98,8 +98,7 @@ void StartScreenConfirmPage::OnApplyFinish(int result)
 void StartScreenConfirmPage::OnSelectButtonPressed()
 {
 	ThemeInfoProviderBase *prov = ThemeModel::Instance()->GetProvider(1);
-	common::SharedPtr<ThemeItemInterface> item = prov->GetSelectedItem();
-	ThemeItemBase *base = static_cast<ThemeItemBase *>(item.get());
+	ThemeItemBase *base = static_cast<ThemeItemBase *>(prov->GetSelectedItem().get());
 	base->ApplyStartScreen(this);
 }
 

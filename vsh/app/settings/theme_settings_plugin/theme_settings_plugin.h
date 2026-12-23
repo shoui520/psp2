@@ -622,7 +622,7 @@ public:
 
 	static ThemeNsxAccessor *Instance();
 
-	int StartFetch();
+	void StartFetch();
 	int RequestFetch();
 	void SetCallback(StoreLinkCallback cb, void *userData);
 	int SetNetMode(bool disable);

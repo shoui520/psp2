@@ -60,13 +60,9 @@ NotificationSettingsContext::NotificationSettingsContext()
 
 NotificationSettingsContext::~NotificationSettingsContext()
 {
-	if (m_pageManager != NULL)
-		delete m_pageManager;
-	m_pageManager = NULL;
-
-	if (m_appInfoClient != NULL)
-		delete m_appInfoClient;
-	m_appInfoClient = NULL;
+	delete m_pageManager;
+	m_appInfoClient->Terminate();
+	delete m_appInfoClient;
 }
 
 void NotificationSettingsContext::createInstance()
@@ -83,9 +79,10 @@ NotificationSettingsContext *NotificationSettingsContext::getInstance()
 void NotificationSettingsContext::loadParentalConfig()
 {
 	AppConfigContextBase::loadParentalConfig();
+	SceInt32 val = 0;
 	DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
-	SceInt32 val = 1;
-	da->getInt("/CONFIG/SHELL/notification", &val);
+	if (da->getInt("/CONFIG/SHELL/notification", &val) != 0)
+		val = 0;
 	m_alertEnabled = (val != 0);
 }
 
@@ -96,9 +93,9 @@ bool NotificationSettingsContext::isAlertEnabled() const
 
 void NotificationSettingsContext::setAlertEnabled(bool enabled)
 {
-	m_alertEnabled = enabled;
 	DataAccessor *da = SceSystemSettingsCore_51A8F9FA();
-	da->setInt("/CONFIG/SHELL/notification", enabled ? 1 : 0);
+	if (da->setInt("/CONFIG/SHELL/notification", enabled ? 1 : 0) == 0)
+		m_alertEnabled = enabled;
 }
 
 const NotificationFuncEntry *NotificationSettingsContext::getFuncEntry(int32_t index) const
@@ -112,7 +109,7 @@ const NotificationFuncEntry *NotificationSettingsContext::findFuncEntry(
 	const paf::string &key) const
 {
 	for (int32_t i = 0; i < 4; ++i) {
-		if (key == paf::string(s_notificationFuncEntries[i].key))
+		if (sce_paf_strcmp(key.c_str(), paf::string(s_notificationFuncEntries[i].key).c_str()) == 0)
 			return &s_notificationFuncEntries[i];
 	}
 	return NULL;
@@ -123,7 +120,7 @@ const NotificationFuncEntry *NotificationSettingsContext::findFuncEntry(
 NotificationSettingsPage::NotificationSettingsPage(paf::Plugin *plugin)
 	: AppConfigPageBase(plugin)
 	, m_fileList(NULL)
-	, m_needReload(true)
+	, m_needReload(false)
 	, m_focusIndex(-1)
 	, m_waitDialogId(-1)
 {
@@ -151,10 +148,11 @@ void NotificationSettingsPage::onPageActivate(const char *pageId, int32_t type,
 {
 	(void)pageId;
 	(void)page;
-	if (type == 0)
+	if (type == 0) {
+		m_needReload = true;
 		m_focusIndex = 0;
-	if (m_needReload)
-		startLoadList();
+	}
+	startLoadList();
 }
 
 void NotificationSettingsPage::onPageDeactivate(const char *pageId, int32_t type,
@@ -163,12 +161,14 @@ void NotificationSettingsPage::onPageDeactivate(const char *pageId, int32_t type
 	(void)pageId;
 	(void)page;
 	if (type == 1 && m_fileList != NULL) {
-		paf::intrusive_ptr<paf::ui::filelist::SegmentSource> segSrc(
-			m_fileList->m_segment_source);
-		paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc =
-			segSrc->GetCellSource(0, 0);
-		AppConfigCellSource *appSrc =
-			static_cast<AppConfigCellSource *>(cellSrc.get());
+		AppConfigCellSource *appSrc = NULL;
+		{
+			paf::intrusive_ptr<paf::ui::filelist::SegmentSource> segSrc(
+				m_fileList->m_segment_source);
+			paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc =
+				segSrc->GetCellSource(0, 0);
+			appSrc = static_cast<AppConfigCellSource *>(cellSrc.get());
+		}
 		if (appSrc != NULL)
 			appSrc->cancelLoad();
 		m_fileList = NULL;
@@ -215,20 +215,18 @@ int32_t NotificationSettingsPage::onPress(const char *elementId, const char *new
 		else
 			SceShellUtil_0E7EAD89(0);
 
-		if (m_fileList != NULL) {
-			int32_t genNum = m_fileList->GetGeneratedNum();
-			for (int32_t i = 0; i < genNum; ++i) {
-				paf::ui::listview::ListPos pos = m_fileList->GetGeneratedPos(i);
-				paf::ui::ListItem *item =
-					m_fileList->GetListItem(pos.m_segment, pos.m_cell);
-				if (item != NULL) {
-					paf::intrusive_ptr<paf::ui::filelist::Visualizer> vis =
-						paf::ui::filelist::GetVisualizer(item);
-					if (vis.get() != NULL) {
-						AppConfigVisualizer *appVis =
-							static_cast<AppConfigVisualizer *>(vis.get());
-						appVis->updateEnabled(true);
-					}
+		int32_t genNum = m_fileList->GetGeneratedNum();
+		for (int32_t i = 0; i < genNum; ++i) {
+			paf::ui::listview::ListPos pos = m_fileList->GetGeneratedPos(i);
+			paf::ui::ListItem *item =
+				m_fileList->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL) {
+				paf::intrusive_ptr<paf::ui::filelist::Visualizer> vis =
+					paf::ui::filelist::GetVisualizer(item);
+				if (vis.get() != NULL) {
+					AppConfigVisualizer *appVis =
+						static_cast<AppConfigVisualizer *>(vis.get());
+					appVis->updateEnabled(true);
 				}
 			}
 		}
@@ -316,7 +314,6 @@ void NotificationSettingsPage::onLoadListFinished(int32_t result)
 		param.messageId = 0xC51AA4A4u;
 		SceCommonGuiDialog_20B141F1(&param);
 	} else {
-		m_needReload = false;
 		if (m_focusIndex >= 0) {
 			m_fileList->SetFocus(0, m_focusIndex,
 					     (paf::ui::ListView::FocusAlignType)0, NULL);
@@ -341,6 +338,7 @@ NotificationStatusPage::NotificationStatusPage(paf::Plugin *plugin)
 
 NotificationStatusPage::~NotificationStatusPage()
 {
+	m_selectedVisualizer = NULL;
 }
 
 void NotificationStatusPage::onPageInit(const char *pageId, int32_t type, paf::ui::Scene *page)
@@ -383,20 +381,21 @@ int32_t NotificationStatusPage::onCheckVisible(const char *elementId, bool *visi
 
 int32_t NotificationStatusPage::onPreCreate(const char *elementId, Element *element)
 {
-	if (m_selectedVisualizer.get() == NULL)
+	NotificationVisualizerBase *vis = m_selectedVisualizer.get();
+	if (vis == NULL)
 		return 0;
 
 	if (sce_paf_strcmp(elementId, "notification_display") == 0) {
-		bool on = m_selectedVisualizer->getFlag(0);
-		SceAppSettings_5FD4997E(element, "default_value", on ? "1" : "0");
+		bool on = vis->getFlag(0);
+		SceAppSettings_736A13B1(element, on ? "1" : "0");
 	} else if (sce_paf_strcmp(elementId, "notification_ps_button") == 0) {
-		bool on = m_selectedVisualizer->getFlag(1);
-		SceAppSettings_5FD4997E(element, "default_value", on ? "1" : "0");
 		if (m_hasNotificationLamp)
 			SceAppSettings_5FD4997E(element, "title", "msg_light_up_notification_lamp");
+		bool on = vis->getFlag(1);
+		SceAppSettings_736A13B1(element, on ? "1" : "0");
 	} else if (sce_paf_strcmp(elementId, "notification_sound") == 0) {
-		bool on = m_selectedVisualizer->getFlag(2);
-		SceAppSettings_5FD4997E(element, "default_value", on ? "1" : "0");
+		bool on = vis->getFlag(2);
+		SceAppSettings_736A13B1(element, on ? "1" : "0");
 	}
 	return 0;
 }
@@ -405,15 +404,16 @@ int32_t NotificationStatusPage::onPress(const char *elementId, const char *newVa
 					paf::ui::Widget *widget)
 {
 	(void)widget;
-	if (m_selectedVisualizer.get() == NULL)
+	NotificationVisualizerBase *vis = m_selectedVisualizer.get();
+	if (vis == NULL)
 		return 0;
 
 	bool enabled = (sce_paf_strcmp(newValue, "1") == 0);
 	if (sce_paf_strcmp(elementId, "notification_display") == 0)
-		m_selectedVisualizer->setFlag(0, enabled);
+		vis->setFlag(0, enabled);
 	else if (sce_paf_strcmp(elementId, "notification_ps_button") == 0)
-		m_selectedVisualizer->setFlag(1, enabled);
+		vis->setFlag(1, enabled);
 	else if (sce_paf_strcmp(elementId, "notification_sound") == 0)
-		m_selectedVisualizer->setFlag(2, enabled);
+		vis->setFlag(2, enabled);
 	return 0;
 }
