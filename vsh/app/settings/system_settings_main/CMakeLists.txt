@@ -50,6 +50,7 @@ set(settings_telephony_SOURCES
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_apn_settings_gui.cpp
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_detail.cpp
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_footer_bar.cpp
+	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_option_menu_manager.cpp
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_option_menu.cpp
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_operator_message_gui.cpp
 	${SETTINGS_ROOT}/telephony_settings_plugin/src/gui/tel_gui_job_item.cpp
@@ -296,6 +297,9 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_main_page.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_policy_view_page.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_page.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_cell_source.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_context.cpp
+	${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_visualizers.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_profile_page.cpp
 	${SETTINGS_ROOT}/psn_settings_plugin/psn_account_info_page.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/np_friend_privacylevel/privacy_level.c
@@ -1091,7 +1095,10 @@ set_source_files_properties(${SETTINGS_ROOT}/psn_settings_plugin/psn_subaccount_
 	COMPILE_OPTIONS "-Xnoinline=_ZN47_GLOBAL__N__23_psn_subaccount_page_cpp_88eb788817PsnSubaccountPageC1Ev+_ZN47_GLOBAL__N__23_psn_subaccount_page_cpp_88eb788817PsnSubaccountPage20addSubaccountElementEi"
 )
 set_source_files_properties(${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_page.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xnoinline=_ZN14PsnTwitterPageC1Ev+_ZN20PsnTwitterDeletePageC1Ev+_ZN20PsnTwitterDeletePage12onDeleteDoneEv+_ZN44_GLOBAL__N__20_psn_twitter_page_cpp_0c05764a22TwitterSettingsContext14createInstanceEv+_ZN44_GLOBAL__N__20_psn_twitter_page_cpp_0c05764a22TwitterSettingsContext19isTwitterRestrictedEv+_ZNK44_GLOBAL__N__20_psn_twitter_page_cpp_0c05764a22TwitterSettingsContext13getNeedReloadEv+_ZN44_GLOBAL__N__20_psn_twitter_page_cpp_0c05764a22TwitterSettingsContext13setNeedReloadEb"
+	COMPILE_OPTIONS "-Xnoinline=_ZN14PsnTwitterPageC1Ev+_ZN20PsnTwitterDeletePageC1Ev+_ZN20PsnTwitterDeletePage12onDeleteDoneEv"
+)
+set_source_files_properties(${SETTINGS_ROOT}/psn_settings_plugin/psn_twitter_context.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xnoinline=_ZN22TwitterSettingsContext14createInstanceEv+_ZN22TwitterSettingsContext19isTwitterRestrictedEv+_ZNK22TwitterSettingsContext13getNeedReloadEv+_ZN22TwitterSettingsContext13setNeedReloadEb"
 )
 set_source_files_properties(${SETTINGS_ROOT}/psn_settings_plugin/psn_policy_view_page.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_ZN17PsnPolicyViewPage14fetchPolicyDocEPKc"
