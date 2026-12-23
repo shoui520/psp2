@@ -456,7 +456,7 @@ void ButtonAssignHandler::populateStickOptions(Element *element)
 
 		int val = i;
 		const string *elemId = SceAppSettings_EECA5057(element, "id");
-		if (*elemId == string("R"))
+		if (sce_paf_strcmp(elemId->c_str(), string("R").c_str()) == 0)
 			val = (i == 0) ? 1 : 0;
 
 		char valBuf[64];

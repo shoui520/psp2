@@ -49,13 +49,8 @@ class AccessibilityOverlayWatcher {
 public:
 	typedef void (*OverlayCallback)(bool overlaid);
 
-	AccessibilityOverlayWatcher() : m_widget(NULL)
-	{
-	}
-
-	~AccessibilityOverlayWatcher()
-	{
-	}
+	AccessibilityOverlayWatcher();
+	~AccessibilityOverlayWatcher();
 
 	void start(paf::ui::Widget *widget);
 	void registerCallback(const paf::string &pageId, OverlayCallback cb);
@@ -184,15 +179,14 @@ class ButtonAssignHandler : public AccessibilityPageHandler {
 public:
 	struct RemapEntry {
 		RemapEntry()
-			: unused(0), glyph(0), defaultCode(0), savedCode(0), currentCode(0)
+			: glyph(0), defaultCode(0), savedCode(0), currentCode(0)
 		{
 		}
 		RemapEntry(const paf::string &n, int g, int def)
-			: name(n), unused(0), glyph(g), defaultCode(def), savedCode(def), currentCode(def)
+			: name(n), glyph(g), defaultCode(def), savedCode(def), currentCode(def)
 		{
 		}
 		paf::string name;
-		int unused;
 		int glyph;
 		int defaultCode;
 		int savedCode;

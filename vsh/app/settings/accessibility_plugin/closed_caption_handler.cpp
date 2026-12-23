@@ -103,17 +103,6 @@ static inline void resetCcRegKey(const char *key, int val)
 
 ClosedCaptionHandler::ClosedCaptionHandler(Plugin *plugin)
 	: AccessibilityPageHandler(plugin),
-	  m_enableCc(0),
-	  m_fontType(0),
-	  m_charSize(1),
-	  m_charColor(0),
-	  m_charEdge(0),
-	  m_charEdgeColor(1),
-	  m_charOpacity(0),
-	  m_charBgColor(1),
-	  m_charBgOpacity(0),
-	  m_windowColor(0),
-	  m_windowOpacity(4),
 	  m_labelBaseX(0.0f)
 {
 	m_listConfig.selectedValue = 0;
@@ -208,12 +197,9 @@ void ClosedCaptionHandler::updateCharBgColor(ui::Widget *widget)
 
 	math::v4 bgColor;
 	edgeText->GetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, bgColor);
-	if (m_charBgColor >= 0 && m_charBgColor < 8) {
-		bgColor.set_x(s_ccColors[m_charBgColor].color.extract_x());
-		bgColor.set_y(s_ccColors[m_charBgColor].color.extract_y());
-		bgColor.set_z(s_ccColors[m_charBgColor].color.extract_z());
-	}
-	edgeText->SetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, 0, bgColor);
+	math::v4 c = s_ccColors[m_charBgColor].color;
+	c.set_w(bgColor.extract_w());
+	edgeText->SetStyleAttribute(graph::TextStyleAttribute_BackColor, 0, 0, c);
 }
 
 void ClosedCaptionHandler::updateCharOpacity(ui::Widget *widget)
@@ -257,13 +243,13 @@ void ClosedCaptionHandler::updateCharEdgeColor(ui::Widget *widget)
 	math::v4 color;
 	edgeText->GetStyleAttribute(graph::TextStyleAttribute_Color, 0, color);
 	if (m_charOpacity == 4) {
-		color.set_w(0.0f);
-	} else if (m_charEdgeColor >= 0 && m_charEdgeColor < 8) {
-		color.set_x(s_ccColors[m_charEdgeColor].color.extract_x());
-		color.set_y(s_ccColors[m_charEdgeColor].color.extract_y());
-		color.set_z(s_ccColors[m_charEdgeColor].color.extract_z());
+		edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
+					    math::v4(1.0f, 1.0f, 1.0f, color.extract_w()));
+	} else {
+		math::v4 c = s_ccColors[m_charEdgeColor].color;
+		c.set_w(color.extract_w());
+		edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, c);
 	}
-	edgeText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 }
 
 void ClosedCaptionHandler::updateCharEdge(ui::Widget *widget)
@@ -334,13 +320,13 @@ void ClosedCaptionHandler::updateCharColor(ui::Widget *widget)
 	math::v4 color;
 	mainText->GetStyleAttribute(graph::TextStyleAttribute_Color, 0, color);
 	if (m_charOpacity == 4) {
-		color.set_w(0.0f);
-	} else if (m_charColor >= 0 && m_charColor < 8) {
-		color.set_x(s_ccColors[m_charColor].color.extract_x());
-		color.set_y(s_ccColors[m_charColor].color.extract_y());
-		color.set_z(s_ccColors[m_charColor].color.extract_z());
+		mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0,
+					    math::v4(1.0f, 1.0f, 1.0f, color.extract_w()));
+	} else {
+		math::v4 c = s_ccColors[m_charColor].color;
+		c.set_w(color.extract_w());
+		mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, c);
 	}
-	mainText->SetStyleAttribute(graph::TextStyleAttribute_Color, 0, 0, color);
 }
 
 void ClosedCaptionHandler::updateCharSize(ui::Widget *widget)
@@ -381,6 +367,7 @@ void ClosedCaptionHandler::updateCharFont(ui::Widget *widget)
 
 	int fontFamily = 5;
 	switch (m_fontType) {
+	case 0: fontFamily = 5; break;
 	case 1: fontFamily = 6; break;
 	case 2: fontFamily = 3; break;
 	case 3: fontFamily = 4; break;

@@ -133,8 +133,6 @@ public:
 CloseAppJob::CloseAppJob(CompleteCallback cb)
 	: job::JobItem("SceSettingsCloseAppJob", NULL),
 	  m_callback(cb),
-	  m_mutex(NULL),
-	  m_cond(NULL),
 	  m_shellEventResult(0)
 {
 	_Z9lockInputPi(SceSystemSettingsCore_5666E5C5());
@@ -151,7 +149,7 @@ int CloseAppJob::Run()
 	sceKernelPowerLock(SCE_KERNEL_POWER_TICK_DEFAULT);
 	m_mutex->Lock();
 	sceShellUtilRegisterEventHandler(onShellUtilCloseAppEvent, this);
-	sceShellUtilLock(0x400 | SHELL_UTIL_LOCK_TYPE_PS_BTN);
+	sceShellUtilLock(5);
 	m_cond->Wait(0);
 	sceShellUtilRegisterEventHandler(NULL, NULL);
 	m_mutex->Unlock();
@@ -163,7 +161,7 @@ int CloseAppJob::Run()
 	}
 
 	int ret = sceAppMgrDestroyOtherApp();
-	sceShellUtilUnlock(0x400 | SHELL_UTIL_LOCK_TYPE_PS_BTN);
+	sceShellUtilUnlock(5);
 	scePowerCancelRequest();
 	sceKernelPowerUnlock(SCE_KERNEL_POWER_TICK_DEFAULT);
 	return ret;
@@ -174,6 +172,14 @@ void CloseAppJob::Finish(int result)
 	if (m_callback != NULL)
 		m_callback(result);
 	_Z11unlockInputPi(SceSystemSettingsCore_5666E5C5());
+}
+
+AccessibilityOverlayWatcher::AccessibilityOverlayWatcher()
+{
+}
+
+AccessibilityOverlayWatcher::~AccessibilityOverlayWatcher()
+{
 }
 
 void AccessibilityOverlayWatcher::start(ui::Widget *widget)
