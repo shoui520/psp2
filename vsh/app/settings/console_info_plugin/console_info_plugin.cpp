@@ -49,17 +49,9 @@ void formatByteSize(wstring *text, SceUInt64 size)
 
 namespace {
 
-struct PsMobileInfo {
-	string version;
-	string runtimeVersion;
-	string buildDate;
-	string path;
-};
-
 static common::SharedPtr<AutoStartSettings> s_autoStartSettings;
-static LegalNoticeBuilder *s_legalNotices = NULL;
+static common::SharedPtr<LegalInformationController> s_legalInfoCtrl;
 static NetCtlInfo *s_netCtlInfo = NULL;
-static PsMobileInfo *s_psMobileInfo = NULL;
 
 template <typename T>
 static inline T *findChildAs(ui::Widget *parent, const char *idName)
@@ -113,14 +105,44 @@ void onConsoleInfoStartPageTransition(const char *pageId, SceInt32 type, ui::Sce
 /* 0x810250d4 */
 void onConsoleInfoPageActivate(const char *pageId, SceInt32 type, ui::Scene *page)
 {
-	(void)type;
-	if (sce_paf_strcmp(pageId, "id_legal_information") == 0) {
-		if (s_legalNotices != NULL) {
-			s_legalNotices->renderHtml();
-			ui::Text *text = findChildAs<ui::Text>(page, "legal_text");
-			if (text != NULL)
-				text->SetString(s_legalNotices->m_html);
+	if (sce_paf_strcmp(pageId, "id_error_history") == 0 && errorHistoryCount() == 0) {
+		Plugin *plugin = Plugin::Find("console_info_plugin");
+		ui::Widget *listView = page->FindChild(IDParam("", 0x90531F74u), 0);
+		ui::Widget *w = plugin->CreateWidget(listView, ui::Text::TypeName(),
+						     IDParam("no_history"), IDParam("", 0));
+		if (w != NULL && w->IsInherit(ui::Text::TypeName())) {
+			ui::Text *text = (ui::Text *)w;
+			text->SetAlign(text->m_align_x, 4, text->m_align_z, NULL);
+			text->SetAnchor(text->m_anchor_x, 1, text->m_anchor_z, NULL);
+			text->SetPos(math::v4(0.0f, 280.0f, 0.0f, 0.0f), NULL, 0x10000, 0,
+				     0.0f, NULL, NULL);
+			text->SetAdjust(2, text->m_adjust_y, text->m_adjust_z);
+			text->SetAdjust(text->m_adjust_x, 2, text->m_adjust_z);
+			text->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
+				       0.0f, NULL, NULL);
+			wstring msg(plugin->GetString(IDParam("", 0x3D12ADF2u)));
+			text->SetString(msg);
 		}
+		UIManager::focusDefaultWidget();
+		return;
+	}
+
+	if (sce_paf_strcmp(pageId, "id_error_details") == 0 ||
+	    sce_paf_strcmp(pageId, "id_about_system") == 0) {
+		ui::Widget *listView = page->FindChild(IDParam("", 0x90531F74u), 0);
+		listView->SetFocusDirection(1, IDParam("", 0x90531F74u));
+	}
+
+	if (sce_paf_strcmp(pageId, "id_auto_start") == 0)
+		s_autoStartSettings->onPageActivate();
+
+	if (sce_paf_strcmp(pageId, "id_legal_information") == 0 ||
+	    sce_paf_strcmp(pageId, "id_system") == 0)
+		s_legalInfoCtrl->onPageActivate(pageId, type, page);
+
+	if (sce_paf_strcmp(pageId, "id_psmobile") == 0) {
+		psmRuntimeCheckMemoryCard();
+		psmRuntimeCreateOptionButton(page);
 	}
 }
 
@@ -129,17 +151,14 @@ void onConsoleInfoPageDeactivate(const char *pageId, SceInt32 type, ui::Scene *p
 {
 	aboutSystemOnPageClose(pageId);
 
-	if (sce_paf_strcmp(pageId, "id_auto_start") == 0 && s_autoStartSettings.get() != NULL)
-		s_autoStartSettings->onPageDeactivate(pageId, type, page);
+	if (sce_paf_strcmp(pageId, "id_auto_start") == 0)
+		s_autoStartSettings->onPageDeactivate();
 
-	if (sce_paf_strcmp(pageId, "id_legal_information") == 0 && s_legalNotices != NULL)
-		s_legalNotices->clear();
+	if (sce_paf_strcmp(pageId, "id_legal_information") == 0)
+		s_legalInfoCtrl->onPageDeactivate(pageId, type, page);
 
-	if (sce_paf_strcmp(pageId, "id_psmobile") == 0 && s_psMobileInfo != NULL) {
-		PsMobileInfo *info = s_psMobileInfo;
-		s_psMobileInfo = NULL;
-		delete info;
-	}
+	if (sce_paf_strcmp(pageId, "id_psmobile") == 0)
+		PsMobileInfo::destroyInstance();
 }
 
 /* 0x81025656 */
@@ -149,6 +168,9 @@ SceInt32 onConsoleInfoCheckVisible(const char *elementId, bool *visible)
 		return (SceInt32)0x80100801u;
 
 	if (aboutSystemCheckVisible(elementId, visible) > 0)
+		return 0;
+
+	if (mediaTransferCheckVisible(elementId, visible) > 0)
 		return 0;
 
 	if (sce_paf_strcmp(elementId, "id_status") == 0) {
@@ -370,6 +392,11 @@ SceInt32 onConsoleInfoPreCreate(const char *elementId, Element *element)
 		SceAppSettings_736A13B1(element, msgStr.c_str());
 	}
 
+	if (sce_paf_strcmp(elementId, "id_psmobile_version") == 0) {
+		string ver = PsMobileInfo::getInstance()->getDisplayVersion();
+		SceAppSettings_736A13B1(element, ver.c_str());
+	}
+
 	return 0;
 }
 
@@ -384,6 +411,13 @@ SceInt32 onConsoleInfoPostCreate(const char *elementId, ui::Widget *widget)
 	Plugin *plugin = Plugin::Find("console_info_plugin");
 	if (plugin == NULL)
 		return 0;
+
+	if (sce_paf_strcmp(elementId, "id_legal_information_text") == 0)
+		return s_legalInfoCtrl->onCreateRichText(elementId, widget);
+
+	mediaTransferPostCreate(elementId, widget);
+	if (s_autoStartSettings.get() != NULL)
+		s_autoStartSettings->onPostCreate(elementId, widget);
 
 	size_t prefixLen = sce_paf_strlen("id_error_history_");
 	if (sce_paf_strncmp(elementId, "id_error_history_", prefixLen) == 0) {
@@ -475,22 +509,29 @@ SceInt32 onConsoleInfoPress(const char *elementId, const char *newValue, ui::Wid
 		showUseSystemButtonConfirm(plugin, enable, widget);
 		return (SceInt32)0x8010084Cu;
 	}
+
+	mediaTransferOnPress(elementId);
+	if (sce_paf_strncmp(elementId, "id_auto_start_app_",
+			    sce_paf_strlen("id_auto_start_app_")) == 0 &&
+	    s_autoStartSettings.get() != NULL) {
+		return s_autoStartSettings->onPress(elementId, newValue);
+	}
 	return 0;
 }
 
 /* 0x81027000 */
 SceInt32 onConsoleInfoPress2(const char *elementId, const char *newValue, ui::Widget *widget)
 {
-	(void)elementId;
-	(void)newValue;
 	(void)widget;
-	return 0;
+	return mediaTransferOnPress2(elementId, newValue);
 }
 
 /* 0x8102700a */
 void onConsoleInfoCustomEvent(SceInt32 event)
 {
 	SceUInt32 *ev = (SceUInt32 *)event;
+	if (s_autoStartSettings.get() != NULL)
+		s_autoStartSettings->onCustomEvent(ev);
 	if (*ev == 0x10000003u) {
 		const char *pageId = SceSystemSettingsCore_0277BC7A();
 		if (sce_paf_strcmp(pageId, "id_error_history") == 0) {
@@ -505,6 +546,9 @@ void onConsoleInfoCustomEvent(SceInt32 event)
 				}
 				UIManager::reloadPage(false, NULL);
 			}
+		} else if (sce_paf_strcmp(pageId, "id_psmobile") == 0) {
+			PsMobileInfo::getInstance()->refresh();
+			UIManager::reloadElement("id_psmobile_version", false);
 		}
 	}
 }
@@ -529,8 +573,9 @@ void consoleInfoPluginInit(Plugin *plugin)
 	s_autoStartSettings = common::SharedPtr<AutoStartSettings>(new AutoStartSettings());
 	s_autoStartSettings->onPluginInit(plugin);
 
-	s_legalNotices = new LegalNoticeBuilder(plugin);
-	s_legalNotices->buildAll();
+	s_legalInfoCtrl = common::SharedPtr<LegalInformationController>(
+		new LegalInformationController());
+	s_legalInfoCtrl->init(plugin);
 
 	plugin->SetInterface(1, &s_consoleInfoCallbacks);
 	errorHistoryInit();
@@ -539,27 +584,24 @@ void consoleInfoPluginInit(Plugin *plugin)
 /* 0x81024c8e */
 void consoleInfoPluginStart(Plugin *plugin)
 {
-	(void)plugin;
+	s_autoStartSettings->onPluginStart(plugin);
+	s_legalInfoCtrl->onPluginStart(plugin);
 }
 
 /* 0x81024cb4 */
 void consoleInfoPluginStop(Plugin *plugin)
 {
-	(void)plugin;
+	s_autoStartSettings->onPluginStop(plugin);
+	s_legalInfoCtrl->onPluginStop(plugin);
 }
 
 /* 0x81024cda */
 void consoleInfoPluginExit(Plugin *plugin)
 {
-	if (s_autoStartSettings.get() != NULL) {
-		s_autoStartSettings->onPluginExit(plugin);
-		s_autoStartSettings.reset();
-	}
-	if (s_legalNotices != NULL) {
-		s_legalNotices->clear();
-		delete s_legalNotices;
-		s_legalNotices = NULL;
-	}
+	s_autoStartSettings->onPluginExit(plugin);
+	s_autoStartSettings.reset();
+	s_legalInfoCtrl->term();
+	s_legalInfoCtrl.reset();
 	errorHistoryTerm();
 	setDebugGestureListenerEnabled(false);
 }

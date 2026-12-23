@@ -210,6 +210,16 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${SETTINGS_ROOT}/console_info_plugin/system_info.cpp
 	${SETTINGS_ROOT}/console_info_plugin/auto_start_settings.cpp
 	${SETTINGS_ROOT}/console_info_plugin/legal_information.cpp
+	${SETTINGS_ROOT}/console_info_plugin/legal_information_viewer.cpp
+	${SETTINGS_ROOT}/console_info_plugin/media_transfer_settings.cpp
+	${SETTINGS_ROOT}/console_info_plugin/psm_runtime_settings.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
+	${SETTINGS_ROOT}/common/bgdl_patch_util.cpp
+	${SETTINGS_ROOT}/common/patch_chk_ipc_client.cpp
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
+	${SETTINGS_ROOT}/common/white_list_info.cpp
+	${PSP2_SRC}/vsh/app/game/game_plugin/white_list_util.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_settings_plugin.cpp
 	${SETTINGS_ROOT}/datetime_settings_plugin/datetime_setting_model.cpp
 	${SETTINGS_ROOT}/common/view_icon_job.cpp
@@ -557,6 +567,7 @@ target_include_directories(vs0_app_NPXS10015_eboot PRIVATE
 	${PSP2_SRC}/vsh/app/shell/src/shell_svc/src
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin
 	${PSP2_SRC}/vsh/app/systemupdater
+	${PSP2_SRC}/vsh/app/game/game_plugin
 	${PSP2_SRC}/vsh/app/safemode
 	${PSP2_SRC}/sys/internal/include/updater_core
 	${PSP2_SRC}/sys/internal/usermode/src/updater_core
@@ -675,6 +686,10 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/settings/console_info_plugin/auto_start_settings.cpp
 	PROPERTIES COMPILE_FLAGS "-Xnoinline=_ZN22TriggerUtilSettingsApiC1Ev"
 )
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/settings/common/white_list_info.cpp
+	PROPERTIES COMPILE_FLAGS "-Xnoinline=_Z20parseWhiteListHeaderPKcjP27GameWhiteListTeleportHeader"
+)
 
 # Wave 5: rtc_util & nc_sysupchk_plugin donor glue for datetime_settings_plugin
 set_source_files_properties(
@@ -761,6 +776,12 @@ set_source_files_properties(${SETTINGS_ROOT}/idu_settings_plugin/idu_mc_jobs.cpp
 )
 set_source_files_properties(${SETTINGS_ROOT}/empr_settings_plugin/empr_settings_plugin.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xnoinline=_Z22emprCalcPartitionSizesPKfPP17EmprPartitionInfoi+_Z19emprRemoveImageFilev+_Z19emprImageFileExistsv+_Z21emprTruncateImageFilex+_Z18emprStartFormatJobP17EmprFormatContextx+_Z21emprGetFormatProgressPf+_Z18emprStartRenderJobP14EmprMscContext+_Z15emprStartUsbJobP14EmprMscContext+_Z20emprEnqueueCreateJobP17EmprCreateContext+_Z20emprEnqueueDeleteJobP17EmprDeleteContext+_ZN22EmprConnectionStateJob17HandleWaitConnectEv+_ZN22EmprConnectionStateJob16HandleConnectingEv+_ZN22EmprConnectionStateJob15HandleConnectedEv+_ZN22EmprConnectionStateJob19HandleBuildDatabaseEv+_ZN22EmprConnectionStateJob15RunStateMachineEv+_ZN22EmprCreatePartitionJob8DoCreateEv+_ZN22EmprDeletePartitionJob8DoDeleteEv"
+)
+
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
+	${SETTINGS_ROOT}/common/bgdl_patch_util.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 
 target_link_options(vs0_app_NPXS10015_eboot PRIVATE

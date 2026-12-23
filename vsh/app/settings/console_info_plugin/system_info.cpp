@@ -5,11 +5,15 @@
  * hidden debug gesture listener, "Use System Button" confirmation, and NetCtl status.
  */
 #include <scetypes.h>
+#include <kernel/iofilemgr.h>
 #include <std/stdio.h>
+#include <std/stdlib.h>
 #include <std/string.h>
 #include <std/string>
+#include <std/vector>
 #include <common/char_encoding.h>
 #include <common/shared_ptr.h>
+#include <file/localfile.h>
 #include <framework.h>
 #include <inputdevice/inputlistener.h>
 #include <inputdevice/pad.h>
@@ -21,6 +25,8 @@
 #include <element_types.h>
 #include <ui_manager/ui_manager.h>
 #include <telephony_internal.h>
+#include <index_dat.h>
+#include "../common/white_list_info.h"
 #include "console_info_plugin.h"
 
 using namespace paf;
@@ -31,6 +37,10 @@ int32_t sceSblQafMgrIsAllowAllDebugMenuDisplay(void);
 int32_t sceSblQafMgrIsAllowLimitedDebugMenuDisplay(void);
 int32_t sceSblQafMgrIsAllowMinimumDebugMenuDisplay(void);
 int32_t vshSblUtMgrHasStoreFlag(void);
+int32_t vshSblAimgrGetPscode(uint16_t *pscode);
+int32_t sceAppMgrGameDataMount(const char *appPath, const char *patchPath,
+			       const char *rifPath, char *mountPoint);
+int32_t sceAppMgrUmount(const char *mountPoint);
 uint64_t sceKernelGetProcessTimeWide(void);
 int32_t sceShellUtilLock(uint32_t type);
 int32_t sceShellUtilUnlock(uint32_t type);
@@ -61,12 +71,12 @@ static void onUseSystemButtonConfirmResult(int dialogId, int result, void *userD
 	SceCommonGuiDialog_BC311DC0();
 
 	if (result == 4) {
-		sceShellUtilLock(0x310);
+		sceShellUtilLock(0x700);
 		bool en = ctx->enable;
 		SceShellUtil_F75C684D(en);
 		Framework *fw = Framework::Instance();
 		ScePafWidget_75FB31F1(fw->GetEnvironmentInstance(), en);
-		sceShellUtilUnlock(0x310);
+		sceShellUtilUnlock(0x700);
 
 		ui::ListItem *item = ui::ListItem::GetListItem(ctx->widget);
 		int seg = item->GetSegmentIndex();
@@ -129,6 +139,167 @@ SceInt32 NetCtlInfo::getState()
 
 namespace {
 
+struct ProductCodeEntry {
+	const char *name;
+	SceUInt32 code;
+};
+
+static const ProductCodeEntry kProductCodes[18] = {
+	{ "TEST",     0x100 },
+	{ "TOOL",     0x101 },
+	{ "DEX",      0x102 },
+	{ "CEX_J1",   0x103 },
+	{ "CEX_UC2",  0x104 },
+	{ "CEX_CEL",  0x105 },
+	{ "CEX_KR2",  0x106 },
+	{ "CEX_CEK",  0x107 },
+	{ "CEX_MX2",  0x108 },
+	{ "CEX_AU3",  0x109 },
+	{ "CEX_E12",  0x10A },
+	{ "CEX_TW1",  0x10B },
+	{ "CEX_RU3",  0x10C },
+	{ "CEX_CN9",  0x10D },
+	{ "CEX_HK5",  0x10E },
+	{ "CEX_RSV1", 0x10F },
+	{ "CEX_RSV2", 0x110 },
+	{ "CEX_RSV3", 0x111 },
+};
+
+/* 0x81027f64 */
+static void addAppLaunchListVersionLabel(int titleOnly)
+{
+	string info;
+	gameWhiteListGetVersionInfo(&info);
+	LabelElement *elem = new LabelElement(true);
+	SceAppSettings_5FD4997E(elem, "id", "AppLaunchListVersionInfo");
+	if (titleOnly != 0) {
+		SceAppSettings_5FD4997E(elem, "title", info.c_str());
+	} else {
+		SceAppSettings_5FD4997E(elem, "title", "App Launch List Version Info");
+		SceAppSettings_736A13B1(elem, info.c_str());
+	}
+	UIManager::addElement(NULL, elem);
+}
+
+/* 0x81028630 */
+static void addProductCodeLabel(int titleOnly)
+{
+	SceUInt16 pscode[4];
+	vshSblAimgrGetPscode(pscode);
+
+	const char *name = "-";
+	for (unsigned int i = 0; i < 18; ++i) {
+		if (kProductCodes[i].code == pscode[1]) {
+			name = kProductCodes[i].name;
+			break;
+		}
+	}
+
+	LabelElement *elem = new LabelElement(true);
+	SceAppSettings_5FD4997E(elem, "id", "product_code");
+	if (titleOnly != 0) {
+		SceAppSettings_5FD4997E(elem, "title", name);
+	} else {
+		SceAppSettings_5FD4997E(elem, "title", "Product Code");
+		SceAppSettings_736A13B1(elem, name);
+	}
+	UIManager::addElement(NULL, elem);
+}
+
+/* 0x81028924 */
+static void addPsmIndexDatLabels(void)
+{
+	char mountPoint[16];
+	sce_paf_memset(mountPoint, 0, sizeof(mountPoint));
+	string appPath("ux0:app/");
+	appPath += "PCSI00011";
+
+	if (sceAppMgrGameDataMount(appPath.c_str(), NULL, NULL, mountPoint) != 0)
+		return;
+
+	string indexPath(mountPoint);
+	indexPath += "index.dat";
+	int err = 0;
+	common::SharedPtr<File> file = LocalFile::Open(indexPath.c_str(), SCE_O_RDONLY, 0, &err);
+	if (err == 0 && file.get() != NULL) {
+		SceOff fileSize = file->GetFileSize();
+		if (fileSize > 0) {
+			char *buf = (char *)sce_paf_malloc((size_t)fileSize);
+			if (buf != NULL) {
+				if (file->Read(buf, (size_t)fileSize) == (int)fileSize) {
+					file->Close();
+					sceAppMgrUmount(mountPoint);
+
+					vector<string> lines;
+					SplitIndexString(lines, string(buf), string("\r\n"), 4);
+					sce_paf_free(buf);
+
+					unsigned int count = lines.size() >= 3 ? 3u : (unsigned int)lines.size();
+					for (unsigned int i = 0; i < count; ++i) {
+						vector<string> parts;
+						SplitIndexString(parts, lines[i], string(": "), 3);
+						if (parts.size() == 2) {
+							LabelElement *elem = new LabelElement(true);
+							SceAppSettings_5FD4997E(elem, "id", parts[0].c_str());
+							SceAppSettings_5FD4997E(elem, "title", parts[0].c_str());
+							SceAppSettings_736A13B1(elem, parts[1].c_str());
+							UIManager::addElement(NULL, elem);
+						}
+					}
+					return;
+				}
+				sce_paf_free(buf);
+			}
+		}
+	}
+}
+
+/* 0x81028fca */
+static void addIndexDatLabels(int titleOnly)
+{
+	IndexDatEntry entries[INDEX_DAT_MAX_ENTRIES];
+	if (ReadIndexDat(entries) != 0)
+		return;
+
+	if (titleOnly == 1) {
+		int secRevIdx = -1;
+		for (int i = 0; i < INDEX_DAT_MAX_ENTRIES; ++i) {
+			if (entries[i].key == "")
+				break;
+			if (entries[i].key == "security-revision")
+				secRevIdx = i;
+			if (entries[i].key == "sys-revision" || entries[i].key == "vsh-revision") {
+				if (secRevIdx >= 0 && secRevIdx < INDEX_DAT_MAX_ENTRIES) {
+					entries[secRevIdx].value += ", ";
+					entries[secRevIdx].value.append(entries[i].value);
+				}
+				entries[i].value = "";
+			}
+			if (entries[i].key == "security-repository-path" ||
+			    entries[i].key == "sys-repository-path" ||
+			    entries[i].key == "vsh-repository-path") {
+				entries[i].value = "";
+			}
+		}
+	}
+
+	for (int i = 0; i < INDEX_DAT_MAX_ENTRIES; ++i) {
+		if (entries[i].key == "")
+			break;
+		if (entries[i].value != "") {
+			LabelElement *elem = new LabelElement(true);
+			SceAppSettings_5FD4997E(elem, "id", entries[i].key.c_str());
+			if (titleOnly != 0) {
+				SceAppSettings_5FD4997E(elem, "title", entries[i].value.c_str());
+			} else {
+				SceAppSettings_5FD4997E(elem, "title", entries[i].key.c_str());
+				SceAppSettings_736A13B1(elem, entries[i].value.c_str());
+			}
+			UIManager::addElement(NULL, elem);
+		}
+	}
+}
+
 /* 0x8127fa2c */
 class DebugGestureListenerA : public inputdevice::InputGestureListener {
 public:
@@ -158,7 +329,11 @@ public:
 				m_state = 2;
 		} else if (buttons == 0x200u && m_state == 2) {
 			m_state = 3;
+			addIndexDatLabels(0);
+			addPsmIndexDatLabels();
+			addProductCodeLabel(0);
 			addRegistryVersionLabel(0);
+			addAppLaunchListVersionLabel(0);
 		} else if ((buttons & ~0xC84u) != 0) {
 			m_state = 0;
 		}
@@ -220,7 +395,10 @@ public:
 			if (m_state == 4 || m_state == 5) {
 				if (buttons == 0x300u) {
 					m_state = 6;
+					addIndexDatLabels(1);
+					addProductCodeLabel(1);
 					addRegistryVersionLabel(1);
+					addAppLaunchListVersionLabel(1);
 				} else if ((buttons & ~0x300u) != 0) {
 					m_state = 0;
 				} else if (m_state == 4 && (buttons & 0x300u) != 0) {

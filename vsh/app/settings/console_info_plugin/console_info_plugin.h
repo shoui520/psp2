@@ -15,6 +15,7 @@
 #include <thread/mutex.h>
 #include <data_accessor/data_accessor.h>
 #include <ui_manager/ui_manager.h>
+#include <vsh/app/shell/src/patch_chk_plugin/game_update.h>
 
 extern "C" DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
 
@@ -118,27 +119,33 @@ struct ParentalAppEntry {
 	paf::string titleId;
 };
 
+struct TriggerAppItem {
+	SceInt32 index;
+	bool enabled;
+	paf::string titleId;
+	paf::wstring title;
+	paf::string iconPath;
+	bool restricted;
+
+	TriggerAppItem()
+		: index(0),
+		  enabled(false),
+		  restricted(false)
+	{
+	}
+};
+
 class AutoStartSettings;
+class AutoStartSettingsListener;
 
 class ConsoleInfoJobQueue {
 public:
 	ConsoleInfoJobQueue(const char *name, SceInt32 priority);
 	~ConsoleInfoJobQueue();
 
+	paf::job::JobQueue *getQueue() const { return m_queue.get(); }
+
 	paf::common::SharedPtr<paf::job::JobQueue> m_queue;
-};
-
-class ViewIconJob : public paf::job::JobItem {
-public:
-	ViewIconJob(AutoStartSettings *owner, const paf::string &titleId, const char *elementId);
-	virtual ~ViewIconJob();
-	virtual int Run();
-	virtual void Finish(int result);
-
-	AutoStartSettings *m_owner;
-	paf::string m_titleId;
-	paf::string m_elementId;
-	void *m_surface;
 };
 
 class TriggerUtilSettingsApi {
@@ -147,13 +154,22 @@ public:
 	~TriggerUtilSettingsApi();
 
 	SceInt32 initialize();
-	void terminate();
+	SceInt32 terminate();
+	SceInt32 startLoad(AutoStartSettingsListener *listener);
+	SceInt32 clearItems();
+	bool cancelLoad();
+	SceInt32 cancelAll();
+	SceUInt32 getItemCount() const { return (SceUInt32)m_items.size(); }
+	const TriggerAppItem &getItem(SceUInt32 index);
+	void setAutoStartAvailable(const paf::string &titleId, bool available);
+	bool mergeItems(const paf::vector<TriggerAppItem> &newItems);
+	void onLoadFinished(SceInt32 result, const paf::vector<TriggerAppItem> &newItems);
 
-	paf::vector<paf::string> m_items;
+	paf::vector<TriggerAppItem> m_items;
 	void *m_pad;
-	paf::common::SharedPtr<char> m_extra;
+	paf::common::SharedPtr<paf::job::JobItem> m_loadJob;
 	paf::common::SharedPtr<ConsoleInfoJobQueue> m_jobQueue;
-	void *m_listener;
+	AutoStartSettingsListener *m_listener;
 	paf::thread::Mutex *m_mutex;
 };
 
@@ -170,15 +186,81 @@ public:
 	virtual void onTriggerUtilEvent(SceInt32 errorCode, bool changed);
 
 	void onPluginInit(paf::Plugin *plugin);
+	void onPluginStart(paf::Plugin *plugin);
+	void onPluginStop(paf::Plugin *plugin);
 	void onPluginExit(paf::Plugin *plugin);
-	void onPageDeactivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
+	void onPageActivate();
+	SceInt32 onPageDeactivate();
+	SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	SceInt32 onPress(const char *elementId, const char *newValue);
+	void onCustomEvent(const SceUInt32 *event);
+
+	void clearUiItems();
+	void restoreFocus();
+	paf::ui::Widget *findIconPlane(const paf::string &elementId);
+	void adjustItemLayout(const paf::string &elementId);
+	void addAppItem(const paf::string &titleId, const paf::wstring &title,
+			const paf::string &iconPath, bool enabled, bool restricted);
+	void rebuildUiItems();
+	void saveFocus();
 
 	paf::common::SharedPtr<TriggerUtilSettingsApi> m_api;
 	paf::common::SharedPtr<ConsoleInfoJobQueue> m_uiJobQueue;
 	bool m_loaded;
-	paf::string m_currentPage;
+	paf::string m_focusedItemId;
 	paf::vector<paf::string> m_itemIds;
 };
+
+class LegalInformationController {
+public:
+	LegalInformationController();
+	void init(paf::Plugin *plugin);
+	void onPluginStart(paf::Plugin *plugin);
+	void onPluginStop(paf::Plugin *plugin);
+	void term();
+	void setBackgroundColor(bool dark, paf::ui::Scene *page);
+	void onPageActivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
+	void onPageDeactivate(const char *pageId, SceInt32 type, paf::ui::Scene *page);
+	SceInt32 onCreateRichText(const char *elementId, paf::ui::Widget *parent);
+
+	paf::Plugin *m_plugin;
+	LegalNoticeBuilder *m_builder;
+	paf::job::JobQueue *m_jobQueue;
+	paf::ui::Widget *m_busyIndicator;
+};
+
+class PsMobileInfo {
+public:
+	static PsMobileInfo *getInstance();
+	static PsMobileInfo *s_instance;
+	static inline void destroyInstance()
+	{
+		PsMobileInfo *info = getInstance();
+		if (info != NULL) {
+			s_instance = NULL;
+			delete info;
+		}
+	}
+
+	SceInt32 refresh();
+	bool isInstalled() const;
+	paf::string getDisplayVersion() const;
+	SceInt32 checkUpdate();
+
+	paf::string m_version;
+	paf::string m_contentId;
+	paf::string m_patchTitleId;
+	paf::string m_latestVersion;
+	SceGameUpdateContext m_updateCtx;
+};
+
+void psmRuntimeCreateOptionButton(paf::ui::Scene *page);
+void psmRuntimeCheckMemoryCard();
+
+int mediaTransferCheckVisible(const char *elementId, bool *visible);
+SceInt32 mediaTransferPostCreate(const char *elementId, paf::ui::Widget *widget);
+SceInt32 mediaTransferOnPress(const char *elementId);
+SceInt32 mediaTransferOnPress2(const char *elementId, const char *newValue);
 
 SceInt32 loadParentalLevels(paf::vector<ParentalAppEntry> *outList,
 			    const paf::vector<paf::string> &titleIds);
