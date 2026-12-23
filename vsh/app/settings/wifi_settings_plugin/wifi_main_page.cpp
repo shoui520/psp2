@@ -541,7 +541,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 				m_connectState = 0;
 				KillConnTimeoutTimer();
 				if (m_waitDialogId >= 0) {
-					wifiCloseCommonDialog();
+					wifiCloseDialog(m_waitDialogId);
 					m_waitDialogId = -1;
 				}
 				wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
@@ -584,7 +584,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 	if (st == 1) {
 		KillConnTimeoutTimer();
 		if (m_waitDialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_waitDialogId);
 			m_waitDialogId = -1;
 		}
 		if (errCode >= 0) {
@@ -617,7 +617,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 			m_connectState = 0;
 			KillConnTimeoutTimer();
 			if (m_waitDialogId >= 0) {
-				wifiCloseCommonDialog();
+				wifiCloseDialog(m_waitDialogId);
 				m_waitDialogId = -1;
 			}
 			wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
@@ -625,7 +625,7 @@ void WifiMainPageHandler::OnInetEvent(SceInt32 eventType)
 	} else if (st == 3) {
 		if (m_waitDialogId >= 0) {
 			KillConnTimeoutTimer();
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_waitDialogId);
 			m_waitDialogId = -1;
 			UIManager::reloadElement("id_ap", true);
 		}
@@ -645,7 +645,7 @@ void WifiMainPageHandler::OnAdhocEvent(SceInt32 eventType)
 				m_connectState = 0;
 				KillConnTimeoutTimer();
 				if (m_waitDialogId >= 0) {
-					wifiCloseCommonDialog();
+					wifiCloseDialog(m_waitDialogId);
 					m_waitDialogId = -1;
 				}
 				wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
@@ -816,7 +816,7 @@ void WifiMainPageHandler::OnWaitDialogOpen(void)
 
 	if (ret != 0) {
 		if (m_waitDialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_waitDialogId);
 			m_waitDialogId = -1;
 		}
 		wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), ret, new ErrResumeHandler(this), NULL);
@@ -832,7 +832,7 @@ void WifiMainPageHandler::OnWaitDialogCancel(SceInt32 dialogId)
 	SceInt32 ret = WifiNetCtl::GetInstance()->InetDisconnect();
 	if (ret != 0) {
 		if (m_waitDialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_waitDialogId);
 			m_waitDialogId = -1;
 		}
 		WifiNetCtl::GetInstance()->ClearInetHandler();
@@ -844,7 +844,7 @@ void WifiMainPageHandler::OnWaitDialogCancel(SceInt32 dialogId)
 	SceInt32 sec = m_selectedAp->security;
 	if (sec == 1 || sec == 2) {
 		if (m_waitDialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_waitDialogId);
 			m_waitDialogId = -1;
 		}
 		SceInt32 opened = 0;
@@ -1133,7 +1133,7 @@ void WifiMainPageHandler::OnConnTimeoutStatic(SceInt32, paf::ui::Handler *, paf:
 	SceInt32 ret = WifiNetCtl::GetInstance()->DisconnectActive();
 	self->m_connectState = (ret < 0) ? 0 : 3;
 	if (self->m_waitDialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(self->m_waitDialogId);
 		self->m_waitDialogId = -1;
 	}
 	wifiShowErrorDialog(paf::IDParam(0x27E1BF18u), 0, new ErrResumeHandler(self), NULL);

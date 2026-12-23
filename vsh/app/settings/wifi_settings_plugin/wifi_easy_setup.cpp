@@ -256,7 +256,7 @@ void WifiEasySetup::Reset(void)
 void WifiEasySetup::CloseAndFinish(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	WifiNetCtl::GetInstance()->ReleaseEthLock();
@@ -273,7 +273,7 @@ void WifiEasySetup::CloseAndFinish(void)
 void WifiEasySetup::OpenCheckingDialog(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_dialogId = wifiShowOkCancelDialog(paf::IDParam(0x66DD7E46u), onEasyCheckingCancel, true, this);
@@ -314,7 +314,7 @@ void WifiEasySetup::SetTimer(SceInt32 timerId)
 void WifiEasySetup::ShowError(SceInt32 errCode)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_dialogId = wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), errCode, new WifiEasyErrorHandler(this), NULL);
@@ -323,7 +323,7 @@ void WifiEasySetup::ShowError(SceInt32 errCode)
 void WifiEasySetup::ShowPppoeError(SceInt32 errCode, bool fatal)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_dialogId = wifiShowErrorDialog(paf::IDParam(0xC51AA4A4u), errCode, new WifiEasyPppoeErrorHandler(this, fatal), NULL);
@@ -332,7 +332,7 @@ void WifiEasySetup::ShowPppoeError(SceInt32 errCode, bool fatal)
 void WifiEasySetup::ShowInternetError(SceInt32 errCode)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_dialogId = wifiShowErrorDialog(paf::IDParam(0x929BA9CEu), errCode, new WifiEasyInternetErrorHandler(this), NULL);
@@ -390,7 +390,7 @@ void WifiEasySetup::ConnectDhcp(void)
 void WifiEasySetup::OpenCableDialog(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	m_dialogId = wifiShowProgressDialogWithTemplate(paf::IDParam(0x25D12C74u), new WifiEasyCableHandler(this));
@@ -510,7 +510,7 @@ void WifiEasySetup::ConnectPppoe(bool probeOnly)
 		if (probeOnly) {
 			m_state = 0;
 			if (m_dialogId >= 0) {
-				wifiCloseCommonDialog();
+				wifiCloseDialog(m_dialogId);
 				m_dialogId = -1;
 			}
 			m_active = false;
@@ -638,7 +638,7 @@ SceInt32 WifiEasySetup::SaveEthConfig(void)
 void WifiEasySetup::OpenConnectionMethodPopup(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	ShellPopupListParam param(0, wifiGetPlugin());
@@ -691,7 +691,7 @@ void WifiEasySetup::OnCheckingDialogOpen(void)
 void WifiEasySetup::OnCheckingDialogCancel(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	Cancel();
@@ -734,7 +734,7 @@ void WifiEasySetup::OnCableLinkEvent(SceInt32 result)
 		}
 	} else {
 		if (m_dialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_dialogId);
 			m_dialogId = -1;
 		}
 		if (wifiIsDolceSubMode())
@@ -767,7 +767,7 @@ void WifiEasySetup::OnDisconnectEvent(SceInt32 eventType)
 	case 9:
 		m_state = 0;
 		if (m_dialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_dialogId);
 			m_dialogId = -1;
 		}
 		m_active = false;
@@ -853,7 +853,7 @@ void WifiEasySetup::OnPppoeProbeEvent(SceInt32 eventType)
 	     errCode == (SceInt32)0x80411410 ||
 	     errCode == (SceInt32)0x80411411)) {
 		if (m_dialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_dialogId);
 			m_dialogId = -1;
 		}
 		UIManager::open("wifi_easy_settings.xml", "page_easy_pppoe", 0);
@@ -940,7 +940,7 @@ void WifiEasySetup::OnPppoeConnectEvent(SceInt32 eventType)
 		}
 	} else {
 		if (m_dialogId >= 0) {
-			wifiCloseCommonDialog();
+			wifiCloseDialog(m_dialogId);
 			m_dialogId = -1;
 		}
 		ShowPppoeError(errCode, false);
@@ -1015,7 +1015,7 @@ void WifiEasySetup::OnTimerHttp(void)
 void WifiEasySetup::OnTimerProxy(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	UIManager::open("wifi_easy_settings.xml", "page_easy_proxy", 0);
@@ -1047,7 +1047,7 @@ void WifiEasySetup::OnHttpTestDone(SceInt32 result)
 	m_httpDone = 1;
 	m_state = 0;
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	KillTimer();
@@ -1091,7 +1091,7 @@ void WifiEasySetup::OnHttpTestDone(SceInt32 result)
 void WifiEasySetup::OnCableDialogClose(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	Cancel();
@@ -1100,7 +1100,7 @@ void WifiEasySetup::OnCableDialogClose(void)
 void WifiEasySetup::OnErrorDialogClose(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 }
@@ -1108,7 +1108,7 @@ void WifiEasySetup::OnErrorDialogClose(void)
 void WifiEasySetup::OnInternetErrorClose(void)
 {
 	if (m_dialogId >= 0) {
-		wifiCloseCommonDialog();
+		wifiCloseDialog(m_dialogId);
 		m_dialogId = -1;
 	}
 	const char *cur = SceSystemSettingsCore_0277BC7A();

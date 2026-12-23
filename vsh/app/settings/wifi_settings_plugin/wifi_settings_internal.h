@@ -389,8 +389,7 @@ void wifiCloseDialog(SceInt32 dialogId);
 void wifiRegisterDialogOpenCallback(SceInt32 dialogId, SceInt32 (*callback)(SceInt32, void *), void *userData);
 inline void wifiCloseCommonDialog(SceInt32 dialogId = -1)
 {
-	if (dialogId >= 0)
-		wifiCloseDialog(dialogId);
+	wifiCloseDialog(dialogId);
 }
 SceInt32 wifiShowConfirmDialog(const paf::IDParam &msgId, CommonGuiDialogFunction func, void *userData);
 SceInt32 wifiShowOkCancelDialog(const paf::IDParam &msgId, CommonGuiDialogFunction func, bool isYesNo, void *userData);

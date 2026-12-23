@@ -128,7 +128,6 @@ private:
 	WifiAossCredential m_wpaTkip;         /* +0x00c8 */
 	WifiAossCredential m_wpaAes;          /* +0x012a */
 	WifiNetRegConfig m_netConfigs[4];     /* +0x018c (4 * 0x478) */
-	SceInt32 m_aossSavedState[3];
 	float m_progressValue;                /* +0x136c (4972) */
 	ui::Widget *m_activeTimerWidget;      /* +0x1370 (4976) */
 	bool m_searchTimedOut;                /* +0x1374 (4980) */
