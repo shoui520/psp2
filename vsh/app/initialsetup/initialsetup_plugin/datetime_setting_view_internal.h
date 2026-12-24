@@ -15,35 +15,7 @@
 #include <widget/w_plane.h>
 #include <widget/w_spin_base.h>
 #include <widget/w_text.h>
-
-struct SpinBgConfig {
-	paf::string centerTex;
-	paf::string baseTex;
-	paf::string highlightTex;
-	paf::string shadowTex;
-	float height;
-};
-
-extern const SpinBgConfig kSpinBgNormal;
-extern const SpinBgConfig kSpinBgLow;
-
-class SpinBgDecorator {
-public:
-	SpinBgDecorator(paf::Plugin *plugin, const SpinBgConfig &config);
-	~SpinBgDecorator();
-
-	void BuildBackground(paf::ui::Widget *parent, float totalWidth);
-	float GetSpinHeight() const;
-	void DecorateSpin(paf::ui::Widget *spin);
-
-private:
-	paf::Plugin *m_plugin;
-	paf::string m_centerTex;
-	paf::string m_baseTex;
-	paf::string m_highlightTex;
-	paf::string m_shadowTex;
-	float m_height;
-};
+#include "spin_bg_decorator.h"
 
 class DateTimeSettingImpl {
 public:

@@ -593,6 +593,10 @@ public:
 						const paf::IDParam &templateId,
 						const paf::IDParam &itemId);
 	void AttachListItemEvents(paf::ui::ListItem *item);
+#ifdef FILELIST_BASIC_VISUALIZER_SET_TEXT
+	/* a child's text: all of its text objects', or one's (kids_app) */
+	void SetText(const paf::IDParam &childId, const paf::wstring &text, int objIndex = -1);
+#endif
 	void SetShadowVisible(bool visible);
 	void SetCheckBoxState(int checkState, const CheckBoxStateParam &param);
 	paf::ui::Widget *DetachListItem();

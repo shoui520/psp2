@@ -23,6 +23,7 @@
 #include "gesture_handler.h"
 #include "gui_dialog.h"
 #include "input_listener.h"
+#include "plugin_app.h"
 
 /* the work memory is missing for a call, another call holds it (names ours) */
 #define PHOTOREVIEW_PLUGIN_ERROR_NO_WORK_MEMORY	-2146420832	/* 0x801037A0 */
@@ -36,24 +37,6 @@ enum {
 	PHOTOREVIEW_EVENT_RESULT = 1,	/* the dialog ends with the result its argument points to */
 	PHOTOREVIEW_EVENT_OK = 2,	/* the dialog ends with SCE_COMMON_DIALOG_RESULT_OK */
 	PHOTOREVIEW_EVENT_CLOSED = 3	/* the page has closed */
-};
-
-/*
- * The application a plugin's object is: the plugin's Init, Start, Stop and Exit, and the plugin it
- * belongs to, whose notify callbacks it may call.
- */
-class PluginApp {
-public:
-	PluginApp(paf::Plugin *plugin);
-	virtual ~PluginApp();
-
-	virtual int Init(paf::Plugin *plugin) = 0;
-	virtual int Exit(paf::Plugin *plugin) = 0;
-	virtual int Start(paf::Plugin *plugin) = 0;
-	virtual int Stop(paf::Plugin *plugin) = 0;
-	virtual void Notify(int32_t status);
-
-	paf::Plugin *m_plugin;
 };
 
 /* the dialog's page, its photo and its buttons (photoreview_dialog_view.cpp) */

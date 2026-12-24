@@ -504,6 +504,7 @@ psp2_module(vs0_app_NPXS10015_eboot KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/initialsetup/firstboot_plugin/display_area_setting.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_view.cpp
 	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/datetime_setting_layouts.cpp
+	${PSP2_SRC}/vsh/app/initialsetup/initialsetup_plugin/spin_bg_decorator.cpp
 	${PSP2_SRC}/vsh/app/shell/src/rtc_util/rtc_util.cpp
 	${PSP2_SRC}/vsh/cdlg/src/netcheck_dialog/nc_sysupchk_plugin.cpp
 	${SETTINGS_ROOT}/core/generic_page/element.cpp

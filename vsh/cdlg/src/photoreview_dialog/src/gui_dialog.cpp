@@ -11,6 +11,10 @@
 #include <std/string>
 #include <plugin.h>
 #include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
+#ifdef GUI_DIALOG_IMAGE
+#include <graphics/drawobj/plane_obj.h>
+#include <widget/w_plane.h>
+#endif
 #include "event_dispatcher.h"
 #include "gui_dialog.h"
 
@@ -71,6 +75,9 @@ int GuiDialog::Open(const GuiDialogParam &param)
 		return -1;
 	if (IsOpen())
 		return -1;
+#ifdef GUI_DIALOG_IMAGE
+	m_param.name = param.name;
+#endif
 	const wchar_t *text = GuiDialogText(param);
 
 	dialogId = SceCommonGuiDialog_6CE14F66(param.plugin, wstring(), wstring(text), m_layout,
@@ -98,6 +105,7 @@ void GuiDialog::ResultCB(SceInt32 value, SceInt32 button, void *arg)
 	((GuiDialog *)arg)->OnResult(value, button);
 }
 
+#ifndef GUI_DIALOG_IMAGE
 GuiWaitDialog::GuiWaitDialog() : GuiDialog(&SceCommonGuiDialog_2A68B4A4)
 {
 }
@@ -149,6 +157,7 @@ void GuiConfirmDialog::OnResult(SceInt32 value, SceInt32 button)
 		Notify(event, &result);
 	}
 }
+#endif
 
 GuiMessageDialog::GuiMessageDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
 {
@@ -162,6 +171,9 @@ int GuiMessageDialog::Open(const GuiDialogParam &param)
 		return -1;
 	if (IsOpen())
 		return -1;
+#ifdef GUI_DIALOG_IMAGE
+	m_param.name = param.name;
+#endif
 	CommonGuiMessageDialogParam messageParam;
 
 	messageParam.resourcePlugin = param.plugin;
@@ -197,3 +209,108 @@ void GuiMessageDialog::OnResult(SceInt32 value, SceInt32 button)
 		Notify(GUI_DIALOG_EVENT_CLOSED, &result);
 	}
 }
+
+#ifdef GUI_DIALOG_IMAGE
+/* the dialog's sound, by its ID in the common resource, and the part its image is */
+#define GUI_IMAGE_DIALOG_SOUND	0xD74A54E5	/* _common_snd13 */
+#define GUI_IMAGE_DIALOG_IMAGE	3
+
+/* a handler that calls a method of an object */
+template<class T>
+class GuiMemberDialogHandler : public CommonGuiDialogHandler {
+public:
+	typedef void (T::*Method)(SceInt32 value, SceInt32 button);
+
+	GuiMemberDialogHandler(T *object, Method method) : m_object(object), m_method(method)
+	{
+	}
+
+	virtual void operator()(SceInt32 value, SceInt32 button)
+	{
+		if (m_object != NULL && m_method != NULL)
+			(m_object->*m_method)(value, button);
+	}
+
+	T *m_object;
+	Method m_method;
+};
+
+/* a dialog's part when it is of the type */
+#define GUI_DIALOG_FIND_PART(dialogId, part, type)						\
+	(SceCommonGuiDialog_8947FC23(dialogId, part) != NULL &&					\
+	 SceCommonGuiDialog_8947FC23(dialogId, part)->IsInherit(type::TypeName()) ?		\
+	 static_cast<type *>(SceCommonGuiDialog_8947FC23(dialogId, part)) : NULL)
+
+GuiImageDialog::GuiImageDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
+{
+}
+
+int GuiImageDialog::Open(const GuiDialogParam &param)
+{
+	int dialogId;
+
+	if (param.plugin == NULL)
+		return -1;
+	if (IsOpen())
+		return -1;
+	const wchar_t *heading = param.plugin->GetString(param.headingId);
+	const wchar_t *text = GuiDialogText(param);
+	CommonGuiLayoutDialogParam layoutParam;
+
+	layoutParam.resourcePlugin = param.plugin;
+	layoutParam.heading = heading;
+	layoutParam.text = text;
+	math::v4 color = param.color;
+	bool modal = param.modal;
+	if (color.extract_x() >= 0.0f)
+		*(math::v4 *)layoutParam.dimmerColor = color;
+	if (modal) {
+		layoutParam.handler = new GuiMemberDialogHandler<GuiDialog>(this,
+									    &GuiDialog::OnResult);
+		layoutParam.layout = SceCommonGuiDialog_B04C8C1A;
+	} else {
+		layoutParam.layout = SceCommonGuiDialog_52A53037;
+	}
+	layoutParam.soundId = GUI_IMAGE_DIALOG_SOUND;
+	dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
+	if (dialogId < 0)
+		return dialogId;
+	m_dialogId = dialogId;
+	if (param.textureId != IDParam()) {
+		ui::Plane *image = GUI_DIALOG_FIND_PART(dialogId, GUI_IMAGE_DIALOG_IMAGE, ui::Plane);
+
+		if (image != NULL) {
+			image->SetTexture(param.plugin->GetTexture(param.textureId));
+			image->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+
+			graph::PlaneObj *obj = image->GetDrawObj(0) != NULL &&
+				image->GetDrawObj(0)->IsInherit(graph::PlaneObj::DrawObjType()) ?
+				static_cast<graph::PlaneObj *>(image->GetDrawObj(0)) : NULL;
+
+			if (obj != NULL)
+				obj->SetScaleMode(graph::PlaneObj::SCALE_SURFACE,
+						  graph::PlaneObj::SCALE_SURFACE);
+		}
+	}
+	return 0;
+}
+
+void GuiImageDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = GUI_IMAGE_DIALOG_CLOSED;
+
+	if (button == GUI_DIALOG_BUTTON_CANCEL)
+		decided = GUI_IMAGE_DIALOG_CANCELLED;
+	int32_t event = decided == GUI_IMAGE_DIALOG_CANCELLED ? GUI_DIALOG_EVENT_CLOSED : 0;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+#endif

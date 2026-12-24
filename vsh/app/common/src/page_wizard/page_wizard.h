@@ -83,6 +83,13 @@ public:
 	virtual void OnContextMenu(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
 	virtual void OnSystemEvent(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
 	virtual void OnKeyEvent(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
+#ifdef PAGE_BASE_INPUT_EVENTS
+	/* PAGE_BASE_INPUT_EVENTS: three more events (kids_app; it neither overrides nor sends them) */
+	virtual void OnTouchEvent(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
+	virtual void OnGestureEvent(int32_t eventCode, paf::ui::Handler *handler,
+				    paf::ui::Event *event);
+	virtual void OnTimerEvent(int32_t eventCode, paf::ui::Handler *handler, paf::ui::Event *event);
+#endif
 	virtual void OnFadeEnd(paf::Timer *timer, paf::ui::AnimListener *listener,
 			       void *targetWidget, void *userContext, void *userContextExtra);
 	virtual void OnHidden();
@@ -109,6 +116,11 @@ public:
 				   paf::ui::Event *event, void *userContext);
 	static void TimerCallback(int32_t eventCode, paf::ui::Handler *handler,
 				  paf::ui::Event *event, void *userContext);
+#endif
+#ifdef PAGE_BASE_INPUT_EVENTS
+	void ListenButton(paf::ui::Widget *widget);
+	static void ButtonCallback(int32_t eventCode, paf::ui::Handler *handler,
+				   paf::ui::Event *event, void *userContext);
 #endif
 	static void FadeEndCallback(paf::Timer *timer, paf::ui::AnimListener *listener,
 				    void *targetWidget, void *userContext, void *userContextExtra);

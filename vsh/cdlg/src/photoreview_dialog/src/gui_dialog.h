@@ -32,6 +32,9 @@ public:
 	GuiDialogParam(const paf::IDParam &id = paf::IDParam())
 		: plugin(NULL), textId(id), type(0), defaultButton(0), cancelButton(2),
 		  color(-1.0f, -1.0f, -1.0f, -1.0f), modal(true), buttonCount(0), option()
+#ifdef GUI_DIALOG_IMAGE
+		  , standalone(false)
+#endif
 	{
 	}
 
@@ -51,6 +54,13 @@ public:
 	bool modal;
 	SceInt32 buttonCount;
 	CommonGuiMessageDialogOption option;
+#ifdef GUI_DIALOG_IMAGE
+	/* an image dialog's heading and texture, by their IDs in the plugin's resource */
+	paf::IDParam headingId;
+	paf::IDParam textureId;
+	/* no reader found (name ours) */
+	bool standalone;
+#endif
 };
 
 /* the argument a dialog's event comes with */
@@ -84,6 +94,7 @@ public:
 	int m_dialogId;
 };
 
+#ifndef GUI_DIALOG_IMAGE
 /* a small waiting dialog without buttons (SceCommonGuiDialog_2A68B4A4) */
 class GuiWaitDialog : public GuiDialog {
 public:
@@ -104,6 +115,8 @@ public:
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
 
+#endif
+
 /* a message dialog (SceCommonGuiDialog_7AEA192C) */
 class GuiMessageDialog : public GuiDialog {
 public:
@@ -115,5 +128,22 @@ public:
 	virtual int Open(const GuiDialogParam &param);
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
+
+#ifdef GUI_DIALOG_IMAGE
+/* what a closed image dialog's result has in place of a truth value */
+enum {
+	GUI_IMAGE_DIALOG_CANCELLED = 0,
+	GUI_IMAGE_DIALOG_CLOSED = -1
+};
+
+/* a dialog with an image, and an OK button when it is modal */
+class GuiImageDialog : public GuiDialog {
+public:
+	GuiImageDialog();
+
+	virtual int Open(const GuiDialogParam &param);
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+#endif
 
 #endif

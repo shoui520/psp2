@@ -208,6 +208,23 @@ void BasicVisualizer::DestroyShadowCallback(paf::Timer *timer, paf::ui::AnimList
 	listener->m_widget->DestroyWidget();
 }
 
+#ifdef FILELIST_BASIC_VISUALIZER_SET_TEXT
+void BasicVisualizer::SetText(const paf::IDParam &childId, const paf::wstring &text, int objIndex)
+{
+	if (m_listItem == NULL)
+		return;
+
+	paf::ui::Widget *child = m_listItem->FindChild(childId, 0);
+
+	if (child == NULL)
+		return;
+	if (objIndex >= 0)
+		child->SetString(text, objIndex);
+	else
+		child->SetString(text);
+}
+#endif
+
 /* 0x8134B044 */
 void BasicVisualizer::SetShadowVisible(bool visible)
 {

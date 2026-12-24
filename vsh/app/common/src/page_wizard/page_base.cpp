@@ -14,6 +14,9 @@
 #include <widget/core/handler.h>
 #include <widget/core/widget.h>
 #include <widget/w_scene.h>
+#ifdef PAGE_BASE_INPUT_EVENTS
+#include <widget/w_button_base.h>
+#endif
 #include "page_wizard.h"
 
 using namespace paf;
@@ -149,6 +152,15 @@ ui::Widget *PageBase::FindChild(const IDParam &childId, int32_t searchOption)
 	return NULL;
 }
 
+#ifdef PAGE_BASE_INPUT_EVENTS
+/* the widget's presses go to OnButton */
+void PageBase::ListenButton(ui::Widget *widget)
+{
+	if (widget != NULL)
+		widget->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, ButtonCallback, this);
+}
+#endif
+
 void PageBase::OnInit(int32_t eventCode, ui::Handler *handler, ui::Event *event)
 {
 }
@@ -185,6 +197,20 @@ void PageBase::OnKeyEvent(int32_t eventCode, ui::Handler *handler, ui::Event *ev
 {
 }
 
+#ifdef PAGE_BASE_INPUT_EVENTS
+void PageBase::OnTouchEvent(int32_t eventCode, ui::Handler *handler, ui::Event *event)
+{
+}
+
+void PageBase::OnGestureEvent(int32_t eventCode, ui::Handler *handler, ui::Event *event)
+{
+}
+
+void PageBase::OnTimerEvent(int32_t eventCode, ui::Handler *handler, ui::Event *event)
+{
+}
+#endif
+
 void PageBase::OnFadeEnd(Timer *timer, ui::AnimListener *listener, void *targetWidget,
 			 void *userContext, void *userContextExtra)
 {
@@ -214,6 +240,15 @@ void PageBase::InactivateCallback(int32_t eventCode, ui::Handler *handler, ui::E
 	if (userContext != NULL)
 		static_cast<PageBase *>(userContext)->OnInactivate(eventCode, handler, event);
 }
+
+#ifdef PAGE_BASE_INPUT_EVENTS
+void PageBase::ButtonCallback(int32_t eventCode, ui::Handler *handler, ui::Event *event,
+			      void *userContext)
+{
+	if (userContext != NULL)
+		static_cast<PageBase *>(userContext)->OnButton(eventCode, handler, event);
+}
+#endif
 
 void PageBase::FadeEndCallback(Timer *timer, ui::AnimListener *listener, void *targetWidget,
 			       void *userContext, void *userContextExtra)
