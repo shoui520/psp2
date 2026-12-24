@@ -139,10 +139,59 @@ static int ParseRecord(const char *text, int size, PrecliRecord *record)
 	return PREMO_ERROR_HTTP_RESPONSE;
 }
 
-/* PLACEHOLDER: cryptographic routine, deferred: makes the request's key from the number the user
-   typed and hides the vector the PS3 is sent, as the client's mode does it */
 static inline void MakeKey(char mode, const uint8_t *pin, uint8_t *key, uint8_t *nonce)
 {
+	static const uint8_t phoneKey[16] = {
+		0x3a, 0x9d, 0xf3, 0x3b, 0x99, 0xcf, 0x9c, 0x0d,
+		0xbf, 0x58, 0x81, 0x12, 0x6c, 0x18, 0x32, 0x64
+	};
+	static const uint8_t phoneMask[16] = {
+		0xfd, 0xc3, 0xf6, 0xa6, 0x4d, 0x2a, 0xba, 0x7a,
+		0x38, 0x92, 0x6c, 0xbc, 0x34, 0x31, 0xe1, 0x0e
+	};
+	static const uint8_t pcKey[16] = {
+		0x29, 0x0d, 0xe9, 0x07, 0xe2, 0x3b, 0xe2, 0xfc,
+		0x34, 0x08, 0xca, 0x4b, 0xde, 0xe4, 0xaf, 0x3a
+	};
+	static const uint8_t pcMask[16] = {
+		0xf1, 0x16, 0xf0, 0xda, 0x44, 0x2c, 0x06, 0xc2,
+		0x45, 0xb1, 0x5e, 0x48, 0xf9, 0x04, 0xe3, 0xe6
+	};
+	static const uint8_t vitaKey[16] = {
+		0x5b, 0x64, 0x40, 0xc5, 0x2e, 0x74, 0xc0, 0x46,
+		0x48, 0x72, 0xc9, 0xc5, 0x49, 0x0c, 0x79, 0x04
+	};
+	static const uint8_t vitaMask[16] = {
+		0xec, 0x6d, 0x70, 0x6b, 0x1e, 0x0a, 0x9a, 0x75,
+		0x8c, 0xda, 0x78, 0x27, 0x51, 0xa3, 0xc3, 0x7b
+	};
+	int i;
+
+	if (mode == PRECLI_CLIENT_VITA) {
+		for (i = 0; i < REGIST_BLOCK_SIZE; i++) {
+			nonce[i] += i + 43;
+			nonce[i] ^= vitaMask[i];
+		}
+		sce_paf_memcpy(key, vitaKey, sizeof(vitaKey));
+		for (i = 0; i < 8; i++)
+			key[i] ^= pin[i];
+	} else if (mode == PRECLI_CLIENT_PHONE) {
+		for (i = 0; i < REGIST_BLOCK_SIZE; i++) {
+			nonce[i] += i + 37;
+			nonce[i] ^= phoneMask[i];
+		}
+		sce_paf_memcpy(key, phoneKey, sizeof(phoneKey));
+		for (i = 0; i < 8; i++)
+			key[i] ^= pin[i];
+	} else {
+		for (i = 0; i < REGIST_BLOCK_SIZE; i++) {
+			nonce[i] ^= pcMask[i];
+			nonce[i] += i + 40;
+		}
+		sce_paf_memcpy(key, pcKey, sizeof(pcKey));
+		for (i = 0; i < 8; i++)
+			key[i + 8] ^= pin[i];
+	}
 }
 
 /* reads the answer's next line; returns its length */
