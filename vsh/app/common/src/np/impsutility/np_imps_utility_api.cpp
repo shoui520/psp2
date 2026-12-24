@@ -4,73 +4,80 @@
 #include "np_imps_utility.h"
 
 NpImpsUtilityState g_npImpsUtilityState = {
-	false, NULL, NULL, NULL, NULL,
+	false, NULL, NULL, 0, NULL, NULL,
 	{},
 	-1, -1, -1, -1, -1,
 	NULL, NULL, NULL, NULL, NULL
 };
+
+/* makes the wrapper client in memory of the caller's allocator */
+static inline int create_ipmi_wrapper_client(const IpmiWrapper::Client::Config *cfg)
+{
+	int ret;
+
+	NP_IMPS_UTIL_ASSERT(g_npImpsUtilityState.clientMem == NULL,
+			    "np_imps_utility_api.cpp", 115, "create_ipmi_wrapper_client");
+
+	SceSize bufSize = IpmiWrapper::Client::getBufferSize(cfg);
+	g_npImpsUtilityState.clientMem = g_npImpsUtilityState.alloc(bufSize);
+	if (g_npImpsUtilityState.clientMem == NULL)
+		return NP_IMPS_UTIL_ERR_NO_MEMORY;
+
+	ret = IpmiWrapper::Client::create(&g_npImpsUtilityState.wrapperClient, cfg,
+					  g_npImpsUtilityState.clientMem);
+	if (ret < 0) {
+		g_npImpsUtilityState.free(g_npImpsUtilityState.clientMem);
+		g_npImpsUtilityState.clientMem = NULL;
+		return ret;
+	}
+	return 0;
+}
 
 int sceNpImpsUtilityInit(const SceNpImpsUtilityInitParam *param)
 {
 	IpmiWrapper::Client::Config cfg;
 	int ret;
 
-	if (g_npImpsUtilityState.initialized)
-		return NP_IMPS_UTIL_ERR_ALREADY_INIT;
+	if (g_npImpsUtilityState.initialized) {
+		ret = NP_IMPS_UTIL_ERR_ALREADY_INIT;
+	} else if (param == NULL || param->alloc == NULL || param->free == NULL) {
+		ret = NP_IMPS_UTIL_ERR_INVALID_ARG;
+	} else {
+		int memoryType = param->memoryType;
 
-	if (param == NULL || param->alloc == NULL || param->free == NULL)
-		return NP_IMPS_UTIL_ERR_INVALID_ARG;
+		g_npImpsUtilityState.alloc = param->alloc;
+		g_npImpsUtilityState.free = param->free;
 
-	g_npImpsUtilityState.alloc = param->alloc;
-	g_npImpsUtilityState.free = param->free;
+		sceClibStrncpy(cfg.name, "SceNpImpsUtil", sizeof(cfg.name));
+		cfg.callbackCount = 5;
+		cfg.msgQueueCount = 1;
+		cfg.msgQueue[0].msgSize = 1024;
+		cfg.msgQueue[0].msgCount = 256;
+		cfg.budget = (memoryType == 1) ? IPMI::PHYCONT_BUDGET : IPMI::USER_BUDGET;
 
-	sceClibStrncpy(cfg.name, "SceNpImpsUtil", sizeof(cfg.name));
-	cfg.callbackCount = 5;
-	cfg.msgQueueCount = 1;
-	cfg.msgQueue[0].msgSize = 1024;
-	cfg.msgQueue[0].msgCount = 256;
-	cfg.budget = (param->memoryType == 1) ? IPMI::PHYCONT_BUDGET : IPMI::USER_BUDGET;
-
-	NP_IMPS_UTIL_ASSERT(g_npImpsUtilityState.clientMem == NULL,
-			    "np_imps_utility_api.cpp", 115, "create_ipmi_wrapper_client");
-
-	SceSize bufSize = IpmiWrapper::Client::getBufferSize(&cfg);
-	void *mem = g_npImpsUtilityState.alloc(bufSize);
-	g_npImpsUtilityState.clientMem = mem;
-	if (mem != NULL) {
-		ret = IpmiWrapper::Client::create(&g_npImpsUtilityState.wrapperClient, &cfg, mem);
-		if (ret < 0) {
+		ret = create_ipmi_wrapper_client(&cfg);
+		if (ret >= 0) {
+			ret = g_npImpsUtilityState.wrapperClient->connect();
+			if (ret >= 0) {
+				ret = npImpsUtilityRegisterCallbacks(g_npImpsUtilityState.wrapperClient);
+				if (ret >= 0) {
+					if (g_npImpsUtilityState.wrapperClient->getClient() != NULL) {
+						g_npImpsUtilityState.initialized = true;
+						return ret;
+					}
+					ret = NP_IMPS_UTIL_ERR_INTERNAL;
+					npImpsUtilityUnregisterCallbacks(g_npImpsUtilityState.wrapperClient);
+				}
+				g_npImpsUtilityState.wrapperClient->disconnect();
+			}
+			g_npImpsUtilityState.wrapperClient->destroy();
+			g_npImpsUtilityState.wrapperClient = NULL;
 			g_npImpsUtilityState.free(g_npImpsUtilityState.clientMem);
 			g_npImpsUtilityState.clientMem = NULL;
-		} else {
-			ret = 0;
 		}
-	} else {
-		ret = NP_IMPS_UTIL_ERR_NO_MEMORY;
+		g_npImpsUtilityState.alloc = NULL;
+		g_npImpsUtilityState.free = NULL;
 	}
-
-	if (ret >= 0) {
-		ret = g_npImpsUtilityState.wrapperClient->connect();
-		if (ret >= 0) {
-			ret = npImpsUtilityRegisterCallbacks(g_npImpsUtilityState.wrapperClient);
-			if (ret >= 0) {
-				if (g_npImpsUtilityState.wrapperClient->getClient() != NULL) {
-					g_npImpsUtilityState.initialized = true;
-					return ret;
-				}
-				ret = NP_IMPS_UTIL_ERR_INTERNAL;
-				npImpsUtilityUnregisterCallbacks(g_npImpsUtilityState.wrapperClient);
-			}
-			g_npImpsUtilityState.wrapperClient->disconnect();
-		}
-		g_npImpsUtilityState.wrapperClient->destroy();
-		g_npImpsUtilityState.wrapperClient = NULL;
-		g_npImpsUtilityState.free(g_npImpsUtilityState.clientMem);
-		g_npImpsUtilityState.clientMem = NULL;
-	}
-
-	g_npImpsUtilityState.alloc = NULL;
-	g_npImpsUtilityState.free = NULL;
 	return ret;
 }
 

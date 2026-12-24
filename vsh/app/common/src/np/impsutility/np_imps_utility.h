@@ -58,6 +58,7 @@ struct NpImpsUtilityState {
 	bool initialized;
 	void *(*alloc)(SceSize size);
 	void (*free)(void *ptr);
+	int reserved;			/* nothing reads or writes it */
 	void *clientMem;
 	IpmiWrapper::Client *wrapperClient;
 	NpImpsUtilityIpcCallbacks eventCallbacks;
