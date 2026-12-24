@@ -132,19 +132,24 @@ SceInt32 IpmiClient::Start(SceInt32 budget, MsgApiCore *core)
 
 SceInt32 IpmiClient::HandleIpmiError(SceUInt32 methodId, IPMI::Client *client, SceInt32 err)
 {
-	if (client != m_mwClient ||
-	    (err != IPMI_ERROR_TERMINATED && err != IPMI_ERROR_CANCELED))
-		return MSG_API_ERROR_IPMI;
-
-	m_disconnected = true;
-	DelayThread(16000);
-	switch (methodId) {
-	case 14:
-	case 15:
-		return MSG_API_ERROR_SERVER_DISCONNECTED;
-	default:
-		return MSG_API_ERROR_IPMI;
+	if (client == m_mwClient && (err == IPMI_ERROR_TERMINATED || err == IPMI_ERROR_CANCELED)) {
+		m_disconnected = true;
+		DelayThread(16000);
+		switch ((SceInt32)methodId) {
+		case 14:
+		case 15:
+			return MSG_API_ERROR_SERVER_DISCONNECTED;
+		default:
+			return MSG_API_ERROR_IPMI;
+		}
 	}
+	switch (err) {
+	case IPMI_ERROR_NOT_CONNECTED:
+		break;
+	default:
+		break;
+	}
+	return MSG_API_ERROR_IPMI;
 }
 
 SceInt32 IpmiClient::NotifyDbCorrupt()
@@ -161,16 +166,21 @@ SceInt32 IpmiClient::NotifyDbCorrupt()
 SceInt32 IpmiClient::SubmitAsync(SceUInt32 methodId, const void *inBuf, SceSize inSize,
 				 SceInt32 *outReqId)
 {
-	if (methodId == 25)
+	switch ((SceInt32)methodId) {
+	case 25:
 		return MSG_API_ERROR_INVALID_ARGUMENT;
+	default:
+		break;
+	}
 
-	IPMI::Client *client = (methodId < 0x2000) ? m_mwClient : m_rsClient;
+	IPMI::Client *client = ((SceInt32)methodId < 0x2000) ? m_mwClient : m_rsClient;
 	if (client == NULL)
 		return MSG_API_ERROR_INVALID_ARGUMENT;
 	if (client == m_mwClient && m_disconnected)
 		return IPMI_ERROR_TERMINATED;
 
 	IPMI::EventFlagInfo evf;
+	sce_paf_memset(&evf, 0, sizeof(evf));
 	evf.index = 0;
 	evf.bitPattern = eventFlagMaskForMethod(methodId);
 	*outReqId = -1;
@@ -184,10 +194,14 @@ SceInt32 IpmiClient::SubmitAsync(SceUInt32 methodId, const void *inBuf, SceSize 
 SceInt32 IpmiClient::WaitAsyncResult(SceUInt32 methodId, void *outBuf, SceSize outSize,
 				     SceInt32 *reqId, SceUInt32 *timeout)
 {
-	if (methodId == 25)
+	switch ((SceInt32)methodId) {
+	case 25:
 		return MSG_API_ERROR_INVALID_ARGUMENT;
+	default:
+		break;
+	}
 
-	IPMI::Client *client = (methodId < 0x2000) ? m_mwClient : m_rsClient;
+	IPMI::Client *client = ((SceInt32)methodId < 0x2000) ? m_mwClient : m_rsClient;
 	if (client == NULL)
 		return MSG_API_ERROR_INVALID_ARGUMENT;
 	if (client == m_mwClient && m_disconnected)
@@ -360,13 +374,14 @@ void IpmiClient::PollResidentMsg()
 
 void IpmiClient::EntryFunction()
 {
-	char msgBuf[256];
-	sce_paf_memset(msgBuf, 0, sizeof(msgBuf));
+	char msgBuf[256] = "";
+	SceSize msgSize = 0;
+	SceUInt32 timeout = 16000;
 	bool lockedWakeup = true;
 
 	while (!IsCanceled()) {
-		SceSize msgSize = 0;
-		SceUInt32 timeout = 16000;
+		msgSize = 0;
+		timeout = 16000;
 		if (m_rsClient->getMsg(0, msgBuf, &msgSize, sizeof(msgBuf), &timeout) != 0) {
 			if (!lockedWakeup && m_disconnected) {
 				lockedWakeup = true;
