@@ -396,7 +396,7 @@ paf::ui::ListItem *DataListPage::CreateListItem(
 	paf::ui::Text *senderText = GCD_FIND_CHILD_CAST(item, kItemSenderTextId, paf::ui::Text);
 	if (senderText != NULL) {
 		paf::string oid(gi->GetFromOnlineId() != NULL ? gi->GetFromOnlineId() : "");
-		senderText->SetString(gcd_core::Utf8ToUtf16(oid));
+		senderText->SetString(msg_api::Utf8ToUtf16(oid));
 	}
 
 	paf::ui::Text *dateText = GCD_FIND_CHILD_CAST(item, kItemDateTextId, paf::ui::Text);

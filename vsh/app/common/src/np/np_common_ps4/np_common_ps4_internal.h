@@ -58,14 +58,6 @@ extern "C" {
 #define NP_COMMON_PS4_ERROR_8055800E	-2141880306
 #define NP_COMMON_PS4_ERROR_BUSY	-2141880305	/* 0x8055800f */
 
-/* an allocator: three functions and the context they take as their last argument */
-struct NpCommonPs4Allocator {
-	void *(*allocate)(SceSize size, void *context);
-	void *(*reallocate)(void *pointer, SceSize size, void *context);
-	void (*deallocate)(void *pointer, void *context);
-	void *context;
-};
-
 /* the character classes of sceClibLookCtypeTable */
 #define CTYPE_ALPHA	3
 #define CTYPE_DIGIT	4

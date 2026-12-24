@@ -289,7 +289,7 @@ void InvitationSendPage::UpdateSessionUi(IntrusivePtr<SiSessionEntry> session)
 		paf::string countStr = paf::common::FormatString(
 			"%d/%d", static_cast<int>(sess->GetMemberCount()),
 			static_cast<int>(sess->GetSessionMaxUser()));
-		m_memberCountText->SetString(si_core::Utf8ToUtf16(countStr));
+		m_memberCountText->SetString(msg_api::Utf8ToUtf16(countStr));
 	}
 
 	if (m_pageWidget != NULL) {
@@ -905,7 +905,7 @@ bool InvitationSendPage::InitWidgets()
 				SI_FIND_CHILD_CAST(m_addrChipBox, kAddrChipRootId, paf::ui::Box);
 			if (chip != NULL) {
 				paf::string chipName;
-				si_core::FormatStringV(chipName, "address%u", i);
+				msg_api::AssignFormat(chipName, "address%u", i);
 				m_addrChips[i] = chip;
 				chip->SetName(chipName.c_str());
 				chip->Hide(0xff, NULL, NULL, 0.0f);
@@ -914,7 +914,7 @@ bool InvitationSendPage::InitWidgets()
 				SI_FIND_CHILD_CAST(m_addrChipBox, kAddrChipBtnId, paf::ui::Button);
 			if (chipBtn != NULL) {
 				paf::string btnName;
-				si_core::FormatStringV(btnName, "button%u", i);
+				msg_api::AssignFormat(btnName, "button%u", i);
 				chipBtn->SetName(btnName.c_str());
 				chipBtn->Hide(0xff, NULL, NULL, 0.0f);
 			}
@@ -967,7 +967,7 @@ bool InvitationSendPage::InitWidgets()
 		const char *userMsg = reinterpret_cast<const char *>(
 			GetApp()->GetParam().dataParam->SendInfo.userMessage);
 		paf::string utf8(userMsg != NULL ? userMsg : "");
-		m_textBox->SetString(si_core::Utf8ToUtf16(utf8));
+		m_textBox->SetString(msg_api::Utf8ToUtf16(utf8));
 
 		paf::ui::TextBox::ImeParam imeParam;
 		imeParam.option = 1;
@@ -993,7 +993,7 @@ bool InvitationSendPage::InitWidgets()
 		!GetApp()->GetTitleNameStr().empty() ? GetApp()->GetTitleNameStr()
 						     : GetApp()->GetTitleIdStr();
 	if (m_titleNameText != NULL)
-		m_titleNameText->SetString(si_core::Utf8ToUtf16(titleDisplay));
+		m_titleNameText->SetString(msg_api::Utf8ToUtf16(titleDisplay));
 
 	if (m_expireText != NULL)
 		m_expireText->Hide(0xff, NULL, NULL, 0.0f);

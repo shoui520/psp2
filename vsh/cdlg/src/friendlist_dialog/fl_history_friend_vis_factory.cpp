@@ -118,13 +118,20 @@ paf::ui::ListItem *HistoryPlayerListItemFactory::Create(CreateParam &param)
 	}
 }
 
+void HistoryPlayerListItemFactory::Start(StartParam &)
+{
+}
+
 /* 0x8101dbc4 */
-void HistoryPlayerListItemFactory::Dispose(DisposeParam &param)
+void HistoryPlayerListItemFactory::Stop(StopParam &)
 {
 	CancelJobSlot(m_jobSlots, 0);
 	CancelJobSlot(m_jobSlots, 1);
 	m_jobSlots.CancelAll();
-	paf::ui::listview::ItemFactory::Dispose(param);
+}
+
+void HistoryPlayerListItemFactory::Dispose(DisposeParam &)
+{
 }
 
 /* 0x8101df84 */

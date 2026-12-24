@@ -52,6 +52,14 @@ public:
 			m_ptr->AddRef();
 	}
 
+	/* a pointer to a derived class */
+	template<class U>
+	intrusive_ptr(const intrusive_ptr<U> &src) : m_ptr(src.get())
+	{
+		if (m_ptr != NULL)
+			m_ptr->AddRef();
+	}
+
 	~intrusive_ptr()
 	{
 		if (m_ptr != NULL)
@@ -67,6 +75,15 @@ public:
 #endif
 	intrusive_ptr &operator=(const intrusive_ptr &src)
 	{
+#ifdef PAF_INTRUSIVE_PTR_SWAP_ASSIGN
+		/* the application builds take the new reference before the old one is let go */
+		intrusive_ptr tmp(src);
+		T *old = m_ptr;
+
+		m_ptr = tmp.m_ptr;
+		tmp.m_ptr = old;
+		return *this;
+#else
 		T *ptr = src.m_ptr;
 
 		if (ptr != m_ptr) {
@@ -77,10 +94,18 @@ public:
 				m_ptr->AddRef();
 		}
 		return *this;
+#endif
 	}
 
 	intrusive_ptr &operator=(T *ptr)
 	{
+#ifdef PAF_INTRUSIVE_PTR_SWAP_ASSIGN
+		intrusive_ptr tmp(ptr);
+		T *old = m_ptr;
+
+		m_ptr = tmp.m_ptr;
+		tmp.m_ptr = old;
+#else
 		if (ptr != m_ptr) {
 			if (m_ptr != NULL)
 				m_ptr->Release();
@@ -88,6 +113,7 @@ public:
 			if (ptr != NULL)
 				ptr->AddRef();
 		}
+#endif
 		return *this;
 	}
 
@@ -114,9 +140,58 @@ public:
 		return *m_ptr;
 	}
 
+#ifdef PAF_INTRUSIVE_PTR_SWAP_ASSIGN
+	void swap(intrusive_ptr &other)
+	{
+		T *ptr = m_ptr;
+
+		m_ptr = other.m_ptr;
+		other.m_ptr = ptr;
+	}
+#endif
+
 private:
 	T *m_ptr;
 };
+
+template<class T, class U>
+inline intrusive_ptr<T> static_pointer_cast(const intrusive_ptr<U> &src)
+{
+	return static_cast<T *>(src.get());
+}
+
+/* intrusive_ptr<T>'s destructor always inline, at namespace scope after T */
+#define PAF_INTRUSIVE_PTR_INLINE_DTOR(T) \
+	namespace paf { \
+	template<> inline __attribute__((always_inline)) intrusive_ptr<T>::~intrusive_ptr() \
+	{ \
+		if (m_ptr != NULL) \
+			m_ptr->Release(); \
+	} \
+	}
+
+/* intrusive_ptr<T>'s assignment always inline, at namespace scope after T: Sony's application keeps
+   no copy of it, even from its largest functions */
+#define PAF_INTRUSIVE_PTR_INLINE_ASSIGN(T) \
+	namespace paf { \
+	template<> inline __attribute__((always_inline)) intrusive_ptr<T> & \
+	intrusive_ptr<T>::operator=(const intrusive_ptr &src) \
+	{ \
+		intrusive_ptr tmp(src); \
+		T *old = m_ptr; \
+		m_ptr = tmp.m_ptr; \
+		tmp.m_ptr = old; \
+		return *this; \
+	} \
+	}
+
+#ifdef PAF_INTRUSIVE_PTR_SWAP_ASSIGN
+template<class T>
+inline void swap(intrusive_ptr<T> &left, intrusive_ptr<T> &right)
+{
+	left.swap(right);
+}
+#endif
 
 }
 

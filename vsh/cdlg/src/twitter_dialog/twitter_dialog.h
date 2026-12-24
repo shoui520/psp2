@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <common_dialog.h>
+#include <photoimport_dialog.h>
 #include <std/string>
 #include <math/using_vectormath/v4.h>
 #include <plugin.h>
@@ -22,6 +23,7 @@
 #include "../tw_login_dialog/tw_lx_oauth.h"
 #include "../tw_login_dialog/tw_dialog_common.h"
 #include "../cdlg_main/common_dialog_main.h"
+#include "../cdlg_mgr/common_dialog_init.h"
 
 /* Twitter dialog modes and page IDs */
 #define TWITTER_MODE_TWEET		1
@@ -82,8 +84,8 @@ struct TwitterDialogParam {
 	SceInt32 requireText;
 	SceInt32 requirePhoto;
 	SceInt32 hideRemoveButton;
-	SceInt32 photoFilter;
 	SceInt32 reservedFlag;
+	SceInt32 photoFilter;
 	SceChar8 reserved[1156];
 };
 
@@ -103,26 +105,7 @@ struct CommonDialogTwitterParam {
 	char apiName[64];
 };
 
-/* Photo import and Twitter login sub-dialog structs */
-struct PhotoImportSubResult {
-	SceInt32 result;
-	SceChar8 reserved[36];
-};
-
-struct PhotoImportSubParam {
-	SceUInt32 sdkVersion;
-	SceCommonDialogParam commonParam;
-	SceInt32 mode;
-	SceInt32 visibleCategory;
-	SceInt32 itemCount;
-	SceChar8 reserved[32];
-};
-
-struct PhotoImportFileData {
-	SceUInt32 maxCount;
-	SceChar8 reserved[32];
-};
-
+/* Twitter login sub-dialog's parameter */
 struct TwLoginSubParam {
 	SceUInt32 sdkVersion;
 	SceCommonDialogParam commonParam;
@@ -155,12 +138,9 @@ SceInt32 sceTwLoginDialogTerm(void);
 SceInt32 sceTwLoginDialogAbort(void);
 SceInt32 SceCommonDialog_463DB9ED(const TwLoginSubParam *param);
 
-SceInt32 scePhotoImportDialogGetStatus(void);
-SceInt32 scePhotoImportDialogGetResult(PhotoImportSubResult *result);
-SceInt32 scePhotoImportDialogTerm(void);
-SceInt32 scePhotoImportDialogAbort(void);
-SceInt32 SceCommonDialog_FCDA2F0D(const PhotoImportSubParam *param,
-				  const PhotoImportFileData *fileData);
+/* scePhotoImportDialogInit() with the dialog's priority given */
+SceInt32 SceCommonDialog_FCDA2F0D(const ScePhotoImportDialogParam *param,
+				  const PhotoImportDialogInitArg *arg);
 }
 
 /* Dialog host interface implemented by TwitterDialogBase */
@@ -256,7 +236,7 @@ public:
 	void RefreshTextState();
 	void LaunchPhotoImport();
 	void HideAttachedPreview();
-	void OnPhotoImportFinished(const PhotoImportSubResult &result);
+	void OnPhotoImportFinished(const ScePhotoImportDialogResult &result);
 	void OnInitDialog();
 	void OnFaceIconJobDone(SceInt32 result);
 	void OnPhotoImportEnd();
@@ -302,8 +282,8 @@ public:
 	SceInt32 m_requireText;
 	SceInt32 m_requirePhoto;
 	SceInt32 m_hideRemoveButton;
-	SceInt32 m_photoFilter;
 	SceInt32 m_reservedFlag;
+	SceInt32 m_photoFilter;
 	paf::ui::Widget *m_rootSlot;
 	paf::ui::Widget *m_contentRoot;
 	paf::ui::TextBox *m_textBox;
@@ -324,9 +304,10 @@ public:
 	paf::string m_mediaPath;
 	float m_previewWidth;
 	float m_previewHeight;
-	SceInt32 m_previewPad[3];
+	SceInt32 m_previewState;	/* cleared once a photo import ends */
+	SceInt32 m_previewPad[2];
 	LxString m_tweetUtf8;
-	char m_importedPhotoPath[1392];
+	ScePhotoImportDialogItemData m_importedPhoto;
 };
 
 /* Base Twitter dialog application */

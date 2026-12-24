@@ -498,18 +498,7 @@ struct ImposePluginInterface {
 	void (*showBusyScreen)(void (*onShown)(void *data), void *data);
 };
 
-/*
- * PLACEHOLDER name: format with its %s-style tokens replaced by the texts given, in order, the
- * texts not given empty (0x81343700, in the shell's own code)
- */
-paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first = L"",
-			     const wchar_t *second = L"", const wchar_t *third = L"",
-			     const wchar_t *fourth = L"", const wchar_t *fifth = L"",
-			     const wchar_t *sixth = L"", const wchar_t *seventh = L"",
-			     const wchar_t *eighth = L"", const wchar_t *ninth = L"",
-			     const wchar_t *tenth = L"", const wchar_t *eleventh = L"");
-
-paf::string shellFormatNumber(paf::string numText, int languageCode, paf::string countryCode);
+#include "shell_text_util.h"
 paf::string shellFormatNumber(int value, int languageCode, const paf::string &countryCode);
 
 /*

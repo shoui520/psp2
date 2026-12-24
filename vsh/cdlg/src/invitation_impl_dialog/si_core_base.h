@@ -20,54 +20,41 @@
 
 namespace si_core {
 
-SceInt32 SiCoreCreateRequestViaOps(void *core, SceInt32 libCtxId,
-				   const char *apiGroup, const char *path,
-				   SceNpWebApiHttpMethod method,
-				   const SceNpWebApiContentParameter *content,
-				   const void *extraData, SceInt64 *outReqId);
-void SiCoreInvokeCallback(void *core, const SiCallbackEvent &ev);
+class SceSiCoreImpl;
 
 enum JsonTokenKind {
-	JSON_TOK_OBJECT_BEGIN = 0,
-	JSON_TOK_OBJECT_END   = 1,
-	JSON_TOK_ARRAY_BEGIN  = 2,
-	JSON_TOK_ARRAY_END    = 3,
-	JSON_TOK_KEY          = 4,
-	JSON_TOK_STRING       = 5,
-	JSON_TOK_PRIMITIVE    = 6
+	JSON_TOK_OBJ_BEGIN = 0,
+	JSON_TOK_OBJ_END   = 1,
+	JSON_TOK_ARR_BEGIN = 2,
+	JSON_TOK_ARR_END   = 3,
+	JSON_TOK_KEY       = 4,
+	JSON_TOK_VALUE     = 5
 };
 
 enum JsonValKind {
 	JSON_VAL_NONE   = 0,
-	JSON_VAL_KEY    = 1,
-	JSON_VAL_STRING = 2,
-	JSON_VAL_PRIM   = 3
+	JSON_VAL_NULL   = 1,
+	JSON_VAL_BOOL   = 2,
+	JSON_VAL_NUMBER = 3,
+	JSON_VAL_STRING = 4
 };
 
 struct JsonToken {
-	SceInt32 kind;
+	SceInt32 tokenKind;
+	SceInt32 valueKind;
 	const char *data;
 	SceSize length;
 };
 
 class StreamingJsonParser {
 public:
-	__attribute__((noinline)) StreamingJsonParser()
-		: m_inString(false),
-		  m_valKind(JSON_VAL_NONE),
-		  m_prevChar('\0')
-	{
-	}
-
+	StreamingJsonParser();
 	virtual ~StreamingJsonParser();
 	virtual void OnJsonToken(const JsonToken *tok, void *ctx) = 0;
 
 	void Feed(const char *buf, SceSize len, void *ctx);
 
 private:
-	void EmitSimple(SceInt32 kind, void *ctx);
-	void EmitAccum(SceInt32 kind, void *ctx);
-
 	bool m_inString;
 	SceInt32 m_valKind;
 	paf::string m_accum;
@@ -109,108 +96,99 @@ public:
 	virtual const char *GetPath() const { return m_path.c_str(); }
 	virtual SceSize GetContentLength() const { return 0; }
 	virtual const char *GetContentType() const { return NULL; }
-	virtual void SetFlags(SceUInt32 flags) { m_flags = flags; }
+	virtual void SetFlags(SceUInt32 flags);
 	virtual SceUInt32 GetFlags() const { return m_flags; }
-	virtual SceInt32 SendBody() { return Write(NULL, 0); }
-	virtual SceInt32 ReceiveBody() { return 0; }
+	virtual SceInt32 SendBody();
+	virtual SceInt32 ReceiveBody();
 
 	virtual SceInt32 Read(void *buf, SceSize size);
 	virtual SceInt32 Write(const void *buf, SceSize size);
 
 	void CloseRequest();
 	SceInt32 Abort();
-	SceInt32 CreateWebRequest(SceInt32 libCtxId, void *core);
+	SceInt32 CreateWebRequest(SceInt32 libCtxId, SceSiCoreImpl *core);
 	SceInt32 GetHttpStatus(int *outStatus);
 	SceInt32 GetContentLengthHeader(SceSize *outLen);
 	SceInt32 GetContentTypeHeader(paf::string &outType);
 	void InitEvent(SiCallbackEvent *dst);
 	void SetPathFmt(const char *fmt, ...);
 	paf::common::SharedPtr<paf::File> CreateStreamFile();
-	__attribute__((always_inline)) inline SceInt32 ReadResponseToBuffer(char **outBuf, SceSize *outLen)
-	{
-		*outBuf = NULL;
-		*outLen = 0;
-		SceSize cap = 0x1000;
-		char *buf = static_cast<char *>(CoreAlloc(cap));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-
-		SceSize total = 0;
-		for (;;) {
-			if (total + 0x400 > cap) {
-				SceSize newCap = cap * 2;
-				char *nb = static_cast<char *>(CoreAlloc(newCap));
-				if (nb == NULL) {
-					CoreFree(buf);
-					return kErrOutOfMemory;
-				}
-				sce_paf_memcpy(nb, buf, total);
-				CoreFree(buf);
-				buf = nb;
-				cap = newCap;
-			}
-			SceInt32 rd = Read(buf + total, cap - total);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			total += static_cast<SceSize>(rd);
-		}
-		*outBuf = buf;
-		*outLen = total;
-		return 0;
-	}
 	SceInt32 SaveBinaryToDest(const DataSource *dest);
 	void DispatchEvent(const SiCallbackEvent &ev);
 
 protected:
 	bool m_aborted;
+	paf::string m_path;
 	SceInt32 m_reqId;
 	SceInt64 m_webReqId;
-	void *m_core;
-	paf::string m_path;
+	SceSiCoreImpl *m_core;
 	SceUInt32 m_flags;
 	SceSize m_sentBytes;
-	LwMutex m_sendSizeLock;
+	Mutex m_sendSizeLock;
 };
 
 class SiWebApiFile : public paf::File {
 public:
 	explicit SiWebApiFile(SiRequestBase *req);
-	virtual ~SiWebApiFile()
-	{
-		Close();
-	}
+	virtual ~SiWebApiFile();
 
 	virtual int32_t GetFileType() const { return 3; }
-	virtual int32_t GetCapability() const { return 87; }
+	virtual int32_t GetCapability() const;
 	virtual int64_t GetFileSize() const;
-	virtual int32_t Open(const OpenArg *arg) { (void)arg; return 0; }
-	virtual int32_t OpenAsync(const OpenArg *arg) { (void)arg; return 0; }
+	virtual int32_t Open(const OpenArg *arg);
+	virtual int32_t OpenAsync(const OpenArg *arg);
 	virtual int32_t Close();
-	virtual int32_t CloseAsync() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual bool IsOpened() const { return m_opened; }
-	virtual bool IsEof() { return m_totalSize != 0 && m_pos >= m_totalSize; }
+	virtual int32_t CloseAsync();
+	virtual bool IsOpened() const;
+	virtual bool IsEof();
 	virtual int32_t Abort();
 	virtual int32_t Read(void *buf, size_t nbyte);
-	virtual int32_t ReadAsync(void *buf, size_t nbyte) { (void)buf; (void)nbyte; return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t Write(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t WriteAsync(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return static_cast<int32_t>(0x80AF5004u); }
+	virtual int32_t ReadAsync(void *buf, size_t nbyte);
+	virtual int32_t Write(const void *buf, size_t nbyte);
+	virtual int32_t WriteAsync(const void *buf, size_t nbyte);
 	virtual int64_t Seek(int64_t offset, int32_t whence);
-	virtual int32_t SeekAsync(int64_t offset, int32_t whence) { (void)offset; (void)whence; return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t Flush() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t FlushAsync() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t WaitAsync(int64_t *result) { (void)result; return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t PollAsync(int64_t *result) { (void)result; return static_cast<int32_t>(0x80AF5004u); }
+	virtual int32_t SeekAsync(int64_t offset, int32_t whence);
+	virtual int32_t Flush();
+	virtual int32_t FlushAsync();
+	virtual int32_t WaitAsync(int64_t *result);
+	virtual int32_t PollAsync(int64_t *result);
 
 private:
 	bool m_opened;
-	SceSize m_totalSize;
-	SceSize m_pos;
+	SceInt32 m_totalSize;
+	SceInt32 m_pos;
 	IntrusivePtr<SiRequestBase> m_req;
 };
+
+/* --- helpers shared by the requests and the data models --- */
+
+struct FieldMaskEntry {
+	SceUInt32 mask;
+	const char *name;
+};
+
+struct JsonKeyState {
+	const char *key;
+	SceInt32 state;
+};
+
+void MatchJsonKey(const JsonToken *tok, SceInt32 *outState, const JsonKeyState *keys, SceSize count);
+SceUInt64 ParseIsoDateToTick(const paf::string &iso);
+const char *GetNpLanguageString(SceInt32 langId);
+const char *GetNpSystemLanguage();
+void GenerateMultipartBoundary(paf::string &outBoundary);
+SceInt32 WriteStreamFormatted(char **scratch, SceSize *cap, SiIoStream *stream, const char *fmt, ...);
+SceInt32 WriteJsonEscaped(char *scratch, SceSize cap, SiIoStream *stream, const char *str);
+SceInt32 WriteMultipartBinaryPart(SceSize *totalBytes, char **scratch, SceSize *cap,
+				  SiIoStream *stream, const DataSource *src, SceSize chunkHint,
+				  const char *boundary, const char *contentType,
+				  const char *description, const char *disposition);
+void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count, SceUInt32 fieldsMask,
+		      paf::string &out);
+PlatformBit ParsePlatformName(const char *str, SceSize len);
+const char *FormatPlatformName(SceInt32 platform);
+SceUInt32 CountUtf8Chars(const char *str, SceSize byteLen);
+SceInt32 MapPushPlatformType(SceInt32 type);
 
 } /* namespace si_core */
 

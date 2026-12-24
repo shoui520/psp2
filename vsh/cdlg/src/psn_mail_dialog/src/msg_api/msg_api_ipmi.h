@@ -47,7 +47,11 @@ private:
 	__attribute__((noinline)) void PollResidentMsg();
 
 	void *m_mwBuf;                 /* +0x04 */
-	Semaphore m_callSema;          /* +0x08 (12B) */
+
+public:
+	Semaphore m_callSema;          /* +0x08 (12B): number of concurrent calls */
+
+private:
 	Semaphore m_wakeupSema;        /* +0x14 (12B) */
 	IPMI::Client *m_rsClient;      /* +0x20 */
 	bool m_disconnected;           /* +0x24 */

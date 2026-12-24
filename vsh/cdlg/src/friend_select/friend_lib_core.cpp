@@ -45,6 +45,9 @@ using namespace paf::thread;
 using namespace paf::ui;
 
 struct ImageCacheEntry;
+#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+PAF_LIST_INLINE_DTOR(ImageCacheEntry *)
+#endif
 
 #ifndef VSH_CDLG_NPP2_FRIEND_DTORS_H
 namespace paf {

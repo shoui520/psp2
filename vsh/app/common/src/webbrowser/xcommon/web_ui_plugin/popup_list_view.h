@@ -134,9 +134,16 @@ struct PopupListViewConfig {
 		  minSize(0.0f, 0.0f, 0.0f, 0.0f), maxSize(0.0f, 0.0f, 0.0f, 0.0f),
 		  topPad(0.0f), bottomPad(0.0f), leftPad(0.0f), rightPad(0.0f),
 		  anchorWidget(NULL), anchorRadius(0.0f), dirMask(0),
+#ifdef POPUP_LIST_VIEW_THEME_RULES
+		  topLimit(240.0f), bottomLimit(-240.0f), leftLimit(-480.0f), rightLimit(480.0f),
+#else
 		  topLimit(272.0f), bottomLimit(-272.0f), leftLimit(-480.0f), rightLimit(480.0f),
+#endif
 		  autoClose(true), transparentBg(true), playSe(true), wrapText(true),
 		  titleMinFontSize(0.0f), itemMinFontSize(0.0f),
+#ifdef POPUP_LIST_VIEW_THEME_RULES
+		  customRules(),
+#endif
 #ifdef POPUP_LIST_VIEW_THEME_POINTER
 		  theme(NULL)
 #else
@@ -190,6 +197,10 @@ struct PopupListViewConfig {
 	bool wrapText;
 	float titleMinFontSize;
 	float itemMinFontSize;
+#ifdef POPUP_LIST_VIEW_THEME_RULES
+	/* the rules given apart from the look: this version's config has both */
+	paf::vector<PopupListPlacementRule> customRules;
+#endif
 #ifdef POPUP_LIST_VIEW_THEME_POINTER
 	/* the older popup takes its whole look (colours, item textures, placement rules) from here */
 	const PopupThemeInfo *theme;

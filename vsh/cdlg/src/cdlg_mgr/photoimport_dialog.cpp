@@ -20,12 +20,6 @@
 #define PHOTOIMPORT_DIALOG_PRIORITY		229
 #define PHOTOIMPORT_DIALOG_DRAW_PRIORITY	120
 
-/* the argument of the two-argument Init (SceCommonDialog_452DA757) */
-typedef struct PhotoImportDialogInitArg {
-	SceUInt32 priority;
-	SceUInt8 reserved[32];
-} PhotoImportDialogInitArg;
-
 typedef CommonDialogApiScope<CommonDialogPhotoImportParam, COMMON_DIALOG_TYPE_PHOTOIMPORT,
 			     PHOTOIMPORT_DIALOG_ERROR_NO_WORK_MEMORY,
 			     PHOTOIMPORT_DIALOG_ERROR_API_NAME> PhotoImportApiScope;

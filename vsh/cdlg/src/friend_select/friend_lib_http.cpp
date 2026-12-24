@@ -546,3 +546,20 @@ void FriendLibImageLoader::EnqueueImage(const char *url,
 	m_activeJobs.push_back(item);
 	m_jobQueue->Enqueue(item);
 }
+
+/* friend_select's own popup_list_view.cpp has it in the modules that link that file */
+#ifdef FRIEND_SELECT_NETWORK_TICK
+extern "C" int sceRtcGetCurrentRetainedNetworkTick(SceRtcTick *tick);
+
+/* the network's time, or the console's clock before it has one */
+int32_t FriendLibGetCurrentNetworkTick(SceRtcTick *outTick)
+{
+	SceRtcTick tick;
+	int32_t ret = sceRtcGetCurrentRetainedNetworkTick(&tick);
+
+	if (ret < 0)
+		sceRtcGetCurrentTick(&tick);
+	outTick->tick = tick.tick;
+	return ret;
+}
+#endif

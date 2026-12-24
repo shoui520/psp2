@@ -304,12 +304,12 @@ private:
 	IntrusivePtr<DialogEvent> PopSubEvent();
 
 	paf::list<IntrusivePtr<EventListener> > m_listeners;
-	gcd_core::LwMutex m_listenerMutex;
+	gcd_core::Mutex m_listenerMutex;
 	paf::list<IntrusivePtr<DialogEvent> > m_mainQueue;
-	gcd_core::LwMutex m_mainMutex;
+	gcd_core::Mutex m_mainMutex;
 	paf::list<IntrusivePtr<DialogEvent> > m_subQueue;
-	gcd_core::Sema m_subSema;
-	gcd_core::LwMutex m_subMutex;
+	gcd_core::Semaphore m_subSema;
+	gcd_core::Mutex m_subMutex;
 	SceInt64 m_lastTickUs;
 	bool m_started;
 };
@@ -433,8 +433,8 @@ private:
 
 	IntrusivePtr<DialogEvent> m_activeEvent;
 	paf::list<IntrusivePtr<DialogEvent> > m_queue;
-	gcd_core::Sema m_sema;
-	gcd_core::LwMutex m_mutex;
+	gcd_core::Semaphore m_sema;
+	gcd_core::Mutex m_mutex;
 	paf::vector<IntrusivePtr<UserItem> > m_pendingUsers;
 	paf::list<paf::common::SharedPtr<ProfileTextures> > m_profileCache;
 	SceInt32 m_titleCtxId;
@@ -735,7 +735,7 @@ private:
 	gcd_core::DataSource m_dataSource;
 	gcd_core::DataSource m_thumbSource;
 	const SceGameCustomDataDialogDataParam *m_dataParam;
-	paf::vector<SceInt32> m_platforms;
+	paf::vector<gcd_core::PlatformBit> m_platforms;
 };
 
 /* --- PageBase (40 bytes, 9-slot vtable) & PopupPageBase (48 bytes, 10-slot vtable) --- */

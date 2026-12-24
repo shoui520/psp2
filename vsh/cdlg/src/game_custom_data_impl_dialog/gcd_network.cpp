@@ -55,7 +55,7 @@ SceInt32 NetworkManager::Start()
 	if (m_titleCtxId < 0) {
 		GetApp()->GetEventMgr().RemoveListener(this);
 		Cancel();
-		m_sema.Unlock();
+		m_sema.Signal();
 		Join();
 		return -1;
 	}
@@ -78,7 +78,7 @@ void NetworkManager::Stop()
 	npCommunityDeleteTitleCtx(m_titleCtxId);
 	GetApp()->GetEventMgr().RemoveListener(this);
 	Cancel();
-	m_sema.Unlock();
+	m_sema.Signal();
 	Join();
 }
 
@@ -106,7 +106,7 @@ SceInt32 NetworkManager::OnEvent(IntrusivePtr<DialogEvent> ev)
 			return 0;
 
 		m_queue.push_back(ev);
-		m_sema.Unlock();
+		m_sema.Signal();
 		return 1;
 	}
 	case EV_NET_LOOKUP_NPIDS:
@@ -115,7 +115,7 @@ SceInt32 NetworkManager::OnEvent(IntrusivePtr<DialogEvent> ev)
 	case EV_NET_LOAD_IMAGE: {
 		gcd_core::ScopedLock lock(&m_mutex);
 		m_queue.push_back(ev);
-		m_sema.Unlock();
+		m_sema.Signal();
 		return 1;
 	}
 	default:
@@ -252,7 +252,7 @@ void NetworkManager::EntryFunction()
 	IntrusivePtr<IconEntry> cachedTitleIcon;
 
 	for (;;) {
-		m_sema.Lock(NULL);
+		m_sema.Wait(NULL);
 		if (IsCanceled())
 			break;
 

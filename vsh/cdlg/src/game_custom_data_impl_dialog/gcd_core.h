@@ -18,6 +18,8 @@
 #include <common/shared_ptr.h>
 #include <file/file.h>
 #include <thread/thread.h>
+#include "vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_sync.h"
+#include "vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_util.h"
 
 namespace gcd_core {
 
@@ -59,6 +61,10 @@ struct DataSource {
 
 /* --- Thread-safe intrusive reference-counted base --- */
 
+#ifdef GCD_CORE_PLUGIN
+/* the dialog's module has one such class, the library's */
+using msg_api::RefObj;
+#else
 class RefObj {
 public:
 	RefObj() : m_refCount(0) {}
@@ -83,6 +89,7 @@ public:
 protected:
 	volatile SceInt32 m_refCount;
 };
+#endif
 
 template <typename T>
 class IntrusivePtr {
@@ -116,27 +123,17 @@ public:
 
 	IntrusivePtr &operator=(const IntrusivePtr &rhs)
 	{
-		if (m_ptr != rhs.m_ptr) {
-			T *old = m_ptr;
-			m_ptr = rhs.m_ptr;
-			if (m_ptr != NULL)
-				m_ptr->AddRef();
-			if (old != NULL)
-				old->Release();
-		}
-		return *this;
+		return *this = rhs.m_ptr;
 	}
 
 	IntrusivePtr &operator=(T *p)
 	{
-		if (m_ptr != p) {
-			T *old = m_ptr;
-			m_ptr = p;
-			if (m_ptr != NULL)
-				m_ptr->AddRef();
-			if (old != NULL)
-				old->Release();
-		}
+		if (p != NULL)
+			p->AddRef();
+		T *old = m_ptr;
+		m_ptr = p;
+		if (old != NULL)
+			old->Release();
 		return *this;
 	}
 
@@ -157,88 +154,10 @@ private:
 	T *m_ptr;
 };
 
-/* --- Sync primitives (0x810303e2..0x81030738) --- */
-
-class SyncBase {
-public:
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL) = 0;
-	virtual SceInt32 TryLock() = 0;
-	virtual SceInt32 Unlock() = 0;
-	virtual ~SyncBase() {}
-};
-
-class LwMutex : public SyncBase {
-public:
-	LwMutex();
-	virtual ~LwMutex();
-
-	SceInt32 Create(const char *name);
-	SceInt32 Destroy();
-
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL);
-	virtual SceInt32 TryLock();
-	virtual SceInt32 Unlock();
-
-private:
-	bool m_created;
-	SceKernelLwMutexWork m_work;
-};
-
-class Sema : public SyncBase {
-public:
-	Sema();
-	virtual ~Sema();
-
-	SceInt32 Create(const char *name, SceInt32 initCount, SceInt32 maxCount);
-	void Destroy();
-
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL);
-	virtual SceInt32 TryLock();
-	virtual SceInt32 Unlock();
-
-private:
-	bool m_created;
-	SceUID m_semaId;
-};
-
-class ScopedLock {
-public:
-	explicit ScopedLock(SyncBase *sync);
-	~ScopedLock();
-
-private:
-	SyncBase *m_sync;
-};
-
-/* --- Low-level file & text helpers (0x81030068..0x810303e2, 0x81036ab8..0x81036c70) --- */
-
-void *CoreAlloc(SceSize size);
-void CoreFree(void *ptr);
-
-paf::string FormatString(const char *fmt, ...);
-SceInt32 FormatStringV(paf::string &out, const char *fmt, ...);
-SceInt32 FormatWStringV(paf::wstring &out, const wchar_t *fmt, ...);
-bool GetFileSizePath(const paf::string &path, SceSize *outSize);
-bool CheckMessagesDbCorrupt();
-paf::string Utf16ToUtf8(const paf::wstring &src);
-paf::wstring Utf8ToUtf16(const paf::string &src);
-SceUInt64 GetCurrentTickUs();
-
-class IoFile {
-public:
-	IoFile();
-	virtual ~IoFile();
-
-	SceInt32 Open(const char *path, SceInt32 mode);
-	virtual SceSSize Read(void *buf, SceSize size);
-	virtual SceSSize Write(const void *buf, SceSize size);
-	virtual SceOff Seek(SceInt32 offset, SceInt32 whence);
-	virtual SceOff Tell();
-
-private:
-	SceInt32 m_reserved;
-	SceUID m_fd;
-};
+/* The application's message library also serves this core. */
+using msg_api::ScopedLock;
+using msg_api::Mutex;
+using msg_api::Semaphore;
 
 /* --- Data model interfaces & implementations (0x81034748..0x8103654c) --- */
 
@@ -273,7 +192,7 @@ public:
 	paf::wstring m_dataName;
 	paf::wstring m_dataDescription;
 	SceUInt64 m_expiredDateTick;
-	paf::vector<SceInt32> m_availablePlatforms;
+	paf::vector<PlatformBit> m_availablePlatforms;
 	SceUInt32 m_platformMask;
 };
 
@@ -456,8 +375,20 @@ struct GcdCallbackEvent {
 	SceInt32 reqId;
 	SceInt32 kind;
 	SceInt32 result;
-	void *argA;
-	void *argB;
+	union {
+		void *argA;
+		SceUInt32 progress;		/* in percent */
+		SceInt32 imageType;
+	};
+	union {
+		void *argB;
+		SceSize textLength;
+	};
+};
+
+enum GcdReqFlag {
+	GCD_REQ_FLAG_PROGRESS = 1,	/* report the upload's progress */
+	GCD_REQ_FLAG_STREAM   = 2	/* hand the response over as a file */
 };
 
 typedef void (*GcdCoreCallback)(const GcdCallbackEvent *ev, void *userData);
@@ -483,12 +414,6 @@ public:
 
 SceInt32 CreateGcdCore(IGcdCore **outCore, SceInt32 threadPrio, SceSize stackSize);
 SceInt32 DestroyGcdCore(IGcdCore **core);
-
-/* Streaming JSON parser & utilities */
-const char *GetNpLanguageString(SceInt32 langId);
-const char *GetNpSystemLanguage();
-void GenerateMultipartBoundary(paf::string &outBoundary);
-void UnescapeJsonRange(const char *begin, const char *end, paf::string &out);
 
 } /* namespace gcd_core */
 

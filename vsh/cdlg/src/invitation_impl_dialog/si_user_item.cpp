@@ -45,7 +45,7 @@ UserItem::~UserItem()
 
 paf::wstring UserItem::GetOnlineIdWide() const
 {
-	return si_core::Utf8ToUtf16(m_onlineId);
+	return msg_api::Utf8ToUtf16(m_onlineId);
 }
 
 void UserItem::SetNpId(const SceNpId &npId)

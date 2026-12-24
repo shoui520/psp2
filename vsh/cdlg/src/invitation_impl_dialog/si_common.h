@@ -332,12 +332,12 @@ public:
 
 private:
 	paf::list<IntrusivePtr<EventListener> > m_listeners;
-	si_core::LwMutex m_listenerMutex;
+	si_core::Mutex m_listenerMutex;
 	paf::list<IntrusivePtr<DialogEvent> > m_mainQueue;
-	si_core::LwMutex m_mainMutex;
+	si_core::Mutex m_mainMutex;
 	paf::list<IntrusivePtr<DialogEvent> > m_subQueue;
-	si_core::Sema m_subSema;
-	si_core::LwMutex m_subMutex;
+	si_core::Semaphore m_subSema;
+	si_core::Mutex m_subMutex;
 	SceInt64 m_lastTickUs;
 	bool m_started;
 };
@@ -513,8 +513,8 @@ private:
 
 	IntrusivePtr<DialogEvent> m_activeEvent;
 	paf::list<IntrusivePtr<DialogEvent> > m_queue;
-	si_core::Sema m_sema;
-	si_core::LwMutex m_mutex;
+	si_core::Semaphore m_sema;
+	si_core::Mutex m_mutex;
 	paf::vector<IntrusivePtr<UserItem> > m_pendingUsers;
 	paf::list<paf::common::SharedPtr<ProfileTextures> > m_profileCache;
 	SceInt32 m_titleCtxId;

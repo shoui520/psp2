@@ -269,7 +269,7 @@ void TwitterDialogBase::OnPhotoImportStart()
 
 void TwitterDialogBase::OnPhotoImportDone()
 {
-	PhotoImportSubResult res;
+	ScePhotoImportDialogResult res;
 
 	sce_paf_memset(&res, 0, sizeof(res));
 	scePhotoImportDialogGetResult(&res);

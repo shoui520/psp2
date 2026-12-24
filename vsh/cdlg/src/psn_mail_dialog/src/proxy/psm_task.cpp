@@ -87,7 +87,7 @@ void NpMessageDialogTask::Register()
 		break;
 	}
 
-	m_session = msg_api::MsgApiSession::Create();
+	msg_api::MsgApiSession::Create(&m_session);
 	Start();
 	GetApp()->GetEventBus().AddListener(this);
 }
@@ -98,10 +98,8 @@ void NpMessageDialogTask::Unregister()
 	Cancel();
 	m_sema.Signal();
 	Join();
-	if (m_session != NULL) {
-		msg_api::MsgApiSession::Destroy(m_session);
-		m_session = NULL;
-	}
+	if (m_session != NULL)
+		msg_api::MsgApiSession::Destroy(&m_session);
 }
 
 static __attribute__((always_inline)) inline void enqueueTaskEvent(
@@ -211,8 +209,7 @@ void NpMessageDialogTask::GetMessageListSnapshot(paf::vector<msg_api::IntrusiveP
 paf::common::SharedPtr<paf::File> NpMessageDialogTask::OpenIndexIcon(MessageItem *msg)
 {
 	paf::common::SharedPtr<paf::File> file;
-	if (m_session != NULL && msg != NULL)
-		m_session->OpenIndexIcon(m_groupId, msg->m_messageId.c_str(), msg->m_messageKind, &file);
+	m_session->OpenIndexIcon(m_groupId, msg->m_messageId.c_str(), msg->m_messageKind, &file, NULL);
 	return file;
 }
 
@@ -220,7 +217,7 @@ void NpMessageDialogTask::PostTaskResult(SceInt32 doneEventId, SceInt32 resultCo
 					 SceInt64 reqPtr,
 					 const msg_api::IntrusivePtr<msg_api::RefObj> &obj)
 {
-	if (resultCode == (SceInt32)msg_api::MSG_API_ERROR_DB_NOT_OPEN) {
+	if (resultCode == (SceInt32)msg_api::MSG_API_ERROR_DB_CORRUPT) {
 		GetApp()->GetEventBus().PostMain(EV_FATAL_ERROR, resultCode, reqPtr, obj);
 	} else {
 		GetApp()->GetEventBus().PostMain(doneEventId, resultCode, reqPtr, obj);
@@ -256,7 +253,7 @@ void NpMessageDialogTask::OnMsgApiCallback(const msg_api::MsgApiCallbackData *ev
 {
 	m_waitResult = event->result;
 
-	switch (event->eventType) {
+	switch (event->taskId) {
 	case msg_api::TASK_NOTIFY_RESIDENT: {
 		SceInt32 reason = 0;
 		if (event->data != NULL)
@@ -301,7 +298,7 @@ void NpMessageDialogTask::OnMsgApiCallback(const msg_api::MsgApiCallbackData *ev
 		break;
 	}
 	case msg_api::TASK_SEND_MESSAGE: {
-		if (event->result == (SceInt32)msg_api::MSG_API_ERROR_INVALID_ARGUMENT) {
+		if (event->result == (SceInt32)msg_api::MSG_API_ERROR_IN_PROGRESS) {
 			GetApp()->GetEventBus().PostSub(
 				EV_TASK_SEND_PROGRESS, event->count,
 				reinterpret_cast<SceInt64>(m_activeEvent.Get()));
@@ -310,16 +307,16 @@ void NpMessageDialogTask::OnMsgApiCallback(const msg_api::MsgApiCallbackData *ev
 		}
 		break;
 	}
-	case msg_api::TASK_RECV_DELETE_GROUP:
+	case msg_api::TASK_RECV_SET_FLAGS:
 		m_waitSema.Signal();
 		break;
-	case msg_api::TASK_RECV_DELETE_MESSAGE:
-		if (event->result != (SceInt32)msg_api::MSG_API_ERROR_INVALID_ARGUMENT) {
+	case msg_api::TASK_RECV_DOWNLOAD_ATTACHMENT:
+		if (event->result != (SceInt32)msg_api::MSG_API_ERROR_IN_PROGRESS) {
 			if (event->result != 0)
 				m_detailMsg.Reset(NULL);
 		}
 		break;
-	case msg_api::TASK_RECV_SYNC_ALL:
+	case msg_api::TASK_RECV_SYNC:
 	default:
 		break;
 	}
@@ -348,7 +345,7 @@ void NpMessageDialogTask::EntryFunction()
 		switch (m_activeEvent->m_id) {
 		case EV_TASK_INIT: {
 			SceInt32 budget = (sceKernelIsCDialogAvailable() != 0) ? 3 : 2;
-			SceInt32 ret = m_session->Init(StaticMsgApiCallback, budget, this, 0);
+			SceInt32 ret = m_session->Init(StaticMsgApiCallback, budget, this);
 			m_waitResult = ret;
 			m_sessionInited = true;
 			PostTaskResult(EV_TASK_INIT_DONE, ret, 0,
@@ -409,10 +406,9 @@ void NpMessageDialogTask::EntryFunction()
 					ret = m_waitResult;
 					if (ret == 0) {
 						paf::common::SharedPtr<paf::File> attachFile;
-						SceInt32 attachType = 0;
 						ret = m_session->OpenAttachment(
 							m_groupId, msgId.c_str(), m_msgKind,
-							&attachType, &attachFile);
+							&attachFile, NULL);
 						if (m_detailMsg && attachFile) {
 							m_detailMsg->SetDataSize(
 								static_cast<SceUInt32>(attachFile->GetFileSize()));
@@ -428,7 +424,7 @@ void NpMessageDialogTask::EntryFunction()
 		case EV_TASK_GET_LIST: {
 			paf::string commId = GetApp()->GetCommIdStr();
 			SceInt32 ret = m_session->SearchMessages(
-				m_groupId, 0, 200, 55, 0, commId.c_str());
+				m_groupId, 55, 200, 0, commId.c_str());
 			if (ret >= 0)
 				m_waitSema.Wait(NULL);
 			PostTaskResult(EV_TASK_GET_LIST_DONE, m_waitResult, reqPtr,
@@ -456,59 +452,62 @@ void NpMessageDialogTask::EntryFunction()
 			const SendStatePayload &st = app->GetSendState();
 			const SceNpMessageDialogMessageSendParam *sp = app->GetParam().sendParam;
 
-			SceNpId npIds[SCE_NP_MESSAGE_DIALOG_MAX_RECIPIENTS];
-			sce_paf_memset(npIds, 0, sizeof(npIds));
-			SceSize count = st.m_recipients.size();
-			if (count > SCE_NP_MESSAGE_DIALOG_MAX_RECIPIENTS)
-				count = SCE_NP_MESSAGE_DIALOG_MAX_RECIPIENTS;
-			for (SceSize i = 0; i < count; ++i)
-				npIds[i] = st.m_recipients[i]->m_npId;
-
 			msg_api::MsgApiSendParam sendParam;
 			sce_paf_memset(&sendParam, 0, sizeof(sendParam));
 			sendParam.sendMode = 3;
-			sendParam.recipientCount = count;
-			sendParam.recipients = npIds;
-			sendParam.body = st.m_body.c_str();
-			sendParam.messageKind = static_cast<SceUInt32>(m_msgKind);
+			for (SceSize i = 0; i < st.m_recipients.size(); ++i)
+				sendParam.recipients.npIds[sendParam.target.recipientCount++] =
+					st.m_recipients[i]->m_npId;
+			sendParam.messageKind = m_msgKind;
 
-			if (sp != NULL) {
-				sendParam.aux.expireMinutes = sp->expireMinutes;
-				sendParam.aux.attachment.sourceType = 2;
-				sendParam.aux.attachment.attachFileType = msg_api::ATTACH_TYPE_BIN;
-				sendParam.aux.attachment.mem.ptr = sp->data;
-				sendParam.aux.attachment.mem.size = sp->dataSize;
+			msg_api::MsgApiSendExtra extra;
+			sce_paf_memset(&extra, 0, sizeof(extra));
+			sendParam.extra = &extra;
+			extra.expireMinutes = sp->expireMinutes;
+			sce_paf_wcsncpy(extra.title.titleName,
+					msg_api::Utf8ToUtf16(app->GetTitleNameStr()).c_str(), 128);
+			sce_paf_strncpy(extra.title.titleId, app->GetTitleIdStr().c_str(), 9);
+			sce_paf_strncpy(extra.title.npCommId, app->GetCommIdStr().c_str(), 13);
+			sceAppMgrAppParamGetString(sceKernelGetProcessId(), 6, extra.title.contentId, 48);
+			sce_paf_wcsncpy(sendParam.body, st.m_body.c_str(), st.m_body.length());
 
-				const char *iconPath = reinterpret_cast<const char *>(sp->indexIconPath);
-				if (iconPath != NULL && sce_paf_strlen(iconPath) != 0) {
-					const char *dot = sce_paf_strrchr(iconPath, '.');
-					if (dot != NULL) {
-						const char *ext = dot + 1;
-						SceInt32 extType = 0;
-						if (sce_paf_strcasecmp(ext, "jpg") == 0)
-							extType = msg_api::ATTACH_TYPE_JPG;
-						else if (sce_paf_strcasecmp(ext, "png") == 0)
-							extType = msg_api::ATTACH_TYPE_PNG;
-						if (extType != 0) {
-							sendParam.aux.indexIcon.sourceType = 1;
-							sendParam.aux.indexIcon.attachFileType = extType;
-							sce_paf_strncpy(sendParam.aux.indexIcon.filePath,
-									iconPath, 256);
+			msg_api::MsgApiSendSource attachment;
+			sendParam.attachment = &attachment;
+			sce_paf_memset(&attachment, 0, sizeof(attachment));
+			attachment.sourceType = 2;
+			attachment.attachFileType = msg_api::ATTACH_TYPE_BIN;
+			attachment.mem.ptr = sp->data;
+			attachment.mem.size = sp->dataSize;
+
+			msg_api::MsgApiSendSource indexIcon;
+			sce_paf_memset(&indexIcon, 0, sizeof(indexIcon));
+			const char *iconPath = reinterpret_cast<const char *>(sp->indexIconPath);
+			if (iconPath != NULL && sce_paf_strlen(iconPath) != 0) {
+				const char *dot = sce_paf_strrchr(iconPath, '.');
+				if (dot != NULL) {
+					struct IconType {
+						const char *ext;
+						SceInt32 type;
+					};
+					const IconType types[2] = {
+						{ "jpg", msg_api::ATTACH_TYPE_JPG },
+						{ "png", msg_api::ATTACH_TYPE_PNG }
+					};
+					for (SceUInt32 i = 0; i < 2; ++i) {
+						if (sce_paf_strcasecmp(dot + 1, types[i].ext) == 0) {
+							sendParam.indexIcon = &indexIcon;
+							indexIcon.sourceType = 1;
+							indexIcon.attachFileType = types[i].type;
+							sce_paf_strncpy(indexIcon.filePath, iconPath, 256);
+							break;
 						}
 					}
 				}
 			}
 
-			paf::wstring titleNameW = msg_api::Utf8ToUtf16(app->GetTitleNameStr());
-			sce_paf_wcsncpy(sendParam.aux.titleName, titleNameW.c_str(), 128);
-			sce_paf_strncpy(sendParam.aux.titleId, app->GetTitleIdStr().c_str(), 9);
-			sce_paf_strncpy(sendParam.aux.npCommId, app->GetCommIdStr().c_str(), 13);
-			sceAppMgrAppParamGetString(sceKernelGetProcessId(), 6,
-						   sendParam.aux.contentId, 48);
-
 			SceInt32 ret = (SceInt32)msg_api::MSG_API_ERROR_CANCELED;
 			if (!m_activeEvent->IsCanceled()) {
-				ret = m_session->SendMessage(&sendParam, NULL);
+				ret = m_session->SendMessage(&sendParam, NULL, 0, 0);
 				if (ret >= 0) {
 					m_activeTaskId = ret;
 					WaitWithCancelCheck();
@@ -522,7 +521,7 @@ void NpMessageDialogTask::EntryFunction()
 		case EV_TASK_EXTRACT_GET: {
 			msg_api::IntrusivePtr<MessageItem> msg(
 				static_cast<MessageItem *>(m_activeEvent->m_obj.Get()));
-			SceInt32 ret = (SceInt32)0x8068620Au;
+			SceInt32 ret = msg_api::MSG_API_ERROR_FAILED;
 			if (msg) {
 				SceInt32 msgType = GetApp()->GetParam().type;
 				SceInt32 kind = 0;
@@ -541,10 +540,8 @@ void NpMessageDialogTask::EntryFunction()
 				}
 
 				paf::common::SharedPtr<paf::File> attachFile;
-				SceInt32 attachType = 0;
 				ret = m_session->OpenAttachment(
-					m_groupId, msg->m_messageId.c_str(), kind,
-					&attachType, &attachFile);
+					m_groupId, msg->m_messageId.c_str(), kind, &attachFile, NULL);
 				if (ret == 0 && gp != NULL && gp->attachedData != NULL && attachFile)
 					attachFile->Read(gp->attachedData, gp->attachedDataSize);
 			}
@@ -566,7 +563,7 @@ void NpMessageDialogTask::EntryFunction()
 						ret = m_waitResult;
 					}
 				} else {
-					ret = (SceInt32)0x8068620Au;
+					ret = msg_api::MSG_API_ERROR_FAILED;
 				}
 			}
 			PostTaskResult(EV_TASK_MARK_READ_DONE, ret, reqPtr,
@@ -587,7 +584,7 @@ void NpMessageDialogTask::EntryFunction()
 						ret = m_waitResult;
 					}
 				} else {
-					ret = (SceInt32)0x8068620Au;
+					ret = msg_api::MSG_API_ERROR_FAILED;
 				}
 			}
 			PostTaskResult(EV_TASK_MARK_USED_DONE, ret, reqPtr,
@@ -607,7 +604,7 @@ void NpMessageDialogTask::EntryFunction()
 						m_groupId, msg->m_messageId.c_str(),
 						msg->m_messageKind, uriBuf, sizeof(uriBuf), &outSize);
 				} else {
-					ret = (SceInt32)0x8068620Au;
+					ret = msg_api::MSG_API_ERROR_FAILED;
 				}
 			}
 			msg_api::IntrusivePtr<StringPayload> payload(new StringPayload(uriBuf));
@@ -618,7 +615,7 @@ void NpMessageDialogTask::EntryFunction()
 		case EV_TASK_GET_LATEST: {
 			paf::string commId = GetApp()->GetCommIdStr();
 			SceInt32 ret = m_session->SearchMessages(
-				m_groupId, 0, 1, 63, 0, commId.c_str());
+				m_groupId, 63, 1, 0, commId.c_str());
 			if (ret >= 0)
 				m_waitSema.Wait(NULL);
 			paf::string latestId;

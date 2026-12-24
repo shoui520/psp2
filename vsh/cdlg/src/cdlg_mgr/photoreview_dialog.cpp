@@ -25,12 +25,6 @@
 #define PHOTOREVIEW_DIALOG_PRIORITY		229
 #define PHOTOREVIEW_DIALOG_DRAW_PRIORITY	120
 
-/* the argument of the two-argument Init (SceCommonDialog_AC20DAF9) */
-typedef struct PhotoReviewDialogInitArg {
-	SceUInt32 priority;
-	SceUInt8 reserved[32];
-} PhotoReviewDialogInitArg;
-
 typedef CommonDialogApiScope<CommonDialogPhotoReviewParam, COMMON_DIALOG_TYPE_PHOTOREVIEW,
 			     PHOTOREVIEW_DIALOG_ERROR_NO_WORK_MEMORY,
 			     PHOTOREVIEW_DIALOG_ERROR_API_NAME> PhotoReviewApiScope;

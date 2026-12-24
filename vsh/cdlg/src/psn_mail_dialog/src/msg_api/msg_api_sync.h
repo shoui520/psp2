@@ -17,6 +17,7 @@ namespace msg_api {
 paf::string FormatString(const char *fmt, ...);
 int AssignFormat(paf::string &out, const char *fmt, ...);
 int AssignFormat(paf::wstring &out, const wchar_t *fmt, ...);
+bool CheckMessagesDbCorrupt();
 bool FileExists(const paf::string &path, SceSize *outSize = NULL);
 bool FileRemove(const paf::string &path);
 paf::string Utf16ToUtf8(const paf::wstring &src);
@@ -34,7 +35,7 @@ public:
 	virtual SceInt32 Write(const void *buf, SceSize size);
 	virtual SceInt32 Seek(SceInt32 offset, SceInt32 whence);
 	virtual SceInt32 GetSize();
-	virtual SceInt32 CopyFromStream(IStream *src);
+	virtual SceInt32 CopyFromStream(IntrusivePtr<IStream> src);
 
 	void *GetData() const { return m_buf; }
 
@@ -79,6 +80,7 @@ public:
 	virtual ~Semaphore();
 
 	SceInt32 Create(const char *name, SceInt32 initVal, SceInt32 maxVal);
+	SceInt32 Destroy();
 
 	virtual SceInt32 Wait(SceUInt *timeout);
 	virtual SceInt32 TryWait();

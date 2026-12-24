@@ -22,7 +22,7 @@ public:
 		if (m_canceled)
 			return 0;
 		SceInt32 ret = GetApp()->GetServiceClient().Initialize();
-		if (gcd_core::CheckMessagesDbCorrupt())
+		if (msg_api::CheckMessagesDbCorrupt())
 			GetApp()->GetDataMgr()->SetDbCorrupt(true);
 		return ret;
 	}

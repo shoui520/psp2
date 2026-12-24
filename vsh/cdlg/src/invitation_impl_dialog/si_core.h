@@ -20,6 +20,8 @@
 #include <common/shared_ptr.h>
 #include <file/file.h>
 #include <thread/thread.h>
+#include "vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_sync.h"
+#include "vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_util.h"
 
 namespace si_core {
 
@@ -36,7 +38,8 @@ static const SceInt32 kErrIoFailed     = static_cast<SceInt32>(0x80102C07u);
 enum PlatformBit {
 	PLATFORM_NONE   = 0,
 	PLATFORM_PSVITA = 1,
-	PLATFORM_PS4    = 2
+	PLATFORM_PS4    = 2,
+	PLATFORM_PS3    = 4
 };
 
 /* Session type / privacy enums matching SiSession */
@@ -66,6 +69,10 @@ struct DataSource {
 
 /* --- Thread-safe intrusive reference-counted base --- */
 
+#ifdef SI_CORE_PLUGIN
+/* the dialog's module has one such class, the library's */
+using msg_api::RefObj;
+#else
 class RefObj {
 public:
 	RefObj() : m_refCount(0) {}
@@ -90,6 +97,7 @@ public:
 protected:
 	volatile SceInt32 m_refCount;
 };
+#endif
 
 template <typename T>
 class IntrusivePtr {
@@ -121,27 +129,17 @@ public:
 
 	IntrusivePtr &operator=(const IntrusivePtr &rhs)
 	{
-		if (m_ptr != rhs.m_ptr) {
-			T *old = m_ptr;
-			m_ptr = rhs.m_ptr;
-			if (m_ptr != NULL)
-				m_ptr->AddRef();
-			if (old != NULL)
-				old->Release();
-		}
-		return *this;
+		return *this = rhs.m_ptr;
 	}
 
 	IntrusivePtr &operator=(T *p)
 	{
-		if (m_ptr != p) {
-			T *old = m_ptr;
-			m_ptr = p;
-			if (m_ptr != NULL)
-				m_ptr->AddRef();
-			if (old != NULL)
-				old->Release();
-		}
+		if (p != NULL)
+			p->AddRef();
+		T *old = m_ptr;
+		m_ptr = p;
+		if (old != NULL)
+			old->Release();
 		return *this;
 	}
 
@@ -160,92 +158,10 @@ private:
 	T *m_ptr;
 };
 
-/* --- Kernel synchronization wrappers (0x81035c4a..0x81035fdc) --- */
-
-class SyncBase {
-public:
-	virtual ~SyncBase() {}
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL) = 0;
-	virtual SceInt32 TryLock() = 0;
-	virtual SceInt32 Unlock() = 0;
-};
-
-class LwMutex : public SyncBase {
-public:
-	LwMutex();
-	virtual ~LwMutex();
-
-	SceInt32 Create(const char *name);
-	SceInt32 Destroy();
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL);
-	virtual SceInt32 TryLock();
-	virtual SceInt32 Unlock();
-
-private:
-	bool m_created;
-	SceKernelLwMutexWork m_work;
-};
-
-class Sema : public SyncBase {
-public:
-	Sema();
-	virtual ~Sema();
-
-	SceInt32 Create(const char *name, SceInt32 initCount, SceInt32 maxCount);
-	SceInt32 Destroy();
-	virtual SceInt32 Lock(SceUInt32 *timeout = NULL);
-	virtual SceInt32 TryLock();
-	virtual SceInt32 Unlock();
-
-private:
-	bool m_created;
-	SceUID m_uid;
-};
-
-class ScopedLock {
-public:
-	explicit ScopedLock(SyncBase *sync);
-	~ScopedLock();
-
-private:
-	SyncBase *m_sync;
-};
-
-/* --- Low-level file & text helpers (0x810358d0..0x81035c4a, 0x8103f000..0x8103f140) --- */
-
-void *CoreAlloc(SceSize size);
-void CoreFree(void *ptr);
-
-paf::string FormatString(const char *fmt, ...);
-SceInt32 FormatStringV(paf::string &out, const char *fmt, ...);
-SceInt32 FormatWStringV(paf::wstring &out, const wchar_t *fmt, ...);
-bool GetFileSizePath(const paf::string &path, SceSize *outSize);
-bool CheckMessagesDbCorrupt();
-paf::string Utf16ToUtf8(const paf::wstring &src);
-paf::wstring Utf8ToUtf16(const paf::string &src);
-SceUInt64 GetCurrentTickUs();
-
-class IoFile {
-public:
-	IoFile();
-	virtual ~IoFile()
-	{
-		if (m_fd >= 0) {
-			sceIoClose(m_fd);
-			m_fd = -1;
-		}
-	}
-
-	SceInt32 Open(const char *path, SceInt32 mode);
-	virtual SceSSize Read(void *buf, SceSize size);
-	virtual SceSSize Write(const void *buf, SceSize size);
-	virtual SceOff Seek(SceInt32 offset, SceInt32 whence);
-	virtual SceOff Tell();
-
-private:
-	SceInt32 m_reserved;
-	SceUID m_fd;
-};
+/* The application's message library also serves this core. */
+using msg_api::ScopedLock;
+using msg_api::Mutex;
+using msg_api::Semaphore;
 
 /* --- Data model interfaces & implementations (0x8103c504..0x8103ea9c) --- */
 
@@ -364,7 +280,7 @@ public:
 	paf::wstring m_sessionStatus;
 	SceUInt64 m_sessionCreateTick;
 	paf::string m_creatorOnlineId;
-	paf::vector<SceInt32> m_availablePlatforms;
+	paf::vector<PlatformBit> m_availablePlatforms;
 	SceUInt32 m_platformMask;
 	bool m_sessionLockFlag;
 	IntrusivePtr<SiNpTitleDetail> m_npTitleDetail;
@@ -421,7 +337,7 @@ public:
 	SceUInt64 m_updateDateTick;
 	bool m_invalidFlag;
 	paf::wstring m_message;
-	paf::vector<SceInt32> m_availablePlatforms;
+	paf::vector<PlatformBit> m_availablePlatforms;
 	paf::string m_fromOnlineId;
 	SceUInt64 m_expiredDateTick;
 	bool m_hasIndexIcon;
@@ -440,16 +356,15 @@ public:
 	virtual SceInt32 GetSessionPrivacy() const = 0;
 	virtual SceUInt32 GetSessionMaxUser() const = 0;
 	virtual const char *GetSessionName() const = 0;
+	virtual const char *GetSessionStatus() const = 0;
+	virtual SceSize GetAvailablePlatformCount() const = 0;
+	virtual SceInt32 GetAvailablePlatform(SceSize idx) const = 0;
 	virtual SceSize GetLocalizedSessionNameCount() const = 0;
 	virtual SceInt32 GetLocalizedSessionNameLang(SceSize idx) const = 0;
 	virtual const char *GetLocalizedSessionName(SceSize idx) const = 0;
-	virtual const char *GetSessionStatus() const = 0;
 	virtual SceSize GetLocalizedSessionStatusCount() const = 0;
 	virtual SceInt32 GetLocalizedSessionStatusLang(SceSize idx) const = 0;
 	virtual const char *GetLocalizedSessionStatus(SceSize idx) const = 0;
-	virtual SceSize GetAvailablePlatformCount() const = 0;
-	virtual SceInt32 GetAvailablePlatform(SceSize idx) const = 0;
-	virtual bool GetSessionLockFlag() const = 0;
 	virtual const DataSource *GetSessionImage() const = 0;
 	virtual const DataSource *GetSessionData() const = 0;
 	virtual const DataSource *GetChangeableSessionData() const = 0;
@@ -459,15 +374,14 @@ class ISiUpdateSessionParam {
 public:
 	virtual ~ISiUpdateSessionParam() {}
 	virtual const char *GetSessionName() const = 0;
+	virtual const char *GetSessionStatus() const = 0;
 	virtual SceSize GetLocalizedSessionNameCount() const = 0;
 	virtual SceInt32 GetLocalizedSessionNameLang(SceSize idx) const = 0;
 	virtual const char *GetLocalizedSessionName(SceSize idx) const = 0;
-	virtual const char *GetSessionStatus() const = 0;
 	virtual SceSize GetLocalizedSessionStatusCount() const = 0;
 	virtual SceInt32 GetLocalizedSessionStatusLang(SceSize idx) const = 0;
 	virtual const char *GetLocalizedSessionStatus(SceSize idx) const = 0;
-	virtual bool HasSessionLockFlag() const = 0;
-	virtual bool GetSessionLockFlag() const = 0;
+	virtual SceInt32 GetSessionLockFlag() const = 0;
 };
 
 class ISiSendInvitationParam {
@@ -516,15 +430,29 @@ enum SiReqKind {
 	SI_REQ_INVITATION_DETAIL     = 17,
 	SI_REQ_INVITATION_DATA       = 18,
 	SI_REQ_INDEX_ICON            = 19,
-	SI_REQ_PUSH                  = 20
+	SI_REQ_PUSH                  = 20,	/* an invitation arrived */
+	SI_REQ_SESSION_PUSH          = 21	/* a member joined or left */
+};
+
+enum SiReqFlag {
+	SI_REQ_FLAG_PROGRESS = 1,	/* report the upload's progress */
+	SI_REQ_FLAG_STREAM   = 2	/* hand the response over as a file */
 };
 
 struct SiCallbackEvent {
 	SceInt32 reqId;
 	SceInt32 kind;
 	SceInt32 result;
-	void *argA;
-	void *argB;
+	union {
+		void *argA;
+		const char *text;
+		SceUInt32 progress;		/* in percent */
+		SceInt32 imageType;
+	};
+	union {
+		void *argB;
+		SceSize textLength;
+	};
 };
 
 typedef void (*SiCoreCallback)(const SiCallbackEvent *ev, void *userData);
@@ -573,12 +501,6 @@ public:
 
 SceInt32 CreateSiCore(ISiCore **outCore);
 SceInt32 DestroySiCore(ISiCore **core);
-
-/* Streaming JSON parser & utilities */
-const char *GetNpLanguageString(SceInt32 langId);
-const char *GetNpSystemLanguage();
-void GenerateMultipartBoundary(paf::string &outBoundary);
-void UnescapeJsonRange(const char *begin, const char *end, paf::string &out);
 
 } /* namespace si_core */
 

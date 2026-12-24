@@ -275,7 +275,7 @@ static __attribute__((always_inline)) inline void UpdateSendExpireText(paf::ui::
 		return;
 	}
 
-	SceUInt64 expTick = static_cast<SceUInt64>(gcd_core::GetCurrentTickUs()) +
+	SceUInt64 expTick = static_cast<SceUInt64>(msg_api::GetCurrentTick()) +
 			    60000000ULL * static_cast<SceUInt64>(expireMin);
 	const wchar_t *fmtStr =
 		GetApp()->GetPlugin()->GetString(paf::IDParam(kStrExpireFormat));
@@ -720,7 +720,7 @@ void DataSendPage::ApplyActivateParam(SceInt32 fromPageId, IntrusivePtr<RefObj> 
 			const char *comment = reinterpret_cast<const char *>(
 				GetApp()->GetParam().dataParam->SendInfo.userMessage);
 			paf::string utf8(comment != NULL ? comment : "");
-			m_textBox->SetString(gcd_core::Utf8ToUtf16(utf8));
+			m_textBox->SetString(msg_api::Utf8ToUtf16(utf8));
 		}
 	}
 }
@@ -847,7 +847,7 @@ bool DataSendPage::InitWidgets()
 			m_titleNameText = GCD_FIND_CHILD_CAST(cardBg, kTitleNameTextId, paf::ui::Text);
 			if (m_titleNameText != NULL) {
 				m_titleNameText->SetString(
-					gcd_core::Utf8ToUtf16(GetApp()->GetTitleNameStr()));
+					msg_api::Utf8ToUtf16(GetApp()->GetTitleNameStr()));
 			}
 
 			m_expireText = GCD_FIND_CHILD_CAST(cardBg, kExpireTextId, paf::ui::Text);
@@ -900,7 +900,7 @@ bool DataSendPage::InitWidgets()
 		const char *dn =
 			reinterpret_cast<const char *>(param.dataParam->SendInfo.dataName);
 		paf::string utf8(dn != NULL ? dn : "");
-		dataNameText->SetString(gcd_core::Utf8ToUtf16(utf8));
+		dataNameText->SetString(msg_api::Utf8ToUtf16(utf8));
 	}
 
 	paf::ui::Text *dataDescText = GCD_FIND_CHILD_CAST(root, kDataDescTextId, paf::ui::Text);
@@ -908,7 +908,7 @@ bool DataSendPage::InitWidgets()
 		const char *dd =
 			reinterpret_cast<const char *>(param.dataParam->SendInfo.dataDetail);
 		paf::string utf8(dd != NULL ? dd : "");
-		dataDescText->SetString(gcd_core::Utf8ToUtf16(utf8));
+		dataDescText->SetString(msg_api::Utf8ToUtf16(utf8));
 	}
 
 	m_thumbPlane = GCD_FIND_CHILD_CAST(root, kThumbPlaneId, paf::ui::Plane);

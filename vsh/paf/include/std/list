@@ -440,8 +440,10 @@ list<_Ty, _Ax>::~list()
 }
 
 template<class _Ty, class _Ax>
-#ifdef PAF_LIST_NOINLINE_POP_FRONT
+#if defined(PAF_LIST_NOINLINE_POP_FRONT)
 __attribute__((noinline)) void
+#elif defined(PAF_LIST_INLINE_POP_FRONT)
+inline void
 #else
 void
 #endif

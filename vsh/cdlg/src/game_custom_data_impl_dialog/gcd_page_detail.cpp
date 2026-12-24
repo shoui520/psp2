@@ -140,13 +140,13 @@ void DataDetailPage::UpdateUi()
 
 	if (m_senderText != NULL) {
 		paf::string oid(gi->GetFromOnlineId() != NULL ? gi->GetFromOnlineId() : "");
-		m_senderText->SetString(gcd_core::Utf8ToUtf16(oid));
+		m_senderText->SetString(msg_api::Utf8ToUtf16(oid));
 	}
 
 	const gcd_core::GcdNpTitleDetail *td = gi->GetNpTitleDetail();
 	if (m_titleNameText != NULL && td != NULL) {
 		paf::string nameStr(td->GetNpTitleName() != NULL ? td->GetNpTitleName() : "");
-		paf::wstring titleW = gcd_core::Utf8ToUtf16(nameStr);
+		paf::wstring titleW = msg_api::Utf8ToUtf16(nameStr);
 		for (SceSize i = 0; i < titleW.size(); ++i) {
 			if (titleW[i] == L'\n')
 				titleW[i] = L' ';
@@ -427,7 +427,7 @@ void DataDetailPage::OnLaunchDecide()
 					      ? td->GetNpTitleId()
 					      : GetApp()->GetTitleIdStr().c_str();
 		const char *itemId = (gi->GetItemId() != NULL) ? gi->GetItemId() : "";
-		paf::string uri = gcd_core::FormatString(
+		paf::string uri = msg_api::FormatString(
 			"psgm:play?&type=GAME_CUSTOM_DATA&titleid=%s&itemid=%s",
 			titleId, itemId);
 		GetApp()->SetLaunchUri(uri.c_str());

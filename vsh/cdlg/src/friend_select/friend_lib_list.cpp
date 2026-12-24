@@ -242,13 +242,6 @@ void FriendUserProfile::SetOnlineStatusFromString(const string &statusStr)
 		m_onlineStatus = FRIEND_STATUS_UNKNOWN;
 }
 
-#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
-/* FriendListPageCache */
-FriendListPageCache::~FriendListPageCache()
-{
-}
-#endif
-
 namespace paf {
 template <>
 __attribute__((noinline)) int

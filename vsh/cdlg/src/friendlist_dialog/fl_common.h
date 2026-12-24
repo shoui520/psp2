@@ -73,6 +73,9 @@ vector<SceInt64, dbutil::Allocator<SceInt64> >::~vector()
 #include <popup_list_view.h>
 #include "friendlist_dialog_plugin.h"
 
+#include <kernel/pfsmgr.h>
+#include <kernel/appmgr.h>
+
 extern "C" {
 int sceSysmoduleLoadModuleInternal(SceUInt32 id);
 int sceSysmoduleUnloadModuleInternal(SceUInt32 id);
@@ -81,9 +84,6 @@ int sceRegMgrGetKeyStr(const char *category, const char *name, char *buf, SceSiz
 int sceRegMgrGetKeyInt(const char *category, const char *name, int *val);
 int sceMd5Digest(const void *plain, SceSize len, SceUInt8 digest[16]);
 int sceNpCmpNpId(const SceNpId *npId1, const SceNpId *npId2);
-int sceAppMgrAppDataMount(int id, char *mountPoint);
-int sceAppMgrUmount(const char *mountPoint);
-int sceAppMgrGetUserDirPath(int id, char *path, SceSize size);
 int SceNpFriendPrivacyLevel_9AB5E611(const void *alloc);
 int SceNpFriendPrivacyLevel_553802EA(int *ctxIdOut);
 int SceNpFriendPrivacyLevel_0DBE63D7(int ctxId);
@@ -698,11 +698,19 @@ void OnInitPage_911642AE(int32_t type, paf::ui::Handler *self, paf::ui::Event *e
 /* --- Environment, mount & clock helpers (fl_presence_trophy.cpp, 0x8102acf4..0x8102b2f0) --- */
 typedef void (*ClockJumpCallback)(SceInt32 event, void *userdata);
 
+#ifndef FL_FRIENDS_SYSTEM_OPEN
 SceInt32 OpenFriendsStorageDb(const char *dbPath);
 SceInt32 CloseFriendsStorageDb();
+#endif
 SceInt32 GetFriendsStorageDbConn(dbutil::Connection **outConn);
+#ifndef FL_FRIENDS_SYSTEM_OPEN
 SceInt32 InitFriendsSystem();
 SceInt32 TermFriendsSystem();
+#endif
+#ifdef FL_FRIENDS_SYSTEM_OPEN
+SceInt32 OpenFriendsSystem();
+SceInt32 CloseFriendsSystem();
+#endif
 void ReplaceNewlinesWithSpaces(paf::wstring &text);
 paf::wstring FormatRfc3339LocalTime(paf::Plugin *plugin, const char *rfc3339);
 bool IsAccountSignedIn();
@@ -714,7 +722,9 @@ void UnregisterClockJumpCallback(ClockJumpCallback callback, void *userdata);
 SceInt32 InitFriendsDcnClient();
 SceInt32 TermFriendsDcnClient();
 SceInt32 MountFriendsDbPath(paf::string &outDbPath);
+#ifndef FL_FRIENDS_SYSTEM_OPEN
 void UnmountFriendsDbPath();
+#endif
 SceInt32 GetFriendsDbMountPoint(paf::string &outMountPoint);
 
 /* contacts_list_plugin lifecycle callbacks (fl_profile_mgr.cpp, 0x8100244e..0x8100262e) */
@@ -987,8 +997,8 @@ public:
 	virtual ~HistoryPlayerListItemFactory();
 
 	virtual paf::ui::ListItem *Create(CreateParam &param);
-	virtual void Start(StartParam &param) { (void)param; }
-	virtual void Stop(StopParam &param) { (void)param; }
+	virtual void Start(StartParam &param);
+	virtual void Stop(StopParam &param);
 	virtual void Dispose(DisposeParam &param);
 
 	paf::ui::ListItem *CreateDescItem(paf::Plugin *plugin, paf::ui::Widget *parent);

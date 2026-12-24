@@ -31,13 +31,6 @@
  * CommonDialog work-memory structures (exact 1664-byte layout matching cdlg_mgr)
  * ========================================================================= */
 
-struct NetCheckDialogInitArg {
-	SceUInt16 enabled[2];
-	SceUInt16 useAgeRestriction;
-	SceUInt16 cleared[2];
-	SceUInt8 reserved[122];
-};
-
 struct CommonDialogNetCheckParam {
 	SceNetCheckDialogParam param;
 	NetCheckDialogInitArg initArg;

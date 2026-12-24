@@ -266,8 +266,7 @@ RowCacheSyncRunner::RowCacheSyncRunner(filelist::DBSyncController *ctrl,
 		{
 			paf::map<SceInt64, RowCacheEntry> mapCopy;
 			state->lock->Lock();
-			paf::map<SceInt64, RowCacheEntry> tmp(*state->rowMap);
-			mapCopy.swap(tmp);
+			paf::map<SceInt64, RowCacheEntry>(*state->rowMap).swap(mapCopy);
 			state->lock->Unlock();
 
 			entries.clear();
@@ -310,8 +309,7 @@ RowCacheSyncRunner::RowCacheSyncRunner(filelist::DBSyncController *ctrl,
 		{
 			paf::map<SceInt64, RowCacheEntry> mapCopy;
 			state->lock->Lock();
-			paf::map<SceInt64, RowCacheEntry> tmp(*state->rowMap);
-			mapCopy.swap(tmp);
+			paf::map<SceInt64, RowCacheEntry>(*state->rowMap).swap(mapCopy);
 			state->lock->Unlock();
 
 			entries.clear();
@@ -348,8 +346,7 @@ RowCacheSyncRunner::RowCacheSyncRunner(filelist::DBSyncController *ctrl,
 
 				paf::map<SceInt64, RowCacheEntry> mapCopy;
 				state->lock->Lock();
-				paf::map<SceInt64, RowCacheEntry> tmp(*state->rowMap);
-				mapCopy.swap(tmp);
+				paf::map<SceInt64, RowCacheEntry>(*state->rowMap).swap(mapCopy);
 				state->lock->Unlock();
 
 				entries.clear();

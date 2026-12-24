@@ -113,7 +113,7 @@ void DataGetPage::UpdateUi()
 
 	if (m_senderText != NULL) {
 		paf::string oid(gi->GetFromOnlineId() != NULL ? gi->GetFromOnlineId() : "");
-		m_senderText->SetString(gcd_core::Utf8ToUtf16(oid));
+		m_senderText->SetString(msg_api::Utf8ToUtf16(oid));
 	}
 
 	if (m_msgText != NULL) {
@@ -130,7 +130,7 @@ void DataGetPage::UpdateUi()
 					 td->GetNpTitleName()[0] != '\0')
 						? td->GetNpTitleName()
 						: GetApp()->GetTitleNameStr().c_str();
-		paf::wstring titleW = gcd_core::Utf8ToUtf16(paf::string(titleName));
+		paf::wstring titleW = msg_api::Utf8ToUtf16(paf::string(titleName));
 		m_titleNameText->SetString(titleW);
 	}
 
@@ -324,7 +324,7 @@ void DataGetPage::OnLaunchDecide()
 	const char *itemId = (m_entry->GetItem()->GetItemId() != NULL)
 				     ? m_entry->GetItem()->GetItemId()
 				     : "";
-	paf::string uri = gcd_core::FormatString(
+	paf::string uri = msg_api::FormatString(
 		"psgm:play?&npcommid=%s&titleid=%s&type=APP_DATA_MESSAGE&uid=%s",
 		commIdStr, titleIdStr, itemId);
 	GetApp()->SetLaunchUri(uri.c_str());

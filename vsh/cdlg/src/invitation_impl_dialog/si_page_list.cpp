@@ -372,7 +372,7 @@ paf::ui::ListItem *InvitationListPage::CreateListItem(
 	if (senderText != NULL) {
 		const char *oidStr = inv->GetFromOnlineId();
 		paf::string oid(oidStr != NULL ? oidStr : "");
-		senderText->SetString(si_core::Utf8ToUtf16(oid));
+		senderText->SetString(msg_api::Utf8ToUtf16(oid));
 	}
 
 	paf::ui::Text *dateText = SI_FIND_CHILD_CAST(item, kItemDateTextId, paf::ui::Text);

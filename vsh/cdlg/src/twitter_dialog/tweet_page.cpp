@@ -170,7 +170,7 @@ void TwitterLoginSubPage::OnFailed(SceInt32 resultCode)
 TweetPage::TweetPage()
 	: m_owner(NULL), m_pageWidget(NULL), m_initialText(), m_initialMediaPath(),
 	  m_colorFlag(0), m_disablePhotoImport(0), m_requireText(0), m_requirePhoto(0),
-	  m_hideRemoveButton(0), m_photoFilter(0), m_reservedFlag(0),
+	  m_hideRemoveButton(0), m_reservedFlag(0), m_photoFilter(0),
 	  m_contentRoot(NULL), m_textBox(NULL), m_headerBox(NULL), m_scrollBox(NULL),
 	  m_previewImage(NULL), m_removeBtn(NULL), m_photoBtn(NULL),
 	  m_charsPerMedia(21), m_shortUrlLen(22), m_shortUrlHttpsLen(23),
@@ -233,8 +233,8 @@ void TweetPage::SetParams(const TwitterDialogParam &param)
 	m_requireText = param.requireText;
 	m_requirePhoto = param.requirePhoto;
 	m_hideRemoveButton = param.hideRemoveButton;
-	m_photoFilter = param.photoFilter;
 	m_reservedFlag = param.reservedFlag;
+	m_photoFilter = param.photoFilter;
 }
 
 void TweetPage::UpdateScrollPosition()
@@ -844,20 +844,21 @@ void TweetPage::OnPageInit(ui::Widget *pageWidget)
 
 void TweetPage::LaunchPhotoImport()
 {
-	PhotoImportSubParam param;
-	PhotoImportFileData fileData;
+	ScePhotoImportDialogParam param;
+	PhotoImportDialogInitArg initArg;
 
 	sceClibMemset(&param, 0, sizeof(param));
 	param.sdkVersion = 0xFFFFFFFFU;
 	param.commonParam.magic =
 		SCE_COMMON_DIALOG_MAGIC_NUMBER + (SceUInt32)(uintptr_t)&param.commonParam;
-	param.mode = 0;
-	param.visibleCategory = (m_photoFilter != 0) ? 4 : 7;
-	param.itemCount = 1;
-
-	sceClibMemset(&fileData, 0, sizeof(fileData));
-	fileData.maxCount = 60;
-	SceCommonDialog_FCDA2F0D(&param, &fileData);
+	sceClibMemset(&initArg, 0, sizeof(initArg));
+	param.mode = SCE_PHOTOIMPORT_DIALOG_MODE_DEFAULT;
+	param.visibleCategory = (m_photoFilter != 0) ? SCE_PHOTOIMPORT_DIALOG_CATEGORY_ALBUM_SCREENSHOT
+						     : SCE_PHOTOIMPORT_DIALOG_CATEGORY_DEFAULT;
+	param.itemCount = SCE_PHOTOIMPORT_DIALOG_MAX_ITEM_NUM;
+	param.itemData = &m_importedPhoto;
+	initArg.priority = 60;
+	SceCommonDialog_FCDA2F0D(&param, &initArg);
 }
 
 __attribute__((noinline)) void TweetPage::HideAttachedPreview()
@@ -884,15 +885,22 @@ __attribute__((noinline)) void TweetPage::HideAttachedPreview()
 	}
 }
 
-void TweetPage::OnPhotoImportFinished(const PhotoImportSubResult &result)
+void TweetPage::OnPhotoImportFinished(const ScePhotoImportDialogResult &result)
 {
 	if (result.result == 0) {
-		m_mediaPath = m_importedPhotoPath;
+		char path[SCE_PHOTOIMPORT_DIALOG_MAX_FS_PATH];
+
+		sce_paf_strncpy(path, (const char *)m_importedPhoto.fileData.fileName,
+				sizeof(path));
+		m_mediaPath = path;
 		new TwJobItem((void *)(intptr_t)TWEET_JOB_IMAGE, this, this,
 			      "TweetPageJob_Image");
 	}
-	if (m_mediaPath.empty())
+	m_previewState = 0;
+	if (m_mediaPath.empty()) {
 		HideAttachedPreview();
+		UpdateLayout();
+	}
 	RefreshTextState();
 	if (m_photoBtn != NULL) {
 		if (!m_mediaPath.empty())

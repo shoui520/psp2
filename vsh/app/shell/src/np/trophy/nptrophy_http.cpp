@@ -226,7 +226,7 @@ TrophyHttpConnPool::~TrophyHttpConnPool()
 
 int TrophyHttpConnPool::Init(uint32_t maxConnections)
 {
-	int ret = m_mutex.Init("SceNpTrophyHttpConnPool", false);
+	int ret = m_mutex.Init("SceNpTrophyNetConnPool", false);
 	if (ret < 0)
 		return ret;
 	m_maxConnections = maxConnections;

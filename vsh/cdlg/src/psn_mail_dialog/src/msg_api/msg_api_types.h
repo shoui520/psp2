@@ -14,24 +14,48 @@
 
 namespace msg_api {
 
-/* Internal msg_api error codes (0x806862xx) */
+/*
+ * msg_api result codes (0x806862xx). Meanings come from where Sony's code
+ * raises them and from how its callers react: the np_message library's
+ * msg_api -> SCE_NP_MESSAGE_ERROR_* conversion, the mail app's error dialogs
+ * and the strings the message dialog shows for them.
+ */
 enum {
-	MSG_API_OK                         = 0,
-	MSG_API_ERROR_OUT_OF_MEMORY        = (int)0x80686201u,
-	MSG_API_ERROR_INVALID_ARGUMENT     = (int)0x80686202u,
-	MSG_API_ERROR_NOT_INITIALIZED      = (int)0x80686204u,
-	MSG_API_ERROR_ALREADY_INITIALIZED  = (int)0x80686205u,
-	MSG_API_ERROR_INVALID_STATE        = (int)0x80686206u,
-	MSG_API_ERROR_NOT_FOUND            = (int)0x8068620Eu,
-	MSG_API_ERROR_DB_NOT_OPEN          = (int)0x80686214u,
-	MSG_API_ERROR_NOT_SIGNED_IN        = (int)0x80686215u,
-	MSG_API_ERROR_CANCELED             = (int)0x80686216u,
-	MSG_API_ERROR_INTERNAL             = (int)0x80686219u,
-	MSG_API_ERROR_IO                   = (int)0x8068621Au,
-	MSG_API_ERROR_BUSY                 = (int)0x8068621Cu,
-	MSG_API_ERROR_IPMI_DISCONNECTED    = (int)0x80686222u,
-	MSG_API_ERROR_NO_SPACE             = (int)0x80686228u,
-	MSG_API_ERROR_ALREADY_USED         = (int)0x80686281u
+	MSG_API_OK                          = 0,
+	/* nothing returned; the mail app treats it like success, np_message as NO_DATA */
+	MSG_API_ERROR_NO_DATA               = (int)0x80686201u,
+	/* not an error: a callback that reports the transfer's progress */
+	MSG_API_ERROR_IN_PROGRESS           = (int)0x80686202u,
+	/* generic failure: no account/session, voice engine start-up failed */
+	MSG_API_ERROR_FAILED                = (int)0x8068620Au,
+	/* the core or one of its workers does not exist */
+	MSG_API_ERROR_NOT_INITIALIZED       = (int)0x8068620Bu,
+	MSG_API_ERROR_INVALID_ARGUMENT      = (int)0x8068620Cu,
+	/* opening, reading or writing a local file failed */
+	MSG_API_ERROR_FILE_IO               = (int)0x8068620Du,
+	MSG_API_ERROR_NOT_FOUND             = (int)0x8068620Eu,
+	MSG_API_ERROR_OUT_OF_MEMORY         = (int)0x8068620Fu,
+	/* an IPMI call to the mail server failed */
+	MSG_API_ERROR_IPMI                  = (int)0x80686210u,
+	/* a request/response IPMI exchange failed (MSG_API_ERROR_IPMI after the retry) */
+	MSG_API_ERROR_IPMI_REQUEST_FAILED   = (int)0x80686212u,
+	/* the messages database is unusable: the server is told it is corrupt */
+	MSG_API_ERROR_DB_CORRUPT            = (int)0x80686214u,
+	MSG_API_ERROR_NOT_SIGNED_IN         = (int)0x80686215u,
+	MSG_API_ERROR_CANCELED              = (int)0x80686216u,
+	/* 0x80686217..0x80686228: the PSN message service refused the request */
+	MSG_API_ERROR_SERVER_FIRST          = (int)0x80686217u,
+	MSG_API_ERROR_SERVICE_MAINTENANCE   = (int)0x8068621Du,	/* msg_error_this_service_maintenance */
+	MSG_API_ERROR_SERVICE_BUSY          = (int)0x80686220u,	/* msg_error_this_service_busy */
+	MSG_API_ERROR_INVALID_ATTACHMENT    = (int)0x80686221u,	/* attachment download: invalid file */
+	MSG_API_ERROR_SERVICE_CLOSED        = (int)0x80686227u,	/* msg_error_this_service_closed */
+	MSG_API_ERROR_SERVER_LAST           = (int)0x80686228u,
+	/* adding group members: the mail app shows it as a chat restriction */
+	MSG_API_ERROR_CHAT_RESTRICTED       = (int)0x80686229u,
+	/* the IPMI server went away during a send or its progress query */
+	MSG_API_ERROR_SERVER_DISCONNECTED   = (int)0x80686280u,
+	/* waiting for an IPMI reply timed out; the caller waits again */
+	MSG_API_ERROR_IPMI_WAIT_TIMEOUT     = (int)0x80686281u
 };
 
 /* Virtual / special local group IDs */
@@ -48,27 +72,27 @@ static const SceInt64 GROUP_ID_KIND_MASK    = (SceInt64)0xFFFFFFFFFFFF0000LL;
 
 /* Callback event / task types */
 enum MsgApiTaskType {
-	TASK_RECV_SYNC_ALL          = 256,
-	TASK_RECV_SYNC_GROUP        = 257,
-	TASK_RECV_GET_ATTACHMENT    = 258,
-	TASK_RECV_GET_THUMBNAIL     = 259,
-	TASK_RECV_DELETE_MESSAGE    = 260,
-	TASK_RECV_DELETE_GROUP      = 261,
-	TASK_RECV_MARK_SEEN         = 262,
-	TASK_RECV_MARK_USED         = 263,
-	TASK_RECV_UPDATE_GROUP      = 264,
+	TASK_RECV_SYNC                = 256,
+	TASK_RECV_ADD_MEMBERS         = 257,
+	TASK_RECV_LEAVE_GROUP         = 258,
+	TASK_RECV_UPDATE_GROUP_NAME   = 259,
+	TASK_RECV_DOWNLOAD_ATTACHMENT = 260,
+	TASK_RECV_SET_FLAGS           = 261,
+	TASK_RECV_SET_FLAGS_MULTI     = 262,
+	TASK_RECV_UPLOAD_THUMBNAIL    = 263,
+	TASK_RECV_DELETE_MESSAGE      = 264,
 
-	TASK_SEND_MESSAGE           = 512,
-	TASK_SEND_INVITE            = 513,
-	TASK_SEND_GAMEDATA          = 514,
+	TASK_SEND_MESSAGE             = 512,
+	TASK_SEND_RETRY               = 513,
+	TASK_SEND_DISCARD             = 514,
 
-	TASK_SEARCH_GROUPS          = 768,
-	TASK_SEARCH_MESSAGES        = 769,
+	TASK_SEARCH_GROUPS            = 768,
+	TASK_SEARCH_MESSAGES          = 769,
 
-	TASK_NOTIFY_RESIDENT        = 1024,
+	TASK_NOTIFY_RESIDENT          = 1024,
 
-	TASK_MASTER_CANCEL_NOTIFY   = 1280,
-	TASK_MASTER_DB_CORRUPT      = 1282
+	TASK_MASTER_CANCEL_NOTIFY     = 1280,
+	TASK_MASTER_DB_CORRUPT        = 1282
 };
 
 /* Platform flags */
@@ -159,20 +183,26 @@ public:
 
 	~IntrusivePtr()
 	{
-		Reset(NULL);
+		if (m_ptr != NULL)
+			m_ptr->Release();
 	}
 
 	IntrusivePtr<T> &operator=(const IntrusivePtr<T> &other)
 	{
-		if (m_ptr != other.m_ptr)
-			Reset(other.m_ptr);
+		Reset(other.m_ptr);
+		return *this;
+	}
+
+	template<typename U>
+	IntrusivePtr<T> &operator=(const IntrusivePtr<U> &other)
+	{
+		Reset(other.Get());
 		return *this;
 	}
 
 	IntrusivePtr<T> &operator=(T *p)
 	{
-		if (m_ptr != p)
-			Reset(p);
+		Reset(p);
 		return *this;
 	}
 
@@ -207,8 +237,8 @@ public:
 
 /* Callback payload passed to MsgApiCore::InvokeCallback (24 bytes) */
 struct MsgApiCallbackData {
-	SceInt32 eventType;      /* +0x00 */
-	SceInt32 taskId;         /* +0x04 */
+	SceInt32 taskId;         /* +0x00 */
+	SceInt32 eventType;      /* +0x04: MsgApiTaskType */
 	SceInt32 result;         /* +0x08 */
 	SceInt32 count;          /* +0x0C: progress or item count */
 	void *data;              /* +0x10: pointer to item / payload */
@@ -241,7 +271,7 @@ struct MsgApiOfferExt {
 	char offerId[71];                /* +0x6D3 (+0x14B, 71B) */
 	char dataName[101];              /* +0x71A (+0x192, 101B) */
 	char padding;                    /* +0x77F (+0x1F7) */
-	SceInt32 gameDataType;           /* +0x780 (+0x1F8) */
+	SceInt32 voiceSeconds;           /* +0x780 (+0x1F8): MessageExtInfo.voice_seconds */
 };
 
 struct MsgApiInviteExt {
@@ -270,7 +300,7 @@ struct MsgApiSimpleExt {
 	wchar_t titleName[129];          /* +0x588 (+0x000, 258B) */
 	char titleId[10];                /* +0x68A (+0x102, 10B) */
 	char padding[4];                 /* +0x694 -> +0x698 */
-	SceUInt64 extraValue;            /* +0x698 (+0x110) */
+	SceUInt64 bgColor;               /* +0x698 (+0x110): LocalExtInfo.bg_color */
 };
 
 struct MsgApiLocalExt {
@@ -280,8 +310,8 @@ struct MsgApiLocalExt {
 	char contentId[49];              /* +0x6A2 (+0x11A, 49B) */
 	char padding[5];                 /* +0x6D3 -> +0x6D8 */
 	SceUInt64 expiredDate;           /* +0x6D8 (+0x150) */
-	wchar_t urlTitle[129];           /* +0x6E0 (+0x158, 258B) */
-	char url[1025];                  /* +0x7E2 (+0x25A, 1025B) */
+	wchar_t displayName[129];        /* +0x6E0 (+0x158, 258B): SmapsExtInfo.display_name */
+	char avatarUrl[1025];            /* +0x7E2 (+0x25A, 1025B): SmapsExtInfo.avatar_url */
 	char paddingTail[5];             /* +0xBE3 -> +0xBE8 */
 };
 

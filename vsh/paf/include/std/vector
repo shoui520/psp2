@@ -306,6 +306,14 @@ public:
 		count = 0;
 		limit = 0;
 	}
+#elif defined(PAF_VECTOR_ALLOCATOR_DEFAULT_CTOR)
+	/* the mail application's functions that are too large to inline into call this one */
+	explicit vector(const _Ax &al = _Ax()) : alloc(al)
+	{
+		ptr = NULL;
+		limit = 0;
+		count = 0;
+	}
 #else
 	vector()
 	{

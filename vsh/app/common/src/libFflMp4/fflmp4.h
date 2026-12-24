@@ -150,6 +150,13 @@ typedef struct FflMp4Handler {
 	VuMp4Range name;		/* +0x08 */
 } FflMp4Handler; /* 0x18 */
 
+/* one DREF entry; a zero location_size means the data is in this file */
+typedef struct FflMp4DrefInfo {
+	uint32_t type;			/* +0x00 'url ' or 'urn ' */
+	uint32_t name_size;		/* +0x04 */
+	uint32_t location_size;		/* +0x08 */
+} FflMp4DrefInfo; /* 0x0C */
+
 typedef struct FflMp4ZpckInfo {
 	uint32_t fourcc;		/* +0x00 */
 	uint8_t version;		/* +0x04 */
@@ -266,9 +273,13 @@ int SceLibFflMp4_F0EB0865(FflMp4File *file, uint32_t track_index, struct VuMp4El
 int SceLibFflMp4_0109864F(FflMp4File *file, struct VuMp4ElstList *list);
 int SceLibFflMp4_54EE5D5E(FflMp4File *file, uint32_t track_index, struct VuMp4DrefList **out_list);
 int SceLibFflMp4_5D840AE1(FflMp4File *file, struct VuMp4DrefList *list);
+int SceLibFflMp4_3312CD88(FflMp4File *file, struct VuMp4DrefList *list, uint32_t dref_index,
+			  FflMp4DrefInfo *out);
 int SceLibFflMp4_B01C79BD(FflMp4File *file, uint32_t track_index,
 			  struct FflMp4SampleDescList **out_list);
 int SceLibFflMp4_9BB8AC98(FflMp4File *file, struct FflMp4SampleDescList *list);
+int SceLibFflMp4_A2217072(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t *out_count);
 int SceLibFflMp4_472CA39C(FflMp4File *file, uint32_t track_index, uint32_t sample,
 			  struct Ff4MetaDataList **out_list);
 int SceLibFflMp4_70A704DE(FflMp4File *file, struct Ff4MetaDataList *list);

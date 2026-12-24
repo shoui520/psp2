@@ -194,7 +194,7 @@ static void OnUpdate(void *userdata)
 	    (ret == SCE_OK && SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_CALENDAR_REVIEW))) {
 		CalendarReviewDialogResult result;
 
-		memset(result.dialogData, 0, sizeof(result.dialogData));
+		memset(result.reserved, 0, sizeof(result.reserved));
 		result.result = SCE_COMMON_DIALOG_RESULT_ABORTED;
 		sce_paf_memcpy(&scope.work()->result, &result, sizeof(result));
 		common::MainThreadCallList::Unregister(OnUpdate, NULL);

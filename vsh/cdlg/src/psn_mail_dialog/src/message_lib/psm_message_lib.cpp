@@ -88,7 +88,7 @@ struct LibCmd : public msg_api::RefObj {
 	explicit LibCmd(SceInt32 id)
 		: aborted(false)
 		, cmdId(id)
-		, result((SceInt32)0x8068620Au)
+		, result(msg_api::MSG_API_ERROR_FAILED)
 	{
 	}
 	virtual ~LibCmd() {}
@@ -262,36 +262,36 @@ static SceInt32 convertMsgApiError(SceInt32 err)
 		return 0;
 
 	switch (err) {
-	case (SceInt32)0x80686201u:
-	case (SceInt32)0x80686217u:
+	case msg_api::MSG_API_ERROR_NO_DATA:
+	case msg_api::MSG_API_ERROR_SERVER_FIRST:
 	case (SceInt32)0x80686218u:
 	case (SceInt32)0x80686219u:
 	case (SceInt32)0x8068621Au:
 	case (SceInt32)0x8068621Bu:
 	case (SceInt32)0x8068621Cu:
-	case (SceInt32)0x8068621Du:
+	case msg_api::MSG_API_ERROR_SERVICE_MAINTENANCE:
 	case (SceInt32)0x8068621Eu:
 	case (SceInt32)0x8068621Fu:
-	case (SceInt32)0x80686228u:
+	case msg_api::MSG_API_ERROR_SERVER_LAST:
 		return SCE_NP_MESSAGE_ERROR_NO_DATA;
-	case (SceInt32)0x8068620Au:
-	case (SceInt32)0x8068620Bu:
+	case msg_api::MSG_API_ERROR_FAILED:
+	case msg_api::MSG_API_ERROR_NOT_INITIALIZED:
 		return SCE_NP_MESSAGE_ERROR_NOT_INITIALIZED;
-	case (SceInt32)0x8068620Cu:
+	case msg_api::MSG_API_ERROR_INVALID_ARGUMENT:
 		return SCE_NP_MESSAGE_ERROR_INVALID_ARGUMENT;
-	case (SceInt32)0x8068620Du:
-	case (SceInt32)0x8068620Eu:
+	case msg_api::MSG_API_ERROR_FILE_IO:
+	case msg_api::MSG_API_ERROR_NOT_FOUND:
 		return SCE_NP_MESSAGE_ERROR_NOT_FOUND;
-	case (SceInt32)0x8068620Fu:
+	case msg_api::MSG_API_ERROR_OUT_OF_MEMORY:
 		return SCE_NP_MESSAGE_ERROR_OUT_OF_MEMORY;
-	case (SceInt32)0x80686210u:
-	case (SceInt32)0x80686212u:
+	case msg_api::MSG_API_ERROR_IPMI:
+	case msg_api::MSG_API_ERROR_IPMI_REQUEST_FAILED:
 		return SCE_NP_MESSAGE_ERROR_IPMI;
-	case (SceInt32)0x80686214u:
+	case msg_api::MSG_API_ERROR_DB_CORRUPT:
 		return SCE_NP_MESSAGE_ERROR_DB;
-	case (SceInt32)0x80686215u:
+	case msg_api::MSG_API_ERROR_NOT_SIGNED_IN:
 		return SCE_NP_MESSAGE_ERROR_NOT_SIGNED_IN;
-	case (SceInt32)0x80686216u:
+	case msg_api::MSG_API_ERROR_CANCELED:
 		return SCE_NP_MESSAGE_ERROR_ABORTED;
 	default:
 		return SCE_NP_MESSAGE_ERROR_INTERNAL;
@@ -373,10 +373,8 @@ NpMessageLibThread::~NpMessageLibThread()
 	Cancel();
 	m_queueSema.Signal();
 	Join();
-	if (m_session != NULL) {
-		msg_api::MsgApiSession::Destroy(m_session);
-		m_session = NULL;
-	}
+	if (m_session != NULL)
+		msg_api::MsgApiSession::Destroy(&m_session);
 	if (m_titleCtxId >= 0) {
 		npCommunityDeleteTitleCtx(m_titleCtxId);
 		m_titleCtxId = -1;
@@ -394,8 +392,7 @@ SceInt32 NpMessageLibThread::Prepare(SceNpMessageInitParam *param)
 	msg_api::ScopedLock lock(&m_funcMutex);
 	if (m_session != NULL)
 		return SCE_NP_MESSAGE_ERROR_ALREADY_INITIALIZED;
-	m_session = msg_api::MsgApiSession::Create();
-	if (m_session == NULL)
+	if (msg_api::MsgApiSession::Create(&m_session) != 0)
 		return SCE_NP_MESSAGE_ERROR_OUT_OF_MEMORY;
 	m_initParam = param;
 	return 0;
@@ -547,7 +544,7 @@ void NpMessageLibThread::ConvertEntry(SceInt32 titleCtxId, const msg_api::MsgApi
 void NpMessageLibThread::HandleCallback(const msg_api::MsgApiCallbackData *event)
 {
 	m_asyncResult = convertMsgApiError(event->result);
-	if (event->taskId == msg_api::TASK_SEARCH_MESSAGES) {
+	if (event->eventType == msg_api::TASK_SEARCH_MESSAGES) {
 		if (event->count != 0) {
 			GetEntriesCmd *cmd = static_cast<GetEntriesCmd *>(m_currentCmd.Get());
 			SceUInt32 idx = (*cmd->outCount)++;
@@ -559,9 +556,9 @@ void NpMessageLibThread::HandleCallback(const msg_api::MsgApiCallbackData *event
 		m_apiSema.Signal();
 		return;
 	}
-	if (event->taskId == msg_api::TASK_RECV_DELETE_GROUP ||
-	    event->taskId == msg_api::TASK_RECV_DELETE_MESSAGE ||
-	    event->taskId == msg_api::TASK_RECV_SYNC_ALL) {
+	if (event->eventType == msg_api::TASK_RECV_SET_FLAGS ||
+	    event->eventType == msg_api::TASK_RECV_DOWNLOAD_ATTACHMENT ||
+	    event->eventType == msg_api::TASK_RECV_SYNC) {
 		m_apiSema.Signal();
 	}
 }
@@ -677,12 +674,11 @@ void NpMessageLibThread::EntryFunction()
 					m_syncFlags = 1;
 				}
 
-				SceInt32 ret = m_session->Init(OnMsgApiCallback, 2, this, 0);
+				SceInt32 ret = m_session->Init(OnMsgApiCallback, 2, this);
 				m_currentCmd->result = convertMsgApiError(ret);
 			}
 			if (m_currentCmd->result != 0) {
-				msg_api::MsgApiSession::Destroy(m_session);
-				m_session = NULL;
+				msg_api::MsgApiSession::Destroy(&m_session);
 			}
 			m_waitSema.Signal();
 			break;
@@ -717,7 +713,7 @@ void NpMessageLibThread::EntryFunction()
 			SceInt32 total = 0;
 			SceInt32 unseen = 0;
 			SceInt32 ret = m_session->GetMessageCount(
-				m_groupId, BuildFilterFlags(), 0,
+				m_groupId, BuildFilterFlags(),
 				m_commId.c_str(), &total, &unseen);
 			cmd->result = convertMsgApiError(ret);
 			if (ret == 0) {
@@ -733,8 +729,8 @@ void NpMessageLibThread::EntryFunction()
 			GetEntriesCmd *cmd = static_cast<GetEntriesCmd *>(m_currentCmd.Get());
 			*cmd->outCount = 0;
 			SceInt32 taskId = m_session->SearchMessages(
-				m_groupId, cmd->offset, static_cast<SceInt32>(cmd->maxCount),
-				BuildFilterFlags(), 0, m_commId.c_str());
+				m_groupId, BuildFilterFlags(), static_cast<SceInt32>(cmd->maxCount),
+				cmd->offset, m_commId.c_str());
 			if (taskId >= 0) {
 				WaitApiTask(taskId);
 				cmd->result = m_asyncResult;
@@ -755,7 +751,7 @@ void NpMessageLibThread::EntryFunction()
 			paf::common::SharedPtr<paf::File> attachFile;
 			if (cmd->result == 0 &&
 			    m_session->OpenAttachment(m_groupId, uidStr, info.messageKind,
-						      NULL, &attachFile) == msg_api::MSG_API_ERROR_NOT_FOUND) {
+						      &attachFile, NULL) == msg_api::MSG_API_ERROR_NOT_FOUND) {
 				if (sce_paf_strlen(reinterpret_cast<const char *>(cmd->outEntry->from.handle.data)) == 0)
 					cmd->result = SCE_NP_MESSAGE_ERROR_NO_DATA;
 			}

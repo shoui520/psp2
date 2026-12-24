@@ -33,12 +33,6 @@
 
 #define CAMERAIMPORT_MAX(a, b)	((b) < (a) ? (a) : (b))
 
-/* the argument of the two-argument Init (SceCommonDialog_FEBF87EB) */
-typedef struct CameraImportDialogInitArg {
-	SceUInt32 priority;
-	SceUInt8 reserved[32];
-} CameraImportDialogInitArg;
-
 typedef CommonDialogApiScope<CommonDialogCameraImportParam, COMMON_DIALOG_TYPE_CAMERAIMPORT,
 			     CAMERAIMPORT_DIALOG_ERROR_NO_WORK_MEMORY,
 			     CAMERAIMPORT_DIALOG_ERROR_API_NAME> CameraImportApiScope;

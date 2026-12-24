@@ -79,7 +79,7 @@ void OnlineIdInputPage::SubmitOnlineId()
 	if (m_textBox != NULL)
 		m_textBox->GetString(textW);
 
-	paf::string onlineId = si_core::Utf16ToUtf8(textW);
+	paf::string onlineId = msg_api::Utf16ToUtf8(textW);
 	if (onlineId.empty())
 		return;
 
@@ -109,7 +109,7 @@ void OnlineIdInputPage::SubmitOnlineId()
 		const wchar_t *rule3 = plugin->GetString(paf::IDParam(0x780F5C22u));
 
 		paf::wstring msgBody;
-		si_core::FormatWStringV(msgBody, L"%s\n\n%s%s\n%s%s\n%s%s",
+		msg_api::AssignFormat(msgBody, L"%s\n\n%s%s\n%s%s\n%s%s",
 					hdr != NULL ? hdr : L"",
 					bullet != NULL ? bullet : L"",
 					rule1 != NULL ? rule1 : L"",
@@ -158,7 +158,7 @@ SceInt32 OnlineIdInputPage::OnEvent(IntrusivePtr<DialogEvent> ev)
 					const wchar_t *fmtText = app->GetPlugin()->GetString(
 						paf::IDParam(0x74D14C19u));
 					paf::wstring msgBody;
-					si_core::FormatWStringV(msgBody, L"%s\n%s",
+					msg_api::AssignFormat(msgBody, L"%s\n%s",
 								fmtText != NULL ? fmtText : L"",
 								onlineIdW.c_str());
 					IntrusivePtr<DialogCtrlBase> ctrl(

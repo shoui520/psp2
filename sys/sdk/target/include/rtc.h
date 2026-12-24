@@ -87,6 +87,17 @@ int sceRtcFormatRFC3339LocalTime(char *pszDateTime, const SceRtcTick *pUtc);
 int sceRtcParseRFC3339(SceRtcTick *pUtc, const char *pszDateTime);
 int sceRtcParseDateTime(SceRtcTick *pUtc, const char *pszDateTime);
 
+/* Set microsecond field(0-999999) */
+static __inline__ int sceRtcSetMicrosecond(SceDateTime *pTime, int microsecond)
+{
+	if (pTime == SCE_NULL)
+		return SCE_RTC_ERROR_INVALID_POINTER;
+	if (microsecond < 0 || microsecond > 999999)
+		return SCE_RTC_ERROR_INVALID_MICROSECOND;
+	pTime->microsecond = (unsigned int)microsecond;
+	return 0;
+}
+
 #if defined(_LANGUAGE_C_PLUS_PLUS)||defined(__cplusplus)||defined(c_plusplus)
 }
 #endif	/* defined(_LANGUAGE_C_PLUS_PLUS)||defined(__cplusplus)||defined(c_plusplus) */

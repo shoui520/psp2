@@ -19,15 +19,71 @@ int SceNpManager_A775A452(void);
 namespace msg_api {
 
 MsgApiCore::MsgApiCore(MsgApiCallback cb, void *userData)
-	: m_flags(0)
-	, m_paths(NULL)
+	: m_paths(NULL)
 	, m_db(NULL)
 	, m_uid(NULL)
 	, m_ipmi(NULL)
 	, m_cb(cb)
 	, m_userData(userData)
 {
-	sce_paf_memset(&m_selfNpOnlineId, 0, sizeof(m_selfNpOnlineId));
+}
+
+void MsgApiCore::Term()
+{
+	IntrusivePtr<SearchWorker> search;
+	IntrusivePtr<SendWorker> send;
+	IntrusivePtr<ReceiveWorker> recv;
+
+	if (m_searchWorker) {
+		search = m_searchWorker;
+		m_searchWorker = NULL;
+	}
+	if (m_sendWorker) {
+		send = m_sendWorker;
+		m_sendWorker = NULL;
+	}
+	if (m_recvWorker) {
+		recv = m_recvWorker;
+		m_recvWorker = NULL;
+	}
+
+	if (search) {
+		search->StopWorker();
+		search = NULL;
+	}
+	if (send) {
+		send->StopWorker();
+		send = NULL;
+	}
+	if (recv) {
+		recv->StopWorker();
+		recv = NULL;
+	}
+
+	if (m_masterWorker) {
+		IntrusivePtr<MasterWorker> master = m_masterWorker;
+		m_masterWorker = NULL;
+		master->StopWorker();
+	}
+
+	if (m_ipmi != NULL) {
+		m_ipmi->Stop();
+		delete m_ipmi;
+		m_ipmi = NULL;
+	}
+	if (m_uid != NULL) {
+		delete m_uid;
+		m_uid = NULL;
+	}
+	if (m_db != NULL) {
+		m_db->Close();
+		delete m_db;
+		m_db = NULL;
+	}
+	if (m_paths != NULL) {
+		delete m_paths;
+		m_paths = NULL;
+	}
 }
 
 MsgApiCore::~MsgApiCore()
@@ -35,95 +91,52 @@ MsgApiCore::~MsgApiCore()
 	Term();
 }
 
-SceInt32 MsgApiCore::Init(SceUInt32 flags)
+SceInt32 MsgApiCore::Init()
 {
-	m_flags = flags;
+	m_clientVersion = 1;
 
 	if (m_paths == NULL) {
-		m_paths = new PathConfig();
+		m_paths = new PathConfig(this);
 		if (m_paths == NULL)
-			return (SceInt32)0x8068620Fu;
-		SceInt32 ret = m_paths->Init(flags);
-		if (ret != 0)
-			return ret;
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (m_db == NULL) {
-		m_db = new MsgApiDb();
+		m_db = new MsgApiDb(this);
 		if (m_db == NULL)
-			return (SceInt32)0x8068620Fu;
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (m_uid == NULL) {
 		m_uid = new UniqueId();
 		if (m_uid == NULL || !m_uid->IsValid())
-			return (SceInt32)0x8068620Fu;
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (!m_masterWorker) {
-		m_masterWorker.Reset(new MasterWorker(this));
-		if (!m_masterWorker || !m_masterWorker->StartWorker())
-			return (SceInt32)0x8068620Fu;
+		m_masterWorker = new MasterWorker(this);
+		if (!m_masterWorker || !m_masterWorker->IsReady())
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (!m_recvWorker) {
-		m_recvWorker.Reset(new ReceiveWorker(this));
-		if (!m_recvWorker || !m_recvWorker->StartWorker())
-			return (SceInt32)0x8068620Fu;
+		m_recvWorker = new ReceiveWorker(this);
+		if (!m_recvWorker || !m_recvWorker->IsReady())
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (!m_sendWorker) {
-		m_sendWorker.Reset(new SendWorker(this));
-		if (!m_sendWorker || !m_sendWorker->StartWorker())
-			return (SceInt32)0x8068620Fu;
+		m_sendWorker = new SendWorker(this);
+		if (!m_sendWorker || !m_sendWorker->IsReady())
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	if (!m_searchWorker) {
-		m_searchWorker.Reset(new SearchWorker(this));
-		if (!m_searchWorker || !m_searchWorker->StartWorker())
-			return (SceInt32)0x8068620Fu;
+		m_searchWorker = new SearchWorker(this);
+		if (!m_searchWorker || !m_searchWorker->IsReady())
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
-	return 0;
-}
-
-SceInt32 MsgApiCore::Term()
-{
-	IntrusivePtr<SearchWorker> search = m_searchWorker;
-	m_searchWorker.Reset(NULL);
-	IntrusivePtr<SendWorker> send = m_sendWorker;
-	m_sendWorker.Reset(NULL);
-	IntrusivePtr<ReceiveWorker> recv = m_recvWorker;
-	m_recvWorker.Reset(NULL);
-
-	if (search)
-		search->StopWorker();
-	if (send)
-		send->StopWorker();
-	if (recv)
-		recv->StopWorker();
-
-	IntrusivePtr<MasterWorker> master = m_masterWorker;
-	m_masterWorker.Reset(NULL);
-	if (master)
-		master->StopWorker();
-
-	if (m_ipmi != NULL) {
-		delete m_ipmi;
-		m_ipmi = NULL;
-	}
-	if (m_db != NULL) {
-		delete m_db;
-		m_db = NULL;
-	}
-	if (m_uid != NULL) {
-		delete m_uid;
-		m_uid = NULL;
-	}
-	if (m_paths != NULL) {
-		delete m_paths;
-		m_paths = NULL;
-	}
 	return 0;
 }
 
@@ -147,7 +160,7 @@ SceInt32 MsgApiCore::ConnectIpmi(SceInt32 budget)
 	if (m_ipmi == NULL) {
 		m_ipmi = new IpmiClient();
 		if (m_ipmi == NULL)
-			return (SceInt32)0x8068620Fu;
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	SceInt32 ret = m_ipmi->Start(budget, this);

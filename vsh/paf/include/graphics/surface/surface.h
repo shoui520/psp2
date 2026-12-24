@@ -539,6 +539,14 @@ public:
 		*top = m_margin_top;
 	}
 
+	void SetMargin(uint32_t left, uint32_t bottom, uint32_t right, uint32_t top)
+	{
+		m_margin_left = left;
+		m_margin_bottom = bottom;
+		m_margin_right = right;
+		m_margin_top = top;
+	}
+
 	/* the size of the texture the surface is in, across and down (names ours) */
 	int16_t GetTexWidth() const
 	{
@@ -728,5 +736,22 @@ SceGxmTextureFormat GetTextureFormat(ImageMode format, bool reserved);
 extern "C" int32_t ScePafGraphics_D811125C(paf::graph::Surface *surface, int32_t page,
 					   const void *src, ImageOrder src_order,
 					   int32_t line_bytes, int32_t level);
+
+#ifdef PAF_INTRUSIVE_PTR_SWAP_ASSIGN
+/* the surfaces' pointers are assigned as libpaf does it, whatever the application's own do */
+template<>
+inline paf::intrusive_ptr<paf::graph::Surface> &
+paf::intrusive_ptr<paf::graph::Surface>::operator=(const intrusive_ptr &src)
+{
+	if (src.m_ptr != m_ptr) {
+		if (m_ptr != NULL)
+			m_ptr->Release();
+		m_ptr = src.m_ptr;
+		if (m_ptr != NULL)
+			m_ptr->AddRef();
+	}
+	return *this;
+}
+#endif
 
 #endif

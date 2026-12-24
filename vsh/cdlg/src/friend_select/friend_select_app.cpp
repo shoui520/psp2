@@ -29,12 +29,10 @@ using namespace paf::inputdevice;
 using namespace paf::thread;
 using namespace paf::ui;
 
-class FriendSelectFlow;
-class FriendSelectApp;
 
-static FriendSelectApp *s_selectApp = NULL;
+FriendSelectApp *g_friendSelectApp = NULL;
 static FriendSelectSingleData *s_singleData = NULL;
-static FriendSelectMultiData *s_multiData = NULL;
+FriendSelectMultiData *g_friendSelectMultiData = NULL;
 static int32_t s_transitionMode = 1;
 
 /* ========================================================================= */
@@ -43,8 +41,11 @@ static int32_t s_transitionMode = 1;
 
 class FriendSelectSingleData {
 public:
-	FriendSelectSingleData();
-	virtual ~FriendSelectSingleData();
+	inline __attribute__((always_inline)) FriendSelectSingleData()
+		: m_listCache(), m_outputNpId(NULL)
+	{
+	}
+	virtual ~FriendSelectSingleData() {}
 
 	void SetOutputBuffer(SceNpId *dst);
 	int32_t SelectAt(int32_t index);
@@ -77,7 +78,7 @@ public:
 	virtual void Abort();
 	virtual void OpenPage();
 	virtual void ClosePage(int32_t result);
-	virtual void OnPageCreated();
+	virtual void OnPageCreated() = 0;
 	virtual void OnPageDestroyed();
 	virtual void OnPageClosing();
 	virtual void OnHeaderAction(int32_t action, void *arg);
@@ -93,7 +94,7 @@ public:
 
 class FriendSelectInitTask : public FriendSelectTaskBase {
 public:
-	FriendSelectInitTask();
+	FriendSelectInitTask() : FriendSelectTaskBase() {}
 	virtual ~FriendSelectInitTask();
 
 	virtual void Start(Callback1<int32_t> *callback);
@@ -203,22 +204,6 @@ public:
 	int32_t m_result;
 };
 
-class FriendSelectApp {
-public:
-	explicit FriendSelectApp(Plugin *plugin);
-	virtual ~FriendSelectApp();
-
-	void OnFlowDone(int32_t result, void *arg);
-	void Start();
-	void Abort();
-
-	Plugin *m_plugin;
-	FriendSelectFlow *m_flow;
-	Mutex m_mutex;
-	int32_t m_mode;
-	uint32_t m_bgColor;
-};
-
 /* ========================================================================= */
 /* FriendSelectApp & global plugin app entrypoints                           */
 /* ========================================================================= */
@@ -291,53 +276,53 @@ void FriendSelectApp::Abort()
 
 void FriendSelectAppCreate(Plugin *plugin)
 {
-	s_selectApp = new FriendSelectApp(plugin);
+	g_friendSelectApp = new FriendSelectApp(plugin);
 	FriendSelectWebApiInit();
 }
 
 void FriendSelectAppDestroy(void)
 {
-	if (s_selectApp != NULL) {
-		s_selectApp->m_mutex.Lock();
-		s_selectApp->m_mutex.Unlock();
+	if (g_friendSelectApp != NULL) {
+		g_friendSelectApp->m_mutex.Lock();
+		g_friendSelectApp->m_mutex.Unlock();
 	}
 	FriendSelectWebApiTerm();
-	if (s_selectApp != NULL) {
-		delete s_selectApp;
-		s_selectApp = NULL;
+	if (g_friendSelectApp != NULL) {
+		delete g_friendSelectApp;
+		g_friendSelectApp = NULL;
 	}
 }
 
 void FriendSelectAppStart(void)
 {
-	if (s_selectApp != NULL)
-		s_selectApp->Start();
+	if (g_friendSelectApp != NULL)
+		g_friendSelectApp->Start();
 }
 
 void FriendSelectAppAbort(void)
 {
-	if (s_selectApp != NULL)
-		s_selectApp->Abort();
-}
-
-Plugin *FriendSelectGetPlugin(void)
-{
-	return (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	if (g_friendSelectApp != NULL)
+		g_friendSelectApp->Abort();
 }
 
 int32_t FriendSelectGetMode(void)
 {
-	return (s_selectApp != NULL) ? s_selectApp->m_mode : -1;
+	return (g_friendSelectApp != NULL) ? g_friendSelectApp->m_mode : -1;
 }
 
 uint32_t FriendSelectGetBgColor(void)
 {
-	return (s_selectApp != NULL) ? s_selectApp->m_bgColor : FRIEND_SELECT_DEFAULT_BG_COLOR;
+	return (g_friendSelectApp != NULL) ? g_friendSelectApp->m_bgColor : FRIEND_SELECT_DEFAULT_BG_COLOR;
 }
 
 /* ========================================================================= */
 /* FriendSelectFlow & StateHolder specializations                            */
 /* ========================================================================= */
+
+/* called first by Flow::Start; does nothing (0x810BBF38 in ScePsnMail) */
+void FriendSelectDataInit(void)
+{
+}
 
 void FriendSelectDataTerm(void)
 {
@@ -375,6 +360,7 @@ void FriendSelectFlow::FinishFlow()
 void FriendSelectFlow::Start(Callback1<int32_t> *doneCallback)
 {
 	m_doneCallback = doneCallback;
+	FriendSelectDataInit();
 	Plugin *plugin = FriendSelectGetPlugin();
 	bool foundSort = false;
 	Plugin::Argument sortArg = plugin->GetArg("sort", &foundSort);
@@ -404,13 +390,13 @@ void FriendSelectFlow::Start(Callback1<int32_t> *doneCallback)
 			FinishFlow();
 			return;
 		}
-		s_multiData->SetExternalParam(mPtr);
-		if (s_multiData->m_maxSelectable == 0) {
+		g_friendSelectMultiData->SetExternalParam(mPtr);
+		if (g_friendSelectMultiData->m_maxSelectable == 0) {
 			m_result = -6;
 			FinishFlow();
 			return;
 		}
-		s_multiData->m_listCache.SetSortMode(sortMode);
+		g_friendSelectMultiData->m_listCache.SetSortMode(sortMode);
 	} else {
 		m_result = -4;
 		FinishFlow();
@@ -497,7 +483,7 @@ void FriendSelectEnvInit(void)
 	FriendSelectBgCreate();
 	FriendSelectHeaderBarInit();
 	FriendSelectErrorInit();
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	uint32_t prio = (uint32_t)plugin->m_draw_priority;
 	Environment *env = Framework::Instance()->GetEnvironmentInstance();
 	EntryRange range;
@@ -509,7 +495,7 @@ void FriendSelectEnvInit(void)
 void FriendSelectEnvTerm(void)
 {
 	Environment *env = Framework::Instance()->GetEnvironmentInstance();
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	uint32_t prio = (uint32_t)plugin->m_draw_priority;
 	const EntryRange *found = NULL;
 	if (ScePafWidget_F5842A6B(env, prio - 3U, &found) >= 0) {
@@ -525,13 +511,13 @@ void FriendSelectEnvTerm(void)
 
 const wchar_t *FriendSelectGetString(const IDParam &id)
 {
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	return plugin->GetString(id);
 }
 
 intrusive_ptr<Surface> FriendSelectGetTexture(const IDParam &id)
 {
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	return plugin->GetTexture(id);
 }
 
@@ -539,7 +525,7 @@ Scene *FriendSelectPageOpen(const IDParam &id, int32_t prioOffset)
 {
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = prioOffset;
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	Plugin::PageCloseParam closeParam;
 	plugin->PageClose(id, closeParam);
 	if (openParam.overwrite_draw_priority >= 0)
@@ -550,21 +536,21 @@ Scene *FriendSelectPageOpen(const IDParam &id, int32_t prioOffset)
 
 void FriendSelectPageClose(const IDParam &id)
 {
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	Plugin::PageCloseParam closeParam;
 	plugin->PageClose(id, closeParam);
 }
 
 void FriendSelectPageCloseAll(void)
 {
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	plugin->PageCloseAll();
 }
 
 void FriendSelectTemplateOpen(Widget *parent, const IDParam &id,
 			      const Plugin::TemplateOpenParam &param)
 {
-	Plugin *plugin = (s_selectApp != NULL) ? s_selectApp->m_plugin : NULL;
+	Plugin *plugin = (g_friendSelectApp != NULL) ? g_friendSelectApp->m_plugin : NULL;
 	plugin->TemplateOpen(parent, id, param);
 }
 
@@ -577,10 +563,6 @@ void FriendSelectDismissPopups(void)
 /* ========================================================================= */
 /* InitTask & CloseTask                                                      */
 /* ========================================================================= */
-
-FriendSelectInitTask::FriendSelectInitTask() : FriendSelectTaskBase()
-{
-}
 
 FriendSelectInitTask::~FriendSelectInitTask()
 {
@@ -654,7 +636,7 @@ void FriendSelectSinglePage::OnPageCreated()
 {
 	FriendSelectHeaderParam hparam;
 	hparam.showMultiControls = false;
-	hparam.actionCallback = new MemberCallback1<FriendSelectSinglePage, int32_t>(
+	hparam.actionCallback = new FriendSelectHeaderCallback<FriendSelectSinglePage>(
 		this, &FriendSelectSinglePage::OnHeaderAction);
 	m_header.Configure(hparam);
 
@@ -664,11 +646,11 @@ void FriendSelectSinglePage::OnPageCreated()
 	m_itemFactory = new FriendSelectItemFactory(
 		new MemberFuncCallback1<FriendSelectSinglePage, ListItem *, Widget *>(
 			this, &FriendSelectSinglePage::CreateItem),
-		new MemberCallback2<FriendSelectSinglePage, Widget *, int32_t>(
+		new FriendSelectItemBindCallback<FriendSelectSinglePage>(
 			this, &FriendSelectSinglePage::BindItem),
-		new MemberCallback2<FriendSelectSinglePage, Widget *, int32_t>(
+		new FriendSelectItemUnbindCallback<FriendSelectSinglePage>(
 			this, &FriendSelectSinglePage::UnbindItem),
-		new MemberCallback1<FriendSelectSinglePage, int32_t>(
+		new FriendSelectItemSelectCallback<FriendSelectSinglePage>(
 			this, &FriendSelectSinglePage::OnSelectItem));
 	m_listView->SetItemFactory(m_itemFactory);
 	m_listView->InsertSegment(0, 1);
@@ -881,11 +863,11 @@ void FriendSelectMultiPage::OnPageCreated()
 {
 	FriendSelectHeaderParam hparam;
 	hparam.showMultiControls = true;
-	hparam.actionCallback = new MemberCallback1<FriendSelectMultiPage, int32_t>(
+	hparam.actionCallback = new FriendSelectHeaderCallback<FriendSelectMultiPage>(
 		this, &FriendSelectMultiPage::OnHeaderAction);
 	m_header.Configure(hparam);
-	m_header.SetSelectedCount((int32_t)s_multiData->GetTotalSelectedCount());
-	m_header.SetMaxCount((int32_t)s_multiData->m_maxTotal);
+	m_header.SetSelectedCount((int32_t)g_friendSelectMultiData->GetTotalSelectedCount());
+	m_header.SetMaxCount((int32_t)g_friendSelectMultiData->m_maxTotal);
 
 	m_listView = (ListView *)m_scene->FindChild(IDParam(RCO_LIST_VIEW), 0);
 	m_emptyText = m_scene->FindChild(IDParam(RCO_EMPTY_TEXT), 0);
@@ -893,18 +875,18 @@ void FriendSelectMultiPage::OnPageCreated()
 	m_itemFactory = new FriendSelectItemFactory(
 		new MemberFuncCallback1<FriendSelectMultiPage, ListItem *, Widget *>(
 			this, &FriendSelectMultiPage::CreateItem),
-		new MemberCallback2<FriendSelectMultiPage, Widget *, int32_t>(
+		new FriendSelectItemBindCallback<FriendSelectMultiPage>(
 			this, &FriendSelectMultiPage::BindItem),
-		new MemberCallback2<FriendSelectMultiPage, Widget *, int32_t>(
+		new FriendSelectItemUnbindCallback<FriendSelectMultiPage>(
 			this, &FriendSelectMultiPage::UnbindItem),
-		new MemberCallback1<FriendSelectMultiPage, int32_t>(
+		new FriendSelectItemSelectCallback<FriendSelectMultiPage>(
 			this, &FriendSelectMultiPage::OnToggleItem));
 	m_listView->SetItemFactory(m_itemFactory);
 	m_listView->InsertSegment(0, 1);
 	m_listView->SetFocusDirectionWidget(1, FriendSelectHeaderGetButton(4));
 	m_emptyText->Hide(0xFF, NULL, NULL, 0.0f);
 
-	FriendListCache &cache = s_multiData->m_listCache;
+	FriendListCache &cache = g_friendSelectMultiData->m_listCache;
 	m_header.SetSortMode(cache.m_sortMode);
 	m_header.SetUpdating(true);
 	m_header.SetClearEnabled(false, false);
@@ -927,13 +909,13 @@ void FriendSelectMultiPage::OnPageDestroyed()
 void FriendSelectMultiPage::RefreshList()
 {
 	m_listView->BlockSync();
-	int32_t total = s_multiData->m_listCache.m_totalResults;
+	int32_t total = g_friendSelectMultiData->m_listCache.m_totalResults;
 	int32_t curNum = m_listView->GetCellNum(0);
 	if (total != 0) {
 		m_emptyText->Hide(0xFF, NULL, NULL, 0.0f);
 		m_listView->Show(0xFF, NULL, NULL, 0.0f);
 	} else {
-		s_multiData->ClearSelection();
+		g_friendSelectMultiData->ClearSelection();
 		m_listView->Hide(0xFF, NULL, NULL, 0.0f);
 		m_emptyText->Show(0xFF, NULL, NULL, 0.0f);
 	}
@@ -961,7 +943,7 @@ void FriendSelectMultiPage::OnHeaderAction(int32_t action, void *arg)
 		return;
 	switch (action) {
 	case 0:
-		s_multiData->ClearSelection();
+		g_friendSelectMultiData->ClearSelection();
 		ClosePage(-1);
 		break;
 	case 1: {
@@ -974,14 +956,14 @@ void FriendSelectMultiPage::OnHeaderAction(int32_t action, void *arg)
 		openArg.items[0].label = (sortByIdStr != NULL) ? sortByIdStr : L"";
 		const wchar_t *sortByStatusStr = FriendSelectGetString(IDParam(RCO_STR_SORT_BY_STATUS));
 		openArg.items[1].label = (sortByStatusStr != NULL) ? sortByStatusStr : L"";
-		openArg.selectedIndex = (s_multiData->m_listCache.m_sortMode != 0) ? 1 : 0;
-		openArg.callback = new MemberCallback1<FriendSelectMultiPage, int32_t>(
+		openArg.selectedIndex = (g_friendSelectMultiData->m_listCache.m_sortMode != 0) ? 1 : 0;
+		openArg.callback = new PopupMemberCallback1<FriendSelectMultiPage, int32_t>(
 			this, &FriendSelectMultiPage::OnSortMenuSelected);
 		FriendLibPopupOpen(openArg);
 		break;
 	}
 	case 2: {
-		FriendListCache &cache = s_multiData->m_listCache;
+		FriendListCache &cache = g_friendSelectMultiData->m_listCache;
 		m_header.SetUpdating(true);
 		m_header.SetClearEnabled(false, false);
 		m_header.SetOkEnabled(false, false);
@@ -1001,16 +983,16 @@ void FriendSelectMultiPage::OnHeaderAction(int32_t action, void *arg)
 		break;
 	}
 	case 3: {
-		s_multiData->ClearSelection();
+		g_friendSelectMultiData->ClearSelection();
 		RefreshList();
-		bool hasSel = (s_multiData->GetSelectedCount() != 0);
+		bool hasSel = (g_friendSelectMultiData->GetSelectedCount() != 0);
 		m_header.SetClearEnabled(hasSel, true);
 		m_header.SetOkEnabled(hasSel, true);
-		m_header.SetSelectedCount((int32_t)s_multiData->GetTotalSelectedCount());
+		m_header.SetSelectedCount((int32_t)g_friendSelectMultiData->GetTotalSelectedCount());
 		break;
 	}
 	case 4:
-		s_multiData->CommitSelection();
+		g_friendSelectMultiData->CommitSelection();
 		ClosePage(0);
 		break;
 	default:
@@ -1036,9 +1018,9 @@ ListItem *FriendSelectMultiPage::CreateItem(Widget *parent, void *arg)
 void FriendSelectMultiPage::BindItem(Widget *widget, int32_t index, void *arg)
 {
 	(void)arg;
-	if (s_multiData == NULL)
+	if (g_friendSelectMultiData == NULL)
 		return;
-	FriendListCache &cache = s_multiData->m_listCache;
+	FriendListCache &cache = g_friendSelectMultiData->m_listCache;
 	const FriendUserProfile &prof = cache.GetProfileAt(index);
 	FriendSelectBindItemWidget(widget, prof);
 	if (prof.m_relation == FRIEND_RELATION_NONE && !FriendLibIsTaskRunning()) {
@@ -1052,8 +1034,8 @@ void FriendSelectMultiPage::BindItem(Widget *widget, int32_t index, void *arg)
 void FriendSelectMultiPage::UnbindItem(Widget *widget, int32_t index, void *arg)
 {
 	(void)arg;
-	if (s_multiData != NULL) {
-		const FriendUserProfile &prof = s_multiData->m_listCache.GetProfileAt(index);
+	if (g_friendSelectMultiData != NULL) {
+		const FriendUserProfile &prof = g_friendSelectMultiData->m_listCache.GetProfileAt(index);
 		FriendSelectUnbindItemWidget(widget, prof);
 	}
 }
@@ -1061,20 +1043,20 @@ void FriendSelectMultiPage::UnbindItem(Widget *widget, int32_t index, void *arg)
 void FriendSelectMultiPage::OnToggleItem(int32_t index, void *arg)
 {
 	(void)arg;
-	if (s_multiData == NULL)
+	if (g_friendSelectMultiData == NULL)
 		return;
-	int32_t res = s_multiData->ToggleAt(index);
+	int32_t res = g_friendSelectMultiData->ToggleAt(index);
 	if (res == FRIEND_SELECT_ERROR_NOMEM) {
-		const FriendUserProfile &prof = s_multiData->m_listCache.GetProfileAt(index);
+		const FriendUserProfile &prof = g_friendSelectMultiData->m_listCache.GetProfileAt(index);
 		ListItem *item = m_listView->GetListItem(0, index);
 		if (item != NULL)
 			FriendSelectBindItemWidget(item->GetChild(0), prof);
 		FriendSelectErrorShow(FRIEND_SELECT_ERROR_MAX_SELECTED, NULL);
 	} else if (res >= 0) {
-		bool hasSel = (s_multiData->GetSelectedCount() != 0);
+		bool hasSel = (g_friendSelectMultiData->GetSelectedCount() != 0);
 		m_header.SetClearEnabled(hasSel, true);
 		m_header.SetOkEnabled(hasSel, true);
-		m_header.SetSelectedCount((int32_t)s_multiData->GetTotalSelectedCount());
+		m_header.SetSelectedCount((int32_t)g_friendSelectMultiData->GetTotalSelectedCount());
 	}
 }
 
@@ -1088,7 +1070,7 @@ void FriendSelectMultiPage::OnListFetched(int32_t result, void *arg)
 			ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
 			targetIdx = (item != NULL) ? item->GetCellIndex() : 0;
 		}
-		FriendListCache &cache = s_multiData->m_listCache;
+		FriendListCache &cache = g_friendSelectMultiData->m_listCache;
 		if (cache.GetProfileAt(targetIdx).m_relation == FRIEND_RELATION_NONE) {
 			FriendLibStartTask(new FriendListFetchJob(
 				&cache, targetIdx,
@@ -1101,10 +1083,10 @@ void FriendSelectMultiPage::OnListFetched(int32_t result, void *arg)
 	m_header.SetUpdating(false);
 	if (result >= 0) {
 		RefreshList();
-		bool hasSel = (s_multiData->GetSelectedCount() != 0);
+		bool hasSel = (g_friendSelectMultiData->GetSelectedCount() != 0);
 		m_header.SetClearEnabled(hasSel, true);
 		m_header.SetOkEnabled(hasSel, true);
-		m_header.SetSelectedCount((int32_t)s_multiData->GetTotalSelectedCount());
+		m_header.SetSelectedCount((int32_t)g_friendSelectMultiData->GetTotalSelectedCount());
 		if (m_restoreIndex >= 0) {
 			m_listView->SetFocus(0, m_restoreIndex, (ListView::FocusAlignType)1, NULL);
 			m_restoreIndex = -1;
@@ -1112,11 +1094,11 @@ void FriendSelectMultiPage::OnListFetched(int32_t result, void *arg)
 	} else {
 		int32_t cellNum = m_listView->GetCellNum(0);
 		m_listView->DeleteCell(0, 0, (uint32_t)cellNum);
-		s_multiData->m_listCache.ClearAll();
-		bool hasSel = (s_multiData->GetSelectedCount() != 0);
+		g_friendSelectMultiData->m_listCache.ClearAll();
+		bool hasSel = (g_friendSelectMultiData->GetSelectedCount() != 0);
 		m_header.SetClearEnabled(hasSel, true);
 		m_header.SetOkEnabled(hasSel, true);
-		m_header.SetSelectedCount((int32_t)s_multiData->GetTotalSelectedCount());
+		m_header.SetSelectedCount((int32_t)g_friendSelectMultiData->GetTotalSelectedCount());
 		FriendSelectErrorShow(result, NULL);
 	}
 }
@@ -1126,7 +1108,7 @@ void FriendSelectMultiPage::OnSortMenuSelected(int32_t choice, void *arg)
 	(void)arg;
 	if (choice < 0)
 		return;
-	FriendListCache &cache = s_multiData->m_listCache;
+	FriendListCache &cache = g_friendSelectMultiData->m_listCache;
 	m_header.SetUpdating(true);
 	int32_t cellNum = m_listView->GetCellNum(0);
 	m_listView->DeleteCell(0, 0, (uint32_t)cellNum);
@@ -1149,14 +1131,6 @@ void FriendSelectMultiPage::OnSortMenuSelected(int32_t choice, void *arg)
 /* ========================================================================= */
 /* Session data objects (FriendSelectSingleData, FriendSelectMultiData)      */
 /* ========================================================================= */
-
-FriendSelectSingleData::FriendSelectSingleData() : m_listCache(), m_outputNpId(NULL)
-{
-}
-
-FriendSelectSingleData::~FriendSelectSingleData()
-{
-}
 
 void FriendSelectSingleData::SetOutputBuffer(SceNpId *dst)
 {
@@ -1281,38 +1255,18 @@ void FriendSelectSingleDataDestroy(void)
 	}
 }
 
-FriendSelectSingleData *FriendSelectGetSingleData(void)
-{
-	return s_singleData;
-}
-
 void FriendSelectMultiDataCreate(void)
 {
-	if (s_multiData == NULL)
-		s_multiData = new FriendSelectMultiData();
+	if (g_friendSelectMultiData == NULL)
+		g_friendSelectMultiData = new FriendSelectMultiData();
 }
 
 void FriendSelectMultiDataDestroy(void)
 {
-	if (s_multiData != NULL) {
-		delete s_multiData;
-		s_multiData = NULL;
+	if (g_friendSelectMultiData != NULL) {
+		delete g_friendSelectMultiData;
+		g_friendSelectMultiData = NULL;
 	}
-}
-
-FriendSelectMultiData *FriendSelectGetMultiData(void)
-{
-	return s_multiData;
-}
-
-uint32_t FriendSelectGetMultiMaxTotal(void)
-{
-	return (s_multiData != NULL) ? s_multiData->m_maxTotal : 0;
-}
-
-bool FriendSelectMultiIsSelected(const FriendUserProfile &profile)
-{
-	return (s_multiData != NULL) && s_multiData->IsSelected(profile);
 }
 
 void FriendSelectSetTransitionMode(int32_t mode)
@@ -1416,10 +1370,6 @@ void FriendSelectPageBase::ClosePage(int32_t result)
 	Lock(127);
 	OnPageClosing();
 	BeginCloseTransition();
-}
-
-void FriendSelectPageBase::OnPageCreated()
-{
 }
 
 void FriendSelectPageBase::OnPageDestroyed()

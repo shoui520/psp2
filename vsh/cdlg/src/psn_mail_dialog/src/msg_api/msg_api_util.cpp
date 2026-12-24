@@ -11,23 +11,23 @@
 
 namespace msg_api {
 
-static void *(*s_allocFn)(size_t) = sce_paf_malloc;
-static void *(*s_reallocFn)(void *, size_t) = sce_paf_realloc;
-static void (*s_freeFn)(void *) = sce_paf_free;
+void *(*g_allocFn)(size_t) = sce_paf_malloc;
+void *(*g_reallocFn)(void *, size_t) = sce_paf_realloc;
+void (*g_freeFn)(void *) = sce_paf_free;
 
 void *Alloc(SceSize size)
 {
-	return s_allocFn(size);
+	return g_allocFn(size);
 }
 
 void *Realloc(void *ptr, SceSize size)
 {
-	return s_reallocFn(ptr, size);
+	return g_reallocFn(ptr, size);
 }
 
 void Free(void *ptr)
 {
-	s_freeFn(ptr);
+	g_freeFn(ptr);
 }
 
 UniqueId::UniqueId()
@@ -123,12 +123,16 @@ SceInt32 FileStream::Seek(SceInt32 offset, SceInt32 whence)
 {
 	if (m_fd == -1)
 		return -3;
-	int sceWhence = SCE_SEEK_SET;
-	if (whence == 1)
-		sceWhence = SCE_SEEK_CUR;
-	else if (whence == 2)
-		sceWhence = SCE_SEEK_END;
-	return static_cast<SceInt32>(sceIoLseek(m_fd, static_cast<SceOff>(offset), sceWhence));
+	switch (whence) {
+	case 0:
+		return sceIoLseek(m_fd, offset, SCE_SEEK_SET);
+	case 1:
+		return sceIoLseek(m_fd, offset, SCE_SEEK_CUR);
+	case 2:
+		return sceIoLseek(m_fd, offset, SCE_SEEK_END);
+	default:
+		return -1;
+	}
 }
 
 SceInt32 FileStream::GetSize()
@@ -155,14 +159,18 @@ SqliteStmt::~SqliteStmt()
 IntrusivePtr<SqliteResult> SqliteStmt::Execute()
 {
 	IntrusivePtr<SqliteResult> out;
-	if (m_stmt == NULL)
-		return out;
-
-	int rc = sqlite3_step(m_stmt);
-	if (rc == SQLITE_ROW)
-		out.Reset(new SqliteResult(this, m_stmt, false));
-	else if (rc == SQLITE_DONE)
-		out.Reset(new SqliteResult(this, m_stmt, true));
+	if (m_stmt != NULL) {
+		switch (sqlite3_step(m_stmt)) {
+		case SQLITE_ROW:
+			out = IntrusivePtr<SqliteResult>(new SqliteResult(this, m_stmt, false));
+			break;
+		case SQLITE_DONE:
+			out = IntrusivePtr<SqliteResult>(new SqliteResult(this, m_stmt, true));
+			break;
+		default:
+			break;
+		}
+	}
 	return out;
 }
 
@@ -203,12 +211,18 @@ SceInt32 SqliteDb::Open(const char *path, SceInt32 flags)
 		return SQLITE_ERROR;
 
 	int sqliteFlags = 0;
-	if (flags == DB_OPEN_READONLY)
+	switch (flags) {
+	case DB_OPEN_READONLY:
 		sqliteFlags = 0x10000001;
-	else if (flags == DB_OPEN_RDWR)
+		break;
+	case DB_OPEN_RDWR:
 		sqliteFlags = 0x10000006;
+		break;
+	default:
+		break;
+	}
 
-	sqlite3 *db = NULL;
+	sqlite3 *db;
 	int rc = sqlite3_open_v2(path, &db, sqliteFlags, NULL);
 	if (rc == SQLITE_OK) {
 		m_db = db;
@@ -220,12 +234,11 @@ SceInt32 SqliteDb::Open(const char *path, SceInt32 flags)
 IntrusivePtr<SqliteStmt> SqliteDb::Prepare(const char *sql)
 {
 	IntrusivePtr<SqliteStmt> out;
-	if (m_db == NULL)
-		return out;
-
-	sqlite3_stmt *stmt = NULL;
-	if (sqlite3_prepare(m_db, sql, -1, &stmt, NULL) == SQLITE_OK)
-		out.Reset(new SqliteStmt(stmt));
+	if (m_db != NULL) {
+		sqlite3_stmt *stmt;
+		if (sqlite3_prepare(m_db, sql, -1, &stmt, NULL) == SQLITE_OK)
+			out = IntrusivePtr<SqliteStmt>(new SqliteStmt(stmt));
+	}
 	return out;
 }
 
@@ -234,12 +247,11 @@ IntrusivePtr<SqliteBlobStream> SqliteDb::OpenBlob(const char *dbName, const char
 						  SceInt32 flags, ISyncObject *lock)
 {
 	IntrusivePtr<SqliteBlobStream> out;
-	if (m_db == NULL)
-		return out;
-
-	sqlite3_blob *blob = NULL;
-	if (sqlite3_blob_open(m_db, dbName, tableName, colName, rowId, flags, &blob) == SQLITE_OK)
-		out.Reset(new SqliteBlobStream(blob, lock));
+	if (m_db != NULL) {
+		sqlite3_blob *blob;
+		if (sqlite3_blob_open(m_db, dbName, tableName, colName, rowId, flags, &blob) == SQLITE_OK)
+			out = IntrusivePtr<SqliteBlobStream>(new SqliteBlobStream(blob, lock));
+	}
 	return out;
 }
 
@@ -265,12 +277,15 @@ bool SqliteResult::Next()
 	if (m_atEnd)
 		return false;
 
-	int rc = sqlite3_step(m_rawStmt);
-	if (rc == SQLITE_ROW)
+	switch (sqlite3_step(m_rawStmt)) {
+	case SQLITE_ROW:
 		return true;
-	if (rc == SQLITE_DONE) {
+	case SQLITE_DONE:
 		m_atEnd = true;
-		m_stmt.Reset(NULL);
+		m_stmt = NULL;
+		break;
+	default:
+		break;
 	}
 	return false;
 }
@@ -306,29 +321,21 @@ SqliteBlobStream::SqliteBlobStream(sqlite3_blob *blob, ISyncObject *lock)
 
 SqliteBlobStream::~SqliteBlobStream()
 {
-	if (m_blob != NULL) {
+	if (m_blob != NULL)
 		sqlite3_blob_close(m_blob);
-		m_blob = NULL;
-	}
-	if (m_lock != NULL) {
+	if (m_lock != NULL)
 		m_lock->Signal();
-		m_lock = NULL;
-	}
 }
 
 SceInt32 SqliteBlobStream::Read(void *buf, SceSize size)
 {
-	SceInt32 total = GetSize();
-	SceInt64 pos = m_pos;
-	if (static_cast<SceInt64>(size) > static_cast<SceInt64>(total) - pos) {
-		total = GetSize();
-		pos = m_pos;
-		size = static_cast<SceSize>(static_cast<SceInt64>(total) - pos);
-	}
-	if (sqlite3_blob_read(m_blob, buf, static_cast<int>(size), static_cast<int>(pos)) != SQLITE_OK)
+	SceInt32 readSize = size;
+	if (GetSize() - m_pos < size)
+		readSize = GetSize() - m_pos;
+	if (sqlite3_blob_read(m_blob, buf, readSize, m_pos) != SQLITE_OK)
 		return -7;
-	m_pos += static_cast<SceInt32>(size);
-	return static_cast<SceInt32>(size);
+	m_pos += readSize;
+	return readSize;
 }
 
 SceInt32 SqliteBlobStream::Write(const void *buf, SceSize size)
@@ -341,21 +348,28 @@ SceInt32 SqliteBlobStream::Write(const void *buf, SceSize size)
 
 SceInt32 SqliteBlobStream::Seek(SceInt32 offset, SceInt32 whence)
 {
-	if (whence == 0) {
+	(void)whence;
+	/* Sony selects the mode with the offset, not with whence */
+	switch (offset) {
+	case 0:
 		m_pos = offset;
-	} else if (whence == 1) {
+		break;
+	case 1: {
 		m_pos += offset;
-		SceInt32 total = GetSize();
+		SceInt32 size = GetSize();
 		if (m_pos < 0)
 			m_pos = 0;
-		else if (m_pos > total)
-			m_pos = total;
-	} else if (whence == 2) {
-		SceInt32 total = GetSize();
-		SceInt32 adj = (offset < 0) ? offset : 0;
-		m_pos = total + adj;
+		else if (m_pos > size)
+			m_pos = size;
+		break;
 	}
-	return static_cast<SceInt32>(m_pos);
+	case 2:
+		m_pos = GetSize() + ((offset < 0) ? offset : 0);
+		break;
+	default:
+		break;
+	}
+	return m_pos;
 }
 
 SceInt32 SqliteBlobStream::GetSize()

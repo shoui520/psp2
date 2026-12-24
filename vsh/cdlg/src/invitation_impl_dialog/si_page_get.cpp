@@ -170,7 +170,7 @@ void InvitationGetPage::UpdateUi()
 	if (m_titleNameText != NULL) {
 		IntrusivePtr<SiTitleInfo> ti = m_entry->GetTitleInfo();
 		if (ti.Get() != NULL && !ti->m_npTitleName.empty()) {
-			paf::wstring titleW = si_core::Utf8ToUtf16(ti->m_npTitleName);
+			paf::wstring titleW = msg_api::Utf8ToUtf16(ti->m_npTitleName);
 			m_titleNameText->SetString(titleW);
 		}
 	}
@@ -357,7 +357,7 @@ void InvitationGetPage::OnLaunchDecide()
 				    ? m_entry->GetInvitation()->GetInvitationId()
 				    : "";
 	paf::string uri;
-	si_core::FormatStringV(uri, "psgm:play?&npcommid=%s&titleid=%s&type=%s&uid=%s",
+	msg_api::AssignFormat(uri, "psgm:play?&npcommid=%s&titleid=%s&type=%s&uid=%s",
 			       commIdStr, titleIdStr, "INVITATION_MESSAGE", invId);
 
 	IntrusivePtr<SiTitleInfo> ti = m_entry->GetTitleInfo();

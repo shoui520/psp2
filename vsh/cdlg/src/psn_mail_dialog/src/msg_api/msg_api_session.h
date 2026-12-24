@@ -25,14 +25,13 @@ SceInt64 GetSentGroupId();
 /* paf::File adapter wrapping an IntrusivePtr<IStream> (32 bytes) */
 class StreamFile : public paf::File {
 public:
-	inline __attribute__((always_inline)) explicit StreamFile(const IntrusivePtr<IStream> &stream)
-		: m_asyncBusy(false)
-		, m_opened(false)
+	explicit StreamFile(IntrusivePtr<IStream> stream)
+		: m_opened(false)
 		, m_size(0)
 		, m_pos(0)
-		, m_asyncResult(0)
 		, m_stream(stream)
 	{
+		m_size = m_stream->GetSize();
 	}
 	virtual ~StreamFile() {}
 
@@ -62,80 +61,91 @@ private:
 	bool m_opened;                   /* +0x05 */
 	SceInt64 m_size;                 /* +0x08 */
 	SceInt32 m_pos;                  /* +0x10 */
-	SceInt32 m_asyncResult;          /* +0x14 */
+	SceUInt32 m_asyncResult;         /* +0x14 */
 	IntrusivePtr<IStream> m_stream;  /* +0x18 */
 };
 
-/* Parameter structure passed to MsgApiSession::SendMessage */
+/* Parameter structure passed to MsgApiSession::SendMessage (0xBC0) */
 struct MsgApiSendParam {
-	SceInt32 sendMode;               /* +0x000: 1=existing group, 2=new group, 3=invite/offer */
-	SceInt32 padding;                /* +0x004 */
-	SceUInt64 recipientCount;        /* +0x008 */
-	SceInt64 groupId;                /* +0x010 */
-	const SceNpId *recipients;       /* +0x018 */
-	const wchar_t *groupName;        /* +0x01C */
-	const wchar_t *body;             /* +0x020 */
-	SceUInt32 messageKind;           /* +0x024 */
-	MsgApiSendAuxData aux;           /* +0x028 */
+	SceInt32 sendMode;               /* +0x000: 1=existing group, 2=new group, 3=NP IDs */
+	union {
+		SceUInt64 groupId;       /* +0x008: mode 1 */
+		SceUInt32 recipientCount;/* +0x008: modes 2 and 3 */
+	} target;
+	union {
+		char onlineIds[99][17];  /* +0x010: mode 2 */
+		SceNpId npIds[16];       /* +0x010: mode 3 */
+	} recipients;
+	wchar_t groupName[129];          /* +0x6A4 */
+	SceUInt32 messageKind;           /* +0x7A8 */
+	wchar_t body[513];               /* +0x7AC */
+	const MsgApiSendSource *attachment; /* +0xBB0 */
+	const MsgApiSendSource *indexIcon;  /* +0xBB4 */
+	const MsgApiSendExtra *extra;    /* +0xBB8 */
 };
 
-/* Abstract session interface (matches Sony's 32-slot vtable @ 0x8106f754) */
+typedef char msg_api_check_send_param_size[(sizeof(MsgApiSendParam) == 0xBC0) ? 1 : -1];
+
+/* Abstract session interface (32-slot vtable) */
 class MsgApiSession {
 public:
-	static MsgApiSession *Create();
-	static void Destroy(MsgApiSession *session);
+	static SceInt32 Create(MsgApiSession **outSession);
+	static SceInt32 Destroy(MsgApiSession **session);
 
 	virtual ~MsgApiSession() {}
 
-	virtual SceInt32 Init(MsgApiCallback cb, SceInt32 budget, void *userData, SceUInt32 flags) = 0;
-	virtual SceInt32 Term() = 0;
-	virtual SceInt32 CancelReceiveTask(SceInt32 taskId, SceInt32 reason) = 0;
-	virtual SceInt32 CancelReceiveTaskDefault(SceInt32 taskId, SceInt32 reason)
+	virtual SceInt32 Init(MsgApiCallback cb, SceInt32 budget, void *userData) = 0;
+	virtual void Term() = 0;
+	virtual SceInt32 CancelReceiveTask(SceInt32 taskId, SceUInt64 flags) = 0;
+	virtual SceInt32 CancelTask(SceInt32 taskId, SceUInt64 flags)
 	{
-		return CancelReceiveTask(taskId, reason);
+		return CancelReceiveTask(taskId, flags);
 	}
 	virtual SceInt32 HasThumbnail(SceInt64 groupId, const char *msgId) = 0;
-	virtual SceInt32 CancelSendTask(SceInt32 taskId, SceInt32 reason) = 0;
+	virtual SceInt32 CancelSendTask(SceInt32 taskId, SceUInt64 flags) = 0;
 	virtual bool IsConnected() = 0;
 	virtual SceInt32 GetMessageById(SceInt64 groupId, const char *msgId,
 					MsgApiMessageInfo *outInfo) = 0;
-	virtual SceInt32 GetMessageCount(SceInt64 groupId, SceInt32 filterFlags,
-					 SceUInt32 stateMask, const char *npCommId,
-					 SceInt32 *outTotal, SceInt32 *outUnseen) = 0;
+	virtual SceInt32 GetMessageCount(SceInt64 groupId, SceUInt64 filterFlags,
+					 const char *npCommId, SceInt32 *outTotal,
+					 SceInt32 *outUnseen) = 0;
 	virtual SceInt32 OpenAttachment(SceInt64 groupId, const char *msgId, SceInt32 msgKind,
-					SceInt32 *outAttachType,
-					paf::common::SharedPtr<paf::File> *outFile) = 0;
+					paf::common::SharedPtr<paf::File> *outFile,
+					SceInt32 *outFileType) = 0;
 	virtual SceInt32 ReadAttachment(SceInt64 groupId, const char *msgId, SceInt32 msgKind,
 					void *buf, SceSize bufSize, SceSize *outSize) = 0;
 	virtual SceInt32 OpenIndexIcon(SceInt64 groupId, const char *msgId, SceInt32 msgKind,
-				       paf::common::SharedPtr<paf::File> *outFile) = 0;
+				       paf::common::SharedPtr<paf::File> *outFile,
+				       SceInt32 *outFileType) = 0;
 	virtual SceInt32 OpenThumbnail(SceInt64 groupId, const char *msgId,
-				       paf::common::SharedPtr<paf::File> *outFile) = 0;
+				       paf::common::SharedPtr<paf::File> *outFile,
+				       SceInt32 *outFileType) = 0;
 	virtual SceInt32 OpenAvatarIcon(SceInt64 groupId, const char *msgId,
 					paf::common::SharedPtr<paf::File> *outFile) = 0;
 	virtual SceInt32 OpenAvatarPanel(SceInt64 groupId, const char *msgId,
 					 paf::common::SharedPtr<paf::File> *outFile) = 0;
-	virtual SceInt32 OpenDb() = 0;
-	virtual SceInt32 CloseDb() = 0;
+	virtual const char *GetWorkDir() = 0;
+	virtual const char *GetServerWorkDir() = 0;
 	virtual SceInt32 SyncAll(SceInt64 groupId) = 0;
 	virtual SceInt32 SyncWithFlags(SceUInt32 flags, SceInt64 groupId) = 0;
-	virtual SceInt32 CreateGroup(SceInt64 groupId, const SceNpOnlineId *members,
-				     SceUInt32 memberCount) = 0;
+	virtual SceInt32 AddMembers(SceInt64 groupId, const char *const *onlineIds,
+				    SceUInt32 count) = 0;
 	virtual SceInt32 LeaveGroup(SceInt64 groupId) = 0;
 	virtual SceInt32 UpdateGroupName(SceInt64 groupId, const wchar_t *name) = 0;
-	virtual SceInt32 UploadGroupImage(SceInt64 groupId, SceUInt64 imageId,
-					  const void *data, SceSize size) = 0;
+	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
+					    SceUInt64 flags) = 0;
 	virtual SceInt32 SetMessageFlags(SceInt64 groupId, const char *msgId,
 					 SceUInt32 flagMask) = 0;
 	virtual SceInt32 DeleteMessage(SceInt64 groupId, const char *msgId) = 0;
-	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
-					    SceUInt32 flags) = 0;
-	virtual SceInt32 RetrySend(SceInt64 groupId, const char *msgId) = 0;
-	virtual SceInt32 SendMessage(const MsgApiSendParam *param, SceInt64 *outFakeUid) = 0;
+	virtual SceInt32 MarkMessagesSeen(SceInt64 groupId, const char *const *msgIds,
+					  SceUInt32 count) = 0;
+	virtual SceInt32 UploadThumbnail(SceInt64 groupId, const char *msgId,
+					 const void *data, SceSize size) = 0;
+	virtual SceInt32 SendMessage(const MsgApiSendParam *param, char *outFakeUid,
+				     SceSize outFakeUidSize, SceUInt64 flags) = 0;
 	virtual SceInt32 SearchGroups(SceInt32 limit, SceUInt64 filterFlags) = 0;
-	virtual SceInt32 SearchMessages(SceInt64 groupId, SceInt32 offset, SceInt32 limit,
-					SceInt32 filterFlags, SceUInt32 stateMask,
-					const char *npCommId) = 0;
+	virtual SceInt32 SearchMessages(SceInt64 groupId, SceUInt64 filterFlags, SceInt32 limit,
+					SceInt32 offset, const char *npCommId) = 0;
 };
 
 } /* namespace msg_api */

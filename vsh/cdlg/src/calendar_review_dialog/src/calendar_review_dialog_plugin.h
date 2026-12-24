@@ -50,17 +50,6 @@
 #define CALENDAR_REVIEW_ERR_READ_ONLY		(-2146399994)	/* 0x80108906 */
 #define CALENDAR_REVIEW_ERR_REGISTER_FAILED	(-2146399993)	/* 0x80108907 */
 
-/* CalendarReviewDialogParam::dialogData[1064] payload layout */
-struct CalendarReviewDialogPayload {
-	char fileName[1024];
-	void *workMemory;
-	SceInt32 mode;
-	SceUInt8 reserved[32];
-};
-
-typedef char CalendarReviewDialogPayloadSizeCheck[
-	sizeof(CalendarReviewDialogPayload) == 1064 ? 1 : -1];
-
 /* CalendarReviewView -> CalendarReviewDialog events */
 enum CalendarReviewViewEvent {
 	CALREV_VIEW_EVENT_RESULT = 0,

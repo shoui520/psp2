@@ -5,8 +5,11 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <scetypes.h>
+#include <sceerror.h>
 #include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
+#include <kernel/pfsmgr.h>
+#include <kernel/appmgr.h>
 #include <rtc.h>
 #include <std/stdio.h>
 #include <std/string.h>
@@ -20,9 +23,9 @@ static SceInt32 mapSyncError(SceInt32 err)
 	switch (err) {
 	case 0:
 		return 0;
-	case (SceInt32)0x80010074u:
+	case SCE_ERROR_ERRNO_ETIMEDOUT:
 		return -4;
-	case (SceInt32)0x8001008Cu:
+	case SCE_ERROR_ERRNO_ECANCELED:
 		return -5;
 	default:
 		return -7;
@@ -34,22 +37,10 @@ paf::string FormatString(const char *fmt, ...)
 	va_list ap;
 	va_start(ap, fmt);
 	int len = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+	char buf[len + 1];
+	sce_paf_vsnprintf(buf, len + 1, fmt, ap);
 	va_end(ap);
-
-	if (len <= 0)
-		return paf::string("");
-
-	char *buf = static_cast<char *>(Alloc(static_cast<SceSize>(len + 1)));
-	if (buf == NULL)
-		return paf::string("");
-
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(buf, static_cast<size_t>(len + 1), fmt, ap);
-	va_end(ap);
-
-	paf::string result(buf);
-	Free(buf);
-	return result;
+	return buf;
 }
 
 int AssignFormat(paf::wstring &out, const wchar_t *fmt, ...)
@@ -73,22 +64,25 @@ int AssignFormat(paf::string &out, const char *fmt, ...)
 	va_list ap;
 	va_start(ap, fmt);
 	int len = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+	char buf[len + 1];
+	sce_paf_vsnprintf(buf, len + 1, fmt, ap);
 	va_end(ap);
-
-	if (len < 0)
-		return len;
-
-	char *buf = static_cast<char *>(Alloc(static_cast<SceSize>(len + 1)));
-	if (buf == NULL)
-		return 0;
-
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(buf, static_cast<size_t>(len + 1), fmt, ap);
-	va_end(ap);
-
 	out = buf;
-	Free(buf);
 	return len;
+}
+
+/* The messages database is flagged corrupt by a marker file in its app data. */
+bool CheckMessagesDbCorrupt()
+{
+	ScePfsRndDriveId mountPoint;
+	sce_paf_memset(&mountPoint, 0, sizeof(mountPoint));
+	SceInt32 ret = sceAppMgrAppDataMount(102, &mountPoint);
+	if (ret < 0 && ret != APPMGR_ERROR_ALREADY_MOUNTED)
+		return false;
+
+	paf::string path(mountPoint.drive_id);
+	path += "/messages.db-corrupt";
+	return FileExists(path);
 }
 
 bool FileExists(const paf::string &path, SceSize *outSize)
@@ -155,107 +149,80 @@ MemoryStream::MemoryStream(SceSize initialCapacity)
 
 MemoryStream::~MemoryStream()
 {
-	if (m_buf != NULL) {
+	if (m_buf != NULL)
 		Free(m_buf);
-		m_buf = NULL;
-	}
 }
 
 SceInt32 MemoryStream::Read(void *buf, SceSize size)
 {
 	if (m_buf == NULL)
 		return -1;
-
-	SceInt64 remain = static_cast<SceInt64>(m_size) - m_pos;
-	if (remain < 0)
-		remain = 0;
-
-	SceSize toRead = size;
-	if (remain <= static_cast<SceInt64>(size))
-		toRead = static_cast<SceSize>(remain);
-
-	sce_paf_memcpy(buf, static_cast<const char *>(m_buf) + m_pos, toRead);
-	m_pos += toRead;
-	return static_cast<SceInt32>(toRead);
+	SceInt64 readSize = size;
+	if (m_size - m_pos <= readSize)
+		readSize = m_size - m_pos;
+	sce_paf_memcpy(buf, static_cast<const char *>(m_buf) + m_pos, readSize);
+	m_pos += readSize;
+	return readSize;
 }
 
 SceInt32 MemoryStream::Write(const void *buf, SceSize size)
 {
-	SceSize curSize = m_size;
-	void *mem = m_buf;
-
-	if (curSize + size > m_capacity) {
-		SceSize newCap = curSize + size;
-		mem = Realloc(mem, newCap);
-		m_buf = mem;
-		if (mem == NULL)
+	SceSize oldSize = m_size;
+	if (oldSize + size > m_capacity) {
+		m_buf = Realloc(m_buf, oldSize + size);
+		if (m_buf == NULL)
 			return -1;
-		m_capacity = newCap;
 	}
-
-	SceInt64 pos = m_pos;
-	m_size = curSize + size;
-	char *dst = static_cast<char *>(mem) + pos;
-	if (pos < static_cast<SceInt64>(curSize)) {
-		sce_paf_memmove(dst + size, dst, static_cast<size_t>(curSize - pos));
-		dst = static_cast<char *>(mem) + m_pos;
-	}
-	sce_paf_memcpy(dst, buf, size);
+	m_size += size;
+	char *dst = static_cast<char *>(m_buf);
+	if (m_pos < oldSize)
+		sce_paf_memmove(dst + m_pos + size, dst + m_pos, size);
+	sce_paf_memcpy(dst + m_pos, buf, size);
 	m_pos += size;
-	return static_cast<SceInt32>(size);
+	return size;
 }
 
 SceInt32 MemoryStream::Seek(SceInt32 offset, SceInt32 whence)
 {
-	if (whence == 0) {
+	switch (whence) {
+	case 0:
 		m_pos = offset;
-	} else if (whence == 1) {
+		break;
+	case 1:
 		m_pos += offset;
-	} else if (whence == 2) {
-		m_pos = static_cast<SceInt64>(m_size) + offset;
+		break;
+	case 2:
+		m_pos = static_cast<SceInt32>(m_capacity) + offset;
+		break;
+	default:
+		break;
 	}
-
 	if (m_pos < 0)
 		m_pos = 0;
-	else if (m_pos > static_cast<SceInt64>(m_capacity))
-		m_pos = static_cast<SceInt64>(m_capacity);
-
-	return static_cast<SceInt32>(m_pos);
+	else if (m_pos > m_capacity)
+		m_pos = m_capacity;
+	return 0;
 }
 
 SceInt32 MemoryStream::GetSize()
 {
-	return static_cast<SceInt32>(m_size);
+	return m_capacity;
 }
 
-SceInt32 MemoryStream::CopyFromStream(IStream *src)
+SceInt32 MemoryStream::CopyFromStream(IntrusivePtr<IStream> src)
 {
-	if (src == NULL)
+	m_size = src->GetSize();
+	m_capacity = m_size;
+	m_buf = Alloc(m_capacity);
+	if (m_buf == NULL)
 		return -1;
-
-	SceInt32 total = src->GetSize();
-	if (total <= 0)
-		return 0;
-
-	void *tmp = Alloc(static_cast<SceSize>(total));
-	if (tmp == NULL)
-		return -1;
-
-	SceInt32 nread = src->Read(tmp, static_cast<SceSize>(total));
-	SceInt32 ret = -1;
-	if (nread > 0)
-		ret = Write(tmp, static_cast<SceSize>(nread));
-	else if (nread == 0)
-		ret = 0;
-
-	Free(tmp);
-	return ret;
+	return (src->Read(m_buf, m_capacity) == static_cast<SceInt32>(m_capacity)) ? 0 : -7;
 }
+
 
 Mutex::Mutex()
 	: m_created(false)
 {
-	sce_paf_memset(&m_work, 0, sizeof(m_work));
 }
 
 Mutex::~Mutex()
@@ -266,10 +233,7 @@ Mutex::~Mutex()
 SceInt32 Mutex::Create(const char *name)
 {
 	SceInt32 err = sceKernelCreateLwMutex(&m_work, name, 2, 0, NULL);
-	if (err == 0) {
-		m_created = true;
-		return 0;
-	}
+	m_created = (err == 0);
 	return mapSyncError(err);
 }
 
@@ -317,6 +281,14 @@ Semaphore::~Semaphore()
 	}
 }
 #pragma control autoinlinesize=20
+
+SceInt32 Semaphore::Destroy()
+{
+	if (!m_created)
+		return 0;
+	m_created = false;
+	return mapSyncError(sceKernelDeleteSema(m_semaId));
+}
 
 SceInt32 Semaphore::Create(const char *name, SceInt32 initVal, SceInt32 maxVal)
 {

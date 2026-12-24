@@ -29,29 +29,19 @@ list<msg_api::IntrusivePtr<msg_api::MsgApiTask>,
 
 namespace msg_api {
 
-WorkerBase::WorkerBase(const char *name, SceSize stackSize, MsgApiCore *core)
+WorkerBase::WorkerBase(MsgApiCore *core, const char *name, SceSize stackSize)
 	: paf::thread::Thread(0x100000FB, stackSize, name, NULL)
 	, m_core(core)
-	, m_initialized(false)
 {
-	if (m_queueMutex.Create(name) == 0 &&
-	    m_queueSema.Create(name, 0, 256) == 0) {
-		paf::string cancelName = paf::string(name) + "Cancel";
-		if (m_cancelMutex.Create(cancelName.c_str()) == 0)
-			m_initialized = true;
-	}
+	m_queueMutex.Create(name);
+	m_cancelMutex.Create((paf::string(name) + "Cancel").c_str());
+	m_queueSema.Create(name, 0, 0x7FFFFFFF);
+	Start();
 }
 
 WorkerBase::~WorkerBase()
 {
 	StopWorker();
-}
-
-bool WorkerBase::StartWorker()
-{
-	if (!m_initialized)
-		return false;
-	return paf::thread::Thread::Start() == 0;
 }
 
 void WorkerBase::StopWorker()
@@ -60,47 +50,50 @@ void WorkerBase::StopWorker()
 	{
 		ScopedLock lock(&m_queueMutex);
 		if (m_currentTask)
-			CancelActiveTask(m_currentTask->m_id, 0x10000, 0);
+			CancelActiveTask(m_currentTask->m_id, 0x10000);
 	}
 	m_queueSema.Signal();
 	Join();
 }
 
-void WorkerBase::Enqueue(const IntrusivePtr<MsgApiTask> &task)
-{
-	ScopedLock lock(&m_queueMutex);
-	m_queue.push_back(task);
-	m_queueSema.Signal();
-}
-
-SceInt32 WorkerBase::CancelActiveTask(SceInt32 taskId, SceInt32 reason, SceInt32 extra)
-{
-	(void)taskId;
-	(void)reason;
-	(void)extra;
-	return 0;
-}
-
-SceInt32 WorkerBase::CancelTask(SceInt32 taskId, SceInt32 reason, SceInt32 extra,
-				IntrusivePtr<MsgApiTask> *outRemovedTask)
+SceInt32 WorkerBase::CancelTask(SceInt32 taskId, SceUInt64 flags,
+				IntrusivePtr<MsgApiTask> &outRemovedTask)
 {
 	ScopedLock lock(&m_queueMutex);
 	for (paf::list<IntrusivePtr<MsgApiTask> >::iterator it = m_queue.begin();
 	     it != m_queue.end(); ++it) {
-		IntrusivePtr<MsgApiTask> task = *it;
-		if (task && task->m_id == taskId) {
+		if ((*it)->m_id == taskId) {
+			IntrusivePtr<MsgApiTask> task = *it;
 			task->m_cancelled = true;
 			m_queue.erase(it);
-			if (outRemovedTask != NULL)
-				*outRemovedTask = task;
+			outRemovedTask = task;
 			return 0;
 		}
 	}
 
 	if (m_currentTask && m_currentTask->m_id == taskId) {
 		m_currentTask->m_cancelled = true;
-		return CancelActiveTask(m_currentTask->m_id, reason, extra);
+		return CancelActiveTask(m_currentTask->m_id, flags);
 	}
+	return 0;
+}
+
+void WorkerBase::Enqueue(IntrusivePtr<MsgApiTask> task)
+{
+	ScopedLock lock(&m_queueMutex);
+	m_queue.push_back(task);
+	m_queueSema.Signal();
+}
+
+bool WorkerBase::IsReady()
+{
+	return m_queueMutex.IsCreated() && m_queueSema.m_created && m_cancelMutex.IsCreated();
+}
+
+SceInt32 WorkerBase::CancelActiveTask(SceInt32 taskId, SceUInt64 flags)
+{
+	(void)taskId;
+	(void)flags;
 	return 0;
 }
 
@@ -113,19 +106,18 @@ void WorkerBase::EntryFunction()
 
 		{
 			ScopedLock lock(&m_queueMutex);
-			if (m_queue.size() != 0) {
-				m_currentTask = m_queue.front();
-				m_queue.pop_front();
-			}
+			if (m_queue.size() == 0)
+				continue;
+			m_currentTask = m_queue.front();
+			m_queue.pop_front();
 		}
 
 		if (m_currentTask) {
 			ProcessTask(m_currentTask.Get());
 			ScopedLock lock(&m_queueMutex);
-			m_currentTask.Reset(NULL);
+			m_currentTask = NULL;
 		}
 	}
-	ScopedLock lock(&m_queueMutex);
 	m_queue.clear();
 }
 

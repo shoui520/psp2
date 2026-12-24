@@ -41,7 +41,7 @@ SceInt32 EventManager::Stop()
 	if (m_started) {
 		paf::common::MainThreadCallList::Unregister(MainThreadCallback, this);
 		Cancel();
-		m_subSema.Unlock();
+		m_subSema.Signal();
 		Join();
 	}
 	return 0;
@@ -80,7 +80,7 @@ void EventManager::PostSub(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
 		gcd_core::ScopedLock lock(&m_subMutex);
 		ev->m_flags &= ~0x10000000u;
 		m_subQueue.push_back(ev);
-		m_subSema.Unlock();
+		m_subSema.Signal();
 	}
 }
 
@@ -119,7 +119,7 @@ void EventManager::DispatchEvent(IntrusivePtr<DialogEvent> ev)
 
 void EventManager::ProcessMainQueue()
 {
-	SceInt64 now = gcd_core::GetCurrentTickUs();
+	SceInt64 now = msg_api::GetCurrentTick();
 	if (static_cast<SceUInt64>(now - m_lastTickUs) > 1000000ULL) {
 		m_lastTickUs = now;
 		PostMain(EV_TIMER_TICK);
@@ -159,7 +159,7 @@ IntrusivePtr<DialogEvent> EventManager::PopSubEvent()
 void EventManager::EntryFunction()
 {
 	for (;;) {
-		m_subSema.Lock(NULL);
+		m_subSema.Wait(NULL);
 		if (IsCanceled())
 			break;
 

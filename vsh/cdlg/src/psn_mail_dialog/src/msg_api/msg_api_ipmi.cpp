@@ -5,6 +5,8 @@
 #include <scetypes.h>
 #include <std/stdlib.h>
 #include <std/string.h>
+#include <kernel/error.h>
+#include <ipmi/ipmi_error.h>
 #include "msg_api_ipmi.h"
 #include "msg_api_core.h"
 #include "msg_api_workers.h"
@@ -61,9 +63,9 @@ SceInt32 IpmiClient::Stop()
 	Join();
 	if (m_rsClient != NULL) {
 		for (int i = 0; i <= 3; ++i) {
-			if (m_rsClient->disconnect() != (int)0x8002050Au)
+			if (m_rsClient->disconnect() != IPMI_ERROR_BUSY)
 				break;
-			DelayThread(100000);
+			DelayThread(16000);
 			m_rsClient->disconnect();
 		}
 		m_rsClient->destroy();
@@ -81,7 +83,7 @@ SceInt32 IpmiClient::Stop()
 SceInt32 IpmiClient::Start(SceInt32 budget, MsgApiCore *core)
 {
 	if (!m_wakeupSema.m_created || !m_callSema.m_created)
-		return (SceInt32)0x8068620Fu;
+		return MSG_API_ERROR_OUT_OF_MEMORY;
 
 	m_core = core;
 	m_mwCfg.eventFlagCount = 1;
@@ -98,7 +100,7 @@ SceInt32 IpmiClient::Start(SceInt32 budget, MsgApiCore *core)
 		SceSize sz = IPMI::Client::getBufferSize(&m_mwCfg);
 		m_mwBuf = sce_paf_malloc(sz);
 		if (m_mwBuf == NULL)
-			return (SceInt32)0x8068620Fu;
+			return MSG_API_ERROR_OUT_OF_MEMORY;
 	}
 
 	IPMI::Client::Config rsCfg;
@@ -111,18 +113,18 @@ SceInt32 IpmiClient::Start(SceInt32 budget, MsgApiCore *core)
 	SceSize rsSz = IPMI::Client::getBufferSize(&rsCfg);
 	void *rsMem = sce_paf_malloc(rsSz);
 	if (rsMem == NULL)
-		return (SceInt32)0x8068620Fu;
+		return MSG_API_ERROR_OUT_OF_MEMORY;
 
 	if (IPMI::Client::create(&m_rsClient, &rsCfg, NULL, rsMem) != 0) {
 		m_rsClient = NULL;
 		sce_paf_free(rsMem);
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 	}
 
-	SceUInt32 connectParam[4] = { 0, m_core->m_flags, 0, 0 };
+	SceUInt32 connectParam[4] = { 0, m_core->m_clientVersion, 0, 0 };
 	int connectResult = 0;
 	if (m_rsClient->connect(connectParam, sizeof(connectParam), &connectResult) != 0)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	paf::thread::Thread::Start();
 	return 0;
@@ -131,24 +133,28 @@ SceInt32 IpmiClient::Start(SceInt32 budget, MsgApiCore *core)
 SceInt32 IpmiClient::HandleIpmiError(SceUInt32 methodId, IPMI::Client *client, SceInt32 err)
 {
 	if (client != m_mwClient ||
-	    (err != (SceInt32)0x8002058Eu && err != (SceInt32)0x8002051Bu))
-		return (SceInt32)0x80686210u;
+	    (err != IPMI_ERROR_TERMINATED && err != IPMI_ERROR_CANCELED))
+		return MSG_API_ERROR_IPMI;
 
 	m_disconnected = true;
-	DelayThread(100000);
-	if (methodId == 14 || methodId == 15)
-		return (SceInt32)0x80686280u;
-	return (SceInt32)0x80686210u;
+	DelayThread(16000);
+	switch (methodId) {
+	case 14:
+	case 15:
+		return MSG_API_ERROR_SERVER_DISCONNECTED;
+	default:
+		return MSG_API_ERROR_IPMI;
+	}
 }
 
 SceInt32 IpmiClient::NotifyDbCorrupt()
 {
-	if (m_core == NULL || !m_core->m_masterWorker)
-		return 0;
-
-	IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_MASTER_DB_CORRUPT, 0, NULL, 0));
-	if (task)
-		m_core->m_masterWorker->Enqueue(task);
+	IntrusivePtr<MasterWorker> master = m_core->m_masterWorker;
+	if (master) {
+		IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_MASTER_DB_CORRUPT, 0, 0, 0));
+		if (task)
+			master->Enqueue(task);
+	}
 	return 0;
 }
 
@@ -156,13 +162,13 @@ SceInt32 IpmiClient::SubmitAsync(SceUInt32 methodId, const void *inBuf, SceSize 
 				 SceInt32 *outReqId)
 {
 	if (methodId == 25)
-		return (SceInt32)0x8068620Cu;
+		return MSG_API_ERROR_INVALID_ARGUMENT;
 
 	IPMI::Client *client = (methodId < 0x2000) ? m_mwClient : m_rsClient;
 	if (client == NULL)
-		return (SceInt32)0x8068620Cu;
+		return MSG_API_ERROR_INVALID_ARGUMENT;
 	if (client == m_mwClient && m_disconnected)
-		return (SceInt32)0x8002058Eu;
+		return IPMI_ERROR_TERMINATED;
 
 	IPMI::EventFlagInfo evf;
 	evf.index = 0;
@@ -179,38 +185,38 @@ SceInt32 IpmiClient::WaitAsyncResult(SceUInt32 methodId, void *outBuf, SceSize o
 				     SceInt32 *reqId, SceUInt32 *timeout)
 {
 	if (methodId == 25)
-		return (SceInt32)0x8068620Cu;
+		return MSG_API_ERROR_INVALID_ARGUMENT;
 
 	IPMI::Client *client = (methodId < 0x2000) ? m_mwClient : m_rsClient;
 	if (client == NULL)
-		return (SceInt32)0x8068620Cu;
+		return MSG_API_ERROR_INVALID_ARGUMENT;
 	if (client == m_mwClient && m_disconnected)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	SceUInt32 pattern = eventFlagMaskForMethod(methodId);
 	SceUInt32 outPattern = 0;
-	SceInt32 waitErr = client->waitEventFlag(0, pattern, 0x20, &outPattern, timeout);
-	if (waitErr == (SceInt32)0x80028005u || waitErr == (SceInt32)0x8002051Au)
-		return MSG_API_ERROR_ALREADY_USED;
+	SceInt32 waitErr = client->waitEventFlag(0, pattern, 5, &outPattern, timeout);
+	if (waitErr == SCE_KERNEL_ERROR_WAIT_TIMEOUT || waitErr == IPMI_ERROR_TIMEOUT)
+		return MSG_API_ERROR_IPMI_WAIT_TIMEOUT;
 	if (waitErr != 0)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	SceInt32 methodResult = 0;
 	SceSize actualOutSize = 0;
 	SceInt32 tryErr = 0;
 	for (unsigned int retry = 0; retry < 5; ++retry) {
 		if (client == m_mwClient && m_disconnected)
-			return HandleIpmiError(methodId, client, (SceInt32)0x8002058Eu);
+			return HandleIpmiError(methodId, client, IPMI_ERROR_TERMINATED);
 
 		tryErr = client->tryGetResult(*reqId, &methodResult, outBuf, &actualOutSize, outSize);
-		if (tryErr != (SceInt32)0x80020501u)
+		if (tryErr != IPMI_ERROR_WOULD_BLOCK)
 			break;
-		DelayThread(100000);
+		DelayThread(16000);
 	}
 	if (tryErr != 0)
 		return HandleIpmiError(methodId, client, tryErr);
 
-	if (methodResult == MSG_API_ERROR_DB_NOT_OPEN)
+	if (methodResult == MSG_API_ERROR_DB_CORRUPT)
 		NotifyDbCorrupt();
 	return methodResult;
 }
@@ -229,26 +235,26 @@ SceInt32 IpmiClient::InvokeSync(SceUInt32 methodId, const void *inBuf, SceSize i
 {
 	SceUInt wakeupTimeout = 5000000;
 	if (m_wakeupSema.Wait(&wakeupTimeout) != 0)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 	m_wakeupSema.Signal();
 
 	if (m_disconnected)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	SceUInt32 callTimeout = 60000000;
 	ScopedLock callLock(&m_callSema);
-	SceInt32 reqId = -1;
+	SceInt32 reqId;
 	SceInt32 ret = SubmitAsync(methodId, inBuf, inSize, &reqId);
 	if (ret == 0) {
 		for (;;) {
 			ret = WaitAsyncResult(methodId, outBuf, outSize, &reqId, &callTimeout);
-			if (ret != MSG_API_ERROR_ALREADY_USED)
+			if (ret != MSG_API_ERROR_IPMI_WAIT_TIMEOUT)
 				break;
 			callTimeout = 60000000;
 		}
 	}
-	if (ret == (SceInt32)0x80686210u)
-		ret = (SceInt32)0x80686212u;
+	if (ret == MSG_API_ERROR_IPMI)
+		ret = MSG_API_ERROR_IPMI_REQUEST_FAILED;
 	return ret;
 }
 
@@ -257,7 +263,7 @@ SceInt32 IpmiClient::InvokeAsync(SceUInt32 methodId, const void *inBuf, SceSize 
 {
 	SceUInt wakeupTimeout = 5000000;
 	if (m_wakeupSema.Wait(&wakeupTimeout) != 0)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 	m_wakeupSema.Signal();
 
 	return SubmitAsync(methodId, inBuf, inSize, outReqId);
@@ -266,24 +272,24 @@ SceInt32 IpmiClient::InvokeAsync(SceUInt32 methodId, const void *inBuf, SceSize 
 SceInt32 IpmiClient::FetchInitialPaths()
 {
 	if (m_disconnected)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	SceInt32 ret;
 	{
 		SceUInt32 timeout = 60000000;
 		ScopedLock lock(&m_callSema);
-		SceInt32 reqId = -1;
+		SceInt32 reqId;
 		ret = SubmitAsync(0, NULL, 0, &reqId);
 		if (ret == 0) {
 			for (;;) {
 				ret = WaitAsyncResult(0, NULL, 0, &reqId, &timeout);
-				if (ret != MSG_API_ERROR_ALREADY_USED)
+				if (ret != MSG_API_ERROR_IPMI_WAIT_TIMEOUT)
 					break;
 				timeout = 60000000;
 			}
 		}
-		if (ret == (SceInt32)0x80686210u)
-			ret = (SceInt32)0x80686212u;
+		if (ret == MSG_API_ERROR_IPMI)
+			ret = MSG_API_ERROR_IPMI_REQUEST_FAILED;
 	}
 	if (ret != 0)
 		return ret;
@@ -296,23 +302,23 @@ SceInt32 IpmiClient::FetchInitialPaths()
 	sce_paf_memset(&reply, 0, sizeof(reply));
 
 	if (m_disconnected)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 
 	{
 		SceUInt32 timeout = 60000000;
 		ScopedLock lock(&m_callSema);
-		SceInt32 reqId = -1;
+		SceInt32 reqId;
 		ret = SubmitAsync(1, NULL, 0, &reqId);
 		if (ret == 0) {
 			for (;;) {
 				ret = WaitAsyncResult(1, &reply, sizeof(reply), &reqId, &timeout);
-				if (ret != MSG_API_ERROR_ALREADY_USED)
+				if (ret != MSG_API_ERROR_IPMI_WAIT_TIMEOUT)
 					break;
 				timeout = 60000000;
 			}
 		}
-		if (ret == (SceInt32)0x80686210u)
-			ret = (SceInt32)0x80686212u;
+		if (ret == MSG_API_ERROR_IPMI)
+			ret = MSG_API_ERROR_IPMI_REQUEST_FAILED;
 	}
 	if (ret == 0) {
 		m_sessionToken = reply.token;
@@ -326,7 +332,7 @@ SceInt32 IpmiClient::WaitAsyncResultLocked(SceUInt32 methodId, void *outBuf, Sce
 {
 	SceUInt waitTimeout = 5000000;
 	if (m_wakeupSema.Wait(&waitTimeout) != 0)
-		return (SceInt32)0x80686210u;
+		return MSG_API_ERROR_IPMI;
 	m_wakeupSema.Signal();
 	return WaitAsyncResult(methodId, outBuf, outSize, reqId, timeout);
 }
@@ -343,7 +349,7 @@ void IpmiClient::PollResidentMsg()
 		sce_paf_memset(&cbData, 0, sizeof(cbData));
 		if (msg[0] == 1) {
 			SceUInt32 payload = msg[1];
-			cbData.taskId = TASK_NOTIFY_RESIDENT;
+			cbData.eventType = TASK_NOTIFY_RESIDENT;
 			cbData.result = 0;
 			cbData.data = &payload;
 			cbData.dataSize = sizeof(payload);
@@ -396,7 +402,7 @@ void IpmiClient::EntryFunction()
 		};
 		MwConnectParam param;
 		param.version = 0;
-		param.flags = m_core->m_flags;
+		param.flags = m_core->m_clientVersion;
 		param.token = m_sessionToken;
 		int connResult = 0;
 		if (m_mwClient->connect(&param, sizeof(param), &connResult) != 0) {

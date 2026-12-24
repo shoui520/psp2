@@ -102,11 +102,9 @@ int CalendarReviewDialog::Init(Plugin *plugin)
 	m_view.Initialize();
 	m_view.AddListener(this);
 
-	const CalendarReviewDialogPayload *payload =
-		reinterpret_cast<const CalendarReviewDialogPayload *>(m_param.dialogData);
-	string icsPath(payload->fileName);
+	string icsPath(m_param.fileName);
 	memory::HeapAllocator *heap = new memory::HeapAllocator(
-		payload->workMemory, CALENDAR_REVIEW_HEAP_SIZE,
+		m_param.workMemory, CALENDAR_REVIEW_HEAP_SIZE,
 		"SceCalendarReviewCalendarReviewHeap");
 	m_view.SetSource(icsPath, heap);
 	m_view.StartLoad();
@@ -120,10 +118,8 @@ int CalendarReviewDialog::Init(Plugin *plugin)
 int CalendarReviewDialog::Start(Plugin *plugin)
 {
 	(void)plugin;
-	const CalendarReviewDialogPayload *payload =
-		reinterpret_cast<const CalendarReviewDialogPayload *>(m_param.dialogData);
 	StartInputListener();
-	m_view.OpenWithMode(payload->mode);
+	m_view.OpenWithMode(m_param.readOnly);
 	return 0;
 }
 
@@ -159,12 +155,12 @@ void CalendarReviewDialog::OnEvent(EventDispatcher *sender, int32_t event, void 
 	switch (event) {
 	case CALREV_VIEW_EVENT_RESULT:
 		m_result.result = *static_cast<SceInt32 *>(arg);
-		memset(m_result.dialogData, 0, sizeof(m_result.dialogData));
+		memset(m_result.reserved, 0, sizeof(m_result.reserved));
 		m_view.SlideOut(DIALOG_PAGE_SLIDE_UP, 500.0f);
 		break;
 	case CALREV_VIEW_EVENT_OK:
 		m_result.result = SCE_COMMON_DIALOG_RESULT_OK;
-		memset(m_result.dialogData, 0, sizeof(m_result.dialogData));
+		memset(m_result.reserved, 0, sizeof(m_result.reserved));
 		m_view.SlideOut(DIALOG_PAGE_SLIDE_UP, 500.0f);
 		break;
 	case CALREV_VIEW_EVENT_CLOSED:

@@ -87,7 +87,7 @@ SceInt32 SiServiceClient::SendInvitation()
 {
 	SendState copy = GetApp()->GetSendState();
 	SiSendParamWrapper wrapper;
-	wrapper.m_message = si_core::Utf16ToUtf8(copy.m_body);
+	wrapper.m_message = msg_api::Utf16ToUtf8(copy.m_body);
 
 	for (SceSize i = 0; i < copy.m_recipients.size(); ++i)
 		wrapper.m_recipients.push_back(copy.m_recipients[i]->GetOnlineId());

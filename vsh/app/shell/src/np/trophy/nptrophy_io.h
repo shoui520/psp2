@@ -169,6 +169,7 @@ struct TrophyProgress {
 	int completedSteps;
 
 	TrophyProgress() : totalSteps(0), completedSteps(0) {}
+	~TrophyProgress() {}
 	void Reset()
 	{
 		totalSteps = 0;

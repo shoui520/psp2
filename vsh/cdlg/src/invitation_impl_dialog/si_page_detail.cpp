@@ -238,7 +238,7 @@ void InvitationDetailPage::LaunchSession()
 				    ? m_entry->GetInvitation()->GetInvitationId()
 				    : "";
 	paf::string uri;
-	si_core::FormatStringV(
+	msg_api::AssignFormat(
 		uri, "psgm:play?&type=SESSION_INVITATION&titleid=%s&sessionid=%s&invitationid=%s",
 		titleIdStr, sessionId != NULL ? sessionId : "", invId != NULL ? invId : "");
 
@@ -342,7 +342,7 @@ void InvitationDetailPage::UpdateElapsedTime()
 	SceUInt32 hr = static_cast<SceUInt32>(totalHr % 99ULL);
 
 	paf::string formatted = paf::common::FormatString("%02d:%02d:%02d", hr, min, sec);
-	m_elapsedTimeText->SetString(si_core::Utf8ToUtf16(formatted));
+	m_elapsedTimeText->SetString(msg_api::Utf8ToUtf16(formatted));
 }
 
 void InvitationDetailPage::UpdateSessionUi()
@@ -394,7 +394,7 @@ void InvitationDetailPage::UpdateSessionUi()
 		paf::string countStr = paf::common::FormatString(
 			"%d/%d", static_cast<int>(sess->GetMemberCount()),
 			static_cast<int>(sess->GetSessionMaxUser()));
-		m_memberCountText->SetString(si_core::Utf8ToUtf16(countStr));
+		m_memberCountText->SetString(msg_api::Utf8ToUtf16(countStr));
 	}
 
 	if (m_pageWidget != NULL) {
@@ -457,7 +457,7 @@ void InvitationDetailPage::UpdateUi()
 	if (m_titleNameText != NULL && m_entry.Get() != NULL) {
 		IntrusivePtr<SiTitleInfo> ti = m_entry->GetTitleInfo();
 		if (ti.Get() != NULL && !ti->m_npTitleName.empty()) {
-			paf::wstring titleW = si_core::Utf8ToUtf16(ti->m_npTitleName);
+			paf::wstring titleW = msg_api::Utf8ToUtf16(ti->m_npTitleName);
 			for (SceSize i = 0; i < titleW.size(); ++i) {
 				if (titleW[i] == L'\n')
 					titleW[i] = L' ';

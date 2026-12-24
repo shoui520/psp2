@@ -28,13 +28,13 @@ public:
 	MsgApiCore(MsgApiCallback cb, void *userData);
 	virtual ~MsgApiCore();
 
-	SceInt32 Init(SceUInt32 flags);
-	SceInt32 Term();
+	SceInt32 Init();
+	void Term();
 	SceInt32 ConnectIpmi(SceInt32 budget);
 	const paf::string &GetSelfOnlineId();
 	void InvokeCallback(const MsgApiCallbackData *event);
 
-	SceUInt32 m_flags;                       /* +0x08 */
+	SceUInt32 m_clientVersion;               /* +0x08: sent with the IPMI connect request */
 	SceNpOnlineId m_selfNpOnlineId;          /* +0x0C (20B) */
 	paf::string m_selfOnlineId;              /* +0x20 (12B) */
 	PathConfig *m_paths;                     /* +0x2C */

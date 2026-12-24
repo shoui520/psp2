@@ -1,3059 +1,500 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * Core Session Invitation WebAPI client (SceSiCoreImpl), streaming JSON parser,
- * multipart encoder, request hierarchy, sync wrappers, IoFile, and data models.
+ * SceSiCoreImpl, the session invitation WebAPI client: a thread that runs the
+ * queued requests and reports them and the push events to its callback.
  */
 #include <stddef.h>
-#include <stdarg.h>
-#include <stdint.h>
-#include <string.h>
 #include <scetypes.h>
-#include <std/stdio.h>
-#include <std/stdlib.h>
 #include <std/string.h>
-#include <wchar.h>
-#include <kernel/iofilemgr.h>
-#include <kernel/processmgr.h>
-#include <rtc.h>
-#include <common/char_encoding.h>
-#include "si_core.h"
-#include "si_core_base.h"
+#include <np/np_error.h>
+#include "si_core_impl.h"
 
 extern "C" {
-int sceNpWebApiSendRequest(SceInt64 requestId, const void *pData, SceSize dataSize);
-int sceNpWebApiGetHttpStatusCode(SceInt64 requestId, int *pStatus);
 int sceNpWebApiGetErrorCode(int statusCode, const void *body, SceSize bodySize);
 int sceNpWebApiCheckCallback(void);
 int SceNpManager_E45E4003(char *outOnlineId);
-int SceNpCommonPs4_639086A3(const void *param);
-int SceNpCommonPs4_13798894(int handle, const char *onlineId, char *outToken, int flags);
-int SceNpCommonPs4_530CAFDA(int handle);
-int sceAppMgrAppDataMount(SceUInt32 mountId, const char *mountPoint);
-int sceRegMgrSystemParamGetInt(SceInt32 id, SceInt32 *outVal);
 }
 
 namespace si_core {
 
-namespace {
-
-/* --- Static JSON / field-mask / platform helpers --- */
-
-struct FieldMaskEntry {
-	SceUInt32 bit;
-	const char *name;
-};
-
-struct JsonKeyEntry {
-	const char *key;
-	SceInt32 state;
-};
-
-static SceUInt64 ParseIsoDateToTick(const paf::string &iso)
+SceSiCoreImpl::SceSiCoreImpl()
+	: paf::thread::Thread(0x10000100, 0x8000, "SceSiCoreImpl", NULL)
+	, m_libCtxId(0)
+	, m_callback(DefaultCallback)
+	, m_userData(NULL)
+	, m_ops()
 {
-	SceRtcTick tick;
-	sceRtcParseDateTime(&tick, iso.c_str());
-	return tick.tick;
+	m_queueSema.Create("SceSiCoreImpl", 0, 0x7FFFFFFF);
+	m_queueMutex.Create("SceSiCoreImpl");
 }
 
-static SceInt32 ParsePlatformName(const char *str, SceSize len)
+SceSiCoreImpl::~SceSiCoreImpl()
 {
-	if (sce_paf_strncmp(str, "PSVITA", len) == 0)
-		return PLATFORM_PSVITA;
-	if (sce_paf_strncmp(str, "PS4", len) == 0)
-		return PLATFORM_PS4;
-	return PLATFORM_NONE;
 }
 
-static const char *FormatPlatformName(SceInt32 plat)
+SceInt32 SceSiCoreImpl::Initialize(SceInt32 libCtxId, const SiWebApiOps *ops, SiCoreCallback cb,
+				   void *userData)
 {
-	if (plat == PLATFORM_PSVITA)
-		return "PSVITA";
-	if (plat == PLATFORM_PS4)
-		return "PS4";
-	return "";
-}
+	m_libCtxId = libCtxId;
+	if (cb != NULL)
+		m_callback = cb;
+	m_userData = userData;
+	if (ops == NULL)
+		return kErrInvalidArg;
+	m_ops = *ops;
 
-static SceInt32 CountUtf8Chars(const char *str, SceSize byteLen)
-{
-	const char *end = str + byteLen;
-	SceInt32 count = 0;
-	while (str < end) {
-		SceUInt8 ch = static_cast<SceUInt8>(*str);
-		SceInt32 lead = 0;
-		while ((ch & 0x80u) != 0 && lead < 8) {
-			ch = static_cast<SceUInt8>(ch << 1);
-			++lead;
-		}
-		if (lead == 0)
-			lead = 1;
-		str += lead;
-		++count;
-	}
-	return count;
-}
-
-static SceInt32 MapPushPlatformType(SceInt32 raw)
-{
-	if (raw == 2)
-		return PLATFORM_PSVITA;
-	if (raw == 3)
-		return PLATFORM_PS4;
-	return PLATFORM_NONE;
-}
-
-static void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count,
-						       SceUInt32 mask, paf::string &out)
-{
-	out.assign("@default", sce_paf_strlen("@default"));
-	for (SceSize i = 0; i < count; ++i) {
-		if ((mask & entries[i].bit) != 0) {
-			paf::string item = FormatString("%s%s", ",", entries[i].name);
-			out.append(item.c_str(), item.size());
-		}
-	}
-}
-
-static bool MatchJsonKey(const JsonKeyEntry *table, SceSize count,
-						   const JsonToken *tok, SceInt32 *outState)
-{
-	for (SceSize i = 0; i < count; ++i) {
-		SceSize keyLen = sce_paf_strlen(table[i].key);
-		SceSize cmpLen = (keyLen >= tok->length) ? keyLen : tok->length;
-		if (sce_paf_strncmp(tok->data, table[i].key, cmpLen) == 0) {
-			*outState = table[i].state;
-			return true;
-		}
-	}
-	return false;
-}
-
-static SceInt32 WriteStreamRaw(SiIoStream *stream, const char *data, SceSize len)
-{
-	if (stream == NULL || len == 0)
-		return static_cast<SceInt32>(len);
-	return stream->Write(data, len);
-}
-
-static SceInt32 WriteStreamFormatted(char **scratch, SceSize *cap, SiIoStream *stream,
-				     const char *fmt, ...)
-{
-	va_list ap;
-	va_start(ap, fmt);
-	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
-	va_end(ap);
-	if (needed < 0)
-		return needed;
-
-	SceSize req = static_cast<SceSize>(needed) + 1;
-	if (req > *cap) {
-		if (*scratch != NULL)
-			CoreFree(*scratch);
-		*scratch = static_cast<char *>(CoreAlloc(req));
-		if (*scratch == NULL) {
-			*cap = 0;
-			return kErrOutOfMemory;
-		}
-		*cap = req;
-	}
-
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(*scratch, *cap, fmt, ap);
-	va_end(ap);
-
-	if (stream != NULL) {
-		SceInt32 wr = stream->Write(*scratch, static_cast<SceSize>(needed));
-		if (wr < 0)
-			return wr;
-	}
-	return needed;
-}
-
-static SceInt32 WriteJsonEscaped(SceSize *totalBytes, char **scratch, SceSize *cap,
-				 SiIoStream *stream, const char *str)
-{
-	if (str == NULL)
-		return 0;
-	paf::string escaped;
-	for (const char *p = str; *p != '\0'; ++p) {
-		char c = *p;
-		if (c == '"' || c == '\\') {
-			escaped.append("\\", 1);
-			escaped.append(&c, 1);
-		} else if (c == '\n') {
-			escaped.append("\\n", 2);
-		} else if (c == '\r') {
-			escaped.append("\\r", 2);
-		} else if (c == '\t') {
-			escaped.append("\\t", 2);
-		} else {
-			escaped.append(&c, 1);
-		}
-	}
-	SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "%s", escaped.c_str());
+	char onlineId[328];
+	SceInt32 ret = SceNpManager_E45E4003(onlineId);
 	if (ret < 0)
 		return ret;
-	*totalBytes += static_cast<SceSize>(ret);
+	m_onlineId.assign(onlineId, sce_paf_strlen(onlineId));
+	if (m_onlineId.size() == 0)
+		return SCE_NP_MANAGER_ERROR_NOT_SIGNIN;
+	Start();
 	return 0;
+}
+
+SceInt32 SceSiCoreImpl::Terminate()
+{
+	Cancel();
+	m_queueSema.Signal();
+	Join();
+	return 0;
+}
+
+void SceSiCoreImpl::AbortRequest(SceInt32 reqId)
+{
+	ScopedLock lock(&m_queueMutex);
+	for (paf::list<IntrusivePtr<SiRequestBase> >::iterator it = m_queue.begin(); it != m_queue.end();
+	     ++it) {
+		if ((*it)->GetReqId() == reqId) {
+			(*it)->Abort();
+			break;
+		}
+	}
+}
+
+SceInt32 SceSiCoreImpl::EnqueueRequest(const IntrusivePtr<SiRequestBase> &req, SceUInt32 flags)
+{
+	if (req.Get() == NULL)
+		return kErrOutOfMemory;
+	req->SetFlags(req->GetFlags() | flags);
+	SceInt32 ret = req->Prepare();
+	if (ret < 0)
+		return ret;
+	ret = req->CreateWebRequest(m_libCtxId, this);
+	if (ret < 0)
+		return ret;
+	ScopedLock lock(&m_queueMutex);
+	m_queue.push_back(req);
+	m_queueSema.Signal();
+	return req->GetReqId();
 }
 
 static SceSize GetDataSourceSize(const DataSource *src)
 {
-	if (src == NULL || src->ptr == NULL)
+	if (src == NULL)
 		return 0;
-	if (src->type == DATA_SOURCE_MEMORY)
+	switch (src->type) {
+	case DATA_SOURCE_MEMORY:
 		return src->size;
-	if (src->type == DATA_SOURCE_FILE) {
-		SceSize sz = 0;
-		paf::string path(static_cast<const char *>(src->ptr));
-		GetFileSizePath(path, &sz);
-		return sz;
+	case DATA_SOURCE_FILE: {
+		SceSize size = 0;
+		msg_api::FileExists(paf::string(static_cast<const char *>(src->ptr)), &size);
+		return size;
 	}
-	return 0;
+	default:
+		return 0;
+	}
 }
 
 static bool IsValidDataSource(const DataSource *src)
 {
-	if (src == NULL || src->ptr == NULL)
+	if (src == NULL)
 		return false;
-	if (src->type == DATA_SOURCE_MEMORY)
-		return src->size != 0;
-	if (src->type == DATA_SOURCE_FILE) {
-		SceSize sz = 0;
-		paf::string path(static_cast<const char *>(src->ptr));
-		return GetFileSizePath(path, &sz) && sz != 0;
+	switch (src->type) {
+	case DATA_SOURCE_MEMORY:
+		return src->ptr != NULL && src->size != 0;
+	case DATA_SOURCE_FILE: {
+		SceSize size = 0;
+		return msg_api::FileExists(paf::string(static_cast<const char *>(src->ptr)), &size) &&
+		       size != 0;
 	}
-	return false;
-}
-
-static SceInt32 WriteDataSourcePayload(
-	SceSize *totalBytes, char **scratch, SceSize *cap,
-	SiIoStream *stream, const DataSource *src, SceSize chunkHint)
-{
-	if (src == NULL || src->ptr == NULL)
-		return kErrInvalidArg;
-
-	if (src->type == DATA_SOURCE_MEMORY) {
-		if (src->size == 0)
-			return kErrInvalidArg;
-		SceInt32 wr = WriteStreamRaw(stream, static_cast<const char *>(src->ptr), src->size);
-		if (wr < 0)
-			return wr;
-		*totalBytes += src->size;
-		return 0;
-	}
-
-	if (src->type == DATA_SOURCE_FILE) {
-		paf::string path(static_cast<const char *>(src->ptr));
-		SceSize dataSize = 0;
-		if (!GetFileSizePath(path, &dataSize) || dataSize == 0)
-			return kErrIoFailed;
-
-		IoFile file;
-		if (file.Open(path.c_str(), 1) < 0)
-			return kErrIoFailed;
-
-		SceSize bufSize = (chunkHint != 0) ? chunkHint : 0x1000;
-		if (bufSize > *cap) {
-			if (*scratch != NULL)
-				CoreFree(*scratch);
-			*scratch = static_cast<char *>(CoreAlloc(bufSize));
-			if (*scratch == NULL) {
-				*cap = 0;
-				return kErrOutOfMemory;
-			}
-			*cap = bufSize;
-		}
-
-		SceSize remain = dataSize;
-		while (remain > 0) {
-			SceSize toRead = (remain < bufSize) ? remain : bufSize;
-			SceSSize rd = file.Read(*scratch, toRead);
-			if (rd <= 0)
-				return kErrIoFailed;
-			SceInt32 wr = WriteStreamRaw(stream, *scratch, static_cast<SceSize>(rd));
-			if (wr < 0)
-				return wr;
-			*totalBytes += static_cast<SceSize>(rd);
-			remain -= static_cast<SceSize>(rd);
-		}
-		return 0;
-	}
-
-	return kErrInvalidArg;
-}
-
-static SceInt32 WriteMultipartBinaryPart(
-	SceSize *totalBytes, char **scratch, SceSize *cap,
-	SiIoStream *stream, const DataSource *src, SceSize chunkHint,
-	const char *boundary, const char *contentType,
-	const char *contentDesc, const char *contentDisp)
-{
-	SceSize partSize = GetDataSourceSize(src);
-	if (partSize == 0)
-		return kErrInvalidArg;
-
-	SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "--%s\r\n", boundary);
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Type: %s\r\n", contentType);
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Description: %s\r\n", contentDesc);
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Disposition: %s\r\n", contentDisp);
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Length: %u\r\n",
-				   static_cast<unsigned int>(partSize));
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-
-	ret = WriteDataSourcePayload(totalBytes, scratch, cap, stream, src, chunkHint);
-	if (ret < 0) return ret;
-
-	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-	if (ret < 0) return ret;
-	*totalBytes += static_cast<SceSize>(ret);
-	return 0;
-}
-
-/* --- Push notification event objects (0x81037a7c..0x81037b90, 0x8103ca44..0x8103cce4) --- */
-
-struct PushUserInfo {
-	char onlineId[20];
-	SceInt32 platformType;
-};
-
-class ISiInvitationPushEvent {
-public:
-	virtual ~ISiInvitationPushEvent() {}
-	virtual const char *GetFromOnlineId() const = 0;
-	virtual SceInt32 GetFromPlatform() const = 0;
-	virtual const char *GetToOnlineId() const = 0;
-	virtual SceInt32 GetToPlatform() const = 0;
-};
-
-class SiInvitationPushEvent : public ISiInvitationPushEvent {
-public:
-	SiInvitationPushEvent(const PushUserInfo *fromUser,
-							const PushUserInfo *toUser)
-		: m_fromPlatform(PLATFORM_NONE),
-		  m_toPlatform(PLATFORM_NONE)
-	{
-		if (fromUser != NULL) {
-			m_fromOnlineId.assign(fromUser->onlineId,
-					      sce_paf_strlen(fromUser->onlineId));
-			m_fromPlatform = MapPushPlatformType(fromUser->platformType);
-		}
-		if (toUser != NULL) {
-			m_toOnlineId.assign(toUser->onlineId,
-					    sce_paf_strlen(toUser->onlineId));
-			m_toPlatform = MapPushPlatformType(toUser->platformType);
-		}
-	}
-
-	virtual ~SiInvitationPushEvent() {}
-
-	virtual const char *GetFromOnlineId() const { return m_fromOnlineId.c_str(); }
-	virtual SceInt32 GetFromPlatform() const { return m_fromPlatform; }
-	virtual const char *GetToOnlineId() const { return m_toOnlineId.c_str(); }
-	virtual SceInt32 GetToPlatform() const { return m_toPlatform; }
-
-	paf::string m_fromOnlineId;
-	SceInt32 m_fromPlatform;
-	paf::string m_toOnlineId;
-	SceInt32 m_toPlatform;
-};
-
-class SiPushEventBase {
-public:
-	virtual ~SiPushEventBase() {}
-	virtual SceInt32 GetServiceType() const = 0;
-	virtual const char *GetSessionId() const = 0;
-	virtual SceUInt64 GetDate() const = 0;
-	virtual const char *GetFromOnlineId() const = 0;
-	virtual SceInt32 GetFromPlatform() const = 0;
-	virtual const char *GetToOnlineId() const = 0;
-	virtual SceInt32 GetToPlatform() const = 0;
-};
-
-class SiPushEvent : public SiPushEventBase, public StreamingJsonParser {
-public:
-	SiPushEvent(const char *service,
-					      const PushUserInfo *fromUser,
-					      const PushUserInfo *toUser,
-					      const char *jsonBody, SceSize jsonLen)
-		: m_parseKey(0),
-		  m_serviceType(0),
-		  m_date(0),
-		  m_fromPlatform(PLATFORM_NONE),
-		  m_toPlatform(PLATFORM_NONE)
-	{
-		if (sce_paf_strcmp(service, "np:service:session:join") == 0)
-			m_serviceType = 1;
-		else if (sce_paf_strcmp(service, "np:service:session:remove") == 0)
-			m_serviceType = 2;
-
-		if (fromUser != NULL) {
-			m_fromOnlineId.assign(fromUser->onlineId,
-					      sce_paf_strlen(fromUser->onlineId));
-			m_fromPlatform = MapPushPlatformType(fromUser->platformType);
-		}
-		if (toUser != NULL) {
-			m_toOnlineId.assign(toUser->onlineId,
-					    sce_paf_strlen(toUser->onlineId));
-			m_toPlatform = MapPushPlatformType(toUser->platformType);
-		}
-		if (m_serviceType != 0)
-			Feed(jsonBody, jsonLen, NULL);
-	}
-
-	virtual ~SiPushEvent() {}
-
-	virtual SceInt32 GetServiceType() const { return m_serviceType; }
-	virtual const char *GetSessionId() const { return m_sessionId.c_str(); }
-	virtual SceUInt64 GetDate() const { return m_date; }
-	virtual const char *GetFromOnlineId() const { return m_fromOnlineId.c_str(); }
-	virtual SceInt32 GetFromPlatform() const { return m_fromPlatform; }
-	virtual const char *GetToOnlineId() const { return m_toOnlineId.c_str(); }
-	virtual SceInt32 GetToPlatform() const { return m_toPlatform; }
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		if (tok->kind == JSON_TOK_KEY) {
-			if (m_parseKey == 0) {
-				JsonKeyEntry keys[2];
-				keys[0].key = "sessionId";
-				keys[0].state = 1;
-				keys[1].key = "date";
-				keys[1].state = 2;
-				MatchJsonKey(keys, 2, tok, &m_parseKey);
-			}
-		} else if (tok->kind == JSON_TOK_STRING) {
-			if (m_parseKey == 1) {
-				m_sessionId.assign(tok->data, tok->length);
-				m_parseKey = 0;
-			} else if (m_parseKey == 2) {
-				paf::string tmp;
-				tmp.assign(tok->data, tok->length);
-				paf::string copy(tmp.c_str());
-				m_date = ParseIsoDateToTick(copy);
-				m_parseKey = 0;
-			}
-		}
-	}
-
-	SceInt32 m_parseKey;
-	SceInt32 m_serviceType;
-	paf::string m_sessionId;
-	SceUInt64 m_date;
-	paf::string m_fromOnlineId;
-	SceInt32 m_fromPlatform;
-	paf::string m_toOnlineId;
-	SceInt32 m_toPlatform;
-};
-
-/* --- Concrete WebAPI Request Classes (15 classes matching 0x81038290..0x8103c4e0) --- */
-
-/* 1. CreateSessionRequest (POST /v1/sessions, multipart) */
-class CreateSessionRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	CreateSessionRequest(const ISiCreateSessionParam *param)
-		: m_param(param), m_contentLen(0), m_parseKey(0)
-	{
-		SetPathFmt("/v1/sessions");
-		GenerateMultipartBoundary(m_boundary);
-		m_contentType = FormatString("multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
-	}
-
-	virtual ~CreateSessionRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_CREATE_SESSION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
-	virtual SceSize GetContentLength() const { return m_contentLen; }
-	virtual const char *GetContentType() const { return m_contentType.c_str(); }
-
-	virtual SceInt32 Prepare()
-	{
-		NullIoStream counter;
-		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, &counter);
-		if (scratch != NULL)
-			CoreFree(scratch);
-		if (ret < 0)
-			return ret;
-		m_contentLen = total;
-		return 0;
-	}
-
-	virtual SceInt32 SendBody()
-	{
-		SceSize cap = 0x1000;
-		char *scratch = static_cast<char *>(CoreAlloc(cap));
-		if ((GetFlags() & 1u) != 0) {
-			SiCallbackEvent ev;
-			InitEvent(&ev);
-			ev.result = kErrStreamItem;
-			ev.argA = reinterpret_cast<void *>(1);
-			DispatchEvent(ev);
-		}
-		if (scratch == NULL)
-			return kErrOutOfMemory;
-
-		SceSize total = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, this);
-		CoreFree(scratch);
-		if (ret == static_cast<SceInt32>(0x80552909u) && total == m_contentLen)
-			ret = 0;
-		if (ret == 0 && (GetFlags() & 1u) != 0) {
-			int status = 0;
-			GetHttpStatus(&status);
-			if (status == 200 || status == 204) {
-				SiCallbackEvent ev;
-				InitEvent(&ev);
-				ev.result = kErrStreamItem;
-				ev.argA = reinterpret_cast<void *>(100);
-				DispatchEvent(ev);
-			}
-		}
-		return ret;
-	}
-
-	virtual SceInt32 ReceiveBody()
-	{
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-
-		SiCallbackEvent ev;
-		InitEvent(&ev);
-		if (m_outSessionId.empty())
-			ev.result = m_aborted ? static_cast<SceInt32>(0x80102C05)
-					      : static_cast<SceInt32>(0x80102C02);
-		else
-			ev.result = 0;
-		ev.argA = const_cast<char *>(m_outSessionId.c_str());
-		DispatchEvent(ev);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kKeys[] = { { "sessionId", 1 } };
-		if (tok->kind == JSON_TOK_KEY) {
-			m_parseKey = 0;
-			MatchJsonKey(kKeys, 1, tok, &m_parseKey);
-		} else if (tok->kind == JSON_TOK_STRING && m_parseKey == 1) {
-			m_outSessionId.assign(tok->data, tok->length);
-			m_parseKey = 0;
-		}
-	}
-
-private:
-	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
-						      SceSize *cap, SiIoStream *stream)
-	{
-		if (m_param == NULL)
-			return kErrInvalidArg;
-		const char *b = m_boundary.c_str();
-
-		SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "--%s\r\n", b);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream,
-					   "Content-Type: application/json; charset=utf-8\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream,
-					   "Content-Description: session-request\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		ret = WriteStreamFormatted(scratch, cap, stream, "{");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		const char *typeStr = (m_param->GetSessionType() == SESSION_TYPE_OWNER_MIGRATION)
-			? "owner-migration" : "owner-bind";
-		ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionType\":\"%s\",", typeStr);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		const char *privStr = (m_param->GetSessionPrivacy() == SESSION_PRIVACY_PRIVATE)
-			? "private" : "public";
-		ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionPrivacy\":\"%s\",", privStr);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionMaxUser\":%u,",
-					   static_cast<unsigned int>(m_param->GetSessionMaxUser()));
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		const char *sessName = m_param->GetSessionName();
-		if (sessName != NULL && sessName[0] != '\0') {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionName\":\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			ret = WriteJsonEscaped(totalBytes, scratch, cap, stream, sessName);
-			if (ret < 0) return ret;
-			ret = WriteStreamFormatted(scratch, cap, stream, "\",");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		SceSize locNameCount = m_param->GetLocalizedSessionNameCount();
-		if (locNameCount != 0) {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedSessionNames\":[");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			for (SceSize i = 0; i < locNameCount; ++i) {
-				const char *lang = GetNpLanguageString(m_param->GetLocalizedSessionNameLang(i));
-				ret = WriteStreamFormatted(scratch, cap, stream,
-							   "{\"npLanguage\":\"%s\",\"sessionName\":\"", lang);
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-				ret = WriteJsonEscaped(totalBytes, scratch, cap, stream,
-						       m_param->GetLocalizedSessionName(i));
-				if (ret < 0) return ret;
-				ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s",
-							   (i + 1 < locNameCount) ? "," : "");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "],");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		const char *sessStatus = m_param->GetSessionStatus();
-		if (sessStatus != NULL && sessStatus[0] != '\0') {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionStatus\":\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			ret = WriteJsonEscaped(totalBytes, scratch, cap, stream, sessStatus);
-			if (ret < 0) return ret;
-			ret = WriteStreamFormatted(scratch, cap, stream, "\",");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		SceSize locStatCount = m_param->GetLocalizedSessionStatusCount();
-		if (locStatCount != 0) {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedSessionStatus\":[");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			for (SceSize i = 0; i < locStatCount; ++i) {
-				const char *lang = GetNpLanguageString(m_param->GetLocalizedSessionStatusLang(i));
-				ret = WriteStreamFormatted(scratch, cap, stream,
-							   "{\"npLanguage\":\"%s\",\"sessionStatus\":\"", lang);
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-				ret = WriteJsonEscaped(totalBytes, scratch, cap, stream,
-						       m_param->GetLocalizedSessionStatus(i));
-				if (ret < 0) return ret;
-				ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s",
-							   (i + 1 < locStatCount) ? "," : "");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "],");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "\"availablePlatforms\":[");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		SceSize platCount = m_param->GetAvailablePlatformCount();
-		for (SceSize i = 0; i < platCount; ++i) {
-			const char *pn = FormatPlatformName(m_param->GetAvailablePlatform(i));
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"%s\"%s",
-						   pn, (i + 1 < platCount) ? "," : "");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-		ret = WriteStreamFormatted(scratch, cap, stream, "]}\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		if (IsValidDataSource(m_param->GetSessionImage())) {
-			ret = WriteMultipartBinaryPart(totalBytes, scratch, cap, stream,
-						       m_param->GetSessionImage(), 0x1000, b,
-						       "image/jpeg", "session-image", "attachment");
-			if (ret < 0) return ret;
-		}
-		if (IsValidDataSource(m_param->GetSessionData())) {
-			ret = WriteMultipartBinaryPart(totalBytes, scratch, cap, stream,
-						       m_param->GetSessionData(), 0x1000, b,
-						       "application/octet-stream", "session-data",
-						       "attachment");
-			if (ret < 0) return ret;
-		}
-		if (IsValidDataSource(m_param->GetChangeableSessionData())) {
-			ret = WriteMultipartBinaryPart(totalBytes, scratch, cap, stream,
-						       m_param->GetChangeableSessionData(), 0x1000, b,
-						       "application/octet-stream",
-						       "changeable-session-data", "attachment");
-			if (ret < 0) return ret;
-		}
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "--%s--\r\n", b);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		return 0;
-	}
-
-	const ISiCreateSessionParam *m_param;
-	paf::string m_boundary;
-	paf::string m_contentType;
-	SceSize m_contentLen;
-	SceInt32 m_parseKey;
-	paf::string m_outSessionId;
-};
-
-/* 2. DeleteInvitationRequest (DELETE /v1/users/%s/invitations/%s) */
-class DeleteInvitationRequest : public SiRequestBase {
-public:
-	DeleteInvitationRequest(const char *onlineId, const char *invId)
-	{
-		SetPathFmt("/v1/users/%s/invitations/%s", onlineId, invId);
-	}
-	virtual ~DeleteInvitationRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_DELETE_INVITATION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_DELETE; }
-};
-
-/* 3. DeleteSessionRequest (DELETE /v1/sessions/%s) */
-class DeleteSessionRequest : public SiRequestBase {
-public:
-	DeleteSessionRequest(const char *sessionId)
-	{
-		SetPathFmt("/v1/sessions/%s", sessionId);
-	}
-	virtual ~DeleteSessionRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_DELETE_SESSION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_DELETE; }
-};
-
-/* 4. BinaryDownloadRequest (GET sessionData / sessionImage / changeableSessionData / invitationData / indexIcon) */
-class BinaryDownloadRequest : public SiRequestBase {
-public:
-	BinaryDownloadRequest(SceInt32 kind, const paf::string &path,
-							const DataSource *dest)
-		: m_kind(kind), m_hasDest(false)
-	{
-		m_path = path;
-		if (dest != NULL) {
-			m_dest = *dest;
-			m_hasDest = true;
-		}
-	}
-	virtual ~BinaryDownloadRequest() {}
-	virtual SceInt32 GetKind() const { return m_kind; }
-	virtual SceInt32 ReceiveBody()
-	{
-		return SaveBinaryToDest(m_hasDest ? &m_dest : NULL);
-	}
-
-private:
-	SceInt32 m_kind;
-	bool m_hasDest;
-	DataSource m_dest;
-};
-
-/* 5. InvitationDetailRequest (GET /v1/users/%s/invitations/%s?fields=...) */
-class InvitationDetailRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	InvitationDetailRequest(const char *onlineId, const char *invId,
-							  SceUInt32 fieldsMask)
-		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
-	{
-		static const FieldMaskEntry kFields[] = {
-			{ 0x0002u, "npTitleDetail" },
-			{ 0x0004u, "session" },
-			{ 0x0008u, "members" },
-			{ 0x0400u, "expiredDate" },
-			{ 0x0800u, "indexIconFlag" },
-			{ 0x1000u, "postType" },
-			{ 0x2000u, "session.sessionLockFlag" }
-		};
-		paf::string fields;
-		BuildFieldsQuery(kFields, 7, fieldsMask, fields);
-		m_path = FormatString(
-			"/v1/users/%s/invitations/%s?fields=%s&npLanguage=%s&psVitaTitleIcon=circled&titleIconSize=s",
-			onlineId, invId, fields.c_str(), GetNpSystemLanguage());
-		m_invId.assign(invId, sce_paf_strlen(invId));
-	}
-
-	virtual ~InvitationDetailRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_INVITATION_DETAIL; }
-
-	virtual SceInt32 ReceiveBody()
-	{
-		m_item = new SiInvitation();
-		m_item->SetInvitationId(m_invId.c_str(), m_invId.size());
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-
-		SiCallbackEvent ev;
-		ev.reqId = m_reqId;
-		ev.kind = SI_REQ_INVITATION_DETAIL;
-		ev.result = 0;
-		ev.argA = m_item.Get();
-		ev.argB = NULL;
-		DispatchEvent(ev);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kRootKeys[] = {
-			{ "receivedDate", 1 },
-			{ "expiredDate", 2 },
-			{ "seenFlag", 3 },
-			{ "usedFlag", 4 },
-			{ "expired", 5 },
-			{ "message", 6 },
-			{ "availablePlatforms", 7 },
-			{ "fromUser", 8 },
-			{ "sessionId", 9 },
-			{ "session", 10 },
-			{ "npTitleDetail", 11 },
-			{ "indexIconFlag", 12 },
-			{ "postType", 13 },
-			{ "subject", 14 },
-			{ "updateDate", 15 }
-		};
-		static const JsonKeyEntry kSessionKeys[] = {
-			{ "sessionId", 20 },
-			{ "npTitleType", 21 },
-			{ "sessionType", 22 },
-			{ "sessionPrivacy", 23 },
-			{ "sessionMaxUser", 24 },
-			{ "sessionName", 25 },
-			{ "sessionStatus", 26 },
-			{ "sessionCreateTimestamp", 27 },
-			{ "sessionCreator", 28 },
-			{ "sessionLockFlag", 29 },
-			{ "availablePlatforms", 30 },
-			{ "members", 31 },
-			{ "npTitleDetail", 32 }
-		};
-		static const JsonKeyEntry kTitleKeys[] = {
-			{ "npTitleId", 40 },
-			{ "npTitleName", 41 },
-			{ "npTitleIconUrl", 42 },
-			{ "npCommunicationId", 43 },
-			{ "contentId", 44 }
-		};
-		static const JsonKeyEntry kUserKeys[] = {
-			{ "onlineId", 50 },
-			{ "platform", 51 }
-		};
-
-		if (tok->kind == JSON_TOK_OBJECT_BEGIN) {
-			++m_depth;
-			if (m_field == 8) {
-				m_section = 1; /* fromUser */
-			} else if (m_field == 10) {
-				m_section = 2; /* session */
-				if (m_session.Get() == NULL) {
-					m_session = new SiSession();
-					m_item->SetSession(m_session.Get());
-				}
-			} else if (m_field == 11 || m_field == 32) {
-				m_section = 3; /* npTitleDetail */
-				m_titleDetail = new SiNpTitleDetail();
-				if (m_field == 32 && m_session.Get() != NULL)
-					m_session->SetNpTitleDetail(m_titleDetail.Get());
-				else
-					m_item->SetNpTitleDetail(m_titleDetail.Get());
-			} else if (m_field == 28) {
-				m_section = 4; /* sessionCreator */
-			} else if (m_section == 5) {
-				m_curMember = new SiMember();
-				if (m_session.Get() != NULL)
-					m_session->AddMember(m_curMember.Get());
-			}
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_OBJECT_END) {
-			if (m_section == 5 && m_curMember.Get() != NULL)
-				m_curMember.Reset(NULL);
-			else if (m_depth <= 2)
-				m_section = 0;
-			else if (m_section == 3 || m_section == 4)
-				m_section = 2;
-			--m_depth;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_ARRAY_BEGIN) {
-			m_inArray = true;
-			if (m_field == 31)
-				m_section = 5;
-		} else if (tok->kind == JSON_TOK_ARRAY_END) {
-			m_inArray = false;
-			if (m_section == 5)
-				m_section = 2;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_KEY) {
-			m_field = 0;
-			if (m_section == 0)
-				MatchJsonKey(kRootKeys, 15, tok, &m_field);
-			else if (m_section == 2)
-				MatchJsonKey(kSessionKeys, 13, tok, &m_field);
-			else if (m_section == 3)
-				MatchJsonKey(kTitleKeys, 5, tok, &m_field);
-			else
-				MatchJsonKey(kUserKeys, 2, tok, &m_field);
-		} else if (tok->kind == JSON_TOK_STRING || tok->kind == JSON_TOK_PRIMITIVE) {
-			if (m_section == 0) {
-				switch (m_field) {
-				case 1: m_item->SetReceivedDateIso(tok->data, tok->length); break;
-				case 2: m_item->SetExpiredDateIso(tok->data, tok->length); break;
-				case 3: m_item->SetSeenFlagString(tok->data, tok->length); break;
-				case 4: m_item->SetUsedFlagString(tok->data, tok->length); break;
-				case 5: m_item->SetInvalidFlagString(tok->data, tok->length); break;
-				case 6: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_item->SetMessageUtf8(u.c_str());
-					break;
-				}
-				case 7: m_item->AddAvailablePlatform(tok->data, tok->length); break;
-				case 9: m_item->SetSessionId(tok->data, tok->length); break;
-				case 12: m_item->SetHasIndexIconString(tok->data, tok->length); break;
-				case 13: m_item->SetPostTypeString(tok->data, tok->length); break;
-				case 14: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_item->SetSubjectUtf8(u.c_str());
-					break;
-				}
-				case 15: m_item->SetUpdateDateIso(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 1) {
-				if (m_field == 50)
-					m_item->SetFromOnlineId(tok->data, tok->length);
-			} else if (m_section == 2 && m_session.Get() != NULL) {
-				switch (m_field) {
-				case 20: m_session->SetSessionId(tok->data, tok->length); break;
-				case 21: m_session->SetNpTitleType(tok->data, tok->length); break;
-				case 22: m_session->SetSessionTypeString(tok->data, tok->length); break;
-				case 23: m_session->SetSessionPrivacyString(tok->data, tok->length); break;
-				case 24: m_session->SetSessionMaxUserString(tok->data, tok->length); break;
-				case 25: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_session->SetSessionNameUtf8(u.c_str());
-					break;
-				}
-				case 26: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_session->SetSessionStatusUtf8(u.c_str());
-					break;
-				}
-				case 27: m_session->SetSessionCreateTimeMs(tok->data, tok->length); break;
-				case 29: m_session->SetSessionLockFlagString(tok->data, tok->length); break;
-				case 30: m_session->AddAvailablePlatform(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 3 && m_titleDetail.Get() != NULL) {
-				switch (m_field) {
-				case 40: m_titleDetail->SetNpTitleId(tok->data, tok->length); break;
-				case 41: m_titleDetail->SetNpTitleName(tok->data, tok->length); break;
-				case 42: m_titleDetail->SetNpTitleIconUrl(tok->data, tok->length); break;
-				case 43: m_titleDetail->SetNpCommunicationId(tok->data, tok->length); break;
-				case 44: m_titleDetail->SetContentId(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 4 && m_session.Get() != NULL) {
-				if (m_field == 50)
-					m_session->SetCreatorOnlineId(tok->data, tok->length);
-			} else if (m_section == 5 && m_curMember.Get() != NULL) {
-				if (m_field == 50)
-					m_curMember->SetOnlineId(tok->data, tok->length);
-				else if (m_field == 51)
-					m_curMember->SetPlatformString(tok->data, tok->length);
-			}
-			if (!m_inArray)
-				m_field = 0;
-		}
-	}
-
-private:
-	paf::string m_invId;
-	IntrusivePtr<SiInvitation> m_item;
-	IntrusivePtr<SiSession> m_session;
-	IntrusivePtr<SiNpTitleDetail> m_titleDetail;
-	IntrusivePtr<SiMember> m_curMember;
-	SceInt32 m_depth;
-	SceInt32 m_section;
-	SceInt32 m_field;
-	bool m_inArray;
-};
-
-/* 6. InvitationListRequest (GET /v1/users/%s/invitations?fields=...) */
-class InvitationListRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	InvitationListRequest(const char *onlineId, SceUInt32 fieldsMask,
-							SceUInt64 sinceUpdateTick, SceInt32 seenFilter)
-		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
-	{
-		static const FieldMaskEntry kFields[] = {
-			{ 0x0002u, "sessionId" },
-			{ 0x0004u, "receivedDate" },
-			{ 0x0008u, "expired" },
-			{ 0x0010u, "updateDate" },
-			{ 0x0020u, "fromUser" },
-			{ 0x0040u, "subject" },
-			{ 0x0080u, "npTitleDetail" },
-			{ 0x0100u, "availablePlatforms" },
-			{ 0x0200u, "postType" }
-		};
-		paf::string fields;
-		BuildFieldsQuery(kFields, 9, fieldsMask, fields);
-		paf::string extra;
-		if (sinceUpdateTick != 0) {
-			SceRtcTick utc;
-			utc.tick = sinceUpdateTick;
-			char dateBuf[132];
-			sceRtcFormatRFC3339(dateBuf, &utc, 0);
-			paf::string part = FormatString("&sinceUpdateDate=%s", dateBuf);
-			extra.append(part.c_str(), part.size());
-		}
-		if (seenFilter == 1)
-			extra += "&seenFlag=true";
-		else if (seenFilter == 2)
-			extra += "&seenFlag=false";
-
-		m_path = FormatString("/v1/users/%s/invitations?fields=%s&npLanguage=%s%s",
-				      onlineId, fields.c_str(), GetNpSystemLanguage(), extra.c_str());
-	}
-
-	virtual ~InvitationListRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_INVITATION_LIST; }
-
-	virtual SceInt32 ReceiveBody()
-	{
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kItemKeys[] = {
-			{ "invitations", 1 },
-			{ "invitationId", 2 },
-			{ "sessionId", 3 },
-			{ "receivedDate", 4 },
-			{ "expiredDate", 5 },
-			{ "expired", 6 },
-			{ "updateDate", 7 },
-			{ "seenFlag", 8 },
-			{ "usedFlag", 9 },
-			{ "subject", 10 },
-			{ "availablePlatforms", 11 },
-			{ "postType", 12 },
-			{ "fromUser", 13 },
-			{ "npTitleDetail", 14 }
-		};
-		static const JsonKeyEntry kSubKeys[] = {
-			{ "npTitleId", 20 },
-			{ "npTitleName", 21 },
-			{ "npTitleIconUrl", 22 },
-			{ "npCommunicationId", 23 },
-			{ "contentId", 24 },
-			{ "onlineId", 25 },
-			{ "platform", 26 }
-		};
-
-		if (tok->kind == JSON_TOK_OBJECT_BEGIN) {
-			++m_depth;
-			if (m_depth == 2) {
-				m_curItem = new SiInvitation();
-				m_section = 0;
-			} else if (m_field == 13) {
-				m_section = 1;
-			} else if (m_field == 14) {
-				m_section = 2;
-				m_curTitle = new SiNpTitleDetail();
-				if (m_curItem.Get() != NULL)
-					m_curItem->SetNpTitleDetail(m_curTitle.Get());
-			}
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_OBJECT_END) {
-			if (m_depth == 2 && m_curItem.Get() != NULL) {
-				SiCallbackEvent ev;
-				ev.reqId = m_reqId;
-				ev.kind = SI_REQ_INVITATION_LIST;
-				ev.result = kErrStreamItem;
-				ev.argA = m_curItem.Get();
-				ev.argB = NULL;
-				DispatchEvent(ev);
-				m_curItem.Reset(NULL);
-				m_curTitle.Reset(NULL);
-			}
-			if (m_depth == 3)
-				m_section = 0;
-			--m_depth;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_ARRAY_BEGIN) {
-			m_inArray = true;
-		} else if (tok->kind == JSON_TOK_ARRAY_END) {
-			m_inArray = false;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_KEY) {
-			m_field = 0;
-			if (m_section == 0)
-				MatchJsonKey(kItemKeys, 14, tok, &m_field);
-			else
-				MatchJsonKey(kSubKeys, 7, tok, &m_field);
-		} else if ((tok->kind == JSON_TOK_STRING || tok->kind == JSON_TOK_PRIMITIVE) &&
-			   m_curItem.Get() != NULL) {
-			if (m_section == 0) {
-				switch (m_field) {
-				case 2: m_curItem->SetInvitationId(tok->data, tok->length); break;
-				case 3: m_curItem->SetSessionId(tok->data, tok->length); break;
-				case 4: m_curItem->SetReceivedDateIso(tok->data, tok->length); break;
-				case 5: m_curItem->SetExpiredDateIso(tok->data, tok->length); break;
-				case 6: m_curItem->SetInvalidFlagString(tok->data, tok->length); break;
-				case 7: m_curItem->SetUpdateDateIso(tok->data, tok->length); break;
-				case 8: m_curItem->SetSeenFlagString(tok->data, tok->length); break;
-				case 9: m_curItem->SetUsedFlagString(tok->data, tok->length); break;
-				case 10: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_curItem->SetSubjectUtf8(u.c_str());
-					break;
-				}
-				case 11: m_curItem->AddAvailablePlatform(tok->data, tok->length); break;
-				case 12: m_curItem->SetPostTypeString(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 1) {
-				if (m_field == 25)
-					m_curItem->SetFromOnlineId(tok->data, tok->length);
-			} else if (m_section == 2 && m_curTitle.Get() != NULL) {
-				switch (m_field) {
-				case 20: m_curTitle->SetNpTitleId(tok->data, tok->length); break;
-				case 21: m_curTitle->SetNpTitleName(tok->data, tok->length); break;
-				case 22: m_curTitle->SetNpTitleIconUrl(tok->data, tok->length); break;
-				case 23: m_curTitle->SetNpCommunicationId(tok->data, tok->length); break;
-				case 24: m_curTitle->SetContentId(tok->data, tok->length); break;
-				default: break;
-				}
-			}
-			if (!m_inArray)
-				m_field = 0;
-		}
-	}
-
-private:
-	IntrusivePtr<SiInvitation> m_curItem;
-	IntrusivePtr<SiNpTitleDetail> m_curTitle;
-	SceInt32 m_depth;
-	SceInt32 m_section;
-	SceInt32 m_field;
-	bool m_inArray;
-};
-
-/* 7. SessionListRequest (GET /v1/users/%s/sessions?fields=...) */
-class SessionListRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	SessionListRequest(const char *onlineId, SceUInt32 fieldsMask)
-		: m_depth(0), m_section(0), m_field(0)
-	{
-		static const FieldMaskEntry kFields[] = { { 0x0002u, "npTitleDetail" } };
-		paf::string fields;
-		BuildFieldsQuery(kFields, 1, fieldsMask, fields);
-		m_path = FormatString("/v1/users/%s/sessions?fields=%s&npLanguage=%s",
-				      onlineId, fields.c_str(), GetNpSystemLanguage());
-	}
-
-	virtual ~SessionListRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_SESSION_LIST; }
-
-	virtual SceInt32 ReceiveBody()
-	{
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kKeys[] = {
-			{ "sessions", 1 },
-			{ "npTitleType", 2 },
-			{ "platform", 3 },
-			{ "sessionId", 4 },
-			{ "npTitleDetail", 5 },
-			{ "npTitleId", 6 },
-			{ "npTitleName", 7 },
-			{ "npTitleIconUrl", 8 },
-			{ "npCommunicationId", 9 },
-			{ "contentId", 10 }
-		};
-		if (tok->kind == JSON_TOK_OBJECT_BEGIN) {
-			++m_depth;
-			if (m_depth == 2) {
-				m_curSummary = new SiSessionSummary();
-				m_section = 0;
-			} else if (m_field == 5) {
-				m_section = 1;
-				m_curTitle = new SiNpTitleDetail();
-				if (m_curSummary.Get() != NULL)
-					m_curSummary->SetNpTitleDetail(m_curTitle.Get());
-			}
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_OBJECT_END) {
-			if (m_depth == 2 && m_curSummary.Get() != NULL) {
-				SiCallbackEvent ev;
-				ev.reqId = m_reqId;
-				ev.kind = SI_REQ_SESSION_LIST;
-				ev.result = kErrStreamItem;
-				ev.argA = m_curSummary.Get();
-				ev.argB = NULL;
-				DispatchEvent(ev);
-				m_curSummary.Reset(NULL);
-				m_curTitle.Reset(NULL);
-			}
-			if (m_depth == 3)
-				m_section = 0;
-			--m_depth;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_KEY) {
-			m_field = 0;
-			MatchJsonKey(kKeys, 10, tok, &m_field);
-		} else if (tok->kind == JSON_TOK_STRING && m_curSummary.Get() != NULL) {
-			if (m_section == 0) {
-				if (m_field == 2)
-					m_curSummary->SetNpTitleType(tok->data, tok->length);
-				else if (m_field == 3)
-					m_curSummary->SetPlatformString(tok->data, tok->length);
-				else if (m_field == 4)
-					m_curSummary->SetSessionId(tok->data, tok->length);
-			} else if (m_curTitle.Get() != NULL) {
-				if (m_field == 6) m_curTitle->SetNpTitleId(tok->data, tok->length);
-				else if (m_field == 7) m_curTitle->SetNpTitleName(tok->data, tok->length);
-				else if (m_field == 8) m_curTitle->SetNpTitleIconUrl(tok->data, tok->length);
-				else if (m_field == 9) m_curTitle->SetNpCommunicationId(tok->data, tok->length);
-				else if (m_field == 10) m_curTitle->SetContentId(tok->data, tok->length);
-			}
-			m_field = 0;
-		}
-	}
-
-private:
-	IntrusivePtr<SiSessionSummary> m_curSummary;
-	IntrusivePtr<SiNpTitleDetail> m_curTitle;
-	SceInt32 m_depth;
-	SceInt32 m_section;
-	SceInt32 m_field;
-};
-
-/* 8. LastInvitationIdRequest (GET /v1/users/%s/invitations/lastReceivedInvitationId) */
-class LastInvitationIdRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	LastInvitationIdRequest(const char *onlineId)
-		: m_field(0)
-	{
-		m_path = FormatString("/v1/users/%s/invitations/lastReceivedInvitationId", onlineId);
-	}
-	virtual ~LastInvitationIdRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_LAST_INVITATION_ID; }
-
-	virtual SceInt32 ReceiveBody()
-	{
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-
-		SiCallbackEvent ev;
-		ev.reqId = m_reqId;
-		ev.kind = SI_REQ_LAST_INVITATION_ID;
-		ev.result = 0;
-		ev.argA = const_cast<char *>(m_lastId.c_str());
-		ev.argB = NULL;
-		DispatchEvent(ev);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kKeys[] = { { "lastReceivedInvitationId", 1 } };
-		if (tok->kind == JSON_TOK_KEY) {
-			m_field = 0;
-			MatchJsonKey(kKeys, 1, tok, &m_field);
-		} else if (tok->kind == JSON_TOK_STRING && m_field == 1) {
-			m_lastId.assign(tok->data, tok->length);
-			m_field = 0;
-		}
-	}
-
-private:
-	SceInt32 m_field;
-	paf::string m_lastId;
-};
-
-/* 9. SessionInfoRequest (GET /v1/sessions/%s?fields=...) */
-class SessionInfoRequest : public SiRequestBase, public StreamingJsonParser {
-public:
-	SessionInfoRequest(const char *sessionId, SceUInt32 fieldsMask)
-		: m_depth(0), m_section(0), m_field(0), m_inArray(false)
-	{
-		static const FieldMaskEntry kFields[] = {
-			{ 0x0008u, "members" },
-			{ 0x0010u, "npTitleDetail" },
-			{ 0x4000u, "sessionLockFlag" }
-		};
-		paf::string fields;
-		BuildFieldsQuery(kFields, 3, fieldsMask, fields);
-		m_path = FormatString(
-			"/v1/sessions/%s?fields=%s&npLanguage=%s&psVitaTitleIcon=circled&titleIconSize=s",
-			sessionId, fields.c_str(), GetNpSystemLanguage());
-		m_sessionId.assign(sessionId, sce_paf_strlen(sessionId));
-	}
-
-	virtual ~SessionInfoRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_SESSION_INFO; }
-
-	virtual SceInt32 ReceiveBody()
-	{
-		m_session = new SiSession();
-		m_session->SetSessionId(m_sessionId.c_str(), m_sessionId.size());
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			Feed(buf, static_cast<SceSize>(rd), NULL);
-		}
-		CoreFree(buf);
-
-		SiCallbackEvent ev;
-		ev.reqId = m_reqId;
-		ev.kind = SI_REQ_SESSION_INFO;
-		ev.result = 0;
-		ev.argA = m_session.Get();
-		ev.argB = NULL;
-		DispatchEvent(ev);
-		return 0;
-	}
-
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
-	{
-		(void)ctx;
-		static const JsonKeyEntry kRootKeys[] = {
-			{ "npTitleType", 1 },
-			{ "sessionType", 2 },
-			{ "sessionPrivacy", 3 },
-			{ "sessionMaxUser", 4 },
-			{ "sessionName", 5 },
-			{ "sessionStatus", 6 },
-			{ "sessionCreateTimestamp", 7 },
-			{ "sessionCreator", 8 },
-			{ "sessionLockFlag", 9 },
-			{ "availablePlatforms", 10 },
-			{ "members", 11 },
-			{ "npTitleDetail", 12 }
-		};
-		static const JsonKeyEntry kTitleKeys[] = {
-			{ "npTitleId", 20 },
-			{ "npTitleName", 21 },
-			{ "npTitleIconUrl", 22 },
-			{ "npCommunicationId", 23 },
-			{ "contentId", 24 }
-		};
-		static const JsonKeyEntry kUserKeys[] = {
-			{ "onlineId", 30 },
-			{ "platform", 31 }
-		};
-
-		if (tok->kind == JSON_TOK_OBJECT_BEGIN) {
-			++m_depth;
-			if (m_field == 8) {
-				m_section = 1;
-			} else if (m_field == 12) {
-				m_section = 2;
-				m_titleDetail = new SiNpTitleDetail();
-				m_session->SetNpTitleDetail(m_titleDetail.Get());
-			} else if (m_section == 3) {
-				m_curMember = new SiMember();
-				m_session->AddMember(m_curMember.Get());
-			}
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_OBJECT_END) {
-			if (m_section == 3 && m_curMember.Get() != NULL)
-				m_curMember.Reset(NULL);
-			else if (m_depth <= 2)
-				m_section = 0;
-			--m_depth;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_ARRAY_BEGIN) {
-			m_inArray = true;
-			if (m_field == 11)
-				m_section = 3;
-		} else if (tok->kind == JSON_TOK_ARRAY_END) {
-			m_inArray = false;
-			if (m_section == 3)
-				m_section = 0;
-			m_field = 0;
-		} else if (tok->kind == JSON_TOK_KEY) {
-			m_field = 0;
-			if (m_section == 0)
-				MatchJsonKey(kRootKeys, 12, tok, &m_field);
-			else if (m_section == 2)
-				MatchJsonKey(kTitleKeys, 5, tok, &m_field);
-			else
-				MatchJsonKey(kUserKeys, 2, tok, &m_field);
-		} else if (tok->kind == JSON_TOK_STRING || tok->kind == JSON_TOK_PRIMITIVE) {
-			if (m_section == 0) {
-				switch (m_field) {
-				case 1: m_session->SetNpTitleType(tok->data, tok->length); break;
-				case 2: m_session->SetSessionTypeString(tok->data, tok->length); break;
-				case 3: m_session->SetSessionPrivacyString(tok->data, tok->length); break;
-				case 4: m_session->SetSessionMaxUserString(tok->data, tok->length); break;
-				case 5: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_session->SetSessionNameUtf8(u.c_str());
-					break;
-				}
-				case 6: {
-					paf::string u;
-					UnescapeJsonRange(tok->data, tok->data + tok->length, u);
-					m_session->SetSessionStatusUtf8(u.c_str());
-					break;
-				}
-				case 7: m_session->SetSessionCreateTimeMs(tok->data, tok->length); break;
-				case 9: m_session->SetSessionLockFlagString(tok->data, tok->length); break;
-				case 10: m_session->AddAvailablePlatform(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 1) {
-				if (m_field == 30)
-					m_session->SetCreatorOnlineId(tok->data, tok->length);
-			} else if (m_section == 2 && m_titleDetail.Get() != NULL) {
-				switch (m_field) {
-				case 20: m_titleDetail->SetNpTitleId(tok->data, tok->length); break;
-				case 21: m_titleDetail->SetNpTitleName(tok->data, tok->length); break;
-				case 22: m_titleDetail->SetNpTitleIconUrl(tok->data, tok->length); break;
-				case 23: m_titleDetail->SetNpCommunicationId(tok->data, tok->length); break;
-				case 24: m_titleDetail->SetContentId(tok->data, tok->length); break;
-				default: break;
-				}
-			} else if (m_section == 3 && m_curMember.Get() != NULL) {
-				if (m_field == 30)
-					m_curMember->SetOnlineId(tok->data, tok->length);
-				else if (m_field == 31)
-					m_curMember->SetPlatformString(tok->data, tok->length);
-			}
-			if (!m_inArray)
-				m_field = 0;
-		}
-	}
-
-private:
-	paf::string m_sessionId;
-	IntrusivePtr<SiSession> m_session;
-	IntrusivePtr<SiNpTitleDetail> m_titleDetail;
-	IntrusivePtr<SiMember> m_curMember;
-	SceInt32 m_depth;
-	SceInt32 m_section;
-	SceInt32 m_field;
-	bool m_inArray;
-};
-
-/* 10. JoinSessionRequest (POST /v1/sessions/%s/members) */
-class JoinSessionRequest : public SiRequestBase {
-public:
-	JoinSessionRequest(const char *sessionId)
-	{
-		SetPathFmt("/v1/sessions/%s/members", sessionId);
-	}
-	virtual ~JoinSessionRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_JOIN_SESSION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
-};
-
-/* 11. LeaveSessionRequest (DELETE /v1/sessions/%s/members/%s) */
-class LeaveSessionRequest : public SiRequestBase {
-public:
-	LeaveSessionRequest(const char *sessionId, const char *onlineId)
-	{
-		SetPathFmt("/v1/sessions/%s/members/%s", sessionId, onlineId);
-	}
-	virtual ~LeaveSessionRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_LEAVE_SESSION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_DELETE; }
-};
-
-/* 12. SendInvitationRequest (POST /v1/sessions/%s/invitations[?forward=true]) */
-class SendInvitationRequest : public SiRequestBase {
-public:
-	SendInvitationRequest(const char *onlineId,
-							const char *sessionId,
-							const ISiSendInvitationParam *param,
-							bool forward)
-		: m_onlineId(onlineId != NULL ? onlineId : ""),
-		  m_param(param), m_contentLen(0), m_forward(forward)
-	{
-		m_path = FormatString("/v1/sessions/%s/invitations", sessionId);
-		if (forward)
-			m_path += "?forward=true";
-		GenerateMultipartBoundary(m_boundary);
-		m_contentType = FormatString("multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
-	}
-
-	virtual ~SendInvitationRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_SEND_INVITATION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
-	virtual SceSize GetContentLength() const { return m_contentLen; }
-	virtual const char *GetContentType() const { return m_contentType.c_str(); }
-
-	virtual SceInt32 Prepare()
-	{
-		NullIoStream counter;
-		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, &counter);
-		if (scratch != NULL)
-			CoreFree(scratch);
-		if (ret < 0)
-			return ret;
-		m_contentLen = total;
-		return 0;
-	}
-
-	virtual SceInt32 SendBody()
-	{
-		SceSize cap = 0x1000;
-		char *scratch = static_cast<char *>(CoreAlloc(cap));
-		if ((GetFlags() & 1u) != 0) {
-			SiCallbackEvent ev;
-			InitEvent(&ev);
-			ev.result = kErrStreamItem;
-			ev.argA = reinterpret_cast<void *>(1);
-			DispatchEvent(ev);
-		}
-		if (scratch == NULL)
-			return kErrOutOfMemory;
-
-		SceSize total = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, this);
-		CoreFree(scratch);
-		if (ret == static_cast<SceInt32>(0x80552909u) && total == m_contentLen)
-			ret = 0;
-		if (ret == 0 && (GetFlags() & 1u) != 0) {
-			int status = 0;
-			GetHttpStatus(&status);
-			if (status == 200 || status == 204) {
-				SiCallbackEvent ev;
-				InitEvent(&ev);
-				ev.result = kErrStreamItem;
-				ev.argA = reinterpret_cast<void *>(100);
-				DispatchEvent(ev);
-			}
-		}
-		return ret;
-	}
-
-private:
-	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
-						      SceSize *cap, SiIoStream *stream)
-	{
-		if (m_param == NULL)
-			return kErrInvalidArg;
-		const char *b = m_boundary.c_str();
-
-		SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "--%s\r\n", b);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream,
-					   "Content-Type: application/json; charset=utf-8\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream,
-					   "Content-Description: invitation-request\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "{");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "\"to\":[");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		SceSize rcptCount = m_param->GetRecipientCount();
-		for (SceSize i = 0; i < rcptCount; ++i) {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"%s\"%s",
-						   m_param->GetRecipient(i),
-						   (i + 1 < rcptCount) ? "," : "");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-		ret = WriteStreamFormatted(scratch, cap, stream, "]");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		const char *msg = m_param->GetMessage();
-		if (msg != NULL && msg[0] != '\0') {
-			SceSize msgLen = sce_paf_strlen(msg);
-			if (CountUtf8Chars(msg, msgLen) > 512)
-				return kErrTooLarge;
-			ret = WriteStreamFormatted(scratch, cap, stream, ",\"message\":\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			ret = WriteJsonEscaped(totalBytes, scratch, cap, stream, msg);
-			if (ret < 0) return ret;
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		if (m_forward) {
-			SceUInt8 initParam[8];
-			char npIdBuf[24];
-			char tokenBuf[1040];
-			sce_paf_memset(initParam, 0, sizeof(initParam));
-			sce_paf_memset(npIdBuf, 0, 20);
-			sce_paf_strncpy(npIdBuf, m_onlineId.c_str(), 16);
-			sce_paf_memset(tokenBuf, 0, sizeof(tokenBuf));
-			SceInt32 ctx = SceNpCommonPs4_639086A3(initParam);
-			if (ctx < 0)
-				return ctx;
-			SceInt32 tokRet = SceNpCommonPs4_13798894(ctx, npIdBuf, tokenBuf, 0);
-			SceNpCommonPs4_530CAFDA(ctx);
-			if (tokRet < 0)
-				return tokRet;
-			if (sce_paf_strlen(tokenBuf) != 0) {
-				ret = WriteStreamFormatted(scratch, cap, stream, ",\"token\":\"%s\"",
-							   tokenBuf);
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-		}
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "}");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		if (IsValidDataSource(m_param->GetInvitationData())) {
-			ret = WriteMultipartBinaryPart(totalBytes, scratch, cap, stream,
-						       m_param->GetInvitationData(), 0x1000, b,
-						       "application/octet-stream",
-						       "invitation-data", "attachment");
-			if (ret < 0) return ret;
-		}
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "--%s--", b);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		return 0;
-	}
-
-	paf::string m_onlineId;
-	const ISiSendInvitationParam *m_param;
-	paf::string m_boundary;
-	paf::string m_contentType;
-	SceSize m_contentLen;
-	bool m_forward;
-};
-
-/* 13. BinaryUploadRequest (PUT /v1/sessions/%s/{sessionImage,changeableSessionData}) */
-class BinaryUploadRequest : public SiRequestBase {
-public:
-	BinaryUploadRequest(SceInt32 kind, const paf::string &path,
-						      const char *contentType,
-						      const DataSource *src)
-		: m_kind(kind), m_contentLen(0)
-	{
-		m_path = path;
-		m_contentType.assign(contentType, sce_paf_strlen(contentType));
-		if (src != NULL) {
-			m_src = *src;
-			m_contentLen = GetDataSourceSize(&m_src);
-		}
-	}
-	virtual ~BinaryUploadRequest() {}
-	virtual SceInt32 GetKind() const { return m_kind; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_PUT; }
-	virtual SceSize GetContentLength() const { return m_contentLen; }
-	virtual const char *GetContentType() const { return m_contentType.c_str(); }
-
-	virtual SceInt32 SendBody()
-	{
-		if (m_src.type == DATA_SOURCE_MEMORY)
-			return Write(m_src.ptr, m_src.size);
-		if (m_src.type == DATA_SOURCE_FILE) {
-			IoFile file;
-			if (file.Open(static_cast<const char *>(m_src.ptr), 1) < 0)
-				return kErrIoFailed;
-			char buf[0x1000];
-			for (;;) {
-				SceSSize rd = file.Read(buf, sizeof(buf));
-				if (rd == 0)
-					return 0;
-				if (rd < 0)
-					return kErrIoFailed;
-				SceInt32 wr = Write(buf, static_cast<SceSize>(rd));
-				if (wr < 0)
-					return wr;
-			}
-		}
-		return kErrInvalidArg;
-	}
-
-private:
-	SceInt32 m_kind;
-	paf::string m_contentType;
-	DataSource m_src;
-	SceSize m_contentLen;
-};
-
-/* 14. UpdateInvitationFlagRequest (PUT /v1/users/%s/invitations/%s) */
-class UpdateInvitationFlagRequest : public SiRequestBase {
-public:
-	UpdateInvitationFlagRequest(const char *onlineId,
-							      const char *invId,
-							      SceUInt32 flagMask)
-	{
-		SetPathFmt("/v1/users/%s/invitations/%s", onlineId, invId);
-		if ((flagMask & 1u) != 0) {
-			paf::string part = FormatString("{\"seenFlag\":true");
-			m_body.append(part.c_str(), part.size());
-		}
-		if ((flagMask & 2u) != 0) {
-			char sep = m_body.empty() ? '{' : ',';
-			paf::string part = FormatString("%c\"usedFlag\":true", sep);
-			m_body.append(part.c_str(), part.size());
-		}
-		m_body.append(1, '}');
-	}
-	virtual ~UpdateInvitationFlagRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_UPDATE_INVITATION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_PUT; }
-	virtual SceSize GetContentLength() const { return m_body.size(); }
-	virtual const char *GetContentType() const { return "application/json; charset=utf-8"; }
-	virtual SceInt32 SendBody() { return Write(m_body.c_str(), m_body.size()); }
-
-private:
-	paf::string m_body;
-};
-
-/* 15. UpdateSessionRequest (PUT /v1/sessions/%s) */
-class UpdateSessionRequest : public SiRequestBase {
-public:
-	UpdateSessionRequest(const char *sessionId,
-						       const ISiUpdateSessionParam *param)
-		: m_param(param), m_contentLen(0)
-	{
-		SetPathFmt("/v1/sessions/%s", sessionId);
-	}
-	virtual ~UpdateSessionRequest() {}
-	virtual SceInt32 GetKind() const { return SI_REQ_UPDATE_SESSION; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_PUT; }
-	virtual SceSize GetContentLength() const { return m_contentLen; }
-	virtual const char *GetContentType() const { return "application/json"; }
-
-	virtual SceInt32 Prepare()
-	{
-		NullIoStream counter;
-		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, &counter);
-		if (scratch != NULL)
-			CoreFree(scratch);
-		if (ret < 0)
-			return ret;
-		m_contentLen = total;
-		return 0;
-	}
-
-	virtual SceInt32 SendBody()
-	{
-		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
-		SceInt32 ret = EncodeBody(&total, &scratch, &cap, this);
-		if (scratch != NULL)
-			CoreFree(scratch);
-		return ret;
-	}
-
-private:
-	SceInt32 EncodeBody(SceSize *totalBytes, char **scratch,
-						      SceSize *cap, SiIoStream *stream)
-	{
-		if (m_param == NULL)
-			return kErrInvalidArg;
-		SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "{");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-
-		bool needComma = false;
-		const char *name = m_param->GetSessionName();
-		if (name != NULL) {
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionName\":\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			ret = WriteJsonEscaped(totalBytes, scratch, cap, stream, name);
-			if (ret < 0) return ret;
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			needComma = true;
-		}
-
-		SceSize locNameCount = m_param->GetLocalizedSessionNameCount();
-		if (locNameCount != 0) {
-			if (needComma) {
-				ret = WriteStreamFormatted(scratch, cap, stream, ",");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedSessionNames\":[");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			for (SceSize i = 0; i < locNameCount; ++i) {
-				const char *lang = GetNpLanguageString(m_param->GetLocalizedSessionNameLang(i));
-				ret = WriteStreamFormatted(scratch, cap, stream,
-							   "{\"npLanguage\":\"%s\",\"sessionName\":\"", lang);
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-				ret = WriteJsonEscaped(totalBytes, scratch, cap, stream,
-						       m_param->GetLocalizedSessionName(i));
-				if (ret < 0) return ret;
-				ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s",
-							   (i + 1 < locNameCount) ? "," : "");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "]");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			needComma = true;
-		}
-
-		const char *status = m_param->GetSessionStatus();
-		if (status != NULL) {
-			if (needComma) {
-				ret = WriteStreamFormatted(scratch, cap, stream, ",");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionStatus\":\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			ret = WriteJsonEscaped(totalBytes, scratch, cap, stream, status);
-			if (ret < 0) return ret;
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			needComma = true;
-		}
-
-		SceSize locStatCount = m_param->GetLocalizedSessionStatusCount();
-		if (locStatCount != 0) {
-			if (needComma) {
-				ret = WriteStreamFormatted(scratch, cap, stream, ",");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedSessionStatus\":[");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			for (SceSize i = 0; i < locStatCount; ++i) {
-				const char *lang = GetNpLanguageString(m_param->GetLocalizedSessionStatusLang(i));
-				ret = WriteStreamFormatted(scratch, cap, stream,
-							   "{\"npLanguage\":\"%s\",\"sessionStatus\":\"", lang);
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-				ret = WriteJsonEscaped(totalBytes, scratch, cap, stream,
-						       m_param->GetLocalizedSessionStatus(i));
-				if (ret < 0) return ret;
-				ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s",
-							   (i + 1 < locStatCount) ? "," : "");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "]");
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-			needComma = true;
-		}
-
-		if (m_param->HasSessionLockFlag()) {
-			if (needComma) {
-				ret = WriteStreamFormatted(scratch, cap, stream, ",");
-				if (ret < 0) return ret;
-				*totalBytes += static_cast<SceSize>(ret);
-			}
-			ret = WriteStreamFormatted(scratch, cap, stream, "\"sessionStatus\":\"%d\"",
-						   m_param->GetSessionLockFlag() ? 1 : 0);
-			if (ret < 0) return ret;
-			*totalBytes += static_cast<SceSize>(ret);
-		}
-
-		ret = WriteStreamFormatted(scratch, cap, stream, "}");
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		return 0;
-	}
-
-	const ISiUpdateSessionParam *m_param;
-	SceSize m_contentLen;
-};
-
-/* --- SceSiCoreImpl worker thread (0x81036000..0x81037bb8) --- */
-
-class SceSiCoreImpl : public ISiCore, public paf::thread::Thread {
-public:
-	SceSiCoreImpl()
-		: paf::thread::Thread(0x10000102, 0x8000, "SceSiCoreImpl", NULL),
-		  m_libCtxId(0),
-		  m_callback(DefaultCallback),
-		  m_userData(NULL)
-	{
-		sce_paf_memset(&m_ops, 0, sizeof(m_ops));
-		m_queueSema.Create("SceSiCoreImpl", 0, 256);
-		m_queueMutex.Create("SceSiCoreImpl");
-	}
-
-	virtual ~SceSiCoreImpl()
-	{
-		m_queueMutex.Destroy();
-		m_queueSema.Destroy();
-	}
-
-	virtual SceInt32 Initialize(SceInt32 libCtxId, const SiWebApiOps *ops,
-				    SiCoreCallback cb, void *userData)
-	{
-		m_libCtxId = libCtxId;
-		if (cb != NULL)
-			m_callback = cb;
-		m_userData = userData;
-		if (ops == NULL)
-			return kErrInvalidArg;
-		m_ops = *ops;
-
-		char onlineId[328];
-		sce_paf_memset(onlineId, 0, sizeof(onlineId));
-		SceInt32 ret = SceNpManager_E45E4003(onlineId);
-		if (ret < 0)
-			return ret;
-
-		m_onlineId.assign(onlineId, sce_paf_strlen(onlineId));
-		if (m_onlineId.empty())
-			return kErrInvalidArg;
-
-		paf::thread::Thread::Start();
-		return 0;
-	}
-
-	virtual SceInt32 Terminate()
-	{
-		Cancel();
-		m_queueSema.Unlock();
-		Join();
-		return 0;
-	}
-
-	virtual void AbortRequest(SceInt32 reqId)
-	{
-		ScopedLock lock(&m_queueMutex);
-		if (m_activeReq.Get() != NULL &&
-		    (reqId == -1 || m_activeReq->GetReqId() == reqId)) {
-			m_activeReq->Abort();
-		}
-		for (paf::list<IntrusivePtr<SiRequestBase> >::iterator it = m_queue.begin();
-		     it != m_queue.end(); ++it) {
-			if (reqId == -1 || (*it)->GetReqId() == reqId)
-				(*it)->Abort();
-		}
-	}
-
-	virtual SceInt32 RequestCreateSession(const ISiCreateSessionParam *param)
-	{
-		if (param == NULL)
-			return kErrInvalidArg;
-		if (param->GetSessionImage() != NULL && !IsValidDataSource(param->GetSessionImage()))
-			return kErrInvalidArg;
-		if (param->GetSessionData() != NULL && !IsValidDataSource(param->GetSessionData()))
-			return kErrInvalidArg;
-		if (param->GetChangeableSessionData() != NULL &&
-		    !IsValidDataSource(param->GetChangeableSessionData()))
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(new CreateSessionRequest(param));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestUpdateSession(const char *sessionId,
-					      const ISiUpdateSessionParam *param)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || param == NULL)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(new UpdateSessionRequest(sessionId, param));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestDeleteSession(const char *sessionId)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(new DeleteSessionRequest(sessionId));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestJoinSession(const char *sessionId)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(new JoinSessionRequest(sessionId));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestLeaveSession(const char *sessionId, const char *onlineId)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		const char *uid = (onlineId != NULL && onlineId[0] != '\0')
-			? onlineId : m_onlineId.c_str();
-		IntrusivePtr<SiRequestBase> req(new LeaveSessionRequest(sessionId, uid));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestSessionList(SceUInt32 fieldsMask)
-	{
-		IntrusivePtr<SiRequestBase> req(new SessionListRequest(m_onlineId.c_str(), fieldsMask));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestSessionInfo(const char *sessionId, SceUInt32 fieldsMask)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(new SessionInfoRequest(sessionId, fieldsMask));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestSessionData(const char *sessionId, const DataSource *dest)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/sessions/%s/sessionData", sessionId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryDownloadRequest(SI_REQ_SESSION_DATA, path, dest));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestSessionImage(const char *sessionId, const DataSource *dest)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/sessions/%s/sessionImage", sessionId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryDownloadRequest(SI_REQ_SESSION_IMAGE, path, dest));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestChangeableSessionData(const char *sessionId,
-						      const DataSource *dest)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/sessions/%s/changeableSessionData", sessionId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryDownloadRequest(SI_REQ_CHANGEABLE_DATA, path, dest));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestUploadSessionImage(const char *sessionId,
-						   const DataSource *src)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || !IsValidDataSource(src))
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/sessions/%s/sessionImage", sessionId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryUploadRequest(SI_REQ_UPLOAD_SESSION_IMAGE, path, "image/jpeg", src));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestUploadChangeableSessionData(const char *sessionId,
-							    const DataSource *src)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || !IsValidDataSource(src))
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/sessions/%s/changeableSessionData", sessionId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryUploadRequest(SI_REQ_UPLOAD_CHANGEABLE, path,
-						"application/octet-stream", src));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestSendInvitation(const char *sessionId,
-					       const ISiSendInvitationParam *param,
-					       bool forward)
-	{
-		if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || param == NULL)
-			return kErrInvalidArg;
-		if (param->GetInvitationData() != NULL && !IsValidDataSource(param->GetInvitationData()))
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(
-			new SendInvitationRequest(m_onlineId.c_str(), sessionId, param, forward));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestUpdateInvitationFlag(const char *invitationId,
-						     SceUInt32 flagMask)
-	{
-		if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(
-			new UpdateInvitationFlagRequest(m_onlineId.c_str(), invitationId, flagMask));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestDeleteInvitation(const char *invitationId)
-	{
-		if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(
-			new DeleteInvitationRequest(m_onlineId.c_str(), invitationId));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestLastInvitationId()
-	{
-		IntrusivePtr<SiRequestBase> req(new LastInvitationIdRequest(m_onlineId.c_str()));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestInvitationList(SceUInt32 fieldsMask, SceUInt64 sinceUpdateTick,
-					       SceInt32 seenFilter)
-	{
-		IntrusivePtr<SiRequestBase> req(
-			new InvitationListRequest(m_onlineId.c_str(), fieldsMask,
-						  sinceUpdateTick, seenFilter));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestInvitationDetail(const char *invitationId,
-						 SceUInt32 fieldsMask)
-	{
-		if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
-			return kErrInvalidArg;
-		IntrusivePtr<SiRequestBase> req(
-			new InvitationDetailRequest(m_onlineId.c_str(), invitationId, fieldsMask));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestInvitationData(const char *invitationId,
-					       const DataSource *dest)
-	{
-		if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/users/%s/invitations/%s/invitationData",
-						m_onlineId.c_str(), invitationId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryDownloadRequest(SI_REQ_INVITATION_DATA, path, dest));
-		return EnqueueRequest(req);
-	}
-
-	virtual SceInt32 RequestIndexIcon(const char *invitationId,
-					  const DataSource *dest)
-	{
-		if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
-			return kErrInvalidArg;
-		paf::string path = FormatString("/v1/users/%s/invitations/%s/indexIcon",
-						m_onlineId.c_str(), invitationId);
-		IntrusivePtr<SiRequestBase> req(
-			new BinaryDownloadRequest(SI_REQ_INDEX_ICON, path, dest));
-		return EnqueueRequest(req);
-	}
-
-	__attribute__((always_inline)) inline SceInt32 CreateRequestViaOpsImpl(
-		SceInt32 libCtxId, const char *apiGroup, const char *path,
-		SceNpWebApiHttpMethod method, const SceNpWebApiContentParameter *content,
-		const void *extraData, SceInt64 *outReqId)
-	{
-		if (m_ops.createRequest == NULL)
-			return kErrInvalidArg;
-		return m_ops.createRequest(libCtxId, apiGroup, path, method, content, extraData, outReqId);
-	}
-
-	__attribute__((always_inline)) inline void InvokeCallbackImpl(const SiCallbackEvent &ev)
-	{
-		if (m_callback != NULL)
-			m_callback(&ev, m_userData);
-	}
-
-	virtual void EntryFunction()
-	{
-		const char *kPushTypes[4] = {
-			"np:service:invitation",
-			"np:service:session:game",
-			"np:service:session:join",
-			"np:service:session:remove"
-		};
-		SceInt32 handleId = -1;
-		SceInt32 filterId = -1;
-		SceInt32 cbId = -1;
-		if (m_ops.createHandle != NULL && m_ops.createPushFilter != NULL &&
-		    m_ops.registerPushCb != NULL) {
-			handleId = m_ops.createHandle(m_libCtxId);
-			if (handleId >= 0) {
-				filterId = m_ops.createPushFilter(
-					m_libCtxId, handleId, "sessionInvitation", 0, kPushTypes, 4);
-				if (filterId >= 0) {
-					cbId = m_ops.registerPushCb(
-						m_libCtxId, filterId,
-						reinterpret_cast<void *>(StaticNpPushCallback), this);
-				}
-			}
-		}
-
-		while (!IsCanceled()) {
-			SceUInt32 timeout = 100000;
-			if (m_queueSema.Lock(&timeout) == 0) {
-				IntrusivePtr<SiRequestBase> req;
-				{
-					ScopedLock lock(&m_queueMutex);
-					if (m_queue.size() != 0) {
-						req = m_queue.front();
-						m_queue.pop_front();
-						m_activeReq = req;
-					}
-				}
-				if (req.Get() != NULL) {
-					ExecuteRequest(req);
-					ScopedLock lock(&m_queueMutex);
-					m_activeReq.Reset(NULL);
-				}
-			}
-			sceNpWebApiCheckCallback();
-		}
-
-		if (cbId >= 0 && m_ops.unregisterPushCb != NULL)
-			m_ops.unregisterPushCb(m_libCtxId, cbId);
-		if (filterId >= 0 && m_ops.deletePushFilter != NULL)
-			m_ops.deletePushFilter(m_libCtxId, filterId);
-		if (handleId >= 0 && m_ops.deleteHandle != NULL)
-			m_ops.deleteHandle(m_libCtxId, handleId);
-	}
-
-private:
-	SceInt32 EnqueueRequest(IntrusivePtr<SiRequestBase> &req)
-	{
-		if (req.Get() == NULL)
-			return kErrOutOfMemory;
-		SceInt32 id = req->GetReqId();
-		ScopedLock lock(&m_queueMutex);
-		m_queue.push_back(req);
-		m_queueSema.Unlock();
-		return id;
-	}
-
-	void ExecuteRequest(IntrusivePtr<SiRequestBase> &req)
-	{
-		SceInt32 err = req->Prepare();
-		if (err >= 0)
-			err = req->CreateWebRequest(m_libCtxId, this);
-		if (err >= 0)
-			err = req->SendBody();
-
-		if (err >= 0) {
-			int status = 0;
-			err = req->GetHttpStatus(&status);
-			if (err >= 0) {
-				if (status >= 200 && status < 300) {
-					paf::string contentType;
-					req->GetContentTypeHeader(contentType);
-					if (sce_paf_strcmp(contentType.c_str(), "image/jpeg") == 0 ||
-					    sce_paf_strcmp(contentType.c_str(), "image/png") == 0 ||
-					    sce_paf_strcmp(contentType.c_str(), "application/json") == 0 ||
-					    req->GetKind() == SI_REQ_SESSION_DATA ||
-					    req->GetKind() == SI_REQ_CHANGEABLE_DATA ||
-					    req->GetKind() == SI_REQ_INVITATION_DATA ||
-					    req->GetKind() == SI_REQ_SESSION_IMAGE ||
-					    req->GetKind() == SI_REQ_INDEX_ICON) {
-						err = req->ReceiveBody();
-					} else {
-						err = req->ReceiveBody();
-					}
-				} else {
-					char *errBody = NULL;
-					SceSize errLen = 0;
-					req->ReadResponseToBuffer(&errBody, &errLen);
-					err = sceNpWebApiGetErrorCode(status, errBody, errLen);
-					if (errBody != NULL)
-						CoreFree(errBody);
-				}
-			}
-		}
-
-		req->CloseRequest();
-		SiCallbackEvent ev;
-		ev.reqId = req->GetReqId();
-		ev.kind = req->GetKind();
-		ev.result = err;
-		ev.argA = NULL;
-		ev.argB = NULL;
-		SiCoreInvokeCallback(this, ev);
-	}
-
-	void OnPushEvent(SceInt32 userCtxId, SceInt32 cbId,
-						   const char *serviceName, const char *pServiceType,
-						   const PushUserInfo *fromUser, const PushUserInfo *toUser,
-						   const char *dataType, const char *body, SceSize bodyLen)
-	{
-		(void)userCtxId;
-		(void)cbId;
-		(void)serviceName;
-		(void)pServiceType;
-		SiCallbackEvent ev;
-		sce_paf_memset(&ev, 0, sizeof(ev));
-		SceSize sessionLen = sce_paf_strlen("np:service:session");
-		if (sce_paf_strncmp(dataType, "np:service:session", sessionLen) == 0) {
-			ev.kind = 21;
-			SiPushEvent pushEv(dataType, fromUser, toUser, body, bodyLen);
-			ev.argA = &pushEv;
-			m_callback(&ev, m_userData);
-		} else if (sce_paf_strcmp(dataType, "np:service:invitation") == 0) {
-			ev.kind = SI_REQ_PUSH;
-			SiInvitationPushEvent invEv(fromUser, toUser);
-			ev.argA = &invEv;
-			m_callback(&ev, m_userData);
-		}
-	}
-
-	static void StaticNpPushCallback(SceInt32 userCtxId, SceInt32 cbId,
-					 const char *serviceName, const char *pServiceType,
-					 const PushUserInfo *fromUser, const PushUserInfo *toUser,
-					 const char *dataType, const char *body, SceSize bodyLen,
-					 void *userArg)
-	{
-		SceSiCoreImpl *self = static_cast<SceSiCoreImpl *>(userArg);
-		if (self != NULL)
-			self->OnPushEvent(userCtxId, cbId, serviceName, pServiceType,
-					  fromUser, toUser, dataType, body, bodyLen);
-	}
-
-	static void DefaultCallback(const SiCallbackEvent *ev, void *userData)
-	{
-		(void)ev;
-		(void)userData;
-	}
-
-	SceInt32 m_libCtxId;
-	SiCoreCallback m_callback;
-	void *m_userData;
-	paf::string m_onlineId;
-	paf::list<IntrusivePtr<SiRequestBase> > m_queue;
-	IntrusivePtr<SiRequestBase> m_activeReq;
-	LwMutex m_queueMutex;
-	Sema m_queueSema;
-	SiWebApiOps m_ops;
-};
-
-} /* anonymous namespace */
-
-SceInt32 SiCoreCreateRequestViaOps(void *core, SceInt32 libCtxId,
-				   const char *apiGroup, const char *path,
-				   SceNpWebApiHttpMethod method,
-				   const SceNpWebApiContentParameter *content,
-				   const void *extraData, SceInt64 *outReqId)
-{
-	return static_cast<SceSiCoreImpl *>(core)->CreateRequestViaOpsImpl(
-		libCtxId, apiGroup, path, method, content, extraData, outReqId);
-}
-
-void SiCoreInvokeCallback(void *core, const SiCallbackEvent &ev)
-{
-	static_cast<SceSiCoreImpl *>(core)->InvokeCallbackImpl(ev);
-}
-
-/* --- Public helpers --- */
-
-void *CoreAlloc(SceSize size)
-{
-	return sce_paf_malloc(size);
-}
-
-void CoreFree(void *ptr)
-{
-	sce_paf_free(ptr);
-}
-
-paf::string FormatString(const char *fmt, ...)
-{
-	paf::string out;
-	va_list ap;
-	va_start(ap, fmt);
-	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
-	va_end(ap);
-	if (needed < 0)
-		return out;
-
-	char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
-	if (buf == NULL)
-		return out;
-
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
-	va_end(ap);
-
-	out.assign(buf, sce_paf_strlen(buf));
-	sce_paf_free(buf);
-	return out;
-}
-
-SceInt32 FormatStringV(paf::string &out, const char *fmt, ...)
-{
-	va_list ap;
-	va_start(ap, fmt);
-	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
-	va_end(ap);
-	if (needed < 0)
-		return needed;
-
-	char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
-	if (buf == NULL)
-		return kErrOutOfMemory;
-
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
-	va_end(ap);
-
-	out.assign(buf, sce_paf_strlen(buf));
-	sce_paf_free(buf);
-	return needed;
-}
-
-SceInt32 FormatWStringV(paf::wstring &out, const wchar_t *fmt, ...)
-{
-	va_list ap;
-	va_start(ap, fmt);
-	int needed = sce_paf_vswprintf(NULL, 0, fmt, ap);
-	va_end(ap);
-	if (needed < 0)
-		return needed;
-
-	wchar_t *buf = static_cast<wchar_t *>(
-		sce_paf_malloc((static_cast<SceSize>(needed) + 1) * sizeof(wchar_t)));
-	if (buf == NULL)
-		return kErrOutOfMemory;
-
-	va_start(ap, fmt);
-	sce_paf_vswprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
-	va_end(ap);
-
-	out.assign(buf, sce_paf_wcslen(buf));
-	sce_paf_free(buf);
-	return needed;
-}
-
-bool GetFileSizePath(const paf::string &path, SceSize *outSize)
-{
-	bool ok = true;
-	SceIoStat *st = static_cast<SceIoStat *>(CoreAlloc(sizeof(SceIoStat)));
-	if (st != NULL) {
-		if (sceIoGetstat(path.c_str(), st) != 0) {
-			ok = false;
-		} else if (outSize != NULL) {
-			*outSize = static_cast<SceSize>(st->st_size);
-		}
-		CoreFree(st);
-	}
-	return ok;
-}
-
-bool CheckMessagesDbCorrupt()
-{
-	char mountPoint[16];
-	sce_paf_memset(mountPoint, 0, sizeof(mountPoint));
-	SceInt32 ret = sceAppMgrAppDataMount(102, mountPoint);
-	if (ret < 0 && ret != static_cast<SceInt32>(0x80800003u))
-		return false;
-
-	paf::string path(mountPoint);
-	path += "/messages.db-corrupt";
-
-	bool exists = true;
-	SceIoStat *st = static_cast<SceIoStat *>(CoreAlloc(sizeof(SceIoStat)));
-	if (st != NULL) {
-		exists = (sceIoGetstat(path.c_str(), st) == 0);
-		CoreFree(st);
-	}
-	return exists;
-}
-
-paf::string Utf16ToUtf8(const paf::wstring &src)
-{
-	paf::string dst;
-	paf::common::Utf16ToUtf8(src, &dst);
-	return dst;
-}
-
-paf::wstring Utf8ToUtf16(const paf::string &src)
-{
-	paf::wstring dst;
-	paf::common::Utf8ToUtf16(src, &dst, 0);
-	return dst;
-}
-
-SceUInt64 GetCurrentTickUs()
-{
-	SceRtcTick tick;
-	if (sceRtcGetCurrentNetworkTick(&tick) == 0)
-		return tick.tick;
-	if (sceRtcGetCurrentTick(&tick) == 0)
-		return tick.tick;
-	return 0;
-}
-
-/* --- LwMutex & Sema & ScopedLock --- */
-
-static SceInt32 MapKernelSyncError(SceInt32 ret)
-{
-	switch (ret) {
-	case 0:
-		return 0;
-	case static_cast<SceInt32>(0x80010074u):
-		return -4;
-	case static_cast<SceInt32>(0x8001008Cu):
-		return -5;
 	default:
-		return -7;
+		return false;
 	}
 }
 
-LwMutex::LwMutex() : m_created(false)
+SceInt32 SceSiCoreImpl::RequestCreateSession(const ISiCreateSessionParam *param)
 {
-	sce_paf_memset(&m_work, 0, sizeof(m_work));
+	if (param == NULL || !IsValidDataSource(param->GetSessionImage()) ||
+	    !IsValidDataSource(param->GetSessionData()))
+		return kErrInvalidArg;
+	if (GetDataSourceSize(param->GetSessionImage()) > 0xA000000 ||
+	    GetDataSourceSize(param->GetSessionData()) > 0x100000 ||
+	    GetDataSourceSize(param->GetChangeableSessionData()) > 0x400)
+		return kErrTooLarge;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new CreateSessionRequest(param)),
+			      SI_REQ_FLAG_PROGRESS);
 }
 
-LwMutex::~LwMutex()
+SceInt32 SceSiCoreImpl::RequestUpdateSession(const char *sessionId, const ISiUpdateSessionParam *param)
 {
-	Destroy();
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || param == NULL)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new UpdateSessionRequest(sessionId, param)), 0);
 }
 
-SceInt32 LwMutex::Create(const char *name)
+SceInt32 SceSiCoreImpl::RequestDeleteSession(const char *sessionId)
 {
-	SceInt32 ret = sceKernelCreateLwMutex(&m_work, name, 2, 0, NULL);
-	m_created = (ret == 0);
-	return MapKernelSyncError(ret);
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new DeleteSessionRequest(sessionId)), 0);
 }
 
-SceInt32 LwMutex::Destroy()
+SceInt32 SceSiCoreImpl::RequestJoinSession(const char *sessionId)
 {
-	if (!m_created)
-		return 0;
-	m_created = false;
-	return MapKernelSyncError(sceKernelDeleteLwMutex(&m_work));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new JoinSessionRequest(sessionId)), 0);
 }
 
-SceInt32 LwMutex::Lock(SceUInt32 *timeout)
+SceInt32 SceSiCoreImpl::RequestLeaveSession(const char *sessionId, const char *onlineId)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelLockLwMutex(&m_work, 1, timeout));
+	(void)onlineId;
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new LeaveSessionRequest(sessionId, m_onlineId.c_str())), 0);
 }
 
-SceInt32 LwMutex::TryLock()
+SceInt32 SceSiCoreImpl::RequestSessionList(SceUInt32 fieldsMask)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelTryLockLwMutex(&m_work, 1));
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new SessionListRequest(m_onlineId.c_str(), fieldsMask)), 0);
 }
 
-SceInt32 LwMutex::Unlock()
+SceInt32 SceSiCoreImpl::RequestSessionInfo(const char *sessionId, SceUInt32 fieldsMask)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelUnlockLwMutex(&m_work, 1));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new SessionInfoRequest(sessionId, fieldsMask)),
+			      0);
 }
 
-Sema::Sema() : m_created(false), m_uid(-1) {}
-
-Sema::~Sema()
+SceInt32 SceSiCoreImpl::RequestSessionData(const char *sessionId, const DataSource *dest)
 {
-	Destroy();
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryDownloadRequest(
+			msg_api::FormatString("/v1/sessions/%s/sessionData", sessionId).c_str(),
+			SI_REQ_SESSION_DATA, dest)),
+		0);
 }
 
-SceInt32 Sema::Create(const char *name, SceInt32 initCount, SceInt32 maxCount)
+SceInt32 SceSiCoreImpl::RequestSessionImage(const char *sessionId, const DataSource *dest)
 {
-	SceUID uid = sceKernelCreateSema(name, 0, initCount, maxCount, NULL);
-	if (uid < 0)
-		return uid;
-	m_uid = uid;
-	m_created = true;
-	return 0;
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryDownloadRequest(
+			msg_api::FormatString("/v1/sessions/%s/sessionImage", sessionId).c_str(),
+			SI_REQ_SESSION_IMAGE, dest)),
+		0);
 }
 
-SceInt32 Sema::Destroy()
+SceInt32 SceSiCoreImpl::RequestChangeableSessionData(const char *sessionId, const DataSource *dest)
 {
-	if (!m_created)
-		return 0;
-	SceUID uid = m_uid;
-	m_created = false;
-	return MapKernelSyncError(sceKernelDeleteSema(uid));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryDownloadRequest(
+			msg_api::FormatString("/v1/sessions/%s/changeableSessionData", sessionId).c_str(),
+			SI_REQ_CHANGEABLE_DATA, dest)),
+		0);
 }
 
-SceInt32 Sema::Lock(SceUInt32 *timeout)
+SceInt32 SceSiCoreImpl::RequestUploadSessionImage(const char *sessionId, const DataSource *src)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelWaitSemaCB(m_uid, 1, timeout));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || !IsValidDataSource(src))
+		return kErrInvalidArg;
+	if (GetDataSourceSize(src) > 0xA000000)
+		return kErrTooLarge;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryUploadRequest(
+			msg_api::FormatString("/v1/sessions/%s/sessionImage", sessionId).c_str(),
+			SI_REQ_UPLOAD_SESSION_IMAGE, src, "image/jpeg")),
+		0);
 }
 
-SceInt32 Sema::TryLock()
+SceInt32 SceSiCoreImpl::RequestUploadChangeableSessionData(const char *sessionId, const DataSource *src)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelPollSema(m_uid, 1));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || src == NULL || !IsValidDataSource(src))
+		return kErrInvalidArg;
+	if (GetDataSourceSize(src) > 0x400)
+		return kErrTooLarge;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryUploadRequest(
+			msg_api::FormatString("/v1/sessions/%s/changeableSessionData", sessionId).c_str(),
+			SI_REQ_UPLOAD_CHANGEABLE, src, "application/octet-stream")),
+		0);
 }
 
-SceInt32 Sema::Unlock()
+SceInt32 SceSiCoreImpl::RequestSendInvitation(const char *sessionId, const ISiSendInvitationParam *param,
+					      bool forward)
 {
-	if (!m_created)
-		return -3;
-	return MapKernelSyncError(sceKernelSignalSema(m_uid, 1));
+	if (sessionId == NULL || sce_paf_strlen(sessionId) == 0 || param == NULL)
+		return kErrInvalidArg;
+	if (GetDataSourceSize(param->GetInvitationData()) > 0x100000)
+		return kErrTooLarge;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new SendInvitationRequest(m_onlineId, sessionId,
+										     param, forward)),
+			      SI_REQ_FLAG_PROGRESS);
 }
 
-ScopedLock::ScopedLock(SyncBase *sync) : m_sync(sync)
+SceInt32 SceSiCoreImpl::RequestUpdateInvitationFlag(const char *invitationId, SceUInt32 flagMask)
 {
-	if (m_sync != NULL)
-		m_sync->Lock(NULL);
+	if (invitationId == NULL || sce_paf_strlen(invitationId) == 0 || flagMask == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new UpdateInvitationFlagRequest(
+				      m_onlineId.c_str(), invitationId, flagMask)),
+			      0);
 }
 
-ScopedLock::~ScopedLock()
+SceInt32 SceSiCoreImpl::RequestDeleteInvitation(const char *invitationId)
 {
-	if (m_sync != NULL)
-		m_sync->Unlock();
+	if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(
+				      new DeleteInvitationRequest(m_onlineId.c_str(), invitationId)),
+			      0);
 }
 
-/* --- IoFile (0x8103f000..0x8103f140) --- */
-
-IoFile::IoFile() : m_reserved(0), m_fd(-1) {}
-
-SceInt32 IoFile::Open(const char *path, SceInt32 mode)
+SceInt32 SceSiCoreImpl::RequestLastInvitationId()
 {
-	if (m_fd >= 0) {
-		sceIoClose(m_fd);
-		m_fd = -1;
-	}
-	int flags = 0;
-	if (mode == 1)
-		flags = 0x00010202;
-	else if (mode == 2)
-		flags = 0x00010602;
-	else if (mode == 3)
-		flags = 0x00010603;
-	else
-		return -1;
-
-	SceUID fd = sceIoOpen(path, flags, 0666);
-	if (fd < 0)
-		return fd;
-	m_fd = fd;
-	return 0;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new LastInvitationIdRequest(m_onlineId.c_str())), 0);
 }
 
-SceSSize IoFile::Read(void *buf, SceSize size)
+SceInt32 SceSiCoreImpl::RequestInvitationList(SceUInt32 fieldsMask, SceUInt64 sinceUpdateTick,
+					      SceInt32 seenFilter)
 {
-	if (m_fd < 0)
-		return -1;
-	return sceIoRead(m_fd, buf, size);
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new InvitationListRequest(
+				      m_onlineId.c_str(), fieldsMask, sinceUpdateTick, seenFilter)),
+			      0);
 }
 
-SceSSize IoFile::Write(const void *buf, SceSize size)
+SceInt32 SceSiCoreImpl::RequestInvitationDetail(const char *invitationId, SceUInt32 fieldsMask)
 {
-	if (m_fd < 0)
-		return -1;
-	return sceIoWrite(m_fd, buf, size);
+	if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(IntrusivePtr<SiRequestBase>(new InvitationDetailRequest(
+				      m_onlineId.c_str(), invitationId, fieldsMask)),
+			      0);
 }
 
-SceOff IoFile::Seek(SceInt32 offset, SceInt32 whence)
+SceInt32 SceSiCoreImpl::RequestInvitationData(const char *invitationId, const DataSource *dest)
 {
-	if (m_fd == -1)
-		return -3;
-	if (whence == 0)
-		return sceIoLseek(m_fd, offset, SCE_SEEK_SET);
-	if (whence == 1)
-		return sceIoLseek(m_fd, offset, SCE_SEEK_CUR);
-	if (whence == 2)
-		return sceIoLseek(m_fd, offset, SCE_SEEK_END);
-	return -1;
+	if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryDownloadRequest(
+			msg_api::FormatString("/v1/users/%s/invitations/%s/invitationData", m_onlineId.c_str(), invitationId).c_str(),
+			SI_REQ_INVITATION_DATA, dest)),
+		0);
 }
 
-SceOff IoFile::Tell()
+SceInt32 SceSiCoreImpl::RequestIndexIcon(const char *invitationId, const DataSource *dest)
 {
-	if (m_fd < 0)
-		return -1;
-	return sceIoLseek(m_fd, 0, SCE_SEEK_CUR);
+	if (invitationId == NULL || sce_paf_strlen(invitationId) == 0)
+		return kErrInvalidArg;
+	return EnqueueRequest(
+		IntrusivePtr<SiRequestBase>(new BinaryDownloadRequest(
+			msg_api::FormatString("/v1/users/%s/invitations/%s/indexIcon", m_onlineId.c_str(), invitationId).c_str(),
+			SI_REQ_INDEX_ICON, dest)),
+		0);
 }
 
-/* --- Language / boundary / JSON unescape utilities --- */
-
-const char *GetNpLanguageString(SceInt32 langId)
+SceInt32 SceSiCoreImpl::CreateRequest(int libCtxId, const char *apiGroup, const char *path,
+				      SceNpWebApiHttpMethod method,
+				      const SceNpWebApiContentParameter *content, const void *extraData,
+				      SceInt64 *outReqId)
 {
-	switch (langId) {
-	case 0: return "ja";
-	case 1: return "en";
-	case 2: return "fr";
-	case 3: return "es";
-	case 4: return "de";
-	case 5: return "it";
-	case 6: return "nl";
-	case 7: return "pt";
-	case 8: return "ru";
-	case 9: return "ko";
-	case 10: return "zh-TW";
-	case 11: return "zh-CN";
-	case 12: return "fi";
-	case 13: return "sv";
-	case 14: return "da";
-	case 15: return "no";
-	case 16: return "pl";
-	case 17: return "pt-BR";
-	case 18: return "en-GB";
-	case 19: return "tr";
-	default: return "en";
-	}
+	if (m_ops.createRequest == NULL)
+		return kErrInvalidArg;
+	return m_ops.createRequest(libCtxId, apiGroup, path, method, content, extraData, outReqId);
 }
 
-const char *GetNpSystemLanguage()
+void SceSiCoreImpl::InvokeCallback(const SiCallbackEvent &ev)
 {
-	SceInt32 langId = 1;
-	if (sceRegMgrSystemParamGetInt(0x00037502, &langId) != 0)
-		return "en";
-	return GetNpLanguageString(langId);
+	m_callback(&ev, m_userData);
 }
 
-void GenerateMultipartBoundary(paf::string &outBoundary)
+SceInt32 SceSiCoreImpl::ExecuteRequest(SiRequestBase *req)
 {
-	char buf[49];
-	sce_paf_memset(buf, 0, sizeof(buf));
-	char chars[68] =
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890'+_-.";
-	sce_paf_srand(static_cast<unsigned int>(GetCurrentTickUs()));
-	for (SceSize i = 0; i < 48; ++i) {
-		SceUInt32 t = sceKernelGetProcessTimeLow();
-		SceUInt32 r = static_cast<SceUInt32>(sce_paf_rand());
-		buf[i] = chars[(t + r) % 67u];
-	}
-	buf[48] = '\0';
-	outBoundary.assign(buf, sce_paf_strlen(buf));
-}
-
-void UnescapeJsonRange(const char *begin, const char *end, paf::string &out)
-{
-	out.clear();
-	for (const char *p = begin; p < end; ++p) {
-		if (*p == '\\' && p + 1 < end) {
-			++p;
-			char ch = *p;
-			switch (ch) {
-			case 'n': ch = '\n'; break;
-			case 'r': ch = '\r'; break;
-			case 't': ch = '\t'; break;
-			case '"': ch = '"'; break;
-			case '\\': ch = '\\'; break;
-			case '/': ch = '/'; break;
-			default: break;
+	SceInt32 ret = req->SendBody();
+	if (ret >= 0) {
+		int status = 0;
+		ret = req->GetHttpStatus(&status);
+		if (ret >= 0) {
+			switch (status) {
+			case 200:
+				if ((req->GetFlags() & SI_REQ_FLAG_STREAM) == 0) {
+					ret = req->ReceiveBody();
+					if (ret >= 0)
+						ret = 0;
+				} else {
+					SiCallbackEvent ev;
+					req->InitEvent(&ev);
+					paf::common::SharedPtr<paf::File> file = req->CreateStreamFile();
+					ev.argB = &file;
+					ev.imageType = 0;
+					paf::string contentType;
+					if (req->GetContentTypeHeader(contentType) == 0) {
+						if (contentType == "image/jpeg")
+							ev.imageType = 1;
+						else if (contentType == "image/png")
+							ev.imageType = 2;
+						else if (contentType == "application/json")
+							ev.imageType = 3;
+					}
+					InvokeCallback(ev);
+				}
+				break;
+			case 204: {
+				SiCallbackEvent ev;
+				req->InitEvent(&ev);
+				InvokeCallback(ev);
+				ret = 0;
+				break;
 			}
-			out.append(&ch, 1);
+			default: {
+				SiCallbackEvent ev;
+				req->InitEvent(&ev);
+				char body[0x1000] = "";
+				sce_paf_memset(body, 0, sizeof(body));
+				ret = sceNpWebApiGetErrorCode(status, body, req->Read(body, sizeof(body)));
+				ev.result = ret;
+				InvokeCallback(ev);
+				break;
+			}
+			}
 		} else {
-			out.append(p, 1);
+			SiCallbackEvent ev;
+			req->InitEvent(&ev);
+			ev.result = ret;
+			InvokeCallback(ev);
+		}
+	} else {
+		SiCallbackEvent ev;
+		req->InitEvent(&ev);
+		ev.result = ret;
+		InvokeCallback(ev);
+	}
+	return ret;
+}
+
+void SceSiCoreImpl::EntryFunction()
+{
+	char dataTypes[4][65] = {
+		"np:service:invitation",
+		"np:service:session:game",
+		"np:service:session:join",
+		"np:service:session:remove",
+	};
+	SceInt32 handleId = kErrInvalidArg;
+	SceInt32 filterId = kErrInvalidArg;
+	SceInt32 cbId = kErrInvalidArg;
+
+	if (m_ops.createHandle != NULL) {
+		handleId = m_ops.createHandle(m_libCtxId);
+		if (handleId >= 0 && m_ops.createPushFilter != NULL) {
+			filterId = m_ops.createPushFilter(m_libCtxId, handleId, NULL, 0, dataTypes, 4);
+			if (filterId >= 0 && m_ops.registerPushCb != NULL) {
+				cbId = m_ops.registerPushCb(m_libCtxId, filterId,
+							    reinterpret_cast<void *>(OnPush), this);
+			}
 		}
 	}
+
+	for (;;) {
+		SceUInt timeout = 16000;
+		if (m_queueSema.Wait(&timeout) != 0) {
+			sceNpWebApiCheckCallback();
+			continue;
+		}
+		if (IsCanceled())
+			break;
+
+		IntrusivePtr<SiRequestBase> req;
+		{
+			ScopedLock lock(&m_queueMutex);
+			if (m_queue.size() == 0)
+				continue;
+			req = m_queue.front();
+		}
+		if (req.Get() != NULL)
+			ExecuteRequest(req.Get());
+		{
+			ScopedLock lock(&m_queueMutex);
+			m_queue.pop_front();
+		}
+	}
+
+	if (m_ops.unregisterPushCb != NULL && cbId >= 0)
+		m_ops.unregisterPushCb(m_libCtxId, cbId);
+	if (m_ops.deletePushFilter != NULL && filterId >= 0)
+		m_ops.deletePushFilter(m_libCtxId, filterId);
+	if (m_ops.deleteHandle != NULL && handleId >= 0)
+		m_ops.deleteHandle(m_libCtxId, handleId);
 }
 
-/* --- Data model implementations --- */
+void SceSiCoreImpl::OnPushEvent(SceInt32 userCtxId, SceInt32 cbId, const char *serviceName,
+				const PushUserInfo *fromUser, const PushUserInfo *toUser,
+				const char *dataType, const char *body, SceSize bodyLen)
+{
+	(void)userCtxId;
+	(void)cbId;
+	(void)serviceName;
+	SiCallbackEvent ev;
+	sce_paf_memset(&ev, 0, sizeof(ev));
+	if (sce_paf_strncmp(dataType, "np:service:session", sce_paf_strlen("np:service:session")) == 0) {
+		ev.kind = SI_REQ_SESSION_PUSH;
+		SiPushEvent push(dataType, fromUser, toUser, body, bodyLen);
+		ev.argA = &push;
+		InvokeCallback(ev);
+	} else if (sce_paf_strcmp(dataType, "np:service:invitation") == 0) {
+		ev.kind = SI_REQ_PUSH;
+		SiInvitationPushEvent push(fromUser, toUser);
+		ev.argA = &push;
+		InvokeCallback(ev);
+	}
+}
 
-SiNpTitleDetail::SiNpTitleDetail() {}
-SiNpTitleDetail::~SiNpTitleDetail() {}
+void SceSiCoreImpl::OnPush(SceInt32 userCtxId, SceInt32 cbId, const char *serviceName,
+			   const PushUserInfo *fromUser, const PushUserInfo *toUser,
+			   const char *dataType, const char *body, SceSize bodyLen, void *userArg)
+{
+	if (userArg != NULL)
+		static_cast<SceSiCoreImpl *>(userArg)->OnPushEvent(userCtxId, cbId, serviceName, fromUser,
+								   toUser, dataType, body, bodyLen);
+}
 
-void SiNpTitleDetail::SetNpTitleId(const char *str, SceSize len) { m_npTitleId.assign(str, len); }
-void SiNpTitleDetail::SetNpTitleName(const char *str, SceSize len) { m_npTitleName.assign(str, len); }
-void SiNpTitleDetail::SetNpTitleIconUrl(const char *str, SceSize len) { m_npTitleIconUrl.assign(str, len); }
-void SiNpTitleDetail::SetNpCommunicationId(const char *str, SceSize len) { m_npCommunicationId.assign(str, len); }
-void SiNpTitleDetail::SetContentId(const char *str, SceSize len) { m_contentId.assign(str, len); }
-
-SiMember::SiMember() : m_platform(PLATFORM_NONE) {}
-SiMember::~SiMember() {}
-const char *SiMember::GetOnlineId() const { return m_onlineId.c_str(); }
-SceInt32 SiMember::GetPlatform() const { return m_platform; }
-void SiMember::SetOnlineId(const char *str, SceSize len) { m_onlineId.assign(str, len); }
-void SiMember::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
-
-SiSessionSummary::SiSessionSummary() : m_platform(PLATFORM_NONE) {}
-SiSessionSummary::~SiSessionSummary() {}
-void SiSessionSummary::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
-void SiSessionSummary::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
-void SiSessionSummary::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-void SiSessionSummary::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
-
-SiSession::SiSession()
-	: m_sessionType(SESSION_TYPE_NONE),
-	  m_sessionPrivacy(SESSION_PRIVACY_NONE),
-	  m_sessionMaxUser(0),
-	  m_sessionCreateTick(0),
-	  m_platformMask(0),
-	  m_sessionLockFlag(false)
+void SceSiCoreImpl::DefaultCallback(const SiCallbackEvent *, void *)
 {
 }
-
-SiSession::~SiSession() {}
-
-const char *SiSession::GetMemberOnlineId(SceSize idx) const
-{
-	return m_members[idx]->GetOnlineId();
-}
-
-SceInt32 SiSession::GetMemberPlatform(SceSize idx) const
-{
-	return m_members[idx]->GetPlatform();
-}
-
-void SiSession::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-void SiSession::SetCreatorOnlineId(const char *str, SceSize len) { m_creatorOnlineId.assign(str, len); }
-
-void SiSession::SetSessionTypeString(const char *str, SceSize len)
-{
-	if (sce_paf_strncmp(str, "owner-bind", len) == 0)
-		m_sessionType = SESSION_TYPE_OWNER_BIND;
-	else if (sce_paf_strncmp(str, "owner-migration", len) == 0)
-		m_sessionType = SESSION_TYPE_OWNER_MIGRATION;
-}
-
-void SiSession::SetSessionPrivacyString(const char *str, SceSize len)
-{
-	if (sce_paf_strncmp(str, "public", len) == 0)
-		m_sessionPrivacy = SESSION_PRIVACY_PUBLIC;
-	else if (sce_paf_strncmp(str, "private", len) == 0)
-		m_sessionPrivacy = SESSION_PRIVACY_PRIVATE;
-}
-
-void SiSession::SetSessionMaxUserString(const char *str, SceSize len)
-{
-	paf::string s;
-	s.assign(str, len);
-	m_sessionMaxUser = static_cast<SceUInt32>(sce_paf_atoll(s.c_str()));
-}
-
-void SiSession::SetSessionNameUtf8(const char *str)
-{
-	paf::string s(str != NULL ? str : "");
-	m_sessionName = Utf8ToUtf16(s);
-}
-
-void SiSession::SetSessionStatusUtf8(const char *str)
-{
-	paf::string s(str != NULL ? str : "");
-	m_sessionStatus = Utf8ToUtf16(s);
-}
-
-void SiSession::SetSessionCreateTimeMs(const char *str, SceSize len)
-{
-	paf::string s;
-	s.assign(str, len);
-	SceUInt64 ms = static_cast<SceUInt64>(sce_paf_atoll(s.c_str()));
-	SceDateTime dt;
-	sce_paf_memset(&dt, 0, sizeof(dt));
-	sceRtcSetTime64_t(&dt, ms / 1000ULL);
-	SceUInt32 us = static_cast<SceUInt32>((ms % 1000ULL) * 1000ULL);
-	if (us <= 999999u)
-		dt.microsecond = us;
-	SceRtcTick tick;
-	sceRtcGetTick(&dt, &tick);
-	m_sessionCreateTick = tick.tick;
-}
-
-void SiSession::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
-
-void SiSession::AddAvailablePlatform(const char *str, SceSize len)
-{
-	SceInt32 plat = ParsePlatformName(str, len);
-	m_availablePlatforms.push_back(plat);
-	m_platformMask |= static_cast<SceUInt32>(plat);
-}
-
-void SiSession::SetSessionLockFlagString(const char *str, SceSize len)
-{
-	m_sessionLockFlag = (sce_paf_strncmp(str, "true", len) == 0);
-}
-
-void SiSession::SetNpTitleDetail(SiNpTitleDetail *detail)
-{
-	m_npTitleDetail = detail;
-}
-
-void SiSession::AddMember(SiMember *member)
-{
-	m_members.push_back(IntrusivePtr<SiMember>(member));
-}
-
-SiInvitation::SiInvitation()
-	: m_seenFlag(false),
-	  m_usedFlag(false),
-	  m_receivedDateTick(0),
-	  m_updateDateTick(0),
-	  m_invalidFlag(false),
-	  m_expiredDateTick(0),
-	  m_hasIndexIcon(false),
-	  m_postType(0),
-	  m_platformMask(0)
-{
-}
-
-SiInvitation::~SiInvitation() {}
-
-void SiInvitation::SetInvitationId(const char *str, SceSize len) { m_invitationId.assign(str, len); }
-void SiInvitation::SetSeenFlagString(const char *str, SceSize len) { m_seenFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-void SiInvitation::SetUsedFlagString(const char *str, SceSize len) { m_usedFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-void SiInvitation::SetSessionId(const char *str, SceSize len) { m_sessionId.assign(str, len); }
-void SiInvitation::SetSubjectUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_subject = Utf8ToUtf16(s); }
-void SiInvitation::SetReceivedDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_receivedDateTick = ParseIsoDateToTick(iso); }
-void SiInvitation::SetUpdateDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_updateDateTick = ParseIsoDateToTick(iso); }
-void SiInvitation::SetInvalidFlagString(const char *str, SceSize len) { m_invalidFlag = (sce_paf_strncmp(str, "true", len) == 0); }
-void SiInvitation::SetMessageUtf8(const char *str) { paf::string s(str != NULL ? str : ""); m_message = Utf8ToUtf16(s); }
-
-void SiInvitation::AddAvailablePlatform(const char *str, SceSize len)
-{
-	SceInt32 plat = ParsePlatformName(str, len);
-	m_availablePlatforms.push_back(plat);
-	m_platformMask |= static_cast<SceUInt32>(plat);
-}
-
-void SiInvitation::SetFromOnlineId(const char *str, SceSize len) { m_fromOnlineId.assign(str, len); }
-void SiInvitation::SetSession(SiSession *session) { m_session = session; }
-void SiInvitation::SetNpTitleDetail(SiNpTitleDetail *detail) { m_npTitleDetail = detail; }
-void SiInvitation::SetExpiredDateIso(const char *str, SceSize len) { paf::string iso; iso.assign(str, len); m_expiredDateTick = ParseIsoDateToTick(iso); }
-void SiInvitation::SetHasIndexIconString(const char *str, SceSize len) { m_hasIndexIcon = (sce_paf_strncmp(str, "true", len) == 0); }
-void SiInvitation::SetPostTypeString(const char *str, SceSize len) { (void)len; m_postType = sce_paf_atoi(str); }
-
-/* --- Factory entrypoints --- */
 
 SceInt32 CreateSiCore(ISiCore **outCore)
 {
-	if (outCore == NULL)
-		return kErrInvalidArg;
 	*outCore = new SceSiCoreImpl();
-	return (*outCore != NULL) ? 0 : kErrOutOfMemory;
+	return 0;
 }
 
 SceInt32 DestroySiCore(ISiCore **core)
 {
-	if (core != NULL && *core != NULL) {
-		delete *core;
-		*core = NULL;
-	}
+	delete *core;
+	*core = NULL;
 	return 0;
 }
 

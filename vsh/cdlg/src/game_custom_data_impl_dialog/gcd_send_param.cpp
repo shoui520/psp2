@@ -68,7 +68,7 @@ GcdSendParamWrapper::GcdSendParamWrapper()
 	m_dataParam = param.dataParam;
 
 	const SendState &ss = app->GetSendState();
-	m_message = gcd_core::Utf16ToUtf8(ss.m_body);
+	m_message = msg_api::Utf16ToUtf8(ss.m_body);
 
 	for (SceSize i = 0; i < ss.m_recipients.size(); ++i) {
 		if (ss.m_recipients[i].Get() != NULL)

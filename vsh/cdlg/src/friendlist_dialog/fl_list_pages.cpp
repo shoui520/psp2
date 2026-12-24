@@ -26,7 +26,6 @@
 #include <np/impsutility/np_imps_utility.h>
 #include "fl_common.h"
 
-extern "C" int sceAppMgrLaunchAppByName(SceUInt32 flags, const char *name, const char *param);
 
 namespace fl_dlg {
 
@@ -1391,7 +1390,7 @@ static void OnBlockedBackTimerDone(int32_t type, paf::ui::Handler *self,
 	(void)e;
 	(void)userdata;
 	if (ContactsListController::GetInstance() != NULL)
-		CloseBlockedPageCleanup();
+		ContactsListController::OnResumeEvent();
 }
 
 /* 0x81007faa */

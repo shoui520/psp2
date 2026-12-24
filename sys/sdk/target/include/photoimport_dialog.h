@@ -8,6 +8,8 @@
 
 #include <scetypes.h>
 #include <common_dialog.h>
+#include <libkernel/libkernel.h>
+#include <sdk_version.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -97,6 +99,21 @@ typedef struct ScePhotoImportDialogParam {
 	ScePhotoImportDialogItemData *itemData;
 	SceChar8 reserved[32];
 } ScePhotoImportDialogParam;
+
+/* initialize the parameter structure */
+static __inline__
+void scePhotoImportDialogParamInit(ScePhotoImportDialogParam *param)
+{
+	sceClibMemset(param, 0x0, sizeof(ScePhotoImportDialogParam));
+	_sceCommonDialogSetMagicNumber(&param->commonParam);
+	param->sdkVersion = SCE_PSP2_SDK_VERSION;
+}
+
+SceInt32 scePhotoImportDialogInit(const ScePhotoImportDialogParam *param);
+SceCommonDialogStatus scePhotoImportDialogGetStatus(void);
+SceInt32 scePhotoImportDialogGetResult(ScePhotoImportDialogResult *result);
+SceInt32 scePhotoImportDialogTerm(void);
+SceInt32 scePhotoImportDialogAbort(void);
 
 #ifdef __cplusplus
 }

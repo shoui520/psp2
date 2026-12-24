@@ -39,7 +39,7 @@ namespace {
 static const char kFriendsDbRelPath[] = "/database/friends.db";
 static bool s_friendsDbMounted = false;
 static bool s_isAccountSignedIn = false;
-static char s_friendsDbMountPoint[16];
+static ScePfsRndDriveId s_friendsDbMountPoint;
 static dbutil::Connection *s_friendsDbConn = NULL;
 
 /* --- Clock jump monitor (0x8102afd6..0x8102b182, 0x8102b2f0) --- */
@@ -159,15 +159,23 @@ paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *no
 
 /* --- Environment, mount & clock helpers (0x8102acf4..0x8102b2f0) --- */
 
+/* the dialog plugin calls the steps itself; an application opens and closes it all in one call,
+   and has them only inside it */
+#ifdef FL_FRIENDS_SYSTEM_OPEN
+#define FL_FRIENDS_SYSTEM_STEP	static inline
+#else
+#define FL_FRIENDS_SYSTEM_STEP
+#endif
+
 /* 0x8102acf4 */
-SceInt32 OpenFriendsStorageDb(const char *dbPath)
+FL_FRIENDS_SYSTEM_STEP SceInt32 OpenFriendsStorageDb(const char *dbPath)
 {
 	paf::string pathStr(dbPath);
 	return SceFriendStorage::Open(pathStr, &s_friendsDbConn, 0, 30000);
 }
 
 /* 0x8102ad66 */
-SceInt32 CloseFriendsStorageDb()
+FL_FRIENDS_SYSTEM_STEP SceInt32 CloseFriendsStorageDb()
 {
 	SceFriendStorage::Close();
 	return SCE_OK;
@@ -183,7 +191,7 @@ SceInt32 GetFriendsStorageDbConn(dbutil::Connection **outConn)
 }
 
 /* 0x8102ad8c */
-SceInt32 InitFriendsSystem()
+FL_FRIENDS_SYSTEM_STEP SceInt32 InitFriendsSystem()
 {
 	paf::common::MainThreadCallList::Register(OnClockJumpCheck, NULL);
 	SceInt32 ret;
@@ -197,7 +205,7 @@ SceInt32 InitFriendsSystem()
 }
 
 /* 0x8102adc4 */
-SceInt32 TermFriendsSystem()
+FL_FRIENDS_SYSTEM_STEP SceInt32 TermFriendsSystem()
 {
 	paf::common::MainThreadCallList::Unregister(OnClockJumpCheck, NULL);
 	UnregisterImpsObserver();
@@ -331,34 +339,61 @@ SceInt32 MountFriendsDbPath(paf::string &outDbPath)
 {
 	SceInt32 ret = SCE_OK;
 	if (!s_friendsDbMounted) {
-		sce_paf_memset(s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
-		ret = sceAppMgrAppDataMount(101, s_friendsDbMountPoint);
+		sce_paf_memset(&s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
+		ret = sceAppMgrAppDataMount(101, &s_friendsDbMountPoint);
 		if (ret < 0 && ret != static_cast<SceInt32>(0x80800003u))
 			return ret;
 		s_friendsDbMounted = true;
 	}
 	outDbPath.clear();
-	outDbPath = s_friendsDbMountPoint;
+	outDbPath = s_friendsDbMountPoint.drive_id;
 	outDbPath += kFriendsDbRelPath;
 	return ret;
 }
 
 /* 0x8102b26e */
-void UnmountFriendsDbPath()
+FL_FRIENDS_SYSTEM_STEP void UnmountFriendsDbPath()
 {
 	if (s_friendsDbMounted) {
-		sceAppMgrUmount(s_friendsDbMountPoint);
-		sce_paf_memset(s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
+		sceAppMgrUmount(s_friendsDbMountPoint.drive_id);
+		sce_paf_memset(&s_friendsDbMountPoint, 0, sizeof(s_friendsDbMountPoint));
 		s_friendsDbMounted = false;
 	}
 }
+
+#ifdef FL_FRIENDS_SYSTEM_OPEN
+/* ScePsnMail 0x81086d62: the friends database and its presence jobs, in one call */
+SceInt32 OpenFriendsSystem()
+{
+	paf::string dbPath;
+
+	dbPath.clear();
+	SceInt32 ret = MountFriendsDbPath(dbPath);
+	if (ret >= 0) {
+		ret = OpenFriendsStorageDb(dbPath.c_str());
+		if (ret >= 0)
+			InitFriendsSystem();
+	}
+	return ret;
+}
+
+/* ScePsnMail 0x81086e4a */
+SceInt32 CloseFriendsSystem()
+{
+	AppPluginOnExit();
+	TermFriendsSystem();
+	CloseFriendsStorageDb();
+	UnmountFriendsDbPath();
+	return SCE_OK;
+}
+#endif
 
 /* 0x8102b2a4 */
 SceInt32 GetFriendsDbMountPoint(paf::string &outMountPoint)
 {
 	if (s_friendsDbMounted) {
 		outMountPoint.clear();
-		outMountPoint = s_friendsDbMountPoint;
+		outMountPoint = s_friendsDbMountPoint.drive_id;
 		return SCE_OK;
 	}
 	outMountPoint.clear();

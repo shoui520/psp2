@@ -38,6 +38,7 @@
 #include <widget/w_list_view.h>
 #include <widget/w_plane_button.h>
 #include <widget/w_scene.h>
+#include "friend_select_interface.h"
 
 /* Error codes returned by SceFriendSelect / SceFriendLib */
 #define FRIEND_SELECT_ERROR_BUSY		(-2136014815)
@@ -245,6 +246,62 @@ public:
 	Arg m_arg;
 };
 
+/* the header bar's buttons, to a page */
+template <typename Obj>
+class FriendSelectHeaderCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	FriendSelectHeaderCallback(Obj *obj, Method method)
+		: MemberCallback1<Obj, int32_t>(obj, method)
+	{
+	}
+
+	virtual ~FriendSelectHeaderCallback() {}
+};
+
+/* a list item chosen, to a page */
+template <typename Obj>
+class FriendSelectItemSelectCallback : public MemberCallback1<Obj, int32_t> {
+public:
+	typedef typename MemberCallback1<Obj, int32_t>::Method Method;
+
+	FriendSelectItemSelectCallback(Obj *obj, Method method)
+		: MemberCallback1<Obj, int32_t>(obj, method)
+	{
+	}
+
+	virtual ~FriendSelectItemSelectCallback() {}
+};
+
+/* a list item filled in, by a page */
+template <typename Obj>
+class FriendSelectItemBindCallback : public MemberCallback2<Obj, paf::ui::Widget *, int32_t> {
+public:
+	typedef typename MemberCallback2<Obj, paf::ui::Widget *, int32_t>::Method Method;
+
+	FriendSelectItemBindCallback(Obj *obj, Method method)
+		: MemberCallback2<Obj, paf::ui::Widget *, int32_t>(obj, method)
+	{
+	}
+
+	virtual ~FriendSelectItemBindCallback() {}
+};
+
+/* a list item emptied, by a page */
+template <typename Obj>
+class FriendSelectItemUnbindCallback : public MemberCallback2<Obj, paf::ui::Widget *, int32_t> {
+public:
+	typedef typename MemberCallback2<Obj, paf::ui::Widget *, int32_t>::Method Method;
+
+	FriendSelectItemUnbindCallback(Obj *obj, Method method)
+		: MemberCallback2<Obj, paf::ui::Widget *, int32_t>(obj, method)
+	{
+	}
+
+	virtual ~FriendSelectItemUnbindCallback() {}
+};
+
 template <typename Obj, typename R, typename A1, typename Arg = void *>
 class MemberFuncCallback1 : public FuncCallback1<R, A1> {
 public:
@@ -320,24 +377,11 @@ public:
 	void *m_userData;
 };
 
-/* Interface table published by friend_select_plugin via Plugin::SetInterface(1, ...) */
-struct FriendSelectInterface {
-	void (*abort)(void);
-};
-
-/* Plugin lifecycle entrypoints (friend_select_module.cpp) */
-void FriendSelectSetParam(paf::Plugin::InitParam2 *param);
-void FriendSelectInit(paf::Plugin *plugin);
-void FriendSelectStart(paf::Plugin *plugin);
-void FriendSelectStop(paf::Plugin *plugin);
-void FriendSelectExit(paf::Plugin *plugin);
-
 /* Application & plugin environment helpers (friend_select_app.cpp) */
 void FriendSelectAppCreate(paf::Plugin *plugin);
 void FriendSelectAppDestroy(void);
 void FriendSelectAppStart(void);
 void FriendSelectAppAbort(void);
-paf::Plugin *FriendSelectGetPlugin(void);
 int32_t FriendSelectGetMode(void);
 uint32_t FriendSelectGetBgColor(void);
 void FriendSelectSetTransitionMode(int32_t mode);
@@ -353,24 +397,14 @@ void FriendSelectTemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id,
 			      const paf::Plugin::TemplateOpenParam &param);
 void FriendSelectDismissPopups(void);
 
-/* Multi-select external parameter passed via Plugin::GetArg("multi_data") */
-struct FriendSelectMultiExternalParam {
-	uint32_t maxTotal;
-	paf::list<SceNpId> existingList;
-	paf::list<SceNpId> selectedList;
-};
-
 class FriendSelectSingleData;
 class FriendSelectMultiData;
+class FriendSelectFlow;
 
 void FriendSelectSingleDataCreate(void);
 void FriendSelectSingleDataDestroy(void);
-FriendSelectSingleData *FriendSelectGetSingleData(void);
 void FriendSelectMultiDataCreate(void);
 void FriendSelectMultiDataDestroy(void);
-FriendSelectMultiData *FriendSelectGetMultiData(void);
-uint32_t FriendSelectGetMultiMaxTotal(void);
-bool FriendSelectMultiIsSelected(const class FriendUserProfile &profile);
 
 /* Background, Error Dialog, Header Bar (friend_select_ui.cpp) */
 void FriendSelectBgCreate(void);
@@ -515,9 +549,7 @@ public:
 	bool m_hasRequestMessage;
 };
 
-#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 PAF_VECTOR_INLINE_DTOR(FriendUserProfile)
-#endif
 
 class FriendListPageCache {
 public:
@@ -526,11 +558,7 @@ public:
 		  m_totalResults(-1)
 	{
 	}
-#ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 	virtual ~FriendListPageCache() {}
-#else
-	virtual ~FriendListPageCache();
-#endif
 
 	int32_t InitJsonParser(void *parserCtx, uint32_t reserveCount);
 	int32_t HandleJsonEvent(int32_t parserHandle, int32_t eventType, int32_t depth,
@@ -541,6 +569,10 @@ public:
 	paf::vector<FriendUserProfile> m_profiles;
 	int32_t m_totalResults;
 };
+
+#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+PAF_LIST_INLINE_DTOR(FriendListPageCache *)
+#endif
 
 class FriendListCache {
 public:
@@ -595,6 +627,45 @@ public:
 	paf::list<SceNpId> m_selected;
 	uint32_t m_maxSelectable;
 };
+
+class FriendSelectApp {
+public:
+	explicit FriendSelectApp(paf::Plugin *plugin);
+	virtual ~FriendSelectApp();
+
+	void OnFlowDone(int32_t result, void *arg);
+	void Start();
+	void Abort();
+
+	paf::Plugin *m_plugin;
+	FriendSelectFlow *m_flow;
+	paf::thread::Mutex m_mutex;
+	int32_t m_mode;
+	uint32_t m_bgColor;
+};
+
+extern FriendSelectApp *g_friendSelectApp;
+extern FriendSelectMultiData *g_friendSelectMultiData;
+
+inline paf::Plugin *FriendSelectGetPlugin()
+{
+	return g_friendSelectApp != NULL ? g_friendSelectApp->m_plugin : NULL;
+}
+
+inline FriendSelectMultiData *FriendSelectGetMultiData()
+{
+	return g_friendSelectMultiData;
+}
+
+inline uint32_t FriendSelectGetMultiMaxTotal()
+{
+	return g_friendSelectMultiData != NULL ? g_friendSelectMultiData->m_maxTotal : 0;
+}
+
+inline bool FriendSelectMultiIsSelected(const FriendUserProfile &profile)
+{
+	return g_friendSelectMultiData != NULL && g_friendSelectMultiData->IsSelected(profile);
+}
 
 /* Global SceFriendLib lifecycle (friend_lib_list.cpp & friend_lib_core.cpp) */
 extern SceNpId g_selfNpId;
@@ -721,6 +792,10 @@ public:
 				  paf::intrusive_ptr<paf::graph::Surface> *surface) = 0;
 	virtual bool MatchesWidget(paf::ui::Widget *widget) const = 0;
 };
+
+#ifndef FRIEND_SELECT_USE_SHELL_POPUP_LIST
+PAF_LIST_INLINE_DTOR(FriendLibImageReceiver *)
+#endif
 
 #ifdef FRIEND_SELECT_EMBEDDED
 template <typename Obj, typename Arg = void *>
@@ -1061,6 +1136,10 @@ struct PopupListPlacementRule {
 	uint32_t textureHash;
 	bool rotatePi;
 };
+
+#ifdef POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+PAF_VECTOR_INLINE_DTOR(PopupListPlacementRule)
+#endif
 
 #ifdef FRIEND_SELECT_USE_SHELL_POPUP_LIST
 typedef ShellPopupListCloseCallback PopupListCloseCallback;

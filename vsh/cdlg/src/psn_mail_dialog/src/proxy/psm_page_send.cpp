@@ -340,7 +340,7 @@ SceInt32 MessageSendPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 					       SCE_NP_MESSAGE_DIALOG_USER_ACTION_MESSAGE_SEND_OK,
 					       0, 1);
 				app->GetEventBus().PostMain(EV_APP_FINISH);
-			} else if (err == static_cast<SceInt32>(0x80686216u)) {
+			} else if (err == msg_api::MSG_API_ERROR_CANCELED) {
 				if ((app->GetParam().options &
 				     SCE_NP_MESSAGE_DIALOG_OPTION_ASSUME_SEND) != 0) {
 					app->SetResult(
@@ -351,13 +351,13 @@ SceInt32 MessageSendPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 				}
 			} else {
 				SceUInt32 msgHash = 0x2C7000CBu;
-				if (err == static_cast<SceInt32>(0x80686227u))
+				if (err == msg_api::MSG_API_ERROR_SERVICE_CLOSED)
 					msgHash = 0x57F1E4C6u;
-				else if (err == static_cast<SceInt32>(0x80686220u))
+				else if (err == msg_api::MSG_API_ERROR_SERVICE_BUSY)
 					msgHash = 0x77DF1981u;
-				else if (err == static_cast<SceInt32>(0x8068621Du))
+				else if (err == msg_api::MSG_API_ERROR_SERVICE_MAINTENANCE)
 					msgHash = 0xD679B275u;
-				else if (err == static_cast<SceInt32>(0x80686215u))
+				else if (err == msg_api::MSG_API_ERROR_NOT_SIGNED_IN)
 					msgHash = 0x42D4C19Bu;
 
 				const wchar_t *errStr = plugin->GetString(paf::IDParam(msgHash));

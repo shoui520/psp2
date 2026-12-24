@@ -73,7 +73,7 @@ static void OnPluginStart(paf::Plugin *plugin)
 	sce_paf_strncpy(component, "NpGameCustomDataDialog", sizeof(component));
 
 	paf::string commStr;
-	gcd_core::FormatStringV(commStr, "%s_%02d", commId.data,
+	msg_api::AssignFormat(commStr, "%s_%02d", commId.data,
 				static_cast<unsigned int>(static_cast<unsigned char>(commId.num)));
 	SceNpManager_9554802B("NpGameCustomDataDialog", commStr.c_str(), component);
 

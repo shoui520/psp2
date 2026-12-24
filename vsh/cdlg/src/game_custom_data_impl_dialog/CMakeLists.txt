@@ -51,8 +51,13 @@ psp2_module(vs0_sys_external_libcdlg_game_custom_data_impl KIND user COMPILER sn
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	gcd_module_crt.c
-	gcd_core_base.cpp
 	gcd_core.cpp
+	gcd_core_base.cpp
+	gcd_request.cpp
+	gcd_core_data.cpp
+	gcd_core_util.cpp
+	${PSP2_SRC}/vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_sync.cpp
+	${PSP2_SRC}/vsh/cdlg/src/psn_mail_dialog/src/msg_api/msg_api_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -70,10 +75,11 @@ target_include_directories(vs0_sys_external_libcdlg_game_custom_data_impl PRIVAT
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/vsh/app/common/src/np/np_community"
 	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
+	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
 	"${PSP2_SRC}/sys/internal/include"
 )
 
-target_compile_definitions(vs0_sys_external_libcdlg_game_custom_data_impl PRIVATE PSP2_STRIP_UNUSED)
+target_compile_definitions(vs0_sys_external_libcdlg_game_custom_data_impl PRIVATE PSP2_STRIP_UNUSED GCD_CORE_PLUGIN)
 set_source_files_properties(
 	gcd_event.cpp gcd_network.cpp gcd_task.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_LIST_NOINLINE_CLEAR"
@@ -109,3 +115,6 @@ set_source_files_properties(${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_tran
 
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
 psp2_paf_cg(vs0_sys_external_libcdlg_game_custom_data_impl "${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg")
+
+set_property(SOURCE gcd_core_util.cpp APPEND PROPERTY COMPILE_OPTIONS
+	-Xnoinline=_ZN8gcd_core17ParsePlatformNameEPKcj)
