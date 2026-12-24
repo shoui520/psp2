@@ -129,6 +129,13 @@ void PageWizard::DestroyInstance()
 	}
 }
 
+#ifdef PAGE_WIZARD_ACCESSORS
+PageWizard *PageWizard::GetCurrentInstance()
+{
+	return s_instance;
+}
+#endif
+
 PageWizard::~PageWizard()
 {
 }
@@ -180,7 +187,7 @@ int PageWizard::Initialize(Plugin *plugin, const InitParam &param)
 #endif
 }
 
-#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+#if defined(PAGE_WIZARD_SETTINGS_EXTRA) || defined(PAGE_WIZARD_ACCESSORS)
 int PageWizard::CloseFramePages()
 {
 	if (m_plugin == NULL)
@@ -219,7 +226,7 @@ int PageWizard::Finalize()
 		return 0;
 
 	CloseAllPages();
-#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+#if defined(PAGE_WIZARD_SETTINGS_EXTRA) || defined(PAGE_WIZARD_ACCESSORS)
 	CloseFramePages();
 #else
 	if (m_plugin != NULL) {
@@ -275,6 +282,13 @@ WizardPage *PageWizard::GetCurrentPage()
 		return NULL;
 	return m_pageStack.back();
 }
+
+#ifdef PAGE_WIZARD_ACCESSORS
+ui::Scene *PageWizard::GetBackgroundScene()
+{
+	return m_backgroundScene;
+}
+#endif
 
 int PageWizard::StartTransition(const TransitionRequest &request)
 {
@@ -425,6 +439,13 @@ int PageWizard::StartTransition(const TransitionRequest &request)
 	return 0;
 }
 
+#ifdef PAGE_WIZARD_ACCESSORS
+bool PageWizard::IsTransitioning() const
+{
+	return m_transitioning;
+}
+#endif
+
 int PageWizard::PushPage(const IDParam &pageId, int32_t transitionKind)
 {
 	if (m_plugin == NULL)
@@ -523,6 +544,13 @@ int PageWizard::PopToRootPage(int32_t transitionKind)
 	m_pageStack.pop_back();
 	return ret;
 }
+
+#ifdef PAGE_WIZARD_ACCESSORS
+int PageWizard::PopAllPages()
+{
+	return CloseAllPages();
+}
+#endif
 
 void PageWizard::CompleteTransition()
 {

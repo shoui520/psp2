@@ -172,12 +172,20 @@ public:
 
 	static PageWizard *GetInstance();
 	static void DestroyInstance();
+#ifdef PAGE_WIZARD_ACCESSORS
+	/* the wizard GetInstance made, NULL before (SceRemotePlay's 0x81011FEC; names ours) */
+	static PageWizard *GetCurrentInstance();
+	paf::ui::Scene *GetBackgroundScene();
+	bool IsTransitioning() const;
+	/* closes every page without a transition */
+	int PopAllPages();
+#endif
 
 	PageWizard();
 	virtual ~PageWizard();
 
 	int Initialize(paf::Plugin *plugin, const InitParam &param);
-#ifdef PAGE_WIZARD_SETTINGS_EXTRA
+#if defined(PAGE_WIZARD_SETTINGS_EXTRA) || defined(PAGE_WIZARD_ACCESSORS)
 	int CloseFramePages();
 #endif
 	int CloseAllPages();

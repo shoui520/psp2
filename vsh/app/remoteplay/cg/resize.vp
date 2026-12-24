@@ -1,0 +1,9 @@
+void main(float4 inPos : POSITION,
+	  float4 inTexcoord : TEXCOORD0,
+	  uniform float4x4 MVP,
+	  out float4 outPos : POSITION,
+	  out float2 outTexcoord : TEXCOORD0)
+{
+	outPos = mul(MVP, float4(inPos.xyz, 1.0f));
+	outTexcoord = inTexcoord.xy;
+}
