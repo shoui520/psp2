@@ -121,62 +121,42 @@ SceInt32 sceSha1BlockUpdate(SceSha1Context *pContext, const void *plain, SceUInt
 	total = len + pending;
 	pContext->ullTotalLen += len;
 	if (total > 63) {
-		remaining = total;
-		for (;;) {
+		for (remaining = total; remaining > 63; remaining -= SCE_SHA1_BLOCK_SIZE) {
+			pending = pContext->usRemains;
 			if (pending != 0) {
 				uint32_t consumed = SCE_SHA1_BLOCK_SIZE - pending;
-				const SceUChar8 *end;
+				const SceUChar8 *end, *from;
 				SceUChar8 *to;
-				uint32_t *word;
 
+				from = pContext->buf;
 				for (i = 0; i < pending; i++)
-					bytes[i] = pContext->buf[i];
-				end = input + consumed;
+					bytes[i] = *from++;
 				to = &bytes[pending];
-				if (consumed != 0) {
-					do
-						*to++ = *input++;
-					while (input != end);
-				}
+				from = input;
+				for (end = input + consumed; from != end; )
+					*to++ = *from++;
+				input = end;
 				pContext->usRemains = 0;
-				word = block;
-				do {
-					*word = __builtin_bswap32(*word);
-					word++;
-				} while (word != block + 16);
-				remaining -= SCE_SHA1_BLOCK_SIZE;
+				for (i = 0; i < 16; i++)
+					block[i] = __builtin_bswap32(block[i]);
 				Sha1Transform(block, pContext->h);
-				if (remaining <= 63)
-					break;
 			} else {
-				do {
-					*(uint32_t *)&bytes[pending] =
-						__builtin_bswap32(*(const uint32_t *)&input[pending]);
-					pending += sizeof(uint32_t);
-				} while (pending != SCE_SHA1_BLOCK_SIZE);
-				remaining -= SCE_SHA1_BLOCK_SIZE;
+				for (i = 0; i < SCE_SHA1_BLOCK_SIZE; i += 4)
+					*(uint32_t *)&bytes[i] = __builtin_bswap32(*(const uint32_t *)&input[i]);
 				__builtin_prefetch(input + 95);
 				__builtin_prefetch(input + 127);
 				input += SCE_SHA1_BLOCK_SIZE;
 				Sha1Transform(block, pContext->h);
-				if (remaining <= 63)
-					break;
 			}
-			pending = pContext->usRemains;
 		}
 		total &= 63;
 	}
 	if (total != 0) {
+		SceUChar8 *dst = &pContext->buf[pContext->usRemains];
 		uint32_t count = total - pContext->usRemains;
-		SceUChar8 *to = &pContext->buf[pContext->usRemains];
 
-		if (count != 0) {
-			SceUChar8 *end = to + count;
-
-			do
-				*to++ = *input++;
-			while (to != end);
-		}
+		for (i = 0; i < count; i++)
+			*dst++ = *input++;
 	}
 	pContext->usRemains = total;
 	pContext->usComputed = 0;
@@ -250,30 +230,33 @@ SceInt32 sceSha1BlockResult(SceSha1Context *pContext, SceUChar8 *digest)
 		uint32_t i;
 		int shift;
 
-		for (word = block; word != block + 16; word++)
-			*word = 0;
+		for (i = 0; i < 16; i++)
+			block[i] = 0;
+		from = pContext->buf;
+		to = bytes;
 		for (i = 0; i < pending; i++)
-			bytes[i] = pContext->buf[i];
+			*to++ = *from++;
 		bytes[pending] = 0x80;
-		for (from = (const SceUChar8 *)pContext->h, to = (SceUChar8 *)state;
-		     to != (SceUChar8 *)(state + 5); )
+		from = (const SceUChar8 *)pContext->h;
+		to = (SceUChar8 *)state;
+		for (i = 0; i < SCE_SHA1_DIGEST_SIZE; i++)
 			*to++ = *from++;
 		if (pending > 55) {
-			for (word = block; word != block + 16; word++)
-				*word = __builtin_bswap32(*word);
+			for (i = 0; i < 16; i++)
+				block[i] = __builtin_bswap32(block[i]);
 			Sha1Transform(block, state);
-			for (word = block; word != block + 16; word++)
-				*word = 0;
+			for (i = 0; i < 16; i++)
+				block[i] = 0;
 		}
 		bitLength = pContext->ullTotalLen << 3;
 		to = &bytes[55];
 		for (shift = 56; shift != -8; shift -= 8)
 			*++to = bitLength >> shift;
-		for (word = block; word != block + 16; word++)
-			*word = __builtin_bswap32(*word);
+		for (i = 0; i < 16; i++)
+			block[i] = __builtin_bswap32(block[i]);
 		Sha1Transform(block, state);
-		for (word = state; word != state + 5; word++)
-			*word = __builtin_bswap32(*word);
+		for (i = 0; i < 5; i++)
+			state[i] = __builtin_bswap32(state[i]);
 		for (from = (const SceUChar8 *)state, to = pContext->result;
 		     from != (const SceUChar8 *)(state + 5); )
 			*to++ = *from++;

@@ -311,8 +311,8 @@ static __attribute__((noinline)) int npCommunityReadTitleInfo(SceInt32 reqId,
 		char *out = hex;
 
 		for (SceUInt32 i = 0; i < sizeof(digest); i++, out += 2) {
-			SceUInt32 high = digest[i] >> 4;
-			SceUInt32 low = digest[i] & 0xF;
+			SceInt32 high = digest[i] >> 4;
+			SceInt32 low = digest[i] & 0xF;
 
 			out[0] = high > 9 ? high + 'A' - 10 : high + '0';
 			out[1] = low > 9 ? low + 'A' - 10 : low + '0';
