@@ -137,6 +137,25 @@ static int statusVerifyHmacSignature(const void *body, SceSize bodySize, const S
 				     int sigMode);
 static int statusReadExact(NpStatusTransaction *tx, SceUInt8 *buf, SceSize size,
 			   SceSize *actualOut);
+/* the 20 bytes of a signature from their 40 hexadecimal digits */
+static inline int statusParseSignature(const char *text, SceSize textLen, SceUInt8 *sigOut)
+{
+	char hexPair[4];
+
+	if (textLen < 40)
+		return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
+	for (int i = 0; i < 20; ++i) {
+		sceClibMemcpy_safe(hexPair, text, 2);
+		hexPair[2] = '\0';
+		int value = SceNpCommon_4C4AA451(hexPair, NULL, 16);
+		if (value < 0 || value > 0xFF)
+			return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
+		*sigOut++ = (SceUInt8)value;
+		text += 2;
+	}
+	return 0;
+}
+
 static int statusReadCommentSignature(NpStatusTransaction *tx, SceUInt8 *sigOut,
 				      SceUInt64 *contentLen);
 static int statusReadResponseHeaders(NpStatusTransaction *tx, int *statusCodeOut,
@@ -1166,7 +1185,6 @@ static int statusReadExact(NpStatusTransaction *tx, SceUInt8 *buf, SceSize size,
 static int statusReadCommentSignature(NpStatusTransaction *tx, SceUInt8 *sigOut,
 				      SceUInt64 *contentLen)
 {
-	char hexPair[4];
 	char lineBuf[68];
 	SceSize actual = 0;
 	int ret;
@@ -1187,19 +1205,9 @@ static int statusReadCommentSignature(NpStatusTransaction *tx, SceUInt8 *sigOut,
 	if (sceClibStrncasecmp(lineBuf, "<!--Sce-Np-Signature: ", prefixLen) != 0)
 		return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
 
-	if (65u - prefixLen < 40u)
-		return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
-
-	const char *p = lineBuf + prefixLen;
-	for (int i = 0; i < 20; ++i) {
-		sceClibMemcpy_safe(hexPair, p, 2);
-		hexPair[2] = '\0';
-		unsigned int byteVal = (unsigned int)SceNpCommon_4C4AA451(hexPair, NULL, 16);
-		if (byteVal >= 0x100u)
-			return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
-		sigOut[i] = (SceUInt8)byteVal;
-		p += 2;
-	}
+	ret = statusParseSignature(lineBuf + prefixLen, consumed - prefixLen, sigOut);
+	if (ret < 0)
+		return ret;
 
 	ret = statusReadExactInline(tx, (SceUInt8 *)lineBuf, 1, &actual);
 	if (ret < 0)
@@ -1228,7 +1236,6 @@ static int statusReadResponseHeaders(NpStatusTransaction *tx, int *statusCodeOut
 				     SceUInt64 *contentLenOut, SceSize *infoLenOut,
 				     SceUInt8 *sigOut, int sigMode)
 {
-	char hexPair[4];
 	char *headers = NULL;
 	SceSize headersSize = 0;
 	const char *fieldVal = NULL;
@@ -1268,17 +1275,9 @@ static int statusReadResponseHeaders(NpStatusTransaction *tx, int *statusCodeOut
 	if (sigMode == 2 &&
 	    sceHttpParseResponseHeader(headers, headersSize, "Sce-Np-Signature",
 				       &fieldVal, &fieldLen) >= 0 && sigOut != NULL) {
-		if (fieldLen < 40u)
-			return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
-		for (int i = 0; i < 20; ++i) {
-			sceClibMemcpy_safe(hexPair, fieldVal + i * 2, 2);
-			hexPair[2] = '\0';
-			unsigned int byteVal =
-				(unsigned int)SceNpCommon_4C4AA451(hexPair, NULL, 16);
-			if (byteVal >= 0x100u)
-				return SCE_NP_COMMUNITY_ERROR_BAD_RESPONSE;
-			sigOut[i] = (SceUInt8)byteVal;
-		}
+		ret = statusParseSignature(fieldVal, fieldLen, sigOut);
+		if (ret < 0)
+			return ret;
 	}
 
 	if (sigMode == 4 || sigMode == 3 || sigMode == 5 || sigMode == 6 ||

@@ -79,11 +79,11 @@
 #define RCO_PAGE_RESET_EMAIL			0x91ADCEF5U
 #define RCO_PAGE_CHANGE_PW			0xC9DB3116U
 #define RCO_PAGE_VERIFY_DOB			0x8B63FD09U
-#define RCO_PAGE_BUSY_CANCELABLE		0x2E6BF45EU
-#define RCO_PAGE_BUSY				0xE6DE2C60U
-#define RCO_PAGE_POPUP_INFO			0xB25B02A7U
-#define RCO_PAGE_ERROR_WITH_TITLE		0xD69249FCU
-#define RCO_PAGE_ERROR_NO_TITLE			0x70160E65U
+#define RCO_PAGE_BUSY_CANCELABLE		0x2E6C41DEU
+#define RCO_PAGE_BUSY				0xE6DE5320U
+#define RCO_PAGE_POPUP_INFO			0xB25B9A27U
+#define RCO_PAGE_ERROR_WITH_TITLE		0xD691F89CU
+#define RCO_PAGE_ERROR_NO_TITLE			0x70161365U
 #define RCO_PAGE_DOB_DIALOG			0x3AD8DBD1U
 #define RCO_PAGE_INFO_DIALOG			0x255E0D6CU
 #define RCO_PAGE_LIST_DIALOG			0xDA85BB8DU
@@ -93,10 +93,10 @@
 #define RCO_DIALOG_SCROLL			0xC8E58A1FU
 #define RCO_DIALOG_SCROLLBAR			0xD2C8F0C2U
 #define RCO_DIALOG_TITLE			0x3C6DE1B7U
-#define RCO_DIALOG_BUSY_INDICATOR		0xE18AC039U
-#define RCO_DIALOG_POPUP_CONTAINER		0xEE1E6BA9U
-#define RCO_DIALOG_POPUP_TEXT			0x4295D144U
-#define RCO_BTN_POPUP_ACTION			0x7B7F1E78U
+#define RCO_DIALOG_BUSY_INDICATOR		0xE18A89F9U
+#define RCO_DIALOG_POPUP_CONTAINER		0xEE1E68F9U
+#define RCO_DIALOG_POPUP_TEXT			0x4295CBC4U
+#define RCO_BTN_POPUP_ACTION			0x7B7FCC78U
 #define RCO_BTN_OK				0xCB4F8CA9U
 #define RCO_BTN_CANCEL				0x28BE1C5CU
 #define RCO_BTN_CLOSE				0xE42F94EEU
@@ -116,7 +116,7 @@
 #define RCO_TMPL_CHECKMARK			0x6C9A7860U
 #define RCO_STYLE_DIALOG_SHADOW			0x7D361522U
 #define RCO_STYLE_LIST_EDGE_STD			0x2F02B8C7U
-#define RCO_STYLE_LIST_EDGE_NO_TITLE		0x029DD057U
+#define RCO_STYLE_LIST_EDGE_NO_TITLE		0x029DCE97U
 
 #define RCO_STR_YEAR_PLACEHOLDER		0x8622F99BU
 #define RCO_STR_MONTH_PLACEHOLDER		0x5C0F43EEU
@@ -419,7 +419,8 @@ public:
 template <typename Obj>
 class MemberEventListener : public paf::ui::EventListener {
 public:
-	typedef void (Obj::*Method)(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+	typedef void (Obj::*Method)(paf::ui::EventListener *, int32_t, paf::ui::Handler *,
+				    paf::ui::Event *, void *);
 
 	MemberEventListener(Obj *obj, Method method, void *userData)
 		: m_obj(obj), m_method(method), m_userData(userData)
@@ -433,7 +434,7 @@ public:
 		if (m_killed)
 			return -1;
 		if (m_obj != NULL && m_method != NULL)
-			(m_obj->*m_method)(type, self, e, m_userData);
+			(m_obj->*m_method)(this, type, self, e, m_userData);
 		return 0;
 	}
 
@@ -653,7 +654,7 @@ void SigninExtJobQueueInit(void);
 void SigninExtJobQueueTerm(void);
 void *SigninExtAlloc(SceSize size);
 void SigninExtFree(void *ptr);
-paf::common::SharedPtr<paf::Buffer> SigninExtAllocBuffer(SceSize size);
+paf::common::SharedPtr<paf::HeapAllocBuffer> SigninExtAllocBuffer(SceSize size);
 paf::graph::SurfacePool *SigninExtGetSurfacePool(void);
 paf::job::JobQueue *SigninExtGetJobQueue(void);
 
@@ -701,7 +702,7 @@ public:
 class RegTask : public JobTask {
 public:
 	explicit RegTask(Callback1<int32_t> *callback);
-	virtual ~RegTask();
+	virtual ~RegTask() {}
 };
 
 class RegDateFormatTask : public RegTask {
@@ -751,7 +752,7 @@ public:
 	int32_t m_responseMode;
 	Callback2<HttpRequestJob *, int32_t> *m_callback;
 	int32_t m_reqId;
-	paf::common::SharedPtr<paf::Buffer> m_buffer;
+	paf::common::SharedPtr<paf::HeapAllocBuffer> m_buffer;
 	int32_t m_statusCode;
 };
 
@@ -783,7 +784,7 @@ struct HttpImageRequestOption {
 		      paf::graph::SurfacePool *,
 		      const paf::common::SharedPtr<paf::image::Image> &,
 		      int32_t> *surfaceCreator;
-	paf::common::SharedPtr<paf::Buffer> preloadedBuffer;
+	paf::common::SharedPtr<paf::HeapAllocBuffer> preloadedBuffer;
 };
 
 class HttpImageFetchJob : public HttpRequestJob {
@@ -798,6 +799,7 @@ public:
 
 	int32_t DecodeImage(void);
 
+	Callback2<HttpImageFetchJob *, int32_t> *m_imageCallback;
 	int32_t m_width;
 	int32_t m_height;
 	paf::graph::SurfacePool *m_surfacePool;
@@ -805,7 +807,6 @@ public:
 		      paf::graph::SurfacePool *,
 		      const paf::common::SharedPtr<paf::image::Image> &,
 		      int32_t> *m_surfaceCreator;
-	Callback2<HttpImageFetchJob *, int32_t> *m_imageCallback;
 	paf::intrusive_ptr<paf::graph::Surface> m_surface;
 };
 
@@ -1164,6 +1165,10 @@ public:
 	int32_t SetDay(int32_t day);
 	paf::wstring FormatDisplayString(void);
 
+	SpinFieldModel *GetYearField(void) { return &m_year; }
+	SpinFieldModel *GetMonthField(void) { return &m_month; }
+	SpinFieldModel *GetDayField(void) { return &m_day; }
+
 	int32_t m_dateFormat;
 	YearField m_year;
 	MonthField m_month;
@@ -1215,7 +1220,10 @@ public:
 	TextInputField m_currentPassword;
 	TextInputField m_onlineId;
 	uint64_t m_accountId;
-	uint32_t m_countryCode;
+	union {
+		uint32_t m_countryCode;
+		char m_countryCodeChars[4];
+	};
 	PasswordField m_newPassword;
 	ConfirmPasswordField m_confirmPassword;
 };
@@ -1367,7 +1375,8 @@ public:
 
 	void Bind(paf::ui::Widget *widget, SpinFieldModel *model, Callback1<int32_t> *onChanged);
 	void SyncFromModel(void);
-	void OnValueChanged(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnValueChanged(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	paf::ui::NumSpin *m_spin;
 	SpinFieldModel *m_model;
@@ -1383,7 +1392,8 @@ public:
 		  Callback1<BirthDateModel *> *onSelected);
 	void OpenDialog(void);
 	void RefreshText(void);
-	void OnButtonPressed(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnButtonPressed(paf::ui::EventListener *listener, int32_t type,
+			     paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnDialogResult(BirthDateModel *result, void *userData);
 
 	paf::ui::Widget *m_button;
@@ -1401,7 +1411,8 @@ public:
 		  Callback1<int32_t> *onSelected);
 	void OpenDialog(void);
 	void RefreshText(void);
-	void OnButtonPressed(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnButtonPressed(paf::ui::EventListener *listener, int32_t type,
+			     paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnBindItem(paf::ui::Widget *itemWidget, int32_t index, void *userData);
 	void OnDialogResult(int32_t index, void *userData);
 
@@ -1609,7 +1620,8 @@ public:
 
 	void PlayOpenAnim(void);
 	void PlayCloseAnim(void);
-	void OnCloseTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnCloseTimer(paf::ui::EventListener *listener, int32_t type,
+			  paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnLogoutDone(int32_t result, void *userData);
 
 	paf::IDParam m_pageId;
@@ -1651,9 +1663,12 @@ public:
 	void SetHintText(const paf::IDParam &textId);
 	void BeginEdit(void);
 	void SyncFromModel(void);
-	void OnEditBegin(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
-	void OnEnterPressed(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
-	void OnEditEnd(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnEditBegin(paf::ui::EventListener *listener, int32_t type,
+			 paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnEnterPressed(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnEditEnd(paf::ui::EventListener *listener, int32_t type,
+		       paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	paf::ui::TextBox *m_textBox;
 	TextInputField *m_field;
@@ -1729,7 +1744,8 @@ public:
 	void SetButtonVisible(int32_t index, bool visible);
 	void SetNextLabel(const paf::IDParam &labelId);
 	void SetNextEnabled(bool enabled, bool animated);
-	void OnButtonEvent(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnButtonEvent(paf::ui::EventListener *listener, int32_t type,
+			   paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	Callback1<int32_t> *m_onButton;
 	paf::ui::Widget *m_root;
@@ -1751,10 +1767,10 @@ public:
 	void BeginEditField(int32_t fieldIndex);
 	int32_t GetFieldEditState(int32_t fieldIndex) const;
 	void OnFieldCommit(const wchar_t *text, int32_t fieldIndex);
-	void OnPolicyInfoClicked(int32_t type, paf::ui::Handler *self,
-				 paf::ui::Event *e, void *userData);
-	void OnPolicyLabelLayout(int32_t type, paf::ui::Handler *self,
-				 paf::ui::Event *e, void *userData);
+	void OnPolicyInfoClicked(paf::ui::EventListener *listener, int32_t type,
+				 paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnPolicyLabelLayout(paf::ui::EventListener *listener, int32_t type,
+				 paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	TextFieldRow m_pwRow;
 	TextFieldRow m_confirmRow;
@@ -1773,13 +1789,16 @@ public:
 	void Clear(void);
 	void CancelAndNotify(void);
 	void OnHttpDone(HttpRequestJob *job, int32_t result, void *userData);
-	void OnReqImageSize(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
-	void OnScrollInItem(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnReqImageSize(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnScrollInItem(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnImageSizeLoaded(const char *url, int32_t result,
 			       paf::intrusive_ptr<paf::graph::Surface> surf, int32_t imgIndex);
 	void OnImageTexLoaded(const char *url, int32_t result,
 			      paf::intrusive_ptr<paf::graph::Surface> surf, int32_t itemIndex);
-	void OnLayoutFinished(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnLayoutFinished(paf::ui::EventListener *listener, int32_t type,
+			      paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	HttpClient m_httpClient;
 	paf::ui::RichText *m_richText;
@@ -1821,10 +1840,10 @@ public:
 	void StartLoadDocument(void);
 	void OnLanguageSelected(int32_t index, void *userData);
 	void OnRichTextStatus(int32_t status, void *userData);
-	void OnDisagreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
-			       void *userData);
-	void OnAgreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
-			    void *userData);
+	void OnDisagreeClicked(paf::ui::EventListener *listener, int32_t type,
+			       paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnAgreeClicked(paf::ui::EventListener *listener, int32_t type,
+			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnLoadErrorClosed(void *userData);
 	void OnNoticeClosed(int32_t result, void *userData);
 	void OnDisagreeConfirmed(int32_t result, void *userData);
@@ -1947,5 +1966,13 @@ public:
 	FooterBar m_footer;
 	DobVerifyModel *m_model;
 };
+
+static inline paf::math::v4 SigninExtUnpackColor(uint32_t rgba)
+{
+	uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+	return paf::math::v4(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+			  vdupq_n_f32(1.0f / 255.0f))));
+}
 
 #endif

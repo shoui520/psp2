@@ -33,11 +33,11 @@ public:
 		return 0;
 	}
 
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget)
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget)
 	{
-		PsnFormPageBase::onPostCreate(elementId, widget);
+		setupFormWidget(elementId, widget);
 		if (sce_paf_strcmp(elementId, "signin_id") == 0) {
-			psnSetFieldHint(this, widget, 0x7BDF597Du);
+			setFieldHint(widget, 0x7BDF597Du);
 			paf::ui::Widget *valWidget = widget->FindChild(paf::IDParam(0x4C5DFE96u), 0);
 			if (valWidget != NULL) {
 				const wchar_t *idStr = (s_changePwTarget != 0)
@@ -48,12 +48,13 @@ public:
 			}
 		}
 		if (sce_paf_strcmp(elementId, "password1") == 0) {
-			psnSetupPasswordField(this, widget, &m_helpItems);
-			psnSetNoticeText(this, widget->m_parent, "password_notice1", 0x0D7F17E3u, 2);
+			setupPasswordField(widget, &m_helpItems);
+			setNoticeText(widget->m_parent, "password_notice1", 0x0D7F17E3u, 0.0f, 0.0f, 2);
 			m_pw1Title = widget->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
 		} else if (sce_paf_strcmp(elementId, "password2") == 0) {
 			m_pw2Title = widget->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
 		}
+		return 0;
 	}
 
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget)
@@ -66,20 +67,14 @@ public:
 			if (errFlags != 0) {
 				psnShowValidationError(errFlags);
 				disableSendButton();
-			} else if (sce_paf_wcscmp(m_pw1.c_str(), m_pw2.c_str()) != 0) {
+			} else if (m_pw1 != m_pw2) {
 				disableSendButton();
 			} else {
 				enableSendButton();
 			}
 			setLabelValidColor(m_pw1Title, errFlags == 0);
-			bool pw2Ok = m_pw2.empty() || sce_paf_wcscmp(m_pw1.c_str(), m_pw2.c_str()) == 0;
-			setLabelValidColor(m_pw2Title, pw2Ok);
-			if (m_pw1Elem != NULL) {
-				paf::common::EncodedString enc;
-				ScePafMisc_7709D1B2(&enc, m_pw1, 2);
-				SceAppSettings_736A13B1(m_pw1Elem, ScePafMisc_A7C6AF5C(&enc));
-				ScePafMisc_B45A7521(&enc);
-			}
+			setLabelValidColor(m_pw2Title, m_pw2.empty() || m_pw1 == m_pw2);
+			SceAppSettings_736A13B1(m_pw1Elem, EncodedText(m_pw1).utf8());
 			return 0;
 		}
 		if (sce_paf_strcmp(elementId, "password2") == 0) {
@@ -87,8 +82,7 @@ public:
 			widget->GetString(text);
 			m_pw2 = text;
 			SceInt32 errFlags = validatePassword(m_pw1, m_signinId);
-			bool same = (sce_paf_wcscmp(m_pw1.c_str(), m_pw2.c_str()) == 0);
-			if (!same) {
+			if (m_pw1 != m_pw2) {
 				psnShowErrorDialog(PSN_ERR_PW_MISMATCH, NULL);
 				disableSendButton();
 			} else if (errFlags != 0) {
@@ -96,16 +90,11 @@ public:
 			} else {
 				enableSendButton();
 			}
-			setLabelValidColor(m_pw2Title, same);
-			if (m_pw2Elem != NULL) {
-				paf::common::EncodedString enc;
-				ScePafMisc_7709D1B2(&enc, m_pw2, 2);
-				SceAppSettings_736A13B1(m_pw2Elem, ScePafMisc_A7C6AF5C(&enc));
-				ScePafMisc_B45A7521(&enc);
-			}
+			setLabelValidColor(m_pw2Title, m_pw1 == m_pw2);
+			SceAppSettings_736A13B1(m_pw2Elem, EncodedText(m_pw2).utf8());
 			return 0;
 		}
-		return PsnFormPageBase::onPress(elementId, value, widget);
+		return pressFormButton(elementId);
 	}
 
 	virtual SceInt32 onSend(void)

@@ -26,7 +26,7 @@ public:
 	int CheckAbort(int result);
 
 protected:
-	int m_aborted;
+	volatile int m_aborted;
 };
 
 /* a component that shares its context's component mutex */

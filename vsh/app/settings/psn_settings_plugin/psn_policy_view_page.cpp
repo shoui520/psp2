@@ -11,7 +11,7 @@
 
 extern "C" {
 void ScePafMisc_28BE7C38(paf::HttpFile *self,
-	const paf::common::SharedPtr<paf::HttpFileReaderContext> &context);
+	paf::common::SharedPtr<paf::HttpFileReaderContext> context);
 paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_84A50E1F(SceSize capacity);
 }
 
@@ -40,38 +40,6 @@ static paf::common::SharedPtr<paf::File> policyCreateHttpFileCb(const char *path
 	return paf::common::SharedPtr<paf::File>(file);
 }
 
-static void initPolicyCacheImageOption(paf::cache::CacheImage::Option &opt)
-{
-	opt.auto_delete = true;
-	opt.retry = true;
-	opt.retry_count = -1;
-	opt.reserved = true;
-	opt.read_size = 0;
-	opt.read_offset = 0;
-	opt.max_size_kb = 0;
-	opt.open_func = policyCreateHttpFileCb;
-	opt.open_userdata = NULL;
-	opt.sub_rect = paf::image::ImageRect(0, 0, 0, 0);
-	opt.scale.w = 0;
-	opt.scale.h = 0;
-	opt.resize_type = static_cast<paf::image::ImageResizeType>(0);
-	opt.direct_load = true;
-	opt.image_order = static_cast<ImageOrder>(0);
-	opt.image_order_param = -1;
-	opt.check_image = NULL;
-	opt.check_image_userdata = NULL;
-	opt.surface_flag = false;
-}
-
-class PolicyHttpCb : public PsnHttpCallback {
-public:
-	explicit PolicyHttpCb(PsnPolicyViewPage *page) : m_page(page) {}
-	virtual ~PolicyHttpCb() {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize size);
-
-	PsnPolicyViewPage *m_page;
-};
-
 class PsnPolicyViewPage : public PsnPageHandlerBase {
 public:
 	PsnPolicyViewPage();
@@ -80,7 +48,7 @@ public:
 	virtual void onPageInit(void);
 	virtual void onPageResume(void);
 	virtual void onPageClose(void);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 
 	void setupRichText(paf::ui::Widget *container);
 	void buildUrl(paf::string *outUrl, const char *country, const char *docName, const char *lang);
@@ -91,7 +59,7 @@ public:
 	void onRichTextImageNeedSize(paf::ui::Event *e);
 	void onRichTextItemNeed(paf::ui::Event *e);
 	void onRichTextLayoutComplete(paf::ui::Event *e);
-	void onHtmlFetched(SceInt32 result, const char *data);
+	void onHtmlFetched(PsnHttpJobItem *job, SceInt32 result, void *userdata);
 
 	bool m_readyFlag;                              /* +0x40 */
 	paf::ui::RichText *m_richText;                 /* +0x44 */
@@ -115,7 +83,7 @@ PsnPolicyViewPage::PsnPolicyViewPage()
 	m_imageCache = psnImageCacheCreate(&param);
 	psnImageCacheSetCallback(m_imageCache,
 		new PsnImageCacheMemberCallback<PsnPolicyViewPage>(this, &PsnPolicyViewPage::onCacheImageLoaded));
-	m_cacheMgr = static_cast<paf::cache::CacheManager *>(psnImageCacheGetHandle(m_imageCache));
+	m_cacheMgr = psnImageCacheGetHandle(m_imageCache);
 }
 
 PsnPolicyViewPage::~PsnPolicyViewPage()
@@ -126,7 +94,7 @@ PsnPolicyViewPage::~PsnPolicyViewPage()
 void PsnPolicyViewPage::onPageInit(void)
 {
 	if (m_cacheMgr == NULL)
-		psnPopPage(this);
+		popPage();
 }
 
 void PsnPolicyViewPage::onPageResume(void)
@@ -152,21 +120,22 @@ void PsnPolicyViewPage::setupRichText(paf::ui::Widget *container)
 {
 	paf::ui::Box *box = static_cast<paf::ui::Box *>(container);
 	box->SetLayoutType(paf::ui::Box::LAYOUT_MANUAL);
+	box->SetOrigin(0, 0, 0, NULL);
 	paf::ui::Box::LayoutVars vars = box->m_layout_vars;
 	vars.boundary_mode_x = false;
 	box->SetLayoutVars(vars);
 
-	if (g_psnPlugin == NULL)
-		return;
-	paf::IDParam tmplId(0x910D076Au); /* template_rich_text */
-	paf::Plugin::TemplateOpenParam openParam;
-	if (g_psnPlugin->TemplateOpen(container, tmplId, openParam) != 0)
+	if (g_psnPlugin->TemplateOpen(container, paf::IDParam(0x910D076Au), /* template_rich_text */
+				      paf::Plugin::TemplateOpenParam()) != 0)
 		return;
 
-	paf::IDParam rtId(0xE9B9C88Bu); /* rich_text */
-	m_richText = static_cast<paf::ui::RichText *>(container->FindChild(rtId, 0));
+	m_richText = static_cast<paf::ui::RichText *>(
+		container->FindChild(paf::IDParam(0xE9B9C88Bu), 0)); /* rich_text */
 	if (m_richText == NULL)
 		return;
+	m_richText->m_no_list_type = true;
+	m_richText->m_margin_width = 100.0f;
+	m_richText->m_margin_x = 12.0f;
 	m_richText->Clear();
 	m_richText->AddEventListener(0x00100006,
 		new PsnMemberEventListener<PsnPolicyViewPage>(this, &PsnPolicyViewPage::onRichTextImageError), false);
@@ -177,19 +146,26 @@ void PsnPolicyViewPage::setupRichText(paf::ui::Widget *container)
 	m_richText->AddEventListener(paf::ui::RichText::CB_RICH_TEXT_FINISH_LAYOUT,
 		new PsnMemberEventListener<PsnPolicyViewPage>(this, &PsnPolicyViewPage::onRichTextLayoutComplete), false);
 
-	paf::IDParam busyId(0xDCF8BB0Cu);
-	m_busyIndicator = static_cast<paf::ui::BusyIndicator *>(container->FindChild(busyId, 0));
-	if (m_busyIndicator != NULL)
+	paf::ui::Widget *listView =
+		m_richText->m_scene->FindChild(paf::IDParam(0x90531F74u), 0); /* list_view */
+	if (listView != NULL)
+		listView->SetFocusDirection(1, paf::IDParam(0x90531F74u));
+
+	m_busyIndicator = static_cast<paf::ui::BusyIndicator *>(
+		container->FindChild(paf::IDParam(0xDCF8BB0Cu), 0));
+	if (m_busyIndicator != NULL) {
+		paf::math::v4 color = m_busyIndicator->GetColor();
+		color.set_w(1.0f);
+		m_busyIndicator->SetColor(color);
 		m_busyIndicator->Start();
+	}
 }
 
 void PsnPolicyViewPage::loadRichTextImage(const paf::string &url, SceInt32 itemIdx)
 {
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-	paf::cache::CacheImage::Option opt;
-	initPolicyCacheImageOption(opt);
-	paf::string key(url.c_str());
-	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	PsnImageOption opt(policyCreateHttpFileCb);
+	SceInt32 ret = m_cacheMgr->CreateCache(url.c_str(), img, &opt, NULL, NULL);
 	if (ret == 0)
 		m_richText->SetDrawObjMaskBit(&img, itemIdx, 0);
 }
@@ -235,10 +211,8 @@ void PsnPolicyViewPage::onRichTextImageNeedSize(paf::ui::Event *e)
 		return;
 	}
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-	paf::cache::CacheImage::Option opt;
-	initPolicyCacheImageOption(opt);
-	paf::string key(url.c_str());
-	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	PsnImageOption opt(policyCreateHttpFileCb);
+	SceInt32 ret = m_cacheMgr->CreateCache(url.c_str(), img, &opt, NULL, NULL);
 	if (ret == 0)
 		m_pendingImgs[imgIdx] = url;
 }
@@ -265,19 +239,11 @@ void PsnPolicyViewPage::buildUrl(paf::string *outUrl, const char *country,
 	const char *docName, const char *lang)
 {
 	*outUrl = "http://legaldoc.dl.playstation.net/ps3-eula/psn/";
-	paf::string lowerCountry(country != NULL ? country : "");
-	for (SceSize i = 0; i < lowerCountry.size(); ++i) {
-		char c = lowerCountry[i];
-		if (c >= 'A' && c <= 'Z')
-			lowerCountry[i] = static_cast<char>(c + 32);
-	}
-	outUrl->append(lowerCountry.c_str(), lowerCountry.size());
+	outUrl->append(psnToLower(country));
 	*outUrl += "_";
-	if (docName != NULL)
-		*outUrl += docName;
+	*outUrl += docName;
 	*outUrl += "_";
-	if (lang != NULL)
-		*outUrl += lang;
+	*outUrl += lang;
 	*outUrl += ".html";
 }
 
@@ -285,11 +251,11 @@ void PsnPolicyViewPage::fetchPolicyDoc(const char *docName)
 {
 	paf::string url;
 	buildUrl(&url, psnAccountManagerGetCountryCode(), docName, psnAccountManagerGetAccountLangCode());
-	if (g_psnPageHttpClient != NULL)
-		g_psnPageHttpClient->request(url.c_str(), 0, new PolicyHttpCb(this));
+	g_psnPageHttpClient->request(url.c_str(), 0,
+		new PsnHttpMemberCallback<PsnPolicyViewPage>(this, &PsnPolicyViewPage::onHtmlFetched));
 }
 
-void PsnPolicyViewPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnPolicyViewPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
 	if (sce_paf_strcmp(elementId, "tosua") == 0) {
 		fetchPolicyDoc("tosua");
@@ -313,28 +279,24 @@ void PsnPolicyViewPage::onPostCreate(const char *elementId, paf::ui::Widget *wid
 		fetchPolicyDoc("softwareusage");
 		setupRichText(widget);
 	}
+	return 0;
 }
 
-void PsnPolicyViewPage::onHtmlFetched(SceInt32 result, const char *data)
+void PsnPolicyViewPage::onHtmlFetched(PsnHttpJobItem *job, SceInt32 result, void *)
 {
 	if (result < 0) {
-		psnShowErrorDialog(result, NULL);
-		psnPopPage(this);
-		return;
+		psnShowErrorDialog(result, new PsnPageDialogHandler(this, &PsnPageHandlerBase::popPage));
+	} else if (m_richText != NULL) {
+		paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+		if (body.get() != NULL) {
+			m_richText->Clear();
+			m_cacheMgr->MakeSpaceSurfacePool();
+			const char *html = static_cast<const char *>(body->GetAddr());
+			m_richText->SetCText(html, sce_paf_strlen(html));
+		}
 	}
-	if (m_richText != NULL && data != NULL) {
-		m_richText->Clear();
-		m_richText->SetCText(data, sce_paf_strlen(data));
-	}
-	if (m_busyIndicator != NULL)
-		m_busyIndicator->Stop();
 }
 
-void PolicyHttpCb::onHttpComplete(SceInt32 result, const void *data, SceSize)
-{
-	if (m_page != NULL)
-		m_page->onHtmlFetched(result, static_cast<const char *>(data));
-}
 
 PsnPageHandlerBase *psnCreatePolicyViewPage(void)
 {

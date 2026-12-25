@@ -18,6 +18,7 @@
 #include <registry_data_accessor.h>
 #include <element_types.h>
 #include <vshbridge.h>
+#include "../common/encoded_text.h"
 
 struct DebugBatteryFakeStatus {
 	SceSize size;
@@ -92,9 +93,7 @@ static void onMcEmulationRestartConfirm(SceInt32 dialogId, SceInt32 buttonType, 
 static void showMcEmulationRestartDialog(SceInt32 val)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onMcEmulationRestartConfirm,
 				    reinterpret_cast<void *>(static_cast<SceIntPtr>(val)));
 }
@@ -114,9 +113,7 @@ static void onButtonBehaviorRestartConfirm(SceInt32 dialogId, SceInt32 buttonTyp
 static void showButtonBehaviorRestartDialog(SceInt32 val)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onButtonBehaviorRestartConfirm,
 				    reinterpret_cast<void *>(static_cast<SceIntPtr>(val)));
 }
@@ -136,9 +133,7 @@ static void onRegionRestartConfirm(SceInt32 dialogId, SceInt32 buttonType, void 
 static void showRegionRestartDialog(SceInt32 val)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onRegionRestartConfirm,
 				    reinterpret_cast<void *>(static_cast<SceIntPtr>(val)));
 }
@@ -157,9 +152,7 @@ static void onDs4UsbRestartConfirm(SceInt32 dialogId, SceInt32 buttonType, void 
 static void showDs4UsbRestartDialog(SceInt32 val)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onDs4UsbRestartConfirm,
 				    reinterpret_cast<void *>(static_cast<SceIntPtr>(val)));
 }
@@ -203,8 +196,6 @@ static void onFakeRegErrImeOpen(SceInt32 eventId, paf::ui::Handler *handler,
 
 static inline __attribute__((always_inline)) paf::ui::TextBox *findMenuItemTextBox(paf::ui::Widget *parent)
 {
-	if (parent == NULL)
-		return NULL;
 	if (parent->FindChild(paf::IDParam(paf::string("menuitem_value")), 0) != NULL) {
 		paf::ui::Widget *child = parent->FindChild(paf::IDParam(paf::string("menuitem_value")), 0);
 		if (child->IsInherit(paf::ui::TextBox::TypeName()))
@@ -233,8 +224,7 @@ bool DebugSystemPage::onPageActivate(const char *pageId, SceInt32 mode, paf::ui:
 			    !isDebugShowMode())
 				continue;
 #endif
-			char idBuf[16];
-			sce_paf_memset(idBuf, 0, sizeof(idBuf));
+			char idBuf[16] = {0};
 			sce_paf_snprintf(idBuf, sizeof(idBuf), "setting_%02d", ++idx);
 			paf::string titleKey = paf::string("msg_") + it->name;
 			LabelElement *label = new LabelElement(true);
@@ -271,7 +261,10 @@ bool DebugSystemPage::onGetValue(SceInt32 *outErr, const char *elementId, Elemen
 {
 	*outErr = 0;
 	if (sce_paf_strcmp(elementId, "id_system_boot_time_notifications") == 0) {
-		SceAppSettings_736A13B1(elem, sceKernelCheckDipsw(185) ? "1" : "0");
+		if (sceKernelCheckDipsw(185))
+			SceAppSettings_736A13B1(elem, "1");
+		else
+			SceAppSettings_736A13B1(elem, "0");
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_remaining_battery_current_level") == 0) {
@@ -288,11 +281,10 @@ bool DebugSystemPage::onGetValue(SceInt32 *outErr, const char *elementId, Elemen
 	}
 #if FW_TYPE_TOOL
 	if (sce_paf_strcmp(elementId, "id_system_gpi_switch") == 0) {
-		char buf[12];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[11] = {0};
 		SceInt32 val = 0;
 		SceSystemSettingsCore_51A8F9FA()->getInt("/DEVENV/TOOL/gpi_switch", &val);
-		sce_paf_snprintf(buf, 11, "0x%08X", val);
+		sce_paf_snprintf(buf, sizeof(buf), "0x%08X", val);
 		SceAppSettings_736A13B1(elem, buf);
 		return true;
 	}
@@ -300,83 +292,135 @@ bool DebugSystemPage::onGetValue(SceInt32 *outErr, const char *elementId, Elemen
 	if (sce_paf_strcmp(elementId, "id_system_auto_standby") == 0) {
 		SceInt32 val = 0;
 		SceSystemSettingsCore_51A8F9FA()->getInt("/CONFIG/POWER_SAVING/suspend_interval", &val);
-		SceAppSettings_736A13B1(elem, val != 0 ? "1" : "0");
+		if (val != 0)
+			SceAppSettings_736A13B1(elem, "1");
+		else
+			SceAppSettings_736A13B1(elem, "0");
 		return true;
 	}
 #if FW_TYPE_TOOL
 	if (sce_paf_strcmp(elementId, "id_system_debug_network_clock") == 0) {
-		SceAppSettings_736A13B1(elem, debugAdClockIsEnabled() ? "0" : "1");
+		if (debugAdClockIsEnabled())
+			SceAppSettings_736A13B1(elem, "0");
+		else
+			SceAppSettings_736A13B1(elem, "1");
 		return true;
 	}
 #endif
 	if (sce_paf_strcmp(elementId, "id_system_mc_emulation") == 0) {
 		SceUInt8 nvsVal = 0;
 		*outErr = vshSblSsGetNvsData(5, &nvsVal, 1);
-		SceAppSettings_736A13B1(elem, (nvsVal & 1) ? "1" : "0");
+		if (nvsVal & 1)
+			SceAppSettings_736A13B1(elem, "1");
+		else
+			SceAppSettings_736A13B1(elem, "0");
 		return true;
 	}
 #if FW_TYPE_TOOL
 	if (sce_paf_strcmp(elementId, "id_system_analog_stick_check_target") == 0) {
 		int target = 0;
 		*outErr = sceCtrlGetAnalogStickCheckTarget(&target);
-		if (target == 0)
+		switch (target) {
+		case 0:
 			SceAppSettings_736A13B1(elem, "0");
-		else if (target == 1)
+			break;
+		case 1:
 			SceAppSettings_736A13B1(elem, "1");
-		else if (target == 2)
+			break;
+		case 2:
 			SceAppSettings_736A13B1(elem, "2");
-		else if (target == 3)
+			break;
+		case 3:
 			SceAppSettings_736A13B1(elem, "3");
+			break;
+		}
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_analog_stick_check_mode") == 0) {
 		int mode = 0;
 		*outErr = sceCtrlGetAnalogStickCheckMode(&mode);
-		if (mode == 0)
+		switch (mode) {
+		case 0:
 			SceAppSettings_736A13B1(elem, "0");
-		else if (mode == 1)
+			break;
+		case 1:
 			SceAppSettings_736A13B1(elem, "1");
+			break;
+		}
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_region_settings") == 0) {
-		int region = sceRegMgrSrvGetRegion();
-		int mapped = 11;
-		if (region >= 1 && region <= 11)
-			mapped = region;
-		else if (region == 13)
+		int mapped;
+		switch (sceRegMgrSrvGetRegion()) {
+		case 1:
+			mapped = 1;
+			break;
+		case 2:
+			mapped = 2;
+			break;
+		case 3:
+			mapped = 3;
+			break;
+		case 4:
+			mapped = 4;
+			break;
+		case 5:
+			mapped = 5;
+			break;
+		case 6:
+			mapped = 6;
+			break;
+		case 7:
+			mapped = 7;
+			break;
+		case 8:
+			mapped = 8;
+			break;
+		case 9:
+			mapped = 9;
+			break;
+		case 10:
+			mapped = 10;
+			break;
+		case 11:
+			mapped = 11;
+			break;
+		case 13:
 			mapped = 13;
+			break;
+		default:
+			mapped = 11;
+			break;
+		}
 		if (isDebugDevelopmentMode()) {
 			paf::vector<ListItemElement *> &items =
 				static_cast<ListElement *>(elem)->m_items;
 			for (paf::vector<ListItemElement *>::iterator it = items.begin();
 			     it != items.end(); ++it) {
-				paf::string id = *SceAppSettings_EECA5057(*it, "id");
-				if (id == "id_tool_region_settings_off") {
+				if (paf::string(*SceAppSettings_EECA5057(*it, "id")) ==
+				    paf::string("id_tool_region_settings_off")) {
 					items.erase(it);
 					break;
 				}
 			}
 		}
-		char buf[16];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[16] = {0};
 		sce_paf_snprintf(buf, sizeof(buf), "%d", mapped);
 		SceAppSettings_736A13B1(elem, buf);
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_registry_error_code") == 0) {
-		char buf[12];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[11] = {0};
 		SceInt32 val = 0;
 		SceSystemSettingsCore_51A8F9FA()->getInt("/DEVENV/TOOL/error_masquerade", &val);
 		if (val == 0)
 			val = (SceInt32)0x800D0000;
-		sce_paf_snprintf(buf, 11, "0x%08X", val);
+		sce_paf_snprintf(buf, sizeof(buf), "0x%08X", val);
 		SceAppSettings_736A13B1(elem, buf);
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_registry_error_counter") == 0) {
-		char buf[5];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[5] = {0};
 		SceInt32 val = 0;
 		SceSystemSettingsCore_51A8F9FA()->getInt("/DEVENV/TOOL/error_countdown", &val);
 		sce_paf_snprintf(buf, sizeof(buf), "%d", val);
@@ -462,15 +506,13 @@ bool DebugSystemPage::onPostCreate(SceInt32 *outErr, const char *elementId, paf:
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_registry_error_enable") == 0) {
-		paf::ui::Widget *codeItem = widget->m_parent->FindChild(
+		paf::ui::Widget *codeItem = widget->m_scene->FindChild(
 			paf::IDParam(paf::string("id_system_fake_registry_error_code")), 0);
 		paf::ui::TextBox *textBox = findMenuItemTextBox(codeItem);
 		paf::wstring label;
 		if (textBox != NULL)
 			textBox->GetString(label);
-		paf::string utf8;
-		paf::common::Utf16ToUtf8(label, &utf8);
-		SceUInt32 errCode = sce_paf_strtoul(utf8.c_str(), NULL, 16);
+		SceUInt32 errCode = sce_paf_strtoul(EncodedText(label).utf8(), NULL, 16);
 		if (errCode == 0x800D0000u) {
 			UIManager::disableElement(elementId);
 			s_fakeRegErrEnableEnabled = false;
@@ -518,16 +560,14 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_remaining_battery_start") == 0) {
-		paf::ui::Widget *parent = widget->m_parent;
+		paf::ui::Widget *parent = widget->m_scene;
 		paf::ui::Widget *levelItem = parent->FindChild(
 			paf::IDParam(paf::string("id_system_fake_remaining_battery_current_level")), 0);
 		paf::ui::TextBox *levelBox = findMenuItemTextBox(levelItem);
 		paf::wstring levelStr;
 		if (levelBox != NULL)
 			levelBox->GetString(levelStr);
-		paf::string levelUtf8;
-		paf::common::Utf16ToUtf8(levelStr, &levelUtf8);
-		SceUInt32 levelPct = static_cast<SceUInt32>(sce_paf_atoi(levelUtf8.c_str()));
+		SceUInt32 levelPct = static_cast<SceUInt32>(sce_paf_atoi(EncodedText(levelStr).utf8()));
 
 		paf::ui::Widget *timeItem = parent->FindChild(
 			paf::IDParam(paf::string("id_system_fake_remaining_battery_time_to_empty")), 0);
@@ -535,9 +575,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		paf::wstring timeStr;
 		if (timeBox != NULL)
 			timeBox->GetString(timeStr);
-		paf::string timeUtf8;
-		paf::common::Utf16ToUtf8(timeStr, &timeUtf8);
-		SceInt32 timeSec = sce_paf_atoi(timeUtf8.c_str());
+		SceInt32 timeSec = sce_paf_atoi(EncodedText(timeStr).utf8());
 
 		DebugBatteryFakeStatus fakeStatus;
 		fakeStatus.size = sizeof(fakeStatus);
@@ -549,6 +587,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 			UIManager::backToPage(NULL, false);
 		return true;
 	}
+#if FW_TYPE_CEX
 	if (sce_paf_strcmp(elementId, "id_system_app_crash_test") == 0) {
 		volatile SceInt32 *nullPtr = NULL;
 		*outErr = *nullPtr;
@@ -558,6 +597,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		*outErr = sceAppMgrLaunchAppByName(0x60000, "NPXS10016", "debug::crash_test");
 		return true;
 	}
+#endif
 	if (sce_paf_strcmp(elementId, "id_system_fake_avls_timer_sec") == 0) {
 		SceInt32 secs = sce_paf_atoi(value);
 		if (static_cast<SceUInt32>(secs) <= 100000u) {
@@ -637,7 +677,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "_ok") == 0 &&
-	    widget->m_parent->m_name.GetIDHash() ==
+	    widget->m_scene->m_name.GetIDHash() ==
 		    paf::IDParam(paf::string("id_system_restore_debug_settings")).GetIDHash()) {
 		*outErr = SceSystemSettingsCore_51A8F9FA()->setInt("/CONFIG/SYSTEM/init_settings", 48);
 		if (*outErr == 0)
@@ -695,16 +735,14 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_registry_error_enable") == 0) {
-		paf::ui::Widget *parent = widget->m_parent;
+		paf::ui::Widget *parent = widget->m_scene;
 		paf::ui::Widget *codeItem = parent->FindChild(
 			paf::IDParam(paf::string("id_system_fake_registry_error_code")), 0);
 		paf::ui::TextBox *codeBox = findMenuItemTextBox(codeItem);
 		paf::wstring codeStr;
 		if (codeBox != NULL)
 			codeBox->GetString(codeStr);
-		paf::string codeUtf8;
-		paf::common::Utf16ToUtf8(codeStr, &codeUtf8);
-		SceUInt32 errCode = sce_paf_strtoul(codeUtf8.c_str(), NULL, 16);
+		SceUInt32 errCode = sce_paf_strtoul(EncodedText(codeStr).utf8(), NULL, 16);
 		*outErr = SceSystemSettingsCore_51A8F9FA()->setInt("/DEVENV/TOOL/error_masquerade",
 								   static_cast<SceInt32>(errCode));
 
@@ -714,9 +752,7 @@ bool DebugSystemPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		paf::wstring cntStr;
 		if (cntBox != NULL)
 			cntBox->GetString(cntStr);
-		paf::string cntUtf8;
-		paf::common::Utf16ToUtf8(cntStr, &cntUtf8);
-		SceInt32 cnt = sce_paf_atoi(cntUtf8.c_str());
+		SceInt32 cnt = sce_paf_atoi(EncodedText(cntStr).utf8());
 		*outErr = SceSystemSettingsCore_51A8F9FA()->setInt("/DEVENV/TOOL/error_countdown", cnt);
 		SceShellUtil_636544FB(0);
 		return true;
@@ -744,16 +780,13 @@ bool DebugSystemPage::onUpdateValue(SceInt32 *outErr, const char *elementId,
 		return true;
 	}
 	if (sce_paf_strcmp(elementId, "id_system_fake_registry_error_code") == 0) {
-		char buf[12];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[11] = {0};
 		SceUInt32 code = sce_paf_strtoul(value, NULL, 16) + 0x800D0000u;
-		sce_paf_snprintf(buf, 11, "0x%08X", code);
+		sce_paf_snprintf(buf, sizeof(buf), "0x%08X", code);
 		if (widget != NULL && widget->IsInherit(paf::ui::TextBox::TypeName())) {
 			paf::ui::TextBox *textBox = static_cast<paf::ui::TextBox *>(widget);
 			textBox->SetMaxLength(10);
-			paf::wstring wstr;
-			paf::common::Utf8ToUtf16(buf, &wstr);
-			textBox->SetString(wstr);
+			textBox->SetString(EncodedText(buf).utf16());
 		}
 		Element *elem = SceSystemSettingsCore_15E54A2D(elementId);
 		if (elem != NULL)

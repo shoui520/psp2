@@ -334,7 +334,7 @@ int openSigninWaitDialog(const IDParam &msgId, CommonGuiDialogFunction fn, void 
 	paf::wstring text(str);
 	paf::wstring empty;
 	return SceCommonGuiDialog_6CE14F66(s_signinPlugin, empty, text,
-					   &SceCommonGuiDialog_EF7F04DD, fn, arg);
+					   &SceCommonGuiDialog_AF75CA6D, fn, arg);
 }
 
 int openSigninErrorDialog(int errorCode, CommonGuiDialogHandler *handler,

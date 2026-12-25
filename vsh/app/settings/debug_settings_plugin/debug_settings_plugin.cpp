@@ -99,181 +99,6 @@ void debugShowError(SceInt32 err)
 	showSystemError(err, 1);
 }
 
-class DebugSettingsManager {
-public:
-	static DebugSettingsManager *Instance()
-	{
-		if (s_instance == NULL)
-			s_instance = new DebugSettingsManager();
-		return s_instance;
-	}
-
-	static void Destroy()
-	{
-		if (s_instance != NULL) {
-			delete s_instance;
-			s_instance = NULL;
-		}
-	}
-
-	void Init(paf::Plugin *plugin)
-	{
-		m_pages.push_back(new DebugBootParamPage());
-		m_pages.push_back(new DebugNetworkPage());
-		m_pages.push_back(new DebugNpPage());
-		m_pages.push_back(new DebugMobilePage());
-		m_pages.push_back(new DebugLocationPage());
-		m_pages.push_back(new DebugSystemPage());
-		m_pages.push_back(new DebugCoredumpSettingsPage());
-		m_pages.push_back(new DebugCoredumpListPage());
-#if FW_TYPE_CEX
-		m_pages.push_back(new DebugDefaultPage());
-#else
-		m_pages.push_back(new DebugActivationPage());
-#endif
-		m_pages.push_back(new DebugUpdatePage());
-		m_pages.push_back(new DebugGamePage());
-		m_pages.push_back(new DebugVideoPage());
-		m_pages.push_back(new DebugLibgxmPage());
-		m_pages.push_back(new DebugDtcpipPage());
-		m_pages.push_back(new DebugLaunchAppPage());
-		m_pages.push_back(new DebugIduPage());
-
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				(*it)->onStart(plugin);
-		}
-	}
-
-	void Term(paf::Plugin *plugin)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				(*it)->onStop(plugin);
-		}
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL)
-				delete *it;
-		}
-		m_pages.clear();
-	}
-
-	void OnPageInit(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL && (*it)->onPageInit(pageId, flags, scene))
-				return;
-		}
-	}
-
-	void OnPageActivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL && (*it)->onPageActivate(pageId, flags, scene))
-				return;
-		}
-	}
-
-	void OnPageDeactivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL && (*it)->onPageDeactivate(pageId, flags, scene))
-				return;
-		}
-	}
-
-	SceInt32 OnCheckVisible(const char *elementId, bool *outVisible)
-	{
-		*outVisible = true;
-		SceInt32 err = 0;
-		if (debugCheckMenuVisibility(&err, elementId, outVisible) != 0)
-			return err;
-
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL) {
-				err = 0;
-				if ((*it)->onCheckVisible(&err, elementId, outVisible))
-					return err;
-			}
-		}
-		return 0;
-	}
-
-	SceInt32 OnGetValue(const char *elementId, Element *element)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL) {
-				SceInt32 err = 0;
-				if ((*it)->onGetValue(&err, elementId, element))
-					return err;
-			}
-		}
-		return 0;
-	}
-
-	SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL) {
-				SceInt32 err = 0;
-				if ((*it)->onPostCreate(&err, elementId, widget))
-					return err;
-			}
-		}
-		return 0;
-	}
-
-	SceInt32 OnSetValue(const char *elementId, const char *value, paf::ui::Widget *widget)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL) {
-				SceInt32 err = 0;
-				if ((*it)->onSetValue(&err, elementId, value, widget))
-					return err;
-			}
-		}
-		return 0;
-	}
-
-	SceInt32 OnUpdateValue(const char *elementId, const char *value, paf::ui::Widget *widget)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL) {
-				SceInt32 err = 0;
-				if ((*it)->onUpdateValue(&err, elementId, value, widget))
-					return err;
-			}
-		}
-		return 0;
-	}
-
-	void OnPageEnd(const char *pageId)
-	{
-		for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
-		     it != m_pages.end(); ++it) {
-			if (*it != NULL && (*it)->onPageEnd(pageId))
-				return;
-		}
-	}
-
-private:
-	paf::vector<DebugPageBase *> m_pages;
-	static DebugSettingsManager *s_instance;
-};
-
-DebugSettingsManager *DebugSettingsManager::s_instance = NULL;
-
 static void onDebugPageInit(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
 {
 	DebugSettingsManager::Instance()->OnPageInit(pageId, flags, scene);
@@ -326,6 +151,174 @@ static SceInt32 onDebugUpdateValue(const char *elementId, const char *value, paf
 static void onDebugPageEnd(const char *pageId)
 {
 	DebugSettingsManager::Instance()->OnPageEnd(pageId);
+}
+
+DebugSettingsManager *DebugSettingsManager::s_instance = NULL;
+
+DebugSettingsManager *DebugSettingsManager::Instance()
+{
+	if (s_instance == NULL)
+		s_instance = new DebugSettingsManager();
+	return s_instance;
+}
+
+void DebugSettingsManager::Destroy()
+{
+	if (s_instance != NULL) {
+		delete s_instance;
+		s_instance = NULL;
+	}
+}
+
+void DebugSettingsManager::Init(paf::Plugin *plugin)
+{
+	m_pages.push_back(new DebugBootParamPage());
+	m_pages.push_back(new DebugNetworkPage());
+	m_pages.push_back(new DebugNpPage());
+	m_pages.push_back(new DebugMobilePage());
+	m_pages.push_back(new DebugLocationPage());
+	m_pages.push_back(new DebugSystemPage());
+	m_pages.push_back(new DebugCoredumpSettingsPage());
+	m_pages.push_back(new DebugCoredumpListPage());
+#if FW_TYPE_CEX
+	m_pages.push_back(new DebugDefaultPage());
+#else
+	m_pages.push_back(new DebugActivationPage());
+#endif
+	m_pages.push_back(new DebugUpdatePage());
+	m_pages.push_back(new DebugGamePage());
+	m_pages.push_back(new DebugVideoPage());
+	m_pages.push_back(new DebugLibgxmPage());
+	m_pages.push_back(new DebugDtcpipPage());
+	m_pages.push_back(new DebugLaunchAppPage());
+	m_pages.push_back(new DebugIduPage());
+
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL)
+			(*it)->onStart(plugin);
+	}
+}
+
+void DebugSettingsManager::Term(paf::Plugin *plugin)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL)
+			(*it)->onStop(plugin);
+	}
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL)
+			delete *it;
+	}
+	m_pages.clear();
+}
+
+void DebugSettingsManager::OnPageInit(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL && (*it)->onPageInit(pageId, flags, scene))
+			return;
+	}
+}
+
+void DebugSettingsManager::OnPageActivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL && (*it)->onPageActivate(pageId, flags, scene))
+			return;
+	}
+}
+
+void DebugSettingsManager::OnPageDeactivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL && (*it)->onPageDeactivate(pageId, flags, scene))
+			return;
+	}
+}
+
+SceInt32 DebugSettingsManager::OnCheckVisible(const char *elementId, bool *outVisible)
+{
+	*outVisible = true;
+	SceInt32 err = 0;
+	if (debugCheckMenuVisibility(&err, elementId, outVisible) != 0)
+		return err;
+
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL) {
+			err = 0;
+			if ((*it)->onCheckVisible(&err, elementId, outVisible))
+				return err;
+		}
+	}
+	return 0;
+}
+
+SceInt32 DebugSettingsManager::OnGetValue(const char *elementId, Element *element)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL) {
+			SceInt32 err = 0;
+			if ((*it)->onGetValue(&err, elementId, element))
+				return err;
+		}
+	}
+	return 0;
+}
+
+SceInt32 DebugSettingsManager::OnPostCreate(const char *elementId, paf::ui::Widget *widget)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL) {
+			SceInt32 err = 0;
+			if ((*it)->onPostCreate(&err, elementId, widget))
+				return err;
+		}
+	}
+	return 0;
+}
+
+SceInt32 DebugSettingsManager::OnSetValue(const char *elementId, const char *value, paf::ui::Widget *widget)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL) {
+			SceInt32 err = 0;
+			if ((*it)->onSetValue(&err, elementId, value, widget))
+				return err;
+		}
+	}
+	return 0;
+}
+
+SceInt32 DebugSettingsManager::OnUpdateValue(const char *elementId, const char *value, paf::ui::Widget *widget)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL) {
+			SceInt32 err = 0;
+			if ((*it)->onUpdateValue(&err, elementId, value, widget))
+				return err;
+		}
+	}
+	return 0;
+}
+
+void DebugSettingsManager::OnPageEnd(const char *pageId)
+{
+	for (paf::vector<DebugPageBase *>::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		if (*it != NULL && (*it)->onPageEnd(pageId))
+			return;
+	}
 }
 
 static UIManagerCallbacks s_debugCallbacks = {
@@ -438,9 +431,7 @@ static void debugCloseDialogCb(SceInt32 dialogId, SceInt32, void *)
 void debugShowProgressDialog(bool blockInput)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT)));
-	paf::wstring title;
-	s_progressDialogId = SceCommonGuiDialog_6CE14F66(plugin, title, msg,
+	s_progressDialogId = SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT))),
 							 &SceCommonGuiDialog_2A68B4A4,
 							 NULL, NULL);
 	if (blockInput) {
@@ -460,9 +451,7 @@ void debugCloseProgressDialog(void)
 void debugShowMessageDialog(SceUInt32 msgHash)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(msgHash)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(msgHash))),
 				    &SceCommonGuiDialog_AF75CA6D,
 				    debugCloseDialogCb, NULL);
 }
@@ -536,9 +525,11 @@ void debugAdjustButtonLayout(paf::ui::Widget *widget)
 	size.set_x(800.0f);
 	widget->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
-	paf::graph::DrawObj *drawObj = widget->GetDrawObj(1);
-	if (drawObj != NULL && drawObj->IsInherit(paf::graph::TextObj::DrawObjType())) {
-		paf::graph::TextObj *textObj = static_cast<paf::graph::TextObj *>(drawObj);
+	paf::graph::TextObj *textObj = NULL;
+	if (widget->GetDrawObj(1) != NULL &&
+	    widget->GetDrawObj(1)->IsInherit(paf::graph::TextObj::DrawObjType()))
+		textObj = static_cast<paf::graph::TextObj *>(widget->GetDrawObj(1));
+	if (textObj != NULL) {
 		textObj->SetLayoutAttribute((paf::graph::TextLayoutAttribute)0, (SceInt32)0);
 		textObj->SetLayoutAttribute((paf::graph::TextLayoutAttribute)9, false);
 	}

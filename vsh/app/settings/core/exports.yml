@@ -52,7 +52,7 @@ SceSystemSettingsCore:
         - SceAppSettings_5FD4997E: 0x678F3847
         - _ZN15IniFileAccessor6setIntEPKcS1_i: 0x68551987
         - _ZN9UIManager13removeElementEPKc: 0x68C15EF7
-        - _ZN20RegistryDataAccessor6getIntEPKcPi: 0x6B46E145
+        - _ZN20RegistryDataAccessor6getIntEPKcPii: 0x6B46E145
         - _Z9lockInputPi: 0x72F3FF36
         - _ZN15ListItemElementC1Eb: 0x730250F7
         - _ZN9UIManager14openBackgroundEPKwPKci: 0x7312E9BB

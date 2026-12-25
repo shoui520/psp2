@@ -13,7 +13,8 @@
 
 extern "C" {
 void ScePafMisc_28BE7C38(paf::HttpFile *self,
-	const paf::common::SharedPtr<paf::HttpFileReaderContext> &context);
+	paf::common::SharedPtr<paf::HttpFileReaderContext> context);
+paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_84A50E1F(SceSize capacity);
 }
 
 paf::cache::CacheManager::Finalizer::~Finalizer()
@@ -221,13 +222,16 @@ void psnImageCacheDestroy(void *cache)
 	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
 	if (obj == NULL)
 		return;
-	if (obj->m_cacheMgr != NULL)
+	if (obj->m_cacheMgr != NULL) {
+		paf::inputdevice::touchscreen::Lock(0);
+		paf::inputdevice::pad::Lock();
 		obj->m_cacheMgr->Destroy();
+	}
 	else
 		delete obj;
 }
 
-void *psnImageCacheGetHandle(void *cache)
+paf::cache::CacheManager *psnImageCacheGetHandle(void *cache)
 {
 	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
 	return (obj != NULL) ? obj->m_cacheMgr : NULL;
@@ -237,6 +241,12 @@ void psnImageCacheSetCallback(void *cache, PsnImageCacheCallback *cb)
 {
 	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
 	obj->setCallback(cb);
+}
+
+void psnImageCacheSetDestroyCallback(void *cache, void (*cb)(void))
+{
+	PsnImageCacheObj *obj = static_cast<PsnImageCacheObj *>(cache);
+	obj->m_destroyCb = cb;
 }
 
 void psnImageCacheClear(void *cache)
@@ -319,48 +329,42 @@ public:
 	virtual void Dispose(DisposeParam &param);
 
 	void bindItem(paf::ui::Widget *item, SceInt32 cellIndex);
-	void onRangeLoaded(SceInt32 result);
 
 	PsnGridListViewParam m_param;
 };
 
 paf::ui::ListItem *PsnGridListItemFactory::Create(CreateParam &param)
 {
-	paf::IDParam unusedId(paf::string("list_item_unused"));
 	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(
-		m_param.listView->FindChild(unusedId, 0));
+		m_param.listView->FindChild(paf::IDParam("list_item_unused"), 0));
 	if (item == NULL) {
 		item = paf::ui::listview::ItemFactory::Create(param);
 		if (item == NULL)
 			return NULL;
-		paf::IDParam tmplId(m_param.itemTemplateHash);
-		paf::Plugin::TemplateOpenParam openParam;
-		if (m_param.plugin->TemplateOpen(item, tmplId, openParam) != 0) {
+		if (m_param.plugin->TemplateOpen(item, paf::IDParam(m_param.itemTemplateHash),
+						 paf::Plugin::TemplateOpenParam()) != 0) {
 			item->DestroyWidget();
 			return NULL;
 		}
 	}
+	item->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10001, 0, 0.0f, NULL, NULL);
 
-	paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-	item->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-
-	paf::IDParam btnId(0x7B7FCC78u); /* button */
-	paf::ui::Widget *btn = item->FindChild(btnId, 0);
-	if (btn != NULL) {
-		btn->AddEventListener(0x10000008,
+	paf::ui::Widget *button = item->FindChild(paf::IDParam(0x7B7FCC78u), 0);
+	if (button != NULL) {
+		button->AddEventListener(0x10000008,
 			new PsnGridItemClickListener(m_param.onSelectFn, param.m_cell), true);
-		psnSetButtonSound(btn, 0x20413274u);
-		btn->AddEventListener(0x00100005,
+		psnSetButtonSound(button, 0x20413274u);
+		button->AddEventListener(0x00100005,
 			new PsnGridItemTexReadyListener(item), true);
 	}
 
-	paf::string itemName("list_item");
-	item->m_name.SetID(itemName);
+	item->SetName("list_item");
 	item->Show(0xff, NULL, NULL, 0.0f);
-	item->SetPos(zero, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	item->SetPos(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	paf::math::v4 color(0.0f, 0.0f, 0.0f, 0.0f);
 	for (paf::list<paf::ui::Widget *>::iterator it = item->m_children.begin();
 	     it != item->m_children.end(); ++it) {
-		(*it)->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		(*it)->SetColor(color, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 	}
 	bindItem(item, param.m_cell);
 	return item;
@@ -368,42 +372,27 @@ paf::ui::ListItem *PsnGridListItemFactory::Create(CreateParam &param)
 
 void PsnGridListItemFactory::bindItem(paf::ui::Widget *item, SceInt32 cellIndex)
 {
-	paf::IDParam btnId(0x7B7FCC78u); /* button */
-	paf::ui::Widget *btn = item->FindChild(btnId, 0);
-	paf::intrusive_ptr<paf::graph::Surface> curSurf;
-	btn->GetTexture(curSurf, 3, 0);
-	if (curSurf.get() != NULL)
+	paf::ui::Widget *button = item->FindChild(paf::IDParam(0x7B7FCC78u), 0);
+	paf::intrusive_ptr<paf::graph::Surface> texture;
+	button->GetTexture(texture, 3, 0);
+	if (texture.get() != NULL)
 		return;
 
-	const char *url = NULL;
-	SceUInt32 color = 0;
+	const char *url;
+	SceUInt32 color;
 	if (m_param.getInfoFn(cellIndex, &url, &color) != 0) {
-		PsnGridRangeCallback *cb = new PsnGridRangeCallback(this);
-		paf::ui::listview::ListPos pos = m_param.listView->GetGeneratedPos(0);
-		SceInt32 startIdx = (pos.m_cell >= 0) ? pos.m_cell : 0;
-		m_param.requestRangeFn(startIdx, cb);
-		return;
+		PsnAsyncCallback *cb = new PsnGridRangeCallback(this);
+		SceInt32 first = m_param.listView->GetGeneratedPos(0).m_cell;
+		m_param.requestRangeFn((first >= 0) ? first : 0, cb);
+	} else {
+		paf::intrusive_ptr<paf::ui::TextureSource> current = button->GetDrawObjMaskBit(0);
+		paf::intrusive_ptr<paf::cache::CacheImageInterface> image;
+		PsnImageOption opt(gridCreateHttpFileCb);
+		if (m_param.cacheHandle->CreateCache(paf::string(url), image, &opt, NULL, NULL) == 0 &&
+		    reinterpret_cast<void *>(current.get()) != reinterpret_cast<void *>(image.get()))
+			button->SetDrawObjMaskBit(&image, 3, 0);
+		button->GetDrawObj(0)->m_color = color;
 	}
-
-	paf::intrusive_ptr<paf::ui::TextureSource> curSrc = btn->GetDrawObjMaskBit(0);
-	paf::intrusive_ptr<paf::cache::CacheImageInterface> newImg;
-	paf::cache::CacheImage::Option opt;
-	sce_paf_memset(&opt, 0, sizeof(opt));
-	opt.auto_delete = true;
-	opt.retry = true;
-	opt.retry_count = -1;
-	opt.reserved = true;
-	opt.open_func = gridCreateHttpFileCb;
-	opt.direct_load = true;
-	opt.image_order_param = -1;
-
-	paf::cache::CacheManager *cm = static_cast<paf::cache::CacheManager *>(m_param.cacheHandle);
-	paf::string urlStr(url != NULL ? url : "");
-	SceInt32 ret = cm->CreateCache(urlStr, newImg, &opt, NULL, NULL);
-	if (ret == 0 && reinterpret_cast<void *>(curSrc.get()) != reinterpret_cast<void *>(newImg.get()))
-		btn->SetDrawObjMaskBit(&newImg, 3, 0);
-	paf::graph::DrawObj *drawObj = btn->GetDrawObj(0);
-	drawObj->m_color = color;
 }
 
 void PsnGridListItemFactory::Dispose(DisposeParam &param)
@@ -427,51 +416,44 @@ void PsnGridListItemFactory::Dispose(DisposeParam &param)
 	btn->SetTexture(emptySurf, 3, 0);
 }
 
-void PsnGridListItemFactory::onRangeLoaded(SceInt32 result)
+void PsnGridRangeCallback::onComplete(SceInt32 result)
 {
 	if (!s_gridListActive)
 		return;
+	PsnGridListItemFactory *factory = m_factory;
 	if (result < 0) {
-		if (result != static_cast<SceInt32>(0x80AF0021u) && m_param.onErrorFn != NULL)
-			m_param.onErrorFn(result);
+		if (result != static_cast<SceInt32>(0x80AF0021u) && factory->m_param.onErrorFn != NULL)
+			factory->m_param.onErrorFn(result);
 		return;
 	}
-	paf::ui::ListView *lv = m_param.listView;
-	SceInt32 num = lv->GetGeneratedNum();
-	for (SceInt32 i = 0; i < num; ++i) {
-		paf::ui::listview::ListPos pos = lv->GetGeneratedPos(i);
-		paf::ui::ListItem *li = lv->GetListItem(pos.m_segment, pos.m_cell);
-		bindItem(li, pos.m_cell);
+	paf::ui::ListView *listView = factory->m_param.listView;
+	for (SceInt32 i = 0; i < listView->GetGeneratedNum(); ++i) {
+		paf::ui::listview::ListPos pos = listView->GetGeneratedPos(i);
+		factory->bindItem(listView->GetListItem(pos.m_segment, pos.m_cell), pos.m_cell);
 	}
-}
-
-void PsnGridRangeCallback::onComplete(SceInt32 result)
-{
-	if (m_factory != NULL)
-		m_factory->onRangeLoaded(result);
 }
 
 } /* anonymous namespace */
 
 void psnSetupImageGridListView(const PsnGridListViewParam *param)
 {
-	if (param == NULL || param->listView == NULL)
-		return;
-	paf::ui::ListView *lv = param->listView;
-	lv->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
-	lv->SetItemFactory(new PsnGridListItemFactory(*param));
-	lv->Clear();
-	lv->DeleteSegment(0, 1);
-	lv->InsertSegment(0, 1);
-	lv->SetSegmentLayoutType(0, paf::ui::ListView::LAYOUT_TYPE_GRID);
-	paf::math::v4 cellSize(param->cellWidth, param->cellHeight, 0.0f, 0.0f);
-	lv->SetCellSizeDefault(0, cellSize);
-	lv->InsertCell(0, 0, static_cast<SceUInt32>(param->itemCount));
-	lv->ScePafWidget_27EB2AEB(0, param->columns);
+	paf::ui::ListView *listView = param->listView;
+	listView->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
+	listView->SetItemFactory(new PsnGridListItemFactory(*param));
+	listView->Clear();
+	listView->DeleteSegment(0, 1);
+	listView->InsertSegment(0, 1);
+	listView->SetSegmentLayoutType(0, paf::ui::ListView::LAYOUT_TYPE_GRID);
+	listView->SetCellSizeDefault(0, paf::math::v4(param->cellSize.extract_x(), param->cellSize.extract_y(), 0.0f, 0.0f));
+	listView->InsertCell(0, 0, param->itemCount);
+	listView->m_clip_mode = 1;
+	listView->ScePafWidget_27EB2AEB(0, param->columns);
+	s_gridHttpReaderCtx = ScePafMisc_84A50E1F(1);
 	s_gridListActive = true;
 }
 
 void psnTermImageGridListView(void)
 {
 	s_gridListActive = false;
+	s_gridHttpReaderCtx = paf::common::SharedPtr<paf::HttpFileReaderContext>();
 }

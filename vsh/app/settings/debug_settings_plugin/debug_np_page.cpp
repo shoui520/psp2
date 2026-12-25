@@ -20,6 +20,7 @@
 #include <element_types.h>
 #include <vshbridge.h>
 #include "lsdb_keys.h"
+#include "../common/encoded_text.h"
 #if FW_TYPE_TOOL
 #include <job/job.h>
 #include <thread/thread.h>
@@ -152,6 +153,23 @@ static void startNoticeUpgradableStatusJob(void)
 }
 #endif
 
+static inline void renameMultiAccount(SceInt32 index, paf::string name)
+{
+	s_multiAccountMgr->startRename(index, name, NULL);
+}
+
+static inline void switchMultiAccount(SceInt32 index)
+{
+	debugShowProgressDialog(false);
+	s_multiAccountMgr->startSwitch(index, onMultiAccountSwitched);
+}
+
+static inline void deleteMultiAccount(SceInt32 index)
+{
+	debugShowProgressDialog(false);
+	s_multiAccountMgr->startDelete(index, onMultiAccountDeleted);
+}
+
 static void addMultiAccountElement(SceInt32 index)
 {
 	LinkButtonElement *elem = new LinkButtonElement(true);
@@ -172,8 +190,7 @@ void DebugNpPage::onStart(paf::Plugin *plugin)
 {
 	(void)plugin;
 	bool visible = false;
-	SceInt32 err = 0;
-	debugCheckMenuVisibility(&err, "id_multi_accounts", &visible);
+	DebugSettingsManager::Instance()->OnCheckVisible("id_multi_accounts", &visible);
 	if (visible)
 		s_multiAccountMgr = new MultiAccountManager();
 	else
@@ -205,12 +222,13 @@ bool DebugNpPage::onPageInit(const char *pageId, SceInt32 mode, paf::ui::Scene *
 		if (mode == 0) {
 			paf::ui::Widget *titleWidget = scene->FindChild(
 				paf::IDParam(paf::string("main_page_title_text")), 0);
-			if (titleWidget != NULL && titleWidget->IsInherit(paf::ui::Text::TypeName())) {
+			if (titleWidget == NULL)
+				return true;
+			if (titleWidget->IsInherit(paf::ui::Text::TypeName())) {
 				MultiAccountEntry *entry = s_multiAccountMgr->getEntry(
 					s_multiAccountMgr->getSelectedAccount());
-				paf::wstring label;
-				paf::common::Utf8ToUtf16(entry->getName(), &label);
-				static_cast<paf::ui::Text *>(titleWidget)->SetString(label);
+				static_cast<paf::ui::Text *>(titleWidget)->SetString(
+					EncodedText(entry->getName()).wstr());
 			}
 		}
 		return true;
@@ -296,23 +314,23 @@ bool DebugNpPage::onGetValue(SceInt32 *outErr, const char *elementId, Element *e
 			return true;
 		}
 		if (sce_paf_strcmp(suffix, "yob") == 0) {
-			char buf[5];
-			sce_paf_memset(buf, 0, sizeof(buf));
-			sce_paf_snprintf(buf, sizeof(buf), "%d", entry->getYob());
+			SceInt32 yob = entry->getYob();
+			char buf[5] = {0};
+			sce_paf_snprintf(buf, sizeof(buf), "%d", yob);
 			SceAppSettings_736A13B1(elem, buf);
 			return true;
 		}
 		if (sce_paf_strcmp(suffix, "mob") == 0) {
-			char buf[3];
-			sce_paf_memset(buf, 0, sizeof(buf));
-			sce_paf_snprintf(buf, sizeof(buf), "%d", entry->getMob());
+			SceInt32 mob = entry->getMob();
+			char buf[3] = {0};
+			sce_paf_snprintf(buf, sizeof(buf), "%d", mob);
 			SceAppSettings_736A13B1(elem, buf);
 			return true;
 		}
 		if (sce_paf_strcmp(suffix, "dob") == 0) {
-			char buf[3];
-			sce_paf_memset(buf, 0, sizeof(buf));
-			sce_paf_snprintf(buf, sizeof(buf), "%d", entry->getDob());
+			SceInt32 dob = entry->getDob();
+			char buf[3] = {0};
+			sce_paf_snprintf(buf, sizeof(buf), "%d", dob);
 			SceAppSettings_736A13B1(elem, buf);
 			return true;
 		}
@@ -339,7 +357,10 @@ bool DebugNpPage::onGetValue(SceInt32 *outErr, const char *elementId, Element *e
 	}
 
 	if (sce_paf_strcmp(elementId, "id_np_ad_clock_diff") == 0) {
-		SceAppSettings_736A13B1(elem, debugAdClockIsEnabled() ? "0" : "1");
+		if (debugAdClockIsEnabled())
+			SceAppSettings_736A13B1(elem, "0");
+		else
+			SceAppSettings_736A13B1(elem, "1");
 		return true;
 	}
 	return false;
@@ -456,7 +477,7 @@ bool DebugNpPage::onSetValue(SceInt32 *outErr, const char *elementId,
 
 	if (sce_paf_strcmp(elementId, "id_np_account_name") == 0) {
 		paf::string name(value);
-		s_multiAccountMgr->startRename(s_multiAccountMgr->getCurrentAccount(), name, NULL);
+		renameMultiAccount(s_multiAccountMgr->getCurrentAccount(), name);
 		return true;
 	}
 
@@ -512,9 +533,7 @@ bool DebugNpPage::onSetValue(SceInt32 *outErr, const char *elementId,
 			if (yob >= 1900 && yob <= maxYear &&
 			    days != (SceInt32)0x80251082 &&
 			    dob != 0 && dob <= days) {
-				debugShowProgressDialog(false);
-				s_multiAccountMgr->startSwitch(
-					s_multiAccountMgr->getSelectedAccount(), onMultiAccountSwitched);
+				switchMultiAccount(s_multiAccountMgr->getSelectedAccount());
 			} else {
 				debugShowMessageDialog(DEBUG_MSG_INVALID_BIRTHDAY);
 				*outErr = DEBUG_ERROR_VALIDATION_FAILED;
@@ -527,15 +546,11 @@ bool DebugNpPage::onSetValue(SceInt32 *outErr, const char *elementId,
 	} else if (sce_paf_strncmp(elementId, "id_multi_accounts_", 18) == 0) {
 		const char *suffix = elementId + 18;
 		if (sce_paf_strcmp(suffix, "switch") == 0) {
-			debugShowProgressDialog(false);
-			s_multiAccountMgr->startSwitch(
-				s_multiAccountMgr->getSelectedAccount(), onMultiAccountSwitched);
+			switchMultiAccount(s_multiAccountMgr->getSelectedAccount());
 			return true;
 		}
 		if (sce_paf_strcmp(suffix, "delete") == 0) {
-			debugShowProgressDialog(false);
-			s_multiAccountMgr->startDelete(
-				s_multiAccountMgr->getSelectedAccount(), onMultiAccountDeleted);
+			deleteMultiAccount(s_multiAccountMgr->getSelectedAccount());
 			return true;
 		}
 	}

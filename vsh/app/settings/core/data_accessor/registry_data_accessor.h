@@ -10,7 +10,7 @@ public:
 		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
 	}
 	virtual int getString(const char *key, char *buf, SceSize size, SceInt32 option);
-	virtual int getInt(const char *key, SceInt32 *value);
+	virtual int getInt(const char *key, SceInt32 *value, SceInt32 option = 1);
 	virtual int getBool(const char *key, bool *value);
 	virtual int getBinary(const char *key, void *buf, SceSize size);
 	virtual int setString(const char *key, const char *value);

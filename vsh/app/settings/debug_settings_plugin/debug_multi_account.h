@@ -17,8 +17,8 @@ public:
 
 	const paf::string &getName(void) const;
 	void setName(const paf::string &name);
-	const paf::string &getNpEnv(void) const { return m_env; }
-	void setNpEnv(const paf::string &env) { m_env = env; }
+	const paf::string &getNpEnv(void) const;
+	void setNpEnv(const paf::string &env);
 	SceInt32 getNavOnly(void) const;
 	void setNavOnly(SceInt32 navOnly);
 	const paf::string &getCountry(void) const;
@@ -29,10 +29,10 @@ public:
 	void setYob(SceInt32 yob);
 	SceInt32 getMob(void) const;
 	void setMob(SceInt32 mob);
-	SceInt32 getDob(void) const { return m_dob; }
+	SceInt32 getDob(void) const;
 	void setDob(SceInt32 dob);
 	const paf::string &getLoginId(void) const;
-	bool isValid(void) const { return m_valid; }
+	bool isValid(void) const;
 
 	SceInt32 init(IniFileAccessor *ini, bool isCurrent);
 	SceInt32 saveName(void);
@@ -45,6 +45,9 @@ public:
 	SceInt32 setValid(bool valid);
 
 private:
+	const char *iniKey(const char *name) const;
+	const char *regKey(void) const;
+
 	IniFileAccessor *m_ini;
 	SceInt32 m_index;
 	bool m_valid;
@@ -82,17 +85,17 @@ public:
 	MultiAccountManager();
 	~MultiAccountManager();
 
-	SceInt32 getCurrentAccount(void) const { return m_currentAccount; }
-	SceInt32 getSelectedAccount(void) const { return m_selectedAccount; }
-	void setSelectedAccount(SceInt32 index) { m_selectedAccount = index; }
-	bool isLoaded(void) const { return m_ini != NULL; }
+	SceInt32 getCurrentAccount(void) const;
+	SceInt32 getSelectedAccount(void) const;
+	void setSelectedAccount(SceInt32 index);
+	bool isLoaded(void) const;
 	SceInt32 findEmptySlot(void) const;
 	MultiAccountEntry *getEntry(SceUInt32 index) const;
 
 	SceInt32 startLoad(Callback callback);
 	SceInt32 startDelete(SceInt32 index, Callback callback);
 	SceInt32 startSwitch(SceInt32 index, Callback callback);
-	SceInt32 startRename(SceUInt32 index, const paf::string &name, Callback callback);
+	SceInt32 startRename(SceUInt32 index, paf::string name, Callback callback);
 
 	SceInt32 doLoad(void);
 	SceInt32 doDelete(SceUInt32 index);

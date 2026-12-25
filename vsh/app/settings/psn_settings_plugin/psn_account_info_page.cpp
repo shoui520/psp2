@@ -4,6 +4,7 @@
  */
 #include "psn_settings_internal.h"
 #include <element_types.h>
+#include <vsh/app/shell/shell_text_util.h>
 
 extern "C" {
 void SceSystemSettingsCore_5EBE3059(const char *elemA, const char *elemB);
@@ -87,39 +88,36 @@ PsnAddressInfo::PsnAddressInfo(const char *prefix)
 
 bool PsnAddressInfo::isFieldVisible(const char *elementId) const
 {
-	if (elementId == NULL)
-		return false;
+	bool visible = false;
 	for (SceUInt32 i = 0; i < m_fieldCount; ++i) {
-		paf::string full = m_prefix;
-		full.append(m_fields[i], sce_paf_strlen(m_fields[i]));
-		if (sce_paf_strcmp(full.c_str(), elementId) == 0) {
-			bool vis = true;
+		paf::string field(m_prefix + m_fields[i]);
+		if (field == elementId) {
+			visible = true;
 			if (psnAccountManagerHasStateList()) {
 				if (sce_paf_strcmp(elementId, "addr_state") == 0)
-					vis = false;
+					visible = false;
 			} else {
 				if (sce_paf_strcmp(elementId, "addr_state_list") == 0)
-					vis = false;
+					visible = false;
 			}
 			if (psnAccountManagerHasCityList()) {
 				if (sce_paf_strcmp(elementId, "addr_city") == 0)
-					vis = false;
+					visible = false;
 			} else {
 				if (sce_paf_strcmp(elementId, "addr_city_list") == 0)
-					vis = false;
+					visible = false;
 			}
-			return vis;
+			break;
 		}
 	}
-	return false;
+	return visible;
 }
 
 void PsnAddressInfo::reorderFields(void) const
 {
 	paf::string prev;
 	for (SceUInt32 i = 0; i < m_fieldCount; ++i) {
-		paf::string cur = m_prefix;
-		cur.append(m_fields[i], sce_paf_strlen(m_fields[i]));
+		paf::string cur(m_prefix + m_fields[i]);
 		if (!prev.empty())
 			SceSystemSettingsCore_5EBE3059(cur.c_str(), prev.c_str());
 		prev = cur;
@@ -132,11 +130,11 @@ public:
 	PsnAccountInfoPage();
 	virtual ~PsnAccountInfoPage();
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual void onPageClose(void);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *w);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual SceInt32 onSend(void);
 
@@ -147,17 +145,15 @@ public:
 	void setupListOptions(Element *elem, SceInt32 count, const paf::wstring *items, const paf::wstring *selected);
 	void setupPostcodeSearchButton(paf::ui::Widget *parent);
 	void onPostcodeSearchClick(void);
-	void onPostcodeSearchComplete(SceInt32 result);
 	void showEmailConfirmDialog(void);
 	void showEmailSentDialog(void);
-	void onEmailConfirmClosed(SceInt32 dialogId);
-	void onEmailSentClosed(SceInt32 dialogId);
+	void onEmailConfirmClosed(SceInt32 dialogId, SceInt32 button);
+	void onEmailSentClosed(SceInt32 dialogId, SceInt32 button);
 	void onEmailSentReauthComplete(SceInt32 result);
 	void onLanguageEulaCheckComplete(SceInt32 result);
 	void onLanguageEulaResult(bool accepted);
 	void updateSendButtonState(void);
 	void startNextSaveStep(void);
-	void onSaveStepComplete(SceInt32 result);
 
 	void savePassword(PsnAsyncCallback *cb);
 	SceInt32 filterPasswordResult(SceInt32 result);
@@ -274,14 +270,31 @@ static const AccountSaveStepDesc kAccountSaveSteps[8] = {
 	{ &PsnAccountInfoPage::saveSigninId,           &PsnAccountInfoPage::m_signinDirty,   &PsnAccountInfoPage::filterSigninIdResult },
 };
 
+static const AccountFieldDesc *findField(const char *elementId)
+{
+	for (SceUInt32 i = 0; i < 19; ++i) {
+		if (sce_paf_strcmp(elementId, kAccountInfoFields[i].elementId) == 0)
+			return &kAccountInfoFields[i];
+	}
+	return NULL;
+}
+
 class AccountSaveStepCallback : public PsnAsyncCallback {
 public:
 	explicit AccountSaveStepCallback(PsnAccountInfoPage *page) : m_page(page) {}
 	virtual ~AccountSaveStepCallback() {}
 	virtual void onComplete(SceInt32 result)
 	{
-		if (m_page != NULL)
-			m_page->onSaveStepComplete(result);
+		const AccountSaveStepDesc &step = kAccountSaveSteps[s_accountSaveStep];
+		if (step.filterFn != NULL)
+			result = (m_page->*step.filterFn)(result);
+		if (result != 0) {
+			m_page->onSendComplete(result, false);
+			return;
+		}
+		m_page->*kAccountSaveSteps[s_accountSaveStep].dirtyFlag = false;
+		++s_accountSaveStep;
+		m_page->startNextSaveStep();
 	}
 	PsnAccountInfoPage *m_page;
 };
@@ -292,8 +305,9 @@ public:
 	virtual ~AccountPostcodeSearchCallback() {}
 	virtual void onComplete(SceInt32 result)
 	{
-		if (m_page != NULL)
-			m_page->onPostcodeSearchComplete(result);
+		psnCloseBusyDialog();
+		if (result == 0)
+			m_page->applyPostcodeSearchResult();
 	}
 	PsnAccountInfoPage *m_page;
 };
@@ -307,32 +321,20 @@ public:
 	}
 };
 
-class AccountMethodCallback : public PsnAsyncCallback {
-public:
-	AccountMethodCallback(PsnAccountInfoPage *page, void (PsnAccountInfoPage::*fn)(SceInt32))
-		: m_page(page), m_fn(fn) {}
-	virtual ~AccountMethodCallback() {}
-	virtual void onComplete(SceInt32 result)
-	{
-		if (m_page != NULL && m_fn != NULL)
-			(m_page->*m_fn)(result);
-	}
-	PsnAccountInfoPage *m_page;
-	void (PsnAccountInfoPage::*m_fn)(SceInt32);
-};
-
 class AccountDialogHandler : public CommonGuiDialogHandler {
 public:
-	AccountDialogHandler(PsnAccountInfoPage *page, void (PsnAccountInfoPage::*fn)(SceInt32))
+	typedef void (PsnAccountInfoPage::*Method)(SceInt32 dialogId, SceInt32 button);
+
+	AccountDialogHandler(PsnAccountInfoPage *page, Method fn)
 		: m_page(page), m_fn(fn) {}
 	virtual ~AccountDialogHandler() {}
-	virtual void operator()(SceInt32 dialogId, SceInt32)
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
 		if (m_page != NULL && m_fn != NULL)
-			(m_page->*m_fn)(dialogId);
+			(m_page->*m_fn)(dialogId, button);
 	}
 	PsnAccountInfoPage *m_page;
-	void (PsnAccountInfoPage::*m_fn)(SceInt32);
+	Method m_fn;
 };
 
 class PostcodeSearchClickListener : public paf::ui::EventListener {
@@ -386,10 +388,8 @@ void PsnAccountInfoPage::populateFields(void)
 {
 	m_addrInfo = new PsnAddressInfo("");
 	for (SceUInt32 i = 0; i < 19; ++i) {
-		if (kAccountInfoFields[i].member != NULL) {
-			const wchar_t *val = kAccountInfoFields[i].getter();
-			(this->*kAccountInfoFields[i].member).assign(val != NULL ? val : L"");
-		}
+		if (kAccountInfoFields[i].member != NULL)
+			this->*kAccountInfoFields[i].member = kAccountInfoFields[i].getter();
 	}
 	m_optin = psnAccountManagerGetOptin();
 	m_optinPartner = psnAccountManagerGetOptinPartner();
@@ -414,25 +414,26 @@ void PsnAccountInfoPage::onPasswordPromptDone(SceInt32 result, void *userdata)
 	psnShowErrorDialogModal(result);
 	if (result == PSN_ERR_WRONG_PASSWORD) {
 		if (psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, self) == 1)
-			psnPopPage(self);
+			self->popPage();
 	} else {
-		psnPopPage(self);
+		self->popPage();
 	}
 }
 
 void PsnAccountInfoPage::onPageInit(void)
 {
-	psnPageInitSteps(this, kAccountInfoInitSteps, 8);
+	initSteps(kAccountInfoInitSteps, 8);
 }
 
-void PsnAccountInfoPage::onPreCreate(void)
+SceInt32 PsnAccountInfoPage::onPreCreate(void)
 {
-	if (psnIsCurrentPageTop()) {
+	if (isRootPage()) {
 		if (psnOpenPasswordPrompt(&PsnAccountInfoPage::onPasswordPromptDone, this) == 1)
-			psnPopPage(this);
+			popPage();
 	} else {
 		populateFields();
 	}
+	return 0;
 }
 
 void PsnAccountInfoPage::onPageClose(void)
@@ -485,51 +486,39 @@ SceInt32 PsnAccountInfoPage::onCheckVisible(const char *elementId, bool *visible
 
 void PsnAccountInfoPage::setupLanguageOptions(Element *elem)
 {
-	if (elem == NULL)
-		return;
-	const SceInt32 *locales = NULL;
+	static_cast<ListElement *>(elem)->m_items.clear();
+	const SceInt32 *locales;
 	psnAccountManagerGetAvailableLanguages(&m_languageCount, &locales);
 	for (SceInt32 i = 0; i < m_languageCount; ++i) {
-		const wchar_t *langName = psnAccountManagerGetLanguageDisplayName(locales[i]);
-		Element *item = new ListItemElement(1);
-		paf::common::EncodedString encBuf;
-		ScePafMisc_DCBA2BD4(&encBuf, langName, 2);
-		const char *utf8 = ScePafMisc_A7C6AF5C(&encBuf);
-		SceAppSettings_5FD4997E(item, "title", utf8);
-		SceAppSettings_5FD4997E(item, "value", utf8);
+		const wchar_t *name = psnAccountManagerGetLanguageDisplayName(locales[i]);
+		Element *item = new ListItemElement(true);
+		EncodedText text(name);
+		SceAppSettings_5FD4997E(item, "title", text.utf8());
+		SceAppSettings_5FD4997E(item, "value", text.utf8());
 		elem->addChild(item);
-		if (sce_paf_wcscmp(m_language.c_str(), langName) == 0)
-			SceAppSettings_736A13B1(elem, utf8);
-		ScePafMisc_B45A7521(&encBuf);
+		if (m_language == name)
+			SceAppSettings_736A13B1(elem, text.utf8());
 	}
 }
 
 void PsnAccountInfoPage::setupListOptions(Element *elem, SceInt32 count,
 	const paf::wstring *items, const paf::wstring *selected)
 {
-	if (elem == NULL)
-		return;
-	bool matched = false;
+	static_cast<ListElement *>(elem)->m_items.clear();
+	bool found = false;
 	for (SceInt32 i = 0; i < count; ++i) {
-		Element *item = new ListItemElement(1);
-		paf::common::EncodedString encBuf;
-		ScePafMisc_DCBA2BD4(&encBuf, items[i].c_str(), 2);
-		const char *utf8 = ScePafMisc_A7C6AF5C(&encBuf);
-		SceAppSettings_5FD4997E(item, "title", utf8);
-		SceAppSettings_5FD4997E(item, "value", utf8);
+		Element *item = new ListItemElement(true);
+		EncodedText text(items[i]);
+		SceAppSettings_5FD4997E(item, "title", text.utf8());
+		SceAppSettings_5FD4997E(item, "value", text.utf8());
 		elem->addChild(item);
-		if (selected != NULL && sce_paf_wcscmp(selected->c_str(), items[i].c_str()) == 0) {
-			SceAppSettings_736A13B1(elem, utf8);
-			matched = true;
+		if (*selected == items[i]) {
+			SceAppSettings_736A13B1(elem, text.utf8());
+			found = true;
 		}
-		ScePafMisc_B45A7521(&encBuf);
 	}
-	if (!matched && selected != NULL) {
-		paf::common::EncodedString encBuf;
-		ScePafMisc_DCBA2BD4(&encBuf, selected->c_str(), 2);
-		SceAppSettings_736A13B1(elem, ScePafMisc_A7C6AF5C(&encBuf));
-		ScePafMisc_B45A7521(&encBuf);
-	}
+	if (!found)
+		SceAppSettings_736A13B1(elem, EncodedText(*selected).utf8());
 }
 
 SceInt32 PsnAccountInfoPage::onGetValue(const char *elementId, Element *elem)
@@ -540,15 +529,15 @@ SceInt32 PsnAccountInfoPage::onGetValue(const char *elementId, Element *elem)
 		m_password2Elem = elem;
 
 	if (sce_paf_strcmp(elementId, "addr_state_list") == 0 && psnAccountManagerHasStateList()) {
-		SceInt32 count = 0;
-		const paf::wstring *list = NULL;
+		SceInt32 count;
+		const paf::wstring *list;
 		psnAccountManagerGetStateList(&count, &list);
 		setupListOptions(elem, count, list, &m_state);
 		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "addr_city_list") == 0 && psnAccountManagerHasCityList()) {
-		SceInt32 count = 0;
-		const paf::wstring *list = NULL;
+		SceInt32 count;
+		const paf::wstring *list;
 		psnAccountManagerGetCityList(&m_state, &count, &list);
 		setupListOptions(elem, count, list, &m_city);
 		m_cityListElem = elem;
@@ -567,54 +556,38 @@ SceInt32 PsnAccountInfoPage::onGetValue(const char *elementId, Element *elem)
 	if (sce_paf_strcmp(elementId, "optin_partner") == 0)
 		SceAppSettings_736A13B1(elem, (m_optinPartner == 2) ? "1" : "0");
 
-	for (SceUInt32 i = 0; i < 19; ++i) {
-		if (sce_paf_strcmp(elementId, kAccountInfoFields[i].elementId) == 0) {
-			const wchar_t *val = (kAccountInfoFields[i].member != NULL)
-				? (this->*kAccountInfoFields[i].member).c_str()
-				: kAccountInfoFields[i].getter();
-			paf::common::EncodedString encBuf;
-			ScePafMisc_DCBA2BD4(&encBuf, val != NULL ? val : L"", 2);
-			SceAppSettings_736A13B1(elem, ScePafMisc_A7C6AF5C(&encBuf));
-			ScePafMisc_B45A7521(&encBuf);
-			break;
+	const AccountFieldDesc *field = findField(elementId);
+	if (field != NULL && sce_paf_strcmp(elementId, field->elementId) == 0) {
+		EncodedText text;
+		if (field->member == NULL) {
+			if (field->getter != NULL)
+				text.set(field->getter());
+		} else {
+			text.set(this->*field->member);
 		}
+		SceAppSettings_736A13B1(elem, text.utf8());
 	}
 	return 0;
 }
 
 void PsnAccountInfoPage::setupPostcodeSearchButton(paf::ui::Widget *parent)
 {
-	if (parent == NULL)
-		return;
-	paf::IDParam valId(0x4C5DFE96u);
-	paf::ui::Widget *valW = parent->FindChild(valId, 0);
-	if (valW == NULL)
-		return;
+	paf::ui::Widget *value = parent->FindChild(paf::IDParam(0x4C5DFE96u), 0);
+	paf::math::v4 pos = value->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	paf::math::v4 size = *value->GetSize(0);
+	size.set_x(size.extract_x() * 0.5f);
+	value->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
 
-	paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-	paf::math::v4 pos = valW->GetPos(0, NULL, zero);
-	const paf::math::v4 *curSize = valW->GetSize(0);
-	paf::math::v4 halfSize = *curSize;
-	halfSize.set_x(halfSize.extract_x() * 0.5f);
-	valW->SetSize(halfSize, NULL, 0x10004, 0, 0.0f, NULL, NULL);
-
-	paf::Plugin *plugin = psnGetPlugin();
-	if (plugin == NULL)
-		return;
-	paf::Plugin::TemplateOpenParam openParam;
-	paf::IDParam tmplId(0xD7F3E0DCu);
-	if (plugin->TemplateOpen(valW->m_parent, tmplId, openParam) == 0) {
-		paf::IDParam btnId(0x131CE6FCu);
-		paf::ui::Widget *btn = parent->FindChild(btnId, 0);
-		if (btn != NULL) {
-			btn->AddEventListener(0x10000008, new PostcodeSearchClickListener(this), false);
-			paf::math::v4 btnPos = pos;
-			btnPos.set_x(pos.extract_x() + halfSize.extract_x() + 10.0f);
-			btn->SetPos(btnPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
-			paf::math::v4 btnSize = halfSize;
-			btnSize.set_x(halfSize.extract_x() - 10.0f);
-			btn->SetSize(btnSize, NULL, 0x10004, 0, 0.0f, NULL, NULL);
-			psnSetButtonSound(btn, 0x20413274u);
+	if (g_psnPlugin->TemplateOpen(value->m_parent, paf::IDParam(0xD7F3E0DCu),
+				      paf::Plugin::TemplateOpenParam()) == 0) {
+		paf::ui::Widget *button = parent->FindChild(paf::IDParam(0x131CE6FCu), 0);
+		if (button != NULL) {
+			button->AddEventListener(0x10000008, new PostcodeSearchClickListener(this), false);
+			pos.set_x(pos.extract_x() + size.extract_x() + 10.0f);
+			button->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+			size.set_x(size.extract_x() - 10.0f);
+			button->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+			psnSetButtonSound(button, 0x20413274u);
 		}
 	}
 }
@@ -627,37 +600,23 @@ void PsnAccountInfoPage::onPostcodeSearchClick(void)
 	onTermPage();
 }
 
-void PsnAccountInfoPage::onPostcodeSearchComplete(SceInt32 result)
-{
-	psnCloseBusyDialog();
-	if (result == 0)
-		applyPostcodeSearchResult();
-}
-
 void PsnAccountInfoPage::updateAddressDirty(void)
 {
-	bool dirty = false;
-	if (sce_paf_wcscmp(m_address1.c_str(), psnAccountManagerGetAddress1()) != 0 ||
-	    sce_paf_wcscmp(m_address2.c_str(), psnAccountManagerGetAddress2()) != 0 ||
-	    sce_paf_wcscmp(m_address3.c_str(), psnAccountManagerGetAddress3()) != 0 ||
-	    sce_paf_wcscmp(m_city.c_str(), psnAccountManagerGetCity()) != 0 ||
-	    sce_paf_wcscmp(m_state.c_str(), psnAccountManagerGetState()) != 0 ||
-	    sce_paf_wcscmp(m_postcode.c_str(), psnAccountManagerGetPostcode()) != 0) {
-		dirty = true;
-	}
-	m_addressDirty = dirty;
+	m_addressDirty = !(m_address1 == psnAccountManagerGetAddress1()) ||
+			 !(m_address2 == psnAccountManagerGetAddress2()) ||
+			 !(m_address3 == psnAccountManagerGetAddress3()) ||
+			 !(m_city == psnAccountManagerGetCity()) ||
+			 !(m_state == psnAccountManagerGetState()) ||
+			 !(m_postcode == psnAccountManagerGetPostcode());
 }
 
 void PsnAccountInfoPage::applyPostcodeSearchResult(void)
 {
-	const wchar_t *addrLine1 = psnAccountManagerGetSearchAddress1();
-	m_address1.assign(addrLine1 != NULL ? addrLine1 : L"");
-	m_address2.assign(L"");
-	m_address3.assign(L"");
-	const wchar_t *city = psnAccountManagerGetSearchCity();
-	m_city.assign(city != NULL ? city : L"");
-	const wchar_t *state = psnAccountManagerGetSearchState();
-	m_state.assign(state != NULL ? state : L"");
+	m_address1 = psnAccountManagerGetSearchAddress1();
+	m_address2 = L"";
+	m_address3 = L"";
+	m_city = psnAccountManagerGetSearchCity();
+	m_state = psnAccountManagerGetSearchState();
 
 	UIManager::reloadElement("address1", true);
 	UIManager::reloadElement("address2", true);
@@ -675,176 +634,148 @@ void PsnAccountInfoPage::applyPostcodeSearchResult(void)
 	updateSendButtonState();
 }
 
-void PsnAccountInfoPage::onPostCreate(const char *elementId, paf::ui::Widget *w)
+/* the text of a notification choice, small and over several lines */
+static inline void setOptinTitle(paf::ui::Text *title, SceUInt32 hash)
 {
-	PsnFormPageBase::onPostCreate(elementId, w);
-	if (w == NULL)
-		return;
+	title->SetString(g_psnPlugin->GetString(paf::IDParam(hash)));
+	scePafWidgetSetFontSize(title, 22.0f, static_cast<paf::graph::TextStyleAttribute>(1), 0, 0);
+	title->SetStyleAttribute(static_cast<paf::graph::TextStyleAttribute>(7), 0, 0, false);
+}
+
+SceInt32 PsnAccountInfoPage::onPostCreate(const char *elementId, paf::ui::Widget *w)
+{
 	paf::ui::Widget *parent = w->m_parent;
+	setupFormWidget(elementId, w);
 
 	if (sce_paf_strcmp(elementId, "change_signin_id") == 0) {
-		psnSetFieldHint(this, w, 0x7BDF597Du);
-		paf::IDParam titleId(0x2FBCDEAEu);
-		m_signinTitle = w->FindChild(titleId, 0);
+		setFieldHint(w, 0x7BDF597Du);
+		m_signinTitle = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
 	}
 	if (sce_paf_strcmp(elementId, "password1") == 0) {
-		psnSetupPasswordField(this, w, &m_pwItems);
-		psnSetNoticeText(this, parent, "password_notice1", 0x0D7F17E3u, 2);
-		paf::IDParam titleId(0x2FBCDEAEu);
-		m_pw1Title = w->FindChild(titleId, 0);
-		return;
+		setupPasswordField(w, &m_pwItems);
+		setNoticeText(parent, "password_notice1", 0x0D7F17E3u, 0.0f, 0.0f, 2);
+		m_pw1Title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "password2") == 0) {
-		paf::IDParam titleId(0x2FBCDEAEu);
-		m_pw2Title = w->FindChild(titleId, 0);
-		return;
+		m_pw2Title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "language") == 0) {
-		paf::IDParam valId(0x4C5DFE96u);
-		m_langValueWidget = w->FindChild(valId, 0);
-		return;
+		m_langValueWidget = w->FindChild(paf::IDParam(0x4C5DFE96u), 0);
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "name_cannot_change_notice") == 0)
-		psnSetNoticeText(this, w, "kr", 0x782AD116u, 0);
+		setNoticeText(w, "kr", 0x782AD116u, 0.0f, 0.0f, 0);
 
 	if (sce_paf_strcmp(elementId, "addr_postcode") == 0) {
-		paf::IDParam valId(0x4C5DFE96u);
-		m_postcodeWidget = w->FindChild(valId, 0);
-		SceInt32 country = psnAccountManagerGetCountryId();
-		if (country == 0x6A70 || country == 0x6B72)
-			psnSetNoticeText(this, parent, "addr_no_hyphen", 0xF4DC83C7u, 2);
+		m_postcodeWidget = w->FindChild(paf::IDParam(0x4C5DFE96u), 0);
+		if (psnAccountManagerGetCountryId() == PSN_COUNTRY_JP ||
+		    psnAccountManagerGetCountryId() == PSN_COUNTRY_KR)
+			setNoticeText(parent, "addr_no_hyphen", 0xF4DC83C7u, 0.0f, 0.0f, 2);
 		if (psnAccountManagerHasPostcodeSearch())
 			setupPostcodeSearchButton(parent);
-		return;
+		return 0;
 	}
 
 	if (sce_paf_strncmp(elementId, "addr_state", 10) == 0) {
-		paf::IDParam titleId(0x2FBCDEAEu);
-		paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-		if (titleW != NULL && psnGetPlugin() != NULL) {
+		paf::ui::Widget *title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
+		if (title != NULL) {
+			SceUInt32 hash = 0;
 			SceInt32 country = psnAccountManagerGetCountryId();
-			SceUInt32 msgHash = 0;
-			if (country == 0x686B)
-				msgHash = 0xCDBA8ADEu;
-			else if (country == 0x7477)
-				msgHash = 0xA202F521u;
-			if (msgHash != 0) {
-				paf::IDParam id(msgHash);
-				const wchar_t *text = psnGetPlugin()->GetString(id);
-				paf::wstring label(text != NULL ? text : L"");
-				titleW->SetString(label);
-			}
+			if (country == PSN_COUNTRY_HK)
+				hash = 0xCDBA8ADEu;
+			else if (country == PSN_COUNTRY_TW)
+				hash = 0xA202F521u;
+			if (hash != 0)
+				title->SetString(g_psnPlugin->GetString(paf::IDParam(hash)));
 		}
 	}
 
 	if (sce_paf_strcmp(elementId, "address2") == 0) {
-		if (psnAccountManagerGetCountryId() == 0x6B72 && psnGetPlugin() != NULL) {
-			paf::IDParam titleId(0x2FBCDEAEu);
-			paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-			if (titleW != NULL) {
-				paf::IDParam id(0x4DC129F7u);
-				const wchar_t *text = psnGetPlugin()->GetString(id);
-				paf::wstring label(text != NULL ? text : L"");
-				titleW->SetString(label);
-			}
-		}
-		return;
+		if (psnAccountManagerGetCountryId() == PSN_COUNTRY_KR)
+			w->FindChild(paf::IDParam(0x2FBCDEAEu), 0)->SetString(
+				g_psnPlugin->GetString(paf::IDParam(0x4DC129F7u)));
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "address3") == 0) {
-		if (psnAccountManagerGetCountryId() == 0x6B72 && psnGetPlugin() != NULL) {
-			paf::IDParam titleId(0x2FBCDEAEu);
-			paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-			if (titleW != NULL) {
-				paf::IDParam id(0xE5318E62u);
-				const wchar_t *text = psnGetPlugin()->GetString(id);
-				paf::wstring label(text != NULL ? text : L"");
-				titleW->SetString(label);
-			}
-		}
-		return;
+		if (psnAccountManagerGetCountryId() == PSN_COUNTRY_KR)
+			w->FindChild(paf::IDParam(0x2FBCDEAEu), 0)->SetString(
+				g_psnPlugin->GetString(paf::IDParam(0xE5318E62u)));
+		return 0;
 	}
 
 	if (sce_paf_strcmp(elementId, "optin_desc") == 0) {
 		SceUInt32 hash = 0x5AB351D2u;
-		SceInt32 region = psnAccountManagerGetRegionCode();
-		if (region == 2)
+		if (psnAccountManagerGetRegionCode() == 2)
 			hash = 0x78109AC9u;
-		else if (region == 3)
+		else if (psnAccountManagerGetRegionCode() == 3)
 			hash = 0xFF627BE7u;
-		else if (region == 5)
+		else if (psnAccountManagerGetRegionCode() == 5)
 			hash = 0xB1425DE8u;
-		psnSetNoticeText(this, w, elementId, hash, 0);
-		return;
+		setNoticeText(w, elementId, hash, 0.0f, 0.0f, 0);
+		return 0;
 	}
 
-	if (sce_paf_strcmp(elementId, "optin") == 0 && psnGetPlugin() != NULL) {
-		paf::IDParam titleId(0x2FBCDEAEu);
-		paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-		if (titleW != NULL && titleW->IsInherit(paf::ui::Text::TypeName())) {
+	if (sce_paf_strcmp(elementId, "optin") == 0) {
+		paf::ui::Widget *title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
+		if (title != NULL && title->IsInherit(paf::ui::Text::TypeName())) {
 			SceUInt32 hash = 0x17320F42u;
-			SceInt32 region = psnAccountManagerGetRegionCode();
-			SceInt32 country = psnAccountManagerGetCountryId();
-			if (region == 2)
+			if (psnAccountManagerGetRegionCode() == 2)
 				hash = 0xC0057794u;
-			else if (region == 5)
+			else if (psnAccountManagerGetRegionCode() == 5)
 				hash = 0x07E0C05Fu;
-			else if (region == 4)
+			else if (psnAccountManagerGetRegionCode() == 4)
 				hash = 0x79A97571u;
-			else if (region == 3)
+			else if (psnAccountManagerGetRegionCode() == 3)
 				hash = 0x14E19884u;
-			else if (country == 0x7573 || country == 0x6361)
+			else if (psnAccountManagerGetCountryId() == PSN_COUNTRY_US ||
+				 psnAccountManagerGetCountryId() == PSN_COUNTRY_CA)
 				hash = 0x52FF29A9u;
-			paf::IDParam id(hash);
-			const wchar_t *text = psnGetPlugin()->GetString(id);
-			paf::wstring label(text != NULL ? text : L"");
-			titleW->SetString(label);
+			setOptinTitle(static_cast<paf::ui::Text *>(title), hash);
 		}
 	}
 
-	if (sce_paf_strcmp(elementId, "optin_partner") == 0 && psnGetPlugin() != NULL) {
-		paf::IDParam titleId(0x2FBCDEAEu);
-		paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-		if (titleW != NULL && titleW->IsInherit(paf::ui::Text::TypeName())) {
-			SceUInt32 hash = 0xE4A56C8Bu;
-			SceInt32 region = psnAccountManagerGetRegionCode();
-			if (region == 1)
+	if (sce_paf_strcmp(elementId, "optin_partner") == 0) {
+		paf::ui::Widget *title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0);
+		if (title != NULL && title->IsInherit(paf::ui::Text::TypeName())) {
+			SceUInt32 hash;
+			switch (psnAccountManagerGetRegionCode()) {
+			case 1:
 				hash = 0xF77CE591u;
-			else if (region == 2)
+				break;
+			case 2:
 				hash = 0x5FEE70C5u;
-			paf::IDParam id(hash);
-			const wchar_t *text = psnGetPlugin()->GetString(id);
-			paf::wstring label(text != NULL ? text : L"");
-			titleW->SetString(label);
+				break;
+			case 3:
+			default:
+				hash = 0xE4A56C8Bu;
+				break;
+			}
+			setOptinTitle(static_cast<paf::ui::Text *>(title), hash);
 		}
 	}
 
 	if (sce_paf_strcmp(elementId, "optin_mail_send_desc") == 0) {
-		psnSetNoticeText(this, w, elementId, 0xCFC45A25u, 1);
-		if (psnAccountManagerGetCountryId() == 0x7573)
-			psnSetNoticeText(this, w, elementId, 0x55A2615Eu, 1);
+		setNoticeText(w, elementId, 0xCFC45A25u, 0.0f, 0.0f, 1);
+		if (psnAccountManagerGetCountryId() == PSN_COUNTRY_US)
+			setNoticeText(w, elementId, 0x55A2615Eu, 0.0f, 0.0f, 1);
 	}
+	return 0;
 }
 
 void PsnAccountInfoPage::showEmailConfirmDialog(void)
 {
 	endTextFieldEdit();
 	CommonGuiLayoutDialogParam param;
-	param.resourcePlugin = psnGetPlugin();
-	paf::wstring msg;
-	if (param.resourcePlugin != NULL) {
-		paf::IDParam id1(0xA1CEBB1Bu);
-		const wchar_t *headerText = param.resourcePlugin->GetString(id1);
-		if (headerText != NULL)
-			msg.assign(headerText, sce_paf_wcslen(headerText));
-		msg.append(L"\n\n", 2);
-		msg.append(m_signinId.c_str(), m_signinId.size());
-		msg.append(L"\n\n", 2);
-		paf::IDParam id2(0xFF84CC98u);
-		const wchar_t *bodyText = param.resourcePlugin->GetString(id2);
-		if (bodyText != NULL)
-			msg.append(bodyText, sce_paf_wcslen(bodyText));
-	}
-	param.text = msg;
+	param.resourcePlugin = g_psnPlugin;
+	param.priority = 90;
+	param.text = g_psnPlugin->GetString(paf::IDParam(0xA1CEBB1Bu));
+	param.text += L"\n\n";
+	param.text.append(m_signinId);
+	param.text += L"\n\n";
+	param.text += g_psnPlugin->GetString(paf::IDParam(0xFF84CC98u));
+	param.layout = SceCommonGuiDialog_AF75CA6D;
 	param.handler = new AccountDialogHandler(this, &PsnAccountInfoPage::onEmailConfirmClosed);
 	m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 }
@@ -853,31 +784,32 @@ void PsnAccountInfoPage::showEmailSentDialog(void)
 {
 	endTextFieldEdit();
 	CommonGuiLayoutDialogParam param;
-	param.resourcePlugin = psnGetPlugin();
-	if (param.resourcePlugin != NULL) {
-		paf::IDParam id(0x353BC01Du);
-		const wchar_t *fmt = param.resourcePlugin->GetString(id);
-		paf::wstring msg(fmt != NULL ? fmt : L"");
-		msg.append(L"\n", 1);
-		msg.append(m_signinId.c_str(), m_signinId.size());
-		param.text = msg;
-	}
+	param.resourcePlugin = g_psnPlugin;
+	param.priority = 90;
+	param.text = shellFormatText(paf::wstring(g_psnPlugin->GetString(paf::IDParam(0x353BC01Du))).c_str(),
+		m_signinId.c_str());
+	param.layout = SceCommonGuiDialog_AF75CA6D;
 	param.handler = new AccountDialogHandler(this, &PsnAccountInfoPage::onEmailSentClosed);
 	m_dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 }
 
-void PsnAccountInfoPage::onEmailConfirmClosed(SceInt32 dialogId)
+void PsnAccountInfoPage::onEmailConfirmClosed(SceInt32 dialogId, SceInt32)
 {
 	SceCommonGuiDialog_BC311DC0(dialogId);
-	m_dialogId = -1;
+	if (psnIsPageOpen(this))
+		m_dialogId = -1;
 }
 
-void PsnAccountInfoPage::onEmailSentClosed(SceInt32 dialogId)
+void PsnAccountInfoPage::onEmailSentClosed(SceInt32 dialogId, SceInt32)
 {
 	SceCommonGuiDialog_BC311DC0(dialogId);
-	m_dialogId = -1;
-	psnAccountManagerFetchSigninResult(
-		new AccountMethodCallback(this, &PsnAccountInfoPage::onEmailSentReauthComplete));
+	if (psnIsPageOpen(this)) {
+		m_dialogId = -1;
+		PsnAsyncCallback *cb = new PsnMemberCallback<PsnAccountInfoPage>(
+			this, &PsnAccountInfoPage::onEmailSentReauthComplete);
+		psnLockInput();
+		psnAccountManagerFetchSigninResult(cb);
+	}
 }
 
 void PsnAccountInfoPage::onEmailSentReauthComplete(SceInt32)
@@ -900,12 +832,8 @@ void PsnAccountInfoPage::onLanguageEulaResult(bool accepted)
 		psnAccountManagerAcceptLanguageEula(locale, new AccountEulaAcceptCallback());
 	} else {
 		m_languageDirty = false;
-		const wchar_t *curLang = psnAccountManagerGetCurrentLanguageName();
-		m_language.assign(curLang);
-		paf::common::EncodedString encBuf;
-		ScePafMisc_7709D1B2(&encBuf, m_language, 2);
-		SceAppSettings_736A13B1(m_languageElem, ScePafMisc_A7C6AF5C(&encBuf));
-		ScePafMisc_B45A7521(&encBuf);
+		m_language = psnAccountManagerGetCurrentLanguageName();
+		SceAppSettings_736A13B1(m_languageElem, EncodedText(m_language).utf8());
 		m_langValueWidget->SetString(m_language);
 		UIManager::reloadElement("language", false);
 	}
@@ -930,7 +858,7 @@ void PsnAccountInfoPage::onLanguageEulaCheckComplete(SceInt32 result)
 		SceInt32 locale = psnAccountManagerGetLocaleFromName(m_language.c_str());
 		psnSetEulaLocale(locale);
 		psnSetEulaCallback(&PsnAccountInfoPage::onLanguageEulaResultStatic);
-		psnOpenSubPage(this, "eula", 0);
+		openSubPage("psn_settings.xml", "eula");
 	} else {
 		psnShowErrorDialog(result, NULL);
 		onLanguageEulaResult(false);
@@ -951,22 +879,13 @@ void PsnAccountInfoPage::updateSendButtonState(void)
 SceInt32 PsnAccountInfoPage::onPress(const char *elementId, const char *value, paf::ui::Widget *w)
 {
 	SceInt32 ret = 0;
-	for (SceUInt32 i = 0; i < 19; ++i) {
-		if (sce_paf_strcmp(elementId, kAccountInfoFields[i].elementId) == 0) {
-			if (kAccountInfoFields[i].member != NULL && value != NULL) {
-				paf::common::EncodedString encBuf;
-				ScePafMisc_C11CB5E4(&encBuf, value, 1);
-				const wchar_t *wide = ScePafMisc_53948F03(&encBuf);
-				(this->*kAccountInfoFields[i].member).assign(wide != NULL ? wide : L"");
-				ScePafMisc_B45A7521(&encBuf);
-			}
-			break;
-		}
-	}
+	const AccountFieldDesc *field = findField(elementId);
+	if (field != NULL && field->member != NULL)
+		this->*field->member = EncodedText(value).utf16();
 
 	if (sce_paf_strcmp(elementId, "change_signin_id") == 0) {
 		bool valid = true;
-		if (sce_paf_wcscmp(m_signinId.c_str(), psnAccountManagerGetMasterSigninId()) != 0) {
+		if (!(m_signinId == psnAccountManagerGetMasterSigninId())) {
 			m_signinDirty = true;
 			if (validateEmail(m_signinId) != 0) {
 				psnShowErrorDialog(PSN_ERR_WRONG_EMAIL, NULL);
@@ -986,12 +905,12 @@ SceInt32 PsnAccountInfoPage::onPress(const char *elementId, const char *value, p
 		}
 		setLabelValidColor(m_signinTitle, valid);
 	} else if (sce_paf_strcmp(elementId, "language") == 0) {
-		if (sce_paf_wcscmp(m_language.c_str(), psnAccountManagerGetCurrentLanguageName()) != 0) {
+		if (!(m_language == psnAccountManagerGetCurrentLanguageName())) {
 			if (psnAccountManagerIsMasterAccount()) {
 				psnOpenBusyDialog();
 				SceInt32 locale = psnAccountManagerGetLocaleFromName(m_language.c_str());
 				psnAccountManagerCheckLanguageEula(locale,
-					new AccountMethodCallback(this, &PsnAccountInfoPage::onLanguageEulaCheckComplete));
+					new PsnMemberCallback<PsnAccountInfoPage>(this, &PsnAccountInfoPage::onLanguageEulaCheckComplete));
 			} else {
 				m_languageDirty = true;
 			}
@@ -1000,67 +919,53 @@ SceInt32 PsnAccountInfoPage::onPress(const char *elementId, const char *value, p
 		}
 	} else if (sce_paf_strcmp(elementId, "name_first") == 0 ||
 	           sce_paf_strcmp(elementId, "name_last") == 0) {
-		m_nameDirty = (sce_paf_wcscmp(m_firstName.c_str(), psnAccountManagerGetFirstName()) != 0 ||
-		               sce_paf_wcscmp(m_lastName.c_str(), psnAccountManagerGetLastName()) != 0);
+		m_nameDirty = (!(m_firstName == psnAccountManagerGetFirstName()) ||
+		               !(m_lastName == psnAccountManagerGetLastName()));
 	} else if (sce_paf_strncmp(elementId, "addr", 4) == 0) {
 		if (sce_paf_strcmp(elementId, "addr_state_list") == 0 && m_cityListElem != NULL) {
-			m_city.assign(L"");
+			m_city = L"";
 			SceAppSettings_736A13B1(m_cityListElem, "");
 			UIManager::reloadElement("addr_city_list", false);
 		}
 		updateAddressDirty();
 	} else if (sce_paf_strcmp(elementId, "password1") == 0) {
 		bool pw1Valid = true;
-		const wchar_t *maskedPw = psnAccountManagerGetMaskedPassword();
-		if (sce_paf_wcscmp(m_password1.c_str(), maskedPw) != 0 ||
-		    sce_paf_wcscmp(m_password2.c_str(), maskedPw) != 0) {
+		if (!(m_password1 == psnAccountManagerGetMaskedPassword()) ||
+		    !(m_password2 == psnAccountManagerGetMaskedPassword())) {
 			m_passwordDirty = true;
-			paf::wstring empty(L"");
-			SceInt32 pwErr = validatePassword(m_password1, empty);
+			SceInt32 pwErr = validatePassword(m_password1, paf::wstring(L""));
 			if (pwErr != 0) {
 				psnShowValidationError(pwErr);
 				m_passwordValid = false;
 				pw1Valid = false;
 				ret = static_cast<SceInt32>(0x8010084Cu);
 			} else {
-				m_passwordValid = (sce_paf_wcscmp(m_password1.c_str(), m_password2.c_str()) == 0);
+				m_passwordValid = m_password1 == m_password2;
 			}
 		} else {
 			m_passwordDirty = false;
 			m_passwordValid = true;
 		}
 		setLabelValidColor(m_pw1Title, pw1Valid);
-		setLabelValidColor(m_pw2Title, sce_paf_wcscmp(m_password1.c_str(), m_password2.c_str()) == 0);
-		if (m_password1Elem != NULL) {
-			paf::common::EncodedString encBuf;
-			ScePafMisc_DCBA2BD4(&encBuf, m_password1.c_str(), 2);
-			SceAppSettings_736A13B1(m_password1Elem, ScePafMisc_A7C6AF5C(&encBuf));
-			ScePafMisc_B45A7521(&encBuf);
-		}
+		setLabelValidColor(m_pw2Title, m_password1 == m_password2);
+		SceAppSettings_736A13B1(m_password1Elem, EncodedText(m_password1).utf8());
 	} else if (sce_paf_strcmp(elementId, "password2") == 0) {
-		const wchar_t *maskedPw = psnAccountManagerGetMaskedPassword();
-		if (sce_paf_wcscmp(m_password1.c_str(), maskedPw) != 0 ||
-		    sce_paf_wcscmp(m_password2.c_str(), maskedPw) != 0) {
+		if (!(m_password1 == psnAccountManagerGetMaskedPassword()) ||
+		    !(m_password2 == psnAccountManagerGetMaskedPassword())) {
 			m_passwordDirty = true;
-			if (sce_paf_wcscmp(m_password1.c_str(), m_password2.c_str()) != 0) {
+			if (m_password1 != m_password2) {
 				psnShowErrorDialog(PSN_ERR_PW_MISMATCH, NULL);
 				m_passwordValid = false;
 				ret = static_cast<SceInt32>(0x8010084Cu);
 			} else {
-				paf::wstring empty(L"");
-				m_passwordValid = (validatePassword(m_password1, empty) == 0);
+				m_passwordValid = (validatePassword(m_password1, paf::wstring(L"")) == 0);
 			}
 		} else {
 			m_passwordDirty = false;
 			m_passwordValid = true;
 		}
-		setLabelValidColor(m_pw2Title, sce_paf_wcscmp(m_password1.c_str(), m_password2.c_str()) == 0);
-		if (m_password2Elem != NULL) {
-			paf::common::EncodedString encBuf;
-			ScePafMisc_DCBA2BD4(&encBuf, m_password2.c_str(), 2);
-			SceAppSettings_736A13B1(m_password2Elem, ScePafMisc_A7C6AF5C(&encBuf));
-			ScePafMisc_B45A7521(&encBuf);
-		}
+		setLabelValidColor(m_pw2Title, m_password1 == m_password2);
+		SceAppSettings_736A13B1(m_password2Elem, EncodedText(m_password2).utf8());
 	} else if (sce_paf_strcmp(elementId, "optin") == 0) {
 		m_optin = (value != NULL && value[0] == '1') ? 2 : 1;
 		m_optinDirty = (m_optin != psnAccountManagerGetOptin() ||
@@ -1073,7 +978,7 @@ SceInt32 PsnAccountInfoPage::onPress(const char *elementId, const char *value, p
 
 	updateSendButtonState();
 	if (ret == 0)
-		ret = PsnFormPageBase::onPress(elementId, value, w);
+		ret = pressFormButton(elementId);
 	return ret;
 }
 
@@ -1090,19 +995,6 @@ void PsnAccountInfoPage::startNextSaveStep(void)
 		showEmailSentDialog();
 	else
 		onSendComplete(0, false);
-}
-
-void PsnAccountInfoPage::onSaveStepComplete(SceInt32 result)
-{
-	if (kAccountSaveSteps[s_accountSaveStep].filterFn != NULL)
-		result = (this->*kAccountSaveSteps[s_accountSaveStep].filterFn)(result);
-	if (result != 0) {
-		onSendComplete(result, false);
-		return;
-	}
-	this->*kAccountSaveSteps[s_accountSaveStep].dirtyFlag = false;
-	++s_accountSaveStep;
-	startNextSaveStep();
 }
 
 SceInt32 PsnAccountInfoPage::onSend(void)

@@ -113,7 +113,6 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_app.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/plane_shadow.cpp
-	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_model.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_http.cpp
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_job_queue.cpp
@@ -123,6 +122,10 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/common/src/signin_ext/signin_ext_ui.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-Xnoinline=_ZN3paf6vectorI12CountryEntryNS_9allocatorIS1_EEE9push_backERKS1_"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/signin_ext/list_edge_shader.cpp

@@ -26,6 +26,7 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/processmgr.h>
 #include <vshbridge.h>
+#include "../common/encoded_text.h"
 
 extern "C" {
 int sceAppMgrLaunchAppByName(unsigned int flags, const char *titleId, const char *param);
@@ -67,6 +68,7 @@ extern SceInt32 debugDownloadActivationByMtp(char *outPath, SceSize outSize);
 #define DEBUG_MSG_ACT_INVALID_FILE      0x3BE494BEu
 #define DEBUG_MSG_ACT_NEWER_REQUIRED    0x0935438Fu
 #define DEBUG_MSG_ACT_NO_FILE           0x50100E96u
+#define DEBUG_MSG_ACT_INVALID_STATE         0xC497BD6Du
 #endif
 
 /* =========================================================================
@@ -116,9 +118,7 @@ static void showBootParamRestartDialog(const char *suffix, const char *value, pa
 	widget->m_user_data[0] = reinterpret_cast<void *>(static_cast<SceIntPtr>(idx));
 	widget->m_user_data[1] = reinterpret_cast<void *>(static_cast<SceIntPtr>(val));
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onBootParamRestartConfirm, widget);
 }
 #endif
@@ -201,27 +201,24 @@ static void photoCopyPowerTick(void *userData)
 
 static void onPhotoCopyDialogEvent(SceInt32 dialogId, SceInt32 buttonType, void *userData)
 {
-	(void)dialogId;
 	(void)buttonType;
 	(void)userData;
+	SceCommonGuiDialog_BC311DC0(dialogId);
 }
 
 class PhotoSettingsCopyJob : public paf::job::JobItem {
 public:
 	PhotoSettingsCopyJob(const PhotoCopyParam &param)
-		: paf::job::JobItem("PhotoSettingsCopy", NULL),
-		  m_param(param), m_dialogId(-1), m_progressBar(NULL)
+		: paf::job::JobItem("PhotoSettingsCopy", NULL)
 	{
+		m_param = param;
 		paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-		paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT)));
-		paf::wstring title;
 		m_dialogId = SceCommonGuiDialog_6CE14F66(
-			plugin, title, msg, &SceCommonGuiDialog_A0E0A437,
-			onPhotoCopyDialogEvent, NULL);
-		paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
-		if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName()))
-			m_progressBar = static_cast<paf::ui::ProgressBar *>(
-				SceCommonGuiDialog_8947FC23(m_dialogId, 18));
+			plugin, paf::wstring(),
+			paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT))),
+			&SceCommonGuiDialog_A0E0A437, onPhotoCopyDialogEvent, NULL);
+		m_progressBar = SETTINGS_WIDGET_CAST(paf::ui::ProgressBar,
+						  SceCommonGuiDialog_8947FC23(m_dialogId, 18));
 		paf::common::MainThreadCallList::Register(photoCopyPowerTick, NULL);
 	}
 
@@ -264,12 +261,12 @@ public:
 			arg.mode = 0406;
 			ret = dstFile.Open(&arg);
 			if (ret == 0) {
-				SceUInt64 total = srcFile.GetFileSize();
-				SceUInt64 remain = total;
-				SceUInt64 writtenLast = 0;
+				SceSize total = static_cast<SceSize>(srcFile.GetFileSize());
+				SceSize remain = total;
+				SceSize written = 0;
 				SceInt32 lastPct = 0;
 				for (;;) {
-					remain = (remain >= writtenLast) ? (remain - writtenLast) : 0;
+					remain = (remain >= written) ? (remain - written) : 0;
 					double pct = (static_cast<double>(total - remain) * 100.0) /
 						     static_cast<double>(total);
 					if (m_progressBar != NULL) {
@@ -278,8 +275,8 @@ public:
 						m_progressBar->SetValueAsync(static_cast<float>(lastPct), true,
 									     paf::ui::ProgressBar::BAR_FORE);
 					}
-					SceSize toRead = (remain > 0x2000) ? 0x2000 : static_cast<SceSize>(remain);
-					SceInt32 nread = srcFile.Read(buf->GetAddr(), toRead);
+					SceInt32 nread = srcFile.Read(buf->GetAddr(),
+								      remain > 0x2000 ? 0x2000 : remain);
 					if (nread == 0)
 						break;
 					if (nread < 0) {
@@ -291,7 +288,7 @@ public:
 						ret = nwritten;
 						break;
 					}
-					writtenLast = static_cast<SceUInt64>(nwritten);
+					written = static_cast<SceSize>(nwritten);
 				}
 			}
 		}
@@ -420,9 +417,9 @@ bool DebugGamePage::onPageInit(const char *pageId, SceInt32 mode, paf::ui::Scene
 				if (titleWidget != NULL &&
 				    titleWidget->IsInherit(paf::ui::Text::TypeName()) &&
 				    plugin != NULL) {
-					const wchar_t *str = plugin->GetString(
-						paf::IDParam(paf::string("msg_game_add_data_psvita")));
-					static_cast<paf::ui::Text *>(titleWidget)->SetString(paf::wstring(str));
+					static_cast<paf::ui::Text *>(titleWidget)->SetString(
+						paf::wstring(plugin->GetString(
+							paf::IDParam("msg_game_add_data_psvita"))));
 				}
 
 				paf::Plugin::InitParam initParam;
@@ -450,14 +447,16 @@ bool DebugGamePage::onGetValue(SceInt32 *outErr, const char *elementId, Element 
 	if (sce_paf_strcmp(elementId, "id_game_fake_no_memory_card") == 0) {
 			SceInt32 val = 0;
 			SceSystemSettingsCore_51A8F9FA()->getInt("/CONFIG/GAME/fake_no_memory_card", &val);
-			SceAppSettings_736A13B1(elem, (val == 1 || val == 2) ? "1" : "0");
+			if (val == 1 || val == 2)
+				SceAppSettings_736A13B1(elem, "1");
+			else
+				SceAppSettings_736A13B1(elem, "0");
 			return true;
 		}
 		if (sce_paf_strcmp(elementId, "id_game_fake_save_data_slot_broken") == 0) {
 			SceInt32 val = 0;
 			SceSystemSettingsCore_51A8F9FA()->getInt("/CONFIG/GAME/fake_sdslot_broken", &val);
-			char buf[4];
-			sce_paf_memset(buf, 0, sizeof(buf));
+			char buf[4] = {0};
 			sce_paf_snprintf(buf, sizeof(buf), "%d", val);
 			SceAppSettings_736A13B1(elem, buf);
 			return true;
@@ -466,8 +465,7 @@ bool DebugGamePage::onGetValue(SceInt32 *outErr, const char *elementId, Element 
 			SceInt32 val = 0;
 			SceSystemSettingsCore_51A8F9FA()->getInt("/CONFIG/GAME/fake_sdslot_broken", &val);
 			if (val != 0) {
-				char buf[4];
-				sce_paf_memset(buf, 0, sizeof(buf));
+				char buf[4] = {0};
 				sce_paf_snprintf(buf, sizeof(buf), "%d", val - 1);
 				SceAppSettings_736A13B1(elem, buf);
 			}
@@ -488,22 +486,12 @@ bool DebugGamePage::onPostCreate(SceInt32 *outErr, const char *elementId, paf::u
 		if (elem != NULL) {
 			SceInt32 val = sce_paf_atoi(SceAppSettings_DDFAF536(elem)->c_str());
 			if (val > 0) {
-				char buf[9];
-				sce_paf_memset(buf, 0, sizeof(buf));
+				char buf[9] = {0};
 				sce_paf_snprintf(buf, sizeof(buf), "On : %03d", val - 1);
-				if (widget->FindChild(paf::IDParam(paf::string("menuitem_value")), 0) != NULL) {
-					paf::ui::Widget *child = widget->FindChild(
-						paf::IDParam(paf::string("menuitem_value")), 0);
-					if (child->IsInherit(paf::ui::Text::TypeName())) {
-						paf::ui::Text *text = static_cast<paf::ui::Text *>(
-							widget->FindChild(paf::IDParam(paf::string("menuitem_value")), 0));
-						if (text != NULL) {
-							paf::wstring wstr;
-							paf::common::Utf8ToUtf16(buf, &wstr);
-							text->SetString(wstr);
-						}
-					}
-				}
+				paf::ui::Text *text = SETTINGS_WIDGET_CAST(
+					paf::ui::Text, widget->FindChild(paf::IDParam("menuitem_value"), 0));
+				if (text != NULL)
+					text->SetString(EncodedText(buf).utf16());
 			}
 		}
 		return true;
@@ -525,7 +513,7 @@ bool DebugGamePage::onSetValue(SceInt32 *outErr, const char *elementId,
 			SceInt32 regVal = 0;
 			if (sce_paf_strlen(value) != 0) {
 				SceUInt32 slot = static_cast<SceUInt32>(sce_paf_atoi(value));
-				if (slot >= 0x100) {
+				if (slot > 0xFF) {
 					debugShowMessageDialog(DEBUG_MSG_RANGE_0_255);
 					UIManager::reloadElement(elementId, false);
 					*outErr = DEBUG_ERROR_VALIDATION_FAILED;
@@ -685,13 +673,12 @@ bool DebugVideoPage::onSetValue(SceInt32 *outErr, const char *elementId,
 			return true;
 
 		const char *suffix = elementId + 9;
-		bool setOn = (sce_paf_strcmp(value, "1") == 0);
 		if (sce_paf_strcmp(suffix, "profile_free") == 0)
-			flags = setOn ? (flags | 2u) : (flags & ~2u);
+			flags = sce_paf_strcmp(value, "1") == 0 ? (flags | 2u) : (flags & ~2u);
 		else if (sce_paf_strcmp(suffix, "debug_mode") == 0)
-			flags = setOn ? (flags | 1u) : (flags & ~1u);
+			flags = sce_paf_strcmp(value, "1") == 0 ? (flags | 1u) : (flags & ~1u);
 		else if (sce_paf_strcmp(suffix, "60i_display_mode") == 0)
-			flags = setOn ? (flags | 4u) : (flags & ~4u);
+			flags = sce_paf_strcmp(value, "1") == 0 ? (flags | 4u) : (flags & ~4u);
 
 		*outErr = SceSystemSettingsCore_51A8F9FA()->setInt(
 			"/CONFIG/VIDEO/debug_videoplayer", static_cast<SceInt32>(flags));
@@ -722,9 +709,7 @@ static void onLibgxmRestartConfirm(SceInt32 dialogId, SceInt32 buttonType, void 
 static void showLibgxmRestartDialog(SceInt32 val)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_RESTART_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onLibgxmRestartConfirm,
 				    reinterpret_cast<void *>(static_cast<SceIntPtr>(val)));
 }
@@ -820,7 +805,8 @@ bool DebugLocationPage::onGetValue(SceInt32 *outErr, const char *elementId, Elem
 				static_cast<ListElement *>(elem)->m_items;
 			for (paf::vector<ListItemElement *>::iterator it = items.begin();
 			     it != items.end(); ++it) {
-				if (*SceAppSettings_EECA5057(*it, "id") == "id_device_model_wifi") {
+				if (paf::string(*SceAppSettings_EECA5057(*it, "id")) ==
+				    paf::string("id_device_model_wifi")) {
 					items.erase(it);
 					break;
 				}
@@ -945,12 +931,18 @@ public:
 		} else if (m_mode == 1) {
 			char pathBuf[0x80];
 			sce_paf_memset(pathBuf, 0, sizeof(pathBuf));
-			if (debugDownloadActivationByUrl(pathBuf, sizeof(pathBuf)) != 0)
-				ret = debugDownloadActivationByMtp(pathBuf, sizeof(pathBuf));
-			if (ret == 0) {
-				ret = sceSblLicMgrActivateDevkit(pathBuf);
-				if (ret == (SceInt32)0x800F1302)
-					ret = (SceInt32)0x800F1339;
+			SceInt32 err = debugDownloadActivationByUrl(pathBuf, sizeof(pathBuf));
+			if (err != 0)
+				err = debugDownloadActivationByMtp(pathBuf, sizeof(pathBuf));
+			if (err == 0) {
+				err = sceSblLicMgrActivateDevkit(pathBuf);
+				if (err != 0) {
+					if (err == (SceInt32)0x800F1302)
+						err = (SceInt32)0x800F1339;
+					ret = err;
+				}
+			} else {
+				ret = err;
 			}
 		}
 		paf::thread::Sleep(500);
@@ -982,34 +974,34 @@ static void onDevkitActivateDone(SceInt32 mode, SceInt32 result)
 	case 0:
 		SceShellUtil_636544FB(0);
 		return;
+	case (SceInt32)0x800F1329:
+		debugShowMessageDialog(DEBUG_MSG_ACT_INVALID_STATE);
+		return;
+	case (SceInt32)0x800F1311:
+		debugShowMessageDialog(DEBUG_MSG_ACT_NEWER_REQUIRED);
+		return;
+	case (SceInt32)0x800F1324:
+	case (SceInt32)0x800F1327:
+	case (SceInt32)0x800F1339:
+		debugShowMessageDialog(DEBUG_MSG_ACT_INVALID_FILE);
+		return;
+	case (SceInt32)0x800F1302:
+		debugShowMessageDialog(DEBUG_MSG_ACT_NO_FILE);
+		return;
+	case (SceInt32)0x80540011:
+		debugShowMessageDialog(DEBUG_MSG_ACT_FILE_NOT_FOUND);
+		return;
 	case (SceInt32)0x8054001B:
 	case (SceInt32)0x8054001F:
 	case (SceInt32)0x8054002A:
 	case (SceInt32)0x80540034:
 		debugShowMessageDialog(DEBUG_MSG_ACT_CONNECT_ERR);
 		return;
-	case (SceInt32)0x80540011:
-		debugShowMessageDialog(DEBUG_MSG_ACT_FILE_NOT_FOUND);
-		return;
-	case (SceInt32)0x800F1339:
-	case (SceInt32)0x800F1324:
-	case (SceInt32)0x800F1325:
-	case (SceInt32)0x800F1326:
-	case (SceInt32)0x800F1327:
-	case (SceInt32)0x800F1328:
-	case (SceInt32)0x800F1329:
-		debugShowMessageDialog(DEBUG_MSG_ACT_INVALID_FILE);
-		return;
-	case (SceInt32)0x800F1311:
-		debugShowMessageDialog(DEBUG_MSG_ACT_NEWER_REQUIRED);
-		return;
-	case (SceInt32)0x800F1302:
-		debugShowMessageDialog(DEBUG_MSG_ACT_NO_FILE);
-		return;
 	default:
 		debugShowErrorDialog(result);
 		return;
 	}
+
 }
 
 DebugActivationPage::DebugActivationPage() {}
@@ -1024,36 +1016,41 @@ bool DebugActivationPage::onGetValue(SceInt32 *outErr, const char *elementId, El
 			SceInt32 err = sceSblLicMgrGetUsageTimeLimit(&limitSec);
 			*outErr = err;
 			if (err != 0) {
-				const char *msgKey = NULL;
-				if (err == (SceInt32)0x800F1326)
-					msgKey = "msg_error_lic_enotinitialized";
-				else if (err == (SceInt32)0x800F1329)
-					msgKey = "msg_error_lic_invalid_state";
-				else if (err == (SceInt32)0x80251002)
-					msgKey = "msg_error_rtc_initialized";
-				if (msgKey != NULL) {
-					const wchar_t *wstr = plugin->GetString(paf::IDParam(paf::string(msgKey)));
-					paf::string utf8;
-					paf::common::Utf16ToUtf8(wstr, &utf8);
-					SceAppSettings_5FD4997E(elem, "title", utf8.c_str());
+				switch (err) {
+				case (SceInt32)0x800F1326:
+					SceAppSettings_5FD4997E(
+						elem, "title",
+						EncodedText(plugin->GetString(paf::IDParam(
+							"msg_error_lic_enotinitialized"))).utf8());
+					break;
+				case (SceInt32)0x800F1329:
+					SceAppSettings_5FD4997E(
+						elem, "title",
+						EncodedText(plugin->GetString(paf::IDParam(
+							"msg_error_lic_invalid_state"))).utf8());
+					break;
+				case (SceInt32)0x80251002:
+					SceAppSettings_5FD4997E(
+						elem, "title",
+						EncodedText(plugin->GetString(paf::IDParam(
+							"msg_error_rtc_initialized"))).utf8());
+					break;
 				}
 			} else {
-				char buf[0x80];
-				sce_paf_memset(buf, 0, sizeof(buf));
+				char buf[0x80] = {0};
 				if (limitSec != 0) {
 					SceUInt32 days = limitSec / 86400u;
 					SceUInt32 hours = (limitSec % 86400u) / 3600u;
 					SceUInt32 rem = (limitSec % 86400u) % 3600u;
-					const wchar_t *prefix = plugin->GetString(paf::IDParam(DEBUG_MSG_EXPIRE_DATE));
-					paf::string utf8;
-					paf::common::Utf16ToUtf8(prefix, &utf8);
 					sce_paf_snprintf(buf, sizeof(buf), "%s%d day + %02d:%02d:%02d",
-							 utf8.c_str(), days, hours, rem / 60u, rem % 60u);
+							 EncodedText(plugin->GetString(paf::IDParam(
+								 DEBUG_MSG_EXPIRE_DATE))).utf8(),
+							 days, hours, rem / 60u, rem % 60u);
 				} else {
-					const wchar_t *exp = plugin->GetString(paf::IDParam(DEBUG_MSG_EXPIRED));
-					paf::string utf8;
-					paf::common::Utf16ToUtf8(exp, &utf8);
-					sce_paf_snprintf(buf, sizeof(buf), "%s", utf8.c_str());
+					/* Sony's bug: the text is freed before it is formatted */
+					const char *expired = EncodedText(plugin->GetString(
+						paf::IDParam(DEBUG_MSG_EXPIRED))).utf8();
+					sce_paf_snprintf(buf, sizeof(buf), expired);
 				}
 				SceAppSettings_5FD4997E(elem, "title", buf);
 			}
@@ -1063,8 +1060,7 @@ bool DebugActivationPage::onGetValue(SceInt32 *outErr, const char *elementId, El
 			SceUInt8 key[0x14];
 			sce_paf_memset(key, 0, sizeof(key));
 			if (sceSblLicMgrGetActivationKey(key) == 0) {
-				char buf[0x40];
-				sce_paf_memset(buf, 0, sizeof(buf));
+				char buf[0x40] = {0};
 				sce_paf_snprintf(buf, sizeof(buf),
 						 "%02x%02x%02x%02x-%02x%02x%02x%02x-%02x%02x%02x%02x-"
 						 "%02x%02x%02x%02x-%02x%02x%02x%02x",

@@ -22,26 +22,17 @@ public:
 	}
 };
 
-class AvatarFetchCb : public PsnAsyncCallback {
-public:
-	explicit AvatarFetchCb(PsnAvatarPage *page) : m_page(page) {}
-	virtual ~AvatarFetchCb() {}
-	virtual void onComplete(SceInt32 result);
-
-	PsnAvatarPage *m_page;
-};
-
 class PsnAvatarPage : public PsnPageHandlerBase {
 public:
 	PsnAvatarPage();
 	virtual ~PsnAvatarPage();
 
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual void onPageClose(void);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget);
 
 	void populateAvatarList(paf::ui::Widget *container);
@@ -92,10 +83,10 @@ void PsnAvatarPage::onPageInit(void)
 		psnAccountManagerFetchAvatarCategories2,
 		psnAccountManagerFetchAvatarCategories3
 	};
-	psnPageInitSteps(this, kSteps, 5);
+	initSteps(kSteps, 5);
 }
 
-void PsnAvatarPage::onPreCreate(void)
+SceInt32 PsnAvatarPage::onPreCreate(void)
 {
 	if (m_imageCache == NULL) {
 		PsnImageCacheParam param;
@@ -109,7 +100,8 @@ void PsnAvatarPage::onPreCreate(void)
 	if (psnImageCacheGetHandle(m_imageCache) != NULL)
 		psnReloadPage();
 	else
-		psnPopPage(this);
+		popPage();
+	return 0;
 }
 
 void PsnAvatarPage::onPageClose(void)
@@ -123,7 +115,7 @@ void PsnAvatarPage::onPageClose(void)
 
 SceInt32 PsnAvatarPage::onCheckVisible(const char *, bool *visible)
 {
-	*visible = psnIsAccountDataReady();
+	*visible = isInitialized();
 	return 0;
 }
 
@@ -167,19 +159,15 @@ void PsnAvatarPage::populateAvatarList(paf::ui::Widget *container)
 
 	SceInt32 count = psnAccountManagerGetAvatarCount(s_avatarCategoryIdx);
 	if (catId == 99 && count == 0) {
-		psnSetStaticText(this, container, 0x28CF3186u, 0);
+		setStaticText(container, 0x28CF3186u, 232.0f, false);
 		return;
 	}
 
-	paf::IDParam listId(0x2CBC58BAu);
-	paf::ui::Widget *listWidget = container->FindChild(listId, 0);
-	if (listWidget == NULL && g_psnPlugin != NULL) {
-		paf::IDParam tmplId(0x2D1B3B8Cu); /* template_avatar_list */
-		paf::Plugin::TemplateOpenParam openParam;
-		if (g_psnPlugin->TemplateOpen(container, tmplId, openParam) != 0)
-			return;
-		listWidget = container->FindChild(listId, 0);
-	}
+	if (container->FindChild(paf::IDParam(0x2CBC58BAu), 0) == NULL &&
+	    g_psnPlugin->TemplateOpen(container, paf::IDParam(0x2D1B3B8Cu), /* template_avatar_list */
+				      paf::Plugin::TemplateOpenParam()) != 0)
+		return;
+	paf::ui::Widget *listWidget = container->FindChild(paf::IDParam(0x2CBC58BAu), 0);
 	if (listWidget != NULL) {
 		PsnGridListViewParam gridParam;
 		gridParam.plugin = g_psnPlugin;
@@ -188,14 +176,15 @@ void PsnAvatarPage::populateAvatarList(paf::ui::Widget *container)
 		gridParam.cacheHandle = psnImageCacheGetHandle(m_imageCache);
 		gridParam.itemTemplateHash = 0xBC7142FCu; /* template_avatar_item */
 		gridParam.itemCount = psnAccountManagerGetAvatarCount(s_avatarCategoryIdx);
-		gridParam.cellWidth = 112.0f;
-		gridParam.cellHeight = 112.0f;
+		gridParam.cellSize = paf::math::v2(112.0f, 112.0f);
 		gridParam.columns = 6;
 		gridParam.getInfoFn = avatarGetItemInfo;
 		gridParam.requestRangeFn = avatarRequestRange;
 		gridParam.onSelectFn = avatarOnItemSelected;
 		gridParam.onErrorFn = avatarOnItemError;
 		psnSetupImageGridListView(&gridParam);
+		if (m_categoryWidget != NULL)
+			m_categoryWidget->SetFocusDirectionWidget(1, listWidget);
 	}
 	paf::ui::Box *box = static_cast<paf::ui::Box *>(container);
 	paf::ui::Box::LayoutVars vars = box->m_layout_vars;
@@ -203,27 +192,31 @@ void PsnAvatarPage::populateAvatarList(paf::ui::Widget *container)
 	box->SetLayoutVars(vars);
 }
 
-void PsnAvatarPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnAvatarPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
 	if (sce_paf_strcmp(elementId, "avatar_category") == 0) {
-		paf::IDParam valId(0x4C5DFE96u); /* menuitem_value */
-		paf::ui::Widget *valWidget = widget->FindChild(valId, 0);
+		paf::ui::Widget *valWidget =
+			widget->FindChild(paf::IDParam(0x4C5DFE96u), 0); /* menuitem_value */
 		m_categoryWidget = valWidget;
 		if (valWidget != NULL) {
+			valWidget->SetAlign(0, valWidget->m_align_y, valWidget->m_align_z, NULL);
 			paf::math::v4 size = *valWidget->GetSize(0);
 			size.set_x(800.0f);
 			valWidget->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
 		}
-		return;
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "avatar_list") == 0) {
 		if (psnAccountManagerHasAvatarCategory(s_avatarCategoryIdx)) {
 			populateAvatarList(widget);
 		} else if (!m_fetching) {
 			m_fetching = true;
-			psnAccountManagerFetchAvatarRange(s_avatarCategoryIdx, 0, 18, new AvatarFetchCb(this));
+			psnAccountManagerFetchAvatarRange(s_avatarCategoryIdx, 0, 18, 
+				new PsnMemberCallback<PsnAvatarPage>(this,
+					&PsnAvatarPage::onAvatarFetchComplete));
 		}
 	}
+	return 0;
 }
 
 static void enqueueAvatarDummyJob(void)
@@ -271,28 +264,28 @@ static void avatarOnItemSelected(SceInt32 idx)
 	PsnAvatarItemInfo info;
 	if (psnAccountManagerGetAvatarInfo(static_cast<SceInt32>(s_avatarCategoryIdx), idx, &info) != 0)
 		return;
-	psnNotifyProfilePanelChanged();
+	psnLockInput();
 	s_activeAvatarPage->m_selected = true;
 	if (s_avatarSelectCb != NULL)
 		s_avatarSelectCb(info.id, info.url);
-	psnPopPage(s_activeAvatarPage);
+	s_activeAvatarPage->popPage();
 }
 
 static void avatarOnItemError(SceInt32 err)
 {
 	if (s_activeAvatarPage != NULL) {
-		psnShowErrorDialog(err, NULL);
-		psnPopPage(s_activeAvatarPage);
+		psnShowErrorDialog(err,
+			new PsnPageDialogHandler(s_activeAvatarPage, &PsnPageHandlerBase::popPage));
 	}
 }
 
 void PsnAvatarPage::onAvatarFetchComplete(SceInt32 result)
 {
-	if (!psnIsCurrentPageTop())
+	if (!psnIsPageOpen(this))
 		return;
 	m_fetching = false;
 	if (result == static_cast<SceInt32>(0x80AF0021u)) {
-		psnAbortAllJobs();
+		psnAccountManagerStop();
 		enqueueAvatarDummyJob();
 		return;
 	}
@@ -300,16 +293,8 @@ void PsnAvatarPage::onAvatarFetchComplete(SceInt32 result)
 		enqueueAvatarDummyJob();
 		return;
 	}
-	if (s_activeAvatarPage != NULL) {
-		psnShowErrorDialog(result, NULL);
-		psnPopPage(s_activeAvatarPage);
-	}
-}
-
-void AvatarFetchCb::onComplete(SceInt32 result)
-{
-	if (m_page != NULL)
-		m_page->onAvatarFetchComplete(result);
+	psnShowErrorDialog(result,
+		new PsnPageDialogHandler(s_activeAvatarPage, &PsnPageHandlerBase::popPage));
 }
 
 PsnPageHandlerBase *psnCreateAvatarPage(void)

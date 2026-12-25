@@ -13,54 +13,37 @@ PsnFormPageBase::PsnFormPageBase()
 {
 }
 
-void PsnFormPageBase::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+/* the button's text does not fit its width in the language */
+static inline bool isLongTextLocale(void)
 {
-	paf::Plugin *plugin = g_psnPlugin;
+	SceInt32 locale = psnAccountManagerGetLocale();
+	if (psnIsVitaTv())
+		return locale == 8 || locale == 2 || locale == 5 || locale == 16;
+	return locale == 8;
+}
+
+SceInt32 PsnFormPageBase::setupFormWidget(const char *elementId, paf::ui::Widget *widget)
+{
 	if (sce_paf_strcmp(elementId, "cancel") == 0) {
-		SceInt32 locale = psnAccountManagerGetLocale();
-		bool isTv = psnIsVitaTv();
-		if (isTv ? (locale == 8 || locale == 2 || locale == 5 || locale == 16) : (locale == 8))
+		if (isLongTextLocale())
 			widget->DeleteEventCallback(0x00100004, NULL, NULL);
-		psnAdjustButtonStyle(this, elementId, widget);
-		if (plugin != NULL) {
-			paf::IDParam id(0xADCD9ADFu); /* msg_cancel_vb */
-			const wchar_t *str = plugin->GetString(id);
-			if (str != NULL) {
-				paf::wstring ws(str);
-				widget->SetString(ws);
-			}
-		}
+		adjustButtonStyle(elementId, widget);
+		widget->SetString(g_psnPlugin->GetString(paf::IDParam(0xADCD9ADFu))); /* msg_cancel_vb */
 		psnSetButtonSound(widget, 0xC17D7980u); /* _common_sound_button_cancel */
-		return;
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "policies") == 0) {
-		psnAdjustButtonStyle(this, elementId, widget);
-		if (plugin != NULL) {
-			paf::IDParam id(0x7E704BABu); /* msg_pp */
-			const wchar_t *str = plugin->GetString(id);
-			if (str != NULL) {
-				paf::wstring ws(str);
-				widget->SetString(ws);
-			}
-		}
+		adjustButtonStyle(elementId, widget);
+		widget->SetString(g_psnPlugin->GetString(paf::IDParam(0x7E704BABu))); /* msg_pp */
 		psnSetButtonSound(widget, 0x20413274u); /* _common_sound_button_enter */
 		m_policiesBtn = widget;
 	}
 	if (sce_paf_strcmp(elementId, "send") == 0) {
-		SceInt32 locale = psnAccountManagerGetLocale();
-		bool isTv = psnIsVitaTv();
-		if (isTv ? (locale == 8 || locale == 2 || locale == 5 || locale == 16) : (locale == 8))
+		if (isLongTextLocale())
 			widget->DeleteEventCallback(0x00100004, NULL, NULL);
-		psnAdjustButtonStyle(this, elementId, widget);
+		adjustButtonStyle(elementId, widget);
 		m_sendButton = widget;
-		if (plugin != NULL) {
-			paf::IDParam id(0x1D41314Fu); /* msg_confirm_kakutei */
-			const wchar_t *str = plugin->GetString(id);
-			if (str != NULL) {
-				paf::wstring ws(str);
-				widget->SetString(ws);
-			}
-		}
+		widget->SetString(g_psnPlugin->GetString(paf::IDParam(0x1D41314Fu))); /* msg_confirm_kakutei */
 		psnSetButtonSound(widget, 0x20413274u); /* _common_sound_button_enter */
 		paf::ui::ButtonBase *btn = static_cast<paf::ui::ButtonBase *>(m_sendButton);
 		if (m_sendEnabled)
@@ -72,11 +55,14 @@ void PsnFormPageBase::onPostCreate(const char *elementId, paf::ui::Widget *widge
 		paf::ui::Widget *holder = new paf::ui::Widget(m_sendButton, NULL);
 		paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 		holder->SetSize(zero, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		holder->SetAnchor(1, holder->m_anchor_y, holder->m_anchor_z, NULL);
 		m_policiesBtn->SetParent(holder, NULL, 0);
+		m_policiesBtn->SetAlign(2, m_policiesBtn->m_align_y, m_policiesBtn->m_align_z, NULL);
 		paf::math::v4 pos = m_policiesBtn->GetPos(0, NULL, zero);
 		pos.set_x(-16.0f);
 		m_policiesBtn->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	}
+	return 0;
 }
 
 void PsnFormPageBase::enableSendButton(void)
@@ -95,7 +81,7 @@ void PsnFormPageBase::disableSendButton(void)
 	}
 }
 
-SceInt32 PsnFormPageBase::onPress(const char *elementId, const char *, paf::ui::Widget *)
+SceInt32 PsnFormPageBase::pressFormButton(const char *elementId)
 {
 	if (sce_paf_strcmp(elementId, "send") == 0) {
 		onSend();
@@ -115,14 +101,14 @@ void PsnFormPageBase::onSendComplete(SceInt32 result, bool forceSignin)
 		static_cast<paf::ui::ButtonBase *>(m_sendButton)->Disable(false);
 		m_sendEnabled = false;
 		if (forceSignin) {
-			psnForceSignin(this);
+			backToMainPage();
 			return;
 		}
-		psnPopPage(this);
+		popPage();
 		return;
 	}
 	if (result == PSN_ERR_INVALID_STATE) {
-		psnPopPage(this);
+		popPage();
 		return;
 	}
 	if (result == static_cast<SceInt32>(0x80550F93u) &&
@@ -133,7 +119,7 @@ void PsnFormPageBase::onSendComplete(SceInt32 result, bool forceSignin)
 		return;
 	}
 	if (psnAccountManagerIsSessionError(result)) {
-		psnForceSignin(this);
+		backToMainPage();
 		return;
 	}
 	if (result != static_cast<SceInt32>(0x80AF0021u))

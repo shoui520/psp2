@@ -23,7 +23,7 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> TwitterVisualizerFactory::crea
 
 paf::math::v4 TwitterVisualizerFactory::getVisualSize()
 {
-	return paf::math::v4(960.0f, 84.0f, 0.0f, 0.0f);
+	return paf::math::v4(80.0f, 80.0f, 80.0f, 80.0f);
 }
 
 TwitterLoadListJob::TwitterLoadListJob(AppConfigCellSource *source)
@@ -33,19 +33,18 @@ TwitterLoadListJob::TwitterLoadListJob(AppConfigCellSource *source)
 
 SceInt32 TwitterLoadListJob::Run()
 {
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx != NULL)
-		ctx->loadParentalConfig();
+	TwitterSettingsContext::getInstance()->loadParentalConfig();
 
 	AppInfoSClientG client;
 	LsdbQueryCondition cond;
 	cond.key = 0x5142196Bu;
 	cond.op = 3;
 	cond.mask = 0x60;
-	LsdbValue val;
-	val.type = 0;
-	val.integer = 0x60;
-	cond.values.push_back(val);
+	{
+		LsdbValue value;
+		value.integer = 0x60;
+		cond.values.push_back(value);
+	}
 
 	paf::vector<paf::string> titleIds;
 	client.Initialize();
@@ -54,15 +53,17 @@ SceInt32 TwitterLoadListJob::Run()
 		return ret;
 
 	m_titleIds.clear();
-	for (SceUInt32 i = 0; i < titleIds.size(); ++i)
-		m_titleIds.push_back(titleIds[i]);
-	m_titleIds.push_back(paf::string("@Delete@"));
+	for (paf::vector<paf::string>::iterator it = titleIds.begin(); it != titleIds.end(); ++it) {
+		paf::string titleId(*it);
+		m_titleIds.push_back(titleId);
+	}
+	m_titleIds.push_back("@Delete@");
 	paf::thread::Sleep(200);
 	return ret;
 }
 
 TwitterCellSource::TwitterCellSource(paf::Plugin *plugin)
-	: AppConfigCellSource(paf::common::SharedPtr<AppConfigVisualizerFactory>(
+	: AppConfigCellSource(paf::common::SharedPtr<TwitterVisualizerFactory>(
 		new TwitterVisualizerFactory(plugin)))
 {
 }

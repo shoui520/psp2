@@ -20,6 +20,7 @@ extern void showSystemError(SceInt32 err, SceInt32 mode);
 #include <widget/core/handler.h>
 #include <rtc/rtc.h>
 #include <vshbridge.h>
+#include "../common/encoded_text.h"
 #if FW_TYPE_TOOL
 #include <buffer/buffer.h>
 #include <file/localfile.h>
@@ -110,8 +111,7 @@ SceInt32 debugAdClockResetNetwork(void)
 
 void debugAdClockCreateWidget(paf::ui::Widget *parent)
 {
-	SceDateTime dt;
-	sce_paf_memset(&dt, 0, sizeof(dt));
+	SceDateTime dt = {0};
 	dt.month = 1;
 	dt.day = 1;
 
@@ -129,8 +129,7 @@ void debugAdClockCreateWidget(paf::ui::Widget *parent)
 		SceRtcTick localTick;
 		localTick.tick = 0;
 		if (sceRtcConvertUtcToLocalTime(&utc, &localTick) == 0) {
-			SceDateTime localDt;
-			sce_paf_memset(&localDt, 0, sizeof(localDt));
+			SceDateTime localDt = {0};
 			if (sceRtcSetTick(&localDt, &localTick) == 0)
 				dt = localDt;
 		}
@@ -169,8 +168,7 @@ SceInt32 debugAdClockOnButton(bool isCancel)
 
 	SceInt32 err = 0;
 	if (!isCancel) {
-		SceDateTime dt;
-		sce_paf_memset(&dt, 0, sizeof(dt));
+		SceDateTime dt = {0};
 		dt.month = 1;
 		dt.day = 1;
 		s_adClockView->GetSelectedDateTime(&dt);
@@ -197,18 +195,11 @@ SceInt32 debugAdClockOnButton(bool isCancel)
 
 static inline __attribute__((always_inline)) void setHexTextWidget(paf::ui::Widget *root, SceUInt32 idHash, SceUInt16 value)
 {
-	paf::ui::Text *text = NULL;
-	if (root->FindChild(paf::IDParam(idHash), 0) != NULL) {
-		paf::ui::Widget *w = root->FindChild(paf::IDParam(idHash), 0);
-		if (w->IsInherit(paf::ui::Text::TypeName()))
-			text = static_cast<paf::ui::Text *>(root->FindChild(paf::IDParam(idHash), 0));
-	}
+	paf::ui::Text *text = SETTINGS_WIDGET_CAST(paf::ui::Text, root->FindChild(paf::IDParam(idHash), 0));
 	if (text != NULL) {
 		char buf[8];
 		sce_paf_snprintf(buf, 5, "%04X", value);
-		paf::wstring wstr;
-		paf::common::Utf8ToUtf16(buf, &wstr);
-		text->SetString(wstr);
+		text->SetString(EncodedText(buf).utf16());
 	}
 }
 
@@ -235,9 +226,9 @@ void debugCreateSystemHardwareInfoWidget(paf::ui::Widget *parent)
 		sce_paf_free(touchInfo);
 	}
 
-	SceUInt16 *motionInfo = static_cast<SceUInt16 *>(sce_paf_malloc(0x10));
+	SceUInt16 *motionInfo = static_cast<SceUInt16 *>(sce_paf_malloc(0x2C));
 	if (motionInfo != NULL) {
-		sce_paf_memset(motionInfo, 0, 0x10);
+		sce_paf_memset(motionInfo, 0, 0x2C);
 		if (sceMotionDevGetDeviceInfo(motionInfo) == 0) {
 			setHexTextWidget(parent, DEBUG_ID_MOTION_VER0, motionInfo[0]);
 			setHexTextWidget(parent, DEBUG_ID_MOTION_VER1, motionInfo[1]);
@@ -266,21 +257,16 @@ struct NatTraversalInfo {
 
 static inline __attribute__((always_inline)) paf::ui::Text *findInfoRowText(paf::ui::Widget *listRoot, SceInt32 rowIdx, SceUInt32 childHash)
 {
-	paf::ui::Widget *row = listRoot->GetChild(rowIdx);
-	if (row == NULL || !row->IsInherit(paf::ui::Widget::TypeName()))
+	paf::ui::Widget *row = SETTINGS_WIDGET_CAST(paf::ui::Widget, listRoot->GetChild(rowIdx));
+	if (row == NULL)
 		return NULL;
-	if (row->FindChild(paf::IDParam(childHash), 0) != NULL) {
-		paf::ui::Widget *w = row->FindChild(paf::IDParam(childHash), 0);
-		if (w->IsInherit(paf::ui::Text::TypeName()))
-			return static_cast<paf::ui::Text *>(row->FindChild(paf::IDParam(childHash), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(paf::ui::Text, row->FindChild(paf::IDParam(childHash), 0));
 }
 
 static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 {
-	paf::ui::Widget *listRoot = parent->GetChild(0);
-	if (listRoot == NULL || !listRoot->IsInherit(paf::ui::Widget::TypeName()))
+	paf::ui::Widget *listRoot = SETTINGS_WIDGET_CAST(paf::ui::Widget, parent->GetChild(0));
+	if (listRoot == NULL)
 		return;
 
 	NatTraversalInfo *info = static_cast<NatTraversalInfo *>(sce_paf_malloc(sizeof(NatTraversalInfo)));
@@ -295,12 +281,17 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 		/* Row 0: STUN status */
 		paf::ui::Text *row0 = findInfoRowText(listRoot, 0, DEBUG_ID_INFO_VALUE);
 		if (row0 != NULL) {
-			if (info->stunStatus == 0)
+			switch (info->stunStatus) {
+			case 0:
 				val = L"Checking...";
-			else if (info->stunStatus == 1)
+				break;
+			case 1:
 				val = L"Failed";
-			else if (info->stunStatus == 2)
+				break;
+			case 2:
 				val = L"Succeeded";
+				break;
+			}
 			row0->SetString(val);
 		}
 		val.clear();
@@ -308,14 +299,20 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 		/* Row 1: NAT type */
 		paf::ui::Text *row1 = findInfoRowText(listRoot, 1, DEBUG_ID_INFO_VALUE);
 		if (row1 != NULL) {
-			if (info->natType == 3)
+			switch (info->natType) {
+			case 3:
 				val = L"Type1";
-			else if (info->natType == 4)
+				break;
+			case 4:
 				val = L"Type2";
-			else if (info->natType == 5)
+				break;
+			case 5:
 				val = L"Type3";
-			else
+				break;
+			default:
 				val = L"-";
+				break;
+			}
 			row1->SetString(val);
 		}
 
@@ -325,9 +322,7 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 			if (info->stunStatus == 2) {
 				char ipBuf[16];
 				sceNetInetNtop(2, &info->mappedAddr, ipBuf, sizeof(ipBuf));
-				paf::wstring wstr;
-				paf::common::Utf8ToUtf16(ipBuf, &wstr);
-				row2->SetString(wstr);
+				row2->SetString(EncodedText(ipBuf).utf16());
 			} else {
 				row2->SetString(paf::wstring(L"-"));
 			}
@@ -338,12 +333,17 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 		paf::ui::Text *row3 = findInfoRowText(listRoot, 3, DEBUG_ID_INFO_VALUE);
 		if (row3 != NULL) {
 			if (info->stunStatus == 2) {
-				if (info->mappingPolicy == 0)
+				switch (info->mappingPolicy) {
+				case 0:
 					val = L"Endpoint Independent";
-				else if (info->mappingPolicy == 1)
+					break;
+				case 1:
 					val = L"Address Dependent";
-				else if (info->mappingPolicy == 2)
+					break;
+				case 2:
 					val = L"Address and Port Dependent";
+					break;
+				}
 				row3->SetString(val);
 			} else {
 				row3->SetString(paf::wstring(L"-"));
@@ -355,10 +355,14 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 		paf::ui::Text *row4 = findInfoRowText(listRoot, 4, DEBUG_ID_INFO_VALUE);
 		if (row4 != NULL) {
 			if (info->stunStatus == 2) {
-				if (info->portPreservation == 0)
+				switch (info->portPreservation) {
+				case 0:
 					val = L"False";
-				else if (info->portPreservation == 1)
+					break;
+				case 1:
 					val = L"True";
+					break;
+				}
 				row4->SetString(val);
 			} else {
 				row4->SetString(paf::wstring(L"-"));
@@ -371,9 +375,7 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 			if (info->stunStatus == 2) {
 				char deltaBuf[0x20];
 				sce_paf_snprintf(deltaBuf, sizeof(deltaBuf), "%d", info->delta);
-				paf::wstring wstr;
-				paf::common::Utf8ToUtf16(deltaBuf, &wstr);
-				row5->SetString(wstr);
+				row5->SetString(EncodedText(deltaBuf).utf16());
 			} else {
 				row5->SetString(paf::wstring(L"-"));
 			}
@@ -384,7 +386,7 @@ static void updateNatTraversalInfoValues(paf::ui::Widget *parent)
 
 static void initNatTraversalInfoLabels(paf::ui::Widget *parent, paf::Plugin *plugin)
 {
-	static const char *kLabelKeys[6] = {
+	const char *kLabelKeys[6] = {
 		"msg_stun_status",
 		"msg_nat_type",
 		"msg_mapped_address",
@@ -393,15 +395,14 @@ static void initNatTraversalInfoLabels(paf::ui::Widget *parent, paf::Plugin *plu
 		"msg_delta"
 	};
 
-	paf::ui::Widget *listRoot = parent->GetChild(0);
-	if (listRoot == NULL || !listRoot->IsInherit(paf::ui::Widget::TypeName()))
+	paf::ui::Widget *listRoot = SETTINGS_WIDGET_CAST(paf::ui::Widget, parent->GetChild(0));
+	if (listRoot == NULL)
 		return;
 
 	for (SceInt32 i = 0; i < 6; ++i) {
 		paf::ui::Text *label = findInfoRowText(listRoot, i, DEBUG_ID_INFO_LABEL);
 		if (label != NULL) {
-			const wchar_t *str = plugin->GetString(paf::IDParam(paf::string(kLabelKeys[i])));
-			label->SetString(paf::wstring(str));
+			label->SetString(paf::wstring(plugin->GetString(paf::IDParam(kLabelKeys[i]))));
 		}
 	}
 }
@@ -497,7 +498,7 @@ static SceInt32 actMtpHttpGetToFile(const char *url, const char *dstPath)
 
 SceInt32 debugDownloadActivationByUrl(char *outPath, SceSize outSize)
 {
-	static const char kDstPath[] = "ur0:/temp/activation/vita_activation.afv";
+	static const char *const kDstPath = "ur0:/temp/activation/vita_activation.afv";
 	if (outSize < sce_paf_strlen(kDstPath) + 1)
 		return (SceInt32)0x80010016;
 
@@ -511,9 +512,10 @@ SceInt32 debugDownloadActivationByUrl(char *outPath, SceSize outSize)
 		if (ret >= 0 || ret == (SceInt32)0x80010011) {
 			ret = actMtpHttpGetToFile("file:///package/activate/vita_activation.afv", kDstPath);
 			if (ret >= 0) {
-				SceSize len = sce_paf_strlen(kDstPath);
-				sce_paf_memcpy(outPath, kDstPath, len);
-				outPath[len] = '\0';
+				sce_paf_memcpy(outPath, kDstPath, sce_paf_strlen(kDstPath));
+				outPath[sce_paf_strlen(kDstPath)] = '\0';
+			} else {
+				sce_paf_printf_dummy();
 			}
 		}
 	}
@@ -562,8 +564,7 @@ struct ActMtpElemName {
 class ActMtpObjectStatusHandler : public bXCe::Sax::DocumentHandler {
 public:
 	ActMtpObjectStatusHandler(ActMtpObjectCallback cb, void *userData)
-		: m_ohfiParent(0), m_index(0), m_ohfi(0), m_size(0),
-		  m_callback(cb), m_userData(userData)
+		: m_callback(cb), m_userData(userData)
 	{
 	}
 
@@ -611,19 +612,23 @@ public:
 		    sce_paf_strncmp("dir_path", name, cmpLen) == 0 ||
 		    sce_paf_strncmp("size", name, cmpLen) == 0)
 			return 0;
-		if (sce_paf_strncmp("dirFilePath", name, cmpLen) == 0 ||
-		    sce_paf_strncmp("dirPath", name, cmpLen) == 0) {
+		if (sce_paf_strncmp("dirFilePath", name, cmpLen) == 0) {
 			m_dirPath = m_text;
 			return 0;
 		}
 		if (sce_paf_strncmp("numOfItems", name, cmpLen) == 0 ||
-		    sce_paf_strncmp("objectMetadata", name, cmpLen) == 0 ||
-		    sce_paf_strncmp("drm", name, cmpLen) == 0 ||
+		    sce_paf_strncmp("objectMetadata", name, cmpLen) == 0)
+			return 0;
+		if (sce_paf_strncmp("dirPath", name, cmpLen) == 0) {
+			m_dirPath = m_text;
+			return 0;
+		}
+		if (sce_paf_strncmp("drm", name, cmpLen) == 0 ||
 		    sce_paf_strncmp("file", name, cmpLen) == 0 ||
 		    sce_paf_strncmp("thumbnail", name, cmpLen) == 0)
 			return 0;
 
-		static const ActMtpElemName kElemNames[7] = {
+		const ActMtpElemName kElemNames[7] = {
 			{ "dir", 3 },
 			{ "container", 9 },
 			{ "folder", 6 },
@@ -634,8 +639,10 @@ public:
 		};
 		for (int i = 0; i < 7; i++) {
 			if (sce_paf_strncmp(kElemNames[i].name, name, kElemNames[i].len) == 0) {
-				m_kind.assign(kElemNames[i].name, sce_paf_strlen(kElemNames[i].name));
-				notifyEntry();
+				if (kElemNames[i].name != NULL) {
+					m_kind = kElemNames[i].name;
+					notifyEntry();
+				}
 				break;
 			}
 		}
@@ -656,42 +663,40 @@ private:
 	static SceUInt32 parseDecimalAttr(const bXCe::Attr *attr)
 	{
 		const char *val = attr->getValue();
+		SceUInt32 num = 0;
 		if (attr->getValueLength() != 0 && val[0] >= '0' && val[0] <= '9')
-			return static_cast<SceUInt32>(sce_paf_atoi(val));
-		return 0;
+			num = static_cast<SceUInt32>(sce_paf_atoi(val));
+		else
+			sce_paf_printf_dummy();
+		return num;
 	}
 
 	bool parseCommonAttr(const char *name, SceSize len, const bXCe::Attr *attr)
 	{
-		if (sce_paf_strncmp(name, "ohfiParent", len) == 0 ||
-		    sce_paf_strncmp(name, "objectHandleForInitiatorParent", len) == 0) {
+		if (sce_paf_strncmp(name, "ohfiParent", len) == 0) {
 			m_ohfiParent = parseDecimalAttr(attr);
-			return true;
-		}
-		if (sce_paf_strncmp(name, "ohfi", len) == 0 ||
-		    sce_paf_strncmp(name, "objectHandleForInitiator", len) == 0) {
+		} else if (sce_paf_strncmp(name, "objectHandleForInitiatorParent", len) == 0) {
+			m_ohfiParent = parseDecimalAttr(attr);
+		} else if (sce_paf_strncmp(name, "ohfi", len) == 0) {
 			m_ohfi = parseDecimalAttr(attr);
-			return true;
-		}
-		if (sce_paf_strncmp(name, "containerType", len) == 0 ||
-		    sce_paf_strncmp(name, "subtitle", len) == 0 ||
-		    sce_paf_strncmp(name, "origin", len) == 0 ||
-		    sce_paf_strncmp(name, "createdDate", len) == 0)
-			return true;
-		if (sce_paf_strncmp(name, "title", len) == 0) {
+		} else if (sce_paf_strncmp(name, "objectHandleForInitiator", len) == 0) {
+			m_ohfi = parseDecimalAttr(attr);
+		} else if (sce_paf_strncmp(name, "containerType", len) == 0) {
+		} else if (sce_paf_strncmp(name, "title", len) == 0) {
 			m_title.append(attr->getValue(), attr->getValueLength());
-			return true;
-		}
-		if (sce_paf_strncmp(name, "size", len) == 0) {
+		} else if (sce_paf_strncmp(name, "subtitle", len) == 0) {
+		} else if (sce_paf_strncmp(name, "size", len) == 0) {
 			m_size = sce_paf_atoll(attr->getValue());
-			return true;
-		}
-		if (sce_paf_strncmp(name, "index", len) == 0) {
+		} else if (sce_paf_strncmp(name, "index", len) == 0) {
 			m_index = static_cast<SceUInt32>(sce_paf_atoi(attr->getValue()));
-			return true;
+		} else if (sce_paf_strncmp(name, "origin", len) == 0 ||
+			   sce_paf_strncmp(name, "createdDate", len) == 0) {
+		} else {
+			return false;
 		}
-		return false;
+		return true;
 	}
+
 
 	void parseGameAttrs(const bXCe::AttributeList *attrList)
 	{
@@ -739,9 +744,6 @@ private:
 			entry.itemType = 5;
 		else if (sce_paf_strcmp(k, "game") == 0)
 			entry.itemType = 6;
-		else
-			entry.itemType = 0;
-		entry.attribute = 0;
 		m_callback(&entry, m_userData);
 	}
 
@@ -881,8 +883,8 @@ static SceInt32 actMtpGetObjectOhfi(int parentOhfi, const char *name, int nameSi
 
 SceInt32 debugDownloadActivationByMtp(char *outPath, SceSize outSize)
 {
-	static const char kDstPath[] = "ur0:/temp/activation/vita_activation.afv";
-	static const char kSrcName[] = "activate/vita_activation.pkg";
+	static const char *const kDstPath = "ur0:/temp/activation/vita_activation.afv";
+	static const char *const kSrcName = "activate/vita_activation.pkg";
 	int ohfi = 0;
 
 	if (outSize < sce_paf_strlen(kDstPath) + 1)
@@ -931,9 +933,8 @@ SceInt32 debugDownloadActivationByMtp(char *outPath, SceSize outSize)
 					ret = -1;
 				}
 				if (ret >= 0) {
-					SceSize len = sce_paf_strlen(kDstPath);
-					sce_paf_memcpy(outPath, kDstPath, len);
-					outPath[len] = '\0';
+					sce_paf_memcpy(outPath, kDstPath, sce_paf_strlen(kDstPath));
+					outPath[sce_paf_strlen(kDstPath)] = '\0';
 				}
 			}
 		}

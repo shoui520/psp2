@@ -242,42 +242,23 @@ void Commerce2JobItem::Finish(SceInt32 result)
 
 /* ---- PAF HttpFile job client (0x8106fa50..0x81070870) ---- */
 
-class PsnHttpJobItem : public paf::job::JobItem {
-public:
-	PsnHttpJobItem(PsnHttpClient *owner, const char *url, SceInt32 flags, PsnHttpCallback *cb)
-		: paf::job::JobItem("ScePSNSettingsHttp", NULL),
-		  m_owner(owner),
-		  m_alloc(owner->m_alloc),
-		  m_url(url),
-		  m_flags(flags),
-		  m_cb(cb)
-	{
+inline PsnHttpJobItem::PsnHttpJobItem(PsnHttpClient *owner, const char *url, SceInt32 flags, PsnHttpCallback *cb)
+	: paf::job::JobItem("ScePSNSettingsHttp", NULL),
+	  m_owner(owner),
+	  m_alloc(owner->m_alloc),
+	  m_url(url),
+	  m_flags(flags),
+	  m_cb(cb)
+{
+}
+
+PsnHttpJobItem::~PsnHttpJobItem()
+{
+	if (m_cb != NULL) {
+		delete m_cb;
+		m_cb = NULL;
 	}
-
-	virtual ~PsnHttpJobItem()
-	{
-		if (m_cb != NULL) {
-			delete m_cb;
-			m_cb = NULL;
-		}
-	}
-
-	virtual void Cancel();
-	SceInt32 readChunked();
-	SceInt32 readFixed(SceSize size);
-	SceInt32 executeHttp();
-	virtual SceInt32 Run();
-	virtual void Finish(SceInt32 result);
-	virtual void notifyCallback(SceInt32 result);
-
-	PsnHttpClient *m_owner;
-	paf::memory::HeapAllocator *m_alloc;
-	paf::string m_url;
-	SceInt32 m_flags;
-	PsnHttpCallback *m_cb;
-	paf::common::SharedPtr<paf::HttpFile> m_httpFile;
-	paf::common::SharedPtr<paf::Buffer> m_buffer;
-};
+}
 
 void PsnHttpJobItem::Cancel()
 {
@@ -396,9 +377,7 @@ void PsnHttpJobItem::notifyCallback(SceInt32 result)
 	PsnHttpCallback *cb = m_cb;
 	if (cb != NULL) {
 		m_cb = NULL;
-		const void *data = m_buffer.get() ? m_buffer->GetAddr() : NULL;
-		SceSize size = m_buffer.get() ? m_buffer->GetSize() : 0;
-		cb->onHttpComplete(result, data, size);
+		cb->onHttpComplete(this, result);
 		delete cb;
 	}
 }
@@ -576,6 +555,10 @@ void HttpXmlJobItem::Finish(SceInt32 result)
 
 /* ---- Concrete HttpXml request types (0x81070c5a..0x8107140f) ---- */
 
+struct AvatarCategoryRaw {
+	SceUInt8 data[412];
+};
+
 class GetAvatarCategoriesRequest : public PsnHttpXmlRequest {
 public:
 	explicit GetAvatarCategoriesRequest(SceInt32 param)
@@ -587,9 +570,6 @@ public:
 	}
 	virtual SceInt32 execute(SceInt32 reqId)
 	{
-		struct AvatarCategoryRaw {
-			SceUInt8 data[412];
-		};
 		SceUInt32 total = 0;
 		SceUInt32 got = 0;
 		AvatarCategoryRaw *probe = new AvatarCategoryRaw;
@@ -666,9 +646,9 @@ public:
 	{
 		SceUInt32 total = 0;
 		SceUInt32 got = 0;
-		char *probe = new char[412];
+		AvatarCategoryRaw *probe = new AvatarCategoryRaw;
 		SceInt32 ret = SceNpManager_89E693FB(reqId, m_locale, 1, probe, 1, &total);
-		delete[] probe;
+		delete probe;
 		if (ret >= 0) {
 			char *buf = new char[412 * total];
 			ret = SceNpManager_89E693FB(reqId, m_locale, 1, buf, total, &got);
@@ -740,6 +720,18 @@ public:
 	SceUInt8 m_profile[456];
 };
 
+struct ProfileName {
+	char text[52];
+};
+
+struct ProfileLanguages {
+	SceInt32 ids[4];
+};
+
+struct ProfileComment {
+	char text[64];
+};
+
 class UpdateProfileRequest : public PsnHttpXmlRequest {
 public:
 	UpdateProfileRequest(const char *aboutMe, const SceInt32 *langIds, const char *statusMsg,
@@ -751,17 +743,16 @@ public:
 		  m_platformType(platformType)
 	{
 		if (aboutMe != NULL) {
-			sce_paf_memcpy(m_aboutMeBuf, aboutMe, 52);
-			m_aboutMePtr = m_aboutMeBuf;
+			m_aboutMeBuf = *reinterpret_cast<const ProfileName *>(aboutMe);
+			m_aboutMePtr = m_aboutMeBuf.text;
 		}
 		if (langIds != NULL) {
-			for (int i = 0; i < 4; ++i)
-				m_langIdsBuf[i] = langIds[i];
-			m_langIdsPtr = m_langIdsBuf;
+			m_langIdsBuf = *reinterpret_cast<const ProfileLanguages *>(langIds);
+			m_langIdsPtr = m_langIdsBuf.ids;
 		}
 		if (statusMsg != NULL) {
-			sce_paf_memcpy(m_statusMsgBuf, statusMsg, 64);
-			m_statusMsgPtr = m_statusMsgBuf;
+			m_statusMsgBuf = *reinterpret_cast<const ProfileComment *>(statusMsg);
+			m_statusMsgPtr = m_statusMsgBuf.text;
 		}
 		if (avatarId != NULL) {
 			m_avatarIdVal = *avatarId;
@@ -795,9 +786,9 @@ public:
 	const SceInt32 *m_avatarIdPtr;
 	const void *m_panelColorPtr;
 	const SceInt32 *m_panelIdPtr;
-	char m_aboutMeBuf[52];
-	SceInt32 m_langIdsBuf[4];
-	char m_statusMsgBuf[64];
+	ProfileName m_aboutMeBuf;
+	ProfileLanguages m_langIdsBuf;
+	ProfileComment m_statusMsgBuf;
 	SceInt32 m_avatarIdVal;
 	SceUInt8 m_panelColorBuf[8];
 	SceInt32 m_platformType;
@@ -1152,7 +1143,7 @@ void psnCloseBusyDialog(void)
 	}
 }
 
-void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *))
+void psnLaunchSigninPlugin(SceInt32 priority)
 {
 	paf::Plugin::InitParam param;
 	param.name = "signin_plugin";
@@ -1162,7 +1153,7 @@ void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *))
 	param.start_func = nc_dlg::SigninPluginStart;
 	param.stop_func = nc_dlg::SigninPluginStop;
 	param.exit_func = nc_dlg::SigninPluginExit;
-	param.draw_priority = static_cast<SceInt32>(reinterpret_cast<intptr_t>(notifyCb));
+	param.draw_priority = priority;
 	param.set_param_func = onSigninSetParam;
 	param.private_heap_size = 307200;
 	param.param = NULL;

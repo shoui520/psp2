@@ -33,6 +33,7 @@ target_include_directories(vs0_sys_external_signin_ext PRIVATE
 target_compile_definitions(vs0_sys_external_signin_ext PRIVATE PSP2_STRIP_UNUSED)
 target_compile_options(vs0_sys_external_signin_ext PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Xautoinlinesize=0>)
 set_source_files_properties(signin_ext_commerce.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15")
+set_source_files_properties(signin_ext_ui.cpp PROPERTIES COMPILE_OPTIONS "-Xnoinline=_ZN3paf6vectorI12CountryEntryNS_9allocatorIS1_EEE9push_backERKS1_")
 set_source_files_properties(signin_ext_image_manager.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=25")
 set_source_files_properties(../../../../../sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48

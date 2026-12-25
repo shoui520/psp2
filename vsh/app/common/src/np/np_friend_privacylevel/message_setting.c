@@ -396,23 +396,23 @@ release_ctx:
 	if (ret < 0)
 		return ret;
 
-	SceSize b64BufSize = 4 * ((ticketSize + 2) / 3u) + 1;
-	char *b64 = (char *)fmsAlloc(b64BufSize);
-	if (b64 == NULL)
+	SceSize ticketBase64Size = 4 * ((ticketSize + 2) / 3u) + 1;
+	char *ticketBase64 = (char *)fmsAlloc(ticketBase64Size);
+	if (ticketBase64 == NULL)
 		return NP_FMS_ERR_OUT_OF_MEMORY;
 
-	int encLen = (int)sceNpCommonBase64Encode(ticketBuf, b64, ticketSize);
+	int encLen = (int)sceNpCommonBase64Encode(ticketBuf, ticketBase64, ticketSize);
 	if (encLen >= 0) {
-		if ((int)b64BufSize >= encLen) {
-			b64[encLen] = '\0';
-			*ticketOut = b64;
+		if ((int)ticketBase64Size >= encLen) {
+			ticketBase64[encLen] = '\0';
+			*ticketOut = ticketBase64;
 			return encLen;
 		}
 		ret = NP_FMS_ERR_OUT_OF_MEMORY;
 	} else {
 		ret = encLen;
 	}
-	fmsFree(b64);
+	fmsFree(ticketBase64);
 	return ret;
 }
 

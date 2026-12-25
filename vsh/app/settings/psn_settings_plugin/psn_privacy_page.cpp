@@ -39,17 +39,18 @@ public:
 
 	virtual void onPageInit(void)
 	{
-		psnPageInitSteps(this, kPrivacyInitSteps, 6);
+		initSteps(kPrivacyInitSteps, 6);
 	}
 
-	virtual void onPreCreate(void)
+	virtual SceInt32 onPreCreate(void)
 	{
 		m_friendListPrivacy = psnAccountManagerGetFriendPrivacy();
 		m_activityPrivacy = psnAccountManagerGetActivityPrivacy();
 		m_trophyPrivacy = psnAccountManagerGetTrophyPrivacy();
 		m_friendRequest = psnAccountManagerGetFriendRequest();
 		m_messageReceive = psnAccountManagerGetMessageReceive();
-		psnCloseBusyDialog();
+		psnReloadPage();
+		return 0;
 	}
 
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible)
@@ -91,11 +92,12 @@ public:
 		return 0;
 	}
 
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget)
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget)
 	{
-		PsnFormPageBase::onPostCreate(elementId, widget);
+		setupFormWidget(elementId, widget);
 		if (sce_paf_strcmp(elementId, "privacy_setting_text") == 0)
-			psnSetNoticeText(this, widget, "privacy_desc", 0xD2344581u, 0x10000);
+			setNoticeText(widget, "privacy_desc", 0xD2344581u, 0.0f, 10.0f, 0x10000);
+		return 0;
 	}
 
 	bool isFriendListDirty(void)
@@ -187,7 +189,7 @@ public:
 		} else {
 			enableSendButton();
 		}
-		return PsnFormPageBase::onPress(elementId, value, widget);
+		return pressFormButton(elementId);
 	}
 
 	virtual SceInt32 onSend(void)

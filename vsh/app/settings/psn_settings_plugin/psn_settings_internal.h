@@ -33,6 +33,15 @@
 #include <widget/w_plane.h>
 #include <widget/w_list_view.h>
 #include <widget/w_busyindicator.h>
+#include <widget/w_dialog.h>
+#include <cache/cache_manager.h>
+#include <file/httpfile.h>
+#include <buffer/buffer.h>
+#include <data_accessor/data_accessor.h>
+#include <widget/w_scene.h>
+#include <np/np_error.h>
+#include "../common/encoded_text.h"
+#include "../common/widget_cast.h"
 #include <graphics/surface/surface.h>
 #include <allocator/heap_allocator.h>
 #include <kernel/regmgr.h>
@@ -255,10 +264,7 @@ int32_t sceTwDialogInit(const void *param);
 int32_t sceTwDialogGetStatus(void);
 int32_t sceTwDialogGetResult(void *result);
 int32_t sceTwDialogTerm(void);
-int32_t sceNetCheckDialogGetStatus(void);
-int32_t sceNetCheckDialogGetResult(void *result);
-int32_t sceNetCheckDialogTerm(void);
-void *SceSystemSettingsCore_51A8F9FA(void);
+DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
 int32_t SceNpActivityNet_35B49CA4(int context);
 int32_t SceNpFriendPrivacyLevel_CA5CCFC3(int ctxId);
 
@@ -300,6 +306,9 @@ void SigninPluginExit(paf::Plugin *plugin);
 #define PSN_ERR_SUBACCOUNT_DENIED   (-1018)
 #define PSN_ERR_NO_MEMORY_CARD      (-1017)
 
+/* what an event listener gives once it is no longer wanted (no name found) */
+#define PAF_UI_ERROR_LISTENER_KILLED	static_cast<int32_t>(0x80AF4101)
+
 /* ---- PSN Async Callback Interface ---- */
 class PsnAsyncCallback {
 public:
@@ -314,6 +323,14 @@ public:
 	virtual void onFinish(SceInt32 result) = 0;
 };
 
+typedef void (*PsnInitStepFn)(PsnAsyncCallback *cb);
+
+/* deleted with its page; nothing makes one */
+class PsnPageContext {
+public:
+	~PsnPageContext();
+};
+
 /* ---- PSN Page Handler Base (vtable @ 0x812818b8, 18 slots) ---- */
 class PsnPageHandlerBase {
 public:
@@ -322,22 +339,47 @@ public:
 	virtual void onEnter(void) {}                                                       /* [2] +0x08 */
 	virtual void onLeave(void) {}                                                       /* [3] +0x0c */
 	virtual void onPageInit(void);                                                      /* [4] +0x10 */
-	virtual void onPreCreate(void);                                                     /* [5] +0x14 */
-	virtual void onPostInit(void) {}                                                    /* [6] +0x18 */
+	virtual SceInt32 onPreCreate(void) { return 0; }                                    /* [5] +0x14 */
+	virtual void onPostInit(void) { popPage(); }                                        /* [6] +0x18 */
 	virtual void onPageResume(void) {}                                                  /* [7] +0x1c */
 	virtual void onBack(void) {}                                                        /* [8] +0x20 */
 	virtual void onPageClose(void) {}                                                   /* [9] +0x24 */
 	virtual void onCancel(void) {}                                                      /* [10] +0x28 */
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible) { (void)elementId; *visible = true; return 0; } /* [11] +0x2c */
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem) { (void)elementId; (void)elem; return 0; } /* [12] +0x30 */
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w) { (void)elementId; (void)w; } /* [13] +0x34 */
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *w) { (void)elementId; (void)w; return 0; } /* [13] +0x34 */
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w) { (void)elementId; (void)value; (void)w; return 0; } /* [14] +0x38 */
 	virtual void onPostEvent(void) {}                                                   /* [15] +0x3c */
 	virtual void onTermPage(void);                                                      /* [16] +0x40 */
-	virtual SceInt32 onEvent(void *) { return 0; }                                      /* [17] +0x44 */
+	virtual void onEvent(SceInt32 button) { (void)button; }                                      /* [17] +0x44 */
 
-	bool isInitialized(void) const { return m_ready; }
-	void setInitialized(void) { m_ready = true; }
+	bool isInitialized(void);
+	void setInitialized(void);
+	bool isRootPage(void);
+
+	/* the page's data fetched, a step after another, then onPreCreate */
+	void initSteps(const PsnInitStepFn *steps, SceInt32 count);
+	void runNextInitStep(void);
+
+	void popPage(void);
+	void backToMainPage(void);
+	void openSubPage(const char *xmlName, const char *pageId);
+	void signOut(void);
+	void onSignedOut(void);
+	void openPlusDialog(void);
+
+	void setupTitle(void);
+	void setupBackButton(void);
+	void applyTitle(void);
+	void onTitleTextLayout(void);
+
+	void adjustButtonStyle(const char *elementId, paf::ui::Widget *widget);
+	void setStaticText(paf::ui::Widget *widget, SceUInt32 rcoHash, float height, bool showBusy);
+	void setNoticeText(paf::ui::Widget *widget, const char *id, SceUInt32 rcoHash, float topMargin,
+		float bottomMargin, SceInt32 flags);
+	void setFieldHint(paf::ui::Widget *widget, SceUInt32 rcoHash);
+	void setupPasswordField(paf::ui::Widget *widget, paf::vector<CommonGuiListDialogItem> *items);
+	void formatErrorString(SceInt32 errorCode, paf::wstring *outStr);
 
 	bool m_active;                  /* +0x04 */
 	SceInt32 m_pageIndex;           /* +0x08 */
@@ -345,28 +387,110 @@ public:
 	paf::ui::Widget *m_pageWidget;  /* +0x10 */
 	paf::ui::Widget *m_titleWidget; /* +0x14 */
 	bool m_hasTitle;                /* +0x18 */
-	bool m_isClosing;               /* +0x19 */
-	bool m_isBusy;                  /* +0x1a */
+	bool m_isOpened;                /* +0x19: activated once */
+	bool m_isPopPending;            /* +0x1a: popped before that */
 	paf::wstring m_titleText;       /* +0x1c */
 	bool m_ready;                   /* +0x28 */
-	void *m_initSteps;              /* +0x2c */
+	const PsnInitStepFn *m_initSteps; /* +0x2c */
 	SceInt32 m_initStepCount;       /* +0x30 */
 	SceInt32 m_initStepIdx;         /* +0x34 */
 	bool m_needRefresh;             /* +0x38 */
-	SceInt32 m_pageState;           /* +0x3c */
+	PsnPageContext *m_context;      /* +0x3c */
 };
 
-typedef void (*PsnInitStepFn)(PsnAsyncCallback *cb);
+/* true for a page still on the stack */
+bool psnIsPageOpen(PsnPageHandlerBase *page);
+
+/* a request's end passed on to a method of the page */
+class PsnPageAsyncCallback : public PsnAsyncCallback {
+public:
+	typedef void (PsnPageHandlerBase::*Method)(void);
+
+	PsnPageAsyncCallback(PsnPageHandlerBase *page, Method method) : m_page(page), m_method(method)
+	{
+	}
+
+	virtual void onComplete(SceInt32 result)
+	{
+		(void)result;
+		if (m_page != NULL && m_method != NULL)
+			(m_page->*m_method)();
+	}
+
+	PsnPageHandlerBase *m_page;
+	Method m_method;
+};
+
+/* a request's result passed on to a method of an object */
+template <typename T>
+class PsnMemberCallback : public PsnAsyncCallback {
+public:
+	typedef void (T::*Method)(SceInt32 result);
+
+	PsnMemberCallback(T *obj, Method method) : m_obj(obj), m_method(method)
+	{
+	}
+
+	virtual void onComplete(SceInt32 result)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(result);
+	}
+
+	T *m_obj;
+	Method m_method;
+};
+
+/* a widget's event passed on to a method of the page */
+class PsnPageEventListener : public paf::ui::EventListener {
+public:
+	typedef void (PsnPageHandlerBase::*Method)(void);
+
+	PsnPageEventListener(PsnPageHandlerBase *page, Method method) : m_page(page), m_method(method)
+	{
+	}
+
+	virtual int32_t Do(int32_t id, paf::ui::Handler *self, paf::ui::Event *event)
+	{
+		(void)id;
+		(void)self;
+		(void)event;
+		if (m_killed)
+			return PAF_UI_ERROR_LISTENER_KILLED;
+		(m_page->*m_method)();
+		return 0;
+	}
+
+	PsnPageHandlerBase *m_page;
+	Method m_method;
+};
+
+/* a dialog's end passed on to a method of the page, while the page is open */
+class PsnPageDialogHandler : public CommonGuiDialogHandler {
+public:
+	typedef void (PsnPageHandlerBase::*Method)(void);
+
+	PsnPageDialogHandler(PsnPageHandlerBase *page, Method method) : m_page(page), m_method(method)
+	{
+	}
+
+	/* in psn_page_manager.cpp */
+	virtual void operator()(SceInt32 dialogId, SceInt32 button);
+
+	PsnPageHandlerBase *m_page;
+	Method m_method;
+};
 
 /* ---- PSN Form Page Base (vtable @ 0x81281b5c, 19 slots) ---- */
 class PsnFormPageBase : public PsnPageHandlerBase {
 public:
 	PsnFormPageBase();
 	virtual ~PsnFormPageBase() {}
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
-	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
-	virtual SceInt32 onSend(void) { return 0; }                                         /* [18] +0x48 */
+	virtual SceInt32 onSend(void) = 0;                                                   /* [18] +0x48 */
 
+	/* what every form's onPostCreate and onPress start or end with: its buttons */
+	SceInt32 setupFormWidget(const char *elementId, paf::ui::Widget *w);
+	SceInt32 pressFormButton(const char *elementId);
 	void enableSendButton(void);
 	void disableSendButton(void);
 	void onSendComplete(SceInt32 result, bool forceSignin);
@@ -380,10 +504,64 @@ public:
 };
 
 /* ---- PSN HTTP Client (0x8107068a..0x81070870) ---- */
+class PsnHttpClient;
+class PsnHttpJobItem;
+
 class PsnHttpCallback {
 public:
 	virtual ~PsnHttpCallback() {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize size) = 0;
+	virtual void onHttpComplete(PsnHttpJobItem *job, SceInt32 result) = 0;
+};
+
+/* a request's end passed on to a method of an object, with a value of the caller's */
+template <typename T>
+class PsnHttpMemberCallback : public PsnHttpCallback {
+public:
+	typedef void (T::*Method)(PsnHttpJobItem *job, SceInt32 result, void *userdata);
+
+	PsnHttpMemberCallback(T *obj, Method method, void *userdata = NULL)
+		: m_obj(obj), m_method(method), m_userdata(userdata)
+	{
+	}
+
+	virtual void onHttpComplete(PsnHttpJobItem *job, SceInt32 result)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(job, result, m_userdata);
+	}
+
+	T *m_obj;
+	Method m_method;
+	void *m_userdata;
+};
+
+class PsnHttpJobItem : public paf::job::JobItem {
+public:
+	PsnHttpJobItem(PsnHttpClient *owner, const char *url, SceInt32 flags, PsnHttpCallback *cb);
+	virtual ~PsnHttpJobItem();
+
+	virtual void Cancel();
+	virtual int32_t Run();
+	virtual void Finish(int32_t result);
+	virtual void notifyCallback(SceInt32 result);
+
+	SceInt32 readChunked(void);
+	SceInt32 readFixed(SceSize size);
+	SceInt32 executeHttp(void);
+
+	/* what the server sent, a zero after it unless the request's flags say not to */
+	paf::common::SharedPtr<paf::Buffer> getBody(void)
+	{
+		return m_buffer;
+	}
+
+	PsnHttpClient *m_owner;                               /* +0x1c */
+	paf::memory::HeapAllocator *m_alloc;                  /* +0x20 */
+	paf::string m_url;                                    /* +0x24 */
+	SceInt32 m_flags;                                     /* +0x30 */
+	PsnHttpCallback *m_cb;                                /* +0x34 */
+	paf::common::SharedPtr<paf::HttpFile> m_httpFile;     /* +0x38 */
+	paf::common::SharedPtr<paf::Buffer> m_buffer;         /* +0x40 */
 };
 
 class PsnHttpClient {
@@ -500,6 +678,15 @@ const char *psnAccountManagerGetAvatarUrl(void);
 SceUInt32 psnAccountManagerGetPanelColor(void);
 void psnAccountManagerSetAvatar(SceInt32 avatarId, const char *url, PsnAsyncCallback *cb);
 void psnAccountManagerCancelRequest(void);
+/* a country's two letters, the first in the upper byte */
+enum PsnCountryId {
+	PSN_COUNTRY_CA = 0x6361,
+	PSN_COUNTRY_HK = 0x686B,
+	PSN_COUNTRY_JP = 0x6A70,
+	PSN_COUNTRY_KR = 0x6B72,
+	PSN_COUNTRY_TW = 0x7477,
+	PSN_COUNTRY_US = 0x7573
+};
 SceInt32 psnAccountManagerGetCountryId(void);
 const wchar_t *psnAccountManagerGetCountryName(void);
 const wchar_t *psnAccountManagerGetGender(void);
@@ -653,7 +840,7 @@ void psnNetCtlInit(void);
 void psnNetCtlTerm(void);
 SceInt32 psnNetCtlGetInitResult(void);
 void psnCloseBusyDialog(void);
-void psnLaunchSigninPlugin(void (*notifyCb)(SceInt32, void *));
+void psnLaunchSigninPlugin(SceInt32 priority);
 void psnOnSigninComplete(SceInt32 result, void *arg);
 void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb);
 void psnDeactivateAllSystems(PsnDeactivateCallback *cb);
@@ -673,36 +860,23 @@ SceInt32 psnPageManagerOnPostCreate(const char *elementId, paf::ui::Widget *widg
 SceInt32 psnPageManagerOnPress(const char *elementId, const char *value, paf::ui::Widget *widget);
 SceInt32 psnPageManagerOnEvent(void *event);
 void psnPageManagerOpenPolicies(void);
-void psnPageInitSteps(PsnPageHandlerBase *page, const PsnInitStepFn *steps, SceInt32 count);
 void psnSetButtonSound(paf::ui::Widget *widget, SceUInt32 soundHash);
 void psnOpenBusyDialog(void);
-void psnShowErrorDialog(SceInt32 err, void *cb);
+/* the text and the marks of the dialog for the error in type */
+void psnFillErrorDialogParam(CommonGuiMessageDialogParam *param);
+void psnShowErrorDialog(SceInt32 err, CommonGuiDialogHandler *handler);
 void psnShowValidationError(SceInt32 flags);
-void psnPopPage(PsnPageHandlerBase *page);
-void psnForceSignin(PsnPageHandlerBase *page);
 bool psnIsVitaTv(void);
-void psnAdjustButtonStyle(PsnPageHandlerBase *page, const char *elementId, paf::ui::Widget *widget);
-void psnSetStaticText(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt32 rcoHash, SceInt32 flags);
-void psnSetNoticeText(PsnPageHandlerBase *page, paf::ui::Widget *widget, const char *id, SceUInt32 rcoHash, SceInt32 flags);
-void psnSetFieldHint(PsnPageHandlerBase *page, paf::ui::Widget *widget, SceUInt32 rcoHash);
-void psnSetupPasswordField(PsnPageHandlerBase *page, paf::ui::Widget *widget, void *outData);
 void psnSetChangeSubaccountTarget(SceInt32 index);
 void psnSetChangePasswordTarget(SceInt32 target);
 void psnReloadPage(void);
-void psnLaunchPsStore(void);
-void psnClearSubaccountFocus(void);
-bool psnIsAccountDataReady(void);
-bool psnIsCurrentPageTop(void);
-bool psnIsProfileEditPending(void);
-void psnNotifyProfilePanelChanged(void);
-void psnMarkInitDone(void);
-void psnSignOut(PsnPageHandlerBase *page);
-void psnOpenSubPage(PsnPageHandlerBase *page, const char *xmlName, SceInt32 flags);
+void psnClosePlusDialog(void);
+void psnLockInput(void);
 SceInt32 psnOpenPasswordPrompt(void (*cb)(SceInt32, void *), void *userdata);
 void psnShowErrorDialogModal(SceInt32 errorCode);
-void psnFormatErrorString(PsnPageHandlerBase *page, SceInt32 errorCode, paf::wstring *outStr);
-void *psnPageManagerGetImageCache(void);
+paf::cache::CacheManager *psnPageManagerGetImageCache(void);
 extern PsnHttpClient *g_psnPageHttpClient;
+extern void *g_psnImageCache;
 
 typedef void (*PsnPanelSelectCallback)(SceInt32 panelId, const char *url, SceUInt32 color);
 void psnSetPanelSelectCallback(PsnPanelSelectCallback cb);
@@ -745,7 +919,55 @@ public:
 	SceUInt32 m_fieldCount;
 };
 
+/* the text's letters in lower or upper case */
+static inline paf::string psnToLower(paf::string text)
+{
+	paf::string ret(text);
+	for (SceSize i = 0; i < ret.size(); ++i) {
+		if (ret[i] >= 'A' && ret[i] <= 'Z')
+			ret[i] += 'a' - 'A';
+	}
+	return ret;
+}
+
+static inline paf::string psnToUpper(paf::string text)
+{
+	paf::string ret(text);
+	for (SceSize i = 0; i < ret.size(); ++i) {
+		if (ret[i] >= 'a' && ret[i] <= 'z')
+			ret[i] -= 'a' - 'A';
+	}
+	return ret;
+}
+
 /* psn_ui_util.cpp */
+/* how the pages load an image: from a file, or through what opens it */
+class PsnImageOption : public paf::cache::CacheImage::Option {
+public:
+	PsnImageOption(paf::cache::CacheBase::OpenFunc openFunc = NULL)
+	{
+		auto_delete = true;
+		retry = true;
+		retry_count = -1;
+		reserved = true;
+		read_size = 0;
+		read_offset = 0;
+		max_size_kb = 0;
+		open_func = openFunc;
+		open_userdata = NULL;
+		sub_rect = paf::image::ImageRect(0, 0, 0, 0);
+		scale.w = 0;
+		scale.h = 0;
+		resize_type = static_cast<paf::image::ImageResizeType>(0);
+		direct_load = true;
+		image_order = static_cast<ImageOrder>(0);
+		image_order_param = -1;
+		check_image = NULL;
+		check_image_userdata = NULL;
+		surface_flag = false;
+	}
+};
+
 struct PsnImageCacheParam {
 	const char *name;
 	SceSize memSize;
@@ -757,11 +979,10 @@ struct PsnGridListViewParam {
 	paf::Plugin *plugin;
 	paf::ui::ListView *listView;
 	SceInt32 type;
-	void *cacheHandle;
+	paf::cache::CacheManager *cacheHandle;
 	SceUInt32 itemTemplateHash;
 	SceInt32 itemCount;
-	float cellWidth;
-	float cellHeight;
+	paf::math::v2 cellSize;
 	SceInt32 columns;
 	SceInt32 (*getInfoFn)(SceInt32 idx, const char **outUrl, SceUInt32 *outColor);
 	void (*requestRangeFn)(SceInt32 startIdx, PsnAsyncCallback *cb);
@@ -802,14 +1023,24 @@ public:
 	}
 	T *m_obj;
 	Callback m_fn;
+	void *m_userdata;	/* never set nor read */
 };
 
 void *psnImageCacheCreate(const PsnImageCacheParam *param);
 void psnImageCacheDestroy(void *cache);
-void *psnImageCacheGetHandle(void *cache);
+paf::cache::CacheManager *psnImageCacheGetHandle(void *cache);
 void psnImageCacheSetCallback(void *cache, PsnImageCacheCallback *cb);
+void psnImageCacheSetDestroyCallback(void *cache, void (*cb)(void));
 void psnImageCacheClear(void *cache);
 void psnSetupImageGridListView(const PsnGridListViewParam *param);
 void psnTermImageGridListView(void);
+
+static inline paf::math::v4 psnUnpackColor(uint32_t rgba)
+{
+	uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+	return paf::math::v4(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+			  vdupq_n_f32(1.0f / 255.0f))));
+}
 
 #endif /* VSH_APP_SETTINGS_PSN_SETTINGS_INTERNAL_H */

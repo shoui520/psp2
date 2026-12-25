@@ -1,0 +1,89 @@
+# Embedded settings XML files (51 CEX / 52 TOOL) -> generated C byte arrays via tools/bin2c.py
+set(SETTINGS_XML_PAIRS
+	"bluetooth_settings_plugin/xml/bluetooth_settings.xml:xml_bluetooth_settings"
+	"bluetooth_settings_plugin/xml/bluetooth_settings_menu.xml:xml_bluetooth_settings_menu"
+	"console_info_plugin/xml/console_info.xml:xml_console_info"
+	"datetime_settings_plugin/xml/datetime_settings.xml:xml_datetime_settings"
+	"debug_settings_plugin/xml/debug_settings.xml:xml_debug_settings"
+	"debug_settings_plugin/xml/debug_settings_multi_accounts.xml:xml_debug_settings_multi_accounts"
+	"debug_settings_plugin/xml/debug_settings_ad_clock.xml:xml_debug_settings_ad_clock"
+	"debug_settings_plugin/xml/debug_settings_network_clock.xml:xml_debug_settings_network_clock"
+	"debug_settings_plugin/xml/debug_settings_slot_broken.xml:xml_debug_settings_slot_broken"
+	"empr_settings_plugin/xml/empr_settings.xml:xml_empr_settings"
+	"idu_settings_plugin/xml/idu_settings.xml:xml_idu_settings"
+	"language_settings_plugin/xml/language_settings.xml:xml_language_settings"
+	"language_settings_plugin/xml/language_settings_input_general.xml:xml_language_settings_input_general"
+	"language_settings_plugin/xml/language_settings_input_jp.xml:xml_language_settings_input_jp"
+	"language_settings_plugin/xml/language_settings_input_zh_t.xml:xml_language_settings_input_zh_t"
+	"language_settings_plugin/xml/language_settings_term_edit.xml:xml_language_settings_term_edit"
+	"location_settings_plugin/xml/location_settings.xml:xml_location_settings"
+	"network_settings_plugin/xml/network_settings.xml:xml_network_settings"
+	"notification_settings_plugin/xml/notification_settings.xml:xml_notification_settings"
+	"notification_settings_plugin/xml/notification_settings_status.xml:xml_notification_settings_status"
+	"powersave_settings_plugin/xml/powersave_settings.xml:xml_powersave_settings"
+	"psn_settings_plugin/xml/psn_settings.xml:xml_psn_settings"
+	"psn_settings_plugin/xml/psn_settings_account_management.xml:xml_psn_settings_account_management"
+	"psn_settings_plugin/xml/psn_settings_avatar.xml:xml_psn_settings_avatar"
+	"psn_settings_plugin/xml/psn_settings_change_password.xml:xml_psn_settings_change_password"
+	"psn_settings_plugin/xml/psn_settings_change_subaccount.xml:xml_psn_settings_change_subaccount"
+	"psn_settings_plugin/xml/psn_settings_deactivate_all.xml:xml_psn_settings_deactivate_all"
+	"psn_settings_plugin/xml/psn_settings_policies.xml:xml_psn_settings_policies"
+	"psn_settings_plugin/xml/psn_settings_privacy_setting.xml:xml_psn_settings_privacy_setting"
+	"psn_settings_plugin/xml/psn_settings_subaccount_management.xml:xml_psn_settings_subaccount_management"
+	"reset_plugin/xml/reset.xml:xml_reset"
+	"security_settings_plugin/xml/security_settings.xml:xml_security_settings"
+	"sound_settings_plugin/xml/sound_settings.xml:xml_sound_settings"
+	"system_settings_plugin/xml/system_settings.xml:xml_system_settings"
+	"system_update_plugin/xml/system_update.xml:xml_system_update"
+	"system_update_plugin/xml/system_update_com.xml:xml_system_update_com"
+	"telephony_settings_plugin/xml/telephony_cs.xml:xml_telephony_cs"
+	"telephony_settings_plugin/xml/telephony_misc_gui.xml:xml_telephony_misc_gui"
+	"telephony_settings_plugin/xml/telephony_settings.xml:xml_telephony_settings"
+	"wifi_settings_plugin/xml/wifi_save_manually.xml:xml_wifi_save_manually"
+	"wifi_settings_plugin/xml/wifi_saved_ap_edit.xml:xml_wifi_saved_ap_edit"
+	"wifi_settings_plugin/xml/wifi_saved_ap_menu.xml:xml_wifi_saved_ap_menu"
+	"wifi_settings_plugin/xml/wifi_saved_conn_state.xml:xml_wifi_saved_conn_state"
+	"wifi_settings_plugin/xml/wifi_saved_conn_test.xml:xml_wifi_saved_conn_test"
+	"wifi_settings_plugin/xml/wifi_settings.xml:xml_wifi_settings"
+	"wifi_settings_plugin/xml/wifi_start_save.xml:xml_wifi_start_save"
+	"wifi_settings_plugin/xml/wifi_settings_dolce.xml:xml_wifi_settings_dolce"
+	"wifi_settings_plugin/xml/wifi_saved_ap_menu_dolce.xml:xml_wifi_saved_ap_menu_dolce"
+	"wifi_settings_plugin/xml/wifi_easy_settings.xml:xml_wifi_easy_settings"
+	"peripherals_settings_plugin/xml/peripherals_settings.xml:xml_peripherals_settings"
+	"theme_settings_plugin/xml/theme_settings.xml:xml_theme_settings"
+	"accessibility_plugin/xml/accessibility.xml:xml_accessibility"
+)
+
+set(SETTINGS_XML_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/xml_gen")
+set(SETTINGS_XML_INC "${SETTINGS_XML_GEN_DIR}/settings_xml_data.inc")
+file(MAKE_DIRECTORY "${SETTINGS_XML_GEN_DIR}")
+set(SETTINGS_XML_DEPS "")
+set(SETTINGS_XML_INCLUDE_LINES "/* Auto-generated embedded XML includes */\n")
+foreach(entry IN LISTS SETTINGS_XML_PAIRS)
+	string(REPLACE ":" ";" parts "${entry}")
+	list(GET parts 0 rel_xml)
+	list(GET parts 1 sym_name)
+	set(src_xml "${SETTINGS_ROOT}/${rel_xml}")
+	set(out_inc "${SETTINGS_XML_GEN_DIR}/${sym_name}.inc")
+	if(NOT EXISTS "${out_inc}" OR "${src_xml}" IS_NEWER_THAN "${out_inc}")
+		execute_process(
+			COMMAND python3 -I "${PSP2_SRC}/tools/bin2c.py" "${src_xml}" -o "${out_inc}"
+				--symbol "${sym_name}" --const
+			RESULT_VARIABLE bin2c_rc
+		)
+		if(NOT bin2c_rc EQUAL 0)
+			message(FATAL_ERROR "bin2c.py failed on ${src_xml}")
+		endif()
+	endif()
+	add_custom_command(
+		OUTPUT "${out_inc}"
+		COMMAND python3 -I "${PSP2_SRC}/tools/bin2c.py" "${src_xml}" -o "${out_inc}"
+			--symbol "${sym_name}" --const
+		DEPENDS "${src_xml}" "${PSP2_SRC}/tools/bin2c.py"
+		COMMENT "Embedding ${rel_xml}"
+	)
+	list(APPEND SETTINGS_XML_DEPS "${out_inc}")
+	string(APPEND SETTINGS_XML_INCLUDE_LINES "\#include \"${sym_name}.inc\"\n")
+endforeach()
+file(WRITE "${SETTINGS_XML_INC}" "${SETTINGS_XML_INCLUDE_LINES}")
+set_source_files_properties(${SETTINGS_ROOT}/system_settings_main/system_settings_main.cpp PROPERTIES OBJECT_DEPENDS "${SETTINGS_XML_DEPS}")

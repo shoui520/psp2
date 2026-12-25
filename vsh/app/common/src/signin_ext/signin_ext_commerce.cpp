@@ -23,7 +23,7 @@ int sceNpCommerce2AbortReq(uint32_t reqId);
 
 using namespace paf;
 
-#define SCE_SYSMODULE_NP_COMMERCE2_ID		0x001D
+#define SCE_SYSMODULE_NP_COMMERCE2_ID		0x0018
 #define SCE_SYSMODULE_INTERNAL_NP_COMMERCE2_ID	0x8000001DU
 #define COMMERCE2_RECV_BUF_SIZE			0x10000U
 
@@ -76,16 +76,23 @@ int32_t SigninExtCommerceTerm(void)
 int32_t SigninExtCommerceSetServerEnv(int32_t envMode)
 {
 	int32_t mapped;
-	if (envMode == 1)
+	switch (envMode) {
+	case 1:
 		mapped = 6;
-	else if (envMode == 2)
+		break;
+	case 2:
 		mapped = 1;
-	else if (envMode == 3)
+		break;
+	case 3:
 		mapped = 7;
-	else if (envMode == 4)
+		break;
+	case 4:
 		mapped = 8;
-	else
+		break;
+	default:
 		mapped = 5;
+		break;
+	}
 	return SceNpCommerce2_8ECAE666(s_commerceCtxId, mapped);
 }
 
@@ -258,8 +265,9 @@ int32_t Commerce2EulaLoginTask::SendReq(void)
 {
 	string idUtf8;
 	string pwUtf8;
-	g_credentialsModel->m_credentials.m_id.ToUtf8(&idUtf8);
-	g_credentialsModel->m_credentials.m_password.ToUtf8(&pwUtf8);
+	SignInCredentialsModel *creds = g_credentialsModel;
+	creds->m_credentials.m_id.ToUtf8(&idUtf8);
+	creds->m_credentials.m_password.ToUtf8(&pwUtf8);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, idUtf8.c_str(), pwUtf8.c_str(), 0);
 }
 
@@ -320,10 +328,11 @@ int32_t Commerce2VerifyDobTask::CreateReq(void)
 int32_t Commerce2VerifyDobTask::SendReq(void)
 {
 	string idUtf8;
-	g_dobVerifyModel->m_signInId.ToUtf8(&idUtf8);
-	int32_t year = g_dobVerifyModel->m_birthDate.m_year.GetValue();
-	int32_t month = g_dobVerifyModel->m_birthDate.m_month.GetValue();
-	int32_t day = g_dobVerifyModel->m_birthDate.m_day.GetValue();
+	DobVerifyModel *dob = g_dobVerifyModel;
+	dob->m_signInId.ToUtf8(&idUtf8);
+	int32_t year = dob->m_birthDate.GetYearField()->GetValue();
+	int32_t month = dob->m_birthDate.GetMonthField()->GetValue();
+	int32_t day = dob->m_birthDate.GetDayField()->GetValue();
 	return SceNpCommerce2_1B229032(m_reqId, idUtf8.c_str(), year, month, day);
 }
 
@@ -383,8 +392,9 @@ int32_t Commerce2PasswordLoginTask::SendReq(void)
 {
 	string idUtf8;
 	string pwUtf8;
-	g_credentialsModel->m_credentials.m_id.ToUtf8(&idUtf8);
-	g_credentialsModel->m_credentials.m_password.ToUtf8(&pwUtf8);
+	SignInCredentialsModel *creds = g_credentialsModel;
+	creds->m_credentials.m_id.ToUtf8(&idUtf8);
+	creds->m_credentials.m_password.ToUtf8(&pwUtf8);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, idUtf8.c_str(), pwUtf8.c_str(), 0);
 }
 
@@ -396,27 +406,30 @@ int32_t Commerce2PasswordLoginTask::RecvResp(void)
 
 void Commerce2PasswordLoginTask::OnComplete(int32_t result)
 {
+	bool ok = false;
 	if (result >= 0) {
 		s_sessionActive = true;
-	} else if (result != SIGNIN_EXT_ERROR_COMMERCE_PW_EXPIRED) {
-		TaskBase::OnComplete(result);
-		return;
+		ok = true;
+	} else if (result == SIGNIN_EXT_ERROR_NP_ACCOUNT_NOT_MATCH) {
+		ok = true;
 	}
 
-	SceNpCommerce2SessionResult sessRes;
-	SceNpCommerce2AccountInfo acctInfo;
-	int32_t parseRet = SceNpCommerce2_115DF6B1(&sessRes, s_commerceRecvBuf, m_recvSize);
-	if (parseRet >= 0) {
-		parseRet = SceNpCommerce2_B37493FA(&sessRes, &acctInfo);
+	if (ok) {
+		SceNpCommerce2SessionResult sessRes;
+		SceNpCommerce2AccountInfo acctInfo;
+		int32_t parseRet = SceNpCommerce2_115DF6B1(&sessRes, s_commerceRecvBuf, m_recvSize);
 		if (parseRet >= 0) {
-			int32_t loadRet = g_passwordChangeModel->LoadFromCommerceAccount(&acctInfo);
-			if (loadRet < 0)
-				result = loadRet;
+			parseRet = SceNpCommerce2_B37493FA(&sessRes, &acctInfo);
+			if (parseRet >= 0) {
+				int32_t loadRet = g_passwordChangeModel->LoadFromCommerceAccount(&acctInfo);
+				if (loadRet < 0)
+					result = loadRet;
+			} else {
+				result = parseRet;
+			}
 		} else {
 			result = parseRet;
 		}
-	} else {
-		result = parseRet;
 	}
 
 	TaskBase::OnComplete(result);

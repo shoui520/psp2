@@ -314,14 +314,15 @@ DialogBase::~DialogBase()
 void DialogBase::PrepareAndShow(bool playOpenAnim)
 {
 	if (m_parentScene != NULL) {
-		Timer *t = new Timer(250.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-		m_parentScene->SetMetaAlpha(0.5f, t, Widget::ANIM_META_ALPHA, 2, 0.0f, NULL, NULL);
+		m_parentScene->SetMetaAlpha(
+			0.5f, new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+			Widget::ANIM_META_ALPHA, 2, 0.0f, NULL, NULL);
 	}
 
 	if (m_pageId.GetIDHash() != 0) {
 		if (m_panel != NULL) {
 			ScePafWidget_42C5A4D4(m_panel, 0, 0);
-			Plane *blocker = new Plane(m_panel->m_parent, NULL);
+			Plane *blocker = new Plane(m_panel->m_scene, NULL);
 			blocker->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL,
 					  Widget::ANIM_COLOR, 0, 0.0f, NULL, NULL);
 			blocker->SetAdjust(1, 1, 1);
@@ -336,21 +337,22 @@ void DialogBase::PlayOpenAnim(void)
 {
 	if (m_panel == NULL)
 		return;
-	Timer *t = new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-	DialogOpenAnimListener *anim = new DialogOpenAnimListener(t, m_panel);
+	DialogOpenAnimListener *anim = new DialogOpenAnimListener(
+		new Timer(250.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL), m_panel);
 	m_panel->SetAnimListener(0xFF0000, anim, 2);
 }
 
 void DialogBase::PlayCloseAnim(void)
 {
 	if (m_parentScene != NULL) {
-		Timer *t = new Timer(250.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-		m_parentScene->SetMetaAlpha(1.0f, t, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
+		m_parentScene->SetMetaAlpha(
+			1.0f, new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+			Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	}
 	if (m_panel != NULL) {
-		Timer *t = new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
 		DialogCloseAnimListener *anim = new DialogCloseAnimListener(
-			t, m_panel, CloseDialogPageById, m_pageId.GetIDHash());
+			new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+			m_panel, CloseDialogPageById, m_pageId.GetIDHash());
 		m_panel->SetAnimListener(0xFF0000, anim, 2);
 	}
 }
@@ -401,12 +403,12 @@ void NumSpinController::Bind(Widget *widget, SpinFieldModel *model, Callback1<in
 
 	m_model = model;
 	m_onChanged = onChanged;
-	spin->SetRange(model->GetMin(), model->GetMax());
-	spin->SetValue(model->GetValue());
-	ScePafWidget_176F3B21(spin, 0);
+	m_spin->SetRange(m_model->GetMin(), m_model->GetMax());
+	m_spin->SetValue(m_model->GetValue());
+	ScePafWidget_176F3B21(m_spin, 0);
 
 	for (int32_t i = SpinBase::OBJ_DRUM; i <= SpinBase::OBJ_DRUM_END; ++i) {
-		DrawObj *obj = spin->GetDrawObj(i);
+		DrawObj *obj = m_spin->GetDrawObj(i);
 		if (obj != NULL && obj->IsInherit(TextObj::DrawObjType())) {
 			TextObj *textObj = static_cast<TextObj *>(obj);
 			textObj->SetStyleAttribute(TextStyleAttribute_Shadow, 0, 0, true);
@@ -416,7 +418,7 @@ void NumSpinController::Bind(Widget *widget, SpinFieldModel *model, Callback1<in
 
 	EventListener *listener = new MemberEventListener<NumSpinController>(
 		this, &NumSpinController::OnValueChanged, NULL);
-	spin->AddEventListener(SpinBase::CB_VALUE_CHANGED, listener, false);
+	m_spin->AddEventListener(SpinBase::CB_VALUE_CHANGED, listener, false);
 }
 
 void NumSpinController::SyncFromModel(void)
@@ -433,8 +435,10 @@ void NumSpinController::SyncFromModel(void)
 		m_spin->SetValue(m_model->GetValue());
 }
 
-void NumSpinController::OnValueChanged(int32_t type, Handler *self, Event *e, void *userData)
+void NumSpinController::OnValueChanged(EventListener *listener, int32_t type, Handler *self,
+				       Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)userData;
@@ -458,8 +462,10 @@ public:
 
 	void Open(const DobSelectDialogParam *param);
 	void OnFieldChanged(int32_t value, int32_t fieldIndex);
-	void OnOkPressed(int32_t type, Handler *self, Event *e, void *userData);
-	void OnCancelPressed(int32_t type, Handler *self, Event *e, void *userData);
+	void OnOkPressed(EventListener *listener, int32_t type, Handler *self, Event *e,
+			 void *userData);
+	void OnCancelPressed(EventListener *listener, int32_t type, Handler *self, Event *e,
+			     void *userData);
 
 	NumSpinController m_spinYear;
 	NumSpinController m_spinMonth;
@@ -482,7 +488,7 @@ DobSelectDialog::~DobSelectDialog()
 void DobSelectDialog::Open(const DobSelectDialogParam *param)
 {
 	m_parentScene = param->anchorWidget->m_scene;
-	m_pageId = IDParam(RCO_PAGE_DOB_DIALOG);
+	m_pageId.SetIDHash(RCO_PAGE_DOB_DIALOG);
 	m_model.CopyFrom(*param->model);
 
 	if (m_model.m_year.m_value < 0)
@@ -505,10 +511,12 @@ void DobSelectDialog::Open(const DobSelectDialogParam *param)
 	Widget *spin2 = spinBox->FindChild(IDParam(RCO_DOB_SPIN_2), 0);
 	Widget *slash2 = spinBox->FindChild(IDParam(RCO_DOB_SLASH_2), 0);
 	Widget *spin3 = spinBox->FindChild(IDParam(RCO_DOB_SPIN_3), 0);
+	Widget *dateBg = m_scene->FindChild(IDParam(0x209FFCC8U), 0);
+	(void)dateBg;
+	slash1->SetString(wstring(L"/"));
+	slash2->SetString(wstring(L"/"));
 	Widget *titleText = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
 
-	(void)slash1;
-	(void)slash2;
 	SigninExtSetAutoShrinkText(titleText, param->title);
 
 	Widget *yearW;
@@ -628,8 +636,10 @@ static void CompleteDobDialog(BirthDateModel *selected)
 	}
 }
 
-void DobSelectDialog::OnOkPressed(int32_t type, Handler *self, Event *e, void *userData)
+void DobSelectDialog::OnOkPressed(EventListener *listener, int32_t type, Handler *self, Event *e,
+				  void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -637,8 +647,10 @@ void DobSelectDialog::OnOkPressed(int32_t type, Handler *self, Event *e, void *u
 	CompleteDobDialog(&m_model);
 }
 
-void DobSelectDialog::OnCancelPressed(int32_t type, Handler *self, Event *e, void *userData)
+void DobSelectDialog::OnCancelPressed(EventListener *listener, int32_t type, Handler *self,
+				      Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -702,14 +714,14 @@ void DobSelectButton::OpenDialog(void)
 
 void DobSelectButton::RefreshText(void)
 {
-	if (m_button != NULL && m_model != NULL) {
-		wstring text = m_model->FormatDisplayString();
-		m_button->SetString(text);
-	}
+	if (m_button != NULL && m_model != NULL)
+		m_button->SetString(m_model->FormatDisplayString());
 }
 
-void DobSelectButton::OnButtonPressed(int32_t type, Handler *self, Event *e, void *userData)
+void DobSelectButton::OnButtonPressed(EventListener *listener, int32_t type, Handler *self,
+				      Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -733,8 +745,10 @@ public:
 
 	void Open(const IDParam &titleId, const IDParam &templateId, Widget *parentScene);
 	virtual void Close(bool animate);
-	void OnContentReady(int32_t type, Handler *self, Event *e, void *userData);
-	void OnClosePressed(int32_t type, Handler *self, Event *e, void *userData);
+	void OnContentReady(EventListener *listener, int32_t type, Handler *self, Event *e,
+			    void *userData);
+	void OnClosePressed(EventListener *listener, int32_t type, Handler *self, Event *e,
+			    void *userData);
 
 	ScrollListEdgeHelper m_edgeBinder;
 	Widget *m_contentBox;
@@ -743,7 +757,7 @@ public:
 void InfoScrollDialog::Open(const IDParam &titleId, const IDParam &templateId, Widget *parentScene)
 {
 	m_parentScene = parentScene;
-	m_pageId = IDParam(RCO_PAGE_INFO_DIALOG);
+	m_pageId.SetIDHash(RCO_PAGE_INFO_DIALOG);
 
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 1;
@@ -799,13 +813,14 @@ void InfoScrollDialog::Close(bool animate)
 	DialogBase::Close(animate);
 }
 
-void InfoScrollDialog::OnContentReady(int32_t type, Handler *self, Event *e, void *userData)
+void InfoScrollDialog::OnContentReady(EventListener *listener, int32_t type, Handler *self,
+				      Event *e, void *userData)
 {
 	(void)type;
 	(void)self;
 	(void)e;
 	(void)userData;
-	m_contentBox->DeleteEventListener(0x20100004, NULL);
+	m_contentBox->DeleteEventListener(0x20100004, listener);
 
 	ScrollViewBase *scrollView = static_cast<ScrollViewBase *>(
 		m_scene->FindChild(IDParam(RCO_DIALOG_SCROLL), 0));
@@ -830,8 +845,10 @@ void InfoScrollDialog::OnContentReady(int32_t type, Handler *self, Event *e, voi
 static InfoScrollDialog *s_infoScrollDialog = NULL;
 static Callback0 *s_infoScrollCallback = NULL;
 
-void InfoScrollDialog::OnClosePressed(int32_t type, Handler *self, Event *e, void *userData)
+void InfoScrollDialog::OnClosePressed(EventListener *listener, int32_t type, Handler *self,
+				      Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -901,8 +918,7 @@ public:
 
 	virtual ListItem *Create(CreateParam &param)
 	{
-		Plugin::TemplateOpenParam tmplParam;
-		if (SigninExtTemplateOpen(param.m_parent, IDParam(RCO_TMPL_LIST_ITEM), tmplParam) < 0)
+		if (SigninExtTemplateOpen(param.m_parent, IDParam(RCO_TMPL_LIST_ITEM), Plugin::TemplateOpenParam()) < 0)
 			return NULL;
 
 		ListItem *item = static_cast<ListItem *>(
@@ -924,10 +940,8 @@ public:
 		item->SetSize(cellSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 
 		DrawObj *textObj = btn->GetDrawObj(1);
-		uint32_t packed = textObj->m_color;
-		math::v4 col((float)(packed & 0xFFU) / 255.0f,
-			     (float)((packed >> 8) & 0xFFU) / 255.0f,
-			     (float)((packed >> 16) & 0xFFU) / 255.0f, 0.0f);
+		math::v4 col = SigninExtUnpackColor(textObj->m_color);
+		col.set_w(0.0f);
 		textObj->SetColor(col);
 
 		btn->AddEventListener(
@@ -947,7 +961,8 @@ public:
 		return item;
 	}
 
-	void OnTextPrepared(int32_t type, Handler *self, Event *e, void *userData)
+	void OnTextPrepared(EventListener *listener, int32_t type, Handler *self, Event *e,
+			    void *userData)
 	{
 		(void)type;
 		(void)e;
@@ -966,20 +981,18 @@ public:
 			}
 		}
 
-		btn->DeleteEventListener(0x100004, NULL);
-		uint32_t packed = textObj->m_color;
-		math::v4 col((float)(packed & 0xFFU) / 255.0f,
-			     (float)((packed >> 8) & 0xFFU) / 255.0f,
-			     (float)((packed >> 16) & 0xFFU) / 255.0f, 1.0f);
+		btn->DeleteEventListener(0x100004, listener);
+		math::v4 col = SigninExtUnpackColor(textObj->m_color);
+		col.set_w(1.0f);
 		textObj->SetColor(col);
 
 		if (idx == m_selectedIndex) {
-			Plugin::TemplateOpenParam tmplParam;
-			SigninExtTemplateOpen(btn, IDParam(RCO_TMPL_CHECKMARK), tmplParam);
+			SigninExtTemplateOpen(btn, IDParam(RCO_TMPL_CHECKMARK), Plugin::TemplateOpenParam());
 		}
 	}
 
-	void OnItemDecided(int32_t type, Handler *self, Event *e, void *userData);
+	void OnItemDecided(EventListener *listener, int32_t type, Handler *self, Event *e,
+			   void *userData);
 
 	ListView *m_listView;
 	Callback2<Widget *, int32_t> *m_binder;
@@ -993,7 +1006,8 @@ public:
 	virtual ~ListSelectDialog() {}
 
 	void Open(const ListSelectDialogParam *param);
-	void OnClosePressed(int32_t type, Handler *self, Event *e, void *userData);
+	void OnClosePressed(EventListener *listener, int32_t type, Handler *self, Event *e,
+			    void *userData);
 
 	int32_t m_initialIndex;
 	ScrollListEdgeHelper m_edgeBinder;
@@ -1002,7 +1016,7 @@ public:
 void ListSelectDialog::Open(const ListSelectDialogParam *param)
 {
 	m_parentScene = param->anchorWidget->m_scene;
-	m_pageId = IDParam(RCO_PAGE_LIST_DIALOG);
+	m_pageId.SetIDHash(RCO_PAGE_LIST_DIALOG);
 	m_initialIndex = param->selectedIndex;
 
 	Plugin::PageOpenParam openParam;
@@ -1136,8 +1150,10 @@ static void CompleteListDialog(int32_t index)
 	}
 }
 
-void ListSelectDialog::OnClosePressed(int32_t type, Handler *self, Event *e, void *userData)
+void ListSelectDialog::OnClosePressed(EventListener *listener, int32_t type, Handler *self,
+				      Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -1145,8 +1161,10 @@ void ListSelectDialog::OnClosePressed(int32_t type, Handler *self, Event *e, voi
 	CompleteListDialog(-1);
 }
 
-void ListSelectItemFactory::OnItemDecided(int32_t type, Handler *self, Event *e, void *userData)
+void ListSelectItemFactory::OnItemDecided(EventListener *listener, int32_t type, Handler *self,
+					  Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;
@@ -1237,8 +1255,10 @@ void ListSelectButton::RefreshText(void)
 	m_button->SetString(wstring(label));
 }
 
-void ListSelectButton::OnButtonPressed(int32_t type, Handler *self, Event *e, void *userData)
+void ListSelectButton::OnButtonPressed(EventListener *listener, int32_t type, Handler *self,
+				       Event *e, void *userData)
 {
+	(void)listener;
 	(void)type;
 	(void)self;
 	(void)e;

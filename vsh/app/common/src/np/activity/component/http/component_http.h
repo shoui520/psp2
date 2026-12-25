@@ -51,7 +51,7 @@ public:
 	int m_secureProtocol;		/* the context's OpenConnection mode */
 	int m_templateId;
 	int m_connectionId;
-	int m_requestId;
+	volatile int m_requestId;
 	SceUInt64 m_contentLength;
 };
 

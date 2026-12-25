@@ -99,6 +99,13 @@ struct UIManagerHeldPress {
 #ifdef SYSTEM_SETTINGS_CORE
 /* a stacked background page entry for system_settings_core (60 bytes; name ours) */
 struct SettingsBgPage {
+	SettingsBgPage(bool isSystem, paf::string title, paf::string pluginName = NULL,
+		       const char *param = NULL, const char *bgPageId = NULL)
+		: m_isSystem(isSystem), m_title(title), m_pluginName(pluginName), m_param(param),
+		  m_bgPageId(bgPageId), m_priority(255), m_loadedPlugin(NULL)
+	{
+	}
+
 	bool m_isSystem;
 	paf::string m_title;
 	paf::string m_pluginName;

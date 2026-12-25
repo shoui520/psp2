@@ -64,7 +64,7 @@ void SigninExtFree(void *ptr)
 		s_heapAllocator->sce_paf_free(ptr);
 }
 
-SharedPtr<Buffer> SigninExtAllocBuffer(SceSize size)
+SharedPtr<HeapAllocBuffer> SigninExtAllocBuffer(SceSize size)
 {
 	return HeapAllocBuffer::Allocate(size, s_heapAllocator);
 }

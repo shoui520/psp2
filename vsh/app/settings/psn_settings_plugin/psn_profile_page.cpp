@@ -5,6 +5,7 @@
 #include "psn_settings_internal.h"
 #include <element_types.h>
 #include <timer/timer.h>
+#include <vsh/app/shell/shell_text_util.h>
 
 /* 0x81281d50: PsnProfilePage */
 class PsnProfilePage : public PsnFormPageBase {
@@ -12,12 +13,12 @@ public:
 	PsnProfilePage();
 	virtual ~PsnProfilePage();
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual void onBack(void);
 	virtual void onPageClose(void);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *w);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual SceInt32 onSend(void);
 
@@ -30,6 +31,7 @@ public:
 	void openPanelSelect(void);
 	void startNextSaveStep(void);
 	void onSaveStepComplete(SceInt32 result);
+	SceInt32 onStepSaved(SceInt32 result) { return result; }
 	void saveAvatar(PsnAsyncCallback *cb);
 	void saveProfile(PsnAsyncCallback *cb);
 
@@ -62,12 +64,6 @@ static const PsnInitStepFn kProfileInitSteps[2] = {
 	psnAccountManagerAuthenticate,
 };
 
-/* 0x8126d1a8: 24 language IDs for My Languages 1/2/3 */
-static const SceInt32 kProfileLanguageIds[24] = {
-	-1, 14, 4, 1, 18, 3, 20, 2, 22, 5, 6, 15,
-	16, 7, 17, 8, 12, 13, 19, 21, 0, 9, 11, 10
-};
-
 struct ProfileFieldDesc {
 	const char *elementId;
 	const wchar_t *(*getter)(void);
@@ -82,14 +78,26 @@ static const ProfileFieldDesc kProfileFields[5] = {
 	{ "my_language3", psnAccountManagerGetMyLanguage3, &PsnProfilePage::m_myLang3 },
 };
 
+static inline const ProfileFieldDesc *findProfileField(const char *elementId)
+{
+	for (SceUInt32 i = 0; i < 5; ++i) {
+		if (sce_paf_strcmp(elementId, kProfileFields[i].elementId) == 0)
+			return &kProfileFields[i];
+	}
+	return NULL;
+}
+
 struct ProfileSaveStepDesc {
 	void (PsnProfilePage::*saveFn)(PsnAsyncCallback *cb);
 	bool PsnProfilePage::*dirtyFlag;
+	SceInt32 (PsnProfilePage::*doneFn)(SceInt32 result);
 };
 
 static const ProfileSaveStepDesc kProfileSaveSteps[2] = {
-	{ &PsnProfilePage::saveAvatar,  &PsnProfilePage::m_avatarDirty },
-	{ &PsnProfilePage::saveProfile, &PsnProfilePage::m_profileDirty },
+	{ &PsnProfilePage::saveAvatar,  &PsnProfilePage::m_avatarDirty,
+	  &PsnProfilePage::onStepSaved },
+	{ &PsnProfilePage::saveProfile, &PsnProfilePage::m_profileDirty,
+	  &PsnProfilePage::onStepSaved },
 };
 
 class ProfileSaveCallback : public PsnAsyncCallback {
@@ -98,8 +106,7 @@ public:
 	virtual ~ProfileSaveCallback() {}
 	virtual void onComplete(SceInt32 result)
 	{
-		if (m_page != NULL)
-			m_page->onSaveStepComplete(result);
+		m_page->onSaveStepComplete(result);
 	}
 	PsnProfilePage *m_page;
 };
@@ -165,35 +172,33 @@ PsnProfilePage::~PsnProfilePage()
 
 void PsnProfilePage::onPageInit(void)
 {
-	psnPageInitSteps(this, kProfileInitSteps, 2);
+	initSteps(kProfileInitSteps, 2);
 }
 
-void PsnProfilePage::onPreCreate(void)
+SceInt32 PsnProfilePage::onPreCreate(void)
 {
 	for (SceUInt32 i = 0; i < 5; ++i) {
 		if (kProfileFields[i].member != NULL) {
-			const wchar_t *val = kProfileFields[i].getter();
-			(this->*kProfileFields[i].member).assign(val != NULL ? val : L"");
+			this->*kProfileFields[i].member = kProfileFields[i].getter();
 		}
 	}
 	m_avatarId = psnAccountManagerGetAvatarId();
-	const char *avatarUrl = psnAccountManagerGetAvatarUrl();
-	m_avatarUrl.assign(avatarUrl != NULL ? avatarUrl : "");
+	m_avatarUrl = psnAccountManagerGetAvatarUrl();
 	m_panelId = psnAccountManagerGetPanelId();
 	m_panelColor = psnAccountManagerGetPanelColor();
-	const char *panelUrl = psnAccountManagerGetPanelUrl();
-	m_panelUrl.assign(panelUrl != NULL ? panelUrl : "");
+	m_panelUrl = psnAccountManagerGetPanelUrl();
 	psnReloadPage();
+	return 0;
 }
 
 void PsnProfilePage::updateDirtyFlags(void)
 {
 	m_avatarDirty = (m_avatarId != psnAccountManagerGetAvatarId());
 	bool dirty = false;
-	if (sce_paf_wcscmp(m_myLang1.c_str(), psnAccountManagerGetMyLanguage1()) != 0 ||
-	    sce_paf_wcscmp(m_myLang2.c_str(), psnAccountManagerGetMyLanguage2()) != 0 ||
-	    sce_paf_wcscmp(m_myLang3.c_str(), psnAccountManagerGetMyLanguage3()) != 0 ||
-	    sce_paf_wcscmp(m_aboutMe.c_str(), psnAccountManagerGetAboutMe()) != 0 ||
+	if (!(m_myLang1 == psnAccountManagerGetMyLanguage1()) ||
+	    !(m_myLang2 == psnAccountManagerGetMyLanguage2()) ||
+	    !(m_myLang3 == psnAccountManagerGetMyLanguage3()) ||
+	    !(m_aboutMe == psnAccountManagerGetAboutMe()) ||
 	    m_panelId != psnAccountManagerGetPanelId()) {
 		dirty = true;
 	}
@@ -225,70 +230,60 @@ SceInt32 PsnProfilePage::onCheckVisible(const char *, bool *visible)
 
 void PsnProfilePage::setupLanguageElement(Element *elem, SceUInt32 slotIndex)
 {
-	if (elem == NULL)
-		return;
-	paf::Plugin *plugin = psnGetPlugin();
-	if (plugin != NULL) {
-		paf::IDParam titleId(0x4CD46A36u);
-		const wchar_t *fmt = plugin->GetString(titleId);
-		wchar_t titleBuf[64];
-		sce_paf_swprintf(titleBuf, 64, L"%ls %u", fmt != NULL ? fmt : L"", slotIndex);
-		paf::common::EncodedString encBuf;
-		ScePafMisc_DCBA2BD4(&encBuf, titleBuf, 2);
-		SceAppSettings_5FD4997E(elem, "title", ScePafMisc_A7C6AF5C(&encBuf));
-		ScePafMisc_B45A7521(&encBuf);
-	}
+	wchar_t number[2];
+	sce_paf_swprintf(number, 2, L"%d", slotIndex);
+	EncodedText title(shellFormatText(g_psnPlugin->GetString(paf::IDParam(0x4CD46A36u)), number));
+	SceAppSettings_5FD4997E(elem, "title", title.utf8());
 
-	const wchar_t *defLang = psnAccountManagerGetDefaultLanguage();
-	paf::common::EncodedString encDef;
-	ScePafMisc_DCBA2BD4(&encDef, defLang, 2);
-	SceAppSettings_736A13B1(elem, ScePafMisc_A7C6AF5C(&encDef));
-	ScePafMisc_B45A7521(&encDef);
+	static_cast<ListElement *>(elem)->m_items.clear();
+	SceAppSettings_736A13B1(elem, EncodedText(psnAccountManagerGetDefaultLanguage()).utf8());
 
 	paf::wstring currentVal;
 	paf::wstring other1;
 	paf::wstring other2;
-	if (slotIndex == 1) {
+	switch (slotIndex) {
+	case 1:
 		currentVal = m_myLang1;
 		other1 = m_myLang2;
 		other2 = m_myLang3;
-	} else if (slotIndex == 2) {
+		break;
+	case 2:
 		currentVal = m_myLang2;
 		other1 = m_myLang1;
 		other2 = m_myLang3;
-	} else if (slotIndex == 3) {
+		break;
+	case 3:
 		currentVal = m_myLang3;
 		other1 = m_myLang1;
 		other2 = m_myLang2;
+		break;
+	default:
+		break;
 	}
 
-	if (slotIndex >= 3 && sce_paf_wcscmp(m_myLang2.c_str(), defLang) == 0)
+	if (slotIndex >= 3 && m_myLang2 == psnAccountManagerGetDefaultLanguage())
 		return;
 
-	SceUInt32 startIdx = 0;
-	if (slotIndex == 1) {
-		startIdx = 1;
-	} else if (slotIndex == 2 && sce_paf_wcscmp(m_myLang3.c_str(), defLang) != 0) {
-		startIdx = 1;
-	}
-
-	for (SceUInt32 i = startIdx; i < 24; ++i) {
-		const wchar_t *langName = psnAccountManagerGetLanguageName(kProfileLanguageIds[i]);
-		if (i != 0 &&
-		    (sce_paf_wcscmp(other1.c_str(), langName) == 0 ||
-		     sce_paf_wcscmp(other2.c_str(), langName) == 0)) {
+	const SceInt32 languageIds[24] = {
+		-1, 14, 4, 1, 18, 3, 20, 2, 22, 5, 6, 15,
+		16, 7, 17, 8, 12, 13, 19, 21, 0, 9, 11, 10
+	};
+	/* the first is no language, which only the last one set may be put back to */
+	SceUInt32 i = 0;
+	if (slotIndex == 1 ||
+	    (slotIndex == 2 && !(m_myLang3 == psnAccountManagerGetDefaultLanguage())))
+		i = 1;
+	for (; i < 24; ++i) {
+		const wchar_t *langName = psnAccountManagerGetLanguageName(languageIds[i]);
+		if (i != 0 && (other1 == langName || other2 == langName))
 			continue;
-		}
-		Element *item = new ListItemElement(1);
-		paf::common::EncodedString encItem;
-		ScePafMisc_DCBA2BD4(&encItem, langName, 2);
-		const char *utf8 = ScePafMisc_A7C6AF5C(&encItem);
-		SceAppSettings_5FD4997E(item, "title", utf8);
-		SceAppSettings_5FD4997E(item, "value", utf8);
-		elem->addChild(item);
-		if (sce_paf_wcscmp(currentVal.c_str(), langName) == 0)
-			SceAppSettings_736A13B1(elem, utf8);
-		ScePafMisc_B45A7521(&encItem);
+		ListItemElement *item = new ListItemElement(true);
+		EncodedText name(langName);
+		SceAppSettings_5FD4997E(item, "title", name.utf8());
+		SceAppSettings_5FD4997E(item, "value", name.utf8());
+		static_cast<ListElement *>(elem)->addChild(item);
+		if (currentVal == langName)
+			SceAppSettings_736A13B1(elem, name.utf8());
 	}
 }
 
@@ -306,17 +301,14 @@ SceInt32 PsnProfilePage::onGetValue(const char *elementId, Element *elem)
 		setupLanguageElement(elem, 3);
 		return 0;
 	}
-	for (SceUInt32 i = 0; i < 5; ++i) {
-		if (sce_paf_strcmp(elementId, kProfileFields[i].elementId) == 0) {
-			const wchar_t *val = (kProfileFields[i].member != NULL)
-				? (this->*kProfileFields[i].member).c_str()
-				: kProfileFields[i].getter();
-			paf::common::EncodedString encBuf;
-			ScePafMisc_DCBA2BD4(&encBuf, val != NULL ? val : L"", 2);
-			SceAppSettings_736A13B1(elem, ScePafMisc_A7C6AF5C(&encBuf));
-			ScePafMisc_B45A7521(&encBuf);
-			break;
-		}
+	const ProfileFieldDesc *field = findProfileField(elementId);
+	if (field != NULL && sce_paf_strcmp(elementId, field->elementId) == 0) {
+		EncodedText text;
+		if (field->member != NULL)
+			text.set(this->*field->member);
+		else if (field->getter != NULL)
+			text.set(field->getter());
+		SceAppSettings_736A13B1(elem, text.utf8());
 	}
 	return 0;
 }
@@ -324,222 +316,165 @@ SceInt32 PsnProfilePage::onGetValue(const char *elementId, Element *elem)
 void PsnProfilePage::setupImageButton(paf::ui::Widget *parent, SceUInt32 templateHash,
 	const char *url, void (PsnProfilePage::*onClick)(void), SceUInt32 bgColor)
 {
-	if (parent == NULL)
-		return;
-	paf::IDParam imageId(0x0E762927u);
-	paf::ui::Widget *image = parent->FindChild(imageId, 0);
+	paf::ui::Widget *image = parent->FindChild(paf::IDParam(0x0E762927u), 0); /* image */
 	if (image == NULL) {
-		paf::Plugin *plugin = psnGetPlugin();
-		if (plugin == NULL)
+		if (g_psnPlugin->TemplateOpen(parent, paf::IDParam(templateHash),
+					      paf::Plugin::TemplateOpenParam()) != 0)
 			return;
-		paf::Plugin::TemplateOpenParam openParam;
-		paf::IDParam tmplId(templateHash);
-		if (plugin->TemplateOpen(parent, tmplId, openParam) != 0)
-			return;
-		image = parent->FindChild(imageId, 0);
+		image = parent->FindChild(paf::IDParam(0x0E762927u), 0);
 		if (image == NULL)
 			return;
 	}
 	if (url != NULL && url[0] != '\0') {
+		paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+		PsnImageOption opt;
+		if (psnImageCacheGetHandle(g_psnImageCache)->CreateCache(url, img, &opt, NULL, NULL) == 0)
+			image->SetDrawObjMaskBit(&img, 0, 0);
 		image->Hide(0xff, NULL, NULL, 0.0f);
 		image->AddEventListener(0x00100005, new ProfileImageReadyListener(this), true);
-		paf::IDParam shadowId(0x72F31833u);
-		paf::ui::Widget *shadow = parent->FindChild(shadowId, 0);
+		paf::ui::Widget *shadow = parent->FindChild(paf::IDParam(0x72F31833u), 0); /* image_shadow */
 		if (shadow != NULL)
 			shadow->Hide(0xff, NULL, NULL, 0.0f);
 	} else {
-		paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-		image->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		image->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	}
 
-	paf::IDParam bgId(0x80F87C88u);
-	paf::ui::Widget *bg = parent->FindChild(bgId, 0);
-	if (bg != NULL) {
-		const float inv255 = 1.0f / 255.0f;
-		paf::math::v4 col(
-			static_cast<float>((bgColor >> 0) & 0xff) * inv255,
-			static_cast<float>((bgColor >> 8) & 0xff) * inv255,
-			static_cast<float>((bgColor >> 16) & 0xff) * inv255,
-			static_cast<float>((bgColor >> 24) & 0xff) * inv255);
-		bg->SetColor(col, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-	}
+	paf::ui::Widget *bg = parent->FindChild(paf::IDParam(0x80F87C88u), 0); /* bg */
+	if (bg != NULL)
+		bg->SetColor(psnUnpackColor(bgColor));
 
-	paf::IDParam btnId(0x7B7FCC78u);
-	paf::ui::Widget *btn = parent->FindChild(btnId, 0);
+	paf::ui::Widget *btn = parent->FindChild(paf::IDParam(0x7B7FCC78u), 0); /* button */
 	if (btn != NULL) {
 		btn->AddEventListener(0x10000008, new ProfileButtonClickListener(this, onClick), true);
-		psnSetButtonSound(btn, 0x20413274u);
+		psnSetButtonSound(btn, 0x20413274u); /* _common_sound_button_enter */
 	}
 }
 
 void PsnProfilePage::setupPanelImage(paf::ui::Widget *panelBg)
 {
-	if (panelBg == NULL || m_panelUrl.empty())
+	const char *url = m_panelUrl.c_str();
+	if (url == NULL || url[0] == '\0')
 		return;
-	paf::IDParam panelImgId(0xC50166A4u);
-	m_panelImageWidget = panelBg->FindChild(panelImgId, 0);
+	m_panelImageWidget = panelBg->FindChild(paf::IDParam(0xC50166A4u), 0); /* panel_image */
 	if (m_panelImageWidget == NULL) {
-		paf::Plugin *plugin = psnGetPlugin();
-		if (plugin == NULL)
+		if (g_psnPlugin->TemplateOpen(panelBg, paf::IDParam(0x24AA56D2u), /* template_top_panel */
+					      paf::Plugin::TemplateOpenParam()) != 0)
 			return;
-		paf::Plugin::TemplateOpenParam openParam;
-		paf::IDParam tmplId(0x24AA56D2u);
-		if (plugin->TemplateOpen(panelBg, tmplId, openParam) != 0)
-			return;
-		m_panelImageWidget = panelBg->FindChild(panelImgId, 0);
+		m_panelImageWidget = panelBg->FindChild(paf::IDParam(0xC50166A4u), 0);
 		if (m_panelImageWidget == NULL)
 			return;
 	}
+
+	paf::intrusive_ptr<paf::graph::Surface> tex;
+	tex = g_psnPlugin->GetTexture(paf::IDParam(0xBDB13951u));
+	m_panelImageWidget->SetTexture(tex, 0, 1);
+
+	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+	PsnImageOption opt;
+	if (psnImageCacheGetHandle(g_psnImageCache)->CreateCache(url, img, &opt, NULL, NULL) != 0)
+		return;
+	m_panelImageWidget->SetDrawObjMaskBit(&img, 0, 0);
 	m_panelImageWidget->Hide(0xff, NULL, NULL, 0.0f);
 	m_panelImageWidget->AddEventListener(0x00100005, new ProfilePanelImageReadyListener(), true);
 }
 
-void PsnProfilePage::onPostCreate(const char *elementId, paf::ui::Widget *w)
+SceInt32 PsnProfilePage::onPostCreate(const char *elementId, paf::ui::Widget *w)
 {
-	PsnFormPageBase::onPostCreate(elementId, w);
-	if (w == NULL)
-		return;
-
+	setupFormWidget(elementId, w);
 	if (sce_paf_strcmp(elementId, "preview") == 0) {
 		paf::ui::Box *box = static_cast<paf::ui::Box *>(w);
-		paf::ui::Box::LayoutVars vars = box->GetLayoutVars();
+		paf::ui::Box::LayoutVars vars = box->m_layout_vars;
 		vars.top_margin = -26.0f;
 		vars.bottom_margin = 26.0f;
 		box->SetLayoutVars(vars);
 
-		paf::IDParam topId(0xAF2C7B4Cu);
-		paf::ui::Widget *top = w->FindChild(topId, 0);
+		paf::ui::Box *top = static_cast<paf::ui::Box *>(
+			w->FindChild(paf::IDParam(0xAF2C7B4Cu), 0)); /* top */
 		bool created = false;
 		if (top == NULL) {
-			paf::Plugin *plugin = psnGetPlugin();
-			if (plugin != NULL) {
-				paf::Plugin::TemplateOpenParam openParam;
-				paf::IDParam tmplId(0x6C8583D5u);
-				if (plugin->TemplateOpen(w, tmplId, openParam) == 0)
-					top = w->FindChild(topId, 0);
-			}
+			if (g_psnPlugin->TemplateOpen(w, paf::IDParam(0x6C8583D5u), /* template_top */
+						      paf::Plugin::TemplateOpenParam()) == 0)
+				top = static_cast<paf::ui::Box *>(w->FindChild(paf::IDParam(0xAF2C7B4Cu), 0));
 			created = true;
 		}
-		if (top != NULL) {
-			paf::ui::Box *topBox = static_cast<paf::ui::Box *>(top);
-			paf::ui::Box::LayoutVars topVars = topBox->GetLayoutVars();
-			topVars.top_margin = 14.0f;
-			topVars.bottom_margin = 14.0f;
-			topBox->SetLayoutVars(topVars);
+		if (top == NULL)
+			return 0;
 
-			paf::IDParam avatarId(0x82B06710u);
-			paf::ui::Widget *avatarImg = top->FindChild(avatarId, 0);
-			if (created && avatarImg != NULL && psnGetPlugin() != NULL) {
-				paf::IDParam texId(0xAA3E58D1u);
-				paf::intrusive_ptr<paf::graph::Surface> tex = psnGetPlugin()->GetTexture(texId);
-				avatarImg->SetTexture(tex, 0, 0);
-			}
-			topBox->AddToExclusiveList(avatarImg);
+		paf::ui::Box::LayoutVars topVars = top->m_layout_vars;
+		topVars.top_margin = 14.0f;
+		topVars.bottom_margin = 14.0f;
+		top->SetLayoutVars(topVars);
 
-			paf::IDParam plusId(0x80B51B46u);
-			paf::ui::Widget *plusIcon = top->FindChild(plusId, 0);
-			if (plusIcon != NULL) {
-				if (psnAccountManagerIsAutoUpdateAvailable())
-					plusIcon->Show(0xff, NULL, NULL, 0.0f);
-				else
-					plusIcon->Hide(0xff, NULL, NULL, 0.0f);
-			}
-
-			paf::IDParam titleId(0x3C6DE1B7u);
-			paf::ui::Widget *titleW = top->FindChild(titleId, 0);
-			if (titleW != NULL) {
-				const wchar_t *onlineId = psnAccountManagerGetOnlineId();
-				paf::wstring onlineStr(onlineId != NULL ? onlineId : L"");
-				titleW->SetString(onlineStr);
-			}
-
-			paf::IDParam infoId(0x59BD0A3Fu);
-			paf::ui::Widget *infoW = top->FindChild(infoId, 0);
-			if (infoW != NULL) {
-				paf::wstring infoText;
-				const wchar_t *signinId = psnAccountManagerGetMasterSigninId();
-				if (signinId != NULL)
-					infoText.append(signinId, sce_paf_wcslen(signinId));
-				infoText.append(L"\n", 1);
-				if (psnGetPlugin() != NULL) {
-					paf::IDParam signedInId(0xE38C991Eu);
-					const wchar_t *signedInStr = psnGetPlugin()->GetString(signedInId);
-					if (signedInStr != NULL)
-						infoText.append(signedInStr, sce_paf_wcslen(signedInStr));
-				}
-				infoW->SetString(infoText);
-			}
-
-			paf::IDParam panelBgId(0xD6626B48u);
-			paf::ui::Widget *panelBg = top->FindChild(panelBgId, 0);
-			if (panelBg != NULL) {
-				topBox->AddToExclusiveList(panelBg);
-				const float inv255 = 1.0f / 255.0f;
-				paf::math::v4 col(
-					static_cast<float>((m_panelColor >> 0) & 0xff) * inv255,
-					static_cast<float>((m_panelColor >> 8) & 0xff) * inv255,
-					static_cast<float>((m_panelColor >> 16) & 0xff) * inv255,
-					static_cast<float>((m_panelColor >> 24) & 0xff) * inv255);
-				panelBg->SetColor(col, NULL, 0x10001, 0, 0.0f, NULL, NULL);
-				setupPanelImage(panelBg);
-			}
+		paf::cache::CacheManager *cacheMgr = psnImageCacheGetHandle(g_psnImageCache);
+		paf::ui::Widget *avatar = top->FindChild(paf::IDParam(0x82B06710u), 0); /* avatar_image */
+		if (created)
+			avatar->SetTexture(g_psnPlugin->GetTexture(paf::IDParam(0xAA3E58D1u)));
+		top->AddToExclusiveList(avatar);
+		const char *url = m_avatarUrl.c_str();
+		if (url != NULL) {
+			paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+			PsnImageOption opt;
+			if (cacheMgr->CreateCache(url, img, &opt, NULL, NULL) == 0)
+				avatar->SetDrawObjMaskBit(&img, 0, 0);
 		}
+
+		paf::ui::Widget *plusIcon = top->FindChild(paf::IDParam(0x80B51B46u), 0); /* plus_icon */
+		if (plusIcon != NULL) {
+			if (psnAccountManagerIsAutoUpdateAvailable())
+				plusIcon->Show(0xff, NULL, NULL, 0.0f);
+			else
+				plusIcon->Hide(0xff, NULL, NULL, 0.0f);
+		}
+
+		paf::ui::Widget *title = top->FindChild(paf::IDParam(0x3C6DE1B7u), 0); /* title */
+		title->SetString(psnAccountManagerGetOnlineId());
+
+		paf::ui::Widget *info = top->FindChild(paf::IDParam(0x59BD0A3Fu), 0); /* info */
+		paf::wstring infoText;
+		infoText += psnAccountManagerGetMasterSigninId();
+		infoText += L"\n";
+		infoText += g_psnPlugin->GetString(paf::IDParam(0xE38C991Eu)); /* msg_signed_in */
+		info->SetString(infoText);
+
+		paf::ui::Widget *panelBg = top->FindChild(paf::IDParam(0xD6626B48u), 0); /* panel_bg */
+		top->AddToExclusiveList(panelBg);
+		panelBg->SetColor(psnUnpackColor(m_panelColor));
+		setupPanelImage(panelBg);
 	} else if (sce_paf_strcmp(elementId, "avatar") == 0) {
-		paf::IDParam valId(0x4C5DFE96u);
-		paf::ui::Widget *valW = w->FindChild(valId, 0);
-		if (valW != NULL)
-			valW->Hide(0xff, NULL, NULL, 0.0f);
-		paf::IDParam titleId(0x2FBCDEAEu);
-		paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-		if (titleW != NULL) {
-			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			paf::math::v4 pos = titleW->GetPos(0, NULL, zero);
-			pos.set_y(-10.0f);
-			titleW->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
-		}
-		setupImageButton(w, 0x5D8A730Du, m_avatarUrl.c_str(), &PsnProfilePage::openAvatarSelect, 0);
+		w->FindChild(paf::IDParam(0x4C5DFE96u), 0)->Hide(0xff, NULL, NULL, 0.0f); /* menuitem_value */
+		paf::ui::Widget *title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0); /* menuitem_title */
+		paf::math::v4 pos = title->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		pos.set_y(-10.0f);
+		title->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		setupImageButton(w, 0x5D8A730Du, /* template_avatar_button */
+			m_avatarUrl.c_str(), &PsnProfilePage::openAvatarSelect, 0);
 	} else if (sce_paf_strcmp(elementId, "panel") == 0) {
-		paf::IDParam valId(0x4C5DFE96u);
-		paf::ui::Widget *valW = w->FindChild(valId, 0);
-		if (valW != NULL)
-			valW->Hide(0xff, NULL, NULL, 0.0f);
-		paf::IDParam titleId(0x2FBCDEAEu);
-		paf::ui::Widget *titleW = w->FindChild(titleId, 0);
-		if (titleW != NULL) {
-			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			paf::math::v4 pos = titleW->GetPos(0, NULL, zero);
-			pos.set_y(-8.0f);
-			titleW->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
-		}
-		setupImageButton(w, 0x2F779B0Bu, m_panelUrl.c_str(), &PsnProfilePage::openPanelSelect, m_panelColor);
+		w->FindChild(paf::IDParam(0x4C5DFE96u), 0)->Hide(0xff, NULL, NULL, 0.0f); /* menuitem_value */
+		paf::ui::Widget *title = w->FindChild(paf::IDParam(0x2FBCDEAEu), 0); /* menuitem_title */
+		paf::math::v4 pos = title->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		pos.set_y(-8.0f);
+		title->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		setupImageButton(w, 0x2F779B0Bu, /* template_panel_button */
+			m_panelUrl.c_str(), &PsnProfilePage::openPanelSelect, m_panelColor);
 	}
+	return 0;
 }
 
 SceInt32 PsnProfilePage::onPress(const char *elementId, const char *value, paf::ui::Widget *w)
 {
-	for (SceUInt32 i = 0; i < 5; ++i) {
-		if (sce_paf_strcmp(elementId, kProfileFields[i].elementId) == 0) {
-			if (kProfileFields[i].member != NULL && value != NULL) {
-				paf::common::EncodedString encBuf;
-				ScePafMisc_C11CB5E4(&encBuf, value, 1);
-				const wchar_t *wide = ScePafMisc_53948F03(&encBuf);
-				(this->*kProfileFields[i].member).assign(wide != NULL ? wide : L"");
-				ScePafMisc_B45A7521(&encBuf);
-			}
-			break;
-		}
-	}
+	const ProfileFieldDesc *field = findProfileField(elementId);
+	if (field != NULL && field->member != NULL)
+		this->*field->member = EncodedText(value).utf16();
 
 	if (sce_paf_strncmp(elementId, "my_language", 11) == 0) {
-		const wchar_t *defLang = psnAccountManagerGetDefaultLanguage();
-		if (sce_paf_wcscmp(m_myLang1.c_str(), m_myLang2.c_str()) == 0) {
+		if (m_myLang1 == m_myLang2) {
 			m_myLang2 = m_myLang3;
-			m_myLang3.assign(defLang != NULL ? defLang : L"");
+			m_myLang3 = psnAccountManagerGetDefaultLanguage();
 		}
-		if (sce_paf_wcscmp(m_myLang1.c_str(), m_myLang3.c_str()) == 0)
-			m_myLang3.assign(defLang != NULL ? defLang : L"");
-		if (sce_paf_wcscmp(m_myLang2.c_str(), m_myLang3.c_str()) == 0)
-			m_myLang3.assign(defLang != NULL ? defLang : L"");
+		if (m_myLang1 == m_myLang3)
+			m_myLang3 = psnAccountManagerGetDefaultLanguage();
+		if (m_myLang2 == m_myLang3)
+			m_myLang3 = psnAccountManagerGetDefaultLanguage();
 
 		UIManager::reloadElement("my_language1", false);
 		UIManager::reloadElement("my_language2", false);
@@ -555,7 +490,7 @@ SceInt32 PsnProfilePage::onPress(const char *elementId, const char *value, paf::
 	else
 		disableSendButton();
 
-	return PsnFormPageBase::onPress(elementId, value, w);
+	return pressFormButton(elementId);
 }
 
 void PsnProfilePage::startNextSaveStep(void)
@@ -570,13 +505,16 @@ void PsnProfilePage::startNextSaveStep(void)
 	onSendComplete(0, false);
 }
 
-void PsnProfilePage::onSaveStepComplete(SceInt32 result)
+inline void PsnProfilePage::onSaveStepComplete(SceInt32 result)
 {
+	const ProfileSaveStepDesc &step = kProfileSaveSteps[s_profileSaveStep];
+	if (step.doneFn != NULL)
+		result = (this->*step.doneFn)(result);
 	if (result != 0) {
 		onSendComplete(result, false);
 		return;
 	}
-	this->*kProfileSaveSteps[s_profileSaveStep].dirtyFlag = false;
+	this->*step.dirtyFlag = false;
 	++s_profileSaveStep;
 	startNextSaveStep();
 }
@@ -592,13 +530,13 @@ SceInt32 PsnProfilePage::onSend(void)
 void PsnProfilePage::openAvatarSelect(void)
 {
 	psnSetAvatarSelectCallback(&PsnProfilePage::onAvatarSelected);
-	psnOpenSubPage(this, "psn_settings_avatar.xml", 0);
+	openSubPage("psn_settings_avatar.xml", NULL);
 }
 
 void PsnProfilePage::openPanelSelect(void)
 {
 	psnSetPanelSelectCallback(&PsnProfilePage::onPanelSelected);
-	psnOpenSubPage(this, "select_panel", 0);
+	openSubPage("psn_settings.xml", "select_panel");
 }
 
 void PsnProfilePage::saveAvatar(PsnAsyncCallback *cb)
@@ -614,15 +552,15 @@ void PsnProfilePage::saveProfile(PsnAsyncCallback *cb)
 	const SceInt32 *avatarPtr = NULL;
 	const SceInt32 *panelPtr = NULL;
 
-	if (sce_paf_wcscmp(m_myLang1.c_str(), psnAccountManagerGetMyLanguage1()) != 0 ||
-	    sce_paf_wcscmp(m_myLang2.c_str(), psnAccountManagerGetMyLanguage2()) != 0 ||
-	    sce_paf_wcscmp(m_myLang3.c_str(), psnAccountManagerGetMyLanguage3()) != 0) {
+	if (!(m_myLang1 == psnAccountManagerGetMyLanguage1()) ||
+	    !(m_myLang2 == psnAccountManagerGetMyLanguage2()) ||
+	    !(m_myLang3 == psnAccountManagerGetMyLanguage3())) {
 		langs[0] = m_myLang1;
 		langs[1] = m_myLang2;
 		langs[2] = m_myLang3;
 		langPtr = langs;
 	}
-	if (sce_paf_wcscmp(m_aboutMe.c_str(), psnAccountManagerGetAboutMe()) != 0)
+	if (!(m_aboutMe == psnAccountManagerGetAboutMe()))
 		aboutPtr = &m_aboutMe;
 	if (m_avatarId != psnAccountManagerGetAvatarId())
 		avatarPtr = &m_avatarId;
@@ -636,7 +574,7 @@ void PsnProfilePage::onAvatarSelected(SceInt32 avatarId, const char *url)
 {
 	if (s_activeProfilePage != NULL) {
 		s_activeProfilePage->m_avatarId = avatarId;
-		s_activeProfilePage->m_avatarUrl.assign(url != NULL ? url : "");
+		s_activeProfilePage->m_avatarUrl = url;
 	}
 }
 
@@ -644,7 +582,7 @@ void PsnProfilePage::onPanelSelected(SceInt32 panelId, const char *url, SceUInt3
 {
 	if (s_activeProfilePage != NULL) {
 		s_activeProfilePage->m_panelId = panelId;
-		s_activeProfilePage->m_panelUrl.assign(url != NULL ? url : "");
+		s_activeProfilePage->m_panelUrl = url;
 		s_activeProfilePage->m_panelColor = color;
 	}
 }

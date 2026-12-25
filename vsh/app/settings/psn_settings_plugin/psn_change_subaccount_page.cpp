@@ -15,7 +15,7 @@ public:
 
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
 	virtual SceInt32 onGetValue(const char *elementId, Element *elem);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget);
 	virtual SceInt32 onSend(void);
 
@@ -131,14 +131,15 @@ SceInt32 PsnChangeSubaccountPage::onGetValue(const char *elementId, Element *ele
 	return 0;
 }
 
-void PsnChangeSubaccountPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnChangeSubaccountPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
-	PsnFormPageBase::onPostCreate(elementId, widget);
+	setupFormWidget(elementId, widget);
 	if (sce_paf_strcmp(elementId, "chat_notice") == 0) {
-		psnSetNoticeText(this, widget, "chat_notice_text", 0xE1264A77u, 0x10000);
+		setNoticeText(widget, "chat_notice_text", 0xE1264A77u, 0.0f, 0.0f, 0x10000);
 	} else if (sce_paf_strcmp(elementId, "change_subaccount_password") == 0) {
-		psnAdjustButtonStyle(this, elementId, widget);
+		adjustButtonStyle(elementId, widget);
 	}
+	return 0;
 }
 
 SceInt32 PsnChangeSubaccountPage::onPress(const char *elementId, const char *value, paf::ui::Widget *widget)
@@ -182,7 +183,7 @@ SceInt32 PsnChangeSubaccountPage::onPress(const char *elementId, const char *val
 	if (sce_paf_strcmp(elementId, "change_subaccount_password") == 0)
 		psnSetChangePasswordTarget(s_targetSubaccountIdx + 1);
 
-	return PsnFormPageBase::onPress(elementId, value, widget);
+	return pressFormButton(elementId);
 }
 
 SceInt32 PsnChangeSubaccountPage::onSend(void)

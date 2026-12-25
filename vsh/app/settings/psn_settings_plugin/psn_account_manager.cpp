@@ -16,6 +16,8 @@
 #include <vsh/app/common/include/common_gui_dialog/common_gui_dialog.h>
 #include <vsh/app/common/src/bXCe/bxce_internal.h>
 #include <vsh/app/shell/src/livespace_db/lsdb_keys.h>
+#include <common_dialog.h>
+#include <netcheck_dialog.h>
 
 typedef void (*SceShellUtilEventHandler)(int result, int mode, void *userData);
 
@@ -31,11 +33,15 @@ SceInt32 sceShellUtilRegisterEventHandler(SceShellUtilEventHandler handler, void
 SceInt32 sceAppMgrLaunchAppByName(SceUInt32 flags, const char *titleId, const char *param);
 }
 
+/* what the sign-in goes through besides the dialog's own parameters (names ours) */
+struct PsnNetCheckOption {
+	SceUInt16 flags[5];
+	SceUInt8 reserved[122];
+};
+
 namespace fl_dlg {
 SceInt32 TrophyNetCheckNpEnv(bool *outValid);
 }
-
-paf::Plugin *g_psnPlugin = NULL;
 
 namespace {
 
@@ -69,8 +75,8 @@ static const char *const kNpAuthServiceIds[5] = {
 	"IP9100-NPIA00030_00"
 };
 
-static const SceUInt8 kTwitterBgColor[4] = { 0x28, 0x27, 0x37, 0xFF };
-static const SceUInt8 kTwitterTextColor[4] = { 0xFF, 0xFF, 0xFF, 0xFF };
+static SceCommonDialogColor s_twitterBgColor = { 0x28, 0x27, 0x37, 0xFF };
+static SceCommonDialogColor s_twitterTextColor = { 0xFF, 0xFF, 0xFF, 0xFF };
 
 static const SceUInt32 kShellUtilLockMask = 0x717u;
 
@@ -141,6 +147,7 @@ struct PsnCommerce2CountryLangs {
 	const char *countryCode;
 	SceUInt8 mid[0x08];
 	SceUInt32 langCount;
+	SceUInt32 reserved;
 };
 
 struct PsnCommerce2ProvincesRes {
@@ -233,6 +240,17 @@ struct PsnSubaccountEntry {
 	wchar_t signinId[64];       /* +0x0C */
 };
 
+/* the index of the text in the list, -1 without it */
+template <typename S, typename T>
+static inline SceInt32 findText(const S *list, SceUInt32 count, const T &text)
+{
+	for (SceInt32 i = 0; static_cast<SceUInt32>(i) < count; ++i) {
+		if (list[i] == text)
+			return i;
+	}
+	return -1;
+}
+
 struct PsnCityList {
 	SceUInt32 count;            /* +0x00 */
 	paf::string *codes;         /* +0x04 */
@@ -298,6 +316,36 @@ struct PsnPanelItem {
 struct PsnCategoryCacheBase {
 	paf::vector<PsnCategoryEntry> categories; /* +0x00 (16B) */
 	PsnCacheSlotMeta slots[4];                /* +0x10 */
+
+	void clear(void)
+	{
+		categories.clear();
+		for (SceInt32 i = 0; i < 4; ++i) {
+			slots[i].catId = -1;
+			slots[i].startIndex = -1;
+			slots[i].count = 0;
+		}
+	}
+
+	/* the category, an empty one without it */
+	const PsnCategoryEntry &getCategory(SceUInt32 index)
+	{
+		static PsnCategoryEntry s_empty;
+		if (index < categories.size())
+			return categories[index];
+		return s_empty;
+	}
+
+	/* the slot that holds the page of the category, -1 without one */
+	SceInt32 findSlot(SceInt32 catId, SceInt32 startIndex)
+	{
+		for (SceInt32 i = 0; i < 4; ++i) {
+			if (slots[i].catId == catId && slots[i].count != 0 &&
+			    slots[i].startIndex == startIndex)
+				return i;
+		}
+		return -1;
+	}
 };
 
 struct PsnAvatarCache : public PsnCategoryCacheBase {
@@ -394,14 +442,24 @@ struct PsnAccountData {
 
 	~PsnAccountData()
 	{
-		delete[] subaccounts;
-		delete[] purchaseLimits;
 		delete provinces;
+		provinces = NULL;
+		authEntitlementId = 0;
+		delete[] subaccounts;
+		subaccounts = NULL;
+		delete[] purchaseLimits;
+		purchaseLimits = NULL;
 	}
+
+	/* the requests of s_httpClient, the caller's callback their value */
+	void onGlobalXml(PsnHttpJobItem *job, SceInt32 result, void *userdata);
+	void onEmailVerifyXml(PsnHttpJobItem *job, SceInt32 result, void *userdata);
+	void onAvatarXml(PsnHttpJobItem *job, SceInt32 result, void *userdata);
 };
 
 /* ---- Static state ---- */
 
+static paf::Plugin *s_plugin = NULL;
 static PsnAccountData *s_accountData = NULL;
 static PsnHttpClient *s_httpClient = NULL;
 static paf::thread::Semaphore *s_jobSema = NULL;
@@ -459,17 +517,22 @@ static void psnPrivacyFree(void *ptr, void *)
 	sce_paf_free(ptr);
 }
 
-static SceUInt32 swapBytes32(SceUInt32 val)
+static inline SceUInt32 swapBytes32(SceUInt32 val)
 {
-	SceUInt8 out[4];
+	SceUInt32 ret;
+	sce_paf_memset(&ret, 0, sizeof(ret));
 	const SceUInt8 *in = reinterpret_cast<const SceUInt8 *>(&val);
-	out[0] = in[3];
-	out[1] = in[2];
-	out[2] = in[1];
-	out[3] = in[0];
-	SceUInt32 res = 0;
-	sce_paf_memcpy(&res, out, 4);
-	return res;
+	SceUInt8 *out = reinterpret_cast<SceUInt8 *>(&ret);
+	for (SceUInt32 i = 0; i < sizeof(ret); ++i)
+		out[i] = in[sizeof(ret) - 1 - i];
+	return ret;
+}
+
+static inline const char *getLanguageCode(SceInt32 locale)
+{
+	if (locale >= 0 && locale <= 19)
+		return kNpLanguageCodes[locale];
+	return NULL;
 }
 
 static SceInt32 resolvePsnLocale(const char *langStr, SceInt16 countryCode)
@@ -494,8 +557,8 @@ static SceInt32 resolvePsnLocale(const char *langStr, SceInt16 countryCode)
 static void applyLocaleToUi(SceInt32 locale)
 {
 	Locale loc = (locale == -1) ? s_savedFwLocale : static_cast<Locale>(locale);
-	if (static_cast<Locale>(g_psnPlugin->m_locale) != loc)
-		g_psnPlugin->SetLocale(loc);
+	if (static_cast<Locale>(s_plugin->m_locale) != loc)
+		s_plugin->SetLocale(loc);
 	if (paf::Framework::Instance()->GetLocale() != loc)
 		paf::Framework::Instance()->SetLocale(loc);
 	if (paf::Framework::Instance()->GetCommonResourceLocale() != loc)
@@ -507,7 +570,22 @@ static void applyLocaleToUi(SceInt32 locale)
 
 static inline void refreshSignInState(void)
 {
-	psnAccountManagerRefreshSignInState();
+	SceInt32 state;
+	bool signedIn = false;
+	if (SceNpManager_B24FC028(&state) == 0)
+		signedIn = (state != 0);
+	s_isSignedIn = signedIn;
+	s_hasAccount = signedIn && SceNpManager_A775A452(0) != 0;
+	if (s_hasAccount) {
+		s_signinError = 0;
+		s_chatRestricted = false;
+		SceInt32 chatFlag;
+		if (sceNpManagerGetChatRestrictionFlag(&chatFlag) >= 0)
+			s_chatRestricted = (chatFlag != 0);
+	} else {
+		s_signinError = SceNpManager_4E94274C();
+	}
+	s_needReauth = true;
 }
 
 static void invalidateCommerceSession(void)
@@ -751,27 +829,32 @@ static SceInt32 parseAuthenticateResult(PsnAccountData *data, const void *buf, S
 	data->accountType = acctInfo.accountType;
 
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, acctInfo.loginId, 1);
-		sce_paf_swprintf(data->masterSigninId, 64, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(acctInfo.loginId);
+		sce_paf_swprintf(data->masterSigninId, 64, L"%ls", enc.utf16());
 	}
 
 	PsnCommerce2CountryName countryName;
 	if (SceNpCommerce2_9DB36783(&acctInfo, &countryName) >= 0) {
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, countryName.name, 1);
-		const wchar_t *w = ScePafMisc_53948F03(&enc);
-		data->countryName.assign(w, (w != NULL) ? sce_paf_wcslen(w) : 0);
-		ScePafMisc_B45A7521(&enc);
+		data->countryName = EncodedText(countryName.name).utf16();
 	}
 
 	PsnCommerce2RegionInfo regInfo;
 	ret = SceNpCommerce2_C46EB548(&authRes, &regInfo);
 	if (ret < 0)
 		return ret;
-	for (SceInt32 i = 0; i < 13; ++i)
-		data->regionFields[i] = regInfo.fields[i];
+	data->regionFields[0] = regInfo.fields[0];
+	data->regionFields[1] = regInfo.fields[1];
+	data->regionFields[2] = regInfo.fields[2];
+	data->regionFields[3] = regInfo.fields[3];
+	data->regionFields[4] = regInfo.fields[4];
+	data->regionFields[5] = regInfo.fields[5];
+	data->regionFields[6] = regInfo.fields[6];
+	data->regionFields[7] = regInfo.fields[7];
+	data->regionFields[8] = regInfo.fields[8];
+	data->regionFields[9] = regInfo.fields[9];
+	data->regionFields[10] = regInfo.fields[10];
+	data->regionFields[11] = regInfo.fields[11];
+	data->regionFields[12] = regInfo.fields[12];
 
 	if (authRes.currencyCount != 0) {
 		PsnCommerce2CurrencyInfo curInfo;
@@ -780,10 +863,8 @@ static SceInt32 parseAuthenticateResult(PsnAccountData *data, const void *buf, S
 			return ret;
 		sce_paf_snprintf(data->currencyCode, 4, "%s", curInfo.code);
 		{
-			paf::common::EncodedString enc;
-			ScePafMisc_C11CB5E4(&enc, curInfo.symbol, 1);
-			sce_paf_swprintf(data->currencySymbol, 4, L"%ls", ScePafMisc_53948F03(&enc));
-			ScePafMisc_B45A7521(&enc);
+			EncodedText enc(curInfo.symbol);
+			sce_paf_swprintf(data->currencySymbol, 4, L"%ls", enc.utf16());
 		}
 		data->currencyDecimals = curInfo.decimals;
 		data->currencyMin = curInfo.minVal;
@@ -792,16 +873,12 @@ static SceInt32 parseAuthenticateResult(PsnAccountData *data, const void *buf, S
 		data->currencySymbolPos = curInfo.symbolPos;
 		data->currencyHasSpace = (curInfo.hasSpace != 0);
 		{
-			paf::common::EncodedString enc;
-			ScePafMisc_C11CB5E4(&enc, curInfo.thousandsSep, 1);
-			sce_paf_swprintf(data->currencyThousandsSep, 4, L"%ls", ScePafMisc_53948F03(&enc));
-			ScePafMisc_B45A7521(&enc);
+			EncodedText enc(curInfo.thousandsSep);
+			sce_paf_swprintf(data->currencyThousandsSep, 4, L"%ls", enc.utf16());
 		}
 		{
-			paf::common::EncodedString enc;
-			ScePafMisc_C11CB5E4(&enc, curInfo.decimalSep, 1);
-			sce_paf_swprintf(data->currencyDecimalSep, 4, L"%ls", ScePafMisc_53948F03(&enc));
-			ScePafMisc_B45A7521(&enc);
+			EncodedText enc(curInfo.decimalSep);
+			sce_paf_swprintf(data->currencyDecimalSep, 4, L"%ls", enc.utf16());
 		}
 	}
 
@@ -818,10 +895,7 @@ static SceInt32 parseAuthenticateResult(PsnAccountData *data, const void *buf, S
 		entry.chatRestrict = (subInfo.chatRestrict != 0);
 		entry.hasPurchaseLimit = (subInfo.hasLimit != 0);
 		entry.purchaseLimit = subInfo.limit;
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, subInfo.loginId, 1);
-		sce_paf_swprintf(entry.signinId, 64, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		sce_paf_swprintf(entry.signinId, 64, L"%ls", EncodedText(subInfo.loginId).utf16());
 	}
 
 	delete[] data->purchaseLimits;
@@ -920,13 +994,7 @@ static SceInt32 parseProvinces(PsnAccountData *data, const void *buf, SceSize si
 			return ret;
 		}
 		data->provinces->codes[i].assign(prov.code, (prov.code != NULL) ? sce_paf_strlen(prov.code) : 0);
-		{
-			paf::common::EncodedString enc;
-			ScePafMisc_C11CB5E4(&enc, prov.name, 1);
-			const wchar_t *w = ScePafMisc_53948F03(&enc);
-			data->provinces->names[i].assign(w, (w != NULL) ? sce_paf_wcslen(w) : 0);
-			ScePafMisc_B45A7521(&enc);
-		}
+		data->provinces->names[i] = EncodedText(prov.name).utf16();
 		PsnCityList &cityList = data->provinces->cities[i];
 		cityList.count = prov.cityCount;
 		if (prov.cityCount != 0) {
@@ -941,11 +1009,7 @@ static SceInt32 parseProvinces(PsnAccountData *data, const void *buf, SceSize si
 					return ret;
 				}
 				cityList.codes[j].assign(city.code, (city.code != NULL) ? sce_paf_strlen(city.code) : 0);
-				paf::common::EncodedString enc;
-				ScePafMisc_C11CB5E4(&enc, city.name, 1);
-				const wchar_t *w = ScePafMisc_53948F03(&enc);
-				cityList.names[j].assign(w, (w != NULL) ? sce_paf_wcslen(w) : 0);
-				ScePafMisc_B45A7521(&enc);
+				cityList.names[j] = EncodedText(city.name).utf16();
 			}
 		}
 	}
@@ -965,16 +1029,12 @@ static SceInt32 parseNameResult(PsnAccountData *data, const void *buf, SceSize s
 
 	data->gender = info.gender;
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, info.firstName, 1);
-		sce_paf_swprintf(data->firstName, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(info.firstName);
+		sce_paf_swprintf(data->firstName, 33, L"%ls", enc.utf16());
 	}
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, info.lastName, 1);
-		sce_paf_swprintf(data->lastName, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(info.lastName);
+		sce_paf_swprintf(data->lastName, 33, L"%ls", enc.utf16());
 	}
 	data->hasNameInfo = true;
 	return 0;
@@ -985,45 +1045,23 @@ static void resolveProvinceCityNames(PsnAccountData *data, const char *stateCode
 				     paf::wstring &outCity)
 {
 	SceInt32 stateIdx = -1;
-	if (data->provinces != NULL) {
-		for (SceUInt32 i = 0; i < data->provinces->count; ++i) {
-			if (sce_paf_strcmp(data->provinces->codes[i].c_str(), stateCode) == 0) {
-				stateIdx = static_cast<SceInt32>(i);
-				break;
-			}
-		}
-	}
-	if (stateIdx >= 0) {
-		outState.assign(data->provinces->names[stateIdx].c_str());
-	} else {
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, stateCode, 1);
-		const wchar_t *w = ScePafMisc_53948F03(&enc);
-		if (w != NULL)
-			outState.assign(w);
-		ScePafMisc_B45A7521(&enc);
-	}
+	if (data->provinces != NULL)
+		stateIdx = findText(data->provinces->codes, data->provinces->count, stateCode);
+	if (stateIdx >= 0)
+		outState = data->provinces->names[stateIdx].c_str();
+	else
+		outState = EncodedText(stateCode).utf16();
 
 	SceInt32 cityIdx = -1;
-	if (stateIdx >= 0 && data->provinces->cities != NULL) {
-		PsnCityList &cities = data->provinces->cities[stateIdx];
-		for (SceUInt32 i = 0; i < cities.count; ++i) {
-			if (sce_paf_strcmp(cities.codes[i].c_str(), cityCode) == 0) {
-				cityIdx = static_cast<SceInt32>(i);
-				break;
-			}
-		}
-		if (cityIdx >= 0) {
-			outCity.assign(cities.names[cityIdx].c_str());
-			return;
-		}
-	}
-	paf::common::EncodedString enc;
-	ScePafMisc_C11CB5E4(&enc, cityCode, 1);
-	const wchar_t *w = ScePafMisc_53948F03(&enc);
-	if (w != NULL)
-		outCity.assign(w);
-	ScePafMisc_B45A7521(&enc);
+	PsnCityList *cities = NULL;
+	if (stateIdx >= 0)
+		cities = &data->provinces->cities[stateIdx];
+	if (cities != NULL)
+		cityIdx = findText(cities->codes, cities->count, cityCode);
+	if (cityIdx >= 0)
+		outCity = cities->names[cityIdx].c_str();
+	else
+		outCity = EncodedText(cityCode).utf16();
 }
 
 static SceInt32 parseAddressResult(PsnAccountData *data, const void *buf, SceSize size)
@@ -1034,22 +1072,16 @@ static SceInt32 parseAddressResult(PsnAccountData *data, const void *buf, SceSiz
 		return ret;
 
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, res.addr1, 1);
-		sce_paf_swprintf(data->address1, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(res.addr1);
+		sce_paf_swprintf(data->address1, 33, L"%ls", enc.utf16());
 	}
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, res.addr2, 1);
-		sce_paf_swprintf(data->address2, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(res.addr2);
+		sce_paf_swprintf(data->address2, 33, L"%ls", enc.utf16());
 	}
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, res.addr3, 1);
-		sce_paf_swprintf(data->address3, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(res.addr3);
+		sce_paf_swprintf(data->address3, 33, L"%ls", enc.utf16());
 	}
 
 	paf::wstring stateW;
@@ -1059,10 +1091,8 @@ static SceInt32 parseAddressResult(PsnAccountData *data, const void *buf, SceSiz
 	sce_paf_swprintf(data->city, 33, L"%ls", cityW.c_str());
 
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, res.postalCode, 1);
-		sce_paf_swprintf(data->postcode, 11, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(res.postalCode);
+		sce_paf_swprintf(data->postcode, 11, L"%ls", enc.utf16());
 	}
 	data->hasAddressInfo = true;
 	return 0;
@@ -1076,10 +1106,8 @@ static SceInt32 parsePostalResult(PsnAccountData *data, const void *buf, SceSize
 		return ret;
 
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, res.addr1, 1);
-		sce_paf_swprintf(data->searchAddress1, 33, L"%ls", ScePafMisc_53948F03(&enc));
-		ScePafMisc_B45A7521(&enc);
+		EncodedText enc(res.addr1);
+		sce_paf_swprintf(data->searchAddress1, 33, L"%ls", enc.utf16());
 	}
 	paf::wstring stateW;
 	paf::wstring cityW;
@@ -1120,7 +1148,6 @@ struct PsnProfileBlob {
 	SceInt32 avatarId;          /* +0x0EC */
 	char aboutMe[64];           /* +0x0F0 */
 	PsnProfilePanelBlob panel;  /* +0x130 */
-	SceUInt8 reservedPanel[11];
 	SceInt32 twitterRestricted; /* +0x1C0 */
 };
 
@@ -1130,43 +1157,40 @@ static void applyProfileBlob(PsnAccountData *data, const void *rawProfile)
 	data->avatarId = p->avatarId;
 	sce_paf_strlcpy(s_avatarUrl, p->avatarUrl, sizeof(s_avatarUrl));
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, p->onlineId, 1);
-		sce_paf_wcsncpy(s_onlineIdBuf, ScePafMisc_53948F03(&enc), 16);
+		EncodedText onlineId(p->onlineId);
+		sce_paf_wcsncpy(s_onlineIdBuf, onlineId.utf16(), 16);
 		s_onlineIdBuf[16] = L'\0';
-		ScePafMisc_B45A7521(&enc);
 	}
 	applyPanelBlob(&p->panel);
 	data->myLanguages[0] = p->myLanguages[0];
 	data->myLanguages[1] = p->myLanguages[1];
 	data->myLanguages[2] = p->myLanguages[2];
-	{
-		paf::common::EncodedString enc;
-		ScePafMisc_C11CB5E4(&enc, p->aboutMe, 1);
-		const wchar_t *w = ScePafMisc_53948F03(&enc);
-		data->aboutMe.assign(w, (w != NULL) ? sce_paf_wcslen(w) : 0);
-		ScePafMisc_B45A7521(&enc);
-	}
+	data->aboutMe = EncodedText(p->aboutMe).utf16();
 	data->twitterRestricted = (p->twitterRestricted != 0);
 	data->hasProfileInfo = true;
 }
+
+/* a category as SceNpManager gives it */
+struct PsnCategoryResult {
+	SceInt32 id;
+	SceInt32 reserved;
+	char name[404];
+};
 
 static void applyAvatarCategories(PsnAccountData *data, PsnHttpXmlRequest *req)
 {
 	if (s_accountData == NULL)
 		return;
-	SceUInt32 count = 0;
-	void *rawData = NULL;
+	SceUInt32 count;
+	void *rawData;
 	psnHttpXmlGetCategoriesResult(req, &count, &rawData);
 
-	PsnCategoryEntry defEntry;
-	s_accountData->avatarCache.categories.resize(count, defEntry);
-	const char *base = static_cast<const char *>(rawData);
+	const PsnCategoryResult *results = static_cast<const PsnCategoryResult *>(rawData);
+	s_accountData->avatarCache.categories.resize(count, PsnCategoryEntry());
 	for (SceUInt32 i = 0; i < count; ++i) {
-		const SceInt32 *idPtr = reinterpret_cast<const SceInt32 *>(base + i * 412);
-		const char *nameStr = base + i * 412 + 8;
-		s_accountData->avatarCache.categories[i].id = *idPtr;
-		s_accountData->avatarCache.categories[i].name.assign(nameStr);
+		PsnCategoryEntry &category = s_accountData->avatarCache.categories[i];
+		category.id = results[i].id;
+		category.name = results[i].name;
 	}
 	if (!data->hasPremiumAvatar) {
 		paf::vector<PsnCategoryEntry> &cats = data->avatarCache.categories;
@@ -1224,18 +1248,16 @@ static void applyPanelCategories(PsnAccountData *, PsnHttpXmlRequest *req)
 {
 	if (s_accountData == NULL)
 		return;
-	SceUInt32 count = 0;
-	void *rawData = NULL;
+	SceUInt32 count;
+	void *rawData;
 	psnHttpXmlGetCategoriesResult(req, &count, &rawData);
 
-	PsnCategoryEntry defEntry;
-	s_accountData->panelCache.categories.resize(count, defEntry);
-	const char *base = static_cast<const char *>(rawData);
+	const PsnCategoryResult *results = static_cast<const PsnCategoryResult *>(rawData);
+	s_accountData->panelCache.categories.resize(count, PsnCategoryEntry());
 	for (SceUInt32 i = 0; i < count; ++i) {
-		const SceInt32 *idPtr = reinterpret_cast<const SceInt32 *>(base + i * 412);
-		const char *nameStr = base + i * 412 + 8;
-		s_accountData->panelCache.categories[i].id = *idPtr;
-		s_accountData->panelCache.categories[i].name.assign(nameStr);
+		PsnCategoryEntry &category = s_accountData->panelCache.categories[i];
+		category.id = results[i].id;
+		category.name = results[i].name;
 	}
 }
 
@@ -1358,7 +1380,7 @@ public:
 			SceNpManager_BB384A4D();
 			invalidateCommerceSession();
 			clearProvinces(s_accountData);
-			const char *code = (static_cast<SceUInt32>(m_locale) < 20u) ? kNpLanguageCodes[m_locale] : NULL;
+			const char *code = getLanguageCode(m_locale);
 			sce_paf_strncpy(s_accountData->langStr, code, 6);
 			s_accountLocale = m_locale;
 			applyLocaleToUi(m_locale);
@@ -1374,11 +1396,7 @@ public:
 	SetLoginIdCb(PsnAsyncCallback *cb, const paf::wstring &loginId)
 		: Commerce2CallbackBase(cb)
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_7709D1B2(&enc, loginId, 2);
-		const char *utf8 = ScePafMisc_A7C6AF5C(&enc);
-		m_loginId.assign(utf8, (utf8 != NULL) ? sce_paf_strlen(utf8) : 0);
-		ScePafMisc_B45A7521(&enc);
+		m_loginId = EncodedText(loginId).utf8();
 	}
 
 	virtual SceInt32 handleResponse(SceInt32 result, const void *, SceSize)
@@ -1390,10 +1408,7 @@ public:
 			PsnAccountData *data = s_accountData;
 			if (data != NULL) {
 				const char *loginId = m_loginId.c_str();
-				paf::common::EncodedString enc;
-				ScePafMisc_C11CB5E4(&enc, loginId, 1);
-				sce_paf_swprintf(data->masterSigninId, 64, L"%ls", ScePafMisc_53948F03(&enc));
-				ScePafMisc_B45A7521(&enc);
+				sce_paf_swprintf(data->masterSigninId, 64, L"%ls", EncodedText(loginId).utf16());
 
 				char buf[68];
 				sce_paf_memset(buf, sizeof(buf), 0);
@@ -1416,17 +1431,9 @@ public:
 	UpdatePasswordCb(PsnAsyncCallback *cb, const paf::wstring &newPw, const paf::wstring &oldPw)
 		: Commerce2CallbackBase(cb)
 	{
-		paf::common::EncodedString encNew;
-		ScePafMisc_7709D1B2(&encNew, newPw, 2);
-		const char *n = ScePafMisc_A7C6AF5C(&encNew);
-		m_newPw.assign(n, (n != NULL) ? sce_paf_strlen(n) : 0);
-		ScePafMisc_B45A7521(&encNew);
+		m_newPw = EncodedText(newPw).utf8();
 
-		paf::common::EncodedString encOld;
-		ScePafMisc_7709D1B2(&encOld, oldPw, 2);
-		const char *o = ScePafMisc_A7C6AF5C(&encOld);
-		m_oldPw.assign(o, (o != NULL) ? sce_paf_strlen(o) : 0);
-		ScePafMisc_B45A7521(&encOld);
+		m_oldPw = EncodedText(oldPw).utf8();
 	}
 
 	virtual SceInt32 handleResponse(SceInt32 result, const void *, SceSize)
@@ -1434,12 +1441,7 @@ public:
 		if (s_accountData == NULL)
 			return PSN_ERR_INVALID_STATE;
 		if (result == 0) {
-			paf::common::EncodedString enc;
-			ScePafMisc_C11CB5E4(&enc, m_newPw.c_str(), 1);
-			const wchar_t *w = ScePafMisc_53948F03(&enc);
-			if (w != NULL)
-				s_accountData->verifiedPassword.assign(w);
-			ScePafMisc_B45A7521(&enc);
+			s_accountData->verifiedPassword = EncodedText(m_newPw.c_str()).utf16();
 			return 0;
 		}
 		return result;
@@ -1463,12 +1465,7 @@ public:
 		}
 		if (s_accountData == NULL)
 			return PSN_ERR_INVALID_STATE;
-		paf::common::EncodedString enc;
-		ScePafMisc_09BAD2FF(&enc, m_pw, 1);
-		const wchar_t *w = ScePafMisc_53948F03(&enc);
-		if (w != NULL)
-			s_accountData->verifiedPassword.assign(w);
-		ScePafMisc_B45A7521(&enc);
+		s_accountData->verifiedPassword = EncodedText(m_pw).utf16();
 		return 0;
 	}
 
@@ -1507,13 +1504,6 @@ class SetNameCb : public Commerce2CallbackBase {
 public:
 	explicit SetNameCb(PsnAsyncCallback *cb) : Commerce2CallbackBase(cb)
 	{
-		ScePafMisc_D1E648EF(&m_first);
-		ScePafMisc_D1E648EF(&m_last);
-	}
-	virtual ~SetNameCb()
-	{
-		ScePafMisc_B45A7521(&m_last);
-		ScePafMisc_B45A7521(&m_first);
 	}
 
 	virtual SceInt32 handleResponse(SceInt32 result, const void *, SceSize)
@@ -1521,14 +1511,14 @@ public:
 		if (s_accountData == NULL)
 			return PSN_ERR_INVALID_STATE;
 		if (result == 0) {
-			sce_paf_swprintf(s_accountData->firstName, 33, L"%ls", ScePafMisc_53948F03(&m_first));
-			sce_paf_swprintf(s_accountData->lastName, 33, L"%ls", ScePafMisc_53948F03(&m_last));
+			sce_paf_swprintf(s_accountData->firstName, 33, L"%ls", m_first.utf16());
+			sce_paf_swprintf(s_accountData->lastName, 33, L"%ls", m_last.utf16());
 		}
 		return result;
 	}
 
-	paf::common::EncodedString m_first;
-	paf::common::EncodedString m_last;
+	EncodedText m_first;
+	EncodedText m_last;
 };
 
 class GetAddressCb : public Commerce2CallbackBase {
@@ -1547,12 +1537,8 @@ public:
 	SearchPostalCb(PsnAsyncCallback *cb, const paf::wstring &postal)
 		: Commerce2CallbackBase(cb)
 	{
-		paf::common::EncodedString enc;
-		ScePafMisc_7709D1B2(&enc, postal, 2);
-		const char *utf8 = ScePafMisc_A7C6AF5C(&enc);
-		m_postal.assign(utf8, (utf8 != NULL) ? sce_paf_strlen(utf8) : 0);
-		ScePafMisc_B45A7521(&enc);
-		SceSize pos = m_postal.find("-");
+		m_postal = EncodedText(postal).utf8();
+		paf::string::size_type pos = m_postal.find("-");
 		if (pos != paf::string::npos)
 			m_postal.erase(pos, 1);
 	}
@@ -1574,74 +1560,43 @@ public:
 	SetAddressCb(PsnAsyncCallback *cb, const paf::wstring &addr1, const paf::wstring &addr2,
 		     const paf::wstring &addr3, const paf::wstring &city,
 		     const paf::wstring &state, const paf::wstring &postal)
-		: Commerce2CallbackBase(cb)
+		: Commerce2CallbackBase(cb), m_addr1(addr1), m_addr2(addr2), m_addr3(addr3),
+		  m_cityDisplay(city), m_stateDisplay(state), m_postal(postal)
 	{
-		ScePafMisc_7709D1B2(&m_addr1, addr1, 2);
-		ScePafMisc_7709D1B2(&m_addr2, addr2, 2);
-		ScePafMisc_7709D1B2(&m_addr3, addr3, 2);
-		ScePafMisc_7709D1B2(&m_cityDisplay, city, 2);
-		ScePafMisc_D1E648EF(&m_cityCode);
-		ScePafMisc_7709D1B2(&m_stateDisplay, state, 2);
-		ScePafMisc_D1E648EF(&m_stateCode);
-		ScePafMisc_7709D1B2(&m_postal, postal, 2);
 		sce_paf_memset(&m_param, 0, sizeof(m_param));
 
 		SceInt32 stateIdx = -1;
-		PsnProvinceList *provs = s_accountData->provinces;
-		if (provs != NULL) {
-			for (SceUInt32 i = 0; i < provs->count; ++i) {
-				if (sce_paf_wcscmp(provs->names[i].c_str(), state.c_str()) == 0) {
-					stateIdx = static_cast<SceInt32>(i);
-					break;
-				}
-			}
-		}
+		if (s_accountData->provinces != NULL)
+			stateIdx = findText(s_accountData->provinces->names,
+					    s_accountData->provinces->count, state);
 		if (stateIdx >= 0)
-			ScePafMisc_E75B0F78(&m_stateCode, provs->codes[stateIdx], 1);
+			m_stateCode.set(s_accountData->provinces->codes[stateIdx]);
 		else
-			ScePafMisc_EA362AC1(&m_stateCode, state, 2);
+			m_stateCode.set(state);
 
 		SceInt32 cityIdx = -1;
-		if (stateIdx >= 0 && provs->cities != NULL) {
-			PsnCityList &cities = provs->cities[stateIdx];
-			for (SceUInt32 i = 0; i < cities.count; ++i) {
-				if (sce_paf_wcscmp(cities.names[i].c_str(), city.c_str()) == 0) {
-					cityIdx = static_cast<SceInt32>(i);
-					break;
-				}
-			}
-			if (cityIdx >= 0)
-				ScePafMisc_E75B0F78(&m_cityCode, cities.codes[cityIdx], 1);
-			else
-				ScePafMisc_EA362AC1(&m_cityCode, city, 2);
-		} else {
-			ScePafMisc_EA362AC1(&m_cityCode, city, 2);
-		}
+		PsnCityList *cities = NULL;
+		if (stateIdx >= 0)
+			cities = &s_accountData->provinces->cities[stateIdx];
+		if (cities != NULL)
+			cityIdx = findText(cities->names, cities->count, city);
+		if (cityIdx >= 0)
+			m_cityCode.set(cities->codes[cityIdx]);
+		else
+			m_cityCode.set(city);
 
-		m_param.addr1 = ScePafMisc_A7C6AF5C(&m_addr1);
-		m_param.addr1Len = ScePafMisc_40753A45(&m_addr1);
-		m_param.addr2 = ScePafMisc_A7C6AF5C(&m_addr2);
-		m_param.addr2Len = ScePafMisc_40753A45(&m_addr2);
-		m_param.addr3 = ScePafMisc_A7C6AF5C(&m_addr3);
-		m_param.addr3Len = ScePafMisc_40753A45(&m_addr3);
-		m_param.city = ScePafMisc_A7C6AF5C(&m_cityCode);
-		m_param.cityLen = ScePafMisc_40753A45(&m_cityDisplay);
-		m_param.state = ScePafMisc_A7C6AF5C(&m_stateCode);
-		m_param.stateLen = ScePafMisc_40753A45(&m_stateDisplay);
-		m_param.postalCode = ScePafMisc_A7C6AF5C(&m_postal);
-		m_param.postalCodeLen = ScePafMisc_40753A45(&m_postal);
-	}
-
-	virtual ~SetAddressCb()
-	{
-		ScePafMisc_B45A7521(&m_postal);
-		ScePafMisc_B45A7521(&m_stateCode);
-		ScePafMisc_B45A7521(&m_stateDisplay);
-		ScePafMisc_B45A7521(&m_cityCode);
-		ScePafMisc_B45A7521(&m_cityDisplay);
-		ScePafMisc_B45A7521(&m_addr3);
-		ScePafMisc_B45A7521(&m_addr2);
-		ScePafMisc_B45A7521(&m_addr1);
+		m_param.addr1 = m_addr1.utf8();
+		m_param.addr1Len = m_addr1.utf8Size();
+		m_param.addr2 = m_addr2.utf8();
+		m_param.addr2Len = m_addr2.utf8Size();
+		m_param.addr3 = m_addr3.utf8();
+		m_param.addr3Len = m_addr3.utf8Size();
+		m_param.city = m_cityCode.utf8();
+		m_param.cityLen = m_cityDisplay.utf8Size();
+		m_param.state = m_stateCode.utf8();
+		m_param.stateLen = m_stateDisplay.utf8Size();
+		m_param.postalCode = m_postal.utf8();
+		m_param.postalCodeLen = m_postal.utf8Size();
 	}
 
 	virtual SceInt32 handleResponse(SceInt32 result, const void *, SceSize)
@@ -1649,25 +1604,25 @@ public:
 		if (s_accountData == NULL)
 			return PSN_ERR_INVALID_STATE;
 		if (result == 0) {
-			sce_paf_swprintf(s_accountData->address1, 33, L"%ls", ScePafMisc_53948F03(&m_addr1));
-			sce_paf_swprintf(s_accountData->address2, 33, L"%ls", ScePafMisc_53948F03(&m_addr2));
-			sce_paf_swprintf(s_accountData->address3, 33, L"%ls", ScePafMisc_53948F03(&m_addr3));
-			sce_paf_swprintf(s_accountData->city, 33, L"%ls", ScePafMisc_53948F03(&m_cityDisplay));
-			sce_paf_swprintf(s_accountData->state, 33, L"%ls", ScePafMisc_53948F03(&m_stateDisplay));
-			sce_paf_swprintf(s_accountData->postcode, 11, L"%ls", ScePafMisc_53948F03(&m_postal));
+			sce_paf_swprintf(s_accountData->address1, 33, L"%ls", m_addr1.utf16());
+			sce_paf_swprintf(s_accountData->address2, 33, L"%ls", m_addr2.utf16());
+			sce_paf_swprintf(s_accountData->address3, 33, L"%ls", m_addr3.utf16());
+			sce_paf_swprintf(s_accountData->city, 33, L"%ls", m_cityDisplay.utf16());
+			sce_paf_swprintf(s_accountData->state, 33, L"%ls", m_stateDisplay.utf16());
+			sce_paf_swprintf(s_accountData->postcode, 11, L"%ls", m_postal.utf16());
 		}
 		return result;
 	}
 
 	PsnCommerce2SetAddrParam m_param;
-	paf::common::EncodedString m_addr1;
-	paf::common::EncodedString m_addr2;
-	paf::common::EncodedString m_addr3;
-	paf::common::EncodedString m_cityDisplay;
-	paf::common::EncodedString m_cityCode;
-	paf::common::EncodedString m_stateDisplay;
-	paf::common::EncodedString m_stateCode;
-	paf::common::EncodedString m_postal;
+	EncodedText m_addr1;
+	EncodedText m_addr2;
+	EncodedText m_addr3;
+	EncodedText m_cityDisplay;
+	EncodedText m_cityCode;
+	EncodedText m_stateDisplay;
+	EncodedText m_stateCode;
+	EncodedText m_postal;
 };
 
 class GetOptinCb : public Commerce2CallbackBase {
@@ -1719,15 +1674,10 @@ class SetSubControlsCb : public Commerce2CallbackBase {
 public:
 	SetSubControlsCb(PsnAsyncCallback *cb, SceInt32 subIdx, const wchar_t *subId,
 			 bool contentRestrict, bool chatRestrict, bool hasLimit, SceInt32 limit)
-		: Commerce2CallbackBase(cb), m_subIdx(subIdx),
+		: Commerce2CallbackBase(cb), m_subIdx(subIdx), m_subId(subId),
 		  m_contentRestrict(contentRestrict), m_chatRestrict(chatRestrict),
 		  m_hasLimit(hasLimit), m_limit(limit)
 	{
-		ScePafMisc_DCBA2BD4(&m_subId, subId, 2);
-	}
-	virtual ~SetSubControlsCb()
-	{
-		ScePafMisc_B45A7521(&m_subId);
 	}
 
 	virtual SceInt32 handleResponse(SceInt32 result, const void *, SceSize)
@@ -1746,7 +1696,7 @@ public:
 	}
 
 	SceInt32 m_subIdx;
-	paf::common::EncodedString m_subId;
+	EncodedText m_subId;
 	bool m_contentRestrict;
 	bool m_chatRestrict;
 	bool m_hasLimit;
@@ -1756,19 +1706,12 @@ public:
 class ResetSubPasswordCb : public Commerce2CallbackBase {
 public:
 	ResetSubPasswordCb(PsnAsyncCallback *cb, const wchar_t *subId, const paf::wstring &newPw)
-		: Commerce2CallbackBase(cb)
+		: Commerce2CallbackBase(cb), m_subId(subId), m_newPw(newPw)
 	{
-		ScePafMisc_DCBA2BD4(&m_subId, subId, 2);
-		ScePafMisc_7709D1B2(&m_newPw, newPw, 2);
-	}
-	virtual ~ResetSubPasswordCb()
-	{
-		ScePafMisc_B45A7521(&m_newPw);
-		ScePafMisc_B45A7521(&m_subId);
 	}
 
-	paf::common::EncodedString m_subId;
-	paf::common::EncodedString m_newPw;
+	EncodedText m_subId;
+	EncodedText m_newPw;
 };
 
 class GetEncPasswordCb : public Commerce2CallbackBase {
@@ -1932,8 +1875,8 @@ static bool checkXmlDateRange(const bXCe::Dom::Document *doc, BxceNodeId node,
 {
 	const char *fromStr = doc->getAttribute(node, fromAttr);
 	const char *untilStr = doc->getAttribute(node, untilAttr);
-	paf::string fromVal(fromStr ? fromStr : "");
-	paf::string untilVal(untilStr ? untilStr : "");
+	paf::string fromVal(fromStr);
+	paf::string untilVal(untilStr);
 
 	if (requireBoth && (fromVal.empty() || untilVal.empty()))
 		return false;
@@ -1948,12 +1891,12 @@ static bool checkXmlDateRange(const bXCe::Dom::Document *doc, BxceNodeId node,
 		now = paf::datetime::DateTime::UTC();
 	}
 
-	if (!fromVal.empty()) {
+	if (!(fromVal == "")) {
 		bound = paf::datetime::DateTime::ParseRFC3339(fromVal.c_str());
 		if (now < bound)
 			return false;
 	}
-	if (!untilVal.empty()) {
+	if (!(untilVal == "")) {
 		bound = paf::datetime::DateTime::ParseRFC3339(untilVal.c_str());
 		if (bound < now)
 			return false;
@@ -1967,26 +1910,23 @@ static bool checkXmlCountry(const bXCe::Dom::Document *doc, BxceNodeId node)
 		? s_accountData->countryStr : "";
 	bool matched = false;
 	bXCe::Dom::NodeList *list = doc->getElementsByTagName(node, "cntry");
-	if (list != NULL) {
-		SceInt32 len = list->getLength();
-		for (SceInt32 i = 0; i < len; ++i) {
-			BxceNodeId child = doc->getFirstChild(list->item(i));
-			const char *text = doc->getText(child);
-			if (sce_paf_strcmp(text, "all") == 0 || sce_paf_strcasecmp(text, acctCountry) == 0) {
-				matched = true;
-				break;
-			}
+	for (SceInt32 i = 0; i < list->getLength(); ++i) {
+		BxceNodeId child = doc->getFirstChild(list->item(i));
+		const char *text = doc->getText(child);
+		if (sce_paf_strcmp(text, "all") == 0 || sce_paf_strcasecmp(text, acctCountry) == 0) {
+			matched = true;
+			break;
 		}
-		delete list;
 	}
+	delete list;
 	return matched;
 }
 
 static bool checkXmlLanguage(const bXCe::Dom::Document *doc, BxceNodeId node)
 {
 	SceInt32 langIdx = -1;
-	if (static_cast<SceUInt32>(s_accountLocale) < 20u && kNpLanguageCodes[s_accountLocale] != NULL) {
-		const char *cur = kNpLanguageCodes[s_accountLocale];
+	const char *cur = getLanguageCode(s_accountLocale);
+	if (cur != NULL) {
 		for (SceInt32 i = 0; i < 20; ++i) {
 			if (sce_paf_strcmp(kNpLanguageCodes[i], cur) == 0) {
 				langIdx = i;
@@ -1999,18 +1939,15 @@ static bool checkXmlLanguage(const bXCe::Dom::Document *doc, BxceNodeId node)
 
 	bool matched = false;
 	bXCe::Dom::NodeList *list = doc->getElementsByTagName(node, "lang");
-	if (list != NULL) {
-		SceInt32 len = list->getLength();
-		for (SceInt32 i = 0; i < len; ++i) {
-			BxceNodeId child = doc->getFirstChild(list->item(i));
-			const char *text = doc->getText(child);
-			if (sce_paf_strcmp(text, "all") == 0 || sce_paf_strcmp(text, langNum) == 0) {
-				matched = true;
-				break;
-			}
+	for (SceInt32 i = 0; i < list->getLength(); ++i) {
+		BxceNodeId child = doc->getFirstChild(list->item(i));
+		const char *text = doc->getText(child);
+		if (sce_paf_strcmp(text, "all") == 0 || sce_paf_strcmp(text, langNum) == 0) {
+			matched = true;
+			break;
 		}
-		delete list;
 	}
+	delete list;
 	return matched;
 }
 
@@ -2021,82 +1958,122 @@ static bool isIgnorableXmlHttpError(SceInt32 err)
 	       err == static_cast<SceInt32>(0x80AF50B4u);
 }
 
-__attribute__((always_inline)) static inline char *extractNsxMaterialBase64(const char *xml, const char *ltId,
-				      const char *spcId, const char *dataType)
+/* the child named tag whose attribute has this value, or the node itself */
+static inline BxceNodeId findChildByAttribute(const bXCe::Dom::Document *doc, BxceNodeId node,
+					      const char *tag, const char *attribute, const char *value)
 {
-	bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
-	bXCe::Dom::Document *doc = NULL;
-	bXCe::Dom::NodeList *mtrlList = NULL;
-	char *b64Copy = NULL;
+	bXCe::Dom::NodeList *list = doc->getElementsByTagName(node, tag);
+	for (SceInt32 i = 0; i < list->getLength(); ++i) {
+		if (sce_paf_strcmp(doc->getAttribute(list->item(i), attribute), value) == 0) {
+			node = list->item(i);
+			break;
+		}
+	}
+	delete list;
+	return node;
+}
 
+/* a copy of the text of the first material valid now, here and in this language */
+static inline char *copyNsxMaterial(const bXCe::Dom::Document *doc, const bXCe::Dom::NodeList *list,
+				    const char *dataType)
+{
+	for (SceInt32 i = 0; i < list->getLength(); ++i) {
+		BxceNodeId item = list->item(i);
+		if (item == 0)
+			break;
+		if (checkXmlDateRange(doc, item, "from", "until", false) && checkXmlCountry(doc, item) &&
+		    checkXmlLanguage(doc, item)) {
+			BxceNodeId text = doc->getFirstChild(
+				findChildByAttribute(doc, item, "data", "type", dataType));
+			if (doc->getText(text) != NULL) {
+				SceSize size = sce_paf_strlen(doc->getText(text)) + 1;
+				if (size < 0x40000) {
+					char *material = new char[size];
+					sce_paf_strlcpy(material, doc->getText(text), size);
+					return material;
+				}
+			}
+			break;
+		}
+	}
+	return NULL;
+}
+
+void PsnAccountData::onGlobalXml(PsnHttpJobItem *job, SceInt32 result, void *userdata)
+{
+	PsnAsyncCallback *cb = static_cast<PsnAsyncCallback *>(userdata);
+	if (result < 0) {
+		if (isIgnorableXmlHttpError(result))
+			result = 0;
+		if (cb != NULL) {
+			cb->onComplete(result);
+			delete cb;
+		}
+		return;
+	}
+	if (s_accountData == NULL) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
+		}
+		return;
+	}
+
+	paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+	const char *xml = static_cast<const char *>(body->GetAddr());
+	char *material = NULL;
+	char *decoded = NULL;
+	bXCe::Dom::Document *doc = NULL;
+	bXCe::Dom::NodeList *list = NULL;
+	SceSize xmlSize = sce_paf_strlen(xml);
+	bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
 	if (builder->initialize() == 0) {
 		builder->setSkipIgnorableWhiteSpace(true);
-		if (builder->setSkipIgnorableText(true) == 0 &&
-		    builder->parse(xml, static_cast<int>(sce_paf_strlen(xml)), true) == 0) {
+		if (builder->setSkipIgnorableText(true) == 0 && builder->parse(xml, xmlSize, true) == 0) {
 			doc = new bXCe::Dom::Document(builder->getDocument());
-			BxceNodeId cur = doc->getRoot();
-
-			bXCe::Dom::NodeList *nsxList = doc->getElementsByTagName(cur, "nsx");
-			if (nsxList != NULL) {
-				for (SceInt32 i = 0; i < nsxList->getLength(); ++i) {
-					if (sce_paf_strcmp(doc->getAttribute(nsxList->item(i), "lt-id"), ltId) == 0) {
-						cur = nsxList->item(i);
-						break;
-					}
-				}
-				delete nsxList;
-			}
-			if (cur != 0) {
-				bXCe::Dom::NodeList *spcList = doc->getElementsByTagName(cur, "spc");
-				if (spcList != NULL) {
-					for (SceInt32 i = 0; i < spcList->getLength(); ++i) {
-						if (sce_paf_strcmp(doc->getAttribute(spcList->item(i), "id"), spcId) == 0) {
-							cur = spcList->item(i);
-							break;
-						}
-					}
-					delete spcList;
-				}
-			}
-			if (cur != 0) {
-				mtrlList = doc->getElementsByTagName(cur, "mtrl");
-				if (mtrlList != NULL) {
-					for (SceInt32 i = 0; i < mtrlList->getLength(); ++i) {
-						BxceNodeId mtrl = mtrlList->item(i);
-						if (mtrl == 0)
-							break;
-						if (checkXmlDateRange(doc, mtrl, "from", "until", false) &&
-						    checkXmlCountry(doc, mtrl) &&
-						    checkXmlLanguage(doc, mtrl)) {
-							BxceNodeId dataNode = mtrl;
-							bXCe::Dom::NodeList *dataList = doc->getElementsByTagName(mtrl, "data");
-							if (dataList != NULL) {
-								for (SceInt32 j = 0; j < dataList->getLength(); ++j) {
-									if (sce_paf_strcmp(doc->getAttribute(dataList->item(j), "type"), dataType) == 0) {
-										dataNode = dataList->item(j);
-										break;
-									}
-								}
-								delete dataList;
+			BxceNodeId node = findChildByAttribute(doc, doc->getRoot(), "nsx", "lt-id", "128");
+			if (node != 0)
+				node = findChildByAttribute(doc, node, "spc", "id", "32769");
+			if (node != 0)
+				list = doc->getElementsByTagName(node, "mtrl");
+			if (list != NULL)
+				material = copyNsxMaterial(doc, list, "33");
+			if (material != NULL) {
+				/* the material is itself a document, in Base64 */
+				doc->terminate();
+				delete doc;
+				doc = NULL;
+				builder->terminate();
+				delete builder;
+				delete list;
+				list = NULL;
+				builder = new bXCe::Dom::DocumentBuilder();
+				if (builder->initialize() == 0) {
+					builder->setSkipIgnorableWhiteSpace(true);
+					if (builder->setSkipIgnorableText(true) == 0) {
+						SceSize size = sce_paf_strlen(material);
+						decoded = new char[size / 4 * 3 + 1];
+						SceInt32 decodedSize = sceBase64Decoder(decoded, material, sce_paf_strlen(material));
+						delete[] material;
+						material = NULL;
+						if (builder->parse(decoded, decodedSize, true) == 0) {
+							doc = new bXCe::Dom::Document(builder->getDocument());
+							list = doc->getElementsByTagName(doc->getRoot(), "cntryinfo");
+							if (list->getLength() != 0) {
+								BxceNodeId item = list->item(0);
+								s_accountData->hasGlobalXml = true;
+								s_accountData->isPsmAvailable = checkXmlDateRange(
+									doc, item, "psm_available_from", "psm_available_until", true);
 							}
-							BxceNodeId child = doc->getFirstChild(dataNode);
-							const char *txt = doc->getText(child);
-							if (txt != NULL) {
-								SceSize len = sce_paf_strlen(txt) + 1;
-								if (len < 0x40000u) {
-									b64Copy = new char[len];
-									sce_paf_strlcpy(b64Copy, txt, len);
-								}
-							}
-							break;
 						}
 					}
 				}
 			}
 		}
 	}
-
-	delete mtrlList;
+	delete[] material;
+	delete[] decoded;
+	delete list;
 	if (doc != NULL) {
 		doc->terminate();
 		delete doc;
@@ -2105,196 +2082,144 @@ __attribute__((always_inline)) static inline char *extractNsxMaterialBase64(cons
 		builder->terminate();
 		delete builder;
 	}
-	return b64Copy;
+
+	if (cb != NULL) {
+		cb->onComplete(result);
+		delete cb;
+	}
 }
-
-class NsxGlobalXmlCb : public PsnHttpCallback {
-public:
-	explicit NsxGlobalXmlCb(PsnAsyncCallback *cb) : m_cb(cb) {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize)
-	{
-		if (result < 0) {
-			if (isIgnorableXmlHttpError(result))
-				result = 0;
-			if (m_cb != NULL) {
-				m_cb->onComplete(result);
-				delete m_cb;
-			}
-			return;
+void PsnAccountData::onEmailVerifyXml(PsnHttpJobItem *job, SceInt32 result, void *userdata)
+{
+	PsnAsyncCallback *cb = static_cast<PsnAsyncCallback *>(userdata);
+	if (s_accountData == NULL) {
+		if (cb != NULL) {
+			cb->onComplete(PSN_ERR_INVALID_STATE);
+			delete cb;
 		}
-		if (s_accountData == NULL) {
-			if (m_cb != NULL) {
-				m_cb->onComplete(PSN_ERR_INVALID_STATE);
-				delete m_cb;
-			}
-			return;
+		return;
+	}
+	s_accountData->hasEmailVerifyXml = false;
+	if (result < 0) {
+		if (isIgnorableXmlHttpError(result))
+			result = 0;
+		if (cb != NULL) {
+			cb->onComplete(result);
+			delete cb;
 		}
+		return;
+	}
 
-		char *base64Str = (data != NULL)
-			? extractNsxMaterialBase64(static_cast<const char *>(data), "128", "32769", "33")
-			: NULL;
-		if (base64Str != NULL) {
-			SceSize base64Len = sce_paf_strlen(base64Str);
-			char *decoded = new char[(base64Len & ~3u) - (base64Len >> 2) + 1u];
-			SceInt32 decLen = sceBase64Decoder(decoded, base64Str, base64Len);
-			delete[] base64Str;
-
-			bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
-			bXCe::Dom::Document *doc = NULL;
-			bXCe::Dom::NodeList *list = NULL;
-			if (builder->initialize() == 0) {
-				builder->setSkipIgnorableWhiteSpace(true);
-				if (builder->setSkipIgnorableText(true) == 0 &&
-				    builder->parse(decoded, decLen, true) == 0) {
-					doc = new bXCe::Dom::Document(builder->getDocument());
-					list = doc->getElementsByTagName(doc->getRoot(), "cntryinfo");
-					if (list != NULL && list->getLength() != 0) {
-						BxceNodeId item = list->item(0);
-						s_accountData->hasGlobalXml = true;
-						s_accountData->isPsmAvailable = checkXmlDateRange(
-							doc, item, "psm_available_from", "psm_available_until", true);
+	paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+	const char *xml = static_cast<const char *>(body->GetAddr());
+	char *material = NULL;
+	char *decoded = NULL;
+	bXCe::Dom::Document *doc = NULL;
+	bXCe::Dom::NodeList *list = NULL;
+	SceSize xmlSize = sce_paf_strlen(xml);
+	bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
+	if (builder->initialize() == 0) {
+		builder->setSkipIgnorableWhiteSpace(true);
+		if (builder->setSkipIgnorableText(true) == 0 && builder->parse(xml, xmlSize, true) == 0) {
+			doc = new bXCe::Dom::Document(builder->getDocument());
+			BxceNodeId node = findChildByAttribute(doc, doc->getRoot(), "nsx", "lt-id", "148");
+			if (node != 0)
+				node = findChildByAttribute(doc, node, "spc", "id", "36893");
+			if (node != 0)
+				list = doc->getElementsByTagName(node, "mtrl");
+			if (list != NULL)
+				material = copyNsxMaterial(doc, list, "144");
+			if (material != NULL) {
+				/* the material is itself a document, in Base64 */
+				doc->terminate();
+				delete doc;
+				doc = NULL;
+				builder->terminate();
+				delete builder;
+				delete list;
+				list = NULL;
+				builder = new bXCe::Dom::DocumentBuilder();
+				if (builder->initialize() == 0) {
+					builder->setSkipIgnorableWhiteSpace(true);
+					if (builder->setSkipIgnorableText(true) == 0) {
+						SceSize size = sce_paf_strlen(material);
+						decoded = new char[size / 4 * 3 + 1];
+						SceInt32 decodedSize = sceBase64Decoder(decoded, material, sce_paf_strlen(material));
+						delete[] material;
+						material = NULL;
+						if (builder->parse(decoded, decodedSize, true) == 0) {
+							doc = new bXCe::Dom::Document(builder->getDocument());
+							list = doc->getElementsByTagName(doc->getRoot(), "email-verification");
+							if (list->getLength() != 0) {
+								s_accountData->hasEmailVerifyXml = true;
+							}
+						}
 					}
 				}
 			}
-			delete[] decoded;
-			delete list;
-			if (doc != NULL) {
-				doc->terminate();
-				delete doc;
-			}
-			if (builder != NULL) {
-				builder->terminate();
-				delete builder;
-			}
-		}
-
-		if (m_cb != NULL) {
-			m_cb->onComplete(result);
-			delete m_cb;
 		}
 	}
-
-	PsnAsyncCallback *m_cb;
-};
-
-class NsxEmailVerifyXmlCb : public PsnHttpCallback {
-public:
-	explicit NsxEmailVerifyXmlCb(PsnAsyncCallback *cb) : m_cb(cb) {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize)
-	{
-		if (s_accountData == NULL) {
-			if (m_cb != NULL) {
-				m_cb->onComplete(PSN_ERR_INVALID_STATE);
-				delete m_cb;
-			}
-			return;
-		}
-		s_accountData->hasEmailVerifyXml = false;
-		if (result < 0) {
-			if (isIgnorableXmlHttpError(result))
-				result = 0;
-			if (m_cb != NULL) {
-				m_cb->onComplete(result);
-				delete m_cb;
-			}
-			return;
-		}
-
-		char *base64Str = (data != NULL)
-			? extractNsxMaterialBase64(static_cast<const char *>(data), "148", "36893", "144")
-			: NULL;
-		if (base64Str != NULL) {
-			SceSize base64Len = sce_paf_strlen(base64Str);
-			char *decoded = new char[(base64Len & ~3u) - (base64Len >> 2) + 1u];
-			SceInt32 decLen = sceBase64Decoder(decoded, base64Str, base64Len);
-			delete[] base64Str;
-
-			bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
-			bXCe::Dom::Document *doc = NULL;
-			bXCe::Dom::NodeList *list = NULL;
-			if (builder->initialize() == 0) {
-				builder->setSkipIgnorableWhiteSpace(true);
-				if (builder->setSkipIgnorableText(true) == 0 &&
-				    builder->parse(decoded, decLen, true) == 0) {
-					doc = new bXCe::Dom::Document(builder->getDocument());
-					list = doc->getElementsByTagName(doc->getRoot(), "email-verification");
-					if (list != NULL && list->getLength() != 0)
-						s_accountData->hasEmailVerifyXml = true;
-				}
-			}
-			delete[] decoded;
-			delete list;
-			if (doc != NULL) {
-				doc->terminate();
-				delete doc;
-			}
-			if (builder != NULL) {
-				builder->terminate();
-				delete builder;
-			}
-		}
-
-		if (m_cb != NULL) {
-			m_cb->onComplete(result);
-			delete m_cb;
-		}
+	delete[] material;
+	delete[] decoded;
+	delete list;
+	if (doc != NULL) {
+		doc->terminate();
+		delete doc;
+	}
+	if (builder != NULL) {
+		builder->terminate();
+		delete builder;
 	}
 
-	PsnAsyncCallback *m_cb;
-};
-
-class AvatarXmlCb : public PsnHttpCallback {
-public:
-	explicit AvatarXmlCb(PsnAsyncCallback *cb) : m_cb(cb) {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize)
-	{
-		s_isAvatarXmlBusy = false;
-		if (result < 0) {
-			if (isIgnorableXmlHttpError(result))
-				result = 0;
-			if (m_cb != NULL) {
-				m_cb->onComplete(result);
-				delete m_cb;
-			}
-			return;
+	if (cb != NULL) {
+		cb->onComplete(result);
+		delete cb;
+	}
+}
+void PsnAccountData::onAvatarXml(PsnHttpJobItem *job, SceInt32 result, void *userdata)
+{
+	PsnAsyncCallback *cb = static_cast<PsnAsyncCallback *>(userdata);
+	s_isAvatarXmlBusy = false;
+	if (result < 0) {
+		if (isIgnorableXmlHttpError(result))
+			result = 0;
+		if (cb != NULL) {
+			cb->onComplete(result);
+			delete cb;
 		}
-		if (data != NULL && s_accountData != NULL) {
-			const char *xml = static_cast<const char *>(data);
-			bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
-			bXCe::Dom::Document *doc = NULL;
-			bXCe::Dom::NodeList *list = NULL;
-			if (builder->initialize() == 0) {
-				builder->setSkipIgnorableWhiteSpace(true);
-				if (builder->setSkipIgnorableText(true) == 0 &&
-				    builder->parse(xml, static_cast<int>(sce_paf_strlen(xml)), true) == 0) {
-					doc = new bXCe::Dom::Document(builder->getDocument());
-					list = doc->getElementsByTagName(doc->getRoot(), "premium-avatar");
-					if (list != NULL && list->getLength() != 0) {
-						const char *typeAttr = doc->getAttribute(list->item(0), "type");
-						s_accountData->hasAvatarXml = true;
-						s_accountData->hasPremiumAvatar = (sce_paf_strcmp(typeAttr, "0") != 0);
-					}
-				}
+		return;
+	}
+	paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+	const char *xml = static_cast<const char *>(body->GetAddr());
+	bXCe::Dom::DocumentBuilder *builder = new bXCe::Dom::DocumentBuilder();
+	bXCe::Dom::Document *doc = NULL;
+	bXCe::Dom::NodeList *list = NULL;
+	if (builder->initialize() == 0) {
+		builder->setSkipIgnorableWhiteSpace(true);
+		if (builder->setSkipIgnorableText(true) == 0 &&
+		    builder->parse(xml, static_cast<int>(sce_paf_strlen(xml)), true) == 0) {
+			doc = new bXCe::Dom::Document(builder->getDocument());
+			list = doc->getElementsByTagName(doc->getRoot(), "premium-avatar");
+			if (list->getLength() != 0) {
+				const char *typeAttr = doc->getAttribute(list->item(0), "type");
+				hasAvatarXml = true;
+				hasPremiumAvatar = (sce_paf_strcmp(typeAttr, "0") != 0);
 			}
-			delete list;
-			if (doc != NULL) {
-				doc->terminate();
-				delete doc;
-			}
-			if (builder != NULL) {
-				builder->terminate();
-				delete builder;
-			}
-		}
-		if (m_cb != NULL) {
-			m_cb->onComplete(result);
-			delete m_cb;
 		}
 	}
-
-	PsnAsyncCallback *m_cb;
-};
-
+	delete list;
+	if (doc != NULL) {
+		doc->terminate();
+		delete doc;
+	}
+	if (builder != NULL) {
+		builder->terminate();
+		delete builder;
+	}
+	if (cb != NULL) {
+		cb->onComplete(result);
+		delete cb;
+	}
+}
 /* ---- Paged Cache Helper (0x8106a206) ---- */
 
 typedef void (*PsnPageFetchFn)(SceInt32 slotIdx, SceUInt32 catIdx, SceInt32 pageIdx, PsnAsyncCallback *cb);
@@ -2304,51 +2229,54 @@ static void requestCacheRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 en
 			      PsnPageFetchFn fetchFn)
 {
 	SceInt32 catId = cache->categories[catIdx].id;
+	const PsnCategoryEntry *category = NULL;
+	if (catIdx < cache->categories.size())
+		category = &cache->categories[catIdx];
 	SceUInt32 totalCount = 0;
-	if (catIdx < cache->categories.size() && cache->categories[catIdx].loaded != 0)
-		totalCount = cache->categories[catIdx].totalCount;
+	if (category != NULL && category->loaded)
+		totalCount = category->totalCount;
 
-	SceInt32 maxPage = (totalCount != 0) ? static_cast<SceInt32>((totalCount - 1u) >> 6) : 0;
-	SceInt32 pStart = static_cast<SceInt32>(startIdx >> 6);
-	SceInt32 pEnd = static_cast<SceInt32>(endIdx >> 6);
-	SceInt32 pPrev = (pStart > 1) ? (pStart - 1) : 0;
-	SceInt32 pNext = (pEnd + 1 < maxPage) ? (pEnd + 1) : maxPage;
+	SceInt32 maxPage = 0;
+	if (totalCount != 0)
+		maxPage = static_cast<SceInt32>((totalCount - 1u) >> 6);
+	SceInt32 startPage = static_cast<SceInt32>(startIdx >> 6);
+	SceInt32 endPage = static_cast<SceInt32>(endIdx >> 6);
+	SceInt32 prevPage = (startPage > 1) ? (startPage - 1) : 0;
+	SceInt32 nextPage = (endPage + 1 < maxPage) ? (endPage + 1) : maxPage;
 
-	SceInt32 targetPage = -1;
-	SceInt32 pages[4] = { pStart, pEnd, pPrev, pNext };
-	for (SceInt32 p = 0; p < 4; ++p) {
-		bool found = false;
-		for (SceInt32 s = 0; s < 4; ++s) {
-			if (cache->slots[s].catId == catId &&
-			    cache->slots[s].count != 0 &&
-			    cache->slots[s].startIndex == (pages[p] << 6)) {
-				found = true;
-				break;
-			}
-		}
-		if (!found) {
-			targetPage = pages[p];
-			break;
-		}
-	}
+	SceInt32 startSlot = cache->findSlot(catId, startPage << 6);
+	SceInt32 endSlot = cache->findSlot(catId, endPage << 6);
+	SceInt32 prevSlot = cache->findSlot(catId, prevPage << 6);
+	SceInt32 nextSlot = cache->findSlot(catId, nextPage << 6);
 
-	if (targetPage < 0) {
+	SceInt32 page;
+	if (startSlot < 0) {
+		page = startPage;
+	} else if (endSlot < 0) {
+		page = endPage;
+	} else if (prevSlot < 0) {
+		page = prevPage;
+	} else if (nextSlot < 0) {
+		page = nextPage;
+	} else {
 		if (cb != NULL)
 			delete cb;
 		return;
 	}
 
-	for (SceInt32 s = 0; s < 4; ++s) {
-		SceInt32 slotPage = cache->slots[s].startIndex / 64;
-		if (cache->slots[s].count == 0 ||
-		    cache->slots[s].catId != catId ||
-		    slotPage < pPrev || slotPage > pNext) {
-			fetchFn(s, catIdx, targetPage, cb);
-			return;
+	/* into a slot whose page is not one of these */
+	SceInt32 slot = -1;
+	for (SceInt32 i = 0; i < 4; ++i) {
+		SceInt32 slotPage = cache->slots[i].startIndex / 64;
+		if (cache->slots[i].count == 0 || cache->slots[i].catId != catId ||
+		    slotPage < prevPage || slotPage > nextPage) {
+			slot = i;
+			break;
 		}
 	}
-
-	if (cb != NULL) {
+	if (slot >= 0) {
+		fetchFn(slot, catIdx, page, cb);
+	} else if (cb != NULL) {
 		cb->onComplete(PSN_ERR_INVALID_STATE);
 		delete cb;
 	}
@@ -2363,8 +2291,7 @@ static void fetchAvatarPage(SceInt32 slotIdx, SceUInt32 catIdx, SceInt32 pageIdx
 		}
 		return;
 	}
-	SceInt32 catId = (catIdx < s_accountData->avatarCache.categories.size())
-		? s_accountData->avatarCache.categories[catIdx].id : 0;
+	SceInt32 catId = s_accountData->avatarCache.getCategory(catIdx).id;
 	SceInt32 authReqId = -1;
 	SceInt32 entitlementId = 0;
 	if (s_accountData->hasPremiumAvatar && (catId == 0 || catId == 99)) {
@@ -2385,8 +2312,7 @@ static void fetchPanelPage(SceInt32 slotIdx, SceUInt32 catIdx, SceInt32 pageIdx,
 		}
 		return;
 	}
-	SceInt32 catId = (catIdx < s_accountData->panelCache.categories.size())
-		? s_accountData->panelCache.categories[catIdx].id : 0;
+	SceInt32 catId = s_accountData->panelCache.getCategory(catIdx).id;
 	PsnHttpXmlRequest *req = psnHttpXmlCreateGetPanelList(catId, 0, pageIdx << 6, 64);
 	psnHttpXmlEnqueue(req, new GetPanelListXmlCb(cb, slotIdx));
 }
@@ -2443,8 +2369,7 @@ class DrmJobBase : public paf::job::JobItem {
 public:
 	DrmJobBase(PsnAsyncCallback *cb, bool needShellLock)
 		: paf::job::JobItem("DrmJob", NULL),
-		  m_mutex(NULL), m_cond(NULL), m_shellResult(0), m_drmStatus(0),
-		  m_encPassword(NULL), m_inExec(false), m_cb(cb)
+		  m_mutex(NULL), m_cond(NULL), m_drmStatus(0), m_inExec(false), m_cb(cb)
 	{
 		if (needShellLock) {
 			m_mutex = new paf::thread::Mutex("SceVshSettingsPsnWaitShellUtil", 0);
@@ -2485,19 +2410,21 @@ public:
 		SceInt32 ret = initDrm();
 		if (ret >= 0) {
 			m_inExec = true;
-			if (m_mutex != NULL) {
-				m_mutex->Lock();
+			paf::thread::Mutex *mutex = m_mutex;
+			if (mutex != NULL) {
+				mutex->Lock();
 				sceShellUtilRegisterEventHandler(onShellUtilEvent, this);
 				sceShellUtilLock(kShellUtilLockMask);
 				m_cond->Wait(0);
 				sceShellUtilRegisterEventHandler(NULL, NULL);
-				if (m_shellResult != 0) {
-					m_mutex->Unlock();
-					return m_shellResult;
+				ret = m_shellResult;
+				if (ret != 0) {
+					mutex->Unlock();
+					return ret;
 				}
 				ret = execDrm();
 				sceShellUtilUnlock(kShellUtilLockMask);
-				m_mutex->Unlock();
+				mutex->Unlock();
 			} else {
 				ret = execDrm();
 			}
@@ -2711,7 +2638,7 @@ public:
 	explicit PsmDrmActivateJob(PsnAsyncCallback *cb) : PsmDrmJobBase(cb, false) {}
 	virtual SceInt32 execDrm()
 	{
-		SceInt32 reqCheck = 0;
+		SceInt32 reqCheck;
 		SceInt32 ret = sceRegMgrGetKeyInt("/CONFIG/PSM", "revocation_check_req", &reqCheck);
 		if (ret < 0)
 			return ret;
@@ -2758,15 +2685,19 @@ static void startDrmJob(PsnAsyncCallback *cb, SceInt32 contentType, bool activat
 		return;
 	}
 	paf::job::JobItem *job = NULL;
-	if (contentType == 1) {
+	switch (contentType) {
+	case 1:
 		job = activate ? static_cast<paf::job::JobItem *>(new VideoDrmActivateJob(cb))
 			       : static_cast<paf::job::JobItem *>(new VideoDrmDeactivateJob(cb));
-	} else if (contentType == 2) {
+		break;
+	case 2:
 		job = activate ? static_cast<paf::job::JobItem *>(new PsmDrmActivateJob(cb))
 			       : static_cast<paf::job::JobItem *>(new PsmDrmDeactivateJob(cb));
-	} else {
+		break;
+	default:
 		job = activate ? static_cast<paf::job::JobItem *>(new GameDrmActivateJob(cb))
 			       : static_cast<paf::job::JobItem *>(new GameDrmDeactivateJob(cb));
+		break;
 	}
 	enqueueBackgroundJob(job);
 }
@@ -2967,7 +2898,7 @@ public:
 		if (m_cb != NULL)
 			m_cb->onComplete(result);
 	}
-	virtual SceInt32 Execute() { paf::thread::Sleep(1000); return 0; }
+	virtual SceInt32 Execute() { paf::thread::Sleep(5000); return 0; }
 
 	PsnAsyncCallback *m_cb;
 	SceInt32 m_handle;
@@ -3068,7 +2999,7 @@ public:
 		if (m_cb != NULL)
 			m_cb->onComplete(result);
 	}
-	virtual SceInt32 Execute() { paf::thread::Sleep(1000); return 0; }
+	virtual SceInt32 Execute() { paf::thread::Sleep(5000); return 0; }
 
 	PsnAsyncCallback *m_cb;
 	SceInt32 m_handle;
@@ -3179,7 +3110,7 @@ public:
 		if (m_cb != NULL)
 			m_cb->onComplete(result);
 	}
-	virtual SceInt32 Execute() { paf::thread::Sleep(1000); return 0; }
+	virtual SceInt32 Execute() { paf::thread::Sleep(5000); return 0; }
 
 	PsnAsyncCallback *m_cb;
 	SceInt32 m_handle;
@@ -3277,6 +3208,26 @@ static bool hasTwitterAccessTokens(void)
 	return (secret[0] != '\0');
 }
 
+/* libtw_dialog's parameters (names ours) */
+struct TwDialogAuthParam {
+	const char *consumerKey;
+	const char *consumerSecret;
+	SceCommonDialogColor textColor;
+	SceUInt32 options[8];
+	SceUInt8 reserved[32];
+};
+
+struct TwDialogParam {
+	SceUInt32 sdkVersion;
+	SceCommonDialogParam commonParam;
+	SceInt32 mode;
+	const TwDialogAuthParam *authParam;
+	SceUInt8 reserved[32];
+};
+
+typedef char TwDialogAuthParamSize[sizeof(TwDialogAuthParam) == 0x4C ? 1 : -1];
+typedef char TwDialogParamSize[sizeof(TwDialogParam) == 0x78 ? 1 : -1];
+
 class TwitterBindJob : public paf::job::JobItem {
 public:
 	explicit TwitterBindJob(PsnAsyncCallback *cb)
@@ -3307,31 +3258,20 @@ public:
 		}
 		SceInt32 ret = static_cast<SceInt32>(0x80AF0021u);
 		if (s_activeDialogType == 0) {
-			struct TwDialogCommonParam {
-				SceUInt32 sdkVersion;
-				SceUInt8 pad[0x40];
-				SceUInt32 magic;
-				SceUInt32 mode;
-				void *extParam;
-				SceUInt8 tail[0x28];
-			};
-			struct TwDialogExtParam {
-				const char *consumerKey;
-				const char *consumerSecret;
-				SceUInt8 textColor[4];
-				SceUInt8 reserved[0x40];
-			};
-			TwDialogCommonParam param;
-			TwDialogExtParam ext;
+			TwDialogParam param;
 			sceClibMemset(&param, 0, sizeof(param));
-			sceClibMemset(&ext, 0, sizeof(ext));
+			_sceCommonDialogSetMagicNumber(&param.commonParam);
 			param.sdkVersion = 0x03650011u;
-			param.magic = reinterpret_cast<SceUInt32>(&param) - 0x3F2E5EF7u;
+			param.commonParam.bgColor = &s_twitterBgColor;
+			TwDialogAuthParam auth;
+			sceClibMemset(&auth, 0, sizeof(auth));
+			auth.consumerKey = "";
+			auth.consumerSecret = "";
+			auth.textColor = s_twitterTextColor;
+			for (SceInt32 i = 0; i < 8; ++i)
+				auth.options[i] = 0;
 			param.mode = 2;
-			param.extParam = &ext;
-			ext.consumerKey = "";
-			ext.consumerSecret = "";
-			sce_paf_memcpy(ext.textColor, kTwitterTextColor, 4);
+			param.authParam = &auth;
 			ret = sceTwDialogInit(&param);
 			if (ret == 0) {
 				s_activeDialogType = 3;
@@ -3384,13 +3324,11 @@ static void onMainThreadUpdate(void *)
 	if (isAnyJobOrDialogBusy())
 		sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND);
 
-	if (s_activeDialogType == 1) {
+	switch (s_activeDialogType) {
+	case 1:
 		if (sceNetCheckDialogGetStatus() == 2) {
 			s_isDialogBusy = false;
-			struct NetCheckResult {
-				SceInt32 result;
-				SceUInt8 pad[0x80];
-			} res;
+			SceNetCheckDialogResult res;
 			sce_paf_memset(&res, 0, sizeof(res));
 			sceNetCheckDialogGetResult(&res);
 			sceNetCheckDialogTerm();
@@ -3419,7 +3357,8 @@ static void onMainThreadUpdate(void *)
 				}
 			}
 		}
-	} else if (s_activeDialogType == 2) {
+		break;
+	case 2:
 		if (sceNpSnsFacebookDialogGetStatus() == 2) {
 			s_isDialogBusy = false;
 			struct FbResult {
@@ -3441,7 +3380,8 @@ static void onMainThreadUpdate(void *)
 				s_dialogCb = NULL;
 			}
 		}
-	} else if (s_activeDialogType == 3) {
+		break;
+	case 3:
 		if (sceTwDialogGetStatus() == 2) {
 			s_isDialogBusy = false;
 			struct TwResult {
@@ -3462,6 +3402,7 @@ static void onMainThreadUpdate(void *)
 				s_dialogCb = NULL;
 			}
 		}
+		break;
 	}
 }
 
@@ -3509,8 +3450,14 @@ public:
 		if (s_initSeqShowDialog) {
 			SceCommonGuiDialog_BC311DC0(s_initSeqDialogId);
 			s_initSeqDialogId = -1;
-			if (result < 0)
-				psnShowErrorDialog(result, NULL);
+			CommonGuiMessageDialogParam param;
+			param.resourcePlugin = psnGetPlugin();
+			param.priority = 10;
+			param.type = result;
+			param.closeOnSelect = true;
+			psnFillErrorDialogParam(&param);
+			if (param.type < 0)
+				SceCommonGuiDialog_20B141F1(&param);
 		}
 		if (s_initSeqCb != NULL) {
 			s_initSeqCb->onFinish(result);
@@ -3519,11 +3466,10 @@ public:
 		}
 		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 		if (mainPlugin != NULL) {
-			void *iface = mainPlugin->GetInterface(1);
-			if (iface != NULL) {
-				typedef void (*NotifyFn)(void);
-				(*reinterpret_cast<NotifyFn *>(static_cast<char *>(iface) + 0x10))();
-			}
+			SystemSettingsMainInterface *iface =
+				static_cast<SystemSettingsMainInterface *>(mainPlugin->GetInterface(1));
+			if (iface != NULL)
+				iface->onCloseAll();
 		}
 	}
 };
@@ -3627,10 +3573,10 @@ public:
 
 void psnAccountManagerInit(paf::Plugin *plugin)
 {
-	g_psnPlugin = plugin;
+	s_plugin = plugin;
 	s_accountData = NULL;
 
-	paf::string arg = plugin->GetArg("arg", NULL);
+	paf::string arg(plugin->GetArg("arg", NULL));
 	if (arg == "psn_settings")
 		s_isPsnSettingsEntry = true;
 
@@ -3653,10 +3599,9 @@ void psnAccountManagerInit(paf::Plugin *plugin)
 
 	psnHttpXmlInit();
 	s_activeDialogType = 0;
-	if (s_dialogCb != NULL) {
+	if (s_dialogCb != NULL)
 		delete s_dialogCb;
-		s_dialogCb = NULL;
-	}
+	s_dialogCb = NULL;
 	paf::common::MainThreadCallList::Register(onMainThreadUpdate, NULL);
 
 	s_onlineIdBuf[0] = L'\0';
@@ -3665,15 +3610,12 @@ void psnAccountManagerInit(paf::Plugin *plugin)
 		char avatarUrl[128];
 		PsnProfilePanelBlob panel;
 	} cachedInfo;
-	sce_paf_memset(&cachedInfo, 0, sizeof(cachedInfo));
 	if (SceNpManager_E45E4003(&cachedInfo) == 0) {
-		paf::common::EncodedString encBuf;
-		ScePafMisc_C11CB5E4(&encBuf, cachedInfo.onlineId, 1);
-		const wchar_t *wstr = ScePafMisc_53948F03(&encBuf);
-		if (wstr != NULL)
-			sce_paf_wcsncpy(s_onlineIdBuf, wstr, 16);
-		s_onlineIdBuf[16] = L'\0';
-		ScePafMisc_B45A7521(&encBuf);
+		{
+			EncodedText onlineId(cachedInfo.onlineId);
+			sce_paf_wcsncpy(s_onlineIdBuf, onlineId.utf16(), 16);
+			s_onlineIdBuf[16] = L'\0';
+		}
 		sce_paf_strlcpy(s_avatarUrl, cachedInfo.avatarUrl, sizeof(s_avatarUrl));
 		applyPanelBlob(&cachedInfo.panel);
 	}
@@ -3688,15 +3630,11 @@ void psnAccountManagerRefreshLocale(void)
 		return;
 
 	SceNpCountryCode country;
-	SceInt32 langCode = 0;
+	SceInt32 langCode;
 	char langBuf[8];
-	sce_paf_memset(&country, 0, sizeof(country));
-	sce_paf_memset(langBuf, 0, sizeof(langBuf));
 
 	if (sceNpManagerGetAccountRegion(&country, &langCode) == 0) {
-		const char *code = (static_cast<SceUInt32>(langCode) < 20u) ? kNpLanguageCodes[langCode] : NULL;
-		if (code != NULL)
-			sce_paf_strncpy(langBuf, code, 6);
+		sce_paf_strncpy(langBuf, getLanguageCode(langCode), 6);
 	} else {
 		RegMgrKeyInfo keys[2];
 		sce_paf_memset(keys, 0, sizeof(keys));
@@ -3841,14 +3779,31 @@ SceInt32 psnAccountManagerGetRegionCode(void)
 	return 0;
 }
 
+/*
+ * The local static below is set up and registered as the compiler does it for a class whose
+ * constructor and destructor are the library's: a wrapper's destructor would be registered
+ * instead.
+ */
+extern "C" int __cxa_guard_acquire(long long *guard);
+extern "C" void __cxa_guard_release(long long *guard);
+extern "C" int __aeabi_atexit(void *object, paf::common::EncodedString *(*destroy)(paf::common::EncodedString *),
+			       void *handle);
+extern "C" void *__dso_handle;
+
 const wchar_t *psnAccountManagerGetMasterSigninId(void)
 {
 	if (s_accountData != NULL && s_accountData->loaded)
 		return s_accountData->masterSigninId;
 	char buf[64];
 	if (SceNpManager_DDF30B0E(buf) == 0) {
+		static long long s_guard;
 		static paf::common::EncodedString s_cachedSigninId;
-		ScePafMisc_86181366(&s_cachedSigninId, buf, 1);
+		if (!(s_guard & 1) && __cxa_guard_acquire(&s_guard)) {
+			ScePafMisc_D1E648EF(&s_cachedSigninId);
+			__aeabi_atexit(&s_cachedSigninId, ScePafMisc_B45A7521, &__dso_handle);
+			__cxa_guard_release(&s_guard);
+		}
+		ScePafMisc_86181366(&s_cachedSigninId, buf, paf::common::EncodedString::Encoding_Utf8);
 		return ScePafMisc_53948F03(&s_cachedSigninId);
 	}
 	return NULL;
@@ -3884,28 +3839,20 @@ void psnAccountManagerInitSession(PsnAsyncCallback *cb)
 		return;
 	}
 
-	SceUInt8 dlgParam[0xE0];
-	SceUInt8 extParam[0x84];
-	SceUInt8 optFlags[4];
-	sceClibMemset(dlgParam, 0, sizeof(dlgParam));
-	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x4C) =
-		reinterpret_cast<SceUInt32>(dlgParam + 4) - 0x3F2E5EF7u;
-	*reinterpret_cast<SceInt8 *>(dlgParam + 0x6C) = -1;
-	*reinterpret_cast<SceInt32 *>(dlgParam) = -1;
-	sceClibMemset(extParam, 0, sizeof(extParam));
-	*reinterpret_cast<SceUInt16 *>(extParam + 0) = 1;
-	*reinterpret_cast<SceUInt16 *>(extParam + 2) = 1;
-	optFlags[3] = 0;
-	optFlags[2] = 0;
-	optFlags[1] = 0;
-	optFlags[0] = 0;
-	*reinterpret_cast<SceUInt16 *>(extParam + 4) = 0;
-	*reinterpret_cast<SceUInt16 *>(extParam + 6) = 0;
-	*reinterpret_cast<SceUInt32 *>(dlgParam + 0x50) = 2;
-	*reinterpret_cast<SceUInt16 *>(extParam + 8) = 1;
-	*reinterpret_cast<void **>(dlgParam + 8) = optFlags;
+	SceNetCheckDialogParam param;
+	sceNetCheckDialogParamInit(&param);
+	PsnNetCheckOption option;
+	sceClibMemset(&option, 0, sizeof(option));
+	option.flags[0] = 1;
+	option.flags[1] = 1;
+	SceCommonDialogColor bgColor = { 0, 0, 0, 0 };
+	option.flags[2] = 0;
+	option.flags[3] = 0;
+	param.mode = SCE_NETCHECK_DIALOG_MODE_PSN;
+	option.flags[4] = 1;
+	param.commonParam.bgColor = &bgColor;
 
-	SceInt32 ret = SceCommonDialog_243D6A36(dlgParam, extParam);
+	SceInt32 ret = SceCommonDialog_243D6A36(&param, &option);
 	if (ret != 0) {
 		if (cb != NULL) {
 			cb->onComplete(ret);
@@ -3925,7 +3872,7 @@ void psnAccountManagerAuthenticate(PsnAsyncCallback *cb)
 	if (s_accountData == NULL)
 		s_accountData = new PsnAccountData();
 	if (s_accountData->loaded) {
-		SceInt32 status = 0;
+		SceInt32 status;
 		SceNpCommerce2_145137BE(&status);
 		if (s_commerceStatus == status) {
 			if (cb != NULL) {
@@ -3969,8 +3916,8 @@ void psnAccountManagerChangeSubaccountPassword(SceInt32 subIdx, const paf::wstri
 	PsnCommerce2Request *req = new Commerce2Req2<const char *, const char *>(
 		"ResetSubAccountPassword",
 		SceNpCommerce2_9A24EB17, SceNpCommerce2_92DF40CC, SceNpCommerce2_4FB61A81,
-		ScePafMisc_A7C6AF5C(&c2cb->m_subId),
-		ScePafMisc_A7C6AF5C(&c2cb->m_newPw));
+		c2cb->m_subId.utf8(),
+		c2cb->m_newPw.utf8());
 	psnCommerce2Enqueue(req, c2cb);
 }
 
@@ -4223,19 +4170,22 @@ void psnAccountManagerFetchNsxVideoXml(PsnAsyncCallback *cb)
 		}
 		return;
 	}
+	char fmt[] =
+		"https://nsx.sec.%s.dl.playstation.net/nsx/sec/Xz78TMQ1Uf31VCYr/c/NSXVID/NSXVID-PN.%s.%s-GLOBAL.xml";
 	char env[16];
 	sceNpCommonGetNpEnviroment(env);
-	const char *modelStr = (paf::system::Model::GetType() == 0) ? "VT" : "DC";
-	paf::string countryUp(s_accountData->countryStr);
-	for (SceSize i = 0; i < countryUp.size(); ++i) {
-		if (countryUp[i] >= 'a' && countryUp[i] <= 'z')
-			countryUp[i] = static_cast<char>(countryUp[i] - 32);
-	}
+	const char *model = (paf::system::Model::GetType() == 0) ? "VT" : "DC";
+	paf::string country(psnToUpper(s_accountData->countryStr));
 	char url[128];
-	sce_paf_snprintf(url, 0x75u,
-		"https://nsx.sec.%s.dl.playstation.net/nsx/sec/Xz78TMQ1Uf31VCYr/c/NSXVID/NSXVID-PN.%s.%s-GLOBAL.xml",
-		env, modelStr, countryUp.c_str());
-	s_httpClient->request(url, 0, new NsxGlobalXmlCb(cb));
+	sce_paf_snprintf(url, 0x75u, fmt, env, model, country.c_str());
+	PsnHttpCallback *callback = new PsnHttpMemberCallback<PsnAccountData>(s_accountData,
+		&PsnAccountData::onGlobalXml, cb);
+	if (callback == NULL) {
+		cb->onComplete(static_cast<SceInt32>(0x80AF0022u));
+		delete cb;
+		return;
+	}
+	s_httpClient->request(url, 0, callback);
 }
 
 bool psnAccountManagerCanRestrictContent(void)
@@ -4253,136 +4203,130 @@ void psnAccountManagerGetPurchaseLimits(SceUInt32 *outCount, const SceInt32 **ou
 	}
 }
 
-void psnAccountManagerFormatCurrency(wchar_t *outBuf, SceInt32 maxLen, SceInt32 amount)
+/*
+ * Writes the amount back to front into the end of buf.
+ * Returns the index of its first character, or -1 if it does not fit.
+ */
+static inline SceInt32 writeCurrency(wchar_t *buf, SceInt32 maxLen, SceInt32 amount,
+				     const wchar_t *symbol, SceInt32 symbolLen, SceUInt16 decimals,
+				     bool hasSpace, bool symbolAfter,
+				     const wchar_t *thousandsSep, SceInt32 thousandsLen,
+				     const wchar_t *decimalSep, SceInt32 decimalLen)
 {
-	if (outBuf == NULL || maxLen == 0)
-		return;
-	outBuf[0] = L'\0';
-	if (s_accountData == NULL || !s_accountData->loaded)
-		return;
-
-	const wchar_t *sym = s_accountData->currencySymbol;
-	SceInt32 symLen = static_cast<SceInt32>(sce_paf_wcslen(sym));
-	SceUInt16 decimals = s_accountData->currencyDecimals;
-	bool hasSpace = s_accountData->currencyHasSpace;
-	bool symAfter = (s_accountData->currencySymbolPos == 1);
-	SceInt32 thouLen = static_cast<SceInt32>(sce_paf_wcslen(s_accountData->currencyThousandsSep));
-	SceInt32 decLen = static_cast<SceInt32>(sce_paf_wcslen(s_accountData->currencyDecimalSep));
-
-	wchar_t *tmp = new wchar_t[maxLen];
-	if (tmp == NULL)
-		return;
-
-	bool neg = false;
+	bool negative = false;
 	if (amount < 0) {
-		neg = true;
+		negative = true;
 		amount = -amount;
 	}
 
 	SceInt32 pos = maxLen - 1;
-	if (pos < 0) {
-		delete[] tmp;
-		return;
-	}
-	tmp[pos] = L'\0';
+	if (pos < 0)
+		return -1;
+	buf[pos] = L'\0';
 
-	if (neg) {
-		if (--pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		tmp[pos] = L')';
+	if (negative) {
+		if (--pos < 0)
+			return -1;
+		buf[pos] = L')';
 	}
 
-	if (symAfter) {
-		pos -= symLen;
-		if (pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		sce_paf_memcpy(&tmp[pos], sym, static_cast<SceSize>(symLen) * sizeof(wchar_t));
+	if (symbolAfter) {
+		pos -= symbolLen;
+		if (pos < 0)
+			return -1;
+		sce_paf_memcpy(&buf[pos], symbol, symbolLen * sizeof(wchar_t));
 		if (hasSpace) {
-			if (--pos < 0) {
-				delete[] tmp;
-				return;
-			}
-			tmp[pos] = L' ';
+			if (--pos < 0)
+				return -1;
+			buf[pos] = L' ';
 		}
 	}
 
 	if (decimals != 0) {
-		for (SceUInt16 d = 0; d < decimals; ++d) {
-			if (decLen > 0) {
-				if (--pos < 0) {
-					delete[] tmp;
-					return;
-				}
-				tmp[pos] = static_cast<wchar_t>((amount % 10) + L'0');
+		for (SceInt32 i = 0; i < decimals; ++i) {
+			if (decimalLen > 0) {
+				if (--pos < 0)
+					return -1;
+				buf[pos] = static_cast<wchar_t>(amount % 10 + L'0');
 			}
 			amount /= 10;
 		}
-		pos -= decLen;
-		if (pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		sce_paf_memcpy(&tmp[pos], s_accountData->currencyDecimalSep, static_cast<SceSize>(decLen) * sizeof(wchar_t));
+		pos -= decimalLen;
+		if (pos < 0)
+			return -1;
+		sce_paf_memcpy(&buf[pos], decimalSep, decimalLen * sizeof(wchar_t));
 	}
 
 	if (amount > 0) {
 		SceInt32 group = 0;
 		while (amount > 0) {
 			if (group == 3) {
-				pos -= thouLen;
-				if (pos < 0) {
-					delete[] tmp;
-					return;
-				}
-				sce_paf_memcpy(&tmp[pos], s_accountData->currencyThousandsSep, static_cast<SceSize>(thouLen) * sizeof(wchar_t));
+				pos -= thousandsLen;
+				if (pos < 0)
+					return -1;
+				sce_paf_memcpy(&buf[pos], thousandsSep, thousandsLen * sizeof(wchar_t));
 				group = 0;
 			}
-			if (--pos < 0) {
-				delete[] tmp;
-				return;
-			}
-			tmp[pos] = static_cast<wchar_t>((amount % 10) + L'0');
+			--pos;
 			++group;
+			if (pos < 0)
+				return -1;
+			buf[pos] = static_cast<wchar_t>(amount % 10 + L'0');
 			amount /= 10;
 		}
 	} else {
-		if (--pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		tmp[pos] = L'0';
+		if (--pos < 0)
+			return -1;
+		buf[pos] = L'0';
 	}
 
-	if (!symAfter) {
+	if (!symbolAfter) {
 		if (hasSpace) {
-			if (--pos < 0) {
-				delete[] tmp;
-				return;
-			}
-			tmp[pos] = L' ';
+			if (--pos < 0)
+				return -1;
+			buf[pos] = L' ';
 		}
-		pos -= symLen;
-		if (pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		sce_paf_memcpy(&tmp[pos], sym, static_cast<SceSize>(symLen) * sizeof(wchar_t));
+		pos -= symbolLen;
+		if (pos < 0)
+			return -1;
+		sce_paf_memcpy(&buf[pos], symbol, symbolLen * sizeof(wchar_t));
 	}
 
-	if (neg) {
-		if (--pos < 0) {
-			delete[] tmp;
-			return;
-		}
-		tmp[pos] = L'(';
+	if (negative) {
+		if (--pos < 0)
+			return -1;
+		buf[pos] = L'(';
 	}
+	return pos;
+}
 
-	sce_paf_wcsncpy(outBuf, &tmp[pos], static_cast<SceSize>(maxLen));
-	delete[] tmp;
+void psnAccountManagerFormatCurrency(wchar_t *outBuf, SceInt32 maxLen, SceInt32 amount)
+{
+	if (outBuf == NULL || maxLen == 0)
+		return;
+	PsnAccountData *data = s_accountData;
+	outBuf[0] = L'\0';
+	if (data == NULL || !data->loaded)
+		return;
+
+	SceInt32 symbolLen = sce_paf_wcslen(data->currencySymbol);
+	SceUInt16 decimals = data->currencyDecimals;
+	bool hasSpace = data->currencyHasSpace;
+	bool symbolAfter = (data->currencySymbolPos == 1);
+	SceInt32 thousandsLen = sce_paf_wcslen(data->currencyThousandsSep);
+	SceInt32 decimalLen = sce_paf_wcslen(data->currencyDecimalSep);
+
+	wchar_t *buf = new wchar_t[maxLen];
+	if (buf == NULL)
+		return;
+	SceInt32 start = writeCurrency(buf, maxLen, amount, data->currencySymbol, symbolLen, decimals,
+		hasSpace, symbolAfter, data->currencyThousandsSep, thousandsLen,
+		data->currencyDecimalSep, decimalLen);
+	if (start >= 0)
+		sce_paf_wcsncpy(outBuf, &buf[start], maxLen);
+	else
+		outBuf[0] = L'\0';
+	delete[] buf;
 }
 
 void psnAccountManagerFetchPanelCategories(PsnAsyncCallback *cb)
@@ -4394,13 +4338,8 @@ void psnAccountManagerFetchPanelCategories(PsnAsyncCallback *cb)
 		}
 		return;
 	}
-	s_accountData->panelCache.categories.clear();
-	for (SceInt32 i = 0; i < 4; ++i) {
-		s_accountData->panelCache.slots[i].catId = -1;
-		s_accountData->panelCache.slots[i].startIndex = -1;
-		s_accountData->panelCache.slots[i].count = 0;
-	}
-	psnHttpXmlEnqueue(psnHttpXmlCreateGetPanelCategories(-1), new GetPanelCatsXmlCb(cb));
+	s_accountData->panelCache.clear();
+	psnHttpXmlEnqueue(psnHttpXmlCreateGetPanelCategories(s_accountLocale), new GetPanelCatsXmlCb(cb));
 }
 
 void psnAccountManagerFetchPanelRange(SceUInt32 catIdx, SceUInt32 startIdx, SceUInt32 endIdx, PsnAsyncCallback *cb)
@@ -4445,21 +4384,12 @@ SceInt32 psnAccountManagerGetPanelInfo(SceInt32 catIdx, SceInt32 itemIdx, PsnPan
 {
 	if (s_accountData == NULL)
 		return PSN_ERR_INVALID_STATE;
-	SceInt32 catId = s_accountData->panelCache.categories[catIdx].id;
-	SceInt32 slot = -1;
-	for (SceInt32 i = 0; i < 4; ++i) {
-		if (s_accountData->panelCache.slots[i].catId == catId &&
-		    s_accountData->panelCache.slots[i].count != 0 &&
-		    s_accountData->panelCache.slots[i].startIndex == (itemIdx & ~63)) {
-			slot = i;
-			break;
-		}
-	}
+	PsnPanelCache &cache = s_accountData->panelCache;
+	SceInt32 slot = cache.findSlot(cache.categories[catIdx].id, itemIdx & ~63);
 	if (slot < 0)
 		return PSN_ERR_INVALID_STATE;
 	if (outInfo != NULL) {
-		SceInt32 offset = itemIdx - s_accountData->panelCache.slots[slot].startIndex;
-		const PsnPanelItem &item = s_accountData->panelCache.items[slot][offset];
+		const PsnPanelItem &item = cache.items[slot][itemIdx - cache.slots[slot].startIndex];
 		outInfo->id = item.id;
 		outInfo->url = item.url.c_str();
 		outInfo->color = swapBytes32(item.color);
@@ -4471,7 +4401,7 @@ static SceInt32 findProfileLanguageIndex(const wchar_t *name)
 {
 	for (SceInt32 i = 0; i < 23; ++i) {
 		paf::IDParam id(kProfileLangRcoHashes[i]);
-		const wchar_t *s = g_psnPlugin->GetString(id);
+		const wchar_t *s = s_plugin->GetString(id);
 		if (sce_paf_wcscmp(s, name) == 0)
 			return i;
 	}
@@ -4555,7 +4485,7 @@ void psnAccountManagerSetSubaccountControls(SceInt32 subIdx, bool chatRestrict, 
 	PsnCommerce2Request *req = new Commerce2ReqSubControls(
 		"SetSubAccountControls",
 		SceNpCommerce2_5402711A, SceNpCommerce2_6632CE20, SceNpCommerce2_10B76A6F,
-		ScePafMisc_A7C6AF5C(&c2cb->m_subId),
+		c2cb->m_subId.utf8(),
 		contentRestrict ? 1 : 0, chatRestrict ? 1 : 0,
 		hasLimit ? 1 : 0, limitVal);
 	psnCommerce2Enqueue(req, c2cb);
@@ -4656,13 +4586,21 @@ void psnAccountManagerFetchAvatarCategories1(PsnAsyncCallback *cb)
 		}
 		return;
 	}
+	char fmt[] =
+		"http://static-resource.%s.community.playstation.net/np/resource/basic/avatar.xml";
 	char env[16];
 	sceNpCommonGetNpEnviroment(env);
 	char url[128];
-	sce_paf_snprintf(url, 0x63u,
-		"http://static-resource.%s.community.playstation.net/np/resource/basic/avatar.xml", env);
+	sce_paf_snprintf(url, 0x63u, fmt, env);
+	PsnHttpCallback *callback = new PsnHttpMemberCallback<PsnAccountData>(s_accountData,
+		&PsnAccountData::onAvatarXml, cb);
+	if (callback == NULL) {
+		cb->onComplete(static_cast<SceInt32>(0x80AF0022u));
+		delete cb;
+		return;
+	}
 	s_isAvatarXmlBusy = true;
-	s_httpClient->request(url, 0, new AvatarXmlCb(cb));
+	s_httpClient->request(url, 0, callback);
 }
 
 void psnAccountManagerFetchAvatarCategories2(PsnAsyncCallback *cb)
@@ -4715,14 +4653,8 @@ void psnAccountManagerFetchAvatarCategories3(PsnAsyncCallback *cb)
 		}
 		return;
 	}
-	data->avatarCache.categories.clear();
-	for (SceInt32 i = 0; i < 4; ++i) {
-		data->avatarCache.slots[i].catId = -1;
-		data->avatarCache.slots[i].startIndex = -1;
-		data->avatarCache.slots[i].count = 0;
-	}
-	PsnCategoryEntry defEntry;
-	s_accountData->avatarCache.categories.resize(0, defEntry);
+	data->avatarCache.clear();
+	s_accountData->avatarCache.categories.resize(0, PsnCategoryEntry());
 	psnHttpXmlEnqueue(psnHttpXmlCreateGetAvatarCategories(s_accountLocale), new GetAvatarCatsXmlCb(cb));
 }
 
@@ -4869,20 +4801,20 @@ const wchar_t *psnAccountManagerGetAboutMe(void)
 const wchar_t *psnAccountManagerGetDefaultLanguage(void)
 {
 	paf::IDParam id(0xAF471967u);
-	return g_psnPlugin->GetString(id);
+	return s_plugin->GetString(id);
 }
 
 const wchar_t *psnAccountManagerGetLanguageName(SceInt32 langId)
 {
-	const wchar_t *res = g_psnPlugin->GetString(paf::IDParam(0xAF471967u));
+	const wchar_t *res = s_plugin->GetString(paf::IDParam(0xAF471967u));
 	if (static_cast<SceUInt32>(langId) < 23u)
-		res = g_psnPlugin->GetString(paf::IDParam(kProfileLangRcoHashes[langId]));
+		res = s_plugin->GetString(paf::IDParam(kProfileLangRcoHashes[langId]));
 	return res;
 }
 
 static const wchar_t *getMyLanguageSlot(SceUInt32 slot1Based)
 {
-	const wchar_t *res = g_psnPlugin->GetString(paf::IDParam(0xAF471967u));
+	const wchar_t *res = s_plugin->GetString(paf::IDParam(0xAF471967u));
 	if (s_accountData != NULL && s_accountData->hasProfileInfo &&
 	    slot1Based >= 1u && slot1Based <= 3u) {
 		res = psnAccountManagerGetLanguageName(s_accountData->myLanguages[slot1Based - 1u]);
@@ -4942,7 +4874,7 @@ const wchar_t *psnAccountManagerGetGender(void)
 	PsnAccountData *data = s_accountData;
 	if (data == NULL || !data->hasNameInfo)
 		return L"-";
-	paf::Plugin *plugin = g_psnPlugin;
+	paf::Plugin *plugin = s_plugin;
 	if (plugin == NULL)
 		return L"-";
 	SceUInt32 hash;
@@ -4963,8 +4895,7 @@ const wchar_t *psnAccountManagerGetGender(void)
 SceInt32 psnAccountManagerGetLocaleFromName(const wchar_t *langName)
 {
 	for (SceInt32 i = 0; i < 20; ++i) {
-		paf::IDParam id(kLocaleRcoHashes[i]);
-		if (sce_paf_wcscmp(g_psnPlugin->GetString(id), langName) == 0)
+		if (sce_paf_wcscmp(s_plugin->GetString(paf::IDParam(kLocaleRcoHashes[i])), langName) == 0)
 			return i;
 	}
 	return -1;
@@ -4972,10 +4903,8 @@ SceInt32 psnAccountManagerGetLocaleFromName(const wchar_t *langName)
 
 const wchar_t *psnAccountManagerGetLanguageDisplayName(SceInt32 locale)
 {
-	if (static_cast<SceUInt32>(locale) < 20u) {
-		paf::IDParam id(kLocaleRcoHashes[locale]);
-		return g_psnPlugin->GetString(id);
-	}
+	if (locale >= 0 && locale < 20)
+		return s_plugin->GetString(paf::IDParam(kLocaleRcoHashes[locale]));
 	return L"";
 }
 
@@ -5085,15 +5014,13 @@ void psnAccountManagerGetCityList(const paf::wstring *state, SceInt32 *outCount,
 {
 	*outCount = 0;
 	*outList = NULL;
-	if (s_accountData == NULL || s_accountData->provinces == NULL || s_accountData->provinces->count == 0)
+	if (s_accountData == NULL || s_accountData->provinces == NULL)
 		return;
-	PsnProvinceList *provs = s_accountData->provinces;
-	for (SceUInt32 i = 0; i < provs->count; ++i) {
-		if (sce_paf_wcscmp(provs->names[i].c_str(), state->c_str()) == 0) {
-			*outCount = static_cast<SceInt32>(provs->cities[i].count);
-			*outList = provs->cities[i].names;
-			return;
-		}
+	SceInt32 index = findText(s_accountData->provinces->names, s_accountData->provinces->count, *state);
+	if (index >= 0) {
+		const PsnCityList &cities = s_accountData->provinces->cities[index];
+		*outCount = static_cast<SceInt32>(cities.count);
+		*outList = cities.names;
 	}
 }
 
@@ -5226,18 +5153,21 @@ void psnAccountManagerFetchAccountInfo(PsnAsyncCallback *cb)
 		}
 		return;
 	}
+	char fmt[] =
+		"https://nsx.sec.%s.dl.playstation.net/nsx/sec/Xz78TMQ1Uf31VCYr/c/NSXVID/NSXVID-PN.VT.%s-EMAILVERIFY.xml";
 	char env[16];
 	sceNpCommonGetNpEnviroment(env);
-	paf::string countryUp(s_accountData->countryStr);
-	for (SceSize i = 0; i < countryUp.size(); ++i) {
-		if (countryUp[i] >= 'a' && countryUp[i] <= 'z')
-			countryUp[i] = static_cast<char>(countryUp[i] - 32);
-	}
+	paf::string country(psnToUpper(s_accountData->countryStr));
 	char url[128];
-	sce_paf_snprintf(url, 0x7Au,
-		"https://nsx.sec.%s.dl.playstation.net/nsx/sec/Xz78TMQ1Uf31VCYr/c/NSXVID/NSXVID-PN.VT.%s-EMAILVERIFY.xml",
-		env, countryUp.c_str());
-	s_httpClient->request(url, 0, new NsxEmailVerifyXmlCb(cb));
+	sce_paf_snprintf(url, 0x7Au, fmt, env, country.c_str());
+	PsnHttpCallback *callback = new PsnHttpMemberCallback<PsnAccountData>(s_accountData,
+		&PsnAccountData::onEmailVerifyXml, cb);
+	if (callback == NULL) {
+		cb->onComplete(static_cast<SceInt32>(0x80AF0022u));
+		delete cb;
+		return;
+	}
+	s_httpClient->request(url, 0, callback);
 }
 
 void psnAccountManagerFetchLanguageInfo(PsnAsyncCallback *cb)
@@ -5406,13 +5336,13 @@ void psnAccountManagerSetName(const paf::wstring *firstName, const paf::wstring 
 		return;
 	}
 	SetNameCb *c2cb = new SetNameCb(cb);
-	ScePafMisc_EA362AC1(&c2cb->m_first, *firstName, 2);
-	ScePafMisc_EA362AC1(&c2cb->m_last, *lastName, 2);
+	c2cb->m_first.set(*firstName);
+	c2cb->m_last.set(*lastName);
 	PsnCommerce2Request *req = new Commerce2ReqSetName(
 		"SetName",
 		SceNpCommerce2_693EAE89, SceNpCommerce2_E6BB6285, SceNpCommerce2_BD0555F8,
-		ScePafMisc_A7C6AF5C(&c2cb->m_first), ScePafMisc_40753A45(&c2cb->m_first),
-		ScePafMisc_A7C6AF5C(&c2cb->m_last), ScePafMisc_40753A45(&c2cb->m_last),
+		c2cb->m_first.utf8(), c2cb->m_first.utf8Size(),
+		c2cb->m_last.utf8(), c2cb->m_last.utf8Size(),
 		NULL, 0, s_accountData->gender);
 	psnCommerce2Enqueue(req, c2cb);
 }
@@ -5517,19 +5447,7 @@ SceInt32 psnAccountManagerGetDrmResult(void)
 
 void psnAccountManagerRefreshSignInState(void)
 {
-	SceInt32 state = 0;
-	s_isSignedIn = (SceNpManager_B24FC028(&state) == 0 && state != 0);
-	s_hasAccount = s_isSignedIn && (SceNpManager_A775A452(0) != 0);
-	if (s_hasAccount) {
-		s_signinError = 0;
-		s_chatRestricted = false;
-		SceInt32 chatFlag = 0;
-		if (sceNpManagerGetChatRestrictionFlag(&chatFlag) >= 0)
-			s_chatRestricted = (chatFlag != 0);
-	} else {
-		s_signinError = SceNpManager_4E94274C();
-	}
-	s_needReauth = true;
+	refreshSignInState();
 }
 
 bool psnAccountManagerIsAnyJobOrDialogBusy(void)
@@ -5552,11 +5470,10 @@ void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb)
 		}
 		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
 		if (mainPlugin != NULL) {
-			void *iface = mainPlugin->GetInterface(1);
-			if (iface != NULL) {
-				typedef void (*NotifyFn)(void);
-				(*reinterpret_cast<NotifyFn *>(static_cast<char *>(iface) + 0x10))();
-			}
+			SystemSettingsMainInterface *iface =
+				static_cast<SystemSettingsMainInterface *>(mainPlugin->GetInterface(1));
+			if (iface != NULL)
+				iface->onCloseAll();
 		}
 		return;
 	}
@@ -5564,8 +5481,7 @@ void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb)
 	if (s_initSeqShowDialog) {
 		CommonGuiLayoutDialogParam param;
 		param.resourcePlugin = psnGetPlugin();
-		paf::IDParam waitId(0x632B6733u);
-		param.text.assign(param.resourcePlugin->GetString(waitId));
+		param.text = param.resourcePlugin->GetString(paf::IDParam(0x632B6733u)); /* msg_wait */
 		param.layout = SceCommonGuiDialog_2A68B4A4;
 		param.dimmerColor[0] = 0.0f;
 		param.dimmerColor[1] = 0.0f;
@@ -5575,11 +5491,11 @@ void psnBeginInitSequence(bool showWaitDialog, PsnDeactivateCallback *cb)
 		s_initSeqDialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	}
 
+	s_initSeqStep = 0;
 	if (s_initSeqCb != NULL)
 		delete s_initSeqCb;
-	s_initSeqStep = 0;
 	s_initSeqCb = cb;
-	kInitSequenceSteps[0](new InitSeqCallback());
+	kInitSequenceSteps[s_initSeqStep](new InitSeqCallback());
 }
 
 void psnDeactivateAllSystems(PsnDeactivateCallback *cb)

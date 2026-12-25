@@ -9,36 +9,20 @@ class PsnPanelPage;
 static PsnPanelSelectCallback s_panelSelectCb = NULL;
 static PsnPanelPage *s_activePanelPage = NULL;
 
-class PanelFetchCb : public PsnAsyncCallback {
-public:
-	explicit PanelFetchCb(PsnPanelPage *page) : m_page(page) {}
-	virtual ~PanelFetchCb() {}
-	virtual void onComplete(SceInt32 result);
-
-	PsnPanelPage *m_page;
-};
-
-class PanelApplyCb : public PsnAsyncCallback {
-public:
-	explicit PanelApplyCb(PsnPanelPage *page) : m_page(page) {}
-	virtual ~PanelApplyCb() {}
-	virtual void onComplete(SceInt32 result);
-
-	PsnPanelPage *m_page;
-};
-
 class PsnPanelPage : public PsnPageHandlerBase {
 public:
 	PsnPanelPage();
 	virtual ~PsnPanelPage();
 
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual void onPageClose(void);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 
 	void populatePanelList(paf::ui::Widget *container);
+	void onPanelsFetched(SceInt32 result);
+	void onPanelSet(SceInt32 result);
 
 	bool m_reservedFlag;       /* +0x40 */
 	bool m_closing;            /* +0x41 */
@@ -81,10 +65,10 @@ void PsnPanelPage::onPageInit(void)
 		psnAccountManagerAuthenticate,
 		psnAccountManagerFetchPanelCategories
 	};
-	psnPageInitSteps(this, kSteps, 3);
+	initSteps(kSteps, 3);
 }
 
-void PsnPanelPage::onPreCreate(void)
+SceInt32 PsnPanelPage::onPreCreate(void)
 {
 	if (m_imageCache == NULL) {
 		PsnImageCacheParam param;
@@ -98,12 +82,13 @@ void PsnPanelPage::onPreCreate(void)
 	if (psnImageCacheGetHandle(m_imageCache) != NULL)
 		psnReloadPage();
 	else
-		psnPopPage(this);
+		popPage();
+	return 0;
 }
 
 void PsnPanelPage::onPageClose(void)
 {
-	psnAbortAllJobs();
+	psnAccountManagerStop();
 	psnTermImageGridListView();
 	paf::ui::Widget *list = m_pageWidget->FindChild(paf::IDParam(0x6E794CA8u), 0);
 	if (list != NULL)
@@ -112,21 +97,17 @@ void PsnPanelPage::onPageClose(void)
 
 SceInt32 PsnPanelPage::onCheckVisible(const char *, bool *visible)
 {
-	*visible = psnIsAccountDataReady();
+	*visible = isInitialized();
 	return 0;
 }
 
 void PsnPanelPage::populatePanelList(paf::ui::Widget *container)
 {
-	paf::IDParam listId(0x6E794CA8u);
-	paf::ui::Widget *listWidget = container->FindChild(listId, 0);
-	if (listWidget == NULL && g_psnPlugin != NULL) {
-		paf::IDParam tmplId(0xB1BB771Cu); /* template_panel_list */
-		paf::Plugin::TemplateOpenParam openParam;
-		if (g_psnPlugin->TemplateOpen(container, tmplId, openParam) != 0)
-			return;
-		listWidget = container->FindChild(listId, 0);
-	}
+	if (container->FindChild(paf::IDParam(0x6E794CA8u), 0) == NULL &&
+	    g_psnPlugin->TemplateOpen(container, paf::IDParam(0xB1BB771Cu), /* template_panel_list */
+				      paf::Plugin::TemplateOpenParam()) != 0)
+		return;
+	paf::ui::Widget *listWidget = container->FindChild(paf::IDParam(0x6E794CA8u), 0);
 	if (listWidget != NULL) {
 		PsnGridListViewParam gridParam;
 		gridParam.plugin = g_psnPlugin;
@@ -135,8 +116,7 @@ void PsnPanelPage::populatePanelList(paf::ui::Widget *container)
 		gridParam.cacheHandle = psnImageCacheGetHandle(m_imageCache);
 		gridParam.itemTemplateHash = 0xBCDB8D71u; /* template_panel_item */
 		gridParam.itemCount = psnAccountManagerGetPanelCount(0);
-		gridParam.cellWidth = 400.0f;
-		gridParam.cellHeight = 152.0f;
+		gridParam.cellSize = paf::math::v2(400.0f, 152.0f);
 		gridParam.columns = 2;
 		gridParam.getInfoFn = panelGetItemInfo;
 		gridParam.requestRangeFn = panelRequestRange;
@@ -150,15 +130,17 @@ void PsnPanelPage::populatePanelList(paf::ui::Widget *container)
 	box->SetLayoutVars(vars);
 }
 
-void PsnPanelPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnPanelPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
 	if (sce_paf_strcmp(elementId, "panel_list") == 0) {
 		if (psnAccountManagerHasPanelCategory(0)) {
 			populatePanelList(widget);
 		} else {
-			psnAccountManagerFetchPanelRange(0, 0, 15, new PanelFetchCb(this));
+			psnAccountManagerFetchPanelRange(0, 0, 15, 
+				new PsnMemberCallback<PsnPanelPage>(this, &PsnPanelPage::onPanelsFetched));
 		}
 	}
+	return 0;
 }
 
 static SceInt32 panelGetItemInfo(SceInt32 idx, const char **outUrl, SceUInt32 *outColor)
@@ -187,46 +169,44 @@ static void panelOnItemSelected(SceInt32 idx)
 	PsnPanelInfo info;
 	if (psnAccountManagerGetPanelInfo(0, idx, &info) != 0)
 		return;
-	if (s_activePanelPage == NULL)
-		return;
 	s_activePanelPage->m_closing = true;
-	if (psnIsProfileEditPending()) {
+	if (s_activePanelPage->isRootPage()) {
 		SceInt32 panelId = info.id;
 		psnOpenBusyDialog();
 		psnAccountManagerSetProfilePanel(NULL, NULL, NULL, &panelId,
-			new PanelApplyCb(s_activePanelPage));
+			new PsnMemberCallback<PsnPanelPage>(s_activePanelPage, &PsnPanelPage::onPanelSet));
 	} else {
-		psnNotifyProfilePanelChanged();
+		psnLockInput();
 		if (s_panelSelectCb != NULL)
 			s_panelSelectCb(info.id, info.url, info.color);
-		psnPopPage(s_activePanelPage);
+		s_activePanelPage->popPage();
 	}
 }
 
 static void panelOnItemError(SceInt32 err)
 {
 	if (s_activePanelPage != NULL) {
-		psnShowErrorDialog(err, NULL);
-		psnPopPage(s_activePanelPage);
+		psnShowErrorDialog(err,
+			new PsnPageDialogHandler(s_activePanelPage, &PsnPageHandlerBase::popPage));
 	}
 }
 
-void PanelFetchCb::onComplete(SceInt32)
+void PsnPanelPage::onPanelsFetched(SceInt32)
 {
 	if (psnAccountManagerHasPanelCategory(0))
 		UIManager::reloadElement("panel_list", false);
 }
 
-void PanelApplyCb::onComplete(SceInt32 result)
+void PsnPanelPage::onPanelSet(SceInt32 result)
 {
 	psnCloseBusyDialog();
 	if (result == 0) {
-		psnPopPage(m_page);
+		popPage();
 		return;
 	}
 	if (result == static_cast<SceInt32>(0x80AF0021u) || result == PSN_ERR_INVALID_STATE) {
 		if (psnAccountManagerIsSessionError(result))
-			psnPopPage(m_page);
+			popPage();
 		return;
 	}
 	psnShowErrorDialog(result, NULL);

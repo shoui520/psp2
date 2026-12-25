@@ -8,10 +8,9 @@ static const PsnInitStepFn kTwitterInitSteps[2] = {
 	psnAccountManagerFetchTwitterAuth,
 };
 
-class TwitterRestrictedDialogCallback : public PsnAsyncCallback {
+class TwitterRestrictedDialogHandler : public CommonGuiDialogHandler {
 public:
-	virtual ~TwitterRestrictedDialogCallback() {}
-	virtual void onComplete(SceInt32) {}
+	virtual void operator()(SceInt32, SceInt32) {}
 };
 
 } /* anonymous namespace */
@@ -22,10 +21,10 @@ public:
 	PsnTwitterPage();
 	virtual ~PsnTwitterPage();
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual void onBack(void);
 	virtual void onPageClose(void);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *w);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual void onPostEvent(void);
 
@@ -62,33 +61,30 @@ void PsnTwitterPage::onPageInit(void)
 	m_fileList = NULL;
 	m_focusIdx = -1;
 	TwitterSettingsContext::getInstance()->setNeedReload(false);
-	psnPageInitSteps(this, kTwitterInitSteps, 2);
+	initSteps(kTwitterInitSteps, 2);
 }
 
 void PsnTwitterPage::startLoadIfReady(void)
 {
 	if (!isInitialized() || m_fileList == NULL)
 		return;
-	TwitterSettingsContext *ctx = TwitterSettingsContext::getInstance();
-	if (ctx == NULL || !ctx->getNeedReload())
+	if (!TwitterSettingsContext::getInstance()->getNeedReload())
 		return;
-	ctx->setNeedReload(false);
-	paf::intrusive_ptr<paf::ui::filelist::SegmentSource> segSrc(m_fileList->m_segment_source);
-	if (segSrc.get() != NULL) {
-		paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc = segSrc->GetCellSource(0, 0);
-		if (cellSrc.get() != NULL) {
-			AppConfigCellSource *appCell = static_cast<AppConfigCellSource *>(cellSrc.get());
-			appCell->startLoad(&PsnTwitterPage::onListLoadedStatic, this);
-		}
-	}
+	TwitterSettingsContext::getInstance()->setNeedReload(false);
+	AppConfigCellSource *cellSource = static_cast<AppConfigCellSource *>(
+		paf::intrusive_ptr<paf::ui::filelist::SegmentSource>(
+			m_fileList->m_segment_source)->GetCellSource(0, 0).get());
+	if (cellSource != NULL)
+		cellSource->startLoad(&PsnTwitterPage::onListLoadedStatic, this);
 	psnOpenBusyDialog();
 }
 
-void PsnTwitterPage::onPreCreate(void)
+SceInt32 PsnTwitterPage::onPreCreate(void)
 {
 	m_focusIdx = 0;
 	TwitterSettingsContext::getInstance()->setNeedReload(true);
 	startLoadIfReady();
+	return 0;
 }
 
 void PsnTwitterPage::onBack(void)
@@ -108,45 +104,34 @@ void PsnTwitterPage::onPageClose(void)
 	}
 }
 
-void PsnTwitterPage::onPostCreate(const char *elementId, paf::ui::Widget *w)
+SceInt32 PsnTwitterPage::onPostCreate(const char *elementId, paf::ui::Widget *w)
 {
-	if (sce_paf_strcmp(elementId, "list") != 0 || w == NULL)
-		return;
+	if (sce_paf_strcmp(elementId, "list") == 0) {
+		g_psnPlugin->TemplateOpen(w, paf::IDParam(0xDF6AE57Du), /* template_twitter_list */
+					  paf::Plugin::TemplateOpenParam());
+		m_fileList = SETTINGS_WIDGET_CAST(paf::ui::FileList,
+			w->FindChild(paf::IDParam(0x38B62BE4u), 0)); /* list */
 
-	paf::Plugin *plugin = psnGetPlugin();
-	if (plugin != NULL) {
-		paf::Plugin::TemplateOpenParam openParam;
-		paf::IDParam tmplId(0xDF6AE57Du);
-		plugin->TemplateOpen(w, tmplId, openParam);
+		filelist::BasicSegmentSource *segmentSource = new filelist::BasicSegmentSource();
+		m_fileList->SetSegmentSource(segmentSource);
+		segmentSource->InsertSegment(0, new TwitterCellSource(g_psnPlugin),
+			paf::ui::filelist::SegmentListAccessor::OptionParam(
+				static_cast<paf::ui::ListView::LayoutType>(0), NULL, false, true));
 	}
-	paf::IDParam listId(0x38B62BE4u);
-	paf::ui::Widget *child = w->FindChild(listId, 0);
-	if (child != NULL && child->IsInherit(paf::ui::FileList::TypeName()))
-		m_fileList = static_cast<paf::ui::FileList *>(child);
-	else
-		m_fileList = NULL;
-
-	if (m_fileList != NULL) {
-		filelist::BasicSegmentSource *segSrc = new filelist::BasicSegmentSource();
-		m_fileList->SetSegmentSource(paf::intrusive_ptr<paf::ui::filelist::SegmentSource>(segSrc));
-		paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSrc(new TwitterCellSource(plugin));
-		paf::ui::filelist::SegmentListAccessor::OptionParam opt(
-			static_cast<paf::ui::ListView::LayoutType>(0), NULL, false, true);
-		segSrc->InsertSegment(0, cellSrc, opt);
-	}
+	return 0;
 }
 
 SceInt32 PsnTwitterPage::onPress(const char *elementId, const char *value, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "item") == 0) {
 		if (sce_paf_strcmp(value, "-1") == 0) {
-			if (TwitterSettingsContext::getInstance()->isTwitterRestricted()) {
-				psnShowErrorDialog(PSN_ERR_SUBACCOUNT_DENIED, new TwitterRestrictedDialogCallback());
+			if (TwitterSettingsContext::getInstance()->isTwitterRestricted() == true) {
+				psnShowErrorDialog(PSN_ERR_SUBACCOUNT_DENIED, new TwitterRestrictedDialogHandler());
 				return static_cast<SceInt32>(0x8010084Cu);
 			}
 		}
 	} else if (sce_paf_strcmp(elementId, "deletion") == 0) {
-		psnOpenSubPage(this, "twitter_delete_account", 0);
+		openSubPage("psn_settings.xml", "twitter_delete_account");
 	}
 	return 0;
 }
@@ -185,28 +170,12 @@ public:
 	PsnTwitterDeletePage();
 	virtual ~PsnTwitterDeletePage();
 	virtual void onPageInit(void) {}
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *w);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *w);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *w);
 	virtual void onPostEvent(void);
 
-	void onDeleteDone(void);
+	void onDeleteDone(SceInt32 result);
 };
-
-namespace {
-
-class TwitterDeleteCallback : public PsnAsyncCallback {
-public:
-	explicit TwitterDeleteCallback(PsnTwitterDeletePage *page) : m_page(page) {}
-	virtual ~TwitterDeleteCallback() {}
-	virtual void onComplete(SceInt32)
-	{
-		if (m_page != NULL)
-			m_page->onDeleteDone();
-	}
-	PsnTwitterDeletePage *m_page;
-};
-
-} /* anonymous namespace */
 
 PsnTwitterDeletePage::PsnTwitterDeletePage()
 {
@@ -216,39 +185,28 @@ PsnTwitterDeletePage::~PsnTwitterDeletePage()
 {
 }
 
-void PsnTwitterDeletePage::onPostCreate(const char *elementId, paf::ui::Widget *w)
+SceInt32 PsnTwitterDeletePage::onPostCreate(const char *elementId, paf::ui::Widget *w)
 {
-	if (w == NULL)
-		return;
 	if (sce_paf_strcmp(elementId, "twitter_delete_account_desc") == 0) {
-		psnSetStaticText(this, w, 0xE8B4E3BCu, 0);
+		setStaticText(w, 0xE8B4E3BCu, 350.0f, false);
 	} else if (sce_paf_strcmp(elementId, "cancel") == 0) {
-		paf::Plugin *plugin = psnGetPlugin();
-		if (plugin != NULL) {
-			paf::IDParam msgId(0xADCD9ADFu);
-			const wchar_t *text = plugin->GetString(msgId);
-			paf::wstring label(text != NULL ? text : L"");
-			w->SetString(label);
-		}
+		w->SetString(g_psnPlugin->GetString(paf::IDParam(0xADCD9ADFu)));
 		psnSetButtonSound(w, 0xC17D7980u);
 	} else if (sce_paf_strcmp(elementId, "delete") == 0) {
-		paf::Plugin *plugin = psnGetPlugin();
-		if (plugin != NULL) {
-			paf::IDParam msgId(0xF1811D32u);
-			const wchar_t *text = plugin->GetString(msgId);
-			paf::wstring label(text != NULL ? text : L"");
-			w->SetString(label);
-		}
+		w->SetString(g_psnPlugin->GetString(paf::IDParam(0xF1811D32u)));
 		psnSetButtonSound(w, 0x20413274u);
 	}
+	return 0;
 }
 
 SceInt32 PsnTwitterDeletePage::onPress(const char *elementId, const char *, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "delete") != 0)
 		return 0;
+	PsnAsyncCallback *cb = new PsnMemberCallback<PsnTwitterDeletePage>(this,
+		&PsnTwitterDeletePage::onDeleteDone);
 	psnOpenBusyDialog();
-	psnAccountManagerDeleteTwitterAccount(new TwitterDeleteCallback(this));
+	psnAccountManagerDeleteTwitterAccount(cb);
 	return static_cast<SceInt32>(0x8010084Cu);
 }
 
@@ -257,10 +215,10 @@ void PsnTwitterDeletePage::onPostEvent(void)
 	TwitterSettingsContext::getInstance()->setNeedReload(true);
 }
 
-void PsnTwitterDeletePage::onDeleteDone(void)
+void PsnTwitterDeletePage::onDeleteDone(SceInt32)
 {
 	psnCloseBusyDialog();
-	psnForceSignin(this);
+	backToMainPage();
 }
 
 PsnPageHandlerBase *psnCreateTwitterPage(void)
@@ -280,10 +238,11 @@ SceInt32 psnClearTwitterAppData(void)
 	cond.key = 0x5142196Bu;
 	cond.op = 3;
 	cond.mask = 0xE0;
-	LsdbValue val;
-	val.type = 0;
-	val.integer = 0xE0;
-	cond.values.push_back(val);
+	{
+		LsdbValue value;
+		value.integer = 0xE0;
+		cond.values.push_back(value);
+	}
 
 	paf::vector<paf::string> titleIds;
 	client.Initialize();
@@ -291,11 +250,14 @@ SceInt32 psnClearTwitterAppData(void)
 	if (ret != 0)
 		return ret;
 
-	for (SceUInt32 i = 0; i < titleIds.size(); ++i) {
-		LsdbValue zeroVal;
-		zeroVal.type = 0;
-		zeroVal.integer = 0;
-		appInfoIpcSetAppInfoValue(&titleIds[i], 0x5142196Bu, &zeroVal, 0x80);
+	for (paf::vector<paf::string>::iterator it = titleIds.begin(); it != titleIds.end(); ++it) {
+		paf::string titleId(*it);
+		LsdbValue value;
+		appInfoIpcSetAppInfoValue(&titleId, 0x5142196Bu, &value, 0x80);
 	}
+
+	paf::string empty(NULL);
+	SceSystemSettingsCore_51A8F9FA()->setString("/CONFIG/NP2/TWITTER/access_token", empty.c_str());
+	SceSystemSettingsCore_51A8F9FA()->setString("/CONFIG/NP2/TWITTER/access_token_secret", empty.c_str());
 	return 0;
 }

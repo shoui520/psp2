@@ -90,10 +90,16 @@ public:
 static common::SharedPtr<inputdevice::InputListener> s_debugGestureListener;
 #endif
 
+/* whether a handler has the timer */
+inline bool hasTimer(ui::Handler *handler, int32_t id)
+{
+	return handler->m_map_t_listener.find(id) != handler->m_map_t_listener.end();
+}
+
 /* 0x810c2678 */
 __attribute__((noinline)) void finishFlightModeError()
 {
-	if (s_errorWidget != NULL)
+	if (hasTimer(s_errorWidget, 0x02000001))
 		s_errorWidget->KillTimer(0x02000001);
 	SceShellUtil_8F2F143D(0);
 	scePowerCancelRequest();
@@ -151,10 +157,8 @@ public:
 		param.handler = new FlightModeErrorDialogHandler(this);
 		s_errorDialogId = SceCommonGuiDialog_20B141F1(&param);
 
-		if (s_errorWidget != NULL) {
-			s_errorWidget->SetTimerListener(0x02000001, 5000.0f,
-							new ui::EventCBListener(onFlightModeErrorTimer, NULL));
-		}
+		s_errorWidget->SetTimerListener(0x02000001, 5000.0f,
+						new ui::EventCBListener(onFlightModeErrorTimer, NULL));
 	}
 };
 
@@ -236,6 +240,11 @@ public:
 	{
 		if (sceTelephonyInternalIs3GModel(&m_enabled) != 0)
 			m_enabled = 0;
+	}
+
+	~FlightModeWwanHelper()
+	{
+		m_enabled = 0;
 	}
 
 	SceInt32 init()
@@ -324,7 +333,12 @@ public:
 		(void)notifyCount;
 		FlightModeJob *self = (FlightModeJob *)common;
 		self->m_mutex.Lock();
-		self->m_cond.Notify(notifyArg);
+		if ((notifyArg & 0x40) != 0)
+			self->m_cond.Notify(-1);
+		else if ((notifyArg & 2) != 0 && (notifyArg & 8) == 0)
+			self->m_cond.Notify(0);
+		else if ((notifyArg & 2) == 0)
+			self->m_cond.Notify(0);
 		self->m_mutex.Unlock();
 		return 0;
 	}
@@ -341,13 +355,13 @@ public:
 		  m_cond(m_mutex, "SceSettingsFlightModeWait"),
 		  m_wwan(NULL)
 	{
-		if (m_widget != NULL) {
-			m_widget->SetTimerListener(0x02000000, 100.0f,
-						   new ui::EventCBListener(onCheckCallbackTimer, NULL));
+		if (widget != NULL) {
+			widget->SetTimerListener(0x02000000, 100.0f,
+						 new ui::EventCBListener(onCheckCallbackTimer, NULL));
 		}
 		m_btCbId = sceKernelCreateCallback("SceSettingBtDriverEventCallback", 0,
 						   btCallback, this);
-		sceBtRegisterCallback(m_btCbId, 0x200080ULL);
+		sceBtRegisterCallback(m_btCbId, 0x200000ULL);
 		m_wlanCbId = sceKernelCreateCallback("SceSettingWlanDriverEventCallback", 0,
 						     wlanCallback, this);
 		sceWlanRegisterCallback(m_wlanCbId, 0);
@@ -360,21 +374,22 @@ public:
 	/* 0x810c2800 */
 	virtual ~FlightModeJob()
 	{
-		if (m_widget != NULL)
+		if (hasTimer(m_widget, 0x02000000))
 			m_widget->KillTimer(0x02000000);
-		if (m_btCbId > 0) {
-			sceBtUnregisterCallback(m_btCbId);
-			sceKernelDeleteCallback(m_btCbId);
-		}
-		if (m_wlanCbId > 0) {
-			sceWlanUnregisterCallback(m_wlanCbId);
-			sceKernelDeleteCallback(m_wlanCbId);
-		}
+		sceBtUnregisterCallback(m_btCbId);
+		sceKernelDeleteCallback(m_btCbId);
+		m_btCbId = 0;
+		sceWlanUnregisterCallback(m_wlanCbId);
+		sceKernelDeleteCallback(m_wlanCbId);
+		m_wlanCbId = 0;
 		if (m_wwan != NULL) {
 			m_wwan->term();
 			delete m_wwan;
 			m_wwan = NULL;
 		}
+		m_widget = NULL;
+		m_newValue = NULL;
+		m_dialogId = -1;
 	}
 
 	/* 0x810c2a1c */
@@ -386,14 +401,15 @@ public:
 			m_mutex.Unlock();
 			return cfg;
 		}
-		SceInt32 mode = (m_newValue[0] == '1') ? 3 : 2;
+		SceInt32 mode = 2;
+		if (m_newValue[0] == '1')
+			mode = 3;
 		SceInt32 ret = sceBtSetConfiguration(mode);
 		if (ret < 0) {
 			m_mutex.Unlock();
 			return ret;
 		}
-		bool waitBt = (mode == 3) ? ((cfg & 9) != 0) : ((cfg & 0x80) != 0);
-		if (waitBt) {
+		if ((mode == 3 && (cfg & 9) != 0) || (mode == 2 && (cfg & 0x80) != 0)) {
 			if (m_cond.Wait(20000) != 0) {
 				m_mutex.Unlock();
 				return (SceInt32)0x801008E0u;
@@ -407,7 +423,9 @@ public:
 		m_mutex.Unlock();
 
 		m_mutex.Lock();
-		mode = (m_newValue[0] == '1') ? 3 : 2;
+		mode = 2;
+		if (m_newValue[0] == '1')
+			mode = 3;
 		ret = sceWlanSetConfiguration(mode);
 		if (ret != 0) {
 			m_mutex.Unlock();
@@ -424,13 +442,15 @@ public:
 		}
 		m_mutex.Unlock();
 
-		int isFlight = (m_newValue[0] == '1') ? 1 : 0;
-		if (m_wwan != NULL && m_wwan->m_enabled != 0) {
-			ret = sceTelephonyInternalSetFlightMode(isFlight);
+		if (m_wwan->m_enabled != 0) {
+			ret = sceTelephonyInternalSetFlightMode(m_newValue[0] == '1');
 			if (ret != 0)
 				return ret;
 		}
-		return SceShellUtil_96BBF91B(isFlight);
+		ret = SceShellUtil_96BBF91B(m_newValue[0] == '1');
+		if (ret != 0)
+			return ret;
+		return 0;
 	}
 
 	/* 0x810c2b68 */
@@ -447,7 +467,8 @@ public:
 			return;
 		}
 		common::SharedPtr<job::JobItem> errJob(new FlightModeErrorJob(m_widget, result));
-		job::JobQueue::default_queue->Enqueue(errJob);
+		if (errJob.get() != NULL)
+			job::JobQueue::default_queue->Enqueue(errJob);
 	}
 
 	ui::Widget *m_widget;
@@ -492,6 +513,7 @@ SceInt32 onSystemSettingsCheckVisible(const char *elementId, bool *visible)
 		return (SceInt32)0x80100801u;
 
 	if (UIManager::isStandaloneMode()) {
+		sce_paf_printf_dummy();
 		*visible = (sce_paf_strcmp(elementId, "psn_settings") == 0 ||
 			    sce_paf_strcmp(elementId, "debug_settings") == 0);
 		return 0;
@@ -519,20 +541,18 @@ SceInt32 onSystemSettingsCheckVisible(const char *elementId, bool *visible)
 		return 0;
 	}
 
+#if FW_TYPE_CEX
 	if (sce_paf_strcmp(elementId, "debug_settings") == 0) {
 		if (vshSblUtMgrHasComTestFlag() != 0 || vshSblUtMgrHasStoreFlag() != 0) {
 			*visible = true;
 		} else {
-#if FW_TYPE_CEX
 			DebugMenuGestureListener *gl =
 				(DebugMenuGestureListener *)s_debugGestureListener.get();
 			*visible = (s_allowDebug && gl != NULL && gl->m_unlocked);
-#else
-			*visible = true;
-#endif
 		}
 		return 0;
 	}
+#endif
 
 	if (sce_paf_strncmp(elementId, "idu_settings", sce_paf_strlen("idu_settings")) == 0) {
 		*visible = (vshSysconIsIduMode() != 0);
@@ -563,8 +583,9 @@ SceInt32 onSystemSettingsPress(const char *elementId, const char *newValue, ui::
 		SceInt32 dialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 
 		common::SharedPtr<job::JobItem> job(
-			new FlightModeJob(widget->m_parent, newValue, dialogId));
-		job::JobQueue::default_queue->Enqueue(job);
+			new FlightModeJob(widget->m_scene, newValue, dialogId));
+		if (job.get() != NULL)
+			job::JobQueue::default_queue->Enqueue(job);
 		return 0;
 	}
 
@@ -591,24 +612,6 @@ SceInt32 onSystemSettingsPress(const char *elementId, const char *newValue, ui::
 			return (SceInt32)0x8010084Cu;
 		}
 		return 0;
-	}
-
-	if (sce_paf_strcmp(elementId, "security_settings") == 0 ||
-	    sce_paf_strcmp(elementId, "parental_controls") == 0) {
-		if (Plugin::Find("auth_plugin") == NULL) {
-			Plugin::InitParam param;
-			param.name = "auth_plugin";
-			param.caller_name = "system_settings_plugin";
-			param.set_param_func = AuthPluginPreInit;
-			param.init_func = AuthPluginInit;
-			param.start_func = AuthPluginStart;
-			param.stop_func = AuthPluginStop;
-			param.exit_func = AuthPluginTerm;
-			param.resource_file = "vs0:vsh/common/auth_plugin.rco";
-			param.draw_priority = 100;
-			Plugin::LoadAsync(param, onSystemAuthPluginLoaded, 0);
-		}
-		return (SceInt32)0x8010084Cu;
 	}
 
 	return 0;

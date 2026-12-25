@@ -278,7 +278,23 @@ public:
 	}
 };
 
+/* a ticket of the signed-in user's for a service, waited for */
 struct NpAuthTicketWaitContext {
+	NpAuthTicketWaitContext() : ticketBuf(NULL), ticketSize(0), result(0)
+	{
+		mutex = new thread::Mutex("SceSettingsRecoverPsmLicense", 0);
+		cond = new thread::Cond(*mutex, "SceSettingsRecoverPsmLicense", 0);
+	}
+
+	~NpAuthTicketWaitContext()
+	{
+		delete[] ticketBuf;
+		delete mutex;
+		delete cond;
+	}
+
+	int request(const char *serviceId);
+
 	SceInt32 reserved;
 	SceUInt8 *ticketBuf;
 	SceSize ticketSize;
@@ -321,6 +337,66 @@ void onNpAuthCheckCallback(void *userData)
 	sceNpCheckCallback();
 }
 
+inline int NpAuthTicketWaitContext::request(const char *serviceId)
+{
+	thread::Mutex *lock = mutex;
+	lock->Lock();
+
+	SceNpAuthRequestParameter reqParam;
+	sce_paf_memset(&reqParam, 0, sizeof(reqParam));
+	reqParam.size = sizeof(reqParam);
+	reqParam.version.major = 3;
+	reqParam.version.minor = 0;
+	reqParam.serviceId = serviceId;
+	reqParam.ticketCb = onNpAuthTicketCallback;
+	reqParam.cbArg = this;
+
+	SceInt32 ret = sceNpAuthCreateStartRequest(&reqParam);
+	if (ret < 0) {
+		lock->Unlock();
+		return ret;
+	}
+
+	cond->Wait(0);
+	if (result != 0) {
+		int waitResult = result;
+		lock->Unlock();
+		return waitResult;
+	}
+
+	ret = sceNpAuthDestroyRequest(ret);
+	if (ret < 0) {
+		lock->Unlock();
+		return ret;
+	}
+
+	ret = result;
+	lock->Unlock();
+	return ret;
+}
+
+static inline int initPsmKdc()
+{
+	int ret = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
+	if (ret < 0)
+		return ret;
+
+	void *pool = sce_paf_malloc(0x8000);
+	if (pool == NULL)
+		return SETTINGS_ERROR_NO_MEMORY;
+
+	ret = scePsmDrmKdcInit(0x8000, pool, "ux0:psm");
+	if (ret < 0)
+		return ret;
+	return ret;
+}
+
+static inline void termPsmKdc()
+{
+	SceDrmPsmKdc_7EE0F1BC();
+	sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
+}
+
 class RecoverPsmLicenseJob : public job::JobItem {
 public:
 	RecoverPsmLicenseJob() : job::JobItem("SceSettingsRecoverPsmLicense", NULL)
@@ -340,8 +416,8 @@ public:
 
 		LsdbQueryCondition cond;
 		cond.key = 0x21CA76B1u;
-		cond.values.push_back(LsdbValue(string("mb")));
-		cond.values.push_back(LsdbValue(string("mba")));
+		cond.values.push_back("mb");
+		cond.values.push_back("mba");
 		cond.op = LSDB_QUERY_OP_EQUAL;
 		cond.mask = 0;
 		cond.next = NULL;
@@ -356,10 +432,8 @@ public:
 			ret = client.GetAppInfoValue(&(*it), LSDB_KEY_CONTENT_ID, &val);
 			if (ret != 0)
 				return ret;
-			if (val.type == LSDB_VALUE_TEXT && val.text != NULL)
-				m_contentIds.push_back(*val.text);
-			else
-				m_contentIds.push_back(string(""));
+			m_contentIds.push_back(val.type == LSDB_VALUE_TEXT && val.text != NULL ?
+					       *val.text : string());
 		}
 
 		client.Terminate();
@@ -372,118 +446,61 @@ public:
 		if (ret != 0)
 			return ret;
 
-		int err = 0;
-		ret = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
-		if (ret >= 0) {
-			void *kdcPool = sce_paf_malloc(0x8000);
-			if (kdcPool != NULL)
-				ret = scePsmDrmKdcInit(0x8000, kdcPool, "ux0:psm");
-			else
-				ret = SETTINGS_ERROR_NO_MEMORY;
+		int err = initPsmKdc();
+		if (err != 0) {
+			termPsmKdc();
+			return err;
 		}
-		err = ret;
-		if (err != 0 || (err = sceNpAuthInit()) != 0) {
-			SceDrmPsmKdc_7EE0F1BC();
-			sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
+		err = sceNpAuthInit();
+		if (err != 0) {
+			termPsmKdc();
 			return err;
 		}
 
 		void *rifBuf = sce_paf_malloc(0x400);
 		if (rifBuf == NULL) {
-			SceDrmPsmKdc_7EE0F1BC();
-			sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
+			termPsmKdc();
 			return SETTINGS_ERROR_NO_MEMORY;
 		}
 
 		for (vector<string>::iterator it = m_contentIds.begin();
 		     it != m_contentIds.end(); ++it) {
-			string contentId = *it;
-			string serviceId = contentId.substr(0, 19);
+			string contentId(*it);
+			string serviceId(contentId.substr(0, 19));
 
 			common::MainThreadCallList::Register(onNpAuthCheckCallback, NULL);
 
-			NpAuthTicketWaitContext ctx;
-			ctx.ticketBuf = NULL;
-			ctx.ticketSize = 0;
-			ctx.result = 0;
-			ctx.mutex = new thread::Mutex("SceSettingsRecoverPsmLicense", 0);
-			ctx.cond = new thread::Cond(*ctx.mutex, "SceSettingsRecoverPsmLicense", 0);
-
-			ctx.mutex->Lock();
-			SceNpAuthRequestParameter reqParam;
-			sce_paf_memset(&reqParam, 0, sizeof(reqParam));
-			reqParam.size = sizeof(reqParam);
-			reqParam.version.major = 3;
-			reqParam.version.minor = 0;
-			reqParam.serviceId = serviceId.c_str();
-			reqParam.ticketCb = onNpAuthTicketCallback;
-			reqParam.cbArg = &ctx;
-
-			SceInt32 reqId = sceNpAuthCreateStartRequest(&reqParam);
-			if (reqId < 0) {
-				ctx.mutex->Unlock();
-				err = reqId;
-			} else {
-				ctx.cond->Wait(0);
-				if (ctx.result != 0) {
-					ctx.mutex->Unlock();
-					err = ctx.result;
-				} else {
-					err = sceNpAuthDestroyRequest(reqId);
-					if (err >= 0)
-						err = ctx.result;
-					ctx.mutex->Unlock();
-				}
-			}
-
-			if (err != 0) {
-				delete[] ctx.ticketBuf;
-				delete ctx.mutex;
-				delete ctx.cond;
+			NpAuthTicketWaitContext ticket;
+			err = ticket.request(serviceId.c_str());
+			if (err != 0)
 				break;
-			}
 
 			common::MainThreadCallList::Unregister(onNpAuthCheckCallback, NULL);
 
-			err = SceDrmPsmKdc_D342757C(ctx.ticketBuf, ctx.ticketSize,
+			err = SceDrmPsmKdc_D342757C(ticket.ticketBuf, ticket.ticketSize,
 						    contentId.c_str(), rifBuf, 0x400);
-			if (err != 0) {
-				delete[] ctx.ticketBuf;
-				delete ctx.mutex;
-				delete ctx.cond;
+			if (err != 0)
 				break;
-			}
 
-			SceUInt64 accountId = 0;
+			SceUInt64 accountId;
 			err = SceNpManager_DDF30B0E(NULL, NULL, &accountId);
-			if (err != 0) {
-				delete[] ctx.ticketBuf;
-				delete ctx.mutex;
-				delete ctx.cond;
+			if (err != 0)
 				break;
-			}
 
 			char rifName[64];
 			err = SceDrmPsmKdc_C2889519(rifName, accountId);
-			if (err != 0) {
-				delete[] ctx.ticketBuf;
-				delete ctx.mutex;
-				delete ctx.cond;
+			if (err != 0)
 				break;
-			}
 
 			ScePfsRndDriveId mountPoint;
 			sce_paf_memset(&mountPoint, 0, sizeof(mountPoint));
-			string titleId = contentId.substr(7, 9);
-			err = sceAppMgrAppDataMountById(106, titleId.c_str(), &mountPoint);
-			if (err != 0) {
-				delete[] ctx.ticketBuf;
-				delete ctx.mutex;
-				delete ctx.cond;
+			err = sceAppMgrAppDataMountById(106, contentId.substr(7, 9).c_str(),
+							&mountPoint);
+			if (err != 0)
 				break;
-			}
 
-			string licenseDir = string(mountPoint.drive_id) + "/License/";
+			string licenseDir(mountPoint.drive_id);
+			licenseDir += "/License/";
 			string licensePath = licenseDir + rifName;
 			Dir::CreateRecursive(licenseDir.c_str(), 0x186);
 
@@ -496,16 +513,11 @@ public:
 				file->Close();
 			}
 			sceAppMgrUmount(mountPoint.drive_id);
-
-			delete[] ctx.ticketBuf;
-			delete ctx.mutex;
-			delete ctx.cond;
 		}
 
 		sce_paf_free(rifBuf);
 		sceNpAuthTerm();
-		SceDrmPsmKdc_7EE0F1BC();
-		sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_DRM_PSM_KDC);
+		termPsmKdc();
 		return err;
 	}
 
@@ -536,14 +548,14 @@ static inline void openOverlayWallpaper(Plugin *mainPlugin)
 	openParam.option = Plugin::PageOption_Create;
 	ui::Scene *scene = mainPlugin->PageOpen(IDParam("overlay_wallpaper"), openParam);
 
-	Plugin::TemplateOpenParam tplParam;
-	mainPlugin->TemplateOpen(scene, IDParam("", RCO_ID_TEMPLATE_MAIN_PAGE_BG), tplParam);
+	mainPlugin->TemplateOpen(scene, IDParam(RCO_ID_TEMPLATE_MAIN_PAGE_BG),
+				 Plugin::TemplateOpenParam());
 
-	ui::Widget *bg = scene->FindChild(IDParam("", RCO_ID_MAIN_PAGE_BACKGROUND), 0);
+	ui::Widget *bg = scene->FindChild(IDParam(RCO_ID_MAIN_PAGE_BACKGROUND), 0);
 	bg->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 
 	intrusive_ptr<graph::Surface> tex =
-		mainPlugin->GetTexture(IDParam("", RCO_ID_TEX_SETTINGS_BG));
+		mainPlugin->GetTexture(IDParam(RCO_ID_TEX_SETTINGS_BG));
 	bg->SetTexture(tex);
 
 	Timer *timer = new Timer(200.0f, 0, 0, -1, NULL);
@@ -569,7 +581,7 @@ void onRecoverPsmNetCheckUpdate(void *userData)
 		s_recoverPsmJobQueue->Enqueue(item);
 	}
 
-	if (s_recoverPsmNeedWallpaper) {
+	if (s_recoverPsmNeedWallpaper == true) {
 		Plugin *netCheck = Plugin::Find("NetCheckDialog");
 		if (netCheck != NULL && netCheck->PageRoot(IDParam("page_background")) != NULL) {
 			Plugin *mainPlugin = Plugin::Find("system_settings_main");
@@ -583,12 +595,14 @@ int startRecoverPsmLicense(void)
 {
 	Plugin *mainPlugin = Plugin::Find("system_settings_main");
 
-	CommonGuiLayoutDialogParam dlgParam;
-	dlgParam.resourcePlugin = mainPlugin;
-	dlgParam.text = mainPlugin->GetString(IDParam("", RCO_ID_MSG_WAIT));
-	dlgParam.layout = SceCommonGuiDialog_2A68B4A4;
-	dlgParam.priority = 149;
-	SceCommonGuiDialog_CCFCD9A6(&dlgParam);
+	{
+		CommonGuiLayoutDialogParam dlgParam;
+		dlgParam.resourcePlugin = mainPlugin;
+		dlgParam.text = mainPlugin->GetString(IDParam(RCO_ID_MSG_WAIT));
+		dlgParam.layout = SceCommonGuiDialog_2A68B4A4;
+		dlgParam.priority = 149;
+		SceCommonGuiDialog_CCFCD9A6(&dlgParam);
+	}
 
 	SceNetCheckDialogParam ncParam;
 	sceNetCheckDialogParamInit(&ncParam);
@@ -596,6 +610,9 @@ int startRecoverPsmLicense(void)
 	sceClibMemset(&initArg, 0, sizeof(initArg));
 	initArg.enabled[0] = 1;
 	initArg.enabled[1] = 1;
+	initArg.useAgeRestriction = 0;
+	initArg.cleared[0] = 0;
+	initArg.cleared[1] = 0;
 	ncParam.mode = SCE_NETCHECK_DIALOG_MODE_PSN;
 	SceCommonDialogColor bgColor = { 0, 0, 0, 0 };
 	ncParam.commonParam.bgColor = &bgColor;
@@ -615,17 +632,16 @@ int startRecoverPsmLicense(void)
 void onSystemUpdatePluginWaitClose(void *userData)
 {
 	(void)userData;
-	if (Plugin::Find("system_update_plugin") == NULL) {
-		if (s_waitingUpdaterUnload) {
-			Plugin *plugin = Plugin::Find("system_settings_main");
-			if (plugin != NULL) {
-				SystemSettingsMainInterface *iface =
-					(SystemSettingsMainInterface *)plugin->GetInterface(1);
-				iface->onCloseAll();
-			}
+	if (Plugin::Find("system_update_plugin") != NULL) {
+		if (s_waitingUpdaterUnload == false)
+			s_waitingUpdaterUnload = true;
+	} else if (s_waitingUpdaterUnload == true) {
+		Plugin *plugin = Plugin::Find("system_settings_main");
+		if (plugin != NULL) {
+			SystemSettingsMainInterface *iface =
+				(SystemSettingsMainInterface *)plugin->GetInterface(1);
+			iface->onCloseAll();
 		}
-	} else if (!s_waitingUpdaterUnload) {
-		s_waitingUpdaterUnload = true;
 	}
 }
 
@@ -643,13 +659,13 @@ void onSigninNetCheckUpdate(void *userData)
 		}
 		sceNetCheckDialogTerm();
 
-		if (s_signinAbortForUpdater) {
+		if (s_signinAbortForUpdater == true) {
 			common::MainThreadCallList::Register(onSystemUpdatePluginWaitClose, NULL);
-		} else if (s_signinAbortForWifi) {
+		} else if (s_signinAbortForWifi == true) {
 			common::MainThreadCallList::Unregister(onSigninNetCheckUpdate, NULL);
 			Plugin *mainPlugin = Plugin::Find("system_settings_main");
-			Plugin::PageCloseParam closeParam;
-			mainPlugin->PageClose(IDParam("overlay_wallpaper"), closeParam);
+			mainPlugin->PageClose(IDParam("overlay_wallpaper"),
+					      Plugin::PageCloseParam());
 			SceCommonGuiDialog_BC311DC0(s_signinWaitDialogId);
 			s_signinWallpaperOpened = false;
 			s_signinAbortForWifi = false;
@@ -664,7 +680,7 @@ void onSigninNetCheckUpdate(void *userData)
 		}
 	}
 
-	if (!s_signinWallpaperOpened) {
+	if (s_signinWallpaperOpened == false) {
 		Plugin *netCheck = Plugin::Find("NetCheckDialog");
 		if (netCheck != NULL && netCheck->PageRoot(IDParam("page_background")) != NULL) {
 			Plugin *mainPlugin = Plugin::Find("system_settings_main");
@@ -678,12 +694,14 @@ int startSigninNetCheck(void)
 {
 	Plugin *mainPlugin = Plugin::Find("system_settings_main");
 
-	CommonGuiLayoutDialogParam dlgParam;
-	dlgParam.resourcePlugin = mainPlugin;
-	dlgParam.text = mainPlugin->GetString(IDParam("", RCO_ID_MSG_WAIT));
-	dlgParam.layout = SceCommonGuiDialog_2A68B4A4;
-	dlgParam.priority = 149;
-	s_signinWaitDialogId = SceCommonGuiDialog_CCFCD9A6(&dlgParam);
+	{
+		CommonGuiLayoutDialogParam dlgParam;
+		dlgParam.resourcePlugin = mainPlugin;
+		dlgParam.text = mainPlugin->GetString(IDParam(RCO_ID_MSG_WAIT));
+		dlgParam.layout = SceCommonGuiDialog_2A68B4A4;
+		dlgParam.priority = 149;
+		s_signinWaitDialogId = SceCommonGuiDialog_CCFCD9A6(&dlgParam);
+	}
 
 	SceNetCheckDialogParam ncParam;
 	sceNetCheckDialogParamInit(&ncParam);
@@ -691,6 +709,9 @@ int startSigninNetCheck(void)
 	sceClibMemset(&initArg, 0, sizeof(initArg));
 	initArg.enabled[0] = 1;
 	initArg.enabled[1] = 1;
+	initArg.useAgeRestriction = 0;
+	initArg.cleared[0] = 0;
+	initArg.cleared[1] = 0;
 	ncParam.mode = SCE_NETCHECK_DIALOG_MODE_PSN;
 	SceCommonDialogColor bgColor = { 0, 0, 0, 0 };
 	ncParam.commonParam.bgColor = &bgColor;
@@ -740,15 +761,12 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 	param.caller_name = callerName;
 	param.draw_priority = UIManager::getBgPage(UIManager::getBgPageCount() - 1)->m_priority;
 
-	Plugin::Argument pluginArg;
-	pluginArg.type = Plugin::ArgumentType_String;
-	pluginArg.str = arg;
-	param.arguments["arg"] = pluginArg;
+	param.arguments["arg"] = Plugin::Argument(arg);
 
 	IDParam pluginId(pluginName);
 	(void)pluginId;
 
-	if (param.name == "system_settings_plugin") {
+	if (param.name == string("system_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = systemSettingsPluginInit;
 #if FW_TYPE_CEX
@@ -760,140 +778,146 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 #endif
 		param.exit_func = emptyPluginFn;
 		param.resource_file = "vs0:app/NPXS10015/system_settings_plugin.rco";
-	} else if (param.name == "system_update_plugin") {
+#ifndef SETTINGS_MINI
+	} else if (param.name == string("system_update_plugin")) {
 		param.set_param_func = systemUpdatePluginSetParam;
 		param.init_func = systemUpdatePluginOnStart;
 		param.start_func = systemUpdatePluginOnStartAfter;
 		param.stop_func = systemUpdatePluginOnStop;
 		param.exit_func = systemUpdatePluginOnExit;
 		param.resource_file = "vs0:app/NPXS10015/system_update_plugin.rco";
-	} else if (param.name == "network_settings_plugin") {
+	} else if (param.name == string("network_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = networkSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = networkSettingsPluginExit;
 		param.exit_func = emptyPluginFn;
 		param.resource_file = "vs0:app/NPXS10015/network_settings_plugin.rco";
-	} else if (param.name == "wifi_settings_plugin") {
+	} else if (param.name == string("wifi_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = wifiSettingsPluginInit;
 		param.start_func = wifiSettingsPluginStart;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = wifiSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/wifi_settings_plugin.rco";
-	} else if (param.name == "bluetooth_settings_plugin") {
+	} else if (param.name == string("bluetooth_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = bluetoothSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = bluetoothSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/bluetooth_settings_plugin.rco";
-	} else if (param.name == "telephony_settings_plugin") {
+	} else if (param.name == string("telephony_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = telephonySettingsPluginInit;
 		param.start_func = telephonySettingsPluginStart;
 		param.stop_func = telephonySettingsPluginStop;
 		param.exit_func = telephonySettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/telephony_settings_plugin.rco";
-	} else if (param.name == "psn_settings_plugin") {
+#endif
+	} else if (param.name == string("psn_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = psnSettingsPluginInit;
 		param.start_func = psnSettingsPluginStart;
 		param.stop_func = psnSettingsPluginStop;
 		param.exit_func = psnSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/psn_settings_plugin.rco";
-	} else if (param.name == "notification_settings_plugin") {
+#ifndef SETTINGS_MINI
+	} else if (param.name == string("notification_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = notificationSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = notificationSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/notification_settings_plugin.rco";
-	} else if (param.name == "sound_settings_plugin") {
+	} else if (param.name == string("sound_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = soundSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = soundSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/sound_settings_plugin.rco";
-	} else if (param.name == "location_settings_plugin") {
+	} else if (param.name == string("location_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = locationSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = locationSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/location_settings_plugin.rco";
-	} else if (param.name == "security_settings_plugin") {
+	} else if (param.name == string("security_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = securitySettingsPluginInit;
 		param.start_func = securitySettingsPluginStart;
 		param.stop_func = securitySettingsPluginStop;
 		param.exit_func = securitySettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/security_settings_plugin.rco";
-	} else if (param.name == "datetime_settings_plugin") {
+	} else if (param.name == string("datetime_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = datetimeSettingsPluginInit;
 		param.start_func = datetimeSettingsPluginStart;
 		param.stop_func = datetimeSettingsPluginStop;
 		param.exit_func = datetimeSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/datetime_settings_plugin.rco";
-	} else if (param.name == "language_settings_plugin") {
+	} else if (param.name == string("language_settings_plugin")) {
 		param.resource_file = "vs0:app/NPXS10015/language_settings_plugin.rco";
 		param.set_param_func = emptySetParamFn;
 		param.init_func = languageSettingsPluginInit;
 		param.start_func = languageSettingsPluginStart;
 		param.stop_func = languageSettingsPluginStop;
 		param.exit_func = emptyPluginFn;
-	} else if (param.name == "console_info_plugin") {
+	} else if (param.name == string("console_info_plugin")) {
 		param.resource_file = "vs0:app/NPXS10015/console_info_plugin.rco";
 		param.set_param_func = emptySetParamFn;
 		param.init_func = consoleInfoPluginInit;
 		param.start_func = consoleInfoPluginStart;
 		param.stop_func = consoleInfoPluginStop;
 		param.exit_func = consoleInfoPluginExit;
-	} else if (param.name == "reset_plugin") {
+	} else if (param.name == string("reset_plugin")) {
 		param.resource_file = "vs0:app/NPXS10015/reset_plugin.rco";
 		param.set_param_func = emptySetParamFn;
 		param.init_func = resetPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = resetPluginExit;
-	} else if (param.name == "powersave_settings_plugin") {
+	} else if (param.name == string("powersave_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = powersaveSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = emptyPluginFn;
 		param.resource_file = "vs0:app/NPXS10015/powersave_settings_plugin.rco";
-	} else if (param.name == "idu_settings_plugin") {
+#endif
+	} else if (param.name == string("idu_settings_plugin")) {
 		param.resource_file = "vs0:app/NPXS10015/idu_settings_plugin.rco";
 		param.set_param_func = emptySetParamFn;
 		param.init_func = iduSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = iduSettingsPluginStop;
-	} else if (param.name == "peripherals_settings_plugin") {
+#ifndef SETTINGS_MINI
+	} else if (param.name == string("peripherals_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = peripheralsSettingsPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = peripheralsSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/peripherals_settings_plugin.rco";
-	} else if (param.name == "theme_settings_plugin") {
+	} else if (param.name == string("theme_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = themeSettingsPluginInit;
 		param.start_func = themeSettingsPluginStart;
 		param.stop_func = themeSettingsPluginStop;
 		param.exit_func = themeSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/theme_settings_plugin.rco";
-	} else if (param.name == "accessibility_plugin") {
+	} else if (param.name == string("accessibility_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = accessibilityPluginInit;
 		param.start_func = emptyPluginFn;
 		param.stop_func = emptyPluginFn;
 		param.exit_func = accessibilityPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/accessibility_plugin.rco";
-	} else if (param.name == "debug_settings_plugin") {
+#endif
+	} else if (param.name == string("debug_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = debugSettingsPluginInit;
 		param.start_func = debugSettingsPluginStart;
@@ -901,7 +925,7 @@ SceInt32 loadSettingsPlugin(const char *pluginName, const char *callerName,
 		param.exit_func = debugSettingsPluginExit;
 		param.resource_file = "vs0:app/NPXS10015/debug_settings_plugin.rco";
 #if FW_TYPE_TOOL
-	} else if (param.name == "empr_settings_plugin") {
+	} else if (param.name == string("empr_settings_plugin")) {
 		param.set_param_func = emptySetParamFn;
 		param.init_func = emprSettingsPluginInit;
 		param.start_func = emprSettingsPluginStart;
@@ -969,7 +993,11 @@ common::SharedPtr<File> openSettingsXmlFile(const char *name)
 
 SceInt32 getSettingsLaunchMode(void)
 {
+#ifdef SETTINGS_MINI
+	return 3;
+#else
 	return s_launchMode;
+#endif
 }
 
 void onSettingsCloseAll(void)
@@ -1004,27 +1032,12 @@ void onPluginLoadedCallback(Plugin *plugin)
 	}
 }
 
-static inline SettingsBgPage *makeBgPage(bool isSystem, const string &title, const string &pluginName)
-{
-	SettingsBgPage *page = new SettingsBgPage;
-	if (page != NULL) {
-		page->m_isSystem = isSystem;
-		page->m_title = title;
-		page->m_pluginName = pluginName;
-		page->m_param = string();
-		page->m_bgPageId = string();
-		page->m_priority = 255;
-		page->m_loadedPlugin = NULL;
-	}
-	return page;
-}
-
 void onReopenUpdaterUpdate(void *userData)
 {
 	(void)userData;
 	if (Plugin::Find("system_update_plugin") == NULL) {
 		common::MainThreadCallList::Unregister(onReopenUpdaterUpdate, NULL);
-		s_uiManager->pushBgPage(makeBgPage(true, string("updater"), string()));
+		s_uiManager->pushBgPage(new SettingsBgPage(true, "updater"));
 		if (UIManager::open("system_update.xml", NULL, (SceInt32)"updater") == 0)
 			settingsNetworkInit();
 	}
@@ -1084,11 +1097,11 @@ int handleAppParam(void)
 		}
 	} else if (param == "updater::via_game" || param == "updater::via_mc") {
 		s_uiManager->pushBgPage(
-			makeBgPage(false, param, string("system_update_plugin")));
+			new SettingsBgPage(false, param, "system_update_plugin"));
 		SettingsBgPage *bg = UIManager::getBgPage(UIManager::getBgPageCount() - 1);
 		Plugin *mainPlugin = Plugin::Find("system_settings_main");
 		const wchar_t *title =
-			mainPlugin->GetString(IDParam("", RCO_ID_MSG_SYSTEM_UPDATE));
+			mainPlugin->GetString(IDParam(RCO_ID_MSG_SYSTEM_UPDATE));
 		s_uiManager->openBackground(title, bg->m_bgPageId.c_str(), bg->m_priority);
 		settingsNetworkInit();
 		return loadSettingsPlugin("system_update_plugin", "system_settings_main",
@@ -1147,7 +1160,7 @@ int handleAppParam(void)
 		xmlName = "reset.xml";
 		pageId = "format_mc_for_promote";
 	} else if (param == "signin") {
-		s_uiManager->pushBgPage(makeBgPage(false, param, string()));
+		s_uiManager->pushBgPage(new SettingsBgPage(false, param));
 		SettingsBgPage *bg = UIManager::getBgPage(UIManager::getBgPageCount() - 1);
 		s_uiManager->openBackground(NULL, bg->m_bgPageId.c_str(), bg->m_priority);
 		settingsNetworkInit();
@@ -1165,7 +1178,7 @@ int handleAppParam(void)
 		xmlName = "psn_settings.xml";
 		pageId = "select_panel";
 	} else if (param == "psn::activation::psm") {
-		s_uiManager->pushBgPage(makeBgPage(false, param, string("psn_settings_plugin")));
+		s_uiManager->pushBgPage(new SettingsBgPage(false, param, "psn_settings_plugin"));
 		SettingsBgPage *bg = UIManager::getBgPage(UIManager::getBgPageCount() - 1);
 		s_uiManager->openBackground(NULL, bg->m_bgPageId.c_str(), bg->m_priority);
 		settingsNetworkInit();
@@ -1180,7 +1193,7 @@ int handleAppParam(void)
 		xmlName = "console_info.xml";
 		pageId = "id_psmobile";
 	} else if (param == "recover_psm_license") {
-		s_uiManager->pushBgPage(makeBgPage(false, param, string()));
+		s_uiManager->pushBgPage(new SettingsBgPage(false, param));
 		SettingsBgPage *bg = UIManager::getBgPage(UIManager::getBgPageCount() - 1);
 		s_uiManager->openBackground(NULL, bg->m_bgPageId.c_str(), bg->m_priority);
 		settingsNetworkInit();
@@ -1196,7 +1209,7 @@ int handleAppParam(void)
 		pageId = "id_generic_page1";
 	}
 
-	s_uiManager->pushBgPage(makeBgPage(true, param, string()));
+	s_uiManager->pushBgPage(new SettingsBgPage(true, param));
 	int ret = UIManager::open(xmlName, pageId, (SceInt32)openArg);
 	if (ret == 0)
 		settingsNetworkInit();
@@ -1258,9 +1271,10 @@ static SystemSettingsMainInterface s_mainInterface = {
 
 int settingsNetworkInit(void)
 {
-	if (job::JobQueue::default_queue != NULL) {
+	job::JobQueue *queue = job::JobQueue::default_queue;
+	if (queue != NULL) {
 		common::SharedPtr<job::JobItem> item(new SettingsNetworkInitJobItem());
-		job::JobQueue::default_queue->Enqueue(item);
+		queue->Enqueue(item);
 	}
 	return 0;
 }
@@ -1300,8 +1314,9 @@ int settingsNetworkTerm(void)
 
 void systemSettingsMainInit(Plugin *plugin)
 {
-	if (Framework::Instance() != NULL) {
-		ui::Environment *env = Framework::Instance()->GetEnvironmentInstance();
+	Framework *framework = Framework::Instance();
+	if (framework != NULL) {
+		ui::Environment *env = framework->GetEnvironmentInstance();
 		math::v4 focusColor(0.0f, 140.0f / 255.0f, 1.0f, 1.0f);
 		env->m_focus_cursor.m_color = focusColor;
 		env->m_focus_cursor_rear.m_color = focusColor;

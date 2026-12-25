@@ -1119,8 +1119,8 @@ template <typename T>
 class TrophyPooledItem : public TrophyHeapObject {
 public:
 	TrophyPooledItem()
-		: m_id(0), m_destroying(false), m_busy(false), m_idleNotified(false),
-		  m_inPool(false), m_refCount(0), m_pool(NULL), m_slot(NULL) {}
+		: m_id(0), m_destroying(false), m_busy(true), m_idleNotified(false),
+		  m_reserved(0), m_inPool(false), m_refCount(0), m_pool(NULL), m_slot(NULL) {}
 	virtual ~TrophyPooledItem()
 	{
 		if (m_slot != NULL) {
@@ -1138,6 +1138,7 @@ public:
 	bool m_destroying;
 	bool m_busy;
 	bool m_idleNotified;
+	SceInt32 m_reserved;
 	bool m_inPool;
 	SceInt32 m_refCount;
 	void *m_pool;
@@ -1165,11 +1166,8 @@ TrophyNetHandleObj::TrophyNetHandleObj()
 /* 0x810377d8 / 0x8103781e */
 TrophyNetHandleObj::~TrophyNetHandleObj()
 {
-	if (m_handle != NULL) {
-		m_handle->Term();
+	if (m_handle != NULL)
 		delete m_handle;
-		m_handle = NULL;
-	}
 }
 
 /* 0x8103786a */
@@ -1212,7 +1210,6 @@ TrophyNetContextObj::~TrophyNetContextObj()
 	if (m_session != NULL) {
 		m_session->Stop();
 		delete m_session;
-		m_session = NULL;
 	}
 }
 
@@ -1236,7 +1233,8 @@ int TrophyNetContextObj::Stop()
 {
 	if (!m_session->IsStarted())
 		return kTrophyErrNotStarted;
-	return m_session->Stop();
+	m_session->Stop();
+	return SCE_OK;
 }
 
 /* --- NpTrophyNetManager (0x81037068..0x81037768) --- */
@@ -2113,6 +2111,8 @@ SceInt32 TrophyNetDestroyHandle(SceInt32 handleId)
 	if (ret < 0)
 		return ret;
 
+	if (obj->GetHandle() != NULL)
+		obj->GetHandle()->Term();
 	obj->m_destroying = true;
 	obj->m_inPool = false;
 	s_trophyNetMgr->ReleaseHandle(obj);

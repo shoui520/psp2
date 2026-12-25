@@ -100,7 +100,7 @@ int RegistryDataAccessor::getString(const char *key, char *buf, SceSize size, Sc
 	return SETTINGS_ERROR_BAD_VALUE;
 }
 
-int RegistryDataAccessor::getInt(const char *key, SceInt32 *value)
+int RegistryDataAccessor::getInt(const char *key, SceInt32 *value, SceInt32 option)
 {
 	if (key == NULL || value == NULL)
 		return SCE_APP_SETTINGS_ERROR_INVALID_ARGUMENT;

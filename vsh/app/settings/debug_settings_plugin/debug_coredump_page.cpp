@@ -29,6 +29,8 @@
 #include <kernel/iofilemgr.h>
 #include <kernel/processmgr.h>
 #include <vshbridge.h>
+#include "../common/encoded_text.h"
+#include "../common/widget_cast.h"
 
 extern "C" {
 int vshCheckMemoryCard(int slot);
@@ -54,9 +56,9 @@ int vshCheckMemoryCard(int slot);
 #define DEBUG_MSG_UPLOADER_URL_CONFIRM  0x5225D0B2u
 #endif
 
-static const char *s_coredumpExecId = "coredump_exec";
-static const char *s_coredumpCancelId = "coredump_cancel";
-static const char *s_coredumpSelectAllId = "coredump_select_all";
+const char *g_coredumpExecId = "coredump_exec";
+const char *g_coredumpCancelId = "coredump_cancel";
+const char *g_coredumpSelectAllId = "coredump_select_all";
 static char s_coredumpItemIdBuf[0x20];
 
 /* =========================================================================
@@ -74,33 +76,163 @@ static void coreDumpPowerTick(void *userData)
 	sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
 }
 
+class CoreDumpManager {
+public:
+	typedef void (*DoneCallback)(SceInt32 err, void *userData);
+
+	static CoreDumpManager *instance(void)
+	{
+		return get();
+	}
+
+	/* the same, inline: what the jobs mount and unmount the internal card through */
+	static inline __attribute__((always_inline)) CoreDumpManager *get(void)
+	{
+		if (s_instance == NULL)
+			s_instance = new CoreDumpManager();
+		return s_instance;
+	}
+
+	CoreDumpManager() : m_callback(NULL), m_userData(NULL) {}
+
+	SceInt32 mountInternalCard(void)
+	{
+		return vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0);
+	}
+
+	void unmountInternalCard(void)
+	{
+		vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
+	}
+
+	void clearEntries(void)
+	{
+		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
+			CoreDumpEntry *entry = m_entries.at(i);
+			if (entry != NULL)
+				delete entry;
+		}
+		m_entries.clear();
+	}
+
+	void startLoad(DoneCallback cb, void *userData);
+
+	void startCopy(DoneCallback cb, void *userData);
+
+	void startDelete(DoneCallback cb, void *userData);
+
+	SceInt32 getCount(void) const { return static_cast<SceInt32>(m_entries.size()); }
+
+	paf::string getName(SceInt32 idx) const
+	{
+		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
+			return m_entries[idx]->name;
+		return paf::string("");
+	}
+
+	void setSelected(SceInt32 idx, bool sel)
+	{
+		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
+			m_entries[idx]->selected = sel;
+	}
+
+	void setAllSelected(bool sel)
+	{
+		for (SceUInt32 i = 0; i < m_entries.size(); ++i)
+			m_entries.at(i)->selected = sel;
+	}
+
+	bool isSelected(SceInt32 idx) const
+	{
+		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
+			return m_entries[idx]->selected;
+		return false;
+	}
+
+	SceInt32 getSelectedCount(void) const
+	{
+		SceInt32 count = 0;
+		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
+			if (m_entries.at(i)->selected)
+				++count;
+		}
+		return count;
+	}
+
+	bool canCopy(void) const
+	{
+		if (vshCheckMemoryCard(1) != 0 || vshCheckMemoryCard(2) != 0 ||
+		    vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0) != 0)
+			return false;
+		vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
+		return true;
+	}
+
+	bool canDelete(void) const
+	{
+		return vshCheckMemoryCard(1) == 0;
+	}
+
+private:
+	static void onLoadFinishedStatic(SceInt32 err, const paf::vector<paf::string> &files, void *userData)
+	{
+		static_cast<CoreDumpManager *>(userData)->onLoadFinished(err, files);
+	}
+
+	static void onOpFinishedStatic(SceInt32 err, void *userData)
+	{
+		CoreDumpManager *self = static_cast<CoreDumpManager *>(userData);
+		if (self->m_callback != NULL)
+			self->m_callback(err, self->m_userData);
+	}
+
+	void onLoadFinished(SceInt32 err, const paf::vector<paf::string> &files)
+	{
+		if (err == 0) {
+			for (SceUInt32 i = 0; i < files.size(); ++i) {
+				CoreDumpEntry *entry = new CoreDumpEntry();
+				entry->name = files.at(i);
+				entry->selected = false;
+				m_entries.push_back(entry);
+			}
+		}
+		if (m_callback != NULL)
+			m_callback(err, m_userData);
+	}
+
+	static CoreDumpManager *s_instance;
+	paf::vector<CoreDumpEntry *> m_entries;
+	DoneCallback m_callback;
+	void *m_userData;
+};
+
+CoreDumpManager *CoreDumpManager::s_instance = NULL;
+
 class CoreDumpJobBase : public paf::job::JobItem {
 public:
 	CoreDumpJobBase(const char *name)
 		: paf::job::JobItem(name, NULL),
-		  m_waitDialogId(-1), m_progressDialogId(-1),
-		  m_totalBytes(0), m_copiedBytes(0)
+		  m_waitDialogId(-1), m_progressDialogId(-1)
 	{
 		paf::common::MainThreadCallList::Register(coreDumpPowerTick, NULL);
 	}
 
 	virtual ~CoreDumpJobBase() {}
 	virtual SceInt32 Run(void) { return 0; }
-	virtual void Finish(SceInt32) {}
-
-protected:
-	void unregisterPowerTick(void)
+	virtual void Finish(SceInt32)
 	{
 		paf::common::MainThreadCallList::Unregister(coreDumpPowerTick, NULL);
 	}
 
+protected:
+
 	void openWaitDialog(void)
 	{
 		paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-		paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT)));
-		paf::wstring title;
 		m_waitDialogId = SceCommonGuiDialog_6CE14F66(
-			plugin, title, msg, &SceCommonGuiDialog_2A68B4A4, NULL, NULL);
+			plugin, paf::wstring(),
+			paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_PLEASE_WAIT))),
+			&SceCommonGuiDialog_2A68B4A4, NULL, NULL);
 	}
 
 	void openProgressDialog(SceUInt32 msgHash)
@@ -108,26 +240,23 @@ protected:
 		paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
 		m_totalBytes = 0;
 		m_copiedBytes = 0;
-		paf::wstring msg(plugin->GetString(paf::IDParam(msgHash)));
-		paf::wstring title;
 		m_progressDialogId = SceCommonGuiDialog_FA31832E(
-			plugin, title, msg, &SceCommonGuiDialog_A0E0A437, 0);
+			plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(msgHash))),
+			&SceCommonGuiDialog_A0E0A437, 0);
 	}
 
 	void addProgressBytes(SceUInt32 bytes)
 	{
 		if (m_progressDialogId >= 0 && m_totalBytes != 0) {
 			m_copiedBytes += bytes;
-			paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_progressDialogId, 18);
 			paf::ui::ProgressBar *bar = NULL;
-			if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName()))
+			if (SceCommonGuiDialog_8947FC23(m_progressDialogId, 18) != NULL &&
+			    SceCommonGuiDialog_8947FC23(m_progressDialogId, 18)
+				    ->IsInherit(paf::ui::ProgressBar::TypeName()))
 				bar = static_cast<paf::ui::ProgressBar *>(
 					SceCommonGuiDialog_8947FC23(m_progressDialogId, 18));
-			if (bar != NULL) {
-				float pct = (static_cast<float>(m_copiedBytes) * 100.0f) /
-					    static_cast<float>(m_totalBytes);
-				bar->SetValueAsync(pct, true, paf::ui::ProgressBar::BAR_FORE);
-			}
+			bar->SetValueAsync(static_cast<float>(m_copiedBytes * 100.0 / m_totalBytes), true,
+					   paf::ui::ProgressBar::BAR_FORE);
 		}
 	}
 
@@ -137,7 +266,7 @@ protected:
 		m_totalBytes = 0;
 		for (SceUInt32 i = 0; i < m_files.size(); ++i) {
 			char path[0x100];
-			sce_paf_snprintf(path, sizeof(path), "%s/%s", "imc0:data", m_files[i].c_str());
+			sce_paf_snprintf(path, sizeof(path), "%s/%s", "imc0:data", m_files.at(i).c_str());
 			path[sizeof(path) - 1] = '\0';
 			if (paf::LocalFile::Getstat(path, &st) == 0)
 				m_totalBytes += static_cast<SceUInt32>(st.st_size);
@@ -162,13 +291,12 @@ public:
 	bool isCoreDumpFile(const char *name)
 	{
 		SceSize len = sce_paf_strlen(name);
-		SceSize prefixLen = sce_paf_strlen("psp2core-");
-		SceSize suffixLen = sce_paf_strlen("psp2dmp");
-		if (len < prefixLen + suffixLen + 1)
+		if (len < sce_paf_strlen("psp2core-") + sce_paf_strlen("psp2dmp") + 1)
 			return false;
-		if (sce_paf_strncmp(name, "psp2core-", prefixLen) != 0)
+		if (sce_paf_strncmp(name, "psp2core-", sce_paf_strlen("psp2core-")) != 0)
 			return false;
-		return sce_paf_strncmp(name + len - suffixLen, "psp2dmp", suffixLen) == 0;
+		return sce_paf_strncmp(name + len - sce_paf_strlen("psp2dmp"), "psp2dmp",
+				       sce_paf_strlen("psp2dmp")) == 0;
 	}
 
 	virtual SceInt32 Run(void)
@@ -178,11 +306,11 @@ public:
 		const char *dirPath = "imc0:data";
 		bool mountedImc = true;
 
-		if (vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0) != 0) {
+		if (CoreDumpManager::get()->mountInternalCard() != 0) {
 			dirPath = "ux0:data";
 			mountedImc = false;
 		}
-		if (!paf::LocalFile::Exists(dirPath))
+		if (!paf::Dir::IsExist(dirPath))
 			return (SceInt32)0x80010002;
 
 		SceInt32 ret = dir.Open(dirPath);
@@ -194,14 +322,14 @@ public:
 			dir.Close();
 		}
 		if (mountedImc)
-			vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
+			CoreDumpManager::get()->unmountInternalCard();
 		paf::thread::Sleep(500);
 		return ret;
 	}
 
 	virtual void Finish(SceInt32 result)
 	{
-		unregisterPowerTick();
+		CoreDumpJobBase::Finish(result);
 		if (m_waitDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_waitDialogId);
 			m_waitDialogId = -1;
@@ -249,12 +377,12 @@ public:
 			arg.mode = 0606;
 			ret = dstFile.Open(&arg);
 			if (ret == 0) {
-				SceUInt64 remain = srcFile.GetFileSize();
-				SceUInt64 writtenLast = 0;
+				SceSize remain = static_cast<SceSize>(srcFile.GetFileSize());
+				SceSize written = 0;
 				for (;;) {
-					remain = (remain >= writtenLast) ? (remain - writtenLast) : 0;
-					SceSize toRead = (remain > 0x2000) ? 0x2000 : static_cast<SceSize>(remain);
-					SceInt32 nread = srcFile.Read(buf->GetAddr(), toRead);
+					remain = (remain >= written) ? (remain - written) : 0;
+					SceInt32 nread = srcFile.Read(buf->GetAddr(),
+								      remain > 0x2000 ? 0x2000 : remain);
 					if (nread == 0)
 						break;
 					if (nread < 0) {
@@ -266,7 +394,7 @@ public:
 						ret = nwritten;
 						break;
 					}
-					writtenLast = static_cast<SceUInt64>(nwritten);
+					written = static_cast<SceSize>(nwritten);
 					addProgressBytes(static_cast<SceUInt32>(nwritten));
 				}
 			}
@@ -280,29 +408,29 @@ public:
 
 	virtual SceInt32 Run(void)
 	{
-		if (vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0) != 0)
+		if (CoreDumpManager::get()->mountInternalCard() != 0)
 			return (SceInt32)0x80010013;
 
 		calcTotalCopySize();
 		for (SceUInt32 i = 0; i < m_files.size(); ++i) {
 			char srcPath[0x100];
 			char dstPath[0x100];
-			sce_paf_snprintf(srcPath, sizeof(srcPath), "%s/%s", "imc0:data", m_files[i].c_str());
+			sce_paf_snprintf(srcPath, sizeof(srcPath), "%s/%s", "imc0:data", m_files.at(i).c_str());
 			srcPath[sizeof(srcPath) - 1] = '\0';
-			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s", "ux0:data", m_files[i].c_str());
+			sce_paf_snprintf(dstPath, sizeof(dstPath), "%s/%s", "ux0:data", m_files.at(i).c_str());
 			dstPath[sizeof(dstPath) - 1] = '\0';
 			SceInt32 err = copySingleFile(srcPath, dstPath);
 			paf::thread::Sleep(500);
 			if (err != 0)
 				break;
 		}
-		vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
+		CoreDumpManager::get()->unmountInternalCard();
 		return 0;
 	}
 
 	virtual void Finish(SceInt32 result)
 	{
-		unregisterPowerTick();
+		CoreDumpJobBase::Finish(result);
 		if (m_progressDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_progressDialogId);
 			m_progressDialogId = -1;
@@ -328,13 +456,13 @@ public:
 	{
 		const char *dirPath = "imc0:data";
 		bool mountedImc = true;
-		if (vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0) != 0) {
+		if (CoreDumpManager::get()->mountInternalCard() != 0) {
 			dirPath = "ux0:data";
 			mountedImc = false;
 		}
 		for (SceUInt32 i = 0; i < m_files.size(); ++i) {
 			char path[0x100];
-			sce_paf_snprintf(path, sizeof(path), "%s/%s", dirPath, m_files[i].c_str());
+			sce_paf_snprintf(path, sizeof(path), "%s/%s", dirPath, m_files.at(i).c_str());
 			path[sizeof(path) - 1] = '\0';
 			SceInt32 err = sceIoRemove(path);
 			paf::thread::Sleep(500);
@@ -342,13 +470,13 @@ public:
 				break;
 		}
 		if (mountedImc)
-			vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
+			CoreDumpManager::get()->unmountInternalCard();
 		return 0;
 	}
 
 	virtual void Finish(SceInt32 result)
 	{
-		unregisterPowerTick();
+		CoreDumpJobBase::Finish(result);
 		if (m_waitDialogId >= 0) {
 			SceCommonGuiDialog_BC311DC0(m_waitDialogId);
 			m_waitDialogId = -1;
@@ -374,7 +502,7 @@ CoreDumpCopyJob::CoreDumpCopyJob(const paf::vector<paf::string> &files, Callback
 {
 	m_files.clear();
 	for (SceUInt32 i = 0; i < files.size(); ++i)
-		m_files.push_back(files[i]);
+		m_files.push_back(files.at(i));
 	openProgressDialog(DEBUG_MSG_COPYING);
 }
 
@@ -383,156 +511,47 @@ CoreDumpDeleteJob::CoreDumpDeleteJob(const paf::vector<paf::string> &files, Call
 {
 	m_files.clear();
 	for (SceUInt32 i = 0; i < files.size(); ++i)
-		m_files.push_back(files[i]);
+		m_files.push_back(files.at(i));
 	openWaitDialog();
 }
 
-class CoreDumpManager {
-public:
-	typedef void (*DoneCallback)(SceInt32 err, void *userData);
+void CoreDumpManager::startLoad(DoneCallback cb, void *userData)
+{
+	m_callback = cb;
+	m_userData = userData;
+	clearEntries();
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new CoreDumpLoadJob(onLoadFinishedStatic, this));
+	paf::job::JobQueue::default_queue->Enqueue(job);
+}
 
-	static CoreDumpManager *instance(void)
-	{
-		if (s_instance == NULL)
-			s_instance = new CoreDumpManager();
-		return s_instance;
+void CoreDumpManager::startCopy(DoneCallback cb, void *userData)
+{
+	m_callback = cb;
+	m_userData = userData;
+	paf::vector<paf::string> selected;
+	for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
+		if (m_entries.at(i)->selected)
+			selected.push_back(m_entries.at(i)->name);
 	}
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new CoreDumpCopyJob(selected, onOpFinishedStatic, this));
+	paf::job::JobQueue::default_queue->Enqueue(job);
+}
 
-	CoreDumpManager() : m_callback(NULL), m_userData(NULL) {}
-
-	void clearEntries(void)
-	{
-		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
-			if (m_entries[i] != NULL)
-				delete m_entries[i];
-		}
-		m_entries.clear();
+void CoreDumpManager::startDelete(DoneCallback cb, void *userData)
+{
+	m_callback = cb;
+	m_userData = userData;
+	paf::vector<paf::string> selected;
+	for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
+		if (m_entries.at(i)->selected)
+			selected.push_back(m_entries.at(i)->name);
 	}
-
-	void startLoad(DoneCallback cb, void *userData)
-	{
-		m_callback = cb;
-		m_userData = userData;
-		clearEntries();
-		paf::common::SharedPtr<paf::job::JobItem> job(
-			new CoreDumpLoadJob(onLoadFinishedStatic, this));
-		paf::job::JobQueue::default_queue->Enqueue(job);
-	}
-
-	void startCopy(DoneCallback cb, void *userData)
-	{
-		m_callback = cb;
-		m_userData = userData;
-		paf::vector<paf::string> selected;
-		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
-			if (m_entries[i]->selected)
-				selected.push_back(m_entries[i]->name);
-		}
-		paf::common::SharedPtr<paf::job::JobItem> job(
-			new CoreDumpCopyJob(selected, onOpFinishedStatic, this));
-		paf::job::JobQueue::default_queue->Enqueue(job);
-	}
-
-	void startDelete(DoneCallback cb, void *userData)
-	{
-		m_callback = cb;
-		m_userData = userData;
-		paf::vector<paf::string> selected;
-		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
-			if (m_entries[i]->selected)
-				selected.push_back(m_entries[i]->name);
-		}
-		paf::common::SharedPtr<paf::job::JobItem> job(
-			new CoreDumpDeleteJob(selected, onOpFinishedStatic, this));
-		paf::job::JobQueue::default_queue->Enqueue(job);
-	}
-
-	SceInt32 getCount(void) const { return static_cast<SceInt32>(m_entries.size()); }
-
-	paf::string getName(SceInt32 idx) const
-	{
-		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
-			return m_entries[idx]->name;
-		return paf::string("");
-	}
-
-	void setSelected(SceInt32 idx, bool sel)
-	{
-		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
-			m_entries[idx]->selected = sel;
-	}
-
-	void setAllSelected(bool sel)
-	{
-		for (SceUInt32 i = 0; i < m_entries.size(); ++i)
-			m_entries[i]->selected = sel;
-	}
-
-	bool isSelected(SceInt32 idx) const
-	{
-		if (idx >= 0 && static_cast<SceUInt32>(idx) < m_entries.size())
-			return m_entries[idx]->selected;
-		return false;
-	}
-
-	SceInt32 getSelectedCount(void) const
-	{
-		SceInt32 count = 0;
-		for (SceUInt32 i = 0; i < m_entries.size(); ++i) {
-			if (m_entries[i]->selected)
-				++count;
-		}
-		return count;
-	}
-
-	bool canCopy(void) const
-	{
-		if (vshCheckMemoryCard(1) != 0 || vshCheckMemoryCard(2) != 0 ||
-		    vshIoMount(DEBUG_VSH_MOUNT_IMC0, NULL, 2, 0, 0, 0) != 0)
-			return false;
-		vshIoUmount(DEBUG_VSH_MOUNT_IMC0, 1, 0, 0);
-		return true;
-	}
-
-	bool canDelete(void) const
-	{
-		return vshCheckMemoryCard(1) == 0;
-	}
-
-private:
-	static void onLoadFinishedStatic(SceInt32 err, const paf::vector<paf::string> &files, void *userData)
-	{
-		static_cast<CoreDumpManager *>(userData)->onLoadFinished(err, files);
-	}
-
-	static void onOpFinishedStatic(SceInt32 err, void *userData)
-	{
-		CoreDumpManager *self = static_cast<CoreDumpManager *>(userData);
-		if (self->m_callback != NULL)
-			self->m_callback(err, self->m_userData);
-	}
-
-	void onLoadFinished(SceInt32 err, const paf::vector<paf::string> &files)
-	{
-		if (err == 0) {
-			for (SceUInt32 i = 0; i < files.size(); ++i) {
-				CoreDumpEntry *entry = new CoreDumpEntry();
-				entry->name = files[i];
-				entry->selected = false;
-				m_entries.push_back(entry);
-			}
-		}
-		if (m_callback != NULL)
-			m_callback(err, m_userData);
-	}
-
-	static CoreDumpManager *s_instance;
-	paf::vector<CoreDumpEntry *> m_entries;
-	DoneCallback m_callback;
-	void *m_userData;
-};
-
-CoreDumpManager *CoreDumpManager::s_instance = NULL;
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new CoreDumpDeleteJob(selected, onOpFinishedStatic, this));
+	paf::job::JobQueue::default_queue->Enqueue(job);
+}
 
 /* =========================================================================
  * DebugCoredumpSettingsPage
@@ -547,22 +566,19 @@ static void onUploaderUrlConfirm(SceInt32 dialogId, SceInt32 buttonType, void *u
 		widget->GetString(label);
 	if (dialogId >= 0)
 		SceCommonGuiDialog_BC311DC0(dialogId);
-	if (buttonType == 2) {
-		paf::string utf8;
-		paf::common::Utf16ToUtf8(label, &utf8);
-		SceSystemSettingsCore_51A8F9FA()->setString("/CONFIG/COREDUMP/UPLOADER/url", utf8.c_str());
+	if (buttonType != 2) {
 		UIManager::reloadElement("id_coredump_uploader_url", false);
-	} else {
-		UIManager::reloadElement("id_coredump_uploader_url", false);
+		return;
 	}
+	SceSystemSettingsCore_51A8F9FA()->setString("/CONFIG/COREDUMP/UPLOADER/url",
+						    EncodedText(label).utf8());
+	UIManager::reloadElement("id_coredump_uploader_url", false);
 }
 
 static void showUploaderUrlConfirmDialog(paf::ui::Widget *widget)
 {
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
-	paf::wstring msg(plugin->GetString(paf::IDParam(DEBUG_MSG_UPLOADER_URL_CONFIRM)));
-	paf::wstring title;
-	SceCommonGuiDialog_6CE14F66(plugin, title, msg, &SceCommonGuiDialog_92752DE2,
+	SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(), paf::wstring(plugin->GetString(paf::IDParam(DEBUG_MSG_UPLOADER_URL_CONFIRM))), &SceCommonGuiDialog_92752DE2,
 				    onUploaderUrlConfirm, widget);
 }
 #endif
@@ -723,7 +739,7 @@ bool DebugCoredumpListPage::onPostCreate(SceInt32 *outErr, const char *elementId
 		paf::Plugin::TemplateOpenParam openParam;
 		plugin->TemplateOpen(widget, paf::IDParam(DEBUG_TEMPLATE_CHECKBOX), openParam);
 		paf::ui::Widget *cb = widget->FindChild(paf::IDParam(DEBUG_ID_CHECKBOX_ITEM), 0);
-		cb->SetName(paf::IDParam(elementId));
+		cb->SetName(elementId);
 		cb->SetMetaAlpha(1.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);
 		cb->AddEventListener(DEBUG_EVENT_CHECKBOX_CHANGED,
 				     new paf::ui::EventCBListener(onCheckBoxChanged, this),
@@ -737,25 +753,15 @@ void DebugCoredumpListPage::updateFooterButtons(void)
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
 	CoreDumpManager *mgr = CoreDumpManager::instance();
 
-	paf::ui::Button *execBtn = NULL;
-	if (m_scene->FindChild(paf::IDParam(s_coredumpExecId), 0) != NULL) {
-		paf::ui::Widget *w = m_scene->FindChild(paf::IDParam(s_coredumpExecId), 0);
-		if (w->IsInherit(paf::ui::Button::TypeName()))
-			execBtn = static_cast<paf::ui::Button *>(
-				m_scene->FindChild(paf::IDParam(s_coredumpExecId), 0));
-	}
+	paf::ui::Button *execBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+		m_scene->FindChild(paf::IDParam(g_coredumpExecId), 0));
 	if (mgr->getSelectedCount() > 0 && mgr->getCount() > 0)
 		execBtn->Enable(false);
 	else
 		execBtn->Disable(false);
 
-	paf::ui::Button *selAllBtn = NULL;
-	if (m_scene->FindChild(paf::IDParam(s_coredumpSelectAllId), 0) != NULL) {
-		paf::ui::Widget *w = m_scene->FindChild(paf::IDParam(s_coredumpSelectAllId), 0);
-		if (w->IsInherit(paf::ui::Button::TypeName()))
-			selAllBtn = static_cast<paf::ui::Button *>(
-				m_scene->FindChild(paf::IDParam(s_coredumpSelectAllId), 0));
-	}
+	paf::ui::Button *selAllBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+		m_scene->FindChild(paf::IDParam(g_coredumpSelectAllId), 0));
 	if (mgr->getCount() > 0)
 		selAllBtn->Enable(false);
 	else
@@ -772,13 +778,8 @@ void DebugCoredumpListPage::updateFooterButtons(void)
 
 void DebugCoredumpListPage::setItemChecked(SceInt32 index, bool checked)
 {
-	paf::ui::ListView *listView = NULL;
-	if (m_scene->FindChild(paf::IDParam(DEBUG_ID_LIST_VIEW), 0) != NULL) {
-		paf::ui::Widget *w = m_scene->FindChild(paf::IDParam(DEBUG_ID_LIST_VIEW), 0);
-		if (w->IsInherit(paf::ui::ListView::TypeName()))
-			listView = static_cast<paf::ui::ListView *>(
-				m_scene->FindChild(paf::IDParam(DEBUG_ID_LIST_VIEW), 0));
-	}
+	paf::ui::ListView *listView = SETTINGS_WIDGET_CAST(paf::ui::ListView,
+		m_scene->FindChild(paf::IDParam(DEBUG_ID_LIST_VIEW), 0));
 	paf::ui::Widget *listItem = listView->GetListItem(0, index);
 	sce_paf_snprintf(s_coredumpItemIdBuf, sizeof(s_coredumpItemIdBuf), "coredump_item_%d", index);
 	paf::ui::Widget *itemWidget = listItem->FindChild(paf::IDParam(s_coredumpItemIdBuf), 0);
@@ -821,7 +822,7 @@ bool DebugCoredumpListPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		updateFooterButtons();
 		return true;
 	}
-	if (sce_paf_strcmp(elementId, s_coredumpSelectAllId) == 0) {
+	if (sce_paf_strcmp(elementId, g_coredumpSelectAllId) == 0) {
 		bool target = m_selectAllMode;
 		*outErr = DEBUG_ERROR_VALIDATION_FAILED;
 		SceInt32 count = CoreDumpManager::instance()->getCount();
@@ -831,9 +832,9 @@ bool DebugCoredumpListPage::onSetValue(SceInt32 *outErr, const char *elementId,
 		updateFooterButtons();
 		return true;
 	}
-	if (sce_paf_strcmp(elementId, s_coredumpExecId) == 0) {
+	if (sce_paf_strcmp(elementId, g_coredumpExecId) == 0) {
 		*outErr = DEBUG_ERROR_VALIDATION_FAILED;
-		if (m_mode == "copy")
+		if (m_mode == paf::string("copy"))
 			CoreDumpManager::instance()->startCopy(onOpCompleteStatic, this);
 		else
 			CoreDumpManager::instance()->startDelete(onOpCompleteStatic, this);
@@ -861,8 +862,9 @@ void DebugCoredumpListPage::showNoItemText(void)
 	}
 }
 
-static void assignButtonSound(paf::ui::Widget *btn, paf::Plugin *plugin, SceUInt32 soundHash)
+static void assignButtonSound(paf::ui::Widget *btn, SceUInt32 soundHash)
 {
+	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
 	paf::ui::WidgetSoundParam::Sound *sounds = NULL;
 	uint32_t soundNum = 0;
 	if (ScePafToplevel_DA3D4AF0(plugin, paf::IDParam(soundHash), &sounds, &soundNum) == 0) {
@@ -873,20 +875,22 @@ static void assignButtonSound(paf::ui::Widget *btn, paf::Plugin *plugin, SceUInt
 
 void DebugCoredumpListPage::setupFooter(void)
 {
-	SceUInt32 execMsg = (m_mode == "copy") ? DEBUG_MSG_COPY : DEBUG_MSG_DELETE;
+	SceUInt32 execMsg = DEBUG_MSG_DELETE;
+	if (m_mode == paf::string("copy"))
+		execMsg = DEBUG_MSG_COPY;
 	paf::Plugin *plugin = paf::Plugin::Find("debug_settings_plugin");
 
 	paf::wstring cancelLabel(plugin->GetString(paf::IDParam(DEBUG_MSG_CANCEL)));
-	paf::ui::Widget *cancelBtn = UIManager::addFooterButton(s_coredumpCancelId, &cancelLabel, 1);
-	assignButtonSound(cancelBtn, plugin, DEBUG_SOUND_CANCEL);
+	paf::ui::Widget *cancelBtn = UIManager::addFooterButton(g_coredumpCancelId, &cancelLabel, 1);
+	assignButtonSound(cancelBtn, DEBUG_SOUND_CANCEL);
 
 	paf::wstring execLabel(plugin->GetString(paf::IDParam(execMsg)));
-	paf::ui::Widget *execBtn = UIManager::addFooterButton(s_coredumpExecId, &execLabel, 2);
-	assignButtonSound(execBtn, plugin, DEBUG_SOUND_ENTER);
+	paf::ui::Widget *execBtn = UIManager::addFooterButton(g_coredumpExecId, &execLabel, 2);
+	assignButtonSound(execBtn, DEBUG_SOUND_ENTER);
 
 	paf::wstring selAllLabel(plugin->GetString(paf::IDParam(DEBUG_MSG_SELECT_ALL)));
-	paf::ui::Widget *selAllBtn = UIManager::addFooterButton(s_coredumpSelectAllId, &selAllLabel, 0);
-	assignButtonSound(selAllBtn, plugin, DEBUG_SOUND_ENTER);
+	paf::ui::Widget *selAllBtn = UIManager::addFooterButton(g_coredumpSelectAllId, &selAllLabel, 0);
+	assignButtonSound(selAllBtn, DEBUG_SOUND_ENTER);
 
 	paf::ui::Widget *container = new paf::ui::Widget(execBtn, NULL);
 	paf::math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);

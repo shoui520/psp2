@@ -572,6 +572,8 @@ void ComponentXmlParser::SetAbort()
 {
 	ActivitySimpleLock lock(GetMutex());
 
+	int wasAborted = m_aborted;
+	(void)wasAborted;
 	m_aborted = 1;
 }
 

@@ -4,6 +4,7 @@
  * psn_settings_plugin for per-app settings list pages.
  */
 #include "app_config_common.h"
+#include "widget_cast.h"
 
 #include <timer/timer.h>
 #include <common/property_list.h>
@@ -56,8 +57,6 @@ AppConfigCellSource::AppConfigCellSource(
 	, m_dirty(false)
 	, m_factory(factory)
 	, m_loadJob()
-	, m_callback(NULL)
-	, m_userdata(NULL)
 {
 	m_titleIds.clear();
 	m_loadJob.reset();
@@ -92,11 +91,11 @@ void AppConfigCellSource::startLoad(AppConfigLoadListCallback cb, void *userdata
 }
 
 /* 0x8117f8ba */
-void AppConfigCellSource::onLoadListFinished(int32_t result, const vector<string> &titleIds)
+void AppConfigCellSource::onLoadListFinished(int32_t result, vector<string> &titleIds)
 {
 	m_titleIds.clear();
-	for (size_t i = 0; i < titleIds.size(); ++i)
-		m_titleIds.push_back(titleIds[i]);
+	for (vector<string>::iterator it = titleIds.begin(); it != titleIds.end(); ++it)
+		m_titleIds.push_back(*it);
 
 	if (result != 0) {
 		if (m_callback != NULL) {
@@ -179,7 +178,7 @@ AppConfigContextBase::AppConfigContextBase()
 	: m_contentStartControl(0)
 	, m_browserStartControl(0)
 {
-	ui::filelist::Manager::InitParam initParam(string(""));
+	ui::filelist::Manager::InitParam initParam((string()));
 	ui::filelist::Manager::Initialize(initParam);
 }
 
@@ -189,15 +188,27 @@ AppConfigContextBase::~AppConfigContextBase()
 	ui::filelist::Manager::Finalize();
 }
 
+AppConfigContextBase *AppConfigContextBase::getInstance()
+{
+	return s_instance;
+}
+
 /* 0x8117fcd6 */
 job::JobQueue *AppConfigContextBase::getJobQueue(int32_t queueType)
 {
-	ui::filelist::Manager::QueueType qType = ui::filelist::Manager::QUEUE_TYPE_NORMAL;
-	if (queueType == 0)
-		qType = ui::filelist::Manager::QUEUE_TYPE_FAST;
-	else if (queueType == 2)
-		qType = ui::filelist::Manager::QUEUE_TYPE_SLOW;
-	return ui::filelist::Manager::GetJobQueue(qType);
+	ui::filelist::Manager::QueueType type;
+	switch (queueType) {
+	case 0:
+		type = ui::filelist::Manager::QUEUE_TYPE_FAST;
+		break;
+	case 2:
+		type = ui::filelist::Manager::QUEUE_TYPE_SLOW;
+		break;
+	default:
+		type = ui::filelist::Manager::QUEUE_TYPE_NORMAL;
+		break;
+	}
+	return ui::filelist::Manager::GetJobQueue(type);
 }
 
 /* 0x8117fcf8 */
@@ -294,13 +305,7 @@ void AppConfigVisualizer::updateEnabled(bool animate)
 /* 0x811800ac */
 ui::Text *AppConfigVisualizer::findTitleText()
 {
-	if (GetListItem()->FindChild(IDParam(string("menuitem_title")), 0) != NULL &&
-	    GetListItem()->FindChild(IDParam(string("menuitem_title")), 0)
-		    ->IsInherit(ui::Text::TypeName())) {
-		return static_cast<ui::Text *>(
-			GetListItem()->FindChild(IDParam(string("menuitem_title")), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::Text, findItemWidget("menuitem_title"));
 }
 
 /* 0x8118027e */
@@ -331,37 +336,19 @@ void AppConfigVisualizer::onIconLoaded()
 /* 0x81180384 */
 ui::Button *AppConfigVisualizer::findButton()
 {
-	if (GetListItem()->FindChild(IDParam(string("menuitem_button")), 0) != NULL &&
-	    GetListItem()->FindChild(IDParam(string("menuitem_button")), 0)
-		    ->IsInherit(ui::Button::TypeName())) {
-		return static_cast<ui::Button *>(
-			GetListItem()->FindChild(IDParam(string("menuitem_button")), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::Button, findItemWidget("menuitem_button"));
 }
 
 /* 0x81180556 */
 ui::CheckBox *AppConfigVisualizer::findCheckBox()
 {
-	if (GetListItem()->FindChild(IDParam(string("menuitem_checkbox")), 0) != NULL &&
-	    GetListItem()->FindChild(IDParam(string("menuitem_checkbox")), 0)
-		    ->IsInherit(ui::CheckBox::TypeName())) {
-		return static_cast<ui::CheckBox *>(
-			GetListItem()->FindChild(IDParam(string("menuitem_checkbox")), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::CheckBox, findItemWidget("menuitem_checkbox"));
 }
 
 /* 0x81180728 */
 ui::Button *AppConfigVisualizer::findHintButton()
 {
-	if (GetListItem()->FindChild(IDParam(string("menuitem_hint")), 0) != NULL &&
-	    GetListItem()->FindChild(IDParam(string("menuitem_hint")), 0)
-		    ->IsInherit(ui::Button::TypeName())) {
-		return static_cast<ui::Button *>(
-			GetListItem()->FindChild(IDParam(string("menuitem_hint")), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::Button, findItemWidget("menuitem_hint"));
 }
 
 /* 0x811808fa */
@@ -387,7 +374,7 @@ void AppConfigVisualizer::cleanupCommon()
 {
 	cancelInfoLoad();
 	cancelIconLoad();
-	DeleteChildEventCallback(IDParam(string("menuitem_title")), 0x00100004,
+	DeleteChildEventCallback(IDParam("menuitem_title"), 0x00100004,
 				 onTitleEvent, this);
 	ui::Button *hintBtn = findHintButton();
 	if (hintBtn != NULL)
@@ -450,13 +437,7 @@ void AppConfigVisualizer::setWidgetsEnabled(bool enabled, bool animate)
 /* 0x81180d3a */
 ui::Plane *AppConfigVisualizer::findIconPlane()
 {
-	if (GetListItem()->FindChild(IDParam(string("menuitem_icon")), 0) != NULL &&
-	    GetListItem()->FindChild(IDParam(string("menuitem_icon")), 0)
-		    ->IsInherit(ui::Plane::TypeName())) {
-		return static_cast<ui::Plane *>(
-			GetListItem()->FindChild(IDParam(string("menuitem_icon")), 0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::Plane, findItemWidget("menuitem_icon"));
 }
 
 /* 0x81180f0c */
@@ -464,8 +445,7 @@ void AppConfigVisualizer::ensureAppIconSimple(float size)
 {
 	ui::Plane *iconPlane = findIconPlane();
 	iconPlane->SetMetaAlpha(1.0f, NULL, ui::Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
-	if (iconPlane->GetChild(0) == NULL ||
-	    !iconPlane->GetChild(0)->IsInherit(ui::AppIconSimple::TypeName())) {
+	if (SETTINGS_WIDGET_CAST(ui::AppIconSimple, iconPlane->GetChild(0)) == NULL) {
 		ui::AppIconSimple *icon = new ui::AppIconSimple(iconPlane, NULL);
 		math::v4 sz(size, size, 0.0f, 0.0f);
 		icon->SetSize(sz);
@@ -477,11 +457,7 @@ void AppConfigVisualizer::ensureAppIconSimple(float size)
 /* 0x8118100a */
 ui::AppIconSimple *AppConfigVisualizer::getAppIconSimple()
 {
-	if (findIconPlane()->GetChild(0) != NULL &&
-	    findIconPlane()->GetChild(0)->IsInherit(ui::AppIconSimple::TypeName())) {
-		return static_cast<ui::AppIconSimple *>(findIconPlane()->GetChild(0));
-	}
-	return NULL;
+	return SETTINGS_WIDGET_CAST(ui::AppIconSimple, findIconPlane()->GetChild(0));
 }
 
 /* 0x81181050 */
@@ -525,7 +501,7 @@ void AppConfigVisualizer::bindCheckBox()
 void AppConfigVisualizer::initTitle(float titleWidth)
 {
 	ui::ListItem *item = GetListItem();
-	item->m_property_list.SetValue(IDParam(string("title_width")),
+	item->m_property_list.SetValue(IDParam("title_width"),
 				       common::property_list::PropertyValue(titleWidth));
 
 	ui::Text *title = findTitleText();
@@ -536,9 +512,9 @@ void AppConfigVisualizer::initTitle(float titleWidth)
 	title->SetSize(sz);
 	title->SetMetaAlpha(0.0f, NULL, ui::Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 
-	DeleteChildEventCallback(IDParam(string("menuitem_title")), 0x00100004,
+	DeleteChildEventCallback(IDParam("menuitem_title"), 0x00100004,
 				 onTitleEvent, this);
-	SetText(IDParam(string("menuitem_title")), wstring(L""), -1);
+	SetText(IDParam("menuitem_title"), wstring(L""), -1);
 
 	bool multiline = false;
 	findTitleText()->GetLayoutAttribute(graph::TextLayoutAttribute_WordWrap, multiline);
@@ -546,7 +522,7 @@ void AppConfigVisualizer::initTitle(float titleWidth)
 		item->SetTextAutoScrollTarget(IDParam(0u));
 		ScePafWidget_B93118F3(title, false);
 	} else {
-		item->SetTextAutoScrollTarget(IDParam(string("menuitem_title")));
+		item->SetTextAutoScrollTarget(IDParam("menuitem_title"));
 		ScePafWidget_B93118F3(title, true);
 	}
 }
@@ -557,14 +533,14 @@ void AppConfigVisualizer::setTitleText(const wstring &title)
 	bool multiline = false;
 	findTitleText()->GetLayoutAttribute(graph::TextLayoutAttribute_WordWrap, multiline);
 	if (multiline) {
-		SetText(IDParam(string("menuitem_title")), title, -1);
+		SetText(IDParam("menuitem_title"), title, -1);
 	} else {
 		wstring singleLine = title;
 		for (size_t i = 0; i < singleLine.size(); ++i) {
 			if (singleLine[i] == L'\n')
 				singleLine[i] = L' ';
 		}
-		SetText(IDParam(string("menuitem_title")), singleLine, -1);
+		SetText(IDParam("menuitem_title"), singleLine, -1);
 	}
 
 	if (findHintButton() != NULL) {
@@ -572,7 +548,7 @@ void AppConfigVisualizer::setTitleText(const wstring &title)
 		t->SetAdjust(2, t->m_adjust_y, t->m_adjust_z);
 	}
 
-	AddChildEventCallback(IDParam(string("menuitem_title")), 0x00100004,
+	AddChildEventCallback(IDParam("menuitem_title"), 0x00100004,
 			      onTitleEvent, this);
 }
 
@@ -602,7 +578,7 @@ void AppConfigVisualizer::enqueueSave()
 void AppConfigVisualizer::onTitleTextChanged(ui::Text *text)
 {
 	float titleWidth = GetListItem()->m_property_list
-				   .GetValue(IDParam(string("title_width")))
+				   .GetValue(IDParam("title_width"))
 				   .m_float;
 	float fontSize = 0.0f;
 	text->GetStyleAttribute(graph::TextStyleAttribute_Point, 0, fontSize);
@@ -640,11 +616,13 @@ void AppConfigVisualizer::showHintDialog()
 {
 	CommonGuiListDialogParam param;
 	param.resourcePlugin = m_plugin;
-	wstring title(L"");
-	ui::Text *titleWidget = findTitleText();
-	if (titleWidget != NULL)
-		titleWidget->GetString(title);
-	param.heading = title;
+	{
+		wstring title(L"");
+		ui::Text *titleWidget = findTitleText();
+		if (titleWidget != NULL)
+			titleWidget->GetString(title);
+		param.heading = title;
+	}
 	SceCommonGuiDialog_D44D1EFB(&param, 0, 1, m_hintText);
 	SceCommonGuiDialog_BACBA7F2(&param);
 }
@@ -690,12 +668,8 @@ void AppConfigVisualizer::onCheckBoxEvent(int32_t eventId, ui::Handler *handler,
 AppConfigInfoLoadJob::AppConfigInfoLoadJob(AppConfigVisualizer *visualizer, const string &titleId)
 	: job::JobItem("AppConfigInfoLoad", NULL)
 	, m_visualizer(visualizer)
+	, m_data(titleId)
 {
-	m_data.titleId = titleId;
-	m_data.titleName.assign(NULL, 0);
-	m_data.iconPath.assign(NULL, 0);
-	m_data.value = 0;
-	m_data.restricted = false;
 }
 
 /* 0x81181e02 */
@@ -711,11 +685,8 @@ AppConfigSaveJob::AppConfigSaveJob(AppConfigVisualizer *visualizer,
 				   int32_t value)
 	: job::JobItem("AppConfigSave", NULL)
 	, m_visualizer(visualizer)
+	, m_data(titleId)
 {
-	m_data.titleId = titleId;
-	m_data.titleName.assign(NULL, 0);
-	m_data.iconPath.assign(NULL, 0);
-	m_data.restricted = false;
 	m_data.value = value;
 }
 

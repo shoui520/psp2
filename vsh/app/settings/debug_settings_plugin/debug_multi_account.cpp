@@ -11,6 +11,7 @@
 #include <thread/thread.h>
 #include <common/shared_ptr.h>
 #include <dir/dir.h>
+#include <kernel/iofilemgr.h>
 #include <kernel/regmgr.h>
 
 #define MULTI_ACCOUNT_MAX      64
@@ -34,10 +35,6 @@ static char s_defFbAccessToken[256];
 static SceInt32 s_defEnableNp;
 static SceInt32 s_defNavOnly;
 
-void MultiAccountEntry::setName(const paf::string &name)
-{
-	m_name = name;
-}
 static SceInt32 s_defYob;
 static SceInt32 s_defMob;
 static SceInt32 s_defDob;
@@ -152,6 +149,22 @@ static void initFbRegKeys(RegMgrKeyInfo *keys)
 	keys[8].valueSize = 4;
 }
 
+/* the ini file's key for one of an account's values */
+inline const char *MultiAccountEntry::iniKey(const char *name) const
+{
+	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
+	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, name);
+	return s_iniKeyBuf;
+}
+
+/* the registry's key for the name of one of its accounts */
+inline const char *MultiAccountEntry::regKey(void) const
+{
+	sce_paf_memset(s_regKeyBuf, 0, sizeof(s_regKeyBuf));
+	sce_paf_snprintf(s_regKeyBuf, sizeof(s_regKeyBuf), "accountname_%02d", m_index);
+	return s_regKeyBuf;
+}
+
 MultiAccountEntry::MultiAccountEntry(SceInt32 index)
 	: m_ini(NULL), m_index(index), m_valid(false)
 {
@@ -162,16 +175,14 @@ MultiAccountEntry::~MultiAccountEntry()
 {
 }
 
-const paf::string &MultiAccountEntry::getLoginId(void) const
+const paf::string &MultiAccountEntry::getName(void) const
 {
-	return m_loginId;
+	return m_name;
 }
 
 SceInt32 MultiAccountEntry::setValid(bool valid)
 {
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Valid");
-	SceInt32 ret = m_ini->setBool(NULL, s_iniKeyBuf, valid);
+	SceInt32 ret = m_ini->setBool(NULL, iniKey("Valid"), valid);
 	if (ret == 0) {
 		m_ini->flush();
 		m_valid = valid;
@@ -184,17 +195,15 @@ SceInt32 MultiAccountEntry::saveName(void)
 	if (m_index < MULTI_ACCOUNT_LEGACY) {
 		char nameBuf[32];
 		sce_paf_strncpy(nameBuf, m_name.c_str(), sizeof(nameBuf));
-		sce_paf_memset(s_regKeyBuf, 0, sizeof(s_regKeyBuf));
-		sce_paf_snprintf(s_regKeyBuf, sizeof(s_regKeyBuf), "accountname_%02d", m_index);
-		sceRegMgrSetKeyStr("/CONFIG/NP_MULTI", s_regKeyBuf, nameBuf, sizeof(nameBuf));
+		sceRegMgrSetKeyStr("/CONFIG/NP_MULTI", regKey(), nameBuf, sizeof(nameBuf));
 	}
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Name");
-	SceInt32 ret = m_ini->setString(NULL, s_iniKeyBuf, m_name.c_str());
-	if (ret != 0)
-		return ret;
-	m_ini->flush();
-	return 0;
+	SceInt32 ret = 0;
+	SceInt32 err = m_ini->setString(NULL, iniKey("Name"), m_name.c_str());
+	if (err != 0)
+		ret = err;
+	if (ret == 0)
+		m_ini->flush();
+	return ret;
 }
 
 void MultiAccountEntry::loadName(void)
@@ -203,19 +212,14 @@ void MultiAccountEntry::loadName(void)
 	if (m_valid) {
 		char buf[32];
 		sce_paf_memset(buf, 0, sizeof(buf));
-		sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-		sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Name");
-		if (m_ini->getString(NULL, s_iniKeyBuf, buf, sizeof(buf)) == 0)
+		if (m_ini->getString(NULL, iniKey("Name"), buf, sizeof(buf)) == 0)
 			m_name = buf;
 
 		if (m_index < MULTI_ACCOUNT_LEGACY) {
 			char regBuf[32];
 			sce_paf_memset(regBuf, 0, sizeof(regBuf));
-			sce_paf_memset(s_regKeyBuf, 0, sizeof(s_regKeyBuf));
-			sce_paf_snprintf(s_regKeyBuf, sizeof(s_regKeyBuf), "accountname_%02d", m_index);
-			if (sceRegMgrGetKeyStr("/CONFIG/NP_MULTI", s_regKeyBuf, regBuf, sizeof(regBuf)) == 0) {
-				paf::string regStr(regBuf);
-				if (sce_paf_strcmp(m_name.c_str(), regStr.c_str()) != 0) {
+			if (sceRegMgrGetKeyStr("/CONFIG/NP_MULTI", regKey(), regBuf, sizeof(regBuf)) == 0) {
+				if (sce_paf_strcmp(m_name.c_str(), paf::string(regBuf).c_str()) != 0) {
 					m_name = regBuf;
 					saveName();
 				}
@@ -241,150 +245,106 @@ SceInt32 MultiAccountEntry::loadFromIni(void)
 	char env[17];
 	char country[3];
 	char lang[6];
-	char fbAccount[320];
-	char fbSessionKey[151];
-	char fbSessionSecret[33];
-	char fbUid[21];
-	char fbAccessToken[256];
+	char fbAccount[320] = {0};
+	char fbSessionKey[151] = {0};
+	char fbSessionSecret[33] = {0};
+	char fbUid[21] = {0};
+	char fbAccessToken[256] = {0};
 
-	sce_paf_memset(fbAccount, 0, sizeof(fbAccount));
-	sce_paf_memset(fbSessionKey, 0, sizeof(fbSessionKey));
-	sce_paf_memset(fbSessionSecret, 0, sizeof(fbSessionSecret));
-	sce_paf_memset(fbUid, 0, sizeof(fbUid));
-	sce_paf_memset(fbAccessToken, 0, sizeof(fbAccessToken));
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "EnableNp");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("EnableNp"), &val) == 0)
 		m_enableNp = val;
 
 	sce_paf_memset(accountId, 0, sizeof(accountId));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "AccountId");
-	if (m_ini->getBinary(NULL, s_iniKeyBuf, accountId, sizeof(accountId)) == 0)
+	if (m_ini->getBinary(NULL, iniKey("AccountId"), accountId, sizeof(accountId)) == 0)
 		sce_paf_memcpy(m_accountId, accountId, sizeof(accountId));
 
 	sce_paf_memset(loginId, 0, sizeof(loginId));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "LoginId");
-	if (m_ini->getString(NULL, s_iniKeyBuf, loginId, sizeof(loginId)) == 0)
+	if (m_ini->getString(NULL, iniKey("LoginId"), loginId, sizeof(loginId)) == 0)
 		m_loginId = loginId;
 
 	sce_paf_memset(password, 0, sizeof(password));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Password");
-	if (m_ini->getString(NULL, s_iniKeyBuf, password, sizeof(password)) == 0)
+	if (m_ini->getString(NULL, iniKey("Password"), password, sizeof(password)) == 0)
 		m_password = password;
 
 	sce_paf_memset(env, 0, sizeof(env));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Env");
-	if (m_ini->getString(NULL, s_iniKeyBuf, env, sizeof(env)) == 0)
+	if (m_ini->getString(NULL, iniKey("Env"), env, sizeof(env)) == 0)
 		m_env = env;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "NavOnly");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("NavOnly"), &val) == 0)
 		m_navOnly = val;
 
 	sce_paf_memset(country, 0, sizeof(country));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Country");
-	if (m_ini->getString(NULL, s_iniKeyBuf, country, sizeof(country)) == 0)
+	if (m_ini->getString(NULL, iniKey("Country"), country, sizeof(country)) == 0)
 		m_country = country;
 
 	sce_paf_memset(lang, 0, sizeof(lang));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Lang");
-	if (m_ini->getString(NULL, s_iniKeyBuf, lang, sizeof(lang)) == 0)
+	if (m_ini->getString(NULL, iniKey("Lang"), lang, sizeof(lang)) == 0)
 		m_lang = lang;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Yob");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("Yob"), &val) == 0)
 		m_yob = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Mob");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("Mob"), &val) == 0)
 		m_mob = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Dob");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("Dob"), &val) == 0)
 		m_dob = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "HasSubAccount");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("HasSubaccount"), &val) == 0)
 		m_hasSubaccount = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Privacy");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("Privacy"), &val) == 0)
 		m_privacyConfirmation = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "AutoDownload");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("AutoDownload"), &val) == 0)
 		m_autoDownload = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FakePlus");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("FakePlus"), &val) == 0)
 		m_fakePlus = val;
 
 	sce_paf_memset(fbAccount, 0, sizeof(fbAccount));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbAccount");
-	if (m_ini->getString(NULL, s_iniKeyBuf, fbAccount, sizeof(fbAccount)) == 0)
+	if (m_ini->getString(NULL, iniKey("FbAccount"), fbAccount, sizeof(fbAccount)) == 0)
 		m_fbAccount = fbAccount;
 
 	sce_paf_memset(fbSessionKey, 0, sizeof(fbSessionKey));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbSessionKey");
-	if (m_ini->getString(NULL, s_iniKeyBuf, fbSessionKey, sizeof(fbSessionKey)) == 0)
+	if (m_ini->getString(NULL, iniKey("FbSessionKey"), fbSessionKey, sizeof(fbSessionKey)) == 0)
 		m_fbSessionKey = fbSessionKey;
 
 	sce_paf_memset(fbSessionSecret, 0, sizeof(fbSessionSecret));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbSessionSecret");
-	if (m_ini->getString(NULL, s_iniKeyBuf, fbSessionSecret, sizeof(fbSessionSecret)) == 0)
+	if (m_ini->getString(NULL, iniKey("FbSessionSecret"), fbSessionSecret, sizeof(fbSessionSecret)) == 0)
 		m_fbSessionSecret = fbSessionSecret;
 
 	sce_paf_memset(fbUid, 0, sizeof(fbUid));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbUid");
-	if (m_ini->getString(NULL, s_iniKeyBuf, fbUid, sizeof(fbUid)) == 0)
+	if (m_ini->getString(NULL, iniKey("FbUid"), fbUid, sizeof(fbUid)) == 0)
 		m_fbUid = fbUid;
 
 	sce_paf_memset(fbAccessToken, 0, sizeof(fbAccessToken));
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbAccessToken");
-	if (m_ini->getString(NULL, s_iniKeyBuf, fbAccessToken, sizeof(fbAccessToken)) == 0)
+	if (m_ini->getString(NULL, iniKey("FbAccessToken"), fbAccessToken, sizeof(fbAccessToken)) == 0)
 		m_fbAccessToken = fbAccessToken;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbShareTrophy");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("FbShareTrophy"), &val) == 0)
 		m_fbShareTrophy = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbSharePurchase");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("FbSharePurchase"), &val) == 0)
 		m_fbSharePurchase = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbShareRating");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("FbShareRating"), &val) == 0)
 		m_fbShareRating = val;
 
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "FbGameInteg");
-	if (m_ini->getInt(NULL, s_iniKeyBuf, &val) == 0)
+	if (m_ini->getInt(NULL, iniKey("FbGameInteg"), &val) == 0)
 		m_fbGameInteg = val;
 
 	return 0;
+}
+
+static inline void initIntRegKey(RegMgrKeyInfo *key, const char *name)
+{
+	key->size = sizeof(RegMgrKeyInfo);
+	key->name = name;
+	key->type = 0;
+	key->valueSize = 4;
+	key->value = 0;
 }
 
 SceInt32 MultiAccountEntry::loadDefaults(void)
@@ -418,34 +378,31 @@ SceInt32 MultiAccountEntry::loadDefaults(void)
 		if (err != 0)
 			debugShowError(err);
 
-		RegMgrKeyInfo singleKey;
-		singleKey.size = sizeof(RegMgrKeyInfo);
-		singleKey.name = "nav_only";
-		singleKey.type = 0;
-		singleKey.valueSize = 4;
-		singleKey.value = 0;
+		initIntRegKey(&npKeys[0], "nav_only");
 		if (isDebugMenuAllowed(0)) {
-			err = sceRegMgrGetInitVals("/CONFIG/NP", &singleKey, 1);
+			err = sceRegMgrGetInitVals("/CONFIG/NP", npKeys, 1);
 			if (err != 0)
 				debugShowError(err);
 		}
-		s_defNavOnly = singleKey.value;
+		s_defNavOnly = npKeys[0].value;
 
-		singleKey.name = "privacy_confirmation";
-		singleKey.value = 0;
-		err = sceRegMgrGetInitVals("/CONFIG/NP2", &singleKey, 1);
+		initIntRegKey(&npKeys[0], "privacy_confirmation");
+		err = sceRegMgrGetInitVals("/CONFIG/NP2", npKeys, 1);
 		if (err != 0)
 			debugShowError(err);
-		s_defPrivacy = singleKey.value;
+		s_defPrivacy = npKeys[0].value;
 
-		singleKey.name = "auto_download";
-		singleKey.value = 0;
-		err = sceRegMgrGetInitVals("/CONFIG/NP2", &singleKey, 1);
+		initIntRegKey(&npKeys[0], "auto_download");
+		err = sceRegMgrGetInitVals("/CONFIG/NP2", npKeys, 1);
 		if (err != 0)
 			debugShowError(err);
-		s_defAutoDownload = singleKey.value;
+		s_defAutoDownload = npKeys[0].value;
 
-		s_defFakePlus = 0;
+		initIntRegKey(&npKeys[0], "fake_plus");
+		err = sceRegMgrGetInitVals("/CONFIG/NP2", npKeys, 1);
+		if (err != 0)
+			debugShowError(err);
+		s_defFakePlus = npKeys[0].value;
 
 		RegMgrKeyInfo fbKeys[9];
 		initFbRegKeys(fbKeys);
@@ -498,9 +455,7 @@ SceInt32 MultiAccountEntry::init(IniFileAccessor *ini, bool isCurrent)
 {
 	m_ini = ini;
 	bool valid = false;
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Valid");
-	if (ini->getBool(NULL, s_iniKeyBuf, &valid) != 0)
+	if (ini->getBool(NULL, iniKey("Valid"), &valid) != 0)
 		valid = false;
 	m_valid = valid;
 	loadDefaults();
@@ -514,29 +469,18 @@ SceInt32 MultiAccountEntry::init(IniFileAccessor *ini, bool isCurrent)
 
 SceInt32 MultiAccountEntry::backupFromRegistry(void)
 {
-	SceUInt8 accountId[8];
-	char loginId[65];
-	char password[31];
-	char env[17];
-	char country[3];
-	char lang[6];
-	char fbAccount[320];
-	char fbSessionKey[151];
-	char fbSessionSecret[33];
-	char fbUid[21];
-	char fbAccessToken[256];
+	SceUInt8 accountId[8] = {0};
+	char loginId[65] = {0};
+	char password[31] = {0};
+	char env[17] = {0};
+	char country[3] = {0};
+	char lang[6] = {0};
+	char fbAccount[320] = {0};
+	char fbSessionKey[151] = {0};
+	char fbSessionSecret[33] = {0};
+	char fbUid[21] = {0};
+	char fbAccessToken[256] = {0};
 
-	sce_paf_memset(accountId, 0, sizeof(accountId));
-	sce_paf_memset(loginId, 0, sizeof(loginId));
-	sce_paf_memset(password, 0, sizeof(password));
-	sce_paf_memset(env, 0, sizeof(env));
-	sce_paf_memset(country, 0, sizeof(country));
-	sce_paf_memset(lang, 0, sizeof(lang));
-	sce_paf_memset(fbAccount, 0, sizeof(fbAccount));
-	sce_paf_memset(fbSessionKey, 0, sizeof(fbSessionKey));
-	sce_paf_memset(fbSessionSecret, 0, sizeof(fbSessionSecret));
-	sce_paf_memset(fbUid, 0, sizeof(fbUid));
-	sce_paf_memset(fbAccessToken, 0, sizeof(fbAccessToken));
 
 	RegMgrKeyInfo npKeys[11];
 	initNpRegKeys(npKeys);
@@ -570,6 +514,10 @@ SceInt32 MultiAccountEntry::backupFromRegistry(void)
 	err = sceRegMgrGetKeyInt("/CONFIG/NP2", "auto_download", &autoDownload);
 	if (err != 0)
 		debugShowError(err);
+	SceInt32 fakePlus = 0;
+	err = sceRegMgrGetKeyInt("/CONFIG/NP2", "fake_plus", &fakePlus);
+	if (err != 0)
+		debugShowError(err);
 
 	RegMgrKeyInfo fbKeys[9];
 	initFbRegKeys(fbKeys);
@@ -590,23 +538,17 @@ SceInt32 MultiAccountEntry::backupFromRegistry(void)
 	SceInt32 r;
 
 #define SET_INI_INT(suffix, value) do { \
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf)); \
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, (suffix)); \
-	r = m_ini->setInt(NULL, s_iniKeyBuf, (value)); \
+	r = m_ini->setInt(NULL, iniKey((suffix)), (value)); \
 	if (r != 0 && firstErr == 0) firstErr = r; \
 } while (0)
 
 #define SET_INI_STR(suffix, value) do { \
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf)); \
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, (suffix)); \
-	r = m_ini->setString(NULL, s_iniKeyBuf, (value)); \
+	r = m_ini->setString(NULL, iniKey((suffix)), (value)); \
 	if (r != 0 && firstErr == 0) firstErr = r; \
 } while (0)
 
 	SET_INI_INT("EnableNp", npKeys[0].value);
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "AccountId");
-	r = m_ini->setBinary(NULL, s_iniKeyBuf, accountId, sizeof(accountId));
+	r = m_ini->setBinary(NULL, iniKey("AccountId"), accountId, sizeof(accountId));
 	if (r != 0 && firstErr == 0)
 		firstErr = r;
 	SET_INI_STR("LoginId", loginId);
@@ -618,10 +560,10 @@ SceInt32 MultiAccountEntry::backupFromRegistry(void)
 	SET_INI_INT("Yob", npKeys[7].value);
 	SET_INI_INT("Mob", npKeys[8].value);
 	SET_INI_INT("Dob", npKeys[9].value);
-	SET_INI_INT("HasSubAccount", npKeys[10].value);
+	SET_INI_INT("HasSubaccount", npKeys[10].value);
 	SET_INI_INT("Privacy", privacy);
 	SET_INI_INT("AutoDownload", autoDownload);
-	SET_INI_INT("FakePlus", 0);
+	SET_INI_INT("FakePlus", fakePlus);
 	SET_INI_STR("FbAccount", fbAccount);
 	SET_INI_STR("FbSessionKey", fbSessionKey);
 	SET_INI_STR("FbSessionSecret", fbSessionSecret);
@@ -635,37 +577,25 @@ SceInt32 MultiAccountEntry::backupFromRegistry(void)
 #undef SET_INI_INT
 #undef SET_INI_STR
 
-	if (firstErr != 0)
-		return firstErr;
-	m_ini->flush();
-	return 0;
+	if (firstErr == 0)
+		m_ini->flush();
+	return firstErr;
 }
 
 SceInt32 MultiAccountEntry::applyToRegistry(void)
 {
-	SceUInt8 accountId[8];
-	char loginId[65];
-	char password[31];
-	char env[17];
-	char country[3];
-	char lang[6];
-	char fbAccount[320];
-	char fbSessionKey[151];
-	char fbSessionSecret[33];
-	char fbUid[21];
-	char fbAccessToken[256];
+	SceUInt8 accountId[8] = {0};
+	char loginId[65] = {0};
+	char password[31] = {0};
+	char env[17] = {0};
+	char country[3] = {0};
+	char lang[6] = {0};
+	char fbAccount[320] = {0};
+	char fbSessionKey[151] = {0};
+	char fbSessionSecret[33] = {0};
+	char fbUid[21] = {0};
+	char fbAccessToken[256] = {0};
 
-	sce_paf_memset(accountId, 0, sizeof(accountId));
-	sce_paf_memset(loginId, 0, sizeof(loginId));
-	sce_paf_memset(password, 0, sizeof(password));
-	sce_paf_memset(env, 0, sizeof(env));
-	sce_paf_memset(country, 0, sizeof(country));
-	sce_paf_memset(lang, 0, sizeof(lang));
-	sce_paf_memset(fbAccount, 0, sizeof(fbAccount));
-	sce_paf_memset(fbSessionKey, 0, sizeof(fbSessionKey));
-	sce_paf_memset(fbSessionSecret, 0, sizeof(fbSessionSecret));
-	sce_paf_memset(fbUid, 0, sizeof(fbUid));
-	sce_paf_memset(fbAccessToken, 0, sizeof(fbAccessToken));
 
 	sce_paf_memcpy(accountId, m_accountId, sizeof(accountId));
 	sce_paf_strncpy(loginId, m_loginId.c_str(), sizeof(loginId));
@@ -719,6 +649,12 @@ SceInt32 MultiAccountEntry::applyToRegistry(void)
 		return err;
 	}
 
+	err = sceRegMgrSetKeyInt("/CONFIG/NP2", "fake_plus", m_fakePlus);
+	if (err != 0) {
+		debugShowError(err);
+		return err;
+	}
+
 	RegMgrKeyInfo fbKeys[9];
 	initFbRegKeys(fbKeys);
 	fbKeys[0].data = fbAccount;
@@ -736,11 +672,14 @@ SceInt32 MultiAccountEntry::applyToRegistry(void)
 	return err;
 }
 
+bool MultiAccountEntry::isValid(void) const
+{
+	return m_valid;
+}
+
 SceInt32 MultiAccountEntry::remove(void)
 {
-	sce_paf_memset(s_iniKeyBuf, 0, sizeof(s_iniKeyBuf));
-	sce_paf_snprintf(s_iniKeyBuf, sizeof(s_iniKeyBuf), "A%02d%s", m_index, "Valid");
-	SceInt32 ret = m_ini->setBool(NULL, s_iniKeyBuf, false);
+	SceInt32 ret = m_ini->setBool(NULL, iniKey("Valid"), false);
 	if (ret == 0) {
 		char defName[32];
 		sce_paf_memset(defName, 0, sizeof(defName));
@@ -750,6 +689,86 @@ SceInt32 MultiAccountEntry::remove(void)
 		ret = init(m_ini, false);
 	}
 	return ret;
+}
+
+void MultiAccountEntry::setName(const paf::string &name)
+{
+	m_name = name;
+}
+
+void MultiAccountEntry::setNpEnv(const paf::string &env)
+{
+	m_env = env;
+}
+
+const paf::string &MultiAccountEntry::getNpEnv(void) const
+{
+	return m_env;
+}
+
+void MultiAccountEntry::setNavOnly(SceInt32 navOnly)
+{
+	m_navOnly = navOnly;
+}
+
+SceInt32 MultiAccountEntry::getNavOnly(void) const
+{
+	return m_navOnly;
+}
+
+void MultiAccountEntry::setCountry(const paf::string &country)
+{
+	m_country = country;
+}
+
+const paf::string &MultiAccountEntry::getCountry(void) const
+{
+	return m_country;
+}
+
+void MultiAccountEntry::setLanguage(const paf::string &lang)
+{
+	m_lang = lang;
+}
+
+const paf::string &MultiAccountEntry::getLanguage(void) const
+{
+	return m_lang;
+}
+
+void MultiAccountEntry::setYob(SceInt32 yob)
+{
+	m_yob = yob;
+}
+
+SceInt32 MultiAccountEntry::getYob(void) const
+{
+	return m_yob;
+}
+
+void MultiAccountEntry::setMob(SceInt32 mob)
+{
+	m_mob = mob;
+}
+
+SceInt32 MultiAccountEntry::getMob(void) const
+{
+	return m_mob;
+}
+
+void MultiAccountEntry::setDob(SceInt32 dob)
+{
+	m_dob = dob;
+}
+
+SceInt32 MultiAccountEntry::getDob(void) const
+{
+	return m_dob;
+}
+
+const paf::string &MultiAccountEntry::getLoginId(void) const
+{
+	return m_loginId;
 }
 
 class AccountMangerWorker : public paf::job::JobItem {
@@ -820,7 +839,7 @@ MultiAccountManager::MultiAccountManager()
 MultiAccountManager::~MultiAccountManager()
 {
 	for (paf::vector<MultiAccountEntry *>::iterator it = m_entries.begin();
-	     it != m_entries.end(); ++it) {
+	     it != m_entries.end(); it++) {
 		if (*it != NULL)
 			delete *it;
 	}
@@ -833,10 +852,30 @@ MultiAccountManager::~MultiAccountManager()
 	}
 }
 
+SceInt32 MultiAccountManager::getCurrentAccount(void) const
+{
+	return m_currentAccount;
+}
+
+SceInt32 MultiAccountManager::getSelectedAccount(void) const
+{
+	return m_selectedAccount;
+}
+
+void MultiAccountManager::setSelectedAccount(SceInt32 index)
+{
+	m_selectedAccount = index;
+}
+
+bool MultiAccountManager::isLoaded(void) const
+{
+	return m_ini != NULL;
+}
+
 SceInt32 MultiAccountManager::findEmptySlot(void) const
 {
 	for (SceInt32 i = 0; i < MULTI_ACCOUNT_MAX; ++i) {
-		if (!m_entries[i]->isValid())
+		if (!m_entries.at(i)->isValid())
 			return i;
 	}
 	return -1;
@@ -844,7 +883,7 @@ SceInt32 MultiAccountManager::findEmptySlot(void) const
 
 MultiAccountEntry *MultiAccountManager::getEntry(SceUInt32 index) const
 {
-	return m_entries[index];
+	return m_entries.at(index);
 }
 
 SceInt32 MultiAccountManager::startLoad(Callback callback)
@@ -871,9 +910,9 @@ SceInt32 MultiAccountManager::startSwitch(SceInt32 index, Callback callback)
 	return 0;
 }
 
-SceInt32 MultiAccountManager::startRename(SceUInt32 index, const paf::string &name, Callback callback)
+SceInt32 MultiAccountManager::startRename(SceUInt32 index, paf::string name, Callback callback)
 {
-	m_entries[index]->setName(name);
+	m_entries.at(index)->setName(name);
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new AccountMangerWorker(this, index, AccountMangerWorker::MODE_RENAME, callback));
 	paf::job::JobQueue::default_queue->Enqueue(job);
@@ -885,6 +924,14 @@ SceInt32 MultiAccountManager::doLoad(void)
 	if (m_ini != NULL)
 		return 0;
 
+	SceIoStat stat;
+	SceInt32 ret = sceIoGetstat("ur0:settings", &stat);
+	if (ret != 0) {
+		ret = sceIoMkdir("ur0:settings", 6);
+		if (ret != 0)
+			return ret;
+	}
+
 	void *mem = sce_paf_malloc(sizeof(IniFileAccessor));
 	if (mem == NULL)
 		return (SceInt32)0x80100800;
@@ -893,12 +940,12 @@ SceInt32 MultiAccountManager::doLoad(void)
 		"ur0:settings/multi_accounts.ini", multiAccountIniAlloc, multiAccountIniFree, 0, 0);
 
 	if (!ini->isExist()) {
-		SceInt32 ret = ini->create(0x100000);
+		ret = ini->create(0x100000);
 		if (ret != 0)
 			return ret;
 	}
 
-	SceInt32 ret = ini->open(0x100000);
+	ret = ini->open(0x100000);
 	if (ret != 0) {
 		ini->~IniFileAccessor();
 		sce_paf_free(ini);
@@ -906,7 +953,7 @@ SceInt32 MultiAccountManager::doLoad(void)
 	}
 
 	for (SceInt32 i = 0; i < MULTI_ACCOUNT_MAX; ++i)
-		m_entries[i]->init(ini, i == m_currentAccount);
+		m_entries.at(i)->init(ini, i == m_currentAccount);
 
 	m_ini = ini;
 	return 0;
@@ -914,7 +961,7 @@ SceInt32 MultiAccountManager::doLoad(void)
 
 SceInt32 MultiAccountManager::doDelete(SceUInt32 index)
 {
-	SceInt32 ret = m_entries[index]->remove();
+	SceInt32 ret = m_entries.at(index)->remove();
 	if (ret == 0) {
 		char path[0x40];
 		sce_paf_memset(path, 0, sizeof(path));
@@ -930,19 +977,19 @@ SceInt32 MultiAccountManager::doDelete(SceUInt32 index)
 
 SceInt32 MultiAccountManager::doSwitch(SceInt32 index)
 {
-	SceInt32 ret = m_entries[m_currentAccount]->backupFromRegistry();
+	SceInt32 ret = m_entries.at(m_currentAccount)->backupFromRegistry();
 	if (ret != 0)
 		return ret;
 
-	ret = m_entries[index]->setValid(true);
+	ret = m_entries.at(index)->setValid(true);
 	if (ret != 0)
 		return ret;
 
-	ret = m_entries[index]->applyToRegistry();
+	ret = m_entries.at(index)->applyToRegistry();
 	if (ret != 0)
 		return ret;
 
-	ret = m_entries[index]->saveName();
+	ret = m_entries.at(index)->saveName();
 	if (ret != 0)
 		return ret;
 
@@ -965,65 +1012,5 @@ SceInt32 MultiAccountManager::doSwitch(SceInt32 index)
 
 SceInt32 MultiAccountManager::doRename(SceUInt32 index)
 {
-	return m_entries[index]->saveName();
-}
-
-const paf::string &MultiAccountEntry::getName(void) const
-{
-	return m_name;
-}
-
-void MultiAccountEntry::setNavOnly(SceInt32 navOnly)
-{
-	m_navOnly = navOnly;
-}
-
-SceInt32 MultiAccountEntry::getNavOnly(void) const
-{
-	return m_navOnly;
-}
-
-void MultiAccountEntry::setCountry(const paf::string &country)
-{
-	m_country = country;
-}
-
-const paf::string &MultiAccountEntry::getCountry(void) const
-{
-	return m_country;
-}
-
-void MultiAccountEntry::setLanguage(const paf::string &lang)
-{
-	m_lang = lang;
-}
-
-const paf::string &MultiAccountEntry::getLanguage(void) const
-{
-	return m_lang;
-}
-
-void MultiAccountEntry::setYob(SceInt32 yob)
-{
-	m_yob = yob;
-}
-
-SceInt32 MultiAccountEntry::getYob(void) const
-{
-	return m_yob;
-}
-
-void MultiAccountEntry::setMob(SceInt32 mob)
-{
-	m_mob = mob;
-}
-
-SceInt32 MultiAccountEntry::getMob(void) const
-{
-	return m_mob;
-}
-
-void MultiAccountEntry::setDob(SceInt32 dob)
-{
-	m_dob = dob;
+	return m_entries.at(index)->saveName();
 }

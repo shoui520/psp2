@@ -27,8 +27,8 @@ using namespace paf;
 using namespace paf::common;
 using namespace paf::job;
 
-PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::Buffer>,
-			      paf::allocator<paf::common::SharedPtr<paf::Buffer> >)
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::HeapAllocBuffer>,
+			      paf::allocator<paf::common::SharedPtr<paf::HeapAllocBuffer> >)
 
 #define SCE_HTTP_ERROR_NO_CONTENT_LEN	(-2143088527)
 #define SCE_HTTP_ERROR_CHUNK_ENC	(-2143088526)
@@ -147,10 +147,10 @@ int32_t HttpRequestJob::ReadFixedLength(uint32_t contentLength)
 int32_t HttpRequestJob::ReadChunked(void)
 {
 	uint32_t totalLen = 0;
-	vector<SharedPtr<Buffer> > chunks;
+	vector<SharedPtr<HeapAllocBuffer> > chunks;
 
 	for (;;) {
-		SharedPtr<Buffer> chunk = SigninExtAllocBuffer(0x4000);
+		SharedPtr<HeapAllocBuffer> chunk = SigninExtAllocBuffer(0x4000);
 		if (chunk.get() == NULL)
 			return SIGNIN_EXT_ERROR_NOMEM;
 
@@ -170,7 +170,7 @@ int32_t HttpRequestJob::ReadChunked(void)
 		return SIGNIN_EXT_ERROR_NOMEM;
 
 	char *dst = (char *)m_buffer->GetAddr();
-	for (vector<SharedPtr<Buffer> >::iterator it = chunks.begin(); it != chunks.end(); ++it) {
+	for (vector<SharedPtr<HeapAllocBuffer> >::iterator it = chunks.begin(); it != chunks.end(); ++it) {
 		uint32_t copyLen = (totalLen > 0x4000) ? 0x4000 : totalLen;
 		sce_paf_memcpy(dst, (*it)->GetAddr(), copyLen);
 		dst += copyLen;

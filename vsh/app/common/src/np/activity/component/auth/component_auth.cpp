@@ -252,6 +252,8 @@ void ComponentAuth::SetAbort()
 {
 	ActivitySimpleLock lock(GetMutex());
 
+	int wasAborted = m_aborted;
+	(void)wasAborted;
 	m_aborted = 1;
 	if (m_requestId > 0)
 		SceNpManagerTicket_A30BF29A(m_requestId);

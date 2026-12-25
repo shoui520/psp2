@@ -566,11 +566,11 @@ SceInt32 IduCheckMcJob::CheckDir(const char *path)
 				}
 			}
 			if (!matched) {
-				paf::string prefix = fullPath + "/";
 				for (int i = 0; s_allowedFiles[i].path != NULL; ++i) {
 					if (!m_isIdu && s_allowedFiles[i].iduOnly == 1)
 						continue;
-					if (sce_paf_strncmp(prefix.c_str(), s_allowedFiles[i].path,
+					if (sce_paf_strncmp((fullPath + "/").c_str(),
+							    s_allowedFiles[i].path,
 							    fullPath.size() + 1) == 0) {
 						matched = true;
 						break;

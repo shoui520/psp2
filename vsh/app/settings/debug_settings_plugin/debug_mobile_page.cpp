@@ -14,6 +14,8 @@
 #include <registry_data_accessor.h>
 #include <telephony_internal.h>
 #include <vshbridge.h>
+#include "../common/encoded_text.h"
+#include "../common/widget_cast.h"
 
 extern "C" {
 int SceShellUtil_636544FB(int flags);
@@ -50,7 +52,7 @@ private:
 	bool m_triggered;
 };
 
-static paf::common::SharedPtr<DebugSecretKeyListener> s_secretKeyListener;
+static paf::common::SharedPtr<paf::inputdevice::InputListener> s_secretKeyListener;
 static SceInt32 s_carrierTestInfoDetail = 0;
 
 static void onSecretKeyTriggered(void)
@@ -82,7 +84,7 @@ bool DebugMobilePage::onPageInit(const char *pageId, SceInt32 mode, paf::ui::Sce
 	}
 	if (sce_paf_strcmp(pageId, "id_mobile_telephony_registry") == 0) {
 		if (!isDebugMenuAllowed(1) && mode == 0) {
-			paf::common::SharedPtr<DebugSecretKeyListener> listener(
+			paf::common::SharedPtr<paf::inputdevice::InputListener> listener(
 				new DebugSecretKeyListener(DEBUG_SECRET_KEY_MASK, onSecretKeyTriggered));
 			s_secretKeyListener = listener;
 		}
@@ -97,10 +99,8 @@ bool DebugMobilePage::onPageActivate(const char *pageId, SceInt32 mode, paf::ui:
 	(void)scene;
 	if (sce_paf_strcmp(pageId, "id_mobile_telephony_registry") != 0)
 		return false;
-	if (!isDebugMenuAllowed(1)) {
-		paf::common::SharedPtr<paf::inputdevice::InputListener> base(s_secretKeyListener);
-		paf::inputdevice::AddInputListener(base);
-	}
+	if (!isDebugMenuAllowed(1))
+		paf::inputdevice::AddInputListener(s_secretKeyListener);
 	return true;
 }
 
@@ -110,8 +110,7 @@ bool DebugMobilePage::onPageDeactivate(const char *pageId, SceInt32 mode, paf::u
 	if (sce_paf_strcmp(pageId, "id_mobile_telephony_registry") != 0)
 		return false;
 	if (!isDebugMenuAllowed(1) && s_secretKeyListener.get() != NULL) {
-		paf::common::SharedPtr<paf::inputdevice::InputListener> base(s_secretKeyListener);
-		paf::inputdevice::DelInputListener(base);
+		paf::inputdevice::DelInputListener(s_secretKeyListener);
 		if (mode == 1)
 			s_secretKeyListener.reset();
 	}
@@ -132,7 +131,8 @@ bool DebugMobilePage::onCheckVisible(SceInt32 *outErr, const char *elementId, bo
 		     sce_paf_strcmp(suffix, "antenna_disp_type") == 0 ||
 		     sce_paf_strcmp(suffix, "uid") == 0) &&
 		    s_secretKeyListener.get() != NULL) {
-			*outVisible = s_secretKeyListener->isTriggered();
+			*outVisible = static_cast<DebugSecretKeyListener *>(s_secretKeyListener.get())
+					      ->isTriggered();
 		}
 	}
 	return true;
@@ -183,22 +183,17 @@ bool DebugMobilePage::onPostCreate(SceInt32 *outErr, const char *elementId, paf:
 		sce_paf_memset(lineBuf, 0, 0x101);
 		if (sceTelephonyInternalGetCarrierTestInfo(lineBuf) != 0 || sce_paf_strlen(lineBuf) == 0)
 			break;
-		if (text.size() + sce_paf_strlen(lineBuf) <= 0x1000)
-			text.append(lineBuf);
+		if (text.size() + sce_paf_strlen(lineBuf) <= 0x1000) {
+			paf::string line(lineBuf);
+			text.append(line.c_str(), line.size());
+		}
 	}
 	sce_paf_free(lineBuf);
 
-	paf::ui::Text *infoText = NULL;
-	if (widget->FindChild(paf::IDParam(DEBUG_ID_INFO_TEXT), 0) != NULL) {
-		paf::ui::Widget *child = widget->FindChild(paf::IDParam(DEBUG_ID_INFO_TEXT), 0);
-		if (child->IsInherit(paf::ui::Text::TypeName()))
-			infoText = static_cast<paf::ui::Text *>(widget->FindChild(paf::IDParam(DEBUG_ID_INFO_TEXT), 0));
-	}
-	if (infoText != NULL) {
-		paf::wstring wstr;
-		paf::common::Utf8ToUtf16(text, &wstr);
-		infoText->SetString(wstr);
-	}
+	paf::ui::Text *infoText = SETTINGS_WIDGET_CAST(paf::ui::Text,
+		widget->FindChild(paf::IDParam(DEBUG_ID_INFO_TEXT), 0));
+	if (infoText != NULL)
+		infoText->SetString(EncodedText(text).utf16());
 	return true;
 }
 

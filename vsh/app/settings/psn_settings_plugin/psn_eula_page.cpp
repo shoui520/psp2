@@ -13,7 +13,7 @@
 
 extern "C" {
 void ScePafMisc_28BE7C38(paf::HttpFile *self,
-	const paf::common::SharedPtr<paf::HttpFileReaderContext> &context);
+	paf::common::SharedPtr<paf::HttpFileReaderContext> context);
 paf::common::SharedPtr<paf::HttpFileReaderContext> ScePafMisc_84A50E1F(SceSize capacity);
 }
 
@@ -46,29 +46,6 @@ static paf::common::SharedPtr<paf::File> eulaCreateHttpFileCb(const char *path, 
 	return paf::common::SharedPtr<paf::File>(file);
 }
 
-static void initCacheImageOption(paf::cache::CacheImage::Option &opt)
-{
-	opt.auto_delete = true;
-	opt.retry = true;
-	opt.retry_count = -1;
-	opt.reserved = true;
-	opt.read_size = 0;
-	opt.read_offset = 0;
-	opt.max_size_kb = 0;
-	opt.open_func = eulaCreateHttpFileCb;
-	opt.open_userdata = NULL;
-	opt.sub_rect = paf::image::ImageRect(0, 0, 0, 0);
-	opt.scale.w = 0;
-	opt.scale.h = 0;
-	opt.resize_type = static_cast<paf::image::ImageResizeType>(0);
-	opt.direct_load = true;
-	opt.image_order = static_cast<ImageOrder>(0);
-	opt.image_order_param = -1;
-	opt.check_image = NULL;
-	opt.check_image_userdata = NULL;
-	opt.surface_flag = false;
-}
-
 class EulaScrollBarController : public paf::ui::ScrollViewScrollBarController {
 public:
 	EulaScrollBarController() {}
@@ -84,16 +61,6 @@ public:
 	}
 };
 
-class EulaHttpCb : public PsnHttpCallback {
-public:
-	EulaHttpCb(PsnEulaPage *page, bool isCount) : m_page(page), m_isCount(isCount) {}
-	virtual ~EulaHttpCb() {}
-	virtual void onHttpComplete(SceInt32 result, const void *data, SceSize size);
-
-	PsnEulaPage *m_page;
-	bool m_isCount;
-};
-
 class PsnEulaPage : public PsnPageHandlerBase {
 public:
 	PsnEulaPage();
@@ -102,7 +69,7 @@ public:
 	virtual void onPageInit(void);
 	virtual void onPageResume(void);
 	virtual void onPageClose(void);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 
 	void buildUrl(paf::string *outUrl, const char *country, const char *docName,
 		const char *lang, SceInt32 pageNum);
@@ -114,8 +81,8 @@ public:
 	void onRichTextImageNeedSize(paf::ui::Event *e);
 	void onRichTextItemNeed(paf::ui::Event *e);
 	void onRichTextLayoutComplete(paf::ui::Event *e);
-	void onCountFetched(SceInt32 result, const char *data);
-	void onHtmlFetched(SceInt32 result, const char *data);
+	void onCountFetched(PsnHttpJobItem *job, SceInt32 result, void *userdata);
+	void onHtmlFetched(PsnHttpJobItem *job, SceInt32 result, void *userdata);
 	void onDecline(paf::ui::Event *e);
 	void onAccept(paf::ui::Event *e);
 
@@ -150,7 +117,7 @@ PsnEulaPage::PsnEulaPage()
 	m_imageCache = psnImageCacheCreate(&param);
 	psnImageCacheSetCallback(m_imageCache,
 		new PsnImageCacheMemberCallback<PsnEulaPage>(this, &PsnEulaPage::onCacheImageLoaded));
-	m_cacheMgr = static_cast<paf::cache::CacheManager *>(psnImageCacheGetHandle(m_imageCache));
+	m_cacheMgr = psnImageCacheGetHandle(m_imageCache);
 }
 
 PsnEulaPage::~PsnEulaPage()
@@ -175,10 +142,7 @@ void PsnEulaPage::onPageInit(void)
 	UIManager::hideBackButton();
 	psnAccountManagerSetLocale(s_eulaLocale);
 	if (g_psnPlugin != NULL) {
-		paf::IDParam id(0x7BD1C964u); /* msg_tosua_pp */
-		const wchar_t *str = g_psnPlugin->GetString(id);
-		paf::wstring ws(str != NULL ? str : L"");
-		m_titleText = ws;
+		m_titleText = paf::wstring(g_psnPlugin->GetString(paf::IDParam(0x7BD1C964u))); /* msg_tosua_pp */
 	}
 }
 
@@ -206,19 +170,11 @@ void PsnEulaPage::buildUrl(paf::string *outUrl, const char *country, const char 
 	const char *lang, SceInt32 pageNum)
 {
 	*outUrl = "http://legaldoc.dl.playstation.net/ps3-eula/psn/";
-	paf::string lowerCountry(country != NULL ? country : "");
-	for (SceSize i = 0; i < lowerCountry.size(); ++i) {
-		char c = lowerCountry[i];
-		if (c >= 'A' && c <= 'Z')
-			lowerCountry[i] = static_cast<char>(c + 32);
-	}
-	outUrl->append(lowerCountry.c_str(), lowerCountry.size());
+	outUrl->append(psnToLower(country));
 	*outUrl += "_";
-	if (docName != NULL)
-		*outUrl += docName;
+	*outUrl += docName;
 	*outUrl += "_";
-	if (lang != NULL)
-		*outUrl += lang;
+	*outUrl += lang;
 	if (pageNum < 0) {
 		*outUrl += ".dat";
 	} else if (pageNum == 0) {
@@ -233,53 +189,54 @@ void PsnEulaPage::buildUrl(paf::string *outUrl, const char *country, const char 
 void PsnEulaPage::requestEulaPage(void)
 {
 	paf::string url;
-	SceInt32 pageNum = (m_totalPages < 0) ? -1 : m_currentPage;
+	PsnHttpCallback *cb;
+	SceInt32 pageNum;
+	if (m_totalPages < 0) {
+		pageNum = -1;
+		cb = new PsnHttpMemberCallback<PsnEulaPage>(this, &PsnEulaPage::onCountFetched);
+	} else {
+		pageNum = m_currentPage;
+		cb = new PsnHttpMemberCallback<PsnEulaPage>(this, &PsnEulaPage::onHtmlFetched);
+	}
 	buildUrl(&url, psnAccountManagerGetCountryCode(), "tosua_privacy", s_eulaLangBuf, pageNum);
-	if (g_psnPageHttpClient != NULL)
-		g_psnPageHttpClient->request(url.c_str(), 0, new EulaHttpCb(this, m_totalPages < 0));
+	g_psnPageHttpClient->request(url.c_str(), 0, cb);
 }
 
 void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 {
 	paf::ui::Box *box = static_cast<paf::ui::Box *>(container);
 	box->SetLayoutType(paf::ui::Box::LAYOUT_MANUAL);
+	box->SetOrigin(0, 0, 0, NULL);
 	paf::ui::Box::LayoutVars vars = box->m_layout_vars;
 	vars.boundary_mode_x = false;
 	box->SetLayoutVars(vars);
 
-	if (g_psnPlugin == NULL)
-		return;
-	paf::IDParam tmplId(0xB1987A73u);
-	paf::Plugin::TemplateOpenParam openParam;
-	if (g_psnPlugin->TemplateOpen(container, tmplId, openParam) != 0)
+	if (g_psnPlugin->TemplateOpen(container, paf::IDParam(0xB1987A73u),
+				      paf::Plugin::TemplateOpenParam()) != 0)
 		return;
 
-	paf::IDParam rtId(0xE9B9C88Bu); /* rich_text */
-	m_richText = static_cast<paf::ui::RichText *>(container->FindChild(rtId, 0));
+	m_richText = static_cast<paf::ui::RichText *>(
+		container->FindChild(paf::IDParam(0xE9B9C88Bu), 0)); /* rich_text */
 	if (m_richText == NULL)
 		return;
-	m_richText->SetScrollBarController(new EulaScrollBarController());
-
-	paf::IDParam langBaseId(0x00900E9Au); /* lang_base */
-	paf::ui::Widget *langBase = container->FindChild(langBaseId, 0);
-	if (langBase != NULL)
-		langBase->DeleteEventCallback(0, NULL, NULL);
-
-	paf::IDParam btnBaseId(0x67B23A7Cu); /* button_base */
-	m_buttonBase = container->FindChild(btnBaseId, 0);
-
-	paf::IDParam notAcceptId(0x43014FF2u); /* not_accept_button */
-	paf::ui::Widget *notAcceptBtn = container->FindChild(notAcceptId, 0);
-
-	paf::IDParam acceptId(0x2A371B86u); /* accept_button */
-	m_acceptButton = container->FindChild(acceptId, 0);
-
-	paf::IDParam scrollId(0xD2C8F0C2u); /* scrollbar */
-	m_scrollBar = container->FindChild(scrollId, 0);
-
-	paf::IDParam busyId(0xDCF8BB0Cu);
-	m_busyIndicator = static_cast<paf::ui::BusyIndicator *>(container->FindChild(busyId, 0));
+	container->FindChild(paf::IDParam(0x00900E9Au), 0)->DestroyWidget(); /* lang_base */
+	m_buttonBase = container->FindChild(paf::IDParam(0x67B23A7Cu), 0); /* button_base */
+	paf::ui::Widget *notAcceptBtn =
+		container->FindChild(paf::IDParam(0x43014FF2u), 0); /* not_accept_button */
+	m_acceptButton = container->FindChild(paf::IDParam(0x2A371B86u), 0); /* accept_button */
+	m_scrollBar = container->FindChild(paf::IDParam(0xD2C8F0C2u), 0); /* scrollbar */
+	m_busyIndicator = static_cast<paf::ui::BusyIndicator *>(
+		container->FindChild(paf::IDParam(0xDCF8BB0Cu), 0));
 	if (m_busyIndicator != NULL) {
+		m_richText->m_no_list_type = true;
+		m_richText->m_margin_x = 12.0f;
+		m_richText->m_margin_y = m_buttonBase->GetSize(0)->extract_y();
+		m_scrollBar->SetParent(m_pageWidget, NULL, 0);
+		m_scrollBar->SetAnchor(2, m_scrollBar->m_anchor_y, m_scrollBar->m_anchor_z, NULL);
+		m_scrollBar->SetAlign(2, m_scrollBar->m_align_y, m_scrollBar->m_align_z, NULL);
+		m_scrollBar->SetPos(paf::math::v4(-24.0f, -40.0f, 0.0f, 0.0f));
+		m_richText->SetScrollBarController(new EulaScrollBarController());
+		m_richText->SetHorizontalScrollBar(NULL);
 		m_richText->Clear();
 		m_richText->AddEventListener(0x00100006,
 			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextImageError), false);
@@ -289,14 +246,13 @@ void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextItemNeed), false);
 		m_richText->AddEventListener(paf::ui::RichText::CB_RICH_TEXT_FINISH_LAYOUT,
 			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onRichTextLayoutComplete), false);
-		if (notAcceptBtn != NULL) {
-			notAcceptBtn->AddEventListener(0x10000008,
-				new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onDecline), false);
-		}
-		if (m_acceptButton != NULL) {
-			m_acceptButton->AddEventListener(0x10000008,
-				new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onAccept), false);
-		}
+		notAcceptBtn->AddEventListener(0x10000008,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onDecline), false);
+		m_acceptButton->AddEventListener(0x10000008,
+			new PsnMemberEventListener<PsnEulaPage>(this, &PsnEulaPage::onAccept), false);
+		paf::math::v4 color = m_busyIndicator->GetColor();
+		color.set_w(1.0f);
+		m_busyIndicator->SetColor(color);
 		m_busyIndicator->Start();
 	}
 }
@@ -304,10 +260,8 @@ void PsnEulaPage::setupRichText(paf::ui::Widget *container)
 void PsnEulaPage::loadRichTextImage(const paf::string &url, SceInt32 itemIdx)
 {
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-	paf::cache::CacheImage::Option opt;
-	initCacheImageOption(opt);
-	paf::string key(url.c_str());
-	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	PsnImageOption opt(eulaCreateHttpFileCb);
+	SceInt32 ret = m_cacheMgr->CreateCache(url.c_str(), img, &opt, NULL, NULL);
 	if (ret == 0)
 		m_richText->SetDrawObjMaskBit(&img, itemIdx, 0);
 }
@@ -353,10 +307,8 @@ void PsnEulaPage::onRichTextImageNeedSize(paf::ui::Event *e)
 		return;
 	}
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-	paf::cache::CacheImage::Option opt;
-	initCacheImageOption(opt);
-	paf::string key(url.c_str());
-	SceInt32 ret = m_cacheMgr->CreateCache(key, img, &opt, NULL, NULL);
+	PsnImageOption opt(eulaCreateHttpFileCb);
+	SceInt32 ret = m_cacheMgr->CreateCache(url.c_str(), img, &opt, NULL, NULL);
 	if (ret == 0)
 		m_pendingImgs[imgIdx] = url;
 }
@@ -378,9 +330,7 @@ void PsnEulaPage::onRichTextLayoutComplete(paf::ui::Event *)
 	m_busyIndicator->SetColor(col, new paf::Timer(150.0f), 0x10001, 0, 0.0f, NULL, NULL);
 	m_busyIndicator->Stop();
 	if (m_currentPage > 0) {
-		paf::IDParam id(0xAC29B742u); /* msg_accept */
-		const wchar_t *str = g_psnPlugin->GetString(id);
-		paf::wstring ws(str != NULL ? str : L"");
+		paf::wstring ws(g_psnPlugin->GetString(paf::IDParam(0xAC29B742u))); /* msg_accept */
 		wchar_t suffix[16];
 		sce_paf_swprintf(suffix, 16, L" (%d/%d)", m_currentPage, m_totalPages);
 		ws.append(suffix, sce_paf_wcslen(suffix));
@@ -390,53 +340,43 @@ void PsnEulaPage::onRichTextLayoutComplete(paf::ui::Event *)
 	m_buttonBase->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 }
 
-void PsnEulaPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnEulaPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
 	if (sce_paf_strcmp(elementId, "eula_list") == 0) {
 		setupRichText(widget);
 		requestEulaPage();
 	}
+	return 0;
 }
 
-void PsnEulaPage::onCountFetched(SceInt32 result, const char *data)
+void PsnEulaPage::onCountFetched(PsnHttpJobItem *job, SceInt32 result, void *)
 {
 	if (result == static_cast<SceInt32>(0x80AF50B4u)) {
 		m_totalPages = 0;
 		m_currentPage = 0;
 		requestEulaPage();
-		return;
+	} else if (result < 0) {
+		psnShowErrorDialog(result, new PsnPageDialogHandler(this, &PsnPageHandlerBase::popPage));
+	} else {
+		paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+		m_totalPages = sce_paf_strtol(static_cast<const char *>(body->GetAddr()), NULL, 0);
+		m_currentPage = (m_totalPages != 0) ? 1 : 0;
+		requestEulaPage();
 	}
-	if (result < 0) {
-		psnShowErrorDialog(result, NULL);
-		psnPopPage(this);
-		return;
-	}
-	m_totalPages = (data != NULL) ? sce_paf_strtol(data, NULL, 0) : 0;
-	m_currentPage = (m_totalPages != 0) ? 1 : 0;
-	requestEulaPage();
 }
 
-void PsnEulaPage::onHtmlFetched(SceInt32 result, const char *data)
+void PsnEulaPage::onHtmlFetched(PsnHttpJobItem *job, SceInt32 result, void *)
 {
 	if (result < 0) {
-		psnShowErrorDialog(result, NULL);
-		psnPopPage(this);
-		return;
-	}
-	if (m_richText != NULL && data != NULL) {
-		m_richText->Clear();
-		m_richText->SetCText(data, sce_paf_strlen(data));
-	}
-	if (m_busyIndicator != NULL)
-		m_busyIndicator->Stop();
-	if (m_currentPage > 0 && m_acceptButton != NULL && g_psnPlugin != NULL) {
-		paf::IDParam id(0xAC29B742u); /* msg_accept */
-		const wchar_t *str = g_psnPlugin->GetString(id);
-		paf::wstring ws(str != NULL ? str : L"");
-		wchar_t suffix[16];
-		sce_paf_swprintf(suffix, 16, L" (%d/%d)", m_currentPage, m_totalPages);
-		ws.append(suffix, sce_paf_wcslen(suffix));
-		m_acceptButton->SetString(ws);
+		psnShowErrorDialog(result, new PsnPageDialogHandler(this, &PsnPageHandlerBase::popPage));
+	} else if (m_richText != NULL) {
+		paf::common::SharedPtr<paf::Buffer> body = job->getBody();
+		if (body.get() != NULL) {
+			m_richText->Clear();
+			m_cacheMgr->MakeSpaceSurfacePool();
+			const char *html = static_cast<const char *>(body->GetAddr());
+			m_richText->SetCText(html, sce_paf_strlen(html));
+		}
 	}
 }
 
@@ -445,39 +385,26 @@ void PsnEulaPage::onDecline(paf::ui::Event *)
 	psnAccountManagerSetLocale(psnAccountManagerGetLocale());
 	if (s_eulaCb != NULL)
 		s_eulaCb(false);
-	psnPopPage(this);
+	popPage();
 }
 
 void PsnEulaPage::onAccept(paf::ui::Event *)
 {
 	if (m_totalPages > 0 && m_currentPage < m_totalPages) {
 		++m_currentPage;
-		if (m_richText != NULL) {
-			m_richText->DeleteEventCallback(0, NULL, NULL);
-			m_richText = NULL;
-		}
-		if (m_scrollBar != NULL) {
-			m_scrollBar->DeleteEventCallback(0, NULL, NULL);
-			m_scrollBar = NULL;
-		}
+		m_richText->DestroyWidget();
+		m_richText = NULL;
+		m_scrollBar->DestroyWidget();
+		m_scrollBar = NULL;
 		psnReloadPage();
 	} else {
 		psnAccountManagerSetLocale(psnAccountManagerGetLocale());
 		if (s_eulaCb != NULL)
 			s_eulaCb(true);
-		psnPopPage(this);
+		popPage();
 	}
 }
 
-void EulaHttpCb::onHttpComplete(SceInt32 result, const void *data, SceSize)
-{
-	if (m_page == NULL)
-		return;
-	if (m_isCount)
-		m_page->onCountFetched(result, static_cast<const char *>(data));
-	else
-		m_page->onHtmlFetched(result, static_cast<const char *>(data));
-}
 
 PsnPageHandlerBase *psnCreateEulaPage(void)
 {

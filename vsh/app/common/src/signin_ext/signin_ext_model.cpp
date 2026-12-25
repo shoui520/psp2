@@ -213,8 +213,8 @@ const wchar_t *DayField::FormatValue(int32_t value)
 
 int32_t BirthDateModel::Validate(void)
 {
-	int32_t year = m_year.GetValue();
-	int32_t month = m_month.GetValue();
+	int32_t year = GetYearField()->GetValue();
+	int32_t month = GetMonthField()->GetValue();
 	int32_t maxDay = 31;
 
 	if (month > 0 && month <= 12) {
@@ -269,19 +269,19 @@ int32_t BirthDateModel::CopyFrom(const BirthDateModel &src)
 
 int32_t BirthDateModel::SetYear(int32_t year)
 {
-	m_year.SetValue(year);
+	GetYearField()->SetValue(year);
 	return Validate();
 }
 
 int32_t BirthDateModel::SetMonth(int32_t month)
 {
-	m_month.SetValue(month);
+	GetMonthField()->SetValue(month);
 	return Validate();
 }
 
 int32_t BirthDateModel::SetDay(int32_t day)
 {
-	m_day.SetValue(day);
+	GetDayField()->SetValue(day);
 	return Validate();
 }
 
@@ -292,17 +292,17 @@ wstring BirthDateModel::FormatDisplayString(void)
 	const wchar_t *thirdDatePart;
 
 	if (m_dateFormat == 0) {
-		firstDatePart = m_year.FormatValue(m_year.m_value);
-		secondDatePart = m_month.FormatValue(m_month.m_value);
-		thirdDatePart = m_day.FormatValue(m_day.m_value);
+		firstDatePart = GetYearField()->FormatValue(m_year.m_value);
+		secondDatePart = GetMonthField()->FormatValue(m_month.m_value);
+		thirdDatePart = GetDayField()->FormatValue(m_day.m_value);
 	} else if (m_dateFormat == 1) {
-		firstDatePart = m_month.FormatValue(m_month.m_value);
-		secondDatePart = m_day.FormatValue(m_day.m_value);
-		thirdDatePart = m_year.FormatValue(m_year.m_value);
+		firstDatePart = GetMonthField()->FormatValue(m_month.m_value);
+		secondDatePart = GetDayField()->FormatValue(m_day.m_value);
+		thirdDatePart = GetYearField()->FormatValue(m_year.m_value);
 	} else {
-		firstDatePart = m_day.FormatValue(m_day.m_value);
-		secondDatePart = m_month.FormatValue(m_month.m_value);
-		thirdDatePart = m_year.FormatValue(m_year.m_value);
+		firstDatePart = GetDayField()->FormatValue(m_day.m_value);
+		secondDatePart = GetMonthField()->FormatValue(m_month.m_value);
+		thirdDatePart = GetYearField()->FormatValue(m_year.m_value);
 	}
 
 	wchar_t buf[16];
@@ -334,7 +334,9 @@ int32_t LanguageModel::GetLanguageId(int32_t index)
 
 const wchar_t *LanguageModel::GetLabel(int32_t index)
 {
-	int32_t langId = GetLanguageId(index);
+	int32_t langId = -1;
+	if (index >= 0 && index < GetCount())
+		langId = m_countryEntry->languages[index];
 	if (langId == -1)
 		return s_emptyWideStr;
 	return SigninExtGetString(IDParam(s_langResIds[langId]));
@@ -342,7 +344,9 @@ const wchar_t *LanguageModel::GetLabel(int32_t index)
 
 const char *LanguageModel::GetLanguageCode(int32_t index)
 {
-	int32_t langId = GetLanguageId(index);
+	int32_t langId = -1;
+	if (index >= 0 && index < GetCount())
+		langId = m_countryEntry->languages[index];
 	if (langId == -1)
 		return NULL;
 	return s_langCodes[langId];
@@ -353,8 +357,7 @@ int32_t LanguageModel::FindByCode(const char *langCode)
 	if (langCode == NULL || m_countryEntry == NULL)
 		return -1;
 
-	int32_t count = GetCount();
-	for (int32_t i = 0; i < count; ++i) {
+	for (int32_t i = 0; i < GetCount(); ++i) {
 		int32_t langId = m_countryEntry->languages[i];
 		if (langId >= 20)
 			langId = 1;
@@ -380,9 +383,11 @@ void PasswordField::Validate(void)
 	if (m_length == 0)
 		return;
 
-	uint32_t policyFlags = 0;
+	uint32_t policyFlags;
 	int32_t ret = SceNpCommerce2_34CDA223(40, m_buf, &policyFlags);
-	uint8_t flags = (ret < 0) ? 0x80 : (uint8_t)policyFlags;
+	uint8_t flags = (uint8_t)policyFlags;
+	if (ret < 0)
+		flags = 0x80;
 
 	if ((flags & 0x02) != 0)
 		m_ruleFlags |= 0x01;
@@ -396,7 +401,7 @@ void PasswordField::Validate(void)
 		m_ruleFlags |= 0x10;
 
 	if (m_ruleFlags == 0x10) {
-		m_errorCode = SIGNIN_EXT_ERROR_PW_INVALID_CHAR;
+		m_errorCode = SIGNIN_EXT_ERROR_INVALID_CHARACTER;
 	} else if (m_ruleFlags != 0) {
 		m_errorCode = SIGNIN_EXT_ERROR_PW_POLICY;
 	} else {
@@ -464,7 +469,6 @@ PasswordChangeModel::PasswordChangeModel()
 	: m_signInId(63, 6),
 	  m_currentPassword(30, 7),
 	  m_onlineId(16, 4),
-	  m_accountId(0),
 	  m_countryCode(0),
 	  m_newPassword(),
 	  m_confirmPassword()
@@ -486,8 +490,8 @@ int32_t PasswordChangeModel::LoadFromCommerceAccount(const SceNpCommerce2Account
 	m_accountId = info->accountId;
 	m_countryCode = 0;
 	if (info->countryCode != NULL) {
-		m_countryCode = ((uint32_t)(uint8_t)info->countryCode[0] | 0x20U) |
-				(((uint32_t)(uint8_t)info->countryCode[1] | 0x20U) << 8);
+		m_countryCodeChars[0] = (char)(info->countryCode[0] | 0x20);
+		m_countryCodeChars[1] = (char)(info->countryCode[1] | 0x20);
 	}
 
 	int32_t langId = SigninExtFindLanguageIndex(info->languageCode);

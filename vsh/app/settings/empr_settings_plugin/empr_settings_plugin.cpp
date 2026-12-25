@@ -36,6 +36,8 @@
 extern "C" {
 #include <driver/mtpif.h>
 #include <fat_format_internal.h>
+#include "../common/encoded_text.h"
+#include "../common/widget_cast.h"
 int sceUsbstorVStorSetDeviceInfo(const char *product, const char *revision);
 int sceUsbstorVStorSetImgFilePath(const char *path);
 int sceUsbstorVStorStart(int type);
@@ -134,30 +136,6 @@ static SceUInt32 *s_formatWrittenPtr = NULL;
 static SceUInt32 s_truncateStep = 0;
 static SceInt32 s_formatPhase = 0;
 
-struct EmprEncodedString {
-	paf::common::EncodedString str;
-
-	EmprEncodedString(const char *s)
-	{
-		ScePafMisc_C11CB5E4(&str, s, 1);
-	}
-
-	~EmprEncodedString()
-	{
-		ScePafMisc_B45A7521(&str);
-	}
-
-	const char *c_str()
-	{
-		return ScePafMisc_A7C6AF5C(&str);
-	}
-
-	const wchar_t *w_str()
-	{
-		return ScePafMisc_53948F03(&str);
-	}
-};
-
 static SceInt32 emprExportCancelCb(void *)
 {
 	return 0;
@@ -250,8 +228,7 @@ SceInt32 emprTruncateImageFile(SceOff size)
 
 	sceIoClose(fd);
 
-	SceFiosOpAttr attr;
-	sce_paf_memset(&attr, 0, sizeof(attr));
+	SceFiosOpAttr attr = {0};
 	SceFiosOp op = 0;
 	for (SceInt32 i = 1; i <= 10; i++) {
 		SceFiosSize curLen = (SceFiosSize)((float)size * ((float)i / 10.0f));
@@ -377,8 +354,8 @@ static void emprCancelButtonCb(int, paf::ui::Handler *, paf::ui::Event *, void *
 
 static void emprShellEventCb(int, int, int, void *)
 {
-	EmprEncodedString enc("Connect this system to a PC or a PS3\xe2\x84\xa2 system using a USB cable");
-	paf::wstring text(enc.w_str());
+	EncodedText enc("Connect this system to a PC or a PS3\xe2\x84\xa2 system using a USB cable");
+	paf::wstring text(enc.utf16());
 	s_mscCtx.statusText->SetString(text);
 	sceShellUtilRegisterEventHandler(NULL, NULL);
 }
@@ -484,8 +461,8 @@ public:
 		sceUdcdGetDeviceState(&state);
 		if (state.activation == SCE_UDCD_STATUS_ACTIVATED) {
 			if (s_waitTicks == s_waitCounter) {
-				EmprEncodedString enc("Please wait...");
-				paf::wstring str(enc.w_str());
+				EncodedText enc("Please wait...");
+				paf::wstring str(enc.utf16());
 				m_ctx->statusText->SetString(str);
 				s_mscState = 1;
 				s_waitCounter = 0;
@@ -522,8 +499,8 @@ public:
 					 prodBuf,
 					 (double)((float)(100 * s_waitTicks) / 1000.0f),
 					 s_imgFilePath);
-			EmprEncodedString enc(msgBuf);
-			paf::wstring str(enc.w_str());
+			EncodedText enc(msgBuf);
+			paf::wstring str(enc.utf16());
 			m_ctx->statusText->SetString(str);
 			s_mscState = 2;
 		}
@@ -693,24 +670,15 @@ void emprStartMscPage(paf::ui::Widget *widget)
 	plugin->TemplateOpen(widget, paf::IDParam(EMPR_TEMPLATE_PROGRESS),
 			     paf::Plugin::TemplateOpenParam());
 
-	paf::ui::Widget *barWidget = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0);
-	s_mscCtx.progressBar = (barWidget != NULL && barWidget->IsInherit(paf::ui::ProgressBar::TypeName()))
-		? static_cast<paf::ui::ProgressBar *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0))
-		: NULL;
+	s_mscCtx.progressBar = SETTINGS_WIDGET_CAST(paf::ui::ProgressBar, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0));
 
-	paf::ui::Widget *progText = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0);
-	s_mscCtx.progressText = (progText != NULL && progText->IsInherit(paf::ui::Text::TypeName()))
-		? static_cast<paf::ui::Text *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0))
-		: NULL;
+	s_mscCtx.progressText = SETTINGS_WIDGET_CAST(paf::ui::Text, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0));
 
-	paf::ui::Widget *statText = widget->FindChild(paf::IDParam(EMPR_WIDGET_STATUS_TEXT), 0);
-	s_mscCtx.statusText = (statText != NULL && statText->IsInherit(paf::ui::Text::TypeName()))
-		? static_cast<paf::ui::Text *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_STATUS_TEXT), 0))
-		: NULL;
+	s_mscCtx.statusText = SETTINGS_WIDGET_CAST(paf::ui::Text, widget->FindChild(paf::IDParam(EMPR_WIDGET_STATUS_TEXT), 0));
 
 	{
-		EmprEncodedString enc("Building database...");
-		paf::wstring str(enc.w_str());
+		EncodedText enc("Building database...");
+		paf::wstring str(enc.utf16());
 		s_mscCtx.progressText->SetString(str);
 	}
 
@@ -801,19 +769,13 @@ void emprCreatePartitionPage(paf::ui::Widget *widget, SceInt64 size)
 	plugin->TemplateOpen(widget, paf::IDParam(EMPR_TEMPLATE_PROGRESS),
 			     paf::Plugin::TemplateOpenParam());
 
-	paf::ui::Widget *barWidget = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0);
-	s_createCtx.progressBar = (barWidget != NULL && barWidget->IsInherit(paf::ui::ProgressBar::TypeName()))
-		? static_cast<paf::ui::ProgressBar *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0))
-		: NULL;
+	s_createCtx.progressBar = SETTINGS_WIDGET_CAST(paf::ui::ProgressBar, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0));
 
-	paf::ui::Widget *progText = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0);
-	s_createCtx.progressText = (progText != NULL && progText->IsInherit(paf::ui::Text::TypeName()))
-		? static_cast<paf::ui::Text *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0))
-		: NULL;
+	s_createCtx.progressText = SETTINGS_WIDGET_CAST(paf::ui::Text, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0));
 
 	{
-		EmprEncodedString enc("Creating ...");
-		paf::wstring str(enc.w_str());
+		EncodedText enc("Creating ...");
+		paf::wstring str(enc.utf16());
 		s_createCtx.progressText->SetString(str);
 	}
 
@@ -911,19 +873,13 @@ void emprDeletePartitionPage(paf::ui::Widget *widget)
 	plugin2->TemplateOpen(widget, paf::IDParam(EMPR_TEMPLATE_PROGRESS),
 			      paf::Plugin::TemplateOpenParam());
 
-	paf::ui::Widget *barWidget = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0);
-	s_deleteCtx.progressBar = (barWidget != NULL && barWidget->IsInherit(paf::ui::ProgressBar::TypeName()))
-		? static_cast<paf::ui::ProgressBar *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0))
-		: NULL;
+	s_deleteCtx.progressBar = SETTINGS_WIDGET_CAST(paf::ui::ProgressBar, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESSBAR), 0));
 
-	paf::ui::Widget *progText = widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0);
-	s_deleteCtx.progressText = (progText != NULL && progText->IsInherit(paf::ui::Text::TypeName()))
-		? static_cast<paf::ui::Text *>(widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0))
-		: NULL;
+	s_deleteCtx.progressText = SETTINGS_WIDGET_CAST(paf::ui::Text, widget->FindChild(paf::IDParam(EMPR_WIDGET_PROGRESS_TEXT), 0));
 
 	{
-		EmprEncodedString enc("Deleting..");
-		paf::wstring str(enc.w_str());
+		EncodedText enc("Deleting..");
+		paf::wstring str(enc.utf16());
 		s_deleteCtx.progressText->SetString(str);
 	}
 
@@ -951,9 +907,8 @@ static void onEmprPageInit(const char *pageId, SceInt32 flags, paf::ui::Scene *)
 			emprUpdateMediaIdPath();
 		} else {
 			paf::Plugin *plugin = paf::Plugin::Find("empr_settings_plugin");
-			paf::wstring msg(L"This function is not allowed on this device.");
-			paf::wstring title;
-			SceCommonGuiDialog_6CE14F66(plugin, title, msg,
+			SceCommonGuiDialog_6CE14F66(plugin, paf::wstring(),
+						    paf::wstring(L"This function is not allowed on this device."),
 						    &SceCommonGuiDialog_AF75CA6D,
 						    emprNotAllowedDialogCb, NULL);
 		}
@@ -1007,50 +962,48 @@ static SceInt32 onEmprGetValue(const char *elementId, Element *element)
 	emprCalcPartitionSizes(s_partitionRatios.ratio, &s_partitionInfos, 3);
 
 	if (sce_paf_strcmp(elementId, "id_create_partition_low") == 0) {
-		char buf[0x100] = "";
+		char buf[0x100] = {0};
 		if (s_useAppUtil != 1)
 			formatPartitionTitle(s_partitionInfos[0], buf, sizeof(buf));
-		EmprEncodedString enc(buf);
-		SceAppSettings_5FD4997E(element, "title", enc.c_str());
+		EncodedText enc(buf);
+		SceAppSettings_5FD4997E(element, "title", enc.utf8());
 	}
 	if (sce_paf_strcmp(elementId, "id_create_partition_middle") == 0) {
-		char buf[0x100] = "";
+		char buf[0x100] = {0};
 		if (s_useAppUtil != 1)
 			formatPartitionTitle(s_partitionInfos[1], buf, sizeof(buf));
-		EmprEncodedString enc(buf);
-		SceAppSettings_5FD4997E(element, "title", enc.c_str());
+		EncodedText enc(buf);
+		SceAppSettings_5FD4997E(element, "title", enc.utf8());
 	}
 	if (sce_paf_strcmp(elementId, "id_create_partition_high") == 0) {
-		char buf[0x100] = "";
+		char buf[0x100] = {0};
 		if (s_useAppUtil != 1)
 			formatPartitionTitle(s_partitionInfos[2], buf, sizeof(buf));
-		EmprEncodedString enc(buf);
-		SceAppSettings_5FD4997E(element, "title", enc.c_str());
+		EncodedText enc(buf);
+		SceAppSettings_5FD4997E(element, "title", enc.utf8());
 	}
 	if (sce_paf_strcmp(elementId, "id_start_msc") == 0) {
-		EmprEncodedString enc("Start MSC");
-		SceAppSettings_5FD4997E(element, "title", enc.c_str());
+		EncodedText enc("Start MSC");
+		SceAppSettings_5FD4997E(element, "title", enc.utf8());
 	}
 	if (sce_paf_strcmp(elementId, "id_productid_str") == 0) {
-		char buf[0x10];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[0x10] = {0};
 		sce_paf_snprintf(buf, sizeof(buf), "%d", s_productId);
 		SceAppSettings_736A13B1(element, buf);
 	}
 	if (sce_paf_strcmp(elementId, "id_wait_str") == 0) {
-		char buf[0x10];
-		sce_paf_memset(buf, 0, sizeof(buf));
+		char buf[0x10] = {0};
 		sce_paf_snprintf(buf, sizeof(buf), "%2.1f [sec]",
 				 (double)(((float)s_waitTicks * 100.0f) / 1000.0f));
 		SceAppSettings_736A13B1(element, buf);
 	}
 	if (sce_paf_strcmp(elementId, "id_filename_str") == 0) {
-		char buf[0x80] = "";
+		char buf[0x80] = {0};
 		sce_paf_snprintf(buf, sizeof(buf), "%s", s_imgFilePath);
 		SceAppSettings_736A13B1(element, buf);
 	}
 	if (sce_paf_strcmp(elementId, "id_useapputil") == 0) {
-		char buf[0x80] = "";
+		char buf[0x80] = {0};
 		if (s_useAppUtil == 1)
 			sce_paf_snprintf(buf, sizeof(buf), "on");
 		else
@@ -1079,8 +1032,8 @@ static SceInt32 onEmprPostCreate(const char *elementId, paf::ui::Widget *widget)
 			btn = static_cast<paf::ui::Button *>(widget);
 
 		{
-			EmprEncodedString enc("Cancel");
-			paf::wstring str(enc.w_str());
+			EncodedText enc("Cancel");
+			paf::wstring str(enc.utf16());
 			btn->SetString(str);
 		}
 

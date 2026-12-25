@@ -62,7 +62,7 @@ int AppSettingsDataAccessor::getString(const char *key, char *buf, SceSize size,
 	return SceAppSettings_1E1BE36B(m_settings, key, buf, size, NULL);
 }
 
-int AppSettingsDataAccessor::getInt(const char *key, SceInt32 *value)
+int AppSettingsDataAccessor::getInt(const char *key, SceInt32 *value, SceInt32 option)
 {
 	if (key == NULL || value == NULL)
 		return SCE_APP_SETTINGS_ERROR_INVALID_ARGUMENT;

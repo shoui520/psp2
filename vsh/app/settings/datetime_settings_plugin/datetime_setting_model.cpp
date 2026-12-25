@@ -223,33 +223,23 @@ SceInt32 DateTimeSettingsModel::LoadFromRegistry()
 	SceRegMgrKeysInfo keys[4];
 	sce_paf_memset(keys, 0, sizeof(keys));
 
-	keys[0].size = sizeof(SceRegMgrKeysInfo);
+	for (int i = 0; i < 4; ++i) {
+		keys[i].size = sizeof(SceRegMgrKeysInfo);
+		keys[i].type = 0;
+		keys[i].len = 4;
+	}
+
 	keys[0].name = "date_format";
-	keys[0].type = 2;
-	keys[0].len = 4;
-
-	keys[1].size = sizeof(SceRegMgrKeysInfo);
 	keys[1].name = "time_format";
-	keys[1].type = 2;
-	keys[1].len = 4;
-
-	keys[2].size = sizeof(SceRegMgrKeysInfo);
 	keys[2].name = "time_zone";
-	keys[2].type = 2;
-	keys[2].len = 4;
-
-	keys[3].size = sizeof(SceRegMgrKeysInfo);
 	keys[3].name = "auto_summer_time";
-	keys[3].type = 2;
-	keys[3].len = 4;
 
 	SceInt32 ret = sceRegMgrGetKeys("/CONFIG/DATE", keys, 4);
-	if (ret < 0)
-		return ret;
-
-	m_dateFormat = keys[0].value;
-	m_timeFormat = keys[1].value;
-	m_timeZone = keys[2].value;
-	m_autoSummerTime = keys[3].value;
-	return 0;
+	if (ret == 0) {
+		m_dateFormat = keys[0].value;
+		m_timeFormat = keys[1].value;
+		m_timeZone = keys[2].value;
+		m_autoSummerTime = keys[3].value;
+	}
+	return ret;
 }

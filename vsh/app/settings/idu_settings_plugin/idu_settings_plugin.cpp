@@ -8,6 +8,7 @@
 #include "idu_mc_jobs.h"
 #include "../common/bgdl_client.h"
 #include "../common/storage_util.h"
+#include "../common/widget_cast.h"
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/stdio.h>
@@ -121,36 +122,20 @@ static void onPackageCheckBoxChanged(SceInt32 eventId, paf::ui::Handler *handler
 
 	paf::ui::CheckBox *cb = (paf::ui::CheckBox *)handler;
 	paf::Plugin *plugin = paf::Plugin::Find("idu_settings_plugin");
-	paf::ui::Widget *sceneRoot = cb->m_scene;
 
-	paf::ui::Button *selectAllBtn = NULL;
-	if (sceneRoot->FindChild(paf::IDParam("download_footer_select_all"), 0) != NULL) {
-		paf::ui::Widget *w = sceneRoot->FindChild(paf::IDParam("download_footer_select_all"), 0);
-		if (w->IsInherit(paf::ui::Button::TypeName()))
-			selectAllBtn = (paf::ui::Button *)sceneRoot->FindChild(
-				paf::IDParam("download_footer_select_all"), 0);
-	}
+	paf::ui::Button *selectAllBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+		cb->m_scene->FindChild(paf::IDParam("download_footer_select_all"), 0));
 
-	paf::ui::ListView *listView = NULL;
-	if (sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0) != NULL) {
-		paf::ui::Widget *w = sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0);
-		if (w->IsInherit(paf::ui::ListView::TypeName()))
-			listView = (paf::ui::ListView *)sceneRoot->FindChild(
-				paf::IDParam(RCO_ID_LIST_VIEW), 0);
-	}
+	paf::ui::ListView *listView = SETTINGS_WIDGET_CAST(paf::ui::ListView,
+		cb->m_scene->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0));
 
 	SceUInt32 checkedCount = 0;
 	SceUInt32 uncheckedCount = 0;
 	SceUInt32 cellNum = listView->GetCellNum(0);
 	for (SceUInt32 i = 0; i < cellNum; ++i) {
 		paf::ui::ListItem *item = listView->GetListItem(0, i);
-		paf::ui::CheckBox *itemCb = NULL;
-		if (item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0) != NULL) {
-			paf::ui::Widget *w = item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0);
-			if (w->IsInherit(paf::ui::CheckBox::TypeName()))
-				itemCb = (paf::ui::CheckBox *)item->FindChild(
-					paf::IDParam(RCO_ID_CHECKBOX), 0);
-		}
+		paf::ui::CheckBox *itemCb = SETTINGS_WIDGET_CAST(paf::ui::CheckBox,
+			item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0));
 		if (itemCb->IsChecked())
 			++checkedCount;
 		else
@@ -174,7 +159,7 @@ static void onPackageCheckBoxChanged(SceInt32 eventId, paf::ui::Handler *handler
 	}
 
 	if (uncheckedCount != 0 && checkedCount + activeCount <= 32) {
-		if (s_iduSelectAll) {
+		if (s_iduSelectAll == true) {
 			s_iduSelectAll = false;
 			paf::wstring label(plugin->GetString(paf::IDParam(RCO_ID_MSG_SELECT_ALL)));
 			selectAllBtn->SetString(label);
@@ -185,13 +170,8 @@ static void onPackageCheckBoxChanged(SceInt32 eventId, paf::ui::Handler *handler
 		selectAllBtn->SetString(label);
 	}
 
-	paf::ui::Button *execBtn = NULL;
-	if (sceneRoot->FindChild(paf::IDParam("download_footer_exec"), 0) != NULL) {
-		paf::ui::Widget *w = sceneRoot->FindChild(paf::IDParam("download_footer_exec"), 0);
-		if (w->IsInherit(paf::ui::Button::TypeName()))
-			execBtn = (paf::ui::Button *)sceneRoot->FindChild(
-				paf::IDParam("download_footer_exec"), 0);
-	}
+	paf::ui::Button *execBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+		cb->m_scene->FindChild(paf::IDParam("download_footer_exec"), 0));
 	if (checkedCount != 0)
 		execBtn->Enable(false);
 	else
@@ -294,13 +274,8 @@ static void iduOnPostCreate(const char *elemId, paf::ui::Widget *widget)
 		widget->m_hit_detect_b_mode = 3;
 		widget->m_hit_detect_mode = 3;
 
-		paf::ui::Plane *iconPlane = NULL;
-		if (widget->FindChild(paf::IDParam(RCO_ID_MENUITEM_ICON), 0) != NULL) {
-			paf::ui::Widget *w = widget->FindChild(paf::IDParam(RCO_ID_MENUITEM_ICON), 0);
-			if (w->IsInherit(paf::ui::Plane::TypeName()))
-				iconPlane = (paf::ui::Plane *)widget->FindChild(
-					paf::IDParam(RCO_ID_MENUITEM_ICON), 0);
-		}
+		paf::ui::Plane *iconPlane = SETTINGS_WIDGET_CAST(paf::ui::Plane,
+			widget->FindChild(paf::IDParam(RCO_ID_MENUITEM_ICON), 0));
 
 		paf::intrusive_ptr<paf::graph::Surface> surf;
 		iconPlane->GetTexture(surf);
@@ -312,8 +287,8 @@ static void iduOnPostCreate(const char *elemId, paf::ui::Widget *widget)
 		appIcon->SetSize(*iconPlane->GetSize(0));
 
 		if (s_iduIsHtmlList == 1) {
-			paf::Plugin::TemplateOpenParam openParam;
-			plugin->TemplateOpen(iconPlane, paf::IDParam(RCO_ID_CHECKBOX_TEMPLATE), openParam);
+			plugin->TemplateOpen(iconPlane, paf::IDParam(RCO_ID_CHECKBOX_TEMPLATE),
+					     paf::Plugin::TemplateOpenParam());
 			paf::ui::Widget *cbWidget = widget->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0);
 			cbWidget->AddEventCallback(0x10000008, onPackageCheckBoxChanged, NULL);
 			paf::math::v4 hitCenter(-cbWidget->GetWorldMatrix().getImpl().getCol3().getX(),
@@ -326,50 +301,32 @@ static void iduOnPostCreate(const char *elemId, paf::ui::Widget *widget)
 			if (selectAll != NULL)
 				selectAll->Show(0xFF, NULL, NULL, 0.0f);
 
-			paf::ui::Widget *sceneRoot = widget->m_scene;
-			if (sceneRoot->FindChild(paf::IDParam("download_footer_exec"), 0) != NULL) {
-				paf::ui::Widget *w = sceneRoot->FindChild(
-					paf::IDParam("download_footer_exec"), 0);
-				if (w->IsInherit(paf::ui::Button::TypeName())) {
-					paf::ui::Button *execBtn = (paf::ui::Button *)sceneRoot->FindChild(
-						paf::IDParam("download_footer_exec"), 0);
-					if (execBtn != NULL)
-						execBtn->Disable(false);
-				}
-			}
+			paf::ui::Button *execBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+				widget->m_scene->FindChild(paf::IDParam("download_footer_exec"), 0));
+			if (execBtn != NULL)
+				execBtn->Disable(false);
 		}
 	}
 
 	if (sce_paf_strcmp(elemId, "download_footer_cancel") == 0) {
-		paf::ui::Button *btn = NULL;
-		if (widget != NULL && widget->IsInherit(paf::ui::Button::TypeName()))
-			btn = (paf::ui::Button *)widget;
+		paf::ui::Button *btn = SETTINGS_WIDGET_CAST(paf::ui::Button, widget);
 		paf::wstring label(plugin->GetString(paf::IDParam(RCO_ID_MSG_CANCEL_VB)));
 		btn->SetString(label);
 		applyIduButtonSound(btn, RCO_ID_SOUND_BUTTON_CANCEL);
 	}
 
 	if (sce_paf_strcmp(elemId, "download_footer_exec") == 0) {
-		paf::ui::Button *btn = NULL;
-		if (widget != NULL && widget->IsInherit(paf::ui::Button::TypeName()))
-			btn = (paf::ui::Button *)widget;
+		paf::ui::Button *btn = SETTINGS_WIDGET_CAST(paf::ui::Button, widget);
 		paf::wstring label(plugin->GetString(paf::IDParam(RCO_ID_MSG_DOWNLOAD_VB)));
 		btn->SetString(label);
 		applyIduButtonSound(btn, RCO_ID_SOUND_BUTTON_ENTER);
 	}
 
 	if (sce_paf_strcmp(elemId, "download_footer_select_all") == 0) {
-		paf::ui::Button *btn = NULL;
-		if (widget != NULL && widget->IsInherit(paf::ui::Button::TypeName()))
-			btn = (paf::ui::Button *)widget;
+		paf::ui::Button *btn = SETTINGS_WIDGET_CAST(paf::ui::Button, widget);
 
-		paf::ui::Widget *parent = btn->m_parent;
-		paf::ui::Widget *execBtn = NULL;
-		if (parent->FindChild(paf::IDParam("download_footer_exec"), 0) != NULL) {
-			paf::ui::Widget *w = parent->FindChild(paf::IDParam("download_footer_exec"), 0);
-			if (w->IsInherit(paf::ui::Button::TypeName()))
-				execBtn = parent->FindChild(paf::IDParam("download_footer_exec"), 0);
-		}
+		paf::ui::Widget *execBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+			btn->m_parent->FindChild(paf::IDParam("download_footer_exec"), 0));
 
 		paf::ui::Widget *holder = new paf::ui::Widget(execBtn, NULL);
 		paf::math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);
@@ -410,40 +367,22 @@ static SceInt32 iduOnPress(const char *elemId, SceInt32 arg, paf::ui::Widget *wi
 	paf::Plugin *plugin = paf::Plugin::Find("idu_settings_plugin");
 
 	if (sce_paf_strcmp(elemId, "download_footer_select_all") == 0) {
-		paf::ui::Widget *sceneRoot = widget->m_scene;
-		paf::ui::ListView *listView = NULL;
-		if (sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0) != NULL) {
-			paf::ui::Widget *w = sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0);
-			if (w->IsInherit(paf::ui::ListView::TypeName()))
-				listView = (paf::ui::ListView *)sceneRoot->FindChild(
-					paf::IDParam(RCO_ID_LIST_VIEW), 0);
-		}
+		paf::ui::ListView *listView = SETTINGS_WIDGET_CAST(paf::ui::ListView,
+			widget->m_scene->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0));
 		SceUInt32 cellNum = listView->GetCellNum(0);
 
-		paf::ui::Button *execBtn = NULL;
-		if (sceneRoot->FindChild(paf::IDParam("download_footer_exec"), 0) != NULL) {
-			paf::ui::Widget *w = sceneRoot->FindChild(
-				paf::IDParam("download_footer_exec"), 0);
-			if (w->IsInherit(paf::ui::Button::TypeName()))
-				execBtn = (paf::ui::Button *)sceneRoot->FindChild(
-					paf::IDParam("download_footer_exec"), 0);
-		}
+		paf::ui::Button *execBtn = SETTINGS_WIDGET_CAST(paf::ui::Button,
+			widget->m_scene->FindChild(paf::IDParam("download_footer_exec"), 0));
 
-		if (s_iduSelectAll) {
+		if (s_iduSelectAll == true) {
 			SceUInt32 activeCount = 0;
 			BgdlTaskListItem bgdlItems[32];
 			if (bgdlClientListTasksByState(32, -1, &activeCount, bgdlItems) != 0)
 				activeCount = 0;
 			for (SceUInt32 i = 0; i < cellNum; ++i) {
 				paf::ui::ListItem *item = listView->GetListItem(0, i);
-				paf::ui::CheckBox *cb = NULL;
-				if (item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0) != NULL) {
-					paf::ui::Widget *w = item->FindChild(
-						paf::IDParam(RCO_ID_CHECKBOX), 0);
-					if (w->IsInherit(paf::ui::CheckBox::TypeName()))
-						cb = (paf::ui::CheckBox *)item->FindChild(
-							paf::IDParam(RCO_ID_CHECKBOX), 0);
-				}
+				paf::ui::CheckBox *cb = SETTINGS_WIDGET_CAST(paf::ui::CheckBox,
+					item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0));
 				cb->SetCheck(!s_iduSelectAll, false);
 			}
 			paf::wstring label(plugin->GetString(paf::IDParam(RCO_ID_MSG_SELECT_ALL)));
@@ -454,14 +393,8 @@ static SceInt32 iduOnPress(const char *elemId, SceInt32 arg, paf::ui::Widget *wi
 			SceUInt32 checkedCount = 0;
 			for (SceUInt32 i = 0; i < cellNum; ++i) {
 				paf::ui::ListItem *item = listView->GetListItem(0, i);
-				paf::ui::CheckBox *cb = NULL;
-				if (item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0) != NULL) {
-					paf::ui::Widget *w = item->FindChild(
-						paf::IDParam(RCO_ID_CHECKBOX), 0);
-					if (w->IsInherit(paf::ui::CheckBox::TypeName()))
-						cb = (paf::ui::CheckBox *)item->FindChild(
-							paf::IDParam(RCO_ID_CHECKBOX), 0);
-				}
+				paf::ui::CheckBox *cb = SETTINGS_WIDGET_CAST(paf::ui::CheckBox,
+					item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0));
 				if (cb->IsChecked())
 					++checkedCount;
 			}
@@ -474,14 +407,8 @@ static SceInt32 iduOnPress(const char *elemId, SceInt32 arg, paf::ui::Widget *wi
 			SceUInt32 total = checkedCount + activeCount;
 			for (SceUInt32 i = 0; i < cellNum; ++i) {
 				paf::ui::ListItem *item = listView->GetListItem(0, i);
-				paf::ui::CheckBox *cb = NULL;
-				if (item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0) != NULL) {
-					paf::ui::Widget *w = item->FindChild(
-						paf::IDParam(RCO_ID_CHECKBOX), 0);
-					if (w->IsInherit(paf::ui::CheckBox::TypeName()))
-						cb = (paf::ui::CheckBox *)item->FindChild(
-							paf::IDParam(RCO_ID_CHECKBOX), 0);
-				}
+				paf::ui::CheckBox *cb = SETTINGS_WIDGET_CAST(paf::ui::CheckBox,
+					item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0));
 				if (total >= 32) {
 					CommonGuiMessageDialogParam param(0);
 					param.resourcePlugin = plugin;
@@ -508,14 +435,8 @@ static SceInt32 iduOnPress(const char *elemId, SceInt32 arg, paf::ui::Widget *wi
 	}
 
 	if (sce_paf_strcmp(elemId, "download_footer_exec") == 0) {
-		paf::ui::Widget *sceneRoot = widget->m_scene;
-		paf::ui::ListView *listView = NULL;
-		if (sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0) != NULL) {
-			paf::ui::Widget *w = sceneRoot->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0);
-			if (w->IsInherit(paf::ui::ListView::TypeName()))
-				listView = (paf::ui::ListView *)sceneRoot->FindChild(
-					paf::IDParam(RCO_ID_LIST_VIEW), 0);
-		}
+		paf::ui::ListView *listView = SETTINGS_WIDGET_CAST(paf::ui::ListView,
+			widget->m_scene->FindChild(paf::IDParam(RCO_ID_LIST_VIEW), 0));
 		SceUInt32 cellNum = listView->GetCellNum(0);
 		paf::Dir::Remove("ux0:shell/bgimage.bgd");
 
@@ -527,14 +448,8 @@ static SceInt32 iduOnPress(const char *elemId, SceInt32 arg, paf::ui::Widget *wi
 		for (SceUInt32 i = 0; i < cellNum; ++i) {
 			if (s_iduIsHtmlList == 1) {
 				paf::ui::ListItem *item = listView->GetListItem(0, i);
-				paf::ui::CheckBox *cb = NULL;
-				if (item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0) != NULL) {
-					paf::ui::Widget *w = item->FindChild(
-						paf::IDParam(RCO_ID_CHECKBOX), 0);
-					if (w->IsInherit(paf::ui::CheckBox::TypeName()))
-						cb = (paf::ui::CheckBox *)item->FindChild(
-							paf::IDParam(RCO_ID_CHECKBOX), 0);
-				}
+				paf::ui::CheckBox *cb = SETTINGS_WIDGET_CAST(paf::ui::CheckBox,
+					item->FindChild(paf::IDParam(RCO_ID_CHECKBOX), 0));
 				if (!cb->IsChecked())
 					continue;
 			}

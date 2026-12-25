@@ -61,26 +61,25 @@ RegTask::RegTask(Callback1<int32_t> *callback)
 {
 }
 
-RegTask::~RegTask()
-{
-}
-
 int32_t RegDateFormatTask::Run(void)
 {
-	int32_t regFormat = 0;
+	int32_t regFormat;
 	int32_t ret = sceRegMgrSystemParamGetInt(REGMGR_DATE_FORMAT_PARAM_ID, &regFormat);
-	if (ret < 0)
-		return ret;
-
-	BirthDateModel date;
-	if (regFormat == 1)
-		date.m_dateFormat = 2;
-	else if (regFormat == 2)
-		date.m_dateFormat = 1;
-	else
-		date.m_dateFormat = 0;
-
-	g_dobVerifyModel->m_birthDate.CopyFrom(date);
+	if (ret >= 0) {
+		BirthDateModel date;
+		switch (regFormat) {
+		case 1:
+			date.m_dateFormat = 2;
+			break;
+		case 2:
+			date.m_dateFormat = 1;
+			break;
+		default:
+			date.m_dateFormat = 0;
+			break;
+		}
+		g_dobVerifyModel->m_birthDate.CopyFrom(date);
+	}
 	return ret;
 }
 

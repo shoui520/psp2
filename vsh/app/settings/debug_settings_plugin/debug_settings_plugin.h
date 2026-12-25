@@ -9,6 +9,7 @@
 #include <data_accessor.h>
 #include <ui_manager.h>
 #include <element.h>
+#include "../common/widget_cast.h"
 
 extern "C" {
 DataAccessor *SceSystemSettingsCore_51A8F9FA(void);
@@ -92,6 +93,28 @@ SceInt32 debugApplyNetEmulation(void);
 #endif
 
 /* Page classes (instantiated directly in DebugSettingsManager::Init) */
+/* the debug settings' pages, and what the settings ask of them */
+class DebugSettingsManager {
+public:
+	static DebugSettingsManager *Instance();
+	static void Destroy();
+	void Init(paf::Plugin *plugin);
+	void Term(paf::Plugin *plugin);
+	void OnPageInit(const char *pageId, SceInt32 flags, paf::ui::Scene *scene);
+	void OnPageActivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene);
+	void OnPageDeactivate(const char *pageId, SceInt32 flags, paf::ui::Scene *scene);
+	SceInt32 OnCheckVisible(const char *elementId, bool *outVisible);
+	SceInt32 OnGetValue(const char *elementId, Element *element);
+	SceInt32 OnPostCreate(const char *elementId, paf::ui::Widget *widget);
+	SceInt32 OnSetValue(const char *elementId, const char *value, paf::ui::Widget *widget);
+	SceInt32 OnUpdateValue(const char *elementId, const char *value, paf::ui::Widget *widget);
+	void OnPageEnd(const char *pageId);
+
+private:
+	paf::vector<DebugPageBase *> m_pages;
+	static DebugSettingsManager *s_instance;
+};
+
 #if FW_TYPE_CEX
 class DebugDefaultPage : public DebugPageBase {
 public:

@@ -78,7 +78,7 @@ public:
 
 	__attribute__((noinline)) void cancelLoad();
 	__attribute__((noinline)) void onLoadListFinished(int32_t result,
-							  const paf::vector<paf::string> &titleIds);
+							  paf::vector<paf::string> &titleIds);
 
 	paf::vector<paf::string> m_titleIds;
 	bool m_dirty;
@@ -100,7 +100,7 @@ public:
 							    int32_t parentalLevel);
 
 	static AppConfigContextBase *s_instance;
-	static AppConfigContextBase *getInstance() { return s_instance; }
+	static AppConfigContextBase *getInstance();
 	static __attribute__((noinline)) void destroyInstance();
 
 	int32_t m_contentStartControl;
@@ -109,6 +109,15 @@ public:
 
 /* 0x812933d4 (5 slots) */
 struct AppConfigItemData {
+	AppConfigItemData(paf::string id)
+	{
+		titleId = id;
+		titleName = NULL;
+		iconPath = NULL;
+		value = 0;
+		restricted = false;
+	}
+
 	paf::string titleId;
 	paf::wstring titleName;
 	paf::string iconPath;
@@ -186,6 +195,12 @@ public:
 	virtual AppConfigSaveJob *createSaveJob() { return NULL; }
 	virtual void onButtonPressed() {}
 	virtual void onCheckBoxChanged(bool checked) { (void)checked; }
+
+	/* the list item's widget of an ID */
+	paf::ui::Widget *findItemWidget(const char *id)
+	{
+		return GetListItem()->FindChild(paf::IDParam(id), 0);
+	}
 
 	__attribute__((noinline)) paf::ui::Text *findTitleText();
 	__attribute__((noinline)) paf::wstring getTitleText();

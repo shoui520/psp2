@@ -10,9 +10,9 @@ public:
 	virtual ~PsnActivationPage();
 
 	virtual void onPageInit(void);
-	virtual void onPreCreate(void);
+	virtual SceInt32 onPreCreate(void);
 	virtual SceInt32 onCheckVisible(const char *elementId, bool *visible);
-	virtual void onPostCreate(const char *elementId, paf::ui::Widget *widget);
+	virtual SceInt32 onPostCreate(const char *elementId, paf::ui::Widget *widget);
 	virtual SceInt32 onPress(const char *elementId, const char *value, paf::ui::Widget *widget);
 	virtual void onTermPage(void);
 
@@ -82,14 +82,12 @@ public:
 
 void PsnActivationPage::showCloseAppsConfirmDialog(SceInt32 contentType)
 {
-	if (g_psnPlugin == NULL)
-		return;
-	paf::IDParam id(0x38728B58u); /* msg_close_applications_conf */
-	const wchar_t *str = g_psnPlugin->GetString(id);
-	paf::wstring title;
-	paf::wstring msg(str != NULL ? str : L"");
-	SceCommonGuiDialog_FA31832E(g_psnPlugin, title, msg, &SceCommonGuiDialog_6CD802FC,
-		new CloseAppsConfirmDialogCb(this, contentType));
+	CommonGuiLayoutDialogParam param;
+	param.resourcePlugin = g_psnPlugin;
+	param.text = g_psnPlugin->GetString(paf::IDParam(0x38728B58u)); /* msg_close_applications_conf */
+	param.layout = SceCommonGuiDialog_6CD802FC;
+	param.handler = new CloseAppsConfirmDialogCb(this, contentType);
+	SceCommonGuiDialog_CCFCD9A6(&param);
 }
 
 PsnActivationPage::PsnActivationPage()
@@ -113,26 +111,24 @@ void PsnActivationPage::onPageInit(void)
 		psnAccountManagerAuthenticate,
 		psnAccountManagerFetchNsxVideoXml
 	};
-	psnPageInitSteps(this, kSteps, 3);
+	initSteps(kSteps, 3);
 }
 
 void PsnActivationPage::showDeactivateConfirmDialog(SceInt32 contentType)
 {
-	if (g_psnPlugin == NULL)
-		return;
-	paf::IDParam id(0xFCEA0DF6u); /* deactivate confirmation */
-	const wchar_t *str = g_psnPlugin->GetString(id);
-	paf::wstring title;
-	paf::wstring msg(str != NULL ? str : L"");
-	SceCommonGuiDialog_FA31832E(g_psnPlugin, title, msg, &SceCommonGuiDialog_6CD802FC,
-		new DeactivateConfirmDialogCb(this, contentType));
+	CommonGuiLayoutDialogParam param;
+	param.resourcePlugin = g_psnPlugin;
+	param.notifyClose = true;
+	param.text = g_psnPlugin->GetString(paf::IDParam(0xFCEA0DF6u));
+	param.layout = SceCommonGuiDialog_6CD802FC;
+	param.handler = new DeactivateConfirmDialogCb(this, contentType);
+	SceCommonGuiDialog_CCFCD9A6(&param);
 }
 
 void PsnActivationPage::showServiceUnavailableDialog(void)
 {
 	paf::wstring msg(g_psnPlugin->GetString(paf::IDParam(0x546E63C5u)));
-	paf::wstring title;
-	SceCommonGuiDialog_FA31832E(g_psnPlugin, title, msg, &SceCommonGuiDialog_AF75CA6D,
+	SceCommonGuiDialog_FA31832E(g_psnPlugin, paf::wstring(), msg, &SceCommonGuiDialog_AF75CA6D,
 		new ServiceUnavailableDialogCb(this));
 }
 
@@ -173,11 +169,12 @@ void PsnActivationPage::startActivationAction(void)
 	}
 }
 
-void PsnActivationPage::onPreCreate(void)
+SceInt32 PsnActivationPage::onPreCreate(void)
 {
 	if (m_pageWidget != NULL)
 		m_pageWidget->Show(0xff, NULL, NULL, 0.0f);
 	startActivationAction();
+	return 0;
 }
 
 SceInt32 PsnActivationPage::onCheckVisible(const char *, bool *visible)
@@ -186,62 +183,53 @@ SceInt32 PsnActivationPage::onCheckVisible(const char *, bool *visible)
 	return 0;
 }
 
-void PsnActivationPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
+SceInt32 PsnActivationPage::onPostCreate(const char *elementId, paf::ui::Widget *widget)
 {
 	if (sce_paf_strcmp(elementId, "activation_desc") == 0) {
-		psnSetNoticeText(this, widget, "activation_notice", 0x48EA3A73u, 0);
-		return;
+		setNoticeText(widget, "activation_notice", 0x48EA3A73u, 50.0f, 0.0f, 0);
+		return 0;
 	}
 	if (sce_paf_strncmp(elementId, "activate_text", 13) == 0) {
 		if (m_done)
-			psnSetStaticText(this, widget, 0xD51567F8u, 0);
+			setStaticText(widget, 0xD51567F8u, 350.0f, false);
 		else
-			psnSetStaticText(this, widget, 0x014471BDu, 1);
-		return;
+			setStaticText(widget, 0x014471BDu, 350.0f, true);
+		return 0;
 	}
 	if (sce_paf_strncmp(elementId, "deactivate_text", 15) == 0) {
 		m_deactivateTextWidget = widget;
 		if (m_done)
-			psnSetStaticText(this, widget, 0xE42FC6C5u, 0);
+			setStaticText(widget, 0xE42FC6C5u, 350.0f, false);
 		else
-			psnSetStaticText(this, widget, 0x632B6733u, 1);
-		return;
+			setStaticText(widget, 0x632B6733u, 350.0f, true);
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "OK") == 0) {
 		m_okButton = widget;
-		if (g_psnPlugin != NULL) {
-			paf::IDParam id(0x805BECA6u); /* msg_ok */
-			const wchar_t *str = g_psnPlugin->GetString(id);
-			paf::wstring ws(str != NULL ? str : L"");
-			widget->SetString(ws);
-		}
+		widget->SetString(g_psnPlugin->GetString(paf::IDParam(0x805BECA6u))); /* msg_ok */
 		psnSetButtonSound(widget, 0x20413274u); /* _common_sound_button_enter */
 		if (m_done)
 			widget->Show(0xff, NULL, NULL, 0.0f);
 		else
 			widget->Hide(0xff, NULL, NULL, 0.0f);
-		return;
+		return 0;
 	}
 	if (sce_paf_strcmp(elementId, "CANCEL") == 0) {
 		m_cancelButton = widget;
-		if (g_psnPlugin != NULL) {
-			paf::IDParam id(0xADCD9ADFu); /* msg_cancel_vb */
-			const wchar_t *str = g_psnPlugin->GetString(id);
-			paf::wstring ws(str != NULL ? str : L"");
-			widget->SetString(ws);
-		}
+		widget->SetString(g_psnPlugin->GetString(paf::IDParam(0xADCD9ADFu))); /* msg_cancel_vb */
 		psnSetButtonSound(widget, 0xC17D7980u); /* _common_sound_button_cancel */
 		if (m_done)
 			widget->Hide(0xff, NULL, NULL, 0.0f);
 		else
 			widget->Show(0xff, NULL, NULL, 0.0f);
 	}
+	return 0;
 }
 
 SceInt32 PsnActivationPage::onPress(const char *elementId, const char *, paf::ui::Widget *)
 {
 	if (sce_paf_strcmp(elementId, "OK") == 0) {
-		psnForceSignin(this);
+		backToMainPage();
 		return static_cast<SceInt32>(0x8010084Cu);
 	}
 	if (sce_paf_strcmp(elementId, "CANCEL") == 0) {
@@ -257,27 +245,10 @@ void PsnActivationPage::onTermPage(void)
 		PsnPageHandlerBase::onTermPage();
 }
 
-class PsnActivationErrorDialogCb : public CommonGuiDialogHandler {
-public:
-	PsnActivationErrorDialogCb(PsnActivationPage *page, void (*fn)(PsnPageHandlerBase *))
-		: m_page(page), m_fn(fn), m_reserved(0) {}
-	virtual ~PsnActivationErrorDialogCb() {}
-	virtual void operator()(SceInt32 dialogId, SceInt32)
-	{
-		if (m_fn != NULL)
-			m_fn(m_page);
-		SceCommonGuiDialog_BC311DC0(dialogId);
-	}
-
-	PsnActivationPage *m_page;
-	void (*m_fn)(PsnPageHandlerBase *);
-	SceUInt32 m_reserved;
-};
-
 void PsnActivationCallback::onComplete(SceInt32 result)
 {
 	if (result != 0) {
-		psnShowErrorDialog(result, new PsnActivationErrorDialogCb(m_page, psnPopPage));
+		psnShowErrorDialog(result, new PsnPageDialogHandler(m_page, &PsnPageHandlerBase::popPage));
 		return;
 	}
 	m_page->m_done = true;
@@ -289,7 +260,7 @@ void PsnActivationCallback::onComplete(SceInt32 result)
 void PsnDeactivateAllCallback::onComplete(SceInt32 result)
 {
 	if (result != 0) {
-		psnShowErrorDialog(result, new PsnActivationErrorDialogCb(m_page, psnPopPage));
+		psnShowErrorDialog(result, new PsnPageDialogHandler(m_page, &PsnPageHandlerBase::popPage));
 		return;
 	}
 	if (psnAccountManagerHasVideoService() || psnAccountManagerHasVideoService2()) {
@@ -305,7 +276,7 @@ void PsnDeactivateAllCallback::onComplete(SceInt32 result)
 void ServiceUnavailableDialogCb::operator()(SceInt32 dialogId, SceInt32)
 {
 	SceCommonGuiDialog_BC311DC0(dialogId);
-	psnPopPage(m_page);
+	m_page->popPage();
 }
 
 void DeactivateConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType)
@@ -320,7 +291,7 @@ void DeactivateConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType
 		}
 		SceCommonGuiDialog_BC311DC0(dialogId);
 	} else if (eventType == 5) {
-		psnPopPage(m_page);
+		m_page->popPage();
 		SceCommonGuiDialog_BC311DC0(dialogId);
 	} else if (eventType == 0 && m_needCloseApps) {
 		m_page->showCloseAppsConfirmDialog(m_contentType);
@@ -334,7 +305,7 @@ void CloseAppsConfirmDialogCb::operator()(SceInt32 dialogId, SceInt32 eventType)
 		psnAccountManagerSetActivation(m_contentType, false,
 			new PsnActivationCallback(m_page));
 	} else {
-		psnPopPage(m_page);
+		m_page->popPage();
 	}
 	SceCommonGuiDialog_BC311DC0(dialogId);
 }

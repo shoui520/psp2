@@ -1,5 +1,6 @@
 /*
  * SceSettings entry point, process parameters, PRNG init, and background module loader.
+ * SETTINGS_MINI builds SceMiniSettings (NPXS10104), which has less memory to itself.
  * Covers 0x81000000..0x81000490 (CEX).
  */
 #include <stddef.h>
@@ -20,8 +21,13 @@
 extern "C" {
 int sceKernelGetRandomNumber(void *output, SceSize size);
 
+#ifdef SETTINGS_MINI
+extern const char sceProcessName[] = "SceMiniSettings";
+extern const char sceUserMainThreadName[] = "SceMiniSettingsMain";
+#else
 extern const char sceProcessName[] = "SceSettings";
 extern const char sceUserMainThreadName[] = "SceSettingsMain";
+#endif
 extern const int sceUserMainThreadPriority = 0x100000F3;
 unsigned int sceLibcHeapSize = 0x40000;
 }
@@ -206,7 +212,13 @@ int main(int argc, char *argv[])
 
 	Framework::InitParam fwParam;
 	fwParam.mode = Framework::Mode_Application;
+#ifdef SETTINGS_MINI
+	fwParam.surface_pool_size = (uint32_t)(1.35 * 1024 * 1024);
+	fwParam.text_surface_pool_size = 0x80000;
+	fwParam.graph_heap_size_on_main_memory = 0x80000;
+#else
 	fwParam.surface_pool_size += 0x200000;
+#endif
 	fwParam.allow_button_control = true;
 	fwParam.screen_orientation_mode = 7;
 

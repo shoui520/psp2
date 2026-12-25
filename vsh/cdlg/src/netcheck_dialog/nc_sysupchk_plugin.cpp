@@ -20,6 +20,10 @@
 #include <sysupchk.h>
 #include <plugins.h>
 
+#ifdef NC_SYSUPCHK_SHELL_FORMAT_TEXT
+/* the shell's own text formatter (shell_text_util.h, through plugins.h) */
+#define SigninExtFormatMessage	shellFormatText
+#else
 extern paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
 					   const wchar_t *first = NULL, const wchar_t *second = NULL,
 					   const wchar_t *third = NULL, const wchar_t *fourth = NULL,
@@ -27,6 +31,7 @@ extern paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
 					   const wchar_t *seventh = NULL, const wchar_t *eighth = NULL,
 					   const wchar_t *ninth = NULL, const wchar_t *tenth = NULL,
 					   const wchar_t *eleventh = NULL);
+#endif
 
 #ifndef NC_SYSUPCHK_NO_SHELL_SIZE_TEXT
 void shellSizeText(paf::wstring *text, SceUInt64 size)

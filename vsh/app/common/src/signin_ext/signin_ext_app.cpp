@@ -174,8 +174,9 @@ SigninExtState *StateSessionExpired::NextState(int32_t result)
 		signInId = g_dobVerifyModel->m_signInId.m_buf;
 	}
 
-	g_credentialsModel->m_credentials.m_id.SetString(signInId);
-	g_credentialsModel->m_credentials.m_password.SetString(L"");
+	SignInCredentialsModel *creds = g_credentialsModel;
+	creds->m_credentials.m_id.SetString(signInId);
+	creds->m_credentials.m_password.SetString(L"");
 	return new StateCompleteNotice(noticeType);
 }
 
@@ -184,8 +185,10 @@ SigninExtState *StateChangePassword::NextState(int32_t result)
 	if (result != 0)
 		return NULL;
 
-	g_credentialsModel->m_credentials.m_id.SetString(g_passwordChangeModel->m_signInId.m_buf);
-	g_credentialsModel->m_credentials.m_password.SetString(g_passwordChangeModel->m_newPassword.m_buf);
+	SignInCredentialsModel *creds = g_credentialsModel;
+	PasswordChangeModel *pwModel = g_passwordChangeModel;
+	creds->m_credentials.m_id.SetString(pwModel->m_signInId.m_buf);
+	creds->m_credentials.m_password.SetString(pwModel->m_newPassword.m_buf);
 	return new StateCompleteNotice(1);
 }
 
@@ -349,19 +352,20 @@ void SigninExtApp::Start(Callback1<int32_t> *callback)
 
 void SigninExtApp::Abort(void)
 {
-	if (m_state != NULL && m_state->m_scene != NULL)
+	if (m_state != NULL)
 		m_state->m_scene->Abort();
 }
 
 void SigninExtApp::OnStateFinished(int32_t result, void *userData)
 {
 	(void)userData;
-	if (m_state->m_scene != NULL) {
-		delete m_state->m_scene;
-		m_state->m_scene = NULL;
+	SigninExtState *cur = m_state;
+	if (cur->m_scene != NULL) {
+		delete cur->m_scene;
+		cur->m_scene = NULL;
 	}
 
-	SigninExtState *next = m_state->NextState(result);
+	SigninExtState *next = cur->NextState(result);
 	delete m_state;
 	m_state = next;
 
