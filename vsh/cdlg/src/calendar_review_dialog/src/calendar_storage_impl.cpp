@@ -124,7 +124,7 @@ int CalendarStorageImpl::SyncAccountSchedules(int64_t accountId, CalendarSyncPar
 	int ret = 0;
 	paf::vector<CalendarCollection> cols = m_collectionCache.CopyAll();
 	for (paf::vector<CalendarCollection>::iterator it = cols.begin(); it != cols.end(); it++) {
-		if (accountId == it->GetSyncVersion()) {
+		if (accountId == (*it).GetSyncVersion()) {
 			int syncRet = SyncCollectionSchedulesInternal(&(*it), param, true);
 			if (syncRet != 0)
 				ret = syncRet;
@@ -139,7 +139,7 @@ int CalendarStorageImpl::SyncCollectionSchedules(uint16_t calendarId, CalendarSy
 	int ret = 0;
 	paf::vector<CalendarCollection> cols = m_collectionCache.CopyAll();
 	for (paf::vector<CalendarCollection>::iterator it = cols.begin(); it != cols.end(); it++) {
-		if (calendarId == it->GetCalendarId())
+		if (calendarId == (*it).GetCalendarId())
 			ret = SyncCollectionSchedulesInternal(&(*it), param, true);
 	}
 	return ret;
@@ -244,7 +244,7 @@ int CalendarStorageImpl::DeleteCollectionById(uint16_t calendarId)
 	int ret = 0;
 	paf::vector<CalendarCollection> cols = m_collectionCache.CopyAll();
 	for (paf::vector<CalendarCollection>::iterator it = cols.begin(); it != cols.end(); it++) {
-		if (calendarId == it->GetCalendarId()) {
+		if (calendarId == (*it).GetCalendarId()) {
 			ret = DeleteCollectionInternal(it);
 			break;
 		}
@@ -257,7 +257,7 @@ int CalendarStorageImpl::GetCollectionById(uint16_t calendarId, CalendarCollecti
 {
 	paf::vector<CalendarCollection> cols = m_collectionCache.CopyAll();
 	for (paf::vector<CalendarCollection>::iterator it = cols.begin(); it != cols.end(); it++) {
-		if (calendarId == it->GetCalendarId()) {
+		if (calendarId == (*it).GetCalendarId()) {
 			*outCol = *it;
 			return 0;
 		}
@@ -853,7 +853,11 @@ int CalendarStorageImpl::OnIcsFeedParsed(
 					paf::string fname = CalMakeEventIcsFilename((*events)[i]);
 					if (!fname.empty()) {
 						CalDavResourceRef ref;
+#ifdef CALENDAR_BG_BUILD
+						ref.href = "/" + fname;
+#else
 						ref.href = paf::string("/") + fname;
+#endif
 						m_syncedFeedRefs.push_back(ref);
 					}
 				} else {
@@ -2451,3 +2455,30 @@ bool CalendarStorageImpl::IsCalendarEmpty(const uint16_t *calendarId)
 	IScheduleDao *localDao = GetLocalScheduleDao();
 	return localDao->QueryHasSchedule(&ids);
 }
+
+#ifdef CALENDAR_BG_BUILD
+namespace paf {
+template <>
+void swap<allocator<string> >(allocator<string> &, allocator<string> &)
+{
+}
+template <>
+void swap<allocator<CalendarEventImage> >(allocator<CalendarEventImage> &,
+					  allocator<CalendarEventImage> &)
+{
+}
+template <>
+void swap<allocator<CalendarCollection> >(allocator<CalendarCollection> &,
+					  allocator<CalendarCollection> &)
+{
+}
+template <>
+void swap<allocator<uint16_t> >(allocator<uint16_t> &, allocator<uint16_t> &)
+{
+}
+}
+template paf::vector<paf::string> &
+paf::vector<paf::string>::operator=(const paf::vector<paf::string> &);
+template paf::vector<CalendarEventImage> &
+paf::vector<CalendarEventImage>::operator=(const paf::vector<CalendarEventImage> &);
+#endif

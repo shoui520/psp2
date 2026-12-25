@@ -208,7 +208,11 @@ public:
 	CalendarAlarmList();
 	virtual ~CalendarAlarmList();
 
+#ifdef CALENDAR_BG_BUILD
+	int GetCount() const { return (int)m_list.size(); }
+#else
 	int GetCount() const;
+#endif
 	bool GetAt(int index, CalendarAlarm &outAlarm) const;
 	int Add(const CalendarAlarm &alarm);
 	void Clear();
@@ -250,7 +254,9 @@ struct CalendarEventImage {
 	int32_t index;			/* +0x14 (4B) */
 };
 PAF_VECTOR_NOINLINE_PUSH_BACK(CalendarEventImage, paf::allocator<CalendarEventImage>)
+#ifndef CALENDAR_BG_BUILD
 PAF_VECTOR_NOINLINE_ASSIGN(CalendarEventImage)
+#endif
 
 /*
  * CalendarSchedule (272 bytes = 0x110): core VEVENT data model.
@@ -339,7 +345,34 @@ class CalendarCollectionInitParam;
  */
 class CalendarCollection {
 public:
+#ifdef CALENDAR_BG_BUILD
+	CalendarCollection()
+		: m_calendarId(0)
+		, m_displayName("")
+		, m_visible(true)
+		, m_readOnly(true)
+		, m_color(0.0f, 0.0f, 0.0f, 0.0f)
+		, m_colorId(0)
+		, m_ctag("")
+		, m_href("")
+		, m_etag("")
+		, m_syncVersion(0)
+		, m_accountName("")
+		, m_createdDate("")
+		, m_modifiedDate("")
+		, m_description("")
+		, m_accountId(0)
+		, m_isDefault(true)
+		, m_lastSyncTime("")
+		, m_lastModifiedTime()
+		, m_providerType(0)
+		, m_syncToken("")
+		, m_colorHex("")
+	{
+	}
+#else
 	CalendarCollection();
+#endif
 	CalendarCollection(const NsxCatalogEntry &entry, int64_t providerType);
 	explicit CalendarCollection(const CalDavCollectionInfo &info);
 	explicit CalendarCollection(const CalendarCollectionInitParam &param);
@@ -546,8 +579,37 @@ PAF_VECTOR_NOINLINE_PUSH_BACK(IcsTimezone, paf::allocator<IcsTimezone>)
  * verified against 0x81023230..0x81023334, 0x81028666, 0x8102ce5c, 0x8102e282).
  */
 struct IcsParsedEvent {
+#ifdef CALENDAR_BG_BUILD
+	IcsParsedEvent()
+		: summary("")
+		, uid("")
+		, description("")
+		, dtStart("")
+		, dtEnd("")
+		, location("")
+		, sequence("")
+		, lastModified("")
+		, url("")
+		, titleId("")
+		, productId("")
+		, categoryId("")
+		, contentId("")
+		, rrule("")
+		, recurrenceId("")
+		, resourceName("")
+		, etag("")
+	{
+		timezone.tzid = "";
+		alarms.Clear();
+		friends.clear();
+		images.clear();
+		exdates.Clear();
+	}
+	~IcsParsedEvent() {}
+#else
 	IcsParsedEvent();
 	~IcsParsedEvent();
+#endif
 
 	bool HasDtStart() const;
 	bool OverlapsTickRange(const paf::rtc::Tick &rangeStart,

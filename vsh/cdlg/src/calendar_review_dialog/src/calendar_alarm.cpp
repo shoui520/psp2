@@ -109,10 +109,12 @@ CalendarAlarmList::~CalendarAlarmList()
 {
 }
 
+#ifndef CALENDAR_BG_BUILD
 int CalendarAlarmList::GetCount() const
 {
 	return (int)m_list.size();
 }
+#endif
 
 bool CalendarAlarmList::GetAt(int index, CalendarAlarm &outAlarm) const
 {

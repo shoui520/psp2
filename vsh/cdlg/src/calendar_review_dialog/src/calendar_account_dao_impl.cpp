@@ -58,7 +58,11 @@ int AccountDaoImpl::EnsureTable(paf::common::SharedPtr<CalendarDbHandle> handle,
 				const paf::string &tableName)
 {
 	paf::string sql("");
+#ifdef CALENDAR_BG_BUILD
+	sql += "CREATE TABLE IF NOT EXISTS ";
+#else
 	sql.append("CREATE TABLE IF NOT EXISTS ");
+#endif
 	sql.append(tableName);
 	sql.append(" (");
 	sql.append("id");

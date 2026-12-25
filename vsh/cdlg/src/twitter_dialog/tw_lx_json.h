@@ -36,7 +36,44 @@ public:
 /* Character reader state for LxJsonParser */
 typedef SceInt32 (*LxJsonReadCharFn)(int *outCh, void *ctx);
 
+struct LxJsonBuffer {
+	LxBuffer buf;
+	SceSize len;
+
+	LxJsonBuffer() : buf()
+	{
+		buf.Resize(256);
+		len = 0;
+	}
+
+	bool AppendByte(uint8_t byteVal)
+	{
+		SceSize cap = (SceSize)(buf.end - buf.begin);
+
+		if (cap == len && !buf.Grow(cap * 2))
+			return false;
+		buf.begin[len] = byteVal;
+		len++;
+		return true;
+	}
+};
+
 struct LxJsonStream {
+	LxJsonStream(LxJsonReadCharFn fn, void *c, LxJsonArrayCallback *cb)
+		: readChar(fn)
+		, ctx(c)
+		, arrayCallback(cb)
+		, currentChar(-1)
+		, lastError(0)
+		, hasPushedBack(false)
+		, depth(0)
+		, currentKey(NULL)
+		, numberBuf()
+		, stringBuf()
+	{
+		sce_paf_memset(keyStack, 0, sizeof(keyStack));
+	}
+
 	LxJsonReadCharFn readChar;
 	void *ctx;
 	LxJsonArrayCallback *arrayCallback;
@@ -46,10 +83,8 @@ struct LxJsonStream {
 	SceUInt32 depth;
 	const char *currentKey;
 	const char *keyStack[16];
-	LxBuffer numberBuf;
-	SceSize numberLen;
-	LxBuffer stringBuf;
-	SceSize stringLen;
+	LxJsonBuffer numberBuf;
+	LxJsonBuffer stringBuf;
 };
 
 /* LxVariant map lookup helpers */

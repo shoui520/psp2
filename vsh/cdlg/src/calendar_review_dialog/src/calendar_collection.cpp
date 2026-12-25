@@ -39,6 +39,7 @@ CollectionSyncResult::CollectionSyncResult()
 	: m_entries()
 	, m_existUnseen(false)
 {
+	m_entries.clear();
 }
 
 void CollectionSyncResult::AddEntry(const int32_t &action,
@@ -50,6 +51,7 @@ void CollectionSyncResult::AddEntry(const int32_t &action,
 	m_entries.push_back(entry);
 }
 
+#ifndef CALENDAR_BG_BUILD
 CalendarCollection::CalendarCollection()
 	: m_calendarId(0)
 	, m_displayName("")
@@ -74,6 +76,7 @@ CalendarCollection::CalendarCollection()
 	, m_colorHex("")
 {
 }
+#endif
 
 CalendarCollection::CalendarCollection(const NsxCatalogEntry &entry, int64_t providerType)
 	: m_calendarId(0)
@@ -112,7 +115,14 @@ CalendarCollection::CalendarCollection(const NsxCatalogEntry &entry, int64_t pro
 	}
 
 	if (m_color == paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)) {
-		m_color = CalendarGetColorById(entry.m_colorIndex);
+		paf::math::v4 found(0.0f, 0.0f, 0.0f, 0.0f);
+		for (size_t i = 0; i < 38; ++i) {
+			if (kCalColorTable[i].colorId == entry.m_colorIndex) {
+				found = kCalColorTable[i].rgba;
+				break;
+			}
+		}
+		m_color = found;
 	}
 }
 

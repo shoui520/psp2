@@ -87,7 +87,11 @@ inline CalendarCollection::CalendarCollection(const CalendarCollectionInitParam 
  * ============================================================================ */
 
 struct CalendarStorageInitParam {
+#ifdef CALENDAR_BG_BUILD
+	__attribute__((noinline)) CalendarStorageInitParam()
+#else
 	CalendarStorageInitParam()
+#endif
 		: m_recreateDb(0)
 		, m_defaultCollection()
 	{
@@ -107,7 +111,11 @@ struct CalendarStorageInitParam {
 };
 
 struct CalendarCoreInitParam {
+#ifdef CALENDAR_BG_BUILD
+	CalendarCoreInitParam()
+#else
 	__attribute__((noinline)) CalendarCoreInitParam()
+#endif
 		: m_storage()
 	{
 	}

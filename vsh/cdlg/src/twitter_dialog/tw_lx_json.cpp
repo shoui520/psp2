@@ -49,22 +49,8 @@ static int StreamSkipWhitespace(LxJsonStream &stream)
 	do {
 		ch = StreamNextChar(stream);
 	} while (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r');
+	stream.hasPushedBack = false;
 	return ch;
-}
-
-static bool AppendByte(LxBuffer &buf, SceSize &len, uint8_t byteVal)
-{
-	SceSize cap = buf.Capacity();
-
-	if (len >= cap) {
-		SceSize nextCap = (cap > 0) ? (cap * 2) : 64;
-
-		if (!buf.Grow(nextCap))
-			return false;
-	}
-	buf.begin[len] = byteVal;
-	len++;
-	return true;
 }
 
 static int ParseHex4(LxJsonStream &stream)
@@ -93,7 +79,7 @@ static int ParseHex4(LxJsonStream &stream)
 	return value;
 }
 
-static bool ParseUnicodeEscape(LxBuffer &buf, SceSize &len, LxJsonStream &stream)
+static bool ParseUnicodeEscape(LxJsonBuffer &buf, LxJsonStream &stream)
 {
 	int codePoint = ParseHex4(stream);
 
@@ -114,70 +100,73 @@ static bool ParseUnicodeEscape(LxBuffer &buf, SceSize &len, LxJsonStream &stream
 	}
 
 	if (codePoint < 0x80) {
-		AppendByte(buf, len, (uint8_t)codePoint);
+		buf.AppendByte((uint8_t)codePoint);
 	} else if (codePoint < 0x800) {
-		AppendByte(buf, len, (uint8_t)(0xC0 | ((codePoint >> 6) & 0x1F)));
-		AppendByte(buf, len, (uint8_t)(0x80 | (codePoint & 0x3F)));
+		buf.AppendByte((uint8_t)(0xC0 | ((codePoint >> 6) & 0x1F)));
+		buf.AppendByte((uint8_t)(0x80 | (codePoint & 0x3F)));
 	} else if (codePoint < 0x10000) {
-		AppendByte(buf, len, (uint8_t)(0xE0 | ((codePoint >> 12) & 0x0F)));
-		AppendByte(buf, len, (uint8_t)(0x80 | ((codePoint >> 6) & 0x3F)));
-		AppendByte(buf, len, (uint8_t)(0x80 | (codePoint & 0x3F)));
+		buf.AppendByte((uint8_t)(0xE0 | ((codePoint >> 12) & 0x0F)));
+		buf.AppendByte((uint8_t)(0x80 | ((codePoint >> 6) & 0x3F)));
+		buf.AppendByte((uint8_t)(0x80 | (codePoint & 0x3F)));
 	} else {
-		AppendByte(buf, len, (uint8_t)(0xF0 | ((codePoint >> 18) & 0x07)));
-		AppendByte(buf, len, (uint8_t)(0x80 | ((codePoint >> 12) & 0x3F)));
-		AppendByte(buf, len, (uint8_t)(0x80 | ((codePoint >> 6) & 0x3F)));
-		AppendByte(buf, len, (uint8_t)(0x80 | (codePoint & 0x3F)));
+		buf.AppendByte((uint8_t)(0xF0 | ((codePoint >> 18) & 0x07)));
+		buf.AppendByte((uint8_t)(0x80 | ((codePoint >> 12) & 0x3F)));
+		buf.AppendByte((uint8_t)(0x80 | ((codePoint >> 6) & 0x3F)));
+		buf.AppendByte((uint8_t)(0x80 | (codePoint & 0x3F)));
 	}
 	return true;
 }
 
 static bool ParseNumber(LxVariant &outValue, LxJsonStream &stream)
 {
-	stream.numberLen = 0;
-	bool isFloat = false;
+	stream.numberBuf.len = 0;
+	int isFloat = 0;
 
 	for (;;) {
 		int ch = StreamNextChar(stream);
 
 		if (ch >= '0' && ch <= '9') {
-			AppendByte(stream.numberBuf, stream.numberLen, (uint8_t)ch);
+			stream.numberBuf.AppendByte((uint8_t)ch);
 		} else if (ch == '-') {
-			if (stream.numberLen != 0)
-				isFloat = true;
-			AppendByte(stream.numberBuf, stream.numberLen, '-');
+			if (stream.numberBuf.len != 0)
+				isFloat = 1;
+			stream.numberBuf.AppendByte('-');
 		} else if (ch == '+' || ch == '.' || ch == 'e' || ch == 'E') {
-			if (stream.numberLen != 0)
-				isFloat = true;
-			AppendByte(stream.numberBuf, stream.numberLen, (uint8_t)ch);
+			if (stream.numberBuf.len != 0)
+				isFloat = 1;
+			stream.numberBuf.AppendByte((uint8_t)ch);
 		} else {
 			StreamPushBack(stream);
 			break;
 		}
 	}
 
-	const char *numStr = "";
+	const char *numStr;
+	SceSize cap = (SceSize)(stream.numberBuf.buf.end - stream.numberBuf.buf.begin);
 
-	if (AppendByte(stream.numberBuf, stream.numberLen, '\0'))
-		numStr = (const char *)stream.numberBuf.begin;
+	if (cap == stream.numberBuf.len && !stream.numberBuf.buf.Grow(cap * 2)) {
+		numStr = "";
+	} else {
+		stream.numberBuf.buf.begin[stream.numberBuf.len] = '\0';
+		numStr = (const char *)stream.numberBuf.buf.begin;
+	}
 
-	if (!isFloat) {
-		bool isNeg = (numStr[0] == '-');
-		const char *cursor = isNeg ? (numStr + 1) : numStr;
+	if (isFloat == 0) {
+		const char *cursor = numStr;
+
+		if (*cursor == '-')
+			cursor++;
 		uint64_t accum = 0;
-		bool overflow = false;
 
-		while (*cursor != '\0') {
+		for (; *cursor != '\0'; cursor++) {
 			uint64_t nextVal = accum * 10ULL + (uint64_t)(*cursor - '0');
 
-			if (nextVal < accum) {
-				overflow = true;
+			if (nextVal < accum)
 				break;
-			}
 			accum = nextVal;
-			cursor++;
 		}
-		if (!overflow) {
-			if (!isNeg) {
+		if (*cursor == '\0') {
+			if (numStr[0] != '-') {
 				outValue.SetType(LxVariant::TYPE_UINT64);
 				outValue.m_value.uintVal = accum;
 				return true;
@@ -199,7 +188,7 @@ static bool ParseNumber(LxVariant &outValue, LxJsonStream &stream)
 
 static bool ParseStringToken(LxString &outStr, LxJsonStream &stream)
 {
-	stream.stringLen = 0;
+	stream.stringBuf.len = 0;
 
 	for (;;) {
 		int ch = StreamNextChar(stream);
@@ -209,46 +198,46 @@ static bool ParseStringToken(LxString &outStr, LxJsonStream &stream)
 			return false;
 		}
 		if (ch == '"') {
-			outStr.Assign((const char *)stream.stringBuf.begin, stream.stringLen);
+			outStr.Assign((const char *)stream.stringBuf.buf.begin, stream.stringBuf.len);
 			return true;
 		}
-		if (ch != '\\') {
-			AppendByte(stream.stringBuf, stream.stringLen, (uint8_t)ch);
-			continue;
-		}
-		int esc = StreamNextChar(stream);
+		if (ch == '\\') {
+			int esc = StreamNextChar(stream);
 
-		switch (esc) {
-		case '"':
-			AppendByte(stream.stringBuf, stream.stringLen, '"');
-			break;
-		case '\\':
-			AppendByte(stream.stringBuf, stream.stringLen, '\\');
-			break;
-		case '/':
-			AppendByte(stream.stringBuf, stream.stringLen, '/');
-			break;
-		case 'b':
-			AppendByte(stream.stringBuf, stream.stringLen, '\b');
-			break;
-		case 'f':
-			AppendByte(stream.stringBuf, stream.stringLen, '\f');
-			break;
-		case 'n':
-			AppendByte(stream.stringBuf, stream.stringLen, ' ');
-			break;
-		case 'r':
-			AppendByte(stream.stringBuf, stream.stringLen, '\r');
-			break;
-		case 't':
-			AppendByte(stream.stringBuf, stream.stringLen, '\t');
-			break;
-		case 'u':
-			if (!ParseUnicodeEscape(stream.stringBuf, stream.stringLen, stream))
+			switch (esc) {
+			case '"':
+				stream.stringBuf.AppendByte('"');
+				break;
+			case '\\':
+				stream.stringBuf.AppendByte('\\');
+				break;
+			case '/':
+				stream.stringBuf.AppendByte('/');
+				break;
+			case 'b':
+				stream.stringBuf.AppendByte('\b');
+				break;
+			case 'f':
+				stream.stringBuf.AppendByte('\f');
+				break;
+			case 'n':
+				stream.stringBuf.AppendByte(' ');
+				break;
+			case 'r':
+				stream.stringBuf.AppendByte('\r');
+				break;
+			case 't':
+				stream.stringBuf.AppendByte('\t');
+				break;
+			case 'u':
+				if (!ParseUnicodeEscape(stream.stringBuf, stream))
+					return false;
+				break;
+			default:
 				return false;
-			break;
-		default:
-			return false;
+			}
+		} else {
+			stream.stringBuf.AppendByte((uint8_t)ch);
 		}
 	}
 }
@@ -271,21 +260,22 @@ static void PopKeyScope(LxJsonStream &stream)
 
 static inline void AppendEmptyVariant(paf::list<LxVariant> *listObj)
 {
-	if (listObj->head == NULL)
-		return;
-	paf::_list_node<LxVariant> *node =
-		(paf::_list_node<LxVariant> *)LxMalloc(sizeof(paf::_list_node<LxVariant>));
+	LxVariant empty;
 
-	if (node == NULL)
-		return;
-	node->value.m_type = LxVariant::TYPE_NULL;
-	node->value.m_padding = 0;
-	node->value.m_value.uintVal = 0;
-	node->prev = listObj->head->prev;
-	node->next = listObj->head;
-	listObj->head->prev->next = node;
-	listObj->head->prev = node;
-	listObj->count++;
+	if (listObj->head != NULL) {
+		paf::_list_node<LxVariant> *node =
+			(paf::_list_node<LxVariant> *)LxMalloc(sizeof(paf::_list_node<LxVariant>));
+
+		if (node != NULL) {
+			node->value.m_type = LxVariant::TYPE_NULL;
+			node->value.CopyFrom(empty);
+			node->prev = listObj->head->prev;
+			node->next = listObj->head;
+			listObj->head->prev->next = node;
+			listObj->head->prev = node;
+			listObj->count++;
+		}
+	}
 }
 
 static bool ParseArray(LxVariant &outValue, LxJsonStream &stream)
@@ -392,7 +382,7 @@ static bool ParseObject(LxVariant &outValue, LxJsonStream &stream)
 static bool MatchLiteral(LxJsonStream &stream, const char *expected)
 {
 	for (const char *p = expected; *p != '\0'; ++p) {
-		if (StreamNextChar(stream) != (unsigned char)*p) {
+		if (StreamNextChar(stream) != *p) {
 			StreamPushBack(stream);
 			return false;
 		}
@@ -404,63 +394,52 @@ bool LxJsonParseValue(LxVariant &outValue, LxJsonStream &stream)
 {
 	int ch = StreamSkipWhitespace(stream);
 
-	if (ch == '"') {
-		outValue.SetType(LxVariant::TYPE_STRING);
-		return ParseStringToken(*outValue.m_value.strVal, stream);
-	}
-	if (ch == '[')
-		return ParseArray(outValue, stream);
-	if (ch == '{')
-		return ParseObject(outValue, stream);
-	if (ch == 't') {
-		if (!MatchLiteral(stream, "rue"))
+	switch (ch) {
+	case 'n':
+		if (!MatchLiteral(stream, "ull"))
 			return false;
-		outValue.SetType(LxVariant::TYPE_BOOL);
-		outValue.m_value.boolVal = true;
+		outValue.SetType(LxVariant::TYPE_NULL);
 		return true;
-	}
-	if (ch == 'f') {
+	case 'f':
 		if (!MatchLiteral(stream, "alse"))
 			return false;
 		outValue.SetType(LxVariant::TYPE_BOOL);
 		outValue.m_value.boolVal = false;
 		return true;
-	}
-	if (ch == 'n') {
-		if (!MatchLiteral(stream, "ull"))
+	case 't':
+		if (!MatchLiteral(stream, "rue"))
 			return false;
-		outValue.SetType(LxVariant::TYPE_NULL);
+		outValue.SetType(LxVariant::TYPE_BOOL);
+		outValue.m_value.boolVal = true;
 		return true;
-	}
-	if ((ch >= '0' && ch <= '9') || ch == '-') {
+	case '"':
+		outValue.SetType(LxVariant::TYPE_STRING);
+		return ParseStringToken(*outValue.m_value.strVal, stream);
+	case '[':
+		return ParseArray(outValue, stream);
+	case '{':
+		return ParseObject(outValue, stream);
+	default:
+		if ((ch >= '0' && ch <= '9') || ch == '-') {
+			StreamPushBack(stream);
+			return ParseNumber(outValue, stream);
+		}
 		StreamPushBack(stream);
-		return ParseNumber(outValue, stream);
+		return false;
 	}
-	StreamPushBack(stream);
-	return false;
 }
 
 SceInt32 LxJsonParseStream(LxVariant &outValue, LxJsonReadCharFn readChar, void *ctx,
 			   LxJsonArrayCallback *arrayCb)
 {
-	LxJsonStream stream;
+	LxJsonStream stream(readChar, ctx, arrayCb);
 
-	sce_paf_memset(&stream, 0, sizeof(stream));
-	stream.readChar = readChar;
-	stream.ctx = ctx;
-	stream.arrayCallback = arrayCb;
-	stream.currentChar = -1;
-	stream.numberBuf.Resize(64);
-	stream.stringBuf.Resize(256);
-
-	bool ok = LxJsonParseValue(outValue, stream);
-	SceInt32 err = stream.lastError;
-
-	stream.numberBuf.Resize(0);
-	stream.stringBuf.Resize(0);
-	if (err < 0)
-		return err;
-	return ok ? 0 : (SceInt32)0xA0000709;
+	if (!LxJsonParseValue(outValue, stream)) {
+		if (stream.lastError < 0)
+			return stream.lastError;
+		return (SceInt32)0xA0000101;
+	}
+	return 0;
 }
 
 #ifdef TW_LX_JSON_PARSE_BUFFER
@@ -501,7 +480,6 @@ struct JsonHttpFileReaderCtx {
 
 	~JsonHttpFileReaderCtx()
 	{
-		buf.Resize(0);
 	}
 
 	paf::common::SharedPtr<paf::File> file;
@@ -581,6 +559,5 @@ SceInt32 LxJsonParseHttp(LxVariant &outValue, LxHttpRequest &request,
 
 	SceInt32 ret = LxJsonParseStream(outValue, ReadCharFromHttp, &reader, arrayCb);
 
-	reader.buf.Resize(0);
 	return ret;
 }

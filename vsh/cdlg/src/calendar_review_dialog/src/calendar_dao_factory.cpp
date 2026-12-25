@@ -41,6 +41,17 @@ CalendarDateCalc::~CalendarDateCalc()
 {
 }
 
+void CalendarDateCalc::SetRange(const CalendarDateCalcItem &start,
+				const CalendarDateCalcItem &end)
+{
+	m_startDate = start;
+	m_endDate = end;
+	m_maxDate = end;
+	m_minDate = start;
+	paf::rtc::DateTime dt = start.m_dt;
+	paf::rtc::ConvertDateTimeToTick(&dt, &m_startTick);
+}
+
 /* 0x810562b4 */
 void CalendarDateCalc::AddDays(const CalendarDateCalcItem &src, int days,
 			       CalendarDateCalcItem &out)

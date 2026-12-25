@@ -63,7 +63,11 @@ void CalendarSchedule::GetStartDateTime(paf::rtc::DateTime &outDt) const
 
 void CalendarSchedule::GetEndDateTime(paf::rtc::DateTime &outDt) const
 {
+#ifdef CALENDAR_BG_BUILD
+	CalParseCompactDateTime(m_dtEnd.m_str, outDt);
+#else
 	m_dtEnd.GetDateTime(outDt);
+#endif
 }
 
 void CalendarSchedule::SetStartDateTime(const paf::string &str, int16_t tzIndex,

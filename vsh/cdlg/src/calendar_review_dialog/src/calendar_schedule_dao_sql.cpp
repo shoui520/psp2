@@ -5147,9 +5147,13 @@ bool ScheduleDaoSql::CollectScheduleDates(CalendarScheduleMap &schedMap,
 
 paf::string ScheduleDaoSql::BuildFavoriteFilterClause(const CalendarScheduleQuery &query)
 {
-	paf::string clause("");
-	if (query.queryMode == 4)
-		clause.append(" (favorite <>  '0') ");
+	paf::string clause;
+	if (query.queryMode == 4) {
+		clause.append(" (");
+		clause.append("favorite");
+		clause.append(" <> ");
+		clause.append(" '0') ");
+	}
 	return clause;
 }
 

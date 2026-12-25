@@ -158,7 +158,7 @@ class IScheduleDao;
 class ScheduleSyncState;
 
 /* ============================================================================
- * CalendarDateCalc (116 bytes, vtable 0x8112B3E8)
+ * CalendarDateCalc (144 bytes, vtable 0x8112B3E8)
  * ============================================================================ */
 
 class CalendarDateCalc {
@@ -170,17 +170,18 @@ public:
 	void AdjustDateTime(paf::rtc::DateTime &dt);
 	void CalcSyncDateRange(paf::rtc::Tick baseTick, paf::rtc::Tick *outStart,
 			       paf::rtc::Tick *outEnd);
+	void SetRange(const CalendarDateCalcItem &start, const CalendarDateCalcItem &end);
 
 	CalendarDateCalcItem GetStartDate() const { return m_startDate; }
 	CalendarDateCalcItem GetEndDate() const { return m_endDate; }
 
 	CalendarDateCalcItem m_startDate;	/* +0x04 (28B) */
 	CalendarDateCalcItem m_endDate;		/* +0x20 (28B) */
-	CalendarDateCalcItem m_minDate;		/* +0x3C (28B) */
-	CalendarDateCalcItem m_maxDate;		/* +0x58 (28B) */
-	paf::rtc::DateTime m_baseDate;		/* +0x74 (16B) */
-	paf::rtc::DateTimeEx m_baseDateEx;	/* +0x84 (8B) */
-	uint32_t m_flags;			/* +0x8C (4B) */
+	CalendarDateCalcItem m_minDate;		/* +0x3C (28B): week-aligned start */
+	CalendarDateCalcItem m_maxDate;		/* +0x58 (28B): week-aligned end */
+	paf::rtc::Tick m_weekStartTick;		/* +0x78 (8B): tick of week-aligned start */
+	paf::rtc::Tick m_startTick;		/* +0x80 (8B): tick of m_startDate */
+	int32_t m_firstDayOfWeek;		/* +0x88 (4B): first day of week (0..6) */
 };
 
 class ICalendarStorage;
