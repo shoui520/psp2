@@ -174,6 +174,15 @@ static int isHwAccelEnabled(const NpDrmPkgMeta *pkgMeta)
 	return 0;
 }
 
+static inline void clearStateBytes(void *state, SceSize size)
+{
+	SceUInt8 *byte = (SceUInt8 *)state;
+	SceUInt8 *end = byte + size;
+	while (byte < end) {
+		*byte++ = 0;
+	}
+}
+
 static inline __attribute__((always_inline)) int updateSha1WithAccel(SceSha1Context *sha1Ctx, SceUInt64 *hashedBytes,
 	const SceUInt8 *src, SceSize size, const NpDrmPkgMeta *pkgMeta)
 {
@@ -202,7 +211,7 @@ static inline __attribute__((always_inline)) int updateSha1WithAccel(SceSha1Cont
 		SceSize alignedLen = remaining & ~63U;
 		NpDrmTransformState hwState;
 
-		sceClibMemset(&hwState, 0, sizeof(hwState));
+		clearStateBytes(&hwState, sizeof(hwState));
 		if (sha1Ctx->usRemains == 0) {
 			for (SceSize idx = 0; idx < 5U; ++idx) {
 				hwState.hashWords[idx] = swapBe32(sha1Ctx->h[idx]);
@@ -213,7 +222,7 @@ static inline __attribute__((always_inline)) int updateSha1WithAccel(SceSha1Cont
 		if (err < 0) {
 			return err;
 		}
-		sceClibMemset(sha1Ctx, 0, sizeof(*sha1Ctx));
+		clearStateBytes(sha1Ctx, sizeof(*sha1Ctx));
 		for (SceSize idx = 0; idx < 5U; ++idx) {
 			sha1Ctx->h[idx] = swapBe32(hwState.hashWords[idx]);
 		}
@@ -306,21 +315,22 @@ static int compareBytesConst(const SceUInt8 *lhs, const SceUInt8 *rhs, SceSize l
 static inline __attribute__((always_inline)) int writeTailSegment(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor,
 	SceUInt64 segmentLimit)
 {
-	if (cursor->offset >= segmentLimit || cursor->length == 0) {
+	SceUInt64 offset = cursor->offset;
+	if (offset >= segmentLimit) {
 		return 0;
 	}
-	SceUInt64 remainInSeg = segmentLimit - cursor->offset;
-	SceSize toWrite = (remainInSeg >= (SceUInt64)cursor->length)
-		? cursor->length : (SceSize)remainInSeg;
-
+	SceUInt64 tailOffset = ctx->pkgMeta.tailOffset;
+	SceSize remainInSeg = (SceSize)(segmentLimit - offset);
 	NpDrmHashState stagedHash = ctx->statFile.hashState;
-	sceSha1BlockUpdate(&stagedHash.pkgSha1Ctx, cursor->data, toWrite);
+	const SceUInt8 *data = cursor->data;
+	SceSize toWrite = remainInSeg >= cursor->length ? cursor->length : remainInSeg;
+
+	sceSha1BlockUpdate(&stagedHash.pkgSha1Ctx, data, toWrite);
 	stagedHash.pkgHashedBytes += toWrite;
-	sceSha256BlockUpdate(&stagedHash.fileSha256Ctx, cursor->data, toWrite);
+	sceSha256BlockUpdate(&stagedHash.fileSha256Ctx, data, toWrite);
 	stagedHash.fileHashedBytes += toWrite;
 
-	int err = pwriteExact(ctx->activeFd, cursor->data, toWrite,
-		(SceOff)(cursor->offset - ctx->pkgMeta.tailOffset));
+	int err = pwriteExact(ctx->activeFd, data, toWrite, (SceOff)(offset - tailOffset));
 	if (err != 0) {
 		return err;
 	}
@@ -519,45 +529,18 @@ int npDrmProcessPkgHeader(NpDrmInstallContext *ctx, const void *headerBuf, SceSi
 	return verifyResult;
 }
 
-int npDrmFinalizeHeadBin(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState,
-	NpDrmStatFile *statFile, const NpDrmPkgMeta *pkgMeta)
+static inline int createBodyFile(NpDrmIoHandle *ioHandle, const NpDrmPkgMeta *pkgMeta)
 {
-	int err = closeIoFile(ioHandle->fdPtr);
-	if (err != 0) {
-		return err;
+	static const char bodyPath[] = "sce_sys/package/body.bin";
+	const NpDrmDirPath *root = (const NpDrmDirPath *)ioHandle->rootDir;
+	NpDrmFullPath *path = (NpDrmFullPath *)ioHandle->pathBuf;
+	int openFlags = SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC;
+	if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) {
+		openFlags |= NPDRM_OPEN_FLAG_DIRECT_IO;
 	}
 
-	sceSha256BlockResult(&hashState->fileSha256Ctx, statFile->headFileSha256Digest);
-	sceSha256BlockInit(&hashState->fileSha256Ctx);
-	hashState->fileHashedBytes = 0ULL;
-	hashState->fileTotalBytes = 0ULL;
-
-	SceSize *rootLenPtr = (SceSize *)&ioHandle->rootDir[NPDRM_PKG_ROOT_MAX];
-	SceSize *pathLenPtr = (SceSize *)&ioHandle->pathBuf[NPDRM_PKG_PATH_MAX];
-
-	if ((pkgMeta->metaFlags & NPDRM_META_FLAG_USRDIR) != 0) {
-		err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-			rootLenPtr, "USRDIR/CONTENT/", 15U);
-		if (err != 0) {
-			return err;
-		}
-		err = ensureParentDirs(ioHandle->pathBuf, *pathLenPtr, pkgMeta->openMode);
-		if (err != 0) {
-			return err;
-		}
-	}
-
-	if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_SKIP_BODY_HASH) == 0
-		|| (pkgMeta->metaFlags & NPDRM_META_FLAG_FINALIZED) != 0) {
-		err = writeStatFileWithIo(statFile, ioHandle, *rootLenPtr, pathLenPtr, pkgMeta);
-		if (err != 0) {
-			return err;
-		}
-	}
-
-	int openFlags = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
-	err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-		rootLenPtr, "sce_sys/package/body.bin", 25U);
+	int err = buildRelativePath(path->buf, &path->len, root->buf, &root->len,
+		bodyPath, sizeof(bodyPath));
 	if (err != 0) {
 		return err;
 	}
@@ -571,12 +554,57 @@ int npDrmFinalizeHeadBin(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState,
 		SceIoStat chstatBuf;
 
 		chstatBuf.st_size = (SceOff)(pkgMeta->pkgInfo.itemCount * 32U);
-		err = sceIoChstatByFd(*ioHandle->fdPtr, &chstatBuf, 4U);
+		err = sceIoChstatByFd(*ioHandle->fdPtr, &chstatBuf, SCE_CST_SIZE);
 		if (err != 0) {
 			return err;
 		}
 	}
 	return closeIoFile(ioHandle->fdPtr);
+}
+
+int npDrmFinalizeHeadBin(NpDrmItemIo *itemIo, NpDrmStatFile *statFile, const NpDrmPkgMeta *pkgMeta)
+{
+	int err = closeIoFile(itemIo->ioHandle->fdPtr);
+	if (err != 0) {
+		return err;
+	}
+
+	NpDrmHashState *hashState = itemIo->hashState;
+	sceSha256BlockResult(&hashState->fileSha256Ctx, statFile->headFileSha256Digest);
+	sceSha256BlockInit(&hashState->fileSha256Ctx);
+	hashState->fileHashedBytes = 0ULL;
+	hashState->fileTotalBytes = 0ULL;
+
+	if ((pkgMeta->metaFlags & NPDRM_META_FLAG_USRDIR) != 0) {
+		static const char contentDir[] = "USRDIR/CONTENT/";
+		NpDrmIoHandle *io = itemIo->ioHandle;
+		const NpDrmDirPath *root = (const NpDrmDirPath *)io->rootDir;
+		NpDrmFullPath *path = (NpDrmFullPath *)io->pathBuf;
+		err = buildRelativePath(path->buf, &path->len, root->buf, &root->len,
+			contentDir, sizeof(contentDir) - 1U);
+		if (err != 0) {
+			return err;
+		}
+		path = (NpDrmFullPath *)io->pathBuf;
+		err = ensureParentDirs(path->buf, path->len, pkgMeta->openMode);
+		if (err != 0) {
+			return err;
+		}
+	}
+
+	NpDrmIoHandle *io = itemIo->ioHandle;
+	if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_SKIP_BODY_HASH) != 0
+		&& (pkgMeta->metaFlags & NPDRM_META_FLAG_FINALIZED) == 0) {
+		return createBodyFile(io, pkgMeta);
+	}
+
+	const NpDrmDirPath *root = (const NpDrmDirPath *)io->rootDir;
+	NpDrmFullPath *path = (NpDrmFullPath *)io->pathBuf;
+	err = writeStatFileWithIo(statFile, io, root->len, &path->len, pkgMeta);
+	if (err != 0) {
+		return err;
+	}
+	return createBodyFile(itemIo->ioHandle, pkgMeta);
 }
 
 int npDrmWriteHeadSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
@@ -587,96 +615,98 @@ int npDrmWriteHeadSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 	ioHandle.pathBuf = ctx->workPath;
 	ioHandle.rootDir = ctx->rootDir;
 
-	SceUInt32 headSize = ctx->pkgMeta.headSize;
-	if (cursor->offset < (SceUInt64)headSize && ctx->activeFd < 0) {
+	NpDrmItemIo itemIo = { &ioHandle, &ctx->statFile.hashState };
+	if (cursor->offset < (SceUInt64)ctx->pkgMeta.headSize && ctx->activeFd < 0) {
 		int err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir,
 			&ctx->rootDirLen, "sce_sys/package/head.bin", 25U);
 		if (err != 0) {
 			return err;
 		}
-		err = ensureParentDirs(ctx->workPath, ctx->workPathLen, ctx->pkgMeta.openMode);
+		NpDrmFullPath *path = (NpDrmFullPath *)ioHandle.pathBuf;
+		err = ensureParentDirs(path->buf, path->len, ctx->pkgMeta.openMode);
 		if (err != 0) {
 			return err;
 		}
-		int openFlags = ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
+		int openFlags = SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC;
+		if ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) {
+			openFlags |= NPDRM_OPEN_FLAG_DIRECT_IO;
+		}
 
-		err = openIoFile(&ctx->activeFd, ctx->workPath, openFlags, 6);
+		err = openIoFile(ioHandle.fdPtr, ioHandle.pathBuf, openFlags, 6);
 		if (err != 0) {
 			return err;
 		}
-		if (ctx->statFile.hashState.fileTotalBytes == 0ULL) {
-			sceSha256BlockInit(&ctx->statFile.hashState.fileSha256Ctx);
-			ctx->statFile.hashState.fileTotalBytes = (SceUInt64)headSize;
-			ctx->statFile.hashState.fileHashedBytes = 0ULL;
+		if (itemIo.hashState->fileTotalBytes == 0ULL) {
+			SceUInt32 headSize = ctx->pkgMeta.headSize;
+			sceSha256BlockInit(&itemIo.hashState->fileSha256Ctx);
+			itemIo.hashState->fileTotalBytes = headSize;
+			itemIo.hashState->fileHashedBytes = 0ULL;
 		}
 		if ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_PREALLOC) != 0) {
 			SceIoStat chstatBuf;
 
-			chstatBuf.st_size = (SceOff)headSize;
-			err = sceIoChstatByFd(ctx->activeFd, &chstatBuf, 4U);
+			chstatBuf.st_size = (SceOff)ctx->pkgMeta.headSize;
+			err = sceIoChstatByFd(*itemIo.ioHandle->fdPtr, &chstatBuf, SCE_CST_SIZE);
 			if (err != 0) {
 				return err;
 			}
 		}
 	}
 
-	if (cursor->offset < (SceUInt64)headSize) {
-		SceUInt64 remainHead = (SceUInt64)headSize - cursor->offset;
-		SceSize toWrite = (remainHead >= (SceUInt64)cursor->length)
+	if (cursor->offset < (SceUInt64)ctx->pkgMeta.headSize) {
+		SceUInt64 offset = cursor->offset;
+		SceUInt32 remainHead = ctx->pkgMeta.headSize - (SceUInt32)offset;
+		NpDrmHashState stagedHash = *itemIo.hashState;
+		const SceUInt8 *data = cursor->data;
+		SceSize toWrite = (remainHead >= cursor->length)
 			? cursor->length : (SceSize)remainHead;
-		NpDrmHashState stagedHash = ctx->statFile.hashState;
 
-		sceSha1BlockUpdate(&stagedHash.pkgSha1Ctx, cursor->data, toWrite);
+		sceSha1BlockUpdate(&stagedHash.pkgSha1Ctx, data, toWrite);
 		stagedHash.pkgHashedBytes += toWrite;
-		sceSha256BlockUpdate(&stagedHash.fileSha256Ctx, cursor->data, toWrite);
+		sceSha256BlockUpdate(&stagedHash.fileSha256Ctx, data, toWrite);
 		stagedHash.fileHashedBytes += toWrite;
 
-		int err = pwriteExact(ctx->activeFd, cursor->data, toWrite, (SceOff)cursor->offset);
+		int err = pwriteExact(*itemIo.ioHandle->fdPtr, data, toWrite, (SceOff)offset);
 		if (err != 0) {
 			return err;
 		}
 		cursor->data += toWrite;
 		cursor->length -= toWrite;
 		cursor->offset += toWrite;
-		ctx->statFile.hashState = stagedHash;
+		*itemIo.hashState = stagedHash;
 	}
 
-	if (cursor->offset == (SceUInt64)headSize) {
-		return npDrmFinalizeHeadBin(&ioHandle, &ctx->statFile.hashState,
-			&ctx->statFile, &ctx->pkgMeta);
+	if (cursor->offset == (SceUInt64)ctx->pkgMeta.headSize) {
+		return npDrmFinalizeHeadBin(&itemIo, &ctx->statFile, &ctx->pkgMeta);
 	}
 	return 0;
 }
 
-int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, char *outNameBuf, SceUInt32 itemIndex,
-	NpDrmIoHandle *tempIo, NpDrmIoHandle *headIo, const NpDrmPkgMeta *pkgMeta)
+static inline int openItemHead(NpDrmIoHandle *io, const NpDrmPkgMeta *pkgMeta)
 {
-	int keepOpen = (pkgMeta->openFlags & NPDRM_OPEN_FLAG_KEEP_FDS_OPEN) != 0;
-	NpDrmIoHandle *io = keepOpen ? headIo : tempIo;
-	int openFlags = ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 65537 : 1;
-	int err = 0;
-
-	if (!keepOpen || *io->fdPtr < 0) {
-		SceSize *rootLenPtr = (SceSize *)&io->rootDir[NPDRM_PKG_ROOT_MAX];
-		SceSize *pathLenPtr = (SceSize *)&io->pathBuf[NPDRM_PKG_PATH_MAX];
-
-		err = buildRelativePath(io->pathBuf, pathLenPtr, io->rootDir,
-			rootLenPtr, "sce_sys/package/head.bin", 25U);
-		if (err != 0) {
-			return err;
-		}
-		err = openIoFile(io->fdPtr, io->pathBuf, openFlags, 6);
-		if (err != 0) {
-			return err;
-		}
+	static const char headPath[] = "sce_sys/package/head.bin";
+	int openFlags = (pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0
+		? SCE_O_RDONLY | NPDRM_OPEN_FLAG_DIRECT_IO : SCE_O_RDONLY;
+	SceSize *rootLenPtr = (SceSize *)&io->rootDir[NPDRM_PKG_ROOT_MAX];
+	SceSize *pathLenPtr = (SceSize *)&io->pathBuf[NPDRM_PKG_PATH_MAX];
+	int err = buildRelativePath(io->pathBuf, pathLenPtr, io->rootDir,
+		rootLenPtr, headPath, sizeof(headPath));
+	if (err != 0) {
+		return err;
 	}
+	return openIoFile(io->fdPtr, io->pathBuf, openFlags, 6);
+}
 
+static inline int readItemFromHead(NpDrmItemMeta *outItem, NpDrmItemName *outName,
+	SceUInt32 itemIndex, NpDrmIoHandle *io, const NpDrmPkgMeta *pkgMeta)
+{
+	SceUID *fdPtr = io->fdPtr;
 	SceUInt8 rawEntry[32];
 	sceClibMemset(outItem, 0, sizeof(*outItem));
 	outItem->itemIndex = -1;
 
 	SceUInt32 entryOffset = npDrmGetItemEntryOffset(itemIndex, pkgMeta);
-	err = preadExact(*io->fdPtr, rawEntry, sizeof(rawEntry), (SceOff)entryOffset);
+	int err = preadExact(*fdPtr, rawEntry, sizeof(rawEntry), (SceOff)entryOffset);
 	if (err == 0) {
 		npDrmDecryptPkgRegion(rawEntry, sizeof(rawEntry), (SceUInt64)entryOffset,
 			pkgMeta, (SceUInt8)isHwAccelEnabled(pkgMeta));
@@ -684,31 +714,53 @@ int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, char *outNameBuf, SceUInt3
 	}
 
 	if (err == 0 && outItem->isExtractable != 0) {
-		if (outItem->nameSize >= 256U) {
+		SceUInt32 nameSize = outItem->nameSize;
+		if (nameSize >= sizeof(outName->name)) {
 			err = SCE_NPDRM_PKG_ERROR_NAME_TOO_LONG;
 		} else {
-			err = preadExact(*io->fdPtr, outNameBuf, outItem->nameSize, (SceOff)outItem->nameOffset);
+			SceUInt32 nameOffset = outItem->nameOffset;
+			err = preadExact(*io->fdPtr, outName->name, nameSize, (SceOff)nameOffset);
 			if (err == 0) {
-				npDrmDecryptPkgRegion(outNameBuf, outItem->nameSize, (SceUInt64)outItem->nameOffset,
+				npDrmDecryptPkgRegion(outName->name, nameSize, (SceUInt64)nameOffset,
 					pkgMeta, (SceUInt8)isHwAccelEnabled(pkgMeta));
-				outNameBuf[outItem->nameSize] = '\0';
-				*(SceSize *)&outNameBuf[256] = outItem->nameSize + 1U;
+				nameSize = outItem->nameSize;
+				outName->name[nameSize] = '\0';
+				outName->nameLen = nameSize + 1U;
 			}
 		}
 	}
 
-	if (!keepOpen) {
-		closeIoFile(io->fdPtr);
-	}
 	return err;
 }
 
-int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmItemMeta *outItem,
-	char *outNameBuf, const char *prefixFilter, SceSize prefixFilterLen,
+int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, NpDrmItemName *outName, SceUInt32 itemIndex,
+	NpDrmIoHandle *tempIo, NpDrmIoHandle *headIo, const NpDrmPkgMeta *pkgMeta)
+{
+	if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_KEEP_FDS_OPEN) == 0) {
+		int err = openItemHead(tempIo, pkgMeta);
+		if (err != 0) {
+			return err;
+		}
+		err = readItemFromHead(outItem, outName, itemIndex, tempIo, pkgMeta);
+		closeIoFile(tempIo->fdPtr);
+		return err;
+	}
+
+	if (*headIo->fdPtr < 0) {
+		int err = openItemHead(headIo, pkgMeta);
+		if (err != 0) {
+			return err;
+		}
+	}
+	return readItemFromHead(outItem, outName, itemIndex, headIo, pkgMeta);
+}
+
+int npDrmOpenNextItem(NpDrmItemIo *itemIo, NpDrmItemMeta *outItem,
+	NpDrmItemName *outName, const NpDrmItemPrefix *prefixFilter,
 	NpDrmIoHandle *headIo, const NpDrmPkgMeta *pkgMeta)
 {
-	int err = npDrmReadItemMetaFromHead(outItem, outNameBuf, hashState->currentItemIndex,
-		ioHandle, headIo, pkgMeta);
+	int err = npDrmReadItemMetaFromHead(outItem, outName, itemIo->hashState->currentItemIndex,
+		itemIo->ioHandle, headIo, pkgMeta);
 	recordPerfDelta(&g_npDrmInstallPerf.itemOpenUs);
 	if (err != 0) {
 		return err;
@@ -720,14 +772,16 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 	if ((pkgMeta->metaFlags & NPDRM_META_FLAG_LEGACY_PSP) != 0) {
 		SceUInt32 contentType = pkgMeta->pkgInfo.contentType;
 
-		if (contentType == 6U || contentType == 7U || contentType == 14U
+		if (contentType == 7U || contentType == 14U || contentType == 6U
 			|| contentType == 15U || contentType == 16U) {
-			if (sceClibMemcmp(outNameBuf, "USRDIR/CONTENT/EBOOT.PBP", 25U) == 0) {
+			const char ebootPath[] = "USRDIR/CONTENT/EBOOT.PBP";
+			if (sceClibMemcmp(outName->name, ebootPath, sizeof(ebootPath)) == 0) {
 				outItem->isEbootPbp = 1U;
 			}
 		}
 	}
 
+	NpDrmHashState *hashState = itemIo->hashState;
 	if (hashState->fileTotalBytes == 0ULL) {
 		if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_SKIP_BODY_HASH) == 0
 			|| (pkgMeta->metaFlags & NPDRM_META_FLAG_FINALIZED) != 0) {
@@ -738,16 +792,18 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 	}
 	recordPerfDelta(&g_npDrmInstallPerf.sha256Us);
 
-	if (sceClibMemcmp(outNameBuf, prefixFilter, prefixFilterLen) != 0) {
+	int openFlags = itemIo->hashState->fileHashedBytes != 0ULL
+		? SCE_O_WRONLY : SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC;
+	NpDrmIoHandle *ioHandle = itemIo->ioHandle;
+	if (sceClibMemcmp(outName->name, prefixFilter->path, prefixFilter->length) != 0) {
 		err = SCE_NPDRM_PKG_ERROR_PREFIX_MISMATCH;
 	} else {
-		SceSize nameLenWithNul = *(SceSize *)&outNameBuf[256];
-		SceSize trimmedLen = nameLenWithNul - prefixFilterLen;
+		SceSize trimmedLen = outName->nameLen - prefixFilter->length;
 		SceSize *rootLenPtr = (SceSize *)&ioHandle->rootDir[NPDRM_PKG_ROOT_MAX];
 		SceSize *pathLenPtr = (SceSize *)&ioHandle->pathBuf[NPDRM_PKG_PATH_MAX];
 
 		err = buildRelativePath(ioHandle->pathBuf, pathLenPtr, ioHandle->rootDir,
-			rootLenPtr, &outNameBuf[prefixFilterLen], trimmedLen);
+			rootLenPtr, &outName->name[prefixFilter->length], trimmedLen);
 		if (err == 0) {
 			if (outItem->isDirectory != 0) {
 				SceIoStat statBuf;
@@ -758,10 +814,8 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 					err = isDirectoryPath(ioHandle->pathBuf);
 				}
 			} else {
-				int openFlags = (hashState->fileHashedBytes != 0ULL) ? 2 : 1538;
-
 				if ((pkgMeta->openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) {
-					openFlags |= 0x10000;
+					openFlags |= NPDRM_OPEN_FLAG_DIRECT_IO;
 				}
 				err = openIoFile(ioHandle->fdPtr, ioHandle->pathBuf, openFlags, pkgMeta->openMode);
 			}
@@ -776,7 +830,7 @@ int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmI
 		SceIoStat chstatBuf;
 
 		chstatBuf.st_size = (SceOff)outItem->dataSize;
-		err = sceIoChstatByFd(*ioHandle->fdPtr, &chstatBuf, 4U);
+		err = sceIoChstatByFd(*itemIo->ioHandle->fdPtr, &chstatBuf, SCE_CST_SIZE);
 		recordPerfDelta(&g_npDrmInstallPerf.fileWriteUs);
 		if (err != 0) {
 			return err;
@@ -792,10 +846,11 @@ static inline __attribute__((always_inline)) int joinMaskedSlots(NpDrmPipelineSt
 
 	for (SceUInt32 rel = 0; rel < count; ++rel) {
 		if ((relativeMask & (1U << rel)) != 0) {
-			SceUInt32 slotIdx = (pipeline->currentChunkIndex + count + rel) % count;
+			SceUInt32 position = pipeline->currentChunkIndex + count + rel;
+			NpDrmChunkSlot *slot = &pipeline->chunks[position % count];
 
-			if ((pipeline->chunks[slotIdx].chunkFlags & NPDRM_CHUNK_FLAG_ACTIVE) != 0) {
-				activeMask |= (1U << slotIdx);
+			if ((slot->chunkFlags & NPDRM_CHUNK_FLAG_ACTIVE) != 0) {
+				activeMask |= 1U << (position % count);
 			}
 		}
 	}
@@ -821,11 +876,12 @@ static inline __attribute__((always_inline)) int forkMaskedSlots(NpDrmPipelineSt
 
 	for (SceUInt32 rel = 0; rel < count; ++rel) {
 		if ((relativeMask & (1U << rel)) != 0) {
-			SceUInt32 slotIdx = (pipeline->currentChunkIndex + count + rel) % count;
+			SceUInt32 position = pipeline->currentChunkIndex + count + rel;
+			NpDrmChunkSlot *slot = &pipeline->chunks[position % count];
 
-			if (pipeline->chunks[slotIdx].stage != NPDRM_STAGE_IDLE) {
-				pipeline->chunks[slotIdx].chunkFlags |= NPDRM_CHUNK_FLAG_ACTIVE;
-				dispatchMask |= (1U << slotIdx);
+			if (slot->stage != NPDRM_STAGE_IDLE) {
+				slot->chunkFlags |= NPDRM_CHUNK_FLAG_ACTIVE;
+				dispatchMask |= 1U << (position % count);
 			}
 		}
 	}
@@ -837,7 +893,7 @@ static inline __attribute__((always_inline)) int forkMaskedSlots(NpDrmPipelineSt
 
 static void retireCompletedSlot(NpDrmPipelineState *pipeline, NpDrmHashState *hashState)
 {
-	SceUInt32 curIdx = pipeline->currentChunkIndex;
+	SceUInt32 curIdx = (pipeline->currentChunkIndex + pipeline->chunkCount) % pipeline->chunkCount;
 	NpDrmChunkSlot *slot = &pipeline->chunks[curIdx];
 
 	if (slot->stage == NPDRM_STAGE_DONE) {
@@ -897,115 +953,117 @@ int npDrmProcessItemData(NpDrmPipelineState *pipeline, NpDrmWriteCursor *cursor,
 	const NpDrmItemMeta *itemMeta, const NpDrmPkgMeta *pkgMeta,
 	NpDrmIoHandle *ioHandle, NpDrmHashState *hashState)
 {
-	if (pipeline->chunks != NULL) {
-		const SceUInt8 *src = cursor->data;
-		SceUInt32 remaining = cursor->length;
-		SceUInt64 curOffset = cursor->offset;
+	if (pipeline->chunks == NULL) {
+		NpDrmChunkSlot localSlot;
+		sceClibMemset(&localSlot, 0, sizeof(localSlot));
+		localSlot.buffer = (SceUInt8 *)cursor->data;
+		localSlot.length = cursor->length;
+		localSlot.pkgOffset = cursor->offset;
+		localSlot.itemDataStart = (itemMeta->isExtractable != 0) ? itemMeta->dataStart : itemMeta->alignedEnd;
+		localSlot.itemDataSize = itemMeta->dataSize;
+		localSlot.itemAlignedEnd = itemMeta->alignedEnd;
+		localSlot.pipeline = pipeline;
+		localSlot.pkgMeta = (NpDrmPkgMeta *)pkgMeta;
+		localSlot.chunkFlags = 0;
+		if (itemMeta->isEbootPbp != 0 && pipeline != NULL && pipeline->statFilePtr != NULL) {
+			localSlot.chunkFlags = NPDRM_CHUNK_FLAG_EBOOT_PBP;
+			pipeline->statFilePtr->version = 2U;
+			pipeline->statFilePtr->statSize = NPDRM_PKG_STAT_SIZE_EXT;
+			pipeline->statFilePtr->ebootItemIndex = (SceUInt32)itemMeta->itemIndex;
+		}
+		localSlot.sha1Ctx = hashState->pkgSha1Ctx;
+		localSlot.sha1HashedBytes = hashState->pkgHashedBytes;
+		localSlot.sha1TotalBytes = hashState->pkgTotalBytes;
 
-		while (remaining != 0) {
-			NpDrmChunkSlot *slot = &pipeline->chunks[pipeline->currentChunkIndex];
+		int err = updateSha1WithAccel(&localSlot.sha1Ctx, &localSlot.sha1HashedBytes,
+			localSlot.buffer, localSlot.length, pkgMeta);
+		recordPerfDelta(&g_npDrmInstallPerf.sha1Us);
+		if (err != 0) {
+			return err;
+		}
 
-			if (slot->length == 0) {
-				SceUInt64 boundary = (curOffset < slot->itemDataStart)
-					? slot->itemDataStart : slot->itemAlignedEnd;
-				SceUInt32 cap = slot->capacity;
+		if (localSlot.pkgOffset < localSlot.itemDataStart) {
+			SceUInt64 skip = localSlot.itemDataStart - localSlot.pkgOffset;
+			SceSize skipBytes = (skip >= (SceUInt64)localSlot.length)
+				? localSlot.length : (SceSize)skip;
 
-				slot->pkgOffset = curOffset;
-				if (boundary - curOffset < (SceUInt64)cap) {
-					cap = (SceUInt32)(boundary - curOffset);
-				}
-				slot->targetFill = cap;
+			localSlot.buffer += skipBytes;
+			localSlot.pkgOffset += skipBytes;
+			localSlot.length -= skipBytes;
+		}
+
+		if (localSlot.length != 0) {
+			if (localSlot.pkgOffset != localSlot.itemDataStart + hashState->fileHashedBytes) {
+				return SCE_NPDRM_PKG_ERROR_INVALID_OFFSET;
+			}
+			err = npDrmDecryptPkgRegion(localSlot.buffer, localSlot.length, localSlot.pkgOffset,
+				pkgMeta, (SceUInt8)isHwAccelEnabled(pkgMeta));
+			recordPerfDelta(&g_npDrmInstallPerf.decryptUs);
+			if (err != 0) {
+				return err;
 			}
 
-			SceSize space = slot->targetFill - slot->length;
-			SceSize toCopy = (space >= remaining) ? remaining : space;
+			SceUInt64 fileOffset = localSlot.pkgOffset - localSlot.itemDataStart;
+			SceUInt64 remainInItem = localSlot.itemDataSize - fileOffset;
 
-			sceClibMemcpy_safe(&slot->buffer[slot->length], src, toCopy);
-			src += toCopy;
-			curOffset += toCopy;
-			remaining -= toCopy;
-			slot->length += toCopy;
-			slot->stage = NPDRM_STAGE_SHA1;
-
-			if (slot->length == slot->targetFill) {
-				int err = npDrmAdvancePipeline(pipeline, hashState);
-				if (err != 0) {
-					return err;
-				}
+			localSlot.pkgOffset = fileOffset;
+			if (remainInItem < (SceUInt64)localSlot.length) {
+				localSlot.length = (SceUInt32)remainInItem;
+			}
+			err = pwriteExact(*ioHandle->fdPtr, localSlot.buffer, localSlot.length, (SceOff)fileOffset);
+			recordPerfDelta(&g_npDrmInstallPerf.fileWriteUs);
+			if (err != 0) {
+				return err;
+			}
+			err = npDrmHashChunkSha256(&localSlot, &hashState->fileSha256Ctx, &hashState->fileHashedBytes);
+			if (err != 0) {
+				return err;
 			}
 		}
+
+		hashState->pkgSha1Ctx = localSlot.sha1Ctx;
+		hashState->pkgHashedBytes = localSlot.sha1HashedBytes;
+		hashState->pkgTotalBytes = localSlot.sha1TotalBytes;
 		return 0;
 	}
 
-	NpDrmChunkSlot localSlot;
-	sceClibMemset(&localSlot, 0, sizeof(localSlot));
-	localSlot.buffer = (SceUInt8 *)cursor->data;
-	localSlot.length = cursor->length;
-	localSlot.pkgOffset = cursor->offset;
-	localSlot.itemDataStart = (itemMeta->isExtractable != 0) ? itemMeta->dataStart : itemMeta->alignedEnd;
-	localSlot.itemDataSize = itemMeta->dataSize;
-	localSlot.itemAlignedEnd = itemMeta->alignedEnd;
-	localSlot.pipeline = pipeline;
-	localSlot.pkgMeta = (NpDrmPkgMeta *)pkgMeta;
-	if (itemMeta->isEbootPbp != 0 && pipeline != NULL && pipeline->statFilePtr != NULL) {
-		localSlot.chunkFlags = NPDRM_CHUNK_FLAG_EBOOT_PBP;
-		pipeline->statFilePtr->version = 2U;
-		pipeline->statFilePtr->statSize = NPDRM_PKG_STAT_SIZE_EXT;
-		pipeline->statFilePtr->ebootItemIndex = (SceUInt32)itemMeta->itemIndex;
-	}
-	localSlot.sha1Ctx = hashState->pkgSha1Ctx;
-	localSlot.sha1HashedBytes = hashState->pkgHashedBytes;
-	localSlot.sha1TotalBytes = hashState->pkgTotalBytes;
+	const SceUInt8 *src = cursor->data;
+	SceUInt32 remaining = cursor->length;
+	SceUInt64 curOffset = cursor->offset;
 
-	int err = updateSha1WithAccel(&localSlot.sha1Ctx, &localSlot.sha1HashedBytes,
-		localSlot.buffer, localSlot.length, pkgMeta);
-	recordPerfDelta(&g_npDrmInstallPerf.sha1Us);
-	if (err != 0) {
-		return err;
-	}
+	while (remaining != 0) {
+		NpDrmChunkSlot *slot = &pipeline->chunks[pipeline->currentChunkIndex];
 
-	if (localSlot.pkgOffset < localSlot.itemDataStart) {
-		SceUInt64 skip = localSlot.itemDataStart - localSlot.pkgOffset;
-		SceSize skipBytes = (skip >= (SceUInt64)localSlot.length)
-			? localSlot.length : (SceSize)skip;
+		if (slot->length == 0) {
+			SceUInt64 boundary = (curOffset < slot->itemDataStart)
+				? slot->itemDataStart : slot->itemAlignedEnd;
+			SceUInt32 cap = slot->capacity;
 
-		localSlot.buffer += skipBytes;
-		localSlot.pkgOffset += skipBytes;
-		localSlot.length -= skipBytes;
-	}
-
-	if (localSlot.length != 0) {
-		if (localSlot.pkgOffset != localSlot.itemDataStart + hashState->fileHashedBytes) {
-			return SCE_NPDRM_PKG_ERROR_INVALID_OFFSET;
-		}
-		err = npDrmDecryptPkgRegion(localSlot.buffer, localSlot.length, localSlot.pkgOffset,
-			pkgMeta, (SceUInt8)isHwAccelEnabled(pkgMeta));
-		recordPerfDelta(&g_npDrmInstallPerf.decryptUs);
-		if (err != 0) {
-			return err;
+			slot->pkgOffset = curOffset;
+			if (boundary - curOffset < (SceUInt64)cap) {
+				cap = (SceUInt32)(boundary - curOffset);
+			}
+			slot->targetFill = cap;
 		}
 
-		SceUInt64 fileOffset = localSlot.pkgOffset - localSlot.itemDataStart;
-		SceUInt64 remainInItem = localSlot.itemDataSize - fileOffset;
+		SceSize space = slot->targetFill - slot->length;
+		SceSize toCopy = (space >= remaining) ? remaining : space;
 
-		localSlot.pkgOffset = fileOffset;
-		if (remainInItem < (SceUInt64)localSlot.length) {
-			localSlot.length = (SceUInt32)remainInItem;
-		}
-		err = pwriteExact(*ioHandle->fdPtr, localSlot.buffer, localSlot.length, (SceOff)fileOffset);
-		recordPerfDelta(&g_npDrmInstallPerf.fileWriteUs);
-		if (err != 0) {
-			return err;
-		}
-		err = npDrmHashChunkSha256(&localSlot, &hashState->fileSha256Ctx, &hashState->fileHashedBytes);
-		if (err != 0) {
-			return err;
+		sceClibMemcpy_safe(&slot->buffer[slot->length], src, toCopy);
+		src += toCopy;
+		curOffset += toCopy;
+		remaining -= toCopy;
+		slot->length += toCopy;
+		slot->stage = NPDRM_STAGE_SHA1;
+
+		slot = &pipeline->chunks[pipeline->currentChunkIndex];
+		if (slot->targetFill == slot->length) {
+			int err = npDrmAdvancePipeline(pipeline, hashState);
+			if (err != 0) {
+				return err;
+			}
 		}
 	}
-
-	hashState->pkgSha1Ctx = localSlot.sha1Ctx;
-	hashState->pkgHashedBytes = localSlot.sha1HashedBytes;
-	hashState->pkgTotalBytes = localSlot.sha1TotalBytes;
 	return 0;
 }
 
@@ -1029,8 +1087,9 @@ int npDrmWriteContentSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 
 		NpDrmHashState stagedHash = ctx->statFile.hashState;
 		if ((SceInt32)stagedHash.currentItemIndex != ctx->currentItem.itemIndex) {
-			int err = npDrmOpenNextItem(&ioHandle, &stagedHash, &ctx->currentItem,
-				ctx->scratch.itemName.name, ctx->prefixFilter, ctx->prefixFilterLen,
+			NpDrmItemIo itemIo = { &ioHandle, &stagedHash };
+			int err = npDrmOpenNextItem(&itemIo, &ctx->currentItem,
+				&ctx->scratch.itemName, &ctx->prefixFilter,
 				&headIo, &ctx->pkgMeta);
 			if (err != 0) {
 				return err;
@@ -1178,19 +1237,20 @@ int npDrmWriteContentSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 	if (ctx->statFile.hashState.currentItemIndex >= ctx->pkgMeta.pkgInfo.itemCount) {
 		if (cursor->offset < ctx->pkgMeta.tailOffset) {
 			SceUInt64 padRemain = ctx->pkgMeta.tailOffset - cursor->offset;
-			SceSize padBytes = (padRemain >= (SceUInt64)cursor->length)
-				? cursor->length : (SceSize)padRemain;
 			SceSha1Context stagedSha1 = ctx->statFile.hashState.pkgSha1Ctx;
 			SceUInt64 stagedHashed = ctx->statFile.hashState.pkgHashedBytes;
 
-			int err = updateSha1WithAccel(&stagedSha1, &stagedHashed, cursor->data, padBytes, &ctx->pkgMeta);
+			if (padRemain < cursor->length) {
+				cursor->length = (SceSize)padRemain;
+			}
+			int err = updateSha1WithAccel(&stagedSha1, &stagedHashed, cursor->data, cursor->length, &ctx->pkgMeta);
 			recordPerfDelta(&g_npDrmInstallPerf.sha1Us);
 			if (err != 0) {
 				return err;
 			}
-			cursor->data += padBytes;
+			cursor->data += cursor->length;
+			cursor->offset += cursor->length;
 			cursor->length = 0;
-			cursor->offset += padBytes;
 			ctx->statFile.hashState.pkgSha1Ctx = stagedSha1;
 			ctx->statFile.hashState.pkgHashedBytes = stagedHashed;
 		}
@@ -1215,14 +1275,17 @@ int npDrmWriteContentSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 
 int npDrmWriteTailSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 {
-	SceUInt64 pkgEnd = ctx->pkgMeta.tailOffset + ctx->pkgMeta.tailSize;
 	int err;
 
-	if (cursor->offset < pkgEnd && ctx->activeFd < 0) {
-		int openFlags = ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) ? 67074 : 1538;
+	if (cursor->offset < ctx->pkgMeta.tailOffset + ctx->pkgMeta.tailSize && ctx->activeFd < 0) {
+		static const char tailPath[] = "sce_sys/package/tail.bin";
+		int openFlags = SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC;
+		if ((ctx->pkgMeta.openFlags & NPDRM_OPEN_FLAG_DIRECT_IO) != 0) {
+			openFlags |= NPDRM_OPEN_FLAG_DIRECT_IO;
+		}
 
 		err = buildRelativePath(ctx->workPath, &ctx->workPathLen, ctx->rootDir,
-			&ctx->rootDirLen, "sce_sys/package/tail.bin", 25U);
+			&ctx->rootDirLen, tailPath, sizeof(tailPath));
 		if (err != 0) {
 			return err;
 		}
@@ -1231,8 +1294,9 @@ int npDrmWriteTailSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 			return err;
 		}
 		if (ctx->statFile.hashState.fileTotalBytes == 0ULL) {
+			SceUInt64 tailSize = ctx->pkgMeta.tailSize;
 			sceSha256BlockInit(&ctx->statFile.hashState.fileSha256Ctx);
-			ctx->statFile.hashState.fileTotalBytes = ctx->pkgMeta.tailSize;
+			ctx->statFile.hashState.fileTotalBytes = tailSize;
 			ctx->statFile.hashState.fileHashedBytes = 0ULL;
 		}
 	}
@@ -1261,28 +1325,27 @@ int npDrmWriteTailSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor)
 	/* Part 3: capture tail signature bytes while writing */
 	SceUInt64 sigStart = ctx->pkgMeta.tailSigOffset;
 	SceUInt64 sigEnd = sigStart + (SceUInt64)ctx->pkgMeta.tailSigSize;
-	if (cursor->offset >= sigStart && cursor->offset < sigEnd && cursor->length != 0) {
+	if (cursor->offset >= sigStart && cursor->offset < sigEnd) {
 		SceUInt64 sigRemain = sigEnd - cursor->offset;
 		SceSize copyLen = (sigRemain >= (SceUInt64)cursor->length)
 			? cursor->length : (SceSize)sigRemain;
 
 		sceClibMemcpy_safe(&ctx->scratch.tailSignature[cursor->offset - sigStart],
 			cursor->data, copyLen);
-		err = writeTailSegment(ctx, cursor, sigEnd);
+		err = writeTailSegment(ctx, cursor, ctx->pkgMeta.tailSigOffset + ctx->pkgMeta.tailSigSize);
 		if (err != 0) {
 			return err;
 		}
 	}
 
-	/* Part 4: remaining bytes up to pkgEnd */
-	if (cursor->offset >= sigEnd) {
-		err = writeTailSegment(ctx, cursor, pkgEnd);
+	if (cursor->offset >= ctx->pkgMeta.tailSigOffset + ctx->pkgMeta.tailSigSize) {
+		err = writeTailSegment(ctx, cursor, ctx->pkgMeta.tailOffset + ctx->pkgMeta.tailSize);
 		if (err != 0) {
 			return err;
 		}
 	}
 
-	if (cursor->offset != pkgEnd) {
+	if (cursor->offset != ctx->pkgMeta.tailOffset + ctx->pkgMeta.tailSize) {
 		return 0;
 	}
 

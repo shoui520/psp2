@@ -47,6 +47,10 @@ public:
 	void Push(paf::ui::Widget *widget);
 	paf::ui::Widget *Pop();
 	SceSize GetCount() const;
+	paf::ui::Widget *GetWidget(SceSize index) const
+	{
+		return index < m_entries.size() ? m_entries[index].widget : NULL;
+	}
 	void SetUseOverlay(bool useOverlay);
 
 private:

@@ -178,7 +178,7 @@ static inline __attribute__((always_inline)) void resetInstallContextState(NpDrm
 
 	sceClibMemset(&ctx->pkgMeta, 0, sizeof(ctx->pkgMeta));
 	sceClibMemset(&ctx->currentItem, 0, sizeof(ctx->currentItem));
-	ctx->prefixFilterLen = 0U;
+	ctx->prefixFilter.length = 0U;
 	ctx->pkgMeta.openFlags = flags;
 	ctx->pkgMeta.openMode = mode;
 	ctx->currentItem.itemIndex = -1;

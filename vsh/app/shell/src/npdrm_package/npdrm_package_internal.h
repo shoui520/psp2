@@ -188,6 +188,7 @@ typedef struct NpDrmHashState {
 	SceSha256Context fileSha256Ctx;
 	SceUInt64 fileHashedBytes;
 	SceUInt64 fileTotalBytes;
+	SceUInt8 preExtPadding[104];
 } NpDrmHashState;
 
 typedef struct NpDrmStatFile {
@@ -204,7 +205,6 @@ typedef struct NpDrmStatFile {
 	SceUInt8 bodySha256Digest[32];
 	SceUInt8 tailSha256Digest[32];
 	NpDrmHashState hashState;
-	SceUInt8 preExtPadding[104];
 	SceUInt32 ebootAlignPad;
 	SceUInt32 ebootItemIndex;
 	SceUInt64 ebootDigestEndOffset;
@@ -217,6 +217,21 @@ typedef struct NpDrmIoHandle {
 	char *pathBuf;
 	char *rootDir;
 } NpDrmIoHandle;
+
+typedef struct NpDrmItemIo {
+	NpDrmIoHandle *ioHandle;
+	NpDrmHashState *hashState;
+} NpDrmItemIo;
+
+typedef struct NpDrmItemPrefix {
+	char path[NPDRM_PKG_ROOT_MAX];
+	SceSize length;
+} NpDrmItemPrefix;
+
+typedef struct NpDrmItemName {
+	char name[256];
+	SceSize nameLen;
+} NpDrmItemName;
 
 typedef struct NpDrmPipelineState {
 	SceUID *activeFdPtr;
@@ -293,8 +308,7 @@ typedef struct NpDrmInstallContext {
 	SceUInt32 rootDirPad;
 	NpDrmStatFile statFile;
 	NpDrmPkgMeta pkgMeta;
-	char prefixFilter[NPDRM_PKG_ROOT_MAX];
-	SceSize prefixFilterLen;
+	NpDrmItemPrefix prefixFilter;
 	SceUInt32 prefixPad;
 	NpDrmItemMeta currentItem;
 	SceUID activeFd;
@@ -302,10 +316,7 @@ typedef struct NpDrmInstallContext {
 	SceUID headFd;
 	NpDrmPipelineState pipeline;
 	union {
-		struct {
-			char name[256];
-			SceSize nameLen;
-		} itemName;
+		NpDrmItemName itemName;
 		SceUInt8 tailSignature[384];
 		char rifContentId[48];
 	} scratch;
@@ -441,13 +452,12 @@ int npDrmDecryptWorkBin(void *workBuf, SceSize workSize);
 int npDrmHashChunkSha256(NpDrmChunkSlot *chunk, SceSha256Context *sha256Ctx, SceUInt64 *hashedOut);
 int npDrmProcessPkgHeader(NpDrmInstallContext *ctx, const void *headerBuf, SceSize headerSize,
 	SceUInt8 isResume);
-int npDrmFinalizeHeadBin(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState,
-	NpDrmStatFile *statFile, const NpDrmPkgMeta *pkgMeta);
+int npDrmFinalizeHeadBin(NpDrmItemIo *itemIo, NpDrmStatFile *statFile, const NpDrmPkgMeta *pkgMeta);
 int npDrmWriteHeadSection(NpDrmInstallContext *ctx, NpDrmWriteCursor *cursor);
-int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, char *outNameBuf, SceUInt32 itemIndex,
+int npDrmReadItemMetaFromHead(NpDrmItemMeta *outItem, NpDrmItemName *outName, SceUInt32 itemIndex,
 	NpDrmIoHandle *tempIo, NpDrmIoHandle *headIo, const NpDrmPkgMeta *pkgMeta);
-int npDrmOpenNextItem(NpDrmIoHandle *ioHandle, NpDrmHashState *hashState, NpDrmItemMeta *outItem,
-	char *outNameBuf, const char *prefixFilter, SceSize prefixFilterLen,
+int npDrmOpenNextItem(NpDrmItemIo *itemIo, NpDrmItemMeta *outItem,
+	NpDrmItemName *outName, const NpDrmItemPrefix *prefixFilter,
 	NpDrmIoHandle *headIo, const NpDrmPkgMeta *pkgMeta);
 int npDrmAdvancePipeline(NpDrmPipelineState *pipeline, NpDrmHashState *hashState);
 int npDrmProcessItemData(NpDrmPipelineState *pipeline, NpDrmWriteCursor *cursor,
