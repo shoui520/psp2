@@ -379,6 +379,13 @@ void Lv2CommentActivityVisualizer::StopCommentBusyOnButton(paf::ui::Widget *opti
 }
 
 /* 0x8135CCA0 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+void Lv2CommentActivityVisualizer::OnRecordCleared()
+{
+	RequestRecordUpdate();
+}
+#endif
+
 void Lv2CommentActivityVisualizer::OnRecordUpdated()
 {
 	UpdateCard();

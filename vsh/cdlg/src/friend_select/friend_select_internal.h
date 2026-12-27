@@ -580,6 +580,7 @@ public:
 	virtual ~FriendListCache();
 
 	void ClearAll();
+	void SetDefaultRelation(FriendRelation relation);
 	void SetSortMode(int32_t sortMode);
 	int32_t BeginFetch();
 	void EndFetch(int32_t result);
@@ -733,6 +734,9 @@ public:
 
 class FriendLibQueuedTask : public FriendLibAsyncTask, public paf::job::JobItem {
 public:
+#ifdef FRIEND_LIB_INLINE_NP_TASK
+	__attribute__((weak))
+#endif
 	FriendLibQueuedTask(paf::job::JobQueue *queue, Callback1<int32_t> *callback,
 			    const char *jobName);
 	virtual ~FriendLibQueuedTask();
@@ -773,6 +777,10 @@ paf::graph::SurfacePool *FriendLibGetSurfacePool(void);
 paf::graph::SurfacePool *FriendLibImageManagerGetSurfacePool(void);
 #endif
 paf::job::JobQueue *FriendLibGetJobQueue(void);
+
+#ifdef FRIEND_LIB_INLINE_NP_TASK
+#include "friend_lib_np_task.inl"
+#endif
 
 bool FriendLibIsTaskRunning(void);
 void FriendLibCancelActiveTask(void);

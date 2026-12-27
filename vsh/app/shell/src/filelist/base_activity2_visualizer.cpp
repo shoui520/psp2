@@ -221,10 +221,12 @@ BaseActivityVisualizer::BaseActivityVisualizer(
 }
 
 /* 0x8135CCA8 */
+#ifndef FILELIST_CDLG_NPPROFILE2
 void BaseActivityVisualizer::OnRecordCleared()
 {
 	RequestRecordUpdate();
 }
+#endif
 
 /* 0x8134903E */
 int BaseActivityVisualizer::CreateActivityImageCache(

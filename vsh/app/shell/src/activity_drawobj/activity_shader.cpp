@@ -2,6 +2,24 @@
  * ActivityDrawObj GXM shaders and draw pipelines (0x8138D828..0x81393627).
  * Sony path: app/common/src/activity_drawobj/.
  */
+#ifdef ACTIVITY_SHADER_OUTLINE_PATCHER
+#include <common/shared_ptr.h>
+
+namespace paf { namespace graph { namespace arl { class VertexArraySpec; } } }
+
+namespace paf { namespace common {
+using graph::arl::VertexArraySpec;
+template<>
+inline __attribute__((always_inline))
+SharedPtr<VertexArraySpec>::SharedPtr(const SharedPtr<VertexArraySpec> &src)
+	: m_ptr(src.m_ptr), m_ref_counter(src.m_ref_counter)
+{
+	if (m_ptr != NULL)
+		m_ref_counter->inc_counter();
+}
+} }
+#endif
+
 #include "activity_drawobj.h"
 
 #include <gxm.h>
@@ -599,7 +617,7 @@ SharedPtr<LinkIconVertInst>::SharedPtr<LinkIconVertInst>(LinkIconVertInst *p)
 {
 	init(p, &SharedPtr<LinkIconVertInst>::DefaultDeleter);
 }
-#ifdef ACTIVITY_SHADER_OUTLINE_CDLG_PTRS
+#if defined(ACTIVITY_SHADER_OUTLINE_CDLG_PTRS) || defined(ACTIVITY_SHADER_OUTLINE_PATCHER)
 template<>
 template<>
 inline __attribute__((noinline))
@@ -607,6 +625,16 @@ SharedPtr<InternalPartialVertInst>::SharedPtr<InternalPartialVertInst>(InternalP
 {
 	init(p, &SharedPtr<InternalPartialVertInst>::DefaultDeleter);
 }
+#else
+template<>
+template<>
+inline __attribute__((always_inline))
+SharedPtr<InternalPartialVertInst>::SharedPtr<InternalPartialVertInst>(InternalPartialVertInst *p)
+{
+	init(p, &SharedPtr<InternalPartialVertInst>::DefaultDeleter);
+}
+#endif
+#ifdef ACTIVITY_SHADER_OUTLINE_CDLG_PTRS
 template<>
 template<>
 inline __attribute__((noinline))
@@ -630,14 +658,6 @@ SharedPtr<LinkIconVertInst> &SharedPtr<LinkIconVertInst>::operator=(const Shared
 			m_ref_counter->inc_counter();
 	}
 	return *this;
-}
-#else
-template<>
-template<>
-inline __attribute__((always_inline))
-SharedPtr<InternalPartialVertInst>::SharedPtr<InternalPartialVertInst>(InternalPartialVertInst *p)
-{
-	init(p, &SharedPtr<InternalPartialVertInst>::DefaultDeleter);
 }
 #endif
 } }
@@ -989,6 +1009,16 @@ public:
 	}
 };
 
+#ifdef ACTIVITY_SHADER_OUTLINE_PATCHER
+static SharedPtr<paf::graph::arl::ShaderPatcher> CopyActivityShaderPatcher(const ProgramState *state)
+{
+	return state->m_patcher;
+}
+#define ACTIVITY_SHADER_PATCHER(state) CopyActivityShaderPatcher(state)
+#else
+#define ACTIVITY_SHADER_PATCHER(state) ((state)->m_patcher)
+#endif
+
 #ifdef ACTIVITY_SHADER_DIRECT_SPEC
 #define ACTIVITY_INIT_VERT_SHADER(VertInst, holder, gl, layout)					\
 	do {											\
@@ -996,7 +1026,7 @@ public:
 		if ((holder).get() != NULL) {							\
 			ProgramState *progState = (gl);						\
 			(holder)->m_object.init(						\
-				*(gl), progState->m_patcher,					\
+				*(gl), ACTIVITY_SHADER_PATCHER(progState),			\
 				ScePafGraphics_4D1E289A(					\
 					(gl), (layout), SCE_GXM_INDEX_SOURCE_INDEX_16BIT),	\
 				SharedPtr<VertexArraySpec>(),					\
@@ -1012,7 +1042,7 @@ public:
 			ProgramState *progState = (gl);					\
 			SharedPtr<VertexArraySpec> spec = ScePafGraphics_4D1E289A(	\
 				(gl), (layout), SCE_GXM_INDEX_SOURCE_INDEX_16BIT);	\
-			(holder)->m_object.init(*(gl), progState->m_patcher, spec,	\
+			(holder)->m_object.init(*(gl), ACTIVITY_SHADER_PATCHER(progState), spec, \
 						SharedPtr<VertexArraySpec>(),		\
 						SharedPtr<VertexArraySpec>(),		\
 						SharedPtr<VertexArraySpec>());		\
@@ -1025,7 +1055,7 @@ public:
 		(holder) = SharedPtr<FragInstType>(new FragInstType);			\
 		if ((holder).get() != NULL) {						\
 			ProgramState *progState = (gl);					\
-			(holder)->m_object.init(*(gl), progState->m_patcher);		\
+			(holder)->m_object.init(*(gl), ACTIVITY_SHADER_PATCHER(progState)); \
 		}									\
 	} while (0)
 

@@ -965,6 +965,29 @@ void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t c
 	delete[] buf;
 }
 
+#ifdef FRIEND_LIB_PANEL_GUIDE_HOOKS
+static const PanelGuideHooks *s_panelGuideHooks = NULL;
+
+/* 0x810562b4: query optional host panel-guide hook (returns true when unset) */
+bool FriendLibHasShownPanelGuide()
+{
+	if (s_panelGuideHooks != NULL)
+		return s_panelGuideHooks->hasShown() != 0;
+	return true;
+}
+
+/* 0x810562cc: notify optional host panel-guide hook */
+void FriendLibSetShownPanelGuide(bool shown)
+{
+	if (s_panelGuideHooks != NULL)
+		s_panelGuideHooks->setShown(shown ? 1 : 0);
+}
+
+void FriendLibSetPanelGuideHooks(const PanelGuideHooks *hooks)
+{
+	s_panelGuideHooks = hooks;
+}
+#else
 struct PanelGuideHooks {
 	bool (*hasShown)(void);
 	void (*setShown)(bool);
@@ -986,6 +1009,7 @@ void FriendLibSetShownPanelGuide(bool shown)
 	if (s_panelGuideHooks != NULL)
 		s_panelGuideHooks->setShown(shown);
 }
+#endif
 
 static const int32_t s_profileSeTable[5] = { 1, 2, 3, 12, 13 };
 

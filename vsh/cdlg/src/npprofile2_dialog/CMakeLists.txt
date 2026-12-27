@@ -144,6 +144,8 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/filelist/lv1status_activity2_visualizer.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_WIDGET_NOINLINE_HIDE_FLOAT;FILELIST_CDLG_NPPROFILE2"
 )
+set_property(SOURCE ${PSP2_SRC}/vsh/app/shell/src/filelist/lv1status_activity2_visualizer.cpp APPEND PROPERTY COMPILE_OPTIONS
+	"-Xnoinline=_ZN8filelist58_GLOBAL__N__34_lv1status_activity2_visualizer_cpp_675fd56f14GetVoteInfoJobC1ExRKN3paf12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEESA_ii")
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/lib/libSceSysmodule_stub/sysmodule_internal_arg.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48

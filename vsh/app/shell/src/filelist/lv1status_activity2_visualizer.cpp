@@ -1177,7 +1177,11 @@ void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 {
 	(void)unusedArg;
 	paf::thread::RMutex::main_thread_mutex.Lock();
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL) {
 		dialog->m_syncingDetail = false;
 		activityUiInvokeNetRelease();
@@ -1194,7 +1198,11 @@ void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 /* 0x81358E0C */
 void OnCommentCountCallback(int count, int dialogId)
 {
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL) {
 		if (!dialog->m_postingComment)
 			dialog->m_busyFooter.HideBusyHeader();
@@ -1211,7 +1219,11 @@ void OnBackButtonEventCallback(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->OnBackButtonDecide();
 }
@@ -1223,7 +1235,11 @@ void OnOptionButtonEventCallback(int eventId, paf::ui::Handler *handler,
 	(void)eventId;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->OpenStatusOptionMenu(static_cast<paf::ui::Widget *>(handler));
 }
@@ -1236,7 +1252,11 @@ void OnSendCommentButtonCallback(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->OnSendComment();
 }
@@ -1249,7 +1269,11 @@ void OnCommentBoxBeginEditCallback(int eventId, paf::ui::Handler *handler,
 	(void)event;
 	paf::ui::Text *textBox = static_cast<paf::ui::Text *>(handler);
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	paf::ui::Widget *commentBar = textBox->m_parent;
 
 	float editBaseY = (dialog != NULL) ? dialog->GetEditCommentBarY() : -135.0f;
@@ -1321,7 +1345,11 @@ void OnCommentBoxEndEditCallback(int eventId, paf::ui::Handler *handler,
 	(void)event;
 	paf::ui::Text *textBox = static_cast<paf::ui::Text *>(handler);
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	paf::ui::Widget *commentBar = textBox->m_parent;
 
 	PafVec4 zeroOffset(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1404,7 +1432,11 @@ void OnCommentBoxTextChangedCallback(int eventId, paf::ui::Handler *handler,
 	(void)event;
 	paf::ui::Text *textBox = static_cast<paf::ui::Text *>(handler);
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL) {
 		uint32_t textLen = 0;
 		textBox->GetLength(textLen);
@@ -1441,7 +1473,11 @@ void OnHeaderTextSizeReadyCallback(int eventId, paf::ui::Handler *handler,
 	float goodJobY = (origY - minHeight) - 24.0f;
 
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->SetupGoodJobContainer(textWidget->m_parent, goodJobY);
 }
@@ -1505,7 +1541,11 @@ void OnStatusOptionMenuDeleteCallback(int index, const ShellPopupListItem *item,
 	(void)index;
 	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL && dialog->m_record.get() != NULL &&
 	    dialog->m_record->GetRecordKind() == LIVE2_RECORD_STATUS)
 		dialog->ShowDeleteStatusConfirmDialog();
@@ -1516,7 +1556,11 @@ void OnStatusOptionMenuCloseCallback(int result, void *userdata)
 {
 	(void)result;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL) {
 		dialog->m_popupMenuOpen = false;
 		dialog->OnPopupMenuClosed();
@@ -1529,7 +1573,11 @@ void OnDeleteCommentMenuSelect(int index, const ShellPopupListItem *item, void *
 	(void)index;
 	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->OnDeleteCommentMenuSelected();
 }
@@ -1539,7 +1587,11 @@ void OnDeleteOrReportCommentMenuSelect(int index, const ShellPopupListItem *item
 {
 	(void)item;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog == NULL)
 		return;
 
@@ -1554,7 +1606,11 @@ void OnCommentPopupMenuClosedCallback(int result, void *userdata)
 {
 	(void)result;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL) {
 		dialog->m_popupMenuOpen = false;
 		dialog->OnPopupMenuClosed();
@@ -1605,7 +1661,11 @@ void OnDialogOpenTransitionDone(paf::Timer *timer, paf::ui::AnimListener *listen
 		}
 	}
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->OnDialogOpened();
 }
@@ -1619,7 +1679,11 @@ void OnDialogCloseTransitionDone(paf::Timer *timer, paf::ui::AnimListener *liste
 	(void)widgetArg;
 	(void)extraArg;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdataArg));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		delete dialog;
 }
@@ -1632,7 +1696,11 @@ void OnPostCommentAnimTimer(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		dialog->UpdatePostCommentAnimation();
 }
@@ -1642,7 +1710,11 @@ void OnDialogRootDeleteCallback(paf::ui::Widget *widget, void *userdata)
 {
 	(void)widget;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		delete dialog;
 }
@@ -2132,6 +2204,11 @@ void Lv1StatusActivityVisualizer::OnRecordCleared()
 {
 	RequestRecordUpdate();
 }
+
+bool Lv1StatusActivityVisualizer::IsUnread()
+{
+	return false;
+}
 #endif
 
 /* 0x8134FAAC */
@@ -2488,7 +2565,12 @@ ActivityStatusDialog::ActivityStatusDialog(
 	m_busyFooter.SetListView(m_listView);
 	paf::intrusive_ptr<paf::ui::filelist::SegmentSource> segSource(new BasicSegmentSource());
 	m_listView->SetSegmentSource(segSource);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	m_listView->EnableFocusEvent(false);
+	m_listView->m_snap_mode = paf::ui::ListView::SNAP_MODE_SEGMENT;
+#else
 	m_listView->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
+#endif
 
 	SetupCommentList(accessorProxy, commentFactory);
 	SetupPanel();
@@ -3164,10 +3246,12 @@ bool ActivityStatusDialog::HandleSysUpdateError(int errorCode)
 	return false;
 }
 
+#ifndef FILELIST_CDLG_NPPROFILE2
 int ActivityStatusDialog::GetVoteQueryType()
 {
 	return 0;
 }
+#endif
 
 /* 0x81357D88 */
 void ActivityStatusDialog::OnAvatarDecide()
@@ -4224,7 +4308,11 @@ void ActivityStatusDialog::OnVoteGoodJob(int eventId, paf::ui::Handler *handler,
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
 	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
@@ -4252,7 +4340,11 @@ void ActivityStatusDialog::OnCancelGoodJob(int eventId, paf::ui::Handler *handle
 	(void)handler;
 	(void)event;
 	int dialogId = static_cast<int>(reinterpret_cast<intptr_t>(userdata));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog == NULL || s_serviceManager == NULL || dialog->m_record.get() == NULL ||
 	    dialog->m_record->GetRecordKind() != LIVE2_RECORD_STATUS)
 		return;
@@ -4454,6 +4546,9 @@ ActivityStatusDialog *activityUiFindDialogByStatusRowid(const SceInt64 *statusRo
 }
 
 /* 0x8135B002 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 ActivityStatusDialog *activityUiFindDialogById(int dialogId)
 {
 	if (s_dialogManager == NULL)
@@ -4565,7 +4660,11 @@ void activityUiTermFileList(paf::ui::FileList *fileList)
 /* 0x81353DF2 */
 void activityUiCloseDialog(int dialogId)
 {
+#ifdef FILELIST_CDLG_NPPROFILE2
+	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
+#else
 	ActivityStatusDialog *dialog = s_dialogManager->FindById(dialogId);
+#endif
 	if (dialog != NULL)
 		delete dialog;
 }

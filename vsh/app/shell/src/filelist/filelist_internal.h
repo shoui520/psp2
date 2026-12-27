@@ -672,7 +672,9 @@ public:
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
+#ifndef FILELIST_CDLG_NPPROFILE2
 	virtual void OnRecordCleared();
+#endif
 
 	virtual void LaunchAuthorProfile();
 	virtual bool IsUnread();
@@ -829,6 +831,7 @@ public:
 	virtual void OnRecordUpdated();
 #ifdef FILELIST_CDLG_NPPROFILE2
 	virtual void OnRecordCleared();
+	virtual bool IsUnread();
 #endif
 
 	virtual paf::graph::TextObj *GetBodyTextObj(paf::ui::Widget *panel);
@@ -914,7 +917,11 @@ public:
 	virtual ~ActivityStatusDialog();
 
 	virtual bool HandleSysUpdateError(int errorCode);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	virtual int GetVoteQueryType() = 0;
+#else
 	virtual int GetVoteQueryType();
+#endif
 	virtual void OnAvatarDecide();
 	virtual void OnStatusActionDecide();
 	virtual void OnBackButtonDecide();
@@ -1041,6 +1048,7 @@ public:
 	virtual void Stop();
 	virtual void OnRecordUpdated();
 #ifdef FILELIST_CDLG_NPPROFILE2
+	virtual void OnRecordCleared();
 	virtual bool IsUnread()
 	{
 		return false;

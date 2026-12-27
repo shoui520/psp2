@@ -280,7 +280,7 @@ public:
 		: m_cache(),
 		  m_selectedIndex(-1)
 	{
-		m_cache.SetSortMode(6);
+		m_cache.SetDefaultRelation(FRIEND_RELATION_OTHER);
 	}
 	virtual ~ProfileFriendListData() {}
 
@@ -4364,6 +4364,37 @@ static void OnProfileSubExit(Plugin *plugin)
 	FriendLibTerm();
 	FriendLibUnregisterWidgetFactory();
 }
+
+} /* namespace */
+
+#ifdef NPP2_EXPOSE_PROFILE_SUB
+void ProfileSubSetParam(Plugin::InitParam2 *param)
+{
+	OnProfileSubSetParam(param);
+}
+
+void ProfileSubInit(Plugin *plugin)
+{
+	OnProfileSubInit(plugin);
+}
+
+void ProfileSubStart(Plugin *plugin)
+{
+	OnProfileSubStart(plugin);
+}
+
+void ProfileSubStop(Plugin *plugin)
+{
+	OnProfileSubStop(plugin);
+}
+
+void ProfileSubExit(Plugin *plugin)
+{
+	OnProfileSubExit(plugin);
+}
+#endif
+
+namespace {
 
 /* ---------------- ProfileEnv Helpers (0x81001f38..0x8100219c) ---------------- */
 

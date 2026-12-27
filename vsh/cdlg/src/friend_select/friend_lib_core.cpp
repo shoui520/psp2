@@ -98,10 +98,9 @@ list<FriendLibImageReceiver *, allocator<FriendLibImageReceiver *> >::erase(iter
 #endif
 
 /* FriendLibNpTaskBase & FriendLibGetSelfNpIdTask */
-FriendLibNpTaskBase::FriendLibNpTaskBase(Callback1<int32_t> *callback)
-	: FriendLibQueuedTask(FriendLibGetJobQueue(), callback, "SceFriendLibNp")
-{
-}
+#ifndef FRIEND_LIB_INLINE_NP_TASK
+#include "friend_lib_np_task.inl"
+#endif
 
 int32_t FriendLibGetSelfNpIdTask::Run()
 {

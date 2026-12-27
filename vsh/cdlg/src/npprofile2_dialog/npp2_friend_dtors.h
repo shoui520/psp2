@@ -18,6 +18,10 @@ PAF_LIST_INLINE_DTOR(ImageCacheEntry *)
 
 class FriendLibImageReceiver;
 
+#ifdef FRIEND_LIB_INLINE_IMAGE_RECEIVER_DTOR
+PAF_LIST_INLINE_DTOR(FriendLibImageReceiver *)
+#endif
+
 namespace paf {
 
 template <>

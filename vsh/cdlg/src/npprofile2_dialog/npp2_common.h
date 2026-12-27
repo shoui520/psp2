@@ -752,8 +752,8 @@ public:
 	virtual ~FriendOpTaskBase();
 
 	virtual int32_t Run();
-	virtual void Cancel();
 	virtual int32_t ExecuteOp() = 0;
+	virtual void Cancel();
 
 	const SceNpId *m_targetNpId;
 	int32_t m_flblHandle;
@@ -822,6 +822,7 @@ class ProfileWebApiJob : public FriendLibQueuedTask {
 public:
 	explicit ProfileWebApiJob(Callback1<int32_t> *callback);
 	virtual ~ProfileWebApiJob();
+	virtual int32_t Run() = 0;
 	virtual void Cancel();
 
 protected:
@@ -1059,6 +1060,13 @@ SceInt32 FriendLibCalcElapsedDateTime(paf::rtc::DateTime *outDt, const uint64_t 
 void FriendLibSetTimeText(paf::ui::Widget *widget, const paf::rtc::DateTime *dt);
 void FriendLibSetFractionText(paf::ui::Widget *widget, int32_t maxVal, int32_t curVal,
 			      int32_t maxDigits);
+#ifdef FRIEND_LIB_PANEL_GUIDE_HOOKS
+struct PanelGuideHooks {
+	int32_t (*hasShown)(void);
+	void (*setShown)(int32_t);
+};
+void FriendLibSetPanelGuideHooks(const PanelGuideHooks *hooks);
+#endif
 bool FriendLibHasShownPanelGuide();
 void FriendLibSetShownPanelGuide(bool shown);
 void FriendLibPlayCommonSEWithVolume(int32_t index, float volume);

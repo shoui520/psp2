@@ -400,6 +400,15 @@ void FriendListCache::ClearAll()
 	m_mutex.Unlock();
 }
 
+void FriendListCache::SetDefaultRelation(FriendRelation relation)
+{
+	FriendListPageCache *fetchingPage = m_fetchingPage;
+	for (list<FriendListPageCache *>::iterator it = m_pages.begin(); it != m_pages.end(); ++it)
+		(*it)->m_defaultRelation = relation;
+	if (fetchingPage != NULL)
+		fetchingPage->m_defaultRelation = relation;
+}
+
 void FriendListCache::SetSortMode(int32_t sortMode)
 {
 	m_mutex.Lock();
