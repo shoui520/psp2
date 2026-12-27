@@ -418,7 +418,7 @@ int gameWhiteListFileUnwrap(const char *src, const char *dst, SceSize *maxSize,
 		} else if (n != stat.st_size) {
 			ret = GAME_WHITE_LIST_ERROR_SHORT_READ;
 		} else {
-			ret = sceSblUsInspectSpackage(WHITE_LIST_SPKG_TYPE, package,
+			ret = sceSblUsExtractSpackage(WHITE_LIST_SPKG_TYPE, package,
 						      (SceSize)stat.st_size,
 						      WHITE_LIST_SPKG_FLAGS, &requestId);
 		}
@@ -521,7 +521,7 @@ int gameWhiteListFileRead(common::SharedPtr<File> file, char *buf, SceSize *size
 	} else if ((SceSize)n != packageSize) {
 		ret = GAME_WHITE_LIST_ERROR_SHORT_READ;
 	} else {
-		ret = sceSblUsInspectSpackage(WHITE_LIST_SPKG_TYPE, package, packageSize,
+		ret = sceSblUsExtractSpackage(WHITE_LIST_SPKG_TYPE, package, packageSize,
 					      WHITE_LIST_SPKG_FLAGS, &requestId);
 		if (ret == 0) {
 			for (;;) {
