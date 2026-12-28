@@ -52,9 +52,14 @@ struct PlusErrorLogRecord {
 };
 typedef char PlusErrorLogRecordSize[sizeof(PlusErrorLogRecord) == 0x16C ? 1 : -1];
 
+#ifndef PLUS_AUTO_UPLOAD_ENABLE_ERROR_LOG
 static paf::thread::RMutex s_errorLogSdMutex("SceGameDataSDList", 0);
+#endif
 
-static int32_t plusGetSavedataPlusDir(paf::string *outPath)
+#ifndef PLUS_AUTO_UPLOAD_ENABLE_ERROR_LOG
+static
+#endif
+int32_t plusGetSavedataPlusDir(paf::string *outPath)
 {
 	char userDir[32];
 	sce_paf_memset(userDir, 0, sizeof(userDir));
@@ -101,10 +106,17 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 	if (ret < 0)
 		return ret;
 
+#if defined(PLUS_ERROR_LOG_STRING_PATHS)
+	paf::string autoUploadDir = baseDir + paf::string("/auto_upload");
+	paf::string allPath = autoUploadDir + paf::string("/all_error_log.dat", sce_paf_strlen("/all_error_log.dat"));
+	paf::string oldPath = autoUploadDir + paf::string("/old_error_log.dat", sce_paf_strlen("/old_error_log.dat"));
+	paf::string upPath = autoUploadDir + paf::string("/up_error_log.dat");
+#else
 	paf::string autoUploadDir = baseDir + "/auto_upload";
 	paf::string allPath = autoUploadDir + "/all_error_log.dat";
 	paf::string oldPath = autoUploadDir + "/old_error_log.dat";
 	paf::string upPath = autoUploadDir + "/up_error_log.dat";
+#endif
 
 	paf::LocalFileStat st;
 	bool hasExistingAll = true;
@@ -164,7 +176,11 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 		}
 	}
 
+#if defined(PLUS_ERROR_LOG_STRING_PATHS)
+	paf::string workDir = baseDir + paf::string("/work", sce_paf_strlen("/work"));
+#else
 	paf::string workDir = baseDir + "/work";
+#endif
 	if (!paf::LocalFile::Exists(workDir.c_str())) {
 		extern int plusCreateDirRecursive(const char *path);
 		ret = plusCreateDirRecursive(workDir.c_str());
@@ -176,7 +192,11 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 		}
 	}
 
+#if defined(PLUS_ERROR_LOG_STRING_PATHS)
+	paf::string workAllPath = workDir + paf::string("/all_error_log.dat", sce_paf_strlen("/all_error_log.dat"));
+#else
 	paf::string workAllPath = workDir + "/all_error_log.dat";
+#endif
 	if (paf::LocalFile::Getstat(workAllPath.c_str(), &st) == 0) {
 		ret = paf::LocalFile::RemoveFile(workAllPath.c_str());
 		if (ret < 0) {
@@ -188,7 +208,11 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 				upFile->Close();
 				return ret;
 			}
+#if defined(PLUS_ERROR_LOG_STRING_PATHS)
+			paf::string trashPath = workDir + paf::string("/", sce_paf_strlen("/")) + paf::string(trashName, sce_paf_strlen(trashName));
+#else
 			paf::string trashPath = workDir + "/" + trashName;
+#endif
 			ret = paf::LocalFile::RenameFile(workAllPath.c_str(), trashPath.c_str());
 			if (ret < 0) {
 				if (allFile.get() != NULL)
