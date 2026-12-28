@@ -36,18 +36,10 @@ static FlblJsonValue::Map s_emptyJsonMap;
 static FlblJsonValue s_emptyJsonValue;
 
 /* 0x81060a0c: Default no-op chunk emitter for FlblJsonValue::ToString */
-#if defined(NPP2_FLBL_JSON_EMIT_STATUS)
 static int DefaultJsonEmit(paf::string *, void *)
 {
 	return 0;
 }
-#else
-static void DefaultJsonEmit(paf::string *out, void *ctx)
-{
-	(void)out;
-	(void)ctx;
-}
-#endif
 
 /* 0x810223ee: Escape JSON string contents into output string */
 __attribute__((noinline))

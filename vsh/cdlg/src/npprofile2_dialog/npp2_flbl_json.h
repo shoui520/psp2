@@ -29,11 +29,7 @@ public:
 
 	typedef paf::list<FlblJsonValue> List;
 	typedef paf::map<paf::string, FlblJsonValue> Map;
-#if defined(NPP2_FLBL_JSON_EMIT_STATUS)
 	typedef int (*EmitCallback)(paf::string *out, void *ctx);
-#else
-	typedef void (*EmitCallback)(paf::string *out, void *ctx);
-#endif
 
 	__attribute__((noinline)) FlblJsonValue();
 	__attribute__((noinline)) FlblJsonValue(const FlblJsonValue &other);
