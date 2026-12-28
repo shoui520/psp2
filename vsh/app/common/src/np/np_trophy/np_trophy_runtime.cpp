@@ -72,7 +72,11 @@ int npTrophyRuntimeTerm(void)
 int npTrophyHeapInit(void *base, SceSize size)
 {
 	if (s_heapRefCount == 0) {
+#if defined(NP_TROPHY_NAMED_HEAP)
+		int ret = s_heapMspace.create(base, size, "SceNpTrophyHeap");
+#else
 		int ret = s_heapMspace.create(base, size);
+#endif
 		if (ret < 0)
 			return ret;
 	}
@@ -234,7 +238,11 @@ int npTrophyCountBits(const void *flagBits)
 }
 
 /* 0x8100CB94 */
+#if defined(NP_TROPHY_NAMED_HEAP)
+int TrophyMspace::create(void *memblock, SceSize size, const char *)
+#else
 int TrophyMspace::create(void *memblock, SceSize size)
+#endif
 {
 	void *ms = sceClibMspaceCreate(memblock, size);
 	if (ms == NULL)

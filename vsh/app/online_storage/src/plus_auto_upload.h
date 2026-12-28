@@ -57,6 +57,19 @@ SceInt32 plusAddAutoUploadSavedataEntry(const char *titleId, const char *dirName
 SceInt32 plusRemoveAutoUploadSavedataByDirName(const char *dirName, SceUInt8 *outCorrupted);
 SceInt32 plusRemoveAutoUploadSavedataEntry(const char *dirName, SceUInt8 *outCorrupted);
 
+#ifdef PLUS_AUTO_UPLOAD_ENABLE_READ
+SceInt32 plusCompactAutoUploadSavedataList(void);
+SceInt32 plusListAutoUploadSavedata(SceUInt32 index, char *outDirName, SceSize bufSize);
+SceInt32 plusGetAutoUploadSavedata(const char *dirName, PlusSdusEntry *outEntry);
+#endif
+
+#ifdef PLUS_AUTO_UPLOAD_ENABLE_ERROR_LOG
+SceInt32 plusInitUpErrorLog(SceUInt8 *outIoError);
+SceInt32 plusCommitUpErrorLog(SceUInt8 *outIoError);
+SceInt32 plusAppendWorkErrorLog(const void *record, SceUInt8 *outIoError);
+SceInt32 plusUpdateUpErrorLog(const void *record, SceUInt8 *outIoError);
+#endif
+
 #ifdef __cplusplus
 }
 #endif

@@ -79,5 +79,13 @@ int bgdlClientRequestDownload(const BgdlDownloadReq *req, BgdlContentInfo *outIn
 			      SceInt32 *outTaskId);
 int bgdlClientGetSpaceInfo(SceUInt32 type, void *outInfo);
 int bgdlClientCheckTitle(const void *req, void *outInfo);
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+int bgdlClientGetTaskDetail(SceUInt32 type, SceInt32 taskId, BgdlDownloadReq *outReq);
+int bgdlClientAllocParamPath(const SceUInt32 *flagBits, char *outPath);
+int bgdlClientRegisterPatchTask(const void *req, void *outResp);
+int bgdlClientCheckFreeSlots(SceUInt32 *outVal);
+int bgdlClientCheckPsmTitle(const void *req);
+int bgdlClientCheckTitleEx(const void *req);
+#endif
 
 #endif /* SETTINGS_COMMON_BGDL_CLIENT_H */

@@ -31,6 +31,11 @@ public:
 	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
 #endif
 
+#ifdef LSDB_DAILYCHECKER_EXTRA
+	int GetTitlesByCategory(const char **categories, unsigned int count, int limit,
+				paf::vector<paf::string> *titleIds);
+#endif
+
 	dbutil::Connection *m_connection;
 	dbutil::RefPtr<dbutil::Statement> m_stmt;
 };
@@ -56,6 +61,11 @@ public:
 	SceInt64 GetConfigInt64(int key, SceInt64 defaultValue);
 	int GetThemeIds(paf::vector<paf::string> *ids);
 	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
+#endif
+
+#ifdef LSDB_DAILYCHECKER_EXTRA
+	int GetTitlesByCategory(const char **categories, unsigned int count, int limit,
+				paf::vector<paf::string> *titleIds);
 #endif
 
 	AppInfoSClientImplG *m_impl;

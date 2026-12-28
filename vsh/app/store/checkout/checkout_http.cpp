@@ -204,12 +204,17 @@ CheckoutHttpClient::CheckoutHttpClient()
 	  m_reqId(0),
 	  m_statusCode(0)
 {
-	int tmpl = sceHttpCreateTemplate("PSVITAHTTP/0.1 CHECKOUT/0.1", 2, 1);
+#if defined(CHECKOUT_HTTP_UPDATER)
+	const char *userAgent = "PSVITAHTTP/0.1 UPDATER/0.1";
+#else
+	const char *userAgent = "PSVITAHTTP/0.1 CHECKOUT/0.1";
+#endif
+	int tmpl = sceHttpCreateTemplate(userAgent, 2, 1);
 	if (tmpl <= 0)
 		return;
 	m_proxyTmplId = tmpl;
 
-	int directTmpl = sceHttpCreateTemplate("PSVITAHTTP/0.1 CHECKOUT/0.1", 2, 0);
+	int directTmpl = sceHttpCreateTemplate(userAgent, 2, 0);
 	if (directTmpl <= 0)
 		return;
 	m_directTmplId = directTmpl;

@@ -182,6 +182,12 @@ public:
 
 	int Bgdl_8113B096(void);
 	int Bgdl_8113B164(void);
+#ifdef DOWNLOAD_SERVICE_PODL_EXTRA
+	paf::string *GetString5(void);
+	bool GetFlag(void) const;
+	void SetString5(const char *val);
+	int Validate(void) const;
+#endif
 
 	paf::string m_id;
 	paf::string m_string1;		/* not set by the constructors */

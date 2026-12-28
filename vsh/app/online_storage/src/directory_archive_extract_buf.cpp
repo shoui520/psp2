@@ -14,4 +14,8 @@ static __attribute__((noinline)) uintptr_t daAlignPtrExtract(uintptr_t addr, uin
 
 static SceUInt8 s_daExtractRawBuf[0x8040];
 /* 0x81023BE2 (__sti___) */
+#if defined(DIRECTORY_ARCHIVE_SHARED_BUFFERS)
+SceUInt8 *s_daTarBuf = reinterpret_cast<SceUInt8 *>(daAlignPtrExtract(reinterpret_cast<uintptr_t>(s_daExtractRawBuf), 64U));
+#else
 void *g_daExtractAlignedBuf = (void *)daAlignPtrExtract((uintptr_t)s_daExtractRawBuf, 64U);
+#endif

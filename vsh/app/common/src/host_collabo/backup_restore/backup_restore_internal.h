@@ -329,7 +329,11 @@ public:
 	virtual void dump(void) = 0;
 	virtual void setPaths(const char *parentPath, int attr, const char *relativePath);
 	virtual void getPaths(char **parentPath, int *attr, char **relativePath);
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	virtual int getTargetPath(const char *restoreDirPath, char *path, SceSize size);
+#else
 	virtual int getTargetPath(char *path, SceSize size);
+#endif
 };
 
 /* the record after each entry of a .psvimg */

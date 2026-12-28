@@ -231,3 +231,23 @@ int AppInfoSClientImplG::GetTheme(const paf::string *id, int language, LsdbTheme
 	return result;
 }
 #endif
+
+
+#ifdef LSDB_DAILYCHECKER_EXTRA
+int AppInfoSClientImplG::GetTitlesByCategory(const char **categories, unsigned int count,
+	int limit, paf::vector<paf::string> *titleIds)
+{
+	s_appInfoSClientGMutex.Lock();
+	if (m_connection == NULL || m_connection->Begin(0) != 0) {
+		s_appInfoSClientGMutex.Unlock();
+		return LSDB_ERROR_NOT_READY;
+	}
+	if (m_connection == NULL)
+		return LSDB_ERROR_NOT_READY;
+
+	int result = AppDbGetTitlesByCategory(m_connection, categories, count, limit, titleIds);
+	m_connection->Rollback();
+	s_appInfoSClientGMutex.Unlock();
+	return result;
+}
+#endif

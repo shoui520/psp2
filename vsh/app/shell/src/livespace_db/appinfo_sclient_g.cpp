@@ -113,3 +113,14 @@ int AppInfoSClientG::GetTheme(const paf::string *id, int language, LsdbTheme *th
 	return m_impl->GetTheme(id, language, theme);
 }
 #endif
+
+
+#ifdef LSDB_DAILYCHECKER_EXTRA
+int AppInfoSClientG::GetTitlesByCategory(const char **categories, unsigned int count, int limit,
+	paf::vector<paf::string> *titleIds)
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetTitlesByCategory(categories, count, limit, titleIds);
+}
+#endif

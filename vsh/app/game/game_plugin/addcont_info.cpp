@@ -1279,3 +1279,133 @@ int gamePspAddcontInfoRemove(const char *path, const char *contentId)
 {
 	return gamePspAddcontInfoRemoveEntry(path, contentId, true);
 }
+
+#ifdef GAME_ADDCONT_INFO_ENABLE_READ
+static int gameAddcontInfoValidatePath(const char *path)
+{
+	if (path == NULL)
+		return GAME_ADDCONT_INFO_ERROR_INVALID_ARG;
+	if (sce_paf_strncmp(path, "ux0:addcont/info", 17) == 0 ||
+	    sce_paf_strncmp(path, "grw0:addcont/info", 18) == 0)
+		return 0;
+	return GAME_ADDCONT_INFO_ERROR_INVALID_ARG;
+}
+
+static inline __attribute__((always_inline))
+int gameAddcontInfoCountImpl(const char *path, bool isPsp, int *outCount)
+{
+	thread::RMutexLock lock(&s_addcontInfoMutex);
+	int ret = gameAddcontInfoValidatePath(path);
+	if (ret < 0)
+		return ret;
+
+	string filePath(path);
+	filePath += "/";
+	filePath += isPsp ? "instp.dat" : "instv.dat";
+	if (!LocalFile::Exists(filePath.c_str()))
+		return GAME_ADDCONT_INFO_ERROR_NO_INSTV;
+
+	common::SharedPtr<File> file =
+		LocalFile::Open(filePath.c_str(), SCE_O_RDWR | SCE_O_CREAT, 6, &ret);
+	if (ret < 0)
+		return GAME_ADDCONT_INFO_ERROR_IO;
+
+	GameAddcontInstv hdr;
+	sce_paf_memset(&hdr, 0, sizeof(hdr));
+	if (file->Read(&hdr, sizeof(hdr)) != sizeof(hdr)) {
+		if (file.get() != NULL)
+			file->Close();
+		return GAME_ADDCONT_INFO_ERROR_IO;
+	}
+	if (file.get() != NULL)
+		file->Close();
+
+	if (sce_paf_strncmp(hdr.magic, isPsp ? GAME_ADDCONT_INSTP_MAGIC : GAME_ADDCONT_INSTV_MAGIC,
+			    4) != 0)
+		return GAME_ADDCONT_INFO_ERROR_BAD_DATA;
+	if (hdr.version < GAME_ADDCONT_INSTV_VERSION)
+		return GAME_ADDCONT_INFO_ERROR_OLD_INSTV;
+
+	*outCount = (int)hdr.count;
+	return 0;
+}
+
+static inline __attribute__((always_inline))
+int gameAddcontInfoReadAtImpl(const char *path, bool isPsp, int index,
+			      GameAddcontLicenseInfo *outInfo)
+{
+	thread::RMutexLock lock(&s_addcontInfoMutex);
+	int ret = gameAddcontInfoValidatePath(path);
+	if (ret < 0)
+		return ret;
+
+	string filePath(path);
+	filePath += "/";
+	filePath += isPsp ? "instp.dat" : "instv.dat";
+	if (!LocalFile::Exists(filePath.c_str()))
+		return GAME_ADDCONT_INFO_ERROR_NO_INSTV;
+
+	common::SharedPtr<File> file =
+		LocalFile::Open(filePath.c_str(), SCE_O_RDWR | SCE_O_CREAT, 6, &ret);
+	if (ret < 0)
+		return GAME_ADDCONT_INFO_ERROR_IO;
+
+	GameAddcontInstv hdr;
+	sce_paf_memset(&hdr, 0, sizeof(hdr));
+	if (file->Read(&hdr, sizeof(hdr)) != sizeof(hdr)) {
+		if (file.get() != NULL)
+			file->Close();
+		return GAME_ADDCONT_INFO_ERROR_IO;
+	}
+	if (sce_paf_strncmp(hdr.magic, isPsp ? GAME_ADDCONT_INSTP_MAGIC : GAME_ADDCONT_INSTV_MAGIC,
+			    4) != 0) {
+		if (file.get() != NULL)
+			file->Close();
+		return GAME_ADDCONT_INFO_ERROR_BAD_DATA;
+	}
+	if (hdr.version < GAME_ADDCONT_INSTV_VERSION) {
+		if (file.get() != NULL)
+			file->Close();
+		return GAME_ADDCONT_INFO_ERROR_OLD_INSTV;
+	}
+
+	bool found = false;
+	for (SceUInt32 i = 0; i < hdr.count; ++i) {
+		GameAddcontLicenseInfo entry;
+		sce_paf_memset(&entry, 0, sizeof(entry));
+		if (file->Read(&entry, sizeof(entry)) != sizeof(entry)) {
+			if (file.get() != NULL)
+				file->Close();
+			return GAME_ADDCONT_INFO_ERROR_IO;
+		}
+		if ((int)i == index) {
+			sce_paf_memcpy(outInfo, &entry, sizeof(entry));
+			found = true;
+			break;
+		}
+	}
+	if (file.get() != NULL)
+		file->Close();
+	return found ? 0 : GAME_ADDCONT_INFO_ERROR_NOT_FOUND;
+}
+
+int gameAddcontInfoCount(const char *path, int *outCount)
+{
+	return gameAddcontInfoCountImpl(path, false, outCount);
+}
+
+int gameAddcontInfoReadAt(const char *path, int index, GameAddcontLicenseInfo *outInfo)
+{
+	return gameAddcontInfoReadAtImpl(path, false, index, outInfo);
+}
+
+int gamePspAddcontInfoCount(const char *path, int *outCount)
+{
+	return gameAddcontInfoCountImpl(path, true, outCount);
+}
+
+int gamePspAddcontInfoReadAt(const char *path, int index, GameAddcontLicenseInfo *outInfo)
+{
+	return gameAddcontInfoReadAtImpl(path, true, index, outInfo);
+}
+#endif

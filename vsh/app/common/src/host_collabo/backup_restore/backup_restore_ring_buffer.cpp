@@ -8,6 +8,11 @@
 #include <std/string.h>
 
 #include "backup_restore_internal.h"
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+extern "C" {
+#include <libkernel/libkernel.h>
+}
+#endif
 
 /* user main memory, read/write */
 #define BACKUP_RESTORE_MEMBLOCK_TYPE	0x0C20D060
@@ -18,15 +23,30 @@ RingBuffer::RingBuffer(SceSize size, int *error)
 
 	*error = 0;
 	base = NULL;
-	block = sceKernelAllocMemBlock("SceBackupRestoreMemBlock", BACKUP_RESTORE_MEMBLOCK_TYPE, size, NULL);
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	const char *blockName = "SceDirectoryArchiveMemBlock";
+#else
+	const char *blockName = "SceBackupRestoreMemBlock";
+#endif
+	block = sceKernelAllocMemBlock(blockName, BACKUP_RESTORE_MEMBLOCK_TYPE, size, NULL);
 	if (block < 0) {
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+		sceClibPrintf("ERROR DirectoryArchive(%s %d):\n\t", "RingBuf", 43);
+		sceClibPrintf("sceKernelAllocMemBlock(%ld) returned %#x.\n", size, block);
+#else
 		BACKUP_RESTORE_PRINT_ERROR();
+#endif
 		*error = block;
 		return;
 	}
 	ret = sceKernelGetMemBlockBase(block, (void **)&base);
 	if (ret < 0) {
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+		sceClibPrintf("ERROR DirectoryArchive(%s %d):\n\t", "RingBuf", 50);
+		sceClibPrintf("sceKernelGetMemBlockBase() returned %#x.\n", ret);
+#else
 		BACKUP_RESTORE_PRINT_ERROR();
+#endif
 		*error = ret;
 		return;
 	}

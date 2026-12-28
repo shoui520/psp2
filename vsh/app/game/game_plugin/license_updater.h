@@ -125,6 +125,12 @@ int gamePspAddcontInfoCheck(const char *path, paf::vector<paf::string> *dirs, bo
 int gamePspAddcontInfoRead(const char *path, const paf::vector<paf::string> *dirs,
 			   paf::vector<GameAddcontLicenseInfo> *infos);
 int gamePspAddcontInfoRemove(const char *path, const char *contentId);
+#ifdef GAME_ADDCONT_INFO_ENABLE_READ
+int gameAddcontInfoCount(const char *path, int *outCount);
+int gameAddcontInfoReadAt(const char *path, int index, GameAddcontLicenseInfo *outInfo);
+int gamePspAddcontInfoCount(const char *path, int *outCount);
+int gamePspAddcontInfoReadAt(const char *path, int index, GameAddcontLicenseInfo *outInfo);
+#endif
 
 /* the store's result of an EPW request, as SceNpCommerce2's text result fills it (96 bytes) */
 struct GameStoreEpw {

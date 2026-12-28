@@ -158,6 +158,29 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 	uint32_t existingCount = 0;
 	if (hasExistingAll) {
 		allFile = paf::LocalFile::Open(allPath.c_str(), 515, 6, &ret);
+#if defined(PLUS_ERROR_LOG_STRING_PATHS)
+		if (ret < 0) {
+			if (outIoError != NULL)
+				*outIoError = 1;
+			return ret;
+		}
+		PlusErrorLogHeader allHdr;
+		sce_paf_memset(&allHdr, 0, sizeof(allHdr));
+		int32_t hdrRead = allFile->Read(&allHdr, sizeof(allHdr));
+		if (hdrRead != (int32_t)sizeof(allHdr)) {
+			upFile->Close();
+			allFile->Close();
+			if (outIoError != NULL)
+				*outIoError = 1;
+			return hdrRead < 0 ? hdrRead : PLUS_ERR_IO;
+		}
+		if (!(allHdr.dateTime < upHdr.dateTime)) {
+			allFile->Close();
+			upFile->Close();
+			return 0;
+		}
+		existingCount = allHdr.count;
+#else
 		if (ret >= 0) {
 			PlusErrorLogHeader allHdr;
 			sce_paf_memset(&allHdr, 0, sizeof(allHdr));
@@ -174,6 +197,7 @@ int32_t plusRebuildAllErrorLog(uint8_t *outIoError)
 		} else {
 			hasExistingAll = false;
 		}
+#endif
 	}
 
 #if defined(PLUS_ERROR_LOG_STRING_PATHS)

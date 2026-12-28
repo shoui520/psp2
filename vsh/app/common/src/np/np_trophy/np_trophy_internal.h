@@ -201,7 +201,11 @@ private:
 /* Heap mspace wrapper */
 class TrophyMspace {
 public:
+#if defined(NP_TROPHY_NAMED_HEAP)
+	int create(void *memblock, SceSize size, const char *);
+#else
 	int create(void *memblock, SceSize size);
+#endif
 	void destroy();
 	void *alloc(SceSize size);
 	void *realloc(void *ptr, SceSize size);

@@ -8,7 +8,9 @@
 #include <scetypes.h>
 #include <rtc.h>
 #include <np/np_common.h>
-#include <vsh/app/shell/src/np/community/np_community_backend.h>
+
+struct NpCommunityBackendClient;
+struct NpCommunityBackendTx;
 
 #define NP_UBS_SERVICE_TYPE			37
 #define NP_UBS_ERR_ICON_PENDING			-2141911273	/* 0x80550717 */

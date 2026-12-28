@@ -24,6 +24,7 @@
 #include <framework.h>
 
 #include "download_service.h"
+#include "podl_temp_file.h"
 
 using namespace paf;
 
@@ -53,24 +54,6 @@ extern "C" int SceNpManager_DDF30B0E(char *loginId, void *password, void *reserv
 /* vshIoFlock's operations (PLACEHOLDER names) */
 #define PODL_FLOCK_EX			2
 #define PODL_FLOCK_UN			0x10
-
-/* a temporary file, removed when it goes (PLACEHOLDER names); the constructor and the getter
-   are folded by Sony's linker with other code like them (0x811FEEC8, 0x8124E288) */
-class PodlTempFile {
-public:
- PodlTempFile(const char *path) : m_path(path)
-	{
-	}
-
-	~PodlTempFile();
-
- const char *GetPath(void)
-	{
-		return m_path;
-	}
-
-	const char *m_path;
-};
 
 /* the request's id is older than the one in oldest: its value first, then its id */
 static inline bool podlCacheIsOlder(DownloadServiceRequest *request,

@@ -12,6 +12,9 @@
 #include <file/localfile.h>
 #include <ipmi/client.h>
 #include "patch_chk_internal.h"
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+#include "bgdl_client.h"
+#endif
 
 #define BGDL_CLIENT_ERR_INVALID_ARGUMENT	(-2146420215)	/* 0x80103A09 */
 #define BGDL_CLIENT_ERR_INTERNAL		(-2146419968)	/* 0x80103B00 */
@@ -48,6 +51,7 @@ struct BgdlPatchTaskStatus {
 	paf::string contentName;
 };
 
+#ifndef BGDL_PATCH_USE_SHARED_CLIENT
 struct BgdlConnectParam {
 	SceUInt32 reserved[4];
 	int budgetMode;
@@ -57,6 +61,7 @@ struct BgdlTaskListItem {
 	SceUInt32 taskId;
 	SceUInt32 statusFlags;
 };
+#endif
 
 struct BgdlRawTaskInfo {
 	SceUInt32 taskState;
@@ -117,7 +122,49 @@ struct BgdlIpmiClientHandle {
 	int CheckTitle(const BgdlCheckTitleRequest *req, SceUInt8 *outFound);
 };
 
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+int g_bgdlBudgetMode = 2;				/* 0x81549344 (external in NPXS10079) */
+#define s_bgdlBudgetMode g_bgdlBudgetMode
+#else
 static int s_bgdlBudgetMode = 2;				/* 0x81549344 */
+#endif
+
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+static inline int BgdlClientAcquire(const BgdlConnectParam *param)
+{
+	return bgdlClientInit(param);
+}
+static inline int BgdlClientRelease(void)
+{
+	return bgdlClientTerm();
+}
+static inline int BgdlClientDeleteTask(SceUInt32 taskId)
+{
+	return bgdlClientDeleteTask(static_cast<SceInt32>(taskId));
+}
+static inline int BgdlClientListTasks(SceUInt32 category, SceUInt32 maxCount,
+				      SceUInt32 *outCount, BgdlTaskListItem *outItems)
+{
+	return bgdlClientListTasksByCategory(category, maxCount, outCount, outItems);
+}
+static inline int BgdlClientAllocParamPath(const SceUInt32 *flagBits, char *outPath)
+{
+	return bgdlClientAllocParamPath(flagBits, outPath);
+}
+static inline int BgdlClientRegisterTask(const BgdlRegisterTaskRequest *req,
+					 BgdlRegisterTaskResponse *outResp)
+{
+	return bgdlClientRegisterPatchTask(req, outResp);
+}
+static inline int BgdlClientGetTaskInfo(SceUInt32 taskId, BgdlRawTaskInfo *outInfo)
+{
+	return bgdlClientGetSpaceInfo(taskId, outInfo);
+}
+static inline int BgdlClientCheckTitle(const BgdlCheckTitleRequest *req, SceUInt8 *outFound)
+{
+	return bgdlClientCheckTitle(req, outFound);
+}
+#else
 static BgdlIpmiClientHandle *s_bgdlClient = NULL;		/* 0x81549348 */
 static volatile SceUInt32 s_bgdlClientRefCount = 0;		/* 0x8154934C */
 
@@ -495,6 +542,7 @@ static int BgdlClientCheckTitle(const BgdlCheckTitleRequest *req, SceUInt8 *outF
 		return BGDL_CLIENT_ERR_BAD_PARAM;
 	return s_bgdlClient->CheckTitle(req, outFound);
 }
+#endif /* BGDL_PATCH_USE_SHARED_CLIENT */
 
 /* ============================================================================
  * Public Patch Client API (0x813C85D0..0x813C900B)
@@ -523,7 +571,11 @@ void shellBgdlPatchPackageEntryClear(BgdlPatchPackageEntry *entry)
 /* 0x813C861C */
 int shellBgdlPatchDownloadTaskParamClear(BgdlPatchDownloadTaskParam *param)
 {
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+	sce_paf_memset(&param->flags, 0, sizeof(param->flags));
+#else
 	param->flags = 0;
+#endif
 	param->versionMajor = 0;
 	param->versionMinor = 0;
 	param->titleId.clear();
@@ -557,7 +609,11 @@ static int ListPatchTaskIds(paf::vector<SceUInt32> *outIds)
 
 	if (ret == 0) {
 		for (SceUInt32 index = 0; index < count; ++index) {
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+			if ((items[index].state & 0xF0) == 0x80)
+#else
 			if ((items[index].statusFlags & 0xF0U) == 0x80U)
+#endif
 				outIds->push_back(items[index].taskId);
 		}
 	}
@@ -598,6 +654,27 @@ static int GetPatchTaskStatus(SceUInt32 taskId, BgdlPatchTaskStatus *outStatus)
 /* 0x813C8894 */
 static int FindPatchTaskIdsByTitleId(const char *titleId, paf::vector<SceUInt32> *outIds)
 {
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+	paf::vector<SceUInt32> allIds;
+	if (titleId == NULL)
+		return BGDL_CLIENT_ERR_INVALID_ARGUMENT;
+
+	outIds->clear();
+	int ret = ListPatchTaskIds(&allIds);
+	if (ret == 0 && !allIds.empty()) {
+		BgdlPatchTaskStatus status;
+		shellBgdlPatchTaskStatusInit(&status);
+		for (size_t index = 0; index < allIds.size(); ++index) {
+			if (GetPatchTaskStatus(allIds[index], &status) == 0 &&
+			    !status.titleId.empty() &&
+			    status.titleId.c_str()[0] == titleId[0] &&
+			    sce_paf_strcmp(status.titleId.c_str(), titleId) == 0) {
+				outIds->push_back(allIds[index]);
+			}
+		}
+	}
+	return ret;
+#else
 	if (titleId == NULL)
 		return BGDL_CLIENT_ERR_INVALID_ARGUMENT;
 
@@ -616,6 +693,7 @@ static int FindPatchTaskIdsByTitleId(const char *titleId, paf::vector<SceUInt32>
 		}
 	}
 	return ret;
+#endif
 }
 
 /* 0x813C89FC */
@@ -633,6 +711,20 @@ int shellBgdlDeletePatchTasksByTitleId(const char *titleId)
 {
 	paf::vector<SceUInt32> ids;
 	int ret = FindPatchTaskIdsByTitleId(titleId, &ids);
+#ifdef BGDL_PATCH_USE_SHARED_CLIENT
+	if (ret == 0 && !ids.empty()) {
+		BgdlConnectParam connParam;
+		sce_paf_memset(&connParam, 0, sizeof(connParam));
+		connParam.budgetMode = s_bgdlBudgetMode;
+		ret = BgdlClientAcquire(&connParam);
+		if (ret == 0) {
+			for (size_t index = 0; index < ids.size(); ++index)
+				ret = BgdlClientDeleteTask(ids[index]);
+			BgdlClientRelease();
+		}
+	}
+	return ret;
+#else
 	if (ret != 0 || ids.empty())
 		return ret;
 
@@ -648,6 +740,7 @@ int shellBgdlDeletePatchTasksByTitleId(const char *titleId)
 
 	BgdlClientRelease();
 	return ret;
+#endif
 }
 
 /* 0x813C8ADC */

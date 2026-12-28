@@ -3,6 +3,7 @@
  * HTTP open/close, server-list cache, and mspace allocator (0x810315B4..0x81034644).
  */
 #include "np_ubs.h"
+#include <vsh/app/shell/src/np/community/np_community_backend.h>
 
 #include <libkernel/libkernel.h>
 #include <kernel/sysmem.h>
@@ -1539,6 +1540,30 @@ static __attribute__((noinline)) int npUbsXmlParseEscapedAttr(const BxceDocument
 	return ret;
 }
 
+#if defined(NP_UBS_CHILD_SIZES)
+static int npUbsParseChildSize(const BxceDocument *doc, BxceNodeId parent, const char *tag,
+			       SceUInt64 *value)
+{
+	BxceNodeList *list = ScebXCe_1FA24DC0(doc, parent, tag);
+	if (list == NULL)
+		return NP_COMMUNITY_ERR_PARSE_FAIL;
+
+	int ret = NP_COMMUNITY_ERR_PARSE_FAIL;
+	BxceNodeId elem = ScebXCe_6C46D786(list, 0);
+	BxceNodeId textNode = ScebXCe_FEA6E4A1(doc, elem);
+	if (textNode != 0) {
+		const char *text = ScebXCe_33825EFF(doc, textNode);
+		if (text != NULL) {
+			*value = SceNpCommon_CF843378(text, NULL, 10);
+			ret = 0;
+		}
+	}
+	ScebXCe_1F59F0C4(list);
+	ScebXCe_EC560647(list);
+	return ret;
+}
+#endif
+
 /* 0x81033060 */
 static int npUbsParseDataEntry(const BxceDocument *doc, BxceNodeId dataNode,
 			       SceNpUbsSaveDataInfo *outInfo, char *outIconUrl,
@@ -1555,9 +1580,13 @@ static int npUbsParseDataEntry(const BxceDocument *doc, BxceNodeId dataNode,
 		if (outInfo != NULL) {
 			ret = npUbsXmlParseEscapedAttr(doc, dataNode, "name", outInfo->name, 31U);
 			if (ret >= 0)
+#if defined(NP_UBS_CHILD_SIZES)
+				ret = npUbsParseChildSize(doc, dataNode, "length", &outInfo->length);
+#else
 				ret = npCommunityXmlParseInt64Attr(
 					doc, dataNode, "length",
 					reinterpret_cast<SceInt64 *>(&outInfo->length));
+#endif
 			if (ret >= 0)
 				ret = npCommunityXmlParseIntAttr(
 					doc, infoElem, "owner-info",
@@ -1573,9 +1602,13 @@ static int npUbsParseDataEntry(const BxceDocument *doc, BxceNodeId dataNode,
 					doc, infoElem, "lock",
 					reinterpret_cast<SceInt32 *>(&outInfo->lock));
 			if (ret >= 0)
+#if defined(NP_UBS_CHILD_SIZES)
+				ret = npUbsParseChildSize(doc, infoElem, "size", &outInfo->size);
+#else
 				ret = npCommunityXmlParseInt64Attr(
 					doc, infoElem, "size",
 					reinterpret_cast<SceInt64 *>(&outInfo->size));
+#endif
 			if (ret >= 0)
 				ret = npCommunityXmlParseText(doc, infoElem, "details", outInfo->details, 1023U);
 		}

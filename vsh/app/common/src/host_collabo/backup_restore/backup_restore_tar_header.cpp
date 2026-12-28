@@ -118,7 +118,11 @@ void TarHeader::getPaths(char **parentPath, int *attr, char **relativePath)
 	getRelativePath(relativePath);
 }
 
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+int TarHeader::getTargetPath(const char *restoreDirPath, char *path, SceSize size)
+#else
 int TarHeader::getTargetPath(char *path, SceSize size)
+#endif
 {
 	char *parentPath;
 	char *relativePath;
@@ -127,10 +131,19 @@ int TarHeader::getTargetPath(char *path, SceSize size)
 	getRelativePath(&relativePath);
 	SceSize length = sce_paf_strlen(parentPath);
 	if (size <= length) {
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+		sceClibPrintf("MSG DirectoryArchive(%s %d):\n\t", "getTargetPath", 52);
+		sceClibPrintf("restoreDirPath(%s) is too long\n", parentPath);
+#else
 		BACKUP_RESTORE_PRINT_ERROR();
+#endif
 		return SCE_BACKUP_RESTORE_ERROR_NAME_TOO_LONG;
 	}
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	sce_paf_strncpy(path, restoreDirPath, size);
+#else
 	sce_paf_strncpy(path, parentPath, size);
+#endif
 	sce_paf_strncat(path, relativePath, size - length);
 	return 0;
 }
@@ -139,16 +152,37 @@ int createTarHeader(SceUInt64 version, TarHeader **header)
 {
 	TarHeader *created;
 
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	if (header == NULL) {
+		sceClibPrintf("ASSERT(%s %d \"%s\")\n", "Generate", 62, "tarHeader");
+		while (1)
+			;
+	}
+#else
 	BACKUP_RESTORE_ASSERT(header);
+#endif
 	if (version == TAR_FORMAT_VERSION_1)
 		created = new TarHeaderV1();
 	else if (version == TAR_FORMAT_VERSION_2)
 		created = new TarHeaderV2();
 	else
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	{
+		sceClibPrintf("ASSERT(%s %d \"%s\", 0x%x)\n", "Generate", 69, "0", static_cast<unsigned int>(version));
+		while (1)
+			;
+	}
+#else
 		BACKUP_RESTORE_ASSERT(0);
+#endif
 	*header = created;
 	if (created == NULL) {
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+		sceClibPrintf("ERROR DirectoryArchive(%s %d):\n\t", "Generate", 73);
+		sceClibPrintf("new() failed.\n");
+#else
 		BACKUP_RESTORE_PRINT_ERROR();
+#endif
 		return SCE_BACKUP_RESTORE_ERROR_NO_MEMORY;
 	}
 	return 0;
@@ -158,16 +192,37 @@ int createTarTailer(SceUInt64 version, TarTailer **tailer)
 {
 	TarTailer *created;
 
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	if (tailer == NULL) {
+		sceClibPrintf("ASSERT(%s %d \"%s\")\n", "Generate", 82, "tarTailer");
+		while (1)
+			;
+	}
+#else
 	BACKUP_RESTORE_ASSERT(tailer);
+#endif
 	if (version == TAR_FORMAT_VERSION_1)
 		created = new TarTailerV1();
 	else if (version == TAR_FORMAT_VERSION_2)
 		created = new TarTailerV2();
 	else
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+	{
+		sceClibPrintf("ASSERT(%s %d \"%s\", 0x%x)\n", "Generate", 90, "0", static_cast<unsigned int>(version));
+		while (1)
+			;
+	}
+#else
 		BACKUP_RESTORE_ASSERT(0);
+#endif
 	*tailer = created;
 	if (created == NULL) {
+#if defined(DIRECTORY_ARCHIVE_RESTORE_PATH)
+		sceClibPrintf("ERROR DirectoryArchive(%s %d):\n\t", "Generate", 94);
+		sceClibPrintf("new() failed.\n");
+#else
 		BACKUP_RESTORE_PRINT_ERROR();
+#endif
 		return SCE_BACKUP_RESTORE_ERROR_NO_MEMORY;
 	}
 	return 0;

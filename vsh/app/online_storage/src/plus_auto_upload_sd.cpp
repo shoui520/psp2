@@ -368,7 +368,7 @@ extern "C" SceInt32 plusInitSdusHeader(PlusSdusHeader *header)
 	return ret;
 }
 
-#ifdef PLUS_GAMEDATA_EXTRA
+#if defined(PLUS_GAMEDATA_EXTRA) || defined(PLUS_AUTO_UPLOAD_ENABLE_ERROR_LOG)
 int plusCreateDirRecursive(const char *path)
 {
 	return paf::Dir::CreateRecursive(path, 6);
@@ -919,5 +919,608 @@ extern "C" SceInt32 plusRemoveAutoUploadSavedataEntryForUser(const char *dirName
 		*outCorrupted = corrupted;
 	s_sdListMutex.Unlock();
 	return err;
+}
+#endif
+
+#ifdef PLUS_AUTO_UPLOAD_ENABLE_READ
+/* 0x8102c084 in NPXS10079: removes trash/ and compacts empty slots in up_savedata_list.dat */
+extern "C" SceInt32 plusCompactAutoUploadSavedataList(void)
+{
+	s_sdListMutex.Lock();
+	SceInt32 err = 0;
+	char path[256];
+	char trashPath[256];
+	sce_paf_memset(path, 0, sizeof(path));
+	sce_paf_memset(trashPath, 0, sizeof(trashPath));
+
+	err = buildSavedataPlusRoot(path);
+	bool corrupted = false;
+	paf::common::SharedPtr<paf::File> file;
+
+	if (err == 0) {
+		path[sce_paf_strlen(path)] = '/';
+		sce_paf_strncpy(trashPath, path, 0xFF);
+		sce_paf_strncat(trashPath, "trash", sce_paf_strlen("trash"));
+		err = paf::Dir::RemoveRecursive(trashPath);
+
+		sce_paf_strncat(path, "auto_upload", sce_paf_strlen("auto_upload"));
+		path[sce_paf_strlen(path)] = '/';
+		sce_paf_strncat(path, "up_savedata_list.dat", sce_paf_strlen("up_savedata_list.dat"));
+
+		file = paf::LocalFile::Open(path, 3, 6, &err);
+		if (err != 0) {
+			corrupted = (err != PLUS_ERR_PAF_NOENT);
+		} else {
+			PlusSdusHeader header;
+			sce_paf_memset(&header, 0, sizeof(header));
+			SceInt32 rd = file->Read(&header, sizeof(header));
+			if (rd < 0) {
+				err = rd;
+				corrupted = true;
+			} else if (rd != (SceInt32)sizeof(header)) {
+				err = PLUS_ERR_IO_SHORT;
+				corrupted = true;
+			} else if (sce_paf_strncmp(header.magic, "SDUS", 4) != 0) {
+				err = PLUS_ERR_BAD_MAGIC;
+			} else {
+				if (header.entryCount > 100)
+					header.entryCount = 100;
+				PlusSdusEntry *entries = NULL;
+				bool hasEmpty = false;
+				if (header.entryCount != 0) {
+					entries = new PlusSdusEntry[header.entryCount];
+					if (entries == NULL) {
+						err = PLUS_ERR_PATH_TOO_LONG;
+					} else {
+						SceUInt32 validCount = 0;
+						while (validCount < header.entryCount) {
+							sce_paf_memset(&entries[validCount], 0,
+								       sizeof(PlusSdusEntry));
+							rd = file->Read(&entries[validCount],
+									sizeof(PlusSdusEntry));
+							if (rd < 0) {
+								err = rd;
+								corrupted = true;
+								break;
+							}
+							if (rd != (SceInt32)sizeof(PlusSdusEntry)) {
+								err = PLUS_ERR_IO_SHORT;
+								corrupted = true;
+								break;
+							}
+							if (entries[validCount].titleId[0] != '\0')
+								++validCount;
+							else
+								hasEmpty = true;
+						}
+					}
+				}
+				if (file.get() != NULL)
+					file->Close();
+				if (!corrupted && err == 0 && (hasEmpty || header.entryCount == 0)) {
+					file = paf::LocalFile::Open(path, 0x403, 6, &err);
+					if (err != 0) {
+						corrupted = true;
+					} else {
+						SceInt32 wr = file->Write(&header, sizeof(header));
+						if (wr < 0) {
+							err = wr;
+							corrupted = true;
+						} else if (wr != (SceInt32)sizeof(header)) {
+							err = PLUS_ERR_IO_SHORT;
+							corrupted = true;
+						} else {
+							for (SceUInt32 i = 0; i < header.entryCount; ++i) {
+								wr = file->Write(&entries[i],
+										 sizeof(PlusSdusEntry));
+								if (wr < 0) {
+									err = wr;
+									corrupted = true;
+									break;
+								}
+								if (wr != (SceInt32)sizeof(PlusSdusEntry)) {
+									err = PLUS_ERR_IO_SHORT;
+									corrupted = true;
+									break;
+								}
+							}
+						}
+					}
+				}
+				if (entries != NULL)
+					delete[] entries;
+			}
+		}
+		if (file.get() != NULL)
+			file->Close();
+	}
+
+	if (err == PLUS_ERR_IO_SHORT || err == PLUS_ERR_PAF_NOENT || corrupted) {
+		SceUInt8 resetCorrupted = 0;
+		plusResetAutoUploadSavedataList(&resetCorrupted);
+		if (err == PLUS_ERR_PAF_NOENT)
+			err = 0;
+	}
+
+	s_sdListMutex.Unlock();
+	return err;
+}
+
+/* 0x8102b562 in NPXS10079: returns dirName at index in up_savedata_list.dat */
+extern "C" SceInt32 plusListAutoUploadSavedata(SceUInt32 index, char *outDirName, SceSize bufSize)
+{
+	s_sdListMutex.Lock();
+	SceInt32 err = 0;
+	bool corrupted = false;
+	paf::common::SharedPtr<paf::File> file;
+
+	if (bufSize != 16) {
+		err = PLUS_ERR_INVALID_ARG;
+	} else {
+		char path[256];
+		sce_paf_memset(path, 0, sizeof(path));
+		err = buildSavedataPlusRoot(path);
+		if (err == 0) {
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "auto_upload", sce_paf_strlen("auto_upload"));
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "up_savedata_list.dat",
+					sce_paf_strlen("up_savedata_list.dat"));
+
+			file = paf::LocalFile::Open(path, 3, 6, &err);
+			if (err != 0) {
+				corrupted = (err != PLUS_ERR_PAF_NOENT);
+			} else {
+				PlusSdusHeader header;
+				sce_paf_memset(&header, 0, sizeof(header));
+				SceInt32 rd = file->Read(&header, sizeof(header));
+				if (rd < 0) {
+					err = rd;
+					corrupted = true;
+				} else if (rd != (SceInt32)sizeof(header)) {
+					err = PLUS_ERR_IO_SHORT;
+					corrupted = true;
+				} else if (sce_paf_strncmp(header.magic, "SDUS", 4) != 0) {
+					err = PLUS_ERR_BAD_MAGIC;
+				} else if (header.entryCount <= index) {
+					err = PLUS_ERR_NOT_FOUND;
+				} else {
+					for (SceUInt32 i = 0; i < header.entryCount; ++i) {
+						PlusSdusEntry entry;
+						sce_paf_memset(&entry, 0, sizeof(entry));
+						rd = file->Read(&entry, sizeof(entry));
+						if (rd < 0) {
+							err = rd;
+							corrupted = true;
+							break;
+						}
+						if (rd != (SceInt32)sizeof(entry)) {
+							err = PLUS_ERR_IO_SHORT;
+							corrupted = true;
+							break;
+						}
+						if (i == index) {
+							sce_paf_strncpy(outDirName, entry.dirName, 16);
+							outDirName[15] = '\0';
+							break;
+						}
+					}
+				}
+			}
+			if (file.get() != NULL)
+				file->Close();
+		}
+	}
+
+	if (err == PLUS_ERR_IO_SHORT || err == PLUS_ERR_PAF_NOENT || corrupted) {
+		SceUInt8 resetCorrupted = 0;
+		plusResetAutoUploadSavedataList(&resetCorrupted);
+		if (err == PLUS_ERR_PAF_NOENT)
+			err = PLUS_ERR_NOT_FOUND;
+	}
+
+	s_sdListMutex.Unlock();
+	return err;
+}
+
+/* 0x8102b8a6 in NPXS10079: finds entry matching dirName in up_savedata_list.dat */
+extern "C" SceInt32 plusGetAutoUploadSavedata(const char *dirName, PlusSdusEntry *outEntry)
+{
+	s_sdListMutex.Lock();
+	SceInt32 err = 0;
+	bool corrupted = false;
+	paf::common::SharedPtr<paf::File> file;
+
+	if (dirName == NULL || outEntry == NULL) {
+		s_sdListMutex.Unlock();
+		return PLUS_ERR_INVALID_ARG;
+	}
+
+	err = validateShortId(dirName);
+	if (err == 0) {
+		char path[256];
+		sce_paf_memset(path, 0, sizeof(path));
+		err = buildSavedataPlusRoot(path);
+		if (err == 0) {
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "auto_upload", sce_paf_strlen("auto_upload"));
+			path[sce_paf_strlen(path)] = '/';
+			sce_paf_strncat(path, "up_savedata_list.dat",
+					sce_paf_strlen("up_savedata_list.dat"));
+
+			file = paf::LocalFile::Open(path, 3, 6, &err);
+			if (err != 0) {
+				corrupted = (err != PLUS_ERR_PAF_NOENT);
+			} else {
+				PlusSdusHeader header;
+				sce_paf_memset(&header, 0, sizeof(header));
+				SceInt32 rd = file->Read(&header, sizeof(header));
+				if (rd < 0) {
+					err = rd;
+					corrupted = true;
+				} else if (rd != (SceInt32)sizeof(header)) {
+					err = PLUS_ERR_IO_SHORT;
+					corrupted = true;
+				} else if (sce_paf_strncmp(header.magic, "SDUS", 4) != 0) {
+					err = PLUS_ERR_BAD_MAGIC;
+				} else {
+					bool found = false;
+					for (SceUInt32 i = 0; i < header.entryCount; ++i) {
+						PlusSdusEntry entry;
+						sce_paf_memset(&entry, 0, sizeof(entry));
+						rd = file->Read(&entry, sizeof(entry));
+						if (rd < 0) {
+							err = rd;
+							corrupted = true;
+							break;
+						}
+						if (rd != (SceInt32)sizeof(entry)) {
+							err = PLUS_ERR_IO_SHORT;
+							corrupted = true;
+							break;
+						}
+						if (sce_paf_strncmp(entry.dirName, dirName, 16) == 0) {
+							sce_paf_memcpy(outEntry, &entry,
+								       sizeof(entry));
+							found = true;
+							break;
+						}
+					}
+					if (!corrupted && err == 0 && !found)
+						err = PLUS_ERR_NOT_FOUND;
+				}
+			}
+			if (file.get() != NULL)
+				file->Close();
+		}
+	}
+
+	if (err == PLUS_ERR_IO_SHORT || err == PLUS_ERR_PAF_NOENT || corrupted) {
+		SceUInt8 resetCorrupted = 0;
+		plusResetAutoUploadSavedataList(&resetCorrupted);
+		if (err == PLUS_ERR_PAF_NOENT)
+			err = PLUS_ERR_NOT_FOUND;
+	}
+
+	s_sdListMutex.Unlock();
+	return err;
+}
+#endif
+
+#ifdef PLUS_AUTO_UPLOAD_ENABLE_ERROR_LOG
+
+#define PLUS_ERROR_LOG_MAX_ENTRIES 100u
+
+struct PlusSdErrorLogHeader {
+	PlusSdErrorLogHeader() : version(0), count(0), dateTime(0, 0, 0, 0, 0, 0, 0) {}
+
+	char magic[4];
+	SceUInt32 version;
+	SceUInt32 count;
+	paf::datetime::DateTime dateTime;
+	SceUInt8 reserved[32];
+};
+typedef char PlusSdErrorLogHeaderSize[sizeof(PlusSdErrorLogHeader) == 0x44 ? 1 : -1];
+
+struct PlusSdErrorLogRecord {
+	PlusSdErrorLogRecord() : dateTime(0, 0, 0, 0, 0, 0, 0) {}
+
+	char dirName[16];
+	char subTitle[64];
+	SceInt32 errorCode;
+	paf::datetime::DateTime dateTime;
+	SceUInt8 tail[0x16C - 0x54 - sizeof(paf::datetime::DateTime)];
+};
+typedef char PlusSdErrorLogRecordSize[sizeof(PlusSdErrorLogRecord) == 0x16C ? 1 : -1];
+
+int32_t plusGetSavedataPlusDir(paf::string *outPath);
+
+/* 0x8102daf0 */
+extern "C" SceInt32 plusInitUpErrorLog(SceUInt8 *outIoError)
+{
+	paf::string baseDir;
+	SceInt32 ret = plusGetSavedataPlusDir(&baseDir);
+	if (ret < 0)
+		return ret;
+
+	paf::string workDir = baseDir + "/work";
+	if (!paf::LocalFile::Exists(workDir.c_str())) {
+		ret = paf::Dir::CreateRecursive(workDir.c_str(), 6);
+		if (ret < 0)
+			return ret;
+	}
+
+	paf::string path = workDir + "/up_error_log.dat";
+	paf::LocalFileStat st;
+	if (paf::LocalFile::Getstat(path.c_str(), &st) == 0) {
+		ret = paf::LocalFile::RemoveFile(path.c_str());
+		if (ret < 0) {
+			char trashName[32];
+			ret = generateUniqueSdTrashName(path.c_str(), "_SDUE_", trashName,
+							sizeof(trashName));
+			if (ret < 0) {
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+			paf::string trashPath = workDir + "/" + trashName;
+			ret = paf::LocalFile::RenameFile(path.c_str(), trashPath.c_str());
+			if (ret < 0) {
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+		}
+	}
+
+	paf::common::SharedPtr<paf::File> file =
+		paf::LocalFile::Open(path.c_str(), 515, 6, &ret);
+	if (ret < 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+
+	PlusSdErrorLogHeader hdr;
+	sce_paf_memset(&hdr, 0, sizeof(hdr));
+	sce_paf_memcpy(hdr.magic, "SDUE", 4);
+	hdr.version = 1;
+	hdr.dateTime = paf::datetime::DateTime::UTC();
+	SceInt32 nw = file->Write(&hdr, sizeof(hdr));
+	file->Close();
+	if (nw != (SceInt32)sizeof(hdr)) {
+		ret = (nw < 0) ? nw : PLUS_ERR_IO_SHORT;
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	return 0;
+}
+
+/* 0x8102e306 */
+extern "C" SceInt32 plusCommitUpErrorLog(SceUInt8 *outIoError)
+{
+	paf::string baseDir;
+	SceInt32 ret = plusGetSavedataPlusDir(&baseDir);
+	if (ret < 0)
+		return ret;
+
+	paf::string autoUploadDir = baseDir + "/auto_upload";
+	if (!paf::LocalFile::Exists(autoUploadDir.c_str())) {
+		ret = paf::Dir::CreateRecursive(autoUploadDir.c_str(), 6);
+		if (ret < 0)
+			return ret;
+	}
+
+	paf::string dstPath = autoUploadDir + "/up_error_log.dat";
+	paf::LocalFileStat st;
+	if (paf::LocalFile::Getstat(dstPath.c_str(), &st) == 0) {
+		ret = paf::LocalFile::RemoveFile(dstPath.c_str());
+		if (ret < 0) {
+			char trashName[32];
+			ret = generateUniqueSdTrashName(autoUploadDir.c_str(), "_SDUE_", trashName,
+							sizeof(trashName));
+			if (ret < 0) {
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+			paf::string trashPath = autoUploadDir + "/" + trashName;
+			ret = paf::LocalFile::RenameFile(dstPath.c_str(), trashPath.c_str());
+			if (ret < 0) {
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+		}
+	}
+
+	paf::string srcPath = baseDir + "/work/up_error_log.dat";
+	ret = paf::LocalFile::RenameFile(srcPath.c_str(), dstPath.c_str());
+	if (ret < 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	return 0;
+}
+
+/* 0x8102ea68 */
+extern "C" SceInt32 plusAppendWorkErrorLog(const void *record, SceUInt8 *outIoError)
+{
+	const PlusSdErrorLogRecord *rec = static_cast<const PlusSdErrorLogRecord *>(record);
+	paf::string baseDir;
+	SceInt32 ret = plusGetSavedataPlusDir(&baseDir);
+	if (ret < 0)
+		return ret;
+
+	paf::string path = baseDir + "/work/up_error_log.dat";
+	paf::LocalFileStat st;
+	ret = paf::LocalFile::Getstat(path.c_str(), &st);
+	if (ret != 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+
+	paf::common::SharedPtr<paf::File> file =
+		paf::LocalFile::Open(path.c_str(), 515, 6, &ret);
+	if (ret < 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+
+	PlusSdErrorLogHeader hdr;
+	sce_paf_memset(&hdr, 0, sizeof(hdr));
+	SceInt32 nr = file->Read(&hdr, sizeof(hdr));
+	if (nr != (SceInt32)sizeof(hdr)) {
+		file->Close();
+		ret = (nr < 0) ? nr : PLUS_ERR_IO_SHORT;
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	if (sce_paf_strncmp(hdr.magic, "SDUE", 4) != 0) {
+		file->Close();
+		return PLUS_ERR_BAD_MAGIC;
+	}
+	if (hdr.count >= PLUS_ERROR_LOG_MAX_ENTRIES) {
+		file->Close();
+		return PLUS_ERR_LIST_FULL;
+	}
+
+	for (SceUInt32 i = 0; i < hdr.count; ++i) {
+		PlusSdErrorLogRecord tmp;
+		sce_paf_memset(&tmp, 0, sizeof(tmp));
+		nr = file->Read(&tmp, sizeof(tmp));
+		if (nr != (SceInt32)sizeof(tmp)) {
+			file->Close();
+			ret = (nr < 0) ? nr : PLUS_ERR_IO_SHORT;
+			if (outIoError != NULL)
+				*outIoError = 1;
+			return ret;
+		}
+		if (sce_paf_strncmp(tmp.dirName, rec->dirName, 16) == 0) {
+			SceInt64 pos = file->Seek(-(SceInt64)sizeof(tmp), SCE_SEEK_CUR);
+			if (pos < 0) {
+				file->Close();
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return (SceInt32)pos;
+			}
+			SceInt32 nw = file->Write(rec, sizeof(*rec));
+			file->Close();
+			if (nw != (SceInt32)sizeof(*rec)) {
+				ret = (nw < 0) ? nw : PLUS_ERR_IO_SHORT;
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+			return 0;
+		}
+	}
+
+	SceInt32 nw = file->Write(rec, sizeof(*rec));
+	if (nw != (SceInt32)sizeof(*rec)) {
+		file->Close();
+		ret = (nw < 0) ? nw : PLUS_ERR_IO_SHORT;
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	SceInt64 pos = file->Seek(0, SCE_SEEK_SET);
+	if (pos < 0) {
+		file->Close();
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return (SceInt32)pos;
+	}
+	++hdr.count;
+	nw = file->Write(&hdr, sizeof(hdr));
+	file->Close();
+	if (nw != (SceInt32)sizeof(hdr)) {
+		ret = (nw < 0) ? nw : PLUS_ERR_IO_SHORT;
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	return 0;
+}
+
+/* 0x8102f5e8 */
+extern "C" SceInt32 plusUpdateUpErrorLog(const void *record, SceUInt8 *outIoError)
+{
+	const PlusSdErrorLogRecord *rec = static_cast<const PlusSdErrorLogRecord *>(record);
+	paf::string baseDir;
+	SceInt32 ret = plusGetSavedataPlusDir(&baseDir);
+	if (ret < 0)
+		return ret;
+
+	paf::string path = baseDir + "/auto_upload/up_error_log.dat";
+	paf::LocalFileStat st;
+	ret = paf::LocalFile::Getstat(path.c_str(), &st);
+	if (ret != 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+
+	paf::common::SharedPtr<paf::File> file =
+		paf::LocalFile::Open(path.c_str(), 515, 6, &ret);
+	if (ret < 0) {
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+
+	PlusSdErrorLogHeader hdr;
+	sce_paf_memset(&hdr, 0, sizeof(hdr));
+	SceInt32 nr = file->Read(&hdr, sizeof(hdr));
+	if (nr != (SceInt32)sizeof(hdr)) {
+		file->Close();
+		ret = (nr < 0) ? nr : PLUS_ERR_IO_SHORT;
+		if (outIoError != NULL)
+			*outIoError = 1;
+		return ret;
+	}
+	if (sce_paf_strncmp(hdr.magic, "SDUE", 4) != 0) {
+		file->Close();
+		return PLUS_ERR_BAD_MAGIC;
+	}
+
+	for (SceUInt32 i = 0; i < hdr.count; ++i) {
+		PlusSdErrorLogRecord tmp;
+		sce_paf_memset(&tmp, 0, sizeof(tmp));
+		nr = file->Read(&tmp, sizeof(tmp));
+		if (nr != (SceInt32)sizeof(tmp)) {
+			file->Close();
+			ret = (nr < 0) ? nr : PLUS_ERR_IO_SHORT;
+			if (outIoError != NULL)
+				*outIoError = 1;
+			return ret;
+		}
+		if (sce_paf_strncmp(tmp.dirName, rec->dirName, 16) == 0) {
+			SceInt64 pos = file->Seek(-(SceInt64)sizeof(tmp), SCE_SEEK_CUR);
+			if (pos < 0) {
+				file->Close();
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return (SceInt32)pos;
+			}
+			SceInt32 nw = file->Write(rec, sizeof(*rec));
+			file->Close();
+			if (nw != (SceInt32)sizeof(*rec)) {
+				ret = (nw < 0) ? nw : PLUS_ERR_IO_SHORT;
+				if (outIoError != NULL)
+					*outIoError = 1;
+				return ret;
+			}
+			return 0;
+		}
+	}
+
+	file->Close();
+	return PLUS_ERR_NOT_FOUND;
 }
 #endif

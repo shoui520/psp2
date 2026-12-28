@@ -49,6 +49,9 @@ CheckoutXmlReader::CheckoutXmlReader()
 	m_cdata = s_emptyStr;
 }
 
+#ifdef CHECKOUT_XML_NOINLINE_RESET_BUFFER
+__attribute__((noinline))
+#endif
 bool CheckoutXmlReader::ReserveBuffer(size_t size)
 {
 	size_t allocSize = size;
@@ -110,6 +113,9 @@ bool CheckoutXmlReader::SetXml(const char *xml, bool copy)
 	return true;
 }
 
+#ifdef CHECKOUT_XML_NOINLINE_RESET_BUFFER
+__attribute__((noinline))
+#endif
 void CheckoutXmlReader::ResetBuffer()
 {
 	if (m_bufferCap != 0)

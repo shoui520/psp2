@@ -214,6 +214,41 @@ void DownloadServiceRequest::SetValue(const SceUInt64 *value)
 	m_value = *value;
 }
 
+#ifdef DOWNLOAD_SERVICE_PODL_EXTRA
+paf::string *DownloadServiceRequest::GetString5(void)
+{
+	return &m_string5;
+}
+
+bool DownloadServiceRequest::GetFlag(void) const
+{
+	return m_flag;
+}
+
+void DownloadServiceRequest::SetString5(const char *val)
+{
+	if (val != NULL && sce_paf_strlen(val) <= 512)
+		m_string5.assign(val, sce_paf_strlen(val));
+	else
+		m_string5.clear();
+}
+
+int DownloadServiceRequest::Validate(void) const
+{
+	if (m_id.size() == 0)
+		return (SceInt32)0x80107322;
+	if (m_url.size() == 0)
+		return (SceInt32)0x80107323;
+	if (m_kind != 1)
+		return (SceInt32)0x80107324;
+	if (m_size == 0)
+		return (SceInt32)0x80107325;
+	if (m_reserved != 1)
+		return (SceInt32)0x80107326;
+	return 0;
+}
+#endif
+
 int DownloadServiceRequest::Clear(void)
 {
 	m_id.clear();

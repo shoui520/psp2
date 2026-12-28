@@ -29,10 +29,16 @@ typedef int (*DaBeforeCallback)(bool *isFatal);
 typedef int (*DaFinalCallback)(bool *isFatal, int status);
 
 struct DaFilterPattern {
+#if defined(DIRECTORY_ARCHIVE_SKIP_SEALED_KEY)
+	explicit DaFilterPattern(const char **paths) : tokens(paths) {}
+#endif
 	const char **tokens;
 };
 
 struct DaFilterList {
+#if defined(DIRECTORY_ARCHIVE_SKIP_SEALED_KEY)
+	explicit DaFilterList(const DaFilterPattern **items) : patterns(items) {}
+#endif
 	const DaFilterPattern **patterns;
 };
 

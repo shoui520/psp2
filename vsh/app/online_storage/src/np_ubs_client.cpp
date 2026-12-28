@@ -3,6 +3,7 @@
  * (libSceNpUbs.a trimmed copy of np_community_client, 0x81036B4C..0x8103842E).
  */
 #include "np_ubs.h"
+#include <vsh/app/shell/src/np/community/np_community_backend.h>
 
 #include <libkernel/libkernel.h>
 #include <kernel/threadmgr.h>

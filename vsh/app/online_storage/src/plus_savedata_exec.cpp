@@ -2,6 +2,9 @@
  * plus_savedata_exec.cpp: Online storage / local backup save data execution engine
  * (0x81011BAC..0x8101B2F8 and 0x8102B070).
  */
+#ifdef PLUS_USE_BXCE_MEM_ALLOCATOR
+#include <bXCe/bxce_internal.h>
+#endif
 #include "plus_savedata_exec.h"
 #include "online_storage_types.h"
 #include "plus_auto_upload.h"
@@ -50,9 +53,11 @@ int SceTelephonyUtil_68D0E38D(int id, SceUInt64 *outUsage);
 int SceTelephonyUtil_D7362313(int id);
 int SceNetCtl_C33D7374(int code, void *info);
 
+#ifndef PLUS_USE_BXCE_MEM_ALLOCATOR
 int ScebXCe_EB4E6C8D(void *allocator, int flags);
 int ScebXCe_EF4AF9F9(int initParam, int flags);
 int ScebXCe_2ECC8276(void);
+#endif
 
 int vshAppMgrCloudDataCreateHeader(const void *keySpec, SceUInt64 size,
 				   const void *hash, void *outHeader);
@@ -103,6 +108,23 @@ int vshAppMgrLocalBackupVerifyOfflineHeader(const void *header);
 #define PLUS_ERR_CLOUD_NO_KEY          ((SceInt32)0x80800080)
 #define PLUS_ERR_CLOUD_KEY_MISMATCH    ((SceInt32)0x80800084)
 
+#ifdef PLUS_USE_BXCE_MEM_ALLOCATOR
+class PlusBxceAllocator : public bXCe::MemAllocator {
+public:
+	PlusBxceAllocator() {}
+	virtual ~PlusBxceAllocator() {}
+	virtual void *allocate(size_t size, void *userData)
+	{
+		(void)userData;
+		return sce_paf_malloc(size);
+	}
+	virtual void deallocate(void *ptr, void *userData)
+	{
+		(void)userData;
+		sce_paf_free(ptr);
+	}
+};
+#else
 class PlusBxceAllocatorBase {
 public:
 	PlusBxceAllocatorBase() {}
@@ -118,6 +140,7 @@ public:
 	virtual void *Alloc(SceSize size) { return sce_paf_malloc(size); }
 	virtual void Free(void *ptr) { sce_paf_free(ptr); }
 };
+#endif
 
 class PlusHttpJobStateCheck : public StateCheck {
 public:
@@ -798,7 +821,11 @@ int plusCancelActiveTransfer(void)
 	return 0;
 }
 
+#ifdef PLUS_INLINE_INIT_LANGUAGE
+static inline __attribute__((always_inline)) int plusInitSystemLanguage(void)
+#else
 int plusInitSystemLanguage(void)
+#endif
 {
 	s_systemLanguage = 0;
 	s_systemLanguageResult = sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "language", &s_systemLanguage);
@@ -1752,7 +1779,10 @@ static int precheckUploadSaveData(const PlusSaveAppTarget *target, int skipMcChe
 	return ret;
 }
 
-static int buildLocalSaveDirPath(const PlusSaveAppTarget *target, paf::string &outPath)
+#ifndef PLUS_EXPORT_LOCAL_SAVE_PATH
+static
+#endif
+int buildLocalSaveDirPath(const PlusSaveAppTarget *target, paf::string &outPath)
 {
 	outPath.clear();
 	if (target->storageType != 0) {

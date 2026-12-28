@@ -5,6 +5,9 @@
 #include <stddef.h>
 #include <std/string.h>
 #include <ipmi/client.h>
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+#include <sce_atomic.h>
+#endif
 
 namespace {
 
@@ -28,6 +31,14 @@ enum {
 	BGDL_METHOD_ROLLBACK_BATCH   = 0x12340008U,
 	BGDL_METHOD_LIST_BY_STATE    = 0x1234000AU,
 	BGDL_METHOD_LIST_BY_CATEGORY = 0x1234000BU,
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+	BGDL_METHOD_GET_TASK_DETAIL  = 0x1234000CU,
+	BGDL_METHOD_ALLOC_PARAM_PATH = 0x1234000EU,
+	BGDL_METHOD_REGISTER_PATCH   = 0x1234000FU,
+	BGDL_METHOD_CHECK_FREE_SLOTS = 0x1234001FU,
+	BGDL_METHOD_CHECK_PSM_TITLE  = 0x12340020U,
+	BGDL_METHOD_CHECK_TITLE_EX   = 0x1234002CU,
+#endif
 	BGDL_METHOD_RESOLVE_URL      = 0x1234000DU,
 	BGDL_METHOD_REQUEST_DL       = 0x12340012U,
 	BGDL_METHOD_GET_SPACE_INFO   = 0x12340013U,
@@ -59,6 +70,15 @@ public:
 						      SceInt32 *outTaskId);
 	__attribute__((noinline)) int GetSpaceInfo(SceUInt32 type, void *outInfo);
 	__attribute__((noinline)) int CheckTitle(const void *req, void *outInfo);
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+	__attribute__((noinline)) int GetTaskDetail(SceUInt32 type, SceInt32 taskId,
+						    BgdlDownloadReq *outReq);
+	__attribute__((noinline)) int AllocParamPath(const SceUInt32 *flagBits, char *outPath);
+	__attribute__((noinline)) int RegisterPatchTask(const void *req, void *outResp);
+	__attribute__((noinline)) int CheckFreeSlots(SceUInt32 *outVal);
+	__attribute__((noinline)) int CheckPsmTitle(const void *req);
+	__attribute__((noinline)) int CheckTitleEx(const void *req);
+#endif
 
 private:
 	__attribute__((noinline)) static int InvokeRegisterTask(IPMI::Client *client,
@@ -91,6 +111,23 @@ private:
 								SceUInt32 type, void *outInfo);
 	__attribute__((noinline)) static int InvokeCheckTitle(IPMI::Client *client,
 							      const void *req, void *outInfo);
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+	__attribute__((noinline)) static int InvokeGetTaskDetail(IPMI::Client *client,
+								 SceUInt32 type, SceInt32 taskId,
+								 BgdlDownloadReq *outReq);
+	__attribute__((noinline)) static int InvokeAllocParamPath(IPMI::Client *client,
+								  const SceUInt32 *flagBits,
+								  char *outPath);
+	__attribute__((noinline)) static int InvokeRegisterPatchTask(IPMI::Client *client,
+								     const void *req,
+								     void *outResp);
+	__attribute__((noinline)) static int InvokeCheckFreeSlots(IPMI::Client *client,
+								  SceUInt32 *outVal);
+	__attribute__((noinline)) static int InvokeCheckPsmTitle(IPMI::Client *client,
+								 const void *req);
+	__attribute__((noinline)) static int InvokeCheckTitleEx(IPMI::Client *client,
+								const void *req);
+#endif
 
 	int m_slots[3];
 	IPMI::Client *m_ipmiClient;
@@ -240,6 +277,128 @@ int BgdlIpmiSession::CheckTitle(const void *req, void *outInfo)
 {
 	return InvokeCheckTitle(m_ipmiClient, req, outInfo);
 }
+
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+int BgdlIpmiSession::GetTaskDetail(SceUInt32 type, SceInt32 taskId, BgdlDownloadReq *outReq)
+{
+	return InvokeGetTaskDetail(m_ipmiClient, type, taskId, outReq);
+}
+
+int BgdlIpmiSession::InvokeGetTaskDetail(IPMI::Client *client, SceUInt32 type, SceInt32 taskId,
+					 BgdlDownloadReq *outReq)
+{
+	int serverResult = 0;
+	SceUInt32 args[2];
+	args[0] = type;
+	args[1] = static_cast<SceUInt32>(taskId);
+
+	IPMI::DataInfo inInfo;
+	inInfo.pData = args;
+	inInfo.dataSize = sizeof(args);
+
+	IPMI::BufferInfo outInfo;
+	outInfo.pBuffer = outReq;
+	outInfo.bufferSize = sizeof(*outReq);
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_GET_TASK_DETAIL, &inInfo, 1, &serverResult,
+					   &outInfo, 1);
+	return (ret == 0) ? serverResult : ret;
+}
+
+int BgdlIpmiSession::AllocParamPath(const SceUInt32 *flagBits, char *outPath)
+{
+	return InvokeAllocParamPath(m_ipmiClient, flagBits, outPath);
+}
+
+int BgdlIpmiSession::InvokeAllocParamPath(IPMI::Client *client, const SceUInt32 *flagBits,
+					  char *outPath)
+{
+	int serverResult = 0;
+	IPMI::DataInfo inInfo;
+	inInfo.pData = flagBits;
+	inInfo.dataSize = sizeof(*flagBits);
+
+	IPMI::BufferInfo outInfo;
+	outInfo.pBuffer = outPath;
+	outInfo.bufferSize = 256;
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_ALLOC_PARAM_PATH, &inInfo, 1,
+					   &serverResult, &outInfo, 1);
+	return (ret == 0) ? serverResult : ret;
+}
+
+int BgdlIpmiSession::RegisterPatchTask(const void *req, void *outResp)
+{
+	return InvokeRegisterPatchTask(m_ipmiClient, req, outResp);
+}
+
+int BgdlIpmiSession::InvokeRegisterPatchTask(IPMI::Client *client, const void *req, void *outResp)
+{
+	int serverResult = 0;
+	IPMI::DataInfo inInfo;
+	inInfo.pData = req;
+	inInfo.dataSize = 0x380;
+
+	IPMI::BufferInfo outInfo;
+	outInfo.pBuffer = outResp;
+	outInfo.bufferSize = 0x10;
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_REGISTER_PATCH, &inInfo, 1,
+					   &serverResult, &outInfo, 1);
+	return (ret == 0) ? serverResult : ret;
+}
+
+int BgdlIpmiSession::CheckFreeSlots(SceUInt32 *outVal)
+{
+	return InvokeCheckFreeSlots(m_ipmiClient, outVal);
+}
+
+int BgdlIpmiSession::InvokeCheckFreeSlots(IPMI::Client *client, SceUInt32 *outVal)
+{
+	int serverResult = 0;
+	IPMI::DataInfo inInfo;
+	inInfo.pData = outVal;
+	inInfo.dataSize = sizeof(*outVal);
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_CHECK_FREE_SLOTS, &inInfo, 1, &serverResult,
+					   NULL, 0);
+	return (ret == 0) ? serverResult : ret;
+}
+
+int BgdlIpmiSession::CheckPsmTitle(const void *req)
+{
+	return InvokeCheckPsmTitle(m_ipmiClient, req);
+}
+
+int BgdlIpmiSession::InvokeCheckPsmTitle(IPMI::Client *client, const void *req)
+{
+	int serverResult = 0;
+	IPMI::DataInfo inInfo;
+	inInfo.pData = req;
+	inInfo.dataSize = 0x38;
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_CHECK_PSM_TITLE, &inInfo, 1, &serverResult,
+					   NULL, 0);
+	return (ret == 0) ? serverResult : ret;
+}
+
+int BgdlIpmiSession::CheckTitleEx(const void *req)
+{
+	return InvokeCheckTitleEx(m_ipmiClient, req);
+}
+
+int BgdlIpmiSession::InvokeCheckTitleEx(IPMI::Client *client, const void *req)
+{
+	int serverResult = 0;
+	IPMI::DataInfo inInfo;
+	inInfo.pData = req;
+	inInfo.dataSize = 0x250;
+
+	int ret = client->invokeSyncMethod(BGDL_METHOD_CHECK_TITLE_EX, &inInfo, 1, &serverResult,
+					   NULL, 0);
+	return (ret == 0) ? serverResult : ret;
+}
+#endif
 
 int BgdlIpmiSession::InvokeRegisterTask(IPMI::Client *client, SceUInt32 type,
 					const BgdlDownloadReq *req, SceInt32 *outTaskId)
@@ -415,25 +574,51 @@ int bgdlClientInit(const BgdlConnectParam *param)
 	if (param == NULL)
 		return BGDL_ERR_BAD_PARAM;
 
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+	SceUInt32 prev = static_cast<SceUInt32>(
+		sceAtomicIncrement32AcqRel(reinterpret_cast<volatile int32_t *>(
+			const_cast<SceUInt32 *>(&s_bgdlRefCount))));
+#else
 	SceUInt32 prev = __sync_fetch_and_add(const_cast<SceUInt32 *>(&s_bgdlRefCount), 1U);
+#endif
 	if (prev != 0) {
 		if (s_bgdlSession != NULL)
 			return 0;
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+		sceAtomicExchange32AcqRel(reinterpret_cast<volatile int32_t *>(
+			const_cast<SceUInt32 *>(&s_bgdlRefCount)), 0);
+#else
 		__sync_lock_test_and_set(const_cast<SceUInt32 *>(&s_bgdlRefCount), 0U);
+#endif
 		return BGDL_ERR_INTERNAL;
 	}
 
 	s_bgdlSession = new BgdlIpmiSession();
 	if (s_bgdlSession == NULL) {
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+		sceAtomicExchange32AcqRel(reinterpret_cast<volatile int32_t *>(
+			const_cast<SceUInt32 *>(&s_bgdlRefCount)), 0);
+#else
 		__sync_lock_test_and_set(const_cast<SceUInt32 *>(&s_bgdlRefCount), 0U);
+#endif
 		return BGDL_ERR_OUT_OF_MEMORY;
 	}
 
 	int ret = s_bgdlSession->Connect(param);
 	if (ret != 0) {
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+		if (s_bgdlSession != NULL)
+			delete s_bgdlSession;
+#else
 		delete s_bgdlSession;
+#endif
 		s_bgdlSession = NULL;
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+		sceAtomicExchange32AcqRel(reinterpret_cast<volatile int32_t *>(
+			const_cast<SceUInt32 *>(&s_bgdlRefCount)), 0);
+#else
 		__sync_lock_test_and_set(const_cast<SceUInt32 *>(&s_bgdlRefCount), 0U);
+#endif
 	}
 	return ret;
 }
@@ -443,13 +628,23 @@ int bgdlClientTerm(void)
 	if (s_bgdlSession == NULL)
 		return BGDL_ERR_NOT_INITIALIZED;
 
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+	sceAtomicDecrement32AcqRel(reinterpret_cast<volatile int32_t *>(
+		const_cast<SceUInt32 *>(&s_bgdlRefCount)));
+#else
 	__sync_fetch_and_sub(const_cast<SceUInt32 *>(&s_bgdlRefCount), 1U);
+#endif
 	if (s_bgdlRefCount != 0)
 		return 0;
 
 	int ret = s_bgdlSession->Disconnect();
 	if (ret == 0) {
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+		if (s_bgdlSession != NULL)
+			delete s_bgdlSession;
+#else
 		delete s_bgdlSession;
+#endif
 		s_bgdlSession = NULL;
 	}
 	return ret;
@@ -542,3 +737,57 @@ int bgdlClientCheckTitle(const void *req, void *outInfo)
 		return BGDL_ERR_BAD_PARAM;
 	return s_bgdlSession->CheckTitle(req, outInfo);
 }
+
+#ifdef BGDL_CLIENT_ENABLE_TASK_DETAIL
+int bgdlClientGetTaskDetail(SceUInt32 type, SceInt32 taskId, BgdlDownloadReq *outReq)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	if (outReq == NULL)
+		return BGDL_ERR_BAD_PARAM;
+	return s_bgdlSession->GetTaskDetail(type, taskId, outReq);
+}
+
+int bgdlClientAllocParamPath(const SceUInt32 *flagBits, char *outPath)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	if (flagBits == NULL || outPath == NULL)
+		return BGDL_ERR_BAD_PARAM;
+	return s_bgdlSession->AllocParamPath(flagBits, outPath);
+}
+
+int bgdlClientRegisterPatchTask(const void *req, void *outResp)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	if (req == NULL || outResp == NULL)
+		return BGDL_ERR_BAD_PARAM;
+	return s_bgdlSession->RegisterPatchTask(req, outResp);
+}
+
+int bgdlClientCheckFreeSlots(SceUInt32 *outVal)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	return s_bgdlSession->CheckFreeSlots(outVal);
+}
+
+int bgdlClientCheckPsmTitle(const void *req)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	if (req == NULL)
+		return BGDL_ERR_BAD_PARAM;
+	return s_bgdlSession->CheckPsmTitle(req);
+}
+
+int bgdlClientCheckTitleEx(const void *req)
+{
+	if (s_bgdlSession == NULL)
+		return BGDL_ERR_NOT_INITIALIZED;
+	if (req == NULL)
+		return BGDL_ERR_BAD_PARAM;
+	return s_bgdlSession->CheckTitleEx(req);
+}
+#endif

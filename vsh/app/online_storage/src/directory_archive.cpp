@@ -44,6 +44,12 @@ struct DaDmac5Param {
 	void *ivOrCtx;
 };
 
+#if defined(DIRECTORY_ARCHIVE_SKIP_SEALED_KEY)
+static const char *s_daSkipTokens[] = { "sce_sys/sealedkey", NULL };
+static const DaFilterPattern s_daSkipPattern(s_daSkipTokens);
+static const DaFilterPattern *s_daSkipPatterns[] = { &s_daSkipPattern, NULL };
+static const DaFilterList s_daSkipList(s_daSkipPatterns);
+#else
 /* 0x8103CB08 / 0x8103CB0C */
 static __attribute__((noinline)) void daSetProgressCallback(DaProgressCallback *dst, DaProgressCallback cb)
 {
@@ -54,6 +60,8 @@ static __attribute__((noinline)) void daSetProgressUserData(void **dst, void *ud
 {
 	*dst = ud;
 }
+
+#endif
 
 struct DaTarTreeArg {
 	const DaWhiteList *whiteList;
@@ -117,14 +125,20 @@ static SceUInt32 s_daBackupFlag = 0;
 
 /* Default whitelist templates (0x81053390, 0x810533BC) */
 static const DaWhiteListEntry s_daDefaultEncryptEntry = {
+#if defined(DIRECTORY_ARCHIVE_SKIP_SEALED_KEY)
+	NULL, NULL, 0, 0, &s_daSkipList, NULL, 1, NULL, NULL, 0, 0
+#else
 	NULL, NULL, 0, 0, NULL, NULL, 0, NULL, NULL, 0, 0
+#endif
 };
 static const DaWhiteListEntry s_daDefaultDecryptEntry = {
 	NULL, NULL, 0, 0, NULL, NULL, 0, NULL, NULL, 0, 0
 };
 
 /* Crypt/HMAC globals (0x81070D30..0x81070DAC) */
+#if !defined(DIRECTORY_ARCHIVE_SHARED_BUFFERS)
 static SceUInt8 s_daCryptBufStorage[DA_CRYPT_CHUNK_SIZE + 64];
+#endif
 static SceUInt8 s_daAesIv[16];
 static const void *s_daAesKey = NULL;
 static SceSize s_daAesKeyBits = 0;
@@ -141,8 +155,12 @@ SceSize daAlignUp(SceSize value, SceSize align)
 	return (value + align - 1U) / align * align;
 }
 
+#if defined(DIRECTORY_ARCHIVE_SHARED_BUFFERS)
+extern SceUInt8 *s_daCryptBuf;
+#else
 static SceUInt8 *s_daCryptBuf = reinterpret_cast<SceUInt8 *>(
 	daAlignUp(reinterpret_cast<SceSize>(s_daCryptBufStorage), 64U));
+#endif
 
 /* TargetFile I/O buffer (0x81070DB0) */
 static SceUInt8 s_daTargetIoBuf[DA_IO_CHUNK_SIZE];
@@ -150,9 +168,13 @@ static SceUInt8 s_daTargetIoBuf[DA_IO_CHUNK_SIZE];
 /* Tar globals (0x810533EC..0x810533F0, 0x81078DC0..0x81078DD0) */
 static TarHeader *s_daTarHeader = NULL;
 static TarTailer *s_daTarTailer = NULL;
+#if defined(DIRECTORY_ARCHIVE_SHARED_BUFFERS)
+extern SceUInt8 *s_daTarBuf;
+#else
 static SceUInt8 s_daTarBufStorage[DA_IO_CHUNK_SIZE + 64];
 static SceUInt8 *s_daTarBuf = reinterpret_cast<SceUInt8 *>(
 	daAlignUp(reinterpret_cast<SceSize>(s_daTarBufStorage), 64U));
+#endif
 static SceUInt64 s_daRestoredBytes = 0;
 
 /* Zlib compress/decompress buffers (0x81080E38..0x8108EA04) */
@@ -335,8 +357,13 @@ static int daBackupImage(const DaWhiteList *whiteList, SceUID outFd, SceOff outO
 		compArg.inPipe = pipe0;
 		compArg.outPipe = pipe1;
 		compArg.totalSize = dirSize;
+#if defined(DIRECTORY_ARCHIVE_SKIP_SEALED_KEY)
+		compArg.progressCb = progressCb;
+		compArg.userData = userData;
+#else
 		daSetProgressCallback(&compArg.progressCb, progressCb);
 		daSetProgressUserData(&compArg.userData, userData);
+#endif
 		stat = daLaunchThread("SceDirectoryArchiveCompress", daCompressThread,
 				      &compThid, &compArg, 0, 0);
 		if (stat == 0) {
