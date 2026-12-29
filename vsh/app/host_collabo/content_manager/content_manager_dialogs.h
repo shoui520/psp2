@@ -35,7 +35,7 @@ class CommonGuiMessageDialogParam;
 extern SceInt32 g_cmActiveDialogId;
 extern SceInt32 g_cmPsPlusDialogId;
 
-int cmShowMessageDialogParam(const paf::wstring &message, const void *buttonTable);
+int cmShowMessageDialogParam(const paf::wstring &message, const void *buttonTable, const char *name);
 #if FW_TYPE_TOOL
 void cmShowTestKitDialog(void);
 #endif

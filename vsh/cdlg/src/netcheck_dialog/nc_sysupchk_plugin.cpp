@@ -458,13 +458,19 @@ int SysupchkController::BuildDialogMessage()
 
 int SysupchkController::OpenDialog()
 {
-	CommonGuiDialogButton buttons[3] = {
-		{ SYSUPCHK_DIALOG_BTN_PART_OK, (SceUInt32)SYSUPCHK_BTN_UPDATE_LABEL,
-		  SYSUPCHK_DIALOG_BTN_UPDATE, (SceUInt32)SYSUPCHK_BTN_UPDATE_STYLE },
-		{ SYSUPCHK_DIALOG_BTN_PART_CANCEL, (SceUInt32)SYSUPCHK_BTN_CANCEL_LABEL,
-		  SYSUPCHK_DIALOG_BTN_CANCEL, (SceUInt32)SYSUPCHK_BTN_CANCEL_STYLE },
-		{ 0, 0, 0, 0 }
-	};
+	CommonGuiDialogButton buttons[3];
+	buttons[0].index = SYSUPCHK_DIALOG_BTN_PART_OK;
+	buttons[0].labelId = (SceUInt32)SYSUPCHK_BTN_UPDATE_LABEL;
+	buttons[0].button = SYSUPCHK_DIALOG_BTN_UPDATE;
+	buttons[0].styleId = (SceUInt32)SYSUPCHK_BTN_UPDATE_STYLE;
+	buttons[1].index = SYSUPCHK_DIALOG_BTN_PART_CANCEL;
+	buttons[1].labelId = (SceUInt32)SYSUPCHK_BTN_CANCEL_LABEL;
+	buttons[1].button = SYSUPCHK_DIALOG_BTN_CANCEL;
+	buttons[1].styleId = (SceUInt32)SYSUPCHK_BTN_CANCEL_STYLE;
+	buttons[2].index = 0;
+	buttons[2].labelId = 0;
+	buttons[2].button = 0;
+	buttons[2].styleId = 0;
 
 	int err = BuildDialogMessage();
 	if (err < 0)
@@ -475,8 +481,8 @@ int SysupchkController::OpenDialog()
 		return SYSUPCHK_ERR_NO_MEMORY;
 
 	if (m_customDlgParam != NULL) {
-		m_customDlgParam->layout.page = SceCommonGuiDialog_6CD802FC.page;
-		m_customDlgParam->layout.parts = SceCommonGuiDialog_6CD802FC.parts;
+		m_customDlgParam->layout.page = SceCommonGuiDialog_22B17F2B.page;
+		m_customDlgParam->layout.parts = SceCommonGuiDialog_22B17F2B.parts;
 		m_customDlgParam->layout.buttons = buttons;
 		m_customDlgParam->resourcePlugin = m_plugin;
 		m_customDlgParam->text = m_message;
@@ -485,8 +491,8 @@ int SysupchkController::OpenDialog()
 		m_dialogId = SceCommonGuiDialog_CCFCD9A6(m_customDlgParam);
 	} else {
 		CommonGuiLayoutDialogParam localParam;
-		localParam.layout.page = SceCommonGuiDialog_6CD802FC.page;
-		localParam.layout.parts = SceCommonGuiDialog_6CD802FC.parts;
+		localParam.layout.page = SceCommonGuiDialog_22B17F2B.page;
+		localParam.layout.parts = SceCommonGuiDialog_22B17F2B.parts;
 		localParam.layout.buttons = buttons;
 		localParam.resourcePlugin = m_plugin;
 		localParam.text = m_message;

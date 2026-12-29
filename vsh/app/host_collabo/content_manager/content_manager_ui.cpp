@@ -798,7 +798,7 @@ void cmOnPageCreated(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, vo
 	}
 
 	/* 0x810bef24 */
-	static const uint32_t kHitBoxButtons[13] = {
+	uint32_t kHitBoxButtons[13] = {
 		0xDA071F41u, 0xA6A662A8u, 0x90EB64ADu, 0x6C933F1Du,
 		0x30FABC60u, 0x86F363C5u, 0x7ECF65A5u, 0x502C3EB9u,
 		0xCFBE99C0u, 0xCF1E1298u, 0xF23E3708u, 0x20D590EBu,
@@ -948,7 +948,7 @@ void cmOnPageCreated(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, vo
 
 	if (pageId.m_idhash == paf::IDParam(0x71902819u).m_idhash) {
 		/* 0x810bef58 */
-		static const uint32_t kBackupHideIds[16] = {
+		uint32_t kBackupHideIds[16] = {
 			0xDAEA8DC8u, 0xB6DBD94Du, 0x48FB2AA8u, 0xA66F00CEu,
 			0xB2910D55u, 0xCF37EE1Eu, 0xFCA38109u, 0xBBE4F7DFu,
 			0x9A529538u, 0x8B8B3C37u, 0x33F883FFu, 0x984A424Fu,

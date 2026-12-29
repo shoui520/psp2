@@ -96,15 +96,17 @@ void cmCloseActiveDialog(void)
 }
 
 /* 0x810030a2 */
-int cmShowMessageDialogParam(const paf::wstring &message, const void *buttonTable)
+int cmShowMessageDialogParam(const paf::wstring &message, const void *buttonTable,
+			     const char *name)
 {
+	(void)name;
 	cmCloseActiveDialog();
 	CommonGuiLayoutDialogParam param;
-	if (buttonTable != NULL)
-		param.layout = *static_cast<const CommonGuiDialogLayout *>(buttonTable);
-	param.text = message;
 	param.resourcePlugin = g_cmPlugin;
 	param.handler = new CmDefaultDialogHandler();
+	param.layout = *static_cast<const CommonGuiDialogLayout *>(buttonTable);
+	param.text = message;
+	cmCloseActiveDialog();
 	g_cmActiveDialogId = SceCommonGuiDialog_CCFCD9A6(&param);
 	return SceCommonGuiDialog_D2381B88(g_cmActiveDialogId);
 }
@@ -118,14 +120,14 @@ void cmShowTestKitDialog(void)
 		: L"Cannot execute on TestKit/DevKit.";
 	paf::wstring text;
 	text.assign(msg, sce_paf_wcslen(msg));
-	cmShowMessageDialogParam(text, &SceCommonGuiDialog_AF75CA6D);
+	cmShowMessageDialogParam(text, &SceCommonGuiDialog_AF75CA6D, NULL);
 }
 #endif
 
 /* 0x81003288 */
 int cmShowMessageDialog(const paf::wstring &message)
 {
-	return cmShowMessageDialogParam(message, &SceCommonGuiDialog_AF75CA6D);
+	return cmShowMessageDialogParam(message, &SceCommonGuiDialog_AF75CA6D, "OK");
 }
 
 /* 0x810032b8 */
@@ -289,7 +291,7 @@ int cmShowWaitDialogWithCallback(const paf::wstring &message, void (*cb)(int))
 /* 0x810032a0 */
 int cmShowYesNoDialog(const paf::wstring &message)
 {
-	return cmShowMessageDialogParam(message, &SceCommonGuiDialog_2A68B4A4);
+	return cmShowMessageDialogParam(message, &SceCommonGuiDialog_6CD802FC, "YesNo");
 }
 
 /* 0x81003a76 */

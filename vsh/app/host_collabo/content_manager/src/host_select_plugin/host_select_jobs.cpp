@@ -27,7 +27,7 @@ int SceMtpClient_FCEBB14C(MtpClient *self, const void *in200,
 int SceMtpClient_A93340CA(MtpClient *self, const void *in8);
 int SceMtpClient_656178D1(MtpClient *self);
 int SceMtpClient_C6798CBE(MtpClient *self, const void *in200);
-int SceMtpClient_C948D975(MtpClient *self, const void *in200, int *out4);
+int SceMtpClient_4EFD945B(MtpClient *self, const void *in200, int *out4);
 int SceMtpClient_2580EB16(MtpClient *self, const void *in200);
 int SceMtpClient_6ADD7B54(MtpClient *self);
 int SceMtpClient_58CFD938(MtpClient *self, int *out4);
@@ -270,7 +270,7 @@ int HsAssignAndConnectJob::Run()
 		return HS_ERROR_ALREADY_ASSIGNED;
 	if (connType == 2) {
 		int online = 0;
-		ret = SceMtpClient_C948D975(g_hsMtpClient, info->m_netHost, &online);
+		ret = SceMtpClient_4EFD945B(g_hsMtpClient, info->m_netHost, &online);
 		if (ret < 0)
 			return ret;
 		if (!online) {
@@ -326,7 +326,7 @@ int HsRefreshOnlineHostsJob::Run()
 				if (ret < 0)
 					break;
 				int online = 0;
-				ret = SceMtpClient_C948D975(g_hsMtpClient, &raw, &online);
+				ret = SceMtpClient_4EFD945B(g_hsMtpClient, &raw, &online);
 				if (ret < 0)
 					break;
 				if (online) {
@@ -367,7 +367,7 @@ int HsScanUnregisteredHostsJob::Run()
 					break;
 				if (hsClassifyRawHostType(&raw) == targetType) {
 					int online = 0;
-					ret = SceMtpClient_C948D975(g_hsMtpClient, &raw, &online);
+					ret = SceMtpClient_4EFD945B(g_hsMtpClient, &raw, &online);
 					if (ret < 0)
 						break;
 					if (!online)
