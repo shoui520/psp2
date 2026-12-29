@@ -24,6 +24,16 @@ enum {
 	GESTURE_EVENT_15 = 0x20015,
 	GESTURE_EVENT_16 = 0x20016,
 	GESTURE_EVENT_18 = 0x20018
+#ifdef GESTURE_HANDLER_EXTENDED
+	,
+	GESTURE_EVENT_17 = 0x20017,
+	GESTURE_EVENT_0D = 0x2000d,
+	GESTURE_EVENT_0E = 0x2000e,
+	GESTURE_EVENT_0F = 0x2000f,
+	GESTURE_EVENT_10 = 0x20010,
+	GESTURE_EVENT_11 = 0x20011,
+	GESTURE_EVENT_12 = 0x20012
+#endif
 };
 
 /* what is given a widget's gesture events */
@@ -39,6 +49,15 @@ public:
 	virtual void OnGesture15(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnGesture16(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnGesture18(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+#ifdef GESTURE_HANDLER_EXTENDED
+	virtual void OnGesture17(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture0D(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture0E(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture0F(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture10(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture11(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnGesture12(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+#endif
 };
 
 /* registers a widget's gesture events for its owner */
@@ -60,6 +79,15 @@ public:
 	static void Gesture15CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
 	static void Gesture16CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
 	static void Gesture18CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+#ifdef GESTURE_HANDLER_EXTENDED
+	static void Gesture17CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture0DCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture0ECB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture0FCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture10CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture11CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+	static void Gesture12CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *data);
+#endif
 
 	GestureReceiver *m_owner;
 };

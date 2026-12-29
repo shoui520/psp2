@@ -100,6 +100,13 @@ bool GuiDialog::IsOpen()
 	return m_dialogId != -1;
 }
 
+#ifdef GUI_DIALOG_PANORAMA
+__attribute__((noinline)) bool GuiDialog::GetCloseOnResult() const
+{
+	return m_closeOnResult;
+}
+#endif
+
 void GuiDialog::ResultCB(SceInt32 value, SceInt32 button, void *arg)
 {
 	((GuiDialog *)arg)->OnResult(value, button);
@@ -302,6 +309,246 @@ void GuiImageDialog::OnResult(SceInt32 value, SceInt32 button)
 	if (button == GUI_DIALOG_BUTTON_CANCEL)
 		decided = GUI_IMAGE_DIALOG_CANCELLED;
 	int32_t event = decided == GUI_IMAGE_DIALOG_CANCELLED ? GUI_DIALOG_EVENT_CLOSED : 0;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+#endif
+
+#ifdef GUI_DIALOG_PANORAMA
+GuiSimpleWaitDialog::GuiSimpleWaitDialog() : GuiDialog(&SceCommonGuiDialog_2A68B4A4)
+{
+}
+
+GuiSimpleWaitDialog::~GuiSimpleWaitDialog()
+{
+}
+
+int GuiSimpleWaitDialog::Open(const GuiDialogParam &param)
+{
+	if (param.plugin == NULL || IsOpen())
+		return -1;
+	m_param.name = param.name;
+	const wchar_t *text = GuiDialogText(param);
+	CommonGuiLayoutDialogParam layoutParam;
+
+	layoutParam.resourcePlugin = param.plugin;
+	layoutParam.layout = SceCommonGuiDialog_2A68B4A4;
+	layoutParam.text = text;
+	if (param.color.extract_x() >= 0.0f)
+		*(math::v4 *)layoutParam.dimmerColor = param.color;
+	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
+
+	if (dialogId < 0)
+		return dialogId;
+	m_dialogId = dialogId;
+	return 0;
+}
+
+void GuiSimpleWaitDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+}
+
+GuiCancelDialog::GuiCancelDialog() : GuiDialog(&SceCommonGuiDialog_F8B2D7E1)
+{
+}
+
+GuiCancelDialog::~GuiCancelDialog()
+{
+}
+
+void GuiCancelDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = (button == 3) ? 0 : -1;
+	int32_t event = (decided == 0) ? 2 : 0;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+
+GuiOkDialog::GuiOkDialog() : GuiDialog(&SceCommonGuiDialog_AF75CA6D)
+{
+}
+
+GuiOkDialog::~GuiOkDialog()
+{
+}
+
+void GuiOkDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = (button == 2) ? 0 : -1;
+	int32_t event = (decided == 0) ? 1 : 0;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+
+GuiYesNoDialog::GuiYesNoDialog() : GuiDialog(&SceCommonGuiDialog_6CD802FC)
+{
+}
+
+GuiYesNoDialog::~GuiYesNoDialog()
+{
+}
+
+void GuiYesNoDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = (button != 4) ? 1 : 0;
+	int32_t event = (decided != 0) ? 4 : 3;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+
+GuiModeHintDialog::GuiModeHintDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
+{
+}
+
+GuiModeHintDialog::~GuiModeHintDialog()
+{
+}
+
+int GuiModeHintDialog::Open(const GuiDialogParam &param)
+{
+	return GuiDialog::Open(param);
+}
+
+int GuiModeHintDialog::OpenHint(const GuiHintDialogParam &param)
+{
+	if (param.plugin == NULL || IsOpen())
+		return -1;
+	const wchar_t *heading = param.plugin->GetString(param.headingId);
+	const wchar_t *text = GuiDialogText(param);
+	CommonGuiLayoutDialogParam layoutParam;
+
+	layoutParam.resourcePlugin = param.plugin;
+	layoutParam.heading = heading;
+	layoutParam.text = text;
+	if (param.color.extract_x() >= 0.0f)
+		*(math::v4 *)layoutParam.dimmerColor = param.color;
+	layoutParam.layout = param.layout;
+	layoutParam.handler = new GuiMemberDialogHandler<GuiModeHintDialog>(
+		this, &GuiModeHintDialog::OnResult);
+	if (param.panelColor.extract_x() >= 0.0f)
+		*(math::v4 *)layoutParam.bgColor = param.panelColor;
+	if (param.imageColor.extract_x() >= 0.0f)
+		layoutParam.textColor = param.imageColor;
+	layoutParam.image = param.surface;
+	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
+
+	if (dialogId < 0)
+		return dialogId;
+	m_dialogId = dialogId;
+	ui::Plane *image = GUI_DIALOG_FIND_PART(dialogId, 23, ui::Plane);
+
+	if (image != NULL) {
+		image->SetTexture(param.plugin->GetTexture(param.iconTextureId));
+		image->SetColor(param.imageColor, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		graph::PlaneObj *obj = image->GetDrawObj(0) != NULL &&
+			image->GetDrawObj(0)->IsInherit(graph::PlaneObj::DrawObjType()) ?
+			static_cast<graph::PlaneObj *>(image->GetDrawObj(0)) : NULL;
+
+		if (obj != NULL)
+			obj->SetScaleMode(graph::PlaneObj::SCALE_SURFACE,
+					  graph::PlaneObj::SCALE_SURFACE);
+	}
+	ui::Widget *textWidget = SceCommonGuiDialog_8947FC23(dialogId, 1);
+
+	if (textWidget != NULL)
+		textWidget->SetColor(param.imageColor, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	ui::Widget *part8 = SceCommonGuiDialog_8947FC23(dialogId, 8);
+
+	if (part8 != NULL)
+		part8->m_parent_protected = true;
+	return 0;
+}
+
+void GuiModeHintDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = (button == 2) ? 0 : -1;
+	int32_t event = (decided == 0) ? 1 : 0;
+
+	if (IsOpen()) {
+		if (m_closeOnResult)
+			Close();
+		GuiDialogResult result;
+
+		result.name = m_param.name;
+		result.decided = decided;
+		Notify(event, &result);
+	}
+}
+
+GuiTitleInfoDialog::GuiTitleInfoDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
+{
+}
+
+GuiTitleInfoDialog::~GuiTitleInfoDialog()
+{
+}
+
+int GuiTitleInfoDialog::Open(const GuiDialogParam &param)
+{
+	return GuiDialog::Open(param);
+}
+
+int GuiTitleInfoDialog::OpenInfo(const GuiHintDialogParam &param)
+{
+	if (param.plugin == NULL || IsOpen())
+		return -1;
+	const wchar_t *heading = param.plugin->GetString(param.headingId);
+	const wchar_t *text = GuiDialogText(param);
+	CommonGuiLayoutDialogParam layoutParam;
+
+	layoutParam.resourcePlugin = param.plugin;
+	layoutParam.heading = heading;
+	layoutParam.text = text;
+	if (param.color.extract_x() >= 0.0f)
+		*(math::v4 *)layoutParam.dimmerColor = param.color;
+	layoutParam.layout = param.layout;
+	layoutParam.handler = new GuiMemberDialogHandler<GuiTitleInfoDialog>(
+		this, &GuiTitleInfoDialog::OnResult);
+	layoutParam.soundId = GUI_IMAGE_DIALOG_SOUND;
+	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
+
+	if (dialogId < 0)
+		return dialogId;
+	m_dialogId = dialogId;
+	return 0;
+}
+
+void GuiTitleInfoDialog::OnResult(SceInt32 value, SceInt32 button)
+{
+	SceInt32 decided = (button == 2) ? 0 : -1;
+	int32_t event = (decided == 0) ? 1 : 0;
 
 	if (IsOpen()) {
 		if (m_closeOnResult)

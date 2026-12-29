@@ -145,6 +145,14 @@ __attribute__((noinline)) int GetMotionOrientation(void)
 					  : CAMERA_ORIENTATION_NORMAL;
 }
 
+#ifdef CAMERAIMPORT_MOTION_FULL_ORIENT
+__attribute__((noinline)) int GetMotionFullOrientation(void)
+{
+	return (s_motionListener != NULL) ? s_motionListener->m_fullOrientation
+					  : CAMERA_ORIENTATION_NORMAL;
+}
+#endif
+
 __attribute__((noinline)) int GetMotionSensorError(void)
 {
 	return (s_motionListener != NULL) ? s_motionListener->m_sensorError : 0;

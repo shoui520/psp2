@@ -20,8 +20,13 @@ enum {
 class MotionHandler {
 public:
 	virtual ~MotionHandler();
+#ifdef CAMERAIMPORT_MOTION_FULL_ORIENT
+	virtual void OnMotionSensorError(int error);
+	virtual void OnOrientationChanged(int orientation) = 0;
+#else
 	virtual void OnOrientationChanged(int orientation) = 0;
 	virtual void OnMotionSensorError(int error);
+#endif
 };
 
 class MotionInputListener : public paf::inputdevice::InputGestureListener {
@@ -55,6 +60,9 @@ void RemoveMotionHandler(MotionHandler *handler);
 void EnableMotionHandler(MotionHandler *handler);
 void DisableMotionHandler(MotionHandler *handler);
 int GetMotionOrientation(void);
+#ifdef CAMERAIMPORT_MOTION_FULL_ORIENT
+int GetMotionFullOrientation(void);
+#endif
 int GetMotionSensorError(void);
 void CreateMotionListener(void);
 void DestroyMotionListener(void);

@@ -1,0 +1,10 @@
+void main(
+	float3 iPosition : POSITION,
+	float2 iTexUV : TEXCOORD0,
+	uniform float4x4 MVP,
+	out float4 oPosition : POSITION,
+	out float2 oTexUV : TEXCOORD0)
+{
+	oPosition = mul(float4(iPosition, 1.0f), MVP);
+	oTexUV = iTexUV;
+}

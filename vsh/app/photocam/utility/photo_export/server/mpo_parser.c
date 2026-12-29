@@ -8,7 +8,7 @@
 
 extern void *sce_paf_memset(void *dst, int c, size_t n);
 extern void *sce_paf_memcpy(void *dst, const void *src, size_t n);
-extern int sce_paf_memcmp(const void *s1, const void *s2, size_t n);
+extern int sce_paf_memcmp(const void *lhs, const void *rhs, size_t n);
 extern SceUID sceIoOpen(const char *file, int flags, int mode);
 extern int sceIoClose(SceUID fd);
 extern int sceIoLseek32(SceUID fd, int offset, int whence);
@@ -56,9 +56,9 @@ typedef struct MpoTagValue {
 	uint16_t type;
 	uint32_t count;
 	union {
-		uint32_t u32;
+		uint32_t value32;
 		uint32_t scalar;
-		uint16_t u16[2];
+		uint16_t values16[2];
 		uint8_t bytes[4];
 	} val;
 } MpoTagValue;
@@ -115,11 +115,11 @@ struct MpoParser {
 	int imageHeight;
 	uint8_t hasExif;
 	uint8_t hasMpf;
-	uint8_t pad1[2];
+	uint8_t reservedAfterFlags[2];
 	MpoImageInfo *imageInfos;
 	MpoMpEntry *mpEntries;
 	uint8_t hasMpfIndex;
-	uint8_t pad2[3];
+	uint8_t reservedTail[3];
 };
 
 typedef char MpoParserSizeCheck[sizeof(struct MpoParser) == 4960 ? 1 : -1];
@@ -450,10 +450,10 @@ static int mpoReadTagEntry(MpoParser *parser, int entryIndex, MpoTagValue *outTa
 	int totalSize = (int)outTag->count * typeSizes[outTag->type - 1];
 	if (totalSize <= 4) {
 		if (outTag->type == 4) {
-			outTag->val.u32 = mpoReadU32(entry + 10, seg->endian);
+			outTag->val.value32 = mpoReadU32(entry + 10, seg->endian);
 		} else if (outTag->type == 3) {
-			outTag->val.u16[0] = (uint16_t)mpoReadU16(entry + 10, seg->endian);
-			outTag->val.u16[1] = (uint16_t)mpoReadU16(entry + 12, seg->endian);
+			outTag->val.values16[0] = (uint16_t)mpoReadU16(entry + 10, seg->endian);
+			outTag->val.values16[1] = (uint16_t)mpoReadU16(entry + 12, seg->endian);
 		} else if (outTag->type == 2 || outTag->type == 7) {
 			sce_paf_memcpy(outTag->val.bytes, entry + 10, 4);
 		} else {
@@ -465,7 +465,7 @@ static int mpoReadTagEntry(MpoParser *parser, int entryIndex, MpoTagValue *outTa
 	if (outBuf == NULL) {
 		if (outTag->tag == 0x927C && outTag->type == 7) {
 			uint32_t off = mpoReadU32(entry + 10, seg->endian);
-			outTag->val.u32 = off;
+			outTag->val.value32 = off;
 			if (off + (uint32_t)totalSize > parser->curSegment->tiffSize)
 				return -17;
 		}
@@ -474,7 +474,7 @@ static int mpoReadTagEntry(MpoParser *parser, int entryIndex, MpoTagValue *outTa
 
 	int copySize = (outBufSize < totalSize) ? outBufSize : totalSize;
 	uint32_t off = mpoReadU32(entry + 10, seg->endian);
-	outTag->val.u32 = off;
+	outTag->val.value32 = off;
 	if ((uint32_t)copySize + off > parser->curSegment->tiffSize)
 		return -17;
 
@@ -659,18 +659,18 @@ static int mpoScanJpegSegments(MpoParser *parser)
 			return -5;
 
 		if (marker < JPEG_MARKER_RST0 || marker > JPEG_MARKER_EOI) {
-			int n2 = mpoReadBytes(parser, filePos, 2, parser->readBuf + segLen);
-			if (n2 < 2)
+			int lenRead = mpoReadBytes(parser, filePos, 2, parser->readBuf + segLen);
+			if (lenRead < 2)
 				return -2;
 			int payloadLen = (int)mpoReadU16(parser->readBuf + segLen, 1);
 			if (payloadLen > 0x10000 || payloadLen < 2)
 				return -6;
-			segLen += n2;
-			filePos += n2;
+			segLen += lenRead;
+			filePos += lenRead;
 
 			int bodyLen = payloadLen - 2;
-			int n3 = mpoReadBytes(parser, filePos, bodyLen, parser->readBuf + segLen);
-			if (n3 < bodyLen)
+			int bodyRead = mpoReadBytes(parser, filePos, bodyLen, parser->readBuf + segLen);
+			if (bodyRead < bodyLen)
 				return -2;
 
 			if ((marker == JPEG_MARKER_SOF0 || marker == JPEG_MARKER_SOF2) &&
@@ -678,8 +678,8 @@ static int mpoScanJpegSegments(MpoParser *parser)
 				parser->imageHeight = (int)mpoReadU16(parser->readBuf + segLen + 1, 1);
 				parser->imageWidth = (int)mpoReadU16(parser->readBuf + segLen + 3, 1);
 			}
-			segLen += n3;
-			filePos += n3;
+			segLen += bodyRead;
+			filePos += bodyRead;
 		}
 
 		MpoSegment *seg = &parser->segments[parser->segmentCount];
@@ -762,7 +762,7 @@ static __attribute__((noinline)) int mpoParseMpfIndex(MpoParser *parser)
 		return 1;
 	}
 
-	int numImages = (int)tag.val.u32;
+	int numImages = (int)tag.val.value32;
 	if (numImages <= 0) {
 		parser->curSegment->parsed = 0;
 		return 1;
@@ -1172,7 +1172,7 @@ int mpoSelectImage(MpoParser *parser, int index)
 		}
 	}
 	sce_paf_memset(&parser->segmentCount, 0,
-		       offsetof(MpoParser, currentImageIndex) -
+		       offsetof(MpoParser, imageInfos) -
 		       offsetof(MpoParser, segmentCount));
 	int err = mpoSelectImageInternal(parser, index);
 	if (err >= 0)
@@ -1211,6 +1211,33 @@ int mpoSelectIfd(MpoParser *parser, unsigned int ifdIndex)
 	if (mpoSelectIfdInternal(parser, (int)ifdIndex) < 0)
 		return (int)0x8000000B;
 	return MPO_ERR_OK;
+}
+
+static int mpoSetIfdOffsetInternal(MpoParser *parser, int offset)
+{
+	MpoSegment *seg = parser->curSegment;
+	if (seg->parsed == 0)
+		return -8;
+	if (offset > (int)seg->tiffSize - 2)
+		return -17;
+	uint8_t *base = seg->tiffBase;
+	seg->curBase = base;
+	seg->curIfd = base + offset;
+	parser->curIfdIndex = 0;
+	parser->curIfdLevel = 1;
+	return 0;
+}
+
+int mpoSetIfdOffset(MpoParser *parser, int offset)
+{
+	if (parser == NULL)
+		return MPO_ERR_INVALID_ARG;
+	if (offset < 0)
+		return MPO_ERR_OUT_OF_RANGE;
+	int ret = mpoSetIfdOffsetInternal(parser, offset);
+	if (ret >= 0)
+		return MPO_ERR_OK;
+	return (ret == -17) ? (int)0x80000014 : (int)0x8000000B;
 }
 
 int mpoGetTagValue(MpoParser *parser, uint16_t tag, MpoTagInfo *outInfo, void *buf, int bufSize)

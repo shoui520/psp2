@@ -14,9 +14,13 @@ using namespace paf;
 extern "C" {
 int sceAppMgrSetInfobarState(int visibility, int color, int transparency);
 int SceShellUtil_5C5373B9(void);
+#ifdef XUI_SHELL_UTIL_PANORAMA
+int sceKernelPowerTick(int type);
+#endif
 }
 
-#define INFOBAR_VISIBLE	1
+#define INFOBAR_VISIBLE		1
+#define INFOBAR_INVISIBLE	0
 
 /* what waits for the shell's events */
 class XuiShellUtil {
@@ -87,3 +91,65 @@ void XuiShowInfobar()
 	sceAppMgrSetInfobarState(INFOBAR_VISIBLE, g_xuiInfobarColor, g_xuiInfobarTransparency);
 	g_xuiInfobarVisible = true;
 }
+
+#ifdef XUI_SHELL_UTIL_PANORAMA
+void XuiHideInfobar()
+{
+	sceAppMgrSetInfobarState(INFOBAR_INVISIBLE, g_xuiInfobarColor, g_xuiInfobarTransparency);
+	g_xuiInfobarVisible = false;
+}
+
+int32_t XuiPowerTick(int32_t type)
+{
+	int32_t tickType = 0;
+
+	if ((type & 1) != 0)
+		tickType = 1;
+	if ((type & 6) == 6)
+		tickType |= 6;
+	if ((type & 4) != 0)
+		tickType |= 4;
+	if (type == 0)
+		tickType = 0;
+	return sceKernelPowerTick(tickType);
+}
+
+__attribute__((noinline)) XuiShellUtilScope::XuiShellUtilScope(const char *name)
+{
+	(void)name;
+}
+
+__attribute__((noinline)) XuiShellUtilScope::~XuiShellUtilScope()
+{
+}
+#endif
+
+#ifdef XUI_SHELL_UTIL_PS_BTN
+void XuiShellUtilLockPsButton()
+{
+	XuiShellUtil *shellUtil = s_shellUtil;
+
+	if (shellUtil != NULL) {
+		shellUtil->m_overallMutex.Lock();
+		shellUtil->m_mutex.Lock();
+		if (sceShellUtilLock(1) == 0)
+			shellUtil->m_cond.Wait(0);
+		shellUtil->m_mutex.Unlock();
+		shellUtil->m_overallMutex.Unlock();
+	}
+}
+
+void XuiShellUtilUnlockPsButton()
+{
+	XuiShellUtil *shellUtil = s_shellUtil;
+
+	if (shellUtil != NULL) {
+		shellUtil->m_overallMutex.Lock();
+		shellUtil->m_mutex.Lock();
+		if (sceShellUtilUnlock(1) == 0)
+			shellUtil->m_cond.Wait(0);
+		shellUtil->m_mutex.Unlock();
+		shellUtil->m_overallMutex.Unlock();
+	}
+}
+#endif

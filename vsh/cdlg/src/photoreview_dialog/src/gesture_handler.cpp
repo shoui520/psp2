@@ -53,6 +53,36 @@ void GestureReceiver::OnGesture18(int32_t type, ui::Handler *self, ui::Event *e)
 {
 }
 
+#ifdef GESTURE_HANDLER_EXTENDED
+void GestureReceiver::OnGesture17(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture0D(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture0E(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture0F(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture10(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture11(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+
+void GestureReceiver::OnGesture12(int32_t type, ui::Handler *self, ui::Event *e)
+{
+}
+#endif
+
 __attribute__((noinline)) GestureAttacher::GestureAttacher() : m_owner(NULL)
 {
 }
@@ -81,7 +111,18 @@ int GestureAttacher::Attach(ui::Widget *widget, uint32_t mask)
 	widget->AddEventListener(GESTURE_EVENT_14, new ui::EventCBListener(Gesture14CB, this), true);
 	widget->AddEventListener(GESTURE_EVENT_15, new ui::EventCBListener(Gesture15CB, this), true);
 	widget->AddEventListener(GESTURE_EVENT_16, new ui::EventCBListener(Gesture16CB, this), true);
+#ifdef GESTURE_HANDLER_EXTENDED
+	widget->AddEventListener(GESTURE_EVENT_17, new ui::EventCBListener(Gesture17CB, this), true);
+#endif
 	widget->AddEventListener(GESTURE_EVENT_18, new ui::EventCBListener(Gesture18CB, this), true);
+#ifdef GESTURE_HANDLER_EXTENDED
+	widget->AddEventListener(GESTURE_EVENT_0D, new ui::EventCBListener(Gesture0DCB, this), true);
+	widget->AddEventListener(GESTURE_EVENT_0E, new ui::EventCBListener(Gesture0ECB, this), true);
+	widget->AddEventListener(GESTURE_EVENT_0F, new ui::EventCBListener(Gesture0FCB, this), true);
+	widget->AddEventListener(GESTURE_EVENT_10, new ui::EventCBListener(Gesture10CB, this), true);
+	widget->AddEventListener(GESTURE_EVENT_11, new ui::EventCBListener(Gesture11CB, this), true);
+	widget->AddEventListener(GESTURE_EVENT_12, new ui::EventCBListener(Gesture12CB, this), true);
+#endif
 	return 0;
 }
 
@@ -141,6 +182,16 @@ void GestureAttacher::Gesture16CB(int32_t type, ui::Handler *self, ui::Event *e,
 		attacher->m_owner->OnGesture16(type, self, e);
 }
 
+#ifdef GESTURE_HANDLER_EXTENDED
+void GestureAttacher::Gesture17CB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture17(type, self, e);
+}
+#endif
+
 void GestureAttacher::Gesture18CB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
 {
 	GestureAttacher *attacher = (GestureAttacher *)data;
@@ -148,3 +199,53 @@ void GestureAttacher::Gesture18CB(int32_t type, ui::Handler *self, ui::Event *e,
 	if (attacher != NULL && attacher->m_owner != NULL)
 		attacher->m_owner->OnGesture18(type, self, e);
 }
+
+#ifdef GESTURE_HANDLER_EXTENDED
+void GestureAttacher::Gesture0DCB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture0D(type, self, e);
+}
+
+void GestureAttacher::Gesture0ECB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture0E(type, self, e);
+}
+
+void GestureAttacher::Gesture0FCB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture0F(type, self, e);
+}
+
+void GestureAttacher::Gesture10CB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture10(type, self, e);
+}
+
+void GestureAttacher::Gesture11CB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture11(type, self, e);
+}
+
+void GestureAttacher::Gesture12CB(int32_t type, ui::Handler *self, ui::Event *e, void *data)
+{
+	GestureAttacher *attacher = (GestureAttacher *)data;
+
+	if (attacher != NULL && attacher->m_owner != NULL)
+		attacher->m_owner->OnGesture12(type, self, e);
+}
+#endif

@@ -80,6 +80,9 @@ public:
 	virtual int Open(const GuiDialogParam &param);
 	virtual void Close();
 	virtual bool IsOpen();
+#ifdef GUI_DIALOG_PANORAMA
+	bool GetCloseOnResult() const;
+#endif
 	/* a button was pressed */
 	virtual void OnResult(SceInt32 value, SceInt32 button) = 0;
 
@@ -142,6 +145,87 @@ public:
 	GuiImageDialog();
 
 	virtual int Open(const GuiDialogParam &param);
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+#endif
+
+#ifdef GUI_DIALOG_PANORAMA
+/* extended dialog parameters used by ScePanorama hint/error dialogs (0x8103111a / 0x81031522) */
+class GuiHintDialogParam : public GuiDialogParam {
+public:
+	GuiHintDialogParam(const paf::IDParam &id = paf::IDParam())
+		: GuiDialogParam(id),
+		  panelColor(-1.0f, -1.0f, -1.0f, -1.0f),
+		  imageColor(-1.0f, -1.0f, -1.0f, -1.0f)
+	{
+		layout.page = NULL;
+		layout.parts = NULL;
+		layout.buttons = NULL;
+	}
+
+	CommonGuiDialogLayout layout;
+	paf::math::v4 panelColor;
+	paf::math::v4 imageColor;
+	paf::intrusive_ptr<paf::graph::Surface> surface;
+	paf::IDParam iconTextureId;
+};
+
+/* small waiting dialog without buttons (SceCommonGuiDialog_2A68B4A4, 0x81030642) */
+class GuiSimpleWaitDialog : public GuiDialog {
+public:
+	GuiSimpleWaitDialog();
+	virtual ~GuiSimpleWaitDialog();
+
+	virtual int Open(const GuiDialogParam &param);
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+
+/* cancel-only dialog (SceCommonGuiDialog_F8B2D7E1, 0x81030814) */
+class GuiCancelDialog : public GuiDialog {
+public:
+	GuiCancelDialog();
+	virtual ~GuiCancelDialog();
+
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+
+/* OK-only dialog (SceCommonGuiDialog_AF75CA6D, 0x810308be) */
+class GuiOkDialog : public GuiDialog {
+public:
+	GuiOkDialog();
+	virtual ~GuiOkDialog();
+
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+
+/* Yes/No confirmation dialog (SceCommonGuiDialog_6CD802FC, 0x81030968) */
+class GuiYesNoDialog : public GuiDialog {
+public:
+	GuiYesNoDialog();
+	virtual ~GuiYesNoDialog();
+
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+
+/* mode hint dialog with optional image (SceCommonGuiDialog_7AEA192C, 0x810310f2) */
+class GuiModeHintDialog : public GuiDialog {
+public:
+	GuiModeHintDialog();
+	virtual ~GuiModeHintDialog();
+
+	virtual int Open(const GuiDialogParam &param);
+	virtual int OpenHint(const GuiHintDialogParam &param);
+	virtual void OnResult(SceInt32 value, SceInt32 button);
+};
+
+/* title+message info dialog (SceCommonGuiDialog_7AEA192C, 0x810314fa) */
+class GuiTitleInfoDialog : public GuiDialog {
+public:
+	GuiTitleInfoDialog();
+	virtual ~GuiTitleInfoDialog();
+
+	virtual int Open(const GuiDialogParam &param);
+	virtual int OpenInfo(const GuiHintDialogParam &param);
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
 #endif

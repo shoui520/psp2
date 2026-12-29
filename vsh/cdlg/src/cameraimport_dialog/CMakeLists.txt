@@ -36,6 +36,7 @@ target_include_directories(vs0_sys_external_libcdlg_cameraimport PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_cameraimport PRIVATE
 	PSP2_STRIP_UNUSED
 	CDLG_NO_DIALOG_PAGE_SLIDEOUT
+	CDLG_NO_DIALOG_PAGE_BUTTON
 	CDLG_DIALOG_PAGE_CAMERAIMPORT
 	CDLG_INPUT_LISTENER_LOCK
 	CAMERAIMPORT_PICTURE_CREATOR

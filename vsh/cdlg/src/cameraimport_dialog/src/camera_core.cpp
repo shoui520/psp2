@@ -1151,7 +1151,11 @@ void DeviceController::OnCameraEvent(int event, int arg, int result)
 ImageEncodeJobItem::ImageEncodeJobItem(const CameraEncodeInput &input,
 				       const CameraEncodeOverlay &overlay,
 				       const CameraEncodeOption &option)
+#ifdef CAMERA_CORE_ENCODE_JOB_NAME
+	: paf::common::SlotJobItem(CAMERA_CORE_ENCODE_JOB_NAME, NULL), m_input(input), m_frameInfoCopy(),
+#else
 	: paf::common::SlotJobItem("SceCameraCoreImageEncodeJobItem", NULL), m_input(input), m_frameInfoCopy(),
+#endif
 	  m_locationCopy(), m_photoMetaCopy(), m_overlay(overlay), m_option(option),
 	  m_photoId((uint64_t)-1), m_outputWidth(0), m_outputHeight(0), m_outputOrientation(0),
 	  m_result(0), m_encodedSize(0), m_makerNoteCopy()

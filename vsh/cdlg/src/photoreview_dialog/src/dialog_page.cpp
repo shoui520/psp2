@@ -242,6 +242,35 @@ void DialogPage::MakeButton(ui::Widget *widget)
 	}
 }
 
+#ifdef CDLG_DIALOG_PAGE_PANORAMA
+void DialogPage::ListenButton(ui::Widget *widget)
+{
+	if (widget != NULL) {
+		widget->m_event_enable |= 0x10;
+		widget->AddEventListener(DIALOG_PAGE_EVENT_BUTTON,
+					 new ui::EventCBListener(ListenButtonCB, this), false);
+	}
+}
+
+void DialogPage::SetTimer(ui::Widget *widget, float timeMs, int16_t id)
+{
+	if (widget != NULL) {
+		int32_t timerId = (0x100 << 16) | (uint16_t)id;
+
+		widget->SetTimerListener(timerId, timeMs, new ui::EventCBListener(DecideCB, this));
+	}
+}
+
+void DialogPage::KillTimer(ui::Widget *widget, int16_t id)
+{
+	if (widget != NULL) {
+		int32_t timerId = (0x100 << 16) | (uint16_t)id;
+
+		widget->KillTimer(timerId);
+	}
+}
+#endif
+
 void DialogPage::OnInit(int32_t type, ui::Handler *self, ui::Event *e)
 {
 }
@@ -257,6 +286,12 @@ void DialogPage::OnPressOut(int32_t type, ui::Handler *self, ui::Event *e)
 void DialogPage::OnCancel()
 {
 }
+
+#ifdef CDLG_DIALOG_PAGE_PANORAMA
+void DialogPage::OnTimer(int32_t timerId)
+{
+}
+#endif
 
 void DialogPage::OnDecide(int32_t type, ui::Handler *self, ui::Event *e)
 {
@@ -293,6 +328,12 @@ void DialogPage::OnHidden()
 {
 }
 
+#ifdef CDLG_DIALOG_PAGE_PANORAMA
+void DialogPage::OnCloseRequest()
+{
+}
+#endif
+
 void DialogPage::InitCB(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
 	if (userdata != NULL)
@@ -322,6 +363,14 @@ void DialogPage::ButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *u
 {
 	if (userdata != NULL)
 		((DialogPage *)userdata)->OnButton(type, self, e);
+}
+#endif
+
+#ifdef CDLG_DIALOG_PAGE_PANORAMA
+void DialogPage::ListenButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
+{
+	if (userdata != NULL)
+		((DialogPage *)userdata)->OnDecide(type, self, e);
 }
 #endif
 

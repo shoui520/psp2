@@ -1,0 +1,13 @@
+void main(
+	float2 iPosition : POSITION,
+	uniform float4x4 uMVP,
+	uniform float2 uFov,
+	out float4 oPosition : POSITION,
+	out float2 oDir : TEXCOORD0,
+	out float2 oOne : TEXCOORD1)
+{
+	float2 p = iPosition * uFov;
+	oPosition = mul(float4(p, 1.0f, 1.0f), uMVP);
+	oDir = iPosition;
+	oOne = float2(1.0f, 1.0f);
+}
