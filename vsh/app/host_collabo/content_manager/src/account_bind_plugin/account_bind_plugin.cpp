@@ -57,6 +57,11 @@ static void account_bind_plugin_set_param(Plugin::InitParam2 *param)
 	(void)param;
 }
 
+void accountBindInitJobQueue(void)
+{
+	mtpJobQueueInit(NULL);
+}
+
 static void account_bind_plugin_init(Plugin *plugin)
 {
 	int ret = sceSysmoduleLoadModule(SCE_SYSMODULE_NP);
@@ -70,7 +75,7 @@ static void account_bind_plugin_init(Plugin *plugin)
 	sceNpInit(NULL, NULL);
 	if (s_accountBind == NULL)
 		s_accountBind = new AccountBind(plugin);
-	mtpJobQueueInit(NULL);
+	accountBindInitJobQueue();
 	plugin->SetInterface(1, &s_accountBindInterface);
 }
 

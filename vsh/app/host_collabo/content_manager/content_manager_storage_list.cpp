@@ -67,6 +67,8 @@ struct CmStorageEntry {
 	CmStorageItemCallback cb;
 };
 
+PAF_VECTOR_NOINLINE_PUSH_BACK_GROWN(CmStorageEntry, paf::allocator<CmStorageEntry>)
+
 static CmStorageBarDef s_storageBars[CM_STORAGE_BAR_COUNT] = {
 	{ paf::IDParam(0x3414D31Du), paf::IDParam(0x3AE6535Cu) },
 	{ paf::IDParam(0xF4724881u), paf::IDParam(0xCD2A27B9u) },
@@ -230,12 +232,10 @@ public:
 			return vis;
 
 		if (entry.barGroup != CM_STORAGE_BAR_GROUP_NONE) {
-			paf::ui::Widget *icon = item->FindChild(paf::IDParam(0xAB74DC79u), 0);
-			if (icon != NULL) {
-				paf::intrusive_ptr<paf::graph::Surface> surf =
-					s_storageCtx->plugin->GetTexture(s_storageBars[entry.barGroup].fgId);
-				icon->SetTexture(surf);
-			}
+			paf::intrusive_ptr<paf::graph::Surface> surf =
+				s_storageCtx->plugin->GetTexture(s_storageBars[entry.barGroup].fgId);
+			static_cast<filelist::BasicVisualizer *>(vis.get())->SetImageSurface(
+				paf::IDParam(0xAB74DC79u), surf, -1);
 		}
 
 		paf::ui::Widget *label = item->FindChild(paf::IDParam(0x7BC210F3u), 0);

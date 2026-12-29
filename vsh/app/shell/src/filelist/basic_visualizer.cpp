@@ -225,6 +225,26 @@ void BasicVisualizer::SetText(const paf::IDParam &childId, const paf::wstring &t
 }
 #endif
 
+#ifdef FILELIST_BASIC_VISUALIZER_SET_IMAGE_SURFACE
+/* 0x81083ade */
+void BasicVisualizer::SetImageSurface(const paf::IDParam &childId,
+				      const paf::intrusive_ptr<paf::graph::Surface> &surf,
+				      SceInt32 texIndex)
+{
+	if (m_listItem == NULL)
+		return;
+
+	paf::ui::Widget *child = m_listItem->FindChild(childId, 0);
+	if (child == NULL)
+		return;
+
+	if (texIndex >= 0)
+		child->SetTexture(surf, texIndex, 0);
+	else
+		child->SetTexture(surf);
+}
+#endif
+
 /* 0x8134B044 */
 void BasicVisualizer::SetShadowVisible(bool visible)
 {

@@ -18,7 +18,24 @@ public:
 	virtual ~HsMtpJob() {}
 };
 
-int hsLaunchJob(HsMtpJob *job);
+void hsLaunchJob(HostSelectJobListener *job);
+
+/* Callback interfaces for asynchronous plugin loading. */
+template <class T>
+class HsCallback1 {
+public:
+	virtual ~HsCallback1() {}
+	virtual void Invoke(T *param) = 0;
+};
+
+class HsSysupchkSetupCallback : public HsCallback1<paf::Plugin::InitParam> {
+public:
+	virtual void Invoke(paf::Plugin::InitParam *outParam);
+};
+
+void hsLoadPluginAsync(HostSelectCallback *onComplete,
+		       HsCallback1<paf::Plugin::InitParam> *onSetup,
+		       HsCallback1<int> *onNotify);
 
 /* 0x8102cce4 */
 class HsPrepareConnectionJob : public HsMtpJob {
@@ -51,6 +68,13 @@ public:
 class HsPollConnectionJob : public HsMtpJob {
 public:
 	HsPollConnectionJob(HostSelectCallback *cb) : HsMtpJob(cb) {}
+	virtual int Run();
+};
+
+/* 0x8102d580 */
+class HsRetryConnectionJob : public HsMtpJob {
+public:
+	HsRetryConnectionJob(HostSelectCallback *cb) : HsMtpJob(cb) {}
 	virtual int Run();
 };
 
@@ -92,14 +116,14 @@ public:
 /* 0x8102d46c */
 class HsRegisterHostJob : public HsMtpJob {
 public:
-	HsRegisterHostJob(const HostSelectRawHost *raw, HostSelectCallback *cb)
-		: HsMtpJob(cb), m_raw(raw)
+	HsRegisterHostJob(HostDeviceEntry *entry, HostSelectCallback *cb)
+		: HsMtpJob(cb), m_entry(entry)
 	{
 	}
 
 	virtual int Run();
 
-	const HostSelectRawHost *m_raw;
+	HostDeviceEntry *m_entry;
 };
 
 /* 0x8102d488 */
@@ -119,14 +143,14 @@ public:
 /* 0x8102d52e */
 class HsRegisterPs3Job : public HsMtpJob {
 public:
-	HsRegisterPs3Job(const HostSelectRawHost *raw, HostSelectCallback *cb)
-		: HsMtpJob(cb), m_raw(raw)
+	HsRegisterPs3Job(HostDeviceEntry *entry, HostSelectCallback *cb)
+		: HsMtpJob(cb), m_entry(entry)
 	{
 	}
 
 	virtual int Run();
 
-	const HostSelectRawHost *m_raw;
+	HostDeviceEntry *m_entry;
 };
 
 /* 0x8102d5a6 */

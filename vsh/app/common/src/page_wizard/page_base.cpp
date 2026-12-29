@@ -18,6 +18,9 @@
 #include <widget/w_button_base.h>
 #endif
 #include "page_wizard.h"
+#ifdef LSDB_CM_EXTRA
+#include <livespace_db/lsdb_keys.h>
+#endif
 
 using namespace paf;
 

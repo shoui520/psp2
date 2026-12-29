@@ -27,6 +27,25 @@ struct CmStorageClickEntry {
 
 extern const CmPageEventEntry g_cmInitEventTable[];
 extern const CmStorageClickEntry g_cmStorageClickTable[11];
+void cmOnBackButtonCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmShowAutoUploadHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnOpenStorageMgmtCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnHostConnectCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnSelectAppsCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnSelectVideoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnSelectMusicCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnSelectPhotoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnPsPlusExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnPsPlusImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnPsPlusAutoUploadCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnPsPlusErrorHistoryCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnBackupUtilityHostCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnButtonExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnButtonImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnButtonBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnButtonRestoreCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmOnButtonDeleteBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
+void cmShowBackupUtilityHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *);
 
 CmStorageListContext *cmFurlCreate(paf::Plugin *plugin, paf::ui::Scene *page);
 void cmFurlDestroy(void);

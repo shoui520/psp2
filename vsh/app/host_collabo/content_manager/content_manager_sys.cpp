@@ -16,6 +16,7 @@
 #include "shell_svc/shell_util.h"
 #include "telephony_internal.h"
 #include "tel_settings_ipc_ext.h"
+#include <livespace_db/lsdb_keys.h>
 
 #define CM_INTERNAL_SYSMOD_DRM_PSM_KDC	((SceSysmoduleInternalModuleId)0x80000027u)
 #define CM_PSM_DRM_KDC_HEAP_SIZE	0x8000u

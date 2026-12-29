@@ -597,6 +597,11 @@ public:
 	/* a child's text: all of its text objects', or one's (kids_app) */
 	void SetText(const paf::IDParam &childId, const paf::wstring &text, int objIndex = -1);
 #endif
+#ifdef FILELIST_BASIC_VISUALIZER_SET_IMAGE_SURFACE
+	void SetImageSurface(const paf::IDParam &childId,
+			     const paf::intrusive_ptr<paf::graph::Surface> &surf,
+			     SceInt32 texIndex);
+#endif
 	void SetShadowVisible(bool visible);
 	void SetCheckBoxState(int checkState, const CheckBoxStateParam &param);
 	paf::ui::Widget *DetachListItem();

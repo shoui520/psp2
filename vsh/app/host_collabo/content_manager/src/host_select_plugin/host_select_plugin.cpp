@@ -22,6 +22,10 @@ HostRegisteredList *g_hsRegisteredList = NULL;
 HostUnregisteredList *g_hsUnregisteredList = NULL;
 HostDeleteList *g_hsDeleteList = NULL;
 HostSelectedDevice *g_hsSelectedDevice = NULL;
+
+HostSelectedDevice::~HostSelectedDevice()
+{
+}
 MtpClient *g_hsMtpClient = NULL;
 paf::memory::HeapAllocator *g_hsHeap = NULL;
 paf::graph::SurfacePool *g_hsSurfacePool = NULL;
@@ -154,12 +158,17 @@ void host_select_plugin_init(paf::Plugin *plugin)
 	host_select_plugin_create(plugin);
 }
 
+static void hsStartController()
+{
+	if (g_hsController != NULL)
+		g_hsController->Start();
+}
+
 /* 0x8101ea10 */
 void host_select_plugin_start(paf::Plugin *plugin)
 {
 	(void)plugin;
-	if (g_hsController != NULL)
-		g_hsController->Start();
+	hsStartController();
 }
 
 /* 0x8101ea18 */
@@ -271,6 +280,35 @@ int hsTemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id,
 {
 	paf::Plugin *plugin = (g_hsController != NULL) ? g_hsController->m_plugin : NULL;
 	return plugin->TemplateOpen(parent, id, param);
+}
+
+/* 0x8102dd44 */
+HostSelectJobListener::HostSelectJobListener(HostSelectCallback *callback)
+	: m_callback(callback)
+{
+}
+
+/* 0x8102dd56 */
+HostSelectJobListener::~HostSelectJobListener()
+{
+	if (m_callback != NULL) {
+		delete m_callback;
+		m_callback = NULL;
+	}
+}
+
+/* 0x8102de0e */
+HostSelectMtpJob::HostSelectMtpJob(paf::job::JobQueue *queue,
+				   HostSelectCallback *callback, const char *name)
+	: HostSelectJobListener(callback),
+	  paf::job::JobItem(name, NULL),
+	  m_queue(queue)
+{
+}
+
+/* 0x8102de48 */
+HostSelectMtpJob::~HostSelectMtpJob()
+{
 }
 
 /* 0x8102e040 */

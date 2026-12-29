@@ -2,6 +2,23 @@
  * content_manager_ui.cpp: Core UI helpers, page navigation, and widget utilities
  * for SceContentManager (vs0:app/NPXS10026/eboot.bin, 3.650.011-TOOL 0x8100d38c..0x8100f7d6).
  */
+#include <std/string>
+
+namespace paf {
+
+template<>
+basic_string<char, char_traits<char>, allocator<char> >::~basic_string()
+{
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+#ifndef PAF_BUILD_2014
+	ptr = (char *)-1;
+	count = (size_type)-1;
+#endif
+}
+
+}
+
 #include "content_manager_ui.h"
 #include "content_manager_shell_ui.h"
 #include "content_manager_pages.h"
@@ -764,19 +781,20 @@ static void cmScheduleRestoreScrollFocusCB(int32_t type, paf::ui::Handler *self,
 	self->DeleteEventCallback(0x100008, NULL, NULL);
 }
 
+#pragma control %push autoinlinesize=0
 /* 0x810114a8 */
 void cmOnPageCreated(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData)
 {
 	paf::ui::Scene *scene = static_cast<paf::ui::Scene *>(self);
-	paf::string pageName(scene->m_name.m_id);
-	if (pageName.empty())
+	paf::IDParam pageId(scene->m_name);
+	if (pageId.m_idhash == 0)
 		return;
 
 	const CmPageEventEntry *table = static_cast<const CmPageEventEntry *>(g_cmPageEventTable);
 	for (int i = 0; table[i].callback != NULL; ++i) {
 		paf::ui::Widget *w = scene->FindChild(paf::IDParam(table[i].widgetHash), 0);
 		if (w != NULL)
-			w->AddEventListener(0x10000008, new paf::ui::EventCBListener(table[i].callback, NULL), true);
+			w->SetEventCallback(0x10000008, table[i].callback, NULL);
 	}
 
 	/* 0x810bef24 */
@@ -795,7 +813,6 @@ void cmOnPageCreated(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, vo
 		}
 	}
 
-	paf::IDParam pageId(pageName);
 	if (pageId.m_idhash == paf::IDParam(0x5BC245F4u).m_idhash ||
 	    pageId.m_idhash == paf::IDParam(0x5E5BC488u).m_idhash ||
 	    pageId.m_idhash == paf::IDParam(0xE8F15A1Cu).m_idhash) {
@@ -1000,6 +1017,7 @@ void cmOnPageCreated(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, vo
 		}
 	}
 }
+#pragma control %pop autoinlinesize
 
 /* 0x81010b1a */
 int cmLoadAppIconSurface(const char *titleId, paf::intrusive_ptr<paf::graph::Surface> *outSurf)

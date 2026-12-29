@@ -94,8 +94,8 @@ static void cmPluginStart(paf::Plugin *plugin)
 		g_cmMtpMonitor->Register(cmOnMtpStatusEvent, cmOnMtpDisconnectEvent);
 	}
 	cmOpenShellScenes(reinterpret_cast<void *>(cmOnPageReady));
-	if (g_cmBodyScene != NULL)
-		cmScheduleStateTick(g_cmBodyScene, 0.0f);
+	if (g_cmHeaderScene != NULL)
+		cmScheduleStateTick(g_cmHeaderScene, 0.0f);
 }
 
 /* 0x8100bb8a */

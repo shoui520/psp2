@@ -781,6 +781,11 @@ int ConnectJob::Run_Impl()
 
 /* 0x813BFC7A */
 #ifdef BIND_JOB_EXTERNAL_ENQUEUE
+void bindJobItemDeleter(paf::job::JobItem *ptr)
+{
+	delete ptr;
+}
+
 void bindJobEnqueue(paf::job::JobItem *jobItem)
 #else
 static void bindJobEnqueue(paf::job::JobItem *jobItem)
@@ -790,7 +795,11 @@ static void bindJobEnqueue(paf::job::JobItem *jobItem)
 		return;
 
 	if (s_bindJobQueue != NULL) {
+#ifdef BIND_JOB_EXTERNAL_ENQUEUE
+		paf::common::SharedPtr<paf::job::JobItem> jobHandle(jobItem, bindJobItemDeleter);
+#else
 		paf::common::SharedPtr<paf::job::JobItem> jobHandle(jobItem);
+#endif
 		s_bindJobQueue->Enqueue(jobHandle);
 	} else {
 		delete jobItem;

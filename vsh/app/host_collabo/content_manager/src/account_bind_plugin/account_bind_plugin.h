@@ -188,6 +188,7 @@ public:
 
 private:
 	void ProcessCompletion();
+	void UpdatePasswordFromText(const paf::wstring &text);
 
 	static void OnJobDoneCallback(const AccountBindJobResult *result, void *userData);
 	static void OnTextBoxEvent(int32_t eventCode, paf::ui::Handler *handler,

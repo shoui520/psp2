@@ -8,6 +8,7 @@
 #include <driver/udcd_user.h>
 #include <thread/thread.h>
 #include <std/string.h>
+#include <sysupchk.h>
 #include "shell_svc/shell_util.h"
 
 extern "C" {
@@ -31,24 +32,10 @@ int SceMtpClient_2580EB16(MtpClient *self, const void *in200);
 int SceMtpClient_6ADD7B54(MtpClient *self);
 int SceMtpClient_58CFD938(MtpClient *self, int *out4);
 int imposeIsDolce(void);
+int sceKernelPowerTick(int type);
 }
 
 static HostSelectJobListener *s_hsActiveJob = NULL;
-
-/* 0x8102dd44 */
-HostSelectJobListener::HostSelectJobListener(HostSelectCallback *callback)
-	: m_callback(callback)
-{
-}
-
-/* 0x8102dd56 */
-HostSelectJobListener::~HostSelectJobListener()
-{
-	if (m_callback != NULL) {
-		delete m_callback;
-		m_callback = NULL;
-	}
-}
 
 /* 0x8102ddcc */
 void HostSelectJobListener::Complete(int result)
@@ -63,22 +50,12 @@ void HostSelectJobListener::Complete(int result)
 /* 0x8102ddf0 */
 void HostSelectJobListener::OnComplete(int result)
 {
-	if (m_callback != NULL)
-		m_callback->Invoke(result);
-}
-
-/* 0x8102de0e */
-HostSelectMtpJob::HostSelectMtpJob(paf::job::JobQueue *queue,
-				   HostSelectCallback *callback, const char *name)
-	: HostSelectJobListener(callback),
-	  paf::job::JobItem(name, NULL),
-	  m_queue(queue)
-{
-}
-
-/* 0x8102de48 */
-HostSelectMtpJob::~HostSelectMtpJob()
-{
+	if (m_callback != NULL) {
+		HostSelectCallback *cb = m_callback;
+		m_callback = NULL;
+		cb->Invoke(result);
+		delete cb;
+	}
 }
 
 /* 0x8102df12 */
@@ -109,6 +86,11 @@ void HostSelectMtpJob::Finish(int result)
 	Complete(result);
 }
 
+static int hsGetShellUtilResult()
+{
+	return SceShellUtil_4A234ABB();
+}
+
 /* 0x8102cce4 */
 int HsPrepareConnectionJob::Run()
 {
@@ -117,7 +99,7 @@ int HsPrepareConnectionJob::Run()
 	int ret = SceMtpClient_EFC0794A(g_hsMtpClient, &connected);
 	if (ret >= 0)
 		ret = g_hsMtpClient->Bgdl_81138498(&mode);
-	if (ret >= 0 && imposeIsDolce() == 1) {
+	if (ret >= 0 && hsGetShellUtilResult() == 1) {
 		UdcdUserDeviceState state;
 		sce_paf_memset(&state, 0, sizeof(state));
 		ret = sceUdcdGetDeviceState(&state);
@@ -188,28 +170,72 @@ int HsPollConnectionJob::Run()
 	if (ret < 0)
 		return ret;
 	if (hostType == HS_HOST_NONE && mode == 2) {
-		MtpClientNetHost netHost;
-		ret = g_hsMtpClient->GetNetHost(&netHost);
+		union {
+			MtpClientNetHost netHost;
+			HostSelectRawHost raw;
+		} host;
+		ret = g_hsMtpClient->GetNetHost(&host.netHost);
 		if (ret < 0)
 			return ret;
-		HostSelectRawHost raw;
-		sce_paf_memcpy(&raw, &netHost, sizeof(raw));
-		hostType = hsClassifyRawHostType(&raw);
+		hostType = hsClassifyRawHostType(&host.raw);
 	}
 	int maxRetries = (hostType == HS_HOST_NASNE) ? 178 : ((mode == 2) ? 58 : 18);
 	hsCheckConnection(hostType);
 	paf::thread::Sleep(1000);
-	for (int i = 0; i < maxRetries; ++i) {
-		if (IsCanceled())
-			return -1;
+	int retries = 0;
+	while (!IsCanceled()) {
 		ret = hsCheckConnection(hostType);
 		if (ret != HS_ERROR_NOT_CONNECTED &&
-		    ret != HS_ERROR_WAITING_HOST &&
+		    ret != HS_ERROR_APP_RUNNING &&
 		    ret != HS_ERROR_NET_UNAVAILABLE)
+			return ret;
+		if (retries++ >= maxRetries)
 			return ret;
 		paf::thread::Sleep(500);
 	}
-	return ret;
+	return -1;
+}
+
+/* 0x8102d580 */
+int HsRetryConnectionJob::Run()
+{
+	int hostType = g_hsContext->m_hostType;
+	int mode = 0;
+	int ret = g_hsMtpClient->Bgdl_81138498(&mode);
+	if (ret < 0)
+		return ret;
+	if (hostType == HS_HOST_NONE && mode == 2) {
+		union {
+			MtpClientNetHost netHost;
+			HostSelectRawHost raw;
+		} host;
+		ret = g_hsMtpClient->GetNetHost(&host.netHost);
+		if (ret < 0)
+			return ret;
+		hostType = hsClassifyRawHostType(&host.raw);
+	}
+	int maxRetries = 178;
+	if (hostType != HS_HOST_NASNE) {
+		maxRetries = 18;
+		if (mode == 2)
+			maxRetries = 58;
+	}
+	int retries = 0;
+	while (!IsCanceled()) {
+		ret = hsCheckConnection(hostType);
+		if (ret == HS_ERROR_NOT_CONNECTED ||
+		    ret == HS_ERROR_APP_RUNNING ||
+		    ret == HS_ERROR_NET_UNAVAILABLE) {
+			if (retries++ >= maxRetries)
+				return ret;
+			paf::thread::Sleep(500);
+		} else if (ret == HS_ERROR_CONNECT_USB) {
+			paf::thread::Sleep(500);
+		} else {
+			return ret;
+		}
+	}
+	return -1;
 }
 
 /* 0x8102d07a */
@@ -350,9 +376,7 @@ int HsScanUnregisteredHostsJob::Run()
 			}
 			if (ret >= 0) {
 				temp.SortByName();
-				outList->Clear();
-				for (int i = 0; i < temp.GetCount(); ++i)
-					outList->Add(&temp.GetEntry(i)->raw);
+				outList->Merge(&temp);
 			}
 		}
 	}
@@ -363,7 +387,7 @@ int HsScanUnregisteredHostsJob::Run()
 /* 0x8102d46c */
 int HsRegisterHostJob::Run()
 {
-	return SceMtpClient_FCEBB14C(g_hsMtpClient, m_raw, NULL);
+	return SceMtpClient_FCEBB14C(g_hsMtpClient, &m_entry->raw, NULL);
 }
 
 /* 0x8102dbd8..0x8102dc9e */
@@ -460,7 +484,7 @@ int HsStopRegisterJob::Run()
 /* 0x8102d52e */
 int HsRegisterPs3Job::Run()
 {
-	int ret = SceMtpClient_FCEBB14C(g_hsMtpClient, m_raw, NULL);
+	int ret = SceMtpClient_FCEBB14C(g_hsMtpClient, &m_entry->raw, NULL);
 	if (ret < 0)
 		return ret;
 	char defaultPin[8];
@@ -529,7 +553,7 @@ void hsCancelActiveJob()
 }
 
 /* 0x8102dd04 */
-int hsLaunchJob(HsMtpJob *job)
+void hsLaunchJob(HostSelectJobListener *job)
 {
 	if (job != NULL) {
 		if (s_hsActiveJob != NULL) {
@@ -537,10 +561,137 @@ int hsLaunchJob(HsMtpJob *job)
 			delete job;
 		} else {
 			s_hsActiveJob = job;
-			job->Start();
+			s_hsActiveJob->Start();
 		}
 	}
-	return 0;
+}
+
+/* 0x8102d9b6 / 0x8102e0d2 */
+void HsSysupchkSetupCallback::Invoke(paf::Plugin::InitParam *outParam)
+{
+	ShellSysupchkParam param;
+	param.caller.assign("host_select_plugin");
+	param.checkMode = 1;
+	param.dialogMode = 4;
+	param.launchMode = 1;
+	param.acceptedFlag = 1;
+	param.npCacheOpt = 1;
+	ShellSysupchkInitParam initParam;
+	if (initParam.SetParam(param) >= 0)
+		*outParam = initParam.m_initParam;
+}
+
+/* 0x8102db3c..0x8102dbcc */
+void hsPowerTickCallback(void *userData)
+{
+	(void)userData;
+	sceKernelPowerTick(1); /* SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND */
+}
+
+HsPowerTickGuard::HsPowerTickGuard() : m_active(false)
+{
+}
+
+HsPowerTickGuard::~HsPowerTickGuard()
+{
+	if (m_active) {
+		paf::common::MainThreadCallList::Unregister(hsPowerTickCallback, this);
+		m_active = false;
+	}
+}
+
+void HsPowerTickGuard::Enable()
+{
+	if (!m_active) {
+		m_active = true;
+		paf::common::MainThreadCallList::Register(hsPowerTickCallback, this);
+	}
+}
+
+/* 0x8102de94 / 0x8102d788 */
+class HsPluginLoadTask : public HostSelectJobListener {
+public:
+	HsPluginLoadTask(HostSelectCallback *onComplete,
+			 HsCallback1<paf::Plugin::InitParam> *onSetup,
+			 HsCallback1<int> *onNotify)
+		: HostSelectJobListener(onComplete),
+		  m_onSetup(onSetup),
+		  m_onNotify(onNotify),
+		  m_pluginName(),
+		  m_notifyResult(0x7FFFFFFF)
+	{
+	}
+
+	virtual ~HsPluginLoadTask()
+	{
+		delete m_onSetup;
+		delete m_onNotify;
+	}
+
+	virtual void Start()
+	{
+		paf::Plugin::InitParam param;
+		if (m_onSetup != NULL)
+			m_onSetup->Invoke(&param);
+		param.notify_callback = OnPluginNotify;
+		param.unload_callback = OnPluginUnload;
+		param.param = this;
+		m_pluginName = param.name;
+		paf::Plugin::LoadAsync(param, OnLoadFinished, 0);
+	}
+
+	virtual void Abort()
+	{
+		m_notifyResult = -1;
+		paf::Plugin *plugin = paf::Plugin::Find(m_pluginName.c_str());
+		if (plugin != NULL)
+			paf::Plugin::UnloadAsync(plugin, NULL, 0);
+	}
+
+private:
+	static void OnLoadFinished(paf::Plugin *plugin)
+	{
+		HsPluginLoadTask *task = static_cast<HsPluginLoadTask *>(plugin->m_param);
+		if (task->m_notifyResult == -1) {
+			paf::Plugin *found = paf::Plugin::Find(task->m_pluginName.c_str());
+			if (found != NULL)
+				paf::Plugin::UnloadAsync(found, NULL, 0);
+		}
+	}
+
+	static void OnPluginNotify(int32_t event, void *userdata)
+	{
+		HsPluginLoadTask *task = static_cast<HsPluginLoadTask *>(userdata);
+		int32_t result = event;
+		if (task->m_notifyResult != -1) {
+			if (task->m_onNotify != NULL)
+				task->m_onNotify->Invoke(&result);
+			task->m_notifyResult = result;
+			paf::Plugin *found = paf::Plugin::Find(task->m_pluginName.c_str());
+			if (found != NULL)
+				paf::Plugin::UnloadAsync(found, NULL, 0);
+		}
+	}
+
+	static void OnPluginUnload(void *userdata)
+	{
+		HsPluginLoadTask *task = static_cast<HsPluginLoadTask *>(userdata);
+		task->Complete(task->m_notifyResult);
+	}
+
+	HsCallback1<paf::Plugin::InitParam> *m_onSetup;
+	HsCallback1<int> *m_onNotify;
+	paf::string m_pluginName;
+	int32_t m_notifyResult;
+};
+
+/* 0x8102dea4 / 0x8102d788 */
+void hsLoadPluginAsync(HostSelectCallback *onComplete,
+		       HsCallback1<paf::Plugin::InitParam> *onSetup,
+		       HsCallback1<int> *onNotify)
+{
+	HsPluginLoadTask *task = new HsPluginLoadTask(onComplete, onSetup, onNotify);
+	hsLaunchJob(task);
 }
 
 #if FW_TYPE_CEX

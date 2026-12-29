@@ -14,6 +14,7 @@
 #include <graphics/text/text_style.h>
 #include <widget/wutil.h>
 #include <widget/w_button.h>
+#include <widget/w_check_box.h>
 #include <widget/w_image_button.h>
 #include <widget/w_list_view.h>
 #include <widget/w_plane.h>
@@ -47,7 +48,7 @@ extern "C" int imposeIsDolce(void);
 #define HS_ID_LIST			0x38B62BE4u /* "list" */
 #define HS_ID_MSG			0x19F34EE1u /* "msg" */
 #define HS_ID_URL			0x81736358u /* "url" */
-#define HS_ID_PIN_CODE			0x58B659A1u /* "pin_code" */
+#define HS_ID_PIN_CODE			0x503D9A58u /* "pin_code" */
 #define HS_ID_NO_BUTTON			0xB03A179Du /* "no_button" */
 #define HS_ID_YES_BUTTON		0x19EB3767u /* "yes_button" */
 #define HS_ID_CONNECT_BUTTON		0x5393F285u /* "connect_button" */
@@ -84,6 +85,7 @@ extern "C" int imposeIsDolce(void);
 #define HS_MSG_REGISTER_DEVICE		0x3A3B0CB2u /* "msg_register_device" */
 #define HS_MSG_DELETE			0xF1811D32u /* "msg_delete" */
 #define HS_MSG_SELECT_ALL		0x969EBB29u /* "msg_select_all" */
+#define HS_MSG_CLEAR_ALL		0x47611287u /* "msg_clear_all" */
 #define HS_MSG_BACK			0xAA2C6D2Au /* "msg_back" */
 #define HS_MSG_CANCEL			0xADCD9ADFu /* "msg_cancel_vb" */
 #define HS_MSG_NEXT			0x1EFC6CBEu /* "msg_next" */
@@ -92,33 +94,11 @@ extern "C" int imposeIsDolce(void);
 #define HS_MSG_WAIT			0x632B6733u /* "msg_wait" */
 #define HS_MSG_REGISTERED_DONE		0x1261602Bu
 
-static int hsGetHostTitleId(int hostType)
-{
-	switch (hostType) {
-	case HS_HOST_PC:    return HS_MSG_PC;
-	case HS_HOST_NASNE: return HS_MSG_NASNE;
-	case HS_HOST_PS3:   return HS_MSG_PS3;
-	case 4:             return HS_MSG_ONLINE_STORAGE;
-	default:            return HS_MSG_PS3;
-	}
-}
-
-static SceUInt32 hsGetHostTextureId(int hostType)
-{
-	switch (hostType) {
-	case HS_HOST_PC:    return HS_TEX_PC;
-	case HS_HOST_NASNE: return HS_TEX_NASNE;
-	case HS_HOST_PS3:   return HS_TEX_PS3;
-	case 4:             return HS_TEX_ONLINE_STORAGE;
-	default:            return HS_TEX_PS3;
-	}
-}
-
 /* Callback adapter for pages */
 template <class T>
 class HsPageCallback : public HostSelectCallback {
 public:
-	typedef void (T::*Method)(int result);
+	typedef void (T::*Method)(int result, int param);
 
 	HsPageCallback(T *target, Method method, int param = 0)
 		: m_target(target), m_method(method), m_param(param)
@@ -128,7 +108,7 @@ public:
 	virtual void Invoke(int result)
 	{
 		if (m_target != NULL && m_method != NULL)
-			(m_target->*m_method)(result);
+			(m_target->*m_method)(result, m_param);
 	}
 
 	T *m_target;
@@ -136,210 +116,332 @@ public:
 	int m_param;
 };
 
+/* Callback adapter for error dialogs. */
+template <class T>
+class HsErrorCallback : public HostSelectErrorCallback {
+public:
+	typedef void (T::*Method)(int param);
+
+	HsErrorCallback(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke()
+	{
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
+};
+
+/* Callback adapter for page buttons/items that are selected. */
+template <class T>
+class HsItemSelectCallback : public HsPageCallback<T> {
+public:
+	typedef typename HsPageCallback<T>::Method Method;
+
+	HsItemSelectCallback(T *target, Method method, int param = 0)
+		: HsPageCallback<T>(target, method, param)
+	{
+	}
+};
+
+/* Callback adapter for dialogs opened from the page. */
+template <class T>
+class HsDialogCallback : public HsPageCallback<T> {
+public:
+	typedef typename HsPageCallback<T>::Method Method;
+
+	HsDialogCallback(T *target, Method method, int param = 0)
+		: HsPageCallback<T>(target, method, param)
+	{
+	}
+};
+
+/* Callback adapter for IME text changes. */
+template <class T>
+class HsTextCallback : public HostSelectTextCallback {
+public:
+	typedef void (T::*Method)(const wchar_t *text, int param);
+
+	HsTextCallback(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke(const wchar_t *text)
+	{
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(text, m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
+};
+
+/* Callback adapter for popup options selected from the page. */
+template <class T>
+class HsOptionCallback : public HsPageCallback<T> {
+public:
+	typedef typename HsPageCallback<T>::Method Method;
+
+	HsOptionCallback(T *target, Method method, int param = 0)
+		: HsPageCallback<T>(target, method, param)
+	{
+	}
+};
+
+/* Callback adapter for page jobs. */
+template <class T>
+class HsPageJobCallback : public HostSelectCallback {
+public:
+	typedef void (T::*Method)(int result, int param);
+
+	HsPageJobCallback(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke(int result)
+	{
+		if (m_target->m_result != 0x7FFFFFFF)
+			m_target->Exit();
+		else if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(result, m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
+};
+
+/* Callback interface for list item widgets. */
+class HsWidgetCallback {
+public:
+	virtual ~HsWidgetCallback() {}
+	virtual void Invoke(paf::ui::Widget *widget, int index) = 0;
+};
+
+/* Callback adapter for configuring a list item. */
+template <class T>
+class HsItemSetupCallback : public HsWidgetCallback {
+public:
+	typedef void (T::*Method)(paf::ui::Widget *widget, int index, int param);
+
+	HsItemSetupCallback(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke(paf::ui::Widget *widget, int index)
+	{
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(widget, index, m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
+};
+
+/* Shared list item factory. */
+class HsItemFactoryBase : public paf::ui::listview::ItemFactory {
+public:
+	HsItemFactoryBase(HsWidgetCallback *setupCb, HostSelectCallback *selectCb);
+	virtual ~HsItemFactoryBase();
+
+	void OnItemButtonEvent(paf::ui::EventListener *listener, int eventType,
+			       paf::ui::Handler *handler, paf::ui::Event *event, int cell);
+
+	HsWidgetCallback *m_setupCb;
+	HostSelectCallback *m_selectCb;
+};
+
 /* ---- HostSelectPageBase (0x81021d4c..0x81022052) ---- */
 
-class HostSelectPageBase : public HostSelectStep {
+HostSelectPageBase::HostSelectPageBase(const paf::IDParam &pageId)
+	: HostSelectStep(), m_pageId(pageId), m_scene(NULL)
+{
+}
+
+HostSelectPageBase::~HostSelectPageBase()
+{
+}
+
+void HostSelectPageBase::Enter(HostSelectCallback *callback)
+{
+	HostSelectStep::Enter(callback);
+	OnOpen();
+}
+
+void HostSelectPageBase::Exit()
+{
+	HostSelectStep::Exit();
+}
+
+void HostSelectPageBase::Cancel()
+{
+	if (m_result == 0x7FFFFFFF)
+		CloseWithResult(-2);
+	else
+		m_result = -2;
+}
+
+void HostSelectPageBase::ShowTransition()
+{
+	switch (g_hsTransitionAnim) {
+	case 1:
+		hsBgShow();
+		hsHeaderShow(1);
+		ScePafCommon_6CF3A3C8(0.0f, m_scene,
+				      paf::common::transition::Type_SlideFromBottom1,
+				      false, false);
+		break;
+	case 4:
+		hsHeaderShow(2);
+		ScePafCommon_6CF3A3C8(0.0f, m_scene,
+				      paf::common::transition::Type_SlideFromRight2,
+				      false, false);
+		break;
+	case 5:
+		hsHeaderShow(3);
+		ScePafCommon_6CF3A3C8(0.0f, m_scene,
+				      paf::common::transition::Type_SlideFromLeft1,
+				      false, false);
+		break;
+	default:
+		break;
+	}
+}
+
+void HostSelectPageBase::OnHideComplete(int eventId, paf::ui::Handler *widget,
+					paf::ui::Event *event)
+{
+	(void)eventId;
+	(void)widget;
+	(void)event;
+	m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
+	hsPageClose(m_pageId);
+	m_scene = NULL;
+	paf::inputdevice::Unlock(0x7F);
+	Exit();
+}
+
+class HostSelectPageBase::HideTimerListener : public paf::ui::EventListener {
 public:
-	explicit HostSelectPageBase(SceUInt32 pageId)
-		: m_pageId(pageId), m_scene(NULL)
+	typedef void (HostSelectPageBase::*Method)(int, paf::ui::Handler *,
+						   paf::ui::Event *);
+
+	HideTimerListener(HostSelectPageBase *target, Method method)
+		: m_target(target), m_method(method)
 	{
 	}
 
-	virtual ~HostSelectPageBase()
+	virtual int32_t Do(int32_t eventId, paf::ui::Handler *widget,
+			   paf::ui::Event *event)
 	{
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(eventId, widget, event);
+		return 0;
 	}
 
-	virtual void Enter(HostSelectCallback *callback)
-	{
-		HostSelectStep::Enter(callback);
-		OnOpen();
-	}
+private:
+	HostSelectPageBase *m_target;
+	Method m_method;
+};
 
-	virtual void Exit()
-	{
-		HostSelectStep::Exit();
-	}
-
-	virtual void Cancel()
-	{
-		if (m_result == 0x7FFFFFFF)
-			CloseWithResult(-2);
-		else
-			m_result = -2;
-	}
-
-	void ShowTransition()
-	{
-		switch (g_hsTransitionAnim) {
-		case 1:
-			hsBgShow();
-			hsHeaderShow(1);
-			ScePafCommon_6CF3A3C8(0.0f, m_scene,
-					      paf::common::transition::Type_SlideFromBottom1,
-					      false, false);
-			break;
-		case 4:
-			hsHeaderShow(2);
-			ScePafCommon_6CF3A3C8(0.0f, m_scene,
-					      paf::common::transition::Type_SlideFromRight2,
-					      false, false);
-			break;
-		case 5:
-			hsHeaderShow(3);
-			ScePafCommon_6CF3A3C8(0.0f, m_scene,
-					      paf::common::transition::Type_SlideFromLeft1,
-					      false, false);
-			break;
-		default:
-			break;
+void HostSelectPageBase::HideTransition()
+{
+	float delay = 0.0f;
+	if (g_hsTransitionAnim > 3) {
+		if (g_hsTransitionAnim <= 4) {
+			hsHeaderHide(2);
+			delay = ScePafCommon_B48C9BDC(
+				0.0f, m_scene,
+				paf::common::transition::Type_SlideFromLeft1,
+				false, false);
+			hsPlayCommonSE(0, 1.0f);
+		} else if (g_hsTransitionAnim <= 5) {
+			hsHeaderHide(3);
+			delay = ScePafCommon_B48C9BDC(
+				0.0f, m_scene,
+				paf::common::transition::Type_SlideFromRight2,
+				false, false);
+			hsPlayCommonSE(2, 1.0f);
 		}
+	} else if (g_hsTransitionAnim > 1) {
+		hsBgHide();
+		hsHeaderHide(4);
+		delay = ScePafCommon_B48C9BDC(
+			0.0f, m_scene,
+			paf::common::transition::Type_SlideFromBottom1,
+			false, false);
+		hsPlayCommonSE(g_hsTransitionAnim != 2 ? 1 : 0, 1.0f);
 	}
-
-	void OnHideComplete(int eventId, paf::ui::Handler *widget,
-			    paf::ui::Event *event)
-	{
-		(void)eventId;
-		(void)widget;
-		(void)event;
+	if (delay > 0.0f) {
+		m_scene->SetTimerListener(
+			paf::ui::Handler::CB_TIMEOUT, delay,
+			new HideTimerListener(this, &HostSelectPageBase::OnHideComplete));
+	} else {
 		m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
 		hsPageClose(m_pageId);
 		m_scene = NULL;
 		paf::inputdevice::Unlock(0x7F);
 		Exit();
 	}
+}
 
-	class HideTimerListener : public paf::ui::EventListener {
-	public:
-		typedef void (HostSelectPageBase::*Method)(int, paf::ui::Handler *,
-							   paf::ui::Event *);
+void HostSelectPageBase::OnOpen()
+{
+	m_scene = hsPageOpen(m_pageId, 2);
+	OnSetup();
+	ShowTransition();
+}
 
-		HideTimerListener(HostSelectPageBase *target, Method method)
-			: m_target(target), m_method(method)
-		{
-		}
+void HostSelectPageBase::CloseWithResult(int result)
+{
+	m_result = result;
+	paf::inputdevice::Lock(0x7F);
+	UpdateTransition();
+	HideTransition();
+}
 
-		virtual int32_t Do(int32_t eventId, paf::ui::Handler *widget,
-				   paf::ui::Event *event)
-		{
-			if (m_target != NULL && m_method != NULL)
-				(m_target->*m_method)(eventId, widget, event);
-			return 0;
-		}
-
-	private:
-		HostSelectPageBase *m_target;
-		Method m_method;
-	};
-
-	void HideTransition()
-	{
-		float delay = 0.0f;
-		if (g_hsTransitionAnim > 3) {
-			if (g_hsTransitionAnim <= 4) {
-				hsHeaderHide(2);
-				delay = ScePafCommon_B48C9BDC(
-					0.0f, m_scene,
-					paf::common::transition::Type_SlideFromLeft1,
-					false, false);
-				hsPlayCommonSE(0, 1.0f);
-			} else if (g_hsTransitionAnim <= 5) {
-				hsHeaderHide(3);
-				delay = ScePafCommon_B48C9BDC(
-					0.0f, m_scene,
-					paf::common::transition::Type_SlideFromRight2,
-					false, false);
-				hsPlayCommonSE(2, 1.0f);
-			}
-		} else if (g_hsTransitionAnim > 1) {
-			hsBgHide();
-			hsHeaderHide(4);
-			delay = ScePafCommon_B48C9BDC(
-				0.0f, m_scene,
-				paf::common::transition::Type_SlideFromBottom1,
-				false, false);
-			hsPlayCommonSE(g_hsTransitionAnim != 2 ? 1 : 0, 1.0f);
-		}
-		if (delay > 0.0f) {
-			m_scene->SetTimerListener(
-				paf::ui::Handler::CB_TIMEOUT, delay,
-				new HideTimerListener(this, &HostSelectPageBase::OnHideComplete));
-		} else {
-			m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
-			hsPageClose(m_pageId);
-			m_scene = NULL;
-			paf::inputdevice::Unlock(0x7F);
-			Exit();
+void HostSelectPageBase::UpdateTransition()
+{
+	int anim = 0;
+	if (m_result != -2) {
+		anim = 3;
+		if (m_result >= 0) {
+			anim = 4;
+			if (m_result == 2)
+				anim = 5;
 		}
 	}
+	g_hsTransitionAnim = anim;
+}
 
-	virtual void OnOpen()
-	{
-		m_scene = hsPageOpen(m_pageId, 2);
-		OnSetup();
-		ShowTransition();
+void HostSelectPageBase::OnHeaderButton(int buttonId, int)
+{
+	switch (buttonId) {
+	case 0:
+		CloseWithResult(-1);
+		break;
+	case 1:
+	case 3:
+		CloseWithResult(2);
+		break;
+	case 4:
+		CloseWithResult(0);
+		break;
+	default:
+		break;
 	}
-
-	virtual void CloseWithResult(int result)
-	{
-		m_result = result;
-		paf::inputdevice::Lock(0x7F);
-		UpdateTransition();
-		HideTransition();
-	}
-
-	virtual void OnSetup() = 0;
-
-	void ApplyHeader(HsHeaderListener &header,
-			 const wchar_t *title, const wchar_t *footerBack,
-			 const wchar_t *footerBtn1, const wchar_t *footerBtn2,
-			 bool showBack, bool showOption, HostSelectCallback *cb)
-	{
-		HsHeaderConfig cfg;
-		cfg.title = title;
-		cfg.footerBack = footerBack;
-		cfg.footerBtn1 = footerBtn1;
-		cfg.footerBtn2 = footerBtn2;
-		cfg.showBack = showBack;
-		cfg.showOption = showOption;
-		cfg.callback = cb;
-		header.Apply(&cfg);
-	}
-
-	virtual void UpdateTransition()
-	{
-		int anim = 0;
-		if (m_result != -2) {
-			anim = 3;
-			if (m_result >= 0) {
-				anim = 4;
-				if (m_result == 2)
-					anim = 5;
-			}
-		}
-		g_hsTransitionAnim = anim;
-	}
-
-	virtual void OnHeaderButton(int buttonId)
-	{
-		switch (buttonId) {
-		case 0:
-			CloseWithResult(-1);
-			break;
-		case 1:
-		case 3:
-			CloseWithResult(2);
-			break;
-		case 4:
-			CloseWithResult(0);
-			break;
-		default:
-			break;
-		}
-	}
-
-	paf::IDParam m_pageId;
-	paf::ui::Scene *m_scene;
-};
+}
 
 template <class T>
 class HsMenuItemListener : public paf::ui::EventListener {
@@ -414,7 +516,7 @@ static void hsAddMenuButton(paf::ui::Widget *parent, const paf::IDParam &texId,
 
 class HsHostSelectMenuPage : public HostSelectPageBase {
 public:
-	HsHostSelectMenuPage() : HostSelectPageBase(HS_PAGE_HOST_MENU) {}
+	HsHostSelectMenuPage() : HostSelectPageBase(paf::IDParam(HS_PAGE_HOST_MENU)) {}
 
 	void OnItemClicked(int eventId, paf::ui::Handler *widget,
 			   paf::ui::Event *event, int hostType)
@@ -491,7 +593,7 @@ public:
 
 class HsConnectModeMenuPage : public HostSelectPageBase {
 public:
-	HsConnectModeMenuPage() : HostSelectPageBase(HS_PAGE_CONNECT_MODE_MENU) {}
+	HsConnectModeMenuPage() : HostSelectPageBase(paf::IDParam(HS_PAGE_CONNECT_MODE_MENU)) {}
 
 	void OnModeClicked(int eventId, paf::ui::Handler *widget,
 			   paf::ui::Event *event, int mode)
@@ -534,71 +636,44 @@ public:
 
 /* ---- 3. Registered Host List (0x81024fa4) ---- */
 
+class HsRegisteredItemFactory : public HsItemFactoryBase {
+public:
+	HsRegisteredItemFactory(HsWidgetCallback *setupCb, HostSelectCallback *selectCb)
+		: HsItemFactoryBase(setupCb, selectCb)
+	{
+	}
+
+	virtual paf::ui::ListItem *Create(
+		paf::ui::listview::ItemFactory::CreateParam &param);
+	paf::ui::ListItem *CreateDeviceItem(
+		paf::ui::listview::ItemFactory::CreateParam &param);
+	paf::ui::ListItem *CreateHeaderItem(
+		paf::ui::listview::ItemFactory::CreateParam &param);
+};
+
 class HsRegisteredListPage : public HostSelectPageBase {
 public:
 	HsRegisteredListPage()
-		: HostSelectPageBase(HS_PAGE_REGISTERED_LIST),
+		: HostSelectPageBase(paf::IDParam(HS_PAGE_REGISTERED_LIST)),
 		  m_listWidget(NULL), m_listSource(NULL), m_scanning(false), m_pendingResult(0x7FFFFFFF)
 	{
 	}
 
-	virtual void Exit()
-	{
-		if (m_scanning) {
-			m_scanning = false;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsStopDiscoveryJob(
-				new HsPageCallback<HsRegisteredListPage>(this, &HsRegisteredListPage::OnStopDiscoveryDone)));
-		} else {
-			HostSelectPageBase::Exit();
-		}
-	}
+	virtual void Exit();
+	virtual void CloseWithResult(int result);
+	virtual void OnSetup();
 
-	virtual void CloseWithResult(int result)
-	{
-		m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
-		if (hsHasActiveJob()) {
-			m_pendingResult = result;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsCancelActiveJob();
-		} else {
-			HostSelectPageBase::CloseWithResult(result);
-		}
-	}
-
-	void OnStopDiscoveryDone(int result)
-	{
-		(void)result;
-		Exit();
-	}
-
-	virtual void OnSetup()
-	{
-		if (g_hsRegisteredList != NULL)
-			g_hsRegisteredList->Refresh();
-		int count = (g_hsRegisteredList != NULL) ? g_hsRegisteredList->m_list.GetCount() : 0;
-		int titleId = hsGetHostTitleId(g_hsContext != NULL ? g_hsContext->m_hostType : HS_HOST_PC);
-		ApplyHeader(m_header, hsGetString(paf::IDParam(titleId)), NULL, NULL, NULL, true, count > 0,
-			new HsPageCallback<HsRegisteredListPage>(this, &HsRegisteredListPage::OnHeaderButton));
-
-		m_listWidget = m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0);
-		if (count > 0) {
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(0, msg, NULL);
-			m_scanning = true;
-			hsLaunchJob(new HsScanHostsJob(
-				new HsPageCallback<HsRegisteredListPage>(this, &HsRegisteredListPage::OnScanDone)));
-		}
-	}
-
-	void OnScanDone(int result)
-	{
-		(void)result;
-		m_scanning = false;
-		hsBusyDialogClose(-2);
-	}
+	void SetupListWidget(paf::ui::ListView *listWidget, HostListBase *listSource);
+	void SetupItemWidget(paf::ui::Widget *widget, int index, int param);
+	void OnRefreshTimer(paf::ui::EventListener *listener, int eventType,
+			    paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+	void OnListItemClicked(int result, int param);
+	void OnScanDone(int result, int param);
+	void OnRefreshDone(int result, int param);
+	void OnStopDiscoveryDone(int result, int param);
+	void OnOptionSelected(int result, int param);
+	void MaxDevicesClosed(int result, int param);
+	void OnErrorClosed(int param);
 
 	virtual void UpdateTransition()
 	{
@@ -608,19 +683,12 @@ public:
 			HostSelectPageBase::UpdateTransition();
 	}
 
-	void OnOptionSelected(int index)
-	{
-		if (index == 0)
-			CloseWithResult(4);
-	}
-
-	/* 0x810257cc */
-	virtual void OnHeaderButton(int buttonId)
+	virtual void OnHeaderButton(int buttonId, int)
 	{
 		if (buttonId == 2) {
 			paf::vector<PopupListItemData> items;
 			items.resize(1, PopupListItemData());
-			const wchar_t *label = hsGetString(paf::IDParam(0xF1811D32u)); /* "msg_delete" */
+			const wchar_t *label = hsGetString(paf::IDParam(HS_MSG_DELETE));
 			paf::wstring ws;
 			if (label != NULL)
 				ws.assign(label, sce_paf_wcslen(label));
@@ -629,7 +697,7 @@ public:
 			items[0].hasSubMenu = false;
 			items[0].userValue = 0;
 			hsPopupOpen(items,
-				    new HsPageCallback<HsRegisteredListPage>(
+				    new HsOptionCallback<HsRegisteredListPage>(
 					    this, &HsRegisteredListPage::OnOptionSelected));
 		} else {
 			HostSelectPageBase::OnHeaderButton(buttonId);
@@ -637,297 +705,1025 @@ public:
 	}
 
 	HsHeaderListener m_header;
-	paf::ui::Widget *m_listWidget;
-	void *m_listSource;
+	paf::ui::ListView *m_listWidget;
+	HostListBase *m_listSource;
 	bool m_scanning;
 	int m_pendingResult;
 };
 
+void HsRegisteredListPage::Exit()
+{
+	if (m_scanning) {
+		m_scanning = false;
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		HsPageJobCallback<HsRegisteredListPage> *cb =
+			new HsPageJobCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::OnStopDiscoveryDone, 0);
+		hsLaunchJob(new HsScanHostsJob(cb));
+	} else {
+		HostSelectPageBase::Exit();
+	}
+}
+
+void HsRegisteredListPage::CloseWithResult(int result)
+{
+	m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
+	if (hsHasActiveJob()) {
+		m_pendingResult = result;
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		hsCancelActiveJob();
+	} else {
+		HostSelectPageBase::CloseWithResult(result);
+	}
+}
+
+void HsRegisteredListPage::SetupListWidget(paf::ui::ListView *listWidget,
+					    HostListBase *listSource)
+{
+	m_listWidget = listWidget;
+	m_listSource = listSource;
+	paf::math::v4 size = *m_listWidget->GetSize(0);
+	paf::ui::listview::ItemFactory *factory =
+		new HsRegisteredItemFactory(
+			new HsItemSetupCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::SetupItemWidget),
+			new HsItemSelectCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::OnListItemClicked));
+	m_listWidget->SetItemFactory(factory);
+	m_listWidget->BlockSync();
+	m_listWidget->InsertSegment(0, 1);
+	m_listWidget->SetCellSizeDefault(0,
+		paf::math::v4(size.extract_x(), 70.0f, 0.0f, 0.0f));
+	m_listWidget->InsertCell(0, 0, m_listSource->GetCount() + 1);
+	m_listWidget->UnblockSync();
+}
+
+void HsRegisteredListPage::OnSetup()
+{
+	g_hsRegisteredList->Refresh();
+	HostListBase *list = &g_hsRegisteredList->m_list;
+	int count = list->GetCount();
+	HsHeaderConfig cfg = {};
+	cfg.title = hsGetString(paf::IDParam(hsGetHostTitleId(g_hsContext)));
+	cfg.showBack = true;
+	cfg.showOption = count > 0;
+	cfg.callback = new HsPageCallback<HsRegisteredListPage>(
+		this, &HsRegisteredListPage::OnHeaderButton);
+	m_header.Apply(&cfg);
+
+	paf::ui::ListView *listWidget = static_cast<paf::ui::ListView *>(
+		m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0));
+	SetupListWidget(listWidget, list);
+	paf::ui::Widget *button = m_header.GetButton(1);
+	listWidget->SetFocusDirectionWidget(2, button);
+	if (count > 0) {
+		hsBusyDialogOpen(0, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		m_scanning = true;
+		HsPageJobCallback<HsRegisteredListPage> *cb =
+			new HsPageJobCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::OnScanDone, 0);
+		hsLaunchJob(new HsStopDiscoveryJob(cb));
+	}
+}
+
+void HsRegisteredListPage::SetupItemWidget(paf::ui::Widget *widget, int index,
+					     int param)
+{
+	(void)param;
+	widget->SetString(m_listSource->GetDisplayName(index));
+
+	SceUInt32 textureId = m_listSource->GetIconHash(index);
+	widget->SetTexture(hsGetTexture(paf::IDParam(textureId)));
+	if (g_hsContext->m_hostType != HS_HOST_NASNE) {
+		HostDeviceEntry *entry = m_listSource->GetEntry(index);
+		if (entry->isOnline != 0)
+			static_cast<paf::ui::ButtonBase *>(widget)->Enable(false);
+		else
+			static_cast<paf::ui::ButtonBase *>(widget)->Disable(false);
+	}
+}
+
+void HsRegisteredListPage::OnRefreshTimer(paf::ui::EventListener *listener,
+					  int eventType,
+					  paf::ui::Handler *handler,
+					  paf::ui::Event *event, int arg)
+{
+	(void)listener;
+	(void)eventType;
+	(void)handler;
+	(void)event;
+	HsPageJobCallback<HsRegisteredListPage> *cb =
+		new HsPageJobCallback<HsRegisteredListPage>(
+			this, &HsRegisteredListPage::OnRefreshDone, arg);
+	hsLaunchJob(new HsRefreshOnlineHostsJob(cb));
+}
+
+void HsRegisteredListPage::OnListItemClicked(int result, int)
+{
+	if (result >= 0) {
+		m_listSource->SetSelectedIndex(result);
+		CloseWithResult(0);
+	} else if (g_hsRegisteredList->IsFull()) {
+		hsBusyDialogOpen(5, hsGetString(paf::IDParam(0x362E6447u)),
+			new HsDialogCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::MaxDevicesClosed));
+	} else {
+		CloseWithResult(3);
+	}
+}
+
+void HsRegisteredListPage::OnScanDone(int result, int param)
+{
+	(void)result;
+	(void)param;
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	m_scene->SetTimerListener(0x1000000, 1000.0f,
+		new HsPageEventListener<HsRegisteredListPage>(
+			this, &HsRegisteredListPage::OnRefreshTimer, 1));
+}
+
+void HsRegisteredListPage::OnRefreshDone(int result, int param)
+{
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	if (result < 0) {
+		hsErrorDialogOpen(result,
+			new HsErrorCallback<HsRegisteredListPage>(
+				this, &HsRegisteredListPage::OnErrorClosed, 0));
+		return;
+	}
+	if (param != 0)
+		hsBusyDialogClose(-2);
+	m_listWidget->BlockSync();
+	int cellNum = m_listWidget->GetCellNum(0);
+	for (int i = 1; i < cellNum; ++i) {
+		paf::ui::ListItem *item = m_listWidget->GetListItem(0, i);
+		if (item != NULL) {
+			paf::ui::Widget *child = item->GetChild(0);
+			SetupItemWidget(child, i - 1, 0);
+		}
+	}
+	m_listWidget->UnblockSync();
+	m_scene->SetTimerListener(0x1000000, 3000.0f,
+		new HsPageEventListener<HsRegisteredListPage>(
+			this, &HsRegisteredListPage::OnRefreshTimer, 0));
+}
+
+void HsRegisteredListPage::OnStopDiscoveryDone(int result, int param)
+{
+	(void)result;
+	(void)param;
+	Exit();
+}
+
+void HsRegisteredListPage::OnOptionSelected(int result, int)
+{
+	if (result == 0)
+		CloseWithResult(4);
+}
+
+void HsRegisteredListPage::MaxDevicesClosed(int result, int)
+{
+	if (result == 0)
+		CloseWithResult(4);
+}
+
+void HsRegisteredListPage::OnErrorClosed(int param)
+{
+	(void)param;
+	CloseWithResult(2);
+}
+
 /* ---- 4. Unregistered / Register Host List (0x81022a24) ---- */
+
+HsItemFactoryBase::HsItemFactoryBase(HsWidgetCallback *setupCb,
+				     HostSelectCallback *selectCb)
+	: m_setupCb(setupCb), m_selectCb(selectCb)
+{
+}
+
+HsItemFactoryBase::~HsItemFactoryBase()
+{
+	delete m_setupCb;
+	delete m_selectCb;
+}
+
+void HsItemFactoryBase::OnItemButtonEvent(paf::ui::EventListener *listener,
+					  int eventType,
+					  paf::ui::Handler *handler,
+					  paf::ui::Event *event, int cell)
+{
+	(void)listener;
+	(void)eventType;
+	(void)handler;
+	(void)event;
+	if (m_selectCb != NULL)
+		m_selectCb->Invoke(cell);
+}
+
+class HsDeleteListFactory : public HsItemFactoryBase {
+public:
+	HsDeleteListFactory(HsWidgetCallback *setupCb, HostSelectCallback *selectCb)
+		: HsItemFactoryBase(setupCb, selectCb)
+	{
+	}
+
+	virtual paf::ui::ListItem *Create(
+		paf::ui::listview::ItemFactory::CreateParam &param);
+
+	void OnItemButtonEvent(paf::ui::EventListener *listener, int eventType,
+			       paf::ui::Handler *handler, paf::ui::Event *event,
+			       int cell);
+};
+
+paf::ui::ListItem *HsDeleteListFactory::Create(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	if (hsTemplateOpen(param.m_parent, paf::IDParam(0x155E4426u),
+			   paf::Plugin::TemplateOpenParam()) < 0)
+		return NULL;
+
+	paf::ui::Widget *listItem =
+		param.m_parent->FindChild(paf::IDParam(0x63678FEEu), 0);
+	paf::ui::Widget *listButton =
+		param.m_parent->FindChild(paf::IDParam(0x68EF628Au), 0);
+	paf::ui::Widget *listCheckbox =
+		param.m_parent->FindChild(paf::IDParam(0xB9803DB3u), 0);
+	listItem->SetName((const char *)NULL);
+	listButton->SetName((const char *)NULL);
+	listCheckbox->SetName((const char *)NULL);
+
+	int cell = param.m_cell;
+	HsPageEventListener<HsDeleteListFactory> *listener =
+		new HsPageEventListener<HsDeleteListFactory>(
+			this, &HsDeleteListFactory::OnItemButtonEvent, cell);
+	listButton->AddEventListener(0x10000008, listener, false);
+	listener = new HsPageEventListener<HsDeleteListFactory>(
+		this, &HsItemFactoryBase::OnItemButtonEvent, cell);
+	listCheckbox->AddEventListener(0x10000008, listener, false);
+	listCheckbox->EnableFocusEvent(false);
+	if (m_setupCb != NULL)
+		m_setupCb->Invoke(listButton, cell);
+	return static_cast<paf::ui::ListItem *>(listItem);
+}
+
+void HsDeleteListFactory::OnItemButtonEvent(
+	paf::ui::EventListener *listener, int eventType,
+	paf::ui::Handler *handler, paf::ui::Event *event, int cell)
+{
+	(void)listener;
+	(void)eventType;
+	(void)event;
+	paf::ui::Widget *checkBox =
+		static_cast<paf::ui::Widget *>(handler)->GetChild(0);
+	hsPlayCommonSE(static_cast<paf::ui::CheckBox *>(checkBox)->IsChecked()
+			       ? 1 : 0, 1.0f);
+	if (m_selectCb != NULL)
+		m_selectCb->Invoke(cell);
+}
+
+paf::ui::ListItem *HsRegisteredItemFactory::Create(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	if (param.m_cell != 0)
+		return CreateDeviceItem(param);
+	return CreateHeaderItem(param);
+}
+
+paf::ui::ListItem *HsRegisteredItemFactory::CreateDeviceItem(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	if (hsTemplateOpen(param.m_parent, paf::IDParam(HS_TPL_HOST_ITEM),
+			   paf::Plugin::TemplateOpenParam()) < 0)
+		return NULL;
+
+	paf::ui::Widget *listItem =
+		param.m_parent->FindChild(paf::IDParam(0x63678FEEu), 0);
+	paf::ui::Widget *listButton =
+		param.m_parent->FindChild(paf::IDParam(0x68EF628Au), 0);
+	listItem->SetName((const char *)NULL);
+	listButton->SetName((const char *)NULL);
+
+	int cell = param.m_cell - 1;
+	HsPageEventListener<HsRegisteredItemFactory> *listener =
+		new HsPageEventListener<HsRegisteredItemFactory>(
+			this, &HsItemFactoryBase::OnItemButtonEvent, cell);
+	listButton->AddEventListener(0x10000008, listener, false);
+	if (m_setupCb != NULL)
+		m_setupCb->Invoke(listButton, cell);
+	return static_cast<paf::ui::ListItem *>(listItem);
+}
+
+paf::ui::ListItem *HsRegisteredItemFactory::CreateHeaderItem(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	if (hsTemplateOpen(param.m_parent, paf::IDParam(0xCB96C383u),
+			   paf::Plugin::TemplateOpenParam()) < 0)
+		return NULL;
+
+	paf::ui::Widget *listItem =
+		param.m_parent->FindChild(paf::IDParam(0x63678FEEu), 0);
+	paf::ui::Widget *listCaption =
+		param.m_parent->FindChild(paf::IDParam(0x3289B781u), 0);
+	paf::ui::Widget *listButton =
+		param.m_parent->FindChild(paf::IDParam(0x68EF628Au), 0);
+	listItem->SetName((const char *)NULL);
+	listCaption->SetName((const char *)NULL);
+	listButton->SetName((const char *)NULL);
+
+	listCaption->SetString(hsGetString(paf::IDParam(0x77A896E7u)));
+	listButton->SetString(hsGetString(paf::IDParam(HS_MSG_REGISTER_DEVICE)));
+
+	HsPageEventListener<HsRegisteredItemFactory> *listener =
+		new HsPageEventListener<HsRegisteredItemFactory>(
+			this, &HsItemFactoryBase::OnItemButtonEvent, -1);
+	listButton->AddEventListener(0x10000008, listener, false);
+	return static_cast<paf::ui::ListItem *>(listItem);
+}
+
+class HsUnregisteredItemFactory : public HsItemFactoryBase {
+public:
+	HsUnregisteredItemFactory(HsWidgetCallback *setupCb,
+				  HostSelectCallback *selectCb)
+		: HsItemFactoryBase(setupCb, selectCb)
+	{
+	}
+
+	virtual paf::ui::ListItem *Create(
+		paf::ui::listview::ItemFactory::CreateParam &param);
+};
+
+paf::ui::ListItem *HsUnregisteredItemFactory::Create(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	if (hsTemplateOpen(param.m_parent, paf::IDParam(0x6F902D7Du),
+			   paf::Plugin::TemplateOpenParam()) < 0)
+		return NULL;
+
+	paf::ui::Widget *listItem =
+		param.m_parent->FindChild(paf::IDParam(0x63678FEEu), 0);
+	paf::ui::Widget *listButton =
+		param.m_parent->FindChild(paf::IDParam(0x68EF628Au), 0);
+	listItem->SetName((const char *)NULL);
+	listButton->SetName((const char *)NULL);
+
+	int cell = param.m_cell;
+	HsPageEventListener<HsItemFactoryBase> *listener =
+		new HsPageEventListener<HsItemFactoryBase>(
+			this, &HsItemFactoryBase::OnItemButtonEvent, cell);
+	listButton->AddEventListener(0x10000008, listener, false);
+	if (m_setupCb != NULL)
+		m_setupCb->Invoke(listButton, cell);
+	return static_cast<paf::ui::ListItem *>(listItem);
+}
 
 class HsUnregisteredListPage : public HostSelectPageBase {
 public:
 	HsUnregisteredListPage()
-		: HostSelectPageBase(HS_PAGE_UNREGISTERED_LIST),
+		: HostSelectPageBase(paf::IDParam(HS_PAGE_UNREGISTERED_LIST)),
 		  m_listWidget(NULL), m_listSource(NULL), m_scanning(false), m_pendingResult(0x7FFFFFFF)
 	{
 	}
 
-	virtual void Exit()
-	{
-		if (m_scanning) {
-			m_scanning = false;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsStopDiscoveryJob(
-				new HsPageCallback<HsUnregisteredListPage>(this, &HsUnregisteredListPage::OnStopDiscoveryDone)));
-		} else {
-			if (m_result == 4 && g_hsRegisteredList != NULL) {
-				g_hsRegisteredList->Refresh();
-				HostDeviceEntry *entry = g_hsUnregisteredList != NULL
-					? g_hsUnregisteredList->m_list.GetEntry(
-						g_hsUnregisteredList->m_list.m_selectedIndex)
-					: NULL;
-				if (entry != NULL)
-					g_hsRegisteredList->Select(entry);
-			}
-			HostSelectPageBase::Exit();
-		}
-	}
+	virtual void Exit();
+	virtual void CloseWithResult(int result);
+	virtual void OnSetup();
 
-	virtual void CloseWithResult(int result)
-	{
-		m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
-		if (hsHasActiveJob()) {
-			m_pendingResult = result;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsCancelActiveJob();
-		} else {
-			HostSelectPageBase::CloseWithResult(result);
-		}
-	}
-
-	void OnStopDiscoveryDone(int result)
-	{
-		(void)result;
-		Exit();
-	}
-
-	virtual void OnSetup()
-	{
-		ApplyHeader(m_header, hsGetString(paf::IDParam(HS_MSG_REGISTER_DEVICE)),
-			hsGetString(paf::IDParam(HS_MSG_BACK)), NULL, NULL, true, false,
-			new HsPageCallback<HsUnregisteredListPage>(this, &HsUnregisteredListPage::OnHeaderButton));
-
-		m_listWidget = m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0);
-		const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-		hsBusyDialogOpen(0, msg, NULL);
-		m_scanning = true;
-		hsLaunchJob(new HsScanUnregisteredHostsJob(
-			new HsPageCallback<HsUnregisteredListPage>(this, &HsUnregisteredListPage::OnScanDone)));
-	}
-
-	void OnScanDone(int result)
-	{
-		(void)result;
-		m_scanning = false;
-		hsBusyDialogClose(-2);
-	}
+	void SetupListWidget();
+	void SetupItemWidget(paf::ui::Widget *widget, int index, int param);
+	void UpdateList();
+	void OnScanTimer(paf::ui::EventListener *listener, int eventType,
+			 paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+	void OnListItemClicked(int index, int param);
+	void OnScanDone(int result, int param);
+	void OnScanJobDone(int result, int param);
+	void ShowUpdateRequired();
+	void OnRegisterHostDone(int result, int param);
+	void OnRegisterPs3Done(int result, int param);
+	void OnStopDiscoveryDone(int result, int param);
+	void UpdateJobDone(int result, int param);
+	void MaxDevicesClosed(int result, int param);
+	void OnErrorClosed(int param);
 
 	HsHeaderListener m_header;
-	paf::ui::Widget *m_listWidget;
-	void *m_listSource;
+	paf::ui::ListView *m_listWidget;
+	HostListBase *m_listSource;
 	bool m_scanning;
 	int m_pendingResult;
 };
 
+void HsUnregisteredListPage::OnSetup()
+{
+	m_listSource = &g_hsUnregisteredList->m_list;
+	m_listSource->Clear();
+	const wchar_t *title = hsGetString(paf::IDParam(HS_MSG_REGISTER_DEVICE));
+	const wchar_t *footerBack = hsGetString(paf::IDParam(HS_MSG_BACK));
+	ApplyHeader(m_header, title, footerBack, NULL, NULL, false, false,
+		    new HsPageCallback<HsUnregisteredListPage>(
+			    this, &HsUnregisteredListPage::OnHeaderButton));
+
+	m_listWidget = static_cast<paf::ui::ListView *>(
+		m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0));
+	SetupListWidget();
+	hsBusyDialogOpen(0, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+	m_scanning = true;
+	hsLaunchJob(new HsStopDiscoveryJob(
+		new HsPageJobCallback<HsUnregisteredListPage>(
+			this, &HsUnregisteredListPage::OnScanDone)));
+}
+
+void HsUnregisteredListPage::Exit()
+{
+	if (m_scanning) {
+		m_scanning = false;
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		HsPageJobCallback<HsUnregisteredListPage> *cb =
+			new HsPageJobCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnStopDiscoveryDone);
+		hsLaunchJob(new HsScanHostsJob(cb));
+	} else {
+		if (m_result == 4) {
+			HostRegisteredList *list = g_hsRegisteredList;
+			list->Refresh();
+			HostDeviceEntry *entry =
+				m_listSource->GetEntry(m_listSource->m_selectedIndex);
+			list->Select(entry);
+		}
+		HostSelectPageBase::Exit();
+	}
+}
+
+void HsUnregisteredListPage::CloseWithResult(int result)
+{
+	m_scene->KillTimer(paf::ui::Handler::CB_TIMEOUT);
+	if (hsHasActiveJob()) {
+		m_pendingResult = result;
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		hsCancelActiveJob();
+	} else {
+		HostSelectPageBase::CloseWithResult(result);
+	}
+}
+
+void HsUnregisteredListPage::SetupListWidget()
+{
+	paf::math::v4 size = *m_listWidget->GetSize(0);
+	paf::ui::listview::ItemFactory *factory =
+		new HsUnregisteredItemFactory(
+			new HsItemSetupCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::SetupItemWidget),
+			new HsItemSelectCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnListItemClicked));
+	m_listWidget->SetItemFactory(factory);
+	m_listWidget->BlockSync();
+	m_listWidget->InsertSegment(0, 1);
+	m_listWidget->SetCellSizeDefault(0,
+		paf::math::v4(size.extract_x(), 70.0f, 0.0f, 0.0f));
+	m_listWidget->InsertCell(0, 0, m_listSource->GetCount() + 1);
+	m_listWidget->UnblockSync();
+}
+
+void HsUnregisteredListPage::SetupItemWidget(paf::ui::Widget *widget, int index,
+					     int param)
+{
+	(void)param;
+	if (index == m_listSource->GetCount()) {
+		widget->SetString(hsGetString(paf::IDParam(0x8F040C1Cu)));
+	} else {
+		widget->SetString(m_listSource->GetDisplayName(index));
+		widget->SetTexture(hsGetTexture(
+			paf::IDParam(m_listSource->GetIconHash(index))));
+	}
+}
+
+void HsUnregisteredListPage::UpdateList()
+{
+	m_listWidget->BlockSync();
+	int count = m_listSource->GetCount() + 1;
+	int cellNum = m_listWidget->GetCellNum(0);
+	if (cellNum < count) {
+		m_listWidget->InsertCell(0, cellNum, count - cellNum);
+	} else if (cellNum > count) {
+		m_listWidget->DeleteCell(0, count, cellNum - count);
+	}
+	for (int i = 0; i < count; ++i) {
+		paf::ui::ListItem *item = m_listWidget->GetListItem(0, i);
+		if (item != NULL) {
+			paf::ui::Widget *child = item->GetChild(0);
+			SetupItemWidget(child, i, 0);
+		}
+	}
+	m_listWidget->UnblockSync();
+}
+
+void HsUnregisteredListPage::OnScanTimer(paf::ui::EventListener *listener,
+					 int eventType,
+					 paf::ui::Handler *handler,
+					 paf::ui::Event *event, int arg)
+{
+	(void)listener;
+	(void)eventType;
+	(void)handler;
+	(void)event;
+	HsPageJobCallback<HsUnregisteredListPage> *cb =
+		new HsPageJobCallback<HsUnregisteredListPage>(
+			this, &HsUnregisteredListPage::OnScanJobDone, arg);
+	hsLaunchJob(new HsScanUnregisteredHostsJob(cb));
+}
+
+void HsUnregisteredListPage::OnScanDone(int result, int param)
+{
+	(void)result;
+	(void)param;
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	m_scene->SetTimerListener(0x1000000, 1000.0f,
+		new HsPageEventListener<HsUnregisteredListPage>(
+			this, &HsUnregisteredListPage::OnScanTimer, 1));
+}
+
+void HsUnregisteredListPage::OnScanJobDone(int result, int param)
+{
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	if (result < 0) {
+		hsErrorDialogOpen(result,
+			new HsErrorCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnErrorClosed, 0));
+	} else {
+		if (param != 0)
+			hsBusyDialogClose(-2);
+		UpdateList();
+		m_scene->SetTimerListener(0x1000000, 3000.0f,
+			new HsPageEventListener<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnScanTimer, 0));
+	}
+}
+
+void HsUnregisteredListPage::OnErrorClosed(int param)
+{
+	(void)param;
+	CloseWithResult(6);
+}
+
+void HsUnregisteredListPage::OnListItemClicked(int index, int)
+{
+	if (hsHasActiveJob())
+		return;
+	if (index == m_listSource->GetCount()) {
+		CloseWithResult(3);
+		return;
+	}
+	m_listSource->SetSelectedIndex(index);
+	m_scene->KillTimer(0x1000000);
+	hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+	if (g_hsContext->m_hostType == 2) {
+		HostDeviceEntry *entry =
+			m_listSource->GetEntry(m_listSource->m_selectedIndex);
+		HsPageJobCallback<HsUnregisteredListPage> *cb =
+			new HsPageJobCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnRegisterPs3Done);
+		hsLaunchJob(new HsRegisterPs3Job(entry, cb));
+	} else {
+		HostDeviceEntry *entry =
+			m_listSource->GetEntry(m_listSource->m_selectedIndex);
+		HsPageJobCallback<HsUnregisteredListPage> *cb =
+			new HsPageJobCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnRegisterHostDone);
+		hsLaunchJob(new HsRegisterHostJob(entry, cb));
+	}
+}
+
+void HsUnregisteredListPage::ShowUpdateRequired()
+{
+	hsLoadPluginAsync(
+		new HsPageJobCallback<HsUnregisteredListPage>(
+			this, &HsUnregisteredListPage::UpdateJobDone),
+		new HsSysupchkSetupCallback(),
+		NULL);
+}
+
+void HsUnregisteredListPage::UpdateJobDone(int result, int param)
+{
+	(void)param;
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	m_scene->SetTimerListener(0x1000000, 3000.0f,
+		new HsPageEventListener<HsUnregisteredListPage>(
+			this, &HsUnregisteredListPage::OnScanTimer, 0));
+	if (result < 0) {
+		hsErrorDialogOpen(result, NULL);
+	} else if ((result & 0xF) == 2) {
+		hsErrorDialogOpen(HS_ERROR_UPDATE_REQUIRED_VITA, NULL);
+	}
+}
+
+void HsUnregisteredListPage::OnRegisterHostDone(int result, int param)
+{
+	(void)param;
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	if (result >= 0) {
+		hsBusyDialogClose(-2);
+		CloseWithResult(0);
+		return;
+	}
+	m_listSource->SetSelectedIndex(-1);
+	if (result == HS_ERROR_UPDATE_REQUIRED_VITA) {
+		hsBusyDialogClose(-2);
+		ShowUpdateRequired();
+	} else if (result == HS_ERROR_MAX_DEVICES) {
+		hsBusyDialogOpen(5, hsGetString(paf::IDParam(0x362E6447u)),
+			new HsDialogCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::MaxDevicesClosed));
+	} else {
+		m_scene->SetTimerListener(0x1000000, 3000.0f,
+			new HsPageEventListener<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnScanTimer, 0));
+		hsErrorDialogOpen(result, NULL);
+	}
+}
+
+void HsUnregisteredListPage::OnRegisterPs3Done(int result, int param)
+{
+	(void)param;
+	if (m_pendingResult != 0x7FFFFFFF) {
+		CloseWithResult(m_pendingResult);
+		return;
+	}
+	if (result >= 0) {
+		hsBusyDialogClose(-2);
+		CloseWithResult(4);
+		return;
+	}
+	m_listSource->SetSelectedIndex(-1);
+	if (result == HS_ERROR_UPDATE_REQUIRED_VITA) {
+		hsBusyDialogClose(-2);
+		ShowUpdateRequired();
+	} else if (result == HS_ERROR_MAX_DEVICES) {
+		hsBusyDialogOpen(5, hsGetString(paf::IDParam(0x362E6447u)),
+			new HsDialogCallback<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::MaxDevicesClosed));
+	} else {
+		m_scene->SetTimerListener(0x1000000, 3000.0f,
+			new HsPageEventListener<HsUnregisteredListPage>(
+				this, &HsUnregisteredListPage::OnScanTimer, 0));
+		hsErrorDialogOpen(result, NULL);
+	}
+}
+
+void HsUnregisteredListPage::OnStopDiscoveryDone(int result, int param)
+{
+	(void)result;
+	(void)param;
+	Exit();
+}
+
+void HsUnregisteredListPage::MaxDevicesClosed(int result, int)
+{
+	if (result == 0)
+		CloseWithResult(5);
+}
+
+/* CMA URL guide page */
+CmaUrlPage::CmaUrlPage()
+	: HostSelectPageBase(paf::IDParam(HS_PAGE_CMA_URL)), m_header()
+{
+}
+
+void CmaUrlPage::OnSetup()
+{
+	const wchar_t *title = hsGetString(paf::IDParam(HS_MSG_CONNECT_PC));
+	const wchar_t *footerBack = hsGetString(paf::IDParam(HS_MSG_BACK));
+	const wchar_t *footerBtn1 = hsGetString(paf::IDParam(HS_MSG_NEXT));
+	ApplyHeader(m_header, title, footerBack, footerBtn1, NULL,
+		false, false,
+		new HsPageCallback<CmaUrlPage>(
+			this, &CmaUrlPage::OnHeaderButton));
+
+	m_scene->FindChild(paf::IDParam(HS_ID_URL), 0)->SetString(
+		paf::wstring(L"http://cma.dl.playstation.net/cma/"));
+}
+
 /* ---- 5. Delete Registered Hosts List (0x81023fe0) ---- */
 
-class HsDeleteListPage : public HostSelectPageBase {
-public:
-	HsDeleteListPage()
-		: HostSelectPageBase(HS_PAGE_UNREGISTERED_LIST), m_allSelected(false), m_noneSelected(true)
-	{
+HsDeleteListPage::HsDeleteListPage()
+	: HostSelectPageBase(paf::IDParam(HS_PAGE_UNREGISTERED_LIST)),
+	  m_header(), m_listWidget(NULL), m_listSource(NULL),
+	  m_allSelected(false), m_noneSelected(true)
+{
+}
+
+void HsDeleteListPage::UpdateSelectAllButton(bool immediate)
+{
+	paf::IDParam id(m_allSelected ? HS_MSG_CLEAR_ALL : HS_MSG_SELECT_ALL);
+	const wchar_t *str = hsGetString(id);
+	m_header.SetButtonText(5, str);
+	m_header.SetButtonEnabled(4, !m_noneSelected, immediate);
+}
+
+void HsDeleteListPage::SetupListWidget(paf::ui::ListView *listWidget,
+				       HostListBase *listSource)
+{
+	m_listWidget = listWidget;
+	m_listSource = listSource;
+	paf::math::v4 size = *m_listWidget->GetSize(0);
+	paf::ui::listview::ItemFactory *factory =
+		new HsDeleteListFactory(
+			new HsItemSetupCallback<HsDeleteListPage>(
+				this, &HsDeleteListPage::SetupItemWidget),
+			new HsItemSelectCallback<HsDeleteListPage>(
+				this, &HsDeleteListPage::OnItemClicked));
+	m_listWidget->SetItemFactory(factory);
+	m_listWidget->BlockSync();
+	m_listWidget->InsertSegment(0, 1);
+	m_listWidget->SetCellSizeDefault(0,
+		paf::math::v4(size.extract_x(), 70.0f, 0.0f, 0.0f));
+	m_listWidget->InsertCell(0, 0, m_listSource->GetCount());
+	m_listWidget->UnblockSync();
+}
+
+void HsDeleteListPage::OnSetup()
+{
+	const wchar_t *title = hsGetString(paf::IDParam(HS_MSG_DELETE));
+	const wchar_t *footerBack = hsGetString(paf::IDParam(HS_MSG_CANCEL));
+	const wchar_t *footerBtn1 = hsGetString(paf::IDParam(HS_MSG_DELETE));
+	const wchar_t *footerBtn2 = hsGetString(paf::IDParam(HS_MSG_SELECT_ALL));
+	ApplyHeader(m_header, title, footerBack, footerBtn1, footerBtn2,
+		false, false,
+		new HsPageCallback<HsDeleteListPage>(
+			this, &HsDeleteListPage::OnHeaderButton));
+	SetupListWidget(
+		static_cast<paf::ui::ListView *>(
+			m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0)),
+		&g_hsDeleteList->m_list);
+	m_allSelected = true;
+	m_noneSelected = true;
+	for (int i = 0; i < m_listSource->GetCount(); ++i) {
+		HostDeviceEntry *entry = m_listSource->GetEntry(i);
+		if (entry->isMarkedForDelete)
+			m_noneSelected = false;
+		else
+			m_allSelected = false;
 	}
+	UpdateSelectAllButton(false);
+}
 
-	virtual void OnSetup()
-	{
-		ApplyHeader(m_header, hsGetString(paf::IDParam(HS_MSG_DELETE)),
-			hsGetString(paf::IDParam(HS_MSG_CANCEL)),
-			hsGetString(paf::IDParam(HS_MSG_DELETE)),
-			hsGetString(paf::IDParam(HS_MSG_SELECT_ALL)),
-			true, false,
-			new HsPageCallback<HsDeleteListPage>(this, &HsDeleteListPage::OnHeaderButton));
-
-		if (g_hsDeleteList != NULL) {
-			m_allSelected = true;
-			m_noneSelected = true;
-			for (int i = 0; i < g_hsDeleteList->m_list.GetCount(); ++i) {
-				HostDeviceEntry *e = g_hsDeleteList->m_list.GetEntry(i);
-				if (e->isMarkedForDelete)
-					m_noneSelected = false;
-				else
-					m_allSelected = false;
+void HsDeleteListPage::OnHeaderButton(int buttonId, int param)
+{
+	switch (buttonId) {
+	case 4:
+		hsBusyDialogOpen(4, hsGetString(paf::IDParam(0xACF92773u)),
+			new HsDialogCallback<HsDeleteListPage>(
+				this, &HsDeleteListPage::OnDeleteConfirm));
+		break;
+	case 5:
+		for (int i = 0; i < m_listSource->GetCount(); ++i) {
+			HostDeviceEntry *entry = m_listSource->GetEntry(i);
+			entry->isMarkedForDelete = !m_allSelected;
+			paf::ui::ListItem *item =
+				m_listWidget->GetListItem(0, i);
+			if (item != NULL) {
+				paf::ui::Widget *child = item->GetChild(0);
+				paf::ui::Widget *checkBox = child->GetChild(0);
+				if (checkBox != NULL) {
+					HostDeviceEntry *current =
+						m_listSource->GetEntry(i);
+					static_cast<paf::ui::CheckBox *>(
+						checkBox)->SetCheck(
+						current->isMarkedForDelete,
+						-0.1f, false);
+				}
 			}
 		}
+		hsPlayCommonSE(m_allSelected != 0, 1.0f);
+		m_allSelected = !m_allSelected;
+		m_noneSelected = !m_allSelected;
+		UpdateSelectAllButton(true);
+		break;
+	default:
+		HostSelectPageBase::OnHeaderButton(buttonId, param);
+		break;
 	}
+}
 
-	virtual void OnHeaderButton(int buttonId)
-	{
-		if (buttonId == 4) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0xACF92773u));
-			paf::wstring text;
-			if (msg != NULL)
-				text.assign(msg, sce_paf_wcslen(msg));
-			hsBusyDialogOpen(4, text.c_str(),
-				new HsPageCallback<HsDeleteListPage>(this, &HsDeleteListPage::OnDeleteConfirm));
-		} else {
-			HostSelectPageBase::OnHeaderButton(buttonId);
+void HsDeleteListPage::SetupItemWidget(paf::ui::Widget *widget, int index,
+				       int param)
+{
+	(void)param;
+	paf::ui::Widget *checkBox = widget->GetChild(0);
+	widget->SetString(m_listSource->GetDisplayName(index));
+	widget->SetTexture(hsGetTexture(
+		paf::IDParam(m_listSource->GetIconHash(index))));
+	HostDeviceEntry *entry = m_listSource->GetEntry(index);
+	static_cast<paf::ui::CheckBox *>(checkBox)->SetCheck(
+		entry->isMarkedForDelete, -0.1f, false);
+}
+
+void HsDeleteListPage::OnItemClicked(int index, int param)
+{
+	(void)param;
+	HostDeviceEntry *entry = m_listSource->GetEntry(index);
+	entry->isMarkedForDelete = !entry->isMarkedForDelete;
+	paf::ui::ListItem *item = m_listWidget->GetListItem(0, index);
+	if (item != NULL) {
+		paf::ui::Widget *child = item->GetChild(0);
+		paf::ui::Widget *checkBox = child->GetChild(0);
+		if (checkBox != NULL) {
+			HostDeviceEntry *current =
+				m_listSource->GetEntry(index);
+			static_cast<paf::ui::CheckBox *>(checkBox)->SetCheck(
+				current->isMarkedForDelete, -0.1f, false);
 		}
 	}
-
-	virtual void OnDeleteConfirm(int result)
-	{
-		if (result == 0) {
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsUnregisterMarkedJob(
-				new HsPageCallback<HsDeleteListPage>(this, &HsDeleteListPage::OnDeleted)));
-		}
+	m_allSelected = true;
+	m_noneSelected = true;
+	for (int i = 0; i < m_listSource->GetCount(); ++i) {
+		HostDeviceEntry *entry = m_listSource->GetEntry(i);
+		if (entry->isMarkedForDelete)
+			m_noneSelected = false;
+		else
+			m_allSelected = false;
 	}
+	UpdateSelectAllButton(true);
+}
 
-	/* 0x810249fe */
-	void OnDeleted(int result)
-	{
-		if (result < 0) {
-			paf::ui::Widget *listWidget = m_scene->FindChild(paf::IDParam(HS_ID_LIST), 0);
-			paf::math::v4 size = *listWidget->GetSize(0);
-			paf::ui::ListView *listView = static_cast<paf::ui::ListView *>(listWidget);
-			listView->BlockSync();
-			listView->Clear();
-			listView->InsertSegment(0, 1);
-			listView->SetCellSizeDefault(0, paf::math::v4(size.extract_x(), 70.0f, 0.0f, 0.0f));
-			listView->InsertCell(0, 0,
-				g_hsRegisteredList != NULL ? g_hsRegisteredList->m_list.GetCount() : 0);
-			listView->UnblockSync();
-			hsErrorDialogOpen(result, NULL);
-		} else {
-			hsBusyDialogClose(-2);
-			CloseWithResult(0);
-		}
+void HsDeleteListPage::OnDeleteConfirm(int result, int param)
+{
+	(void)param;
+	if (result == 0) {
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		HsPageJobCallback<HsDeleteListPage> *cb =
+			new HsPageJobCallback<HsDeleteListPage>(
+				this, &HsDeleteListPage::OnDeleted);
+		hsLaunchJob(new HsUnregisterMarkedJob(cb));
 	}
+}
 
-	HsHeaderListener m_header;
-	bool m_allSelected;
-	bool m_noneSelected;
-};
+void HsDeleteListPage::OnDeleted(int result, int param)
+{
+	(void)param;
+	if (result < 0) {
+		paf::math::v4 size = *m_listWidget->GetSize(0);
+		m_listWidget->BlockSync();
+		m_listWidget->Clear();
+		m_listWidget->InsertSegment(0, 1);
+		m_listWidget->SetCellSizeDefault(0,
+			paf::math::v4(size.extract_x(), 70.0f, 0.0f, 0.0f));
+		m_listWidget->InsertCell(0, 0, m_listSource->GetCount());
+		m_listWidget->UnblockSync();
+		hsErrorDialogOpen(result, NULL);
+	} else {
+		hsBusyDialogClose(-2);
+		CloseWithResult(0);
+	}
+}
 
 /* ---- 6. PIN Input Page (0x81020fe8) ---- */
 
-class HsPinInputPage : public HostSelectPageBase {
-public:
-	explicit HsPinInputPage(int mode)
-		: HostSelectPageBase(HS_PAGE_PIN_CODE), m_mode(mode),
-		  m_device(NULL), m_retryCount(0), m_registering(true)
-	{
-	}
+/* ---- 6b. Pin Input Page (0x81021324..0x81021b90) ---- */
 
-	virtual void Exit()
-	{
-		if (m_registering) {
-			m_registering = false;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsStopRegisterJob(
-				new HsPageCallback<HsPinInputPage>(this, &HsPinInputPage::OnRegisterStopped)));
-		} else {
-			if (m_mode == 0 && m_result == 0 && g_hsRegisteredList != NULL && m_device != NULL) {
-				g_hsRegisteredList->Refresh();
-				g_hsRegisteredList->Select(&m_device->m_entry);
-			}
-			HostSelectPageBase::Exit();
-		}
-	}
+HsPinInputPage::HsPinInputPage(int mode)
+	: HostSelectPageBase(paf::IDParam(HS_PAGE_PIN_CODE)),
+	  m_mode(mode),
+	  m_header(),
+	  m_ime(),
+	  m_device(NULL),
+	  m_retryCount(0),
+	  m_registering(true)
+{
+}
 
-	virtual void OnSetup()
-	{
-		m_device = g_hsSelectedDevice;
-		const wchar_t *title = (m_device != NULL) ? m_device->m_entry.displayName.c_str() : NULL;
-		ApplyHeader(m_header, title,
-			hsGetString(paf::IDParam(HS_MSG_CANCEL)),
-			hsGetString(paf::IDParam(HS_MSG_REGISTER)),
-			NULL, true, false,
-			new HsPageCallback<HsPinInputPage>(this, &HsPinInputPage::OnHeaderButton));
-
-		if (m_mode == 1) {
-			paf::ui::Widget *msg = m_scene->FindChild(paf::IDParam(HS_ID_MSG), 0);
-			if (msg != NULL)
-				msg->Hide(paf::common::transition::Type_Reset, NULL, NULL, 0.0f);
-		}
-
-		paf::ui::Widget *imgBase = m_scene->FindChild(paf::IDParam(HS_ID_IMAGE_BASE), 0);
-		if (imgBase != NULL && g_hsContext != NULL) {
-			hsSetConnectImages(imgBase, paf::IDParam(HS_TEX_VITA),
-					   paf::IDParam(hsGetHostTextureId(g_hsContext->m_hostType)));
-		}
-	}
-
-	virtual void UpdateTransition()
-	{
-		if (m_mode == 1 && m_result == 0)
-			g_hsTransitionAnim = 2;
-		else
-			HostSelectPageBase::UpdateTransition();
-	}
-
-	virtual void OnHeaderButton(int buttonId)
-	{
-		if (buttonId == 4) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0x7D5EFE87u));
-			hsBusyDialogOpen(2, msg, NULL);
-			if (m_device != NULL) {
-				hsLaunchJob(new HsSubmitPinJob(
-					new HsPageCallback<HsPinInputPage>(this, &HsPinInputPage::OnPinSubmitted)));
-			}
-		} else {
-			HostSelectPageBase::OnHeaderButton(buttonId);
-		}
-	}
-
-	void OnRegistered(int result)
-	{
-		(void)result;
+void HsPinInputPage::Exit()
+{
+	if (m_registering) {
 		m_registering = false;
-		hsBusyDialogClose(-2);
-		Finish(0);
-	}
-
-	/* 0x8102174c */
-	void OnPinSubmitted(int result)
-	{
-		if (result < 0) {
-			HostSelectCallback *cb = NULL;
-			if (result == HS_ERROR_REGISTER_WRONG_PIN && m_retryCount < 2) {
-				result = HS_ERROR_WRONG_PIN;
-				++m_retryCount;
-			} else {
-				m_errorNext = (result == HS_ERROR_AUTO_CONNECT_FAILED) ? 3 : 2;
-				cb = new HsPageCallback<HsPinInputPage>(
-					this, &HsPinInputPage::OnErrorClosed, m_errorNext);
-			}
-			hsErrorDialogOpen(result, cb);
-		} else {
-			hsLaunchJob(new HsRegisterHostJob(&m_device->m_entry.raw,
-				new HsPageCallback<HsPinInputPage>(
-					this, &HsPinInputPage::OnRegistered)));
+		const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
+		hsBusyDialogOpen(2, msg, NULL);
+		hsLaunchJob(new HsStopRegisterJob(
+			new HsPageJobCallback<HsPinInputPage>(
+				this, &HsPinInputPage::OnRegisterStopped)));
+	} else {
+		if (m_mode == 0 && m_result == 0) {
+			g_hsRegisteredList->Refresh();
+			g_hsRegisteredList->Select(&m_device->m_entry);
 		}
+		HostSelectPageBase::Exit();
+	}
+}
+
+void HsPinInputPage::OnSetup()
+{
+	m_device = g_hsSelectedDevice;
+	HsHeaderConfig cfg = {};
+	cfg.title = m_device->m_entry.displayName.c_str();
+	cfg.footerBack = hsGetString(paf::IDParam(HS_MSG_CANCEL));
+	cfg.footerBtn1 = hsGetString(paf::IDParam(HS_MSG_REGISTER));
+	cfg.callback = new HsPageCallback<HsPinInputPage>(
+		this, &HsPinInputPage::OnHeaderButton);
+	m_header.Apply(&cfg);
+
+	if (m_mode == 1) {
+		paf::ui::Widget *msg = m_scene->FindChild(paf::IDParam(HS_ID_MSG), 0);
+		msg->DestroyWidget();
 	}
 
-	void OnErrorClosed(int result)
-	{
-		(void)result;
-		Finish(m_errorNext);
-	}
+	paf::ui::Widget *imgBase = m_scene->FindChild(paf::IDParam(HS_ID_IMAGE_BASE), 0);
+	hsSetConnectImages(imgBase, paf::IDParam(HS_TEX_VITA),
+			   paf::IDParam(hsGetHostTextureId(g_hsContext)));
 
-	void OnRegisterStopped(int result)
-	{
-		Finish(result >= 0 ? 0 : 2);
-	}
+	paf::ui::TextBox *textBox = static_cast<paf::ui::TextBox *>(
+		m_scene->FindChild(paf::IDParam(HS_ID_PIN_CODE), 0));
+	HsTextCallback<HsPinInputPage> *cb = new HsTextCallback<HsPinInputPage>(
+		this, &HsPinInputPage::OnTextChanged, 0);
+	m_ime.Init(textBox, &m_device->m_pin, cb);
+	m_header.SetButtonEnabled(4, m_device->IsPinComplete(), false);
+	textBox->SetFocus(NULL);
+}
 
-	int m_mode;
-	HsHeaderListener m_header;
-	HostSelectedDevice *m_device;
-	int m_retryCount;
-	bool m_registering;
-	int m_errorNext;
-};
+void HsPinInputPage::UpdateTransition()
+{
+	if (m_mode == 1 && m_result == 0)
+		g_hsTransitionAnim = 2;
+	else
+		HostSelectPageBase::UpdateTransition();
+}
+
+void HsPinInputPage::OnHeaderButton(int buttonId, int)
+{
+	if (buttonId == 4) {
+		const wchar_t *msg = hsGetString(paf::IDParam(0x7D5EFE87u));
+		hsBusyDialogOpen(2, msg, NULL);
+		hsLaunchJob(new HsSubmitPinJob(
+			new HsPageJobCallback<HsPinInputPage>(
+				this, &HsPinInputPage::OnPinSubmitted)));
+	} else {
+		HostSelectPageBase::OnHeaderButton(buttonId);
+	}
+}
+
+void HsPinInputPage::OnRegistered(int, int)
+{
+	m_registering = false;
+	hsBusyDialogClose(-2);
+	CloseWithResult(0);
+}
+
+void HsPinInputPage::OnPinSubmitted(int result, int)
+{
+	if (result < 0) {
+		HostSelectErrorCallback *cb = NULL;
+		if (result == HS_ERROR_REGISTER_WRONG_PIN && m_retryCount < 2) {
+			result = HS_ERROR_WRONG_PIN;
+			++m_retryCount;
+		} else {
+			int next = (result == HS_ERROR_AUTO_CONNECT_FAILED) ? 3 : 2;
+			cb = new HsErrorCallback<HsPinInputPage>(
+				this, &HsPinInputPage::OnErrorClosed, next);
+		}
+		hsErrorDialogOpen(result, cb);
+	} else {
+		hsLaunchJob(new HsRegisterHostJob(&m_device->m_entry,
+			new HsPageJobCallback<HsPinInputPage>(
+				this, &HsPinInputPage::OnRegistered)));
+	}
+}
+
+void HsPinInputPage::OnErrorClosed(int result)
+{
+	CloseWithResult(result);
+}
+
+void HsPinInputPage::OnRegisterStopped(int, int)
+{
+	Exit();
+}
+
+void HsPinInputPage::OnTextChanged(const wchar_t *text, int)
+{
+	m_device->m_pin.SetText(text);
+	m_ime.SyncFromField();
+	m_header.SetButtonEnabled(4, m_device->IsPinComplete(), false);
+}
 
 /* ---- 7. Register Complete Page (0x81023d34) ---- */
 
 class HsRegisterCompletePage : public HostSelectPageBase {
 public:
-	HsRegisterCompletePage() : HostSelectPageBase(HS_PAGE_COMPLETE) {}
+	HsRegisterCompletePage() : HostSelectPageBase(paf::IDParam(HS_PAGE_COMPLETE)) {}
 
 	virtual void OnSetup()
 	{
@@ -966,7 +1762,7 @@ public:
 
 class HsConfirmPage : public HostSelectPageBase {
 public:
-	HsConfirmPage() : HostSelectPageBase(HS_PAGE_CONFIRM) {}
+	HsConfirmPage() : HostSelectPageBase(paf::IDParam(HS_PAGE_CONFIRM)) {}
 
 	void OnConfirmBtn(int, paf::ui::Handler *, paf::ui::Event *, int result)
 	{
@@ -1000,7 +1796,7 @@ public:
 /* 0x8101ff38 */
 class HsNasneUpdateGuidePage : public HostSelectPageBase {
 public:
-	HsNasneUpdateGuidePage() : HostSelectPageBase(HS_PAGE_NASNE_UPDATE_GUIDE) {}
+	HsNasneUpdateGuidePage() : HostSelectPageBase(paf::IDParam(HS_PAGE_NASNE_UPDATE_GUIDE)) {}
 
 	virtual void OnSetup()
 	{
@@ -1018,7 +1814,7 @@ public:
 /* 0x81020160 */
 class HsPs3UpdateGuidePage : public HostSelectPageBase {
 public:
-	HsPs3UpdateGuidePage() : HostSelectPageBase(HS_PAGE_PS3_UPDATE_GUIDE) {}
+	HsPs3UpdateGuidePage() : HostSelectPageBase(paf::IDParam(HS_PAGE_PS3_UPDATE_GUIDE)) {}
 
 	virtual void OnSetup()
 	{
@@ -1034,75 +1830,75 @@ public:
 };
 
 /* 0x8102086c */
-class HsConnectGuidePage : public HostSelectPageBase {
-public:
-	HsConnectGuidePage()
-		: HostSelectPageBase(HS_PAGE_CONNECT_GUIDE), m_needStopDiscovery(true)
-	{
+HsConnectGuidePage::HsConnectGuidePage()
+	: HostSelectPageBase(paf::IDParam(HS_PAGE_CONNECT_GUIDE)),
+	  m_header(), m_needStopDiscovery(true)
+{
+}
+
+void HsConnectGuidePage::Exit()
+{
+	if (m_needStopDiscovery) {
+		m_needStopDiscovery = false;
+		hsBusyDialogOpen(0, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+		HsPageJobCallback<HsConnectGuidePage> *cb =
+			new HsPageJobCallback<HsConnectGuidePage>(
+				this, &HsConnectGuidePage::OnStopDiscoveryDone);
+		hsLaunchJob(new HsCancelNetSessionJob(cb));
+	} else {
+		HostSelectPageBase::Exit();
 	}
+}
 
-	virtual void Exit()
-	{
-		if (m_needStopDiscovery) {
-			m_needStopDiscovery = false;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(0, msg, NULL);
-			hsLaunchJob(new HsStopDiscoveryJob(
-				new HsPageCallback<HsConnectGuidePage>(
-					this, &HsConnectGuidePage::OnStopDiscoveryDone)));
-		} else {
-			HostSelectPageBase::Exit();
-		}
-	}
+void HsConnectGuidePage::OnStopDiscoveryDone(int result, int param)
+{
+	(void)result;
+	(void)param;
+	Exit();
+}
 
-	void OnStopDiscoveryDone(int result)
-	{
-		(void)result;
-		Exit();
-	}
+void HsConnectGuidePage::OnSetup()
+{
+	HsHeaderConfig cfg = {};
+	cfg.title = hsGetString(paf::IDParam(HS_MSG_CONNECT_PC));
+	cfg.footerBack = hsGetString(paf::IDParam(HS_MSG_BACK));
+	cfg.callback = new HsPageCallback<HsConnectGuidePage>(
+		this, &HsConnectGuidePage::OnHeaderButton);
+	m_header.Apply(&cfg);
 
-	virtual void OnSetup()
-	{
-		ApplyHeader(m_header, hsGetString(paf::IDParam(HS_MSG_CONNECT_PC)),
-			hsGetString(paf::IDParam(HS_MSG_BACK)),
-			NULL, NULL, true, false,
-			new HsPageCallback<HsConnectGuidePage>(
-				this, &HsConnectGuidePage::OnHeaderButton));
+	m_scene->FindChild(paf::IDParam(HS_ID_CONNECT_BUTTON), 0)->AddEventListener(
+		0x10000008,
+		new HsPageEventListener<HsConnectGuidePage>(
+			this, &HsConnectGuidePage::OnConnectClick, 0),
+		false);
+}
 
-		paf::ui::Widget *btn = m_scene->FindChild(paf::IDParam(HS_ID_CONNECT_BUTTON), 0);
-		if (btn != NULL) {
-			btn->AddEventListener(0x10000008,
-				new paf::ui::EventCBListener(OnConnectClick, this), false);
-		}
-	}
+void HsConnectGuidePage::OnConnectClick(paf::ui::EventListener *listener,
+					int eventType,
+					paf::ui::Handler *handler,
+					paf::ui::Event *event, int arg)
+{
+	(void)listener;
+	(void)eventType;
+	(void)handler;
+	(void)event;
+	(void)arg;
+	CloseWithResult(0);
+}
 
-	static void OnConnectClick(int eventId, paf::ui::Handler *widget,
-				   paf::ui::Event *event, void *userData)
-	{
-		(void)eventId;
-		(void)widget;
-		(void)event;
-		HsConnectGuidePage *self = static_cast<HsConnectGuidePage *>(userData);
-		self->Finish(0);
-	}
-
-	virtual void UpdateTransition()
-	{
-		if (m_result == 0)
-			g_hsTransitionAnim = 2;
-		else
-			HostSelectPageBase::UpdateTransition();
-	}
-
-	HsHeaderListener m_header;
-	bool m_needStopDiscovery;
-};
+void HsConnectGuidePage::UpdateTransition()
+{
+	if (m_result == 0)
+		g_hsTransitionAnim = 2;
+	else
+		HostSelectPageBase::UpdateTransition();
+}
 
 /* 0x81020c68 */
 class HsWaitUsbPage : public HostSelectPageBase {
 public:
 	HsWaitUsbPage()
-		: HostSelectPageBase(HS_PAGE_WAIT_USB), m_needStopDiscovery(true)
+		: HostSelectPageBase(paf::IDParam(HS_PAGE_WAIT_USB)), m_needStopDiscovery(true)
 	{
 	}
 
@@ -1110,17 +1906,17 @@ public:
 	{
 		if (m_needStopDiscovery) {
 			m_needStopDiscovery = false;
-			const wchar_t *msg = hsGetString(paf::IDParam(HS_MSG_WAIT));
-			hsBusyDialogOpen(0, msg, NULL);
-			hsLaunchJob(new HsStopDiscoveryJob(
-				new HsPageCallback<HsWaitUsbPage>(
-					this, &HsWaitUsbPage::OnStopDiscoveryDone)));
+			hsBusyDialogOpen(0, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
+			HsPageJobCallback<HsWaitUsbPage> *cb =
+				new HsPageJobCallback<HsWaitUsbPage>(
+					this, &HsWaitUsbPage::OnStopDiscoveryDone);
+			hsLaunchJob(new HsCancelNetSessionJob(cb));
 		} else {
 			HostSelectPageBase::Exit();
 		}
 	}
 
-	void OnStopDiscoveryDone(int result)
+	void OnStopDiscoveryDone(int result, int)
 	{
 		(void)result;
 		Exit();
@@ -1141,33 +1937,10 @@ public:
 };
 
 /* 0x81021854 */
-#if FW_TYPE_CEX
-template <class T>
-class HsPageJobCallback : public HostSelectCallback {
-public:
-	typedef void (T::*Method)(int, int);
-
-	HsPageJobCallback(T *target, Method method)
-		: m_target(target), m_method(method), m_param(0) {}
-
-	virtual void Invoke(int result)
-	{
-		if (m_target->m_result != 0x7FFFFFFF)
-			m_target->Exit();
-		else if (m_method != NULL)
-			(m_target->*m_method)(result, m_param);
-	}
-
-	T *m_target;
-	Method m_method;
-	int m_param;
-};
-#endif
-
 class HsPcGuidePage : public HostSelectPageBase {
 public:
 	HsPcGuidePage()
-		: HostSelectPageBase(HS_PAGE_PC_GUIDE), m_canceling(false)
+		: HostSelectPageBase(paf::IDParam(HS_PAGE_PC_GUIDE)), m_canceling(false)
 	{
 	}
 
@@ -1189,16 +1962,19 @@ public:
 #if FW_TYPE_CEX
 		const SceUInt32 connectingWait = 0xB9650C36u;
 		hsBusyDialogOpen(1, hsGetString(paf::IDParam(connectingWait)),
-			new HsPageCallback<HsPcGuidePage>(this, &HsPcGuidePage::OnDownloadDialog));
-		hsLaunchJob(new HsPcDownloadJob(new HsPageJobCallback<HsPcGuidePage>(
-			this, &HsPcGuidePage::OnDownloadDone)));
+			new HsDialogCallback<HsPcGuidePage>(
+				this, &HsPcGuidePage::OnDownloadDialog));
+		HsPageJobCallback<HsPcGuidePage> *cb =
+			new HsPageJobCallback<HsPcGuidePage>(
+				this, &HsPcGuidePage::OnDownloadDone);
+		hsLaunchJob(new HsPcDownloadJob(cb));
 #else
 		hsErrorDialogOpen(HS_ERROR_DEVKIT, NULL);
 #endif
 	}
 
 #if FW_TYPE_CEX
-	void OnDownloadDialog(int result)
+	void OnDownloadDialog(int result, int)
 	{
 		if (result == -1) {
 			hsBusyDialogOpen(0, hsGetString(paf::IDParam(HS_MSG_WAIT)), NULL);
@@ -1209,8 +1985,10 @@ public:
 	void OnDownloadDone(int result, int)
 	{
 		if (result == -1) {
-			hsLaunchJob(new HsCancelNetSessionJob(new HsPageJobCallback<HsPcGuidePage>(
-				this, &HsPcGuidePage::OnCancelDone)));
+			HsPageJobCallback<HsPcGuidePage> *cb =
+				new HsPageJobCallback<HsPcGuidePage>(
+					this, &HsPcGuidePage::OnCancelDone);
+			hsLaunchJob(new HsCancelNetSessionJob(cb));
 		} else if (result < 0) {
 			hsErrorDialogOpen(result, NULL);
 		} else {
@@ -1261,31 +2039,34 @@ public:
 /* 0x810220d4 */
 class HsConnectBulletGuidePage : public HostSelectPageBase {
 public:
-	HsConnectBulletGuidePage() : HostSelectPageBase(HS_PAGE_CONNECT_BULLET_GUIDE) {}
+	HsConnectBulletGuidePage() : HostSelectPageBase(paf::IDParam(HS_PAGE_CONNECT_BULLET_GUIDE)) {}
 
 	virtual void OnSetup()
 	{
-		ApplyHeader(m_header, hsGetString(paf::IDParam(HS_MSG_CONNECT_PC)),
-			hsGetString(paf::IDParam(HS_MSG_BACK)),
-			NULL, NULL, true, false,
-			new HsPageCallback<HsConnectBulletGuidePage>(
-				this, &HsConnectBulletGuidePage::OnHeaderButton));
+		HsHeaderConfig cfg = {};
+		cfg.title = hsGetString(paf::IDParam(HS_MSG_CONNECT_PC));
+		cfg.footerBack = hsGetString(paf::IDParam(HS_MSG_BACK));
+		cfg.callback = new HsPageCallback<HsConnectBulletGuidePage>(
+			this, &HsConnectBulletGuidePage::OnHeaderButton);
+		m_header.Apply(&cfg);
 
-		paf::ui::Widget *btn = m_scene->FindChild(paf::IDParam(HS_ID_CONNECT_BUTTON), 0);
-		if (btn != NULL) {
-			btn->AddEventListener(0x10000008,
-				new paf::ui::EventCBListener(OnConnectClick, this), false);
-		}
+		m_scene->FindChild(paf::IDParam(HS_ID_CONNECT_BUTTON), 0)->AddEventListener(
+			0x10000008,
+			new HsPageEventListener<HsConnectBulletGuidePage>(
+				this, &HsConnectBulletGuidePage::OnConnectClick, 0),
+			false);
 	}
 
-	static void OnConnectClick(int eventId, paf::ui::Handler *widget,
-				   paf::ui::Event *event, void *userData)
+	void OnConnectClick(paf::ui::EventListener *listener, int eventType,
+			    paf::ui::Handler *handler, paf::ui::Event *event,
+			    int arg)
 	{
-		(void)eventId;
-		(void)widget;
+		(void)listener;
+		(void)eventType;
+		(void)handler;
 		(void)event;
-		HsConnectBulletGuidePage *self = static_cast<HsConnectBulletGuidePage *>(userData);
-		self->Finish(0);
+		(void)arg;
+		CloseWithResult(0);
 	}
 
 	virtual void UpdateTransition()
@@ -1302,7 +2083,7 @@ public:
 /* 0x81022378 */
 class HsBulletGuidePage : public HostSelectPageBase {
 public:
-	HsBulletGuidePage() : HostSelectPageBase(HS_PAGE_BULLET_GUIDE) {}
+	HsBulletGuidePage() : HostSelectPageBase(paf::IDParam(HS_PAGE_BULLET_GUIDE)) {}
 
 	virtual void OnSetup()
 	{
@@ -1339,16 +2120,6 @@ HostSelectStep *hsCreateUnregisteredListPage()
 	return new HsUnregisteredListPage();
 }
 
-HostSelectStep *hsCreateDeleteListPage()
-{
-	return new HsDeleteListPage();
-}
-
-HostSelectStep *hsCreatePinInputPage(int mode)
-{
-	return new HsPinInputPage(mode);
-}
-
 HostSelectStep *hsCreateRegisterCompletePage()
 {
 	return new HsRegisterCompletePage();
@@ -1367,11 +2138,6 @@ HostSelectStep *hsCreatePcGuidePage()
 HostSelectStep *hsCreateWaitUsbPage()
 {
 	return new HsWaitUsbPage();
-}
-
-HostSelectStep *hsCreateConnectGuidePage()
-{
-	return new HsConnectGuidePage();
 }
 
 HostSelectStep *hsCreateBulletGuidePage()

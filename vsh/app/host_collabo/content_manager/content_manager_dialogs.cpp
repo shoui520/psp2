@@ -17,6 +17,28 @@ SceInt32 g_cmActiveDialogId = -1;
 SceInt32 g_cmPsPlusDialogId = -1;
 static void (*s_psPlusClosedCB)(int) = NULL;
 
+static const paf::ui::Dialog::PartsList s_backupDetailParts[] = {
+	{ 12, paf::IDParam(0x5049F5E4u) },
+	{ 13, paf::IDParam(0xBD559A97u) },
+	{ 23, paf::IDParam(0x153EB3E9u) },
+	{ 24, paf::IDParam(0xD9E39A8Eu) },
+	{ 0, paf::IDParam() },
+};
+
+static const CommonGuiDialogPage s_backupDetailPage = {
+	{ 0x3A918C2Cu, 0x438C7285u, 0x93870A66u }
+};
+
+static const CommonGuiDialogButton s_backupDetailButtons[] = {
+	{ 12, 0xA060AED9u, 5, 0xC17D7980u },
+	{ 13, 0x18A9DA04u, 4, 0x20413274u },
+	{ 0, 0, 0, 0 },
+};
+
+static const CommonGuiDialogLayout s_backupDetailLayout = {
+	&s_backupDetailPage, s_backupDetailParts, s_backupDetailButtons
+};
+
 /* vtable 0x810c8f08 */
 class CmDefaultDialogHandler : public CommonGuiDialogHandler {
 public:
@@ -44,6 +66,12 @@ public:
 	}
 };
 
+void cmCloseDialog(SceInt32 dialogId)
+{
+	if (dialogId != -1)
+		SceCommonGuiDialog_BC311DC0(dialogId);
+}
+
 /* 0x8100400a */
 static void cmOnWaitDialogButton(SceInt32 dialogId, SceInt32 button, void *userData)
 {
@@ -51,7 +79,7 @@ static void cmOnWaitDialogButton(SceInt32 dialogId, SceInt32 button, void *userD
 		g_cmActiveDialogId = -1;
 	if (g_cmPsPlusDialogId == dialogId)
 		g_cmPsPlusDialogId = -1;
-	SceCommonGuiDialog_01702008(dialogId, button);
+	SceCommonGuiDialog_2CA16BBF(dialogId, button);
 	SceCommonGuiDialog_BC311DC0(dialogId);
 	void (*cb)(int) = reinterpret_cast<void (*)(int)>(userData);
 	if (cb != NULL)
@@ -304,6 +332,7 @@ int cmShowBackupDetailDialog(const paf::wstring &detail)
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = g_cmPlugin;
 	param.handler = new CmDefaultDialogHandler();
+	param.layout = s_backupDetailLayout;
 	if (g_cmActiveDialogId != -1) {
 		SceCommonGuiDialog_BC311DC0(g_cmActiveDialogId);
 		g_cmActiveDialogId = -1;
@@ -345,7 +374,7 @@ int cmShowBackupDetailDialog(const paf::wstring &detail)
 /* 0x81003ee2 */
 int cmShowInfoListDialog(const paf::wstring &heading, const paf::wstring &itemText)
 {
-	CommonGuiListDialogParam param(true);
+	CommonGuiListDialogParam param;
 	param.handler = new CmDefaultDialogHandler();
 	param.heading = heading;
 	SceCommonGuiDialog_D44D1EFB(&param, 0, 1, itemText);

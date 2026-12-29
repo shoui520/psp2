@@ -255,6 +255,35 @@ bool g_cmBindCheckNeedSignup = false;
 int g_cmBindCheckError = 0;
 int g_cmBindCheckHostKind = 0;
 
+static uint32_t cmGetIdParamHash(const paf::IDParam &param)
+{
+	return param.m_idhash;
+}
+
+/* 0x810cb300 */
+const CmPageEventEntry g_cmInitEventTable[] = {
+	{ 0xDA071F41u, cmOnButtonExportCB },
+	{ 0xA6A662A8u, cmOnButtonImportCB },
+	{ 0x90EB64ADu, cmOnButtonBackupCB },
+	{ 0x6C933F1Du, cmOnButtonRestoreCB },
+	{ 0x30FABC60u, cmOnButtonDeleteBackupCB },
+	{ 0x8EC26AC2u, cmShowBackupUtilityHelp },
+	{ 0xED4644EBu, cmOnOpenStorageMgmtCB },
+	{ 0x3B4614BFu, cmOnHostConnectCB },
+	{ 0x86F363C5u, cmOnSelectAppsCB },
+	{ 0x7ECF65A5u, cmOnSelectVideoCB },
+	{ 0x502C3EB9u, cmOnSelectMusicCB },
+	{ 0xCFBE99C0u, cmOnSelectPhotoCB },
+	{ 0xF23E3708u, cmOnPsPlusExportCB },
+	{ 0xCF1E1298u, cmOnPsPlusImportCB },
+	{ 0x20D590EBu, cmOnPsPlusAutoUploadCB },
+	{ 0xFDD22D87u, cmOnPsPlusErrorHistoryCB },
+	{ 0x686B2169u, cmShowAutoUploadHelp },
+	{ 0x054C2DA8u, cmOnBackupUtilityHostCB },
+	{ 0xA97AFCDAu, cmOnBackButtonCB },
+	{ cmGetIdParamHash(paf::IDParam(0u)), NULL },
+};
+
 static void cmOnHostSelectResult(int32_t result, void *userData);
 static void cmOnHostSelectUnloaded(const char *name);
 
@@ -366,7 +395,7 @@ void cmOnMtpStatusEvent(bool isError, const MtpClientStatus *status)
 		s_stateTickMutex.Unlock();
 	} else {
 		paf::thread::RMutex::main_thread_mutex.Lock();
-		cmScheduleStateTick(g_cmBodyScene, 0.0f);
+		cmScheduleStateTick(g_cmHeaderScene, 0.0f);
 		paf::thread::RMutex::main_thread_mutex.Unlock();
 	}
 }
@@ -516,6 +545,7 @@ int cmHandleAppParam(void)
 			}
 		} else if (g_cmAppState == CM_STATE_WAIT_HOST_SELECT && g_cmMediaAppLaunchMode) {
 			g_cmMediaAppLaunchMode = false;
+			cmCancelNetCheck();
 			cmClosePsPlusDialog();
 			cmShowBusyIndicator(350.0f, 1.0f);
 			if (g_cmHostSelectLoading) {
@@ -539,6 +569,7 @@ int cmHandleAppParam(void)
 	    sce_paf_strncmp(param, "psla:mc_mgmt", sce_paf_strlen("psla:mc_mgmt")) == 0) {
 		g_cmMediaAppLaunchMode = false;
 		if (g_cmAppState <= CM_STATE_ROOT_IDLE) {
+			cmCancelNetCheck();
 			cmClosePsPlusDialog();
 			cmShowBusyIndicator(350.0f, 1.0f);
 			g_cmConnectedPageOpen = false;
@@ -561,7 +592,7 @@ int cmHandleAppParam(void)
 				if (cmHasActiveDialog(-1))
 					cmCloseActiveDialog();
 				if (g_cmInfoDialogId > 0) {
-					SceCommonGuiDialog_BC311DC0(g_cmInfoDialogId);
+					cmCloseDialog(g_cmInfoDialogId);
 					g_cmInfoDialogId = 0;
 				}
 				if (g_cmCurrentPageId.GetIDHash() == 0x71902819u) {
@@ -722,19 +753,14 @@ static void cmStartSysupchk(bool forced)
 }
 #endif
 
-/* 0x8100a00a */
-void cmStateTick(int32_t eventType, paf::ui::Handler *self, paf::ui::Event *e, void *userData)
+float cmStateTickCore()
 {
-	(void)eventType;
-	(void)self;
-	(void)e;
-	(void)userData;
-	if (s_inStateTick)
-		return;
-	s_inStateTick = true;
-	float nextDelayMs = 16.0f;
 	CmMtpStatusSnapshot snap;
 	sce_paf_memset(&snap, 0, sizeof(snap));
+	float nextDelayMs = 16.0f;
+	if (s_inStateTick)
+		return 0.0f;
+	s_inStateTick = true;
 
 	switch (g_cmAppState) {
 	case CM_STATE_INIT:
@@ -1203,5 +1229,15 @@ void cmStateTick(int32_t eventType, paf::ui::Handler *self, paf::ui::Event *e, v
 	}
 
 	s_inStateTick = false;
-	cmScheduleStateTick(g_cmBodyScene, nextDelayMs);
+	return nextDelayMs;
+}
+
+/* 0x8100a00a */
+void cmStateTick(int32_t eventType, paf::ui::Handler *self, paf::ui::Event *e, void *userData)
+{
+	(void)eventType;
+	(void)e;
+	(void)userData;
+	float delayMs = cmStateTickCore();
+	cmScheduleStateTick(self, delayMs);
 }

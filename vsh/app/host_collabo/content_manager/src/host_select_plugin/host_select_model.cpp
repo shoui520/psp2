@@ -11,7 +11,7 @@
 
 extern "C" {
 int SceMtpClient_EFC0794A(MtpClient *self, int *out4);
-int SceMtpClient_6D71BBD2(MtpClient *self, int *out4);
+int SceMtpClient_6D71BBD2(MtpClient *self, SceUInt32 *out4);
 int SceMtpClient_6C381167(MtpClient *self, int idx, void *out200);
 int SceMtpClient_58CFD938(MtpClient *self, int *out4);
 int imposeIsDolce(void);
@@ -32,10 +32,15 @@ static bool s_hsMtpInitialized = false;
 /* 0x8102bfdc */
 int hsClassifyHostStatus(const MtpClientStatus *status)
 {
-	if (status->kind == 1)
-		return (status->linkType == 6) ? HS_HOST_NASNE : HS_HOST_PC;
-	if (status->kind == 2)
-		return HS_HOST_PS3;
+	int kind = status->kind;
+	if (kind > 1) {
+		if (kind <= 2)
+			return HS_HOST_PS3;
+	} else if (kind > 0) {
+		if (status->linkType == 6)
+			return HS_HOST_NASNE;
+		return HS_HOST_PC;
+	}
 	return HS_HOST_NONE;
 }
 
@@ -52,6 +57,60 @@ int hsClassifyRawHostType(const HostSelectRawHost *raw)
 		return HS_HOST_PC;
 	}
 	return HS_HOST_NONE;
+}
+
+/* 0x8102c610 / 0x8102c02c */
+int hsHostTypeTitleId(int hostType)
+{
+	if (hostType > 1) {
+		if (hostType <= 2)
+			return HS_STR_NASNE;
+		if (hostType <= 3)
+			return HS_STR_PS3;
+	} else if (hostType > 0) {
+		return HS_STR_PC;
+	}
+	return 0;
+}
+
+/* 0x8102c646 / 0x8102c062 */
+SceUInt32 hsHostTypeTextureId(int hostType)
+{
+	if (hostType > 1) {
+		if (hostType <= 2)
+			return HS_TEX_NASNE;
+		if (hostType <= 3)
+			return HS_TEX_PS3;
+	} else if (hostType > 0) {
+		return HS_TEX_PC;
+	}
+	return 0;
+}
+
+/* 0x8102c482 / 0x8102be9e */
+int hsGetHostTitleId(const HostSelectContext *context)
+{
+	return hsHostTypeTitleId(context->m_hostType);
+}
+
+/* 0x8102c48c / 0x8102bea8 */
+SceUInt32 hsGetHostTextureId(const HostSelectContext *context)
+{
+	return hsHostTypeTextureId(context->m_hostType);
+}
+
+bool hsIsUsbHostSelected(const HostSelectContext *context)
+{
+	if (imposeIsDolce() != 0)
+		return false;
+	int hostType = context->m_hostType;
+	switch (hostType) {
+	case HS_HOST_PC:
+	case HS_HOST_PS3:
+		return true;
+	default:
+		return false;
+	}
 }
 
 /* 0x8102c098 */
@@ -80,8 +139,18 @@ static bool sameDeviceId(const HostSelectRawHost *a, const HostSelectRawHost *b)
 /* 0x8102c0d8 */
 void HostDeviceEntry::Assign(const HostSelectRawHost *src)
 {
-	sce_paf_memcpy(&raw, src, sizeof(raw));
-	hostType = hsClassifyRawHostType(src);
+	raw = *src;
+	int deviceType = src->GetDeviceType();
+	int type = HS_HOST_NONE;
+	if (deviceType > 2) {
+		if (deviceType <= 3)
+			type = HS_HOST_NASNE;
+		else if (deviceType <= 4)
+			type = HS_HOST_PS3;
+	} else if (deviceType > 0) {
+		type = HS_HOST_PC;
+	}
+	hostType = type;
 	paf::common::Utf8ToUtf16(src->GetName(), &displayName);
 	if (displayName.empty()) {
 		SceUInt32 strId = 0;
@@ -98,25 +167,16 @@ void HostDeviceEntry::Assign(const HostSelectRawHost *src)
 		default:
 			break;
 		}
-		const wchar_t *fallback = hsGetString(paf::IDParam(strId));
+		paf::IDParam id(strId);
+		const wchar_t *fallback = hsGetString(id);
 		if (fallback != NULL)
 			displayName.assign(fallback);
 	}
 }
 
-HostListBase::~HostListBase()
-{
-	Clear();
-}
-
 int HostListBase::GetCount() const
 {
 	return static_cast<int>(m_entries.size());
-}
-
-void HostListBase::OnAddOnline(const HostSelectRawHost *raw)
-{
-	(void)raw;
 }
 
 /* 0x8102c3d6 */
@@ -134,6 +194,29 @@ void HostListBase::Add(const HostSelectRawHost *raw)
 	entry.isMarkedForDelete = false;
 	entry.Assign(raw);
 	m_entries.push_back(entry);
+}
+
+void HostListBase::Merge(HostListBase *other)
+{
+	for (paf::vector<HostDeviceEntry>::iterator it = m_entries.begin();
+	     it != m_entries.end();) {
+		bool found = false;
+		for (paf::vector<HostDeviceEntry>::iterator jt = other->m_entries.begin();
+		     jt != other->m_entries.end(); ++jt) {
+			if (sameDeviceId(&it->raw, &jt->raw)) {
+				it->Assign(&jt->raw);
+				other->m_entries.erase(jt);
+				found = true;
+				break;
+			}
+		}
+		if (found)
+			++it;
+		else
+			it = m_entries.erase(it);
+	}
+	m_entries.insert(m_entries.end(), other->m_entries.begin(),
+			 other->m_entries.end());
 }
 
 /* 0x8102c412 */
@@ -174,9 +257,11 @@ SceUInt32 HostListBase::GetIconHash(int index) const
 }
 
 /* 0x810a0a3c */
-void HostListBase::SetSelectedIndex(int index)
+void HostListBaseCore::SetSelectedIndex(int index)
 {
-	if (index >= 0 && index < GetCount())
+	if (index < 0 || index >= GetCount())
+		m_selectedIndex = -1;
+	else
 		m_selectedIndex = index;
 }
 
@@ -184,8 +269,7 @@ void HostListBase::SetSelectedIndex(int index)
 void HostListBase::SelectByDeviceId(const HostSelectRawHost *raw)
 {
 	m_selectedIndex = -1;
-	int count = GetCount();
-	for (int i = 0; i < count; ++i) {
+	for (int i = 0; i < GetCount(); ++i) {
 		if (sameDeviceId(&m_entries[i].raw, raw)) {
 			m_selectedIndex = i;
 			return;
@@ -204,8 +288,7 @@ HostDeviceEntry *HostListBase::GetEntry(int index) const
 /* 0x8102c582 */
 HostDeviceEntry *HostListBase::FindByDeviceId(const HostSelectRawHost *raw) const
 {
-	int count = GetCount();
-	for (int i = 0; i < count; ++i) {
+	for (int i = 0; i < GetCount(); ++i) {
 		if (sameDeviceId(&m_entries[i].raw, raw))
 			return const_cast<HostDeviceEntry *>(&m_entries[i]);
 	}
@@ -222,10 +305,8 @@ HostPinInput::HostPinInput(int maxLen, int fieldType)
 
 HostPinInput::~HostPinInput()
 {
-	if (m_buf != NULL) {
+	if (m_buf != NULL)
 		delete[] m_buf;
-		m_buf = NULL;
-	}
 }
 
 /* 0x8102c63c */
@@ -256,53 +337,45 @@ int hsGetMaxRegisteredHosts()
 static int hsRefreshHostList(HostListBase *list, bool includeAllTypes)
 {
 	list->Clear();
-	int expectedType = (g_hsContext != NULL) ? g_hsContext->m_hostType : HS_HOST_NONE;
-
-	int count = 0;
-	int ret = SceMtpClient_6D71BBD2(g_hsMtpClient, &count);
-	if (ret < 0) {
-		list->Clear();
-		return ret;
-	}
-
-	for (int i = 0; i < count; ++i) {
-		HostSelectRawHost raw;
-		ret = SceMtpClient_6C381167(g_hsMtpClient, i, &raw);
-		if (ret < 0) {
-			list->Clear();
-			return ret;
-		}
-		if (includeAllTypes || hsClassifyRawHostType(&raw) == expectedType)
-			list->Add(&raw);
-	}
-
-	list->SortByTimestamp();
-
-	int assigned = 0;
-	ret = SceMtpClient_58CFD938(g_hsMtpClient, &assigned);
-	if (ret < 0) {
-		list->Clear();
-		return ret;
-	}
-
-	if (assigned != 0) {
+	int expectedType = g_hsContext->m_hostType;
+	struct {
 		MtpClientNetHost netHost;
-		ret = g_hsMtpClient->GetNetHost(&netHost);
-		if (ret < 0) {
-			list->Clear();
-			return ret;
-		}
 		HostSelectRawHost raw;
-		sce_paf_memcpy(&raw, &netHost, sizeof(raw));
-		if (includeAllTypes || hsClassifyRawHostType(&raw) == expectedType)
-			list->OnAddOnline(&raw);
-	}
+	} buffers;
 
+	SceUInt32 count;
+	int ret = SceMtpClient_6D71BBD2(g_hsMtpClient, &count);
+	if (ret >= 0) {
+		for (SceUInt32 i = 0; i < count; ++i) {
+			ret = SceMtpClient_6C381167(g_hsMtpClient, i, &buffers.raw);
+			if (ret < 0)
+				break;
+			if (includeAllTypes || hsClassifyRawHostType(&buffers.raw) == expectedType)
+				list->Add(&buffers.raw);
+		}
+		if (ret >= 0) {
+			list->SortByTimestamp();
+			int assigned;
+			ret = SceMtpClient_58CFD938(g_hsMtpClient, &assigned);
+			if (ret >= 0) {
+				if (assigned != 0) {
+					ret = g_hsMtpClient->GetNetHost(&buffers.netHost);
+					if (ret >= 0) {
+						const HostSelectRawHost *raw =
+							reinterpret_cast<const HostSelectRawHost *>(&buffers.netHost);
+						if (includeAllTypes || hsClassifyRawHostType(raw) == expectedType)
+							list->SelectByDeviceId(raw);
+					}
+				}
+			}
+		}
+	}
+	if (ret < 0)
+		list->Clear();
 	return ret;
 }
 
 HostRegisteredList::HostRegisteredList() {}
-HostRegisteredList::~HostRegisteredList() {}
 
 /* 0x8102c6e0 */
 int HostRegisteredList::Refresh()
@@ -323,7 +396,6 @@ bool HostRegisteredList::IsFull() const
 }
 
 HostUnregisteredList::HostUnregisteredList() {}
-HostUnregisteredList::~HostUnregisteredList() {}
 
 /* 0x8102c8a4 */
 HostDeleteList::HostDeleteList()
@@ -331,15 +403,12 @@ HostDeleteList::HostDeleteList()
 	Refresh();
 }
 
-HostDeleteList::~HostDeleteList() {}
 
 /* 0x8102c896 */
 int HostDeleteList::Refresh()
 {
 	return hsRefreshHostList(&m_list, false);
 }
-
-HostSelectedDevice::~HostSelectedDevice() {}
 
 /* 0x8102bdb8 */
 HostSelectContext::HostSelectContext()
@@ -353,13 +422,16 @@ HostSelectContext::~HostSelectContext() {}
 void HostSelectContext::SetHostType(int type)
 {
 	m_hostType = type;
-	if (type == HS_HOST_NASNE) {
+	if (type > 2) {
+		if (type == 4) {
+			m_connectionType = 0;
+			return;
+		}
+	} else if (type > 1) {
 		m_connectionType = 2;
-	} else if (type == 4) {
-		m_connectionType = 0;
-	} else {
-		m_connectionType = imposeIsDolce() ? 2 : -1;
+		return;
 	}
+	m_connectionType = imposeIsDolce() ? 2 : -1;
 }
 
 /* 0x8102be4c */
@@ -389,10 +461,13 @@ HostConnectionInfo::HostConnectionInfo()
 /* 0x8102bf12 */
 HostConnectionInfo::~HostConnectionInfo()
 {
-	if (m_netHost != NULL) {
+	if (m_netHost != NULL)
 		delete m_netHost;
-		m_netHost = NULL;
-	}
+}
+
+int HostConnectionInfo::Update()
+{
+	return hsUpdateConnInfo();
 }
 
 /* 0x8102bf56 */
@@ -400,8 +475,12 @@ void HostConnectionInfo::SetNetHost(const HostSelectRawHost *raw)
 {
 	if (m_netHost != NULL)
 		delete m_netHost;
-	m_netHost = new HostSelectRawHost();
-	sce_paf_memcpy(m_netHost, raw, sizeof(HostSelectRawHost));
+	m_netHost = new HostSelectRawHost;
+	*m_netHost = *raw;
+}
+
+void hsInitHostSelect()
+{
 }
 
 /* 0x8102bdb8 */
@@ -450,6 +529,12 @@ void hsDestroyRegisteredList()
 		delete g_hsRegisteredList;
 		g_hsRegisteredList = NULL;
 	}
+}
+
+/* 0x8102ce68 */
+bool HostSelectedDevice::IsPinComplete() const
+{
+	return m_pin.IsComplete();
 }
 
 /* 0x8102c70e */
@@ -533,31 +618,33 @@ void hsMtpTerm()
 /* 0x8102c96a */
 int hsUpdateConnInfo()
 {
-	int connected = 0;
+	HostConnectionInfo *info = g_hsConnInfo;
+	int connected;
 	int ret = SceMtpClient_EFC0794A(g_hsMtpClient, &connected);
-	if (ret < 0)
-		return ret;
-	if (!connected) {
-		g_hsConnInfo->m_state = 0;
-		return 0;
+	if (ret >= 0) {
+		if (connected != 0) {
+			int mode;
+			ret = g_hsMtpClient->Bgdl_81138498(&mode);
+			if (ret >= 0) {
+				if (mode == 1) {
+					info->m_state = 1;
+					ret = 0;
+				} else {
+					MtpClientNetHost netHost;
+					ret = g_hsMtpClient->GetNetHost(&netHost);
+					if (ret >= 0) {
+						info->m_state = 2;
+						info->SetNetHost(reinterpret_cast<const HostSelectRawHost *>(&netHost));
+						ret = 0;
+					}
+				}
+			}
+		} else {
+			ret = 0;
+			info->m_state = 0;
+		}
 	}
-	int mode = 0;
-	ret = g_hsMtpClient->Bgdl_81138498(&mode);
-	if (ret < 0)
-		return ret;
-	if (mode == 1) {
-		g_hsConnInfo->m_state = 1;
-		return 0;
-	}
-	MtpClientNetHost netHost;
-	ret = g_hsMtpClient->GetNetHost(&netHost);
-	if (ret < 0)
-		return ret;
-	g_hsConnInfo->m_state = 2;
-	HostSelectRawHost raw;
-	sce_paf_memcpy(&raw, &netHost, sizeof(raw));
-	g_hsConnInfo->SetNetHost(&raw);
-	return 0;
+	return ret;
 }
 
 /* 0x8102c9fa */
@@ -565,49 +652,64 @@ int hsCheckConnection(int expectedHostType)
 {
 	MtpClientStatus status;
 	int ret = g_hsMtpClient->Bgdl_81138432(&status);
-	if (ret < 0)
-		return ret;
-	int mode = 0;
-	ret = g_hsMtpClient->Bgdl_81138498(&mode);
-	if (ret < 0)
-		return ret;
-	int hostType = hsClassifyHostStatus(&status);
-	if (status.state == 4 || status.state == 3) {
-		if (expectedHostType != 0 && hostType != expectedHostType)
-			return HS_ERROR_HOST_TYPE_MISMATCH;
-		return 0;
-	}
-	if (status.state == 0) {
-		if (mode == 1)
-			return (status.reason == 0xF) ? HS_ERROR_HOST_TYPE_MISMATCH
-						      : HS_ERROR_NOT_CONNECTED;
-		switch (status.reason) {
-		case 3:
-			return HS_ERROR_HOST_BUSY;
-		case 4:
-			return HS_ERROR_INCOMPATIBLE;
-		case 5:
-			return ((int)0x805400D4u);
-		case 10:
-			return ((int)0x805400E0u);
-		case 11:
-			return ((int)0x805400E1u);
-		case 12:
-			return ((int)0x805400E2u);
-		case 13:
-			return ((int)0x805400E3u);
-		default:
-			return HS_ERROR_NOT_CONNECTED;
+	if (ret >= 0) {
+		int mode;
+		ret = g_hsMtpClient->Bgdl_81138498(&mode);
+		if (ret >= 0) {
+			int hostType = hsClassifyHostStatus(&status);
+			if (status.state == 4 || status.state == 3) {
+				if (expectedHostType == 0 || hostType == expectedHostType)
+					ret = 0;
+				else
+					ret = HS_ERROR_HOST_TYPE_MISMATCH;
+			} else if (status.state != 0) {
+				if (status.state == 6) {
+					ret = HS_ERROR_NET_UNAVAILABLE;
+				} else if (status.state == 5) {
+					if (expectedHostType == 0 || hostType == expectedHostType)
+						ret = HS_ERROR_WAITING_HOST;
+					else
+						ret = HS_ERROR_HOST_TYPE_MISMATCH;
+				} else {
+					ret = HS_ERROR_NOT_CONNECTED;
+				}
+			} else if (mode == 1) {
+				if (status.reason == 0xF)
+					ret = HS_ERROR_HOST_TYPE_MISMATCH;
+				else
+					ret = HS_ERROR_NOT_CONNECTED;
+			} else {
+				switch (status.reason) {
+				case 3:
+				case 4:
+					ret = HS_ERROR_AUTO_CONNECT_FAILED;
+					break;
+				case 6:
+					ret = HS_ERROR_FAILED;
+					break;
+				case 7:
+					ret = HS_ERROR_DEVICE_CONNECTED_OTHER;
+					break;
+				case 10:
+					ret = (int)0x805400E0u;
+					break;
+				case 11:
+					ret = (int)0x805400E1u;
+					break;
+				case 12:
+					ret = (int)0x805400E2u;
+					break;
+				case 13:
+					ret = (int)0x805400E3u;
+					break;
+				default:
+					ret = HS_ERROR_NOT_CONNECTED;
+					break;
+				}
+			}
 		}
 	}
-	if (status.state == 6)
-		return HS_ERROR_NET_UNAVAILABLE;
-	if (status.state == 5) {
-		if (expectedHostType != 0 && hostType != expectedHostType)
-			return HS_ERROR_HOST_TYPE_MISMATCH;
-		return HS_ERROR_WAITING_HOST;
-	}
-	return HS_ERROR_NOT_CONNECTED;
+	return ret;
 }
 
 /* 0x8102cb0e */
@@ -615,15 +717,18 @@ int hsGetConnectedHost(int *outHostType, int *outMode)
 {
 	MtpClientStatus status;
 	int ret = g_hsMtpClient->Bgdl_81138432(&status);
-	if (ret < 0)
-		return ret;
-	if (status.state != 4 && status.state != 3)
-		return HS_ERROR_NOT_CONNECTED;
-	int mode = 0;
-	ret = g_hsMtpClient->Bgdl_81138498(&mode);
-	if (ret < 0)
-		return ret;
-	*outMode = mode;
-	*outHostType = hsClassifyHostStatus(&status);
-	return 0;
+	if (ret >= 0) {
+		if (status.state != 4 && status.state != 3) {
+			ret = HS_ERROR_NOT_CONNECTED;
+		} else {
+			int mode;
+			ret = g_hsMtpClient->Bgdl_81138498(&mode);
+			if (ret >= 0) {
+				*outMode = mode;
+				*outHostType = hsClassifyHostStatus(&status);
+				ret = 0;
+			}
+		}
+	}
+	return ret;
 }

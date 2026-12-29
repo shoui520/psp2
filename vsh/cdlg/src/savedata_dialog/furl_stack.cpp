@@ -16,6 +16,14 @@
 
 using namespace paf;
 
+#ifdef FURL_STACK_OUTLINE_NOTIFY
+void FurlStack::SetNotifyCallback(FurlStackNotifyCallback cb, void *userData)
+{
+	m_notifyCb = cb;
+	m_notifyUserData = userData;
+}
+#endif
+
 static const SceInt32 kFurlEventButtonDecide = 0x10000008;
 static const SceInt32 kFurlHoldTimerId = 0x0100A3F5;
 static const IDParam kOverlayButtonId("furl_stack_overlay_button");

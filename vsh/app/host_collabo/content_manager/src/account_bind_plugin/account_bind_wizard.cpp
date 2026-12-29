@@ -48,8 +48,8 @@ using namespace paf;
 
 /* PSN / account errors returned from PC sign-in */
 #define AB_ERR_PSN_CLOSED			((int)0x80106400)
-#define AB_ERR_PSN_BUSY				((int)0x80106401)
-#define AB_ERR_PSN_MAINTENANCE_1		((int)0x80106402)
+#define AB_ERR_PSN_MAINTENANCE_1		((int)0x80106401)
+#define AB_ERR_PSN_BUSY				((int)0x80106402)
 #define AB_ERR_PSN_MAINTENANCE_2		((int)0x80106403)
 #define AB_ERR_WRONG_SIGNIN_ID_PW		((int)0x80106421)
 #define AB_ERR_PSN_ACCESS_RESTRICTED		((int)0x80106427)
@@ -127,10 +127,30 @@ static void layoutSignInIdText(int32_t eventCode, ui::Handler *handler,
 	(void)event;
 
 	ui::Widget *label = static_cast<ui::Widget *>(handler);
-	ui::Widget *parent = label->m_parent;
-	ui::Box *box = (parent != NULL && parent->IsInherit(ui::Box::TypeName()))
-			       ? static_cast<ui::Box *>(parent)
-			       : NULL;
+	ui::Box *box = NULL;
+	if (label->m_parent != NULL && label->m_parent->IsInherit(ui::Box::TypeName()))
+		box = static_cast<ui::Box *>(label->m_parent);
+	ui::Widget *value = static_cast<ui::Widget *>(userData);
+
+	if (value != NULL && box != NULL) {
+		float width = (AB_SIGNIN_ROW_WIDTH - label->GetSize(0)->extract_x()) -
+			      box->GetLayoutVars().space;
+		math::v4 size = *value->GetSize(0);
+		size.set_x(width);
+		value->SetSize(size);
+	}
+}
+
+static void layoutSignUpIdText(int32_t eventCode, ui::Handler *handler,
+			       ui::Event *event, void *userData)
+{
+	(void)eventCode;
+	(void)event;
+
+	ui::Widget *label = static_cast<ui::Widget *>(handler);
+	ui::Box *box = NULL;
+	if (label->m_parent != NULL && label->m_parent->IsInherit(ui::Box::TypeName()))
+		box = static_cast<ui::Box *>(label->m_parent);
 	ui::Widget *value = static_cast<ui::Widget *>(userData);
 
 	if (value != NULL && box != NULL) {
@@ -599,79 +619,103 @@ void AccountBindPcSignIn::ProcessCompletion()
 		Finish();
 		break;
 
-	case AB_JOB_RESULT_WRONG_PASSWORD: {
-		int err = m_jobResult.errorCode;
-		if (err == AB_ERR_PSN_ACCESS_RESTRICTED) {
-			NotifyResult(AB_WIZARD_PSN_ERROR, AB_ERR_PSN_ACCESS_RESTRICTED);
-			Finish();
-			return;
-		}
-		uint32_t msgId = RCO_ID_MSG_ERROR_OCCURRED;
-		const wchar_t *suffix = NULL;
-		if (err == AB_ERR_PSN_CLOSED) {
-			msgId = RCO_ID_MSG_ERROR_PSN_CLOSED;
-		} else if (err == AB_ERR_PSN_BUSY) {
-			msgId = RCO_ID_MSG_ERROR_PSN_BUSY;
-		} else if (err == AB_ERR_PSN_MAINTENANCE_1 || err == AB_ERR_PSN_MAINTENANCE_2) {
-			msgId = RCO_ID_MSG_ERROR_PSN_MAINTENANCE;
-		} else if (err == AB_ERR_WRONG_SIGNIN_ID_PW) {
-			msgId = RCO_ID_MSG_ERROR_WRONG_SIGNIN_ID_PW;
-		} else if (err == AB_ERR_ACCOUNT_BANNED_1 || err == AB_ERR_ACCOUNT_BANNED_2) {
-			msgId = RCO_ID_MSG_ERROR_ACCOUNT_BANNED;
-		} else if (err == AB_ERR_CANNOT_USE_PSN) {
-			msgId = RCO_ID_MSG_ERROR_CANNOT_USE_PSN;
-		} else if (err == AB_ERR_NEED_TOSUA_SUBACCOUNT) {
-			msgId = RCO_ID_MSG_ERROR_NEED_TOSUA_SUBACCOUNT;
-		} else if (err == AB_ERR_SIGNIN_REQUIRED_1 || err == AB_ERR_SIGNIN_REQUIRED_2 ||
-			   err == AB_ERR_SIGNIN_REQUIRED_3) {
-			msgId = RCO_ID_MSG_ERROR_SIGNIN_FIRST;
-			suffix = kSignupUrlSuffix;
-		} else if (err != 0) {
-			ShowErrorDialog(IDParam(msgId), err);
-			shouldRecover = true;
-			break;
-		}
-		ShowMessageDialog(IDParam(msgId), suffix);
-		shouldRecover = true;
+	case AB_JOB_RESULT_INVALID_COUNTRY:
+		NotifyResult(AB_WIZARD_INVALID_COUNTRY, 0);
+		Finish();
 		break;
-	}
-
-	case AB_JOB_RESULT_CONNECTION_ERROR: {
-		int err = m_jobResult.errorCode;
-		uint32_t msgId = RCO_ID_MSG_ERROR_OCCURRED;
-		if (err == AB_ERR_PC_OFFLINE) {
-			msgId = RCO_ID_MSG_CONNECT_PC_INTERNET;
-		} else if (err == AB_ERR_SERVER_TIMEOUT_1 || err == AB_ERR_SERVER_TIMEOUT_2) {
-			msgId = RCO_ID_MSG_ERROR_SERVER_TIMEOUT;
-		} else if (err == AB_ERR_SERVER_MAINTENANCE) {
-			msgId = RCO_ID_MSG_ERROR_SERVER_MAINTENANCE;
-		} else if (err != 0) {
-			ShowErrorDialog(IDParam(msgId), err);
-			shouldRecover = true;
-			break;
-		}
-		ShowMessageDialog(IDParam(msgId), NULL);
-		shouldRecover = true;
-		break;
-	}
 
 	case AB_JOB_RESULT_BIND_ERROR:
 		NotifyResult(AB_WIZARD_BIND_ERROR, m_jobResult.errorCode);
 		Finish();
 		break;
 
-	case AB_JOB_RESULT_PSN_ERROR:
+	case AB_JOB_RESULT_CONNECTION_ERROR:
 		NotifyResult(AB_WIZARD_CONNECTION_ERROR, m_jobResult.errorCode);
 		Finish();
 		break;
 
-	case AB_JOB_RESULT_INVALID_COUNTRY:
-		NotifyResult(AB_WIZARD_INVALID_COUNTRY, 0);
-		Finish();
+	case AB_JOB_RESULT_WRONG_PASSWORD: {
+		if (m_jobResult.errorCode == AB_ERR_PSN_ACCESS_RESTRICTED) {
+			NotifyResult(AB_WIZARD_PSN_ERROR, m_jobResult.errorCode);
+			Finish();
+			return;
+		}
+		IDParam param(0u);
+		const wchar_t *suffix = NULL;
+		bool showError = false;
+		switch (m_jobResult.errorCode) {
+		case AB_ERR_PSN_CLOSED:
+			param.SetIDHash(RCO_ID_MSG_ERROR_PSN_CLOSED);
+			break;
+		case AB_ERR_PSN_BUSY:
+			param.SetIDHash(RCO_ID_MSG_ERROR_PSN_BUSY);
+			break;
+		case AB_ERR_PSN_MAINTENANCE_1:
+		case AB_ERR_PSN_MAINTENANCE_2:
+			param.SetIDHash(RCO_ID_MSG_ERROR_PSN_MAINTENANCE);
+			break;
+		case AB_ERR_WRONG_SIGNIN_ID_PW:
+			param.SetIDHash(RCO_ID_MSG_ERROR_WRONG_SIGNIN_ID_PW);
+			break;
+		case AB_ERR_ACCOUNT_BANNED_1:
+		case AB_ERR_ACCOUNT_BANNED_2:
+			param.SetIDHash(RCO_ID_MSG_ERROR_ACCOUNT_BANNED);
+			break;
+		case AB_ERR_CANNOT_USE_PSN:
+			param.SetIDHash(RCO_ID_MSG_ERROR_CANNOT_USE_PSN);
+			break;
+		case AB_ERR_NEED_TOSUA_SUBACCOUNT:
+			param.SetIDHash(RCO_ID_MSG_ERROR_NEED_TOSUA_SUBACCOUNT);
+			break;
+		case AB_ERR_SIGNIN_REQUIRED_1:
+		case AB_ERR_SIGNIN_REQUIRED_2:
+		case AB_ERR_SIGNIN_REQUIRED_3:
+			param.SetIDHash(RCO_ID_MSG_ERROR_SIGNIN_FIRST);
+			suffix = kSignupUrlSuffix;
+			break;
+		default:
+			param.SetIDHash(RCO_ID_MSG_ERROR_OCCURRED);
+			if (m_jobResult.errorCode != 0)
+				showError = true;
+			break;
+		}
+		if (showError)
+			ShowErrorDialog(param, m_jobResult.errorCode);
+		else
+			ShowMessageDialog(param, suffix);
+		shouldRecover = true;
 		break;
+	}
+
+	case AB_JOB_RESULT_PSN_ERROR: {
+		IDParam param(0u);
+		bool showError = false;
+		switch (m_jobResult.errorCode) {
+		case AB_ERR_PC_OFFLINE:
+			param.SetIDHash(RCO_ID_MSG_CONNECT_PC_INTERNET);
+			break;
+		case AB_ERR_SERVER_TIMEOUT_1:
+		case AB_ERR_SERVER_TIMEOUT_2:
+			param.SetIDHash(RCO_ID_MSG_ERROR_SERVER_TIMEOUT);
+			break;
+		case AB_ERR_SERVER_MAINTENANCE:
+			param.SetIDHash(RCO_ID_MSG_ERROR_SERVER_MAINTENANCE);
+			break;
+		default:
+			param.SetIDHash(RCO_ID_MSG_ERROR_OCCURRED);
+			if (m_jobResult.errorCode != 0)
+				showError = true;
+			break;
+		}
+		if (showError)
+			ShowErrorDialog(param, m_jobResult.errorCode);
+		else
+			ShowMessageDialog(param, NULL);
+		shouldRecover = true;
+		break;
+	}
 
 	default:
-		abort();
 		break;
 	}
 
@@ -954,31 +998,37 @@ void AccountBindPs3SignIn::OnJobDoneCallback(const AccountBindJobResult *result,
 	}
 }
 
+void AccountBindPs3SignIn::UpdatePasswordFromText(const wstring &text)
+{
+	{
+		string utf8;
+		common::Utf16ToUtf8(text, &utf8);
+		m_password = utf8;
+	}
+	if (text.size() == 0)
+		m_toolbar->DisableButton(cmIdParam(RCO_ID_BUTTON_TOOLBAR_NEXT));
+	else
+		m_toolbar->EnableButton(cmIdParam(RCO_ID_BUTTON_TOOLBAR_NEXT));
+}
+
 void AccountBindPs3SignIn::OnTextBoxEvent(int32_t eventCode, ui::Handler *handler,
 					  ui::Event *event, void *userData)
 {
 	(void)event;
 
-	ui::Widget *widget = static_cast<ui::Widget *>(handler);
-	ui::TextBox *textBox = (widget != NULL && widget->IsInherit(ui::TextBox::TypeName()))
-				       ? static_cast<ui::TextBox *>(widget)
-				       : NULL;
-	AccountBindPs3SignIn *self = static_cast<AccountBindPs3SignIn *>(userData);
-
-	if (eventCode == ui::TextBox::CB_TEXT_BOX_ENTER_PRESSED) {
-		if (textBox != NULL)
+	ui::TextBox *textBox = NULL;
+	if (handler != NULL) {
+		ui::Widget *widget = static_cast<ui::Widget *>(handler);
+		if (widget->IsInherit(ui::TextBox::TypeName()))
+			textBox = static_cast<ui::TextBox *>(widget);
+	}
+	if (eventCode > ui::TextBox::CB_TEXT_BOX_EDIT_END) {
+		if (eventCode == ui::TextBox::CB_TEXT_BOX_ENTER_PRESSED && textBox != NULL)
 			textBox->EndEdit();
-	} else if (eventCode == ui::TextBox::CB_TEXT_BOX_EDIT_END && textBox != NULL &&
-		   self != NULL) {
+	} else if (eventCode > 0x10000007 && textBox != NULL && userData != NULL) {
 		wstring text;
 		textBox->GetString(text);
-		string utf8;
-		common::Utf16ToUtf8(text, &utf8);
-		self->m_password = utf8;
-		if (text.size() != 0)
-			self->m_toolbar->EnableButton(cmIdParam(RCO_ID_BUTTON_TOOLBAR_NEXT));
-		else
-			self->m_toolbar->DisableButton(cmIdParam(RCO_ID_BUTTON_TOOLBAR_NEXT));
+		static_cast<AccountBindPs3SignIn *>(userData)->UpdatePasswordFromText(text);
 	}
 }
 
@@ -1114,8 +1164,8 @@ void AccountBindPs3SignUp::OnPageShown(const IDParam &pageId, ui::Widget *root)
 	ui::Widget *label = root->FindChild(cmIdParam(RCO_ID_TEXT_SIGNIN_ID_LABEL), 0);
 	if (label != NULL) {
 		label->AddEventListener(ui::Handler::CB_STATE_READY,
-					new ui::EventCBListener(layoutSignInIdText, valueText));
-		layoutSignInIdText(ui::Handler::CB_STATE_READY, label, NULL, valueText);
+					new ui::EventCBListener(layoutSignUpIdText, valueText));
+		layoutSignUpIdText(ui::Handler::CB_STATE_READY, label, NULL, valueText);
 	}
 }
 

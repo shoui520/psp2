@@ -204,8 +204,8 @@ static void cmLaunchGameDataDeferredCB(int32_t eventType, paf::ui::Handler *self
 	(void)self;
 	(void)e;
 	(void)userData;
-	if (g_cmBodyScene != NULL)
-		g_cmBodyScene->FindChild(paf::IDParam(0xA97AFCDAu), 0);
+	if (g_cmHeaderScene != NULL)
+		g_cmHeaderScene->FindChild(paf::IDParam(0xA97AFCDAu), 0);
 	cmHideBackButton(0.0f);
 	cmCloseCurrentPageCore(0);
 	cmLoadGameDataPlugin(0);
@@ -513,7 +513,7 @@ const CmStorageClickEntry g_cmStorageClickTable[11] = {
 };
 
 /* 0x81006d40 */
-static void cmOnBackButtonCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnBackButtonCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPageId.GetIDHash() == 0xE8F15A1Cu ||
 	    g_cmCurrentPageId.GetIDHash() == 0x71902819u) {
@@ -549,7 +549,7 @@ static void cmOnBackButtonCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void
 }
 
 /* 0x81006f86 */
-static void cmOnOpenStorageMgmtCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnOpenStorageMgmtCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (!g_cmHostSelectLoading && g_cmCurrentPage != NULL) {
 		g_cmStorageMgmtPending = true;
@@ -559,7 +559,7 @@ static void cmOnOpenStorageMgmtCB(int32_t, paf::ui::Handler *, paf::ui::Event *,
 }
 
 /* 0x81007240 */
-static void cmOnHostConnectCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnHostConnectCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (!g_cmHostSelectLoading && g_cmCurrentPage != NULL) {
 		cmShowBusyIndicator(350.0f, 1.0f);
@@ -572,7 +572,7 @@ static void cmOnHostConnectCB(int32_t, paf::ui::Handler *, paf::ui::Event *, voi
 }
 
 /* 0x810081d0 */
-static void cmOnSelectAppsCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnSelectAppsCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmShowWidgetHeld(g_cmCurrentPage);
@@ -583,7 +583,7 @@ static void cmOnSelectAppsCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void
 }
 
 /* 0x81007b28 */
-static void cmOnSelectVideoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnSelectVideoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmShowWidgetHeld(g_cmCurrentPage);
@@ -594,7 +594,7 @@ static void cmOnSelectVideoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, voi
 }
 
 /* 0x81007b5c */
-static void cmOnSelectMusicCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnSelectMusicCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmShowWidgetHeld(g_cmCurrentPage);
@@ -605,7 +605,7 @@ static void cmOnSelectMusicCB(int32_t, paf::ui::Handler *, paf::ui::Event *, voi
 }
 
 /* 0x81007b90 */
-static void cmOnSelectPhotoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnSelectPhotoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmShowWidgetHeld(g_cmCurrentPage);
@@ -616,7 +616,7 @@ static void cmOnSelectPhotoCB(int32_t, paf::ui::Handler *, paf::ui::Event *, voi
 }
 
 /* 0x81008136 */
-static void cmOnPsPlusExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnPsPlusExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmHideBackButton(0.0f);
@@ -629,7 +629,7 @@ static void cmOnPsPlusExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, vo
 }
 
 /* 0x810080ea */
-static void cmOnPsPlusImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnPsPlusImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmHideBackButton(0.0f);
@@ -642,7 +642,7 @@ static void cmOnPsPlusImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, vo
 }
 
 /* 0x81007db2 */
-static void cmOnPsPlusAutoUploadCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnPsPlusAutoUploadCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage == NULL)
 		return;
@@ -670,7 +670,7 @@ static void cmOnPsPlusAutoUploadCB(int32_t, paf::ui::Handler *, paf::ui::Event *
 }
 
 /* 0x81007f1a */
-static void cmOnPsPlusErrorHistoryCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnPsPlusErrorHistoryCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPage != NULL) {
 		cmHideBackButton(0.0f);
@@ -683,7 +683,7 @@ static void cmOnPsPlusErrorHistoryCB(int32_t, paf::ui::Handler *, paf::ui::Event
 }
 
 /* 0x81007f66 */
-static void cmShowAutoUploadHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmShowAutoUploadHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	const wchar_t *hStr = g_cmPlugin->GetString(paf::IDParam(0x54340D36u));
 	paf::wstring heading;
@@ -697,7 +697,7 @@ static void cmShowAutoUploadHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, 
 }
 
 /* 0x81008182 */
-static void cmOnBackupUtilityHostCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnBackupUtilityHostCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (!g_cmHostSelectLoading) {
 		cmHideBackButton(0.0f);
@@ -712,7 +712,7 @@ static void cmOnBackupUtilityHostCB(int32_t, paf::ui::Handler *, paf::ui::Event 
 }
 
 /* 0x81008204 */
-static void cmOnButtonExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnButtonExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPageId.GetIDHash() == 0x5E5BC488u) {
 		g_cmPendingAction = 1;
@@ -721,7 +721,7 @@ static void cmOnButtonExportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, vo
 }
 
 /* 0x810082fa */
-static void cmOnButtonImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnButtonImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	if (g_cmCurrentPageId.GetIDHash() == 0x5E5BC488u) {
 		g_cmPendingAction = 0;
@@ -730,7 +730,7 @@ static void cmOnButtonImportCB(int32_t, paf::ui::Handler *, paf::ui::Event *, vo
 }
 
 /* 0x810083ee */
-static void cmOnButtonBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnButtonBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 #if FW_TYPE_TOOL
 	cmShowTestKitDialog();
@@ -746,7 +746,7 @@ static void cmOnButtonBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, vo
 }
 
 /* 0x810083f6 */
-static void cmOnButtonRestoreCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnButtonRestoreCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 #if FW_TYPE_TOOL
 	cmShowTestKitDialog();
@@ -762,7 +762,7 @@ static void cmOnButtonRestoreCB(int32_t, paf::ui::Handler *, paf::ui::Event *, v
 }
 
 /* 0x810083fe */
-static void cmOnButtonDeleteBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmOnButtonDeleteBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 #if FW_TYPE_TOOL
 	cmShowTestKitDialog();
@@ -778,7 +778,7 @@ static void cmOnButtonDeleteBackupCB(int32_t, paf::ui::Handler *, paf::ui::Event
 }
 
 /* 0x81008406 */
-static void cmShowBackupUtilityHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
+void cmShowBackupUtilityHelp(int32_t, paf::ui::Handler *, paf::ui::Event *, void *)
 {
 	const wchar_t *hStr = g_cmPlugin->GetString(paf::IDParam(0x43B96AE4u));
 	paf::wstring heading;
@@ -790,27 +790,3 @@ static void cmShowBackupUtilityHelp(int32_t, paf::ui::Handler *, paf::ui::Event 
 		itemText.assign(mStr, sce_paf_wcslen(mStr));
 	g_cmInfoDialogId = cmShowInfoListDialog(heading, itemText);
 }
-
-/* 0x810cb300 */
-const CmPageEventEntry g_cmInitEventTable[] = {
-	{ 0xDA071F41u, cmOnButtonExportCB },
-	{ 0xA6A662A8u, cmOnButtonImportCB },
-	{ 0x90EB64ADu, cmOnButtonBackupCB },
-	{ 0x6C933F1Du, cmOnButtonRestoreCB },
-	{ 0x30FABC60u, cmOnButtonDeleteBackupCB },
-	{ 0x8EC26AC2u, cmShowBackupUtilityHelp },
-	{ 0xED4644EBu, cmOnOpenStorageMgmtCB },
-	{ 0x3B4614BFu, cmOnHostConnectCB },
-	{ 0x86F363C5u, cmOnSelectAppsCB },
-	{ 0x7ECF65A5u, cmOnSelectVideoCB },
-	{ 0x502C3EB9u, cmOnSelectMusicCB },
-	{ 0xCFBE99C0u, cmOnSelectPhotoCB },
-	{ 0xF23E3708u, cmOnPsPlusExportCB },
-	{ 0xCF1E1298u, cmOnPsPlusImportCB },
-	{ 0x20D590EBu, cmOnPsPlusAutoUploadCB },
-	{ 0xFDD22D87u, cmOnPsPlusErrorHistoryCB },
-	{ 0x686B2169u, cmShowAutoUploadHelp },
-	{ 0x054C2DA8u, cmOnBackupUtilityHostCB },
-	{ 0xA97AFCDAu, cmOnBackButtonCB },
-	{ 0x00000000u, NULL },
-};

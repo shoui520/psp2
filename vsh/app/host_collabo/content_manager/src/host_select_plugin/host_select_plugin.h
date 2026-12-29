@@ -16,10 +16,20 @@
 #include <graphics/surface/surface.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/handler.h>
+#include <common/main_thread_call_list.h>
 #include <std/string>
 #include <std/vector>
 
 #include "mtp_client/mtp_client_lib.h"
+
+namespace paf {
+namespace ui {
+class ListView;
+class Scene;
+class TextBox;
+class Widget;
+}
+}
 
 /* Host select internal error codes (0x81000001..0x81000006, verified in 0x81028f3a) */
 #define HS_ERROR_WRONG_PIN		((int)0x81000001u)
@@ -112,27 +122,41 @@ struct HostDeviceEntry {
 	void Assign(const HostSelectRawHost *src);
 };
 
-class HostListBase {
+class HostSelectContext;
+
+class HostListBaseCore {
 public:
-	HostListBase() : m_selectedIndex(-1) {}
-	virtual ~HostListBase();
+	HostListBaseCore() : m_selectedIndex(-1) {}
+	virtual ~HostListBaseCore() {}
+	virtual int GetCount() const = 0;
+	virtual const wchar_t *GetDisplayName(int index) const = 0;
+	virtual SceUInt32 GetIconHash(int index) const = 0;
+	virtual void SetSelectedIndex(int index);
+
+	int m_selectedIndex;
+};
+
+class HostListBase : public HostListBaseCore {
+public:
+	HostListBase() {}
+	virtual ~HostListBase() {}
 	virtual int GetCount() const;
 	virtual const wchar_t *GetDisplayName(int index) const;
 	virtual SceUInt32 GetIconHash(int index) const;
-	virtual void SetSelectedIndex(int index);
 	virtual void SelectByDeviceId(const HostSelectRawHost *raw);
 
-	void OnAddOnline(const HostSelectRawHost *raw);
 	void Clear();
 	void Add(const HostSelectRawHost *raw);
+	void Merge(HostListBase *other);
 	void SortByTimestamp();
 	void SortByName();
 	HostDeviceEntry *GetEntry(int index) const;
 	HostDeviceEntry *FindByDeviceId(const HostSelectRawHost *raw) const;
 
-	int m_selectedIndex;
 	paf::vector<HostDeviceEntry> m_entries;
 };
+
+bool hsIsUsbHostSelected(const HostSelectContext *context);
 
 /* 0x14-byte PIN input helper (0x8102c5cc, mirrors TextInputField) */
 struct HostPinInput {
@@ -152,7 +176,7 @@ struct HostPinInput {
 class HostRegisteredList {
 public:
 	HostRegisteredList();
-	virtual ~HostRegisteredList();
+	virtual ~HostRegisteredList() {}
 
 	int Refresh();
 	void Select(const HostDeviceEntry *entry);
@@ -165,7 +189,7 @@ public:
 class HostUnregisteredList {
 public:
 	HostUnregisteredList();
-	virtual ~HostUnregisteredList();
+	virtual ~HostUnregisteredList() {}
 
 	HostListBase m_list;
 };
@@ -174,7 +198,7 @@ public:
 class HostDeleteList {
 public:
 	HostDeleteList();
-	virtual ~HostDeleteList();
+	virtual ~HostDeleteList() {}
 
 	int Refresh();
 
@@ -188,7 +212,7 @@ public:
 		: m_entry(*entry), m_pin(HS_PIN_CODE_MAX_LEN, 0) {}
 	virtual ~HostSelectedDevice();
 
-	bool IsPinComplete() const { return m_pin.IsComplete(); }
+	bool IsPinComplete() const;
 
 	HostDeviceEntry m_entry;
 	HostPinInput m_pin;
@@ -217,6 +241,7 @@ public:
 	HostConnectionInfo();
 	virtual ~HostConnectionInfo();
 
+	int Update();
 	void SetNetHost(const HostSelectRawHost *raw);
 
 	int m_state;
@@ -228,6 +253,79 @@ class HostSelectCallback {
 public:
 	virtual ~HostSelectCallback() {}
 	virtual void Invoke(int result) = 0;
+};
+
+class HostSelectErrorCallback {
+public:
+	virtual ~HostSelectErrorCallback() {}
+	virtual void Invoke() = 0;
+};
+
+void hsPowerTickCallback(void *userData);
+
+class HsPowerTickGuard {
+public:
+	HsPowerTickGuard();
+	virtual ~HsPowerTickGuard();
+
+	void Enable();
+
+	bool m_active;
+};
+
+class HostSelectTextCallback {
+public:
+	virtual ~HostSelectTextCallback() {}
+	virtual void Invoke(const wchar_t *text) = 0;
+};
+
+template <class T>
+class HsPageEventListener : public paf::ui::EventListener {
+public:
+	typedef void (T::*Method)(paf::ui::EventListener *listener, int eventType,
+				  paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+
+	HsPageEventListener(T *target, Method method, int arg)
+		: m_target(target), m_method(method), m_arg(arg)
+	{
+	}
+
+	virtual int32_t Do(int32_t eventType, paf::ui::Handler *handler,
+			   paf::ui::Event *event)
+	{
+		if (m_killed)
+			return -1;
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(this, eventType, handler, event, m_arg);
+		return 0;
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_arg;
+};
+
+/* 0x18-byte IME text box wrapper (host_select_ui.cpp 0x8102bd7e..0x8102c138) */
+class HsImeTextBox {
+public:
+	HsImeTextBox();
+	virtual ~HsImeTextBox();
+
+	void Init(paf::ui::TextBox *textBox, HostPinInput *input,
+		  HostSelectTextCallback *callback);
+	void SyncFromField();
+	void OnEditBegin(paf::ui::EventListener *listener, int eventType,
+			 paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+	void OnEnterPressed(paf::ui::EventListener *listener, int eventType,
+			    paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+	void OnEditEnd(paf::ui::EventListener *listener, int eventType,
+		       paf::ui::Handler *handler, paf::ui::Event *event, int arg);
+
+	paf::ui::TextBox *m_textBox;
+	HostPinInput *m_input;
+	HostSelectTextCallback *m_callback;
+	int m_state;
+	bool m_flag;
 };
 
 class HostSelectJobListener {
@@ -312,6 +410,11 @@ void hsPageCloseAll();
 int hsTemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id,
 		   const paf::Plugin::TemplateOpenParam &param);
 
+int hsHostTypeTitleId(int hostType);
+SceUInt32 hsHostTypeTextureId(int hostType);
+int hsGetHostTitleId(const HostSelectContext *context);
+SceUInt32 hsGetHostTextureId(const HostSelectContext *context);
+
 /* UI subsystem (host_select_ui.cpp: 0x81027d3c..0x8102bbd2) */
 struct HsHeaderConfig {
 	const wchar_t *title;
@@ -329,6 +432,7 @@ public:
 	virtual ~HsHeaderListener();
 
 	void SetButtonText(int buttonId, const wchar_t *text);
+	void SetButtonEnabled(int buttonId, bool enable, bool immediate);
 	void Apply(const HsHeaderConfig *cfg);
 	paf::ui::Widget *GetButton(int buttonId);
 	void SetButtonKeycode(int buttonId, SceUInt32 keycode);
@@ -363,12 +467,12 @@ void hsHeaderSetTitle(paf::ui::Widget *widget, const wchar_t *title, float extra
 
 void hsBusyDialogInit();
 void hsBusyDialogTerm();
-int hsBusyDialogOpen(unsigned int mode, const wchar_t *message, HostSelectCallback *cb);
+int hsBusyDialogOpen(unsigned int mode, const paf::wstring &message, HostSelectCallback *cb);
 void hsBusyDialogClose(int result);
 
 void hsErrorDialogInit();
 void hsErrorDialogTerm();
-int hsErrorDialogOpen(int errorCode, HostSelectCallback *cb);
+int hsErrorDialogOpen(int errorCode, HostSelectErrorCallback *cb);
 void hsErrorDialogClose(int result);
 
 struct PopupListItemData;
@@ -399,6 +503,112 @@ public:
 	int m_result;
 };
 
+class HostSelectPageBase : public HostSelectStep {
+public:
+	explicit HostSelectPageBase(const paf::IDParam &pageId);
+	virtual ~HostSelectPageBase();
+
+	virtual void Enter(HostSelectCallback *callback);
+	virtual void Exit();
+	virtual void Cancel();
+	void ShowTransition();
+	void OnHideComplete(int eventId, paf::ui::Handler *widget, paf::ui::Event *event);
+
+	class HideTimerListener;
+
+	void HideTransition();
+	virtual void OnOpen();
+	virtual void CloseWithResult(int result);
+	virtual void OnSetup() = 0;
+
+	void ApplyHeader(HsHeaderListener &header, const wchar_t *title,
+			 const wchar_t *footerBack, const wchar_t *footerBtn1,
+			 const wchar_t *footerBtn2, bool showBack, bool showOption,
+			 HostSelectCallback *cb)
+	{
+		HsHeaderConfig cfg;
+		cfg.title = title;
+		cfg.footerBack = footerBack;
+		cfg.footerBtn1 = footerBtn1;
+		cfg.footerBtn2 = footerBtn2;
+		cfg.showBack = showBack;
+		cfg.showOption = showOption;
+		cfg.callback = cb;
+		header.Apply(&cfg);
+	}
+
+	virtual void UpdateTransition();
+	virtual void OnHeaderButton(int buttonId, int param = 0);
+
+	paf::IDParam m_pageId;
+	paf::ui::Scene *m_scene;
+};
+
+class HsPinInputPage : public HostSelectPageBase {
+public:
+	explicit HsPinInputPage(int mode);
+	virtual void Exit();
+	virtual void OnSetup();
+	virtual void UpdateTransition();
+	virtual void OnHeaderButton(int buttonId, int param = 0);
+
+	void OnRegistered(int result, int param);
+	void OnPinSubmitted(int result, int param);
+	void OnErrorClosed(int result);
+	void OnRegisterStopped(int result, int param);
+	void OnTextChanged(const wchar_t *text, int param);
+
+	int m_mode;
+	HsHeaderListener m_header;
+	HsImeTextBox m_ime;
+	HostSelectedDevice *m_device;
+	int m_retryCount;
+	bool m_registering;
+};
+
+class CmaUrlPage : public HostSelectPageBase {
+public:
+	CmaUrlPage();
+	virtual void OnSetup();
+
+	HsHeaderListener m_header;
+};
+
+class HsConnectGuidePage : public HostSelectPageBase {
+public:
+	HsConnectGuidePage();
+	virtual void Exit();
+	virtual void OnSetup();
+	virtual void UpdateTransition();
+	void OnConnectClick(paf::ui::EventListener *listener, int eventType,
+			    paf::ui::Handler *handler, paf::ui::Event *event,
+			    int arg);
+	void OnStopDiscoveryDone(int result, int param);
+
+	HsHeaderListener m_header;
+	bool m_needStopDiscovery;
+};
+
+class HsDeleteListPage : public HostSelectPageBase {
+public:
+	HsDeleteListPage();
+	virtual void OnSetup();
+	virtual void OnHeaderButton(int buttonId, int param = 0);
+	virtual void OnDeleteConfirm(int result, int param);
+
+	void UpdateSelectAllButton(bool immediate);
+	void SetupListWidget(paf::ui::ListView *listWidget, HostListBase *listSource);
+	void SetupItemWidget(paf::ui::Widget *widget, int index, int param);
+	void OnItemClicked(int index, int param);
+	void OnDeleted(int result, int param);
+
+	HsHeaderListener m_header;
+	paf::ui::ListView *m_listWidget;
+	HostListBase *m_listSource;
+	bool m_allSelected;
+	bool m_noneSelected;
+};
+
 class HostSelectState {
 public:
 	HostSelectState() : m_step(NULL) {}
@@ -417,7 +627,7 @@ public:
 	void Start(HostSelectCallback *callback);
 	void Cancel();
 	void Finish();
-	void OnStateFinished(int result);
+	void OnStateFinished(int result, int param);
 
 	HostSelectCallback *m_callback;
 	HostSelectState *m_state;
@@ -425,6 +635,7 @@ public:
 };
 
 /* Model singleton helpers (0x8102bdb8..0x8102c8fa) */
+void hsInitHostSelect();
 void hsCreateContext();
 void hsDestroyContext();
 void hsCreateConnInfo();

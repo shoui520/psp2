@@ -20,6 +20,7 @@
 #include <kernel/threadmgr.h>
 #include <job/job.h>
 #include <common/char_encoding.h>
+#include <common/encoded_string.h>
 #include <common/main_thread_call_list.h>
 #include <common/shared_ptr.h>
 #include <thread/thread.h>
@@ -27,6 +28,7 @@
 #include <widget/core/widget.h>
 #include <widget/w_button_base.h>
 #include <widget/w_text_box.h>
+#include <widget/w_camera.h>
 #include <widget/w_progress_bar.h>
 #include <std/stdio.h>
 #include "msg_dialog_util.h"
@@ -52,6 +54,9 @@ int scePowerIsPowerOnline(void);
 int scePowerGetBatteryLifePercent(void);
 int sceAppMgrDestroyOtherApp(void);
 int SceBackupRestore_5FFEA932(const char *name);
+int SceBackupRestore_1050BE90(SceUInt64 *freeSpace, int *available);
+int SceBackupRestore_FA62A9BB(SceUInt64 *size);
+int SceBackupRestore_ABEA73FF(const char *name, bool *hasIoError, const char *additionalInf);
 paf::vector<RestoreError> *SceBackupRestore_44EF1A4D(void);
 int scePowerIsRequest(void);
 int scePowerCancelRequest(void);
@@ -59,6 +64,7 @@ int SceShellUtil_636544FB(int mode);
 }
 
 void shellSizeText(paf::wstring *text, SceUInt64 size);
+void shellSizeTextKb(paf::wstring *text, SceUInt32 sizeKb);
 
 static paf::Plugin *s_backupPlugin = NULL;
 static paf::ui::Scene *s_backupPage = NULL;
@@ -70,6 +76,9 @@ static bool s_backupCancelRequested = false;
 static bool s_restoreStarted = false;
 static bool s_backupSilentCancel = false;
 static BackupImageEntry s_activeImage;
+static SceUInt64 s_backupRequiredSize = 0;
+static SceUInt64 s_backupAvailableSize = 0;
+static int s_backupHostFreeAvailable = 0;
 static const int CM_RESTORE_ERROR_NO_SPACE = static_cast<int>(0x80105C0Du);
 static int s_powerTickCounter = 0;
 static int s_lastRemainMs = -1;
@@ -89,6 +98,87 @@ static void cmBackupRestartExecCB(int32_t eventType, paf::ui::Handler *self,
 				  paf::ui::Event *e, void *userData);
 static void cmBackupCancelFooterCB(int32_t eventType, paf::ui::Handler *self,
 				   paf::ui::Event *e, void *userData);
+static int cmCloseActiveDialogSync(void *arg);
+static void cmBackupHideWidget(paf::ui::Widget *widget, float time, float delay);
+static void cmBackupCancelResult(int result);
+static void cmBackupCancelCB(int32_t eventType, paf::ui::Handler *self,
+			     paf::ui::Event *e, void *arg);
+static void cmBackupStartCallback(int32_t eventType, paf::ui::Handler *self,
+				  paf::ui::Event *e, void *userData);
+static void cmBackupPrepareCallback(int32_t eventType, paf::ui::Handler *self,
+				    paf::ui::Event *e, void *userData);
+static void cmOnTextBoxEvent(int32_t eventType, paf::ui::Handler *self,
+			     paf::ui::Event *e, void *userData);
+
+class CmBackupJob;
+class CmBackupPrepareJob;
+
+/* 0x81001f86 */
+static int cmCloseActiveDialogSync(void *arg)
+{
+	(void)arg;
+	cmCloseActiveDialog();
+	return 0;
+}
+
+/* 0x81090210 */
+static void cmBackupHideWidget(paf::ui::Widget *widget, float time, float delay)
+{
+	widget->Hide(time, delay);
+}
+
+/* 0x81002dea */
+static void cmOnTextBoxEvent(int32_t eventType, paf::ui::Handler *self,
+			     paf::ui::Event *e, void *userData)
+{
+	(void)e;
+	(void)userData;
+	paf::ui::TextBox *textBox = NULL;
+	if (self != NULL && static_cast<paf::ui::Widget *>(self)->IsInherit(paf::ui::TextBox::TypeName()))
+		textBox = static_cast<paf::ui::TextBox *>(self);
+	if (eventType > 0x10000008) {
+		if (eventType == 0x1000000B && textBox != NULL)
+			textBox->EndEdit();
+	} else if (eventType > 0x10000006) {
+		if (eventType <= 0x10000007) {
+			if (textBox != NULL) {
+				paf::ui::Camera *camera = textBox->GetCamera();
+				paf::math::v4 off(0.0f, 0.0f, 0.0f, 0.0f);
+				paf::math::v4 pos = camera->GetPos(1, NULL, off);
+				pos.set_y(pos.extract_y() - 228.0f);
+				paf::Timer *timer = new paf::Timer(200.0f, paf::Timer::FUNC_ANGULAR,
+								   0, -1, NULL);
+				camera->SetPos(pos, timer, 0x10000, 2, 0.0f, NULL, NULL);
+				paf::ui::Widget *button = cmGetFooterButton(1);
+				if (button != NULL)
+					cmHideFooterButtonImmediate(button);
+				button = cmGetFooterButton(2);
+				if (button != NULL)
+					cmHideFooterButtonImmediate(button);
+			}
+		} else if (textBox != NULL) {
+			paf::wstring str;
+			textBox->GetString(str);
+			paf::ui::Widget *button = cmGetFooterButton(1);
+			if (button != NULL) {
+				if (str.length() != 0)
+					cmShowFooterButtonImmediate(button);
+				else
+					cmHideFooterButtonImmediate(button);
+			}
+			button = cmGetFooterButton(2);
+			if (button != NULL)
+				cmShowFooterButtonImmediate(button);
+			paf::ui::Camera *camera = textBox->GetCamera();
+			paf::math::v4 off(0.0f, 0.0f, 0.0f, 0.0f);
+			paf::math::v4 pos = camera->GetPos(1, NULL, off);
+			pos.set_y(pos.extract_y() + 228.0f);
+			paf::Timer *timer = new paf::Timer(200.0f, paf::Timer::FUNC_ANGULAR,
+							   0, -1, NULL);
+			camera->SetPos(pos, timer, 0x10000, 2, 0.0f, NULL, NULL);
+		}
+	}
+}
 
 /* 0x81001f90 */
 static void cmBackupPowerTick(void *userData)
@@ -384,7 +474,7 @@ void cmBackupProgressTimerCB(int32_t eventType, paf::ui::Handler *self,
 {
 	(void)eventType;
 	(void)e;
-	if (!s_backupCanceled) {
+	if (!s_backupCancelRequested) {
 		if (userData == NULL)
 			cmBackupCalcRemainingMs(0.0f, true);
 		float progress = 0.0f;
@@ -405,7 +495,7 @@ void cmRestoreProgressTimerCB(int32_t eventType, paf::ui::Handler *self,
 {
 	(void)eventType;
 	(void)e;
-	if (!s_backupCanceled) {
+	if (!s_backupCancelRequested) {
 		if (userData == NULL)
 			cmBackupCalcRemainingMs(0.0f, true);
 		float progress = 0.0f;
@@ -427,7 +517,7 @@ static void cmOnRestoreUpdateResult(int, void *)
 
 static void cmOnRestoreUpdateUnloaded(const char *)
 {
-	if (!s_backupCanceled) {
+	if (!s_backupCancelRequested) {
 		paf::ui::Widget *btn = cmGetFooterButton(1);
 		if (btn != NULL)
 			cmShowFooterButton(btn);
@@ -582,6 +672,56 @@ static int cmCheckUnsyncedTrophies(void)
 	return hasUnsynced != 0 ? 1 : 0;
 }
 
+class __attribute__((aligned(8))) CmBackupJob : public paf::job::JobItem {
+public:
+	__attribute__((always_inline)) CmBackupJob()
+		: paf::job::JobItem("SceContentManagerJob", NULL),
+		  m_plugin(s_backupPlugin), m_page(s_backupPage), m_reserved(0)
+	{
+		paf::ui::Widget *button = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
+		if (button != NULL)
+			cmHideFooterButtonImmediate(button);
+		button = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+		if (button != NULL)
+			cmHideFooterButtonImmediate(button);
+		cmReleaseFooterFocus();
+	}
+
+	virtual ~CmBackupJob() {}
+	virtual int32_t Run();
+	virtual void Finish(int32_t result);
+
+private:
+	paf::Plugin *m_plugin;
+	paf::ui::Scene *m_page;
+	int m_reserved;
+	bool m_hasIoError;
+};
+
+class CmBackupPrepareJob : public paf::job::JobItem {
+public:
+	__attribute__((always_inline)) CmBackupPrepareJob()
+		: paf::job::JobItem("SceContentManagerJob", NULL),
+		  m_plugin(s_backupPlugin), m_page(s_backupPage), m_onComplete(NULL),
+		  m_reserved(0)
+	{
+		paf::ui::Widget *message = m_page->FindChild(paf::IDParam(0xB6DBD94Du), 0);
+		if (message != NULL)
+			message->Hide(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+				      NULL, 0.0f);
+	}
+
+	virtual ~CmBackupPrepareJob() {}
+	virtual int32_t Run();
+	virtual void Finish(int32_t result);
+
+private:
+	paf::Plugin *m_plugin;
+	paf::ui::Scene *m_page;
+	void (*m_onComplete)(int);
+	int m_reserved;
+};
+
 class CmBackupCheckTrophyJob : public paf::job::JobItem {
 public:
 	CmBackupCheckTrophyJob(paf::Plugin *plugin, paf::ui::Scene *page)
@@ -604,41 +744,50 @@ public:
 
 	virtual void Finish(int32_t result)
 	{
-		if (result < 0) {
-			cmBackupFinishUI(result);
-			return;
+		if (result >= 0) {
+			if (result > 0) {
+				paf::ui::Widget *msg = m_page->FindChild(paf::IDParam(0xB6DBD94Du), 0);
+				if (msg != NULL) {
+					const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0xE1E984D7u));
+					paf::wstring ws;
+					if (str != NULL)
+						ws.assign(str, sce_paf_wcslen(str));
+					cmSetTextAndFitHeight(static_cast<paf::ui::Text *>(msg), ws);
+				}
+				cmOpenFooter(m_page, 320.0f);
+				paf::ui::Widget *nextBtn = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
+				if (nextBtn != NULL) {
+					const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x1EFC6CBEu));
+					paf::wstring ws;
+					if (str != NULL)
+						ws.assign(str, sce_paf_wcslen(str));
+					nextBtn->SetString(ws);
+					nextBtn->AddEventListener(0x10000008,
+								  new paf::ui::EventCBListener(cmBackupPrepareCallback, m_page),
+								  true);
+					cmShowFooterButton(nextBtn);
+				}
+				paf::ui::Widget *cancelBtn = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+				if (cancelBtn != NULL) {
+					cancelBtn->AddEventListener(0x10000008,
+								    new paf::ui::EventCBListener(cmBackupCancelFooterCB, NULL),
+								    true);
+					cmShowFooterButton(cancelBtn);
+				}
+				cmUpdateFooterFocusLinks(false);
+			}
+			if (result == 0) {
+				paf::common::SharedPtr<paf::job::JobItem> job(new CmBackupPrepareJob());
+				paf::job::JobQueue::default_queue->Enqueue(job);
+			}
+			if (m_onComplete != NULL)
+				m_onComplete(result);
+		} else {
+			cmCloseFooter(0.0f);
+			cmUnlockPsButton();
+			if (s_backupFinishCB != NULL)
+				s_backupFinishCB(result);
 		}
-		if (result > 0) {
-			paf::ui::Widget *msg = m_page->FindChild(paf::IDParam(0xB6DBD94Du), 0);
-			if (msg != NULL) {
-				const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0xE1E984D7u));
-				paf::wstring ws;
-				if (str != NULL)
-					ws.assign(str, sce_paf_wcslen(str));
-				cmSetTextAndFitHeight(static_cast<paf::ui::Text *>(msg), ws);
-			}
-			cmOpenFooter(m_page, 320.0f);
-			paf::ui::Widget *nextBtn = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
-			if (nextBtn != NULL) {
-				const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x1EFC6CBEu));
-				paf::wstring ws;
-				if (str != NULL)
-					ws.assign(str, sce_paf_wcslen(str));
-				nextBtn->SetString(ws);
-				cmShowFooterButton(nextBtn);
-			}
-			paf::ui::Widget *cancelBtn = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
-			if (cancelBtn != NULL) {
-				cancelBtn->AddEventListener(0x10000008,
-							    new paf::ui::EventCBListener(cmBackupCancelFooterCB, NULL),
-							    true);
-				cmShowFooterButton(cancelBtn);
-			}
-			cmUpdateFooterFocusLinks(false);
-		}
-		(void)m_plugin;
-		if (m_onComplete != NULL)
-			m_onComplete(result);
 	}
 
 private:
@@ -665,6 +814,554 @@ static void cmRestoreCancelCB(int32_t, paf::ui::Handler *self, paf::ui::Event *,
 	cmHideFooterButtonImmediate(static_cast<paf::ui::Widget *>(self));
 	paf::wstring question(s_backupPlugin->GetString(paf::IDParam(0x699CB777u)));
 	cmShowWaitDialogWithCallback(question, reinterpret_cast<void (*)(int)>(arg));
+}
+
+static void cmBackupCancelResult(int result)
+{
+	if (result == 4) {
+		if (SceBackupRestore_9FDDEAFD() == 0)
+			cmShowWaitDialog();
+	} else if (result == 5) {
+		paf::ui::Widget *button = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+		if (button != NULL)
+			cmShowFooterButtonImmediate(button);
+	}
+}
+
+static void cmBackupCancelCB(int32_t eventType, paf::ui::Handler *self,
+			     paf::ui::Event *e, void *arg)
+{
+	(void)eventType;
+	(void)e;
+	cmHideFooterButtonImmediate(static_cast<paf::ui::Widget *>(self));
+	const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x9F0E1923u));
+	paf::wstring question;
+	if (str != NULL)
+		question.assign(str, sce_paf_wcslen(str));
+	cmShowWaitDialogWithCallback(question, reinterpret_cast<void (*)(int)>(arg));
+}
+
+static void cmBackupStartCallback(int32_t eventType, paf::ui::Handler *self,
+				  paf::ui::Event *e, void *userData)
+{
+	(void)eventType;
+	(void)e;
+	(void)userData;
+	cmHideFooterButtonImmediate(static_cast<paf::ui::Widget *>(self));
+	paf::common::SharedPtr<paf::job::JobItem> job(new CmBackupJob());
+	paf::job::JobQueue::default_queue->Enqueue(job);
+}
+
+static void cmBackupPrepareCallback(int32_t eventType, paf::ui::Handler *self,
+				    paf::ui::Event *e, void *userData)
+{
+	(void)eventType;
+	(void)e;
+	(void)userData;
+	cmHideFooterButtonImmediate(static_cast<paf::ui::Widget *>(self));
+	cmCloseFooter(0.0f);
+	paf::common::SharedPtr<paf::job::JobItem> job(new CmBackupPrepareJob());
+	paf::job::JobQueue::default_queue->Enqueue(job);
+}
+
+int32_t CmBackupPrepareJob::Run()
+{
+	if (scePowerIsPowerOnline() <= 0 && scePowerGetBatteryLifePercent() <= 35) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x164188BFu));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		paf::thread::SyncCall::main_thread_synccall.Call(cmShowMessageSync, &message);
+		if (IsCanceled())
+			return -2;
+	}
+	g_cmBackupActive = true;
+	if (!cmHasActiveDialog(-1))
+		paf::thread::SyncCall::main_thread_synccall.Call(cmShowWaitDialogSync, NULL);
+	SceUInt8 info[28];
+	int result = cmMtpGetHostStorageSize(6, info);
+	if (result != 0) {
+		if (result == CM_ERROR_HOST_STORAGE_ERROR)
+			paf::thread::SyncCall::main_thread_synccall.Call(
+				cmShowBackupErrorSync,
+				reinterpret_cast<void *>(static_cast<intptr_t>(result)));
+		return -2;
+	}
+	result = cmBackupParseList(&g_cmBackupList);
+	if (result < 0)
+		return result;
+	cmBackupSortList(&g_cmBackupList);
+	SceUInt64 freeSpace = 0;
+	int available = 0;
+	result = SceBackupRestore_1050BE90(&freeSpace, &available);
+	if (result != 0)
+		return result;
+	SceUInt64 required = 0;
+	result = SceBackupRestore_FA62A9BB(&required);
+	if (result != 0)
+		return result;
+	s_backupAvailableSize = freeSpace;
+	s_backupHostFreeAvailable = available;
+	s_backupRequiredSize = required;
+	paf::thread::SyncCall::main_thread_synccall.Call(cmCloseActiveDialogSync, NULL);
+	g_cmBackupActive = false;
+	const wchar_t *str = m_plugin->GetString(paf::IDParam(0x38728B58u));
+	paf::wstring question;
+	if (str != NULL)
+		question.assign(str, sce_paf_wcslen(str));
+	if (paf::thread::SyncCall::main_thread_synccall.Call(cmShowYesNoDialogSync, &question) != 4 ||
+	    IsCanceled())
+		return -2;
+	result = sceAppMgrDestroyOtherApp();
+	if (result != 0)
+		return result;
+	cmReleaseFooterFocus();
+	cmLockPsButton();
+	return 0;
+}
+
+void CmBackupPrepareJob::Finish(int32_t result)
+{
+	if (cmHasActiveDialog(-1) != 0) {
+		cmCloseActiveDialog();
+		g_cmBackupActive = false;
+	}
+	if (IsCanceled())
+		return;
+	if (result == -2) {
+		cmCloseFooter(0.0f);
+		cmUnlockPsButton();
+		if (s_backupFinishCB != NULL)
+			s_backupFinishCB(result);
+		return;
+	}
+	if (result != 0) {
+		cmShowErrorDialog(result, s_backupHostType);
+		cmCloseFooter(0.0f);
+		cmUnlockPsButton();
+		if (s_backupFinishCB != NULL)
+			s_backupFinishCB(result);
+		if (m_onComplete != NULL)
+			m_onComplete(result);
+		return;
+	}
+	cmOpenFooter(m_page, 0.0f);
+	paf::ui::Widget *widget = m_page->FindChild(paf::IDParam(0xFCA38109u), 0);
+	if (widget != NULL) {
+		paf::wstring text;
+		shellSizeText(&text, s_backupRequiredSize);
+		widget->SetString(text);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0xBBE4F7DFu), 0);
+	if (widget != NULL) {
+		paf::wstring text;
+		shellSizeTextKb(&text, static_cast<uint32_t>(s_backupAvailableSize >> 10));
+		widget->SetString(text);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0xDAEA8DC8u), 0);
+	if (widget != NULL) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x63B78BCEu));
+		paf::wstring text;
+		if (str != NULL)
+			text.assign(str, sce_paf_wcslen(str));
+		widget->SetString(text);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	static const uint32_t labelIds[3] = {0xA66F00CEu, 0xB2910D55u, 0xCF37EE1Eu};
+	for (int i = 0; i < 3; ++i) {
+		widget = m_page->FindChild(paf::IDParam(labelIds[i]), 0);
+		if (widget == NULL)
+			continue;
+		paf::wstring original;
+		widget->GetString(original, 0);
+		paf::wstring space;
+		space.assign(L" ", 1);
+		widget->SetString(space, 0);
+		cmSetTextAndAutoFit(static_cast<paf::ui::Text *>(widget), original, NULL);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	paf::ui::Widget *footer = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
+	if (footer != NULL) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x6F48C5CEu));
+		paf::wstring text;
+		if (str != NULL)
+			text.assign(str, sce_paf_wcslen(str));
+		footer->SetString(text);
+		footer->AddEventListener(0x10000008,
+					 new paf::ui::EventCBListener(cmBackupStartCallback, NULL),
+					 true);
+		cmShowFooterButton(footer);
+	}
+	footer = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+	if (footer != NULL) {
+		footer->AddEventListener(0x10000008,
+					 new paf::ui::EventCBListener(cmBackupCancelFooterCB, NULL),
+					 true);
+		cmShowFooterButton(footer);
+	}
+	cmResizeOkCancelButtons();
+	paf::ui::Widget *boxWidget = m_page->FindChild(paf::IDParam(0xC930C8F2u), 0);
+	paf::ui::TextBox *textBox = NULL;
+	if (boxWidget != NULL && boxWidget->IsInherit(paf::ui::TextBox::TypeName()))
+		textBox = static_cast<paf::ui::TextBox *>(boxWidget);
+	if (textBox != NULL) {
+		{
+			paf::datetime::DateTime now = paf::datetime::DateTime::Now();
+			s_activeImage.imageSize = s_backupRequiredSize;
+			for (int n = 1; n < 99; ++n) {
+				sce_paf_snprintf(s_activeImage.name, sizeof(s_activeImage.name) - 1,
+						 "%04d%02d%02d%02d%02d-%02d",
+						 now.m_year, now.m_month, now.m_day,
+						 now.m_hour, now.m_minute, n);
+				bool duplicate = false;
+				for (int i = 0; i < g_cmBackupList.count; ++i) {
+					if (sce_paf_strncmp(s_activeImage.name,
+							    g_cmBackupList.entries[i].id, 0x40) == 0) {
+						duplicate = true;
+						break;
+					}
+				}
+				if (!duplicate)
+					break;
+			}
+		}
+		paf::string nameUtf8(s_activeImage.name);
+		paf::wstring nameWide;
+		paf::common::Utf8ToUtf16(nameUtf8, &nameWide, 0);
+		paf::ui::TextBox::ImeParam param;
+		textBox->GetImeParam(param);
+		textBox->SetImeParam(param);
+		textBox->SetString(nameWide);
+		static const uint32_t events[3] = {0x1000000Bu, 0x10000008u, 0x10000007u};
+		for (int i = 0; i < 3; ++i) {
+			textBox->DeleteEventCallback(events[i], NULL, NULL);
+			textBox->AddEventListener(events[i],
+						  new paf::ui::EventCBListener(cmOnTextBoxEvent, m_page),
+						  true);
+		}
+		textBox->Show(0xFF, NULL, NULL, 0.0f);
+	}
+	cmUpdateFooterFocusLinks(false);
+	if (m_onComplete != NULL)
+		m_onComplete(result);
+}
+
+int32_t CmBackupJob::Run()
+{
+	paf::thread::SyncCall::main_thread_synccall.Call(cmShowWaitDialogSync, NULL);
+	int count = g_cmBackupList.count;
+	int oldestIdx = 0;
+	SceUInt64 oldestId = 0;
+	for (int i = 0; i < count; ++i) {
+		SceUInt64 id = 0;
+		cmBackupParseUint64(g_cmBackupList.entries[i].id, &id);
+		if (i == 0) {
+			oldestId = id;
+		} else if (id < oldestId) {
+			oldestIdx = i;
+			oldestId = id;
+		}
+	}
+	if (s_backupHostFreeAvailable != 0 && (s_backupRequiredSize >> 32) != 0) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x1757778Au));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		paf::thread::SyncCall::main_thread_synccall.Call(cmShowMessageSync, &message);
+		return -2;
+	}
+	SceUInt64 available = s_backupAvailableSize;
+	if (count >= 10)
+		available += g_cmBackupList.entries[oldestIdx].imageSize;
+	if (s_backupRequiredSize > available) {
+		uint32_t msgId = 0xB6B97D69u;
+		if (s_backupHostType == 1)
+			msgId = 0x9A272FCCu;
+		else if (s_backupHostType == 3)
+			msgId = 0xC83924D4u;
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(msgId));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		paf::thread::SyncCall::main_thread_synccall.Call(cmShowMessageSync, &message);
+		return -2;
+	}
+	if (count >= 10) {
+		if (paf::thread::SyncCall::main_thread_synccall.Call(
+			    cmShowBackupDetailDialogSync, &g_cmBackupList.entries[oldestIdx]) != 4)
+			return -2;
+		if (SceBackupRestore_C6B3E0A0(g_cmBackupList.entries[oldestIdx].id) != 0)
+			return -2;
+	}
+	paf::datetime::DateTime now = paf::datetime::DateTime::Now();
+	BackupImageEntry image;
+	image.imageSize = s_backupRequiredSize;
+	for (int n = 1; n < 99; ++n) {
+		sce_paf_snprintf(image.name, sizeof(image.name) - 1,
+				 "%04d%02d%02d%02d%02d-%02d",
+				 now.m_year, now.m_month, now.m_day, now.m_hour, now.m_minute, n);
+		bool duplicate = false;
+		for (int i = 0; i < count; ++i) {
+			if (sce_paf_strncmp(image.name, g_cmBackupList.entries[i].id, 0x40) == 0) {
+				duplicate = true;
+				break;
+			}
+		}
+		if (!duplicate)
+			break;
+	}
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	paf::ui::Widget *widget = m_page->FindChild(paf::IDParam(0xDAEA8DC8u), 0);
+	if (widget != NULL)
+		cmBackupHideWidget(widget, 350.0f, 0.0f);
+	widget = m_page->FindChild(paf::IDParam(0xA66F00CEu), 0);
+	if (widget != NULL)
+		cmBackupHideWidget(widget, 350.0f, 0.0f);
+	static const uint32_t hideIds[5] = {
+		0xB2910D55u, 0xCF37EE1Eu, 0xFCA38109u, 0xBBE4F7DFu, 0xC930C8F2u
+	};
+	for (int i = 0; i < 5; ++i) {
+		widget = m_page->FindChild(paf::IDParam(hideIds[i]), 0);
+		if (widget != NULL)
+			widget->Hide(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR,
+							  0, -1, NULL), NULL, 0.0f);
+	}
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	cmLockSystemForTransfer();
+	sceKernelPowerLock(SCE_KERNEL_POWER_TICK_DEFAULT);
+	paf::common::MainThreadCallList::Register(cmBackupPowerTick, NULL);
+	cmSaveAndEnableWireless();
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	float boxY = 0.0f;
+	widget = m_page->FindChild(paf::IDParam(0xDAEA8DC8u), 0);
+	if (widget != NULL) {
+		uint32_t msgId = cmMtpGetHostMode() == 2 ? 0x536ED3E9u : 0x84985BF5u;
+		float textHeight = 0.0f;
+		cmMeasureWrappedTextHeight(s_backupPlugin, m_page, 0xDAEA8DC8u, msgId, &textHeight);
+		if (textHeight > 0.0f)
+			boxY = -(textHeight + 128.0f + 52.0f);
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(msgId));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		widget->SetString(message);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0xA6B045A1u), 0);
+	if (widget != NULL && boxY < 0.0f) {
+		paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+		if (boxY < widget->GetPos(0, NULL, zero).extract_y()) {
+			paf::math::v4 pos = widget->GetPos(0, NULL, zero);
+			pos.set_y(boxY);
+			widget->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		}
+	}
+	widget = m_page->FindChild(paf::IDParam(0x026B1BB7u), 0);
+	paf::ui::ProgressBar *bar = NULL;
+	if (widget != NULL && widget->IsInherit(paf::ui::ProgressBar::TypeName()))
+		bar = static_cast<paf::ui::ProgressBar *>(widget);
+	if (bar != NULL) {
+		bar->SetMaxValue(1.0f);
+		bar->SetValue(0.0f, false, paf::ui::ProgressBar::BAR_FORE);
+		bar->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			  NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0x851D404Du), 0);
+	paf::ui::Text *sizeText = NULL;
+	if (widget != NULL && widget->IsInherit(paf::ui::Text::TypeName()))
+		sizeText = static_cast<paf::ui::Text *>(widget);
+	if (sizeText != NULL) {
+		paf::wstring label;
+		paf::wstring size;
+		shellSizeText(&size, 0);
+		label.append(size.c_str(), size.length());
+		label.append(L"/", 1);
+		shellSizeText(&size, s_activeImage.imageSize);
+		label.append(size.c_str(), size.length());
+		sizeText->SetString(label);
+		sizeText->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			       NULL, 0.0f);
+	}
+	cmCloseActiveDialog();
+	paf::ui::Widget *button = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
+	if (button != NULL)
+		cmHideFooterButton(button);
+	button = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+	if (button != NULL) {
+		button->AddEventListener(0x10000008,
+					 new paf::ui::EventCBListener(
+						 cmBackupCancelCB,
+						 reinterpret_cast<void *>(cmBackupCancelResult)),
+					 true);
+		button->SetTimerListener(0x01000001, 350.0f,
+					 new paf::ui::EventCBListener(cmBackupShowButtonDelayedCB, button));
+	}
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	m_page->SetTimerListener(0x01000000, 500.0f,
+				 new paf::ui::EventCBListener(cmBackupProgressTimerCB, NULL));
+	paf::datetime::DateTime stamp1 = paf::datetime::DateTime::Now();
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	widget = m_page->FindChild(paf::IDParam(0xC930C8F2u), 0);
+	paf::ui::TextBox *textBox = NULL;
+	if (widget != NULL && widget->IsInherit(paf::ui::TextBox::TypeName()))
+		textBox = static_cast<paf::ui::TextBox *>(widget);
+	char additionalInf[0xC1];
+	sce_paf_memset(additionalInf, 0, sizeof(additionalInf));
+	if (textBox != NULL) {
+		paf::wstring str;
+		textBox->GetString(str);
+		paf::common::EncodedString encoded1;
+		paf::common::EncodedString encoded2;
+		ScePafMisc_7709D1B2(&encoded1, str, 2);
+		const char *utf8 = ScePafMisc_A7C6AF5C(&encoded1);
+		ScePafMisc_7709D1B2(&encoded2, str, 2);
+		size_t len = ScePafMisc_40753A45(&encoded2);
+		sce_paf_strncpy(additionalInf, utf8, len);
+		ScePafMisc_B45A7521(&encoded2);
+		ScePafMisc_B45A7521(&encoded1);
+	}
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	bool hasIoError = false;
+	int result = SceBackupRestore_ABEA73FF(image.name, &hasIoError, additionalInf);
+	paf::thread::RMutex::main_thread_mutex.Lock();
+	m_page->KillTimer(0x01000000);
+	paf::thread::RMutex::main_thread_mutex.Unlock();
+	paf::datetime::DateTime stamp2 = paf::datetime::DateTime::Now();
+	if (result == 0) {
+		cmBackupUpdateProgress(m_page, 1.0f, 0);
+		result = cmBackupParseList(&g_cmBackupList);
+		if (result == 0) {
+			int index = -1;
+			int listCount = g_cmBackupList.count;
+			if (listCount > 0) {
+				size_t nameLen = sce_paf_strlen(image.name);
+				for (int i = 0; i < listCount; ++i) {
+					if (sce_paf_strncmp(image.name,
+							    g_cmBackupList.entries[i].id,
+							    nameLen) == 0) {
+						index = i;
+						break;
+					}
+				}
+			}
+			if (index >= 0)
+				image.imageSize = g_cmBackupList.entries[index].imageSize;
+			sce_paf_strncpy(image.title, additionalInf, sizeof(image.title) - 1);
+			s_activeImage = image;
+			m_hasIoError = hasIoError;
+		}
+	}
+	cmRestoreWireless();
+	paf::common::MainThreadCallList::Unregister(cmBackupPowerTick, NULL);
+	if (scePowerIsRequest() > 0)
+		scePowerCancelRequest();
+	sceKernelPowerUnlock(SCE_KERNEL_POWER_TICK_DEFAULT);
+	cmUnlockSystemForTransfer();
+	(void)stamp1;
+	(void)stamp2;
+	if (IsCanceled())
+		return -2;
+	return result;
+}
+
+void CmBackupJob::Finish(int32_t result)
+{
+	cmBackupHideProgressWidgets(m_page);
+	cmUnlockPsButton();
+	if (IsCanceled())
+		return;
+	cmCloseActiveDialog();
+	if (result == -2 || result == static_cast<int>(SCE_BACKUP_RESTORE_ERROR_CANCELED)) {
+		cmCloseFooter(0.0f);
+		cmUnlockPsButton();
+		if (s_backupFinishCB != NULL)
+			s_backupFinishCB(result);
+		return;
+	}
+	if (result != 0) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0xCA5D7A4Bu));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		cmShowErrorDialogWithMessage(result, s_backupHostType, message);
+		if (s_backupCancelRequested)
+			return;
+		cmCloseFooter(0.0f);
+		cmUnlockPsButton();
+		if (s_backupFinishCB != NULL)
+			s_backupFinishCB(result);
+		return;
+	}
+	paf::ui::Widget *button = cmGetFooterButton(CM_FOOTER_BUTTON_OK);
+	if (button != NULL) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x805BECA6u));
+		paf::wstring text;
+		if (str != NULL)
+			text.assign(str, sce_paf_wcslen(str));
+		button->SetString(text);
+		button->AddEventListener(0x10000008,
+					 new paf::ui::EventCBListener(cmBackupCancelFooterCB, NULL),
+					 true);
+		button->SetTimerListener(0x01000000, 350.0f,
+					 new paf::ui::EventCBListener(cmBackupShowButtonDelayedCB, button));
+	}
+	button = cmGetFooterButton(CM_FOOTER_BUTTON_CANCEL);
+	if (button != NULL)
+		cmHideFooterButton(button);
+	if (m_hasIoError) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x5985F47Au));
+		paf::wstring message;
+		if (str != NULL)
+			message.assign(str, sce_paf_wcslen(str));
+		paf::wstring dialogText(message);
+		cmShowMessageDialog(dialogText);
+		if (s_backupCancelRequested)
+			return;
+	}
+	paf::ui::Widget *widget = m_page->FindChild(paf::IDParam(0xDAEA8DC8u), 0);
+	if (widget != NULL) {
+		const wchar_t *str = s_backupPlugin->GetString(paf::IDParam(0x8EA41287u));
+		paf::wstring text;
+		if (str != NULL)
+			text.assign(str, sce_paf_wcslen(str));
+		widget->SetString(text);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0x33F883FFu), 0);
+	if (widget != NULL) {
+		paf::string titleUtf8;
+		if (s_activeImage.title[0] != '\0')
+			titleUtf8.assign(s_activeImage.title, sce_paf_strlen(s_activeImage.title));
+		paf::wstring title;
+		paf::common::Utf8ToUtf16(titleUtf8, &title, 0);
+		widget->SetString(title);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0x984A424Fu), 0);
+	if (widget != NULL) {
+		paf::wstring sizeText;
+		shellSizeText(&sizeText, s_activeImage.imageSize);
+		widget->SetString(sizeText);
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	}
+	widget = m_page->FindChild(paf::IDParam(0x9A529538u), 0);
+	if (widget != NULL)
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
+	widget = m_page->FindChild(paf::IDParam(0x8B8B3C37u), 0);
+	if (widget != NULL)
+		widget->Show(0xFF, new paf::Timer(350.0f, paf::Timer::FUNC_LINEAR, 0, -1, NULL),
+			     NULL, 0.0f);
 }
 
 class CmDeleteRestoredImageJob : public paf::job::JobItem {
@@ -843,7 +1540,7 @@ void CmRestoreJob::Finish(int32_t result)
 {
 	cmBackupHideProgressWidgets(m_page);
 	cmCloseActiveDialog();
-	if (s_backupCanceled)
+	if (s_backupCancelRequested)
 		return;
 	if (result == static_cast<int>(SCE_BACKUP_RESTORE_ERROR_CANCELED)) {
 		cmShowBackupRestartPage();

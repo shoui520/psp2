@@ -18,6 +18,8 @@
 #include <livespace_db/lsdb_keys.h>
 #include "appinfo_ipc_client.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK_GROWN(LsdbValue, paf::allocator<LsdbValue>)
+
 extern "C" {
 int sceAppMgrWorkDirMount(int id, char *mountPoint);
 int sceAppMgrUmount(const char *mountPoint);
@@ -250,6 +252,8 @@ static inline SceUInt64 appSizeUnitsToBytes(SceUInt64 units)
 	return units << CM_APPSIZE_UNIT_SHIFT;
 }
 
+static const char kAppSizeKey[] = "#appsize";
+
 /* 0x8101b846 */
 static int readCachedAppSize(const paf::string *titleId,
 			     bool *needApp, bool *needPatch, bool *needAddcont,
@@ -270,7 +274,7 @@ static int readCachedAppSize(const paf::string *titleId,
 		ret = client.Initialize();
 		if (ret == 0) {
 			LsdbValue value;
-			ret = client.GetAppInfoValue(titleId, LsdbKeyHasher<8>::Hash("#appsize"), &value);
+			ret = client.GetAppInfoValue(titleId, LsdbKeyHasher<8>::Hash(kAppSizeKey), &value);
 			if (ret == 0) {
 				SceInt64 raw = (value.type == LSDB_VALUE_INTEGER) ?
 					value.integer : 0;
@@ -390,40 +394,50 @@ static int calcPsp2AppSize(paf::job::JobItem *job, const paf::string *titleId, S
 	if (needApp || needPatch || needAddcont) {
 		LsdbValue val;
 		val.SetInteger((SceInt64)(packed & CM_APPSIZE_VALUE_MASK));
-		appInfoIpcSetAppInfoValue(titleId, LsdbKeyHasher<8>::Hash("#appsize"), &val, -1LL);
+		appInfoIpcSetAppInfoValue(titleId, LsdbKeyHasher<8>::Hash(kAppSizeKey), &val, -1LL);
 	}
 
 	return 0;
 }
 
 /* 0x8101e0c4 */
-static paf::string getMediaTableName(int mediaType)
+paf::string getMediaTableName(int mediaType)
 {
+	paf::string name;
 	switch (mediaType) {
 	case CM_MEDIA_PHOTO:
-		return paf::string("tbl_VPContent");
+		name.assign("tbl_VPContent");
+		break;
 	case CM_MEDIA_MUSIC:
-		return paf::string("tbl_Music");
+		name.assign("tbl_Music");
+		break;
 	case CM_MEDIA_VIDEO:
-		return paf::string("tbl_VPContent");
+		name.assign("tbl_VPContent");
+		break;
 	default:
-		return paf::string();
+		break;
 	}
+	return name;
 }
 
 /* 0x8101e138 */
-static paf::string getMediaDbPath(int mediaType)
+paf::string getMediaDbPath(int mediaType)
 {
+	paf::string path;
 	switch (mediaType) {
 	case CM_MEDIA_PHOTO:
-		return paf::string("ux0:/mms/photo/AVContent.db");
+		path.assign("ux0:/mms/photo/AVContent.db");
+		break;
 	case CM_MEDIA_MUSIC:
-		return paf::string("ux0:/mms/music/AVContent.db");
+		path.assign("ux0:/mms/music/AVContent.db");
+		break;
 	case CM_MEDIA_VIDEO:
-		return paf::string("ux0:/mms/video/AVContent.db");
+		path.assign("ux0:/mms/video/AVContent.db");
+		break;
 	default:
-		return paf::string();
+		break;
 	}
+	return path;
 }
 
 /* 0x8101e1ac */

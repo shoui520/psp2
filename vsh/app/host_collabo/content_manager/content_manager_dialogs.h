@@ -53,5 +53,6 @@ int cmShowInfoListDialog(const paf::wstring &heading, const paf::wstring &itemTe
 int cmOpenPsPlusDialog(void (*onClosed)(int));
 bool cmHasActiveDialog(SceInt32 dialogId);
 void cmClosePsPlusDialog(void);
+void cmCloseDialog(SceInt32 dialogId);
 
 #endif /* CONTENT_MANAGER_DIALOGS_H */

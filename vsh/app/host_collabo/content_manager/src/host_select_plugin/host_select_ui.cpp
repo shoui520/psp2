@@ -29,10 +29,6 @@
 #include <widget/core/widget.h>
 #include <std/string.h>
 
-extern "C" {
-int sceKernelPowerTick(int type);
-}
-
 /* Resource IDs from host_select_plugin.xml */
 #define HS_SCENE_HEADER_FOOTER		0x8E7551ECu
 #define HS_PAGE_BG			0x9573096Eu /* "page_bg" */
@@ -59,37 +55,6 @@ int sceKernelPowerTick(int type);
 
 #define HS_ERR_NET_IP_CHANGED_OUT	((int)0x804101A3u) /* SCE_NET_ERROR_EIPADDRCHANGED */
 #define HS_ERR_AUTO_CONNECT_FAILED_OUT	((int)0x8041210Bu) /* SCE_NET_CTL_ERROR_AUTO_CONNECT_FAILED */
-
-/* ---- Power tick guard (0x8102db3c..0x8102dbcc) ---- */
-
-static void hsPowerTickCallback(void *userData)
-{
-	(void)userData;
-	sceKernelPowerTick(1); /* SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND */
-}
-
-class HsPowerTickGuard {
-public:
-	HsPowerTickGuard() : m_active(false) {}
-
-	virtual ~HsPowerTickGuard()
-	{
-		if (m_active) {
-			paf::common::MainThreadCallList::Unregister(hsPowerTickCallback, this);
-			m_active = false;
-		}
-	}
-
-	void Enable()
-	{
-		if (!m_active) {
-			m_active = true;
-			paf::common::MainThreadCallList::Register(hsPowerTickCallback, this);
-		}
-	}
-
-	bool m_active;
-};
 
 /* ---- Background page (0x81028180..0x8102848c) ---- */
 
@@ -193,68 +158,73 @@ static HostSelectCallback *s_hsBusyCallback = NULL;
 
 class HsBusyTimerListener : public paf::TimerListener {
 public:
-	HsBusyTimerListener(HsBusyDialog *owner, unsigned int mode, const wchar_t *msg)
-		: paf::TimerListener(new paf::Timer(500.0f, 0, 0, -1, NULL), NULL),
-		  m_owner(owner),
+	HsBusyTimerListener(HsBusyDialog *owner, unsigned int mode, const paf::wstring &msg)
+		: paf::TimerListener(new paf::Timer(500.0f, 0, 0, -1, NULL), owner),
 		  m_mode(mode),
-		  m_message(msg != NULL ? msg : L"")
+		  m_message(msg)
 	{
 	}
 
 	virtual void OnFinish(void *tickContext, void *userContext);
 
-	HsBusyDialog *m_owner;
 	unsigned int m_mode;
 	paf::wstring m_message;
 };
 
 class HsBusyDialog {
 public:
-	HsBusyDialog()
-		: m_dialogId(-1), m_timerListener(NULL)
-	{
-		paf::ui::Scene *bg = hsPageOpen(paf::IDParam(HS_PAGE_DIALOG_BG), 5);
-		if (bg != NULL) {
-			paf::ui::Widget *plane = bg->FindChild(paf::IDParam(HS_ID_BG), 0);
-			if (plane != NULL)
-				ScePafWidget_42C5A4D4(plane, 0, 0);
-		}
-	}
+	HsBusyDialog();
+	virtual ~HsBusyDialog();
 
-	virtual ~HsBusyDialog()
-	{
-		hsPageClose(paf::IDParam(HS_PAGE_DIALOG_BG));
-		if (m_timerListener != NULL) {
-			delete m_timerListener;
-			m_timerListener = NULL;
-		}
-	}
-
-	void OnDialogButton(SceInt32 button)
-	{
-		int mapped = -3;
-		if (button == 2 || button == 4)
-			mapped = 0;
-		else if (button == 3 || button == 5)
-			mapped = -1;
-		SceCommonGuiDialog_BC311DC0(m_dialogId);
-		m_dialogId = -1;
-		hsBusyDialogClose(mapped);
-	}
-
-	void OpenLayout(const wchar_t *msg, const CommonGuiDialogLayout *layout);
-	void OpenDelayed(unsigned int mode, const wchar_t *msg);
-	void Setup(unsigned int mode, const wchar_t *msg);
+	void OnDialogButton(SceInt32 button, SceInt32 param);
+	void OpenLayout(const paf::wstring &msg, const CommonGuiDialogLayout *layout);
+	void OpenDelayed(unsigned int mode, const paf::wstring &msg);
+	void Setup(unsigned int mode, const paf::wstring &msg);
 
 	SceInt32 m_dialogId;
 	HsPowerTickGuard m_powerTick;
 	HsBusyTimerListener *m_timerListener;
 };
 
+HsBusyDialog::HsBusyDialog()
+	: m_dialogId(-1), m_timerListener(NULL)
+{
+	paf::ui::Scene *bg = hsPageOpen(paf::IDParam(HS_PAGE_DIALOG_BG), 5);
+	paf::ui::Widget *plane = bg->FindChild(paf::IDParam(HS_ID_BG), 0);
+	ScePafWidget_42C5A4D4(plane, 0, 0);
+}
+
+HsBusyDialog::~HsBusyDialog()
+{
+	hsPageClose(paf::IDParam(HS_PAGE_DIALOG_BG));
+	if (m_timerListener != NULL)
+		delete m_timerListener;
+}
+
+void HsBusyDialog::OnDialogButton(SceInt32 button, SceInt32)
+{
+	SceInt32 result = -3;
+	switch (button) {
+	case 2:
+	case 4:
+		result = 0;
+		break;
+	case 3:
+	case 5:
+		result = -1;
+		break;
+	default:
+		break;
+	}
+	SceCommonGuiDialog_BC311DC0(m_dialogId);
+	m_dialogId = -1;
+	hsBusyDialogClose(result);
+}
+
 void HsBusyTimerListener::OnFinish(void *, void *)
 {
-	HsBusyDialog *owner = m_owner;
-	owner->OpenLayout(m_message.c_str(), m_mode == 2 ? &SceCommonGuiDialog_2A68B4A4 : &SceCommonGuiDialog_F8B2D7E1);
+	HsBusyDialog *owner = static_cast<HsBusyDialog *>(m_data);
+	owner->OpenLayout(m_message, m_mode == 2 ? &SceCommonGuiDialog_2A68B4A4 : &SceCommonGuiDialog_F8B2D7E1);
 	paf::TimerListenerList::s_default_list->Unregister(owner->m_timerListener);
 	delete owner->m_timerListener;
 	owner->m_timerListener = NULL;
@@ -262,26 +232,32 @@ void HsBusyTimerListener::OnFinish(void *, void *)
 
 class HsBusyDialogHandler : public CommonGuiDialogHandler {
 public:
-	explicit HsBusyDialogHandler(HsBusyDialog *owner) : m_owner(owner) {}
+	typedef void (HsBusyDialog::*Method)(SceInt32, SceInt32);
+
+	HsBusyDialogHandler(HsBusyDialog *target, Method method, SceInt32 param)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
 	virtual ~HsBusyDialogHandler() {}
 
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
 		(void)value;
-		if (m_owner != NULL)
-			m_owner->OnDialogButton(button);
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(button, m_param);
 	}
 
-	HsBusyDialog *m_owner;
+	HsBusyDialog *m_target;
+	Method m_method;
+	SceInt32 m_param;
 };
 
-void HsBusyDialog::OpenLayout(const wchar_t *msg, const CommonGuiDialogLayout *layout)
+void HsBusyDialog::OpenLayout(const paf::wstring &msg, const CommonGuiDialogLayout *layout)
 {
 	CommonGuiLayoutDialogParam param;
 	param.resourcePlugin = (g_hsController != NULL) ? g_hsController->m_plugin : NULL;
-	param.handler = new HsBusyDialogHandler(this);
-	if (msg != NULL)
-		param.text.assign(msg, sce_paf_wcslen(msg));
+	param.handler = new HsBusyDialogHandler(this, &HsBusyDialog::OnDialogButton, 0);
+	param.text.assign(msg);
 	if (layout != NULL)
 		param.layout = *layout;
 	param.soundId = HS_SND_CLOSE_DIALOG;
@@ -290,14 +266,14 @@ void HsBusyDialog::OpenLayout(const wchar_t *msg, const CommonGuiDialogLayout *l
 		m_dialogId = id;
 }
 
-void HsBusyDialog::OpenDelayed(unsigned int mode, const wchar_t *msg)
+void HsBusyDialog::OpenDelayed(unsigned int mode, const paf::wstring &msg)
 {
 	m_timerListener = new HsBusyTimerListener(this, mode, msg);
 	paf::TimerListenerList::ListenerParam lparam(m_timerListener, true, NULL, NULL);
 	paf::TimerListenerList::s_default_list->Register(lparam);
 }
 
-void HsBusyDialog::Setup(unsigned int mode, const wchar_t *msg)
+void HsBusyDialog::Setup(unsigned int mode, const paf::wstring &msg)
 {
 	switch (mode) {
 	case 0:
@@ -346,82 +322,103 @@ void HsBusyDialog::Setup(unsigned int mode, const wchar_t *msg)
 
 class HsErrorDialog;
 static HsErrorDialog *s_hsErrorDialog = NULL;
-static HostSelectCallback *s_hsErrorCallback = NULL;
+static HostSelectErrorCallback *s_hsErrorCallback = NULL;
 
 class HsErrorDialog {
 public:
 	HsErrorDialog() : m_dialogId(-1) {}
 	virtual ~HsErrorDialog() {}
 
+	void OnDialogButton(SceInt32 param);
 	void Open(int errorCode);
 
 	SceInt32 m_dialogId;
 };
 
+void HsErrorDialog::OnDialogButton(SceInt32)
+{
+	m_dialogId = -1;
+	hsErrorDialogClose(0);
+}
+
 class HsErrorDialogHandler : public CommonGuiDialogHandler {
 public:
-	explicit HsErrorDialogHandler(HsErrorDialog *owner) : m_owner(owner) {}
+	typedef void (HsErrorDialog::*Method)(SceInt32);
+
+	HsErrorDialogHandler(HsErrorDialog *target, Method method, SceInt32 param)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
 	virtual ~HsErrorDialogHandler() {}
 
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
 		(void)value;
 		(void)button;
-		hsErrorDialogClose(0);
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(m_param);
 	}
 
-	HsErrorDialog *m_owner;
+	HsErrorDialog *m_target;
+	Method m_method;
+	SceInt32 m_param;
 };
 
 static int hsFormatErrorMessage(int errorCode, paf::wstring *outMsg,
 				SceInt32 *outDefaultBtn, SceInt32 *outCancelBtn)
 {
 	HostSelectContext *ctx = g_hsContext;
-	int hostType = (ctx != NULL) ? ctx->m_hostType : HS_HOST_NONE;
-	int connType = (ctx != NULL) ? ctx->m_connectionType : 0;
+	paf::IDParam param(0u);
 
 	*outDefaultBtn = 0;
 	*outCancelBtn = 0;
-	SceUInt32 msgId = 0;
 
 	if (errorCode > (int)0x805400CFu) {
 		if (errorCode > (int)0x81000000u) {
+#if FW_TYPE_TOOL
 			if (errorCode > HS_ERROR_DEVKIT) {
+#else
+			if (errorCode > HS_ERROR_APP_RUNNING) {
+#endif
 				*outDefaultBtn = 2;
 				*outCancelBtn = 1;
 			} else {
 				switch (errorCode) {
 				case HS_ERROR_WRONG_PIN:
-					msgId = 0x2C8AC020u;
+					param.SetIDHash(0x2C8AC020u);
 					break;
 				case HS_ERROR_CONNECT_USB:
-					if (hostType == HS_HOST_PS3)
-						msgId = 0x8D1AFF06u;
-					else if (hostType == HS_HOST_NASNE)
-						msgId = 0xA10A32B5u;
+					if (ctx->m_hostType == HS_HOST_PS3)
+						param.SetIDHash(0x8D1AFF06u);
+					else if (ctx->m_hostType == HS_HOST_NASNE)
+						param.SetIDHash(0xA10A32B5u);
 					else
-						msgId = 0xF596DFBCu;
+						param.SetIDHash(0xF596DFBCu);
 					break;
 				case HS_ERROR_NOT_CONNECTED:
-					if (hostType == HS_HOST_PS3)
-						msgId = (connType == 2) ? 0x6EC6EF58u : 0xA1EB3F2Fu;
-					else if (hostType == HS_HOST_NASNE)
-						msgId = 0xA10A32B5u;
-					else
-						msgId = (connType == 2) ? 0xB28EEB5Du : 0x23F0DAB8u;
+					if (ctx->m_hostType == HS_HOST_PS3) {
+						param.SetIDHash((ctx->m_connectionType == 2) ?
+								0x6EC6EF58u : 0xA1EB3F2Fu);
+					} else if (ctx->m_hostType == HS_HOST_NASNE) {
+						param.SetIDHash(0xA10A32B5u);
+					} else {
+						param.SetIDHash((ctx->m_connectionType == 2) ?
+								0xB28EEB5Du : 0x23F0DAB8u);
+					}
 					break;
 				case HS_ERROR_FAILED:
 					*outDefaultBtn = 2;
 					*outCancelBtn = 1;
 					break;
 				case HS_ERROR_APP_RUNNING:
-					msgId = (connType == 2) ? 0x6EC6EF58u : 0xE027C6B3u;
+					param.SetIDHash((ctx->m_connectionType == 2) ?
+							0x6EC6EF58u : 0xE027C6B3u);
 					break;
+#if FW_TYPE_TOOL
 				case HS_ERROR_DEVKIT:
-					outMsg->assign(
-						L"Not available on Development Kit and Testing Kit.",
-						49);
+					outMsg->assign(L"Not available on Development Kit and Testing Kit.");
 					return errorCode;
+#endif
 				default:
 					break;
 				}
@@ -435,42 +432,42 @@ static int hsFormatErrorMessage(int errorCode, paf::wstring *outMsg,
 				errorCode = HS_ERR_AUTO_CONNECT_FAILED_OUT;
 				break;
 			case HS_ERROR_CONNECT_FAILED:
-				if (hostType == HS_HOST_PS3)
-					msgId = 0xA1EB3F2Fu;
-				else if (hostType == HS_HOST_NASNE)
-					msgId = 0xA10A32B5u;
+				if (ctx->m_hostType == HS_HOST_PS3)
+					param.SetIDHash(0xA1EB3F2Fu);
+				else if (ctx->m_hostType == HS_HOST_NASNE)
+					param.SetIDHash(0xA10A32B5u);
 				else
-					msgId = 0x23F0DAB8u;
+					param.SetIDHash(0x23F0DAB8u);
 				break;
 			case HS_ERROR_DEVICE_CONNECTED_OTHER:
-				msgId = 0x3C60BCA6u;
+				param.SetIDHash(0x3C60BCA6u);
 				break;
 			case HS_ERROR_MAX_DEVICES:
-				msgId = 0x362E6447u;
+				param.SetIDHash(0x362E6447u);
 				break;
 			case HS_ERROR_MAX_PS3_SYSTEMS:
-				msgId = 0x3547FD1Eu;
+				param.SetIDHash(0x3547FD1Eu);
 				break;
 			case HS_ERROR_REGISTER_FAILED:
-				msgId = 0xE21D116Cu;
+				param.SetIDHash(0xE21D116Cu);
 				break;
 			case HS_ERROR_REGISTER_WRONG_PIN:
-				msgId = 0xFF33D064u;
+				param.SetIDHash(0xFF33D064u);
 				break;
 			case HS_ERROR_REGISTER_TIMEOUT:
-				msgId = 0x271A8E12u;
+				param.SetIDHash(0x271A8E12u);
 				break;
 			case HS_ERROR_UPDATE_REQUIRED_VITA:
-				msgId = 0x6578516Fu;
+				param.SetIDHash(0x6578516Fu);
 				break;
 			case HS_ERROR_UPDATE_REQUIRED_CMA:
-				msgId = 0x546D7C0Eu;
+				param.SetIDHash(0x546D7C0Eu);
 				break;
 			case HS_ERROR_UPDATE_REQUIRED_PS3:
-				msgId = 0x54B013F8u;
+				param.SetIDHash(0x54B013F8u);
 				break;
 			case HS_ERROR_UPDATE_REQUIRED_NASNE:
-				msgId = 0x590737FFu;
+				param.SetIDHash(0x590737FFu);
 				break;
 			default:
 				*outDefaultBtn = 2;
@@ -482,13 +479,13 @@ static int hsFormatErrorMessage(int errorCode, paf::wstring *outMsg,
 			*outCancelBtn = 1;
 		}
 	} else if (errorCode == HS_ERROR_NET_UNAVAILABLE) {
-		msgId = (hostType == HS_HOST_NASNE) ? 0x8ACFBFAAu : 0xEF8264A0u;
+		param.SetIDHash((ctx->m_hostType == HS_HOST_NASNE) ? 0x8ACFBFAAu : 0xEF8264A0u);
 	} else {
 		*outDefaultBtn = 2;
 		*outCancelBtn = 1;
 	}
 
-	const wchar_t *msg = hsGetString(paf::IDParam(msgId));
+	const wchar_t *msg = hsGetString(param);
 	if (msg != NULL)
 		outMsg->assign(msg, sce_paf_wcslen(msg));
 	return errorCode;
@@ -498,7 +495,7 @@ void HsErrorDialog::Open(int errorCode)
 {
 	CommonGuiMessageDialogParam param;
 	param.resourcePlugin = (g_hsController != NULL) ? g_hsController->m_plugin : NULL;
-	param.handler = new HsErrorDialogHandler(this);
+	param.handler = new HsErrorDialogHandler(this, &HsErrorDialog::OnDialogButton, 0);
 	param.type = hsFormatErrorMessage(errorCode, &param.message,
 					  &param.defaultButton, &param.cancelButton);
 	SceInt32 id = SceCommonGuiDialog_20B141F1(&param);
@@ -714,11 +711,17 @@ paf::ui::Widget *hsHeaderGetButton(int buttonId)
 void hsHeaderSetTitle(paf::ui::Widget *widget, const wchar_t *title, float extraWidth)
 {
 	paf::wstring current;
-	widget->GetString(current);
-	paf::wstring next;
-	if (title != NULL)
-		next.assign(title, sce_paf_wcslen(title));
-	if (sce_paf_wcscmp(current.c_str(), next.c_str()) == 0)
+	widget->GetString(current, 0);
+	bool same;
+	{
+		paf::wstring next;
+		size_t len = 0;
+		if (title != NULL)
+			len = sce_paf_wcslen(title);
+		next.assign(title, len);
+		same = (sce_paf_wcscmp(current.c_str(), next.c_str()) == 0);
+	}
+	if (same)
 		return;
 
 	widget->Hide(paf::common::transition::Type_Reset, NULL, NULL, 0.0f);
@@ -730,7 +733,14 @@ void hsHeaderSetTitle(paf::ui::Widget *widget, const wchar_t *title, float extra
 		yOffset = extraWidth * 0.5f;
 	}
 	widget->AddEventListener(0x00100004, new HsTitleResizeListener(maxWidth, yOffset), false);
-	widget->SetString(next);
+	{
+		paf::wstring next;
+		size_t len = 0;
+		if (title != NULL)
+			len = sce_paf_wcslen(title);
+		next.assign(title, len);
+		widget->SetString(next);
+	}
 }
 
 HsHeaderListener::HsHeaderListener() : m_callback(NULL)
@@ -753,19 +763,30 @@ void HsHeaderListener::SetButtonText(int buttonId, const wchar_t *text)
 	if (s_hsActiveHeaderListener != this)
 		return;
 	paf::ui::Widget *btn = NULL;
-	if (buttonId == 3)
+	switch (buttonId) {
+	case 3:
 		btn = s_hsFooterBack;
-	else if (buttonId == 4)
+		break;
+	case 4:
 		btn = s_hsFooterBtn1;
-	else if (buttonId == 5)
+		break;
+	case 5:
 		btn = s_hsFooterBtn2;
+		break;
+	default:
+		break;
+	}
 	if (btn == NULL)
 		return;
 
-	paf::wstring label;
-	if (text != NULL)
-		label.assign(text, sce_paf_wcslen(text));
-	btn->SetString(label);
+	{
+		paf::wstring label;
+		size_t len = 0;
+		if (text != NULL)
+			len = sce_paf_wcslen(text);
+		label.assign(text, len);
+		btn->SetString(label);
+	}
 	if (text != NULL)
 		btn->Show(paf::common::transition::Type_Reset, NULL, NULL, 0.0f);
 	else
@@ -779,44 +800,118 @@ void HsHeaderListener::Apply(const HsHeaderConfig *cfg)
 	m_callback = cfg->callback;
 	if (s_hsActiveHeaderListener != this)
 		return;
-	if (s_hsHeaderTitle != NULL) {
-		scePafWidgetSetFontSize(s_hsHeaderTitle, 32.0f, paf::graph::TextStyleAttribute_Point,
-					0, 0);
+
+	s_hsHeaderTitleBase->Show(paf::common::transition::Type_Reset, NULL, NULL, 0.0f);
+	s_hsHeaderTitleBase->SetPos(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL,
+				    paf::ui::Widget::ANIM_MOVE, 0, 0.0f, NULL);
+	s_hsFooterBase->SetPos(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL,
+			       paf::ui::Widget::ANIM_MOVE, 0, 0.0f, NULL);
+	static_cast<paf::ui::ButtonBase *>(s_hsFooterBack)->Enable(true);
+	static_cast<paf::ui::ButtonBase *>(s_hsFooterBtn1)->Enable(true);
+	static_cast<paf::ui::ButtonBase *>(s_hsFooterBtn2)->Enable(true);
+
+	paf::wstring current;
+	s_hsHeaderTitle->GetString(current, 0);
+	int cmp;
+	{
+		paf::wstring next;
+		const wchar_t *title = cfg->title;
+		size_t len = 0;
+		if (title != NULL)
+			len = sce_paf_wcslen(title);
+		next.assign(title, len);
+		cmp = sce_paf_wcscmp(current.c_str(), next.c_str());
+	}
+	if (cmp != 0) {
+		paf::math::v4 vec(0.0f, 0.0f, 0.0f, 0.0f);
+		s_hsHeaderTitle->SetPos(vec, NULL, paf::ui::Widget::ANIM_MOVE, 0, 0.0f, NULL);
+		{
+			paf::ui::Widget *title = s_hsHeaderTitle;
+			vec = *title->GetSize(0);
+			vec.set_x(820.0f);
+			title->SetSize(vec, NULL, paf::ui::Widget::ANIM_SIZE, 0, 0.0f, NULL);
+		}
+		scePafWidgetSetFontSize(s_hsHeaderTitle, 32.0f,
+					paf::graph::TextStyleAttribute_Point, 0, 0);
 		hsHeaderSetTitle(s_hsHeaderTitle, cfg->title, 58.0f);
 	}
+
 	SetButtonText(3, cfg->footerBack);
 	SetButtonText(4, cfg->footerBtn1);
 	SetButtonText(5, cfg->footerBtn2);
 
-	bool anyFooter = (cfg->footerBack != NULL || cfg->footerBtn1 != NULL ||
-			  cfg->footerBtn2 != NULL);
-	if (!anyFooter && s_hsFooterVisible) {
-		s_hsFooterVisible = false;
-		s_hsFooter->Hide(paf::common::transition::Type_SlideFromBottom2, NULL, NULL, 0.0f);
-	} else if (anyFooter && !s_hsFooterVisible) {
+	if (!cfg->footerBack && !cfg->footerBtn1 && !cfg->footerBtn2) {
+		if (s_hsFooterVisible) {
+			s_hsFooterVisible = false;
+			float t = ScePafCommon_B48C9BDC(
+				0.0f, s_hsFooter,
+				paf::common::transition::Type_SlideFromBottom2, false, false);
+			if (t > 0.0f)
+				s_hsFooter->Hide(
+					paf::common::transition::Type_Reset,
+					new paf::Timer(0.0f, 0, 0, -1, NULL), NULL, t);
+			else
+				s_hsFooter->Hide(paf::common::transition::Type_Reset,
+						 NULL, NULL, 0.0f);
+		}
+	} else if (!s_hsFooterVisible) {
 		s_hsFooterVisible = true;
-		s_hsFooter->Show(paf::common::transition::Type_SlideFromBottom2, NULL, NULL, 0.0f);
+		s_hsFooter->Show(paf::common::transition::Type_Reset, NULL, NULL, 0.0f);
+		ScePafCommon_6CF3A3C8(0.0f, s_hsFooter,
+				      paf::common::transition::Type_SlideFromBottom2,
+				      false, false);
 	}
 
-	if (cfg->showBack && !s_hsBackEnabled) {
-		s_hsBackEnabled = true;
-		ScePafWidget_44B22ACA(s_hsBackBtn, paf::common::transition::Type_Reset,
-				      0.0f, 0, NULL);
-	} else if (!cfg->showBack && s_hsBackEnabled) {
+	if (cfg->showBack) {
+		if (!s_hsBackEnabled) {
+			s_hsBackEnabled = true;
+			ScePafWidget_44B22ACA(s_hsBackBtn, paf::common::transition::Type_Reset,
+					      0.0f, 0, NULL);
+		}
+	} else if (s_hsBackEnabled) {
 		s_hsBackEnabled = false;
 		ScePafWidget_F1176ACC(s_hsBackBtn, paf::common::transition::Type_Reset,
 				      0.0f, 0, NULL);
 	}
 
-	if (cfg->showOption && !s_hsOptionEnabled) {
-		s_hsOptionEnabled = true;
-		ScePafWidget_44B22ACA(s_hsOptionBtn, paf::common::transition::Type_Reset,
-				      0.0f, 0, NULL);
-	} else if (!cfg->showOption && s_hsOptionEnabled) {
+	if (cfg->showOption) {
+		if (!s_hsOptionEnabled) {
+			s_hsOptionEnabled = true;
+			ScePafWidget_44B22ACA(s_hsOptionBtn, paf::common::transition::Type_Reset,
+					      0.0f, 0, NULL);
+		}
+	} else if (s_hsOptionEnabled) {
 		s_hsOptionEnabled = false;
 		ScePafWidget_F1176ACC(s_hsOptionBtn, paf::common::transition::Type_Reset,
 				      0.0f, 0, NULL);
 	}
+}
+
+void HsHeaderListener::SetButtonEnabled(int buttonId, bool enable, bool immediate)
+{
+	if (s_hsActiveHeaderListener != this)
+		return;
+	paf::ui::Widget *btn = NULL;
+	switch (buttonId) {
+	case 3:
+		btn = s_hsFooterBack;
+		break;
+	case 4:
+		btn = s_hsFooterBtn1;
+		break;
+	case 5:
+		btn = s_hsFooterBtn2;
+		break;
+	default:
+		break;
+	}
+	if (btn == NULL)
+		return;
+	bool instant = !immediate;
+	if (enable)
+		static_cast<paf::ui::ButtonBase *>(btn)->Enable(instant);
+	else
+		static_cast<paf::ui::ButtonBase *>(btn)->Disable(instant);
 }
 
 paf::ui::Widget *HsHeaderListener::GetButton(int buttonId)
@@ -900,7 +995,7 @@ void hsBusyDialogClose(int result)
 	}
 }
 
-int hsBusyDialogOpen(unsigned int mode, const wchar_t *message, HostSelectCallback *cb)
+int hsBusyDialogOpen(unsigned int mode, const paf::wstring &message, HostSelectCallback *cb)
 {
 	if (s_hsBusyDialog != NULL)
 		hsBusyDialogClose(-2);
@@ -947,16 +1042,16 @@ void hsErrorDialogClose(int result)
 	delete s_hsErrorDialog;
 	s_hsErrorDialog = NULL;
 
-	HostSelectCallback *cb = s_hsErrorCallback;
+	HostSelectErrorCallback *cb = s_hsErrorCallback;
 	s_hsErrorCallback = NULL;
 	if (cb != NULL) {
 		if (result != -2)
-			cb->Invoke(result);
+			cb->Invoke();
 		delete cb;
 	}
 }
 
-int hsErrorDialogOpen(int errorCode, HostSelectCallback *cb)
+int hsErrorDialogOpen(int errorCode, HostSelectErrorCallback *cb)
 {
 	if (s_hsErrorDialog != NULL) {
 		if (s_hsErrorDialog->m_dialogId >= 0)
@@ -981,6 +1076,109 @@ int hsErrorDialogOpen(int errorCode, HostSelectCallback *cb)
 	s_hsErrorDialog->Open(errorCode);
 	s_hsErrorCallback = cb;
 	return 0;
+}
+
+/* ---- IME text box wrapper (0x8102bd7e..0x8102c138) ---- */
+
+HsImeTextBox::HsImeTextBox()
+	: m_textBox(NULL), m_input(NULL), m_callback(NULL), m_state(1), m_flag(false)
+{
+}
+
+HsImeTextBox::~HsImeTextBox()
+{
+	if (m_callback != NULL)
+		delete m_callback;
+}
+
+void HsImeTextBox::Init(paf::ui::TextBox *textBox, HostPinInput *input,
+			HostSelectTextCallback *callback)
+{
+	m_textBox = textBox;
+	m_input = input;
+	m_callback = callback;
+	textBox->SetMaxLength(input->m_maxLen);
+	{
+		paf::wstring text;
+		const wchar_t *str = input->m_buf;
+		size_t len = 0;
+		if (str != NULL)
+			len = sce_paf_wcslen(str);
+		text.assign(str, len);
+		textBox->SetString(text);
+	}
+	paf::ui::TextBox::ImeParam param;
+	if (input->m_fieldType == 0) {
+		param.type = 2;
+		param.filter = reinterpret_cast<int32_t (*)(wchar_t *, uint32_t *,
+							    const wchar_t *, uint32_t)>(
+			ScePafWidget_48D5B0D2);
+	}
+	textBox->SetImeParam(param);
+	textBox->AddEventListener(0x10000007,
+		new HsPageEventListener<HsImeTextBox>(
+			this, &HsImeTextBox::OnEditBegin, 0), false);
+	textBox->AddEventListener(0x1000000B,
+		new HsPageEventListener<HsImeTextBox>(
+			this, &HsImeTextBox::OnEnterPressed, 0), false);
+	textBox->AddEventListener(0x10000008,
+		new HsPageEventListener<HsImeTextBox>(
+			this, &HsImeTextBox::OnEditEnd, 0), false);
+}
+
+void HsImeTextBox::SyncFromField()
+{
+	if (m_textBox != NULL) {
+		if (m_input != NULL) {
+			paf::wstring text;
+			const wchar_t *str = m_input->m_buf;
+			size_t len = 0;
+			if (str != NULL)
+				len = sce_paf_wcslen(str);
+			text.assign(str, len);
+			m_textBox->SetString(text);
+		}
+	}
+}
+
+void HsImeTextBox::OnEditBegin(paf::ui::EventListener *, int,
+			       paf::ui::Handler *, paf::ui::Event *, int)
+{
+	if (s_hsErrorDialog != NULL || s_hsBusyDialog != NULL) {
+		m_state = 2;
+		m_textBox->EndEdit();
+		return;
+	}
+	m_state = 1;
+	if (!m_flag)
+		hsPlayCommonSE(0, 1.0f);
+	m_flag = false;
+	hsHeaderSetVisible(true);
+}
+
+void HsImeTextBox::OnEnterPressed(paf::ui::EventListener *, int,
+				  paf::ui::Handler *, paf::ui::Event *, int)
+{
+	m_state = 0;
+	paf::wstring text;
+	m_textBox->GetString(text);
+	if (m_callback != NULL)
+		m_callback->Invoke(text.c_str());
+	m_textBox->EndEdit();
+}
+
+void HsImeTextBox::OnEditEnd(paf::ui::EventListener *, int,
+			     paf::ui::Handler *, paf::ui::Event *, int)
+{
+	hsHeaderSetVisible(false);
+	if (s_hsActiveIme != NULL) {
+		m_flag = true;
+	} else if (m_state == 1) {
+		paf::wstring text;
+		m_textBox->GetString(text);
+		if (m_callback != NULL)
+			m_callback->Invoke(text.c_str());
+	}
 }
 
 void hsImeInit()

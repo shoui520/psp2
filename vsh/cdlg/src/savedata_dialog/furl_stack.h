@@ -52,11 +52,15 @@ public:
 		return index < m_entries.size() ? m_entries[index].widget : NULL;
 	}
 	void SetUseOverlay(bool useOverlay);
+#ifdef FURL_STACK_OUTLINE_NOTIFY
+	void SetNotifyCallback(FurlStackNotifyCallback cb, void *userData);
+#else
 	void SetNotifyCallback(FurlStackNotifyCallback cb, void *userData)
 	{
 		m_notifyCb = cb;
 		m_notifyUserData = userData;
 	}
+#endif
 
 private:
 	void RemoveEntry(paf::vector<FurlStackEntry>::iterator it, bool destroying);

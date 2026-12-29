@@ -407,25 +407,34 @@ static __attribute__((noinline)) int32_t calcSaveDataDirSizeImpl(const char *dir
 	*outFileCount = 0;
 	*outSize = 0;
 
-	SceUID fd = sceIoDopen(dirPath);
-	if (fd < 0)
-		return fd;
+	struct DirScanState {
+		SceIoDirent dirent;
+		int64_t blockSize;
+		SceUID fd;
+	};
+	DirScanState scan;
+	scan.fd = sceIoDopen(dirPath);
+	if (scan.fd < 0)
+		return scan.fd;
 
-	int64_t blockSize = 0x8000;
-	SceIoDirent dir;
-	while (sceIoDread(fd, &dir) > 0) {
-		if ((dir.d_stat.st_mode & 0x1000) == 0) {
+	scan.blockSize = 0x8000;
+	uint32_t extraDivisor = static_cast<uint32_t>(scan.blockSize / 32);
+	while (sceIoDread(scan.fd, &scan.dirent) > 0) {
+		if ((scan.dirent.d_stat.st_mode & 0x1000) == 0) {
 			if (cancelCb != NULL && cancelCb(cancelArg) != 0)
 				break;
-			int64_t blocks = (dir.d_stat.st_size + 0x7FFF) / blockSize;
+			uint64_t currentSize = *outSize;
+			int64_t blocks = (scan.dirent.d_stat.st_size + 0x7FFF) / scan.blockSize;
 			++(*outFileCount);
-			*outSize += static_cast<uint64_t>(blocks);
+			*outSize = currentSize + static_cast<uint64_t>(blocks);
 		}
 	}
 
-	uint32_t extra = (*outFileCount + 1u) / 0x400u;
-	*outSize = (*outSize + extra + 1u) * static_cast<uint64_t>(blockSize);
-	sceIoDclose(fd);
+	uint32_t extra = (*outFileCount + 1u) / extraDivisor;
+	uint32_t extraPlusOne = extra + 1u;
+	int64_t finalBlockSize = *static_cast<volatile int64_t *>(&scan.blockSize);
+	*outSize = (*outSize + extraPlusOne) * static_cast<uint64_t>(finalBlockSize);
+	sceIoDclose(*static_cast<volatile SceUID *>(&scan.fd));
 	return 0;
 }
 

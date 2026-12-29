@@ -13,15 +13,6 @@
 
 extern "C" int imposeIsDolce(void);
 
-/* Helper model functions defined in host_select_model.cpp */
-static bool hsIsUsbHostSelected()
-{
-	if (g_hsContext == NULL || imposeIsDolce() != 0)
-		return false;
-	return g_hsContext->m_hostType == HS_HOST_PC ||
-	       g_hsContext->m_hostType == HS_HOST_PS3;
-}
-
 static void hsLoadConnectionFromSystem()
 {
 	if (g_hsContext != NULL)
@@ -39,37 +30,79 @@ HostSelectStep *hsCreateHostSelectMenuPage();
 HostSelectStep *hsCreateConnectModeMenuPage();
 HostSelectStep *hsCreateRegisteredListPage();
 HostSelectStep *hsCreateUnregisteredListPage();
-HostSelectStep *hsCreateDeleteListPage();
-HostSelectStep *hsCreatePinInputPage(int mode);
 HostSelectStep *hsCreateRegisterCompletePage();
 HostSelectStep *hsCreateConfirmPage();
 HostSelectStep *hsCreatePcGuidePage();
 HostSelectStep *hsCreateWaitUsbPage();
-HostSelectStep *hsCreateConnectGuidePage();
 HostSelectStep *hsCreateBulletGuidePage();
 HostSelectStep *hsCreateConnectBulletGuidePage();
 HostSelectStep *hsCreateNasneUpdateGuidePage();
 HostSelectStep *hsCreatePs3UpdateGuidePage();
 
-/* Callback adapter forwarding Invoke(int) to a member function */
+/* Callback adapters forwarding virtual calls to member functions. */
 template <class T>
 class HsMethodCallback : public HostSelectCallback {
 public:
-	typedef void (T::*Method)(int result);
+	typedef void (T::*Method)(int result, int param);
 
-	HsMethodCallback(T *target, Method method)
-		: m_target(target), m_method(method)
+	HsMethodCallback(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
 	{
 	}
 
 	virtual void Invoke(int result)
 	{
 		if (m_target != NULL && m_method != NULL)
-			(m_target->*m_method)(result);
+			(m_target->*m_method)(result, m_param);
 	}
 
 	T *m_target;
 	Method m_method;
+	int m_param;
+};
+
+template <class T>
+class HsMethodCallbackJob : public HostSelectCallback {
+public:
+	typedef void (T::*Method)(int result, int param);
+
+	HsMethodCallbackJob(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke(int result)
+	{
+		if (m_target->m_result != 0x7FFFFFFF)
+			m_target->Exit();
+		else if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(result, m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
+};
+
+template <class T>
+class HsMethodCallbackError : public HostSelectErrorCallback {
+public:
+	typedef void (T::*Method)(int result);
+
+	HsMethodCallbackError(T *target, Method method, int param = 0)
+		: m_target(target), m_method(method), m_param(param)
+	{
+	}
+
+	virtual void Invoke()
+	{
+		if (m_target != NULL && m_method != NULL)
+			(m_target->*m_method)(m_param);
+	}
+
+	T *m_target;
+	Method m_method;
+	int m_param;
 };
 
 /* ---- HostSelectStep base (0x81020388..0x81020406) ---- */
@@ -119,54 +152,54 @@ public:
 	{
 		HostSelectStep::Enter(callback);
 		if (hsIsDefaultMode()) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0xB9650C36u));
-			hsBusyDialogOpen(1, msg,
+			hsBusyDialogOpen(1, hsGetString(paf::IDParam(0xB9650C36u)),
 				new HsMethodCallback<HsInitStep>(this, &HsInitStep::OnDialogClosed));
-			hsLaunchJob(new HsPrepareConnectionJob(
-				new HsMethodCallback<HsInitStep>(this, &HsInitStep::OnPrepared)));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsInitStep>(
+				this, &HsInitStep::OnPrepared);
+			hsLaunchJob(new HsPrepareConnectionJob(cb));
 		} else if (hsIsConnectMode()) {
 			Finish(0);
 		} else {
-			const wchar_t *msg = hsGetString(paf::IDParam(0x632B6733u));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsDisconnectJob(
-				new HsMethodCallback<HsInitStep>(this, &HsInitStep::OnDisconnected)));
+			hsBusyDialogOpen(2, hsGetString(paf::IDParam(0x632B6733u)), NULL);
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsInitStep>(
+				this, &HsInitStep::OnDisconnected);
+			hsLaunchJob(new HsDisconnectJob(cb));
 		}
 	}
 
-	void OnPrepared(int result)
+	void OnPrepared(int result, int param)
 	{
 		if (result >= 0) {
-			hsLaunchJob(new HsPollConnectionJob(
-				new HsMethodCallback<HsInitStep>(this, &HsInitStep::OnPolled)));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsInitStep>(
+				this, &HsInitStep::OnPolled);
+			hsLaunchJob(new HsPollConnectionJob(cb));
 		} else {
 			Finish(0);
 		}
 	}
 
-	void OnPolled(int result)
+	void OnPolled(int result, int param)
 	{
 		if (result >= 0) {
-			hsLoadConnectionFromSystem();
+			g_hsContext->LoadCurrentConnection();
 			Finish(3);
 		} else {
-			hsLaunchJob(new HsDisconnectJob(
-				new HsMethodCallback<HsInitStep>(this, &HsInitStep::OnDisconnected)));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsInitStep>(
+				this, &HsInitStep::OnDisconnected);
+			hsLaunchJob(new HsDisconnectJob(cb));
 		}
 	}
 
-	void OnDisconnected(int result)
+	void OnDisconnected(int result, int param)
 	{
-		(void)result;
 		hsBusyDialogClose(-2);
 		Finish(0);
 	}
 
-	void OnDialogClosed(int result)
+	void OnDialogClosed(int result, int param)
 	{
 		if (result == -1) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0x632B6733u));
-			hsBusyDialogOpen(2, msg, NULL);
+			hsBusyDialogOpen(2, hsGetString(paf::IDParam(0x632B6733u)), NULL);
 			hsCancelActiveJob();
 		}
 	}
@@ -178,46 +211,99 @@ public:
 	virtual void Enter(HostSelectCallback *callback)
 	{
 		HostSelectStep::Enter(callback);
-		const wchar_t *msg = hsGetString(paf::IDParam(0xB9650C36u));
-		hsBusyDialogOpen(1, msg,
+		hsBusyDialogOpen(1, hsGetString(paf::IDParam(0xB9650C36u)),
 			new HsMethodCallback<HsConnectHostStep>(this, &HsConnectHostStep::OnCanceled));
-		hsLaunchJob(new HsConnectHostJob(1,
-			new HsMethodCallback<HsConnectHostStep>(this, &HsConnectHostStep::OnFinished)));
+		HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+			this, &HsConnectHostStep::OnFinished);
+		hsLaunchJob(new HsConnectHostJob(1, cb));
 	}
 
-	void OnFinished(int result)
+	void OnFinished(int result, int param)
 	{
 		if (result == -1) {
-			hsBusyDialogClose(-2);
-			Finish(2);
-		} else if (result == HS_ERROR_UPDATE_REQUIRED_VITA) {
-			hsBusyDialogClose(-2);
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+				this, &HsConnectHostStep::OnDisconnected, result);
+			hsLaunchJob(new HsDisconnectJob(cb));
+		} else if (result < 0) {
 			hsErrorDialogOpen(result,
-				new HsMethodCallback<HsConnectHostStep>(this, &HsConnectHostStep::OnErrorClosed));
-		} else if (result >= 0) {
-			hsBusyDialogClose(-2);
-			Finish(3);
+				new HsMethodCallbackError<HsConnectHostStep>(
+					this, &HsConnectHostStep::OnErrorClosed, result));
 		} else {
-			hsErrorDialogOpen(result,
-				new HsMethodCallback<HsConnectHostStep>(this, &HsConnectHostStep::OnErrorClosed));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+				this, &HsConnectHostStep::OnPollComplete);
+			hsLaunchJob(new HsPollConnectionJob(cb));
 		}
 	}
 
-	void OnCanceled(int result)
+	void OnPollComplete(int result, int param)
+	{
+		if (result == HS_ERROR_CONNECT_USB) {
+			hsErrorDialogOpen(result,
+				new HsMethodCallbackError<HsConnectHostStep>(
+					this, &HsConnectHostStep::OnUpdateErrorClosed));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+				this, &HsConnectHostStep::OnRetryJobDone);
+			hsLaunchJob(new HsRetryConnectionJob(cb));
+		} else if (result < 0) {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+				this, &HsConnectHostStep::OnDisconnected, result);
+			hsLaunchJob(new HsDisconnectJob(cb));
+		} else {
+			hsBusyDialogClose(-2);
+			Finish(0);
+		}
+	}
+
+	void OnUpdateErrorClosed(int result)
+	{
+		(void)result;
+		hsBusyDialogOpen(2, hsGetString(paf::IDParam(0x632B6733u)), NULL);
+		hsCancelActiveJob();
+	}
+
+	void OnRetryJobDone(int result, int param)
+	{
+		hsErrorDialogClose(-2);
+		if (result >= 0) {
+			Finish(0);
+		} else {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsConnectHostStep>(
+				this, &HsConnectHostStep::OnDisconnected, result);
+			hsLaunchJob(new HsDisconnectJob(cb));
+		}
+	}
+
+	void OnDisconnected(int result, int param)
+	{
+		if (param == -1) {
+			hsBusyDialogClose(-2);
+			Finish(2);
+		} else {
+			hsErrorDialogOpen(param,
+				new HsMethodCallbackError<HsConnectHostStep>(
+					this, &HsConnectHostStep::OnErrorClosed, param));
+		}
+	}
+
+	void OnCanceled(int result, int param)
 	{
 		if (result == -1) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0x632B6733u));
-			hsBusyDialogOpen(2, msg, NULL);
+			hsBusyDialogOpen(2, hsGetString(paf::IDParam(0x632B6733u)), NULL);
 			hsCancelActiveJob();
 		}
 	}
 
 	void OnErrorClosed(int result)
 	{
-		if (result == HS_ERROR_NOT_CONNECTED && g_hsContext->m_hostType != HS_HOST_PS3)
-			Finish(3);
-		else
-			Finish(2);
+		if (result == HS_ERROR_NOT_CONNECTED) {
+			if (g_hsContext->m_hostType == HS_HOST_PS3)
+				result = 2;
+			else
+				result = 3;
+		} else {
+			result = 2;
+		}
+		Finish(result);
 	}
 };
 
@@ -227,71 +313,126 @@ public:
 	virtual void Enter(HostSelectCallback *callback)
 	{
 		HostSelectStep::Enter(callback);
-		const wchar_t *msg = hsGetString(paf::IDParam(0xB9650C36u));
-		hsBusyDialogOpen(1, msg,
+		hsBusyDialogOpen(1, hsGetString(paf::IDParam(0xB9650C36u)),
 			new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnDialogEvent));
-		hsLaunchJob(new HsConnectHostJob(2,
-			new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnConnectDone)));
+		HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+			this, &HsAssignConnectStep::OnConnectDone);
+		hsLaunchJob(new HsConnectHostJob(2, cb));
 	}
 
-	void OnDialogEvent(int result)
+	void OnConnectDone(int result, int param)
 	{
 		if (result == -1) {
-			const wchar_t *msg = hsGetString(paf::IDParam(0x632B6733u));
-			hsBusyDialogOpen(2, msg, NULL);
-			hsLaunchJob(new HsCancelNetSessionJob(
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnCanceled)));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+				this, &HsAssignConnectStep::OnDisconnected, result);
+			hsLaunchJob(new HsDisconnectJob(cb));
+		} else if (result < 0) {
+			hsErrorDialogOpen(result,
+				new HsMethodCallbackError<HsAssignConnectStep>(
+					this, &HsAssignConnectStep::OnErrorDone, result));
+		} else {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+				this, &HsAssignConnectStep::OnPollComplete);
+			hsLaunchJob(new HsPollConnectionJob(cb));
 		}
 	}
 
-	void OnCanceled(int result)
+	void OnPollComplete(int result, int param)
 	{
-		(void)result;
-		hsBusyDialogClose(-2);
-		Finish(2);
+		if (result >= 0) {
+			hsBusyDialogClose(-2);
+			Finish(0);
+		} else {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+				this, &HsAssignConnectStep::OnDisconnected, result);
+			hsLaunchJob(new HsDisconnectJob(cb));
+		}
 	}
 
-	void OnConnectDone(int result)
+	void LoadPlugin();
+
+	void OnDisconnected(int result, int param)
 	{
-		if (result == -1) {
+		if (param == -1) {
 			hsBusyDialogClose(-2);
 			Finish(2);
-		} else if (result == HS_ERROR_FAILED && g_hsRegisteredList != NULL) {
+		} else if (param == HS_ERROR_FAILED) {
 			HostDeviceEntry *entry = g_hsRegisteredList->m_list.GetEntry(
 				g_hsRegisteredList->m_list.m_selectedIndex);
-			hsLaunchJob(new HsRegisterPs3Job(entry != NULL ? &entry->raw : NULL,
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnPs3Registered)));
-		} else if (result == HS_ERROR_UPDATE_REQUIRED_VITA) {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+				this, &HsAssignConnectStep::OnRegisterHostDone);
+			hsLaunchJob(new HsRegisterHostJob(entry, cb));
+		} else if (param == HS_ERROR_UPDATE_REQUIRED_VITA) {
 			hsBusyDialogClose(-2);
-			hsErrorDialogOpen(result,
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnErrorDone));
-		} else if (result >= 0) {
-			hsBusyDialogClose(-2);
-			Finish(3);
+			LoadPlugin();
 		} else {
-			hsErrorDialogOpen(result,
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnErrorDone));
+			hsErrorDialogOpen(param,
+				new HsMethodCallbackError<HsAssignConnectStep>(
+					this, &HsAssignConnectStep::OnErrorDone, param));
 		}
 	}
 
-	void OnPs3Registered(int result)
+	void OnRegisterHostDone(int result, int param)
+	{
+		if (result == -1) {
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+				this, &HsAssignConnectStep::OnCanceled);
+			hsLaunchJob(new HsStopRegisterJob(cb));
+		} else if (result == HS_ERROR_UPDATE_REQUIRED_VITA) {
+			hsBusyDialogClose(-2);
+			LoadPlugin();
+		} else if (result < 0) {
+			hsErrorDialogOpen(result,
+				new HsMethodCallbackError<HsAssignConnectStep>(
+					this, &HsAssignConnectStep::OnErrorDone, result));
+		} else {
+			hsBusyDialogClose(-2);
+			Finish(3);
+		}
+	}
+
+	void OnPluginLoaded(int result, int param)
 	{
 		if (result < 0) {
 			hsErrorDialogOpen(result,
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnErrorDone));
+				new HsMethodCallbackError<HsAssignConnectStep>(
+					this, &HsAssignConnectStep::OnErrorDone, result));
 		} else if ((result & 0xF) == 1) {
 			Finish(2);
 		} else {
 			hsErrorDialogOpen(HS_ERROR_UPDATE_REQUIRED_VITA,
-				new HsMethodCallback<HsAssignConnectStep>(this, &HsAssignConnectStep::OnErrorDone));
+				new HsMethodCallbackError<HsAssignConnectStep>(
+					this, &HsAssignConnectStep::OnErrorDone,
+					HS_ERROR_UPDATE_REQUIRED_VITA));
 		}
+	}
+
+	void OnCanceled(int result, int param)
+	{
+		hsBusyDialogClose(-2);
+		Finish(2);
 	}
 
 	void OnErrorDone(int result)
 	{
 		Finish(result == HS_ERROR_AUTO_CONNECT_FAILED ? 4 : 2);
 	}
+
+	void OnDialogEvent(int result, int param)
+	{
+		if (result == -1) {
+			hsBusyDialogOpen(2, hsGetString(paf::IDParam(0x632B6733u)), NULL);
+			hsCancelActiveJob();
+		}
+	}
 };
+
+void HsAssignConnectStep::LoadPlugin()
+{
+	HostSelectCallback *cb = new HsMethodCallbackJob<HsAssignConnectStep>(
+		this, &HsAssignConnectStep::OnPluginLoaded);
+	hsLoadPluginAsync(cb, new HsSysupchkSetupCallback(), NULL);
+}
 
 /* 0x81024d90 (vtable 0x810c9dbc) */
 class HsStopDiscoveryStep : public HostSelectStep {
@@ -299,31 +440,32 @@ public:
 	virtual void Enter(HostSelectCallback *callback)
 	{
 		HostSelectStep::Enter(callback);
-		hsLaunchJob(new HsAssignAndConnectJob(
-			new HsMethodCallback<HsStopDiscoveryStep>(this, &HsStopDiscoveryStep::OnDone)));
+		HostSelectCallback *cb = new HsMethodCallbackJob<HsStopDiscoveryStep>(
+			this, &HsStopDiscoveryStep::OnDone);
+		hsLaunchJob(new HsAssignAndConnectJob(cb));
 	}
 
-	void OnDone(int result)
+	void OnDone(int result, int param)
 	{
 		if (hsIsHostConnectMode() || result < 0) {
 			Finish(0);
 		} else {
-			const wchar_t *msg = hsGetString(paf::IDParam(0xB9650C36u));
-			hsBusyDialogOpen(3, msg,
-				new HsMethodCallback<HsStopDiscoveryStep>(this, &HsStopDiscoveryStep::OnCanceled));
-			hsLaunchJob(new HsPollConnectionJob(
-				new HsMethodCallback<HsStopDiscoveryStep>(this, &HsStopDiscoveryStep::OnConnected)));
+			hsBusyDialogOpen(3, hsGetString(paf::IDParam(0xB9650C36u)),
+				new HsMethodCallback<HsStopDiscoveryStep>(
+					this, &HsStopDiscoveryStep::OnCanceled));
+			HostSelectCallback *cb = new HsMethodCallbackJob<HsStopDiscoveryStep>(
+				this, &HsStopDiscoveryStep::OnConnected);
+			hsLaunchJob(new HsPollConnectionJob(cb));
 		}
 	}
 
-	void OnConnected(int result)
+	void OnConnected(int result, int param)
 	{
-		(void)result;
 		hsBusyDialogClose(-2);
 		Finish(0);
 	}
 
-	void OnCanceled(int result)
+	void OnCanceled(int result, int param)
 	{
 		if (result == -1)
 			hsCancelActiveJob();
@@ -390,13 +532,13 @@ public:
 
 class HsStatePs3UpdateGuide : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreatePs3UpdateGuidePage(); }
+	virtual void CreatePage() { m_step = hsCreateNasneUpdateGuidePage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStateNasneUpdateGuide : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateNasneUpdateGuidePage(); }
+	virtual void CreatePage() { m_step = hsCreatePs3UpdateGuidePage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
@@ -414,25 +556,25 @@ public:
 
 class HsStateConnectGuide : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateConnectGuidePage(); }
+	virtual void CreatePage() { m_step = new CmaUrlPage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStateWaitUsb : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateWaitUsbPage(); }
+	virtual void CreatePage() { m_step = hsCreatePcGuidePage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStatePcGuide : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreatePcGuidePage(); }
+	virtual void CreatePage() { m_step = hsCreateConfirmPage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStateConfirm : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateConfirmPage(); }
+	virtual void CreatePage() { m_step = hsCreateWaitUsbPage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
@@ -444,25 +586,25 @@ public:
 
 class HsStateCheckConnection : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = new HsCompleteStep(); }
+	virtual void CreatePage() { m_step = new HsConnectHostStep(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStatePinVerify : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreatePinInputPage(1); }
+	virtual void CreatePage() { m_step = new HsPinInputPage(1); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStatePinInput : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreatePinInputPage(0); }
+	virtual void CreatePage() { m_step = new HsPinInputPage(0); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStateStopDiscovery : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = new HsStopDiscoveryStep(); }
+	virtual void CreatePage() { m_step = new HsConnectGuidePage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
@@ -486,13 +628,13 @@ public:
 
 class HsStateDeleteConfirm : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateDeleteListPage(); }
+	virtual void CreatePage() { m_step = new HsDeleteListPage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
 class HsStateDeleteList : public HostSelectState {
 public:
-	virtual void CreatePage() { m_step = hsCreateDeleteListPage(); }
+	virtual void CreatePage() { m_step = new HsDeleteListPage(); }
 	virtual HostSelectState *Next(int *result);
 };
 
@@ -577,7 +719,7 @@ HostSelectState *HsStateRegisteredList::Next(int *result)
 	case 0: return new HsStateAssignConnect();
 	case 2:
 		hsDestroyRegisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	case 3:
@@ -616,7 +758,7 @@ HostSelectState *HsStateUnregisteredList::Next(int *result)
 		if (g_hsRegisteredList != NULL && g_hsRegisteredList->m_list.GetCount() != 0)
 			return new HsStateRegisteredList();
 		hsDestroyRegisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	case 3:
@@ -634,7 +776,7 @@ HostSelectState *HsStateUnregisteredList::Next(int *result)
 	case 6:
 		hsDestroyUnregisteredList();
 		hsDestroyRegisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	default:
@@ -669,7 +811,7 @@ HostSelectState *HsStatePinInput::Next(int *result)
 		hsDestroySelectedDevice();
 		hsDestroyUnregisteredList();
 		hsDestroyRegisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	}
@@ -702,7 +844,7 @@ HostSelectState *HsStateAssignConnect::Next(int *result)
 	}
 	if (*result == 4) {
 		hsDestroyRegisteredList();
-		if (hsIsUsbHostSelected()) {
+		if (hsIsUsbHostSelected(g_hsContext)) {
 			hsSetTransitionAnim(1);
 			return new HsStateConnectModeMenu();
 		}
@@ -726,7 +868,7 @@ HostSelectState *HsStatePinVerify::Next(int *result)
 	if (*result == 3) {
 		hsDestroySelectedDevice();
 		hsDestroyRegisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	}
@@ -743,7 +885,7 @@ HostSelectState *HsStateConnectHost::Next(int *result)
 		return new HsStatePcGuide();
 	}
 	if (*result == 2) {
-		if (hsIsUsbHostSelected()) {
+		if (hsIsUsbHostSelected(g_hsContext)) {
 			hsSetTransitionAnim(1);
 			return new HsStateConnectModeMenu();
 		}
@@ -768,7 +910,7 @@ HostSelectState *HsStatePcGuide::Next(int *result)
 	if (*result == 2) {
 		if (g_hsContext != NULL && g_hsContext->m_connectionType == 2)
 			return new HsStateUnregisteredList();
-		return hsIsUsbHostSelected()
+		return hsIsUsbHostSelected(g_hsContext)
 			? static_cast<HostSelectState *>(new HsStateConnectModeMenu())
 			: static_cast<HostSelectState *>(new HsStateHostSelectMenu());
 	}
@@ -879,10 +1021,11 @@ HostSelectStateMachine::~HostSelectStateMachine()
 void HostSelectStateMachine::Start(HostSelectCallback *callback)
 {
 	m_callback = callback;
+	hsInitHostSelect();
 	hsCreateContext();
 	if (hsIsConnectMode()) {
 		hsCreateConnInfo();
-		hsUpdateConnInfo();
+		g_hsConnInfo->Update();
 	}
 
 	m_state = new HsStateInit();
@@ -922,33 +1065,35 @@ void HostSelectStateMachine::Finish()
 	}
 }
 
-void HostSelectStateMachine::OnStateFinished(int result)
+void HostSelectStateMachine::OnStateFinished(int result, int param)
 {
-	if (m_state->m_step != NULL) {
-		delete m_state->m_step;
-		m_state->m_step = NULL;
+	(void)param;
+	HostSelectState *state = m_state;
+	if (state->m_step != NULL) {
+		delete state->m_step;
+		state->m_step = NULL;
 	}
-
-	int nextCode = result;
-	HostSelectState *next = m_state->Next(&nextCode);
+	HostSelectState *next = state->Next(&result);
 	delete m_state;
 	m_state = next;
-
-	if (m_state == NULL && nextCode == -1 && hsIsConnectMode()) {
-		m_result = nextCode;
-		m_state = new HsStateCancelExit();
+	if (m_state == NULL) {
+		if (result == -1 && hsIsConnectMode()) {
+			m_result = result;
+			next = new HsStateCancelExit();
+			m_state = next;
+		}
 	}
 	if (m_state == NULL) {
-		if (nextCode == 1) {
+		if (result == 1) {
 			Finish();
 			return;
 		}
-		m_result = nextCode;
-		m_state = new HsStateDone();
+		m_result = result;
+		next = new HsStateDone();
+		m_state = next;
 	}
-
 	HostSelectCallback *cb = new HsMethodCallback<HostSelectStateMachine>(
 		this, &HostSelectStateMachine::OnStateFinished);
-	m_state->CreatePage();
-	m_state->m_step->Enter(cb);
+	next->CreatePage();
+	next->m_step->Enter(cb);
 }
