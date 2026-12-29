@@ -31,6 +31,9 @@ public:
 	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
 #endif
 
+#ifdef LSDB_CM_EXTRA
+	SceInt64 GetThemesSize();
+#endif
 #ifdef LSDB_DAILYCHECKER_EXTRA
 	int GetTitlesByCategory(const char **categories, unsigned int count, int limit,
 				paf::vector<paf::string> *titleIds);
@@ -63,6 +66,9 @@ public:
 	int GetTheme(const paf::string *id, int language, LsdbTheme *theme);
 #endif
 
+#ifdef LSDB_CM_EXTRA
+	SceInt64 GetThemesSize();
+#endif
 #ifdef LSDB_DAILYCHECKER_EXTRA
 	int GetTitlesByCategory(const char **categories, unsigned int count, int limit,
 				paf::vector<paf::string> *titleIds);

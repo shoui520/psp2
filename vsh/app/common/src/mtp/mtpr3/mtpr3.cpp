@@ -427,6 +427,7 @@ static void parseNpAccountInfo(const char *xml, int xmlSize, Mtpr3NpAccountResul
 
 extern "C" {
 
+#ifndef MTPR3_NO_MODULE_ENTRY
 int module_start(SceSize arglen, const void *argp)
 {
 	(void)arglen;
@@ -440,6 +441,7 @@ int module_stop(SceSize arglen, const void *argp)
 	(void)argp;
 	return 0;
 }
+#endif
 
 /* 0x81000008: get connection state */
 int MTPR3GetConnectionInfo(int *outConnected)

@@ -10,7 +10,9 @@
 #include <framework.h>
 #include <kernel/iofilemgr.h>
 #include <livespace_db/appinfo_sclient_g.h>
+#ifndef GAMEDATA_NO_ADDCONT_QUERY
 #include <livespace_db/lsdb_keys.h>
+#endif
 
 struct SfoHandle;
 
@@ -63,6 +65,7 @@ static const char *const kLocalizedTitleKeys[20] = {
 	"TITLE_15", "TITLE_16", "TITLE_17", "TITLE_18", "TITLE_19",
 };
 
+#ifndef GAMEDATA_NO_ADDCONT_QUERY
 static uint32_t s_addcontDirKeys[8] = {
 	LsdbKeyHash("INSTALL_DIR_ADDCONT"),
 	LsdbKeyHash("INSTALL_DIR_ADDCONT_ADD_1"),
@@ -73,6 +76,7 @@ static uint32_t s_addcontDirKeys[8] = {
 	LsdbKeyHash("INSTALL_DIR_ADDCONT_ADD_6"),
 	LsdbKeyHash("INSTALL_DIR_ADDCONT_ADD_7"),
 };
+#endif
 
 static inline int32_t findSfoString(SfoHandle *handle, const char *key, uint32_t minLen,
 				    const char **outStr)
@@ -840,6 +844,7 @@ static __attribute__((noinline)) int32_t readPbpFile(const char *dirPath, void *
 	return statRet;
 }
 
+#ifndef GAMEDATA_NO_ADDCONT_QUERY
 bool gamedataCheckAddcontInstalled(const char *addcontDir, int32_t *outOnMemoryCard)
 {
 	if (addcontDir == NULL)
@@ -888,6 +893,7 @@ bool gamedataCheckAddcontInstalled(const char *addcontDir, int32_t *outOnMemoryC
 	}
 	return found;
 }
+#endif
 
 int32_t gamedataReadLocalSfo(const char *dirPath, int32_t parseType, LocalSfoInfo *outInfo)
 {

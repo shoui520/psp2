@@ -114,6 +114,14 @@ int AppInfoSClientG::GetTheme(const paf::string *id, int language, LsdbTheme *th
 }
 #endif
 
+#ifdef LSDB_CM_EXTRA
+SceInt64 AppInfoSClientG::GetThemesSize()
+{
+	if (m_impl == NULL)
+		return LSDB_ERROR_NOT_READY;
+	return m_impl->GetThemesSize();
+}
+#endif
 
 #ifdef LSDB_DAILYCHECKER_EXTRA
 int AppInfoSClientG::GetTitlesByCategory(const char **categories, unsigned int count, int limit,

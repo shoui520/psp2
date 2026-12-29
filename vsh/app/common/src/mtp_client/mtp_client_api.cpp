@@ -41,6 +41,7 @@ struct MtpBgCopySetInfo {
 	int remainingTime;
 };
 
+#ifndef MTP_CLIENT_EXTERNAL_LIFECYCLE
 static int observerThreadEntry(SceSize args, void *argp);
 
 /* 0x8100007C */
@@ -259,6 +260,7 @@ extern "C" int SceMtpClient_99E4CEED(MtpClient *self)
 	}
 	return ret;
 }
+#endif
 
 /* 0x810006CA */
 extern "C" int SceMtpClient_C15D8AAB(MtpClient *self, void *listener)
@@ -2899,6 +2901,7 @@ int mtpClientClearCallbackListener(MtpClient *self)
 	return 0;
 }
 
+#ifndef MTP_CLIENT_EXTERNAL_LIFECYCLE
 /* 0x810084EE */
 static int observerThreadEntry(SceSize args, void *argp)
 {
@@ -2940,3 +2943,4 @@ static int observerThreadEntry(SceSize args, void *argp)
 	}
 	return 0;
 }
+#endif

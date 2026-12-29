@@ -175,6 +175,20 @@ static void copyRemoteAccountFromXml(RemoteNpAccountSummary *summary,
 	summary->birthDay = xmlInfo->birthDay;
 }
 
+#ifdef BIND_JOB_USE_MTPR3
+extern "C" {
+int MTPR3GetConnectionInfo(int *outConnected);
+int MTPR3GetCurrentInterface(int *outInterface);
+int MTPR3GetHostInfo(int *outHostKind);
+int MTPR3GetNpAccountInfo(Mtpr3HostAccountXmlInfo *outAccount);
+int MTPR3SetAccountId(const SceUInt8 accountIdBytes[8]);
+}
+#define mtpr3GetConnectionInfo MTPR3GetConnectionInfo
+#define mtpr3GetCurrentInterface MTPR3GetCurrentInterface
+#define mtpr3GetHostInfo MTPR3GetHostInfo
+#define mtpr3GetNpAccountInfo MTPR3GetNpAccountInfo
+#define mtpr3SetAccountId MTPR3SetAccountId
+#else
 class Mtpr3AccountSaxHandler : public bXCe::Sax::DocumentHandler {
 public:
 	Mtpr3AccountSaxHandler(Mtpr3HostAccountXmlInfo *target, bool *foundUser, bool *foundOnline);
@@ -583,6 +597,7 @@ static int mtpr3SetAccountId(const SceUInt8 accountIdBytes[8])
 	sce_paf_free(xmlBuffer);
 	return err;
 }
+#endif
 
 class ConnectJob : public paf::job::JobItem {
 public:
@@ -738,10 +753,12 @@ int ConnectJob::Run_Impl()
 	}
 
 	loadLocalNpAccountSummary(&m_result.localAccount);
+#ifndef BIND_JOB_NO_IDU_CHECK
 	if (m_result.hostKind == MTPR3_HOST_KIND_PC && vshSysconIsIduMode() != 0) {
 		m_result.localAccount.isBound = true;
 		m_result.localAccount.accountId = 0;
 	}
+#endif
 
 	if (m_result.hostKind == MTPR3_HOST_KIND_PC && m_result.localAccount.isBound) {
 		SceUInt8 accountIdBytes[8];
@@ -763,7 +780,11 @@ int ConnectJob::Run_Impl()
 }
 
 /* 0x813BFC7A */
+#ifdef BIND_JOB_EXTERNAL_ENQUEUE
+void bindJobEnqueue(paf::job::JobItem *jobItem)
+#else
 static void bindJobEnqueue(paf::job::JobItem *jobItem)
+#endif
 {
 	if (jobItem == NULL)
 		return;
@@ -806,4 +827,10 @@ void mtpJobQueueFini(void)
 		delete s_bindJobQueue;
 		s_bindJobQueue = NULL;
 	}
+}
+
+void mtpJobQueueCancelAll(void)
+{
+	if (s_bindJobQueue != NULL)
+		s_bindJobQueue->CancelAllItems();
 }
