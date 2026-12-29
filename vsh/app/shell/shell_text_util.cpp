@@ -241,6 +241,7 @@ paf::wstring gameLicenseTimeToText(const SceUInt64 *time)
 	return shellRemainTimeText(time);
 }
 
+#ifndef SHELL_TEXT_UTIL_SIZE_ONLY
 /* Locale decimal and thousands separator table (0x815468C8..0x81547520, 79 entries) */
 struct ShellCountryNumberFormat {
 	paf::string countryCode;
@@ -379,4 +380,5 @@ paf::string shellFormatNumber(int value, int languageCode, const paf::string &co
 	paf::string numText(buf);
 	return shellFormatNumber(numText, languageCode, countryCode);
 }
+#endif
 #endif
