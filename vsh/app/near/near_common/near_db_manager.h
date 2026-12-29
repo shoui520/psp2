@@ -10,6 +10,7 @@
 #include <std/list>
 #include <thread/thread.h>
 #include <vsh/app/common/src/dbutil/connection.h>
+#include <vsh/app/common/src/dbutil/record.h>
 
 #define NEAR_DB_ERROR_BUSY		((int)0x8010450E)
 #define NEAR_DB_ERROR_MIGRATE_FAILED	((int)0x80104518)
@@ -30,6 +31,14 @@ struct NearDbMigrateParam {
 struct NearDbEventCallbackEntry {
 	void (*callback)(const int *eventType, void *userArg);
 	void *userArg;
+};
+
+struct NearTableCapRequest {
+	int tableId;
+	int insertCount;
+	int type;
+	void (*onTitleDelete)(const paf::string &id);
+	void (*onTitleMineDelete)(const paf::string &id);
 };
 
 class NearCoreDbEventListener : public dbutil::EventListener {
@@ -70,12 +79,32 @@ public:
 	~NearDbManager();
 
 	int OpenConnection(int mode, dbutil::Connection **outConn);
+	dbutil::Connection *GetConnection(int mode);
 	const char *GetDbPath();
 	int SetupAndMigrate();
 	int Initialize(const NearDbInitParam *param);
 	int Finalize();
+	int EnsureTableCapacity(const NearTableCapRequest *req);
+	SceInt64 ExtractRowid(SceUInt64 entryKey);
+	int OpenRecordByKey(SceUInt64 entryKey, dbutil::RefPtr<dbutil::Record> *outRec);
+	dbutil::RefPtr<dbutil::Record> OpenRecordByTable(int tableId, SceInt64 rowid);
 
 private:
+	int pruneTableBySql(dbutil::Connection *conn, int tableId,
+			    const paf::string &selectSql, const paf::string &deleteSql,
+			    int insertCount);
+	int deletePlayLogForUser(dbutil::Connection *conn, int tableId,
+				 dbutil::RefPtr<dbutil::Record> &rec);
+	int pruneTitleMine(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneTitle(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneFriends(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneUsers(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int prunePlayLog(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneRankItem(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneRank(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneSpot(dbutil::Connection *conn, const NearTableCapRequest *req);
+	int pruneLocation(dbutil::Connection *conn, const NearTableCapRequest *req);
+
 	NearDbManager();
 
 	static NearDbManager *s_instance;

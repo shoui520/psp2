@@ -141,6 +141,63 @@ int AuthManager::getSelfJid(paf::string *outJid)
 		ret = npIdToJidString(&npId, outJid);
 	return ret;
 }
+
+extern "C" int SceNpManagerTicket_80895A1E(int reqId, void *ticket, SceSize *pSize);
+extern "C" int sceBase64Encoder(char *out, const void *in, SceSize inSize);
+
+/* 0x8104e678 */
+int AuthManager::getTicket(paf::string *outTicket)
+{
+	if (outTicket == NULL)
+		return NEAR_COMMON_ERROR_INVALID_ARG;
+
+	int reqId = SceNpManagerTicket_37F7F258();
+	if (reqId < 0)
+		return reqId;
+
+	m_mutex.Lock();
+	m_ticketReqId = reqId;
+	m_mutex.Unlock();
+
+	int ret = 0;
+	SceSize ticketSize = 0;
+	if (SceNpManagerTicket_80895A1E(m_ticketReqId, NULL, &ticketSize) >= 0) {
+		paf::vector<SceUInt8> rawTicket(ticketSize, 0);
+		if (SceNpManagerTicket_80895A1E(m_ticketReqId, &rawTicket[0], &ticketSize) >= 0) {
+			paf::vector<char> encoded;
+			encoded.resize(4 * ((rawTicket.size() + 2) / 3u) + 1, 0);
+			if (sceBase64Encoder(&encoded[0], &rawTicket[0], rawTicket.size()) >= 0)
+				*outTicket = paf::string(&encoded[0]);
+		}
+	}
+
+	m_mutex.Lock();
+	if (m_ticketReqId >= 0) {
+		int delRet = SceNpManagerTicket_2B813EC7(m_ticketReqId);
+		m_ticketReqId = -1;
+		if (delRet < 0) {
+			m_mutex.Unlock();
+			return delRet;
+		}
+	}
+	m_mutex.Unlock();
+	return ret;
+}
+
+/* 0x8104e9ba */
+int AuthManager::cancel()
+{
+	m_mutex.Lock();
+	if (m_ticketReqId >= 0) {
+		int ret = SceNpManagerTicket_A30BF29A(m_ticketReqId);
+		if (ret < 0) {
+			m_mutex.Unlock();
+			return ret;
+		}
+	}
+	m_mutex.Unlock();
+	return 0;
+}
 #endif /* NEAR_COMMON_DB_ONLY */
 
 /* 0x81002ff0 */

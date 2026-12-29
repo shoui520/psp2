@@ -34,16 +34,21 @@ void getDebugLocation(float *outLat, float *outLon, char *outTime);
 int getCurrentNetworkTimeString(paf::string *outStr, int unit, int offset);
 paf::string formatString(const char *fmt, ...);
 
+paf::vector<dbutil::Value> &appendUInt64Param(paf::vector<dbutil::Value> &params, SceUInt64 value);
+paf::vector<dbutil::Value> &appendBoolParam(paf::vector<dbutil::Value> &params, bool value);
+paf::vector<dbutil::Value> &appendUInt8Param(paf::vector<dbutil::Value> &params, SceUInt8 value);
+paf::vector<dbutil::Value> &appendInt8Param(paf::vector<dbutil::Value> &params, SceInt8 value);
 paf::vector<dbutil::Value> &appendIntParam(paf::vector<dbutil::Value> &params, int value);
 paf::vector<dbutil::Value> &appendInt64Param(paf::vector<dbutil::Value> &params, SceInt64 value);
 paf::vector<dbutil::Value> &appendDoubleParam(paf::vector<dbutil::Value> &params, double value);
+int getRecordUInt64(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceUInt64 *outVal);
 int getRecordDouble(dbutil::RefPtr<dbutil::Record> &record, const char *column, double *outVal);
 
 class NearTimeoutTimer {
 public:
 	NearTimeoutTimer(SceUInt32 timeoutSec);
 	virtual ~NearTimeoutTimer();
-	virtual void Reserved();
+	void Reserved();
 	int CheckTimeout();
 
 private:

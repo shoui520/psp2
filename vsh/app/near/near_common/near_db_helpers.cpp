@@ -63,7 +63,7 @@ int createDirRecursiveWithPowerLock(const char *path)
 	int ret = sceKernelPowerLock(SCE_KERNEL_POWER_TICK_DEFAULT);
 	if (ret != 0)
 		return ret;
-	ret = paf::Dir::CreateRecursive(path);
+	ret = paf::Dir::CreateRecursive(path, 0606);
 	if (ret != 0) {
 		sceKernelPowerUnlock(SCE_KERNEL_POWER_TICK_DEFAULT);
 		return ret;
@@ -129,6 +129,22 @@ paf::vector<dbutil::Value> &appendUIntParam(paf::vector<dbutil::Value> &params, 
 	val.data.integer = (SceInt64)value;
 	params.push_back(val);
 	return params;
+}
+
+int getRecordBool(dbutil::RefPtr<dbutil::Record> &record, const char *column, bool *outVal)
+{
+	dbutil::Value val;
+	int ret = record->GetValue(paf::string(column), &val);
+	if (ret != 0) {
+		*outVal = false;
+		return ret;
+	}
+	if (val.type == SQLITE_INTEGER) {
+		*outVal = (val.data.integer != 0);
+		return 0;
+	}
+	*outVal = false;
+	return NEAR_COMMON_ERROR_TYPE_MISMATCH;
 }
 
 int getRecordInt64(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceInt64 *outVal)

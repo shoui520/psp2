@@ -24,6 +24,7 @@ int getCurrentNetworkTick(SceRtcTick *outTick);
 
 paf::vector<dbutil::Value> &appendUIntParam(paf::vector<dbutil::Value> &params, SceUInt32 value);
 
+int getRecordBool(dbutil::RefPtr<dbutil::Record> &record, const char *column, bool *outVal);
 int getRecordInt64(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceInt64 *outVal);
 int getRecordUInt8(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceUInt8 *outVal);
 int getRecordInt8(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceInt8 *outVal);

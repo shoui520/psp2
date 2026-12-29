@@ -9,6 +9,7 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <kernel/appmgr.h>
+#include <dir/dir.h>
 #include <file/localfile.h>
 
 namespace near_common {
@@ -104,6 +105,34 @@ int removeSendingGiftDir(const char *npCommId)
 	dirPath += "gift/sending/";
 	dirPath += npCommId;
 	return removeDirRecursiveWithPowerLock(dirPath.c_str());
+}
+
+/* 0x8104f182 */
+int listSendingGiftDirs(paf::vector<paf::string> *outDirs, paf::string *outBasePath,
+			unsigned int maxCount)
+{
+	if (outDirs == NULL || maxCount == 0)
+		return NEAR_COMMON_ERROR_INVALID_ARG;
+
+	if (AppDataMount::GetInstance()->GetMountPoint(outBasePath) != 0)
+		return -1;
+
+	*outBasePath += "gift/sending/";
+
+	paf::Dir dir;
+	if (dir.Open(outBasePath->c_str()) == 0) {
+		outDirs->clear();
+		int ret;
+		do {
+			paf::DirEnt entry;
+			ret = dir.Read(&entry);
+			if (ret == 0)
+				outDirs->push_back(entry.name);
+		} while (ret == 0 && outDirs->size() < maxCount);
+	}
+	dir.Close();
+	dir.Close();
+	return 0;
 }
 
 int buildReceivedGiftRelPath(const char *ownerJid, SceUInt32 giftId, paf::string *outPath)
@@ -206,6 +235,54 @@ int getReceivedGiftDataPath(const char *ownerJid, SceUInt32 giftId, paf::string 
 	int ret = buildReceivedGiftFullPath(ownerJid, giftId, outPath);
 	*outPath += ".gft";
 	return ret;
+}
+
+/* 0x8104f7e2 */
+int removeReceivedGiftDir(const char *npCommId)
+{
+	if (npCommId == NULL)
+		return NEAR_COMMON_ERROR_INVALID_ARG;
+
+	char userDir[256];
+	if (sceAppMgrGetUserDirPath(1, userDir, sizeof(userDir)) != 0)
+		return NEAR_COMMON_ERROR_TYPE_MISMATCH;
+
+	paf::string dirPath;
+	dirPath += userDir;
+	dirPath += "/near/data/gift/received/";
+	dirPath += npCommId;
+	return removeDirRecursiveWithPowerLock(dirPath.c_str());
+}
+
+/* 0x8104f958 */
+int listReceivedGiftDirs(paf::vector<paf::string> *outDirs, paf::string *outBasePath,
+			 unsigned int maxCount)
+{
+	if (outDirs == NULL || maxCount == 0)
+		return NEAR_COMMON_ERROR_INVALID_ARG;
+
+	char userDir[256];
+	if (sceAppMgrGetUserDirPath(1, userDir, sizeof(userDir)) != 0)
+		return NEAR_COMMON_ERROR_TYPE_MISMATCH;
+
+	outBasePath->assign(NULL, 0);
+	*outBasePath += userDir;
+	*outBasePath += "/near/data/gift/received/";
+
+	paf::Dir dir;
+	if (dir.Open(outBasePath->c_str()) == 0) {
+		outDirs->clear();
+		int ret;
+		do {
+			paf::DirEnt entry;
+			ret = dir.Read(&entry);
+			if (ret == 0)
+				outDirs->push_back(entry.name);
+		} while (ret == 0 && outDirs->size() < maxCount);
+	}
+	dir.Close();
+	dir.Close();
+	return 0;
 }
 
 } /* namespace near_common */

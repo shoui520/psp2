@@ -29,6 +29,7 @@ public:
 	int MeasureAndRecord(bool isAuto, SceUInt32 timeoutSec, bool checkDistance,
 			     double minDistanceMeters, int minIntervalMin,
 			     SceUInt32 *outRemainMin);
+	int Cancel();
 
 	static double CalcDistance(const SceLocationLocationInfo *a,
 				   const SceLocationLocationInfo *b);

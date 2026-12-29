@@ -43,6 +43,8 @@ public:
 	virtual ~AuthManager();
 
 	int getSelfJid(paf::string *outJid);
+	int getTicket(paf::string *outTicket);
+	int cancel();
 
 private:
 	paf::thread::Mutex m_mutex;
@@ -91,18 +93,18 @@ int getPlayStats(const char *titleId, SceUInt32 windowDays, PlaylogStats *outSta
 
 /* Debug flags singleton */
 struct DebugFlags {
-	bool debugMode;	/* what IsDebugMode reports */
-	bool flag1;
-	bool flag2;
-	bool flag3;
-	bool flag4;
-	bool flag5;
-	bool flag6;
-	bool flag7;
+	bool debugMode;		/* what IsDebugMode reports */
+	bool dummyServer;	/* use dummy giftdata.db server API */
+	bool dummyLocation;	/* use dummy giftdata.db location provider */
+	bool dummyGift;		/* use dummy gift/package provider */
+	bool dummyTitle;	/* use dummy title/icon provider */
+	bool dummyDatabase;	/* initialize dummy giftdata.db on startup */
+	bool useUx0Dummy;	/* use ux0:data/near/gift instead of host0:near/gift */
+	bool allowNearTest;	/* QAF AllowNearTest enabled */
 
 	DebugFlags()
-		: flag7(false), flag6(false), flag5(false), flag4(false)
-		, flag3(false), flag2(false), flag1(false), debugMode(false)
+		: allowNearTest(false), useUx0Dummy(false), dummyDatabase(false), dummyTitle(false)
+		, dummyGift(false), dummyLocation(false), dummyServer(false), debugMode(false)
 	{
 	}
 	~DebugFlags();

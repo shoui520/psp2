@@ -30,7 +30,7 @@ namespace near_common {
 extern paf::string g_unusedPath;
 
 #ifndef NEAR_COMMON_DB_ONLY
-bool g_debugTickEnabled = false;
+bool g_debugTickEnabled = true;
 bool g_debugLocationEnabled = false;
 float g_debugLat = 0.0f;
 float g_debugLon = 0.0f;
@@ -189,6 +189,46 @@ paf::string formatString(const char *fmt, ...)
 	return result;
 }
 
+paf::vector<dbutil::Value> &appendUInt64Param(paf::vector<dbutil::Value> &params, SceUInt64 value)
+{
+	dbutil::Value val;
+	sce_paf_memset(&val, 0, sizeof(val));
+	val.type = SQLITE_INTEGER;
+	val.data.integer = (SceInt64)value;
+	params.push_back(val);
+	return params;
+}
+
+paf::vector<dbutil::Value> &appendBoolParam(paf::vector<dbutil::Value> &params, bool value)
+{
+	dbutil::Value val;
+	sce_paf_memset(&val, 0, sizeof(val));
+	val.type = SQLITE_INTEGER;
+	val.data.integer = value ? 1 : 0;
+	params.push_back(val);
+	return params;
+}
+
+paf::vector<dbutil::Value> &appendUInt8Param(paf::vector<dbutil::Value> &params, SceUInt8 value)
+{
+	dbutil::Value val;
+	sce_paf_memset(&val, 0, sizeof(val));
+	val.type = SQLITE_INTEGER;
+	val.data.integer = value;
+	params.push_back(val);
+	return params;
+}
+
+paf::vector<dbutil::Value> &appendInt8Param(paf::vector<dbutil::Value> &params, SceInt8 value)
+{
+	dbutil::Value val;
+	sce_paf_memset(&val, 0, sizeof(val));
+	val.type = SQLITE_INTEGER;
+	val.data.integer = value;
+	params.push_back(val);
+	return params;
+}
+
 paf::vector<dbutil::Value> &appendIntParam(paf::vector<dbutil::Value> &params, int value)
 {
 	dbutil::Value val;
@@ -220,6 +260,22 @@ paf::vector<dbutil::Value> &appendDoubleParam(paf::vector<dbutil::Value> &params
 	return params;
 }
 #endif /* NEAR_COMMON_DB_ONLY */
+
+int getRecordUInt64(dbutil::RefPtr<dbutil::Record> &record, const char *column, SceUInt64 *outVal)
+{
+	dbutil::Value val;
+	int ret = record->GetValue(paf::string(column), &val);
+	if (ret != 0) {
+		*outVal = 0;
+		return ret;
+	}
+	if (val.type == SQLITE_INTEGER) {
+		*outVal = (SceUInt64)val.data.integer;
+		return 0;
+	}
+	*outVal = 0;
+	return NEAR_COMMON_ERROR_TYPE_MISMATCH;
+}
 
 int getRecordDouble(dbutil::RefPtr<dbutil::Record> &record, const char *column, double *outVal)
 {

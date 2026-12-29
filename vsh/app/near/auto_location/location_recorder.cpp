@@ -282,3 +282,13 @@ int NearLocationRecorder::MeasureAndRecord(bool isAuto, SceUInt32 timeoutSec,
 		ret = (int)0x80101200;
 	return ret;
 }
+
+/* 0x8102c36e */
+int NearLocationRecorder::Cancel()
+{
+	if (m_mode != 1)
+		return (int)0x80104504;
+	if (m_locHandle != -1)
+		return sceLocationCancelGetLocation(m_locHandle);
+	return 0;
+}
