@@ -177,7 +177,8 @@ private:
 	void OpenModeMenu();
 	void CloseModeMenu();
 	void ShowModeMenu();
-	void AnimateMenuOut(paf::ui::Widget *widget, const paf::math::v4 &pos, float timeMs);
+	void AnimateMenuOut(paf::ui::Widget *widget, const paf::math::v4 &pos, float timeMs,
+			    paf::ui::AnimCB onFinished);
 	void AnimateMenuIn(paf::ui::Widget *widget, const paf::math::v4 &pos, float timeMs);
 	void FlashShutterPlane();
 	void HideShutterPlane();

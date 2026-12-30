@@ -53,12 +53,10 @@ PanoramaPhotoSurfaceLoadJob::PanoramaPhotoSurfaceLoadJob(int64_t mrid, SurfacePo
 	  m_contentPath(""),
 	  m_orientation(0),
 	  m_clutPool(NULL),
-	  m_surfacePool(pool),
-	  m_result(-1)
+	  m_surfacePool(pool)
 {
 	memory::RangeAllocator::Option rangeOpt = { false, true, memory::AllocationBlockType_User };
-	SurfacePool::Option poolOpt;
-	sce_paf_memset(&poolOpt, 0, sizeof(poolOpt));
+	SurfacePool::Option poolOpt = {};
 	m_clutMem.Alloc("ScePhotoSurfaceClutPool", PANORAMA_CLUT_POOL_SIZE, false, 0);
 	poolOpt.pool_addr = m_clutMem.m_addr;
 	poolOpt.pool_size = m_clutMem.m_size;
@@ -75,6 +73,8 @@ PanoramaPhotoSurfaceLoadJob::~PanoramaPhotoSurfaceLoadJob()
 void PanoramaPhotoSurfaceLoadJob::ApplyExifOrientation(int orientation)
 {
 	switch (orientation) {
+	case 1:
+		break;
 	case 2:
 		m_loadOption.flip_type = 1;
 		break;
@@ -116,40 +116,59 @@ int PanoramaPhotoSurfaceLoadJob::QueryContentInfo()
 	dbutil::Connection *conn = PanoramaDbManager::GetConnection(0);
 	dbutil::RowidResult result;
 	char buf[64];
+	string sql;
 
 	sce_paf_snprintf(buf, sizeof(buf), "%lld", m_mrid);
-	string sql = string("SELECT mrid,content_path,orientation_type,width,height,"
-			    "appli_description,title,appli_content_id,content_type,"
-			    "duration FROM tbl_VPContent WHERE mrid=") + string(buf);
+	sql = "SELECT mrid,content_path,orientation_type,width,height,"
+	      "appli_description,title,appli_content_id,content_type,"
+	      "duration FROM tbl_VPContent WHERE mrid=" + string(buf);
 
 	if (conn == NULL)
 		return -1;
 
 	int ret = conn->Execute(sql, 0, NULL, &result, NULL, NULL);
-	if (ret != 0 || result.m_rowids.size() <= 0)
-		return ret;
+	if (ret == 0) {
+		if (result.m_rowids.size() > 0) {
+			int64_t rowid = result.GetRowid(0);
+			dbutil::RefPtr<dbutil::Record> record;
+			ret = result.OpenRecord(rowid, string("content_path"),
+						&record);
+			if (ret != 0)
+				return ret;
 
-	int64_t rowid = result.GetRowid(0);
-	dbutil::RefPtr<dbutil::Record> record;
-	ret = result.OpenRecord(rowid, string("content_path"), &record);
-	if (ret != 0)
-		return ret;
+			dbutil::Value val;
+			int getResult =
+				record->GetValue(string("content_path"), &val);
+			if (getResult == 0 && val.type == SQLITE_TEXT) {
+				if (val.size == 0) {
+					ret = -2;
+				} else if (val.size <= 0 ||
+					   val.size > PANORAMA_PATH_MAX_LEN) {
+					ret = -1;
+				} else {
+					m_contentPath = string(val.data.text);
+				}
+			}
 
-	dbutil::Value val;
-	if (record->GetValue(string("content_path"), &val) == 0 && val.type == SQLITE_TEXT) {
-		if (val.size == 0)
-			return -2;
-		if (val.size <= 0 || val.size > PANORAMA_PATH_MAX_LEN)
-			return -1;
-		if (val.data.text != NULL)
-			m_contentPath = string(val.data.text);
-	}
+			if (ret == 0) {
+				ret = result.OpenRecord(
+					rowid, string("orientation_type"), &record);
+				if (ret != 0)
+					return ret;
 
-	ret = result.OpenRecord(rowid, string("orientation_type"), &record);
-	if (ret == 0 &&
-	    record->GetValue(string("orientation_type"), &val) == 0 &&
-	    val.type == SQLITE_INTEGER) {
-		m_orientation = (int)val.data.integer;
+				dbutil::Value oval;
+				int orientationResult = record->GetValue(
+					string("orientation_type"), &oval);
+				if (orientationResult != 0 ||
+				    oval.type != SQLITE_INTEGER) {
+					ret = -1;
+				} else {
+					m_orientation = (int)oval.data.integer;
+				}
+			}
+		} else {
+			ret = -1;
+		}
 	}
 	return ret;
 }
@@ -157,13 +176,10 @@ int PanoramaPhotoSurfaceLoadJob::QueryContentInfo()
 PanoramaMakerNoteInfo PanoramaPhotoSurfaceLoadJob::ParseMakerNote()
 {
 	PanoramaMakerNoteInfo info;
-	MpoCallbacks cb;
-	sce_paf_memset(&cb, 0, sizeof(cb));
-	cb.alloc = LoaderAlloc;
-	cb.free = LoaderFree;
+	MpoCallbacks cb = { LoaderAlloc, NULL, LoaderFree, NULL, NULL, NULL };
 
 	MpoParser *parser = NULL;
-	if (mpoOpen(&parser, &cb, m_contentPath.c_str()) != 0 || parser == NULL)
+	if (mpoOpen(&parser, &cb, m_contentPath.c_str()) != 0)
 		return info;
 
 	mpoSelectImage(parser, 0);
@@ -171,18 +187,17 @@ PanoramaMakerNoteInfo PanoramaPhotoSurfaceLoadJob::ParseMakerNote()
 	mpoSelectIfd(parser, 0);
 
 	MpoTagInfo exifIfdTag;
-	sce_paf_memset(&exifIfdTag, 0, sizeof(exifIfdTag));
 	mpoGetTagValue(parser, EXIF_TAG_EXIF_IFD, &exifIfdTag, NULL, 0);
 	mpoSetIfdOffset(parser, (int)exifIfdTag.valueOrSize);
 
 	MpoTagInfo mnTag;
-	sce_paf_memset(&mnTag, 0, sizeof(mnTag));
 	mpoGetTagValue(parser, EXIF_TAG_MAKER_NOTE, &mnTag, NULL, 0);
 
 	uint32_t mnSize = mnTag.count;
-	void *mnBuf = (mnSize != 0) ? sce_paf_malloc(mnSize) : NULL;
+	void *mnBuf = sce_paf_malloc(mnSize);
 	if (mnBuf != NULL) {
-		mpoGetTagValue(parser, EXIF_TAG_MAKER_NOTE, &mnTag, mnBuf, (int)mnSize);
+		sce_paf_memcpy(mnBuf, parser->curSegment->tiffHeader + mnTag.valueOrSize,
+			       mnSize);
 		PhotoMakerNote *mn = new PhotoMakerNote();
 		if (mn != NULL) {
 			if (mn->Parse((const uint8_t *)mnBuf, mnSize) != 0) {
@@ -190,72 +205,78 @@ PanoramaMakerNoteInfo PanoramaPhotoSurfaceLoadJob::ParseMakerNote()
 			} else {
 				PhotoMakerNoteText text;
 				PhotoMakerNoteValue val;
-				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PTYP, &text, 1) == 0 &&
-				    text.text != NULL) {
-					switch (text.text[0]) {
-					case '0': info.mode = 0; break;
-					case '1': info.mode = 1; break;
-					case '2': info.mode = 2; break;
-					case '3': info.mode = 3; break;
-					case '4': info.mode = 4; break;
-					default:  info.mode = -1; break;
-					}
+				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PTYP, &text, 1) == 0) {
+					char c = text.text[0];
+					if (c == '0')
+						info.mode = 0;
+					else if (c == '1')
+						info.mode = 1;
+					else if (c == '2')
+						info.mode = 2;
+					else if (c == '3')
+						info.mode = 3;
+					else if (c == '4')
+						info.mode = 4;
+					else
+						info.mode = -1;
 				}
-				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PHFR, &val, 1) == 0 &&
-				    val.den != 0) {
-					info.ratioX = (float)val.num / (float)val.den;
-				}
-				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PVFR, &val, 1) == 0 &&
-				    val.den != 0) {
-					info.ratioY = (float)val.num / (float)val.den;
-				}
-				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PYPR, &val, 1) == 0 &&
-				    val.den != 0) {
+				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PHFR, &val, 1) == 0)
+					info.ratio.set_x((float)val.num / (float)val.den);
+				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PVFR, &val, 1) == 0)
+					info.ratio.set_y((float)val.num / (float)val.den);
+				if (mn->GetTag(PHOTO_MAKERNOTE_TAG_PYPR, &val, 1) == 0)
 					info.startPosRatio = (float)val.num / (float)val.den;
-				}
 				info.status = 0;
 			}
-			delete mn;
 		} else {
 			info.status = -1;
 		}
-		sce_paf_free(mnBuf);
+		delete mn;
 	} else {
 		info.status = -1;
 	}
+	if (mnBuf != NULL)
+		sce_paf_free(mnBuf);
 
 	mpoClose(parser);
+	if (info.ratio.extract_x() > 1.0f || info.ratio.extract_x() < 0.0f)
+		info.ratio.set_x(1.0f);
+	if (info.ratio.extract_y() > 1.0f || info.ratio.extract_y() < 0.0f)
+		info.ratio.set_y(1.0f);
+	if (info.startPosRatio > 1.0f || info.startPosRatio < 0.0f)
+		info.startPosRatio = 0.0f;
 	return info;
 }
 
 int PanoramaPhotoSurfaceLoadJob::LoadSurface()
 {
-	if (m_contentPath.length() == 0)
-		return -1;
-
 	int err = -1;
-	common::SharedPtr<File> file = LocalFile::Open(m_contentPath.c_str(), 1, 0, &err);
-	if (file.get() == NULL)
-		return -2;
+	if (m_contentPath.length() != 0) {
+		common::SharedPtr<File> file =
+			LocalFile::Open(m_contentPath.c_str(), 1, 0, &err);
+		if (file.get() != NULL) {
+			m_loadOption.decode_heap = NULL;
+			m_loadOption.data_load_heap = NULL;
+			m_loadOption.scale.w = PANORAMA_LOAD_MAX_WIDTH;
+			m_loadOption.scale.h = PANORAMA_LOAD_MAX_HEIGHT;
+			m_loadOption.keep_aspect = true;
+			m_loadOption.resize_type = image::ImageResizeType_NearestNeighbor;
+			m_loadOption.direct_load = true;
+			m_loadOption.clut_pool = m_clutPool;
 
-	m_loadOption.decode_heap = NULL;
-	m_loadOption.data_load_heap = NULL;
-	m_loadOption.scale.w = PANORAMA_LOAD_MAX_WIDTH;
-	m_loadOption.scale.h = PANORAMA_LOAD_MAX_HEIGHT;
-	m_loadOption.keep_aspect = true;
-	m_loadOption.resize_type = image::ImageResizeType_NearestNeighbor;
-	m_loadOption.direct_load = true;
-	m_loadOption.clut_pool = m_clutPool;
+			if (m_makerNote.mode == 1 || m_makerNote.mode == 4)
+				m_loadOption.rotate_type = 3;
+			else if (m_makerNote.status == -1 || m_makerNote.mode == -1)
+				ApplyExifOrientation(m_orientation);
 
-	if (m_makerNote.mode == 1 || m_makerNote.mode == 4)
-		m_loadOption.rotate_type = 3;
-	else if (m_makerNote.status == -1 || m_makerNote.mode == -1)
-		ApplyExifOrientation(m_orientation);
-
-	intrusive_ptr<Surface> loaded = Surface::Load(m_surfacePool, file, &m_loadOption);
-	m_surface = loaded;
-	file->Close();
-	return m_loadOption.error;
+			m_surface = Surface::Load(m_surfacePool, file, &m_loadOption);
+			file->Close();
+			err = m_loadOption.error;
+		} else {
+			err = -2;
+		}
+	}
+	return err;
 }
 
 int PanoramaPhotoSurfaceLoadJob::Run()

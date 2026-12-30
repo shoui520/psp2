@@ -34,6 +34,73 @@ int mpoGetImageOffset(MpoParser *parser, int index);
 int mpoGetImageSize(MpoParser *parser, int index);
 int mpoFindPrimaryImage(MpoParser *parser);
 
+#if defined(MPO_PARSER_IMPLEMENTATION) || defined(MPO_PARSER_EXIF_EXTRA)
+#define MPO_MAX_SEGMENTS	64
+
+typedef struct MpoSegment {
+	uint32_t marker;
+	uint32_t fileOffset;
+	uint32_t length;
+	uint8_t *data;
+	uint32_t idOffset;
+	uint8_t *idPtr;
+	uint32_t idLen;
+	uint8_t *tiffBase;
+	uint32_t tiffSize;
+	int endian;
+	uint8_t *tiffHeader;
+	int ifdCount;
+	uint8_t *ifdPtrs[4];
+	uint8_t *curBase;
+	uint8_t *curIfd;
+	uint8_t parsed;
+	uint8_t pad[3];
+} MpoSegment;
+
+typedef struct MpoImageInfo {
+	uint32_t size;
+	uint32_t offset;
+} MpoImageInfo;
+
+typedef struct MpoMpEntry {
+	uint32_t attribute;
+	uint32_t size;
+	uint32_t offset;
+	uint16_t dep1;
+	uint16_t dep2;
+} MpoMpEntry;
+
+typedef struct MpoSegmentTable {
+	int count;
+	MpoSegment segments[MPO_MAX_SEGMENTS];
+} MpoSegmentTable;
+
+struct MpoParser {
+	MpoCallbacks cb;
+	int useReadCallback;
+	SceUID fd;
+	uint8_t *readBuf;
+	int imageCount;
+	int currentImageIndex;
+	MpoSegmentTable segmentTable;
+	MpoSegment *curSegment;
+	uint32_t searchMarker;
+	int searchIndex;
+	int curIfdIndex;
+	uint32_t curSubIfdTag;
+	int curIfdLevel;
+	int imageWidth;
+	int imageHeight;
+	uint8_t hasExif;
+	uint8_t hasMpf;
+	uint8_t reservedAfterFlags[2];
+	MpoImageInfo *imageInfos;
+	MpoMpEntry *mpEntries;
+	uint8_t hasMpfIndex;
+	uint8_t reservedTail[3];
+};
+#endif
+
 #ifdef MPO_PARSER_EXIF_EXTRA
 typedef struct MpoTagInfo {
 	uint16_t tag;

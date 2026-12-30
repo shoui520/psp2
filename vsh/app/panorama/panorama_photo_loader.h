@@ -8,6 +8,7 @@
 #include <common/job_slots.h>
 #include <graphics/surface/surface.h>
 #include <graphics/surface/surface_pool.h>
+#include <math/using_vectormath/v2.h>
 #include <std/memory>
 #include <std/string>
 #include "panorama_mem_block.h"
@@ -15,12 +16,11 @@
 struct PanoramaMakerNoteInfo {
 	int status;
 	int mode;
-	float ratioX;
-	float ratioY;
+	paf::math::v2 ratio;
 	float startPosRatio;
 
 	PanoramaMakerNoteInfo()
-		: status(-1), mode(-1), ratioX(1.0f), ratioY(1.0f), startPosRatio(0.0f)
+		: status(-1), mode(-1), ratio(1.0f, 1.0f), startPosRatio(0.0f)
 	{
 	}
 };
@@ -33,6 +33,11 @@ public:
 
 	virtual int Run();
 
+	paf::intrusive_ptr<paf::graph::Surface> GetSurface() const
+	{
+		return m_surface;
+	}
+
 	int64_t m_mrid;
 	paf::string m_contentPath;
 	int m_orientation;
@@ -42,7 +47,6 @@ public:
 	paf::graph::SurfacePool *m_surfacePool;
 	paf::intrusive_ptr<paf::graph::Surface> m_surface;
 	PanoramaMakerNoteInfo m_makerNote;
-	int m_result;
 
 private:
 	virtual int QueryContentInfo();

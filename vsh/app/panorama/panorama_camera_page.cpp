@@ -307,13 +307,13 @@ static __attribute__((always_inline)) T *FindTypedChildByHash(DialogPage *page, 
 	return NULL;
 }
 
-static __attribute__((always_inline)) ButtonBase *FindButtonByHash(DialogPage *page,
-								 uint32_t idHash)
+template <typename T>
+static __attribute__((always_inline)) T *FindChildAs(DialogPage *page, uint32_t idHash)
 {
-	/* All three IDParam temporaries live through the button lookup. */
+	/* All three IDParam temporaries live through the lookup. */
 	return (page->FindChild(IDParam(s_empty_name, idHash), 0) != NULL &&
-		page->FindChild(IDParam(s_empty_name, idHash), 0)->IsInherit(ButtonBase::TypeName()))
-		? (ButtonBase *)page->FindChild(IDParam(s_empty_name, idHash), 0)
+		page->FindChild(IDParam(s_empty_name, idHash), 0)->IsInherit(T::TypeName()))
+		? (T *)page->FindChild(IDParam(s_empty_name, idHash), 0)
 		: NULL;
 }
 
@@ -1228,7 +1228,7 @@ void PanoramaCameraPage::OnPadInput(const inputdevice::pad::Data *data,
 	uint32_t preBtns = (pre != NULL) ? (pre->buttons & ~0x2000u) : 0;
 	if (preBtns == 0 && curBtns == 0x800u &&
 	    (m_viewMode == VIEW_MODE_CAPTURE || m_viewMode == VIEW_MODE_STITCHING)) {
-		ButtonBase *btn = FindButtonByHash(this, RCO_BTN_SHUTTER);
+		ButtonBase *btn = FindChildAs<ButtonBase>(this, RCO_BTN_SHUTTER);
 		if (btn != NULL && btn->IsButtonEnabled()) {
 			int err = TriggerCapture();
 			if (err < 0) {
@@ -2119,47 +2119,47 @@ void PanoramaCameraPage::OpenModeMenu()
 
 void PanoramaCameraPage::ShowModeMenu()
 {
-	Widget *menu = FindChild(IDParam("", RCO_PLANE_MODE_MENU), 0);
-	if (menu != NULL && menu->IsInherit(Plane::TypeName()))
-		SetWidgetVisibleImmediate(menu, true);
+	Plane *menu = FindChildAs<Plane>(this, RCO_PLANE_MODE_MENU);
+	menu->Show(0xff, NULL, NULL, 0.0f);
 	UpdateModeMenuCheckmarks();
-	AnimateMenuIn(FindChild(IDParam("", RCO_PLANE_MODE_MENU), 0), s_menuOpenPos, 200.0f);
+	Widget *widget = FindChild(IDParam(s_empty_name, RCO_PLANE_MODE_MENU), 0);
+	AnimateMenuIn(widget, s_menuOpenPos, 200.0f);
 	IDParam hideIds[4] = {
-		IDParam("", RCO_WIDGET_GROUP_1),
-		IDParam("", RCO_BTN_MODE),
-		IDParam("", RCO_BTN_PHOTO),
-		IDParam("", RCO_PLANE_INDICATOR_FRAME)
+		IDParam(s_empty_name, RCO_WIDGET_GROUP_1),
+		IDParam(s_empty_name, RCO_BTN_MODE),
+		IDParam(s_empty_name, RCO_BTN_PHOTO),
+		IDParam(s_empty_name, RCO_PLANE_INDICATOR_FRAME)
 	};
 	for (int i = 0; i < 4; i++) {
 		Widget *child = FindChild(hideIds[i], 0);
 		if (child != NULL)
-			SetWidgetVisibleImmediate(child, false);
+			child->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	m_flags |= FLAG_MODE_MENU_OPEN;
 }
 
 void PanoramaCameraPage::CloseModeMenu()
 {
-	Widget *menu = FindChild(IDParam("", RCO_PLANE_MODE_MENU), 0);
-	AnimateMenuOut(menu, s_menuClosePos, 200.0f);
+	Widget *menu = FindChild(IDParam(s_empty_name, RCO_PLANE_MODE_MENU), 0);
+	AnimateMenuOut(menu, s_menuClosePos, 200.0f, NULL);
 	m_flags &= ~FLAG_MODE_MENU_OPEN;
 	IDParam showIds[4] = {
-		IDParam("", RCO_WIDGET_GROUP_1),
-		IDParam("", RCO_BTN_MODE),
-		IDParam("", RCO_BTN_PHOTO),
-		IDParam("", RCO_PLANE_INDICATOR_FRAME)
+		IDParam(s_empty_name, RCO_WIDGET_GROUP_1),
+		IDParam(s_empty_name, RCO_BTN_MODE),
+		IDParam(s_empty_name, RCO_BTN_PHOTO),
+		IDParam(s_empty_name, RCO_PLANE_INDICATOR_FRAME)
 	};
 	for (int i = 0; i < 4; i++) {
 		Widget *child = FindChild(showIds[i], 0);
 		if (child != NULL)
-			SetWidgetVisibleImmediate(child, true);
+			child->Show(0xff, NULL, NULL, 0.0f);
 	}
-	Widget *modeBtn = FindChild(IDParam("", RCO_BTN_MODE), 0);
-	if (modeBtn != NULL)
-		modeBtn->SetFocus(NULL);
+	Widget *modeBtn = FindChild(IDParam(s_empty_name, RCO_BTN_MODE), 0);
+	modeBtn->SetFocus(NULL);
 }
 
-void PanoramaCameraPage::AnimateMenuOut(Widget *widget, const math::v4 &pos, float timeMs)
+void PanoramaCameraPage::AnimateMenuOut(Widget *widget, const math::v4 &pos, float timeMs,
+					AnimCB onFinished)
 {
 	if (widget == NULL)
 		return;
@@ -2170,7 +2170,7 @@ void PanoramaCameraPage::AnimateMenuOut(Widget *widget, const math::v4 &pos, flo
 	paf::Timer *posTimer = new paf::Timer();
 	if (posTimer != NULL)
 		posTimer->InitTimer(timeMs, 0, 0, -1, NULL);
-	widget->SetPos(pos, posTimer, 0x10000, 0, 0.0f, NULL, NULL);
+	widget->SetPos(pos, posTimer, 0x10000, 0, 0.0f, onFinished, this);
 }
 
 void PanoramaCameraPage::AnimateMenuIn(Widget *widget, const math::v4 &pos, float timeMs)
@@ -2696,69 +2696,84 @@ void PanoramaCameraPage::HandleLocationCallback(int result)
 
 void PanoramaCameraPage::HandleJobRemoved(uint32_t slot, common::SharedPtr<job::JobItem> item)
 {
-	if (slot == JOB_SLOT_FREE_SPACE) {
+	switch (slot) {
+	case JOB_SLOT_FREE_SPACE: {
 		PanoramaMediaConfirmationJobItem *job =
 			(PanoramaMediaConfirmationJobItem *)item.get();
 		uint32_t oldFlags = m_flags;
-		if (job == NULL || job->m_result != 0) {
-			m_freeSpace = -1;
-			m_flags = oldFlags & ~0x30u;
-		} else {
+		m_flags &= ~0x10u;
+		if (job != NULL && job->m_result == 0) {
 			int64_t freeBytes = job->m_freeBytes;
 			if ((uint64_t)freeBytes > 0x7FFFFFFFFFFFFFFFULL)
 				freeBytes = 0x7FFFFFFFFFFFFFFFULL;
 			m_freeSpace = freeBytes;
-			if (freeBytes >= 0x100000)
-				m_flags = oldFlags & ~0x30u;
+			if (freeBytes >= 0 && freeBytes < 0x100000)
+				m_flags |= FLAG_FREE_SPACE_LOW;
 			else
-				m_flags = (oldFlags & ~0x30u) | FLAG_FREE_SPACE_LOW;
+				m_flags &= ~FLAG_FREE_SPACE_LOW;
+			if (m_flags != oldFlags) {
+				ShowMcFullOverlay();
+				UpdateControlsVisibility();
+			}
+		} else {
+			m_freeSpace = -1;
+			m_flags &= ~FLAG_FREE_SPACE_LOW;
+			if (m_flags != oldFlags) {
+				ShowMcFullOverlay();
+				UpdateControlsVisibility();
+			}
 		}
-		if (m_flags != oldFlags) {
-			UpdateShutterButtonState();
-			UpdateControlsVisibility();
-		}
-	} else if (slot == JOB_SLOT_MAX_COUNT) {
+		break;
+	}
+	case JOB_SLOT_MAX_COUNT: {
 		PanoramaContentConfirmationJobItem *job =
 			(PanoramaContentConfirmationJobItem *)item.get();
-		if (job == NULL || job->m_result != 0)
-			m_contentCount = 0;
-		else
+		if (job != NULL && job->m_result == 0)
 			m_contentCount = job->m_count;
-	} else if (slot == JOB_SLOT_MEDIA_CONFIRM) {
+		else
+			m_contentCount = 0;
+		break;
+	}
+	case JOB_SLOT_MEDIA_CONFIRM:
 		if ((m_flags & FLAG_MEDIA_UNAVAILABLE) != 0)
 			m_flags |= FLAG_NEED_MEDIA_RECHECK;
 		StartMediaConfirmationJob(true);
 		StartContentConfirmationJob();
 		m_photoButton.Refresh();
-	} else if (slot == JOB_SLOT_LOAD_LAST_SHOT) {
+		break;
+	case JOB_SLOT_LOAD_LAST_SHOT: {
 		PanoramaPhotoSurfaceLoadJob *job =
 			(PanoramaPhotoSurfaceLoadJob *)item.get();
 		SphereMapWidget *sm = FindSphereMapWidget();
-		if (job != NULL && sm != NULL) {
-			sm->SetTexture(job->m_surface);
-			if (job->m_makerNote.status != 0) {
-				sm->UpdateAspect();
-			} else {
-				if (job->m_makerNote.mode == 1 || job->m_makerNote.mode == 4)
+		if (sm != NULL) {
+			sm->SetTexture(job->GetSurface());
+			int status = job->m_makerNote.status;
+			math::v2 startPos(job->m_makerNote.ratio);
+			float startPosRatio = job->m_makerNote.startPosRatio;
+			int mode = job->m_makerNote.mode;
+			if (status == 0) {
+				if (mode == 1 || mode == 4)
 					m_isPortraitStitch = true;
-				math::v2 startPos(job->m_makerNote.ratioX,
-						  job->m_makerNote.ratioY);
-				math::v2 baseUV(0.0f, job->m_makerNote.startPosRatio);
 				sm->Reset();
+				math::v2 baseUV(0.0f, startPosRatio);
 				sm->SetBaseParam(startPos, baseUV);
-				m_previewZoomThreshold =
-					(job->m_surface.get() != NULL &&
-					 job->m_surface->GetWidth() >= 1200 &&
-					 job->m_surface->GetHeight() >= 900)
-						? 1.0f
-						: 0.5f;
+				bool large = job->GetSurface()->GetWidth() >= 1200 &&
+					     job->GetSurface()->GetHeight() >= 900;
+				m_previewZoomThreshold = large ? 1.0f : 0.5f;
 				sm->SetZoom(m_previewZoomThreshold);
-				ApplySphereInitialOrientation(&startPos);
+				baseUV = startPos;
+				ApplySphereInitialOrientation(&baseUV);
+			} else {
+				sm->UpdateAspect();
 			}
 			m_viewMode = VIEW_MODE_PREVIEW;
 			UpdateWidgetModeMasks();
 			UpdateViewVisibility();
 		}
+		break;
+	}
+	default:
+		break;
 	}
 }
 

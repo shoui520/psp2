@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
+#define MPO_PARSER_IMPLEMENTATION
 #include "mpo_parser.h"
 
 extern void *sce_paf_memset(void *dst, int c, size_t n);
@@ -27,7 +28,6 @@ extern SceSSize sceIoRead(SceUID fd, void *data, SceSize size);
 #define MPO_ERR_BAD_TIFF	((int)0x8000000A)
 #define MPO_ERR_NO_MPF		((int)0x8000000D)
 
-#define MPO_MAX_SEGMENTS	64
 #define MPO_READ_BUF_SIZE	0x10004
 #define MPO_SEG_BUF_SIZE	0x10000
 
@@ -62,69 +62,6 @@ typedef struct MpoTagValue {
 		uint8_t bytes[4];
 	} val;
 } MpoTagValue;
-
-typedef struct MpoSegment {
-	uint32_t marker;
-	uint32_t fileOffset;
-	uint32_t length;
-	uint8_t *data;
-	uint32_t idOffset;
-	uint8_t *idPtr;
-	uint32_t idLen;
-	uint8_t *tiffBase;
-	uint32_t tiffSize;
-	int endian;
-	uint8_t *tiffHeader;
-	int ifdCount;
-	uint8_t *ifdPtrs[4];
-	uint8_t *curBase;
-	uint8_t *curIfd;
-	uint8_t parsed;
-	uint8_t pad[3];
-} MpoSegment;
-
-typedef struct MpoImageInfo {
-	uint32_t size;
-	uint32_t offset;
-} MpoImageInfo;
-
-typedef struct MpoMpEntry {
-	uint32_t attribute;
-	uint32_t size;
-	uint32_t offset;
-	uint16_t dep1;
-	uint16_t dep2;
-} MpoMpEntry;
-
-typedef struct MpoSegmentTable {
-	int count;
-	MpoSegment segments[MPO_MAX_SEGMENTS];
-} MpoSegmentTable;
-
-struct MpoParser {
-	MpoCallbacks cb;
-	int useReadCallback;
-	SceUID fd;
-	uint8_t *readBuf;
-	int imageCount;
-	int currentImageIndex;
-	MpoSegmentTable segmentTable;
-	MpoSegment *curSegment;
-	uint32_t searchMarker;
-	int searchIndex;
-	int curIfdIndex;
-	uint32_t curSubIfdTag;
-	int curIfdLevel;
-	int imageWidth;
-	int imageHeight;
-	uint8_t hasExif;
-	uint8_t hasMpf;
-	uint8_t reservedAfterFlags[2];
-	MpoImageInfo *imageInfos;
-	MpoMpEntry *mpEntries;
-	uint8_t hasMpfIndex;
-	uint8_t reservedTail[3];
-};
 
 typedef char MpoParserSizeCheck[sizeof(struct MpoParser) == 4960 ? 1 : -1];
 
