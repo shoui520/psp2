@@ -26,6 +26,7 @@
 #include <std/memory>
 #include <std/string>
 #include <timer/timer.h>
+#include <widget/core/environment.h>
 #include <widget/w_button_base.h>
 #include <widget/w_image_button.h>
 #include <widget/w_plane.h>
@@ -167,6 +168,8 @@ static const IDParam &s_locationSearchingTexId = IDParam(RCO_TEX_LOCATION_SEARCH
 
 static const math::v4 s_menuOpenPos(0.0f, 0.0f, 0.0f, 0.0f);
 static const math::v4 s_menuClosePos(0.0f, -540.0f, 0.0f, 0.0f);
+static const math::v4 s_hintPanelColor(0.80392158f, 0.8f, 0.82352942f, 1.0f);
+static const math::v4 s_hintImageColor(0.42745098f, 0.41960785f, 0.45882353f, 1.0f);
 static sce::Vectormath::Simd::floatInVec s_pinchPrevDist(0.0f);
 static inputdevice::touchscreen::Data s_dragPrevTouch;
 
@@ -302,6 +305,16 @@ static __attribute__((always_inline)) T *FindTypedChildByHash(DialogPage *page, 
 	    page->FindChild(IDParam(s_empty_name, idHash), 0)->IsInherit(T::TypeName()))
 		return (T *)page->FindChild(IDParam(s_empty_name, idHash), 0);
 	return NULL;
+}
+
+static __attribute__((always_inline)) ButtonBase *FindButtonByHash(DialogPage *page,
+								 uint32_t idHash)
+{
+	/* All three IDParam temporaries live through the button lookup. */
+	return (page->FindChild(IDParam(s_empty_name, idHash), 0) != NULL &&
+		page->FindChild(IDParam(s_empty_name, idHash), 0)->IsInherit(ButtonBase::TypeName()))
+		? (ButtonBase *)page->FindChild(IDParam(s_empty_name, idHash), 0)
+		: NULL;
 }
 
 template <typename T>
@@ -740,76 +753,74 @@ void PanoramaCameraPage::StartSensors()
 void PanoramaCameraPage::OnDecide(int32_t type, Handler *self, Event *e)
 {
 	(void)type;
-	(void)self;
-	if ((m_flags & PANORAMA_INPUT_BLOCK_MASK) != 0 || e == NULL)
+	(void)e;
+	if ((m_flags & PANORAMA_INPUT_BLOCK_MASK) != 0 || self == NULL)
 		return;
-	Widget *w = (Widget *)e->m_target;
-	if (w == NULL)
-		return;
+	Widget *w = (Widget *)self;
 
 	uint32_t id = w->m_name.m_idhash;
 	switch (id) {
 	case RCO_MENU_ITEM_HINT: {
-		Widget *item = (w->m_parent != NULL) ? w->m_parent->m_parent : NULL;
-		if (item == NULL)
-			break;
-		uint32_t itemId = item->m_name.m_idhash;
+		Widget *item = w->m_parent->m_parent;
+		IDParam itemId = item->m_name;
 		GuiHintDialogParam hintParam;
 		hintParam.plugin = m_plugin;
-		hintParam.type = 2;
-		hintParam.buttonCount = 1;
+		hintParam.panelColor = s_hintPanelColor;
+		hintParam.imageColor = s_hintImageColor;
 		hintParam.layout = s_hintDialogLayout;
-		hintParam.panelColor = math::v4(0.0f, 0.0f, 0.0f, 0.8f);
-		hintParam.imageColor = math::v4(1.0f, 1.0f, 1.0f, 1.0f);
 		wchar_t countBuf[10];
-		uint32_t infoStrId = 0;
-		uint32_t texId = 0;
-		int maxShots = 0;
-		switch (itemId) {
+		switch (itemId.m_idhash) {
 		case RCO_MENU_ITEM_TALL_WIDE:
-			hintParam.headingId = IDParam("", RCO_STR_TALL_WIDE);
-			hintParam.iconTextureId = IDParam("", RCO_TEX_ICON_TALL_WIDE);
-			infoStrId = RCO_STR_TALL_WIDE_INFO;
-			texId = RCO_TEX_HINT_TALL_WIDE;
-			maxShots = 9;
+			hintParam.headingId.m_idhash = RCO_STR_TALL_WIDE;
+			hintParam.iconTextureId.m_idhash = RCO_TEX_ICON_TALL_WIDE;
+			sce_paf_swprintf(countBuf, 10, L"%d", 9);
+			hintParam.text = vshFormatMessage(
+				m_plugin->GetString(IDParam(s_empty_name, RCO_STR_TALL_WIDE_INFO)),
+				countBuf);
+			hintParam.surface = GetTexture(IDParam(s_empty_name, RCO_TEX_HINT_TALL_WIDE));
+			m_progressDialog.OpenHint(hintParam);
 			break;
 		case RCO_MENU_ITEM_VERTICAL:
-			hintParam.headingId = IDParam("", RCO_STR_VERTICAL);
-			hintParam.iconTextureId = IDParam("", RCO_TEX_ICON_VERTICAL);
-			infoStrId = RCO_STR_VERTICAL_INFO;
-			texId = RCO_TEX_HINT_VERTICAL;
-			maxShots = 5;
+			hintParam.headingId.m_idhash = RCO_STR_VERTICAL;
+			hintParam.iconTextureId.m_idhash = RCO_TEX_ICON_VERTICAL;
+			sce_paf_swprintf(countBuf, 10, L"%d", 5);
+			hintParam.text = vshFormatMessage(
+				m_plugin->GetString(IDParam(s_empty_name, RCO_STR_VERTICAL_INFO)),
+				countBuf);
+			hintParam.surface = GetTexture(IDParam(s_empty_name, RCO_TEX_HINT_VERTICAL));
+			m_progressDialog.OpenHint(hintParam);
 			break;
 		case RCO_MENU_ITEM_HORIZONTAL:
-			hintParam.headingId = IDParam("", RCO_STR_HORIZONTAL);
-			hintParam.iconTextureId = IDParam("", RCO_TEX_ICON_HORIZONTAL);
-			infoStrId = RCO_STR_HORIZONTAL_INFO;
-			texId = RCO_TEX_HINT_HORIZONTAL;
-			maxShots = 9;
+			hintParam.headingId.m_idhash = RCO_STR_HORIZONTAL;
+			hintParam.iconTextureId.m_idhash = RCO_TEX_ICON_HORIZONTAL;
+			sce_paf_swprintf(countBuf, 10, L"%d", 9);
+			hintParam.text = vshFormatMessage(
+				m_plugin->GetString(IDParam(s_empty_name, RCO_STR_HORIZONTAL_INFO)),
+				countBuf);
+			hintParam.surface = GetTexture(IDParam(s_empty_name, RCO_TEX_HINT_HORIZONTAL));
+			m_progressDialog.OpenHint(hintParam);
 			break;
 		case RCO_MENU_ITEM_OMNI:
-			hintParam.headingId = IDParam("", RCO_STR_OMNIDIRECTIONAL);
-			hintParam.iconTextureId = IDParam("", RCO_TEX_ICON_OMNI);
-			infoStrId = RCO_STR_OMNI_INFO;
-			texId = RCO_TEX_HINT_OMNI;
-			maxShots = 39;
+			hintParam.headingId.m_idhash = RCO_STR_OMNIDIRECTIONAL;
+			hintParam.iconTextureId.m_idhash = RCO_TEX_ICON_OMNI;
+			sce_paf_swprintf(countBuf, 10, L"%d", 39);
+			hintParam.text = vshFormatMessage(
+				m_plugin->GetString(IDParam(s_empty_name, RCO_STR_OMNI_INFO)), countBuf);
+			hintParam.surface = GetTexture(IDParam(s_empty_name, RCO_TEX_HINT_OMNI));
+			m_progressDialog.OpenHint(hintParam);
 			break;
 		case RCO_MENU_ITEM_FREEFORM:
-			hintParam.headingId = IDParam("", RCO_STR_FREEFORM);
-			hintParam.iconTextureId = IDParam("", RCO_TEX_ICON_FREEFORM);
-			infoStrId = RCO_STR_FREEFORM_INFO;
-			texId = RCO_TEX_HINT_FREEFORM;
-			maxShots = 39;
+			hintParam.headingId.m_idhash = RCO_STR_FREEFORM;
+			hintParam.iconTextureId.m_idhash = RCO_TEX_ICON_FREEFORM;
+			sce_paf_swprintf(countBuf, 10, L"%d", 39);
+			hintParam.text = vshFormatMessage(
+				m_plugin->GetString(IDParam(s_empty_name, RCO_STR_FREEFORM_INFO)),
+				countBuf);
+			hintParam.surface = GetTexture(IDParam(s_empty_name, RCO_TEX_HINT_FREEFORM));
+			m_progressDialog.OpenHint(hintParam);
 			break;
 		default:
 			break;
-		}
-		if (infoStrId != 0) {
-			sce_paf_swprintf(countBuf, 10, L"%d", maxShots);
-			hintParam.text = vshFormatMessage(
-				m_plugin->GetString(IDParam("", infoStrId)), countBuf);
-			hintParam.surface = GetTexture(IDParam("", texId));
-			m_progressDialog.OpenHint(hintParam);
 		}
 		break;
 	}
@@ -909,10 +920,12 @@ void PanoramaCameraPage::OnDecide(int32_t type, Handler *self, Event *e)
 		break;
 	}
 	case RCO_BTN_CANCEL_STITCH: {
-		GuiDialogParam param;
-		param.plugin = m_plugin;
-		param.textId = IDParam("", RCO_STR_WAIT);
-		m_waitDialog.Open(param);
+		{
+			IDParam waitId(s_empty_name, RCO_STR_WAIT);
+			GuiDialogParam param(waitId);
+			param.plugin = m_plugin;
+			m_waitDialog.Open(param);
+		}
 		if (m_viewMode == VIEW_MODE_STITCHING) {
 			int ret = 0;
 			int count = 0;
@@ -1213,31 +1226,31 @@ void PanoramaCameraPage::OnPadInput(const inputdevice::pad::Data *data,
 
 	uint32_t curBtns = (data != NULL) ? (data->buttons & ~0x2000u) : 0;
 	uint32_t preBtns = (pre != NULL) ? (pre->buttons & ~0x2000u) : 0;
-	if (preBtns == 0 && curBtns == 0x800u && m_viewMode <= VIEW_MODE_STITCHING) {
-		Widget *shutter = FindChild(IDParam("", RCO_BTN_SHUTTER), 0);
-		if (shutter != NULL && shutter->IsInherit(ButtonBase::TypeName())) {
-			ButtonBase *btn = (ButtonBase *)shutter;
-			if (btn->IsButtonEnabled()) {
-				int err = TriggerCapture();
-				if (err < 0) {
-					int payload[3] = { -1, -1, err };
-					Notify(1, payload);
-				} else if (m_viewMode == VIEW_MODE_CAPTURE) {
-					CameraViewWidget *cv = FindCameraView();
-					if (cv != NULL)
-						cv->SetMode(CameraViewWidget::MODE_CAPTURING);
-				}
+	if (preBtns == 0 && curBtns == 0x800u &&
+	    (m_viewMode == VIEW_MODE_CAPTURE || m_viewMode == VIEW_MODE_STITCHING)) {
+		ButtonBase *btn = FindButtonByHash(this, RCO_BTN_SHUTTER);
+		if (btn != NULL && btn->IsButtonEnabled()) {
+			int err = TriggerCapture();
+			if (err < 0) {
+				int payload[3] = { -1, -1, err };
+				Notify(1, payload);
+			} else if (m_viewMode == VIEW_MODE_CAPTURE) {
+				CameraViewWidget *cv = FindCameraView();
+				if (cv != NULL)
+					cv->SetMode(CameraViewWidget::MODE_CAPTURING);
 			}
 		}
 	}
 
 	SphereMapWidget *sm = FindSphereMapWidget();
 	CameraViewWidget *cv = FindCameraView();
-	if ((sm != NULL && sm->m_show_a_sum >= kWidgetActiveAlpha) ||
-	    (cv != NULL && cv->m_show_a_sum >= kWidgetActiveAlpha &&
+	if (sm->m_show_a_sum >= kWidgetActiveAlpha ||
+	    (cv->m_show_a_sum >= kWidgetActiveAlpha &&
 	     m_viewMode == VIEW_MODE_WAIT_RESULT)) {
-		HandlePinchZoom(data);
-		HandlePadForSphereMap(data);
+		if (Framework::Instance()->GetEnvironmentInstance()->m_focus_enabled) {
+			HandlePinchZoom(data, pre);
+			HandlePadForSphereMap(data, pre);
+		}
 	}
 }
 
@@ -2327,7 +2340,7 @@ public:
 	int m_result;
 };
 
-static char s_panoramaFwVersion[32];
+static char s_panoramaFwVersion[28];
 static bool s_panoramaFwVersionLoaded = false;
 
 static __attribute__((noinline)) const char *GetPanoramaFwVersionString()
@@ -2344,8 +2357,9 @@ static __attribute__((noinline)) const char *GetPanoramaFwVersionString()
 		if (sceKernelGetSystemSwVersion(&fwInfo) != 0) {
 			s_panoramaFwVersion[0] = '\0';
 		} else if (sce_paf_strlen(fwInfo.versionString) != 0) {
-			sce_paf_strlcpy(s_panoramaFwVersion, fwInfo.versionString,
+			sce_paf_strncpy(s_panoramaFwVersion, fwInfo.versionString,
 					sizeof(s_panoramaFwVersion));
+			s_panoramaFwVersion[sizeof(s_panoramaFwVersion) - 1] = '\0';
 		}
 		s_panoramaFwVersionLoaded = true;
 	}
@@ -2748,29 +2762,29 @@ void PanoramaCameraPage::HandleJobRemoved(uint32_t slot, common::SharedPtr<job::
 	}
 }
 
-void PanoramaCameraPage::HandlePadForSphereMap(const inputdevice::pad::Data *data)
+void PanoramaCameraPage::HandlePadForSphereMap(const inputdevice::pad::Data *data,
+					       const inputdevice::pad::Data *pre)
 {
-	if (data == NULL)
-		return;
+	(void)pre;
 	float speed = 0.1f;
 	float step = 0.05f;
 	CameraViewWidget *cv = FindCameraView();
-	if (cv != NULL && cv->m_show_a_sum >= kWidgetActiveAlpha &&
+	if (cv->m_show_a_sum >= kWidgetActiveAlpha &&
 	    m_viewMode == VIEW_MODE_WAIT_RESULT) {
 		speed = 0.05f;
 		step = 0.025f;
 	}
 	float dx = 0.0f;
 	float dy = 0.0f;
-	if (data->rx > 0xD0)
-		dy = -speed * ((float)(data->rx - 0xD0) / 47.0f);
-	else if (data->rx < 0x30)
-		dy = speed * ((float)(0x30 - data->rx) / 48.0f);
+	if (data->lx > 0xD0)
+		dy = -speed * ((float)(data->lx - 0xD0) / 47.0f);
+	else if (data->lx < 0x30)
+		dy = speed * ((float)(0x30 - data->lx) / 48.0f);
 
-	if (data->ry < 0x30)
-		dx = speed * ((float)(0x30 - data->ry) / 48.0f);
-	else if (data->ry > 0xD0)
-		dx = -speed * ((float)(data->ry - 0xD0) / 47.0f);
+	if (data->ly < 0x30)
+		dx = speed * ((float)(0x30 - data->ly) / 48.0f);
+	else if (data->ly > 0xD0)
+		dx = -speed * ((float)(data->ly - 0xD0) / 47.0f);
 
 	if (data->buttons == 8)
 		dy -= step;
@@ -2783,28 +2797,28 @@ void PanoramaCameraPage::HandlePadForSphereMap(const inputdevice::pad::Data *dat
 
 	math::v3 delta(dx, dy, 0.0f);
 	SphereMapWidget *sm = FindSphereMapWidget();
-	if (sm != NULL && sm->m_show_a_sum >= kWidgetActiveAlpha)
+	if (sm->m_show_a_sum >= kWidgetActiveAlpha)
 		sm->SetEulerDelta(sm->GetEulerDelta() + delta);
-	if (cv != NULL && cv->m_show_a_sum >= kWidgetActiveAlpha &&
+	if (cv->m_show_a_sum >= kWidgetActiveAlpha &&
 	    m_viewMode == VIEW_MODE_WAIT_RESULT) {
 		cv->SetEulerOffset(cv->GetEulerOffset() + delta);
 	}
 }
 
-void PanoramaCameraPage::HandlePinchZoom(const inputdevice::pad::Data *data)
+void PanoramaCameraPage::HandlePinchZoom(const inputdevice::pad::Data *data,
+					 const inputdevice::pad::Data *pre)
 {
+	(void)pre;
 	SphereMapWidget *sm = FindSphereMapWidget();
-	if (sm == NULL || data == NULL)
+	if (sm == NULL)
 		return;
 	float zoom = sm->GetZoom();
 	if (data->ry < 0x30) {
 		zoom -= ((float)(0x30 - data->ry) / 48.0f) * 0.1f;
-		if (zoom < kZoomMin)
-			zoom = kZoomMin;
+		zoom = (zoom > kZoomMin) ? zoom : kZoomMin;
 	} else if (data->ry > 0xD0) {
 		zoom += ((float)(data->ry - 0xD0) / 47.0f) * 0.1f;
-		if (zoom > kZoomMax)
-			zoom = kZoomMax;
+		zoom = (zoom < kZoomMax) ? zoom : kZoomMax;
 	}
 	sm->SetZoom(zoom);
 }

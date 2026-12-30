@@ -12,6 +12,8 @@
 
 using namespace paf;
 
+const char paf::s_empty_name[] = "";
+
 #define PANORAMA_SURFACE_POOL_SIZE	0x00880000u
 
 static PanoramaApp *s_app;

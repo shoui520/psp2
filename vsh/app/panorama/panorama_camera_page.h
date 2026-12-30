@@ -197,8 +197,10 @@ private:
 	void HandlePhotoButtonEvent(int event, const int64_t *recordId);
 	void HandleLocationCallback(int result);
 	void HandleJobRemoved(uint32_t slot, paf::common::SharedPtr<paf::job::JobItem> item);
-	void HandlePadForSphereMap(const paf::inputdevice::pad::Data *data);
-	void HandlePinchZoom(const paf::inputdevice::pad::Data *data);
+	void HandlePadForSphereMap(const paf::inputdevice::pad::Data *data,
+				   const paf::inputdevice::pad::Data *pre);
+	void HandlePinchZoom(const paf::inputdevice::pad::Data *data,
+			     const paf::inputdevice::pad::Data *pre);
 	void ApplySphereInitialOrientation(const paf::math::v2 *startPos);
 	int QuerySaveInfo(void *outSaveInfo);
 	int SavePanoramaImage(paf::intrusive_ptr<paf::graph::Surface> *surface, void *saveInfo);
