@@ -36,6 +36,7 @@ using namespace paf::graph;
 #define RCO_PHOTO_BUTTON_TEMPLATE_ID		0x5787F45Au
 
 static const math::v2 s_screenSize(960.0f, 544.0f);
+static const float kShowDurationMs = 500.001f;
 
 class PanoramaRecentPhotoThumbJob : public PanoramaDbPhotoThumbJob {
 public:
@@ -550,14 +551,14 @@ void PanoramaPhotoButton::OnJobRemoved(uint32_t slot, common::SharedPtr<job::Job
 		paf::Timer *t = new paf::Timer();
 
 		if (t != NULL)
-			t->InitTimer(250.0f, 32, 0, -1, NULL);
+			t->InitTimer(kShowDurationMs, 32, 0, -1, NULL);
 		btn->SetScale(one, t, 0x10005, 0, 0.0f, NULL, NULL);
 	}
 	math::v4 one(1.0f, 1.0f, 1.0f, 1.0f);
 	paf::Timer *fade = new paf::Timer();
 
 	if (fade != NULL)
-		fade->InitTimer(250.0f, 0, 0, -1, NULL);
+		fade->InitTimer(kShowDurationMs, 0, 0, -1, NULL);
 	if (btn->SetColor(one, fade, 0x10001, 2, 0.0f, OnShowAnimFinished, this) != 0)
 		SetState(STATE_ERROR);
 }

@@ -27,7 +27,7 @@ SphereMapWidget::SphereMapWidget(Widget *parent, CreateParam *param)
 	  m_animPrevEuler(0.0f, 0.0f, 0.0f),
 	  m_animTargetEuler(0.0f, 0.0f, 0.0f),
 	  m_animStartZoom(0.0f),
-	  m_animTargetZoom(0.0f)
+	  m_animZoomDelta(0.0f)
 {
 	m_animTimer.InitTimer(0.0f, 0, 0, -1, NULL);
 	m_event_enable |= 0x1000;
@@ -88,20 +88,21 @@ void SphereMapWidget::Update()
 	int ret = 0;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	SceStitcherCoreAdapter_50849597(&ret, &x, &y, &z);
-	if (ret == 0 && m_sphereObj != NULL) {
+	if (ret == 0) {
 		math::quaternion q = math::quaternion::FromEulerAnglesYXZ(math::v3(x, y, z));
-		m_sphereObj->SetCurrentMat(q.toMatrix(0.0001f));
+		if (m_sphereObj != NULL)
+			m_sphereObj->SetCurrentMat(q.toMatrix(0.0001f));
 	}
 
-	if (!m_animTimer.IsFinished()) {
+	if (!m_animTimer.IsAllFinished()) {
 		m_animTimer.DoTick();
 		if (m_sphereObj != NULL) {
-			float t = (m_animTimer.m_total != 0.0f) ? m_animTimer.m_mapped_x : 1.0f;
+			float t = m_animTimer.m_mapped_x;
 			math::v3 cur = m_animTargetEuler * t;
 			math::v3 delta = cur - m_animPrevEuler;
 			m_animPrevEuler = cur;
 			m_sphereObj->SetEulerDelta(delta);
-			m_sphereObj->SetZoom(m_animStartZoom + (m_animTargetZoom - m_animStartZoom) * t);
+			m_sphereObj->SetZoom(m_animStartZoom + m_animZoomDelta * t);
 		}
 	}
 }
@@ -165,13 +166,13 @@ void SphereMapWidget::Reset()
 		m_sphereObj->Reset();
 }
 
-void SphereMapWidget::StartResetAnim(const math::v3 &targetEuler, float targetZoom)
+void SphereMapWidget::StartResetAnim(const math::v3 &targetEuler, float durationMs, float zoomDelta)
 {
-	m_animTimer.InitTimer(0.0f, 0, 0, -1, NULL);
+	m_animTimer.InitTimer(durationMs, 0, 0, -1, NULL);
 	if (m_sphereObj != NULL) {
 		m_animPrevEuler = math::v3(0.0f, 0.0f, 0.0f);
 		m_animStartZoom = m_sphereObj->GetZoom();
 	}
-	m_animTargetZoom = targetZoom;
+	m_animZoomDelta = zoomDelta;
 	m_animTargetEuler = targetEuler;
 }

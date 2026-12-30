@@ -149,7 +149,7 @@ extern "C" int ScePhotoExport_F4E0F7FF(void);
 #define PANORAMA_CAMERA_PAGE_PRIORITY		210
 
 #define PANORAMA_INPUT_BLOCK_MASK \
-	(FLAG_MEDIA_UNAVAILABLE | FLAG_PAGE_ACTIVE | FLAG_LOC_ERROR_OPEN | FLAG_CLOSING_TIMER_1)
+	(FLAG_MEDIA_UNAVAILABLE | FLAG_PAGE_ACTIVE | FLAG_LOC_CONFIRM_OPEN | FLAG_LOC_NO_DATA | FLAG_LOC_ERROR_OPEN)
 
 static const float kInvalidCoordFloat = -9999.0f;
 static const double kInvalidCoordDouble = -9999.0;
@@ -180,10 +180,10 @@ static const CommonGuiDialogPage s_hintDialogPage = {
 };
 
 static const ui::Dialog::PartsList s_hintDialogParts[5] = {
-	{ 5, IDParam() },
-	{ 23, IDParam() },
-	{ 1, IDParam() },
-	{ 8, IDParam() },
+	{ 5, IDParam(0x2A35777Au) },
+	{ 23, IDParam(0xE1232750u) },
+	{ 1, IDParam(0xD0791765u) },
+	{ 8, IDParam(0xC57612A0u) },
 	{ 0, IDParam() }
 };
 
@@ -201,8 +201,8 @@ static const CommonGuiDialogPage s_errorDialogPage = {
 };
 
 static const ui::Dialog::PartsList s_errorDialogParts[3] = {
-	{ 12, IDParam() },
-	{ 1, IDParam() },
+	{ 12, IDParam(0x5049F5E4u) },
+	{ 1, IDParam(0xD0791765u) },
 	{ 0, IDParam() }
 };
 
@@ -422,11 +422,13 @@ int PanoramaCameraPage::OnCreate()
 	m_locationRetryDialog.AddListener(this);
 	m_surfacePoolMem.Alloc("ScePanoramaSurfacePool", PANORAMA_SURFACE_POOL_SIZE,
 			       false, PANORAMA_SURFACE_POOL_ALIGN);
+	memory::RangeAllocator::Option rangeOpt = { false, true, memory::AllocationBlockType_User };
 	SurfacePool::Option poolOpt;
 	memset(&poolOpt, 0, sizeof(poolOpt));
 	poolOpt.pool_addr = m_surfacePoolMem.m_addr;
 	poolOpt.pool_size = m_surfacePoolMem.m_size;
 	poolOpt.pool_name = "ScePanoramaSurfacePool";
+	poolOpt.fast_allocator_option = &rangeOpt;
 	m_surfacePool = new SurfacePool(&poolOpt);
 	return DialogPage::OnCreate();
 }
@@ -957,7 +959,7 @@ void PanoramaCameraPage::OnEvent(EventDispatcher *sender, int32_t event, void *a
 	} else if (sender == &m_progressDialog) {
 		return;
 	} else if (sender == &m_photoButton) {
-		HandlePhotoButtonEvent(event, (int *)arg);
+		HandlePhotoButtonEvent(event, static_cast<const int64_t *>(arg));
 	} else if (sender == &m_locationEnableDialog ||
 		   sender == &m_locationWarnDialog ||
 		   sender == &m_locationRetryDialog) {
@@ -984,7 +986,7 @@ void PanoramaCameraPage::OnGesture04(int32_t type, Handler *self, Event *e)
 void PanoramaCameraPage::OnGesture05(int32_t type, Handler *self, Event *e)
 {
 	(void)type;
-	if (e == NULL || self == NULL || (e->GetDetail() & 0xFFu) == 0x1Bu)
+	if ((e->GetDetail() & 0xFFu) == 0x1Bu || self == NULL)
 		return;
 	Widget *widget = (Widget *)self;
 	if (!widget->IsInherit(Plane::TypeName()))
@@ -998,17 +1000,16 @@ void PanoramaCameraPage::OnGesture05(int32_t type, Handler *self, Event *e)
 		const HitInfo &hit = widget->m_env->m_touch_hit[0][0];
 		if (hit.m_widget != NULL && hit.m_widget->IsInherit(Plane::TypeName()) &&
 		    widget == hit.m_widget) {
-			pos = hit.m_hit_pos;
+			pos = hit.m_touch_pos;
 		}
 	}
-	math::v4 sz = *widget->GetSize(0);
-	float szY = sz.extract_y();
+	widget->GetSize(0);
 	if (curZoom == m_previewZoomThreshold) {
-		float rx = (szY * 1.0471976f) * (pos.extract_y() / 272.0f) * 0.56666666f;
-		float ry = -((szY * 1.0471976f) * (pos.extract_x() / 480.0f) * 0.85f);
-		sphere->StartResetAnim(math::v3(rx, ry, 0.0f), 250.0f);
+		float rx = (curZoom * 1.0471976f) * (pos.extract_y() / 272.0f) * 0.56666666f;
+		float ry = -((curZoom * 1.0471976f) * (pos.extract_x() / 480.0f) * 0.85f);
+		sphere->StartResetAnim(math::v3(rx, ry, 0.0f), 250.0f, kZoomMin - curZoom);
 	} else {
-		sphere->StartResetAnim(math::v3(0.0f, 0.0f, 0.0f), 250.0f);
+		sphere->StartResetAnim(math::v3(0.0f, 0.0f, 0.0f), 250.0f, m_previewZoomThreshold - curZoom);
 	}
 	ScePafMisc_CAABF0B0(127u, 250.0f);
 }
@@ -1538,9 +1539,9 @@ void PanoramaCameraPage::UpdateLocationIcon()
 	uint32_t oldFlags = m_flags;
 	m_spaceSensor.Update();
 	if (m_spaceSensor.IsConfirmDialogRunning())
-		m_flags |= 0x100000u;
+		m_flags |= FLAG_LOC_CONFIRM_OPEN;
 	else
-		m_flags &= ~0x100000u;
+		m_flags &= ~FLAG_LOC_CONFIRM_OPEN;
 	if (m_spaceSensor.IsPermissionPending())
 		m_flags |= 0x200000u;
 	else
@@ -2599,27 +2600,19 @@ void PanoramaCameraPage::HandleDialogResult(EventDispatcher *sender, int event)
 	}
 }
 
-void PanoramaCameraPage::HandlePhotoButtonEvent(int event, int *recordPair)
+void PanoramaCameraPage::HandlePhotoButtonEvent(int event, const int64_t *recordId)
 {
 	if (event != 0 || (m_flags & PANORAMA_INPUT_BLOCK_MASK) != 0)
 		return;
-	int mrid = -1;
-	int type = -1;
-	if (recordPair != NULL) {
-		mrid = recordPair[0];
-		type = recordPair[1];
-	}
-	if (mrid >= 0 && m_surfacePool != NULL) {
-		m_jobSlots.Cancel(JOB_SLOT_LOAD_LAST_SHOT);
-		common::SharedPtr<job::JobItem> item(
-			new PanoramaPhotoSurfaceLoadJob((int64_t)mrid, m_surfacePool,
-							"LoadLastShotJob"));
-		job::JobQueue *queue = PanoramaJobQueueGet(1);
-		if (item.get() != NULL && queue != NULL)
-			m_jobSlots.Enqueue(JOB_SLOT_LOAD_LAST_SHOT, queue, item);
-	}
-	int payload[3] = { mrid, type, 0 };
+	int64_t mrid = recordId != NULL ? *recordId : -1;
+	uint32_t payload[3] = { (uint32_t)mrid, (uint32_t)(mrid >> 32), 0 };
 	Notify(7, payload);
+
+	common::SharedPtr<job::JobItem> item(
+		new PanoramaPhotoSurfaceLoadJob(mrid, m_surfacePool, 0, "LoadLastShotJob"));
+	job::JobQueue *queue = PanoramaJobQueueGet(2);
+	if (item.get() != NULL && queue != NULL)
+		m_jobSlots.Enqueue(JOB_SLOT_LOAD_LAST_SHOT, queue, item);
 }
 
 void PanoramaCameraPage::HandleLocationCallback(int result)

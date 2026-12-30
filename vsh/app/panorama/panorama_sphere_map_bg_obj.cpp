@@ -21,7 +21,7 @@ struct PanoramaFullQuadVertex {
 	float uv[4];
 };
 
-static const float kSphereFovX = 1.047198f; /* 60 deg */
+static const float kSphereFovX = 1.0471976f; /* 60 deg */
 static const float kSphereFovY = 0.593412f; /* 34 deg */
 
 SphereMapBgObj::SphereMapBgObj(const DrawStyle &style)

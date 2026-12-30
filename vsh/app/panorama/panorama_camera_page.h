@@ -82,6 +82,7 @@ public:
 		FLAG_OPENING = (1u << 10),
 		FLAG_CLOSING = (1u << 11),
 		FLAG_MODE_MENU_OPEN = (1u << 12),
+		FLAG_LOC_CONFIRM_OPEN = (1u << 20),
 		FLAG_LOC_NO_DATA = (1u << 23),
 		FLAG_LOC_ERROR_OPEN = (1u << 24),
 		FLAG_CLOSING_TIMER_1 = (1u << 25),
@@ -193,7 +194,7 @@ private:
 	void ShowCancelConfirmDialog();
 	void HandleCancelConfirmResult(int event);
 	void HandleDialogResult(EventDispatcher *sender, int event);
-	void HandlePhotoButtonEvent(int event, int *recordPair);
+	void HandlePhotoButtonEvent(int event, const int64_t *recordId);
 	void HandleLocationCallback(int result);
 	void HandleJobRemoved(uint32_t slot, paf::common::SharedPtr<paf::job::JobItem> item);
 	void HandlePadForSphereMap(const paf::inputdevice::pad::Data *data);

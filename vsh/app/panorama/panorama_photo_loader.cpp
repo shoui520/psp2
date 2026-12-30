@@ -47,7 +47,7 @@ static int LoaderFree(void *ptr, void *userData)
 }
 
 PanoramaPhotoSurfaceLoadJob::PanoramaPhotoSurfaceLoadJob(int64_t mrid, SurfacePool *pool,
-							 const char *name)
+							 uint32_t, const char *name)
 	: common::SlotJobItem(name, NULL),
 	  m_mrid(mrid),
 	  m_contentPath(""),
@@ -56,12 +56,14 @@ PanoramaPhotoSurfaceLoadJob::PanoramaPhotoSurfaceLoadJob(int64_t mrid, SurfacePo
 	  m_surfacePool(pool),
 	  m_result(-1)
 {
-	m_clutMem.Alloc("ScePhotoSurfaceClutPool", PANORAMA_CLUT_POOL_SIZE, false, 0);
+	memory::RangeAllocator::Option rangeOpt = { false, true, memory::AllocationBlockType_User };
 	SurfacePool::Option poolOpt;
 	sce_paf_memset(&poolOpt, 0, sizeof(poolOpt));
+	m_clutMem.Alloc("ScePhotoSurfaceClutPool", PANORAMA_CLUT_POOL_SIZE, false, 0);
 	poolOpt.pool_addr = m_clutMem.m_addr;
 	poolOpt.pool_size = m_clutMem.m_size;
 	poolOpt.pool_name = "ScePhotoSurfaceClutPool";
+	poolOpt.fast_allocator_option = &rangeOpt;
 	m_clutPool = new SurfacePool(&poolOpt);
 }
 

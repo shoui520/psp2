@@ -21,7 +21,7 @@ using namespace paf::ui;
 
 const char GuideArrowView::m_widget_type[] = "guide_arrow_view";
 
-static const float kPi = 3.14159265f;
+static const double kPi = 3.141592653589793;
 static const float kArrowRadius = 150.0f;
 
 const char *GuideArrowView::WidgetType()

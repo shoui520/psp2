@@ -28,7 +28,7 @@ struct PanoramaMakerNoteInfo {
 class PanoramaPhotoSurfaceLoadJob : public paf::common::SlotJobItem {
 public:
 	PanoramaPhotoSurfaceLoadJob(int64_t mrid, paf::graph::SurfacePool *pool,
-				    const char *name);
+				    uint32_t, const char *name);
 	virtual ~PanoramaPhotoSurfaceLoadJob();
 
 	virtual int Run();

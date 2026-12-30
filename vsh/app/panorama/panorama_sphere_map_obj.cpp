@@ -23,7 +23,7 @@ struct PanoramaSphereQuadVertex {
 	float uv[4];
 };
 
-static const float kSphereObjFovX = 1.047198f; /* 60 deg */
+static const float kSphereObjFovX = 1.0471976f; /* 60 deg */
 static const float kSphereObjFovY = 0.593412f; /* 34 deg */
 
 SphereMapObj::SphereMapObj(const DrawStyle &style)

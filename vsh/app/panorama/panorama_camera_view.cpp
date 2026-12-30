@@ -20,14 +20,14 @@ using namespace paf::ui;
 const char CameraViewWidget::m_widget_type[] = "camera_view";
 
 static const uint32_t kCameraPhotoObjCount = 42;
-static const float kFovYRad = 1.298525f;
+static const float kFovYRad = 1.2985251f;
 static const float kAspectRatio = 1.7647059f;
 static const float kZNear = 0.1f;
 static const float kZFar = 100.0f;
-static const float kQuadScale = 1.0925761f;
+static const float kQuadAngle = 1.0925761f;
 static const float kQuadAspect = 4.0f / 3.0f;
 static const float kHalfPiLimit = 1.5707964f;
-static const float kHalfPiClamp = 1.5702964f; /* 0x3FC8EF16 */
+static const float kHalfPiClamp = 1.5697963f;
 
 const char *CameraViewWidget::WidgetType()
 {
@@ -219,13 +219,14 @@ int32_t CameraViewWidget::OnDraw(DrawInfo &info)
 		float halfW = halfH * kAspectRatio;
 		math::matrix proj = math::matrix::Frustum(
 			-halfW, halfW, -halfH, halfH, kZNear, kZFar);
+		float scaleX = sce_paf_sinf(kQuadAngle) * kQuadAspect;
+		float scaleY = sce_paf_sinf(kQuadAngle);
 		static math::matrix s_liveMvp;
 		math::matrix model(
 			sce::Vectormath::Simd::Aos::Matrix4::translation(
 				sce::Vectormath::Simd::Aos::Vector3(0.0f, 0.0f, -1.0f)) *
 			sce::Vectormath::Simd::Aos::Matrix4::scale(
-				sce::Vectormath::Simd::Aos::Vector3(
-					kQuadScale * kQuadAspect, kQuadScale, 1.0f)));
+				sce::Vectormath::Simd::Aos::Vector3(scaleX, scaleY, 1.0f)));
 		s_liveMvp = proj * model;
 
 		void *buf = NULL;

@@ -39,7 +39,7 @@ public:
 	paf::math::v3 GetEulerDelta() const;
 	void SetMatrices(const paf::math::matrix &prevMat, const paf::math::matrix &modelMat);
 	void Reset();
-	void StartResetAnim(const paf::math::v3 &targetEuler, float targetZoom);
+	void StartResetAnim(const paf::math::v3 &targetEuler, float durationMs, float zoomDelta);
 
 	static const char *WidgetType();
 	static const char m_widget_type[];
@@ -51,7 +51,7 @@ private:
 	paf::math::v3 m_animPrevEuler;
 	paf::math::v3 m_animTargetEuler;
 	float m_animStartZoom;
-	float m_animTargetZoom;
+	float m_animZoomDelta;
 };
 
 #endif /* PANORAMA_SPHERE_MAP_H */

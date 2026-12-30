@@ -999,8 +999,8 @@ float SpaceSensorManager::GetHeading(int flip)
 		float qy = m_heading.qy;
 		float qz = m_heading.qz;
 		float qw = m_heading.qw;
-		float angle = sce_paf_atan2f(2.0f * (qx * qw - qy * qz),
-					     1.0f - 2.0f * (qw * qw + qz * qz));
+		float angle = sce_paf_atan2f(1.0f - 2.0f * (qw * qw + qz * qz),
+					     2.0f * (qy * qz - qx * qw));
 
 		result = angle * SPACE_SENSOR_RAD_TO_DEG_NEG;
 		switch (screenOri) {
@@ -1017,7 +1017,7 @@ float SpaceSensorManager::GetHeading(int flip)
 			break;
 		}
 	}
-	if (result > -9997.0f) {
+	if (result > SPACE_SENSOR_VALID_THRESHOLD) {
 		int turns = (int)(result / 360.0f);
 
 		result -= (float)turns * 360.0f;
