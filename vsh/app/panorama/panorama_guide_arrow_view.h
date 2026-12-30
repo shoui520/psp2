@@ -19,8 +19,8 @@ public:
 	virtual void Update();
 	virtual int32_t OnDraw(paf::graph::DrawInfo &info);
 
-	void SetArrowTexture(const paf::intrusive_ptr<paf::graph::Surface> &tex);
-	void SetArrowSize(const paf::math::v4 &size);
+	void SetArrowTexture(paf::intrusive_ptr<paf::graph::Surface> tex);
+	void SetArrowSize(float x, float y, float z);
 
 	static const char *WidgetType();
 	static const char m_widget_type[];

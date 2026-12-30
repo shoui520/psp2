@@ -16,7 +16,8 @@ using namespace paf::graph::arl;
 
 const char BasicObj::m_drawobj_type[] = "BasicObj";
 
-BasicObj::BasicObj()
+BasicObj::BasicObj(const DrawStyle &style)
+	: Effect2dObj(style)
 {
 	ArlInstance *gl = Gl();
 	common::SharedPtr<VertexArraySpec> spec = s_quad->m_spec;

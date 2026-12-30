@@ -13,11 +13,10 @@ public:
 	PanoramaBgPage(paf::Plugin *plugin);
 	virtual ~PanoramaBgPage();
 
-	virtual int Open();
-	virtual int Activate();
+	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnHidden();
 
-	paf::string m_templateName;
-	int m_state;
+	paf::IDParam m_templateName;
 };
 
 #endif /* PANORAMA_BG_PAGE_H */

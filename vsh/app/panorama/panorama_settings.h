@@ -7,22 +7,23 @@
 #include <stdint.h>
 #include <plugin.h>
 #include <std/string>
+#include <vsh/app/kids_app/safe_mem_settings.h>
 
 struct AppSettings;
 
-class PanoramaSettings {
+class PanoramaSettings : public SettingsBase {
 public:
 	PanoramaSettings(paf::Plugin *plugin);
 	virtual ~PanoramaSettings();
 
-	virtual int Initialize();
-	virtual int Terminate();
-	virtual int Sync();
-	virtual int LoadDefaults();
-	virtual int GetInt(const char *key, int defaultValue);
+	virtual int32_t Load();
+	virtual int32_t Save();
+	virtual int32_t SaveAsync(paf::job::JobQueue *queue);
+	virtual int32_t Reset();
+	virtual int32_t GetInt(const char *key, int32_t defaultValue);
 	virtual paf::string GetString(const char *key, const char *defaultValue);
-	virtual int SetInt(const char *key, int value);
-	virtual int SetString(const char *key, const char *value);
+	virtual int32_t SetInt(const char *key, int32_t value);
+	virtual int32_t SetString(const char *key, const char *value);
 
 private:
 	int OpenSettings();

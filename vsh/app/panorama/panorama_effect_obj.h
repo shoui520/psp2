@@ -22,7 +22,7 @@ class VertexArray;
 
 class EffectObj : public paf::graph::PlaneObj {
 public:
-	EffectObj();
+	EffectObj(const paf::graph::DrawStyle &style);
 	virtual ~EffectObj();
 
 	virtual bool IsInherit(const char *type) const;
@@ -50,7 +50,7 @@ public:
 
 class Effect2dObj : public EffectObj {
 public:
-	Effect2dObj();
+	Effect2dObj(const paf::graph::DrawStyle &style);
 	virtual ~Effect2dObj();
 
 	virtual bool IsInherit(const char *type) const;

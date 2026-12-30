@@ -10,30 +10,15 @@ using namespace paf::graph;
 using namespace paf::graph::arl;
 
 extern "C" {
-extern const uint8_t g_panorama_basic_vp_gxp[];
-extern const uint8_t g_panorama_basic_fp_gxp[];
-extern const uint8_t g_panorama_cylinder_map_vp_gxp[];
-extern const uint8_t g_panorama_cylinder_map_fp_gxp[];
-extern const uint8_t g_panorama_sphere_map_vp_gxp[];
-extern const uint8_t g_panorama_sphere_map_fp_gxp[];
-}
-
-struct PanoramaGxpHeader {
-	uint32_t magic;
-	uint32_t version;
-	uint32_t size;
-};
-
-static uint32_t GxpSize(const uint8_t *gxp)
-{
-	return ((const PanoramaGxpHeader *)gxp)->size;
+extern const uint8_t g_panorama_basic_vp_gxp[0x160];
+extern const uint8_t g_panorama_basic_fp_gxp[0x128];
+extern const uint8_t g_panorama_cylinder_map_vp_gxp[0x17c];
+extern const uint8_t g_panorama_cylinder_map_fp_gxp[0x328];
+extern const uint8_t g_panorama_sphere_map_vp_gxp[0x17c];
+extern const uint8_t g_panorama_sphere_map_fp_gxp[0x4a4];
 }
 
 /* PanoramaBasicVertShader */
-
-PanoramaBasicVertShader::~PanoramaBasicVertShader()
-{
-}
 
 void PanoramaBasicVertShader::Init()
 {
@@ -61,14 +46,10 @@ const uint8_t *PanoramaBasicVertShader::GetBinary()
 
 uint32_t PanoramaBasicVertShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_basic_vp_gxp);
+	return sizeof(g_panorama_basic_vp_gxp);
 }
 
 /* PanoramaBasicFragShader */
-
-PanoramaBasicFragShader::~PanoramaBasicFragShader()
-{
-}
 
 void PanoramaBasicFragShader::Init()
 {
@@ -98,14 +79,10 @@ const uint8_t *PanoramaBasicFragShader::GetBinary()
 
 uint32_t PanoramaBasicFragShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_basic_fp_gxp);
+	return sizeof(g_panorama_basic_fp_gxp);
 }
 
 /* PanoramaCylinderMapVertShader */
-
-PanoramaCylinderMapVertShader::~PanoramaCylinderMapVertShader()
-{
-}
 
 void PanoramaCylinderMapVertShader::Init()
 {
@@ -135,14 +112,10 @@ const uint8_t *PanoramaCylinderMapVertShader::GetBinary()
 
 uint32_t PanoramaCylinderMapVertShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_cylinder_map_vp_gxp);
+	return sizeof(g_panorama_cylinder_map_vp_gxp);
 }
 
 /* PanoramaCylinderMapFragShader */
-
-PanoramaCylinderMapFragShader::~PanoramaCylinderMapFragShader()
-{
-}
 
 void PanoramaCylinderMapFragShader::Init()
 {
@@ -170,14 +143,10 @@ const uint8_t *PanoramaCylinderMapFragShader::GetBinary()
 
 uint32_t PanoramaCylinderMapFragShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_cylinder_map_fp_gxp);
+	return sizeof(g_panorama_cylinder_map_fp_gxp);
 }
 
 /* PanoramaSphereMapVertShader */
-
-PanoramaSphereMapVertShader::~PanoramaSphereMapVertShader()
-{
-}
 
 void PanoramaSphereMapVertShader::Init()
 {
@@ -207,14 +176,10 @@ const uint8_t *PanoramaSphereMapVertShader::GetBinary()
 
 uint32_t PanoramaSphereMapVertShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_sphere_map_vp_gxp);
+	return sizeof(g_panorama_sphere_map_vp_gxp);
 }
 
 /* PanoramaSphereMapFragShader */
-
-PanoramaSphereMapFragShader::~PanoramaSphereMapFragShader()
-{
-}
 
 void PanoramaSphereMapFragShader::Init()
 {
@@ -250,5 +215,5 @@ const uint8_t *PanoramaSphereMapFragShader::GetBinary()
 
 uint32_t PanoramaSphereMapFragShader::GetBinarySize()
 {
-	return GxpSize(g_panorama_sphere_map_fp_gxp);
+	return sizeof(g_panorama_sphere_map_fp_gxp);
 }

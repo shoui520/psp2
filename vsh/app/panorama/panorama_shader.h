@@ -14,7 +14,6 @@
 class PanoramaBasicVertShader : public paf::graph::arl::ShaderInterfaceBase {
 public:
 	PanoramaBasicVertShader() : m_mvp(m_setup) {}
-	virtual ~PanoramaBasicVertShader();
 
 	virtual void Init();
 	virtual void Apply();
@@ -29,7 +28,6 @@ public:
 class PanoramaBasicFragShader : public paf::graph::arl::ShaderInterfaceBase {
 public:
 	PanoramaBasicFragShader() : m_tex0(m_setup), m_color(m_setup) {}
-	virtual ~PanoramaBasicFragShader();
 
 	virtual void Init();
 	virtual void Apply();
@@ -45,7 +43,6 @@ public:
 class PanoramaCylinderMapVertShader : public paf::graph::arl::ShaderInterfaceBase {
 public:
 	PanoramaCylinderMapVertShader() : m_mvp(m_setup), m_fov(m_setup) {}
-	virtual ~PanoramaCylinderMapVertShader();
 
 	virtual void Init();
 	virtual void Apply();
@@ -61,7 +58,6 @@ public:
 class PanoramaCylinderMapFragShader : public paf::graph::arl::ShaderInterfaceBase {
 public:
 	PanoramaCylinderMapFragShader() : m_texture(m_setup) {}
-	virtual ~PanoramaCylinderMapFragShader();
 
 	virtual void Init();
 	virtual void Apply();
@@ -76,7 +72,6 @@ public:
 class PanoramaSphereMapVertShader : public paf::graph::arl::ShaderInterfaceBase {
 public:
 	PanoramaSphereMapVertShader() : m_mvp(m_setup), m_fov(m_setup) {}
-	virtual ~PanoramaSphereMapVertShader();
 
 	virtual void Init();
 	virtual void Apply();
@@ -96,7 +91,6 @@ public:
 		  m_texture(m_setup), m_factorUV(m_setup)
 	{
 	}
-	virtual ~PanoramaSphereMapFragShader();
 
 	virtual void Init();
 	virtual void Apply();

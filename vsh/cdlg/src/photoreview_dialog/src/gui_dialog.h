@@ -174,7 +174,7 @@ public:
 class GuiSimpleWaitDialog : public GuiDialog {
 public:
 	GuiSimpleWaitDialog();
-	virtual ~GuiSimpleWaitDialog();
+	virtual ~GuiSimpleWaitDialog() {}
 
 	virtual int Open(const GuiDialogParam &param);
 	virtual void OnResult(SceInt32 value, SceInt32 button);
@@ -184,7 +184,7 @@ public:
 class GuiCancelDialog : public GuiDialog {
 public:
 	GuiCancelDialog();
-	virtual ~GuiCancelDialog();
+	virtual ~GuiCancelDialog() {}
 
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
@@ -193,7 +193,7 @@ public:
 class GuiOkDialog : public GuiDialog {
 public:
 	GuiOkDialog();
-	virtual ~GuiOkDialog();
+	virtual ~GuiOkDialog() {}
 
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
@@ -202,7 +202,7 @@ public:
 class GuiYesNoDialog : public GuiDialog {
 public:
 	GuiYesNoDialog();
-	virtual ~GuiYesNoDialog();
+	virtual ~GuiYesNoDialog() {}
 
 	virtual void OnResult(SceInt32 value, SceInt32 button);
 };
@@ -211,7 +211,7 @@ public:
 class GuiModeHintDialog : public GuiDialog {
 public:
 	GuiModeHintDialog();
-	virtual ~GuiModeHintDialog();
+	virtual ~GuiModeHintDialog() {}
 
 	virtual int Open(const GuiDialogParam &param);
 	virtual int OpenHint(const GuiHintDialogParam &param);
@@ -222,7 +222,7 @@ public:
 class GuiTitleInfoDialog : public GuiDialog {
 public:
 	GuiTitleInfoDialog();
-	virtual ~GuiTitleInfoDialog();
+	virtual ~GuiTitleInfoDialog() {}
 
 	virtual int Open(const GuiDialogParam &param);
 	virtual int OpenInfo(const GuiHintDialogParam &param);

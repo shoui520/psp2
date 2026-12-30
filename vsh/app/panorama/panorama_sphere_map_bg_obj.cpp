@@ -24,8 +24,9 @@ struct PanoramaFullQuadVertex {
 static const float kSphereFovX = 1.047198f; /* 60 deg */
 static const float kSphereFovY = 0.593412f; /* 34 deg */
 
-SphereMapBgObj::SphereMapBgObj()
-	: m_zoom(1.0f)
+SphereMapBgObj::SphereMapBgObj(const DrawStyle &style)
+	: Effect2dObj(style),
+	  m_zoom(1.0f)
 {
 	if (s_quad == NULL) {
 		static const PanoramaFullQuadVertex kVerts[4] = {
@@ -51,7 +52,7 @@ SphereMapBgObj::SphereMapBgObj()
 
 SphereMapBgObj::~SphereMapBgObj()
 {
-	m_fragShader.m_interface.m_texture.Set(TextureSource());
+	UpdateShaderTexture();
 }
 
 bool SphereMapBgObj::IsInherit(const char *type) const

@@ -39,13 +39,13 @@ CameraViewWidget::CameraViewWidget(Widget *parent, CreateParam *param)
 	  m_callback(NULL),
 	  m_userdata(NULL),
 	  m_cameraReady(0),
-	  m_liveObj(new BasicObj()),
+	  m_liveObj(new BasicObj(DrawStyle(0x31))),
 	  m_drawLivePreview(true),
 	  m_mode(MODE_IDLE),
 	  m_eulerOffset(0.0f, 0.0f, 0.0f)
 {
 	for (uint32_t i = 0; i < kCameraPhotoObjCount; i++)
-		m_photoObjs.push_back(new BasicObj());
+		m_photoObjs.push_back(new BasicObj(DrawStyle(0x31)));
 }
 
 CameraViewWidget::~CameraViewWidget()

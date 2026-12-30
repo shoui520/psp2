@@ -192,7 +192,8 @@ private:
 };
 
 PanoramaPhotoButton::PanoramaPhotoButton(Plugin *plugin, const IDParam &pageId)
-	: m_plugin(plugin),
+	: m_unused0(0),
+	  m_plugin(plugin),
 	  m_pageId(pageId),
 	  m_lastMrid(-1),
 	  m_width(0.0f),
@@ -532,6 +533,14 @@ void PanoramaPhotoButton::OnJobRemoved(uint32_t slot, common::SharedPtr<job::Job
 
 	if (part68 != NULL && part68->IsInherit(PlaneObj::DrawObjType()))
 		((PlaneObj *)part68)->SetScaleValue(math::v3(shadowSize.extract_x(), shadowSize.extract_y(), 0.0f));
+
+	ui::Widget *focusWidget = FindButton();
+	if (focusWidget != NULL) {
+		ui::FocusShape shape;
+		shape.m_shape = 2;
+		shape.m_size = math::v2(frameSize.extract_x() - 10.0f, frameSize.extract_y() - 10.0f);
+		ScePafWidget_13B246E0(focusWidget, &shape);
+	}
 
 	if (m_state == STATE_FIRST_SHOW) {
 		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);

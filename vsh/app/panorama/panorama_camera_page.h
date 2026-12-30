@@ -113,7 +113,7 @@ public:
 	virtual void OnButton(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnCameraBodyTap(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnGesture05(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnCameraViewReady();
+	virtual void OnCameraViewReady(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnStitcherEvent(int event, int param);
 
 	/* InputHandler override */
@@ -121,10 +121,10 @@ public:
 				const paf::inputdevice::pad::Data *pre);
 
 	/* MotionHandler overrides */
-	virtual void OnMotionSensorError(int error);
 	virtual void OnOrientationChanged(int orientation);
+	virtual void OnMotionSensorError(int error);
 
-	virtual void OnTimer(int32_t timerId);
+	virtual void OnTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 
 	/* GestureReceiver overrides */
 	virtual void OnGesture04(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
@@ -153,6 +153,8 @@ public:
 				       void *argA, void *userdata, void *argC);
 	static void OpenAnimDoneCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 				   void *userdata);
+	static void OnCameraViewReadyCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+					void *userdata);
 	static void CloseAnimDoneCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 				    void *userdata);
 

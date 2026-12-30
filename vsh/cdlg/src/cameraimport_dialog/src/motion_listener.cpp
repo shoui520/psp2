@@ -86,6 +86,9 @@ void MotionInputListener::OnUpdate(const Data *data)
 		m_stableCount = 0;
 	}
 	m_pendingOrientation = orient;
+#ifdef CAMERAIMPORT_MOTION_ROTATION_MATRIX
+	m_rotationMatrix = data->m_motion_data->rotation_matrix;
+#endif
 }
 
 void AddMotionHandler(MotionHandler *handler, int flags)
@@ -148,8 +151,7 @@ __attribute__((noinline)) int GetMotionOrientation(void)
 #ifdef CAMERAIMPORT_MOTION_FULL_ORIENT
 __attribute__((noinline)) int GetMotionFullOrientation(void)
 {
-	return (s_motionListener != NULL) ? s_motionListener->m_fullOrientation
-					  : CAMERA_ORIENTATION_NORMAL;
+	return (s_motionListener != NULL) ? s_motionListener->m_fullOrientation : 0;
 }
 #endif
 

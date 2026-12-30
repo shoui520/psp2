@@ -1,13 +1,11 @@
 void main(
-	float2 iPosition : POSITION,
-	uniform float4x4 uMVP,
-	uniform float2 uFov,
-	out float4 oPosition : POSITION,
-	out float2 oDir : TEXCOORD0,
-	out float2 oOne : TEXCOORD1)
+	half2 iPosition : POSITION,
+	uniform half4x4 uMVP,
+	uniform half2 uFov,
+	out half4 oPosition : POSITION,
+	out half3 oDir : TEXCOORD0)
 {
-	float2 p = iPosition * uFov;
-	oPosition = mul(float4(p, 1.0f, 1.0f), uMVP);
-	oDir = iPosition;
-	oOne = float2(1.0f, 1.0f);
+	half2 p = iPosition * uFov;
+	oPosition = half4(iPosition, 1.0, 1.0);
+	oDir = mul(half4(p, -1.0, 1.0), uMVP).xyz;
 }

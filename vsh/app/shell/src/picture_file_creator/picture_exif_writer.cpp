@@ -509,8 +509,8 @@ int PictureMakerNoteWriter::AddStringTag(const char *tagName, uint16_t tagFlags,
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
 
 	++m_entryCount;
-	static const uint8_t tagPrefix[4] = { 'T', 'X', 'X', 'X' };
-	static const uint8_t charsetPad[3] = { 'X', 'X', 'X' };
+	uint8_t tagPrefix[4] = { 'T', 'X', 'X', 'X' };
+	uint8_t charsetPad[3] = { 'X', 'X', 'X' };
 	uint32_t recordLen = len + 9;
 	uint8_t encoding = 3;
 
@@ -537,7 +537,7 @@ int PictureMakerNoteWriter::AddGeoPairTag(const char *tagName, uint16_t tagFlags
 		return PIC_EXIF_ERROR_OUT_OF_MEMORY;
 
 	++m_entryCount;
-	static const uint8_t geoPrefix[4] = { 'G', 'E', 'O', 'B' };
+	uint8_t geoPrefix[4] = { 'G', 'E', 'O', 'B' };
 	uint32_t recordLen = 16;
 	uint8_t zeroByte = 0;
 

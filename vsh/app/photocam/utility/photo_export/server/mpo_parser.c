@@ -96,6 +96,11 @@ typedef struct MpoMpEntry {
 	uint16_t dep2;
 } MpoMpEntry;
 
+typedef struct MpoSegmentTable {
+	int count;
+	MpoSegment segments[MPO_MAX_SEGMENTS];
+} MpoSegmentTable;
+
 struct MpoParser {
 	MpoCallbacks cb;
 	int useReadCallback;
@@ -103,8 +108,7 @@ struct MpoParser {
 	uint8_t *readBuf;
 	int imageCount;
 	int currentImageIndex;
-	int segmentCount;
-	MpoSegment segments[MPO_MAX_SEGMENTS];
+	MpoSegmentTable segmentTable;
 	MpoSegment *curSegment;
 	uint32_t searchMarker;
 	int searchIndex;
@@ -466,7 +470,7 @@ static int mpoReadTagEntry(MpoParser *parser, int entryIndex, MpoTagValue *outTa
 		if (outTag->tag == 0x927C && outTag->type == 7) {
 			uint32_t off = mpoReadU32(entry + 10, seg->endian);
 			outTag->val.value32 = off;
-			if (off + (uint32_t)totalSize > parser->curSegment->tiffSize)
+			if ((int)(off + (uint32_t)totalSize) > (int)parser->curSegment->tiffSize)
 				return -17;
 		}
 		return totalSize;
@@ -475,7 +479,7 @@ static int mpoReadTagEntry(MpoParser *parser, int entryIndex, MpoTagValue *outTa
 	int copySize = (outBufSize < totalSize) ? outBufSize : totalSize;
 	uint32_t off = mpoReadU32(entry + 10, seg->endian);
 	outTag->val.value32 = off;
-	if ((uint32_t)copySize + off > parser->curSegment->tiffSize)
+	if ((int)((uint32_t)copySize + off) > (int)parser->curSegment->tiffSize)
 		return -17;
 
 	switch (outTag->type) {
@@ -532,8 +536,8 @@ static __attribute__((noinline)) int mpoFindTag(MpoParser *parser, uint16_t tag,
 		return -8;
 
 	int numEntries = (int)mpoReadU16(seg->curIfd, seg->endian);
-	if ((uint32_t)(seg->curIfd - parser->curSegment->tiffBase) +
-	    (uint32_t)(12 * numEntries) + 2u >= parser->curSegment->tiffSize)
+	if ((int)(seg->curIfd - parser->curSegment->tiffBase) +
+	    12 * numEntries + 2 >= (int)parser->curSegment->tiffSize)
 		return -17;
 
 	for (int i = 0; i < numEntries; i++) {
@@ -646,16 +650,17 @@ static int mpoScanJpegSegments(MpoParser *parser)
 		return -2;
 
 	int segOffset = 0;
-	parser->segmentCount = 0;
+	MpoSegmentTable *table = &parser->segmentTable;
+	table->count = 0;
 	for (;;) {
 		int n = mpoReadBytes(parser, filePos, 2, parser->readBuf);
 		if (n < 2)
 			return -2;
-		uint32_t marker = mpoReadU16(parser->readBuf, 1);
+		int marker = (int)mpoReadU16(parser->readBuf, 1);
 		int segLen = n;
 		filePos += n;
 
-		if ((marker & 0xFF00u) != 0xFF00u)
+		if ((marker & 0xFF00) != 0xFF00)
 			return -5;
 
 		if (marker < JPEG_MARKER_RST0 || marker > JPEG_MARKER_EOI) {
@@ -682,7 +687,7 @@ static int mpoScanJpegSegments(MpoParser *parser)
 			filePos += bodyRead;
 		}
 
-		MpoSegment *seg = &parser->segments[parser->segmentCount];
+		MpoSegment *seg = &table->segments[table->count];
 		seg->marker = marker;
 		seg->fileOffset = (uint32_t)segOffset;
 		seg->length = (uint32_t)segLen;
@@ -693,8 +698,8 @@ static int mpoScanJpegSegments(MpoParser *parser)
 		if (err < 0)
 			return err;
 
-		parser->segmentCount++;
-		if (parser->segmentCount >= MPO_MAX_SEGMENTS && marker != JPEG_MARKER_SOS)
+		table->count++;
+		if (table->count >= MPO_MAX_SEGMENTS && marker != JPEG_MARKER_SOS)
 			return -6;
 
 		segOffset += segLen;
@@ -705,12 +710,13 @@ static int mpoScanJpegSegments(MpoParser *parser)
 
 static int mpoFindMpfSegment(MpoParser *parser)
 {
+	MpoSegmentTable *table = &parser->segmentTable;
 	parser->searchMarker = JPEG_MARKER_APP2;
 	parser->searchIndex = 0;
 
 	int idx = -11;
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].marker == JPEG_MARKER_APP2) {
+	for (int i = 0; i < table->count; i++) {
+		if (table->segments[i].marker == JPEG_MARKER_APP2) {
 			idx = i;
 			break;
 		}
@@ -718,18 +724,18 @@ static int mpoFindMpfSegment(MpoParser *parser)
 	}
 
 	while (idx >= 0) {
-		if (idx >= parser->segmentCount)
+		if (idx >= table->count)
 			return -3;
-		MpoSegment *seg = &parser->segments[idx];
+		MpoSegment *seg = &table->segments[idx];
 		parser->curSegment = seg;
 		if (seg->parsed != 0 && sce_paf_memcmp(seg->idPtr, s_mpfSignature, 4) == 0)
 			return idx;
 
 		parser->searchIndex++;
 		idx = -11;
-		for (int i = parser->searchIndex; i < parser->segmentCount; i++) {
+		for (int i = parser->searchIndex; i < table->count; i++) {
 			if (parser->searchMarker == 0 ||
-			    parser->segments[i].marker == parser->searchMarker) {
+			    table->segments[i].marker == parser->searchMarker) {
 				idx = i;
 				break;
 			}
@@ -817,7 +823,17 @@ static __attribute__((noinline)) int mpoCheckMpfImage(MpoParser *parser, int ind
 		return -10;
 
 	int mpfIdx = mpoFindMpfSegment(parser);
-	if (type <= 0x010000 || type > 0x010002) {
+	if (type > 0x010000 && type <= 0x010002) {
+		if (index == 0 && mpfIdx <= 0)
+			return -10;
+		if (index != 0 && mpfIdx <= 0)
+			return 0;
+		MpoSegment *seg = parser->curSegment;
+		if (seg->parsed == 0 || seg->ifdCount < 0)
+			return -10;
+		if (seg->ifdCount > 0)
+			seg->ifdCount = 0;
+	} else {
 		if (index == 0 && mpfIdx <= 0)
 			return -10;
 		if (index != 0 && mpfIdx <= 0)
@@ -835,22 +851,13 @@ static __attribute__((noinline)) int mpoCheckMpfImage(MpoParser *parser, int ind
 			else
 				seg->ifdCount = 2;
 		}
-	} else {
-		if (index == 0 && mpfIdx <= 0)
-			return -10;
-		if (index != 0 && mpfIdx <= 0)
-			return 0;
-		MpoSegment *seg = parser->curSegment;
-		if (seg->parsed == 0 || seg->ifdCount < 0)
-			return -10;
-		if (seg->ifdCount > 0)
-			seg->ifdCount = 0;
 	}
 	return 0;
 }
 
 static int mpoInitParse(MpoParser *parser)
 {
+	MpoSegmentTable *table = &parser->segmentTable;
 	parser->imageCount = 1;
 	parser->currentImageIndex = 0;
 
@@ -872,8 +879,8 @@ static int mpoInitParse(MpoParser *parser)
 	parser->searchMarker = JPEG_MARKER_APP1;
 	parser->searchIndex = 0;
 	int idx = -1;
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].marker == JPEG_MARKER_APP1) {
+	for (int i = 0; i < table->count; i++) {
+		if (table->segments[i].marker == JPEG_MARKER_APP1) {
 			idx = i;
 			break;
 		}
@@ -886,8 +893,8 @@ static int mpoInitParse(MpoParser *parser)
 		return 0;
 	}
 
-	if (idx < parser->segmentCount) {
-		MpoSegment *seg = &parser->segments[idx];
+	if (idx < table->count) {
+		MpoSegment *seg = &table->segments[idx];
 		parser->curSegment = seg;
 		if (seg->parsed == 0)
 			return 0;
@@ -921,9 +928,9 @@ int mpoClose(MpoParser *parser)
 	if (parser->readBuf != NULL && mpoFree(parser, parser->readBuf) < 0)
 		return MPO_ERR_MEMORY;
 
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].data != NULL &&
-		    mpoFree(parser, parser->segments[i].data) < 0)
+	for (int i = 0; i < parser->segmentTable.count; i++) {
+		if (parser->segmentTable.segments[i].data != NULL &&
+		    mpoFree(parser, parser->segmentTable.segments[i].data) < 0)
 			return MPO_ERR_MEMORY;
 	}
 
@@ -1069,6 +1076,7 @@ int mpoGetImageType(MpoParser *parser, int index)
 
 static int mpoSelectImageInternal(MpoParser *parser, int index)
 {
+	MpoSegmentTable *table = &parser->segmentTable;
 	parser->currentImageIndex = index;
 	int err = mpoScanJpegSegments(parser);
 	if (err < 0)
@@ -1087,8 +1095,8 @@ static int mpoSelectImageInternal(MpoParser *parser, int index)
 	parser->searchMarker = JPEG_MARKER_APP1;
 	parser->searchIndex = 0;
 	int found = -1;
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].marker == JPEG_MARKER_APP1) {
+	for (int i = 0; i < table->count; i++) {
+		if (table->segments[i].marker == JPEG_MARKER_APP1) {
 			found = i;
 			break;
 		}
@@ -1097,12 +1105,12 @@ static int mpoSelectImageInternal(MpoParser *parser, int index)
 	if (found < 0)
 		return (mpoFindMpfSegment(parser) >= 0) ? -10 : 0;
 
-	if (found < parser->segmentCount) {
-		MpoSegment *seg = &parser->segments[found];
+	if (found < table->count) {
+		MpoSegment *seg = &table->segments[found];
 		parser->curSegment = seg;
 		if (seg->parsed == 0)
 			return 0;
-		if (sce_paf_memcmp(seg->data, "Exif", 6) != 0)
+		if (sce_paf_memcmp(seg->idPtr, s_exifSignature, 6) != 0)
 			return 0;
 		if (seg->parsed != 0 && seg->ifdCount >= 0) {
 			if (seg->ifdCount != 0) {
@@ -1122,11 +1130,11 @@ static int mpoFindSegmentInternal(MpoParser *parser, uint32_t marker)
 {
 	parser->searchMarker = marker;
 	parser->searchIndex = 0;
-	int count = parser->segmentCount;
+	int count = parser->segmentTable.count;
 	if (count <= 0)
 		return -11;
 	for (int i = 0; i < count; ) {
-		if (marker == 0 || parser->segments[i].marker == marker)
+		if (marker == 0 || parser->segmentTable.segments[i].marker == marker)
 			return i;
 		i++;
 		parser->searchIndex = i;
@@ -1136,9 +1144,9 @@ static int mpoFindSegmentInternal(MpoParser *parser, uint32_t marker)
 
 static int mpoSelectSegmentInternal(MpoParser *parser, int index)
 {
-	if (index >= parser->segmentCount)
+	if (index >= parser->segmentTable.count)
 		return -8;
-	parser->curSegment = &parser->segments[index];
+	parser->curSegment = &parser->segmentTable.segments[index];
 	return 0;
 }
 
@@ -1164,16 +1172,16 @@ int mpoSelectImage(MpoParser *parser, int index)
 	if (index < 0 || index >= mpoGetImageCountInternal(parser))
 		return MPO_ERR_OUT_OF_RANGE;
 
-	for (int i = 0; i < parser->segmentCount; i++) {
-		if (parser->segments[i].data != NULL) {
-			if (mpoFree(parser, parser->segments[i].data) < 0)
+	for (int i = 0; i < parser->segmentTable.count; i++) {
+		if (parser->segmentTable.segments[i].data != NULL) {
+			if (mpoFree(parser, parser->segmentTable.segments[i].data) < 0)
 				return MPO_ERR_MEMORY;
-			parser->segments[i].data = NULL;
+			parser->segmentTable.segments[i].data = NULL;
 		}
 	}
-	sce_paf_memset(&parser->segmentCount, 0,
+	sce_paf_memset(&parser->segmentTable.count, 0,
 		       offsetof(MpoParser, imageInfos) -
-		       offsetof(MpoParser, segmentCount));
+		       offsetof(MpoParser, segmentTable.count));
 	int err = mpoSelectImageInternal(parser, index);
 	if (err >= 0)
 		return MPO_ERR_OK;
@@ -1202,13 +1210,13 @@ int mpoFindSegment(MpoParser *parser, uint32_t marker)
 	return MPO_ERR_PARSE;
 }
 
-int mpoSelectIfd(MpoParser *parser, unsigned int ifdIndex)
+int mpoSelectIfd(MpoParser *parser, int ifdIndex)
 {
 	if (parser == NULL)
 		return MPO_ERR_INVALID_ARG;
-	if (ifdIndex >= 4)
+	if (ifdIndex < 0 || ifdIndex >= 4)
 		return MPO_ERR_OUT_OF_RANGE;
-	if (mpoSelectIfdInternal(parser, (int)ifdIndex) < 0)
+	if (mpoSelectIfdInternal(parser, ifdIndex) < 0)
 		return (int)0x8000000B;
 	return MPO_ERR_OK;
 }
@@ -1220,10 +1228,10 @@ static int mpoSetIfdOffsetInternal(MpoParser *parser, int offset)
 		return -8;
 	if (offset > (int)seg->tiffSize - 2)
 		return -17;
-	uint8_t *base = seg->tiffBase;
+	uint8_t *base = seg->tiffHeader;
 	seg->curBase = base;
 	seg->curIfd = base + offset;
-	parser->curIfdIndex = 0;
+	parser->curSubIfdTag = 0;
 	parser->curIfdLevel = 1;
 	return 0;
 }
@@ -1246,9 +1254,7 @@ int mpoGetTagValue(MpoParser *parser, uint16_t tag, MpoTagInfo *outInfo, void *b
 		return MPO_ERR_INVALID_ARG;
 	if (bufSize < 0)
 		return MPO_ERR_OUT_OF_RANGE;
-	MpoTagValue tv;
-	sce_paf_memset(&tv, 0, sizeof(tv));
-	int ret = mpoFindTag(parser, tag, &tv, buf, bufSize);
+	int ret = mpoFindTag(parser, tag, (MpoTagValue *)outInfo, buf, bufSize);
 	if (ret < 0) {
 		switch (ret) {
 		case -17: return (int)0x80000014;
@@ -1260,10 +1266,6 @@ int mpoGetTagValue(MpoParser *parser, uint16_t tag, MpoTagInfo *outInfo, void *b
 		default:  return MPO_ERR_PARSE;
 		}
 	}
-	outInfo->tag = tv.tag;
-	outInfo->type = tv.type;
-	outInfo->count = tv.count;
-	outInfo->valueOrSize = tv.val.scalar;
 	return ret;
 }
 #endif

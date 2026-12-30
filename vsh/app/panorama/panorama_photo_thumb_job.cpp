@@ -36,9 +36,8 @@ PanoramaPhotoThumbJobBase::PanoramaPhotoThumbJobBase(
 	  m_result(-1),
 	  m_aspectRatio(1.0f)
 {
-	sce_paf_memset(&m_loadOption, 0, sizeof(m_loadOption));
 	if (loadOption != NULL)
-		sce_paf_memcpy(&m_loadOption, loadOption, sizeof(m_loadOption));
+		m_loadOption = *loadOption;
 	m_loadOption.cancel = CancelCheck;
 	m_loadOption.cancel_userdata = this;
 }

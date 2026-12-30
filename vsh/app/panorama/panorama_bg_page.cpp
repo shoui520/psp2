@@ -17,8 +17,7 @@ using namespace paf::ui;
 
 PanoramaBgPage::PanoramaBgPage(Plugin *plugin)
 	: DialogPage(plugin, IDParam("", PANORAMA_BG_PAGE_ID), Plugin::PageOpenParam()),
-	  m_templateName(""),
-	  m_state(0)
+	  m_templateName()
 {
 	m_openParam.overwrite_draw_priority = PANORAMA_BG_PRIORITY;
 }
@@ -27,8 +26,11 @@ PanoramaBgPage::~PanoramaBgPage()
 {
 }
 
-int PanoramaBgPage::Open()
+void PanoramaBgPage::OnInit(int32_t type, Handler *self, Event *e)
 {
+	(void)type;
+	(void)self;
+	(void)e;
 	Scene *root = GetRoot();
 
 	if (root != NULL) {
@@ -46,10 +48,9 @@ int PanoramaBgPage::Open()
 		}
 		ScePafWidget_FF5BC957(root, t, 2, 0.0f, NULL);
 	}
-	return 0;
 }
 
-int PanoramaBgPage::Activate()
+void PanoramaBgPage::OnHidden()
 {
-	return Close();
+	Close();
 }

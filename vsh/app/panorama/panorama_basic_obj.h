@@ -9,7 +9,7 @@
 
 class BasicObj : public Effect2dObj {
 public:
-	BasicObj();
+	BasicObj(const paf::graph::DrawStyle &style);
 	virtual ~BasicObj();
 
 	virtual bool IsInherit(const char *type) const;

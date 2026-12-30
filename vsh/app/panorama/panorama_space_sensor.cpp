@@ -90,6 +90,7 @@ static const uint64_t s_timeoutTicks[2] = {
 };
 
 extern int GetMotionOrientation();
+extern int GetMotionFullOrientation();
 
 namespace {
 
@@ -982,7 +983,7 @@ float SpaceSensorManager::GetHeading(int flip)
 
 	m_mutex.Lock();
 	int screenOri = GetScreenOrientation();
-	int motionOri = GetMotionOrientation();
+	int motionOri = GetMotionFullOrientation();
 
 	if (screenOri == motionOri) {
 		if (m_heading.heading > SPACE_SENSOR_VALID_THRESHOLD) {

@@ -65,11 +65,15 @@ int DialogPage::Open()
 {
 	ui::Scene *scene = m_plugin->PageOpen(m_id, m_openParam);
 
+#ifndef CDLG_DIALOG_PAGE_PANORAMA
 	if (scene == NULL)
 		return -1;
-	scene->AddEventCallback(ui::Handler::CB_STATE_INIT, InitCB, this);
-	scene->AddEventCallback(DIALOG_PAGE_EVENT_PRESS, PressCB, this);
-	scene->AddEventCallback(DIALOG_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+#endif
+	if (scene != NULL) {
+		scene->AddEventCallback(ui::Handler::CB_STATE_INIT, InitCB, this);
+		scene->AddEventCallback(DIALOG_PAGE_EVENT_PRESS, PressCB, this);
+		scene->AddEventCallback(DIALOG_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	}
 	return 0;
 }
 
@@ -233,7 +237,9 @@ void DialogPage::ListenDecide(const IDParam &id)
 void DialogPage::MakeButton(ui::Widget *widget)
 {
 	if (widget != NULL) {
-#ifndef CDLG_NO_DIALOG_PAGE_BUTTON
+#if defined(CDLG_DIALOG_PAGE_PANORAMA)
+		widget->AddEventCallback(DIALOG_PAGE_EVENT_DECIDE, DecideCB, this);
+#elif !defined(CDLG_NO_DIALOG_PAGE_BUTTON)
 		widget->m_event_enable |= 0x10;
 		widget->AddEventCallback(DIALOG_PAGE_EVENT_BUTTON, ButtonCB, this);
 #else
@@ -248,7 +254,7 @@ void DialogPage::ListenButton(ui::Widget *widget)
 	if (widget != NULL) {
 		widget->m_event_enable |= 0x10;
 		widget->AddEventListener(DIALOG_PAGE_EVENT_BUTTON,
-					 new ui::EventCBListener(ListenButtonCB, this), false);
+					 new ui::EventCBListener(ButtonCB, this), false);
 	}
 }
 
@@ -257,7 +263,7 @@ void DialogPage::SetTimer(ui::Widget *widget, float timeMs, int16_t id)
 	if (widget != NULL) {
 		int32_t timerId = (0x100 << 16) | (uint16_t)id;
 
-		widget->SetTimerListener(timerId, timeMs, new ui::EventCBListener(DecideCB, this));
+		widget->SetTimerListener(timerId, timeMs, new ui::EventCBListener(TimerCB, this));
 	}
 }
 
@@ -288,8 +294,11 @@ void DialogPage::OnCancel()
 }
 
 #ifdef CDLG_DIALOG_PAGE_PANORAMA
-void DialogPage::OnTimer(int32_t timerId)
+void DialogPage::OnTimer(int32_t type, ui::Handler *self, ui::Event *e)
 {
+	(void)type;
+	(void)self;
+	(void)e;
 }
 #endif
 
@@ -367,10 +376,10 @@ void DialogPage::ButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *u
 #endif
 
 #ifdef CDLG_DIALOG_PAGE_PANORAMA
-void DialogPage::ListenButtonCB(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
+void DialogPage::TimerCB(int32_t type, ui::Handler *self, ui::Event *e, void *userdata)
 {
 	if (userdata != NULL)
-		((DialogPage *)userdata)->OnDecide(type, self, e);
+		((DialogPage *)userdata)->OnTimer(type, self, e);
 }
 #endif
 

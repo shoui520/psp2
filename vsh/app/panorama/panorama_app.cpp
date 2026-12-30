@@ -34,9 +34,10 @@ using namespace paf;
 extern "C" {
 int sceAppMgrMmsMount(int id, char *mountPoint);
 int sceRegMgrGetKeyInt(const char *category, const char *name, int *buf);
-int _vshAppMgrRegisterPath(const char *path, void *arg, void *unused);
 int dbSetupHandleRecoveryError(int setupError, const char *dbPath, int *outAction);
 }
+
+int RegisterAppMgrPath(const char *path, void *arg);
 
 #define PANORAMA_CONTENT_OPERATION_MODULE	"vs0:vsh/common/content_operation.suprx"
 #define PANORAMA_APP_SETTINGS_MODULE		"vs0:vsh/common/app_settings.suprx"
@@ -103,9 +104,18 @@ public:
 	string m_command;
 };
 
+PanoramaHeapManager::PanoramaHeapManager(paf::memory::HeapAllocator *parent)
+	: m_parent(parent), m_map()
+{
+}
+
+PanoramaHeapManager::~PanoramaHeapManager()
+{
+}
+
 PanoramaApp::PanoramaApp(Plugin *plugin)
 	: PluginApp(plugin),
-	  m_pageMap(),
+	  m_heapManager(plugin->m_private_heap),
 	  m_bgPage(plugin),
 	  m_controller(plugin),
 	  m_settings(plugin),
@@ -115,7 +125,7 @@ PanoramaApp::PanoramaApp(Plugin *plugin)
 {
 	ui::Environment *env = Framework::Instance()->GetEnvironmentInstance();
 
-	if (env != NULL && env->m_focus_enabled) {
+	if (env != NULL && ScePafWidget_A6B659BB(env, 0)) {
 		ui::EntryRange range = { 155, 170 };
 
 		ScePafWidget_094DF388(env, &range);
@@ -211,13 +221,6 @@ void PanoramaApp::Resume()
 
 void PanoramaApp::Suspend()
 {
-}
-
-static __attribute__((noinline)) int RegisterAppMgrPath(const char *path, void *arg)
-{
-	int registerOut[3];
-
-	return _vshAppMgrRegisterPath(path, arg, registerOut);
 }
 
 void PanoramaApp::SetupTempDirs()
@@ -321,12 +324,12 @@ void PanoramaApp::Initialize(Plugin *plugin)
 		PanoramaDbManager::Initialize(param);
 	}
 
-	if (m_settings.Initialize() != 0 ||
+	if (m_settings.Load() != 0 ||
 	    m_settings.GetInt(PANORAMA_SETTING_VERSION_KEY, 0) != PANORAMA_SETTING_VERSION) {
-		m_settings.LoadDefaults();
+		m_settings.Reset();
 		m_controller.ResetSettings(&m_settings);
 		m_settings.SetInt(PANORAMA_SETTING_VERSION_KEY, PANORAMA_SETTING_VERSION);
-		m_settings.Sync();
+		m_settings.Save();
 	}
 
 	m_controller.Initialize(plugin, &m_settings);

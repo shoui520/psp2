@@ -24,8 +24,8 @@ struct PanoramaQuadVertex {
 	float uv[4];
 };
 
-EffectObj::EffectObj()
-	: PlaneObj(DrawStyle()),
+EffectObj::EffectObj(const DrawStyle &style)
+	: PlaneObj(style),
 	  m_effectPos(1.0f, 1.0f, 1.0f, 1.0f),
 	  m_effectSize(0.0f, 0.0f, 0.0f, 0.0f),
 	  m_effectPos2(1.0f, 1.0f, 1.0f, 1.0f),
@@ -37,8 +37,10 @@ EffectObj::EffectObj()
 
 EffectObj::~EffectObj()
 {
-	for (int i = 0; i < 4; i++)
-		m_effectSurface[i].clear();
+	m_effectSurface[0].clear();
+	m_effectSurface[1].clear();
+	m_effectSurface[2].clear();
+	m_effectSurface[3].clear();
 }
 
 bool EffectObj::IsInherit(const char *type) const
@@ -106,18 +108,20 @@ __attribute__((noinline)) math::v2 EffectObj::CalcAspectScale(int width, int hei
 void EffectObj::SetSurface(const intrusive_ptr<Surface> &texture, uint32_t index)
 {
 	(void)index;
-	m_effectSurface[0] = texture;
 	if (texture.get() != NULL) {
+		m_effectSurface[0] = texture;
 		m_effectPos = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 		m_effectSize = math::v4(960.0f, 544.0f, 0.0f, 0.0f);
 	} else {
+		m_effectSurface[0].clear();
 		m_effectPos = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 		m_effectSize = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	}
 }
 
-Effect2dObj::Effect2dObj()
-	: m_worldMat2(math::quaternion::Identity())
+Effect2dObj::Effect2dObj(const DrawStyle &style)
+	: EffectObj(style),
+	  m_worldMat2(math::quaternion::Identity())
 {
 	if (s_quad == NULL) {
 		static const PanoramaQuadVertex kQuadVerts[4] = {

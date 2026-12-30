@@ -12,7 +12,7 @@
 #define DBRECOVERY_ERR_INVALID_ARG	(-2146411007)	/* 0x80105E01 */
 #define DBRECOVERY_ERR_PATH_TOO_LONG	(-2146411006)	/* 0x80105E02 */
 
-#define DBRECOVERY_ERR_SETUP_CORRUPT_0	(-2146411024)	/* 0x80105DF0 */
+#define DBRECOVERY_ERR_SETUP_CORRUPT_0	(-2146411025)	/* 0x80105DEF */
 #define DBRECOVERY_ERR_SETUP_CORRUPT_1	(-2146411023)	/* 0x80105DF1 */
 
 #define DBRECOVERY_ERRFILE_PATH		"ur0:shell/db/dbr.db-err"
@@ -70,7 +70,7 @@ static __attribute__((noinline)) int dbRecoveryClassifySetupError(int err, int *
 			return 2;
 		}
 	}
-	if (err < DBRECOVERY_ERR_SETUP_CORRUPT_0) {
+	if (err <= DBRECOVERY_ERR_SETUP_CORRUPT_0) {
 		*outAction = 2;
 		return 2;
 	}

@@ -30,9 +30,12 @@ SphereMapWidget::SphereMapWidget(Widget *parent, CreateParam *param)
 	  m_animTargetZoom(0.0f)
 {
 	m_animTimer.InitTimer(0.0f, 0, 0, -1, NULL);
-	m_draw_always = true;
-	m_sphereObj = new SphereMapObj();
-	m_bgObj = new SphereMapBgObj();
+	m_event_enable |= 0x1000;
+	m_hit_find_mode = 0;
+	m_hit_detect_mode = 0;
+	m_hit_detect_b_mode = 0;
+	m_sphereObj = new SphereMapObj(DrawStyle(0x21));
+	m_bgObj = new SphereMapBgObj(DrawStyle(0x21));
 }
 
 SphereMapWidget::~SphereMapWidget()
@@ -58,17 +61,26 @@ char *SphereMapWidget::GetTypeName() const
 void SphereMapWidget::DestroyWidget()
 {
 	if (m_sphereObj != NULL)
-		m_sphereObj->ReleaseAll();
+		m_sphereObj->UpdateShaderTexture();
 	Widget::DestroyWidget();
 }
 
 int32_t SphereMapWidget::SetTexture(const intrusive_ptr<Surface> &texture)
 {
 	if (m_sphereObj != NULL) {
-		m_sphereObj->ReleaseAll();
-		m_sphereObj->SetSurface(texture, 0);
+		m_sphereObj->UpdateShaderTexture();
+		m_sphereObj->SetTexture(texture, 0);
 	}
 	return 0;
+}
+
+int32_t SphereMapWidget::SetTexture(const intrusive_ptr<Surface> &texture, int32_t obj,
+				    uint32_t index)
+{
+	(void)texture;
+	(void)obj;
+	(void)index;
+	return -1;
 }
 
 void SphereMapWidget::Update()

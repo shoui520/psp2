@@ -10,6 +10,7 @@
 	.type \symbol, %object
 \symbol:
 	.incbin "\file"
+	.balign 4
 	.size \symbol, . - \symbol
 	.endm
 

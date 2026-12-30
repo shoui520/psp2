@@ -26,6 +26,9 @@ public:
 	virtual void DestroyWidget();
 	virtual void Update();
 	virtual int32_t OnDraw(paf::graph::DrawInfo &info);
+	virtual int32_t SetTexture(const paf::intrusive_ptr<paf::graph::Surface> &texture,
+				   int32_t obj, uint32_t index);
+	using Plane::SetTexture;
 	virtual int32_t SetTexture(const paf::intrusive_ptr<paf::graph::Surface> &texture);
 
 	void UpdateAspect();

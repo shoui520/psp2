@@ -23,8 +23,8 @@ public:
 	virtual void Update();
 	virtual int32_t OnDraw(paf::graph::DrawInfo &info);
 
-	void SetTextures(const paf::intrusive_ptr<paf::graph::Surface> &normalTex,
-			 const paf::intrusive_ptr<paf::graph::Surface> &activeTex);
+	void SetTextures(paf::intrusive_ptr<paf::graph::Surface> normalTex,
+			 paf::intrusive_ptr<paf::graph::Surface> activeTex);
 
 	static const char *WidgetType();
 	static const char m_widget_type[];

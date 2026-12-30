@@ -122,22 +122,23 @@ int PanoramaSettings::OpenSettings()
 	return err;
 }
 
-int PanoramaSettings::Initialize()
+int PanoramaSettings::Load()
 {
 	return OpenSettings();
 }
 
-int PanoramaSettings::Terminate()
+int PanoramaSettings::Save()
 {
 	return 0;
 }
 
-int PanoramaSettings::Sync()
+int PanoramaSettings::SaveAsync(paf::job::JobQueue *queue)
 {
+	(void)queue;
 	return 0;
 }
 
-int PanoramaSettings::LoadDefaults()
+int PanoramaSettings::Reset()
 {
 	if (m_settings == NULL)
 		return -1;

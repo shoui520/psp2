@@ -12,7 +12,7 @@
 
 class SphereMapObj : public Effect2dObj {
 public:
-	SphereMapObj();
+	SphereMapObj(const paf::graph::DrawStyle &style);
 	virtual ~SphereMapObj();
 
 	virtual bool IsInherit(const char *type) const;

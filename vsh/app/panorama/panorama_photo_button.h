@@ -51,6 +51,8 @@ private:
 	void OnJobRemoved(uint32_t slot, paf::common::SharedPtr<paf::job::JobItem> item);
 	paf::ui::Widget *FindButton() const;
 
+	/* set to 0 by the constructor; not read anywhere in the module (name ours) */
+	uint32_t m_unused0;
 	paf::Plugin *m_plugin;
 	paf::IDParam m_pageId;
 	int64_t m_lastMrid;

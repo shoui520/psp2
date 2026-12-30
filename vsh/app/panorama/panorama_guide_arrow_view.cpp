@@ -62,21 +62,21 @@ void GuideArrowView::DestroyWidget()
 {
 	if (m_arrowPlane != NULL) {
 		intrusive_ptr<Surface> tex;
-		m_arrowPlane->GetTexture(tex, 0, 0);
+		m_arrowPlane->SetTexture(tex);
 	}
 	Widget::DestroyWidget();
 }
 
-void GuideArrowView::SetArrowTexture(const intrusive_ptr<Surface> &tex)
+void GuideArrowView::SetArrowTexture(intrusive_ptr<Surface> tex)
 {
 	if (m_arrowPlane != NULL)
-		m_arrowPlane->SetTexture(tex, 0, 0);
+		m_arrowPlane->SetTexture(tex);
 }
 
-void GuideArrowView::SetArrowSize(const math::v4 &size)
+void GuideArrowView::SetArrowSize(float x, float y, float z)
 {
-	if (m_arrowPlane != NULL)
-		m_arrowPlane->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	math::v4 size(x, y, z, 0.0f);
+	m_arrowPlane->SetSize(size, NULL, 0x10004, 0, 0.0f, NULL, NULL);
 }
 
 void GuideArrowView::Update()

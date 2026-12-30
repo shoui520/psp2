@@ -41,18 +41,6 @@ HeapAllocator *pictureWorkHeapGet(void)
 	return s_pictureWorkHeap;
 }
 
-static int openLocalFileSync(LocalFile &file, const LocalFile::OpenArg &openArg)
-{
-	int ret = file.OpenAsync(&openArg);
-	if (ret != 0)
-		return ret;
-	int64_t asyncResult = 0;
-	ret = file.WaitAsync(&asyncResult);
-	if (ret != 0)
-		return ret;
-	return static_cast<int>(asyncResult);
-}
-
 /* --- PictureMemoryStream (0x81368BE8 - 0x81368D0F) --- */
 
 PictureMemoryStream::PictureMemoryStream()
@@ -124,27 +112,28 @@ PictureFileStream::PictureFileStream(uint32_t totalBufSize)
 	  m_pendingAsync(false),
 	  m_pendingBytes(0),
 	  m_totalWritten(0),
-	  m_file(s_pictureWorkHeap)
+	  m_file(pictureWorkHeapGet())
 {
-	m_buffers[0] = NULL;
-	m_buffers[1] = NULL;
+	m_openArg.file_type = File::Type_Local;
 	m_openArg.filename = NULL;
 	m_openArg.flag = 0;
 	m_openArg.mode = 0;
+	m_buffers[0] = NULL;
+	m_buffers[1] = NULL;
 
 	if (m_bufSize != 0) {
 		m_buffers[0] = static_cast<uint8_t *>(
-			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, s_pictureWorkHeap));
+			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, pictureWorkHeapGet()));
 		m_buffers[1] = static_cast<uint8_t *>(
-			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, s_pictureWorkHeap));
+			_ZnajPN3paf6memory13HeapAllocatorE(m_bufSize, pictureWorkHeapGet()));
 		if (m_buffers[0] == NULL || m_buffers[1] == NULL) {
 			m_bufSize = 0;
 			if (m_buffers[0] != NULL) {
-				operator delete(m_buffers[0]);
+				operator delete[](m_buffers[0]);
 				m_buffers[0] = NULL;
 			}
 			if (m_buffers[1] != NULL) {
-				operator delete(m_buffers[1]);
+				operator delete[](m_buffers[1]);
 				m_buffers[1] = NULL;
 			}
 		}
@@ -156,11 +145,11 @@ PictureFileStream::~PictureFileStream()
 	if (m_opened)
 		Close();
 	if (m_buffers[0] != NULL) {
-		operator delete(m_buffers[0]);
+		operator delete[](m_buffers[0]);
 		m_buffers[0] = NULL;
 	}
 	if (m_buffers[1] != NULL) {
-		operator delete(m_buffers[1]);
+		operator delete[](m_buffers[1]);
 		m_buffers[1] = NULL;
 	}
 }
@@ -179,7 +168,7 @@ int PictureFileStream::Open(const char *path, uint32_t extraFlags)
 	m_openArg.mode = 6;
 	m_pendingAsync = false;
 
-	int ret = openLocalFileSync(m_file, m_openArg);
+	int ret = m_file.OpenAsync(&m_openArg);
 	if (ret == 0) {
 		m_opened = true;
 		m_totalWritten = 0;
@@ -201,7 +190,10 @@ int PictureFileStream::WaitPendingWrite()
 
 	m_pendingAsync = false;
 	int ret = m_file.WaitAsync(&asyncResult);
-	int writtenResult = static_cast<int>(asyncResult);
+	int high = static_cast<int>(asyncResult >> 32);
+	int writtenResult = PIC_CREATOR_ERROR_IO_ERROR;
+	if (high == 0 || high == -1)
+		writtenResult = static_cast<int>(asyncResult);
 
 	if (wasPending) {
 		if (ret != 0)
@@ -210,7 +202,7 @@ int PictureFileStream::WaitPendingWrite()
 			return (writtenResult < 0) ? writtenResult : PIC_CREATOR_ERROR_IO_ERROR;
 		return 0;
 	}
-	if (ret == -2135994366 || (ret == 0 && writtenResult >= 0))
+	if (ret == SCE_PAF_ERROR_FILE_NOT_BUSY || (ret == 0 && writtenResult >= 0))
 		return 0;
 	if (ret < 0)
 		return ret;
@@ -219,20 +211,21 @@ int PictureFileStream::WaitPendingWrite()
 
 int PictureFileStream::FlushBuffer()
 {
+	uint8_t *activeBuf = m_buffers[m_activeIndex];
+	uint32_t bufferedBytes = m_bufferedBytes;
 	int ret = 0;
 	if (!m_opened) {
 		ret = PIC_CREATOR_ERROR_INVALID_STATE;
-	} else if (m_bufferedBytes != 0) {
-		uint8_t *activeBuf = m_buffers[m_activeIndex];
+	} else if (bufferedBytes != 0) {
 		if (activeBuf == NULL) {
 			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 		} else {
 			ret = WaitPendingWrite();
 			if (ret == 0) {
-				m_pendingBytes = m_bufferedBytes;
+				m_pendingBytes = bufferedBytes;
 				m_pendingAsync = true;
-				ret = m_file.WriteAsync(activeBuf, m_bufferedBytes);
-				m_totalWritten += m_bufferedBytes;
+				ret = m_file.WriteAsync(activeBuf, bufferedBytes);
+				m_totalWritten += bufferedBytes;
 				if (ret >= 0)
 					ret = 0;
 			}
@@ -259,7 +252,7 @@ int PictureFileStream::Write(const void *src, SceSize len)
 
 	if (m_bufferedBytes != 0) {
 		SceSize space = m_bufSize - m_bufferedBytes;
-		SceSize chunk = (remaining < space) ? remaining : space;
+		SceSize chunk = (space < remaining) ? space : remaining;
 		sce_paf_memcpy(m_buffers[m_activeIndex] + m_bufferedBytes, cursor, chunk);
 		cursor += chunk;
 		m_bufferedBytes += chunk;
@@ -268,7 +261,7 @@ int PictureFileStream::Write(const void *src, SceSize len)
 			int flushRet = FlushBuffer();
 			if (flushRet != 0)
 				return flushRet;
-		} else {
+		} else if (m_bufferedBytes < m_bufSize) {
 			return 0;
 		}
 	}
@@ -279,6 +272,13 @@ int PictureFileStream::Write(const void *src, SceSize len)
 		return 0;
 	}
 
+	if (!m_opened)
+		return PIC_CREATOR_ERROR_INVALID_STATE;
+	if (remaining == 0)
+		return 0;
+	if (cursor == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+
 	int waitRet = WaitPendingWrite();
 	if (waitRet != 0)
 		return waitRet;
@@ -287,32 +287,37 @@ int PictureFileStream::Write(const void *src, SceSize len)
 	m_pendingAsync = true;
 	int writeRet = m_file.WriteAsync(cursor, remaining);
 	m_totalWritten += remaining;
-	if (writeRet < 0)
+	writeRet = (writeRet < 0) ? writeRet : 0;
+	if (writeRet != 0)
 		return writeRet;
-	return WaitPendingWrite();
+	writeRet = WaitPendingWrite();
+	if (writeRet != 0)
+		return writeRet;
+	return 0;
 }
 
 int PictureFileStream::Flush()
 {
-	return m_opened ? FlushBuffer() : PIC_CREATOR_ERROR_INVALID_STATE;
+	return IsOpen() ? FlushBuffer() : PIC_CREATOR_ERROR_INVALID_STATE;
 }
 
 int PictureFileStream::Rewind()
 {
-	if (!m_opened)
+	if (!IsOpen())
 		return PIC_CREATOR_ERROR_INVALID_STATE;
 	if (GetWrittenSize() == 0)
 		return 0;
 
 	const char *savedPath = m_openArg.filename;
 	uint32_t savedFlag = m_openArg.flag;
+	m_bufferedBytes = 0;
 	Close();
 	return Open(savedPath, savedFlag);
 }
 
 uint32_t PictureFileStream::GetWrittenSize() const
 {
-	return m_opened ? (m_totalWritten + m_bufferedBytes) : 0;
+	return IsOpen() ? (m_totalWritten + m_bufferedBytes) : 0;
 }
 
 int PictureFileStream::Close()
@@ -335,7 +340,7 @@ int PictureFileStream::Close()
 
 int PictureFileStream::CopyTo(PictureOutputStream *dst)
 {
-	if (!m_opened)
+	if (!IsOpen())
 		return PIC_CREATOR_ERROR_INVALID_STATE;
 	if (dst == NULL || !dst->IsOpen())
 		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
@@ -345,7 +350,7 @@ int PictureFileStream::CopyTo(PictureOutputStream *dst)
 		return ret;
 
 	uint8_t *copyBuf = static_cast<uint8_t *>(
-		_ZnajPN3paf6memory13HeapAllocatorE(1024, s_pictureWorkHeap));
+		_ZnajPN3paf6memory13HeapAllocatorE(1024, pictureWorkHeapGet()));
 	if (copyBuf == NULL)
 		return PIC_CREATOR_ERROR_OUT_OF_MEMORY;
 
@@ -370,15 +375,13 @@ int PictureFileStream::CopyTo(PictureOutputStream *dst)
 	}
 
 	m_pendingAsync = false;
-	m_file.Seek(0, 0);
-	operator delete(copyBuf);
+	m_file.Seek(0, 2);
+	delete[] copyBuf;
 	return ret;
 }
 
 /* 0x81368BDE */
 int PictureFileStream::RemoveFile(const char *path)
 {
-	if (path == NULL)
-		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 	return LocalFile::RemoveFile(path);
 }

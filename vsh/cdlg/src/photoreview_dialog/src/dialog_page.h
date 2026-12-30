@@ -60,7 +60,7 @@ public:
 	virtual void OnPressOut(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnCancel();
 #ifdef CDLG_DIALOG_PAGE_PANORAMA
-	virtual void OnTimer(int32_t timerId);
+	virtual void OnTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 #endif
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 #ifndef CDLG_NO_DIALOG_PAGE_BUTTON
@@ -70,14 +70,14 @@ public:
 	virtual void OnSystemEvent();
 	virtual void OnKeyEvent();
 	virtual void OnTouchEvent();
+#ifdef CDLG_DIALOG_PAGE_PANORAMA
+	virtual void OnCloseRequest();
+#endif
 	/* a fade of FadeIn or FadeOut has ended */
 	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
 			       void *userdata, void *argC);
 	/* Hide or SlideOut has ended */
 	virtual void OnHidden();
-#ifdef CDLG_DIALOG_PAGE_PANORAMA
-	virtual void OnCloseRequest();
-#endif
 
 	paf::ui::Scene *GetRoot();
 #ifdef CDLG_DIALOG_PAGE_CAMERAIMPORT
@@ -105,8 +105,7 @@ public:
 	static void ButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 #endif
 #ifdef CDLG_DIALOG_PAGE_PANORAMA
-	static void ListenButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
-				   void *userdata);
+	static void TimerCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 #endif
 	static void FadeEndCB(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
 			      void *userdata, void *argC);

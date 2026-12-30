@@ -26,7 +26,7 @@ GuideView::GuideView(Widget *parent, CreateParam *param)
 	: Plane(parent, param)
 {
 	for (uint32_t i = 0; i < kGuideObjCount; i++)
-		m_objs.push_back(new BasicObj());
+		m_objs.push_back(new BasicObj(DrawStyle(0x31)));
 }
 
 GuideView::~GuideView()
@@ -55,8 +55,8 @@ void GuideView::DestroyWidget()
 	Widget::DestroyWidget();
 }
 
-void GuideView::SetTextures(const intrusive_ptr<Surface> &normalTex,
-			    const intrusive_ptr<Surface> &activeTex)
+void GuideView::SetTextures(intrusive_ptr<Surface> normalTex,
+			    intrusive_ptr<Surface> activeTex)
 {
 	m_normalTex = normalTex;
 	m_activeTex = activeTex;

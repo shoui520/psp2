@@ -54,6 +54,8 @@ using namespace paf;
 using namespace paf::graph;
 using namespace paf::ui;
 
+extern "C" int ScePhotoExport_F4E0F7FF(void);
+
 /* RCO widget / resource hashes from panorama-w4/w5/w67/w89 */
 #define RCO_PLANE_CAMERA_BODY			0xFDE92FD8u
 #define RCO_PLANE_CAMERA_SHUTTER		0xC75194E6u
@@ -158,31 +160,19 @@ static const float kWidgetActiveAlpha = 0.02f;
 static const float kZoomMin = 0.3f;
 static const float kZoomMax = 1.5f;
 
+static const IDParam &s_cameraTemplateId = IDParam(0x6DA5F642u);
+static const IDParam &s_locationButtonId = IDParam(RCO_BTN_LOCATION);
+static const IDParam &s_locationFixedTexId = IDParam(RCO_TEX_LOCATION_FIXED);
+static const IDParam &s_locationSearchingTexId = IDParam(RCO_TEX_LOCATION_SEARCHING);
+
 static const math::v4 s_menuOpenPos(0.0f, 0.0f, 0.0f, 0.0f);
 static const math::v4 s_menuClosePos(0.0f, -540.0f, 0.0f, 0.0f);
 static sce::Vectormath::Simd::floatInVec s_pinchPrevDist(0.0f);
 static inputdevice::touchscreen::Data s_dragPrevTouch;
 
 struct ModeWidgetMaskEntry {
-	uint32_t idHash;
+	IDParam id;
 	uint32_t viewModeMask;
-};
-
-static const ModeWidgetMaskEntry s_modeWidgetMasks[14] = {
-	{ RCO_WIDGET_GROUP_1,      0x00u },
-	{ RCO_BTN_MODE,            0x03u },
-	{ RCO_TEXT_ALIGN_PRESS_R,  0x03u },
-	{ RCO_TEXT_ALIGN_FRAME,    0x01u },
-	{ RCO_TEXT_PRESS_R,        0x02u },
-	{ RCO_TEXT_OVERLAP_PRESS_R, 0x01u },
-	{ RCO_TEXT_BAD_ORIENTATION, 0x02u },
-	{ RCO_TEXT_COUNTER,        0x03u },
-	{ RCO_PLANE_INDICATOR_FRAME, 0x03u },
-	{ RCO_BTN_PHOTO,           0x01u },
-	{ RCO_BTN_CANCEL_STITCH,   0x02u },
-	{ RCO_BTN_LOCATION,        0x03u },
-	{ RCO_WIDGET_GROUP_7,      0x04u },
-	{ RCO_BTN_CLOSE_PREVIEW,   0x08u }
 };
 
 static const CommonGuiDialogPage s_hintDialogPage = {
@@ -226,7 +216,14 @@ static const CommonGuiDialogLayout s_errorDialogLayout = {
 };
 
 struct PanoramaSaveInfo {
-	void *vtable;
+	virtual ~PanoramaSaveInfo()
+	{
+	}
+
+	PanoramaSaveInfo() : mode(-1), ratioX(0.0f), ratioY(0.0f), startPosRatio(0.0f)
+	{
+	}
+
 	int mode;
 	float ratioX;
 	float ratioY;
@@ -248,10 +245,13 @@ static __attribute__((always_inline)) void SetWidgetVisibleImmediate(Widget *wid
 {
 	if (widget == NULL)
 		return;
-	if (visible)
+	if (visible) {
 		widget->Show(0xff, NULL, NULL, 0.0f);
-	else
+		widget->m_focus_in_group = true;
+	} else {
 		widget->Hide(0xff, NULL, NULL, 0.0f);
+		widget->m_focus_in_group = false;
+	}
 }
 
 static __attribute__((always_inline)) void SetWidgetVisibleAnimated(Widget *widget, bool visible,
@@ -295,15 +295,45 @@ static int TranslateOrientationToExif(int orientation)
 	}
 }
 
+template <typename T>
+static __attribute__((always_inline)) T *FindTypedChildByHash(DialogPage *page, uint32_t idHash)
+{
+	if (page->FindChild(IDParam(s_empty_name, idHash), 0) != NULL &&
+	    page->FindChild(IDParam(s_empty_name, idHash), 0)->IsInherit(T::TypeName()))
+		return (T *)page->FindChild(IDParam(s_empty_name, idHash), 0);
+	return NULL;
+}
+
+template <typename T>
+static __attribute__((always_inline)) T *GetTypedDrawObj(Widget *widget, int32_t index)
+{
+	return widget->GetDrawObj(index) != NULL &&
+		       widget->GetDrawObj(index)->IsInherit(T::DrawObjType())
+		       ? (T *)widget->GetDrawObj(index)
+		       : NULL;
+}
+
 int PanoramaSettingsBinding::Load(PanoramaSettings *s)
 {
 	settings = s;
 	if (s != NULL) {
-		int val = s->GetInt("panorama_mode", 0);
-		if (val >= 1 && val <= 4)
-			mode = val;
-		else
+		switch (s->GetInt("panorama_mode", 0)) {
+		case 1:
+			mode = 1;
+			break;
+		case 2:
+			mode = 2;
+			break;
+		case 3:
+			mode = 3;
+			break;
+		case 4:
+			mode = 4;
+			break;
+		default:
 			mode = 0;
+			break;
+		}
 	}
 	return 0;
 }
@@ -333,7 +363,7 @@ int PanoramaSettingsBinding::Save()
 			break;
 		}
 		settings->SetInt("panorama_mode", val);
-		settings->Sync();
+		settings->SaveAsync(NULL);
 	}
 	return 0;
 }
@@ -358,14 +388,10 @@ PanoramaCameraPage::PanoramaCameraPage(Plugin *plugin, const IDParam &id,
 	  m_isPortraitStitch(false),
 	  m_stitchFinished(false),
 	  m_cancelDialogOpen(false),
-	  m_surfacePool(NULL),
-	  m_selectedCaptureMode(CAPTURE_MODE_HORIZONTAL),
 	  m_photoButton(plugin, id),
 	  m_previewZoomThreshold(0.5f)
 {
 	ResetCaptureLocation(&m_captureLocation);
-	m_surfacePoolMem.m_addr = NULL;
-	m_surfacePoolMem.m_size = 0;
 	m_settings.settings = NULL;
 	m_settings.mode = 0;
 	m_jobSlots.Grow(JOB_SLOT_COUNT);
@@ -376,11 +402,6 @@ PanoramaCameraPage::PanoramaCameraPage(Plugin *plugin, const IDParam &id,
 
 PanoramaCameraPage::~PanoramaCameraPage()
 {
-	if (m_surfacePool != NULL) {
-		delete m_surfacePool;
-		m_surfacePool = NULL;
-	}
-	m_surfacePoolMem.Free();
 }
 
 int PanoramaCameraPage::SetSettings(PanoramaSettings *settings)
@@ -396,9 +417,9 @@ int PanoramaCameraPage::OnCreate()
 	AddMotionHandler(this, 0);
 	AddInputHandler(this);
 	m_photoButton.AddListener(this);
-	m_locationWaitDialog.AddListener(this);
 	m_locationEnableDialog.AddListener(this);
 	m_locationWarnDialog.AddListener(this);
+	m_locationRetryDialog.AddListener(this);
 	m_surfacePoolMem.Alloc("ScePanoramaSurfacePool", PANORAMA_SURFACE_POOL_SIZE,
 			       false, PANORAMA_SURFACE_POOL_ALIGN);
 	SurfacePool::Option poolOpt;
@@ -415,28 +436,26 @@ int PanoramaCameraPage::OnDestroy()
 	RemoveMotionHandler(this);
 	RemoveInputHandler(this);
 	m_photoButton.RemoveListener(this);
-	m_locationWaitDialog.RemoveListener(this);
 	m_locationEnableDialog.RemoveListener(this);
 	m_locationWarnDialog.RemoveListener(this);
+	m_locationRetryDialog.RemoveListener(this);
 	m_jobSlots.CancelAll();
 	for (int q = 1; q <= 3; q++) {
 		job::JobQueue *queue = PanoramaJobQueueGet(q);
 		if (queue != NULL)
 			queue->WaitEmpty();
 	}
-	m_spaceSensor.Close();
 	SpaceSensorLocationWaitIdle();
 	return DialogPage::OnDestroy();
 }
 
 int PanoramaCameraPage::Open()
 {
-	if (IsOpen()) {
-		if ((m_flags & FLAG_CLOSING) != 0)
-			ShowPage();
-		return 0;
-	}
-	return DialogPage::Open();
+	if (!DialogPage::IsOpen())
+		return DialogPage::Open();
+	if ((m_flags & FLAG_CLOSING) != 0)
+		ShowPage();
+	return 0;
 }
 
 void PanoramaCameraPage::CleanupBeforeClose()
@@ -448,7 +467,7 @@ void PanoramaCameraPage::CleanupBeforeClose()
 	m_locationRetryDialog.Close();
 	m_flags &= ~(FLAG_LOC_NO_DATA | FLAG_LOC_ERROR_OPEN);
 	m_spaceSensor.StopHeading();
-	m_spaceSensor.StopCallback(3);
+	m_spaceSensor.Close();
 	common::MainThreadCallList::Unregister(TickCB, this);
 	DisableInputHandler(this);
 	DisableMotionHandler(this);
@@ -467,7 +486,7 @@ bool PanoramaCameraPage::IsOpen()
 
 int PanoramaCameraPage::Close()
 {
-	if (IsOpen()) {
+	if (DialogPage::IsOpen()) {
 		m_flags = (m_flags & ~(FLAG_OPENING | FLAG_CLOSING)) | FLAG_PAGE_ACTIVE;
 		CleanupBeforeClose();
 		for (uint32_t i = 0; i < JOB_SLOT_COUNT; i++) {
@@ -479,7 +498,7 @@ int PanoramaCameraPage::Close()
 				  FLAG_SHUTTER_ANIM_DONE;
 			Scene *root = GetRoot();
 			if (root != NULL)
-				root->KillTimer(0x1000000);
+				KillTimer(root, 0x1000000);
 		}
 		m_photoButton.OnDestroy();
 	}
@@ -496,9 +515,9 @@ void PanoramaCameraPage::ShowPage()
 			new EventCBListener(OpenAnimDoneCB, this)) == 0);
 	}
 	if (shown)
-		m_flags = (m_flags & ~(FLAG_PAGE_ACTIVE | FLAG_CLOSING)) | FLAG_OPENING;
+		m_flags = (m_flags & ~(FLAG_OPENING | FLAG_CLOSING)) | FLAG_OPENING;
 	else
-		m_flags &= ~(FLAG_PAGE_ACTIVE | FLAG_OPENING | FLAG_CLOSING);
+		m_flags &= ~(FLAG_PAGE_ACTIVE | FLAG_CLOSING);
 	UpdateControlsVisibility();
 }
 
@@ -509,22 +528,22 @@ void PanoramaCameraPage::HidePage()
 		SetWidgetVisibleAnimated(root, false, 200.0004f);
 		if (root->SetTimerListener(0x1000000, 200.0004f,
 			new EventCBListener(CloseAnimDoneCB, this)) == 0) {
-			m_flags = (m_flags & ~FLAG_OPENING) | FLAG_CLOSING | FLAG_PAGE_ACTIVE;
+			m_flags = (m_flags & ~(FLAG_OPENING | FLAG_CLOSING)) | FLAG_CLOSING | FLAG_PAGE_ACTIVE;
 			UpdateControlsVisibility();
 			return;
 		}
 	}
-	Activate();
+	Close();
 	m_flags = (m_flags & ~FLAG_OPENING) | FLAG_PAGE_ACTIVE;
 	UpdateControlsVisibility();
 }
 
 int PanoramaCameraPage::Activate()
 {
-	if (IsOpen()) {
-		m_spaceSensor.StopCallback(3);
-		m_spaceSensor.Close();
-		m_photoButton.OnDestroy();
+	if (DialogPage::IsOpen() && DialogPage::IsOpen()) {
+		m_spaceSensor.CancelLocation(3);
+		m_spaceSensor.RequestPermission();
+		m_photoButton.Refresh();
 		StartMediaConfirmationJob(true);
 		StartContentConfirmationJob();
 		m_mediaCheckCounter = m_mediaCheckInterval;
@@ -549,11 +568,13 @@ void PanoramaCameraPage::OnInit(int32_t type, Handler *self, Event *e)
 	int ret = 0;
 	stitch_core_prx_42718086(&ret, 0, m_captureMode);
 
-	Widget *bodyWidget = FindChild(IDParam("", RCO_PLANE_CAMERA_BODY), 0);
-	if (bodyWidget != NULL && bodyWidget->IsInherit(Plane::TypeName())) {
-		bodyWidget->SetClipChildren(false);
-		bodyWidget->m_input_target = true;
-		CameraViewWidget *camView = new CameraViewWidget(bodyWidget, NULL);
+	Plane *bodyWidget = FindTypedChildByHash<Plane>(this, RCO_PLANE_CAMERA_BODY);
+	CameraViewWidget *camView = NULL;
+	if (bodyWidget != NULL) {
+		if (!bodyWidget->m_drag_begun)
+			bodyWidget->SetFocusDirectionOff(false);
+		bodyWidget->EnableFocusEvent(true);
+		camView = new CameraViewWidget(bodyWidget, NULL);
 		if (camView != NULL) {
 			IDParam id("CameraViewWidget");
 			camView->m_name = id;
@@ -564,20 +585,23 @@ void PanoramaCameraPage::OnInit(int32_t type, Handler *self, Event *e)
 			camView->SetCallback(CameraViewEventCB, this);
 			camView->Show(0xff, NULL, NULL, 0.0f);
 		}
-		SphereMapWidget *sphereMap = new SphereMapWidget(bodyWidget, NULL);
-		if (sphereMap != NULL) {
-			IDParam id("PanoaramaViewWidget");
-			sphereMap->m_name = id;
-			sphereMap->SetSize(*bodyWidget->GetSize(0), NULL, 0x10004, 0, 0.0f,
-					   NULL, NULL);
-			sphereMap->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
-					    0.0f, NULL, NULL);
-			sphereMap->Hide(0xff, NULL, NULL, 0.0f);
-		}
+	}
+	SphereMapWidget *sphereMap = new SphereMapWidget(bodyWidget, NULL);
+	{
+		IDParam id("PanoaramaViewWidget");
+		sphereMap->m_name = id;
+		sphereMap->SetSize(*bodyWidget->GetSize(0), NULL, 0x10004, 0, 0.0f,
+				   NULL, NULL);
+		sphereMap->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
+				    0.0f, NULL, NULL);
+		sphereMap->Hide(0xff, NULL, NULL, 0.0f);
+	}
+	IndicatorView *indicatorView = NULL;
+	{
 		intrusive_ptr<Surface> guideTex0 = GetTexture(IDParam("", 0x9C700A94u));
 		intrusive_ptr<Surface> guideTex1 = GetTexture(IDParam("", 0x7ED7B001u));
 		GuideView *guideView = new GuideView(bodyWidget, NULL);
-		if (guideView != NULL) {
+		{
 			IDParam id("GuideViewWidget");
 			guideView->m_name = id;
 			guideView->SetTextures(guideTex0, guideTex1);
@@ -587,41 +611,45 @@ void PanoramaCameraPage::OnInit(int32_t type, Handler *self, Event *e)
 					    0.0f, NULL, NULL);
 			guideView->Show(0xff, NULL, NULL, 0.0f);
 		}
-		intrusive_ptr<Surface> arrowTex = GetTexture(IDParam("", 0xC64FAD4Du));
 		GuideArrowView *arrowView = new GuideArrowView(bodyWidget, NULL);
-		if (arrowView != NULL) {
+		{
 			IDParam id("GuideArrowViewWidget");
 			arrowView->m_name = id;
+			intrusive_ptr<Surface> arrowTex = GetTexture(IDParam("", 0xC64FAD4Du));
 			arrowView->SetArrowTexture(arrowTex);
-			arrowView->SetArrowSize(math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			arrowView->SetArrowSize((float)arrowTex->GetWidth(),
+				       (float)arrowTex->GetHeight(), 0.0f);
 			arrowView->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
 					    0.0f, NULL, NULL);
 			arrowView->Hide(0xff, NULL, NULL, 0.0f);
 		}
-	}
-	Widget *shutterPlane = FindChild(IDParam("", RCO_PLANE_CAMERA_SHUTTER), 0);
-	if (shutterPlane != NULL && shutterPlane->IsInherit(Plane::TypeName()))
-		shutterPlane->SetParent(shutterPlane->m_parent, NULL, 6);
-	Widget *indParent = FindChild(IDParam("", 0x683D571Cu), 0);
-	if (indParent != NULL && indParent->IsInherit(Plane::TypeName())) {
-		IndicatorView *indView = new IndicatorView(indParent, NULL);
-		if (indView != NULL) {
+		Plane *indicatorParentTmp = FindTypedChildByHash<Plane>(this, 0x683D571Cu);
+		indicatorView = new IndicatorView(indicatorParentTmp, NULL);
+		{
 			IDParam id("IndicatorViewWidget");
-			indView->m_name = id;
-			indView->SetSize(*indParent->GetSize(0), NULL, 0x10004, 0, 0.0f,
-					 NULL, NULL);
-			indView->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
-					  0.0f, NULL, NULL);
-			indView->Show(0xff, NULL, NULL, 0.0f);
+			indicatorView->m_name = id;
+			indicatorView->SetSize(*indicatorParentTmp->GetSize(0), NULL, 0x10004, 0,
+					       0.0f, NULL, NULL);
+			indicatorView->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, 0x10001, 0,
+						0.0f, NULL, NULL);
+			indicatorView->Show(0xff, NULL, NULL, 0.0f);
 		}
-		indParent->SetParent(indParent->m_parent, NULL, 6);
 	}
-	Widget *modeMenu = FindChild(IDParam("", RCO_PLANE_MODE_MENU), 0);
-	if (modeMenu != NULL && modeMenu->IsInherit(Plane::TypeName()))
+	ScePhotoExport_F4E0F7FF();
+	Plane *shutterPlane = FindTypedChildByHash<Plane>(this, RCO_PLANE_CAMERA_SHUTTER);
+	if (shutterPlane != NULL)
+		shutterPlane->SetParent(shutterPlane->m_parent, NULL, 6);
+	Plane *indicatorParent = FindTypedChildByHash<Plane>(this, 0x683D571Cu);
+	if (indicatorParent != NULL)
+		indicatorParent->SetParent(indicatorParent->m_parent, NULL, 6);
+	Plane *modeMenu = FindTypedChildByHash<Plane>(this, RCO_PLANE_MODE_MENU);
+	if (modeMenu != NULL)
 		modeMenu->SetParent(modeMenu->m_parent, NULL, 6);
 	CloseModeMenu();
-	if (indParent != NULL) {
-		m_photoButton.OnCreate(indParent);
+	if (indicatorParent != NULL) {
+		TemplateOpen(indicatorParent, s_cameraTemplateId);
+		ListenDecide(s_locationButtonId);
+		m_photoButton.OnCreate(indicatorParent);
 		Widget *progressRoot = FindChild(IDParam("", RCO_PROGRESS_ROOT), 0);
 		if (progressRoot != NULL)
 			progressRoot->Hide(0xff, NULL, NULL, 0.0f);
@@ -638,22 +666,51 @@ void PanoramaCameraPage::OnInit(int32_t type, Handler *self, Event *e)
 	ListenDecide(IDParam("", RCO_MENU_ITEM_TALL_WIDE));
 	ListenDecide(IDParam("", RCO_MENU_ITEM_OMNI));
 	ListenDecide(IDParam("", RCO_MENU_ITEM_FREEFORM));
-	UpdateModeButtons();
-	UpdateControlsVisibility();
-	UpdateWidgetModeMasks();
-	UpdateViewVisibility();
-	UpdateIndicatorLayout();
-	HideShutterPlane();
+	ImageButton *imageButton =
+		FindTypedChildByHash<ImageButton>(this, RCO_BTN_SHUTTER);
+	if (imageButton != NULL) {
+		const int32_t events[9] = {
+			0x10000001, 0x10000002, 0x10000003, 0x10000004, 0x10000005,
+			0x10000006, 0x10000007, 0x10000009, 0x10000008
+		};
+		for (int i = 0; i < 9; i++)
+			imageButton->AddEventCallback(events[i], OnCameraViewReadyCB, this);
+		imageButton->SetFocus(NULL);
+	}
+	ListenButton(bodyWidget);
+	if (indicatorView != NULL) {
+		indicatorView->m_hit_detect_b_mode = 2;
+		indicatorView->m_hit_detect_mode = 2;
+	}
+	if (shutterPlane != NULL) {
+		shutterPlane->m_hit_detect_b_mode = 2;
+		shutterPlane->m_hit_detect_mode = 2;
+	}
+	if (indicatorParent != NULL) {
+		indicatorParent->m_hit_detect_b_mode = 2;
+		indicatorParent->m_hit_detect_mode = 2;
+	}
+	m_flags &= ~FLAG_SHOW_CONTROLS;
+	if (imageButton != NULL) {
+		PlaneObj *imageObj = GetTypedDrawObj<PlaneObj>(imageButton, ImageButton::OBJ_IMAGE);
+		PlaneObj *backObj =
+			GetTypedDrawObj<PlaneObj>(imageButton, ImageButton::OBJ_IMAGE_BACK);
+		if (imageObj != NULL && backObj != NULL) {
+			imageObj->SetScaleMode(PlaneObj::SCALE_SURFACE, PlaneObj::SCALE_SURFACE);
+			backObj->SetScaleMode(PlaneObj::SCALE_SURFACE, PlaneObj::SCALE_SURFACE);
+			imageButton->SetTextureCrossFadeAnim(200.0004f, 0);
+		}
+	}
+	m_freeSpace = -1;
 	StartSensors();
 	Scene *root = GetRoot();
 	if (root != NULL)
 		root->Hide(0xff, NULL, NULL, 0.0f);
 	Attach(bodyWidget, 0x33u);
-	ListenButton(bodyWidget);
 	UpdateModeButtons();
 	UpdateWidgetModeMasks();
 	UpdateViewVisibility();
-	Activate();
+	ShowPage();
 }
 
 void PanoramaCameraPage::StartSensors()
@@ -665,12 +722,13 @@ void PanoramaCameraPage::StartSensors()
 		EnableMotionHandler(this);
 		if (GetMotionSensorError() == 1)
 			Notify(4, NULL);
-		GetMotionFullOrientation();
+		GetMotionOrientation();
 	}
 	EnableInputHandler(this);
-	m_photoButton.OnCreate(GetRoot());
+	m_photoButton.Refresh();
 	UpdateLocationIcon();
 	StartMediaConfirmationJob(true);
+	StartContentConfirmationJob();
 	XuiHideInfobar();
 	m_mediaCheckCounter = m_mediaCheckInterval;
 	m_sensorTickCounter = m_sensorTickInterval;
@@ -832,12 +890,10 @@ void PanoramaCameraPage::OnDecide(int32_t type, Handler *self, Event *e)
 			int count = 0;
 			SceStitcherCoreAdapter_19FC4CE6(&ret, &count);
 			if (count != 0) {
-				m_isPortraitStitch = (m_captureMode == CAPTURE_MODE_VERTICAL);
-				if (m_captureMode != CAPTURE_MODE_VERTICAL) {
-					uint8_t isPortrait = m_isPortraitStitch ? 1 : 0;
-					SceStitcherCoreAdapter_3A34578A(&ret, &isPortrait);
-					m_isPortraitStitch = (isPortrait != 0);
-				}
+				m_isPortraitStitch = (m_selectedCaptureMode == CAPTURE_MODE_VERTICAL);
+				if (m_selectedCaptureMode != CAPTURE_MODE_VERTICAL)
+					SceStitcherCoreAdapter_3A34578A(
+						&ret, reinterpret_cast<uint8_t *>(&m_isPortraitStitch));
 				int curCount = 0;
 				SceStitcherCoreAdapter_19FC4CE6(&ret, &curCount);
 				if (curCount == 1)
@@ -898,11 +954,13 @@ void PanoramaCameraPage::OnEvent(EventDispatcher *sender, int32_t event, void *a
 {
 	if (sender == &m_cancelConfirmDialog) {
 		HandleCancelConfirmResult(event);
+	} else if (sender == &m_progressDialog) {
+		return;
 	} else if (sender == &m_photoButton) {
 		HandlePhotoButtonEvent(event, (int *)arg);
-	} else if (sender == &m_locationWaitDialog ||
-		   sender == &m_locationEnableDialog ||
-		   sender == &m_locationWarnDialog) {
+	} else if (sender == &m_locationEnableDialog ||
+		   sender == &m_locationWarnDialog ||
+		   sender == &m_locationRetryDialog) {
 		HandleDialogResult(sender, event);
 	}
 }
@@ -952,13 +1010,14 @@ void PanoramaCameraPage::OnGesture05(int32_t type, Handler *self, Event *e)
 	} else {
 		sphere->StartResetAnim(math::v3(0.0f, 0.0f, 0.0f), 250.0f);
 	}
+	ScePafMisc_CAABF0B0(127u, 250.0f);
 }
 
 void PanoramaCameraPage::OnButton(int32_t type, Handler *self, Event *e)
 {
 	(void)type;
 	(void)self;
-	if (e == NULL || (e->GetDetail() & 0xFFu) != 29u)
+	if ((e->GetDetail() & 0xFFu) != 29u)
 		return;
 	if ((m_flags & FLAG_SHOW_CONTROLS) != 0)
 		m_flags &= ~FLAG_SHOW_CONTROLS;
@@ -967,17 +1026,19 @@ void PanoramaCameraPage::OnButton(int32_t type, Handler *self, Event *e)
 	UpdateControlsVisibility();
 }
 
-void PanoramaCameraPage::OnTimer(int32_t timerId)
+void PanoramaCameraPage::OnTimer(int32_t type, Handler *self, Event *e)
 {
-	if (timerId > 0x1000000) {
-		if (timerId == 0x1000001) {
-			KillTimer(GetRoot(), 0x0001);
+	(void)self;
+	(void)e;
+	if (type > 0x1000000) {
+		if (type <= 0x1000001) {
+			KillTimer(GetRoot(), 0x01000001);
 			m_flags &= ~FLAG_CLOSING_TIMER_1;
-		} else if (timerId == 0x1000002) {
-			KillTimer(GetRoot(), 0x0002);
+		} else if (type <= 0x1000002) {
+			KillTimer(GetRoot(), 0x01000002);
 			m_flags &= ~FLAG_CLOSING_TIMER_2;
 		}
-	} else if (timerId == 0x1000000) {
+	} else if (type > 0xFFFFFF) {
 		if ((m_flags & FLAG_MEDIA_UNAVAILABLE) != 0)
 			m_flags &= ~FLAG_SHUTTER_LOCKED;
 	}
@@ -986,10 +1047,8 @@ void PanoramaCameraPage::OnTimer(int32_t timerId)
 void PanoramaCameraPage::OnCameraBodyTap(int32_t type, Handler *self, Event *e)
 {
 	(void)type;
-	(void)self;
-	if (e == NULL)
-		return;
-	Widget *w = (Widget *)e->m_target;
+	(void)e;
+	Widget *w = (Widget *)self;
 	if (w == NULL || w->m_name.m_idhash != RCO_PLANE_CAMERA_BODY)
 		return;
 	if ((m_flags & 0x00101204u) != 0)
@@ -1120,13 +1179,29 @@ void PanoramaCameraPage::OnGesture12(int32_t type, Handler *self, Event *e)
 	e->m_type = (e->m_type & 0xF0FFFFFFu) | Event::STATE_IGNORE;
 }
 
-void PanoramaCameraPage::OnMotionSensorError(int error)
+void PanoramaCameraPage::OnOrientationChanged(int orientation)
 {
-	(void)error;
+	(void)orientation;
 }
 
-void PanoramaCameraPage::OnCameraViewReady()
+void PanoramaCameraPage::OnMotionSensorError(int error)
 {
+	if (m_motionEnabled && error == 1)
+		Notify(4, NULL);
+}
+
+void PanoramaCameraPage::OnCameraViewReady(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+}
+
+void PanoramaCameraPage::OnCameraViewReadyCB(int32_t type, Handler *self, Event *e,
+					     void *userdata)
+{
+	if (userdata != NULL)
+		((PanoramaCameraPage *)userdata)->OnCameraViewReady(type, self, e);
 }
 
 void PanoramaCameraPage::OnPadInput(const inputdevice::pad::Data *data,
@@ -1163,12 +1238,6 @@ void PanoramaCameraPage::OnPadInput(const inputdevice::pad::Data *data,
 		HandlePinchZoom(data);
 		HandlePadForSphereMap(data);
 	}
-}
-
-void PanoramaCameraPage::OnOrientationChanged(int orientation)
-{
-	if (m_motionEnabled && orientation == 1)
-		Notify(4, NULL);
 }
 
 int PanoramaCameraPage::LockInput()
@@ -1209,7 +1278,7 @@ void PanoramaCameraPage::OnStitcherEvent(int event, int param)
 		break;
 	}
 	case 2:
-		if (m_captureMode != CAPTURE_MODE_FREEFORM)
+		if (m_selectedCaptureMode != CAPTURE_MODE_FREEFORM)
 			TriggerCapture();
 		break;
 	case 3:
@@ -1347,7 +1416,7 @@ void PanoramaCameraPage::HandleOpenAnimDone()
 void PanoramaCameraPage::HandleCloseAnimDone()
 {
 	if ((m_flags & FLAG_CLOSING) != 0)
-		Activate();
+		Close();
 }
 
 template <typename T>
@@ -1361,37 +1430,42 @@ static __attribute__((always_inline)) T *FindTypedChildByName(DialogPage *page, 
 
 CameraViewWidget *PanoramaCameraPage::FindCameraView()
 {
-	if (!IsOpen())
-		return NULL;
-	return FindTypedChildByName<CameraViewWidget>(this, "CameraViewWidget");
+	CameraViewWidget *result = NULL;
+	if (DialogPage::IsOpen())
+		result = FindTypedChildByName<CameraViewWidget>(this, "CameraViewWidget");
+	return result;
 }
 
 GuideView *PanoramaCameraPage::FindGuideView()
 {
-	if (!IsOpen())
-		return NULL;
-	return FindTypedChildByName<GuideView>(this, "GuideViewWidget");
+	GuideView *result = NULL;
+	if (DialogPage::IsOpen())
+		result = FindTypedChildByName<GuideView>(this, "GuideViewWidget");
+	return result;
 }
 
 GuideArrowView *PanoramaCameraPage::FindGuideArrowView()
 {
-	if (!IsOpen())
-		return NULL;
-	return FindTypedChildByName<GuideArrowView>(this, "GuideArrowViewWidget");
+	GuideArrowView *result = NULL;
+	if (DialogPage::IsOpen())
+		result = FindTypedChildByName<GuideArrowView>(this, "GuideArrowViewWidget");
+	return result;
 }
 
 IndicatorView *PanoramaCameraPage::FindIndicatorView()
 {
-	if (!IsOpen())
-		return NULL;
-	return FindTypedChildByName<IndicatorView>(this, "IndicatorViewWidget");
+	IndicatorView *result = NULL;
+	if (DialogPage::IsOpen())
+		result = FindTypedChildByName<IndicatorView>(this, "IndicatorViewWidget");
+	return result;
 }
 
 SphereMapWidget *PanoramaCameraPage::FindSphereMapWidget()
 {
-	if (!IsOpen())
-		return NULL;
-	return FindTypedChildByName<SphereMapWidget>(this, "PanoaramaViewWidget");
+	SphereMapWidget *result = NULL;
+	if (DialogPage::IsOpen())
+		result = FindTypedChildByName<SphereMapWidget>(this, "PanoaramaViewWidget");
+	return result;
 }
 
 void PanoramaCameraPage::UpdateControlsVisibility()
@@ -1475,10 +1549,10 @@ void PanoramaCameraPage::UpdateLocationIcon()
 	if (m_pendingError != permState) {
 		intrusive_ptr<Surface> tex;
 		if (permState == 2)
-			tex = GetTexture(IDParam("", RCO_TEX_LOCATION_SEARCHING));
+			tex = GetTexture(s_locationSearchingTexId);
 		else if (permState == 3)
-			tex = GetTexture(IDParam("", RCO_TEX_LOCATION_FIXED));
-		Widget *icon = FindChild(IDParam("", RCO_PLANE_LOCATION_ICON), 0);
+			tex = GetTexture(s_locationFixedTexId);
+		Widget *icon = FindChild(s_locationButtonId, 0);
 		if (icon != NULL && tex.get() != NULL) {
 			icon->SetTexture(tex, 0, 0);
 			m_flags &= ~0x400000u;
@@ -1649,7 +1723,7 @@ void PanoramaCameraPage::UpdateViewVisibility()
 		}
 		GuideView *gv = FindGuideView();
 		if (gv != NULL) {
-			if (m_captureMode == CAPTURE_MODE_FREEFORM)
+			if (m_selectedCaptureMode == CAPTURE_MODE_FREEFORM)
 				SetWidgetVisibleImmediate(gv, false);
 			else
 				ScePafWidget_44B22ACA(gv, (common::transition::Type)1, 200.0f, NULL, NULL);
@@ -1664,7 +1738,7 @@ void PanoramaCameraPage::UpdateViewVisibility()
 	case VIEW_MODE_STITCHING: {
 		SceStitcherCoreAdapter_7838B1AD(&ret, false);
 		GuideArrowView *av = FindGuideArrowView();
-		SetWidgetVisibleImmediate(av, (m_captureMode != CAPTURE_MODE_FREEFORM));
+		SetWidgetVisibleImmediate(av, (m_selectedCaptureMode != CAPTURE_MODE_FREEFORM));
 		CameraViewWidget *cv = FindCameraView();
 		if (cv != NULL) {
 			cv->SetDrawLivePreview(true);
@@ -1729,7 +1803,7 @@ void PanoramaCameraPage::UpdateIndicatorLayout()
 	if (frame != NULL && frame->IsInherit(Plane::TypeName())) {
 		math::v4 size;
 		math::v4 pos;
-		switch (m_captureMode) {
+		switch (m_selectedCaptureMode) {
 		case CAPTURE_MODE_VERTICAL:
 			size = math::v4(52.0f, 130.0f, 0.0f, 0.0f);
 			pos = math::v4(38.0f, -15.0f, 0.0f, 0.0f);
@@ -1857,7 +1931,7 @@ void PanoramaCameraPage::UpdateModeButton()
 			modeBtn->Enable(false);
 	}
 	intrusive_ptr<Surface> tex;
-	switch (m_captureMode) {
+	switch (m_selectedCaptureMode) {
 	case CAPTURE_MODE_HORIZONTAL:
 		tex = GetTexture(IDParam("", RCO_TEX_MODE_HORIZONTAL));
 		break;
@@ -1894,7 +1968,7 @@ void PanoramaCameraPage::UpdateShutterAndDoneButtons()
 		done = dw;
 
 	intrusive_ptr<Surface> tex;
-	if (m_captureMode == CAPTURE_MODE_FREEFORM) {
+	if (m_selectedCaptureMode == CAPTURE_MODE_FREEFORM) {
 		tex = GetTexture(IDParam("", RCO_TEX_SHUTTER_FREEFORM));
 		if (group != NULL && tex.get() != NULL)
 			group->SetTexture(tex, 0, 0);
@@ -1975,37 +2049,53 @@ void PanoramaCameraPage::ShowMcFullOverlay()
 
 void PanoramaCameraPage::UpdateWidgetModeMasks()
 {
-	for (uint32_t i = 0; i < 14; i++) {
-		Widget *w = FindChild(IDParam("", s_modeWidgetMasks[i].idHash), 0);
+	const ModeWidgetMaskEntry modeWidgetMasks[14] = {
+		{ IDParam(s_empty_name, RCO_WIDGET_GROUP_1), 3u },
+		{ IDParam(s_empty_name, RCO_BTN_MODE), 3u },
+		{ IDParam(s_empty_name, RCO_TEXT_ALIGN_PRESS_R), 1u },
+		{ IDParam(s_empty_name, RCO_TEXT_ALIGN_FRAME), 2u },
+		{ IDParam(s_empty_name, RCO_TEXT_PRESS_R), 1u },
+		{ IDParam(s_empty_name, RCO_TEXT_OVERLAP_PRESS_R), 2u },
+		{ IDParam(s_empty_name, RCO_TEXT_BAD_ORIENTATION), 0u },
+		{ IDParam(s_empty_name, RCO_TEXT_COUNTER), 3u },
+		{ IDParam(s_empty_name, RCO_PLANE_INDICATOR_FRAME), 3u },
+		{ IDParam(s_empty_name, RCO_BTN_PHOTO), 1u },
+		{ IDParam(s_empty_name, RCO_BTN_CANCEL_STITCH), 2u },
+		{ IDParam(s_empty_name, RCO_BTN_LOCATION), 3u },
+		{ IDParam(s_empty_name, RCO_WIDGET_GROUP_7), 4u },
+		{ IDParam(s_empty_name, RCO_BTN_CLOSE_PREVIEW), 8u }
+	};
+	for (int i = 0; i < 14; i++) {
+		Widget *w = FindChild(modeWidgetMasks[i].id, 0);
 		if (w != NULL) {
-			bool visible = (((1u << m_viewMode) & s_modeWidgetMasks[i].viewModeMask) != 0);
+			bool visible = (((1u << m_viewMode) & modeWidgetMasks[i].viewModeMask) != 0);
 			SetWidgetVisibleImmediate(w, visible);
 		}
 	}
-	if (m_captureMode == CAPTURE_MODE_FREEFORM) {
-		Widget *alignPressRText = FindChild(IDParam("", RCO_TEXT_ALIGN_PRESS_R), 0);
+	if (m_selectedCaptureMode == CAPTURE_MODE_FREEFORM) {
+		Widget *alignPressRText = FindChild(IDParam(s_empty_name, RCO_TEXT_ALIGN_PRESS_R), 0);
 		if (alignPressRText != NULL)
 			SetWidgetVisibleImmediate(alignPressRText, false);
-		Widget *alignFrameText = FindChild(IDParam("", RCO_TEXT_ALIGN_FRAME), 0);
+		Widget *alignFrameText = FindChild(IDParam(s_empty_name, RCO_TEXT_ALIGN_FRAME), 0);
 		if (alignFrameText != NULL)
 			SetWidgetVisibleImmediate(alignFrameText, false);
 	} else {
-		Widget *pressRText = FindChild(IDParam("", RCO_TEXT_PRESS_R), 0);
+		Widget *pressRText = FindChild(IDParam(s_empty_name, RCO_TEXT_PRESS_R), 0);
 		if (pressRText != NULL)
 			SetWidgetVisibleImmediate(pressRText, false);
-		Widget *overlapPressRText = FindChild(IDParam("", RCO_TEXT_OVERLAP_PRESS_R), 0);
+		Widget *overlapPressRText = FindChild(IDParam(s_empty_name, RCO_TEXT_OVERLAP_PRESS_R), 0);
 		if (overlapPressRText != NULL)
 			SetWidgetVisibleImmediate(overlapPressRText, false);
 	}
+	UpdateShutterAndDoneButtons();
+	UpdateModeButton();
+	UpdateIndicatorLayout();
 	if (m_viewMode != VIEW_MODE_CAPTURE) {
-		Widget *menu = FindChild(IDParam("", RCO_PLANE_MODE_MENU), 0);
-		if (menu != NULL && menu->IsInherit(Plane::TypeName()))
-			SetWidgetVisibleImmediate(menu, false);
+		Plane *menu = FindTypedChildByHash<Plane>(this, RCO_PLANE_MODE_MENU);
+		menu->Hide(0xff, NULL, NULL, 0.0f);
 	}
 	UpdateCounterText();
 	UpdateControlsVisibility();
-	UpdateModeButton();
-	UpdateShutterAndDoneButtons();
 }
 
 void PanoramaCameraPage::OpenModeMenu()
@@ -2327,7 +2417,13 @@ void PanoramaCameraPage::FillLocationForCapture(int timeoutMode, void *outInfo)
 
 int PanoramaCameraPage::TriggerCapture()
 {
-	if ((m_flags & (FLAG_MEDIA_UNAVAILABLE | FLAG_FREE_SPACE_LOW | FLAG_MODE_MENU_OPEN)) != 0)
+	uint32_t flags = m_flags;
+
+	if ((flags & FLAG_MEDIA_UNAVAILABLE) != 0)
+		return 1;
+	if ((flags & FLAG_FREE_SPACE_LOW) != 0)
+		return 1;
+	if ((flags & FLAG_MODE_MENU_OPEN) != 0)
 		return 1;
 
 	if (m_viewMode == VIEW_MODE_CAPTURE) {
@@ -2336,52 +2432,49 @@ int PanoramaCameraPage::TriggerCapture()
 		m_viewMode = VIEW_MODE_STITCHING;
 		UpdateViewVisibility();
 	}
-	if (m_pendingError >= PANORAMA_MAX_CAPTURE_COUNT)
+	if (m_contentCount >= PANORAMA_MAX_CAPTURE_COUNT)
 		return PANORAMA_ERR_MAX_COUNT;
 
 	EnqueueShutterSound();
-	CameraViewWidget *cv = FindCameraView();
-	if (cv == NULL)
-		return 1;
-
-	int ret = 0;
-	SceStitcherCoreAdapter_F4A7A167(&ret);
-	SceStitchAdapter_1ED1764A(&ret);
-	int targetCount = 0;
-	int curCount = 0;
-	SceStitcherCoreAdapter_8DBE8E7B(&ret, &targetCount);
-	SceStitcherCoreAdapter_19FC4CE6(&ret, &curCount);
-	if (curCount == targetCount) {
-		m_isPortraitStitch = (m_captureMode == CAPTURE_MODE_VERTICAL);
-		if (m_captureMode != CAPTURE_MODE_VERTICAL) {
-			uint8_t isPortrait = m_isPortraitStitch ? 1 : 0;
-			SceStitcherCoreAdapter_3A34578A(&ret, &isPortrait);
-			m_isPortraitStitch = (isPortrait != 0);
+	if (FindCameraView() != NULL) {
+		int ret = 0;
+		SceStitcherCoreAdapter_F4A7A167(&ret);
+		SceStitchAdapter_1ED1764A(&ret);
+		int targetCount = 0;
+		int curCount = 0;
+		SceStitcherCoreAdapter_8DBE8E7B(&ret, &targetCount);
+		SceStitcherCoreAdapter_19FC4CE6(&ret, &curCount);
+		if (curCount == targetCount) {
+			m_isPortraitStitch = (m_selectedCaptureMode == CAPTURE_MODE_VERTICAL);
+			if (m_selectedCaptureMode != CAPTURE_MODE_VERTICAL)
+				SceStitcherCoreAdapter_3A34578A(
+					&ret, reinterpret_cast<uint8_t *>(&m_isPortraitStitch));
+			int checkCount = 0;
+			SceStitcherCoreAdapter_19FC4CE6(&ret, &checkCount);
+			if (checkCount == 1)
+				m_isPortraitStitch = false;
+			SceStitchAdapter_E74CFAC8(&ret, m_isPortraitStitch, m_captureMode);
+			m_viewMode = VIEW_MODE_WAIT_RESULT;
+			UpdateWidgetModeMasks();
+			UpdateViewVisibility();
 		}
-		int checkCount = 0;
-		SceStitcherCoreAdapter_19FC4CE6(&ret, &checkCount);
-		if (checkCount == 1)
-			m_isPortraitStitch = false;
-		SceStitchAdapter_E74CFAC8(&ret, m_isPortraitStitch, m_captureMode);
-		m_viewMode = VIEW_MODE_WAIT_RESULT;
-		UpdateWidgetModeMasks();
-		UpdateViewVisibility();
-	}
+		m_flags &= ~(FLAG_SHUTTER_ANIM_DONE | FLAG_NEED_MEDIA_RECHECK | FLAG_SHUTTER_LOCKED);
 
-	m_flags &= ~(FLAG_SHUTTER_ANIM_DONE | FLAG_NEED_MEDIA_RECHECK | FLAG_SHUTTER_LOCKED);
-	Widget *shutter = FindChild(IDParam("", RCO_PLANE_CAMERA_SHUTTER), 0);
-	if (shutter != NULL && shutter->IsInherit(Plane::TypeName())) {
-		shutter->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.75f), NULL, 0x10001, 2, 0.0f,
-				  NULL, NULL);
-		paf::Timer *t = new paf::Timer();
-		if (t != NULL)
-			t->InitTimer(800.0016f, 0, 0, -1, NULL);
-		shutter->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.0f), t, 0x10001, 0, 0.0f,
-				  ShutterFlashDoneCB, this);
+		Plane *shutter = FindTypedChildByHash<Plane>(this, RCO_PLANE_CAMERA_SHUTTER);
+		if (shutter != NULL) {
+			shutter->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.75f), NULL, 0x10001, 2, 0.0f,
+					  NULL, NULL);
+			paf::Timer *t = new paf::Timer();
+			if (t != NULL)
+				t->InitTimer(800.0016f, 0, 0, -1, NULL);
+			shutter->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.0f), t, 0x10001, 0, 0.0f,
+					  ShutterFlashDoneCB, this);
+		}
+		UpdateControlsVisibility();
+		UpdateWidgetModeMasks();
+		return 0;
 	}
-	UpdateControlsVisibility();
-	UpdateWidgetModeMasks();
-	return 0;
+	return 1;
 }
 
 void PanoramaCameraPage::ShowResultPreview()
@@ -2437,7 +2530,6 @@ void PanoramaCameraPage::ShowResultPreview()
 			ImageMode_RGBA8888, ImageOrder_Linear, 1,
 			previewImg.m_buffer, 0, 1, false));
 		PanoramaSaveInfo saveInfo;
-		memset(&saveInfo, 0, sizeof(saveInfo));
 		if (QuerySaveInfo(&saveInfo) >= 0)
 			SavePanoramaImage(&saveSurf, &saveInfo);
 	}
@@ -2491,13 +2583,13 @@ void PanoramaCameraPage::HandleCancelConfirmResult(int event)
 
 void PanoramaCameraPage::HandleDialogResult(EventDispatcher *sender, int event)
 {
-	if (sender == &m_locationWaitDialog) {
-		m_spaceSensor.StopConfirmDialog();
-	} else if (sender == &m_locationEnableDialog) {
+	if (sender == &m_locationEnableDialog) {
+		m_spaceSensor.CancelLocation(0);
+	} else if (sender == &m_locationWarnDialog) {
 		m_flags &= ~FLAG_LOC_ERROR_OPEN;
 		FlashShutterPlane();
 		UpdateControlsVisibility();
-	} else if (sender == &m_locationWarnDialog) {
+	} else if (sender == &m_locationRetryDialog) {
 		if (event == 6 && m_spaceSensor.RequestLocation(LocationCB, this, 1) == 0)
 			m_flags |= FLAG_LOC_NO_DATA;
 		if ((m_flags & FLAG_LOC_NO_DATA) == 0)

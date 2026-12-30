@@ -8,6 +8,9 @@
 #include <std/list>
 #include <inputdevice/inputdevice.h>
 #include <inputdevice/inputlistener.h>
+#ifdef CAMERAIMPORT_MOTION_ROTATION_MATRIX
+#include <math/using_vectormath/matrix.h>
+#endif
 
 /* Device orientation states */
 enum {
@@ -20,13 +23,8 @@ enum {
 class MotionHandler {
 public:
 	virtual ~MotionHandler();
-#ifdef CAMERAIMPORT_MOTION_FULL_ORIENT
-	virtual void OnMotionSensorError(int error);
-	virtual void OnOrientationChanged(int orientation) = 0;
-#else
 	virtual void OnOrientationChanged(int orientation) = 0;
 	virtual void OnMotionSensorError(int error);
-#endif
 };
 
 class MotionInputListener : public paf::inputdevice::InputGestureListener {
@@ -51,6 +49,9 @@ public:
 	int m_fullOrientation;
 	int m_disabled;
 	int m_pendingOrientation;
+#ifdef CAMERAIMPORT_MOTION_ROTATION_MATRIX
+	paf::math::matrix m_rotationMatrix;
+#endif
 	int m_stableCount;
 	int m_sensorError;
 };

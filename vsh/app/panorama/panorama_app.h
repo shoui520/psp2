@@ -19,6 +19,22 @@
 
 struct DbCheckResult;
 
+struct PanoramaHeapEntry {
+	paf::memory::HeapAllocator *m_heap;
+	size_t m_size;
+	void *m_memory;
+};
+
+class PanoramaHeapManager {
+public:
+	PanoramaHeapManager(paf::memory::HeapAllocator *parent);
+	~PanoramaHeapManager();
+
+private:
+	paf::memory::HeapAllocator *m_parent;
+	paf::map<paf::string, PanoramaHeapEntry> m_map;
+};
+
 class PanoramaApp : public EventListener, public PluginApp {
 public:
 	enum JobSlot {
@@ -60,7 +76,7 @@ private:
 	void ShowInitError(int errorCode);
 	void LoadModules();
 
-	paf::map<int, void *> m_pageMap;
+	PanoramaHeapManager m_heapManager;
 	PanoramaBgPage m_bgPage;
 	PanoramaController m_controller;
 	GuiImageDialog m_imageDialog;

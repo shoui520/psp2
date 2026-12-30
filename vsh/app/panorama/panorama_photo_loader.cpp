@@ -68,7 +68,6 @@ PanoramaPhotoSurfaceLoadJob::PanoramaPhotoSurfaceLoadJob(int64_t mrid, SurfacePo
 PanoramaPhotoSurfaceLoadJob::~PanoramaPhotoSurfaceLoadJob()
 {
 	m_clutMem.Free();
-	m_surface.clear();
 }
 
 void PanoramaPhotoSurfaceLoadJob::ApplyExifOrientation(int orientation)

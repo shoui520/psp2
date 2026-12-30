@@ -327,10 +327,6 @@ GuiSimpleWaitDialog::GuiSimpleWaitDialog() : GuiDialog(&SceCommonGuiDialog_2A68B
 {
 }
 
-GuiSimpleWaitDialog::~GuiSimpleWaitDialog()
-{
-}
-
 int GuiSimpleWaitDialog::Open(const GuiDialogParam &param)
 {
 	if (param.plugin == NULL || IsOpen())
@@ -360,10 +356,6 @@ GuiCancelDialog::GuiCancelDialog() : GuiDialog(&SceCommonGuiDialog_F8B2D7E1)
 {
 }
 
-GuiCancelDialog::~GuiCancelDialog()
-{
-}
-
 void GuiCancelDialog::OnResult(SceInt32 value, SceInt32 button)
 {
 	SceInt32 decided = (button == 3) ? 0 : -1;
@@ -381,10 +373,6 @@ void GuiCancelDialog::OnResult(SceInt32 value, SceInt32 button)
 }
 
 GuiOkDialog::GuiOkDialog() : GuiDialog(&SceCommonGuiDialog_AF75CA6D)
-{
-}
-
-GuiOkDialog::~GuiOkDialog()
 {
 }
 
@@ -408,10 +396,6 @@ GuiYesNoDialog::GuiYesNoDialog() : GuiDialog(&SceCommonGuiDialog_6CD802FC)
 {
 }
 
-GuiYesNoDialog::~GuiYesNoDialog()
-{
-}
-
 void GuiYesNoDialog::OnResult(SceInt32 value, SceInt32 button)
 {
 	SceInt32 decided = (button != 4) ? 1 : 0;
@@ -429,10 +413,6 @@ void GuiYesNoDialog::OnResult(SceInt32 value, SceInt32 button)
 }
 
 GuiModeHintDialog::GuiModeHintDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
-{
-}
-
-GuiModeHintDialog::~GuiModeHintDialog()
 {
 }
 
@@ -508,10 +488,6 @@ void GuiModeHintDialog::OnResult(SceInt32 value, SceInt32 button)
 }
 
 GuiTitleInfoDialog::GuiTitleInfoDialog() : GuiDialog(&SceCommonGuiDialog_7AEA192C)
-{
-}
-
-GuiTitleInfoDialog::~GuiTitleInfoDialog()
 {
 }
 

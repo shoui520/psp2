@@ -46,7 +46,7 @@ int mpoGetImageCount(MpoParser *parser);
 int mpoGetImageType(MpoParser *parser, int index);
 int mpoSelectImage(MpoParser *parser, int index);
 int mpoFindSegment(MpoParser *parser, uint32_t marker);
-int mpoSelectIfd(MpoParser *parser, unsigned int ifdIndex);
+int mpoSelectIfd(MpoParser *parser, int ifdIndex);
 int mpoSetIfdOffset(MpoParser *parser, int offset);
 int mpoGetTagValue(MpoParser *parser, uint16_t tag, MpoTagInfo *outInfo, void *buf, int bufSize);
 #endif
