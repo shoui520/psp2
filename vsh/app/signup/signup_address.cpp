@@ -51,8 +51,8 @@ struct NpCommerceCityEntry {
 	const char *code;
 };
 
-static paf::vector<SignupStateListEntry> s_stateTable;
-static SignupCountryModel s_addressCountry;
+static paf::vector<SignupStateListEntry> s_stateTable((paf::allocator<SignupStateListEntry>()));
+SignupCountryModel s_addressCountry;
 
 /* ---- State / City tables & models ---- */
 
@@ -67,10 +67,10 @@ int32_t SignupStateTableReload(const void *buf, uint32_t size)
 	int32_t stateIdx = -1;
 	int32_t cityIdx = -1;
 	if (info != NULL) {
-		AddressFieldBase *stateField = info->m_address.GetField(4);
+		AddressFieldBase *stateField = info->m_address.m_fields[4];
 		if (stateField->m_kind == ADDR_FIELD_LIST)
 			stateIdx = static_cast<AddressListFieldBase *>(stateField)->GetListModel()->m_selectedIndex;
-		AddressFieldBase *cityField = info->m_address.GetField(3);
+		AddressFieldBase *cityField = info->m_address.m_fields[3];
 		if (cityField->m_kind == ADDR_FIELD_LIST)
 			cityIdx = static_cast<AddressListFieldBase *>(cityField)->GetListModel()->m_selectedIndex;
 	}
@@ -78,9 +78,9 @@ int32_t SignupStateTableReload(const void *buf, uint32_t size)
 	if (ret < 0)
 		return ret;
 	if (stateIdx >= 0)
-		info->m_address.SetListSelection(info->m_address.GetField(4), stateIdx);
+		info->m_address.SetListSelection(info->m_address.m_fields[4], stateIdx);
 	if (cityIdx >= 0)
-		info->m_address.SetListSelection(info->m_address.GetField(3), cityIdx);
+		info->m_address.SetListSelection(info->m_address.m_fields[3], cityIdx);
 	return 0;
 }
 
@@ -94,7 +94,8 @@ int32_t SignupStateTableLoad(const void *buf, uint32_t size)
 	if (ctx.count == 0)
 		return 0;
 
-	s_stateTable.reserve(ctx.count);
+	if (s_stateTable.limit < ctx.count)
+		s_stateTable.reserve(ctx.count);
 	for (uint32_t i = 0; i < ctx.count; ++i) {
 		NpCommerceStateEntry stateRaw;
 		ret = SceNpCommerce2_C3B1179E(&ctx, i, &stateRaw);
@@ -102,7 +103,7 @@ int32_t SignupStateTableLoad(const void *buf, uint32_t size)
 			return ret;
 
 		SignupStateListEntry stateEntry;
-		stateEntry.code = (stateRaw.code != NULL) ? stateRaw.code : "";
+		stateEntry.code.assign(stateRaw.code, stateRaw.code != NULL ? sce_paf_strlen(stateRaw.code) : 0);
 		paf::common::Utf8ToUtf16(stateRaw.name, &stateEntry.name);
 
 		for (uint32_t j = 0; j < stateRaw.cityCount; ++j) {
@@ -111,7 +112,7 @@ int32_t SignupStateTableLoad(const void *buf, uint32_t size)
 			if (ret < 0)
 				return ret;
 			SignupCityEntry cityEntry;
-			cityEntry.code = (cityRaw.code != NULL) ? cityRaw.code : "";
+			cityEntry.code.assign(cityRaw.code, cityRaw.code != NULL ? sce_paf_strlen(cityRaw.code) : 0);
 			paf::common::Utf8ToUtf16(cityRaw.name, &cityEntry.name);
 			stateEntry.cities.push_back(cityEntry);
 		}
@@ -122,7 +123,8 @@ int32_t SignupStateTableLoad(const void *buf, uint32_t size)
 
 bool SignupStateTableHasCities()
 {
-	return s_stateTable.size() > 0 && s_stateTable[0].cities.size() != 0;
+	return s_stateTable.count > 0 && s_stateTable.ptr != NULL &&
+	       s_stateTable.ptr[0].cities.count != 0;
 }
 
 int32_t StateListModel::GetCount()
@@ -199,9 +201,8 @@ uint32_t AddressFieldBase::GetLabelRcoId() const
 
 const wchar_t *AddressCountryField::GetText() const
 {
-	if (g_signupRegion != NULL)
-		return g_signupRegion->m_country.GetLabel(g_signupRegion->m_country.m_selectedIndex);
-	return L"";
+	ListModel *list = &s_addressCountry;
+	return list->GetLabel(list->m_selectedIndex);
 }
 
 void AddressCountryField::GetUtf8(paf::string *out) const
@@ -210,70 +211,59 @@ void AddressCountryField::GetUtf8(paf::string *out) const
 	*out = reinterpret_cast<const char *>(entry);
 }
 
-static AddressFieldBase *CloneAddressField(const AddressFieldBase *src)
+bool AddressCountryField::IsEmpty() const
 {
-	if (src == NULL)
-		return NULL;
-	if (src->m_kind == ADDR_FIELD_TEXT) {
-		const AddressTextField *textSrc = static_cast<const AddressTextField *>(src);
-		AddressTextField *copy = new AddressTextField(
-			textSrc->m_fieldId, textSrc->m_text.m_maxLen, textSrc->m_text.m_fieldType);
-		copy->m_text.SetWide(textSrc->m_text.m_buf);
-		return copy;
-	}
-	if (src->m_kind == ADDR_FIELD_LIST) {
-		if (src->m_fieldId == 3) {
-			const AddressStateField *stateSrc = static_cast<const AddressStateField *>(src);
-			AddressStateField *copy = new AddressStateField();
-			copy->m_state.m_selectedIndex = stateSrc->m_state.m_selectedIndex;
-			copy->m_reserved = stateSrc->m_reserved;
-			return copy;
-		}
-		const AddressCityField *citySrc = static_cast<const AddressCityField *>(src);
-		AddressCityField *copy = new AddressCityField();
-		copy->m_city.m_selectedIndex = citySrc->m_city.m_selectedIndex;
-		copy->m_city.m_state = citySrc->m_city.m_state;
-		return copy;
-	}
-	return new AddressCountryField();
+	return s_addressCountry.m_selectedIndex < 0;
 }
 
 AddressModel::AddressModel(const AddressModel &src)
-	: m_status(src.m_status),
-	  m_error(src.m_error)
 {
-	for (int32_t i = 0; i < 7; ++i)
-		m_fields[i] = CloneAddressField(src.m_fields[i]);
-	for (int32_t i = 0; i < 7; ++i) {
-		int32_t fieldIdx = s_addressFieldOrder[g_addressFormatIndex][i];
-		if (fieldIdx < 0)
+	m_fields[0] = new AddressLine1Field(*static_cast<const AddressLine1Field *>(src.m_fields[0]));
+	m_fields[1] = new AddressLine2Field(*static_cast<const AddressLine2Field *>(src.m_fields[1]));
+	m_fields[2] = new AddressLine3Field(*static_cast<const AddressLine3Field *>(src.m_fields[2]));
+	if (SignupStateTableHasCities())
+		m_fields[3] = new AddressCityField(*static_cast<const AddressCityField *>(src.m_fields[3]));
+	else
+		m_fields[3] = new AddressCityTextField(*static_cast<const AddressCityTextField *>(src.m_fields[3]));
+	if (s_stateTable.size() != 0)
+		m_fields[4] = new AddressStateField(*static_cast<const AddressStateField *>(src.m_fields[4]));
+	else
+		m_fields[4] = new AddressStateTextField(*static_cast<const AddressStateTextField *>(src.m_fields[4]));
+	m_fields[5] = new AddressPostalField(*static_cast<const AddressPostalField *>(src.m_fields[5]));
+	m_fields[6] = new AddressCountryField(*static_cast<const AddressCountryField *>(src.m_fields[6]));
+
+	const int32_t *fieldIdx = s_addressFieldOrder[g_addressFormatIndex];
+	for (int32_t i = 0; i < 7; ++i, ++fieldIdx) {
+		if (*fieldIdx == -1)
 			break;
-		m_activeFields.push_back(m_fields[fieldIdx]);
+		m_activeFields.push_back(m_fields[*fieldIdx]);
 	}
+	m_status = src.m_status;
+	m_error = src.m_error;
 }
 
 void AddressModel::InitFields()
 {
 	s_addressCountry.m_selectedIndex = g_signupRegion->m_country.m_selectedIndex;
 
-	m_fields[0] = new AddressTextField(0, 32, 0);
-	m_fields[1] = new AddressTextField(1, 32, 0);
-	m_fields[2] = new AddressTextField(2, 32, 0);
+	m_fields[0] = new AddressLine1Field();
+	m_fields[1] = new AddressLine2Field();
+	m_fields[2] = new AddressLine3Field();
 	if (SignupStateTableHasCities())
-		m_fields[3] = new AddressStateField();
+		m_fields[3] = new AddressCityField();
 	else
-		m_fields[3] = new AddressTextField(3, 32, 0);
+		m_fields[3] = new AddressCityTextField();
 	if (s_stateTable.size() != 0)
-		m_fields[4] = new AddressCityField();
+		m_fields[4] = new AddressStateField();
 	else
-		m_fields[4] = new AddressTextField(4, 32, 0);
-	m_fields[5] = new AddressTextField(5, 10, g_postalInputMode);
+		m_fields[4] = new AddressStateTextField();
+	m_fields[5] = new AddressPostalField(g_postalInputMode);
 	m_fields[6] = new AddressCountryField();
 
-	for (int32_t i = 0; i < 7; ++i) {
-		int32_t fieldIdx = s_addressFieldOrder[g_addressFormatIndex][i];
-		if (fieldIdx < 0)
+	const int32_t *fieldIdx = s_addressFieldOrder[g_addressFormatIndex];
+	for (int32_t i = 0; i < 7; ++i, ++fieldIdx) {
+		if (*fieldIdx == -1)
 			break;
-		m_activeFields.push_back(m_fields[fieldIdx]);
+		m_activeFields.push_back(m_fields[*fieldIdx]);
 	}
 }

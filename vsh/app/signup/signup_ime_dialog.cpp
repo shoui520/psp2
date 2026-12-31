@@ -28,8 +28,6 @@ using namespace paf::ui;
 #define SIGNUP_ERR_ALREADY_OPEN		static_cast<int32_t>(0x80AF0020U)
 #define SCE_IME_LANG_JAPANESE		0x4000U
 
-/* Uses g_useJpNameOrder declared in signup_account_models.h. */
-
 class SignupImeDialog : public PageDialogBase {
 public:
 	SignupImeDialog();
@@ -88,7 +86,7 @@ SignupImeDialog::~SignupImeDialog()
 
 void SignupImeDialog::Close(bool animate)
 {
-	if (!animate && m_textBox != NULL)
+	if (!animate)
 		m_textBox->EndEdit();
 	PageDialogBase::Close(animate);
 }
@@ -105,20 +103,24 @@ void SignupImeDialog::ConfigureIme(TextInputField *field)
 		ime.filter = reinterpret_cast<int32_t (*)(wchar_t *, uint32_t *, const wchar_t *, uint32_t)>(ScePafWidget_48D5B0D2);
 		break;
 	case 3:
-	case 5:
-	case 7:
 		ime.type = 1;
 		break;
 	case 4:
 		ime.type = 1;
 		ime.filter = reinterpret_cast<int32_t (*)(wchar_t *, uint32_t *, const wchar_t *, uint32_t)>(ScePafWidget_48D5B0D2);
 		break;
+	case 5:
+		ime.type = 1;
+		break;
 	case 6:
 		ime.type = 4;
 		ime.filter = reinterpret_cast<int32_t (*)(wchar_t *, uint32_t *, const wchar_t *, uint32_t)>(ScePafWidget_48D5B0D2);
 		break;
+	case 7:
+		ime.type = 1;
+		break;
 	case 8:
-		if (g_useJpNameOrder) {
+		if (g_postalCodeEnabled) {
 			ime.supportedLanguages = SCE_IME_LANG_JAPANESE;
 			ime.languagesForced = true;
 		}
@@ -186,11 +188,12 @@ void SignupImeDialog::OnHintPressed(EventListener *listener, int32_t type, Handl
 	(void)listener;
 	(void)type;
 	(void)e;
+	(void)userData;
 	m_hintOpen = true;
 	m_textBox->EndEdit();
 	if (m_hintCallback != NULL) {
 		m_hintCallback->Invoke(
-			static_cast<Widget *>(userData),
+			static_cast<Widget *>(self),
 			new ImeHintResumeCallback(this, &SignupImeDialog::OnHintClosed, NULL));
 	}
 }
@@ -215,18 +218,21 @@ void SignupImeDialog::Open(const SignupImeDialogParam *param)
 	m_panel = m_scene->FindChild(IDParam(RCO_BASE), 0);
 
 	Widget *title = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-	float extraWidth = 0.0f;
 	if (m_hintCallback != NULL) {
-		extraWidth = 64.0f + 5.0f;
-		math::v4 size = *title->GetSize(0);
+		math::v4 pos(5.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 size(64.0f, 64.0f, 0.0f, 0.0f);
+		float extraWidth = pos.extract_x() + size.extract_x();
+		size = *title->GetSize(0);
 		size.set_x(size.extract_x() - extraWidth);
 		title->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 
-		math::v4 pos = title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		pos = title->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 		pos.set_x(pos.extract_x() - extraWidth * 0.5f);
 		title->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		SignupSetAutoShrinkText(title, param->title, extraWidth);
+	} else {
+		SignupSetAutoShrinkText(title, param->title, 0.0f);
 	}
-	SignupSetAutoShrinkText(title, param->title, extraWidth);
 
 	m_textBox = static_cast<TextBox *>(m_scene->FindChild(IDParam(RCO_TEXT_BOX), 0));
 	m_textBox->SetMaxLength(param->field->m_maxLen);
@@ -241,8 +247,8 @@ void SignupImeDialog::Open(const SignupImeDialogParam *param)
 		boxSize.set_x(60.0f);
 		m_textBox->SetSize(boxSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 
-		Plugin::TemplateOpenParam tplParam;
-		SignupTemplateOpen(m_panel, IDParam(RCO_TEMPLATE_INPUT_CAUTION), tplParam);
+		SignupTemplateOpen(m_panel, IDParam(RCO_TEMPLATE_INPUT_CAUTION),
+				   Plugin::TemplateOpenParam());
 		Text *caution = static_cast<Text *>(
 			m_panel->FindChild(IDParam(RCO_INPUT_CAUTION), 0));
 		caution->SetString(wstring(param->caution));
@@ -264,21 +270,21 @@ void SignupImeDialog::Open(const SignupImeDialogParam *param)
 	if (m_hintCallback != NULL) {
 		Widget *hintBtn = SignupCreateWidget(
 			title, Button::TypeName(), IDParam(), IDParam(RCO_STYLE_BUTTON_HINT));
-		hintBtn->SetPos(math::v4(5.0f, 5.0f, 0.0f, 0.0f),
+		hintBtn->SetPos(math::v4(5.0f, 0.0f, 0.0f, 0.0f),
 				NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		hintBtn->SetSize(math::v4(64.0f, 64.0f, 0.0f, 0.0f),
 				 NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		hintBtn->SetAlign(1, hintBtn->m_align_y, hintBtn->m_align_z, NULL);
-		title->SetAdjust(2, 4, 0);
+		title->SetOrigin(2, 4, 0, NULL);
 		hintBtn->AddEventListener(
 			ButtonBase::CB_BTN_DECIDE,
 			new MemberEventListener<SignupImeDialog>(
-				this, &SignupImeDialog::OnHintPressed, hintBtn),
+				this, &SignupImeDialog::OnHintPressed, NULL),
 			false);
 	}
 
 	SignupPlayCommonSE(4, 1.0f);
-	PrepareAndShow(true);
+	PageDialogBase::PrepareAndShow(true);
 	m_textBox->BeginEdit();
 }
 
@@ -318,7 +324,6 @@ int32_t SignupImeDialogOpen(const SignupImeDialogParam *param)
 	s_imeCallback = param->callback;
 	SignupImeDialog *dlg = new SignupImeDialog();
 	s_imeDialog = dlg;
-	if (dlg != NULL)
-		dlg->Open(param);
+	dlg->Open(param);
 	return 0;
 }

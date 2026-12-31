@@ -40,6 +40,7 @@
 #include <widget/w_scroll_view_base.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
+#include "signin_ext_eula_url_builder.h"
 
 /* ---- Error codes ---- */
 
@@ -235,7 +236,7 @@ template <typename A1, typename A2, typename A3>
 class Callback3 {
 public:
 	virtual ~Callback3() {}
-	virtual void Invoke(A1 firstValue, A2 secondValue, A3 thirdValue) = 0;
+	virtual void Invoke(A1 firstValue, A2 secondValue, const A3 &thirdValue) = 0;
 };
 
 template <typename R, typename A1, typename A2, typename A3>
@@ -372,7 +373,7 @@ public:
 template <typename Obj, typename A1, typename A2, typename A3, typename Arg = void *>
 class MemberCallback3 : public Callback3<A1, A2, A3> {
 public:
-	typedef void (Obj::*Method)(A1, A2, A3, Arg);
+	typedef void (Obj::*Method)(A1, A2, const A3 &, Arg);
 
 	MemberCallback3(Obj *obj, Method method, Arg arg = (Arg)0)
 		: m_obj(obj), m_method(method), m_arg(arg)
@@ -381,7 +382,7 @@ public:
 
 	virtual ~MemberCallback3() {}
 
-	virtual void Invoke(A1 firstValue, A2 secondValue, A3 thirdValue)
+	virtual void Invoke(A1 firstValue, A2 secondValue, const A3 &thirdValue)
 	{
 		if (m_obj != NULL && m_method != NULL)
 			(m_obj->*m_method)(firstValue, secondValue, thirdValue, m_arg);
@@ -467,7 +468,7 @@ public:
 		: m_plugin(plugin), m_app(NULL), m_mutex("SceSigninExt", 0)
 	{
 	}
-	virtual ~SigninExtPlugin();
+	virtual ~SigninExtPlugin() {}
 
 	static void Create(paf::Plugin *plugin);
 	static void Destroy(void);
@@ -546,7 +547,7 @@ public:
 	static const char m_drawobj_type[];
 
 	explicit ListEdgeObj(const paf::graph::DrawStyle &style);
-	virtual ~ListEdgeObj();
+	virtual ~ListEdgeObj() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetDrawObjType() const;
@@ -575,7 +576,7 @@ public:
 	static const char *TypeName();
 
 	ListEdge(paf::ui::Widget *parent, CreateParam *param);
-	virtual ~ListEdge();
+	virtual ~ListEdge() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual char *GetTypeName() const;
@@ -621,7 +622,7 @@ public:
 	static const char *TypeName();
 
 	PlaneShadow(paf::ui::Widget *parent, CreateParam *param);
-	virtual ~PlaneShadow();
+	virtual ~PlaneShadow() {}
 
 	virtual bool IsInherit(const char *type) const;
 	virtual char *GetTypeName() const;
@@ -762,7 +763,7 @@ public:
 	virtual ~HttpClient();
 
 	paf::common::SharedPtr<HttpConnection> AcquireConnection(const paf::Url &url);
-	void ReleaseConnection(paf::common::SharedPtr<HttpConnection> &conn);
+	inline void ReleaseConnection(paf::common::SharedPtr<HttpConnection> &conn);
 	void Enqueue(const char *url, int32_t responseMode,
 		     Callback2<HttpRequestJob *, int32_t> *callback);
 	void CancelAll(void);
@@ -813,7 +814,7 @@ public:
 class HttpImageClient : public HttpClient {
 public:
 	explicit HttpImageClient(paf::job::JobQueue *queue);
-	virtual ~HttpImageClient();
+	virtual ~HttpImageClient() {}
 
 	void EnqueueImage(const char *url,
 			  Callback2<HttpImageFetchJob *, int32_t> *callback,
@@ -1305,27 +1306,6 @@ void SigninExtClearAllModels(void);
 
 /* ---- signup_library UI helpers (signin_ext_eula.cpp & signin_ext_ui.cpp) ---- */
 
-class EulaUrlBuilder {
-public:
-	EulaUrlBuilder();
-	virtual ~EulaUrlBuilder() {}
-
-	void SetVersioned(int32_t versioned);
-	void SetDocType(int32_t docType);
-	void SetCountry(const char *country);
-	void SetLanguage(const char *language);
-	void SetPageIndex(int32_t pageIndex);
-	const char *GetUrl(void);
-
-	int32_t m_versioned;
-	int32_t m_docType;
-	const char *m_country;
-	const char *m_language;
-	int32_t m_pageIndex;
-	paf::string m_url;
-	bool m_dirty;
-};
-
 class DialogBase {
 public:
 	DialogBase();
@@ -1435,16 +1415,16 @@ int32_t SigninExtShowInfoScrollDialog(const paf::IDParam &titleId,
 
 paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
 				    const wchar_t *replacement1,
-				    const wchar_t *replacement2 = NULL,
-				    const wchar_t *replacement3 = NULL,
-				    const wchar_t *replacement4 = NULL,
-				    const wchar_t *replacement5 = NULL,
-				    const wchar_t *replacement6 = NULL,
-				    const wchar_t *replacement7 = NULL,
-				    const wchar_t *replacement8 = NULL,
-				    const wchar_t *replacement9 = NULL,
-				    const wchar_t *replacement10 = NULL,
-				    const wchar_t *replacement11 = NULL);
+				    const wchar_t *replacement2 = L"",
+				    const wchar_t *replacement3 = L"",
+				    const wchar_t *replacement4 = L"",
+				    const wchar_t *replacement5 = L"",
+				    const wchar_t *replacement6 = L"",
+				    const wchar_t *replacement7 = L"",
+				    const wchar_t *replacement8 = L"",
+				    const wchar_t *replacement9 = L"",
+				    const wchar_t *replacement10 = L"",
+				    const wchar_t *replacement11 = L"");
 
 /* ---- Environment, IME, Popup, Error dialogs, Form widgets (signin_ext_ui.cpp) ---- */
 
@@ -1794,9 +1774,9 @@ public:
 	void OnScrollInItem(paf::ui::EventListener *listener, int32_t type,
 			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnImageSizeLoaded(const char *url, int32_t result,
-			       paf::intrusive_ptr<paf::graph::Surface> surf, int32_t imgIndex);
+			       const paf::intrusive_ptr<paf::graph::Surface> &surf, int32_t imgIndex);
 	void OnImageTexLoaded(const char *url, int32_t result,
-			      paf::intrusive_ptr<paf::graph::Surface> surf, int32_t itemIndex);
+			      const paf::intrusive_ptr<paf::graph::Surface> &surf, int32_t itemIndex);
 	void OnLayoutFinished(paf::ui::EventListener *listener, int32_t type,
 			      paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 

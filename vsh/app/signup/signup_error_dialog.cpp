@@ -99,246 +99,151 @@ using namespace paf::ui;
 #define SIGNUP_EV_ERR_PW_RULE			30705
 #define SIGNUP_EV_ERR_PW_MISMATCH		30707
 
-static const math::v4 s_errorDialogBgColor(0.15f, 0.13f, 0.26f, 1.0f);
+extern const math::v4 s_errorDialogBgColor(0.15f, 0.13f, 0.26f, 1.0f);
+
+static math::v4 UnpackColorRGBA(uint32_t rgba)
+{
+	uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+	return math::v4(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+			  vdupq_n_f32(1.0f / 255.0f))));
+}
 
 static void SignupErrorLookupMessage(int32_t errorCode, wstring *outMessage)
 {
 	IDParam msgId;
 	msgId.SetIDHash(0);
 
-	if (errorCode > static_cast<int32_t>(0x80551004U)) {
-		if (errorCode > static_cast<int32_t>(0x81000000U)) {
-			if (errorCode <= static_cast<int32_t>(0x8100000DU)) {
-				switch (errorCode) {
-				case static_cast<int32_t>(0x81000001U):
-					msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_INFO);
-					break;
-				case static_cast<int32_t>(0x81000002U):
-					msgId.SetIDHash(RCO_MSG_ERROR_NOT_ELIGIBLE);
-					break;
-				case static_cast<int32_t>(0x81000003U):
-					msgId.SetIDHash(RCO_MSG_ERROR_WRONG_EMAIL);
-					break;
-				case static_cast<int32_t>(0x81000004U):
-					msgId.SetIDHash(RCO_MSG_REENTER_PW_CONDITIONS);
-					break;
-				case static_cast<int32_t>(0x81000005U):
-					msgId.SetIDHash(RCO_MSG_PW_NOTICE4);
-					break;
-				case static_cast<int32_t>(0x81000006U):
-					msgId.SetIDHash(RCO_MSG_PW_NOTICE6);
-					break;
-				case static_cast<int32_t>(0x81000007U):
-					msgId.SetIDHash(RCO_MSG_ERROR_INVALID_CHAR);
-					break;
-				case static_cast<int32_t>(0x81000008U):
-					msgId.SetIDHash(RCO_MSG_REENTER_ONLINE_ID_CONDITIONS);
-					break;
-				case static_cast<int32_t>(0x81000009U):
-					msgId.SetIDHash(RCO_MSG_ERROR_SERVER_DISCONNECT);
-					break;
-				case static_cast<int32_t>(0x8100000AU):
-					msgId.SetIDHash(RCO_MSG_ERROR_KR_DEVICE_LIMIT);
-					break;
-				case static_cast<int32_t>(0x8100000BU):
-					break;
-				case static_cast<int32_t>(0x8100000CU):
-					msgId.SetIDHash(RCO_MSG_ERROR_SERVICE_UNAVAIL_COUNTRY);
-					break;
-				case static_cast<int32_t>(0x8100000DU):
-					msgId.SetIDHash(RCO_MSG_ERROR_WRONG_ID_OR_PW_LOCAL);
-					break;
-				}
-			}
-		} else if (errorCode <= static_cast<int32_t>(0x8055107DU)) {
-			switch (errorCode) {
-			case static_cast<int32_t>(0x80551005U):
-				msgId.SetIDHash(RCO_MSG_ERROR_SERVER_TIMEOUT);
-				break;
-			case static_cast<int32_t>(0x80551006U):
-			case static_cast<int32_t>(0x80551007U):
-			case static_cast<int32_t>(0x80551008U):
-			case static_cast<int32_t>(0x80551009U):
-			case static_cast<int32_t>(0x8055100AU):
-			case static_cast<int32_t>(0x8055100BU):
-			case static_cast<int32_t>(0x8055100CU):
-			case static_cast<int32_t>(0x8055100DU):
-			case static_cast<int32_t>(0x8055100EU):
-			case static_cast<int32_t>(0x8055100FU):
-			case static_cast<int32_t>(0x80551010U):
-			case static_cast<int32_t>(0x80551011U):
-			case static_cast<int32_t>(0x80551012U):
-			case static_cast<int32_t>(0x80551013U):
-			case static_cast<int32_t>(0x80551015U):
-			case static_cast<int32_t>(0x80551016U):
-			case static_cast<int32_t>(0x80551017U):
-			case static_cast<int32_t>(0x80551018U):
-			case static_cast<int32_t>(0x80551019U):
-			case static_cast<int32_t>(0x8055101AU):
-			case static_cast<int32_t>(0x8055101EU):
-			case static_cast<int32_t>(0x8055101FU):
-			case static_cast<int32_t>(0x80551020U):
-			case static_cast<int32_t>(0x80551021U):
-			case static_cast<int32_t>(0x80551022U):
-			case static_cast<int32_t>(0x80551023U):
-			case static_cast<int32_t>(0x80551024U):
-			case static_cast<int32_t>(0x80551025U):
-			case static_cast<int32_t>(0x80551026U):
-			case static_cast<int32_t>(0x80551028U):
-			case static_cast<int32_t>(0x80551029U):
-			case static_cast<int32_t>(0x8055102EU):
-			case static_cast<int32_t>(0x8055102FU):
-			case static_cast<int32_t>(0x80551030U):
-			case static_cast<int32_t>(0x80551031U):
-			case static_cast<int32_t>(0x80551033U):
-			case static_cast<int32_t>(0x80551034U):
-			case static_cast<int32_t>(0x80551035U):
-			case static_cast<int32_t>(0x80551036U):
-			case static_cast<int32_t>(0x80551037U):
-			case static_cast<int32_t>(0x80551038U):
-			case static_cast<int32_t>(0x80551039U):
-			case static_cast<int32_t>(0x8055103AU):
-			case static_cast<int32_t>(0x8055103BU):
-			case static_cast<int32_t>(0x8055103CU):
-			case static_cast<int32_t>(0x8055103DU):
-			case static_cast<int32_t>(0x8055103EU):
-			case static_cast<int32_t>(0x8055103FU):
-			case static_cast<int32_t>(0x80551040U):
-			case static_cast<int32_t>(0x80551043U):
-			case static_cast<int32_t>(0x80551045U):
-			case static_cast<int32_t>(0x8055104AU):
-			case static_cast<int32_t>(0x8055104DU):
-			case static_cast<int32_t>(0x8055104FU):
-			case static_cast<int32_t>(0x80551053U):
-			case static_cast<int32_t>(0x80551054U):
-			case static_cast<int32_t>(0x80551055U):
-			case static_cast<int32_t>(0x80551057U):
-			case static_cast<int32_t>(0x80551059U):
-			case static_cast<int32_t>(0x8055105BU):
-			case static_cast<int32_t>(0x8055105CU):
-			case static_cast<int32_t>(0x8055105DU):
-			case static_cast<int32_t>(0x8055105FU):
-			case static_cast<int32_t>(0x80551060U):
-			case static_cast<int32_t>(0x80551061U):
-			case static_cast<int32_t>(0x80551062U):
-			case static_cast<int32_t>(0x80551063U):
-			case static_cast<int32_t>(0x80551065U):
-			case static_cast<int32_t>(0x80551066U):
-			case static_cast<int32_t>(0x80551067U):
-			case static_cast<int32_t>(0x80551068U):
-			case static_cast<int32_t>(0x80551069U):
-			case static_cast<int32_t>(0x8055106AU):
-			case static_cast<int32_t>(0x8055106BU):
-			case static_cast<int32_t>(0x8055106CU):
-			case static_cast<int32_t>(0x8055106DU):
-			case static_cast<int32_t>(0x8055106EU):
-			case static_cast<int32_t>(0x8055106FU):
-			case static_cast<int32_t>(0x80551070U):
-			case static_cast<int32_t>(0x80551071U):
-			case static_cast<int32_t>(0x80551072U):
-			case static_cast<int32_t>(0x80551073U):
-			case static_cast<int32_t>(0x80551074U):
-			case static_cast<int32_t>(0x80551075U):
-			case static_cast<int32_t>(0x80551076U):
-			case static_cast<int32_t>(0x80551077U):
-			case static_cast<int32_t>(0x80551078U):
-			case static_cast<int32_t>(0x80551079U):
-			case static_cast<int32_t>(0x8055107AU):
-			case static_cast<int32_t>(0x8055107BU):
-			case static_cast<int32_t>(0x8055107CU):
-				break;
-			case static_cast<int32_t>(0x80551014U):
-				msgId.SetIDHash(RCO_MSG_ERROR_WRONG_SIGNIN_ID_PW);
-				break;
-			case static_cast<int32_t>(0x8055101BU):
-			case static_cast<int32_t>(0x8055101CU):
-				msgId.SetIDHash(RCO_MSG_ERROR_ACCOUNT_SUSPENDED);
-				break;
-			case static_cast<int32_t>(0x8055101DU):
-				msgId.SetIDHash(RCO_MSG_ERROR_DEVICE_SUSPENDED);
-				break;
-			case static_cast<int32_t>(0x80551027U):
-			case static_cast<int32_t>(0x8055102DU):
-			case static_cast<int32_t>(0x80551056U):
-				msgId.SetIDHash(RCO_MSG_ERROR_CC_CANNOT_USE);
-				break;
-			case static_cast<int32_t>(0x8055102AU):
-			case static_cast<int32_t>(0x80551041U):
-				msgId.SetIDHash(RCO_MSG_ERROR_ADDRESS_INVALID);
-				break;
-			case static_cast<int32_t>(0x8055102BU):
-				msgId.SetIDHash(RCO_MSG_ERROR_CC_INVALID);
-				break;
-			case static_cast<int32_t>(0x8055102CU):
-				msgId.SetIDHash(RCO_MSG_ERROR_CC_EXPIRED);
-				break;
-			case static_cast<int32_t>(0x80551032U):
-			case static_cast<int32_t>(0x80551058U):
-				msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_PSN);
-				break;
-			case static_cast<int32_t>(0x80551042U):
-			case static_cast<int32_t>(0x80551046U):
-			case static_cast<int32_t>(0x80551047U):
-			case static_cast<int32_t>(0x80551050U):
-				msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_INFO);
-				break;
-			case static_cast<int32_t>(0x80551044U):
-				msgId.SetIDHash(RCO_MSG_SIGNIN_ID_UNAVAILABLE);
-				break;
-			case static_cast<int32_t>(0x80551048U):
-				msgId.SetIDHash(RCO_MSG_ONLINE_ID_ALREADY_USED);
-				break;
-			case static_cast<int32_t>(0x80551049U):
-				msgId.SetIDHash(RCO_MSG_ONLINE_ID_UNAVAILABLE);
-				break;
-			case static_cast<int32_t>(0x8055104BU):
-				msgId.SetIDHash(RCO_MSG_ERROR_MAX_ASSOCIATED);
-				break;
-			case static_cast<int32_t>(0x8055104CU):
-				msgId.SetIDHash(RCO_MSG_ERROR_MAX_LINKED);
-				break;
-			case static_cast<int32_t>(0x8055104EU):
-				msgId.SetIDHash(RCO_MSG_ERROR_RRN_KR);
-				break;
-			case static_cast<int32_t>(0x80551051U):
-				msgId.SetIDHash(RCO_MSG_ERROR_SIGNIN_ID_NOT_FOUND);
-				break;
-			case static_cast<int32_t>(0x80551052U):
-				msgId.SetIDHash(RCO_MSG_ERROR_COUNTRY_MISMATCH);
-				break;
-			case static_cast<int32_t>(0x8055105AU):
-				msgId.SetIDHash(RCO_MSG_ERROR_CC_REJECTED);
-				break;
-			case static_cast<int32_t>(0x8055105EU):
-				msgId.SetIDHash(RCO_MSG_ERROR_MASTER_ACTION_REQ);
-				break;
-			case static_cast<int32_t>(0x80551064U):
-				msgId.SetIDHash(RCO_MSG_ERROR_MASTER_PW_CHANGED);
-				break;
-			case static_cast<int32_t>(0x8055107DU):
-				msgId.SetIDHash(RCO_MSG_ERROR_SERVICE_UNAVAIL_COUNTRY);
-				break;
-			default:
-				abort();
-			}
-		}
-	} else if (errorCode > static_cast<int32_t>(0x80550F16U)) {
-		if (errorCode == static_cast<int32_t>(0x80550F93U))
-			msgId.SetIDHash(RCO_MSG_ERROR_INVALID_CHAR);
-	} else if (errorCode > static_cast<int32_t>(0x80550F15U)) {
+	switch (errorCode) {
+	case static_cast<int32_t>(0x80550F16U):
 		msgId.SetIDHash(RCO_MSG_ERROR_SERVICE_MAINTENANCE);
+		break;
+	case static_cast<int32_t>(0x80551005U):
+		msgId.SetIDHash(RCO_MSG_ERROR_SERVER_TIMEOUT);
+		break;
+	case static_cast<int32_t>(0x8055101BU):
+	case static_cast<int32_t>(0x8055101CU):
+		msgId.SetIDHash(RCO_MSG_ERROR_ACCOUNT_SUSPENDED);
+		break;
+	case static_cast<int32_t>(0x8055101DU):
+		msgId.SetIDHash(RCO_MSG_ERROR_DEVICE_SUSPENDED);
+		break;
+	case static_cast<int32_t>(0x80551042U):
+	case static_cast<int32_t>(0x80551046U):
+	case static_cast<int32_t>(0x80551047U):
+	case static_cast<int32_t>(0x80551050U):
+		msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_INFO);
+		break;
+	case static_cast<int32_t>(0x80551014U):
+		msgId.SetIDHash(RCO_MSG_ERROR_WRONG_SIGNIN_ID_PW);
+		break;
+	case static_cast<int32_t>(0x8055104EU):
+		msgId.SetIDHash(RCO_MSG_ERROR_RRN_KR);
+		break;
+	case static_cast<int32_t>(0x80550F93U):
+		msgId.SetIDHash(RCO_MSG_ERROR_INVALID_CHAR);
+		break;
+	case static_cast<int32_t>(0x80551048U):
+		msgId.SetIDHash(RCO_MSG_ONLINE_ID_ALREADY_USED);
+		break;
+	case static_cast<int32_t>(0x80551049U):
+		msgId.SetIDHash(RCO_MSG_ONLINE_ID_UNAVAILABLE);
+		break;
+	case static_cast<int32_t>(0x80551044U):
+		msgId.SetIDHash(RCO_MSG_SIGNIN_ID_UNAVAILABLE);
+		break;
+	case static_cast<int32_t>(0x80551041U):
+		msgId.SetIDHash(RCO_MSG_ERROR_ADDRESS_INVALID);
+		break;
+	case static_cast<int32_t>(0x8055104CU):
+		msgId.SetIDHash(RCO_MSG_ERROR_MAX_LINKED);
+		break;
+	case static_cast<int32_t>(0x80551051U):
+		msgId.SetIDHash(RCO_MSG_ERROR_SIGNIN_ID_NOT_FOUND);
+		break;
+	case static_cast<int32_t>(0x8055104BU):
+		msgId.SetIDHash(RCO_MSG_ERROR_MAX_ASSOCIATED);
+		break;
+	case static_cast<int32_t>(0x80551052U):
+		msgId.SetIDHash(RCO_MSG_ERROR_COUNTRY_MISMATCH);
+		break;
+	case static_cast<int32_t>(0x80551027U):
+	case static_cast<int32_t>(0x8055102DU):
+	case static_cast<int32_t>(0x80551056U):
+		msgId.SetIDHash(RCO_MSG_ERROR_CC_CANNOT_USE);
+		break;
+	case static_cast<int32_t>(0x8055102AU):
+		msgId.SetIDHash(RCO_MSG_ERROR_ADDRESS_INVALID);
+		break;
+	case static_cast<int32_t>(0x8055102BU):
+		msgId.SetIDHash(RCO_MSG_ERROR_CC_INVALID);
+		break;
+	case static_cast<int32_t>(0x8055102CU):
+		msgId.SetIDHash(RCO_MSG_ERROR_CC_EXPIRED);
+		break;
+	case static_cast<int32_t>(0x80551032U):
+	case static_cast<int32_t>(0x80551058U):
+		msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_PSN);
+		break;
+	case static_cast<int32_t>(0x8055105AU):
+		msgId.SetIDHash(RCO_MSG_ERROR_CC_REJECTED);
+		break;
+	case static_cast<int32_t>(0x80551064U):
+		msgId.SetIDHash(RCO_MSG_ERROR_MASTER_PW_CHANGED);
+		break;
+	case static_cast<int32_t>(0x8055107DU):
+		msgId.SetIDHash(RCO_MSG_ERROR_SERVICE_UNAVAIL_COUNTRY);
+		break;
+	case static_cast<int32_t>(0x8055105EU):
+		msgId.SetIDHash(RCO_MSG_ERROR_MASTER_ACTION_REQ);
+		break;
+	case static_cast<int32_t>(0x81000001U):
+		msgId.SetIDHash(RCO_MSG_ERROR_CANNOT_USE_INFO);
+		break;
+	case static_cast<int32_t>(0x81000004U):
+		msgId.SetIDHash(RCO_MSG_REENTER_PW_CONDITIONS);
+		break;
+	case static_cast<int32_t>(0x81000008U):
+		msgId.SetIDHash(RCO_MSG_REENTER_ONLINE_ID_CONDITIONS);
+		break;
+	case static_cast<int32_t>(0x81000002U):
+		msgId.SetIDHash(RCO_MSG_ERROR_NOT_ELIGIBLE);
+		break;
+	case static_cast<int32_t>(0x81000003U):
+		msgId.SetIDHash(RCO_MSG_ERROR_WRONG_EMAIL);
+		break;
+	case static_cast<int32_t>(0x81000005U):
+		msgId.SetIDHash(RCO_MSG_PW_NOTICE4);
+		break;
+	case static_cast<int32_t>(0x81000006U):
+		msgId.SetIDHash(RCO_MSG_PW_NOTICE6);
+		break;
+	case static_cast<int32_t>(0x81000007U):
+		msgId.SetIDHash(RCO_MSG_ERROR_INVALID_CHAR);
+		break;
+	case static_cast<int32_t>(0x81000009U):
+		msgId.SetIDHash(RCO_MSG_ERROR_SERVER_DISCONNECT);
+		break;
+	case static_cast<int32_t>(0x8100000AU):
+		msgId.SetIDHash(RCO_MSG_ERROR_KR_DEVICE_LIMIT);
+		break;
+	case static_cast<int32_t>(0x8100000CU):
+		msgId.SetIDHash(RCO_MSG_ERROR_SERVICE_UNAVAIL_COUNTRY);
+		break;
+	case static_cast<int32_t>(0x8100000DU):
+		msgId.SetIDHash(RCO_MSG_ERROR_WRONG_ID_OR_PW_LOCAL);
+		break;
 	}
 
 	const wchar_t *text = SignupGetString(msgId);
 	outMessage->assign(text);
 }
-
 static void SignupErrorAddNoticeItem(Widget *parent, const IDParam &msgId,
 				     bool addRightMargin, int32_t highlight, bool inDialog)
 {
 	IDParam tplId(inDialog ? RCO_TEMPLATE_ERROR_ITEMIZE_DIALOG : RCO_TEMPLATE_ERROR_ITEMIZE);
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(parent, tplId, tplParam) < 0)
+	int32_t result = SignupTemplateOpen(parent, tplId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	Text *msg = static_cast<Text *>(parent->FindChild(IDParam(RCO_ERROR_ITEMIZE_MSG), 0));
@@ -351,19 +256,21 @@ static void SignupErrorAddNoticeItem(Widget *parent, const IDParam &msgId,
 
 	if (addRightMargin) {
 		AdjustParam *adj = new AdjustParam();
-		if (msg->m_adjust_param != NULL)
-			*adj = *msg->m_adjust_param;
-		else
-			*adj = ScePafWidget_BE1CEA2E;
+		*adj = msg->GetAdjustParam();
 		adj->m_ref_count = 0;
-		adj->m_right_margin = 10.0f;
+		adj->m_bottom_margin = 10.0f;
 		ScePafWidget_55D83675(msg, adj);
 	}
 
 	if (highlight != 0) {
-		math::v4 color(229.0f / 255.0f, 229.0f / 255.0f, 79.0f / 255.0f, 1.0f);
-		msg->SetColor(color, NULL, Widget::ANIM_COLOR | 1, 0, 0.0f, NULL, NULL);
-		mark->SetColor(color, NULL, Widget::ANIM_COLOR | 1, 0, 0.0f, NULL, NULL);
+		{
+			math::v4 color = UnpackColorRGBA(0xFF4F00E5U);
+			msg->SetColor(color, NULL, Widget::ANIM_COLOR | 1, 0, 0.0f, NULL, NULL);
+		}
+		{
+			math::v4 color = UnpackColorRGBA(0xFF4F00E5U);
+			mark->SetColor(color, NULL, Widget::ANIM_COLOR | 1, 0, 0.0f, NULL, NULL);
+		}
 	}
 }
 
@@ -387,8 +294,8 @@ void SignupErrorAddPasswordNotices(Widget *parent, uint32_t flags, bool inDialog
 void SignupErrorBuildContent(Widget *parent, SignupErrorInfo *info, bool inDialog)
 {
 	IDParam tplId(inDialog ? RCO_TEMPLATE_ERROR_DIALOG : RCO_TEMPLATE_ERROR);
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(parent, tplId, tplParam) < 0)
+	int32_t result = SignupTemplateOpen(parent, tplId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	if (info->message.empty())
@@ -398,21 +305,22 @@ void SignupErrorBuildContent(Widget *parent, SignupErrorInfo *info, bool inDialo
 	msg->m_name.SetIDHash(0);
 	msg->SetString(info->message);
 
-	int32_t code = info->errorCode;
-	if (code == static_cast<int32_t>(0x81000004U) || code == static_cast<int32_t>(0x81000008U)) {
+
+	switch (info->errorCode) {
+	case static_cast<int32_t>(0x81000004U):
+	case static_cast<int32_t>(0x81000008U): {
 		AdjustParam *adj = new AdjustParam();
-		if (msg->m_adjust_param != NULL)
-			*adj = *msg->m_adjust_param;
-		else
-			*adj = ScePafWidget_BE1CEA2E;
+		*adj = msg->GetAdjustParam();
 		adj->m_ref_count = 0;
-		adj->m_right_margin = 13.0f;
+		adj->m_bottom_margin = 13.0f;
 		ScePafWidget_55D83675(msg, adj);
 
-		if (code == static_cast<int32_t>(0x81000004U))
+		if (info->errorCode == static_cast<int32_t>(0x81000004U))
 			SignupErrorAddPasswordNotices(parent, info->detailFlags, inDialog);
-		else
+		else if (info->errorCode == static_cast<int32_t>(0x81000008U))
 			SignupErrorAddOnlineIdNotices(parent, info->detailFlags, inDialog);
+		break;
+	}
 	}
 }
 
@@ -428,7 +336,7 @@ public:
 			 Event *e, void *userData);
 	void OnSystemClosed(void *userData);
 
-	ScrollListEdgeHelper m_edgeHelper;
+	SignupScrollListEdgeHelper m_edgeHelper;
 };
 
 class SignupErrorGuiHandler : public CommonGuiDialogHandler {
@@ -508,7 +416,7 @@ void SignupErrorDialog::OpenCustom(SignupErrorInfo *info)
 	if (info->titleId.GetIDHash() != 0) {
 		m_pageId.SetIDHash(RCO_PAGE_ERROR_WITH_TITLE);
 		edgeStyle.SetIDHash(RCO_STYLE_ERROR_TITLE_EDGE);
-		scrollPos = math::v4(-12.0f, -12.0f, 0.0f, 0.0f);
+		scrollPos = math::v4(-12.0f, 0.0f, 0.0f, 0.0f);
 	} else {
 		m_pageId.SetIDHash(RCO_PAGE_ERROR);
 		edgeStyle.SetIDHash(RCO_STYLE_ERROR_EDGE);
@@ -529,21 +437,19 @@ void SignupErrorDialog::OpenCustom(SignupErrorInfo *info)
 	scrollBar->SetAnchor(2, scrollBar->m_anchor_y, scrollBar->m_anchor_z, NULL);
 	scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
 	scrollBar->SetPos(scrollPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-	scrollView->SetScrollBarController(new NoopScrollBarController());
+	scrollView->SetScrollBarController(new SignupNoopScrollBarController());
 	m_edgeHelper.Attach(m_scene->FindChild(IDParam(RCO_SCROLL_VIEW), 0), m_panel,
 			    edgeStyle, math::v4(0.0f, 0.0f, 0.0f, 0.0f),
 			    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 
 	if (info->titleId.GetIDHash() != 0) {
-		Widget *title = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-		SignupSetAutoShrinkText(title, SignupGetString(info->titleId), 0.0f);
+		SignupSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_TITLE), 0),
+					SignupGetString(info->titleId), 0.0f);
 	}
 
-	Widget *scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-	SignupErrorBuildContent(scrollBase, info, true);
+	SignupErrorBuildContent(m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0), info, true);
 
-	Widget *okBtn = m_scene->FindChild(IDParam(RCO_OK_BUTTON), 0);
-	okBtn->AddEventListener(
+	m_scene->FindChild(IDParam(RCO_OK_BUTTON), 0)->AddEventListener(
 		ButtonBase::CB_BTN_DECIDE,
 		new MemberEventListener<SignupErrorDialog>(
 			this, &SignupErrorDialog::OnOkPressed, NULL),
@@ -562,62 +468,59 @@ void SignupErrorDialog::OpenSystem(SignupErrorInfo *info)
 	*(math::v4 *)param.bgColor = s_errorDialogBgColor;
 	*(math::v4 *)param.dimmerColor = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
 	int32_t id = SceCommonGuiDialog_20B141F1(&param);
-	if (id >= 0)
-		m_commonDialogId = id;
+	if (id < 0)
+		return;
+	m_commonDialogId = id;
 }
 
 void SignupErrorDialog::Open(SignupErrorInfo *info, Widget *parentScene)
 {
 	m_parentScene = parentScene;
 
-	int32_t code = info->errorCode;
-	if (code > static_cast<int32_t>(0x81000000U)) {
-		if (code <= static_cast<int32_t>(0x81000008U)) {
-			switch (code) {
-			case static_cast<int32_t>(0x81000002U):
-				SignupEventSend(SIGNUP_EV_ERR_NOT_ELIGIBLE, string(""));
-				break;
-			case static_cast<int32_t>(0x81000003U):
-				SignupEventSend(SIGNUP_EV_ERR_WRONG_EMAIL, string(""));
-				break;
-			case static_cast<int32_t>(0x81000004U):
-				SignupEventSend(SIGNUP_EV_ERR_PW_RULE, string(""));
-				break;
-			case static_cast<int32_t>(0x81000005U):
-				SignupEventSend(SIGNUP_EV_ERR_PW_MISMATCH, string(""));
-				break;
-			case static_cast<int32_t>(0x81000006U):
-			case static_cast<int32_t>(0x81000007U):
-				break;
-			case static_cast<int32_t>(0x81000008U):
-				SignupEventSend(SIGNUP_EV_ERR_ONLINE_ID_RULE, string(""));
-				break;
-			default:
-				abort();
-			}
-		}
-	} else if (code > static_cast<int32_t>(0x80551049U)) {
-		if (code == static_cast<int32_t>(0x8055104EU))
-			SignupEventSend(SIGNUP_EV_ERR_RRN_KR, string(""));
-	} else if (code > static_cast<int32_t>(0x80551047U)) {
-		SignupEventSend(SIGNUP_EV_ERR_ONLINE_ID_UNAVAIL, string(""));
+	switch (info->errorCode) {
+	case static_cast<int32_t>(0x8055104EU):
+		SignupEventSend(SIGNUP_EV_ERR_RRN_KR, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000008U):
+		SignupEventSend(SIGNUP_EV_ERR_ONLINE_ID_RULE, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x80551048U):
+	case static_cast<int32_t>(0x80551049U):
+		SignupEventSend(SIGNUP_EV_ERR_ONLINE_ID_UNAVAIL, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000003U):
+		SignupEventSend(SIGNUP_EV_ERR_WRONG_EMAIL, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000004U):
+		SignupEventSend(SIGNUP_EV_ERR_PW_RULE, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000005U):
+		SignupEventSend(SIGNUP_EV_ERR_PW_MISMATCH, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000002U):
+		SignupEventSend(SIGNUP_EV_ERR_NOT_ELIGIBLE, string((const char *)0, 0));
+		break;
+	case static_cast<int32_t>(0x81000006U):
+	case static_cast<int32_t>(0x81000007U):
+		break;
 	}
 
 	if (info->message.empty())
 		SignupErrorLookupMessage(info->errorCode, &info->message);
 
-	if (!info->message.empty()) {
-		OpenCustom(info);
-	} else if (((static_cast<uint32_t>(info->errorCode) >> 16) & 0xfffU) == 0xDU) {
-		int32_t mode = (sceRegMgrIsBlueScreen(static_cast<uint32_t>(info->errorCode)) == 1)
-				       ? 4
-				       : 5;
-		SceShellUtil_BB54D049(mode, static_cast<uint32_t>(info->errorCode), 0);
+	if (info->message.empty()) {
+		if (((static_cast<uint32_t>(info->errorCode) >> 16) & 0xfffU) == 0xDU) {
+			int32_t mode = (sceRegMgrIsBlueScreen(static_cast<uint32_t>(info->errorCode)) == 1)
+					       ? 4
+					       : 5;
+			SceShellUtil_BB54D049(mode, static_cast<uint32_t>(info->errorCode), 0);
+		} else {
+			OpenSystem(info);
+		}
 	} else {
-		OpenSystem(info);
+		OpenCustom(info);
 	}
-
-	PrepareAndShow(true);
+	SignupDialogBase::PrepareAndShow(true);
 }
 
 void SignupErrorDialogInit()
@@ -638,7 +541,16 @@ void SignupErrorDialogClose()
 
 int32_t SignupErrorDialogShow(SignupErrorInfo *info, Widget *parentScene, Callback0 *callback)
 {
-	CloseErrorDialog(true);
+	if (s_errorDialog != NULL) {
+		s_errorDialog->Close(true);
+		delete s_errorDialog;
+		s_errorDialog = NULL;
+		if (s_errorCallback != NULL) {
+			Callback0 *cb = s_errorCallback;
+			s_errorCallback = NULL;
+			delete cb;
+		}
+	}
 	SignupCommonDialogDismiss(-2);
 
 	SignupErrorDialog *dlg = new SignupErrorDialog();

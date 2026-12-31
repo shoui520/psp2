@@ -23,6 +23,10 @@ public:
 	static void Destroy();
 	static void StartInstance();
 	static void StopInstance();
+	static paf::Plugin *GetPlugin()
+	{
+		return s_instance != NULL ? s_instance->m_plugin : NULL;
+	}
 	static int32_t GetCurrentTick(paf::rtc::Tick *tick);
 	static int32_t GetCurrentDateTime(paf::rtc::DateTime *date);
 	static bool IsFlagSet();

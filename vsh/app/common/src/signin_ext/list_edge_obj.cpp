@@ -45,10 +45,6 @@ ListEdgeObj::ListEdgeObj(const DrawStyle &style)
 	SetShader(ListEdgeShaderGet());
 }
 
-ListEdgeObj::~ListEdgeObj()
-{
-}
-
 void ListEdgeObj::SetBasePlane(const math::v2 &pos, const math::v2 &size)
 {
 	m_basePos = pos;
@@ -66,27 +62,48 @@ void ListEdgeObj::OnDraw(const math::matrix &parent, uint32_t color, float alpha
 		uint32_t divMode = m_divide != NULL ? m_divide->m_div_mode
 						    : m_tex_surface[0]->GetDivideMode();
 
-		if (divMode == 6 || divMode == 7 || divMode == 8 || divMode == 9) {
+		if (divMode == 8 || divMode == 9 || divMode == 7 || divMode == 6) {
 			math::v2 ratioH;
 			math::v2 ratioV;
 			math::v2 stretchRatio;
 
 			if (m_divide != NULL) {
 				ratioH = m_divide->m_div_border_ratio_h;
+			} else {
+				math::v2 tmpH;
+				math::v2 unused;
+				ScePafGraphics_AFAE7807(m_tex_surface[0].get(), &tmpH, &unused);
+				ratioH = tmpH;
+			}
+			if (m_divide != NULL) {
 				ratioV = m_divide->m_div_border_ratio_v;
-				stretchRatio = m_divide->m_div_ratio_stretch;
 			} else {
 				math::v2 unused;
-				ScePafGraphics_AFAE7807(m_tex_surface[0].get(), &ratioH, &unused);
-				ScePafGraphics_AFAE7807(m_tex_surface[0].get(), &unused, &ratioV);
-				m_tex_surface[0]->GetDivideStretchRatio(stretchRatio);
+				math::v2 tmpV;
+				ScePafGraphics_AFAE7807(m_tex_surface[0].get(), &unused, &tmpV);
+				ratioV = tmpV;
+			}
+			if (m_divide != NULL) {
+				stretchRatio = m_divide->m_div_ratio_stretch;
+			} else {
+				math::v2 tmpS;
+				m_tex_surface[0]->GetDivideStretchRatio(tmpS);
+				stretchRatio = tmpS;
 			}
 
 			uint32_t mappedMode;
-			if (divMode > 7)
-				mappedMode = (divMode <= 8) ? 1U : 2U;
-			else
-				mappedMode = 3U;
+			switch (divMode) {
+			case 6:
+			case 7:
+				mappedMode = 3;
+				break;
+			case 8:
+				mappedMode = 1;
+				break;
+			case 9:
+				mappedMode = 2;
+				break;
+			}
 
 			if (m_divide == NULL) {
 				m_divide = new PlaneDivide();
@@ -161,29 +178,30 @@ void ListEdgeObj::UpdateLayout()
 	else if (surf != NULL)
 		divMode = surf->GetDivideMode();
 
-	math::v2 regOffset(0.0f, 0.0f);
-	math::v2 regScale(1.0f, 1.0f);
-	if (m_tex_region != NULL) {
-		regOffset = math::v2(m_tex_region->extract_x(), m_tex_region->extract_y());
-		regScale = math::v2(m_tex_region->extract_z(), m_tex_region->extract_w());
-	}
+	using sce::Vectormath::Simd::Aos::Vector2;
+	using sce::Vectormath::Simd::Aos::Vector4;
+	using sce::Vectormath::Simd::Aos::mulPerElem;
+	using sce::Vectormath::Simd::Aos::recipPerElem;
 
-	if (divMode == 0) {
-		float invBaseX = 1.0f / m_baseSize.extract_x();
-		float invBaseY = 1.0f / m_baseSize.extract_y();
-		float ox = (m_baseSize.extract_x() - m_size.extract_x()) * 0.5f -
-			   (m_basePos.extract_x() - m_pos.extract_x());
-		float oy = (m_baseSize.extract_y() - m_size.extract_y()) * 0.5f +
-			   (m_basePos.extract_y() - m_pos.extract_y());
-		float offsetU = regOffset.extract_x() + regScale.extract_x() * (ox * invBaseX);
-		float offsetV = regOffset.extract_y() + regScale.extract_y() * (oy * invBaseY);
-		float us = regScale.extract_x() * (m_size.extract_x() * invBaseX);
-		float vs = regScale.extract_y() * (m_size.extract_y() * invBaseY);
-		m_customTexRegion = math::v4(offsetU, offsetV, us, vs);
-	} else {
-		m_customTexRegion = math::v4(regOffset.extract_x(), regOffset.extract_y(),
-					     regScale.extract_x(), regScale.extract_y());
+	Vector2 regOffset(0.0f, 0.0f);
+	Vector2 regScale(1.0f, 1.0f);
+	if (m_tex_region != NULL) {
+		regOffset = Vector2(m_tex_region->extract_x(), m_tex_region->extract_y());
+		regScale = Vector2(m_tex_region->extract_z(), m_tex_region->extract_w());
 	}
+	if (divMode != 0) {
+		m_customTexRegion = math::v4(Vector4(regOffset, regScale));
+		return;
+	}
+	Vector2 baseSize = m_baseSize.getImpl();
+	Vector2 sizeXY = m_size.getImpl().getXY();
+	Vector2 invBase = recipPerElem(baseSize);
+	Vector2 delta = (baseSize - sizeXY) * 0.5f
+		+ mulPerElem(Vector2(-1.0f, 1.0f),
+			     m_basePos.getImpl() - m_pos.getImpl().getXY());
+	Vector2 texOffset = regOffset + mulPerElem(regScale, mulPerElem(delta, invBase));
+	Vector2 texScale = mulPerElem(regScale, mulPerElem(sizeXY, invBase));
+	m_customTexRegion = math::v4(Vector4(texOffset, texScale));
 }
 
 float ListEdgeObj::InterpolateTexCoord(float pos, const float *positions, const float *texCoords,
@@ -227,10 +245,10 @@ void ListEdgeObj::UpdateDivVerticesPosition()
 
 	int32_t countX = 2;
 	int32_t countY = 2;
-	float outPosX[4] = { minX, maxX, maxX, maxX };
-	float outPosY[4] = { maxY, minY, minY, minY };
 	float outTexU[4] = { 0.0f, 1.0f, 1.0f, 1.0f };
 	float outTexV[4] = { 0.0f, 1.0f, 1.0f, 1.0f };
+	float outPosX[4] = { minX, maxX, maxX, maxX };
+	float outPosY[4] = { maxY, minY, minY, minY };
 
 	Surface *surf = m_tex_surface[0].get();
 	if (surf != NULL) {
@@ -252,15 +270,11 @@ void ListEdgeObj::UpdateDivVerticesPosition()
 		float refTexU[4] = { 0.0f, 1.0f, 1.0f, 1.0f };
 
 		if (divMode != 1) {
-			float bLeft = ratioH.extract_x() * (m_div_border_scale * (float)surf->GetWidth());
-			float bRight = ratioH.extract_y() * (m_div_border_scale * (float)surf->GetWidth());
-			if (baseW < bLeft + bRight) {
-				float s = baseW / (bLeft + bRight);
-				bLeft *= s;
-				bRight *= s;
-			}
-			float innerLeft = (bLeft - baseW * 0.5f) + relX;
-			float innerRight = (baseW * 0.5f - bRight) + relX;
+			math::v2 bordersH = ratioH * (m_div_border_scale * (float)m_tex_surface[0]->GetWidth());
+			if (baseW < bordersH.extract_x() + bordersH.extract_y())
+				bordersH = bordersH * (baseW / (bordersH.extract_x() + bordersH.extract_y()));
+			float innerLeft = (bordersH.extract_x() - baseW * 0.5f) + relX;
+			float innerRight = (baseW * 0.5f - bordersH.extract_y()) + relX;
 			countX = 4;
 			outTexU[1] = 0.0f;
 			outPosX[1] = minX;
@@ -287,15 +301,11 @@ void ListEdgeObj::UpdateDivVerticesPosition()
 		float refTexV[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
 
 		if (divMode != 2) {
-			float bTop = ratioV.extract_x() * (m_div_border_scale * (float)surf->GetHeight());
-			float bBottom = ratioV.extract_y() * (m_div_border_scale * (float)surf->GetHeight());
-			if (baseH < bTop + bBottom) {
-				float s = baseH / (bTop + bBottom);
-				bTop *= s;
-				bBottom *= s;
-			}
-			float innerBottom = relY + (bBottom - baseH * 0.5f);
-			float innerTop = relY + (baseH * 0.5f - bTop);
+			math::v2 bordersV = ratioV * (m_div_border_scale * (float)m_tex_surface[0]->GetHeight());
+			if (baseH < bordersV.extract_x() + bordersV.extract_y())
+				bordersV = bordersV * (baseH / (bordersV.extract_x() + bordersV.extract_y()));
+			float innerBottom = relY + (bordersV.extract_y() - baseH * 0.5f);
+			float innerTop = relY + (baseH * 0.5f - bordersV.extract_x());
 			countY = 4;
 			outPosY[1] = maxY;
 			outTexV[1] = 0.0f;
@@ -327,12 +337,13 @@ void ListEdgeObj::UpdateDivVerticesPosition()
 	DivVertex *verts = (DivVertex *)m_div_vertices->m_buffer->m_memory->m_addr;
 	int32_t rowBase = 0;
 	for (int32_t y = 0; y < countY; ++y) {
-		DivVertex *row = verts + rowBase;
+		DivVertex *v = verts + rowBase;
 		for (int32_t x = 0; x < countX; ++x) {
-			row[x].x = outPosX[x];
-			row[x].y = outPosY[y];
-			row[x].u = outTexU[x];
-			row[x].v = outTexV[y];
+			v->x = outPosX[x];
+			v->y = outPosY[y];
+			v->u = outTexU[x];
+			v->v = outTexV[y];
+			++v;
 		}
 		rowBase += countX;
 	}

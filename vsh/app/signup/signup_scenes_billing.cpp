@@ -53,67 +53,41 @@ using namespace paf::ui;
 #define EVENT_VERIFY_BILLING_ENTER	31802
 #define EVENT_VERIFY_BILLING_SKIP	31803
 
-vector<SignupScrollEntry> g_signupScrollHistory;
+SignupScrollHistory::SignupScrollHistory()
+{
+}
+
+SignupScrollHistory::~SignupScrollHistory()
+{
+}
+
+SignupScrollHistory g_signupScrollHistory;
 
 static inline void ShowBillingError(Widget *root, int32_t errorCode, Callback0 *onClosed)
 {
-	SignupErrorInfo info;
-	info.titleId = IDParam(0U);
-	info.errorCode = errorCode;
-	info.detailFlags = 0;
+	SignupErrorInfo info(paf::IDParam(), errorCode, 0);
 	SignupErrorDialogShow(&info, root, onClosed);
 }
 
-static void ScrollRowIntoView(Widget *root, Widget *rowWidget)
-{
-	if (root == NULL || rowWidget == NULL)
-		return;
-	Widget *scrollBase = root->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-	if (scrollBase == NULL)
-		return;
-	ScrollViewBase *scrollView = static_cast<ScrollViewBase *>(scrollBase->m_parent);
-	if (scrollView == NULL)
-		return;
 
-	math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-	math::v4 center = rowWidget->GetPosCenter(0, scrollBase, zero);
-	const math::v4 *rowSize = rowWidget->GetSize(0);
-	const math::v4 *viewSize = scrollView->GetSize(0);
-	const math::v4 *baseSize = scrollBase->GetSize(0);
-
-	float targetY = center.extract_y() + (rowSize->extract_y() * 0.5f);
-	float upper = (viewSize->extract_y() * 0.5f) - baseSize->extract_y();
-	if (upper > targetY)
-		targetY = upper;
-	float lower = baseSize->extract_y() * -0.5f;
-	if (lower > targetY)
-		lower = targetY;
-
-	Timer *timer = new Timer(200.0f);
-	scrollView->SetViewFocus(math::v2(0.0f, lower), timer, true, true);
-}
 
 /* ---- BillingScene (0x8100e0a8..0x8100f0a8) ---- */
 
 class BillingScene : public SignupPageScene {
 public:
-	BillingScene()
-		: SignupPageScene(IDParam(RCO_PAGE_BILLING)),
-		  m_billing(NULL)
-	{
-	}
+	BillingScene();
 
 	virtual ~BillingScene() {}
 
 	virtual void Finish()
 	{
-		SignupImageClearAll();
+		m_cardRow.ClearImages();
 		SignupPageScene::Finish();
 	}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_BILLING_ENTER, string());
+		SignupEventSend(EVENT_BILLING_ENTER, string((const char *)0, 0));
 		m_billing = g_signupBilling;
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_CREATE_SUB_ACCOUNT), false);
@@ -121,62 +95,60 @@ public:
 		Callback1<int32_t> *onNav = new MemberCallback1<BillingScene, int32_t>(
 			this, &BillingScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
 
+		m_footerLinkOffset = -12.0f;
+		m_hasFooterLink = 1;
 
-		Widget *ccFrame = m_scene->FindChild(IDParam(RCO_FRAME_CC), 0);
-		Callback2<int32_t, int32_t> *onCardType =
+		m_cardRow.Setup(
+			m_scene->FindChild(IDParam(RCO_FRAME_CC), 0),
+			&m_billing->m_card,
 			new MemberCallback2<BillingScene, int32_t, int32_t>(
-				this, &BillingScene::OnCardTypeChanged);
-		Callback2<int32_t, const wchar_t *> *onCardText =
-			new MemberCallback2<BillingScene, int32_t, const wchar_t *>(
-				this, &BillingScene::OnCardTextChanged);
-		Callback2<int32_t, CardDateField *> *onCardDate =
+				this, &BillingScene::OnCardTypeChanged),
+			new SignupCardTextCallback<BillingScene>(
+				this, &BillingScene::OnCardTextChanged),
 			new MemberCallback2<BillingScene, int32_t, CardDateField *>(
-				this, &BillingScene::OnCardDateChanged);
-		m_cardRow.Setup(ccFrame, &m_billing->m_card,
-				onCardType, onCardText, onCardDate, false);
+				this, &BillingScene::OnCardDateChanged),
+			false);
 
-		Widget *addrFrame = m_scene->FindChild(IDParam(RCO_FRAME_ADDRESS), 0);
-		Callback2<int32_t, const wchar_t *> *onAddrText =
-			new MemberCallback2<BillingScene, int32_t, const wchar_t *>(
-				this, &BillingScene::OnAddressTextChanged);
-		Callback2<int32_t, int32_t> *onAddrList =
-			new MemberCallback2<BillingScene, int32_t, int32_t>(
-				this, &BillingScene::OnAddressListChanged);
-		Callback0 *onLookup = new MemberCallback0<BillingScene>(
-			this, &BillingScene::OnPostalLookupPressed);
-		m_addressRow.Setup(addrFrame, &m_billing->m_address,
-				   onAddrText, onAddrList, onLookup, false);
+		m_addressRow.Setup(
+			m_scene->FindChild(IDParam(RCO_FRAME_ADDRESS), 0),
+			&m_billing->m_address,
+			new SignupAddressTextCallback<BillingScene>(
+				this, &BillingScene::OnAddressTextChanged),
+			new SignupAddressListCallback<BillingScene>(
+				this, &BillingScene::OnAddressListChanged),
+			new SignupAddressLookupCallback<BillingScene>(
+				this, &BillingScene::OnPostalLookupPressed),
+			false);
 
 		Widget *saveFrame = m_scene->FindChild(IDParam(RCO_FRAME_SAVE), 0);
-		Callback1<bool> *onSave = new MemberCallback1<BillingScene, bool>(
-			this, &BillingScene::OnSaveChanged);
 		m_saveRow.Setup(saveFrame, IDParam(RCO_MSG_SAVE_BILLING),
-				&m_billing->m_saveFlag, onSave, true);
+				&m_billing->m_saveFlag,
+				new MemberCallback1<BillingScene, bool>(
+					this, &BillingScene::OnSaveChanged),
+				true);
 		m_saveRow.Refresh();
 
-		if (g_signupRegion != NULL && !g_signupRegion->m_subtitle.empty()) {
-			Plugin::TemplateOpenParam openParam;
-			if (SignupTemplateOpen(saveFrame, IDParam(RCO_TEMPLATE_FRAME_DESC),
-					       openParam) >= 0) {
+		const wchar_t *subtitle = g_signupRegion->m_subtitle.c_str();
+		if (subtitle[0] != 0) {
+			int32_t result = SignupTemplateOpen(
+				saveFrame, IDParam(RCO_TEMPLATE_FRAME_DESC),
+				Plugin::TemplateOpenParam());
+			if (result >= 0) {
 				Widget *descWidget =
 					saveFrame->FindChild(IDParam(RCO_FRAME_DESC), 0);
 				if (descWidget != NULL)
-					descWidget->SetString(g_signupRegion->m_subtitle);
+					descWidget->SetString(wstring(subtitle));
 			}
 		}
 
 		UpdateNextEnabled(false);
 
-		if (g_signupScrollHistory.empty()) {
-			Widget *methodBase = m_scene->FindChild(IDParam(RCO_CC_ITEM_METHOD_BASE), 0);
-			if (methodBase != NULL) {
-				Widget *child = methodBase->GetChild(1);
-				if (child != NULL)
-					child->SetFocus(NULL);
-			}
+		if (g_signupScrollHistory.m_entries.empty()) {
+			m_scene->FindChild(IDParam(RCO_CC_ITEM_METHOD_BASE), 0)
+				->GetChild(1)->SetFocus(NULL);
 		}
 	}
 
@@ -184,7 +156,7 @@ public:
 	{
 		bool valid = (m_billing->m_card.m_status != 2) &&
 			     (m_billing->m_address.m_status != 2);
-		m_naviBar.SetButtonEnabled(1, valid, immediate);
+		m_naviBar.SetNextFocusable(valid, immediate);
 	}
 
 	void OnCardTypeChanged(int32_t fieldIndex, int32_t index, void *userData)
@@ -206,8 +178,7 @@ public:
 	void OnCardDateChanged(int32_t fieldIndex, CardDateField *date, void *userData)
 	{
 		(void)userData;
-		m_billing->m_card.SetDateField(fieldIndex,
-					       (date != NULL) ? date->m_year.m_value : -1);
+		m_billing->m_card.SetDateField(fieldIndex, *date);
 		m_cardRow.Refresh();
 		UpdateNextEnabled(true);
 	}
@@ -232,11 +203,10 @@ public:
 	{
 		(void)userData;
 		AddressFieldBase *field = m_billing->m_address.GetField(5);
-		if (field == NULL || field->IsEmpty())
+		if (field->IsEmpty())
 			return;
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<BillingScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<BillingScene>(
 			this, &BillingScene::OnPostalLookupDone);
 		SignupTaskStart(new Commerce2PostalLookupTask(onDone));
 	}
@@ -262,9 +232,8 @@ public:
 	{
 		(void)userData;
 		if (button == 1) {
-			wstring emptyMsg;
-			SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-			Callback1<int32_t> *onDone = new MemberCallback1<BillingScene, int32_t>(
+			SignupCommonDialogShow(1, NULL, m_scene, NULL);
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<BillingScene>(
 				this, &BillingScene::OnSetBillingDone);
 			SignupTaskStart(new Commerce2SetBillingTask(onDone));
 		} else {
@@ -275,29 +244,29 @@ public:
 	void OnSetBillingDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<BillingScene, int32_t>(
-				this, &BillingScene::OnConfirmSubAccountDone);
-			SignupTaskStart(new Commerce2ConfirmSubAccountTask(onDone));
-		} else {
+		if (result < 0) {
 			Callback0 *onClosed = new MemberCallback0<BillingScene>(
 				this, &BillingScene::OnErrorClosed);
 			ShowBillingError(m_scene, result, onClosed);
+			return;
 		}
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<BillingScene>(
+			this, &BillingScene::OnConfirmSubAccountDone);
+		SignupTaskStart(new Commerce2ConfirmSubAccountTask(onDone));
 	}
 
 	void OnConfirmSubAccountDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<BillingScene, int32_t>(
-				this, &BillingScene::OnTermDone);
-			SignupTaskStart(new SignupCommerce2TermTask(onDone));
-		} else {
+		if (result < 0) {
 			Callback0 *onClosed = new MemberCallback0<BillingScene>(
 				this, &BillingScene::OnErrorClosed);
 			ShowBillingError(m_scene, result, onClosed);
+			return;
 		}
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<BillingScene>(
+			this, &BillingScene::OnTermDone);
+		SignupTaskStart(new SignupCommerce2TermTask(onDone));
 	}
 
 	void OnTermDone(int32_t unused, void *userData)
@@ -319,7 +288,28 @@ public:
 			target = m_cardRow.m_container;
 		else if (m_billing->m_address.m_error < 0)
 			target = m_addressRow.m_container;
-		ScrollRowIntoView(m_scene, target);
+		if (target == NULL || m_scrollView == NULL)
+			return;
+		Widget *scrollBase = m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
+		if (scrollBase == NULL)
+			return;
+
+		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 center = target->GetPosCenter(0, scrollBase, zero);
+		const math::v4 *rowSize = target->GetSize(0);
+		const math::v4 *viewSize = m_scrollView->GetSize(0);
+		const math::v4 *baseSize = scrollBase->GetSize(0);
+
+		float targetY = center.extract_y() + (rowSize->extract_y() * 0.5f);
+		float upper = (viewSize->extract_y() * 0.5f) - baseSize->extract_y();
+		if (upper > targetY)
+			targetY = upper;
+		float lower = viewSize->extract_y() * -0.5f;
+		if (lower > targetY)
+			lower = targetY;
+
+		Timer *timer = new Timer(200.0f);
+		m_scrollView->SetViewFocus(math::v2(0.0f, lower), timer, true, true);
 	}
 
 	SignupTitleView m_title;
@@ -329,68 +319,64 @@ public:
 	NaviBar m_naviBar;
 	BillingInfoModel *m_billing;
 };
+BillingScene::BillingScene()
+	: SignupPageScene(IDParam(RCO_PAGE_BILLING)),
+	  m_billing(NULL)
+{
+}
+
 
 /* ---- VerifyBillingScene (0x81018510..0x810192c4) ---- */
 
 class VerifyBillingScene : public SignupPageScene {
 public:
-	VerifyBillingScene()
-		: SignupPageScene(IDParam(RCO_PAGE_VERIFY_BILLING)),
-		  m_account(NULL)
-	{
-	}
+	VerifyBillingScene();
 
 	virtual ~VerifyBillingScene() {}
 
 	virtual void Finish()
 	{
-		SignupImageClearAll();
+		m_cardDetailRow.ClearImages();
 		SignupPageScene::Finish();
 	}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_VERIFY_BILLING_ENTER, string());
+		SignupEventSend(EVENT_VERIFY_BILLING_ENTER, string((const char *)0, 0));
 		m_account = g_signupAccount;
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_BILLING_INFO), false);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<VerifyBillingScene, int32_t>(
+		Callback1<int32_t> *onNav = new SignupNavBarCallback<VerifyBillingScene>(
 			this, &VerifyBillingScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
 		m_naviBar.SetNextLabel(IDParam(RCO_MSG_OK));
 
+		m_footerLinkOffset = -12.0f;
+		m_hasFooterLink = 1;
 
-		Widget *ccFrame = m_scene->FindChild(IDParam(RCO_FRAME_CC), 0);
-		Callback2<int32_t, const wchar_t *> *onCardText =
-			new MemberCallback2<VerifyBillingScene, int32_t, const wchar_t *>(
-				this, &VerifyBillingScene::OnCardTextChanged);
-		Callback2<int32_t, CardDateField *> *onCardDate =
+		m_cardDetailRow.SetupReadOnly(
+			m_scene->FindChild(IDParam(RCO_FRAME_CC), 0),
+			&m_account->m_card,
+			new SignupCardTextCallback<VerifyBillingScene>(
+				this, &VerifyBillingScene::OnCardTextChanged),
 			new MemberCallback2<VerifyBillingScene, int32_t, CardDateField *>(
-				this, &VerifyBillingScene::OnCardDateChanged);
-		m_cardDetailRow.SetupReadOnly(ccFrame, &m_account->m_card,
-					      onCardText, onCardDate, false);
+				this, &VerifyBillingScene::OnCardDateChanged),
+			false);
 
-		Widget *skipBtn = m_scene->FindChild(IDParam(RCO_SKIP_CARD_BUTTON), 0);
-		if (skipBtn != NULL) {
-			skipBtn->AddEventListener(
-				0x10000008,
-				new MemberEventListener<VerifyBillingScene>(
-					this, &VerifyBillingScene::OnSkipCardPressed, NULL),
-				false);
-		}
+		m_scene->FindChild(IDParam(RCO_SKIP_CARD_BUTTON), 0)->AddEventListener(
+			0x10000008,
+			new MemberEventListener<VerifyBillingScene>(
+				this, &VerifyBillingScene::OnSkipCardPressed, NULL),
+			false);
 
-		m_naviBar.SetButtonEnabled(1, m_account->HasCardStatus(), false);
+		m_naviBar.SetNextFocusable(m_account->HasCardStatus(), false);
 
-		if (g_signupScrollHistory.empty()) {
-			Widget *expireBase = m_scene->FindChild(IDParam(RCO_CC_ITEM_EXPIRE_BASE), 0);
-			if (expireBase != NULL) {
-				Widget *child = expireBase->GetChild(1);
-				if (child != NULL)
-					child->SetFocus(NULL);
-			}
+		if (g_signupScrollHistory.m_entries.empty()) {
+			m_scene->FindChild(IDParam(RCO_CC_ITEM_EXPIRE_BASE), 0)
+				->GetChild(1)->SetFocus(NULL);
 		}
 	}
 
@@ -399,16 +385,15 @@ public:
 		(void)userData;
 		m_account->m_card.SetTextField(fieldIndex, text);
 		m_cardDetailRow.Refresh();
-		m_naviBar.SetButtonEnabled(1, m_account->HasCardStatus(), true);
+		m_naviBar.SetNextFocusable(m_account->HasCardStatus(), true);
 	}
 
 	void OnCardDateChanged(int32_t fieldIndex, CardDateField *date, void *userData)
 	{
 		(void)userData;
-		m_account->m_card.SetDateField(fieldIndex,
-					       (date != NULL) ? date->m_year.m_value : -1);
+		m_account->m_card.SetDateField(fieldIndex, *date);
 		m_cardDetailRow.Refresh();
-		m_naviBar.SetButtonEnabled(1, m_account->HasCardStatus(), true);
+		m_naviBar.SetNextFocusable(m_account->HasCardStatus(), true);
 	}
 
 	void OnSkipCardPressed(EventListener *listener, int32_t type,
@@ -420,11 +405,13 @@ public:
 		(void)e;
 		(void)userData;
 
-		const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_NO_CREDIT_CARD_CONFIRM));
+		IDParam title(RCO_MSG_NO_CREDIT_CARD_CONFIRM);
+		const wchar_t *msg = SignupGetString(title);
+		wstring text = wstring(msg);
 		Callback1<int32_t> *onConfirm =
 			new MemberCallback1<VerifyBillingScene, int32_t>(
 				this, &VerifyBillingScene::OnSkipConfirm);
-		SignupCommonDialogShow(5, (msg != NULL) ? msg : L"", m_scene, onConfirm);
+		SignupCommonDialogShow(5, text, m_scene, onConfirm);
 	}
 
 	void OnSkipConfirm(int32_t choice, void *userData)
@@ -433,10 +420,9 @@ public:
 		const char *param = (choice == 0) ? "&choice=y" : "&choice=n";
 		SignupEventSend(EVENT_VERIFY_BILLING_SKIP, string(param));
 		if (choice == 0) {
-			wstring emptyMsg;
-			SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+			SignupCommonDialogShow(1, NULL, m_scene, NULL);
 			Callback1<int32_t> *onDone =
-				new MemberCallback1<VerifyBillingScene, int32_t>(
+				new SignupSceneTaskCallback<VerifyBillingScene>(
 					this, &VerifyBillingScene::OnVerifySubBillingDone);
 			SignupTaskStart(new Commerce2VerifySubBillingTask(onDone));
 		}
@@ -446,16 +432,15 @@ public:
 	{
 		(void)userData;
 		if (button == 1 || button == 0) {
-			wstring emptyMsg;
-			SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+			SignupCommonDialogShow(1, NULL, m_scene, NULL);
 			if (button == 1) {
 				Callback1<int32_t> *onDone =
-					new MemberCallback1<VerifyBillingScene, int32_t>(
+					new SignupSceneTaskCallback<VerifyBillingScene>(
 						this, &VerifyBillingScene::OnSubAccountRegisterDone);
 				SignupTaskStart(new Commerce2SubAccountRegisterTask(onDone));
 			} else {
 				Callback1<int32_t> *onDone =
-					new MemberCallback1<VerifyBillingScene, int32_t>(
+					new SignupSceneTaskCallback<VerifyBillingScene>(
 						this, &VerifyBillingScene::OnLogoutDone,
 						reinterpret_cast<void *>(2));
 				SignupTaskStart(new SignupCommerce2LogoutTask(onDone));
@@ -495,7 +480,7 @@ public:
 		m_account->m_onlineId.ToUtf8(&onlineId);
 
 		Callback1<int32_t> *onDone =
-			new MemberCallback1<VerifyBillingScene, int32_t>(
+			new SignupSceneTaskCallback<VerifyBillingScene>(
 				this, &VerifyBillingScene::OnRegisterAccountDone);
 		SignupTaskStart(new SignupRegisterAccountTask(
 			onDone, loginId, password, m_account->m_accountId, onlineId));
@@ -506,7 +491,7 @@ public:
 		(void)userData;
 		if (result >= 0) {
 			Callback1<int32_t> *onDone =
-				new MemberCallback1<VerifyBillingScene, int32_t>(
+				new SignupSceneTaskCallback<VerifyBillingScene>(
 					this, &VerifyBillingScene::OnLogoutDone,
 					reinterpret_cast<void *>(0));
 			SignupTaskStart(new SignupCommerce2LogoutTask(onDone));
@@ -523,7 +508,7 @@ public:
 			Complete(2);
 			return;
 		}
-		Callback1<int32_t> *onDone = new MemberCallback1<VerifyBillingScene, int32_t>(
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<VerifyBillingScene>(
 			this, &VerifyBillingScene::OnTermDone);
 		SignupTaskStart(new SignupCommerce2TermTask(onDone));
 	}
@@ -541,15 +526,11 @@ public:
 	NaviBar m_naviBar;
 	SignupAccountModel *m_account;
 };
+VerifyBillingScene::VerifyBillingScene()
+	: SignupPageScene(IDParam(RCO_PAGE_VERIFY_BILLING)),
+	  m_account(NULL)
+{
+}
+
 
 /* ---- Scene factories ---- */
-
-SignupScene *CreateBillingScene()
-{
-	return new BillingScene();
-}
-
-SignupScene *CreateVerifyBillingScene()
-{
-	return new VerifyBillingScene();
-}

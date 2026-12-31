@@ -41,7 +41,7 @@ public:
 	void OnClosePressed(EventListener *listener, int32_t type, Handler *self,
 			    Event *e, void *userData);
 
-	ScrollListEdgeHelper m_edgeHelper;
+	SignupScrollListEdgeHelper m_edgeHelper;
 	Widget *m_scrollBase;
 };
 
@@ -122,7 +122,7 @@ void SignupHintDialog::Open(const IDParam &titleId, const IDParam &templateId,
 			    Widget *parentScene)
 {
 	m_parentScene = parentScene;
-	m_pageId = IDParam(RCO_PAGE_HINT);
+	m_pageId.SetIDHash(RCO_PAGE_HINT);
 
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 1;
@@ -141,23 +141,24 @@ void SignupHintDialog::Open(const IDParam &titleId, const IDParam &templateId,
 	scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
 	scrollBar->SetPos(math::v4(-12.0f, -252.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-	scrollView->SetScrollBarController(new NoopScrollBarController());
+	scrollView->SetScrollBarController(new SignupNoopScrollBarController());
 
-	m_edgeHelper.Attach(scrollView, m_panel, IDParam(RCO_STYLE_LIST_EDGE),
+	m_edgeHelper.Attach(m_scene->FindChild(IDParam(RCO_SCROLL_VIEW), 0), m_panel,
+			    IDParam(RCO_STYLE_LIST_EDGE),
 			    math::v4(0.0f, 0.0f, 0.0f, 0.0f),
 			    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 
-	Widget *title = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-	SignupSetAutoShrinkText(title, SignupGetString(titleId), 38.0f);
+	SignupSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_TITLE), 0),
+				SignupGetString(titleId), 38.0f);
 
-	Widget *closeBtn = m_scene->FindChild(IDParam(RCO_CLOSE_BUTTON), 0);
-	closeBtn->AddEventListener(
+	m_scene->FindChild(IDParam(RCO_CLOSE_BUTTON), 0)->AddEventListener(
 		ButtonBase::CB_BTN_DECIDE,
 		new MemberEventListener<SignupHintDialog>(
 			this, &SignupHintDialog::OnClosePressed, NULL),
 		false);
 
-	if (SignupTemplateOpen(m_scrollBase, templateId, Plugin::TemplateOpenParam()) < 0)
+	int32_t result = SignupTemplateOpen(m_scrollBase, templateId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	m_panel->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
@@ -166,7 +167,7 @@ void SignupHintDialog::Open(const IDParam &titleId, const IDParam &templateId,
 		new MemberEventListener<SignupHintDialog>(
 			this, &SignupHintDialog::OnContentReady, NULL),
 		false);
-	PrepareAndShow(false);
+	SignupDialogBase::PrepareAndShow(false);
 }
 
 int32_t SignupHintDialogOpen(const IDParam &titleId, const IDParam &templateId,
@@ -193,6 +194,12 @@ int32_t SignupHintDialogOpen(const IDParam &titleId, const IDParam &templateId,
 Widget *SignupHintDialogGetScrollBase()
 {
 	return (s_hintDialog != NULL) ? s_hintDialog->m_scrollBase : NULL;
+}
+
+void SignupHintDialogInit()
+{
+	s_hintDialog = NULL;
+	s_hintCallback = NULL;
 }
 
 void SignupHintDialogClose()

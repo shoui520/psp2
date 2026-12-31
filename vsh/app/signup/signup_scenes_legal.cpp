@@ -25,8 +25,17 @@
 #include "signup_rich_text.h"
 #include "signup_ui_base.h"
 #include "signup_ui_rows.h"
+#include "signin_ext_eula_url_builder.h"
 
 using namespace paf;
+
+template <class Row, class Model, class Callback>
+static inline __attribute__((always_inline)) void BindListRow(
+	Row *row, paf::ui::Widget *label, paf::ui::Widget *button, const IDParam &id, Model *model,
+	Callback *onSelected)
+{
+	row->BindWidgets(label, button, id, id, model, onSelected);
+}
 using namespace paf::ui;
 
 #define RCO_PAGE_TOSUA			0x331D6F20U
@@ -73,31 +82,6 @@ using namespace paf::ui;
 
 #define COUNTRY_CODE_KR			0x0000726BU
 
-/* ---- EulaUrlBuilder (shared with signin_ext_eula.cpp, 0x81040e68..0x81040ee4) ---- */
-
-class EulaUrlBuilder {
-public:
-	EulaUrlBuilder();
-	virtual ~EulaUrlBuilder() {}
-
-	void SetVersioned(int32_t versioned);
-	void SetDocType(int32_t docType);
-	void SetCountry(const char *country);
-	void SetLanguage(const char *language);
-	void SetPageIndex(int32_t pageIndex);
-	const char *GetUrl(void);
-
-	int32_t m_versioned;
-	int32_t m_docType;
-	const char *m_country;
-	const char *m_language;
-	int32_t m_pageIndex;
-	string m_url;
-	bool m_dirty;
-};
-
-typedef EulaUrlBuilder SignupEulaUrlBuilder;
-
 /* ---- LegalDocListModel (vtbl 0x81082F0C, 0x8102c98c..0x8102cc70) ---- */
 
 class LegalDocListModel : public ListModel {
@@ -116,18 +100,16 @@ public:
 
 	virtual const wchar_t *GetLabel(int32_t index)
 	{
-		uint32_t msgId = 0;
 		switch (index) {
-		case 0: msgId = RCO_MSG_TOSUA; break;
-		case 1: msgId = RCO_MSG_PP; break;
-		case 2: msgId = RCO_MSG_ABOUT_US; break;
-		case 3: msgId = RCO_MSG_HEALTH_WARNINGS; break;
-		case 4: msgId = RCO_MSG_ABOUT_RATINGS_PC; break;
-		case 5: msgId = RCO_MSG_COPYRIGHT_TRADEMARK; break;
-		case 6: msgId = RCO_MSG_SOFTWARE_USAGE_SCEE; break;
+		case 0: return SignupGetString(IDParam("", RCO_MSG_TOSUA));
+		case 1: return SignupGetString(IDParam("", RCO_MSG_PP));
+		case 2: return SignupGetString(IDParam("", RCO_MSG_ABOUT_US));
+		case 3: return SignupGetString(IDParam("", RCO_MSG_HEALTH_WARNINGS));
+		case 4: return SignupGetString(IDParam("", RCO_MSG_ABOUT_RATINGS_PC));
+		case 5: return SignupGetString(IDParam("", RCO_MSG_COPYRIGHT_TRADEMARK));
+		case 6: return SignupGetString(IDParam("", RCO_MSG_SOFTWARE_USAGE_SCEE));
 		default: return L"";
 		}
-		return SignupGetString(IDParam(msgId));
 	}
 
 	int32_t m_regionType;
@@ -168,13 +150,10 @@ public:
 };
 
 static inline void ShowRichTextError(Widget *root, int32_t errorCode,
-			      Widget *anchor, Callback0 *retryCallback)
+			      int32_t detailFlags, Callback0 *retryCallback)
 {
-	SignupErrorInfo info;
-	info.titleId = IDParam(0U);
-	info.errorCode = errorCode;
-	info.detailFlags = 0;
-	(void)anchor;
+	SignupErrorInfo info(IDParam(static_cast<uint32_t>(0)), errorCode,
+			     static_cast<uint32_t>(detailFlags));
 	SignupErrorDialogShow(&info, root, retryCallback);
 }
 
@@ -182,20 +161,7 @@ static inline void ShowRichTextError(Widget *root, int32_t errorCode,
 
 class TosuaScene : public SignupPageScene {
 public:
-	TosuaScene()
-		: SignupPageScene(IDParam(RCO_PAGE_TOSUA)),
-		  m_title(),
-		  m_langRow(),
-		  m_richText(),
-		  m_buttonBase(NULL),
-		  m_language(),
-		  m_urlBuilder(),
-		  m_region(NULL)
-	{
-		m_language.m_selectedIndex = -1;
-		m_language.BindCountry(NULL);
-		m_language.m_selectedIndex = -1;
-	}
+	TosuaScene();
 
 	virtual ~TosuaScene() {}
 
@@ -209,8 +175,7 @@ public:
 
 	void ReloadDocument()
 	{
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
 
 		const char *langCode = m_language.GetCode(m_language.m_selectedIndex);
 		m_urlBuilder.SetLanguage(langCode);
@@ -222,7 +187,7 @@ public:
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_TOSUA_ENTER, string());
+		SignupEventSend(EVENT_TOSUA_ENTER, string((const char *)0, 0));
 		m_region = g_signupRegion;
 		m_language.m_selectedIndex = m_region->m_language.m_selectedIndex;
 		m_language.m_country = m_region->m_language.m_country;
@@ -238,39 +203,43 @@ public:
 		Widget *acceptBtn = m_buttonBase->FindChild(IDParam(RCO_ACCEPT_BUTTON), 0);
 
 		float topMargin = langBase->GetSize(0)->extract_y();
-		if (m_language.GetCount() <= 1) {
-			langBase->Hide(0.0f, 0.0f);
-			topMargin = 12.0f;
-		} else {
-			Plugin::TemplateOpenParam openParam;
-			SignupTemplateOpen(langBase, IDParam(RCO_TEMPLATE_SELECT_ITEM), openParam);
-			Widget *nameWidget = langBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0);
-			Widget *btnWidget = langBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0);
-			Callback1<int32_t> *onLang = new MemberCallback1<TosuaScene, int32_t>(
-				this, &TosuaScene::OnLanguageSelected);
-			m_langRow.BindWidgets(nameWidget, btnWidget, IDParam(RCO_MSG_LANGUAGE),
-					      IDParam(RCO_MSG_LANGUAGE), &m_language, onLang);
+		if (m_language.GetCount() > 1) {
+			SignupTemplateOpen(langBase, IDParam(RCO_TEMPLATE_SELECT_ITEM),
+					   Plugin::TemplateOpenParam());
+			BindListRow(&m_langRow,
+				    langBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0),
+				    langBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0),
+				    IDParam(RCO_MSG_LANGUAGE), &m_language,
+				    new SignupRowSelectCallback<TosuaScene>(
+					    this, &TosuaScene::OnLanguageSelected));
 			m_langRow.Refresh(0);
+		} else {
+			langBase->DestroyWidget();
+			topMargin = 12.0f;
 		}
 
 		rt->m_margin_x = topMargin;
 		rt->m_margin_y = m_buttonBase->GetSize(0)->extract_y();
 
-		Widget *bg = SignupBackgroundGetWidget();
-		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-		m_richText.m_edgeHelper.Attach(bg, rt, IDParam(RCO_STYLE_EDGE_PLAIN), zero, zero);
+		m_edgeHelper.Attach(rt, SignupBackgroundGetWidget(),
+				    IDParam(RCO_STYLE_EDGE_PLAIN),
+				    math::v4(0.0f, 0.0f, 0.0f, 0.0f),
+				    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 
 		scrollBar->SetParent(m_scene, NULL, 0);
-		scrollBar->SetAlign(2, 0, 0, NULL);
-		math::v4 barPos(-24.0f, -40.0f, 0.0f, 0.0f);
-		scrollBar->SetPos(barPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		scrollBar->SetAnchor(2, scrollBar->m_anchor_y, scrollBar->m_anchor_z, NULL);
+		scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
+		scrollBar->SetPos(math::v4(-24.0f, -40.0f, 0.0f, 0.0f),
+				  NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
 		rt->SetScrollBarController(new TosuaScrollBarController());
-		rt->SetVerticalScrollBar(static_cast<ScrollBar *>(scrollBar));
+		rt->SetHorizontalScrollBar(NULL);
 
-		Callback1<int32_t> *onStatus = new MemberCallback1<TosuaScene, int32_t>(
-			this, &TosuaScene::OnRichTextStatus);
-		m_richText.Bind(rt, onStatus, NULL, NULL);
+		m_richText.Bind(
+			rt,
+			new SignupRichTextStatusCallback<TosuaScene>(
+				this, &TosuaScene::OnRichTextStatus),
+			NULL, NULL);
 
 		m_urlBuilder.SetDocType(7);
 		const char *countryCode =
@@ -284,8 +253,7 @@ public:
 			m_urlBuilder.SetVersioned(1);
 			m_urlBuilder.SetPageIndex(currentPage);
 
-			const wchar_t *baseAccept = SignupGetString(IDParam(RCO_MSG_ACCEPT));
-			wstring label = (baseAccept != NULL) ? wstring(baseAccept) : wstring();
+			wstring label = wstring(SignupGetString(IDParam(RCO_MSG_ACCEPT)));
 			wchar_t suffix[16];
 			sce_paf_swprintf(suffix, 16, L" (%d/%d)", currentPage, totalPages);
 			label.append(suffix);
@@ -309,7 +277,8 @@ public:
 	void OnLanguageSelected(int32_t index, void *userData)
 	{
 		(void)userData;
-		m_language.SetSelectedIndex(index);
+		ListModel *language = &m_language;
+		language->SetSelectedIndex(index);
 		m_langRow.Refresh(0);
 		ReloadDocument();
 	}
@@ -322,14 +291,16 @@ public:
 			return;
 		}
 		if (status < 0) {
+			IDParam title(static_cast<uint32_t>(0));
 			Callback0 *retryCb = new MemberCallback0<TosuaScene>(
 				this, &TosuaScene::OnErrorRetry);
-			ShowRichTextError(m_scene, status, m_buttonBase, retryCb);
+			SignupErrorInfo info(title, status, m_richText.m_lastHttpStatus);
+			SignupErrorDialogShow(&info, m_scene, retryCb);
 			return;
 		}
 		SignupCommonDialogDismiss(-2);
 		RichText *rt = m_richText.m_richText;
-		math::v4 btnPos(0.0f, -rt->m_content_height, 0.0f, 0.0f);
+		math::v4 btnPos(0.0f, -rt->m_scroll_extent, 0.0f, 0.0f);
 		m_buttonBase->SetPos(btnPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		rt->Show(0xff, new Timer(200.0f), NULL, 0.0f);
 	}
@@ -342,11 +313,12 @@ public:
 		(void)self;
 		(void)e;
 		(void)userData;
-		const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_DECLINE_TOSUA_CONFIRM));
-		wstring text = (msg != NULL) ? wstring(msg) : wstring();
+		IDParam title(RCO_MSG_DECLINE_TOSUA_CONFIRM);
+		const wchar_t *msg = SignupGetString(title);
+		wstring text = wstring(msg);
 		Callback1<int32_t> *onChoice = new MemberCallback1<TosuaScene, int32_t>(
 			this, &TosuaScene::OnDeclineDialogClosed);
-		SignupCommonDialogShow(5, text.c_str(), m_scene, onChoice);
+		SignupCommonDialogShow(5, text, m_scene, onChoice);
 	}
 
 	void OnDeclineDialogClosed(int32_t choice, void *userData)
@@ -372,9 +344,8 @@ public:
 			Complete(5);
 			return;
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<TosuaScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<TosuaScene>(
 			this, &TosuaScene::OnAcceptTaskDone);
 		SignupTaskStart(new SignupCommerce2AcceptEulaTask(onDone));
 	}
@@ -397,11 +368,12 @@ public:
 	void OnErrorRetry(void *userData)
 	{
 		(void)userData;
-		const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_RETRY_CONNECT));
-		wstring text = (msg != NULL) ? wstring(msg) : wstring();
+		IDParam title(RCO_MSG_RETRY_CONNECT);
+		const wchar_t *msg = SignupGetString(title);
+		wstring text = wstring(msg);
 		Callback1<int32_t> *onChoice = new MemberCallback1<TosuaScene, int32_t>(
 			this, &TosuaScene::OnRetryDialogClosed);
-		SignupCommonDialogShow(5, text.c_str(), m_scene, onChoice);
+		SignupCommonDialogShow(5, text, m_scene, onChoice);
 	}
 
 	void OnRetryDialogClosed(int32_t choice, void *userData)
@@ -421,21 +393,24 @@ public:
 	SignupEulaUrlBuilder m_urlBuilder;
 	SignupRegionModel *m_region;
 };
+TosuaScene::TosuaScene()
+	: SignupPageScene(IDParam(RCO_PAGE_TOSUA)),
+	  m_title(),
+	  m_langRow(),
+	  m_richText(),
+	  m_buttonBase(NULL),
+	  m_language(),
+	  m_urlBuilder(),
+	  m_region(NULL)
+{
+}
+
 
 /* ---- LegalNoticeScene (0x8100fd90..0x810102cc) ---- */
 
 class LegalNoticeScene : public SignupPageScene {
 public:
-	LegalNoticeScene()
-		: SignupPageScene(IDParam(RCO_PAGE_LEGAL_NOTICE)),
-		  m_title(),
-		  m_docButton(),
-		  m_richText(),
-		  m_naviBar(),
-		  m_urlBuilder(),
-		  m_docList()
-	{
-	}
+	LegalNoticeScene();
 
 	virtual ~LegalNoticeScene() {}
 
@@ -452,24 +427,24 @@ public:
 		SignupRegionModel *region = g_signupRegion;
 		m_title.Init(m_scene, IDParam(RCO_MSG_PSN), false);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<LegalNoticeScene, int32_t>(
-			this, &LegalNoticeScene::OnNaviPressed);
-		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
+		m_naviBar.Setup(m_scene, new MemberCallback1<LegalNoticeScene, int32_t>(
+			this, &LegalNoticeScene::OnNaviPressed));
+		m_naviBar.SetButtonEnabled(0, true);
 
 		if (region->m_regionType == 1)
 			m_docList.m_regionType = 1;
 
-		Widget *btn = m_scene->FindChild(IDParam(RCO_BUTTON), 0);
-		Callback1<int32_t> *onDoc = new MemberCallback1<LegalNoticeScene, int32_t>(
-			this, &LegalNoticeScene::OnDocSelected);
-		m_docButton.Bind(btn, IDParam(RCO_MSG_PSN), &m_docList, onDoc);
+		m_docButton.Bind(
+			m_scene->FindChild(IDParam(RCO_BUTTON), 0), IDParam(RCO_MSG_PSN),
+			&m_docList,
+			new SignupRowSelectCallback<LegalNoticeScene>(
+				this, &LegalNoticeScene::OnDocSelected));
 		m_docButton.RefreshText();
 
-		Widget *rtBase = m_scene->FindChild(IDParam(RCO_BASE), 0);
-		Callback1<int32_t> *onStatus = new MemberCallback1<LegalNoticeScene, int32_t>(
-			this, &LegalNoticeScene::OnRichTextStatus);
-		m_richText.Setup(rtBase, onStatus);
+		m_richText.Setup(
+			m_scene->FindChild(IDParam(RCO_BASE), 0),
+			new SignupRichTextStatusCallback<LegalNoticeScene>(
+				this, &LegalNoticeScene::OnRichTextStatus));
 
 		const char *countryCode =
 			reinterpret_cast<const char *>(region->m_country.GetEntry(
@@ -485,7 +460,8 @@ public:
 	void OnDocSelected(int32_t index, void *userData)
 	{
 		(void)userData;
-		if (index < 0 || index >= m_docList.GetCount())
+		ListModel *docList = &m_docList;
+		if (index < 0 || index >= docList->GetCount())
 			index = -1;
 		m_docList.m_selectedIndex = index;
 		m_docButton.RefreshText();
@@ -496,10 +472,13 @@ public:
 	void OnRichTextStatus(int32_t status, void *userData)
 	{
 		(void)userData;
-		if (status == 1)
+		if (status == 1) {
 			Finish();
-		else if (status < 0)
-			ShowRichTextError(m_scene, status, m_richText.m_reloadButton, NULL);
+		} else if (status < 0) {
+			IDParam title(static_cast<uint32_t>(0));
+			SignupErrorInfo info(title, status, m_richText.m_lastHttpStatus);
+			SignupErrorDialogShow(&info, m_scene, NULL);
+		}
 	}
 
 	SignupTitleView m_title;
@@ -509,21 +488,23 @@ public:
 	SignupEulaUrlBuilder m_urlBuilder;
 	LegalDocListModel m_docList;
 };
+LegalNoticeScene::LegalNoticeScene()
+	: SignupPageScene(IDParam(RCO_PAGE_LEGAL_NOTICE)),
+	  m_title(),
+	  m_docButton(),
+	  m_richText(),
+	  m_naviBar(),
+	  m_urlBuilder(),
+	  m_docList()
+{
+}
+
 
 /* ---- LegalSingleScene (0x810102cc..0x81010686) ---- */
 
 class LegalSingleScene : public SignupPageScene {
 public:
-	explicit LegalSingleScene(int32_t mode)
-		: SignupPageScene(IDParam(RCO_PAGE_LEGAL_SINGLE)),
-		  m_mode(mode),
-		  m_title(),
-		  m_richText(),
-		  m_naviBar(),
-		  m_urlBuilder()
-	{
-		m_urlBuilder.SetDocType((m_mode != 0) ? 1 : 0);
-	}
+	explicit LegalSingleScene(int32_t mode);
 
 	virtual ~LegalSingleScene() {}
 
@@ -537,18 +518,21 @@ public:
 
 	virtual void OnPageOpen()
 	{
-		uint32_t titleMsg = (m_mode == 0) ? RCO_MSG_TOSUA : RCO_MSG_PP;
-		m_title.Init(m_scene, IDParam(titleMsg), false);
+		IDParam titleId;
+		if (m_mode == 0)
+			titleId.SetIDHash(RCO_MSG_TOSUA);
+		else
+			titleId.SetIDHash(RCO_MSG_PP);
+		m_title.Init(m_scene, titleId, false);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<LegalSingleScene, int32_t>(
-			this, &LegalSingleScene::OnNaviPressed);
-		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
+		m_naviBar.Setup(m_scene, new MemberCallback1<LegalSingleScene, int32_t>(
+			this, &LegalSingleScene::OnNaviPressed));
+		m_naviBar.SetButtonEnabled(0, true);
 
-		Widget *rtBase = m_scene->FindChild(IDParam(RCO_BASE), 0);
-		Callback1<int32_t> *onStatus = new MemberCallback1<LegalSingleScene, int32_t>(
-			this, &LegalSingleScene::OnRichTextStatus);
-		m_richText.Setup(rtBase, onStatus);
+		m_richText.Setup(
+			m_scene->FindChild(IDParam(RCO_BASE), 0),
+			new SignupRichTextStatusCallback<LegalSingleScene>(
+				this, &LegalSingleScene::OnRichTextStatus));
 
 		SignupRegionModel *region = g_signupRegion;
 		const char *countryCode =
@@ -564,10 +548,13 @@ public:
 	void OnRichTextStatus(int32_t status, void *userData)
 	{
 		(void)userData;
-		if (status == 1)
+		if (status == 1) {
 			Finish();
-		else if (status < 0)
-			ShowRichTextError(m_scene, status, m_richText.m_reloadButton, NULL);
+		} else if (status < 0) {
+			IDParam title(static_cast<uint32_t>(0));
+			SignupErrorInfo info(title, status, m_richText.m_lastHttpStatus);
+			SignupErrorDialogShow(&info, m_scene, NULL);
+		}
 	}
 
 	int32_t m_mode;
@@ -576,26 +563,23 @@ public:
 	NaviBar m_naviBar;
 	SignupEulaUrlBuilder m_urlBuilder;
 };
+LegalSingleScene::LegalSingleScene(int32_t mode)
+	: SignupPageScene(IDParam(RCO_PAGE_LEGAL_SINGLE)),
+	  m_mode(mode),
+	  m_title(),
+	  m_richText(),
+	  m_naviBar(),
+	  m_urlBuilder()
+{
+	m_urlBuilder.SetDocType((m_mode != 0) ? 1 : 0);
+}
+
 
 /* ---- PrivacyPolicyScene (0x81014298..0x81014fa4) ---- */
 
 class PrivacyPolicyScene : public SignupPageScene {
 public:
-	PrivacyPolicyScene()
-		: SignupPageScene(IDParam(RCO_PAGE_PRIVACY_POLICY)),
-		  m_title(),
-		  m_countryRow(),
-		  m_langRow(),
-		  m_richText(),
-		  m_naviBar(),
-		  m_country(),
-		  m_language(),
-		  m_urlBuilder()
-	{
-		m_language.m_selectedIndex = -1;
-		m_language.BindCountry(NULL);
-		m_language.m_selectedIndex = -1;
-	}
+	PrivacyPolicyScene();
 
 	virtual ~PrivacyPolicyScene() {}
 
@@ -629,10 +613,9 @@ public:
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_PP), false);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<PrivacyPolicyScene, int32_t>(
-			this, &PrivacyPolicyScene::OnNaviPressed);
-		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
+		m_naviBar.Setup(m_scene, new MemberCallback1<PrivacyPolicyScene, int32_t>(
+			this, &PrivacyPolicyScene::OnNaviPressed));
+		m_naviBar.SetButtonEnabled(0, true);
 
 		RichText *rt = static_cast<RichText *>(
 			m_scene->FindChild(IDParam(RCO_RICH_TEXT), 0));
@@ -643,24 +626,24 @@ public:
 			m_scene->FindChild(IDParam(RCO_BUSY), 0));
 		Widget *reloadBtn = m_scene->FindChild(IDParam(RCO_RELOAD_BUTTON), 0);
 
-		Plugin::TemplateOpenParam openParam;
-		SignupTemplateOpen(countryBase, IDParam(RCO_TEMPLATE_SELECT_ITEM), openParam);
-		Widget *countryName = countryBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0);
-		Widget *countryBtn = countryBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0);
-		Callback1<int32_t> *onCountry = new MemberCallback1<PrivacyPolicyScene, int32_t>(
-			this, &PrivacyPolicyScene::OnCountrySelected);
-		m_countryRow.BindWidgets(countryName, countryBtn, IDParam(RCO_MSG_COUNTRY_RESIDENCE),
-					 IDParam(RCO_MSG_COUNTRY_RESIDENCE), &m_country, onCountry);
+		SignupTemplateOpen(countryBase, IDParam(RCO_TEMPLATE_SELECT_ITEM),
+				   Plugin::TemplateOpenParam());
+		BindListRow(&m_countryRow,
+			    countryBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0),
+			    countryBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0),
+			    IDParam(RCO_MSG_COUNTRY_RESIDENCE), &m_country,
+			    new SignupRowSelectCallback<PrivacyPolicyScene>(
+				    this, &PrivacyPolicyScene::OnCountrySelected));
 		m_countryRow.Refresh(0);
 
-		Plugin::TemplateOpenParam langOpenParam;
-		SignupTemplateOpen(langBase, IDParam(RCO_TEMPLATE_SELECT_ITEM), langOpenParam);
-		Widget *langName = langBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0);
-		Widget *langBtn = langBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0);
-		Callback1<int32_t> *onLang = new MemberCallback1<PrivacyPolicyScene, int32_t>(
-			this, &PrivacyPolicyScene::OnLanguageSelected);
-		m_langRow.BindWidgets(langName, langBtn, IDParam(RCO_MSG_LANGUAGE),
-				      IDParam(RCO_MSG_LANGUAGE), &m_language, onLang);
+		SignupTemplateOpen(langBase, IDParam(RCO_TEMPLATE_SELECT_ITEM),
+				   Plugin::TemplateOpenParam());
+		BindListRow(&m_langRow,
+			    langBase->FindChild(IDParam(RCO_SELECT_ITEM_NAME), 0),
+			    langBase->FindChild(IDParam(RCO_SELECT_ITEM_BUTTON), 0),
+			    IDParam(RCO_MSG_LANGUAGE), &m_language,
+			    new SignupRowSelectCallback<PrivacyPolicyScene>(
+				    this, &PrivacyPolicyScene::OnLanguageSelected));
 		m_langRow.Refresh(0);
 
 		rt->m_margin_x = 146.0f;
@@ -668,22 +651,22 @@ public:
 
 		Widget *naviBg = m_scene->FindChild(IDParam(RCO_NAVI_BASE_BG), 0);
 		float naviHeight = naviBg->GetSize(0)->extract_y();
-		Widget *bg = SignupBackgroundGetWidget();
-		math::v4 edgePos(0.0f, naviHeight * 0.5f, 0.0f, 0.0f);
-		math::v4 edgeSize = *rt->GetSize(0);
-		edgeSize.set_y(edgeSize.extract_y() - naviHeight);
-		m_richText.m_edgeHelper.Attach(bg, rt, IDParam(RCO_STYLE_EDGE_NAVI),
-					       edgePos, edgeSize);
+		m_edgeHelper.Attach(rt, SignupBackgroundGetWidget(),
+				    IDParam(RCO_STYLE_EDGE_NAVI),
+				    math::v4(0.0f, naviHeight * 0.5f, 0.0f, 0.0f),
+				    *rt->GetSize(0) -
+					math::v4(0.0f, naviHeight, 0.0f, 0.0f));
 
 		scrollBar->SetParent(m_scene, NULL, 0);
-		scrollBar->SetAlign(2, 0, 0, NULL);
+		scrollBar->SetAnchor(2, scrollBar->m_anchor_y, scrollBar->m_anchor_z, NULL);
+		scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
 		math::v4 barPos(-24.0f, -16.0f, 0.0f, 0.0f);
 		scrollBar->SetPos(barPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
 		rt->SetScrollBarController(new PrivacyScrollBarController());
-		rt->SetVerticalScrollBar(static_cast<ScrollBar *>(scrollBar));
+		rt->SetHorizontalScrollBar(NULL);
 
-		Callback1<int32_t> *onStatus = new MemberCallback1<PrivacyPolicyScene, int32_t>(
+		Callback1<int32_t> *onStatus = new SignupRichTextStatusCallback<PrivacyPolicyScene>(
 			this, &PrivacyPolicyScene::OnRichTextStatus);
 		m_richText.Bind(rt, onStatus, busy, reloadBtn);
 
@@ -694,7 +677,8 @@ public:
 	void OnCountrySelected(int32_t index, void *userData)
 	{
 		(void)userData;
-		m_country.SetSelectedIndex(index);
+		ListModel *country = &m_country;
+		country->SetSelectedIndex(index);
 		m_language.BindCountry(&m_country);
 		m_countryRow.Refresh(0);
 		m_langRow.Refresh(0);
@@ -704,7 +688,8 @@ public:
 	void OnLanguageSelected(int32_t index, void *userData)
 	{
 		(void)userData;
-		m_language.SetSelectedIndex(index);
+		ListModel *language = &m_language;
+		language->SetSelectedIndex(index);
 		m_langRow.Refresh(0);
 		LoadCurrentDocument();
 	}
@@ -712,10 +697,13 @@ public:
 	void OnRichTextStatus(int32_t status, void *userData)
 	{
 		(void)userData;
-		if (status == 1)
+		if (status == 1) {
 			Finish();
-		else if (status < 0)
-			ShowRichTextError(m_scene, status, m_richText.m_reloadButton, NULL);
+		} else if (status < 0) {
+			IDParam title(static_cast<uint32_t>(0));
+			SignupErrorInfo info(title, status, m_richText.m_lastHttpStatus);
+			SignupErrorDialogShow(&info, m_scene, NULL);
+		}
 	}
 
 	SignupTitleView m_title;
@@ -727,25 +715,18 @@ public:
 	SignupLanguageModel m_language;
 	SignupEulaUrlBuilder m_urlBuilder;
 };
+PrivacyPolicyScene::PrivacyPolicyScene()
+	: SignupPageScene(IDParam(RCO_PAGE_PRIVACY_POLICY)),
+	  m_title(),
+	  m_countryRow(),
+	  m_langRow(),
+	  m_richText(),
+	  m_naviBar(),
+	  m_country(),
+	  m_language(),
+	  m_urlBuilder()
+{
+}
+
 
 /* ---- Scene factories ---- */
-
-SignupScene *CreateTosuaScene()
-{
-	return new TosuaScene();
-}
-
-SignupScene *CreateLegalNoticeScene()
-{
-	return new LegalNoticeScene();
-}
-
-SignupScene *CreateLegalSingleScene(int32_t mode)
-{
-	return new LegalSingleScene(mode);
-}
-
-SignupScene *CreatePrivacyPolicyScene()
-{
-	return new PrivacyPolicyScene();
-}

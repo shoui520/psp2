@@ -31,8 +31,7 @@ extern void SignupSetAutoShrinkText(Widget *widget, const wchar_t *text, float m
 SignupTitleView::SignupTitleView()
 	: m_titleWidget(NULL),
 	  m_progressWidget(NULL),
-	  m_titleName(""),
-	  m_titleHash(0),
+	  m_title(0U),
 	  m_styleIndex(6)
 {
 }
@@ -43,9 +42,10 @@ SignupTitleView::~SignupTitleView()
 
 void SignupTitleView::OpenBase(Widget *parent)
 {
-	Plugin::TemplateOpenParam param;
-	if (SignupTemplateOpen(parent, IDParam("", RCO_TEMPLATE_TITLE), param) >= 0)
-		m_titleWidget = parent->FindChild(IDParam("", RCO_TITLE_NAME), 0);
+	int32_t result = SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_TITLE), Plugin::TemplateOpenParam());
+	if (result < 0)
+		return;
+	m_titleWidget = parent->FindChild(IDParam(RCO_TITLE_NAME), 0);
 }
 
 void SignupTitleView::UpdateTitle()
@@ -55,17 +55,16 @@ void SignupTitleView::UpdateTitle()
 
 	scePafWidgetSetFontSize(m_titleWidget, 32.0f, graph::TextStyleAttribute_Point, 0, 0);
 	const wchar_t *text = NULL;
-	if (m_titleHash != 0) {
-		IDParam param(m_titleName.c_str(), m_titleHash);
-		text = SignupGetString(param);
+	if (m_title.m_idhash != 0) {
+		text = SignupGetString(m_title);
 	} else if (m_styleIndex != 6) {
-		text = SignupGetString(IDParam("", s_titleStyleIds[m_styleIndex]));
+		text = SignupGetString(IDParam(s_titleStyleIds[m_styleIndex]));
 	}
 
 	float maxWidth = 0.0f;
 	if (m_styleIndex != 6) {
 		if (m_progressWidget != NULL) {
-			Widget *child = m_progressWidget->GetChild(0);
+			Widget *child = m_progressWidget->GetChild(m_styleIndex);
 			if (child != NULL) {
 				math::v4 size(20.0f, 24.0f, 0.0f, 0.0f);
 				child->SetSize(size, NULL, 0x10004, 0.0f, 0, NULL);
@@ -78,14 +77,11 @@ void SignupTitleView::UpdateTitle()
 
 void SignupTitleView::Init(Widget *parent, const IDParam &titleId, bool showLogo)
 {
-	m_titleName = titleId.m_id;
-	m_titleHash = titleId.m_idhash;
+	m_title = titleId;
 	OpenBase(parent);
 	UpdateTitle();
-	if (showLogo) {
-		Plugin::TemplateOpenParam param;
-		SignupTemplateOpen(m_titleWidget, IDParam("", RCO_TEMPLATE_PSN_LOGO), param);
-	}
+	if (showLogo)
+		SignupTemplateOpen(m_titleWidget, IDParam(RCO_TEMPLATE_PSN_LOGO), Plugin::TemplateOpenParam());
 }
 
 void SignupTitleView::InitWithStyle(Widget *parent, int32_t styleIndex)
@@ -94,12 +90,12 @@ void SignupTitleView::InitWithStyle(Widget *parent, int32_t styleIndex)
 		return;
 	m_styleIndex = styleIndex;
 	OpenBase(parent);
-	Widget *base = parent->FindChild(IDParam("", RCO_TITLE_BASE), 0);
-	Plugin::TemplateOpenParam param;
-	if (SignupTemplateOpen(base, IDParam("", RCO_TEMPLATE_PROGRESS), param) >= 0) {
-		m_progressWidget = parent->FindChild(IDParam("", RCO_PROGRESS_BASE), 0);
-		UpdateTitle();
-	}
+	int32_t result = SignupTemplateOpen(parent->FindChild(IDParam(RCO_TITLE_BASE), 0),
+					    IDParam(RCO_TEMPLATE_PROGRESS), Plugin::TemplateOpenParam());
+	if (result < 0)
+		return;
+	m_progressWidget = parent->FindChild(IDParam(RCO_PROGRESS_BASE), 0);
+	UpdateTitle();
 }
 
 void SignupTitleView::InitWithTitleAndStyle(Widget *parent, const IDParam &titleId,
@@ -107,14 +103,13 @@ void SignupTitleView::InitWithTitleAndStyle(Widget *parent, const IDParam &title
 {
 	if (styleIndex == 6)
 		return;
-	m_titleName = titleId.m_id;
-	m_titleHash = titleId.m_idhash;
+	m_title = titleId;
 	m_styleIndex = styleIndex;
 	OpenBase(parent);
-	Widget *base = parent->FindChild(IDParam("", RCO_TITLE_BASE), 0);
-	Plugin::TemplateOpenParam param;
-	if (SignupTemplateOpen(base, IDParam("", RCO_TEMPLATE_PROGRESS), param) >= 0) {
-		m_progressWidget = parent->FindChild(IDParam("", RCO_PROGRESS_BASE), 0);
-		UpdateTitle();
-	}
+	int32_t result = SignupTemplateOpen(parent->FindChild(IDParam(RCO_TITLE_BASE), 0),
+					    IDParam(RCO_TEMPLATE_PROGRESS), Plugin::TemplateOpenParam());
+	if (result < 0)
+		return;
+	m_progressWidget = parent->FindChild(IDParam(RCO_PROGRESS_BASE), 0);
+	UpdateTitle();
 }

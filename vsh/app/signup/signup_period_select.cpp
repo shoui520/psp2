@@ -40,6 +40,7 @@ public:
 
 	SignupNumSpinController m_spinYear;
 	SignupNumSpinController m_spinMonth;
+	SignupScrollListEdgeHelper m_edgeHelper;
 	CardDateField m_model;
 	ButtonBase *m_okButton;
 };
@@ -58,14 +59,16 @@ SignupPeriodSelectDialog::~SignupPeriodSelectDialog()
 
 void SignupPeriodSelectDialog::Open(const SignupPeriodSelectParam *param)
 {
-	m_pageId = IDParam(RCO_PAGE_PERIOD);
+	m_pageId.SetIDHash(RCO_PAGE_PERIOD);
 	m_fadeTarget = param->anchorWidget;
 	m_model.CopyFrom(*param->model);
 
+	SignupSpinFieldModel *yearField = &m_model.m_year;
+	SignupSpinFieldModel *monthField = &m_model.m_month;
 	if (m_model.m_year.m_value < 0)
-		m_model.m_year.SetValue(m_model.m_year.GetMin());
+		yearField->SetValue(yearField->GetMin());
 	if (m_model.m_month.m_value < 0)
-		m_model.m_month.SetValue(m_model.m_month.GetMin());
+		monthField->SetValue(monthField->GetMin());
 
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 1;
@@ -84,19 +87,19 @@ void SignupPeriodSelectDialog::Open(const SignupPeriodSelectParam *param)
 	periodBg->m_hit_detect_mode = 3;
 	periodBase->m_hit_detect_mode = 0;
 	periodBase->m_hit_detect_b_mode = 0;
-	periodBase->m_not_hit_target = true;
+	periodBase->m_clip_children = true;
 
 	spacer->SetString(wstring(L"/"));
 
-	Widget *title = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-	SignupSetAutoShrinkText(title, param->title, 0.0f);
+	SignupSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_TITLE), 0),
+			       param->title, 0.0f);
 
-	m_spinYear.Bind(yearWidget, &m_model.m_year,
+	m_spinYear.Bind(yearWidget, yearField,
 			new MemberCallback1<SignupPeriodSelectDialog, int32_t, int32_t>(
 				this, &SignupPeriodSelectDialog::OnFieldChanged, 0));
 	m_spinYear.SyncFromModel();
 
-	m_spinMonth.Bind(monthWidget, &m_model.m_month,
+	m_spinMonth.Bind(monthWidget, monthField,
 			 new MemberCallback1<SignupPeriodSelectDialog, int32_t, int32_t>(
 				 this, &SignupPeriodSelectDialog::OnFieldChanged, 1));
 	m_spinMonth.SyncFromModel();
@@ -112,13 +115,13 @@ void SignupPeriodSelectDialog::Open(const SignupPeriodSelectParam *param)
 			this, &SignupPeriodSelectDialog::OnCancelPressed, NULL),
 		false);
 
-	if (m_model.m_year.m_value < 0 || m_model.m_month.m_value < 0)
-		m_okButton->Disable(true);
-	else
+	if (m_model.m_year.m_value >= 0 && m_model.m_month.m_value >= 0)
 		m_okButton->Enable(true);
+	else
+		m_okButton->Disable(true);
 
 	SignupPlayCommonSE(4, 1.0f);
-	PrepareAndShow(true);
+	PageDialogBase::PrepareAndShow(true);
 }
 
 void SignupPeriodSelectDialog::OnFieldChanged(int32_t value, int32_t fieldIndex)
@@ -145,7 +148,7 @@ static inline void FinishPeriodSelectDialog(CardDateField *result)
 		SignupPlayCommonSE(0, 1.0f);
 	}
 
-	dlg->Close(true);
+	dlg->PageDialogBase::Close(true);
 	delete s_periodDialog;
 	s_periodDialog = NULL;
 
@@ -192,6 +195,10 @@ int32_t SignupPeriodSelectOpen(const SignupPeriodSelectParam *param)
 	return 0;
 }
 
+void SignupPeriodSelectInit()
+{
+}
+
 void SignupPeriodSelectClose()
 {
 	if (s_periodDialog == NULL)
@@ -213,7 +220,7 @@ void SignupPeriodSelectTerm()
 /* ---- PeriodSelectButton (0x810355ac..0x810357b2) ---- */
 
 PeriodSelectButton::PeriodSelectButton()
-	: m_button(NULL), m_titleId(0U), m_model(NULL), m_onSelected(NULL)
+	: m_button(NULL), m_titleId(), m_model(NULL), m_onSelected(NULL)
 {
 }
 

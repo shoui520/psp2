@@ -54,6 +54,7 @@ public:
 		   Callback2<int32_t, bool> *onChanged, bool openWrapper);
 	void AddItem(int32_t index);
 	void Refresh();
+	paf::ui::Widget *GetItemContainer(int32_t index);
 	void OnItemChanged(bool checked, void *userData);
 
 	paf::list<CheckRow *> m_items;
@@ -94,9 +95,20 @@ public:
 	void BindWidgets(paf::ui::Widget *labelWidget, paf::ui::Widget *buttonWidget,
 			 const paf::IDParam &labelId, const paf::IDParam &titleId,
 			 TextInputField *field, Callback1<const wchar_t *> *onChanged);
+	void BindWidgets(paf::ui::Widget *labelWidget, paf::ui::Widget *buttonWidget,
+			 const paf::IDParam &id, TextInputField *field,
+			 Callback1<const wchar_t *> *onChanged)
+	{
+		BindWidgets(labelWidget, buttonWidget, id, id, field, onChanged);
+	}
 	void Setup(paf::ui::Widget *parent, const paf::IDParam &labelId,
 		   const paf::IDParam &titleId, TextInputField *field,
 		   Callback1<const wchar_t *> *onChanged, bool openWrapper);
+	void Setup(paf::ui::Widget *parent, const paf::IDParam &id, TextInputField *field,
+		   Callback1<const wchar_t *> *onChanged, bool openWrapper)
+	{
+		Setup(parent, id, id, field, onChanged, openWrapper);
+	}
 	void Refresh(int32_t errorCode);
 
 	SignupFieldLabel m_label;
@@ -128,6 +140,11 @@ public:
 	void Setup(paf::ui::Widget *parent, const paf::IDParam &labelId,
 		   const paf::IDParam &titleId, CardDateField *model,
 		   Callback1<CardDateField *> *onSelected, bool openWrapper);
+	void Setup(paf::ui::Widget *parent, const paf::IDParam &id, CardDateField *model,
+		   Callback1<CardDateField *> *onSelected, bool openWrapper)
+	{
+		Setup(parent, id, id, model, onSelected, openWrapper);
+	}
 	void Refresh();
 
 	SignupFieldLabel m_label;
@@ -147,6 +164,11 @@ public:
 	void Setup(paf::ui::Widget *parent, const paf::IDParam &labelId,
 		   const paf::IDParam &titleId, ListModel *model,
 		   Callback1<int32_t> *onSelected, bool openWrapper);
+	void Setup(paf::ui::Widget *parent, const paf::IDParam &id, ListModel *model,
+		   Callback1<int32_t> *onSelected, bool openWrapper)
+	{
+		Setup(parent, id, id, model, onSelected, openWrapper);
+	}
 	void Refresh(int32_t errorCode);
 
 	SignupFieldLabel m_label;
@@ -171,7 +193,7 @@ public:
 	virtual ~FullNameRow();
 
 	void Setup(paf::ui::Widget *parent, FullNameModel *model,
-		   Callback2<int32_t, const wchar_t *> *onChanged, bool openWrapper);
+		   SignupFullNameRowCallbackBase *onChanged, bool openWrapper);
 	void SetupSubField(int32_t slot, InputRow *row, paf::ui::Widget *slotParent);
 	void Refresh();
 	void OnFieldChanged(const wchar_t *text, void *userData);
@@ -180,7 +202,7 @@ public:
 	InputRow m_first;
 	InputRow m_last;
 	FullNameModel *m_model;
-	Callback2<int32_t, const wchar_t *> *m_onChanged;
+	SignupFullNameRowCallbackBase *m_onChanged;
 };
 
 /* ---- OnlineIdRow (108B = 0x6C, 0x81024760..0x81024984) ---- */
@@ -233,7 +255,6 @@ public:
 			 paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 
 	InputRow m_password;
-	paf::ui::Widget *m_reenterBase;
 	InputRow m_confirm;
 	SignupPasswordField *m_passwordModel;
 	SignupConfirmPasswordField *m_confirmModel;
@@ -261,7 +282,7 @@ public:
 	virtual ~NaviBar();
 
 	void Setup(paf::ui::Widget *parent, Callback1<int32_t> *onNavigate);
-	void SetButtonEnabled(int32_t index, bool enabled, bool immediate);
+	void SetButtonEnabled(int32_t index, bool enabled);
 	void SetNextLabel(const paf::IDParam &labelId);
 	void SetBackLabel(const paf::IDParam &labelId);
 	void SetNextFocusable(bool focusable, bool immediate);
@@ -274,8 +295,7 @@ public:
 	Callback1<int32_t> *m_onNavigate;
 	paf::ui::Widget *m_baseBg;
 	paf::ui::Widget *m_base;
-	paf::ui::Widget *m_backBtn;
-	paf::ui::Widget *m_nextBtn;
+	paf::ui::Widget *m_buttons[2];
 	paf::IDParam m_nextLabelId;
 	paf::IDParam m_backLabelId;
 	paf::ui::EventListener *m_edgeListener;
@@ -283,7 +303,3 @@ public:
 
 /* ---- Background scene accessor (0x8101a568) ---- */
 paf::ui::Widget *SignupBackgroundGetWidget();
-
-/* ---- Read-only template item helper (0x8101aebc) ---- */
-void SignupPopulateReadOnlyItem(paf::ui::Widget *parent, const paf::IDParam &labelId,
-				const wchar_t *valueText);

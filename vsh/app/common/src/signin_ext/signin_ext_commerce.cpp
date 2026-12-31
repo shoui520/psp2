@@ -453,35 +453,38 @@ int32_t Commerce2ChangePasswordTask::RecvResp(void)
 {
 	int32_t ret = SceNpCommerce2_2FC09E2B(m_reqId, s_commerceRecvBuf,
 					      COMMERCE2_RECV_BUF_SIZE, &m_recvSize);
-	if (ret >= 0) {
+	if (ret < 0) {
+		if (ret == SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND) {
+			SceNpCommerce2ErrorList errList;
+			if (SceNpCommerce2_8F24F115(&errList, s_commerceRecvBuf, m_recvSize) >= 0) {
+				for (uint32_t i = 0; i < errList.count; ++i) {
+					SceNpCommerce2ErrorItem item;
+					if (SceNpCommerce2_1B0B5798(&errList, i, &item) < 0)
+						break;
+					if (item.code == 117) {
+						ret = SIGNIN_EXT_ERROR_PW_SAME_AS_OLD;
+						break;
+					}
+				}
+			}
+		}
+	} else {
+		PasswordChangeModel *model = g_passwordChangeModel;
 		string idUtf8;
-		g_passwordChangeModel->m_signInId.ToUtf8(&idUtf8);
+		model->m_signInId.ToUtf8(&idUtf8);
 		char idBuf[68];
 		sce_paf_memset(idBuf, 0, 0x41);
 		sce_paf_strncpy(idBuf, idUtf8.c_str(), 0x40);
 
 		string pwUtf8;
-		g_passwordChangeModel->m_newPassword.ToUtf8(&pwUtf8);
+		model->m_newPassword.ToUtf8(&pwUtf8);
 		char pwBuf[36];
 		sce_paf_memset(pwBuf, 0, 0x21);
 		sce_paf_strncpy(pwBuf, pwUtf8.c_str(), 0x1E);
 
-		ret = SceNpManager_455E05C1(g_passwordChangeModel->m_accountId, idBuf, pwBuf);
+		ret = SceNpManager_455E05C1(model->m_accountId, idBuf, pwBuf);
 		if (ret == SIGNIN_EXT_ERROR_NP_NOT_REGISTERED)
 			ret = 0;
-	} else if (ret == SIGNIN_EXT_ERROR_COMMERCE_NOT_FOUND) {
-		SceNpCommerce2ErrorList errList;
-		if (SceNpCommerce2_8F24F115(&errList, s_commerceRecvBuf, m_recvSize) >= 0) {
-			for (uint32_t i = 0; i < errList.count; ++i) {
-				SceNpCommerce2ErrorItem item;
-				if (SceNpCommerce2_1B0B5798(&errList, i, &item) < 0)
-					break;
-				if (item.code == 117) {
-					ret = SIGNIN_EXT_ERROR_PW_SAME_AS_OLD;
-					break;
-				}
-			}
-		}
 	}
 	return ret;
 }

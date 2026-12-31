@@ -14,10 +14,16 @@
 
 class SignupHttpClient;
 
+extern "C" int32_t sceHttpDeleteConnection(int32_t connId);
+
 class SignupHttpConnection {
 public:
 	SignupHttpConnection(int32_t templateId, const paf::Url &url);
-	~SignupHttpConnection();
+	virtual ~SignupHttpConnection()
+	{
+		if (m_connId >= 0)
+			sceHttpDeleteConnection(m_connId);
+	}
 
 	paf::string m_baseUrl;
 	int32_t m_connId;
@@ -56,7 +62,7 @@ public:
 	virtual ~SignupHttpClient();
 
 	paf::common::SharedPtr<SignupHttpConnection> AcquireConnection(const paf::Url &url);
-	void ReleaseConnection(paf::common::SharedPtr<SignupHttpConnection> &conn);
+	inline void ReleaseConnection(paf::common::SharedPtr<SignupHttpConnection> &conn);
 	void Enqueue(const char *url, int32_t responseMode,
 		     Callback2<SignupHttpRequestJob *, int32_t> *callback);
 	void CancelAll();
@@ -75,7 +81,7 @@ struct SignupImageRequestOption {
 	int32_t width;
 	int32_t height;
 	paf::graph::SurfacePool *surfacePool;
-	FuncCallback3<paf::intrusive_ptr<paf::graph::Surface>,
+	SignupFuncCallback3<paf::intrusive_ptr<paf::graph::Surface>,
 		      paf::graph::SurfacePool *,
 		      const paf::common::SharedPtr<paf::image::Image> &,
 		      int32_t> *surfaceCreator;
@@ -89,7 +95,7 @@ struct SignupImageRequestOption {
 
 class SignupImageFetchJob : public SignupHttpRequestJob {
 public:
-	SignupImageFetchJob(SignupHttpClient *client, const char *url,
+	SignupImageFetchJob(SignupHttpClient *client, const char *url, int32_t responseMode,
 			    Callback2<SignupImageFetchJob *, int32_t> *callback,
 			    const SignupImageRequestOption *opt);
 	virtual ~SignupImageFetchJob();
@@ -102,7 +108,7 @@ public:
 	int32_t m_width;
 	int32_t m_height;
 	paf::graph::SurfacePool *m_surfacePool;
-	FuncCallback3<paf::intrusive_ptr<paf::graph::Surface>,
+	SignupFuncCallback3<paf::intrusive_ptr<paf::graph::Surface>,
 		      paf::graph::SurfacePool *,
 		      const paf::common::SharedPtr<paf::image::Image> &,
 		      int32_t> *m_surfaceCreator;
@@ -112,7 +118,7 @@ public:
 class SignupImageClient : public SignupHttpClient {
 public:
 	explicit SignupImageClient(paf::job::JobQueue *queue);
-	virtual ~SignupImageClient();
+	virtual ~SignupImageClient() {}
 
 	void EnqueueImage(const char *url,
 			  Callback2<SignupImageFetchJob *, int32_t> *callback,

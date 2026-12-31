@@ -26,9 +26,9 @@ public:
 	void OnScrollInItem(paf::ui::EventListener *listener, int32_t type,
 			    paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnImageSizeLoaded(const char *url, int32_t result,
-			       paf::intrusive_ptr<paf::graph::Surface> surf, int32_t imgIndex);
+			       const paf::intrusive_ptr<paf::graph::Surface> &surf, int32_t imgIndex);
 	void OnImageTexLoaded(const char *url, int32_t result,
-			      paf::intrusive_ptr<paf::graph::Surface> surf, int32_t itemIndex);
+			      const paf::intrusive_ptr<paf::graph::Surface> &surf, int32_t itemIndex);
 	void OnLayoutFinished(paf::ui::EventListener *listener, int32_t type,
 			      paf::ui::Handler *self, paf::ui::Event *e, void *userData);
 	void OnReloadPressed(paf::ui::EventListener *listener, int32_t type,
@@ -38,7 +38,7 @@ public:
 	paf::ui::RichText *m_richText;
 	paf::ui::BusyIndicator *m_busy;
 	paf::ui::Widget *m_reloadButton;
-	ScrollListEdgeHelper m_edgeHelper;
+	SignupScrollListEdgeHelper m_edgeHelper;
 	Callback1<int32_t> *m_onStatus;
 	paf::string m_url;
 	int32_t m_lastHttpStatus;

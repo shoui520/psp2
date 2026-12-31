@@ -125,8 +125,10 @@ const wchar_t *SignupDayField::FormatValue(int32_t value)
 
 int32_t SignupBirthDateModel::Validate()
 {
-	int32_t year = m_year.GetValue();
-	int32_t month = m_month.GetValue();
+	SignupSpinFieldModel *yearField = &m_year;
+	SignupSpinFieldModel *monthField = &m_month;
+	int32_t year = yearField->GetValue();
+	int32_t month = monthField->GetValue();
 	int32_t maxDay;
 
 	if (month > 0 && month <= 12) {
@@ -153,18 +155,22 @@ int32_t SignupBirthDateModel::Validate()
 
 void SignupBirthDateModel::SetField(int32_t fieldIndex, int32_t value)
 {
-	if (fieldIndex == 0) {
+	switch (fieldIndex) {
+	case 0:
 		if (value < m_year.m_min || value > m_year.m_max)
 			value = -1;
 		m_year.m_value = value;
-	} else if (fieldIndex == 1) {
+		break;
+	case 1:
 		if (value < m_month.m_min || value > m_month.m_max)
 			value = -1;
 		m_month.m_value = value;
-	} else if (fieldIndex == 2) {
+		break;
+	case 2:
 		if (value < m_day.m_min || value > m_day.m_max)
 			value = -1;
 		m_day.m_value = value;
+		break;
 	}
 	Validate();
 }
@@ -207,7 +213,8 @@ void SignupBirthDateModel::SetDay(int32_t value)
 
 void SignupBirthDateModel::SetRange(int32_t fieldIndex, int32_t minValue, int32_t maxValue)
 {
-	if (fieldIndex == 0) {
+	switch (fieldIndex) {
+	case 0:
 		if (minValue <= 0)
 			minValue = 1900;
 		if (maxValue <= 0) {
@@ -229,7 +236,8 @@ void SignupBirthDateModel::SetRange(int32_t fieldIndex, int32_t minValue, int32_
 			else if (m_year.m_value > maxValue)
 				m_year.m_value = maxValue;
 		}
-	} else if (fieldIndex == 1) {
+		break;
+	case 1:
 		m_month.m_min = minValue;
 		m_month.m_max = maxValue;
 		if (m_month.m_value >= 0) {
@@ -238,7 +246,8 @@ void SignupBirthDateModel::SetRange(int32_t fieldIndex, int32_t minValue, int32_
 			else if (m_month.m_value > maxValue)
 				m_month.m_value = maxValue;
 		}
-	} else if (fieldIndex == 2) {
+		break;
+	case 2:
 		m_day.m_min = minValue;
 		m_day.m_max = maxValue;
 		if (m_day.m_value >= 0) {
@@ -247,6 +256,7 @@ void SignupBirthDateModel::SetRange(int32_t fieldIndex, int32_t minValue, int32_
 			else if (m_day.m_value > maxValue)
 				m_day.m_value = maxValue;
 		}
+		break;
 	}
 	Validate();
 }
@@ -260,18 +270,22 @@ paf::wstring SignupBirthDateModel::Format() const
 	SignupSpinFieldModel *month = const_cast<SignupMonthField *>(&m_month);
 	SignupSpinFieldModel *day = const_cast<SignupDayField *>(&m_day);
 
-	if (m_dateFormat == 0) {
+	switch (m_dateFormat) {
+	case 0:
 		first = year->FormatValue(m_year.m_value);
 		second = month->FormatValue(m_month.m_value);
 		third = day->FormatValue(m_day.m_value);
-	} else if (m_dateFormat == 1) {
+		break;
+	case 1:
 		first = month->FormatValue(m_month.m_value);
 		second = day->FormatValue(m_day.m_value);
 		third = year->FormatValue(m_year.m_value);
-	} else {
+		break;
+	default:
 		first = day->FormatValue(m_day.m_value);
 		second = month->FormatValue(m_month.m_value);
 		third = year->FormatValue(m_year.m_value);
+		break;
 	}
 
 	wchar_t buf[16];

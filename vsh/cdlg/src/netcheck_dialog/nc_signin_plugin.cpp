@@ -47,10 +47,6 @@ void SigninExtExit(Plugin *plugin)
 	SigninExtUnregisterWidgetFactory();
 }
 
-SigninExtPlugin::~SigninExtPlugin()
-{
-}
-
 void SigninExtPlugin::Create(Plugin *plugin)
 {
 	s_instance = new SigninExtPlugin(plugin);
@@ -89,11 +85,12 @@ void SigninExtPlugin::OnAppFinished(int32_t result, void *userData)
 void SigninExtPlugin::Start(void)
 {
 	m_mutex.Lock();
-	m_app = new SigninExtApp();
-	if (m_app != NULL) {
+	SigninExtApp *app = new SigninExtApp();
+	m_app = app;
+	if (app != NULL) {
 		Callback1<int32_t> *cb = new MemberCallback1<SigninExtPlugin, int32_t>(
 			this, &SigninExtPlugin::OnAppFinished);
-		m_app->Start(cb);
+		app->Start(cb);
 	} else {
 		m_plugin->Notify(-3);
 		m_mutex.Unlock();

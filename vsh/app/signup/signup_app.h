@@ -22,7 +22,15 @@ struct SignupScrollEntry {
 	};
 };
 
-extern paf::vector<SignupScrollEntry> g_signupScrollHistory;
+class SignupScrollHistory {
+public:
+	SignupScrollHistory();
+	virtual ~SignupScrollHistory();
+
+	paf::vector<SignupScrollEntry> m_entries;
+};
+
+extern SignupScrollHistory g_signupScrollHistory;
 extern int32_t g_signupTransitionMode;
 
 class SignupScene {
@@ -72,7 +80,7 @@ public:
 	virtual void OnScrollViewReady(paf::ui::EventListener *listener, int32_t type,
 				       paf::ui::Handler *src, paf::ui::Event *e, void *userData);
 
-	void Complete(int32_t result);
+	void Complete(int32_t result) { CloseWithResult(result); }
 	void CompleteFromCallback(int32_t result, void *userData);
 
 	void BeginOpenTransition();
@@ -90,7 +98,7 @@ public:
 	paf::IDParam m_pageId;
 	paf::ui::Widget *m_scene;
 	paf::ui::ScrollViewBase *m_scrollView;
-	ScrollListEdgeHelper m_edgeHelper;
+	SignupScrollListEdgeHelper m_edgeHelper;
 	int32_t m_hasFooterLink;
 	float m_footerLinkOffset;
 	paf::ui::Widget *m_moreButton;
@@ -146,7 +154,7 @@ public:
 	void OnPasswordLoginDone(int32_t result, void *userData);
 	void OnMasterLoginDone(int32_t result, void *userData);
 	void OnSubProfileForResetDone(int32_t result, void *userData);
-	void OnLogoutAfterError(int32_t unused, int32_t origError);
+	void OnLogoutAfterError(int32_t unused, void *userData);
 	void OnRegisterDone(int32_t result, void *userData);
 	void OnPrefsDone(int32_t unused, void *userData);
 	void OnCompleteRetry(void *userData);
@@ -156,23 +164,3 @@ public:
 	SignupTitleView m_title;
 	NaviBar m_naviBar;
 };
-
-/* Scene factory declarations (implemented in signup_scenes_*.cpp) */
-SignupScene *CreateWelcomeScene();
-SignupScene *CreateCountryScene();
-SignupScene *CreateExistScene();
-SignupScene *CreateTosuaScene();
-SignupScene *CreateLegalNoticeScene();
-SignupScene *CreateLegalSingleScene(int32_t mode);
-SignupScene *CreatePrivacyPolicyScene();
-SignupScene *CreateOnlineIdScene(int32_t mode);
-SignupScene *CreateAccountScene(int32_t step);
-SignupScene *CreateConfirmScene();
-SignupScene *CreateMasterNewScene();
-SignupScene *CreateMasterExistScene();
-SignupScene *CreateSubScene();
-SignupScene *CreateSubBillingInfoScene();
-SignupScene *CreateSubLegalNoticeScene();
-SignupScene *CreateSubVerifyScene();
-SignupScene *CreateBillingScene();
-SignupScene *CreateVerifyBillingScene();

@@ -138,7 +138,7 @@ void SignupImageManager::NotifyEntry(SignupImageCacheEntry *entry, int32_t resul
 void SignupImageManager::RequestImage(const char *url, SignupImageLoadCallback *callback,
 				      const SignupImageExtentRequest *extent)
 {
-	m_mutex.Lock();
+	RMutexLock lock(&m_mutex);
 
 	for (list<SignupImageCacheEntry *>::iterator it = m_cachedEntries.begin();
 	     it != m_cachedEntries.end(); ++it) {
@@ -147,7 +147,6 @@ void SignupImageManager::RequestImage(const char *url, SignupImageLoadCallback *
 				(*it)->m_callbacks.push_back(callback);
 				NotifyEntry(*it, 0);
 			}
-			m_mutex.Unlock();
 			return;
 		}
 	}
@@ -157,14 +156,12 @@ void SignupImageManager::RequestImage(const char *url, SignupImageLoadCallback *
 		if (sce_paf_strcmp(url, (*it)->m_url.c_str()) == 0) {
 			if (callback != NULL)
 				(*it)->m_callbacks.push_back(callback);
-			m_mutex.Unlock();
 			return;
 		}
 	}
 
 	SignupImageCacheEntry *entry = new SignupImageCacheEntry();
 	if (entry == NULL) {
-		m_mutex.Unlock();
 		return;
 	}
 	entry->m_url = url;
@@ -186,7 +183,6 @@ void SignupImageManager::RequestImage(const char *url, SignupImageLoadCallback *
 				    SignupImageCacheEntry *>(
 			this, &SignupImageManager::OnImageFetched, entry);
 	m_httpClient->EnqueueImage(url, doneCb, &opt);
-	m_mutex.Unlock();
 }
 
 void SignupImageManager::CancelAll(Callback0 *onCanceled)
@@ -225,19 +221,21 @@ void SignupImageManager::ClearAll()
 		m_cachedEntries.pop_front();
 		delete entry;
 	}
-	if (m_pendingEntries.size() != 0) {
-		for (list<SignupImageCacheEntry *>::iterator it = m_pendingEntries.begin();
-		     it != m_pendingEntries.end(); ++it) {
-			SignupImageCacheEntry *entry = *it;
-			while (entry->m_callbacks.size() != 0) {
-				SignupImageLoadCallback *cb = entry->m_callbacks.front();
-				entry->m_callbacks.pop_front();
-				if (cb != NULL)
-					delete cb;
-			}
-		}
-		m_httpClient->CancelAll();
+	if (m_pendingEntries.size() == 0) {
+		m_mutex.Unlock();
+		return;
 	}
+	for (list<SignupImageCacheEntry *>::iterator it = m_pendingEntries.begin();
+	     it != m_pendingEntries.end(); ++it) {
+		SignupImageCacheEntry *entry = *it;
+		while (entry->m_callbacks.size() != 0) {
+			SignupImageLoadCallback *cb = entry->m_callbacks.front();
+			entry->m_callbacks.pop_front();
+			if (cb != NULL)
+				delete cb;
+		}
+	}
+	m_httpClient->CancelAll();
 	m_mutex.Unlock();
 }
 
@@ -245,7 +243,7 @@ intrusive_ptr<Surface> SignupImageManager::CreateSurface(
 	SurfacePool *pool, const SharedPtr<Image> &image, int32_t imageType, void *userData)
 {
 	(void)userData;
-	m_mutex.Lock();
+	RMutexLock lock(&m_mutex);
 
 	for (;;) {
 		intrusive_ptr<Surface> surf(new Surface(
@@ -254,13 +252,11 @@ intrusive_ptr<Surface> SignupImageManager::CreateSurface(
 			image->GetExtent().h,
 			image->GetMode(),
 			image->GetOrder(),
-			image->GetArraySize().x,
+			image->GetArraySize().y,
 			imageType,
 			false));
-		if (surf.get() != NULL && surf->GetMemory() != NULL) {
-			m_mutex.Unlock();
+		if (surf.get() != NULL && surf->GetMemory() != NULL)
 			return surf;
-		}
 		if (m_cachedEntries.size() == 0)
 			break;
 		SignupImageCacheEntry *oldest = m_cachedEntries.front();
@@ -268,7 +264,6 @@ intrusive_ptr<Surface> SignupImageManager::CreateSurface(
 		delete oldest;
 	}
 
-	m_mutex.Unlock();
 	return intrusive_ptr<Surface>();
 }
 

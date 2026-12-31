@@ -28,6 +28,8 @@ using namespace paf::graph;
 #define RCO_SCROLL_VIEW		0xC8E58A1FU
 #define RCO_SCROLL_BASE		0x514BC8E5U
 #define RCO_TEMPLATE_ITEM_BASE	0x6004E20CU
+#define RCO_MSG_ASTERISK	0xB4953820U
+#define RCO_TEXT_STYLE_ITEM_CENTER	0xD7600998U
 
 extern "C" int32_t ScePafWidget_42C5A4D4(paf::ui::Widget *widget, int32_t mode, int32_t option);
 
@@ -52,26 +54,24 @@ public:
 		(void)type;
 		(void)e;
 		Text *textW = static_cast<Text *>(self);
-		float fontSize = 0.0f;
+		float fontSize;
 		textW->GetStyleAttribute(TextStyleAttribute_Point, 0, fontSize);
-		uint32_t lineCount = 0;
-		if (fontSize == 24.0f || (textW->GetLineCount(lineCount), lineCount <= 1)) {
-			textW->DeleteEventListener(0x100004, this);
-			textW->Show(0xff, NULL, NULL, 0.0f);
-			return 0;
-		}
-
-		scePafWidgetSetFontSize(textW, 24.0f, TextStyleAttribute_Point, 0, 0);
-		if (m_targetWidth > 0.0f) {
+		uint32_t lineCount;
+		if (fontSize != 24.0f &&
+		    (textW->GetLineCount(lineCount), lineCount > 1)) {
+			scePafWidgetSetFontSize(textW, 24.0f, TextStyleAttribute_Point, 0, 0);
 			math::v4 size = *textW->GetSize(0);
 			size.set_x(m_targetWidth);
 			textW->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		}
-		if (m_posDeltaX > 0.0f) {
-			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			math::v4 pos = textW->GetPos(0, NULL, zero);
-			pos.set_x(pos.extract_x() + m_posDeltaX);
-			textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			if (m_posDeltaX > 0.0f) {
+				math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+				math::v4 pos = textW->GetPos(0, NULL, zero);
+				pos.set_x(pos.extract_x() + m_posDeltaX);
+				textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			}
+		} else {
+			textW->DeleteEventListener(0x100004, this);
+			textW->Show(0xff, NULL, NULL, 0.0f);
 		}
 		return 0;
 	}
@@ -91,13 +91,13 @@ void SignupSetAutoShrinkText(Widget *widget, const wchar_t *text, float extraWid
 	}
 
 	widget->AddEventListener(0x100004, new SignupAutoShrinkTextListener(targetWidth, deltaX), false);
-	widget->SetString((text != NULL) ? wstring(text) : wstring());
+	widget->SetString(wstring(text));
 }
 
 /* ---- FieldLabel (0x81022048..0x81022566) ---- */
 
 SignupFieldLabel::SignupFieldLabel()
-	: m_text(NULL), m_subText(NULL), m_textId(0U)
+	: m_text(NULL), m_subText(NULL), m_textId()
 {
 }
 
@@ -114,29 +114,67 @@ void SignupFieldLabel::Bind(Widget *widget, const IDParam &textId)
 	if (text != NULL) {
 		m_textId = textId;
 		const wchar_t *str = SignupGetString(m_textId);
-		m_text->SetString((str != NULL) ? wstring(str) : wstring());
+		m_text->SetString(wstring(str));
+	}
+}
+
+static void UpdateSubTextPos(int32_t type, Handler *self, Event *event, void *userData);
+static math::v4 UnpackColorARGB(uint32_t argb);
+
+void SignupFieldLabel::SetRequired(bool required)
+{
+	if (required) {
+		if (m_subText == NULL) {
+			m_subText = static_cast<Text *>(SignupCreateWidget(
+				m_text, Text::TypeName(), IDParam(0U),
+				IDParam(RCO_TEXT_STYLE_ITEM_CENTER)));
+			m_subText->SetAnchor(1, 10, 0, NULL);
+			m_subText->SetAlign(2, 4, 0, NULL);
+			m_subText->SetAdjust(2, 2, 2);
+			m_subText->SetString(wstring(SignupGetString(IDParam(RCO_MSG_ASTERISK))));
+			uint32_t argb = (m_text->m_color & 0xFFFFFFU) |
+				(static_cast<uint32_t>(static_cast<uint8_t>(
+					m_text->m_color_alpha * 255.0f)) << 24);
+			m_subText->SetColor(UnpackColorARGB(argb), NULL, Widget::ANIM_COLOR, 0, 0.0f,
+					    NULL, NULL);
+			m_text->AddEventListener(
+				0x20100004, new EventCBListener(UpdateSubTextPos, m_subText), true);
+		}
+		m_subText->Show(0xff, NULL, NULL, 0.0f);
+	} else if (m_subText != NULL) {
+		m_subText->Hide(0xff, NULL, NULL, 0.0f);
 	}
 }
 
 static math::v4 UnpackColorARGB(uint32_t argb)
 {
-	const float inv = 1.0f / 255.0f;
-	return math::v4(
-		static_cast<float>((argb >> 0) & 0xFFU) * inv,
-		static_cast<float>((argb >> 8) & 0xFFU) * inv,
-		static_cast<float>((argb >> 16) & 0xFFU) * inv,
-		static_cast<float>((argb >> 24) & 0xFFU) * inv);
+	uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(argb)));
+	return math::v4(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+			  vdupq_n_f32(1.0f / 255.0f))));
 }
 
 void SignupFieldLabel::SetError(int32_t errorCode)
 {
 	if (m_text == NULL)
 		return;
-	uint32_t argb = (errorCode < 0) ? 0xFF4F00E5U : 0xFFFFFFFFU;
+	uint32_t argb = (errorCode < 0) ? g_signupFieldErrorColor : 0xFFFFFFFFU;
 	math::v4 color = UnpackColorARGB(argb);
 	m_text->SetColor(color, NULL, Widget::ANIM_COLOR, 0, 0.0f, NULL, NULL);
 	if (m_subText != NULL)
 		m_subText->SetColor(color, NULL, Widget::ANIM_COLOR, 0, 0.0f, NULL, NULL);
+}
+
+static void UpdateSubTextPos(int32_t type, Handler *self, Event *event, void *userData)
+{
+	(void)type;
+	(void)event;
+	graph::TextLayoutLineInfo info;
+	if (static_cast<Text *>(self)->GetLineInfo(0, info) >= 0) {
+		math::v4 pos(info.frame.extract_x(), 0.0f, 0.0f, 0.0f);
+		static_cast<Widget *>(userData)->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f,
+						       NULL, NULL);
+	}
 }
 
 /* ---- FormRowBase (0x810225f8) ---- */
@@ -144,21 +182,24 @@ void SignupFieldLabel::SetError(int32_t errorCode)
 void SignupFormRowBase::SetupContainer(Widget *parent, bool verticalBox, bool openWrapperTemplate)
 {
 	if (openWrapperTemplate) {
-		if (SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_ITEM_BASE),
-				       Plugin::TemplateOpenParam()) < 0)
+		int32_t result = SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_ITEM_BASE),
+					      Plugin::TemplateOpenParam());
+		if (result < 0)
 			return;
 		m_container = parent->FindChild(IDParam(RCO_ITEM_BASE), 0);
-		m_container->m_name.m_id = 0;
+		m_container->m_name.SetIDHash(0);
 	} else {
 		m_container = parent;
 	}
 
 	if (verticalBox && m_container != NULL && m_container->IsInherit(Box::TypeName())) {
 		Box *box = static_cast<Box *>(m_container);
-		box->SetLayoutType(Box::LAYOUT_VERTICAL);
-		Box::LayoutVars vars = box->GetLayoutVars();
-		vars.space = GetBoxSpacing();
-		box->SetLayoutVars(vars);
+		if (box != NULL) {
+			box->SetLayoutType(Box::LAYOUT_VERTICAL);
+			Box::LayoutVars vars = box->GetLayoutVars();
+			vars.space = GetBoxSpacing();
+			box->SetLayoutVars(vars);
+		}
 	}
 }
 
@@ -206,11 +247,12 @@ SignupDialogOpenAnimListener::SignupDialogOpenAnimListener(Timer *timer, Widget 
 {
 	if (m_widget != NULL) {
 		m_shadow = SignupCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		m_shadow->SetPos(m_widget->m_pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		Widget *widget = m_widget;
+		if ((widget->m_update_flag & 7) != 0)
+			widget->UpdateMatrix();
+		m_shadow->SetPos(widget->m_world_matrix.w(), NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(*m_widget->GetSize(0), NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		m_widget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
@@ -260,11 +302,12 @@ SignupDialogCloseAnimListener::SignupDialogCloseAnimListener(Timer *timer, Widge
 {
 	if (m_widget != NULL) {
 		m_shadow = SignupCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		m_shadow->SetPos(m_widget->m_pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		Widget *widget = m_widget;
+		if ((widget->m_update_flag & 7) != 0)
+			widget->UpdateMatrix();
+		m_shadow->SetPos(widget->m_world_matrix.w(), NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(*m_widget->GetSize(0), NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		m_widget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	}
@@ -300,7 +343,7 @@ void SignupDialogBase::PrepareAndShow(bool playOpenAnim)
 		m_parentMoreButton = m_parentScene->FindChild(IDParam(RCO_MORE_BUTTON), 0);
 		if (m_parentMoreButton != NULL) {
 			m_parentMoreButton->SetMetaAlpha(
-				0.5f,
+				0.0f,
 				new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
 				Widget::ANIM_META_ALPHA, 2, 0.0f, NULL, NULL);
 		}
@@ -313,7 +356,7 @@ void SignupDialogBase::PrepareAndShow(bool playOpenAnim)
 			blocker->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL,
 					  Widget::ANIM_COLOR, 0, 0.0f, NULL, NULL);
 			blocker->SetAdjust(1, 1, 1);
-			blocker->SetParent(blocker->m_scene, NULL, 5);
+			blocker->SetParent(blocker->m_parent, NULL, 5);
 		}
 		if (playOpenAnim)
 			PlayOpenAnim();
@@ -392,12 +435,8 @@ void PageDialogBase::PrepareAndShow(bool playOpenAnim)
 		return;
 	}
 
-	if (m_parentScene != NULL) {
-		m_parentScene->Show(
-			0xff,
-			new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
-			NULL, 0.0f);
-	}
+	if (m_parentScene != NULL)
+		m_parentScene->Hide(g_signupDialogOpenTime, 0.0f);
 
 	if (playOpenAnim)
 		PlayOpenAnim();
@@ -406,7 +445,7 @@ void PageDialogBase::PrepareAndShow(bool playOpenAnim)
 void PageDialogBase::Close(bool animate)
 {
 	if (m_fadeEnabled && m_parentScene != NULL) {
-		m_parentScene->Hide(0xff, NULL, NULL, 0.0f);
+		m_parentScene->Show(0xff, NULL, NULL, 0.0f);
 		m_parentScene->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	}
 	SignupDialogBase::Close(animate);
@@ -429,13 +468,16 @@ public:
 		if (m_shadow == NULL)
 			return;
 		float t = m_timer->m_mapped_x;
-		if (t < 0.8f) {
-			float f = 1.0f - (t / 0.8f);
+		if (t < g_signupDialogShadowTime) {
+			float f = 1.0f - (t / g_signupDialogShadowTime);
 			m_shadow->SetPos_core(m_startPos + m_deltaPos * f, 0xFF01, false);
-			m_shadow->SetSize_core(m_startSize * 1.1f + m_deltaSize * f, 0xFF02, false);
+			m_shadow->SetSize_core(m_startSize * g_signupDialogShadowScale + m_deltaSize * f,
+					       0xFF02, false);
 		} else {
+			float f = 1.0f - (t - g_signupDialogShadowTime) /
+					   (1.0f - g_signupDialogShadowTime);
 			m_shadow->SetPos_core(m_startPos, 0xFF01, false);
-			float s = 1.0f + (1.1f - 1.0f) * (1.0f - (t - 0.8f) / (1.0f - 0.8f));
+			float s = 1.0f + (g_signupDialogShadowScale - 1.0f) * f;
 			m_shadow->SetSize_core(m_startSize * s, 0xFF02, false);
 		}
 	}
@@ -463,18 +505,16 @@ PageDialogOpenAnimListener::PageDialogOpenAnimListener(Timer *timer, Widget *tar
 	: AnimListener(timer, target, NULL, NULL, NULL), m_shadow(NULL)
 {
 	if (m_widget != NULL) {
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		m_startPos = m_widget->m_pos;
+		m_startPos = m_widget->GetWorldMatrix().w();
 		m_startSize = *m_widget->GetSize(0);
 		m_shadow = SignupCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
 		m_shadow->SetPos(targetPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(targetSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		m_widget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		m_deltaPos = targetPos - m_startPos;
-		m_deltaSize = targetSize - m_startSize * 1.1f;
+		m_deltaSize = targetSize - m_startSize * g_signupDialogShadowScale;
 	}
 }
 
@@ -538,13 +578,11 @@ PageDialogCloseAnimListener::PageDialogCloseAnimListener(Timer *timer, Widget *t
 	  m_pageId(pageId)
 {
 	if (m_widget != NULL) {
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		math::v4 curPos = m_widget->m_pos;
+		math::v4 curPos = m_widget->GetWorldMatrix().w();
 		math::v4 curSize = *m_widget->GetSize(0);
 		float curAlpha = m_widget->m_meta_alpha;
 		m_shadow = SignupCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
 		m_shadow->SetPos(curPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(curSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
@@ -564,10 +602,9 @@ void PageDialogBase::PlayOpenAnim()
 	if (m_panel == NULL)
 		return;
 
-	Timer *timer = new Timer(200.0f / 0.8f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-	if (m_fadeTarget->m_update_flag != 0)
-		m_fadeTarget->UpdateMatrix();
-	math::v4 targetPos = m_fadeTarget->m_pos;
+	Timer *timer = new Timer(g_signupDialogOpenTime / g_signupDialogShadowTime,
+				 Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
+	math::v4 targetPos = m_fadeTarget->GetWorldMatrix().w();
 	math::v4 targetSize = *m_fadeTarget->GetSize(0);
 	PageDialogOpenAnimListener *anim = new PageDialogOpenAnimListener(
 		timer, m_panel, targetPos, targetSize);
@@ -594,7 +631,7 @@ void PageDialogBase::PlayOpenAnim()
 		y = minY;
 	scrollView->SetViewFocus(
 		math::v2(0.0f, y),
-		new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+		new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
 		true, true);
 }
 
@@ -607,21 +644,22 @@ void PageDialogBase::PlayCloseAnim()
 
 	if (m_parentScene != NULL) {
 		m_parentScene->SetMetaAlpha(
-			1.0f, new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+			1.0f,
+			new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
 			Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		if (m_parentMoreButton != NULL) {
 			m_parentMoreButton->SetMetaAlpha(
 				1.0f,
-				new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+				new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1,
+					  NULL),
 				Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		}
 	}
 
 	if (m_panel != NULL) {
-		Timer *timer = new Timer(200.0f, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-		if (m_fadeTarget->m_update_flag != 0)
-			m_fadeTarget->UpdateMatrix();
-		math::v4 targetPos = m_fadeTarget->m_pos;
+		Timer *timer = new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE,
+					 -1, NULL);
+		math::v4 targetPos = m_fadeTarget->GetWorldMatrix().w();
 		math::v4 targetSize = *m_fadeTarget->GetSize(0);
 		PageDialogCloseAnimListener *anim = new PageDialogCloseAnimListener(
 			timer, m_panel, targetPos, targetSize,

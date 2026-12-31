@@ -16,16 +16,16 @@
 #define SIGNUP_ERROR_NSX_NOMEM		static_cast<int32_t>(0x80AF0022U)
 #define SIGNUP_ERROR_NSX_EMPTY_BODY	static_cast<int32_t>(0x81000009U)
 
-typedef Callback3<int32_t, const paf::string &, const paf::string &> SignupNsxRegTopCallback;
+typedef SignupCallback3<int32_t, const paf::string &, const paf::string &> SignupNsxRegTopCallback;
 
 class SignupNsxClient;
 
 class SignupNsxJobBase : public SignupHttpRequestJob {
 public:
-	SignupNsxJobBase(SignupNsxClient *client, const char *url,
-			 Callback2<SignupHttpRequestJob *, int32_t> *callback);
+	SignupNsxJobBase(SignupNsxClient *client, uint32_t flags);
 	virtual ~SignupNsxJobBase();
 	virtual int32_t Run();
+	virtual void OnFinished(int32_t result) = 0;
 	virtual int32_t ParseResponse() = 0;
 
 protected:
@@ -34,8 +34,7 @@ protected:
 
 class SignupNsxRegTopJob : public SignupNsxJobBase {
 public:
-	SignupNsxRegTopJob(SignupNsxClient *client,
-			   Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+	SignupNsxRegTopJob(SignupNsxClient *client, uint32_t flags,
 			   SignupNsxRegTopCallback *onComplete);
 	virtual ~SignupNsxRegTopJob();
 	virtual void OnFinished(int32_t result);
@@ -48,8 +47,7 @@ public:
 
 class SignupNsxEmailVerifyJob : public SignupNsxJobBase {
 public:
-	SignupNsxEmailVerifyJob(SignupNsxClient *client,
-				Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+	SignupNsxEmailVerifyJob(SignupNsxClient *client, uint32_t flags,
 				Callback1<int32_t> *onComplete);
 	virtual ~SignupNsxEmailVerifyJob();
 	virtual void OnFinished(int32_t result);
@@ -60,8 +58,7 @@ public:
 
 class SignupNsxLegalTextJob : public SignupNsxJobBase {
 public:
-	SignupNsxLegalTextJob(SignupNsxClient *client,
-			      Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+	SignupNsxLegalTextJob(SignupNsxClient *client, uint32_t flags,
 			      Callback1<int32_t> *onComplete);
 	virtual ~SignupNsxLegalTextJob();
 	virtual void OnFinished(int32_t result);

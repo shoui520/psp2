@@ -28,16 +28,14 @@ public:
 static SignupBackground *s_signupBackground = NULL;
 
 SignupBackground::SignupBackground()
-	: m_page(NULL),
-	  m_bg(NULL)
 {
-	m_page = SignupPageOpen(IDParam("", RCO_PAGE_BG));
-	m_bg = m_page->FindChild(IDParam("", RCO_BG), 0);
+	m_page = SignupPageOpen(IDParam(RCO_PAGE_BG));
+	m_bg = m_page->FindChild(IDParam(RCO_BG), 0);
 }
 
 SignupBackground::~SignupBackground()
 {
-	SignupPageClose(IDParam("", RCO_PAGE_BG));
+	SignupPageClose(IDParam(RCO_PAGE_BG));
 }
 
 void SignupBackgroundCreate()

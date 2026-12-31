@@ -155,6 +155,7 @@ public:
 	virtual bool IsValid() const { return true; }
 
 	int32_t LoadFromCommerce(const void *rawInfo);
+	void SetServerError(int32_t errorCode);
 
 	int32_t m_status;
 };
@@ -245,25 +246,60 @@ public:
 	TextInputField m_text;
 };
 
-class AddressStateField : public AddressListFieldBase {
+class AddressLine1Field : public AddressTextField {
 public:
-	AddressStateField() : AddressListFieldBase(3), m_state(), m_reserved(0) {}
-	virtual ~AddressStateField() {}
-	virtual ListModel *GetListModel() { return &m_state; }
-	virtual void SelectIndex(int32_t index);
+	AddressLine1Field() : AddressTextField(0, 32, 0) {}
+	virtual ~AddressLine1Field() {}
+};
 
-	StateListModel m_state;
-	int32_t m_reserved;
+class AddressLine2Field : public AddressTextField {
+public:
+	AddressLine2Field() : AddressTextField(1, 32, 0) {}
+	virtual ~AddressLine2Field() {}
+};
+
+class AddressLine3Field : public AddressTextField {
+public:
+	AddressLine3Field() : AddressTextField(2, 32, 0) {}
+	virtual ~AddressLine3Field() {}
+};
+
+class AddressCityTextField : public AddressTextField {
+public:
+	AddressCityTextField() : AddressTextField(3, 32, 0) {}
+	virtual ~AddressCityTextField() {}
+};
+
+class AddressStateTextField : public AddressTextField {
+public:
+	AddressStateTextField() : AddressTextField(4, 32, 0) {}
+	virtual ~AddressStateTextField() {}
+};
+
+class AddressPostalField : public AddressTextField {
+public:
+	explicit AddressPostalField(int32_t mode) : AddressTextField(5, 10, mode) {}
+	virtual ~AddressPostalField() {}
 };
 
 class AddressCityField : public AddressListFieldBase {
 public:
-	AddressCityField() : AddressListFieldBase(4), m_city() {}
+	AddressCityField() : AddressListFieldBase(3), m_city() {}
 	virtual ~AddressCityField() {}
 	virtual ListModel *GetListModel() { return &m_city; }
 	virtual void SelectIndex(int32_t index);
 
 	CityListModel m_city;
+};
+
+class AddressStateField : public AddressListFieldBase {
+public:
+	AddressStateField() : AddressListFieldBase(4), m_state() {}
+	virtual ~AddressStateField() {}
+	virtual ListModel *GetListModel() { return &m_state; }
+	virtual void SelectIndex(int32_t index);
+
+	StateListModel m_state;
 };
 
 class AddressCountryField : public AddressFieldBase {
@@ -272,7 +308,7 @@ public:
 	virtual ~AddressCountryField() {}
 	virtual const wchar_t *GetText() const;
 	virtual void GetUtf8(paf::string *out) const;
-	virtual bool IsEmpty() const { return false; }
+	virtual bool IsEmpty() const;
 };
 
 class AddressModel {
@@ -292,7 +328,7 @@ public:
 			const char *city, const char *state, const char *postalCode);
 	int32_t LoadFromAccountInfo(const void *rawInfo);
 	int32_t LoadFromBillingInfo(const void *rawInfo);
-	int32_t LoadFromCurrentPostal();
+	int32_t LoadFromCurrentPostal(const char *data, int32_t size);
 	void SetServerError(int32_t errorCode);
 
 	AddressFieldBase *m_fields[7];
@@ -321,6 +357,7 @@ public:
 };
 
 struct OptInEntry {
+	OptInEntry() : m_enabled(false) {}
 	virtual ~OptInEntry() {}
 	bool m_enabled;
 };
@@ -392,7 +429,7 @@ public:
 
 	void SetTextField(int32_t fieldIndex, const wchar_t *wide);
 	void SetCardType(int32_t fieldIndex, int32_t index);
-	void SetDateField(int32_t fieldIndex, int32_t value);
+	void SetDateField(int32_t fieldIndex, const CardDateField &date);
 	int32_t LoadFromCommerce(const void *rawInfo);
 	void SetServerError(int32_t errorCode);
 	void UpdateStatus();
@@ -408,7 +445,7 @@ public:
 	int32_t m_error;
 };
 
-class BillingInfoModel : public BackupableModel {
+class BillingInfoModel : public BackupableModel<BillingInfoModel> {
 public:
 	BillingInfoModel();
 	virtual ~BillingInfoModel() {}
@@ -425,11 +462,10 @@ public:
 
 /* ---- SignupAccountModel (248B = 0xF8, global 0x8108612C) ---- */
 
-class SignupAccountModel : public BackupableModel {
+class SignupAccountModel : public BackupableModel<SignupAccountModel> {
 public:
 	SignupAccountModel();
 	virtual ~SignupAccountModel() {}
-	virtual void Backup();
 
 	int32_t SetOnlineIdFromCommerce(const void *info);
 	int32_t LoadCardTypes(const void *buf, uint32_t size);
@@ -444,7 +480,7 @@ public:
 
 /* ---- SignupAccountInfoModel (416B = 0x1A0, global 0x81086110) ---- */
 
-class SignupAccountInfoModel : public BackupableModel {
+class SignupAccountInfoModel : public BackupableModel<SignupAccountInfoModel> {
 public:
 	explicit SignupAccountInfoModel(int32_t mode);
 	virtual ~SignupAccountInfoModel() {}
@@ -454,11 +490,12 @@ public:
 	bool HasNoErrors() const;
 	void BuildStepLists();
 	void UpdateSubSteps();
+	bool HasSubStep(int32_t step);
 	int32_t LoadFlagsFromCommerce(const void *rawInfo);
 	void SetServerErrors(int32_t errorCode);
 
 	static SignupAccountInfoModel *CreateSubAccount();
-	static void ApplyCommerceConfig(const void *rawInfo);
+	static int32_t ApplyCommerceConfig(const void *rawInfo);
 
 	int32_t m_mode;
 	paf::list<int32_t> m_steps;
@@ -475,6 +512,7 @@ public:
 	bool m_needsEmailVerify;
 };
 
+void SignupModelsInit();
 void SignupModelsTerm();
 void SignupModelsBackupAll();
 int32_t SignupGetCurrentYearCached();
@@ -488,7 +526,6 @@ extern SignupAccountModel *g_signupAccountBackup;
 extern SignupAuthModel *g_signupAuth;
 extern SignupAuthModel *g_signupAuthBackup;
 extern int32_t g_addressFormatIndex;
-extern bool g_useJpNameOrder;
 extern bool g_postalCodeEnabled;
 extern int32_t g_optInMode;
 extern int32_t g_postalInputMode;

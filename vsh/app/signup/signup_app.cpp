@@ -113,6 +113,12 @@ public:
 	bool m_canceled;
 };
 
+void SignupStartAuthTask(Callback1<int32_t> *callback)
+{
+	SignupTaskStart(new SignupAuthTask(callback));
+}
+
+void SignupBackgroundCreate();
 void SignupBackgroundDestroy();
 
 void SigninExtSetParam(Plugin::InitParam2 *param);
@@ -235,15 +241,17 @@ static void PrepareSubOrAccountModels()
 static void CopyAccountInfoCredsToAccount()
 {
 	EnsureAccountModel();
-	g_signupAccount->m_login.m_loginId.SetWide(g_signupAccountInfo->m_credentials.m_signInId.c_str());
-	g_signupAccount->m_login.m_password.SetWide(g_signupAccountInfo->m_credentials.m_password.c_str());
+	SignupAccountModel *account = g_signupAccount;
+	SignupAccountInfoModel *info = g_signupAccountInfo;
+	account->m_login.m_loginId.SetWide(info->m_credentials.m_signInId.c_str());
+	account->m_login.m_password.SetWide(info->m_credentials.m_password.c_str());
 }
 
-static void ShowErrorDialog(int32_t errorCode, Widget *parentScene, Callback0 *onClosed)
+static inline __attribute__((always_inline)) void ShowErrorDialog(int32_t errorCode,
+								 Widget *parentScene,
+								 Callback0 *onClosed)
 {
-	SignupErrorInfo info;
-	info.errorCode = errorCode;
-	info.detailFlags = 0;
+	SignupErrorInfo info(paf::IDParam(), errorCode, 0);
 	SignupErrorDialogShow(&info, parentScene, onClosed);
 }
 
@@ -291,11 +299,8 @@ void SignupScene::Abort()
 
 void SignupScene::OnSessionExpired()
 {
-	SignupErrorInfo info;
-	info.errorCode = SIGNUP_ERR_COMMERCE_SESSION_EXPIRED;
-	info.detailFlags = 0;
-	SignupErrorDialogShow(
-		&info, NULL,
+	ShowErrorDialog(
+		SIGNUP_ERR_COMMERCE_SESSION_EXPIRED, NULL,
 		new MemberCallback0<SignupScene>(
 			this, &SignupScene::OnSessionExpiredClosed, NULL));
 }
@@ -375,9 +380,13 @@ SignupPageRotateAnimListener::SignupPageRotateAnimListener(Timer *timer, Widget 
 		math::v4 size = *m_scrollView->GetSize(0);
 		math::rect clip(math::v2(0.0f, 0.0f),
 				math::v2(size.extract_x() * 4.0f, size.extract_y()));
-		if (m_scrollView->m_layout_rect == NULL)
-			m_scrollView->m_layout_rect = new math::rect();
-		*m_scrollView->m_layout_rect = clip;
+		Widget *scrollView = m_scrollView;
+		math::rect *layoutRect = scrollView->m_layout_rect;
+		if (layoutRect == NULL) {
+			layoutRect = new math::rect();
+			scrollView->m_layout_rect = layoutRect;
+		}
+		*layoutRect = clip;
 		m_scrollView->SetMetaAlpha(0.2f, NULL, Widget::ANIM_META_ALPHA, 0,
 					   0.0f, NULL, NULL);
 	}
@@ -418,8 +427,8 @@ public:
 		if (m_widget == NULL)
 			return;
 		float t = m_timer->m_mapped_x;
-		math::v4 scale(1.0f, 1.0f, 1.0f, t);
-		m_widget->SetScale_core(scale, 0xFF02);
+		math::v4 color(1.0f, 1.0f, 1.0f, t);
+		m_widget->SetColor_core(color);
 		math::v4 offset(-32.0f, -32.0f, 0.0f, 0.0f);
 		m_widget->SetPos_core(m_origPos + offset * t, 0xFF01, false);
 	}
@@ -470,11 +479,8 @@ void SignupPageScene::Abort()
 
 void SignupPageScene::OnSessionExpired()
 {
-	SignupErrorInfo info;
-	info.errorCode = SIGNUP_ERR_COMMERCE_SESSION_EXPIRED;
-	info.detailFlags = 0;
-	SignupErrorDialogShow(
-		&info, m_scene,
+	ShowErrorDialog(
+		SIGNUP_ERR_COMMERCE_SESSION_EXPIRED, m_scene,
 		new MemberCallback0<SignupPageScene>(
 			this, &SignupPageScene::OnSessionExpiredClosed, NULL));
 }
@@ -496,25 +502,27 @@ void SignupPageScene::BeginOpenTransition()
 		m_scene->SetMetaAlpha(1.0f, new Timer(300.0f),
 				      Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	} else if (g_signupTransitionMode == 2) {
-		math::v4 pos = m_scene->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		math::quaternion quat = m_scene->GetQuat(0, NULL,
-							 math::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
-		math::v4 pivot(0.0f, 0.0f, 500.0f, 0.0f);
-		math::v4 axis(0.0f, 1.0f, 0.0f, 0.0f);
-		ApplyPivotRotation(m_scene, pos, quat, pivot, axis, -1.57079632679f);
+		ApplyPivotRotation(m_scene,
+				   m_scene->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)),
+				   m_scene->GetQuat(0, NULL, math::quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+				   math::v4(0.0f, 0.0f, 500.0f, 0.0f),
+				   math::v4(0.0f, 1.0f, 0.0f, 0.0f), -1.57079632679f);
 		SignupPageRotateAnimListener *anim = new SignupPageRotateAnimListener(
-			new Timer(300.0f), m_scene, pivot, axis, 1.57079632679f,
+			new Timer(300.0f), m_scene,
+			math::v4(0.0f, 0.0f, 500.0f, 0.0f),
+			math::v4(0.0f, 1.0f, 0.0f, 0.0f), 1.57079632679f,
 			m_scrollView, false);
 		m_scene->SetAnimListener(0xFF0000, anim, 2);
 	} else if (g_signupTransitionMode == 3) {
-		math::v4 pos = m_scene->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		math::quaternion quat = m_scene->GetQuat(0, NULL,
-							 math::quaternion(0.0f, 0.0f, 0.0f, 1.0f));
-		math::v4 pivot(-480.0f, 0.0f, 0.0f, 0.0f);
-		math::v4 axis(0.0f, 1.0f, 0.0f, 0.0f);
-		ApplyPivotRotation(m_scene, pos, quat, pivot, axis, 1.57079632679f);
+		ApplyPivotRotation(m_scene,
+				   m_scene->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)),
+				   m_scene->GetQuat(0, NULL, math::quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+				   math::v4(-480.0f, 0.0f, 0.0f, 0.0f),
+				   math::v4(0.0f, 1.0f, 0.0f, 0.0f), 1.57079632679f);
 		SignupPageRotateAnimListener *anim = new SignupPageRotateAnimListener(
-			new Timer(300.0f), m_scene, pivot, axis, -1.57079632679f,
+			new Timer(300.0f), m_scene,
+			math::v4(-480.0f, 0.0f, 0.0f, 0.0f),
+			math::v4(0.0f, 1.0f, 0.0f, 0.0f), -1.57079632679f,
 			m_scrollView, false);
 		m_scene->SetAnimListener(0xFF0000, anim, 2);
 	}
@@ -543,7 +551,13 @@ void SignupPageScene::OpenPage()
 		m_scene->FindChild(IDParam(RCO_SCROLL_VIEW), 0));
 	if (m_scrollView != NULL) {
 		Widget *naviBg = m_scene->FindChild(IDParam(RCO_NAVI_BASE_BG), 0);
-		if (naviBg != NULL) {
+		if (naviBg == NULL) {
+			m_edgeHelper.Attach(
+				m_scrollView, SignupBackgroundGetWidget(),
+				IDParam(RCO_EDGE_NO_NAVI),
+				math::v4(0.0f, 0.0f, 0.0f, 0.0f),
+				math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		} else {
 			float height = naviBg->GetSize(0)->extract_y();
 			m_edgeHelper.Attach(
 				m_scrollView, SignupBackgroundGetWidget(),
@@ -551,23 +565,16 @@ void SignupPageScene::OpenPage()
 				math::v4(0.0f, height * 0.5f, 0.0f, 0.0f),
 				*m_scrollView->GetSize(0) -
 					math::v4(0.0f, height, 0.0f, 0.0f));
-			Widget *scrollBase =
-				m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-			AddFocusListeners(scrollBase);
+			AddFocusListeners(m_scrollView->FindChild(
+				IDParam(RCO_SCROLL_BASE), 0));
 			m_scene->AddEventListener(
 				0x0080000A,
 				new MemberEventListener<SignupPageScene>(
 					this, &SignupPageScene::OnFocusOut, NULL),
 				false);
-		} else {
-			m_edgeHelper.Attach(
-				m_scrollView, SignupBackgroundGetWidget(),
-				IDParam(RCO_EDGE_NO_NAVI),
-				math::v4(0.0f, 0.0f, 0.0f, 0.0f),
-				math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 		}
-		Plugin::TemplateOpenParam openParam;
-		SignupTemplateOpen(m_scene, IDParam(RCO_TEMPLATE_MORE), openParam);
+		SignupTemplateOpen(m_scene, IDParam(RCO_TEMPLATE_MORE),
+				    Plugin::TemplateOpenParam());
 		m_moreButton = m_scene->FindChild(IDParam(RCO_MORE_BUTTON), 0);
 		if (m_moreButton != NULL) {
 			m_moreButton->AddEventListener(
@@ -635,10 +642,8 @@ void SignupPageScene::BeginCloseTransition()
 void SignupPageScene::CloseWithResult(int32_t result)
 {
 	m_result = result;
-	if (result == 3) {
-		Widget *linkText = m_scene->FindChild(IDParam(RCO_LINK_TEXT), 0);
-		OnSaveScrollFocus(linkText, true);
-	}
+	if (result == 3)
+		OnSaveScrollFocus(m_scene->FindChild(IDParam(RCO_LINK_TEXT), 0), true);
 	inputdevice::Lock(0x7F);
 	OnPageClose();
 	BeginCloseTransition();
@@ -656,15 +661,15 @@ void SignupPageScene::OnFocusIn(EventListener *listener, int32_t type,
 		return;
 	Widget *widget = static_cast<Widget *>(src);
 	Widget *naviBg = m_scene->FindChild(IDParam(RCO_NAVI_BASE_BG), 0);
-	math::v4 wPos = widget->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	math::v4 wPos = widget->GetWorldMatrix().w();
 	float wBottom = wPos.extract_y() - widget->GetSize(0)->extract_y() * 0.5f;
 	float naviH = naviBg->GetSize(0)->extract_y();
-	math::v4 nPos = naviBg->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	math::v4 nPos = naviBg->GetWorldMatrix().w();
 	float nTop = nPos.extract_y() + naviH * 0.5f;
 	if (wBottom < nTop) {
 		math::v2 focus = m_scrollView->GetViewFocus();
 		focus.set_y(focus.extract_y() - ((nTop - wBottom) + 12.0f));
-		m_scrollView->SetViewFocus(focus, new Timer(300.0f, Timer::FUNC_SINE_OUT),
+		m_scrollView->SetViewFocus(focus, new Timer(300.0f, Timer::FUNC_QUART_OUT),
 					   true, true);
 	}
 }
@@ -677,7 +682,7 @@ void SignupPageScene::OnFocusOut(EventListener *listener, int32_t type,
 	(void)userData;
 	if (e->m_data[0] == 1)
 		return;
-	Widget *focus = static_cast<Widget *>(src)->m_env->m_focus_widget;
+	Widget *focus = static_cast<Widget *>(src)->m_env->m_focus_cursor.m_target;
 	if (focus == NULL)
 		return;
 	Widget *parent = focus->m_parent;
@@ -699,16 +704,15 @@ void SignupPageScene::OnSetupLinkText()
 	if (linkText == NULL) {
 		Widget *scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
 		if (scrollBase != NULL) {
-			Plugin::TemplateOpenParam openParam;
 			SignupTemplateOpen(scrollBase, IDParam(RCO_TEMPLATE_LINK_TEXT),
-					   openParam);
+					   Plugin::TemplateOpenParam());
 			linkText = static_cast<Text *>(
 				scrollBase->FindChild(IDParam(RCO_LINK_TEXT), 0));
 		}
 	}
 	if (linkText == NULL)
 		return;
-	uint32_t len = 0;
+	uint32_t len;
 	linkText->GetLength(len);
 	ScePafWidget_4D5F35D5(linkText, 0, len);
 	TextStyle style;
@@ -720,12 +724,10 @@ void SignupPageScene::OnSetupLinkText()
 				math::v4(1.0f, 1.0f, 1.0f, 1.0f));
 	ScePafWidget_B2A7DF66(linkText, 2, style);
 	AdjustParam *adj = new AdjustParam();
-	if (linkText->m_adjust_param != NULL)
-		*adj = *linkText->m_adjust_param;
-	else
-		*adj = ScePafWidget_BE1CEA2E;
+	*adj = (linkText->m_adjust_param != NULL)
+		? *linkText->m_adjust_param : ScePafWidget_BE1CEA2E;
 	adj->m_ref_count = 0;
-	adj->m_bottom_margin = m_footerLinkOffset + 12.0f;
+	adj->m_top_margin = m_footerLinkOffset + 12.0f;
 	ScePafWidget_55D83675(linkText, adj);
 	linkText->AddEventListener(
 		0x10000003,
@@ -745,7 +747,7 @@ void SignupPageScene::OnSaveScrollFocus(Widget *focusWidget, bool pushMarker)
 		SignupScrollEntry entry;
 		entry.kind = 2;
 		entry.widgetId = focusWidget->m_name.m_idhash;
-		g_signupScrollHistory.push_back(entry);
+		g_signupScrollHistory.m_entries.push_back(entry);
 	} else {
 		if (m_scrollView == NULL)
 			return;
@@ -753,23 +755,51 @@ void SignupPageScene::OnSaveScrollFocus(Widget *focusWidget, bool pushMarker)
 		SignupScrollEntry entry;
 		entry.kind = 0;
 		entry.posY = focus.extract_y();
-		g_signupScrollHistory.push_back(entry);
+		g_signupScrollHistory.m_entries.push_back(entry);
 	}
 	if (pushMarker) {
 		SignupScrollEntry marker;
 		marker.kind = 3;
 		marker.widgetId = 0;
-		g_signupScrollHistory.push_back(marker);
+		g_signupScrollHistory.m_entries.push_back(marker);
 	}
 }
 
 void SignupPageScene::OnRestoreScrollFocus()
 {
-	if (g_signupScrollHistory.empty())
+	if (g_signupScrollHistory.m_entries.empty())
 		return;
-	SignupScrollEntry entry = g_signupScrollHistory.back();
-	g_signupScrollHistory.pop_back();
-	if (entry.kind == 0) {
+	SignupScrollEntry entry = g_signupScrollHistory.m_entries.back();
+	g_signupScrollHistory.m_entries.pop_back();
+	if (entry.kind > 1) {
+		if (entry.kind <= 2) {
+			Widget *target = m_scene->FindChild(IDParam(entry.widgetId), 0);
+			if (target == NULL)
+				return;
+			Widget *scrollBase = NULL;
+			if (m_scrollView != NULL)
+				scrollBase = m_scrollView->FindChild(
+					IDParam(RCO_SCROLL_BASE), 0);
+			if (scrollBase != NULL) {
+				scrollBase->AddEventListener(
+					0x20100004,
+					new MemberEventListener<SignupPageScene>(
+						this,
+						&SignupPageScene::OnRestoreWidgetFocusAndScroll,
+						target),
+					false);
+			} else if (target->m_state != 0) {
+				target->AddEventListener(
+					0x00100004,
+					new MemberEventListener<SignupPageScene>(
+						this,
+						&SignupPageScene::OnRestoreWidgetFocus, NULL),
+					false);
+			} else {
+				target->SetFocus(NULL);
+			}
+		}
+	} else if (entry.kind == 0) {
 		if (m_scrollView == NULL)
 			return;
 		Widget *scrollBase =
@@ -782,29 +812,6 @@ void SignupPageScene::OnRestoreScrollFocus()
 					reinterpret_cast<void *>(entry.widgetId)),
 				false);
 		}
-	} else if (entry.kind == 2) {
-		Widget *target = m_scene->FindChild(IDParam(entry.widgetId), 0);
-		if (target == NULL)
-			return;
-		Widget *scrollBase = (m_scrollView != NULL)
-			? m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0)
-			: NULL;
-		if (scrollBase != NULL) {
-			scrollBase->AddEventListener(
-				0x20100004,
-				new MemberEventListener<SignupPageScene>(
-					this, &SignupPageScene::OnRestoreWidgetFocusAndScroll,
-					target),
-				false);
-		} else if (target->m_name.m_idhash == 0) {
-			target->SetFocus(false);
-		} else {
-			target->AddEventListener(
-				0x00100004,
-				new MemberEventListener<SignupPageScene>(
-					this, &SignupPageScene::OnRestoreWidgetFocus, NULL),
-				false);
-		}
 	}
 }
 
@@ -814,10 +821,9 @@ void SignupPageScene::OnRestoreScrollPos(EventListener *listener, int32_t type,
 	(void)type;
 	(void)e;
 	Widget *widget = static_cast<Widget *>(src);
+	uint32_t raw = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(userData));
+	float targetY = *reinterpret_cast<const float *>(&raw);
 	widget->DeleteEventListener(0x20100004, listener);
-	float targetY;
-	uint32_t raw = reinterpret_cast<uint32_t>(userData);
-	sce_paf_memcpy(&targetY, &raw, sizeof(targetY));
 	const math::v4 *viewSize = m_scrollView->GetSize(0);
 	const math::v4 *baseSize = widget->GetSize(0);
 	float upper = viewSize->extract_y() * 0.5f - baseSize->extract_y();
@@ -890,10 +896,12 @@ void SignupPageScene::OnCloseTimer(EventListener *listener, int32_t type,
 void SignupPageScene::OnNaviPressed(int32_t button, void *userData)
 {
 	(void)userData;
-	if (button == 0)
+	if (button > 0) {
+		if (button <= 1)
+			CloseWithResult(0);
+	} else if (button >= 0) {
 		CloseWithResult(2);
-	else if (button == 1)
-		CloseWithResult(0);
+	}
 }
 
 void SignupPageScene::OnMoreButtonPressed(EventListener *listener, int32_t type,
@@ -935,18 +943,18 @@ void SignupPageScene::OnScrollViewChanged(EventListener *listener, int32_t type,
 		return;
 	ScrollViewBase *sv = static_cast<ScrollViewBase *>(src);
 	math::v2 target = sv->GetViewFocusTarget();
+	float viewBoxY = sv->m_view_box_size.extract_y();
 	float viewSizeY = sv->GetSize(0)->extract_y();
-	float limitY = sv->m_view_half.extract_y();
-	if (limitY - viewSizeY * 0.5f >= target.extract_y()) {
+	if (viewSizeY * 0.5f - viewBoxY >= target.extract_y()) {
 		m_moreButton->Hide(0xFF, NULL, NULL, 0.0f);
 		m_moreButton->KillAnim(0xFF0000);
 		m_moreEnabled = true;
-	} else if (m_moreButton->m_meta_alpha == 0.0f) {
+	} else if (m_moreButton->m_show_alpha == 0.0f) {
 		m_moreButton->Show(0xFF, NULL, NULL, 0.0f);
 		m_moreButton->SetPos(math::v4(0.0f, -208.0f, 0.0f, 0.0f), NULL,
 				     Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		SignupMoreButtonAnimListener *anim = new SignupMoreButtonAnimListener(
-			new Timer(900.0f, Timer::FUNC_SINE_OUT, Timer::REPEAT_LOOP, -1, NULL),
+			new Timer(900.0f, Timer::FUNC_SLOWDOWN, Timer::REPEAT_LOOP, -1, NULL),
 			m_moreButton);
 		m_moreButton->SetAnimListener(0xFF0000, anim, 2);
 		m_moreEnabled = false;
@@ -962,11 +970,6 @@ void SignupPageScene::OnScrollViewReady(EventListener *listener, int32_t type,
 	(void)userData;
 	if (!m_moreEnabled)
 		static_cast<Widget *>(src)->SetFocus(false);
-}
-
-void SignupPageScene::Complete(int32_t result)
-{
-	CloseWithResult(result);
 }
 
 void SignupPageScene::CompleteFromCallback(int32_t result, void *userData)
@@ -1011,9 +1014,9 @@ class StateLegalNotice;
 class CheckEnvScene : public SignupScene {
 public:
 	CheckEnvScene()
-		: m_nsxClient(SignupGetJobQueue()),
-		  m_imageClient(SignupGetJobQueue()),
-		  m_bannerUrl()
+		: m_nsxClient(NULL),
+		  m_imageClient(NULL),
+		  m_materialId()
 	{
 	}
 
@@ -1022,7 +1025,7 @@ public:
 	virtual void Start(Callback1<int32_t> *callback)
 	{
 		SignupScene::Start(callback);
-		SignupCommonDialogShow(2, L"", NULL, NULL);
+		SignupCommonDialogShow(2, NULL, NULL, NULL);
 		StartSysupchk();
 	}
 
@@ -1040,15 +1043,7 @@ public:
 	}
 
 private:
-	void StartSysupchk()
-	{
-		SignupLoadPluginAsync(
-			new MemberCallback1<CheckEnvScene, int32_t>(
-				this, &CheckEnvScene::OnSysupchkDone, NULL),
-			new MemberCallback1<CheckEnvScene, Plugin::InitParam *>(
-				this, &CheckEnvScene::OnSetupSysupchk, NULL),
-			NULL);
-	}
+	void StartSysupchk();
 
 	void OnSetupSysupchk(Plugin::InitParam *outParam, void *userData)
 	{
@@ -1067,8 +1062,9 @@ private:
 		if (ret >= 0) {
 			*outParam = initParam.m_initParam;
 		} else {
-			ShowErrorDialog(ret, NULL, NULL);
-			OnRetryPrompt(ret, NULL);
+			ShowErrorDialog(ret, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 		}
 	}
 
@@ -1076,14 +1072,14 @@ private:
 	{
 		(void)userData;
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
 		if ((result & 0xF) == 2) {
-			SignupTaskStart(new SignupAuthTask(
-				new MemberCallback1<CheckEnvScene, int32_t>(
-					this, &CheckEnvScene::OnAuthDone, NULL)));
+			SignupStartAuthTask(new SignupSceneTaskCallback<CheckEnvScene>(
+				this, &CheckEnvScene::OnAuthDone, NULL));
 		} else {
 			m_result = -1;
 			Finish();
@@ -1093,7 +1089,7 @@ private:
 	void StartCommerceInit()
 	{
 		SignupTaskStart(new SignupCommerce2InitTask(
-			new MemberCallback1<CheckEnvScene, int32_t>(
+			new SignupSceneTaskCallback<CheckEnvScene>(
 				this, &CheckEnvScene::OnCommerceInit, NULL)));
 	}
 
@@ -1101,14 +1097,16 @@ private:
 	{
 		(void)userData;
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
-		if (g_signupRegion != NULL) {
-			SignupBirthDateModel normalized = g_signupRegion->m_birthDate;
+		SignupRegionModel *region = g_signupRegion;
+		if (region != NULL) {
+			SignupBirthDateModel normalized = region->m_birthDate;
 			normalized.SetRange(0, -1, -1);
-			g_signupRegion->m_birthDate.CopyFrom(normalized);
+			region->m_birthDate.CopyFrom(normalized);
 		}
 		StartCommerceInit();
 	}
@@ -1116,7 +1114,7 @@ private:
 	void StartGetCountryList()
 	{
 		SignupTaskStart(new SignupCommerce2GetCountryListTask(
-			new MemberCallback1<CheckEnvScene, int32_t>(
+			new SignupSceneTaskCallback<CheckEnvScene>(
 				this, &CheckEnvScene::OnCountryListLoaded, NULL)));
 	}
 
@@ -1124,8 +1122,9 @@ private:
 	{
 		(void)userData;
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
 		StartGetCountryList();
@@ -1134,7 +1133,7 @@ private:
 	void StartLoadPrefs()
 	{
 		SignupTaskStart(new SignupPreferencesTask(
-			new MemberCallback1<CheckEnvScene, int32_t>(
+			new SignupSceneTaskCallback<CheckEnvScene>(
 				this, &CheckEnvScene::OnPrefsLoaded, NULL)));
 	}
 
@@ -1142,8 +1141,9 @@ private:
 	{
 		(void)userData;
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
 		StartLoadPrefs();
@@ -1154,14 +1154,16 @@ private:
 		(void)userData;
 		if (result == SIGNUP_ERR_INTERNAL_PREFS_LOADED) {
 			SignupCommerceSetEnv(1);
-			SignupTaskStart(new Commerce2AutoLoginTask(
-				new MemberCallback1<CheckEnvScene, int32_t>(
-					this, &CheckEnvScene::OnAutoLoginDone, NULL)));
+			SignupSceneTaskCallback<CheckEnvScene> *callback =
+				new SignupSceneTaskCallback<CheckEnvScene>(
+					this, &CheckEnvScene::OnAutoLoginDone, NULL);
+			SignupTaskStart(new Commerce2AutoLoginTask(callback));
 			return;
 		}
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
 		m_nsxClient.FetchRegTop(
@@ -1174,31 +1176,33 @@ private:
 		(void)userData;
 		if (result < 0) {
 			SignupCommerceSetEnv(0);
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
-		SignupTaskStart(new Commerce2GetSecQuestionsTask(
-			new MemberCallback1<CheckEnvScene, int32_t>(
-				this, &CheckEnvScene::OnSecQuestionsLoaded, NULL)));
+		SignupSceneTaskCallback<CheckEnvScene> *callback =
+			new SignupSceneTaskCallback<CheckEnvScene>(
+				this, &CheckEnvScene::OnLogoutDone, NULL);
+		SignupTaskStart(new SignupCommerce2LogoutTask(callback));
 	}
 
-	void OnSecQuestionsLoaded(int32_t result, void *userData)
+	void OnLogoutDone(int32_t result, void *userData)
 	{
 		(void)userData;
 		SignupCommerceSetEnv(0);
 		if (result < 0) {
-			ShowErrorDialog(result, NULL, NULL);
-			OnRetryPrompt(result, NULL);
+			ShowErrorDialog(result, NULL,
+				new MemberCallback0<CheckEnvScene>(
+					this, &CheckEnvScene::OnRetryPrompt, NULL));
 			return;
 		}
 		FinishWithNextState();
 	}
 
-	void OnRegTopLoaded(int32_t result, const string &materialUrl,
-			    const string &materialId, void *userData)
+	void OnRegTopLoaded(int32_t result, const string &materialId,
+			    const string &materialUrl, void *userData)
 	{
-		(void)materialId;
 		(void)userData;
 		if (m_result != 0x7FFFFFFF) {
 			if (!m_nsxClient.HasActiveJobs())
@@ -1207,17 +1211,16 @@ private:
 		}
 		if (result == -1)
 			return;
-		if (result < 0) {
+		if (result >= 0) {
+			m_materialId = materialId;
+			m_imageClient.EnqueueImage(
+				materialUrl.c_str(),
+				new MemberCallback2<CheckEnvScene, SignupImageFetchJob *, int32_t>(
+					this, &CheckEnvScene::OnBannerLoaded, NULL),
+				NULL);
+		} else {
 			FinishWithNextState();
-			return;
 		}
-		m_bannerUrl = materialUrl;
-		SignupImageRequestOption opt;
-		m_imageClient.EnqueueImage(
-			m_bannerUrl.c_str(),
-			new MemberCallback2<CheckEnvScene, SignupImageFetchJob *, int32_t>(
-				this, &CheckEnvScene::OnBannerLoaded, NULL),
-			&opt);
 	}
 
 	void OnBannerLoaded(SignupImageFetchJob *job, int32_t result, void *userData)
@@ -1230,20 +1233,19 @@ private:
 		}
 		if (result == -1)
 			return;
-		if (result >= 0 && g_signupRegion != NULL && job != NULL) {
-			g_signupRegion->m_text.assign(m_bannerUrl.c_str());
-			g_signupRegion->m_surface = job->m_surface;
+		if (result >= 0) {
+			SignupRegionModel *region = g_signupRegion;
+			region->m_text.assign(m_materialId.c_str());
+			region->m_surface = job->m_surface;
 		}
 		FinishWithNextState();
 	}
 
-	void OnRetryPrompt(int32_t errorCode, void *userData)
+	void OnRetryPrompt(void *userData)
 	{
-		(void)errorCode;
 		(void)userData;
-		const wchar_t *msg = SignupGetString(IDParam("", RCO_MSG_RETRY_CONNECT));
 		SignupCommonDialogShow(
-			5, (msg != NULL) ? msg : L"", NULL,
+			5, SignupGetString(IDParam("", RCO_MSG_RETRY_CONNECT)), NULL,
 			new MemberCallback1<CheckEnvScene, int32_t>(
 				this, &CheckEnvScene::OnRetryDialogResult, NULL));
 	}
@@ -1256,7 +1258,7 @@ private:
 			Finish();
 			return;
 		}
-		SignupCommonDialogShow(1, L"", NULL, NULL);
+		SignupCommonDialogShow(1, NULL, NULL, NULL);
 		SceNetCtl_2792E1B6();
 		StartSysupchk();
 	}
@@ -1265,20 +1267,28 @@ private:
 	{
 		SignupCommonDialogDismiss(-2);
 		int32_t next = 0;
-		if (g_signupAccount != NULL) {
-			if (g_signupAccount->m_onlineId.m_length != 0)
-				next = 6;
-			else if (g_signupAccount->m_login.m_loginId.m_length != 0)
-				next = 5;
-		}
+		if (g_signupAccount->m_onlineId.m_length != 0)
+			next = 6;
+		else if (g_signupAccount->m_login.m_loginId.m_length != 0)
+			next = 5;
 		m_result = next;
 		Finish();
 	}
 
 	SignupNsxClient m_nsxClient;
 	SignupImageClient m_imageClient;
-	string m_bannerUrl;
+	string m_materialId;
 };
+
+void CheckEnvScene::StartSysupchk()
+{
+	SignupLoadPluginAsync(
+		new SignupSceneTaskCallback<CheckEnvScene>(
+			this, &CheckEnvScene::OnSysupchkDone, NULL),
+		new MemberCallback1<CheckEnvScene, Plugin::InitParam *>(
+			this, &CheckEnvScene::OnSetupSysupchk, NULL),
+		NULL);
+}
 
 /* ---- SigninExtLaunchScene (204B, vtbl 0x81081D74, 0x81012920..0x81012c44) ---- */
 
@@ -1286,8 +1296,6 @@ class SigninExtLaunchScene : public SignupScene {
 public:
 	SigninExtLaunchScene()
 	{
-		sce_paf_memset(m_signInId, 0, sizeof(m_signInId));
-		sce_paf_memset(m_password, 0, sizeof(m_password));
 	}
 
 	virtual ~SigninExtLaunchScene() {}
@@ -1297,12 +1305,9 @@ public:
 		SignupScene::Start(callback);
 		sce_paf_memset(m_signInId, 0, sizeof(m_signInId));
 		sce_paf_memset(m_password, 0, sizeof(m_password));
-		if (g_signupAccount != NULL) {
-			sce_paf_wcsncpy(m_signInId, g_signupAccount->m_login.m_loginId.c_str(), 63);
-			sce_paf_wcsncpy(m_password, g_signupAccount->m_login.m_password.c_str(), 30);
-		}
+		sce_paf_wcsncpy(m_signInId, g_signupAccount->m_login.m_loginId.c_str(), 63);
 		SignupLoadPluginAsync(
-			new MemberCallback1<SigninExtLaunchScene, int32_t>(
+			new SignupSceneTaskCallback<SigninExtLaunchScene>(
 				this, &SigninExtLaunchScene::OnFinished, NULL),
 			new MemberCallback1<SigninExtLaunchScene, Plugin::InitParam *>(
 				this, &SigninExtLaunchScene::OnSetupParam, NULL),
@@ -1333,9 +1338,10 @@ private:
 	void OnNotify(int32_t *outResult, void *userData)
 	{
 		(void)userData;
-		if (*outResult == 0 && g_signupAccount != NULL) {
-			g_signupAccount->m_login.m_loginId.SetWide(m_signInId);
-			g_signupAccount->m_login.m_password.SetWide(m_password);
+		if (*outResult == 0) {
+			SignupAccountModel *account = g_signupAccount;
+			account->m_login.m_loginId.SetWide(m_signInId);
+			account->m_login.m_password.SetWide(m_password);
 		}
 		*outResult = 0;
 	}
@@ -1361,14 +1367,14 @@ public:
 	virtual void Start(Callback1<int32_t> *callback)
 	{
 		SignupScene::Start(callback);
-		SignupCommonDialogShow(2, L"", NULL, NULL);
-		SignupTaskStart(new Commerce2GetSubProfileTask(
-			new MemberCallback1<SignupInitSessionScene, int32_t>(
-				this, &SignupInitSessionScene::OnSubProfileLoaded, NULL)));
+		SignupCommonDialogShow(2, NULL, NULL, NULL);
+		SignupTaskStart(new Commerce2GetNameInfoTask(
+			new SignupSceneTaskCallback<SignupInitSessionScene>(
+				this, &SignupInitSessionScene::OnNameInfoLoaded, NULL)));
 	}
 
 private:
-	void OnSubProfileLoaded(int32_t result, void *userData)
+	void OnNameInfoLoaded(int32_t result, void *userData)
 	{
 		(void)userData;
 		if (result < 0) {
@@ -1376,7 +1382,7 @@ private:
 			return;
 		}
 		SignupTaskStart(new Commerce2GetAddressTask(
-			new MemberCallback1<SignupInitSessionScene, int32_t>(
+			new SignupSceneTaskCallback<SignupInitSessionScene>(
 				this, &SignupInitSessionScene::OnAddressLoaded, NULL)));
 	}
 
@@ -1388,7 +1394,7 @@ private:
 			return;
 		}
 		SignupTaskStart(new Commerce2GetOptInTask(
-			new MemberCallback1<SignupInitSessionScene, int32_t>(
+			new SignupSceneTaskCallback<SignupInitSessionScene>(
 				this, &SignupInitSessionScene::OnOptInLoaded, NULL)));
 	}
 
@@ -1400,7 +1406,7 @@ private:
 			return;
 		}
 		SignupTaskStart(new Commerce2CheckSecurityTask(
-			new MemberCallback1<SignupInitSessionScene, int32_t>(
+			new SignupSceneTaskCallback<SignupInitSessionScene>(
 				this, &SignupInitSessionScene::OnSecurityChecked, NULL)));
 	}
 
@@ -1412,23 +1418,31 @@ private:
 			return;
 		}
 		SignupCommonDialogDismiss(-2);
-		m_result = (g_signupAccountInfo != NULL && g_signupAccountInfo->m_mode == 2) ? 0 : 5;
+		m_result = (g_signupAccountInfo->m_mode == 2) ? 0 : 5;
 		Finish();
 	}
 
 	void LogoutAndFail(int32_t errorCode)
 	{
-		(void)errorCode;
 		SignupTaskStart(new SignupCommerce2LogoutTask(
-			new MemberCallback1<SignupInitSessionScene, int32_t>(
-				this, &SignupInitSessionScene::OnErrorLogoutDone, NULL)));
+			new SignupSceneTaskCallback<SignupInitSessionScene>(
+				this, &SignupInitSessionScene::OnErrorLogoutDone,
+				reinterpret_cast<void *>(errorCode))));
 	}
 
-	void OnErrorLogoutDone(int32_t errorCode, void *userData)
+	void OnErrorLogoutDone(int32_t unused, void *userData)
+	{
+		(void)unused;
+		int32_t origError = reinterpret_cast<int32_t>(userData);
+		SignupCommerceSetEnv(0);
+		Callback0 *onClosed = new MemberCallback0<SignupInitSessionScene>(
+			this, &SignupInitSessionScene::OnErrorClosed, NULL);
+		ShowErrorDialog(origError, NULL, onClosed);
+	}
+
+	void OnErrorClosed(void *userData)
 	{
 		(void)userData;
-		SignupCommerceSetEnv(0);
-		ShowErrorDialog(errorCode, NULL, NULL);
 		m_result = 2;
 		Finish();
 	}
@@ -1446,7 +1460,7 @@ public:
 		SignupScene::Start(callback);
 		SignupImageCancelAll(NULL);
 		SignupTaskStart(new SignupCommerce2LogoutTask(
-			new MemberCallback1<SignupTermSessionScene, int32_t>(
+			new SignupSceneTaskCallback<SignupTermSessionScene>(
 				this, &SignupTermSessionScene::OnLogoutDone, NULL)));
 	}
 
@@ -1466,7 +1480,7 @@ private:
 	{
 		(void)userData;
 		SignupTaskStart(new SignupCommerce2TermTask(
-			new MemberCallback1<SignupTermSessionScene, int32_t>(
+			new SignupSceneTaskCallback<SignupTermSessionScene>(
 				this, &SignupTermSessionScene::OnTermDone, NULL)));
 	}
 
@@ -1475,7 +1489,7 @@ private:
 		(void)result;
 		(void)userData;
 		SignupEventEnqueueCallback(
-			new MemberCallback0<SignupTermSessionScene>(
+			new SignupEventEnqueuedCallback<SignupTermSessionScene>(
 				this, &SignupTermSessionScene::OnEventsDrained, NULL));
 	}
 
@@ -1511,23 +1525,129 @@ public:
 	SignupState *m_prev;
 };
 
+/* Scene constructors live in the scene translation units; the state
+   machine allocates and runs them here (as Sony's synchronous new does). */
+extern "C" SignupScene *_ZN12ConfirmSceneC1Ev(void *mem);
+static inline SignupScene *ConstructConfirmScene(void *mem)
+{
+	return _ZN12ConfirmSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN13OnlineIdSceneC1Ei(void *mem, int32_t mode);
+static inline SignupScene *ConstructOnlineIdScene(void *mem, int32_t mode)
+{
+	return _ZN13OnlineIdSceneC1Ei(mem, mode);
+}
+extern "C" SignupScene *_ZN12AccountSceneC1Ei(void *mem, int32_t step);
+static inline SignupScene *ConstructAccountScene(void *mem, int32_t step)
+{
+	return _ZN12AccountSceneC1Ei(mem, step);
+}
+extern "C" SignupScene *_ZN12BillingSceneC1Ev(void *mem);
+static inline SignupScene *ConstructBillingScene(void *mem)
+{
+	return _ZN12BillingSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN18VerifyBillingSceneC1Ev(void *mem);
+static inline SignupScene *ConstructVerifyBillingScene(void *mem)
+{
+	return _ZN18VerifyBillingSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN12WelcomeSceneC1Ev(void *mem);
+static inline SignupScene *ConstructWelcomeScene(void *mem)
+{
+	return _ZN12WelcomeSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN12CountrySceneC1Ev(void *mem);
+static inline SignupScene *ConstructCountryScene(void *mem)
+{
+	return _ZN12CountrySceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN10TosuaSceneC1Ev(void *mem);
+static inline SignupScene *ConstructTosuaScene(void *mem)
+{
+	return _ZN10TosuaSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN16LegalNoticeSceneC1Ev(void *mem);
+static inline SignupScene *ConstructLegalNoticeScene(void *mem)
+{
+	return _ZN16LegalNoticeSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN16LegalSingleSceneC1Ei(void *mem, int32_t mode);
+static inline SignupScene *ConstructLegalSingleScene(void *mem, int32_t mode)
+{
+	return _ZN16LegalSingleSceneC1Ei(mem, mode);
+}
+extern "C" SignupScene *_ZN18PrivacyPolicySceneC1Ev(void *mem);
+static inline SignupScene *ConstructPrivacyPolicyScene(void *mem)
+{
+	return _ZN18PrivacyPolicySceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN14MasterNewSceneC1Ev(void *mem);
+static inline SignupScene *ConstructMasterNewScene(void *mem)
+{
+	return _ZN14MasterNewSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN16MasterExistSceneC1Ev(void *mem);
+static inline SignupScene *ConstructMasterExistScene(void *mem)
+{
+	return _ZN16MasterExistSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN19SubBillingInfoSceneC1Ev(void *mem);
+static inline SignupScene *ConstructSubBillingInfoScene(void *mem)
+{
+	return _ZN19SubBillingInfoSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN19SubLegalNoticeSceneC1Ev(void *mem);
+static inline SignupScene *ConstructSubLegalNoticeScene(void *mem)
+{
+	return _ZN19SubLegalNoticeSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN8SubSceneC1Ev(void *mem);
+static inline SignupScene *ConstructSubScene(void *mem)
+{
+	return _ZN8SubSceneC1Ev(mem);
+}
+extern "C" SignupScene *_ZN14SubVerifySceneC1Ev(void *mem);
+static inline SignupScene *ConstructSubVerifyScene(void *mem)
+{
+	return _ZN14SubVerifySceneC1Ev(mem);
+}
+
 class StatePrivacyPolicy : public LegalStateBase {
 public:
 	explicit StatePrivacyPolicy(SignupState *prev) : LegalStateBase(prev) {}
-	virtual void CreateScene() { m_scene = CreatePrivacyPolicyScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x1cc));
+		if (scene != NULL)
+			scene = ConstructPrivacyPolicyScene(scene);
+		m_scene = scene;
+	}
 };
 
 class StateLegalSingle : public LegalStateBase {
 public:
 	StateLegalSingle(SignupState *prev, int32_t mode) : LegalStateBase(prev), m_mode(mode) {}
-	virtual void CreateScene() { m_scene = CreateLegalSingleScene(m_mode); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x134));
+		if (scene != NULL)
+			scene = ConstructLegalSingleScene(scene, m_mode);
+		m_scene = scene;
+	}
 	int32_t m_mode;
 };
 
 class StateLegalNotice : public LegalStateBase {
 public:
 	explicit StateLegalNotice(SignupState *prev) : LegalStateBase(prev) {}
-	virtual void CreateScene() { m_scene = CreateLegalNoticeScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x15c));
+		if (scene != NULL)
+			scene = ConstructLegalNoticeScene(scene);
+		m_scene = scene;
+	}
 };
 
 class StateCompleteUpgrade : public SignupState {
@@ -1583,13 +1703,25 @@ public:
 
 class StateSubVerify : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateSubVerifyScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x98));
+		if (scene != NULL)
+			scene = ConstructSubVerifyScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateVerifyBilling : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateVerifyBillingScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x1fc));
+		if (scene != NULL)
+			scene = ConstructVerifyBillingScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
@@ -1601,31 +1733,61 @@ public:
 
 class StateBilling : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateBillingScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x3a8));
+		if (scene != NULL)
+			scene = ConstructBillingScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateSubBillingInfo : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateSubBillingInfoScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x9c));
+		if (scene != NULL)
+			scene = ConstructSubBillingInfoScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateSubLegalNotice : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateSubLegalNoticeScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x98));
+		if (scene != NULL)
+			scene = ConstructSubLegalNoticeScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateMasterNew : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateMasterNewScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x170));
+		if (scene != NULL)
+			scene = ConstructMasterNewScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateSub : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateSubScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x98));
+		if (scene != NULL)
+			scene = ConstructSubScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
@@ -1635,11 +1797,46 @@ public:
 	virtual void CreateScene()
 	{
 		switch (m_field) {
-		case 5: m_scene = CreateOnlineIdScene(1); break;
-		case 6: m_scene = CreateAccountScene(1); break;
-		case 7: m_scene = CreateAccountScene(2); break;
-		case 8: m_scene = CreateAccountScene(3); break;
-		default: m_scene = CreateAccountScene(5); break;
+		case 5:
+			{
+				SignupScene *scene = static_cast<SignupScene *>(::operator new(0x10c));
+				if (scene != NULL)
+					scene = ConstructOnlineIdScene(scene, 1);
+				m_scene = scene;
+			}
+			break;
+		case 6:
+			{
+				SignupScene *scene = static_cast<SignupScene *>(::operator new(0x434));
+				if (scene != NULL)
+					scene = ConstructAccountScene(scene, 1);
+				m_scene = scene;
+			}
+			break;
+		case 7:
+			{
+				SignupScene *scene = static_cast<SignupScene *>(::operator new(0x434));
+				if (scene != NULL)
+					scene = ConstructAccountScene(scene, 2);
+				m_scene = scene;
+			}
+			break;
+		case 8:
+			{
+				SignupScene *scene = static_cast<SignupScene *>(::operator new(0x434));
+				if (scene != NULL)
+					scene = ConstructAccountScene(scene, 3);
+				m_scene = scene;
+			}
+			break;
+		default:
+			{
+				SignupScene *scene = static_cast<SignupScene *>(::operator new(0x434));
+				if (scene != NULL)
+					scene = ConstructAccountScene(scene, 5);
+				m_scene = scene;
+			}
+			break;
 		}
 	}
 	virtual SignupState *Next(int32_t *result);
@@ -1648,39 +1845,75 @@ public:
 
 class StateConfirm : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateConfirmScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0xb0));
+		if (scene != NULL)
+			scene = ConstructConfirmScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateAccount : public SignupState {
 public:
 	explicit StateAccount(int32_t step) : m_step(step) {}
-	virtual void CreateScene() { m_scene = CreateAccountScene(m_step); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x434));
+		if (scene != NULL)
+			scene = ConstructAccountScene(scene, m_step);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 	int32_t m_step;
 };
 
 class StateOnlineId : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateOnlineIdScene(0); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x10c));
+		if (scene != NULL)
+			scene = ConstructOnlineIdScene(scene, 0);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateTosua : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateTosuaScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x14c));
+		if (scene != NULL)
+			scene = ConstructTosuaScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateCountry : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateCountryScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x1e8));
+		if (scene != NULL)
+			scene = ConstructCountryScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
 class StateWelcome : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateWelcomeScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x5c));
+		if (scene != NULL)
+			scene = ConstructWelcomeScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
@@ -1692,13 +1925,31 @@ public:
 
 class StateMasterExist : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateMasterExistScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x16c));
+		if (scene != NULL)
+			scene = ConstructMasterExistScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
+extern "C" SignupScene *_ZN10ExistSceneC1Ev(void *mem);
+static inline SignupScene *ConstructExistScene(void *mem)
+{
+	return _ZN10ExistSceneC1Ev(mem);
+}
+
 class StateExist : public SignupState {
 public:
-	virtual void CreateScene() { m_scene = CreateExistScene(); }
+	virtual void CreateScene()
+	{
+		SignupScene *scene = static_cast<SignupScene *>(::operator new(0x170));
+		if (scene != NULL)
+			scene = ConstructExistScene(scene);
+		m_scene = scene;
+	}
 	virtual SignupState *Next(int32_t *result);
 };
 
@@ -1707,12 +1958,13 @@ public:
 	virtual void CreateScene() { m_scene = new CheckEnvScene(); }
 	virtual SignupState *Next(int32_t *result)
 	{
-		switch (*result) {
-		case 0: return new StateWelcome();
-		case 5: return new StateExist();
-		case 6: return new StateCompleteUpgrade();
-		default: return NULL;
-		}
+		if (*result == 0)
+			return new StateWelcome();
+		if (*result == 5)
+			return new StateExist();
+		if (*result == 6)
+			return new StateCompleteUpgrade();
+		return NULL;
 	}
 };
 
@@ -1733,15 +1985,17 @@ SignupState *StateWelcome::Next(int32_t *result)
 
 SignupState *StateCountry::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateTosua();
-	case 2: return new StateWelcome();
-	case 3: return new StatePrivacyPolicy(this);
-	case 5:
+	if (*result == 0)
+		return new StateTosua();
+	if (*result == 5) {
 		PrepareSubOrAccountModels();
 		return new StateSub();
-	default: return NULL;
 	}
+	if (*result == 2)
+		return new StateWelcome();
+	if (*result == 3)
+		return new StatePrivacyPolicy(this);
+	return NULL;
 }
 
 SignupState *StateTosua::Next(int32_t *result)
@@ -1761,38 +2015,43 @@ SignupState *StateTosua::Next(int32_t *result)
 
 SignupState *StateOnlineId::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateAccount(0);
-	case 3: return new StateLegalNotice(this);
-	case 4:
+	if (*result == 0)
+		return new StateAccount(0);
+	if (*result == 3)
+		return new StateLegalNotice(this);
+	if (*result == 4) {
 		if (g_signupAccountInfo->m_mode != 0) {
 			DestroyInfoAndAuthModels();
 			return new StateExist();
 		}
 		return new StateCountry();
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateAccount::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateConfirm();
-	case 2: return new StateOnlineId();
-	case 3: return new StateLegalNotice(this);
-	case 4:
+	if (*result == 0)
+		return new StateConfirm();
+	if (*result == 2)
+		return new StateOnlineId();
+	if (*result == 5)
+		return new StateAccount(4);
+	if (*result == 3)
+		return new StateLegalNotice(this);
+	if (*result == 4) {
 		if (g_signupAccountInfo->m_mode != 0) {
 			DestroyInfoAndAuthModels();
 			return new StateExist();
 		}
 		return new StateCountry();
-	case 5: return new StateAccount(4);
-	case 6:
+	}
+	if (*result == 6) {
 		CopyAccountInfoCredsToAccount();
 		DestroyInfoAndAuthModels();
 		return new StateExist();
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateConfirm::Next(int32_t *result)
@@ -1822,23 +2081,25 @@ SignupState *StateConfirm::Next(int32_t *result)
 
 SignupState *StateEditAccount::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0:
-	case 2: return new StateConfirm();
-	case 3: return new StateLegalNotice(this);
-	case 4:
+	if (*result == 0 || *result == 2)
+		return new StateConfirm();
+	if (*result == 5)
+		return new StateEditAccount(-1);
+	if (*result == 3)
+		return new StateLegalNotice(this);
+	if (*result == 4) {
 		if (g_signupAccountInfo->m_mode != 0) {
 			DestroyInfoAndAuthModels();
 			return new StateExist();
 		}
 		return new StateCountry();
-	case 5: return new StateEditAccount(-1);
-	case 6:
+	}
+	if (*result == 6) {
 		CopyAccountInfoCredsToAccount();
 		DestroyInfoAndAuthModels();
 		return new StateExist();
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateSub::Next(int32_t *result)
@@ -1852,43 +2113,51 @@ SignupState *StateSub::Next(int32_t *result)
 
 SignupState *StateMasterNew::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateSubLegalNotice();
-	case 2: return new StateSub();
-	case 3: return new StateLegalSingle(this, 1);
-	case 4: return new StateCountry();
-	case 5: return new StateSubBillingInfo();
-	default: return NULL;
-	}
+	if (*result == 0)
+		return new StateSubLegalNotice();
+	if (*result == 5)
+		return new StateSubBillingInfo();
+	if (*result == 2)
+		return new StateSub();
+	if (*result == 3)
+		return new StateLegalSingle(this, 1);
+	if (*result == 4)
+		return new StateCountry();
+	return NULL;
 }
 
 SignupState *StateSubLegalNotice::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateOnlineId();
-	case 2: return new StateMasterNew();
-	case 5:
+	if (*result == 0)
+		return new StateOnlineId();
+	if (*result == 2)
+		return new StateMasterNew();
+	if (*result == 5) {
 		*result = 3;
 		return new StateLegalSingle(this, 0);
-	case 6:
+	}
+	if (*result == 6) {
 		*result = 3;
 		return new StateLegalSingle(this, 1);
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateSubBillingInfo::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0:
+	if (*result == 0) {
 		DestroyBillingModels();
 		return new StateCompleteSub();
-	case 2: return new StateMasterNew();
-	case 3: return new StateLegalSingle(this, 1);
-	case 4: return new StateCountry();
-	case 5: return new StateBilling();
-	default: return NULL;
 	}
+	if (*result == 5)
+		return new StateBilling();
+	if (*result == 2)
+		return new StateMasterNew();
+	if (*result == 3)
+		return new StateLegalSingle(this, 1);
+	if (*result == 4)
+		return new StateCountry();
+	return NULL;
 }
 
 SignupState *StateBilling::Next(int32_t *result)
@@ -1906,22 +2175,28 @@ SignupState *StateBilling::Next(int32_t *result)
 
 SignupState *StateExist::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateCompleteUpgrade();
-	case 2: return new StateWelcome();
-	case 3: return new StatePrivacyPolicy(this);
-	case 5: return new StateLaunchSigninExt();
-	case 6: return new StateVerifyBilling();
-	case 7: return new StateSubVerify();
-	case 8:
-		EnsureAccountInfoModel(1);
+	if (*result == 0)
+		return new StateCompleteUpgrade();
+	if (*result == 2)
+		return new StateWelcome();
+	if (*result == 5)
+		return new StateLaunchSigninExt();
+	if (*result == 6)
+		return new StateVerifyBilling();
+	if (*result == 7)
+		return new StateSubVerify();
+	if (*result == 8) {
+		SignupAccountInfoModel::CreateSubAccount();
 		return new StateInitSession();
-	case 9:
-		EnsureAuthModel();
-		EnsureAccountInfoModel(1);
-		return new StateMasterExist();
-	default: return NULL;
 	}
+	if (*result == 9) {
+		EnsureAuthModel();
+		SignupAccountInfoModel::CreateSubAccount();
+		return new StateMasterExist();
+	}
+	if (*result == 3)
+		return new StatePrivacyPolicy(this);
+	return NULL;
 }
 
 SignupState *StateLaunchSigninExt::Next(int32_t *result)
@@ -1957,29 +2232,30 @@ SignupState *StateCompleteVerify::Next(int32_t *result)
 
 SignupState *StateInitSession::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateAccount(0);
-	case 2:
-	case 4:
+	if (*result == 0)
+		return new StateAccount(0);
+	if (*result == 5)
+		return new StateOnlineId();
+	if (*result == 2 || *result == 4) {
 		DestroyAccountInfoModels();
 		return new StateExist();
-	case 5: return new StateOnlineId();
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateMasterExist::Next(int32_t *result)
 {
-	switch (*result) {
-	case 0: return new StateAccount(0);
-	case 2:
-	case 4:
+	if (*result == 0)
+		return new StateAccount(0);
+	if (*result == 5)
+		return new StateOnlineId();
+	if (*result == 3)
+		return new StateLegalNotice(this);
+	if (*result == 2 || *result == 4) {
 		DestroyInfoAndAuthModels();
 		return new StateExist();
-	case 3: return new StateLegalNotice(this);
-	case 5: return new StateOnlineId();
-	default: return NULL;
 	}
+	return NULL;
 }
 
 SignupState *StateCompleteAlt::Next(int32_t *result)
@@ -2000,6 +2276,8 @@ SignupApp::SignupApp()
 	  m_state(NULL),
 	  m_result(0)
 {
+	SignupEnvInit();
+	SignupBackgroundCreate();
 }
 
 SignupApp::~SignupApp()
@@ -2012,18 +2290,20 @@ SignupApp::~SignupApp()
 void SignupApp::Start(Callback1<int32_t> *callback)
 {
 	m_finishCallback = callback;
+	SignupModelsInit();
 	EnsureRegionModel();
 	EnsureAccountModel();
-	m_state = new StateCheckEnv();
+	StateCheckEnv *state = new StateCheckEnv();
+	m_state = state;
 	Callback1<int32_t> *cb = new MemberCallback1<SignupApp, int32_t>(
 		this, &SignupApp::OnStateFinished, NULL);
-	m_state->CreateScene();
-	m_state->m_scene->Start(cb);
+	state->CreateScene();
+	state->m_scene->Start(cb);
 }
 
 void SignupApp::Abort()
 {
-	if (m_state != NULL && m_state->m_scene != NULL)
+	if (m_state != NULL)
 		m_state->m_scene->Abort();
 }
 
@@ -2043,25 +2323,27 @@ void SignupApp::Shutdown()
 void SignupApp::OnStateFinished(int32_t result, void *userData)
 {
 	(void)userData;
-	if (m_state->m_scene != NULL) {
-		delete m_state->m_scene;
-		m_state->m_scene = NULL;
+	SignupState *state = m_state;
+	if (state->m_scene != NULL) {
+		delete state->m_scene;
+		state->m_scene = NULL;
 	}
 	int32_t code = result;
-	SignupState *next = m_state->Next(&code);
+	SignupState *next = state->Next(&code);
 	if (code != 3 && m_state != NULL)
 		delete m_state;
 	m_state = next;
-	if (m_state == NULL) {
+	if (next == NULL) {
 		if (code == 1) {
 			Shutdown();
 			return;
 		}
 		m_result = code;
-		m_state = new SignupStateTermSession();
+		next = new SignupStateTermSession();
+		m_state = next;
 	}
 	Callback1<int32_t> *cb = new MemberCallback1<SignupApp, int32_t>(
 		this, &SignupApp::OnStateFinished, NULL);
-	m_state->CreateScene();
-	m_state->m_scene->Start(cb);
+	next->CreateScene();
+	next->m_scene->Start(cb);
 }

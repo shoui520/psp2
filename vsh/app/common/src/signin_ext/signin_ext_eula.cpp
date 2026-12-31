@@ -139,14 +139,17 @@ const char *EulaUrlBuilder::GetUrl(void)
 
 /* ---- TextInputField ---- */
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 TextInputField::TextInputField(int32_t maxLen, int32_t fieldType)
-	: m_buf(NULL), m_maxLen(maxLen), m_length(0), m_fieldType(fieldType)
+	: m_maxLen(maxLen), m_length(0), m_fieldType(fieldType)
 {
 	SceSize bytes = (SceSize)(2 * (maxLen + 1));
 	m_buf = new wchar_t[maxLen + 1];
 	sce_paf_memset(m_buf, 0, bytes);
 }
+#endif
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 TextInputField::~TextInputField()
 {
 	if (m_buf != NULL) {
@@ -155,6 +158,7 @@ TextInputField::~TextInputField()
 		delete[] m_buf;
 	}
 }
+#endif
 
 void TextInputField::ToUtf8(string *out) const
 {
@@ -229,11 +233,12 @@ DialogOpenAnimListener::DialogOpenAnimListener(Timer *timer, Widget *target)
 {
 	if (m_widget != NULL) {
 		m_shadow = SigninExtCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		m_shadow->SetPos(m_widget->m_pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		Widget *widget = m_widget;
+		if ((widget->m_update_flag & 7) != 0)
+			widget->UpdateMatrix();
+		m_shadow->SetPos(widget->m_world_matrix.w(), NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(*m_widget->GetSize(0), NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		m_widget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
@@ -283,11 +288,12 @@ DialogCloseAnimListener::DialogCloseAnimListener(Timer *timer, Widget *target, D
 {
 	if (m_widget != NULL) {
 		m_shadow = SigninExtCreateWidget(
-			m_widget->m_parent, PlaneShadow::TypeName(),
+			m_widget->m_scene, PlaneShadow::TypeName(),
 			IDParam(0U), IDParam(RCO_STYLE_DIALOG_SHADOW));
-		if (m_widget->m_update_flag != 0)
-			m_widget->UpdateMatrix();
-		m_shadow->SetPos(m_widget->m_pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		Widget *widget = m_widget;
+		if ((widget->m_update_flag & 7) != 0)
+			widget->UpdateMatrix();
+		m_shadow->SetPos(widget->m_world_matrix.w(), NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		m_shadow->SetSize(*m_widget->GetSize(0), NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		m_widget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	}
@@ -298,6 +304,7 @@ static void CloseDialogPageById(uint32_t pageId)
 	SigninExtPageClose(IDParam(pageId));
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 DialogBase::DialogBase()
 	: m_pageId(0U),
 	  m_commonDialogId(-1),
@@ -306,10 +313,13 @@ DialogBase::DialogBase()
 	  m_panel(NULL)
 {
 }
+#endif
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 DialogBase::~DialogBase()
 {
 }
+#endif
 
 void DialogBase::PrepareAndShow(bool playOpenAnim)
 {
@@ -326,7 +336,7 @@ void DialogBase::PrepareAndShow(bool playOpenAnim)
 			blocker->SetColor(math::v4(0.0f, 0.0f, 0.0f, 0.0f), NULL,
 					  Widget::ANIM_COLOR, 0, 0.0f, NULL, NULL);
 			blocker->SetAdjust(1, 1, 1);
-			blocker->SetParent(blocker->m_scene, NULL, 5);
+			blocker->SetParent(blocker->m_parent, NULL, 5);
 		}
 		if (playOpenAnim)
 			PlayOpenAnim();
@@ -380,6 +390,7 @@ NumSpinController::NumSpinController()
 {
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 NumSpinController::~NumSpinController()
 {
 	if (m_onChanged != NULL)
@@ -387,6 +398,7 @@ NumSpinController::~NumSpinController()
 	if (m_spin != NULL)
 		m_spin->DeleteEventListener(SpinBase::CB_VALUE_CHANGED, NULL);
 }
+#endif
 
 void NumSpinController::Bind(Widget *widget, SpinFieldModel *model, Callback1<int32_t> *onChanged)
 {
@@ -492,11 +504,11 @@ void DobSelectDialog::Open(const DobSelectDialogParam *param)
 	m_model.CopyFrom(*param->model);
 
 	if (m_model.m_year.m_value < 0)
-		m_model.SetYear(m_model.m_year.GetMin());
+		m_model.SetYear(m_model.GetYearField()->GetMin());
 	if (m_model.m_month.m_value < 0)
-		m_model.SetMonth(m_model.m_month.GetMin());
+		m_model.SetMonth(m_model.GetMonthField()->GetMin());
 	if (m_model.m_day.m_value < 0)
-		m_model.SetDay(m_model.m_day.GetMin());
+		m_model.SetDay(m_model.GetDayField()->GetMin());
 
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 1;
@@ -512,28 +524,36 @@ void DobSelectDialog::Open(const DobSelectDialogParam *param)
 	Widget *slash2 = spinBox->FindChild(IDParam(RCO_DOB_SLASH_2), 0);
 	Widget *spin3 = spinBox->FindChild(IDParam(RCO_DOB_SPIN_3), 0);
 	Widget *dateBg = m_scene->FindChild(IDParam(0x209FFCC8U), 0);
-	(void)dateBg;
+	dateBg->m_hit_detect_b_mode = 3;
+	dateBg->m_hit_detect_mode = 3;
+	spinBox->m_hit_detect_mode = 0;
+	spinBox->m_hit_detect_b_mode = 0;
+	spinBox->m_clip_children = true;
 	slash1->SetString(wstring(L"/"));
 	slash2->SetString(wstring(L"/"));
-	Widget *titleText = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
 
-	SigninExtSetAutoShrinkText(titleText, param->title);
+	SigninExtSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0),
+				   param->title);
 
 	Widget *yearW;
 	Widget *monthW;
 	Widget *dayW;
-	if (m_model.m_dateFormat == 0) {
+	switch (m_model.m_dateFormat) {
+	case 1:
+		yearW = spin3;
+		monthW = spin1;
+		dayW = spin2;
+		break;
+	case 2:
+		yearW = spin3;
+		monthW = spin2;
+		dayW = spin1;
+		break;
+	default:
 		yearW = spin1;
 		monthW = spin2;
 		dayW = spin3;
-	} else if (m_model.m_dateFormat == 1) {
-		monthW = spin1;
-		dayW = spin2;
-		yearW = spin3;
-	} else {
-		dayW = spin1;
-		monthW = spin2;
-		yearW = spin3;
+		break;
 	}
 
 	m_spinYear.Bind(yearW, &m_model.m_year,
@@ -564,10 +584,10 @@ void DobSelectDialog::Open(const DobSelectDialogParam *param)
 
 	spin1->SetFocus(NULL);
 
-	if (m_model.m_status == 2)
-		m_okButton->Disable(true);
-	else
+	if (m_model.m_status != 2)
 		m_okButton->Enable(true);
+	else
+		m_okButton->Disable(true);
 
 	SigninExtPlayCommonSE(4);
 	PrepareAndShow(true);
@@ -623,7 +643,10 @@ static void CompleteDobDialog(BirthDateModel *selected)
 	if (s_dobDialog == NULL)
 		return;
 
-	SigninExtPlayCommonSE(selected != NULL ? 0 : 1);
+	if (selected != NULL)
+		SigninExtPlayCommonSE(0);
+	else
+		SigninExtPlayCommonSE(1);
 	s_dobDialog->Close(true);
 	delete s_dobDialog;
 	s_dobDialog = NULL;
@@ -674,15 +697,17 @@ static int32_t ShowDobDialog(const DobSelectDialogParam *param)
 }
 
 DobSelectButton::DobSelectButton()
-	: m_button(NULL), m_titleId(0U), m_model(NULL), m_onSelected(NULL)
+	: m_button(NULL), m_titleId(), m_model(NULL), m_onSelected(NULL)
 {
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 DobSelectButton::~DobSelectButton()
 {
 	if (m_onSelected != NULL)
 		delete m_onSelected;
 }
+#endif
 
 void DobSelectButton::Bind(Widget *button, const IDParam &titleId, BirthDateModel *model,
 			   Callback1<BirthDateModel *> *onSelected)
@@ -778,20 +803,20 @@ void InfoScrollDialog::Open(const IDParam &titleId, const IDParam &templateId, W
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
 	scrollView->SetScrollBarController(new NoopScrollBarController());
-	m_edgeBinder.Attach(scrollView, m_panel, IDParam(RCO_STYLE_LIST_EDGE_STD));
+	m_edgeBinder.Attach(m_scene->FindChild(IDParam(RCO_DIALOG_SCROLL), 0), m_panel,
+			    IDParam(RCO_STYLE_LIST_EDGE_STD));
 
-	Widget *titleWidget = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
-	SigninExtSetAutoShrinkText(titleWidget, SigninExtGetString(titleId));
+	SigninExtSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0),
+				   SigninExtGetString(titleId), 38.0f);
 
-	Widget *closeBtn = m_scene->FindChild(IDParam(RCO_BTN_CLOSE), 0);
-	closeBtn->AddEventListener(
+	m_scene->FindChild(IDParam(RCO_BTN_CLOSE), 0)->AddEventListener(
 		ButtonBase::CB_BTN_DECIDE,
 		new MemberEventListener<InfoScrollDialog>(
 			this, &InfoScrollDialog::OnClosePressed, NULL),
 		false);
 
-	Plugin::TemplateOpenParam tmplParam;
-	if (SigninExtTemplateOpen(m_contentBox, templateId, tmplParam) < 0)
+	int32_t result = SigninExtTemplateOpen(m_contentBox, templateId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	m_panel->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
@@ -918,14 +943,15 @@ public:
 
 	virtual ListItem *Create(CreateParam &param)
 	{
-		if (SigninExtTemplateOpen(param.m_parent, IDParam(RCO_TMPL_LIST_ITEM), Plugin::TemplateOpenParam()) < 0)
+		int32_t result = SigninExtTemplateOpen(param.m_parent, IDParam(RCO_TMPL_LIST_ITEM), Plugin::TemplateOpenParam());
+		if (result < 0)
 			return NULL;
 
 		ListItem *item = static_cast<ListItem *>(
 			param.m_parent->FindChild(IDParam(RCO_LIST_ITEM_ROOT), 0));
 		Widget *btn = param.m_parent->FindChild(IDParam(RCO_LIST_ITEM_BTN), 0);
-		item->m_name.m_id = 0;
-		btn->m_name.m_id = 0;
+		item->m_name.SetIDHash(0);
+		btn->m_name.SetIDHash(0);
 
 		int32_t idx = param.m_cell;
 		if (idx == 0) {
@@ -970,9 +996,9 @@ public:
 		Widget *btn = static_cast<Widget *>(self);
 		TextObj *textObj = static_cast<TextObj *>(btn->GetDrawObj(1));
 
-		float fontSize = 0.0f;
+		float fontSize;
 		textObj->GetStyleAttribute(TextStyleAttribute_Point, 0, fontSize);
-		uint32_t lineCount = 0;
+		uint32_t lineCount;
 		if (fontSize != 24.0f) {
 			textObj->GetLineCount(lineCount);
 			if (lineCount > 1) {
@@ -1028,8 +1054,8 @@ void ListSelectDialog::Open(const ListSelectDialogParam *param)
 	ListView *listView = static_cast<ListView *>(
 		m_scene->FindChild(IDParam(RCO_LIST_VIEW), 0));
 	Widget *scrollBar = m_scene->FindChild(IDParam(RCO_DIALOG_SCROLLBAR), 0);
-	Widget *titleText = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
-	SigninExtSetAutoShrinkText(titleText, param->title);
+	SigninExtSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0),
+				   param->title, 62.0f);
 
 	closeBtn->AddEventListener(
 		ButtonBase::CB_BTN_DECIDE,
@@ -1048,17 +1074,17 @@ void ListSelectDialog::Open(const ListSelectDialogParam *param)
 
 	float topMargin = 0.0f;
 	float bottomMargin = 0.0f;
-	float totalH = (float)param->itemCount * 70.0f;
-	if (totalH >= listSize.extract_y()) {
+	if ((float)param->itemCount * 70.0f < listSize.extract_y()) {
+		math::v4 panelSize = *m_panel->GetSize(0);
+		panelSize.set_y((float)param->itemCount * 70.0f +
+				 (panelSize.extract_y() - listSize.extract_y()));
+		listSize.set_y((float)param->itemCount * 70.0f);
+		m_panel->SetSize(panelSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+		listView->SetSize(listSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	} else {
 		m_edgeBinder.Attach(listView, m_panel, IDParam(RCO_STYLE_LIST_EDGE_STD));
 		topMargin = m_edgeBinder.m_listEdge->m_topMargin;
 		bottomMargin = m_edgeBinder.m_listEdge->m_bottomMargin;
-	} else {
-		math::v4 panelSize = *m_panel->GetSize(0);
-		panelSize.set_y(totalH + (panelSize.extract_y() - listSize.extract_y()));
-		listSize.set_y(totalH);
-		m_panel->SetSize(panelSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		listView->SetSize(listSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 
 	listView->SetItemFactory(new ListSelectItemFactory(
@@ -1067,16 +1093,18 @@ void ListSelectDialog::Open(const ListSelectDialogParam *param)
 	math::v4 cellSize(listSize.extract_x(), 70.0f, 0.0f, 0.0f);
 	listView->BlockSync();
 	listView->InsertSegment(0, 1);
-	listView->SetSegmentLayoutType(0, ListView::LAYOUT_TYPE_LIST);
+	listView->SetSegmentLayoutType(0, ListView::LAYOUT_TYPE_LIST_VARIABLE);
 	listView->SetCellSizeDefault(0, cellSize);
 	listView->InsertCell(0, 0, (uint32_t)param->itemCount);
 
 	if (topMargin > 0.0f) {
-		math::v4 firstSize(cellSize.extract_x(), 80.0f, 0.0f, 0.0f);
+		math::v4 firstSize = cellSize;
+		firstSize.set_y(80.0f);
 		listView->SetCellSize(0, 0, firstSize);
 	}
 	if (bottomMargin > 0.0f) {
-		math::v4 lastSize(cellSize.extract_x(), 80.0f, 0.0f, 0.0f);
+		math::v4 lastSize = cellSize;
+		lastSize.set_y(80.0f);
 		listView->SetCellSize(0, param->itemCount - 1, lastSize);
 	}
 	listView->UnblockSync();
@@ -1127,18 +1155,19 @@ void SigninExtListDialogTerm(void)
 
 static void CompleteListDialog(int32_t index)
 {
-	if (s_listDialog == NULL)
+	ListSelectDialog *dlg = s_listDialog;
+	if (dlg == NULL)
 		return;
 
-	if (index >= 0) {
-		SigninExtPlayCommonSE(0);
-		if (s_listDialog->m_initialIndex == index)
-			index = -1;
-	} else {
+	if (index < 0) {
 		SigninExtPlayCommonSE(1);
+	} else {
+		SigninExtPlayCommonSE(0);
+		if (dlg->m_initialIndex == index)
+			index = -1;
 	}
 
-	s_listDialog->Close(true);
+	dlg->DialogBase::Close(true);
 	delete s_listDialog;
 	s_listDialog = NULL;
 
@@ -1189,15 +1218,17 @@ static int32_t ShowListDialog(const ListSelectDialogParam *param)
 }
 
 ListSelectButton::ListSelectButton()
-	: m_button(NULL), m_titleId(0U), m_model(NULL), m_onSelected(NULL)
+	: m_button(NULL), m_titleId(), m_model(NULL), m_onSelected(NULL)
 {
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 ListSelectButton::~ListSelectButton()
 {
 	if (m_onSelected != NULL)
 		delete m_onSelected;
 }
+#endif
 
 void ListSelectButton::Bind(Widget *button, const IDParam &titleId, SelectListModel *model,
 			    Callback1<int32_t> *onSelected)
@@ -1238,16 +1269,16 @@ void ListSelectButton::RefreshText(void)
 	DrawObj *bgObj = m_button->GetDrawObj(0);
 	DrawObj *textObj = m_button->GetDrawObj(1);
 	if (bgObj != NULL && textObj != NULL) {
-		if (m_model->GetCount() > 1) {
-			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-			m_button->EnableEvent(0xFFF0);
-			static_cast<TextObj *>(textObj)->SetStyleAttribute(
-				TextStyleAttribute_Shadow, 0, 0, true);
-		} else {
+		if (m_model->GetCount() <= 1) {
 			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.0f));
 			m_button->DisableEvent(0xAFF0);
 			static_cast<TextObj *>(textObj)->SetStyleAttribute(
 				TextStyleAttribute_Shadow, 0, 0, false);
+		} else {
+			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+			m_button->EnableEvent(0xFFF0);
+			static_cast<TextObj *>(textObj)->SetStyleAttribute(
+				TextStyleAttribute_Shadow, 0, 0, true);
 		}
 	}
 
@@ -1309,8 +1340,7 @@ HttpImageFetchJob::HttpImageFetchJob(HttpClient *client, const char *url,
 	  m_surfaceCreator(opt->surfaceCreator),
 	  m_surface()
 {
-	if (opt->preloadedBuffer.get() != NULL)
-		m_buffer = opt->preloadedBuffer;
+	m_buffer = opt->preloadedBuffer;
 	if (m_surfacePool == NULL)
 		m_surfacePool = SigninExtGetSurfacePool();
 }
@@ -1373,15 +1403,11 @@ HttpImageClient::HttpImageClient(JobQueue *queue)
 {
 }
 
-HttpImageClient::~HttpImageClient()
-{
-}
-
 void HttpImageClient::EnqueueImage(const char *url,
 				   Callback2<HttpImageFetchJob *, int32_t> *callback,
 				   const HttpImageRequestOption *opt)
 {
-	HttpImageRequestOption defaultOpt;
+	HttpImageRequestOption defaultOpt = {};
 	if (opt == NULL)
 		opt = &defaultOpt;
 

@@ -51,7 +51,7 @@ static const uint32_t s_langResIds[20] = {
 	0x476FA812U, 0x21DBD393U, 0xE3743171U, 0xC36CCB2EU, 0xD3C831CBU
 };
 
-static const wchar_t s_emptyWideStr[2] = { 0, 0 };
+static const wchar_t s_emptyWideStr[2] = { L'-', 0 };
 
 /* ---- Language code mapping helper ---- */
 
@@ -163,7 +163,8 @@ YearField::YearField(int32_t minYear, int32_t maxYear, int32_t value)
 	}
 	m_min = minYear;
 	m_max = maxYear;
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *YearField::FormatValue(int32_t value)
@@ -180,7 +181,8 @@ MonthField::MonthField(int32_t value)
 	m_min = 1;
 	m_max = 12;
 	m_value = -1;
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *MonthField::FormatValue(int32_t value)
@@ -197,7 +199,8 @@ DayField::DayField(int32_t value)
 	m_min = 1;
 	m_max = 31;
 	m_value = -1;
-	SetValue(value);
+	SpinFieldModel *field = this;
+	field->SetValue(value);
 }
 
 const wchar_t *DayField::FormatValue(int32_t value)
@@ -291,18 +294,22 @@ wstring BirthDateModel::FormatDisplayString(void)
 	const wchar_t *secondDatePart;
 	const wchar_t *thirdDatePart;
 
-	if (m_dateFormat == 0) {
+	switch (m_dateFormat) {
+	case 0:
 		firstDatePart = GetYearField()->FormatValue(m_year.m_value);
 		secondDatePart = GetMonthField()->FormatValue(m_month.m_value);
 		thirdDatePart = GetDayField()->FormatValue(m_day.m_value);
-	} else if (m_dateFormat == 1) {
+		break;
+	case 1:
 		firstDatePart = GetMonthField()->FormatValue(m_month.m_value);
 		secondDatePart = GetDayField()->FormatValue(m_day.m_value);
 		thirdDatePart = GetYearField()->FormatValue(m_year.m_value);
-	} else {
+		break;
+	default:
 		firstDatePart = GetDayField()->FormatValue(m_day.m_value);
 		secondDatePart = GetMonthField()->FormatValue(m_month.m_value);
 		thirdDatePart = GetYearField()->FormatValue(m_year.m_value);
+		break;
 	}
 
 	wchar_t buf[16];

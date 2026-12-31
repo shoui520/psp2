@@ -127,7 +127,7 @@ int32_t signupBgmIpcSetRepeat(IPMI::Client *client, const SignupBgmSession *sess
 
 int32_t signupBgmInit(uint8_t mode)
 {
-	if (s_bgmInitialized)
+	if (s_bgmInitialized == 1)
 		return SCE_BGM_PLAYER_ERROR_ALREADY_INITIALIZED;
 
 	if (mode != 0 && mode != 1)
@@ -136,10 +136,8 @@ int32_t signupBgmInit(uint8_t mode)
 	if (mode == 0)
 		sceAppMgrSetBgmProxyApp("NPXS19999");
 
-	SignupBgmSession session;
-	session.handle = 0;
+	SignupBgmSession session = {};
 	session.mode = mode;
-	session.flags = 0;
 
 	int32_t ret = signupBgmIpcInit(SceShellSvc_B31E7F1C(), &session);
 	if (ret == 0) {

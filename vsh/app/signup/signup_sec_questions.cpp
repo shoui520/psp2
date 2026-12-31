@@ -25,7 +25,7 @@ struct NpCommerceSecQuestionEntry {
 	const char *text;
 };
 
-static paf::vector<SignupSecQuestionEntry> s_secQuestions;
+static paf::vector<SignupSecQuestionEntry> s_secQuestions((paf::allocator<SignupSecQuestionEntry>()));
 
 int32_t StatusListModel::GetCount()
 {
@@ -71,11 +71,4 @@ int32_t SignupSecQuestionsLoad(const void *buf, uint32_t size)
 		s_secQuestions.push_back(dst);
 	}
 	return 0;
-}
-
-int32_t SignupSecQuestionsGetId(int32_t index)
-{
-	if (index < 0 || static_cast<size_t>(index) >= s_secQuestions.size())
-		return -1;
-	return s_secQuestions[static_cast<size_t>(index)].id;
 }

@@ -16,6 +16,9 @@ int32_t sceNpCommonGetNpEnviroment(char *outEnv);
 int32_t sceRegMgrSrvGetRegion();
 }
 
+/* paf's widget/page lookups build hash-only IDParams from this empty name */
+const char paf::s_empty_name[] = "";
+
 void SignupJobQueueInit();
 void SignupJobQueueTerm();
 void SignupEventManagerCreate();

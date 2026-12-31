@@ -72,13 +72,12 @@ private:
 	JobQueue *m_jobQueue;
 	SignupHttpClient *m_httpClient;
 	string m_sessionId;
-	uint32_t m_reserved;
 };
 
 static SignupEventManager *s_eventManager = NULL;
 
 SignupEventManager::SignupEventManager()
-	: m_jobQueue(NULL), m_httpClient(NULL), m_sessionId(), m_reserved(0)
+	: m_jobQueue(NULL), m_httpClient(NULL), m_sessionId()
 {
 	JobQueue::Option opt;
 	opt.priority = GetPriority()->normal + 2;
@@ -103,9 +102,9 @@ SignupEventManager::~SignupEventManager()
 
 void SignupEventManager::RefreshSessionId()
 {
+	char hexBuf[65];
 	uint8_t rawId[32];
 	if (SceNpManager_CFAEB050(rawId) >= 0) {
-		char hexBuf[65];
 		for (int i = 0; i < 32; ++i)
 			sce_paf_snprintf(hexBuf + i * 2, 3, "%02X", rawId[i]);
 		hexBuf[64] = '\0';
@@ -117,12 +116,13 @@ void SignupEventManager::SendEvent(int32_t eventId, const string &extraParams)
 {
 	const char *country = NULL;
 	int32_t langId = -1;
-	if (g_signupRegion != NULL) {
+	SignupRegionModel *region = g_signupRegion;
+	if (region != NULL) {
 		const SignupCountryEntry *entry =
-			g_signupRegion->m_country.GetEntry(g_signupRegion->m_country.m_selectedIndex);
+			region->m_country.GetEntry(region->m_country.m_selectedIndex);
 		country = reinterpret_cast<const char *>(entry);
-		langId = g_signupRegion->m_language.GetLanguageId(
-			g_signupRegion->m_language.m_selectedIndex);
+		langId = region->m_language.GetLanguageId(
+			region->m_language.m_selectedIndex);
 	}
 	const char *npEnv = SignupPlugin::s_instance != NULL ? SignupPlugin::s_instance->m_npEnv.c_str() : NULL;
 	char urlBuf[256];

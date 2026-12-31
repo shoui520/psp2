@@ -23,17 +23,7 @@ public:
 	{
 	}
 
-	virtual ~SignupPluginLoadTask()
-	{
-		if (m_onSetup != NULL) {
-			delete m_onSetup;
-			m_onSetup = NULL;
-		}
-		if (m_onNotify != NULL) {
-			delete m_onNotify;
-			m_onNotify = NULL;
-		}
-	}
+	virtual ~SignupPluginLoadTask();
 
 	virtual void Start()
 	{
@@ -91,6 +81,14 @@ private:
 	paf::string m_pluginName;
 	int32_t m_notifyResult;
 };
+
+SignupPluginLoadTask::~SignupPluginLoadTask()
+{
+	if (m_onSetup != NULL)
+		delete m_onSetup;
+	if (m_onNotify != NULL)
+		delete m_onNotify;
+}
 
 void SignupLoadPluginAsync(Callback1<int32_t> *onComplete,
 			   Callback1<Plugin::InitParam *> *onSetup,

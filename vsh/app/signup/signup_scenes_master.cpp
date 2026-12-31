@@ -5,6 +5,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <std/math.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
@@ -22,6 +23,7 @@
 #include "signup_models.h"
 #include "signup_ui_base.h"
 #include "signup_ui_rows.h"
+#include "msg_dialog_util.h"
 
 using namespace paf;
 using namespace paf::graph;
@@ -39,6 +41,7 @@ using namespace paf::ui;
 #define RCO_FRAME			0x39D88B57U
 #define RCO_DESC			0xDEB80331U
 #define RCO_DESC2			0x6D78FAC7U
+#define RCO_MSG_PP			0xAF122628U
 #define RCO_SCROLL_BASE			0x514BC8E5U
 #define RCO_TITLE			0x3C6DE1B7U
 #define RCO_TOSUA_BUTTON		0xF285569FU
@@ -105,10 +108,7 @@ static wstring FormatTextWithValue(const wchar_t *fmt, const wchar_t *value)
 
 static inline void ShowMasterError(Widget *root, int32_t errorCode, Callback0 *onClosed)
 {
-	SignupErrorInfo info;
-	info.titleId = IDParam(0U);
-	info.errorCode = errorCode;
-	info.detailFlags = 0;
+	SignupErrorInfo info(paf::IDParam(), errorCode, 0);
 	SignupErrorDialogShow(&info, root, onClosed);
 }
 
@@ -116,22 +116,13 @@ static inline void ShowMasterError(Widget *root, int32_t errorCode, Callback0 *o
 
 class MasterNewScene : public SignupPageScene {
 public:
-	MasterNewScene()
-		: SignupPageScene(IDParam(RCO_PAGE_MASTER)),
-		  m_title(),
-		  m_naviBar(),
-		  m_signInIdRow(),
-		  m_passwordRow(),
-		  m_auth(NULL),
-		  m_regionType(g_signupRegion->m_regionType)
-	{
-	}
+	MasterNewScene();
 
 	virtual ~MasterNewScene() {}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_MASTER_ENTER, string());
+		SignupEventSend(EVENT_MASTER_ENTER, string((const char *)0, 0));
 		m_auth = g_signupAuth;
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_MASTER_ACCOUNT), false);
@@ -139,39 +130,42 @@ public:
 		Callback1<int32_t> *onNav = new MemberCallback1<MasterNewScene, int32_t>(
 			this, &MasterNewScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
 
-		Widget *idLabel = m_scene->FindChild(IDParam(RCO_SIGNIN_ID_NAME), 0);
-		Widget *idBtn = m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0);
-		Callback1<const wchar_t *> *onIdChanged =
+		m_hasFooterLink = 1;
+
+		m_signInIdRow.BindWidgets(
+			m_scene->FindChild(IDParam(RCO_SIGNIN_ID_NAME), 0),
+			m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0),
+			IDParam(RCO_MSG_SIGNIN_ID), &m_auth->m_login.m_loginId,
 			new MemberCallback1<MasterNewScene, const wchar_t *>(
-				this, &MasterNewScene::OnSignInIdChanged);
-		m_signInIdRow.BindWidgets(idLabel, idBtn, IDParam(RCO_MSG_SIGNIN_ID),
-					  IDParam(RCO_MSG_SIGNIN_ID), &m_auth->m_login.m_loginId,
-					  onIdChanged);
+				this, &MasterNewScene::OnSignInIdChanged));
 		m_signInIdRow.m_button.SetGuideText(IDParam(RCO_MSG_SIGNIN_PLACEHOLDER));
 		m_signInIdRow.Refresh(0);
 
-		Widget *pwBase = m_scene->FindChild(IDParam(RCO_PW_BASE), 0);
-		Callback1<const wchar_t *> *onPwChanged =
+		m_passwordRow.Setup(
+			m_scene->FindChild(IDParam(RCO_PW_BASE), 0),
+			IDParam(RCO_MSG_PASSWORD), &m_auth->m_login.m_password,
 			new MemberCallback1<MasterNewScene, const wchar_t *>(
-				this, &MasterNewScene::OnPasswordChanged);
-		m_passwordRow.Setup(pwBase, IDParam(RCO_MSG_PASSWORD), IDParam(RCO_MSG_PASSWORD),
-				    &m_auth->m_login.m_password, onPwChanged, false);
+				this, &MasterNewScene::OnPasswordChanged),
+			false);
 		m_passwordRow.Refresh(0);
 
 		Widget *frame = m_scene->FindChild(IDParam(RCO_FRAME), 0);
-		Widget *desc = m_scene->FindChild(IDParam(RCO_DESC), 0);
-		if (desc != NULL && frame != NULL) {
-			desc->AddEventListener(
-				0x20100004,
-				new MemberEventListener<MasterNewScene>(
-					this, &MasterNewScene::OnDescShrinkFrame, frame),
-				false);
-		}
+		m_scene->FindChild(IDParam(RCO_DESC), 0)->AddEventListener(
+			0x20100004,
+			new MemberEventListener<MasterNewScene>(
+				this, &MasterNewScene::OnDescShrinkFrame, frame),
+			false);
+		m_scene->FindChild(IDParam(RCO_MSG_PP), 0)->AddEventListener(
+			0x20100004,
+			new MemberEventListener<MasterNewScene>(
+				this, &MasterNewScene::OnMsgPpShrinkFrame, frame),
+			false);
 
-		UpdateNextButton();
+		UpdateNextButton(false);
+		m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0)->SetFocus(NULL);
 	}
 
 	void OnDescShrinkFrame(EventListener *listener, int32_t type,
@@ -182,17 +176,34 @@ public:
 		Widget *desc = static_cast<Widget *>(self);
 		Widget *frame = static_cast<Widget *>(userData);
 		desc->DeleteEventListener(0x20100004, listener);
-		float h = desc->GetSize(0)->extract_y();
+		float h = sce_paf_floorf(desc->GetSize(0)->extract_y());
 		math::v4 size = *frame->GetSize(0);
 		size.set_y(size.extract_y() - h);
 		frame->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 
-	void UpdateNextButton()
+	void OnMsgPpShrinkFrame(EventListener *listener, int32_t type,
+				Handler *self, Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		Widget *msgPp = static_cast<Widget *>(self);
+		Widget *frame = static_cast<Widget *>(userData);
+		msgPp->DeleteEventListener(0x20100004, listener);
+		float h = sce_paf_floorf(msgPp->GetSize(0)->extract_y());
+		math::v4 pos = frame->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		pos.set_y(pos.extract_y() + h);
+		frame->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		math::v4 size = *frame->GetSize(0);
+		size.set_y(size.extract_y() - h);
+		frame->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	}
+
+	void UpdateNextButton(bool immediate)
 	{
 		bool ready = (m_auth->m_login.m_loginId.m_length != 0) &&
 			     (m_auth->m_login.m_password.m_length != 0);
-		m_naviBar.SetNextFocusable(ready, true);
+		m_naviBar.SetNextFocusable(ready, immediate);
 	}
 
 	void OnSignInIdChanged(const wchar_t *text, void *userData)
@@ -200,7 +211,7 @@ public:
 		(void)userData;
 		m_auth->m_login.m_loginId.SetWide(text);
 		m_signInIdRow.Refresh(0);
-		UpdateNextButton();
+		UpdateNextButton(true);
 	}
 
 	void OnPasswordChanged(const wchar_t *text, void *userData)
@@ -208,7 +219,7 @@ public:
 		(void)userData;
 		m_auth->m_login.m_password.SetWide(text);
 		m_passwordRow.Refresh(0);
-		UpdateNextButton();
+		UpdateNextButton(true);
 	}
 
 	virtual void OnNaviPressed(int32_t button, void *userData)
@@ -218,9 +229,8 @@ public:
 			SignupPageScene::OnNaviPressed(button, userData);
 			return;
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<MasterNewScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterNewScene>(
 			this, &MasterNewScene::OnGetProfileDone);
 		SignupTaskStart(new Commerce2GetProfileTask(onDone));
 	}
@@ -235,13 +245,13 @@ public:
 			return;
 		}
 		if (m_regionType == 2) {
-			Callback1<int32_t> *onDone = new MemberCallback1<MasterNewScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterNewScene>(
 				this, &MasterNewScene::OnGetBillingDone);
 			SignupTaskStart(new Commerce2GetBillingTask(onDone));
 			return;
 		}
 		if (g_signupRegion->m_hasBillingInfo) {
-			Callback1<int32_t> *onDone = new MemberCallback1<MasterNewScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterNewScene>(
 				this, &MasterNewScene::OnCheckSubBillingDone);
 			SignupTaskStart(new Commerce2CheckSubBillingTask(onDone));
 			return;
@@ -279,26 +289,29 @@ public:
 	SignupAuthModel *m_auth;
 	int32_t m_regionType;
 };
+MasterNewScene::MasterNewScene()
+	: SignupPageScene(IDParam(RCO_PAGE_MASTER)),
+	  m_title(),
+	  m_naviBar(),
+	  m_signInIdRow(),
+	  m_passwordRow(),
+	  m_auth(NULL),
+	  m_regionType(g_signupRegion->m_genderPolicy)
+{
+}
+
 
 /* ---- MasterExistScene (0x81004aa8..0x8100596c) ---- */
 
 class MasterExistScene : public SignupPageScene {
 public:
-	MasterExistScene()
-		: SignupPageScene(IDParam(RCO_PAGE_MASTER)),
-		  m_title(),
-		  m_naviBar(),
-		  m_signInIdRow(),
-		  m_passwordRow(),
-		  m_auth(NULL)
-	{
-	}
+	MasterExistScene();
 
 	virtual ~MasterExistScene() {}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_MASTER_ENTER, string());
+		SignupEventSend(EVENT_MASTER_ENTER, string((const char *)0, 0));
 		m_auth = g_signupAuth;
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_MASTER_ACCOUNT), false);
@@ -306,38 +319,41 @@ public:
 		Callback1<int32_t> *onNav = new MemberCallback1<MasterExistScene, int32_t>(
 			this, &MasterExistScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(1, true);
 
-		Widget *idLabel = m_scene->FindChild(IDParam(RCO_SIGNIN_ID_NAME), 0);
-		Widget *idBtn = m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0);
-		Callback1<const wchar_t *> *onIdChanged =
+		m_hasFooterLink = 1;
+
+		m_signInIdRow.BindWidgets(
+			m_scene->FindChild(IDParam(RCO_SIGNIN_ID_NAME), 0),
+			m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0),
+			IDParam(RCO_MSG_SIGNIN_ID), &m_auth->m_login.m_loginId,
 			new MemberCallback1<MasterExistScene, const wchar_t *>(
-				this, &MasterExistScene::OnSignInIdChanged);
-		m_signInIdRow.BindWidgets(idLabel, idBtn, IDParam(RCO_MSG_SIGNIN_ID),
-					  IDParam(RCO_MSG_SIGNIN_ID), &m_auth->m_login.m_loginId,
-					  onIdChanged);
+				this, &MasterExistScene::OnSignInIdChanged));
 		m_signInIdRow.m_button.SetGuideText(IDParam(RCO_MSG_SIGNIN_PLACEHOLDER));
 		m_signInIdRow.Refresh(0);
 
-		Widget *pwBase = m_scene->FindChild(IDParam(RCO_PW_BASE), 0);
-		Callback1<const wchar_t *> *onPwChanged =
+		m_passwordRow.Setup(
+			m_scene->FindChild(IDParam(RCO_PW_BASE), 0),
+			IDParam(RCO_MSG_PASSWORD), &m_auth->m_login.m_password,
 			new MemberCallback1<MasterExistScene, const wchar_t *>(
-				this, &MasterExistScene::OnPasswordChanged);
-		m_passwordRow.Setup(pwBase, IDParam(RCO_MSG_PASSWORD), IDParam(RCO_MSG_PASSWORD),
-				    &m_auth->m_login.m_password, onPwChanged, false);
+				this, &MasterExistScene::OnPasswordChanged),
+			false);
 		m_passwordRow.Refresh(0);
 
 		Widget *frame = m_scene->FindChild(IDParam(RCO_FRAME), 0);
-		Widget *desc = m_scene->FindChild(IDParam(RCO_DESC), 0);
-		if (desc != NULL && frame != NULL) {
-			desc->AddEventListener(
-				0x20100004,
-				new MemberEventListener<MasterExistScene>(
-					this, &MasterExistScene::OnDescShrinkFrame, frame),
-				false);
-		}
+		m_scene->FindChild(IDParam(RCO_DESC), 0)->AddEventListener(
+			0x20100004,
+			new MemberEventListener<MasterExistScene>(
+				this, &MasterExistScene::OnDescShrinkFrame, frame),
+			false);
+		m_scene->FindChild(IDParam(RCO_MSG_PP), 0)->AddEventListener(
+			0x20100004,
+			new MemberEventListener<MasterExistScene>(
+				this, &MasterExistScene::OnMsgPpShrinkFrame, frame),
+			false);
 
-		UpdateNextButton();
+		UpdateNextButton(false);
+		m_scene->FindChild(IDParam(RCO_SIGNIN_ID_BUTTON), 0)->SetFocus(NULL);
 	}
 
 	void OnDescShrinkFrame(EventListener *listener, int32_t type,
@@ -348,17 +364,34 @@ public:
 		Widget *desc = static_cast<Widget *>(self);
 		Widget *frame = static_cast<Widget *>(userData);
 		desc->DeleteEventListener(0x20100004, listener);
-		float h = desc->GetSize(0)->extract_y();
+		float h = sce_paf_floorf(desc->GetSize(0)->extract_y());
 		math::v4 size = *frame->GetSize(0);
 		size.set_y(size.extract_y() - h);
 		frame->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 
-	void UpdateNextButton()
+	void OnMsgPpShrinkFrame(EventListener *listener, int32_t type,
+				Handler *self, Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		Widget *msgPp = static_cast<Widget *>(self);
+		Widget *frame = static_cast<Widget *>(userData);
+		msgPp->DeleteEventListener(0x20100004, listener);
+		float h = sce_paf_floorf(msgPp->GetSize(0)->extract_y());
+		math::v4 pos = frame->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		pos.set_y(pos.extract_y() + h);
+		frame->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		math::v4 size = *frame->GetSize(0);
+		size.set_y(size.extract_y() - h);
+		frame->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	}
+
+	void UpdateNextButton(bool immediate)
 	{
 		bool ready = (m_auth->m_login.m_loginId.m_length != 0) &&
 			     (m_auth->m_login.m_password.m_length != 0);
-		m_naviBar.SetNextFocusable(ready, true);
+		m_naviBar.SetNextFocusable(ready, immediate);
 	}
 
 	void OnSignInIdChanged(const wchar_t *text, void *userData)
@@ -366,7 +399,7 @@ public:
 		(void)userData;
 		m_auth->m_login.m_loginId.SetWide(text);
 		m_signInIdRow.Refresh(0);
-		UpdateNextButton();
+		UpdateNextButton(true);
 	}
 
 	void OnPasswordChanged(const wchar_t *text, void *userData)
@@ -374,7 +407,7 @@ public:
 		(void)userData;
 		m_auth->m_login.m_password.SetWide(text);
 		m_passwordRow.Refresh(0);
-		UpdateNextButton();
+		UpdateNextButton(true);
 	}
 
 	virtual void OnNaviPressed(int32_t button, void *userData)
@@ -384,9 +417,8 @@ public:
 			SignupPageScene::OnNaviPressed(button, userData);
 			return;
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<MasterExistScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterExistScene>(
 			this, &MasterExistScene::OnGetProfileDone);
 		SignupTaskStart(new Commerce2GetProfileTask(onDone));
 	}
@@ -394,7 +426,7 @@ public:
 	void LogoutWithError(int32_t errorCode)
 	{
 		Callback1<int32_t> *onLogout =
-			new MemberCallback1<MasterExistScene, int32_t>(
+			new SignupSceneTaskCallback<MasterExistScene>(
 				this, &MasterExistScene::OnLogoutAfterError,
 				reinterpret_cast<void *>(errorCode));
 		SignupTaskStart(new SignupCommerce2LogoutTask(onLogout));
@@ -411,7 +443,19 @@ public:
 			ShowMasterError(m_scene, result, NULL);
 			return;
 		}
-		Callback1<int32_t> *onDone = new MemberCallback1<MasterExistScene, int32_t>(
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterExistScene>(
+			this, &MasterExistScene::OnGetNameInfoDone);
+		SignupTaskStart(new Commerce2GetNameInfoTask(onDone));
+	}
+
+	void OnGetNameInfoDone(int32_t result, void *userData)
+	{
+		(void)userData;
+		if (result < 0) {
+			LogoutWithError(result);
+			return;
+		}
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<MasterExistScene>(
 			this, &MasterExistScene::OnGetAddressDone);
 		SignupTaskStart(new Commerce2GetAddressTask(onDone));
 	}
@@ -423,20 +467,8 @@ public:
 			LogoutWithError(result);
 			return;
 		}
-		Callback1<int32_t> *onDone = new MemberCallback1<MasterExistScene, int32_t>(
-			this, &MasterExistScene::OnGetOptInDone);
-		SignupTaskStart(new Commerce2GetOptInTask(onDone));
-	}
-
-	void OnGetOptInDone(int32_t result, void *userData)
-	{
-		(void)userData;
-		if (result < 0) {
-			LogoutWithError(result);
-			return;
-		}
 		SignupCommonDialogDismiss(-2);
-		if (g_signupAccountInfo != NULL && g_signupAccountInfo->m_mode == 2)
+		if (g_signupAccountInfo->m_mode == 2)
 			Complete(0);
 		else
 			Complete(5);
@@ -464,46 +496,47 @@ public:
 	InputRow m_passwordRow;
 	SignupAuthModel *m_auth;
 };
+MasterExistScene::MasterExistScene()
+	: SignupPageScene(IDParam(RCO_PAGE_MASTER)),
+	  m_title(),
+	  m_naviBar(),
+	  m_signInIdRow(),
+	  m_passwordRow(),
+	  m_auth(NULL)
+{
+}
+
 
 /* ---- SubBillingInfoScene (page_sub1, 0x8100861c..0x81008c74) ---- */
 
 class SubBillingInfoScene : public SignupPageScene {
 public:
-	SubBillingInfoScene()
-		: SignupPageScene(IDParam(RCO_PAGE_SUB1)),
-		  m_title(),
-		  m_naviBar(),
-		  m_hasBillingInfo(g_signupRegion->m_hasBillingInfo)
-	{
-	}
+	SubBillingInfoScene();
 
 	virtual ~SubBillingInfoScene() {}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_SUB_BILLING_ENTER, string());
+		SignupEventSend(EVENT_SUB_BILLING_ENTER, string((const char *)0, 0));
 		m_title.Init(m_scene, IDParam(RCO_MSG_CREATE_SUB_ACCOUNT), false);
 
 		Callback1<int32_t> *onNav = new MemberCallback1<SubBillingInfoScene, int32_t>(
 			this, &SubBillingInfoScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
+
+		m_hasFooterLink = 1;
 
 		if (m_hasBillingInfo) {
-			Widget *scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-			Widget *extra = SignupCreateWidget(scrollBase, Text::TypeName(),
-							   IDParam(0U),
-							   IDParam(RCO_TEXT_STYLE_DESC));
-			Widget *desc2 = m_scene->FindChild(IDParam(RCO_DESC2), 0);
-			if (extra != NULL) {
-				if (desc2 != NULL)
-					extra->SetBehind(desc2);
-				extra->SetAdjust(1, 2, 0);
-				const wchar_t *msg =
-					SignupGetString(IDParam(RCO_MSG_SUB_BILLING_DESC));
-				extra->SetString((msg != NULL) ? wstring(msg) : wstring());
-			}
+			Widget *extra = SignupCreateWidget(
+				m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0),
+				Text::TypeName(), IDParam(0U),
+				IDParam(RCO_TEXT_STYLE_DESC));
+			extra->SetBehind(m_scene->FindChild(IDParam(RCO_DESC2), 0));
+			extra->SetAdjust(1, 2, 0);
+			extra->SetString(wstring(SignupGetString(
+				IDParam(RCO_MSG_SUB_BILLING_DESC))));
 		}
 	}
 
@@ -514,13 +547,12 @@ public:
 			SignupPageScene::OnNaviPressed(button, userData);
 			return;
 		}
-		if (m_hasBillingInfo && (g_signupBilling == NULL || !g_signupBilling->m_useAddress)) {
+		if (m_hasBillingInfo && !g_signupBilling->m_useAddress) {
 			Complete(5);
 			return;
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<SubBillingInfoScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<SubBillingInfoScene>(
 			this, &SubBillingInfoScene::OnConfirmDone);
 		SignupTaskStart(new Commerce2ConfirmSubAccountTask(onDone));
 	}
@@ -532,9 +564,9 @@ public:
 			ShowMasterError(m_scene, result, NULL);
 			return;
 		}
-		Callback1<int32_t> *onPrefs = new MemberCallback1<SubBillingInfoScene, int32_t>(
+		Callback1<int32_t> *onPrefs = new SignupSceneTaskCallback<SubBillingInfoScene>(
 			this, &SubBillingInfoScene::OnPrefsDone);
-		SignupTaskStart(new SignupPreferencesTask(onPrefs));
+		SignupTaskStart(new SignupCommerce2TermTask(onPrefs));
 	}
 
 	void OnPrefsDone(int32_t unused, void *userData)
@@ -549,69 +581,61 @@ public:
 	NaviBar m_naviBar;
 	bool m_hasBillingInfo;
 };
+SubBillingInfoScene::SubBillingInfoScene()
+	: SignupPageScene(IDParam(RCO_PAGE_SUB1)),
+	  m_title(),
+	  m_naviBar(),
+	  m_hasBillingInfo(g_signupRegion->m_hasBillingInfo)
+{
+}
+
 
 /* ---- SubLegalNoticeScene (page_sub2, 0x81008c74..0x81009154) ---- */
 
 class SubLegalNoticeScene : public SignupPageScene {
 public:
-	SubLegalNoticeScene()
-		: SignupPageScene(IDParam(RCO_PAGE_SUB2)),
-		  m_title(),
-		  m_naviBar()
-	{
-	}
+	SubLegalNoticeScene();
 
 	virtual ~SubLegalNoticeScene() {}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_SUB_LEGAL_ENTER, string());
+		SignupEventSend(EVENT_SUB_LEGAL_ENTER, string((const char *)0, 0));
 		m_title.Init(m_scene, IDParam(RCO_MSG_CREATE_SUB_ACCOUNT), false);
 
 		Callback1<int32_t> *onNav = new MemberCallback1<SubLegalNoticeScene, int32_t>(
 			this, &SubLegalNoticeScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
 
-		Widget *title = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-		if (title != NULL) {
-			const wchar_t *loginId = (g_signupAuth != NULL)
-				? g_signupAuth->m_login.m_loginId.c_str()
-				: L"";
-			wstring desc = FormatTextWithValue(
-				SignupGetString(IDParam(RCO_MSG_SUB_LEGAL_DESC)), loginId);
-			title->SetString(desc);
-		}
+		m_scene->FindChild(IDParam(RCO_TITLE), 0)->SetString(
+			MsgDialogFormat(SignupGetString(IDParam(RCO_MSG_SUB_LEGAL_DESC)),
+					g_signupAuth->m_login.m_loginId.c_str()));
 
 		Widget *tosuaBtn = m_scene->FindChild(IDParam(RCO_TOSUA_BUTTON), 0);
 		Widget *ppBtn = m_scene->FindChild(IDParam(RCO_PP_BUTTON), 0);
 
 		if (Framework::Instance()->GetLocale() == 8) {
-			if (tosuaBtn != NULL && tosuaBtn->GetDrawObj(1) != NULL) {
-				static_cast<TextObj *>(tosuaBtn->GetDrawObj(1))->SetStyleAttribute(
-					TextStyleAttribute_Point, 0, 0, 24.0f);
-			}
-			if (ppBtn != NULL && ppBtn->GetDrawObj(1) != NULL) {
-				static_cast<TextObj *>(ppBtn->GetDrawObj(1))->SetStyleAttribute(
-					TextStyleAttribute_Point, 0, 0, 24.0f);
-			}
+			static_cast<TextObj *>(tosuaBtn->GetDrawObj(1))->SetStyleAttribute(
+				TextStyleAttribute_Point, 0, 0, 24.0f);
+			static_cast<TextObj *>(ppBtn->GetDrawObj(1))->SetStyleAttribute(
+				TextStyleAttribute_Point, 0, 0, 24.0f);
 		}
 
-		if (tosuaBtn != NULL) {
-			tosuaBtn->AddEventListener(
-				0x10000008,
-				new MemberEventListener<SubLegalNoticeScene>(
-					this, &SubLegalNoticeScene::OnTosuaPressed, NULL),
-				false);
-		}
-		if (ppBtn != NULL) {
-			ppBtn->AddEventListener(
-				0x10000008,
-				new MemberEventListener<SubLegalNoticeScene>(
-					this, &SubLegalNoticeScene::OnPrivacyPressed, NULL),
-				false);
-		}
+		tosuaBtn->AddEventListener(
+			0x10000008,
+			new MemberEventListener<SubLegalNoticeScene>(
+				this, &SubLegalNoticeScene::OnTosuaPressed, NULL),
+			false);
+		ppBtn->AddEventListener(
+			0x10000008,
+			new MemberEventListener<SubLegalNoticeScene>(
+				this, &SubLegalNoticeScene::OnPrivacyPressed, NULL),
+			false);
+
+		tosuaBtn->m_focus_in_group = false;
+		ppBtn->m_focus_in_group = false;
 	}
 
 	void OnTosuaPressed(EventListener *listener, int32_t type,
@@ -619,9 +643,9 @@ public:
 	{
 		(void)listener;
 		(void)type;
-		(void)self;
 		(void)e;
 		(void)userData;
+		OnSaveScrollFocus(static_cast<Widget *>(self), true);
 		Complete(5);
 	}
 
@@ -630,79 +654,84 @@ public:
 	{
 		(void)listener;
 		(void)type;
-		(void)self;
 		(void)e;
 		(void)userData;
+		OnSaveScrollFocus(static_cast<Widget *>(self), true);
 		Complete(6);
 	}
 
 	SignupTitleView m_title;
 	NaviBar m_naviBar;
 };
+SubLegalNoticeScene::SubLegalNoticeScene()
+	: SignupPageScene(IDParam(RCO_PAGE_SUB2)),
+	  m_title(),
+	  m_naviBar()
+{
+}
+
 
 /* ---- SubScene (page_sub, 0x81009154..0x81009adc) ---- */
 
 class SubScene : public SignupPageScene {
 public:
-	SubScene()
-		: SignupPageScene(IDParam(RCO_PAGE_SUB)),
-		  m_title(),
-		  m_naviBar()
-	{
-	}
+	SubScene();
 
 	virtual ~SubScene() {}
 
 	virtual void OnPageOpen()
 	{
 		SignupRegionModel *region = g_signupRegion;
-		int32_t regionType = region->m_regionType;
-		SignupEventSend((regionType == 1) ? EVENT_SUB_ENTER_TYPE1 : EVENT_SUB_ENTER_TYPE2,
-				string());
+		int32_t regionType = region->m_genderPolicy;
+		if (regionType == 1)
+			SignupEventSend(EVENT_SUB_ENTER_TYPE1, string((const char *)0, 0));
+		else
+			SignupEventSend(EVENT_SUB_ENTER_TYPE2, string((const char *)0, 0));
 
 		m_title.Init(m_scene, IDParam(RCO_MSG_CREATE_SUB_ACCOUNT), false);
 
 		Callback1<int32_t> *onNav = new MemberCallback1<SubScene, int32_t>(
 			this, &SubScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(1, true);
+		m_hasFooterLink = 1;
 
 		wstring desc;
-		int32_t policy = region->m_genderPolicy;
-		if (policy >= 2 && policy <= 4) {
-			wchar_t ageBuf[8];
+		int32_t policy = region->m_regionType;
+		switch (policy) {
+		case 4:
+		case 3:
+		case 2: {
+			wchar_t ageBuf[3];
 			sce_paf_swprintf(ageBuf, 3, L"%d", region->m_ageThreshold1);
 			uint32_t msgId = (regionType == 1)
 				? RCO_MSG_SUB_ELIGIBLE_AGE_ALT
 				: RCO_MSG_SUB_ELIGIBLE_AGE;
-			desc = FormatTextWithValue(SignupGetString(IDParam(msgId)), ageBuf);
-		} else {
+			desc = MsgDialogFormat(SignupGetString(IDParam(msgId)), ageBuf);
+			break;
+		}
+		default: {
 			uint32_t msgId = (regionType == 1)
 				? RCO_MSG_SUB_NOT_ELIGIBLE_ALT
 				: RCO_MSG_SUB_NOT_ELIGIBLE;
-			const wchar_t *msg = SignupGetString(IDParam(msgId));
-			if (msg != NULL)
-				desc = msg;
+			desc = SignupGetString(IDParam(msgId));
+			break;
+		}
 		}
 
-		Widget *descWidget = m_scene->FindChild(IDParam(RCO_DESC), 0);
-		if (descWidget != NULL)
-			descWidget->SetString(desc);
+		m_scene->FindChild(IDParam(RCO_DESC), 0)->SetString(desc);
 
 		if (regionType == 1) {
 			Widget *scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-			Plugin::TemplateOpenParam openParam;
-			SignupTemplateOpen(scrollBase, IDParam(RCO_TEMPLATE_SUB_INFO), openParam);
+			SignupTemplateOpen(scrollBase, IDParam(RCO_TEMPLATE_SUB_INFO),
+					   Plugin::TemplateOpenParam());
 		}
 
-		Widget *hintBtn = m_scene->FindChild(IDParam(RCO_HINT_BUTTON), 0);
-		if (hintBtn != NULL) {
-			hintBtn->AddEventListener(
-				0x10000008,
-				new MemberEventListener<SubScene>(
-					this, &SubScene::OnHintPressed, NULL),
-				false);
-		}
+		m_scene->FindChild(IDParam(RCO_HINT_BUTTON), 0)->AddEventListener(
+			0x10000008,
+			new MemberEventListener<SubScene>(
+				this, &SubScene::OnHintPressed, NULL),
+			false);
 	}
 
 	void OnHintPressed(EventListener *listener, int32_t type,
@@ -720,49 +749,48 @@ public:
 			return;
 
 		SignupRegionModel *region = g_signupRegion;
-		wchar_t ageBuf[8];
+		wchar_t ageBuf[3];
 		sce_paf_swprintf(ageBuf, 3, L"%d", region->m_ageThreshold2);
 
-		Widget *masterGuide = scrollBase->FindChild(IDParam(RCO_MASTER_GUIDE), 0);
-		if (masterGuide != NULL) {
-			wstring text = FormatTextWithValue(
-				SignupGetString(IDParam(RCO_MSG_MASTER_ACCOUNT_GUIDE)), ageBuf);
-			masterGuide->SetString(text);
-		}
+		scrollBase->FindChild(IDParam(RCO_MASTER_GUIDE), 0)->SetString(
+			MsgDialogFormat(
+				SignupGetString(IDParam(RCO_MSG_MASTER_ACCOUNT_GUIDE)),
+				ageBuf));
 
 		wstring subText;
-		int32_t policy = region->m_genderPolicy;
-		if (policy >= 2 && policy <= 4) {
-			wchar_t subAgeBuf[8];
-			sce_paf_swprintf(subAgeBuf, 3, L"%d", region->m_ageThreshold2 - 1);
-			subText = FormatTextWithValue(
-				SignupGetString(IDParam(RCO_MSG_SUB_ACCOUNT_GUIDE_NUM)),
-				subAgeBuf);
-		} else {
-			const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_SUB_ACCOUNT_GUIDE));
-			if (msg != NULL)
-				subText = msg;
+		int32_t policy = region->m_regionType;
+		switch (policy) {
+		case 4:
+		case 3:
+		case 2: {
+			sce_paf_swprintf(ageBuf, 3, L"%d", region->m_ageThreshold2 - 1);
+			IDParam guideNumId(RCO_MSG_SUB_ACCOUNT_GUIDE_NUM);
+			subText = MsgDialogFormat(SignupGetString(guideNumId), ageBuf);
+			break;
 		}
-
-		Widget *subGuide = scrollBase->FindChild(IDParam(RCO_SUB_GUIDE1), 0);
-		if (subGuide != NULL)
-			subGuide->SetString(subText);
+		default:
+			subText = SignupGetString(IDParam(RCO_MSG_SUB_ACCOUNT_GUIDE));
+			break;
+		}
+		scrollBase->FindChild(IDParam(RCO_SUB_GUIDE1), 0)->SetString(subText);
 	}
 
 	SignupTitleView m_title;
 	NaviBar m_naviBar;
 };
+SubScene::SubScene()
+	: SignupPageScene(IDParam(RCO_PAGE_SUB)),
+	  m_title(),
+	  m_naviBar()
+{
+}
+
 
 /* ---- SubVerifyScene (0x81009adc..0x8100a234) ---- */
 
 class SubVerifyScene : public SignupPageScene {
 public:
-	SubVerifyScene()
-		: SignupPageScene(IDParam(RCO_PAGE_SUB_VERIFY)),
-		  m_title(),
-		  m_naviBar()
-	{
-	}
+	SubVerifyScene();
 
 	virtual ~SubVerifyScene() {}
 
@@ -773,28 +801,21 @@ public:
 		Callback1<int32_t> *onNav = new MemberCallback1<SubVerifyScene, int32_t>(
 			this, &SubVerifyScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(1, true, false);
-		m_naviBar.SetButtonEnabled(0, true, false);
+		m_naviBar.SetButtonEnabled(1, true);
+		m_naviBar.SetButtonEnabled(0, true);
 		m_naviBar.SetBackLabel(IDParam(RCO_MSG_CANCEL));
 		m_naviBar.SetNextLabel(IDParam(RCO_MSG_OK));
 
-		const wchar_t *loginId = (g_signupAccount != NULL)
-			? g_signupAccount->m_login.m_loginId.c_str()
-			: L"";
-		wstring desc = FormatTextWithValue(
-			SignupGetString(IDParam(RCO_MSG_SUB_VERIFY_DESC)), loginId);
-		Widget *descWidget = m_scene->FindChild(IDParam(RCO_DESC), 0);
-		if (descWidget != NULL)
-			descWidget->SetString(desc);
+		wstring desc = MsgDialogFormat(
+			SignupGetString(IDParam(RCO_MSG_SUB_VERIFY_DESC)),
+			g_signupAccount->m_login.m_loginId.c_str());
+		m_scene->FindChild(IDParam(RCO_DESC), 0)->SetString(desc);
 
 		uint32_t jp = COUNTRY_CODE_JP;
 		if (g_signupRegion->m_country.EqualsCodeRaw(&jp)) {
-			Widget *notice2 = m_scene->FindChild(IDParam(RCO_NOTICE2), 0);
-			if (notice2 != NULL) {
-				const wchar_t *msg =
-					SignupGetString(IDParam(RCO_MSG_SUB_VERIFY_JP_NOTICE));
-				notice2->SetString((msg != NULL) ? wstring(msg) : wstring());
-			}
+			m_scene->FindChild(IDParam(RCO_NOTICE2), 0)->SetString(
+				wstring(SignupGetString(
+					IDParam(RCO_MSG_SUB_VERIFY_JP_NOTICE))));
 		}
 
 		m_naviBar.FocusNext();
@@ -807,14 +828,13 @@ public:
 			SignupPageScene::OnNaviPressed(button, userData);
 			return;
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
 		if (button == 1) {
-			Callback1<int32_t> *onDone = new MemberCallback1<SubVerifyScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<SubVerifyScene>(
 				this, &SubVerifyScene::OnSendResetMailDone);
 			SignupTaskStart(new SignupCommerce2SendResetMailTask(onDone));
 		} else {
-			Callback1<int32_t> *onDone = new MemberCallback1<SubVerifyScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<SubVerifyScene>(
 				this, &SubVerifyScene::OnLogoutDone);
 			SignupTaskStart(new SignupCommerce2LogoutTask(onDone));
 		}
@@ -825,8 +845,7 @@ public:
 		(void)userData;
 		if (result == SIGNUP_ERR_SUB_VERIFY_ALREADY || result >= 0) {
 			SignupCommonDialogDismiss(-2);
-			if (g_signupAccount != NULL)
-				g_signupAccount->m_login.m_password.SetWide(NULL);
+			g_signupAccount->m_login.m_password.SetWide(NULL);
 			Complete(0);
 			return;
 		}
@@ -844,35 +863,12 @@ public:
 	SignupTitleView m_title;
 	NaviBar m_naviBar;
 };
+SubVerifyScene::SubVerifyScene()
+	: SignupPageScene(IDParam(RCO_PAGE_SUB_VERIFY)),
+	  m_title(),
+	  m_naviBar()
+{
+}
+
 
 /* ---- Scene factories ---- */
-
-SignupScene *CreateMasterNewScene()
-{
-	return new MasterNewScene();
-}
-
-SignupScene *CreateMasterExistScene()
-{
-	return new MasterExistScene();
-}
-
-SignupScene *CreateSubScene()
-{
-	return new SubScene();
-}
-
-SignupScene *CreateSubBillingInfoScene()
-{
-	return new SubBillingInfoScene();
-}
-
-SignupScene *CreateSubLegalNoticeScene()
-{
-	return new SubLegalNoticeScene();
-}
-
-SignupScene *CreateSubVerifyScene()
-{
-	return new SubVerifyScene();
-}

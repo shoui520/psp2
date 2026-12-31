@@ -5,6 +5,7 @@
 #include <appmgr.h>
 #include <np.h>
 #include <common/main_thread_call_list.h>
+#include <common/shared_ptr.h>
 #include <framework.h>
 #include <file/localfile.h>
 #include <plugin.h>
@@ -31,6 +32,8 @@ const char sceProcessName[] = "SceSignup";
 const char sceUserMainThreadName[] = "SceSignup";
 const int sceUserMainThreadPriority = 0x100000F3;
 }
+
+class SignupMainResource;
 
 namespace {
 
@@ -93,6 +96,7 @@ public:
 };
 
 SignupMain *s_main;
+static common::SharedPtr<SignupMainResource> s_mainResource;
 
 void OnPostFrameworkInit()
 {
@@ -172,7 +176,7 @@ SignupMain::SignupMain()
 	LoadPlugin(this, OnSignupFinished);
 }
 
-SignupMain::~SignupMain()
+inline SignupMain::~SignupMain()
 {
 	OnPreShutdown();
 	common::MainThreadCallList::Unregister(PollEvents, this);

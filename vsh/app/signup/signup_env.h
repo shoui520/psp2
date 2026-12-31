@@ -24,6 +24,9 @@ int32_t SignupTemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id,
 paf::ui::Widget *SignupCreateWidget(paf::ui::Widget *parent, const char *type,
 				    const paf::IDParam &id, const paf::IDParam &style);
 
+int32_t SignupFocusSearchCallback(paf::ui::Focuser *focuser, paf::ui::Widget *widget,
+				 void *data, void *move);
+
 class SignupTitleView {
 public:
 	SignupTitleView();
@@ -38,7 +41,6 @@ public:
 
 	paf::ui::Widget *m_titleWidget;
 	paf::ui::Widget *m_progressWidget;
-	paf::string m_titleName;
-	uint32_t m_titleHash;
+	paf::IDParam m_title;
 	int32_t m_styleIndex;
 };

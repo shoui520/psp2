@@ -149,9 +149,14 @@ typedef SelectListModel ListModel;
 
 struct SignupCountryEntry;
 
+const SignupCountryEntry *GetCountryEntryByIndex(int32_t index);
+
 class SignupCountryModel : public ListModel {
 public:
-	SignupCountryModel();
+	SignupCountryModel(int32_t selectedIndex = -1)
+	{
+		m_selectedIndex = selectedIndex;
+	}
 	virtual ~SignupCountryModel() {}
 	virtual int32_t GetCount();
 	virtual const wchar_t *GetLabel(int32_t index);
@@ -164,7 +169,10 @@ public:
 
 class SignupLanguageModel : public ListModel {
 public:
-	SignupLanguageModel();
+	SignupLanguageModel() : m_country(GetCountryEntryByIndex(-1))
+	{
+		m_selectedIndex = -1;
+	}
 	virtual ~SignupLanguageModel() {}
 	virtual int32_t GetCount();
 	virtual const wchar_t *GetLabel(int32_t index);
@@ -178,18 +186,19 @@ public:
 	const SignupCountryEntry *m_country;
 };
 
-/* Backupable model interface (vtable 0x81082da8 / 0x81082ebc) */
+/* Backupable model interface (per-model vtable copies) */
+template <typename Model>
 class BackupableModel {
 public:
 	virtual ~BackupableModel() {}
-	virtual void Backup() = 0;
+	virtual void Backup() {}
 };
 
 /* SignupRegionModel (144B = 0x90, 0x8102ae44) */
-class SignupRegionModel : public BackupableModel {
+class SignupRegionModel : public BackupableModel<SignupRegionModel> {
 public:
 	SignupRegionModel();
-	virtual ~SignupRegionModel();
+	virtual ~SignupRegionModel() {}
 	virtual void Backup();
 
 	void SetCountryIndex(int32_t index);
@@ -291,3 +300,4 @@ public:
 
 extern SignupRegionModel *g_signupRegion;
 extern SignupRegionModel *g_signupRegionBackup;
+extern SignupCountryModel s_addressCountry;

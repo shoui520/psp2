@@ -46,10 +46,6 @@ ListEdge::ListEdge(Widget *parent, CreateParam *param)
 	m_drawobjs.push_back(lowerEntry);
 }
 
-ListEdge::~ListEdge()
-{
-}
-
 bool ListEdge::IsInherit(const char *type) const
 {
 	if (m_widget_type == type)
@@ -76,12 +72,12 @@ void ListEdge::UpdateEdges(void)
 	ListEdgeObj *lower = static_cast<ListEdgeObj *>(GetDrawObj(1));
 
 	math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-	math::v4 myPos = GetPos(0, m_parent, zero);
+	math::v4 myPos = GetPos(0, m_scene, zero);
 	math::v2 myPos2(myPos.extract_x(), myPos.extract_y());
 	float myW = m_size.extract_x();
 	float myH = m_size.extract_y();
 
-	math::v4 targetPos = m_targetWidget->GetPosCenter(0, m_targetWidget->m_parent, zero);
+	math::v4 targetPos = m_targetWidget->GetPosCenter(0, m_targetWidget->m_scene, zero);
 	math::v2 targetPos2(targetPos.extract_x(), targetPos.extract_y());
 	math::v4 targetSize4 = *m_targetWidget->GetSize(0);
 	math::v2 targetSize2(targetSize4.extract_x(), targetSize4.extract_y());
@@ -134,8 +130,12 @@ void ListEdge::AttachTarget(Widget *target)
 {
 	if (target == NULL)
 		return;
+	if (target->GetDrawObj(0) == NULL)
+		return;
+	if (!target->GetDrawObj(0)->IsInherit(PlaneObj::DrawObjType()))
+		return;
 	DrawObj *obj = target->GetDrawObj(0);
-	if (obj == NULL || !obj->IsInherit(PlaneObj::DrawObjType()))
+	if (obj == NULL)
 		return;
 
 	m_targetWidget = target;
@@ -145,7 +145,7 @@ void ListEdge::AttachTarget(Widget *target)
 	SetTexture(surf, 0, 0);
 	SetTexture(surf, 1, 0);
 
-	math::v4 color = target->GetColor();
+	math::v4 color = m_targetWidget->GetColor();
 	SetColor(color, NULL, ANIM_COLOR, 0, 0.0f, NULL, NULL);
 
 	PlaneObjParam param;
@@ -186,9 +186,14 @@ void ListEdge::UpdateSize()
 /* ---- StyleListEdge ---- */
 
 StyleListEdge::StyleListEdge()
-	: m_topMargin(0.0f), m_topGradient(1.0f), m_topIntercept(0.0f),
-	  m_bottomMargin(0.0f), m_bottomGradient(1.0f), m_bottomIntercept(0.0f)
 {
+	m_topMargin = 0.0f;
+	m_topGradient = 1.0f;
+	m_topIntercept = 0.0f;
+	m_bottomMargin = 0.0f;
+	m_bottomGradient = 1.0f;
+	m_bottomIntercept = 0.0f;
+
 	m_upperObj.m_name = "upper_obj";
 	m_upperObj.m_index = 0;
 	m_drawobj_param_list.push_back(&m_upperObj);
@@ -209,14 +214,18 @@ int32_t StyleListEdge::Create(int32_t mode)
 	if (ret < 0)
 		return ret;
 
-	if (m_serial != NULL) {
+	if (m_serial != NULL)
 		m_serial->AddParam("top_margin", &m_topMargin, ResourceParam::SEMANTIC_FLOAT);
+	if (m_serial != NULL)
 		m_serial->AddParam("top_gradient", &m_topGradient, ResourceParam::SEMANTIC_FLOAT);
+	if (m_serial != NULL)
 		m_serial->AddParam("top_intercept", &m_topIntercept, ResourceParam::SEMANTIC_FLOAT);
+	if (m_serial != NULL)
 		m_serial->AddParam("bottom_margin", &m_bottomMargin, ResourceParam::SEMANTIC_FLOAT);
+	if (m_serial != NULL)
 		m_serial->AddParam("bottom_gradient", &m_bottomGradient, ResourceParam::SEMANTIC_FLOAT);
+	if (m_serial != NULL)
 		m_serial->AddParam("bottom_intercept", &m_bottomIntercept, ResourceParam::SEMANTIC_FLOAT);
-	}
 	return 0;
 }
 

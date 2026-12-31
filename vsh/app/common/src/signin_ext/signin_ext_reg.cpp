@@ -161,7 +161,8 @@ JobTask::~JobTask()
 
 void JobTask::Start(void)
 {
-	SharedPtr<JobItem> item(static_cast<JobItem *>(this));
+	JobItem *self = this != NULL ? static_cast<JobItem *>(this) : NULL;
+	SharedPtr<JobItem> item(self);
 	m_queue->Enqueue(item);
 }
 

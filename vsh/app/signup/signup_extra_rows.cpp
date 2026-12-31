@@ -98,8 +98,9 @@ AddressRow::~AddressRow()
 		delete m_onListChanged;
 	if (m_onLookupPressed != NULL)
 		delete m_onLookupPressed;
-	for (size_t i = 0; i < m_rows.size(); ++i) {
-		delete m_rows[i];
+	for (paf::vector<SignupFormRowBase *>::iterator it = m_rows.begin();
+	     it != m_rows.end(); ++it) {
+		delete *it;
 	}
 }
 
@@ -135,12 +136,13 @@ void AddressRow::AddListRow(AddressFieldBase *field)
 {
 	int32_t fieldId = field->m_fieldId;
 	ListSelectRow *row = new ListSelectRow();
-	IDParam labelId("", field->GetLabelRcoId());
-	Callback1<int32_t> *cb = new MemberCallback1<AddressRow, int32_t>(
-		this, &AddressRow::OnListChanged,
-		reinterpret_cast<void *>(static_cast<intptr_t>(fieldId)));
 	AddressListFieldBase *listField = static_cast<AddressListFieldBase *>(field);
-	row->Setup(m_container, labelId, labelId, listField->GetListModel(), cb, true);
+	row->Setup(m_container, IDParam(field->GetLabelRcoId()),
+		   listField->GetListModel(),
+		   new MemberCallback1<AddressRow, int32_t>(
+			   this, &AddressRow::OnListChanged,
+			   reinterpret_cast<void *>(static_cast<intptr_t>(fieldId))),
+		   true);
 	m_listRows.push_back(row);
 	m_rows.push_back(row);
 }
@@ -149,12 +151,13 @@ void AddressRow::AddTextRow(AddressFieldBase *field)
 {
 	int32_t fieldId = field->m_fieldId;
 	InputRow *row = new InputRow();
-	IDParam labelId("", field->GetLabelRcoId());
-	Callback1<const wchar_t *> *cb = new MemberCallback1<AddressRow, const wchar_t *>(
-		this, &AddressRow::OnTextChanged,
-		reinterpret_cast<void *>(static_cast<intptr_t>(fieldId)));
 	AddressTextField *textField = static_cast<AddressTextField *>(field);
-	row->Setup(m_container, labelId, labelId, &textField->m_text, cb, true);
+	row->Setup(m_container, IDParam(field->GetLabelRcoId()),
+		   &textField->m_text,
+		   new MemberCallback1<AddressRow, const wchar_t *>(
+			   this, &AddressRow::OnTextChanged,
+			   reinterpret_cast<void *>(static_cast<intptr_t>(fieldId))),
+		   true);
 	m_inputRows.push_back(row);
 	m_rows.push_back(row);
 }
@@ -166,25 +169,31 @@ void AddressRow::AddPostalLookupRow(AddressFieldBase *field)
 		return;
 	}
 
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(m_container, IDParam("", RCO_TEMPLATE_ADDR_PC_LOOKUP), tplParam) < 0)
+	int32_t result = SignupTemplateOpen(
+		m_container, IDParam(RCO_TEMPLATE_ADDR_PC_LOOKUP),
+		Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
-	Widget *base = m_container->FindChild(IDParam("", RCO_ADDR_PC_BASE), 0);
-	Widget *name = m_container->FindChild(IDParam("", RCO_ADDR_PC_NAME), 0);
-	Widget *btn = m_container->FindChild(IDParam("", RCO_ADDR_PC_BUTTON), 0);
-	Widget *lookupBtn = m_container->FindChild(IDParam("", RCO_ADDR_PC_LOOKUP), 0);
-	Widget *note = m_container->FindChild(IDParam("", RCO_ADDR_PC_NOTE), 0);
+	Widget *base = m_container->FindChild(IDParam(RCO_ADDR_PC_BASE), 0);
+	Widget *name = m_container->FindChild(IDParam(RCO_ADDR_PC_NAME), 0);
+	Widget *btn = m_container->FindChild(IDParam(RCO_ADDR_PC_BUTTON), 0);
+	Widget *lookupBtn = m_container->FindChild(IDParam(RCO_ADDR_PC_LOOKUP), 0);
+	Widget *note = m_container->FindChild(IDParam(RCO_ADDR_PC_NOTE), 0);
 
 	int32_t fieldId = field->m_fieldId;
 	InputRow *row = new InputRow();
-	IDParam labelId("", field->GetLabelRcoId());
-	Callback1<const wchar_t *> *cb = new MemberCallback1<AddressRow, const wchar_t *>(
-		this, &AddressRow::OnTextChanged,
-		reinterpret_cast<void *>(static_cast<intptr_t>(fieldId)));
-	AddressTextField *textField = static_cast<AddressTextField *>(field);
-	row->BindWidgets(name, btn, labelId, labelId, &textField->m_text, cb);
-	row->m_container = base;
+	row->BindWidgets(name, btn, IDParam(field->GetLabelRcoId()),
+			 &static_cast<AddressTextField *>(field)->m_text,
+			 new MemberCallback1<AddressRow, const wchar_t *>(
+				 this, &AddressRow::OnTextChanged,
+				 reinterpret_cast<void *>(static_cast<intptr_t>(fieldId))));
+	row->SetContainer(base);
+	Focuser *focuser = new Focuser(SignupFocusSearchCallback);
+	delete btn->m_focuser;
+	btn->m_focuser = focuser;
+	if (focuser != NULL)
+		focuser->BindWidget(btn);
 
 	m_inputRows.push_back(row);
 	m_rows.push_back(row);
@@ -195,22 +204,20 @@ void AddressRow::AddPostalLookupRow(AddressFieldBase *field)
 		new MemberEventListener<AddressRow>(this, &AddressRow::OnLookupPressed, NULL),
 		false);
 
-	static const uint32_t kCountryJp = 'j' | ('p' << 8);
-	static const uint32_t kCountryKr = 'k' | ('r' << 8);
-	IDParam guideId("", RCO_MSG_NO_HYPHENS);
-	if (g_signupRegion != NULL &&
-	    (g_signupRegion->m_country.EqualsCodeRaw(&kCountryJp) ||
-	     g_signupRegion->m_country.EqualsCodeRaw(&kCountryKr))) {
-		const wchar_t *noteText = SignupGetString(IDParam("", RCO_MSG_NO_HYPHENS_JP_KR));
-		note->SetString((noteText != NULL) ? wstring(noteText) : wstring());
-		guideId = IDParam("", RCO_MSG_NO_HYPHENS_JP_KR);
+	IDParam guideId(RCO_MSG_NO_HYPHENS);
+	const uint32_t kCountryJp = 'j' | ('p' << 8);
+	const uint32_t kCountryKr = 'k' | ('r' << 8);
+	if (s_addressCountry.EqualsCodeRaw(&kCountryJp) ||
+	    s_addressCountry.EqualsCodeRaw(&kCountryKr)) {
+		note->SetString(wstring(SignupGetString(IDParam(RCO_MSG_NO_HYPHENS_JP_KR))));
+		guideId.SetIDHash(RCO_MSG_NO_HYPHENS_JP_KR);
 	}
-	row->m_button.SetGuideText(guideId);
+	row->m_button.m_cautionId = guideId;
 }
 
 void AddressRow::Setup(Widget *parent, AddressModel *model,
-		       Callback2<int32_t, const wchar_t *> *onTextChanged,
-		       Callback2<int32_t, int32_t> *onListChanged,
+		       SignupAddressTextCallbackBase *onTextChanged,
+		       SignupAddressListCallbackBase *onListChanged,
 		       Callback0 *onLookupPressed, bool openWrapper)
 {
 	m_model = model;
@@ -219,12 +226,14 @@ void AddressRow::Setup(Widget *parent, AddressModel *model,
 	m_onLookupPressed = onLookupPressed;
 	SetupContainer(parent, true, openWrapper);
 
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(m_container, IDParam("", RCO_TEMPLATE_ADDRESS_ITEM), tplParam) < 0)
+	int32_t result = SignupTemplateOpen(
+		m_container, IDParam(RCO_TEMPLATE_ADDRESS_ITEM),
+		Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
-	Widget *title = m_container->FindChild(IDParam("", RCO_ADDRESS_ITEM_TITLE), 0);
-	m_label.Bind(title, IDParam("", RCO_MSG_ADDRESS_TITLE));
+	m_label.Bind(m_container->FindChild(IDParam(RCO_ADDRESS_ITEM_TITLE), 0),
+		      IDParam(RCO_MSG_ADDRESS_TITLE));
 
 	int32_t count = static_cast<int32_t>(m_model->m_activeFields.size());
 	if (m_rows.capacity() < static_cast<size_t>(count))
@@ -232,13 +241,14 @@ void AddressRow::Setup(Widget *parent, AddressModel *model,
 
 	for (int32_t i = 0; i < count; ++i) {
 		AddressFieldBase *field = m_model->GetActiveField(i);
-		if (field->m_kind == ADDR_FIELD_TEXT) {
+		if (field->m_kind > ADDR_FIELD_TEXT) {
+			if (field->m_kind <= ADDR_FIELD_LIST)
+				AddListRow(field);
+		} else if (field->m_kind >= ADDR_FIELD_TEXT) {
 			if (field->m_fieldId == 5)
 				AddPostalLookupRow(field);
 			else
 				AddTextRow(field);
-		} else if (field->m_kind == ADDR_FIELD_LIST) {
-			AddListRow(field);
 		}
 	}
 	Refresh();
@@ -257,7 +267,7 @@ void AddressRow::Refresh()
 
 	if (m_lookupButton != NULL) {
 		AddressFieldBase *postalField = m_model->GetField(5);
-		if (postalField != NULL && postalField->IsEmpty())
+		if (postalField->IsEmpty())
 			m_lookupButton->Hide(0xff, NULL, NULL, 0.0f);
 		else
 			m_lookupButton->Show(0xff, NULL, NULL, 0.0f);
@@ -268,7 +278,7 @@ Widget *AddressRow::GetRowContainer(int32_t index) const
 {
 	if (index < 0 || index >= static_cast<int32_t>(m_rows.size()))
 		return NULL;
-	return m_rows[static_cast<size_t>(index)]->m_container;
+	return m_rows[static_cast<size_t>(index)]->GetContainer();
 }
 
 /* ---- CreditCardDetailRow (0x8101a6a0..0x8101b930) ---- */
@@ -316,8 +326,6 @@ void CreditCardDetailRow::OnNormalShowComplete(EventListener *listener, int32_t 
 	(void)self;
 	(void)e;
 	(void)userData;
-	if (m_model == NULL || m_normalBase == NULL)
-		return;
 	int32_t secType = m_model->m_cardType.GetSecurityType(m_model->m_cardType.m_selectedIndex);
 	if (secType == 1)
 		m_normalBase->Show(0xff, NULL, NULL, 0.0f);
@@ -333,8 +341,6 @@ void CreditCardDetailRow::OnStartShowComplete(EventListener *listener, int32_t t
 	(void)self;
 	(void)e;
 	(void)userData;
-	if (m_model == NULL || m_startBase == NULL)
-		return;
 	int32_t secType = m_model->m_cardType.GetSecurityType(m_model->m_cardType.m_selectedIndex);
 	if (secType == 2)
 		m_startBase->Show(0xff, NULL, NULL, 0.0f);
@@ -354,42 +360,42 @@ void CreditCardDetailRow::OnSecurityDescReady(EventListener *listener, int32_t t
 
 	uint32_t lineCount = 0;
 	desc->GetLineCount(lineCount);
-	math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 	if (lineCount > 1) {
+		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 		math::v4 pos = desc->GetPos(0, NULL, zero);
 		pos.set_x(0.0f);
 		desc->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		desc->SetAlign(0, desc->m_align_y, desc->m_align_z, NULL);
-		textObj->SetLayoutAttribute(TextLayoutAttribute_TextAlign, 1);
+		textObj->SetLayoutAttribute(TextLayoutAttribute_AlignX, 1);
 	} else {
 		math::v2 bounds;
 		desc->GetBounds(bounds);
 		if (bounds.extract_x() > 446.0f) {
 			float halfW = desc->GetSize(0)->extract_x() * 0.5f;
+			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 			math::v4 pos = desc->GetPos(0, NULL, zero);
 			pos.set_x(halfW);
 			desc->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 			desc->SetAlign(2, desc->m_align_y, desc->m_align_z, NULL);
-			textObj->SetLayoutAttribute(TextLayoutAttribute_TextAlign, 2);
+			textObj->SetLayoutAttribute(TextLayoutAttribute_AlignX, 2);
 		}
 	}
 }
 
 void CreditCardDetailRow::OnCardImageLoaded(const char *url, int32_t result,
-					    intrusive_ptr<Surface> surf, void *userData)
+					    const intrusive_ptr<Surface> &surf, void *userData)
 {
 	(void)userData;
-	if (m_model == NULL || m_securityImage == NULL)
-		return;
 	const char *expected = m_model->m_cardType.GetImage(m_model->m_cardType.m_selectedIndex);
-	if (expected == NULL || sce_paf_strcmp(url, expected) != 0)
+	if (sce_paf_strcmp(url, expected) != 0)
 		return;
 
-	if (result >= 0) {
-		m_securityImage->SetTexture(surf, 0, 0);
+	Widget *securityImage = m_securityImage;
+	if (result < 0) {
+		securityImage->SetTexture(
+			SignupGetTexture(IDParam(RCO_TEX_BROKEN)));
 	} else {
-		intrusive_ptr<Surface> fallback = SignupGetTexture(IDParam("", RCO_TEX_BROKEN));
-		m_securityImage->SetTexture(fallback, 0, 0);
+		securityImage->SetTexture(surf);
 	}
 	m_securityImage->Show(0xff, NULL, NULL, 0.0f);
 }
@@ -397,37 +403,45 @@ void CreditCardDetailRow::OnCardImageLoaded(const char *url, int32_t result,
 void CreditCardDetailRow::SetupDetails()
 {
 	m_scene = m_container->m_scene;
-	m_securityImage = m_container->FindChild(IDParam("", RCO_CC_ITEM_SECURITY_IMAGE), 0);
-	m_normalBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_NORMAL_BASE), 0);
-	m_startBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_START_BASE), 0);
+	m_securityImage = m_container->FindChild(IDParam(RCO_CC_ITEM_SECURITY_IMAGE), 0);
+	m_normalBase = m_container->FindChild(IDParam(RCO_CC_ITEM_NORMAL_BASE), 0);
+	m_startBase = m_container->FindChild(IDParam(RCO_CC_ITEM_START_BASE), 0);
 
-	Widget *expireBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_EXPIRE_BASE), 0);
-	IDParam expireId("", RCO_MSG_EXPIRES_ON);
-	Callback1<CardDateField *> *expCb =
+	m_expiry.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_EXPIRE_BASE), 0),
+		IDParam(RCO_MSG_EXPIRES_ON), &m_model->m_expiry,
 		new MemberCallback1<CreditCardDetailRow, CardDateField *>(
-			this, &CreditCardDetailRow::OnDateChanged, reinterpret_cast<void *>(3));
-	m_expiry.Setup(expireBase, expireId, expireId, &m_model->m_expiry, expCb, false);
+			this, &CreditCardDetailRow::OnDateChanged,
+			reinterpret_cast<void *>(3)),
+		false);
 
-	Widget *secBtn = m_container->FindChild(IDParam("", RCO_CC_ITEM_SECURITY_BUTTON), 0);
-	IDParam secId("", RCO_MSG_SECURITY_CODE);
-	Callback1<const wchar_t *> *secCb =
-		new MemberCallback1<CreditCardDetailRow, const wchar_t *>(
-			this, &CreditCardDetailRow::OnTextChanged, reinterpret_cast<void *>(4));
-	m_cvv.Bind(secBtn, secId, &m_model->m_cvv, secCb);
+	Widget *secBtn = m_container->FindChild(IDParam(RCO_CC_ITEM_SECURITY_BUTTON), 0);
+	m_cvv.Bind(secBtn, IDParam(RCO_MSG_SECURITY_CODE), &m_model->m_cvv,
+		   new SignupCvvCallback<CreditCardDetailRow>(
+			   this, &CreditCardDetailRow::OnTextChanged,
+			   reinterpret_cast<void *>(4)));
 
-	Widget *startBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_START_PERIOD_BASE), 0);
-	IDParam startId("", RCO_MSG_START_DATE);
-	Callback1<CardDateField *> *startCb =
+	Focuser *focuser = new Focuser(SignupFocusSearchCallback);
+	delete secBtn->m_focuser;
+	secBtn->m_focuser = focuser;
+	if (focuser != NULL)
+		focuser->BindWidget(secBtn);
+
+	m_start.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_START_PERIOD_BASE), 0),
+		IDParam(RCO_MSG_START_DATE), &m_model->m_start,
 		new MemberCallback1<CreditCardDetailRow, CardDateField *>(
-			this, &CreditCardDetailRow::OnDateChanged, reinterpret_cast<void *>(5));
-	m_start.Setup(startBase, startId, startId, &m_model->m_start, startCb, false);
+			this, &CreditCardDetailRow::OnDateChanged,
+			reinterpret_cast<void *>(5)),
+		false);
 
-	Widget *issueBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_ISSUE_BASE), 0);
-	IDParam issueId("", RCO_MSG_ISSUE_NUMBER);
-	Callback1<const wchar_t *> *issueCb =
-		new MemberCallback1<CreditCardDetailRow, const wchar_t *>(
-			this, &CreditCardDetailRow::OnTextChanged, reinterpret_cast<void *>(6));
-	m_issue.Setup(issueBase, issueId, issueId, &m_model->m_issueNumber, issueCb, false);
+	m_issue.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_ISSUE_BASE), 0),
+		IDParam(RCO_MSG_ISSUE_NUMBER), &m_model->m_issueNumber,
+		new SignupIssueCallback<CreditCardDetailRow>(
+			this, &CreditCardDetailRow::OnTextChanged,
+			reinterpret_cast<void *>(6)),
+		false);
 
 	m_normalBase->AddEventListener(
 		EV_WIDGET_SHOW_COMPLETE,
@@ -440,8 +454,7 @@ void CreditCardDetailRow::SetupDetails()
 			this, &CreditCardDetailRow::OnStartShowComplete, NULL),
 		false);
 
-	Widget *secDesc = m_normalBase->FindChild(IDParam("", RCO_CC_ITEM_SECURITY_DESC), 0);
-	secDesc->AddEventListener(
+	m_normalBase->FindChild(IDParam(RCO_CC_ITEM_SECURITY_DESC), 0)->AddEventListener(
 		EV_TEXT_LAYOUT_READY,
 		new MemberEventListener<CreditCardDetailRow>(
 			this, &CreditCardDetailRow::OnSecurityDescReady, NULL),
@@ -450,8 +463,25 @@ void CreditCardDetailRow::SetupDetails()
 	Refresh();
 }
 
+void CreditCardDetailRow::PopulateReadOnlyItem(Widget *parent, uint32_t labelHash,
+					     const wchar_t *valueText)
+{
+	int32_t result = SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_READONLY_ITEM),
+					    Plugin::TemplateOpenParam());
+	if (result < 0)
+		return;
+
+	Text *nameText = static_cast<Text *>(parent->FindChild(IDParam(RCO_READONLY_ITEM_NAME), 0));
+	Text *valText = static_cast<Text *>(parent->FindChild(IDParam(RCO_READONLY_ITEM_TEXT), 0));
+	nameText->m_name.SetIDHash(0);
+	valText->m_name.SetIDHash(0);
+
+	nameText->SetString(wstring(SignupGetString(IDParam(labelHash))));
+	valText->SetString(wstring(valueText));
+}
+
 void CreditCardDetailRow::SetupReadOnly(Widget *parent, CreditCardModel *model,
-					Callback2<int32_t, const wchar_t *> *onTextChanged,
+					SignupCardTextCallbackBase *onTextChanged,
 					Callback2<int32_t, CardDateField *> *onDateChanged,
 					bool openWrapper)
 {
@@ -460,23 +490,28 @@ void CreditCardDetailRow::SetupReadOnly(Widget *parent, CreditCardModel *model,
 	m_onDateChanged = onDateChanged;
 	SetupContainer(parent, true, openWrapper);
 
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(m_container, IDParam("", RCO_TEMPLATE_CC_READONLY), tplParam) < 0)
+	int32_t result = SignupTemplateOpen(m_container, IDParam(RCO_TEMPLATE_CC_READONLY),
+					    Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
-	Widget *methodBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_METHOD_BASE), 0);
-	SignupPopulateReadOnlyItem(methodBase, IDParam("", RCO_MSG_CARD_TYPE),
-				   m_model->m_cardType.GetLabel(m_model->m_cardType.m_selectedIndex));
+	PopulateReadOnlyItem(m_container->FindChild(IDParam(RCO_CC_ITEM_METHOD_BASE), 0),
+			     RCO_MSG_CARD_TYPE,
+			     reinterpret_cast<ListModel *>(&m_model->m_cardType)
+				     ->GetLabel(m_model->m_cardType.m_selectedIndex));
 
-	Widget *holderBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_HOLDER_BASE), 0);
-	SignupPopulateReadOnlyItem(holderBase, IDParam("", RCO_MSG_CARDHOLDER_NAME),
-				   m_model->m_holderName.c_str());
+	PopulateReadOnlyItem(m_container->FindChild(IDParam(RCO_CC_ITEM_HOLDER_BASE), 0),
+			     RCO_MSG_CARDHOLDER_NAME, m_model->m_holderName.c_str());
 
-	Widget *numBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_NUMBER_BASE), 0);
-	SignupPopulateReadOnlyItem(numBase, IDParam("", RCO_MSG_CARD_NUMBER),
-				   m_model->m_number.c_str());
+	PopulateReadOnlyItem(m_container->FindChild(IDParam(RCO_CC_ITEM_NUMBER_BASE), 0),
+			     RCO_MSG_CARD_NUMBER, m_model->m_number.c_str());
 
 	SetupDetails();
+}
+
+void CreditCardDetailRow::ClearImages()
+{
+	SignupImageClearAll();
 }
 
 void CreditCardDetailRow::Refresh()
@@ -490,8 +525,7 @@ void CreditCardDetailRow::Refresh()
 	m_issue.Refresh(0);
 
 	m_securityImage->Hide(0xff, NULL, NULL, 0.0f);
-	intrusive_ptr<Surface> nullSurf;
-	m_securityImage->SetTexture(nullSurf, 0, 0);
+	m_securityImage->SetTexture(intrusive_ptr<Surface>());
 
 	const char *imgUrl = m_model->m_cardType.GetImage(m_model->m_cardType.m_selectedIndex);
 	if (imgUrl != NULL) {
@@ -507,14 +541,17 @@ void CreditCardDetailRow::Refresh()
 	m_startBase->Hide(0xff, NULL, NULL, 0.0f);
 
 	int32_t secType = m_model->m_cardType.GetSecurityType(m_model->m_cardType.m_selectedIndex);
-	if (secType == 1) {
-		m_normalBase->SetParent(m_container, NULL, 0);
+	Widget *normalBase = m_normalBase;
+	if (secType > 1) {
+		if (secType <= 2) {
+			normalBase->SetParent(m_scene, NULL, 0);
+			m_startBase->SetParent(m_container, NULL, 0);
+		}
+	} else if (secType > 0) {
+		normalBase->SetParent(m_container, NULL, 0);
 		m_startBase->SetParent(m_scene, NULL, 0);
-	} else if (secType == 2) {
-		m_normalBase->SetParent(m_scene, NULL, 0);
-		m_startBase->SetParent(m_container, NULL, 0);
 	} else {
-		m_normalBase->SetParent(m_scene, NULL, 0);
+		normalBase->SetParent(m_scene, NULL, 0);
 		m_startBase->SetParent(m_scene, NULL, 0);
 	}
 }
@@ -541,7 +578,7 @@ void CreditCardRow::OnCardTypeChanged(int32_t index, void *userData)
 
 void CreditCardRow::Setup(Widget *parent, CreditCardModel *model,
 			  Callback2<int32_t, int32_t> *onListChanged,
-			  Callback2<int32_t, const wchar_t *> *onTextChanged,
+			  SignupCardTextCallbackBase *onTextChanged,
 			  Callback2<int32_t, CardDateField *> *onDateChanged,
 			  bool openWrapper)
 {
@@ -551,32 +588,37 @@ void CreditCardRow::Setup(Widget *parent, CreditCardModel *model,
 	m_onListChanged = onListChanged;
 	SetupContainer(parent, true, openWrapper);
 
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(m_container, IDParam("", RCO_TEMPLATE_CC_ITEM), tplParam) < 0)
+	int32_t result = SignupTemplateOpen(
+		m_container, IDParam(RCO_TEMPLATE_CC_ITEM),
+		Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
-	Widget *name = m_container->FindChild(IDParam("", RCO_CC_ITEM_NAME), 0);
-	m_label.Bind(name, IDParam("", RCO_MSG_BILLING_INFO));
+	m_label.Bind(m_container->FindChild(IDParam(RCO_CC_ITEM_NAME), 0),
+		      IDParam(RCO_MSG_BILLING_INFO));
 
-	Widget *methodBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_METHOD_BASE), 0);
-	IDParam typeId("", RCO_MSG_CARD_TYPE);
-	Callback1<int32_t> *typeCb = new MemberCallback1<CreditCardRow, int32_t>(
-		this, &CreditCardRow::OnCardTypeChanged, NULL);
-	m_cardType.Setup(methodBase, typeId, typeId, &m_model->m_cardType, typeCb, false);
+	m_cardType.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_METHOD_BASE), 0),
+		IDParam(RCO_MSG_CARD_TYPE), &m_model->m_cardType,
+		new MemberCallback1<CreditCardRow, int32_t>(
+			this, &CreditCardRow::OnCardTypeChanged, NULL),
+		false);
 
-	Widget *holderBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_HOLDER_BASE), 0);
-	IDParam holderId("", RCO_MSG_CARDHOLDER_NAME);
-	Callback1<const wchar_t *> *holderCb =
-		new MemberCallback1<CreditCardDetailRow, const wchar_t *>(
-			this, &CreditCardDetailRow::OnTextChanged, reinterpret_cast<void *>(1));
-	m_holder.Setup(holderBase, holderId, holderId, &m_model->m_holderName, holderCb, false);
+	m_holder.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_HOLDER_BASE), 0),
+		IDParam(RCO_MSG_CARDHOLDER_NAME), &m_model->m_holderName,
+		new MemberCallback1<CreditCardRow, const wchar_t *>(
+			this, &CreditCardDetailRow::OnTextChanged,
+			reinterpret_cast<void *>(1)),
+		false);
 
-	Widget *numBase = m_container->FindChild(IDParam("", RCO_CC_ITEM_NUMBER_BASE), 0);
-	IDParam numId("", RCO_MSG_CARD_NUMBER);
-	Callback1<const wchar_t *> *numCb =
-		new MemberCallback1<CreditCardDetailRow, const wchar_t *>(
-			this, &CreditCardDetailRow::OnTextChanged, reinterpret_cast<void *>(2));
-	m_number.Setup(numBase, numId, numId, &m_model->m_number, numCb, false);
+	m_number.Setup(
+		m_container->FindChild(IDParam(RCO_CC_ITEM_NUMBER_BASE), 0),
+		IDParam(RCO_MSG_CARD_NUMBER), &m_model->m_number,
+		new MemberCallback1<CreditCardRow, const wchar_t *>(
+			this, &CreditCardDetailRow::OnTextChanged,
+			reinterpret_cast<void *>(2)),
+		false);
 
 	SetupDetails();
 }
@@ -620,12 +662,14 @@ void ConfirmRow::OnButtonPressed(EventListener *listener, int32_t type,
 
 void ConfirmRow::SetupSeparator(Widget *parent, const IDParam &iconId, bool clickable)
 {
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(parent, IDParam("", RCO_TEMPLATE_CONFIRM_SEP), tplParam) < 0)
+	int32_t result = SignupTemplateOpen(
+		parent, IDParam(RCO_TEMPLATE_CONFIRM_SEP),
+		Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
-	Box *sepBase = static_cast<Box *>(parent->FindChild(IDParam("", RCO_CONFIRM_SEP_BASE), 0));
-	Widget *sepIcon = parent->FindChild(IDParam("", RCO_CONFIRM_SEP_ICON), 0);
+	Box *sepBase = static_cast<Box *>(parent->FindChild(IDParam(RCO_CONFIRM_SEP_BASE), 0));
+	Widget *sepIcon = parent->FindChild(IDParam(RCO_CONFIRM_SEP_ICON), 0);
 	sepBase->m_name.SetIDHash(0);
 	sepIcon->m_name.SetIDHash(0);
 
@@ -637,7 +681,7 @@ void ConfirmRow::SetupSeparator(Widget *parent, const IDParam &iconId, bool clic
 
 	if (iconId.m_idhash != 0) {
 		intrusive_ptr<Surface> tex = SignupGetTexture(iconId);
-		sepIcon->SetTexture(tex, 0, 0);
+		sepIcon->SetTexture(tex);
 	} else {
 		sepIcon->Hide(0xff, NULL, NULL, 0.0f);
 	}
@@ -645,32 +689,36 @@ void ConfirmRow::SetupSeparator(Widget *parent, const IDParam &iconId, bool clic
 
 static inline void SetPlaneDivideMode(PlaneObj *plane, uint32_t mode)
 {
-	if (plane->m_divide == NULL) {
-		plane->m_divide = new PlaneDivide();
-		if (plane->m_divide != NULL) {
-			plane->m_divide->m_div_mode = 0;
-			plane->m_divide->m_div_border_ratio_h = math::v2(0.0f, 0.0f);
-			plane->m_divide->m_div_border_ratio_v = math::v2(0.0f, 0.0f);
-			plane->m_divide->m_div_ratio_stretch = math::v2(0.0f, 0.0f);
+	PlaneDivide *divide = plane->m_divide;
+	if (divide == NULL) {
+		divide = new PlaneDivide();
+		if (divide != NULL) {
+			divide->m_div_mode = 0;
+			divide->m_div_border_ratio_h = math::v2(0.0f, 0.0f);
+			divide->m_div_border_ratio_v = math::v2(0.0f, 0.0f);
+			divide->m_div_ratio_stretch = math::v2(0.0f, 0.0f);
 		}
+		plane->m_divide = divide;
 	}
-	plane->m_divide->m_div_mode = mode;
+	divide->m_div_mode = mode;
 	plane->m_plane_flags.m_texcoord_dirty = true;
 	plane->m_plane_flags.m_mesh_dirty = true;
 }
 
-static inline void SetPlaneDivideBorderRatioV(PlaneObj *plane, const math::v2 &ratio)
+static inline void SetPlaneDivideBorderRatioV(PlaneObj *plane, math::v2 ratio)
 {
-	if (plane->m_divide == NULL) {
-		plane->m_divide = new PlaneDivide();
-		if (plane->m_divide != NULL) {
-			plane->m_divide->m_div_mode = 0;
-			plane->m_divide->m_div_border_ratio_h = math::v2(0.0f, 0.0f);
-			plane->m_divide->m_div_border_ratio_v = math::v2(0.0f, 0.0f);
-			plane->m_divide->m_div_ratio_stretch = math::v2(0.0f, 0.0f);
+	PlaneDivide *divide = plane->m_divide;
+	if (divide == NULL) {
+		divide = new PlaneDivide();
+		if (divide != NULL) {
+			divide->m_div_mode = 0;
+			divide->m_div_border_ratio_h = math::v2(0.0f, 0.0f);
+			divide->m_div_border_ratio_v = math::v2(0.0f, 0.0f);
+			divide->m_div_ratio_stretch = math::v2(0.0f, 0.0f);
 		}
+		plane->m_divide = divide;
 	}
-	plane->m_divide->m_div_border_ratio_v = ratio;
+	divide->m_div_border_ratio_v = ratio;
 	plane->m_plane_flags.m_texcoord_dirty = true;
 	plane->m_plane_flags.m_mesh_dirty = true;
 }
@@ -682,17 +730,18 @@ void ConfirmRow::Setup(const ConfirmRowParam &param, Callback0 *onClick)
 		SetupSeparator(param.parent, param.separatorIconId, param.clickable);
 
 	if (param.clickable) {
-		Plugin::TemplateOpenParam tplParam;
-		if (SignupTemplateOpen(param.parent, IDParam("", RCO_TEMPLATE_CONFIRM_BTN),
-				       tplParam) < 0)
+		int32_t result = SignupTemplateOpen(
+			param.parent, IDParam(RCO_TEMPLATE_CONFIRM_BTN),
+			Plugin::TemplateOpenParam());
+		if (result < 0)
 			return;
 
-		Widget *btn = param.parent->FindChild(IDParam("", RCO_CONFIRM_ITEM_BUTTON), 0);
+		math::v2 ratioV(0.49f, 0.49f);
+		Widget *btn = param.parent->FindChild(IDParam(RCO_CONFIRM_ITEM_BUTTON), 0);
 		btn->m_name.SetIDHash(0);
 
 		PlaneObj *basePlane = static_cast<PlaneObj *>(btn->GetDrawObj(0));
 		PlaneObj *pressedPlane = static_cast<PlaneObj *>(btn->GetDrawObj(68));
-		math::v2 ratioV(0.49f, 0.49f);
 		SetPlaneDivideMode(basePlane, 3);
 		SetPlaneDivideBorderRatioV(basePlane, ratioV);
 		SetPlaneDivideMode(pressedPlane, 3);
@@ -704,11 +753,10 @@ void ConfirmRow::Setup(const ConfirmRowParam &param, Callback0 *onClick)
 			false);
 
 		SetupContainer(btn, false, true);
-		math::v4 btnPos = btn->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		m_container->SetPos(math::v4(-btnPos.extract_x(), 0.0f, 0.0f, 0.0f),
-				    NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-
 		Box *box = static_cast<Box *>(m_container);
+		math::v4 btnPos = btn->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		box->SetPos(math::v4(-btnPos.extract_x(), 0.0f, 0.0f, 0.0f),
+			    NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		Box::LayoutVars vars = box->GetLayoutVars();
 		vars.top_margin = 20.0f;
 		vars.bottom_margin = 20.0f;
@@ -721,26 +769,36 @@ void ConfirmRow::Setup(const ConfirmRowParam &param, Callback0 *onClick)
 		box->SetLayoutVars(vars);
 	}
 
-	IDParam tplId(param.clickable ? RCO_TEMPLATE_CONFIRM_ITEM : RCO_TEMPLATE_READONLY_ITEM);
-	IDParam nameId(param.clickable ? RCO_CONFIRM_ITEM_NAME : RCO_READONLY_ITEM_NAME);
-	IDParam textId(param.clickable ? RCO_CONFIRM_ITEM_TEXT : RCO_READONLY_ITEM_TEXT);
+	IDParam tplId;
+	IDParam nameId;
+	IDParam textId;
+	if (param.clickable) {
+		tplId.SetIDHash(RCO_TEMPLATE_CONFIRM_ITEM);
+		nameId.SetIDHash(RCO_CONFIRM_ITEM_NAME);
+		textId.SetIDHash(RCO_CONFIRM_ITEM_TEXT);
+	} else {
+		tplId.SetIDHash(RCO_TEMPLATE_READONLY_ITEM);
+		nameId.SetIDHash(RCO_READONLY_ITEM_NAME);
+		textId.SetIDHash(RCO_READONLY_ITEM_TEXT);
+	}
 
-	Plugin::TemplateOpenParam tplParam;
-	if (SignupTemplateOpen(m_container, tplId, tplParam) < 0)
+	int32_t result = SignupTemplateOpen(
+		m_container, tplId, Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	Text *nameW = static_cast<Text *>(m_container->FindChild(nameId, 0));
 	Text *textW = static_cast<Text *>(m_container->FindChild(textId, 0));
 	nameW->m_name.SetIDHash(0);
 	textW->m_name.SetIDHash(0);
-	nameW->SetAdjust(3, 3, 0);
-	textW->SetAdjust(3, 3, 0);
+	nameW->m_hit_detect_mode = 3;
+	nameW->m_hit_detect_b_mode = 3;
+	textW->m_hit_detect_mode = 3;
+	textW->m_hit_detect_b_mode = 3;
 
 	wstring labelStr;
 	if (!param.required) {
-		const wchar_t *star = SignupGetString(IDParam("", RCO_MSG_ASTERISK));
-		if (star != NULL)
-			labelStr = star;
+		labelStr = SignupGetString(IDParam(RCO_MSG_ASTERISK));
 		math::v4 color(0.56f, 0.76f, 0.12f, 1.0f);
 		nameW->SetColor(color, NULL, 0x10001, 0.0f, 0, NULL);
 		textW->SetColor(color, NULL, 0x10001, 0.0f, 0, NULL);
@@ -753,9 +811,7 @@ void ConfirmRow::Setup(const ConfirmRowParam &param, Callback0 *onClick)
 		nameW->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 
-	const wchar_t *labelText = SignupGetString(param.labelId);
-	if (labelText != NULL)
-		labelStr += labelText;
+	labelStr += SignupGetString(param.labelId);
 	nameW->SetString(labelStr);
 	textW->SetString(param.value);
 }

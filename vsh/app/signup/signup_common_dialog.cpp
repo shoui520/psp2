@@ -35,6 +35,31 @@ using namespace paf::ui;
 
 #define SIGNUP_ERR_OUT_OF_MEMORY	static_cast<int32_t>(0x80AF0022U)
 
+extern const math::v4 s_errorDialogBgColor;
+
+template <typename Obj>
+class MemberCommonGuiHandler : public CommonGuiDialogHandler {
+public:
+	typedef void (Obj::*Method)(SceInt32, void *);
+
+	MemberCommonGuiHandler(Obj *obj, Method method, void *userData = NULL)
+		: m_obj(obj), m_method(method), m_userData(userData)
+	{
+	}
+
+	virtual ~MemberCommonGuiHandler() {}
+
+	virtual void operator()(SceInt32, SceInt32 button)
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(button, m_userData);
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	void *m_userData;
+};
+
 class SignupCommonDialog : public SignupDialogBase {
 public:
 	SignupCommonDialog();
@@ -44,10 +69,10 @@ public:
 	virtual void PlayCloseAnim();
 	virtual void Close(bool animate);
 
-	void Open(int32_t kind, const wchar_t *message, Widget *parentScene);
-	void OpenMessage(const IDParam &templateId, const IDParam &msgId, const wchar_t *message);
+	void Open(int32_t kind, const wstring &message, Widget *parentScene);
+	void OpenMessage(const IDParam &templateId, const IDParam &msgId, const wstring &message);
 	void OpenWait(bool showAnim);
-	void OpenCommonGui(const wchar_t *message, int32_t buttonType);
+	void OpenCommonGui(const wstring &message, const CommonGuiDialogLayout &layout);
 	void ShowWithFade(bool playSe);
 	void OnAnimFinish(EventListener *listener, int32_t type, Handler *self,
 			  Event *e, void *userData);
@@ -120,21 +145,21 @@ void SignupCommonDialog::OnButtonPressed(EventListener *listener, int32_t type, 
 
 void SignupCommonDialog::ShowWithFade(bool playSe)
 {
-	m_panel->Hide(0xff, NULL, NULL, 0.0f);
+	m_panel->Show(0xff, NULL, NULL, 0.0f);
 	m_panel->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	m_panel->AddEventListener(
 		0x20100004,
 		new MemberEventListener<SignupCommonDialog>(
 			this, &SignupCommonDialog::OnAnimFinish,
-			reinterpret_cast<void *>(static_cast<intptr_t>(playSe ? 1 : 0))),
+			reinterpret_cast<void *>(static_cast<intptr_t>(playSe))),
 		false);
-	PrepareAndShow(false);
+	SignupDialogBase::PrepareAndShow(false);
 }
 
 void SignupCommonDialog::OpenMessage(const IDParam &templateId, const IDParam &msgId,
-				     const wchar_t *message)
+				     const wstring &message)
 {
-	m_pageId = IDParam(RCO_PAGE_DIALOG);
+	m_pageId.SetIDHash(RCO_PAGE_DIALOG);
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 2;
 	m_scene = static_cast<Scene *>(SignupPageOpen(m_pageId, &openParam));
@@ -146,19 +171,20 @@ void SignupCommonDialog::OpenMessage(const IDParam &templateId, const IDParam &m
 			this, &SignupCommonDialog::OnButtonPressed, NULL),
 		false);
 
-	Widget *msgBase = m_panel->FindChild(IDParam(RCO_MSG_BASE), 0);
-	if (SignupTemplateOpen(msgBase, templateId, Plugin::TemplateOpenParam()) < 0)
-		return;
-
-	Widget *msgText = m_panel->FindChild(msgId, 0);
-	msgText->SetString((message != NULL) ? wstring(message) : wstring());
-	btn->SetFocus(NULL);
-	ShowWithFade(true);
+	int32_t ret = SignupTemplateOpen(
+		m_panel->FindChild(IDParam(RCO_MSG_BASE), 0),
+		templateId, Plugin::TemplateOpenParam());
+	if (ret >= 0) {
+		Widget *msgText = m_panel->FindChild(msgId, 0);
+		msgText->SetString(message);
+		btn->SetFocus(NULL);
+		ShowWithFade(true);
+	}
 }
 
 void SignupCommonDialog::OpenWait(bool showAnim)
 {
-	m_pageId = IDParam(RCO_PAGE_DIALOG_WAIT);
+	m_pageId.SetIDHash(RCO_PAGE_DIALOG_WAIT);
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 2;
 	m_scene = static_cast<Scene *>(SignupPageOpen(m_pageId, &openParam));
@@ -172,10 +198,18 @@ void SignupCommonDialog::OnCommonGuiResult(int32_t status, void *userData)
 {
 	(void)userData;
 	int32_t result = -3;
-	if (status == 2 || status == 4)
+	switch (status) {
+	case 2:
+	case 4:
 		result = 0;
-	else if (status == 3 || status == 5)
+		break;
+	case 3:
+	case 5:
 		result = -1;
+		break;
+	default:
+		break;
+	}
 
 	SceCommonGuiDialog_BC311DC0(m_commonDialogId);
 	m_commonDialogId = -1;
@@ -189,45 +223,34 @@ void SignupCommonDialog::OnCommonGuiResult(int32_t status, void *userData)
 	Callback1<int32_t> *cb = s_commonCallback;
 	if (cb != NULL) {
 		s_commonCallback = NULL;
-		cb->Invoke(result);
+		if (result != -2)
+			cb->Invoke(result);
 		delete cb;
 	}
 }
 
-void SignupCommonDialog::OpenCommonGui(const wchar_t *message, int32_t buttonType)
+void SignupCommonDialog::OpenCommonGui(const wstring &message, const CommonGuiDialogLayout &layout)
 {
-	class SignupCommonGuiHandler : public CommonGuiDialogHandler {
-	public:
-		SignupCommonGuiHandler(SignupCommonDialog *owner) : m_owner(owner) {}
-		virtual void operator()(SceInt32 value, SceInt32 button)
-		{
-			(void)value;
-			m_owner->OnCommonGuiResult(button, NULL);
-		}
-		SignupCommonDialog *m_owner;
-	};
-
 	CommonGuiLayoutDialogParam param;
-	param.layout = (buttonType == 2)
-		? SceCommonGuiDialog_92752DE2
-		: SceCommonGuiDialog_6CD802FC;
 	param.resourcePlugin = (SignupPlugin::s_instance != NULL)
-		? SignupPlugin::s_instance->m_plugin
-		: NULL;
-	param.handler = new SignupCommonGuiHandler(this);
-	param.text = (message != NULL) ? wstring(message) : wstring();
-	*(math::v4 *)param.bgColor = math::v4(0.15f, 0.13f, 0.26f, 1.0f);
+				       ? SignupPlugin::s_instance->m_plugin
+				       : NULL;
+	param.handler = new MemberCommonGuiHandler<SignupCommonDialog>(
+		this, &SignupCommonDialog::OnCommonGuiResult);
+	param.text = message;
+	param.layout = layout;
 	*(math::v4 *)param.dimmerColor = math::v4(0.0f, 0.0f, 0.0f, 0.0f);
+	*(math::v4 *)param.bgColor = s_errorDialogBgColor;
 	param.soundId = RCO_COMMON_SND12;
 
 	int32_t id = SceCommonGuiDialog_CCFCD9A6(&param);
-	if (id >= 0) {
-		m_commonDialogId = id;
-		PrepareAndShow(true);
-	}
+	if (id < 0)
+		return;
+	m_commonDialogId = id;
+	SignupDialogBase::PrepareAndShow(true);
 }
 
-void SignupCommonDialog::Open(int32_t kind, const wchar_t *message, Widget *parentScene)
+void SignupCommonDialog::Open(int32_t kind, const wstring &message, Widget *parentScene)
 {
 	m_parentScene = parentScene;
 	switch (kind) {
@@ -246,18 +269,15 @@ void SignupCommonDialog::Open(int32_t kind, const wchar_t *message, Widget *pare
 		OpenMessage(IDParam(RCO_TEMPLATE_DIALOG_SIGNIN_ID),
 			    IDParam(RCO_DIALOG_SIGNIN_ID), message);
 		if (!SignupPlugin::IsFlagSet()) {
-			Widget *desc = m_panel->FindChild(IDParam(RCO_DIALOG_SIGNIN_ID_DESC), 0);
-			if (desc != NULL) {
-				const wchar_t *str = SignupGetString(IDParam(RCO_MSG_CONFIRM_EMAIL_INFO));
-				desc->SetString((str != NULL) ? wstring(str) : wstring());
-			}
+			m_panel->FindChild(IDParam(RCO_DIALOG_SIGNIN_ID_DESC), 0)
+				->SetString(SignupGetString(IDParam(RCO_MSG_CONFIRM_EMAIL_INFO)));
 		}
 		break;
 	case 5:
-		OpenCommonGui(message, 1);
+		OpenCommonGui(message, SceCommonGuiDialog_6CD802FC);
 		break;
 	case 6:
-		OpenCommonGui(message, 2);
+		OpenCommonGui(message, SceCommonGuiDialog_92752DE2);
 		break;
 	default:
 		break;
@@ -281,7 +301,7 @@ void SignupCommonDialogDismiss(int32_t result)
 	}
 }
 
-int32_t SignupCommonDialogShow(int32_t kind, const wchar_t *message,
+int32_t SignupCommonDialogShow(int32_t kind, const wstring &message,
 			       Widget *parentScene, Callback1<int32_t> *callback)
 {
 	if (s_commonDialog != NULL) {
@@ -305,6 +325,12 @@ int32_t SignupCommonDialogShow(int32_t kind, const wchar_t *message,
 	s_commonDialog->Open(kind, message, parentScene);
 	s_commonCallback = callback;
 	return 0;
+}
+
+void SignupCommonDialogInit()
+{
+	s_commonDialog = NULL;
+	s_commonCallback = NULL;
 }
 
 void SignupCommonDialogClose()

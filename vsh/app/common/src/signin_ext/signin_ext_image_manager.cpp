@@ -106,7 +106,7 @@ void SigninExtImageManager::NotifyEntry(ImageCacheEntry *entry, int32_t result)
 void SigninExtImageManager::RequestImage(const char *url, ImageLoadCallback *callback,
 					 const ImageExtentRequest *extent)
 {
-	m_mutex.Lock();
+	RMutexLock lock(&m_mutex);
 
 	for (list<ImageCacheEntry *>::iterator it = m_cachedEntries.begin();
 	     it != m_cachedEntries.end(); ++it) {
@@ -115,7 +115,6 @@ void SigninExtImageManager::RequestImage(const char *url, ImageLoadCallback *cal
 				(*it)->m_callbacks.push_back(callback);
 				NotifyEntry(*it, 0);
 			}
-			m_mutex.Unlock();
 			return;
 		}
 	}
@@ -125,14 +124,12 @@ void SigninExtImageManager::RequestImage(const char *url, ImageLoadCallback *cal
 		if (sce_paf_strcmp(url, (*it)->m_url.c_str()) == 0) {
 			if (callback != NULL)
 				(*it)->m_callbacks.push_back(callback);
-			m_mutex.Unlock();
 			return;
 		}
 	}
 
 	ImageCacheEntry *entry = new ImageCacheEntry();
 	if (entry == NULL) {
-		m_mutex.Unlock();
 		return;
 	}
 	entry->m_url = url;
@@ -153,7 +150,6 @@ void SigninExtImageManager::RequestImage(const char *url, ImageLoadCallback *cal
 		new MemberCallback2<SigninExtImageManager, HttpImageFetchJob *, int32_t, ImageCacheEntry *>(
 			this, &SigninExtImageManager::OnImageFetched, entry);
 	m_httpClient->EnqueueImage(url, doneCb, &opt);
-	m_mutex.Unlock();
 }
 
 void SigninExtImageManager::CancelAll(Callback0 *onCanceled)
@@ -192,19 +188,21 @@ void SigninExtImageManager::ClearAll(void)
 		m_cachedEntries.pop_front();
 		delete entry;
 	}
-	if (m_pendingEntries.size() != 0) {
-		for (list<ImageCacheEntry *>::iterator it = m_pendingEntries.begin();
-		     it != m_pendingEntries.end(); ++it) {
-			ImageCacheEntry *entry = *it;
-			while (entry->m_callbacks.size() != 0) {
-				ImageLoadCallback *cb = entry->m_callbacks.front();
-				entry->m_callbacks.pop_front();
-				if (cb != NULL)
-					delete cb;
-			}
-		}
-		m_httpClient->CancelAll();
+	if (m_pendingEntries.size() == 0) {
+		m_mutex.Unlock();
+		return;
 	}
+	for (list<ImageCacheEntry *>::iterator it = m_pendingEntries.begin();
+	     it != m_pendingEntries.end(); ++it) {
+		ImageCacheEntry *entry = *it;
+		while (entry->m_callbacks.size() != 0) {
+			ImageLoadCallback *cb = entry->m_callbacks.front();
+			entry->m_callbacks.pop_front();
+			if (cb != NULL)
+				delete cb;
+		}
+	}
+	m_httpClient->CancelAll();
 	m_mutex.Unlock();
 }
 
@@ -212,7 +210,7 @@ intrusive_ptr<Surface> SigninExtImageManager::CreateSurface(
 	SurfacePool *pool, const SharedPtr<Image> &image, int32_t imageType, void *userData)
 {
 	(void)userData;
-	m_mutex.Lock();
+	RMutexLock lock(&m_mutex);
 
 	for (;;) {
 		intrusive_ptr<Surface> surf(new Surface(
@@ -221,13 +219,11 @@ intrusive_ptr<Surface> SigninExtImageManager::CreateSurface(
 			image->GetExtent().h,
 			image->GetMode(),
 			image->GetOrder(),
-			image->GetArraySize().x,
+			image->GetArraySize().y,
 			imageType,
 			false));
-		if (surf.get() != NULL && surf->GetMemory() != NULL) {
-			m_mutex.Unlock();
+		if (surf.get() != NULL && surf->GetMemory() != NULL)
 			return surf;
-		}
 		if (m_cachedEntries.size() == 0)
 			break;
 		ImageCacheEntry *oldest = m_cachedEntries.front();
@@ -235,7 +231,6 @@ intrusive_ptr<Surface> SigninExtImageManager::CreateSurface(
 		delete oldest;
 	}
 
-	m_mutex.Unlock();
 	return intrusive_ptr<Surface>();
 }
 

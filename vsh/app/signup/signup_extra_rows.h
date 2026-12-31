@@ -23,8 +23,8 @@ public:
 	virtual ~AddressRow();
 
 	void Setup(paf::ui::Widget *parent, AddressModel *model,
-		   Callback2<int32_t, const wchar_t *> *onTextChanged,
-		   Callback2<int32_t, int32_t> *onListChanged,
+		   SignupAddressTextCallbackBase *onTextChanged,
+		   SignupAddressListCallbackBase *onListChanged,
 		   Callback0 *onLookupPressed, bool openWrapper);
 	void AddListRow(AddressFieldBase *field);
 	void AddTextRow(AddressFieldBase *field);
@@ -42,8 +42,8 @@ public:
 	paf::list<ListSelectRow *> m_listRows;
 	paf::ui::Widget *m_lookupButton;
 	AddressModel *m_model;
-	Callback2<int32_t, const wchar_t *> *m_onTextChanged;
-	Callback2<int32_t, int32_t> *m_onListChanged;
+	SignupAddressTextCallbackBase *m_onTextChanged;
+	SignupAddressListCallbackBase *m_onListChanged;
 	Callback0 *m_onLookupPressed;
 };
 
@@ -54,10 +54,13 @@ public:
 	virtual ~CreditCardDetailRow();
 
 	void SetupDetails();
+	void PopulateReadOnlyItem(paf::ui::Widget *parent, uint32_t labelHash,
+				  const wchar_t *valueText);
 	void SetupReadOnly(paf::ui::Widget *parent, CreditCardModel *model,
-			   Callback2<int32_t, const wchar_t *> *onTextChanged,
+			   SignupCardTextCallbackBase *onTextChanged,
 			   Callback2<int32_t, CardDateField *> *onDateChanged,
 			   bool openWrapper);
+	void ClearImages();
 	virtual void Refresh();
 	void OnNormalShowComplete(paf::ui::EventListener *listener, int32_t type,
 				  paf::ui::Handler *self, paf::ui::Event *e, void *userData);
@@ -68,14 +71,14 @@ public:
 	void OnTextChanged(const wchar_t *text, void *userData);
 	void OnDateChanged(CardDateField *date, void *userData);
 	void OnCardImageLoaded(const char *url, int32_t result,
-			       paf::intrusive_ptr<paf::graph::Surface> surf, void *userData);
+			       const paf::intrusive_ptr<paf::graph::Surface> &surf, void *userData);
 
 	PeriodRow m_expiry;
 	InputButton m_cvv;
 	PeriodRow m_start;
 	InputRow m_issue;
 	CreditCardModel *m_model;
-	Callback2<int32_t, const wchar_t *> *m_onTextChanged;
+	SignupCardTextCallbackBase *m_onTextChanged;
 	Callback2<int32_t, CardDateField *> *m_onDateChanged;
 	paf::ui::Widget *m_scene;
 	paf::ui::Widget *m_securityImage;
@@ -91,7 +94,7 @@ public:
 
 	void Setup(paf::ui::Widget *parent, CreditCardModel *model,
 		   Callback2<int32_t, int32_t> *onListChanged,
-		   Callback2<int32_t, const wchar_t *> *onTextChanged,
+		   SignupCardTextCallbackBase *onTextChanged,
 		   Callback2<int32_t, CardDateField *> *onDateChanged,
 		   bool openWrapper);
 	virtual void Refresh();
@@ -117,13 +120,13 @@ struct ConfirmRowParam {
 
 	ConfirmRowParam()
 		: parent(NULL),
-		  labelId(0U),
+		  labelId(),
 		  value(),
 		  required(false),
 		  clickable(false),
 		  wrapText(false),
 		  hasSeparator(false),
-		  separatorIconId(0U)
+		  separatorIconId()
 	{
 	}
 };

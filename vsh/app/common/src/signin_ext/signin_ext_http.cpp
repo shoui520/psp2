@@ -27,6 +27,12 @@ using namespace paf;
 using namespace paf::common;
 using namespace paf::job;
 
+static inline bool StringEquals(const string &left, const string &right)
+{
+	return sce_paf_strcmp(left.c_str(), right.c_str()) == 0;
+}
+
+
 PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::HeapAllocBuffer>,
 			      paf::allocator<paf::common::SharedPtr<paf::HeapAllocBuffer> >)
 
@@ -84,8 +90,7 @@ HttpConnection::HttpConnection(int32_t templateId, const Url &url)
 	: m_baseUrl(url.GetBaseUrlString()), m_connId(-1), m_isHttps(false)
 {
 	(void)templateId;
-	string scheme = url.GetSchemeString();
-	if (scheme == string("https"))
+	if (sce_paf_strcmp(url.GetSchemeString().c_str(), string("https").c_str()) == 0)
 		m_isHttps = true;
 
 	string host = url.GetHostString();
@@ -95,11 +100,13 @@ HttpConnection::HttpConnection(int32_t templateId, const Url &url)
 					   port, 1);
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 HttpConnection::~HttpConnection()
 {
 	if (m_connId >= 0)
 		sceHttpDeleteConnection(m_connId);
 }
+#endif
 
 /* ---- HttpRequestJob ---- */
 
@@ -181,47 +188,48 @@ int32_t HttpRequestJob::ReadChunked(void)
 
 int32_t HttpRequestJob::ExecuteHttp(void)
 {
-	SharedPtr<HttpConnection> conn = m_client->AcquireConnection(m_url);
+	SharedPtr<HttpConnection> conn;
+	conn = m_client->AcquireConnection(m_url);
 	int32_t ret = conn->m_connId;
 
 	if (ret >= 0) {
 		string urlStr = m_url.GetUrlString();
 		ret = sceHttpCreateRequestWithURL(ret, 0, urlStr.c_str(), 0);
-		if (ret >= 0) {
-			m_reqId = ret;
-			if (IsCanceled()) {
-				ret = -1;
-			} else {
-				ret = sceHttpSendRequest(m_reqId, NULL, 0);
+	}
+	if (ret >= 0) {
+		m_reqId = ret;
+		if (IsCanceled()) {
+			ret = -1;
+		} else {
+			ret = sceHttpSendRequest(m_reqId, NULL, 0);
+			if (ret >= 0) {
+				ret = sceHttpGetStatusCode(m_reqId, &m_statusCode);
 				if (ret >= 0) {
-					ret = sceHttpGetStatusCode(m_reqId, &m_statusCode);
-					if (ret >= 0) {
-						if (m_statusCode == 200) {
-							uint64_t contentLen = 0;
-							int32_t lenRet = sceHttpGetResponseContentLength(
-								m_reqId, &contentLen);
-							ret = lenRet;
-							if (lenRet >= 0 ||
-							    lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
-							    lenRet == SCE_HTTP_ERROR_CHUNK_ENC) {
-								if (contentLen < 0xFFFFFFFFULL) {
-									if (lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
-									    lenRet == SCE_HTTP_ERROR_CHUNK_ENC)
-										ret = ReadChunked();
-									else
-										ret = ReadFixedLength((uint32_t)contentLen);
+					if (m_statusCode == 200) {
+						uint64_t contentLen = 0;
+						int32_t lenRet = sceHttpGetResponseContentLength(
+							m_reqId, &contentLen);
+						ret = lenRet;
+						if (lenRet >= 0 ||
+						    lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
+						    lenRet == SCE_HTTP_ERROR_CHUNK_ENC) {
+							if (contentLen <= 0xFFFFFFFEULL) {
+								if (lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
+								    lenRet == SCE_HTTP_ERROR_CHUNK_ENC)
+									ret = ReadChunked();
+								else
+									ret = ReadFixedLength((uint32_t)contentLen);
 
-									if (ret >= 0 && m_responseMode == 0) {
-										char *addr = (char *)m_buffer->GetAddr();
-										addr[m_buffer->GetSize() - 1] = '\0';
-									}
-								} else {
-									ret = SIGNIN_EXT_ERROR_NOMEM;
+								if (ret >= 0 && m_responseMode == 0) {
+									char *addr = (char *)m_buffer->GetAddr();
+									addr[m_buffer->GetSize() - 1] = '\0';
 								}
+							} else {
+								ret = SIGNIN_EXT_ERROR_NOMEM;
 							}
-						} else {
-							ret = SIGNIN_EXT_ERROR_HTTP_STATUS;
 						}
+					} else {
+						ret = SIGNIN_EXT_ERROR_HTTP_STATUS;
 					}
 				}
 			}
@@ -291,24 +299,26 @@ HttpClient::HttpClient(JobQueue *queue)
 		m_jobQueue = SigninExtGetJobQueue();
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 HttpClient::~HttpClient()
 {
 	m_httpPool.clear();
 	m_httpsPool.clear();
 }
+#endif
 
 SharedPtr<HttpConnection> HttpClient::AcquireConnection(const Url &url)
 {
-	bool isHttps = (url.GetSchemeString() == string("https"));
-	list<SharedPtr<HttpConnection> > &pool = isHttps ? m_httpsPool : m_httpPool;
+	list<SharedPtr<HttpConnection> > *pool = &m_httpPool;
+	if (StringEquals(url.GetSchemeString(), string("https")))
+		pool = &m_httpsPool;
 
-	for (list<SharedPtr<HttpConnection> >::iterator it = pool.begin(); it != pool.end(); ++it) {
+	for (list<SharedPtr<HttpConnection> >::iterator it = pool->begin(); it != pool->end(); ++it) {
 		HttpConnection *conn = it->get();
 		if (conn->m_connId >= 0) {
-			string baseUrl = url.GetBaseUrlString();
-			if (sce_paf_strcmp(conn->m_baseUrl.c_str(), baseUrl.c_str()) == 0) {
+			if (StringEquals(conn->m_baseUrl, url.GetBaseUrlString())) {
 				SharedPtr<HttpConnection> found = *it;
-				pool.erase(it);
+				pool->erase(it);
 				return found;
 			}
 		}
@@ -317,15 +327,15 @@ SharedPtr<HttpConnection> HttpClient::AcquireConnection(const Url &url)
 	return SharedPtr<HttpConnection>(new HttpConnection(s_httpTemplateId, url));
 }
 
-void HttpClient::ReleaseConnection(SharedPtr<HttpConnection> &conn)
+inline void HttpClient::ReleaseConnection(SharedPtr<HttpConnection> &conn)
 {
 	list<SharedPtr<HttpConnection> > &pool = conn->m_isHttps ? m_httpsPool : m_httpPool;
 	int32_t limit = conn->m_isHttps ? m_maxHttpsConns : m_maxHttpConns;
 
 	if (limit > 0) {
-		pool.push_front(conn);
+		pool.push_back(conn);
 		while (pool.size() > (uint32_t)limit)
-			pool.pop_back();
+			pool.pop_front();
 	}
 }
 

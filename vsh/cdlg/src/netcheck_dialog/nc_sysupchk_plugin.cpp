@@ -25,12 +25,12 @@
 #define SigninExtFormatMessage	shellFormatText
 #else
 extern paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
-					   const wchar_t *first = NULL, const wchar_t *second = NULL,
-					   const wchar_t *third = NULL, const wchar_t *fourth = NULL,
-					   const wchar_t *fifth = NULL, const wchar_t *sixth = NULL,
-					   const wchar_t *seventh = NULL, const wchar_t *eighth = NULL,
-					   const wchar_t *ninth = NULL, const wchar_t *tenth = NULL,
-					   const wchar_t *eleventh = NULL);
+					   const wchar_t *first = L"", const wchar_t *second = L"",
+					   const wchar_t *third = L"", const wchar_t *fourth = L"",
+					   const wchar_t *fifth = L"", const wchar_t *sixth = L"",
+					   const wchar_t *seventh = L"", const wchar_t *eighth = L"",
+					   const wchar_t *ninth = L"", const wchar_t *tenth = L"",
+					   const wchar_t *eleventh = L"");
 #endif
 
 #ifndef NC_SYSUPCHK_NO_SHELL_SIZE_TEXT
@@ -158,17 +158,19 @@ int ShellSysupchkInitParam::SetParam(const ShellSysupchkParam &inParam)
 	m_initParam.arguments["accepted_flag"] = paf::Plugin::Argument(inParam.acceptedFlag);
 	m_initParam.arguments["required_version"] = paf::Plugin::Argument((int)inParam.requiredVersion);
 
-	paf::Plugin::Argument reqVerStrArg;
-	reqVerStrArg.type = paf::Plugin::ArgumentType_String;
-	reqVerStrArg.str = inParam.requiredVersionString;
-	m_initParam.arguments["required_version_string"] = reqVerStrArg;
+	m_initParam.arguments["required_version_string"] =
+		paf::Plugin::Argument(inParam.requiredVersionString.c_str());
 
 	m_initParam.arguments["np_cache_opt"] = paf::Plugin::Argument(inParam.npDownloadOpt);
 	m_initParam.arguments["np_download_opt"] = paf::Plugin::Argument(inParam.npCheckLevel);
 	m_initParam.arguments["np_check_level"] = paf::Plugin::Argument(inParam.npCacheOpt);
 
-	int drawPriority = (inParam.msgDlgParam != NULL) ? inParam.msgDlgParam->priority : -1;
-	m_initParam.arguments["msg_dlg_param_draw_priority"] = paf::Plugin::Argument(drawPriority);
+	if (inParam.msgDlgParam != NULL)
+		m_initParam.arguments["msg_dlg_param_draw_priority"] =
+			paf::Plugin::Argument(inParam.msgDlgParam->priority);
+	else
+		m_initParam.arguments["msg_dlg_param_draw_priority"] =
+			paf::Plugin::Argument(-1);
 	return 0;
 }
 
@@ -275,8 +277,7 @@ public:
 
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
-		if (m_controller != NULL)
-			m_controller->OnDialogButton(value, button);
+		m_controller->OnDialogButton(value, button);
 	}
 
 private:
@@ -399,61 +400,57 @@ int SysupchkController::ExecuteCheck(int *outNeedsUpdate)
 	return 0;
 }
 
+static inline __attribute__((always_inline)) paf::wstring SysupchkUtf8ToWide(const paf::string &str)
+{
+	paf::wstring out;
+	paf::common::Utf8ToUtf16(str, &out, 0);
+	return out;
+}
+
 int SysupchkController::BuildDialogMessage()
 {
 	m_message.clear();
 
-	if (m_param.dialogMode == 1)
+	switch (m_param.dialogMode) {
+	case 1:
 		return 0;
-
-	if (m_param.dialogMode == 2) {
-		paf::IDParam reqId("", (uint32_t)SYSUPCHK_MSG_REQUIRED_VER);
-		const wchar_t *reqFmt = m_plugin->GetString(reqId);
-		paf::wstring reqVerWide;
-		paf::common::Utf8ToUtf16(m_param.requiredVersionString.c_str(), &reqVerWide);
-
-		m_message = SigninExtFormatMessage(reqFmt, reqVerWide.c_str());
+	case 2: {
+		m_message = SigninExtFormatMessage(
+			m_plugin->GetString(paf::IDParam((uint32_t)SYSUPCHK_MSG_REQUIRED_VER)),
+			SysupchkUtf8ToWide(m_param.requiredVersionString).c_str());
 		m_message += L"\n";
 		m_message += L"\n";
 
-		paf::IDParam curId("", (uint32_t)SYSUPCHK_MSG_CURRENT_VER);
-		m_message += m_plugin->GetString(curId);
+		m_message += m_plugin->GetString(
+			paf::IDParam((uint32_t)SYSUPCHK_MSG_CURRENT_VER));
 		m_message += L" ";
 
-		if (shellSysupchkInterface != NULL &&
-		    shellSysupchkInterface->getVersionString != NULL) {
-			paf::wstring currentVer = shellSysupchkInterface->getVersionString();
-			m_message += currentVer.c_str();
-		} else {
+		if (shellSysupchkInterface == NULL ||
+		    shellSysupchkInterface->getVersionString == NULL) {
 			SceKernelSwVersionInfo swInfo;
 			swInfo.size = sizeof(swInfo);
-			paf::string verStr;
-			if (sceKernelGetSystemSwVersion(&swInfo) == 0)
-				verStr = swInfo.versionString;
-			paf::wstring verWide;
-			paf::common::Utf8ToUtf16(verStr.c_str(), &verWide);
+			paf::wstring verWide = SysupchkUtf8ToWide(
+				sceKernelGetSystemSwVersion(&swInfo) == 0
+					? paf::string(swInfo.versionString)
+					: paf::string(""));
 			m_message += verWide.c_str();
+		} else {
+			paf::wstring currentVer = shellSysupchkInterface->getVersionString();
+			m_message += currentVer.c_str();
 		}
 		return 0;
 	}
-
-	if (m_param.dialogMode == 3) {
-		paf::IDParam msgId("", (uint32_t)SYSUPCHK_MSG_UPDATE_AVAILABLE);
-		const wchar_t *text = m_plugin->GetString(msgId);
-		if (text != NULL)
-			m_message = text;
+	case 3:
+		m_message = m_plugin->GetString(
+			paf::IDParam((uint32_t)SYSUPCHK_MSG_UPDATE_AVAILABLE));
 		return 0;
-	}
-
-	if (m_param.dialogMode == 4) {
-		paf::IDParam msgId("", (uint32_t)SYSUPCHK_MSG_MUST_UPDATE);
-		const wchar_t *text = m_plugin->GetString(msgId);
-		if (text != NULL)
-			m_message = text;
+	case 4:
+		m_message = m_plugin->GetString(
+			paf::IDParam((uint32_t)SYSUPCHK_MSG_MUST_UPDATE));
 		return 0;
+	default:
+		return SYSUPCHK_ERR_INVALID_ARG;
 	}
-
-	return SYSUPCHK_ERR_INVALID_ARG;
 }
 
 int SysupchkController::OpenDialog()
@@ -606,37 +603,50 @@ static void sysupchkMainThreadUpdate(void *userArg)
 		return;
 
 	switch (ctx->state) {
+	case SYSUPCHK_STATE_IDLE:
+		break;
 	case SYSUPCHK_STATE_INIT:
+		if (ctx->stopRequested)
+			ctx->state = SYSUPCHK_STATE_DONE;
+		break;
+	case SYSUPCHK_STATE_CHECKING:
+		if (ctx->stopRequested) {
+			ctx->state = SYSUPCHK_STATE_DONE;
+		} else if (ctx->controller != NULL) {
+			if (ctx->job.get() != NULL) {
+				if (ctx->job->IsFinished()) {
+					int needsUpdate = ctx->job->GetNeedsUpdate();
+					int jobErr = ctx->job->GetError();
+					ctx->job.reset();
+					if (jobErr != 0) {
+						ctx->controller->GetPlugin()->Notify(jobErr);
+						ctx->state = SYSUPCHK_STATE_DONE;
+					} else {
+						int err = ctx->controller->HandleCheckCompleted(needsUpdate);
+						if (err >= 0) {
+							ctx->state = SYSUPCHK_STATE_DIALOG;
+						} else {
+							ctx->controller->GetPlugin()->Notify(err);
+							ctx->state = SYSUPCHK_STATE_DONE;
+						}
+					}
+				}
+			} else {
+				ctx->controller->GetPlugin()->Notify(SYSUPCHK_ERR_INVALID_STATE);
+				ctx->state = SYSUPCHK_STATE_DONE;
+			}
+		} else {
+			ctx->state = SYSUPCHK_STATE_DONE;
+		}
+		break;
 	case SYSUPCHK_STATE_DIALOG:
 		if (ctx->stopRequested)
 			ctx->state = SYSUPCHK_STATE_DONE;
 		break;
-
-	case SYSUPCHK_STATE_CHECKING:
-		if (ctx->stopRequested || ctx->controller == NULL) {
-			ctx->state = SYSUPCHK_STATE_DONE;
-		} else if (ctx->job.get() == NULL) {
-			ctx->controller->GetPlugin()->Notify(SYSUPCHK_ERR_INVALID_STATE);
-			ctx->state = SYSUPCHK_STATE_DONE;
-		} else if (ctx->job->IsFinished()) {
-			int needsUpdate = ctx->job->GetNeedsUpdate();
-			int jobErr = ctx->job->GetError();
-			ctx->job.reset();
-			if (jobErr != 0) {
-				ctx->controller->GetPlugin()->Notify(jobErr);
-				ctx->state = SYSUPCHK_STATE_DONE;
-			} else {
-				int err = ctx->controller->HandleCheckCompleted(needsUpdate);
-				if (err >= 0) {
-					ctx->state = SYSUPCHK_STATE_DIALOG;
-				} else {
-					ctx->controller->GetPlugin()->Notify(err);
-					ctx->state = SYSUPCHK_STATE_DONE;
-				}
-			}
-		}
+	case SYSUPCHK_STATE_DONE:
 		break;
-
+	case SYSUPCHK_STATE_STOPPED:
+		break;
 	default:
 		break;
 	}
@@ -667,12 +677,12 @@ static int sysupchkStart(paf::Plugin *plugin)
 	if (paf::job::JobQueue::default_queue == NULL)
 		return SYSUPCHK_ERR_INVALID_STATE;
 
-	paf::common::SharedPtr<SceSysupChkJob> job(new SceSysupChkJob(controller));
-	s_sysupchkState->job = job;
+	s_sysupchkState->job = paf::common::SharedPtr<SceSysupChkJob>(
+		new SceSysupChkJob(s_sysupchkState->controller));
 	if (s_sysupchkState->job.get() == NULL)
 		return SYSUPCHK_ERR_NO_MEMORY;
 
-	paf::common::SharedPtr<paf::job::JobItem> baseJob(s_sysupchkState->job.get());
+	paf::common::SharedPtr<paf::job::JobItem> baseJob(s_sysupchkState->job);
 	err = paf::job::JobQueue::default_queue->Enqueue(baseJob);
 	if (err != 0)
 		return err;
@@ -720,8 +730,11 @@ static void sysupchkOnPluginDestroy(paf::Plugin *plugin)
 	if (plugin == NULL || s_sysupchkState == NULL)
 		return;
 
-	while (s_sysupchkState->job.get() != NULL && !s_sysupchkState->job->IsFinished())
-		paf::thread::Sleep(1);
+	if (s_sysupchkState->job.get() != NULL) {
+		do {
+			paf::thread::Sleep(1);
+		} while (!s_sysupchkState->job->IsFinished());
+	}
 
 	s_sysupchkState->job.reset();
 

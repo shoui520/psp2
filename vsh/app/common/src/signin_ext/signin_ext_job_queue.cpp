@@ -28,12 +28,10 @@ static JobQueue *s_jobQueue = NULL;
 
 void SigninExtJobQueueInit(void)
 {
-	Plugin *plugin = SigninExtGetPlugin();
-
-	s_heapAllocator = plugin->m_private_heap;
+	s_heapAllocator = SigninExtGetPlugin()->m_private_heap;
 	if (s_heapAllocator == NULL)
 		s_heapAllocator = GetGlobalHeapAllocator();
-	s_surfacePool = plugin->m_surface_pool;
+	s_surfacePool = SigninExtGetPlugin()->m_surface_pool;
 	s_jobQueue = new JobQueue("SceSigninExtJobQueue", NULL);
 	SigninExtHttpInit();
 }

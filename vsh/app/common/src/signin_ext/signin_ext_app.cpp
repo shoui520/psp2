@@ -215,34 +215,32 @@ SigninExtState *StateTermSession::NextState(int32_t result)
 /* ---- SigninExtApp ---- */
 
 SigninExtApp::SigninExtApp()
-	: m_mode(-1), m_idArg(NULL), m_pwArg(NULL),
-	  m_finishCallback(NULL), m_state(NULL), m_result(0)
+	: m_finishCallback(NULL), m_state(NULL), m_result(0)
 {
 	SigninExtEnvInit();
 	Plugin *plugin = SigninExtGetPlugin();
-	bool found = false;
+	bool found;
 
-	Plugin::Argument argMode = plugin->GetArg("mode", &found);
-	m_mode = (int32_t)argMode;
+	m_mode = (int32_t)plugin->GetArg("mode", &found);
 	if (!found)
 		m_mode = -1;
 
-	Plugin::Argument argId = plugin->GetArg("id", &found);
-	m_idArg = (wchar_t *)(intptr_t)(int32_t)argId;
+	m_idArg = (wchar_t *)(intptr_t)(int32_t)plugin->GetArg("id", &found);
 	if (!found)
 		m_idArg = NULL;
 
-	Plugin::Argument argPw = plugin->GetArg("pw", &found);
-	m_pwArg = (wchar_t *)(intptr_t)(int32_t)argPw;
+	m_pwArg = (wchar_t *)(intptr_t)(int32_t)plugin->GetArg("pw", &found);
 	if (!found)
 		m_pwArg = NULL;
 }
 
+#ifndef SIGNUP_SEPARATE_SHARED_DTORS
 SigninExtApp::~SigninExtApp()
 {
 	SigninExtPageCloseAll();
 	SigninExtEnvTerm();
 }
+#endif
 
 void SigninExtApp::CleanupModels(void)
 {
@@ -320,10 +318,11 @@ void SigninExtApp::Start(Callback1<int32_t> *callback)
 		return;
 	}
 
-	if (g_credentialsModel == NULL)
-		g_credentialsModel = new SignInCredentialsModel();
-	g_credentialsModel->m_credentials.m_id.AttachBuffer(m_idArg);
-	g_credentialsModel->m_credentials.m_password.AttachBuffer(m_pwArg);
+	SignInCredentialsModel *creds = g_credentialsModel;
+	if (creds == NULL)
+		creds = g_credentialsModel = new SignInCredentialsModel();
+	creds->m_credentials.m_id.AttachBuffer(m_idArg);
+	creds->m_credentials.m_password.AttachBuffer(m_pwArg);
 
 	switch (m_mode) {
 	case 0:
@@ -346,8 +345,9 @@ void SigninExtApp::Start(Callback1<int32_t> *callback)
 
 	Callback1<int32_t> *stepCb = new MemberCallback1<SigninExtApp, int32_t>(
 		this, &SigninExtApp::OnStateFinished);
-	m_state->CreateScene();
-	m_state->m_scene->Start(stepCb);
+	SigninExtState *state = m_state;
+	state->CreateScene();
+	state->m_scene->Start(stepCb);
 }
 
 void SigninExtApp::Abort(void)
@@ -374,15 +374,15 @@ void SigninExtApp::OnStateFinished(int32_t result, void *userData)
 		return;
 	}
 
-	if (m_state == NULL) {
+	if (next == NULL) {
 		m_result = result;
-		m_state = new StateTermSession();
+		next = m_state = new StateTermSession();
 	}
 
 	Callback1<int32_t> *stepCb = new MemberCallback1<SigninExtApp, int32_t>(
 		this, &SigninExtApp::OnStateFinished);
-	m_state->CreateScene();
-	m_state->m_scene->Start(stepCb);
+	next->CreateScene();
+	next->m_scene->Start(stepCb);
 }
 
 /* ---- Widget factory registration ---- */

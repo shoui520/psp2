@@ -16,8 +16,6 @@
 
 extern "C" {
 paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
-int32_t sceShellUtilInitEvents(int32_t version);
-int32_t SceShellUtil_5C5373B9(void);
 }
 
 using namespace paf;
@@ -28,6 +26,8 @@ using namespace paf::memory;
 
 void SignupHttpInit();
 void SignupHttpTerm();
+void SignupShellUtilInitEvents();
+void SignupShellUtilTermEvents();
 void SignupBxceInit();
 void SignupBxceTerm();
 
@@ -37,20 +37,19 @@ static JobQueue *s_jobQueue = NULL;
 
 void SignupJobQueueInit()
 {
-	Plugin *plugin = SignupPlugin::s_instance != NULL ? SignupPlugin::s_instance->m_plugin : NULL;
-	s_heapAllocator = plugin->m_private_heap;
+	s_heapAllocator = SignupPlugin::GetPlugin()->m_private_heap;
 	if (s_heapAllocator == NULL)
 		s_heapAllocator = GetGlobalHeapAllocator();
-	s_surfacePool = plugin->m_surface_pool;
+	s_surfacePool = SignupPlugin::GetPlugin()->m_surface_pool;
 	s_jobQueue = new JobQueue("SceSignupJobQueue", NULL);
 	SignupHttpInit();
 	SignupBxceInit();
-	sceShellUtilInitEvents(0);
+	SignupShellUtilInitEvents();
 }
 
 void SignupJobQueueTerm()
 {
-	SceShellUtil_5C5373B9();
+	SignupShellUtilTermEvents();
 	SignupBxceTerm();
 	SignupHttpTerm();
 	if (s_jobQueue != NULL) {

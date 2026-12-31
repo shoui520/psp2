@@ -4,6 +4,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <libbase64.h>
 #include <common/shared_ptr.h>
 #include <common/char_encoding.h>
@@ -44,9 +45,10 @@ struct SignupNsxMaterial {
 	int32_t langId;
 
 	SignupNsxMaterial()
-		: id(), url(), data(),
-		  lang(), upperAgeLimit(-1), ageLimit(-1), langId(-2)
+		: id(), url(), data(), lang(NULL),
+		  upperAgeLimit(-1), ageLimit(-1)
 	{
+		Reset();
 	}
 
 	void Reset()
@@ -64,11 +66,18 @@ struct SignupNsxMaterial {
 static int32_t GetAttrValue(const bXCe::AttributeList *attrList, const char *name,
 			    paf::string *outValue)
 {
-	const BxceAttr *attr = attrList->getAttribute(name, sce_paf_strlen(name));
+	const bXCe::Attr *attr = reinterpret_cast<const bXCe::Attr *>(
+		attrList->getAttribute(name, sce_paf_strlen(name)));
 	if (attr == NULL)
 		return SIGNUP_ERROR_NSX_NOT_FOUND;
-	outValue->assign(attr->value, attr->valueLength);
+	outValue->assign(attr->getValue(), attr->getValueLength());
 	return 0;
+}
+
+static inline int32_t IsAll(const paf::string &value)
+{
+	paf::string all("all");
+	return sce_paf_strcmp(value.c_str(), all.c_str());
 }
 
 class SignupNsxHandler : public bXCe::Sax::DocumentHandler {
@@ -101,7 +110,7 @@ public:
 	paf::string m_pendingCountryLang;
 	int32_t m_pendingCountryUpperAge;
 	int32_t m_pendingCountryAge;
-	paf::vector<int32_t> m_tagStack;
+	paf::vector<SignupNsxTag> m_tagStack;
 };
 
 SignupNsxHandler::SignupNsxHandler(int32_t targetSpcId)
@@ -109,7 +118,7 @@ SignupNsxHandler::SignupNsxHandler(int32_t targetSpcId)
 	  m_country(NULL),
 	  m_languageId(-1),
 	  m_userAge(-1),
-	  m_activeSpcId(0),
+	  m_pendingCountryLang(NULL),
 	  m_pendingCountryUpperAge(-1),
 	  m_pendingCountryAge(-1)
 {
@@ -120,9 +129,13 @@ SignupNsxHandler::SignupNsxHandler(int32_t targetSpcId)
 	rtc::DateTime now;
 	SignupPlugin::GetCurrentDateTime(&now);
 	int32_t nowYmd = now.year * 10000 + now.month * 100 + now.day;
-	int32_t birthYmd = region->m_birthDate.m_year.GetValue() * 10000
-			 + region->m_birthDate.m_month.GetValue() * 100
-			 + region->m_birthDate.m_day.GetValue();
+	SignupSpinFieldModel *field = &region->m_birthDate.m_day;
+	int32_t day = field->GetValue();
+	field = &region->m_birthDate.m_year;
+	int32_t year = field->GetValue();
+	field = &region->m_birthDate.m_month;
+	int32_t month = field->GetValue();
+	int32_t birthYmd = year * 10000 + month * 100 + day;
 	m_userAge = (nowYmd - birthYmd) / 10000;
 }
 
@@ -145,20 +158,22 @@ void SignupNsxHandler::HandleMtrlAttrs(const bXCe::AttributeList *attrList)
 	paf::string value;
 	if (GetAttrValue(attrList, "from", &value) < 0)
 		return;
-	rtc::Tick fromTick = 0;
+	rtc::Tick fromTick;
 	if (rtc::ParseRFC3339(&fromTick, value.c_str()) < 0)
 		return;
 
 	if (GetAttrValue(attrList, "until", &value) < 0)
 		return;
-	rtc::Tick untilTick = 0;
+	rtc::Tick untilTick;
 	if (rtc::ParseRFC3339(&untilTick, value.c_str()) < 0)
 		return;
 
-	rtc::Tick nowTick = 0;
+	rtc::Tick nowTick;
 	SignupPlugin::GetCurrentTick(&nowTick);
-	if (nowTick >= fromTick && nowTick <= untilTick)
-		GetAttrValue(attrList, "id", &m_pending.id);
+	if (nowTick < fromTick || nowTick > untilTick)
+		return;
+	if (GetAttrValue(attrList, "id", &m_pending.id) < 0)
+		return;
 }
 
 void SignupNsxHandler::HandleCntryAttrs(const bXCe::AttributeList *attrList)
@@ -215,7 +230,7 @@ int SignupNsxHandler::startElement(void *userData, const char *name, int length,
 	default:
 		break;
 	}
-	m_tagStack.push_back(tag);
+	m_tagStack.push_back(static_cast<SignupNsxTag>(tag));
 	return 0;
 }
 
@@ -226,17 +241,16 @@ void SignupNsxHandler::HandleLangChars(const char *ch, int length)
 
 	paf::string value;
 	value.assign(ch, static_cast<SceSize>(length));
-	if (sce_paf_strcmp(value.c_str(), "all") == 0) {
-		if (m_pending.langId < 0)
-			m_pending.langId = -1;
+	if (IsAll(value) != 0) {
+		int32_t langId = static_cast<int32_t>(sce_paf_strtol(value.c_str(), NULL, 0));
+		if (m_languageId != langId)
+			return;
+		m_pending.langId = langId;
 		return;
 	}
-
-	int32_t langId = static_cast<int32_t>(sce_paf_strtol(value.c_str(), NULL, 0));
-	if (m_languageId == langId)
-		m_pending.langId = langId;
+	if (m_pending.langId < 0)
+		m_pending.langId = -1;
 }
-
 int SignupNsxHandler::characters(void *userData, const char *ch, int length)
 {
 	(void)userData;
@@ -271,11 +285,13 @@ void SignupNsxHandler::CommitCountry()
 	if (m_pendingCountryLang.size() != 0 && m_pendingCountryAge >= 0) {
 		bool replace = true;
 		if (m_pending.lang.size() != 0 && m_pending.ageLimit >= 0) {
-			if (sce_paf_strcmp(m_pending.lang.c_str(), "all") != 0)
+			paf::string all("all");
+			bool notAll = sce_paf_strcmp(m_pending.lang.c_str(), all.c_str()) != 0;
+			if (notAll)
 				replace = false;
 		}
 		if (replace) {
-			bool countryMatches = (sce_paf_strcmp(m_pendingCountryLang.c_str(), "all") == 0)
+			bool countryMatches = IsAll(m_pendingCountryLang) == 0
 				|| m_country->EqualsCode(m_pendingCountryLang.c_str());
 			if (countryMatches && m_userAge >= m_pendingCountryAge) {
 				if (m_pendingCountryUpperAge < 0 || m_userAge <= m_pendingCountryUpperAge) {
@@ -318,15 +334,26 @@ int SignupNsxHandler::endElement(void *userData, const char *name, int length)
 		if (sce_paf_strncmp(name, "cntry", static_cast<SceSize>(length)) == 0)
 			CommitCountry();
 		break;
+	case 'd':
+		sce_paf_strncmp(name, "data", static_cast<SceSize>(length));
+		break;
+	case 'l':
+		sce_paf_strncmp(name, "lang", static_cast<SceSize>(length));
+		break;
 	case 'm':
 		if (sce_paf_strncmp(name, "mtrl", static_cast<SceSize>(length)) == 0)
 			CommitMaterial();
 		break;
+	case 's':
+		sce_paf_strncmp(name, "spc", static_cast<SceSize>(length));
+		break;
+	case 'u':
+		sce_paf_strncmp(name, "url", static_cast<SceSize>(length));
+		break;
 	default:
 		break;
 	}
-	if (m_tagStack.size() != 0)
-		m_tagStack.pop_back();
+	m_tagStack.pop_back();
 	return 0;
 }
 
@@ -334,43 +361,38 @@ bool SignupNsxHandler::ShouldAcceptMaterial(const SignupNsxMaterial &material)
 {
 	if (material.id.size() == 0)
 		return false;
-	return material.url.size() != 0
+	return material.lang.size() != 0
 		&& material.ageLimit >= 0
 		&& material.langId > -2;
 }
 
 /* ---- Helper: lowercase 2-letter country code for NSX URLs ---- */
 
-static void FormatCountryCodeLower(char out[4])
+static void FormatCountryCodeUpper(char out[4])
 {
 	const SignupCountryEntry *entry =
 		g_signupRegion->m_country.GetEntry(g_signupRegion->m_country.m_selectedIndex);
-	out[0] = '\0';
-	out[1] = '\0';
-	out[2] = '\0';
-	out[3] = '\0';
+	uint32_t packed = 0;
 	if (entry != NULL) {
 		const char *code = reinterpret_cast<const char *>(entry);
-		out[0] = static_cast<char>((code[0] | 0x20) & 0xDF);
-		out[1] = static_cast<char>((code[1] | 0x20) & 0xDF);
+		char *bytes = reinterpret_cast<char *>(&packed);
+		bytes[0] = code[0] | 0x20;
+		bytes[1] = code[1] | 0x20;
+		packed &= 0xDFDFDFDFU;
 	}
+	memcpy(out, &packed, sizeof(packed));
 }
 
 /* ---- SignupNsxJobBase ---- */
 
-SignupNsxJobBase::SignupNsxJobBase(SignupNsxClient *client, const char *url,
-				   Callback2<SignupHttpRequestJob *, int32_t> *callback)
-	: SignupHttpRequestJob(client, url, 0, 1, callback, "SceSignupNsx"),
+SignupNsxJobBase::SignupNsxJobBase(SignupNsxClient *client, uint32_t flags)
+	: SignupHttpRequestJob(client, NULL, 1, flags, NULL, "SceSignupNsx"),
 	  m_parser(NULL)
 {
 }
 
 SignupNsxJobBase::~SignupNsxJobBase()
 {
-	if (m_parser != NULL) {
-		delete static_cast<bXCe::Sax::Parser *>(m_parser);
-		m_parser = NULL;
-	}
 }
 
 int32_t SignupNsxJobBase::Run()
@@ -400,14 +422,13 @@ int32_t SignupNsxJobBase::Run()
 
 /* ---- SignupNsxRegTopJob ---- */
 
-SignupNsxRegTopJob::SignupNsxRegTopJob(SignupNsxClient *client,
-				       Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+SignupNsxRegTopJob::SignupNsxRegTopJob(SignupNsxClient *client, uint32_t flags,
 				       SignupNsxRegTopCallback *onComplete)
-	: SignupNsxJobBase(client, NULL, onHttpDone),
+	: SignupNsxJobBase(client, flags),
 	  m_onComplete(onComplete)
 {
 	char cc[4];
-	FormatCountryCodeLower(cc);
+	FormatCountryCodeUpper(cc);
 	const char *env = (SignupPlugin::s_instance != NULL)
 		? SignupPlugin::s_instance->m_npEnv.c_str()
 		: NULL;
@@ -439,42 +460,54 @@ void SignupNsxRegTopJob::OnFinished(int32_t result)
 int32_t SignupNsxRegTopJob::ParseResponse()
 {
 	SignupNsxHandler *handler = new SignupNsxHandler(SIGNUP_NSX_SPC_REGTOP);
-	if (handler == NULL)
-		return SIGNUP_ERROR_NSX_NOMEM;
-
-	bXCe::Sax::Parser *parser = static_cast<bXCe::Sax::Parser *>(m_parser);
-	int32_t ret = SIGNUP_ERROR_NOMEM;
-	if (parser != NULL) {
-		parser->setDocumentHandler(handler);
-		int32_t parseRet = parser->parse(
-			static_cast<const char *>(m_buffer->GetAddr()),
-			static_cast<int>(m_buffer->GetSize()), true);
-		ret = (parseRet < 0) ? parseRet : 0;
-	}
-
-	if (ret >= 0) {
-		if (handler->m_material.id.size() == 0) {
-			ret = SIGNUP_ERROR_NSX_NOT_FOUND;
+	int32_t ret = SIGNUP_ERROR_NSX_NOMEM;
+	if (handler != NULL) {
+		if (m_parser != NULL) {
+			static_cast<bXCe::Sax::Parser *>(m_parser)->setDocumentHandler(handler);
+			int32_t parseRet = static_cast<bXCe::Sax::Parser *>(m_parser)->parse(
+				static_cast<const char *>(m_buffer->GetAddr()),
+				static_cast<int>(m_buffer->GetSize()), true);
+			ret = (parseRet < 0) ? parseRet : 0;
 		} else {
-			m_materialId = handler->m_material.id;
-			m_materialUrl = handler->m_material.url;
+			ret = SIGNUP_ERROR_NO_PARSER;
+		}
+		if (ret >= 0) {
+			if (handler->m_material.id.size() != 0) {
+				m_materialId = handler->m_material.id;
+				ret = 0;
+			} else {
+				ret = SIGNUP_ERROR_NSX_NOT_FOUND;
+			}
+		}
+		if (ret >= 0) {
+			if (handler->m_material.id.size() != 0) {
+				m_materialUrl = handler->m_material.url;
+				ret = 0;
+			} else {
+				ret = SIGNUP_ERROR_NSX_NOT_FOUND;
+			}
 		}
 	}
-	delete handler;
+	if (handler != NULL)
+		delete handler;
 	return ret;
 }
 
 /* ---- SignupNsxEmailVerifyJob ---- */
 
 SignupNsxEmailVerifyJob::SignupNsxEmailVerifyJob(
-	SignupNsxClient *client,
-	Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+	SignupNsxClient *client, uint32_t flags,
 	Callback1<int32_t> *onComplete)
-	: SignupNsxJobBase(client, NULL, onHttpDone),
+	: SignupNsxJobBase(client, flags),
 	  m_onComplete(onComplete)
 {
+	const char *code = reinterpret_cast<const char *>(
+		g_signupRegion->m_country.GetEntry(g_signupRegion->m_country.m_selectedIndex));
 	char cc[4];
-	FormatCountryCodeLower(cc);
+	cc[0] = code[0] & 0xDF;
+	cc[1] = code[1] & 0xDF;
+	cc[2] = '\0';
+	cc[3] = '\0';
 	const char *env = (SignupPlugin::s_instance != NULL)
 		? SignupPlugin::s_instance->m_npEnv.c_str()
 		: NULL;
@@ -485,7 +518,7 @@ SignupNsxEmailVerifyJob::SignupNsxEmailVerifyJob(
 	m_url = paf::string(buf);
 }
 
-SignupNsxEmailVerifyJob::~SignupNsxEmailVerifyJob()
+inline SignupNsxEmailVerifyJob::~SignupNsxEmailVerifyJob()
 {
 	if (m_onComplete != NULL) {
 		delete m_onComplete;
@@ -506,41 +539,47 @@ void SignupNsxEmailVerifyJob::OnFinished(int32_t result)
 int32_t SignupNsxEmailVerifyJob::ParseResponse()
 {
 	SignupNsxHandler *handler = new SignupNsxHandler(SIGNUP_NSX_SPC_EMAILVERIFY);
-	if (handler == NULL)
-		return SIGNUP_ERROR_NSX_NOMEM;
-
-	bXCe::Sax::Parser *parser = static_cast<bXCe::Sax::Parser *>(m_parser);
-	int32_t ret = SIGNUP_ERROR_NOMEM;
-	if (parser != NULL) {
-		parser->setDocumentHandler(handler);
-		int32_t parseRet = parser->parse(
-			static_cast<const char *>(m_buffer->GetAddr()),
-			static_cast<int>(m_buffer->GetSize()), true);
-		ret = (parseRet < 0) ? parseRet : 0;
+	int32_t ret = SIGNUP_ERROR_NSX_NOMEM;
+	if (handler != NULL) {
+		if (m_parser != NULL) {
+			static_cast<bXCe::Sax::Parser *>(m_parser)->setDocumentHandler(handler);
+			int32_t parseRet = static_cast<bXCe::Sax::Parser *>(m_parser)->parse(
+				static_cast<const char *>(m_buffer->GetAddr()),
+				static_cast<int>(m_buffer->GetSize()), true);
+			ret = (parseRet < 0) ? parseRet : 0;
+		} else {
+			ret = SIGNUP_ERROR_NO_PARSER;
+		}
+		if (ret >= 0) {
+			if (handler->m_material.id.size() != 0) {
+				paf::string id = handler->m_material.id;
+				SignupPlugin::SetFlag(true);
+			} else {
+				SignupPlugin::SetFlag(false);
+			}
+			ret = 0;
+		}
 	}
-
-	if (ret >= 0) {
-		if (handler->m_material.id.size() != 0)
-			SignupPlugin::SetFlag(true);
-		else
-			SignupPlugin::SetFlag(false);
-		ret = 0;
-	}
-	delete handler;
+	if (handler != NULL)
+		delete handler;
 	return ret;
 }
 
 /* ---- SignupNsxLegalTextJob ---- */
 
 SignupNsxLegalTextJob::SignupNsxLegalTextJob(
-	SignupNsxClient *client,
-	Callback2<SignupHttpRequestJob *, int32_t> *onHttpDone,
+	SignupNsxClient *client, uint32_t flags,
 	Callback1<int32_t> *onComplete)
-	: SignupNsxJobBase(client, NULL, onHttpDone),
+	: SignupNsxJobBase(client, flags),
 	  m_onComplete(onComplete)
 {
+	const char *code = reinterpret_cast<const char *>(
+		g_signupRegion->m_country.GetEntry(g_signupRegion->m_country.m_selectedIndex));
 	char cc[4];
-	FormatCountryCodeLower(cc);
+	cc[0] = code[0] & 0xDF;
+	cc[1] = code[1] & 0xDF;
+	cc[2] = '\0';
+	cc[3] = '\0';
 	const char *modelStr = (paf::system::Model::GetType() == 1) ? "DC" : "VT";
 	const char *env = (SignupPlugin::s_instance != NULL)
 		? SignupPlugin::s_instance->m_npEnv.c_str()
@@ -552,7 +591,7 @@ SignupNsxLegalTextJob::SignupNsxLegalTextJob(
 	m_url = paf::string(buf);
 }
 
-SignupNsxLegalTextJob::~SignupNsxLegalTextJob()
+inline SignupNsxLegalTextJob::~SignupNsxLegalTextJob()
 {
 	if (m_onComplete != NULL) {
 		delete m_onComplete;
@@ -572,44 +611,54 @@ void SignupNsxLegalTextJob::OnFinished(int32_t result)
 
 int32_t SignupNsxLegalTextJob::ParseResponse()
 {
-	g_signupRegion->SetSubtitleUtf8(NULL);
+	SignupRegionModel *region = g_signupRegion;
+	region->SetSubtitleUtf8(NULL);
 
 	SignupNsxHandler *handler = new SignupNsxHandler(SIGNUP_NSX_SPC_LEGALTEXT);
-	if (handler == NULL)
-		return SIGNUP_ERROR_NSX_NOMEM;
-
-	bXCe::Sax::Parser *parser = static_cast<bXCe::Sax::Parser *>(m_parser);
-	int32_t ret = SIGNUP_ERROR_NOMEM;
-	if (parser != NULL) {
-		parser->setDocumentHandler(handler);
-		int32_t parseRet = parser->parse(
-			static_cast<const char *>(m_buffer->GetAddr()),
-			static_cast<int>(m_buffer->GetSize()), true);
-		ret = (parseRet < 0) ? parseRet : 0;
-	}
-
-	if (ret >= 0 && handler->m_material.id.size() != 0) {
-		paf::string encoded = handler->m_material.data;
-		uint32_t encLen = encoded.size();
-		uint32_t decCap = (encLen & ~3U) - (encLen >> 2) + 1;
-		char *decoded = new char[decCap];
-		if (decoded == NULL) {
-			ret = SIGNUP_ERROR_NSX_NOMEM;
+	int32_t ret = SIGNUP_ERROR_NSX_NOMEM;
+	if (handler != NULL) {
+		if (m_parser != NULL) {
+			static_cast<bXCe::Sax::Parser *>(m_parser)->setDocumentHandler(handler);
+			int32_t parseRet = static_cast<bXCe::Sax::Parser *>(m_parser)->parse(
+				static_cast<const char *>(m_buffer->GetAddr()),
+				static_cast<int>(m_buffer->GetSize()), true);
+			ret = (parseRet < 0) ? parseRet : 0;
 		} else {
-			int32_t decRet = sceBase64Decoder(decoded, encoded.c_str(), encLen);
-			if (decRet >= 0) {
-				g_signupRegion->SetSubtitleUtf8(decoded);
-				ret = 0;
-			} else {
-				ret = decRet;
+			ret = SIGNUP_ERROR_NO_PARSER;
+		}
+		if (ret >= 0) {
+			char *decoded = NULL;
+			{
+				paf::string id;
+				if (handler->m_material.id.size() != 0) {
+					id = handler->m_material.id;
+					paf::string encoded;
+					if (handler->m_material.id.size() != 0) {
+						encoded = handler->m_material.data;
+						uint32_t encLen = encoded.size();
+						decoded = new char[(encLen & ~3U) - (encLen >> 2) + 1];
+						if (decoded != NULL) {
+							int32_t decRet = sceBase64Decoder(decoded, encoded.c_str(), encLen);
+							if (decRet >= 0) {
+								region->SetSubtitleUtf8(decoded);
+								ret = 0;
+							} else {
+								ret = decRet;
+							}
+						} else {
+							ret = SIGNUP_ERROR_NSX_NOMEM;
+						}
+					}
+				}
 			}
-			delete[] decoded;
+			if (decoded != NULL)
+				delete[] decoded;
 		}
 	}
-	delete handler;
+	if (handler != NULL)
+		delete handler;
 	return ret;
 }
-
 /* ---- SignupNsxClient ---- */
 
 SignupNsxClient::SignupNsxClient(JobQueue *queue) : SignupHttpClient(queue)
@@ -622,24 +671,24 @@ SignupNsxClient::~SignupNsxClient()
 
 void SignupNsxClient::FetchRegTop(SignupNsxRegTopCallback *onComplete)
 {
-	SignupNsxRegTopJob *job = new SignupNsxRegTopJob(this, NULL, onComplete);
-	SharedPtr<JobItem> item(static_cast<JobItem *>(job));
+	SignupNsxRegTopJob *job = new SignupNsxRegTopJob(this, m_responseMode, onComplete);
+	SharedPtr<JobItem> item(job);
 	m_activeJobs.push_back(item);
 	m_jobQueue->Enqueue(item);
 }
 
 void SignupNsxClient::FetchEmailVerify(Callback1<int32_t> *onComplete)
 {
-	SignupNsxEmailVerifyJob *job = new SignupNsxEmailVerifyJob(this, NULL, onComplete);
-	SharedPtr<JobItem> item(static_cast<JobItem *>(job));
+	SignupNsxEmailVerifyJob *job = new SignupNsxEmailVerifyJob(this, m_responseMode, onComplete);
+	SharedPtr<JobItem> item(job);
 	m_activeJobs.push_back(item);
 	m_jobQueue->Enqueue(item);
 }
 
 void SignupNsxClient::FetchLegalText(Callback1<int32_t> *onComplete)
 {
-	SignupNsxLegalTextJob *job = new SignupNsxLegalTextJob(this, NULL, onComplete);
-	SharedPtr<JobItem> item(static_cast<JobItem *>(job));
+	SignupNsxLegalTextJob *job = new SignupNsxLegalTextJob(this, m_responseMode, onComplete);
+	SharedPtr<JobItem> item(job);
 	m_activeJobs.push_back(item);
 	m_jobQueue->Enqueue(item);
 }

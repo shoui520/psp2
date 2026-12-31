@@ -17,7 +17,7 @@ using namespace paf;
 
 extern "C" {
 int32_t SceNpCommerce2_34CDA223(int32_t fieldType, const wchar_t *str, uint32_t *outBits);
-int32_t SceNpCommerce2_9FB0D052(void *out);
+int32_t SceNpCommerce2_9FB0D052(void *out, const char *data, int32_t size);
 int32_t SceNpCommerce2_16FE6A6E(const void *list, uint32_t index, void *out);
 int32_t SceNpCommerce2_5E7B03D8(const void *list, uint32_t index, void *out);
 int32_t SceNpCommerce2_AEB340A6(const void *rawInfo, void *out);
@@ -55,6 +55,11 @@ extern void SignupCountryTableClear();
 #define RCO_MSG_OTHER_NOTIFY_ALT	0x98988AC0U
 #define RCO_MSG_RECEIVE_NOTIFY		0x269D6E9AU
 #define RCO_MSG_NOT_RECEIVE_NOTIFY	0x32A8B2EBU
+
+#define COUNTRY_CODE_JP			0x0000706AU
+#define COUNTRY_CODE_KR			0x0000726BU
+#define COUNTRY_CODE_US			0x00007375U
+#define COUNTRY_CODE_CA			0x00006163U
 
 /* Binary layouts verified from IDA disassembly of SceNpCommerce2 calls */
 struct NpCommercePostalInfo {
@@ -149,21 +154,19 @@ SignupAuthModel *g_signupAuth = NULL;
 SignupAuthModel *g_signupAuthBackup = NULL;
 
 int32_t g_addressFormatIndex = 0;
-bool g_useJpNameOrder = false;
+int32_t g_useJpNameOrder = 0;
 bool g_postalCodeEnabled = false;
 int32_t g_optInMode = 0;
 int32_t g_postalInputMode = 3;
 bool g_requirePostalCode = false;
 bool g_hideGender = true;
 
-static paf::vector<SignupCardTypeEntry> s_cardTypes;
+static paf::vector<SignupCardTypeEntry> s_cardTypes((paf::allocator<SignupCardTypeEntry>()));
 static int32_t s_cachedCurrentYear = 0;
 
-static bool IsCurrentCountryCode(const char *twoChar)
+static bool IsCurrentCountryCode(const SignupRegionModel *region, uint32_t code)
 {
-	if (g_signupRegion == NULL)
-		return false;
-	return g_signupRegion->m_country.EqualsCode(twoChar);
+	return region->m_country.EqualsCodeRaw(&code);
 }
 
 int32_t SignupGetCurrentYearCached()
@@ -182,10 +185,13 @@ int32_t SignupGetCurrentYearCached()
 /* ---- TextInputField (20B = 0x14, matching 0x81040fd0 / signin_ext_eula.cpp) ---- */
 
 TextInputField::TextInputField(const TextInputField &other)
-	: m_maxLen(other.m_maxLen), m_length(other.m_length), m_fieldType(other.m_fieldType)
 {
-	m_buf = new wchar_t[m_maxLen + 1];
-	sce_paf_memcpy(m_buf, other.m_buf, (m_maxLen + 1) * sizeof(wchar_t));
+	int32_t maxLen = other.m_maxLen;
+	m_maxLen = maxLen;
+	m_length = other.m_length;
+	m_fieldType = other.m_fieldType;
+	m_buf = new wchar_t[maxLen + 1];
+	sce_paf_memcpy(m_buf, other.m_buf, (maxLen + 1) * sizeof(wchar_t));
 }
 
 /* ---- SignInIdField ---- */
@@ -550,11 +556,14 @@ int32_t GenderModel::GetCount()
 
 const wchar_t *GenderModel::GetLabel(int32_t index)
 {
-	if (index == 1)
+	switch (index) {
+	case 1:
 		return SignupGetString(IDParam("", RCO_MSG_MALE));
-	if (index == 2)
+	case 2:
 		return SignupGetString(IDParam("", RCO_MSG_FEMALE));
-	return SignupGetString(IDParam("", RCO_MSG_VALUE_NONE));
+	default:
+		return SignupGetString(IDParam("", RCO_MSG_VALUE_NONE));
+	}
 }
 
 void GenderModel::SetSelectedIndex(int32_t index)
@@ -565,11 +574,27 @@ void GenderModel::SetSelectedIndex(int32_t index)
 	m_status = 1;
 }
 
+void GenderModel::SetServerError(int32_t errorCode)
+{
+	m_status = (errorCode < 0);
+}
+
 int32_t GenderModel::LoadFromCommerce(const void *rawInfo)
 {
 	const NpCommerceGenderInfo *info = static_cast<const NpCommerceGenderInfo *>(rawInfo);
-	if (info->gender <= 2)
-		SetSelectedIndex(static_cast<int32_t>(info->gender));
+	switch (info->gender) {
+	case 0:
+		SetSelectedIndex(0);
+		break;
+	case 1:
+		SetSelectedIndex(1);
+		break;
+	case 2:
+		SetSelectedIndex(2);
+		break;
+	default:
+		break;
+	}
 	return 0;
 }
 
@@ -582,36 +607,32 @@ const wchar_t *AddressListFieldBase::GetText() const
 void AddressListFieldBase::GetUtf8(paf::string *out) const
 {
 	ListModel *list = const_cast<AddressListFieldBase *>(this)->GetListModel();
-	const char *code = NULL;
-	if (m_fieldId == 4)
-		code = static_cast<CityListModel *>(list)->GetCode(list->m_selectedIndex);
-	else if (m_fieldId == 3)
-		code = static_cast<StateListModel *>(list)->GetCode(list->m_selectedIndex);
-	*out = (code != NULL) ? code : "";
+	const char *code = static_cast<StateListModel *>(list)->GetCode(list->m_selectedIndex);
+	size_t length = (code != NULL) ? sce_paf_strlen(code) : 0;
+	out->assign(code, length);
 }
 
 bool AddressListFieldBase::IsEmpty() const
 {
-	return const_cast<AddressListFieldBase *>(this)->GetListModel()->m_selectedIndex < 0;
+	bool empty = false;
+	ListModel *list = const_cast<AddressListFieldBase *>(this)->GetListModel();
+	if (list->m_selectedIndex < 0)
+		empty = true;
+	return empty;
 }
 
 void AddressListFieldBase::SelectByCode(const char *code)
 {
 	if (code == NULL)
 		return;
-	ListModel *list = GetListModel();
-	if (list == NULL)
-		return;
-	int32_t count = list->GetCount();
-	for (int32_t i = 0; i < count; ++i) {
-		const char *entryCode = NULL;
-		if (m_fieldId == 4)
-			entryCode = static_cast<CityListModel *>(list)->GetCode(i);
-		else if (m_fieldId == 3)
-			entryCode = static_cast<StateListModel *>(list)->GetCode(i);
-		if (entryCode != NULL && sce_paf_strcmp(entryCode, code) == 0) {
-			SelectIndex(i);
-			break;
+	int32_t count = GetListModel()->GetCount();
+	if (count > 0) {
+		for (int32_t i = 0; i < count; ++i) {
+			const char *entryCode = static_cast<StateListModel *>(GetListModel())->GetCode(i);
+			if (sce_paf_strcmp(entryCode, code) == 0) {
+				SelectIndex(i);
+				return;
+			}
 		}
 	}
 }
@@ -633,14 +654,16 @@ bool AddressTextField::IsEmpty() const
 
 void AddressStateField::SelectIndex(int32_t index)
 {
-	if (index < 0 || index >= m_state.GetCount())
+	ListModel *list = &m_state;
+	if (index < 0 || index >= list->GetCount())
 		index = -1;
 	m_state.m_selectedIndex = index;
 }
 
 void AddressCityField::SelectIndex(int32_t index)
 {
-	if (index < 0 || index >= m_city.GetCount())
+	ListModel *list = &m_city;
+	if (index < 0 || index >= list->GetCount())
 		index = -1;
 	m_city.m_selectedIndex = index;
 }
@@ -649,18 +672,14 @@ AddressModel::AddressModel()
 	: m_status(2),
 	  m_error(0)
 {
-	for (int32_t i = 0; i < 7; ++i)
-		m_fields[i] = NULL;
 	InitFields();
 }
 
 AddressModel::~AddressModel()
 {
-	m_activeFields.clear();
 	for (int32_t i = 0; i < 7; ++i) {
 		if (m_fields[i] != NULL) {
 			delete m_fields[i];
-			m_fields[i] = NULL;
 		}
 	}
 }
@@ -720,7 +739,7 @@ void AddressModel::SetTextUtf8(int32_t fieldIndex, const char *utf8)
 void AddressModel::SetAllUtf8(const char *line1, const char *line2, const char *line3,
 			      const char *city, const char *state, const char *postalCode)
 {
-	for (int32_t i = 0; i < 6; ++i) {
+	for (int32_t i = 0; i <= 5; ++i) {
 		if (!m_fields[i]->IsEmpty())
 			return;
 	}
@@ -728,34 +747,50 @@ void AddressModel::SetAllUtf8(const char *line1, const char *line2, const char *
 	SetTextUtf8(1, line2);
 	SetTextUtf8(2, line3);
 
-	if (m_fields[4] != NULL) {
-		if (m_fields[4]->m_kind == ADDR_FIELD_TEXT) {
-			static_cast<AddressTextField *>(m_fields[4])->m_text.SetUtf8(state);
+	AddressFieldBase *stateField = m_fields[4];
+	if (stateField != NULL) {
+		switch (stateField->m_kind) {
+		case ADDR_FIELD_TEXT:
+			static_cast<AddressTextField *>(stateField)->m_text.SetUtf8(state);
 			m_status = m_fields[0]->IsEmpty() ? 2 : 1;
 			m_error = 0;
-		} else if (m_fields[4]->m_kind == ADDR_FIELD_LIST) {
-			AddressListFieldBase *stateList = static_cast<AddressListFieldBase *>(m_fields[4]);
-			stateList->SelectByCode(state);
-			if (m_fields[4]->m_fieldId == 4 && m_fields[3]->m_kind == ADDR_FIELD_LIST) {
-				int32_t sel = stateList->GetListModel()->m_selectedIndex;
-				static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(sel);
+			break;
+		case ADDR_FIELD_LIST:
+			static_cast<AddressListFieldBase *>(stateField)->SelectByCode(state);
+			if (stateField->m_fieldId == 4) {
+				int32_t selected = static_cast<AddressListFieldBase *>(stateField)->GetListModel()->m_selectedIndex;
+				if (m_fields[3]->m_kind == ADDR_FIELD_LIST)
+					static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(selected);
 			}
+			break;
+		default:
+			break;
 		}
 	}
 
-	if (m_fields[3] != NULL) {
-		if (m_fields[3]->m_kind == ADDR_FIELD_TEXT) {
-			static_cast<AddressTextField *>(m_fields[3])->m_text.SetUtf8(city);
+	AddressFieldBase *cityField = m_fields[3];
+	if (cityField != NULL) {
+		switch (cityField->m_kind) {
+		case ADDR_FIELD_TEXT:
+			static_cast<AddressTextField *>(cityField)->m_text.SetUtf8(city);
 			m_status = m_fields[0]->IsEmpty() ? 2 : 1;
 			m_error = 0;
-		} else if (m_fields[3]->m_kind == ADDR_FIELD_LIST) {
-			static_cast<AddressListFieldBase *>(m_fields[3])->SelectByCode(city);
+			break;
+		case ADDR_FIELD_LIST:
+			static_cast<AddressListFieldBase *>(cityField)->SelectByCode(city);
+			if (cityField->m_fieldId == 4) {
+				int32_t selected = static_cast<AddressListFieldBase *>(cityField)->GetListModel()->m_selectedIndex;
+				if (m_fields[3]->m_kind == ADDR_FIELD_LIST)
+					static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(selected);
+			}
+			break;
+		default:
+			break;
 		}
 	}
 
 	SetTextUtf8(5, postalCode);
 }
-
 int32_t AddressModel::LoadFromAccountInfo(const void *rawInfo)
 {
 	const NpCommerceAccountInfo *info = static_cast<const NpCommerceAccountInfo *>(rawInfo);
@@ -772,35 +807,52 @@ int32_t AddressModel::LoadFromBillingInfo(const void *rawInfo)
 	return 0;
 }
 
-int32_t AddressModel::LoadFromCurrentPostal()
+int32_t AddressModel::LoadFromCurrentPostal(const char *data, int32_t size)
 {
 	NpCommercePostalInfo info;
-	int32_t ret = SceNpCommerce2_9FB0D052(&info);
+	int32_t ret = SceNpCommerce2_9FB0D052(&info, data, size);
 	if (ret < 0)
 		return ret;
 
 	SetTextUtf8(0, info.line1);
-	if (m_fields[4] != NULL) {
-		if (m_fields[4]->m_kind == ADDR_FIELD_TEXT) {
-			static_cast<AddressTextField *>(m_fields[4])->m_text.SetUtf8(info.city);
+	AddressFieldBase *stateField = m_fields[4];
+	if (stateField != NULL) {
+		switch (stateField->m_kind) {
+		case ADDR_FIELD_TEXT:
+			static_cast<AddressTextField *>(stateField)->m_text.SetUtf8(info.city);
 			m_status = m_fields[0]->IsEmpty() ? 2 : 1;
 			m_error = 0;
-		} else if (m_fields[4]->m_kind == ADDR_FIELD_LIST) {
-			AddressListFieldBase *stateList = static_cast<AddressListFieldBase *>(m_fields[4]);
-			stateList->SelectByCode(info.city);
-			if (m_fields[3]->m_kind == ADDR_FIELD_LIST) {
-				int32_t sel = stateList->GetListModel()->m_selectedIndex;
-				static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(sel);
+			break;
+		case ADDR_FIELD_LIST:
+			static_cast<AddressListFieldBase *>(stateField)->SelectByCode(info.city);
+			if (stateField->m_fieldId == 4) {
+				int32_t selected = static_cast<AddressListFieldBase *>(stateField)->GetListModel()->m_selectedIndex;
+				if (m_fields[3]->m_kind == ADDR_FIELD_LIST)
+					static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(selected);
 			}
+			break;
+		default:
+			break;
 		}
 	}
-	if (m_fields[3] != NULL) {
-		if (m_fields[3]->m_kind == ADDR_FIELD_TEXT) {
-			static_cast<AddressTextField *>(m_fields[3])->m_text.SetUtf8(info.state);
+	AddressFieldBase *cityField = m_fields[3];
+	if (cityField != NULL) {
+		switch (cityField->m_kind) {
+		case ADDR_FIELD_TEXT:
+			static_cast<AddressTextField *>(cityField)->m_text.SetUtf8(info.state);
 			m_status = m_fields[0]->IsEmpty() ? 2 : 1;
 			m_error = 0;
-		} else if (m_fields[3]->m_kind == ADDR_FIELD_LIST) {
-			static_cast<AddressListFieldBase *>(m_fields[3])->SelectByCode(info.state);
+			break;
+		case ADDR_FIELD_LIST:
+			static_cast<AddressListFieldBase *>(cityField)->SelectByCode(info.state);
+			if (cityField->m_fieldId == 4) {
+				int32_t selected = static_cast<AddressListFieldBase *>(cityField)->GetListModel()->m_selectedIndex;
+				if (m_fields[3]->m_kind == ADDR_FIELD_LIST)
+					static_cast<AddressCityField *>(m_fields[3])->m_city.BindState(selected);
+			}
+			break;
+		default:
+			break;
 		}
 	}
 	return 0;
@@ -825,7 +877,7 @@ PostalCodeModel::PostalCodeModel()
 	  m_status(2),
 	  m_error(0)
 {
-	if (g_postalCodeEnabled && g_signupRegion != NULL)
+	if (g_postalCodeEnabled)
 		SetFromBirthDate(g_signupRegion->m_birthDate);
 	else
 		m_status = 0;
@@ -835,11 +887,15 @@ void PostalCodeModel::SetFromBirthDate(const SignupBirthDateModel &birthDate)
 {
 	if (birthDate.m_status == 2)
 		return;
-	int32_t yy = const_cast<SignupYearField &>(birthDate.m_year).GetValue() % 100;
-	int32_t mm = const_cast<SignupMonthField &>(birthDate.m_month).GetValue();
-	int32_t dd = const_cast<SignupDayField &>(birthDate.m_day).GetValue();
 	wchar_t buf[8];
-	sce_paf_swprintf(buf, 7, L"%02d%02d%02d", yy, mm, dd);
+	const wchar_t *format = L"%02d%02d%02d";
+	SignupSpinFieldModel *year = const_cast<SignupYearField *>(&birthDate.m_year);
+	int32_t yy = year->GetValue() % 100;
+	SignupSpinFieldModel *month = const_cast<SignupMonthField *>(&birthDate.m_month);
+	int32_t mm = month->GetValue();
+	SignupSpinFieldModel *day = const_cast<SignupDayField *>(&birthDate.m_day);
+	int32_t dd = day->GetValue();
+	sce_paf_swprintf(buf, 7, format, yy, mm, dd);
 	m_birthCode.SetWide(buf);
 	if (m_status == 0)
 		m_status = 1;
@@ -894,7 +950,8 @@ void PostalCodeModel::MarkDirtyIfValid()
 OptInModel::OptInModel()
 	: m_status(1)
 {
-	m_entries[0].m_enabled = IsCurrentCountryCode("us");
+	SignupRegionModel *region = g_signupRegion;
+	m_entries[0].m_enabled = IsCurrentCountryCode(region, COUNTRY_CODE_US);
 	m_entries[1].m_enabled = false;
 }
 
@@ -905,61 +962,73 @@ int32_t OptInModel::GetEntryCount()
 
 uint32_t OptInModel::GetSectionTitleRcoId()
 {
+	SignupRegionModel *region = g_signupRegion;
 	if (g_optInMode == 2)
 		return RCO_MSG_OPTIN_SCEE;
-	if (IsCurrentCountryCode("jp"))
+	if (IsCurrentCountryCode(region, COUNTRY_CODE_JP))
 		return RCO_MSG_OPTIN_JP;
-	if (g_signupRegion != NULL && g_signupRegion->m_regionType == 2)
+	if (region->m_regionType == 2)
 		return RCO_MSG_OPTIN_ALT;
 	return RCO_MSG_OPTIN_DEFAULT;
 }
 
 uint32_t OptInModel::GetYesLabelRcoId(int32_t index)
 {
-	if (index == 0) {
+	SignupRegionModel *region = g_signupRegion;
+	switch (index) {
+	case 0:
 		if (g_optInMode == 2)
 			return RCO_MSG_OPTIN_YES_PSN_SCEE;
-		if (IsCurrentCountryCode("jp"))
+		if (IsCurrentCountryCode(region, COUNTRY_CODE_JP))
 			return RCO_MSG_OPTIN_YES_PSN_JP;
-		if (IsCurrentCountryCode("kr"))
+		if (IsCurrentCountryCode(region, COUNTRY_CODE_KR))
 			return RCO_MSG_OPTIN_YES_PSN_KR;
-		if (IsCurrentCountryCode("us") || IsCurrentCountryCode("ca"))
+		if (IsCurrentCountryCode(region, COUNTRY_CODE_US) ||
+		    IsCurrentCountryCode(region, COUNTRY_CODE_CA))
 			return RCO_MSG_OPTIN_YES_PSN_USCA;
-		if (g_signupRegion != NULL && g_signupRegion->m_regionType == 2)
+		if (region->m_regionType == 2)
 			return RCO_MSG_OPTIN_YES_PSN_ALT;
 		return RCO_MSG_OPTIN_YES_PSN;
+	case 1:
+		if (g_optInMode != 1) {
+			if (g_optInMode == 2)
+				return RCO_MSG_OPTIN_YES_PARTNER_SCEE;
+			if (region->m_regionType == 2)
+				return RCO_MSG_OPTIN_YES_PARTNER_ALT;
+			return RCO_MSG_OPTIN_YES_PARTNER;
+		}
+		return 0;
+	default:
+		return 0;
 	}
-	if (index == 1 && g_optInMode != 1) {
-		if (g_optInMode == 2)
-			return RCO_MSG_OPTIN_YES_PARTNER_SCEE;
-		if (g_signupRegion != NULL && g_signupRegion->m_regionType == 2)
-			return RCO_MSG_OPTIN_YES_PARTNER_ALT;
-		return RCO_MSG_OPTIN_YES_PARTNER;
-	}
-	return 0;
 }
 
 uint32_t OptInModel::GetOptionTitleRcoId(int32_t index)
 {
-	if (index == 0) {
+	SignupRegionModel *region = g_signupRegion;
+	switch (index) {
+	case 0:
 		if (g_optInMode == 2)
 			return RCO_MSG_PSN_NOTIFY_SCEE;
-		if (IsCurrentCountryCode("jp"))
+		if (IsCurrentCountryCode(region, COUNTRY_CODE_JP))
 			return RCO_MSG_PSN_NOTIFY_JP;
-		if (IsCurrentCountryCode("kr"))
+		if (IsCurrentCountryCode(region, COUNTRY_CODE_KR))
 			return RCO_MSG_PSN_NOTIFY_KR;
-		if (g_signupRegion != NULL && g_signupRegion->m_regionType == 2)
+		if (region->m_regionType == 2)
 			return RCO_MSG_PSN_NOTIFY_ALT;
 		return RCO_MSG_PSN_NOTIFY;
+	case 1:
+		if (g_optInMode != 1) {
+			if (g_optInMode == 2)
+				return RCO_MSG_OTHER_NOTIFY_SCEE;
+			if (region->m_regionType == 2)
+				return RCO_MSG_OTHER_NOTIFY_ALT;
+			return RCO_MSG_OTHER_NOTIFY;
+		}
+		return 0;
+	default:
+		return 0;
 	}
-	if (index == 1 && g_optInMode != 1) {
-		if (g_optInMode == 2)
-			return RCO_MSG_OTHER_NOTIFY_SCEE;
-		if (g_signupRegion != NULL && g_signupRegion->m_regionType == 2)
-			return RCO_MSG_OTHER_NOTIFY_ALT;
-		return RCO_MSG_OTHER_NOTIFY;
-	}
-	return 0;
 }
 
 int32_t OptInModel::LoadFromCommerce(const void *rawInfo)
@@ -987,11 +1056,15 @@ int32_t OptInModel::GetSelectionValue(int32_t index) const
 
 const wchar_t *OptInModel::GetSelectionLabel(int32_t index) const
 {
-	if (index < 0 || index >= GetEntryCount())
+	if (index < 0)
 		return NULL;
-	uint32_t rcoId = m_entries[index].m_enabled
-		? RCO_MSG_RECEIVE_NOTIFY : RCO_MSG_NOT_RECEIVE_NOTIFY;
-	return SignupGetString(IDParam("", rcoId));
+	int32_t count = (g_optInMode == 1) ? 1 : 2;
+	if (index >= count)
+		return NULL;
+	if (m_entries[index].m_enabled) {
+		return SignupGetString(IDParam("", RCO_MSG_RECEIVE_NOTIFY));
+	}
+	return SignupGetString(IDParam("", RCO_MSG_NOT_RECEIVE_NOTIFY));
 }
 
 void OptInModel::SetEnabled(int32_t index, bool enabled)
@@ -1009,22 +1082,44 @@ void SignupCardTypesClear()
 	s_cardTypes.clear();
 }
 
-static int32_t LoadCardTypesCommon(const void *rawList, bool billing)
+static int32_t LoadCardTypesCommon(const void *rawList)
 {
 	const NpCommerceCardTypeList *list = static_cast<const NpCommerceCardTypeList *>(rawList);
-	SignupCardTypesClear();
+	s_cardTypes.clear();
 	for (uint32_t i = 0; i < list->count; ++i) {
 		NpCommerceCardTypeEntry raw;
-		int32_t ret = billing
-			? SceNpCommerce2_16FE6A6E(list, i, &raw)
-			: SceNpCommerce2_5E7B03D8(list, i, &raw);
+		int32_t ret = SceNpCommerce2_5E7B03D8(list, i, &raw);
 		if (ret < 0)
 			return ret;
 
 		SignupCardTypeEntry entry;
-		entry.code = (raw.code != NULL) ? raw.code : "";
+		entry.code.assign(raw.code, raw.code != NULL ? sce_paf_strlen(raw.code) : 0);
 		paf::common::Utf8ToUtf16(raw.name, &entry.name);
-		entry.image = (raw.image != NULL) ? raw.image : "";
+		entry.image.assign(raw.image, raw.image != NULL ? sce_paf_strlen(raw.image) : 0);
+		if (sce_paf_strcmp(raw.name, "Maestro") == 0 ||
+		    sce_paf_strcmp(raw.name, "Solo") == 0)
+			entry.securityType = 2;
+		else
+			entry.securityType = 1;
+		s_cardTypes.push_back(entry);
+	}
+	return 0;
+}
+
+static int32_t LoadCardTypesBilling(const void *rawList)
+{
+	const NpCommerceCardTypeList *list = static_cast<const NpCommerceCardTypeList *>(rawList);
+	s_cardTypes.clear();
+	for (uint32_t i = 0; i < list->count; ++i) {
+		NpCommerceCardTypeEntry raw;
+		int32_t ret = SceNpCommerce2_16FE6A6E(list, i, &raw);
+		if (ret < 0)
+			return ret;
+
+		SignupCardTypeEntry entry;
+		entry.code.assign(raw.code, raw.code != NULL ? sce_paf_strlen(raw.code) : 0);
+		paf::common::Utf8ToUtf16(raw.name, &entry.name);
+		entry.image.assign(raw.image, raw.image != NULL ? sce_paf_strlen(raw.image) : 0);
 		if (sce_paf_strcmp(raw.name, "Maestro") == 0 ||
 		    sce_paf_strcmp(raw.name, "Solo") == 0)
 			entry.securityType = 2;
@@ -1037,12 +1132,12 @@ static int32_t LoadCardTypesCommon(const void *rawList, bool billing)
 
 int32_t SignupCardTypesLoadBilling(const void *rawList)
 {
-	return LoadCardTypesCommon(rawList, true);
+	return LoadCardTypesBilling(rawList);
 }
 
 int32_t SignupCardTypesLoadReg(const void *rawList)
 {
-	return LoadCardTypesCommon(rawList, false);
+	return LoadCardTypesCommon(rawList);
 }
 
 int32_t CardTypeModel::GetCount()
@@ -1068,13 +1163,15 @@ const char *CardTypeModel::GetImage(int32_t index)
 {
 	if (index < 0 || index >= GetCount())
 		return NULL;
+	if (s_cardTypes[index].image.size() == 0)
+		return NULL;
 	return s_cardTypes[index].image.c_str();
 }
 
 int32_t CardTypeModel::GetSecurityType(int32_t index)
 {
 	if (index < 0 || index >= GetCount())
-		return -1;
+		return 0;
 	return s_cardTypes[index].securityType;
 }
 
@@ -1082,10 +1179,16 @@ int32_t CardTypeModel::GetSecurityType(int32_t index)
 
 void CardDateField::SetField(int32_t fieldIndex, int32_t value)
 {
-	if (fieldIndex == 0)
+	switch (fieldIndex) {
+	case 0:
 		m_year.SetValue(value);
-	else if (fieldIndex == 1)
+		break;
+	case 1:
 		m_month.SetValue(value);
+		break;
+	default:
+		break;
+	}
 }
 
 void CardDateField::CopyFrom(const CardDateField &src)
@@ -1097,10 +1200,10 @@ void CardDateField::CopyFrom(const CardDateField &src)
 paf::wstring CardDateField::Format() const
 {
 	wchar_t buf[10];
-	const wchar_t *m = const_cast<SignupMonthField &>(m_month).FormatValue(
-		const_cast<SignupMonthField &>(m_month).GetValue());
-	const wchar_t *y = const_cast<SignupYearField &>(m_year).FormatValue(
-		const_cast<SignupYearField &>(m_year).GetValue());
+	SignupSpinFieldModel *month = const_cast<SignupMonthField *>(&m_month);
+	SignupSpinFieldModel *year = const_cast<SignupYearField *>(&m_year);
+	const wchar_t *m = month->FormatValue(month->m_value);
+	const wchar_t *y = year->FormatValue(year->m_value);
 	sce_paf_swprintf(buf, 10, L"%s / %s", m, y);
 	return paf::wstring(buf);
 }
@@ -1156,15 +1259,24 @@ void CreditCardModel::SetTextField(int32_t fieldIndex, const wchar_t *wide)
 
 void CreditCardModel::SetCardType(int32_t fieldIndex, int32_t index)
 {
-	(void)fieldIndex;
+	if (fieldIndex != 0)
+		return;
 	m_cardType.SetSelectedIndex(index);
 	UpdateStatus();
 }
 
-void CreditCardModel::SetDateField(int32_t fieldIndex, int32_t value)
+void CreditCardModel::SetDateField(int32_t fieldIndex, const CardDateField &date)
 {
-	(void)fieldIndex;
-	(void)value;
+	switch (fieldIndex) {
+	case 3:
+		m_expiry.CopyFrom(date);
+		break;
+	case 5:
+		m_start.CopyFrom(date);
+		break;
+	default:
+		return;
+	}
 	UpdateStatus();
 }
 
@@ -1177,12 +1289,15 @@ int32_t CreditCardModel::LoadFromCommerce(const void *rawInfo)
 
 	paf::wstring tmp;
 	paf::common::Utf8ToUtf16(info.cardTypeName, &tmp);
-	if (tmp.size() != 0) {
-		int32_t count = m_cardType.GetCount();
-		for (int32_t i = 0; i < count; ++i) {
-			if (sce_paf_wcscmp(m_cardType.GetLabel(i), tmp.c_str()) == 0) {
-				m_cardType.SetSelectedIndex(i);
-				break;
+	if (tmp.c_str() != NULL) {
+		ListModel *cardType = &m_cardType;
+		int32_t count = cardType->GetCount();
+		if (count > 0) {
+			for (int32_t i = 0; i < count; ++i) {
+				if (sce_paf_wcscmp(cardType->GetLabel(i), tmp.c_str()) == 0) {
+					cardType->SetSelectedIndex(i);
+					break;
+				}
 			}
 		}
 	}
@@ -1190,10 +1305,14 @@ int32_t CreditCardModel::LoadFromCommerce(const void *rawInfo)
 	SetTextField(1, tmp.c_str());
 	paf::common::Utf8ToUtf16(info.expiry, &tmp);
 	SetTextField(2, tmp.c_str());
-	m_expiry.m_month.SetValue(0);
-	m_expiry.m_year.SetValue(0);
-	m_start.m_month.SetValue(0);
-	m_start.m_year.SetValue(0);
+	SignupSpinFieldModel *expiryMonth = &m_expiry.m_month;
+	SignupSpinFieldModel *expiryYear = &m_expiry.m_year;
+	SignupSpinFieldModel *startMonth = &m_start.m_month;
+	SignupSpinFieldModel *startYear = &m_start.m_year;
+	expiryMonth->SetValue(0);
+	expiryYear->SetValue(0);
+	startMonth->SetValue(0);
+	startYear->SetValue(0);
 	m_cvv.SetWide(NULL);
 	m_issueNumber.SetWide(NULL);
 	UpdateStatus();
@@ -1237,7 +1356,7 @@ int32_t BillingInfoModel::LoadFromCommerce(const void *buf, uint32_t size)
 	if (ret < 0)
 		return ret;
 	m_useAddress = (info.saveFlag != 0);
-	ret = SignupCardTypesLoadBilling(&info);
+	ret = LoadCardTypesBilling(&info);
 	if (ret < 0)
 		return ret;
 	ret = m_address.LoadFromBillingInfo(&info);
@@ -1259,10 +1378,6 @@ SignupAccountModel::SignupAccountModel()
 {
 }
 
-void SignupAccountModel::Backup()
-{
-}
-
 int32_t SignupAccountModel::SetOnlineIdFromCommerce(const void *rawInfo)
 {
 	const NpCommerceOnlineIdInfo *info = static_cast<const NpCommerceOnlineIdInfo *>(rawInfo);
@@ -1277,7 +1392,7 @@ int32_t SignupAccountModel::LoadCardTypes(const void *buf, uint32_t size)
 	int32_t ret = SceNpCommerce2_486D6DE3(ctx, buf, size);
 	if (ret < 0)
 		return ret;
-	ret = SignupCardTypesLoadReg(ctx);
+	ret = LoadCardTypesCommon(ctx);
 	if (ret < 0)
 		return ret;
 	ret = m_card.LoadFromCommerce(ctx);
@@ -1308,21 +1423,21 @@ SignupAuthModel::~SignupAuthModel()
 
 SignupAccountInfoModel::SignupAccountInfoModel(int32_t mode)
 	: m_mode(mode),
-	  m_accountId(0),
 	  m_needsEmailVerify(false)
 {
-	if (mode == 1 && g_signupAccount != NULL) {
-		m_credentials.SetSignInId(g_signupAccount->m_login.m_loginId.c_str());
+	if (m_mode == 1) {
+		SignupAccountModel *account = g_signupAccount;
+		m_credentials.SetSignInId(account->m_login.m_loginId.c_str());
 		m_credentials.SetSignInIdError(0);
-		m_credentials.SetPassword(g_signupAccount->m_login.m_password.c_str());
-		m_credentials.SetConfirmPassword(g_signupAccount->m_login.m_password.c_str());
+		m_credentials.SetPassword(account->m_login.m_password.c_str());
+		m_credentials.SetConfirmPassword(account->m_login.m_password.c_str());
 		m_credentials.SetPasswordError(0);
-		if (g_signupAccount->m_onlineId.m_length != 0) {
-			m_credentials.SetOnlineId(g_signupAccount->m_onlineId.c_str());
+		if (account->m_onlineId.m_length != 0) {
+			m_credentials.SetOnlineId(account->m_onlineId.c_str());
 			m_credentials.SetOnlineIdError(0);
 			m_mode = 2;
 		}
-		m_accountId = g_signupAccount->m_accountId;
+		m_accountId = account->m_accountId;
 	}
 	BuildStepLists();
 	UpdateSubSteps();
@@ -1342,7 +1457,7 @@ void SignupAccountInfoModel::Backup()
 	if (m_fullName.m_status == 0)
 		m_fullName.SetServerError(-1);
 	if (m_gender.m_status == 0)
-		m_gender.m_status = 1;
+		m_gender.SetServerError(-1);
 	if (m_address.m_status == 0)
 		m_address.SetServerError(-1);
 	if (g_postalCodeEnabled && m_postalCode.m_status == 0)
@@ -1378,21 +1493,29 @@ void SignupAccountInfoModel::BuildStepLists()
 	if (m_mode == 0)
 		m_steps.push_back(8);
 	m_steps.push_back(9);
-	if (g_signupRegion != NULL && g_signupRegion->m_genderPolicy != 1)
+	if (g_signupRegion->m_genderPolicy != 1)
 		m_steps.push_back(10);
 }
 
 void SignupAccountInfoModel::UpdateSubSteps()
 {
-	m_extraSteps.swap(m_steps);
-	m_steps.clear();
+	m_extraSteps = m_steps;
 	if (m_mode != 2)
-		m_extraSteps.push_back(4);
+		m_extraSteps.push_front(4);
 	if (m_mode == 0) {
-		m_extraSteps.push_back(2);
-		m_extraSteps.push_back(1);
-		m_extraSteps.push_back(0);
+		m_extraSteps.push_front(2);
+		m_extraSteps.push_front(1);
+		m_extraSteps.push_front(0);
 	}
+}
+
+bool SignupAccountInfoModel::HasSubStep(int32_t step)
+{
+	for (list<int32_t>::iterator it = m_subSteps.begin(); it != m_subSteps.end(); ++it) {
+		if (*it == step)
+			return true;
+	}
+	return false;
 }
 
 int32_t SignupAccountInfoModel::LoadFlagsFromCommerce(const void *rawInfo)
@@ -1415,7 +1538,7 @@ void SignupAccountInfoModel::SetServerErrors(int32_t errorCode)
 	if (m_fullName.m_status == 0)
 		m_fullName.SetServerError(errorCode);
 	if (m_gender.m_status == 0)
-		m_gender.m_status = (errorCode < 0) ? 1 : 0;
+		m_gender.SetServerError(errorCode);
 	if (m_address.m_status == 0)
 		m_address.SetServerError(errorCode);
 	if (g_postalCodeEnabled && m_postalCode.m_status == 0)
@@ -1431,27 +1554,47 @@ SignupAccountInfoModel *SignupAccountInfoModel::CreateSubAccount()
 	return g_signupAccountInfo;
 }
 
-void SignupAccountInfoModel::ApplyCommerceConfig(const void *rawInfo)
+void SetAddressFormatIndex(int32_t index)
+{
+	if (index >= 0 && index < 8)
+		g_addressFormatIndex = index;
+}
+
+int32_t SignupAccountInfoModel::ApplyCommerceConfig(const void *rawInfo)
 {
 	const NpCommerceAccountConfig *cfg = static_cast<const NpCommerceAccountConfig *>(rawInfo);
+	SignupRegionModel *region = g_signupRegion;
+	uint32_t flags = cfg->flags;
 	g_useJpNameOrder = (cfg->nameOrder == 2);
-	int32_t fmt = (cfg->addressFormat >= 2 && cfg->addressFormat <= 8)
-		? (cfg->addressFormat - 1) : 0;
-	g_addressFormatIndex = fmt;
+	switch (cfg->addressFormat) {
+	case 2: SetAddressFormatIndex(1); break;
+	case 3: SetAddressFormatIndex(2); break;
+	case 4: SetAddressFormatIndex(3); break;
+	case 5: SetAddressFormatIndex(4); break;
+	case 6: SetAddressFormatIndex(5); break;
+	case 7: SetAddressFormatIndex(6); break;
+	case 8: SetAddressFormatIndex(7); break;
+	default: SetAddressFormatIndex(0); break;
+	}
 	g_postalInputMode = (cfg->postalInputMode == 1) ? 1 : 3;
-	g_requirePostalCode = (cfg->flags & 0x10U) != 0;
-	g_postalCodeEnabled = (cfg->flags & 0x01U) != 0 &&
-		g_signupRegion != NULL && g_signupRegion->m_genderPolicy == 3;
-	g_hideGender = (cfg->flags & 0x08U) == 0;
-	if ((cfg->flags & 0x80U) != 0)
+	g_requirePostalCode = (flags & 0x10U) != 0;
+	g_postalCodeEnabled = (flags & 0x01U) != 0 && region->m_genderPolicy == 3;
+	g_hideGender = (flags & 0x08U) == 0;
+	if ((flags & 0x80U) != 0) {
 		g_optInMode = 1;
-	else if (g_signupRegion != NULL && g_signupRegion->m_regionType == 1)
+	} else if (region->m_regionType == 1) {
 		g_optInMode = 2;
-	else
+	} else {
 		g_optInMode = 0;
+	}
+	return 0;
 }
 
 /* ---- Module lifecycle ---- */
+
+void SignupModelsInit()
+{
+}
 
 void SignupModelsTerm()
 {

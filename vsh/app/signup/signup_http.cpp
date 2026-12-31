@@ -32,6 +32,12 @@ using namespace paf::graph;
 using namespace paf::image;
 using namespace paf::job;
 
+static inline bool StringEquals(const string &left, const string &right)
+{
+	return sce_paf_strcmp(left.c_str(), right.c_str()) == 0;
+}
+
+
 PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::HeapAllocBuffer>,
 			      paf::allocator<paf::common::SharedPtr<paf::HeapAllocBuffer> >)
 
@@ -87,8 +93,7 @@ SignupHttpConnection::SignupHttpConnection(int32_t templateId, const Url &url)
 	: m_baseUrl(url.GetBaseUrlString()), m_connId(-1), m_isHttps(false)
 {
 	(void)templateId;
-	string scheme = url.GetSchemeString();
-	if (scheme == string("https"))
+	if (sce_paf_strcmp(url.GetSchemeString().c_str(), string("https").c_str()) == 0)
 		m_isHttps = true;
 
 	string host = url.GetHostString();
@@ -96,12 +101,6 @@ SignupHttpConnection::SignupHttpConnection(int32_t templateId, const Url &url)
 	uint16_t port = url.GetPort();
 	m_connId = sceHttpCreateConnection(s_httpTemplateId, host.c_str(), schemeStr.c_str(),
 					   port, 1);
-}
-
-SignupHttpConnection::~SignupHttpConnection()
-{
-	if (m_connId >= 0)
-		sceHttpDeleteConnection(m_connId);
 }
 
 SignupHttpRequestJob::SignupHttpRequestJob(SignupHttpClient *client, const char *url,
@@ -186,19 +185,28 @@ int32_t SignupHttpRequestJob::ReadChunked()
 
 int32_t SignupHttpRequestJob::ExecuteHttp()
 {
-	SharedPtr<SignupHttpConnection> conn = m_client->AcquireConnection(m_url);
+	SharedPtr<SignupHttpConnection> conn;
+	conn = m_client->AcquireConnection(m_url);
 	int32_t ret = conn->m_connId;
 
 	if (ret >= 0) {
 		string urlStr = m_url.GetUrlString();
 		ret = sceHttpCreateRequestWithURL(ret, 0, urlStr.c_str(), 0);
-		if (ret >= 0) {
-			m_reqId = ret;
-			if (m_flags != 0)
-				SceHttp_F30073EC(m_reqId, m_flags);
-			if (IsCanceled()) {
-				ret = -1;
-			} else {
+	}
+	if (ret >= 0) {
+		m_reqId = ret;
+		if (IsCanceled()) {
+			ret = -1;
+		} else {
+			uint32_t flags = 0;
+			if (m_flags & 1)
+				flags |= 1;
+			if (m_flags & 2)
+				flags |= 2;
+			if (m_flags & 4)
+				flags |= 4;
+			ret = SceHttp_F30073EC(m_reqId, flags);
+			if (ret >= 0) {
 				ret = sceHttpSendRequest(m_reqId, NULL, 0);
 				if (ret >= 0) {
 					ret = sceHttpGetStatusCode(m_reqId, &m_statusCode);
@@ -211,7 +219,7 @@ int32_t SignupHttpRequestJob::ExecuteHttp()
 							if (lenRet >= 0 ||
 							    lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
 							    lenRet == SCE_HTTP_ERROR_CHUNK_ENC) {
-								if (contentLen < 0xFFFFFFFFULL) {
+								if (contentLen <= 0xFFFFFFFEULL) {
 									if (lenRet == SCE_HTTP_ERROR_NO_CONTENT_LEN ||
 									    lenRet == SCE_HTTP_ERROR_CHUNK_ENC)
 										ret = ReadChunked();
@@ -299,25 +307,20 @@ SignupHttpClient::SignupHttpClient(JobQueue *queue)
 		m_jobQueue = SignupGetJobQueue();
 }
 
-SignupHttpClient::~SignupHttpClient()
-{
-	m_httpPool.clear();
-	m_httpsPool.clear();
-}
 
 SharedPtr<SignupHttpConnection> SignupHttpClient::AcquireConnection(const Url &url)
 {
-	bool isHttps = (url.GetSchemeString() == string("https"));
-	list<SharedPtr<SignupHttpConnection> > &pool = isHttps ? m_httpsPool : m_httpPool;
+	list<SharedPtr<SignupHttpConnection> > *pool = &m_httpPool;
+	if (StringEquals(url.GetSchemeString(), string("https")))
+		pool = &m_httpsPool;
 
-	for (list<SharedPtr<SignupHttpConnection> >::iterator it = pool.begin();
-	     it != pool.end(); ++it) {
+	for (list<SharedPtr<SignupHttpConnection> >::iterator it = pool->begin();
+	     it != pool->end(); ++it) {
 		SignupHttpConnection *conn = it->get();
 		if (conn->m_connId >= 0) {
-			string baseUrl = url.GetBaseUrlString();
-			if (sce_paf_strcmp(conn->m_baseUrl.c_str(), baseUrl.c_str()) == 0) {
+			if (StringEquals(conn->m_baseUrl, url.GetBaseUrlString())) {
 				SharedPtr<SignupHttpConnection> found = *it;
-				pool.erase(it);
+				pool->erase(it);
 				return found;
 			}
 		}
@@ -326,15 +329,15 @@ SharedPtr<SignupHttpConnection> SignupHttpClient::AcquireConnection(const Url &u
 	return SharedPtr<SignupHttpConnection>(new SignupHttpConnection(s_httpTemplateId, url));
 }
 
-void SignupHttpClient::ReleaseConnection(SharedPtr<SignupHttpConnection> &conn)
+inline void SignupHttpClient::ReleaseConnection(SharedPtr<SignupHttpConnection> &conn)
 {
 	list<SharedPtr<SignupHttpConnection> > &pool = conn->m_isHttps ? m_httpsPool : m_httpPool;
 	int32_t limit = conn->m_isHttps ? m_maxHttpsConns : m_maxHttpConns;
 
 	if (limit > 0) {
-		pool.push_front(conn);
+		pool.push_back(conn);
 		while (pool.size() > static_cast<uint32_t>(limit))
-			pool.pop_back();
+			pool.pop_front();
 	}
 }
 
@@ -372,13 +375,16 @@ static intrusive_ptr<Surface> ImageDecodeAllocSurface(SurfacePool *pool,
 {
 	(void)numPage;
 	SignupImageFetchJob *job = static_cast<SignupImageFetchJob *>(userData);
-	return job->m_surfaceCreator->Invoke(pool, image, numLevel);
+	if (job->m_surfaceCreator != NULL)
+		return job->m_surfaceCreator->Invoke(pool, image, numLevel);
+	return intrusive_ptr<Surface>();
 }
 
 SignupImageFetchJob::SignupImageFetchJob(SignupHttpClient *client, const char *url,
+					 int32_t responseMode,
 					 Callback2<SignupImageFetchJob *, int32_t> *callback,
 					 const SignupImageRequestOption *opt)
-	: SignupHttpRequestJob(client, url, 1, client->m_responseMode, NULL, "SceSignupImage"),
+	: SignupHttpRequestJob(client, url, 1, responseMode, NULL, "SceSignupImage"),
 	  m_imageCallback(callback),
 	  m_width(opt->width),
 	  m_height(opt->height),
@@ -447,10 +453,6 @@ SignupImageClient::SignupImageClient(JobQueue *queue) : SignupHttpClient(queue)
 {
 }
 
-SignupImageClient::~SignupImageClient()
-{
-}
-
 void SignupImageClient::EnqueueImage(const char *url,
 				     Callback2<SignupImageFetchJob *, int32_t> *callback,
 				     const SignupImageRequestOption *opt)
@@ -458,7 +460,7 @@ void SignupImageClient::EnqueueImage(const char *url,
 	SignupImageRequestOption defaultOpt;
 	if (opt == NULL)
 		opt = &defaultOpt;
-	SharedPtr<JobItem> item(new SignupImageFetchJob(this, url, callback, opt));
+	SharedPtr<JobItem> item(new SignupImageFetchJob(this, url, m_responseMode, callback, opt));
 	m_activeJobs.push_back(item);
 	m_jobQueue->Enqueue(item);
 }

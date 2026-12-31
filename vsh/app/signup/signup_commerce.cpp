@@ -159,11 +159,11 @@ int32_t SceNpCommerce2_9E1F6D58(uint32_t reqId, void *buf, uint32_t bufSize, uin
 
 int32_t SceNpCommerce2_C737A929(uint32_t ctxId, uint32_t *reqId);
 int32_t SceNpCommerce2_2DC2A0F9(uint32_t reqId);
+int32_t SceNpCommerce2_7E3C9196(uint32_t reqId, void *buf, uint32_t bufSize, uint32_t *outSize);
 }
 
 extern int32_t SignupCountryTableLoad(const void *buf, uint32_t size);
 extern int32_t SignupSecQuestionsLoad(const void *buf, uint32_t size);
-extern int32_t SignupSecQuestionsGetId(int32_t index);
 
 static const uint32_t COMMERCE_RECV_BUF_SIZE = 0x10000U;
 static const char COMMERCE_TASK_NAME[] = "SceSignupCommerce2";
@@ -174,7 +174,7 @@ static bool s_commerceModuleLoaded = false;
 static bool s_commerceInited = false;
 static bool s_commerceSessionActive = false;
 static uint32_t s_commerceCtxId = 0;
-static void *s_commerceRecvBuf = NULL;
+static char *s_commerceRecvBuf = NULL;
 
 struct NpCommerceErrorListCtx {
 	uint8_t opaque[0x5C];
@@ -184,6 +184,7 @@ struct NpCommerceErrorListCtx {
 struct NpCommerceErrorItem {
 	uint8_t opaque[0x5C];
 	uint32_t fieldId;
+	uint32_t reserved;
 };
 
 struct NpCommerceAddressParam {
@@ -274,24 +275,48 @@ int32_t SignupCommerceInit()
 		if (!SceNpCommerce2_25C58D33()) {
 			ret = sceNpCommerce2Init();
 			if (ret < 0)
-				return ret;
+				goto cleanup;
 			s_commerceInited = true;
 		}
-		s_commerceRecvBuf = SignupMalloc(COMMERCE_RECV_BUF_SIZE);
-		if (s_commerceRecvBuf == NULL)
-			return SIGNUP_ERR_COMMERCE_NO_MEM;
+		s_commerceRecvBuf = static_cast<char *>(SignupMalloc(COMMERCE_RECV_BUF_SIZE));
+		if (s_commerceRecvBuf == NULL) {
+			ret = SIGNUP_ERR_COMMERCE_NO_MEM;
+			goto cleanup;
+		}
 		ret = SceNpCommerce2_AA090F5E(2, &s_commerceCtxId);
+		if (ret < 0)
+			goto cleanup;
+		for (int32_t flag = 3; flag <= 5; ++flag) {
+			ret = SceNpCommerce2_BC89C4D3(flag);
+			if (ret < 0)
+				break;
+		}
 		if (ret >= 0) {
-			for (int32_t flag = 3; flag <= 5; ++flag) {
-				ret = SceNpCommerce2_BC89C4D3(flag);
-				if (ret < 0)
-					return ret;
-			}
 			SignupCommerceSetEnv(0);
 			s_commerceReady = true;
 		}
 	}
-
+cleanup:
+	if (ret < 0 && s_commerceReady) {
+		if (s_commerceCtxId != 0) {
+			SceNpCommerce2_1EC16D19(s_commerceCtxId);
+			s_commerceCtxId = 0;
+		}
+		if (s_commerceRecvBuf != NULL) {
+			SignupFree(s_commerceRecvBuf);
+			s_commerceRecvBuf = NULL;
+		}
+		s_commerceSessionActive = false;
+		if (s_commerceInited) {
+			sceNpCommerce2Term();
+			s_commerceInited = false;
+		}
+		if (s_commerceModuleLoaded) {
+			sceSysmoduleUnloadModule(SCE_SYSMODULE_NP_COMMERCE2);
+			s_commerceModuleLoaded = false;
+		}
+		s_commerceReady = false;
+	}
 	return ret;
 }
 
@@ -393,7 +418,11 @@ int32_t SignupCommerce2LogoutTask::CreateReq() { return SceNpCommerce2_C737A929(
 
 int32_t SignupCommerce2LogoutTask::SendReq() { return SceNpCommerce2_2DC2A0F9(m_reqId); }
 
-int32_t SignupCommerce2LogoutTask::RecvResp() { return 0; }
+int32_t SignupCommerce2LogoutTask::RecvResp()
+{
+	return SceNpCommerce2_7E3C9196(m_reqId, s_commerceRecvBuf,
+				       COMMERCE_RECV_BUF_SIZE, &m_respSize);
+}
 
 void SignupCommerce2LogoutTask::OnComplete(int32_t result)
 {
@@ -442,14 +471,14 @@ int32_t Commerce2CheckDobTask::CreateReq() { return SceNpCommerce2_5A1ACD90(s_co
 int32_t Commerce2CheckDobTask::SendReq()
 {
 	SignupRegionModel *r = g_signupRegion;
-	const char *country = (r->m_country.GetEntry(r->m_country.m_selectedIndex) != NULL)
-		? reinterpret_cast<const char *>(r->m_country.GetEntry(r->m_country.m_selectedIndex))
-		: "";
+	const SignupCountryEntry *entry = r->m_country.GetEntry(r->m_country.m_selectedIndex);
 	const char *lang = r->m_language.GetCode(r->m_language.m_selectedIndex);
-	return SceNpCommerce2_E8F39860(m_reqId, country, lang,
-				       r->m_birthDate.m_year.GetValue(),
-				       r->m_birthDate.m_month.GetValue(),
-				       r->m_birthDate.m_day.GetValue(), 1);
+	SignupSpinFieldModel *year = &r->m_birthDate.m_year;
+	SignupSpinFieldModel *month = &r->m_birthDate.m_month;
+	SignupSpinFieldModel *day = &r->m_birthDate.m_day;
+	return SceNpCommerce2_E8F39860(m_reqId,
+				       reinterpret_cast<const char *>(entry), lang,
+				       year->GetValue(), month->GetValue(), day->GetValue(), 1);
 }
 
 int32_t Commerce2CheckDobTask::RecvResp()
@@ -548,7 +577,7 @@ int32_t Commerce2CheckSignInOnlineTask::SendReq()
 	paf::string answer;
 	info->m_credentials.m_signInId.ToUtf8(&signInId);
 	info->m_credentials.m_password.ToUtf8(&password);
-	int32_t qId = SignupSecQuestionsGetId(info->m_name.m_list.m_selectedIndex);
+	int32_t qId = info->m_name.m_list.GetQuestionId(info->m_name.m_list.m_selectedIndex);
 	info->m_name.m_name.ToUtf8(&answer);
 	return SceNpCommerce2_92DCC788(m_reqId, signInId.c_str(), password.c_str(),
 				       qId, answer.c_str(),
@@ -563,6 +592,9 @@ int32_t Commerce2CheckSignInOnlineTask::RecvResp()
 
 void Commerce2CheckSignInOnlineTask::OnComplete(int32_t result)
 {
+	SignupAccountInfoModel *info = g_signupAccountInfo;
+	AccountCredentials &creds = info->m_credentials;
+	NameModel &name = info->m_name;
 	int32_t signInErr = 0;
 	int32_t passwordErr = 0;
 	int32_t nameErr = 0;
@@ -573,22 +605,21 @@ void Commerce2CheckSignInOnlineTask::OnComplete(int32_t result)
 				NpCommerceErrorItem item;
 				if (SceNpCommerce2_1B0B5798(&ctx, i, &item) < 0)
 					continue;
-				if (item.fieldId <= 12 || item.fieldId > 19)
-					continue;
 				switch (item.fieldId - 13) {
 				case 0:
 					signInErr = result;
 					break;
+				case 1:
+					break;
 				case 2:
 					passwordErr = result;
+					break;
+				case 3:
+				case 4:
 					break;
 				case 5:
 				case 6:
 					nameErr = result;
-					break;
-				case 1:
-				case 3:
-				case 4:
 					break;
 				}
 			}
@@ -598,9 +629,9 @@ void Commerce2CheckSignInOnlineTask::OnComplete(int32_t result)
 		passwordErr = result;
 		nameErr = result;
 	}
-	g_signupAccountInfo->m_credentials.SetSignInIdError(signInErr);
-	g_signupAccountInfo->m_credentials.SetPasswordError(passwordErr);
-	g_signupAccountInfo->m_name.SetServerError(nameErr);
+	creds.SetSignInIdError(signInErr);
+	creds.SetPasswordError(passwordErr);
+	name.SetServerError(nameErr);
 	SignupTaskBase::OnComplete(result);
 }
 
@@ -637,7 +668,7 @@ int32_t Commerce2VerifyCredentialsTask::RecvResp()
 void Commerce2VerifyCredentialsTask::OnComplete(int32_t result)
 {
 	g_signupAccountInfo->m_fullName.SetServerError(result);
-	g_signupAccountInfo->m_gender.m_status = (result < 0) ? 1 : 0;
+	g_signupAccountInfo->m_gender.SetServerError(result);
 	SignupTaskBase::OnComplete(result);
 }
 
@@ -745,7 +776,8 @@ void Commerce2PostalLookupTask::OnComplete(int32_t result)
 {
 	int32_t ret = result;
 	if (ret >= 0)
-		ret = g_signupAccountInfo->m_address.LoadFromCurrentPostal();
+		ret = g_signupAccountInfo->m_address.LoadFromCurrentPostal(
+			s_commerceRecvBuf, m_respSize);
 	SignupTaskBase::OnComplete(ret);
 }
 
@@ -776,11 +808,17 @@ int32_t Commerce2SetAddressTask::SendReq()
 	NpCommerceAddressParam param;
 	sce_paf_memset(&param, 0, sizeof(param));
 	param.line1 = line1.c_str();
+	param.line1Len = static_cast<uint32_t>(line1.size() + 1);
 	param.line2 = line2.c_str();
+	param.line2Len = static_cast<uint32_t>(line2.size() + 1);
 	param.line3 = line3.c_str();
+	param.line3Len = static_cast<uint32_t>(line3.size() + 1);
 	param.city = city.c_str();
+	param.cityLen = static_cast<uint32_t>(city.size() + 1);
 	param.state = state.c_str();
+	param.stateLen = static_cast<uint32_t>(state.size() + 1);
 	param.postalCode = postalCode.c_str();
+	param.postalCodeLen = static_cast<uint32_t>(postalCode.size() + 1);
 	return SceNpCommerce2_D4D3D6D2(m_reqId, &param);
 }
 
@@ -798,10 +836,12 @@ void Commerce2SetAddressTask::OnComplete(int32_t result)
 
 static int32_t MapOptInValue(int32_t selVal)
 {
-	if (selVal == 1)
-		return 1;
-	if (selVal == 0)
+	if (selVal > 0) {
+		if (selVal <= 1)
+			return 1;
+	} else if (selVal >= 0) {
 		return 2;
+	}
 	return 0;
 }
 
@@ -851,8 +891,7 @@ void Commerce2CreateAccountTask::OnComplete(int32_t result)
 	if (ret == SIGNUP_ERR_COMMERCE_EMAIL_UNVERIFIED) {
 		needsVerify = true;
 	} else if (ret < 0) {
-		SignupTaskBase::OnComplete(ret);
-		return;
+		goto complete;
 	}
 	s_commerceSessionActive = false;
 	uint8_t ctx[96];
@@ -861,11 +900,13 @@ void Commerce2CreateAccountTask::OnComplete(int32_t result)
 	if (ret >= 0) {
 		ret = SceNpCommerce2_E829D968(ctx, info);
 		if (ret >= 0) {
-			ret = g_signupAccountInfo->LoadFlagsFromCommerce(info);
+			SignupAccountInfoModel *account = g_signupAccountInfo;
+			ret = account->LoadFlagsFromCommerce(info);
 			if (ret >= 0)
-				g_signupAccountInfo->m_needsEmailVerify = needsVerify;
+				account->m_needsEmailVerify = needsVerify;
 		}
 	}
+complete:
 	SignupTaskBase::OnComplete(ret);
 }
 
@@ -873,10 +914,11 @@ int32_t Commerce2GetProfileTask::CreateReq() { return SceNpCommerce2_DACD1180(s_
 
 int32_t Commerce2GetProfileTask::SendReq()
 {
+	SignupAuthModel *auth = g_signupAuth;
 	paf::string signInId;
 	paf::string password;
-	g_signupAuth->m_login.m_loginId.ToUtf8(&signInId);
-	g_signupAuth->m_login.m_password.ToUtf8(&password);
+	auth->m_login.m_loginId.ToUtf8(&signInId);
+	auth->m_login.m_password.ToUtf8(&password);
 	return SceNpCommerce2_EB8775F5(m_reqId, signInId.c_str(), password.c_str());
 }
 
@@ -965,6 +1007,8 @@ int32_t Commerce2SetBillingTask::CreateReq() { return SceNpCommerce2_4C5EA07A(s_
 
 int32_t Commerce2SetBillingTask::SendReq()
 {
+	NpCommerceBillingParam param;
+	sce_paf_memset(&param, 0, sizeof(param));
 	BillingInfoModel *b = g_signupBilling;
 	const char *cardCode = b->m_card.m_cardType.GetCode(
 		b->m_card.m_cardType.m_selectedIndex);
@@ -977,15 +1021,15 @@ int32_t Commerce2SetBillingTask::SendReq()
 	b->m_card.m_cvv.ToUtf8(&cvv);
 	b->m_card.m_issueNumber.ToUtf8(&issue);
 
-	NpCommerceBillingParam param;
-	sce_paf_memset(&param, 0, sizeof(param));
 	param.cardCode = cardCode;
 	param.cardCodeLen = static_cast<uint32_t>(sce_paf_strlen(cardCode) + 1);
 	param.holderName = holder.c_str();
 	param.holderNameLen = static_cast<uint32_t>(holder.size() + 1);
 	param.cardNumber = number.c_str();
-	param.expiryYear = b->m_card.m_expiry.m_year.GetValue();
-	param.expiryMonth = b->m_card.m_expiry.m_month.GetValue();
+	SignupSpinFieldModel *expiryMonth = &b->m_card.m_expiry.m_month;
+	SignupSpinFieldModel *expiryYear = &b->m_card.m_expiry.m_year;
+	param.expiryMonth = expiryMonth->GetValue();
+	param.expiryYear = expiryYear->GetValue();
 	if (b->m_card.m_cardType.GetSecurityType(b->m_card.m_cardType.m_selectedIndex) == 1) {
 		param.cvv = cvv.c_str();
 		param.issueNumber = EMPTY_CSTR;
@@ -993,8 +1037,10 @@ int32_t Commerce2SetBillingTask::SendReq()
 		param.startMonth = 0;
 	} else {
 		param.cvv = EMPTY_CSTR;
-		param.startYear = b->m_card.m_start.m_year.GetValue();
-		param.startMonth = b->m_card.m_start.m_month.GetValue();
+		SignupSpinFieldModel *startMonth = &b->m_card.m_start.m_month;
+		SignupSpinFieldModel *startYear = &b->m_card.m_start.m_year;
+		param.startMonth = startMonth->GetValue();
+		param.startYear = startYear->GetValue();
 		param.issueNumber = issue.c_str();
 	}
 
@@ -1004,12 +1050,13 @@ int32_t Commerce2SetBillingTask::SendReq()
 	paf::string city;
 	paf::string state;
 	paf::string postalCode;
-	b->m_address.GetField(0)->GetUtf8(&line1);
-	b->m_address.GetField(1)->GetUtf8(&line2);
-	b->m_address.GetField(2)->GetUtf8(&line3);
-	b->m_address.GetField(3)->GetUtf8(&city);
-	b->m_address.GetField(4)->GetUtf8(&state);
-	b->m_address.GetField(5)->GetUtf8(&postalCode);
+	AddressModel *address = &g_signupBilling->m_address;
+	address->GetField(0)->GetUtf8(&line1);
+	address->GetField(1)->GetUtf8(&line2);
+	address->GetField(2)->GetUtf8(&line3);
+	address->GetField(3)->GetUtf8(&city);
+	address->GetField(4)->GetUtf8(&state);
+	address->GetField(5)->GetUtf8(&postalCode);
 	param.line1 = line1.c_str();
 	param.line1Len = static_cast<uint32_t>(line1.size() + 1);
 	param.line2 = line2.c_str();
@@ -1023,7 +1070,8 @@ int32_t Commerce2SetBillingTask::SendReq()
 	param.postalCode = postalCode.c_str();
 	param.postalCodeLen = static_cast<uint32_t>(postalCode.size() + 1);
 
-	return SceNpCommerce2_8B99ED11(m_reqId, &param, b->m_saveFlag.m_enabled ? 1 : 0);
+	return SceNpCommerce2_8B99ED11(m_reqId, &param,
+				       g_signupBilling->m_saveFlag.m_enabled);
 }
 
 int32_t Commerce2SetBillingTask::RecvResp()
@@ -1034,8 +1082,9 @@ int32_t Commerce2SetBillingTask::RecvResp()
 
 void Commerce2SetBillingTask::OnComplete(int32_t result)
 {
-	g_signupBilling->m_card.SetServerError(result);
-	g_signupBilling->m_address.SetServerError(result);
+	BillingInfoModel *billing = g_signupBilling;
+	billing->m_card.SetServerError(result);
+	billing->m_address.SetServerError(result);
 	SignupTaskBase::OnComplete(result);
 }
 
@@ -1050,10 +1099,11 @@ int32_t Commerce2LoginTask::CreateReq() { return SceNpCommerce2_4C406B2A(s_comme
 
 int32_t Commerce2LoginTask::SendReq()
 {
+	SignupAccountModel *account = g_signupAccount;
 	paf::string loginId;
 	paf::string password;
-	g_signupAccount->m_login.m_loginId.ToUtf8(&loginId);
-	g_signupAccount->m_login.m_password.ToUtf8(&password);
+	account->m_login.m_loginId.ToUtf8(&loginId);
+	account->m_login.m_password.ToUtf8(&password);
 	return SceNpCommerce2_C7B04A45(m_reqId, loginId.c_str(), password.c_str());
 }
 
@@ -1095,10 +1145,11 @@ int32_t Commerce2AutoLoginTask::CreateReq() { return SceNpCommerce2_B75D54D3(s_c
 
 int32_t Commerce2AutoLoginTask::SendReq()
 {
+	SignupAccountModel *account = g_signupAccount;
 	paf::string loginId;
 	paf::string password;
-	g_signupAccount->m_login.m_loginId.ToUtf8(&loginId);
-	g_signupAccount->m_login.m_password.ToUtf8(&password);
+	account->m_login.m_loginId.ToUtf8(&loginId);
+	account->m_login.m_password.ToUtf8(&password);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, loginId.c_str(), password.c_str(), 0);
 }
 
@@ -1146,10 +1197,11 @@ int32_t SignupCommerce2PasswordLoginTask::CreateReq() { return SceNpCommerce2_B7
 
 int32_t SignupCommerce2PasswordLoginTask::SendReq()
 {
+	SignupAccountModel *account = g_signupAccount;
 	paf::string loginId;
 	paf::string password;
-	g_signupAccount->m_login.m_loginId.ToUtf8(&loginId);
-	g_signupAccount->m_login.m_password.ToUtf8(&password);
+	account->m_login.m_loginId.ToUtf8(&loginId);
+	account->m_login.m_password.ToUtf8(&password);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, loginId.c_str(), password.c_str(), 0);
 }
 
@@ -1166,13 +1218,22 @@ void SignupCommerce2PasswordLoginTask::OnComplete(int32_t result)
 		uint8_t ctx[112];
 		uint8_t info[152];
 		s_commerceSessionActive = true;
-		ret = SceNpCommerce2_115DF6B1(ctx, s_commerceRecvBuf, m_respSize);
-		if (ret >= 0) {
-			ret = SceNpCommerce2_B37493FA(ctx, info);
-			if (ret >= 0) {
-				ret = g_signupRegion->LoadFromCommerce(info);
-				if (ret >= 0)
-					ret = g_signupAccount->SetOnlineIdFromCommerce(info);
+		int32_t err = SceNpCommerce2_115DF6B1(ctx, s_commerceRecvBuf, m_respSize);
+		if (err < 0) {
+			ret = err;
+		} else {
+			err = SceNpCommerce2_B37493FA(ctx, info);
+			if (err < 0) {
+				ret = err;
+			} else {
+				err = g_signupRegion->LoadFromCommerce(info);
+				if (err < 0) {
+					ret = err;
+				} else {
+					err = g_signupAccount->SetOnlineIdFromCommerce(info);
+					if (err < 0)
+						ret = err;
+				}
 			}
 		}
 	}
@@ -1201,19 +1262,23 @@ int32_t Commerce2SubAccountRegisterTask::CreateReq() { return SceNpCommerce2_F88
 
 int32_t Commerce2SubAccountRegisterTask::SendReq()
 {
-	CreditCardModel &card = g_signupAccount->m_card;
 	paf::string cvv;
 	paf::string issue;
+	CreditCardModel &card = g_signupAccount->m_card;
 	NpCommerceCardSubmitParam param;
 	sce_paf_memset(&param, 0, sizeof(param));
-	param.expiryYear = card.m_expiry.m_year.GetValue();
-	param.expiryMonth = card.m_expiry.m_month.GetValue();
+	SignupSpinFieldModel *expiryMonth = &card.m_expiry.m_month;
+	SignupSpinFieldModel *expiryYear = &card.m_expiry.m_year;
+	param.expiryMonth = expiryMonth->GetValue();
+	param.expiryYear = expiryYear->GetValue();
 	if (card.m_cardType.GetSecurityType(card.m_cardType.m_selectedIndex) == 1) {
 		card.m_cvv.ToUtf8(&cvv);
 	} else {
 		card.m_issueNumber.ToUtf8(&issue);
-		param.startYear = card.m_start.m_year.GetValue();
-		param.startMonth = card.m_start.m_month.GetValue();
+		SignupSpinFieldModel *startMonth = &card.m_start.m_month;
+		SignupSpinFieldModel *startYear = &card.m_start.m_year;
+		param.startMonth = startMonth->GetValue();
+		param.startYear = startYear->GetValue();
 	}
 	param.cvv = cvv.c_str();
 	param.issueNumber = issue.c_str();
@@ -1254,10 +1319,11 @@ int32_t Commerce2GetSubProfileTask::CreateReq() { return SceNpCommerce2_B75D54D3
 
 int32_t Commerce2GetSubProfileTask::SendReq()
 {
+	SignupAccountModel *account = g_signupAccount;
 	paf::string loginId;
 	paf::string password;
-	g_signupAccount->m_login.m_loginId.ToUtf8(&loginId);
-	g_signupAccount->m_login.m_password.ToUtf8(&password);
+	account->m_login.m_loginId.ToUtf8(&loginId);
+	account->m_login.m_password.ToUtf8(&password);
 	return SceNpCommerce2_FE0EB375(m_reqId, 1, loginId.c_str(), password.c_str(), 0);
 }
 
@@ -1293,6 +1359,36 @@ void Commerce2GetSubProfileTask::OnComplete(int32_t result)
 						}
 					}
 				}
+			}
+		}
+	}
+	SignupTaskBase::OnComplete(ret);
+}
+
+int32_t Commerce2GetNameInfoTask::CreateReq() { return SceNpCommerce2_27E08EFA(s_commerceCtxId, &m_reqId); }
+
+int32_t Commerce2GetNameInfoTask::SendReq() { return SceNpCommerce2_68CF4B6B(m_reqId); }
+
+int32_t Commerce2GetNameInfoTask::RecvResp()
+{
+	return SceNpCommerce2_DDB75C18(m_reqId, s_commerceRecvBuf,
+				       COMMERCE_RECV_BUF_SIZE, &m_respSize);
+}
+
+void Commerce2GetNameInfoTask::OnComplete(int32_t result)
+{
+	int32_t ret = result;
+	if (ret >= 0) {
+		uint8_t res[92];
+		uint8_t info[112];
+		ret = SceNpCommerce2_53235A9F(res, s_commerceRecvBuf, m_respSize);
+		if (ret >= 0) {
+			ret = SceNpCommerce2_3DF0BC8F(res, info);
+			if (ret >= 0) {
+				SignupAccountInfoModel *account = g_signupAccountInfo;
+				ret = account->m_fullName.LoadFromCommerce(info);
+				if (ret >= 0)
+					ret = account->m_gender.LoadFromCommerce(info);
 			}
 		}
 	}
@@ -1361,7 +1457,7 @@ int32_t Commerce2CheckSecurityTask::CreateReq() { return SceNpCommerce2_B7D151D1
 int32_t Commerce2CheckSecurityTask::SendReq()
 {
 	SignupAccountInfoModel *info = g_signupAccountInfo;
-	int32_t qId = SignupSecQuestionsGetId(info->m_name.m_list.m_selectedIndex);
+	int32_t qId = info->m_name.m_list.GetQuestionId(info->m_name.m_list.m_selectedIndex);
 	paf::string answer;
 	info->m_name.m_name.ToUtf8(&answer);
 	return SceNpCommerce2_92DCC788(m_reqId, NULL, NULL, qId, answer.c_str(),

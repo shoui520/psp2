@@ -1,5 +1,5 @@
 /*
- * signup_list_dialog.cpp: ScrollListEdgeHelper, ListSelectButton, and
+ * signup_list_dialog.cpp: SignupScrollListEdgeHelper, ListSelectButton, and
  * ListSelectDialog (0x810227b8..0x81023820).
  */
 #include <stddef.h>
@@ -44,25 +44,22 @@ public:
 
 static math::v4 UnpackColorRGBA(uint32_t rgba)
 {
-	const float inv = 1.0f / 255.0f;
-	return math::v4(
-		static_cast<float>((rgba >> 0) & 0xFFU) * inv,
-		static_cast<float>((rgba >> 8) & 0xFFU) * inv,
-		static_cast<float>((rgba >> 16) & 0xFFU) * inv,
-		static_cast<float>((rgba >> 24) & 0xFFU) * inv);
+	uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+	return math::v4(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+			  vdupq_n_f32(1.0f / 255.0f))));
 }
 
-/* ---- ScrollListEdgeHelper (0x81022b8c) ---- */
+/* ---- SignupScrollListEdgeHelper (0x81022b8c) ---- */
 
-void ScrollListEdgeHelper::Attach(Widget *parent, Widget *target,
+void SignupScrollListEdgeHelper::Attach(Widget *parent, Widget *target,
 				  const IDParam &styleId, const math::v4 &pos,
 				  const math::v4 &size)
 {
 	m_listEdge = static_cast<ListEdge *>(
 		SignupCreateWidget(parent, ListEdge::TypeName(), IDParam(0U), styleId));
 	m_listEdge->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-	if (size.extract_x() == 0.0f && size.extract_y() == 0.0f &&
-	    size.extract_z() == 0.0f && size.extract_w() == 0.0f) {
+	if (size == math::v4(0.0f, 0.0f, 0.0f, 0.0f)) {
 		m_listEdge->SetAdjust(1, 1, 1);
 	} else {
 		m_listEdge->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
@@ -89,15 +86,16 @@ public:
 
 	virtual ListItem *Create(CreateParam &param)
 	{
-		if (SignupTemplateOpen(param.m_parent, IDParam(RCO_TEMPLATE_LIST_ITEM),
-				       Plugin::TemplateOpenParam()) < 0)
+		int32_t result = SignupTemplateOpen(param.m_parent, IDParam(RCO_TEMPLATE_LIST_ITEM),
+					      Plugin::TemplateOpenParam());
+		if (result < 0)
 			return NULL;
 
 		ListItem *item = static_cast<ListItem *>(
 			param.m_parent->FindChild(IDParam(RCO_LIST_ITEM), 0));
 		Widget *btn = param.m_parent->FindChild(IDParam(RCO_LIST_BUTTON), 0);
-		item->m_name.m_id = 0;
-		btn->m_name.m_id = 0;
+		item->m_name.SetIDHash(0);
+		btn->m_name.SetIDHash(0);
 
 		int32_t idx = param.m_cell;
 		if (idx == 0) {
@@ -144,9 +142,9 @@ public:
 		Widget *btn = static_cast<Widget *>(self);
 		TextObj *textObj = static_cast<TextObj *>(btn->GetDrawObj(1));
 
-		float fontSize = 0.0f;
+		float fontSize;
 		textObj->GetStyleAttribute(TextStyleAttribute_Point, 0, fontSize);
-		uint32_t lineCount = 0;
+		uint32_t lineCount;
 		if (fontSize != 24.0f) {
 			textObj->GetLineCount(lineCount);
 			if (lineCount > 1) {
@@ -187,7 +185,7 @@ public:
 			    Event *e, void *userData);
 
 	int32_t m_initialIndex;
-	ScrollListEdgeHelper m_edgeHelper;
+	SignupScrollListEdgeHelper m_edgeHelper;
 };
 
 static SignupListSelectDialog *s_listDialog = NULL;
@@ -218,7 +216,7 @@ static void FinishListSelectDialog(int32_t index)
 			result = -1;
 	}
 
-	dlg->Close(true);
+	dlg->PageDialogBase::Close(true);
 	delete s_listDialog;
 	s_listDialog = NULL;
 
@@ -253,9 +251,9 @@ void SignupListSelectDialog::OnClosePressed(EventListener *listener, int32_t typ
 
 void SignupListSelectDialog::Open(const ListSelectDialogParam *param)
 {
-	m_pageId = IDParam(RCO_PAGE_LIST);
-	m_fadeTarget = param->anchorWidget;
+	m_pageId.SetIDHash(RCO_PAGE_LIST);
 	m_initialIndex = param->selectedIndex;
+	m_fadeTarget = param->anchorWidget;
 
 	Plugin::PageOpenParam openParam;
 	openParam.overwrite_draw_priority = 1;
@@ -265,8 +263,8 @@ void SignupListSelectDialog::Open(const ListSelectDialogParam *param)
 	Widget *closeBtn = m_scene->FindChild(IDParam(RCO_CLOSE_BUTTON), 0);
 	ListView *listView = static_cast<ListView *>(m_scene->FindChild(IDParam(RCO_LIST), 0));
 	Widget *scrollBar = m_scene->FindChild(IDParam(RCO_SCROLLBAR), 0);
-	Widget *titleText = m_scene->FindChild(IDParam(RCO_TITLE), 0);
-	SignupSetAutoShrinkText(titleText, param->title, 62.0f);
+	SignupSetAutoShrinkText(m_scene->FindChild(IDParam(RCO_TITLE), 0), param->title,
+				62.0f);
 
 	closeBtn->AddEventListener(
 		ButtonBase::CB_BTN_DECIDE,
@@ -281,23 +279,23 @@ void SignupListSelectDialog::Open(const ListSelectDialogParam *param)
 	scrollBar->SetPos(math::v4(-12.0f, -268.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
-	listView->SetScrollBarController(new NoopScrollBarController());
+	listView->SetScrollBarController(new SignupNoopScrollBarController());
 
 	float topMargin = 0.0f;
 	float bottomMargin = 0.0f;
-	float totalH = static_cast<float>(param->itemCount) * 70.0f;
-	if (totalH >= listSize.extract_y()) {
+	if (static_cast<float>(param->itemCount) * 70.0f < listSize.extract_y()) {
+		math::v4 panelSize = *m_panel->GetSize(0);
+		panelSize.set_y(static_cast<float>(param->itemCount) * 70.0f +
+				 (panelSize.extract_y() - listSize.extract_y()));
+		listSize.set_y(static_cast<float>(param->itemCount) * 70.0f);
+		m_panel->SetSize(panelSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+		listView->SetSize(listSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	} else {
 		m_edgeHelper.Attach(listView, m_panel, IDParam(RCO_STYLE_LIST_EDGE),
 				    math::v4(0.0f, 0.0f, 0.0f, 0.0f),
 				    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 		topMargin = m_edgeHelper.m_listEdge->m_topMargin;
 		bottomMargin = m_edgeHelper.m_listEdge->m_bottomMargin;
-	} else {
-		math::v4 panelSize = *m_panel->GetSize(0);
-		panelSize.set_y(totalH + (panelSize.extract_y() - listSize.extract_y()));
-		listSize.set_y(totalH);
-		m_panel->SetSize(panelSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		listView->SetSize(listSize, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 
 	listView->SetItemFactory(new SignupListSelectItemFactory(
@@ -330,7 +328,7 @@ void SignupListSelectDialog::Open(const ListSelectDialogParam *param)
 	listView->SetFocus(0, focusIdx, static_cast<ListView::FocusAlignType>(1), NULL);
 
 	SignupPlayCommonSE(4, 1.0f);
-	PrepareAndShow(true);
+	PageDialogBase::PrepareAndShow(true);
 }
 
 int32_t SignupListSelectOpen(const ListSelectDialogParam *param)
@@ -346,6 +344,10 @@ int32_t SignupListSelectOpen(const ListSelectDialogParam *param)
 	s_listDialog = new SignupListSelectDialog();
 	s_listDialog->Open(param);
 	return 0;
+}
+
+void SignupListSelectInit()
+{
 }
 
 void SignupListSelectClose()
@@ -369,7 +371,7 @@ void SignupListSelectTerm()
 /* ---- ListSelectButton (0x810227b8..0x81022b8c) ---- */
 
 SignupListSelectButton::SignupListSelectButton()
-	: m_button(NULL), m_titleId(0U), m_model(NULL), m_onSelected(NULL)
+	: m_button(NULL), m_titleId(), m_model(NULL), m_onSelected(NULL)
 {
 }
 
@@ -401,22 +403,21 @@ void SignupListSelectButton::RefreshText()
 	DrawObj *bgObj = m_button->GetDrawObj(0);
 	DrawObj *textObj = m_button->GetDrawObj(1);
 	if (bgObj != NULL && textObj != NULL) {
-		bool multi = (m_model->GetCount() > 1);
-		if (multi) {
-			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-			m_button->EnableEvent(0xAFF0);
-			static_cast<TextObj *>(textObj)->SetStyleAttribute(
-				TextStyleAttribute_Shadow, 0, 0, true);
-		} else {
-			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.5f));
+		if (m_model->GetCount() <= 1) {
+			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 0.0f));
 			m_button->DisableEvent(0xAFF0);
 			static_cast<TextObj *>(textObj)->SetStyleAttribute(
 				TextStyleAttribute_Shadow, 0, 0, false);
+		} else {
+			bgObj->SetColor(math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+			m_button->EnableEvent(0xFFF0);
+			static_cast<TextObj *>(textObj)->SetStyleAttribute(
+				TextStyleAttribute_Shadow, 0, 0, true);
 		}
 	}
 
 	const wchar_t *label = m_model->GetLabel(m_model->m_selectedIndex);
-	m_button->SetString((label != NULL) ? wstring(label) : wstring());
+	m_button->SetString(wstring(label));
 }
 
 void SignupListSelectButton::OnButtonPressed(EventListener *listener, int32_t type, Handler *self,
@@ -446,7 +447,7 @@ void SignupListSelectButton::OnBindItem(Widget *item, int32_t index, void *userD
 {
 	(void)userData;
 	const wchar_t *label = m_model->GetLabel(index);
-	item->SetString((label != NULL) ? wstring(label) : wstring());
+	item->SetString(wstring(label));
 }
 
 void SignupListSelectButton::OnDialogResult(int32_t index, void *userData)

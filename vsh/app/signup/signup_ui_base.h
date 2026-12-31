@@ -17,6 +17,13 @@
 
 #define RCO_STYLE_DIALOG_SHADOW		0x7D361522U
 
+/* dialog animation constants and the field error colour, shared module-wide
+   (0x8107ec38 200.0f, 0x8107ec3c 1.1f, 0x8107ec40 0.8f, 0x8107ec6c 0xFF4F00E5) */
+extern const float g_signupDialogOpenTime;
+extern const float g_signupDialogShadowScale;
+extern const float g_signupDialogShadowTime;
+extern const uint32_t g_signupFieldErrorColor;
+
 template <typename Obj>
 class MemberEventListener : public paf::ui::EventListener {
 public:
@@ -54,6 +61,7 @@ public:
 	virtual ~SignupFieldLabel();
 
 	void Bind(paf::ui::Widget *widget, const paf::IDParam &textId);
+	void SetRequired(bool required);
 	void SetError(int32_t errorCode);
 
 	paf::ui::Text *m_text;
@@ -135,6 +143,7 @@ struct SignupDateSelectParam {
 };
 
 int32_t SignupDateSelectOpen(const SignupDateSelectParam *param);
+void SignupDateSelectInit();
 void SignupDateSelectClose();
 void SignupDateSelectTerm();
 
@@ -165,6 +174,7 @@ struct SignupPeriodSelectParam {
 };
 
 int32_t SignupPeriodSelectOpen(const SignupPeriodSelectParam *param);
+void SignupPeriodSelectInit();
 void SignupPeriodSelectClose();
 void SignupPeriodSelectTerm();
 
@@ -186,13 +196,13 @@ public:
 	Callback1<CardDateField *> *m_onSelected;
 };
 
-/* ---- ScrollListEdgeHelper (0x81022b8c) ---- */
+/* ---- SignupScrollListEdgeHelper (0x81022b8c) ---- */
 class ListEdge;
 
-class ScrollListEdgeHelper {
+class SignupScrollListEdgeHelper {
 public:
-	ScrollListEdgeHelper() : m_listEdge(NULL) {}
-	virtual ~ScrollListEdgeHelper() {}
+	SignupScrollListEdgeHelper() : m_listEdge(NULL) {}
+	virtual ~SignupScrollListEdgeHelper() {}
 
 	void Attach(paf::ui::Widget *parent, paf::ui::Widget *target,
 		    const paf::IDParam &styleId, const paf::math::v4 &pos,
@@ -201,17 +211,18 @@ public:
 	ListEdge *m_listEdge;
 };
 
-class NoopScrollBarController : public paf::ui::ScrollViewScrollBarController {
+class SignupNoopScrollBarController : public paf::ui::ScrollViewScrollBarController {
 public:
-	NoopScrollBarController() {}
-	virtual ~NoopScrollBarController() {}
+	SignupNoopScrollBarController() {}
+	virtual ~SignupNoopScrollBarController() {}
 	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout) { (void)layout; }
 };
 
 /* ---- Common Dialog (0x8101dab8..0x8101e870) ---- */
-int32_t SignupCommonDialogShow(int32_t kind, const wchar_t *message,
+int32_t SignupCommonDialogShow(int32_t kind, const paf::wstring &message,
 			       paf::ui::Widget *parentScene, Callback1<int32_t> *callback);
 void SignupCommonDialogDismiss(int32_t result);
+void SignupCommonDialogInit();
 void SignupCommonDialogClose();
 void SignupCommonDialogTerm();
 
@@ -219,6 +230,7 @@ void SignupCommonDialogTerm();
 int32_t SignupHintDialogOpen(const paf::IDParam &titleId, const paf::IDParam &templateId,
 			     paf::ui::Widget *parentScene, Callback0 *callback);
 paf::ui::Widget *SignupHintDialogGetScrollBase();
+void SignupHintDialogInit();
 void SignupHintDialogClose();
 void SignupHintDialogTerm();
 
@@ -228,6 +240,9 @@ struct SignupErrorInfo {
 	int32_t errorCode;
 	uint32_t detailFlags;
 	paf::wstring message;
+
+	SignupErrorInfo(const paf::IDParam &title, int32_t code, uint32_t flags)
+		: titleId(title), errorCode(code), detailFlags(flags) {}
 };
 
 void SignupErrorBuildContent(paf::ui::Widget *parent, SignupErrorInfo *info, bool inDialog);
@@ -264,6 +279,7 @@ struct ListSelectDialogParam {
 };
 
 int32_t SignupListSelectOpen(const ListSelectDialogParam *param);
+void SignupListSelectInit();
 void SignupListSelectClose();
 void SignupListSelectTerm();
 

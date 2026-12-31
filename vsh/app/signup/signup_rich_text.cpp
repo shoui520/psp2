@@ -10,6 +10,7 @@
 #include <plugin.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
+#include <widget/w_scene.h>
 #include <widget/w_scroll_bar.h>
 #include "signup_env.h"
 #include "signup_rich_text.h"
@@ -42,16 +43,17 @@ public:
 
 	virtual void UpdateLayout(const ScrollViewBarLayout &layout)
 	{
+		math::v2 viewSize = layout.m_view_size;
 		ScrollBar *bar = layout.m_vertical_bar;
 		if (bar == NULL)
 			return;
 
-		math::v4 pos(0.0f, layout.m_view_size.extract_y() * 0.5f, 0.0f, 0.0f);
-		pos.set_y(pos.extract_y() + 12.0f);
+		math::v4 pos = math::v4(viewSize.extract_x() * 0.5f, 0.0f, 0.0f, 0.0f)
+			+ math::v4(12.0f, 32.0f, 0.0f, 0.0f);
 		bar->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
 		math::v4 size = *bar->GetSize(0);
-		size.set_y(layout.m_view_size.extract_y() - 76.0f);
+		size.set_y(viewSize.extract_y() - 76.0f);
 		bar->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 	}
 };
@@ -59,7 +61,7 @@ public:
 /* ---- RichTextController (0x81026918..0x810276ba) ---- */
 
 SignupRichTextController::SignupRichTextController()
-	: m_httpClient(SignupGetJobQueue()),
+	: m_httpClient(NULL),
 	  m_richText(NULL),
 	  m_busy(NULL),
 	  m_reloadButton(NULL),
@@ -86,19 +88,19 @@ void SignupRichTextController::Bind(RichText *richText, Callback1<int32_t> *onSt
 	m_richText = richText;
 	m_busy = busy;
 	m_reloadButton = reloadButton;
-	richText->m_no_image_size = true;
+	richText->m_no_list_type = true;
 
-	richText->AddEventListener(
+	m_richText->AddEventListener(
 		RichText::CB_RICH_TEXT_REQ_IMG_SIZE,
 		new MemberEventListener<SignupRichTextController>(
 			this, &SignupRichTextController::OnReqImageSize, NULL),
 		false);
-	richText->AddEventListener(
+	m_richText->AddEventListener(
 		RichText::CB_RICH_TEXT_SCROLL_IN,
 		new MemberEventListener<SignupRichTextController>(
 			this, &SignupRichTextController::OnScrollInItem, NULL),
 		false);
-	richText->AddEventListener(
+	m_richText->AddEventListener(
 		RichText::CB_RICH_TEXT_FINISH_LAYOUT,
 		new MemberEventListener<SignupRichTextController>(
 			this, &SignupRichTextController::OnLayoutFinished, NULL),
@@ -118,44 +120,44 @@ void SignupRichTextController::Setup(Widget *parent, Callback1<int32_t> *onStatu
 {
 	m_onStatus = onStatus;
 
-	Plugin::TemplateOpenParam openParam;
-	if (SignupTemplateOpen(parent, IDParam("", RCO_TEMPLATE_RICH_TEXT), openParam) < 0)
+	int32_t result = SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_RICH_TEXT),
+					   Plugin::TemplateOpenParam());
+	if (result < 0)
 		return;
 
 	RichText *rt = static_cast<RichText *>(
-		parent->FindChild(IDParam("", RCO_RICH_TEXT_RT), 0));
-	Widget *scrollBar = parent->FindChild(IDParam("", RCO_RICH_TEXT_SCROLLBAR), 0);
+		parent->FindChild(IDParam(RCO_RICH_TEXT_RT), 0));
+	Widget *scrollBar = parent->FindChild(IDParam(RCO_RICH_TEXT_SCROLLBAR), 0);
 	BusyIndicator *busy = static_cast<BusyIndicator *>(
-		parent->FindChild(IDParam("", RCO_RICH_TEXT_BUSY), 0));
-	Widget *reloadBtn = parent->FindChild(IDParam("", RCO_RICH_TEXT_RELOAD), 0);
+		parent->FindChild(IDParam(RCO_RICH_TEXT_BUSY), 0));
+	Widget *reloadBtn = parent->FindChild(IDParam(RCO_RICH_TEXT_RELOAD), 0);
 
 	rt->SetSize(*parent->GetSize(0), NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 
-	Widget *naviBg = parent->m_parent->FindChild(IDParam("", RCO_NAVI_BASE_BG), 0);
-	if (naviBg != NULL) {
+	Widget *naviBg = parent->m_scene->FindChild(IDParam(RCO_NAVI_BASE_BG), 0);
+	if (naviBg == NULL) {
+		rt->m_margin_x = 12.0f;
+		rt->m_margin_y = 12.0f;
+
+		Widget *edgeTarget = SignupBackgroundGetWidget();
+		m_edgeHelper.Attach(parent, edgeTarget, IDParam(RCO_STYLE_EDGE_PLAIN),
+				    math::v4(0.0f, 0.0f, 0.0f, 0.0f),
+				    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	} else {
 		float naviH = naviBg->GetSize(0)->extract_y();
 		rt->m_margin_x = 12.0f;
 		rt->m_margin_y = naviH + 12.0f;
 
 		Widget *edgeTarget = SignupBackgroundGetWidget();
 		math::v4 edgePos(0.0f, naviH * 0.5f, 0.0f, 0.0f);
-		math::v4 edgeSize = *parent->GetSize(0) - math::v4(0.0f, naviH, 0.0f, 0.0f);
-		m_edgeHelper.Attach(parent, edgeTarget, IDParam("", RCO_STYLE_EDGE_NAVI),
-				    edgePos, edgeSize);
+		m_edgeHelper.Attach(parent, edgeTarget, IDParam(RCO_STYLE_EDGE_NAVI),
+				    edgePos,
+				    *parent->GetSize(0) - math::v4(0.0f, naviH, 0.0f, 0.0f));
 
-		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-		math::v4 busyPos = busy->GetPos(0, NULL, zero) + edgePos;
-		busy->SetPos(busyPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-		math::v4 reloadPos = reloadBtn->GetPos(0, NULL, zero) + edgePos;
-		reloadBtn->SetPos(reloadPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-	} else {
-		rt->m_margin_x = 12.0f;
-		rt->m_margin_y = 12.0f;
-
-		Widget *edgeTarget = SignupBackgroundGetWidget();
-		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-		m_edgeHelper.Attach(parent, edgeTarget, IDParam("", RCO_STYLE_EDGE_PLAIN),
-				    zero, zero);
+		busy->SetPos(busy->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)) + edgePos,
+			     NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		reloadBtn->SetPos(reloadBtn->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f)) + edgePos,
+				  NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 	}
 
 	scrollBar->SetParent(parent, NULL, 0);
@@ -207,11 +209,12 @@ void SignupRichTextController::CancelAndNotify()
 
 void SignupRichTextController::StopBusy()
 {
-	if (m_busy == NULL)
+	BusyIndicator *busy = m_busy;
+	if (busy == NULL)
 		return;
 
 	Timer *timer = new Timer(150.0f, 0, 0, -1, NULL);
-	m_busy->SetMetaAlpha(0.3f, timer, 0x10003, 0, 0.0f, NULL, NULL);
+	busy->SetMetaAlpha(0.3f, timer, 0x10003, 0, 0.0f, NULL, NULL);
 	m_busy->Stop();
 	m_powerTick.Disable();
 }
@@ -240,8 +243,11 @@ void SignupRichTextController::OnHttpDone(SignupHttpRequestJob *job, int32_t res
 	SharedPtr<HeapAllocBuffer> buf = job->m_buffer;
 	const char *html = static_cast<const char *>(buf->GetAddr());
 	int32_t setRet = m_richText->SetCText(html, sce_paf_strlen(html));
-	if (setRet < 0 && m_onStatus != NULL)
-		m_onStatus->Invoke(SIGNUP_ERR_RICH_TEXT_SET);
+	if (setRet < 0) {
+		if (m_onStatus != NULL)
+			m_onStatus->Invoke(SIGNUP_ERR_RICH_TEXT_SET);
+		return;
+	}
 }
 
 void SignupRichTextController::OnReqImageSize(EventListener *listener, int32_t type,
@@ -297,10 +303,10 @@ void SignupRichTextController::OnScrollInItem(EventListener *listener, int32_t t
 }
 
 void SignupRichTextController::OnImageSizeLoaded(const char *url, int32_t result,
-					   intrusive_ptr<Surface> surf, int32_t imgIndex)
+					   const intrusive_ptr<Surface> &surf, int32_t imgIndex)
 {
 	(void)url;
-	if (result >= 0 && surf.get() != NULL) {
+	if (result >= 0) {
 		math::v4 sz(static_cast<float>(surf->GetWidth()),
 			    static_cast<float>(surf->GetHeight()), 0.0f, 0.0f);
 		m_richText->SetImageSize(imgIndex, sz);
@@ -311,14 +317,13 @@ void SignupRichTextController::OnImageSizeLoaded(const char *url, int32_t result
 }
 
 void SignupRichTextController::OnImageTexLoaded(const char *url, int32_t result,
-					  intrusive_ptr<Surface> surf, int32_t itemIndex)
+					  const intrusive_ptr<Surface> &surf, int32_t itemIndex)
 {
 	(void)url;
 	if (result >= 0) {
 		m_richText->SetTexture(surf, itemIndex, 0);
 	} else {
-		intrusive_ptr<Surface> fallback = SignupGetTexture(IDParam("", RCO_TEX_BROKEN));
-		m_richText->SetTexture(fallback, itemIndex, 0);
+		m_richText->SetTexture(SignupGetTexture(IDParam(RCO_TEX_BROKEN)), itemIndex, 0);
 	}
 }
 

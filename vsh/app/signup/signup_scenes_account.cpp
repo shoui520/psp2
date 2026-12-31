@@ -55,11 +55,16 @@ using namespace paf::ui;
 #define RCO_TEMPLATE_EDIT_ERROR_DESC	0x34CAC7BEU
 
 #define RCO_SIGNIN_ID_ITEM_NAME		0x2B165F49U
+#define RCO_SIGNIN_ID_ITEM_BUTTON	0xCBCF33CBU
 #define RCO_SIGNIN_ID_ERROR		0xC131F95FU
 #define RCO_PASSWORD_ERROR		0xD32C5677U
+#define RCO_PASSWORD_ITEM_BUTTON	0x907D567EU
 #define RCO_NAME_ERROR			0x5F33B745U
+#define RCO_NAME_ITEM_1ST_BASE		0xB152FC08U
 #define RCO_ADDRESS_ERROR		0xA071FA97U
+#define RCO_ADDR_PC_BUTTON		0xDCADDA46U
 #define RCO_RRN_ERROR			0x851D13A5U
+#define RCO_RRN_ITEM_LAST		0x57EE3E29U
 #define RCO_ONLINE_ID_BASE		0x1405DF66U
 
 #define RCO_TEX_COUNTRY			0xF40E859EU
@@ -96,52 +101,58 @@ using namespace paf::ui;
 
 #define SIGNUP_ERR_SIGNIN_LOGOUT	static_cast<int32_t>(0x8055105EU)
 
-static inline void ShowAccountError(Widget *root, const IDParam &titleId, int32_t errorCode,
+static inline void ShowAccountError(Widget *root, uint32_t titleHash, int32_t errorCode,
 			     uint32_t detailFlags, Callback0 *onClosed)
 {
-	SignupErrorInfo info;
-	info.titleId = titleId;
-	info.errorCode = errorCode;
-	info.detailFlags = detailFlags;
+	SignupErrorInfo info(IDParam(titleHash), errorCode, detailFlags);
 	SignupErrorDialogShow(&info, root, onClosed);
 }
 
-static void ShowErrorBox(Widget *parent, const IDParam &boxId, int32_t errorCode,
-			 uint32_t detailFlags)
+static inline void ShowAccountError(Widget *root, const IDParam &titleId, int32_t errorCode,
+			     uint32_t detailFlags, Callback0 *onClosed)
 {
-	if (parent == NULL || errorCode >= 0)
-		return;
-	Plugin::TemplateOpenParam openParam;
-	SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_ERROR_BOX), openParam);
-	Widget *box = parent->FindChild(IDParam(RCO_ERROR_BOX), 0);
-	if (box != NULL) {
-		box->m_name = boxId;
-		SignupErrorInfo info;
-		info.titleId = IDParam(0U);
-		info.errorCode = errorCode;
-		info.detailFlags = detailFlags;
-		SignupErrorBuildContent(box, &info, false);
-	}
+	SignupErrorInfo info(titleId, errorCode, detailFlags);
+	SignupErrorDialogShow(&info, root, onClosed);
 }
 
 /* ---- ConfirmScene (0x81006da8..0x8100861c) ---- */
 
-class ConfirmScene : public SignupPageScene {
+template <typename Obj>
+class ConfirmRowCallback : public Callback0 {
 public:
-	ConfirmScene()
-		: SignupPageScene(IDParam(RCO_PAGE_CONFIRM)),
-		  m_scrollBase(NULL),
-		  m_focusTarget(NULL),
-		  m_suppressFocus(false)
+	typedef void (Obj::*Method)(int32_t, int32_t, int32_t);
+
+	ConfirmRowCallback(Obj *obj, Method method, int32_t index, int32_t nextState,
+			   int32_t packed)
+		: m_obj(obj), m_method(method), m_index(index), m_nextState(nextState),
+		  m_packed(packed)
 	{
 	}
+
+	virtual ~ConfirmRowCallback() {}
+
+	virtual void Invoke()
+	{
+		if (m_obj != NULL && m_method != NULL)
+			(m_obj->*m_method)(m_nextState, m_packed, m_index);
+	}
+
+	Obj *m_obj;
+	Method m_method;
+	int32_t m_index;
+	int32_t m_nextState;
+	int32_t m_packed;
+};
+
+class ConfirmScene : public SignupPageScene {
+public:
+	ConfirmScene();
 
 	virtual ~ConfirmScene()
 	{
 		for (list<ConfirmRow *>::iterator it = m_rows.begin(); it != m_rows.end(); ++it) {
 			delete *it;
 		}
-		m_rows.clear();
 	}
 
 	void AddRow(ConfirmRowParam &param, int32_t nextState, int32_t stepCode, int32_t subIndex)
@@ -149,146 +160,159 @@ public:
 		param.parent = m_scrollBase;
 		Callback0 *onClick = NULL;
 		if (param.clickable) {
-			int32_t packed = (stepCode << 16) | (subIndex & 0xFFFF);
-			onClick = new MemberCallback0<ConfirmScene, int32_t>(
+			int32_t packed = (stepCode << 16) | subIndex;
+			onClick = new ConfirmRowCallback<ConfirmScene>(
 				this, &ConfirmScene::OnRowClicked,
-				(nextState << 24) | (packed & 0xFFFFFF));
+				static_cast<int32_t>(m_rows.size()), nextState, packed);
 		}
 		ConfirmRow *row = new ConfirmRow();
 		row->Setup(param, onClick);
 		m_rows.push_back(row);
-		if (m_focusTarget == NULL && row->m_container != NULL) {
-			Widget *child = row->m_container->GetChild(0);
-			if (child != NULL && child->IsInherit(Button::TypeName()))
-				m_focusTarget = child;
+		if (m_focusTarget == NULL) {
+			Widget *parent = row->GetContainer()->m_parent;
+			if (parent != NULL && parent->IsInherit(Button::TypeName()))
+				m_focusTarget = parent;
 		}
 	}
 
 	void AddAddressRows()
 	{
 		AddressModel &addr = g_signupAccountInfo->m_address;
+		ConfirmRowParam param;
 		int32_t count = static_cast<int32_t>(addr.m_activeFields.size());
 		int32_t rowIndex = 0;
 		for (int32_t i = 0; i < count; i++) {
 			AddressFieldBase *field = addr.GetActiveField(i);
-			if (field == NULL || field->m_fieldId == 6)
-				continue;
-			ConfirmRowParam param;
-			param.labelId = IDParam(field->GetLabelRcoId());
-			const wchar_t *val = field->GetText();
-			param.value = (val != NULL) ? wstring(val) : wstring();
-			param.required = true;
-			param.clickable = true;
-			param.wrapText = false;
-			param.hasSeparator = false;
-			AddRow(param, 7, 9, rowIndex);
-			rowIndex++;
+			if (field->m_fieldId != 6) {
+				param.labelId.SetIDHash(field->GetLabelRcoId());
+				param.value = field->GetText();
+				param.required = true;
+				param.clickable = true;
+				param.wrapText = false;
+				param.hasSeparator = false;
+				AddRow(param, 7, 9, rowIndex);
+				rowIndex++;
+			}
 		}
 	}
 
 	void AddOptInRows()
 	{
+		ConfirmRowParam param;
+		param.hasSeparator = true;
 		int32_t count = OptInModel::GetEntryCount();
 		for (int32_t i = 0; i < count; i++) {
-			ConfirmRowParam param;
-			param.labelId = IDParam(OptInModel::GetOptionTitleRcoId(i));
-			const wchar_t *val = g_signupAccountInfo->m_optIn.GetSelectionLabel(i);
-			param.value = (val != NULL) ? wstring(val) : wstring();
-			param.required = false;
+			param.labelId.SetIDHash(OptInModel::GetOptionTitleRcoId(i));
+			param.value = g_signupAccountInfo->m_optIn.GetSelectionLabel(i);
+			param.required = true;
 			param.clickable = true;
-			param.wrapText = true;
+			param.wrapText = false;
+			AddRow(param, 8, 10, i);
 			param.hasSeparator = false;
-			AddRow(param, 7, 10, i);
 		}
 	}
 
 	virtual void OnPageOpen()
 	{
-		SignupEventSend(EVENT_CONFIRM_ENTER, string());
+		SignupEventSend(EVENT_CONFIRM_ENTER, string((const char *)0, 0));
 		m_title.InitWithStyle(m_scene, 4);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<ConfirmScene, int32_t>(
-			this, &ConfirmScene::OnNaviPressed);
-		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(0, true, false);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.Setup(m_scene, new MemberCallback1<ConfirmScene, int32_t>(
+			this, &ConfirmScene::OnNaviPressed));
+		m_naviBar.SetButtonEnabled(0, true);
+		m_naviBar.SetButtonEnabled(1, true);
 		m_naviBar.SetNextLabel(IDParam(RCO_MSG_CONFIRM_OK));
+
+		m_hasFooterLink = 1;
+		m_footerLinkOffset = 12.0f;
 
 		m_scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
 
-		SignupAccountInfoModel *info = g_signupAccountInfo;
 		SignupRegionModel *region = g_signupRegion;
+		SignupAccountInfoModel *info = g_signupAccountInfo;
+		ListModel *country = &region->m_country;
+		ListModel *language = &region->m_language;
+		ListModel *gender = &info->m_gender;
 
-		for (list<int32_t>::iterator it = info->m_steps.begin();
-		     it != info->m_steps.end(); ++it) {
-			ConfirmRowParam param;
+		ConfirmRowParam param;
+		list<int32_t>::iterator end = info->m_extraSteps.end();
+		for (list<int32_t>::iterator it = info->m_extraSteps.begin();
+		     it != end; ++it) {
 			switch (*it) {
 			case 0:
-				param.labelId = IDParam(RCO_MSG_COUNTRY);
-				param.value = wstring(region->m_country.GetLabel(
-					region->m_country.m_selectedIndex));
+				param.labelId.SetIDHash(RCO_MSG_COUNTRY);
+				param.value = country->GetLabel(country->m_selectedIndex);
+				param.required = false;
+				param.clickable = false;
+				param.wrapText = false;
 				param.hasSeparator = true;
-				param.separatorIconId = IDParam(RCO_TEX_COUNTRY);
+				param.separatorIconId.SetIDHash(RCO_TEX_COUNTRY);
 				AddRow(param, -3, -1, -1);
 				break;
 			case 1:
-				param.labelId = IDParam(RCO_MSG_LANGUAGE);
-				param.value = wstring(region->m_language.GetLabel(
-					region->m_language.m_selectedIndex));
-				param.required = (region->m_language.GetCount() > 1);
+				param.labelId.SetIDHash(RCO_MSG_LANGUAGE);
+				param.value = language->GetLabel(language->m_selectedIndex);
+				param.required = (language->GetCount() > 1);
+				param.clickable = false;
+				param.wrapText = false;
+				param.hasSeparator = false;
 				AddRow(param, -3, -1, -1);
 				break;
 			case 2:
-				param.labelId = IDParam(RCO_MSG_DOB);
+				param.labelId.SetIDHash(RCO_MSG_DOB);
 				param.value = region->m_birthDate.Format();
+				param.required = false;
+				param.clickable = false;
+				param.wrapText = false;
+				param.hasSeparator = false;
 				AddRow(param, -3, -1, -1);
 				break;
-			case 3:
-				param.labelId = IDParam(RCO_MSG_RRN_KR);
-				param.value = info->m_postalCode.Format();
-				param.hasSeparator = true;
-				param.separatorIconId = IDParam(RCO_TEX_ADDRESS);
-				AddRow(param, 7, 3, 0);
-				break;
 			case 4:
-				param.labelId = IDParam(RCO_MSG_ONLINE_ID);
-				param.value = wstring(info->m_credentials.m_onlineId.c_str());
+				param.labelId.SetIDHash(RCO_MSG_ONLINE_ID);
+				param.value = info->m_credentials.m_onlineId.c_str();
+				param.required = false;
 				param.clickable = true;
+				param.wrapText = false;
 				param.hasSeparator = true;
-				param.separatorIconId = IDParam(RCO_TEX_ONLINE_ID);
+				param.separatorIconId.SetIDHash(RCO_TEX_ONLINE_ID);
 				AddRow(param, 5, 4, 0);
 				break;
 			case 5:
-				param.labelId = IDParam(RCO_MSG_SIGNIN_ID);
-				param.value = wstring(info->m_credentials.m_signInId.c_str());
+				param.labelId.SetIDHash(RCO_MSG_SIGNIN_ID);
+				param.value = info->m_credentials.m_signInId.c_str();
 				param.required = true;
 				param.clickable = true;
+				param.wrapText = false;
 				param.hasSeparator = true;
-				param.separatorIconId = IDParam(RCO_TEX_MAIL);
+				param.separatorIconId.SetIDHash(RCO_TEX_MAIL);
 				AddRow(param, 6, 5, 0);
 				break;
 			case 6:
-				param.labelId = IDParam(RCO_MSG_PASSWORD);
-				param.value = wstring(info->m_credentials.m_password.c_str());
+				param.labelId.SetIDHash(RCO_MSG_PASSWORD);
+				param.value = info->m_credentials.m_password.c_str();
 				param.required = true;
 				param.clickable = true;
 				param.wrapText = true;
+				param.hasSeparator = false;
 				AddRow(param, 6, 6, 0);
 				break;
 			case 7:
-				param.labelId = IDParam(RCO_MSG_NAME);
+				param.labelId.SetIDHash(RCO_MSG_NAME);
 				param.value = info->m_fullName.Format();
-				param.required = g_postalCodeEnabled;
-				param.clickable = !g_hideGender;
-				param.hasSeparator = true;
-				param.separatorIconId = IDParam(RCO_TEX_ADDRESS);
+				param.required = g_hideGender;
+				param.clickable = !g_postalCodeEnabled;
+				param.wrapText = false;
+				param.hasSeparator = !g_postalCodeEnabled;
+				param.separatorIconId.SetIDHash(RCO_TEX_ADDRESS);
 				AddRow(param, 7, 7, 0);
 				break;
 			case 8:
-				param.labelId = IDParam(RCO_MSG_GENDER_OPTIONAL);
-				param.value = wstring(info->m_gender.GetLabel(
-					info->m_gender.m_selectedIndex));
-				param.clickable = !g_hideGender;
+				param.labelId.SetIDHash(RCO_MSG_GENDER_OPTIONAL);
+				param.value = gender->GetLabel(gender->m_selectedIndex);
+				param.required = false;
+				param.clickable = !g_postalCodeEnabled;
+				param.wrapText = false;
+				param.hasSeparator = false;
 				AddRow(param, 7, 8, 0);
 				break;
 			case 9:
@@ -297,19 +321,26 @@ public:
 			case 10:
 				AddOptInRows();
 				break;
+			case 3:
+				param.labelId.SetIDHash(RCO_MSG_RRN_KR);
+				param.value = info->m_postalCode.Format();
+				param.required = false;
+				param.clickable = false;
+				param.wrapText = false;
+				param.hasSeparator = true;
+				param.separatorIconId.SetIDHash(RCO_TEX_ADDRESS);
+				AddRow(param, 7, 3, 0);
+				break;
 			default:
 				break;
 			}
 		}
 
-		Widget *scrollView = m_scene->FindChild(IDParam(RCO_SCROLL_VIEW), 0);
-		if (scrollView != NULL) {
-			scrollView->AddEventListener(
-				0x40005,
-				new MemberEventListener<ConfirmScene>(
-					this, &ConfirmScene::OnScrollFocusReady, NULL),
-				false);
-		}
+		m_scene->FindChild(IDParam(RCO_SCROLL_VIEW), 0)->AddEventListener(
+			0x40005,
+			new MemberEventListener<ConfirmScene>(
+				this, &ConfirmScene::OnScrollFocusReady, NULL),
+			false);
 		m_suppressFocus = true;
 	}
 
@@ -327,81 +358,149 @@ public:
 		}
 	}
 
-	void OnRowClicked(int32_t packed)
+	void OnRowClicked(int32_t nextState, int32_t packed, int32_t rowIndex)
 	{
-		int32_t nextState = (packed >> 24) & 0xFF;
-		int32_t stepCode = (packed >> 16) & 0xFF;
-		int32_t subIndex = packed & 0xFFFF;
-
 		SignupScrollEntry stepEntry;
 		stepEntry.kind = 1;
-		stepEntry.posY = static_cast<float>(subIndex);
-		g_signupScrollHistory.push_back(stepEntry);
+		stepEntry.widgetId = static_cast<uint32_t>(rowIndex);
+		g_signupScrollHistory.m_entries.push_back(stepEntry);
 
 		SignupScrollEntry codeEntry;
 		codeEntry.kind = 1;
-		codeEntry.posY = static_cast<float>(stepCode);
-		g_signupScrollHistory.push_back(codeEntry);
+		codeEntry.widgetId = static_cast<uint32_t>(packed);
+		g_signupScrollHistory.m_entries.push_back(codeEntry);
 
-		Complete(nextState);
+		CloseWithResult(nextState);
+	}
+
+	virtual void OnFocusIn(EventListener *listener, int32_t type, Handler *src,
+			       Event *e, void *userData)
+	{
+		if (m_suppressFocus) {
+			m_suppressFocus = false;
+			if (src == m_focusTarget)
+				return;
+		}
+		SignupPageScene::OnFocusIn(listener, type, src, e, userData);
+	}
+
+	virtual void OnRestoreScrollFocus()
+	{
+		if (m_scrollView == NULL || g_signupScrollHistory.m_entries.empty())
+			return;
+		if (g_signupScrollHistory.m_entries.back().kind != 1) {
+			SignupPageScene::OnRestoreScrollFocus();
+			return;
+		}
+		SignupScrollEntry entry = g_signupScrollHistory.m_entries.back();
+		g_signupScrollHistory.m_entries.pop_back();
+		Widget *scrollBase = m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
+		if (scrollBase == NULL)
+			return;
+		scrollBase->AddEventListener(
+			0x20100004,
+			new MemberEventListener<ConfirmScene>(
+				this, &ConfirmScene::OnRestoreScrollRowFocus,
+				reinterpret_cast<void *>(entry.widgetId)),
+			false);
+	}
+
+	void OnRestoreScrollRowFocus(EventListener *listener, int32_t type, Handler *src,
+				     Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		Widget *scrollBase = static_cast<Widget *>(src);
+		scrollBase->DeleteEventListener(0x20100004, listener);
+		int32_t index = static_cast<int32_t>(reinterpret_cast<intptr_t>(userData));
+		ConfirmRow *row = NULL;
+		list<ConfirmRow *>::iterator it = m_rows.begin();
+		while (it != m_rows.end() && index > 0) {
+			++it;
+			--index;
+		}
+		if (it != m_rows.end())
+			row = *it;
+		if (row == NULL)
+			return;
+		Widget *container = row->GetContainer();
+		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 pos = container->GetPos(0, scrollBase, zero);
+		float targetY = pos.extract_y() - container->GetSize(0)->extract_y();
+		float viewH = m_scrollView->GetSize(0)->extract_y();
+		const math::v4 *baseSize = scrollBase->GetSize(0);
+		float upper = viewH * 0.5f - baseSize->extract_y();
+		if (upper > targetY)
+			targetY = upper;
+		float lower = viewH * -0.5f;
+		if (lower > targetY)
+			lower = targetY;
+		m_scrollView->SetViewFocus(math::v2(0.0f, lower), NULL, true, true);
+		Widget *child = container->m_parent;
+		if (child != NULL && child->IsInherit(Button::TypeName()))
+			child->SetFocus(NULL);
 	}
 
 	virtual void OnNaviPressed(int32_t button, void *userData)
 	{
 		(void)userData;
 		if (button == 1) {
-			wstring emptyMsg;
-			SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+			SignupCommonDialogShow(1, NULL, m_scene, NULL);
 			if (g_signupAccountInfo->m_mode == 2) {
 				Callback1<int32_t> *onDone =
-					new MemberCallback1<ConfirmScene, int32_t>(
+					new SignupSceneTaskCallback<ConfirmScene>(
 						this, &ConfirmScene::OnCheckSingleOnlineIdDone);
 				SignupTaskStart(
 					new Commerce2CheckSingleOnlineIdTask(onDone));
 			} else {
 				Callback1<int32_t> *onDone =
-					new MemberCallback1<ConfirmScene, int32_t>(
+					new SignupSceneTaskCallback<ConfirmScene>(
 						this, &ConfirmScene::OnCheckOnlineIdDone);
 				SignupTaskStart(new Commerce2CheckOnlineIdTask(onDone));
 			}
 		} else {
-			Complete(button);
+			SignupPageScene::OnNaviPressed(button, userData);
 		}
 	}
 
 	void OnCheckOnlineIdDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			if (g_signupAccountInfo->m_mode != 0) {
-				Callback1<int32_t> *onDone =
-					new MemberCallback1<ConfirmScene, int32_t>(
-						this, &ConfirmScene::OnCheckSingleOnlineIdDone);
-				SignupTaskStart(
-					new Commerce2CheckSingleOnlineIdTask(onDone));
-			} else {
-				Callback1<int32_t> *onDone =
-					new MemberCallback1<ConfirmScene, int32_t>(
-						this, &ConfirmScene::OnCreateAccountDone);
-				SignupTaskStart(new Commerce2CreateAccountTask(onDone));
-			}
-		} else {
-			int32_t idErr = g_signupAccountInfo->m_credentials.m_onlineId.m_error;
+		if (result < 0) {
+			int32_t idErr =
+				g_signupAccountInfo->m_credentials.m_onlineId.m_error;
 			if (idErr < 0) {
-				Callback0 *onClosed = new MemberCallback0<ConfirmScene>(
-					this, &ConfirmScene::OnOnlineIdErrorClosed);
-				ShowAccountError(m_scene, IDParam(RCO_MSG_ONLINE_ID), idErr, 0,
-						 onClosed);
+				IDParam titleId(RCO_MSG_ONLINE_ID);
+				Callback0 *onClosed =
+					new MemberCallback0<ConfirmScene, int32_t>(
+						this, &SignupPageScene::Complete, 5);
+				SignupErrorInfo errorInfo(titleId, idErr, 0);
+				SignupErrorDialogShow(&errorInfo, m_scene, onClosed);
 			} else {
-				ShowAccountError(m_scene, IDParam(0U), result, 0, NULL);
+				ShowAccountError(m_scene, static_cast<uint32_t>(0),
+						 result, 0, NULL);
 			}
+			return;
+		}
+		if (g_signupAccountInfo->m_mode != 0) {
+			Callback1<int32_t> *onDone =
+				new SignupSceneTaskCallback<ConfirmScene>(
+					this, &ConfirmScene::OnCheckSingleOnlineIdDone);
+			SignupTaskStart(new Commerce2CheckSingleOnlineIdTask(onDone));
+		} else {
+			Callback1<int32_t> *onDone =
+				new SignupSceneTaskCallback<ConfirmScene>(
+					this, &ConfirmScene::OnCreateAccountDone);
+			SignupTaskStart(new Commerce2CreateAccountTask(onDone));
 		}
 	}
 
-	void OnOnlineIdErrorClosed(void *userData)
+	void OnLogoutDone(int32_t result, void *userData)
 	{
+		(void)result;
 		(void)userData;
-		Complete(5);
+		SignupCommonDialogDismiss(-2);
+		Complete(0);
 	}
 
 	void OnCreateAccountDone(int32_t result, void *userData)
@@ -410,7 +509,7 @@ public:
 		if (result >= 0) {
 			StartRegisterAccount();
 		} else {
-			ShowAccountError(m_scene, IDParam(0U), result, 0, NULL);
+			ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, NULL);
 		}
 	}
 
@@ -424,21 +523,21 @@ public:
 		info->m_credentials.m_password.ToUtf8(&password);
 		info->m_credentials.m_onlineId.ToUtf8(&onlineId);
 
-		Callback1<int32_t> *onDone = new MemberCallback1<ConfirmScene, int32_t>(
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<ConfirmScene>(
 			this, &ConfirmScene::OnRegisterAccountDone);
 		SignupTaskStart(new SignupRegisterAccountTask(
-			onDone, signInId, password, info->m_accountId, onlineId));
+			onDone, signInId, password, g_signupAccountInfo->m_accountId, onlineId));
 	}
 
 	void OnRegisterAccountDone(int32_t result, void *userData)
 	{
 		(void)userData;
 		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<ConfirmScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<ConfirmScene>(
 				this, &ConfirmScene::OnTermDone);
 			SignupTaskStart(new SignupCommerce2TermTask(onDone));
 		} else {
-			ShowAccountError(m_scene, IDParam(0U), result, 0, NULL);
+			ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, NULL);
 		}
 	}
 
@@ -446,11 +545,11 @@ public:
 	{
 		(void)userData;
 		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<ConfirmScene, int32_t>(
-				this, &ConfirmScene::OnTermDone);
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<ConfirmScene>(
+				this, &ConfirmScene::OnLogoutDone);
 			SignupTaskStart(new SignupCommerce2LogoutTask(onDone));
 		} else {
-			ShowAccountError(m_scene, IDParam(0U), result, 0, NULL);
+			ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, NULL);
 		}
 	}
 
@@ -469,17 +568,20 @@ public:
 	Widget *m_focusTarget;
 	bool m_suppressFocus;
 };
+ConfirmScene::ConfirmScene()
+	: SignupPageScene(IDParam(RCO_PAGE_CONFIRM)),
+	  m_scrollBase(NULL),
+	  m_focusTarget(NULL),
+	  m_suppressFocus(false)
+{
+}
+
 
 /* ---- OnlineIdScene (0x8100f0a8..0x8100fd90) ---- */
 
 class OnlineIdScene : public SignupPageScene {
 public:
-	explicit OnlineIdScene(int32_t mode)
-		: SignupPageScene(IDParam(RCO_PAGE_ONLINE_ID)),
-		  m_mode(mode),
-		  m_onlineId(NULL)
-	{
-	}
+	explicit OnlineIdScene(int32_t mode);
 
 	virtual ~OnlineIdScene() {}
 
@@ -495,43 +597,101 @@ public:
 	virtual void OnPageOpen()
 	{
 		if (m_mode == 0)
-			SignupEventSend(EVENT_ONLINE_ID_ENTER, string());
+			SignupEventSend(EVENT_ONLINE_ID_ENTER, string((const char *)0, 0));
 		else
-			SignupEventSend(EVENT_ONLINE_ID_EDIT_ENTER, string());
+			SignupEventSend(EVENT_ONLINE_ID_EDIT_ENTER, string((const char *)0, 0));
 
-		m_onlineId = &g_signupAccountInfo->m_credentials.m_onlineId;
+		AccountCredentials *credentials = &g_signupAccountInfo->m_credentials;
+		m_onlineId = credentials;
 		m_title.InitWithStyle(m_scene, 2);
 
-		Callback1<int32_t> *onNav = new MemberCallback1<OnlineIdScene, int32_t>(
-			this, &OnlineIdScene::OnNaviPressed);
-		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.Setup(m_scene, new MemberCallback1<OnlineIdScene, int32_t>(
+			this, &OnlineIdScene::OnNaviPressed));
+		m_naviBar.SetButtonEnabled(1, true);
 		if (m_mode == 1) {
-			m_naviBar.SetButtonEnabled(0, true, false);
+			m_naviBar.SetButtonEnabled(0, true);
 			m_naviBar.SetNextLabel(IDParam(RCO_MSG_OK));
 			m_naviBar.SetBackLabel(IDParam(RCO_MSG_CANCEL));
 		}
 
+		m_hasFooterLink = 1;
 
-		Widget *base = m_scene->FindChild(IDParam(RCO_ONLINE_ID_BASE), 0);
-		Callback1<const wchar_t *> *onChanged =
+		m_onlineIdRow.Setup(
+			m_scene->FindChild(IDParam(RCO_ONLINE_ID_BASE), 0),
+			&credentials->m_onlineId,
 			new MemberCallback1<OnlineIdScene, const wchar_t *>(
-				this, &OnlineIdScene::OnOnlineIdChanged);
-		m_onlineIdRow.Setup(base, m_onlineId, onChanged, false);
+				this, &OnlineIdScene::OnOnlineIdChanged),
+			false);
 
-		m_naviBar.SetButtonEnabled(1, m_onlineId->m_status != 2, false);
+		m_naviBar.SetNextFocusable(m_onlineId->m_onlineId.m_status != 2, false);
+	}
+
+	virtual void OnRestoreScrollFocus()
+	{
+		if (m_scrollView == NULL || g_signupScrollHistory.m_entries.empty())
+			return;
+		if (m_mode == 0 || g_signupScrollHistory.m_entries.back().kind != 1) {
+			SignupPageScene::OnRestoreScrollFocus();
+			return;
+		}
+		g_signupScrollHistory.m_entries.pop_back();
+		Widget *scrollBase = m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
+		if (scrollBase == NULL)
+			return;
+		scrollBase->AddEventListener(
+			0x20100004,
+			new MemberEventListener<OnlineIdScene>(
+				this, &OnlineIdScene::OnRestoreScrollRowFocus, NULL),
+			false);
+	}
+
+	void OnRestoreScrollRowFocus(EventListener *listener, int32_t type, Handler *src,
+				     Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		(void)userData;
+		Widget *scrollBase = static_cast<Widget *>(src);
+		scrollBase->DeleteEventListener(0x20100004, listener);
+		float viewH = m_scrollView->GetSize(0)->extract_y();
+		float baseH = scrollBase->GetSize(0)->extract_y();
+		float targetY = viewH * 0.5f - baseH;
+		m_scrollView->SetViewFocus(math::v2(0.0f, targetY), NULL, true, true);
+		Widget *target = m_onlineIdRow.m_container->GetChild(1);
+		target->SetFocus(NULL);
+	}
+
+	virtual void OnPageClose()
+	{
+		if (m_result == 2 && m_mode == 1) {
+			g_signupTransitionMode = 4;
+			return;
+		}
+		SignupPageScene::OnPageClose();
 	}
 
 	virtual void Finish()
 	{
-		if (m_mode == 1 && g_signupAccountInfoBackup != NULL) {
-			if (m_result == 0) {
-				delete g_signupAccountInfoBackup;
-				g_signupAccountInfoBackup = NULL;
-			} else if (m_result != 3 && m_result != 5) {
-				delete g_signupAccountInfo;
-				g_signupAccountInfo = g_signupAccountInfoBackup;
-				g_signupAccountInfoBackup = NULL;
+		if (m_mode == 1) {
+			switch (m_result) {
+			case 0:
+				if (g_signupAccountInfo != NULL &&
+				    g_signupAccountInfoBackup != NULL) {
+					delete g_signupAccountInfoBackup;
+					g_signupAccountInfoBackup = NULL;
+				}
+				break;
+			case 3:
+				break;
+			default:
+				if (g_signupAccountInfo != NULL &&
+				    g_signupAccountInfoBackup != NULL) {
+					SignupAccountInfoModel *old = g_signupAccountInfo;
+					g_signupAccountInfo = g_signupAccountInfoBackup;
+					g_signupAccountInfoBackup = NULL;
+					delete old;
+				}
+				break;
 			}
 		}
 		SignupPageScene::Finish();
@@ -540,12 +700,16 @@ public:
 	void OnOnlineIdChanged(const wchar_t *text, void *userData)
 	{
 		(void)userData;
-		m_onlineId->SetWide(text);
+		m_onlineId->SetOnlineId(text);
 		m_onlineIdRow.Refresh();
-		m_naviBar.SetButtonEnabled(1, m_onlineId->m_status != 2, true);
-		if (m_onlineId->m_error < 0) {
-			ShowAccountError(m_scene, IDParam(RCO_MSG_ONLINE_ID),
-					 m_onlineId->m_error, m_onlineId->m_errorBits, NULL);
+		m_naviBar.SetNextFocusable(m_onlineId->m_onlineId.m_status != 2, true);
+		AccountCredentials *creds = m_onlineId;
+		int32_t error = creds->m_onlineId.m_error;
+		if (error < 0) {
+			uint32_t errorBits = creds->m_onlineId.m_errorBits;
+			IDParam titleId(RCO_MSG_ONLINE_ID);
+			SignupErrorInfo errorInfo(titleId, error, errorBits);
+			SignupErrorDialogShow(&errorInfo, m_scene, NULL);
 		}
 	}
 
@@ -553,11 +717,10 @@ public:
 	{
 		(void)userData;
 		if (button == 1) {
-			if (m_onlineId->m_status != 0) {
-				wstring emptyMsg;
-				SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+			if (m_onlineId->m_onlineId.m_status != 0) {
+				SignupCommonDialogShow(1, NULL, m_scene, NULL);
 				Callback1<int32_t> *onDone =
-					new MemberCallback1<OnlineIdScene, int32_t>(
+					new SignupSceneTaskCallback<OnlineIdScene>(
 						this, &OnlineIdScene::OnCheckOnlineIdDone);
 				SignupTaskStart(
 					new Commerce2CheckNameOnlineIdTask(onDone));
@@ -573,110 +736,123 @@ public:
 	{
 		(void)userData;
 		m_onlineIdRow.Refresh();
+		AccountCredentials *creds = m_onlineId;
 		if (result < 0) {
-			if (m_onlineId->m_error < 0) {
-				ShowAccountError(m_scene, IDParam(RCO_MSG_ONLINE_ID),
-						 m_onlineId->m_error, m_onlineId->m_errorBits,
-						 NULL);
+			int32_t error = creds->m_onlineId.m_error;
+			if (error < 0) {
+				IDParam titleId(RCO_MSG_ONLINE_ID);
+				SignupErrorInfo errorInfo(titleId, error, 0);
+				SignupErrorDialogShow(&errorInfo, m_scene, NULL);
 			} else {
-				ShowAccountError(m_scene, IDParam(0U), result, 0, NULL);
+				SignupErrorInfo info(IDParam(static_cast<uint32_t>(0)), result, 0);
+				SignupErrorDialogShow(&info, m_scene, NULL);
 			}
 			return;
 		}
-		const wchar_t *val = m_onlineId->c_str();
-		Callback0 *onConfirmed = new MemberCallback0<OnlineIdScene>(
-			this, &OnlineIdScene::OnConfirmed);
-		SignupCommonDialogShow(3, (val != NULL) ? val : L"", m_scene,
-				       reinterpret_cast<Callback1<int32_t> *>(onConfirmed));
+		SignupCommonDialogShow(
+			3, creds->m_onlineId.c_str(), m_scene,
+			new SignupPopupResultCallback<OnlineIdScene>(
+				this, &OnlineIdScene::OnConfirmed));
 	}
 
-	void OnConfirmed(void *userData)
+	void OnConfirmed(int32_t result, void *userData)
 	{
 		(void)userData;
-		Complete(0);
+		CloseWithResult(result);
 	}
 
 	int32_t m_mode;
 	SignupTitleView m_title;
 	OnlineIdRow m_onlineIdRow;
 	NaviBar m_naviBar;
-	OnlineIdField *m_onlineId;
+	AccountCredentials *m_onlineId;
 };
+OnlineIdScene::OnlineIdScene(int32_t mode)
+	: SignupPageScene(IDParam(RCO_PAGE_ONLINE_ID)),
+	  m_mode(mode),
+	  m_onlineId(NULL)
+{
+}
+
 
 /* ---- AccountScene (0x8100a234..0x8100e0a8) ---- */
 
 class AccountScene : public SignupPageScene {
 public:
-	explicit AccountScene(int32_t step)
-		: SignupPageScene(IDParam(RCO_PAGE_ACCOUNT)),
-		  m_step(step),
-		  m_region(NULL),
-		  m_info(NULL),
-		  m_scrollBase(NULL)
-	{
-		m_frames[0] = NULL;
-		m_frames[1] = NULL;
-		m_frames[2] = NULL;
-	}
+	explicit AccountScene(int32_t step);
 
 	virtual ~AccountScene() {}
+
+	void ShowErrorBox(Widget *parent, uint32_t boxId, int32_t errorCode,
+			  uint32_t detailFlags);
 
 	Widget *GetOrCreateFrame(int32_t index)
 	{
 		if (m_frames[index] != NULL)
 			return m_frames[index];
 
-		uint32_t titleId = 0;
-		uint32_t iconId = 0;
-		uint32_t descId = 0;
-		if (index == 0) {
-			titleId = RCO_MSG_SIGNIN_INFO;
-			iconId = RCO_TEX_MAIL;
-			descId = RCO_MSG_INFO_INVISIBLE;
-		} else if (index == 1) {
-			titleId = RCO_MSG_USER_INFO;
-			iconId = RCO_TEX_ADDRESS;
-			descId = RCO_MSG_INFO_INVISIBLE;
-		} else {
-			descId = OptInModel::GetSectionTitleRcoId();
+		IDParam titleId;
+		IDParam iconId;
+		IDParam descId;
+		switch (index) {
+		case 0:
+			titleId.SetIDHash(RCO_MSG_SIGNIN_INFO);
+			iconId.SetIDHash(RCO_TEX_MAIL);
+			descId.SetIDHash(RCO_MSG_INFO_INVISIBLE);
+			break;
+		case 1:
+			titleId.SetIDHash(RCO_MSG_USER_INFO);
+			iconId.SetIDHash(RCO_TEX_ADDRESS);
+			descId.SetIDHash(RCO_MSG_INFO_INVISIBLE);
+			break;
+		default:
+			titleId.SetIDHash(0);
+			iconId.SetIDHash(0);
+			descId.SetIDHash(OptInModel::GetSectionTitleRcoId());
+			break;
 		}
 
-		Plugin::TemplateOpenParam openParam;
-		if (SignupTemplateOpen(m_scrollBase, IDParam(RCO_TEMPLATE_FRAME), openParam) < 0)
+		int32_t result = SignupTemplateOpen(m_scrollBase, IDParam(RCO_TEMPLATE_FRAME),
+						    Plugin::TemplateOpenParam());
+		if (result < 0)
 			return NULL;
 		Widget *frame = m_scrollBase->FindChild(IDParam(RCO_FRAME), 0);
-		if (frame == NULL)
-			return NULL;
+		frame->m_name.SetIDHash(0);
 		m_frames[index] = frame;
 
-		if (titleId != 0 || iconId != 0) {
-			Plugin::TemplateOpenParam titleParam;
-			if (SignupTemplateOpen(frame, IDParam(RCO_TEMPLATE_FRAME_TITLE),
-					       titleParam) >= 0) {
-				Widget *iconW = frame->FindChild(IDParam(RCO_FRAME_ICON), 0);
-				if (iconW != NULL && iconId != 0) {
-					intrusive_ptr<Surface> tex =
-						SignupGetTexture(IDParam(iconId));
-					iconW->SetTexture(tex);
-				}
-				Widget *titleW = frame->FindChild(IDParam(RCO_FRAME_TITLE), 0);
-				if (titleW != NULL && titleId != 0) {
-					const wchar_t *msg = SignupGetString(IDParam(titleId));
-					titleW->SetString((msg != NULL) ? wstring(msg) : wstring());
-				}
+		if (titleId.m_idhash != 0 || iconId.m_idhash != 0) {
+			int32_t titleResult = SignupTemplateOpen(
+				frame, IDParam(RCO_TEMPLATE_FRAME_TITLE),
+				Plugin::TemplateOpenParam());
+			if (titleResult < 0)
+				return frame;
+			Widget *iconW = frame->FindChild(IDParam(RCO_FRAME_ICON), 0);
+			if (iconId.m_idhash != 0) {
+				intrusive_ptr<Surface> tex = SignupGetTexture(iconId);
+				iconW->SetTexture(tex);
+			} else {
+				iconW->Hide(0xff, NULL, NULL, 0.0f);
 			}
+			Widget *titleW = frame->FindChild(IDParam(RCO_FRAME_TITLE), 0);
+			if (titleId.m_idhash != 0) {
+				const wchar_t *msg = SignupGetString(titleId);
+				titleW->SetString(wstring(msg));
+			} else {
+				titleW->Hide(0xff, NULL, NULL, 0.0f);
+			}
+			static_cast<Box *>(frame)->AddToExclusiveList(iconW);
 		}
 
-		if (descId != 0) {
-			Plugin::TemplateOpenParam descParam;
-			if (SignupTemplateOpen(frame, IDParam(RCO_TEMPLATE_FRAME_DESC),
-					       descParam) >= 0) {
-				Widget *descW = frame->FindChild(IDParam(RCO_FRAME_DESC), 0);
-				if (descW != NULL) {
-					const wchar_t *msg = SignupGetString(IDParam(descId));
-					descW->SetString((msg != NULL) ? wstring(msg) : wstring());
-				}
-			}
+		if (m_step != 4 && m_step != 5 && descId.m_idhash != 0) {
+			int32_t descResult = SignupTemplateOpen(
+				frame, IDParam(RCO_TEMPLATE_FRAME_DESC),
+				Plugin::TemplateOpenParam());
+			if (descResult < 0)
+				return frame;
+			Widget *descW = frame->FindChild(IDParam(RCO_FRAME_DESC), 0);
+			descW->m_name.SetIDHash(0);
+			const wchar_t *msg = SignupGetString(descId);
+			descW->SetString(wstring(msg));
 		}
 
 		return frame;
@@ -684,123 +860,201 @@ public:
 
 	void OpenLine(Widget *frame)
 	{
-		Plugin::TemplateOpenParam openParam;
-		SignupTemplateOpen(frame, IDParam(RCO_TEMPLATE_LINE), openParam);
+		SignupTemplateOpen(frame, IDParam(RCO_TEMPLATE_LINE),
+				   Plugin::TemplateOpenParam());
 	}
 
 	void BuildSignInIdRow()
 	{
+		if (m_step > 1) {
+			if (m_step <= 3 || m_step > 5 ||
+			    (!m_info->HasSubStep(5) && !m_info->HasSubStep(6)))
+				return;
+		} else if (m_step < 0) {
+			return;
+		}
+		SignupAccountInfoModel *info = m_info;
 		bool showErr = ((m_step == 4 || m_step == 5) &&
-				m_info->m_credentials.m_signInId.m_error < 0 &&
-				m_info->m_credentials.m_signInId.m_status != 2);
+				info->m_credentials.m_signInId.m_error < 0 &&
+				info->m_credentials.m_signInId.m_status != 2);
 		Widget *frame = GetOrCreateFrame(0);
 		OpenLine(frame);
 		if (showErr) {
-			ShowErrorBox(frame, IDParam(RCO_SIGNIN_ID_ERROR),
-				     m_info->m_credentials.m_signInId.m_error, 0);
+			ShowErrorBox(frame, RCO_SIGNIN_ID_ERROR,
+				     info->m_credentials.m_signInId.m_error, 0);
 		}
 		Callback1<const wchar_t *> *onChanged =
 			new MemberCallback1<AccountScene, const wchar_t *>(
 				this, &AccountScene::OnSignInIdChanged);
-		m_signInIdRow.Setup(frame, &m_info->m_credentials.m_signInId, onChanged, true);
+		m_signInIdRow.Setup(frame, &info->m_credentials.m_signInId, onChanged, true);
 		if (Framework::Instance()->GetLocale() == 12) {
 			Widget *nameW = frame->FindChild(IDParam(RCO_SIGNIN_ID_ITEM_NAME), 0);
-			if (nameW != NULL) {
-				const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_SIGNIN_ID));
-				nameW->SetString((msg != NULL) ? wstring(msg) : wstring());
-			}
+			scePafWidgetSetFontSize(nameW, 26.0f, graph::TextStyleAttribute_Point, 0, 0);
 		}
 	}
 
 	void BuildPasswordRow()
 	{
-		bool showErr = ((m_step == 4 || m_step == 5) &&
-				m_info->m_credentials.m_password.m_error < 0 &&
-				m_info->m_credentials.m_password.m_status != 2);
+		if (m_step <= 1) {
+			if (m_step < 0)
+				return;
+		} else {
+			if (m_step <= 3 || m_step > 5 ||
+			    (!m_info->HasSubStep(5) && !m_info->HasSubStep(6)))
+				return;
+		}
+		SignupAccountInfoModel *info = m_info;
+		bool showErr = false;
+		const SignupBirthDateModel *birthDate = NULL;
+		if ((m_step == 4 || m_step == 5) &&
+		    info->m_credentials.m_password.m_error < 0 &&
+		    info->m_credentials.m_password.m_status != 2)
+			showErr = true;
+		else
+			birthDate = &m_region->m_birthDate;
 		Widget *frame = GetOrCreateFrame(0);
 		OpenLine(frame);
 		if (showErr) {
-			ShowErrorBox(frame, IDParam(RCO_PASSWORD_ERROR),
-				     m_info->m_credentials.m_password.m_error,
-				     m_info->m_credentials.m_password.m_errorBits);
+			ShowErrorBox(frame, RCO_PASSWORD_ERROR,
+				     info->m_credentials.m_password.m_error,
+				     info->m_credentials.m_password.m_errorBits);
 		}
 		Callback2<int32_t, const wchar_t *> *onChanged =
-			new MemberCallback2<AccountScene, int32_t, const wchar_t *>(
+			new SignupPasswordRowCallback<AccountScene>(
 				this, &AccountScene::OnPasswordChanged);
-		m_passwordRow.Setup(frame, &m_info->m_credentials.m_password,
+		m_passwordRow.Setup(frame, &info->m_credentials.m_password,
 				    &m_info->m_credentials.m_confirmPassword,
-				    &m_region->m_birthDate, onChanged, true);
+				    birthDate, onChanged, true);
 	}
 
 	void BuildRrnRow()
 	{
+		if (m_step > 3) {
+			if (m_step > 5 ||
+			    (!m_info->HasSubStep(3) && !m_info->HasSubStep(7)))
+				return;
+		} else if (m_step > 0) {
+			if (m_step != 2 || g_postalCodeEnabled)
+				return;
+		} else if (m_step < 0) {
+			return;
+		}
+		SignupAccountInfoModel *info = m_info;
+		bool showErr = ((m_step == 4 || m_step == 5) &&
+				info->m_postalCode.m_error < 0 &&
+				info->m_postalCode.m_status != 2);
 		Widget *frame = GetOrCreateFrame(1);
 		OpenLine(frame);
-		if ((m_step == 4 || m_step == 5) && m_info->m_postalCode.m_error < 0)
-			ShowErrorBox(frame, IDParam(RCO_RRN_ERROR), m_info->m_postalCode.m_error, 0);
+		if (showErr)
+			ShowErrorBox(frame, RCO_RRN_ERROR, info->m_postalCode.m_error, 0);
 		Callback1<const wchar_t *> *onChanged =
-			new MemberCallback1<AccountScene, const wchar_t *>(
+			new SignupInputTextCallback<AccountScene>(
 				this, &AccountScene::OnRrnChanged);
-		m_rrnRow.Setup(frame, &m_info->m_postalCode, onChanged, true);
+		m_rrnRow.Setup(frame, &info->m_postalCode, onChanged, true);
 	}
 
 	void BuildFullNameRow()
 	{
+		if (m_step > 3) {
+			if (m_step > 5 ||
+			    (!m_info->HasSubStep(3) && !m_info->HasSubStep(7)))
+				return;
+		} else if (m_step > 0) {
+			if (m_step != 2 || g_postalCodeEnabled)
+				return;
+		} else if (m_step < 0) {
+			return;
+		}
+		SignupAccountInfoModel *info = m_info;
+		bool showErr = ((m_step == 4 || m_step == 5) &&
+				info->m_fullName.m_error < 0 &&
+				info->m_fullName.m_status != 2);
 		Widget *frame = GetOrCreateFrame(1);
 		OpenLine(frame);
-		if ((m_step == 4 || m_step == 5) && m_info->m_fullName.m_error < 0)
-			ShowErrorBox(frame, IDParam(RCO_NAME_ERROR), m_info->m_fullName.m_error, 0);
-		Callback2<int32_t, const wchar_t *> *onChanged =
-			new MemberCallback2<AccountScene, int32_t, const wchar_t *>(
+		if (showErr)
+			ShowErrorBox(frame, RCO_NAME_ERROR, info->m_fullName.m_error, 0);
+		SignupFullNameRowCallbackBase *onChanged =
+			new SignupFullNameRowCallback<AccountScene>(
 				this, &AccountScene::OnFullNameChanged);
-		m_fullNameRow.Setup(frame, &m_info->m_fullName, onChanged, true);
+		m_fullNameRow.Setup(frame, &info->m_fullName, onChanged, true);
 	}
 
 	void BuildGenderRow()
 	{
+		if (m_step > 3) {
+			if (m_step > 5 || !m_info->HasSubStep(8))
+				return;
+		} else if (m_step > 0) {
+			if (m_step != 2 || g_postalCodeEnabled)
+				return;
+		} else if (m_step < 0) {
+			return;
+		}
 		Widget *frame = GetOrCreateFrame(1);
 		OpenLine(frame);
+		SignupAccountInfoModel *info = m_info;
 		Callback1<int32_t> *onChanged =
-			new MemberCallback1<AccountScene, int32_t>(
+			new SignupRowSelectCallback<AccountScene>(
 				this, &AccountScene::OnGenderChanged);
-		m_genderRow.Setup(frame, &m_info->m_gender, onChanged, true);
+		m_genderRow.Setup(frame, &info->m_gender, onChanged, true);
 	}
 
 	void BuildAddressRow()
 	{
+		if (m_step > 3) {
+			if (m_step > 5 || !m_info->HasSubStep(9))
+				return;
+		} else if (m_step > 0) {
+			if (m_step != 2)
+				return;
+		} else if (m_step < 0) {
+			return;
+		}
+		SignupAccountInfoModel *info = m_info;
+		bool showErr = ((m_step == 4 || m_step == 5) &&
+				info->m_address.m_error < 0 &&
+				info->m_address.m_status != 2);
 		Widget *frame = GetOrCreateFrame(1);
 		OpenLine(frame);
-		if ((m_step == 4 || m_step == 5) && m_info->m_address.m_error < 0) {
-			ShowErrorBox(frame, IDParam(RCO_ADDRESS_ERROR),
-				     m_info->m_address.m_error, 0);
+		if (showErr) {
+			ShowErrorBox(frame, RCO_ADDRESS_ERROR,
+				     info->m_address.m_error, 0);
 		}
-		Callback2<int32_t, const wchar_t *> *onText =
-			new MemberCallback2<AccountScene, int32_t, const wchar_t *>(
+		SignupAddressTextCallbackBase *onText =
+			new SignupAddressTextCallback<AccountScene>(
 				this, &AccountScene::OnAddressTextChanged);
-		Callback2<int32_t, int32_t> *onList =
-			new MemberCallback2<AccountScene, int32_t, int32_t>(
+		SignupAddressListCallbackBase *onList =
+			new SignupAddressListCallback<AccountScene>(
 				this, &AccountScene::OnAddressListChanged);
-		Callback0 *onLookup = new MemberCallback0<AccountScene>(
+		Callback0 *onLookup = new SignupAddressLookupCallback<AccountScene>(
 			this, &AccountScene::OnPostalLookupPressed);
-		m_addressRow.Setup(frame, &m_info->m_address, onText, onList, onLookup, true);
+		m_addressRow.Setup(frame, &info->m_address, onText, onList, onLookup, true);
 	}
 
 	void BuildOptInRow()
 	{
+		if (m_step > 2) {
+			if (m_step > 3 && (m_step > 5 || !m_info->HasSubStep(10)))
+				return;
+		} else if (m_step != 0) {
+			return;
+		}
 		Widget *frame = GetOrCreateFrame(2);
 		OpenLine(frame);
 		Callback2<int32_t, bool> *onChanged =
 			new MemberCallback2<AccountScene, int32_t, bool>(
 				this, &AccountScene::OnOptInChanged);
 		m_optInRow.Setup(frame, &m_info->m_optIn, onChanged, false);
-		Plugin::TemplateOpenParam descParam;
-		if (SignupTemplateOpen(frame, IDParam(RCO_TEMPLATE_FRAME_DESC),
-				       descParam) >= 0) {
+		const uint32_t kCountryUs = 'u' | ('s' << 8);
+		if (g_signupRegion->m_country.EqualsCodeRaw(&kCountryUs)) {
+			int32_t openResult = SignupTemplateOpen(
+				frame, IDParam(RCO_TEMPLATE_FRAME_DESC),
+				Plugin::TemplateOpenParam());
+			if (openResult < 0)
+				return;
 			Widget *descW = frame->FindChild(IDParam(RCO_FRAME_DESC), 0);
-			if (descW != NULL) {
-				const wchar_t *msg = SignupGetString(IDParam(RCO_MSG_PRIVACY_INFO));
-				descW->SetString((msg != NULL) ? wstring(msg) : wstring());
-			}
+			descW->m_name.SetIDHash(0);
+			descW->SetString(wstring(SignupGetString(IDParam(RCO_MSG_PRIVACY_INFO))));
 		}
 	}
 
@@ -830,16 +1084,23 @@ public:
 
 	virtual void OnPageOpen()
 	{
-		if (m_step == 0)
-			SignupEventSend(EVENT_ACCOUNT_ENTER_NEW, string());
-		else if (m_step == 1)
-			SignupEventSend(EVENT_ACCOUNT_ENTER_SIGNIN, string());
-		else if (m_step == 2)
-			SignupEventSend(EVENT_ACCOUNT_ENTER_USER, string());
-		else if (m_step == 3)
-			SignupEventSend(EVENT_ACCOUNT_ENTER_EXTRA, string());
-		else
-			SignupEventSend(EVENT_ACCOUNT_ENTER_EDIT, string());
+		switch (m_step) {
+		case 0:
+			SignupEventSend(EVENT_ACCOUNT_ENTER_NEW, string((const char *)0, 0));
+			break;
+		case 1:
+			SignupEventSend(EVENT_ACCOUNT_ENTER_EDIT, string((const char *)0, 0));
+			break;
+		case 2:
+			SignupEventSend(EVENT_ACCOUNT_ENTER_SIGNIN, string((const char *)0, 0));
+			break;
+		case 3:
+			SignupEventSend(EVENT_ACCOUNT_ENTER_USER, string((const char *)0, 0));
+			break;
+		default:
+			SignupEventSend(EVENT_ACCOUNT_ENTER_EXTRA, string((const char *)0, 0));
+			break;
+		}
 
 		m_region = g_signupRegion;
 		m_info = g_signupAccountInfo;
@@ -848,27 +1109,32 @@ public:
 		Callback1<int32_t> *onNav = new MemberCallback1<AccountScene, int32_t>(
 			this, &AccountScene::OnNaviPressed);
 		m_naviBar.Setup(m_scene, onNav);
-		m_naviBar.SetButtonEnabled(1, true, false);
+		m_naviBar.SetButtonEnabled(1, true);
 		m_naviBar.SetNextLabel(IDParam(RCO_MSG_OK));
 		if ((m_step != 0 && m_step != 4) || m_info->m_mode == 2) {
-			m_naviBar.SetButtonEnabled(0, true, false);
+			m_naviBar.SetButtonEnabled(0, true);
 			if (m_step != 0 && m_step != 4)
 				m_naviBar.SetBackLabel(IDParam(RCO_MSG_CANCEL));
 		}
 
+		m_footerLinkOffset = -12.0f;
+		m_hasFooterLink = 1;
+
 		m_scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
-		if ((m_step == 4 || m_step == 5) && m_scrollBase != NULL) {
-			Plugin::TemplateOpenParam openParam;
-			SignupTemplateOpen(m_scrollBase, IDParam(RCO_TEMPLATE_EDIT_ERROR_DESC),
-					   openParam);
+		if (m_step == 4 || m_step == 5) {
+			SignupTemplateOpen(m_scrollBase,
+					   IDParam(RCO_TEMPLATE_EDIT_ERROR_DESC),
+					   Plugin::TemplateOpenParam());
 		}
 
-		for (list<int32_t>::iterator it = m_info->m_steps.begin();
-		     it != m_info->m_steps.end(); ++it) {
+		SignupAccountInfoModel *info = m_info;
+		list<int32_t>::iterator end = info->m_steps.end();
+		for (list<int32_t>::iterator it = info->m_steps.begin();
+		     it != end; ++it) {
 			switch (*it) {
-			case 3: BuildRrnRow(); break;
 			case 5: BuildSignInIdRow(); break;
 			case 6: BuildPasswordRow(); break;
+			case 3: BuildRrnRow(); break;
 			case 7: BuildFullNameRow(); break;
 			case 8: BuildGenderRow(); break;
 			case 9: BuildAddressRow(); break;
@@ -880,16 +1146,125 @@ public:
 		UpdateNextEnabled(false);
 	}
 
+	virtual void OnRestoreScrollFocus()
+	{
+		if (m_scrollView == NULL || g_signupScrollHistory.m_entries.empty())
+			return;
+		if (m_step == 0 || g_signupScrollHistory.m_entries.back().kind != 1) {
+			SignupPageScene::OnRestoreScrollFocus();
+			return;
+		}
+		SignupScrollEntry entry = g_signupScrollHistory.m_entries.back();
+		g_signupScrollHistory.m_entries.pop_back();
+		Widget *scrollBase = m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
+		if (scrollBase == NULL)
+			return;
+		scrollBase->AddEventListener(
+			0x20100004,
+			new MemberEventListener<AccountScene>(
+				this, &AccountScene::OnRestoreScrollRowFocus,
+				reinterpret_cast<void *>(entry.widgetId)),
+			false);
+	}
+
+	void OnRestoreScrollRowFocus(EventListener *listener, int32_t type, Handler *src,
+				     Event *e, void *userData)
+	{
+		(void)type;
+		(void)e;
+		Widget *scrollBase = static_cast<Widget *>(src);
+		scrollBase->DeleteEventListener(0x20100004, listener);
+		uint32_t packed = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(userData));
+		int32_t step = static_cast<int32_t>(packed >> 16);
+		int32_t index = static_cast<int32_t>(packed & 0xFFFF);
+		Widget *row = NULL;
+		Widget *focus = NULL;
+		switch (step) {
+		case 5:
+			row = m_signInIdRow.m_container;
+			focus = row->FindChild(IDParam(RCO_SIGNIN_ID_ITEM_BUTTON), 0);
+			break;
+		case 6:
+			row = m_passwordRow.m_container;
+			focus = row->FindChild(IDParam(RCO_PASSWORD_ITEM_BUTTON), 0);
+			break;
+		case 3:
+			row = m_rrnRow.m_container;
+			focus = row->FindChild(IDParam(RCO_RRN_ITEM_LAST), 0);
+			break;
+		case 7:
+			row = m_fullNameRow.m_container;
+			focus = row->FindChild(IDParam(RCO_NAME_ITEM_1ST_BASE), 0)->GetChild(1);
+			break;
+		case 8:
+			row = m_genderRow.m_container;
+			focus = row->GetChild(1);
+			break;
+		case 9:
+			row = m_addressRow.GetRowContainer(index);
+			focus = row->FindChild(IDParam(RCO_ADDR_PC_BUTTON), 0);
+			if (focus == NULL)
+				focus = row->GetChild(1);
+			break;
+		case 10:
+			row = m_optInRow.GetItemContainer(index);
+			focus = row->GetChild(0);
+			break;
+		case 4:
+		default:
+			break;
+		}
+		if (row == NULL)
+			return;
+		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 pos = row->GetPos(0, scrollBase, zero);
+		float targetY = pos.extract_y() - row->GetSize(0)->extract_y();
+		float viewH = m_scrollView->GetSize(0)->extract_y();
+		const math::v4 *baseSize = scrollBase->GetSize(0);
+		float upper = viewH * 0.5f - baseSize->extract_y();
+		if (upper > targetY)
+			targetY = upper;
+		float lower = viewH * -0.5f;
+		if (lower > targetY)
+			lower = targetY;
+		m_scrollView->SetViewFocus(math::v2(0.0f, lower), NULL, true, true);
+		if (focus != NULL)
+			focus->SetFocus(NULL);
+	}
+
+	virtual void OnPageClose()
+	{
+		if (m_result == 5) {
+			g_signupTransitionMode = 1;
+			SignupPlayCommonSE(5, 1.0f);
+			return;
+		}
+		if (m_result == 2 && m_step != 0 && m_step != 4) {
+			g_signupTransitionMode = 4;
+			return;
+		}
+		SignupPageScene::OnPageClose();
+	}
+
 	virtual void Finish()
 	{
-		if (m_step != 0 && m_step != 4 && g_signupAccountInfoBackup != NULL) {
-			if (m_result == 0) {
-				delete g_signupAccountInfoBackup;
-				g_signupAccountInfoBackup = NULL;
-			} else if (m_result != 3 && m_result != 5) {
-				delete g_signupAccountInfo;
-				g_signupAccountInfo = g_signupAccountInfoBackup;
-				g_signupAccountInfoBackup = NULL;
+		if (m_step != 0 && m_step != 4) {
+			if (m_result != 5 && m_result != 3) {
+				if (m_result == 0) {
+					if (g_signupAccountInfo != NULL &&
+					    g_signupAccountInfoBackup != NULL) {
+						delete g_signupAccountInfoBackup;
+						g_signupAccountInfoBackup = NULL;
+					}
+				} else {
+					if (g_signupAccountInfo != NULL &&
+					    g_signupAccountInfoBackup != NULL) {
+						SignupAccountInfoModel *old = g_signupAccountInfo;
+						g_signupAccountInfo = g_signupAccountInfoBackup;
+						g_signupAccountInfoBackup = NULL;
+						delete old;
+					}
+				}
 			}
 		}
 		SignupPageScene::Finish();
@@ -898,7 +1273,8 @@ public:
 	void OnSignInIdChanged(const wchar_t *text, void *userData)
 	{
 		(void)userData;
-		AccountCredentials &credentials = m_info->m_credentials;
+		SignupAccountInfoModel *info = m_info;
+		AccountCredentials &credentials = info->m_credentials;
 		TextInputField previous(credentials.m_signInId);
 		credentials.SetSignInId(text);
 		if (m_step == 4 || m_step == 5) {
@@ -911,14 +1287,22 @@ public:
 		UpdateNextEnabled(true);
 		if (credentials.m_signInId.m_length == 0)
 			return;
-		if (credentials.m_signInId.m_error < 0) {
-			ShowAccountError(m_scene, IDParam(RCO_MSG_SIGNIN_ID),
-					 credentials.m_signInId.m_error, 0, NULL);
-		} else if (credentials.m_password.m_errorBits & 0x20U) {
-			const int32_t passwordMatchesSignInId = static_cast<int32_t>(0x81000006U);
-			ShowAccountError(m_scene, IDParam(RCO_MSG_PASSWORD),
-					 passwordMatchesSignInId, 0, NULL);
-		} else if (!credentials.m_signInId.Equals(previous)) {
+		int32_t error = credentials.m_signInId.m_error;
+		if (error < 0) {
+			IDParam titleId(RCO_MSG_SIGNIN_ID);
+			SignupErrorInfo errorInfo(titleId, error, 0);
+			SignupErrorDialogShow(&errorInfo, m_scene, NULL);
+			return;
+		}
+		if (credentials.m_password.m_errorBits & 0x20U) {
+			const int32_t passwordMatchesSignInId =
+				static_cast<int32_t>(0x81000006U);
+			IDParam titleId(RCO_MSG_PASSWORD);
+			SignupErrorInfo errorInfo(titleId, passwordMatchesSignInId, 0);
+			SignupErrorDialogShow(&errorInfo, m_scene, NULL);
+			return;
+		}
+		if (!credentials.m_signInId.Equals(previous)) {
 			SignupCommonDialogShow(4, credentials.m_signInId.m_buf, m_scene, NULL);
 		}
 	}
@@ -926,29 +1310,51 @@ public:
 	void OnPasswordChanged(int32_t slot, const wchar_t *text, void *userData)
 	{
 		(void)userData;
-		if (slot == 0)
-			m_info->m_credentials.m_password.SetWide(text);
-		else
-			m_info->m_credentials.m_confirmPassword.SetWide(text);
+		AccountCredentials &credentials = m_info->m_credentials;
+		IDParam titleId;
+		int32_t errorCode = 0;
+		uint32_t detailFlags = 0;
+		if (slot > 0) {
+			if (slot <= 1) {
+				credentials.SetConfirmPassword(text);
+				titleId.SetIDHash(RCO_MSG_PW_REENTER);
+				errorCode = credentials.m_confirmPassword.m_error;
+			}
+		} else if (slot >= 0) {
+			credentials.SetPassword(text);
+			titleId.SetIDHash(RCO_MSG_PASSWORD);
+			errorCode = credentials.m_password.m_error;
+			detailFlags = credentials.m_password.m_errorBits;
+		}
+		if (m_step == 4 || m_step == 5) {
+			Widget *err = GetOrCreateFrame(0)->FindChild(IDParam(RCO_PASSWORD_ERROR), 0);
+			if (err != NULL)
+				err->DestroyWidget();
+		}
 		m_passwordRow.Refresh();
 		UpdateNextEnabled(true);
-		if (m_info->m_credentials.m_password.m_error < 0) {
-			ShowAccountError(m_scene,
-					 IDParam((slot == 0) ? RCO_MSG_PASSWORD : RCO_MSG_PW_REENTER),
-					 m_info->m_credentials.m_password.m_error,
-					 m_info->m_credentials.m_password.m_errorBits, NULL);
+		if (errorCode < 0) {
+			ShowAccountError(m_scene, titleId, errorCode, detailFlags, NULL);
 		}
 	}
 
 	void OnRrnChanged(const wchar_t *text, void *userData)
 	{
 		(void)userData;
-		m_info->m_postalCode.SetCode(text);
+		SignupAccountInfoModel *info = m_info;
+		info->m_postalCode.SetCode(text);
+		if (m_step == 4 || m_step == 5) {
+			Widget *err = GetOrCreateFrame(1)->FindChild(IDParam(RCO_RRN_ERROR), 0);
+			if (err != NULL)
+				err->DestroyWidget();
+		}
 		m_rrnRow.Refresh();
 		UpdateNextEnabled(true);
-		if (m_info->m_postalCode.m_error < 0) {
-			ShowAccountError(m_scene, IDParam(RCO_MSG_RRN_KR),
-					 m_info->m_postalCode.m_error, 0, NULL);
+		int32_t error = info->m_postalCode.m_error;
+		if (error < 0) {
+			IDParam titleId(RCO_MSG_RRN_KR);
+			SignupErrorInfo errorInfo(titleId, error, 0);
+			SignupErrorDialogShow(&errorInfo, m_scene, NULL);
 		}
 	}
 
@@ -970,7 +1376,8 @@ public:
 	void OnGenderChanged(int32_t index, void *userData)
 	{
 		(void)userData;
-		m_info->m_gender.SetSelectedIndex(index);
+		ListModel *gender = &m_info->m_gender;
+		gender->SetSelectedIndex(index);
 		m_genderRow.Refresh();
 		UpdateNextEnabled(true);
 	}
@@ -986,19 +1393,18 @@ public:
 		}
 		m_addressRow.Refresh();
 		UpdateNextEnabled(true);
-		if (fieldIndex == 5 && g_requirePostalCode) {
+		if (fieldIndex == 5) {
 			AddressFieldBase *postal = m_info->m_address.GetField(5);
-			if (postal != NULL && !postal->IsEmpty()) {
+			if (g_requirePostalCode && !postal->IsEmpty()) {
 				AddressFieldBase *cityField = m_info->m_address.GetField(4);
 				AddressFieldBase *stateField = m_info->m_address.GetField(3);
 				AddressFieldBase *line1Field = m_info->m_address.GetField(0);
 				if ((cityField == NULL || cityField->IsEmpty()) &&
 				    (stateField == NULL || stateField->IsEmpty()) &&
 				    (line1Field == NULL || line1Field->IsEmpty())) {
-					wstring emptyMsg;
-					SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
+					SignupCommonDialogShow(1, NULL, m_scene, NULL);
 					Callback1<int32_t> *onDone =
-						new MemberCallback1<AccountScene, int32_t>(
+						new SignupSceneTaskCallback<AccountScene>(
 							this, &AccountScene::OnPostalLookupDone);
 					SignupTaskStart(new Commerce2PostalLookupTask(onDone));
 				}
@@ -1023,11 +1429,10 @@ public:
 	{
 		(void)userData;
 		AddressFieldBase *field = m_info->m_address.GetField(5);
-		if (field == NULL || field->IsEmpty())
+		if (field->IsEmpty())
 			return;
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
 			this, &AccountScene::OnPostalLookupDone);
 		SignupTaskStart(new Commerce2PostalLookupTask(onDone));
 	}
@@ -1057,11 +1462,11 @@ public:
 	void ScrollFieldIntoView(void *userData)
 	{
 		Widget *target = static_cast<Widget *>(userData);
-		Widget *scrollBase = m_scene->FindChild(IDParam(RCO_SCROLL_BASE), 0);
+		Widget *scrollBase = m_scrollView->FindChild(IDParam(RCO_SCROLL_BASE), 0);
 		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 		math::v4 pos = target->GetPos(0, scrollBase, zero);
 		const math::v4 *targetSize = target->GetSize(0);
-		const math::v4 *viewSize = m_scene->GetSize(0);
+		const math::v4 *viewSize = m_scrollView->GetSize(0);
 		const math::v4 *baseSize = scrollBase->GetSize(0);
 
 		float targetY = pos.extract_y() - targetSize->extract_y();
@@ -1072,9 +1477,8 @@ public:
 		if (lower > targetY)
 			lower = targetY;
 
-		Timer *timer = new Timer(200.0f);
-		static_cast<ScrollViewBase *>(m_scene)->SetViewFocus(
-			math::v2(0.0f, lower), timer, true, true);
+		Timer *timer = new Timer(g_signupDialogOpenTime);
+		m_scrollView->SetViewFocus(math::v2(0.0f, lower), timer, true, true);
 	}
 
 	virtual void OnNaviPressed(int32_t button, void *userData)
@@ -1085,28 +1489,27 @@ public:
 			return;
 		}
 		if (!m_info->HasNoErrors()) {
-			string empty;
-			IDParam titleId(0U);
+			IDParam titleId;
 			Widget *target = NULL;
 			int32_t errorCode = 0;
 			uint32_t detailFlags = 0;
 			if (!m_info->m_credentials.HasNoErrors()) {
 				if (m_info->m_credentials.m_signInId.m_status == 2) {
-					titleId = IDParam(RCO_MSG_SIGNIN_ID);
+					titleId.SetIDHash(RCO_MSG_SIGNIN_ID);
 					target = m_signInIdRow.m_container;
 					errorCode = m_info->m_credentials.m_signInId.m_error;
 				} else if (m_info->m_credentials.m_password.m_status == 2) {
-					titleId = IDParam(RCO_MSG_PASSWORD);
-					target = m_passwordRow.GetPasswordBaseWidget(0);
+					titleId.SetIDHash(RCO_MSG_PASSWORD);
 					errorCode = m_info->m_credentials.m_password.m_error;
 					detailFlags = m_info->m_credentials.m_password.m_errorBits;
+					target = m_passwordRow.GetPasswordBaseWidget(0);
 				} else if (m_info->m_credentials.m_confirmPassword.m_status == 1) {
-					titleId = IDParam(RCO_MSG_PW_REENTER);
-					target = m_passwordRow.GetPasswordBaseWidget(1);
+					titleId.SetIDHash(RCO_MSG_PW_REENTER);
 					errorCode = m_info->m_credentials.m_confirmPassword.m_error;
+					target = m_passwordRow.GetPasswordBaseWidget(1);
 				}
 			} else if (m_info->m_postalCode.m_status == 2) {
-				titleId = IDParam(RCO_MSG_RRN_KR);
+				titleId.SetIDHash(RCO_MSG_RRN_KR);
 				target = m_rrnRow.m_container;
 				errorCode = m_info->m_postalCode.m_error;
 			}
@@ -1117,10 +1520,9 @@ public:
 				return;
 			}
 		}
-		wstring emptyMsg;
-		SignupCommonDialogShow(1, emptyMsg.c_str(), m_scene, NULL);
-		m_info->m_extraSteps.clear();
-		Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
+		SignupCommonDialogShow(1, NULL, m_scene, NULL);
+		m_info->m_subSteps.clear();
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
 			this, &AccountScene::OnCheckSignInDone);
 		SignupTaskStart(new Commerce2CheckSignInOnlineTask(onDone));
 	}
@@ -1129,93 +1531,127 @@ public:
 	{
 		(void)userData;
 		if (result == SIGNUP_ERR_SIGNIN_LOGOUT) {
-			Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
 				this, &AccountScene::OnLogoutDone,
 				reinterpret_cast<void *>(result));
 			SignupTaskStart(new SignupCommerce2LogoutTask(onDone));
 			return;
 		}
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
-				this, &AccountScene::OnVerifyCredsDone);
-			SignupTaskStart(new Commerce2VerifyCredentialsTask(onDone));
-			return;
+		if (result < 0) {
+			bool hasRowError = false;
+			if (m_info->m_credentials.m_signInId.m_error < 0) {
+				m_info->m_subSteps.push_back(5);
+				hasRowError = true;
+			}
+			if (m_info->m_credentials.m_password.m_error < 0) {
+				m_info->m_subSteps.push_back(6);
+				hasRowError = true;
+			}
+			if (!hasRowError) {
+				m_info->m_subSteps.clear();
+				Callback0 *onClosed = new MemberCallback0<AccountScene>(
+					this, &AccountScene::OnErrorClosed);
+				ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, onClosed);
+				return;
+			}
 		}
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), result, 0, onClosed);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
+			this, &AccountScene::OnVerifyCredsDone);
+		SignupTaskStart(new Commerce2VerifyCredentialsTask(onDone));
 	}
 
 	void OnVerifyCredsDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
-				this, &AccountScene::OnSetSecDone);
-			SignupTaskStart(new Commerce2SetSecQuestionTask(onDone));
-			return;
+		if (result < 0) {
+			if (m_info->m_fullName.m_error < 0) {
+				m_info->m_subSteps.push_back(7);
+			} else {
+				m_info->m_subSteps.clear();
+				Callback0 *onClosed = new MemberCallback0<AccountScene>(
+					this, &AccountScene::OnErrorClosed);
+				ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, onClosed);
+				return;
+			}
 		}
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), result, 0, onClosed);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
+			this, &AccountScene::OnSetSecDone);
+		SignupTaskStart(new Commerce2SetAddressTask(onDone));
 	}
 
 	void OnSetSecDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
-				this, &AccountScene::OnSetAddressDone);
-			SignupTaskStart(new Commerce2SetAddressTask(onDone));
-			return;
+		if (result < 0) {
+			if (m_info->m_address.m_error < 0) {
+				m_info->m_subSteps.push_back(9);
+			} else {
+				m_info->m_subSteps.clear();
+				Callback0 *onClosed = new MemberCallback0<AccountScene>(
+					this, &AccountScene::OnErrorClosed);
+				ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, onClosed);
+				return;
+			}
 		}
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), result, 0, onClosed);
+		if (g_postalCodeEnabled) {
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
+				this, &AccountScene::OnSetAddressDone);
+			SignupTaskStart(new Commerce2SetSecQuestionTask(onDone));
+		} else {
+			Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
+				this, &AccountScene::OnSetOptInDone);
+			SignupTaskStart(new Commerce2SetOptInTask(onDone));
+		}
 	}
 
 	void OnSetAddressDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			Callback1<int32_t> *onDone = new MemberCallback1<AccountScene, int32_t>(
-				this, &AccountScene::OnSetOptInDone);
-			SignupTaskStart(new Commerce2SetOptInTask(onDone));
-			return;
+		if (result < 0) {
+			if (m_info->m_postalCode.m_error < 0) {
+				m_info->m_subSteps.push_back(3);
+			} else {
+				Callback0 *onClosed = new MemberCallback0<AccountScene>(
+					this, &AccountScene::OnErrorClosed);
+				ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, onClosed);
+				return;
+			}
 		}
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), result, 0, onClosed);
+		Callback1<int32_t> *onDone = new SignupSceneTaskCallback<AccountScene>(
+			this, &AccountScene::OnSetOptInDone);
+		SignupTaskStart(new Commerce2SetOptInTask(onDone));
 	}
 
 	void OnSetOptInDone(int32_t result, void *userData)
 	{
 		(void)userData;
-		if (result >= 0) {
-			SignupCommonDialogDismiss(-2);
-			if (m_info->m_extraSteps.size() != 0) {
-				SignupScrollEntry entry;
-				entry.kind = 0;
-				entry.posY = 0.0f;
-				g_signupScrollHistory.push_back(entry);
-				Complete(5);
-			} else {
-				Complete(0);
-			}
+		m_optInRow.Refresh();
+		if (result < 0) {
+			m_info->m_subSteps.clear();
+			Callback0 *onClosed = new MemberCallback0<AccountScene>(
+				this, &AccountScene::OnErrorClosed);
+			ShowAccountError(m_scene, static_cast<uint32_t>(0), result, 0, onClosed);
 			return;
 		}
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), result, 0, onClosed);
+		SignupCommonDialogDismiss(-2);
+		if (m_info->m_subSteps.size() != 0) {
+			SignupScrollEntry entry;
+			entry.kind = 0;
+			entry.posY = 0.0f;
+			g_signupScrollHistory.m_entries.push_back(entry);
+			Complete(5);
+		} else {
+			Complete(0);
+		}
 	}
 
 	void OnLogoutDone(int32_t unused, void *userData)
 	{
 		(void)unused;
-		int32_t errorCode = reinterpret_cast<int32_t>(userData);
-		Callback0 *onClosed = new MemberCallback0<AccountScene>(
-			this, &AccountScene::OnLogoutErrorClosed);
-		ShowAccountError(m_scene, IDParam(0U), errorCode, 0, onClosed);
+		ShowAccountError(m_scene, static_cast<uint32_t>(0),
+				 reinterpret_cast<int32_t>(userData), 0,
+				 new MemberCallback0<AccountScene>(
+					 this, &AccountScene::OnLogoutErrorClosed));
 	}
 
 	void OnLogoutErrorClosed(void *userData)
@@ -1242,23 +1678,34 @@ public:
 	NaviBar m_naviBar;
 	SignupRegionModel *m_region;
 	SignupAccountInfoModel *m_info;
+	void *m_reserved;
 	Widget *m_scrollBase;
 	Widget *m_frames[3];
 };
 
+void AccountScene::ShowErrorBox(Widget *parent, uint32_t boxId, int32_t errorCode,
+				uint32_t detailFlags)
+{
+	SignupTemplateOpen(parent, IDParam(RCO_TEMPLATE_ERROR_BOX),
+			   Plugin::TemplateOpenParam());
+	Widget *box = parent->FindChild(IDParam(RCO_ERROR_BOX), 0);
+	box->m_name = IDParam(boxId);
+	SignupErrorInfo info(paf::IDParam(static_cast<uint32_t>(0)), errorCode, detailFlags);
+	SignupErrorBuildContent(box, &info, false);
+}
+
+AccountScene::AccountScene(int32_t step)
+	: SignupPageScene(IDParam(RCO_PAGE_ACCOUNT)),
+	  m_step(step),
+	  m_region(NULL),
+	  m_info(NULL),
+	  m_reserved(NULL),
+	  m_scrollBase(NULL)
+{
+	m_frames[0] = NULL;
+	m_frames[1] = NULL;
+	m_frames[2] = NULL;
+}
+
+
 /* ---- Scene factories ---- */
-
-SignupScene *CreateConfirmScene()
-{
-	return new ConfirmScene();
-}
-
-SignupScene *CreateAccountScene(int32_t step)
-{
-	return new AccountScene(step);
-}
-
-SignupScene *CreateOnlineIdScene(int32_t mode)
-{
-	return new OnlineIdScene(mode);
-}

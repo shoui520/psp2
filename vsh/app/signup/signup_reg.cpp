@@ -21,6 +21,8 @@
 
 extern "C" {
 int sceKernelPowerTick(int type);
+int32_t sceShellUtilInitEvents(int32_t version);
+int32_t SceShellUtil_5C5373B9(void);
 int32_t SceNpManager_B24FC028(int32_t *outFlag);
 int32_t SceNpManager_ED12AF16(const char *signInId, const char *password,
 			      const uint64_t *accountId, const char *onlineId);
@@ -118,7 +120,7 @@ SignupJobTask::~SignupJobTask()
 
 void SignupJobTask::Start()
 {
-	SharedPtr<JobItem> item(static_cast<JobItem *>(this));
+	SharedPtr<JobItem> item(this);
 	m_jobQueue->Enqueue(item);
 }
 
@@ -129,7 +131,8 @@ void SignupJobTask::Abort()
 
 void SignupJobTask::Complete(int32_t result)
 {
-	SignupTaskBase::Complete(result);
+	s_activeTask = NULL;
+	OnComplete(result);
 }
 
 void SignupJobTask::Finish(int32_t result)
@@ -137,6 +140,16 @@ void SignupJobTask::Finish(int32_t result)
 	if (IsCanceled())
 		result = -1;
 	Complete(result);
+}
+
+void SignupShellUtilInitEvents()
+{
+	sceShellUtilInitEvents(0);
+}
+
+void SignupShellUtilTermEvents()
+{
+	SceShellUtil_5C5373B9();
 }
 
 void SignupPlayCommonSE(int32_t index, float volume)
@@ -262,9 +275,6 @@ int32_t SignupPreferencesTask::Run()
 	char language[6];
 	char loginId[65];
 	char password[31];
-	int32_t yob = 0;
-	int32_t mob = 0;
-	int32_t dob = 0;
 
 	sce_paf_memset(country, 0, sizeof(country));
 	sce_paf_memset(language, 0, sizeof(language));
@@ -282,9 +292,6 @@ int32_t SignupPreferencesTask::Run()
 	};
 	keys[0].data = country;
 	keys[1].data = language;
-	keys[2].data = &yob;
-	keys[3].data = &mob;
-	keys[4].data = &dob;
 	keys[5].data = loginId;
 	keys[6].data = password;
 
@@ -305,23 +312,29 @@ int32_t SignupPreferencesTask::Run()
 		region->SetLanguageIndex(0);
 
 	SignupBirthDateModel date;
-	if (regFormat == 1)
+	switch (regFormat) {
+	case 1:
 		date.m_dateFormat = 2;
-	else if (regFormat == 2)
+		break;
+	case 2:
 		date.m_dateFormat = 1;
-	else
+		break;
+	default:
 		date.m_dateFormat = 0;
+		break;
+	}
 
-	date.SetYear(yob);
-	date.SetMonth(mob);
-	date.SetDay(dob);
+	date.SetYear(keys[2].value);
+	date.SetMonth(keys[3].value);
+	date.SetDay(keys[4].value);
 	region->m_birthDate.CopyFrom(date);
 
 	if (loginId[0] != '\0')
 		account->m_login.m_loginId.SetUtf8(loginId);
 
-	if (npFlag == 1 && password[0] != '\0') {
-		account->m_login.m_password.SetUtf8(password);
+	if (npFlag == 1) {
+		if (password[0] != '\0')
+			account->m_login.m_password.SetUtf8(password);
 		return SIGNUP_ERR_INTERNAL_PREFS_LOADED;
 	}
 	return ret;

@@ -26,10 +26,6 @@ inline PlaneShadow::PlaneShadow(Widget *parent, CreateParam *param)
 {
 }
 
-PlaneShadow::~PlaneShadow()
-{
-}
-
 bool PlaneShadow::IsInherit(const char *type) const
 {
 	if (m_widget_type == type)
@@ -104,11 +100,11 @@ int32_t StylePlaneShadow::SetEach(Widget *widget)
 {
 	PlaneShadow *ps = static_cast<PlaneShadow *>(widget);
 	DrawObjParam *shadowParam = GetDrawObjParam(1);
-	if (shadowParam != NULL && shadowParam->m_serial != NULL)
+	if (shadowParam != NULL && shadowParam->m_id.GetIDHash() != 0)
 		ps->EnsureShadowObj();
 
 	DrawObjParam *hlParam = GetDrawObjParam(2);
-	if (hlParam != NULL && hlParam->m_serial != NULL)
+	if (hlParam != NULL && hlParam->m_id.GetIDHash() != 0)
 		ps->EnsureHighlightObj();
 
 	return WidgetStyleParam::SetEach(widget);

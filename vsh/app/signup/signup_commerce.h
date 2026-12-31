@@ -4,7 +4,6 @@
 #include "signup_internal.h"
 
 #define SIGNUP_ERR_COMMERCE_NOT_FOUND		static_cast<int32_t>(0x80551004U)
-#define SIGNUP_ERR_COMMERCE_SESSION_EXPIRED	static_cast<int32_t>(0x80551005U)
 #define SIGNUP_ERR_COMMERCE_LOGIN_FAILED	static_cast<int32_t>(0x80551014U)
 #define SIGNUP_ERR_COMMERCE_SESSION_EXIST	static_cast<int32_t>(0x80551058U)
 #define SIGNUP_ERR_COMMERCE_SUB_REQUIRED	static_cast<int32_t>(0x80551064U)
@@ -326,6 +325,16 @@ public:
 	explicit Commerce2GetSubProfileTask(Callback1<int32_t> *callback)
 		: SignupCommerce2RequestTask(callback) {}
 	virtual int32_t Run();
+	virtual int32_t CreateReq();
+	virtual int32_t SendReq();
+	virtual int32_t RecvResp();
+	virtual void OnComplete(int32_t result);
+};
+
+class Commerce2GetNameInfoTask : public SignupCommerce2RequestTask {
+public:
+	explicit Commerce2GetNameInfoTask(Callback1<int32_t> *callback)
+		: SignupCommerce2RequestTask(callback) {}
 	virtual int32_t CreateReq();
 	virtual int32_t SendReq();
 	virtual int32_t RecvResp();
