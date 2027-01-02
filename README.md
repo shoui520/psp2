@@ -6,25 +6,27 @@ This project aims to fully reverse engineer and reimplement these PSP2 firmwares
 
 | Firmware | Platform | Keyset | Type | Partitions |
 | :--- | :--- | :--- | :--- | :--- |
-| **4.000.000-DEBUG** | System Debugger | Internal | 3 | `os0`, `slb2` only |
+| **4.000.000-DEBUG** | Development Kit (QAF) | Internal | 3 | `os0`, `slb2` only |
 | **3.650.011-TOOL** | Development Kit | External | 3 | Full |
 | **3.650.011-CEX** | Retail | External | 3 | Full |
 
 "DEBUG" is our suffix to describe firmware that Sony built with debug flags. (CEX and TOOL are actual names Sony uses for the target platforms of those firmwares).  
 
-
 The following are out of scope at the moment, but will be added once the full reimplementation of the three above is completed:
+* **3.650.011-CEX_FOR_TOOL** (Retail VSH for Development Kit (Internal))
 * **3.650.011-DEX** (Testing Kit)
 * **3.740.011-CEX** (Retail)
 
 
 ### What is 4.000.000?
-`4.000.000` is a TOOL debug build. It has the most verbose information in its binaries, which makes it the most valuable reverse engineering base for the kernel. It was taken from a Sony internal system debugger unit. System debuggers are used by Sony to QA test the firmware, among other things; they are basically more useful Development Kits.  
+`4.000.000` is a TOOL debug build. It has the most verbose information in its binaries, which makes it the most valuable reverse engineering base for the kernel.  
+It was taken from Sony internal PDEL Development Kit system debugger unit. System debuggers are Development Kits using the 'Internal' keyset and with QA flags (QAF) set. There is otherwise no hardware difference between an external Development Kit and one Sony used for internal firmware QA. The particular internal system debugger unit 4.000.000 was taken from had 4.000.000 in its inactive bank, and was running 3.650.000-I CEX_FOR_TOOL.  
+Despite the "4" versioning, 4.000.000 is just a debug build of `3.650.000`, which is only 22 days older than `3.650.011` (**3.650.000/4.00**: `2017/02/23`, **3.650.011**: `2017/03/17`).  
 
-Despite the "4" versioning, it's actually `3.650.000`, which is only 22 days older than `3.650.011` (**3.650.000/4.00**: `2017/02/23`, **3.650.011**: `2017/03/17`).  
-
-Sony likely built `4.000.000` from *trunk* (they use SVN, so *trunk* is like "master"). *Trunk* is where the latest development happens and was probably pinned at a dummy future SDK version (`0x04000000`), as opposed to *branches* for each specific firmware/SDK *release* (e.g., `release_branches/release_03.650` for 3.65).   
+Sony likely built `4.000.000` from *trunk* (they use SVN, so *trunk* is like "master"). *Trunk* is where the latest development happens and was probably pinned at a dummy future SDK version (`0x04000000`), as opposed to *branches* for each specific firmware/SDK *release* (e.g., `release_branches/release_03.650` for 3.65). So at the time it was built, `trunk` was at 3.650.000.    
 The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was also built with the dummy SDK version `0x04000000`, and it has debug info that other variants do not, which supports the dummy trunk SDK theory.  
+
+4.000.000 was built at the exact same time as 3.650.000-I CEX_FOR_TOOL. CEX_FOR_TOOL builds are only ever used internally, it's known that Sony used them for debugging Retail-only features (etc., PspEmu, PS Store). I theorize that the majority of testing and development happened using the CEX_FOR_TOOL firmware. CEX_FOR_TOOL firmwares were also the only build type that has had `trunk` repository paths in the [PUP database](http://pups.corcovado.info/). A few other "golden PUPs" before 4.000.000 also were known for verbose info useful for reverse engineering: 0.990.030, 1.800.030, 3.200.010.   
 
 
 ## Layout
