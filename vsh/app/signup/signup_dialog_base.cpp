@@ -602,12 +602,10 @@ void PageDialogBase::PlayOpenAnim()
 	if (m_panel == NULL)
 		return;
 
-	Timer *timer = new Timer(g_signupDialogOpenTime / g_signupDialogShadowTime,
-				 Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL);
-	math::v4 targetPos = m_fadeTarget->GetWorldMatrix().w();
-	math::v4 targetSize = *m_fadeTarget->GetSize(0);
 	PageDialogOpenAnimListener *anim = new PageDialogOpenAnimListener(
-		timer, m_panel, targetPos, targetSize);
+		new Timer(g_signupDialogOpenTime / g_signupDialogShadowTime, Timer::FUNC_LINEAR,
+			  Timer::REPEAT_NONE, -1, NULL),
+		m_panel, m_fadeTarget->GetWorldMatrix().w(), math::v4(*m_fadeTarget->GetSize(0)));
 	m_panel->SetAnimListener(0xFF0000, anim, 2);
 
 	ScrollViewBase *scrollView = static_cast<ScrollViewBase *>(
@@ -618,19 +616,19 @@ void PageDialogBase::PlayOpenAnim()
 	if (scrollBase == NULL)
 		return;
 
-	math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-	math::v4 center = m_fadeTarget->GetPosCenter(0, scrollBase, zero);
-	float y = center.extract_y() - m_fadeTarget->GetSize(0)->extract_y();
+	float centerY =
+		m_fadeTarget->GetPosCenter(0, scrollBase, math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y();
+	float y = centerY - m_fadeTarget->GetSize(0)->extract_y();
 	float viewH = scrollView->GetSize(0)->extract_y();
 	float baseH = scrollBase->GetSize(0)->extract_y();
-	float maxY = viewH * 0.5f - baseH;
-	float minY = viewH * -0.5f;
-	if (maxY > y)
-		y = maxY;
-	if (minY > y)
-		y = minY;
+	float lowerY = viewH * 0.5f - baseH;
+	float focusY = viewH * -0.5f;
+	if (lowerY > y)
+		y = lowerY;
+	if (focusY > y)
+		focusY = y;
 	scrollView->SetViewFocus(
-		math::v2(0.0f, y),
+		math::v2(0.0f, focusY),
 		new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
 		true, true);
 }
@@ -657,12 +655,9 @@ void PageDialogBase::PlayCloseAnim()
 	}
 
 	if (m_panel != NULL) {
-		Timer *timer = new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE,
-					 -1, NULL);
-		math::v4 targetPos = m_fadeTarget->GetWorldMatrix().w();
-		math::v4 targetSize = *m_fadeTarget->GetSize(0);
 		PageDialogCloseAnimListener *anim = new PageDialogCloseAnimListener(
-			timer, m_panel, targetPos, targetSize,
+			new Timer(g_signupDialogOpenTime, Timer::FUNC_LINEAR, Timer::REPEAT_NONE, -1, NULL),
+			m_panel, m_fadeTarget->GetWorldMatrix().w(), math::v4(*m_fadeTarget->GetSize(0)),
 			0.5f, CloseDialogPageById, m_pageId.GetIDHash());
 		m_panel->SetAnimListener(0xFF0000, anim, 2);
 	}

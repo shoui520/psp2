@@ -1344,13 +1344,6 @@ void DobFieldRow::SyncFromModel(void)
 
 /* ---- PopupDialog & PopupDialogManager ---- */
 
-static const CommonGuiDialogButton s_resetMailConfirmButtons[4] = {
-	{ 12, 0x3887A5A3U, 10, 0x20413274U },
-	{ 13, 0xE10ACC33U, 2,  0x20413274U },
-	{ 14, 0x805BECA6U, 3,  0x20413274U },
-	{ 0,  0,           0,  0 }
-};
-
 class PopupDialog;
 static PopupDialog *s_popupDialog = NULL;
 static Callback1<int32_t> *s_popupCallback = NULL;
@@ -1467,12 +1460,14 @@ void PopupDialog::ShowResetMailHelp(const wstring &email)
 
 void PopupDialog::ShowResetMailConfirm(const wstring &email)
 {
-	CommonGuiDialogButton buttons[4];
-	sce_paf_memcpy(buttons, s_resetMailConfirmButtons, sizeof(buttons));
+	CommonGuiDialogButton buttons[4] = {
+		{ 12, 0x3887A5A3U, 10, 0x20413274U },
+		{ 13, 0xE10ACC33U, 2,  0x20413274U },
+		{ 14, 0x805BECA6U, 3,  0x20413274U },
+		{ 0,  0,           0,  0 }
+	};
 
-	CommonGuiDialogLayout layout;
-	layout.page = SceCommonGuiDialog_78399261.page;
-	layout.parts = SceCommonGuiDialog_AF75CA6D.parts;
+	CommonGuiDialogLayout layout = SceCommonGuiDialog_78399261;
 	layout.buttons = buttons;
 
 	wstring text = SigninExtFormatMessage(SigninExtGetString(IDParam(0x3ACC69B1U)), email.c_str());
@@ -2443,27 +2438,27 @@ void PasswordInputGroup::OnPolicyLabelLayout(EventListener *listener, int32_t ty
 	TextObj *textObj = static_cast<TextObj *>(textW->GetDrawObj(0));
 	textW->DeleteEventListener(0x100004, listener);
 
-	uint32_t lineCount = 0;
+	uint32_t lineCount;
 	textW->GetLineCount(lineCount);
-	if (lineCount <= 1) {
+	if (lineCount > 1) {
+		math::v4 pos = textW->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		math::v4 newPos = pos;
+		newPos.set_x(0.0f);
+		textW->SetPos(newPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		textW->SetAlign(0, textW->m_align_y, textW->m_align_z, NULL);
+		textObj->SetLayoutAttribute(TextLayoutAttribute_AlignX, 1);
+	} else {
 		math::v2 bounds;
 		textW->GetBounds(bounds);
 		if (bounds.extract_x() > 446.0f) {
-			math::v4 size = *textW->GetSize(0);
-			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			math::v4 pos = textW->GetPos(0, NULL, zero);
-			pos.set_x(size.extract_x() * 0.5f);
-			textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			float x = textW->GetSize(0)->extract_x() * 0.5f;
+			math::v4 pos = textW->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			math::v4 newPos = pos;
+			newPos.set_x(x);
+			textW->SetPos(newPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 			textW->SetAlign(2, textW->m_align_y, textW->m_align_z, NULL);
 			textObj->SetLayoutAttribute(TextLayoutAttribute_AlignX, 2);
 		}
-	} else {
-		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-		math::v4 pos = textW->GetPos(0, NULL, zero);
-		pos.set_x(0.0f);
-		textW->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-		textW->SetAlign(0, textW->m_align_y, textW->m_align_z, NULL);
-		textObj->SetLayoutAttribute(TextLayoutAttribute_AlignX, 1);
 	}
 }
 

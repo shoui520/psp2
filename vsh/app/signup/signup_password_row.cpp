@@ -182,18 +182,20 @@ void PasswordRow::OnDescReady(EventListener *listener, int32_t type, Handler *se
 	desc->GetLineCount(lineCount);
 	if (lineCount > 1) {
 		math::v4 pos = desc->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-		pos.set_x(0.0f);
-		desc->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+		math::v4 newPos = pos;
+		newPos.set_x(0.0f);
+		desc->SetPos(newPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 		desc->SetAlign(0, desc->m_align_y, desc->m_align_z, NULL);
 		textObj->SetLayoutAttribute(static_cast<TextLayoutAttribute>(0), 1);
 	} else {
 		math::v2 bounds;
 		desc->GetBounds(bounds);
 		if (bounds.extract_x() > 446.0f) {
-			math::v4 pos = desc->GetPos(0, NULL,
-						    math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-			pos.set_x(desc->GetSize(0)->extract_x() * 0.5f);
-			desc->SetPos(pos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			float x = desc->GetSize(0)->extract_x() * 0.5f;
+			math::v4 pos = desc->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+			math::v4 newPos = pos;
+			newPos.set_x(x);
+			desc->SetPos(newPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 			desc->SetAlign(2, desc->m_align_y, desc->m_align_z, NULL);
 			textObj->SetLayoutAttribute(static_cast<TextLayoutAttribute>(0), 2);
 		}
